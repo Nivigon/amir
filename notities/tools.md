@@ -376,3 +376,9 @@ stoot en kills bij de host. Ook `host` of `host,gast`; `--deel vuur`, `kit` of `
 `node tools/vuurkooi_test.js` (een halve minuut) zet hem in City Survival tegenover de kooiman: de kooi in zijn open moment, zijn slag afbreken, en het vuur.
 
 `node tools/vuurkit_test.js [map]` doet hetzelfde voor de tweede kit (Vuurkit: ontwerp), maar wacht op de toestand van het spel.
+
+## Jeradi: tools/jeradi_test.js
+
+`node tools/jeradi_test.js [map]` (sandbox: wandelen, fluisteren, betrapt, zijn kistje, met zijn rug naar ons, nergens een sprong tussen de
+beelden), `node tools/jeradi_solo_test.js [map]` (de lobby, de knikkerzak, Off en alleen spelen) en `node tools/mptest.js --jeradi
+--spelers 2 [--kaart raid|heist|dye] [--naKivuli]`. Draai de Co-op-proeven een voor een: twee tegelijk vraagt te veel geheugen.

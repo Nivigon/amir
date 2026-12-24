@@ -1,7 +1,8 @@
-# Gerard 1, de discipel van de slangengod: overdracht
+# Jeradi (codenaam Gerard 1), de discipel van de slangengod
 
-Status (24-12-2026): **alles staat klaar, er is nog niets in het spel gebouwd.** Beelden, winkelpaneel en ontwerp zijn
-goedgekeurd door Tom. De stem en de definitieve teksten komen later. Codenaam: Gerard 1. **In het spel heet hij Jeradi** (keuze van Tom, 24-12-2026).
+Status (24-12-2026): **ingebouwd**, op de branch `claude/gerard1-overdracht`; Tom bekijkt eerst de schermafdrukken. De stem
+komt later. Codenaam: Gerard 1. **In het spel heet hij Jeradi**; "Gerard" komt nergens in beeld. In de code: `JER`, `jer`, `JER_WAAR`,
+`JER_STEM` (kop `Jeradi: de discipel van de slangengod die het gif verkoopt`).
 
 ## Wie hij is
 
@@ -44,46 +45,71 @@ De sets `draai` en `rug` nooit spiegelen: dan zit het kistje onder de verkeerde 
 - Hij wandelt rustig, houdt stil bij iemand en fluistert een tijdje, dan loopt hij door.
 - **Het fluisteren mag geen korte lus lijken.** Speel stukken in wisselende volgorde uit een knikkerzak (regel 16): klein
   knikken (beelden 3 tot 29), dichtbij blijven (24 tot 29 heen en terug), overeind en weer naar voren (29 tot 42, dan 0 tot 3).
-  Voorstel: 10 tot 20 s per gesprek. Zie `scene_voorkant.mp4`.
+  Zie `scene_voorkant.mp4`.
 - **Komt een speler dichtbij, dan stopt hij, kijkt hem aan (`blik`) en wacht tot hij weg is.** Dan fluistert hij verder. Zie `betrapt.mp4`.
 - **De rug-variant** kan alleen als hij naar rechts iemand voorbij is gelopen en zich naar hem omdraait. Zie `scene_rug.mp4`.
 - E bij hem opent zijn winkel. Van fluisteren of lopen altijd eerst netjes terug naar rust, nooit een sprong (zoals Bibi Shani).
 
+## Waar en wanneer (Tom, 24-12-2026)
+
+Alleen in Co-op Survival en alleen tussen de rondes. Klappen en speren gaan door hem heen.
+
+| map | waar | tegen wie hij fluistert |
+| --- | --- | --- |
+| Ishmul en The Heist | achterin de Water Court bij de tuin (`JER.wc.pad`) | de dadelverkoper (`jas`). Is Jeradi er, dan blijft die in `JER.wc.verkoper` |
+| The Raid | het dorp tijdens de markt (`JER.rm.pad`), niet voor de deur van Duka (`JER.rm.deur`). Bibi Shani wandelt dan verderop (`JER.rm.shani`) | om en om de man met de zak (`drp`) en de waterdraagster (`wd`) |
+| The Dye Yard | de winkelkamer, bij de deur (`JER.dye`) | een eigen dadelverkoper (`jerBij`), die er alleen is als Jeradi er is |
+| The Caravan | niet | |
+
+**The Dye Yard is tijdelijk**: die map krijgt ooit zelf een soort Water Court. Dan volstaat een eigen `pad`, en kunnen
+`jerKlantZet`, `jerStraksStap` en `JER.dye` weg.
+
+- **Hoe vaak**: `jerBesluit`, een knikkerzak van zes met vier raak (`JER.vaak`). In de lobby (blok Shop, Visitors, Jeradi): Jeradi
+  comes (2 in 3 shops, 1 in 2 shops, Every shop, Off; `jerVaak`) en From shop (First, Second, Third; `jerVanaf`).
+- **Samen**: mag met Duka en Bibi Shani, op Ishmul en The Raid ook met Kivuli. Op The Dye Yard wacht hij tot Kivuli weg is en
+  komt dan door de deur binnen, na zijn dadelverkoper (`jer.straks`). Komt Duka niet terug, dan blijft de winkel daarvoor open
+  (`jerKomtNog` in `kivDukaStap`) en is Ready de E bij de deur.
+- **De markt van The Raid dicht**: hij maakt zijn gesprek af, loopt weg en vervaagt (`jerGa`, `JER.weg`), ruim binnen `RM.aftel`.
+  Op de andere maps vervaagt hij meteen.
+
+## Hoe het werkt
+
+- **De host beslist** (`jerBaasStap`: wandelen, iemand kiezen, erheen, praten, aankijken) en stuurt `{t:'jer'}` bij elke keus en elke
+  `JER.sync` s (`jerZend`, `jerNetIn`). Een client krijgt alleen wat hij wil (`jer.wil`) en waarheen; de beelden loopt hij zelf af.
+- **Nooit een sprong**: `jerVolgend` geeft het volgende beeld, en van elke clip mag je alleen naar de clip die erop aansluit. Er is dus altijd een
+  nette weg terug naar rust. Een nieuwe wandeling wacht daarop (`jer.wacht`).
+- **Precies uitkomen**: `jerPlan` rekent start, hele looprondes en stop uit en rekt de passen een beetje (`JER.rek`).
+- **Fluisteren** (`jerFluisterVolgend`): knikken, dichtbij blijven of overeind, uit de zak `JER.zak`. Een gesprek duurt `JER.praat`.
+- **De ander staat stil**: `jerHoudt(k)`; `jasJerStap`, `drpVolgende` en `wdVolgende` vragen het.
+- **E**: `jerE` zet `jer.mijnWil`; pas als hij bij jou in rust staat gaat het kistje open (`jerKistOpen`). Dat speelt alleen bij jou.
+  Naast een deur wint wie het dichtst bij je is; de deur van The Dye Yard telt pas binnen `JER.dye.deurE`.
+
 ## Zijn winkel
 
-- **Hij verkoopt in het begin alleen het gif voor de speer: `gif` ("Poison").** Dat verkoopt Duka nu nog.
-- Zijn scherm werkt zoals de mantel van Kivuli en de riem van Shani (`kivMantel`, `kivMantelToon`, `mantelVan`): hij houdt
-  zijn kistje voor je open, met zes leren lapjes. Haken in % van de plaat:
-  `[33.5, 47.0], [49.0, 47.0], [64.7, 47.0], [33.5, 66.0], [49.0, 66.0], [64.7, 66.0]`, haakmaat in de mockup 15,5% x 17%, prijsje `bottom: -5%`.
-- De code kent nu twee eigenaren (Kivuli, of anders Shani: `M === kiv`, `M === shaniWaar`). Een derde erbij vraagt om al die plekken.
-- `gif` heeft in de winkellijst nu geen eigenaar (Kivuli's spullen hebben `kivuli: true`, die van Shani `shani: true`). Waar `gif` nog zit: `MPC_WINKEL` (Co-op, 25 goud, na ronde 12
-  duurder), `WK_SOLO_WAAR` en `GOUD.gif` (buiten Co-op, 40), verkopen en undo (`mpcVerkoop`, `mpcAfgeef`), de drops en `notities/gif.md`.
-- De mockup toont drie flesjes: dat zijn voorbeelden. Eigen flesjes (vorm) en meer soorten gif komen op een ander moment.
+- **Alleen het gif (`gif`, "Poison")**: 25 goud, na ronde 12 duurder, en per speler zoveel als hij speerplekken heeft. Verkopen
+  kan ook bij hem (40%, zoals bij de anderen).
+- **Duka verkoopt het op zijn maps niet meer** (`jerGifHier`), ook niet als Jeradi dat bezoek wegblijft. Staat hij in de lobby op
+  Off, dan wel. In de levels, de Co-op episodes en op The Caravan verkoopt Duka het gewoon. Zie `notities/gif.md`.
+- Zijn scherm loopt mee met de mantel van Kivuli en de riem van Shani (`kivMantel`, `mantelVan`, `kivMantelToon`): `JER_WAAR.kist`,
+  `JER_WAAR.haken` en per ding het lapje in `JER_WAAR.waar`. Meer soorten gif: daar een regel bij. Stijl: `#winkelui.jem`.
+- **Stokspelers en de vuurspuwer** zien een leeg kistje ("Nothing for you. Not yet."): er komt later iets voor ze.
 
-## Nog niet klaar, komt later
+## Zijn teksten (akkoord van Tom, 24-12-2026)
 
-- **De stem komt eraan.** Tom koos een ontwerp in ElevenLabs (oud, zacht, Ethiopisch accent, beleefd met iets leegs eronder), maar
-  die is nog niet opgeslagen en er is nog niets opgenomen. Bouw de haken voor geluid alvast in (fluisteren als stukjes uit een lange
-  opname, betrapt, groet, uitstalling, koop, te weinig goud, al gekocht, afscheid, twee kleine losse geluidjes) en laat ze stil
-  zolang er geen bestand is, zonder 404. Geen lach: die is van Kivuli.
-- **De teksten zijn voorstellen**, Tom moet ze nog goedkeuren. Betrapt is alleen "...Yes?" (keuze van Tom). Voorstellen:
-  groet "Peace. You look tired." en "Ah. You came closer."; uitstalling "Look. Do not touch." en "Small bottles. Long sleep.";
-  koop "Good. Dey like dat." en "Now you carry a little of Dem."; te weinig goud "Not enough. I can wait."; al gekocht
-  "Enough for one day."; afscheid "Go. We will see you.".
-- **Zijn naam is Jeradi.** "Gerard" is alleen de codenaam en komt nergens in beeld.
+In `JER_STEM.tekst`; staan er twee, dan kiest een knikkerzak. Betrapt "...Yes?"; groet "Peace. You look tired." en "Ah. You came
+closer."; kistje open "Look. Do not touch." en "Small bottles. Long sleep."; koop "Good. They like that." en "Now you carry a
+little of Them."; te weinig goud "Not enough. I can wait."; al genoeg "Enough for one day."; leeg kistje "Nothing for you. Not yet.";
+afscheid "Go. We will see you.".
 
-## Vragen aan Tom, voor er gebouwd wordt
+## De stem komt nog
 
-Stel ze in kleine groepjes, met een voorstel erbij. Kijk eerst in de code hoe Kivuli en Shani het doen, vraag niet wat daar al staat.
+Tom koos een ontwerp in ElevenLabs (oud, zacht, Ethiopisch accent, beleefd met iets leegs eronder), nog niet opgenomen. De plekken
+zijn er: `sounds/jeradi/<naam>.mp3` per regel in `JER_STEM.regels`, ook de fluisterstukjes en twee losse geluidjes. Alles in
+`JER_STEM.komt` wordt niet geladen (geen 404). Staat een opname in de map, haal zijn naam daar dan uit weg en draai
+`tools/gen-offline-manifest.py`. Geen lach: die is van Kivuli.
 
-1. **Plek per map** (map voor map: The Dye Yard, Ishmul met de Water Court, The Raid on Ndarakwe, The Heist en The Caravan): komt
-   hij er, en waar precies? Loopt hij een pad of staat hij stil, en bij wie fluistert hij?
-2. **Wanneer**: alleen tussen de rondes, of ook tijdens een ronde? En wat doen vijanden en klappen van spelers met hem?
-3. **Hoe vaak**: elk bezoek, of een deel ervan (knikkerzak, welke verhouding)? Vanaf welke ronde?
-4. **Samen met anderen**: mag hij er zijn als Duka, Kivuli of Shani er ook is?
-5. **Wat hij heeft**: alleen het gif. Hoeveel per bezoek, een per speler of een voorraad voor het team? Zelfde prijs?
-6. **Duka**: stopt die helemaal met gif? Wat dan als Gerard er niet is, en in de winkels buiten Co-op Survival (levels, Co-op
-   episodes, solo Survival) waar hij niet komt?
-7. **Stokspelers** kunnen niets met speergif: wat zien zij als ze hem aanspreken?
-8. **Verkopen** aan hem (40%, zoals bij de anderen)?
-9. **Naambordje**: staat er "Jeradi" boven hem, of blijft hij naamloos tot je hem aanspreekt?
+## Testen
+
+- Sandbox: de rij Jeradi (staan, wandelen, fluisteren, met zijn rug naar ons). `node tools/jeradi_test.js` loopt die langs.
+- `node tools/jeradi_solo_test.js`: de lobby, de knikkerzak, Off en alleen spelen op The Dye Yard.
+- `node tools/mptest.js --jeradi --spelers 2 [--kaart raid|heist|dye] [--naKivuli]`: Co-op met twee.

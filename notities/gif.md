@@ -4,6 +4,9 @@ Kop in de HTML: `// ---- het gif: ...` en `// ---- inventory: ...` (direct na he
 
 ## De winkel
 
+**Jeradi (24-12-2026).** In Co-op Survival op Ishmul, The Heist, The Raid en The Dye Yard verkoopt niet Duka maar Jeradi het gif
+(`jerGifHier` in `wkkZichtbaar`, `notities/gerard1.md`). Staat hij in de lobby op Off, dan Duka weer. Overal elders blijft het Duka.
+
 Het gif en de speer koop je in de winkelkamer, ook buiten Co-op (zie "buiten Co-op" in `notities/stad.md`). De prijzen
 staan daar in `GOUD`: `kalebas` 5, `speer` 15, `gif` 40; zonder goud (`goudAan`) is alles gratis, maar er moet wel plek zijn
 (`mpcWinkelNiet`). Een speer gaat op de rug (`rugErbij`), en is je hand leeg, dan meteen in je hand (`rugTrekKlaar`); hij

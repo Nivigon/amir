@@ -1909,7 +1909,7 @@ roept `rmDicht`; zonder fade). De map zelf is niet veranderd (Tom: "we gaan verd
   af, 10 seconden"). Kivuli bij de tempel blijft zoals hij was: komt hij in die pauze, dan duurt hij 20 s langer.
 - **Bibi Shani** (`shaniKaart` geeft `raid`): elk bezoek is ze er, eerst in haar hut of in het dorp (knikkerzak
   `SHANI.zak.rm`), daarna wisselt ze om de `RM.shaniWissel` (22 tot 38) s (`shaniRmWissel`, bij de host): uit haar hut pas
-  als er niemand in haar kamer staat, niet midden in een gesprek. In het dorp wandelt ze binnen `RM.shaniPad` (`shaniDorpPad`).
+  als er niemand in haar kamer staat, niet midden in een gesprek. In het dorp wandelt ze binnen `RM.shaniPad` (`shaniDorpPad`), of `JER.rm.shani` zolang Jeradi er is.
 - **Het dorp leeft**: het kind met de vlinder rent tijdens de markt door het dorp (`kind: { pad, x, markt: true }` in
   `MP_RAID_LEVEL`; `kindStap` laat hem met een fade komen en gaan, want hij heeft geen gevaar-gedrag), en de dorpeling met de
   zak en de waterdraagster komen naar buiten, ook als de poort kapot is (`drpGevaar` geeft tijdens de markt `null`). Meer
@@ -2213,6 +2213,12 @@ maar er gaat geen leven af en er komt geen banner. Dat beslist de host; is de de
 host (`dzo`, niet in `MP_DOOR`, per speler in `DSV.net`, opnieuw bij elke `mpCoopStart`). Testers en andere spelers zien geen
 knop en geen melding. Stond een van de twee dit potje aan (`DSV.ooit`), dan stuurt de log van de designer geen `team` mee, zodat
 het potje niet in de highscores komt; een tester in hetzelfde team logt zijn eigen regel wel gewoon.
+
+## Jeradi in Co-op (24-12-2026)
+
+Verkoopt het gif op Ishmul, The Heist, The Raid en The Dye Yard, tussen de rondes. De host beslist (`jerHostStap`, `jerBaasStap`) en
+stuurt `{t:'jer'}`. De gast maakt een nieuwe Jasusi pas aan als hij zijn `set` kent (`mpcStandLees`): na het leegmaken van zijn lijsten
+kwam er soms een half bericht over de dadelverkoper binnen, met een fout bij het tekenen. Alles over hem: `notities/gerard1.md`.
 
 ## Bibi Shani in Co-op (19-12-2026)
 

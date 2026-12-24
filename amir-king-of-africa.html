@@ -451,6 +451,7 @@
   #mpcoop.on{display:flex;flex-direction:column;gap:6px;width:min(600px,100%);box-sizing:border-box}
   .mpblok,.mpblokkop{min-width:0;box-sizing:border-box}
   .mppresets{display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:2px}
+  .mpbezoek{justify-content:flex-start;margin:6px 0 0;padding-top:8px;border-top:1px solid rgba(231,173,82,.22)}
   .mppresets > span{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-right:4px}
   #start .mppreset{padding:5px 14px;font-size:14px;border:1px solid rgba(231,173,82,.4);border-radius:9px;background:rgba(44,27,14,.55)}
   #start .mppreset.on{border-color:var(--gold);color:var(--gold);background:rgba(231,173,82,.22);box-shadow:0 0 0 2px rgba(231,173,82,.3)}
@@ -1163,6 +1164,12 @@
   #winkelui.shm .km-plak{aspect-ratio:1/1}
   #winkelui.shm .km-haak{width:16%;height:21%}
   #winkelui.shm .km-pr{font-size:3.6cqw;bottom:-2%}
+  /* het open kistje van Jeradi (JER_WAAR): ook vierkant en zonder Done, met de lapjes van zijn eigen plaat */
+  #winkelui.jem #kmklaar{display:none!important}
+  #winkelui.jem #kivmantel{width:min(50vh,430px)}
+  #winkelui.jem .km-plak{aspect-ratio:1/1}
+  #winkelui.jem .km-haak{width:15.5%;height:17%}
+  #winkelui.jem .km-pr{font-size:3.6cqw}
   #kivmantel.r{right:20px}#kivmantel.l{left:20px}
   #winkelui.kivm .wkk-doek,#winkelui.kivm .wkk-koop,#winkelui.kivm #wkkdicht,#winkelui.kivm #wkkklaar,#winkelui.kivm #wkkundo,#winkelui.kivm .wkk-bericht{display:none!important}
   #winkelui.kivm .wkk-goud{right:auto;left:50%;top:18px;transform:translateX(-50%)}
@@ -3308,6 +3315,14 @@
         <button id="sbwachtslaap" title="elke wacht valt in slaap tegen de muur (of wordt weer wakker), zoals de wacht op de galerij van de Water Court bij nacht">Guard: asleep</button>
         <button id="sbwachtdraai" title="de laatst geplaatste wacht kijkt de andere kant op">Guard flip</button>
         <button id="sbwachtweg">Weg</button>
+      </div>
+      <div class="row">
+        <label title="Jeradi, de discipel met het kistje (JER, notities/gerard1.md): wandelen, fluisteren en omkijken als je dichtbij komt; E opent zijn kistje met het gif">Jeradi</label>
+        <button data-jeradi="zet" title="zet hem links van Amir neer, naar hem toe (idle)">Jeradi</button>
+        <button data-jeradi="loop" title="hij wandelt heen en weer en blijft staan als je bij hem komt; nog een klik: weer stil">Jeradi: walk</button>
+        <button data-jeradi="fluister" title="een dadelverkoper links van hem: hij loopt erheen en fluistert; kom dichtbij en hij kijkt je aan (...Yes?)">Jeradi: whisper</button>
+        <button data-jeradi="rug" title="een dadelverkoper rechts van hem: hij loopt hem voorbij, draait zich om en fluistert met zijn rug naar ons">Jeradi: whisper, back turned</button>
+        <button data-jeradi="weg">Weg</button>
       </div>
       <div class="row">
         <label title="Bibi Shani, de kruidenvrouw (SHANI, notities/shani.md): idle, praten, aanbieden en lopen, en drie variaties (schenken, plank, boos); E bij haar praat, de tweede E is een aanbod">Bibi Shani</label>
@@ -38396,6 +38411,7 @@ function praatDoel(){
     if (rm && rm.fase === 'open' && rmBijWacht()) L.push({ wie: 'rm', x: rm.wx, bezig: !!patKeus });
     if (wachtPoortBij()) L.push({ wie: 'poort', x: level.stadswachten[wachtRol('poort')].x, bezig: nu < arnPoortVraag });
     if (shaniKanPraten()) L.push({ wie: 'shani', x: shani.x });
+    if (jerKanPraten()) L.push({ wie: 'jeradi', x: jer.x });
     if (kivTempelBij()) L.push({ wie: 'kivuli', x: kiv.x });
     let best = null;
     for (const q of L){
@@ -38411,6 +38427,7 @@ function praatDoelE(){
     case 'rm': return rmE();
     case 'poort': return wachtPoortE();
     case 'shani': return shaniE();
+    case 'jeradi': return jerE();
     case 'kivuli': return kivTempelE();
   }
   return false;
@@ -38418,7 +38435,7 @@ function praatDoelE(){
 // ligt er iets voor E dat voor de stadstrap gaat: een executie, een skelet, een losse speer of de eerste speer in de grond
 function eSpeerIets(){ return !!exeBij() || !!skeletBij() || !!losBij() || spearNear(); }
 // Is er iets om E voor te gebruiken? Dan staat de E-knop op de telefoon erbij.
-function eNodig(){ return !!muntBij() || shaniKanPraten() || !!holstamGatBij() || !!exeBij() || spearNear() || !!stadTrapBij() || !!binnenEBij() || !!straatPoortBij() || !!pleinPoortBij() || muurVoorDeur(world) || deurVoorDeur(world) || !!skeletBij() || !!losBij() || tribeHeeft('jackal_fang'); }   // met het mes wissel je altijd (deurVoorDeur: ook voor de zwarte deur de E-knop op de telefoon)
+function eNodig(){ return !!muntBij() || shaniKanPraten() || jerKanPraten() || !!holstamGatBij() || !!exeBij() || spearNear() || !!stadTrapBij() || !!binnenEBij() || !!straatPoortBij() || !!pleinPoortBij() || muurVoorDeur(world) || deurVoorDeur(world) || !!skeletBij() || !!losBij() || tribeHeeft('jackal_fang'); }   // met het mes wissel je altijd (deurVoorDeur: ook voor de zwarte deur de E-knop op de telefoon)
 
 let showBoxes = false;
 const boxBtn = document.getElementById('boxbtn');
@@ -49912,7 +49929,7 @@ function binnenBundelSchaduw(img, x, y, w, h, flip, pcx, voetY, shY, scale, grou
 // ramen, de lichtbundels, stofjes in de lucht en de E. Amir en de vijanden komen er helder overheen.
 function binnenNa(groundY, scale, cx){
   const lijst = binnenLijst(); if (!lijst.length || !binnenImgs) return;
-  const I = binnenImgs, A = CHAR_H * scale, nu = performance.now() / 1000, E = binnenEBij(playerX());
+  const I = binnenImgs, A = CHAR_H * scale, nu = performance.now() / 1000, E = jerKanPraten() ? null : binnenEBij(playerX());
   const G = binnenGeo(groundY, scale, cx);
   if (!G){                                             // buiten: alleen de E voor het deurgat
     if (E && E.soort === 'in' && !E.verstopt) stadTrapE_Teken(cx + (E.x - world), groundY - E.h * scale - 1.55 * A, false);
@@ -50301,6 +50318,7 @@ function wkkKan(){
   if (pvp && (pvp.dw || !mpWinkelAan())) return false;   // buiten Co-op (pvp null) mag het ook: de winkelstaat wkSolo
   if (pvp && kiv.tempel && kiv.mijnUI) return true;            // Kivuli bij de tempel: zijn mantel, buiten de winkelkamer
   if (pvp && shaniWaar.mijnUI) return true;                     // Bibi Shani: haar riem, waar ze ook staat
+  if (jerWaar.mijnUI) return true;                              // Jeradi: zijn kistje, ook in de sandbox
   const b = binnenBij(world); return !!(b && b.winkel && winkelImgs && winkelKlaar());
 }
 function wkkAan(){ return wkk.aan && winkelUIAan; }
@@ -50312,6 +50330,7 @@ function wkkZichtbaar(q){
   if (!mpcWinkelVoorMij(q)) return false;
   if (kiv.aan && kiv.mijnUI && !kiv.voorraad.includes(q.k)) return false;   // bij Kivuli: alleen wat hij nog heeft
   if (q.kivuli && !(kiv.aan && kiv.mijnUI)) return false;                   // zijn eigen spullen: alleen bij hem (ISLOT)
+  if (q.k === 'gif' && jerGifHier() && !jerWaar.mijnUI) return false;        // op de maps van Jeradi verkoopt Duka geen gif (JER)
   if (q.shani && !shaniWinkelAan()) return false;                            // de spullen van Bibi Shani: alleen bij haar (SHANI_WAAR)
   if (shaniWinkelAan() && !shaniWaar.voorraad.includes(q.k)) return false;       // bij haar: alleen wat ze nog heeft, ook de kalebas
   if ((q.k === 'zilverhart' || q.k === 'bennu') && !mpcZhZien()) return false;
@@ -50849,6 +50868,7 @@ function kivDukaStap(dt, b){
     try { startGust(1); } catch (e) {}
     pvpBanner(KIV_ZEG.geenDuka);
   } else if (kiv.dukaFase === 'niet' && kiv.dukaT > KIV.geenDukaT){
+    if (pvp.host && jerKomtNog()) return mpcWinkelBanner();   // Jeradi komt nog, of staat er al (JER): de winkel blijft open, Ready is E bij de deur
     kiv.dukaFase = 'buiten';
     if (pvp.host && pvp.coop.inWinkel && !wcNu()){ pvpZend({ t: 'winkelUit' }); mpcWinkelUit(); }   // de Water Court blijft open: Ready zeg je bij de dorpeling
   }
@@ -50875,7 +50895,7 @@ function kivKlokToon(){
 // teken heeft): boven Duka (E bij de toonbank) of boven Kivuli (E bij hem), in het wolkje van de wachten (praatEWolk).
 // Staat Bibi Shani zo dichtbij dat E naar haar gaat (shaniKanPraten), dan niets: haar eigen wolkje zegt het dan.
 function handelTeken(E, groundY, scale, cx){
-  if (shaniKanPraten()){ praatSinds('handel', false); return; }
+  if (shaniKanPraten() || jerKanPraten()){ praatSinds('handel', false); return; }
   const A = CHAR_H * scale, voet = groundY + 0.04 * A, w = binnenBij(world) && binnenBij(world).winkel;
   const kivuli = E.soort === 'kivuli';
   const x = kivuli ? kiv.x : w ? dukaX(w) : E.x;
@@ -51143,6 +51163,7 @@ function drpVluchtStap(dt){
 function drpVolgende(){
   const P = drpPad();
   if (drp.mode !== 'rust') return;
+  if (jerHoudt('drp')){ jerHoudStil(); return; }       // Jeradi fluistert tegen hem (JER)
   if (drp.naarDorp){                                   // net uit een deur buiten het dorp (het dorpshoofd): eerst terug het dorp in
     drp.naarDorp = false;
     if (drp.x < P.l || drp.x > P.r){ drpDoe('loop', { doel: drp.x < P.l ? P.l + 100 + Math.random() * 600 : P.r - 100 - Math.random() * 600 }); return; }
@@ -51356,6 +51377,7 @@ function wdBeweeg(dt, vpx){
 }
 // de host: de volgende handeling als ze rustig in het dorp is
 function wdVolgende(){
+  if (jerHoudt('wd')){ jerHoudStil(); return; }        // Jeradi fluistert tegen haar (JER)
   const P = wdPad();
   if (Math.random() < 0.45 && wd.act !== 'stil'){ wdDoe('stil', { wacht: WD.stil[0] + Math.random() * (WD.stil[1] - WD.stil[0]) }); return; }
   let doel = P.l + Math.random() * (P.r - P.l);
@@ -52678,7 +52700,7 @@ function shaniLoopNaar(dt, x){
 // het hof van de Water Court (dorp): heen en weer tussen pad.l en pad.r, aan elk eind even staan, en soms halverwege (knikkerzak); staat er
 // iemand bij haar, dan blijft ze staan en kijkt ze hem aan
 // waar ze in het dorp wandelt: het hof van de Water Court, of op The Raid het dorp (RM)
-function shaniDorpPad(){ return shaniKaart() === 'raid' ? RM.shaniPad : SHANI.dorp.pad; }
+function shaniDorpPad(){ return shaniKaart() === 'raid' ? (jer.plek === 'rm' ? JER.rm.shani : RM.shaniPad) : SHANI.dorp.pad; }   // is Jeradi er, dan loopt ze verderop (JER.rm.shani)
 function shaniDorpStap(dt, pad){
   const P = pad || shaniDorpPad(), bij = shaniTegenJou() ? world : shaniIemandBij();
   shaniBoosKind(dt);
@@ -53454,9 +53476,9 @@ function kivSfeerLaad(){
 // prijs als label onder het ding, een tekststrook onderin, het paneel aan de kant van het scherm tegenover hem. Iedere speler
 // koopt een ding; de kalebas is er een voor het hele team (kivWegUit). Done: is het hele team klaar met hem, dan gaat hij eerder weg (anders de 45 s).
 const KM = { pos: [[34.5, 35.0], [45.3, 35.0], [34.5, 55.6], [45.3, 55.6], [34.5, 76.2], [45.3, 76.2]] };   // het midden van elke hanger, in % van de plaat (838x646), rij na rij
-function kivMantel(){ return !!(((kiv.aan && kiv.mijnUI) || shaniWaar.mijnUI) && wkkAan() && winkelUIEl.classList.contains('kivm')); }
-// van wie is de mantel die open is: Kivuli, of Bibi Shani met haar riem (eigen plaat en haken; slots, sel en kant)
-function mantelVan(){ return (kiv.aan && kiv.mijnUI) ? kiv : shaniWaar; }
+function kivMantel(){ return !!(((kiv.aan && kiv.mijnUI) || shaniWaar.mijnUI || jerWaar.mijnUI) && wkkAan() && winkelUIEl.classList.contains('kivm')); }
+// van wie is de mantel die open is: Kivuli, Bibi Shani met haar riem of Jeradi met zijn kistje (eigen plaat en haken; slots, sel en kant)
+function mantelVan(){ return (kiv.aan && kiv.mijnUI) ? kiv : jerWaar.mijnUI ? jerWaar : shaniWaar; }
 // welke haken gevuld zijn: uit de voorraad, bij iedereen hetzelfde (een vaste schudbeurt op de inhoud)
 function kivSlots(voorraad){
   let h = 2166136261; for (const c of voorraad.join(',')) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
@@ -53467,6 +53489,7 @@ function kivSlots(voorraad){
 // de kant van het paneel: tegenover hem, nooit over hem heen; staat hij midden, dan de kant waar Amir niet staat
 function kivMantelKant(){
   if (mantelVan() === shaniWaar) return shaniMantelKant();
+  if (mantelVan() === jerWaar) return jer.plek === 'dye' ? 'l' : jer.x < world ? 'r' : 'l';   // in de winkelkamer staat hij rechts in beeld
   const W = innerWidth, kx = kiv.sx != null ? kiv.sx : W / 2, pb = Math.min(innerHeight * 0.72, 580) + 40, ruim = 120;   // pb: de breedte van het paneel met rand, ruim: zijn halve breedte
   const links = kx - ruim > pb, rechts = W - kx - ruim > pb;                    // past het naast hem zonder over hem heen?
   if (links && !rechts) return 'l';
@@ -53505,19 +53528,19 @@ function kivKlaarDruk(){
 }
 function kivMantelToon(){
   const C = mpcWs(), el = document.getElementById('kivmantel'), haken = document.getElementById('kmhaken'), zet = (id, t) => { document.getElementById(id).textContent = t || ''; };
-  const M = mantelVan(), bg = el.querySelector('.km-bg'), plaat = M === shaniWaar ? SHANI_WAAR.riem : 'design/kivuli/mantel.png';
-  if (bg.getAttribute('src') !== plaat) bg.src = plaat;   // Kivuli zijn mantel, Shani haar riem
+  const M = mantelVan(), bg = el.querySelector('.km-bg'), plaat = M === shaniWaar ? SHANI_WAAR.riem : M === jerWaar ? JER_WAAR.kist : 'design/kivuli/mantel.png';
+  if (bg.getAttribute('src') !== plaat) bg.src = plaat;   // Kivuli zijn mantel, Shani haar riem, Jeradi zijn kistje
   if (!M.kant) M.kant = kivMantelKant();
   el.className = M.kant; winkelUIEl.classList.toggle('kmlinks', M.kant === 'l');
   zet('wkkgoud', String(C.goud));
   if (!M.slots[M.sel]) M.sel = M.slots.findIndex(s => s);
-  const sleutel = (M === kiv ? 'k:' : 's:') + M.slots.join(',');
+  const sleutel = (M === kiv ? 'k:' : M === jerWaar ? 'j:' : 's:') + M.slots.join(',');
   if (haken.dataset.v !== sleutel){                   // de haken opnieuw opbouwen als er iets weg is
     haken.dataset.v = sleutel; haken.innerHTML = '';
     M.slots.forEach((k, i) => {
       const q = k && MPC_WINKEL.find(w => w.k === k); if (!q) return;
       const b = document.createElement('button'); b.type = 'button'; b.className = 'km-haak'; b.dataset.i = i;
-      const pos = M === shaniWaar ? SHANI_WAAR.haken : KM.pos; b.style.left = pos[i][0] + '%'; b.style.top = pos[i][1] + '%';
+      const pos = M === shaniWaar ? SHANI_WAAR.haken : M === jerWaar ? JER_WAAR.haken : KM.pos; b.style.left = pos[i][0] + '%'; b.style.top = pos[i][1] + '%';
       b.innerHTML = '<img src="' + wkkBeeldSrc(q) + '" alt=""' + (ISLOT.basis[q.k] ? ' style="--g:' + ISLOT.groot + '"' : '') + '><span class="km-pr"></span>';
       b.onmouseenter = () => kivSel(i);
       b.onclick = () => { const dubbel = mpcDubbelKlik('kiv' + i); kivSel(i); if (dubbel) wkkKoop(); };   // een klik kiest, dubbelklik of Buy koopt
@@ -53544,7 +53567,7 @@ function kivMantelToon(){
     zet('kmnaam', q.naam + (n > 1 ? ' (' + n + ')' : '')); zet('kmuitleg', q.stand ? wardUitleg(q.stand) : 'You paid ' + mpcBetaald(q) + ' gold.');
     zet('kmniet', niet || ''); koop.textContent = 'Sell +' + mpcVerkoopPrijs(q); koop.classList.toggle('uit', !!niet);
   }
-  else if (!e){ koop.textContent = 'Buy'; zet('kmnaam', 'All sold'); zet('kmuitleg', ''); zet('kmniet', ''); koop.classList.add('uit'); groot.hidden = true; }
+  else if (!e){ koop.textContent = 'Buy'; zet('kmnaam', M === jerWaar ? 'Empty' : 'All sold'); zet('kmuitleg', ''); zet('kmniet', ''); koop.classList.add('uit'); groot.hidden = true; }
   else {
     const q = e.q, heb = mpcWinkelHeb(q), niet = !heb && mpcWinkelNiet(q);
     const gs = wkkBeeldSrc(q); if (groot.getAttribute('src') !== gs) groot.src = gs; groot.hidden = false;   // het gekozen ding groot naast de uitleg
@@ -53762,9 +53785,10 @@ function winkelUIOpen(){
   // de winkel als kamer (WKK): het spel loopt door, zodat de marktman en de teamgenoten bewegen; de toetsen kiezen
   wkk.aan = wkkKan(); winkelUIEl.classList.toggle('kamer', wkk.aan);
   if (wkk.aan){ paused = false; wkk.upg = null; wkk.i = 0; wkk.verkoop = false; wkkVraagDicht(); }
-  kiv.vk = shaniWaar.vk = null;                    // de mantel begint bij wat zij verkopen
-  winkelUIEl.classList.toggle('kivm', !!(wkk.aan && ((kiv.aan && kiv.mijnUI) || shaniWaar.mijnUI)));   // Kivuli: zijn mantel in plaats van het doek (en Shani haar riem)
+  kiv.vk = shaniWaar.vk = jerWaar.vk = null;                    // de mantel begint bij wat zij verkopen
+  winkelUIEl.classList.toggle('kivm', !!(wkk.aan && ((kiv.aan && kiv.mijnUI) || shaniWaar.mijnUI || jerWaar.mijnUI)));   // Kivuli: zijn mantel in plaats van het doek (en Shani haar riem)
   winkelUIEl.classList.toggle('shm', !!(wkk.aan && shaniWaar.mijnUI && !(kiv.aan && kiv.mijnUI)));   // de riem van Shani: haar plaat, haar haken, geen Done
+  winkelUIEl.classList.toggle('jem', !!(wkk.aan && jerWaar.mijnUI));   // het kistje van Jeradi: hetzelfde
   for (const k in keys) keys[k] = false;          // geen toets blijft 'ingedrukt' hangen
   atkKeyHeld = false;
   if (typeof mpWinkelAan === 'function' && mpWinkelAan()){ mpcZeg('open'); mpcKeus = null; }
@@ -53780,15 +53804,16 @@ function wkkLaatStap(){
   if (!winkelUIAan || wkk.aan || (typeof pvp !== 'undefined' && pvp && pvp.dw) || !wkkKan()) return;
   wkk.aan = true; winkelUIEl.classList.add('kamer');
   paused = false; wkk.upg = null; wkk.i = 0; wkk.verkoop = false; wkkVraagDicht();
-  winkelUIEl.classList.toggle('kivm', !!((kiv.aan && kiv.mijnUI) || shaniWaar.mijnUI));
+  winkelUIEl.classList.toggle('kivm', !!((kiv.aan && kiv.mijnUI) || shaniWaar.mijnUI || jerWaar.mijnUI));
   winkelUIEl.classList.toggle('shm', !!(shaniWaar.mijnUI && !(kiv.aan && kiv.mijnUI)));
+  winkelUIEl.classList.toggle('jem', jerWaar.mijnUI);
   goudEl.classList.add('wkweg');
   winkelUIToon();
 }
 // staat Duka in de winkel waar jij bent (en praat jij niet met Kivuli)?
 function dukaHier(){
   const b = binnenBij(world), w = b && b.winkel;
-  return !!(w && w.koopman !== false && !kivDukaWeg(w) && !(kiv.aan && kiv.mijnUI) && !shaniWaar.mijnUI && !dukaRegie && !(typeof pvp !== 'undefined' && pvp && pvp.dw));
+  return !!(w && w.koopman !== false && !kivDukaWeg(w) && !(kiv.aan && kiv.mijnUI) && !shaniWaar.mijnUI && !jerWaar.mijnUI && !dukaRegie && !(typeof pvp !== 'undefined' && pvp && pvp.dw));
 }
 function winkelUIDicht(af){
   if (!winkelUIAan) return;
@@ -53796,6 +53821,7 @@ function winkelUIDicht(af){
   const groet = !af && dukaHier();                      // Duka zegt je gedag als je de winkel zelf sluit
   winkelUIAan = false; winkelUIEl.classList.remove('on'); wkk.aan = false;
   shaniRiemDicht();                                   // de riem van Shani: dicht, met een afscheid
+  jerKistDicht();                                     // het kistje van Jeradi ook
   if (!pvp){ wkSolo.aan = false; mpcLaatste = null; }   // Undo geldt alleen bij dit bezoek winkelUIEl.classList.remove('kamer', 'kivm', 'kmlinks');
   document.getElementById('pvphud').classList.remove('wk');
   goudEl.classList.remove('wkweg');
@@ -54690,6 +54716,552 @@ function shaniVerkoopStap(dt){
   if ((shaniSfeerT -= dt) > 0) return;
   shaniSfeerT = SHANI_STEM.sfeer[0] + Math.random() * (SHANI_STEM.sfeer[1] - SHANI_STEM.sfeer[0]);
   shaniStem(shani.anim === 'loop' ? 'neurie' : kivZak('shani_sfeer', SHANI_STEM.sfeerZak));
+}
+// ---- Jeradi: de discipel van de slangengod die het gif verkoopt (JER, notities/gerard1.md) ----
+// Op verzoek (Tom, 24-12-2026). Een oude man met een kistje die door het dorp wandelt, tegen mensen fluistert en het gif voor
+// de speer verkoopt (`gif`, dat Duka op deze maps niet meer heeft: jerGifHier). Alleen in Co-op Survival en alleen tussen de
+// rondes. Of hij er is trekt de host per winkelbezoek uit een knikkerzak (jerBesluit, C.jerZak; de lobby: jerVaak, jerVanaf):
+//   - Ishmul en The Heist (plek 'wc'): achterin de Water Court, bij de tuin; hij fluistert tegen de dadelverkoper als die
+//     langskomt. Niet op The Caravan
+//   - The Raid (plek 'rm'): hij wandelt tijdens de markt door het dorp en fluistert om en om tegen de dorpeling met de zak (DRP)
+//     en de waterdraagster (WD). Gaat de markt dicht, dan maakt hij zijn gesprek af, loopt weg en vervaagt voor de ronde
+//   - The Dye Yard (plek 'dye'): in de winkelkamer, met een dadelverkoper die er alleen is als hij er is (JER.dye). Dit is
+//     tijdelijk, tot The Dye Yard ook een soort Water Court krijgt. Nooit samen met Kivuli: is zijn knikker dan raak, dan komt hij
+//     door de deur binnen als Kivuli weg is (jerStraks), ook als Duka niet terugkomt (dan gaat de winkel niet vanzelf dicht)
+// Wie tegen hem fluistert staat zo lang stil (jerHoudt, bij de host). Vijanden, klappen en speren gaan aan hem voorbij.
+// Zijn clips sluiten op elkaar aan als een kaartje met wegen (jerVolgend): elke client weet alleen wat hij wil (wil: rust, loop,
+// fluister, rug, blik) en loopt beeld voor beeld daarheen, dus altijd netjes via de rust en nooit met een sprong. De host kiest
+// (jerBaasStap) en stuurt elke keuze ({t:'jer'}), en om de paar tellen waar hij is (ook voor wie later binnenkomt).
+// draai en rug worden nooit gespiegeld (dan zit het kistje onder de verkeerde arm): draai begint in de gespiegelde rust.
+const JER = {
+  dir: 'karakters/gerard1/', w: 300, h: 440, ground: 428, ax: 150, fig: 418, tall: 1.3,   // het doek; hij kijkt naar links
+  sets: {   // n beelden, ms per beeld (of een lijst); pas: doekpixels vooruit per beeld, gemeten aan de staande voet
+    idle:     { n: 20, ms: 125, ms0: 400 },
+    loop:     { n: 12, ms: 110, pas: 14.2 },
+    start:    { n: 12, ms: 110, pas: [0, 0, 0, 4, 8, 11, 14, 13, 14, 15, 14, 12] },
+    stop:     { n: 25, ms: 110, pas: [14, 14, 13, 14, 14, 14, 14, 14, 14, 12, 10, 7, 5, 5, 3, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0] },
+    in:       { n: 25, ms: 90 },
+    fluister: { n: 43, ms: 83 },
+    blik:     { n: 12, ms: 83 },
+    draai:    { n: 43, ms: 90, recht: true },                 // recht: nooit spiegelen
+    rug:      { n: 11, ms: [333, 83, 83, 125, 125, 667, 292, 125, 125, 125, 292], recht: true }
+  },
+  stopNa: 7,               // uit de loop alleen na dit beeld (stop 0 is loop 8)
+  inNaar: 36,              // de fluisterhouding waar `in` op uitkomt, en waar `blik` begint
+  rugNaar: 5,              // het beeld van rug waar `draai` op uitkomt
+  haast: 1.7,              // zo veel vlotter gaat hij terug naar rust als er iemand bij hem is
+  xf: 0.16,                // omdraaien (spiegelen) in rust: een korte crossfade
+  inUit: 0.6,              // zo lang (s) duurt verschijnen of verdwijnen
+  bij: 190,                // zo dichtbij (wereld) voor E
+  ziet: [1.35, 1.8], zietNa: 1,      // komt iemand binnen zoveel Amir, dan stopt hij; pas voorbij de tweede en na zoveel s gaat hij verder
+  gat: 0.62,               // zo ver (Amir) staat hij van wie hij toefluistert
+  praat: [11, 20], praatRug: [9, 13],   // zo lang (s) duurt een gesprek
+  koel: { wc: [7, 13], rm: [4, 8], dye: [4, 7], sb: [3, 5] },   // zo lang (s) tussen twee gesprekken
+  staan: [2, 4.5],         // zo lang (s) staat hij stil tussen twee wandelingen
+  rek: [0.72, 1.3],        // zoveel korter of langer mag een pas zijn om precies goed uit te komen (jerPlan)
+  wc: { pad: { l: 4960, r: 6230 }, verkoper: { l: 4200, r: 6420 }, ver: 4.5 },   // achterin de Water Court; verkoper: zo ver loopt de dadelverkoper nog als Jeradi er is; ver: zo dichtbij (Amir) spreekt hij hem aan
+  rm: { pad: { l: -8960, r: -7560 }, deur: 150, shani: { r: -9180, l: -9900 } },   // het dorp, tussen de poort en de hutten; deur: zo ver van de deur van Duka praat hij; shani: zolang hij er is wandelt Bibi Shani verderop, zodat ze niet door zijn gesprek loopt
+  dye: { klant: -20470, klantStil: -20590, deur: -20130, deurE: 40, na: 1.4 },              // The Dye Yard: waar de dadelverkoper staat (klantStil: als ze na Kivuli door de deur komen), de deur, en zoveel s na hem komt Jeradi
+  weg: { fade: 1.7, na: 7 },       // The Raid: weglopen en vervagen (s), en na zoveel s vervaagt hij hoe dan ook, ruim voor de ronde begint (RM.aftel)
+  ver: 5,                  // zo ver (Amir) loopt hij hooguit in een wandeling
+  sync: 2,
+  // de knikkerzak per potje (regel 16), per keuze in de lobby (jerVaak): 2 op 3, 1 op 2, elk bezoek; 3 is Off
+  vaak: { 0: [true, true, true, true, false, false], 1: [true, true, false, false], 2: [true] },
+  zak: { rug: [true, false, false], klant: ['drp', 'wd'], dicht: ['dicht', 'dicht', 'op'], knik: [1, 1, 2], keer: [1, 2, 3] },
+  naam: { tekst: 'Jeradi', kleur: '#dba63a' },
+  frames: null
+};
+// zijn winkel: het open kistje, op de manier van de mantel van Kivuli en de riem van Bibi Shani (kivMantelToon, mantelVan).
+// haken: het midden van elk leren lapje in % van de plaat. waar: wat hij verkoopt en op welk lapje; later meer soorten gif.
+// De voorraad is per speler (zoveel gif als speerplekken, mpcWinkelNiet), dus er hoeft niets over de lijn
+const JER_WAAR = { kist: 'design/gerard1/paneel.png', waar: { gif: 1 },
+  haken: [[33.5, 47.0], [49.0, 47.0], [64.7, 47.0], [33.5, 66.0], [49.0, 66.0], [64.7, 66.0]] };
+const jerWaar = { mijnUI: false, slots: null, sel: -1, kant: null, vk: null };
+// zijn stem (sounds/jeradi/, ElevenLabs: komt nog). Per moment de regels, en `tekst` is wat er in zijn wolkje staat. Alles wat
+// in `komt` staat is er nog niet: dat laden we niet (geen 404), dan is er alleen de tekst. Staat een mp3 in de map, haal zijn
+// naam dan uit `komt` weg. fluister: korte stukjes uit een lange opname, zacht en alleen dichtbij; los: twee kleine geluidjes
+const JER_STEM = {
+  dir: 'sounds/jeradi/', vol: 0.9,
+  regels: {
+    betrapt: ['betrapt_yes'], groet: ['groet_tired', 'groet_closer'], open: ['open_look', 'open_bottles'],
+    koop: ['koop_good', 'koop_carry'], geengoud: ['geengoud'], genoeg: ['genoeg'], leeg: ['leeg'], afscheid: ['afscheid'],
+    fluister: ['fluister_1', 'fluister_2', 'fluister_3', 'fluister_4'], los: ['los_1', 'los_2']
+  },
+  tekst: {
+    betrapt_yes: '...Yes?', groet_tired: 'Peace. You look tired.', groet_closer: 'Ah. You came closer.',
+    open_look: 'Look. Do not touch.', open_bottles: 'Small bottles. Long sleep.',
+    koop_good: 'Good. They like that.', koop_carry: 'Now you carry a little of Them.',
+    geengoud: 'Not enough. I can wait.', genoeg: 'Enough for one day.', leeg: 'Nothing for you. Not yet.', afscheid: 'Go. We will see you.'
+  },
+  komt: ['betrapt_yes', 'groet_tired', 'groet_closer', 'open_look', 'open_bottles', 'koop_good', 'koop_carry', 'geengoud', 'genoeg', 'leeg', 'afscheid',
+         'fluister_1', 'fluister_2', 'fluister_3', 'fluister_4', 'los_1', 'los_2'],
+  fluisterVol: 0.45, fluisterT: [2.5, 5], bij: 4,   // de fluisterstukjes: hoe hard, om de hoeveel s, en tot hoe ver (Amir)
+  groetNa: 25              // zoveel s na zijn groet groet hij je niet nog eens
+};
+const jer = { lv: null, plek: null, x: 0, h: 0, a: 0, flip: false, set: 'idle', fr: 0, t: 0, wil: 'rust', wilFlip: null, loop: null, wacht: null, weg: null,
+  xfImg: null, xfT: 0, xfFlip: false, stuk: null, tempo: 1, zeg: '', zegT: 0, ctx: '', n: 0, syncT: 0, klant: null, na: null, act: 'rust', staanT: 0, praatT: 0,
+  koelT: 0, bijT: 0, bij: false, straks: null, fluisterT: 2, groetT: -99, mijnWil: false, betrapt: false, opkomst: null };
+const jerRnd = b => b[0] + Math.random() * (b[1] - b[0]);
+const jerZak = (naam, lijst) => kivZak('jer_' + naam, lijst);
+const jerA = () => CHAR_H * nowScale();
+const jerK = () => jerA() * JER.tall / JER.fig;       // van doekpixel naar wereld
+function jerLaad(){
+  if (JER.frames) return;
+  JER.frames = {};
+  for (const s in JER.sets){ JER.frames[s] = []; for (let i = 0; i < JER.sets[s].n; i++) JER.frames[s][i] = zetBron(new Image(), JER.dir + s + '/' + s + '_' + pad2(i) + '.png', () => {}); }
+  zetBron(new Image(), JER_WAAR.kist, () => {});     // zijn kistje: alvast in de cache
+}
+function jerLaadLevel(){                             // bij het laden van een map van Co-op Survival waar hij kan komen
+  if (typeof pvp === 'undefined' || !pvp || !pvp.coop || pvp.coop.ep || pvp.dw || !pvp.regels || jerUit() || !['ishmul', 'heist', 'raid', 'dye'].includes(pvp.regels.kaart)) return;
+  jerLaad(); if (pvp.regels.kaart === 'dye') jasLaad(true);
+}
+const jerMs = (s, i) => { const S = JER.sets[s]; return i === 0 && S.ms0 ? S.ms0 : Array.isArray(S.ms) ? S.ms[i] : S.ms; };
+const jerPas = (s, i) => { const p = JER.sets[s].pas; return !p ? 0 : Array.isArray(p) ? p[i] : p; };
+const jerSom = s => JER.sets[s].pas.reduce((a, b) => a + b, 0);
+// ---- waar en wanneer ----
+// welke plek deze map voor hem heeft: 'wc', 'rm', 'dye' of null
+function jerKaart(){
+  if (typeof pvp === 'undefined' || !pvp || !pvp.coop || pvp.coop.ep || pvp.dw || !pvp.regels || !level) return null;
+  if (wcKaart()) return pvp.regels.kaart === 'karavaan' ? null : 'wc';
+  if (rmKaart()) return 'rm';
+  return pvp.regels.kaart === 'dye' && level.name === MP_COOP_LEVEL.name ? 'dye' : null;
+}
+function jerUit(){ return !!(pvp && pvp.regels && pvp.regels.coop && pvp.regels.coop.jerVaak === 3); }
+// verkoopt hij hier het gif? Dan heeft Duka het niet, ook niet bij een bezoek zonder hem (wkkZichtbaar); staat hij in de lobby uit, dan Duka weer wel
+function jerGifHier(){ return !!jerKaart() && !jerUit(); }
+// de host, een keer per winkelbezoek: komt hij? Vanaf het bezoek uit de lobby (jerVanaf), uit een zak per potje
+function jerBesluit(){
+  const C = pvp.coop, R = pvp.regels.coop, vaak = R.jerVaak || 0;
+  C.jerBezoek = (C.jerBezoek || 0) + 1;
+  if (vaak === 3 || C.jerBezoek < (R.jerVanaf || 1)) return false;
+  if (!C.jerZak || !C.jerZak.length){ C.jerZak = JER.vaak[vaak].slice(); for (let i = C.jerZak.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [C.jerZak[i], C.jerZak[j]] = [C.jerZak[j], C.jerZak[i]]; } }
+  return C.jerZak.pop();
+}
+function jerHostStap(dt){
+  if (typeof pvp === 'undefined' || !pvp || !pvp.coop || !pvp.host) return;
+  const K = jerKaart(), C = pvp.coop;
+  if (!K){ if (jer.plek && jer.plek !== 'sb') jerGa(true); jer.ctx = ''; return; }
+  const open = C.inWinkel && (K === 'wc' ? wcNu() : K === 'rm' ? rmNu() : true), ctx = (open ? K : 'straat') + ':' + C.ronde;
+  if (ctx !== jer.ctx){
+    const was = jer.ctx; jer.ctx = ctx;
+    if (!open){ jer.straks = null; if (jer.plek) jerGa(!was.startsWith('rm')); }   // The Raid: hij maakt zijn gesprek af en loopt weg
+    else if (jerBesluit()){
+      if (K === 'dye' && (C.winkelKiv || kiv.aan)) jer.straks = { t: 0 };          // eerst Kivuli, dan hij (jerStraksStap)
+      else jerKom(K);
+    }
+  }
+  if (jer.straks) jerStraksStap(dt);
+  if ((jer.syncT -= dt) <= 0){ jer.syncT = JER.sync; jerZend(true); }
+}
+// The Dye Yard na Kivuli: is hij de deur uit en stond Duka weer op zijn plek (of bleef hij weg), dan komt de dadelverkoper
+// binnen en even later Jeradi
+function jerStraksStap(dt){
+  const S = jer.straks, klaar = !kiv.aan || (kiv.uit && (kiv.duka ? kiv.dukaFase === 'terug' : kiv.dukaFase === 'niet'));
+  if (!klaar) return;
+  if (!S.klant){ S.klant = true; jerKlantZet(true); }
+  if ((S.t += dt) >= JER.dye.na){ jer.straks = null; jerKom('dye', true); }
+}
+function jerKomtNog(){ return !!(jer.straks || jer.plek === 'dye'); }   // dan blijft de winkel open als Duka niet terugkomt (kivDukaStap)
+// de dadelverkoper van The Dye Yard (alleen bij de host; de gasten krijgen hem met de stand, zoals die van Ishmul)
+function jerKlantZet(deur){
+  jerKlantWeg(); jasLaad(true);
+  const x = deur ? JER.dye.deur : JER.dye.klant, s = makeJasusi(x, -1, true);
+  Object.assign(s, { base: binnenVloer(x, 0), vrede: true, jerBij: true, jerDoel: deur ? JER.dye.klantStil : x, alpha: deur ? 0 : 1 });
+  jasusis.push(s);
+}
+function jerKlantWeg(){ for (let i = jasusis.length - 1; i >= 0; i--) if (jasusis[i].jerBij) jasusis.splice(i, 1); }
+function jerKom(plek, deur){
+  if (plek === 'dye' && !deur) jerKlantZet(false);
+  const P = plek === 'dye' ? null : JER[plek].pad;
+  jerZetNu(plek, plek === 'dye' ? (deur ? JER.dye.deur - 25 : JER.dye.klant + JER.gat * jerA()) : P.l + (P.r - P.l) * (0.35 + Math.random() * 0.5), false);
+  jer.staanT = plek === 'dye' ? 0.3 : 1.2; jer.act = 'rust'; jer.koelT = plek === 'dye' ? 0 : 1; jer.deur = !!deur;
+  jerZend();
+}
+// hij gaat: meteen vervagen (vlug), of zijn gesprek afmaken, weglopen en dan vervagen (The Raid)
+function jerGa(vlug){
+  if (!jer.plek || jer.weg) return;
+  jerLaatLos(); jer.wacht = null;
+  jer.weg = { vlug: !!vlug, t: 0, dir: jer.x > (JER.rm.pad.l + JER.rm.pad.r) / 2 ? -1 : 1 };
+  jer.act = 'weg'; jer.mijnWil = false;
+  if (jerWaar.mijnUI) winkelUIDicht();
+  jerZend();
+}
+function jerZetNu(plek, x, flip){
+  Object.assign(jer, { plek: plek || null, a: 0, set: 'idle', fr: 0, t: 0, wil: 'rust', wilFlip: null, loop: null, wacht: null, weg: null, xfT: 0, stuk: null, tempo: 1,
+    zeg: '', zegT: 0, klant: null, na: null, act: 'rust', praatT: 0, bij: false, bijT: 0, mijnWil: false, betrapt: false, deur: false });
+  if (!plek){ jerKlantWeg(); if (jerWaar.mijnUI) winkelUIDicht(); return; }
+  jerLaad();
+  jer.x = x; jer.flip = !!flip; jer.h = binnenVloer(x, jer.sbH || 0);
+}
+// ---- over de lijn ----
+function jerZend(pos){
+  if (typeof pvp === 'undefined' || !pvp || !pvp.coop || !pvp.host || pvp.solo || jer.plek === 'sb') return;
+  if (!pos) jer.n++;
+  pvpZend({ t: 'jer', p: jer.plek || 0, n: jer.n, x: Math.round(jer.x), f: jer.flip ? 1 : 0, w: jer.wacht != null ? 'loop' : jer.wil, wf: jer.wilFlip == null ? null : jer.wilFlip ? 1 : 0,
+            d: jer.loop ? Math.round(jer.loop.doel) : jer.wacht, g: jer.weg ? [jer.weg.vlug ? 1 : 0, jer.weg.dir] : null });
+}
+function jerNetIn(m){
+  if (!m.p){ if (jer.plek && !jer.weg) jer.weg = { vlug: true, t: 0, dir: 1 }; jer.n = m.n; return; }
+  const nieuw = jer.plek !== m.p || (jer.weg && !m.g);
+  if (nieuw){ if (m.g && m.g[0]) return; jerZetNu(m.p, m.x, !!m.f); }
+  else if (Math.abs(m.x - jer.x) > 220 && !jer.weg) jer.x = m.x;                  // uit de pas (een haperende lijn): opnieuw
+  if (!nieuw && m.n === jer.n) return;
+  jer.n = m.n; jer.wilFlip = m.wf == null ? null : !!m.wf;
+  jer.wacht = null;
+  if (m.g){ jer.weg = { vlug: !!m.g[0], t: 0, dir: m.g[1] }; jer.mijnWil = false; if (jerWaar.mijnUI) winkelUIDicht(); return; }
+  if (m.w === 'loop' && m.d != null) jerLoop(m.d); else { jer.wil = m.w; if (jer.loop) jer.loop.af = true; }
+}
+// ---- lopen: van idle naar idle, precies tot op de plek ----
+// Uit de loop kan hij alleen na beeld stopNa, dus een wandeling is start, 8 + 12 x n beelden loop en stop. n is wat het dichtst
+// bij de afstand ligt, en de pas rekt (JER.rek) tot hij precies uitkomt. Past het niet, dan null
+function jerPlan(doel){
+  const L = JER.sets.loop, d = Math.abs(doel - jer.x) / jerK(), vast = jerSom('start') + jerSom('stop') + (JER.stopNa + 1) * L.pas;
+  const n = Math.max(0, Math.round((d - vast) / (L.n * L.pas))), f = d / (vast + n * L.n * L.pas);
+  return f >= JER.rek[0] && f <= JER.rek[1] ? { doel, n, f, dir: doel > jer.x ? 1 : -1 } : null;
+}
+function jerLoop(doel){
+  if (jer.set !== 'idle'){ jer.wacht = doel; jer.wil = 'rust'; return true; }        // eerst naar rust (jerVolgend), dan pas de wandeling
+  const P = jerPlan(doel); if (!P){ jer.wil = 'rust'; return false; }
+  jer.loop = P; jer.wil = 'loop'; jer.wilFlip = P.dir > 0; return true;
+}
+// ---- de clips: van beeld naar beeld ----
+function jerBeeld(s, i){ const F = JER.frames && JER.frames[s], im = F && F[i]; if (imgReady(im)) return im; const f0 = JER.frames && JER.frames.idle[0]; return imgReady(f0) ? f0 : null; }
+function jerGespiegeld(){ return jer.flip && !JER.sets[jer.set].recht; }
+function jerXf(s){ jer.xfImg = jerBeeld(jer.set, jer.fr); jer.xfFlip = jerGespiegeld(); jer.xfT = jer.xfMax = s; }
+// wat hij nu wil: bij jou eerst wat jij doet (E: naar rust, en zijn kistje open), anders wat de host zegt
+function jerWil(){ return jer.mijnWil || jerWaar.mijnUI ? 'rust' : jer.wil === 'loop' && !jer.loop ? 'rust' : jer.wil; }
+function jerWilFlip(){
+  if (jer.mijnWil || jerWaar.mijnUI){ const d = world - jer.x; return Math.abs(d) < 24 ? jer.flip : d > 0; }
+  return jer.wilFlip == null ? jer.flip : jer.wilFlip;
+}
+// het volgende beeld: [set, beeld]; null: nog even dit beeld
+function jerVolgend(){
+  const w = jerWil(), s = jer.set, i = jer.fr, n = JER.sets[s].n;
+  switch (s){
+    case 'idle': {
+      if (jer.wacht != null && w === 'rust' && !jer.mijnWil && !jerWaar.mijnUI){ const d = jer.wacht; jer.wacht = null; jerLoop(d); return ['idle', (i + 1) % n]; }
+      const f = jerWilFlip();
+      if (f !== jer.flip){ jerXf(JER.xf); jer.flip = f; }
+      if (w === 'loop') return ['start', 0];
+      if (w === 'fluister') return ['in', 0];
+      if (w === 'rug'){ if (!jer.flip){ jerXf(JER.xf); jer.flip = true; } return ['draai', 0]; }
+      return ['idle', (i + 1) % n];                  // rust, en blik als hij al in rust staat: gewoon naar je kijken
+    }
+    case 'start':
+      if (w !== 'loop' && i <= 3) return i > 0 ? ['start', i - 1] : ['idle', 0];   // nog geen voet verzet: gewoon terug
+      return i + 1 < n ? ['start', i + 1] : ['loop', 0];
+    case 'loop':
+      if (i === JER.stopNa){ if (w !== 'loop' || !jer.loop || jer.loop.af || jer.loop.n <= 0) return ['stop', 0]; jer.loop.n--; }
+      return ['loop', (i + 1) % n];
+    case 'stop':
+      if (i + 1 < n) return ['stop', i + 1];
+      if (jer.loop && !jer.loop.af && jer.wil === 'loop') jer.wil = 'rust';
+      jer.loop = null; return ['idle', 0];
+    case 'in':
+      if (w === 'fluister' || (w === 'blik' && i > n / 2)) return i + 1 < n ? ['in', i + 1] : jerFluisterIn();
+      return i > 0 ? ['in', i - 1] : ['idle', 0];
+    case 'fluister':
+      if (w === 'fluister') return jerFluisterVolgend();
+      jer.stuk = null;
+      if (i === JER.inNaar) return w === 'blik' ? ['blik', 0] : ['in', JER.sets.in.n - 1];
+      return ['fluister', ((JER.inNaar - i + n) % n <= n / 2 ? i + 1 : i - 1 + n) % n];   // de kortste kant naar de houding toe
+    case 'blik':
+      if (w === 'blik') return i + 1 < n ? ['blik', i + 1] : null;                 // hij houdt je blik vast
+      return i > 0 ? ['blik', i - 1] : ['fluister', JER.inNaar];
+    case 'draai':
+      if (w === 'rug') return i + 1 < n ? ['draai', i + 1] : ['rug', JER.rugNaar];
+      jer.flip = true;
+      return i > 0 ? ['draai', i - 1] : ['idle', 0];
+    case 'rug':
+      if (w === 'rug'){ if (i === JER.rugNaar) jer.tempo = 0.85 + jerZak('rugTempo', [0, 1, 2, 3]) * 0.12; return ['rug', (i + 1) % n]; }
+      if (i === JER.rugNaar || i === JER.rugNaar + 1){ jer.tempo = 1; return ['draai', JER.sets.draai.n - 1]; }
+      return ['rug', i < JER.rugNaar ? i + 1 : i - 1];
+  }
+  return ['idle', 0];
+}
+// Fluisteren zonder een korte lus (wens van Tom): stukken uit de clip in een wisselende volgorde, uit knikkerzakken. stuk: { tot,
+// kant, keer, wacht }. Op beeld 3 begint klein knikken (3 tot 29), op 29 blijft hij dichtbij (29, 24, 29, een paar keer) of komt
+// hij overeind en buigt weer naar voren (29 tot 42 en 0 tot 3). Tussendoor houdt hij soms even in, en elk stuk heeft zijn eigen tempo
+function jerFluisterIn(){ jer.stuk = { tot: 3, kant: 1 }; return ['fluister', JER.inNaar]; }
+function jerFluisterVolgend(){
+  const n = JER.sets.fluister.n, S = jer.stuk || (jer.stuk = { tot: 3, kant: 1 });
+  if (S.wacht > 0){ S.wacht--; return null; }
+  if (jer.fr !== S.tot) return ['fluister', (jer.fr + S.kant + n) % n];
+  jer.tempo = [0.88, 0.96, 1.04, 1.14][jerZak('tempo', [0, 1, 2, 3])];
+  const stil = [0, 0, 2, 4, 7][jerZak('stil', [0, 1, 2, 3, 4])];                   // even inhouden, in beelden
+  if (jer.fr === 24){ jer.stuk = { tot: 29, kant: 1, keer: S.keer }; return ['fluister', 25]; }
+  if (jer.fr === 3){ jer.stuk = { tot: 29, kant: 1, wacht: stil }; return ['fluister', 4]; }
+  if (S.keer > 1 || (!S.keer && jerZak('dicht', JER.zak.dicht) === 'dicht')){ jer.stuk = { tot: 24, kant: -1, keer: S.keer ? S.keer - 1 : jerZak('keer', JER.zak.keer), wacht: stil }; return ['fluister', 28]; }
+  jer.stuk = { tot: 3, kant: 1, wacht: stil };
+  return ['fluister', 30];
+}
+function jerAnimStap(dt){
+  if (jer.xfT > 0) jer.xfT = Math.max(0, jer.xfT - dt);
+  const w = jerWil(), terug = (w === 'rust' && (jer.mijnWil || jerWaar.mijnUI || jer.bij || jer.weg)) || w === 'blik';
+  const snel = (terug && jer.set !== 'idle' && jer.set !== 'blik' ? JER.haast : 1) * (jer.set === 'fluister' || jer.set === 'rug' ? jer.tempo : 1);
+  let over = dt * 1000 * snel;
+  for (let k = 0; k < 40 && over > 0; k++){
+    const ms = jerMs(jer.set, jer.fr), deel = Math.min(over, Math.max(0, ms - jer.t));
+    const p = jerPas(jer.set, jer.fr);
+    if (p && (jer.set !== 'start' || jerWil() === 'loop' || jer.fr > 3)) jer.x += (jer.flip ? 1 : -1) * p * jerK() * (jer.loop ? jer.loop.f : 1) * deel / ms;
+    jer.t += deel; over -= deel;
+    if (jer.t < ms - 1e-6) break;
+    jer.t = 0;
+    const v = jerVolgend();
+    if (v){ if (v[0] === 'blik' && v[1] === JER.sets.blik.n - 1 && !jer.betrapt){ jer.betrapt = true; jerStem('betrapt', true); } jer.set = v[0]; jer.fr = v[1]; }
+  }
+}
+// ---- wie is er bij hem ----
+function jerIemandBij(){
+  const r = (jer.bij ? JER.ziet[1] : JER.ziet[0]) * jerA(); let best = null;
+  const kijk = (x, h) => { const d = Math.abs(x - jer.x); if (d < r && Math.abs(h - jer.h) < 60 && (best == null || d < Math.abs(best - jer.x))) best = x; };
+  if (!dead) kijk(playerX(), ph);
+  if (typeof pvp !== 'undefined' && pvp && pvp.coop) for (const p of pvpAnderen()){ const g = pvp.anders[p].g; if (!g.d && typeof g.x === 'number') kijk(g.x, g.h || 0); }
+  return best;
+}
+// E bij hem. Staat Amir dichter bij een deur of de toonbank dan bij Jeradi, dan gaat die voor; de deur van The Dye Yard (Ready)
+// is vlak naast hem en telt alleen als je er echt voor staat (JER.dye.deurE)
+function jerKanPraten(){
+  if (!jer.plek || jer.weg || jer.a < 0.6 || dead || !onGround || jump) return false;
+  const px = playerX(), d = Math.abs(px - jer.x);
+  if (d > JER.bij || Math.abs(ph - jer.h) > 14 || binnenBij(px) !== binnenBij(jer.x)) return false;
+  const q = binnenEBij(px); return !q || q.soort === 'boog' || Math.abs(q.x - px) >= (q.soort === 'klaar' ? Math.min(d, JER.dye.deurE) : d);
+}
+// ---- de host (of de sandbox) beslist wat hij doet ----
+// de dadelverkoper (Jasusi met vrede, vanuit jasGoedStap): fluistert Jeradi tegen hem, dan staat hij stil met zijn gezicht naar
+// hem toe; die van The Dye Yard (jerBij) loopt alleen naar zijn plek en blijft daar. Geeft true als hij verder niets hoeft
+function jasJerStap(s, dt, gs){
+  if (!s.vrede || !(s.jerBij || jerHoudt('jas'))) return false;
+  if (s.jerBij && s.alpha < 1) s.alpha = Math.min(1, s.alpha + dt / JER.inUit);
+  if (s.jerBij && Math.abs(s.x - s.jerDoel) > 4){
+    s.face = s.jerDoel < s.x ? -1 : 1; jasSet(s, 'loop'); jasAnim(s, dt);
+    const stap = JAS.goed.loopPx * gs * dt; s.x = Math.abs(s.jerDoel - s.x) <= stap ? s.jerDoel : s.x + s.face * stap; return true;
+  }
+  if (s.set === 'loop') jasRust(s);
+  if (jer.plek){ const x = jer.loop && jer.act === 'naar' ? jer.loop.doel : jer.x; if (Math.abs(x - s.x) > 10) s.face = x < s.x ? -1 : 1; }
+  return true;
+}
+function jerDoe(act, wil, flip){ jer.act = act; jer.wil = wil; jer.wacht = null; if (flip != null) jer.wilFlip = flip; if (wil !== 'loop' && jer.loop) jer.loop.af = true; jerZend(); }
+// wie toegefluisterd wordt: { k, x(), er(): is hij er nog en staat hij stil genoeg }
+const JER_KLANT = {
+  jas: { q: () => jasusis.find(s => s.vrede && jasLeeft(s) && s.state === 'goed') || null, x: q => q.x, er: () => true, stil: q => !(q.jerBij && Math.abs(q.x - q.jerDoel) > 4) },
+  drp: { q: () => drp && drp.mode === 'rust' && drp.a > 0.9 && (drp.act === 'stil' || drp.act === 'loop') ? drp : null, x: q => q.x, er: q => q.mode === 'rust', stil: q => q.act === 'stil' },
+  wd:  { q: () => wd && wd.mode === 'rust' && wd.a > 0.9 && (wd.act === 'stil' || wd.act === 'loop') ? wd : null, x: q => q.x, er: q => q.mode === 'rust', stil: q => q.act === 'stil' },
+  sb:  { q: () => jer.sbKlant || null, x: q => q.x, er: () => true, stil: () => true }
+};
+// staat deze (k) nu voor Jeradi stil? Bij de host: jasGoedStap, drpVolgende en wdVolgende vragen het
+function jerHoudt(k){ return !!(jer.klant && jer.klant.k === k && jer.plek && !jer.weg); }
+// de dorpeling en de waterdraagster: stil blijven staan, met het gezicht naar hem toe (flip: naar rechts)
+function jerHoudStil(){
+  const K = jer.klant; if (!K || (K.k !== 'drp' && K.k !== 'wd')) return;
+  const q = K.k === 'drp' ? drp : wd; if (!q) return;
+  const flip = K.kant == null ? q.flip : K.kant > 0;
+  (K.k === 'drp' ? drpDoe : wdDoe)('stil', { wacht: 60, flip });
+}
+function jerLaatLos(){
+  const K = jer.klant; jer.klant = null; if (!K) return;
+  const q = K.k === 'drp' ? drp : K.k === 'wd' ? wd : null; if (q && q.act === 'stil') q.wacht = Math.min(q.wacht, 0.8 + Math.random() * 1.5);
+}
+// een nieuwe gesprekspartner zoeken (null: niemand in de buurt)
+function jerKlantKies(){
+  const kan = k => { const q = JER_KLANT[k].q(); return q ? { k, q, t: 0, kant: null } : null; };
+  if (jer.plek === 'sb') return kan('sb');
+  if (jer.plek === 'dye') return kan('jas');
+  if (jer.plek === 'wc'){ const K = kan('jas'); return K && Math.abs(K.q.x - jer.x) < JER.wc.ver * jerA() && K.q.x > JER.wc.pad.l - 150 && K.q.x < JER.wc.pad.r + 150 ? K : null; }
+  const P = JER.rm.pad, in_ = K => K && K.q.x > P.l - 200 && K.q.x < P.r + 200 ? K : null;   // om en om de dorpeling en de waterdraagster
+  const eerst = jer.vorig === 'drp' ? 'wd' : jer.vorig === 'wd' ? 'drp' : jerZak('klant', JER.zak.klant);
+  return in_(kan(eerst)) || in_(kan(eerst === 'drp' ? 'wd' : 'drp'));
+}
+// naar hem toe: aan de kant waar hij vandaan komt, of (uit de zak, en alleen van links) erlangs, voor de rug-variant
+function jerNaarKlant(){
+  const K = jer.klant, g = JER.gat * jerA(), kx = JER_KLANT[K.k].x(K.q), kant = jer.x < kx ? -1 : 1;
+  const opties = kant < 0 && jer.plek !== 'dye' && (jer.sbRug || jerZak('rug', JER.zak.rug)) ? [1, -1] : [kant, -kant];
+  for (const s of opties){
+    const doel = kx + s * g, hier = Math.abs(jer.x - doel) < 0.22 * jerA();
+    if (jer.plek === 'rm'){ const D = rmHutDeur(RM.hutDuka); if (D && Math.abs(D.x - doel) < JER.rm.deur) continue; }   // niet voor de deur van Duka: daar is E de winkel
+    const plan = !hier && jerPlan(doel);
+    if (!hier && !plan) continue;
+    K.kant = s; K.rug = s > 0 && !!plan && plan.dir > 0;                          // naar rechts voorbij gelopen: hij draait zich om, met zijn rug naar ons
+    jerHoudStil();
+    if (hier) jerPraat(); else { jer.act = 'naar'; jerLoop(doel); jerZend(); }
+    return true;
+  }
+  return false;
+}
+function jerPraat(){
+  const K = jer.klant; jer.praatT = jerRnd(K.rug ? JER.praatRug : JER.praat); jer.vorig = K.k;
+  jerDoe('praat', K.rug ? 'rug' : 'fluister', K.rug ? true : K.kant < 0);
+}
+function jerRust(s, koel){ jerLaatLos(); jer.staanT = s; if (koel) jer.koelT = jerRnd(JER.koel[jer.plek] || JER.koel.sb); jerDoe('rust', 'rust'); }   // koel: na een gesprek even niemand
+function jerWandel(){
+  const P = jer.plek === 'sb' ? jer.sbPad : jer.plek === 'dye' ? null : JER[jer.plek].pad;
+  if (!P){ jer.staanT = 1; return; }
+  for (let i = 0; i < 8; i++){ const doel = P.l + Math.random() * (P.r - P.l), d = Math.abs(doel - jer.x) / jerA(); if (d > 1.4 && d < JER.ver && jerPlan(doel)){ jer.act = 'wandel'; jerLoop(doel); jerZend(); return; } }
+  jer.staanT = 1;
+}
+function jerBaasStap(dt){
+  const near = jer.a > 0.6 ? jerIemandBij() : null;
+  if (near != null){                                  // iemand dichtbij: stoppen, aankijken en wachten
+    const kant = Math.abs(near - jer.x) < 24 ? jer.flip : near > jer.x;
+    jer.bijT = JER.zietNa;
+    if (!jer.bij || (jer.set === 'idle' && kant !== jer.wilFlip)){ if (!jer.bij) jer.na = jer.act; jer.bij = true; jerDoe('blik', 'blik', kant); }
+    return;
+  }
+  if (jer.bij){
+    if ((jer.bijT -= dt) > 0) return;
+    jer.bij = false;
+    const K = jer.klant;
+    if (K && jer.na === 'praat' && jer.praatT > 1){ jer.praatT = Math.max(jer.praatT, 5); jerDoe('praat', K.rug ? 'rug' : 'fluister', K.rug ? true : K.kant < 0); return; }
+    jer.act = 'rust'; jer.wil = 'rust'; jer.staanT = 0.8;                          // een halve wandeling: opnieuw kiezen
+    if (!K) jerZend(); else jerRust(0.8);
+    return;
+  }
+  if (jer.koelT > 0) jer.koelT -= dt;                // ook tijdens een wandeling
+  const K = jer.klant, D = K && JER_KLANT[K.k];
+  if (K && !D.er(K.q)){ jerRust(1); return; }        // hij is weg (gevaar, of de markt is dicht)
+  if (jer.act === 'praat'){
+    if (jer.set === 'fluister' || jer.set === 'rug'){ if ((jer.praatT -= dt) <= 0) jerRust(jerRnd(JER.staan), true); }
+    return;
+  }
+  if (jer.act === 'naar' || jer.act === 'wandel'){
+    if (jer.loop || jer.wacht != null || jer.set !== 'idle') return;       // nog onderweg
+    if (jer.act === 'naar' && K) jerPraat(); else jerRust(jerRnd(JER.staan));
+    return;
+  }
+  if (K){                                             // gekozen, maar hij loopt nog: wachten tot hij stilstaat
+    if (D.stil(K.q)){ if (jer.set === 'idle' && !jerNaarKlant()){ jerLaatLos(); jerWandel(); } }
+    else if ((K.t += dt) > 7) jerRust(1);
+    return;
+  }
+  if ((jer.staanT -= dt) > 0) return;
+  if (jer.koelT <= 0){
+    const N = jerKlantKies();
+    if (N){
+      jer.klant = N;
+      if (N.k === 'drp' && drp.act === 'loop'){ const A = jerA(), dir = drp.doel > drp.x ? 1 : -1; if (Math.abs(drp.doel - drp.x) > 1.2 * A){ drp.naKijk = false; drpDoe('loop', { doel: drp.x + dir * A }); } }   // hij houdt gewoon in, zoals altijd
+      else if (N.k === 'wd' && wd.act === 'loop') jerHoudStil();
+      return;
+    }
+  }
+  if (jer.plek === 'dye') return;
+  jerWandel();
+}
+// ---- elk beeld ----
+function jerStap(dt){
+  if (jer.lv !== level){ jer.lv = level; jerZetNu(null); jer.ctx = ''; jer.straks = null; jer.sbKlant = null; }
+  jerHostStap(dt);
+  if (!jer.plek) return;
+  if (jer.zegT > 0) jer.zegT -= dt;
+  if (jer.weg){ jerWegStap(dt); return; }
+  jer.a = Math.min(1, jer.a + dt / JER.inUit);
+  const baas = jer.plek === 'sb' || (typeof pvp !== 'undefined' && pvp && pvp.host);
+  if (baas) jerBaasStap(dt); else { jer.bij = jer.wil === 'blik'; }
+  if (jer.wil !== 'blik') jer.betrapt = false;
+  jerAnimStap(dt);
+  const hd = binnenVloer(jer.x, jer.h + 30); jer.h += (hd - jer.h) * Math.min(1, dt * 12);
+  jerMijStap(dt);
+}
+function jerWegStap(dt){
+  const G = jer.weg; G.t += dt;
+  if (!G.vlug){
+    if (!G.loopt){ jer.wil = 'rust'; if (jer.loop) jer.loop.af = true; if (jer.set === 'idle'){ G.loopt = true; jer.loop = { doel: jer.x, n: 4, f: 1, dir: G.dir }; jer.wil = 'loop'; jer.wilFlip = G.dir > 0; } }
+    jerAnimStap(dt);
+    const hd = binnenVloer(jer.x, jer.h + 30); jer.h += (hd - jer.h) * Math.min(1, dt * 12);
+  }
+  if (G.vlug || (G.loopt && (jer.set === 'loop' || jer.set === 'stop')) || G.t > JER.weg.na) jer.a = Math.max(0, jer.a - dt / (G.vlug ? JER.inUit : JER.weg.fade));
+  if (jer.a <= 0) jerZetNu(null);
+}
+// bij mij: de groet als ik bij hem kom, na E zijn kistje open zodra hij in rust staat, en het weer dicht als ik wegloop
+function jerMijStap(dt){
+  const nu = performance.now() / 1000, bij = jerKanPraten();
+  if (jerWaar.mijnUI){
+    if (!winkelUIAan) jerKistDicht();
+    else if (dead || Math.abs(world - jer.x) > JER.bij * 2.2) winkelUIDicht();
+    return;
+  }
+  if (jer.mijnWil){
+    if (!bij || winkelUIAan) jer.mijnWil = false;
+    else if (jer.set === 'idle' && jer.xfT <= 0 && jerWilFlip() === jer.flip){ jer.mijnWil = false; jerKistOpen(); }
+    return;
+  }
+  if (bij && jer.set === 'idle' && !jer.betrapt && nu - jer.groetT > JER_STEM.groetNa){ jer.groetT = nu; jerStem('groet', true); }
+  if (jer.betrapt && bij) jer.groetT = nu;
+  // de fluisterstukjes, zacht en alleen dichtbij (zolang er geen opname is: niets)
+  if ((jer.set === 'fluister' || jer.set === 'rug') && (jer.fluisterT -= dt) <= 0){ jer.fluisterT = jerRnd(JER_STEM.fluisterT); jerStem('fluister', false, JER_STEM.fluisterVol * jerVol()); }
+}
+function jerVol(){ return binnenBij(world) !== binnenBij(jer.x) ? 0 : Math.max(0, Math.min(1, 1.2 - Math.abs(world - jer.x) / jerA() / JER_STEM.bij)) * jer.a; }
+function jerE(){
+  if (!jerKanPraten()) return false;
+  if (!jer.mijnWil && !jerWaar.mijnUI) jer.mijnWil = true;
+  return true;
+}
+// ---- zijn stem ----
+let jerSnd = null, jerStemNu = null;
+function jerStem(moment, wolk, vol){
+  if (!jer.plek) return;
+  const n = jerZak('stem_' + moment, JER_STEM.regels[moment]), T = JER_STEM.tekst[n];
+  if (wolk && T){ jer.zeg = T; jer.zegT = 2.2 + T.length * 0.045; }
+  if (JER_STEM.komt.includes(n) || !wantSound || vol === 0) return;
+  jerSnd = jerSnd || {};
+  let a = jerSnd[n]; if (!a){ a = jerSnd[n] = geluidAan(new Audio()); a.preload = 'auto'; a.onerror = () => { a._weg = true; }; a.src = JER_STEM.dir + n + '.mp3'; }
+  if (a._weg) return;
+  try { if (jerStemNu && jerStemNu !== a) jerStemNu.pause(); jerStemNu = a; a.currentTime = 0; a.volume = vol == null ? JER_STEM.vol : vol; const p = a.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+}
+// ---- zijn kistje ----
+function jerVoorMij(k){ const q = MPC_WINKEL.find(w => w.k === k); return !!(q && mpcWinkelVoorMij(q)); }
+function jerKistOpen(){
+  const S = Array(6).fill(null); for (const k in JER_WAAR.waar) if (jerVoorMij(k)) S[JER_WAAR.waar[k]] = k;   // wie niets aan het gif heeft (stokken, vuur) ziet lege lapjes
+  Object.assign(jerWaar, { mijnUI: true, slots: S, sel: -1, kant: null, vk: null });
+  winkelUIOpen();
+  if (!winkelUIAan){ jerWaar.mijnUI = false; return; }
+  jerStem(S.some(k => k) ? 'open' : 'leeg', true);
+}
+function jerKistDicht(){
+  if (!jerWaar.mijnUI) return;
+  jerWaar.mijnUI = false; winkelUIEl.classList.remove('jem');
+  if (jer.plek && !jer.weg) jerStem('afscheid', true);
+}
+// waarom een koop niet ging: hij zegt het zelf
+function jerKoopNiet(q, reden){
+  if (reden.startsWith('Not enough gold')) jerStem('geengoud', true);
+  else if (q.k === 'gif' && gifCarry >= 1 + RUG_MAX) jerStem('genoeg', true);
+}
+// ---- tekenen: op de laag van Bibi Shani ----
+function jerTeken(groundY, scale, cx){
+  if (!jer.plek || jer.a <= 0.01) return;
+  const fr = jerBeeld(jer.set, jer.fr); if (!fr) return;
+  const A = CHAR_H * scale, k = A * JER.tall / JER.fig, nx = cx + (jer.x - world);
+  if (nx < -W || nx > W / viewZoom() + W) return;
+  const voet = groundY - jer.h * scale + 0.02 * A, flip = jerGespiegeld(), xf = jer.xfT > 0 && jer.xfImg ? jer.xfT / jer.xfMax : 0;
+  ctx.save(); ctx.globalAlpha *= jer.a;
+  zonEllips(nx, voet, 0.2 * A, 0.025 * A, 1, JER.tall * A, jer.x, jer.h);   // ZON_ELLIPS
+  const teken = (im, f, al) => { ctx.save(); ctx.translate(nx, voet); if (f) ctx.scale(-1, 1); ctx.globalAlpha *= al; ctx.drawImage(im, -JER.ax * k, -JER.ground * k, JER.w * k, JER.h * k); ctx.restore(); };
+  teken(fr, flip, 1 - xf * 0.999); if (xf) teken(jer.xfImg, jer.xfFlip, xf);
+  ctx.restore();
+  const lw = JER.w * k;                              // het doek is om ax heen even breed naar beide kanten, dus gespiegeld ligt het licht gelijk
+  persLicht(fr, nx - JER.ax * k, voet - JER.ground * k, lw, JER.h * k, flip, jer.x, jer.h, JER.tall * A, groundY, scale, cx, jer.a);
+  let nh = 0;
+  if (typeof mpNaamBak === 'function'){
+    const fs = Math.max(12, Math.round(17 * scale / 0.7)), b = mpNaamBak(JER.naam.tekst, fs, JER.naam.kleur), y = voet - A * JER.tall - b.h * 0.85;
+    ctx.save(); ctx.globalAlpha *= jer.a; ctx.drawImage(b.c, nx - b.bw / 2 - 1 / DPR, y - b.h / 2 - 1 / DPR, b.c.width / DPR, b.c.height / DPR); ctx.restore(); nh = b.h * 1.4;
+  }
+  const kop = voet - A * JER.tall - 14 - nh, zegt = jer.zeg && jer.zegT > 0;
+  const praatE = !zegt && !jer.mijnWil && !jerWaar.mijnUI && praatDoel() === 'jeradi', t = praatSinds('jeradi', praatE);
+  if (zegt) kivWolk(nx, kop, jer.zeg, jer.zegT); else if (praatE) praatEWolk(nx, kop + 4, t, 'Trade');
+}
+// ---- de sandbox (de knoppen onder Jeradi) ----
+function sbJeradi(wat){
+  const A = jerA(), px = playerX();
+  if (wat === 'weg'){ jerZetNu(null); jer.sbKlant = null; for (let i = jasusis.length - 1; i >= 0; i--) if (jasusis[i].jerSb) jasusis.splice(i, 1); cv.focus(); return; }
+  if (wat === 'zet' || jer.plek !== 'sb'){ jer.sbH = ph; const x = Math.round(px - 2.6 * A); jerZetNu('sb', x, true); jer.sbPad = null; jer.sbRug = false; jer.staanT = 1e9; jer.koelT = 1e9; }
+  if (wat === 'loop'){ jer.sbPad = jer.sbPad ? null : { l: Math.round(jer.x - 5 * A), r: Math.round(jer.x + 0.5 * A) }; jer.staanT = jer.sbPad ? 0.2 : 1e9; }
+  if (wat === 'fluister' || wat === 'rug'){           // tegen een dadelverkoper, links van hem of (rug) een eind naar rechts, waar hij voorbij loopt
+    jerLaatLos(); for (let i = jasusis.length - 1; i >= 0; i--) if (jasusis[i].jerSb) jasusis.splice(i, 1);
+    const s = makeJasusi(Math.round(jer.x + (wat === 'rug' ? 1.6 : -2.6) * A), 1, true); Object.assign(s, { base: vloerBij(jer.x, jer.h), vrede: true, jerSb: true, jerBij: true, jerDoel: 0 }); s.jerDoel = s.x; jasusis.push(s);
+    jer.sbKlant = s; jer.sbRug = wat === 'rug'; jer.staanT = 0; jer.koelT = 0;
+    if (Math.abs(px - jer.x) < 5 * A) flashHint('Loop een stukje weg: van dichtbij wacht hij tot je weg bent', 2600);
+  }
+  cv.focus();
 }
 let islotTas = {}, islot = [null, null, null], islotKivKoop = false, islotN = 0;
 // de toetsen van de itemvakjes (Tom, 21-12-2026: 1, 2 en 3 in plaats van R en T): de letter op het vakje en e.code, zodat
@@ -79158,6 +79730,7 @@ function updateJasusi(s, dt, plats, cliff){
 // wisselt hij wandelen (de lus loop, binnen zijn gebied heen en weer) af met stilstaan, en kijkt hij af en toe om
 function jasRust(s){ s.set = 'groet'; s.frame = 0; s.acc = 0; }   // de stilstand: frame 0 van de groet, ademend
 function jasGoedStap(s, dt, plats, cliff, A, gs, dx, dist){
+  if (s.set !== 'aanbied' && s.set !== 'kijk' && !(s.set === 'groet' && (s.frame > 0 || s.acc > 0)) && jasJerStap(s, dt, gs)) return;   // Jeradi fluistert tegen hem (JER)
   const G = JAS.goed, tussen = a => a[0] + Math.random() * (a[1] - a[0]);
   if (s.kijkT == null){ s.kijkT = tussen(G.kijk); s.loopt = Math.random() < 0.6; s.goedT = tussen(s.loopt ? G.loop : G.stil); }
   if (s.set === 'aanbied' || s.set === 'kijk' || (s.set === 'groet' && (s.frame > 0 || s.acc > 0))){
@@ -79181,8 +79754,9 @@ function jasGoedStap(s, dt, plats, cliff, A, gs, dx, dist){
     s.kijkT -= dt;
     if (s.kijkT <= 0){ s.kijkT = tussen(G.kijk); jasSet(s, 'kijk'); s.frame = 0; s.acc = 1e-6; return; }
     jasSet(s, 'loop'); jasAnim(s, dt);
-    const g = s.gebied || { l: s.x - G.gebied * A, r: s.x + G.gebied * A };
+    let g = s.gebied || { l: s.x - G.gebied * A, r: s.x + G.gebied * A };
     if (!s.gebied) s.gebied = g;
+    if (s.vrede && jer.plek === 'wc') g = JER.wc.verkoper;   // is Jeradi in de Water Court, dan blijft hij achterin, zodat hij langs hem komt
     if ((s.face < 0 && s.x <= g.l) || (s.face > 0 && s.x >= g.r)) s.face = -s.face;   // de rand van zijn gebied: omdraaien
     else if (!jasMove(s, s.face * G.loopPx * gs * dt, plats, cliff)) s.face = -s.face;   // ergens tegenaan: ook omdraaien
     if (s.goedT <= 0){ s.loopt = false; s.goedT = tussen(G.stil); jasRust(s); }
@@ -86080,6 +86654,7 @@ function loop(now){
   if (dt > 0){ kindStap(dt); kindSyncStap(dt); }    // het kind met de vlinder (KIND)
   if (dt > 0){ rmStap(dt); wachtStap(dt); }       // de stadswacht van Ishmul (WACHT), en die van de markt van The Raid (RM)
   if (dt > 0) shaniStap(dt);                      // Bibi Shani, de kruidenvrouw (SHANI)
+  if (dt > 0) jerStap(dt);                        // Jeradi, die het gif verkoopt (JER)
   if (dt > 0) amStap(dt);                         // de arenameester van Stad 19 (AM)
   andreStap(dt);                                  // Andre spelen in plaats van Amir (ANDRE, Stad 19); ook bij dt 0 voor de knop
   mtStap(dt);                                     // Martine, de gifvrouw (MT)
@@ -87013,6 +87588,7 @@ function loop(now){
     dwTeken(groundY, scale, cx);                   // de dorpswachter van The Raid (DWACHT)
     wachtTeken(groundY, scale, cx);                // de stadswacht (level.stadswachten, WACHT): op dezelfde laag
     shaniTeken(groundY, scale, cx); shaniDeurTeken(groundY, scale, cx);   // Bibi Shani (SHANI): op dezelfde laag, en het wolkje bij haar deur
+    jerTeken(groundY, scale, cx);                  // Jeradi (JER): op dezelfde laag
     if (pvp && pvp.coop) rmTeken(groundY, scale, cx);   // de markt van The Raid (RM): de naambordjes boven de hutten en het wolkje van de wacht
     amTeken(groundY, scale, cx);                   // de arenameester (Stad 19, AM): op dezelfde laag
     andreTeken(groundY, scale, cx);                // Andre, als je hem speelt (ANDRE, Stad 19)
@@ -90889,6 +91465,7 @@ function laadLevel(lv){
   mtLaadLevel(lv);                                 // Martine, de gifvrouw (level.martine, MT; alleen de designer)
   wachtLaadLevel(lv);                              // de stadswacht van Ishmul (level.stadswachten, WACHT)
   shaniLaadLevel(lv);                              // Bibi Shani (SHANI): haar kamer, of een winkel in Co-op
+  jerLaadLevel();                                  // Jeradi (JER): de maps van Co-op waar hij komt
   arnLaadLevel(lv);                                // de arena van Co-op (level.arenaPlaat, ARN)
   toegangLaadLevel(lv);                            // de toegangspoort van The Blind Strike (level.toegang, TOEGANG)
   opblokLaadLevel(lv);                             // de opstapjes (level.opblokken, OPBLOK)
@@ -100652,6 +101229,7 @@ function sbWacht(houding){
 }
 document.querySelectorAll('[data-wacht]').forEach(b => b.onclick = () => sbWacht(b.dataset.wacht));
 document.querySelectorAll('[data-shani]').forEach(b => b.onclick = () => sbShani(b.dataset.shani));   // Bibi Shani (SHANI)
+document.querySelectorAll('[data-jeradi]').forEach(b => b.onclick = () => sbJeradi(b.dataset.jeradi));   // Jeradi (JER)
 document.getElementById('sbwachtpraat').onclick = () => { wachtLijst.forEach((w, i) => wachtDoe(i, 'variatie')); cv.focus(); };
 document.getElementById('sbwachtom').onclick = () => { wachtLijst.forEach((w, i) => wachtDoe(i, w.rechts ? 'links' : 'rechts')); cv.focus(); };
 document.getElementById('sbwachtslag').onclick = () => { wachtLijst.forEach((w, i) => wachtDoe(i, 'slag')); cv.focus(); };
@@ -102781,7 +103359,7 @@ function mpStandaard(){
   for (const q of MP_SOORTEN) vij[q.k] = q.uit ? 'uit' : q.var ? 'beide' : 'aan';   // uit: een optie die standaard uit staat (Reinier)
   return { modus: 'coop', kaart: 'dye',
            duel: { rondes: 3, levens: 3, rolKoel: true, winkel: false, goud0: 100, winkelEerst: true, winkelNa: 1, goudErbij: 50 },
-           coop: { start: 1, erbij: 1, winkelNa: 3, pauze: 10, rek: 4, kalebas: 30, goud0: 0, winkelEerst: false, spionnen: 1, spionAantal: 1, kivuli: 4, kivVaak: 0, kivDuka: 0, beginner: false, bijlZeker: false, amuletZeker: false, tegelijk: MPC_SCHAAL.tegelijk, groei: 0, plafond: MPC_SCHAAL.plafond, tempo: 0, arena: true, arenaEerst: false, arenaRitme: 2, arenaLagen: false, vij, licht: Object.assign({}, MPC_VERSIE.standaard), heistUit: {}, heistVervang: 'bandiet', heistBegin: 1, heistErbij: 1, kvRonde: 0 } };
+           coop: { start: 1, erbij: 1, winkelNa: 3, pauze: 10, rek: 4, kalebas: 30, goud0: 0, winkelEerst: false, spionnen: 1, spionAantal: 1, kivuli: 4, kivVaak: 0, kivDuka: 0, jerVaak: 0, jerVanaf: 1, beginner: false, bijlZeker: false, amuletZeker: false, tegelijk: MPC_SCHAAL.tegelijk, groei: 0, plafond: MPC_SCHAAL.plafond, tempo: 0, arena: true, arenaEerst: false, arenaRitme: 2, arenaLagen: false, vij, licht: Object.assign({}, MPC_VERSIE.standaard), heistUit: {}, heistVervang: 'bandiet', heistBegin: 1, heistErbij: 1, kvRonde: 0 } };
 }
 // de instellingen van de host, bewaard op dit apparaat; wat ontbreekt komt uit de standaard
 function mpLaadInst(sleutel){
@@ -102793,7 +103371,7 @@ function mpLaadInst(sleutel){
       st.kaart = MP_KAARTEN[st.modus].some(k => k.id === w.kaart) ? w.kaart : MP_KAARTEN[st.modus][0].id;   // de Co-op episode: het startlevel
       Object.assign(st.duel, w.duel || {});
       const c = w.coop || {};
-      for (const k of ['start', 'erbij', 'winkelNa', 'pauze', 'rek', 'kalebas', 'goud0', 'kivuli', 'kivVaak', 'kivDuka', 'spionnen', 'spionAantal', 'tegelijk', 'groei', 'plafond', 'tempo', 'arenaRitme', 'heistBegin', 'heistErbij', 'kvRonde']) if (typeof c[k] === 'number') st.coop[k] = c[k];
+      for (const k of ['start', 'erbij', 'winkelNa', 'pauze', 'rek', 'kalebas', 'goud0', 'kivuli', 'kivVaak', 'kivDuka', 'jerVaak', 'jerVanaf', 'spionnen', 'spionAantal', 'tegelijk', 'groei', 'plafond', 'tempo', 'arenaRitme', 'heistBegin', 'heistErbij', 'kvRonde']) if (typeof c[k] === 'number') st.coop[k] = c[k];
       if (typeof c.winkelEerst === 'boolean') st.coop.winkelEerst = c.winkelEerst;
       if (typeof c.arena === 'boolean') st.coop.arena = c.arena;
       if (typeof c.arenaEerst === 'boolean') st.coop.arenaEerst = c.arenaEerst;
@@ -102838,6 +103416,9 @@ const MP_COOP_RIJEN = [
   { k: 'kivVaak', naam: 'Kivuli comes', keus: [[0, '1 in 4 shops'], [1, 'Every shop'], [2, 'First shop only']] },
   { k: 'kivuli', naam: 'Kivuli in the shop', keus: [[4, 'Random'], [1, 'At the counter'], [2, 'Walks in'], [3, 'Flips a coin'], [0, 'Off']] },
   { k: 'kivDuka', naam: 'Duka after Kivuli', keus: [[0, 'Sometimes'], [1, 'Always'], [2, 'Never']] },
+  // Jeradi (jerBesluit): hoe vaak hij er is, en vanaf welk winkelbezoek. Off: dan verkoopt Duka het gif weer
+  { k: 'jerVaak', naam: 'Jeradi comes', keus: [[0, '2 in 3 shops'], [1, '1 in 2 shops'], [2, 'Every shop'], [3, 'Off']] },
+  { k: 'jerVanaf', naam: 'From shop', keus: [[1, 'First'], [2, 'Second'], [3, 'Third']] },
   // het schalen van Survival (MPC_SCHAAL, mpcTegelijk, mpcTussen): hoeveel er tegelijk op de map staan en hoe snel ze binnenkomen
   { k: 'tegelijk', naam: 'Enemies on the map at once', min: 4, max: 20, stap: 1 },
   { k: 'groei', naam: 'More on the map', keus: [[0, 'None'], [4, '+1 every 4 rounds'], [3, '+1 every 3 rounds'], [2, '+1 every 2 rounds'], [1, '+1 every round']] },
@@ -102907,6 +103488,7 @@ function mpVijVolgende(q, v){
   const l = q.var ? ['uit', 'makkelijk', 'moeilijk', 'beide'] : ['uit', 'aan'];
   return l[(l.indexOf(v) + 1) % l.length];
 }
+let mpBezoek = 'kivuli';                             // van welke bezoeker van de winkel de regels open staan (blok Shop)
 let mpBlokOpen = null;                               // welk blok de host open heeft (alleen op dit apparaat)
 const MP_BLOKKEN = [
   { id: 'rondes', naam: 'Rounds',
@@ -102920,8 +103502,12 @@ const MP_BLOKKEN = [
     rijen: ['start', 'erbij', 'pauze', 'rek', 'kalebas', 'spionnen', 'spionAantal'] },
   { id: 'winkel', naam: 'Shop',
     sam: c => 'Every ' + c.winkelNa + ' rounds  ·  ' + Math.min(c.goud0, mpGoudMax(500)) + ' starting gold' + (c.winkelEerst ? '  ·  starts in the shop' : '')
-              + '  ·  Kivuli: ' + (c.kivuli === 0 ? 'off' : (MP_COOP_RIJEN.find(r => r.k === 'kivVaak').keus.find(x => x[0] === c.kivVaak) || [0, ''])[1].toLowerCase()),
-    rijen: ['winkelNa', 'goud0', 'winkelEerst', 'kivVaak', 'kivuli', 'kivDuka'] },
+              + '  ·  Kivuli: ' + (c.kivuli === 0 ? 'off' : (MP_COOP_RIJEN.find(r => r.k === 'kivVaak').keus.find(x => x[0] === c.kivVaak) || [0, ''])[1].toLowerCase())
+              + (pvp.inst && pvp.inst.kaart === 'karavaan' ? '' : '  ·  Jeradi: ' + (MP_COOP_RIJEN.find(r => r.k === 'jerVaak').keus.find(x => x[0] === (c.jerVaak || 0)) || [0, ''])[1].toLowerCase()),
+    rijen: ['winkelNa', 'goud0', 'winkelEerst'],
+    // wie er soms bij komt: een rij knoppen, met daaronder alleen de regels van wie je aanklikt (mpBezoek). Een nieuw personage is hier een regel erbij
+    bezoekers: [ { id: 'kivuli', naam: 'Kivuli', rijen: ['kivVaak', 'kivuli', 'kivDuka'] },
+                 { id: 'jeradi', naam: 'Jeradi', rijen: ['jerVaak', 'jerVanaf'], niet: ['karavaan'] } ] },
   { id: 'schaal', naam: 'Scaling',
     sam: c => (c.tegelijk ?? MPC_SCHAAL.tegelijk) + ' on the map'
               + (c.groei ? ', +1 every ' + (c.groei === 1 ? 'round' : c.groei + ' rounds') + ' up to ' + Math.max(c.plafond ?? MPC_SCHAAL.plafond, c.tegelijk ?? MPC_SCHAAL.tegelijk) : '')
@@ -102972,6 +103558,18 @@ function mpCoopBlokken(coop, I){
         .map(r => KR && KR.min && r.k in KR.min ? Object.assign({}, r, { min: KR.min[r.k] }) : r);
       mpRijen(doos, rijen, c, (k, v) => mpWijzig(() => { c[k] = v; }));
       bin.append(doos);
+      if (B.bezoekers){
+        const L = B.bezoekers.filter(q => !(q.niet && q.niet.includes(I.kaart))), nu = L.find(q => q.id === mpBezoek) || L[0];
+        const rij = document.createElement('div'); rij.className = 'mppresets mpbezoek';
+        const kop = document.createElement('span'); kop.textContent = 'Visitors'; rij.append(kop);
+        for (const q of L){
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'mppreset' + (q === nu ? ' on' : ''); b.textContent = q.naam;
+          b.onclick = () => { mpBezoek = q.id; mpLobbyToon(); }; rij.append(b);
+        }
+        const hun = document.createElement('div'); hun.className = 'een';
+        mpRijen(hun, MP_COOP_RIJEN.filter(r => nu.rijen.includes(r.k)), c, (k, v) => mpWijzig(() => { c[k] = v; }));
+        bin.append(rij, hun);
+      }
       if (B.id === 'winkel' && pvp.host && tlogRol() === 'designer'){   // alleen de designer als host ziet dit vinkje: het amulet (WARD) zeker in ronde 1
         const al = document.createElement('label'); al.className = 'mprij'; al.title = 'Designer only, the others do not see it: the first human enemy that dies drops a Serpent or Scorpion Ward (once per game)';
         al.append('Amulet drops for sure in round 1 (designer)');
@@ -106836,6 +107434,7 @@ function mpcStandLees(m){
       let o = had.get(id);
       if (!o){
         if (!d) continue;                               // nog niets van hem binnen: wacht op de volgende keer
+        if (q.k === 'jasusis' && !d.set) continue;      // maar een deel van hem (mijn lijst ging net leeg, de winkel in): wacht op het sleutelbericht
         if (q.los && pvp.coop.losWeg.has(id)) continue; // een kogel die bij mij al neerkwam
         o = Object.assign({ mpId: id }, d);
         o.mpX0 = o.x; mpcV0Zet(o, d);
@@ -107887,6 +108486,7 @@ function mpCoopOntvang(m){
   if (m.t === 'hkE'){ if (pvp.host) heistKistLeeg(); return true; }               // een gast drukt E bij de kar
   if (m.t === 'kvs'){ if (!pvp.host) kvVan(m); return true; }   // de karavaan van The Caravan (KV)   // het kind met de vlinder (KIND)
   if (m.t === 'shani'){ if (!pvp.host) shaniNetIn(m); return true; }   // waar Bibi Shani is (SHANI, de host beslist)
+  if (m.t === 'jer'){ if (!pvp.host) jerNetIn(m); return true; }       // waar Jeradi is en wat hij doet (JER, de host beslist)
   if (m.t === 'sham'){ wardShaniNet(m); return true; }                // een teamgenoot geeft Shani zijn amulet (WARD): de reeks
   if (m.t === 'shamKeus'){ const M = shani.am; if (M && M.van === m.p && M.kies && !M.gekozen){ M.gekozen = m.s; M.soort = m.s; } return true; }   // hij koos de slang
   if (m.t === 'shamSkip'){ if (shani.am && shani.am.van === m.p) shaniAmSpring(); return true; }   // hij slaat de reeks over
@@ -108727,7 +109327,7 @@ function mpcWinkelBanner(){
   const nog = pvp.spelers.filter(p => p !== pvp.mij && !C.wkKlaar[p]).map(p => mpSpelerNoem(p));
   const wie = nog.length && !pvp.dw ? nog.join(' and ') : pvp.dw ? 'your opponent' : pvp.spelers.length > 2 ? 'your teammates' : 'your teammate';
   if (C.vertrek && mpcVertrekTekst){ pvpBanner(mpcVertrekTekst + (C.mijnKlaar ? ' Press E at the door or the counter for Not ready.' : '')); return; }
-  if (!pvp.dw && kivToonbankDicht()){ pvpBanner(C.mijnKlaar ? 'Ready. Waiting for ' + wie + '...' : kiv.weg ? '' : kiv.praat ? 'He stays only a moment. Talk to him (E), then Ready' : 'A stranger in the shop: press E to talk to him'); return; }
+  if (!pvp.dw && kivToonbankDicht()){ pvpBanner(C.mijnKlaar ? 'Ready. Waiting for ' + wie + '...' : kiv.weg ? (jer.plek === 'dye' ? 'Press E at the door for Ready' : '') : kiv.praat ? 'He stays only a moment. Talk to him (E), then Ready' : 'A stranger in the shop: press E to talk to him'); return; }
   pvpBanner(C.mijnKlaar ? 'Ready. Waiting for ' + wie + '...'
     : (ander ? ander + ' ' : '') + (pvp.dw ? 'Shop: buy what you need, then Ready' : 'Shop: press E at the counter, then Ready (or E at the door)'));
 }
@@ -109159,7 +109759,7 @@ function rmBordK(){
   if (r.fase !== 'open') return '';
   const binnen = !!binnenBij(world);
   if (!r.in && !binnen) return 'rmOpen';
-  if (C.mijnKlaar || winkelUIAan || rmBijWacht() || shaniWaar.mijnUI || kiv.mijnUI) return '';
+  if (C.mijnKlaar || winkelUIAan || rmBijWacht() || shaniWaar.mijnUI || kiv.mijnUI || jerWaar.mijnUI) return '';
   if (binnen) return 'rmHint';
   const A = CHAR_H * nowScale();
   return world < r.wx - 2 * A ? 'rmHintR' : world > r.wx + 2 * A ? 'rmHintL' : 'rmHint';
@@ -109762,6 +110362,7 @@ function mpcWinkelKoop(q, aan, vast, lading){
     mpcLaatste = null; if (q.shani) shaniWaar.koop = true; shaniWegUit(q.k); if (pvp && pvp.coop) pvpZend({ t: 'shaniweg', k: q.k });
     shaniStemJou('koop', true);
   }
+  if (jerWaar.mijnUI && vast == null){ mpcLaatste = null; jerStem('koop', true); }   // Jeradi: ook geen Undo
   pvpHud(); mpcWinkelToon();
   document.getElementById('wkuitleg').textContent = tekst;
 }
@@ -109997,6 +110598,7 @@ function wkkKoop(){
   }
   const reden = mpcWinkelNiet(e.q);
   if (reden && shaniMantelNu()) shaniKoopNiet(reden);   // Shani reageert: te weinig goud, al gekocht, of weg
+  if (reden && jerWaar.mijnUI) jerKoopNiet(e.q, reden);   // Jeradi: te weinig goud, of al genoeg gif
   if (reden){ wkk.schud = { id: e.id, t: performance.now() }; const k = document.getElementById('wkkkoop'); k.classList.remove('shake'); void k.offsetWidth; k.classList.add('shake'); }
   mpcKeus = { id: e.id, q: e.q, aan: e.aan };
   mpcWinkelKoop(e.q, e.aan);                         // de koop zelf: goud, de spullen, Undo, de marktman (mpcWinkelToon ververst het doek)
@@ -110254,7 +110856,7 @@ new MutationObserver(() => { if (wkkAan()) wkkToon(); }).observe(document.getEle
 // de marktman zegt iets in de tekstballon links van het paneel
 function kivWardHier(){ return kiv.voorraad.some(k => k === 'ward_slang' || k === 'ward_schorpioen'); }   // hangt er een amulet in de mantel van Kivuli (WARD)
 function mpcZeg(soort){
-  if (shaniMantelNu()){ const el = document.getElementById('wkzeg'); if (el) el.textContent = ''; return; }   // Shani praat zelf (shaniStem)
+  if (shaniMantelNu() || jerWaar.mijnUI){ const el = document.getElementById('wkzeg'); if (el) el.textContent = ''; return; }   // Shani en Jeradi praten zelf (shaniStem, jerStem)
   const kv = kivWinkel(), l = kv ? KIV_ZEG[soort] || KIV_ZEG.koop : MPC_ZEG[soort] || MPC_ZEG.koop, el = document.getElementById('wkzeg');
   if (!el) return;
   const tekst = kv && soort === 'open' ? (kivWardHier() ? [l[0], KIV_ZEG.ward] : kiv.voorraad.includes('kalebas') ? l : [l[0]]).join(' ')   // Kivuli legt het altijd kort uit
