@@ -1,7 +1,7 @@
 # Gerard 1, de discipel van de slangengod: overdracht
 
 Status (24-12-2026): **alles staat klaar, er is nog niets in het spel gebouwd.** Beelden, winkelpaneel en ontwerp zijn
-goedgekeurd door Tom. De stem en de definitieve teksten komen later. Codenaam: Gerard 1. **In het spel heet hij Jeradi** (keuze van Tom, 24-12-2026).
+goedgekeurd door Tom. De teksten staan vast en de stem is opgenomen; de geluidsbestanden komen nog. Codenaam: Gerard 1. **In het spel heet hij Jeradi** (keuze van Tom, 24-12-2026).
 
 ## Wie hij is
 
@@ -62,14 +62,23 @@ De sets `draai` en `rug` nooit spiegelen: dan zit het kistje onder de verkeerde 
 
 ## Nog niet klaar, komt later
 
-- **De stem komt eraan.** Tom koos een ontwerp in ElevenLabs (oud, zacht, Ethiopisch accent, beleefd met iets leegs eronder), maar
-  die is nog niet opgeslagen en er is nog niets opgenomen. Bouw de haken voor geluid alvast in (fluisteren als stukjes uit een lange
-  opname, betrapt, groet, uitstalling, koop, te weinig goud, al gekocht, afscheid, twee kleine losse geluidjes) en laat ze stil
-  zolang er geen bestand is, zonder 404. Geen lach: die is van Kivuli.
-- **De teksten zijn voorstellen**, Tom moet ze nog goedkeuren. Betrapt is alleen "...Yes?" (keuze van Tom). Voorstellen:
-  groet "Peace. You look tired." en "Ah. You came closer."; uitstalling "Look. Do not touch." en "Small bottles. Long sleep.";
-  koop "Good. Dey like dat." en "Now you carry a little of Dem."; te weinig goud "Not enough. I can wait."; al gekocht
-  "Enough for one day."; afscheid "Go. We will see you.".
+- **De stem is opgenomen (24-12-2026), de bestanden komen nog.** Stem "Jeradi" in ElevenLabs, Eleven v4, stability 40, similarity 75,
+  van elke regel twee versies; Tom kiest en downloadt ze. Bouw de haken voor geluid alvast in en laat ze stil zolang er geen
+  bestand is, zonder 404. Geen lach: die is van Kivuli.
+- **De teksten staan vast** (akkoord van Tom, 24-12-2026):
+
+| moment | tekst |
+| --- | --- |
+| fluisteren, een opname van 29 s, in zeven stukken te knippen | "She has seen you. Out of all dis people... you." / "She does not choose often." / "You will follow Dem. Dey do not ask twice." / "You tink you can say no. Everybody tinks so." / "Walk away, if you like. Dey are already behind you." / "Listen, at night. In de dry grass. Dat is not wind." / "And when de mist comes... do not hold your breath." |
+| betrapt | "...Yes?" (ook een kortere "Yes?" opgenomen) |
+| groet | "Peace. You look tired." / "Ah. You came closer." |
+| uitstalling | "Look. Do not touch." / "Small bottles. Long sleep." |
+| koop | "Good. Dey like dat." / "Now you carry a little of Dem." |
+| te weinig goud | "Not enough. I can wait." |
+| al gekocht | "Enough for one day." |
+| afscheid | "Go. We will see you." |
+| losse geluidjes | een droog kuchje, en "Mm-hm." |
+
 - **Zijn naam is Jeradi.** "Gerard" is alleen de codenaam en komt nergens in beeld.
 
 ## Vragen aan Tom, voor er gebouwd wordt
