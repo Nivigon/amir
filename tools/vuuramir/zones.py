@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
-"""De zonekaarten van vuur-Amir: welke pixel bij welk deel van zijn kleding hoort, voor de outfits (VOORBEREID, nog niet in het spel).
+"""De zonekaarten van vuur-Amir: welke pixel bij welk deel van zijn kleding hoort, voor de outfits.
 
     python3 tools/vuuramir/zones.py [set ...]                      schrijft karakters/amir/vuur/zones/<set>.png
     python3 tools/vuuramir/zones.py --kijk <map> [outfit] [set ...]   gekleurde vellen om na te kijken (outfit: een id, of alle)
     python3 tools/vuuramir/zones.py --check                        passen de kaarten nog bij de vellen?
 
 Draai het opnieuw na tools/vuuramir/bak.py. De kaart is een palet-png even groot als het vel: 0 is niets, 1 tot 6 de zones
-broek, doek, gordel (met de rafels onderaan de broek), biezen, armband, steen. De kleuren staan in karakters/amir/vuur/outfits.json.
+broek, doek, gordel (met de rafels onderaan de broek), biezen, armband, steen. De kleuren staan in VUUR_OUTFIT in het spel.
 Zie "Outfits" in notities/vuurspuwer.md.
 """
-import json, os, sys
+import json, os, re, sys
 from concurrent.futures import ProcessPoolExecutor
 import cv2, numpy as np
 
 DIR = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../karakters/amir/vuur'))
-O = json.load(open(DIR + '/outfits.json'))
+O = json.loads(re.search(r'const VUUR_OUTFIT = (\{.*?\n\});', open(DIR + '/../../../amir-king-of-africa.html', encoding='utf-8').read(), re.S)[1])   # de kleuren staan in het spel
 BROEK, DOEK, GORDEL, BIES, BAND, STEEN = range(1, 7)
 ro = lambda n: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (n, n))
 u8 = lambda m: m.astype(np.uint8)
@@ -65,6 +65,9 @@ def zones(im, naam=''):
     licht = np.bincount(T1.ravel(), weights=(mx > med * 1.13).ravel(), minlength=n) / np.maximum(S[:, 4], 1)
     raakt = np.bincount(T1[dik(doek, 5)], minlength=n) / np.maximum(S[:, 4], 1); breed = np.zeros(n); np.maximum.at(breed, T1.ravel(), cv2.distanceTransform(u8(bies), cv2.DIST_L2, 5).ravel())
     been = (licht < .5) & (raakt < .3) & (breed > 3.4); been[0] = False
+    # een los stuk dat veel donkerder is dan de broek is huid met een zweem oranje (de schouderstoot, waar de stok over zijn arm lag)
+    helder = np.bincount(T1.ravel(), weights=(mx * (T1 > 0)).ravel(), minlength=n) / np.maximum(S[:, 4], 1); huid = helder < med * .56; huid[0] = False
+    bies &= ~huid[T1]; been &= ~huid
     broek |= been[T1]; bies &= ~been[T1]
     geel = vol & ~goud & (h >= 30) & (h < 62) & (s < .83) & (mx > 60) & dik(goud, 7)
     n, T, S, _ = cv2.connectedComponentsWithStats(u8(bies), connectivity=8)     # een los bies-stukje tegen het goud, ver van het doek
@@ -78,7 +81,7 @@ def zones(im, naam=''):
     Z[broek] = BROEK; Z[bies] = BIES; Z[stof] = GORDEL; Z[doek] = DOEK; Z[goud] = BAND; Z[steen] = STEEN
     # de zachte randen: een pixel die nog oranje of goud is maar nergens bij hoort, krijgt de zone ernaast
     for _ in range(2):
-        rest = (Z == 0) & vol & (h >= 14) & (h < 62) & (s > .6) & (mx > 45)
+        rest = (Z == 0) & vol & ~huid[T1] & (h >= 14) & (h < 62) & (s > .6) & (mx > 45)
         for k in (BROEK, BIES, BAND):
             p = rest & (Z == 0) & (cv2.dilate(u8(Z == k), np.ones((3, 3), np.uint8)) > 0); Z[p] = k
     return Z

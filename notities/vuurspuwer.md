@@ -74,7 +74,7 @@ De designer kiest hem in de solo-lobby van City Survival als wapen **Torch**, na
 - **Waar hij mag** (`mpVuurMag`): rol designer, `pvp.solo` en Survival. In de Co-op episode, Co-op en het Duel val je terug op je gewone wapen. De keuze staat
   apart op het apparaat (`amir.mpvuur`), `amir.mpwapen` verandert niet. `mpVuurPas` kijkt het bij elke wijziging in de lobby na.
 - **Hoe**: `pvp.wapen` blijft `'stok'` (hij speelt op de stokken) met `pvp.vuur` erbij. Vraagt iets of iemand een stokspeler is, denk dan ook aan `mpVuur()`.
-- **Eigen tenue**: geen outfit, huidtint of Wardrobe; het voorbeeld naast de lobby is de set `rust` (`mpVuurTeken`).
+- **Eigen outfits** (zie "Outfits"), geen huidtint of Wardrobe; het voorbeeld naast de lobby is de set `rust` (`mpVuurTeken`).
 - **Winkel**: niets met `speer` of `stok` (`mpcWinkelVoorMij`), dus ook geen Silver Pride of Bennu. Kovu's bijl valt niet uit een kist. Geen grondklap.
 - **Ketemba Clay en Oil of Mirrors** verdubbelen zijn schade (`vsRaak`), en aanvallen breekt de onzichtbaarheid.
 - **Tonnen** breken op de fakkel, een treffer per zwaai (`vsKlapStap`), niet op het vuur. Een vermomde spion raakt hij niet, ook niet met de schouderstoot (`vsVijanden`).
@@ -332,28 +332,21 @@ gelijk gebleven (spuw 1, volle spuw 2, terugsprong 2), dus een volle mond gaat l
   plassen, embers, de versterkte klap, de fontein) is ruis door een filter (`vsKlank`). Volumes, tonen en metingen:
   `sounds/vuur/README.md`. Proefrit: `node tools/vuurgeluid_test.js [1 tot 6, of sandbox]`.
 
-## Outfits (voorbereid 24-12-2026, nog NIET in het spel)
+## Outfits (`VUUR_OUTFIT`, 24-12-2026)
 
-Tom wil outfits voor de vuurspuwer, zoals bij Mkuki en Bhubesi, maar pas als hij het zegt: eerst wordt Survivor solo met hem speelbaar.
-Alles wat los van het spelbestand kan, ligt klaar.
+Zes outfits, te kiezen met de pijltjes naast de lobby van Survival solo, alleen met **Torch** (dus alleen de designer): Torchbearer (zoals hij was),
+Ash Drifter, Lava Drinker, White Blaze, Copper Flame en Dusk Kindler. In de Mwenge-levels en de sandbox draagt hij altijd Torchbearer (`vaOutfitNu`).
 
-- **De outfits** staan in `karakters/amir/vuur/outfits.json` (namen, kleuren per zone, `stip` voor het naambordje): `vu1` Torchbearer (zoals hij
-  nu is), `vu2` Ash Drifter, `vu3` Lava Drinker, `vu4` White Blaze, `vu5` Copper Flame, `vu6` Dusk Kindler. De namen en kleuren zijn voorstellen;
-  Tom heeft nog niet gekozen. Een andere kleur of naam: alleen dit bestand. Geen blauw, dat lijkt op het kleed van de bandiet.
-- **De zonekaarten** (`karakters/amir/vuur/zones/<set>.png`): zes zones, broek, doek, gordel met rafels, biezen, armband, steen. Gemaakt door
-  `tools/vuuramir/zones.py`; draai het opnieuw na `bak.py` (`--check` zegt of ze nog passen, `--kijk <map> vu4` maakt gekleurde vellen). White Blaze is
-  de strengste test: elke gemiste pixel valt op. Vier plekjes staan met de hand in `HAND`, in pixels van het vel: na een nieuwe bak nakijken.
-- **De code** staat in `tools/vuuramir/outfits_inbouw.py`: het kleuren in blok VA, een keer per beeld in `vaDoek`. Zijn de ankers veranderd, dan stopt het
-  zonder te schrijven. Op een kopie geprobeerd met `kijk.js` (staan, rennen, slag 2, spuwen, rollen, doodgaan): kleuren goed, console schoon.
-- **Bekende schoonheidsfoutjes**: in een paar beelden van het rennen is een stukje bies op het voorpand als broek gekleurd (te zien bij White Blaze).
-
-Inbouwen, als Tom het zegt:
-
-1. De laatste main erbij halen; `zones.py --check` (FOUT: eerst `zones.py`), en `outfits_inbouw.py --echt`.
-2. De keuze in het menu, op de plek waar Survivor solo de vuurspuwer dan kiest: `mpBroekLijst` geeft met de vuurspuwer deze lijst, `vaOutfitZet(id)` zet
-   hem (bewaard in `amir.vuuroutfit`). Ook `MP_NAAM.kleur` (`stip`), het voorbeeld in de lobby en de outfit in de tester-log (`tlogInfo`).
-3. Speelt hij ooit samen: `vaOutfitNu` kent alleen je eigen outfit, dan moet hij per speler.
-4. `gen-offline-manifest.py`, `docscheck.py`, `kijk.js` en `vuurspuwer_test.js` draaien, README bijwerken, het inbouwscript weggooien en dit stuk herschrijven.
+- **De keuze**: `mpBroekLijst` geeft met `mpVuur()` de lijst `MP_VUUR`; bewaard in `amir.vuuroutfit`, los van de stokken en de speer (`mpBroekSleutel`). `pvp.broek`
+  is dan `vu1` tot `vu6`; `broekKleurVan` maakt daar Homefinder van, voor de stokbeelden die hij nog leent. In de testlog staat de naam.
+- **Het kleuren** (`vaKleur`, een keer per beeld in `vaDoek`): doelkleur maal helderheid gedeeld door `vref`, zoals `mkLap`. Achter het laadscherm (`vaAlle`), dat
+  ook de beelden van een vorige outfit weggooit. Een kleur of naam veranderen: alleen `VUUR_OUTFIT` (geldig JSON houden, `zones.py` leest het ook).
+- **De zonekaarten** (`karakters/amir/vuur/zones/<set>.png`): broek, doek, gordel met rafels, biezen, armband, steen, uit `tools/vuuramir/zones.py`. **Na `bak.py`, ook
+  voor een nieuwe set, altijd opnieuw draaien**: zonder kaart komt `vaBinnen` nooit klaar en speelt hij met de beelden van de stokken. `--check` zegt of ze passen,
+  `--kijk <map> vu4` maakt gekleurde vellen; White Blaze is de strengste test. In `HAND` staan plekjes in pixels van het vel: na een nieuwe bak nakijken.
+- **Geen blauw**: dat lijkt op het kleed van de bandiet.
+- **Nog niet**: in Co-op en het Duel (`vaOutfitNu` kent alleen je eigen outfit), prijzen in de Wardrobe, huidtinten. Bij White Blaze is in een paar beelden
+  van het rennen een stukje bies als broek gekleurd.
 
 ## Nog niet
 - Bazen branden niet; Reinier krijgt van elke spuw een gewone treffer, de andere bazen alleen de fakkelslag.
