@@ -75,8 +75,8 @@ en `vs...`. Proefrit: `node tools/vuurspuwer_test.js [map]`.
 
 ## In City Survival (`mpVuur`, 24-12-2026)
 
-De designer kiest hem in de solo-lobby van City Survival als wapen **Torch**, naast Spear en Sticks (`#mpwpvuur`). Het is Mwenge 9: `mpWapenLevel` zet
-`VUUR_9.vuur` in de kopie van de map, dus wat je daar in `vuur` of in `VS` verandert geldt hier ook.
+De designer kiest hem in de solo-lobby van City Survival als wapen **Torch**, naast Spear en Sticks (`#mpwpvuur`). Het is Mwenge 10 (sinds 24-12-2026, eerst 9): `mpWapenLevel` zet
+`VUUR_10.vuur` in de kopie van de map, dus wat je daar in `vuur` of in `VS` verandert geldt hier ook.
 
 - **Waar hij mag** (`mpVuurMag`): rol designer, `pvp.solo` en Survival. In de Co-op episode, Co-op en het Duel val je terug op je gewone wapen. De keuze staat
   apart op het apparaat (`amir.mpvuur`), `amir.mpwapen` verandert niet. `mpVuurPas` kijkt het bij elke wijziging in de lobby na.
