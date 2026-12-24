@@ -29,7 +29,7 @@ ASSET_DIRS = ('amir runc', 'design', 'enemies', 'items', 'karakters', 'klein', '
 
 # Alleen deze extensies; de rest is bronmateriaal of documentatie. De json hoort
 # erbij omdat het spel enemies/hyena/metadata.json tijdens het laden opvraagt.
-KEEP_EXT = ('.png', '.jpg', '.jpeg', '.mp3', '.wav', '.json', '.woff2')   # woff2: het lettertype van de winkel (design/fonts/); wav: de naadloze loops van de kar (sounds/karavaan/)
+KEEP_EXT = ('.png', '.jpg', '.jpeg', '.mp3', '.wav', '.json', '.woff2', '.webp')   # webp: Reinier, de arena, de kamers, het vuur; een nieuwe extensie ook in isAsset van sw.js. woff2: het lettertype van de winkel (design/fonts/); wav: de naadloze loops van de kar (sounds/karavaan/)
 
 # Bronmateriaal dat het spel nooit opvraagt: sprite sheets, previews en de
 # magenta-werkbestanden. De gras-sheet van de oude polletjes staat wel letterlijk in de

@@ -285,6 +285,7 @@ tijden staan in `VS` en zijn er niet voor veranderd.
   hij los en dooft hij op zijn plek in de wereld, ook als Amir geraakt wordt.
 - **Nog met deeltjes** (`VS.kleur`, `vsVlam`): de embers, brandende vijanden, de vuurregen, de versterkte klap en Amir die zelf in vlam staat.
 - **Terugval**: zolang een vel niet geladen is (`vfKan`), tekent het spel dat stuk nog met deeltjes.
+- **Offline**: de vellen zitten in "Download voor offline", net als elke andere webp (`KEEP_EXT` in `tools/gen-offline-manifest.py`, `isAsset` in `sw.js`).
 - **Opnieuw bakken**: `python3 tools/vuuramir/vlambak.py <map met de drie video's>`. De vellen van nu komen uit schermopnames van de
   clips. De originele video's moeten nog in `karakters/amir/vuur/bron/` (Tom downloadt ze); daarna nog een keer bakken voor een scherper beeld.
 - **Bron** (Grok): vlam ac95ed83-2fcc-4245-a25b-26ec7e368b11, straal b76c7e14-e4bd-430a-a6ce-281328baa54e, grond
