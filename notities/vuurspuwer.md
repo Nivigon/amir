@@ -48,6 +48,13 @@ en in de tips. De fakkelslag, de Blast, de backjump en het drinken zitten in all
   onderin heeft het vuur een eigen vak (`vuurlading`, F) en is C alleen het drinken. In Mwenge 8 kan drinken nog steeds alleen met een volle lading.
 - **De fontein** (`fontein: true`, 24-12-2026, een proef): eerst drinken, en met het vuur klaar C vast en F. Kost de slok en het vuur samen, en doet 2 schade
   (`fonteinSchade`; in de kit met slokken 1). Bereik en tijden zijn die van `VS.fontein`. Een treffer tijdens de slok breekt hem af en kost niets.
+  Tom: hij mag er binnenkort weer uit.
+- **De schouderstoot** (`stoot: true`, `VS.ritme.stoot`, `vsStoot...`, 24-12-2026, een tijdelijke proef): omlaag, een kant op en F. Uit de hurk een lage sprong
+  opzij met de rug naar de camera. Geen schade: de dichtstbijzijnde vijand en wie daar in een rij vlak achter staat (`rij`) vliegen terug en zijn 2 s gestund.
+  Eigen afkoeling van 8 s (vak `vuurstoot` op de balk), ook als hij mist; in die tijd is omlaag plus F de gewone klap. In de sprong raakt niets hem, in de aanloop wel.
+  Hij raakt zodra de voorste binnen `ver` komt (`vsStootRij`), dus eerder als die op hem af rent. Per soort: de bandiet zoals bij de stun van de stokken, de
+  schildbandiet rekt zijn flinch, de kruisboog en de zweep via `shoveRust`, de rest valt bijna stil (`vsStunK`). Reinier en de andere bazen doen niet mee.
+  Tom merkte op dat zijn pols eerder raakt dan zijn schouder: een houding met de arm tegen zijn borst is nog te maken.
 
 **Waarom Mwenge 7** (gemeten in de kit van 5 en 6, 23-12-2026): de korte Blast deed tot 1,2 Amir maar 0,375 schade voor een slok (zijn eigen stap zet hem
 in de zone met halve schade), minder dan de gratis fakkel (0,75). En de terugsprong brengt hem 1,5 Amir naar achteren, de rol 1,7 naar voren: hij kwam weer op
@@ -192,6 +199,7 @@ losse lagen; de vlam op de fakkel is een lus uit Grok (`vfVlam`, zie De vlammen 
 | `buk`, `laag`, `sluip` | omlaag en weer op, laag stil, sluipen | volgt `duckT`; laag 2 s, sluipen 12 beelden per seconde |
 | `ren` | de ren: zijn eigen lus, met de fakkel achter zich | 0,5 s per lus in de sprint, bij lopen maal 0,72 (`VA.ren`) |
 | `renslag` | een kortere slag in de ren; **niet in gebruik** sinds 23-12-2026: in de ren slaat hij met `slag1` en `slag2`, net als staand | |
+| `stoot` | de schouderstoot uit de hurk: borst naar de camera, sprong met de rug naar de camera, landen en doorstappen (`tools/vuuramir/stoot.py`) | raakt op 0,46 s, vrij vanaf 1,0 s |
 | `fontein` | hoofd achterover, na de slok | zolang de zuil duurt |
 | `neer` | doodgaan: de fakkel valt, dooft (`u` in vuur.json) en hij glijdt neer | 2,3 s, via `NEER.sets.vuur` |
 | `laden`, `spuw`, `spuwvol` | fakkel omhoog en inademen, de korte en de volle Blast | volgt `VS.blast` |
