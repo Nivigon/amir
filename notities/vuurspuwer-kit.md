@@ -183,7 +183,7 @@ sandbox de vierde stand van Vuurkit (`scorched`, op de knop `Mwenge 12`) met de 
 alleen de kit.
 
 **Het level** (`VUUR_12`, 18600 lang; Mwenge 10 is 12800): de baan van Mwenge 10 met dezelfde groep aan het eind. Daarvoor twee proefstukken: drie bandieten
-450 uit elkaar (Momentum), dan 2400 rust met een kalebas en een tip om te drinken tot beide vuurpunten vol zijn, en vier bandieten met een schildbandiet in
+260 uit elkaar (Momentum; een vijand verschijnt pas als hij in beeld komt, dus de volgende komt als je doorloopt), dan 2800 rust met een kalebas en een tip om te drinken tot beide vuurpunten vol zijn, en vier bandieten met een schildbandiet in
 het midden, samen van voren (Mega). Daarna nog een kalebas en 1900 tot de groep.
 
 **Gekozen door Claude, nog niet door Tom gespeeld**
