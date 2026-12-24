@@ -32,7 +32,10 @@ vuur is schaars, komt alleen uit zijn mond of van zijn fakkel, en het hoofdwerk 
   0,7 en 1,05 s; was 1,0 en 1,4). Bij het indrukken klinkt meteen een zachte uithaal (`haal`). Voelt hij nog te traag of te licht: draai aan `tijd`, niet aan
   het tempo van de zwaai zelf. Na de klap ben je weer vrij terwijl de voorste nog wegvliegt: blind doorslaan mist dan.
 - **Projectielen**: elke spuw, ook die van de backjump, verbrandt gif, bouten en dolken in de straal (`vsBrandWeg`). Geen blok: dat is van de stokken.
-- **F in de rol** telt zodra hij staat (`vsWil`, `vsWilStap`): los is slaan, vast is inademen, met omlaag en een kant op de stoot.
+- **F in de rol** telt zodra hij staat (`vsWil`, `vsWilStap`): los is slaan, vast is inademen, met omlaag en een kant op de stoot. Bij een gewone rol pas in de
+  tweede helft (`rolWil`, `vsRolVroeg`; wie F vasthoudt tot over de helft telt ook), door eigen vuur de hele rol.
+- **Klaarzetten**: tijdens de tik telt F meteen voor de klap, tijdens de klap pas vanaf de treffer. Een rol wist de slag en wat er klaarstond (`vsRolBreek`);
+  eerst liep die slag door in de rol, en sloeg hij vanzelf (24-12-2026).
 - **De balk** (`vsPuntBalk`): rode streepjes onder zijn levens, een per punt. De balk blijft even breed, dus met een derde of vierde punt (`vuur.max` in het level)
   worden de streepjes smaller. Tijdelijke punten (`vsExtra`) staan achteraan in goud met een rand en gaan als eerste op; niets in het spel geeft ze nog.
 - **Weg** ten opzichte van Mwenge 9: de gratis blast na de rol, de fontein, de slok die het vuur groter maakt, sneller laden door te slaan.

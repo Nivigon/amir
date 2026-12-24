@@ -28566,7 +28566,8 @@ const VS = {
   // (raak bij 0,34 in de beelden; gaat voor traag). haal: het zachte geluid van de uithaal, meteen bij het indrukken. erbij: wat de slagen na de rol door vuur extra doen; open: zo lang wacht de tweede dan, adem: het inademen dan
   // hap: na zoveel seconden in het vuur brandt er een stuk uit een schild, een keer per vuur; wil: zo lang na de rol telt een F uit de rol nog
   // rest: de stoot duwt wie achter de voorste staat maar zoveel daarvan; brandt: na de rol zoveel tikken vuur op wie de stoot raakt
-  punten: { max: 2, per: 15, slok: 1, drinkKoel: 20, groot: 1.2, sprong: 1, hap: 1, wil: 0.5,
+  punten: { max: 2, per: 15, slok: 1, drinkKoel: 20, groot: 1.2, sprong: 1, hap: 1, wil: 0.5, rolWil: 0.5,   // rolWil: vanaf dit deel van de rol telt F voor erna
+           
             tik:  { tijd: [[0, 0], [0.16, 0.165], [0.26, 0.195], [0.4, 0.34], [0.48, 0.42], [0.7, 0.68]], schade: 0.75, knock: 160, rust: 1.35, haal: [0.14, 650, 0.2] },
             klap: { tijd: [[0, 0], [0.28, 0.192], [0.47, 0.216], [0.6, 0.34], [0.7, 0.42], [1.05, 0.68]], schade: 1.75, dubbel: true, haal: [0.2, 440, 0.32] },
             erbij: { tik: 0.25, klap: 1.25, naast: 0.5, open: 1.5, na: 0.3, adem: 0.28 },
@@ -28657,7 +28658,7 @@ let vsLading = 1, vsVol = false;                   // vsLading: 0 tot 1, vol is 
 function vsEen(){ return !sandbox && !!(level && level.vuur && level.vuur.een); }
 function vsRitme(){ return vsEen() && !!level.vuur.ritme; }   // Mwenge 9: een tik en een zware klap, en eerst inademen
 // Mwenge 10: vuurpunten in plaats van een lading. vsLading telt dan van 0 tot vsPunMax(); vsExtra: tijdelijke punten daarbovenop, die eerst opgaan en
-// niet terugladen (nog niets in het spel geeft ze). vsEmp: zoveel slagen zijn nog versterkt; vsWil: F in de rol (1 vast, 2 een tik), vsWilT hoe lang dat nog telt
+// niet terugladen (nog niets in het spel geeft ze). vsEmp: zoveel slagen zijn nog versterkt; vsWil: F in de rol (1 vast, 2 een tik, 3 vast maar nog te vroeg), vsWilT hoe lang dat nog telt
 let vsExtra = 0, vsEmp = 0, vsWil = 0, vsWilT = 0, vsTikO = null;   // vsTikO: wie de tik raakte, die krijgt ook de volle klap
 function vsPunten(){ return vsRitme() && !!level.vuur.punten; }
 function vsPunMax(){ return level.vuur.max || VS.punten.max; }
@@ -28692,11 +28693,11 @@ function vsLoopK(){ return !vsAan() ? 1 : vsLaad && vsLaad.t > VS.tik ? VS.laadL
 function vsSprint(){ const l = keys['ArrowLeft'] || keys['a'] || keys['A'], r = keys['ArrowRight'] || keys['d'] || keys['D']; return !!keys['Shift'] && !!l !== !!r; }
 // de knop omlaag
 function vsDruk(){
-  if (rol && vsPunten()){ vsWil = 1; vsWilT = VS.punten.wil; return; }   // Mwenge 10: F in de rol telt zodra hij staat (vsWilStap)
+  if (rol && vsPunten()){ vsWil = vsRolVroeg() ? 3 : 1; vsWilT = VS.punten.wil; return; }   // Mwenge 10: F in de rol telt zodra hij staat (vsWilStap), maar niet in de eerste helft
   if (rol && vsRolVult()){ vsRolWil = true; return; }              // vasthouden in de rol: hij laadt de Blast zodra hij staat
   if (rol && vsRitme() && (vsGloed > 0 || rol.ver)){ vsGloedWil = 1; return; }   // de rol door vuur is het inademen: hij spuwt zodra hij staat
   if (vsGloed > 0 && rol){ vsGloedWil = VS.gloed.wil; return; }   // in vlam en nog in de rol: de Blast komt er meteen achteraan
-  if (vsKlap && vsKlap.t >= (vsPunten() ? 0 : vsKlap.K.raak)){ vsKlap.weer = true; vsKlap.wil = vsKant(); return; }   // tijdens een zware klap: de volgende staat klaar
+  if (vsKlap && vsKlap.t >= (vsPunten() && vsKlap.slag === 1 ? 0 : vsKlap.K.raak)){ vsKlap.weer = true; vsKlap.wil = vsKant(); return; }   // tijdens een zware klap: de volgende staat klaar
   if (!vsVrij()) return;
   if ((sandbox ? sbVuurFontein : level.vuur.fontein) && (keys['c'] || keys['C']) && onGround && !jump && atkFrame < 0 && duckT <= 0){ vsFonteinStart(); return; }
   if (!onGround || jump && jump.phase === 'air'){ vsBackjump(); return; }
@@ -28712,7 +28713,7 @@ function vsDruk(){
 }
 // en los: een tik is de fakkelslag, langer is de Blast
 function vsLos(cancel){
-  if (vsWil === 1) vsWil = 2;
+  if (vsWil === 1) vsWil = 2; else if (vsWil === 3) vsWil = 0;
   const L = vsLaad; vsLaad = null; vsRolWil = false;
   if (!L || L.ember || cancel || !vsVrij() || !onGround) return;
   if (L.t < VS.tik){ if (vsFakkel() === 'zwaar') vsKlapStart('zwaar'); else startAttack(); return; }
@@ -28738,7 +28739,16 @@ function vsPuntBlast(L){
   vsBlast = { t: 0, B: groot ? P.grote : P.klein, kant: facing === 1 ? 1 : -1, geraakt: new Set(), klank: false };
 }
 // F die in de rol is ingedrukt: staat hij weer, dan stoot hij (omlaag en een kant op), ademt hij in (F nog vast) of slaat hij (F alweer los)
+// de eerste helft van een gewone rol: F telt daar niet. Door eigen vuur telt de hele rol
+function vsRolVroeg(){ return !!rol && !rol.ver && vsGloed <= 0 && rol.t < rolDuur() * VS.punten.rolWil; }
+// de rol breekt het naslepen van een slag af, met de slag die klaarstond; alleen een versterkte klap (vsEmp) staat na de rol nog open
+function vsRolBreek(){
+  if (!vsPunten() || !vsKlap) return;
+  if (vsKlap.slag === 1) vsTikT = vsKlok + (vsEmp > 0 ? VS.punten.erbij.open : VS.ritme.open);
+  vsKlap = null;
+}
 function vsWilStap(dt){
+  if (vsWil === 3 && !vsRolVroeg()) vsWil = 1;      // F staat nog omlaag: vanaf de helft telt hij wel
   if (!vsWil || rol) return;
   vsWilT -= dt; if (hurt > 0 || dead || vsWilT <= 0){ vsWil = 0; return; }
   if (!vsVrij() || !onGround || jump || atkFrame >= 0) return;
@@ -38432,7 +38442,7 @@ function rolStart(tenue){
   const kant = left && !right ? -1 : right && !left ? 1 : facing;
   mentorEvent('rol');                              // de tutorial: hij rolde
   facing = kant;
-  rol = { t: 0, kant, met: !!spear && !STOK_AAN, gat: false, stofF: -1, ver: vsRolVer(kant) };   // ver: door zijn eigen vuur heen (VS)
+  rol = { t: 0, kant, met: !!spear && !STOK_AAN, gat: false, stofF: -1, ver: vsRolVer(kant) }; vsRolBreek();   // ver: door zijn eigen vuur heen (VS)
   if (level && level.rolTenue){                    // Test 85: C rolt in het tenue, V in het gewone; dat blijft hij dragen
     rol.tenue = tenue && rolTenueLaad(tenue) ? tenue : null;
     amirTenue = rol.tenue;

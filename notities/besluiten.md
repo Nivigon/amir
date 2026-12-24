@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 24-12-2026 | Bij de vuurspuwer (Mwenge 10, Torch) wist een rol de slag die klaarstond. F in een gewone rol telt alleen in de tweede helft, door eigen vuur de hele rol, en tijdens de klap pas vanaf de treffer | Tom merkte dat hij na een rol soms vanzelf sloeg, maar wil wel meteen na de rol kunnen slaan | notities/vuurspuwer-kit.md |
 | 24-12-2026 | De slagen van de vuurspuwer (Mwenge 10, Torch) zijn vlotter: raak na 0,4 en 0,6 s, de combo 1,75 in plaats van 2,4 s. De zwaai loopt op vol tempo, het gewicht zit in de uithaal, en die hoor je meteen | Tom vond de aanvallen heel traag; de hele animatie was uitgerekt | notities/vuurspuwer-kit.md |
 | 24-12-2026 | Torch in City Survival speelt nu de kit van Mwenge 10. Vervangt Mwenge 9 daar | Tom wil de basiskit tegen echte golven proberen | notities/vuurspuwer-kit.md |
 | 24-12-2026 | De vuurspuwer krijgt in Mwenge 10 een basiskit als mace: twee vuurpunten in plaats van een lading, drinken geeft een punt en gaat dan op afkoeling, tik en klap trager en harder dan de stokken, en de rol door eigen vuur versterkt de volgende actie (slaan, spuwen of stoten). City Survival bleef eerst op Mwenge 9 | Tom vond hem te veel vuur hebben: geen firebender zoals in Avatar, en geen tweede stokvechter. De getallen zijn een gok van Claude | notities/vuurspuwer-kit.md |
