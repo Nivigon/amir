@@ -79,7 +79,15 @@ const srv = http.createServer((q, r) => {
     await page.waitForTimeout(200); console.log('     ' + soort.padEnd(18) + JSON.stringify(r));
   }
   // 7. terug naar de proef: de muur is er weer
-  await page.evaluate(() => { document.getElementById('sbvuurkit').click(); }); await rust(); await zet([]); await K.press('ArrowUp'); await tot('lucht2', '!onGround && jump && jump.phase === "air"'); await K.press('f'); await tot('muur', 'vsMuren.length === 1');
+  await page.evaluate(() => { document.getElementById('sbvuurkit').click(); }); await rust(); await zet([1.0], 5);
+  const elf = await page.evaluate(async () => {     // de derde stand: Mwenge 11, met de drie upgrades als losse knoppen
+    const raf = () => new Promise(requestAnimationFrame), k = (t, key) => window.dispatchEvent(new KeyboardEvent(t, { key, bubbles: true })), tot = async f => { const t = vsKlok; while (!f() && vsKlok - t < 5) await raf(); return !!f(); };
+    const uit = [sbVuurKit, vsPunten(), vsStootN, vsUp('momentum'), vsUp('bowling'), vsUp('harden')];
+    for (const n of ['momentum', 'bowling', 'harden']){ document.getElementById('sbvuur' + n).click(); uit.push(vsUp(n)); } document.getElementById('sbvuurbowling').click(); uit.push(vsUp('bowling'));
+    vsStootN = 1; vsStootKoel = 9; facing = -1; k('keydown', 'ArrowDown'); await raf(); await raf(); k('keydown', 'ArrowLeft'); await raf(); k('keydown', 'f'); await raf(); k('keyup', 'f'); await raf(); uit.push(!!vsStoot); k('keyup', 'ArrowLeft'); k('keyup', 'ArrowDown'); uit.push(await tot(() => vsHard > 0), BALK.find(b => b.id === 'vuurstoot').staat().tel); await tot(() => vsHard <= 0); return uit; });
+  eis('mwenge11', JSON.stringify(elf) === '["schouders",true,2,false,false,false,true,true,true,false,true,true,0]', elf);
+  await page.evaluate(() => document.getElementById('sbvuurkit').click()); await rust(); await zet([]);
+  await K.press('ArrowUp'); await tot('lucht2', '!onGround && jump && jump.phase === "air"'); await K.press('f'); await tot('muur', 'vsMuren.length === 1');
   const terug = await page.evaluate(() => [sbVuurKit, sbVuurFakkel, sbVuurFontein, vsKool.length]); eis('terug', terug[0] === 'proef' && terug[1] === 'snel' && !terug[2] && terug[3] === 0, terug);
   console.log(fouten.size ? [...fouten].join('\n') : 'geen fouten in de console'); console.log(mis ? mis + ' MIS' : 'alles goed');
   await browser.close(); srv.close(); process.exit(mis || fouten.size ? 1 : 0);
