@@ -382,17 +382,22 @@ gelijk gebleven (spuw 1, volle spuw 2, terugsprong 2), dus een volle mond gaat l
 
 ## Outfits (`VUUR_OUTFIT`, 24-12-2026)
 
-Zes outfits, te kiezen met de pijltjes naast de lobby van Survival en Co-op, alleen met **Torch**: Torchbearer (zoals hij was),
-Ash Drifter, Lava Drinker, White Blaze, Copper Flame en Dusk Kindler. In de Mwenge-levels en de sandbox draagt hij altijd Torchbearer (`vaOutfitNu`).
+Zeven outfits, te kiezen met de pijltjes naast de lobby van Survival en Co-op, alleen met **Torch**: Baobab Smoke (de basis), Bone Ember, White Blaze,
+Copper Flame, Dusk Kindler, Hibiscus Flame en Sunbird. In de Mwenge-levels en de sandbox draagt hij altijd de eerste van de lijst (`vaOutfitNu`). Torchbearer
+(de getekende kleuren), Ash Drifter en Lava Drinker zijn eruit: het oranje met donkerblauw leek op Dragon Ball. Wie zo'n oude keuze bewaard had, krijgt de basis.
 
 - **De keuze**: `mpBroekLijst` geeft met `mpVuur()` de lijst `MP_VUUR`; bewaard in `amir.vuuroutfit`, los van de stokken en de speer (`mpBroekSleutel`). `pvp.broek`
-  is dan `vu1` tot `vu6`; `broekKleurVan` maakt daar Homefinder van, voor de stokbeelden die hij nog leent. In de testlog staat de naam.
+  is dan een id uit de lijst (`vu4` tot `vu10`); `broekKleurVan` maakt daar Homefinder van, voor de stokbeelden die hij nog leent. In de testlog staat de naam.
 - **Het kleuren** (`vaKleur`, een keer per beeld in `vaDoek`): doelkleur maal helderheid gedeeld door `vref`, zoals `mkLap`. Achter het laadscherm (`vaAlle`), dat
   ook de beelden van een vorige outfit weggooit. Een kleur of naam veranderen: alleen `VUUR_OUTFIT` (geldig JSON houden, `zones.py` leest het ook).
 - **De zonekaarten** (`karakters/amir/vuur/zones/<set>.png`): broek, doek, gordel met rafels, biezen, armband, steen, uit `tools/vuuramir/zones.py`. **Na `bak.py`, ook
   voor een nieuwe set, altijd opnieuw draaien**: zonder kaart komt `vaBinnen` nooit klaar en speelt hij met de beelden van de stokken. `--check` zegt of ze passen,
   `--kijk <map> vu4` maakt gekleurde vellen; White Blaze is de strengste test. In `HAND` staan plekjes in pixels van het vel: na een nieuwe bak nakijken.
-- **Geen blauw**: dat lijkt op het kleed van de bandiet.
+- **Een licht doek** (Bone Ember, Sunbird) laat elke harde grens in de zonekaart zien. `vaZacht` mengt daar de kleuren, en de gordel is 0,69 keer het doek
+  (40 gedeeld door 58, uit `vref`), zodat plooien die in de kaart half gordel zijn niet spikkelen. Doe dat ook bij een volgend licht doek.
+- **De oude steel in zijn vuist**: `zones.py` haalt een los donker stukje bij de greep van de fakkel uit de kaart (`GREEP`).
+- **De vlam in de lobby** is die van het spel (`mpVuurTeken` met `vlVlamTeken`), sinds 24-12-2026; daarvoor stond er de oude, rechte vlam.
+- **Geen blauw**: dat lijkt op het kleed van de bandiet. Het turquoise van Sunbird koos Tom zelf.
 - **Van een teamgenoot**: `vaOutfitVan(p)`. **Nog niet**: in het Duel, prijzen in de Wardrobe, huidtinten. Bij White Blaze is in een paar beelden
   van het rennen een stukje bies als broek gekleurd.
 

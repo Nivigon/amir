@@ -15,6 +15,7 @@ import cv2, numpy as np
 
 DIR = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../karakters/amir/vuur'))
 O = json.loads(re.search(r'const VUUR_OUTFIT = (\{.*?\n\});', open(DIR + '/../../../amir-king-of-africa.html', encoding='utf-8').read(), re.S)[1])   # de kleuren staan in het spel
+SETS = json.load(open(DIR + '/vuur.json'))['sets']; GREEP = 26     # zo dicht bij de greep van de fakkel (pixels) is een los donker stukje de oude steel
 BROEK, DOEK, GORDEL, BIES, BAND, STEEN = range(1, 7)
 ro = lambda n: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (n, n))
 u8 = lambda m: m.astype(np.uint8)
@@ -84,6 +85,17 @@ def zones(im, naam=''):
         rest = (Z == 0) & vol & ~huid[T1] & (h >= 14) & (h < 62) & (s > .6) & (mx > 45)
         for k in (BROEK, BIES, BAND):
             p = rest & (Z == 0) & (cv2.dilate(u8(Z == k), np.ones((3, 3), np.uint8)) > 0); Z[p] = k
+    # een restje van de oude steel in zijn vuist is even donker als de gordel: een los stukje stof bij de greep van de fakkel hoort nergens bij
+    n, T, S, C = cv2.connectedComponentsWithStats(u8((Z == GORDEL) | (Z == DOEK)), connectivity=8); r = GREEP
+    kleed = np.bincount(T[dik((Z == BROEK) | (Z == BIES), 7)], minlength=n) > 0
+    for e in SETS.get(naam, {}).get('b', []):
+        if not e['f']: continue
+        for v in (e['l'], e.get('v')):
+            if not v: continue
+            x, y = v[0] + e['f'][0] - v[4], v[1] + e['f'][1] - v[5]
+            if not (v[0] <= x <= v[0] + v[2] and v[1] <= y <= v[1] + v[3]): continue
+            for i in range(1, n):
+                if not kleed[i] and S[i, 4] < 75 and np.hypot(C[i, 0] - x, C[i, 1] - y) < r: Z[T == i] = 0
     return Z
 
 def kleur(im, Z, kl):                             # zoals mkLap in het spel: doelkleur maal helderheid / vref

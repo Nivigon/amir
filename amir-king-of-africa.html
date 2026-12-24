@@ -29760,18 +29760,20 @@ const VUUR_OUTFIT = {
   "kaart": [[0, 0, 255], [255, 255, 0], [255, 0, 0], [0, 255, 0], [0, 255, 255], [255, 128, 0]],
   "vref": [200, 58, 40, 250, 232, 170],
   "lijst": [
-    { "id": "vu1", "naam": "Torchbearer", "stip": "#cd7d1c",
-      "zones": null },
-    { "id": "vu2", "naam": "Ash Drifter", "stip": "#9e968c",
-      "zones": [[158, 150, 140], [62, 56, 54], [44, 40, 40], [255, 106, 28], [150, 150, 156], [255, 120, 20]] },
-    { "id": "vu3", "naam": "Lava Drinker", "stip": "#8e1e1a",
-      "zones": [[142, 30, 26], [50, 40, 42], [36, 30, 32], [255, 140, 30], [196, 112, 52], [255, 196, 40]] },
+    { "id": "vu7", "naam": "Baobab Smoke", "stip": "#764e32",
+      "zones": [[118, 78, 50], [112, 40, 28], [76, 28, 22], [226, 204, 160], [204, 146, 70], [52, 150, 130]] },
+    { "id": "vu8", "naam": "Bone Ember", "stip": "#d6c8aa",
+      "zones": [[50, 44, 48], [214, 200, 170], [148, 138, 117], [196, 44, 30], [206, 150, 70], [220, 50, 30]] },
     { "id": "vu4", "naam": "White Blaze", "stip": "#e8dec6",
       "zones": [[232, 222, 198], [150, 48, 30], [96, 28, 24], [238, 188, 70], [232, 186, 64], [200, 30, 30]] },
     { "id": "vu5", "naam": "Copper Flame", "stip": "#347a60",
       "zones": [[52, 122, 96], [70, 46, 34], [50, 32, 26], [226, 130, 72], [206, 116, 62], [70, 220, 160]] },
     { "id": "vu6", "naam": "Dusk Kindler", "stip": "#702e62",
-      "zones": [[112, 46, 98], [54, 36, 66], [38, 26, 46], [255, 112, 120], [236, 186, 74], [240, 70, 150]] } ]
+      "zones": [[112, 46, 98], [54, 36, 66], [38, 26, 46], [255, 112, 120], [236, 186, 74], [240, 70, 150]] },
+    { "id": "vu9", "naam": "Hibiscus Flame", "stip": "#ba4258",
+      "zones": [[186, 66, 88], [44, 58, 46], [30, 40, 34], [244, 190, 110], [214, 160, 70], [60, 170, 110]] },
+    { "id": "vu10", "naam": "Sunbird", "stip": "#4ebeb2",
+      "zones": [[96, 26, 36], [78, 190, 178], [54, 131, 123], [250, 206, 90], [232, 186, 64], [70, 210, 190]] } ]
 };
 let va = null;                                     // { data, vel, zone, item, doek }
 let vaKruip = false, vaKalmT = 9, vaOver = null;   // sluipt hij, zo lang geen gevecht, en de overgang tussen vechten en rusten
@@ -29822,16 +29824,28 @@ function vaKleur(set, v, kl){                      // een stuk uit het vel (v: x
   const g = c.getContext('2d', { willReadFrequently: true }), K = VUUR_OUTFIT.kaart, V = VUUR_OUTFIT.vref;
   g.drawImage(va.zone[set], x, y, w, h, 0, 0, w, h); const z = g.getImageData(0, 0, w, h).data;
   g.clearRect(0, 0, w, h); g.drawImage(va.vel[set], x, y, w, h, 0, 0, w, h);
-  const d = g.getImageData(0, 0, w, h), p = d.data;
+  const d = g.getImageData(0, 0, w, h), p = d.data, licht = Math.max(...kl.zones[1]) > 160, Z = licht && new Int8Array(w * h);
   for (let i = 0; i < p.length; i += 4){
     if (z[i + 3] < 128 || !p[i + 3]) continue;
     const k = K.findIndex(q => Math.abs(q[0] - z[i]) < 40 && Math.abs(q[1] - z[i + 1]) < 40 && Math.abs(q[2] - z[i + 2]) < 40);
     if (k < 0) continue;
     const f = Math.min(1.45, Math.max(0.15, Math.max(p[i], p[i + 1], p[i + 2]) / V[k])), q = kl.zones[k];
-    p[i] = q[0] * f; p[i + 1] = q[1] * f; p[i + 2] = q[2] * f;
+    p[i] = q[0] * f; p[i + 1] = q[1] * f; p[i + 2] = q[2] * f; if (licht && k < 4) Z[i >> 2] = k + 1;
   }
+  if (licht) vaZacht(p, Z, w, h);
   g.putImageData(d, 0, 0);
   return c;
+}
+// een licht doek laat zien dat de zonekaart hard afgeknipt is: op de grens van twee stukken kleding (broek, doek, gordel, bies) de kleuren mengen
+function vaZacht(p, Z, w, h){
+  const o = p.slice();
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++){
+    const n = y * w + x, k = Z[n]; if (!k) continue;
+    if (![n - 1, n + 1, n - w, n + w].some(m => Z[m] && Z[m] !== k)) continue;
+    let r = 0, a = 0, b = 0, t = 0;
+    for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++){ const m = n + j * w + i; if (Z[m]){ const g = (2 - Math.abs(i)) * (2 - Math.abs(j)); r += o[m * 4] * g; a += o[m * 4 + 1] * g; b += o[m * 4 + 2] * g; t += g; } }
+    p[n * 4] = r / t; p[n * 4 + 1] = a / t; p[n * 4 + 2] = b / t;
+  }
 }
 function vuurKan(set){ return !!va.data.sets[set]; }
 function vaReset(){ vaNu.set = vaNu.id = null; vaNu.t = vaNu.r = 0; vaBeeld = null; vaSlag = 1; vaNaRen = 0; vaKalmT = 9; vaOver = null; }
@@ -30227,21 +30241,21 @@ function vlVlam(g, vel, x, y, i, hoek, lang, breed, maat, voet, N = VL.plofPlak)
   g.restore();
 }
 // twee lagen (de vlam, dan de felle kern), elk eerst dekkend op een eigen doekje: zo zie je geen strepen waar de plakken overlappen
-function vlLagen(x, y, b, h, doe, fijn = 1){       // fijn: op dit deel van de scherpte (de treffer mag grover)
-  const T = ctx.getTransform(), s = Math.hypot(T.a, T.b) * fijn, pw = Math.ceil(b * s), phg = Math.ceil(h * s); if (!(pw > 0 && phg > 0) || pw > 4000 || phg > 4000) return;
+function vlLagen(x, y, b, h, doe, fijn = 1, c = ctx){   // fijn: op dit deel van de scherpte (de treffer mag grover); c: waarop (de lobby heeft een eigen doek)
+  const T = c.getTransform(), s = Math.hypot(T.a, T.b) * fijn, pw = Math.ceil(b * s), phg = Math.ceil(h * s); if (!(pw > 0 && phg > 0) || pw > 4000 || phg > 4000) return;
   if (!vlDoek) vlDoek = document.createElement('canvas');
   if (vlDoek.width < pw || vlDoek.height < phg){ vlDoek.width = Math.max(vlDoek.width, pw); vlDoek.height = Math.max(vlDoek.height, phg); }
-  const g = vlDoek.getContext('2d'), a0 = ctx.globalAlpha;
+  const g = vlDoek.getContext('2d'), a0 = c.globalAlpha;
   for (const [vel, a] of [[va.vf.vlam, VL.dek * (1 - VL.rand)], [vlKern(), VL.dek]]){
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, pw + 1, phg + 1); g.setTransform(s, 0, 0, s, -x * s, -y * s); g.imageSmoothingQuality = 'medium'; doe(g, vel);
-    ctx.globalAlpha = a0 * a; ctx.drawImage(vlDoek, 0, 0, pw, phg, x, y, pw / s, phg / s);
+    c.globalAlpha = a0 * a; c.drawImage(vlDoek, 0, 0, pw, phg, x, y, pw / s, phg / s);
   }
-  ctx.globalAlpha = a0;
+  c.globalAlpha = a0;
 }
 // de vlam op de fakkel, in de ruimte van zijn doek; q: schermpixels per pixel van vuur.json
-function vlVlamTeken(x, y, q, N = { set: vaNu.set, hk: vl.hk, lang: vl.lang }){   // N: de stand van de vlam, van mij of van een teamgenoot
-  const R = 250 * VL.maat * q, slag = !!VL.naar[N.set], i = Math.floor(vsKlok * VF.fps) % VF.vlam.n;
-  vlLagen(x - R, y - R, 2 * R, 2 * R, (g, vel) => { g.translate(x, y); g.scale(q, q); vlVlam(g, vel, 0, 0, i, N.hk, N.lang, vlTop(1.12 - (N.lang - 1) * 0.35, 0.85, 1.1), VL.maat, slag ? 0.92 : 0.45 + 0.5 * vlTop((VL.ren - 1) / 1.5, 0, 1), VL.plak); });
+function vlVlamTeken(x, y, q, N = { set: vaNu.set, hk: vl.hk, lang: vl.lang }, c = ctx, klok = vsKlok){   // N: de stand van de vlam, van mij of van een teamgenoot; c en klok: in de lobby
+  const R = 250 * VL.maat * q, slag = !!VL.naar[N.set], i = Math.floor(klok * VF.fps) % VF.vlam.n;
+  vlLagen(x - R, y - R, 2 * R, 2 * R, (g, vel) => { g.translate(x, y); g.scale(q, q); vlVlam(g, vel, 0, 0, i, N.hk, N.lang, vlTop(1.12 - (N.lang - 1) * 0.35, 0.85, 1.1), VL.maat, slag ? 0.92 : 0.45 + 0.5 * vlTop((VL.ren - 1) / 1.5, 0, 1), VL.plak); }, 1, c);
 }
 // een rake klap: k en o de vijand, b de klap; raak: hij verloor leven (niet op een schild), dan staan er even vlammetjes op hem
 function vlLaag(k){ return k === 'snakes' || k === 'scorps' ? 0.25 : k === 'hyenas' ? 0.55 : 1; }   // hoe hoog hij is
@@ -105096,14 +105110,11 @@ function mpVuurPas(){                                // bij elke wijziging in de
 // het voorbeeld naast de lobby: ontspannen staan (de set rust), met de vlam op zijn fakkel
 function mpVuurTeken(g, cv, now, kl = vaOutfitNu(), spiegel = false){   // kl en spiegel: op het kaartje van een teamgenoot
   if (!va || !va.data || !vaBinnen()) return;
-  const J = va.data, S = J.sets.rust, f = vaFrame(S, now / 1000), e = S.b[f], k = cv.height / 310, V = VF.vlam;
+  const J = va.data, S = J.sets.rust, f = vaFrame(S, now / 1000), e = S.b[f], k = cv.height / 310;
   g.save(); if (spiegel){ g.translate(cv.width, 0); g.scale(-1, 1); }
   g.translate(cv.width / 2 - 224 * k, cv.height - 352 * k); g.scale(k, k);   // 224 en 350: het anker en de grond van zijn doek
   g.drawImage(vaDoek('rust', f, kl), 0, 0, J.W, J.H);
-  if (e.f && vfKan('vlam')){
-    const [x, y] = vlKopVan(e), q = V.hoog / V.lijf, i = Math.floor(now / 1000 * VF.fps) % V.n;
-    g.drawImage(va.vf.vlam, i % V.kol * V.b, Math.floor(i / V.kol) * V.h, V.b, V.h, x - V.x * q, y + V.zak - V.y * q, V.b * q, V.h * q);
-  }
+  if (e.f && vfKan('vlam')){ const [x, y] = vlKopVan(e); vlVlamTeken(x, y, 1.1, { set: 'rust', hk: 0, lang: 1.05 }, g, now / 1000); }   // dezelfde vlam als in het spel, met het vuur klaar
   g.restore();
 }
 function mpWapenAnder(p, w, vu){                     // vu: hij is de vuurspuwer
