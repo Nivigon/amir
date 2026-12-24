@@ -379,10 +379,12 @@ vol doek, het geheugen van zijn doeken, en geen hapering bij de Blast, ook niet 
 `node tools/vuurkooi_test.js` (een halve minuut) zet hem in City Survival tegenover de kooiman: de kooi in zijn open moment, zijn slag afbreken, en het vuur.
 
 `node tools/vuurkit_test.js [map]` doet hetzelfde voor de tweede kit (Vuurkit: ontwerp), maar wacht op de toestand van het spel, en kijkt of de
-knoppen van de derde kit (Mwenge 11) werken.
+knoppen van de derde kit (Mwenge 11) en de vierde (Mwenge 12) werken.
 
-`node tools/vuurlevels_test.js [map] [nummer]` speelt de levels Mwenge 1 tot en met 11, of een ervan. Mwenge 11 draait in drie vensters tegelijk:
-de charges en de tang, de stoot, en elke upgrade aan en uit.
+`node tools/vuurlevels_test.js [map] [nummer]` speelt de levels Mwenge 1 tot en met 12, of een ervan. Mwenge 11 draait in drie vensters tegelijk:
+de charges en de tang, de stoot, en elke upgrade aan en uit. Mwenge 12 in twee: Mega scorched (lengte, duur, schade per tik, geen nieuwe versterking, geen
+stapeling, zonder tweede punt, een bandiet die er helemaal doorheen loopt, `slow` in de meter, en de afdrukken `twaalf_*.png`) en Momentum (de tijden met en
+zonder, een derde combo, en weg na een misser, een treffer of 3 s).
 
 ## Jeradi: tools/jeradi_test.js
 
