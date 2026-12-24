@@ -382,7 +382,7 @@ vol doek, het geheugen van zijn doeken, en geen hapering bij de Blast, ook niet 
 knoppen van de derde kit (Mwenge 11) en de vierde (Mwenge 12) werken.
 
 `node tools/vuurlevels_test.js [map] [nummer]` speelt de levels Mwenge 1 tot en met 12, of een ervan. Mwenge 11 draait in drie vensters tegelijk:
-de charges en de tang, de stoot, en elke upgrade aan en uit. Mwenge 12 in twee: Mega scorched (lengte, duur, schade per tik, geen nieuwe versterking, geen
+de charges en de tang, de stoot, en elke upgrade aan en uit. Mwenge 12 in drie: de schouderduw (uit en aan, ook na de rol door vuur: wie meegaat, hoe ver, hoe lang verdoofd), Mega scorched (lengte, duur, schade per tik, geen nieuwe versterking, geen
 stapeling, zonder tweede punt, een bandiet die er helemaal doorheen loopt, `slow` in de meter, en de afdrukken `twaalf_*.png`) en Momentum (de tijden met en
 zonder, een derde combo, en weg na een misser, een treffer of 3 s).
 
