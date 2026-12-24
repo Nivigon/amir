@@ -1,7 +1,7 @@
 # Gerard 1, de discipel van de slangengod: overdracht
 
 Status (24-12-2026): **alles staat klaar, er is nog niets in het spel gebouwd.** Beelden, winkelpaneel en ontwerp zijn
-goedgekeurd door Tom. De stem en de definitieve teksten komen later. Codenaam: Gerard 1; zijn naam in het spel is nog open.
+goedgekeurd door Tom. De stem en de definitieve teksten komen later. Codenaam: Gerard 1. **In het spel heet hij Jeradi** (keuze van Tom, 24-12-2026).
 
 ## Wie hij is
 
@@ -70,7 +70,7 @@ De sets `draai` en `rug` nooit spiegelen: dan zit het kistje onder de verkeerde 
   groet "Peace. You look tired." en "Ah. You came closer."; uitstalling "Look. Do not touch." en "Small bottles. Long sleep.";
   koop "Good. Dey like dat." en "Now you carry a little of Dem."; te weinig goud "Not enough. I can wait."; al gekocht
   "Enough for one day."; afscheid "Go. We will see you.".
-- **Zijn naam**: voorstellen Mzee Jeraha (jeraha: wond) of Jeradi. Tot Tom kiest geen naambordje met "Gerard" erop.
+- **Zijn naam is Jeradi.** "Gerard" is alleen de codenaam en komt nergens in beeld.
 
 ## Vragen aan Tom, voor er gebouwd wordt
 
@@ -86,4 +86,4 @@ Stel ze in kleine groepjes, met een voorstel erbij. Kijk eerst in de code hoe Ki
    episodes, solo Survival) waar hij niet komt?
 7. **Stokspelers** kunnen niets met speergif: wat zien zij als ze hem aanspreken?
 8. **Verkopen** aan hem (40%, zoals bij de anderen)?
-9. **Naam** en of er een naambordje boven hem staat.
+9. **Naambordje**: staat er "Jeradi" boven hem, of blijft hij naamloos tot je hem aanspreekt?
