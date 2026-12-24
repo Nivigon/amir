@@ -31,6 +31,10 @@ ASSET_DIRS = ('amir runc', 'design', 'enemies', 'items', 'karakters', 'klein', '
 # erbij omdat het spel enemies/hyena/metadata.json tijdens het laden opvraagt.
 KEEP_EXT = ('.png', '.jpg', '.jpeg', '.mp3', '.wav', '.json', '.woff2')   # woff2: het lettertype van de winkel (design/fonts/); wav: de naadloze loops van de kar (sounds/karavaan/)
 
+# Webp staat niet in KEEP_EXT: alleen wat hieronder staat gaat mee. De vlammen van de vuurspuwer (VF); zonder deze vellen
+# tekent het spel zijn vuur offline met losse deeltjes. Nog niet mee: Reinier, de arena, de kamers en het opblok (zo'n 35 MB).
+WEBP_MEE = ('karakters/amir/vuur/vlammen/',)
+
 # Bronmateriaal dat het spel nooit opvraagt: sprite sheets, previews en de
 # magenta-werkbestanden. De gras-sheet van de oude polletjes staat wel letterlijk in de
 # HTML, dus die hoort er wel bij (de savanne vegetatie in design/savanne/vegetatie/ heet
@@ -155,7 +159,7 @@ def collect():
             for name in sorted(filenames):
                 abspath = os.path.join(dirpath, name)
                 rel = os.path.relpath(abspath, ROOT).replace(os.sep, '/')
-                if not rel.lower().endswith(KEEP_EXT):
+                if not (rel.lower().endswith(KEEP_EXT) or rel.startswith(WEBP_MEE) and rel.endswith('.webp')):
                     continue
                 if is_source_material(rel):
                     continue
