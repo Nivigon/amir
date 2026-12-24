@@ -87,10 +87,10 @@ const srv = http.createServer((q, r) => {
     vsStootN = 1; vsStootKoel = 9; facing = -1; k('keydown', 'ArrowDown'); await raf(); await raf(); k('keydown', 'ArrowLeft'); await raf(); k('keydown', 'f'); await raf(); k('keyup', 'f'); await raf(); uit.push(!!vsStoot); k('keyup', 'ArrowLeft'); k('keyup', 'ArrowDown'); uit.push(await tot(() => vsHard > 0), BALK.find(b => b.id === 'vuurstoot').staat().tel); await tot(() => vsHard <= 0); return uit; });
   eis('mwenge11', JSON.stringify(elf) === '["schouders",true,2,false,false,false,true,true,true,false,true,true,0]', elf);
   const twaalf = await page.evaluate(() => {        // de vierde stand: Mwenge 12, met Mega en Momentum als losse knoppen, standaard aan
-    document.getElementById('sbvuurkit').click(); const uit = [sbVuurKit, vsPunten(), vsSchouders(), vsMega(), vsVaartAan()];
+    document.getElementById('sbvuurkit').click(); const uit = [sbVuurKit, vsPunten(), vsSchouders(), vsMega(), vsVaartAan()], duw = [vsDuw()]; document.getElementById('sbvuurduw').click(); duw.push(vsDuw()); document.getElementById('sbvuurduw').click(); duw.push(vsDuw());
     document.getElementById('sbvuurmega').click(); uit.push(vsMega(), vsVaartAan()); document.getElementById('sbvuurvaart').click(); uit.push(vsVaartAan()); document.getElementById('sbvuurmega').click(); document.getElementById('sbvuurvaart').click(); uit.push(vsMega(), vsVaartAan());
-    document.getElementById('sbvuurkit').click(); uit.push(sbVuurKit, vsMega()); document.getElementById('sbvuurmega').click(); uit.push(sbVuurKit, vsMega()); return uit; });
-  eis('mwenge12', JSON.stringify(twaalf) === '["scorched",true,false,true,true,false,true,false,true,true,"proef",false,"scorched",true]', twaalf);
+    document.getElementById('sbvuurkit').click(); uit.push(sbVuurKit, vsMega()); document.getElementById('sbvuurmega').click(); uit.push(sbVuurKit, vsMega(), ...duw); return uit; });
+  eis('mwenge12', JSON.stringify(twaalf) === '["scorched",true,false,true,true,false,true,false,true,true,"proef",false,"scorched",true,true,false,true]', twaalf);
   await page.evaluate(() => document.getElementById('sbvuurkit').click()); await rust(); await zet([]);
   await K.press('ArrowUp'); await tot('lucht2', '!onGround && jump && jump.phase === "air"'); await K.press('f'); await tot('muur', 'vsMuren.length === 1');
   const terug = await page.evaluate(() => [sbVuurKit, sbVuurFakkel, sbVuurFontein, vsKool.length]); eis('terug', terug[0] === 'proef' && terug[1] === 'snel' && !terug[2] && terug[3] === 0, terug);

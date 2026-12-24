@@ -1,7 +1,7 @@
 # De kit van de vuurspuwer: het concept, en de basis in Mwenge 10
 
 Het ontwerp uit het gesprek met Tom van 24-12-2026. **De basiskit staat in Mwenge 10** (`VUUR_10`, het veld `punten: true` in `vuur`, `VS.punten`,
-`vsPunten()`). **Mwenge 11** (`VUUR_11`, `schouders: true`, `VS.schouders`) heeft de schouderstoot met zijn drie upgrades. **Mwenge 12** (`VUUR_12`, `mega: true, vaart: true`, `VS.mega`, `VS.vaart`) heeft Mega scorched en Momentum. De
+`vsPunten()`). **Mwenge 11** (`VUUR_11`, `schouders: true`, `VS.schouders`) heeft de schouderstoot met zijn drie upgrades. **Mwenge 12** (`VUUR_12`, `mega: true, vaart: true, duw: true`, `VS.mega`, `VS.vaart`, `VS.duw`) heeft Mega scorched, Momentum en de schouderduw. De
 overige upgrades, wapens en items zijn alleen een voorstel en nog niet gebouwd. City Survival (Torch) speelt sinds 24-12-2026
 dezelfde kit: `mpWapenLevel` neemt `VUUR_10.vuur`. Alle getallen
 zijn een eerste gok van Claude, om op gevoel bij te stellen. Hoe de vuurspuwer technisch werkt: `notities/vuurspuwer.md`.
@@ -115,7 +115,8 @@ vergelijken; zoals de keuze aan het begin van Mwenge 6 (`duoKeuze.vuurRol`). Dez
 niet gekozen:
 
 - **De schouderduw** in plaats van Bowling: harder, een langere sprong, en iedereen binnen een bepaalde afstand voor hem gaat mee, met een gedeelde verdoving.
-  Tom stelt bereik en vlucht zelf af op een proefpagina (een artifact, "Schouderduw afstellen").
+  Tom stelt bereik en vlucht zelf af op een proefpagina (een artifact, "Schouderduw afstellen"). Gebouwd als derde schakelaar in Mwenge 12, hieronder, met
+  de getallen van het voorstel op die pagina.
 - **Momentum** anders: na een hele combo (tik en klap) gaat de volgende combo sneller. Gebouwd in Mwenge 12, hieronder.
 - **Hot feet**: een korte snelheidsboost na het spuwen, of altijd.
 - **Mega scorched**: twee keer de backjump, met de rol door vuur ertussen, geeft veel sterker verkoolde grond.
@@ -123,10 +124,10 @@ niet gekozen:
 
 **Te voelen**: is de zwakkere basis zonder upgrades nog leuk, zie je dat je op je laatste charge zit, en is links-rechts vlot genoeg.
 
-## Mwenge 12: Scorched earth (gebouwd, `VS.mega` en `VS.vaart`)
+## Mwenge 12: Scorched earth (gebouwd, `VS.mega`, `VS.vaart` en `VS.duw`)
 
 De baan en de kit van Mwenge 10, met twee ideeën van Tom erbij: **Mega scorched** en **Momentum** (24-12-2026). Los aan en uit te zetten, zodat je ze apart kunt
-voelen. De schouderstoot is die van Mwenge 10 (een charge); de nieuwe schouderduw komt pas als Tom hem heeft afgesteld, en Hot feet doet nog niet mee. Mwenge 1
+voelen. De schouderstoot is die van Mwenge 10 (een charge); sinds 24-12-2026 is de nieuwe schouderduw een derde schakelaar (zie "De schouderduw" hieronder). Hot feet doet nog niet mee. Mwenge 1
 tot en met 11 en Torch in City Survival veranderen niet mee. Alle getallen zijn een eerste gok van Claude.
 
 **Mega scorched**: de versterkte backjump. Na de rol door je eigen vuur zijn slaan, spuwen en stoten al sterker; de backjump nog niet. Dat gat vult dit.
@@ -162,8 +163,28 @@ De volgorde: backjump (een punt), door dat vuur rollen, en binnen de 2,5 s weer 
   balk. Het mag niet lijken op de versterking na de rol; botsen die twee, dan gaat de versterking voor.
 - Eerder afgevallen was "sneller slaan na de rol". Dit is iets anders: je verdient het door te raken.
 
-**In de code** (kop "Mwenge 12: Mega scorched en Momentum"): twee eigen velden in `level.vuur`, `mega: true` en `vaart: true`, met de getallen in `VS.mega` en
-`VS.vaart`. `vsMega()` en `vsVaartAan()` zeggen of ze aanstaan (`vsTwaalf`): in een level uit `duoKeuze.vuurMega` en `vuurVaart`, in de sandbox uit `sbVuur12`.
+**De schouderduw** (de derde schakelaar, voorstel van Tom van 24-12-2026): uit is het de stoot van Mwenge 10, aan de nieuwe duw. Een charge, 8 s, geen schade.
+
+| | uit (Mwenge 10) | aan |
+| --- | --- | --- |
+| Wie gaat mee | de voorste en wie in een rij vlak achter hem staat | **iedereen binnen 2 Amir** voor hem op het moment van de klap |
+| Duw | de voorste 1150, de rest 35% daarvan | **iedereen 1268** (1,8 Amir vlucht) |
+| Verdoving | 2 s | **1,5 s, iedereen even lang** |
+| Sprong | | **0,4 Amir langer**: tussen de klap en de landing duwt hij zelf door, dus hij is ook langer bezig |
+| Na de rol door vuur | de hele rij vliegt met 1150 en brandt twee tikken | **iedereen binnen het bereik vliegt met 1760** (2,5 Amir) en brandt twee tikken |
+
+- De voorste moet nog steeds binnen de sprong staan (`VS.ritme.stoot.ver`, 0,62 Amir bij de klap); anders mist hij en gebeurt er niets met wie verder staat.
+- De getallen zijn die van het voorstel op de proefpagina (bereik 2, vlucht 1,8, sprong 0,4, verdoving 1,5 s, even lang en even hard). Toms eigen instelling
+  op die pagina staat in zijn browser; plakt hij die tekst ("Kopieer voor Claude"), dan gaan de getallen in `VS.duw`. De duw is 704 per Amir vlucht.
+- In de code: `vsDuw()`, het veld `duw` op `vsStoot`, `vsStootRij(kant, duw)` (wie meegaat), de tak `b.duw` in `vsStootRaak` (duw, verdoving, stof over het
+  bereik, een lagere dreun en een hardere schok) en het stuk in `vsStootStap` dat de sprong rekt. De verdovingsbalk boven een vijand rekent dan met 1,5 s.
+- **Gemeten**: uit vliegt de voorste 1,8 Amir en de twee erachter 0,6, 2,0 s verdoofd; aan vliegen alle drie 1,9 Amir, 1,5 s verdoofd, en wie op 3,4 Amir stond
+  blijft staan. Amir zelf komt 1,2 Amir ver in plaats van 0,8 (hij loopt nu ook niet meer vast op wie blijft staan) en is 1,07 in plaats van 0,93 s bezig. Na
+  de rol: uit 1,75 Amir, aan 2,7 Amir, in beide een halve schade van het branden.
+- **Te voelen**: is 2 Amir bereik met 8 s afkoeling te sterk tegen de groep, en mist hij de 2 s verdoving van de oude stoot.
+
+**In de code** (kop "Mwenge 12: Mega scorched, Momentum en de schouderduw"): twee eigen velden in `level.vuur`, `mega: true` en `vaart: true`, met de getallen in `VS.mega` en
+`VS.vaart`. `vsMega()` en `vsVaartAan()` zeggen of ze aanstaan (`vsTwaalf`): in een level uit `duoKeuze.vuurMega`, `vuurVaart` en `vuurDuw`, in de sandbox uit `sbVuur12`.
 
 - **Mega**: `vsBackjump` kijkt of `vsGloed` klaarstaat, zet hem dan op nul en geeft `vsKoolZet` de lengte en de duur mee, met `mega`. Het vuur krijgt
   `{ op: true, mega: true, schade: 0,5 }`: `op` vanaf het begin, dus `vsGloedStap` geeft er geen versterking voor. `vsBrandStap` neemt de schade per tik van
@@ -178,8 +199,8 @@ De volgorde: backjump (een punt), door dat vuur rollen, en binnen de 2,5 s weer 
   alleen de voorste) zet het klaar na de klap van een rake tik; `vsVaartEind` haalt het weg na een misser; `vsVaartStap` telt af en haalt het weg als Amir
   geraakt wordt. `vsVaartToon()` zegt of je het ziet: de vlam is 1,15 keer zo groot (`vsVlamPunt`) en 1,6 keer zo lang (`vlVlamTeken`).
 
-**Kiezen**: bij Play, na opnieuw (Shift+O) en via de pauzeknop (`vsTwaalfKeuze`, de rijen `dkvuurmega` en `dkvuurvaart`), **standaard allebei aan**. In de
-sandbox de vierde stand van Vuurkit (`scorched`, op de knop `Mwenge 12`) met de knoppen Mega en Momentum 12; de eerste druk op zo'n knop buiten die kit kiest
+**Kiezen**: bij Play, na opnieuw (Shift+O) en via de pauzeknop (`vsTwaalfKeuze`, de rijen `dkvuurmega`, `dkvuurvaart` en `dkvuurduw`), **standaard alle drie aan**. In de
+sandbox de vierde stand van Vuurkit (`scorched`, op de knop `Mwenge 12`) met de knoppen Mega, Momentum 12 en Duw; de eerste druk op zo'n knop buiten die kit kiest
 alleen de kit.
 
 **Het level** (`VUUR_12`, 18600 lang; Mwenge 10 is 12800): de baan van Mwenge 10 met dezelfde groep aan het eind. Daarvoor twee proefstukken: drie bandieten
