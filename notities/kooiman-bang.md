@@ -76,6 +76,8 @@ Co-op Episode). De stamp en de vogel verdwijnen voorlopig, "maar houden we in de
   en het mes tellen niet. Een geworpen speer ketst nog steeds af. In Co-op telt de host voor het hele team samen: een gast
   stuurt `kooiDeuk` (`mpcKooiDeukVanGast`), niet via `mpcHitDoor`, anders gaf een Ardhi-speer er een leven voor.
   Proef: `node tools/kooi_deuk_test.js`, met een gast `tools/mptest.js --kooiman`.
+- **De fakkel van de vuurspuwer** (`vsRaak`, `vsKooiStop`, Tom 24-12-2026): in zijn open moment breekt hij de kooi zoals elk wapen, gedekt gaat de schade door
+  de kooi heen en breekt de zware klap zijn slag af. Zie "De kooiman" bij Mwenge 9 in `notities/vuurspuwer.md`.
 - **In de drukte wacht hij op afstand** (`KOOI_DRUKTE`, `kooiDrukte`, `s.druk`, Tom 23-12-2026). Staan er drie of meer andere
   vijanden binnen 3 Amir om je heen, dan blijft hij 1,6 Amir verder weg dan zijn slagbereik (op 1280 breed zo'n 520 px,
   in beeld). Staat hij dichterbij, dan schuift hij rustig achteruit (`kooiDuwTerug`, de duw-lus achterstevoren). Pas als
