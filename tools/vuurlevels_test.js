@@ -1,5 +1,5 @@
 // De reeks Mwenge (VUUR_LEVELS): opent hem via het Test Lab, speelt elk level kort vanaf zijn kaart en kijkt of de
-// goede versie van de vuurspuwer aanstaat. node tools/vuurlevels_test.js [map voor de afdrukken] [level 1 tot 10]
+// goede versie van de vuurspuwer aanstaat. node tools/vuurlevels_test.js [map voor de afdrukken] [level 1 tot 11]
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..'), shots = process.argv[2] || null;
@@ -10,7 +10,7 @@ const srv = http.createServer((q, r) => {
 }).listen(0, async () => {
   if (shots) fs.mkdirSync(shots, { recursive: true });
   const browser = await chromium.launch(), fouten = new Set(); let mis = 0;
-  const rit = async i => {
+  const rit = async (i, deel = 0) => {   // deel: level 11 loopt in drie vensters naast elkaar (0: de charges, de tang en de afdrukken, 1: de stoot, 2: de upgrades)
     const page = await (await browser.newContext({ viewport: { width: 1280, height: 720 } })).newPage();
     page.on('pageerror', e => fouten.add('fout: ' + e.message));
     page.on('response', r => { if (r.status() >= 400) fouten.add(r.status() + ' ' + r.url()); });
@@ -216,11 +216,93 @@ const srv = http.createServer((q, r) => {
       await tot(() => onGround && !jump && !vsVast()); await page.evaluate(() => { vsMond = 5; }); await K.down('c'); await K.press('f', { delay: 30 }); r.fontein = await tot(() => !!vsFontein); await K.up('c');
       if (!r.kool || !r.fontein) mis++;
     }
-    const e = [['embers', false], ['drank', false], ['contact', false], ['contact', true], ['contact', true], ['geen', true], ['geen', true], ['geen', true], ['geen', true], ['geen', true]][i];
+    if (i === 10){                                 // de schouderstoot als core: charges en laden, links-rechts, niet opnieuw verdoven, en elke upgrade uit en aan
+      r.keuze = await page.evaluate(() => {         // de keuze bij Play: alle drie standaard uit, los te zetten, en hij komt terug na opnieuw (Shift+O)
+        const uit = [vsUp('momentum'), vsUp('bowling'), vsUp('harden')]; window.dispatchEvent(new KeyboardEvent('keydown', { key: 'O', shiftKey: true, bubbles: true })); const open = duoKeuzeOpen(), rijen = [...duoKeuzeEl.querySelectorAll('.dkrij')].filter(q => q.style.display !== 'none').length;
+        document.querySelector('#dkvuurbowl button[data-w=aan]').click(); duoKeuzeStart(); const los = [vsUp('momentum'), vsUp('bowling'), vsUp('harden')]; duoKeuze.vuurBowling = 'uit'; return [...uit, open, rijen, ...los]; });
+      await page.waitForFunction(() => running && !laadWacht); await page.waitForTimeout(600);
+      const u = await page.evaluate(async deel => {
+        const raf = () => new Promise(requestAnimationFrame), d = (t, key) => window.dispatchEvent(new KeyboardEvent(t, { key, bubbles: true })), A = islotA(), uit = {}, S = VS.schouders;
+        const tot = async (f, max = 6) => { const t = vsKlok; while (!f() && vsKlok - t < max) await raf(); return !!f(); }, tik = async k => { d('keydown', k); await raf(); d('keyup', k); }, wacht = async s => { const t = vsKlok; while (vsKlok - t < s) await raf(); };
+        const set = (k, ver, hp = 9) => { sbSpawn(k, -1, playerX() - ver * A); const o = islotVijanden().at(-1)[1]; o.x = playerX() - ver * A; if (k === 'bandiet') o.hp = o.maxHp = hp; o.rust = 99; if (k === 'schildman'){ o.stil = 99; o.cool = 99; } return o; }, zet = (ver, hp) => set('bandiet', ver, hp), weg = L => L.map(o => 9 - o.hp), rond = n => +(+n).toFixed(2);
+        const up = (...aan) => { for (const n in VS_UP) duoKeuze[VS_UP[n]] = aan.includes(n) ? 'aan' : 'uit'; };
+        const klaar = async (...aan) => { d('keyup', 'ArrowDown'); d('keyup', 'ArrowLeft'); d('keyup', 'ArrowRight'); await tot(() => !vsVast() && onGround && !jump && !rol && hurt <= 0); for (const q of MPC_LIJSTEN) q.l().length = 0; vsReset(); up(...aan); world = 0; facing = -1; rolKoel = 0; invuln = 999; invulnStil = 999; await raf(); await raf(); };
+        const stoot = async (kant = 'ArrowLeft') => { d('keydown', 'ArrowDown'); await wacht(0.08); d('keydown', kant); await raf(); const v = vsStoot; await tik('f'); await raf(); const aan = !!vsStoot && vsStoot !== v; d('keyup', kant); d('keyup', 'ArrowDown'); return aan; }, los = () => tot(() => !vsStoot);
+        const combo = async () => { await tik('f'); await tot(() => vsKlap); await tik('f'); await tot(() => vsKlap && vsKlap.slag === 2); await tot(() => !vsKlap); };
+        // charges: twee op zak, de derde kan niet, en ze laden een voor een
+        let t = 0, L, x0;
+        if (deel === 0){
+        await klaar(); uit.charges = [vsStootN, await stoot()]; t = vsKlok; await los(); uit.charges.push(vsStootN, await stoot()); await los(); uit.charges.push(vsStootN, await stoot());
+        await tot(() => vsStootN === 1, 12); uit.laadT = [rond(vsKlok - t)]; uit.charges.push(vsStootN); await tot(() => vsStootN === 2, 12); uit.laadT.push(rond(vsKlok - t)); await wacht(0.2); uit.charges.push(vsStootN, vsStootKoel);
+        }
+        if (deel === 1){
+        // de basis: de voorste 1,5 s verdoofd en verder weg, wie erachter staat wankelt maar even; geen schade
+        await klaar(); L = [zet(1.0), zet(1.6)]; x0 = L.map(o => o.x); L.forEach(o => o.rust = 9); await stoot(); await tot(() => L[0].stokStun > 0); t = vsKlok; uit.basis = [L[1].stokStun > 0, rond(L[1].rust)]; await tot(() => !(L[0].stokStun > 0)); uit.stunT = rond(vsKlok - t); uit.basis.push(...weg(L)); uit.duw = L.map((o, i) => rond((x0[i] - o.x) / A));
+        await klaar(); L = [zet(1.0), zet(1.6)]; L[1].rust = 0.5; await stoot(); await tot(() => L[0].stokStun > 0); { const t = vsKlok; await tot(() => L[1].rust <= 0); uit.wankel = rond(vsKlok - t); }   // de hapering van de klap telt voor hem mee
+        // niet opnieuw verdoven: de tweede stoot duwt hem, maar zijn stun loopt gewoon af
+        for (const k of ['bandiet', 'schildman', 'hyena', 'kruisboogbandiet']){ await klaar(); const o = set(k, 1.0), hp = o.hp; if (k !== 'bandiet') o.rust = 9; await stoot(); await tot(() => o.stokStun > 0); t = vsKlok; await tot(() => vsKlok - t > 0.45); vsStoot = null; o.x = playerX() - 0.9 * A; o.knock = o.knockV = o.shoveV = 0; const x1 = o.x; await stoot(); await tot(() => vsStoot && vsStoot.raak); const bij = o.stokStun; await wacht(0.25); const ver = (x1 - o.x) / A; await tot(() => !(o.stokStun > 0)); uit['niet_' + k] = [rond(vsKlok - t), rond(bij), rond(ver), hp - o.hp]; }
+        // links-rechts: de andere kant op begint de tweede al na het rammen, dezelfde kant op pas na los
+        for (const kant of ['ArrowRight', 'ArrowLeft']){ await klaar(); await stoot(); const een = vsStoot; t = vsKlok - vsStoot.t; d('keydown', 'ArrowDown'); d('keydown', kant); while (vsStoot === een || !vsStoot){ if (vsKlok - t > 3) break; await tik('f'); if (vsKlap){ break; } } uit['na_' + kant] = [rond(vsKlok - t), vsStoot && vsStoot !== een ? vsStoot.kant : 0, vsStootN]; }
+        { await klaar(); L = [zet(1.0), zet(-0.4)]; await stoot(); await tot(() => vsStoot.raak); await stoot('ArrowRight'); await tot(() => vsStoot && vsStoot.kant === 1); await tot(() => L[1].stokStun > 0, 1.5); uit.beide = [L[0].stokStun > 0, L[1].stokStun > 0, vsStootN]; }
+        // na de rol door vuur: de hele rij vliegt en brandt, en het kost een charge
+        await klaar(); world = 1.5 * A; vsKoolZet(-1, ph); await tot(() => vsKool.every(p => p.t > 0)); await tik('v'); await tot(() => rol); await tot(() => !rol); vsKool.length = 0; L = [zet(0.9), zet(1.5)]; x0 = L.map(o => o.x); await stoot(); await tot(() => L[0].stokStun > 0); await wacht(1.9); uit.emp = [...weg(L), vsStootN, ...L.map((o, i) => rond((x0[i] - o.x) / A))];
+        }
+        if (deel === 2){
+        // Momentum: uit, aan, twee vijanden in een klap, alleen de tik, een klap in de lucht, en een charge die ervan vol raakt
+        const mom = async (up, n, doe = combo) => { await klaar(...up); for (let i = 0; i < n; i++) zet(0.7 + i * 0.05); vsStootN = 0; vsStootKoel = 8; const t = vsKlok; await doe(); return rond(8 - vsStootKoel - (vsKlok - t)); };
+        const tikken = async () => { await tik('f'); await tot(() => vsKlap); await tot(() => !vsKlap); };
+        uit.momentum = [await mom([], 1), await mom(['momentum'], 1), await mom(['momentum'], 3), await mom(['momentum'], 1, tikken), await mom(['momentum'], 0)]; uit.momentum.push(vsStootN);
+        await klaar('momentum'); zet(0.7); vsStootN = 0; vsStootKoel = 2.2; await combo(); uit.vol = [vsStootN, vsStootKoel > 8 && vsStootKoel <= 10];
+        // Bowling: de voorste ramt er hooguit drie, een keer per stoot
+        const bowl = async (...up) => { await klaar(...up); const L = [1.0, 2.0, 2.25, 2.5, 2.7].map(v => zet(v)), x0 = L[0].x; L.slice(1).forEach(o => o.rust = 9); await stoot(); await tot(() => L[0].stokStun > 0); await wacht(0.9); return [weg(L), L.map(o => o.stokStun > 0), rond((x0 - L[0].x) / A)]; };
+        uit.bowlUit = await bowl(); uit.bowlAan = await bowl('bowling');
+        // Harden: alleen na de laatste charge, een seconde vanaf los, en ook echt onaantastbaar
+        const hard = async (n, ...up) => { await klaar(...up); vsStootN = n; vsStootKoel = n < 2 ? 9 : 0; await stoot(); invuln = invulnStil = 0; await los(); await raf(); const t = vsKlok, aan = vsHard > 0; await wacht(0.3); const l0 = lives; hurtPlayer(true, 1); const heel = lives === l0 && hurt <= 0; let duur = 0; if (aan){ await tot(() => vsHard <= 0); duur = rond(vsKlok - t); } if (hurt > 0){ hurt = 0; knock = 0; } lives = l0; return [aan, heel, duur]; };
+        uit.hard = [await hard(1), await hard(2, 'harden'), await hard(1, 'harden')];
+        await klaar('harden'); vsStootN = 1; vsStootKoel = 9; await stoot(); invuln = invulnStil = 0; await los(); await raf(); zet(0.7); await tik('f'); uit.hardSlaan = [await tot(() => vsKlap, 0.3), vsHard > 0.5, invuln > 0];
+        // alle drie samen
+        await klaar('momentum', 'bowling', 'harden'); vsStootN = 1; vsStootKoel = 6; L = [zet(1.0), zet(1.9)]; L[1].rust = 9; await stoot(); await tot(() => L[0].stokStun > 0); await los(); await raf(); uit.samen = [L[1].hp, vsHard > 0]; const k0 = vsStootKoel, t2 = vsKlok; L[0].x = playerX() - 0.7 * A; await combo(); uit.samen.push(rond(k0 - vsStootKoel - (vsKlok - t2)));
+        }
+        // het vak op de balk
+        await klaar(); const vak = () => { const v = BALK.find(b => b.id === 'vuurstoot'), q = v.staat(); return [q.zien, q.tel, q.klaar, rond(q.p), Math.ceil(q.sec), v.el.querySelector('u').textContent]; };
+        await raf(); uit.vak = [vak()]; vsStootN = 1; vsStootKoel = 5; await raf(); await raf(); uit.vak.push(vak()); vsStootN = 0; vsStootKoel = 7.5; await raf(); await raf(); uit.vak.push(vak());
+        await klaar(); return uit;
+      }, deel);
+      r.elf = u; const J = JSON.stringify, eis = (n, doe) => { if (r[n] === undefined && u[n] === undefined) return; if (!doe()){ mis++; console.log('MIS elf.' + n, J(u[n] === undefined ? r[n] : u[n])); } }, bij = (a, b, m = 0.12) => Math.abs(a - b) <= m;
+      eis('keuze', () => J(r.keuze) === '[false,false,false,true,3,false,true,false]');
+      eis('charges', () => J(u.charges) === '[2,true,1,true,0,false,1,2,0]'); eis('laadT', () => bij(u.laadT[0], 10, 0.3) && bij(u.laadT[1], 20, 0.4)); eis('basis', () => !u.basis[0] && u.basis[2] === 0 && u.basis[3] === 0); eis('stunT', () => bij(u.stunT, 1.5)); eis('duw', () => u.duw[0] > u.duw[1] + 0.3 && u.duw[1] > 0.1); eis('wankel', () => u.wankel > 0.4 && u.wankel < 0.65);
+      for (const k of ['bandiet', 'schildman', 'hyena', 'kruisboogbandiet']) eis('niet_' + k, () => bij(u['niet_' + k][0], 1.5, 0.15) && u['niet_' + k][1] > 0.1 && (k === 'hyena' || u['niet_' + k][2] > 0.2) && u['niet_' + k][3] === 0);
+      eis('na_ArrowRight', () => bij(u.na_ArrowRight[0], 0.66, 0.08) && u.na_ArrowRight[1] === 1 && u.na_ArrowRight[2] === 0); eis('na_ArrowLeft', () => bij(u.na_ArrowLeft[0], 1.03, 0.1) && u.na_ArrowLeft[1] === -1); eis('beide', () => u.beide[1] && u.beide[2] === 0);
+      eis('emp', () => u.emp[0] === 0.5 && u.emp[1] === 0.5 && u.emp[2] === 1 && u.emp[4] > 0.8); eis('momentum', () => [0, 1, 1, 0, 0].every((w, n) => bij(u.momentum[n], w, 0.06)) && u.momentum[5] === 0); eis('vol', () => J(u.vol) === '[1,true]');
+      eis('bowlUit', () => J(u.bowlUit[0]) === '[0,0,0,0,0]'); eis('bowlAan', () => J(u.bowlAan[0]) === '[0,0.5,0.5,0.5,0]' && J(u.bowlAan[1]) === J(u.bowlUit[1]) && u.bowlAan[2] > u.bowlUit[2]);
+      eis('hard', () => !u.hard[0][0] && !u.hard[0][1] && !u.hard[1][0] && !u.hard[1][1] && u.hard[2][0] && u.hard[2][1] && bij(u.hard[2][2], 1)); eis('hardSlaan', () => J(u.hardSlaan) === '[true,true,true]'); eis('samen', () => u.samen[0] === 8.5 && u.samen[1] && bij(u.samen[2], 1, 0.06));
+      eis('vak', () => J(u.vak.map(q => [q[0], q[1], q[2], q[4], q[5]])) === '[[true,2,true,0,"2"],[true,1,false,0,"1"],[true,0,false,8,"0"]]' && [1, 0.5, 0.25].every((w, n) => bij(u.vak[n][3], w, 0.03)));
+      if (deel === 0){
+      // de tang: loop erheen, blijf staan zodra ze er zijn, en meet wanneer de eerste van elke kant bij hem is
+      r.tang = await page.evaluate(async () => {
+        const raf = () => new Promise(requestAnimationFrame), d = (t, key) => window.dispatchEvent(new KeyboardEvent(t, { key, bubbles: true })), A = islotA();
+        for (const q of MPC_LIJSTEN) q.l().length = 0; for (const s of level.spawns) s.used = s.x > -11000; vsReset(); world = -9800; d('keydown', 'ArrowLeft'); let t = vsKlok; while (bandieten.length < 4 && vsKlok - t < 5) await raf(); d('keyup', 'ArrowLeft');
+        const n = bandieten.length, zij = bandieten.map(b => Math.sign(b.x - playerX())), waar = Math.round(world), bij = {}; t = vsKlok; while ((!bij.l || !bij.r) && vsKlok - t < 9){ invuln = 1; for (const b of bandieten){ const k = b.x < playerX() ? 'l' : 'r'; if (!bij[k] && Math.abs(b.x - playerX()) < 1.2 * A) bij[k] = +(vsKlok - t).toFixed(2); } await raf(); }
+        return { n, links: zij.filter(z => z < 0).length, waar, ...bij }; });
+      if (r.tang.n !== 4 || r.tang.links !== 2 || !(Math.abs(r.tang.l - r.tang.r) < 0.6)){ mis++; console.log('MIS elf.tang', J(r.tang)); }
+      if (shots) await page.screenshot({ path: path.join(shots, 'elf_tang.png') });
+      const beeld = async (naam, wacht, n, ups, doe) => {
+        await page.evaluate(([n, ups]) => { for (const q of MPC_LIJSTEN) q.l().length = 0; for (const s of level.spawns) s.used = true; vsReset(); for (const k in VS_UP) duoKeuze[VS_UP[k]] = ups.includes(k) ? 'aan' : 'uit'; world = -500; facing = -1; hurt = 0; invuln = 0; lives = 5; vsStootN = n; vsStootKoel = n < 2 ? 6 : 0; const A = islotA(); for (const v of [1.1, 1.7, 2.6]){ sbSpawn('bandiet', -1, playerX() - v * A); const o = islotVijanden().at(-1)[1]; o.x = playerX() - v * A; o.rust = 9; o.face = 1; } }, [n, ups]);
+        await page.waitForTimeout(250); await K.down('ArrowDown'); await K.down('ArrowLeft'); await K.press('f'); await page.waitForFunction(wacht, null, { polling: 'raf' }); await K.up('ArrowLeft'); await K.up('ArrowDown'); await page.evaluate(() => { paused = true; }); await page.screenshot({ path: path.join(shots, 'elf_' + naam + '.png') }); await page.evaluate(() => { paused = false; }); await page.waitForTimeout(1500);
+      };
+      if (shots){
+        await beeld('stoot_raak', 'vsStoot && vsStoot.raak && vsStoot.t > 0.5', 2, []); await beeld('stoot_na', 'vsStoot && vsStoot.t > 0.9', 2, []); await beeld('bowling', 'vsBowls.length && vsBowls[0].geraakt.size > 2', 2, ['bowling']);
+        await beeld('harden_begin', 'vsHard > 0 && vsHard < 0.88', 1, ['harden']); await beeld('harden_half', 'vsHard > 0 && vsHard < 0.5', 1, ['harden']); await beeld('harden_eind', 'vsHard > 0 && vsHard < 0.2', 1, ['harden']);
+        for (const [n, k] of [[2, 0], [1, 4], [0, 7]]){ await page.evaluate(([n, k]) => { vsStootN = n; vsStootKoel = k; }, [n, k]); await page.waitForTimeout(80); await page.locator('#actiebalk').screenshot({ path: path.join(shots, 'elf_balk_' + n + '.png') }); }
+      }
+      }
+    }
+    const e = [['embers', false], ['drank', false], ['contact', false], ['contact', true], ['contact', true], ['geen', true], ['geen', true], ['geen', true], ['geen', true], ['geen', true], ['geen', true]][i];
     const ok = mis === mis0 && r.aan && r.ontwerp === (i >= 4) && r.fakkel === (i >= 4 ? 'zwaar' : 'snel') && !r.sandbox && r.soort === e[0] && r.rol === e[1] && (i >= 5 ? !r.plassen && !r.embers : i ? r.plassen > 1 && r.contact === (i > 1) : r.embers > 1);
     if (!ok) mis++; console.log(ok ? 'OK  ' : 'MIS ', JSON.stringify(r)); await page.close();
   };
-  const een = Number(process.argv[3]);              // alleen dit level (1 tot 10), anders alle tien
-  if (een) await rit(een - 1); else { await Promise.all([0, 1].map(rit)); await Promise.all([2, 3].map(rit)); await Promise.all([4, 5].map(rit)); await Promise.all([6, 7].map(rit)); await rit(8); await rit(9); }
+  const een = Number(process.argv[3]);              // alleen dit level (1 tot 11), anders alle elf
+  const elf = () => Promise.all([0, 1, 2].map(q => rit(10, q)));
+  if (een === 11) await elf(); else if (een) await rit(een - 1); else { await Promise.all([0, 1].map(rit)); await Promise.all([2, 3].map(rit)); await Promise.all([4, 5].map(rit)); await Promise.all([6, 7].map(rit)); await rit(8); await rit(9); await elf(); }
   console.log(fouten.size ? [...fouten].join('\n') : 'geen fouten'); await browser.close(); srv.close(); process.exit(mis || fouten.size ? 1 : 0);
 });

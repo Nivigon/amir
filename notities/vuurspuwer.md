@@ -5,9 +5,9 @@
 Een derde manier om Amir te spelen: een fakkel en een mond vol drank. **Een proef** (22-12-2026), sinds 23-12-2026
 grotendeels met eigen beelden (zie "Eigen beelden"). Werknaam Mwenge, nog geen tribe, geen talents. In Multiplayer speel je hem in Survival en Co-op, voor iedereen, niet in het Duel (zie "In Survival en Co-op").
 
-**Spelen: Test Lab, Mwenge** (`VUUR_LEVELS`, `menuVuur`): tien keer dezelfde baan (10 heeft er een grote groep achteraan) met dezelfde vijanden, zodat alleen
-de versie verschilt. Het levelveld `vuur: { spoor, rol, kit, fakkel, fontein, keuze, spuw, doorrol, een, ritme, stoot, punten }` kiest de versie (`vsSoort`, `vsRolMag`, `vsKit`); wat verschilt staat op de kaart
-en in de tips. De fakkelslag, de Blast, de backjump en het drinken zitten in alle tien (in 8, 9 en 10 werken ze anders). Verander je de baan, doe het dan in alle tien.
+**Spelen: Test Lab, Mwenge** (`VUUR_LEVELS`, `menuVuur`): elf keer dezelfde baan (10 en 11 hebben er een grote groep achteraan, 11 ook een tang van twee kanten) met dezelfde vijanden, zodat alleen
+de versie verschilt. Het levelveld `vuur: { spoor, rol, kit, fakkel, fontein, keuze, spuw, doorrol, een, ritme, stoot, punten, schouders }` kiest de versie (`vsSoort`, `vsRolMag`, `vsKit`); wat verschilt staat op de kaart
+en in de tips. De fakkelslag, de Blast, de backjump en het drinken zitten in alle elf (in 8 tot en met 11 werken ze anders). Verander je de baan, doe het dan in alle elf.
 
 | level | `vuur` | wat verschilt |
 | --- | --- | --- |
@@ -21,7 +21,7 @@ en in de tips. De fakkelslag, de Blast, de backjump en het drinken zitten in all
 | Mwenge 8: One breath | kit `ontwerp`, zware fakkel, spoor `geen`, rol, `doorrol: true`, `een: true` | de fakkel is het wapen en er is een vuurlading in plaats van slokken (zie hieronder) |
 | Mwenge 9: Tap and slam | als 8, plus `ritme: true` | een lichte tik en een zware klap, eerst inademen, en na de rol door vuur een gratis vuurblast (zie hieronder) |
 | Mwenge 10: Tap and break | als 9, plus `punten: true`, zonder fontein | de basiskit als mace: twee vuurpunten, een tragere en hardere tik en klap, en de rol door vuur versterkt wat je daarna kiest (`notities/vuurspuwer-kit.md`) |
-| Mwenge 11: Both shoulders (**nog niet gebouwd**) | als 10, met een nieuwe stoot | de schouderstoot als core: twee charges en drie upgrades die je los aan- en uitzet (het ontwerp: `notities/vuurspuwer-kit.md`) |
+| Mwenge 11: Both shoulders | als 10, plus `schouders: true` | de schouderstoot als core: twee charges en drie upgrades die je bij Play en na opnieuw los aan- en uitzet (`VS.schouders`, `vsUp`: `notities/vuurspuwer-kit.md`) |
 
 **Mwenge 8, een vuurlading** (`VS.een`, `vsEen`, `vsLading`, `vsVol`; idee van Tom, 23-12-2026): vuur is een moment, slaan het hoofdwerk.
 
@@ -45,7 +45,7 @@ en in de tips. De fakkelslag, de Blast, de backjump en het drinken zitten in all
 - **De kooiman** (`vsRaak`, `vsKooiStop`, 24-12-2026). In zijn open moment werkt de fakkel als de speer en de stokken: de eerste treffer (tik of klap) kost hem
   zijn kooi, de volgende doodt hem, ook een tik. Is hij gedekt, dan gaat de schade door de kooi heen van zijn 3 levens af, en breekt de zware klap op de voorste
   zijn slag af zolang de kooi de grond nog niet raakt; daarna slaat hij 1 s niet (`VS.ritme.klap.kooi`). De tik breekt niets af. Vuur gaat altijd door de kooi heen
-  en kost hem alleen levens (Mwenge 9: 2, na een slok 3; Mwenge 10: 1 klein, 2 groot). De kooi breekt in alle kits met een fakkel, het afbreken alleen in Mwenge 9 en 10. Proef: `node tools/vuurkooi_test.js`.
+  en kost hem alleen levens (Mwenge 9: 2, na een slok 3; Mwenge 10: 1 klein, 2 groot). De kooi breekt in alle kits met een fakkel, het afbreken alleen in Mwenge 9, 10 en 11. Proef: `node tools/vuurkooi_test.js`.
 - **Hoogte** (`VS.bereikH`, `vsKlapHoogte`, 24-12-2026): de fakkel raakt tot 0,9 Amir hoger en 1 lager (klein spul en hyena's 0,6 lager), ongeveer als de
   stokken. Het was 0,6 beide kanten op, waardoor hij een bandiet een trede hoger miste. Wie op zijn eigen hoogte staat gaat voor (`vsKlapRang`). Beide gelden
   voor de zware fakkel in alle Mwenge-levels vanaf 5; het vuur en de schouderstoot hebben hun eigen hoogte.
@@ -115,11 +115,12 @@ De regel van Co-op blijft: de host beslist wat er met een vijand gebeurt, ieder 
 ## Laatste stand van het ontwerp (gesprek van 22-12-2026, 's avonds)
 
 Tom heeft de kit doorgesproken. **Dezelfde avond is hij als tweede kit in de sandbox gebouwd**, naast de proef, zodat Tom ze
-kan vergelijken (zie "Twee kits" hieronder). Hij heeft nog niet gekozen. Waar de twee botsen, is dit de nieuwere richting.
+kan vergelijken (zie "Drie kits" hieronder). Hij heeft nog niet gekozen. Waar de twee botsen, is dit de nieuwere richting.
 
-### Twee kits in de sandbox
+### Drie kits in de sandbox
 
-Zet **Vuurspuwer** aan en druk op **Vuurkit** (`sbvuurkit`, `sbVuurKit`): `proef` is de eerste kit, `ontwerp` de nieuwe. Die knop
+Zet **Vuurspuwer** aan en druk op **Vuurkit** (`sbvuurkit`, `sbVuurKit`): `proef` is de eerste kit, `ontwerp` de tweede, en `Mwenge 11`
+het veld `vuur` van dat level (`vsVeld()`, `sbVuurKitZet`), met de knoppen Momentum, Bowling en Harden (`sbVuurUp`). De knop
 zet ook de twee losse knoppen, die daarna apart om mogen: **Fakkel** (`sbvuurfakkel`: snel of zwaar) en **Fontein**
 (`sbvuurfontein`). Het spoor en de Blast zijn in beide kits gelijk. Proefrit: `node tools/vuurkit_test.js [map]`.
 

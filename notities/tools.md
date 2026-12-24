@@ -378,7 +378,11 @@ vol doek, het geheugen van zijn doeken, en geen hapering bij de Blast, ook niet 
 
 `node tools/vuurkooi_test.js` (een halve minuut) zet hem in City Survival tegenover de kooiman: de kooi in zijn open moment, zijn slag afbreken, en het vuur.
 
-`node tools/vuurkit_test.js [map]` doet hetzelfde voor de tweede kit (Vuurkit: ontwerp), maar wacht op de toestand van het spel.
+`node tools/vuurkit_test.js [map]` doet hetzelfde voor de tweede kit (Vuurkit: ontwerp), maar wacht op de toestand van het spel, en kijkt of de
+knoppen van de derde kit (Mwenge 11) werken.
+
+`node tools/vuurlevels_test.js [map] [nummer]` speelt de levels Mwenge 1 tot en met 11, of een ervan. Mwenge 11 draait in drie vensters tegelijk:
+de charges en de tang, de stoot, en elke upgrade aan en uit.
 
 ## Jeradi: tools/jeradi_test.js
 
