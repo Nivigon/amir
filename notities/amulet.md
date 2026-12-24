@@ -51,7 +51,8 @@ designer is (`tlogRol()`) "Amulet drops for sure in round 1 (designer)" (`pvp.in
 niet; `mpStart` zet het uit als de host geen designer is. Aan: de eerste mens die sterft laat zeker een amulet vallen, een
 keer per potje (`wardZeker`, `pvp.coop.wardGegeven`), dus in ronde 1 zodra daar een mens sterft. Daarna weer de zak.
 
-Slang of schorpioen uit een eigen zak (`wardSoortTrek`, `wardSoort`): half om half. In Co-op rolt het team om een gevonden amulet (`d.rol`,
+Slang of schorpioen uit een eigen zak (`wardSoortTrek`, `wardSoort`, `WARD.soort`): 6 op 9 slang, 3 op 9 schorpioen (de slang dekt drie soorten).
+De zak is per run vers. In Co-op rolt het team om een gevonden amulet (`d.rol`,
 `notities/rollen.md`); solo pak je het gewoon. Het blijft liggen met een volle tas, of als het wakker is en jij al een wakker
 amulet hebt (`losTasNiet`). Het ligt in `losTassen` naast het pack: een ding op de grond heeft `d` (leeg: het pack, `{ ward }`: een amulet
 met zijn stand); `ltas` en `ltasJij` dragen `d` mee, `losTasKan`, `losTasKrijg`, `drawLosTassen` (het zweeft, met een
@@ -116,7 +117,7 @@ gebonden, nog niet vol of wakker, als `wardSoortVan(wie)` de gebonden soort is (
 druppel komt bij elke kill, en de uitleg zegt "7 packs of Stoneglows (three to a pack)". Vol: "The Serpent Ward has drunk
 enough. Bring it to Bibi Shani."
 
-In Survival komt de soort van een amulet dat laadt elke ronde zeker een keer (de amuletknikker, `wardLaadt`, `wardL`,
+In Survival komt de soort van een amulet dat laadt elke ronde minstens twee keer, in de plek van andere dieren (de amuletknikker, `wardLaadt`, `wardL`,
 `mpcWardLaden`), en kan hij in dit potje niet komen, dan zegt de uitleg dat (`wardKanLaden`): zie
 `notities/survival-trekking.md`.
 

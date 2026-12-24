@@ -144,7 +144,7 @@ def afleiden(n):
 TREK_ROL = {'slang': 'dier', 'scorp': 'dier', 'hyena': 'dier', 'bandiet': 'voet', 'chaser': 'voet', 'zweepman': 'voet',
             'kruisboog': 'spec', 'schildman': 'spec', 'kooiman': 'spec'}
 TREK_AANDEEL = {'dier': 35, 'voet': 40, 'spec': 25}
-TREK_GEWICHT = {'slang': 1, 'scorp': 1, 'hyena': 1, 'bandiet': 2, 'chaser': 1, 'zweepman': 1, 'kruisboog': 2, 'schildman': 2, 'kooiman': 1}
+TREK_GEWICHT = {'slang': 4, 'scorp': 2, 'hyena': 3, 'bandiet': 2, 'chaser': 1, 'zweepman': 1, 'kruisboog': 2, 'schildman': 2, 'kooiman': 1}
 TREK_VANAF = {'kruisboog': 3, 'schildman': 3}
 
 

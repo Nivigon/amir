@@ -56649,7 +56649,7 @@ function lrolToon(){
 //  - elke menselijke vijand (mpcKill): de host trekt WARD.mens voor het team, het amulet valt op de grond (losTassen met d)
 //  - Kivuli (kivBesluit): heel soms hangt er een in zijn mantel, WARD.kiv per keer dat hij er is, voor WARD.prijs goud. Zijn
 //    deel ging van dat van de mensen af (was 1 op 500), zodat een amulet niet vaker voorkomt (Tom, 22-12-2026)
-// Slang of schorpioen komt uit een eigen zak, half om half. Je mag er zoveel hebben als er in je tas passen, ook twee van
+// Slang of schorpioen komt uit een eigen zak, 6 op 3 (WARD.soort, Tom, 24-12-2026: was half om half). Je mag er zoveel hebben als er in je tas passen, ook twee van
 // dezelfde soort (Tom, 21-12-2026); je draagt er een, en hooguit een is wakker (wardAnderWakker). In Co-op rolt het team om
 // een gevonden amulet (LROL). De standen zijn per speler, in koop (K.wards, een lijst; net als K.tas mee in de episode en
 // de rejoin), elk: { id, s: 'slang' of 'schorpioen', b: de soort waaraan het gebonden is (null: nog niet bij Shani geweest), n: de
@@ -56660,6 +56660,7 @@ function lrolToon(){
 // sapdruppel in de kleur van de soort (ardhiHeelTeken met kl). Wakker in het vak: immuun voor die soort (shaniImmuun).
 const WARD = {
   baas: [1, 40], mens: [1, 1000], kiv: [1, 20],   // de kansen: zoveel raak van zoveel (de baaskist, elke menselijke vijand voor het team, elk bezoek van Kivuli)
+  soort: { slang: 6, schorpioen: 3 },   // de knikkers: welk amulet het is (Tom, 24-12-2026: de slang dekt drie soorten)
   wek: 25,                              // zoveel goud vraagt Bibi Shani voor het ritueel; binden is gratis (Tom, 22-12-2026)
   prijs: 120,                           // bij Kivuli: zijn duurste ding (Tom, 22-12-2026)
   doel: { slang: 7, schorpioen: 7 },    // zoveel eigen kills om het te vullen (Tom, 21-12-2026: was 12 en 15, spelers moeten het ervaren)
@@ -56710,7 +56711,7 @@ function wardWat(st){ return st.s === 'slang' ? 'Nightfang, Moonwind Viper or St
 // een per ronde voor het team, bij de host (zoals het pack, tasRondeSleutel), maar een eigen limiet
 function wardRondeVrij(){ return !!(pvp && pvp.coop) && pvp.coop.wardRonde !== tasRondeSleutel(); }
 function wardRondeOp(){ pvp.coop.wardRonde = tasRondeSleutel(); }
-function wardSoortTrek(){ return buitTrek('wardSoort', ['slang', 'schorpioen']); }   // half om half (knikkerzak)
+function wardSoortTrek(){ return buitTrek('wardSoort', Object.keys(WARD.soort).flatMap(s => Array(WARD.soort[s]).fill(s))); }   // 6 slang op 3 schorpioen (knikkerzak)
 // gevonden: in je tas (slapend), of met zijn stand als een teamgenoot hem liet vallen
 function wardGevonden(st, waar){
   const nw = typeof st === 'string' ? wardNieuw(st) : Object.assign({}, st, { aan: false });
@@ -106587,14 +106588,16 @@ const MPC_TREK = {
   aandeel: { dye:    { dier: 40, voet: 35, spec: 25 },     // compact; chaser (galerij) en kruisboog (balkon) op hun best
              ishmul: { dier: 35, voet: 40, spec: 25 },     // breed, dieren alleen van links: iets meer mensen
              raid:   { dier: 30, voet: 45, spec: 25 } },   // de druk op de poort komt van de mensen
-  gewicht: { slang: 1, scorp: 1, hyena: 1, bandiet: 2, chaser: 1, zweepman: 1, kruisboog: 2, schildman: 2, kooiman: 1 },
+  // twee slangen op een schorpioen, de hyena een derde van de dieren (Tom, 24-12-2026: was alle drie even vaak)
+  gewicht: { slang: 4, scorp: 2, hyena: 3, bandiet: 2, chaser: 1, zweepman: 1, kruisboog: 2, schildman: 2, kooiman: 1 },
   // [makkelijk, moeilijk] uit PUNTEN van tools/ronde_moeilijkheid.py; de slang moeilijk is het gemiddelde van zwart, knock
   // en een groep fosfor. De kooiman meet daar 3,4, maar alleen: zijn zwaarte zit in de combinatie (kooi plus mensen
   // eromheen), dus hier 6, anders gaf alleen kooimannen aan het dubbele aantal
   punten: { slang: [0.3, 1.6], scorp: [1.6, 1.6], hyena: [1.8, 1.8], bandiet: [6.7, 10.7], chaser: [7.1, 7.1],
             zweepman: [4.7, 4.7], kruisboog: [4.7, 10.3], schildman: [5.8, 9.0], kooiman: [6, 6] },
   budget: [0.5, 2],          // het aantal vijanden hooguit zo ver van het oude aantal
-  knikkers: 60,              // zoveel knikkers in een volle zak van de soorten
+  knikkers: 90,              // zoveel knikkers in een volle zak van de soorten (90: dan komt 4 op 2 op 3 goed uit)
+  amulet: 2,                 // zo vaak per ronde komt de soort van een amulet dat laadt minstens (de amuletknikker)
   vanaf: { kruisboog: 3, schildman: 3 },   // eerder komen ze niet (tenzij er niets anders aan staat)
   specMax: 0.25,             // kruisboog en schildbandiet samen hooguit zo'n deel van een ronde (minstens 1)
   kooi: { totRonde: 8, voor: 1, na: 2 }    // kooimannen per ronde: tot ronde totRonde hooguit voor, daarna na
@@ -106677,15 +106680,20 @@ function mpcRonde(n){
     }
     const z = pvp.coop.zakken[naam];
     for (const k of opzij) z.splice(Math.floor(Math.random() * (z.length + 1)), 0, k);   // terug in de zak, op een willekeurige plek
-    // de amuletknikker: laadt iemand een amulet, dan komt zijn soort deze ronde zeker een keer (in de plek van een ander dier,
-    // of anders van een voetvolk), in de vorm waaraan het gebonden is (sp.vorm). Een groep fosfor telt als een
-    for (const b of mpcWardLaden()){
-      if (!wardKanLaden(b)) continue;
-      const k = b === 'schorpioen' ? 'scorp' : 'slang';
-      if (rij.some(sp => sp.k === k && (k === 'scorp' || sp.vorm === b))) continue;
-      const plek = rij.findIndex(sp => MPC_TREK.rol[sp.k] === 'dier' && !sp.vorm), plek2 = plek >= 0 ? plek : rij.findIndex(sp => MPC_TREK.rol[sp.k] === 'voet');
+    // de amuletknikker: laadt iemand een amulet, dan komt zijn soort deze ronde minstens MPC_TREK.amulet keer, in de plek
+    // van andere dieren en in de vorm waaraan het gebonden is (sp.vorm; een groep fosfor telt als een). Alleen de eerste mag
+    // anders de plek van een voetvolk innemen. bezet: wat al voor een amulet telt, dat pakt een ander amulet niet weg; de
+    // schorpioen gaat voor, want die neemt eerst de schorpioenen die er al zijn
+    const laden = mpcWardLaden().filter(wardKanLaden).sort((a, b) => (b === 'schorpioen') - (a === 'schorpioen')), bezet = new Set();
+    for (let i = 0; i < MPC_TREK.amulet; i++) for (const b of laden){
+      const k = b === 'schorpioen' ? 'scorp' : 'slang', al = k === 'scorp' && rij.find(sp => sp.k === 'scorp' && !bezet.has(sp));
+      if (al){ bezet.add(al); continue; }
+      let plek = rij.findIndex(sp => MPC_TREK.rol[sp.k] === 'dier' && !bezet.has(sp));
+      if (plek < 0 && i > 0) continue;
+      if (plek < 0) plek = rij.findIndex(sp => MPC_TREK.rol[sp.k] === 'voet');
       const sp = { k, hard: k === 'slang', vorm: k === 'slang' ? b : null };
-      if (plek2 >= 0) rij[plek2] = sp; else rij.push(sp);
+      bezet.add(sp);
+      if (plek >= 0) rij[plek] = sp; else rij.push(sp);
     }
     // de kooimannen verspreid over de ronde, niet achteraan in de wachtrij van KOOI_EEN
     const kooi = rij.filter(sp => sp.k === 'kooiman');
