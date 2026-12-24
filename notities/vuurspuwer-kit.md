@@ -57,15 +57,56 @@ vuur is schaars, komt alleen uit zijn mond of van zijn fakkel, en het hoofdwerk 
 **Nog te voelen**: is 15 s per punt te traag, voelt de combo nu zwaar genoeg, doet hij niet te veel schade nu hij sneller is, is hij te kwetsbaar voor kruisbogen, telt de stoot misschien toch als eerste
 hit, en hoe ver moet hij na de rol voorbij het vuur uitkomen (nu 0,6 Amir).
 
+## Mwenge 11: Both shoulders (ontwerp, nog niet gebouwd)
+
+De schouderstoot wordt zijn **core ability**, zoals Full Circle bij de speer en Ground slam bij de stokken: de basis is gratis en er zijn drie upgrades van
+40 goud, die je **alle drie** kunt hebben. Daarom begint de basis zwakker dan de stoot van Mwenge 10. Alles behalve de stoot blijft als in Mwenge 10, en
+Mwenge 10 en Torch in City Survival veranderen niet mee. De getallen zijn een eerste gok van Claude.
+
+| basis | Mwenge 10 | Mwenge 11 |
+| --- | --- | --- |
+| Charges | 1 | **2** (Double Shoulder) |
+| Laden | 8 s | **10 s per charge, een voor een** (leeg naar vol: 20 s) |
+| Verdoven | 2 s, de voorste en wie er direct achter staat | **1,5 s, alleen de voorste**; wie erachter staat wankelt 0,6 s |
+| Duw van de voorste | 1150 | **900** |
+| Schade | geen | geen, op de embers na |
+
+- **Links en rechts**: draai je je om, dan mag de tweede stoot al beginnen zodra het rammen van de eerste voorbij is (na `tot`, 0,64 s) in plaats van na
+  `los` (1,0 s). De eerste kant staat dan nog stil. Dezelfde kant op wacht tot `los`.
+- **Niet stapelen**: wie nog verdoofd is wordt wel geduwd, maar zijn verdoving begint niet opnieuw.
+- **Embers, het beetje vuur**: alleen de stoot die je **laatste** charge opmaakt slaat 3 kooltjes van de fakkel. Ze vallen bij de voorste waar hij neerkomt
+  en ploffen na 0,8 s: 0,25 schade per kooltje, hooguit 0,5 per vijand. Ze kosten geen vuurpunt en zijn **geen brandende grond**: erdoorheen rollen geeft
+  geen empowered. Een spuw of backjump die ze raakt laat ze meteen en groter ploffen, zoals de embers van Mwenge 1 (`vsEmbers`, `ember.groot`).
+- **Empowered** (na de rol door vuur) blijft: de hele rij vliegt ver weg en brandt twee tikken. Het kost gewoon een charge.
+
+| upgrade (40 goud) | wat |
+| --- | --- |
+| **Momentum** | een rake zware klap haalt 1 s van het laden af, een keer per klap, hoeveel vijanden hij ook raakt. De tik telt niet |
+| **Bowling** | de voorste vliegt met 1150 en ramt wie hij onderweg raakt: 0,5 schade en 0,6 s wankelen, hooguit 3 anderen, elk een keer per stoot |
+| **Harden** | na de stoot die je laatste charge opmaakt is Amir 1 s onaantastbaar, vanaf het moment dat hij weer kan bewegen. Slaan mag. Zichtbaar: een stofring, een doffe dreun en een aardkleurige rand die wegtrekt |
+
+**Waarom dit in balans kan zijn** (gerekend, niet gespeeld): Mwenge 10 verdooft hooguit 2 van de 8 s (25%). De nieuwe basis doet 1,5 van de 10 s (15%). Met
+Momentum en een combo van 1,75 s die steeds raakt is een charge na ongeveer 6,4 s terug, dus 24%. Harden en de embers horen bij de laatste charge: wie alles
+opmaakt krijgt iets, en staat daarna lang zonder stoot.
+
+**Te sterk?** Draai in deze volgorde: Momentum naar 0,5 s, de botsschade van Bowling naar 0,25, Harden naar 0,7 s. **Te zwak?** Eerst laden naar 8 s.
+
+**Het level**: de baan van Mwenge 10 met dezelfde groep aan het eind, en daarvoor een stuk waar twee bandieten van voren en twee van achteren tegelijk komen,
+want daar is de dubbele stoot voor. Bij Play en na R kies je welke upgrades aanstaan (elk los aan of uit, standaard alle drie uit), zodat je elke combinatie kunt
+vergelijken; zoals de keuze aan het begin van Mwenge 6 (`duoKeuze.vuurRol`). Dezelfde drie schakelaars komen in de sandbox. Goud en de winkel doen nog niet mee.
+
+**Te voelen**: is de zwakkere basis zonder upgrades nog leuk, zie je dat je op je laatste charge zit, is links-rechts vlot genoeg, en zijn de embers te veel vuur.
+
 ## Voorstel: upgrades en wapens (nog niet gebouwd)
 
 | laag | wat |
 | --- | --- |
-| **De rol door vuur** (los, 40, 50, 60 goud) | slaan: de versterkte klap zet ook de twee anderen 1 s stil. Spuwen: de versterkte spuw komt 4 in plaats van 3 Amir ver. Stoten: na de rol is de stoot meteen weer klaar |
-| **De kalebas** (hooguit twee van de drie) | sterkere drank: 1 op de 3 slokken een extra vuurpunt (knikkerzak; vol zit het als tijdelijk punt erbij). Snellere kalebas: 14 in plaats van 20 s. Grotere kalebas: 3 punten, de duurste. De drie kalebassen van vel D in `notities/vuurspuwer.md` kunnen dit worden |
+| **De schouderstoot** (3 keer 40 goud) | Momentum, Bowling en Harden, zie Mwenge 11 hierboven |
+| **Het vuur** (kies een van de drie) | Long Burn: verder terugspringen, de strook 3 in plaats van 2,2 Amir lang en 6,5 in plaats van 4,5 s. Deep Breath: dezelfde strook, maar 35 in plaats van 50% tempo en 0,5 in plaats van 0,25 schade per tik. Dragon's Reach: de grote spuw 4 in plaats van 3 Amir ver en 0,5 in plaats van 0,24 s lang, dus hij vangt ook projectielen die later komen. De eerste twee houden een vijand ongeveer even lang op (zo'n 40% langer); samen bijna dubbel, daarom kiezen |
+| **Na de grote spuw** (basis) | wie geraakt is loopt na het wankelen nog 2 s op half tempo, zodat hij niet meteen terug is |
+| **De kalebas** (een van de drie) | sterkere drank: 1 op de 3 slokken een extra vuurpunt (knikkerzak; vol zit het als tijdelijk punt erbij). Snellere kalebas: 14 in plaats van 20 s. Grotere kalebas: 3 punten, de duurste. De drie kalebassen van vel D in `notities/vuurspuwer.md` kunnen dit worden |
 | **Zwaardere fakkel** | tik 1, klap 2,5: een bandiet dood in een combo (de stokken met Lion Claw: 3 slagen) |
 | **daarna een van drie** | ijzeren korf: de klap doet 1 in plaats van 0,5 op de twee anderen. Leer met koper: tik en klap verbranden projectielen. Ardhi-fakkel: de klap heeft 1 op 10 kans op een geleend leven voor 10 s; raak een empowered actie en je houdt het (met volle levens komt het erbovenop) |
-| **Schouderstuk** (item) | de stoot blokt een projectiel, al vanaf het schrap zetten; de afkoeling ben je dan kwijt |
 | **Legendarisch** (drop van een baas) | violet vuur, en de grote spuw wordt de vuurzwaai: de ene kant, door de camera heen, dan harder de andere kant; onkwetsbaar tijdens het spuwen, niet bij het inademen. Kern bijna wit, voor de nacht. Vraagt een eigen animatie |
 
 **Voor later**
@@ -78,4 +119,6 @@ hit, en hoe ver moet hij na de rol voorbij het vuur uitkomen (nu 0,6 Amir).
   multiplayer, dus een klus apart.
 
 **Afgevallen:** blauw vuur (dat is Avatar), de kleikom die brandende grond achterlaat (gratis vuur), de klap rondom, een ring van vuur, de stoot vanuit de sprint,
-sneller slaan na de rol.
+sneller slaan na de rol,
+de drie upgrades van de rol door vuur (de rol blijft gratis in de basis), Follow-up (de zware klap meteen na de stoot: de voorste is dan al weggevlogen) en het
+schouderstuk dat een projectiel blokt (lijkt te veel op Harden).
