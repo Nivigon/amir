@@ -68,6 +68,9 @@
 //                                        bandiet terug, en de anderen zien de shove-frames (ook andersom, de host duwt)
 //   node tools/mptest.js --sperenzien --spelers 2      de speren van een ander: zijn soort in de hand, de soorten op zijn rug
 //                                        en zijn gif, ook op een geworpen speer (--shots map: een schermafdruk van wat de host ziet)
+//   node tools/mptest.js --kivuli        kopen bij Kivuli met drie spelers: ieder een ding (ook hetzelfde), een kalebas voor het
+//                                        team, een amulet weg voor iedereen, hij gaat weg als niemand meer iets kan kopen,
+//                                        en wie in een episode later binnenkomt ziet wat er al weg is
 //   node tools/mptest.js --islotzien            de spullen van Kivuli bij een ander: de gast gebruikt ze een voor een, de host en
 //                                        de tweede gast moeten het effect ook zien (--shots map: per ding een schermafdruk)
 //   node tools/mptest.js --ardhizien             de druppel van Ardhi bij een ander: de gast krijgt een leven terug, de host en
@@ -183,6 +186,7 @@ const args = process.argv.slice(2);
 if (args.includes('--wc') && !args.includes('--kaart')) args.push('--kaart', 'ishmul');
 if (args.includes('--markt') && !args.includes('--kaart')) args.push('--kaart', 'raid');
 if (args.includes('--patrouille') && !args.includes('--kaart')) args.push('--kaart', 'raid');   // meer patrouilles bij de wacht (PATROUILLE)   // de markt van The Raid (RM)
+if (args.includes('--kivuli') && !args.includes('--winkeleerst')) args.push('--winkeleerst');   // Kivuli: meteen in de winkel
 if (args.includes('--tassen') && !args.includes('--winkeleerst')) args.push('--winkeleerst');   // de tassen: meteen in de winkel
 if (args.includes('--shani') && !args.includes('--kaart')) args.push('--kaart', 'ishmul');   // Bibi Shani (SHANI)   // de Water Court hoort bij Ishmul
 if (args.includes('--doodzicht') && !args.includes('--kaart')) args.push('--kaart', 'ishmul');   // de camera van een dode bij de rand
@@ -1809,6 +1813,48 @@ async function losKalProef(R){
 // de tassen in Co-op (--tassen, met --winkeleerst): ieder koopt zijn eigen tassen op volgorde, Undo, en het Hunter's Pack:
 // op de grond bij iedereen te zien, E vraagt het de host (tegelijk E: een krijgt het), uit de kar via 'tasvond' en een per
 // ronde, Equip, en geen pack meer als iedereen er een heeft (tasNodig). Zie notities/tassen.md
+// --kivuli: iedere speler een ding, een kalebas voor het team (kivWegUit, kivOp). node tools/mptest.js --kivuli
+async function kivuliProef(R){
+  const [H, G] = R, laatste = R[R.length - 1];
+  const stand = r => r.page.evaluate(() => ({ v: kiv.voorraad.join(), haken: kiv.slots.filter(Boolean).length, klok: kiv.klok, knop: document.querySelectorAll('#kmhaken .km-haak').length }));
+  const koop = (r, k) => r.page.evaluate(k => { kivSel(kiv.slots.indexOf(k)); const g = pvp.coop.goud; wkkKoop(); return { niet: mpcWinkelNiet(MPC_WINKEL.find(q => q.k === k)), betaald: g - pvp.coop.goud, tas: islotTas[k] || 0 }; }, k);
+  const bezoek = async voorraad => {
+    for (const r of R) await r.page.evaluate(v => { winkelUIDicht(); pvp.coop.goud = 500; islotTas = {}; kivStart({ v: 1, duka: false, voorraad: v }); }, voorraad);
+    for (const r of R) await tot(r.page, () => kiv.fase === 'rust', null, 60000);
+    for (const r of R) await r.page.evaluate(() => { lives = 1; world = kiv.x + 130; facing = -1; binnenE(); });
+    for (const r of R) meld(await tot(r.page, () => kivMantel(), null, 5000), r.wie + ': de mantel is open');
+  };
+  for (const r of R) meld(await tot(r.page, () => pvp.coop.inWinkel, null, 20000), r.wie + ': in de winkel');
+  await bezoek(['kalebas', 'bones', 'ants', 'klei']);
+  let k = await koop(H, 'bones'); await wacht(500);
+  meld(k.betaald === 25 && k.tas > 0 && /only one thing/.test(k.niet), H.wie + ': koopt bones, een tweede ding mag niet ' + JSON.stringify(k));
+  if (shots){ fs.mkdirSync(shots, { recursive: true }); for (const r of R) await r.page.screenshot({ path: path.join(shots, 'kivuli_' + r.wie + '.png') }); }
+  for (const r of R){ const s = await stand(r); meld(s.v === 'kalebas,bones,ants,klei' && s.knop === 4, r.wie + ': alles hangt er nog ' + JSON.stringify(s)); }
+  k = await koop(G, 'kalebas'); await wacht(500);
+  meld(k.betaald === 5, G.wie + ': koopt de kalebas');
+  for (const r of R){ const s = await stand(r); meld(s.v === 'bones,ants,klei' && s.knop === 3, r.wie + ': alleen de kalebas is weg ' + JSON.stringify(s)); }
+  k = await koop(G, 'bones'); await wacht(500);
+  meld(k.betaald === 25 && k.tas > 0, G.wie + ': na de kalebas ook een ding, hetzelfde als de host ' + JSON.stringify(k));
+  if (R.length > 2){
+    meld((await stand(H)).klok > 3, 'niet iedereen kocht al: hij blijft');
+    k = await koop(laatste, 'klei'); await wacht(500);
+    meld(k.betaald === 30, laatste.wie + ': koopt ook zijn ding');
+  }
+  for (const r of R) meld((await stand(r)).klok <= 3, r.wie + ': niemand kan nog iets kopen, hij gaat');
+  // een slapend amulet: een voor het team, en het telt als je ding
+  await bezoek(['kalebas', 'bones', 'ward_slang']);
+  k = await koop(G, 'ward_slang'); await wacht(500);
+  meld(k.betaald === 120, G.wie + ': koopt het amulet');
+  for (const r of R){ const s = await stand(r); meld(s.v === 'kalebas,bones', r.wie + ': het amulet is weg, de rest hangt er ' + JSON.stringify(s)); }
+  meld((await koop(H, 'bones')).betaald === 25, H.wie + ': koopt nog gewoon zijn ding');
+  // een episode: de een koopt de kalebas voor de ander binnen is
+  const ep = await laatste.page.evaluate(() => { const C = pvp.coop, oud = C.ep; winkelUIDicht(); kivStart(null); C.ep = { i: 0 };
+    C.kivEp = { i: 0, kv: { v: 1, duka: false, voorraad: ['kalebas', 'bones', 'ants'] } };
+    kivWegUit('kalebas', 0); kivWegUit('bones', 0); kivEpBinnen();
+    const uit = { v: kiv.voorraad.join(), had: !!kiv.had[0] }; C.ep = oud; C.kivEp = null; kivStart(null); return uit; });
+  meld(ep.v === 'bones,ants' && ep.had, 'later binnen in een episode: de kalebas is al weg, de rest niet ' + JSON.stringify(ep));
+  for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
+}
 async function tassenProef(R){
   const [H, G] = R;
   for (const r of R) meld(await tot(r.page, () => pvp.coop.inWinkel, null, 20000), r.wie + ': in de winkel');
@@ -3244,6 +3290,7 @@ async function elk(H, G){
   if (args.includes('--kooiman')){ await kooiProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--shove')){ await shoveProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--sperenzien')){ await sperenZienProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
+  if (args.includes('--kivuli')){ await kivuliProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--tassen')){ await tassenProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--terug')){ await terugProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--loskalebas')){ await losKalProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }

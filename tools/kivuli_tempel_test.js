@@ -1,5 +1,5 @@
 // Kivuli bij de tempel van The Raid (Co-op solo): hij verschijnt op het plateau en wandelt door het dorp, blijft staan als je bij hem komt, E opent zijn mantel in de wereld, een
-// ding kopen haalt de andere dingen weg (de kalebas blijft), en na 50 s loopt hij weg. Meldt OK of FOUT, met foto's.
+// ding kopen laat de rest hangen maar je koopt er maar een, en na 50 s loopt hij weg. Meldt OK of FOUT, met foto's.
 // node tools/kivuli_tempel_test.js [uitmap]          (standaard /tmp/kivuli_tempel)
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -53,7 +53,7 @@ const srv = http.createServer((q, r) => {
   await p.evaluate(() => { kiv.sel = kiv.slots.findIndex(s => s && s !== 'kalebas'); wkkKoop(); });
   await wacht(500); await foto('4_gekocht');
   const st = await p.evaluate(() => ({ v: kiv.voorraad.slice(), s: kiv.slots.filter(Boolean) }));
-  meld(k0 === 4 && st.v.length === 1 && st.v[0] === 'kalebas' && st.s.length === 1, 'een ding gekocht: de andere zijn weg, de kalebas blijft (' + JSON.stringify(st) + ')');
+  meld(k0 === 4 && st.v.length === 4 && st.s.length === 4 && await p.evaluate(() => /only one thing/.test(mpcWinkelNiet(MPC_WINKEL.find(q => q.k === kiv.voorraad[1])))), 'een ding gekocht: alles blijft hangen, een tweede mag niet (' + JSON.stringify(st) + ')');
   await p.keyboard.press('Escape'); await wacht(300);
   meld(await p.evaluate(() => !winkelUIAan), 'Escape sluit de mantel');
   await p.evaluate(() => { world = kiv.x + 900; ph = terrainH(world); });

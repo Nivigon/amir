@@ -1714,8 +1714,8 @@ iedereen op (`kivStart`). Lobby: **Kivuli comes** (`kivVaak`: 1 in 4 shops, Ever
 - Versie 3: zonder kap aan de toonbank; als het team binnen is zet hij zijn kap op en gooit hij een muntje op.
 - E bij hem (`binnenEBij` soort `kivuli`, `kivPraat`): zijn jas gaat open (wat je zelf ziet zolang jouw winkel open is) en
   de winkel opent, nog in de indeling van Duka, met alleen zijn voorraad (`wkkZichtbaar`): altijd de kalebas en 2 of 3
-  andere dingen zonder eis. Elk ding een keer voor het hele team: wie koopt, haalt het weg (`kivweg`, `kivWegUit`), geen
-  Undo. De eerste die hem aanspreekt start de klok van 45 s voor iedereen (`kivpraat`, de klok bovenin: `kivKlokToon`).
+  andere dingen zonder eis. Iedere speler koopt er een ding, ook hetzelfde als een ander; de kalebas is er een voor het hele team
+  (24-12-2026, zie "Wat er op is" hieronder), geen Undo. De eerste die hem aanspreekt start de klok van 45 s voor iedereen (`kivpraat`, de klok bovenin: `kivKlokToon`).
 - Op nul (`kivVertrek`): winkel dicht, jas dicht, korte draai, weg naar rechts. De draai-clip zet vanaf frame
   `KIV.draaiStap` (7) al stappen, dus vanaf daar schuift hij mee (anders liep hij op zijn plek). Komt Duka (`kv.duka`), dan
   komt hij pas uit de achterkamer als Kivuli `KIV.dukaBij` (200) van de deur is, zodat hij hem nog net ziet vertrekken, en loopt hij
@@ -1740,6 +1740,13 @@ iedereen op (`kivStart`). Lobby: **Kivuli comes** (`kivVaak`: 1 in 4 shops, Ever
 - De frames: `tools/kivuli_knip.py <map met de mp4's>`, naar `karakters/kivuli/`. Testen: `node tools/kivuli_test.js
   <versie> <duka 1|2>` maakt schermafbeeldingen van een heel bezoek.
 - Hij verkoopt zijn eigen spullen (zie hieronder), een per speler per bezoek.
+- **Wat er op is** (Tom, 24-12-2026; eerst was elk ding er een voor het hele team, en op The Raid haalde een koop alle andere
+  dingen bij iedereen weg): zijn eigen spullen blijven voor iedereen hangen, en wie er een kocht krijgt "Kivuli sells you only
+  one thing." (`islotKivKoop`; `kiv.had` houdt per speler bij wie al kocht). De kalebas en een slapend amulet (`WARD`) zijn er
+  een voor het hele team (`kivEenVoorTeam`): die gaan bij iedereen van de haak (`kivweg`, `kivWegUit`). Overal gelijk: de winkel,
+  de tempel van The Raid en een level van een episode. Hij gaat eerder weg als niemand nog iets kan kopen (`kivOp`: de kalebas
+  weg en iedere speler zijn ding). In een episode begint ieders bezoek pas bij binnenkomst, dus wat er al weg is staat ook in
+  `C.kivEp.kv` (`voorraad`, `had`); eerst hing de kalebas er voor de tweede speler gewoon nog. Test: `node tools/mptest.js --kivuli`.
 - De mantel (zijn eigen scherm, `kivMantel`, blok "de mantel van Kivuli"): met E bij hem opent niet het doek van Duka maar de
   binnenkant van zijn mantel (`design/kivuli/mantel.png`, 838x646 met grote prijskaartjes: zijaanzicht, de jas hangt aan zijn schouder en zijn opgeheven arm slaat de voorflap open, petrol voering, uit een Grok-plaat; de eerdere voorkant uit `_kivuli/cloak6b.png` is vervangen omdat de spullen op de binnenflap horen te hangen). Zes haken in twee kolommen van drie
   (`KM.pos`, % van de plaat), 3 of 4 gevuld uit zijn voorraad op vaste plekken per bezoek (`kivSlots`, een schudbeurt op de
@@ -1747,8 +1754,8 @@ iedereen op (`kivStart`). Lobby: **Kivuli comes** (`kivVaak`: 1 in 4 shops, Ever
   waarom het niet kan (`#kmbox`, vaste hoogte, de tekst krimpt tot hij past, `--k`). Hover of klik kiest (goud gloeit), een dubbelklik (`mpcDubbelKlik`), Enter of Buy
   koopt; pijltjes en Tab lopen langs de gevulde haken. Het paneel staat aan de kant tegenover hem (`kivMantelKant`: hij links
   van 40% van het scherm dan rechts, rechts van 60% dan links, in het midden de kant waar Amir niet staat; `kiv.sx` en `kiv.ax`
-  zet `kivTeken`), de tekstballon van de marktman springt naar de andere kant (`kmlinks`). Een gekocht ding is weg voor
-  iedereen en zijn haak is leeg (`kivWegUit`). Bij hem geen bordjes of uitstalplek (`wkkTeken` doet niets), het oude doek, Ready,
+  zet `kivTeken`), de tekstballon van de marktman springt naar de andere kant (`kmlinks`). Een gekochte kalebas of amulet is weg voor
+  iedereen en die haak is leeg (`kivWegUit`). Bij hem geen bordjes of uitstalplek (`wkkTeken` doet niets), het oude doek, Ready,
   Undo en de berichtbalk zijn weg (CSS `#winkelui.kivm`). Knoppen: Buy, Close (alleen mijn mantel dicht, E opent hem weer) en
   Done (R): drukt het hele team Done (`kiv.klaar` per speler, bericht `kivklaar`), dan loopt hij na 1,6 s (nog terug te draaien met
   Not done) vroegtijdig weg in plaats van de 45 s af te wachten (`kivAllesKlaar` in `kivStap`). Alleen de eerste die hem aanspreekt
@@ -1996,7 +2003,7 @@ speer vast (`design/speer.png`, in de clips was het een groene stok).
 ## Kivuli bij de tempel van The Raid (02-12-2026)
 
 Gevraagd: op The Raid komt Kivuli niet meer in de winkel maar staat hij soms tijdens een ronde achter bij de tempel, met
-dezelfde kans als in de winkel, hooguit een minuut; het team koopt samen een ding en/of de kalebas. Blok "Kivuli bij de tempel
+dezelfde kans als in de winkel, hooguit een minuut; het team koopt samen een ding en/of de kalebas (sinds 24-12-2026 iedere speler een ding). Blok "Kivuli bij de tempel
 van The Raid", `KIV.tempel`, `kivTempelKaart`, `kivTempelRonde`, `kivTempelStart`, `kivTempelStap`, `kivTempelE`, `kivTempelTeken`.
 
 - **Waar**: `kivTempelKaart()` (Co-op Survival en Co-op solo, geen episode, geen Duel, een level met `tempels` en `raid`).
@@ -2029,8 +2036,7 @@ van The Raid", `KIV.tempel`, `kivTempelKaart`, `kivTempelRonde`, `kivTempelStart
   Kivuli kom je op The Raid toevallig tegen; een aftellende klok bovenin zou verraden dat hij er is.
 - **E**: `kivTempelE` in de E-keten (bovenop het plateau, binnen `KIV.bij`), dan `kivPraat` zoals in de winkel. `wkkKan` laat
   de mantel ook buiten de winkelkamer toe. Het spel loopt door; vijanden kunnen je raken terwijl de mantel open is.
-- **Een voor het team**: `kivWegUit` haalt bij de tempel na een gekocht ding de andere dingen voor iedereen weg (haken leeg),
-  de kalebas blijft tot iemand hem koopt. Zegt `KIV_ZEG.tempelOpen` bij het openen.
+- **Kopen** gaat als in de winkel (24-12-2026): iedere speler een ding, en een kalebas voor het hele team (`kivWegUit`).
 - **Lamp en muziek**: `kivSfeerWil` is bij de tempel waar als Amir binnen `KIV.tempel.muzBij` (4) Amir van hem staat; geen
   donkere kamer. Zijn muziek speelt bij de tempel alleen als je zijn mantel open hebt (`kiv.mijnUI`, in `kivMuzStap`), niet
   midden in een ronde zodra je langs hem loopt (03-12-2026).
