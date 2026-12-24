@@ -340,7 +340,7 @@
   #mpwapen{display:flex;gap:6px}
   #mpwapen button{font-size:15px;padding:6px 12px;opacity:.55}
   #start:not(.vuurmag) #mpwpvuur{display:none}   /* de vuurspuwer: alleen de designer, solo in City Survival (mpVuurMag) */
-  #start.vuur #mphuid,#start.vuur #pprij,#start.vuur #mpbrlinks,#start.vuur #mpbrrechts{display:none}   /* hij heeft een eigen tenue */
+  #start.vuur #mphuid,#start.vuur #pprij{display:none}   /* hij heeft eigen outfits (VUUR_OUTFIT), geen huidtint of Wardrobe */
   #mpwapen button.on{opacity:1;border-color:var(--gold);color:var(--gold)}
   #mpwpuitleg{color:rgba(242,232,213,.65);font-size:12px;text-align:center;max-width:14em;min-height:1.2em}
   #start #mpamir p.mpkop{margin:0}
@@ -29317,37 +29317,79 @@ const VA = { dir: 'karakters/amir/vuur/', items: { fakkel: 'items/', kalebas: 'i
              ren: 0.72,                            // de ren bij gewoon lopen, tegenover sprinten
              kalm: 2.5, dreig: 5,                  // na zoveel s zonder gevecht, en zonder vijand binnen dreig Amir, staat hij ontspannen (rust)
              vlamFps: 12, laad: 0.35 };            // laad: zoveel groter is de vlam als de Blast vol is
-let va = null;                                     // { data, vel, item, doek }
+// de outfits van de vuurspuwer, te kiezen in de lobby van Survival solo (mpVuur). Per vel een zonekaart (karakters/amir/vuur/zones/), gekleurd zoals
+// mkLap: de doelkleur maal de helderheid gedeeld door vref. Zones: broek, doek, gordel met rafels, biezen, armband, steen.
+// tools/vuuramir/zones.py leest dit blok ook: hou het geldige JSON. Zie "Outfits" in notities/vuurspuwer.md
+const VUUR_OUTFIT = {
+  "kaart": [[0, 0, 255], [255, 255, 0], [255, 0, 0], [0, 255, 0], [0, 255, 255], [255, 128, 0]],
+  "vref": [200, 58, 40, 250, 232, 170],
+  "lijst": [
+    { "id": "vu1", "naam": "Torchbearer", "stip": "#cd7d1c",
+      "zones": null },
+    { "id": "vu2", "naam": "Ash Drifter", "stip": "#9e968c",
+      "zones": [[158, 150, 140], [62, 56, 54], [44, 40, 40], [255, 106, 28], [150, 150, 156], [255, 120, 20]] },
+    { "id": "vu3", "naam": "Lava Drinker", "stip": "#8e1e1a",
+      "zones": [[142, 30, 26], [50, 40, 42], [36, 30, 32], [255, 140, 30], [196, 112, 52], [255, 196, 40]] },
+    { "id": "vu4", "naam": "White Blaze", "stip": "#e8dec6",
+      "zones": [[232, 222, 198], [150, 48, 30], [96, 28, 24], [238, 188, 70], [232, 186, 64], [200, 30, 30]] },
+    { "id": "vu5", "naam": "Copper Flame", "stip": "#347a60",
+      "zones": [[52, 122, 96], [70, 46, 34], [50, 32, 26], [226, 130, 72], [206, 116, 62], [70, 220, 160]] },
+    { "id": "vu6", "naam": "Dusk Kindler", "stip": "#702e62",
+      "zones": [[112, 46, 98], [54, 36, 66], [38, 26, 46], [255, 112, 120], [236, 186, 74], [240, 70, 150]] } ]
+};
+let va = null;                                     // { data, vel, zone, item, doek }
 let vaKruip = false, vaKalmT = 9, vaOver = null;   // sluipt hij, zo lang geen gevecht, en de overgang tussen vechten en rusten
 let vaBeeld = null, vaLoop = 0, vaSlag = 1, vaNaRen = 0;        // vaBeeld: het beeld van nu (null: de stokken), vaLoop: loopt hij, vaSlag: slag 1 of 2
 const vaNu = { set: null, f: 0, t: 0, id: null, r: 0, kant: -1 };   // welk beeld, en r: hoeveel van de verplaatsing al in de wereld zit
 function vaLaad(){
   vgLaad();                                        // en zijn geluiden (VG)
   if (va) return;
-  va = { data: null, vel: {}, item: {}, doek: new Map() };
+  va = { data: null, vel: {}, zone: {}, item: {}, doek: new Map() };
   vfLaad();                                        // de vlammen (VF)
   laadJsonOpen++;
   fetch(VA.dir + 'vuur.json').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(J => {
-    for (const n in J.sets) va.vel[n] = loadQuiet([VA.dir + n + '.png']);
+    for (const n in J.sets){ va.vel[n] = loadQuiet([VA.dir + n + '.png']); va.zone[n] = loadQuiet([VA.dir + 'zones/' + n + '.png']); }
     for (const n in J.items) va.item[n] = loadQuiet([VA.dir + VA.items[n.split('_')[0]] + n + '.png']);
     va.data = J;
   }).catch(() => { console.warn('ontbreekt: vuur.json'); setTimeout(() => { va = null; }, 5000); }).finally(() => { laadJsonOpen--; });
 }
 function vuurAan(){
-  if (!va || !va.data || !vsAan()) return false;
-  if (!va.klaar) va.klaar = Object.values(va.vel).every(imgReady) && Object.values(va.item).every(imgReady);
+  return !!(va && va.data && vsAan() && vaBinnen());
+}
+function vaBinnen(){                               // al zijn beelden binnen
+  if (!va.klaar) va.klaar = [va.vel, va.zone, va.item].every(q => Object.values(q).every(imgReady));
   return va.klaar;
+}
+function vaOutfitNu(){                             // in Survival solo de keuze uit de lobby, in de Mwenge-levels en de sandbox zijn eigen tenue
+  const L = VUUR_OUTFIT.lijst;
+  return mpVuur() && L.find(o => o.id === pvp.broek[pvp.mij]) || L[0];
+}
+function vaKleur(set, v, kl){                      // een stuk uit het vel (v: x, y, breed, hoog) in de kleuren van een outfit
+  const [x, y, w, h] = v, c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d', { willReadFrequently: true }), K = VUUR_OUTFIT.kaart, V = VUUR_OUTFIT.vref;
+  g.drawImage(va.zone[set], x, y, w, h, 0, 0, w, h); const z = g.getImageData(0, 0, w, h).data;
+  g.clearRect(0, 0, w, h); g.drawImage(va.vel[set], x, y, w, h, 0, 0, w, h);
+  const d = g.getImageData(0, 0, w, h), p = d.data;
+  for (let i = 0; i < p.length; i += 4){
+    if (z[i + 3] < 128 || !p[i + 3]) continue;
+    const k = K.findIndex(q => Math.abs(q[0] - z[i]) < 40 && Math.abs(q[1] - z[i + 1]) < 40 && Math.abs(q[2] - z[i + 2]) < 40);
+    if (k < 0) continue;
+    const f = Math.min(1.45, Math.max(0.15, Math.max(p[i], p[i + 1], p[i + 2]) / V[k])), q = kl.zones[k];
+    p[i] = q[0] * f; p[i + 1] = q[1] * f; p[i + 2] = q[2] * f;
+  }
+  g.putImageData(d, 0, 0);
+  return c;
 }
 function vuurKan(set){ return !!va.data.sets[set]; }
 function vaReset(){ vaNu.set = vaNu.id = null; vaNu.t = vaNu.r = 0; vaBeeld = null; vaSlag = 1; vaNaRen = 0; vaKalmT = 9; vaOver = null; }
 // een beeld samengesteld: de lagen op volgorde, een keer gemaakt en bewaard. De vlam niet: die beweegt (vaVlamTeken)
 function vaDoek(set, f){
-  const id = set + f; let c = va.doek.get(id);
+  const kl = vaOutfitNu(), id = kl.id + '|' + set + f; let c = va.doek.get(id);
   if (c) return c;
   const J = va.data, S = J.sets[set], e = S.b[f], vel = va.vel[set], q = vel.naturalWidth / S.w;
   c = document.createElement('canvas'); c.width = J.W; c.height = J.H;
   const g = c.getContext('2d'); g.imageSmoothingQuality = 'high';
-  const lijf = v => g.drawImage(vel, v[0] * q, v[1] * q, v[2] * q, v[3] * q, v[4], v[5], v[2], v[3]);
+  const lijf = v => kl.zones ? g.drawImage(vaKleur(set, v, kl), v[4], v[5]) : g.drawImage(vel, v[0] * q, v[1] * q, v[2] * q, v[3] * q, v[4], v[5], v[2], v[3]);
   const ding = (naam, p, gx, gy) => { const I = J.items[naam]; g.save(); g.translate(p[0], p[1]); g.rotate(p[2] * Math.PI / 180); g.drawImage(va.item[naam], -gx, -gy, I.w, I.h); g.restore(); };
   const fakkel = () => { const n = 'fakkel_' + e.f[3], I = J.items[n]; ding(n, e.f, I.g[0], I.g[1]); };
   const kalebas = () => { const n = e.k[3] ? 'kalebas_open' : 'kalebas_dicht', I = J.items[n]; ding(n, e.k, (e.k[5] - I.o[0]) * I.s, (e.k[6] - I.o[1]) * I.s); };
@@ -29359,7 +29401,12 @@ function vaDoek(set, f){
   va.doek.set(id, c);
   return c;
 }
-function vaAlle(){ const L = []; for (const n in va.data.sets) va.data.sets[n].b.forEach((_, f) => L.push(vaDoek(n, f))); return L; }
+function vaAlle(){
+  const mijn = vaOutfitNu().id + '|', L = [];
+  for (const id of va.doek.keys()) if (!id.startsWith(mijn)) va.doek.delete(id);   // van een outfit die hij niet meer draagt
+  for (const n in va.data.sets) va.data.sets[n].b.forEach((_, f) => L.push(vaDoek(n, f)));
+  return L;
+}
 function vaFrame(S, t){                            // het beeld op tijd t; een lus begint opnieuw (lus) of blijft in zijn laatste beelden (lusvan)
   if (S.lus) t %= S.eind;
   else if (S.lusvan !== undefined && t >= S.eind){ const a = S.b[S.lusvan].t; t = a + (t - a) % (S.eind - a); }
@@ -36514,6 +36561,7 @@ function broekOpruim(houd){ for (const id of [...broekLapCache.keys()]) if (!hou
 // een broekkleur (BROEK, Test 73), een outfit van Mkuki (MK_OUTFIT) of een outfit van de stoktribe (VACHT; Homefinder is het
 // tenue zoals het is, dus geen lapje)
 function broekKleurVan(id){
+  if (typeof id === 'string' && VUUR_OUTFIT.lijst.some(o => o.id === id.split('~')[0])) id = VACHT.outfits[0].id + id.slice(id.split('~')[0].length);   // de vuurspuwer kleurt zelf (vaKleur); de stokbeelden eronder in het gewone tenue
   if (typeof id === 'string' && id.indexOf('~') > 0){                               // met een huidtint (HUID)
     const i = id.indexOf('~'), b = id.slice(0, i);
     // Homefinder heeft zonder tint geen lapje (null); met een tint wel, voor alleen de huid (vachtKl: geen broek, geen vacht)
@@ -92164,7 +92212,7 @@ function tlogLevelNaam(){
 }
 function tlogInfo(){
   let outfit = '';
-  try { const o = broekNu(); outfit = o ? (o.log || o.naam || o.id || '') : ''; } catch (e) {}   // Mkuki: het nummer (log), zodat de Sheet vergelijkbaar blijft
+  try { const o = mpVuur() ? vaOutfitNu() : broekNu(); outfit = o ? (o.log || o.naam || o.id || '') : ''; } catch (e) {}   // Mkuki: het nummer (log), zodat de Sheet vergelijkbaar blijft
   return {
     level: tlogLevelNaam(), modus: tlogModus(),
     wapen: mpVuur() ? 'fakkel' : (STOK_AAN || mpStokken()) ? 'stokken' : 'speer',
@@ -102810,26 +102858,28 @@ function mpLobbyDicht(){ pvpEl('menuPvp').classList.remove('lobby'); pvpEl('star
 // bericht blijft {t: 'broek', id}: de id zegt welke outfit het is. De oude broekkleuren (amir.mpbroek) zijn er niet meer.
 const MP_VACHT = VACHT.outfits.map(k => ({ id: k.id, naam: k.naam }));
 const MP_OUTFIT = MK_OUTFIT.lijst.map(k => ({ id: k.id, naam: k.naam }));
-const MP_BROEK = MP_VACHT.concat(MP_OUTFIT);
+const MP_VUUR = VUUR_OUTFIT.lijst.map(k => ({ id: k.id, naam: k.naam }));   // de vuurspuwer (mpVuur), bewaard in amir.vuuroutfit
+const MP_BROEK = MP_VACHT.concat(MP_OUTFIT, MP_VUUR);
+function mpBroekSleutel(L){ return L === MP_VUUR ? 'amir.vuuroutfit' : L === MP_OUTFIT ? 'amir.mpoutfit' : 'amir.mpvacht'; }
 function mpBroekNaam(id){ const k = MP_BROEK.find(b => b.id === id); return k ? k.naam : ''; }
 // per slot (de host en de drie gasten) vier outfits die je in een gevecht meteen uit elkaar houdt: een andere
 // broek (paars, ossenbloed, indigo, mosgroen) en een andere vacht (tawny, goud, wit)
 const MP_VACHT_STANDAARD = ['homefinder', 'firedancer', 'icewarder', 'mosscleaver'];
 const MP_OUTFIT_STANDAARD = ['mk1', 'mk3', 'mk4', 'mk6'];
-function mpBroekLijst(w){ return (w || (pvp && pvp.mij != null && pvp.wapen[pvp.mij]) || mpWapenEigen()) === 'stok' ? MP_VACHT : MP_OUTFIT; }
+function mpBroekLijst(w){ return !w && mpVuur() ? MP_VUUR : (w || (pvp && pvp.mij != null && pvp.wapen[pvp.mij]) || mpWapenEigen()) === 'stok' ? MP_VACHT : MP_OUTFIT; }
 function mpBroekEigen(slot, w){
-  const L = mpBroekLijst(w), outfit = L === MP_OUTFIT;
+  const L = mpBroekLijst(w);
   let id = null;
-  try { id = localStorage.getItem(outfit ? 'amir.mpoutfit' : 'amir.mpvacht'); } catch (e){}
+  try { id = localStorage.getItem(mpBroekSleutel(L)); } catch (e){}
   if (L.some(b => b.id === id) && ppHeeft(id)) return id;
-  const st = (outfit ? MP_OUTFIT_STANDAARD : MP_VACHT_STANDAARD)[slot];   // de kleur van je slot, als je die hebt (Play Points, PP)
+  const st = (L === MP_VUUR ? [] : L === MP_OUTFIT ? MP_OUTFIT_STANDAARD : MP_VACHT_STANDAARD)[slot];   // de kleur van je slot, als je die hebt (Play Points, PP)
   return st && ppHeeft(st) ? st : L[0].id;
 }
 function mpBroekZet(id){
   if (!pvp || id === pvp.broek[pvp.mij]) return;
   pvp.broekVan = pvp.broek[pvp.mij]; pvp.broekT0 = performance.now();
   pvp.broek[pvp.mij] = id;
-  try { localStorage.setItem(MP_OUTFIT.some(b => b.id === id) ? 'amir.mpoutfit' : 'amir.mpvacht', id); } catch (e){}
+  try { localStorage.setItem(mpBroekSleutel([MP_VUUR, MP_OUTFIT, MP_VACHT].find(L => L.some(b => b.id === id))), id); } catch (e){}
   pvpZend({ t: 'broek', id });
   mpBroekToon(); mpTeamToon();
 }
@@ -102862,7 +102912,7 @@ function mpBroekAnder(p, id){
 }
 function mpBroekToon(){
   if (!pvp || pvp.mij == null) return;
-  pvpEl('mpbrnaam').textContent = mpVuur() ? 'Mwenge' : mpBroekNaam(pvp.broek[pvp.mij]);
+  pvpEl('mpbrnaam').textContent = mpBroekNaam(pvp.broek[pvp.mij]);
   const a = mpBroekAnders().map(id => mpBroekNaam(id).toLowerCase());
   pvpEl('mpbrander').textContent = !a.length ? 'Waiting for the other players'
     : (a.length === 1 ? 'The other player wears ' : 'The others wear ') + a.join(' and ');
@@ -102908,7 +102958,7 @@ function mpBroekStart(){
 const MP_NAAM = { max: 14,
   // de outfits van de stoktribe: de kleur van hun broek, behalve waar die wegvalt (Dawnbreaker zwart: zijn blonde vacht, Cinder King antraciet: zijn manen)
   kleur: { homefinder: '#a070e8', icewarder: '#5b6ee8', dawnbreaker: '#e6c878', firedancer: '#b8323a', mosscleaver: '#9aa04a', showstopper: '#e8303a', firemane: '#e8641e',
-    ...Object.fromEntries(MK_OUTFIT.lijst.map(k => [k.id, k.stip])) } };   // de outfits van Mkuki: hun opvallendste kleur
+    ...Object.fromEntries(MK_OUTFIT.lijst.concat(VUUR_OUTFIT.lijst).map(k => [k.id, k.stip])) } };   // de outfits van Mkuki en de vuurspuwer: hun opvallendste kleur
 function mpNaamSchoon(n){ return String(n == null ? '' : n).replace(/[\u0000-\u001f\u007f-\u009f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, MP_NAAM.max); }
 function mpNaamEigen(){ let n = ''; try { n = localStorage.getItem('amir.mpnaam') || ''; } catch (e){} return mpNaamSchoon(n); }
 function mpNaamZet(n){
@@ -103859,14 +103909,12 @@ function mpVuurPas(){                                // bij elke wijziging in de
   if (aan === was) return;
   pvp.vuur = aan; pvp.wapen[pvp.mij] = aan ? 'stok' : mpWapenEigen();
   if (pvp.wapen[pvp.mij] === 'stok') stokLaad();
-  if (aan && pp.open) ppWinDicht();                  // de Wardrobe gaat over outfits die hij niet draagt
+  if (aan && pp.open) ppWinDicht();                  // de Wardrobe kent zijn outfits niet
   mpBroekPas(); mpBroekToon(); mpWapenToon();
 }
 // het voorbeeld naast de lobby: ontspannen staan (de set rust), met de vlam op zijn fakkel
 function mpVuurTeken(g, cv, now){
-  if (!va || !va.data) return;
-  if (!va.klaar) va.klaar = Object.values(va.vel).every(imgReady) && Object.values(va.item).every(imgReady);
-  if (!va.klaar) return;
+  if (!va || !va.data || !vaBinnen()) return;
   const J = va.data, S = J.sets.rust, f = vaFrame(S, now / 1000), e = S.b[f], k = cv.height / 310, V = VF.vlam;
   g.save(); g.translate(cv.width / 2 - 224 * k, cv.height - 352 * k); g.scale(k, k);   // 224 en 350: het anker en de grond van zijn doek
   g.drawImage(vaDoek('rust', f), 0, 0);

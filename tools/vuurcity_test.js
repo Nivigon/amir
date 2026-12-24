@@ -1,5 +1,5 @@
 // De vuurspuwer (Mwenge 9) in City Survival, met de echte lobby en de echte toetsen: de knop Torch alleen voor de designer en alleen
-// solo in Survival, de kit in het spel, een ton, de winkel, Ketemba Clay, doodgaan en geen highscore.
+// solo in Survival, zijn outfits, de kit in het spel, een ton, de winkel, Ketemba Clay, doodgaan en geen highscore.
 // node tools/vuurcity_test.js [map voor de afdrukken] [kaart, standaard raid] [deel]      Exitcode 1 bij een misser
 // deel: kit, soorten, stoot of rondes (de lobby zit in elk deel), hooguit twee tegelijk (geheugen); zonder deel alles
 const { chromium } = require('playwright');
@@ -32,7 +32,17 @@ const srv = http.createServer((q, r) => {
   await open('designer'); await page.evaluate(() => mpWijzig(() => { pvp.inst.modus = 'coop'; }));
   meld(await ziet(), 'de designer ziet Torch'); await page.click('#mpwpvuur');
   await page.waitForFunction(() => va && va.klaar && vfKan('vlam'), null, { timeout: 60000 }); await page.waitForTimeout(400); await foto('lobby');
-  meld(await page.evaluate(() => ['mpbrlinks', 'mpbrrechts', 'mphuid', 'pprij'].every(i => getComputedStyle(document.getElementById(i)).display === 'none')), 'zonder outfitkeuze');
+  meld(await page.evaluate(() => ['mpbrlinks', 'mpbrrechts'].every(i => getComputedStyle(document.getElementById(i)).display !== 'none') && ['mphuid', 'pprij'].every(i => getComputedStyle(document.getElementById(i)).display === 'none')), 'wel de pijltjes voor zijn outfit, geen huidtint of Wardrobe');
+  // ---- de outfits (VUUR_OUTFIT): rondklikken, elk een andere kleur broek naast de lobby, bewaard, en apart van de stokken ----
+  const broekPx = () => page.evaluate(() => { const c = document.getElementById('mpbrcv'); return [...c.getContext('2d').getImageData(Math.round(c.width * 0.5), Math.round(c.height * 0.72), 1, 1).data].join(); });
+  const O = []; for (let i = 0; i < 7; i++){ await page.waitForTimeout(150); O.push([await page.textContent('#mpbrnaam'), await broekPx()]); await foto('lobby_' + (i + 1)); if (i < 6) await page.click('#mpbrrechts'); }
+  console.log('     ' + JSON.stringify(O));
+  meld(O[0][0] === 'Torchbearer' && new Set(O.map(o => o[0])).size === 6 && O[6][0] === O[0][0], 'zes outfits, en dan weer de eerste');
+  meld(new Set(O.map(o => o[1])).size >= 6, 'elke outfit heeft zijn eigen kleur in de lobby');
+  for (let i = 0; i < 3; i++) await page.click('#mpbrrechts');
+  await page.click('#mpwpstok'); const S1 = await page.textContent('#mpbrnaam'); await page.click('#mpwpvuur');
+  meld(!O.some(o => o[0] === S1) && await page.textContent('#mpbrnaam') === 'White Blaze' && await page.evaluate(() => localStorage.getItem('amir.vuuroutfit') === 'vu4' && !/^vu/.test(localStorage.getItem('amir.mpvacht') || '')), 'de stokken houden hun eigen outfit, en Torch onthoudt White Blaze');
+  await page.evaluate(() => localStorage.removeItem('amir.mpwapen'));
   meld(await page.evaluate(() => mpVuur() && mpWapenEigen() === 'speer'), 'gekozen, en het gewone wapen blijft bewaard');
   await page.evaluate(() => mpWijzig(() => { pvp.inst.modus = 'ep'; pvp.inst.kaart = MP_KAARTEN.ep[0].id; }));
   meld(!await ziet() && await page.evaluate(() => !mpVuur() && pvp.wapen[0] === 'speer'), 'in de Co-op episode: terug op de speer');
@@ -42,6 +52,7 @@ const srv = http.createServer((q, r) => {
   await page.evaluate(() => mpStart());
   await page.waitForFunction(() => pvp && pvp.coop && running && !laadWacht && vuurAan(), null, { timeout: 120000 }); await page.waitForTimeout(1500);
   meld(await page.evaluate(() => vsAan() && vsRitme() && vlNieuw() && !gkAan() && !spear && DSV.ooit), 'de kit van Mwenge 9, zonder grondklap en speer');
+  meld(await page.evaluate(() => vaOutfitNu().id === 'vu4' && tlogInfo().outfit === 'White Blaze' && [...va.doek.keys()].every(k => k.startsWith('vu4|'))), 'in het spel in White Blaze, ook in de testlog');
   if (DEEL === 'alles' || DEEL === 'kit'){
   const G = await page.evaluate(async () => {
     const raf = () => new Promise(requestAnimationFrame), d = (t, key) => window.dispatchEvent(new KeyboardEvent(t, { key, bubbles: true })), A = islotA(), u = {};
