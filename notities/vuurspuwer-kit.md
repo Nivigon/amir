@@ -111,6 +111,15 @@ dezelfde kant na 1,05 s. De voorste vliegt 1,3 Amir, met Bowling 1,7. In de tang
 tegelijk komen (`vanAchter`), want daar is de dubbele stoot voor; daarna een extra kalebas. Bij Play en na opnieuw (Shift+O) kies je welke upgrades aanstaan (elk los aan of uit, standaard alle drie uit), zodat je elke combinatie kunt
 vergelijken; zoals de keuze aan het begin van Mwenge 6 (`duoKeuze.vuurRol`). Dezelfde drie schakelaars staan in de sandbox. Goud en de winkel doen nog niet mee.
 
+**Tom na het spelen (24-12-2026): dit is hem niet.** Mwenge 11 blijft staan om te vergelijken, maar is niet de richting. Zijn ideeën, nog niet gebouwd en nog
+niet gekozen:
+
+- **De schouderduw** in plaats van Bowling: harder, een langere sprong, en iedereen binnen een bepaalde afstand voor hem gaat mee, met een gedeelde verdoving.
+  Tom stelt bereik en vlucht zelf af op een proefpagina (een artifact, "Schouderduw afstellen").
+- **Momentum** anders: na een hele combo (tik en klap) gaat de volgende combo sneller.
+- **Hot feet**: een korte snelheidsboost na het spuwen, of altijd.
+- **Mega scorched**: twee keer de backjump, met de rol door vuur ertussen, geeft veel sterker verkoolde grond.
+
 **Te voelen**: is de zwakkere basis zonder upgrades nog leuk, zie je dat je op je laatste charge zit, en is links-rechts vlot genoeg.
 
 ## Voorstel: upgrades en wapens (nog niet gebouwd)
