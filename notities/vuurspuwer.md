@@ -222,7 +222,7 @@ tijden staan in `VS` en zijn er niet voor veranderd.
 
 | vel | wat | waar |
 | --- | --- | --- |
-| `vlam.webp` | de vlam op de fakkel, lus van 23 beelden | `vfVlam`, vanuit `vaVlamTeken` |
+| `vlam.webp` | de vlam op de fakkel, lus van 23 beelden | `vaVlamTeken`: `vlVlamTeken` (naslepend), of `vfVlam` in Mwenge 1 tot 8 |
 | `straal.webp` | de straal: 36 beelden branden (lus), 38 beelden losscheuren en doven | de Blast, de backjump en de zuil van de fontein: `vfSpuit`, `vfStap`, `vfStraalTeken` |
 | `grond.webp` | vuur op de grond, lus van 32 beelden | verkoolde grond, brandende plassen en de vuurmuur (twee stroken over elkaar): `vfStrook`, `vfGrondTeken` |
 
@@ -234,6 +234,22 @@ tijden staan in `VS` en zijn er niet voor veranderd.
   clips. De originele video's moeten nog in `karakters/amir/vuur/bron/` (Tom downloadt ze); daarna nog een keer bakken voor een scherper beeld.
 - **Bron** (Grok): vlam ac95ed83-2fcc-4245-a25b-26ec7e368b11, straal b76c7e14-e4bd-430a-a6ce-281328baa54e, grond
   4cbc8b35-8076-4bef-93ee-d581a9192b8d. De prompts: `claude/vuurspuwer_vuur_grok.md` in het project.
+
+## De naslepende vlam (`VL`, 24-12-2026)
+
+De standaard voor Mwenge 9, de sandbox en elk volgend level met `vuur`, tot Tom hem aanpast. **Mwenge 1 tot 8 houden de oude vlam** met
+`vuur.vlam: 'oud'` (`vlNieuw`): altijd rechtop, met losse druppels bij elke zwaai. Alleen beeld: schade, bereik en tijden zijn niet veranderd.
+Tom koos de waarden in een vergelijking buiten het spel.
+
+- **Naar achter**: de vlam hangt aan een veer (`vlStap`). In een slag staat de hoek vast (`kantel`, 55 graden, tijden in `naar`): naar achter tot na de
+  treffer, bij de doorzwaai de andere kant op. Daarbuiten trekt de snelheid van de fakkel hem weg (`ren`, 1,3): in de ren, de sprong en de rol. Stil is rechtop.
+- **Uiterlijk**: 70% groot, 70% dekkend, een rand die 35% doorzichtiger is en een kern die 60% feller is (`vlKern`, een eigen vel dat het spel zelf maakt).
+  `vlLagen` tekent elke laag eerst dekkend op een doekje; anders geven de plakken strepen.
+- **De treffer** (`vlPlof`, `vlPlofTeken`): een ster, een waaier van vlammen, vonken met de zwaai mee, en vlammetjes op wie leven verloor. Mis geeft niets.
+  Alleen bij de zware fakkel (`vsKlapStap`); de snelle fakkel in de sandbox heeft alleen de vlam. De witte flits en het schudden zijn de gewone van het spel.
+- **Laden** (Mwenge 9): de vlam is dan 0,72 tot 0,9 groot (`laden`; was 0,45 tot 0,7), want met de 70% erbij zag je hem niet meer kantelen. Een gok van Claude.
+- **Uit, bewust**: de vuurveeg (een spoor achter de fakkel) en rook; Tom zette ze uit in de vergelijking.
+- Rekentijd zonder videokaart: 1,4 ms per beeld voor de vlam, 3,6 ms erbij voor een treffer (0,25 s lang).
 
 ## Het idee
 - De speer is afstand en precisie, de stokken zijn blijven staan en blokken, de vuurspuwer is **bewegen terwijl het vuur het
