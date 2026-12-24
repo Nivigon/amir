@@ -99,6 +99,10 @@ ARENA_MAPPEN = (
     'design/speer/', 'design/doornbos/', 'design/fakkel/', 'design/grot/', 'design/water/', 'design/vegetatie/',
     'design/schilden/', 'design/klimmen/', 'design/tribes/', 'design/menu/', 'design/bloed/', 'design/botten/',
     'design/mes/', 'design/zwart/', 'design/golf/', 'design/bg/', 'design/rotsdecor/',
+    # later erbij gekomen (nagemeten 24-12-2026): de savannegrond, de losse slangenkoppen, de avondwolken, en wat de
+    # pagina zelf vraagt (de tas, de knoppen, de mantel van Kivuli)
+    'design/savanne/grond/', 'design/savanne/hutten/hut_rond.png', 'design/stad/verte/avondwolk_', 'enemies/slang_kop/',
+    'design/tas_ui/tas_basis.png', 'design/tas_ui/vak', 'design/winkel_ui/', 'design/kivuli/mantel.png',
 )
 # per soort (de sleutel uit SB_ARENA_SOORTEN in de HTML) de mappen met zijn frames; de bandiet met
 # zijn elite en de Duinwacht (knoppen in de wizard), de kooiman met zijn vogel, de fosfor tekent
@@ -119,6 +123,12 @@ ARENA_SOORTEN = {
 # wat binnen die mappen toch niet meegaat: het skelet en het speerteken (levels), en de
 # sneeuwversies van het uitzicht (de arena is nooit winter)
 ARENA_NIET = ('design/botten/skelet/', 'design/botten/speerteken/')
+
+
+# Hiervan vraagt het spel altijd de grote versie, ook met de kleine spriteset (AMIR_GROOT in de HTML): het voorbeeld van
+# Amir in de lobby en de rig waarmee hij mikt. Een toestel met de kleine set haalt ze dus allebei binnen.
+GROOT_OOK = ('karakters/amir/idle/idle_sp/', 'karakters/amir/mkuki_spel/idle/idle_sp/', 'karakters/amir/stokken/staan/staan_00.png',
+             'karakters/amir/mikrig/')
 
 
 def kaal_pad(rel: str) -> str:
@@ -192,7 +202,7 @@ def main():
         is_klein = rel.startswith('klein/')
         if set_naam == 'groot':
             return not is_klein
-        return is_klein or rel not in klein
+        return is_klein or rel not in klein or rel.startswith(GROOT_OOK)
 
     arena = [(rel, size) for rel, size in assets if in_arena(rel)]
     soorten = {k: [rel for rel, _ in assets if in_soort(rel, k)] for k in ARENA_SOORTEN}
@@ -208,6 +218,8 @@ def main():
         # basis, de service worker legt er de soorten bij die het spel noemt
         'delen': {'arena': [rel for rel, _ in arena]},
         'soorten': soorten,
+        # begin van het pad: de grote versie hoort ook bij de kleine set (voorSet in sw.js)
+        'grootOok': list(GROOT_OOK),
         'assets': [rel for rel, _ in assets],
         # de grootte per bestand, in dezelfde volgorde als 'assets', zodat de service worker voor elke
         # keuze (set, deel, soorten) kan uitrekenen hoeveel er te halen is

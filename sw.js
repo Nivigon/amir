@@ -433,7 +433,7 @@ self.addEventListener('message', (event) => {
  * klein/ begint. Het spel hoeft hier dus niets over door te geven behalve welke
  * set het speelt, en een nieuwe familie in gen-klein.py werkt vanzelf mee.
  */
-function voorSet(assets, set) {
+function voorSet(assets, set, grootOok = []) {
   if (!set) return assets;
   const klein = new Set();
   for (const rel of assets) {
@@ -442,8 +442,8 @@ function voorSet(assets, set) {
   return assets.filter((rel) => {
     const isKlein = rel.indexOf('klein/') === 0;
     if (set === 'groot') return !isKlein;
-    // de kleine set: de halve versies, en van de rest alles waar er geen van is
-    return isKlein || !klein.has(rel);
+    // de kleine set: de halve versies, van de rest alles waar er geen van is, en wat het spel altijd groot vraagt
+    return isKlein || !klein.has(rel) || grootOok.some((p) => rel.indexOf(p) === 0);
   });
 }
 
@@ -599,7 +599,7 @@ function bytesVoor(manifest, set, assets) {
 async function reportStatus(set, deel, soorten) {
   try {
     const manifest = await loadManifest();
-    const assets = voorSet(voorDeel(manifest, deel, soorten), set);
+    const assets = voorSet(voorDeel(manifest, deel, soorten), set, manifest.grootOok);
     // zijn de assets sinds de vorige keer vervangen, dan hier de oude cache weggooien, zodat de
     // gewone speler na een update verse sprites krijgt in plaats van de oude uit de cache
     const cache = await syncAssetVersion(manifest);
@@ -671,7 +671,7 @@ async function precacheRonde(set, deel, soorten) {
     await post({ type: 'precache-error', deel, message: String(err.message || err) });
     return;
   }
-  const assets = voorSet(voorDeel(manifest, deel, soorten), set);
+  const assets = voorSet(voorDeel(manifest, deel, soorten), set, manifest.grootOok);
 
   // Zijn de assets sinds de vorige keer vervangen, dan is wat we hebben niet meer te vertrouwen en
   // beginnen we schoon opnieuw (gedeeld met de gewone start, zie syncAssetVersion).
