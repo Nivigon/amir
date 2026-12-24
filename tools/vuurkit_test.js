@@ -90,7 +90,11 @@ const srv = http.createServer((q, r) => {
     document.getElementById('sbvuurkit').click(); const uit = [sbVuurKit, vsPunten(), vsSchouders(), vsMega(), vsVaartAan()], duw = [vsDuw()]; document.getElementById('sbvuurduw').click(); duw.push(vsDuw()); document.getElementById('sbvuurduw').click(); duw.push(vsDuw());
     document.getElementById('sbvuurmega').click(); uit.push(vsMega(), vsVaartAan()); document.getElementById('sbvuurvaart').click(); uit.push(vsVaartAan()); document.getElementById('sbvuurmega').click(); document.getElementById('sbvuurvaart').click(); uit.push(vsMega(), vsVaartAan());
     document.getElementById('sbvuurkit').click(); uit.push(sbVuurKit, vsMega()); document.getElementById('sbvuurmega').click(); uit.push(sbVuurKit, vsMega(), ...duw); return uit; });
-  eis('mwenge12', JSON.stringify(twaalf) === '["scorched",true,false,true,true,false,true,false,true,true,"proef",false,"scorched",true,true,false,true]', twaalf);
+  eis('mwenge12', JSON.stringify(twaalf) === '["scorched",true,false,true,true,false,true,false,true,true,"bash",false,"scorched",true,true,false,true]', twaalf);
+  const dertien = await page.evaluate(() => {      // de vijfde stand: Mwenge 13, met de drie schouderupgrades als losse knoppen, standaard aan
+    const kan = () => ['sterk', 'beide', 'vaart'].map(vsBashUp); document.getElementById('sbvuurkit').click(); const uit = [sbVuurKit, vsPunten(), ...kan(), vsStootN];
+    for (const n of ['sterk', 'beide', 'vaart']) document.getElementById('sbvuur13' + n).click(); uit.push(...kan()); for (const n of ['sterk', 'beide', 'vaart']) document.getElementById('sbvuur13' + n).click(); uit.push(...kan()); return uit; });
+  eis('mwenge13', JSON.stringify(dertien) === '["bash",true,true,true,true,2,false,false,false,true,true,true]', dertien);
   await page.evaluate(() => document.getElementById('sbvuurkit').click()); await rust(); await zet([]);
   await K.press('ArrowUp'); await tot('lucht2', '!onGround && jump && jump.phase === "air"'); await K.press('f'); await tot('muur', 'vsMuren.length === 1');
   const terug = await page.evaluate(() => [sbVuurKit, sbVuurFakkel, sbVuurFontein, vsKool.length]); eis('terug', terug[0] === 'proef' && terug[1] === 'snel' && !terug[2] && terug[3] === 0, terug);

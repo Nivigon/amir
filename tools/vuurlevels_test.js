@@ -1,5 +1,5 @@
 // De reeks Mwenge (VUUR_LEVELS): opent hem via het Test Lab, speelt elk level kort vanaf zijn kaart en kijkt of de
-// goede versie van de vuurspuwer aanstaat. node tools/vuurlevels_test.js [map voor de afdrukken] [level 1 tot 12]
+// goede versie van de vuurspuwer aanstaat. node tools/vuurlevels_test.js [map voor de afdrukken] [level 1 tot 13]
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..'), shots = process.argv[2] || null;
@@ -404,12 +404,56 @@ const srv = http.createServer((q, r) => {
         await page.evaluate(() => { vsVaart = 0; vsGloed = 2.5; }); await page.waitForTimeout(400); await page.evaluate(() => { vsGloed = 2.5; }); await stil('fakkel_versterkt'); await page.evaluate(() => { vsGloed = 0; });
       }
     }
-    const e = [['embers', false], ['drank', false], ['contact', false], ['contact', true], ['contact', true], ['geen', true], ['geen', true], ['geen', true], ['geen', true], ['geen', true], ['geen', true], ['geen', true]][i];
+    if (i === 12){                                 // Mwenge 13: Strong shoulders, Both shoulders, Momentum, en de adembalk
+      r.keuze = await page.evaluate(() => {
+        const aan = ['sterk', 'beide', 'vaart'].map(vsBashUp); window.dispatchEvent(new KeyboardEvent('keydown', { key: 'O', shiftKey: true, bubbles: true })); const open = duoKeuzeOpen(), rijen = [...duoKeuzeEl.querySelectorAll('.dkrij')].filter(q => q.style.display !== 'none').length, licht = duoKeuzeEl.querySelectorAll('#dkvuursterk .on, #dkvuurbeide .on, #dkvuurbashvaart .on').length;
+        document.querySelector('#dkvuursterk button[data-w=uit]').click(); duoKeuzeStart(); const los = ['sterk', 'beide', 'vaart'].map(vsBashUp); duoKeuze.vuurSterk = 'aan'; return [...aan, open, rijen, ...los, licht]; });
+      await page.waitForFunction(() => running && !laadWacht); await page.waitForTimeout(600);
+      const u = await page.evaluate(async () => {
+        const raf = () => new Promise(requestAnimationFrame), d = (t, key) => window.dispatchEvent(new KeyboardEvent(t, { key, bubbles: true })), A = islotA(), uit = {}, rond = n => +(+n).toFixed(2);
+        const tot = async (f, max = 6) => { const t = vsKlok; while (!f() && vsKlok - t < max) await raf(); return !!f(); }, tik = async k => { d('keydown', k); await raf(); d('keyup', k); }, wacht = async s => { const t = vsKlok; while (vsKlok - t < s) await raf(); };
+        const zet = (ver, soort = 'bandiet') => { sbSpawn(soort, -1, playerX() - ver * A); const o = islotVijanden().at(-1)[1]; o.x = playerX() - ver * A; o.hp = o.maxHp = 40; o.rust = 99; return o; };
+        const klaar = async (sterk = true, beide = true, vaart = true) => { for (const k of ['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'f']) d('keyup', k); await tot(() => !vsVast() && onGround && !jump && !rol && hurt <= 0); for (const q of MPC_LIJSTEN) q.l().length = 0; for (const s of level.spawns) s.used = true;
+          duoKeuze.vuurSterk = sterk ? 'aan' : 'uit'; duoKeuze.vuurBeide = beide ? 'aan' : 'uit'; duoKeuze.vuurBashVaart = vaart ? 'aan' : 'uit'; vsReset(); world = 0; facing = -1; rolKoel = 0; invuln = invulnStil = 999; await raf(); await raf(); };
+        const stoot = async (kant = 'ArrowLeft') => { d('keydown', 'ArrowDown'); await wacht(0.08); d('keydown', kant); await raf(); await tik('f'); await raf(); const aan = !!vsStoot; d('keyup', kant); d('keyup', 'ArrowDown'); return aan; };
+        // vier bandieten op 1,0, 1,5, 2,0 en 3,4 Amir. vuur: een strook van a tot b Amir voor hem; emp: na de rol door vuur
+        const proef = async (sterk, vuur, emp) => { await klaar(sterk); const L = [1.0, 1.5, 2.0, 3.4].map(v => zet(v)), x0 = L.map(o => o.x); if (vuur){ vsKoolZet(-1, ph, { van: vuur[0], tot: vuur[1], duur: 9 }); await tot(() => vsKool.every(p => p.t > 0)); } if (emp) vsGloed = 2;
+          const aan = await stoot(), t = vsKlok; await tot(() => L[0].stokStun > 0, 2); const raak = rond(vsKlok - t), wp = world, stun = L.map(o => rond(o.stokStun || 0)); await tot(() => !vsStoot); const duur = rond(vsKlok - t); await wacht(0.7);
+          const pl = L.map(o => o.x), in_ = o => vsKool.some(p => vsPlasOp(p, o)); return { aan, raak, duur, stun, ver: L.map((o, i) => rond((x0[i] - o.x) / A)), kluit: rond((pl[0] - pl[2]) / A), inVuur: L.slice(0, 3).map(in_), klaar: vsVaart > 0, koel: rond(vsStootKoel) }; };
+        uit.uit = await proef(false); uit.sterk = await proef(true); uit.vuur = await proef(true, [1.6, 3.8]); uit.emp = await proef(true, [1.6, 3.8], true); uit.dicht = await proef(true, [0.6, 2.8], true);
+        // de echte volgorde: backjump, vijanden komen, stoot, rol erdoorheen, stoot terug
+        { await klaar(); d('keydown', 'ArrowUp'); await tot(() => !onGround && jump && jump.phase === 'air'); d('keyup', 'ArrowUp'); await tik('f'); await tot(() => onGround && !jump && !vsVast()); const t = vsKlok; const L = [0.9, 1.2, 1.5].map(v => zet(v)); const in_ = o => vsKool.some(p => vsPlasOp(p, o));
+          const a = await stoot(); await tot(() => !vsStoot); await wacht(0.25); const een = L.map(in_); facing = -1; rolKoel = 0; d('keydown', 'ArrowLeft'); await tik('v'); const rolt = await tot(() => rol); d('keyup', 'ArrowLeft'); await tot(() => !rol); const gloed = vsGloed > 0, voorbij = L.map(o => rond((o.x - playerX()) / A)); const b = await stoot('ArrowRight'); await tot(() => !vsStoot); await wacht(0.25);
+          uit.kring = { a, een, rolt, gloed, voorbij, b, twee: L.map(in_), tijd: rond(vsKlok - t), vuurRest: vsKool.length ? rond(vsKool[0].duur - vsKool[0].t) : 0, n: vsStootN }; }
+        // de charges: twee, een voor een 8 s; en zonder de upgrade een met 8 s
+        { await klaar(); uit.charges = [vsStootN]; await stoot(); await tot(() => !vsStoot); const t = vsKlok; await stoot(); uit.charges.push(vsStootN); await tot(() => vsStootN === 1, 10); await tot(() => vsStootN === 2, 10); uit.charges.push(rond(vsKlok - t)); await klaar(true, false); await stoot(); await tot(() => !vsStoot); uit.charges.push(await stoot(), rond(vsStootKoel)); d('keyup', 'f'); }
+        // Momentum: na een rake stoot loopt de combo snel, na een misser niet, en niet als hij uit staat
+        for (const [n, aan, ver] of [['mom', true, 0.9], ['momUit', false, 0.9], ['momMis', true, 6]]){ await klaar(true, true, aan); zet(ver); await stoot(); await tot(() => !vsStoot); const over = rond(vsVaart); await tik('f'); await tot(() => vsKlap); uit[n] = [over, !!vsKlap.vaart]; await tot(() => !vsKlap); }
+        // de spuw: te vroeg los is niets, na 0,6 s klein, na 1,2 s groot; met een punt blijft het klein; hij gaat nooit vanzelf af
+        for (const [n, l, s] of [['vroeg', 2, 0.4], ['klein', 2, 0.8], ['groot', 2, 1.4], ['een', 1, 1.6], ['lang', 2, 4]]){ await klaar(); vsLading = l; d('keydown', 'f'); await wacht(s); const vast = !!vsLaad; d('keyup', 'f'); await raf(); uit['spuw_' + n] = [vast, vsBlast ? vsBlast.B.groot ? 'groot' : 'klein' : 'niets']; await tot(() => !vsVast()); }
+        uit.slow = filterTraagTot; await klaar(); return uit;
+      });
+      r.dertien = u; const J = JSON.stringify, bij = (a, b, m = 0.05) => Math.abs(a - b) <= m, eis = (n, ok) => { if (!ok){ mis++; console.log('MIS dertien.' + n, J(u[n] === undefined ? r[n] : u[n])); } };
+      eis('keuze', J(r.keuze) === '[true,true,true,true,3,false,true,true,3]');
+      eis('uit', u.uit.aan && u.uit.ver[0] > u.uit.ver[1] + 0.5 && u.uit.duur < 0.85); eis('sterk', u.sterk.kluit < 0.6 && u.sterk.ver[0] > u.sterk.ver[2] + 0.5 && u.sterk.ver[3] === 0 && u.sterk.stun[2] > 1.3 && u.sterk.duur < 0.95);
+      for (const n of ['vuur', 'emp', 'dicht']) eis(n, u[n].inVuur.every(Boolean)); eis('emp', u.emp.stun[0] > 1.8);
+      eis('kring', u.kring.a && u.kring.b && u.kring.een.every(Boolean) && u.kring.twee.every(Boolean) && u.kring.gloed && u.kring.vuurRest > 1.5 && u.kring.n === 0);
+      eis('charges', u.charges[0] === 2 && u.charges[1] === 0 && u.charges[2] > 14 && u.charges[2] < 16.5 && u.charges[3] === false && u.charges[4] > 6);
+      eis('mom', u.mom[1] && u.mom[0] > 4); eis('momUit', !u.momUit[1]); eis('momMis', !u.momMis[1]);
+      for (const [n, w] of [['vroeg', 'niets'], ['klein', 'klein'], ['groot', 'groot'], ['een', 'klein'], ['lang', 'groot']]) eis('spuw_' + n, J(u['spuw_' + n]) === J([true, w]));
+      // de gevechten: komt de kruisboog echt in je rug?
+      r.rug = await page.evaluate(async () => { const uit = []; for (const x of [-8000, -13800]){ for (const q of MPC_LIJSTEN) q.l().length = 0; for (const s of level.spawns) s.used = s.x !== x; for (const s of level.spawns) s.armed = false; world = x + 900; invuln = 999; const t = vsKlok; while (vsKlok - t < 1) await new Promise(requestAnimationFrame); uit.push([islotVijanden().length, kruisbogen.map(o => o.x > playerX())]); } for (const q of MPC_LIJSTEN) q.l().length = 0; return uit; });
+      if (J(r.rug) !== '[[4,[true]],[6,[true]]]'){ mis++; console.log('MIS dertien.rug', J(r.rug)); }
+      if (shots) for (const [naam, l, t] of [['adem_klein', 2, 0.45], ['adem_groot_loopt', 2, 0.95], ['adem_groot', 2, 1.35], ['adem_een', 1, 0.95]]){
+        await page.evaluate(l => { vsReset(); world = -400; facing = -1; invuln = 0; invulnStil = 0; vsLading = l; }, l); await page.waitForTimeout(300); await K.down('f'); await page.waitForFunction(t => vsLaad && vsLaad.t > t, t, { polling: 'raf' }); await page.evaluate(() => { paused = true; }); await page.screenshot({ path: path.join(shots, 'dertien_' + naam + '.png') }); await page.evaluate(() => { paused = false; }); await K.up('f'); await page.waitForFunction(() => !vsVast());
+      }
+    }
+    const e = [['embers', false], ['drank', false], ['contact', false], ['contact', true], ['contact', true], ['geen', true], ['geen', true], ['geen', true], ['geen', true], ['geen', true], ['geen', true], ['geen', true], ['geen', true]][i];
     const ok = mis === mis0 && r.aan && r.ontwerp === (i >= 4) && r.fakkel === (i >= 4 ? 'zwaar' : 'snel') && !r.sandbox && r.soort === e[0] && r.rol === e[1] && (i >= 5 ? !r.plassen && !r.embers : i ? r.plassen > 1 && r.contact === (i > 1) : r.embers > 1);
     if (!ok) mis++; console.log(ok ? 'OK  ' : 'MIS ', JSON.stringify(r)); await page.close();
   };
-  const een = Number(process.argv[3]);              // alleen dit level (1 tot 12), anders alle twaalf
+  const een = Number(process.argv[3]);              // alleen dit level (1 tot 13), anders alle dertien
   const elf = () => Promise.all([0, 1, 2].map(q => rit(10, q))), twaalf = () => Promise.all([0, 1, 2].map(q => rit(11, q)));
-  if (een === 11) await elf(); else if (een === 12) await twaalf(); else if (een) await rit(een - 1); else { await Promise.all([0, 1].map(rit)); await Promise.all([2, 3].map(rit)); await Promise.all([4, 5].map(rit)); await Promise.all([6, 7].map(rit)); await rit(8); await rit(9); await elf(); await twaalf(); }
+  if (een === 11) await elf(); else if (een === 12) await twaalf(); else if (een) await rit(een - 1); else { await Promise.all([0, 1].map(rit)); await Promise.all([2, 3].map(rit)); await Promise.all([4, 5].map(rit)); await Promise.all([6, 7].map(rit)); await rit(8); await rit(9); await elf(); await twaalf(); await rit(12); }
   console.log(fouten.size ? [...fouten].join('\n') : 'geen fouten'); await browser.close(); srv.close(); process.exit(mis || fouten.size ? 1 : 0);
 });

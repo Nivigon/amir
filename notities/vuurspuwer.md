@@ -5,9 +5,9 @@
 Een derde manier om Amir te spelen: een fakkel en een mond vol drank. **Een proef** (22-12-2026), sinds 23-12-2026
 grotendeels met eigen beelden (zie "Eigen beelden"). Werknaam Mwenge, nog geen tribe, geen talents. In Multiplayer speel je hem in Survival en Co-op, voor iedereen, niet in het Duel (zie "In Survival en Co-op").
 
-**Spelen: Test Lab, Mwenge** (`VUUR_LEVELS`, `menuVuur`): twaalf keer dezelfde baan (10, 11 en 12 hebben er een grote groep achteraan, 11 ook een tang van twee kanten, 12 twee proefstukken) met dezelfde vijanden, zodat alleen
-de versie verschilt. Het levelveld `vuur: { spoor, rol, kit, fakkel, fontein, keuze, spuw, doorrol, een, ritme, stoot, punten, schouders, mega, vaart, duw }` kiest de versie (`vsSoort`, `vsRolMag`, `vsKit`); wat verschilt staat op de kaart
-en in de tips. De fakkelslag, de Blast, de backjump en het drinken zitten in alle twaalf (in 8 tot en met 12 werken ze anders). Verander je de baan, doe het dan in alle twaalf.
+**Spelen: Test Lab, Mwenge** (`VUUR_LEVELS`, `menuVuur`): twaalf keer dezelfde baan (10, 11 en 12 hebben er een grote groep achteraan, 11 ook een tang van twee kanten, 12 twee proefstukken; Mwenge 13 heeft een eigen baan) met dezelfde vijanden, zodat alleen
+de versie verschilt. Het levelveld `vuur: { spoor, rol, kit, fakkel, fontein, keuze, spuw, doorrol, een, ritme, stoot, punten, schouders, mega, vaart, duw, bash, adembalk }` kiest de versie (`vsSoort`, `vsRolMag`, `vsKit`); wat verschilt staat op de kaart
+en in de tips. De fakkelslag, de Blast, de backjump en het drinken zitten in alle dertien (in 8 tot en met 13 werken ze anders). Verander je de baan, doe het dan in 1 tot en met 12.
 
 | level | `vuur` | wat verschilt |
 | --- | --- | --- |
@@ -23,6 +23,7 @@ en in de tips. De fakkelslag, de Blast, de backjump en het drinken zitten in all
 | Mwenge 10: Tap and break | als 9, plus `punten: true`, zonder fontein | de basiskit als mace: twee vuurpunten, een tragere en hardere tik en klap, en de rol door vuur versterkt wat je daarna kiest (`notities/vuurspuwer-kit.md`) |
 | Mwenge 11: Both shoulders | als 10, plus `schouders: true` | de schouderstoot als core: twee charges en drie upgrades die je bij Play en na opnieuw los aan- en uitzet (`VS.schouders`, `vsUp`: `notities/vuurspuwer-kit.md`) |
 | Mwenge 12: Scorched earth | als 10, plus `mega: true, vaart: true, duw: true` | een backjump na de rol door vuur legt mega verkoolde grond, na een rake tik en klap gaat de volgende combo 20% sneller, en de schouderduw neemt iedereen binnen 2 Amir mee; elk bij Play en na opnieuw los aan of uit, standaard aan (`VS.mega`, `VS.vaart`, `VS.duw`, `vsMega`, `vsVaartAan`, `vsDuw`: `notities/vuurspuwer-kit.md`) |
+| Mwenge 13: Strong shoulders | als 10, plus `bash: true, adembalk: true` | drie schouderupgrades (Strong shoulders, Both shoulders, Momentum), elk los aan of uit en standaard aan, een balk bij het inademen, en een eigen baan met vier soorten gevechten (`VS.bash`, `vsBashUp`, `vsBashDuw`, `vsAdemBalk`: `notities/vuurspuwer-kit.md`) |
 
 **Mwenge 8, een vuurlading** (`VS.een`, `vsEen`, `vsLading`, `vsVol`; idee van Tom, 23-12-2026): vuur is een moment, slaan het hoofdwerk.
 
@@ -116,13 +117,13 @@ De regel van Co-op blijft: de host beslist wat er met een vijand gebeurt, ieder 
 ## Laatste stand van het ontwerp (gesprek van 22-12-2026, 's avonds)
 
 Tom heeft de kit doorgesproken. **Dezelfde avond is hij als tweede kit in de sandbox gebouwd**, naast de proef, zodat Tom ze
-kan vergelijken (zie "Vier kits" hieronder). Hij heeft nog niet gekozen. Waar de twee botsen, is dit de nieuwere richting.
+kan vergelijken (zie "Vijf kits" hieronder). Hij heeft nog niet gekozen. Waar de twee botsen, is dit de nieuwere richting.
 
-### Vier kits in de sandbox
+### Vijf kits in de sandbox
 
 Zet **Vuurspuwer** aan en druk op **Vuurkit** (`sbvuurkit`, `sbVuurKit`): `proef` is de eerste kit, `ontwerp` de tweede, `Mwenge 11`
 het veld `vuur` van dat level (`vsVeld()`, `sbVuurKitZet`), met de knoppen Momentum, Bowling en Harden (`sbVuurUp`), en `Mwenge 12` (`scorched`) het veld van
-dat level, met de knoppen Mega, Momentum 12 en Duw (`sbVuur12`, standaard aan). De knop
+dat level, met de knoppen Mega, Momentum 12 en Duw (`sbVuur12`, standaard aan), en `Mwenge 13` (`bash`) met Sterk, Beide en Momentum 13 (`sbVuur13`, ook standaard aan). De knop
 zet ook de twee losse knoppen, die daarna apart om mogen: **Fakkel** (`sbvuurfakkel`: snel of zwaar) en **Fontein**
 (`sbvuurfontein`). Het spoor en de Blast zijn in beide kits gelijk. Proefrit: `node tools/vuurkit_test.js [map]`.
 
