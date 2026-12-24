@@ -12,8 +12,8 @@ vuur is schaars, komt alleen uit zijn mond of van zijn fakkel, en het hoofdwerk 
 
 | onderdeel | wat |
 | --- | --- |
-| **Tik** | raakt na 0,5 s, 0,75 schade, een vijand; hij blijft 1,35 s wankelen tot de klap er is |
-| **Klap** | raakt na 0,7 s, 1,75 schade en ver weg, hooguit twee anderen 0,5. Wie de tik kreeg gaat voor (`vsTikO`). Tussen tik en klap kun je omdraaien |
+| **Tik** | raakt na 0,4 s, 0,75 schade, een vijand; hij blijft 1,35 s wankelen tot de klap er is |
+| **Klap** | raakt na 0,6 s, 1,75 schade en ver weg, hooguit twee anderen 0,5. Wie de tik kreeg gaat voor (`vsTikO`). Tussen tik en klap kun je omdraaien |
 | **Schouderstoot** | als in Mwenge 9 (omlaag, een kant op en F, 8 s), maar de voorste vliegt verder en wie erachter staat maar een klein stukje (`VS.punten.stoot`) |
 | **Vuurpunten** | 2. Een punt per 15 s vanzelf; een slok (C, 0,8 s) is een punt, daarna 20 s wachten. Raak slaan laadt niets op |
 | **Kleine spuw** | F 0,6 s vast: 1 punt, 1 schade, de voorste |
@@ -27,6 +27,10 @@ vuur is schaars, komt alleen uit zijn mond of van zijn fakkel, en het hoofdwerk 
 - **Schilden**: een schildbandiet telt treffers, geen schade (drie stukken schild, dan een treffer). De klap telt voor de voorste dubbel en gaat door zijn
   dekking (`vsKlapSchild`, `vsSchildHap`); wat over is gaat door naar hemzelf. Een seconde in je vuur kost een stuk, hooguit een per vuur (`o.vsHap`). Dus: tik,
   klap, tik; of eerst vuur en dan een combo.
+- **Zwaar zonder slow motion** (Tom vond de eerste versie te traag, 24-12-2026): de beelden liepen in hun geheel op 68 en 49% van hun tempo. Nu heeft elke
+  slag een tijdlijn (`tijd` in `VS.punten.tik` en `.klap`, `vsKlapTijd`): rustig uithalen, de fakkel even hoog houden, op vol tempo slaan en vlot weer los (na
+  0,7 en 1,05 s; was 1,0 en 1,4). Bij het indrukken klinkt meteen een zachte uithaal (`haal`). Voelt hij nog te traag of te licht: draai aan `tijd`, niet aan
+  het tempo van de zwaai zelf. Na de klap ben je weer vrij terwijl de voorste nog wegvliegt: blind doorslaan mist dan.
 - **Projectielen**: elke spuw, ook die van de backjump, verbrandt gif, bouten en dolken in de straal (`vsBrandWeg`). Geen blok: dat is van de stokken.
 - **F in de rol** telt zodra hij staat (`vsWil`, `vsWilStap`): los is slaan, vast is inademen, met omlaag en een kant op de stoot.
 - **De balk** (`vsPuntBalk`): rode streepjes onder zijn levens, een per punt. De balk blijft even breed, dus met een derde of vierde punt (`vuur.max` in het level)
@@ -39,13 +43,13 @@ vuur is schaars, komt alleen uit zijn mond of van zijn fakkel, en het hoofdwerk 
 
 **Uitgangspunten**
 
-- Trager dan de stokken op elk punt (die raken na 0,36 en 0,19 s, de combo duurt 1,1 s; de fakkel ongeveer 2,4 s), maar harder. Een bandiet: 3 slagen,
-  gemeten 3,0 s.
+- Trager dan de stokken op elk punt (die raken na 0,36 en 0,19 s, de combo duurt 1,1 s; de fakkel ongeveer 1,8 s), maar harder. Een bandiet: 3 slagen,
+  gemeten 3,3 s (hij moet na de klap eerst terugkomen).
 - De stokken zijn het best tegen een vijand en, met de grondklap, tegen een massa; de fakkel tegen een kluitje van 2 of 3. Geen grondklap of ring van vuur
   voor hem, ook niet als upgrade. Tegen een massa knipt hij de groep in stukken: vuur houdt de ene helft, de stoot legt een rij om.
 - Ketemba Clay (dubbele schade, niet springen) blijft zoals hij is: zonder sprong geen backjump, dus geen vuur en geen empowered.
 
-**Nog te voelen**: is 15 s per punt te traag, voelt de combo zwaar of stroperig, is hij te kwetsbaar voor kruisbogen, telt de stoot misschien toch als eerste
+**Nog te voelen**: is 15 s per punt te traag, voelt de combo nu zwaar genoeg, doet hij niet te veel schade nu hij sneller is, is hij te kwetsbaar voor kruisbogen, telt de stoot misschien toch als eerste
 hit, en hoe ver moet hij na de rol voorbij het vuur uitkomen (nu 0,6 Amir).
 
 ## Voorstel: upgrades en wapens (nog niet gebouwd)
