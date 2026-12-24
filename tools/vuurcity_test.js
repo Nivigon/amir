@@ -1,5 +1,5 @@
-// De vuurspuwer (Mwenge 10) in City Survival, met de echte lobby en de echte toetsen: de knop Torch alleen voor de designer en alleen
-// solo in Survival, zijn outfits, de kit in het spel, een ton, de winkel, Ketemba Clay, doodgaan en geen highscore.
+// De vuurspuwer (Mwenge 10) in City Survival, met de echte lobby en de echte toetsen: de knop Torch voor iedereen, in Survival
+// en de Co-op episodes en niet in het Duel, zijn outfits, de kit in het spel, een ton, de winkel, Ketemba Clay, doodgaan en geen highscore.
 // node tools/vuurcity_test.js [map voor de afdrukken] [kaart, standaard raid] [deel]      Exitcode 1 bij een misser
 // deel: kit, soorten, hoogte, stoot of rondes (de lobby zit in elk deel), hooguit twee tegelijk (geheugen); zonder deel alles
 const { chromium } = require('playwright');
@@ -25,10 +25,8 @@ const srv = http.createServer((q, r) => {
     await page.evaluate(() => mpSoloOpen()); await page.waitForTimeout(400);
   };
   // ---- de lobby ----
-  await open('tester'); await page.evaluate(() => localStorage.setItem('amir.mpvuur', '1'));
-  await page.evaluate(() => mpLobbyToon());
-  meld(!await ziet() && !await page.evaluate(() => mpVuur()), 'een tester ziet de knop niet, ook niet met de bewaarde keuze');
-  await page.evaluate(() => localStorage.removeItem('amir.mpvuur'));
+  await open('tester'); await page.evaluate(() => mpWijzig(() => { pvp.inst.modus = 'coop'; }));
+  meld(await ziet() && !await page.evaluate(() => mpVuur()), 'ook een tester ziet Torch, en begint met zijn gewone wapen');
   await open('designer'); await page.evaluate(() => mpWijzig(() => { pvp.inst.modus = 'coop'; }));
   meld(await ziet(), 'de designer ziet Torch'); await page.click('#mpwpvuur');
   await page.waitForFunction(() => va && va.klaar && vfKan('vlam'), null, { timeout: 60000 }); await page.waitForTimeout(400); await foto('lobby');
@@ -45,7 +43,9 @@ const srv = http.createServer((q, r) => {
   await page.evaluate(() => localStorage.removeItem('amir.mpwapen'));
   meld(await page.evaluate(() => mpVuur() && mpWapenEigen() === 'speer'), 'gekozen, en het gewone wapen blijft bewaard');
   await page.evaluate(() => mpWijzig(() => { pvp.inst.modus = 'ep'; pvp.inst.kaart = MP_KAARTEN.ep[0].id; }));
-  meld(!await ziet() && await page.evaluate(() => !mpVuur() && pvp.wapen[0] === 'speer'), 'in de Co-op episode: terug op de speer');
+  meld(await ziet() && await page.evaluate(() => mpVuur()), 'ook in de Co-op episode');
+  await page.evaluate(() => mpWijzig(() => { pvp.inst.modus = 'duel'; }));
+  meld(!await ziet() && await page.evaluate(() => !mpVuur() && pvp.wapen[0] === 'speer'), 'in het Duel: terug op de speer');
   await page.evaluate(k => mpWijzig(() => { pvp.inst.modus = 'coop'; pvp.inst.kaart = k; }), KAART);
   meld(await page.evaluate(() => mpVuur()), 'terug in Survival: weer de vuurspuwer');
   // ---- het spel ----

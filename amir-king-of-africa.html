@@ -339,7 +339,7 @@
   #start.mplobby .startpanel{gap:8px;padding:11px 28px}
   #mpwapen{display:flex;gap:6px}
   #mpwapen button{font-size:15px;padding:6px 12px;opacity:.55}
-  #start:not(.vuurmag) #mpwpvuur{display:none}   /* de vuurspuwer: alleen de designer, solo in City Survival (mpVuurMag) */
+  #start:not(.vuurmag) #mpwpvuur{display:none}   /* de vuurspuwer: overal in Co-op en solo Survival, niet in het Duel (mpVuurMag) */
   #start.vuur #mphuid,#start.vuur #pprij{display:none}   /* hij heeft eigen outfits (VUUR_OUTFIT), geen huidtint of Wardrobe */
   #mpwapen button.on{opacity:1;border-color:var(--gold);color:var(--gold)}
   #mpwpuitleg{color:rgba(242,232,213,.65);font-size:12px;text-align:center;max-width:14em;min-height:1.2em}
@@ -2130,7 +2130,7 @@
           <div id="pprij"><span id="ppsaldo"></span><button id="ppknop" type="button">Play Points Shop</button></div>
           <div id="ppwin"></div>
           <p class="mpkop">Your weapon</p>
-          <div id="mpwapen"><button id="mpwpspeer" type="button">Spear</button><button id="mpwpstok" type="button">Sticks</button><button id="mpwpvuur" class="alleenDesigner" type="button" title="Mwenge 10, the fire breather (designer only)">Torch</button></div>
+          <div id="mpwapen"><button id="mpwpspeer" type="button">Spear</button><button id="mpwpstok" type="button">Sticks</button><button id="mpwpvuur" type="button" title="The fire breather: a torch and a mouthful of fire">Torch</button></div>
           <small id="mpwpuitleg"></small>
           <em id="mpikstatus"></em>
         </div>
@@ -5180,7 +5180,7 @@ const KLEIN_FAM = [
 ];
 // mappen binnen een familie van KLEIN_FAM die geen kleine versie hebben: niet eerst in klein/ zoeken (dat gaf
 // een rij 404's in de console voor de dorpeling van The Raid, die daarna toch de grote nam)
-const KLEIN_ZONDER = ['karakters/dorpeling1/raid/'];
+const KLEIN_ZONDER = ['karakters/dorpeling1/raid/', 'karakters/amir/vuur/'];   // de vuurspuwer (VA, VF): alleen groot
 const heeftKlein = p => KLEIN_FAM.some(f => p.indexOf(f) === 0) && !KLEIN_ZONDER.some(f => p.indexOf(f) === 0);
 // Hoeveel keer kleiner de kleine versie is, per familie die niet op de helft staat. Alles uit KLEIN_FAM
 // dat hier niet bij staat is de helft (2). Hoort gelijk te lopen met de factoren in DOELEN in
@@ -26604,7 +26604,7 @@ function stokSlipNu(){
 }
 function stokLaadLevel(lv){
   const tr = tribeStok();                          // de stoktribe: de stokken, de grondklap en de geluiden van de zon in elk level
-  if (lv && lv.vuur) vaLaad();                     // de vuurspuwer: zijn eigen beelden (VA)
+  if (lv && (lv.vuur || mpCoopAan() && mpVuurIemand())) vaLaad();   // de vuurspuwer: zijn eigen beelden (VA), ook als een teamgenoot hem speelt
   if (lv && (lv.stokken || tr)) stokLaad(); if (lv && (lv.grondklap || tr)) gkLaad(); straalLaadLevel(lv); if (tr) straalLaad();
   // de stun-counter zet een rover in zijn staande idle (stokTreffer, banLaadIdle). Alleen een level met zicht laadde
   // die sets vooraf; in de oudere episodes kwamen ze bij de eerste counter binnen, midden in het gevecht.
@@ -28530,7 +28530,7 @@ function stokTreffer(s, wx, h, sx, deel){
 // Een level met het veld vuur (de reeks Mwenge, VUUR_LEVELS), of de sandboxknop Vuurspuwer. Alles met vuur zit op de aanvalsknop: tikken is de fakkelslag (de slag van de stokken),
 // vasthouden en loslaten de Blast, in de sprint embers, in de lucht de backjump. C is drinken. De frames zijn die van de
 // stokken met een vlam op de punt, het vuur is getekend; echte frames komen pas als de kit goed voelt.
-// Niet in Multiplayer, wel solo in City Survival voor de designer (mpVuur). Zie notities/vuurspuwer.md. Maten in Amir, tijden in seconden.
+// In Multiplayer: in Co-op en solo Survival (mpVuur, vsMee), niet in het Duel. Zie notities/vuurspuwer.md. Maten in Amir, tijden in seconden.
 const VS = {
   mond: 5,                                         // zoveel slokken passen erin: de streepjes onder zijn levens (vsBalk)
   tik: 0.2, vol: 0.8,                              // korter dan tik is de fakkelslag; vanaf vol is het de sterke Blast
@@ -28637,6 +28637,7 @@ let vsEmberKoel = 0, vsLeegT = 0, vsRuis = null, vsKal = null;
 let vsSchade = null;                               // tijdens een treffer van het vuur: zoveel schade in plaats van een heel leven (fcHalf)
 const vsVuur = [], vsEmbers = [], vsMuren = [], vsBrandt = [], vsRook = [], vsPlassen = [];
 function vsAan(){ return (!pvp || mpVuur()) && stokAan() && (sandbox ? sbVuur : !!(level && level.vuur)); }
+function vsMee(){ return vsAan() || !!(pvp && pvp.coop) && mpVuurIemand(); }   // brandt er vuur in dit potje: van mij, of van een teamgenoot in Co-op (vsMeeStap)
 function vsSoort(){ return sandbox ? sbVuurSpoor : level.vuur.spoor; }   // het spoor in de sprint: van de sandboxknop, of van het level
 // wat de rol door je eigen vuur geeft: de versterkte klap, of een slok erbij (de keuze aan het begin van Mwenge 6, duoKeuze.vuurRol)
 function vsRolKeuze(){ return !sandbox && !!(level && level.vuur && level.vuur.keuze); }
@@ -28646,7 +28647,7 @@ function vsRolMag(){ return sandbox ? sbVuurRol : !!level.vuur.rol; }    // door
 function vsRolVer(kant){
   if (!vsAan() || sandbox || !level.vuur.doorrol || !vsKool.length) return 0;
   const D = VS.doorrol, A = islotA(), x = playerX(); let ver = -1;
-  const L = vsKool.filter(p => p.t >= 0 && p.duur - p.t > D.rest && Math.abs(p.h - ph) < CHAR_H * 0.35).map(p => [(p.x - x) * kant, p.R]).sort((a, b) => a[0] - b[0]);
+  const L = vsKool.filter(p => p.vuur.van === undefined && p.t >= 0 && p.duur - p.t > D.rest && Math.abs(p.h - ph) < CHAR_H * 0.35).map(p => [(p.x - x) * kant, p.R]).sort((a, b) => a[0] - b[0]);
   for (const [d, R] of L) if (d + R > 0 && d - R < (ver < 0 ? ROL.afstand : ver + D.gat * A)) ver = Math.max(ver, d + R);   // het begin moet binnen een gewone rol liggen
   return ver < 0 ? 0 : Math.max(ROL.afstand, Math.min(vsEen() ? VS.een.max : D.max, ver / A + D.na) * A);
 }
@@ -28766,7 +28767,7 @@ function vsBrandWeg(q, front, laag){
   const in_ = (x, h) => { const d = (x - q.x0) * q.kant / A; return d > -0.15 && d < front && h > q.h0 - laag * CHAR_H && h < q.h0 + 1.15 * CHAR_H; };
   const op = (L, vliegt) => { for (let i = L.length - 1; i >= 0; i--){ const p = L[i]; if (!vliegt(p) || !in_(p.x, p.h)) continue;
     for (let j = 0; j < 8; j++) vsVlam(p.x, p.h, (Math.random() - 0.5) * 300, (Math.random() - 0.3) * 240 / S, 9 + Math.random() * 10, 0.2 + Math.random() * 0.2, 3);
-    vsKlank(0.2, 3000, 0.16); L.splice(i, 1); } };
+    vsKlank(0.2, 3000, 0.16); if (p.mpId != null && mpcGast()){ pvp.coop.losWeg.add(p.mpId); pvpZendAan(0, { t: 'vbw', a: L === venom ? 'venom' : L === krbPijlen ? 'krbPijlen' : 'banDolken', id: p.mpId }); } L.splice(i, 1); } };   // een gast: de host haalt hem ook weg
   op(venom, () => true); op(krbPijlen, p => p.st !== 'vast' && !p.terug); op(banDolken, p => !p.stuck);
 }
 // ---- de schouderstoot (Mwenge 9): uit de hurk een lage sprong opzij, zijn schouder in de voorste ----
@@ -28805,9 +28806,10 @@ function vsStootRaak(b, rij){
   b.raak = true;
   if (b.t < K.hoog){ b.t = K.hoog; if (vaNu.id === b){ const S = va.data.sets.stoot; vaNu.r = S.b[vaFrame(S, b.t)].r; } }   // vroeg raak: meteen het beeld van de klap, zonder de rest van de sprong in een keer af te leggen
   const D = vsPunten() ? VS.punten.stoot : K;       // Mwenge 10: de voorste ver weg, wie erachter staat een klein stukje; na de rol door vuur vliegt en brandt de hele rij
-  rij.forEach((q, i) => { vsStootStun(q.k, q.o, b.kant, i && !b.emp ? D.duw * D.rest : D.duw); if (b.emp) vsBrandNa(q.k, q.o, D.brandt); });
+  rij.forEach((q, i) => vsTref(q.k, q.o, { st: true, kt: b.kant, kn: i && !b.emp ? D.duw * D.rest : D.duw, br: b.emp ? D.brandt : 0 }));
   const px = rij[0].o.x - b.kant * 0.15 * A; puffWorld(px, 10, b.kant * 260, 1.2, ph + 0.35 * CHAR_H);
   houtRaak(0.5, 1); setTimeout(() => houtRaak(0.38, 0.7), 60); vsKlank(0.8, 190, 0.32);
+  if (mpCoopAan()) pvpZend({ t: 'vp', st: 1, x: Math.round(px), h: Math.round(ph), k: b.kant });
   hitstop = Math.max(hitstop, K.hitstop); shake = Math.max(shake, K.tril);
 }
 // gestund zonder schade, per soort: hij schuift terug en staat tot het eind van de stun te wankelen
@@ -28913,12 +28915,51 @@ function vsVijanden(){ return islotVijanden().filter(([k, o]) => k !== 'jasusis'
 // een treffer van het vuur: de gewone hit-functie van zijn soort met vsSchade als schade. Het vuur gaat door de dekking
 // van een bandiet en langs kooi en zweep; alleen het schild van de schildbandiet houdt het tegen
 // de schildbandiet als bij een pijl: een steek zou de executie kunnen starten
-function vsHit(k, o){ if (mpCoopAan()) mpcTrefStempel(o, pvp.mij); if (k === 'schildmannen') hitSchildman(o, 'pijl', Math.sign(o.x - playerX()) || 1); else islotRaak(k, o, 'vuur'); }
+function vsHit(k, o){ if (mpCoopAan()) mpcTrefStempel(o, mpcWissel ? mpcWissel.p : vsVan != null ? vsVan : pvp.mij); if (k === 'schildmannen') hitSchildman(o, 'pijl', Math.sign(o.x - playerX()) || 1); else islotRaak(k, o, 'vuur'); }
+// ---- het vuur in Co-op ----
+// De host beslist wat een treffer doet. Een klap, een spuw of een stoot van een gast gaat als 'mh' met f 'vuur' naar hem toe
+// (vsMeld) en loopt daar door dezelfde vsTref, met de stand van die gast in de globalen (mpcTrefferVanGast). De verkoolde grond
+// staat bij iedereen (vsKoolVan), maar alleen de host laat hem branden en vertragen; vuur.van zegt van wie hij is (leeg: van mij).
+// Zijn beeld, zijn vlam en zijn spuw komen uit zijn stand (pvpVang, vsAnderStap). Zie "In Co-op" in notities/vuurspuwer.md.
+let vsVan = null;                                  // tijdens een tik van het vuur van een gast: zijn slot, voor de kill (vsHit)
+function vsNamens(van, doe){                       // bij de host: een kill door het vuur van gast van staat op zijn naam
+  if (van == null || !mpCoopAan() || van === pvp.mij) return doe();
+  const oud = [vsVan, stokHoutGast, gifGast]; vsVan = van; stokHoutGast = 0; gifGast = { p: van, aan: false };
+  try { return doe(); } finally { [vsVan, stokHoutGast, gifGast] = oud; }
+}
+// wat een treffer met een vijand doet. q: s schade, kt kant, kn terugslag, dr droog (zonder vuur), ru zo lang wankelt hij, ko zo lang slaat een kooiman niet,
+// pt de fakkel van Mwenge 10 (het schild, vsKlapSchild) met dub dubbel en tik de eerste slag; st: de schouderstoot, met br tikken vuur erna.
+// Geeft true als hij leven verloor, false als niet, en null als de klap op zijn dekking bleef
+function vsTref(k, o, q){
+  if (mpcGast()) return vsMeld(k, o, q);
+  if (q.st){ vsStootStun(k, o, q.kt, q.kn); if (q.br) vsBrandNa(k, o, q.br); return true; }
+  const hp0 = o.hp, sch0 = o.schild;
+  if (q.pt && k === 'schildmannen'){ vsKlapSchild(o, q); if (o.schild === sch0 && mpcLeeft(o)) return null; }
+  else vsRaak(k, o, q.s, q.kt, q.kn, q.dr);
+  if (q.ko && k === 'kooimannen' && mpcLeeft(o)) vsKooiStop(o, q.ko);
+  if (q.ru && mpcLeeft(o) && 'rust' in o) o.rust = Math.max(o.rust || 0, q.ru);
+  return !mpcLeeft(o) || o.hp < hp0;
+}
+// de gast: naar de host ermee. Hij voelt de treffer meteen; wat er echt gebeurt komt met de stand terug
+function vsMeld(k, o, q){
+  if (o.mpId == null) return null;
+  const schild = k === 'schildmannen' && o.schild > 0, via = tlogVia;
+  if (!q.st){ if (k === 'schildmannen') schbRaakLokaal(o); else pvpRaakLokaal(o); islotKleiRaak(); }
+  tlogVia = 'vuur'; try { tlogRaak(o); } finally { tlogVia = via; }
+  pvpZendAan(0, { t: 'mh', a: k, id: o.mpId, f: 'vuur', sf: -1, x2: islotDubbelNu() ? 1 : undefined, q });
+  return !schild;
+}
+// de host: de treffer van een gast (uit mpcTrefferVanGast)
+function vsVanGast(m, o){
+  const q = m.q; if (!q || typeof q !== 'object') return;
+  const n = (v, max) => Math.max(0, Math.min(max, +v || 0));
+  vsTref(m.a, o, { s: n(q.s, 6), kt: q.kt === 1 ? 1 : -1, kn: n(q.kn, 1500), dr: !!q.dr, ru: n(q.ru, 3), ko: n(q.ko, 3), pt: !!q.pt, dub: !!q.dub, tik: !!q.tik, st: !!q.st, br: Math.round(n(q.br, 5)) });
+}
 function vsRaak(k, o, schade, kant, knock, droog){   // droog: een klap zonder vuur, dus geen brand
   const hp0 = o.hp, eig = gifTikNu;
   if (k === 'reinieren'){ hitReinier(o, 'steek'); return; }
   if (k !== 'schildmannen') o.inv = 0;
-  if (islotDubbelNu()){ schade *= 2; islotKleiRaak(); }   // Ketemba Clay, en de eerste klap uit Oil of Mirrors (ISLOT)
+  if (islotDubbelNu() || islotGastX2){ schade *= 2; islotKleiRaak(); }   // Ketemba Clay, en de eerste klap uit Oil of Mirrors (ISLOT)
   if (droog && VS.eenKlap.includes(k)) o.hp = Math.min(o.hp, schade);   // het kleine spul: een klap met de fakkel is genoeg
   const kooi = droog && k === 'kooimannen' && o.kapot, open = kooi && !o.kooiWeg && kooiRaakbaar(o);
   if (kooi && o.kooiWeg) o.hp = Math.min(o.hp, schade);   // zonder kooi is elke klap met de fakkel genoeg, zoals met de speer en de stokken
@@ -28931,23 +28972,24 @@ function vsRaak(k, o, schade, kant, knock, droog){   // droog: een klap zonder v
   if (!droog && VS.brand.na) vsBrand(k, o);
 }
 // de zware klap op de voorste kooiman breekt zijn slag af zolang de kooi de grond nog niet raakt: hij duwt weer, en slaat VS.ritme.klap.kooi seconden niet
-function vsKooiStop(s, K){
+function vsKooiStop(s, rust){
   if (s.kooiWeg || s.state !== 'smash' || s.frame >= KOOI.impact) return;
   kooiSet(s, s.duel ? 'duw' : 'drag'); s.snel = false;
-  s.mpRustTot = Math.max(s.mpRustTot || 0, performance.now() + K.kooi * 1000);
+  s.mpRustTot = Math.max(s.mpRustTot || 0, performance.now() + rust * 1000);
   s._deukTot = performance.now() + KOOI_DEUK.schudT * 1000; s._deukNr = 2;   // de kooi schudt na, alleen beeld
   banClang(s.x);
 }
 function vsBrand(k, o, over, vuur){                 // vuur: welke backjump dit vuur legde (Mwenge 10)
   if (!mpcLeeft(o) || k === 'reinieren') return;
   const b = vsBrandt.find(q => q.o === o);
-  if (b){ if (b.los) return; b.n = VS.brand.tikken; b.in = vsKlok; b.vuur = vuur; return; }         // stapelt niet, begint opnieuw
-  vsBrandt.push({ k, o, n: VS.brand.tikken, klok: VS.brand.na ? VS.brand.tussen : VS.brand.begin, over: !!over, in: vsKlok, vuur });   // in: wanneer stond hij het laatst in vuur
+  if (b){ if (b.los) return; b.n = VS.brand.tikken; b.in = vsKlok; b.vuur = vuur; b.van = vuur && vuur.van; return; }         // stapelt niet, begint opnieuw
+  vsBrandt.push({ k, o, n: VS.brand.tikken, klok: VS.brand.na ? VS.brand.tussen : VS.brand.begin, over: !!over, in: vsKlok, vuur, van: vuur && vuur.van });   // in: wanneer stond hij het laatst in vuur
 }
 // Mwenge 10: hij brandt nog n tikken door, ook buiten het vuur (de stoot na de rol)
 function vsBrandNa(k, o, n){
   const i = vsBrandt.findIndex(q => q.o === o); if (i >= 0) vsBrandt.splice(i, 1);
-  vsBrandt.push({ k, o, n, klok: VS.brand.begin, over: true, los: true, in: vsKlok + VS.brand.begin + VS.brand.tussen * n });
+  vsBrandt.push({ k, o, n, klok: VS.brand.begin, over: true, los: true, in: vsKlok + VS.brand.begin + VS.brand.tussen * n, van: mpcWissel ? mpcWissel.p : undefined });
+  if (mpCoopAan() && pvp.host && o.mpId != null) pvpZend({ t: 'vbr', a: k, id: o.mpId, n });   // de gasten zien hem branden
 }
 // een stuk uit het schild: door zijn dekking heen, en niet in zijn sprong (schbOnaantastbaar)
 function vsSchildHap(o){
@@ -28963,10 +29005,11 @@ function vsBrandStap(dt){
     if (Math.random() < dt * 26) vsVlam(o.x + (Math.random() - 0.5) * 0.3 * A, (o.base || 0) + (0.1 + Math.random() * 0.6) * (b.k === 'snakes' || b.k === 'scorps' ? 0.3 : 1) * CHAR_H, 0, 60 + Math.random() * 90, 13 + Math.random() * 12, 0.3 + Math.random() * 0.2);
     if (B.na && !b.over) for (const [k2, o2] of vsVijanden())   // het springt een keer over op wie hem raakt, niet verder
       if (o2 !== o && Math.abs(o2.x - o.x) < B.over * A && Math.abs((o2.base || 0) - (o.base || 0)) < CHAR_H * 0.6 && !vsBrandt.some(q => q.o === o2)) vsBrand(k2, o2, true);
-    if (vsPunten() && b.k === 'schildmannen' && o.schild > 0){   // Mwenge 10: hout brandt. Na hap seconden een stuk uit zijn schild, een keer per vuur
+    if (mpcGast()){ b.klok -= dt; if (b.klok <= 0){ b.klok = B.tussen; if (--b.n <= 0) vsBrandt.splice(i, 1); } continue; }   // een gast ziet alleen de vlammen, de host rekent
+    if ((vsPunten() || !vsAan()) && b.k === 'schildmannen' && o.schild > 0){   // Mwenge 10: hout brandt. Na hap seconden een stuk uit zijn schild, een keer per vuur
       b.schT = (b.schT || 0) + dt;
       const vuur = b.los ? b : b.vuur;
-      if (b.schT >= VS.punten.hap && o.vsHap !== vuur && vsSchildHap(o)) o.vsHap = vuur;
+      if (b.schT >= VS.punten.hap && o._vsHap !== vuur && vsNamens(b.van, () => vsSchildHap(o))) o._vsHap = vuur;
       if (!mpcLeeft(o)) vsBrandt.splice(i, 1);
       continue;
     }
@@ -28975,7 +29018,7 @@ function vsBrandStap(dt){
     b.klok = B.tussen; b.n--;
     // een tik die hem niet doodt gaat alleen van zijn levens af: de hit-functie zou hem elke tik stilzetten
     if (o.hp > B.schade){ o.hp -= B.schade; o.flash = Math.max(o.flash || 0, 0.12); }
-    else { const oud = gifTikNu; o.inv = 0; vsSchade = 1; gifTikNu = true; try { vsHit(b.k, o); } finally { vsSchade = null; gifTikNu = oud; } }
+    else { const oud = gifTikNu; o.inv = 0; vsSchade = 1; gifTikNu = true; try { vsNamens(b.van, () => vsHit(b.k, o)); } finally { vsSchade = null; gifTikNu = oud; } }
     if (b.n <= 0 || !mpcLeeft(o)) vsBrandt.splice(i, 1);
   }
 }
@@ -28991,8 +29034,7 @@ function vsKegel(q, front, B, laag){
     if (een) q.stop = vsBlastVer(q);
     q.geraakt.add(o); if (q.gloed) rolKoel = 0;    // raak in vlam: meteen weer rollen, dwars door hem heen
     const dicht = d < D.dicht;
-    vsRaak(k, o, B.schade * (B.vlak ? 1 : dicht ? D.dichtK : d > B.ver * D.punt ? D.puntK : 1), q.kant, B.knock * (dicht ? 0.7 : 1));
-    if (B.rust && mpcLeeft(o) && 'rust' in o) o.rust = Math.max(o.rust || 0, B.rust);   // hij wankelt (Mwenge 7)
+    vsTref(k, o, { s: B.schade * (B.vlak ? 1 : dicht ? D.dichtK : d > B.ver * D.punt ? D.puntK : 1), kt: q.kant, kn: B.knock * (dicht ? 0.7 : 1), ru: B.rust });   // ru: hij wankelt (Mwenge 7)
     // de Blast uit de rol (Mwenge 4): hij blijft 2 s zichtbaar branden zonder schade, zodat je door hem heen kunt rollen en weer vlam vat
     if (q.gloed && !VS.brand.na && mpcLeeft(o) && !vsBrandt.some(b => b.o === o)) vsBrandt.push({ k, o, n: 1, klok: 99, over: true, in: vsKlok + 2 });
     hitstop = Math.max(hitstop, 0.05); shake = Math.max(shake, 0.16);
@@ -29091,9 +29133,20 @@ function vsKoolZet(kant, h, meer){                 // meer: een langere strook d
     if (gatOp(x, h) || Math.abs(vloerBij(x, h) - h) > 30) break;   // tot de rand van een ravijn of een trede
     vsKool.push({ x, h, R: K.breed * A * (0.95 + Math.random() * 0.25), t: -0.04 - i * 0.022, duur: K.duur, vuur });   // van hem af, met het vuur mee
   }
+  vsKoolStrook(n0);
+  if (mpCoopAan() && vsKool.length > n0) pvpZend({ t: 'vk', d: K.duur, h: Math.round(h), l: vsKool.slice(n0).map(p => [Math.round(p.x), Math.round(p.R)]) });   // hij ligt er bij iedereen
+}
+// de verkoolde grond van een teamgenoot
+function vsKoolVan(m){
+  if (!Array.isArray(m.l) || m.p == null || m.p === pvp.mij || !Number.isFinite(+m.h)) return;
+  const n0 = vsKool.length, vuur = { op: true, van: m.p }, duur = Math.max(0, Math.min(8, +m.d || 0));   // op: door zijn vuur rollen laadt mij niet op
+  m.l.slice(0, 20).forEach(([x, R], i) => { if (Number.isFinite(x) && Number.isFinite(R)) vsKool.push({ x, h: +m.h, R, t: -0.04 - i * 0.022, duur, vuur }); });
+  vsKoolStrook(n0);
+}
+function vsKoolStrook(n0){
   for (let i = n0; i < vsKool.length; i += 3){     // per drie plekken een strook vuur (VF), nooit voorbij de laatste plek
     const p = vsKool[i], q = vsKool[Math.min(i + 2, vsKool.length - 1)];
-    p.strook = { dx: (q.x - p.x) / 2, b: Math.abs(q.x - p.x) + 0.5 * A };
+    p.strook = { dx: (q.x - p.x) / 2, b: Math.abs(q.x - p.x) + 0.5 * islotA() };
   }
 }
 function vsKoolStap(dt){
@@ -29175,13 +29228,13 @@ function vsKlapStap(dt){
       if (b.geraakt.has(o) || een && b.geraakt.size || R && b.geraakt.size > K.naast) continue;
       const d = (o.x - x) * b.kant / A;
       if (d > K.ver || d < -K.achter - 0.15 || !vsKlapHoogte(k, o)) continue;
-      const hp0 = o.hp, sch0 = o.schild, naast = R && b.geraakt.size > 0; b.geraakt.add(o); if (b.slag === 1) vsTikO = o;
-      if (k === 'schildmannen' && vsPunten()){ vsKlapSchild(b, o, naast); if (o.schild === sch0 && mpcLeeft(o)) continue; } else
-      vsRaak(k, o, R ? naast ? K.naastSchade : K.schade : vsEen() && !K.vuur ? VS.een.klap : K.schade, d < 0 ? -b.kant : b.kant, R ? naast ? K.naastDuw : K.knock : een ? VS.een.duw : K.knock, !K.vuur);
-      if (K.kooi && !naast && k === 'kooimannen' && mpcLeeft(o)) vsKooiStop(o, K);
-      if (!K.vuur) vlPlof(k, o, b, !mpcLeeft(o) || o.hp < hp0);
-      if (vsEen() && !vsPunten() && !b.laadt && (!mpcLeeft(o) || o.hp < hp0)){ b.laadt = true; vsLaadBij(VS.een.slag / VS.een.laad); }   // raak: het vuur komt eerder terug, een keer per zwaai
-      if (mpcLeeft(o) && 'rust' in o) o.rust = Math.max(o.rust || 0, K.rust);   // hij wankelt even: tijd om te spuwen of te drinken
+      const naast = R && b.geraakt.size > 0; b.geraakt.add(o); if (b.slag === 1) vsTikO = o;
+      const raak = vsTref(k, o, { s: R ? naast ? K.naastSchade : K.schade : vsEen() && !K.vuur ? VS.een.klap : K.schade, kt: d < 0 ? -b.kant : b.kant,
+        kn: R ? naast ? K.naastDuw : K.knock : een ? VS.een.duw : K.knock, dr: !K.vuur, ru: K.rust,   // ru: hij wankelt even, tijd om te spuwen of te drinken
+        ko: K.kooi && !naast ? K.kooi : 0, pt: vsPunten(), dub: !!K.dubbel && !naast, tik: b.slag === 1 });
+      if (raak === null) continue;
+      if (!K.vuur) vlPlof(k, o, b, raak);
+      if (vsEen() && !vsPunten() && !b.laadt && raak){ b.laadt = true; vsLaadBij(VS.een.slag / VS.een.laad); }   // raak: het vuur komt eerder terug, een keer per zwaai
       if (R){                                      // de tik droog en licht, de klap laag met een dreun en een korte hapering
         if (!naast){ houtRaak(K.dreun ? 0.55 : 1.15, K.dreun ? 1 : 0.55); if (K.dreun) vsKlank(0.75, 240, 0.3); }
         hitstop = Math.max(hitstop, K.stop); shake = Math.max(shake, K.tril); continue;
@@ -29202,11 +29255,10 @@ function vsKlapStap(dt){
 }
 // Mwenge 10: de fakkel op een schildbandiet. De klap telt voor de voorste dubbel en gaat door zijn dekking; wat er over is gaat door naar hemzelf.
 // Na de tik blijft hij in zijn wacht staan tot de klap er is
-function vsKlapSchild(b, o, naast){
-  const twee = b.K.dubbel && !naast;
-  if (!twee) vsRaak('schildmannen', o, b.K.schade, b.kant, 0, true);
+function vsKlapSchild(o, q){                       // q: zie vsTref
+  if (!q.dub) vsRaak('schildmannen', o, q.s, q.kt, 0, true);
   else if (vsSchildHap(o) && mpcLeeft(o)) vsSchildHap(o);
-  if (mpcLeeft(o) && o.state === 'flinch' && b.slag === 1){ o.naTerug = true; o.naTerugRust = 0.55; o.geenWraak = true; }
+  if (mpcLeeft(o) && o.state === 'flinch' && q.tik){ o.naTerug = true; o.naTerugRust = 0.55; o.geenWraak = true; }
 }
 function vsFonteinStart(){
   if (vsRitme() && !(vsVol && vsLading >= 1)){     // Mwenge 9: de slok en het vuur samen
@@ -29349,7 +29401,7 @@ function vsPlasStap(dt){
 }
 // de plassen zelf, achter Amir en de vijanden: samen een vlek met een donkere rand
 function vsPlasTeken(cx, scale, groundY){
-  if (vsKool.length && vsAan()) vsKoolTeken(cx, scale, groundY);
+  if (vsKool.length && vsMee()) vsKoolTeken(cx, scale, groundY);
   if (!vsPlassen.length || !vsAan()) return;
   const P = VS.plas;
   const C = vsPlassen[vsPlassen.length - 1].contact;   // de contactdrank is rood
@@ -29384,7 +29436,7 @@ function vsInVuur(x, h){                           // staat hier vuur: een brand
 function vsGloedStap(dt){
   const G = VS.gloed, x = playerX();
   if (vsPunten()){                                 // Mwenge 10: alleen je eigen vuur, en elk vuur een keer
-    if (rol){ const p = vsKool.find(p => p.t >= 0 && !p.vuur.op && Math.abs(p.x - x) < p.R && Math.abs(p.h - ph) < CHAR_H * 0.35);
+    if (rol){ const p = vsKool.find(p => p.vuur.van === undefined && p.t >= 0 && !p.vuur.op && Math.abs(p.x - x) < p.R && Math.abs(p.h - ph) < CHAR_H * 0.35);
       if (p){ p.vuur.op = true; vsGloed = VS.geladen; vsTikT = vsEmp = 0;
         for (let i = 0; i < 16; i++){ const a = Math.random() * 6.28; vsVlam(x, ph + 0.35 * CHAR_H, Math.cos(a) * 420, Math.sin(a) * 420, 16 + Math.random() * 16, 0.25 + Math.random() * 0.2, 4); }
         vsKlank(0.4, 1900, 0.45); shake = Math.max(shake, 0.16); } }
@@ -29419,6 +29471,7 @@ function vsGloedStap(dt){
 }
 // elk beeld, vlak na het lopen
 function vsStap(dt){
+  if (!vsAan() && vsMee()){ vaReset(); vsMeeStap(dt); return; }   // alleen een teamgenoot heeft de fakkel
   if (!vsAan()){ vaReset(); if (vsVuur.length || vsMuren.length || vsEmbers.length || vsPlassen.length || vsGloed > 0 || vsBrandt.length || vsKool.length || vsRegen || vfStralen.length || vsVast()) vsReset(); return; }
   if (dt <= 0) return;
   vsKlok += dt; if (hurt > 0) vsTikT = 0; if (vsEmberKoel > 0) vsEmberKoel -= dt; if (vsLeegT > 0) vsLeegT -= dt;
@@ -29449,10 +29502,49 @@ function vsStap(dt){
   if (vsFontein) vsFonteinStap(dt);
   if (vsRegen) vsRegenStap(dt);
   if (vsKool.length) vsKoolStap(dt);
+  vsAnderStap();
   vfStap(dt);
   for (const e of vsEmbers){ e.t += dt; if (e.t >= VS.ember.lont) vsEmberPof(e, false); else if (Math.random() < dt * 22) vsVlam(e.x + (Math.random() - 0.5) * 12, e.h + 3, 0, 60 + Math.random() * 70, 7 + Math.random() * 6 + 7 * e.t / VS.ember.lont, 0.22 + Math.random() * 0.12); }
   for (let i = vsEmbers.length - 1; i >= 0; i--) if (vsEmbers[i].weg) vsEmbers.splice(i, 1);
   vsGloedStap(dt); vsMuurStap(dt); vsPlasStap(dt); vsBrandStap(dt); vsDrinkStap(dt);
+  vsDeelStap(dt);
+  vaStap(dt);
+  vlStap(dt);
+}
+// Co-op, zonder zelf een fakkel: het vuur van een teamgenoot loopt hier door (de grond, wie er brandt of gestund is, de vlammen)
+function vsMeeStap(dt){
+  if (dt <= 0) return;
+  vsKlok += dt;
+  vsStootStap(dt);
+  if (vsKool.length) vsKoolStap(dt);
+  vsAnderStap(); vfStap(dt); vsBrandStap(dt); vsDeelStap(dt); vlStap(dt);
+}
+// wat een vuurspuwer in het team nu doet, uit zijn stand: zijn spuw (g.vs, waar de tongen uitkomen) en het geluid van zijn slagen
+const vsAnder = {};                                // per slot { set, f, spuwt }
+function vsAnderStap(){
+  if (!mpCoopAan()) return;
+  for (const p of pvpAnderen()){
+    const g = mpVuurVan(p) && pvp.anders[p] && pvp.anders[p].g; if (!g) continue;
+    const q = vaVan(g.im), S = vsAnder[p] || (vsAnder[p] = {}), vol = shoveKlapVol(g.x || 0) * 0.7, spuwt = Array.isArray(g.vs) && !g.d;
+    if (spuwt && !S.spuwt){
+      const nu = () => pvp && pvp.anders[p] && pvp.anders[p].g || {}; let doel = g.vs;
+      vfSpuit({ van: p, eind: 2, kan: () => Array.isArray(nu().vs) && !nu().d, doel: () => (doel = Array.isArray(nu().vs) ? nu().vs : doel) });
+      if (vol > 0.02) vgSpeel(!q ? 'spuw_kort' : q.set === 'spuwvol' ? 'spuw_lang' : q.set === 'spuw' ? 'spuw_kort' : 'terugsprong', undefined, 1, vol);
+    }
+    S.spuwt = spuwt;
+    if (q && (q.set === 'slag1' || q.set === 'slag2') && (S.set !== q.set || q.f < S.f) && vol > 0.02) vgSpeel('fakkel_zwaai', VG.piek, 1, vol);
+    S.set = q ? q.set : null; S.f = q ? q.f : 0;
+  }
+}
+// de rake klap of de stoot van een teamgenoot: de plof of het stof, en de klank
+function vsPlofVan(m){
+  const x = +m.x || 0, h = +m.h || 0, kant = m.k === 1 ? 1 : -1, vol = shoveKlapVol(x);
+  if (m.st){ puffWorld(x, 10, kant * 260, 1.2, h + 0.35 * CHAR_H); if (vol > 0.02) houtRaak(0.5, 0.7 * vol); return; }
+  const q = mpcLijst(m.a), o = q && q.l().find(v => v.mpId === m.id);
+  vlPloffen.push({ x, h, kant, t: 0, z: vlPloffen.length + Math.floor(vsKlok * 60) % 997, o: m.r && o || null, laag: vlLaag(m.a), basis: o && o.base || 0 });
+  if (vol > 0.02) houtRaak(0.72, 0.6 * vol);
+}
+function vsDeelStap(dt){
   for (const L of [vsVuur, vsRook]) for (let i = L.length - 1; i >= 0; i--){
     const p = L[i]; p.t += dt;
     if (p.t >= p.leven){ L.splice(i, 1); continue; }
@@ -29460,8 +29552,6 @@ function vsStap(dt){
     if (p.val) p.vh -= p.val * dt;                 // een druppel drank valt
     p.x += p.vx * dt; p.h += p.vh * dt;
   }
-  vaStap(dt);
-  vlStap(dt);
 }
 // ---- beeld ----
 // de houding met de fakkel voor zich (een blokframe) en die van het spuwen (de uitval van de slag)
@@ -29492,7 +29582,7 @@ const VA = { dir: 'karakters/amir/vuur/', items: { fakkel: 'items/', kalebas: 'i
              ren: 0.72,                            // de ren bij gewoon lopen, tegenover sprinten
              kalm: 2.5, dreig: 5,                  // na zoveel s zonder gevecht, en zonder vijand binnen dreig Amir, staat hij ontspannen (rust)
              vlamFps: 12, laad: 0.35 };            // laad: zoveel groter is de vlam als de Blast vol is
-// de outfits van de vuurspuwer, te kiezen in de lobby van Survival solo (mpVuur). Per vel een zonekaart (karakters/amir/vuur/zones/), gekleurd zoals
+// de outfits van de vuurspuwer, te kiezen in de lobby van Survival en Co-op (mpVuur). Per vel een zonekaart (karakters/amir/vuur/zones/), gekleurd zoals
 // mkLap: de doelkleur maal de helderheid gedeeld door vref. Zones: broek, doek, gordel met rafels, biezen, armband, steen.
 // tools/vuuramir/zones.py leest dit blok ook: hou het geldige JSON. Zie "Outfits" in notities/vuurspuwer.md
 const VUUR_OUTFIT = {
@@ -29519,7 +29609,7 @@ const vaNu = { set: null, f: 0, t: 0, id: null, r: 0, kant: -1 };   // welk beel
 function vaLaad(){
   vgLaad();                                        // en zijn geluiden (VG)
   if (va) return;
-  va = { data: null, vel: {}, zone: {}, item: {}, doek: new Map() };
+  va = { data: null, vel: {}, zone: {}, item: {}, doek: new Map(), vorm: new Map() };
   vfLaad();                                        // de vlammen (VF)
   laadJsonOpen++;
   fetch(VA.dir + 'vuur.json').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(J => {
@@ -29535,9 +29625,26 @@ function vaBinnen(){                               // al zijn beelden binnen
   if (!va.klaar) va.klaar = [va.vel, va.zone, va.item].every(q => Object.values(q).every(imgReady));
   return va.klaar;
 }
-function vaOutfitNu(){                             // in Survival solo de keuze uit de lobby, in de Mwenge-levels en de sandbox zijn eigen tenue
+function vaOutfitNu(){                             // in Survival en Co-op de keuze uit de lobby, in de Mwenge-levels en de sandbox zijn eigen tenue
   const L = VUUR_OUTFIT.lijst;
   return mpVuur() && L.find(o => o.id === pvp.broek[pvp.mij]) || L[0];
+}
+function vaOutfitVan(p){ const L = VUUR_OUTFIT.lijst; return L.find(o => o.id === pvp.broek[p]) || L[0]; }   // die van een teamgenoot
+// het beeld van een teamgenoot uit zijn stand: 'vuur|set|beeld' (pvpVang), of null (geen vuurbeeld, of onze beelden zijn er nog niet)
+function vaVan(im){
+  if (typeof im !== 'string' || !im.startsWith('vuur|') || !va || !va.data || !vaBinnen()) return null;
+  const [, set, n] = im.split('|'), f = +n, S = Object.hasOwn(va.data.sets, set) && va.data.sets[set];
+  return S && S.b[f] ? { set, f, e: S.b[f] } : null;
+}
+function vaVorm(set, f){ return va.vorm.get(set + f) || vaDoek(set, f); }   // voor de schaduw: welke outfit maakt niet uit, dus een beeld voor allemaal
+// achter het laadscherm: de beelden van een vuurspuwer in het team in zijn outfit, en hun schaduw, een per taak
+function vaAnderWarm(kleur, O){
+  if (!mpCoopAan() || !mpVuurIemand() || !va || !va.data || !vaBinnen()) return [];
+  const L = [];
+  for (const p of pvp.spelers) if (p !== pvp.mij && mpVuurVan(p)) for (const n in va.data.sets) va.data.sets[n].b.forEach((_, f) => L.push(() => {
+    vaDoek(n, f, vaOutfitVan(p)); const v = vaVorm(n, f); amirSilhouet(v, kleur, O.vaag, O.dik); amirSilhouet(v, kleur);
+  }));
+  return L;
 }
 function vaKleur(set, v, kl){                      // een stuk uit het vel (v: x, y, breed, hoog) in de kleuren van een outfit
   const [x, y, w, h] = v, c = document.createElement('canvas'); c.width = w; c.height = h;
@@ -29558,8 +29665,8 @@ function vaKleur(set, v, kl){                      // een stuk uit het vel (v: x
 function vuurKan(set){ return !!va.data.sets[set]; }
 function vaReset(){ vaNu.set = vaNu.id = null; vaNu.t = vaNu.r = 0; vaBeeld = null; vaSlag = 1; vaNaRen = 0; vaKalmT = 9; vaOver = null; }
 // een beeld samengesteld: de lagen op volgorde, een keer gemaakt en bewaard. De vlam niet: die beweegt (vaVlamTeken)
-function vaDoek(set, f){
-  const kl = vaOutfitNu(), id = kl.id + '|' + set + f; let c = va.doek.get(id);
+function vaDoek(set, f, kl = vaOutfitNu()){
+  const id = kl.id + '|' + set + f; let c = va.doek.get(id);
   if (c) return c;
   const J = va.data, S = J.sets[set], e = S.b[f], vel = va.vel[set], q = vel.naturalWidth / S.w;
   c = document.createElement('canvas'); c.width = J.W; c.height = J.H;
@@ -29572,13 +29679,15 @@ function vaDoek(set, f){
   lijf(e.l);
   if (e.k && !e.k[4]) kalebas(); if (e.f && !e.f[4]) fakkel();
   if (e.v) lijf(e.v);                              // de vingers over het handvat
-  c.complete = true; c.naturalWidth = J.W; c.naturalHeight = J.H; c._va = e;   // voor wie er een plaatje in ziet (imgReady, de schaduw)
-  va.doek.set(id, c);
+  c.complete = true; c.naturalWidth = J.W; c.naturalHeight = J.H; c._va = e; c._vaNaam = 'vuur|' + set + '|' + f;   // voor wie er een plaatje in ziet (imgReady, de schaduw)
+  va.doek.set(id, c); if (!va.vorm.has(set + f)) va.vorm.set(set + f, c);
   return c;
 }
 function vaAlle(){
-  const mijn = vaOutfitNu().id + '|', L = [];
-  for (const id of va.doek.keys()) if (!id.startsWith(mijn)) va.doek.delete(id);   // van een outfit die hij niet meer draagt
+  const blijft = [vaOutfitNu().id], L = [];
+  if (mpCoopAan()) for (const p of pvp.spelers) if (p !== pvp.mij && mpVuurVan(p)) blijft.push(vaOutfitVan(p).id);
+  for (const id of va.doek.keys()) if (!blijft.includes(id.split('|')[0])) va.doek.delete(id);   // van een outfit die niemand meer draagt
+  va.vorm.clear(); for (const [id, c] of va.doek) if (!va.vorm.has(id.split('|')[1])) va.vorm.set(id.split('|')[1], c);
   for (const n in va.data.sets) va.data.sets[n].b.forEach((_, f) => L.push(vaDoek(n, f)));
   return L;
 }
@@ -29693,14 +29802,25 @@ function vaMond(){
   return { x: playerX() + kant * (J.ANKER - m[0]) * nowScale(), h: ph + J.GROUND - m[1], kant };
 }
 // de vlam op de kop van de fakkel: naslepend (VL), in Mwenge 1 tot 8 rechtop; achter: de beelden waarin de fakkel achter zijn lijf is
-function vaVlamTeken(w, achter){
-  const J = va.data, e = vaBeeld._va; if (!e.f || e.u || !!e.f[4] !== achter) return;   // u: de vlam is uit
+// T: die van een teamgenoot, { e, q, N } (vaVlamVan)
+function vaVlamMaat(){ return vsVlamK() * (1 + VA.laad * (vsGloed > 0 ? 1 : vsLaadDeel()) + (vsLaad && vsLaad.vol ? 0.06 * Math.sin(vsKlok * 40) : 0)); }
+function vaVlamTeken(w, achter, T){
+  const J = va.data, e = T ? T.e : vaBeeld._va; if (!e.f || e.u || !!e.f[4] !== achter) return;   // u: de vlam is uit
   const k = w / J.W, a = e.f[2] * Math.PI / 180, kop = J.items['fakkel_' + e.f[3]].kop, n = 'vlam_' + Math.floor(vsKlok * VA.vlamFps) % 4, I = J.items[n];
-  const L = vsGloed > 0 ? 1 : vsLaadDeel();
-  const q = k * vsVlamK() * (1 + VA.laad * L + (vsLaad && vsLaad.vol ? 0.06 * Math.sin(vsKlok * 40) : 0));
-  if (vlNieuw() && vfKan('vlam')){ vlVlamTeken((e.f[0] + Math.sin(a) * kop) * k, (e.f[1] - Math.cos(a) * kop) * k, q); return; }
+  const q = k * (T ? T.q : vaVlamMaat());
+  if (vlNieuw() && vfKan('vlam')){ vlVlamTeken((e.f[0] + Math.sin(a) * kop) * k, (e.f[1] - Math.cos(a) * kop) * k, q, T && T.N); return; }
   if (vfKan('vlam')){ vfVlam((e.f[0] + Math.sin(a) * kop) * k, (e.f[1] - Math.cos(a) * kop) * k, q); return; }
   ctx.drawImage(va.item[n], (e.f[0] + Math.sin(a) * kop) * k - I.g[0] * q, (e.f[1] - Math.cos(a) * kop - 4) * k - I.g[1] * q, I.w * q, I.h * q);
+}
+// de vlam van een teamgenoot: zijn maat, hoek en lengte komen mee in zijn stand (g.vv)
+function vaVlamVan(V, g){
+  const v = Array.isArray(g.vv) ? g.vv : [1, 0, 1.05];
+  return { e: V.e, q: vlTop(+v[0] || 0, 0, 2.5), N: { set: V.set, hk: vlTop(+v[1] || 0, -2.5, 2.5), lang: vlTop(+v[2] || 1, 0.5, 2) } };
+}
+// wat er van mijn vuur in mijn stand meegaat (pvpVang): de vlam, en waar mijn spuw nu uitkomt
+function vaZend(){
+  const s = vfStralen.find(s => s.van === undefined && s.los < 0 && s.doel2);
+  return { vv: [+vaVlamMaat().toFixed(2), +vl.hk.toFixed(2), +vl.lang.toFixed(2)], vs: s ? s.doel2 : undefined };
 }
 // een cartoonvlam: vier lagen over elkaar, de donkere rand onderop
 function vsVlamVorm(c, x, y, r, z){
@@ -29773,7 +29893,7 @@ function vsHoofdTeken(x, voet, scale){
 }
 // al het vuur: per laag alle vlammen, zodat ze samen een vorm met een donkere rand worden
 function vsTeken(cx, scale, groundY){
-  if (!vsAan()) return;
+  if (!vsMee()) return;
   vfGrondTeken(cx, scale, groundY); vfStraalTeken(cx, scale, groundY); vlPlofTeken(cx, scale, groundY);
   for (const p of vsRook){ ctx.fillStyle = p.val ? '#d98a2b' : 'rgba(70,62,56,' + (0.45 * (1 - p.t / p.leven)).toFixed(3) + ')'; ctx.beginPath(); ctx.arc(cx + (p.x - world), groundY - p.h * scale, p.r * (1 + p.t) * scale, 0, 7); ctx.fill(); }
   const zicht = vsVuur.filter(p => Math.abs(p.x - world) < W);
@@ -29906,16 +30026,18 @@ function vlLagen(x, y, b, h, doe, fijn = 1){       // fijn: op dit deel van de s
   ctx.globalAlpha = a0;
 }
 // de vlam op de fakkel, in de ruimte van zijn doek; q: schermpixels per pixel van vuur.json
-function vlVlamTeken(x, y, q){
-  const R = 250 * VL.maat * q, slag = !!VL.naar[vaNu.set], i = Math.floor(vsKlok * VF.fps) % VF.vlam.n;
-  vlLagen(x - R, y - R, 2 * R, 2 * R, (g, vel) => { g.translate(x, y); g.scale(q, q); vlVlam(g, vel, 0, 0, i, vl.hk, vl.lang, vlTop(1.12 - (vl.lang - 1) * 0.35, 0.85, 1.1), VL.maat, slag ? 0.92 : 0.45 + 0.5 * vlTop((VL.ren - 1) / 1.5, 0, 1), VL.plak); });
+function vlVlamTeken(x, y, q, N = { set: vaNu.set, hk: vl.hk, lang: vl.lang }){   // N: de stand van de vlam, van mij of van een teamgenoot
+  const R = 250 * VL.maat * q, slag = !!VL.naar[N.set], i = Math.floor(vsKlok * VF.fps) % VF.vlam.n;
+  vlLagen(x - R, y - R, 2 * R, 2 * R, (g, vel) => { g.translate(x, y); g.scale(q, q); vlVlam(g, vel, 0, 0, i, N.hk, N.lang, vlTop(1.12 - (N.lang - 1) * 0.35, 0.85, 1.1), VL.maat, slag ? 0.92 : 0.45 + 0.5 * vlTop((VL.ren - 1) / 1.5, 0, 1), VL.plak); });
 }
 // een rake klap: k en o de vijand, b de klap; raak: hij verloor leven (niet op een schild), dan staan er even vlammetjes op hem
+function vlLaag(k){ return k === 'snakes' || k === 'scorps' ? 0.25 : k === 'hyenas' ? 0.55 : 1; }   // hoe hoog hij is
 function vlPlof(k, o, b, raak){
   const m = vfKop(); if (!vlNieuw() || !m || !vfKan('vlam')) return;
-  const sc = nowScale(), x = playerX(), laag = k === 'snakes' || k === 'scorps' ? 0.25 : k === 'hyenas' ? 0.55 : 1, basis = o.base || 0;
+  const sc = nowScale(), x = playerX(), laag = vlLaag(k), basis = o.base || 0;
   const ver = Math.min((m.x - x) * b.kant + 14 * sc, Math.max((o.x - x) * b.kant - 45 * sc, 100 * sc));   // op de kop van de fakkel, of eerder als de vijand dichterbij staat
   vlPloffen.push({ x: x + b.kant * ver, h: Math.min(m.h, basis + 0.8 * laag * CHAR_H), kant: b.kant, t: 0, z: vlPloffen.length + Math.floor(vsKlok * 60) % 997, o: raak ? o : null, laag, basis });
+  const P = vlPloffen[vlPloffen.length - 1]; if (mpCoopAan()) pvpZend({ t: 'vp', x: Math.round(P.x), h: Math.round(P.h), k: b.kant, a: k, id: o.mpId, r: raak ? 1 : 0 });
 }
 function vlPlofTeken(cx, scale, groundY){
   if (!vlPloffen.length || !vfKan('vlam')) return;
@@ -29950,18 +30072,26 @@ function vfKop(){                                  // de kop van de fakkel in de
   const a = f[2] * Math.PI / 180, kop = J.items['fakkel_' + f[3]].kop, kant = facing === 1 ? 1 : -1;
   return { x: playerX() + kant * (J.ANKER - f[0] - Math.sin(a) * kop) * nowScale(), h: ph + J.GROUND - f[1] + Math.cos(a) * kop, kant };
 }
+// de kop van de fakkel van een teamgenoot, op zijn getekende plek; zonder fakkel in beeld zijn mond
+function vfKopVan(p){
+  const g = pvp && pvp.anders[p] && pvp.anders[p].g, V = g && vaVan(g.im); if (!V || g.dw == null) return null;
+  const J = va.data, k = g.dw / J.W, [x, y] = V.e.f ? vlKopVan(V.e) : V.e.m;
+  return { x: g.x + (g.dx + (g.fl ? g.dw - x * k : x * k)) * nowScale(), h: g.h - g.dy - y * k, kant: g.fl ? 1 : -1 };
+}
 // een straal: hij volgt de fakkel (of met mond zijn mond) tot eind, of tot kan() nee zegt. Dan scheurt hij los en dooft hij op zijn plek.
 // doel(m): waar de tongen uitkomen, [x, hoogte]; hoogte null is recht vooruit
 function vfSpuit(o){ if (vfKan('straal')) vfStralen.push(Object.assign(o, { t: 0, los: -1 })); }
 function vfRicht(s){
-  const m = s.mond ? vsMondPlek() : vfKop() || vsMondPlek(), [x, h] = s.doel(m), dx = (x - m.x) * m.kant, dy = h === null ? 0 : (m.h - h) * nowScale();
+  const m = s.van !== undefined ? vfKopVan(s.van) : s.mond ? vsMondPlek() : vfKop() || vsMondPlek(); if (!m) return;   // van een teamgenoot: zijn fakkel, zolang we die zien
+  const [x, h] = s.doel(m), dx = (x - m.x) * m.kant, dy = h === null ? 0 : (m.h - h) * nowScale();
+  s.doel2 = [Math.round(x), h === null ? null : Math.round(h)];
   s.x = m.x; s.h = m.h; s.kant = m.kant; s.hoek = Math.atan2(dy, Math.max(dx, 0)); s.lang = Math.max(0.5 * islotA(), Math.hypot(Math.max(dx, 0), dy));
 }
 function vfStap(dt){
   const V = VF.straal;
   for (let i = vfStralen.length - 1; i >= 0; i--){
     const s = vfStralen[i];
-    if (s.los < 0 && s.x !== undefined && (s.t >= s.eind || !s.kan())) s.los = 0;
+    if (s.los < 0 && (s.x !== undefined || s.van !== undefined) && (s.t >= s.eind || !s.kan())) s.los = 0;
     if (s.los < 0) vfRicht(s); else s.los += dt;
     s.t += dt;
     if (s.los * VF.fps * V.doof >= V.n - V.brand) vfStralen.splice(i, 1);
@@ -56317,7 +56447,7 @@ function buitBijlKans(){
   return buitKans('bijl', BUIT.bijl) && buitStokIemand();
 }
 // alleen een bijl als iemand hem kan dragen, anders raakt de kist nooit leeg
-function buitStokIemand(){ return mpCoopAan() ? pvp.spelers.some(p => pvp.wapen[p] === 'stok') && !mpVuur() : stokAan(); }
+function buitStokIemand(){ return mpCoopAan() ? pvp.spelers.some(p => mpStokVechter(p)) : stokAan(); }
 // leven er nog vijanden? Dan blijft de baaskist dicht
 function buitVijandenLeven(){
   if (mpCoopAan() && typeof mpcLevend === 'function') return mpcLevend().n > 0;
@@ -56374,7 +56504,7 @@ function buitNaam(x){ return x.s === 'item' ? ISLOT.info[x.k].naam : x.s === 'ka
 function buitIcoon(x){ return x.s === 'item' ? ISLOT.info[x.k].img : x.s === 'kalebas' ? HPPOTION_SRC : x.s === 'bijl' ? BUIT.bijlIcoon : x.s === 'tas' ? TASSEN[x.v].img : x.s === 'ward' ? SHANI_AM.item[x.v].img : BUIT.briefSrc; }
 // mag deze speler (p, of ik) dit vak pakken? De bijl alleen met de stokken
 // een tas alleen wie die of een grotere nog niet heeft; dat weet alleen de speler zelf, dus de host laat een gast toe (die keek al)
-function buitMag(x, p){ return !x.weg && (x.s !== 'bijl' || (mpCoopAan() ? pvp.wapen[p] === 'stok' && !mpVuur() : stokAan()))
+function buitMag(x, p){ return !x.weg && (x.s !== 'bijl' || (mpCoopAan() ? mpStokVechter(p) : stokAan()))
   && (x.s !== 'tas' || (pvp && p !== pvp.mij) || tasKanVinden(x.v)); }   // een amulet mag altijd: past het niet, dan zegt buitPak het, of in Co-op ligt het bij je voeten (wardKrijg)
 // hoeveel plekken in de tas dit vak eerst vrij wil: een ding van Kivuli een. Een kalebas mag altijd: wat niet past valt
 // voor de kist op de grond (losKalebasVal)
@@ -56615,7 +56745,7 @@ function losTasNiet(t){
   return tasKanVinden(d.tas) ? null : (tasHoogste() > d.tas ? 'You carry a bigger bag' : 'You already carry a ' + TASSEN[d.tas].naam) + '. Leave it for a teammate.';
 }
 function losTasKan(t){ return !losTasNiet(t); }   // kan ik dit pakken
-function buitStokMij(){ return mpCoopAan() ? pvp.wapen[pvp.mij] === 'stok' && !mpVuur() : stokAan(); }
+function buitStokMij(){ return mpCoopAan() ? mpStokVechter(pvp.mij) : stokAan(); }
 // wat er het dichtst bij mij ligt; kan: alleen wat ik kan pakken
 function losTasBij(kan){
   let best = null;
@@ -56728,7 +56858,7 @@ function lrolHeb(soort){ if (soort === 'ward') return wardAlle().length > 0; con
 function lrolHeeft(p, soort){ if (p === pvp.mij) return lrolHeb(soort); const H = pvp.coop.lrolHeb; return !!(H && H[p] && H[p][soort]); }   // van een gast wat hij meldde (tasHebStap)
 // wie er mag rollen: wie het nog niet heeft, of iedereen als iedereen het al heeft. Veteran's Axe is alleen voor de stokken
 function lrolWie(w){
-  const kan = pvp.spelers.filter(p => !w.bijl || pvp.wapen[p] === 'stok'), zonder = kan.filter(p => !lrolHeeft(p, lrolSoort(w)));
+  const kan = pvp.spelers.filter(p => !w.bijl || mpStokVechter(p)), zonder = kan.filter(p => !lrolHeeft(p, lrolSoort(w)));
   return zonder.length ? zonder : kan;
 }
 // bij de host: begin een rol om w, gevonden op (x, h) door speler van. false: er valt niets te rollen, geef het gewoon
@@ -56807,7 +56937,7 @@ function lrolToon(){
       d.querySelector('b').textContent = R.w.ward ? wardNaam(R.w.ward) : "Veteran's Axe";
       d.querySelector('small').textContent = R.uit ? (R.win == null ? 'Everyone passed. It is on the ground.' : R.win === mij ? 'You won it!' : mpSpelerNoem(R.win, false) + ' won it.')
         : R.r.includes(mij) ? (R.w.ward ? 'Bibi Shani can wake it.' : 'Duka can turn it into Kovu.')
-        : R.w.bijl && pvp.wapen[mij] !== 'stok' ? 'Only a stick fighter can carry it.' : 'You already have one: your team rolls first.';
+        : R.w.bijl && !mpStokVechter(mij) ? 'Only a stick fighter can carry it.' : 'You already have one: your team rolls first.';
       const wie = d.querySelector('.lrolwie');
       for (const p of pvp.spelers){
         const r = document.createElement('span'), mag2 = R.r.includes(p), k = R.k[p];
@@ -62961,7 +63091,7 @@ function neerBeeld(){
 // een frame uit de val (ook dat van een teamgenoot, op zijn pad): dan ligt hij al, en draait mpcLig hem niet om
 function neerIs(im){
   const s = typeof im === 'string' ? im : im && im.src;
-  return typeof s === 'string' && /beweging\/neer\/neer_\d+\.png(?:[?#]|$)/.test(s);
+  return typeof s === 'string' && (s.startsWith('vuur|neer|') || /beweging\/neer\/neer_\d+\.png(?:[?#]|$)/.test(s));
 }
 // een frame van Mkuki zelf (niet via de skin): het eigen frame kleurt om met zijn zonekaart (broekBeeld)
 const neerMkCache = new WeakMap();
@@ -64969,8 +65099,9 @@ function warmBouw(){
   // met de stokken (de stoktribe, de stoklevels) ook alle stokframes: die zaten er niet in, dus de eerste slag,
   // blok, counter of grondklap bakte zijn schaduw midden in het gevecht, een frame per keer (stokLaad, STOK.sets)
   if (stokBank && level && level.stokken) for (const set in stokBank) amFrames.push(...stokBank[set]);
-  if (vuurAan()) rij.push(...vfWarm());            // en de vellen van zijn vlammen alvast uitpakken (VF)
+  if (vuurAan() || vsMee() && va && va.data && vaBinnen()) rij.push(...vfWarm());            // en de vellen van zijn vlammen alvast uitpakken (VF)
   if (vuurAan()) amFrames.push(...vaAlle());       // de vuurspuwer: zijn beelden samenstellen en hun schaduw bakken (VA)
+  rij.push(...vaAnderWarm(sKleur, O));             // en die van een vuurspuwer in het team
   for (const img of new Set(amFrames)){
     if (!img) continue;
     rij.push(() => {
@@ -92758,7 +92889,7 @@ function hsSleutel(t){ return String(t || '').toLowerCase().replace(/\s+/g, ' ')
 function hsWapens(){
   if (!pvp || !pvp.spelers) return '';
   const eigen = q => q === pvp.mij && !(pvp.naam && pvp.naam[q]) && tlogRol() === 'tester' && tlogLees(TLOG.naamKey);
-  return pvp.spelers.map(q => ({ n: eigen(q) || mpSpelerNoem(q) || '?', w: q === pvp.mij && mpVuur() ? 'mwenge' : pvp.wapen && pvp.wapen[q] === 'stok' ? 'bhubesi' : 'mkuki' }))
+  return pvp.spelers.map(q => ({ n: eigen(q) || mpSpelerNoem(q) || '?', w: mpVuurVan(q) ? 'mwenge' : pvp.wapen && pvp.wapen[q] === 'stok' ? 'bhubesi' : 'mkuki' }))
     .sort((a, b) => a.n.toLowerCase().localeCompare(b.n.toLowerCase())).map(x => x.w).join(' + ');
 }
 // de naam op een scorebord: solo met het wapen erachter, "Tom (Mkuki)" of "Tom (Bhubesi)" (een oude regel heeft geen wapen)
@@ -92822,7 +92953,7 @@ function hsVoorVraag(){ HS.voor = null; HS.perMapVoor = null; if (tlogAan()) hsV
 // apparaat (lokaal, mpcEindSleutel) met "on this device" erbij, zodat altijd duidelijk is welke het is
 function hsEindToon(e, lokaal, hoog, rec){
   const regel = (t, k) => { hoog.textContent = t; hoog.className = k; };
-  if (mpVuur()){ regel('Games with the torch do not count for the high scores', 'best'); rec.remove(); return; }
+  if (mpVuurPotje()){ regel('Games with the torch do not count for the high scores', 'best'); rec.remove(); return; }
   const opApparaat = () => { mpcHighRegel(regel, e.score, lokaal, 'High score on this device'); if (e.score <= lokaal) hoog.textContent += ' (this device)'; rec.remove(); };
   if (!tlogAan()){ opApparaat(); return; }
   const team = hsTeam(), map = hsKaart();
@@ -102383,7 +102514,7 @@ const pvpNu = () => performance.now() / 1000;
 // de vijandstand bevestigd heeft (vAk). Een gast heeft er een, naar de host (slot 0). Elk bericht draagt het slot van wie
 // het maakte (`p`); de host zet het zelf op wat binnenkomt (een gast kan niet voor een ander spreken) en stuurt wat de
 // andere gasten ook moeten weten door (MP_DOOR), en een bericht voor een gast (`naar`) alleen naar die. Zie notities/pvp.md.
-const MP_DOOR = new Set(['s', 'ls', 'broek', 'huid', 'wapen', 'naam', 'titel', 'bom', 'bomy', 'rek', 'symPak', 'zh', 'bn', 'wkklaar', 'rematch', 'gk', 'blokK', 'kivpraat', 'kivweg', 'shaniweg', 'shanivoorraad', 'isl', 'islm', 'isls', 'ah', 'wk', 'kivklaar', 'shvK', 'tkalPak', 'lkal', 'lkalPak', 'ltas', 'ltasPak', 'sham', 'shamKeus', 'shamStop', 'shamSkip']);
+const MP_DOOR = new Set(['s', 'ls', 'broek', 'huid', 'wapen', 'naam', 'titel', 'bom', 'bomy', 'rek', 'symPak', 'zh', 'bn', 'wkklaar', 'rematch', 'gk', 'blokK', 'kivpraat', 'kivweg', 'shaniweg', 'shanivoorraad', 'isl', 'islm', 'isls', 'ah', 'wk', 'kivklaar', 'shvK', 'vk', 'vp', 'tkalPak', 'lkal', 'lkalPak', 'ltas', 'ltasPak', 'sham', 'shamKeus', 'shamStop', 'shamSkip']);
 function pvpGasten(){ return pvp ? Object.keys(pvp.peers).map(Number).filter(p => p !== 0) : []; }
 function pvpRelay(){ return !!pvp && Object.values(pvp.peers).some(pe => pe.conn.relay); }
 function pvpPeerNieuw(conn, p){
@@ -103044,7 +103175,7 @@ function mpLobbyOpen(){
   mpBroekPas();                                     // met de speer een outfit van Mkuki, met de stokken een broek
   pvpZend({ t: 'broek', id: pvp.broek[pvp.mij] });
   pvp.huid[pvp.mij] = huidEigen(); pvpZend({ t: 'huid', id: pvp.huid[pvp.mij] });
-  pvpZend({ t: 'wapen', w: pvp.wapen[pvp.mij] });
+  pvpZend(mpWapenBericht(pvp.mij));
   pvp.naam[pvp.mij] = mpNaamEigen(); pvpZend({ t: 'naam', n: pvp.naam[pvp.mij] });
   pvp.titel[pvp.mij] = mpTitelEigen(); pvpZend({ t: 'titel', n: pvp.titel[pvp.mij] || '' }); mpTitelIkToon();
   bomLijst()[pvp.mij] = bomAan(); pvpZend({ t: 'bom', aan: bomAan() ? 1 : 0 }); bomVinkToon();
@@ -103770,7 +103901,7 @@ let mpTeamSleutel = '';
 function mpTeamToon(){
   if (!pvp || pvp.mij == null) return;
   const doos = pvpEl('mpteam');
-  const rij = pvp.spelers.map(p => ({ p, ik: p === pvp.mij, naam: pvp.naam[p] || '', titel: pvp.titel[p] || '', broek: pvp.broek[p] || 'homefinder', wapen: pvp.wapen[p] || 'speer',
+  const rij = pvp.spelers.map(p => ({ p, ik: p === pvp.mij, naam: pvp.naam[p] || '', titel: pvp.titel[p] || '', broek: pvp.broek[p] || 'homefinder', wapen: mpVuurVan(p) ? 'vuur' : pvp.wapen[p] || 'speer',
                                       host: p === 0, klaar: p !== 0 && !!pvp.klaarVan[p] }));
   // je eigen kaart is het grote vak links (mpamir), met onderaan Host, Ready of Not ready; hier alleen de anderen,
   // en zolang er plek is een lege kaart met de code
@@ -103795,7 +103926,7 @@ function mpTeamToon(){
     const nm = document.createElement('b'); nm.textContent = (r.naam || mpBroekNaam(r.broek) || 'Player ' + (r.p + 1)) + (r.ik ? ' (you)' : '');
     const ti = document.createElement('small'); ti.className = 'mptitel'; ti.textContent = r.titel;
     const br = document.createElement('span'), stip = document.createElement('i');
-    br.append(stip, mpBroekNaam(r.broek) + ' \u00b7 ' + (r.wapen === 'stok' ? 'Sticks' : 'Spear'));
+    br.append(stip, mpBroekNaam(r.broek) + ' \u00b7 ' + (r.wapen === 'vuur' ? 'Torch' : r.wapen === 'stok' ? 'Sticks' : 'Spear'));
     const st = document.createElement('em');
     st.textContent = r.host ? 'Host' : r.klaar ? 'Ready' : 'Not ready';
     k.append(cv, nm, ti, br, st); doos.append(k);
@@ -103822,6 +103953,7 @@ function mpTeamTeken(now){
     const oud = pvp.teamOud && pvp.teamOud[p], f = oud ? Math.min(1, (now - oud.t0) / 1000 / BROEK_VB.over) : 1;
     g.clearRect(0, 0, cv.width, cv.height);
     const kr = bomLijst()[p] ? BOMMER.krimp : 1;   // plek boven zijn hoofd voor de Rosa Jihad Bomber (BOMMER)
+    if (mpVuurVan(p)){ mpVuurTeken(g, cv, now + p * 700, vaOutfitVan(p), fl); if (pvp.teamOud) pvp.teamOud[p] = null; continue; }   // de vuurspuwer in zijn eigen beelden
     if (f < 1){ const [im, st] = beeld(oud.wapen); if (imgReady(im)) mpAmirTeken(g, cv, im, st, oud.broek, 1, fl, kr); }   // de oude vol, de nieuwe komt erover
     else if (oud) pvp.teamOud[p] = null;
     const [im, st] = beeld(pvp.wapen[p]);
@@ -103911,7 +104043,7 @@ function mpNaamTeken(p, sx, y, scale, a){
 // DOWN of, als hij zelf terugkomt (rz), REVIVING, en de iconen van Silver Pride en de veren als hij die bij zich heeft
 // (zc en bc in de stand). Het DOM wordt alleen aangeraakt als er iets veranderde (de sleutel per kaartje); het portret
 // wordt een paar keer per seconde opnieuw gebakken, zodat een outfit die nog laadt vanzelf goed komt.
-const MP_TK = { maat: 92, kop: [0.32, 0.053, 0.42], kopStok: [0.32, 0.053, 0.42], bak: 0.4 };   // portret in px (2x); het hoofd: x, y en de breedte als deel van de breedte van het vak van mpAmirVak (y vanaf 2% van zijn hoogte)
+const MP_TK = { maat: 92, kop: [0.32, 0.053, 0.42], kopStok: [0.32, 0.053, 0.42], kopVuur: [168, 72, 92], bak: 0.4 };   // portret in px (2x); het hoofd: x, y en de breedte als deel van de breedte van het vak van mpAmirVak (y vanaf 2% van zijn hoogte)
 const mpTkKaart = {};
 let mpTkLijst = '', mpTkBakT = 0;
 function mpTkStap(){
@@ -104060,6 +104192,12 @@ function mpTkRaidPortret(cv, q, stand){
 }
 // het hoofd van een teamgenoot op zijn doekje: zijn idle (met de speer) of het staande stokframe, in zijn outfit
 function mpTkPortret(cv, p, broek){
+  if (mpVuurVan(p) && va && va.data && vaBinnen()){   // de vuurspuwer: uit zijn eigen beelden
+    const g = cv.getContext('2d'), [x, y, w] = MP_TK.kopVuur;
+    g.clearRect(0, 0, cv.width, cv.height); g.save(); g.translate(cv.width, 0); g.scale(-1, 1);
+    g.drawImage(vaDoek('rust', 0, vaOutfitVan(p)), x, y, w, w, 0, 0, cv.width, cv.height); g.restore();
+    return true;
+  }
   const stok = pvp.wapen[p] === 'stok' && typeof stokBank !== 'undefined' && stokBank && imgReady(stokBank.staan[0]);
   const img = stok ? stokBank.staan[0] : broekVbBeelden && broekVbBeelden[0];
   if (!imgReady(img)) return false;
@@ -104087,22 +104225,28 @@ function mpWapenEigen(){
 function mpWapenZet(w){
   if (!pvp || pvp.fase !== 'lobby' || pvp.mij == null) return;
   if (w === 'vuur' ? !mpVuurMag() : w !== 'speer' && w !== 'stok') return;
-  if (pvp.solo) try { if (w === 'vuur') localStorage.setItem('amir.mpvuur', '1'); else localStorage.removeItem('amir.mpvuur'); } catch (e){}
+  try { if (w === 'vuur') localStorage.setItem('amir.mpvuur', '1'); else localStorage.removeItem('amir.mpvuur'); } catch (e){}
   if (w === 'vuur'){ mpVuurPas(); return; }          // amir.mpwapen blijft staan: je gewone wapen voor de andere modi
   pvp.vuur = false; pvpEl('start').classList.remove('vuur');
   pvp.wapen[pvp.mij] = w;
   try { localStorage.setItem('amir.mpwapen', w); } catch (e){}
   if (w === 'stok') stokLaad();                    // voor het voorbeeld naast de lobby, en het potje
-  pvpZend({ t: 'wapen', w });
+  pvpZend(mpWapenBericht(pvp.mij));
   mpBroekPas();                                    // de speer is Mkuki met een outfit, de stokken het oude tenue met een broek
   mpWapenToon();
 }
-// ---- de vuurspuwer (Mwenge 10) in City Survival: alleen de designer, alleen solo ----
+// ---- de vuurspuwer (Mwenge 10) in Co-op en solo Survival ----
 // De derde keuze naast Spear en Sticks, bewaard als amir.mpvuur. Hij speelt op de stokken (pvp.wapen blijft 'stok'), met
-// pvp.vuur erbij: mpWapenLevel zet dan het veld vuur van Mwenge 10 in het level. In de Co-op episode, Co-op en het Duel val
-// je terug op je gewone wapen. Een potje met hem telt niet voor de highscores. Zie notities/vuurspuwer.md.
+// pvp.vuur erbij: mpWapenLevel zet dan het veld vuur van Mwenge 10 in het level. Van de anderen staat het in pvp.vuurVan (vu in
+// het bericht 'wapen'). In het Duel val je terug op je gewone wapen. Een potje met een vuurspuwer in het team telt voor niemand
+// voor de highscores. Hoe zijn vuur bij de anderen komt: vsMee, vsTref en vsKoolVan. Zie notities/vuurspuwer.md.
 function mpVuur(){ return !!(pvp && pvp.vuur); }
-function mpVuurMag(){ return !!(pvp && pvp.solo && pvp.inst && pvp.inst.modus === 'coop' && tlogRol() === 'designer'); }
+function mpVuurVan(p){ return !!pvp && (p === pvp.mij ? !!pvp.vuur : !!(pvp.vuurVan && pvp.vuurVan[p])); }
+function mpVuurIemand(){ return !!pvp && pvp.spelers.some(p => mpVuurVan(p)); }
+function mpVuurPotje(){ return !!(pvp && pvp.coop && pvp.coop.vuur) || mpVuurIemand(); }   // ook als hij intussen weg is
+function mpStokVechter(p){ return !!pvp && pvp.wapen[p] === 'stok' && !mpVuurVan(p); }       // de vuurspuwer telt voor de buit niet als stokvechter
+function mpWapenBericht(p){ return { t: 'wapen', w: pvp.wapen[p], vu: mpVuurVan(p) ? 1 : undefined }; }
+function mpVuurMag(){ return !!(pvp && pvp.inst && (pvp.inst.modus === 'coop' || pvp.inst.modus === 'ep')); }
 function mpVuurPas(){                                // bij elke wijziging in de lobby: mag hij hier, en is hij gekozen
   const mag = mpVuurMag(), lob = pvpEl('start');
   let wil = false; try { wil = localStorage.getItem('amir.mpvuur') === '1'; } catch (e){}
@@ -104113,24 +104257,27 @@ function mpVuurPas(){                                // bij elke wijziging in de
   pvp.vuur = aan; pvp.wapen[pvp.mij] = aan ? 'stok' : mpWapenEigen();
   if (pvp.wapen[pvp.mij] === 'stok') stokLaad();
   if (aan && pp.open) ppWinDicht();                  // de Wardrobe kent zijn outfits niet
+  pvpZend(mpWapenBericht(pvp.mij));
   mpBroekPas(); mpBroekToon(); mpWapenToon();
 }
 // het voorbeeld naast de lobby: ontspannen staan (de set rust), met de vlam op zijn fakkel
-function mpVuurTeken(g, cv, now){
+function mpVuurTeken(g, cv, now, kl = vaOutfitNu(), spiegel = false){   // kl en spiegel: op het kaartje van een teamgenoot
   if (!va || !va.data || !vaBinnen()) return;
   const J = va.data, S = J.sets.rust, f = vaFrame(S, now / 1000), e = S.b[f], k = cv.height / 310, V = VF.vlam;
-  g.save(); g.translate(cv.width / 2 - 224 * k, cv.height - 352 * k); g.scale(k, k);   // 224 en 350: het anker en de grond van zijn doek
-  g.drawImage(vaDoek('rust', f), 0, 0);
+  g.save(); if (spiegel){ g.translate(cv.width, 0); g.scale(-1, 1); }
+  g.translate(cv.width / 2 - 224 * k, cv.height - 352 * k); g.scale(k, k);   // 224 en 350: het anker en de grond van zijn doek
+  g.drawImage(vaDoek('rust', f, kl), 0, 0);
   if (e.f && vfKan('vlam')){
     const [x, y] = vlKopVan(e), q = V.hoog / V.lijf, i = Math.floor(now / 1000 * VF.fps) % V.n;
     g.drawImage(va.vf.vlam, i % V.kol * V.b, Math.floor(i / V.kol) * V.h, V.b, V.h, x - V.x * q, y + V.zak - V.y * q, V.b * q, V.h * q);
   }
   g.restore();
 }
-function mpWapenAnder(p, w){
+function mpWapenAnder(p, w, vu){                     // vu: hij is de vuurspuwer
   if (!pvp || p == null || p === pvp.mij || (w !== 'speer' && w !== 'stok')) return;
-  if (pvp.wapen[p] && pvp.wapen[p] !== w) mpTeamWissel(p, null, pvp.wapen[p]);
-  pvp.wapen[p] = w;
+  if (pvp.wapen[p] && (pvp.wapen[p] !== w || mpVuurVan(p) !== !!vu)) mpTeamWissel(p, null, pvp.wapen[p]);
+  pvp.wapen[p] = w; (pvp.vuurVan || (pvp.vuurVan = {}))[p] = !!vu;
+  if (vu) vaLaad();
   if (w === 'stok') stokLaad();                    // zijn kaartje in de lobby staat dan in het stokframe
   mpWapenToon();
 }
@@ -104191,7 +104338,7 @@ function pvpGastErbij(conn){
   (pvp.tokens || (pvp.tokens = {}))[p] = tok;       // waarmee hij na een refresh terugkomt (MP_TERUG)
   pvpStuur(pvp.peers[p], { t: 'welkom', mij: p, p: 0, tok, code: pvpHostCode });
   for (const q of pvp.spelers) if (q !== p && pvp.broek[q]){ pvpStuur(pvp.peers[p], { t: 'broek', id: pvp.broek[q], p: q }); pvpStuur(pvp.peers[p], { t: 'huid', id: pvp.huid[q] || null, p: q }); }
-  for (const q of pvp.spelers) if (q !== p && pvp.wapen[q]) pvpStuur(pvp.peers[p], { t: 'wapen', w: pvp.wapen[q], p: q });
+  for (const q of pvp.spelers) if (q !== p && pvp.wapen[q]) pvpStuur(pvp.peers[p], { ...mpWapenBericht(q), p: q });
   for (const q of pvp.spelers) if (q !== p && pvp.naam[q]) pvpStuur(pvp.peers[p], { t: 'naam', n: pvp.naam[q], p: q });
   for (const q of pvp.spelers) if (q !== p && pvp.titel[q]) pvpStuur(pvp.peers[p], { t: 'titel', n: pvp.titel[q], p: q });
   for (const q of pvp.spelers) if (q !== p && bomLijst()[q]) pvpStuur(pvp.peers[p], { t: 'bom', aan: 1, p: q });
@@ -104202,7 +104349,7 @@ function pvpGastWeg(p, t){
   if (!pvp || !pvp.host || !pvp.peers[p]) return;
   const pe = pvp.peers[p], naam = mpSpelerNoem(p) || 'A player';
   if (pvp.coop && pvp.fase === 'coop' && pvp.tokens && pvp.tokens[p])   // Co-op: zijn plek blijft vrij tot hij terugkomt (MP_TERUG)
-    (pvp.terugPlek || (pvp.terugPlek = {}))[pvp.tokens[p]] = { broek: pvp.broek[p], huid: pvp.huid[p], naam: pvp.naam[p], titel: pvp.titel[p], wapen: pvp.wapen[p] };
+    (pvp.terugPlek || (pvp.terugPlek = {}))[pvp.tokens[p]] = { broek: pvp.broek[p], huid: pvp.huid[p], naam: pvp.naam[p], titel: pvp.titel[p], wapen: pvp.wapen[p], vu: mpVuurVan(p) };
   delete pvp.peers[p]; delete pvp.anders[p]; delete pvp.nets[p]; delete pvp.klaarVan[p];
   if (pe.snelDc) try { pe.snelDc.close(); } catch (e){}
   try { pe.conn.close(); } catch (e){}
@@ -104290,7 +104437,7 @@ function mpTerugAan(conn, tok){
   const plek = pvp.terugPlek && pvp.terugPlek[tok];
   let oud;
   if (pvp.peers[p]){                                 // de refresh is nog niet gemerkt: de oude lijn stil weg
-    oud = { broek: pvp.broek[p], huid: pvp.huid[p], naam: pvp.naam[p], titel: pvp.titel[p], wapen: pvp.wapen[p] };
+    oud = { broek: pvp.broek[p], huid: pvp.huid[p], naam: pvp.naam[p], titel: pvp.titel[p], wapen: pvp.wapen[p], vu: mpVuurVan(p) };
     const pe = pvp.peers[p];
     delete pvp.peers[p]; delete pvp.anders[p]; delete pvp.nets[p];
     if (pe.snelDc) try { pe.snelDc.close(); } catch (e){}
@@ -104300,17 +104447,17 @@ function mpTerugAan(conn, tok){
   if (pvp.terugPlek) delete pvp.terugPlek[tok];
   const pe = pvpPeerNieuw(conn, p);
   if (!pvp.spelers.includes(p)) pvp.spelers = pvp.spelers.concat(p).sort((a, b) => a - b);
-  pvp.broek[p] = oud.broek; pvp.huid[p] = oud.huid || null; pvp.naam[p] = oud.naam; pvp.titel[p] = oud.titel || null; if (oud.wapen) pvp.wapen[p] = oud.wapen; pvp.rematch[p] = false; pvp.klaarVan[p] = false;
+  pvp.broek[p] = oud.broek; pvp.huid[p] = oud.huid || null; pvp.naam[p] = oud.naam; pvp.titel[p] = oud.titel || null; if (oud.wapen) pvp.wapen[p] = oud.wapen; (pvp.vuurVan || (pvp.vuurVan = {}))[p] = !!oud.vu; pvp.rematch[p] = false; pvp.klaarVan[p] = false;
   pvpStuur(pe, { t: 'welkom', mij: p, p: 0, tok, code: pvpHostCode, terug: 1 });
   for (const q of pvp.spelers) if (q !== p && pvp.broek[q]){ pvpStuur(pe, { t: 'broek', id: pvp.broek[q], p: q }); pvpStuur(pe, { t: 'huid', id: pvp.huid[q] || null, p: q }); }
-  for (const q of pvp.spelers) if (q !== p && pvp.wapen[q]) pvpStuur(pe, { t: 'wapen', w: pvp.wapen[q], p: q });
+  for (const q of pvp.spelers) if (q !== p && pvp.wapen[q]) pvpStuur(pe, { ...mpWapenBericht(q), p: q });
   for (const q of pvp.spelers) if (q !== p && pvp.naam[q]) pvpStuur(pe, { t: 'naam', n: pvp.naam[q], p: q });
   for (const q of pvp.spelers) if (q !== p && pvp.titel[q]) pvpStuur(pe, { t: 'titel', n: pvp.titel[q], p: q });
   for (const q of pvp.spelers) if (q !== p && bomLijst()[q]) pvpStuur(pe, { t: 'bom', aan: 1, p: q });
-  for (const q of pvpGasten()) if (q !== p) pvpStuur(pvp.peers[q], { t: 'terugIn', wie: p, spelers: pvp.spelers, broek: oud.broek, wapen: oud.wapen, naam: oud.naam, titel: oud.titel || '', p: 0 });
+  for (const q of pvpGasten()) if (q !== p) pvpStuur(pvp.peers[q], { t: 'terugIn', wie: p, spelers: pvp.spelers, broek: oud.broek, wapen: oud.wapen, vu: oud.vu ? 1 : undefined, naam: oud.naam, titel: oud.titel || '', p: 0 });
   const C = pvp.coop;
   pvpStuur(pe, { t: 'herin', p: 0, regels: pvp.regels, spelers: pvp.spelers, run: pvp.run || null, i: C.ep ? C.ep.i : undefined,
-                 w: pvp.wapen[p] || null, br: pvp.broek[p] || null,   // zijn wapen en outfit uit de lobby: zonder speelde een stokspeler na een refresh met de speer
+                 w: pvp.wapen[p] || null, vu: oud.vu ? 1 : undefined, br: pvp.broek[p] || null,   // zijn wapen en outfit uit de lobby: zonder speelde een stokspeler na een refresh met de speer
                  r: C.ronde, s: C.score, k: C.kills, f: C.fase, v: mpcVersieNu, ws: mpcWachtWakker ? 1 : 0, kvEp: C.kivEp || null, pat: C.patTot ? [C.patVan, C.patTot] : null,
                  wk: C.inWinkel ? { g: !!C.winkelGeheim, kv: C.winkelKiv || null } : null });
   flashHint((mpSpelerNoem(p) || 'Your teammate') + ' is back', 3000);
@@ -104322,7 +104469,7 @@ function mpTerugIn(m){
   if (pvp.host) return;
   if (Array.isArray(m.spelers)) pvp.spelers = m.spelers.slice();
   if (m.broek) mpBroekAnder(m.wie, m.broek);
-  if (m.wapen) mpWapenAnder(m.wie, m.wapen);
+  if (m.wapen) mpWapenAnder(m.wie, m.wapen, m.vu);
   if (m.naam) mpNaamAnder(m.wie, m.naam);
   mpTitelAnder(m.wie, m.titel);
   if (pvp.coop) flashHint((mpSpelerNoem(m.wie) || 'Your teammate') + ' is back', 3000);
@@ -104334,7 +104481,7 @@ function mpTerugStart(m){
   pvp.regels = m.regels; pvp.run = m.run || null;
   // het wapen en de outfit zoals de host ze kent (de keuze uit de lobby): de lobby gaat bij terugkomen niet open, dus
   // mpLobbyOpen zette ze niet, en mpWapenLevel hieronder (in mpCoopStart) leest het wapen
-  if (m.w === 'stok' || m.w === 'speer'){ pvp.wapen[pvp.mij] = m.w; if (m.w === 'stok') stokLaad(); }
+  if (m.w === 'stok' || m.w === 'speer'){ pvp.wapen[pvp.mij] = m.w; pvp.vuur = !!m.vu; if (m.w === 'stok') stokLaad(); if (m.vu) vaLaad(); }
   if (typeof m.br === 'string' && mpBroekLijst().some(b => b.id === m.br)) pvp.broek[pvp.mij] = m.br;
   mpLobbyDicht();
   pvp.fase = 'coop';
@@ -104573,7 +104720,7 @@ function pvpOntvang(m){
   } else if (m.t === 'huid'){                          // de huidtint van een ander (HUID)
     if (pvp.huid && m.p != null && m.p !== pvp.mij){ pvp.huid[m.p] = HUID.tinten.some(t => t.id === m.id) ? m.id : null; mpTeamToon(); }
   } else if (m.t === 'wapen'){
-    mpWapenAnder(m.p, m.w);
+    mpWapenAnder(m.p, m.w, m.vu);
   } else if (m.t === 'klaar'){
     if (!pvp.host) return;
     pvp.klaarVan[m.p] = !!m.aan; mpKnoppen();
@@ -104839,12 +104986,12 @@ function pvpBron(img){
 }
 // vlak voor Amirs lijf getekend wordt: wat de ander nodig heeft om hem net zo te tekenen, in sprite-eenheden vanaf zijn voeten
 function pvpVang(img, x, y, w, h, fl, pcx, voet, scale){
-  const im = img === rigMkCv && rigMkStand ? 'rig|' + rigMkStand : pvpBron(img);   // de mik-rig: de stand, de ander tekent hem zelf
+  const im = img === rigMkCv && rigMkStand ? 'rig|' + rigMkStand : img && img._vaNaam || pvpBron(img);   // de mik-rig en de vuurspuwer (VA): de stand, de ander tekent hem zelf
   pvp.mijnGezien = performance.now();               // het vangnet (mpcSlagWacht): Amir werd dit beeld getekend
   pvp.mijnBron = !!im;
   if (!im) return;                                   // een gebakken doek zonder bron: het vorige beeld blijft staan
   pvp.mijnT = performance.now();
-  pvp.mijn = { im, dx: (x - pcx) / scale, dy: (y - voet) / scale, dw: w / scale, dh: h / scale, fl: fl ? 1 : 0, a: +ctx.globalAlpha.toFixed(2) };
+  pvp.mijn = { im, dx: (x - pcx) / scale, dy: (y - voet) / scale, dw: w / scale, dh: h / scale, fl: fl ? 1 : 0, a: +ctx.globalAlpha.toFixed(2), ...(img._vaNaam ? vaZend() : null) };
 }
 // elk beeld (in de spelstap, met echte tijd): de stand doorsturen, de andere Amir laten bijschuiven, de dood melden
 function pvpStap(rdt){
@@ -104908,6 +105055,7 @@ function pvpRugTeken(g, sx, voet, scale){
   finally { ctx.restore(); gifBron.lijst.length = n0; ardhiBloomVan = null; }
 }
 function pvpBeeld(src){
+  if (typeof src === 'string' && src.startsWith('vuur|')) return null;   // de vuurspuwer: geen plaatje op schijf (vaVan)
   let im = pvp.beelden[src];
   if (!im && neerIs(src)){                            // de val van de ander (NEER): hetzelfde plaatje als de eigen val, zodat
     // wat vooraf gekleurd is (mkNeerTaak) ook in het spel klopt. Op het pad zonder klein/: speelt de ander met de andere set
@@ -105000,7 +105148,7 @@ function pvpSchaduwen(groundY, scale, cx){
     if (a <= 0.01) continue;
     ctx.save(); ctx.globalAlpha *= a;
     const rig = typeof g.im === 'string' && g.im.startsWith('rig|');
-    const im = rig ? null : pvpBeeld(g.im);
+    const vuur = vaVan(g.im), im = rig ? null : vuur ? vaVorm(vuur.set, vuur.f) : pvpBeeld(g.im);
     if (drukAmirSober() || !im){
       drukEllips(sx, shY, CHAR_H * scale * DRUKTE.amirHalf, DRUKTE.amirAlfa * Math.max(0, 1 - hoog / AMIR_SCHADUW.weg));
     } else {
@@ -105029,8 +105177,9 @@ function pvpTekenEen(p, g, groundY, scale, cx, pbox, hitBy){
   const sx = cx + (g.x - world), voet = groundY - g.h * scale;
   const rigS = typeof g.im === 'string' && g.im.startsWith('rig|') ? g.im.split('|') : null;   // hij mikt met de rig (rigMkBeeld)
   const rigSp = rigS ? { s: typeof g.sp === 'string' && SPEER_SOORTEN[g.sp] ? g.sp : null, w: +g.vw || 0, g: g.gi > 0 ? 1 : 0 } : null;
-  let im = rigS ? pvpRigBeeld(p, rigS, rigSp) : g.im && pvpBeeld(g.im);
-  if (im && !rigS) im = stokAnderBeeld(p, g.im, im);   // zijn gekochte stok nog niet in zijn outfit: het gewone stokframe
+  const vuur = vaVan(g.im), vlam = vuur ? vaVlamVan(vuur, g) : null;   // de vuurspuwer: zijn eigen beelden in zijn outfit, met zijn vlam (VA)
+  let im = rigS ? pvpRigBeeld(p, rigS, rigSp) : vuur ? vaDoek(vuur.set, vuur.f, vaOutfitVan(p)) : g.im && pvpBeeld(g.im);
+  if (im && !rigS && !vuur) im = stokAnderBeeld(p, g.im, im);   // zijn gekochte stok nog niet in zijn outfit: het gewone stokframe
   const zhWacht = pvp.coop && g.d && zhLijst.some(z => z.voor === p && z.op);   // Silver Pride: al uit het hart, zijn stand komt nog
   if (im && !zhWacht && !bnTekentAnder(p)) pvpRugTeken(g, sx, voet, scale);   // zijn reserve-speren, achter zijn lijf
   if (im && !zhWacht && !bnTekentAnder(p)){          // Feathers of the Bennu: zijn ritueel tekent hem (bnTekenAmir)
@@ -105048,10 +105197,12 @@ function pvpTekenEen(p, g, groundY, scale, cx, pbox, hitBy){
     // zijn speersoort, het vaantje en zijn gif (MK_LOS); mkGifPunt is de druppel van mijn eigen speer, die blijft van mij
     const gifPunt = mkGifPunt;
     let kb;
-    try { kb = rigS ? im : broekBeeld(im, im, broekKleurVan(mpBroekId(p)), pvpBroekCv[p] || (pvpBroekCv[p] = document.createElement('canvas')),
+    try { kb = rigS || vuur ? im : broekBeeld(im, im, broekKleurVan(mpBroekId(p)), pvpBroekCv[p] || (pvpBroekCv[p] = document.createElement('canvas')),
                          { s: typeof g.sp === 'string' && SPEER_SOORTEN[g.sp] ? g.sp : null, w: +g.vw || 0, g: g.gi > 0 ? 1 : 0, ab: g.ab > 0 ? 1 : 0 }, amuletVan(p, g)); }
     finally { mkGifPunt = gifPunt; }
+    if (vlam) vaVlamTeken(w, true, vlam);
     islotMirTeken(p, g.hu > 0 ? amirRood(kb, Math.min(0.75, g.hu * 2)) : kb, w, h);
+    if (vlam) vaVlamTeken(w, false, vlam);
     ctx.restore();
   }
   // boven zijn hoofd: een rood pijltje en zijn levens, zodat je hem van jezelf onderscheidt
@@ -106526,7 +106677,8 @@ function mpcTrefferVanGast(m){
   let raak = false;
   const isl = [islotKleiT, islotDubbelT, critNu]; islotKleiT = 0; islotDubbelT = 0; islotGastX2 = !!m.x2; critNu = !!m.x2;   // ISLOT
   try {
-    if (m.f === 'enemyTakeHit'){
+    if (m.f === 'vuur') vsVanGast(m, o);                // de fakkel, de spuw of de stoot van een vuurspuwer (VS)
+    else if (m.f === 'enemyTakeHit'){
       if (m.a === 'snakes' || m.a === 'scorps') mpcInlineDood(o);
       else if (m.a === 'bandieten') raak = MPC_ORIG.hitBandiet(o);
       else if (m.a === 'hyenas') MPC_ORIG.hitHyena(o);
@@ -107347,7 +107499,7 @@ function mpcEindToon(e){
   C.fase = 'uit'; C.eind = e; godMode = true; pvp.rematch = [false, false];
   if (e.ep){ mpEpEindToon(e); return; }             // de Co-op episode heeft zijn eigen eindscherm
   let best = 0;
-  try { best = +(localStorage.getItem(mpcEindSleutel()) || 0); if (e.score > best && !mpVuur()) localStorage.setItem(mpcEindSleutel(), String(e.score)); } catch (err){}
+  try { best = +(localStorage.getItem(mpcEindSleutel()) || 0); if (e.score > best && !mpVuurPotje()) localStorage.setItem(mpcEindSleutel(), String(e.score)); } catch (err){}
   const m = Math.floor(e.tijd / 60), s = String(e.tijd % 60).padStart(2, '0');
   const el = pvpEl('mpeind');
   el.innerHTML = '';
@@ -107634,6 +107786,10 @@ function mpCoopOntvang(m){
   if (m.t === 'banP'){ if (pvp.host) mpcPareerVanGast(m); return true; }   // een bandiet pareerde de steek van een gast
   if (m.t === 'shvR'){ if (pvp.host) mpcShoveVanGast(m); return true; }
   if (m.t === 'shvK'){ if (!laadWacht && m.p !== pvp.mij) shoveKlap(+m.x || 0, +m.b || 0, m.k === 1 ? 1 : -1, +m.ax || 0, +m.ah || 0, shoveKlapVol(+m.x || 0)); return true; }   // de duw van een teamgenoot: geluid en stof (SHOVE)   // de shove van een gast duwt een vijand (SHOVE)
+  if (m.t === 'vk'){ if (!laadWacht) vsKoolVan(m); return true; }         // de verkoolde grond van een vuurspuwer (VS)
+  if (m.t === 'vp'){ if (!laadWacht && m.p !== pvp.mij) vsPlofVan(m); return true; }   // zijn rake klap of stoot: beeld en geluid
+  if (m.t === 'vbr'){ const q = mpcLijst(m.a), o = q && q.l().find(v => v.mpId === m.id); if (o && !pvp.host) vsBrandNa(m.a, o, Math.min(5, m.n | 0)); return true; }   // de host: deze vijand brandt na de stoot
+  if (m.t === 'vbw'){ const q = pvp.host && mpcLijst(m.a); if (q && q.los){ const L = q.l(), i = L.findIndex(v => v.mpId === m.id); if (i >= 0) L.splice(i, 1); } return true; }   // een gast verbrandde een projectiel
   if (m.t === 'crit'){ if (!pvp.host && !laadWacht) critFx(m.x, m.h, true); return true; }
   if (m.t === 'blokK'){ if (!laadWacht){ houtRaak(STOK.toon.blok, 0.6); puffWorld(m.x, 4, 0, 0.8, m.h); } return true; }   // het stokblok van een ander
   if (m.t === 'gifOp'){ if (gifHits > 0){ gifHits--; invHud(); gifSlotNa(); } return true; }   // de host zette mijn gif op een vijand: een treffer minder
@@ -107781,13 +107937,13 @@ function mpCoopStart(epI){
   if (!ep) hsVoorVraag();                            // de high scores van voor dit potje (HS)
   if (pvp.host) DSV.net = {};                        // de designer (DSV): een gast stuurt het hieronder opnieuw
   rdoelLijst = '';                                   // de borden van The Raid (RDOEL) vers: geen wissel of flits uit het vorige potje
-  DSV.ooit = mpVuur() || tlogRol() === 'designer' && (pzOnst || DSV.poort);   // ook een potje met de vuurspuwer telt niet
+  DSV.ooit = mpVuurIemand() || tlogRol() === 'designer' && (pzOnst || DSV.poort);   // ook een potje met de vuurspuwer telt niet
   Object.assign(pvp, { sc: [0, 0, 0], ronde: 1, zendT: 0, anders: {}, sn: 0, wn: 0, jn: 0, laatsteAtk: -1, laatsteSw: -1,
                        laatsteJav: null, mijn: null, jVorig: null, rematch: [false, false, false], levens: 3, banner: '', bannerT: 0 });
   winkelUIDicht();
   if (!(oud && oud.ep && oud.ep.door)){ shaniImm = {}; shaniHud(); }   // een nieuw potje: geen tegengif van Shani meer (SHANI_WAAR)
   if (!(oud && oud.ep && oud.ep.door)) zakkenRunReset();   // een nieuw potje: verse knikkerzakken; het volgende level van een episode niet
-  pvp.coop = mpCoopNieuw();
+  pvp.coop = mpCoopNieuw(); pvp.coop.vuur = mpVuurIemand();
   dsvZend();                                         // een designer-gast: de poort en het huis opnieuw naar de host (DSV)
   if (ep) mpEpNieuw(pvp.coop, oud, epI);
   else {                                            // Survival: het startgoud uit de lobby, en eventueel eerst naar de winkel
