@@ -69,14 +69,11 @@ Mwenge 10 en Torch in City Survival veranderen niet mee. De getallen zijn een ee
 | Laden | 8 s | **10 s per charge, een voor een** (leeg naar vol: 20 s) |
 | Verdoven | 2 s, de voorste en wie er direct achter staat | **1,5 s, alleen de voorste**; wie erachter staat wankelt 0,6 s |
 | Duw van de voorste | 1150 | **900** |
-| Schade | geen | geen, op de embers na |
+| Schade | geen | geen (alleen met Bowling) |
 
 - **Links en rechts**: draai je je om, dan mag de tweede stoot al beginnen zodra het rammen van de eerste voorbij is (na `tot`, 0,64 s) in plaats van na
   `los` (1,0 s). De eerste kant staat dan nog stil. Dezelfde kant op wacht tot `los`.
 - **Niet stapelen**: wie nog verdoofd is wordt wel geduwd, maar zijn verdoving begint niet opnieuw.
-- **Embers, het beetje vuur**: alleen de stoot die je **laatste** charge opmaakt slaat 3 kooltjes van de fakkel. Ze vallen bij de voorste waar hij neerkomt
-  en ploffen na 0,8 s: 0,25 schade per kooltje, hooguit 0,5 per vijand. Ze kosten geen vuurpunt en zijn **geen brandende grond**: erdoorheen rollen geeft
-  geen empowered. Een spuw of backjump die ze raakt laat ze meteen en groter ploffen, zoals de embers van Mwenge 1 (`vsEmbers`, `ember.groot`).
 - **Empowered** (na de rol door vuur) blijft: de hele rij vliegt ver weg en brandt twee tikken. Het kost gewoon een charge.
 
 | upgrade (40 goud) | wat |
@@ -86,7 +83,7 @@ Mwenge 10 en Torch in City Survival veranderen niet mee. De getallen zijn een ee
 | **Harden** | na de stoot die je laatste charge opmaakt is Amir 1 s onaantastbaar, vanaf het moment dat hij weer kan bewegen. Slaan mag. Zichtbaar: een stofring, een doffe dreun en een aardkleurige rand die wegtrekt |
 
 **Waarom dit in balans kan zijn** (gerekend, niet gespeeld): Mwenge 10 verdooft hooguit 2 van de 8 s (25%). De nieuwe basis doet 1,5 van de 10 s (15%). Met
-Momentum en een combo van 1,75 s die steeds raakt is een charge na ongeveer 6,4 s terug, dus 24%. Harden en de embers horen bij de laatste charge: wie alles
+Momentum en een combo van 1,75 s die steeds raakt is een charge na ongeveer 6,4 s terug, dus 24%. Harden hoort bij de laatste charge: wie alles
 opmaakt krijgt iets, en staat daarna lang zonder stoot.
 
 **Te sterk?** Draai in deze volgorde: Momentum naar 0,5 s, de botsschade van Bowling naar 0,25, Harden naar 0,7 s. **Te zwak?** Eerst laden naar 8 s.
@@ -95,7 +92,7 @@ opmaakt krijgt iets, en staat daarna lang zonder stoot.
 want daar is de dubbele stoot voor. Bij Play en na R kies je welke upgrades aanstaan (elk los aan of uit, standaard alle drie uit), zodat je elke combinatie kunt
 vergelijken; zoals de keuze aan het begin van Mwenge 6 (`duoKeuze.vuurRol`). Dezelfde drie schakelaars komen in de sandbox. Goud en de winkel doen nog niet mee.
 
-**Te voelen**: is de zwakkere basis zonder upgrades nog leuk, zie je dat je op je laatste charge zit, is links-rechts vlot genoeg, en zijn de embers te veel vuur.
+**Te voelen**: is de zwakkere basis zonder upgrades nog leuk, zie je dat je op je laatste charge zit, en is links-rechts vlot genoeg.
 
 ## Voorstel: upgrades en wapens (nog niet gebouwd)
 
@@ -119,6 +116,6 @@ vergelijken; zoals de keuze aan het begin van Mwenge 6 (`duoKeuze.vuurRol`). Dez
   multiplayer, dus een klus apart.
 
 **Afgevallen:** blauw vuur (dat is Avatar), de kleikom die brandende grond achterlaat (gratis vuur), de klap rondom, een ring van vuur, de stoot vanuit de sprint,
-sneller slaan na de rol,
+sneller slaan na de rol, embers bij de laatste schouderstoot (Tom: dat is het niet),
 de drie upgrades van de rol door vuur (de rol blijft gratis in de basis), Follow-up (de zware klap meteen na de stoot: de voorste is dan al weggevlogen) en het
 schouderstuk dat een projectiel blokt (lijkt te veel op Harden).
