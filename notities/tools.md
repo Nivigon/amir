@@ -373,6 +373,9 @@ echte rondes, en geen highscore. Kaart: `raid` (standaard), `dye` of `ishmul`. D
 `node tools/mptest.js --vuur gast --spelers 2` speelt hem samen: de lobby, zijn beelden, vlam en spuw bij de anderen, en zijn treffers, verkoolde grond,
 stoot en kills bij de host. Ook `host` of `host,gast`; `--deel vuur`, `kit` of `soorten` voor een deel. Eén tegelijk, met `--cb` past er een tweede naast.
 
+`node tools/vuur_licht_test.js [--cb] [--shots map]` (een halve minuut) kijkt of hij licht blijft: zijn bijgesneden beelden en schaduwen gelijk aan een
+vol doek, het geheugen van zijn doeken, en geen hapering bij de Blast, ook niet na 12 s rust. `--cb`: met het Chromebook-profiel.
+
 `node tools/vuurkooi_test.js` (een halve minuut) zet hem in City Survival tegenover de kooiman: de kooi in zijn open moment, zijn slag afbreken, en het vuur.
 
 `node tools/vuurkit_test.js [map]` doet hetzelfde voor de tweede kit (Vuurkit: ontwerp), maar wacht op de toestand van het spel.
