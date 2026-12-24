@@ -385,7 +385,7 @@ knoppen van de derde kit (Mwenge 11), de vierde (Mwenge 12) en de vijfde (Mwenge
 de charges en de tang, de stoot, en elke upgrade aan en uit. Mwenge 12 in drie: de schouderduw (uit en aan, ook na de rol door vuur: wie meegaat, hoe ver, hoe lang verdoofd), Mega scorched (lengte, duur, schade per tik, geen nieuwe versterking, geen
 stapeling, zonder tweede punt, een bandiet die er helemaal doorheen loopt, `slow` in de meter, en de afdrukken `twaalf_*.png`) en Momentum (de tijden met en
 zonder, een derde combo, en weg na een misser, een treffer of 3 s).
-Mwenge 13: het kluitje (met en zonder vuur), de hele kring van backjump, duw, rol en duw terug, de charges, Momentum, de spuw bij te vroeg, kort en lang vasthouden, de kruisboog in je rug, en de adembalk op `dertien_*.png`.
+Mwenge 13: het kluitje (met en zonder vuur), de hele kring van backjump, duw, rol en duw terug, de charges, Momentum, de spuw bij te vroeg, kort en lang vasthouden, de kruisboog in je rug, en het inademen op `dertien_*.png`.
 
 ## Jeradi: tools/jeradi_test.js
 

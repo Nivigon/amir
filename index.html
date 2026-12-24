@@ -10098,14 +10098,14 @@ const VUUR_12 = {
           { x: -13200, t: 'Four bandits and a shield, all from the front. Burn the ground, roll through, jump + F again, and let them walk the whole strip' },
           { x: -15400, t: 'And the whole pack once more: 5 bandits and 3 shields. Fast combos, or the ground on fire?' } ]
 };
-// 13: de kit van 10 met de schouderstoot als zijn wapen voor groepen: drie upgrades (VS.bash, vuur.bash), elk los aan of uit, en de adembalk (vuur.adembalk). Een eigen baan:
+// 13: de kit van 10 met de schouderstoot als zijn wapen voor groepen: drie upgrades (VS.bash, vuur.bash), elk los aan of uit, en het inademen in de vuurblokjes (vuur.ademgloed). Een eigen baan:
 // vier gevechten die elk iets anders vragen (een groep van voren, een groep met een schutter in je rug, twee schilden, en alles samen), na een korte aanloop
 const VUUR_13 = {
   name: 'Mwenge 13: Strong shoulders',
   lagen: 'middag', savGrond: true,
   view: 0.8, hpBalk: true, zicht: true, sneak: true, camera: true, rand: true, slangEenKlap: true, hyOmkeer: true, dakRand: true,
   geenSpeer: true, stokken: true, nieuweRen: true, levens: 5,
-  vuur: { spoor: 'geen', rol: true, kit: 'ontwerp', fakkel: 'zwaar', doorrol: true, een: true, ritme: true, stoot: true, punten: true, bash: true, adembalk: true },
+  vuur: { spoor: 'geen', rol: true, kit: 'ontwerp', fakkel: 'zwaar', doorrol: true, een: true, ritme: true, stoot: true, punten: true, bash: true, ademgloed: true },
   spawns: [ {x: -1500, k: 'bandiet'},
             {x: -2900, k: 'bandiet'}, {x: -3080, k: 'bandiet'},
             // een groep van vier, samen van voren
@@ -10128,7 +10128,7 @@ const VUUR_13 = {
   cliffs: [ {x: -16000, s: 1.4} ],
   ends: [ {x: -15500} ],
   tips: [ { x: -80, t: 'Version 13 of 13: version 10 with three shoulder upgrades: Strong shoulders, Both shoulders and Momentum. You switch each one on or off at the start, and again after Shift + O' },
-          { x: -1000, t: 'Hold F and watch the bar above your head. First flame: a small breath. Second flame: a big one. Is the second half striped? Then you only have fire for a small one. Let go to breathe' },
+          { x: -1000, t: 'Hold F and watch your red fire blocks light up. One glowing: a small breath. Two glowing: a big one. If the second block is not full, you only have fire for a small one. Let go to breathe' },
           { x: -2000, t: 'Down + a direction + F: the shoulder slam. Everyone within reach flies back into one bunch, and into your fire if it lies there. It does no damage' },
           { x: -4300, t: 'Four from the front. Jump + F to burn the ground, slam them back into it, roll (V) through, and slam them back in from the other side' },
           { x: -7000, t: 'Three in front and a crossbow behind you. Burn the ground, roll through, then turn and hold F: after that roll a big breath costs only one bar, and it burns his bolt too' },
@@ -30536,10 +30536,10 @@ function vsFakkelTeken(w){
 // Mwenge 10: een dieprood blokje per vuurpunt, met het randje van de levensbalk (spelerBalk) maar platter. De hele balk blijft even breed, dus met een
 // derde of vierde punt worden de blokjes smaller; tijdelijke punten (vsExtra) staan achteraan in lichtgeel. Een punt dat nog laadt blijft donker, met
 // vooraan een gloeirand die feller wordt: pas vol is hij te gebruiken, en dan springt hij naar de volle kleur
-const VS_PUNT = { hoog: 0.05, vol: ['#ee5a38', '#b8261a', '#6f1010'], gloed: '255,120,80', laadt: '#541414', rand: '255,170,80', extra: ['#fffbe6', '#ffe48a'] };
+const VS_PUNT = { hoog: 0.05, vol: ['#ee5a38', '#b8261a', '#6f1010'], gloed: '255,120,80', laadt: '#541414', rand: '255,170,80', extra: ['#fffbe6', '#ffe48a'], adem: 1.4, warm: ['#ffb04a', '#ef7a1e'], heet: ['#fffbe0', '#ffd84a'] };   // adem: zoveel keer hoger tijdens het inademen; warm, heet: de gloed (vsAdemDeel)
 function vsPuntBalk(x0, topY, w, ah){
   const max = vsPunMax(), n = max + Math.ceil(vsExtra - 1e-6), gap = Math.max(2, ah * 0.014), seg = (w - gap * (n - 1)) / n;
-  const h = Math.max(5, ah * VS_PUNT.hoog), y = topY - ah * 0.1 - h;
+  const adem = vsAdemDeel(), h0 = Math.max(5, ah * VS_PUNT.hoog), y = topY - ah * 0.1 - h0, h = adem ? h0 * VS_PUNT.adem : h0;   // tijdens het inademen iets hoger, naar onder
   const loop = (g, k) => { k.forEach((c, i) => g.addColorStop(i / (k.length - 1), c)); return g; };
   ctx.save();
   for (let i = 0; i < n; i++){
@@ -30553,43 +30553,28 @@ function vsPuntBalk(x0, topY, w, ah){
       ctx.fillStyle = VS_PUNT.laadt; ctx.fillRect(x, y, seg * v, h);
       ctx.fillStyle = loop(ctx.createLinearGradient(e - b, 0, e, 0), ['rgba(' + r + ',0)', 'rgba(' + r + ',' + (0.35 + 0.6 * v).toFixed(2) + ')']); ctx.fillRect(e - b, y, b, h);   // de gloeirand
     }
+    if (adem && vol && adem[i] > 0){                 // de gloed van het inademen, met een felle rand vooraan; klaar: licht en kloppend
+      const g = adem[i], klaar = g >= 1; ctx.globalAlpha = klaar ? 0.86 + 0.14 * Math.sin(vsKlok * 16) : 0.8;
+      ctx.fillStyle = loop(ctx.createLinearGradient(0, y, 0, y + h), klaar ? VS_PUNT.heet : VS_PUNT.warm); ctx.fillRect(x, y, seg * g, h);
+      if (!klaar){ ctx.fillStyle = '#fff6d0'; ctx.fillRect(x + seg * g - Math.max(1.5, ah * 0.01), y, Math.max(1.5, ah * 0.01), h); } ctx.globalAlpha = 1;
+    }
     if (vsVulT > 0 && vol && i === Math.floor(vsLading + 1e-6) - 1){ ctx.fillStyle = 'rgba(255,244,200,' + Math.min(0.85, vsVulT * 1.7).toFixed(2) + ')'; ctx.fillRect(x, y, seg, h); }
     ctx.strokeStyle = 'rgba(244,234,208,0.9)'; ctx.lineWidth = Math.max(1, ah * 0.006); ctx.strokeRect(x, y, seg, h);
   }
   ctx.restore();
 }
-// de adembalk (vuur.adembalk, Mwenge 13): boven zijn levens zolang F vast is. Twee helften: de kleine spuw (VS.ritme.adem) en de grote (VS.punten.groot), elk
-// met een vlammetje dat aangaat zodra hij er is. Heeft hij maar een punt, dan is de tweede helft gestreept en dicht. Loslaten spuwt. Na de rol door vuur is er
-// geen balk: dan is hij al klaar met inademen
-const VS_ADEM = { hoog: 0.055, boven: 0.05, klein: '#ff9a2a', groot: '#ffd84a', uit: '#6b5f58', streep: 'rgba(150,132,120,0.55)', rand: 'rgba(244,234,208,0.9)' };
-function vsAdemBalk(x0, topY, w, ah){
-  const L = vsLaad; if (!L || L.ember || L.t < VS.tik || vsGloed > 0 || !vsVeld().adembalk) return;
-  const M = VS_ADEM, A = VS.ritme.adem, G = VS.punten.groot, mag = vsHeeft(2), gap = Math.max(2, ah * 0.014), seg = (w - gap) / 2, h = Math.max(6, ah * M.hoog);
-  const y = topY - hpBalkHoog(ah) - ah * (0.172 + M.boven) - h, deel = [(L.t - VS.tik) / (A - VS.tik), mag ? (L.t - A) / (G - A) : 0].map(v => Math.max(0, Math.min(1, v)));
-  ctx.save(); ctx.lineWidth = Math.max(1, ah * 0.006);
-  for (let i = 0; i < 2; i++){
-    const x = x0 + i * (seg + gap), vol = deel[i] >= 1, dicht = i === 1 && !mag, kleur = i ? M.groot : M.klein;
-    ctx.fillStyle = 'rgba(16,10,14,0.75)'; ctx.fillRect(x, y, seg, h);
-    if (dicht){                                     // schuine strepen: hier komt hij nu niet
-      ctx.save(); ctx.beginPath(); ctx.rect(x, y, seg, h); ctx.clip(); ctx.strokeStyle = M.streep; ctx.lineWidth = h * 0.3; ctx.beginPath();
-      for (let q = -h; q < seg; q += h * 0.9){ ctx.moveTo(x + q, y + h * 1.1); ctx.lineTo(x + q + h * 1.2, y - h * 0.1); } ctx.stroke(); ctx.restore();
-    } else if (deel[i] > 0){
-      ctx.globalAlpha = vol ? 0.88 + 0.12 * Math.sin(vsKlok * 14) : 0.62; ctx.fillStyle = kleur; ctx.fillRect(x, y, seg * deel[i], h); ctx.globalAlpha = 1;
-    }
-    ctx.strokeStyle = M.rand; ctx.globalAlpha = dicht ? 0.45 : 1; ctx.strokeRect(x, y, seg, h); ctx.globalAlpha = 1;
-    const r = ah * (i ? 0.062 : 0.042), cx = x + seg / 2, vy = y - ah * 0.018;   // het vlammetje
-    ctx.beginPath(); ctx.moveTo(cx + r * 0.25, vy - r * 2.5); ctx.bezierCurveTo(cx + r * 0.1, vy - r * 1.7, cx + r * 0.6, vy - r * 1.5, cx + r * 0.75, vy - r * 1.75);   // de hoge tong, dan een lage rechts
-    ctx.bezierCurveTo(cx + r * 1.25, vy - r * 0.8, cx + r * 0.9, vy, cx, vy); ctx.bezierCurveTo(cx - r * 1.1, vy, cx - r * 1.2, vy - r * 0.9, cx - r * 0.7, vy - r * 1.5);
-    ctx.bezierCurveTo(cx - r * 0.6, vy - r * 1.15, cx - r * 0.35, vy - r * 1.1, cx - r * 0.3, vy - r * 1.3); ctx.bezierCurveTo(cx - r * 0.35, vy - r * 1.8, cx - r * 0.05, vy - r * 2.2, cx + r * 0.25, vy - r * 2.5); ctx.closePath();
-    ctx.fillStyle = vol ? kleur : M.uit; ctx.globalAlpha = dicht ? 0.5 : 1; ctx.fill(); ctx.strokeStyle = 'rgba(16,10,14,0.9)'; ctx.stroke(); ctx.globalAlpha = 1;
-  }
-  ctx.restore();
+// inademen in de vuurblokjes zelf (vuur.ademgloed, Mwenge 13): zolang F vast is loopt het eerste volle blokje vol gloed (de kleine spuw, VS.ritme.adem) en dan het
+// tweede (de grote, VS.punten.groot). Is dat tweede punt er niet, dan blijft het donker: groot kan dan niet. Een blokje dat klaar is klopt. Loslaten spuwt.
+// Geeft per blokje hoe ver het gloeit, of null. Na de rol door vuur niet: dan is hij al klaar met inademen
+function vsAdemDeel(){
+  const L = vsLaad; if (!L || L.ember || L.t < VS.tik || vsGloed > 0 || !vsVeld().ademgloed) return null;
+  const A = VS.ritme.adem, G = VS.punten.groot; return [(L.t - VS.tik) / (A - VS.tik), vsHeeft(2) ? (L.t - A) / (G - A) : 0].map(v => Math.max(0, Math.min(1, v)));
 }
 function vsBalk(sx, topY, scale){
   if (!vsAan() || dead) return;
   const ah = CHAR_H * scale, w = ah * HP_BALK_MAAT.breed, h = Math.max(4, ah * 0.042), een = vsEen(), n = een ? 1 : VS.mond, gap = Math.max(2, ah * 0.014), seg = (w - gap * (n - 1)) / n;
   const y = topY - ah * 0.133, x0 = sx - w / 2 + (vsLeegT > 0 ? Math.sin(vsKlok * 60) * ah * 0.012 : 0);
-  if (vsPunten()){ vsPuntBalk(x0, topY, w, ah); vsAdemBalk(x0, topY, w, ah); return; }
+  if (vsPunten()){ vsPuntBalk(x0, topY, w, ah); return; }
   for (let i = 0; i < n; i++){
     const x = x0 + i * (seg + gap), v = een ? vsLading : Math.max(0, Math.min(1, vsMond - i));
     ctx.fillStyle = 'rgba(16,10,14,0.65)'; ctx.fillRect(x, y, seg, h);
@@ -93591,7 +93576,7 @@ const SUBS = {
   'Mwenge 8: One breath': 'Heavy torch first, one fire that recharges',
   'Mwenge 9: Tap and slam': 'Kit 8: light tap, heavy slam, breathe in first',
   'Mwenge 11: Both shoulders': 'Kit 10: two shoulder slams, with three upgrades to try',
-  'Mwenge 13: Strong shoulders': 'Kit 10 with three shoulder upgrades and a bar for your breath',
+  'Mwenge 13: Strong shoulders': 'Kit 10 with three shoulder upgrades, and fire blocks that light up as you breathe in',
   'Mwenge 12: Scorched earth': 'Kit 10 with Mega scorched, Momentum and a new shoulder push, each on or off',
   'Mwenge 5: Scorched ground': 'Another kit: heavy torch, scorching leap, swing all around, fountain',
   'Mwenge 4: Roll through fire': 'Contact trail, and rolling through fire sets you ablaze',

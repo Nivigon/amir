@@ -404,7 +404,7 @@ const srv = http.createServer((q, r) => {
         await page.evaluate(() => { vsVaart = 0; vsGloed = 2.5; }); await page.waitForTimeout(400); await page.evaluate(() => { vsGloed = 2.5; }); await stil('fakkel_versterkt'); await page.evaluate(() => { vsGloed = 0; });
       }
     }
-    if (i === 12){                                 // Mwenge 13: Strong shoulders, Both shoulders, Momentum, en de adembalk
+    if (i === 12){                                 // Mwenge 13: Strong shoulders, Both shoulders, Momentum, en het inademen in de vuurblokjes
       r.keuze = await page.evaluate(() => {
         const aan = ['sterk', 'beide', 'vaart'].map(vsBashUp); window.dispatchEvent(new KeyboardEvent('keydown', { key: 'O', shiftKey: true, bubbles: true })); const open = duoKeuzeOpen(), rijen = [...duoKeuzeEl.querySelectorAll('.dkrij')].filter(q => q.style.display !== 'none').length, licht = duoKeuzeEl.querySelectorAll('#dkvuursterk .on, #dkvuurbeide .on, #dkvuurbashvaart .on').length;
         document.querySelector('#dkvuursterk button[data-w=uit]').click(); duoKeuzeStart(); const los = ['sterk', 'beide', 'vaart'].map(vsBashUp); duoKeuze.vuurSterk = 'aan'; return [...aan, open, rijen, ...los, licht]; });
