@@ -509,11 +509,12 @@ async function vuurProef(R, wie){
     meld(await tot(H.page, () => window.__stil.o.kooiWeg, null, 3000), n + 'een klap in zijn herstel breekt de kooi');
     // een projectiel verbrandt in zijn vuur, ook bij de host
     await sta();
-    const pid = await H.page.evaluate(x => { venom.push({ x, h: 0.6 * CHAR_H, vx: 0, vh: 0, vy: 0, age: 0, trail: [], proef: 1 }); const p = venom[venom.length - 1]; window.__pijl = p; clearInterval(window.__pijlT); window.__pijlT = setInterval(() => { p.x = x; p.h = 0.6 * CHAR_H; p.vx = p.vh = p.vy = 0; p.age = 0; }, 16); return 1; }, X - 1.1 * await A.page.evaluate(() => islotA()));
+    await A.page.evaluate(() => { window.__gifT = setInterval(() => { for (const p of venom){ p.h = 0.6 * CHAR_H; p.vx = p.vh = 0; p.age = 0; } }, 5); });   // ook bij hem stil: anders valt het tussen twee standen op de grond
+    await H.page.evaluate(x => { venom.push({ x, h: 0.6 * CHAR_H, vx: 0, vh: 0, vy: 0, age: 0, trail: [], proef: 1 }); const p = venom[venom.length - 1]; window.__pijl = p; clearInterval(window.__pijlT); window.__pijlT = setInterval(() => { p.x = x; p.h = 0.6 * CHAR_H; p.vx = p.vh = p.vy = 0; p.age = 0; }, 16); return 1; }, X - 1.1 * await A.page.evaluate(() => islotA()));
     await tot(A.page, () => venom.length > 0, null, 3000); const zag = await A.page.evaluate(() => venom.length);
     await toets('keydown', 'f'); await tot(A.page, () => vsLaad && vsLaad.vol, null, 4000); await toets('keyup', 'f');
     meld(zag > 0 && await tot(H.page, () => !venom.includes(window.__pijl), null, 3000) && await tot(A.page, () => !venom.length, null, 1000), n + 'een projectiel verbrandt in zijn vuur, ook bij de host (zag er ' + zag + ')');
-    await H.page.evaluate(() => clearInterval(window.__pijlT));
+    await H.page.evaluate(() => clearInterval(window.__pijlT)); await A.page.evaluate(() => clearInterval(window.__gifT));
     }
     if (doe('soorten')){
     // 7. elke soort gaat dood aan de fakkel, op zijn naam
