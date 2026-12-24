@@ -1,7 +1,7 @@
 # De vuurspuwer
 
 Een derde manier om Amir te spelen: een fakkel en een mond vol drank. **Een proef** (22-12-2026), sinds 23-12-2026
-grotendeels met eigen beelden (zie "Eigen beelden"). Werknaam Mwenge, nog geen tribe, geen talents en niet in Multiplayer.
+grotendeels met eigen beelden (zie "Eigen beelden"). Werknaam Mwenge, nog geen tribe, geen talents en niet in Multiplayer. Wel solo in City Survival, voor de designer (zie "In City Survival").
 
 **Spelen: Test Lab, Mwenge** (`VUUR_LEVELS`, `menuVuur`): negen keer precies dezelfde baan met dezelfde vijanden, zodat alleen
 de versie verschilt. Het levelveld `vuur: { spoor, rol, kit, fakkel, fontein, keuze, spuw, doorrol, een, ritme }` kiest de versie (`vsSoort`, `vsRolMag`, `vsKit`); wat verschilt staat op de kaart
@@ -58,6 +58,21 @@ kill met vuur. In de sandbox zitten de twee wijzigingen niet.
 De proef voor de levels: `node tools/vuurlevels_test.js [map]`. Los aanzetten kan ook: Sandbox, tabblad Speer en spullen, de knop **Vuurspuwer** naast die van de stokken (`sbVuur`). De stokken gaan vanzelf mee aan
 en uit: wat nog geen eigen beelden heeft, speelt hij met de stokken (de fakkel is dan de voorste stok). Code: de kop "de vuurspuwer", alles onder `VS`
 en `vs...`. Proefrit: `node tools/vuurspuwer_test.js [map]`.
+
+## In City Survival (`mpVuur`, 24-12-2026)
+
+De designer kiest hem in de solo-lobby van City Survival als wapen **Torch**, naast Spear en Sticks (`#mpwpvuur`). Het is Mwenge 9: `mpWapenLevel` zet
+`VUUR_9.vuur` in de kopie van de map, dus wat je daar in `vuur` of in `VS` verandert geldt hier ook.
+
+- **Waar hij mag** (`mpVuurMag`): rol designer, `pvp.solo` en Survival. In de Co-op episode, Co-op en het Duel val je terug op je gewone wapen. De keuze staat
+  apart op het apparaat (`amir.mpvuur`), `amir.mpwapen` verandert niet. `mpVuurPas` kijkt het bij elke wijziging in de lobby na.
+- **Hoe**: `pvp.wapen` blijft `'stok'` (hij speelt op de stokken) met `pvp.vuur` erbij. Vraagt iets of iemand een stokspeler is, denk dan ook aan `mpVuur()`.
+- **Eigen tenue**: geen outfit, huidtint of Wardrobe; het voorbeeld naast de lobby is de set `rust` (`mpVuurTeken`).
+- **Winkel**: niets met `speer` of `stok` (`mpcWinkelVoorMij`), dus ook geen Silver Pride of Bennu. Kovu's bijl valt niet uit een kist. Geen grondklap.
+- **Ketemba Clay en Oil of Mirrors** verdubbelen zijn schade (`vsRaak`), en aanvallen breekt de onzichtbaarheid.
+- **Tonnen** breken op de fakkel, een treffer per zwaai (`vsKlapStap`), niet op het vuur. Een vermomde spion raakt hij niet (`vsVijanden`).
+- **Highscores**: geen (`DSV.ooit`, `hsEindToon`, `mpcEindToon`). In de testlog heet zijn wapen `fakkel`.
+- Proef: `node tools/vuurcity_test.js [map] [kaart]`.
 
 ## Laatste stand van het ontwerp (gesprek van 22-12-2026, 's avonds)
 

@@ -1,0 +1,125 @@
+// De vuurspuwer (Mwenge 9) in City Survival, met de echte lobby en de echte toetsen: de knop Torch alleen voor de designer en alleen
+// solo in Survival, de kit in het spel, een ton, de winkel, Ketemba Clay, doodgaan en geen highscore.
+// node tools/vuurcity_test.js [map voor de afdrukken] [kaart, standaard raid]      Exitcode 1 bij een misser
+const { chromium } = require('playwright');
+const http = require('http'), fs = require('fs'), path = require('path');
+const ROOT = path.resolve(__dirname, '..'), shots = process.argv[2] || null, KAART = process.argv[3] || 'raid';
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.json': 'application/json', '.mp3': 'audio/mpeg', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.css': 'text/css' };
+let mis = 0; const meld = (ok, t) => { if (!ok) mis++; console.log((ok ? 'OK   ' : 'FOUT ') + t); };
+const srv = http.createServer((q, r) => {
+  const p = path.join(ROOT, decodeURIComponent(q.url.split('?')[0]));
+  fs.readFile(p, (e, d) => { if (e){ r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': TYPES[path.extname(p)] || 'application/octet-stream' }); r.end(d); });
+}).listen(0, async () => {
+  if (shots) fs.mkdirSync(shots, { recursive: true });
+  const browser = await chromium.launch(), page = await browser.newPage({ viewport: { width: 1280, height: 720 } }), url = 'http://127.0.0.1:' + srv.address().port + '/amir-king-of-africa.html';
+  page.on('pageerror', e => meld(false, 'fout in de pagina: ' + e.message));
+  page.on('response', r => { if (r.status() === 404) meld(false, '404 ' + r.url()); });
+  await page.route(u => !u.href.startsWith('http://127.0.0.1'), r => r.abort());   // nooit een regel naar de echte testlog
+  const foto = n => shots ? page.screenshot({ path: path.join(shots, n + '.png') }) : null;
+  const ziet = () => page.evaluate(() => getComputedStyle(document.getElementById('mpwpvuur')).display !== 'none');
+  const open = async rol => {
+    await page.goto(url); await page.waitForFunction(() => typeof mpSoloOpen === 'function');
+    await page.evaluate(rol => { tlogZet(TLOG.rolKey, rol); if (rol === 'tester') tlogZet(TLOG.naamKey, 'proef'); }, rol);
+    await page.reload(); await page.waitForFunction(() => typeof mpSoloOpen === 'function'); await page.waitForTimeout(1200);
+    await page.evaluate(() => mpSoloOpen()); await page.waitForTimeout(400);
+  };
+  // ---- de lobby ----
+  await open('tester'); await page.evaluate(() => localStorage.setItem('amir.mpvuur', '1'));
+  await page.evaluate(() => mpLobbyToon());
+  meld(!await ziet() && !await page.evaluate(() => mpVuur()), 'een tester ziet de knop niet, ook niet met de bewaarde keuze');
+  await page.evaluate(() => localStorage.removeItem('amir.mpvuur'));
+  await open('designer'); await page.evaluate(() => mpWijzig(() => { pvp.inst.modus = 'coop'; }));
+  meld(await ziet(), 'de designer ziet Torch'); await page.click('#mpwpvuur');
+  await page.waitForFunction(() => va && va.klaar && vfKan('vlam'), null, { timeout: 60000 }); await page.waitForTimeout(400); await foto('lobby');
+  meld(await page.evaluate(() => ['mpbrlinks', 'mpbrrechts', 'mphuid', 'pprij'].every(i => getComputedStyle(document.getElementById(i)).display === 'none')), 'zonder outfitkeuze');
+  meld(await page.evaluate(() => mpVuur() && mpWapenEigen() === 'speer'), 'gekozen, en het gewone wapen blijft bewaard');
+  await page.evaluate(() => mpWijzig(() => { pvp.inst.modus = 'ep'; pvp.inst.kaart = MP_KAARTEN.ep[0].id; }));
+  meld(!await ziet() && await page.evaluate(() => !mpVuur() && pvp.wapen[0] === 'speer'), 'in de Co-op episode: terug op de speer');
+  await page.evaluate(k => mpWijzig(() => { pvp.inst.modus = 'coop'; pvp.inst.kaart = k; }), KAART);
+  meld(await page.evaluate(() => mpVuur()), 'terug in Survival: weer de vuurspuwer');
+  // ---- het spel ----
+  await page.evaluate(() => mpStart());
+  await page.waitForFunction(() => pvp && pvp.coop && running && !laadWacht && vuurAan(), null, { timeout: 120000 }); await page.waitForTimeout(1500);
+  meld(await page.evaluate(() => vsAan() && vsRitme() && vlNieuw() && !gkAan() && !spear && DSV.ooit), 'de kit van Mwenge 9, zonder grondklap en speer');
+  const G = await page.evaluate(async () => {
+    const raf = () => new Promise(requestAnimationFrame), d = (t, key) => window.dispatchEvent(new KeyboardEvent(t, { key, bubbles: true })), A = islotA(), u = {};
+    const tot = async (f, s = 6) => { const t = vsKlok; while (!f() && vsKlok - t < s) await raf(); return !!f(); }, wacht = async s => { const t = vsKlok; while (vsKlok - t < s) await raf(); };
+    const tik = async () => { d('keydown', 'f'); await raf(); d('keyup', 'f'); }, rust = () => tot(() => !vsVast() && onGround && !jump && !rol);
+    const leeg = () => { for (const q of MPC_LIJSTEN) q.l().length = 0; }, C = pvp.coop;
+    C.fase = 'wacht'; C.klok = 1e9; leeg();
+    const zet = (hp, ver = 0.75) => { leeg(); sbSpawn('bandiet', 1, playerX() - ver * A); const o = bandieten[0]; o.x = playerX() - ver * A; o.base = ph; o.hp = o.maxHp = hp; o.rust = 99; o.mpSoort = 'bandiet'; return o; };
+    facing = -1; invuln = 999;
+    let o = zet(9); await rust(); await tik(); await tot(() => o.hp < 9); u.tik = 9 - o.hp;
+    await tik(); await tot(() => o.hp < 8.5); u.klap = +(8.5 - o.hp).toFixed(2); await rust(); await wacht(1);
+    islotKleiT = 60; o = zet(9); await tik(); await tot(() => o.hp < 9); u.klei = 9 - o.hp; islotKleiT = 0; await rust(); await wacht(1);
+    vsLading = 1; vsVol = false; o = zet(9, 1.5); d('keydown', 'f'); await tot(() => vsLaad && vsLaad.vol); d('keyup', 'f'); await tot(() => o.hp < 9); u.vuur = 9 - o.hp; await rust();
+    d('keydown', 'c'); await raf(); d('keyup', 'c'); u.slok = await tot(() => vsVol); vsVol = false; vsDrinkKoel = 0;
+    leeg(); vsLading = 1; d('keydown', 'ArrowUp'); await raf(); d('keyup', 'ArrowUp'); await tot(() => !onGround && jump && jump.phase === 'air'); await tik(); u.kool = await tot(() => vsKool.length > 0 && vsKool.some(p => p.t >= 0)); await rust();
+    facing = -1; const k0 = C.kills, g0 = C.goud; o = zet(0.4); await wacht(0.3); await tik(); await tot(() => C.kills > k0); u.kill = C.kills - k0; u.goud = C.goud > g0; u.mij = o.mkP === 0; await rust(); await wacht(1);
+    const t = mpcTonZet({ id: 9999, ...mpcKaart().tonplek.find(p => !p.dak && !p.zwever && p.x != null) });
+    { leeg(); world = t.x + 0.6 * A; ph = tonBodem(t); facing = -1; await wacht(0.3); for (let i = 0; i < 5 && !t.weg; i++){ await rust(); world = t.x + 0.6 * A; facing = -1; await tik(); await tot(() => vsKlap, 1); await rust(); } u.ton = t.weg; }
+    u.waar = MPC_WINKEL.filter(mpcWinkelVoorMij).map(q => q.k); u.bijl = buitStokMij() || buitStokIemand();
+    return u;
+  });
+  console.log('     ' + JSON.stringify(G));
+  meld(G.tik === 0.5 && G.klap === 1.5, 'de tik doet 0,5 en de klap 1,5'); meld(G.klei === 1, 'Ketemba Clay verdubbelt zijn klap');
+  meld(G.vuur === 2 && G.slok && G.kool, 'vuur spuwen (2 schade), drinken en de terugsprong met verkoolde grond');
+  meld(G.kill === 1 && G.goud && G.mij, 'een kill telt en geeft goud'); meld(G.ton === true, 'de fakkel breekt een ton');
+  meld(['kalebas', 'leven', 'amulet', 'bones'].every(k => G.waar.includes(k)) && !['speer', 'hout', 'klauw', 'gk', 'gif', 'pathfinder'].some(k => G.waar.includes(k)) && !G.bijl, 'de winkel zonder wapenkaarten, en geen bijl uit een kist');
+  await foto('spel');
+  // ---- elke soort uit de lobby: gaat hij dood aan de fakkel en het vuur, en telt dat als kill ----
+  const V = await page.evaluate(async () => {
+    const raf = () => new Promise(requestAnimationFrame), d = (t, key) => window.dispatchEvent(new KeyboardEvent(t, { key, bubbles: true })), A = islotA(), C = pvp.coop, uit = {};
+    for (const q of MP_SOORTEN){
+      if (q.k === 'reinier') continue;
+      for (const l of MPC_LIJSTEN) l.l().length = 0; vsReset(); C.fase = 'wacht'; C.klok = 1e9; pvpPlaats(); facing = -1;
+      let o; try { o = [].concat(mpcMaak({ k: q.k, hard: false }, playerX() - 0.7 * A, -1, ph))[0]; mpcNaMaak(o, { k: q.k, hard: false }, null); } catch (e){ uit[q.k] = 'spawn: ' + e.message; continue; }
+      const k0 = C.kills, t0 = vsKlok, n = 1; let i = 0; await raf();
+      while (C.kills - k0 < n && vsKlok - t0 < 45){
+        invuln = 9; lives = 3; await raf();
+        if (!vsVast() && onGround && i-- <= 0){ world = o.x + 0.7 * A; ph = vloerBij(world, (o.base || 0) + 5); facing = -1; d('keydown', 'f'); await raf(); d('keyup', 'f'); i = 4; }
+      }
+      uit[q.k] = C.kills - k0 >= n ? +(vsKlok - t0).toFixed(1) : 'leeft nog: ' + o.hp;
+    }
+    return uit;
+  });
+  console.log('     ' + JSON.stringify(V)); meld(Object.values(V).every(x => typeof x === 'number'), 'elke soort gaat dood aan de fakkel (seconden)');
+  const J = await page.evaluate(async () => {      // een spion: vermomd gaat de fakkel door hem heen, onthuld gaat hij dood
+    const raf = () => new Promise(requestAnimationFrame), A = islotA(), slag = async () => { vsReset(); facing = -1; vsKlapStart('zwaar'); while (vsKlap){ invuln = 9; await raf(); } };
+    for (const l of MPC_LIJSTEN) l.l().length = 0; pvpPlaats();
+    const echt = jasRaakbaar, m = makeJasusi(playerX() - 0.7 * A, -1, false); m.base = ph; m.mpSoort = 'jasusi'; jasusis.push(m);
+    jasRaakbaar = () => false; m.x = playerX() - 0.7 * A; await slag(); const vermomd = m.hp > 0 && !m.knock;
+    jasRaakbaar = () => true; for (let i = 0; i < 4 && m.hp > 0; i++){ m.x = playerX() - 0.7 * A; await slag(); } jasRaakbaar = echt;
+    return { vermomd, dood: m.hp <= 0 };
+  });
+  meld(J.vermomd && J.dood, 'een spion: vermomd gaat de fakkel erdoorheen, onthuld gaat hij dood');
+  // ---- echte rondes: de vijanden uit de lobby, en een simpele speler die op de dichtstbijzijnde af loopt en slaat ----
+  const R = await page.evaluate(async () => {
+    const raf = () => new Promise(requestAnimationFrame), d = (t, key) => window.dispatchEvent(new KeyboardEvent(t, { key, bubbles: true })), C = pvp.coop, A = islotA(), k0 = C.kills, soorten = {};
+    for (const q of MPC_LIJSTEN) q.l().length = 0;
+    pvpPlaats(); ph = vloerBij(playerX(), 9999) > 0 ? ph : 0; C.fase = 'wacht'; C.klok = 0.5; const t0 = performance.now(), n0 = C.ronde; let F = 0, weg = null, n = 0;
+    while (performance.now() - t0 < 75000 && C.ronde < 3){
+      invuln = 9; lives = Math.max(lives, 3); await raf(); n++;
+      const v = islotVijanden().filter(([, o]) => Math.abs((o.base || 0) - ph) < CHAR_H).sort((a, b) => Math.abs(a[1].x - playerX()) - Math.abs(b[1].x - playerX()))[0];
+      for (const [k] of islotVijanden()) soorten[k] = 1;
+      const kant = v ? v[1].x < playerX() ? 'ArrowLeft' : 'ArrowRight' : null, dicht = v && Math.abs(v[1].x - playerX()) < 0.8 * A;
+      const wil = kant && !dicht ? kant : null; if (weg !== wil){ if (weg) d('keyup', weg); if (wil) d('keydown', wil); weg = wil; }
+      if (dicht && !vsVast()){ facing = kant === 'ArrowLeft' ? -1 : 1; if (F <= 0){ d('keydown', 'f'); await raf(); d('keyup', 'f'); F = 6; } } F--;
+    }
+    if (weg) d('keyup', weg);
+    return { kills: C.kills - k0, ronde: C.ronde, van: n0, fase: C.fase, soorten: Object.keys(soorten), fps: Math.round(n * 1000 / (performance.now() - t0)) };
+  });
+  console.log('     ' + JSON.stringify(R)); meld(R.kills >= 1 && R.ronde >= 2, 'echte rondes lopen door: vijanden dood en de volgende ronde begint'); await foto('ronde');
+  // ---- dood ----
+  await page.evaluate(() => { localStorage.removeItem(mpcEindSleutel()); pvp.coop.score = 5000; godMode = false; invuln = 0; hurt = 0; lives = 1; hurtPlayer(true); });
+  await page.waitForFunction(() => document.getElementById('mpeind').classList.contains('on'), null, { timeout: 60000 }); await page.waitForTimeout(500); await foto('einde');
+  const E = await page.evaluate(() => ({ best: localStorage.getItem(mpcEindSleutel()), tekst: document.getElementById('mpeind').textContent, team: tlogCoop().team }));
+  meld(!E.best && E.team === '' && /do not count/.test(E.tekst), 'game over zonder highscore');
+  await page.evaluate(() => mpCoopOpnieuw()); await page.waitForFunction(() => pvp.coop.fase !== 'uit' && running && !laadWacht && !dead && vuurAan(), null, { timeout: 60000 });
+  meld(await page.evaluate(() => vsRitme()), 'opnieuw spelen: nog steeds de vuurspuwer');
+  await page.evaluate(() => mpNaarLobby(true)); await page.waitForTimeout(500);
+  await page.click('#mpwpstok'); meld(await page.evaluate(() => !mpVuur() && mpStokken() && !document.getElementById('start').classList.contains('vuur')), 'in de lobby terug naar Sticks');
+  await page.evaluate(() => mpStart()); await page.waitForFunction(() => pvp && pvp.coop && running && !laadWacht, null, { timeout: 120000 });
+  meld(await page.evaluate(() => !vsAan() && stokAan() && gkAan()), 'met de stokken is er niets veranderd');
+  await browser.close(); srv.close(); console.log(mis ? mis + ' misser(s)' : 'alles goed'); process.exit(mis ? 1 : 0);
+});
