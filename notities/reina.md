@@ -74,7 +74,7 @@ Na een nieuwe bak (`bak.py`): `python3 tools/reina_anker.py`, dan `gen-offline-m
 | licht | licht geraakt | 24 |
 | zwaar | zwaar geraakt, wankelt, klauwt terug | 51 |
 | dood | dood (koppig, laatste stoot, voorover) | 162 |
-| overgang | vechtidle naar de beginpose van de sand scrape (hand naar de grond, kijkt over haar schouder) | 24 |
+| overgang | niet meer gebruikt (24-12-2026, niet geladen): vechtidle naar de beginpose van de sand scrape (hand naar de grond, kijkt over haar schouder) | 24 |
 | scrape | sand scrape: schild over de grond naar voren, een pas, eindigt met de rug naar de camera in een rechtop dekking (het stof komt in code) | 66 |
 | hoek | oude aanval 2, vervangen door dunk: na het testen weghalen (ook uit de offline-download) | 47 |
 
@@ -199,6 +199,8 @@ twee regels niet over elkaar heen praten. Een treffer, de brul en de dood gaan m
 
 ## Sand scrape (07-12-2026)
 
+Het tempo en de aansluiting hieronder zijn vervangen, zie "Sneller en vloeiend (24-12-2026)".
+
 Frames klaar, en in code (zie "De sand scrape in het spel" hieronder). Ze zet een schild op de grond, grijnst over haar schouder, en schraapt het
 met een pas naar voren over de grond: stof over een stuk van het level, waar ze in loopt en ergens uit kan komen.
 Het stof, de wolk en waar ze uitkomt zijn code.
@@ -226,12 +228,17 @@ Gebouwd op verzoek ("maak wat het hoogste belevingscijfer geeft"), met de keuzes
 
 - **Wanneer**: na een aanval uit een knikkerzak (2 op 6, `scrapeZak`, niet als de brul al klaarstaat), en altijd als een worp
   haar raakt terwijl ze niet open is: zo antwoordt ze op wie haar op afstand houdt. Alleen vanuit de vechthouding en als Amir
-  1,3 tot 4,5 Amir weg staat. Geraakt tijdens de `overgang` breekt ze af (licht); de `scrape` zelf maakt ze altijd af.
-- **De richting** (bijgesteld 07-12-2026, op verzoek): ze draait Amir de rug toe, grijnst over haar schouder en haalt het
-  schild van voor naar achter, dus het zand stuift **naar Amir toe**. Aan het eind draait ze om, naar Amir en de wolk in.
-  De wolk loopt van 0,6 Amir aan haar verre kant tot 3,1 aan jouw kant, maar houdt 0,6 Amir voor Amir op (`voorAmir`,
+  1,3 tot 4,5 Amir weg staat. Geraakt voor het zand komt (beeld 34) breekt ze af (licht); daarna maakt ze de veeg altijd af.
+- **De richting** (bijgesteld 07-12-2026, op verzoek): ze haalt het schild over de grond naar Amir, dus het zand stuift **naar Amir toe**, en ze stapt er
+  recht vooruit in. De wolk loopt van vlak voor haar lijf (`los`, 0,05 Amir) tot 3,1 aan jouw kant, maar houdt 0,6 Amir voor Amir op (`voorAmir`,
   minstens 1,2: `minNaar`), zodat hij er niet meteen in staat. 1,75 Amir hoog, 44 pluimen die vanaf de
-  punt van het schild (beeld 34 tot 54) de wolk in waaien. Open punt: bij het begin van de `overgang` draait ze in een beeld om. Het geluid is de stofveeg van Amir (`veeg`, beeld 33).
+  punt van het schild (beeld 34 tot 54) de wolk in waaien. Het geluid is de stofveeg van Amir (`veeg`, beeld 28).
+- **Sneller en vloeiend (24-12-2026)**, op verzoek van Tom: van het begin tot de stap de wolk in duurt nu 1,05 s (was 3,4).
+  De `overgang` is eruit: beeld 4 van de `scrape` past vrijwel op de gespiegelde idle, dus ze begint daar direct (`veeg.in`)
+  en klapt niet meer in een beeld om. Aanhalen (de tell) duurt 0,5 s, de veeg 0,5 s, en op beeld 56 (`veeg.uit`) stapt ze op
+  volle ren de wolk in in plaats van de eindpose uit te zitten. De pluimen vullen van haar schild naar Amir; eerst was dat
+  andersom, waardoor het zand bij Amir begon. Zij vervaagt pas als ze er echt in stapt.
+  In de wolk wisselde ze steeds een beeld tussen ren en idle (haar lijf wiegt in de idle); nu loopt ze pas weer vanaf 45 px.
 - **In de wolk** (`st: 'stof'`): haar lijf vervaagt met de dichtheid van de wolk (`reinaWolkDek`), net als haar schaduw en haar
   health-balk (die zou verraden waar ze zit). De robijnen worden na de wolk getekend (`reinaTeken(..., true)`): dof kloppend
   met een rode halo. Ze loopt eerst diep de wolk in, dan naar de rand aan jouw kant.
