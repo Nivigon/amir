@@ -59,7 +59,7 @@ const srv = http.createServer((q, r) => {
   await zet('fosfor'); await kracht();
   ok('en anders is het vanzelf voorbij', await page.waitForFunction(() => wardkFx.length === 0 && !doelwit.wkSteen, null, { timeout: 8000 }).then(() => true, () => false));
 
-  await zet('zwart'); await kracht(); await schiet('zwart', [0.06, 0.2, 0.34, 0.55, 0.8, 1.2]);
+  await zet('zwart'); await kracht(); await schiet('zwart', [0.1, 0.3, 0.42, 0.6, 0.8, 1]);
   await page.waitForFunction(() => doelwit.hp < 3, null, { timeout: 8000 }).catch(() => {}); await page.waitForTimeout(3600);
   r = await page.evaluate(() => ({ hp: doelwit.hp, gif: !!doelwit.gif })); ok('Nightfang: een tik gif en dan klaar', r.hp === 2 && !r.gif, r);
 
@@ -82,7 +82,7 @@ const srv = http.createServer((q, r) => {
   ok('in gevecht komt hij vanzelf', await page.waitForFunction(() => wardkFx.length === 1 && wardkKlok >= 19, null, { timeout: 5000 }).then(() => true, () => false));
   await page.evaluate(() => { wardNu().aan = false; wardkFx.length = 0; wardkKlok = 0; }); await page.waitForTimeout(400);
   ok('zonder het amulet in het vak gebeurt er niets', await page.evaluate(() => !wardkFx.length && !wardkGeraakt(false)));
-  ok('de knoppen in de sandbox', await page.evaluate(() => { document.querySelector('.sbwardk[data-wardk="zwart"]').click(); return wardkSoort() === 'zwart' && wardkFx.length === 1 && /spits something black/.test(wardUitleg(wardNu())); }));
+  ok('de knoppen in de sandbox', await page.evaluate(() => { document.querySelector('.sbwardk[data-wardk="zwart"]').click(); return wardkSoort() === 'zwart' && wardkFx.length === 1 && /black serpent/.test(wardUitleg(wardNu())); }));
   ok('geen fouten', !fouten.size, [...fouten]);
   await browser.close(); srv.close(); process.exit(fout ? 1 : 0);
 });
