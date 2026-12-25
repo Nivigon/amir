@@ -3203,7 +3203,7 @@
         <button id="sbvuur13sterk" title="Vuurkit Mwenge 13: Strong shoulders. Iedereen binnen 2 Amir vliegt terug en komt op een kluitje neer, in het vuur als dat er ligt. Kiest meteen die kit">Sterk: aan</button>
         <button id="sbvuur13beide" title="Vuurkit Mwenge 13: Both shoulders. Twee stoten op zak, 8 s per stoot, een voor een. Kiest meteen die kit">Beide: aan</button>
         <button id="sbvuur13vaart" title="Vuurkit Mwenge 13: Momentum. Een rake stoot, of een rake tik en klap, maakt de volgende combo 20% sneller. Kiest meteen die kit">Momentum 13: aan</button>
-        <button id="sbvuurzwaar" title="Vuurkit Mwenge 13 met de zware fakkel uit de winkel: de tik doet 1 en de klap 2,5, en de fakkel is van donker hout met een rode kool. Kiest meteen die kit">Zware fakkel: uit</button>
+        <button id="sbvuurzwaar" title="Vuurkit Mwenge 13 met de zware fakkel uit de winkel: de tik doet 1, de klap 2,5 en 1 op de twee ernaast, en de fakkel is van donker hout met een rode kool. Kiest meteen die kit">Zware fakkel: uit</button>
         <button id="sbschildamir" title="Amir krijgt een schild: houd C vast (op een telefoon de schildknop) en het gaat omhoog. Het vangt alles van voren: bouten blijven erin steken, de speer van de schildbandiet duwt je terug. Til je het net voor de klap op, dan is het de parade: een bout kaatst terug en de schildbandiet wankelt">Schild: uit</button>
         <span class="hint">Houd C vast. Net op tijd optillen is de parade</span>
       </div>
@@ -29002,8 +29002,8 @@ const VS = {
             erbij: { tik: 0.25, klap: 1.25, naast: 0.5, open: 1.5, na: 0.3, adem: 0.28 },
             klein: { ver: 3, schade: 1, knock: 620, vlak: true, rust: 0.8 },
             grote: { ver: 3, schade: 2, knock: 820, vlak: true, rust: 0.8, allen: true, groot: true },
-            // de zware fakkel uit de winkel (vsZwaar): de schade van de tik en de klap in plaats van 0,75 en 1,75. Samen 3,5: een gewone bandiet (3 levens) valt in een combo
-            zwaar: { tik: 1, klap: 2.5 },
+            // de zware fakkel uit de winkel (vsZwaar): de schade van de tik en de klap in plaats van 0,75 en 1,75. Samen 3,5: een gewone bandiet (3 levens) valt in een combo. naast: wat de klap op de twee ernaast doet, in plaats van 0,5
+            zwaar: { tik: 1, klap: 2.5, naast: 1 },
             stoot: { duw: 1150, rest: 0.35, brandt: 2 } },
   // Mwenge 11 (vuur.schouders, bovenop punten): de schouderstoot als core, met drie losse upgrades (vsUp). De sprong zelf (van, tot, hoog, ver, rij, los) blijft
   // die van VS.ritme.stoot. charges: zoveel stoten op zak, laad: seconden per charge, een voor een; stun: de voorste, wankel: wie er direct achter staat;
@@ -29898,7 +29898,7 @@ function vsKlapStart(soort, wil){                  // wil: de kant die hij op mo
   atkFrame = -1; atkStok = null; atkCooldown = 0; vsLaad = null; vsDrinkT = vsStilT = 0;
   tlogMove(vsRitme() ? vsKlok < vsTikT ? 'klap' : 'tik' : 'fakkelslag');
   vsKlap = { t: 0, K: VS.klap[soort], kant: facing === 1 ? 1 : -1, geraakt: new Set(), klank: false, weer: false, slag: vsRitme() ? vsKlok < vsTikT ? 2 : 1 : vaVolg() };   // slag: 1, of 2 (de doordraai) als dit de tweede klap is
-  if (vsRitme() && soort === 'zwaar'){ const n = vsKlap.slag === 2 ? 'klap' : 'tik'; vsKlap.K = { ...VS.klap.zwaar, ...VS.ritme[n], ...(vsPunten() ? VS.punten[n] : null) }; vsTikT = 0; if (vsPunten()){ if (vsZwaar()) vsKlap.K.schade = VS.punten.zwaar[n]; if (n === 'tik') vsTikO = null; vsKlapEmp(vsKlap, n); vsVaartSlag(vsKlap, n); if (vsKlap.K.haal) vsKlank(...vsKlap.K.haal); } }
+  if (vsRitme() && soort === 'zwaar'){ const n = vsKlap.slag === 2 ? 'klap' : 'tik'; vsKlap.K = { ...VS.klap.zwaar, ...VS.ritme[n], ...(vsPunten() ? VS.punten[n] : null) }; vsTikT = 0; if (vsPunten()){ if (vsZwaar()){ vsKlap.K.schade = VS.punten.zwaar[n]; if (n === 'klap') vsKlap.K.naastSchade = VS.punten.zwaar.naast; } if (n === 'tik') vsTikO = null; vsKlapEmp(vsKlap, n); vsVaartSlag(vsKlap, n); if (vsKlap.K.haal) vsKlank(...vsKlap.K.haal); } }
 }
 // Mwenge 10: na de rol door vuur zijn de eerstvolgende twee slagen, de tik en de klap, harder, raak of mis
 function vsKlapEmp(b, n){
@@ -106930,7 +106930,7 @@ const MPC_WINKEL = [
   { k: 'schok', cat: 'wapen',    naam: 'Ground slam: shockwave',   prijs: 40, reeks: 'gk', eis: 'gk', stok: true,
     uitleg: 'Your ground slam throws enemies much further back' },   // GK.zwaar.knock
   { k: 'zwarefakkel', cat: 'wapen', nieuw: true, naam: 'Heavy torch', prijs: 40, vuur: true,
-    uitleg: 'Dark ebony around a deep red coal. Your tap hits for 1 life instead of 0.75, your heavy strike for 2.5 instead of 1.75: together enough to drop a common bandit. Your fire does not change' },   // VS.punten.zwaar, vsZwaar
+    uitleg: 'Dark ebony around a deep red coal. Your tap hits for 1 life instead of 0.75, your heavy strike for 2.5 instead of 1.75: together enough to drop a common bandit. The strike also hits the two next to him for 1 instead of 0.5. Your fire does not change' },   // VS.punten.zwaar, vsZwaar
   // de schouderstoot van Torch (vuur: true: alleen voor de vuurspuwer te zien): de basis gratis, de drie upgrades samen in elke volgorde 40, 50 en 60 (VS.bash, vsBashUp)
   { k: 'stoot', cat: 'wapen',    naam: 'Shoulder slam',            prijs: 0, basis: true, vuur: true,
     uitleg: 'Part of your kit. Hold down and a direction, then attack: the first enemy flies back, those close behind him stagger back a little, and all are stunned for 2 s. It does no damage. Ready again after 8 s' },

@@ -17,6 +17,7 @@ kiest hij bijna nooit, hij vindt het te zwak.
 | wat | status |
 | --- | --- |
 | Heavy torch (40 goud, tik 1, klap 2,5) | live |
+| Heavy: de klap doet 1 in plaats van 0,5 op de twee ernaast | gebouwd, nog niet live |
 | De kooiman laat zijn hete kooi even los | gebouwd, nog niet live |
 | De tester-log per aanval en per ronde, `tools/logkijk.py` | gebouwd, nog niet live |
 | Ilúvatar torch (hieronder) | gevraagd, in de maak |
@@ -41,12 +42,12 @@ kiest hij bijna nooit, hij vindt het te zwak.
 - Alleen voor jezelf, niet voor teamgenoten.
 - Met deze regels wordt hij nu gebouwd; Tom kijkt er nog naar.
 
-## Balans (berekend met een simulatie en de tester-log, 25-12-2026; advies, Tom besliste nog niets)
+## Balans (berekend met een simulatie en de tester-log, 25-12-2026; advies, tenzij er staat dat Tom besliste)
 
 - **Ilúvatar**: 7 kills in 15 s haalt niemand. Advies en nu de beginwaarde: 1 op 15 per kill, 20 s, 3 kills tot en met ronde 5, 4 tot en met ronde 10,
   daarna 5. Te zwak of te sterk: draai eerst aan de kans (1 op 12, 1 op 20).
-- **Heavy**: in de simulatie duidelijk minder waard dan Ilúvatar. Advies: de klap doet 1 in plaats van 0,5 op de twee ernaast. Meer schade op een vijand helpt nauwelijks.
-  Een elite (5 levens) kost met Heavy nog evenveel slagen als met de gewone fakkel (4). Niet veranderd: hij is live, dus Tom beslist.
+- **Heavy**: in de simulatie duidelijk minder waard dan Ilúvatar. De klap doet daarom 1 in plaats van 0,5 op de twee ernaast (akkoord van Tom, 25-12-2026). Meer schade op een vijand helpt nauwelijks.
+  Een elite (5 levens) kost met Heavy nog evenveel slagen als met de gewone fakkel (4).
 - **Tussenfakkel**: niet doen. Een tussenstap is bij Torch te klein om te voelen; beter twee losse keuzes van 40 goud.
 - **Uit de log**: Torch wordt per minuut vaker geraakt, maar per kill even vaak als de speer (ongeveer 27 per 100 kills; de stokken 22). Zijn potjes
   stonden 2 tot 3 keer zo druk, dus dat hij minder ver komt is niet aangetoond. Een paar potjes op Normal zeggen het meest.
