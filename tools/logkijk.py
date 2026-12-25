@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""Leest de tester-log en laat zien welke kit het verst komt en wat de speler wel en niet gebruikt.
+
+    python3 tools/logkijk.py log.csv [--tester designer] [--vanaf 2026-12-25] [--kaart ishmul]
+
+log.csv: de Sheet "Amir testers log" via Bestand, Downloaden, Csv. Ook goed: json met een rij per regel. Alleen Survival en
+Co-op. Drie tabellen:
+  1. per kit (wapen): potjes, mediaan en beste ronde, kills en treffers op de speler per minuut
+  2. per kit wat hij per minuut doet (moves), waarmee hij doodt, en wat hij kocht maar niet gebruikte
+  3. per ronde: seconden, geraakt en de moves (veld perRonde, sinds 25-12-2026): hier zie je waar een kit vastloopt
+Dubbele regels (een regel kan twee keer aankomen) tellen een keer. Weinig potjes zegt weinig: het aantal staat er steeds bij.
+Een kit vergelijken kan alleen eerlijk met hetzelfde startgoud, dezelfde drukte en op dezelfde kaart; de tabel zet ze daarom apart."""
+import argparse, csv, datetime, json, re, statistics as st
+from collections import Counter, defaultdict
+
+# wat je koopt, en de move of het effect waaraan je ziet dat je het gebruikt
+GEBRUIK = {'stootsterk': ['stoot'], 'stootbeide': ['stoot']}
+# alles wat een kit kan, om te zien wat iemand nooit gebruikt
+KAN = {'fakkel': ['tik', 'klap', 'spuwKlein', 'spuwGroot', 'vuursprong', 'rolVuur', 'slagVuur', 'stoot', 'stootVuur', 'slok', 'rol', 'drink'],
+       'speer': ['steek', 'worp', 'zwaai', 'draaislag', 'stof', 'rol', 'drink'], 'stokken': ['stokslag', 'blok', 'grondklap', 'rol', 'drink']}
+GOUD = ('startgoud', 'winkelNa', 'drukte')   # drukte: start/erbij/groei/tempo van de lobby
+
+
+def getal(v):
+    try: return float(str(v).replace(',', '.'))
+    except ValueError: return 0.0
+
+
+def datum(v):
+    m = re.match(r'(\d{1,2})-(\d{1,2})-(\d{4})', str(v)) or None
+    if m: return datetime.date(int(m[3]), int(m[2]), int(m[1]))
+    m = re.match(r'(\d{4})-(\d{1,2})-(\d{1,2})', str(v))
+    return datetime.date(int(m[1]), int(m[2]), int(m[3])) if m else None
+
+
+def lees(pad):
+    with open(pad, encoding='utf-8-sig', newline='') as f:
+        if pad.endswith(('.json', '.jsonl')): rijen = [json.loads(l) for l in f if l.strip()]
+        else: rijen = list(csv.DictReader(f))
+    for r in rijen:
+        ex = r.pop('extra', None)                      # de velden zonder eigen kolom
+        if ex:
+            try: ex = json.loads(ex) if isinstance(ex, str) else ex
+            except ValueError: ex = {}
+            for k, v in ex.items(): r.setdefault(k, v)
+    return rijen
+
+
+def ontdubbel(rijen):
+    gezien, uit = set(), []
+    for r in rijen:
+        k = r.get('rid') or (r.get('sessie'), r.get('soort'), r.get('poging'), str(r.get('duur_s')), str(r.get('kills')), str(r.get('score')))
+        if k in gezien: continue
+        gezien.add(k); uit.append(r)
+    return uit
+
+
+def per_min(teller, minuten, n=9):
+    return '  '.join(f'{k} {v / minuten:.1f}' for k, v in teller.most_common(n)) if minuten else '-'
+
+
+def main():
+    a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    a.add_argument('log'); a.add_argument('--tester'); a.add_argument('--vanaf'); a.add_argument('--kaart')
+    o = a.parse_args(); vanaf = datum(o.vanaf) if o.vanaf else None
+    R = [r for r in ontdubbel(lees(o.log)) if getal(r.get('ronde')) >= 1 and 'coop' in str(r.get('modus') or 'coop') and not r.get('epLevel')
+         and (not o.tester or r.get('tester') == o.tester) and (not o.kaart or r.get('map') == o.kaart)
+         and (not vanaf or (datum(r.get('tijd')) or datetime.date.min) >= vanaf)]
+    E = [r for r in R if r.get('soort') == 'eind']; P = [r for r in R if r.get('soort') != 'eind']
+    if not R: raise SystemExit('geen regels van Survival of Co-op gevonden')
+
+    print('1. HOE VER KOMT ELKE KIT')
+    G = defaultdict(list)
+    for r in E: G[(r.get('map') or '?', '/'.join(str(r.get(g, '?')) for g in GOUD), r.get('wapen') or '?')].append(getal(r['ronde']))
+    print(f'  {"kaart":8} {"goud/winkel/drukte":20} {"kit":8} {"potjes":>6} {"mediaan":>8} {"beste":>6}')
+    for (kaart, goud, w), L in sorted(G.items()): print(f'  {kaart:8} {goud:20} {w:8} {len(L):6} {st.median(L):8.1f} {max(L):6.0f}')
+
+    for w in sorted({r.get('wapen') or '?' for r in P}):
+        L = [r for r in P if (r.get('wapen') or '?') == w]; mn = sum(getal(r.get('duur_s')) for r in L) / 60
+        T = {k: Counter() for k in ('moves', 'geraakt', 'raakMet', 'killsMet', 'effect')}; kocht = Counter(); ongebruikt = Counter()
+        for r in L:
+            for k in T: T[k].update(r.get(k) or {})
+            heeft = {b.split(':')[0] for b in str(r.get('bezit') or '').split()}; doet = set(r.get('moves') or {}) | set(r.get('effect') or {})
+            for u, sporen in GEBRUIK.items():
+                if u in heeft and r.get('perRonde'):   # voor 25-12-2026 telde de log de fakkel niet per aanval
+                    kocht[u] += 1; ongebruikt[u] += not doet & set(sporen)
+        print(f'\n2. {w.upper()}: {len(L)} levens, {mn:.0f} minuten')
+        print('  gebruikt per minuut  ', per_min(T['moves'], mn, 14))
+        if w != 'fakkel' or any(r.get('perRonde') for r in L): print('  nooit gebruikt        ' + (', '.join(k for k in KAN.get(w, []) if not T['moves'][k]) or '-'))
+        print('  geraakt per minuut   ', f'{sum(T["geraakt"].values()) / mn:.1f}:' if mn else '', per_min(T['geraakt'], mn))
+        kills = sum(T['killsMet'].values()); print('  kills met             ' + ('  '.join(f'{k} {v * 100 / kills:.0f}%' for k, v in T['killsMet'].most_common(9)) if kills else '-'))
+        for u in kocht: print(f'  {u}: in {ongebruikt[u]} van de {kocht[u]} levens gekocht en niet gebruikt')
+        D = defaultdict(lambda: [0, 0, 0, Counter(), Counter()])
+        for r in L:
+            for q in r.get('perRonde') or []:
+                d = D[q['r']]; d[0] += 1; d[1] += q.get('t', 0); d[2] += sum((q.get('k') or {}).values()); d[3].update(q.get('g') or {}); d[4].update(q.get('m') or {})
+        if D: print('  3. per ronde: keer, seconden, eigen kills, geraakt, en de moves per minuut')
+        for ro in sorted(D):
+            n, t, k, g, m = D[ro]; print(f'     r{ro:<3} {n:3}x {t / n:5.0f} s {k / n:5.1f} kills {sum(g.values()) / n:4.1f} geraakt   {per_min(m, t / 60, 8)}')
+
+
+if __name__ == '__main__': main()
