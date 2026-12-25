@@ -12,6 +12,8 @@ zien welke abilities hij veel of niet gebruikt en waar, en welke kit beter is.
   `stoot` (alleen raak: een stoot doet geen schade). `vsMet` zet de bron (`vsBron`) om een treffer heen, `vsHit` en `vsMeld` geven hem
   door. Het branden op de grond telt alleen als kill, niet per tik. In Co-op stuurt de host bij zo'n kill de bron mee (`b` in `tk`).
 - **`effect`**: `kooiHeet`, zo vaak liet de kooiman zijn hete kooi los (bij de host).
+- **`fToets`** (alleen Torch): de laatste 40 tussentijden onder 250 ms tussen F loslaten en weer indrukken, in ms. Onder de 50 telt de druk niet (`VS.stuiter`).
+  Veel getallen net boven de 50: de toets trilt na, zet `stuiter` hoger. Vooral boven de 100: hij drukt echt twee keer.
 - **`perRonde`** (Survival en Co-op, `tlogRonde`): dezelfde tellers per ronde, alleen wat erbij kwam. Per rij `r` (ronde), `t` (seconden), `m` (moves),
   `g` (geraakt door), `k` (eigen kills) en `e` (effecten). De winkel en de pauze horen bij de ronde ervoor.
 

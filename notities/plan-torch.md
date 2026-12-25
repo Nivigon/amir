@@ -23,7 +23,7 @@ kiest hij bijna nooit, hij vindt het te zwak.
 | Ilúvatar torch (hieronder) | gevraagd, in de maak |
 | Grondvuur even breed op opstapjes als op vlakke grond | gevraagd, in de maak |
 | Chaser blijft op Ishmul in de lucht hangen en gaat niet dood | gemeld door Tom, wordt uitgezocht; staat ook op het tabblad Notities van de testers-Sheet |
-| Een druk op F geeft soms twee slagen, ook met het stuiterfilter van 50 ms | gemeld door Tom, oorzaak nog niet gevonden. Een proef drukte 30 keer precies een keer op F (stil, rennend, sprintend, voor en na een rol, na een sprong), zonder vijanden: nooit twee slagen. Nog niet geprobeerd: met vijanden, en een toets die langer dan 50 ms natrilt |
+| Een druk op F geeft soms twee slagen, ook met het stuiterfilter van 50 ms | gemeld door Tom, oorzaak nog niet gevonden. Een proef drukte 30 keer precies een keer op F (stil, rennend, sprintend, voor en na een rol, na een sprong), en nog eens 20 keer met vijanden erbij: nooit twee slagen. Wel als F binnen een tik nog eens omlaag gaat, met net meer dan 50 ms ertussen. De log bewaart die tussentijden nu (`fToets`, `notities/testerlog.md`): na een paar potjes van Tom weten we of `VS.stuiter` hoger moet |
 | Balans van Heavy en Ilúvatar, met of zonder tussenfakkel | doorgerekend, zie "Balans" |
 
 ## Ilúvatar torch

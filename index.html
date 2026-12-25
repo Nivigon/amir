@@ -29168,7 +29168,8 @@ function vsSprint(){ const l = keys['ArrowLeft'] || keys['a'] || keys['A'], r = 
 const vsStuit = { los: -1e9, n: 0, kort: Infinity };
 function vsStuitert(e){
   if (!vsAan() || !e.isTrusted) return false;
-  const na = e.timeStamp - vsStuit.los;
+  const na = e.timeStamp - vsStuit.los, P = tlog.potje;
+  if (P && na < 250){ (P.fToets = P.fToets || []).push(Math.round(na)); if (P.fToets.length > 40) P.fToets.shift(); }   // voor de log: natrillen (rond de 50) of echt twee keer drukken (boven de 100)
   if (na < VS.stuiter){ vsStuit.n++; return true; }
   vsStuit.kort = Math.min(vsStuit.kort, na); return false;
 }
@@ -94303,6 +94304,7 @@ function tlogVast(velden){
     if (P.fps.t > 1 && filterTraagTot > P.filter0) velden.filterTraag = Math.round((filterTraagTot - P.filter0) / P.fps.t);   // tekenbeurten per seconde met een filter dat niet te bakken was (filterbak)
     if (P.ping && P.ping.n) velden.ping = { gem: Math.round(P.ping.t / P.ping.n), max: Math.round(P.ping.max), ...(P.ping.l ? { l: P.ping.l } : {}) };   // de ping in ms (Multiplayer)
     const rt = tlogRoute(); if (rt) velden.route = rt;             // welke weg de lijn nam
+    if (P.fToets) velden.fToets = P.fToets.join(' ');              // de korte tussentijden van F in ms (vsStuitert)
     if (P.terug) velden.terug = P.terug;
     if (Object.keys(P.raak).length) velden.raakMet = P.raak;       // treffers per wapen en aanval
     if (Object.keys(P.kills).length) velden.killsMet = P.kills;    // mijn kills per wapen en aanval
