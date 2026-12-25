@@ -11387,7 +11387,27 @@ const STAD_23 = {
   ends: [],
   tips: [ { x: -60, t: 'Test level: rooms with depth. Press E at the door of the first house, and at the doors of the three huts further on' } ]
 };
-const STAD_LEVELS = [STAD_1, STAD_2, STAD_3, STAD_4, STAD_5, STAD_6, STAD_7, STAD_8, STAD_9, STAD_10, STAD_11, STAD_12, STAD_14, STAD_15, STAD_16, STAD_17, STAD_18, STAD_19, STAD_20, STAD_21, STAD_22, STAD_23];
+// Stad 24: The Dyers' Court (op verzoek van Tom, 25-12-2026): de Verfhof, het verlengde van The Dye Yard. Een hof met verfputten
+// onder straatniveau, een straat die er als brug overheen loopt met de verftoren en de tempel erop, en twee trappen. Om vrij in
+// rond te lopen: geen vijanden, geen einde. Linksboven wissel je dag, avond en nacht. Alles komt uit VERFHOF (notities/verfhof.md);
+// de x van de huizen aan de rand staat in Amir van de hof (verf), want alles schaalt mee met het scherm.
+const STAD_24 = {
+  name: "Stad 24: The Dyers' Court",
+  lagen: 'stad_dag',
+  start: -3300,                                     // vhStap zet hem op straat, voor het huis rechts (VERFHOF.start)
+  verfhof: { x: -6000, deur: 'zon' },               // deur: zon, legende of oog (Tom kiest nog)
+  view: 0.8, hpBalk: true, zicht: true, sneak: true, camera: true, rand: true, speerInHand: true, combo: true, camKlem: true,
+  vredig: true, geenEinde: true, dakRand: true,
+  doorval: true,                                    // twee keer omlaag: van de brug de hof in springen (DOORVAL)
+  stad: { paleis: -6900, seed: 24, lucht: { wolken: true, vogels: 'wit' },
+    gevels: [ {x: -3000, verf: 19.088, hoog: 2, soort: 'pilaren'}, {x: -3800, verf: 16.327, hoog: 3},
+              {x: -9000, verf: -1.0185, hoog: 3, soort: 'koopman'}, {x: -9800, hoog: 2, aan: true, f: 1} ] },
+  rocks: [], gaps: [], ledges: [], village: [], npcs: [], water: [], thickets: [], props: [],
+  voorgrond: false, spawns: [],
+  cliffs: [ {x: -100000} ], ends: [],
+  tips: [ { x: -3300, t: 'Test level: the Dyers\' Court. Press down at the post to take the stairs, press down twice on the bridge to drop into the court. Change the light at the top left' } ]
+};
+const STAD_LEVELS = [STAD_1, STAD_2, STAD_3, STAD_4, STAD_5, STAD_6, STAD_7, STAD_8, STAD_9, STAD_10, STAD_11, STAD_12, STAD_14, STAD_15, STAD_16, STAD_17, STAD_18, STAD_19, STAD_20, STAD_21, STAD_22, STAD_23, STAD_24];
 // Test 110 (op verzoek, 14-12-2026): de kar breekt de grondklap (KV.klap). Ishmul zoals Stad 20, de grote kar staat al op
 // de brug (karavaan.staat) en Amir begint links ervan, achter de rug van de escort: ze kijken naar rechts, dus hij kan er
 // ongezien met een grondklap in. Aan zijn kant (achter de kar) een schutter en een elite, naast de bak een bandiet, voor
@@ -12231,6 +12251,7 @@ function terrainH(x){                        // hoogte van het terras op deze pl
   // Een vloer in een grotraster is ook terrein: daar komen decor, personages en de
   // fakkels op te staan, in plaats van beneden op de savanne onder de rots.
   const gh = grotTerrein(x);
+  if (vhAan()) return vhGrond(x);             // de Verfhof: de straat, de trap of de hofvloer (VERFHOF)
   return Math.max(h, gh);
 }
 function ledgeLen(o, scale){                 // hoe ver de richel uitsteekt, in wereld-px
@@ -14222,6 +14243,8 @@ function updateCamera(dt, scale){
   let target = ((klimt ? Math.max(0, vloer * scale * vz - klimLift) : 0) + camDiep * scale * vz)
                  + bavKijk(scale) - straatPadZak(scale, vz);   // bij een pad van een knooppunt zakt hij iets: je ziet het pad
   target = Math.max(target, andreKijk(scale * vz));   // slag5 van Andre: hij en zijn mace blijven in beeld
+  target += vhKijk();                                // de Verfhof: op straat wat verder omhoog, naar de toren
+  if (vhCamZet){ vhCamZet = false; camY = target; }
   const zak = arnZak(vz);                            // de arena: nooit hoger dan de vloer tot de onderrand van het scherm
   if (zak){ target = Math.max(target, zak); camY = Math.max(camY, zak); }
   else if (arnZakNu) camY = target;                  // de arena uit (Co-op, in het zwart): meteen terug, niet glijden
@@ -14249,6 +14272,7 @@ function platsNear(scale, bereik = 2600){
   for (const p of hstamPlats(scale)) out.push(p);    // en de hangende stam van het regenwoud (HSTAM)
   for (const p of stadPlats(scale)) out.push(p);      // en in de stad: daken, galerijen, tafels en de kramen
   for (const p of dkPlats(scale)) out.push(p);      // en de bovenkant van de dierenkooien en kistjes (DKOOI)
+  for (const p of vhPlats(scale)) out.push(p);    // en de brug over de Verfhof (VERFHOF)
   for (const p of arnPlats(scale)) out.push(p);   // en de looprand van de arena (ARN)
   for (const p of opblokPlats(scale)) out.push(p);   // en de opstapjes tegen een muur (OPBLOK)
   for (const p of raidPlats(scale)) out.push(p);    // en de treden van de spawnrots en de kar bij de wal (RAID)
@@ -33920,6 +33944,7 @@ function javStick(x, h, soort, scale){
       }
     }
   }
+  vhSpeerHelling(x, h);                                 // in de trap van de Verfhof: de schacht steekt boven de trapwand uit (VERFHOF)
   if (spearFound && rugAan() && muur){
     // je hand is al weer vol en hij zit in een wand: hij blijft steken, net als wanneer je hand pas daarna vol raakt
     // (rugTrekKlaar), E zet hem op de rug en na JAV.muurT valt hij voor de wand. Een losse speer belandde op het dak van
@@ -34150,7 +34175,7 @@ function javUpdate(dt, plats, scale){
     // Een speer in een steile wand kan te hoog komen te zitten om hem nog te pakken. Hij
     // wrikt zichzelf daarom los: de klok loopt alleen als je er niet op staat, de laatste
     // seconden trilt hij (zie javDraw), en dan valt hij gewoon naar beneden.
-    if (jav.state === 'muur' && !jav.stand){   // (een speer in een rune is al decor: runeSperen)
+    if (jav.state === 'muur' && !jav.stand && !vhAan()){   // (een speer in een rune is al decor: runeSperen)
       jav.los = (jav.los || 0) + dt;
       if (jav.los >= JAV.muurT){
         jav.x -= jav.dir * (JAV.inTile + 8);   // eerst de punt uit de wand, anders valt hij er bovenop
@@ -34181,6 +34206,7 @@ function javUpdate(dt, plats, scale){
   if (!huis && level && level.binnen){ const a = binnenBij(world); if (a && jav.x > a.l - 400 && jav.x < a.r + 400) huis = a; }
   const muurR = huis ? huis.r : cliffAt().wall, muurL = huis ? binnenLinks(huis) : endWall();
   for (let k = 0; k < stap; k++){
+    vhSpeerRand(jav);                                // de Verfhof: niet voorbij de rand, daar kom je niet bij (VERFHOF)
     if (jav.state === 'vlucht') jav.sa = javAngle(scale);
     const fOud = javFloor(jav.x, plats, jav.h);
     // De speer begint al in een blok: Amir staat tegen een hoge wand (het huis van het dorpshoofd van The Raid, een
@@ -34252,6 +34278,7 @@ function javUpdate(dt, plats, scale){
 // onderen spring je er doorheen (thin). Het uitstekende deel van de schacht draagt.
 function javPlat(scale){
   if (!jav || jav.state !== 'muur' || jav.dak != null) return null;   // in een plafond is hij geen opstapje
+  if (vhAan()) return null;                                // in de trap van de Verfhof: je loopt erlangs (VERFHOF)
   const L = javLen(scale);
   const bx = jav.x - Math.cos(jav.sa) * L;                 // waar het uiteinde van de schacht zit
   const mid = (jav.x + bx) / 2, half = Math.max(JAV.plat, Math.abs(jav.x - bx)) / 2;
@@ -34887,6 +34914,7 @@ const AMIR_TRAP = {
 };
 let trapImgs = null;
 function amirTrapPose(scale, flip, x0){
+  if (vhAan()) return null;                       // een helling zonder treden
   if (x0 === undefined) x0 = world;               // waar Amir staat (bij het tekenen pWorld: world is dan de camera)
   if (!trapImgs) trapImgs = { op: loadAny([AMIR + AMIR_TRAP.op.src, AMIR_GROOT + AMIR_TRAP.op.src]),
                               af: loadAny([AMIR + AMIR_TRAP.af.src, AMIR_GROOT + AMIR_TRAP.af.src]) };
@@ -40443,6 +40471,7 @@ addEventListener('keydown', e => {
   if (e.key === 'e' || e.key === 'E'){
     if (e.ctrlKey || e.metaKey){ e.preventDefault(); if (!e.repeat) speerDwingT = performance.now(); }   // Ctrl+E: toch oprapen
     if (!e.repeat) eDruk(); return; }   // vasthouden trekt aan een skelet, zie skeletTrek
+  if ((e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') && vhNeerToets(e.repeat)){ e.preventDefault(); return; }   // bij de bovenste paal: de trap van de Verfhof in
   if ((e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') && !e.repeat && straatKnoopToets('neer')){ e.preventDefault(); return; }   // bij een pad: het pad af
   if ((e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') && !e.repeat && doorvalTik()){ keys[e.key] = true; e.preventDefault(); return; }   // twee keer omlaag: door het hout (DOORVAL)
   if (autoRen && MOVE.has(e.key)) autoRenUit();   // zelf links of rechts: de auto-run stopt, de toets neemt het over (AUTOREN)
@@ -40521,7 +40550,7 @@ const DOORVAL = {
   duur: 0.3,                               // zo lang (s) telt die vloer niet als landingsplek: dan is hij er al voorbij
   zak: 0.1,                                // door een doek: zo lang (s) gaat hij eerst even door de knieen, dan valt hij erdoor
   tik: 0.3,                                // twee keer omlaag binnen zoveel seconden is doorzakken (omlaag + omhoog is op een laptop onhandig)
-  soorten: { galerij: 1, balkon: 1, putbalk: 1, tafel: 1, riet: 1, kooi: 1, arena: 1, opblok: 1 },
+  soorten: { galerij: 1, balkon: 1, putbalk: 1, tafel: 1, riet: 1, kooi: 1, arena: 1, opblok: 1, verfbrug: 1 },
   sb: false                                // de sandboxknop
 };
 let doorvalT = 0, doorvalH = null, doorvalTikT = -1;
@@ -46131,7 +46160,7 @@ function stadLeesBasis(o){
                                                  ...(STAD_BALKON.soorten.includes(q.balkon) ? { balkon: q.balkon, ...(q.balkonV ? { balkonV: Math.max(1, Math.round(n(q.balkonV))) } : {}) } : {}),
                                                  ...(q.takel === 'l' || q.takel === 'r' ? { takel: q.takel } : {}), ...(q.ramen === false ? { ramen: false } : {}),
                                                  ...(q.gordijn === false || GORDIJN.namen.includes(q.gordijn) ? { gordijn: q.gordijn } : {}),
-                                                 ...(q.aan === true || (typeof q.aan === 'number' && q.aan >= 0) ? { aan: q.aan } : {}),
+                                                 ...(q.aan === true || (typeof q.aan === 'number' && q.aan >= 0) ? { aan: q.aan } : {}), ...(q.verf != null ? { verf: n(q.verf) } : {}),
                                                  // bovenHuis: het winkelhuis met deur krijgt boven een gewone verdieping (STAD_BOVENHUIS); dicht: de deuren
                                                  // op een verdieping blijven dicht, ook naar binnen; zijluik 'l' of 'r': een luik op die zijmuur (Stad 18)
                                                  ...(q.bovenHuis ? { bovenHuis: true } : {}), ...(q.dicht ? { dicht: true } : {}),
@@ -46380,7 +46409,7 @@ function stadGevelX(g, scale){
       let links = null;                                  // de linkerkant van de muur van het vorige huis
       for (const q of gv){
         const k = stadAanVan(q), m0 = q.f ? 970 - G.muur[1] : G.muur[0], m1 = q.f ? 970 - G.muur[0] : G.muur[1];
-        const x = k !== null && links !== null ? links - k * A - m1 * f : q.x;
+        const x = k !== null && links !== null ? links - k * A - m1 * f : q.verf != null && level.verfhof ? vhX(q.verf, scale) : q.x;   // verf: een huis naast de Verfhof (VERFHOF)
         C.x.set(q, x); links = x + m0 * f;
       }
     }
@@ -46587,7 +46616,7 @@ function stadTakelVloer(g, gi, m, scale){
   const wx = u => g.f ? m.x + m.w - u * m.f : m.x + u * m.f;
   const rij = G.dak[1] - T.hoger + (T.loop.top - T.arm.stam) * s;      // de bovenkant van de stam, bronpx van boven
   const boven = (B.bod[1] - B.bod[0]) + (m.hoog - 1) * (B.ver[1] - B.ver[0]) + G.dak[1] - rij;
-  const a = wx(u0), b = wx(u1), topH = terrainH(m.x) + boven * CHAR_H / B.amir;
+  const a = wx(u0), b = wx(u1), topH = stadVoet(m) + boven * CHAR_H / B.amir;
   return { left: Math.min(a, b), right: Math.max(a, b), topH };
 }
 // tekent de takel van een gevel in de ruimte van de gevel (vertaald en eventueel gespiegeld); y: de bovenkant van de stapel
@@ -46820,7 +46849,7 @@ function stadPlats(scale){
   const S = level.stad, bij = x => x > world - 2600 && x < world + 2600;
   for (const g of (S.gevels || [])){
     if (!bij(stadGevelX(g, scale)) || stadGeenDak(g)) continue;     // een ruine heeft geen dak om op te staan
-    const m = stadGevelMaat(g, scale), top = terrainH(m.x) + stadGevelH(m.hoog);   // op een hoger stuk straat staat het huis hoger
+    const m = stadGevelMaat(g, scale), top = stadVoet(m) + stadGevelH(m.hoog);   // op een hoger stuk straat staat het huis hoger
     const [l, r] = stadDakRand(g, m, scale);
     out.push({ x: (l + r) / 2, left: l, right: r, topH: top, base: top, wPx: r - l, hPx: 0, thin: true, stad: 'dak' });
   }
@@ -46873,7 +46902,7 @@ function stadVloeren(){
   const sc = nowScale();
   if (stadVloerKey && stadVloerKey.s === sc && stadVloerKey.stad === level.stad) return stadVloerLijst;
   const S = level.stad, out = [];
-  for (const g of (S.gevels || [])){ if (stadGeenDak(g)) continue; const m = stadGevelMaat(g, sc), th = terrainH(m.x); out.push({ left: m.left, right: m.right, topH: th + stadGevelH(m.hoog), oud: th + stadGevelH(m.hoog, true) }); }
+  for (const g of (S.gevels || [])){ if (stadGeenDak(g)) continue; const m = stadGevelMaat(g, sc), th = stadVoet(m); out.push({ left: m.left, right: m.right, topH: th + stadGevelH(m.hoog), oud: th + stadGevelH(m.hoog, true) }); }
   for (const m of stadGalerijMaten(sc)){ out.push({ left: m.left + m.lw * 0.15, right: m.right - m.rw * 0.15, topH: m.h }); }
   (S.gevels || []).forEach((g, gi) => { const t = stadTakelVloer(g, gi, stadGevelMaat(g, sc), sc); if (t) out.push({ ...t, takel: true }); });   // de stam van een takel (geen plek voor een spawn met dak)
   for (const p of stadTrapPlats(sc)) out.push({ left: p.left, right: p.right, topH: p.topH });
@@ -46990,7 +47019,7 @@ function stadDeurMaat(d, scale, gat){
   const D = STAD_DEUR, s = (v ? D.boven : 1) * (m.G.deur || 1), A = CHAR_H / STAD.gevel.amir, R = gat || D.gat;
   const Mg = stadDeurMid(m.G), gl = Mg + (R[0] - D.midden) * s, gr = Mg + (R[0] + R[2] - D.midden) * s;
   const l = m.x + (g.f ? 970 - gr : gl) * m.f, r = m.x + (g.f ? 970 - gl : gr) * m.f;   // m.x: in Sandville schuift een huis opzij voor een poort
-  const vloer = terrainH(m.x) + (v ? stadVerdieping(v) : 0);
+  const vloer = stadVoet(m) + (v ? stadVerdieping(v) : 0);
   const onder = (1505 - R[1] - R[3]) * s * A;
   return { l, r, cx: (l + r) / 2, vloer, onder: vloer + onder, top: vloer + onder + R[3] * s * A, v, g, m };
 }
@@ -48158,7 +48187,8 @@ function stadAchter(sc, horizonY, groundY){
   // verteKlim (Stad 17): klimt de camera, dan zakt de stad in de verte zoveel keer dieper weg, zodat je van hoog over de
   // daken kijkt (een rij met cam 1 of meer zakt even snel als de grond of sneller)
   const klim = S.verteKlim || 1;
-  const voeten = STAD.rijen.map(R => groundY - camY * R.cam * klim - R.lift * H);
+  // de Verfhof: alleen de verste rij en het paleis, met hun voet net achter de borstwering van de brug (vhVerteVoet)
+  const voeten = STAD.rijen.map(R => vhAan() ? vhVerteVoet(groundY) : groundY - camY * R.cam * klim - R.lift * H);
   const grens = Number.isFinite(S.achterTot) ? S.achterTot : null;   // zie hieronder bij achterTot
   // achterTot: links houdt de stad in de verte op, en elke rij op een vast huis van zichzelf (stadAchterRanden). Die rand
   // schuift met zijn eigen rij mee, dus er springt geen huis en er staat geen half huis. grensRand: de rand van de verste
@@ -48199,6 +48229,7 @@ function stadAchter(sc, horizonY, groundY){
   const nevelL = grens == null ? 0 : Math.max(0, randen[0].x);
   ctx.fillRect(nevelL, voeten[0] - 2, W - nevelL, groundY - voeten[0] + 4);
   STAD.rijen.forEach((R, rij) => {
+    if (rij && vhAan()) return;
     stadAchterRij(R, rij, V, voeten, f0, seed, groundY, randen ? randen[rij] : null);
     if (rij === 0) aquaductVerteTeken(V, voeten, groundY);   // het aquaduct in de verte: achter de verste daken, voor de andere rijen
   });
@@ -60068,7 +60099,7 @@ function stadSlagHuizen(groundY, scale, cx){
   return (level.stad.gevels || []).map(g => {
     const m = stadGevelMaat(g, scale);
     const hh = ((G.dak[1] - G.dak[0]) + (m.hoog - 1) * (G.ver[1] - G.ver[0]) + (G.bod[1] - G.bod[0])) * m.f;
-    const gy = groundY - terrainH(m.x) * scale;
+    const gy = groundY - stadVoet(m) * scale;
     return { l: cx + (m.left - world), r: cx + (m.right - world), top: gy - hh, muur: gy - hh + STAD_SLAG.kanteel * m.f, gy };
   });
 }
@@ -60127,7 +60158,7 @@ function stadSlagVlek(l, r, gy, a, A, k){
 }
 // op de straat: na de stoep, voor de kramen, de put en Amir
 function stadSlagStraat(groundY, scale, cx){
-  if (!STAD_SLAG_AAN) return;
+  if (!STAD_SLAG_AAN || vhAan()) return;
   const L = STAD_SLAG, A = CHAR_H * scale, k = stadSlagScheef(), D = stadStoepH(scale), rand = W / viewZoom() + W;
   const S = level.stad;
   ctx.save();
@@ -60191,7 +60222,7 @@ function stadTeken(groundY, scale, cx){
     const G = m.G, im = stadGevelIm(G), oy = G.bod[0] - STAD.gevel.bod[0];   // oy: de deur van een huistype staat net zo ver boven de voet
     const delen = stadGevelDelen(G, m.hoog);
     const hh = delen.reduce((s, d) => s + (d[1] - d[0]), 0) * m.f;
-    let y = groundY - terrainH(m.x) * scale - hh;
+    let y = groundY - stadVoet(m) * scale - hh;
     ctx.save();
     if (g.f){ ctx.translate(sx + m.w, 0); ctx.scale(-1, 1); } else ctx.translate(sx, 0);
     const acc = stadAccentVan(S, gi), yTop = y, Bm = stadBalkonMaat(g, G, m.hoog, acc.balkon);   // een ingebouwd balkon (zie "balkon")
@@ -60247,7 +60278,7 @@ function stadTeken(groundY, scale, cx){
     }
     ctx.restore();
     // contactschaduw: de voet van de muur donkerder, en een zachte strook op de straat ervoor
-    const gy = groundY - terrainH(m.x) * scale, Sch = STAD.schaduw, A = CHAR_H * scale;
+    const gy = groundY - stadVoet(m) * scale, Sch = STAD.schaduw, A = CHAR_H * scale;
     const l = cx + (m.left - world), r = cx + (m.right - world);
     let gr = ctx.createLinearGradient(0, gy - Sch.muur * A, 0, gy);
     gr.addColorStop(0, 'rgba(40,22,10,0)'); gr.addColorStop(1, 'rgba(40,22,10,' + Sch.alpha + ')');
@@ -60451,6 +60482,7 @@ function stadStoepH(scale){                        // de diepte in schermpx
   return Math.max((EDGE.walk - STAD_STOEP.van) * edgeScale(H * 0.18), STAD_STOEP.diep * CHAR_H * scale);
 }
 function stadStoep(groundY, scale, cx){
+  if (vhAan()) return;                             // de Verfhof legt zijn eigen straat (VERFHOF)
   if (!stadAan() || !edgeReady()) return;
   const eimg = bodemPic(); if (!imgReady(eimg)) return;
   const St = STAD_STOEP, s = edgeScale(H * 0.18), D = stadStoepH(scale), yb = groundY - D;
@@ -60514,7 +60546,7 @@ let stadKanteelAmir = -1;
 function stadGevelTop(m, groundY, scale){                   // de bovenkant van het plaatje van een gevel, in schermpx
   const G = m.G || STAD.gevel;
   const hh = ((G.dak[1] - G.dak[0]) + (m.hoog - 1) * (G.ver[1] - G.ver[0]) + (G.bod[1] - G.bod[0])) * m.f;
-  return groundY - terrainH(m.x) * scale - hh;
+  return groundY - stadVoet(m) * scale - hh;
 }
 // de schildbandiet: in zijn sprongaanval waaien zijn mantel en achterbeen veel verder uit dan 0,7 Amir, dus
 // voor hem gaat de strook om zijn hele huidige plaatje (de lagen uit lagen.json, bijgesneden), nooit smaller dan half
@@ -60538,7 +60570,7 @@ function stadKanteelMaten(scale){
   for (const q of stadGalerijMaten(scale)){ voor.push({ left: q.left, right: q.right, topH: q.h }); }
   for (const q of stadTrapPlats(scale)) voor.push(q);
   const opVoor = (x, h) => voor.some(q => x > q.left && x < q.right && Math.abs(h - q.topH) < 3);
-  const op = (m, x, h) => x > m.left && x < m.right && Math.abs(h - terrainH(m.x) - stadGevelH(m.hoog)) < 3 && !opVoor(x, h) && !stadGeenDak(m.g);
+  const op = (m, x, h) => x > m.left && x < m.right && Math.abs(h - stadVoet(m) - stadGevelH(m.hoog)) < 3 && !opVoor(x, h) && !stadGeenDak(m.g);
   const maten = (level.stad.gevels || []).map(g => stadGevelMaat(g, scale));
   return (stadKanteelZ = { sc: scale, bron: level.stad.gevels, maten, op });
 }
@@ -60796,6 +60828,376 @@ function aquaductStraal(q, groundY, scale, cx, y1, opt = {}){
   ctx.restore();
   waterKomSchuim(bx, ky, bw * 3.2, ry * 0.45, 23);
 }
+// ---- de Verfhof (Dyers' Court) van The Dye Yard (VERFHOF, Stad 24) ----
+// Een binnenplaats met verfputten onder straatniveau, een straat die er als brug overheen loopt, en daarop de verftoren en de
+// tempel. De platen staan in design/stad/verfhof/, de plekken hieronder komen uit plaatsing.json daar: alles in Amir (324 px van
+// de plaat), x vanaf de linkerkant, y vanaf de achterkant van de straat en omlaag plus. Zie notities/verfhof.md.
+// Beeld en looplijn komen uit dezelfde som (vhX en vhGrond): een Amir schaalt mee met het scherm, een wereld-x niet, dus bij
+// een ander venster schuift alles samen (vhStap zet Amir dan op dezelfde plek van de hof terug).
+// De hofvloer is hoogte 0, de straat ligt VERFHOF.hoogte Amir hoger. De twee trappen en de straat naast de hof zijn gewone grond
+// (vhGrond, via terrainH en grondVloer), de brug is een dunne vloer eroverheen (vhPlats, soort verfbrug: twee keer omlaag en je
+// springt eraf, DOORVAL). Bij de bovenste paal ligt de brug op de trap: doorlopen is de straat, omlaag neemt de trap (vhNeer).
+// De trapwanden (laag 20) tekenen na Amir en zijn speer (vhVoorTeken): zijn voeten vallen erachter weg, net als bij BOOG.
+// Level: verfhof: { x, deur }: x is de wereld-x van het midden, deur is zon, legende of oog (de tempeldeur).
+const VERFHOF = {
+  dir: 'design/stad/verfhof/', breed: 18.364, straat: 0.21, hof: 2.148,
+  hoogte: 1.938,                                     // hof - straat: zo hoog ligt de straat boven de hofvloer
+  // de looplijn van de linker trap [x, y]; de rechter is het spiegelbeeld
+  trap: [[1.046, 0.21], [1.17, 0.21], [1.293, 0.211], [1.417, 0.241], [1.54, 0.298], [1.664, 0.376], [1.787, 0.484], [1.91, 0.606],
+         [2.034, 0.703], [2.157, 0.801], [2.281, 0.898], [2.404, 0.995], [2.528, 1.093], [2.651, 1.19], [2.775, 1.288], [2.898, 1.385],
+         [3.022, 1.482], [3.145, 1.58], [3.269, 1.677], [3.392, 1.775], [3.515, 1.872], [3.639, 1.97], [3.762, 2.067], [3.886, 2.141],
+         [4.009, 2.148]],
+  keus: [0.3, 1.55],                                 // tussen deze x neemt omlaag de trap in plaats van de straat
+  loop: [-3.55, 21.9], zicht: [-4.05, 22.4],         // tot hier loopt Amir, en tot hier kijkt de camera
+  start: 18.7,                                       // op straat, voor het huis rechts
+  speer: 0.5,                                        // een speer in de trap staat minstens zoveel radialen steiler dan de trap
+  glij: 400,                                         // zo snel (eenheden per seconde) zakt hij van de straat op de trap
+  kijk: 0.06,                                        // op straat ligt de grondlijn zoveel schermhoogte lager: meer toren in beeld
+  voet: 0.0185,                                      // de huizen aan de rand staan zoveel onder de achterrand van de straat
+  brug: [1.1389, 17.2253], zij: [1.19, 17.17],       // de straat van de hof, en waar de grond ernaast begint
+  zijY: 0.5556, onderY: 2.389, donker: 0.8,          // de bovenkant van de ondergrond, naast en onder de hof
+  licht: ['stad_dag', 'stad_avond', 'stad_nacht'], lichtNaam: ['Day', 'Evening', 'Night'],
+  vuur: { x: [11.8519, 13.6636], y: -0.38, h: 0.756, uit: [6, 12, 124, 216], vaag: 26, halo: 1.35, op: 0.62 },   // de vuurschalen: alleen als het donker is
+  wind: { stok: 0.032, rek: 0.014, stukken: 26 },    // de doeken: zoveel Amir zwaait de onderkant
+  rek: { x: 7.9373, y: -0.8949, b: 0.8922, h: 0.92, doek: [[74, 45, 154, 386], [326, 45, 144, 391]], px: [545, 562] },
+  rimpel: { duur: 5.5, rx: 264 / 682, ry: 67 / 256, my: 115.5 / 256, op: 0.22 },   // de verf in de put (deel van de plaat)
+  deuren: { zon: ['links', 'rechts', 'kozijn'], oog: ['links', 'rechts', 'kozijn'], legende: ['plaat', 'kozijn'] },
+  deur: { x: 12.1451, y: -1.9475, b: 1.2284, h: 2.0216 },
+  // s: de plaat, rij: een strook van x tot tot met de stukken om en om, l: de laag. Amir komt tussen 16 en 20
+  stukken: [
+    { s: 'hof/hof_vloer_1', l: 1, x: 1.0648, y: 1.6914, b: 5.4105, h: 0.5988 },
+    { s: 'hof/hof_vloer_2', l: 1, x: 6.4753, y: 1.6914, b: 5.4105, h: 0.5988 },
+    { s: 'hof/hof_vloer_3', l: 1, x: 11.8858, y: 1.6914, b: 5.4136, h: 0.5988 },
+    { s: 'brug/achterhof', l: 2, x: 1.9228, y: 0.3889, b: 5.3457, h: 1.321, nacht: 'brug/achterhof_nacht' },
+    { s: 'brug/bogen', l: 3, x: 1.9228, y: 0.3889, b: 5.3457, h: 1.321 },
+    { s: 'hof/hof_muur_links', l: 3, x: 1.0463, y: 0.4877, b: 0.9321, h: 1.2099 },
+    { s: 'hof/hof_muur_rechts', l: 3, x: 9.4846, y: 0.4877, b: 2.7562, h: 1.2099 },
+    { s: 'brug/schaduw_onder_brug_1', l: 4, x: 1.821, y: 0.3827, b: 4.9506, h: 0.3148 },
+    { s: 'brug/schaduw_onder_brug_2', l: 4, x: 6.7716, y: 0.3827, b: 4.9506, h: 0.3148 },
+    { s: 'brug/schaduw_onder_brug_3', l: 4, x: 11.7222, y: 0.3827, b: 4.9506, h: 0.3148 },
+    { s: 'hof/hof_deurblok', l: 5, x: 7.0864, y: 0.3981, b: 2.6728, h: 1.5185 },
+    { s: 'hof/hof_luikblok', l: 5, x: 12.1327, y: 0.3981, b: 4.6481, h: 1.5185 },
+    { s: 'hof/hof_deur_dicht', l: 6, x: 7.8765, y: 0.5309, b: 1.0679, h: 1.3025 },
+    { s: 'hof/kelderluik_dicht', l: 6, x: 12.5741, y: 0.7716, b: 1.6667, h: 1.0864 },
+    { s: 'putten/put_schaduw', l: 7, x: 3.6636, y: 1.8519, b: 1.1451, h: 0.3333 },
+    { s: 'putten/put_schaduw', l: 7, x: 4.8981, y: 1.8519, b: 1.1451, h: 0.3333 },
+    { s: 'putten/put_schaduw', l: 7, x: 6.1235, y: 1.8519, b: 1.1451, h: 0.3333 },
+    { s: 'putten/put_schaduw', l: 7, x: 9.6543, y: 1.8519, b: 1.1451, h: 0.3333 },
+    { s: 'putten/put_schaduw', l: 7, x: 10.9259, y: 1.8519, b: 1.1451, h: 0.3333 },
+    { s: 'putten/put_rand', l: 8, x: 3.6574, y: 1.6667, b: 1.1111, h: 0.4167 },
+    { s: 'putten/put_verf_nacht', l: 8, x: 3.6574, y: 1.6667, b: 1.1111, h: 0.4167 },
+    { s: 'putten/put_rand', l: 8, x: 4.892, y: 1.6667, b: 1.1111, h: 0.4167 },
+    { s: 'putten/put_verf_indigo', l: 8, x: 4.892, y: 1.6667, b: 1.1111, h: 0.4167 },
+    { s: 'putten/put_rand', l: 8, x: 6.1173, y: 1.6667, b: 1.1111, h: 0.4167 },
+    { s: 'putten/put_verf_licht', l: 8, x: 6.1173, y: 1.6667, b: 1.1111, h: 0.4167 },
+    { s: 'putten/put_rand_oker', l: 8, x: 9.6481, y: 1.6667, b: 1.1111, h: 0.4167 },
+    { s: 'putten/put_verf_oker', l: 8, x: 9.6481, y: 1.6667, b: 1.1111, h: 0.4167 },
+    { s: 'putten/put_rand', l: 8, x: 10.9198, y: 1.6667, b: 1.1111, h: 0.4167 },
+    { s: 'putten/put_verf_kobalt', l: 8, x: 10.9198, y: 1.6667, b: 1.1111, h: 0.4167 },
+    { rij: ['hof/hof_voorrand_a', 'hof/hof_voorrand_b'], l: 9, x: 0, y: 2.2654, b: 4.8642, h: 0.142, tot: 18.3642 },
+    { rij: ['brug/brug_balken_a', 'brug/brug_balken_b'], l: 10, x: 1.1389, y: 0.2778, b: 4.8642, h: 0.2346, tot: 17.2253 },
+    { rij: ['brug/brug_straat'], l: 11, x: 1.1389, y: 0, b: 4.9444, h: 0.4506, tot: 17.2253, fase: 0 },
+    { rij: ['brug/brug_borstwering_a', 'brug/brug_borstwering_b'], l: 12, x: 1.87, y: -0.2284, b: 4.8642, h: 0.2994, tot: 16.48, fase: 2.0123 },
+    { s: 'aankleding/schaduw_voet_toren', l: 12.2, x: 6.9012, y: 0.0617, b: 2.929, h: 0.0926 },
+    { s: 'aankleding/schaduw_voet_tempel', l: 12.2, x: 11.1914, y: 0.0617, b: 3.2284, h: 0.0926 },
+    { s: 'aankleding/tempel_zon', l: 12.5, x: 12.5044, y: -5.3366, b: 0.5653, h: 0.6206 },
+    { s: 'verftoren', l: 13, x: 6.9105, y: -5.653, b: 2.9038, h: 5.7271 },
+    { s: 'tempel', l: 13, x: 11.2191, y: -4.7716, b: 3.1728, h: 4.8457 },
+    { s: 'aankleding/doekstok', l: 14, x: 7.6137, y: -3.4769, b: 1.5394, h: 0.0516 },
+    { s: 'aankleding/droogrek', l: 14, x: 7.9373, y: -0.8949, b: 0.8922, h: 0.92 },
+    { s: 'tempeldeuren/tempeldeur_zon_links', l: 14, x: 12.1451, y: -1.9475, b: 1.2284, h: 2.0216 },
+    { s: 'tempeldeuren/tempeldeur_zon_rechts', l: 14, x: 12.1451, y: -1.9475, b: 1.2284, h: 2.0216 },
+    { s: 'aankleding/verfdoek_1', l: 15, x: 7.7396, y: -3.4699, b: 0.3, h: 1.5067 },
+    { s: 'aankleding/verfdoek_2', l: 15, x: 8.0685, y: -3.4699, b: 0.3, h: 1.5134 },
+    { s: 'aankleding/verfdoek_4', l: 15, x: 8.4009, y: -3.4699, b: 0.3, h: 1.5994 },
+    { s: 'aankleding/verfdoek_6', l: 15, x: 8.7297, y: -3.4699, b: 0.3, h: 1.5066 },
+    { s: 'tempeldeuren/tempeldeur_zon_kozijn', l: 15, x: 12.1451, y: -1.9475, b: 1.2284, h: 2.0216 },
+    { s: 'aankleding/vuurschaal', l: 16, x: 11.5416, y: -0.3946, b: 0.6206, h: 0.4687 },
+    { s: 'aankleding/vuurschaal', l: 16, x: 13.3533, y: -0.3946, b: 0.6206, h: 0.4687 },
+    { s: 'hof/trapwand_links', l: 20, x: 1.0463, y: -0.0309, b: 3.3642, h: 2.463 },
+    { s: 'hof/trapwand_rechts', l: 20, x: 13.9537, y: -0.0309, b: 3.3642, h: 2.463 }
+  ]
+};
+let vhImgs = null, vhLicht = 0, vhKnop = null, vhOnder = null, vhVlam = [];
+let vhNeer = false, vhNeerVast = false, vhVg = null, vhSc = 0, vhStartLv = null, vhHint = 0;
+function vhIm(s){
+  if (!vhImgs) vhImgs = {};
+  return vhImgs[s] || (vhImgs[s] = loadAny([VERFHOF.dir + s + '.png']));
+}
+function vhLaadLevel(lv){
+  if (!lv || !lv.verfhof) return;
+  lv.lagen = VERFHOF.licht[vhLicht];                 // het gekozen licht blijft staan als je opnieuw begint
+  vhNeer = false; vhVg = null; vhStartLv = null;
+  for (const q of VERFHOF.stukken){ for (const s of q.rij || [q.s]) if (s !== 'aankleding/droogrek') vhIm(s); if (q.nacht) vhIm(q.nacht); }
+  for (const s of ['aankleding/droogrek_leeg', 'aankleding/rekdoek_1', 'aankleding/rekdoek_2']) vhIm(s);
+  for (const d of VERFHOF.deuren[lv.verfhof.deur]) vhIm('tempeldeuren/tempeldeur_' + lv.verfhof.deur + '_' + d);
+  if (!vhImgs.straat){ vhImgs.straat = loadAny(['design/stad/straat.png']); vhImgs.onder = loadAny(['design/stad/straat_onder.png']); }
+  fakkelLaad();
+}
+function vhAan(){ return !!(level && level.verfhof && !sandbox); }
+// van plaat (Amir vanaf links) naar wereld en terug
+function vhX(a, scale){ return level.verfhof.x + (a - VERFHOF.breed / 2) * CHAR_H * (scale || nowScale()); }
+function vhA(x, scale){ return (x - level.verfhof.x) / (CHAR_H * (scale || nowScale())) + VERFHOF.breed / 2; }
+function vhStraatH(){ return VERFHOF.hoogte * CHAR_H; }
+// de grond onder x: de straat naast de hof, de helling van een trap, of de hofvloer (0). De brug telt hier niet mee
+function vhGrond(x){
+  const V = VERFHOF, T = V.trap, a0 = vhA(x), a = Math.min(a0, V.breed - a0);
+  if (a <= T[0][0]) return vhStraatH();
+  for (let i = 1; i < T.length; i++) if (a <= T[i][0]){
+    const [p, yp] = T[i - 1], [q, yq] = T[i];
+    return (V.hof - (yp + (yq - yp) * (a - p) / (q - p))) * CHAR_H;
+  }
+  return 0;
+}
+function vhPlats(scale){
+  if (!vhAan()) return [];
+  const l = vhX(VERFHOF.trap[0][0], scale), r = vhX(VERFHOF.breed - VERFHOF.trap[0][0], scale), h = vhStraatH();
+  return [{ x: (l + r) / 2, left: l, right: r, topH: h, base: h, wPx: r - l, hPx: 0, thin: true, stad: 'verfbrug' }];
+}
+function vhNegeer(p){ return vhNeer && p.stad === 'verfbrug'; }
+// staat hij op straat bij een bovenste paal, waar je de trap kunt kiezen?
+function vhBijTrap(x){
+  if (!vhAan()) return 0;
+  const a = vhA(x), K = VERFHOF.keus, b = VERFHOF.breed - a;
+  return a >= K[0] && a <= K[1] ? -1 : b >= K[0] && b <= K[1] ? 1 : 0;
+}
+// pijl omlaag bij de bovenste paal: de trap in. De toets telt dan niet als bukken, ook niet zolang je hem vasthoudt
+function vhNeerToets(herhaal){
+  if (!vhAan()) return false;
+  if (herhaal) return vhNeerVast;
+  vhNeerVast = false;
+  if (!running || paused || dead || !onGround || jump || ph < vhStraatH() - 2 || !vhBijTrap(world)) return false;
+  vhNeer = vhNeerVast = true;
+  return true;
+}
+// op de helling volgt hij de lijn precies, omhoog en omlaag, zo hard als hij loopt. Alleen van de straat naar de trap en bij een
+// landing net ernaast glijdt hij het laatste stukje (VERFHOF.glij). Geeft false als hij niet op de grond van de hof staat
+function vhVolg(vloer, dt){
+  if (!vhAan() || vloer === null) return false;
+  const g = vhGrond(world);
+  if (Math.abs(vloer - g) > 0.5){ vhVg = null; return false; }
+  let mee = vhVg === null ? 0 : g - vhVg;
+  if (Math.abs(mee) > 0.6 * CHAR_H) mee = 0;         // verplaatst, niet gelopen
+  if (Math.abs(ph - g) > 0.3 * CHAR_H + Math.abs(mee)){ vhVg = null; return false; }
+  vhVg = g; ph += mee;
+  const d = g - ph, s = VERFHOF.glij * dt;
+  ph = Math.abs(d) <= s ? g : ph + Math.sign(d) * s;
+  return true;
+}
+// na het lopen, voor de hoogte: de start, de rand, een ander venster en de keuze tussen straat en trap
+function vhStap(dt){
+  if (!vhAan()) return;
+  const V = VERFHOF, sc = nowScale();
+  if (vhStartLv !== level && running && !laadWacht){
+    vhStartLv = level; world = vhX(V.start, sc); ph = vhStraatH(); pvh = 0; onGround = true; camFloor = ph; vhSc = sc; camVast = true; camEase = null; vhCamZet = true;
+  }
+  if (vhSc && vhSc !== sc){                          // het venster kreeg een andere maat: dezelfde plek in de hof
+    const om = x => vhX(vhA(x, vhSc), sc);
+    world = om(world); if (camEase !== null) camEase = om(camEase); if (spearX != null) spearX = om(spearX);
+    for (const j of [jav, jav2]) if (j && j.x != null) j.x = om(j.x);
+    vhVg = null;
+  }
+  vhSc = sc;
+  world = Math.max(vhX(V.loop[0], sc), Math.min(vhX(V.loop[1], sc), world));
+  if (!onGround) vhVg = null;
+  if (vhNeer && (ph < vhStraatH() - 0.12 * CHAR_H || !(vhBijTrap(world) || ph < vhStraatH() - 0.5))) vhNeer = false;
+  if (!vhNeer && downKey() && onGround && !jump && !dead && Math.abs(ph - vhStraatH()) < 2 && vhBijTrap(world)) vhNeer = true;   // ingehouden aan komen lopen
+  vhHint += ((vhBijTrap(world) && onGround && ph > vhStraatH() - 2 && !vhNeer ? 1 : 0) - vhHint) * Math.min(1, dt * 6);
+}
+// een speer die het beeld uit vliegt valt net binnen de rand neer, waar je er nog bij kunt
+function vhSpeerRand(j){
+  if (!vhAan()) return;
+  const l = vhX(VERFHOF.loop[0]), r = vhX(VERFHOF.loop[1]);
+  if (j.x >= l && j.x <= r) return;
+  j.x = Math.max(l, Math.min(r, j.x)); j.vx = 0;
+  if (j.state === 'vlucht'){ j.state = 'val'; j.hit = true; j.vh = Math.min(0, j.vh || 0); }
+}
+// een speer die in een trap steekt: zijn schacht moet boven de schuine muur uitkomen, anders ligt hij onvindbaar erachter
+function vhSpeerHelling(x, h){
+  if (!vhAan() || Math.abs(h - vhGrond(x)) > 0.15 * CHAR_H) return;
+  const d = 20, sc = nowScale(), val = (vhGrond(x - jav.dir * d) - vhGrond(x + jav.dir * d)) * sc / (2 * d);   // omlaag in zijn richting is plus
+  if (Math.abs(val) < 0.05) return;
+  const b = javDirHoek(), wil = Math.atan(val) + VERFHOF.speer;
+  if (b >= wil) return;
+  jav.sa = jav.dir === 1 ? wil : Math.PI - wil;
+  jav.kantel = jav.kantel0 = b - wil; jav.kantelT = 0; jav.wob = 0;
+}
+let vhCamZet = false;
+function vhCamKlem(c){
+  if (!vhAan()) return c;
+  const half = (W / 2) / viewZoom(), l = vhX(VERFHOF.zicht[0]), r = vhX(VERFHOF.zicht[1]);
+  return r - l < half * 2 ? (l + r) / 2 : Math.max(l + half, Math.min(r - half, c));
+}
+// de camera kijkt op straat wat verder omhoog, naar de top van de toren; op de trap loopt dat vloeiend mee
+function vhKijk(){ return vhAan() ? H * VERFHOF.kijk * Math.max(0, Math.min(1, camFloor / vhStraatH())) : 0; }
+// de verte hoort bij de straat, niet bij de hofvloer: zoveel schermpx hoger
+function vhVerteZak(){ return vhAan() ? vhStraatH() * nowScale() * viewZoom() : 0; }
+function vhVerteVoet(groundY){ return groundY + 0.08 * CHAR_H * nowScale() * viewZoom() - camY * 0.2; }
+// ---- tekenen ----
+function vhMaat(groundY, scale, cx){
+  const A = CHAR_H * scale, z = viewZoom(), x0 = cx + (level.verfhof.x - world) - VERFHOF.breed / 2 * A;
+  return { A, x: a => x0 + a * A, y: b => groundY - (VERFHOF.hof - b) * A, l: (W / 2 - W / 2 / z - 40 - x0) / A, r: (W / 2 + W / 2 / z + 40 - x0) / A,
+           onder: (groundY + (H - groundY) / z + 40 - groundY) / A + VERFHOF.hof };
+}
+function vhPlaat(im, m, q){
+  if (q.x > m.r || q.x + q.b < m.l || !imgReady(im)) return;
+  ctx.drawImage(im, m.x(q.x), m.y(q.y), q.b * m.A, q.h * m.A);
+}
+function vhRij(ims, m, q){                           // een strook met de stukken om en om, afgeknipt op x en tot
+  const l = Math.max(m.l, q.x), r = Math.min(m.r, q.tot), van = q.fase != null ? q.fase : q.x;
+  if (r <= l) return;
+  ctx.save(); ctx.beginPath(); ctx.rect(m.x(l), m.y(q.y) - 1, (r - l) * m.A, q.h * m.A + 2); ctx.clip();
+  for (let i = Math.floor((l - van) / q.b); van + i * q.b < r; i++){
+    const im = ims[((i % ims.length) + ims.length) % ims.length];
+    if (imgReady(im)) ctx.drawImage(im, m.x(van + i * q.b), m.y(q.y), q.b * m.A + 0.7, q.h * m.A);
+  }
+  ctx.restore();
+}
+// de grond onder en naast de hof: straat_onder, een tint donkerder en een keer gebakken
+function vhGrondTeken(m, l, r, y){
+  const im = vhImgs.onder; if (!imgReady(im)) return;
+  if (!vhOnder){
+    vhOnder = document.createElement('canvas'); vhOnder.width = im.naturalWidth; vhOnder.height = im.naturalHeight;
+    const g = vhOnder.getContext('2d'); g.drawImage(im, 0, 0);
+    g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(0,0,0,' + (1 - VERFHOF.donker) + ')'; g.fillRect(0, 0, vhOnder.width, vhOnder.height);
+  }
+  l = Math.max(l, m.l); r = Math.min(r, m.r); if (r <= l) return;
+  const b = vhOnder.width / 324, h = vhOnder.height / 324, st = h - 4 / 324;
+  ctx.save(); ctx.beginPath(); ctx.rect(m.x(l), m.y(y), (r - l) * m.A, (m.onder - y) * m.A); ctx.clip();
+  // een patroon voor alles, dus geen naad tussen de grond naast en onder de hof
+  for (let yy = VERFHOF.zijY + Math.floor((y - VERFHOF.zijY) / st) * st; yy < m.onder; yy += st) for (let i = Math.floor(l / b); i * b < r; i++)
+    ctx.drawImage(vhOnder, m.x(i * b), m.y(yy), b * m.A + 0.7, h * m.A);
+  ctx.restore();
+}
+function vhSchaduw(m, l, r, y, h, a){                // een zachte schaduw omlaag vanaf y
+  const g = ctx.createLinearGradient(0, m.y(y), 0, m.y(y + h));
+  g.addColorStop(0, 'rgba(0,0,0,' + a + ')'); g.addColorStop(0.35, 'rgba(0,0,0,' + a * 0.8 + ')'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g; l = Math.max(l, m.l); r = Math.min(r, m.r); if (r > l) ctx.fillRect(m.x(l), m.y(y), (r - l) * m.A, h * m.A);
+}
+// een doek in de wind: in stroken, de bovenkant hangt vast en naar onder zwaait hij meer
+function vhDoek(im, m, q, maat, fase){
+  if (q.x > m.r || q.x + q.b < m.l || !imgReady(im)) return;
+  const n = VERFHOF.wind.stukken, t = stadNu(), sh = im.naturalHeight / n, dh = q.h * m.A / n, x = m.x(q.x), y = m.y(q.y);
+  for (let i = 0; i < n; i++){
+    const u = (i + 0.5) / n, k = u * u;
+    const dx = maat * m.A * k * (Math.sin(t * 1.15 + fase) * 0.75 + Math.sin(t * 2.3 + fase * 1.7 - u * 3.2) * 0.35);
+    ctx.drawImage(im, 0, i * sh, im.naturalWidth, Math.min(sh + 1, im.naturalHeight - i * sh), x + dx, y + i * dh, q.b * m.A, Math.min(sh + 1, im.naturalHeight - i * sh) / sh * dh);
+  }
+}
+function vhRimpel(m, q, i){                          // twee trage kringen op de verf
+  if (q.x > m.r || q.x + q.b < m.l) return;
+  const R = VERFHOF.rimpel, mx = m.x(q.x + q.b / 2), my = m.y(q.y + q.h * R.my), rx = q.b * R.rx * m.A, ry = q.h * R.ry * m.A;
+  ctx.save(); ctx.beginPath(); ctx.ellipse(mx, my, rx, ry, 0, 0, Math.PI * 2); ctx.clip();
+  ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = 'rgb(190,215,235)'; ctx.lineWidth = Math.max(1, 0.006 * m.A);
+  for (let k = 0; k < 2; k++){
+    const u = stadNu() / R.duur + i * 0.37 + k * 0.5, f = u - Math.floor(u), n = Math.floor(u) * 7 + i * 3 + k;   // elke kring begint ergens anders
+    const ox = (((n * 0.618) % 1) - 0.5) * rx * 0.9, oy = (((n * 0.414) % 1) - 0.5) * ry * 0.7;
+    ctx.globalAlpha = R.op * Math.sin(Math.PI * f) * (1 - f * 0.5);
+    ctx.beginPath(); ctx.ellipse(mx + ox, my + oy, rx * (0.06 + 0.8 * f), ry * (0.06 + 0.8 * f), 0, 0, Math.PI * 2); ctx.stroke();
+  }
+  ctx.restore();
+}
+function vhVuurTeken(m, scale, groundY){
+  const n = stadNacht(), F = VERFHOF.vuur; if (!n || !fakkelImgs) return;
+  const [ux, uy, vx, vy] = F.uit, bw = vx - ux, bh = vy - uy;
+  F.x.forEach((a, i) => {
+    if (a > m.r + 3 || a < m.l - 3) return;
+    const f = Math.floor(stadNu() * FAKKEL.fps + i * 5) % FAKKEL.loop, im = fakkelImgs[f];
+    if (!vhVlam[f] && imgReady(im)){                 // alleen de vlam van de fakkel, onderaan uitgevaagd
+      const k = im.naturalWidth / 258, c = document.createElement('canvas'); c.width = bw; c.height = bh;
+      const g = c.getContext('2d'); g.drawImage(im, ux * k, uy * k, bw * k, bh * k, 0, 0, bw, bh);
+      const v = g.createLinearGradient(0, bh - F.vaag, 0, bh); v.addColorStop(0, 'rgba(0,0,0,1)'); v.addColorStop(1, 'rgba(0,0,0,0)');
+      g.globalCompositeOperation = 'destination-in'; g.fillStyle = v; g.fillRect(0, 0, bw, bh);
+      vhVlam[f] = c;
+    }
+    const x = m.x(a), y = m.y(F.y), h = F.h * m.A, w = h * bw / bh, fl = 0.9 + 0.07 * Math.sin(stadNu() * 9 + i * 2) + 0.03 * Math.sin(stadNu() * 23 + i);
+    if (vhVlam[f]) ctx.drawImage(vhVlam[f], x - w / 2, y - h, w, h);
+    stadNachtGloed.push({ T: ctx.getTransform(), x, y: y - h * 0.42, r: F.halo * m.A * (0.94 + 0.08 * fl), a: F.op * Math.sqrt(n) * fl });   // de gloed komt na de lichtlaag (stadNachtNa)
+    stadNachtLampen.push({ x: vhX(a, scale), h: (groundY - y + h * 0.42) / scale, sterk: Math.sqrt(n) * fl });                               // en zijn licht op Amir
+  });
+}
+// alles achter Amir. Na de huizen aan de rand (stadTeken): de straat ligt over hun voet
+function vhTeken(groundY, scale, cx){
+  if (!vhAan() || !vhImgs) return;
+  const V = VERFHOF, m = vhMaat(groundY, scale, cx), nacht = stadNacht() > 0.8, put = [];
+  const straat = (l, r) => vhRij([vhImgs.straat], m, { x: l, tot: r });
+  let vorig = 0;
+  const na = l => vorig < l;                         // de eerste keer dat de laag l voorbij komt
+  for (const q of V.stukken){
+    if (q.l >= 20) break;
+    if (q.l >= 10 && na(10)){                        // tussen de hof en de brug: de grond, het donker onder de brug en de straat ernaast
+      vhGrondTeken(m, -1e4, 1e4, V.onderY); vhSchaduw(m, 0, V.breed, V.onderY, 0.09, 0.6);
+      vhGrondTeken(m, -1e4, V.zij[0], V.zijY); vhGrondTeken(m, V.zij[1], 1e4, V.zijY);
+      ctx.fillStyle = 'rgb(50,34,22)';
+      const l = Math.max(m.l, V.brug[0]), r = Math.min(m.r, V.brug[1]);
+      if (r > l) ctx.fillRect(m.x(l), m.y(0.2778), (r - l) * m.A, 0.2346 * m.A);
+      const im = vhImgs.straat;
+      if (imgReady(im)){                             // de gewone straat, dezelfde tegel als op de brug
+        const k = im.naturalWidth / 1572, b = 1572 / 318, h = 266 / 318;
+        for (const [sl, sr] of [[m.l, V.brug[0]], [V.brug[1], m.r]]){
+          if (sr <= sl || sl > m.r || sr < m.l) continue;
+          ctx.save(); ctx.beginPath(); ctx.rect(m.x(sl), m.y(0) - 1, (sr - sl) * m.A, h * m.A + 2); ctx.clip();
+          for (let i = Math.floor(sl / b); i * b < sr; i++) ctx.drawImage(im, 0, 46 * k, 1572 * k, 266 * k, m.x(i * b), m.y(0), b * m.A + 0.7, h * m.A);
+          ctx.restore();
+        }
+      }
+    }
+    vorig = q.l;
+    if (q.rij){ vhRij(q.rij.map(vhIm), m, q); continue; }
+    if (q.s === 'aankleding/droogrek'){              // het lege rek, met de doeken los eraan
+      const R = V.rek; vhPlaat(vhIm('aankleding/droogrek_leeg'), m, R);
+      R.doek.forEach(([x, y, b, h], i) => vhDoek(vhIm('aankleding/rekdoek_' + (i + 1)), m,
+        { x: R.x + x * R.b / R.px[0], y: R.y + y * R.h / R.px[1], b: b * R.b / R.px[0], h: h * R.h / R.px[1] }, V.wind.rek, 1 + i * 0.8));
+      continue;
+    }
+    if (q.s.startsWith('aankleding/verfdoek')){ vhDoek(vhIm(q.s), m, q, V.wind.stok, q.x * 2.1); continue; }
+    if (q.s.startsWith('tempeldeuren/')){            // de soort staat in het level
+      if (q.s.endsWith('_links')) for (const d of V.deuren[level.verfhof.deur]) vhPlaat(vhIm('tempeldeuren/tempeldeur_' + level.verfhof.deur + '_' + d), m, V.deur);
+      continue;
+    }
+    vhPlaat(vhIm(nacht && q.nacht ? q.nacht : q.s), m, q);
+    if (q.s.startsWith('putten/put_verf')) vhRimpel(m, q, put.push(q));
+  }
+  vhVuurTeken(m, scale, groundY);
+}
+// na Amir, zijn schaduw, het stof en de speer: de schuine muren van de trap, en de pijl bij de bovenste paal
+function vhVoorTeken(groundY, scale, cx){
+  if (!vhAan() || !vhImgs) return;
+  const m = vhMaat(groundY, scale, cx);
+  for (const q of VERFHOF.stukken) if (q.l >= 20) vhPlaat(vhIm(q.s), m, q);
+  if (vhHint > 0.02 && running){                     // omlaag: hier kun je de trap in
+    const kant = vhA(playerX()) < VERFHOF.breed / 2 ? 0 : 1, a = kant ? VERFHOF.breed - 1.15 : 1.15;
+    const x = m.x(a), y = m.y(-0.17 + 0.025 * Math.sin(stadNu() * 4)), s = 0.085 * m.A;
+    ctx.save(); ctx.globalAlpha = 0.9 * vhHint; ctx.lineCap = ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo(x - s, y - s * 0.55); ctx.lineTo(x, y + s * 0.45); ctx.lineTo(x + s, y - s * 0.55);
+    ctx.strokeStyle = 'rgba(40,24,12,0.75)'; ctx.lineWidth = s * 0.75; ctx.stroke();
+    ctx.strokeStyle = '#ffe9bd'; ctx.lineWidth = s * 0.38; ctx.stroke();
+    ctx.restore();
+  }
+}
+// de knop linksboven: overdag, avond of nacht
+function vhKnopZet(){
+  const zien = vhAan() && running && !paused && !pvp;
+  if (!vhKnop){
+    if (!zien) return;
+    vhKnop = document.createElement('button'); vhKnop.id = 'verfhoflicht';
+    vhKnop.style.cssText = 'position:fixed;left:12px;top:108px;z-index:30;padding:6px 12px;font:600 14px system-ui,sans-serif;' +
+      'color:#f4e6c8;background:rgba(40,28,18,0.82);border:1px solid #b8925a;border-radius:6px;cursor:pointer';
+    vhKnop.addEventListener('click', e => { e.preventDefault(); vhKnop.blur(); vhLichtZet((vhLicht + 1) % VERFHOF.licht.length); });
+    document.body.appendChild(vhKnop);
+  }
+  vhKnop.style.display = zien ? '' : 'none';
+  const t = 'Light: ' + VERFHOF.lichtNaam[vhLicht];
+  if (vhKnop.textContent !== t) vhKnop.textContent = t;
+}
+function vhLichtZet(i){
+  vhLicht = i; lichtMengKey = null;
+  if (vhAan()) level.lagen = VERFHOF.licht[i];
+  vhKnopZet();
+}
+// een huis aan de rand (gevel met verf: de x van zijn plaat in Amir) staat op de straat van de hof, ook waar de trap eronder zakt
+function stadVoet(m){ return vhAan() ? vhStraatH() + (VERFHOF.straat - VERFHOF.voet) * CHAR_H : terrainH(m.x); }
+
 // ---- de arena van Co-op, Stad 19 (ARN) ----
 // De co-op arena achter de Water Court (concept: claude/arena_concept.md in het project). Een plaat als achtergrond
 // (design/arena/achter.webp: tribune, publiek, de arenamuur met de looprand, drie beestenpoorten, doeken en fakkels,
@@ -62002,7 +62404,7 @@ function andreDuwSpoor(d, q, A){
   }
 }
 function andreStap(dt){
-  andreKnopZet(); arnBresKnopZet(); andreBijLaad();
+  andreKnopZet(); arnBresKnopZet(); vhKnopZet(); andreBijLaad();
   if (!(andreAan || andreVast()) || !andreLevel()){ if (andreS) andreS = null; return; }
   if (!andreS){ if (andreData && andreImgs && imgReady(andreImgs.idle[0]) && andreKlaar() >= 1) andreBouw(); else return; }
   const s = andreS, scale = nowScale(), A = CHAR_H * scale;
@@ -65044,6 +65446,7 @@ function supportHeight(plats, halfW){          // waar je voeten steun vinden
   const sw = steunVan(halfW);                    // de voeten, niet de hele lijfbreedte (PLAYER_STEUN_W)
   for (const p of plats){
     if (opDak && p.topH < -1) continue;
+    if (vhNegeer(p)) continue;                     // de trap van de Verfhof in: de brug erboven telt niet
     // de rijzende grond draagt pas als hij boven het ravijn (of de put) staat: diep in het gat trekt hij je niet
     // van de rand. vloer is null boven een gat, en in een gang de bodem: daar telt een blok onder die bodem niet
     if (p.rijs && vloer != null && p.topH < vloer - 1) continue;
@@ -65114,6 +65517,7 @@ function updateJump(dt, plats, halfW){
   let target = bodem === null ? -Infinity : bodem, targetPlat = null;
   for (const p of plats){
     if (world + sw <= p.left || world - sw >= p.right) continue;
+    if (vhNegeer(p)) continue;
     if (doorvalNegeer(p)) continue;               // daar zakt hij net doorheen (DOORVAL)
     // Van bovenaf. Een blok dat stijgt kan hem in een beeld inhalen, ook als hij zelf nog omhoog gaat:
     // stonden zijn voeten boven waar de bovenkant het vorige beeld was, dan landt hij erop (p.stijg).
@@ -65153,6 +65557,7 @@ function updateJump(dt, plats, halfW){
     const s = supportHeight(plats, halfW);
     const floor = s !== 0 ? s : grondVloer(world, ph);
     if (drager) ph = drager.topH;                        // mee omlaag met het plateau, elke snelheid
+    else if (vhVolg(floor, dt)){}                        // de trappen van de Verfhof: precies op de lijn (VERFHOF)
     else if (floor !== null && floor >= ph - 1){             // meelopen met de rots (ook mee omhoog met het plateau)
       // een opstapje (OPSTAP): lopend glij je in een paar beelden omhoog in plaats van in een keer
       const op = floor > ph + 1 && opstapBij(world, ph, floor);
@@ -65369,6 +65774,7 @@ function drawZuilen(groundY, scale){              // de zuilen in de ravijnen op
 function grondVloer(x, h){
   const o = holteAt(x);
   if (o && (inGap(x) || h < -1)) return putBij(x) ? null : -o.diep;   // een put in de vloer: geen vloer
+  if (vhAan()) return vhGrond(x);
   return inGap(x) ? null : 0;
 }
 // Een ravijn is voor wie op de grond staat een rand. Wie beneden in de gang staat (base onder
@@ -65403,6 +65809,7 @@ function randOp(stap){
   const s = supportHeight(platsNear(sc), hw);
   world = oud;
   if (s >= ph - 0.1 * CHAR_H) return false;
+  if (vhAan() && Math.abs(s - vhGrond(oud + stap)) < 1 && ph - s <= Math.abs(stap) / sc * 1.2 + 2) return false;   // de trap van de Verfhof is geen rand
   // een opstapje af (OPSTAP) is geen rand: daar rol, stoot of slag je gewoon vanaf, en ph glijdt mee omlaag
   if (ph - s <= OPSTAP.max + 1 && opstapBij(oud + stap, ph, s)) return false;
   return true;
@@ -65422,6 +65829,10 @@ function gatOp(x, base){
 // boven een gang altijd de bodem, en dat is goed voor een level, want daar staat wat erin
 // geplaatst is ook echt in. De sandbox zet een vijand op jouw hoogte, dus die vraagt het zo.
 function vloerBij(x, h){
+  if (vhAan()){                                    // de Verfhof: op de brug de straat, anders de trap of de hofvloer (VERFHOF)
+    const a = vhA(x), s = vhStraatH();
+    return h != null && h >= s - 40 && a > VERFHOF.trap[0][0] && a < VERFHOF.breed - VERFHOF.trap[0][0] ? s : vhGrond(x);
+  }
   // het dek van een takel: binnen TAKEL_AFSTAP van zijn voeten is dat zijn vloer. Zonder dit viel een bandiet
   // die van de galerij terug op het opgehaalde dek stapte (dat ligt een stukje hoger) in een beeld naar de
   // straat (Beleg 1), en telde Amir op het dek voor een vijand beneden als "op dezelfde hoogte"
@@ -73011,7 +73422,7 @@ function dakLijkDoel(s, v){
   const sc = nowScale(), marge = 0.08 * CHAR_H * sc;
   for (const g of (level.stad.gevels || [])){
     const m = stadGevelMaat(g, sc);
-    if (stadGeenDak(g) || s.x <= m.left || s.x >= m.right || Math.abs(s.base - terrainH(m.x) - stadGevelH(m.hoog)) >= 3) continue;
+    if (stadGeenDak(g) || s.x <= m.left || s.x >= m.right || Math.abs(s.base - stadVoet(m) - stadGevelH(m.hoog)) >= 3) continue;
     s.dakRand = { l: m.left, r: m.right };          // de schaduw van het lijk blijft ook op dit dak (zie de bandiet)
     const lo = m.left + marge - v.l, hi = m.right - marge - v.r;
     return lo > hi ? (lo + hi) / 2 : Math.max(lo, Math.min(hi, s.x));
@@ -86951,6 +87362,10 @@ function verteTeken(V){
 }
 function scene(groundY){
   tintStap();                                       // de stad in de kleur van het level (zie "de tint van een level")
+  if (vhAan()){                                     // de Verfhof: de verte hoort bij de straat, en de grond tekent hij zelf (vhTeken)
+    const zak = vhVerteZak(), cy = camY;
+    camY -= zak; sceneAchter(groundY - zak); camY = cy; return;
+  }
   sceneAchter(groundY);                             // de lucht, de bergen en het verre decor
   sceneGrond(groundY);                              // de grond, de gaten en de ravijnen (ook los, voor het nep-terrein van een masker)
 }
@@ -88228,6 +88643,7 @@ function loop(now){
   bruKlem(halfWNow);                               // Brutus: tussen de wanden van het plein zolang hij leeft
   murKlem(halfWNow);                               // Murghtaan: in zijn arena zolang hij leeft
   pleinKlem();                                     // en daarna niet verder dan onder de poort
+  vhStap(dt);                                    // de Verfhof: de rand, en de keuze tussen straat en trap (VERFHOF)
   arnKlem();                                     // de arena: niet verder dan onder de boog van een zijpoort (ARN)
   wachtGalKlem();                                  // de wakkere wacht op de galerij: niet langs hem (WACHT.galerij)
   arnVijandKlem();                               // en in Co-op ook de vijanden niet (ARN_COOP)
@@ -88467,6 +88883,7 @@ function loop(now){
   }
   if (straatHier()){ if (camEase === null) camEase = pWorld; camEase = straatCamKlem(camEase); }   // de camera blijft in de straat
   if (arnAan()){ if (camEase === null) camEase = pWorld; camEase = arnCamKlem(camEase); }       // en in de arena tussen de torens
+  if (vhAan()){ if (camEase === null) camEase = pWorld; camEase = vhCamKlem(camEase); }         // en in de Verfhof tussen de huizen
   if (toegangAan()){ const c0 = camEase === null ? pWorld : camEase, c1 = toegangCamKlem(c0); if (c1 !== c0) camEase = c1; }   // niet voorbij de toren van de toegangspoort
   if (mpCam === null) mpcKijkFade = null;
   const huisC = binnenBij(mpCam !== null && camEase !== null ? camEase : pWorld);   // wie meekijkt: het huis waar de camera staat
@@ -88815,6 +89232,7 @@ function loop(now){
     binnenAchter(groundY, scale, cx);             // de binnenkant van een huis (zie "binnen")
     kzaalAchter(groundY, scale, cx);              // de kelderzaal: de muur, de palen en de traliedeuren (zie KZAAL)
     straatPoortTeken(groundY, scale, cx);         // de poorten naar de andere straten (zie "straten")
+    vhTeken(groundY, scale, cx);                  // de Verfhof: de hof, de brug en de gebouwen (VERFHOF)
     stadStoep(groundY, scale, cx);                // een strook straat over de voet van huizen en poorten (zie "de stoep")
     kvoorTeken(groundY, scale, cx);               // de aanbouw met de kelder van voren, op de muurvoet (KVOOR)
     arnPoortAchterTeken(groundY, scale, cx);      // de arena: schaduw en hek van de zijpoorten, op de vloer en achter Amir (ARN)
@@ -90752,6 +91170,7 @@ function loop(now){
     winkelKruikVoor(groundY, scale, cx);             // binnen: Amir loopt achter de kruik met speren langs (zie "de winkel")
     javDraw(groundY, scale, cx);                     // de geworpen speer, voor de dieren langs
     jav2Draw(groundY, scale, cx);                    // en de tweede (DUBBEL)
+    vhVoorTeken(groundY, scale, cx);                 // de trapwanden van de Verfhof: voor Amir, zijn schaduw en zijn speer (VERFHOF)
     skETeken(groundY, scale, cx);                    // de E bij een skelet of een losse speer
     rekETeken(groundY, scale, cx);                   // en bij een wapenrek met speren erin
     exeETeken(groundY, scale, cx);                   // en bij een wankelende schildbandiet (de executie)
@@ -92424,6 +92843,8 @@ function readLevel(txt){
            stadLopers: o.stadLopers ? JSON.parse(JSON.stringify(o.stadLopers)) : undefined,
            andre: o.andre === 'vast' ? 'vast' : !!o.andre,                            // de knop Play as Andre: de huurling zelf besturen (ANDRE, Stad 19)
            bresKnop: !!o.bresKnop,                                                    // de knoppen Breach en Rubble (ARN_BRES, Stad 19)
+           // de Verfhof (VERFHOF): {x, deur}, het midden van de hof en de soort tempeldeur (Stad 24)
+           verfhof: o.verfhof ? { x: Number(o.verfhof.x), deur: VERFHOF.deuren[o.verfhof.deur] ? o.verfhof.deur : 'zon' } : undefined,
            // de arena van Co-op (ARN): {x}, het midden van de plaat (Stad 19)
            arenaPlaat: o.arenaPlaat ? { x: Number(o.arenaPlaat.x), ...(o.arenaPlaat.strook ? { strook: true } : {}), ...(o.arenaPlaat.leeg ? { leeg: true } : {}), ...(o.arenaPlaat.laag ? { laag: true } : {}),
              ...(o.arenaPlaat.tweeLaags ? { tweeLaags: { bres: [1, 2].includes(Number(o.arenaPlaat.tweeLaags.bres)) ? Number(o.arenaPlaat.tweeLaags.bres) : 'zak', puin: o.arenaPlaat.tweeLaags.puin !== false } } : {}) } : undefined,   // leeg: de lege arena (TUT_3)
@@ -92873,6 +93294,7 @@ function laadLevel(lv){
   shaniLaadLevel(lv);                              // Bibi Shani (SHANI): haar kamer, of een winkel in Co-op
   jerLaadLevel();                                  // Jeradi (JER): de maps van Co-op waar hij komt
   arnLaadLevel(lv);                                // de arena van Co-op (level.arenaPlaat, ARN)
+  vhLaadLevel(lv);                                 // de Verfhof (level.verfhof, VERFHOF)
   toegangLaadLevel(lv);                            // de toegangspoort van The Blind Strike (level.toegang, TOEGANG)
   opblokLaadLevel(lv);                             // de opstapjes (level.opblokken, OPBLOK)
   voetDecorLaadLevel(lv);                          // gras en kiezels langs de voet van hutten en stukken van The Raid (VOETDECOR)

@@ -163,6 +163,12 @@ meet de versies om en om, want een enkele ronde is vooral ruis.
 sandbox. De kooi breekt pas bij de derde, de stokken tellen niet, en zijn open moment duurt zo'n 1,42 s (`KOOI_DEUK`).
 Daarna de drukte (`KOOI_DRUKTE`): met drie bandieten om Amir wacht hij op afstand, met een over komt hij en slaat hij.
 
+## De Verfhof: tools/verfhof_test.js
+
+`node tools/verfhof_test.js` (ruim een minuut; `lopen` of `speer` voor een deel): loopt Stad 24 af en meet elk beeld of Amir op de looplijn
+staat (geen zweven, geen schok), en gooit de speer vanaf de trap, de brug en de hof en haalt hem weer op. Met `foto <map>` maakt hij
+schermbeelden van 1920x1080 bij dag, avond en nacht.
+
 ## Het schildduel: tools/schildduel.js
 
 Speelt het gevecht tegen de schildbandiet in het echte spel met een paar speelstijlen (stilstaan, blind
