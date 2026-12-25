@@ -14,7 +14,7 @@ vuur is schaars, komt alleen uit zijn mond of van zijn fakkel, en het hoofdwerk 
 | onderdeel | wat |
 | --- | --- |
 | **Tik** | raakt na 0,4 s, 0,75 schade, een vijand; hij blijft 1,35 s wankelen tot de klap er is |
-| **Klap** | raakt na 0,6 s, 1,75 schade en ver weg, hooguit twee anderen 0,5. Wie de tik kreeg gaat voor (`vsTikO`). Tussen tik en klap kun je omdraaien |
+| **Klap** | raakt na 0,6 s tot 1,2 Amir (de tik 1,05), 1,75 schade en ver weg, hooguit twee anderen 0,5. Wie de tik kreeg gaat voor (`vsTikO`). Tussen tik en klap kun je omdraaien |
 | **Schouderstoot** | als in Mwenge 9 (omlaag, een kant op en F, 8 s), maar de voorste vliegt verder en wie erachter staat maar een klein stukje (`VS.punten.stoot`) |
 | **Vuurpunten** | 2. Een punt per 15 s vanzelf; een slok (C, 0,8 s) is een punt, daarna 20 s wachten. Raak slaan laadt niets op |
 | **Kleine spuw** | F 0,6 s vast: 1 punt, 1 schade, de voorste |

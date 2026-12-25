@@ -378,6 +378,9 @@ vol doek, het geheugen van zijn doeken, en geen hapering bij de Blast, ook niet 
 
 `node tools/vuurkooi_test.js` (een halve minuut) zet hem in City Survival tegenover de kooiman: de kooi in zijn open moment, zijn slag afbreken, en het vuur.
 
+`node tools/vuurreinier_test.js` (twee minuten) slaat Reinier in City Survival met tik en klap, van drie afstanden, aan beide kanten en met elk van zijn antwoorden, en meet het
+bereik van beide slagen op een bandiet.
+
 `node tools/vuurkit_test.js [map]` doet hetzelfde voor de tweede kit (Vuurkit: ontwerp), maar wacht op de toestand van het spel, en kijkt of de
 knoppen van de derde kit (Mwenge 11), de vierde (Mwenge 12) en de vijfde (Mwenge 13) werken.
 
