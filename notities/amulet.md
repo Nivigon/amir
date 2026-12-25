@@ -44,7 +44,7 @@ de kans bij de mensen van 1 op 500 naar 1 op 1000. Geschat over 12 rondes op The
 4 winkels): 9 tot 10% voor en na; op The Raid en in korte potjes iets meer, in lange iets minder. Een voor het hele team,
 het telt als het ene ding dat je per bezoek bij hem koopt, het team rolt er niet om (je koopt het voor jezelf), en het kan
 niet met een volle tas. Een tweede mag ook, en terugverkopen levert 1 goud op (sinds het samenvoegen met meer amuletten per
-speler, 22-12-2026). Zijn zinnetje is `KIV_ZEG.ward` (alleen tekst). Test: `tools/kivuli_ward_test.js`.
+speler, 22-12-2026). Zijn zinnetje is `KIV_ZEG.ward` (alleen tekst). In zijn mantel heeft het amulet een kleine blauwe gloed en een blauwe naam, want het is rare (Tom, 25-12-2026; klasse `zeld-rare` op `.km-haak`, `#kmgroot` en `#kmnaam`, `kivMantelToon`). Test: `tools/kivuli_ward_test.js`.
 
 **Het vinkje van de designer** (Tom, 20-12-2026): in de lobby van Co-op (ook solo), blok **Shop**, staat voor een host die
 designer is (`tlogRol()`) "Amulet drops for sure in round 1 (designer)" (`pvp.inst.coop.amuletZeker`). Anderen zien het
