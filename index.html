@@ -3223,7 +3223,7 @@
         <button id="sbvuur13beide" title="Vuurkit Mwenge 13: Both shoulders. Twee stoten op zak, 8 s per stoot, een voor een. Kiest meteen die kit">Beide: aan</button>
         <button id="sbvuur13vaart" title="Vuurkit Mwenge 13: Momentum. Een rake stoot, of een rake tik en klap, maakt de volgende combo 20% sneller. Kiest meteen die kit">Momentum 13: aan</button>
         <button id="sbvuurzwaar" title="Vuurkit Mwenge 13 met de zware fakkel uit de winkel: de tik doet 1, de klap 2,5 en 1 op de twee ernaast, en de fakkel is van donker hout met een rode kool. Kiest meteen die kit">Zware fakkel: uit</button>
-        <button id="sbvuurilu" title="Vuurkit Mwenge 13 met Ilúvatar uit de winkel: de witte fakkel. 1 op 3 kills (in het spel 1 op 12) geeft een paars tijdelijk leven; 3 kills in 20 s en het is echt. Je levensbalk staat aan en treffers tellen, maar dood ga je niet. Kiest meteen die kit">Ilúvatar: uit</button>
+        <button id="sbvuurilu" title="Vuurkit Mwenge 13 met Ilúvatar uit de winkel: de witte fakkel. 1 op 3 kills (in het spel 1 op 12) geeft een paars tijdelijk leven; 5 kills zonder klap en het is echt. Je levensbalk staat aan en treffers tellen, maar dood ga je niet. Kiest meteen die kit">Ilúvatar: uit</button>
         <button id="sbschildamir" title="Amir krijgt een schild: houd C vast (op een telefoon de schildknop) en het gaat omhoog. Het vangt alles van voren: bouten blijven erin steken, de speer van de schildbandiet duwt je terug. Til je het net voor de klap op, dan is het de parade: een bout kaatst terug en de schildbandiet wankelt">Schild: uit</button>
         <span class="hint">Houd C vast. Net op tijd optillen is de parade</span>
       </div>
@@ -29391,24 +29391,23 @@ function vsZwaar(){
   const K = pvp && mpVuur() && kitKoop(); return !!(K && K.zwarefakkel);
 }
 // ---- Ilúvatar torch: levens winnen (MPC_WINKEL, iluvatar) ----
-// Een kill van mijn vuur of fakkel heeft een kans een TIJDELIJK leven te geven: een paars vakje naast de levensbalk, met een klok. Genoeg kills binnen die tijd
-// en het is verdiend: is er een leeg vakje, dan glijdt het daarheen en is het een gewoon leven; anders blijft het paars staan, zonder klok. Een treffer eet het
+// Een kill van mijn vuur of fakkel heeft een kans een TIJDELIJK leven te geven: een paars vakje naast de levensbalk. Een klap eet het op, en aan het eind van de
+// ronde verdwijnt het. Haal je eerst ILUVATAR.kills kills, dan is het verdiend: is er een leeg vakje, dan glijdt het daarheen en is het een gewoon leven; anders blijft het paars staan, ook na de ronde. Een treffer eet het
 // paarse leven op voordat er een echt leven af gaat. Alleen voor mij: elke speler houdt zijn eigen ilv bij (een gast telt op 'tk'). Schade, spuw en stoot zijn gewoon.
 // Zie "Ilúvatar torch" in notities/vuurspuwer-kit.md. ALLE GETALLEN OM BIJ TE STELLEN STAAN HIER:
 const ILUVATAR = {
   kans: [1, 12],                                   // zoveel van zoveel knikkers raak, per kill (regel 16: ardhiKnikker, zak 'iluvatar')
   kansSandbox: [1, 3],                             // in de sandbox vaker, zodat je het snel ziet
-  tijd: 20,                                        // s om de kills te halen
-  kills: { begin: 3, elke: 5, erbij: 1, max: 5 },  // in ronde 1 zoveel kills, elke zoveel rondes zoveel erbij, tot max (3 tot en met ronde 5, dan 4, vanaf ronde 11 5). Vast vanaf het moment dat hij verschijnt
+  kills: 5,                                        // zoveel kills zonder klap, binnen de ronde, en het is een echt leven (Tom, 25-12-2026; eerst 3 kills in 20 s)
   vangt: 1,                                        // zoveel levens schade vangt het paarse leven; de rest gaat van de echte levens af
-  glij: 0.9, haast: 4,                             // s: het glijden naar het lege vakje; onder zoveel s op de klok kleurt de rand rood en klopt hij
+  glij: 0.9,                                       // s: het glijden naar het lege vakje
   // het beeld, in delen van Amirs hoogte: de ruimte naast de balk, het vakje en de streepjes per kill eronder
   beeld: { los: 0.045, breed: 0.21, hoog: 0.082, rand: 0.018, streep: 0.036 },
-  kleur: { vol: ['#e2b4ff', '#a24cf0', '#6a1fb6'], bak: 'rgba(30,10,46,0.92)', klok: '#f6e9ff', haast: '#ff5470', bakHaast: 'rgba(128,16,40,0.95)', gehaald: '#f2dcff', open: 'rgba(24,10,36,0.85)' },
+  kleur: { vol: ['#e2b4ff', '#a24cf0', '#6a1fb6'], bak: 'rgba(30,10,46,0.92)', rand: '#f6e9ff', gehaald: '#f2dcff', open: 'rgba(24,10,36,0.85)' },
   vol: { komt: 0.3, gehaald: 0.3, leven: 0.4, op: 0.25 }
 };
 let sbVuurIlu = false;                             // de sandboxknop Ilúvatar
-let ilv = null;                                    // { st: 'klok' (tijdelijk) | 'vast' (verdiend, geen plek) | 'glij' (onderweg naar het lege vakje), t, n, doel, op: sinds hij er is }
+let ilv = null;                                    // { st: 'los' (tijdelijk) | 'vast' (verdiend, geen plek) | 'glij' (onderweg naar het lege vakje), t: van het glijden, n, doel, r: de ronde waarin hij kwam, op: sinds hij er is }
 let ilvKlap = 0, ilvGezegd = false;                // hoe vaak hij een treffer ving (islotMirOm), en of de uitleg dit potje al kwam
 const ilvFx = [];                                  // wat er net gebeurde, alleen beeld: { s: 'op' | 'uit' | 'land', t, i }
 function ilvAan(){
@@ -29417,13 +29416,11 @@ function ilvAan(){
 }
 function vaFakkelNu(){ return vsZwaar() ? 'z' : ilvAan() ? 'w' : ''; }   // welke fakkel in zijn hand: de zware, de witte (Ilúvatar) of de gewone
 function ilvReset(){ ilv = null; ilvFx.length = 0; ilvGezegd = false; delete ardhiZakken.iluvatar; }
-function ilvDoel(){ const Q = ILUVATAR.kills, r = Math.max(1, mpCoopAan() ? pvp.coop.ronde | 0 : 1); return Math.min(Q.max, Q.begin + Math.floor((r - 1) / Q.elke) * Q.erbij); }
 function ilvPlek(){ return lives > 0 && Math.ceil(lives - 1e-6) < levensStart(); }   // is er een heel vakje leeg
-// de klok staat stil tussen de rondes, in de winkel, en zolang er niets te doden valt (de karavaan die nog niet rijdt of al leeg is, de pauzes in de arena)
-function ilvLoopt(){
-  if (!mpCoopAan()) return true;
-  const C = pvp.coop; if (C.inWinkel || ['wacht', 'naarWinkel', 'winkel', 'klaar', 'uit'].includes(C.fase)) return false;
-  return !(C.arena && C.arena.fase !== 'vecht') && !(kv && kv.fase === 'wacht') && (pvp.host ? mpcLevend().n > 0 : MPC_LIJSTEN.some(q => !q.los && q.l().some(mpcLeeft)));   // een gast kent mpSoort niet (mpcLevend), alleen wat de host stuurt
+// de ronde waarin hij kwam is voorbij: een tijdelijk leven gaat niet mee naar de winkel of de volgende ronde. In een level zonder rondes blijft het
+function ilvRondeUit(){
+  if (!mpCoopAan()) return false;
+  const C = pvp.coop; return C.inWinkel || C.ronde !== ilv.r || ['wacht', 'naarWinkel', 'winkel', 'klaar', 'uit'].includes(C.fase);
 }
 function ilvKlank(k, vol){ ardhiLaad(); if (ardhiSnd && ardhiSnd[k]) banStemSpeel(ardhiSnd[k], vol); }
 // een kill van mij, met de bron uit de tester-logging (tlogKill bij solo en de host, tlogKillGast bij een gast): alleen wat van Torch zelf kwam telt
@@ -29431,17 +29428,17 @@ function ilvKill(bron){
   if (!ilvAan() || dead || !(lives > 0) || !/^(fakkel|vuur|stoot)/.test(bron || '')) return;
   if (!ilv){
     if (!ardhiKnikker('iluvatar', ...(sandbox ? ILUVATAR.kansSandbox : ILUVATAR.kans))) return;
-    ilv = { st: 'klok', t: ILUVATAR.tijd, n: 0, doel: ilvDoel(), op: 0 }; tlogEffect('iluvatarKomt'); ilvKlank('tink', ILUVATAR.vol.komt);
-    if (!ilvGezegd){ ilvGezegd = true; const z = ilv.doel + ' kills in ' + ILUVATAR.tijd + ' seconds and this life is yours'; if (mpCoopAan()) pvpBanner(z, 3.2); else flashHint(z, 3200); }   // in Co-op de banner: de hint gaat weg zodra je loopt, en valt bij The Raid achter de balk van de poort
+    ilv = { st: 'los', t: 0, n: 0, doel: ILUVATAR.kills, r: mpCoopAan() ? pvp.coop.ronde : 0, op: 0 }; tlogEffect('iluvatarKomt'); ilvKlank('tink', ILUVATAR.vol.komt);
+    if (!ilvGezegd){ ilvGezegd = true; const z = ilv.doel + ' kills this round without a hit and this life is yours'; if (mpCoopAan()) pvpBanner(z, 3.2); else flashHint(z, 3200); }   // in Co-op de banner: de hint gaat weg zodra je loopt, en valt bij The Raid achter de balk van de poort
     return;                                        // de kill die hem brengt telt zelf niet mee, en zolang er een is trekt een kill geen knikker
   }
-  if (ilv.st !== 'klok' || ++ilv.n < ilv.doel) return;
+  if (ilv.st !== 'los' || ++ilv.n < ilv.doel) return;
   ilv.st = 'vast'; tlogEffect('iluvatarVerdiend'); ilvKlank('plop', ILUVATAR.vol.gehaald);
 }
 // schade op Amir: het paarse leven vangt er eerst van. Geeft wat er van de echte levens af moet. Bij de host niet tijdens het denken voor een gast
 function ilvVang(n){
   if (!ilv || !(n > 0) || mpcWissel || !ilvAan()) return n;
-  tlogEffect(ilv.st === 'klok' ? 'iluvatarOp' : 'iluvatarOpVast'); ilvFx.push({ s: 'op', t: 0 }); ilv = null; ilvKlap++; ilvKlank('plop', ILUVATAR.vol.op);
+  tlogEffect(ilv.st === 'los' ? 'iluvatarOp' : 'iluvatarOpVast'); ilvFx.push({ s: 'op', t: 0 }); ilv = null; ilvKlap++; ilvKlank('plop', ILUVATAR.vol.op);
   return Math.max(0, n - ILUVATAR.vangt);
 }
 function ilvKwijt(){ if (ilv){ ilv = null; tlogEffect('iluvatarKwijt'); } }   // dood, of de fakkel is verkocht
@@ -29451,8 +29448,8 @@ function ilvStap(dt){
   if (!ilvAan()){ if (!(pvp && pvp.coop && pvp.coop.inWinkel)) ilvKwijt(); return; }   // verkocht: in de winkel kun je nog terugkopen
   if (dead) return ilvKwijt();
   ilv.op += dt;
-  if (ilv.st === 'klok'){
-    if (ilvLoopt() && (ilv.t -= dt) <= 0){ ilv = null; ilvFx.push({ s: 'uit', t: 0 }); tlogEffect('iluvatarUit'); }
+  if (ilv.st === 'los'){
+    if (ilvRondeUit()){ ilv = null; ilvFx.push({ s: 'uit', t: 0 }); tlogEffect('iluvatarUit'); }
   } else if (!ilvPlek()) ilv.st = 'vast';          // vol (ook als een kalebas het vakje net voor was): hij wacht paars naast de balk
   else if (ilv.st === 'vast'){ ilv.st = 'glij'; ilv.t = 0; }
   else if ((ilv.t += dt) >= ILUVATAR.glij){          // binnen: nu pas is het een echt leven, nooit boven het maximum
@@ -29469,12 +29466,12 @@ function ilvTeken(sx, y0, scale){
   for (const f of ilvFx){
     const u = Math.min(1, f.t / 0.6), q = f.s === 'land' ? vak(Math.min(max - 1, f.i)) : T, m = f.s === 'uit' ? 0 : ah * 0.05 * u;
     ctx.globalAlpha = 1 - u;
-    if (f.s === 'uit'){ vul({ ...q, y: q.y + ah * 0.05 * u }, ['#8d8496', '#4a4252']); continue; }   // de tijd om: grijs, en hij zakt weg
+    if (f.s === 'uit'){ vul({ ...q, y: q.y + ah * 0.05 * u }, ['#8d8496', '#4a4252']); continue; }   // de ronde om: grijs, en hij zakt weg
     if (f.s === 'op'){                                // opgegeten: hij breekt in vier stukken
       for (let i = 0; i < 4; i++){ ctx.fillStyle = i % 2 ? K.vol[0] : K.vol[1]; ctx.fillRect(q.x + q.w * i / 4 + (i - 1.5) * ah * 0.05 * u, q.y + (i % 2 ? 1 : -1) * ah * 0.03 * u + ah * 0.08 * u * u, q.w / 4 - 1, q.h); }
       continue;
     }
-    ctx.strokeStyle = K.klok; ctx.lineWidth = Math.max(1.5, ah * 0.012); ctx.strokeRect(q.x - m, q.y - m, q.w + 2 * m, q.h + 2 * m);   // binnen: een ring die uitloopt, en het vakje licht op
+    ctx.strokeStyle = K.rand; ctx.lineWidth = Math.max(1.5, ah * 0.012); ctx.strokeRect(q.x - m, q.y - m, q.w + 2 * m, q.h + 2 * m);   // binnen: een ring die uitloopt, en het vakje licht op
     ctx.fillStyle = '#fff'; ctx.globalAlpha = 0.7 * (1 - u); ctx.fillRect(q.x, q.y, q.w, q.h);
   }
   ctx.globalAlpha = 1;
@@ -29483,19 +29480,16 @@ function ilvTeken(sx, y0, scale){
     for (let i = 3; i >= 0; i--){                     // met een korte staart
       const v = Math.max(0, u - i * 0.05), d = v * v * (3 - 2 * v), q = { x: T.x + (D.x - T.x) * d, y: T.y + (D.y - T.y) * d - Math.sin(Math.PI * d) * ah * 0.07, w: mix('w'), h: mix('h') };
       ctx.globalAlpha = i ? 0.28 - i * 0.07 : 1; vul(q, K.vol);
-      if (!i){ ctx.strokeStyle = K.klok; ctx.lineWidth = Math.max(1.5, ah * 0.01); ctx.strokeRect(q.x, q.y, q.w, q.h); }
+      if (!i){ ctx.strokeStyle = K.rand; ctx.lineWidth = Math.max(1.5, ah * 0.01); ctx.strokeRect(q.x, q.y, q.w, q.h); }
     }
   } else if (ilv){
-    const klok = ilv.st === 'klok', haast = klok && ilv.t < ILUVATAR.haast, pop = ilv.op < 0.3 ? 1 + 0.5 * (1 - ilv.op / 0.3) : 1, r = Math.max(2, ah * B.rand);
+    const los = ilv.st === 'los', pop = ilv.op < 0.3 ? 1 + 0.5 * (1 - ilv.op / 0.3) : 1, r = Math.max(2, ah * B.rand);
     const q = { x: T.x + T.w * (1 - pop) / 2, y: T.y + T.h * (1 - pop) / 2, w: T.w * pop, h: T.h * pop };
-    ctx.fillStyle = haast ? K.bakHaast : K.bak; ctx.fillRect(q.x - r, q.y - r, q.w + 2 * r, q.h + 2 * r);
-    ctx.globalAlpha = haast ? 0.72 + 0.28 * Math.cos(ilv.t * Math.PI * 4) : 1; vul(q, K.vol); ctx.globalAlpha = 1;
+    ctx.fillStyle = K.bak; ctx.fillRect(q.x - r, q.y - r, q.w + 2 * r, q.h + 2 * r);
+    vul(q, K.vol);
     ctx.fillStyle = 'rgba(255,255,255,0.28)'; ctx.fillRect(q.x, q.y, q.w, q.h * 0.4);
-    const m = r / 2, om = 2 * (q.w + q.h + 4 * m), f = klok ? Math.max(0, ilv.t / ILUVATAR.tijd) : 1;   // de klok: de rand loopt leeg, met de klok mee vanaf het midden boven. Verdiend: de rand is heel
-    ctx.strokeStyle = haast ? K.haast : K.klok; ctx.lineWidth = r;
-    ctx.beginPath(); ctx.moveTo(q.x + q.w / 2, q.y - m); ctx.lineTo(q.x - m, q.y - m); ctx.lineTo(q.x - m, q.y + q.h + m); ctx.lineTo(q.x + q.w + m, q.y + q.h + m); ctx.lineTo(q.x + q.w + m, q.y - m); ctx.closePath();
-    ctx.setLineDash([om * f, om]); ctx.stroke(); ctx.setLineDash([]);
-    if (klok){                                       // een streepje per kill, gevuld is gehaald
+    ctx.strokeStyle = K.rand; ctx.lineWidth = r; ctx.strokeRect(q.x - r / 2, q.y - r / 2, q.w + r, q.h + r);
+    if (los){                                        // een streepje per kill, gevuld is gehaald
       const g = Math.max(1.5, ah * 0.01), b = (T.w + 2 * r - g * (ilv.doel - 1)) / ilv.doel, sh = Math.max(4, ah * B.streep), y = T.y + T.h + r + Math.max(2, ah * 0.014);
       ctx.fillStyle = K.open; ctx.fillRect(T.x - r - 1, y - 1, T.w + 2 * r + 2, sh + 2);
       for (let i = 0; i < ilv.doel; i++){ ctx.fillStyle = i < ilv.n ? K.gehaald : 'rgba(190,140,225,0.34)'; ctx.fillRect(T.x - r + i * (b + g), y, b, sh); }
@@ -106382,7 +106376,7 @@ function mpTerugNaLos(){
     if (K.pathfinder) pfLaad(); if (K.piercer) spLaad(); if (K.ardhi || K.ardhiroots || K.ardhireach) ardhiLaad();
     if (C.ep) C.ep.tas0 = { g: C.goud, koop: JSON.parse(JSON.stringify(C.koop)), kal: hppotionCarry, gif: gifCarry, zh: zhCarry, bn: bnCarry };
     lives = st.dood ? 0 : Math.max(1, st.lives | 0);
-    if (st.ilv && !st.dood && ['klok', 'vast', 'glij'].includes(st.ilv.st)) ilv = { st: st.ilv.st, t: +st.ilv.t || 0, n: st.ilv.n | 0, doel: st.ilv.doel | 0 || ilvDoel(), op: 1 };   // het paarse leven (ILUVATAR)
+    if (st.ilv && !st.dood && ['los', 'vast', 'glij'].includes(st.ilv.st)) ilv = { st: st.ilv.st, t: +st.ilv.t || 0, n: st.ilv.n | 0, doel: ILUVATAR.kills, r: st.ilv.r | 0, op: 1 };   // het paarse leven (ILUVATAR)
     speerOrdeVuil = true; speerSorteer(); setSpearLabel(); hppotionHud(); invHud(); balkHud();
   }
   // naast een levende teamgenoot (de host eerst), op zijn hoogte; anders blijft de startplek
@@ -107234,7 +107228,7 @@ const MPC_WINKEL = [
   { k: 'zwarefakkel', cat: 'wapen', nieuw: true, naam: 'Heavy torch', prijs: 40, sluit: 'iluvatar', vuur: true,
     uitleg: 'Dark ebony around a deep red coal. Your tap hits for 1 life instead of 0.75, your heavy strike for 2.5 instead of 1.75: together enough to drop a common bandit. The strike also hits the two next to him for 1 instead of 0.5. Your fire does not change' },   // VS.punten.zwaar, vsZwaar
   { k: 'iluvatar', cat: 'wapen', nieuw: true, naam: 'Ilúvatar torch', prijs: 40, sluit: 'zwarefakkel', vuur: true,
-    get uitleg(){ const I = ILUVATAR, Q = I.kills; return 'A white torch that hits like your own. ' + I.kans[0] + ' in ' + I.kans[1] + ' kills lends you a purple life beside your health bar. Make ' + Q.begin + ' kills in ' + I.tijd + ' seconds (up to ' + Q.max + ' in later rounds) and it is yours: it slides into your first empty life. A hit takes the purple life first. Only for you'; } },   // ILUVATAR, ilvKill
+    get uitleg(){ const I = ILUVATAR; return 'A white torch that hits like your own. ' + I.kans[0] + ' in ' + I.kans[1] + ' kills lends you a purple life beside your health bar. It takes the next hit for you and then it is gone, and it fades when the round ends. Make ' + I.kills + ' kills before that and it is yours: it slides into your first empty life. Only for you'; } },   // ILUVATAR, ilvKill
   // de schouderstoot van Torch (vuur: true: alleen voor de vuurspuwer te zien): de basis gratis, de drie upgrades samen in elke volgorde 40, 50 en 60 (VS.bash, vsBashUp)
   { k: 'stoot', cat: 'wapen',    naam: 'Shoulder slam',            prijs: 0, basis: true, vuur: true,
     uitleg: 'Part of your kit. Hold down and a direction, then attack: the first enemy flies back, up to 3 close behind him stagger back a little, and all are stunned for 2 s. It does no damage. Ready again after 8 s' },

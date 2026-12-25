@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 25-12-2026 | Het tijdelijke leven van Ilúvatar torch heeft geen klok meer: een klap eet het op, aan het eind van de ronde verdwijnt het, en alleen na 5 kills zonder klap wordt het een echt leven (eerst 3 tot 5 kills in 20 s) | Zo bedoelde Tom het. Dat een verdiend leven bij een volle balk na de ronde blijft staan is ingevuld door Claude | notities/vuurspuwer-kit.md |
 | 25-12-2026 | Torch draagt zijn amulet zichtbaar op zijn borst, in al zijn houdingen, ook voor teamgenoten; de plek is een eerste schatting (`AMU_VUUR`) | Tom: heeft hij het amulet om, dan moet het ook te zien zijn, grofweg op de plek van de andere Amirs; hij stelt het zo nodig bij | notities/amulet-dragen.md |
 | 25-12-2026 | Een Ward in de mantel van Kivuli heeft een kleine blauwe gloed | Wens van Tom: het is een rare item | notities/amulet.md |
 | 25-12-2026 | De schuiven Volume, Music en Sounds staan ook in het spel (pauze, Settings, bovenaan), naast de knop voor de muziek; ze gelden alleen voor jezelf | Wens van Tom: tijdens het spelen kon hij de muziek alleen aan of uit zetten, niet zachter. De plek en het proefgeluid bij Sounds koos Claude | notities/audio.md |
