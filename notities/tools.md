@@ -400,7 +400,7 @@ vaste stapjes de stoot, de duw en het mes op tien momenten): hij moet altijd nee
 wanneer hij stilstaat, treffers, het glijden, volle levens, doodgaan, een nieuw potje, de balk die blijft staan, en de sandboxknop. `--deel regels`, `beeld` of `sandbox`; `--shots map`
 maakt afdrukken op dubbele scherpte. Co-op: `mptest.js --vuur host,gast --spelers 2 --deel winkel`.
 
-`node tools/kalebas_test.js` gaat de kalebas van Torch na (`KAL`): slokken, Duka, Undo, de Dew Gourd en de fonteintjes per kaart. `--deel regels`, `kamer`, `dye`, `ishmul` of `raid`; `--shots map`.
+`node tools/kalebas_test.js` gaat de kalebas van Torch na (`KAL`): slokken, Duka, Undo, de Dew Gourd het uiterlijk per stap en de fonteintjes per kaart. `--deel regels`, `beeld`, `kamer`, `dye`, `ishmul` of `raid`; `--shots map`.
 
 `python3 tools/logkijk.py log.csv` vergelijkt de kits uit de tester-log: zie `notities/testerlog.md`.
 

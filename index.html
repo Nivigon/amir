@@ -30274,10 +30274,11 @@ function vsMuurStap(dt){
 // In Co-op Survival met een winkel (kalAan) zit er een aantal slokken in zijn kalebas (Tom, 25-12-2026). Een slok (C) geeft een vuurpunt en is dan op;
 // de wachttijd van 20 s (VS.punten.drinkKoel) geldt daar niet meer. Leeg: Duka vult hem bij (vuurdrank in MPC_WINKEL). Drie upgrades na elkaar: meer
 // slokken (kalgroot), een derde vuurpunt (kalpunt) en de Dew Gourd (dauw): een keer per ronde met zijn itemvakje, en een keer per tussenronde met C bij
-// water. Voor dat water komen er dan fonteintjes uit de grond (kalBron), alleen te zien voor wie ze kan gebruiken. Overal elders (Mwenge, de sandbox,
+// water. Voor dat water komen er dan fonteintjes uit de grond (kalBron). Het hele team ziet ze (kb in de stand), drinken kan alleen wie zelf de Dew Gourd heeft. Overal elders (Mwenge, de sandbox,
 // het Duel, de episode) is er geen Duka om te vullen, en blijft het de oude slok met zijn wachttijd.
 // Zie "De kalebas" in notities/vuurspuwer-kit.md. ALLE GETALLEN OM BIJ TE STELLEN STAAN HIER:
 const KAL = {
+  buik: 171 / 143,                                  // zoveel breder is het plaatje vanaf Big belly (BREED in tools/kalebas_icoon.py)
   slokken: 5, groot: 8,                             // zoveel gaan erin, en met kalgroot
   punt: 1,                                          // kalpunt: zoveel vuurpunten erbij
   dauw: { slot: 2, water: 3, tot: 5 },              // zoveel slokken uit de lucht (itemvakje) en bij water (C), en nooit verder dan tot
@@ -30285,11 +30286,13 @@ const KAL = {
   leegWacht: 1.5                                    // s tussen twee keer de hint dat hij leeg is
 };
 const kal = { n: KAL.slokken, d: -1, w: -1, vult: false, winkel: false, duka: false, hint: 0 };   // n: slokken; d en w: de ronde waarin de lucht en het water gebruikt zijn; vult: deze slok is er een uit het water
-let kalBron = [], kalBronK = '';                    // de fonteintjes van deze tussenronde: gewone wateren (waterenLijst), met klein en rijs (0 in de grond, 1 op)
+let kalBron = [], kalBronK = '', kalEigen = [];                    // de fonteintjes van deze tussenronde: gewone wateren (waterenLijst), met klein en rijs (0 in de grond, 1 op)
 function kalAan(){ return !sandbox && mpCoopAan() && !pvp.coop.ep && mpVuur() && vsPunten() && pvp.regels && pvp.regels.coop && pvp.regels.coop.winkelNa > 0; }
 function kalKoop(k){ return kalAan() && !!pvp.coop.koop[k]; }
+// welke kalebas hij heeft: 0 de gewone, 1 Big belly, 2 Strong brew, 3 de Dew Gourd. Dezelfde kalebas, elke stap een andere kleur en luxer (tools/kalebas_icoon.py)
+function kalTrap(){ return kalKoop('dauw') ? 3 : kalKoop('kalpunt') ? 2 : kalKoop('kalgroot') ? 1 : 0; }
 function kalMax(){ return kalKoop('kalgroot') ? KAL.groot : KAL.slokken; }
-function kalReset(){ Object.assign(kal, { n: KAL.slokken, d: -1, w: -1, vult: false, winkel: false, duka: false, hint: 0 }); kalBron = []; kalBronK = ''; }
+function kalReset(){ Object.assign(kal, { n: KAL.slokken, d: -1, w: -1, vult: false, winkel: false, duka: false, hint: 0 }); kalBron = []; kalBronK = ''; kalEigen = []; }
 function kalErbij(n, tot){ kal.n = Math.max(kal.n, Math.min(tot, kal.n + n)); balkHud && balkHud(); }
 // de lucht (het itemvakje): waarom het nu niet kan, of null
 function kalDauwNiet(){
@@ -30317,25 +30320,29 @@ function kalWater(vast){
   return uit;
 }
 function kalWaterBij(){ return kalWaterMag() ? kalWater().find(b => Math.abs(b.x - world) < b.r + KAL.water.bij * CHAR_H * nowScale() && ph < CHAR_H * 1.2) || null : null; }
-// de fonteintjes: de plekken van de map (MPC_KAARTEN, dauw) het dichtst bij mij, een keer gekozen per tussenronde, op straat en op de markt apart
+// de fonteintjes: de plekken van de map (MPC_KAARTEN, dauw) het dichtst bij mij, een keer gekozen per tussenronde, op straat en op de markt apart.
+// kalEigen gaat mee in mijn stand (kb); ieder tekent de zijne en die van zijn teamgenoten, twee op dezelfde plek is er een
 function kalBronStap(dt){
-  const mag = kalWaterMag(), C = pvp.coop, k = C.ronde + (C.inWinkel ? 'm' : 's');
-  if (mag && kalBronK !== k){
-    kalBronK = k; fonteinLaad(); const vast = kalWater(true), plek = mpcKaart().dauw || [];
-    kalBron = plek.filter(x => !vast.some(b => Math.abs(b.x - x) < KAL.water.ver)).sort((a, b) => Math.abs(a - world) - Math.abs(b - world)).slice(0, KAL.water.n).map(x => ({ k: 'fontein', x, klein: KAL.water.klein, rijs: 0 }));
+  const mag = kalWaterMag(), C = pvp.coop, k = C.ronde + (C.inWinkel ? 'm' : 's'), plek = mpcKaart().dauw || [];
+  if (!mag){ kalEigen = []; kalBronK = ''; }
+  else if (kalBronK !== k){
+    kalBronK = k; const vast = kalWater(true);
+    kalEigen = plek.filter(x => !vast.some(b => Math.abs(b.x - x) < KAL.water.ver)).sort((a, b) => Math.abs(a - world) - Math.abs(b - world)).slice(0, KAL.water.n);
   }
-  for (const o of kalBron) o.rijs = Math.max(0, Math.min(1, o.rijs + (mag ? dt : -dt) / KAL.water.op));
-  if (!mag && kalBron.length && kalBron.every(o => o.rijs <= 0)){ kalBron = []; kalBronK = ''; }
+  const wil = new Set(kalEigen);
+  for (const p of pvpAnderen()){ const g = pvp.anders[p] && pvp.anders[p].g; if (g && Array.isArray(g.kb)) for (const x of g.kb.slice(0, KAL.water.n)) if (plek.includes(x)) wil.add(x); }
+  for (const x of wil) if (!kalBron.some(o => o.x === x)){ fonteinLaad(); kalBron.push({ k: 'fontein', x, klein: KAL.water.klein, rijs: 0 }); }
+  for (const o of kalBron) o.rijs = Math.max(0, Math.min(1, o.rijs + (wil.has(o.x) ? dt : -dt) / KAL.water.op));
+  if (kalBron.some(o => o.rijs <= 0 && !wil.has(o.x))) kalBron = kalBron.filter(o => o.rijs > 0 || wil.has(o.x));
 }
 function kalStap(dt){
-  if (!kalAan()){ if (kalBron.length) kalBron = []; return; }
+  if (!kalAan()) return;
   if (kal.hint > 0) kal.hint -= dt;
   kal.n = Math.min(kal.n, kalMax()); vsLading = Math.min(vsLading, vsPunMax());
   // een bezoek waar alleen Kivuli was: Duka was er niet om te vullen, dus Kivuli doet het
   const C = pvp.coop;
   if (C.inWinkel){ if (!kal.winkel){ kal.winkel = true; kal.duka = false; } if (wcNu() || rmNu() || dukaHier()) kal.duka = true; }
   else if (kal.winkel){ kal.winkel = false; if (!kal.duka && kal.n < kalMax()){ kal.n = kalMax(); tlogEffect('kalKivuli'); flashHint('Kivuli filled your calabash', 2600); } }
-  kalBronStap(dt);
 }
 // de druppel boven het water dat je nu kunt gebruiken, met de C eronder als je er bent
 function kalTeken(groundY, scale, cx){
@@ -30673,12 +30680,13 @@ const vaNu = { set: null, f: 0, t: 0, id: null, r: 0, kant: -1 };   // welk beel
 function vaLaad(){
   vgLaad();                                        // en zijn geluiden (VG)
   if (va) return;
-  va = { data: null, vel: {}, zone: {}, item: {}, doek: new Map(), vorm: new Map(), vol: new Set() };
+  va = { data: null, vel: {}, zone: {}, item: {}, doek: new Map(), vorm: new Map(), vol: new Set(), soort: new Map() };
   vfLaad();                                        // de vlammen (VF)
   laadJsonOpen++;
   fetch(VA.dir + 'vuur.json').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(J => {
     for (const n in J.sets){ va.vel[n] = loadQuiet([VA.dir + n + '.png']); va.zone[n] = loadQuiet([VA.dir + 'zones/' + n + '.png']); }
     for (const n in J.items) va.item[n] = loadQuiet([VA.dir + VA.items[n.split('_')[0]] + n + '.png']);
+    for (const n of ['kalebas_dicht', 'kalebas_open']) for (let i = 1; i <= 3; i++) va.item[n + '_' + i] = loadQuiet([VA.dir + VA.items.kalebas + n + '_' + i + '.png']);   // de drie upgrades (kalTrap)
     va.data = J;
   }).catch(() => { console.warn('ontbreekt: vuur.json'); setTimeout(() => { va = null; }, 5000); }).finally(() => { laadJsonOpen--; });
 }
@@ -30698,7 +30706,7 @@ function vaOutfitVan(p){ const L = VUUR_OUTFIT.lijst; return L.find(o => o.id ==
 function vaVan(im){
   if (typeof im !== 'string' || !im.startsWith('vuur|') || !va || !va.data || !vaBinnen()) return null;
   const [, set, n, z] = im.split('|'), f = +n, S = Object.hasOwn(va.data.sets, set) && va.data.sets[set];
-  return S && S.b[f] ? { set, f, e: S.b[f], zwaar: z === 'z' || z === 'w' ? z : '' } : null;   // zwaar: welke fakkel (vaFakkelNu)
+  return S && S.b[f] ? { set, f, e: S.b[f], zwaar: /^[zw]?[1-3]?$/.test(z || '') ? z || '' : '' } : null;   // zwaar: welke fakkel en kalebas (vaSpulNu)
 }
 function vaVorm(set, f){ const c = va.vorm.get(set + f); return c ? vaVul(c) : vaDoek(set, f); }   // voor de schaduw: welke outfit maakt niet uit, dus een beeld voor allemaal
 // achter het laadscherm: de beelden van een vuurspuwer in het team in zijn outfit, en hun schaduw, een per taak
@@ -30706,7 +30714,7 @@ function vaAnderWarm(kleur, O){
   if (!mpCoopAan() || !mpVuurIemand() || !va || !va.data || !vaBinnen()) return [];
   const L = [];
   for (const p of pvp.spelers) if (p !== pvp.mij && mpVuurVan(p)) for (const n in va.data.sets) va.data.sets[n].b.forEach((_, f) => L.push(() => {
-    vaDoek(n, f, vaOutfitVan(p), false); const v = vaVorm(n, f); amirSilhouet(v, kleur, O.vaag, O.dik); amirSilhouet(v, kleur);
+    vaDoek(n, f, vaOutfitVan(p), ''); const v = vaVorm(n, f); amirSilhouet(v, kleur, O.vaag, O.dik); amirSilhouet(v, kleur);
   }));
   return L;
 }
@@ -30759,9 +30767,9 @@ function vaZwaarItem(naam, soort = 'zwaar'){
 }
 // na de koop: de beelden met de zware of de witte fakkel alvast maken, een paar per keer, zodat het gevecht erna niet hapert
 function vaZwaarWarm(){
-  const soort = vaFakkelNu(); if (!soort || !va || !va.data || !vaBinnen()) return;
+  const soort = vaSpulNu(); if (!soort || !va || !va.data || !vaBinnen()) return;
   const A = []; for (const n in va.data.sets) va.data.sets[n].b.forEach((_, f) => A.push([n, f]));
-  const stap = () => { if (!va || vaFakkelNu() !== soort) return; for (const [n, f] of A.splice(0, 3)) vaDoek(n, f); if (A.length) setTimeout(stap, 40); };
+  const stap = () => { if (!va || vaSpulNu() !== soort) return; for (const [n, f] of A.splice(0, 3)) vaDoek(n, f); if (A.length) setTimeout(stap, 40); else setTimeout(() => { if (va) vaRuim(); }, 2500); };
   setTimeout(stap, 40);
 }
 // Zijn doek is voor driekwart leeg, en ruim 300 volle doeken hielden 200 MB vast. Daarom bewaren we elk beeld bijgesneden (c._u), en
@@ -30784,19 +30792,33 @@ function vaKader(e){                               // het vak waar de lagen van 
     for (const x of [-gx, I.w - gx]) for (const y of [-gy, I.h - gy]){ X.push(p[0] + x * co - y * si); Y.push(p[1] + x * si + y * co); }
   };
   if (e.f){ const I = J.items['fakkel_' + e.f[3]]; ding(e.f, I, I.g[0], I.g[1]); }
-  if (e.k){ const I = J.items[e.k[3] ? 'kalebas_open' : 'kalebas_dicht']; ding(e.k, I, (e.k[5] - I.o[0]) * I.s, (e.k[6] - I.o[1]) * I.s); }
+  if (e.k){ const I = J.items[e.k[3] ? 'kalebas_open' : 'kalebas_dicht'], b = I.w * (KAL.buik - 1) / 2, gx = (e.k[5] - I.o[0]) * I.s, gy = (e.k[6] - I.o[1]) * I.s; ding(e.k, I, gx + b, gy); ding(e.k, I, gx - b, gy); }   // b: de dikkere buik (kalTrap)
   return [Math.max(0, Math.min(...X) - 2), Math.max(0, Math.min(...Y) - 2), Math.min(J.W, Math.max(...X) + 2), Math.min(J.H, Math.max(...Y) + 2)];
 }
+// elke fakkel en elke kalebas geeft zijn eigen set van zo'n 300 beelden (va.soort: wanneer voor het laatst gebruikt). Wat niemand meer
+// draagt gaat weg zodra er een nieuwe bij komt en als de nieuwe klaar is (vaZwaarWarm), anders groeit het geheugen met elke upgrade. Een beeld dat toch nog nodig is komt vanzelf terug
+function vaRuim(){
+  for (const [s, t] of va.soort){
+    const [kl, z] = s.split('|'); if (!z || Math.abs(vsKlok - t) < 1.5) continue;
+    va.soort.delete(s); for (const id of va.doek.keys()){ const d = id.split('|'); if (d[0] === kl && d[2] === z) va.doek.delete(id); }
+  }
+}
 // een beeld samengesteld: de lagen op volgorde, een keer gemaakt en bewaard. De vlam niet: die beweegt (vaVlamTeken)
-function vaDoek(set, f, kl = vaOutfitNu(), zwaar = vaFakkelNu()){   // zwaar: 'z' met de zware fakkel, 'w' met de witte (Ilúvatar), leeg de gewone; van een teamgenoot staat dat in zijn stand (vaVan)
-  const id = kl.id + '|' + set + f + (zwaar ? '|' + zwaar : ''); let c = va.doek.get(id);
+// spul: 'z' met de zware fakkel, 'w' met de witte (Ilúvatar), en 1 tot 3 voor de kalebas (kalTrap), leeg de gewone; van een teamgenoot staat dat in zijn stand (vaVan)
+function vaSpulNu(){ return vaFakkelNu() + (kalTrap() || ''); }
+function vaDoek(set, f, kl = vaOutfitNu(), spul = vaSpulNu()){
+  const zwaar = va.data.sets[set].b[f].k ? spul : spul.replace(/\d/, ''), trap = +zwaar.slice(-1) || 0, fak = zwaar.replace(/\d/, '');   // zonder kalebas in beeld maakt zijn stap niet uit
+  const id = kl.id + '|' + set + f + (zwaar ? '|' + zwaar : ''), soort = kl.id + '|' + zwaar; let c = va.doek.get(id);
+  if (!va.soort.has(soort)) vaRuim();              // een nieuwe upgrade: de beelden van een vorige weg
+  va.soort.set(soort, vsKlok);
   if (c) return vaVul(c);
   const J = va.data, S = J.sets[set], e = S.b[f], vel = va.vel[set], q = vel.naturalWidth / S.w;
   const [x0, y0, x1, y1] = vaKader(e).map((n, i) => i < 2 ? Math.floor(n * VA_K) : Math.ceil(n * VA_K)), u = document.createElement('canvas');
   u.width = x1 - x0; u.height = y1 - y0;
   const g = u.getContext('2d'); g.imageSmoothingQuality = 'high'; g.setTransform(VA_K, 0, 0, VA_K, -x0, -y0);
   const lijf = v => kl.zones ? g.drawImage(vaKleur(set, v, kl), v[4], v[5]) : g.drawImage(vel, v[0] * q, v[1] * q, v[2] * q, v[3] * q, v[4], v[5], v[2], v[3]);
-  const ding = (naam, p, gx, gy) => { const I = J.items[naam]; g.save(); g.translate(p[0], p[1]); g.rotate(p[2] * Math.PI / 180); g.drawImage(zwaar && naam.startsWith('fakkel_') ? vaZwaarItem(naam, zwaar === 'w' ? 'wit' : 'zwaar') : va.item[naam], -gx, -gy, I.w, I.h); g.restore(); };
+  const ding = (naam, p, gx, gy) => { const I = J.items[naam]; g.save(); g.translate(p[0], p[1]); g.rotate(p[2] * Math.PI / 180); const kb = trap && naam.startsWith('kalebas_'), b = kb ? KAL.buik : 1;
+    g.drawImage(fak && naam.startsWith('fakkel_') ? vaZwaarItem(naam, fak === 'w' ? 'wit' : 'zwaar') : va.item[kb ? naam + '_' + trap : naam], -gx - I.w * (b - 1) / 2, -gy, I.w * b, I.h); g.restore(); };
   const fakkel = () => { const n = 'fakkel_' + e.f[3], I = J.items[n]; ding(n, e.f, I.g[0], I.g[1]); };
   const kalebas = () => { const n = e.k[3] ? 'kalebas_open' : 'kalebas_dicht', I = J.items[n]; ding(n, e.k, (e.k[5] - I.o[0]) * I.s, (e.k[6] - I.o[1]) * I.s); };
   if (e.k && e.k[4]) kalebas(); if (e.f && e.f[4]) fakkel();
@@ -43330,7 +43352,7 @@ function waterWeerKleur(){
   waterStormT = t;
   for (const k in WATER_BASIS) WATER.palet[k] = waterMeng(WATER_BASIS[k], Ww.storm[k] || WATER_BASIS[k], t);
 }
-function waterenLijst(){ const L = (level && Array.isArray(level.wateren)) ? level.wateren : []; return kalBron.length && kalAan() ? L.concat(kalBron) : L; }   // en de fonteintjes van de Dew Gourd (KAL)
+function waterenLijst(){ const L = (level && Array.isArray(level.wateren)) ? level.wateren : []; return kalBron.length && mpCoopAan() ? L.concat(kalBron) : L; }   // en de fonteintjes van de Dew Gourd (KAL)
 let waterKlok = 0;                                  // speltijd, zodat het water in de pauze stilstaat
 function waterRgb(c, a){ return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + (a === undefined ? 1 : a) + ')'; }
 function waterMeng(a, b, t){ return [0, 1, 2].map(i => Math.round(a[i] + (b[i] - a[i]) * t)); }
@@ -51538,6 +51560,7 @@ function wkkBeeldSrc(q){
   if (q.k === 'geef') return 'design/winkel_ui/munt.png';
   if (q.k === 'tas') return tasBeeld();                        // de volgende tas (TASSEN)
   const f = MPC_IKOON_IMG[q.k];
+  if (q.k === 'vuurdrank' && kalTrap()) return 'items/winkel/vuurdrank_' + kalTrap() + '.png';   // bijvullen: de kalebas die je hebt
   return 'items/winkel/' + (typeof f === 'string' ? f : q.k) + '.png';
 }
 // van canvas naar scherm (CSS-pixels), voor de muis: het canvas staat in de wereldtransformatie van het moment
@@ -88963,7 +88986,7 @@ function loop(now){
     if (rolDoelen.length) rolDoelTeken(groundY, scale, cx);   // de oefendoelen van de rol-worp
     // Alles wat je kunt oprapen, na AL het decor waar Amir voor langs loopt en voor Amir zelf. Nieuw decor achter Amir
     // hoort boven deze regel, anders verdwijnt een vondst erachter (tools/docscheck.py let erop)
-    if (kalBron.length && kalAan()) waterFonteinTeken(groundY, scale, cx, false, true);   // KAL
+    if (kalBron.length && mpCoopAan()) waterFonteinTeken(groundY, scale, cx, false, true);   // KAL
     vondstenTeken(groundY, scale, cx);
 
     zichtTeken(groundY, scale, cx);               // sandbox: het zicht van de vijanden (Toon zicht)
@@ -106153,7 +106176,7 @@ function mpTkPortret(cv, p, broek){
   if (mpVuurVan(p) && va && va.data && vaBinnen()){   // de vuurspuwer: uit zijn eigen beelden
     const g = cv.getContext('2d'), [x, y, w] = MP_TK.kopVuur;
     g.clearRect(0, 0, cv.width, cv.height); g.save(); g.translate(cv.width, 0); g.scale(-1, 1);
-    g.drawImage(vaDoek('rust', 0, vaOutfitVan(p), false), x * VA_K, y * VA_K, w * VA_K, w * VA_K, 0, 0, cv.width, cv.height); g.restore();
+    g.drawImage(vaDoek('rust', 0, vaOutfitVan(p), ''), x * VA_K, y * VA_K, w * VA_K, w * VA_K, 0, 0, cv.width, cv.height); g.restore();
     return true;
   }
   const stok = pvp.wapen[p] === 'stok' && typeof stokBank !== 'undefined' && stokBank && imgReady(stokBank.staan[0]);
@@ -106224,7 +106247,7 @@ function mpVuurTeken(g, cv, now, kl = vaOutfitNu(), spiegel = false){   // kl en
   const J = va.data, S = J.sets.rust, f = vaFrame(S, now / 1000), e = S.b[f], k = cv.height / 310;
   g.save(); if (spiegel){ g.translate(cv.width, 0); g.scale(-1, 1); }
   g.translate(cv.width / 2 - 224 * k, cv.height - 352 * k); g.scale(k, k);   // 224 en 350: het anker en de grond van zijn doek
-  g.drawImage(vaDoek('rust', f, kl, false), 0, 0, J.W, J.H);
+  g.drawImage(vaDoek('rust', f, kl, ''), 0, 0, J.W, J.H);
   if (e.f && vfKan('vlam')){ const [x, y] = vlKopVan(e); vlVlamTeken(x, y, 1.1, { set: 'rust', hk: 0, lang: 1.05 }, g, now / 1000); }   // dezelfde vlam als in het spel, met het vuur klaar
   g.restore();
 }
@@ -106982,7 +107005,7 @@ function pvpStap(rdt){
     pvp.zendT = Math.max(0, pvp.zendT + 1 / (pvpRelay() ? PVP_RELAY.hz : PVP.hz));   // doorlopen, niet terugzetten: zo haalt een host op 25 fps toch 20 Hz (anders eens per twee beelden)
     const j = jav && jav.state !== 'weg' ? { x: Math.round(jav.x), h: Math.round(jav.h), sa: +jav.sa.toFixed(3), dir: jav.dir, st: jav.state, t: +(jav.t || 0).toFixed(2), b: jav.blauw || 0, n: pvp.jn } : null;
     pvpZendSnel(Object.assign({ t: 's', q: ++pvp.qs, tm: +pvpNu().toFixed(3), ak: pvp.coop && !pvp.host && pvp.nets[0] ? pvp.nets[0].v.q : undefined, x: Math.round(playerX()), h: Math.round(ph), f: facing, hu: +hurt.toFixed(2),
-      sf: atkFrame, ss: atkStok || undefined, sl: steekLive() && !atkMes ? 1 : 0, sn: pvp.sn, sw: swFrame, wn: pvp.wn, j, l: lives, d: dead ? 1 : 0, rz: pvp.coop && reviveZelfKan() ? 1 : undefined, zc: pvp.coop && zhCarry > 0 ? zhCarry : undefined, bc: pvp.coop && bnCarry > 0 ? bnCarry : undefined,
+      sf: atkFrame, ss: atkStok || undefined, sl: steekLive() && !atkMes ? 1 : 0, sn: pvp.sn, sw: swFrame, wn: pvp.wn, j, l: lives, d: dead ? 1 : 0, rz: pvp.coop && reviveZelfKan() ? 1 : undefined, zc: pvp.coop && zhCarry > 0 ? zhCarry : undefined, kb: pvp.coop && kalEigen.length ? kalEigen : undefined, bc: pvp.coop && bnCarry > 0 ? bnCarry : undefined,
       iv: invuln > 0 ? 1 : 0, bk: pvp.coop && stokBlokOp() ? 1 : undefined, du: +duckT.toFixed(2), ds: +duckShare.toFixed(2), ...mkSpeerZend(), ...amuletZend(),
       bl: pvpBlindT > 0 ? 1 : undefined, kw: pvp.coop && kovuWakker ? 1 : undefined, kv: pvp.coop && kovuWakker ? Math.round(kovuVloer) : undefined, lm: pvp.levens || undefined, lk: losseStokken.length ? losseStokken.map(k => [Math.round(k.x), Math.round(k.h), k.f, +k.rot.toFixed(2), k.los || '']) : undefined, ...pvpSperenZend() }, pvp.mijn));   // lk: mijn stokken op de grond (ONTW)   // het Duel: blind van het stof; lm: mijn maximum aan levens (Extra life uit de winkel), ook in Co-op, anders tekent de ander mij met zijn eigen maximum   // iv, du en ds: de stand voor de vijanden van Co-op (mpcGastStand)
   }
@@ -109616,6 +109639,7 @@ function mpCoopStap(rdt, dt){
   if (C.winkelStraks){ C.winkelStraks = false; if (!C.inWinkel) mpcWinkelIn(C.winkelGeheim, C.winkelKiv); }   // de host stuurde ons naar de winkel terwijl we laadden
   if (pvp.host && !C.allenKlaar){ C.allenKlaar = true; if (C.ep) mpcBanner(mpEpLijst()[C.ep.i].name.replace(MPC_EP.naamKop, 'Level ' + (C.ep.i + 1) + ': '), 2.5); else pvpBanner(''); }
   C.t += dt;
+  kalBronStap(dt);                                  // de fonteintjes van de Dew Gourd, de mijne en die van het team (KAL)
   tasHebStap(rdt);                                  // het Hunter's Pack: de host weet wie het al heeft (TASDROP)
   wardLaadStap(rdt);                                // het amulet dat ik laad: de host trekt die soort vaker (mpcRonde)
   mpcDeurStap(dt);
@@ -111744,11 +111768,11 @@ function mpcWinkelKoop(q, aan, vast, lading){
     tekst = 'Bought: Shield Piercer (' + K.piercer + '). It replaces one of your plain spears. Press Z to swap it into your hand against a shield bandit.';
   }
   else if (q.vul){ kal.n = kalMax(); tlogEffect('kalVul'); balkHud && balkHud(); tekst = 'Your calabash is full: ' + kal.n + ' sips.'; }   // KAL
-  else if (q.k === 'kalgroot'){ K.kalgroot = true; kal.n = kalMax(); balkHud && balkHud(); }
-  else if (q.k === 'dauw'){ K.dauw = true; tekst = 'Dew Gourd in your bag. Press I and put it in a quick slot (1, 2 or 3).'; }
+  else if (q.k === 'kalgroot'){ K.kalgroot = true; kal.n = kalMax(); balkHud && balkHud(); vaZwaarWarm(); }
+  else if (q.k === 'dauw'){ K.dauw = true; vaZwaarWarm(); tekst = 'Dew Gourd in your bag. Press I and put it in a quick slot (1, 2 or 3).'; }
   else if (q.stand) wardZet(q.stand);                   // een amulet terugkopen, met zijn stand
   else if (q.k === 'geef'){ pvpZendAan(aan, { t: 'geef', n: MPC.geef }); mpcMuntAnder(aan, MPC.geef); tekst = 'You gave ' + (pvp.spelers.length > 2 ? mpSpelerNoem(aan, true) : 'your teammate') + ' ' + MPC.geef + ' gold.'; }
-  else { K[q.k] = true; if (q.k === 'stootbeide') vsBeideVers(); if (q.k === 'zwarefakkel' || q.k === 'iluvatar') vaZwaarWarm(); if (q.k === 'slot'){ RUG_MAX++; setSpearLabel(); } if (STOK.skins[q.k]) stokSkinLaad(q.k); if (q.k === 'ardhi' || q.k === 'ardhiroots') ardhiLaad(); }
+  else { K[q.k] = true; if (q.k === 'stootbeide') vsBeideVers(); if (q.k === 'zwarefakkel' || q.k === 'iluvatar' || q.k === 'kalpunt') vaZwaarWarm(); if (q.k === 'slot'){ RUG_MAX++; setSpearLabel(); } if (STOK.skins[q.k]) stokSkinLaad(q.k); if (q.k === 'ardhi' || q.k === 'ardhiroots') ardhiLaad(); }
   // Undo: alleen de laatste aankoop, bij deze marktman (weg bij de deur uit, mpcWinkelUit), zolang hij onaangeroerd is
   mpcLaatste = q.k === 'geef' ? null : { q, prijs, na: mpcUndoStand(), kal: kalWas, tas: q.k === 'kalebas' && (mpcKalebasTas() || vast != null) };   // tas: de kalebas ging in je tas, niet in je levens
   playHppotionPickupSound();
@@ -112338,6 +112362,7 @@ function mpcBeeld(q, aan){
     case 'zilverhart': return '<span class="zhbeeld"><img src="items/zilverhart/hart.png" alt=""><img class="zhmed" src="items/zilverhart/leeuw_medaillon.png" alt=""></span>';   // Silver Pride: het leeuwenmedaillon linksboven
   }
   const f = MPC_IKOON_IMG[q.k];
+  if (q.k === 'vuurdrank' && kalTrap()) return '<img src="items/winkel/vuurdrank_' + kalTrap() + '.png" alt="">';   // KAL
   return f ? '<img src="items/winkel/' + (f === 1 ? q.k : f) + '.png" alt="">' : '';
 }
 // You carry, in het zijpaneel: je speren (hand en rug, zoals in de inventory) en wat er in je tas zit

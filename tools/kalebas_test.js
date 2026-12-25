@@ -73,6 +73,19 @@ const srv = http.createServer((q, r) => {
       P.fase('wacht', 4); kal.n = 0; await P.klok(1); u.weer = kalBron.length > 0 || kalWaterMag(); P.fase('golf', 5); await P.klok(1); u.ronde = kalBron.length; vsLading = 0; kal.n = 2; await P.slok(); u.inRonde = kal.n; return u; });
     meld(W1.bij && W1.al && W1.n === 4 && W1.dan[0] && W1.dan[1] === 3 && W1.dan[2] >= 1 && W1.weg === 0, kaart + ': C bij het water geeft 3 slokken, een keer; daarna drinkt C weer gewoon', W1); meld(W1.weer && W1.ronde === 0 && W1.inRonde === 1, kaart + ': de volgende pauze weer, en in de ronde weg', W1);
   }
+  // ---- het beeld: dezelfde kalebas, elke stap luxer, in zijn hand en op het bordje; de eigenschappen blijven staan ----
+  if (doe('beeld')){
+    await lobby('dye');
+    for (const [i, k] of ['', 'kalgroot', 'kalpunt', 'dauw'].entries()){
+      const b = await page.evaluate(async ([i, k]) => { if (!i) P.leeg(); P.fase('golf', 2); if (k){ pvp.coop.goud = 100; mpcWinkelKoop(Q(k)); } world = -1000; ph = terrainH(world); vsLading = 0; kal.n = 3; await P.klok(0.2);
+        const f = va.data.sets.slok.b.findIndex(b => b.k);
+        return { trap: kalTrap(), hand: vaDoek('slok', f)._vaNaam.split('|')[3] || '', winkel: /vuurdrank(_\d)?/.exec(wkkBeeldSrc(Q('vuurdrank')))[0], max: kalMax(), punten: vsPunMax(), lucht: kalDauwKlaar(), r: 0 }; }, [i, k]);
+      meld(b.trap === i && b.hand === (i ? String(i) : '') && b.winkel === (i ? 'vuurdrank_' + i : 'vuurdrank'), 'stap ' + i + ': zijn eigen kalebas in de hand en in de winkel', b);
+      meld(b.max === (i > 0 ? 8 : 5) && b.punten === (i > 1 ? 3 : 2) && b.lucht === (i > 2), 'stap ' + i + ': wat hij al kon blijft', b); 
+      if (shots){ await page.evaluate(() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'c', bubbles: true }))); await page.waitForFunction(() => vsDrinkT > 0.4, null, { timeout: 5000 }); await foto('hand_' + i); await page.evaluate(() => window.dispatchEvent(new KeyboardEvent('keyup', { key: 'c', bubbles: true }))); await page.waitForTimeout(900); await foto('riem_' + i); }
+    }
+    meld(await page.waitForFunction(() => [...va.soort.keys()].filter(k => !k.endsWith('|')).length === 1, null, { timeout: 40000 }).then(() => true, () => false), 'de beelden van de vorige stappen zijn opgeruimd');
+  }
   if (doe('kamer')){
     await lobby('dye'); await page.evaluate(() => { P.leeg(); const C = pvp.coop; for (const l of MPC_LIJSTEN) l.l().length = 0; C.goud = 160; kal.n = 1; mpcWinkelIn(false); }); await page.waitForFunction(() => pvp.coop.inWinkel && winkelKlaar(), null, { timeout: 60000 }); await page.waitForTimeout(3500);
     await page.evaluate(() => { world = MPC_WINKEL_KAMER.toonbank + 40; onGround = true; jump = null; winkelUIOpen(); }); await page.waitForFunction(() => wkkAan(), null, { timeout: 30000 }); await page.waitForTimeout(1200);

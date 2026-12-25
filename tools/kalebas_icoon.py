@@ -1,10 +1,72 @@
-"""De winkelplaatjes van de kalebas van Torch (items/winkel/vuurdrank, kalgroot, kalpunt, dauw), uit zijn eigen kalebas en vlam (karakters/amir/vuur/items).
+"""De kalebas van Torch en zijn drie upgrades: dezelfde kalebas, elke stap een andere kleur en luxer (KAL).
+Maakt uit kalebas_dicht en kalebas_open (karakters/amir/vuur/items) per stap de beelden in zijn hand (kalebas_dicht_1..3 en kalebas_open_1..3,
+met een dikkere buik) en de winkelplaatjes (items/winkel: vuurdrank en vuurdrank_1..3 voor het bijvullen, kalgroot, kalpunt, dauw).
 python3 tools/kalebas_icoon.py      Daarna: python3 tools/gen-offline-manifest.py"""
-from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
-import os
+from PIL import Image, ImageDraw, ImageFilter
+import math, os
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); B = os.path.join(R, 'karakters/amir/vuur/items')
-dicht, open_, vlam = (Image.open(os.path.join(B, n + '.png')).convert('RGBA') for n in ('kalebas_dicht', 'kalebas_open', 'vlam_0'))
-S = 4
+lees = lambda n: Image.open(os.path.join(B, n + '.png')).convert('RGBA')
+S, BREED = 4, 171                                   # BREED: het doek van stap 1 tot 3; KAL.buik in index.html is BREED / 143
+MIN = 46                                            # zoveel hoger is de dichte (de stop), dus zoveel schuift de open versie op
+
+# per stap: de kleur van de huid (donker, midden, licht), van de ingekerfde lijnen (en of ze gloeien) en van het metaal en de steen
+STAP = [
+    dict(huid=((58, 14, 12), (150, 44, 30), (226, 110, 74)), lijn=(246, 214, 150), gloed=0, metaal=((92, 44, 18), (206, 120, 58), (255, 206, 150)), steen=None),
+    dict(huid=((16, 12, 14), (56, 44, 46), (128, 104, 98)), lijn=(255, 140, 30), gloed=1, metaal=((96, 58, 12), (222, 158, 48), (255, 236, 160)), steen=((255, 120, 20), (120, 20, 6))),
+    dict(huid=((8, 26, 56), (24, 88, 140), (112, 190, 224)), lijn=(196, 244, 255), gloed=1, metaal=((120, 92, 34), (240, 204, 96), (255, 250, 214)), steen=((150, 230, 255), (24, 84, 140)), ringen=((72, 4, 2), (219, 5, 10), (124, 6, 3))),
+]
+
+
+def tint(k, u):
+    a, b, t = (k[0], k[1], u * 2) if u < .5 else (k[1], k[2], u * 2 - 1)
+    return [a[i] + (b[i] - a[i]) * t for i in range(3)]
+
+
+def buik(im, dy):
+    """dezelfde hals, een bredere buik: elke rij apart opgerekt"""
+    uit = Image.new('RGBA', (BREED, im.height)); f = BREED / 143
+    for y in range(im.height):
+        t = max(0, min(1, (y + dy - 125) / 60)); t = t * t * (3 - 2 * t); w = round(143 * (1 + (f - 1) * t))
+        uit.paste(im.crop((0, y, 143, y + 1)).resize((w, 1), Image.BICUBIC), ((BREED - w) // 2, y))
+    return uit
+
+
+def luxe(im, s, dy):
+    im = buik(im, dy); p = im.load(); W, H = im.size
+    grijs = im.convert('L'); zacht = grijs.filter(ImageFilter.GaussianBlur(9)); g, z = grijs.load(), zacht.load()
+    gloed = Image.new('RGBA', im.size); gp = gloed.load()
+    for y in range(H):
+        Y = y + dy                                  # de hoogte in het dichte plaatje: stop tot 46, kralen rond 105, de band van 180 tot 260
+        for x in range(W):
+            r, gr, b, a = p[x, y]
+            if a < 8: continue
+            u = min(1, g[x, y] / 150)
+            if 98 < Y < 114: continue               # de kralen blijven
+            K = tint(s['huid'] if Y >= 46 else s['metaal'], u)
+            rand = x < 6 or x > W - 7 or min(p[x - 6, y][3], p[x + 6, y][3]) < 200
+            if 176 < Y < 268 and not rand:
+                lijn = max(0, min(1, (z[x, y] - g[x, y] - 3) / 14)); K = [K[i] + (s['lijn'][i] - K[i]) * lijn for i in range(3)]
+                if s['gloed'] and lijn > .5: gp[x, y] = (*s['lijn'], 150)
+            p[x, y] = (*[round(v) for v in K], a)
+    if s['gloed']:
+        g2 = gloed.filter(ImageFilter.GaussianBlur(3)); m = im.getchannel('A'); im = Image.alpha_composite(im, g2); im.putalpha(m)
+    # metalen ringen, gebogen om de vorm: een om de hals en twee om de buik
+    o = Image.new('RGBA', (W * S, H * S)); d = ImageDraw.Draw(o); A = im.getchannel('A').load()
+    for Y, dik, bol in s.get('ringen', ()) + ((56, 7, 2), (172, 6, 9), (268, 6, 9)):
+        y = Y - dy; rij = [x for x in range(W) if A[x, y] > 128]
+        if not rij: continue
+        l, r = rij[0], rij[-1]; mid, h = (l + r) / 2, (r - l) / 2
+        for i in range((r - l) * S):
+            x = l + i / S; q = (x - mid) / h; yy = y + bol * math.sqrt(max(0, 1 - q * q)) - bol * .5
+            licht = max(0, min(1, .62 - .55 * abs(q + .3) + .12 * math.sin(x * .9)))
+            d.line([(x * S, (yy - dik / 2) * S), (x * S, (yy + dik / 2) * S)], fill=(28, 14, 8, 255), width=1)
+            d.line([(x * S, (yy - dik / 2 + 1.2) * S), (x * S, (yy + dik / 2 - 1.2) * S)], fill=(*[round(v) for v in tint(s['metaal'], licht)], 255), width=1)
+    if s['steen']:                                  # een steen op de bovenste ring
+        cx, cy = W / 2, 178 - dy
+        for rr, kl in ((13, (28, 14, 8)), (11.5, s['metaal'][1]), (8.5, s['steen'][1]), (7, s['steen'][0])): d.ellipse([(cx - rr) * S, (cy - rr) * S, (cx + rr) * S, (cy + rr) * S], fill=(*kl, 255))
+        d.ellipse([(cx - 4) * S, (cy - 5) * S, (cx) * S, (cy - 1) * S], fill=(255, 255, 255, 225))
+    ring = o.resize(im.size, Image.LANCZOS); m = im.getchannel('A'); im = Image.alpha_composite(im, ring); im.putalpha(m)
+    return im
 
 
 def druppel(d, x, y, r, vul, rand):
@@ -13,11 +75,8 @@ def druppel(d, x, y, r, vul, rand):
     d.ellipse([(x + .1 * r) * S, (y - .5 * r) * S, (x + .5 * r) * S, (y - .1 * r) * S], fill=(255, 255, 255, 210))
 
 
-def maak(naam, kal, schaal=1, plek=(0, 0), hoek=0, druppels=(), kleur=None, erbij=None):
-    c = Image.new('RGBA', (300, 340)); k = kal.resize((round(kal.width * schaal), round(kal.height * schaal)), Image.LANCZOS)
-    if hoek: k = k.rotate(hoek, Image.BICUBIC, expand=True)
-    c.alpha_composite(k, (round(150 - k.width / 2 + plek[0]), round(325 - k.height + plek[1])))
-    if erbij: c.alpha_composite(erbij[0], erbij[1])
+def icoon(naam, kal, druppels=(), kleur=None):
+    c = Image.new('RGBA', (300, 340)); c.alpha_composite(kal, (round(150 - kal.width / 2 - 10 * bool(druppels)), 325 - kal.height))
     if druppels:
         o = Image.new('RGBA', (c.width * S, c.height * S)); d = ImageDraw.Draw(o)
         for x, y, r in druppels: druppel(d, x, y, r, *kleur)
@@ -27,10 +86,11 @@ def maak(naam, kal, schaal=1, plek=(0, 0), hoek=0, druppels=(), kleur=None, erbi
 
 
 AMBER, WATER = ((233, 150, 40, 255), (92, 44, 10, 255)), ((150, 214, 240, 255), (38, 84, 116, 255))
-koel = Image.merge('RGBA', (*[b.point(lambda v, k=k: min(255, round(v * k))) for b, k in zip(dicht.split()[:3], (.72, .98, 1.3))], dicht.split()[3]))
-maak('vuurdrank', open_, 1.05, (-10, 0), 0, [(196, 62, 22), (232, 118, 15)], AMBER)
-klein = dicht.resize((86, 180), Image.LANCZOS)
-maak('kalgroot', dicht.resize((205, 312), Image.LANCZOS), 1)
-v = vlam.resize((104, 166), Image.LANCZOS)
-maak('kalpunt', dicht, 1, (-38, 0), 6, erbij=(v, (168, 160)))
-maak('dauw', koel, 1, (0, 0), 0, [(62, 96, 17), (240, 70, 20), (254, 170, 14), (46, 210, 12)], WATER)
+VUL = [(200, 62, 22), (238, 118, 15)]
+dicht, open_ = lees('kalebas_dicht'), lees('kalebas_open')
+icoon('vuurdrank', open_, VUL, AMBER)
+for i, s in enumerate(STAP, 1):
+    k, o = luxe(dicht, s, 0), luxe(open_, s, MIN)
+    k.save(os.path.join(B, f'kalebas_dicht_{i}.png'), optimize=True); o.save(os.path.join(B, f'kalebas_open_{i}.png'), optimize=True)
+    icoon(f'vuurdrank_{i}', o, VUL, AMBER)
+    icoon(('kalgroot', 'kalpunt', 'dauw')[i - 1], k, [(46, 96, 17), (236, 70, 20), (258, 150, 13)] if i == 3 else (), WATER)

@@ -372,16 +372,20 @@ blijft de oude slok met wachttijd. Een nieuw potje begint met een volle (`kalRes
 | `kalpunt` (strong brew) | 50 | een derde vuurpunt (`vsPunMax`) |
 | `dauw` (Dew Gourd) | 60 | hieronder |
 
-De upgrades gaan op volgorde (`na`) en zijn niet te verkopen. Undo zet terug wat er in zat (`mpcLaatste.kal`), tot je eruit dronk.
+Het is steeds dezelfde kalebas, die luxer wordt en alles houdt wat hij al kon. De upgrades gaan op volgorde (`na`) en zijn niet te verkopen. Undo zet terug wat er in zat (`mpcLaatste.kal`), tot je eruit dronk.
 
 **Dew Gourd**: in de tas zonder plek te kosten (`isl_dauw`), je zet hem zelf in itemvakje 1, 2 of 3. Een keer per ronde 2 slokken (`kalDauw`), en een keer per tussenronde 3 slokken met C bij
 water (`kalWaterBij`): een fontein, of de put in het dorp van The Raid (`putDeksel`). Nooit verder dan 5: vol krijg je hem alleen bij Duka. Kan hij niet, dan zegt hij waarom en is hij niet
 verbruikt. Tussen de rondes komen er hooguit twee fonteintjes uit de grond (`kalBron`), op de plekken van de map het dichtst bij je (`dauw` in `MPC_KAARTEN`) en niet vlak bij ander water. Het zijn
-gewone wateren met `klein` en `rijs`, zonder botsing en alleen te zien voor de eigenaar; na het vullen of bij de ronde zakken ze weg. Een druppel (`kalTeken`) wijst het water aan.
+gewone wateren met `klein` en `rijs`, zonder botsing; na het vullen of bij de ronde zakken ze weg. Het hele team ziet ze, ook wie een ander wapen heeft: `kalEigen` gaat als `kb` mee in de stand, en ieder tekent alles (`kalBronStap` in `mpCoopStap`). Drinken kan alleen wie zelf de Dew Gourd heeft. Een druppel (`kalTeken`) wijst het water aan.
 
 Bij een winkelbezoek met alleen Kivuli is er geen Duka om te vullen: dan is de kalebas na afloop vol (`kalStap`), anders stond je zes rondes droog.
 
-Winkelplaatjes: `python3 tools/kalebas_icoon.py`. Proef: `node tools/kalebas_test.js` (`--deel regels|kamer|dye|ishmul|raid`, `--shots map`).
+**Het uiterlijk** (`kalTrap`, 0 tot 3): bruin, dan rood met ivoor en koper (Big belly, met een dikkere buik), zwart met gloeiend oranje, goud en een vuursteen (Strong brew), en blauw met goud en een
+waterblauwe steen (Dew Gourd). Aan zijn riem, bij het drinken en op het plaatje van bijvullen. Teamgenoten zien het ook: het cijfer staat achter de fakkel in `_vaNaam` (`vaSpulNu`, bijvoorbeeld
+`z3`). Elke stap is een eigen set van zo'n 300 beelden, `vaRuim` gooit de vorige weg.
+
+Beelden en winkelplaatjes: `python3 tools/kalebas_icoon.py`. Proef: `node tools/kalebas_test.js` (`--deel regels|beeld|kamer|dye|ishmul|raid`, `--shots map`), en samen `mptest.js --vuur gast --spelers 2 --deel kalebas`.
 
 **Te voelen**: zijn 5 slokken genoeg voor drie rondes, is de derde upgrade zijn 60 goud waard, en zie je de fonteintjes op tijd.
 
