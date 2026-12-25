@@ -43,3 +43,25 @@ te gaan, terwijl hij steeds op een zwaardere stand gespeeld werd.
 Let op: vergelijk alleen potjes op dezelfde kaart met hetzelfde startgoud en dezelfde **Shop after every** (`winkelNa` en `winkelEerst`,
 in de log sinds 25-12-2026; bij oudere potjes staat er een vraagteken). Met minder dan zo'n vijf
 potjes per kit zegt de mediaan weinig.
+
+## Het tabblad Gebruik in de Sheet
+
+Sinds 25-12-2026 staat het antwoord op "wat wordt gebruikt en wat niet" ook in de Sheet zelf, op het tabblad **Gebruik** (Survival en Co-op,
+per move, winkelding en item). Het rekent met formules uit de log en loopt vanzelf mee; het spel en het Apps Script weten er niets van. Tom
+kiest bovenaan de speler, de datum en de map, en schrijft in **Jouw reden** waarom iets zo is of wat ermee moet.
+
+- **% gekozen**: in hoeveel levens met dat wapen hij het had. **% gebruikt**: bij een move in hoeveel levens, bij een ding in hoeveel van de
+  levens dat hij het had. Een upgrade (Full Circle, Ground slam, Shoulder slam, Calabash) telt als gebruikt als hij die aanval deed.
+- **Signaal**: NOOIT gekozen, NOOIT gebruikt, weinig (onder 20% gebruikt, of in de winkel van Duka onder 5% gekozen), te weinig data (onder 10 levens).
+- **Niet gemeten**: wat vanzelf werkt (Bag, Extra life, Hardwood, Ardhi's Roots en Bloom, Lashproof, Heavy torch). En wat Kivuli en Shani
+  aanboden staat niet in de log: weinig gekozen kan daar ook weinig aangeboden zijn.
+- **Marked Prey en Open Wound**: `prooi`, `wond`, `prooiDubbel` en `wondOpen` telden tot deze wijziging alleen voor de host. Nu meldt de host ze aan de gast van wie
+  de treffer was (`tlogEffectVan`, bericht `te`; proef `tools/mptest.js --wondlog --tlog --spelers 2`). In de Sheet staan ze op niet gemeten (`-`) tot
+  dit live is; zet dan Meet op `e:prooi` en `e:wond`, en Telt vanaf op dat moment. Oude regels van gasten zeggen er niets over.
+- **Telt vanaf** (met de hand ingevuld): vanaf wanneer de log het telt; de levens ervoor doen niet mee. Voor de moves van Torch is dat 25-12-2026, 14:18.
+- Verborgen: het tabblad `Gebruik data` (haalt `extra` uit elkaar en laat dubbele regels weg) en de kolommen O tot en met R van Gebruik. Een revive
+  (Feathers, Silver Pride, Phoenix) telt ook uit het veld `terug`, want gaat hij vanzelf af, dan is er geen effect gemeld. Een enkele keer was dat
+  die van een teamgenoot met hetzelfde wapen.
+
+Een nieuw winkelding of een nieuwe move: kopieer een rij binnen de tabel en vul Onderdeel, Soort, Wapen, Telt vanaf, Code (de `k` uit `MPC_WINKEL`)
+en Meet in: `m:` move, `e:` effect, `r:` raakMet (met `*` erachter voor alles wat zo begint), `u:` upgrade op een move, `k` alleen kopen, `-` alleen bezit.

@@ -201,7 +201,7 @@ het bericht. Zie "In Survival en Co-op" in `notities/vuurspuwer.md`.
 - **De Pathfinder Spear (22-11-2026):** een speerartikel (`speer: true`, 40 goud, een per speerplek, `koop.pathfinder` telt hoeveel, `mpcWinkelHeb` is uitverkocht bij 1 + `RUG_MAX`), zie "de Pathfinder
   Spear" in `notities/speer.md`. Doorboren beslist de gast zelf (`pfDoorRaak` in `mpcHitDoor`: zijn speer vliegt bij hem
   verder); in `mh` gaan dan `pf` (Marked Prey: `mpcTrefferVanGast` zet `prooiGast`, `prooiRaak` stuurt `{t: 'prooi', a, id}`
-  naar de anderen), `wd` (Open Wound: `wondGast`, de host laat hem bloeden en stuurt de spat als `wondDrup`) en `wp` (het
+  naar de anderen), `wd` (Open Wound: `wondGast`, de host laat hem bloeden en stuurt de spat als `wondDrup`; beide effecten gaan met `te` terug naar de gast, voor zijn tester-log) en `wp` (het
   was een worp: `worpGast`, die scheurt geen wond open). De upgrades `pfmerk`, `pfwond` en `pfzweep` (14-12-2026) staan in het doek
   van de Pathfinder (`eis`).
 - **Het zijpaneel van de winkel (22-11-2026):** een klik op een artikel kiest het (`mpcKeus`, een gouden rand) en het paneel
