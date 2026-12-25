@@ -5,6 +5,8 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 25-12-2026 | Duwt Torch een vijand met de schouder in het grondvuur, dan laait het op: een tik van 0,25 extra, een keer per stoot (`VS.bash.laai`) | Tom wil hem net iets sterker als hij vijanden in het vuur houdt, en koos dit uit drie voorstellen van Claude | notities/vuurspuwer-kit.md |
+| 25-12-2026 | Ilúvatar torch: 1 op 12 kills in plaats van 1 op 15 | Tom wil de kans iets hoger; het getal is een voorstel van Claude, akkoord van Tom | notities/vuurspuwer-kit.md |
 | 25-12-2026 | De gewone Shoulder slam van Torch neemt ook hooguit 4 vijanden mee (`VS.bash.aantal`), 2 s verdoofd zoals eerst | De gratis stoot zette een dichte groep van zes stil, meer dan het gekochte Strong shoulders. Advies van Claude, akkoord van Tom | notities/vuurspuwer-kit.md |
 | 25-12-2026 | Er is een testronde per onderwerp, `tools/test.js`: tijdens het bouwen alleen de korte tests, de volledige ronde een keer aan het eind | Tom vond het testen na Mwenge 13 live veel te lang duren (47 minuten), deels door dubbel en na elkaar draaien | notities/tools.md |
 | 25-12-2026 | De klap van Heavy torch doet 1 in plaats van 0,5 op de twee vijanden ernaast | Advies van Claude uit de balansberekening, akkoord van Tom: Heavy was minder waard dan Ilúvatar gaat worden, en meer schade op een vijand helpt nauwelijks | notities/plan-torch.md |

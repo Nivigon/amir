@@ -24,6 +24,7 @@ kiest hij bijna nooit, hij vindt het te zwak.
 | Grondvuur even breed op opstapjes als op vlakke grond | live |
 | Chaser blijft op Ishmul in de lucht hangen en gaat niet dood | gerepareerd en live: een schouderstoot (of de duw of het mes) in zijn sprong haalde hem uit de sprongstaat, zie `notities/bandiet.md` |
 | Een druk op F geeft soms twee slagen, ook met het stuiterfilter van 50 ms | gemeld door Tom, oorzaak nog niet gevonden. Een proef drukte 30 keer precies een keer op F (stil, rennend, sprintend, voor en na een rol, na een sprong), en nog eens 20 keer met vijanden erbij: nooit twee slagen. Wel als F binnen een tik nog eens omlaag gaat, met net meer dan 50 ms ertussen. De log bewaart die tussentijden nu (`fToets`, `notities/testerlog.md`): na een paar potjes van Tom weten we of `VS.stuiter` hoger moet |
+| Het vuur laait op: wie je met de schouder in het vuur duwt krijgt een tik van 0,25 extra | gebouwd, nog niet door Tom gespeeld |
 | Balans van Heavy en Ilúvatar, met of zonder tussenfakkel | doorgerekend, zie "Balans" |
 
 ## Ilúvatar torch
@@ -44,8 +45,8 @@ kiest hij bijna nooit, hij vindt het te zwak.
 
 ## Balans (berekend met een simulatie en de tester-log, 25-12-2026; advies, tenzij er staat dat Tom besliste)
 
-- **Ilúvatar**: 7 kills in 15 s haalt niemand. Advies en nu de beginwaarde: 1 op 15 per kill, 20 s, 3 kills tot en met ronde 5, 4 tot en met ronde 10,
-  daarna 5. Te zwak of te sterk: draai eerst aan de kans (1 op 12, 1 op 20).
+- **Ilúvatar**: 7 kills in 15 s haalt niemand. Advies en de eerste waarde: 1 op 15 per kill (sinds 25-12-2026 1 op 12, Tom), 20 s, 3 kills tot en met ronde 5, 4 tot en met ronde 10,
+  daarna 5. Te zwak of te sterk: draai eerst aan de kans (1 op 10, 1 op 15).
 - **Heavy**: in de simulatie duidelijk minder waard dan Ilúvatar. De klap doet daarom 1 in plaats van 0,5 op de twee ernaast (akkoord van Tom, 25-12-2026). Meer schade op een vijand helpt nauwelijks.
   Een elite (5 levens) kost met Heavy nog evenveel slagen als met de gewone fakkel (4).
 - **Tom na het spelen (25-12-2026)**: Heavy voelt heerlijk, je maait je tegenstanders veel sneller weg. Dat was nog met 0,5 ernaast. De simulatie
