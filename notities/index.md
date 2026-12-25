@@ -324,6 +324,7 @@ uitleg (leeg betekent: de wegwijzer hiernaast is alles wat er is).
 | notities van de designer: rechtsboven een potloodje voor bugs en verbeterpunten, naar het tabblad Notities van de testers-Sheet, en in het hoofdmenu de teller Open notes | `NOTE`, `noteOpen`, `noteZend`, `noteTelVraag` | notities/designer-notities.md |
 | sprite sheets (proef): de gewone bandiet uit een vel per animatie in plaats van een PNG per frame, `banSheet: true` (Test 107) of de sandboxknop Sheet | `BAN_SHEET`, `banSheetSet`, `banBankSheet`, `tools/sheet_bak.py` | notities/sprite-sheets.md |
 | sandbox | de vrije testmodus |  |
+| de testronde: de tests van een onderwerp naast elkaar, kort tijdens het bouwen en volledig aan het eind | `tools/test.js`, `ONDERWERP`, `--snel`, `--alleen` | notities/tools.md |
 
 ## Losse notities
 

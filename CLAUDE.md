@@ -27,6 +27,7 @@ python3 -m http.server                 het spel wil van een webserver komen
 python3 tools/levelcheck.py            na elk nieuw of gewijzigd level; geen FOUT voor je commit
 node tools/makertest.js                na een wijziging aan de Maker
 node tools/rooktest.js                 na een grote wijziging: speelt elk testlevel even
+node tools/test.js torch --snel        de tests van een onderwerp naast elkaar: --snel tijdens het bouwen, zonder een keer aan het eind
 python3 tools/docscheck.py             voor elke commit: klopt de documentatie nog
 ```
 

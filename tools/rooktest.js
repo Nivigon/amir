@@ -7,6 +7,7 @@
 //   node tools/rooktest.js "Stad"            alleen de levels waarvan de naam dit bevat
 //   node tools/rooktest.js --duur 12         zoveel seconden per level (standaard 8)
 //   node tools/rooktest.js --reeks TEST_LEVELS,STAD_LEVELS
+//   node tools/rooktest.js --deel 1/3        een derde van de levels, om drie delen naast elkaar te draaien (zo doet tools/test.js het)
 //
 // Uitkomst: per level OK of FOUT met de meldingen, en onderaan een telling. Exitcode 1 bij een FOUT.
 
@@ -59,7 +60,8 @@ const RUIS = /fonts\.g|Failed to load resource|\.mp3|AudioContext|play\(\) reque
   await page.waitForTimeout(2000);
   const opstart = nu; nu = [];
 
-  const lijst = await page.evaluate(([reeksen, filter]) => {
+  const [deel, delen] = opt('--deel', '1/1').split('/').map(Number);
+  const lijst = (await page.evaluate(([reeksen, filter]) => {
     const uit = [];
     for (const r of reeksen){
       let l; try { l = eval(r); } catch (e){ continue; }
@@ -67,7 +69,7 @@ const RUIS = /fonts\.g|Failed to load resource|\.mp3|AudioContext|play\(\) reque
       l.forEach((d, i) => { if (d && d.name && d.name.toLowerCase().includes(filter.toLowerCase())) uit.push([r, i, d.name]); });
     }
     return uit;
-  }, [reeksen, filter]);
+  }, [reeksen, filter])).filter((_, i) => i % delen === deel - 1);
 
   if (opstart.length){ console.log('FOUT  bij het laden van de pagina'); for (const m of [...new Set(opstart)]) console.log('      ' + m.slice(0, 300)); }
   let fout = opstart.length ? 1 : 0;

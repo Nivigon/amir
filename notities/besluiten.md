@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 25-12-2026 | Er is een testronde per onderwerp, `tools/test.js`: tijdens het bouwen alleen de korte tests, de volledige ronde een keer aan het eind | Tom vond het testen na Mwenge 13 live veel te lang duren (47 minuten), deels door dubbel en na elkaar draaien | notities/tools.md |
 | 25-12-2026 | Torch in Survival en Co-op speelt de kit van Mwenge 13. De snellere stoot, 6,5 s vuur en de opgloeiende vuurblokjes zijn gratis; Strong shoulders, Both shoulders en Momentum koop je (40, 50, 60 in de volgorde waarin je koopt, alle drie te hebben, niet te verkopen). Vervangt Mwenge 10 daar | Tom wil de nieuwe kit live, met upgrades die je verdient zoals Ground slam bij de stokken | notities/vuurspuwer-kit.md |
 | 25-12-2026 | Strong shoulders neemt hooguit de 4 dichtstbijzijnde mee (`VS.bash.sterk.aantal`), ook in Mwenge 13 en de sandbox. Nog te sterk? Dan een tegelijk: vuur 5,5 s, verdoving 1,2 s, laden 10 s | Tom vond een hele groep in een stoot te sterk, en wil daarna stap voor stap kunnen bijstellen | notities/vuurspuwer-kit.md |
 | 25-12-2026 | Torch krijgt de Phoenix Seed: Silver Pride in vuur en goud, met dezelfde prijzen, regels en code, zonder leeuwenmedaillon, met Tau in goud en voorlopig hetzelfde geluid. De kleur hangt af van wie hem neerlegt | Tom wil ook voor Torch een revive-item; een tweede systeem ernaast is niet nodig | notities/multiplayer.md |
