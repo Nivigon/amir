@@ -90,6 +90,7 @@
 //                                        de ander ziet dezelfde frames, en het hart en de veren brengen ze terug
 //   node tools/mptest.js --amuletdragen --stokken gast --spelers 2   het amulet om de hals (AMU): eerst stuurt niemand iets
 //                                        mee en laadt niemand de maskers, dan zien de host en de gast elkaars amulet en zijn stand
+//   node tools/mptest.js --wondlog --tlog --spelers 2   Marked Prey en Open Wound van een gast tellen in zijn eigen tester-log
 //   node tools/mptest.js --bennu --spelers 2           de veren van de speerspeler, de bol als schild, en de zelf-revive met hart en veren
 //   node tools/mptest.js --stokken gast  deze spelers kiezen in de lobby de stokken (ook host, gast2, of host,gast): kijkt na
 //                                        dat iedereen het weet, dat hun potje met stokken start zonder speer, en hun winkel;
@@ -304,6 +305,35 @@ async function amuletDraagProef(R){
   if (shots){ await wacht(500); fs.mkdirSync(shots, { recursive: true }); for (const r of R) await r.page.screenshot({ path: path.join(shots, 'amulet_' + r.wie + '.png') }); }
   await H.page.evaluate(() => wardAf());
   meld(await tot(G.page, () => !amuAnder, null, 5000), 'Take off bij de host: bij de gast is het weg');
+}
+// --wondlog: Marked Prey en Open Wound van een gast in de tester-log (tlogEffectVan). De gast gooit zijn Pathfinder door een
+// bandiet en steekt daarna: prooi, wond, prooiDubbel en wondOpen tellen bij de gast en niet bij de host. Daarna de worp van de host
+// node tools/mptest.js --wondlog --tlog --spelers 2
+async function wondLogProef(R){
+  const [H, G] = R, telt = r => r.page.evaluate(() => { const e = (tlog.potje && tlog.potje.effect) || {}; return { prooi: e.prooi || 0, wond: e.wond || 0, prooiDubbel: e.prooiDubbel || 0, wondOpen: e.wondOpen || 0 }; });
+  for (const r of R) await r.page.evaluate(() => { godMode = true; Object.assign(mpKoop(), { pfmerk: true, pfwond: true }); });
+  for (const r of R) meld(await tot(r.page, () => !!tlog.potje, null, 20000), r.wie + ': de poging loopt');
+  for (const [wie, x] of [[G, -1500], [H, -1500]]){
+    const ander = wie === G ? H : G, voorA = await telt(ander), voor = await telt(wie);
+    await ander.page.evaluate(x => { world = x + 700; ph = 0; }, x);
+    await wie.page.evaluate(x => { world = x; ph = 0; facing = -1; }, x);
+    await wacht(700);
+    const id = await H.page.evaluate(x => { bandieten.length = 0; const b = makeBandiet(x - 420, 1); b.state = 'idle'; b.hp = b.maxHp = 12; b.face = 1; bandieten.push(b); window._wb = b; return 1; }, x);
+    meld(id && await tot(wie.page, () => bandieten.some(b => b.mpId != null && b.hp > 0), null, 8000), wie.wie + ': ziet de bandiet');
+    await wie.page.evaluate(() => {
+      const V = JAV.tiles * JAV.tile * CHAR_H * nowScale(), x = world - 120;
+      jav = { x, h: ph + (THR_GROUND - THR_TIP.y) * THR_S * 0.75, vx: -V, vh: 0, dir: -1, state: 'vlucht', sa: Math.PI, t: 0,
+              wob: 0, sag: 0, stand: false, hit: false, blauw: 'pathfinder', x0: x, vol: false };
+      javLost = 0; spearFound = false; });
+    meld(await tot(H.page, () => !!_wb.bloedt && !!_wb.prooi, null, 4000), wie.wie + ': de worp gaat erdoor, de bandiet bloedt en is prooi (bij de host)');
+    await wacht(400);
+    await H.page.evaluate(() => { _wb.inv = 0; });      // anders is hij bij de host nog even onaantastbaar na de worp
+    await wie.page.evaluate(() => { const b = bandieten.find(b => b.hp > 0); b.inv = 0; b.mpGemeld = 0; worpTref = false; hitBandiet(b); });
+    await wacht(700);
+    const na = await telt(wie), naA = await telt(ander), d = k => na[k] - voor[k];
+    meld(d('prooi') === 1 && d('wond') === 1 && d('prooiDubbel') === 1 && d('wondOpen') === 1, wie.wie + ': alle vier een keer in zijn log: ' + JSON.stringify(na));
+    meld(JSON.stringify(naA) === JSON.stringify(voorA), ander.wie + ': bij hem telt er niets bij: ' + JSON.stringify(naA));
+  }
 }
 // --neer: de val (NEER). De gast (met de speer) gaat neer: hij speelt de val van Mkuki en blijft in de laatste pose liggen,
 // en de host ziet precies die frames (het pad gaat mee), zonder het oude omkantelen. Dan de host (met de stokken, start met
@@ -3660,6 +3690,7 @@ async function elk(H, G){
   if (args.includes('--multikill')){ await mkProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--tonproef')){ await tonProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--bennu')){ await bnProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
+  if (args.includes('--wondlog')){ await wondLogProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--amuletdragen')){ await amuletDraagProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--neer')){ await neerProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--teamhud')){ await teamHudProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }

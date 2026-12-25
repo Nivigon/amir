@@ -37543,7 +37543,7 @@ function prooiRaak(s, door){
   if (gifTikNu || !s) return;
   const pf = prooiGast != null ? prooiGast : (door && pfMerk());
   if (!pf || !(s.hp > 0)) return;
-  if (prooiGast == null) tlogEffect('prooi');     // de tester-logging: mijn Pathfinder markeerde (TLOG)
+  tlogEffectVan('prooi');                          // de tester-logging: zijn Pathfinder markeerde (TLOG)
   prooiZet(s);
   if (typeof mpCoopAan === 'function' && mpCoopAan() && pvp.host && s.mpId != null){
     const a = mpcVind(s); if (a) pvpZend({ t: 'prooi', a, id: s.mpId });
@@ -37562,7 +37562,7 @@ function prooiExtra(s, min){
   s.hp = Math.max(min === undefined ? -1 : min, s.hp - PROOI.extra);
   s.prooi.flits = PROOI.flits;
   s.prooi.t = Math.min(s.prooi.t, PROOI.flits);    // nog even het plofje, dan weg
-  tlogEffect('prooiDubbel');                      // de tester-logging: een treffer op een prooi deed dubbel (TLOG)
+  tlogEffectVan('prooiDubbel');                    // de tester-logging: een treffer op een prooi deed dubbel (TLOG)
   if (typeof mpCoopAan === 'function' && mpCoopAan() && pvp.host && s.mpId != null){
     const a = mpcVind(s); if (a) pvpZend({ t: 'prooi', a, id: s.mpId, rest: s.prooi.t });
   }
@@ -37577,7 +37577,7 @@ function wondRaak(s, soort, door){
   if (s.bloedt){ s.bloedt.n = WOND.tikken; s.bloedt.klok = WOND.tussen; return; }   // al bloedend: de wond is weer vers
   s.bloedt = { n: WOND.tikken, klok: WOND.tussen, soort };
   wondLijst.push(s);
-  if (wondGast == null) tlogEffect('wond');       // de tester-logging (TLOG)
+  tlogEffectVan('wond');                           // de tester-logging (TLOG)
 }
 // elk beeld (vanuit pfStap): de klok van elke wond; bij nul een tik zoals het gif (gifTik), met rode druppels
 function wondStap(dt){
@@ -37612,7 +37612,7 @@ function wondOpen(s, min){
   s.hp = Math.max(min === undefined ? -1 : min, s.hp - w.n);
   wondDrup(s, WOND.spat.open);
   hitstop = Math.max(hitstop, 0.06); shake = Math.max(shake, 0.15);
-  tlogEffect('wondOpen');                         // de tester-logging (TLOG)
+  tlogEffectVan('wondOpen');                      // de tester-logging (TLOG)
   w.n = 0;                                         // wondStap ruimt hem op
 }
 // rode druppels uit het lijf (gifFx zonder groen), ook bij de anderen in Co-op
@@ -95389,6 +95389,12 @@ function tlogKillGast(m){
 }
 // een effect van een upgrade of item dat afging: 'ardhiLeven', 'prooi', 'door', 'warded', 'item.bones', 'zilverhart', ...
 function tlogEffect(k){ const P = tlog.potje; if (P) P.effect[k] = (P.effect[k] || 0) + 1; }
+// een effect van de treffer die nu loopt, dat de host uitrekent (Marked Prey, Open Wound): is het de treffer van een gast
+// (mpcTrefferVanGast), dan telt het bij hem en niet bij de host ('te', zoals 'tk' voor een kill)
+function tlogEffectVan(k){
+  if (stokHoutGast == null){ tlogEffect(k); return; }
+  if (gifGast && gifGast.p != null && pvp && pvp.host) pvpZendAan(gifGast.p, { t: 'te', k });
+}
 // wat de speler nu bij zich heeft, kort als tekst: de aankopen uit de winkel, de speersoorten, wat in de tas en de slots zit,
 // Full Circle en de talents van de run ("pathfinder:1 amulet:2 slots:bones/- fc:kracht talents:..."); een extra speerplek staat er als slot
 function tlogBezit(){
@@ -110491,6 +110497,7 @@ function mpCoopOntvang(m){
   if (m.t === 'reiAg'){ if (!pvp.host){ reiZeg('grom'); reiAgStreep[m.p] = performance.now() / 1000 + REI.aggro.streep; } return true; }   // Reinier wisselt van doel (REI.aggro)
   if (m.t === 'reiTrek'){ if (pvp.host){ const o = reinieren.find(v => v.mpId === m.id); if (o && o.speerIn && o.speerIn.van === m.p && mpcLeeft(o)) reiSpeerTrekKlaar(o, m.p); } return true; }
   if (m.t === 'mk'){ if (!pvp.host) mpcReeksToon(+m.n || 2); return true; }   // de host: mijn multikill
+  if (m.t === 'te'){ if (!pvp.host && typeof m.k === 'string') tlogEffect(m.k); return true; }   // de host: een effect van mijn treffer (tlogEffectVan)
   if (m.t === 'tk'){ if (!pvp.host){ tlogKillGast(m); if (m.ws) wardTel(m.ws, m.x, m.h, (mpcLijst(m.a) || { l: () => [] }).l().find(o => o.mpId === m.id)); } return true; }   // de host: mijn treffer doodde hem (TLOG; de teller van mijn amulet, WARD)
   if (m.t === 'stofR'){ if (pvp.host) mpcStofVanGast(m); return true; }
   if (m.t === 'kooiDeuk'){ if (pvp.host) mpcKooiDeukVanGast(m); return true; }   // de speer van een gast op de kooi (KOOI_DEUK)
