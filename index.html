@@ -5271,7 +5271,7 @@ function laadStap(echt){
     // geeft (de voorgrond, het ravijngras, de fosforslang, de plafondband, de baviaan; zie warmBouw).
     // In stukjes achter het laadscherm, zodat het scherm blijft leven; pas verder als de rij leeg is.
     // In het menu warmen we niet (daar is geen level om voor te bakken).
-    if (inSpel && warmRij === null){ NA_WARM.rij = []; NA_WARM.t = 0; try { kleurVoor = kleurSleutel(); warmRij = warmBouw(); } catch (e) { warmRij = []; } warmTotaal = warmRij.length; }
+    if (inSpel && warmRij === null){ NA_WARM.rij = []; NA_WARM.t = 0; try { kleurVoor = kleurSleutel(); warmRij = warmBouw(); } catch (e) { warmRij = []; console.error('warmBouw liep vast, dus er staat niets klaar: ' + e.message); } warmTotaal = warmRij.length; }
     if (warmRij && warmRij.length){
       const grens = performance.now() + WARM_BUDGET;
       // Een taak die false teruggeeft is nog niet klaar (zijn plaatje is nog onderweg): die gaat achteraan
@@ -27093,7 +27093,7 @@ function stokSkinLaad(naam){
 // kleur is (warmBouw), zodat je nooit een frame zonder outfit ziet.
 function stokSkinWarm(){
   if (!running) return;                             // in het menu en de lobby: dat doet vachtLobbyStap, achter het laadscherm warmBouw
-  try { const t = vachtWarmTaken(); if (t.length){ NA_WARM.rij.push(...t); NA_WARM.t = 0; } } catch (e){}
+  try { const t = vachtWarmTaken(); if (t.length){ NA_WARM.rij.push(...t); NA_WARM.t = 0; } } catch (e){ console.error('stokSkinWarm liep vast: ' + e.message); }
 }
 // is het lapje van deze outfit voor dit stokframe nog niet klaar (het masker komt nog)? broekLap rekent het meteen als
 // het kan; true betekent: toon nog even het gewone frame
@@ -38995,7 +38995,7 @@ function vachtWarmTaken(rij){
   const beelden = new Map();                         // framenaam -> een plaatje (de kleine en de grote set geven hetzelfde lapje)
   for (const set in stokBank) for (const im of stokBank[set]) if (im && im._skinRel) beelden.set(im._skinRel, im);
   // de andere stokken die er zijn (gekocht, Kovu, Ardhi: stokSkinBank): elk een eigen framenaam, dus een eigen lapje
-  for (const naam in stokSkinBank) for (const set in stokSkinBank[naam]) for (const im of stokSkinBank[naam][set] || []) if (im && im._skinRel) beelden.set(im._skinRel, im);
+  for (const naam in stokSkinBank) for (const set in stokSkinBank[naam]) for (const im of [].concat(stokSkinBank[naam][set] || [])) if (im && im._skinRel) beelden.set(im._skinRel, im);
   for (const im of SKIN.imgs) if (im._skinRel && !beelden.has(im._skinRel) && !VACHT_WARM_NIET.test(im._skinRel)) beelden.set(im._skinRel, im);
   vachtBakVoor([...beelden.keys()]);               // de maskers meteen laden, zodat de laadpoort erop wacht (laadOpen)
   const uit = [];

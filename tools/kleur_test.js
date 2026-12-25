@@ -2,7 +2,7 @@
 // speelt even met de toetsen. Een frame zonder zijn outfit is FOUT. Ook met trage kaarten (de poort moet dicht blijven) en met
 // kaarten die niet binnenkomen (Try again, Play anyway).
 //
-//   node tools/kleur_test.js [--deel stok|speer|torch|sandbox|arena|gates|traag|vast] [--shots map]     Exitcode 1 bij een misser
+//   node tools/kleur_test.js [--deel stok|tweede|speer|torch|sandbox|arena|gates|traag|vast] [--shots map]     Exitcode 1 bij een misser
 //
 // Online (twee spelers, ook wie terugkomt) telt tools/mptest.js KLEURMIS in elk venster.
 const { chromium } = require('playwright');
@@ -44,6 +44,7 @@ srv.listen(0, async () => {
     await c.addInitScript(o => { for (const k in o) localStorage.setItem(k, o[k]); }, { 'amir.chromebook': '1', 'amir.rol': 'designer', ...opslag });
     const p = await c.newPage(); p.setDefaultTimeout(200000);
     p.on('pageerror', e => meld(false, 'fout in de pagina: ' + e.message));
+    p.on('console', m => { if (/liep vast/.test(m.text())) meld(false, m.text()); });   // warmBouw of stokSkinWarm: dan staat er niets klaar
     await p.route(u => !u.href.startsWith('http://127.0.0.1'), r => r.abort());   // nooit een regel naar de echte testlog
     await p.goto(url, { waitUntil: 'domcontentloaded' }); await p.waitForFunction(() => typeof mpSoloOpen === 'function' && typeof MPC_WINKEL !== 'undefined');
     await p.evaluate(() => { if (tlogRol() !== 'designer') tlogZet(TLOG.rolKey, 'designer'); pp.bezit = Object.keys(PP.prijs); });
@@ -71,6 +72,11 @@ srv.listen(0, async () => {
       // de teller zelf: haal een lapje weg en laat de kaart onderweg zijn, dan moet hij tellen
       const t = await p.evaluate(() => { const kl = broekNu(), im = stokBank.idle[0], r = im._skinRel; broekLapCache.get(kl.id).n.delete(r); VACHT_BAK.beeld.set(r, new Image()); broekBeeld(im, im, kl); return KLEURMIS.n; });
       meld(t === 1, 'de teller ziet een frame zonder kleur', t); await p.context().close();
+    },
+    tweede: async () => {                         // een nieuw potje nadat er stokken gekocht zijn: hun bank bestaat dan al bij het laden
+      const p = await open(); await p.evaluate(() => { stokSkinLaad('klauw'); }); await city(p, 'stok', 'firedancer'); await klaar(p);
+      const k = await p.evaluate(() => { const C = broekLapCache.get(broekNu().id); return Object.values(stokSkinBank.klauw).flat().filter(im => im && VACHT_BAK.lijst.has(im._skinRel) && !(C && C.n.has(im._skinRel))).length; });
+      meld(!k, 'tweede potje: ook de Lion Claw staat op kleur', k); await goed(p, 'tweede potje, stokken'); await p.context().close();
     },
     speer: async () => {
       const p = await open(); await city(p, 'speer', 'mk3'); await klaar(p); await goed(p, 'City Survival, speer (vier soorten)'); await p.context().close();
