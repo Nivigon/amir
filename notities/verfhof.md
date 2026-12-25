@@ -19,6 +19,8 @@ het spel zelf niet), de functies beginnen met `vh`. Een level krijgt de hof met 
   pijltje. Twee keer omlaag op de brug springt de hof in. Vanuit de hof loop je vanzelf de trap op.
 - **Camera.** `vhKijk` en `vhCamKlem`: op straat iets meer toren in beeld, aan de randen stopt het beeld bij het laatste huis.
 - **Licht.** De knop linksboven (`vhKnopZet`, `vhLichtZet`) wisselt dag, avond en nacht. Bij avond en nacht branden de vuurschalen.
+- **Laden.** De platen zijn webp (kwaliteit 92, samen 3 MB); de png's van 24 MB staan in `bron/platen/`. Verander je er een, bewaar
+  hem dan daar en maak de webp opnieuw. `warmBouw` houdt het laadscherm dicht tot ze binnen zijn (Tom zag op 25-12-2026 een halve hof).
 - **De speer.** Hij valt nooit voorbij de rand (`vhSpeerRand`). In een trap staat hij steiler dan de helling (`vhSpeerHelling`), zodat de
   schacht boven de muur uitsteekt; hij schiet daar niet los en is geen opstapje.
 - **Afwijkingen van `hele_plaatje.jpg`:** de borstwering loopt door tot aan de huizen en de ondergrond is een patroon zonder naad.
@@ -42,7 +44,7 @@ Alles in `design/stad/verfhof/`, onverkleind, egaal belicht, op 324 px per Amir 
 | map of bestand | wat |
 | --- | --- |
 | `plaatsing.json` | **de bron voor elke plek en maat**, in Amir, met de laag erbij |
-| `verftoren.png`, `tempel.png` | de gebouwen op de brug, zonder aankleding |
+| `verftoren.webp`, `tempel.webp` | de gebouwen op de brug, zonder aankleding |
 | `tempeldeuren/` | drie deuren op hetzelfde kader (zon, legende, oog), elk met kozijn, bewegende delen en een losse gloed |
 | `aankleding/` | verfdoeken, doekstok, droogrek (vol, leeg, losse doeken), tempelzon, vuurschaal, twee voetschaduwen |
 | `brug/` | bogen, de tweede hof erachter (dag en nacht), straat, balken, borstwering, schaduw onder de brug |

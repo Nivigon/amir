@@ -1,6 +1,6 @@
 # Bronnen van de Verfhof
 
-De uitleg staat in `notities/verfhof.md`. De bestanden met `_opname` zijn scherpe schermopnames op ware grootte, niet de
+De uitleg staat in `notities/verfhof.md`. In `platen/` staan de platen als png, waar de webp's van het spel van gemaakt zijn. De bestanden met `_opname` zijn scherpe schermopnames op ware grootte, niet de
 originele downloads. De originelen heten straks `grok-image-<id>.jpg`; Tom zet ze hier neer.
 
 | stuk | Grok-ID |
