@@ -292,7 +292,8 @@ het bericht. Zie "In Survival en Co-op" in `notities/vuurspuwer.md`.
 | Full Circle: opportunist (een wankelende vijand telt als open, dan alleen hij, eens per 3 s) | 40, 50 of 60 | 1 keer |
 | Ground slam (de basis van de stokken: 0,5 op hooguit 2) | gratis | altijd |
 | Ground slam: heavier (1, tot 3) / wide quake (iedereen) / shockwave (1,6 keer terug) | 40, 50 of 60 | elk 1 keer |
-| Heavy torch (alleen Torch: tik 1, klap 2,5) | 40 | 1 keer |
+| Heavy torch (alleen Torch: tik 1, klap 2,5) | 40 | 1 keer, niet samen met Ilúvatar torch |
+| Ilúvatar torch (alleen Torch: kills winnen levens, `ILUVATAR`) | 40 | 1 keer, niet samen met Heavy torch |
 | Shoulder slam (de basis van de fakkel) | gratis | altijd |
 | Shoulder slam: strong shoulders (4 op een kluitje) / both shoulders (twee charges) / momentum | 40, 50 of 60 | elk 1 keer |
 | Extra speerslot (een 2e reserve) | 45 | 1 keer |

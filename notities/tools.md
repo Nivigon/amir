@@ -379,6 +379,10 @@ vol doek, het geheugen van zijn doeken, en geen hapering bij de Blast, ook niet 
 `node tools/vuurkooi_test.js` (een halve minuut) zet hem in City Survival tegenover de kooiman: de kooi in zijn open moment, zijn slag afbreken, het vuur, de hete kooi
 (`KOOI_HEET`) en wat de tester-log van de fakkel telt. `--deel oud` of `heet` voor een deel, `--shots map` voor beelden. Niet naast een zware test: de tijd tot zijn volgende slag is echte tijd.
 
+`node tools/iluvatar_test.js` (anderhalve minuut op een vrije machine) gaat elke regel van Ilúvatar torch na, met echte kills: de winkel, de knikkerzak, de kills per ronde, wat telt, de klok en
+wanneer hij stilstaat, treffers, het glijden, volle levens, doodgaan, een nieuw potje, de balk die blijft staan, en de sandboxknop. `--deel regels`, `beeld` of `sandbox`; `--shots map`
+maakt afdrukken op dubbele scherpte. Co-op: `mptest.js --vuur host,gast --spelers 2 --deel winkel`.
+
 `python3 tools/logkijk.py log.csv` vergelijkt de kits uit de tester-log: zie `notities/testerlog.md`.
 
 `node tools/vuurreinier_test.js` (twee minuten) slaat Reinier in City Survival met tik en klap, van drie afstanden, aan beide kanten en met elk van zijn antwoorden, en meet het
