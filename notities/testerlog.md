@@ -55,6 +55,8 @@ kiest bovenaan de speler, de datum en de map, en schrijft in **Jouw reden** waar
 - **Signaal**: NOOIT gekozen, NOOIT gebruikt, weinig (onder 20% gebruikt, of in de winkel van Duka onder 5% gekozen), te weinig data (onder 10 levens).
 - **Niet gemeten**: wat vanzelf werkt (Bag, Extra life, Hardwood, Ardhi's Roots en Bloom, Lashproof, Heavy torch). En wat Kivuli en Shani
   aanboden staat niet in de log: weinig gekozen kan daar ook weinig aangeboden zijn.
+- **Marked Prey en Open Wound** staan ook op niet gemeten: `prooi`, `wond`, `prooiDubbel` en `wondOpen` worden alleen gemeld bij de host voor zijn eigen
+  worp. Doet een gast het, dan rekent de host de wond uit en meldt niemand hem (`prooiGast`, `wondGast`). Eerst stond daar daardoor ten onrechte "NOOIT gebruikt".
 - **Telt vanaf** (met de hand ingevuld): vanaf wanneer de log het telt; de levens ervoor doen niet mee. Voor de moves van Torch is dat 25-12-2026, 14:18.
 - Verborgen: het tabblad `Gebruik data` (haalt `extra` uit elkaar en laat dubbele regels weg) en de kolommen O tot en met R van Gebruik. In solo telt een
   revive uit het veld `terug`, want het effect wordt daar niet gemeld.
