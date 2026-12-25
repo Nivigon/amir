@@ -376,7 +376,10 @@ stoot en kills bij de host. Ook `host` of `host,gast`; `--deel vuur`, `kit` of `
 `node tools/vuur_licht_test.js [--cb] [--shots map]` (een halve minuut) kijkt of hij licht blijft: zijn bijgesneden beelden en schaduwen gelijk aan een
 vol doek, het geheugen van zijn doeken, en geen hapering bij de Blast, ook niet na 12 s rust. `--cb`: met het Chromebook-profiel.
 
-`node tools/vuurkooi_test.js` (een halve minuut) zet hem in City Survival tegenover de kooiman: de kooi in zijn open moment, zijn slag afbreken, en het vuur.
+`node tools/vuurkooi_test.js` (een halve minuut) zet hem in City Survival tegenover de kooiman: de kooi in zijn open moment, zijn slag afbreken, het vuur, de hete kooi
+(`KOOI_HEET`) en wat de tester-log van de fakkel telt. `--deel oud` of `heet` voor een deel, `--shots map` voor beelden. Niet naast een zware test: de tijd tot zijn volgende slag is echte tijd.
+
+`python3 tools/logkijk.py log.csv` vergelijkt de kits uit de tester-log: zie `notities/testerlog.md`.
 
 `node tools/vuurreinier_test.js` (twee minuten) slaat Reinier in City Survival met tik en klap, van drie afstanden, aan beide kanten en met elk van zijn antwoorden, en meet het
 bereik van beide slagen op een bandiet.
