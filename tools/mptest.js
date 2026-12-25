@@ -485,7 +485,7 @@ async function vuurProef(R, wie){
     for (const r of R) meld(await tot(r.page, () => vsKool.length > 3 && vsKool.some(p => p.strook), null, 3000), n + r.wie + ' heeft de verkoolde grond');
     for (const r of R) meld(await r.page.evaluate(() => vsKool.every(p => p.duur === 6.5)), n + r.wie + ': die ligt er 6,5 s');
     if (shots){ await wacht(500); for (const r of rest) await r.page.screenshot({ path: path.join(shots, 'vuur_' + A.wie + '_grond_bij_' + r.wie + '.png') }); }
-    meld(await H.page.evaluate(() => vsPlasTraagK(window.__stil.o) === VS.kool.traag), n + 'de host vertraagt wie erin staat');
+    meld(await tot(H.page, () => vsPlasTraagK(window.__stil.o) === VS.kool.traag, null, 1500), n + 'de host vertraagt wie erin staat');
     if (rest.length && rest[0] !== H || rest.length > 1) meld(await rest[rest.length - 1].page.evaluate(id => vsBrandt.some(b => b.o.mpId === id), id4), n + rest[rest.length - 1].wie + ' ziet hem branden');
     meld(await tot(H.page, () => !mpcLeeft(window.__stil.o), null, 6000) && (await st()).mkP === slot, n + 'hij sterft aan het branden, op zijn naam (slot ' + (await st()).mkP + ')');
     meld(await tot(A.page, g => pvp.coop.goud > g, g0, 3000), n + 'hij krijgt er goud voor');
