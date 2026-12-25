@@ -1,15 +1,36 @@
 # De Verfhof (Dyers' Court) van The Dye Yard
 
-**Status (25-12-2026): de beelden zijn klaar, de code nog niet.** Dit is de overdracht voor wie het testlevel bouwt. De Verfhof
-is het verlengde van The Dye Yard: een binnenplaats met verfputten onder straatniveau, een straat die er als brug overheen
-loopt, en op die straat de verftoren en een tempel. De kelder eronder komt later en hoort niet bij deze opdracht.
+**Status (25-12-2026): het testlevel staat er, Stad 24: The Dyers' Court (`STAD_24`).** De Verfhof is het verlengde van The Dye
+Yard: een binnenplaats met verfputten onder straatniveau, een straat die er als brug overheen loopt, en op die straat de verftoren
+en een tempel. Aankoppelen aan The Dye Yard en de kelder eronder komen later.
+
+## Hoe de code werkt
+
+Alles staat onder de kop "de Verfhof" in `index.html`: de maten in `VERFHOF` (overgenomen uit `plaatsing.json`, dat bestand leest
+het spel zelf niet), de functies beginnen met `vh`. Een level krijgt de hof met `verfhof: { x, deur }`: `x` is het midden, `deur` is
+`zon`, `legende` of `oog`.
+
+- **Maten.** `vhX` rekent van Amir (x uit `plaatsing.json`) naar het level, `vhA` terug. Beeld en looplijn gebruiken dezelfde som, en na
+  een ander venster blijft hij op dezelfde plek (`vhStap`).
+- **Hoogtes.** De hofvloer is 0. `terrainH` geeft de trap en de hof (`vhGrond`), en de straat naast de trap; over de hof ligt de brug als
+  dunne vloer (`vhPlats`, soort `verfbrug`). `vhNeer` onthoudt dat hij de trap nam: dan telt de brug niet mee (`vhNegeer`).
+- **De trap.** Op de helling volgt `vhVolg` de lijn precies, omhoog en omlaag. De trapwand tekent `vhVoorTeken` na Amir en na de speer.
+- **Bediening.** Doorlopen blijft op straat. Omlaag bij de bovenste paal (tik of ingehouden, `keus`) neemt de trap; daar wijst een
+  pijltje. Twee keer omlaag op de brug springt de hof in. Vanuit de hof loop je vanzelf de trap op.
+- **Camera.** `vhKijk` en `vhCamKlem`: op straat iets meer toren in beeld, aan de randen stopt het beeld bij het laatste huis.
+- **Licht.** De knop linksboven (`vhKnopZet`, `vhLichtZet`) wisselt dag, avond en nacht. Bij avond en nacht branden de vuurschalen.
+- **De speer.** Hij valt nooit voorbij de rand (`vhSpeerRand`). In een trap staat hij steiler dan de helling (`vhSpeerHelling`), zodat de
+  schacht boven de muur uitsteekt; hij schiet daar niet los en is geen opstapje.
+- **Afwijkingen van `hele_plaatje.jpg`:** de borstwering loopt door tot aan de huizen en de ondergrond is een patroon zonder naad.
+  Verder bewegen de doeken en is er een rimpel op de verf.
+
+Controleren: `node tools/verfhof_test.js` (ruim een minuut), en `foto <map>` erachter voor schermbeelden.
 
 ## De opdracht van Tom
 
 - **Een testlevel waar je vrij kunt rondlopen en bewegen.** Toestemming gegeven op 25-12-2026 (regel 3). Een eigen level in de
   reeks `STAD_` (het volgende vrije nummer), geen vijanden, geen einde. The Dye Yard zelf (`PVP_LEVEL`, `MP_COOP_LEVEL`) blijft
   zoals hij is; aankoppelen komt later, als Tom het goed vindt.
-- Zoals bij elk testlevel mag je hem daarna meteen als pull request openen en mergen (regel 6).
 - Zo moet het eruitzien: `design/stad/verfhof/proef/hele_plaatje.jpg`. Van dichtbij: `trap_dichtbij.jpg`, `deur_dichtbij.jpg` en
   `luik_dichtbij.jpg`. In het licht van dag, avond en nacht: `dag_avond_nacht_in_level.jpg` (daar staat de hof als een plaat in
   het level, alleen om het licht te beoordelen).
@@ -55,34 +76,10 @@ Verschil met de boogbrug: deze trap is steiler. De looplijn ligt daarom op de he
 anders steekt de voorste voet erover. Bovenaan sluit hij aan op de straat, onderaan op de hof. Zo ziet dat eruit:
 `proef/looplijn_trap.jpg`. Ook schaduw, stof en een speer die op de trap valt horen achter de trapwand.
 
-## Voorstel voor de opbouw (vrij om het beter te doen)
-
-- **De hofvloer is grondhoogte 0**, zodat vloer, water en vallen gewoon werken. De straat ligt dan 1,94 Amir hoger: links en
-  rechts als terras tot aan de trap, en ertussen over de hof heen als dunne vloer (zoals een galerij of de looprand van de arena).
-- **Breedtes schalen mee met het scherm, hoogtes staan in `CHAR_H`.** Reken de x uit `plaatsing.json` dus om zoals `stadPlats` dat
-  doet, en opnieuw als het venster van maat verandert. Beeld en looplijn moeten uit dezelfde som komen.
-- **Kiezen tussen straat en trap.** Ze liggen bij de trap over elkaar. Voorstel: gewoon doorlopen blijft op straat, omlaag bij de
-  bovenste paal neemt de trap, en vanuit de hof loop je vanzelf de trap op. Van de brug springen met twee keer omlaag, zoals
-  bij een galerij (`DOORVAL`). Laat Tom voelen of dit prettig is.
-- **Camera:** in de hof moet de hele wand onder de brug in beeld zijn, op straat de toren zo ver mogelijk. Een vloeiende overgang
-  op de trap, geen sprong (`camKlem`).
-- **Putten:** alleen de voorste strook van de hof is looplijn; de putten zijn decor achter Amir. Er invallen kan niet.
-- **Rand:** aan beide kanten een stuk gewone straat met een huis, en daar houdt het op.
-- **Dag, avond en nacht:** `stad_dag`, `stad_avond` en `stad_nacht`, liefst te wisselen in het testlevel. 's Nachts
-  `achterhof_nacht.png` (zonder zonneschaduw), vlammen in de vuurschalen met licht.
-- **Mooi als het past:** de doeken en het droogrek bewegen in de wind, rimpels op de verf in de putten.
+## Wat nog dicht is
 
 Deuren en het luik doen nog niets. Achter de middelste deur, de tempel en het luik komt later iets; de kelder heeft een eigen
 overdracht in het project (`claude/verfhof_kelder_overdracht.md`). Een open stand van het luik wordt daar gemaakt.
-
-## Controleren
-
-1. Loop en ren alles af, met speer en met stokken: straat, beide trappen op en neer, de hof heen en terug, springen, rollen,
-   bukken en een worp op de trap. Nergens een schok, een zwevende voet of een voet voor de trapwand.
-2. Leg op 1920x1080 een schermbeeld naast de voorbeelden in `proef/`, bij dag, avond en nacht.
-3. Geen 404 in de console en `slow` op nul (F9): dit zijn grote platen, dus laad ze lui en alleen in dit level.
-4. Na het aansluiten: `gen-klein.py` (een map die daar niet in staat laadt gewoon groot), `gen-offline-manifest.py`,
-   `levelcheck.py` en `docscheck.py`. Zet het testlevel in `notities/index.md` en `notities/episodes.md`.
 
 ## Besluiten van Tom over het beeld
 
