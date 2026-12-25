@@ -42,8 +42,8 @@ Een schuilplek, geen veilige plek: een slang of schorpioen naast de kei mag Amir
 kei nog bijten of steken, want hun beet reikt tot de hoogte van een kei. Dat is zo bedoeld.
 Uitzondering op verzoek van de opdrachtgever: een bandiet die de stun-counter van de stokken krijgt (of gestund nog een slag)
 aan de rand van een ravijn, slaat erin en is dood (`STOK_RAND`, `banRandVal`, zie `notities/stokken.md`); aan de rand
-van een galerij of dak slaat hij eraf naar de straat met de val van Full Circle (`FC_VAL`), alleen als hij veilig neerkomt.
-Dat doen ook de schouderstoot en de zware klap van Torch en de Ground slam, bij de bandiet en de schildbandiet (25-12-2026); de val kost een halve schade.
+van een galerij of dak slaat de stun-counter (niet de slag erna) hem eraf naar de straat (`FC_VAL`), alleen als hij veilig neerkomt.
+Dat doet ook de schouderstoot van Torch, bij de bandiet en de schildbandiet (25-12-2026); de val kost een halve schade.
 Een uitzondering mag alleen als de opdracht er expliciet om vraagt, of in een gevecht met
 een eindbaas als je daar zelf voor kiest omdat het dat gevecht beter maakt; zeg dan
 achteraf dat en waarom. Voor de panter is dat het veld `over: true` in zijn spawn
