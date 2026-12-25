@@ -1,10 +1,10 @@
 // De vuurspuwer (de kit van Mwenge 13) in City Survival, met de echte lobby en de echte toetsen: de knop Torch voor iedereen, in Survival
 // en de Co-op episodes en niet in het Duel, zijn outfits, de kit in het spel, een ton, de winkel, Ketemba Clay, doodgaan en geen highscore.
 // node tools/vuurcity_test.js [map voor de afdrukken] [kaart, standaard raid] [deel]      Exitcode 1 bij een misser
-// deel: kit, soorten, hoogte, stoot, winkel (de upgrades van de stoot en de Phoenix Seed) of rondes (de lobby zit in elk deel), hooguit twee tegelijk (geheugen); zonder deel alles
+// deel: kit, soorten, hoogte, stoot, winkel (de upgrades van de stoot en de Phoenix Seed), trap (het vuur op de opstapjes van Ishmul, altijd die kaart) of rondes (de lobby zit in elk deel), hooguit twee tegelijk (geheugen); zonder deel alles
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
-const ROOT = path.resolve(__dirname, '..'), shots = process.argv[2] || null, KAART = process.argv[3] || 'raid', DEEL = process.argv[4] || 'alles';
+const ROOT = path.resolve(__dirname, '..'), shots = process.argv[2] || null, DEEL = process.argv[4] || 'alles', KAART = DEEL === 'trap' ? 'ishmul' : process.argv[3] || 'raid';
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.json': 'application/json', '.mp3': 'audio/mpeg', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.css': 'text/css' };
 let mis = 0; const meld = (ok, t) => { if (!ok) mis++; console.log((ok ? 'OK   ' : 'FOUT ') + t); };
 const srv = http.createServer((q, r) => {
@@ -53,6 +53,61 @@ const srv = http.createServer((q, r) => {
   await page.waitForFunction(() => pvp && pvp.coop && running && !laadWacht && vuurAan(), null, { timeout: 120000 }); await page.waitForTimeout(1500);
   meld(await page.evaluate(() => vsAan() && vsPunten() && vsBash() && vsLading === 2 && vlNieuw() && !gkAan() && !spear && DSV.ooit), 'de kit van Mwenge 13, zonder grondklap en speer');
   meld(await page.evaluate(() => vaOutfitNu().id === 'vu4' && tlogInfo().outfit === 'White Blaze' && [...va.doek.keys()].every(k => k.startsWith('vu4|'))), 'in het spel in White Blaze, ook in de testlog');
+  if (DEEL === 'trap' || DEEL === 'alles' && KAART === 'ishmul'){
+  // ---- het vuur van de backjump op een trap (OPSTAP): even breed als op de vlakke grond, elke plek op zijn eigen trede ----
+  await page.evaluate(() => {
+    const raf = () => new Promise(requestAnimationFrame), d = (t, key) => window.dispatchEvent(new KeyboardEvent(t, { key, bubbles: true })), A = islotA(), C = pvp.coop;
+    const tot = async (f, s = 6) => { const t = performance.now(); while (!f() && performance.now() - t < s * 5000){ invuln = 9; lives = 3; await raf(); } return !!f(); };
+    const leeg = () => { for (const q of MPC_LIJSTEN) q.l().length = 0; C.fase = 'wacht'; C.klok = 1e9; };
+    const sta = async (x, kant) => { leeg(); await tot(() => !vsVast() && !rol && onGround); vsReset(); rolKoel = 0; world = x; ph = terrainH(x); facing = kant; for (let i = 0; i < 5; i++) await raf(); };
+    const rond = v => +v.toFixed(2);
+    // het vuur opgemeten: de breedte (van de plekken, de getekende vlammen en waar een vijand trager loopt), en wat niet op zijn trede ligt
+    const meet = (x0, kant) => { const L = vsKool, S = L.filter(p => p.strook).map(p => [p.x + p.strook.dx - p.strook.b / 2, p.x + p.strook.dx + p.strook.b / 2, p.h]); let traag = 0;
+      for (let e = -0.5; e < 4; e += 0.02){ const x = x0 + kant * e * A; if (mobTraagK({ x, base: terrainH(x) }) < 1) traag += 0.02; }
+      let naast = 0, gat = 0; const l = Math.min(...S.map(q => q[0])), r = Math.max(...S.map(q => q[1]));
+      for (const [a, b, h] of S) for (let x = a + 3; x < b - 3; x += 5) if (Math.abs(terrainH(x) - h) > 2) naast++;
+      for (let x = l + 3; x < r - 3; x += 5) if (!S.some(q => x > q[0] - 2 && x < q[1] + 2 && Math.abs(terrainH(x) - q[2]) < 2)) gat++;
+      return { breed: L.length ? rond((Math.max(...L.map(p => p.x)) - Math.min(...L.map(p => p.x))) / A) : 0, vlam: S.length ? rond((r - l) / A) : 0, traag: rond(traag), los: L.filter(p => Math.abs(p.h - terrainH(p.x)) > 2).length, naast, gat, h: [...new Set(L.map(p => Math.round(p.h)))] }; };
+    const sprong = async (x, kant) => { await sta(x, kant); const x0 = playerX(); vsLading = vsPunMax(); d('keydown', 'ArrowUp'); await raf(); d('keyup', 'ArrowUp'); await tot(() => !onGround && jump && jump.phase === 'air'); facing = kant; d('keydown', 'f'); await raf(); d('keyup', 'f'); await tot(() => vsKool.length); await tot(() => vsKool.every(p => p.t > 0.25)); return x0; };
+    const man = (soort, x) => { const sp = { k: soort, hard: false }, o = [].concat(mpcMaak(sp, x, 1, terrainH(x)))[0]; mpcNaMaak(o, sp, null); o.x = x; o.base = terrainH(x); o.hp = o.maxHp = 9; if ('rust' in o) o.rust = 99; o.mpRustTot = performance.now() + 1e6; return o; };
+    window.T = { raf, d, A, C, tot, leeg, sta, rond, meet, sprong, man };
+  });
+  const T = {}; for (const [n, x, kant] of [['vlak', -3000, -1], ['af', -640, -1], ['op', -1000, 1], ['deels', -780, -1]]){
+    T[n] = await page.evaluate(async ([x, kant]) => { const x0 = await window.T.sprong(x, kant); paused = true; return window.T.meet(x0, kant); }, [x, kant]); await foto('trap_' + n); await page.evaluate(() => { paused = false; });
+  }
+  Object.assign(T, await page.evaluate(async () => {
+    const { raf, d, A, C, tot, sta, rond, meet, sprong, man } = window.T, u = {};
+    // op elke trede een vijand in het vuur: hij brandt en is trager; ernaast niet
+    { await sta(-640, -1); vsKoolZet(-1, ph); const L = [-700, -785, -865, -925, -1400].map(x => man('bandiet', x)), X = L.map(o => o.x), t0 = vsKlok;
+      await tot(() => { L.forEach((o, i) => { o.x = X[i]; o.knock = 0; }); return vsKlok - t0 > 1.2; }); u.trager = L.map(o => mobTraagK({ x: o.x, base: o.base }) < 1); u.schade = L.map(o => o.hp < 9); u.treden = L.map(o => Math.round(terrainH(o.x))); }
+    // de rol: van onder aan de trap door zijn eigen vuur omhoog, er helemaal doorheen, en dan staat de versterking klaar
+    { const x0 = await sprong(-1000, 1); await tot(() => onGround && !vsVast()); const x1 = Math.max(...vsKool.map(p => p.x + p.R)), ver = vsRolVer(1); u.rolVer = rond((playerX() + ver - x1) / A); facing = 1; rolKoel = 0; u.rolVan = [Math.round(playerX()), Math.round(ph)]; u.rolt = await tot(() => { if (!rol){ facing = 1; d('keydown', 'v'); d('keyup', 'v'); } return !!rol; }, 2); if (!rol) u.rolNiet = [rolKoel, hurt, !!jump, onGround, fell, atkFrame, swFrame, swRecover, !!thr, glij, waterDepthAt(world, ph), vsRolWacht(), schijnLigt(), amirVast()]; u.rolGloed = await tot(() => vsGloed > 0, 2); await tot(() => !rol); u.rolUit = rond((playerX() - x1) / A); u.rolH = Math.round(ph); }
+    // de schouderstoot: onderaan de trap ziet hij het vuur dat bovenaan ligt
+    { await sta(-940, 1); vsKoolZet(1, ph, { van: 1.3, tot: 3.3, duur: 6 }); const L = vsKool.map(p => (p.x - playerX()) / A), R = vsBashDuw([{ d: 0.5 }], 1)[0]; u.duw = [rond((R.nx - playerX()) / A), rond(Math.min(...L)), rond(Math.max(...L)), VS.bash.sterk.doel, Math.min(...vsKool.map(p => p.h)) - ph]; }
+    // de kooiman op de middelste trede: zijn hete kooi laat hij los
+    { await sta(-640, -1); vsKoolZet(-1, ph, { duur: 6.5 }); const o = man('kooiman', -785); o.slagen = 1; o.wakker = true; const x = o.x; u.kooi = await tot(() => { o.x = x; return !!o.kooiLos; }, 4); u.kooiH = Math.round(o.base); }
+    // Co-op: wat er verstuurd wordt geeft bij een ander hetzelfde vuur
+    { await sta(-640, -1); const echt = pvpZend, echtMij = mpCoopAan; let m = null; pvpZend = q => { if (q.t === 'vk') m = JSON.parse(JSON.stringify(q)); return echt(q); }; vsKoolZet(-1, ph); pvpZend = echt; const zie = () => vsKool.map(p => [Math.round(p.x), Math.round(p.h), p.strook && [Math.round(p.x + p.strook.dx), Math.round(p.strook.b)]]), a = zie(); vsKool.length = 0; if (m) vsKoolVan({ ...m, p: 1 }); const b = zie();
+      u.samen = [!!m, a.length === b.length && a.every((q, i) => Math.abs(q[0] - b[i][0]) < 2 && q[1] === b[i][1] && !q[2] === !b[i][2] && (!q[2] || Math.abs(q[2][0] - b[i][2][0]) < 4 && Math.abs(q[2][1] - b[i][2][1]) < 4)), new Set(b.map(q => q[1])).size]; }
+    // mega ruimt je oudere vuur op elke trede op
+    { await sta(-640, -1); vsKoolZet(-1, ph); const oud = vsKool.map(p => p.vuur)[0]; vsKoolZet(-1, ph, { tot: VS.mega.tot, duur: VS.mega.duur }, true); u.mega = [vsKool.filter(p => p.vuur === oud).length, meet(-640, -1).los]; }
+    // de grenzen blijven: een hoge trede en een ravijn houden het tegen
+    { await sta(-3000, -1); const t = { r: -3000 - A, l: -3000 - 3 * A, h: 90, look: 'straat' }; level.terraces.push(t); vsKoolZet(-1, ph); u.muur = meet(-3000, -1).breed; level.terraces.pop(); vsKool.length = 0;
+      const echt = gatOp; gatOp = (x, h) => x < -3000 - A && x > -3000 - 1.6 * A ? {} : echt(x, h); vsKoolZet(-1, ph); u.ravijn = meet(-3000, -1).breed; gatOp = echt; vsKool.length = 0; }
+    return u;
+  }));
+  console.log('     ' + JSON.stringify(T)); const V0 = T.vlak;
+  for (const n of ['af', 'op', 'deels']){ const q = T[n];
+    meld(['breed', 'vlam', 'traag'].every(k => Math.abs(q[k] - V0[k]) < 0.15 * V0[k]), 'trap ' + n + ': even breed als vlak (' + [q.breed, q.vlam, q.traag] + ' om ' + [V0.breed, V0.vlam, V0.traag] + ' Amir)');
+    meld(q.h.length >= (n === 'deels' ? 2 : 3) && !q.los && !q.naast && !q.gat, 'trap ' + n + ': elke vlam op zijn eigen trede (' + q.h + '), niet in de lucht en zonder gat'); }
+  meld(T.trager.join() === 'true,true,true,true,false' && T.schade.join() === T.trager.join() && new Set(T.treden).size === 4, 'op elke trede brandt een vijand en is hij trager, ernaast niet');
+  meld(T.rolGloed && T.rolVer > 0 && T.rolUit > -0.4, 'de rol gaat de trap op door het hele vuur en geeft de versterking');
+  meld(T.duw[4] > 40 && T.duw[0] >= T.duw[1] && T.duw[0] <= T.duw[2], 'de schouderstoot vindt het vuur hoger op de trap');
+  meld(T.kooi && T.kooiH === 56, 'de kooiman laat op de trap zijn hete kooi los');
+  meld(T.samen[0] && T.samen[1] && T.samen[2] === 4, 'een teamgenoot krijgt hetzelfde vuur, op dezelfde treden');
+  meld(T.mega[0] === 0 && T.mega[1] === 0, 'mega ruimt het oude vuur op elke trede op');
+  meld([T.muur, T.ravijn].every(v => v > 0.4 && v < 1.01), 'een hoge trede en een ravijn houden het vuur nog steeds tegen');
+  }
   if (DEEL === 'alles' || DEEL === 'kit'){
   const G = await page.evaluate(async () => {
     const raf = () => new Promise(requestAnimationFrame), d = (t, key) => window.dispatchEvent(new KeyboardEvent(t, { key, bubbles: true })), A = islotA(), u = {};

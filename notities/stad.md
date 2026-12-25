@@ -622,6 +622,7 @@ brug moeten kunnen lopen.
   geen rand (20-11-2026).
 - **De rol, de renstoot en de slagen** stoppen op de rand van een verhoging (`randOp`), maar een opstapje af telt niet als rand:
   daar rol je gewoon vanaf, ook een hele trap af (op verzoek van de opdrachtgever).
+- **Het vuur van Torch** volgt een trap van opstapjes, elke vlam op zijn eigen trede (`vsTrapH`, zie "Het vuur op een trap" in `notities/vuurspuwer.md`).
 - De Maker-JSON houdt de vlag (`opstap: true`); in het palet van de Maker zit hij nog niet.
 
 Test 78 (Small steps) is het proefstuk: drie opstapjes van 28 naar een plein met een bandiet en een schildbandiet, drie

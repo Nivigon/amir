@@ -368,10 +368,11 @@ Hij wacht op de klok: op een trage computer missen blast, gebrand, embers en lon
 moment, en zwijgt bij een treffer. Zonder deel duurt hij een paar minuten.
 
 `node tools/vuurcity_test.js [map] [kaart] [deel]` speelt hem in City Survival vanaf de lobby: waar de knop staat, de kit, elke vijandsoort, de hoogte van de klap, een ton, de winkel,
-echte rondes, en geen highscore. Kaart: `raid` (standaard), `dye` of `ishmul`. Duurt een paar minuten.
+echte rondes, en geen highscore. Kaart: `raid` (standaard), `dye` of `ishmul`. Duurt een paar minuten. Deel `trap` (altijd Ishmul) meet het vuur van de backjump op de
+opstapjes tegen dat op de vlakke grond: breedte, hoogte per trede, schade, de rol, de stoot, de hete kooi, mega en het Co-op-bericht.
 
 `node tools/mptest.js --vuur gast --spelers 2` speelt hem samen: de lobby, zijn beelden, vlam en spuw bij de anderen, en zijn treffers, verkoolde grond,
-stoot en kills bij de host. Ook `host` of `host,gast`; `--deel vuur`, `kit` of `soorten` voor een deel. Eén tegelijk, met `--cb` past er een tweede naast.
+stoot en kills bij de host. Ook `host` of `host,gast`; `--deel vuur`, `kit`, `soorten` of `trap` (het vuur op de opstapjes van Ishmul) voor een deel. Eén tegelijk, met `--cb` past er een tweede naast.
 
 `node tools/vuur_licht_test.js [--cb] [--shots map]` (een halve minuut) kijkt of hij licht blijft: zijn bijgesneden beelden en schaduwen gelijk aan een
 vol doek, het geheugen van zijn doeken, en geen hapering bij de Blast, ook niet na 12 s rust. `--cb`: met het Chromebook-profiel.

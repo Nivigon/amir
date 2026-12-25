@@ -69,7 +69,7 @@
 //   node tools/mptest.js --sperenzien --spelers 2      de speren van een ander: zijn soort in de hand, de soorten op zijn rug
 //                                        en zijn gif, ook op een geworpen speer (--shots map: een schermafdruk van wat de host ziet)
 //   node tools/mptest.js --vuur gast --spelers 2   de vuurspuwer (Torch) in Co-op: de lobby, zijn beelden en vlam bij de anderen, en
-//                                        zijn klap, vuur, verkoolde grond, stoot en kills bij de host (ook host of host,gast; --deel vuur, kit, winkel of soorten; met --terug na een refresh)
+//                                        zijn klap, vuur, verkoolde grond, stoot en kills bij de host (ook host of host,gast; --deel vuur, kit, winkel, soorten of trap (op Ishmul); met --terug na een refresh)
 //   node tools/mptest.js --kivuli        kopen bij Kivuli met drie spelers: ieder een ander ding, een kalebas voor het
 //                                        team, wat gekocht is weg voor iedereen, hij gaat weg als niemand meer iets kan kopen,
 //                                        en wie in een episode later binnenkomt ziet wat er al weg is
@@ -186,6 +186,7 @@ const { chromium } = laadPlaywright();
 const ROOT = path.dirname(__dirname);
 const args = process.argv.slice(2);
 if (args.includes('--wc') && !args.includes('--kaart')) args.push('--kaart', 'ishmul');
+if (args.includes('--vuur') && args[args.indexOf('--deel') + 1] === 'trap' && !args.includes('--kaart')) args.push('--kaart', 'ishmul');   // het vuur op de opstapjes
 if (args.includes('--markt') && !args.includes('--kaart')) args.push('--kaart', 'raid');
 if (args.includes('--patrouille') && !args.includes('--kaart')) args.push('--kaart', 'raid');   // meer patrouilles bij de wacht (PATROUILLE)   // de markt van The Raid (RM)
 if (args.includes('--kivuli') && !args.includes('--winkeleerst')) args.push('--winkeleerst');   // Kivuli: meteen in de winkel
@@ -428,7 +429,7 @@ async function islotZienProef(R){
 // --vuur host,gast: de vuurspuwer in Co-op (vsTref, vsMeld, vsKoolVan, vsAnderStap). Voor elke speler met de fakkel: de anderen zien
 // zijn eigen beelden in zijn outfit, zijn vlam en zijn spuw; zijn klap, vuur, verkoolde grond en stoot doen bij de host wat ze
 // solo doen, en een kill (ook door branden) staat op zijn naam.  node tools/mptest.js --vuur gast --spelers 2 [--shots map]
-// --deel vuur (beeld, klap, spuw, grond, val), kit (stoot, schild, kooi, projectiel), winkel (de upgrades van de stoot, de Phoenix Seed) of soorten: los van elkaar, twee tegelijk mag
+// --deel trap (alleen op --kaart ishmul), vuur (beeld, klap, spuw, grond, val), kit (stoot, schild, kooi, projectiel), winkel (de upgrades van de stoot, de Phoenix Seed) of soorten: los van elkaar, twee tegelijk mag
 async function vuurProef(R, wie){
   const H = R[0], deel = opt('--deel', 'alles'), doe = d => deel === 'alles' || deel === d;
   await tot(H.page, () => pvp.coop && pvp.coop.ronde >= 1, null, 60000);
@@ -490,6 +491,16 @@ async function vuurProef(R, wie){
     meld(await tot(H.page, () => !mpcLeeft(window.__stil.o), null, 6000) && (await st()).mkP === slot, n + 'hij sterft aan het branden, op zijn naam (slot ' + (await st()).mkP + ')');
     meld(await tot(A.page, g => pvp.coop.goud > g, g0, 3000), n + 'hij krijgt er goud voor');
     meld(await H.page.evaluate(p => vsKool.every(q => p === pvp.mij ? q.vuur.van === undefined : q.vuur.van === p), slot), n + 'de grond is van hem');
+    }
+    if (deel === 'trap'){                           // het vuur op de opstapjes van Ishmul: bij iedereen op dezelfde treden, en de host laat branden
+      await leeg(); for (const r of R) await r.page.evaluate(x => { vsKool.length = vsBrandt.length = 0; world = x; ph = terrainH(x); facing = -1; invuln = 99; knock = 0; }, r === A ? -640 : -500); await wacht(800);
+      await H.page.evaluate(() => { window.__trap = [-785, -865, -925].map(x => { const sp = { k: 'bandiet' }, o = [].concat(mpcMaak(sp, x, 1, terrainH(x)))[0]; mpcNaMaak(o, sp, null); o.hp = o.maxHp = 9; o.rust = 99; return { o, x }; }); setInterval(() => { for (const { o, x } of window.__trap){ o.x = x; o.knock = 0; } }, 16); });
+      await wacht(400); await A.page.evaluate(() => { facing = -1; vsKoolZet(-1, ph, { duur: 6.5 }); });
+      const zie = () => vsKool.map(p => [Math.round(p.x), Math.round(p.h)]).sort((a, b) => a[0] - b[0]).join(' ');
+      const w = await A.page.evaluate(zie); for (const r of rest) meld(await tot(r.page, () => vsKool.length > 3, null, 5000) && await r.page.evaluate(zie) === w && await r.page.evaluate(() => vsKool.every(p => Math.abs(p.h - terrainH(p.x)) < 2)), n + r.wie + ' heeft hetzelfde vuur op dezelfde treden (' + w + ')');
+      meld(new Set(w.split(' ').map(q => q.split(',')[1])).size === 4, n + 'over drie treden en de straat');
+      meld(await tot(H.page, () => window.__trap.every(({ o }) => o.hp < 9), null, 8000), n + 'de host laat op elke trede branden (' + await H.page.evaluate(() => window.__trap.map(({ o }) => o.hp + ' op ' + Math.round(o.base))) + ')');
+      if (shots) for (const r of R) await r.page.screenshot({ path: path.join(shots, 'vuur_' + A.wie + '_trap_bij_' + r.wie + '.png') });
     }
     if (doe('kit')){
     // 5. de schouderstoot, gewoon en na de rol door vuur (dan brandt hij)

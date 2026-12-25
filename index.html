@@ -29055,7 +29055,8 @@ const VS = {
   laadLoop: 0.45,
   // ---- de kit "ontwerp" (sbVuurKit): wegspringen en verkolen, terugrollen, een versterkte klap ----
   // de backjump verkoolt de grond in plaats van een muur: van, tot (Amir voor hem), duur (s), traag (het tempo van wie erin loopt)
-  kool: { van: 0.1, tot: 2.3, stap: 0.28, breed: 0.2, duur: 4.5, traag: 0.5, schade: 0.25, knock: 120 },
+  // glooi: zoveel px mogen plekken schelen en toch op een trede liggen (een oneffenheid)
+  kool: { van: 0.1, tot: 2.3, stap: 0.28, breed: 0.2, glooi: 6, duur: 4.5, traag: 0.5, schade: 0.25, knock: 120 },
   // hoe ver boven en onder Amirs voeten (in Amir hoog) de fakkel raakt, ongeveer zoals de stokken: ook wie een trede hoger of lager staat. onderKlein: voor laag spul
   bereikH: { boven: 0.9, onder: 1, onderKlein: 0.6 },
   // Reinier: de fakkel meet tot zijn lijf in plaats van zijn ankerpunt (vsLijfX), want in zijn uithaal ligt daar bijna een Amir tussen. half: zijn halve lijf;
@@ -29110,7 +29111,7 @@ function vsRolMag(){ return vsVeld() ? !!vsVeld().rol : sbVuurRol; }    // door 
 function vsRolVer(kant){
   if (!vsAan() || !vsVeld() || !vsVeld().doorrol || !vsKool.length) return 0;
   const D = VS.doorrol, A = islotA(), x = playerX(); let ver = -1;
-  const L = vsKool.filter(p => p.vuur.van === undefined && p.t >= 0 && p.duur - p.t > D.rest && Math.abs(p.h - ph) < CHAR_H * 0.35).map(p => [(p.x - x) * kant, p.R]).sort((a, b) => a[0] - b[0]);
+  const L = vsKool.filter(p => p.vuur.van === undefined && p.t >= 0 && p.duur - p.t > D.rest && vsKoolBij(p, x, ph, CHAR_H * 0.35)).map(p => [(p.x - x) * kant, p.R]).sort((a, b) => a[0] - b[0]);
   for (const [d, R] of L) if (d + R > 0 && d - R < (ver < 0 ? ROL.afstand : ver + D.gat * A)) ver = Math.max(ver, d + R);   // het begin moet binnen een gewone rol liggen
   return ver < 0 ? 0 : Math.max(ROL.afstand, Math.min(vsEen() ? VS.een.max : D.max, ver / A + D.na) * A);
 }
@@ -29324,7 +29325,7 @@ function vsCharges(){ return vsSchouders() ? VS.schouders : vsBashUp('beide') ? 
 // Strong shoulders: hoe hard ieder van de rij (van dichtbij naar ver) geduwd wordt om op een kluitje neer te komen, in zijn vuur als dat voor hem ligt
 function vsBashDuw(rij, kant){
   const S = VS.bash.sterk, A = islotA(), x = playerX(); let l = 9, r = -9, doel = S.doel;
-  for (const p of vsKool) if (p.duur - p.t > 0.5 && Math.abs(p.h - ph) < 40){ const d = (p.x - x) * kant / A; if (d > -0.3 && d < 4.5){ l = Math.min(l, d); r = Math.max(r, d); } }
+  for (const p of vsKool) if (p.duur - p.t > 0.5){ const d = (p.x - x) * kant / A; if (d > -0.3 && d < 4.5 && vsKoolBij(p, x, ph, 40)){ l = Math.min(l, d); r = Math.max(r, d); } }
   const kluit = (rij.length - 1) * S.tussen;
   if (r > 0.5 && l < S.doel + 0.6) doel = Math.max(l + S.rand, Math.min(r - S.rand - kluit, doel));   // de hele kluit binnen de strook
   return rij.map((q, i) => ({ kn: vsKluitKracht(doel + i * S.tussen - q.d), nx: x + kant * (doel + i * S.tussen) * A }));   // nx: de plek in de wereld, voor de host (vsVanGast)
@@ -29781,8 +29782,8 @@ function vsBackjump(){
   if (jump) jump.phase = 'air'; else jump = { phase: 'air', t: 0 };
   pvh = Math.max(pvh, S.op * jumpV()); coyote = 0; fell = false;
   vsTerug = { t: 0, kant, geraakt: new Set(), x0: playerX() - kant * 0.1 * islotA(), h0: ph, mega };
-  const xd = playerX() + kant * VF.straal.neer * islotA(), b = vsTerug;   // de straal wijst naar een vaste plek op de grond, ook terwijl hij wegvliegt
-  vfSpuit({ eind: 0.3, kan: () => vsTerug === b, doel: () => [xd, h] });
+  const xd = playerX() + kant * VF.straal.neer * islotA(), hd = vsTrapH(playerX(), xd, h) ?? h, b = vsTerug;   // de straal wijst naar een vaste plek op de grond, ook terwijl hij wegvliegt
+  vfSpuit({ eind: 0.3, kan: () => vsTerug === b, doel: () => [xd, hd] });
   if (vsOntwerp()) vsKoolZet(kant, h, mega ? { tot: VS.mega.tot, duur: VS.mega.duur } : groot ? VS.een.kool : vsBash() ? { duur: VS.bash.vuur } : null, mega);
   else if (!gatOp(x, h) && Math.abs(vloerBij(x, h) - h) < 30) vsMuren.push({ x, h, t: 0, lNu: x, rNu: x });
   vgSpeel('terugsprong'); shake = Math.max(shake, 0.26);
@@ -29800,33 +29801,72 @@ function vsBackjumpStap(dt){
 // ---- de kit "ontwerp": verkoolde grond, de klappen en de fontein ----
 function vsKoolZet(kant, h, meer, mega){           // meer: een langere strook die langer blijft (Mwenge 8, na een slok); mega: Mwenge 12
   const K = meer ? { ...VS.kool, ...meer } : VS.kool, A = islotA(), x0 = playerX(), vuur = mega ? { op: true, mega: true, schade: VS.mega.schade } : { op: false };   // vuur: hoort bij elkaar; op: er is al een keer doorheen gerold (Mwenge 10), bij mega vanaf het begin: geen nieuwe versterking
-  if (mega) vsKoolRuim(x0 + kant * (K.van - K.breed) * A, x0 + kant * (K.tot + K.breed) * A, h);
-  const n0 = vsKool.length;
-  for (let d = K.van, i = 0; d <= K.tot; d += K.stap, i++){
-    const x = x0 + kant * d * A;
-    if (gatOp(x, h) || Math.abs(vloerBij(x, h) - h) > 30) break;   // tot de rand van een ravijn of een trede
-    vsKool.push({ x, h, R: K.breed * A * (0.95 + Math.random() * 0.25), t: -0.04 - i * 0.022, duur: K.duur, vuur });   // van hem af, met het vuur mee
+  if (mega) vsKoolRuim(x0 + kant * (K.van - K.breed) * A, x0 + kant * (K.tot + K.breed) * A, h, x0);
+  const n0 = vsKool.length, leg = (x, h, i) => vsKool.push(vsKoolRand({ x, h, R: K.breed * A * (0.95 + Math.random() * 0.25), t: -0.04 - i * 0.022, duur: K.duur, vuur }));   // van hem af, met het vuur mee
+  for (let d = K.van, i = 0, xv = x0, hv = h; d <= K.tot; d += K.stap, i++){
+    const x = x0 + kant * d * A, hx = vsTrapH(xv, x, hv); if (hx === null) break;   // tot de rand van een ravijn, een muur of een hoge trede; een trap van opstapjes volgt hij
+    if (i) for (let n = 0; n < 9; n++){             // op een groot scherm past er een hele trede tussen twee plekken: die krijgt er zelf een
+      const p = vsKool[vsKool.length - 1], a = kant > 0 ? p.tr : p.tl; if (!Number.isFinite(a) || (x - a) * kant <= 0) break;
+      const h1 = vsTrapH(p.x, a + kant, p.h), b = h1 === null || Math.abs(h1 - p.h) < 1 ? a : vsTredeRand(a + kant, h1, kant, (x - a) * kant);
+      if (!Number.isFinite(b) || (x - b) * kant <= 0 || Math.abs(b - a) < 2) break;
+      leg((a + b) / 2, h1, i - 0.5);
+    }
+    leg(x, hx, i); xv = x; hv = hx;
   }
   vsKoolStrook(n0);
-  if (mpCoopAan() && vsKool.length > n0) pvpZend({ t: 'vk', d: K.duur, h: Math.round(h), l: vsKool.slice(n0).map(p => [Math.round(p.x), Math.round(p.R)]) });   // hij ligt er bij iedereen
+  if (mpCoopAan() && vsKool.length > n0) pvpZend({ t: 'vk', d: K.duur, h: Math.round(h), l: vsKool.slice(n0).map(p => [Math.round(p.x), Math.round(p.R)].concat(p.h === h ? [] : Math.round(p.h))) });   // hij ligt er bij iedereen; een plek op een andere trede met zijn eigen hoogte
+}
+// ---- het vuur op een trap (OPSTAP) ----
+// De vloer op x1 voor vuur dat vanaf x0 (hoogte h) over de grond loopt: opstapjes op en af volgt het. Een oneffenheid tot 30 telt niet
+// (dan blijft het op h, zoals altijd). null: er zit een ravijn, een muur of een hoge trede tussen
+function vsTrapH(x0, x1, h){
+  const n = Math.max(1, Math.ceil(Math.abs(x1 - x0) / 8));
+  for (let i = 1; i <= n; i++){
+    const x = x0 + (x1 - x0) * i / n, v = vloerBij(x, h), d = Math.abs(v - h);
+    if (gatOp(x, h)) return null;
+    if (d <= OPSTAP.max + 1 && d > 0 && opstapBij(x, h, v)) h = v; else if (d > 30) return null;
+  }
+  return h;
+}
+// waar de trede met hoogte h vanaf x naar deze kant ophoudt (een wereld-x), of oneindig als dat verder is dan ver
+function vsTredeRand(x, h, kant, ver){
+  const weg = q => { const v = vloerBij(q, h), d = Math.abs(v - h); return !!gatOp(q, h) || d > 30 || d > VS.kool.glooi && opstapBij(q, h, v); };
+  if (!weg(x)) for (let a = 0; a < ver; a += 6){
+    let b = Math.min(ver, a + 6); if (!weg(x + kant * b)) continue;
+    for (let i = 0; i < 5; i++){ const m = (a + b) / 2; if (weg(x + kant * m)) b = m; else a = m; }
+    return x + kant * a;
+  }
+  return kant * Infinity;
+}
+// tl en tr: de randen van zijn trede. Verder tekent hij niet, anders hing er vuur in de lucht of in de trede erboven
+function vsKoolRand(p){ const ver = 0.6 * islotA(); p.tl = vsTredeRand(p.x, p.h, -1, ver); p.tr = vsTredeRand(p.x, p.h, 1, ver); return p; }
+// een plek met straal r, afgeknipt op zijn trede: [het midden, de halve breedte]
+function vsKoolVak(p, r){ const l = Math.max(p.x - r, p.tl), q = Math.min(p.x + r, p.tr); return [(l + q) / 2, Math.max(0, (q - l) / 2)]; }
+// ligt dit vuur op de vloer van wie op x en h staat, over een trap van opstapjes gerekend? marge: zoveel hoogteverschil mag altijd
+function vsKoolBij(p, x, h, marge){
+  if (Math.abs(p.h - h) < marge) return true;
+  const v = vsTrapH(x, p.x, h); return v !== null && Math.abs(v - p.h) < 2;
 }
 // de verkoolde grond van een teamgenoot
 function vsKoolVan(m){
   if (!Array.isArray(m.l) || m.p == null || m.p === pvp.mij || !Number.isFinite(+m.h)) return;
   const n0 = vsKool.length, vuur = { op: true, van: m.p }, duur = Math.max(0, Math.min(8, +m.d || 0));   // op: door zijn vuur rollen laadt mij niet op
-  m.l.slice(0, 20).forEach(([x, R], i) => { if (Number.isFinite(x) && Number.isFinite(R)) vsKool.push({ x, h: +m.h, R, t: -0.04 - i * 0.022, duur, vuur }); });
+  m.l.slice(0, 40).forEach(([x, R, h], i) => { if (Number.isFinite(x) && Number.isFinite(R)) vsKool.push(vsKoolRand({ x, h: Number.isFinite(h) ? h : +m.h, R, t: -0.04 - i * 0.022, duur, vuur })); });   // h: op een trap ligt een plek op zijn eigen trede
   vsKoolStrook(n0);
 }
 function vsKoolStrook(n0, L = vsKool){
-  for (let i = n0; i < L.length; i += 3){          // per drie plekken een strook vuur (VF), nooit voorbij de laatste plek
-    const p = L[i], q = L[Math.min(i + 2, L.length - 1)];
-    p.strook = { dx: (q.x - p.x) / 2, b: Math.abs(q.x - p.x) + 0.5 * islotA() };
+  const A = islotA();
+  for (let i = n0, n; i < L.length; i += n){       // per drie plekken een strook vuur (VF), nooit voorbij de laatste plek, en op een trap elke trede zijn eigen
+    for (n = 1; n < 3 && i + n < L.length && Math.abs(L[i + n].h - L[i].h) <= VS.kool.glooi;) n++;
+    const p = L[i], q = L[i + n - 1], [a, b] = q.x < p.x ? [q, p] : [p, q];
+    const l = a.x - a.tl < 0.3 * A ? a.tl : a.x - 0.25 * A, r = b.tr - b.x < 0.3 * A ? b.tr : b.x + 0.25 * A;   // tot aan de rand van zijn trede
+    p.strook = { dx: (l + r) / 2 - p.x, b: r - l };
   }
 }
 // Mwenge 12: waar mega komt te liggen verdwijnt mijn oudere vuur, zodat schade en traagheid niet stapelen. Wat er van een oud vuur overblijft krijgt zijn stroken opnieuw
-function vsKoolRuim(a, b, h){
+function vsKoolRuim(a, b, h, x0){
   const l = Math.min(a, b), r = Math.max(a, b), geraakt = new Set();
-  for (let i = vsKool.length - 1; i >= 0; i--){ const p = vsKool[i]; if (p.vuur.van === undefined && p.x > l && p.x < r && Math.abs(p.h - h) < 30){ geraakt.add(p.vuur); vsKool.splice(i, 1); } }
+  for (let i = vsKool.length - 1; i >= 0; i--){ const p = vsKool[i]; if (p.vuur.van === undefined && p.x > l && p.x < r && vsKoolBij(p, x0, h, 30)){ geraakt.add(p.vuur); vsKool.splice(i, 1); } }
   for (const v of geraakt){ const L = vsKool.filter(p => p.vuur === v); for (const p of L) p.strook = null; vsKoolStrook(0, L); }
 }
 function vsKoolStap(dt){
@@ -29835,7 +29875,7 @@ function vsKoolStap(dt){
     if (p.t > p.duur){ vsKool.splice(i, 1); continue; }
     if (p.t < 0) continue;
     const uit = Math.min(1, (p.duur - p.t) / 0.8);
-    if (!vfKan('grond') && Math.random() < dt * (p.t < 0.5 ? 30 : 7) * uit) vsVlam(p.x + (Math.random() * 2 - 1) * p.R, p.h + 3, 0, (60 + Math.random() * 110) * (p.vuur.mega ? 1.5 : 1), ((p.t < 0.5 ? 17 : 8) + Math.random() * 8) * (p.vuur.mega ? 1.4 : 1), 0.24 + Math.random() * 0.2);
+    if (!vfKan('grond') && Math.random() < dt * (p.t < 0.5 ? 30 : 7) * uit) vsVlam(Math.max(p.tl, Math.min(p.tr, p.x + (Math.random() * 2 - 1) * p.R)), p.h + 3, 0, (60 + Math.random() * 110) * (p.vuur.mega ? 1.5 : 1), ((p.t < 0.5 ? 17 : 8) + Math.random() * 8) * (p.vuur.mega ? 1.4 : 1), 0.24 + Math.random() * 0.2);
     for (const [k, o] of vsVijanden()) if (vsPlasOp(p, o)) { vsBrand(k, o, false, p.vuur); if (k === 'kooimannen'){ o._vuurIn = vsKlok; o._vuurVan = p.vuur; } }   // (de kooiman: zijn kooi wordt heet, KOOI_HEET) wie erin loopt brandt, en vsPlasTraagK maakt hem trager
   }
 }
@@ -29846,8 +29886,8 @@ function vsKoolTeken(cx, scale, groundY){
     for (const p of vsKool){
       if (p.t < 0 || p.vuur.mega) continue;
       const g = Math.min(1, p.t / 0.12) * Math.min(1, (p.duur - p.t) / 0.8); if (g <= 0.02) continue;
-      const q = kl === '#e2561c' ? 0.75 + 0.25 * Math.sin(vsKlok * 5 + p.x) : 1, x = cx + (p.x - world), y = groundY - (p.h - 3) * scale;
-      ctx.moveTo(x + p.R * rx * g * q, y); ctx.ellipse(x, y, p.R * rx * g * q, ry * scale * g, 0, 0, 7);
+      const q = kl === '#e2561c' ? 0.75 + 0.25 * Math.sin(vsKlok * 5 + p.x) : 1, [m, b] = vsKoolVak(p, p.R * rx * g * q), x = cx + (m - world), y = groundY - (p.h - 3) * scale;
+      ctx.moveTo(x + b, y); ctx.ellipse(x, y, b, ry * scale * g, 0, 0, 7);
     }
     ctx.fill();
   }
@@ -29857,7 +29897,7 @@ function vsMegaTeken(cx, scale, groundY){
   const M = VS.mega, L = vsKool.filter(p => p.vuur.mega && p.t >= 0 && Math.abs(p.x - world) < W), g = p => Math.min(1, p.t / 0.12) * Math.min(1, (p.duur - p.t) / 0.8);
   for (const [kl, rx, ry] of [['#070403', 1.15 * M.zwart, 21], ['#1a0c08', 0.95 * M.zwart, 15]]){   // dieper naar voren dan gewone grond: de barsten liggen voor de vlammen
     ctx.fillStyle = kl; ctx.beginPath();
-    for (const p of L){ const k = g(p); if (k <= 0.02) continue; const x = cx + (p.x - world), y = groundY - (p.h - 8) * scale; ctx.moveTo(x + p.R * rx * k, y); ctx.ellipse(x, y, p.R * rx * k, ry * scale * k, 0, 0, 7); }
+    for (const p of L){ const k = g(p); if (k <= 0.02) continue; const [m, b] = vsKoolVak(p, p.R * rx * k), x = cx + (m - world), y = groundY - (p.h - 8) * scale; ctx.moveTo(x + b, y); ctx.ellipse(x, y, b, ry * scale * k, 0, 0, 7); }
     ctx.fill();
   }
   ctx.save(); ctx.lineCap = ctx.lineJoin = 'round';
@@ -29865,10 +29905,10 @@ function vsMegaTeken(cx, scale, groundY){
     ctx.strokeStyle = kl; ctx.lineWidth = dik * scale;
     for (const p of L){
       const k = g(p); if (k <= 0.05) continue;
-      const x = cx + (p.x - world), y = groundY - (p.h - 8) * scale, z = Math.round(p.x), puls = 0.5 + 0.5 * Math.sin(vsKlok * 3.2 + p.x * 0.011);
+      const [m, R] = vsKoolVak(p, p.R * M.zwart * 0.95 * k), x = cx + (m - world), y = groundY - (p.h - 8) * scale, z = Math.round(p.x), puls = 0.5 + 0.5 * Math.sin(vsKlok * 3.2 + p.x * 0.011);
       ctx.globalAlpha = k * (fel ? 0.35 + 0.65 * puls : 0.75 + 0.25 * puls); ctx.beginPath();
       for (let j = 0; j < 2; j++){                 // twee gekartelde barsten per plek, over de hele breedte: samen een net over de strook
-        const R = p.R * M.zwart * 0.95 * k, y0 = (3 + j * 6 + vlRuis(z + j * 7) * 3) * scale;
+        const y0 = (3 + j * 6 + vlRuis(z + j * 7) * 3) * scale;
         for (let i = 0; i <= 5; i++){ const u = i / 5 * 2 - 1, px = x + u * R, py = y + (y0 + (vlRuis(z + j * 13 + i * 3) - 0.5) * 7 * scale) * Math.sqrt(Math.max(0, 1 - u * u * 0.85)); if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py); }
       }
       ctx.stroke();
