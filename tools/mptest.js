@@ -2299,7 +2299,7 @@ async function terugProef(R){
   meld(await tot(H.page, () => pvp.coop && pvp.coop.ronde >= 1, null, 60000), 'ronde 1 loopt');
   for (const r of R) await r.page.evaluate(() => { godMode = true; MPC_LEIBAND.max = 1e9; });
   const terug = async (hostWeetHet, ronde) => {
-    await G.page.evaluate(() => { const C = pvp.coop; C.goud = 77; hppotionCarry = 2; C.koop.amulet = 3; if (mpVuur()){ C.koop.stootsterk = C.koop.stootbeide = true; zhCarry = 1; } });
+    await G.page.evaluate(() => { const C = pvp.coop; C.goud = 77; hppotionCarry = 2; C.koop.amulet = 3; if (mpVuur()){ C.koop.stootsterk = C.koop.stootbeide = C.koop.kalgroot = true; kal.n = 3; kal.d = 1; zhCarry = 1; } });
     // de eerste keer: de speer uit zijn hand ligt verderop in de grond, en een tweede ligt los nog verder
     const gStok = stokken.includes('gast');            // --stokken gast: na het terugkomen weer de stokken (de keuze van de host, niet van dit apparaat)
     const ligt = ronde.startsWith('de oude') && !gStok && !vuur.includes('gast') ? await G.page.evaluate(() => {
@@ -2342,6 +2342,7 @@ async function terugProef(R){
     meld(Math.abs(g.x - h.x) < 400, ronde + ': naast de host (' + Math.round(g.x) + ' en ' + Math.round(h.x) + ')');
     const wp = await G.page.evaluate(() => ({ w: pvp.wapen[pvp.mij], stok: STOK_AAN, hand: spear || spearFound, br: pvp.broek[pvp.mij], lijst: mpBroekLijst() === MP_VACHT }));
     if (gVuur) meld(await G.page.evaluate(() => vsBashUp('sterk') && vsBashUp('beide') && !vsBashUp('vaart') && vsStootN === 2 && zhCarry === 1), ronde + ': zijn upgrades en de Phoenix Seed zijn er nog');
+    if (gVuur){ const k = await G.page.evaluate(() => [kalAan(), kal.n, kalMax(), kal.d]); meld(k.join() === 'true,3,8,1', ronde + ': er zitten nog 3 van de 8 slokken in zijn kalebas (' + k + ')'); }
     if (gVuur) meld(await G.page.evaluate(() => mpVuur() && vsAan() && vuurAan() && mpBroekLijst() === MP_VUUR && /^vu/.test(pvp.broek[1])) && await tot(H.page, () => mpVuurVan(1) && !!vaVan(pvp.anders[1].g.im) && Array.isArray(pvp.anders[1].g.vv), null, 5000), ronde + ': weer de vuurspuwer, ook bij de host (' + wp.w + ', ' + wp.br + ')'); else
     if (gStok) meld(wp.w === 'stok' && wp.stok && !wp.hand && wp.lijst, ronde + ': weer met de stokken, zonder speer in de hand (' + wp.w + ', ' + wp.br + ')');
     else meld(wp.w === 'speer' && !wp.stok, ronde + ': weer met de speer (' + wp.w + ')');
