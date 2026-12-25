@@ -2362,6 +2362,8 @@ async function terugProef(R){
     meld(g.ronde === h.ronde && g.lobby === 'coop', ronde + ': dezelfde ronde als de host (' + g.ronde + ' en ' + h.ronde + ')');
     meld(Math.abs(g.vij - h.vij) <= 1, ronde + ': dezelfde vijanden (gast ' + g.vij + ', host ' + h.vij + ')');
     const neer = await G.page.evaluate(() => window.__neer); meld(!!neer && neer[1] != null && Math.abs(neer[0] - neer[1]) < 400, ronde + ': naast de host (' + neer + ')');
+    const vroeg = await G.page.evaluate(() => { const A = pvp.anders[0], g = A.g, l = lives; A.g = null; world = -2550; pvp.herin = { st: null }; mpTerugNaLos(); A.g = g; lives = l; return [world, A.nu.x]; });
+    meld(Math.abs(vroeg[0] - vroeg[1]) < 400, ronde + ': ook als er nog geen beeld van de host is (' + vroeg + ')');
     const wp = await G.page.evaluate(() => ({ w: pvp.wapen[pvp.mij], stok: STOK_AAN, hand: spear || spearFound, br: pvp.broek[pvp.mij], lijst: mpBroekLijst() === MP_VACHT }));
     if (gVuur) meld(await G.page.evaluate(() => vsBashUp('sterk') && vsBashUp('beide') && !vsBashUp('vaart') && vsStootN === 2 && zhCarry === 1), ronde + ': zijn upgrades en de Phoenix Seed zijn er nog');
     if (gVuur){ const k = await G.page.evaluate(() => [kalAan(), kal.n, kalMax(), kal.d]); meld(k.join() === 'true,3,8,1', ronde + ': er zitten nog 3 van de 8 slokken in zijn kalebas (' + k + ')'); }
