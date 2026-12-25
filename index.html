@@ -28974,6 +28974,7 @@ const VS = {
          kool: { tot: 3.1, duur: 6.5 }, max: 5.8, klap: 1, duw: 420 },   // klap: de schade van de fakkel; duw: slag 1 duwt maar zo hard, zodat de doordraai hem nog raakt en wegslaat
   // Mwenge 9 (vuur.ritme, bovenop een): slag 1 is een lichte tik, slag 2 de zware klap. adem: zo lang F vast voor er vuur is (loslaten spuwt);
   // open: zo lang na de tik staat de klap klaar, ook na een misser. tik en klap vullen VS.klap.zwaar aan (traag: het tempo, raak op 0,34 maal traag).
+  // ver: de klap reikt iets verder dan de tik (1,05), tegen elke vijand
   // naast: zoveel anderen raakt de klap ook, voor naastSchade en met naastDuw; stop, tril: de hapering en de schok bij de treffer; toon, vol: de zwaai
   // kooi: raakt de klap een kooiman in zijn aanloop, dan breekt die slag af en slaat hij zoveel seconden niet (vsKooiStop)
   // drinkKoel: na een slok kan hij zoveel seconden niet drinken; daarvoor altijd, ook als het vuur nog laadt
@@ -28984,7 +28985,7 @@ const VS = {
            // duw: hoe hard de voorste terugvliegt, en de rest achter hem; heel: in de sprong raakt niets hem
            stoot: { koel: 8, stun: 2, van: 0.28, tot: 0.64, hoog: 0.46, ver: 0.62, rij: 0.85, duw: 850, rest: 0.9, los: 1.0, eind: 1.24, stop: 0.12, hitstop: 0.12, tril: 0.4 },
            tik:  { traag: 0.9, schade: 0.5, knock: 200, rust: 0.6, naast: 0, stop: 0.04, tril: 0.12, toon: 1.25, vol: 0.6 },
-           klap: { traag: 1.6, schade: 1.5, knock: 1150, rust: 1, naast: 2, naastSchade: 0.5, naastDuw: 450, stop: 0.13, tril: 0.42, toon: 0.76, vol: 1.35, dreun: true, kooi: 1 } },
+           klap: { ver: 1.2, traag: 1.6, schade: 1.5, knock: 1150, rust: 1, naast: 2, naastSchade: 0.5, naastDuw: 450, stop: 0.13, tril: 0.42, toon: 0.76, vol: 1.35, dreun: true, kooi: 1 } },
   // Mwenge 10 (vuur.punten, bovenop ritme): de basiskit als mace. max: zoveel vuurpunten (vuur.max in het level gaat voor), per: vanzelf een punt in zoveel
   // seconden, slok: zoveel punten uit een slok, drinkKoel: daarna zo lang niet drinken, groot: zo lang F vast voor de grote spuw.
   // tik en klap vullen VS.ritme aan. tijd: [echte seconden, tijd in de beelden]: rustig uithalen, even hoog houden, op vol tempo slaan en vlot weer los
@@ -29052,6 +29053,9 @@ const VS = {
   kool: { van: 0.1, tot: 2.3, stap: 0.28, breed: 0.2, duur: 4.5, traag: 0.5, schade: 0.25, knock: 120 },
   // hoe ver boven en onder Amirs voeten (in Amir hoog) de fakkel raakt, ongeveer zoals de stokken: ook wie een trede hoger of lager staat. onderKlein: voor laag spul
   bereikH: { boven: 0.9, onder: 1, onderKlein: 0.6 },
+  // Reinier: de fakkel meet tot zijn lijf in plaats van zijn ankerpunt (vsLijfX), want in zijn uithaal ligt daar bijna een Amir tussen. half: zijn halve lijf;
+  // achter: zoveel verder raakt de klap (slag 2) hem achter Amir; stop: zo dicht op zijn lijf houdt de stap van een slag op
+  reinier: { half: 0.23, achter: 0.7, stop: 0.55 },
   eenKlap: ['snakes', 'fosforSlangen', 'scorps'],  // deze soorten zijn dood aan een klap met de fakkel, ook aan de tik (de hyena niet)
   rolSlok: 1,                                      // de andere keuze: zoveel slokken komen er per rol door vuur bij (vsRolVult)
   geladen: 2.5,                                    // zo lang na de rol blijft de versterkte klap klaarstaan
@@ -29852,8 +29856,16 @@ function vsKlapHoogte(k, o){
   const H = VS.bereikH, dh = ((o.base || 0) - ph) / CHAR_H;
   return dh <= H.boven && dh >= -(VS.eenKlap.includes(k) || k === 'hyenas' ? H.onderKlein : H.onder);
 }
+// Reinier, oud of nieuw (niet Reina): waar zijn lijf staat, ook midden in een uithaal; van de rest het ankerpunt
+function vsIsReinier(o){ return !o.reina && reinieren.includes(o); }
+function vsLijfX(o){ return !vsIsReinier(o) ? o.x : o.v2 ? rei2LijfX(o) : reiMidX(o); }
+// houdt Reinier de stap van een slag tegen? Zonder dit stapte Amir door hem heen, en dan stond hij bij de klap achter zijn rug
+function vsReinierVoor(){
+  const x = playerX(), kant = vsKlap.kant, A = islotA();
+  return reinieren.some(o => { if (!vsIsReinier(o) || !mpcLeeft(o) || !vsKlapHoogte('reinieren', o)) return false; const d = (vsLijfX(o) - x) * kant / A; return d > 0 && d < VS.reinier.stop; });
+}
 // de volgorde waarin een klap raakt: de dichtstbijzijnde eerst, en wie een trede hoger of lager staat pas na wie voor hem staat
-function vsKlapRang(o){ return Math.abs(o.x - playerX()) + (Math.abs((o.base || 0) - ph) > CHAR_H * 0.6 ? 10 * islotA() : 0); }
+function vsKlapRang(o){ return Math.abs(vsLijfX(o) - playerX()) + (Math.abs((o.base || 0) - ph) > CHAR_H * 0.6 ? 10 * islotA() : 0); }
 // de kant die de speler nu vasthoudt, of 0
 function vsKant(){ const l = keys['ArrowLeft'] || keys['a'] || keys['A'], r = keys['ArrowRight'] || keys['d'] || keys['D']; return l && !r ? -1 : r && !l ? 1 : 0; }
 // omdraaien voor of tijdens de aanloop van een klap, zoals het met de stokken ook kan
@@ -29902,8 +29914,8 @@ function vsKlapStap(dt){
     const een = vsEen() && !K.vuur && b.slag === 1, R = K.naast !== undefined;   // Mwenge 8: slag 1 raakt alleen de voorste, de doordraai iedereen voor hem. R: Mwenge 9, de klap raakt de voorste vol en hooguit naast anderen half
     if (b.t < K.uit) for (const [k, o] of vsVijanden().sort((p, q) => een || R ? vsKlapRang(p[1]) - vsKlapRang(q[1]) + (b.slag === 2 && vsPunten() ? 1e4 * ((q[1] === vsTikO) - (p[1] === vsTikO)) : 0) : 0)){
       if (b.geraakt.has(o) || een && b.geraakt.size || R && b.geraakt.size > K.naast) continue;
-      const d = (o.x - x) * b.kant / A;
-      if (d > K.ver || d < -K.achter - 0.15 || !vsKlapHoogte(k, o)) continue;
+      const d = (vsLijfX(o) - x) * b.kant / A, Q = vsIsReinier(o) ? VS.reinier : null;   // Reinier: tot de rand van zijn lijf, en de klap raakt hem ook achter Amir
+      if (d > K.ver + (Q ? Q.half : 0) || d < -K.achter - 0.15 - (Q ? Q.half + (b.slag === 2 ? Q.achter : 0) : 0) || !vsKlapHoogte(k, o)) continue;
       const naast = R && b.geraakt.size > 0; b.geraakt.add(o); if (b.slag === 1) vsTikO = o;
       const raak = vsTref(k, o, { s: R ? naast ? K.naastSchade : K.schade : vsEen() && !K.vuur ? VS.een.klap : K.schade, kt: d < 0 ? -b.kant : b.kant,
         kn: R ? naast ? K.naastDuw : K.knock : een ? VS.een.duw : K.knock, dr: !K.vuur, ru: K.rust,   // ru: hij wankelt even, tijd om te spuwen of te drinken
@@ -30505,7 +30517,7 @@ function vaRest(S){ const N = vaNu, rest = S.b[S.b.length - 1].r - N.r; if (rest
 function vaSchuif(px){
   if (!onGround) return;
   const stap = vaNu.kant * px * nowScale();
-  if (px > 0 && stokVijandVoor((vsStoot ? VS.ritme.stoot.stop : VA.stop) * islotA()) || gatOp(world + stap, ph) || randOp(stap)) return;   // niet door een vijand heen, geen ravijn in
+  if (px > 0 && stokVijandVoor((vsStoot ? VS.ritme.stoot.stop : VA.stop) * islotA()) || px > 0 && vsKlap && vsReinierVoor() || gatOp(world + stap, ph) || randOp(stap)) return;   // niet door een vijand heen, geen ravijn in
   if (camEase === null) camEase = world;
   camVast = false;
   if (camVorig !== null) camVorig += stap;
@@ -30783,7 +30795,7 @@ function vlLaag(k){ return k === 'snakes' || k === 'scorps' ? 0.25 : k === 'hyen
 function vlPlof(k, o, b, raak){
   const m = vfKop(); if (!vlNieuw() || !m || !vfKan('vlam')) return;
   const sc = nowScale(), x = playerX(), laag = vlLaag(k), basis = o.base || 0;
-  const ver = Math.min((m.x - x) * b.kant + 14 * sc, Math.max((o.x - x) * b.kant - 45 * sc, 100 * sc));   // op de kop van de fakkel, of eerder als de vijand dichterbij staat
+  const ver = Math.min((m.x - x) * b.kant + 14 * sc, Math.max((vsLijfX(o) - x) * b.kant - 45 * sc, 100 * sc));   // op de kop van de fakkel, of eerder als de vijand dichterbij staat
   vlPloffen.push({ x: x + b.kant * ver, h: Math.min(m.h, basis + 0.8 * laag * CHAR_H), kant: b.kant, t: 0, z: vlPloffen.length + Math.floor(vsKlok * 60) % 997, o: raak ? o : null, laag, basis });
   const P = vlPloffen[vlPloffen.length - 1]; if (mpCoopAan()) pvpZend({ t: 'vp', x: Math.round(P.x), h: Math.round(P.h), k: b.kant, a: k, id: o.mpId, r: raak ? 1 : 0 });
 }
