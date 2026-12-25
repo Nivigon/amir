@@ -22,6 +22,7 @@ kiest hij bijna nooit, hij vindt het te zwak.
 | Ilúvatar torch (hieronder) | gevraagd, in de maak |
 | Grondvuur even breed op opstapjes als op vlakke grond | gevraagd, in de maak |
 | Chaser blijft in de lucht hangen en gaat niet dood | gemeld door Tom, wordt uitgezocht; staat ook op het tabblad Notities van de testers-Sheet |
+| Een druk op F geeft soms twee slagen, ook met het stuiterfilter van 50 ms | gemeld door Tom, wordt uitgezocht zonder dat hij F9 hoeft te gebruiken |
 | Balans van Heavy en Ilúvatar, met of zonder tussenfakkel | gevraagd, wordt doorgerekend |
 
 ## Ilúvatar torch
@@ -43,6 +44,8 @@ kiest hij bijna nooit, hij vindt het te zwak.
 ## Derde fakkel: pantser (besproken, niet gebouwd)
 
 - Met momentum bouw je pantser op, zodat je minder schade krijgt (genoemd: tot een kwart, misschien meer). Een treffer haalt er een deel af.
+- **Gevraagd (het beeld)**: geen oranje rand om hem heen, maar een echte korst op zijn lijf, een beetje als lava. Voorstel: meer pantser is meer korst, en
+  bij een treffer breekt er zichtbaar een deel af.
 - De zwakte hoort te zijn dat je niet klem mag komen te zitten.
 - Dit kwam in plaats van de koperen fakkel die projectielen verbrandt: die zou al snel de standaardkeuze worden.
 
