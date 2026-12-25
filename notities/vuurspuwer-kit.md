@@ -37,6 +37,10 @@ vuur is schaars, komt alleen uit zijn mond of van zijn fakkel, en het hoofdwerk 
   tweede helft (`rolWil`, `vsRolVroeg`; wie F vasthoudt tot over de helft telt ook), door eigen vuur de hele rol.
 - **Klaarzetten**: tijdens de tik telt F meteen voor de klap, tijdens de klap pas vanaf de treffer. Een rol wist de slag en wat er klaarstond (`vsRolBreek`);
   eerst liep die slag door in de rol, en sloeg hij vanzelf (24-12-2026).
+- **Dubbel slaan met een druk** (25-12-2026): omdat F al vanaf het begin van de tik telt, werd een toets die nastuitert een tweede slag. Binnen 50 ms na het
+  loslaten telt F niet (`VS.stuiter`, `vsStuitert`). In de meter (F9) staat `F key`: het aantal genegeerde drukken en de kortste tussentijd die wel telde. Slaat
+  hij nog dubbel en staat daar iets net boven de 50, dan mag `stuiter` omhoog; staat er 150 of meer, dan is het een echte tweede druk en ligt het aan het
+  klaarzetten zelf (F tijdens de tik).
 - **De balk** (`vsPuntBalk`, de kleuren in `VS_PUNT`): dieprode blokjes onder zijn levens, een per punt, met hetzelfde lichte randje als de levensbalk maar platter.
   Een punt dat laadt blijft donker met vooraan een gloeirand die feller wordt; pas vol springt het naar de volle kleur. De balk blijft even breed, dus met een
   derde of vierde punt (`vuur.max` in het level) worden de blokjes smaller. Tijdelijke punten (`vsExtra`) staan achteraan in lichtgeel en gaan als eerste op;

@@ -28992,6 +28992,7 @@ const VS = {
   // (raak bij 0,34 in de beelden; gaat voor traag). haal: het zachte geluid van de uithaal, meteen bij het indrukken. erbij: wat de slagen na de rol door vuur extra doen; open: zo lang wacht de tweede dan, adem: het inademen dan
   // hap: na zoveel seconden in het vuur brandt er een stuk uit een schild, een keer per vuur; wil: zo lang na de rol telt een F uit de rol nog
   // rest: de stoot duwt wie achter de voorste staat maar zoveel daarvan; brandt: na de rol zoveel tikken vuur op wie de stoot raakt
+  stuiter: 50,                                     // zoveel ms na het loslaten telt F nog niet opnieuw: de toets stuitert na (vsStuitert)
   punten: { max: 2, per: 15, slok: 1, drinkKoel: 20, groot: 1.2, sprong: 1, hap: 1, wil: 0.5, rolWil: 0.5,   // rolWil: vanaf dit deel van de rol telt F voor erna
            
             tik:  { tijd: [[0, 0], [0.16, 0.165], [0.26, 0.195], [0.4, 0.34], [0.48, 0.42], [0.7, 0.68]], schade: 0.75, knock: 160, rust: 1.35, haal: [0.14, 650, 0.2] },
@@ -29157,6 +29158,16 @@ function vsVast(){ return !!vsStoot || !!vsBlast || !!vsTerug || !!vsKlap || !!v
 function vsRolWacht(){ return !!vsStoot || !!vsFontein || vsDrinkT > 0 || !!vsKlap && vsKlap.t < vsKlap.K.uit || !!vsBlast && vsBlast.t < VS.blast.los + VS.blast.spuwT; }
 function vsLoopK(){ return !vsAan() ? 1 : vsLaad && vsLaad.t > VS.tik ? VS.laadLoop : vsGloed > 0 && !vsOntwerp() ? VS.gloed.loop : 1; }
 function vsSprint(){ const l = keys['ArrowLeft'] || keys['a'] || keys['A'], r = keys['ArrowRight'] || keys['d'] || keys['D']; return !!keys['Shift'] && !!l !== !!r; }
+// Een toets die nastuitert (los en binnen een paar ms weer neer, met een druk van de speler) stond meteen klaar als tweede slag: F telt al vanaf het begin van de tik.
+// Een vinger haalt dat niet, dus zo'n druk telt niet. Op de tijd van de toets zelf (e.timeStamp), zodat een haperend beeld niet uitmaakt; alleen echte toetsen, de
+// proeven in tools/ drukken sneller dan een mens. In de meter (F9): zoveel genegeerd, en de kortste tussentijd die wel telde
+const vsStuit = { los: -1e9, n: 0, kort: Infinity };
+function vsStuitert(e){
+  if (!vsAan() || !e.isTrusted) return false;
+  const na = e.timeStamp - vsStuit.los;
+  if (na < VS.stuiter){ vsStuit.n++; return true; }
+  vsStuit.kort = Math.min(vsStuit.kort, na); return false;
+}
 // de knop omlaag
 function vsDruk(){
   if (rol && vsPunten()){ vsWil = vsRolVroeg() ? 3 : 1; vsWilT = VS.punten.wil; return; }   // Mwenge 10: F in de rol telt zodra hij staat (vsWilStap), maar niet in de eerste helft
@@ -39928,6 +39939,7 @@ addEventListener('keydown', e => {
   if (e.key === ' ' || e.key === 'f' || e.key === 'F'){
     e.preventDefault();
     if (e.repeat || atkKeyHeld) return;          // holding the key does not re-fire
+    if (vsStuitert(e)) return;                   // de vuurspuwer: een toets die nastuitert is geen tweede slag (VS)
     atkKeyHeld = true;
     thrPress();                                  // vasthouden = spannen, een tik = de oude stoot
     return;
@@ -39950,7 +39962,7 @@ addEventListener('keyup', e => {
   // en dan bleef 's' hangen (Amir bleef gebukt en kroop bij links of rechts)
   if (e.key.length === 1){ keys[e.key.toLowerCase()] = false; keys[e.key.toUpperCase()] = false; }
   if (e.key === 'e' || e.key === 'E') skeletTrekLos();
-  if (e.key === ' ' || e.key === 'f' || e.key === 'F'){ atkKeyHeld = false; thrRelease(false); }
+  if (e.key === ' ' || e.key === 'f' || e.key === 'F'){ if (atkKeyHeld) vsStuit.los = e.timeStamp; atkKeyHeld = false; thrRelease(false); }
 });
 // verliest het venster de focus (ergens anders klikken, Alt-Tab, een melding van de browser), dan komt de
 // keyup nooit binnen: laat dan alles los, anders blijft bijvoorbeeld pijl omlaag 'ingedrukt' en blijft
@@ -90533,6 +90545,7 @@ function meterStap(now, jsMs){
     'filters   ' + filterTel.raak + ' baked, ' + filterTel.bak + ' new, ' + filterTel.traag + ' slow /s, ' + Math.round(filterPx * 4 / 1048576) + ' MB\n' +
     'kovu      ' + meterKovu() + '\n' +
     'dust      ' + wdust.length + mem + '\n' +
+    (vsAan() ? 'F key     ' + vsStuit.n + ' bounces ignored, shortest gap ' + (vsStuit.kort < Infinity ? vsStuit.kort.toFixed(0) + ' ms' : '-') + '\n' : '') +
     (meterLaag.fps < Infinity ? 'low       ' + meterLaag.fps.toFixed(0) + ' fps at ' + meterLaag.vij + ' enemies' : 'low       -');
   S.t0 = now; S.n = 0; S.som = 0; S.max = 0; S.js = 0; S.jsMax = 0; S.bak = 0; S.traag = 0;
   filterTel = { raak: 0, bak: 0, traag: 0 };
