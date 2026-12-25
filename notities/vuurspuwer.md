@@ -169,12 +169,12 @@ snelle slagen en de grondklap van de stokken, en de worp en Full Circle van de s
 bij te vullen.
 
 ### Het vuur op een trap (`vsTrapH`, `vsTredeRand`, `vsKoolVak`, `vsKoolBij`, 25-12-2026)
-- **De rol op een trap** komt 0,6 tot 1 Amir minder ver dan `vsRolVer` zegt: hij is sneller dan `OPSTAP.v` een trede op glijdt, en `blockByPlatforms` houdt hem dan even
-  tegen. Dat geldt voor elke rol, ook zonder vuur. De versterking krijgt hij wel. Gemeten op 25-12-2026, niet veranderd.
 
 Tom: op de opstapjes van Ishmul viel het vuur van de backjump maar op een trede. `vsKoolZet` vergeleek elke plek met de hoogte waar
 Amir stond en stopte bij meer dan 30 verschil, en wat wel op de trede ernaast viel hing op de oude hoogte. Nu:
 
+- **De rol op een trap** komt 0,6 tot 1 Amir minder ver dan `vsRolVer` zegt: hij is sneller dan `OPSTAP.v` een trede op glijdt, en `blockByPlatforms` houdt hem dan even
+  tegen. Dat geldt voor elke rol, ook zonder vuur. De versterking krijgt hij wel. Gemeten op 25-12-2026, niet veranderd.
 - **Leggen**: `vsTrapH` loopt de vloer na in stapjes van 8 px en volgt elk opstapje (`OPSTAP`, op en af). `null` bij een ravijn, muur of hoge trede:
   daar houdt het vuur op, zoals altijd. De strook is dus op een trap even lang als op de vlakke grond. Elke plek (`vsKool`) heeft de `h` van zijn
   eigen trede. Past er op een groot scherm een hele trede tussen twee plekken, dan krijgt die er zelf een.
