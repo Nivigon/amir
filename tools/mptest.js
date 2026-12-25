@@ -461,6 +461,12 @@ async function vuurProef(R, wie){
     // 1. het beeld
     await sta(); await wacht(400);
     for (const r of rest) meld(await tot(r.page, p => { const g = pvp.anders[p].g, V = g && vaVan(g.im); return !!V && va.doek.has(vaOutfitVan(p).id + '|' + V.set + V.f) && Array.isArray(g.vv); }, slot, 6000), n + r.wie + ' ziet zijn eigen beelden in zijn outfit, met zijn vlam');
+    // en zijn amulet (AMU): op zijn borst bij de anderen, en na het afdoen weer weg
+    await A.page.evaluate(() => wardZet(Object.assign(wardNieuw('slang'), { b: 'fosfor', n: 7, w: true, aan: true })));
+    for (const r of rest) meld(await tot(r.page, p => { const g = pvp.anders[p].g, V = g && vaVan(g.im), a = g && amuletVan(p, g); return !!V && !!a && !!amuletFrame(vaDoek(V.set, V.f, vaOutfitVan(p), V.zwaar), null, a) && AMU.doeken[p].cv.width > 1; }, slot, 15000), n + r.wie + ' ziet zijn amulet op zijn borst');
+    if (shots){ await wacht(300); for (const r of rest) await r.page.screenshot({ path: path.join(shots, 'vuur_' + A.wie + '_amulet_bij_' + r.wie + '.png') }); }
+    await A.page.evaluate(() => wardZet(null));
+    for (const r of rest) meld(await tot(r.page, p => !amuletVan(p, pvp.anders[p].g), slot, 5000), n + r.wie + ' ziet het amulet niet meer als hij het afdoet');
     // 2. de tik en de klap
     await zet({ k: 'bandiet' }, 0.75, 9); await tik();
     meld(await tot(H.page, () => window.__stil.o.hp === 8.25, null, 3000), n + 'de tik doet 0,75 bij de host (' + (await st()).hp + ')');

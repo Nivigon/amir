@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 25-12-2026 | Torch draagt zijn amulet zichtbaar op zijn borst, in al zijn houdingen, ook voor teamgenoten; de plek is een eerste schatting (`AMU_VUUR`) | Tom: heeft hij het amulet om, dan moet het ook te zien zijn, grofweg op de plek van de andere Amirs; hij stelt het zo nodig bij | notities/amulet-dragen.md |
 | 25-12-2026 | Momentum van Torch krijgt een vakje in de buffrij, met de seconden erop en het plaatje van zijn winkelkaart | Tom wil zien wanneer hij Momentum heeft, net als bij zijn immuniteit | notities/vuurspuwer-kit.md |
 | 25-12-2026 | Duwt Torch een vijand met de schouder in het grondvuur, dan laait het op: een tik van 0,25 extra, een keer per stoot (`VS.bash.laai`) | Tom wil hem net iets sterker als hij vijanden in het vuur houdt, en koos dit uit drie voorstellen van Claude | notities/vuurspuwer-kit.md |
 | 25-12-2026 | Ilúvatar torch: 1 op 12 kills in plaats van 1 op 15 | Tom wil de kans iets hoger; het getal is een voorstel van Claude, akkoord van Tom | notities/vuurspuwer-kit.md |

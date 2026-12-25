@@ -1,6 +1,6 @@
 # Het amulet om Amirs hals
 
-Status (22-12-2026): **in het spel** (kop "het amulet om Amirs hals (AMU)" in de HTML). Het amulet zelf (quest, teller, gloed
+Status (25-12-2026): **in het spel**, bij Mkuki, de stokken en Torch (kop "het amulet om Amirs hals (AMU)" in de HTML). Het amulet zelf (quest, teller, gloed
 in de tas, krachten): `notities/amulet.md`. Elk frame los bekijken: `python3 -m http.server` en dan
 `notities/proeven/amulet-dragen/index.html` (kies een set). De proef vergelijkt het spel daar pixel voor pixel mee.
 
@@ -28,6 +28,28 @@ Nog niet mooi: in het spel is hij op 1920 x 1080 zo'n 14 px breed, dus slapend v
 In de uithaal van de speersteek en het midden van een stokslag staat hij met zijn borst weg en is hij er even niet; in de mik-rig ook
 niet, en daar is de gesp dan terug.
 
+## Torch, de vuurspuwer (25-12-2026)
+Zijn beelden zijn losse lagen (`vaDoek`), dus zijn plekken staan apart: `vuur` in `amulet.json`, sleutel `<set>_<nr>` uit `vuur.json`.
+`amuletVuurFrame` haalt ze op; koord, masker, gloed, steen en onthouden zijn dezelfde code als bij de stokken.
+
+**Bijstellen** gaat in de HTML, zonder script:
+```
+const AMU_VUUR = { x: 0, y: 0, maat: 1, set: { ren: [0, 0] } };
+```
+In pixels van zijn doek (440 x 360, zijn hoofd is 50 breed). `x`: meer is naar zijn rug, `y`: meer is omlaag, `maat`: 1 is even groot als bij
+de stokken, `set`: een verschuiving erbij voor een set (`rust`, `vecht`, `ren`, `sprong`, `laag`, `slag1` ...; de lijst: `vuurspuwer.md`).
+De maskers liggen op hun plek en zijn ruim genoeg voor zo'n 15 px.
+
+- **Een enkel beeld**: `PLEK` in `tools/vuuramir/amulet.py`, een plek per beeld gerekend vanaf zijn mond (`m` in vuur.json). Een lus heeft een
+  plek voor alle beelden en beweegt dus precies met zijn hoofd mee. `NEK`: waar het koordje eindigt, `ARM`: de arm die ervoor langs gaat.
+  De fakkel, de kalebas en de vingers haalt het script zelf uit de lagen. `--check` kijkt of alles nog klopt.
+- **Na `bak.py`** opnieuw draaien; klopt het aantal beelden van een set niet, dan zegt het script dat.
+- **Niet te zien** (`None`): zijn rug of arm zit ervoor in de uithaal van de tik (`slag1` 1 tot 9), de draai van de klap (`slag2` 0 en 4 tot 13),
+  het midden van de rol (1 tot 22), het midden van de schouderstoot (8 tot 16) en een beeld van `renslag` (niet in gebruik).
+- In het drinken gaat zijn arm voor zijn borst langs: je ziet dan alleen de onderkant eronderuit, en heel even bijna niets.
+- Nog ruw: in de laagste houding van de tik (`slag1` 18 tot 20) ligt hij deels over zijn arm. Hij slingert niet, alleen zijn lijf beweegt.
+- De proefpagina laat Torch niet zien; de proef wel: `node tools/amulet_dragen_test.js [map] vuur`.
+
 ## Wat Tom koos (22-12-2026)
 - Op zijn borst. Mkuki: onder de rode kralen, een tikje links van het laagste punt; de gesp van de schuine band is weg
   zolang hij het amulet draagt. De stokken-Amir: op de vacht vlak onder de hals, met een zwart koordje dat achter de vacht verdwijnt.
@@ -37,10 +59,11 @@ niet, en daar is de gesp dan terug.
 ## Bestanden
 | wat | waar |
 | --- | --- |
-| de plek per frame (665) | `karakters/amir/amulet/amulet.json` |
+| de plek per frame (665, en 267 van Torch onder `vuur`) | `karakters/amir/amulet/amulet.json` |
 | de hanger zonder lus, 200 x 296, zonder gloed | `karakters/amir/amulet/slang.png`, `schorpioen.png` |
 | waar een arm, vuist of stok ervoor langs gaat (alleen alfa: weghalen) | `karakters/amir/amulet/masker/<sleutel>.png` |
 | alleen de armen en vuisten, bron voor `tools/amulet_masker.py` | `karakters/amir/amulet/bron/arm/` |
+| de maskers van Torch, uit `tools/vuuramir/amulet.py` | `karakters/amir/amulet/masker/vuur/<set>_<nr>.png` |
 | Mkuki zonder gesp: een pleister op het lijf, met zijn zonekaart | `karakters/amir/mkuki_spel/<sleutel>_gesp.png`, `_gesp_zones.png` |
 
 `amulet.json`: `frames[sleutel]`, de sleutel is het pad vanaf `karakters/amir/` zonder `.png`, met de naam van de gewone set

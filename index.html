@@ -38902,8 +38902,12 @@ function broekKaal(basis, img, kl, cv, speer){
 // vanzelf mee. Wie niets meegeeft (de mentor, de lobby, de kaartjes) tekent zoals altijd.
 // Het stilstaande deel wordt onthouden (o.stand, zoals BB_MEMO); elk beeld gaat alleen het vakje rond het amulet terug en
 // komt de gloed erover. De gloed is geknipt op wat er van het amulet te zien is (o.zicht), dus nooit over een arm of stok.
-const AMU = { data: null, vraagt: false, knoop: 0.3885, verhouding: 1.48, uitsnede: null, hanger: {}, masker: new Map(), gesp: new Map(),
+const AMU = { data: null, vuur: null, vraagt: false, knoop: 0.3885, verhouding: 1.48, uitsnede: null, hanger: {}, masker: new Map(), gesp: new Map(),
               rij: {}, klaar: {}, warm: new Set(), doeken: {}, rand: 9 };   // rand: zoveel frame-px (bij een hanger van 30 breed) straalt hij hooguit uit
+// Torch (de vuurspuwer, VA): alles in een keer bijstellen, in pixels van zijn doek (440 x 360). x: meer is naar achteren (naar zijn rug),
+// y: meer is omlaag, maat: 1 is even groot als bij de stokken. set: [x, y] erbij voor een set uit vuur.json (ren, rust, vecht ...).
+// De plek per beeld komt uit tools/vuuramir/amulet.py (amulet.json, vuur)
+const AMU_VUUR = { x: 0, y: 0, maat: 1, set: { ren: [0, 0] } };
 const AMU_STOK = /^(?:stokken|beweging\/neer)\//;       // plekken van de stokken-Amir (het oude tenue); al het andere is Mkuki
 // welk frame dit is in amulet.json; de winkelstokken en Kovu gebruiken de regel van de gewone stokken
 function amuletSleutel(img){
@@ -38917,17 +38921,18 @@ function amuletVraag(){
   if (AMU.vraagt) return; AMU.vraagt = true;
   for (const s of ['slang', 'schorpioen']) AMU.hanger[s] = loadQuiet(['karakters/amir/amulet/' + s + '.png']);
   fetch('karakters/amir/amulet/amulet.json').then(r => { if (!r.ok) throw new Error('status ' + r.status); return r.json(); })
-    .then(d => { AMU.knoop = d.knoop; AMU.verhouding = d.verhouding; AMU.uitsnede = d.uitsnede; AMU.data = d.frames; })
+    .then(d => { AMU.knoop = d.knoop; AMU.verhouding = d.verhouding; AMU.uitsnede = d.uitsnede; AMU.vuur = d.vuur || {}; AMU.data = d.frames; })
     .catch(e => { console.warn('amulet.json', e); setTimeout(() => { AMU.vraagt = false; }, 5000); });
 }
-// alles voor een Amir met de speer (mk) of de stokken (stok) binnen? Pas vragen als iemand een amulet draagt, en dan alles
+// alles voor een Amir met de speer (mk), de stokken (stok) of het vuur (vuur) binnen? Pas vragen als iemand een amulet draagt, en dan alles
 // tegelijk: tot het er is tekent hij niets, zodat het amulet niet per frame knippert
 function amuletKlaar(soort, kl){
   amuletVraag();
   if (!AMU.data) return false;
   if (!AMU.rij[soort]){
     const rij = AMU.rij[soort] = [AMU.hanger.slang, AMU.hanger.schorpioen];
-    for (const sl in AMU.data){
+    if (soort === 'vuur') for (const sl in AMU.vuur) if (AMU.vuur[sl].m){ const im = loadQuiet(['karakters/amir/amulet/masker/vuur/' + sl + '.png']); AMU.masker.set('vuur/' + sl, im); rij.push(im); }
+    if (soort !== 'vuur') for (const sl in AMU.data){
       if (AMU_STOK.test(sl) !== (soort === 'stok')) continue;
       const d = AMU.data[sl];
       if (d.m){ const im = loadQuiet(['karakters/amir/amulet/masker/' + sl + '.png']); AMU.masker.set(sl, im); rij.push(im); }
@@ -38963,6 +38968,7 @@ function amuletVan(p, g){
 }
 // de plek, het plaatje en het masker voor dit frame, of null (geen plek, nog niet binnen, of het oude tenue met de speer)
 function amuletFrame(img, kl, am){
+  if (img && img._va) return amuletVuurFrame(img, am);
   if (SKIN.aan || !(img instanceof HTMLImageElement)) return null;
   const sl = amuletSleutel(img), stok = !!sl && AMU_STOK.test(sl);
   if (!sl || !amuletKlaar(kl && kl.skin ? 'mk' : 'stok', kl)) return null;
@@ -38971,12 +38977,23 @@ function amuletFrame(img, kl, am){
   if (!stok && !neerMk(img) && !(kl && kl.skin && mkSkinVan(img, kl.skin))) return null;
   const hanger = AMU.hanger[am.st.s], masker = d.m ? AMU.masker.get(sl) : null, gesp = d.z ? AMU.gesp.get(sl) : null;
   if (!imgReady(hanger) || (masker && !imgReady(masker))) return null;
-  let o = AMU.doeken[am.wie];
-  if (!o){
-    const D = () => document.createElement('canvas');
-    o = AMU.doeken[am.wie] = { cv: D(), kaal: D(), laag: D(), vast: D(), zicht: D(), straal: D(), licht: D(), stand: null, vuil: false };
-  }
+  const o = amuletDoeken(am.wie);
   return { d, hanger, masker, gesp: imgReady(gesp) ? gesp : null, st: am.st, o, sleutel: sl + '|' + am.st.s, zonderGloed: !!am.zonderGloed };
+}
+function amuletDoeken(wie){                              // de eigen doeken van een drager
+  const D = () => document.createElement('canvas');
+  return AMU.doeken[wie] || (AMU.doeken[wie] = { cv: D(), kaal: D(), laag: D(), vast: D(), zicht: D(), straal: D(), licht: D(), stand: null, vuil: false });
+}
+// hetzelfde voor een beeld van de vuurspuwer (vaDoek): het samengestelde doek zelf, in zijn outfit en met zijn fakkel
+function amuletVuurFrame(img, am){
+  if (!amuletKlaar('vuur', null)) return null;
+  const [, set, f] = img._vaNaam.split('|'), sl = set + '_' + f.padStart(2, '0'), p = AMU.vuur[sl];
+  if (!p) return null;
+  const hanger = AMU.hanger[am.st.s], masker = p.m ? AMU.masker.get('vuur/' + sl) : null;
+  if (!imgReady(hanger) || (masker && !imgReady(masker))) return null;
+  const T = AMU_VUUR, S = T.set[set] || [0, 0], dx = (T.x + S[0]) / va.data.W, dy = (T.y + S[1]) / va.data.H;
+  const d = { ...p, x: p.x + dx, y: p.y + dy, w: p.w * T.maat, k: [p.k[0] + dx, p.k[1] + dy] };
+  return { d, hanger, masker, gesp: null, st: am.st, o: amuletDoeken(am.wie), sleutel: ['vuur', sl, am.st.s, d.x, d.y, d.w].join('|'), zonderGloed: !!am.zonderGloed };
 }
 // waar het amulet in een frame van W x H ligt: midden, maat, hoek; u: een pixel bij een hanger van 30 breed
 function amuletVak(d, W, H){ const w = d.w * W; return { x: d.x * W, y: d.y * H, w, h: w * AMU.verhouding, r: d.r * Math.PI / 180, f: !!d.f, u: w / 30 }; }
@@ -39042,14 +39059,15 @@ function amuletZicht(A, W, H, ervoor){
 }
 // het hele frame van Amir met het amulet erin, op zijn eigen doek
 function amuletBeeld(A, basis, img, kl, speer){
-  const o = A.o, mk = kl && kl.skin && !neerMk(img) ? mkSkinVan(img, kl.skin) : null;
+  const o = A.o, mk = kl && kl.skin && !img._va && !neerMk(img) ? mkSkinVan(img, kl.skin) : null;
   let cv = mk ? mkLosBeeld(mk, img._skinRel, kl, speer, o.cv, null, A) : null, stand;   // Mkuki: het amulet gaat erin voor de speer
   if (cv) stand = cv._bbMemo;
   else {
     const kaal = broekKaal(basis, img, kl, o.kaal, speer), W = kaal.naturalWidth || kaal.width, H = kaal.naturalHeight || kaal.height;
     if (!imgReady(kaal) && !(kaal instanceof HTMLCanvasElement)) return kaal;
     // wat eronder ligt: een vast plaatje, of het doek met zijn memo (een nieuw object bij elke nieuwe inhoud)
-    const onder = kaal instanceof HTMLImageElement ? kaal : kaal._bbMemo || null;
+    // (een beeld van de vuurspuwer is een eigen doek per outfit, beeld en fakkel, dat altijd hetzelfde blijft)
+    const onder = kaal instanceof HTMLImageElement || kaal._va ? kaal : kaal._bbMemo || null;
     stand = BB_MEMO.aan && onder && o.stand && o.stand.onder === onder && o.stand.sleutel === A.sleutel ? o.stand : null;
     cv = o.cv;
     if (!stand){
@@ -39120,11 +39138,11 @@ function amuletGloed(g, A, t){
 let amirSteenDoek = null;                                // { sl, cv }
 function amirSteenBeeld(img){
   const am = amuletMijn(), kl = broekNu(), sp = mkSpeerNu();
-  if (!(img instanceof HTMLImageElement) || (!am && !(kl && kl.skin))) return fosforKopie(img, 'steen');
+  if (!(img instanceof HTMLImageElement || img && img._va && am) || (!am && !(kl && kl.skin))) return fosforKopie(img, 'steen');
   if (am) am.zonderGloed = true;
   const b = broekBeeld(amirBasis(img), img, kl, null, sp, am);
-  if (b instanceof HTMLImageElement) return fosforKopie(b, 'steen');
-  const sl = [SKIN_SRC.get.call(img), kl ? kl.id : '', sp.s || '', am && AMU.klaar[kl && kl.skin ? 'mk' : 'stok'] ? am.st.s : ''].join('|');
+  if (b instanceof HTMLImageElement || b === img) return fosforKopie(b, 'steen');
+  const sl = [img._va ? img._vaNaam + vaOutfitNu().id : SKIN_SRC.get.call(img), kl ? kl.id : '', sp.s || '', am && AMU.klaar[img._va ? 'vuur' : kl && kl.skin ? 'mk' : 'stok'] ? am.st.s : ''].join('|');
   if (!amirSteenDoek || amirSteenDoek.sl !== sl) try { amirSteenDoek = { sl, cv: fosforMaak(b, 'steen') }; } catch (e){ return b; }
   return amirSteenDoek.cv;
 }
@@ -106968,7 +106986,7 @@ function pvpTekenEen(p, g, groundY, scale, cx, pbox, hitBy){
     // zijn speersoort, het vaantje en zijn gif (MK_LOS); mkGifPunt is de druppel van mijn eigen speer, die blijft van mij
     const gifPunt = mkGifPunt;
     let kb;
-    try { kb = rigS || vuur ? im : broekBeeld(im, im, broekKleurVan(mpBroekId(p)), pvpBroekCv[p] || (pvpBroekCv[p] = document.createElement('canvas')),
+    try { kb = rigS ? im : vuur ? broekBeeld(im, im, null, null, null, amuletVan(p, g)) : broekBeeld(im, im, broekKleurVan(mpBroekId(p)), pvpBroekCv[p] || (pvpBroekCv[p] = document.createElement('canvas')),
                          { s: typeof g.sp === 'string' && SPEER_SOORTEN[g.sp] ? g.sp : null, w: +g.vw || 0, g: g.gi > 0 ? 1 : 0, ab: g.ab > 0 ? 1 : 0 }, amuletVan(p, g)); }
     finally { mkGifPunt = gifPunt; }
     if (vlam) vaVlamTeken(w, true, vlam);

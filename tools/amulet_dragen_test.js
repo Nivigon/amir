@@ -4,7 +4,9 @@
 //    winkelstokken, de outfits (de pleister over de gesp op kleur) en de frames zonder plek (niets getekend).
 // 2. in de sandbox: Equip en Take off, slang en schorpioen, slapend, half, vol en wakker, de bewegingen met de speer en de
 //    stokken, beide kanten op, versteend, het onthouden (stil: geen frame opnieuw) en geen trage filters.
-//   node tools/amulet_dragen_test.js [map voor de afdrukken]
+// 3. Torch (de vuurspuwer, VA) in de sandbox: elk beeld uit vuur.json met en zonder amulet, met de gewone, zware en witte fakkel en in
+//    elke outfit, de plek op het doek, de knoppen van AMU_VUUR, en rennend, springend, slaand en spuwend, beide kanten op.
+//   node tools/amulet_dragen_test.js [map voor de afdrukken] [frames,mkuki,stokken,vuur]
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..'), shots = process.argv[2] || null;
@@ -173,10 +175,65 @@ async function rit(browser, stok){
   ok(naam + ': Take off, en hij is weg', (await telling()).n === 0); await snap('zonder');
   await page.close();
 }
+// ---- 3. Torch ----
+async function torch(browser){
+  const page = await spel(browser, { width: 1920, height: 1080 }), K = page.keyboard;
+  await page.evaluate(() => startSandbox());
+  await page.addStyleTag({ content: '#sandbox{display:none!important}' });
+  await page.waitForFunction(() => !laadWacht && running, null, { timeout: 120000 });
+  await page.evaluate(() => { document.getElementById('sbvuur').click(); });
+  await page.waitForFunction(() => vuurAan(), null, { timeout: 60000 }); await page.waitForTimeout(500);
+  await page.evaluate(() => { window.tel = { n: 0, sets: new Set() }; const oud = amuletBeeld; amuletBeeld = function(A, b, img){ if (img._va && A.o === AMU.doeken.mij){ tel.n++; tel.sets.add(img._vaNaam.split('|')[1]); } return oud.apply(this, arguments); }; });
+  const telling = () => page.evaluate(() => { const r = { n: tel.n, sets: [...tel.sets] }; tel.n = 0; tel.sets.clear(); return r; });
+  await page.waitForTimeout(400);
+  ok('torch: zonder amulet tekent hij er geen, en laadt hij niets', (await telling()).n === 0 && await page.evaluate(() => !AMU.rij.vuur));
+  await page.evaluate(() => wardZet(Object.assign(wardNieuw('slang'), { b: 'fosfor', n: 7, w: true, aan: true })));
+  ok('torch: met amulet hangt het om zijn hals', await page.waitForFunction(() => tel.n > 0, null, { timeout: 20000 }).then(() => true, () => false));
+  const r = await page.evaluate(() => {
+    const W = va.data.W, H = va.data.H, pix = c => { const d = document.createElement('canvas'); d.width = c.naturalWidth || c.width; d.height = c.naturalHeight || c.height; const g = d.getContext('2d', { willReadFrequently: true }); g.drawImage(c, 0, 0); return g.getImageData(0, 0, d.width, d.height).data; };
+    const st = { s: 'schorpioen', b: null, n: 0, w: false }, uit = { n: 0, geen: [], leeg: [], ver: [], toch: [], zonder: 0 };
+    const kijk = (im, p, naam) => {
+      const a = pix(im), k = broekBeeld(im, im, null, null, null, { st, wie: 'proef' });
+      if (broekBeeld(im, im) !== im) uit.zonder++;
+      if (!p){ if (k !== im) uit.toch.push(naam); uit.geen.push(naam); return; }
+      if (k === im){ uit.leeg.push(naam); return; }
+      const b = pix(k), bw = k.width; let n = 0, ver = 0;
+      for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) + Math.abs(a[i + 3] - b[i + 3]) > 40){ n++; const x = (i / 4) % bw, y = (i / 4 - x) / bw; if (Math.hypot(x / bw * W - p.x * W, y / k.height * H - p.y * H) > 32) ver++; }
+      uit.n++; if (n < 25) uit.leeg.push(naam + ' ' + n); if (ver) uit.ver.push(naam + ' ' + ver);
+    };
+    for (const s in va.data.sets) va.data.sets[s].b.forEach((_, f) => kijk(vaDoek(s, f), AMU.vuur[s + '_' + String(f).padStart(2, '0')], s + f));
+    for (const kl of VUUR_OUTFIT.lijst) for (const z of ['', 'z', 'w']) kijk(vaDoek('vecht', 3, kl, z), AMU.vuur.vecht_03, kl.id + z);
+    const im = vaDoek('rust', 0), am = { st, wie: 'proef' }, plek = () => { const d = amuletFrame(im, null, am).d; return [Math.round(d.x * W * 10), Math.round(d.y * H * 10), +(d.w * W).toFixed(1)]; }, p0 = plek();
+    Object.assign(AMU_VUUR, { x: 4, y: -3, maat: 1.5 }); AMU_VUUR.set.rust = [1, 1]; const p1 = plek(); Object.assign(AMU_VUUR, { x: 0, y: 0, maat: 1 }); delete AMU_VUUR.set.rust;
+    uit.knop = [p1[0] - p0[0], p1[1] - p0[1], +(p1[2] / p0[2]).toFixed(2)]; return uit; });
+  ok('torch: op elk beeld waar zijn borst te zien is staat het amulet, en alleen daar', r.n > 280 && !r.leeg.length && !r.ver.length && !r.toch.length, { n: r.n, zonderPlek: r.geen.length, leeg: r.leeg, ver: r.ver, toch: r.toch });
+  ok('torch: zonder amulet blijft elk beeld zoals het was', r.zonder === 0, r.zonder);
+  ok('torch: AMU_VUUR verschuift en vergroot hem', r.knop[0] === 50 && r.knop[1] === -20 && r.knop[2] === 1.5, r.knop);
+  // in het spel, beide kanten op
+  const gezien = new Set(); await page.evaluate(() => { filterTraagTot = 0; });
+  for (const kant of ['ArrowLeft', 'ArrowRight']){
+    const snap = async n => { if (shots) await page.screenshot({ path: path.join(shots, 'torch_' + (kant === 'ArrowLeft' ? 'l' : 'r') + '_' + n + '.png') }); };
+    await page.evaluate(k => { world = 0; ph = 0; facing = k; invuln = 0; vsReset(); }, kant === 'ArrowLeft' ? -1 : 1); await telling();
+    await page.waitForTimeout(300); await snap('staan');
+    await K.down(kant); await page.waitForTimeout(500); await snap('ren'); await K.up(kant); await page.waitForTimeout(300);
+    await K.press('ArrowUp', { delay: 60 }); await page.waitForTimeout(200); await snap('spring'); await page.waitForFunction(() => onGround && !jump); await page.waitForTimeout(300);
+    await K.down('ArrowDown'); await page.waitForTimeout(600); await snap('buk'); await K.up('ArrowDown'); await page.waitForTimeout(500);
+    await K.press('f', { delay: 30 }); await page.waitForTimeout(300); await snap('tik'); await page.waitForTimeout(900);
+    await K.down('f'); await page.waitForTimeout(700); await snap('laden'); await K.up('f'); await page.waitForTimeout(250); await snap('spuw'); await page.waitForTimeout(900);
+    await K.press('v', { delay: 30 }); await page.waitForTimeout(1300);
+    for (const s of (await telling()).sets) gezien.add(s); }
+  ok('torch: rennend, springend, bukkend, slaand en spuwend hangt hij er', ['ren', 'sprong', 'buk', 'laag', 'slag1', 'laden', 'spuw'].every(s => gezien.has(s) || s === 'spuw' && gezien.has('spuwvol')), [...gezien]);
+  ok('torch: geen trage filters per beeld', await page.evaluate(() => filterTraagTot) === 0);
+  await page.evaluate(() => { amirSteen = 1; }); await page.waitForTimeout(250);
+  ok('torch: versteend kleurt het mee', await page.evaluate(() => !!amirSteenDoek && /^vuur.*slang$/.test(amirSteenDoek.sl))); await page.waitForTimeout(1200);
+  await page.evaluate(() => wardAf()); await page.waitForTimeout(150); await telling(); await page.waitForTimeout(300);
+  ok('torch: Take off, en hij is weg', (await telling()).n === 0);
+  await page.close();
+}
 srv.listen(0, async () => {
   const browser = await chromium.launch();
-  const wat = (process.argv[3] || 'frames,mkuki,stokken').split(',');   // het derde argument: alleen deze delen
-  await Promise.all([...(wat.includes('frames') ? [0, 1].map(i => elkFrame(browser, i, 2)) : []), wat.includes('mkuki') && rit(browser, false), wat.includes('stokken') && rit(browser, true)].filter(Boolean)
+  const wat = (process.argv[3] || 'frames,mkuki,stokken,vuur').split(',');   // het derde argument: alleen deze delen
+  await Promise.all([...(wat.includes('frames') ? [0, 1].map(i => elkFrame(browser, i, 2)) : []), wat.includes('mkuki') && rit(browser, false), wat.includes('stokken') && rit(browser, true), wat.includes('vuur') && torch(browser)].filter(Boolean)
     .map(p => p.catch(e => ok('de proef liep door', false, String(e).slice(0, 400)))));
   ok('geen fouten in de console, geen 404', !fouten.size, [...fouten].slice(0, 6));
   await browser.close(); srv.close(); process.exit(fout ? 1 : 0);
