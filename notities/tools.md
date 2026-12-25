@@ -379,6 +379,9 @@ vol doek, het geheugen van zijn doeken, en geen hapering bij de Blast, ook niet 
 `node tools/vuurkooi_test.js` (een halve minuut) zet hem in City Survival tegenover de kooiman: de kooi in zijn open moment, zijn slag afbreken, het vuur, de hete kooi
 (`KOOI_HEET`) en wat de tester-log van de fakkel telt. `--deel oud` of `heet` voor een deel, `--shots map` voor beelden. Niet naast een zware test: de tijd tot zijn volgende slag is echte tijd.
 
+`node tools/chaser_lucht_test.js` duwt en verdooft de chaser midden in zijn galerijsprong en klimsprong (de schouderstoot van Torch met de echte toetsen, daarna in
+vaste stapjes de stoot, de duw en het mes op tien momenten): hij moet altijd neerkomen op zijn plek en te doden zijn. Standaard op Ishmul met Amir op de brug, `--kaart dye` voor The Dye Yard. `--html bestand` speelt een andere `index.html`, om een oude versie na te spelen; `--shots map`.
+
 `python3 tools/logkijk.py log.csv` vergelijkt de kits uit de tester-log: zie `notities/testerlog.md`.
 
 `node tools/vuurreinier_test.js` (twee minuten) slaat Reinier in City Survival met tik en klap, van drie afstanden, aan beide kanten en met elk van zijn antwoorden, en meet het

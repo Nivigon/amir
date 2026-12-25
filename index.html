@@ -29468,6 +29468,7 @@ function vsStootStun(k, o, kant, snel, T = VS.ritme.stoot.stun, wk = false, laat
   const nog = laat && o.stokStun > 0;
   if (!nog && !wk) o.stokStun = T;
   if (k === 'bandieten'){                          // zoals de counter van de stokken
+    if (banGjLucht(o)){ if (!nog && !wk) o.stokStun = T; return; }   // in de sprong van de chaser: hij maakt zijn vlucht af en is na het neerkomen nog verdoofd
     o.knock = kant * snel;
     if (!nog){ o.counter = false; banSet(o, 'run'); o.rust = wk ? Math.max(o.rust || 0, T) : T; o.traag = 0; o.inv = 0; banLaadIdle(banVariant(o)); }
     stokRandDuw(o); return;
@@ -31672,6 +31673,7 @@ function mesAfweer(s, soort){
     return true;
   }
   if (soort === 'bandiet'){                         // de bandiet: terugstoot, de haal afgebroken, meteen weer rennen
+    if (banGjLucht(s)) return true;                 // in de sprong van de chaser: de vlucht loopt door
     s.knock = weg * A.duw * 3.9; banSet(s, 'run'); s.rust = 0.2;
     return true;
   }
@@ -73927,6 +73929,8 @@ function banGjDoor(s, plats, cliff){
 }
 // de hele galerijsprong, per beeld; true zolang hij ermee bezig is
 // in de lucht in de galerijsprong (niet de vault, niet van boven de arena in, niet van een galerij geslagen)
+// Een duw, stun of treffer verandert dan zijn staat niet: alleen banGjStap laat hem vallen, en in elke andere staat bleef hij
+// met s.air > 0 in de lucht hangen, ook nog onraakbaar (tools/chaser_lucht_test.js)
 function banGjLucht(s){ return s.air > 0 && !s.dropping && s.valX1 == null && BAN_GJ_SETS.includes(s.state); }
 // in de sprong gedood: de baan loopt door tot de landingsvloer, de doodanimatie speelt al in de lucht
 function banGjVal(s, dt){
@@ -74504,6 +74508,7 @@ function hitBandiet(s){
   if (comboX){                                     // de duw (DUW): geen schade, alleen ver terug en even stil
     if (s.duwId === duwId) return false;            // een keer per duw
     s.duwId = duwId; duwRaak = true; lawaaiPuls(s.x, s.base || 0, SNEAK.puls.treffer);
+    if (gjLucht){ s.flash = 0.3; s.inv = BAN_INV_T; s.invVan = banWie(); return true; }   // in de sprong: de vlucht loopt door, net als bij een treffer
     s.knock = (s.x < playerX() ? -1 : 1) * COMBO.terug.v;
     s.flash = 0.3; s.inv = BAN_INV_T; s.invVan = banWie(); s.counter = false; banSet(s, 'run'); s.rust = COMBO.terug.rust; s.rustEigen = false; s.traag = COMBO.terug.traag;
     return true;
