@@ -23,6 +23,7 @@ const ONDERWERP = {
           ...['gast', 'host'].map(w => online(w + ' trap', '--vuur ' + w + ' --deel trap')), T('vuurkit', 'node tools/vuurkit_test.js'), T('vuurreinier', 'node tools/vuurreinier_test.js'), T('vuurkooi', 'node tools/vuurkooi_test.js', { snel: true })],
   revive: [online('silver pride', '--zilverhart --stokken host'), T('silver pride solo', 'node tools/zilverhart_test.js @shots', { snel: true }), city('winkel')],
   winkel: [T('winkel solo', 'node tools/winkel_solo_test.js', { snel: true }), city('winkel')],
+  geluid: [T('volume', 'node tools/volume_test.js', { snel: true }), T('scenemuz', 'node tools/scenemuz_test.js'), T('wcmuz', 'node tools/wcmuz_test.js'), T('karavaan geluid', 'node tools/karavaan_geluid_test.js'), T('vuurgeluid', 'node tools/vuurgeluid_test.js')],
   maker: [T('maker', 'node tools/makertest.js', { snel: true })],
   rook: [1, 2, 3].map(i => T('rook ' + i, 'node tools/rooktest.js --deel ' + i + '/3', { max: 15 })),
 };

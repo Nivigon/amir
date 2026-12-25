@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 25-12-2026 | De schuiven Volume, Music en Sounds staan ook in het spel (pauze, Settings, bovenaan), naast de knop voor de muziek; ze gelden alleen voor jezelf | Wens van Tom: tijdens het spelen kon hij de muziek alleen aan of uit zetten, niet zachter. De plek en het proefgeluid bij Sounds koos Claude | notities/audio.md |
 | 25-12-2026 | Een vijand die door een duw van een galerij of dak valt verliest een halve schade en geeft een pijnkreet; een schildbandiet met schild een stand van zijn schild. Ook de zware fakkelklap en de Ground slam slaan ze eraf, een gewone tik niet, en de schildbandiet valt nu ook door de schouderstoot | Wens van Tom; welke duwen en wat het schild kost is een voorstel van Claude, akkoord van Tom | notities/combo.md |
 | 25-12-2026 | De fakkel van Torch knettert zacht: voor jezelf altijd, van een teamgenoot als hij dichtbij is; uit te zetten onder Settings | Wens van Tom; het bestaande geluid van de wandfakkel, sterkte gekozen door Claude | notities/fakkel.md |
 | 25-12-2026 | Momentum van Torch krijgt een vakje in de buffrij, met de seconden erop en de lichte tekening van de schouderstoot uit de actiebalk, en uitleg met de muis erop | Tom wil zien wanneer hij Momentum heeft, net als bij zijn immuniteit | notities/vuurspuwer-kit.md |
