@@ -3149,7 +3149,7 @@
         <button id="sbwardsoort" title="Het amulet in het vak aan de volgende soort gebonden (Nightfang, Moonwind Viper, Stoneglow, schorpioen), de teller half: om de gloed te zien">Ward: soort</button>
         <button id="sbwardwakker" title="Het amulet wakker, met het venster zoals na het ritueel">Ward wakker</button>
         <button class="sbwardk" data-wardk="knock" title="Moonwind Viper wakker, en meteen zijn kracht: de dichtste vijand vliegt weg (WARDK)">Kracht: Moonwind</button>
-        <button class="sbwardk" data-wardk="zwart" title="Nightfang wakker, en meteen zijn kracht: een zwart wolkje gif uit je borst">Kracht: Nightfang</button>
+        <button class="sbwardk" data-wardk="zwart" title="Nightfang wakker, en meteen zijn kracht: een zwarte druppel gif uit je amulet">Kracht: Nightfang</button>
         <button class="sbwardk" data-wardk="fosfor" title="Stoneglow wakker, en meteen zijn kracht: de dichtste vijand versteent">Kracht: Stoneglow</button>
         <button class="sbwardk" data-wardk="schorpioen" title="Scorpion Ward wakker, en meteen zijn kracht: de geeststaart steekt de dichtste vijand">Kracht: Scorpion</button>
         <button id="sbwardweg" title="Geen amulet meer">Geen ward</button>
@@ -59483,7 +59483,7 @@ function wardWakker(st = wardReeksSt(), betaal){
 // Iets van het beest neem je over (Tom, 21-12-2026): klein en af en toe, geinig en niet sterk. Alles schiet uit de borst van
 // wie het amulet draagt, op de plek van zijn borst in het frame dat nu getekend wordt (karakters/amir/borst.json, wardkBorst):
 //  - knock (Moonwind Viper): wie je raakt vliegt soms weg; de klap krijg je wel
-//  - zwart (Nightfang): in gevecht af en toe een zwart wolkje dat een vijand vergiftigt (een tik)
+//  - zwart (Nightfang): in gevecht af en toe een flits op het amulet en een zwarte druppel die een vijand vergiftigt (een tik), met zwarte rook om hem heen
 //  - fosfor (Stoneglow): wie je raakt versteent soms, en de klap gaat niet door; beeld en geluid zijn die van de fosforslang
 //    (geen straal erbij, Tom 22-12-2026); een treffer breekt het steen
 //  - schorpioen: in gevecht af en toe het staartje van de schorpioen als groene geest (zoals bij Martine, MT), dat recht vooruit schiet en een keer steekt
@@ -59496,11 +59496,14 @@ const WARDK = {
   steen: { gewoon: 1.5, baas: 0.7 },     // zoveel s van steen
   duw: { gewoon: 1.8, baas: 0.35, t: 0.45 },   // zo ver weg (Amir), in zoveel s
   raak: { knock: 0.08, zwart: 0.5, fosfor: 0 },     // de inslag, s na het begin (schorpioen: naar de afstand, wardkRaakT)
-  duur: { knock: 0.6, zwart: 1.3, fosfor: 0.1, schorpioen: 1.05 },
+  duur: { knock: 0.6, zwart: 1.7, fosfor: 0.1, schorpioen: 1.05 },
   gif: { bandieten: 'bandiet', kooimannen: 'kooiman', kruisbogen: 'kruisboog', zweepmannen: 'zweepman', schildmannen: 'schildman', hyenas: 'hyena' },
   borstH: 0.66,                          // zonder meting: zo hoog zit zijn borst (Amir)
-  hint: { knock: 'Those who strike you may find the wind striking back.', zwart: 'Sometimes, in a fight, you breathe out something black.',
+  hint: { knock: 'Those who strike you may find the wind striking back.', zwart: 'Sometimes, in a fight, your amulet spits something black.',
           fosfor: 'Now and then, a hand raised against you turns to stone.', schorpioen: 'Sometimes, something in you stings back.' },
+  // de druppel van de Nightfang: groot: zijn straal en rand: het paarse randje (Amir), weg: hij laat los na zoveel s, flits: zo lang licht het amulet op,
+  // staart: zo lang als hij is (keer groot), rook: zo ver om de vijand heen (Amir), paars: de kleur van rand, flits en rookrand
+  drup: { groot: 0.09, rand: 0.018, weg: 0.22, flits: 0.34, staart: 3.4, rook: 0.42, paars: [178, 92, 255] },
   // het staartje uit de charge van de gewone schorpioen: dezelfde frames en snelheid (SCP_CHARGE_SPD), groot keer zijn maat. Hij
   // steekt op borsthoogte (lage dieren laag, wardkTeken), blijft hang s steken en lost dan op in uit s
   // vak: de uitsnede in het frame, los: vanaf hier naar het lijf vervaagt hij
@@ -59659,7 +59662,7 @@ function wardkStap(dt){
   const gezag = wardkGezag();
   for (let i = wardkFx.length - 1; i >= 0; i--){
     const e = wardkFx[i]; e.t += dt;
-    if (e.o && !e.raak){ e.x = e.o.x; e.h = e.o.base || 0; }
+    if (e.o && (!e.raak || e.soort === 'zwart' && mpcLeeft(e.o))){ e.x = e.o.x; e.h = e.o.base || 0; }
     if (!e.raak && e.t >= e.r){ e.raak = true; if (e.soort === 'schorpioen') wardkSteek(e); if (gezag) wardkGevolg(e); }
     if (e.t >= wardkDuur(e)) wardkFx.splice(i, 1);
   }
@@ -59717,7 +59720,7 @@ function wardkTeken(groundY, scale, cx){
     const laag = e.k === 'snakes' || e.k === 'scorps' || e.k === 'fosforSlangen' ? (e.soort === 'schorpioen' ? 0.24 : 0.15) : e.k === 'hyenas' ? 0.3 : 0.6;
     const T = [cx + (e.x - world), groundY - (e.h + CHAR_H * laag) * scale];
     if (e.soort === 'knock') wardkWind(e, B, T, A);
-    else if (e.soort === 'zwart') wardkWolk(e, B, T, A);
+    else if (e.soort === 'zwart') wardkDruppel(e, B, T, A);
     else if (e.soort === 'schorpioen') wardkStaart(e, B, T, A);   // fosfor: niets erbij, het steen zegt genoeg
   }
   ctx.restore();
@@ -59749,17 +59752,41 @@ function wardkWind(e, B, T, A){
   }
   ctx.restore();
 }
-// de Nightfang: een zwart wolkje dat uit zijn borst naar de vijand kringelt en daar blijft hangen
-function wardkWolk(e, B, T, A){
-  const uit = 1 - wardkGlij(0.75, 1.3, e.t);
-  for (let ring = 0; ring < 2; ring++) for (let i = 0; i < 16; i++){   // eerst een lichte rand, dan het zwart: zo zie je hem ook in de nacht
-    const f = wardkGlij(i * 0.018, 0.5 + i * 0.018, e.t); if (f <= 0) continue;
-    const w = e.zaad + i * 2.399, sp = A * (0.03 + 0.15 * f), boog = -Math.sin(f * Math.PI) * 0.12 * A;
-    const x = B[0] + (T[0] - B[0]) * f + Math.cos(w + e.t * 2.5) * sp, y = B[1] + (T[1] - B[1]) * f + boog + Math.sin(w * 1.7 + e.t * 2) * sp;
-    const r = A * (0.04 + 0.075 * f) * (0.75 + 0.35 * Math.sin(w * 3));
-    const R = ring ? r : r * 1.3, g = ctx.createRadialGradient(x, y, 0, x, y, R), kl = ring ? [14, 9, 20] : [128, 112, 146];
-    g.addColorStop(0, wardRgba(kl, (ring ? 0.8 : 0.22) * uit)); g.addColorStop(0.6, wardRgba(kl, (ring ? 0.5 : 0.18) * uit)); g.addColorStop(1, wardRgba(kl, 0));
+// de Nightfang: het amulet flitst, een dikke zwarte druppel schiet eraf, spat op de vijand en laat zwarte rook om hem heen. Alles met een paars
+// randje, anders valt het zwart weg in de nacht (Tom, 26-12-2026)
+function wardkDruppel(e, B, T, A){
+  const D = WARDK.drup, P = D.paars, na = e.t - e.r;
+  if (e.t < D.flits){                               // de flits op zijn borst: een gloed en een ster van vier punten
+    const f = e.t / D.flits, a = Math.sin(Math.PI * Math.sqrt(f)), L = A * 0.34 * a;
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; wardkGloed(B[0], B[1], 0.36 * A * (0.6 + 0.4 * a), P, 0.95 * a);
+    ctx.translate(B[0], B[1]); ctx.rotate(0.5 * f); ctx.fillStyle = wardRgba(wardWit(P, 0.75), a); ctx.beginPath();
+    for (let i = 0; i < 8; i++){ const w = i * Math.PI / 4, R = i % 2 ? L * 0.12 : L * (i % 4 ? 0.65 : 1); ctx.lineTo(Math.cos(w) * R, Math.sin(w) * R); }
+    ctx.closePath(); ctx.fill(); ctx.restore();
+  }
+  const plek = f => [B[0] + (T[0] - B[0]) * f, B[1] + (T[1] - B[1]) * f - Math.sin(f * Math.PI) * 0.1 * A];
+  const rond = (x, y, R, kl, a) => { ctx.fillStyle = wardRgba(kl, a); ctx.beginPath(); ctx.arc(x, y, R, 0, 7); ctx.fill(); };
+  if (na < 0){                                      // de druppel: hij zwelt op aan het amulet, laat los en vliegt, met een staart en spatjes erachter
+    const f = Math.max(0, (e.t - D.weg) / (e.r - D.weg)), k = f * (0.55 + 0.45 * f), R = A * D.groot * wardkGlij(0.1, D.weg, e.t), rand = A * D.rand;
+    for (const kl of [P, [12, 6, 18]]) for (let i = 1; i < 5; i++){ const g = f - i * 0.13; if (g <= 0) continue; const q = plek(g * (0.55 + 0.45 * g)); rond(q[0], q[1] + Math.sin(e.zaad + i * 2.4) * 0.05 * A, R * (0.5 - i * 0.08) + (kl === P ? rand * 0.7 : 0), kl, kl === P ? 0.8 : 1); }
+    const q = plek(k), v = plek(Math.min(1, k + 0.02)), L = R * (1 + (D.staart - 1) * Math.min(1, f * 4));
+    ctx.save(); ctx.translate(q[0], q[1]); ctx.rotate(Math.atan2(v[1] - q[1], v[0] - q[0]));
+    const vorm = d => { const m = R + d; ctx.beginPath(); ctx.moveTo(-L - d * 2, 0); ctx.quadraticCurveTo(-m * 0.9, -m * 0.95, 0, -m); ctx.arc(0, 0, m, -Math.PI / 2, Math.PI / 2); ctx.quadraticCurveTo(-m * 0.9, m * 0.95, -L - d * 2, 0); ctx.closePath(); ctx.fill(); };
+    ctx.fillStyle = wardRgba(P, 0.3); vorm(rand * 2.4); ctx.fillStyle = wardRgba(P, 1); vorm(rand); ctx.fillStyle = '#0c0612'; vorm(0);
+    ctx.fillStyle = 'rgba(240,225,255,0.85)'; ctx.beginPath(); ctx.ellipse(R * 0.25, -R * 0.42, R * 0.3, R * 0.15, 0.3, 0, 7); ctx.fill(); ctx.restore();   // de glans
+    return;
+  }
+  // de rook: pluimen die van de plek van de treffer om hem heen kringelen en opstijgen. Eerst de paarse rand van alle pluimen, dan het zwart
+  const uit = 1 - wardkGlij(0.55, WARDK.duur.zwart - e.r, na), open = 1 - Math.pow(1 - Math.min(1, na / 0.35), 3);
+  for (const zwart of [false, true]) for (let i = 0; i < 18; i++){
+    const w = e.zaad + i * 2.399, sp = A * D.rook * open * Math.sqrt(((i * 7) % 18 + 0.6) / 18);
+    const x = T[0] + Math.cos(w + na * 1.6) * sp, y = T[1] + Math.sin(w + na * 1.6) * sp * 1.05 - na * 0.16 * A, R = A * (0.05 + 0.055 * open + 0.03 * na) * (0.85 + 0.35 * Math.sin(w * 3)) + (zwart ? 0 : A * 0.018);
+    const g = ctx.createRadialGradient(x, y, 0, x, y, R), kl = zwart ? [12, 6, 18] : P;
+    g.addColorStop(0, wardRgba(kl, (zwart ? 0.85 : 0.3) * uit)); g.addColorStop(zwart ? 0.6 : 0.75, wardRgba(kl, (zwart ? 0.6 : 0.3) * uit)); g.addColorStop(1, wardRgba(kl, 0));
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R, 0, 7); ctx.fill();
+  }
+  if (na < 0.4) for (const kl of [P, [12, 6, 18]]) for (let i = 0; i < 9; i++){   // de spat: druppeltjes alle kanten op
+    const w = e.zaad * 3 + i * 0.698, v = A * (0.5 + 0.5 * ((i * 0.618) % 1)) * na * 1.9;
+    rond(T[0] + Math.cos(w) * v, T[1] + Math.sin(w) * v + na * na * 2.6 * A, A * 0.032 * (1 - na / 0.4) + (kl === P ? A * 0.012 : 0), kl, 1);
   }
 }
 // de schorpioen: alleen zijn staartje, als geest zoals bij Martine. Het schiet uit de borst en recht op de vijand af zoals de

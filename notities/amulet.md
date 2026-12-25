@@ -174,7 +174,7 @@ van het wakkere amulet`. Werkt alleen wakker en in het amuletvak (`wardkSoort`).
 | gebonden aan | wat | wanneer | elite of baas |
 | --- | --- | --- | --- |
 | `knock` (Moonwind Viper) | wie je raakt vliegt 1,8 Amir weg; de klap krijg je wel | 1 op 5 treffers | 1 op 10, 0,35 Amir |
-| `zwart` (Nightfang) | een zwart wolkje vergiftigt de dichtste vijand: een tik (`s.gif.eens`) | elke 20 tot 30 s gevecht | een half leven |
+| `zwart` (Nightfang) | een zwarte druppel uit het amulet vergiftigt de dichtste vijand: een tik (`s.gif.eens`) | elke 20 tot 30 s gevecht | een half leven |
 | `fosfor` (Stoneglow) | wie je raakt versteent 1,5 s en de klap gaat niet door; een treffer breekt het steen | 1 op 8 treffers | 1 op 20, 0,7 s |
 | `schorpioen` | het staartje als groene geest schiet recht vooruit en steekt de dichtste vijand een keer | elke 20 tot 30 s gevecht | een half leven |
 
@@ -196,6 +196,9 @@ van het wakkere amulet`. Werkt alleen wakker en in het amuletvak (`wardkSoort`).
   groene flits in plaats van de witte (`_wkGroen`, `whiteCopy`), een spatje en de steek (`brutus_speerraak.mp3`, 1,35 keer zo
   snel); alleen de drager voelt de hapering en het schokje. Geen eigen pijnkreet: een vijand roept alleen wat hij bij een klap van
   Amir ook roept. Hoe vaak, het bereik en de schade bleven gelijk.
+- **De druppel van de Nightfang** (Tom, 26-12-2026: het werkte, maar je zag het niet; vervangt het wolkje, getallen in `WARDK.drup`, tekenen in `wardkDruppel`): een
+  paarse flits op het amulet, een dikke zwarte druppel die eraf schiet, een spat, en zwarte rook die 1,2 s met de geraakte vijand meeloopt. Alles met een dun paars
+  randje (`paars`), anders valt zwart weg in de nacht. De inslag (0,5 s), de schade en hoe vaak bleven gelijk.
 - Verstenen heeft geen eigen effect uit de borst (Tom, 22-12-2026): het werkt als bij de fosforslang, met `playRaak`, hetzelfde
   steen (`fosforKopie(.., 'steen')`), en aan het eind trilt hij en kleurt hij terug (`FOSFOR.waarschuw`).
 - Teksten: het venster als hij wakker wordt ("And something of the beast is yours now.") en per soort een hint in de tas
