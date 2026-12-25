@@ -1815,7 +1815,16 @@ async function arenaProef(R){
   await wacht(600);
   meld(await H.page.evaluate(() => pvp.coop.arena.klaar[0] && pvp.coop.arena.fase === 'wacht'), 'de host is Ready, de ronde wacht op de gast');
   if (shots){ await wacht(200); await H.page.screenshot({ path: path.join(shots, 'arena_klaar.png') }); }
+  // een nieuw wapen dat bij de host nog niet klaarstaat: iedereen is Ready, maar de ronde wacht (WAPK, arnWapWacht)
+  const wapVast = () => H.page.evaluate(() => { window.__wk = wapKlaar; wapKlaar = () => false; delete wapTeam().ok[0]; }), wapLos = () => H.page.evaluate(() => { wapKlaar = window.__wk; });
+  const wapTekst = async wat => { for (const r of R) meld(await tot(r.page, () => /Preparing weapons.*Waiting for/.test(pvp.banner), null, 5000), r.wie + ': ' + wat); };
+  const wapStok = await G.page.evaluate(() => pvp.wapen[pvp.mij] === 'stok' && !mpVuur()); await wapVast();
+  if (wapStok) await G.page.evaluate(() => { mpKoop().hout = mpKoop().klauw = true; });
   for (const r of R.slice(1)) await r.page.evaluate(() => amKies(1));
+  await wapTekst('iedereen Ready, maar ronde 1 wacht op het nieuwe wapen'); await wacht(1500);
+  meld(await H.page.evaluate(() => pvp.coop.arena.fase === 'wacht' && pvp.coop.arena.r === 0), 'ronde 1 is nog niet begonnen');
+  if (wapStok){ meld(await tot(G.page, () => WAPK.fase === 'aan' && !document.getElementById('wapkaart').classList.contains('klein'), null, 20000), G.wie + ': het kaartje in de arena, op gewone grootte'); if (shots) await G.page.screenshot({ path: path.join(shots, 'arena_wapen.png') }); }
+  await wapLos();
   for (const r of R) meld(await tot(r.page, () => pvp.coop.arena && pvp.coop.arena.r === 1 && am && (am.fase === 'lach' || am.fase === 'spreek'), null, 6000), r.wie + ': iedereen Ready: ronde 1, hij lacht');
   const ronde = async (r, wat) => {
     meld(await tot(H.page, rr => pvp.coop.arena.r === rr && pvp.coop.arena.poortenUit >= 3, r, 45000), 'ronde ' + r + ': uit alle drie de poorten kwam iets (' + await H.page.evaluate(() => JSON.stringify(pvp.coop.arena.plan)) + ')');
@@ -1848,6 +1857,7 @@ async function arenaProef(R){
   await H.page.evaluate(() => { MPC.reviveNa = 999; });
   for (const r of R) meld(await tot(r.page, () => pvp.coop.arena && pvp.coop.arena.r === 2 && am && am.bannerT > 0 && /Round 2/.test(am.banner), null, 9000), r.wie + ': de banner Round 2, vanaf de tribune');
   await ronde(2);
+  await wapVast(); await wapTekst('ook ronde 3 wacht op een nieuw wapen'); meld(await H.page.evaluate(() => pvp.coop.arena.r === 2 && pvp.coop.arena.fase === 'gewonnen'), 'ronde 3 is nog niet begonnen'); await wapLos();
   await ronde(3);
   for (const r of R) meld(await tot(r.page, () => pvp.coop.wc && pvp.coop.wc.fase === 'open' && !pvp.coop.wc.arena && pvp.coop.inWinkel && !stadTrapFade && Math.abs(world - ARN_COOP.terug) < 600, null, 15000), r.wie + ': terug in de Water Court om te winkelen (' + await r.page.evaluate(() => Math.round(world)) + ')');
   meld(await H.page.evaluate(() => pvp.coop.fase === 'winkel'), 'de host is in de fase winkel');

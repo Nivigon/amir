@@ -27232,7 +27232,7 @@ function wapKlaar(p, s){
   }
   WAPK.klaar.add(sl); return true;
 }
-function wapRustig(){ return !!WAPK.K && !sandbox && !!pvp.coop && (pvp.coop.inWinkel || pvp.coop.fase === 'wacht'); }   // er wordt niet gevochten: meer tijd per beeld
+function wapRustig(){ return !!WAPK.K && !sandbox && !!pvp.coop && (pvp.coop.inWinkel || pvp.coop.fase === 'wacht' || pvp.coop.fase === 'arena' && !!pvp.coop.arena && pvp.coop.arena.fase !== 'vecht'); }   // er wordt niet gevochten: meer tijd per beeld
 // ms per beeld om te laden en te kleuren. Op een traag toestel duurt een beeld lang en zijn er weinig: dan een derde van die tijd
 function wapBudget(dt){ return wapRustig() ? Math.min(40, Math.max(WAPK.budget, dt * 1000 / 3)) : NA_WARM.budget; }
 function wapMoment(){                                // mag het kaartje nu: niet in de winkel zelf, wel zodra iedereen Ready is
@@ -27298,7 +27298,7 @@ function wapKaart(){
   const el = document.getElementById('wapkaart'), f = WAPK.fase; if (!el) return;
   if (!f){ el.className = ''; return; }
   const L = WAPK.toont, k = L[L.length - 1], C = !sandbox && pvp && pvp.coop, src = wapBeeld(k), im = el.querySelector('img');
-  const klein = !!C && !C.inWinkel && C.fase !== 'wacht';   // midden in een ronde: klein
+  const klein = !!C && !wapRustig();   // midden in een ronde: klein
   el.className = 'on ' + f + (klein ? ' klein' : '');
   if (im.getAttribute('src') !== src) im.src = src;
   el.querySelector('b').textContent = L.map(wapNaam).join(' + ');
@@ -63977,11 +63977,17 @@ function arnVraagTekst(vraag){
   return vraag + (N > 1 && n ? '  (' + n + '/' + N + ' ready)' : '');
 }
 // de host, elk beeld met de fase 'arena' (vanuit mpcHostStap, na de doden): Ready, de rondes en het eind
+// staat een nieuw wapen nog niet bij iedereen klaar, dan wacht ook een arenaronde, met op wie (WAPK)
+function arnWapWacht(A, dt){
+  const w = wapHoud(); if (!w) return false;
+  if ((A.wapT = (A.wapT || 0) - dt) <= 0){ A.wapT = 0.5; mpcBanner(w, 0.9); }
+  return true;
+}
 function arnHostStap(dt){
   const C = pvp.coop, A = C.arena; if (!A) return;
   A.t += dt;
   if (A.fase === 'wacht'){
-    if (!stadTrapFade && arnAan() && pvp.spelers.every(p => A.klaar[p])) arnRondeZend(1);
+    if (!stadTrapFade && arnAan() && pvp.spelers.every(p => A.klaar[p]) && !arnWapWacht(A, dt)) arnRondeZend(1);
     return;
   }
   if (A.fase === 'vecht'){
@@ -63997,7 +64003,7 @@ function arnHostStap(dt){
     return;
   }
   if (A.fase === 'gewonnen'){
-    if (A.r < ARN_COOP.rondes && A.t >= ARN_COOP.pauze) arnRondeZend(A.r + 1);
+    if (A.r < ARN_COOP.rondes && A.t >= ARN_COOP.pauze){ if (!arnWapWacht(A, dt)) arnRondeZend(A.r + 1); }
     else if (A.r >= ARN_COOP.rondes && A.t >= ARN_COOP.uitNa){
       const g = mpcWinkelGeheimKans(), kv = kivBesluit();
       pvp.coop.kt = kvoorTrek(); pvpZend({ t: 'arnUit', g, kv, kt: pvp.coop.kt ? 1 : 0 }); arnUit(g, kv);   // kt: de kelder (KVOOR)

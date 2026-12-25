@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 25-12-2026 | Ook de rondes in de arena van Co-op wachten tot een nieuw wapen bij het hele team klaarstaat | Tom: de arena ook | notities/wapens.md |
 | 25-12-2026 | Een nieuw wapen krijgt een kort moment: een kaartje Preparing weapons, dan Equipped, zonder animatie, zodra iedereen Ready is. Tot dan houdt Amir zijn oude wapen, en de ronde wacht tot het nieuwe bij het hele team klaarstaat | Tom: een nieuw wapen verdient aandacht, maar niet mega. De maat, 1 s en 1,5 s, de grens van 20 s, en hetzelfde kaartje voor speren en Hardwood koos Claude | notities/wapens.md |
 | 25-12-2026 | Alles wat Amir en zijn team dragen staat op kleur voor het spel begint: het laadscherm geeft daarop niet meer op na een tijd. Komt er niets binnen, dan Try again, en na twee keer ook Play anyway | Tom zag in City Survival beweging voor beweging eerst een andere kleur: "eerder starten kan niet". Play anyway koos Claude, zodat een bestand dat er echt niet is niemand voorgoed buitensluit | notities/laadpoort.md |
 | 25-12-2026 | In de Verfhof blijft doorlopen op straat, omlaag bij de paal neemt de trap en twee keer omlaag springt van de brug; een speer in de trap steekt boven de trapwand uit | Keuze van Claude bij het bouwen van Stad 24, Tom moet nog voelen of het prettig is | notities/verfhof.md |
