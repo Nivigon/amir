@@ -2314,6 +2314,34 @@ async function tassenProef(R){
   if (shots){ await G.page.evaluate(() => invUIOpen()); await wacht(500); fs.mkdirSync(shots, { recursive: true }); await G.page.screenshot({ path: path.join(shots, 'tassen_gast.png') }); await G.page.evaluate(() => invUIDicht()); }
   for (const r of R){ if (r.fouten.size){ console.log(r.wie + ' fouten:'); for (const f of r.fouten) console.log('  ' + f); } }
 }
+// --wapen: Preparing weapons (WAPK) met twee spelers. De gast koopt Lion Claw (of met --vuur gast de zware fakkel): bij de host gaat het
+// ook klaarstaan, het vertrek wacht op wie nog niet klaar is, met zijn naam erbij, en de host ziet de wissel in een keer.
+// node tools/mptest.js --wapen --cb --spelers 2 --stokken gast [--shots map]
+async function wapenProef(R){
+  const [H, G] = R, k = vuur.includes('gast') ? 'zwarefakkel' : 'klauw', soort = vuur.includes('gast') ? 'vuur:z' : 'stok:klauw';
+  meld(await tot(H.page, () => pvp.coop && pvp.coop.ronde >= 1, null, 60000), 'ronde 1 loopt');
+  for (const r of R) await r.page.evaluate(() => { godMode = true; });
+  meld(await tot(H.page, () => wapTeam().ok[0] === wapStand() && wapTeam().ok[1] === wapStand()), 'aan het begin staat alles bij allebei klaar');
+  await H.page.evaluate(() => { const v = mpcVersieNaWinkel(); pvp.coop.winkelVersie = v; pvp.coop.fase = 'naarWinkel'; pvpZend({ t: 'winkel', g: false, kv: null, v, ar: 0, kt: 0 }); mpcWinkelIn(false, null); });
+  for (const r of R) meld(await tot(r.page, () => pvp.coop.inWinkel && !stadTrapFade), r.wie + ': in de winkel');
+  // de host houdt zijn kant vast: alsof zijn toestel het wapen van de gast nog niet klaar heeft
+  await H.page.evaluate(() => { window.__wk = wapKlaar; wapKlaar = (p, s) => p === 1 ? (window.__wk(p, s), false) : window.__wk(p, s); });
+  const t = Date.now(); await G.page.evaluate(k => { pvp.coop.goud = 900; pvp.coop.koop.hout = true; mpcWinkelKoop(MPC_WINKEL.find(q => q.k === k)); }, k);
+  for (const r of R) console.log('     ' + r.wie + ': ' + await r.page.evaluate(() => new Promise(k => { let n = 0; const t = performance.now(), f = () => { n++; performance.now() - t > 2000 ? k(Math.round(n / 2)) : requestAnimationFrame(f); }; f(); })) + ' beelden per seconde');
+  meld(await tot(H.page, s => wapTeam().kit[1] === s, soort, 5000), 'de host weet wat de gast kocht');
+  meld(await tot(G.page, () => wapTeam().ok[1] === wapStand(), null, 30000), 'bij de gast staat het klaar (' + (Date.now() - t) + ' ms)');
+  for (const r of R) await r.page.evaluate(() => { if (winkelUIAan) winkelUIDicht(); mpcKlaarDruk(true); });
+  await wacht(4500); const naam = await H.page.evaluate(() => mpSpelerNoem(0));
+  for (const r of R) meld(await r.page.evaluate(n => pvp.coop.inWinkel && pvp.banner.includes('Preparing weapons\u2026 Waiting for ' + n), naam), r.wie + ': het vertrek wacht op de host, met zijn naam erbij', await r.page.evaluate(() => pvp.banner));
+  if (shots){ fs.mkdirSync(shots, { recursive: true }); await G.page.screenshot({ path: path.join(shots, 'wapen_gast_wacht.png') }); await H.page.screenshot({ path: path.join(shots, 'wapen_host_wacht.png') }); }
+  await H.page.evaluate(() => { wapKlaar = window.__wk; });
+  for (const r of R) meld(await tot(r.page, () => !pvp.coop.inWinkel, null, 20000), r.wie + ': het staat klaar, en iedereen gaat naar buiten');
+  meld(await tot(G.page, s => WAPK.hand === s, soort, 5000), 'de gast heeft zijn nieuwe wapen in de hand');
+  await wacht(1500); const hy = await H.page.evaluate(() => { const g = pvp.anders[1] && pvp.anders[1].nu; return String(g && g.im); });
+  meld(k === 'klauw' ? /stokken_klauw/.test(hy) : /\|z/.test(hy), 'en de host ziet hem ermee (' + hy.slice(-60) + ')');
+  meld(await tot(H.page, () => pvp.coop.ronde >= 2, null, 40000), 'de volgende ronde begint gewoon');
+  for (const r of R){ const m = await r.page.evaluate(() => ({ n: KLEURMIS.n, wat: KLEURMIS.wat })); meld(!m.n, r.wie + ': geen frame zonder outfit', m); if (r.fouten.size) for (const f of r.fouten) console.log('  ' + r.wie + ' ' + f); }
+}
 async function terugProef(R){
   const [H, G] = R;
   meld(await tot(H.page, () => pvp.coop && pvp.coop.ronde >= 1, null, 60000), 'ronde 1 loopt');
@@ -3611,6 +3639,7 @@ async function elk(H, G){
   if (args.includes('--ardhizien')){ await ardhiZienProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--wardzien')){ await wardZienProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--kooiman')){ await kooiProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
+  if (args.includes('--wapen')){ await wapenProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (vuur.length && !args.includes('--terug') && !args.includes('--profiel') && !args.includes('--ep')){ await vuurProef(ramen, vuur); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--shove')){ await shoveProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--sperenzien')){ await sperenZienProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }

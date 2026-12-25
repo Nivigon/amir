@@ -319,7 +319,7 @@ ook van de andere kant. De stoot raakt na 0,3 s en is klaar na 0,9 s (Mwenge 12:
   en Reinier (telt treffers) veranderen niet. Na de rol door vuur komt `erbij` er gewoon bovenop: 1,25 en 3,75, en 1,5 op wie ernaast staat.
 - `vsZwaar()` zegt of hij hem heeft: in Multiplayer uit `kitKoop()`, in de sandbox de knop **Zware fakkel** (`sbVuurZwaar`, met de kit van Mwenge 13). In de Mwenge-levels niet.
 - **Het beeld**: geen nieuwe plaatjes. `vaZwaarItem` kleurt `fakkel_0` tot `fakkel_4` een keer om met `VA.zwaar` (hout, kool, band); `vaDoek` bewaart die beelden apart (`|z` achter de
-  sleutel, `|w` voor Ilúvatar: `vaFakkelNu`). Teamgenoten zien het aan `|z` in `_vaNaam` (`vaVan`). Na de koop maakt `vaZwaarWarm` alle beelden alvast, een paar per keer. In de lobby altijd de gewone fakkel.
+  sleutel, `|w` voor Ilúvatar: `vaFakkelNu`). Teamgenoten zien het aan `|z` in `_vaNaam` (`vaVan`). Na de koop zet het hele team alle beelden klaar, en dan pas wisselt hij (Preparing weapons, `WAPK`, notities/wapens.md). In de lobby altijd de gewone fakkel.
 - Het winkelplaatje: `node tools/zwarefakkel_icoon.js`, opnieuw na een andere kleur.
 - **Waar Torch op achterloopt** (testlog, solo-potjes van Tom tot 25-12-2026): in de potjes die uiterlijk in ronde 6 eindigden doodde hij sneller dan speer en stokken (8,5 tegen 5,5 per minuut), maar werd hij ook
   vaker geraakt (2,4 tegen 1,7 per minuut), vooral door bandieten en schorpioenen. Meer schade alleen lost dat dus niet zeker op. Later nagerekend: hij stond in die potjes ook 2 tot 3 keer zo druk, en per kill
