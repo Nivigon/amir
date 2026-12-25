@@ -3202,6 +3202,7 @@
         <button id="sbvuur13sterk" title="Vuurkit Mwenge 13: Strong shoulders. Iedereen binnen 2 Amir vliegt terug en komt op een kluitje neer, in het vuur als dat er ligt. Kiest meteen die kit">Sterk: aan</button>
         <button id="sbvuur13beide" title="Vuurkit Mwenge 13: Both shoulders. Twee stoten op zak, 8 s per stoot, een voor een. Kiest meteen die kit">Beide: aan</button>
         <button id="sbvuur13vaart" title="Vuurkit Mwenge 13: Momentum. Een rake stoot, of een rake tik en klap, maakt de volgende combo 20% sneller. Kiest meteen die kit">Momentum 13: aan</button>
+        <button id="sbvuurzwaar" title="Vuurkit Mwenge 13 met de zware fakkel uit de winkel: de tik doet 1 en de klap 2,5, en de fakkel is van donker hout met een rode kool. Kiest meteen die kit">Zware fakkel: uit</button>
         <button id="sbschildamir" title="Amir krijgt een schild: houd C vast (op een telefoon de schildknop) en het gaat omhoog. Het vangt alles van voren: bouten blijven erin steken, de speer van de schildbandiet duwt je terug. Til je het net voor de klap op, dan is het de parade: een bout kaatst terug en de schildbandiet wankelt">Schild: uit</button>
         <span class="hint">Houd C vast. Net op tijd optillen is de parade</span>
       </div>
@@ -29000,6 +29001,8 @@ const VS = {
             erbij: { tik: 0.25, klap: 1.25, naast: 0.5, open: 1.5, na: 0.3, adem: 0.28 },
             klein: { ver: 3, schade: 1, knock: 620, vlak: true, rust: 0.8 },
             grote: { ver: 3, schade: 2, knock: 820, vlak: true, rust: 0.8, allen: true, groot: true },
+            // de zware fakkel uit de winkel (vsZwaar): de schade van de tik en de klap in plaats van 0,75 en 1,75. Samen 3,5: een gewone bandiet (3 levens) valt in een combo
+            zwaar: { tik: 1, klap: 2.5 },
             stoot: { duw: 1150, rest: 0.35, brandt: 2 } },
   // Mwenge 11 (vuur.schouders, bovenop punten): de schouderstoot als core, met drie losse upgrades (vsUp). De sprong zelf (van, tot, hoog, ver, rij, los) blijft
   // die van VS.ritme.stoot. charges: zoveel stoten op zak, laad: seconden per charge, een voor een; stun: de voorste, wankel: wie er direct achter staat;
@@ -29305,6 +29308,12 @@ function vsBashUp(n){
   if (sandbox) return sbVuur13[n];
   if (pvp){ const K = kitKoop(); return !!(K && K[VS_13_KOOP[n]]); }
   return duoKeuze[VS_13[n]] !== 'uit';
+}
+// de zware fakkel (MPC_WINKEL, zwarefakkel): harder slaan, en zijn fakkel in andere kleuren (VA.zwaar). In Multiplayer wat je kocht, in de sandbox de knop Zware fakkel (sbVuurZwaar, met de kit van Mwenge 13); in de Mwenge-levels niet
+let sbVuurZwaar = false;
+function vsZwaar(){
+  if (sandbox) return sbVuurZwaar && vsBash();
+  const K = pvp && mpVuur() && kitKoop(); return !!(K && K.zwarefakkel);
 }
 function vsBeideVers(){ vsStootN = VS.bash.beide.charges; vsStootKoel = 0; }   // Both shoulders net gekocht of aangezet: meteen twee volle stoten
 function vsBashKeuze(){ return !sandbox && !pvp && !!(level && level.vuur && level.vuur.bash); }
@@ -29885,7 +29894,7 @@ function vsKlapStart(soort, wil){                  // wil: de kant die hij op mo
   const kant = vsKant() || wil; if (kant) facing = kant;
   atkFrame = -1; atkStok = null; atkCooldown = 0; vsLaad = null; vsDrinkT = vsStilT = 0;
   vsKlap = { t: 0, K: VS.klap[soort], kant: facing === 1 ? 1 : -1, geraakt: new Set(), klank: false, weer: false, slag: vsRitme() ? vsKlok < vsTikT ? 2 : 1 : vaVolg() };   // slag: 1, of 2 (de doordraai) als dit de tweede klap is
-  if (vsRitme() && soort === 'zwaar'){ const n = vsKlap.slag === 2 ? 'klap' : 'tik'; vsKlap.K = { ...VS.klap.zwaar, ...VS.ritme[n], ...(vsPunten() ? VS.punten[n] : null) }; vsTikT = 0; if (vsPunten()){ if (n === 'tik') vsTikO = null; vsKlapEmp(vsKlap, n); vsVaartSlag(vsKlap, n); if (vsKlap.K.haal) vsKlank(...vsKlap.K.haal); } }
+  if (vsRitme() && soort === 'zwaar'){ const n = vsKlap.slag === 2 ? 'klap' : 'tik'; vsKlap.K = { ...VS.klap.zwaar, ...VS.ritme[n], ...(vsPunten() ? VS.punten[n] : null) }; vsTikT = 0; if (vsPunten()){ if (vsZwaar()) vsKlap.K.schade = VS.punten.zwaar[n]; if (n === 'tik') vsTikO = null; vsKlapEmp(vsKlap, n); vsVaartSlag(vsKlap, n); if (vsKlap.K.haal) vsKlank(...vsKlap.K.haal); } }
 }
 // Mwenge 10: na de rol door vuur zijn de eerstvolgende twee slagen, de tik en de klap, harder, raak of mis
 function vsKlapEmp(b, n){
@@ -30282,6 +30291,8 @@ const VA = { dir: 'karakters/amir/vuur/', items: { fakkel: 'items/', kalebas: 'i
              voor: 2.08,                           // de snelle fakkelslag: zoveel langer duurt de aanloop van de tweede klap, zodat hij op 0,34 s raakt
              ren: 0.72,                            // de ren bij gewoon lopen, tegenover sprinten
              kalm: 2.5, dreig: 5,                  // na zoveel s zonder gevecht, en zonder vijand binnen dreig Amir, staat hij ontspannen (rust)
+             // de kleuren van de zware fakkel (vaZwaarItem): hout, kool (de bol en de nagels) en band (de touwtjes). [donker, midden, licht]; kop: tot dit deel van zijn hoogte is oranje de kool
+             zwaar: { hout: [[14, 9, 10], [66, 46, 44], [128, 98, 88]], kool: [[40, 4, 8], [186, 24, 26], [255, 120, 84]], band: [[70, 40, 10], [214, 160, 52], [255, 226, 130]], kop: 0.36 },
              vlamFps: 12, laad: 0.35 };            // laad: zoveel groter is de vlam als de Blast vol is
 // de outfits van de vuurspuwer, te kiezen in de lobby van Survival en Co-op (mpVuur). Per vel een zonekaart (karakters/amir/vuur/zones/), gekleurd zoals
 // mkLap: de doelkleur maal de helderheid gedeeld door vref. Zones: broek, doek, gordel met rafels, biezen, armband, steen.
@@ -30338,8 +30349,8 @@ function vaOutfitVan(p){ const L = VUUR_OUTFIT.lijst; return L.find(o => o.id ==
 // het beeld van een teamgenoot uit zijn stand: 'vuur|set|beeld' (pvpVang), of null (geen vuurbeeld, of onze beelden zijn er nog niet)
 function vaVan(im){
   if (typeof im !== 'string' || !im.startsWith('vuur|') || !va || !va.data || !vaBinnen()) return null;
-  const [, set, n] = im.split('|'), f = +n, S = Object.hasOwn(va.data.sets, set) && va.data.sets[set];
-  return S && S.b[f] ? { set, f, e: S.b[f] } : null;
+  const [, set, n, z] = im.split('|'), f = +n, S = Object.hasOwn(va.data.sets, set) && va.data.sets[set];
+  return S && S.b[f] ? { set, f, e: S.b[f], zwaar: z === 'z' } : null;
 }
 function vaVorm(set, f){ const c = va.vorm.get(set + f); return c ? vaVul(c) : vaDoek(set, f); }   // voor de schaduw: welke outfit maakt niet uit, dus een beeld voor allemaal
 // achter het laadscherm: de beelden van een vuurspuwer in het team in zijn outfit, en hun schaduw, een per taak
@@ -30347,7 +30358,7 @@ function vaAnderWarm(kleur, O){
   if (!mpCoopAan() || !mpVuurIemand() || !va || !va.data || !vaBinnen()) return [];
   const L = [];
   for (const p of pvp.spelers) if (p !== pvp.mij && mpVuurVan(p)) for (const n in va.data.sets) va.data.sets[n].b.forEach((_, f) => L.push(() => {
-    vaDoek(n, f, vaOutfitVan(p)); const v = vaVorm(n, f); amirSilhouet(v, kleur, O.vaag, O.dik); amirSilhouet(v, kleur);
+    vaDoek(n, f, vaOutfitVan(p), false); const v = vaVorm(n, f); amirSilhouet(v, kleur, O.vaag, O.dik); amirSilhouet(v, kleur);
   }));
   return L;
 }
@@ -30381,6 +30392,30 @@ function vaZacht(p, Z, w, h){
 }
 function vuurKan(set){ return !!va.data.sets[set]; }
 function vaReset(){ vaNu.set = vaNu.id = null; vaNu.t = vaNu.r = 0; vaBeeld = null; vaSlag = 1; vaNaRen = 0; vaKalmT = 9; vaOver = null; }
+// de fakkel in de kleuren van de zware (VA.zwaar), een keer per stand gemaakt uit hetzelfde plaatje
+function vaZwaarItem(naam){
+  const L = va.zwaar || (va.zwaar = {}); if (L[naam]) return L[naam];
+  const im = va.item[naam], w = im.naturalWidth, h = im.naturalHeight, c = document.createElement('canvas'), Z = VA.zwaar; c.width = w; c.height = h;
+  const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0);
+  const d = g.getImageData(0, 0, w, h), p = d.data, kop = h * Z.kop;
+  for (let i = 0; i < p.length; i += 4){
+    if (!p[i + 3]) continue;
+    const mx = Math.max(p[i], p[i + 1], p[i + 2]), mn = Math.min(p[i], p[i + 1], p[i + 2]), sat = mx ? (mx - mn) / mx : 0;
+    const warm = Math.max(0, Math.min(1, (sat - 0.45) / 0.2)), y = (i >> 2) / w | 0, F = y < kop ? Z.kool : Z.band, u = mx / 255;
+    for (let k = 0; k < 3; k++){
+      const kleur = K => u < 0.5 ? K[0][k] + (K[1][k] - K[0][k]) * u * 2 : K[1][k] + (K[2][k] - K[1][k]) * (u - 0.5) * 2;
+      p[i + k] = kleur(Z.hout) * (1 - warm) + kleur(F) * warm;
+    }
+  }
+  g.putImageData(d, 0, 0); return L[naam] = c;
+}
+// na de koop: de beelden met de zware fakkel alvast maken, een paar per keer, zodat het gevecht erna niet hapert
+function vaZwaarWarm(){
+  if (!vsZwaar() || !va || !va.data || !vaBinnen()) return;
+  const A = []; for (const n in va.data.sets) va.data.sets[n].b.forEach((_, f) => A.push([n, f]));
+  const stap = () => { if (!va || !vsZwaar()) return; for (const [n, f] of A.splice(0, 3)) vaDoek(n, f); if (A.length) setTimeout(stap, 40); };
+  setTimeout(stap, 40);
+}
 // Zijn doek is voor driekwart leeg, en ruim 300 volle doeken hielden 200 MB vast. Daarom bewaren we elk beeld bijgesneden (c._u), en
 // staan alleen de laatste VA_VOL beelden op hun volle doek (vaVul). Het doek van een beeld blijft wel hetzelfde ding, want de schaduw
 // en het licht onthouden daarop wat ze gebakken hebben; leeg is het 1 bij 1. Vraag een beeld dus elke keer op met vaDoek of vaVorm.
@@ -30405,15 +30440,15 @@ function vaKader(e){                               // het vak waar de lagen van 
   return [Math.max(0, Math.min(...X) - 2), Math.max(0, Math.min(...Y) - 2), Math.min(J.W, Math.max(...X) + 2), Math.min(J.H, Math.max(...Y) + 2)];
 }
 // een beeld samengesteld: de lagen op volgorde, een keer gemaakt en bewaard. De vlam niet: die beweegt (vaVlamTeken)
-function vaDoek(set, f, kl = vaOutfitNu()){
-  const id = kl.id + '|' + set + f; let c = va.doek.get(id);
+function vaDoek(set, f, kl = vaOutfitNu(), zwaar = vsZwaar()){   // zwaar: met de zware fakkel; van een teamgenoot staat dat in zijn stand (vaVan)
+  const id = kl.id + '|' + set + f + (zwaar ? '|z' : ''); let c = va.doek.get(id);
   if (c) return vaVul(c);
   const J = va.data, S = J.sets[set], e = S.b[f], vel = va.vel[set], q = vel.naturalWidth / S.w;
   const [x0, y0, x1, y1] = vaKader(e).map((n, i) => i < 2 ? Math.floor(n * VA_K) : Math.ceil(n * VA_K)), u = document.createElement('canvas');
   u.width = x1 - x0; u.height = y1 - y0;
   const g = u.getContext('2d'); g.imageSmoothingQuality = 'high'; g.setTransform(VA_K, 0, 0, VA_K, -x0, -y0);
   const lijf = v => kl.zones ? g.drawImage(vaKleur(set, v, kl), v[4], v[5]) : g.drawImage(vel, v[0] * q, v[1] * q, v[2] * q, v[3] * q, v[4], v[5], v[2], v[3]);
-  const ding = (naam, p, gx, gy) => { const I = J.items[naam]; g.save(); g.translate(p[0], p[1]); g.rotate(p[2] * Math.PI / 180); g.drawImage(va.item[naam], -gx, -gy, I.w, I.h); g.restore(); };
+  const ding = (naam, p, gx, gy) => { const I = J.items[naam]; g.save(); g.translate(p[0], p[1]); g.rotate(p[2] * Math.PI / 180); g.drawImage(zwaar && naam.startsWith('fakkel_') ? vaZwaarItem(naam) : va.item[naam], -gx, -gy, I.w, I.h); g.restore(); };
   const fakkel = () => { const n = 'fakkel_' + e.f[3], I = J.items[n]; ding(n, e.f, I.g[0], I.g[1]); };
   const kalebas = () => { const n = e.k[3] ? 'kalebas_open' : 'kalebas_dicht', I = J.items[n]; ding(n, e.k, (e.k[5] - I.o[0]) * I.s, (e.k[6] - I.o[1]) * I.s); };
   if (e.k && e.k[4]) kalebas(); if (e.f && e.f[4]) fakkel();
@@ -30421,7 +30456,7 @@ function vaDoek(set, f, kl = vaOutfitNu()){
   if (e.k && !e.k[4]) kalebas(); if (e.f && !e.f[4]) fakkel();
   if (e.v) lijf(e.v);                              // de vingers over het handvat
   c = document.createElement('canvas'); c._u = u; c._ux = x0; c._uy = y0;
-  c.complete = true; c.naturalWidth = Math.round(J.W * VA_K); c.naturalHeight = Math.round(J.H * VA_K); c._va = e; c._vaNaam = 'vuur|' + set + '|' + f;   // voor wie er een plaatje in ziet (imgReady, de schaduw)
+  c.complete = true; c.naturalWidth = Math.round(J.W * VA_K); c.naturalHeight = Math.round(J.H * VA_K); c._va = e; c._vaNaam = 'vuur|' + set + '|' + f + (zwaar ? '|z' : '');   // voor wie er een plaatje in ziet (imgReady, de schaduw)
   va.doek.set(id, c); if (!va.vorm.has(set + f)) va.vorm.set(set + f, c);
   return vaVul(c);
 }
@@ -51060,12 +51095,12 @@ const WKK = {
   speerL: 1.92,             // een speer rechtop in het rek (Amir)
   plank: { B: 2.3, top: 1.3, icoon: 0.5 },                // de uitstalplank: breedte, bovenkant van het plaatje boven de grond, hoogte van een ding (Amir)
   label: { B: 0.27, H: 0.66 },                            // het leren prijslabel (Amir)
-  cats: [ { k: 'spears', naam: 'Spears', stok: 'Sticks', stand: 'rek' }, { k: 'torch', naam: 'Torch', stand: 'plank' },   // torch: de schouderstoot, alleen voor de vuurspuwer
+  cats: [ { k: 'spears', naam: 'Spears', stok: 'Sticks', stand: 'rek' }, { k: 'torch', naam: 'Torch', stand: 'plank' },   // torch: de schouderstoot en de zware fakkel, alleen voor de vuurspuwer
           { k: 'supplies', naam: 'Supplies', stand: 'plank' },
           { k: 'charms', naam: 'Charms', stand: 'plank' }, { k: 'team', naam: 'Team', stand: 'plank' } ],
   waar: { speer: 'spears', pathfinder: 'spears', piercer: 'spears', ardhireach: 'spears', hout: 'spears', klauw: 'spears', goud: 'spears', ardhi: 'spears',
           kalebas: 'supplies', gif: 'supplies', slot: 'supplies', tas: 'supplies', bones: 'supplies', bonesXL: 'supplies', fangs: 'supplies', fangsXL: 'supplies', ants: 'supplies', antsXL: 'supplies', mirrors: 'supplies', klei: 'supplies',
-          leven: 'charms', amulet: 'charms', fc: 'charms', gk: 'charms', stoot: 'torch',
+          leven: 'charms', amulet: 'charms', fc: 'charms', gk: 'charms', stoot: 'torch', zwarefakkel: 'torch',
           zilverhart: 'team', phoenix: 'team', bennu: 'team', geef: 'team' },
   speerBeeld: { speer: null, pathfinder: 'design/speer/pathfinder/jav.png', piercer: 'design/speer/piercer/jav.png', ardhireach: 'design/speer/ardhi/jav.png' }
 };
@@ -102587,6 +102622,7 @@ document.getElementById('sbvuurrol').onclick = e => {
 function sbVuurKnoppen(){                          // de teksten van de kitknoppen
   for (const [id, t, aan] of [['sbvuurkit', 'Vuurkit: ' + (sbVuurKit === 'schouders' ? 'Mwenge 11' : sbVuurKit === 'scorched' ? 'Mwenge 12' : sbVuurKit === 'bash' ? 'Mwenge 13' : sbVuurKit), sbVuurKit !== 'proef'], ...Object.keys(sbVuurUp).map(n => ['sbvuur' + n, n[0].toUpperCase() + n.slice(1) + ': ' + (sbVuurUp[n] ? 'aan' : 'uit'), sbVuurUp[n]]),
     ...[['sterk', 'Sterk'], ['beide', 'Beide'], ['vaart', 'Momentum 13']].map(([n, t]) => ['sbvuur13' + n, t + ': ' + (sbVuur13[n] ? 'aan' : 'uit'), sbVuur13[n] && sbVuurKit === 'bash']),
+    ['sbvuurzwaar', 'Zware fakkel: ' + (sbVuurZwaar ? 'aan' : 'uit'), sbVuurZwaar && sbVuurKit === 'bash'],
     ['sbvuurmega', 'Mega: ' + (sbVuur12.mega ? 'aan' : 'uit'), sbVuur12.mega && sbVuurKit === 'scorched'], ['sbvuurvaart', 'Momentum 12: ' + (sbVuur12.vaart ? 'aan' : 'uit'), sbVuur12.vaart && sbVuurKit === 'scorched'], ['sbvuurduw', 'Duw: ' + (sbVuur12.duw ? 'aan' : 'uit'), sbVuur12.duw && sbVuurKit === 'scorched'], ['sbvuurfakkel', 'Fakkel: ' + sbVuurFakkel, sbVuurFakkel === 'zwaar'], ['sbvuurfontein', 'Fontein: ' + (sbVuurFontein ? 'aan' : 'uit'), sbVuurFontein]]){
     const b = document.getElementById(id); b.textContent = t; b.classList.toggle('on', aan);
   }
@@ -102603,6 +102639,7 @@ for (const n of Object.keys(sbVuur12)) document.getElementById('sbvuur' + n).onc
 for (const n of Object.keys(sbVuur13)) document.getElementById('sbvuur13' + n).onclick = () => {   // de drie schakelaars van Mwenge 13, net zo
   if (sbVuurKit !== 'bash') sbVuurKitZet('bash'); else { sbVuur13[n] = !sbVuur13[n]; if (n === 'vaart') vsVaartWeg(); if (n === 'beide') vsBeideVers(); sbVuurKnoppen(); }
 };
+document.getElementById('sbvuurzwaar').onclick = () => { sbVuurZwaar = sbVuurKit !== 'bash' || !sbVuurZwaar; if (sbVuurKit !== 'bash') sbVuurKitZet('bash'); else sbVuurKnoppen(); };
 for (const n of Object.keys(sbVuurUp)) document.getElementById('sbvuur' + n).onclick = () => {   // de upgrades van Mwenge 11
   sbVuurUp[n] = !sbVuurUp[n]; if (sbVuurUp[n] && sbVuurKit !== 'schouders') sbVuurKitZet('schouders'); else sbVuurKnoppen();
 };
@@ -105615,7 +105652,7 @@ function mpTkPortret(cv, p, broek){
   if (mpVuurVan(p) && va && va.data && vaBinnen()){   // de vuurspuwer: uit zijn eigen beelden
     const g = cv.getContext('2d'), [x, y, w] = MP_TK.kopVuur;
     g.clearRect(0, 0, cv.width, cv.height); g.save(); g.translate(cv.width, 0); g.scale(-1, 1);
-    g.drawImage(vaDoek('rust', 0, vaOutfitVan(p)), x * VA_K, y * VA_K, w * VA_K, w * VA_K, 0, 0, cv.width, cv.height); g.restore();
+    g.drawImage(vaDoek('rust', 0, vaOutfitVan(p), false), x * VA_K, y * VA_K, w * VA_K, w * VA_K, 0, 0, cv.width, cv.height); g.restore();
     return true;
   }
   const stok = pvp.wapen[p] === 'stok' && typeof stokBank !== 'undefined' && stokBank && imgReady(stokBank.staan[0]);
@@ -105686,7 +105723,7 @@ function mpVuurTeken(g, cv, now, kl = vaOutfitNu(), spiegel = false){   // kl en
   const J = va.data, S = J.sets.rust, f = vaFrame(S, now / 1000), e = S.b[f], k = cv.height / 310;
   g.save(); if (spiegel){ g.translate(cv.width, 0); g.scale(-1, 1); }
   g.translate(cv.width / 2 - 224 * k, cv.height - 352 * k); g.scale(k, k);   // 224 en 350: het anker en de grond van zijn doek
-  g.drawImage(vaDoek('rust', f, kl), 0, 0, J.W, J.H);
+  g.drawImage(vaDoek('rust', f, kl, false), 0, 0, J.W, J.H);
   if (e.f && vfKan('vlam')){ const [x, y] = vlKopVan(e); vlVlamTeken(x, y, 1.1, { set: 'rust', hk: 0, lang: 1.05 }, g, now / 1000); }   // dezelfde vlam als in het spel, met het vuur klaar
   g.restore();
 }
@@ -106595,7 +106632,7 @@ function pvpTekenEen(p, g, groundY, scale, cx, pbox, hitBy){
   const rigS = typeof g.im === 'string' && g.im.startsWith('rig|') ? g.im.split('|') : null;   // hij mikt met de rig (rigMkBeeld)
   const rigSp = rigS ? { s: typeof g.sp === 'string' && SPEER_SOORTEN[g.sp] ? g.sp : null, w: +g.vw || 0, g: g.gi > 0 ? 1 : 0 } : null;
   const vuur = vaVan(g.im), vlam = vuur ? vaVlamVan(vuur, g) : null;   // de vuurspuwer: zijn eigen beelden in zijn outfit, met zijn vlam (VA)
-  let im = rigS ? pvpRigBeeld(p, rigS, rigSp) : vuur ? vaDoek(vuur.set, vuur.f, vaOutfitVan(p)) : g.im && pvpBeeld(g.im);
+  let im = rigS ? pvpRigBeeld(p, rigS, rigSp) : vuur ? vaDoek(vuur.set, vuur.f, vaOutfitVan(p), vuur.zwaar) : g.im && pvpBeeld(g.im);
   if (im && !rigS && !vuur) im = stokAnderBeeld(p, g.im, im);   // zijn gekochte stok nog niet in zijn outfit: het gewone stokframe
   const zhWacht = pvp.coop && g.d && zhLijst.some(z => z.voor === p && z.op);   // Silver Pride: al uit het hart, zijn stand komt nog
   if (im && !zhWacht && !bnTekentAnder(p)) pvpRugTeken(g, sx, voet, scale);   // zijn reserve-speren, achter zijn lijf
@@ -106792,6 +106829,8 @@ const MPC_WINKEL = [
     uitleg: 'Your ground slam hits every enemy the wave reaches' },   // GK.rang
   { k: 'schok', cat: 'wapen',    naam: 'Ground slam: shockwave',   prijs: 40, reeks: 'gk', eis: 'gk', stok: true,
     uitleg: 'Your ground slam throws enemies much further back' },   // GK.zwaar.knock
+  { k: 'zwarefakkel', cat: 'wapen', nieuw: true, naam: 'Heavy torch', prijs: 40, vuur: true,
+    uitleg: 'Dark ebony around a deep red coal. Your tap hits for 1 life instead of 0.75, your heavy strike for 2.5 instead of 1.75: together enough to drop a common bandit. Your fire does not change' },   // VS.punten.zwaar, vsZwaar
   // de schouderstoot van Torch (vuur: true: alleen voor de vuurspuwer te zien): de basis gratis, de drie upgrades samen in elke volgorde 40, 50 en 60 (VS.bash, vsBashUp)
   { k: 'stoot', cat: 'wapen',    naam: 'Shoulder slam',            prijs: 0, basis: true, vuur: true,
     uitleg: 'Part of your kit. Hold down and a direction, then attack: the first enemy flies back, those close behind him stagger back a little, and all are stunned for 2 s. It does no damage. Ready again after 8 s' },
@@ -108330,7 +108369,7 @@ function mpCoopNieuw(){
            zak: [], goud: 0, reeks: {}, eind: null,
            doodT: {}, reviveTon: {}, symbolen: [], reviveRust: {}, symId: 0,   // per slot: sinds wanneer dood, zijn revive-ton, zijn symbool
            leegQ: {}, losWeg: new Set(), losVorig: {}, gezien: new Map(), sleutelT: 0, zendT: 0,
-           koop: { kracht: false, rond: false, opp: false, slot: false, hout: false, slam: false, wijd: false, schok: false, stootsterk: false, stootbeide: false, stootvaart: false, leven: 0, amulet: mpcBeginAmulet(), tas: 0 },   // wat ik in de winkel kocht (ieder het zijne)
+           koop: { kracht: false, rond: false, opp: false, slot: false, hout: false, slam: false, wijd: false, schok: false, stootsterk: false, stootbeide: false, stootvaart: false, zwarefakkel: false, leven: 0, amulet: mpcBeginAmulet(), tas: 0 },   // wat ik in de winkel kocht (ieder het zijne)
            wkKlaar: {}, mijnKlaar: false };   // Ready in de winkel per slot: de host telt iedereen, ieder weet wie al klaar is
 }
 // wat er in een ronde komt: willekeurig uit de soorten die aan staan, bij Both de helft van de keren de moeilijke
@@ -111187,7 +111226,7 @@ function mpcWinkelKoop(q, aan, vast, lading){
   }
   else if (q.stand) wardZet(q.stand);                   // een amulet terugkopen, met zijn stand
   else if (q.k === 'geef'){ pvpZendAan(aan, { t: 'geef', n: MPC.geef }); mpcMuntAnder(aan, MPC.geef); tekst = 'You gave ' + (pvp.spelers.length > 2 ? mpSpelerNoem(aan, true) : 'your teammate') + ' ' + MPC.geef + ' gold.'; }
-  else { K[q.k] = true; if (q.k === 'stootbeide') vsBeideVers(); if (q.k === 'slot'){ RUG_MAX++; setSpearLabel(); } if (STOK.skins[q.k]) stokSkinLaad(q.k); if (q.k === 'ardhi' || q.k === 'ardhiroots') ardhiLaad(); }
+  else { K[q.k] = true; if (q.k === 'stootbeide') vsBeideVers(); if (q.k === 'zwarefakkel') vaZwaarWarm(); if (q.k === 'slot'){ RUG_MAX++; setSpearLabel(); } if (STOK.skins[q.k]) stokSkinLaad(q.k); if (q.k === 'ardhi' || q.k === 'ardhiroots') ardhiLaad(); }
   // Undo: alleen de laatste aankoop, bij deze marktman (weg bij de deur uit, mpcWinkelUit), zolang hij onaangeroerd is
   mpcLaatste = q.k === 'geef' ? null : { q, prijs, na: mpcUndoStand(), tas: q.k === 'kalebas' && (mpcKalebasTas() || vast != null) };   // tas: de kalebas ging in je tas, niet in je levens
   playHppotionPickupSound();
@@ -111735,7 +111774,7 @@ function mpcInfoToon(){
 }
 // het plaatje van een artikel: de speren, de kalebas en Silver Pride uit hun eigen map, de rest uit items/winkel/ (Grok, in de stijl van de winkelspullen; de stokken zijn de echte stokken uit het spel)
 // een naam in plaats van 1: het plaatje van een ander artikel (de nieuwe upgrades van de kit hebben nog geen eigen plaatje)
-const MPC_IKOON_IMG = { tas: 1, fc: 1, kracht: 1, rond: 1, opp: 'fc', slot: 1, gif: 1, leven: 1, amulet: 1, hout: 1, klauw: 1, goud: 1, slam: 1, gk: 'slam', wijd: 'slam', schok: 'slam', stoot: 1, stootsterk: 'stoot', stootbeide: 'stoot', stootvaart: 'stoot', ardhi: 1, ardhiroots: 1, ardhibloom: 1, pfmerk: 1, pfwond: 1, pfzweep: 1 };
+const MPC_IKOON_IMG = { tas: 1, fc: 1, kracht: 1, rond: 1, opp: 'fc', slot: 1, gif: 1, leven: 1, amulet: 1, hout: 1, klauw: 1, goud: 1, slam: 1, gk: 'slam', wijd: 'slam', schok: 'slam', stoot: 1, stootsterk: 'stoot', stootbeide: 'stoot', stootvaart: 'stoot', zwarefakkel: 1, ardhi: 1, ardhiroots: 1, ardhibloom: 1, pfmerk: 1, pfwond: 1, pfzweep: 1 };
 // Give 5 gold: de kleuren van een outfit als stipjes achter zijn naam. Mkuki uit zijn zones (broek, schort, riem), Outfit 1
 // is de skin zelf; de stoktribe: broek en leeuwenvacht
 const MPC_SET_KLEUR = { mk1: ['#3c3839', '#bb8e63', '#88231f'],

@@ -538,6 +538,12 @@ async function vuurProef(R, wie){
       if (sterk) meld(h.piek.filter(p => p > 0).length === 4 && !h.piek[4] && !h.piek[5] && h.piek[0] > 1.3 && h.piek[0] <= 1.5 && h.kluit < 0.6 && h.vuur.every(Boolean), n + naam + ': bij de host precies 4 van de 6, op een kluitje in het vuur, 1,5 s verdoofd');
       else meld(h.piek[0] > 1.6 && h.ver[0] > h.ver[1] + 0.3, n + naam + ': bij de host geen kluitje');
     }
+    // Heavy torch: de klap van 2,5 komt bij de host aan, en de anderen zien de donkere fakkel
+    await sta(); await A.page.evaluate(() => { const C = pvp.coop; C.goud = 200; delete C.koop.zwarefakkel; mpcWinkelKoop(MPC_WINKEL.find(q => q.k === 'zwarefakkel')); });
+    for (const r of rest) meld(await tot(r.page, p => { const g = pvp.anders[p] && pvp.anders[p].g, v = g && vaVan(g.im); return !!v && v.zwaar && vaDoek(v.set, v.f, vaOutfitVan(p), v.zwaar)._vaNaam.endsWith('|z'); }, slot, 5000), n + r.wie + ' ziet de zware fakkel van ' + A.wie);
+    await zet({ k: 'bandiet' }, 0.75, 9); await tik(); meld(await tot(H.page, () => window.__stil.o.hp === 8, null, 3000), n + 'Heavy torch: de tik doet 1 bij de host (' + (await st()).hp + ')');
+    await wacht(350); await tik(); meld(await tot(H.page, () => window.__stil.o.hp === 5.5, null, 3000), n + 'Heavy torch: de klap doet 2,5 bij de host (' + (await st()).hp + ')');
+    await A.page.evaluate(() => { delete pvp.coop.koop.zwarefakkel; });
     // de Phoenix Seed voor een teamgenoot: kopen, G, en iedereen ziet hem in vuur en goud; dan valt hij zelf
     const B = rest[0], bs = await B.page.evaluate(() => pvp.mij); await sta();
     const pz = await A.page.evaluate(() => { const C = pvp.coop; C.goud = 200; delete C.koop.phoenix; zhCarry = 0; const g = C.goud; mpcWinkelKoop(MPC_WINKEL.find(q => q.k === 'phoenix')); return [g - C.goud, zhCarry]; });

@@ -301,6 +301,18 @@ ook van de andere kant. De stoot raakt na 0,3 s en is klaar na 0,9 s (Mwenge 12:
 
 **Daarna** (nog niet gebouwd): een keuze voor het vuur, Long Burn of Dragon's Reach (zie het voorstel hieronder). Het langere vuur van Long Burn zit hier al half in.
 
+### Heavy torch: de zware fakkel (25-12-2026, opdracht van Tom)
+
+- `zwarefakkel` in `MPC_WINKEL`, 40 goud, een keer, te verkopen zoals Hardwood sticks. Op het bordje Torch naast Shoulder slam. De tik doet 1 in plaats van 0,75 en de klap 2,5 in
+  plaats van 1,75 (`VS.punten.zwaar`): samen 3,5, dus een gewone bandiet (3 levens) valt in een combo. Wat de klap op de twee ernaast doet (0,5), het schild, het vuur
+  en Reinier (telt treffers) veranderen niet. Na de rol door vuur komt `erbij` er gewoon bovenop: 1,25 en 3,75.
+- `vsZwaar()` zegt of hij hem heeft: in Multiplayer uit `kitKoop()`, in de sandbox de knop **Zware fakkel** (`sbVuurZwaar`, met de kit van Mwenge 13). In de Mwenge-levels niet.
+- **Het beeld**: geen nieuwe plaatjes. `vaZwaarItem` kleurt `fakkel_0` tot `fakkel_4` een keer om met `VA.zwaar` (hout, kool, band); `vaDoek` bewaart die beelden apart (`|z` achter de
+  sleutel). Teamgenoten zien het aan `|z` in `_vaNaam` (`vaVan`). Na de koop maakt `vaZwaarWarm` alle beelden alvast, een paar per keer. In de lobby altijd de gewone fakkel.
+- Het winkelplaatje: `node tools/zwarefakkel_icoon.js`, opnieuw na een andere kleur.
+- **Waar Torch op achterloopt** (testlog, solo-potjes van Tom tot 25-12-2026): in de potjes die uiterlijk in ronde 6 eindigden doodde hij sneller dan speer en stokken (8,5 tegen 5,5 per minuut), maar werd hij ook
+  vaker geraakt (2,4 tegen 1,7 per minuut), vooral door bandieten en schorpioenen. Meer schade alleen lost dat dus niet zeker op.
+
 ## Voorstel: upgrades en wapens (nog niet gebouwd)
 
 | laag | wat |
@@ -309,7 +321,7 @@ ook van de andere kant. De stoot raakt na 0,3 s en is klaar na 0,9 s (Mwenge 12:
 | **Het vuur** (kies een van de drie) | Long Burn: verder terugspringen, de strook 3 in plaats van 2,2 Amir lang en 6,5 in plaats van 4,5 s. Deep Breath: dezelfde strook, maar 35 in plaats van 50% tempo en 0,5 in plaats van 0,25 schade per tik. Dragon's Reach: de grote spuw 4 in plaats van 3 Amir ver en 0,5 in plaats van 0,24 s lang, dus hij vangt ook projectielen die later komen. De eerste twee houden een vijand ongeveer even lang op (zo'n 40% langer); samen bijna dubbel, daarom kiezen |
 | **Na de grote spuw** (basis) | wie geraakt is loopt na het wankelen nog 2 s op half tempo, zodat hij niet meteen terug is |
 | **De kalebas** (een van de drie) | sterkere drank: 1 op de 3 slokken een extra vuurpunt (knikkerzak; vol zit het als tijdelijk punt erbij). Snellere kalebas: 14 in plaats van 20 s. Grotere kalebas: 3 punten, de duurste. De drie kalebassen van vel D in `notities/vuurspuwer.md` kunnen dit worden |
-| **Zwaardere fakkel** | tik 1, klap 2,5: een bandiet dood in een combo (de stokken met Lion Claw: 3 slagen) |
+| **Zwaardere fakkel** (gebouwd, hierboven) | tik 1, klap 2,5: een bandiet dood in een combo (de stokken met Lion Claw: 3 slagen) |
 | **daarna een van drie** | ijzeren korf: de klap doet 1 in plaats van 0,5 op de twee anderen. Leer met koper: tik en klap verbranden projectielen. Ardhi-fakkel: de klap heeft 1 op 10 kans op een geleend leven voor 10 s; raak een empowered actie en je houdt het (met volle levens komt het erbovenop) |
 | **Legendarisch** (drop van een baas) | violet vuur, en de grote spuw wordt de vuurzwaai: de ene kant, door de camera heen, dan harder de andere kant; onkwetsbaar tijdens het spuwen, niet bij het inademen. Kern bijna wit, voor de nacht. Vraagt een eigen animatie |
 
