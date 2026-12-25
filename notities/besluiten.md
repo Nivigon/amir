@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 26-12-2026 | In de Verfhof hangt midden aan de achtermuur een frontale luifel (de doek van de kraam zonder kraam, in indigo en linnen) met een houten kist ervoor: zo kom je vanaf het midden weer op de straat | Tom wilde een luifel om te gebruiken, met nut: vanaf het midden makkelijk omhoog. De plek, de kleur en de hoogtes koos Claude | notities/verfhof.md |
 | 26-12-2026 | De Nightfang Ward laat zien dat hij vuurt: een paarszwarte slangenkop met rode ogen doemt kort op boven Amir, spuugt een kleine druppel gif en lost op zoals de geesten van Martine. Vervangt het zwarte wolkje; de kracht blijft gelijk | Idee van Tom: het werkte, maar hij zag het niet. Een versie met een grote druppel en rook vond hij veel te groot en overdreven; de kop is als Tau boven Silver Pride | notities/amulet.md |
 | 25-12-2026 | Een tabblad Gebruik in de Sheet "Amir testers log" telt per move en winkelding hoe vaak het gekozen en gebruikt wordt, met een kolom voor de reden | Tom wil zien wat niet gebruikt wordt, en dan kijken of dat een reden heeft of dat het anders moet | notities/testerlog.md |
 | 25-12-2026 | Het vuur van de backjump begint waar de straal de grond raakt en landt van hoger verder voor hem (even lang); op de stenen brug, een fonteinrand en een kraam ligt het op wat Amir draagt | Tom: van hoger landde het raar en het lag een keer onder de brug van Ishmul; gekozen aan de hand van gifjes | notities/vuurspuwer.md |

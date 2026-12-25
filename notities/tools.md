@@ -165,7 +165,7 @@ Daarna de drukte (`KOOI_DRUKTE`): met drie bandieten om Amir wacht hij op afstan
 
 ## De Verfhof: tools/verfhof_test.js
 
-`node tools/verfhof_test.js` (ruim een minuut; `lopen` of `speer` voor een deel): loopt Stad 24 af en meet elk beeld of Amir op de looplijn
+`node tools/verfhof_test.js` (ruim een minuut; `lopen`, `speer` of `luifel` voor een deel): loopt Stad 24 af en meet elk beeld of Amir op de looplijn
 staat (geen zweven, geen schok), en gooit de speer vanaf de trap, de brug en de hof en haalt hem weer op. Met `foto <map>` maakt hij
 schermbeelden van 1920x1080 bij dag, avond en nacht.
 

@@ -17,6 +17,12 @@ het spel zelf niet), de functies beginnen met `vh`. Een level krijgt de hof met 
 - **De trap.** Op de helling volgt `vhVolg` de lijn precies, omhoog en omlaag. De trapwand tekent `vhVoorTeken` na Amir en na de speer.
 - **Bediening.** Doorlopen blijft op straat. Omlaag bij de bovenste paal (tik of ingehouden, `keus`) neemt de trap; daar wijst een
   pijltje. Twee keer omlaag op de brug springt de hof in. Vanuit de hof loop je vanzelf de trap op.
+- **De luifel en de kist** (`VERFHOF.luifel`, `VERFHOF.krat`). Midden in de hof, tussen de deur en het luik: van de vloer op de kist
+  (0,49 Amir), op de doek (1,2) en op de straat (1,94). Dunne vloeren uit `vhPlats` (`vhStuk`, `vhLuifel`; soorten `krat` en
+  `verfdoek`). De doek veert als die van een kraam (`stadVeer`, `stadDoekOnder`), buigt mee (`vhLuifelTeken`) en vangt een val op; twee
+  keer omlaag zakt erdoorheen. Amir loopt er onderlangs. De platen bakt `tools/verfhof_luifel.py` uit de doek van de kraam en
+  `spul_kist.png`, met de kleuren van de verfdoeken. De tekenstukken in `stukken` staan op dezelfde plek: verschuif je de luifel, doe
+  dan allebei.
 - **Camera.** `vhKijk` en `vhCamKlem`: op straat iets meer toren in beeld, aan de randen stopt het beeld bij het laatste huis.
 - **Licht.** De knop linksboven (`vhKnopZet`, `vhLichtZet`) wisselt dag, avond en nacht. Bij avond en nacht branden de vuurschalen.
 - **Laden.** De platen zijn webp (kwaliteit 92, samen 3 MB); de png's van 24 MB staan in `bron/platen/`. Verander je er een, bewaar
