@@ -2,7 +2,7 @@
 
 ## De testronde: tools/test.js
 
-`node tools/test.js` toont de onderwerpen (`torch`, `revive`, `winkel`, `geluid`, `maker`, `rook`). `node tools/test.js torch` draait alles wat daarbij hoort, hooguit drie naast
+`node tools/test.js` toont de onderwerpen (`kleur`, `torch`, `revive`, `winkel`, `geluid`, `maker`, `rook`). `node tools/test.js torch` draait alles wat daarbij hoort, hooguit drie naast
 elkaar en binnen het vrije geheugen, met een regel per test en onderaan het overzicht. `levelcheck` en `docscheck` gaan altijd mee.
 
 - **Tijdens het bouwen** `--snel` (alleen de korte, solo) of `--alleen winkel` (op naam). **De volledige ronde een keer**, vlak voor de pull request, op de achtergrond.
@@ -184,6 +184,17 @@ vijand verscheen. Draai hem na een wijziging aan de poort, het hek, de regie, de
 node tools/poorttest.js                 alle scenario's (ruim tien minuten)
 node tools/poorttest.js --alleen gang   alleen de scenario's waarvan de naam dit bevat
 node tools/poorttest.js --shots map     een schermafdruk per scenario
+```
+
+## De outfits op kleur: tools/kleur_test.js
+
+Begint een potje met een outfit, tekent elk frame dat Amir kan tonen en speelt even met de toetsen; een frame zonder outfit is FOUT. Delen: `stok`
+(ook ontwapend), `speer` (vier soorten), `torch`, `sandbox`, `arena`, `gates`, `traag` (late kaarten en een korte poort) en `vast` (kaarten die niet
+komen: Try again en Play anyway). Draai hem na nieuwe frames van Amir, een nieuwe outfit of een wijziging aan de laadpoort. Online meldt `tools/mptest.js` de teller.
+
+```
+node tools/kleur_test.js --deel stok,speer
+node tools/test.js kleur                    alles, naast elkaar
 ```
 
 ## De arena-download nameten: tools/arena-assets.js

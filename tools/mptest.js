@@ -2361,6 +2361,7 @@ async function terugProef(R){
     meld(g.goud === 77 && g.kal === 2 && g.am === 3, ronde + ': zijn goud en spullen zijn terug (goud ' + g.goud + ', kalebassen ' + g.kal + ', amulet ' + g.am + ')');
     meld(g.ronde === h.ronde && g.lobby === 'coop', ronde + ': dezelfde ronde als de host (' + g.ronde + ' en ' + h.ronde + ')');
     meld(Math.abs(g.vij - h.vij) <= 1, ronde + ': dezelfde vijanden (gast ' + g.vij + ', host ' + h.vij + ')');
+    for (const [w, r] of [['gast', G], ['host', H]]){ const k = await r.page.evaluate(() => ({ n: KLEURMIS.n, wat: KLEURMIS.wat, br: pvp.broek.join(), kl: outfitsNu().map(q => q.id).join() })); meld(!k.n && !!k.kl, ronde + ': bij de ' + w + ' alles op kleur na het terugkomen (' + k.kl + (k.n ? ', mis ' + k.n + ': ' + k.wat.join(', ') : '') + ')'); }
     const neer = await G.page.evaluate(() => window.__neer); meld(!!neer && neer[1] != null && Math.abs(neer[0] - neer[1]) < 400, ronde + ': naast de host (' + neer + ')');
     const vroeg = await G.page.evaluate(() => { const A = pvp.anders[0], g = A.g, l = lives; A.g = null; world = -2550; pvp.herin = { st: null }; mpTerugNaLos(); A.g = g; lives = l; return [world, A.nu.x]; });
     meld(Math.abs(vroeg[0] - vroeg[1]) < 400, ronde + ': ook als er nog geen beeld van de host is (' + vroeg + ')');
@@ -3758,6 +3759,9 @@ async function elk(H, G){
     // met --hapert mag een zonekaart die nog onderweg is even wachten, maar de laatste 20 s moet alles op kleur zijn
     const Mlaat = M.filter(x => x[4]).length;
     meld(!M.length || (args.includes('--hapert') && !Mlaat), r.wie + ': in het spel ' + M.length + ' outfitframes van Mkuki die nog niet gekleurd waren, de laatste 20 s ' + Mlaat + (M.length ? ' (' + M.slice(0, 3).map(x => x.slice(0, 4).join(' ')).join('; ') + ')' : ''));
+    // het spel telt zelf elk frame dat nog niet op kleur was (KLEURMIS): na het laadscherm hoort dat nul te zijn
+    const K = await r.page.evaluate(() => typeof KLEURMIS === 'undefined' ? null : { n: KLEURMIS.n, wat: KLEURMIS.wat }).catch(() => null);
+    if (K) meld(!K.n || args.includes('--hapert'), r.wie + ': ' + K.n + ' keer een frame zonder outfitkleur in beeld' + (K.n ? ' (' + K.wat.join(', ') + ')' : ''));
     // het oude tenue terwijl iemand een andere outfit draagt (zie __tenue): hoort niet voor te komen
     const T = await r.page.evaluate(() => Object.fromEntries(Object.entries(window.__tenue || {}).map(([k, t]) =>
       [k, { n: t.n, oud: t.oud, laat: t.t.filter(x => x > t.tl - 20000).length, reden: t.reden, vb: Object.fromEntries(Object.entries(t.vb).map(([a, s]) => [a, [...s]])) }]))).catch(() => ({}));

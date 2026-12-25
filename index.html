@@ -1660,6 +1660,9 @@
   #laad .pct{font-size:22px;font-weight:800;color:var(--gold);min-width:3.4em;text-align:right;
     text-shadow:0 2px 6px rgba(0,0,0,.75)}
   #laad span{font-size:13px;color:rgba(242,232,213,.62);letter-spacing:.02em}
+  #laadvast{display:none;flex-direction:column;align-items:center;gap:10px;text-align:center;font-size:15px;color:var(--bone);text-shadow:0 1px 6px rgba(0,0,0,.8)}   /* het laden staat vast (laadVastToon) */
+  #laadvast.on{display:flex}
+  #laadvast div{display:flex;gap:10px}
   #win{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;
     justify-content:center;gap:14px;background:rgba(10,6,14,.93);text-align:center;z-index:6}
   #win.on{display:flex;animation:winfade 1.4s ease both}
@@ -4000,7 +4003,7 @@
     <button id="wnreplay">Play again</button>
     <button id="wnmenu">Main menu</button>
   </div>
-  <div id="laad"><div class="laadart"></div><div class="laadbox"><strong>Loading<small id="laadnaam"></small></strong><div class="balkrij"><div class="balk"><i id="laadbalk"></i></div><span class="pct" id="laadpct">0%</span></div><span id="laadtel"></span></div><div id="laadraid"></div></div>
+  <div id="laad"><div class="laadart"></div><div class="laadbox"><strong>Loading<small id="laadnaam"></small></strong><div class="balkrij"><div class="balk"><i id="laadbalk"></i></div><span class="pct" id="laadpct">0%</span></div><span id="laadtel"></span><div id="laadvast"><p style="margin:0">Some of the outfits are not coming in. Check your connection.</p><div><button id="laadopnieuw">Try again</button><button id="laadtoch" style="display:none">Play anyway</button></div></div></div><div id="laadraid"></div></div>
   <div id="winkelui">
     <div id="wkzeg"></div>
     <div id="wkkamer">
@@ -4471,6 +4474,9 @@ const TAAL_NL = {
   'Exit fullscreen': 'Volledig scherm uit', 'Exit fullscreen (F10)': 'Volledig scherm uit (F10)', 'Play in fullscreen?': 'Op volledig scherm spelen?',
   'Fullscreen': 'Volledig scherm', 'Window': 'Venster', 'Remember my choice (change it under Settings)': 'Onthoud mijn keuze (aan te passen bij Instellingen)',
   'Fullscreen: on': 'Volledig scherm: aan', 'Fullscreen: off': 'Volledig scherm: uit',
+  // het laadscherm als het vaststaat (laadVastToon)
+  'Some of the outfits are not coming in. Check your connection.': 'Een deel van de outfits komt niet binnen. Kijk je verbinding na.',
+  'Try again': 'Opnieuw proberen', 'Play anyway': 'Toch spelen',
   // het hoofdmenu
   'Single Player': 'Singleplayer', 'Campaign or Survival': 'Campagne of Survival', 'Rejoin Co-op': 'Terug naar je co-op', 'Test Lab': 'Testlab',
   'Settings': 'Instellingen', 'Open the notes sheet': 'Open de lijst met notities', 'Back': 'Terug', 'Play': 'Spelen',
@@ -5108,7 +5114,7 @@ function laadMist(src){
   }, 0); }
   function klaar(){ const img = this; setTimeout(() => {
     if (!img.complete || !laadOpen.has(img)) return;
-    const af = () => { if (laadOpen.delete(img)) laadGedaan++; };
+    const af = () => { if (laadOpen.delete(img)){ laadGedaan++; if (img.naturalWidth) KLEURMOET.goed++; } };
     if (typeof img.decode === 'function') img.decode().then(af, af); else af();
   }, 0); }
   Object.defineProperty(HTMLImageElement.prototype, 'src', {
@@ -5152,6 +5158,46 @@ function laadWaak(){
 setInterval(laadWaak, 2000);
 let laadWacht = false, laadT = 0, laadLeeg = 0, laadVan = 0, laadVoortT = 0, laadVoortN = 0;   // laadVoort: wanneer er voor het laatst een plaatje binnenkwam
 let laadJsonOpen = 0;                             // zoveel JSON-bestanden (bv. lagen.json van de schildbandiet) zijn nog onderweg: de poort wacht erop
+// ---- de kleuren van Amir horen bij het laden (KLEURMOET) ----
+// Tom (25-12-2026): alles op kleur voor het spel begint, eerder starten kan niet. Een taak met `moet` (kleurMoet: de outfits van
+// iedereen in het potje, en de beelden van Torch) valt nooit af: de poort blijft dicht tot hij klaar is, ook voorbij LAAD.max.
+// Staat het laden KLEURMOET.vast s stil, dan vraagt hij alles wat ontbreekt opnieuw en komt er een knop Try again (laadVastToon),
+// en na KLEURMOET.toch keer proberen ook Play anyway: een bestand dat er echt niet is mag niemand voorgoed buiten sluiten.
+const KLEURMOET = { vast: 20, toch: 2, n: 0, t: 0, los: false, goed: 0 };   // goed: plaatjes die echt binnenkwamen (laadGedaan telt een mislukt plaatje ook), t: wanneer er voor het laatst iets vooruitging
+const kleurMoet = f => { f.moet = true; return f; };
+// hoe staat een plaatje ervoor: 1 binnen, 0 onderweg (ook tussen twee herkansingen), -1 opgegeven (laadKapot)
+function beeldStand(im){ return im.complete && im.naturalWidth > 0 ? 1 : laadKapot.has(im) ? -1 : 0; }
+function laadAllesOpnieuw(){
+  const nu = performance.now();
+  KLEURMOET.n++; KLEURMOET.t = laadT;
+  for (const im of new Set([...laadKapot, ...laadOpen])){
+    if (!im.src || im.naturalWidth || (!laadKapot.has(im) && nu - (im._laadSinds || 0) < 8000)) continue;   // net gevraagd: laten lopen
+    laadKapot.delete(im); im._laadPoging = 0; im._hangPoging = 0;
+    im._laadHerhaal = true; im.src = laadHerhaalSrc(im.src, 100 + KLEURMOET.n);
+  }
+}
+function laadVastToon(aan){
+  document.getElementById('laadvast').classList.toggle('on', aan);
+  document.getElementById('laadtoch').style.display = KLEURMOET.n >= KLEURMOET.toch ? '' : 'none';
+}
+// wie draagt wat, voor de vraag of er sinds het kleuren iets bij kwam (een speler die terugkomt of van outfit wisselt)
+let kleurVoor = '';
+function kleurSleutel(){ return outfitsNu().map(kl => kl.id).sort().join(); }
+function kleurBij(rij){                            // kwam er een outfit bij, zet dan zijn taken in rij
+  const k = kleurSleutel(); if (k === kleurVoor) return false;
+  kleurVoor = k; const n = rij.length;
+  rij.push(...vachtWarmTaken(rij), ...mkWarmTaken(rij));
+  return rij.length > n;
+}
+// Komt er in het spel toch een frame zonder zijn outfit in beeld, dan telt hij dat, met de eerste paar namen: in de console en
+// in de regel van de tester-log (kleurmis). Hoort nul te zijn.
+const KLEURMIS = { n: 0, wat: [] };
+function kleurMis(im, kl, waarom){
+  if (!running || laadWacht) return;
+  KLEURMIS.n++;
+  const w = kl.id + ' ' + (im._skinRel || skinKort(im.src)) + ' (' + waarom + ')';
+  if (KLEURMIS.wat.length < 6 && !KLEURMIS.wat.includes(w)){ KLEURMIS.wat.push(w); console.warn('outfit nog niet op kleur: ' + w); }
+}
 let warmRij = null, warmTotaal = 0;               // de wachtrij met bak-taken, of null: niets te warmen (zie warmBouw)
 // Wat achter het laadscherm te laat binnen was (de poort wachtte niet langer, LAAD.max) viel vroeger af en werd pas gebakken
 // als het in beeld kwam: in The Raid de val van Mkuki (NEER) in een outfit of huidtint, 46 frames van 4 tot 12 ms midden in
@@ -5159,19 +5205,21 @@ let warmRij = null, warmTotaal = 0;               // de wachtrij met bak-taken, 
 const NA_WARM = { budget: 2, max: 60, rij: [], t: 0 };
 function naWarmStap(dt){
   const R = NA_WARM.rij;
+  if ((NA_WARM.kijk = (NA_WARM.kijk || 0) - dt) < 0){ NA_WARM.kijk = 1; if (kleurBij(R)) NA_WARM.t = 0; }   // een speler met een nieuwe outfit
   if (!R.length) return;
   NA_WARM.t += dt;
-  if (NA_WARM.t > NA_WARM.max){ R.length = 0; return; }
-  const grens = performance.now() + NA_WARM.budget;
+  if (NA_WARM.t > NA_WARM.max && R.some(t => !t.moet)) NA_WARM.rij = R.filter(t => t.moet);   // de outfits gaan door tot ze af zijn
+  const grens = performance.now() + NA_WARM.budget, Q = NA_WARM.rij;
   let wacht = 0;
-  while (R.length && performance.now() < grens && wacht < R.length){
-    const taak = R.shift(); let r;
+  while (Q.length && performance.now() < grens && wacht < Q.length){
+    const taak = Q.shift(); let r;
     try { r = taak(); } catch (e) {}
-    if (r === false){ R.push(taak); wacht++; } else wacht = 0;
+    if (r === false || (r === 'mis' && taak.moet)){ Q.push(taak); wacht++; } else wacht = 0;
   }
 }
 const WARM_BUDGET = 8;                            // hoogstens zoveel ms per beeld warmen, zodat het laadscherm leeft
 function laadPoort(){
+  KLEURMOET.n = 0; KLEURMOET.t = 0; KLEURMOET.los = false; laadVastToon(false);
   laadWacht = true; laadT = 0; laadLeeg = 0; laadVan = laadGedaan; laadVoortT = 0; laadVoortN = laadGedaan; warmRij = null; laadMisLaatst = '';
   // Wat bij een vorig level kapot bleef nog een keer vragen, met verse herkansingen: zo komt een sprite
   // die bij een hapering wegviel bij het volgende potje (een nieuw co-op spel, een herstart) terug.
@@ -5215,6 +5263,7 @@ function laadStap(echt){
   laadT += echt;
   laadLeeg = (laadOpen.size || laadJsonOpen > 0) ? 0 : laadLeeg + 1;
   if (laadGedaan !== laadVoortN){ laadVoortN = laadGedaan; laadVoortT = laadT; }
+  if (KLEURMOET.goed !== KLEURMOET.zag){ KLEURMOET.zag = KLEURMOET.goed; KLEURMOET.t = laadT; laadVastToon(false); }
   const laadOp = laadT > LAAD.max && (laadT - laadVoortT > LAAD.stil || laadT > LAAD.hard);   // het wachten op plaatjes opgeven: er komt niets meer binnen
   const inSpel = startEl.classList.contains('off');   // in het menu niet
   if (laadLeeg >= 2 || laadOp || !inSpel){
@@ -5222,7 +5271,7 @@ function laadStap(echt){
     // geeft (de voorgrond, het ravijngras, de fosforslang, de plafondband, de baviaan; zie warmBouw).
     // In stukjes achter het laadscherm, zodat het scherm blijft leven; pas verder als de rij leeg is.
     // In het menu warmen we niet (daar is geen level om voor te bakken).
-    if (inSpel && warmRij === null){ NA_WARM.rij = []; NA_WARM.t = 0; try { warmRij = warmBouw(); } catch (e) { warmRij = []; } warmTotaal = warmRij.length; }
+    if (inSpel && warmRij === null){ NA_WARM.rij = []; NA_WARM.t = 0; try { kleurVoor = kleurSleutel(); warmRij = warmBouw(); } catch (e) { warmRij = []; } warmTotaal = warmRij.length; }
     if (warmRij && warmRij.length){
       const grens = performance.now() + WARM_BUDGET;
       // Een taak die false teruggeeft is nog niet klaar (zijn plaatje is nog onderweg): die gaat achteraan
@@ -5236,22 +5285,25 @@ function laadStap(echt){
       while (warmRij.length && performance.now() < grens && wacht < warmRij.length){
         const taak = warmRij.shift(); let r;
         try { r = taak(); } catch (e) {}
-        if (r === false && bakWacht){ warmRij.push(taak); wacht++; }
-        else { if (r === false) NA_WARM.rij.push(taak); wacht = 0; }   // te laat: in het spel afmaken (NA_WARM)
+        const moet = taak.moet && !KLEURMOET.los;     // de outfits: nooit te laat (KLEURMOET)
+        if ((r === false && bakWacht) || (moet && (r === false || r === 'mis'))){ warmRij.push(taak); wacht++; }
+        else { if (r === false || (r === 'mis' && taak.moet)) NA_WARM.rij.push(taak); wacht = 0; if (r !== false && r !== 'mis') KLEURMOET.t = laadT; }   // te laat: in het spel afmaken (NA_WARM)
       }
+      if (warmRij.length && laadT - KLEURMOET.t > KLEURMOET.vast){ laadAllesOpnieuw(); laadVastToon(true); }
       if (laadT > LAAD.toon || laadMin){
         const af = Math.max(0, warmTotaal - warmRij.length), pct = Math.max(0, Math.min(100, af / Math.max(1, warmTotaal) * 100));
         laadToon(60 + pct * 0.4, tn('getting ready, ', 'klaarmaken, ') + Math.min(af, warmTotaal) + tn(' of ', ' van ') + warmTotaal);
       }
       return true;
     }
+    if (inSpel && warmRij && !KLEURMOET.los && kleurBij(warmRij)){ warmTotaal = warmRij.length; return true; }   // intussen een outfit erbij
     // alles klaar, maar een nieuw level blijft LAAD.min in beeld (de balk loopt dan op de tijd door)
     if (inSpel && laadMin && laadT < laadMinT){ laadToon(100, tn('ready', 'klaar')); return true; }
     if (inSpel && mpLaadVast()){ laadToon(100, mpLaadTekst()); return true; }   // multiplayer: het laadscherm blijft tot iedereen geladen is
     if (inSpel) laadVorig = level && level.name ? level.name : '';
     if (laadOpen.size) console.warn('laadpoort: verder zonder ' + laadOpen.size + ' plaatjes: ' +
       [...laadOpen].slice(0, 5).map(i => i.src).join(', '));
-    laadWacht = false; warmRij = null; el.classList.remove('on');
+    laadWacht = false; warmRij = null; el.classList.remove('on'); laadVastToon(false);
     return false;
   }
   if (laadT > LAAD.toon || (laadMin && inSpel)){
@@ -38255,6 +38307,13 @@ function mkSkinVan(img, soort){
 }
 // alvast alle frames van de skin laden, zodat Amir niet even in het oude tenue staat (een keer per sessie)
 let mkVoorgeladen = false;
+// de speer in elke hoek, van elke soort (de gewone, Pathfinder, Shield Piercer, Ardhi's Reach): ontbreekt er een, dan toont mkLosBeeld
+// het gebakken frame, en dat is niet vooraf gekleurd. Eerst laadde hier alleen de gewone, dus na een koop klopte elke houding een keer niet
+function mkSpeerPaden(){
+  const D = MK_LOS.data, uit = [];
+  for (const [voor, H] of [['amirspeer_', D.hoeken], ['pf_', D.pf], ['sp_', D.pf], ['ar_', D.ar]]) for (const h in H || {}) uit.push(SKIN.soorten.mkuki + 'bron/' + voor + h + '.png');
+  return uit;
+}
 function mkSkinVoorladen(){
   if (mkVoorgeladen) return;
   mkVoorgeladen = true;
@@ -38270,7 +38329,7 @@ function mkSkinVoorladen(){
     }
     // de kaarten voor de outfits (mkLap), zodat een outfit niet pas bij het eerste gebruik op kleur komt (MK_WARM)
     for (const p of mkWarmPaden(KLEIN, [...L])) mkSkinLaad(p.replace(/\.png$/, '_zones.png'));
-    for (const h in MK_LOS.data.hoeken) mkSkinLaad(SKIN.soorten.mkuki + 'bron/amirspeer_' + h + '.png');
+    for (const p of mkSpeerPaden()) mkSkinLaad(p);
   };
   skinLijstLaad('mkuki'); mkLosLaad(); doe();
 }
@@ -38290,7 +38349,7 @@ function mkLosLaad(){
   if (MK_LOS.data !== null) return;
   MK_LOS.data = false;
   fetch(SKIN.soorten.mkuki + 'los.json').then(r => r.json()).then(d => { MK_LOS.data = d; })
-    .catch(e => { console.warn('mkuki los.json', e); MK_LOS.data = null; });
+    .catch(e => { console.warn('mkuki los.json', e); setTimeout(() => { MK_LOS.data = null; }, 3000); });   // daarna mag het opnieuw
 }
 const mkMaskCache = new WeakMap();                       // _sm.png -> [weg, achter] als doeken met alleen alfa
 function mkMaskers(sm){
@@ -38461,7 +38520,7 @@ function mkLosBeeld(mk, rel, kl, speer, cv, dEigen, A){   // dEigen: een eigen s
   const g = cv.getContext('2d');
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
   g.clearRect(0, 0, W, H);
-  const lap = (im, x) => { if (!mkKleurt(kl)) return; const l = mkLap(im, kl); if (l) g.drawImage(l.cv, l.x, l.y); else heel = false; };
+  const lap = (im, x) => { if (!mkKleurt(kl)) return; const l = mkLap(im, kl); if (l) g.drawImage(l.cv, l.x, l.y); else { heel = false; if (mkZonen(im) === undefined) kleurMis(im, kl, 'kleurkaart laadt'); } };
   let voor = null;                                       // wat van de speer na het lijf komt
   if (d.s){
     if (sm){                                             // met maskers: eerst op een eigen doek, weg eraf, dan splitsen
@@ -38594,14 +38653,12 @@ function mkWarmPaden(pre, rels){
   return uit;
 }
 function mkWarmTaak(pad, kl){
-  return () => {
-    const im = mkSkinLaad(pad);
-    if (!im.complete) return false;
-    if (!im.naturalWidth) return;                        // ontbreekt
+  return kleurMoet(() => {
+    const im = mkSkinLaad(pad), st = beeldStand(im);
+    if (st < 1) return st ? 'mis' : false;
     if (mkLap(im, kl) || mkZonen(im) !== undefined) return;
-    const zi = mkSkinLaad(pad.replace(/\.png$/, '_zones.png'));
-    return zi.complete && !zi.naturalWidth ? undefined : false;   // de kaart komt nog (of ontbreekt)
-  };
+    return beeldStand(mkSkinLaad(pad.replace(/\.png$/, '_zones.png'))) < 0 ? 'mis' : false;   // de kaart komt nog (of ontbreekt)
+  });
 }
 // taken: per frame alle outfits achter elkaar, zodat het zonewerk van dat frame meteen voor allemaal geldt
 function mkWarmRij(kls, pre, rels){
@@ -38631,18 +38688,21 @@ function mkSpelTaken(ids){
 function outfitsNu(){
   const uit = [];
   if (pvp && pvp.broek){ for (const p of pvp.spelers || []){ const kl = broekKleurVan(mpBroekId(p)); if (kl && !uit.includes(kl)) uit.push(kl); } }
-  else if (!sandbox){ const kl = broekNu(); if (kl) uit.push(kl); }
+  else {
+    const kl = broekNu(); if (kl) uit.push(kl);
+    // de sandbox (ook Arena en Arena gates): daar wissel je met een knop van wapen, dus allebei
+    if (sandbox){ const h = huidEigen(); for (const k of [huidKl(MK_OUTFIT.lijst[0], h), h && broekKleurVan(VACHT.outfits[0].id + '~' + h)]) if (k && !uit.includes(k)) uit.push(k); }
+  }
   return uit;
 }
 // de val van Mkuki (NEER) kleurt zijn eigen frames om (neerMk, geen skin ervoor): dezelfde taak als mkWarmTaak, op het plaatje
 function mkNeerTaak(im, kl){
-  return () => {
-    if (!im.complete) return false;
-    if (!im.naturalWidth) return;
+  return kleurMoet(() => {
+    const st = beeldStand(im);
+    if (st < 1) return st ? 'mis' : false;
     if (mkLap(im, kl) || mkZonen(im) !== undefined) return;
-    const zi = mkSkinLaad(SKIN_SRC.get.call(im).replace(/[?#].*$/, '').replace(/\.png$/, '_zones.png'));
-    return zi.complete && !zi.naturalWidth ? undefined : false;
-  };
+    return beeldStand(mkSkinLaad(SKIN_SRC.get.call(im).replace(/[?#].*$/, '').replace(/\.png$/, '_zones.png'))) < 0 ? 'mis' : false;
+  });
 }
 // De outfits van Mkuki die meespelen, alvast gekleurd: elk frame van de skin en de val. Met `rij` (warmBouw, achter het
 // laadscherm) ook: de skin moet binnen zijn voor het level begint, anders geeft mkSkinVan null en staat Amir even in het
@@ -38668,16 +38728,16 @@ function mkWarmTaken(rij){
         const s = b + r.replace(/\.png$/, '');
         paden.push(s + '_lijf.png'); if (d.b) paden.push(s + '_boven.png'); if (d.m) paden.push(s + '_sm.png');
       }
-      for (const p of paden) uit.push(() => { const im = mkSkinLaad(p); if (!im.complete) return false; });
+      for (const p of paden.concat(mkSpeerPaden())) uit.push(kleurMoet(() => { const st = beeldStand(mkSkinLaad(p)); if (st < 1) return st ? 'mis' : false; }));
     }
     return uit;
   };
   if (mkWarmKlaar()) return taken();
   if (!rij) return [];                                   // de lobby: die bouwt zijn rij opnieuw als de skin er is (sleutel)
-  return [() => {
-    if (!mkWarmKlaar()) return false;
+  return [kleurMoet(() => {
+    if (!mkWarmKlaar()){ if (MK_LOS.data === null) mkLosLaad(); return false; }
     const t = taken(); rij.push(...t); warmTotaal += t.length;
-  }];
+  })];
 }
 // in het menu: eerst het voorbeeld in de lobby, dan de outfit van de vorige keer. Elk beeld hooguit MK_WARM_MENU ms, zodat
 // het menu blijft lopen (requestIdleCallback kwam in het menu nooit aan de beurt: de menulus houdt de browser bezig).
@@ -38865,7 +38925,9 @@ function vachtBakLijst(){
   if (!VACHT_BAK.lijst){
     VACHT_BAK.lijst = new Map();                     // framenaam -> [x, y, breedte, hoogte, breedte van het frame]
     laadJsonOpen++;                                  // de laadpoort wacht erop
-    fetch(VACHT_BAK.dir + 'lijst.json').then(r => r.ok ? r.json() : {}).then(l => { for (const x in l) VACHT_BAK.lijst.set(x, l[x]); })
+    const haal = n => fetch(VACHT_BAK.dir + 'lijst.json' + (n ? '?herh=' + n : '')).then(r => { if (!r.ok) throw new Error('status ' + r.status); return r.json(); })
+      .catch(e => { if (n >= 3) throw e; return new Promise(k => setTimeout(k, 2000)).then(() => haal(n + 1)); });   // zonder de lijst rekent hij elk masker zelf, veel trager
+    haal(0).then(l => { for (const x in l) VACHT_BAK.lijst.set(x, l[x]); })
       .catch(() => {}).then(() => { VACHT_BAK.klaar = true; laadJsonOpen--; if (VACHT_BAK.wil) vachtBakVoor(VACHT_BAK.wil); });
   }
   return VACHT_BAK.lijst;
@@ -38884,8 +38946,9 @@ function vachtBakBeeld(rel){
 // De taken voor warmBouw: per outfit van de stoktribe die in Multiplayer meespeelt (pvp.broek, ook die van een teamgenoot)
 // elk frame dat een stokspeler kan tonen een keer kleuren, achter het laadscherm. Op de framenaam, dus ook voor het plaatje
 // van de teamgenoot. Eerst de stokken, dan de rest van zijn frames; wat alleen met de speer bestaat slaan we over.
-// (gebukt en kruipend heeft de stokspeler eigen sets, stokken/bukken en stokken/sluipen: de speerloze van beweging/ niet)
-const VACHT_WARM_NIET = /speer|idle_sp|rol\/(met|worp|monnik)|sneakaanval|speerstrike|combo|stofsweep|beweging\/(sluipen|bukken)/;
+// (gebukt en kruipend heeft de stokspeler eigen sets, stokken/bukken en stokken/sluipen, maar is hij ontwapend, ONTW, dan
+// gebruikt hij de speerloze uit beweging/: die dus ook)
+const VACHT_WARM_NIET = /speer|idle_sp|rol\/(met|worp|monnik)|sneakaanval|speerstrike|combo|stofsweep/;
 function vachtWarmTaken(rij){
   const alle = outfitsNu(), kls = alle.filter(kl => kl.vacht || (kl.huid && !kl.skin));   // ook Homefinder met een huidtint
   // een broekkleur zonder vacht en zonder skin (BROEK.kleuren, Test 73): geen gebakken maskers, het lapje staat per plaatje
@@ -38908,13 +38971,15 @@ function vachtWarmTaken(rij){
   for (const im of SKIN.imgs) if (im._skinRel && !beelden.has(im._skinRel) && !VACHT_WARM_NIET.test(im._skinRel)) beelden.set(im._skinRel, im);
   vachtBakVoor([...beelden.keys()]);               // de maskers meteen laden, zodat de laadpoort erop wacht (laadOpen)
   const uit = [];
-  for (const kl of kls) for (const [rel, im] of beelden) uit.push(() => {
-    if (!VACHT_BAK.klaar || !im.complete) return false;
-    if (!im.naturalWidth || (VACHT_BAK.lijst.size && !VACHT_BAK.lijst.has(rel))) return;   // ontbreekt, of geen broek of vacht
+  for (const kl of kls) for (const [rel, im] of beelden) uit.push(kleurMoet(() => {
+    if (!VACHT_BAK.klaar) return false;
+    if (VACHT_BAK.lijst.size && !VACHT_BAK.lijst.has(rel) && beeldStand(im)) return;   // geen broek of vacht
+    const st = beeldStand(im);
+    if (st < 1) return st ? 'mis' : false;
     broekLap(im, kl);
     const C = broekLapCache.get(kl.id);
     if (!(C && C.n.has(rel))) return false;          // het masker komt nog binnen
-  });
+  }));
   return uit.concat(rest);
 }
 // Al in de lobby: zolang iemand daar staat te kiezen kleuren we in elk beeld een paar ms van de outfits die nu gedragen
@@ -38966,7 +39031,7 @@ function broekLap(img, kl){
     if (!VACHT_BAK.klaar) return null;               // de lijst komt nog: even het oude tenue, de volgende keer wel
     if (L.has(rel)){
       mi = vachtBakBeeld(rel); vak = L.get(rel);
-      if (!imgReady(mi)){ if (mi.complete && !mi.naturalWidth) L.delete(rel); return null; }   // kapot: dan zelf rekenen
+      if (!imgReady(mi)){ if (beeldStand(mi) < 0) L.delete(rel); return null; }   // na alle herkansingen kapot: dan zelf rekenen
     }
   }
   lap = null;
@@ -39033,7 +39098,10 @@ function broekKaal(basis, img, kl, cv, speer){
     if (!mkKleurt(kl)) return basis;                    // Outfit 1 is Mkuki zelf
   } else if (kl.skin){                                  // een outfit van Mkuki (MK_OUTFIT): het frame uit de skin
     const mk = mkSkinVan(img, kl.skin);
-    if (!mk) return basis;                              // niet in de skin (of nog niet geladen): het oude tenue
+    if (!mk){                                           // niet in de skin (of nog niet geladen): het oude tenue
+      if (!SKIN.aan && (!mkWarmKlaar() || SKIN.lijst.mkuki.has(img._skinRel))) kleurMis(img, kl, 'skin laadt');
+      return basis;
+    }
     // de losse speer (MK_LOS): de soort in zijn hand en de wind voor het vaantje (speer: mkSpeerNu, of van een teamgenoot)
     const los = mkLosBeeld(mk, img._skinRel, kl, speer, cv);
     if (los) return los;
@@ -39043,7 +39111,10 @@ function broekKaal(basis, img, kl, cv, speer){
   }
   if (!imgReady(img)) return basis;
   const lap = kl.skin ? mkLap(img, kl) : broekLap(img, kl);
-  if (!lap) return basis;
+  if (!lap){
+    if (kl.skin ? mkZonen(img) === undefined : img._skinRel && (kl.vacht || kl.huid) && !(broekLapCache.get(kl.id).n.has(img._skinRel) || broekLapCache.get(kl.id).w.has(img))) kleurMis(img, kl, 'kleurkaart laadt');
+    return basis;
+  }
   const bw = basis.naturalWidth || basis.width, bh = basis.naturalHeight || basis.height;
   if (!cv){ if (!broekCv) broekCv = document.createElement('canvas'); cv = broekCv; }
   // hetzelfde plaatje met hetzelfde lapje als de vorige keer op dit doek: het staat er al (BB_MEMO). Alleen met een vast
@@ -66891,8 +66962,17 @@ function warmBouw(){
   // blok, counter of grondklap bakte zijn schaduw midden in het gevecht, een frame per keer (stokLaad, STOK.sets)
   if (stokBank && level && level.stokken) for (const set in stokBank) amFrames.push(...stokBank[set]);
   if (vuurAan() || vsMee() && va && va.data && vaBinnen()) rij.push(...vfWarm());            // en de vellen van zijn vlammen alvast uitpakken (VF)
-  if (vuurAan()) rij.push(...vaAlle(sKleur, O));       // de vuurspuwer: zijn beelden samenstellen en hun schaduw bakken (VA)
-  rij.push(...vaAnderWarm(sKleur, O));             // en die van een vuurspuwer in het team
+  // de vuurspuwer: zijn beelden samenstellen en hun schaduw bakken (VA), en die van een vuurspuwer in het team
+  const torch = () => [...(vuurAan() ? vaAlle(sKleur, O) : []), ...vaAnderWarm(sKleur, O)].map(kleurMoet);
+  if (vsMee()){
+    if (va && va.data && vaBinnen()) rij.push(...torch());
+    else rij.push(kleurMoet(() => {                // zijn vellen zijn er nog niet: zonder die speelt hij met stokken, dus erop wachten (KLEURMOET)
+      vaLaad();
+      if (!va.data) return false;
+      if (!vaBinnen()) return [va.vel, va.zone, va.item].some(q => Object.values(q).some(im => beeldStand(im) < 0)) ? 'mis' : false;
+      const t = [...vfWarm(), ...torch()]; rij.push(...t); warmTotaal += t.length;
+    }));
+  }
   for (const img of new Set(amFrames)){
     if (!img) continue;
     rij.push(() => {
@@ -94788,13 +94868,14 @@ function tlogAf(reden, beacon){
   const velden = Object.assign(tlogInfo(), {
     soort: reden, duur_s: Math.round(duur), uitgespeeld: reden === 'uit', doden: tlog.doden,
     doodsoorzaak: reden === 'dood' ? (tlog.bron || '?') : '', plek_x: Math.round(world),
-    poging: tlog.poging, levens: lives, ...(mkStat && mkStat.tijd > 0 ? { levelTijd: Math.round(mkStat.tijd) } : {}),
+    poging: tlog.poging, levens: lives, ...(KLEURMIS.n ? { kleurmis: KLEURMIS.n + ': ' + KLEURMIS.wat.join(', ') } : {}), ...(mkStat && mkStat.tijd > 0 ? { levelTijd: Math.round(mkStat.tijd) } : {}),
   }, tlogCoop());
   if (eind < 0) velden.voortgang = Math.max(0, Math.min(100, Math.round(100 * world / eind)));
   if (pvp && p.ronde && !mpCoopAan()) velden.ronde = p.ronde;   // het Duel; Co-op zet zijn eigen ronde (tlogCoop)
   if (sandbox && sbArena && sbArenaCfg.g) velden.golf = sbArenaCfg.g.nr;
   if (gameTempo !== 1) velden.tempo = gameTempo;                // het tempo uit de pauze-instellingen, als het niet 100% is
   tlogStuur(Object.assign(velden, vast), beacon);
+  KLEURMIS.n = 0; KLEURMIS.wat = [];
 }
 addEventListener('pagehide', () => tlogAf('weg', true));
 // Co-op: het potje is voorbij (iedereen dood). Een regel "eind" met de ronde, de score, de kills en de tijd van het team,
@@ -112496,6 +112577,8 @@ pvpEl('mpstart').onclick = () => mpStart();
 pvpEl('mpkaart').onchange = e => mpWijzig(() => { pvp.inst.kaart = e.target.value; });
 pvpEl('mpbeginner').onchange = e => mpWijzig(() => { pvp.inst.coop.beginner = e.target.checked; });
 document.querySelectorAll('#mplobby .mpmodus').forEach(b => b.onclick = () => mpWijzig(() => { pvp.inst.modus = b.dataset.modus; pvp.inst.kaart = MP_KAARTEN[b.dataset.modus][0].id; }));
+document.getElementById('laadopnieuw').onclick = () => { laadAllesOpnieuw(); laadVastToon(false); };   // het laadscherm staat vast (KLEURMOET)
+document.getElementById('laadtoch').onclick = () => { KLEURMOET.los = true; laadVastToon(false); };
 document.getElementById('btnsbvrij').onclick = () => startSandbox(false);
 document.getElementById('btnsbarena').onclick = () => startSandbox(true);
 document.getElementById('btnsbgates').onclick = () => startSandbox(true, true);
