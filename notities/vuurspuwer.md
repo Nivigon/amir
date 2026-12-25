@@ -96,12 +96,12 @@ Je kiest hem in de lobby als wapen **Torch**, naast Spear en Sticks (`#mpwpvuur`
 - **Hoe**: `pvp.wapen` blijft `'stok'` (hij speelt op de stokken) met `pvp.vuur` erbij. Vraagt iets of iemand een stokspeler is, gebruik dan `mpStokVechter(p)`;
   of speler p de fakkel heeft zegt `mpVuurVan(p)`, of iemand hem heeft `mpVuurIemand()`.
 - **Eigen outfits** (zie "Outfits"), geen huidtint of Wardrobe; het voorbeeld naast de lobby is de set `rust` (`mpVuurTeken`).
-- **Winkel**: niets met `speer` of `stok` (`mpcWinkelVoorMij`), dus ook geen Silver Pride of Bennu. Wel wat `vuur: true` heeft, en dat ziet alleen hij: Heavy torch (`vsZwaar`), Shoulder slam met drie
+- **Winkel**: niets met `speer` of `stok` (`mpcWinkelVoorMij`), dus ook geen Silver Pride of Bennu. Wel wat `vuur: true` heeft, en dat ziet alleen hij: Heavy torch (`vsZwaar`) of Ilúvatar torch (`ILUVATAR`), Shoulder slam met drie
   upgrades (het bordje Torch, zie "Mwenge 13 live" in `notities/vuurspuwer-kit.md`; het plaatje `items/winkel/stoot.png` uit `tools/stoot_icoon.js`) en de Phoenix Seed (tab Team, zie `notities/multiplayer.md`). Kovu's bijl valt niet uit een kist. Geen grondklap.
 - **Ketemba Clay en Oil of Mirrors** verdubbelen zijn schade (`vsRaak`), en aanvallen breekt de onzichtbaarheid.
 - **Tonnen** breken op de fakkel, een treffer per zwaai (`vsKlapStap`), niet op het vuur. Een vermomde spion raakt hij niet, ook niet met de schouderstoot (`vsVijanden`).
 - **Highscores**: geen, voor het hele team, ook als hij halverwege weggaat (`mpVuurPotje`, `DSV.ooit`, `hsEindToon`, `mpcEindToon`). In de testlog heet zijn wapen `fakkel`.
-- Proef: `node tools/vuurcity_test.js [map] [kaart] [deel]` (deel: `kit`, `soorten`, `hoogte`, `stoot`, `winkel`, `rondes`; hooguit twee tegelijk, vier past niet in het geheugen).
+- Proef: `node tools/vuurcity_test.js [map] [kaart] [deel]` (deel: `kit`, `soorten`, `hoogte`, `stoot`, `winkel`, `trap` (altijd op Ishmul, `node tools/vuurcity_test.js '' ishmul trap`), `rondes`; hooguit twee tegelijk, vier past niet in het geheugen).
 
 ### Samen met anderen (Co-op online)
 
@@ -135,7 +135,7 @@ zet ook de twee losse knoppen, die daarna apart om mogen: **Fakkel** (`sbvuurfak
 (`sbvuurfontein`). Het spoor en de Blast zijn in beide kits gelijk. Proefrit: `node tools/vuurkit_test.js [map]`.
 
 - **Verkoolde grond** (`VS.kool`, `vsKoolZet`, `vsKoolStap`, `vsKoolTeken`): de backjump (in de lucht F) legt 0,1 tot 2,3 Amir voor
-  hem een strook die 4,5 s blijft. Wie erin loopt heeft 50% van zijn tempo en brandt. Hij stopt bij een ravijn of een trede. De
+  hem een strook die 4,5 s blijft. Wie erin loopt heeft 50% van zijn tempo en brandt. Hij stopt bij een ravijn, een muur of een hoge trede; op een trap van opstapjes loopt hij door (zie "Het vuur op een trap"). De
   spuw zelf doet dan weinig schade en duwt nauwelijks, zodat vijanden erin blijven lopen.
 - **De versterkte klap** (`VS.klap.sterk`): na een rol door vuur of verkoolde grond staat hij 2,5 s klaar (`VS.geladen`), en F is een
   zwaai rondom (1,5 Amir naar beide kanten, 1,5 schade, brand). Zonder het sneller lopen en de vlammen achter hem uit de proef.
@@ -167,6 +167,24 @@ snelle slagen en de grondklap van de stokken, en de worp en Full Circle van de s
 
 **Drinken:** de drank vult altijd langzaam vanzelf bij, sneller als je even niets doet, en je kunt ook actief drinken om snel
 bij te vullen.
+
+### Het vuur op een trap (`vsTrapH`, `vsTredeRand`, `vsKoolVak`, `vsKoolBij`, 25-12-2026)
+
+Tom: op de opstapjes van Ishmul viel het vuur van de backjump maar op een trede. `vsKoolZet` vergeleek elke plek met de hoogte waar
+Amir stond en stopte bij meer dan 30 verschil, en wat wel op de trede ernaast viel hing op de oude hoogte. Nu:
+
+- **De rol op een trap** komt 0,6 tot 1 Amir minder ver dan `vsRolVer` zegt: hij is sneller dan `OPSTAP.v` een trede op glijdt, en `blockByPlatforms` houdt hem dan even
+  tegen. Dat geldt voor elke rol, ook zonder vuur. De versterking krijgt hij wel. Gemeten op 25-12-2026, niet veranderd.
+- **Leggen**: `vsTrapH` loopt de vloer na in stapjes van 8 px en volgt elk opstapje (`OPSTAP`, op en af). `null` bij een ravijn, muur of hoge trede:
+  daar houdt het vuur op, zoals altijd. De strook is dus op een trap even lang als op de vlakke grond. Elke plek (`vsKool`) heeft de `h` van zijn
+  eigen trede. Past er op een groot scherm een hele trede tussen twee plekken, dan krijgt die er zelf een.
+- **Tekenen**: `tl` en `tr` zijn de randen van zijn trede (`vsKoolRand`), en daar stoppen de vlammen (`vsKoolStrook`, een strook per trede), de
+  verkoolde plek en de barsten van mega (`vsKoolVak`). Een oneffenheid tot `VS.kool.glooi` (6 px) telt als een trede.
+- **Wie het zoekt** (`vsKoolBij`): de rol erdoorheen (`vsRolVer`), de schouderstoot (`vsBashDuw`) en het opruimen door mega (`vsKoolRuim`) lopen dezelfde
+  trap na, anders telde vuur twee treden verder niet mee. Schade, tempo en de hete kooi gaan per plek en hadden niets nodig.
+- **Co-op**: in het bericht `vk` krijgt een plek op een andere trede zijn eigen hoogte als derde getal; de ontvanger zoekt zelf de randen.
+- De vuurmuur van de oudste kit (`vsMuren`) volgt geen trap: die staat op een plek. En de stenen brug van de Water Court (`BOOG`) is voor
+  `vloerBij` geen vloer, dus daar ligt geen vuur op (er komen ook geen vijanden).
 
 ### Verschil met de proef
 

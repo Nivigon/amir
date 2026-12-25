@@ -308,11 +308,45 @@ ook van de andere kant. De stoot raakt na 0,3 s en is klaar na 0,9 s (Mwenge 12:
   en Reinier (telt treffers) veranderen niet. Na de rol door vuur komt `erbij` er gewoon bovenop: 1,25 en 3,75, en 1,5 op wie ernaast staat.
 - `vsZwaar()` zegt of hij hem heeft: in Multiplayer uit `kitKoop()`, in de sandbox de knop **Zware fakkel** (`sbVuurZwaar`, met de kit van Mwenge 13). In de Mwenge-levels niet.
 - **Het beeld**: geen nieuwe plaatjes. `vaZwaarItem` kleurt `fakkel_0` tot `fakkel_4` een keer om met `VA.zwaar` (hout, kool, band); `vaDoek` bewaart die beelden apart (`|z` achter de
-  sleutel). Teamgenoten zien het aan `|z` in `_vaNaam` (`vaVan`). Na de koop maakt `vaZwaarWarm` alle beelden alvast, een paar per keer. In de lobby altijd de gewone fakkel.
+  sleutel, `|w` voor Ilúvatar: `vaFakkelNu`). Teamgenoten zien het aan `|z` in `_vaNaam` (`vaVan`). Na de koop maakt `vaZwaarWarm` alle beelden alvast, een paar per keer. In de lobby altijd de gewone fakkel.
 - Het winkelplaatje: `node tools/zwarefakkel_icoon.js`, opnieuw na een andere kleur.
 - **Waar Torch op achterloopt** (testlog, solo-potjes van Tom tot 25-12-2026): in de potjes die uiterlijk in ronde 6 eindigden doodde hij sneller dan speer en stokken (8,5 tegen 5,5 per minuut), maar werd hij ook
   vaker geraakt (2,4 tegen 1,7 per minuut), vooral door bandieten en schorpioenen. Meer schade alleen lost dat dus niet zeker op. Later nagerekend: hij stond in die potjes ook 2 tot 3 keer zo druk, en per kill
   wordt hij even vaak geraakt als de speer. Zie "Balans" in `notities/plan-torch.md`.
+
+### Ilúvatar torch: levens winnen (25-12-2026, opdracht van Tom)
+
+- `iluvatar` in `MPC_WINKEL`, 40 goud, op het bordje Torch. Een fakkel tegelijk: hij en Heavy torch sluiten elkaar uit (`sluit`, zoals Lion Claw en Gold King sticks). Wisselen is
+  de ene verkopen (16 goud) en de andere kopen. Schade, spuw en stoot zijn die van de gewone fakkel.
+- **Hoe het werkt**: 1 op 15 kills (knikkerzak) brengt een **tijdelijk leven**, een paars vakje naast de levensbalk. Haal 3 kills in 20 s en het is van jou: is er een leeg
+  vakje, dan glijdt het daarheen (0,9 s) en is het een gewoon leven. Vanaf ronde 6 zijn het er 4, vanaf ronde 11 5. Alleen voor jezelf.
+- **Bijstellen**: alle getallen staan in **`ILUVATAR`** (kop "Ilúvatar torch: levens winnen"): `kans`, `tijd`, `kills` (`begin`, `elke`, `erbij`, `max`), `vangt`, `glij` en het beeld.
+  De tekst in de winkel leest ze daaruit. Alleen de prijs staat in `MPC_WINKEL`.
+- **De getallen komen uit een simulatie van de balans (25-12-2026) en zijn nog niet door Tom gespeeld.** Het eerste plan (1 op 10, 15 s, tot 7 kills) viel af: 7 kills in 15 s is niet
+  haalbaar. Draai eerst aan de kans: **te zwak: 1 op 12, te sterk: 1 op 20**.
+
+**Van Tom**: de naam, de witte fakkel, levens winnen, het tijdelijke leven met een korte tijd en een aantal kills, alleen voor jezelf, en het paarse vakje naast de balk
+dat naar het lege vakje glijdt. **Ingevuld door Claude, nog niet door Tom gespeeld**:
+
+- De getallen hierboven (uit de simulatie), en de prijs.
+- Een treffer eet het paarse leven eerst op, hoe klein hij ook is. Kost hij meer dan een leven, dan gaat de rest van de echte levens af. Ook een val en de fosforslang, maar
+  geen dodelijke val of ravijn. Vangt de Gris-gris de klap, dan blijft het staan.
+- Met volle levens blijft een verdiend leven paars naast de balk, zonder klok, tot er een heel vakje leeg is of een treffer het opeet. Het maximum gaat er nooit door omhoog.
+  Een half leeg vakje telt niet als leeg: anders ging er een half leven verloren.
+- Zolang er een paars leven is trekt een kill geen knikker. De kill die het brengt telt zelf niet mee, en het aantal ligt vast op het moment dat het verschijnt.
+- Tot het binnen is blijft het paars: een treffer tijdens het glijden eet het nog op, en teamgenoten zien het leven er pas daarna bij.
+- De klok staat stil tussen de rondes, in de winkel, in de pauzes van de arena, bij de karavaan voor hij rijdt, en als er niets leeft om te doden.
+- Doodgaan of de fakkel verkopen: weg (terugkopen in hetzelfde bezoek kan). Een nieuw potje en een nieuw level van een episode beginnen leeg. Een refresh in Co-op houdt het.
+- Teamgenoten zien de witte fakkel, maar niet het paarse vakje.
+- **Wat telt**: elke kill die de log aan Torch toeschrijft: `fakkel.*`, `vuur.*` en `stoot`. Geen items, vallen of keien.
+
+**In de code**: `ilv` is de stand (`klok`, `vast` of `glij`), `ilvAan` of je hem hebt. `ilvKill` hangt in `tlogKill` (solo en de host) en `tlogKillGast` (een gast, op `tk`);
+`ilvVang` in `hurtPlayer`, de val en `fosforBijt`; `ilvStap` in `vsStap`; `ilvTeken` in `amirHpBalk`. Er gaat niets nieuws over de lijn behalve `|w` achter `_vaNaam` (`vaFakkelNu`,
+`VA.wit`). In de sandbox de knop **Ilúvatar** (`sbVuurIlu`): 1 op 3 (`kansSandbox`), je levensbalk staat aan en treffers tellen, maar het laatste leven raak je niet kwijt.
+
+Het winkelplaatje: `node tools/iluvatar_icoon.js`. Proef: `node tools/iluvatar_test.js`, en in Co-op `mptest.js --vuur host,gast --spelers 2 --deel winkel`.
+
+**Te voelen**: komt het vaak genoeg, is 20 s te halen in een rustige ronde, en lees je klok en streepjes tijdens het slaan.
 
 ## Voorstel: upgrades en wapens (nog niet gebouwd)
 
@@ -323,7 +357,7 @@ ook van de andere kant. De stoot raakt na 0,3 s en is klaar na 0,9 s (Mwenge 12:
 | **Na de grote spuw** (basis) | wie geraakt is loopt na het wankelen nog 2 s op half tempo, zodat hij niet meteen terug is |
 | **De kalebas** (een van de drie) | sterkere drank: 1 op de 3 slokken een extra vuurpunt (knikkerzak; vol zit het als tijdelijk punt erbij). Snellere kalebas: 14 in plaats van 20 s. Grotere kalebas: 3 punten, de duurste. De drie kalebassen van vel D in `notities/vuurspuwer.md` kunnen dit worden |
 | **Zwaardere fakkel** (gebouwd, hierboven) | tik 1, klap 2,5: een bandiet dood in een combo (de stokken met Lion Claw: 3 slagen) |
-| **daarna een van drie** | ijzeren korf: de klap doet 1 in plaats van 0,5 op de twee anderen. Leer met koper: tik en klap verbranden projectielen. Ardhi-fakkel: de klap heeft 1 op 10 kans op een geleend leven voor 10 s; raak een empowered actie en je houdt het (met volle levens komt het erbovenop) |
+| **daarna een van drie** | ijzeren korf: de klap doet 1 in plaats van 0,5 op de twee anderen. Leer met koper: tik en klap verbranden projectielen. De Ardhi-fakkel uit dit voorstel is **Ilúvatar torch** geworden (gebouwd, hierboven): een andere naam, los te koop, en kills in plaats van een empowered actie |
 | **Legendarisch** (drop van een baas) | violet vuur, en de grote spuw wordt de vuurzwaai: de ene kant, door de camera heen, dan harder de andere kant; onkwetsbaar tijdens het spuwen, niet bij het inademen. Kern bijna wit, voor de nacht. Vraagt een eigen animatie |
 
 **Voor later**
@@ -331,7 +365,7 @@ ook van de andere kant. De stoot raakt na 0,3 s en is klaar na 0,9 s (Mwenge 12:
 - **De finisher met de kalebas** (idee van Tom): kalebas opgooien en met de fakkel als honkbalknuppel tegen iemands hoofd slaan, een vuurbal in zijn gezicht.
   Voorstel: de kruisboogbandiet, alleen met volle vuurpunten; de kalebas is dan stuk en op afkoeling.
 - **Andere drank**: honing (1 op 3 een half leven), peper (1 op 3 meteen empowered; gevaarlijk, want het slaat de rol over).
-- **Tijdelijke levens**: Tom wil hier ooit een systeem voor. Zelfde taal als de vuurpunten: achteraan de balk, andere kleur met een rand, gaat als eerste op.
+- **Tijdelijke levens**: Tom wil hier ooit een systeem voor. Ilúvatar torch heeft het eerste: paars, naast de balk, en het gaat als eerste op.
 - **Levens en schade grover maken** (Tom dacht aan maal 3): kan ooit, dan liever maal 4, omdat het spel met kwarten rekent. Raakt elk wapen, elke vijand en
   multiplayer, dus een klus apart.
 
