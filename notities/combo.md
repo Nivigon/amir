@@ -38,10 +38,9 @@ duw zonder schade. Nu is het een talent van Mkuki dat je verdient door een openi
     In de hoogte is de zone plat (`FC.breed.ry`, in `steekOverY`): breed voor Amir, maar alleen op zijn eigen niveau, van
     zijn voeten tot iets boven zijn hoofd. Als cirkel raakte hij een vijand op een galerij of dak ver boven hem. Rondom
     uit de winkel van Co-op (`MPC.rond.ry`) net zo.
-- **Van de galerij geslagen** (op verzoek van de opdrachtgever, 23 november 2026): staat een bandiet of schildbandiet op
-  een galerij of dak in de stad en brengt de terugslag van de draaislag hem tot aan de rand, dan slaat hij eraf en valt
-  naar de straat (`FC_VAL`, `fcValLanding`, `fcValStart`, `fcValStap`; de vlag `s.fcVal` zet de treffer, alleen bij de
-  terugslag). Een klein wipje, een val met `FC_VAL.g`, landen met stof, en dan `FC_VAL.rust` stil. In de val is hij niet
+- **Van de galerij geslagen** (23 november 2026, sinds 25 december 2026 niet meer door de draaislag): staat een bandiet of schildbandiet op
+  een galerij of dak in de stad en brengt de schouderstoot of de stunslag van de stokken hem tot aan de rand, dan slaat hij eraf en valt
+  naar de straat (`FC_VAL`, `fcValLanding`, `fcValStart`, `fcValStap`; de vlag `s.fcVal` zet de treffer). Een klein wipje, een val met `FC_VAL.g`, landen met stof, en dan `FC_VAL.rust` stil. In de val is hij niet
   te raken. Alleen als de plek beneden veilig is, anders blijft hij aan de rand staan zoals eerst: gewone grond (geen
   lagere galerij, kooi, zwever of gang eronder), geen ravijn of put, geen kraam onderweg, niet in een huis, niet voorbij
   een wand, trede of de levelgrens (`hardBlocked`), en niet voorbij de lijn van een hinderlaag in Co-op (`hinderGrens`).
@@ -50,9 +49,9 @@ duw zonder schade. Nu is het een talent van Mkuki dat je verdient door een openi
   **De val doet pijn** (25-12-2026, wens van Tom): bij het neerkomen `FC_VAL.schade` (0,5) en de kreet `banditpijn.mp3` (`kooiPijn`, de bandiet op toon 1, de
   schildbandiet op 0,93). Een schildbandiet met schild verliest een stand van zijn schild (`fcValSchild`). `fcValStap` onthoudt wie neerkwam en `fcValKlapStap`
   rekent na de updates van de vijanden, zodat een kill in Co-op op naam staat van wie hem eraf sloeg (`mpValVan`, bron `stoot.val`). Een gast hoort de kreet als
-  `valX1` in de stand leeg wordt. **Wie slaat eraf**: de draaislag, de stun van de stokken, de schouderstoot, de zware fakkelklap (`vsTref`, niet de tik) en de
-  Ground slam (`gkNaTreffer`). **Hoe dicht bij de rand** (gemeten 25-12-2026, van zijn lijf tot de rand): stoot, klap en stun halen het van 130 en niet van 220 (een
-  schildbandiet met de stoot ook van 220), de slam tot `FC_VAL.bereik` (200, `fcValBij`; zonder die grens sloeg hij ze van heel de galerij af). Een kruisboogschutter, zweepman en kooiman kunnen niet vallen, en op The Raid (geen `stad`) valt niemand. Test: `tools/randval_test.js`.
+  `valX1` in de stand leeg wordt. **Wie slaat eraf** (Tom, 25-12-2026): alleen de schouderstoot en de stunslag van de stokken (de counter na een blok).
+  De draaislag deed het van 23 november tot 25 december 2026 en doet het niet meer. De fakkel (tik en zware klap) en de Ground slam bewust niet. Van zijn lijf tot de rand halen ze het van 130 en niet van 220 (gemeten; een schildbandiet met de stoot ook van 220).
+  Een kruisboogschutter, zweepman en kooiman kunnen niet vallen, en op The Raid (geen `stad`) valt niemand. Test: `tools/randval_test.js`.
 - Een Test level zonder tribe heeft alle talents: daar geldt Crushing Circle. De oude reeks van drie steken is overal uit
   (`comboKetenKan` alleen in de sandbox en Test 68).
 - **Uitproberen:** Test 68 kiest aan het begin en na R (Full Circle, Crushing Circle, Wide Circle, Drie steken, Duw op X;

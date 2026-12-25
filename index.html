@@ -26652,7 +26652,6 @@ const FC_VAL = {
   v0: 240,      // een klein wipje omhoog als hij van de rand slaat
   g: 2600,      // de valversnelling, zoals BAN_DROP
   rust: 0.7,    // zo lang ligt hij na de landing even stil (s)
-  bereik: 200,  // de Ground slam schuift ver: hij slaat alleen iemand eraf die met zijn lijf binnen zoveel wereld-px van de rand staat (fcValBij), zo'n anderhalve Amir
   schade: 0.5   // zoveel levens kost de val (fcValKlapStap); een schildbandiet met schild een stand van zijn schild
 };
 // waar hij neerkomt als de terugslag hem in richting dir van zijn galerij slaat, of null als dat niet veilig kan
@@ -26702,12 +26701,6 @@ function fcValStap(s, dt){
 }
 // De val doet pijn (Tom, 25-12-2026): een halve schade en een kreet. Pas na de updates van de vijanden, want daarin staat mpcWissel in Co-op op de
 // speler op wie hij jaagt, en dan kwam een kill op de verkeerde naam
-// staat hij dicht genoeg bij de rand van zijn galerij of dak, in richting dir
-function fcValBij(s, dir, halfL){
-  if (!stadAan()) return false;
-  const p = stadVloeren().find(p => s.x > p.left && s.x < p.right && Math.abs(p.topH - (s.base || 0)) <= STAD.vijandMarge);
-  return !!p && (dir > 0 ? p.right - s.x : s.x - p.left) - halfL <= FC_VAL.bereik;
-}
 const fcValNeer = [];                              // wie net neerkwam
 function fcValKreet(k, s){ kooiPijn(k === 'schildmannen' ? 0.93 : 1, 0.95 * shoveKlapVol(s.x)); }
 function fcValKlapStap(){
@@ -27526,7 +27519,6 @@ function gkNaTreffer(dt){
     const weg = s.x < (s.gkVan ?? playerX()) ? -1 : 1, sc = gkSchaal;
     if (L === snakes || L === scorps){ s.gkVh = GK.wip * (s.gkOnder ? 1.25 : 1); s.gkH = 1; continue; }
     if ('knock' in s || L === bandieten) s.knock = weg * (s.gkOnder ? GK.knockOnder : GK.knock) * (s.gkKnock || 1);
-    if (L === bandieten ? fcValBij(s, weg, BAN_LIJF.half * banScale()) : L === schildmannen && s.knockV && fcValBij(s, weg, SCHB_LIJF.half * schbScale())) s.fcVal = true;   // van een galerij of dak af (FC_VAL)
     s.rust = Math.max(s.rust || 0, GK.rust); s.traag = Math.max(s.traag || 0, GK.traag); s.traagMax = Math.max(s.traagMax || 0, s.traag);
     s.traagK = s.gkTraagK || 1;                    // Crushing Slam (stoktribe): zolang hij traag is nog zoveel trager
     puffWorld(s.x, 5, weg * 200, 1, s.base || 0);
@@ -29013,7 +29005,7 @@ function stokTreffer(s, wx, h, sx, deel){
       if (s.stokReeks < R.n){ s.inv = 0; s.rust = R.rust; s.knock *= R.knock; }
       if (atkStok === 'stapslag') s.knock = (s.x < playerX() ? -1 : 1) * STOK.stapslag.knock;   // de stap duwt hem terug, net genoeg dat de tweede slag hem nog raakt
       else { s.stokReeks = 0; s.rust = R.naRust; }   // de laatste van de reeks: de gewone dekking die hitBandiet zette
-      if (s.stokStun > 0) stokRandDuw(s);            // blok, counter (stun), slag: aan de rand van een ravijn slaat hij erin (STOK_RAND)
+      if (s.stokStun > 0) stokRandDuw(s, true);            // blok, counter (stun), slag: aan de rand van een ravijn slaat hij erin (STOK_RAND)
     }
   }
 }
@@ -29795,7 +29787,6 @@ function vsTref(k, o, q){
   const hp0 = o.hp, sch0 = o.schild;
   if (q.pt && k === 'schildmannen'){ vsKlapSchild(o, q); if (o.schild === sch0 && mpcLeeft(o)) return null; }
   else vsRaak(k, o, q.s, q.kt, q.kn, q.dr);
-  if (q.pt && !q.tik && (k === 'bandieten' && o.knock || k === 'schildmannen' && o.knockV)) o.fcVal = true;   // de zware klap slaat hem van een galerij (FC_VAL), de tik niet
   if (q.ko && k === 'kooimannen' && mpcLeeft(o)) vsKooiStop(o, q.ko);
   if (q.ru && mpcLeeft(o) && 'rust' in o) o.rust = Math.max(o.rust || 0, q.ru);
   return !mpcLeeft(o) || o.hp < hp0;
@@ -31211,17 +31202,17 @@ function vfGrondTeken(cx, scale, groundY){
 // put (gatOp), dan krijgt hij minstens zoveel terugstoot dat hij de rand haalt (`v` maal de afstand); stuit hij daar
 // (banMove), dan begint de val (banRandVal, met ravijnValt, en hij vervaagt over `vervaag` diepte). Een muur, een kei of
 // een takelbrug ertussen houdt hem gewoon tegen.
-// Op een galerij of dak in de stad (base boven de straat, dropAhead) slaat dezelfde slag hem eraf naar de straat, met de val
+// Op een galerij of dak in de stad (base boven de straat, dropAhead) slaat alleen de stun-counter hem eraf naar de straat, met de val
 // van Full Circle (s.fcVal, fcValLanding): hij landt, ligt even stil en leeft nog. Alleen als hij beneden veilig neerkomt.
 const STOK_RAND = { bereik: 220, v: 4.4, rust: 0.7, vervaag: CHAR_H * 1.6 };
-function stokRandDuw(s){
+function stokRandDuw(s, alleenGat = false){          // alleenGat: een slag op wie al gestund is duwt hem nog wel een ravijn in, maar niet van een galerij (Tom, 25-12-2026)
   const d = Math.sign(s.knock) || (s.x < playerX() ? -1 : 1), base = s.base || 0;
   const halfL = BAN_LIJF.half * banScale();
   for (let a = 0; a <= STOK_RAND.bereik; a += 6){
     const x = s.x + d * (halfL + a);
     if (takelDraagt(x, base)) return;
     const gat = gatOp(x, base);
-    const galerij = !gat && base > 1 && stadAan() && dropAhead(x, base);   // de rand van een galerij of dak
+    const galerij = !gat && !alleenGat && base > 1 && stadAan() && dropAhead(x, base);   // de rand van een galerij of dak
     if (!gat && !galerij) continue;
     s.knock = d * Math.max(Math.abs(s.knock), (a + 24) * STOK_RAND.v);
     s.rust = Math.max(s.rust, STOK_RAND.rust);      // hij glijdt weerloos naar de rand, en rent niet meteen terug
@@ -74819,7 +74810,7 @@ function hitBandiet(s){
     if (s.hp > 0){ if (s.bloed) bloedSnedeZet(s); s.flash = 0.3; s.inv = BAN_INV_T; s.invVan = banWie(); return true; }
   } else {
   s.knock = (s.x < playerX() ? -1 : 1) * (terug ? T.v : BAN_KNOCK);   // altijd bij jou vandaan
-  s.fcVal = terug;                                 // de draaislag: aan de rand van een galerij slaat hij eraf (FC_VAL)
+  s.fcVal = false;                                 // alleen de schouderstoot en de stunslag van de stokken slaan hem van een galerij (Tom, 25-12-2026), de draaislag niet meer (FC_VAL)
   if (s.hp > 0){ if (s.bloed) bloedSnedeZet(s); s.flash = 0.3; s.inv = BAN_INV_T; s.invVan = banWie(); banSet(s, 'run'); s.rust = terug ? T.rust : BAN_NA_HIT; s.rustEigen = false; s.traag = terug ? T.traag : 0; s.traagMax = s.traag; s.traagK = 1; return true; }
   }
   if (gjLucht) s.gjVal = true;                       // in de lucht gedood: hij valt zijn baan uit en sterft onderweg (banGjVal)
@@ -82758,7 +82749,7 @@ function hitSchildman(s, wijze, richting){               // wijze: 'steek', 'wor
     s.knockV = (wijze === 'pijl' ? richting : Math.sign(s.x - playerX() || 1)) * SCHB.flinchDuw   // bij Amir vandaan, of mee met de bout
              * (wijze !== 'pijl' && comboTerugNu() ? comboT().schb : 1);   // de derde slag als terugslag duwt hem verder
     s.naTerug = wijze !== 'pijl' && comboTerugNu(); s.naTerugRust = comboT().schbRust;      // en daarna staat hij even in zijn wacht
-    s.fcVal = s.naTerug;                                  // de draaislag: aan de rand van een galerij slaat hij eraf (FC_VAL)
+    s.fcVal = false;                                      // van een galerij slaat alleen de schouderstoot hem (vsStootStun, FC_VAL)
     const zS = schbScale();
     steenStof(s.x - 70 * zS, s.x + 70 * zS, s.base || 0, 1.0, (s.base || 0) + 60);   // stofwolk onder zijn voeten
     puffWorld(s.x, 6, 0, 0.9, s.base || 0);

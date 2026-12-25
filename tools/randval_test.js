@@ -54,8 +54,9 @@ const srv = http.createServer((q, r) => {
     };
     const stoot = (o, k) => vsTref(k, o, { st: true, kt: kant, kn: 1150, du: 2 }), klap = (o, k) => vsTref(k, o, { pt: true, s: 1, kt: kant, kn: 1150, dr: true }), tik = (o, k) => vsTref(k, o, { pt: true, tik: true, s: 0.5, kt: kant, kn: 1150, dr: true });
     const slam = o => { o.gkVan = o.x - kant * 50; o.gkKlaar = false; o.gkOnder = true; };
+    const draai = f => { const echt = comboTerugNu; comboTerugNu = () => true; try { f(); } finally { comboTerugNu = echt; } };
     u.stoot = proef('bandieten', stoot); u.klap = proef('bandieten', klap); u.tik = proef('bandieten', tik); u.slam = proef('bandieten', slam); u.stun = proef('bandieten', o => { o.knock = kant * 400; stokRandDuw(o); });
-    u.ver = proef('bandieten', stoot, {}, 320); u.slamVer = proef('bandieten', slam, {}, 280); u.slamSchild = proef('schildmannen', o => { o.state = 'flinch'; o.frame = SCHB.flinchVan; o.acc = 0; o.knockV = kant * SCHB.flinchDuw; slam(o); });
+    u.ver = proef('bandieten', stoot, {}, 320); u.draai = proef('bandieten', o => draai(() => { hitBandiet(o); o.knock = kant * 1150; })); u.na = proef('bandieten', o => { o.stokStun = 2; o.knock = kant * 400; stokRandDuw(o, true); }); u.draaiSchild = proef('schildmannen', o => draai(() => hitSchildman(o, 'steek'))); u.klapSchild = proef('schildmannen', klap); u.slamSchild = proef('schildmannen', o => { o.state = 'flinch'; o.frame = SCHB.flinchVan; o.acc = 0; o.knockV = kant * SCHB.flinchDuw; slam(o); });
     u.laatste = proef('bandieten', stoot, { hp: 0.5 }); u.schild = proef('schildmannen', stoot); u.schildLaatste = proef('schildmannen', stoot, { schild: 1 }); u.kaal = proef('schildmannen', stoot, { schild: 0, metSchild: false });
     // de eigen sprong van de chaser
     { bandieten.length = 0; kreet = []; const sp = { k: 'chaser', hard: false }, x = (kant < 0 ? P.left : P.right) - kant * (halfL + 60), o = [].concat(mpcMaak(sp, x, -kant, P.topH))[0]; mpcNaMaak(o, sp, null); const hp = o.hp; world += x + kant * 3 * A - playerX(); ph = vloerBij(playerX(), 60); banGjStart(o, kant); let lucht = false;
@@ -66,9 +67,9 @@ const srv = http.createServer((q, r) => {
   const G = R.geluid; meld(G.zelf === 0.33 && G.aan === 0.33 && J(G.uit) === '[0,"uit"]', 'het vuurgeluid van je eigen fakkel, en de schakelaar'); meld(J(G.ander) === '[0.6,0.3,0,0]', 'een teamgenoot: harder dichtbij, stil ver weg en als hij dood is'); meld(!G.snd || Math.abs(G.vol - 0.33) < 0.03, 'het loopt ook echt mee zonder wandfakkels');
   meld(!!R.plek, 'een galerij met een veilige landing');
   if (R.plek){
-    for (const k of ['stoot', 'klap', 'slam', 'stun']) meld(R[k].viel && R[k].schade === 0.5 && J(R[k].kreet) === '[[1,true]]' && R[k].leeft, 'bandiet, ' + k + ': valt, een halve schade en een kreet');
-    meld(!R.tik.viel && R.tik.op && !R.tik.kreet.length, 'bandiet, tik: blijft boven staan'); meld(R.laatste.viel && !R.laatste.leeft && !R.laatste.kreet.length, 'zijn laatste halve leven: hij is dood, zonder tweede kreet');
-    meld(!R.ver.viel && !R.slamVer.viel, 'te ver van de rand (320 en 280): hij blijft boven'); meld(R.slamSchild.viel && R.slamSchild.schild === 1, 'schildbandiet, slam: valt en verliest een stand');
+    for (const k of ['stoot', 'stun']) meld(R[k].viel && R[k].schade === 0.5 && J(R[k].kreet) === '[[1,true]]' && R[k].leeft, 'bandiet, ' + k + ': valt, een halve schade en een kreet');
+    for (const k of ['tik', 'klap', 'slam', 'draai', 'na']) meld(!R[k].viel && R[k].op && !R[k].kreet.length, 'bandiet, ' + k + ': blijft boven staan'); meld(R.laatste.viel && !R.laatste.leeft && !R.laatste.kreet.length, 'zijn laatste halve leven: hij is dood, zonder tweede kreet');
+    meld(!R.ver.viel, 'te ver van de rand (320): hij blijft boven'); meld(!R.slamSchild.viel && !R.klapSchild.viel && !R.draaiSchild.viel, 'schildbandiet, slam, klap en draaislag: blijft boven');
     meld(R.schild.viel && R.schild.schild === 1 && R.schild.schade === 0 && J(R.schild.kreet) === '[[0.93,true]]', 'schildbandiet: een stand van zijn schild en een kreet'); meld(R.schildLaatste.schild === 1 && R.schildLaatste.leeft, 'zijn laatste stand: het schild breekt, hij leeft nog'); meld(R.kaal.viel && R.kaal.schade === 0.5 && R.kaal.leeft, 'zonder schild: een halve schade');
     meld(R.chaser[0] && R.chaser[1] === 0 && !R.chaser[2], 'de eigen sprong van de chaser kost niets');
   }
