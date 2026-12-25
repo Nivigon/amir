@@ -463,7 +463,8 @@ toch licht en schaduw (nu niet meer). Het beeld blijft hetzelfde.
 Druk op **F9** voor de prestatiemeter linksboven: beelden per seconde, hoe lang een beeld duurt en hoeveel daarvan
 het spel zelf rekent ("our JS"; de rest is de browser en de grafische kaart), haperingen boven 50 ms, het aantal
 levende vijanden, hoeveel schaduwen en lichtranden er per seconde gebakken worden, het stof, en onderaan het
-dieptepunt van dit level met hoeveel vijanden er toen waren. Nog een keer F9 zet hem uit; hij onthoudt zijn stand.
+dieptepunt van dit level met hoeveel vijanden er toen waren. Speel je met Torch, dan staat er ook hoe vaak de F-toets
+nastuiterde (los en binnen 50 ms weer neer); zo'n druk telt niet als tweede slag. Nog een keer F9 zet hem uit; hij onthoudt zijn stand.
 
 ### Hoe het werkt
 
