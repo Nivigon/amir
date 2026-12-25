@@ -56,8 +56,8 @@ kiest bovenaan de speler, de datum en de map, en schrijft in **Jouw reden** waar
 - **Niet gemeten**: wat vanzelf werkt (Bag, Extra life, Hardwood, Ardhi's Roots en Bloom, Lashproof, Heavy torch). En wat Kivuli en Shani
   aanboden staat niet in de log: weinig gekozen kan daar ook weinig aangeboden zijn.
 - **Marked Prey en Open Wound**: `prooi`, `wond`, `prooiDubbel` en `wondOpen` telden tot deze wijziging alleen voor de host. Nu meldt de host ze aan de gast van wie
-  de treffer was (`tlogEffectVan`, bericht `te`; proef `tools/mptest.js --wondlog --tlog --spelers 2`). In de Sheet staan ze op niet gemeten (`-`) tot
-  dit live is; zet dan Meet op `e:prooi` en `e:wond`, en Telt vanaf op dat moment. Oude regels van gasten zeggen er niets over.
+  de treffer was (`tlogEffectVan`, bericht `te`; proef `tools/mptest.js --wondlog --tlog --spelers 2`). In de Sheet tellen ze daarom
+  pas vanaf 26-12-2026: oude regels van gasten zeggen er niets over.
 - **Telt vanaf** (met de hand ingevuld): vanaf wanneer de log het telt; de levens ervoor doen niet mee. Voor de moves van Torch is dat 25-12-2026, 14:18.
 - Verborgen: het tabblad `Gebruik data` (haalt `extra` uit elkaar en laat dubbele regels weg) en de kolommen O tot en met R van Gebruik. Een revive
   (Feathers, Silver Pride, Phoenix) telt ook uit het veld `terug`, want gaat hij vanzelf af, dan is er geen effect gemeld. Een enkele keer was dat
