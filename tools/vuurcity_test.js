@@ -172,7 +172,7 @@ const srv = http.createServer((q, r) => {
     pvp.dw = true; uit.anders.duel = N.filter(mpcWinkelVoorMij).length; pvp.dw = false; uit.zilver = mpcWinkelVoorMij(Q('zilverhart')) || mpcWinkelVoorMij(Q('bennu')); C.inWinkel = false; await plek(); return uit;
   });
   console.log('     ' + JSON.stringify(W)); const J = JSON.stringify, tel = q => q.stun.filter(s => s > 0).length;
-  meld(W.vuur === 6.5 && W.duur === 6.5, 'de verkoolde grond ligt 6,5 s, zonder aankoop'); meld(W.basis === true && J(W.kaarten) === '["stoot","stootsterk","stootbeide","stootvaart","phoenix"]', 'Shoulder slam is Owned, en de kaarten voor Torch');
+  meld(W.vuur === 6.5 && W.duur === 6.5, 'de verkoolde grond ligt 6,5 s, zonder aankoop'); meld(W.basis === true && J(W.kaarten) === '["zwarefakkel","stoot","stootsterk","stootbeide","stootvaart","phoenix"]', 'Shoulder slam is Owned, en de kaarten voor Torch');
   meld(W.geen.aan && !W.geen.twee && !W.geen.vaart && W.geen.ver[0] > W.geen.ver[1] + 0.4, 'zonder aankoop: een stoot, geen kluitje, geen Momentum');
   meld(tel(W.stootsterk) === 4 && W.stootsterk.stun.slice(4).every(s => !s) && W.stootsterk.ver.slice(4).every(v => Math.abs(v) < 0.05) && W.stootsterk.stun[0] > 1.3 && W.stootsterk.stun[0] <= 1.5 && W.stootsterk.kluit < 0.6 && !W.stootsterk.twee && !W.stootsterk.vaart, 'alleen Strong shoulders: precies de 4 dichtstbijzijnde van de zes op een kluitje, de rest staat er nog');
   meld(W.stootbeide.n === 2 && W.stootbeide.n0 === 2 && W.stootbeide.twee && !W.stootbeide.vaart && W.stootbeide.ver[0] > W.stootbeide.ver[1] + 0.4, 'alleen Both shoulders: meteen twee stoten, geen kluitje');
@@ -181,6 +181,23 @@ const srv = http.createServer((q, r) => {
   meld(['stootsterk', 'stootbeide', 'stootvaart'].every(k => W[k].p === 40 && J(W[k].undo) === '[40,false]'), 'de eerste is 40, welke je ook kiest, en Undo geeft hem terug');
   meld(J(W.vol) === '[40,2,0]' && J(W.rij) === '[50,60,0]', '40, 50 en 60 in de volgorde waarin je koopt, en Both shoulders is meteen vol'); meld(!W.verkoop && !W.lijst.length, 'niet terug te verkopen');
   meld(W.anders.speer === 0 && W.anders.stok === 0 && W.anders.duel === 0 && W.anders.zilvertrue && !W.anders.zilverfalse && !W.zilver, 'speer, stokken en het Duel zien niets nieuws, en Torch geen Silver Pride of veren');
+  // ---- Heavy torch: de tik 1, de klap 2,5, een gewone bandiet in een combo, en de fakkel in zijn eigen kleuren ----
+  const Z = await page.evaluate(async () => {
+    const raf = () => new Promise(requestAnimationFrame), d = (t, key) => window.dispatchEvent(new KeyboardEvent(t, { key, bubbles: true })), A = islotA(), C = pvp.coop, u = {}, Q = MPC_WINKEL.find(q => q.k === 'zwarefakkel');
+    const tot = async (f, s = 6) => { const t = vsKlok; while (!f() && vsKlok - t < s){ invuln = 9; await raf(); } return !!f(); }, tik = async () => { d('keydown', 'f'); await raf(); d('keyup', 'f'); };
+    const combo = async hp => { for (const l of MPC_LIJSTEN) l.l().length = 0; await tot(() => !vsVast() && onGround); vsReset(); C.fase = 'wacht'; C.klok = 1e9; pvpPlaats(); facing = -1; const t = vsKlok; await tot(() => vsKlok - t > 0.3);
+      sbSpawn('bandiet', 1, playerX() - 0.75 * A); const o = bandieten.at(-1); o.x = playerX() - 0.75 * A; o.base = ph; o.hp = o.maxHp = hp; o.rust = 99; o.mpSoort = 'bandiet';
+      await tik(); await tot(() => o.hp < hp, 2); const na = o.hp; await tik(); await tot(() => o.hp < na || !mpcLeeft(o), 2); const uit = [+(hp - na).toFixed(2), +(na - o.hp).toFixed(2), !mpcLeeft(o)]; await tot(() => !vsVast()); return uit; };
+    const kleur = () => { const J = va.data, c = vaDoek('rust', 0), e = J.sets.rust.b[0], g = c.getContext('2d', { willReadFrequently: true }), p = g.getImageData(0, 0, c.width, c.height).data; let rood = 0, oranje = 0; for (let i = 0; i < p.length; i += 4) if (p[i + 3] > 200){ if (p[i] > 150 && p[i + 1] < 60 && p[i + 2] < 60) rood++; if (p[i] > 220 && p[i + 1] > 120 && p[i + 1] < 170 && p[i + 2] < 60) oranje++; } return [rood, oranje, c._vaNaam]; };
+    C.goud = 200; C.koop.zwarefakkel = false; u.voor = await combo(9); u.kleur0 = kleur(); C.inWinkel = true; mpcWinkelKoop(Q); u.prijs = 200 - C.goud; u.nog = mpcWinkelNiet(Q); mpcUndo(); u.undo = [C.goud, vsZwaar()]; mpcWinkelKoop(Q); C.inWinkel = false;
+    u.na = await combo(9); u.drie = await combo(3); u.kleur1 = kleur(); const n = Object.values(va.data.sets).reduce((a, S) => a + S.b.length, 0), w0 = performance.now(); while ([...va.doek.keys()].filter(k => k.endsWith('|z')).length < n && performance.now() - w0 < 30000) await raf(); u.warm = [...va.doek.keys()].filter(k => k.endsWith('|z')).length === n;
+    u.verkoop = mpcVerkoopbaar(Q); C.inWinkel = true; const g = C.goud; mpcVerkoop(Q); u.terug = [C.goud - g, vsZwaar(), kleur()[2]]; C.goud = 200; mpcWinkelKoop(Q); C.inWinkel = false; for (const l of MPC_LIJSTEN) l.l().length = 0; return u;
+  });
+  console.log('     ' + JSON.stringify(Z));
+  meld(J(Z.voor) === '[0.75,1.75,false]' && J(Z.na) === '[1,2.5,false]' && Z.drie[2], 'Heavy torch: 1 en 2,5 in plaats van 0,75 en 1,75, en een bandiet met 3 levens valt in een combo');
+  meld(Z.prijs === 40 && Z.nog && J(Z.undo) === '[200,false]', 'Heavy torch kost 40, een keer, en Undo werkt'); meld(Z.verkoop && Z.terug[0] > 0 && !Z.terug[1] && !Z.terug[2].endsWith('|z'), 'Heavy torch is te verkopen, en dan heeft hij zijn gewone fakkel terug');
+  meld(!Z.kleur0[2].endsWith('|z') && Z.kleur1[2].endsWith('|z') && Z.kleur1[0] > Z.kleur0[0] + 20 && Z.kleur1[1] < Z.kleur0[1], 'de fakkel is rood in plaats van oranje'); meld(Z.warm, 'alle beelden met de zware fakkel staan klaar na de koop');
+  await page.evaluate(() => { facing = -1; }); await page.waitForTimeout(500); await foto('zwarefakkel');
   // ---- een nieuwe ronde houdt de upgrades, een refresh ook (MP_TERUG) ----
   const N1 = await page.evaluate(() => { const C = pvp.coop; mpcRonde(C.ronde + 1); return [C.koop.stootsterk, C.koop.stootbeide, C.koop.stootvaart, vsBashUp('sterk') && vsBashUp('beide') && vsBashUp('vaart')]; }); meld(N1.every(Boolean), 'een nieuwe ronde houdt ze');
   // ---- Phoenix Seed (ZH in vuur en goud), solo: kopen, doodgaan, terugkomen, en 50, 80, 110 ----
@@ -197,18 +214,18 @@ const srv = http.createServer((q, r) => {
   }
   meld(await page.evaluate(() => mpcWinkelNiet(MPC_WINKEL.find(q => q.k === 'phoenix')) === 'Sold out: you have them all.'), 'na drie is hij uitverkocht');
   // ---- de winkelkamer zelf ----
-  await page.evaluate(() => { const C = pvp.coop; for (const l of MPC_LIJSTEN) l.l().length = 0; for (const k of ['stootsterk', 'stootbeide', 'stootvaart', 'phoenix']) delete C.koop[k]; C.goud = 160; mpcWinkelIn(false); }); await page.waitForFunction(() => pvp.coop.inWinkel && winkelKlaar(), null, { timeout: 60000 }); await page.waitForTimeout(3500);
+  await page.evaluate(() => { const C = pvp.coop; for (const l of MPC_LIJSTEN) l.l().length = 0; for (const k of ['stootsterk', 'stootbeide', 'stootvaart', 'phoenix', 'zwarefakkel']) delete C.koop[k]; C.goud = 160; mpcWinkelIn(false); }); await page.waitForFunction(() => pvp.coop.inWinkel && winkelKlaar(), null, { timeout: 60000 }); await page.waitForTimeout(3500);
   await page.evaluate(() => { world = MPC_WINKEL_KAMER.toonbank + 40; onGround = true; jump = null; winkelUIOpen(); }); await page.waitForFunction(() => wkkAan(), null, { timeout: 30000 }); await page.waitForTimeout(1200);
-  const kamer = await page.evaluate(() => wkkCats().map(c => c.k + ':' + wkkLijst(c.k).map(e => e.q.k).join('+'))); console.log('     ' + kamer.join(' ')); meld(kamer.includes('torch:stoot') && kamer.some(c => /^team:.*phoenix/.test(c)), 'het bordje Torch met Shoulder slam, en Phoenix Seed bij Team');
+  const kamer = await page.evaluate(() => wkkCats().map(c => c.k + ':' + wkkLijst(c.k).map(e => e.q.k).join('+'))); console.log('     ' + kamer.join(' ')); meld(kamer.some(c => /^torch:(zwarefakkel\+stoot|stoot\+zwarefakkel)$/.test(c)) && kamer.some(c => /^team:.*phoenix/.test(c)), 'het bordje Torch met Shoulder slam en Heavy torch, en Phoenix Seed bij Team');
   await page.evaluate(() => wkkKies(wkkCats().findIndex(c => c.k === 'torch'), 0)); await page.waitForTimeout(700); await foto('winkel_torch');
-  await page.evaluate(() => { wkkKies(wkkCats().findIndex(c => c.k === 'torch'), 0, MPC_WINKEL.find(q => q.k === 'stootsterk')); }); await page.waitForTimeout(400); await foto('winkel_strong'); await page.evaluate(() => wkkKoop()); await page.waitForTimeout(400); await foto('winkel_gekocht');
+  await page.evaluate(() => { wkkKies(wkkCats().findIndex(c => c.k === 'torch'), 0, MPC_WINKEL.find(q => q.k === 'stootsterk')); }); await page.waitForTimeout(400); await foto('winkel_strong'); await page.evaluate(() => wkkKoop()); await page.waitForTimeout(400); await foto('winkel_gekocht'); await page.evaluate(() => { const c = wkkCats().findIndex(c => c.k === 'torch'); wkkKies(c, wkkLijst('torch').findIndex(e => e.q.k === 'zwarefakkel')); }); await page.waitForTimeout(500); await foto('winkel_zwaar');
   meld(await page.evaluate(() => pvp.coop.koop.stootsterk === true && pvp.coop.goud === 120 && vsBashUp('sterk')), 'gekocht in de kamer');
   await page.evaluate(() => { const c = wkkCats().findIndex(c => c.k === 'team'); wkkKies(c, wkkLijst('team').findIndex(e => e.q.k === 'phoenix')); }); await page.waitForTimeout(700); await foto('winkel_phoenix');
   await page.evaluate(() => { winkelUIDicht(); mpcWinkelUit(); }); await page.waitForTimeout(1500);
   // ---- een nieuw potje: alles weg ----
   await page.evaluate(() => { zhCarry = 0; bnCarry = 0; godMode = false; invuln = 0; hurt = 0; lives = 1; hurtPlayer(true); }); await page.waitForFunction(() => document.getElementById('mpeind').classList.contains('on'), null, { timeout: 60000 });
   await page.evaluate(() => mpCoopOpnieuw()); await page.waitForFunction(() => pvp.coop.fase !== 'uit' && running && !laadWacht && !dead && vuurAan(), null, { timeout: 60000 });
-  meld(await page.evaluate(() => !['sterk', 'beide', 'vaart'].some(vsBashUp) && !['stootsterk', 'stootbeide', 'stootvaart', 'phoenix'].some(k => pvp.coop.koop[k]) && !vsCharges()), 'een nieuw potje begint zonder upgrades');
+  meld(await page.evaluate(() => !['sterk', 'beide', 'vaart'].some(vsBashUp) && !['stootsterk', 'stootbeide', 'stootvaart', 'phoenix', 'zwarefakkel'].some(k => pvp.coop.koop[k]) && !vsCharges()), 'een nieuw potje begint zonder upgrades');
   meld(await page.evaluate(() => filterTraagTot === 0), 'geen trage filters');
   }
   if (DEEL === 'alles' || DEEL === 'rondes'){

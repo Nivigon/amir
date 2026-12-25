@@ -51,6 +51,11 @@ en in de tips. De fakkelslag, de Blast, de backjump en het drinken zitten in all
 - **Hoogte** (`VS.bereikH`, `vsKlapHoogte`, 24-12-2026): de fakkel raakt tot 0,9 Amir hoger en 1 lager (klein spul en hyena's 0,6 lager), ongeveer als de
   stokken. Het was 0,6 beide kanten op, waardoor hij een bandiet een trede hoger miste. Wie op zijn eigen hoogte staat gaat voor (`vsKlapRang`). Beide gelden
   voor de zware fakkel in alle Mwenge-levels vanaf 5; het vuur en de schouderstoot hebben hun eigen hoogte.
+- **Bereik** (25-12-2026): de tik 1,05 Amir, de klap 1,2 (`VS.ritme.klap.ver`), dus vanaf Mwenge 9 en in Survival en Co-op.
+- **Reinier** (`VS.reinier`, `vsLijfX`, `vsReinierVoor`, 25-12-2026; oud en v2, niet Reina): de fakkel meet tot de rand van zijn lijf in plaats van zijn ankerpunt,
+  want in zijn uithaal ligt daar bijna een Amir tussen. De stap van een slag houdt vlak voor hem op (eerst stapte Amir door hem heen), en omdat zijn uitval hem
+  langs Amir draagt raakt de klap hem ook tot zo'n 1 Amir achter Amir (`achter`). Gemeten met een onkwetsbare Amir: tik en klap samen raak in 24 van de 24
+  gevallen, eerst 3. Zijn snelle antwoord (`REI.gok`) kan de klap nog steeds onderbreken: dat is de gok. Proef: `node tools/vuurreinier_test.js`.
 - **Geluid**: dezelfde opnames. De tik is een hogere, zachtere zwaai met een droge tik; de klap lager en harder, met een vuurstoot en een dreun van ruis (`vsKlank`).
   Klinkt dat te dun, dan een eigen dreun uit ElevenLabs.
 - **Inademen** (`adem`, `vsLaadDeel`): F 0,6 s vast, langzaam lopend, de vlam groeit. Daarna spuwt hij bij het loslaten. Te vroeg los of geraakt: geen vuur, de
@@ -90,7 +95,7 @@ Je kiest hem in de lobby als wapen **Torch**, naast Spear en Sticks (`#mpwpvuur`
 - **Hoe**: `pvp.wapen` blijft `'stok'` (hij speelt op de stokken) met `pvp.vuur` erbij. Vraagt iets of iemand een stokspeler is, gebruik dan `mpStokVechter(p)`;
   of speler p de fakkel heeft zegt `mpVuurVan(p)`, of iemand hem heeft `mpVuurIemand()`.
 - **Eigen outfits** (zie "Outfits"), geen huidtint of Wardrobe; het voorbeeld naast de lobby is de set `rust` (`mpVuurTeken`).
-- **Winkel**: niets met `speer` of `stok` (`mpcWinkelVoorMij`), dus ook geen Silver Pride of Bennu. Wel wat `vuur: true` heeft, en dat ziet alleen hij: Shoulder slam met drie
+- **Winkel**: niets met `speer` of `stok` (`mpcWinkelVoorMij`), dus ook geen Silver Pride of Bennu. Wel wat `vuur: true` heeft, en dat ziet alleen hij: Heavy torch (`vsZwaar`), Shoulder slam met drie
   upgrades (het bordje Torch, zie "Mwenge 13 live" in `notities/vuurspuwer-kit.md`; het plaatje `items/winkel/stoot.png` uit `tools/stoot_icoon.js`) en de Phoenix Seed (tab Team, zie `notities/multiplayer.md`). Kovu's bijl valt niet uit een kist. Geen grondklap.
 - **Ketemba Clay en Oil of Mirrors** verdubbelen zijn schade (`vsRaak`), en aanvallen breekt de onzichtbaarheid.
 - **Tonnen** breken op de fakkel, een treffer per zwaai (`vsKlapStap`), niet op het vuur. Een vermomde spion raakt hij niet, ook niet met de schouderstoot (`vsVijanden`).

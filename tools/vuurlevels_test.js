@@ -165,6 +165,15 @@ const srv = http.createServer((q, r) => {
       r.tien = u; const J = JSON.stringify, wil = { tik: [0.75, 0, 0, 0], klap: [2.5, 0.5, 0.5, 0], laadtNiet: true, slagen: 3, slaatTerug: false, klein: [true, 1, 0, 0, 1.1], groot: [true, 2, 2, 2, 0], een: [true, 1, 0, 0, 0.1], vroeg: [false, 0, 0, 0, 2], gloed: [true, true, true], tweeKanten: [1, 3], verbrand: [0, 0, 0], extra: [0, 1], schild: [2, 0, true, true], drink: [1, 20, false, 15, false] };
       for (const k in wil) if (J(u[k]) !== J(wil[k]) && !(typeof wil[k][4] === 'number' && J(u[k].slice(0, 4)) === J(wil[k].slice(0, 4)) && Math.abs(u[k][4] - wil[k][4]) < 0.15)){ mis++; console.log('MIS tien.' + k, J(u[k]), 'verwacht', J(wil[k])); }
       const eis = (n, ok) => { if (!ok){ mis++; console.log('MIS tien.' + n, J(u[n])); } };
+      // een toets die nastuitert geeft een slag, twee echte drukken geven er twee. Echte toetsen (vsStuitert telt alleen die), met de tussentijd vast in e.timeStamp
+      u.stuiter = [];
+      for (const na of [15, 90]){
+        await page.evaluate(() => { for (const q of MPC_LIJSTEN) q.l().length = 0; vsReset(); invuln = 999; window._slagen = 0; if (!window._stuitTel){ window._stuitTel = vsKlapStart; vsKlapStart = (...a) => { window._slagen++; return window._stuitTel(...a); }; }
+          if (!window._stuitOor){ window._stuitOor = 1; addEventListener('keydown', e => { if (e.key === 'f' && window._na) Object.defineProperty(e, 'timeStamp', { value: vsStuit.los + window._na }); }, true); } });
+        await page.evaluate(() => { window._na = 0; }); await K.press('f'); await page.evaluate(n => { window._na = n; }, na); await K.press('f'); await page.waitForTimeout(2600);
+        u.stuiter.push(await page.evaluate(() => { window._na = 0; return window._slagen; }));
+      }
+      eis('stuiter', J(u.stuiter) === '[1,2]');
       eis('rondRol', J(u.rondRol) === '[[0,0],[0,0],[0,0],[0,0],[0,1],[0,"adem"]]'); eis('teveel', !u.teveel); eis('comboT', u.comboT > 1.6 && u.comboT < 1.95); eis('tikT', u.tikT > 0.34 && u.tikT < 0.5); eis('klapT', u.klapT > 0.53 && u.klapT < 0.7); eis('empSlaan', J(u.empSlaan.slice(0, 5)) === '[4,1,1,0,true]'); eis('empSpuw', J(u.empSpuw.slice(0, 3)) === '[2,2,2]' && u.empSpuw[3] < 0.3 && u.empSpuw[4]);
       eis('empStoot', u.empStoot[0] === 0.5 && u.empStoot[1] === 0.5 && u.empStoot[3] > u.stoot[3] + 0.5); eis('stoot', u.stoot[0] === 0 && u.stoot[1] === 0 && u.stoot[2] > u.stoot[3] + 0.5); eis('vuurSchild', u.vuurSchild[0] > 0.8 && u.vuurSchild[0] < 1.6 && u.vuurSchild[1] === 2 && u.vuurSchild[2]); eis('sprong', u.sprong[0] && u.sprong[1] > 0.9 && u.sprong[1] < 1.3 && !u.sprong[2]);
       if (shots) for (const [n, l, e, g, max] of [['vol', 2, 0, 0], ['half', 1.4, 0, 0], ['leeg', 0.3, 0, 0], ['drie', 2.5, 0, 0, 3], ['extra', 2, 1, 0], ['gloed', 1, 0, 2.5]]){
