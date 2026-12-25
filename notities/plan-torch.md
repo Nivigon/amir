@@ -23,7 +23,7 @@ kiest hij bijna nooit, hij vindt het te zwak.
 | Grondvuur even breed op opstapjes als op vlakke grond | gevraagd, in de maak |
 | Chaser blijft op Ishmul in de lucht hangen en gaat niet dood | gemeld door Tom, wordt uitgezocht; staat ook op het tabblad Notities van de testers-Sheet |
 | Een druk op F geeft soms twee slagen, ook met het stuiterfilter van 50 ms | gemeld door Tom, wordt uitgezocht zonder dat hij F9 hoeft te gebruiken |
-| Balans van Heavy en Ilúvatar, met of zonder tussenfakkel | gevraagd, wordt doorgerekend |
+| Balans van Heavy en Ilúvatar, met of zonder tussenfakkel | doorgerekend, zie "Balans" |
 
 ## Ilúvatar torch
 
@@ -40,6 +40,17 @@ kiest hij bijna nooit, hij vindt het te zwak.
   het potje langer duurt) om het echt te maken. Een hele golf overleven is te lang, zeker op Ishmul.
 - Alleen voor jezelf, niet voor teamgenoten.
 - Met deze regels wordt hij nu gebouwd; Tom kijkt er nog naar.
+
+## Balans (berekend met een simulatie en de tester-log, 25-12-2026; advies, Tom besliste nog niets)
+
+- **Ilúvatar**: 7 kills in 15 s haalt niemand. Advies en nu de beginwaarde: 1 op 15 per kill, 20 s, 3 kills tot en met ronde 5, 4 tot en met ronde 10,
+  daarna 5. Te zwak of te sterk: draai eerst aan de kans (1 op 12, 1 op 20).
+- **Heavy**: in de simulatie duidelijk minder waard dan Ilúvatar. Advies: de klap doet 1 in plaats van 0,5 op de twee ernaast. Meer schade op een vijand helpt nauwelijks.
+  Een elite (5 levens) kost met Heavy nog evenveel slagen als met de gewone fakkel (4). Niet veranderd: hij is live, dus Tom beslist.
+- **Tussenfakkel**: niet doen. Een tussenstap is bij Torch te klein om te voelen; beter twee losse keuzes van 40 goud.
+- **Uit de log**: Torch wordt per minuut vaker geraakt, maar per kill even vaak als de speer (ongeveer 27 per 100 kills; de stokken 22). Zijn potjes
+  stonden 2 tot 3 keer zo druk, dus dat hij minder ver komt is niet aangetoond. Een paar potjes op Normal zeggen het meest.
+- Onzeker: de simulatie waardeert levens misschien te hoog en schade te laag.
 
 ## Derde fakkel: pantser (besproken, niet gebouwd)
 

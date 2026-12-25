@@ -311,7 +311,8 @@ ook van de andere kant. De stoot raakt na 0,3 s en is klaar na 0,9 s (Mwenge 12:
   sleutel). Teamgenoten zien het aan `|z` in `_vaNaam` (`vaVan`). Na de koop maakt `vaZwaarWarm` alle beelden alvast, een paar per keer. In de lobby altijd de gewone fakkel.
 - Het winkelplaatje: `node tools/zwarefakkel_icoon.js`, opnieuw na een andere kleur.
 - **Waar Torch op achterloopt** (testlog, solo-potjes van Tom tot 25-12-2026): in de potjes die uiterlijk in ronde 6 eindigden doodde hij sneller dan speer en stokken (8,5 tegen 5,5 per minuut), maar werd hij ook
-  vaker geraakt (2,4 tegen 1,7 per minuut), vooral door bandieten en schorpioenen. Meer schade alleen lost dat dus niet zeker op.
+  vaker geraakt (2,4 tegen 1,7 per minuut), vooral door bandieten en schorpioenen. Meer schade alleen lost dat dus niet zeker op. Later nagerekend: hij stond in die potjes ook 2 tot 3 keer zo druk, en per kill
+  wordt hij even vaak geraakt als de speer. Zie "Balans" in `notities/plan-torch.md`.
 
 ## Voorstel: upgrades en wapens (nog niet gebouwd)
 

@@ -9,7 +9,7 @@ Co-op. Drie tabellen:
   2. per kit wat hij per minuut doet (moves), waarmee hij doodt, en wat hij kocht maar niet gebruikte
   3. per ronde: seconden, geraakt en de moves (veld perRonde, sinds 25-12-2026): hier zie je waar een kit vastloopt
 Dubbele regels (een regel kan twee keer aankomen) tellen een keer. Weinig potjes zegt weinig: het aantal staat er steeds bij.
-Een kit vergelijken kan alleen eerlijk met hetzelfde startgoud en op dezelfde kaart; de tabel zet ze daarom apart."""
+Een kit vergelijken kan alleen eerlijk met hetzelfde startgoud, dezelfde drukte en op dezelfde kaart; de tabel zet ze daarom apart."""
 import argparse, csv, datetime, json, re, statistics as st
 from collections import Counter, defaultdict
 
@@ -18,7 +18,7 @@ GEBRUIK = {'stootsterk': ['stoot'], 'stootbeide': ['stoot']}
 # alles wat een kit kan, om te zien wat iemand nooit gebruikt
 KAN = {'fakkel': ['tik', 'klap', 'spuwKlein', 'spuwGroot', 'vuursprong', 'rolVuur', 'slagVuur', 'stoot', 'stootVuur', 'slok', 'rol', 'drink'],
        'speer': ['steek', 'worp', 'zwaai', 'draaislag', 'stof', 'rol', 'drink'], 'stokken': ['stokslag', 'blok', 'grondklap', 'rol', 'drink']}
-GOUD = ('startgoud', 'winkelNa')
+GOUD = ('startgoud', 'winkelNa', 'drukte')   # drukte: start/erbij/groei/tempo van de lobby
 
 
 def getal(v):
@@ -72,7 +72,7 @@ def main():
     print('1. HOE VER KOMT ELKE KIT')
     G = defaultdict(list)
     for r in E: G[(r.get('map') or '?', '/'.join(str(r.get(g, '?')) for g in GOUD), r.get('wapen') or '?')].append(getal(r['ronde']))
-    print(f'  {"kaart":8} {"goud/winkel na":20} {"kit":8} {"potjes":>6} {"mediaan":>8} {"beste":>6}')
+    print(f'  {"kaart":8} {"goud/winkel/drukte":20} {"kit":8} {"potjes":>6} {"mediaan":>8} {"beste":>6}')
     for (kaart, goud, w), L in sorted(G.items()): print(f'  {kaart:8} {goud:20} {w:8} {len(L):6} {st.median(L):8.1f} {max(L):6.0f}')
 
     for w in sorted({r.get('wapen') or '?' for r in P}):

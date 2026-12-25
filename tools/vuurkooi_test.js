@@ -87,7 +87,7 @@ const srv = http.createServer((q, r) => {
     }
     // de tester-logging: de fakkel per aanval, de moves en per ronde
     tlogRonde(tlog.potje, true); u.log = { m: tlog.potje.moves, raak: tlog.potje.raak, k: tlog.potje.kills, e: tlog.potje.effect, ro: tlog.potje.ro.l };
-    tlogAf('menu'); const rij = tlogRij().pop(); u.rij = [rij.wapen, rij.winkelNa != null, Array.isArray(rij.perRonde) && rij.perRonde.length > 0, JSON.stringify(rij).length];   // de regel zoals hij naar de Sheet gaat
+    tlogAf('menu'); const rij = tlogRij().pop(); u.rij = [rij.wapen, rij.winkelNa != null && /^\d+\/\d+\//.test(rij.drukte) && /kooiman/.test(rij.vijanden), Array.isArray(rij.perRonde) && rij.perRonde.length > 0, JSON.stringify(rij).length];   // de regel zoals hij naar de Sheet gaat
     return u;
   }, deel); clearInterval(foto);
   console.log('     ' + JSON.stringify(R));
@@ -118,7 +118,7 @@ const srv = http.createServer((q, r) => {
   if (deel !== 'heet')
   meld(G.m.tik > 0 && G.m.klap > 0 && G.m.spuwKlein > 0 && G.m.spuwGroot > 0 && G.raak['fakkel.tik'] > 0 && G.raak['fakkel.klap'] > 0 && G.raak['vuur.klein'] > 0 && G.raak['vuur.groot'] > 0 && !G.raak.vuur && G.k['fakkel.klap'] > 0 && (deel === 'oud' || G.e.kooiHeet > 0), 'de tester-logging telt de fakkel per aanval');
   meld(G.ro.length > 0 && G.ro[0].t > 0 && G.ro[0].m.tik > 0, 'en per ronde');
-  meld(R.rij[0] === 'fakkel' && R.rij[1] && R.rij[2], 'de regel voor de Sheet heeft perRonde en winkelNa (' + R.rij[3] + ' tekens)');
+  meld(R.rij[0] === 'fakkel' && R.rij[1] && R.rij[2], 'de regel voor de Sheet heeft perRonde, winkelNa, drukte en vijanden (' + R.rij[3] + ' tekens)');
   console.log(mis ? mis + ' FOUT' : 'alles OK');
   await browser.close(); srv.close(); process.exit(mis ? 1 : 0);
 });

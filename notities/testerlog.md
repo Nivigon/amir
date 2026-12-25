@@ -25,9 +25,12 @@ Sheet "Amir testers log": Bestand, Downloaden, Csv. Dan:
 python3 tools/logkijk.py log.csv --tester designer --kaart ishmul --vanaf 2026-12-25
 ```
 
-1. Hoe ver elke kit komt: potjes, mediaan en beste ronde, apart per kaart, startgoud en winkel (`500/2`: 500 goud, winkel na elke 2 rondes).
+1. Hoe ver elke kit komt: potjes, mediaan en beste ronde, apart per kaart, startgoud en winkel (`500/2/3/2/0/0`: 500 goud, winkel na elke 2 rondes, dan de drukte).
 2. Per kit: wat hij per minuut doet, wat hij nooit gebruikt, waardoor hij geraakt wordt, waarmee hij doodt, en wat hij kocht en niet gebruikte.
 3. Per ronde hetzelfde, om te zien waar een kit vastloopt.
+
+`drukte` is start/erbij/groei/tempo uit de lobby, `vijanden` welke soorten aanstonden en hoe zwaar (sinds 25-12-2026). Zonder die twee leek Torch veel eerder dood
+te gaan, terwijl hij steeds op een zwaardere stand gespeeld werd.
 
 Let op: vergelijk alleen potjes op dezelfde kaart met hetzelfde startgoud en dezelfde **Shop after every** (`winkelNa` en `winkelEerst`,
 in de log sinds 25-12-2026; bij oudere potjes staat er een vraagteken). Met minder dan zo'n vijf
