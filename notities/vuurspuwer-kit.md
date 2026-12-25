@@ -264,6 +264,15 @@ een van de vier gereedschappen (slaan, spuwen, backjump, schouder), zoals Ground
 - In de code: `vsBash()` is het veld, `vsBashUp('sterk' | 'beide' | 'vaart')` of een upgrade aanstaat (`duoKeuze.vuurSterk`, `vuurBeide`, `vuurBashVaart`, standaard aan;
   in de sandbox `sbVuur13`, de vijfde stand van Vuurkit; in Multiplayer wat je kocht, `VS_13_KOOP`). `vsCharges()` geeft de charges van Mwenge 11 of 13, of null.
 
+**Het vuur laait op** (`VS.bash.laai`, `vsLaaiZet`, `vsLaaiStap`, `vsLaaiVlam`, 25-12-2026, keuze van Tom uit drie voorstellen). Belandt een vijand door de stoot in brandende
+grond, dan krijgt hij daar meteen een tik van 0,25 bij, met een steekvlam en een zucht vuur: een keer per stoot per vijand, met of zonder Strong shoulders. Voor Torch,
+Mwenge 13 en de sandbox (vijfde kit), ook in het vuur van een teamgenoot.
+
+- **Waarom 0,25**: het vuur doet over 6,5 s zo'n 2,25 en een bandiet heeft 3 levens. Met twee stoten erbij is dat 2,75: het vuur alleen doodt hem net niet. Na 3 s vuur is hij
+  met een zware klap (1,75) dood; zonder de extra tik niet. Alles sneller laten tikken (0,5 s) viel af: dan doodt het vuur hem vanzelf.
+- Hij telt pas als de vijand ligt (trager dan `stil`, binnen `tot` seconden). Vliegt hij het vuur uit, dan niets. Een schildbandiet met schild ook niet: eerst brandt zijn schild.
+- De host rekent en stuurt de gasten de steekvlam (`vbr` met `l`). `vsBrandTik` is de gedeelde tik van het grondvuur, dus een kill staat op naam van wie stootte.
+
 **Inademen in de vuurblokjes** (`vuur.ademgloed`, `vsAdemDeel`, getekend in `vsPuntBalk`; wens van Tom): zolang F vast is loopt het eerste rode blokje vol gloed (na
 0,6 s klaar: de kleine spuw) en dan het tweede (na 1,2 s: de grote). Een blokje dat klaar is klopt licht. Heeft hij maar een vuurpunt, dan blijft het tweede donker. De
 blokjes zijn zolang iets hoger. Alleen in Mwenge 13 en bij Torch. Eerst was dit een aparte balk boven de levens; Tom vond drie balken te druk.
@@ -318,7 +327,7 @@ ook van de andere kant. De stoot raakt na 0,3 s en is klaar na 0,9 s (Mwenge 12:
 
 - `iluvatar` in `MPC_WINKEL`, 40 goud, op het bordje Torch. Een fakkel tegelijk: hij en Heavy torch sluiten elkaar uit (`sluit`, zoals Lion Claw en Gold King sticks). Wisselen is
   de ene verkopen (16 goud) en de andere kopen. Schade, spuw en stoot zijn die van de gewone fakkel.
-- **Hoe het werkt**: 1 op 15 kills (knikkerzak) brengt een **tijdelijk leven**, een paars vakje naast de levensbalk. Haal 3 kills in 20 s en het is van jou: is er een leeg
+- **Hoe het werkt**: 1 op 12 kills (tot en met 25-12-2026 was het 1 op 15) (knikkerzak) brengt een **tijdelijk leven**, een paars vakje naast de levensbalk. Haal 3 kills in 20 s en het is van jou: is er een leeg
   vakje, dan glijdt het daarheen (0,9 s) en is het een gewoon leven. Vanaf ronde 6 zijn het er 4, vanaf ronde 11 5. Alleen voor jezelf.
 - **Bijstellen**: alle getallen staan in **`ILUVATAR`** (kop "Ilúvatar torch: levens winnen"): `kans`, `tijd`, `kills` (`begin`, `elke`, `erbij`, `max`), `vangt`, `glij` en het beeld.
   De tekst in de winkel leest ze daaruit. Alleen de prijs staat in `MPC_WINKEL`.

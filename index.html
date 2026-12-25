@@ -3204,7 +3204,7 @@
         <button id="sbvuur13beide" title="Vuurkit Mwenge 13: Both shoulders. Twee stoten op zak, 8 s per stoot, een voor een. Kiest meteen die kit">Beide: aan</button>
         <button id="sbvuur13vaart" title="Vuurkit Mwenge 13: Momentum. Een rake stoot, of een rake tik en klap, maakt de volgende combo 20% sneller. Kiest meteen die kit">Momentum 13: aan</button>
         <button id="sbvuurzwaar" title="Vuurkit Mwenge 13 met de zware fakkel uit de winkel: de tik doet 1, de klap 2,5 en 1 op de twee ernaast, en de fakkel is van donker hout met een rode kool. Kiest meteen die kit">Zware fakkel: uit</button>
-        <button id="sbvuurilu" title="Vuurkit Mwenge 13 met Ilúvatar uit de winkel: de witte fakkel. 1 op 3 kills (in het spel 1 op 15) geeft een paars tijdelijk leven; 3 kills in 20 s en het is echt. Je levensbalk staat aan en treffers tellen, maar dood ga je niet. Kiest meteen die kit">Ilúvatar: uit</button>
+        <button id="sbvuurilu" title="Vuurkit Mwenge 13 met Ilúvatar uit de winkel: de witte fakkel. 1 op 3 kills (in het spel 1 op 12) geeft een paars tijdelijk leven; 3 kills in 20 s en het is echt. Je levensbalk staat aan en treffers tellen, maar dood ga je niet. Kiest meteen die kit">Ilúvatar: uit</button>
         <button id="sbschildamir" title="Amir krijgt een schild: houd C vast (op een telefoon de schildknop) en het gaat omhoog. Het vangt alles van voren: bouten blijven erin steken, de speer van de schildbandiet duwt je terug. Til je het net voor de klap op, dan is het de parade: een bout kaatst terug en de schildbandiet wankelt">Schild: uit</button>
         <span class="hint">Houd C vast. Net op tijd optillen is de parade</span>
       </div>
@@ -10132,7 +10132,7 @@ const VUUR_13 = {
   ends: [ {x: -15500} ],
   tips: [ { x: -80, t: 'Version 13 of 13: version 10 with three shoulder upgrades: Strong shoulders, Both shoulders and Momentum. You switch each one on or off at the start, and again after Shift + O' },
           { x: -1000, t: 'Hold F and watch your red fire blocks light up. One glowing: a small breath. Two glowing: a big one. If the second block is not full, you only have fire for a small one. Let go to breathe' },
-          { x: -2000, t: 'Down + a direction + F: the shoulder slam. Everyone within reach flies back into one bunch, and into your fire if it lies there. It does no damage' },
+          { x: -2000, t: 'Down + a direction + F: the shoulder slam. Everyone within reach flies back into one bunch, and into your fire if it lies there. The slam does no damage, but the fire flares up when they land in it' },
           { x: -4300, t: 'Four from the front. Jump + F to burn the ground, slam them back into it, roll (V) through, and slam them back in from the other side' },
           { x: -7000, t: 'Three in front and a crossbow behind you. Burn the ground, roll through, then turn and hold F: after that roll a big breath costs only one bar, and it burns his bolt too' },
           { x: -10000, t: 'Two shields. The slam does not hurt them: your heavy strike breaks two pieces, and fire eats one' },
@@ -29035,7 +29035,10 @@ const VS = {
   // vuur niet verder (dan vliegen ze eruit) maar langer verdoofd (empStun), en ze branden. beide (Both shoulders): zoveel charges, elk laad seconden, een voor een.
   // vaart (Momentum): als VS.vaart, en ook een rake stoot zet het klaar, voor zoveel seconden: ze moeten eerst terugkomen
   // vuur: zo lang blijft de verkoolde grond hier liggen: duw, rol en duw terug duurt zo'n 3,5 s, en met 4,5 s was het vuur dan net uit. aantal: hooguit zoveel vijanden mee, de dichtstbijzijnde (max is hoe ver het kluitje hooguit vliegt); los ervan het aantal van de gewone stoot, zonder upgrade
-  bash: { tempo: 1.3, vuur: 6.5, aantal: 4, sterk: { aantal: 4, doel: 2.3, tussen: 0.16, rand: 0.35, min: 0.35, max: 2.4, per: 704, stun: 1.5, empStun: 2, brandt: 2 }, beide: { charges: 2, laad: 8 }, vaart: 5 },
+  bash: { tempo: 1.3, vuur: 6.5, aantal: 4, sterk: { aantal: 4, doel: 2.3, tussen: 0.16, rand: 0.35, min: 0.35, max: 2.4, per: 704, stun: 1.5, empStun: 2, brandt: 2 }, beide: { charges: 2, laad: 8 }, vaart: 5,
+          // laai: wie door de stoot in brandende grond belandt krijgt daar meteen een tik van schade bij, met een steekvlam: een keer per stoot. stil: hij ligt zodra hij trager
+          // schuift dan dit (Amir per s), en dat moet binnen tot seconden gebeuren
+          laai: { schade: 0.25, stil: 0.6, tot: 1.4, vlammen: 14 } },
   ember: { per: 3, tussen: 0.16, lont: 0.8, straal: 0.75, schade: 0.5, groot: 1.5, max: 12 },   // per: zoveel uit een slok; groot: door vuur aangestoken
   // het spoor van drank, de andere versies van de sprint (sbVuurSpoor): plassen die vertragen, en die jij of (contact) een vijand aansteekt.
   // traag: het tempo van wie erin loopt; spring: zo ver springt het vuur naar de volgende plas, na lont; brandt: zo lang
@@ -29117,7 +29120,7 @@ function vsRolVer(kant){
   return ver < 0 ? 0 : Math.max(ROL.afstand, Math.min(vsEen() ? VS.een.max : D.max, ver / A + D.na) * A);
 }
 function vsReset(){
-  vsStoot = null; vsStootKoel = 0; vsStootN = VS.schouders.charges; vsHard = 0; vsHardRing = null; vsBowls.length = 0; for (const q of vsStuns) q.o.stokStun = 0; vsStuns.length = 0;
+  vsStoot = null; vsStootKoel = 0; vsStootN = VS.schouders.charges; vsHard = 0; vsHardRing = null; vsBowls.length = 0; for (const q of vsStuns) q.o.stokStun = 0; vsStuns.length = 0; vsLaaien.length = 0;
   vsLading = vsPunten() ? vsPunMax() : 1; vsExtra = vsEmp = vsWil = vsWilT = 0; vsVaart = 0; vsVaartTik = vsVaartCombo = false; vsVol = false; vsTikT = vsDrinkKoel = 0; vsMond = VS.mond; vsLaad = vsBlast = vsTerug = vsKlap = vsFontein = vsRegen = null; vsKool.length = 0; vsDrinkT = vsStilT = vsEmberKoel = vsLeegT = 0;
   vsVuur.length = vsEmbers.length = vsMuren.length = vsBrandt.length = vsRook.length = vsPlassen.length = vsSporen.length = vfStralen.length = vlPloffen.length = 0; vlVers(); vsGloed = vsGloedWil = vsSpoorKoel = vsVulT = 0; vsRolWil = false;
 }
@@ -29325,7 +29328,7 @@ function vsZwaar(){
 // paarse leven op voordat er een echt leven af gaat. Alleen voor mij: elke speler houdt zijn eigen ilv bij (een gast telt op 'tk'). Schade, spuw en stoot zijn gewoon.
 // Zie "Ilúvatar torch" in notities/vuurspuwer-kit.md. ALLE GETALLEN OM BIJ TE STELLEN STAAN HIER:
 const ILUVATAR = {
-  kans: [1, 15],                                   // zoveel van zoveel knikkers raak, per kill (regel 16: ardhiKnikker, zak 'iluvatar')
+  kans: [1, 12],                                   // zoveel van zoveel knikkers raak, per kill (regel 16: ardhiKnikker, zak 'iluvatar')
   kansSandbox: [1, 3],                             // in de sandbox vaker, zodat je het snel ziet
   tijd: 20,                                        // s om de kills te halen
   kills: { begin: 3, elke: 5, erbij: 1, max: 5 },  // in ronde 1 zoveel kills, elke zoveel rondes zoveel erbij, tot max (3 tot en met ronde 5, dan 4, vanaf ronde 11 5). Vast vanaf het moment dat hij verschijnt
@@ -29712,7 +29715,7 @@ function vsNamens(van, doe){                       // bij de host: een kill door
 // Geeft true als hij leven verloor, false als niet, en null als de klap op zijn dekking bleef
 function vsTref(k, o, q){
   if (mpcGast()) return vsMeld(k, o, q);
-  if (q.st){ if (stokHoutGast == null && tlog.potje) tlog.potje.raak.stoot = (tlog.potje.raak.stoot || 0) + 1; vsStootStun(k, o, q.kt, q.kn, q.du, q.wk, q.ch); if (q.br) vsBrandNa(k, o, q.br); return true; }
+  if (q.st){ if (stokHoutGast == null && tlog.potje) tlog.potje.raak.stoot = (tlog.potje.raak.stoot || 0) + 1; vsStootStun(k, o, q.kt, q.kn, q.du, q.wk, q.ch); if (pvp || vsBash()) vsLaaiZet(k, o); if (q.br) vsBrandNa(k, o, q.br); return true; }
   const hp0 = o.hp, sch0 = o.schild;
   if (q.pt && k === 'schildmannen'){ vsKlapSchild(o, q); if (o.schild === sch0 && mpcLeeft(o)) return null; }
   else vsRaak(k, o, q.s, q.kt, q.kn, q.dr);
@@ -29781,7 +29784,38 @@ function vsSchildHap(o){
   try { vsHit('schildmannen', o); } finally { vsSchade = null; gifTikNu = oud; }
   return o.schild < n || !mpcLeeft(o);
 }
+// ---- het vuur laait op (VS.bash.laai): de schouderstoot duwt hem in brandende grond. De stoot doet zelf geen schade, het vuur wel ----
+const vsLaaien = [];                               // wie er net geduwd is en nog moet neerkomen: { k, o, x, t, van }
+function vsLaaiZet(k, o){                          // alleen bij wie rekent (vsTref): solo, of de host voor een gast
+  const i = vsLaaien.findIndex(q => q.o === o); if (i >= 0) vsLaaien.splice(i, 1);
+  vsLaaien.push({ k, o, x: o.x, t: 0, van: mpcWissel ? mpcWissel.p : undefined });
+}
+function vsLaaiStap(dt){
+  const L = VS.bash.laai;
+  for (let i = vsLaaien.length - 1; i >= 0; i--){
+    const q = vsLaaien[i], o = q.o, v = Math.abs(o.x - q.x) / dt / islotA(); q.x = o.x; q.t += dt;
+    if (!mpcLeeft(o) || q.t > L.tot){ vsLaaien.splice(i, 1); continue; }
+    if (q.t < 0.1 || v > L.stil) continue;         // hij vliegt nog
+    vsLaaien.splice(i, 1);
+    if (!vsKool.some(p => p.t >= 0 && vsPlasOp(p, o)) || q.k === 'schildmannen' && o.schild > 0) continue;   // naast het vuur, of eerst moet zijn schild nog branden (vsSchildHap)
+    vsLaaiVlam(o);
+    if (mpCoopAan() && pvp.host && o.mpId != null) pvpZend({ t: 'vbr', a: q.k, id: o.mpId, n: 0, l: 1 });   // de gasten zien de steekvlam
+    vsBrandTik(q.k, o, L.schade, q.van);
+  }
+}
+function vsLaaiVlam(o){                            // alleen beeld en geluid
+  const A = islotA();
+  for (let i = 0; i < VS.bash.laai.vlammen; i++) vsVlam(o.x + (Math.random() - 0.5) * 0.45 * A, (o.base || 0) + Math.random() * 0.25 * CHAR_H, (Math.random() - 0.5) * 60, 170 + Math.random() * 260, 18 + Math.random() * 16, 0.3 + Math.random() * 0.25);
+  vsKlank(0.4, 900, 0.28);
+}
+// een tik van het vuur op de grond. Doodt die hem niet, dan gaat hij alleen van zijn levens af: de hit-functie zou hem elke tik stilzetten
+function vsBrandTik(k, o, sch, van){
+  if (o.hp > sch){ o.hp -= sch; o.flash = Math.max(o.flash || 0, 0.12); return; }
+  const oud = gifTikNu; o.inv = 0; vsSchade = 1; gifTikNu = true;
+  try { vsMet('vuur.grond', () => vsNamens(van, () => vsHit(k, o))); } finally { vsSchade = null; gifTikNu = oud; }
+}
 function vsBrandStap(dt){
+  if (vsLaaien.length && dt > 0) vsLaaiStap(dt);
   const B = VS.brand, A = islotA();
   for (let i = vsBrandt.length - 1; i >= 0; i--){
     const b = vsBrandt[i], o = b.o;
@@ -29801,9 +29835,7 @@ function vsBrandStap(dt){
     if (b.klok > 0) continue;
     b.klok = B.tussen; b.n--;
     const sch = b.vuur && b.vuur.schade || B.schade;   // mega verkoolde grond (Mwenge 12) brandt harder
-    // een tik die hem niet doodt gaat alleen van zijn levens af: de hit-functie zou hem elke tik stilzetten
-    if (o.hp > sch){ o.hp -= sch; o.flash = Math.max(o.flash || 0, 0.12); }
-    else { const oud = gifTikNu; o.inv = 0; vsSchade = 1; gifTikNu = true; try { vsMet('vuur.grond', () => vsNamens(b.van, () => vsHit(b.k, o))); } finally { vsSchade = null; gifTikNu = oud; } }
+    vsBrandTik(b.k, o, sch, b.van);
     if (b.n <= 0 || !mpcLeeft(o)) vsBrandt.splice(i, 1);
   }
 }
@@ -109534,7 +109566,7 @@ function mpCoopOntvang(m){
   if (m.t === 'shvK'){ if (!laadWacht && m.p !== pvp.mij) shoveKlap(+m.x || 0, +m.b || 0, m.k === 1 ? 1 : -1, +m.ax || 0, +m.ah || 0, shoveKlapVol(+m.x || 0)); return true; }   // de duw van een teamgenoot: geluid en stof (SHOVE)   // de shove van een gast duwt een vijand (SHOVE)
   if (m.t === 'vk'){ if (!laadWacht) vsKoolVan(m); return true; }         // de verkoolde grond van een vuurspuwer (VS)
   if (m.t === 'vp'){ if (!laadWacht && m.p !== pvp.mij) vsPlofVan(m); return true; }   // zijn rake klap of stoot: beeld en geluid
-  if (m.t === 'vbr'){ const q = mpcLijst(m.a), o = q && q.l().find(v => v.mpId === m.id); if (o && !pvp.host) vsBrandNa(m.a, o, Math.min(5, m.n | 0)); return true; }   // de host: deze vijand brandt na de stoot
+  if (m.t === 'vbr'){ const q = mpcLijst(m.a), o = q && q.l().find(v => v.mpId === m.id); if (o && !pvp.host){ if (m.l) vsLaaiVlam(o); else vsBrandNa(m.a, o, Math.min(5, m.n | 0)); } return true; }   // de host: deze vijand brandt na de stoot
   if (m.t === 'vbw'){ const q = pvp.host && mpcLijst(m.a); if (q && q.los){ const L = q.l(), i = L.findIndex(v => v.mpId === m.id); if (i >= 0) L.splice(i, 1); } return true; }   // een gast verbrandde een projectiel
   if (m.t === 'crit'){ if (!pvp.host && !laadWacht) critFx(m.x, m.h, true); return true; }
   if (m.t === 'blokK'){ if (!laadWacht){ houtRaak(STOK.toon.blok, 0.6); puffWorld(m.x, 4, 0, 0.8, m.h); } return true; }   // het stokblok van een ander

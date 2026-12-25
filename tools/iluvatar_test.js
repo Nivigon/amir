@@ -54,7 +54,7 @@ const srv = http.createServer((q, r) => {
   meld(W.zonder[0] === null && W.zonder[1] === 1, 'zonder deze fakkel gebeurt er niets', W.zonder); meld(!W.stok && !W.stokAan, 'de stokken zien hem niet en merken niets');
   // ---- de zak, de kills per ronde, en wat telt ----
   const Z = await page.evaluate(async () => { const u = {}, C = pvp.coop; P.leeg(); C.koop.iluvatar = true; const e0 = P.eff('iluvatarKomt'); let n = 0;
-    for (let i = 0; i < 150; i++){ ilvKill('fakkel.klap'); if (ilv){ n++; ilv = null; } } u.zak = n; u.log = P.eff('iluvatarKomt') - e0;
+    for (let i = 0; i < 120; i++){ ilvKill('fakkel.klap'); if (ilv){ n++; ilv = null; } } u.zak = n; u.log = P.eff('iluvatarKomt') - e0;
     u.doel = [1, 5, 6, 10, 11, 25].map(r => { C.ronde = r; return ilvDoel(); }); C.ronde = 1;
     u.wel = {}; for (const b of ['fakkel.tik', 'fakkel.klap', 'vuur.klein', 'vuur.groot', 'vuur.sprong', 'vuur.grond']){ ilv = null; P.raak(true); const k = P.kill(b); u.wel[b] = k && !!ilv; }
     u.niet = {}; for (const b of ['bones', 'fangs', 'gif', 'anders']){ ilv = null; P.raak(true); const o = P.maak(); tlogVia = b; try { tlogKill(o); } finally { tlogVia = null; } u.niet[b] = ilv; }
@@ -64,7 +64,7 @@ const srv = http.createServer((q, r) => {
     { vsReset(); ilv = null; P.raak(true); facing = -1; const o = P.maak(0.5, 0.75); await P.klok(0.3); window.dispatchEvent(new KeyboardEvent('keydown', { key: 'f', bubbles: true })); await P.raf(); window.dispatchEvent(new KeyboardEvent('keyup', { key: 'f', bubbles: true })); for (let i = 0; i < 200 && !ilv; i++) await P.raf(); u.toets = [mpcLeeft(o), ilv && ilv.st, ilv && ilv.n, ilv && ilv.doel]; }
     // een tegelijk: zolang er een is trekt een kill geen knikker
     P.raak(true); const z = ardhiZakken.iluvatar.length; P.kill(); u.een = [z === ardhiZakken.iluvatar.length, ilv.n]; C.ronde = 11; u.vastDoel = ilv.doel; C.ronde = 1; return u; });
-  meld(Z.zak === 10 && Z.log === 10, 'de knikkerzak: 10 van de 150 kills, precies 1 op 15', Z); meld(JSON.stringify(Z.doel) === '[3,3,4,4,5,5]', '3 kills tot en met ronde 5, 4 tot en met ronde 10, dan 5', Z.doel);
+  meld(Z.zak === 10 && Z.log === 10, 'de knikkerzak: 10 van de 120 kills, precies 1 op 12', Z); meld(JSON.stringify(Z.doel) === '[3,3,4,4,5,5]', '3 kills tot en met ronde 5, 4 tot en met ronde 10, dan 5', Z.doel);
   meld(Object.values(Z.wel).every(Boolean), 'tik, klap, spuw, backjump en grondvuur tellen', Z.wel); meld(Object.values(Z.niet).every(v => v === null) && Z.val === null, 'items, gif en een val niet', Z.niet);
   meld(!Z.grond[0] && Z.grond[1] === 'klok', 'een vijand die echt in het vuur op de grond sterft telt', Z.grond); meld(JSON.stringify(Z.toets) === '[false,"klok",0,3]', 'een echte tik: hij komt, en die kill telt zelf niet mee', Z.toets); meld(Z.een[0] && Z.een[1] === 1 && Z.vastDoel === 3, 'een tegelijk, geen knikker, en het aantal ligt vast als de ronde verder is', Z);
   // ---- de klok ----
