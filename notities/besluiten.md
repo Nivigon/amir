@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 25-12-2026 | Het vuur van de backjump van Torch is op een trap van opstapjes even breed als op de vlakke grond en volgt de treden; ravijnen, muren en hoge treden houden het nog steeds tegen | Tom: op de trap van Ishmul viel het maar op een trede, dat is raar en vervelend | notities/vuurspuwer.md |
 | 25-12-2026 | De kooiman laat in het vuur van Torch zijn hete kooi even los en pakt hem daarna weer op. Een schouder door kooi of schild komt er voorlopig niet | Tom wil een uitweg als hij achter een kooi vastzit, geen extra kill. De tijden (0,8 s heet, 2,2 s los), een keer per vuur, en dat een treffer hem dan zijn kooi kost, koos Claude | notities/kooiman-bang.md |
 | 25-12-2026 | De tester-log telt de fakkel per aanval en alles ook per ronde; `tools/logkijk.py` vergelijkt de kits en laat zien wat ongebruikt blijft | Tom wil zien welke abilities hij wel en niet gebruikt, waar, en welke kit beter is, om zijn spel en de kits te verbeteren | notities/testerlog.md |
 | 25-12-2026 | Heavy torch in de winkel voor Torch (40 goud): de tik doet 1 en de klap 2,5, en zijn fakkel is de huidige in andere kleuren (donker hout, rode kool). De sterkere spuw en Mwenge 14 gaan niet door | Tom wil eerst de fakkelupgrade, zonder nieuwe tekening. Prijs, naam en kleuren koos Claude: evenveel als Hardwood sticks | notities/vuurspuwer-kit.md |
