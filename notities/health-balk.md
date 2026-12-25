@@ -16,3 +16,8 @@
 houten schildbalk erboven (0,048, minstens 5 px); `hpBalkHoog` en `hpSchildHoog` geven die hoogtes, ook voor wat erboven
 staat (het oog van de sluipaanval, de sterretjes van het stof). Eerder was de balk 0,5 breed en 0,045 hoog, maar dat las
 slecht. De meter van de razernij (`razMeterTeken`) rekent mee met de balkhoogte.
+
+**Het paarse leven** (Ilúvatar torch, `ILUVATAR`, alleen voor Torch). Rechts naast de balk van Amir, buiten de balk: die krimpt en verschuift niet (`ilvTeken`, vanuit `amirHpBalk`).
+De lichte rand is de klok en loopt leeg; onder de 4 s is hij rood en klopt het vakje. De streepjes eronder zijn de kills, gevuld is gehaald. Verdiend: een hele rand, geen streepjes.
+Met een leeg vakje glijdt het er in een boogje heen en licht dat op. Een treffer breekt het in stukken, de tijd om maakt het grijs. Maten en kleuren: `ILUVATAR.beeld` en `kleur`.
+Met de sandboxknop Ilúvatar staat deze balk ook in de sandbox. Regels: `notities/vuurspuwer-kit.md`.

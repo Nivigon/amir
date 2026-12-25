@@ -381,16 +381,23 @@ Hij wacht op de klok: op een trage computer missen blast, gebrand, embers en lon
 moment, en zwijgt bij een treffer. Zonder deel duurt hij een paar minuten.
 
 `node tools/vuurcity_test.js [map] [kaart] [deel]` speelt hem in City Survival vanaf de lobby: waar de knop staat, de kit, elke vijandsoort, de hoogte van de klap, een ton, de winkel,
-echte rondes, en geen highscore. Kaart: `raid` (standaard), `dye` of `ishmul`. Duurt een paar minuten.
+echte rondes, en geen highscore. Kaart: `raid` (standaard), `dye` of `ishmul`. Duurt een paar minuten. Deel `trap` (altijd Ishmul) meet het vuur van de backjump op de
+opstapjes tegen dat op de vlakke grond: breedte, hoogte per trede, schade, de rol, de stoot, de hete kooi, mega en het Co-op-bericht.
 
 `node tools/mptest.js --vuur gast --spelers 2` speelt hem samen: de lobby, zijn beelden, vlam en spuw bij de anderen, en zijn treffers, verkoolde grond,
-stoot en kills bij de host. Ook `host` of `host,gast`; `--deel vuur`, `kit` of `soorten` voor een deel. Eén tegelijk, met `--cb` past er een tweede naast.
+stoot en kills bij de host. Ook `host` of `host,gast`; `--deel vuur`, `kit`, `soorten` of `trap` (het vuur op de opstapjes van Ishmul) voor een deel. Eén tegelijk, met `--cb` past er een tweede naast.
 
 `node tools/vuur_licht_test.js [--cb] [--shots map]` (een halve minuut) kijkt of hij licht blijft: zijn bijgesneden beelden en schaduwen gelijk aan een
 vol doek, het geheugen van zijn doeken, en geen hapering bij de Blast, ook niet na 12 s rust. `--cb`: met het Chromebook-profiel.
 
 `node tools/vuurkooi_test.js` (een halve minuut) zet hem in City Survival tegenover de kooiman: de kooi in zijn open moment, zijn slag afbreken, het vuur, de hete kooi
 (`KOOI_HEET`) en wat de tester-log van de fakkel telt. `--deel oud` of `heet` voor een deel, `--shots map` voor beelden. Niet naast een zware test: de tijd tot zijn volgende slag is echte tijd.
+
+`node tools/chaser_lucht_test.js` duwt en verdooft de chaser midden in zijn galerijsprong en klimsprong (de schouderstoot van Torch met de echte toetsen, daarna in
+vaste stapjes de stoot, de duw en het mes op tien momenten): hij moet altijd neerkomen op zijn plek en te doden zijn. Standaard op Ishmul met Amir op de brug, `--kaart dye` voor The Dye Yard. `--html bestand` speelt een andere `index.html`, om een oude versie na te spelen; `--shots map`.
+`node tools/iluvatar_test.js` (anderhalve minuut op een vrije machine) gaat elke regel van Ilúvatar torch na, met echte kills: de winkel, de knikkerzak, de kills per ronde, wat telt, de klok en
+wanneer hij stilstaat, treffers, het glijden, volle levens, doodgaan, een nieuw potje, de balk die blijft staan, en de sandboxknop. `--deel regels`, `beeld` of `sandbox`; `--shots map`
+maakt afdrukken op dubbele scherpte. Co-op: `mptest.js --vuur host,gast --spelers 2 --deel winkel`.
 
 `python3 tools/logkijk.py log.csv` vergelijkt de kits uit de tester-log: zie `notities/testerlog.md`.
 

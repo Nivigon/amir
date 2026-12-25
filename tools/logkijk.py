@@ -14,7 +14,7 @@ import argparse, csv, datetime, json, re, statistics as st
 from collections import Counter, defaultdict
 
 # wat je koopt, en de move of het effect waaraan je ziet dat je het gebruikt
-GEBRUIK = {'stootsterk': ['stoot'], 'stootbeide': ['stoot']}
+GEBRUIK = {'stootsterk': ['stoot'], 'stootbeide': ['stoot'], 'iluvatar': ['iluvatarKomt']}
 # alles wat een kit kan, om te zien wat iemand nooit gebruikt
 KAN = {'fakkel': ['tik', 'klap', 'spuwKlein', 'spuwGroot', 'vuursprong', 'rolVuur', 'slagVuur', 'stoot', 'stootVuur', 'slok', 'rol', 'drink'],
        'speer': ['steek', 'worp', 'zwaai', 'draaislag', 'stof', 'rol', 'drink'], 'stokken': ['stokslag', 'blok', 'grondklap', 'rol', 'drink']}
@@ -90,6 +90,8 @@ def main():
         print('  geraakt per minuut   ', f'{sum(T["geraakt"].values()) / mn:.1f}:' if mn else '', per_min(T['geraakt'], mn))
         kills = sum(T['killsMet'].values()); print('  kills met             ' + ('  '.join(f'{k} {v * 100 / kills:.0f}%' for k, v in T['killsMet'].most_common(9)) if kills else '-'))
         for u in kocht: print(f'  {u}: in {ongebruikt[u]} van de {kocht[u]} levens gekocht en niet gebruikt')
+        ef = T['effect']
+        if ef['iluvatarKomt']: print('  Iluvatar              ' + '  '.join(f'{t} {ef["iluvatar" + k]}' for t, k in (('kwam', 'Komt'), ('verdiend', 'Verdiend'), ('echt leven', 'Leven'), ('opgegeten', 'Op'), ('opgegeten na verdienen', 'OpVast'), ('tijd om', 'Uit'), ('kwijt', 'Kwijt'))))
         D = defaultdict(lambda: [0, 0, 0, Counter(), Counter()])
         for r in L:
             for q in r.get('perRonde') or []:

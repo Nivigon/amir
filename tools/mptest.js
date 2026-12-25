@@ -69,7 +69,7 @@
 //   node tools/mptest.js --sperenzien --spelers 2      de speren van een ander: zijn soort in de hand, de soorten op zijn rug
 //                                        en zijn gif, ook op een geworpen speer (--shots map: een schermafdruk van wat de host ziet)
 //   node tools/mptest.js --vuur gast --spelers 2   de vuurspuwer (Torch) in Co-op: de lobby, zijn beelden en vlam bij de anderen, en
-//                                        zijn klap, vuur, verkoolde grond, stoot en kills bij de host (ook host of host,gast; --deel vuur, kit, winkel of soorten; met --terug na een refresh)
+//                                        zijn klap, vuur, verkoolde grond, stoot en kills bij de host (ook host of host,gast; --deel vuur, kit, winkel, soorten of trap (op Ishmul); met --terug na een refresh)
 //   node tools/mptest.js --kivuli        kopen bij Kivuli met drie spelers: ieder een ander ding, een kalebas voor het
 //                                        team, wat gekocht is weg voor iedereen, hij gaat weg als niemand meer iets kan kopen,
 //                                        en wie in een episode later binnenkomt ziet wat er al weg is
@@ -186,6 +186,7 @@ const { chromium } = laadPlaywright();
 const ROOT = path.dirname(__dirname);
 const args = process.argv.slice(2);
 if (args.includes('--wc') && !args.includes('--kaart')) args.push('--kaart', 'ishmul');
+if (args.includes('--vuur') && args[args.indexOf('--deel') + 1] === 'trap' && !args.includes('--kaart')) args.push('--kaart', 'ishmul');   // het vuur op de opstapjes
 if (args.includes('--markt') && !args.includes('--kaart')) args.push('--kaart', 'raid');
 if (args.includes('--patrouille') && !args.includes('--kaart')) args.push('--kaart', 'raid');   // meer patrouilles bij de wacht (PATROUILLE)   // de markt van The Raid (RM)
 if (args.includes('--kivuli') && !args.includes('--winkeleerst')) args.push('--winkeleerst');   // Kivuli: meteen in de winkel
@@ -428,7 +429,7 @@ async function islotZienProef(R){
 // --vuur host,gast: de vuurspuwer in Co-op (vsTref, vsMeld, vsKoolVan, vsAnderStap). Voor elke speler met de fakkel: de anderen zien
 // zijn eigen beelden in zijn outfit, zijn vlam en zijn spuw; zijn klap, vuur, verkoolde grond en stoot doen bij de host wat ze
 // solo doen, en een kill (ook door branden) staat op zijn naam.  node tools/mptest.js --vuur gast --spelers 2 [--shots map]
-// --deel vuur (beeld, klap, spuw, grond, val), kit (stoot, schild, kooi, projectiel), winkel (de upgrades van de stoot, de Phoenix Seed) of soorten: los van elkaar, twee tegelijk mag
+// --deel trap (alleen op --kaart ishmul), vuur (beeld, klap, spuw, grond, val), kit (stoot, schild, kooi, projectiel), winkel (de upgrades van de stoot, de Phoenix Seed) of soorten: los van elkaar, twee tegelijk mag
 async function vuurProef(R, wie){
   const H = R[0], deel = opt('--deel', 'alles'), doe = d => deel === 'alles' || deel === d;
   await tot(H.page, () => pvp.coop && pvp.coop.ronde >= 1, null, 60000);
@@ -491,6 +492,16 @@ async function vuurProef(R, wie){
     meld(await tot(A.page, g => pvp.coop.goud > g, g0, 3000), n + 'hij krijgt er goud voor');
     meld(await H.page.evaluate(p => vsKool.every(q => p === pvp.mij ? q.vuur.van === undefined : q.vuur.van === p), slot), n + 'de grond is van hem');
     }
+    if (deel === 'trap'){                           // het vuur op de opstapjes van Ishmul: bij iedereen op dezelfde treden, en de host laat branden
+      await leeg(); for (const r of R) await r.page.evaluate(x => { vsKool.length = vsBrandt.length = 0; world = x; ph = terrainH(x); facing = -1; invuln = 99; knock = 0; }, r === A ? -640 : -500); await wacht(800);
+      await H.page.evaluate(() => { window.__trap = [-785, -865, -925].map(x => { const sp = { k: 'bandiet' }, o = [].concat(mpcMaak(sp, x, 1, terrainH(x)))[0]; mpcNaMaak(o, sp, null); o.hp = o.maxHp = 9; o.rust = 99; return { o, x }; }); setInterval(() => { for (const { o, x } of window.__trap){ o.x = x; o.knock = 0; } }, 16); });
+      await wacht(400); await A.page.evaluate(() => { facing = -1; vsKoolZet(-1, ph, { duur: 6.5 }); });
+      const zie = () => vsKool.map(p => [Math.round(p.x), Math.round(p.h)]).sort((a, b) => a[0] - b[0]).join(' ');
+      const w = await A.page.evaluate(zie); for (const r of rest) meld(await tot(r.page, () => vsKool.length > 3, null, 5000) && await r.page.evaluate(zie) === w && await r.page.evaluate(() => vsKool.every(p => Math.abs(p.h - terrainH(p.x)) < 2)), n + r.wie + ' heeft hetzelfde vuur op dezelfde treden (' + w + ')');
+      meld(new Set(w.split(' ').map(q => q.split(',')[1])).size === 4, n + 'over drie treden en de straat');
+      meld(await tot(H.page, () => window.__trap.every(({ o }) => o.hp < 9), null, 8000), n + 'de host laat op elke trede branden (' + await H.page.evaluate(() => window.__trap.map(({ o }) => o.hp + ' op ' + Math.round(o.base))) + ')');
+      if (shots) for (const r of R) await r.page.screenshot({ path: path.join(shots, 'vuur_' + A.wie + '_trap_bij_' + r.wie + '.png') });
+    }
     if (doe('kit')){
     // 5. de schouderstoot, gewoon en na de rol door vuur (dan brandt hij)
     for (const emp of [false, true]){
@@ -551,6 +562,21 @@ async function vuurProef(R, wie){
     await zet({ k: 'bandiet' }, 0.75, 9); await tik(); meld(await tot(H.page, () => window.__stil.o.hp === 8, null, 3000), n + 'Heavy torch: de tik doet 1 bij de host (' + (await st()).hp + ')');
     await wacht(350); await tik(); meld(await tot(H.page, () => window.__stil.o.hp === 5.5, null, 3000), n + 'Heavy torch: de klap doet 2,5 bij de host (' + (await st()).hp + ')');
     await A.page.evaluate(() => { delete pvp.coop.koop.zwarefakkel; });
+    // Ilúvatar torch: de witte fakkel bij de anderen, een kill bij de host telt bij wie hem maakte en bij niemand anders, en het echte leven komt over de lijn
+    await sta(); await H.page.evaluate(() => { pvp.coop.fase = 'golf'; pvp.coop.rij = []; pvp.coop.spawnKlok = 1e9; });
+    await A.page.evaluate(() => { const C = pvp.coop; C.goud = 200; mpcWinkelKoop(MPC_WINKEL.find(q => q.k === 'iluvatar')); ilv = null; lives = 1; ardhiZakken.iluvatar = [true]; });
+    for (const r of rest) meld(await tot(r.page, p => { const g = pvp.anders[p] && pvp.anders[p].g, v = g && vaVan(g.im); return !!v && v.zwaar === 'w'; }, slot, 5000), n + r.wie + ' ziet de witte fakkel van ' + A.wie);
+    const sterf = async () => { await H.page.evaluate(() => { const C = pvp.coop; C.fase = 'golf'; C.rij = [{ k: 'bandiet' }]; C.spawnKlok = 1e9; }); await sta(); await H.page.evaluate(([x, A]) => { const o = [].concat(mpcMaak({ k: 'bandiet' }, x - 9 * A, 1, 0))[0]; mpcNaMaak(o, { k: 'bandiet' }, null); o.hp = o.maxHp = 50; o.rust = 99; }, [X, 100]); await zet({ k: 'bandiet' }, 0.75, 0.5); await tik(); return tot(H.page, () => !mpcLeeft(window.__stil.o), null, 4000); };   // er staat er nog een in de rij, anders is de ronde om en gaat het naar de winkel; de eerste blijft leven, want zonder vijand staat de klok stil
+    meld(await sterf() && await tot(A.page, () => ilv && ilv.st === 'klok', null, 4000), n + 'zijn kill bij de host brengt hem het tijdelijke leven');
+    for (const r of rest) meld(await r.page.evaluate(() => ilv === null), n + r.wie + ' krijgt niets');
+    meld(await tot(A.page, () => ilv && ilv.t < ILUVATAR.tijd - 0.3, null, 4000), n + 'zijn klok loopt'); await H.page.evaluate(() => { pvp.coop.fase = 'wacht'; pvp.coop.klok = 1e9; });
+    meld(await tot(A.page, () => pvp.coop.fase === 'wacht', null, 6000) && await A.page.evaluate(async () => { const t = ilv.t; await new Promise(k => setTimeout(k, 700)); return ilv.t === t; }), n + 'tussen de rondes staat hij stil'); await H.page.evaluate(() => { pvp.coop.fase = 'golf'; pvp.coop.rij = []; pvp.coop.spawnKlok = 1e9; });
+    await A.page.evaluate(() => { ilv.doel = 2; ilv.t = 1e3; }); meld(await sterf() && await tot(A.page, () => ilv && ilv.n === 1, null, 4000), n + 'de volgende kill telt een keer');
+    for (const r of rest) meld(await tot(r.page, p => pvp.anders[p].g && pvp.anders[p].g.l === 1, slot, 3000), n + r.wie + ' ziet nog 1 leven bij ' + A.wie);
+    { const dood = await sterf(), ok = dood && await tot(A.page, () => ilv === null && lives === 2, null, 6000); meld(ok, n + 'verdiend: er is een leven bij' + (ok ? '' : ' (' + JSON.stringify({ dood, host: await st(), A: await A.page.evaluate(() => ({ ilv, lives, fase: pvp.coop.fase, dead, x: world, aan: ilvAan(), kills: tlog.potje && tlog.potje.kills, effect: tlog.potje && tlog.potje.effect })) }) + ')')); }
+    for (const r of rest) meld(await tot(r.page, p => pvp.anders[p].g && pvp.anders[p].g.l === 2 && !(pvp.anders[p].g.lm > 3), slot, 3000), n + r.wie + ' ziet 2 levens bij ' + A.wie + ', van 3');
+    await A.page.evaluate(() => { ilv = { st: 'klok', t: 1e3, n: 0, doel: 3, op: 1 }; godMode = false; invuln = 0; hurtPlayer(true, 0.5); godMode = true; }); meld(await A.page.evaluate(() => ilv === null && lives === 2), n + 'een treffer eet het paarse leven, de echte blijven');
+    await H.page.evaluate(() => { pvp.coop.fase = 'wacht'; pvp.coop.klok = 1e9; }); await A.page.evaluate(() => { delete pvp.coop.koop.iluvatar; ilvReset(); lives = 3; });
     // de Phoenix Seed voor een teamgenoot: kopen, G, en iedereen ziet hem in vuur en goud; dan valt hij zelf
     const B = rest[0], bs = await B.page.evaluate(() => pvp.mij); await sta();
     const pz = await A.page.evaluate(() => { const C = pvp.coop; C.goud = 200; delete C.koop.phoenix; zhCarry = 0; const g = C.goud; mpcWinkelKoop(MPC_WINKEL.find(q => q.k === 'phoenix')); return [g - C.goud, zhCarry]; });
