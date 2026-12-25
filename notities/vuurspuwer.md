@@ -135,7 +135,7 @@ zet ook de twee losse knoppen, die daarna apart om mogen: **Fakkel** (`sbvuurfak
 (`sbvuurfontein`). Het spoor en de Blast zijn in beide kits gelijk. Proefrit: `node tools/vuurkit_test.js [map]`.
 
 - **Verkoolde grond** (`VS.kool`, `vsKoolZet`, `vsKoolStap`, `vsKoolTeken`): de backjump (in de lucht F) legt 0,1 tot 2,3 Amir voor
-  hem een strook die 4,5 s blijft. Wie erin loopt heeft 50% van zijn tempo en brandt. Hij stopt bij een ravijn, een muur of een hoge trede; op een trap van opstapjes loopt hij door (zie "Het vuur op een trap"). De
+  hem een strook die 4,5 s blijft. Wie erin loopt heeft 50% van zijn tempo en brandt. Van hoger landt hij verder weg (zie "Waar het vuur landt"). Hij stopt bij een ravijn, een muur of een hoge trede; op een trap van opstapjes loopt hij door (zie "Het vuur op een trap"). De
   spuw zelf doet dan weinig schade en duwt nauwelijks, zodat vijanden erin blijven lopen.
 - **De versterkte klap** (`VS.klap.sterk`): na een rol door vuur of verkoolde grond staat hij 2,5 s klaar (`VS.geladen`), en F is een
   zwaai rondom (1,5 Amir naar beide kanten, 1,5 schade, brand). Zonder het sneller lopen en de vlammen achter hem uit de proef.
@@ -178,13 +178,28 @@ Amir stond en stopte bij meer dan 30 verschil, en wat wel op de trede ernaast vi
 - **Leggen**: `vsTrapH` loopt de vloer na in stapjes van 8 px en volgt elk opstapje (`OPSTAP`, op en af). `null` bij een ravijn, muur of hoge trede:
   daar houdt het vuur op, zoals altijd. De strook is dus op een trap even lang als op de vlakke grond. Elke plek (`vsKool`) heeft de `h` van zijn
   eigen trede. Past er op een groot scherm een hele trede tussen twee plekken, dan krijgt die er zelf een.
-- **Tekenen**: `tl` en `tr` zijn de randen van zijn trede (`vsKoolRand`), en daar stoppen de vlammen (`vsKoolStrook`, een strook per trede), de
+- **Tekenen**: per twee plekken een strook vlammen. `tl` en `tr` zijn de randen van zijn trede (`vsKoolRand`), en daar stoppen de vlammen (`vsKoolStrook`, een strook per trede), de
   verkoolde plek en de barsten van mega (`vsKoolVak`). Een oneffenheid tot `VS.kool.glooi` (6 px) telt als een trede.
 - **Wie het zoekt** (`vsKoolBij`): de rol erdoorheen (`vsRolVer`), de schouderstoot (`vsBashDuw`) en het opruimen door mega (`vsKoolRuim`) lopen dezelfde
   trap na, anders telde vuur twee treden verder niet mee. Schade, tempo en de hete kooi gaan per plek en hadden niets nodig.
 - **Co-op**: in het bericht `vk` krijgt een plek op een andere trede zijn eigen hoogte als derde getal; de ontvanger zoekt zelf de randen.
-- De vuurmuur van de oudste kit (`vsMuren`) volgt geen trap: die staat op een plek. En de stenen brug van de Water Court (`BOOG`) is voor
-  `vloerBij` geen vloer, dus daar ligt geen vuur op (er komen ook geen vijanden).
+- De vuurmuur van de oudste kit (`vsMuren`) volgt geen trap: die staat op een plek.
+
+### Waar het vuur landt (`VS.land`, `vsLand`, `vsVloer`, 25-12-2026)
+
+Tom: van een hoogte landde het vuur raar, en op de stenen brug van Ishmul lag het eronder. Hij koos dit voorstel aan de hand van gifjes. Nu:
+
+- **Van hoger verder** (`vsLand`): tot 0,8 Amir boven de vloer blijft de strook waar hij lag, daarboven schuift hij 0,4 Amir per Amir hoogte op, hooguit 0,8.
+  Even lang, dus niet sterker. Je moet van hoog wel verder terugrollen om erdoorheen te gaan.
+- **Vanaf de inslag**: de straal raakt de grond 1,1 Amir voor hem (plus het opschuiven; eerder altijd 1,6). Daar begint het vuur na 0,07 s, van hoog hooguit
+  0,15 s later, en het loopt van hem af sneller dan naar hem toe (`vsKoolWacht`: de begintijd `t` van elke plek is negatief). De vlammen zijn daar
+  het hoogst (`top`, `vsKoolHoog`). Zolang `t` negatief is doet een plek niets.
+- **De vloer** (`vsVloer`): die van `vloerBij`, plus wat alleen Amir draagt (`platsNear`): het dek van de stenen boogbrug (`BOOG`), de rand van een
+  fontein, het dak van een kraam. Eerst lag het vuur daar op de grond eronder. Op zo'n blok stopt het aan de rand. Wat beweegt of smaller is dan 1,2 Amir
+  (`plat`) telt niet mee, anders bleef er op een kist bijna geen vuur over.
+- **Op de boogbrug** tekenen de vlammen 24 hoger (`vsKoolBoog`), want de zijmuur staat voor zijn voeten en verborg ze.
+- **Co-op**: `vk` stuurt ook de inslag (`r`), de kant (`k`) en het wachten (`w`) mee; zonder `r` begint het zoals vroeger, van de eerste plek af.
+- **Proef**: deel `trap` van `tools/vuurcity_test.js` (laag, hoog en op de brug).
 
 ### Verschil met de proef
 

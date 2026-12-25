@@ -108,6 +108,24 @@ const srv = http.createServer((q, r) => {
   meld(T.samen[0] && T.samen[1] && T.samen[2] === 4, 'een teamgenoot krijgt hetzelfde vuur, op dezelfde treden');
   meld(T.mega[0] === 0 && T.mega[1] === 0, 'mega ruimt het oude vuur op elke trede op');
   meld([T.muur, T.ravijn].every(v => v > 0.4 && v < 1.01), 'een hoge trede en een ravijn houden het vuur nog steeds tegen');
+  // ---- waar het vuur landt (vsLand): van hoger verder voor hem en even lang, eerst bij de inslag, en op de stenen brug op het dek ----
+  const land = (x, kant, op) => page.evaluate(async ([x, kant, op]) => {
+    const { raf, A, tot, leeg, rond } = window.T; leeg(); await tot(() => !vsVast() && !rol && !vsTerug); vsReset(); vsKool.length = 0;
+    world = x; ph = 330; facing = kant; pvh = 0; onGround = false; jump = { phase: 'air', t: 0 }; await tot(() => onGround); const steun = ph;
+    leeg(); vsLading = vsPunMax(); facing = kant; world = x; ph = steun + op * A; pvh = 0; onGround = false; jump = { phase: 'air', t: 0 };
+    const x0 = playerX(), raak = vsLand(steun).raak; vsBackjump();
+    const d = vsKool.map(p => (p.x - x0) * kant / A), t = vsKool.map(p => p.t), eerst = d[t.indexOf(Math.max(...t))], op0 = vsKool.map(p => p.t < 0).every(Boolean);
+    const h = vsKool.map(p => Math.round(p.h)), dek = boogPlats(), los = vsKool.filter(p => { const q = dek.find(q => p.x >= q.left && p.x <= q.right); return q && Math.abs(q.topH - p.h) > 2; }).length;
+    await tot(() => vsKool.every(p => p.t > 0.2)); paused = true;
+    return { steun: Math.round(steun), van: rond(Math.min(...d)), tot: rond(Math.max(...d)), raak: rond(raak), eerst: rond(eerst), wacht: rond(-Math.max(...t)), op0, h, los };
+  }, [x, kant, op]);
+  const foto2 = async n => { await foto(n); await page.evaluate(() => { paused = false; }); };
+  const laag = await land(-2000, -1, 0.5); await foto2('land_laag'); const hoog = await land(-2000, -1, 1.6); await foto2('land_hoog');
+  await page.evaluate(() => wcOpen(false)); const brug = await land(2330, -1, 0.9); await foto2('land_brug');
+  console.log('     ' + JSON.stringify({ laag, hoog, brug }));
+  meld(laag.van === 0.1 && hoog.van > laag.van + 0.25 && Math.abs((hoog.tot - hoog.van) - (laag.tot - laag.van)) < 0.05, 'van hoger landt het vuur verder voor hem, en even lang');
+  meld([laag, hoog, brug].every(q => q.op0 && Math.abs(q.eerst - q.raak) < 0.2) && hoog.wacht > laag.wacht, 'het begint waar de straal de grond raakt, van hoger iets later');
+  meld(brug.steun > 180 && brug.h.length > 5 && brug.h.every(h => h >= 140) && Math.max(...brug.h) > 190 && !brug.los, 'op de stenen brug ligt het op het dek en niet eronder (' + brug.h + ')');
   }
   if (DEEL === 'alles' || DEEL === 'kit'){
   const G = await page.evaluate(async () => {

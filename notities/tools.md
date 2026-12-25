@@ -406,7 +406,7 @@ moment, en zwijgt bij een treffer. Zonder deel duurt hij een paar minuten.
 
 `node tools/vuurcity_test.js [map] [kaart] [deel]` speelt hem in City Survival vanaf de lobby: waar de knop staat, de kit, elke vijandsoort, de hoogte van de klap, een ton, de winkel,
 echte rondes, en geen highscore. Kaart: `raid` (standaard), `dye` of `ishmul`. Duurt een paar minuten. Deel `trap` (altijd Ishmul) meet het vuur van de backjump op de
-opstapjes tegen dat op de vlakke grond: breedte, hoogte per trede, schade, de rol, de stoot, de hete kooi, mega en het Co-op-bericht.
+opstapjes tegen dat op de vlakke grond: breedte, hoogte per trede, schade, de rol, de stoot, de hete kooi, mega en het Co-op-bericht, en waar het landt: laag, van hoog en op de stenen brug.
 
 `node tools/mptest.js --vuur gast --spelers 2` speelt hem samen: de lobby, zijn beelden, vlam en spuw bij de anderen, en zijn treffers, verkoolde grond,
 stoot en kills bij de host. Ook `host` of `host,gast`; `--deel vuur`, `kit`, `soorten` of `trap` (het vuur op de opstapjes van Ishmul) voor een deel. Eén tegelijk, met `--cb` past er een tweede naast.
