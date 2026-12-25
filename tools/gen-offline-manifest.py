@@ -91,7 +91,7 @@ def is_source_material(rel: str) -> bool:
 # tools/arena-assets.js meet dit na: hij speelt de arena en meldt FOUT op elk bestand dat het
 # spel opvraagt en hier niet in staat. Draai hem na een wijziging aan deze lijsten of aan de arena.
 ARENA_MAPPEN = (
-    'karakters/amir/', 'amir runc/', 'items/', 'ravijn/', 'sounds/', 'music/',
+    'karakters/amir/', 'karakters/amir_vacht/', 'amir runc/', 'items/', 'ravijn/', 'sounds/', 'music/',   # amir_vacht: de kleurmaskers van de stokken, de laadpoort wacht erop (KLEURMOET)
     # wat het spel bij het opstarten laadt, los van een level: het gif van de slangen en de dolk van de
     # bandiet. Wat het menu voor het gekozen levelkaartje alvast laadt (laadLevel, bij het opstarten de
     # nieuwste test) hoort hier niet bij: offline ontbreekt dat zonder gevolgen, het level wordt niet gespeeld

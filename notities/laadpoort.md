@@ -113,6 +113,28 @@ laadscherm de outfits die in dit potje meespelen (`outfitsNu`): in Multiplayer d
   `stokSkinNu` vooraf geladen. Een broek uit `BROEK.kleuren` (Test 73) kleurt elk plaatje van Amir per plaatje
   (geen gebakken masker): dat maakt het laadscherm van Test 73 en 92 zo'n 10 s langer, de prijs van geen kleur achteraf.
 
+**De poort geeft op de outfits niet meer op (`KLEURMOET`, 25-12-2026).** Tom zag in City Survival nog steeds elke animatie de eerste
+keer in een andere kleur. Er waren vier gaten, allemaal nagemeten met `tools/kleur_test.js`:
+
+| gat | nu |
+| --- | --- |
+| voorbij `LAAD.max` begon het spel ook zonder kleuren (stokken met trage kaarten: elk frame fout) | een taak met `moet` (`kleurMoet`) valt nooit af; `max`, `bak` en `hard` gelden alleen nog voor de rest |
+| de Pathfinder, Shield Piercer en Ardhi's Reach in zijn hand laadden pas na de koop, dus elke houding toonde een keer het ongekleurde gebakken frame | `mkSpeerPaden`: alle vier de soorten vooraf |
+| ontwapend (`ONTW`) gebruikt een stokspeler het speerloze bukken en sluipen, en die stonden in `VACHT_WARM_NIET` | eruit gehaald |
+| de sandbox, Arena en Arena gates kleurden niets vooraf (`outfitsNu`) | daar de speer en de stokken allebei |
+
+- `beeldStand(im)`: 1 binnen, 0 onderweg (ook tussen twee herkansingen), -1 opgegeven. Een taak geeft `false` voor wachten en `'mis'`
+  voor opgegeven. Schrijf je een nieuwe outfittaak, zet er dan `kleurMoet(...)` omheen, en laat hem alleen `'mis'` geven op een bestand dat er
+  hoort te zijn: anders staat het laadscherm voor iedereen vast.
+- Gaat er `KLEURMOET.vast` (20) s niets vooruit, dan vraagt hij alles wat ontbreekt opnieuw en komt `#laadvast` met **Try again**; na
+  `KLEURMOET.toch` (2) keer ook **Play anyway**. Dan kleurt `NA_WARM` in het spel door, voor de outfits zonder tijdslimiet.
+- Torch: waren zijn vellen er niet op tijd, dan speelde hij met stokken. Nu wacht de poort daar ook op.
+- `kleurBij`: komt er tijdens het laden of spelen een outfit bij (iemand die terugkomt), dan gaan zijn frames alsnog in de rij.
+- **`KLEURMIS`** telt elk frame dat toch zonder outfit in beeld komt, met de naam in de console en als `kleurmis` in de regel van de tester-log.
+- Gekochte stokken en Kovu laden nog steeds pas na de koop: tot een frame op kleur is, houdt Amir zijn gewone stok (`stokUitBank`).
+- Laadtijd op de testmachine: City Survival met stokken 25,5 s en nu 25,6 s, met de speer 17,5 en 17,0 s. De sandbox met een huidtint gaat van 6 tot 10 s naar ruim 14 s.
+- Wat het laden vraagt moet ook in de offline-download zitten: daarom staat `karakters/amir_vacht/` nu in `ARENA_MAPPEN`.
+
 Niet vooraf, want het geeft geen verkeerde kleur maar hooguit een haper: het vaantje per speersoort op de Mkuki-speer
 (`speerKleur`), het gif (`mkGifBeeld`), de stad-tint (`tintStap`) en de platen van The Raid (`raidKleur`).
 

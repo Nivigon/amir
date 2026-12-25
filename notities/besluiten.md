@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 25-12-2026 | Alles wat Amir en zijn team dragen staat op kleur voor het spel begint: het laadscherm geeft daarop niet meer op na een tijd. Komt er niets binnen, dan Try again, en na twee keer ook Play anyway | Tom zag in City Survival beweging voor beweging eerst een andere kleur: "eerder starten kan niet". Play anyway koos Claude, zodat een bestand dat er echt niet is niemand voorgoed buitensluit | notities/laadpoort.md |
 | 25-12-2026 | In de Verfhof blijft doorlopen op straat, omlaag bij de paal neemt de trap en twee keer omlaag springt van de brug; een speer in de trap steekt boven de trapwand uit | Keuze van Claude bij het bouwen van Stad 24, Tom moet nog voelen of het prettig is | notities/verfhof.md |
 | 25-12-2026 | De Verfhof (Dyers' Court) wordt het verlengde van The Dye Yard: een hof met vijf putten onder een gemetselde straatbrug, met de verftoren en een tempel. Eerst een testlevel zonder vijanden om vrij rond te lopen; de kelder later | Tom wil het eerst kunnen voelen; hij geeft toestemming voor het testlevel | notities/verfhof.md |
 | 25-12-2026 | De trappen van de Verfhof hebben geen zichtbare treden: een schuine muur staat voor de voeten, zoals bij de boogbrug van de Water Court | Tom: zo ontstaat de illusie van een trap | notities/verfhof.md |
