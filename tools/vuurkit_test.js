@@ -47,7 +47,8 @@ const srv = http.createServer((q, r) => {
   s = await stand(); const traag = await page.evaluate(() => { const p = vsKool[4]; return [mobTraagK({ x: p.x, base: p.h }), mobTraagK({ x: p.x + 9999, base: 0 })]; });
   eis('verkolen', s.muren === 0 && traag[0] === 0.5 && traag[1] === 1 && s.brandt === 1 && s.hp[0] < 5, { ...s, traag });
   // zonder nabranden: in het vuur gaat er leven af, eruit niet meer
-  s = await page.evaluate(async () => { const raf = () => new Promise(requestAnimationFrame), wacht = async t => { const t0 = vsKlok; while (vsKlok - t0 < t) await raf(); }; const p = vsKool[4], o = d[0]; const h0 = o.hp; for (let t0 = vsKlok; vsKlok - t0 < 0.8;){ o.x = p.x; await raf(); } const h1 = o.hp; o.x = p.x - 5 * islotA(); await wacht(0.3); const h2 = o.hp, b = vsBrandt.length; await wacht(1); return { h0, h1, h2, h3: o.hp, b }; });
+  // na 0,6 s eruit: de tikken vallen op 0,3 en 1,0 s, en het vuur telt nog 0,15 s na
+  s = await page.evaluate(async () => { const raf = () => new Promise(requestAnimationFrame), wacht = async t => { const t0 = vsKlok; while (vsKlok - t0 < t) await raf(); }; const p = vsKool[4], o = d[0]; const h0 = o.hp; for (let t0 = vsKlok; vsKlok - t0 < 0.6;){ o.x = p.x; await raf(); } const h1 = o.hp; o.x = p.x - 5 * islotA(); await wacht(0.3); const h2 = o.hp, b = vsBrandt.length; await wacht(1); return { h0, h1, h2, h3: o.hp, b }; });
   eis('uit het vuur', s.h1 < s.h0 && s.h3 === s.h1 && s.b === 0, s);
   // 3. terugrollen door dat vuur en dan F: de versterkte klap, rondom
   await rust(); await page.evaluate(() => { rolKoel = 0; for (const o of d) o.x = 99999; });

@@ -1,5 +1,18 @@
 # De tools (volledige uitleg)
 
+## De testronde: tools/test.js
+
+`node tools/test.js` toont de onderwerpen (`torch`, `revive`, `winkel`, `maker`, `rook`). `node tools/test.js torch` draait alles wat daarbij hoort, hooguit drie naast
+elkaar en binnen het vrije geheugen, met een regel per test en onderaan het overzicht. `levelcheck` en `docscheck` gaan altijd mee.
+
+- **Tijdens het bouwen** `--snel` (alleen de korte, solo) of `--alleen winkel` (op naam). **De volledige ronde een keer**, vlak voor de pull request, op de achtergrond.
+- `rook` (elk testlevel, in drie delen via `rooktest.js --deel 1/3`) alleen na een grote wijziging.
+- Een ander woord zoekt `tools/*woord*_test.js`, dus `node tools/test.js kivuli` werkt ook.
+- Van `mptest.js` past er een tegelijk op een machine van 16 GB (`gb` in het script). Draai naast de testronde niets anders zwaars.
+- Gemeten op 25-12-2026: `torch winkel --snel` 4 minuten; `torch revive rook` samen (24 tests) 36 minuten.
+- Een misser draait hij niet vanzelf opnieuw. Kijkt een online test direct na een actie, gebruik dan `tot(...)` met een wachttijd: de ander heeft een tel nodig.
+- Een nieuwe test zet je bij zijn onderwerp in `ONDERWERP`.
+
 ## Levels nakijken: tools/levelcheck.py
 
 Na elk nieuw level, en na elke wijziging aan een level, draai je:
