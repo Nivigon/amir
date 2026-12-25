@@ -38,9 +38,9 @@ const srv = http.createServer((q, r) => {
     for (const p of stadVloeren()) for (const k of [-1, 1]) if (!P){ const x = (k < 0 ? p.left : p.right) - k * (halfL + 60); if (p.right - p.left > 4 * halfL && vloerBij(x, p.topH) === p.topH && fcValLanding({ x, base: p.topH }, k, halfL, plats, cliff)){ P = p; kant = k; } }
     u.plek = P && [Math.round(P.left), Math.round(P.right), Math.round(P.topH), kant]; if (!P) return u;
     let kreet = []; const echtKreet = kooiPijn; kooiPijn = (t, v) => { kreet.push([t, v > 0]); };
-    const proef = (k, wat, zet = {}) => {
+    const proef = (k, wat, zet = {}, af = 60) => {
       bandieten.length = schildmannen.length = 0; vsReset(); kreet = [];
-      const x = (kant < 0 ? P.left : P.right) - kant * (halfL + 60), sp = { k: k === 'bandieten' ? 'bandiet' : k, hard: false };
+      const x = (kant < 0 ? P.left : P.right) - kant * (halfL + af), sp = { k: k === 'bandieten' ? 'bandiet' : k, hard: false };
       const lijst = k === 'schildmannen' ? schildmannen : bandieten;
       if (k === 'schildmannen') sbSpawn('schildman', -kant, x, P.topH); else { const o = [].concat(mpcMaak(sp, x, -kant, P.topH))[0]; mpcNaMaak(o, sp, null); }
       const o = lijst[lijst.length - 1]; o.x = x; o.base = P.topH; o.air = 0; o.dropping = false; o.introKind = null; o.mpRustTot = performance.now() + 60000; if (k !== 'schildmannen') o.hp = o.maxHp = 3; Object.assign(o, zet);
@@ -55,6 +55,7 @@ const srv = http.createServer((q, r) => {
     const stoot = (o, k) => vsTref(k, o, { st: true, kt: kant, kn: 1150, du: 2 }), klap = (o, k) => vsTref(k, o, { pt: true, s: 1, kt: kant, kn: 1150, dr: true }), tik = (o, k) => vsTref(k, o, { pt: true, tik: true, s: 0.5, kt: kant, kn: 1150, dr: true });
     const slam = o => { o.gkVan = o.x - kant * 50; o.gkKlaar = false; o.gkOnder = true; };
     u.stoot = proef('bandieten', stoot); u.klap = proef('bandieten', klap); u.tik = proef('bandieten', tik); u.slam = proef('bandieten', slam); u.stun = proef('bandieten', o => { o.knock = kant * 400; stokRandDuw(o); });
+    u.ver = proef('bandieten', stoot, {}, 320); u.slamVer = proef('bandieten', slam, {}, 280); u.slamSchild = proef('schildmannen', o => { o.state = 'flinch'; o.frame = SCHB.flinchVan; o.acc = 0; o.knockV = kant * SCHB.flinchDuw; slam(o); });
     u.laatste = proef('bandieten', stoot, { hp: 0.5 }); u.schild = proef('schildmannen', stoot); u.schildLaatste = proef('schildmannen', stoot, { schild: 1 }); u.kaal = proef('schildmannen', stoot, { schild: 0, metSchild: false });
     // de eigen sprong van de chaser
     { bandieten.length = 0; kreet = []; const sp = { k: 'chaser', hard: false }, x = (kant < 0 ? P.left : P.right) - kant * (halfL + 60), o = [].concat(mpcMaak(sp, x, -kant, P.topH))[0]; mpcNaMaak(o, sp, null); const hp = o.hp; world += x + kant * 3 * A - playerX(); ph = vloerBij(playerX(), 60); banGjStart(o, kant); let lucht = false;
@@ -67,6 +68,7 @@ const srv = http.createServer((q, r) => {
   if (R.plek){
     for (const k of ['stoot', 'klap', 'slam', 'stun']) meld(R[k].viel && R[k].schade === 0.5 && J(R[k].kreet) === '[[1,true]]' && R[k].leeft, 'bandiet, ' + k + ': valt, een halve schade en een kreet');
     meld(!R.tik.viel && R.tik.op && !R.tik.kreet.length, 'bandiet, tik: blijft boven staan'); meld(R.laatste.viel && !R.laatste.leeft && !R.laatste.kreet.length, 'zijn laatste halve leven: hij is dood, zonder tweede kreet');
+    meld(!R.ver.viel && !R.slamVer.viel, 'te ver van de rand (320 en 280): hij blijft boven'); meld(R.slamSchild.viel && R.slamSchild.schild === 1, 'schildbandiet, slam: valt en verliest een stand');
     meld(R.schild.viel && R.schild.schild === 1 && R.schild.schade === 0 && J(R.schild.kreet) === '[[0.93,true]]', 'schildbandiet: een stand van zijn schild en een kreet'); meld(R.schildLaatste.schild === 1 && R.schildLaatste.leeft, 'zijn laatste stand: het schild breekt, hij leeft nog'); meld(R.kaal.viel && R.kaal.schade === 0.5 && R.kaal.leeft, 'zonder schild: een halve schade');
     meld(R.chaser[0] && R.chaser[1] === 0 && !R.chaser[2], 'de eigen sprong van de chaser kost niets');
   }

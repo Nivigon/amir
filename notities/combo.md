@@ -51,7 +51,8 @@ duw zonder schade. Nu is het een talent van Mkuki dat je verdient door een openi
   schildbandiet op 0,93). Een schildbandiet met schild verliest een stand van zijn schild (`fcValSchild`). `fcValStap` onthoudt wie neerkwam en `fcValKlapStap`
   rekent na de updates van de vijanden, zodat een kill in Co-op op naam staat van wie hem eraf sloeg (`mpValVan`, bron `stoot.val`). Een gast hoort de kreet als
   `valX1` in de stand leeg wordt. **Wie slaat eraf**: de draaislag, de stun van de stokken, de schouderstoot, de zware fakkelklap (`vsTref`, niet de tik) en de
-  Ground slam (`gkNaTreffer`). Een kruisboogschutter, zweepman en kooiman kunnen niet vallen, en op The Raid (geen `stad`) valt niemand. Test: `tools/randval_test.js`.
+  Ground slam (`gkNaTreffer`). **Hoe dicht bij de rand** (gemeten 25-12-2026, van zijn lijf tot de rand): stoot, klap en stun halen het van 130 en niet van 220 (een
+  schildbandiet met de stoot ook van 220), de slam tot `FC_VAL.bereik` (200, `fcValBij`; zonder die grens sloeg hij ze van heel de galerij af). Een kruisboogschutter, zweepman en kooiman kunnen niet vallen, en op The Raid (geen `stad`) valt niemand. Test: `tools/randval_test.js`.
 - Een Test level zonder tribe heeft alle talents: daar geldt Crushing Circle. De oude reeks van drie steken is overal uit
   (`comboKetenKan` alleen in de sandbox en Test 68).
 - **Uitproberen:** Test 68 kiest aan het begin en na R (Full Circle, Crushing Circle, Wide Circle, Drie steken, Duw op X;

@@ -26645,6 +26645,7 @@ const FC_VAL = {
   v0: 240,      // een klein wipje omhoog als hij van de rand slaat
   g: 2600,      // de valversnelling, zoals BAN_DROP
   rust: 0.7,    // zo lang ligt hij na de landing even stil (s)
+  bereik: 200,  // de Ground slam schuift ver: hij slaat alleen iemand eraf die met zijn lijf binnen zoveel wereld-px van de rand staat (fcValBij), zo'n anderhalve Amir
   schade: 0.5   // zoveel levens kost de val (fcValKlapStap); een schildbandiet met schild een stand van zijn schild
 };
 // waar hij neerkomt als de terugslag hem in richting dir van zijn galerij slaat, of null als dat niet veilig kan
@@ -26694,6 +26695,12 @@ function fcValStap(s, dt){
 }
 // De val doet pijn (Tom, 25-12-2026): een halve schade en een kreet. Pas na de updates van de vijanden, want daarin staat mpcWissel in Co-op op de
 // speler op wie hij jaagt, en dan kwam een kill op de verkeerde naam
+// staat hij dicht genoeg bij de rand van zijn galerij of dak, in richting dir
+function fcValBij(s, dir, halfL){
+  if (!stadAan()) return false;
+  const p = stadVloeren().find(p => s.x > p.left && s.x < p.right && Math.abs(p.topH - (s.base || 0)) <= STAD.vijandMarge);
+  return !!p && (dir > 0 ? p.right - s.x : s.x - p.left) - halfL <= FC_VAL.bereik;
+}
 const fcValNeer = [];                              // wie net neerkwam
 function fcValKreet(k, s){ kooiPijn(k === 'schildmannen' ? 0.93 : 1, 0.95 * shoveKlapVol(s.x)); }
 function fcValKlapStap(){
@@ -27512,7 +27519,7 @@ function gkNaTreffer(dt){
     const weg = s.x < (s.gkVan ?? playerX()) ? -1 : 1, sc = gkSchaal;
     if (L === snakes || L === scorps){ s.gkVh = GK.wip * (s.gkOnder ? 1.25 : 1); s.gkH = 1; continue; }
     if ('knock' in s || L === bandieten) s.knock = weg * (s.gkOnder ? GK.knockOnder : GK.knock) * (s.gkKnock || 1);
-    if (L === bandieten || L === schildmannen && s.knockV) s.fcVal = true;   // van een galerij of dak af (FC_VAL)
+    if (L === bandieten ? fcValBij(s, weg, BAN_LIJF.half * banScale()) : L === schildmannen && s.knockV && fcValBij(s, weg, SCHB_LIJF.half * schbScale())) s.fcVal = true;   // van een galerij of dak af (FC_VAL)
     s.rust = Math.max(s.rust || 0, GK.rust); s.traag = Math.max(s.traag || 0, GK.traag); s.traagMax = Math.max(s.traagMax || 0, s.traag);
     s.traagK = s.gkTraagK || 1;                    // Crushing Slam (stoktribe): zolang hij traag is nog zoveel trager
     puffWorld(s.x, 5, weg * 200, 1, s.base || 0);
