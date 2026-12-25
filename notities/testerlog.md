@@ -16,6 +16,7 @@ zien welke abilities hij veel of niet gebruikt en waar, en welke kit beter is.
   het op voor het verdiend was), `iluvatarOpVast` (na het verdienen, toen het met volle levens stond te wachten of nog gleed), `iluvatarUit` (de ronde om) en
   `iluvatarKwijt` (doodgegaan of de fakkel verkocht). `iluvatarKomt` is dus samen `Verdiend`, `Op`, `Uit` en `Kwijt`, op een lopend leven na; `Kwijt`
   kan ook een verdiend leven zijn. `tools/logkijk.py` zet ze per kit op een regel.
+- Ook in `effect`: `kalVul` (bijgevuld bij Duka), `kalDauw` (de Dew Gourd met zijn itemvakje), `kalWater` (gevuld bij water) en `kalKivuli` (gratis vol, Duka was er niet). `kalSlokken` in het bezit: wat er nog in zat.
 - **`fToets`** (alleen Torch): de laatste 40 tussentijden onder 250 ms tussen F loslaten en weer indrukken, in ms. Onder de 50 telt de druk niet (`VS.stuiter`).
   Veel getallen net boven de 50: de toets trilt na, zet `stuiter` hoger. Vooral boven de 100: hij drukt echt twee keer.
 - **`perRonde`** (Survival en Co-op, `tlogRonde`): dezelfde tellers per ronde, alleen wat erbij kwam. Per rij `r` (ronde), `t` (seconden), `m` (moves),

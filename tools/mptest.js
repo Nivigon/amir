@@ -429,7 +429,7 @@ async function islotZienProef(R){
 // --vuur host,gast: de vuurspuwer in Co-op (vsTref, vsMeld, vsKoolVan, vsAnderStap). Voor elke speler met de fakkel: de anderen zien
 // zijn eigen beelden in zijn outfit, zijn vlam en zijn spuw; zijn klap, vuur, verkoolde grond en stoot doen bij de host wat ze
 // solo doen, en een kill (ook door branden) staat op zijn naam.  node tools/mptest.js --vuur gast --spelers 2 [--shots map]
-// --deel trap (alleen op --kaart ishmul), vuur (beeld, klap, spuw, grond, val), kit (stoot, schild, kooi, projectiel), winkel (de upgrades van de stoot, de Phoenix Seed) of soorten: los van elkaar, twee tegelijk mag
+// --deel trap (alleen op --kaart ishmul), vuur (beeld, klap, spuw, grond, val), kit (stoot, schild, kooi, projectiel), winkel (de upgrades van de stoot, de Phoenix Seed), kalebas (KAL) of soorten: los van elkaar, twee tegelijk mag
 async function vuurProef(R, wie){
   const H = R[0], deel = opt('--deel', 'alles'), doe = d => deel === 'alles' || deel === d;
   await tot(H.page, () => pvp.coop && pvp.coop.ronde >= 1, null, 60000);
@@ -602,6 +602,26 @@ async function vuurProef(R, wie){
       for (const r of R) meld(await tot(r.page, () => zhLijst.length === 1 && !zhLijst[0].vuur, null, 4000), n + r.wie + ' ziet het hart van ' + B.wie + ' gewoon in zilver');
       for (const r of R) await tot(r.page, () => !zhLijst.length && zhOntwaakT <= 0, null, 15000);
     }
+    }
+    if (doe('kalebas')){
+    // de kalebas (KAL): de anderen zien welke hij heeft, en de fonteintjes van zijn Dew Gourd; drinken kan alleen wie hem zelf heeft
+    const fase = (f, r) => H.page.evaluate(([f, r]) => { const C = pvp.coop; C.fase = f; C.ronde = r; C.rij = [{ k: 'bandiet' }]; C.klok = C.spawnKlok = 1e9; }, [f, r]);
+    await sta(); await fase('wacht', 2); for (const r of R) await tot(r.page, () => pvp.coop.fase === 'wacht' && pvp.coop.ronde === 2, null, 8000);
+    await A.page.evaluate(() => { const C = pvp.coop; C.goud = 500; kal.n = 0; for (const k of ['kalgroot', 'kalpunt']) mpcWinkelKoop(MPC_WINKEL.find(q => q.k === k)); kal.n = 1; });
+    await wacht(1500); for (const r of R) meld(await r.page.evaluate(() => kalBron.length === 0), n + r.wie + ': zonder Dew Gourd geen fonteintjes');
+    const zijn = await A.page.evaluate(async () => { mpcWinkelKoop(MPC_WINKEL.find(q => q.k === 'dauw')); vsLading = 0; const t = performance.now(); while (!(kalEigen.length && kalBron.every(o => o.rijs === 1)) && performance.now() - t < 5000) await new Promise(requestAnimationFrame); return kalBron.map(o => o.x).sort().join(); });
+    meld(zijn.length > 0, n + 'met de Dew Gourd komen er fonteintjes op (' + zijn + ')');
+    for (const r of rest) meld(await tot(r.page, z => kalBron.map(o => o.x).sort().join() === z && kalBron.every(o => o.rijs === 1), zijn, 5000), n + r.wie + ' ziet dezelfde fonteintjes');
+    for (const r of rest) meld(await r.page.evaluate(() => { world = kalBron[0].x + 60; return !kalWaterMag() && !kalWaterBij() && !kalKoop('dauw'); }), n + r.wie + ' kan er zelf niet drinken');
+    if (shots){ await A.page.evaluate(() => { world = kalBron[0].x + 130; facing = -1; }); await wacht(900); for (const r of R) await r.page.screenshot({ path: path.join(shots, 'kalebas_bron_van_' + A.wie + '_bij_' + r.wie + '.png') }); }
+    await A.page.evaluate(() => { world = kalBron[0].x + 400; kal.n = 5; vsLading = 0; cv.focus(); });   // vol genoeg: de fonteintjes zakken weg, en C is een gewone slok
+    for (const r of R) meld(await tot(r.page, () => !kalBron.length, null, 5000), n + r.wie + ': heeft hij genoeg, dan zakken ze weg');
+    await toets('keydown', 'c');
+    for (const r of rest) meld(await tot(r.page, p => { const g = pvp.anders[p].g, v = g && vaVan(g.im); return !!v && !!v.e.k && v.zwaar === '3'; }, slot, 4000), n + r.wie + ' ziet hem uit de blauwe kalebas drinken');
+    if (shots) for (const r of rest) await r.page.screenshot({ path: path.join(shots, 'kalebas_slok_van_' + A.wie + '_bij_' + r.wie + '.png') });
+    await toets('keyup', 'c'); await wacht(1200); await A.page.evaluate(() => { kal.n = 1; }); for (const r of R) meld(await tot(r.page, () => kalBron.length > 0, null, 5000), n + r.wie + ': met een bijna lege kalebas weer wel');
+    await fase('golf', 3); for (const r of R) meld(await tot(r.page, () => !kalBron.length, null, 8000), n + r.wie + ': als de ronde begint zijn ze weg');
+    await fase('wacht', 3); await A.page.evaluate(() => { for (const k of ['kalgroot', 'kalpunt', 'dauw']) delete pvp.coop.koop[k]; kalReset(); });
     }
     if (doe('soorten')){
     // 7. elke soort gaat dood aan de fakkel, op zijn naam
@@ -2299,7 +2319,7 @@ async function terugProef(R){
   meld(await tot(H.page, () => pvp.coop && pvp.coop.ronde >= 1, null, 60000), 'ronde 1 loopt');
   for (const r of R) await r.page.evaluate(() => { godMode = true; MPC_LEIBAND.max = 1e9; });
   const terug = async (hostWeetHet, ronde) => {
-    await G.page.evaluate(() => { const C = pvp.coop; C.goud = 77; hppotionCarry = 2; C.koop.amulet = 3; if (mpVuur()){ C.koop.stootsterk = C.koop.stootbeide = true; zhCarry = 1; } });
+    await G.page.evaluate(() => { const C = pvp.coop; C.goud = 77; hppotionCarry = 2; C.koop.amulet = 3; if (mpVuur()){ C.koop.stootsterk = C.koop.stootbeide = C.koop.kalgroot = true; kal.n = 3; kal.d = 1; zhCarry = 1; } });
     // de eerste keer: de speer uit zijn hand ligt verderop in de grond, en een tweede ligt los nog verder
     const gStok = stokken.includes('gast');            // --stokken gast: na het terugkomen weer de stokken (de keuze van de host, niet van dit apparaat)
     const ligt = ronde.startsWith('de oude') && !gStok && !vuur.includes('gast') ? await G.page.evaluate(() => {
@@ -2313,6 +2333,8 @@ async function terugProef(R){
     meld(!!R0 && R0.st && R0.st.goud === 77 && R0.st.kal === 2, ronde + ': de gast bewaart zijn stand (goud ' + (R0 && R0.st && R0.st.goud) + ')');
     await G.page.reload();
     await G.page.waitForFunction(() => typeof pvpVerbonden === 'function' && typeof mpCoopStart === 'function');
+    // waar hij neergezet wordt, op dat moment gemeten: daarna kan een chaser hem of de host al honderden px wegduwen
+    await G.page.evaluate(() => { const o = mpTerugNaLos; mpTerugNaLos = function(){ o(); const A = pvp.anders[0] && pvp.anders[0].nu; window.__neer = [world, A ? A.x : null]; }; });
     const gVuur = vuur.includes('gast'); if (gVuur) await G.page.evaluate(() => localStorage.removeItem('amir.mpvuur'));
     if (gStok) await G.page.evaluate(() => localStorage.removeItem('amir.mpwapen'));   // het wapen moet van de host komen (herin)
     await wacht(1500);
@@ -2339,9 +2361,10 @@ async function terugProef(R){
     meld(g.goud === 77 && g.kal === 2 && g.am === 3, ronde + ': zijn goud en spullen zijn terug (goud ' + g.goud + ', kalebassen ' + g.kal + ', amulet ' + g.am + ')');
     meld(g.ronde === h.ronde && g.lobby === 'coop', ronde + ': dezelfde ronde als de host (' + g.ronde + ' en ' + h.ronde + ')');
     meld(Math.abs(g.vij - h.vij) <= 1, ronde + ': dezelfde vijanden (gast ' + g.vij + ', host ' + h.vij + ')');
-    meld(Math.abs(g.x - h.x) < 400, ronde + ': naast de host (' + Math.round(g.x) + ' en ' + Math.round(h.x) + ')');
+    const neer = await G.page.evaluate(() => window.__neer); meld(!!neer && neer[1] != null && Math.abs(neer[0] - neer[1]) < 400, ronde + ': naast de host (' + neer + ')');
     const wp = await G.page.evaluate(() => ({ w: pvp.wapen[pvp.mij], stok: STOK_AAN, hand: spear || spearFound, br: pvp.broek[pvp.mij], lijst: mpBroekLijst() === MP_VACHT }));
     if (gVuur) meld(await G.page.evaluate(() => vsBashUp('sterk') && vsBashUp('beide') && !vsBashUp('vaart') && vsStootN === 2 && zhCarry === 1), ronde + ': zijn upgrades en de Phoenix Seed zijn er nog');
+    if (gVuur){ const k = await G.page.evaluate(() => [kalAan(), kal.n, kalMax(), kal.d]); meld(k.join() === 'true,3,8,1', ronde + ': er zitten nog 3 van de 8 slokken in zijn kalebas (' + k + ')'); }
     if (gVuur) meld(await G.page.evaluate(() => mpVuur() && vsAan() && vuurAan() && mpBroekLijst() === MP_VUUR && /^vu/.test(pvp.broek[1])) && await tot(H.page, () => mpVuurVan(1) && !!vaVan(pvp.anders[1].g.im) && Array.isArray(pvp.anders[1].g.vv), null, 5000), ronde + ': weer de vuurspuwer, ook bij de host (' + wp.w + ', ' + wp.br + ')'); else
     if (gStok) meld(wp.w === 'stok' && wp.stok && !wp.hand && wp.lijst, ronde + ': weer met de stokken, zonder speer in de hand (' + wp.w + ', ' + wp.br + ')');
     else meld(wp.w === 'speer' && !wp.stok, ronde + ': weer met de speer (' + wp.w + ')');

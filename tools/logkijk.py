@@ -14,7 +14,7 @@ import argparse, csv, datetime, json, re, statistics as st
 from collections import Counter, defaultdict
 
 # wat je koopt, en de move of het effect waaraan je ziet dat je het gebruikt
-GEBRUIK = {'stootsterk': ['stoot'], 'stootbeide': ['stoot'], 'iluvatar': ['iluvatarKomt']}
+GEBRUIK = {'stootsterk': ['stoot'], 'stootbeide': ['stoot'], 'iluvatar': ['iluvatarKomt'], 'kalgroot': ['slok'], 'dauw': ['kalDauw', 'kalWater']}
 # alles wat een kit kan, om te zien wat iemand nooit gebruikt
 KAN = {'fakkel': ['tik', 'klap', 'spuwKlein', 'spuwGroot', 'vuursprong', 'rolVuur', 'slagVuur', 'stoot', 'stootVuur', 'slok', 'rol', 'drink'],
        'speer': ['steek', 'worp', 'zwaai', 'draaislag', 'stof', 'rol', 'drink'], 'stokken': ['stokslag', 'blok', 'grondklap', 'rol', 'drink']}
