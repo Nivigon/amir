@@ -65,7 +65,10 @@ kiest hij bijna nooit, hij vindt het te zwak.
 - De zwakte hoort te zijn dat je niet klem mag komen te zitten.
 - Dit kwam in plaats van de koperen fakkel die projectielen verbrandt: die zou al snel de standaardkeuze worden.
 
-## Op de lijst: vijanden van een rand slaan (gevraagd, nog niet bouwen)
+## Vijanden van een rand slaan (gebouwd voor de stad, 25-12-2026)
+
+Gebouwd: galerijen, daken en balkons in de stad, bandiet en schildbandiet, 0,5 schade en een kreet (`notities/combo.md`). Nog open: de wal van The Raid, rieten daken,
+en de kruisboogschutter en zweepman. Wat Tom vroeg:
 
 - **Mwenge**: stunt hij iemand die bij een rand staat, dan slaat hij hem eraf. Randen zijn een afgrond, een galerij, een rieten dak en alles
   wat verder een rand heeft; ook de wal bij de poort van The Raid (zo is het begrepen, Tom noemde "de top" en "de poort").

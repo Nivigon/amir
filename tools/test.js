@@ -19,10 +19,11 @@ const city = deel => T('city ' + deel, 'node tools/vuurcity_test.js @shots raid 
 const ONDERWERP = {
   basis: [T('levelcheck', 'python3 tools/levelcheck.py', { gb: 0.3, snel: true }), T('docscheck', 'python3 tools/docscheck.py', { gb: 0.3, snel: true })],
   torch: [...['gast', 'host'].flatMap(w => ['winkel', 'vuur', 'kit', 'soorten'].map(d => online(w + ' ' + d, '--vuur ' + w + ' --deel ' + d))), online('terug', '--terug --vuur gast'),
-          ...['kit', 'winkel', 'stoot', 'soorten', 'hoogte', 'rondes'].map(city), T('mwenge 13', 'node tools/vuurlevels_test.js @shots 13', { snel: true }), T('iluvatar', 'node tools/iluvatar_test.js', { snel: true }), T('trap', 'node tools/vuurcity_test.js @shots ishmul trap'), T('chaser lucht', 'node tools/chaser_lucht_test.js'),
+          ...['kit', 'winkel', 'stoot', 'soorten', 'hoogte', 'rondes'].map(city), T('mwenge 13', 'node tools/vuurlevels_test.js @shots 13', { snel: true }), T('iluvatar', 'node tools/iluvatar_test.js', { snel: true }), T('trap', 'node tools/vuurcity_test.js @shots ishmul trap'), T('chaser lucht', 'node tools/chaser_lucht_test.js'), T('randval', 'node tools/randval_test.js', { snel: true }),
           ...['gast', 'host'].map(w => online(w + ' trap', '--vuur ' + w + ' --deel trap')), T('vuurkit', 'node tools/vuurkit_test.js'), T('vuurreinier', 'node tools/vuurreinier_test.js'), T('vuurkooi', 'node tools/vuurkooi_test.js', { snel: true })],
   revive: [online('silver pride', '--zilverhart --stokken host'), T('silver pride solo', 'node tools/zilverhart_test.js @shots', { snel: true }), city('winkel')],
   winkel: [T('winkel solo', 'node tools/winkel_solo_test.js', { snel: true }), city('winkel')],
+  geluid: [T('volume', 'node tools/volume_test.js', { snel: true }), T('scenemuz', 'node tools/scenemuz_test.js'), T('wcmuz', 'node tools/wcmuz_test.js'), T('karavaan geluid', 'node tools/karavaan_geluid_test.js'), T('vuurgeluid', 'node tools/vuurgeluid_test.js')],
   maker: [T('maker', 'node tools/makertest.js', { snel: true })],
   rook: [1, 2, 3].map(i => T('rook ' + i, 'node tools/rooktest.js --deel ' + i + '/3', { max: 15 })),
 };

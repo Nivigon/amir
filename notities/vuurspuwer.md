@@ -296,6 +296,7 @@ losse lagen; de vlam op de fakkel is een lus uit Grok (`vfVlam`, zie De vlammen 
 - **Een set erbij**: recept in `bak.py`, draaien op de bronmap, klaar. Het spel gebruikt hem zodra hij in vuur.json staat (`vuurKan`).
 - **Geleend**: de versterkte klap gebruikt de doordraai (`slag2`). Geraakt worden heeft geen eigen houding, zoals bij de andere Amirs.
   Gebukt F is voor hem de staande slag 1 (niet onder een laag dak), en drinken doet hij stilstaand.
+- **Het amulet op zijn borst**: een plek per beeld uit `tools/vuuramir/amulet.py`, bijstellen met `AMU_VUUR`; zie `notities/amulet-dragen.md`. Na `bak.py` ook dat script draaien.
 - Bekijken: `node tools/vuuramir/kijk.js <map> [actie ...] [--rechts] [--film]`.
 
 ## De vlammen (`VF`, 23-12-2026)

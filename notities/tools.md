@@ -2,7 +2,7 @@
 
 ## De testronde: tools/test.js
 
-`node tools/test.js` toont de onderwerpen (`torch`, `revive`, `winkel`, `maker`, `rook`). `node tools/test.js torch` draait alles wat daarbij hoort, hooguit drie naast
+`node tools/test.js` toont de onderwerpen (`torch`, `revive`, `winkel`, `geluid`, `maker`, `rook`). `node tools/test.js torch` draait alles wat daarbij hoort, hooguit drie naast
 elkaar en binnen het vrije geheugen, met een regel per test en onderaan het overzicht. `levelcheck` en `docscheck` gaan altijd mee.
 
 - **Tijdens het bouwen** `--snel` (alleen de korte, solo) of `--alleen winkel` (op naam). **De volledige ronde een keer**, vlak voor de pull request, op de achtergrond.
@@ -348,9 +348,10 @@ Hij kijkt ook een ding in de code na: de laag van de vondsten. Staat er in de te
 niet in `NA_VONDSTEN` staat, dan is dat een FOUT: decor daar dekt een item op de grond af (`notities/tassen.md`).
 
 ## Het amulet om Amirs hals: tools/amulet_dragen_test.js
-`node tools/amulet_dragen_test.js [map] [frames,mkuki,stokken]` (zo'n 80 s, alles tegelijk): elk van de 665 frames uit het spel naast de
+`node tools/amulet_dragen_test.js [map] [frames,mkuki,stokken,vuur]` (zo'n 80 s, alles tegelijk): elk van de 665 frames uit het spel naast de
 proefpagina (0 px verschil), de gloed nooit over een arm of stok, elke outfit en winkelstok, en in de sandbox Equip, Take off, alle standen
-en bewegingen, versteend, de val en geen trage filters. Samen: `node tools/mptest.js --amuletdragen --stokken gast --spelers 2`.
+en bewegingen, versteend, de val en geen trage filters. Deel `vuur` is Torch: elk beeld met en zonder
+amulet, elke outfit en fakkel, `AMU_VUUR`, beide kanten op. Samen: `node tools/mptest.js --amuletdragen --stokken gast --spelers 2`, Torch met `--vuur gast --deel vuur`.
 Draai `mptest.js` niet naast twee andere proeven: dan komen plaatjes te laat binnen (504 uit `sw.js`) en is het potje zo voorbij.
 
 ## Past een item in de stijl: tools/stijlcheck.py

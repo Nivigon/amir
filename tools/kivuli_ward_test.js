@@ -43,6 +43,10 @@ const srv = http.createServer((q, r) => {
   await p.screenshot({ path: UIT + '/1_mantel.png' });
   const m = await p.evaluate(() => ({ naam: document.getElementById('kmnaam').textContent, niet: document.getElementById('kmniet').textContent, zeg: kiv.zeg, img: document.getElementById('kmgroot').naturalWidth }));
   meld(m.naam === 'Dormant Serpent Ward' && /Not enough gold/.test(m.niet) && m.img > 0 && /amulet/.test(m.zeg), 'de mantel: naam, plaatje, zijn zin, en met 100 goud te weinig (' + JSON.stringify(m) + ')');
+  const gl = await p.evaluate(() => { const uit = {}; for (const b of document.getElementById('kmhaken').children) uit[kiv.slots[+b.dataset.i]] = /77, 163, 255/.test(getComputedStyle(b.querySelector('img')).filter);
+    kivSel(kiv.slots.indexOf('kalebas')); uit.naam = document.getElementById('kmnaam').className; return uit; }); await wacht(500);
+  await p.screenshot({ path: UIT + '/1b_gloed.png' }); await p.evaluate(() => kivSel(kiv.slots.indexOf('ward_slang')));
+  meld(gl.ward_slang && !gl.kalebas && !gl.naam && Object.values(gl).filter(v => v === true).length === 1, 'alleen het amulet heeft de blauwe gloed van rare (' + JSON.stringify(gl) + ')');
   await p.evaluate(() => { wkkKoop(); }); await wacht(200);
   meld(await p.evaluate(() => !wardAlle().length && pvp.coop.goud === 100), 'met te weinig goud koop je niets');
   await p.evaluate(() => { pvp.coop.goud = 150; wkkKoop(); }); await wacht(500);

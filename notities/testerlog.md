@@ -9,11 +9,11 @@ zien welke abilities hij veel of niet gebruikt en waar, en welke kit beter is.
   `vuursprong` (de backjump), `stoot`, `stootVuur` (de stoot na de rol door vuur, telt ook als `stoot`), `rolVuur`, `slagVuur` (een
   versterkte tik of klap) en `slok`. De stokken en de speer stonden er al in (`tlogMoves`). `drink` is de kalebas met levens.
 - **`raakMet`, `killsMet`**: Torch was een bak `vuur`; nu `fakkel.tik`, `fakkel.klap`, `vuur.klein`, `vuur.groot`, `vuur.sprong`, `vuur.grond` en
-  `stoot` (alleen raak: een stoot doet geen schade). `vsMet` zet de bron (`vsBron`) om een treffer heen, `vsHit` en `vsMeld` geven hem
+  `stoot` (alleen raak: een stoot doet geen schade; `stoot.val` is de val van een galerij, `FC_VAL`). `vsMet` zet de bron (`vsBron`) om een treffer heen, `vsHit` en `vsMeld` geven hem
   door. Het branden op de grond telt alleen als kill, niet per tik. In Co-op stuurt de host bij zo'n kill de bron mee (`b` in `tk`).
 - **`effect`**: `kooiHeet`, zo vaak liet de kooiman zijn hete kooi los (bij de host). Van Ilúvatar torch (`ILUVATAR`): `iluvatarKomt` (een tijdelijk leven
-  verscheen), `iluvatarVerdiend` (de kills op tijd gehaald), `iluvatarLeven` (het gleed in een leeg vakje en werd een echt leven), `iluvatarOp` (een treffer at
-  het op terwijl de klok liep), `iluvatarOpVast` (na het verdienen, toen het met volle levens stond te wachten of nog gleed), `iluvatarUit` (de tijd om) en
+  verscheen), `iluvatarVerdiend` (de 5 kills zonder klap gehaald), `iluvatarLeven` (het gleed in een leeg vakje en werd een echt leven), `iluvatarOp` (een treffer at
+  het op voor het verdiend was), `iluvatarOpVast` (na het verdienen, toen het met volle levens stond te wachten of nog gleed), `iluvatarUit` (de ronde om) en
   `iluvatarKwijt` (doodgegaan of de fakkel verkocht). `iluvatarKomt` is dus samen `Verdiend`, `Op`, `Uit` en `Kwijt`, op een lopend leven na; `Kwijt`
   kan ook een verdiend leven zijn. `tools/logkijk.py` zet ze per kit op een regel.
 - **`fToets`** (alleen Torch): de laatste 40 tussentijden onder 250 ms tussen F loslaten en weer indrukken, in ms. Onder de 50 telt de druk niet (`VS.stuiter`).

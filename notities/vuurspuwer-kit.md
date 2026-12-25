@@ -329,35 +329,35 @@ ook van de andere kant. De stoot raakt na 0,3 s en is klaar na 0,9 s (Mwenge 12:
 
 - `iluvatar` in `MPC_WINKEL`, 40 goud, op het bordje Torch. Een fakkel tegelijk: hij en Heavy torch sluiten elkaar uit (`sluit`, zoals Lion Claw en Gold King sticks). Wisselen is
   de ene verkopen (16 goud) en de andere kopen. Schade, spuw en stoot zijn die van de gewone fakkel.
-- **Hoe het werkt**: 1 op 12 kills (tot en met 25-12-2026 was het 1 op 15) (knikkerzak) brengt een **tijdelijk leven**, een paars vakje naast de levensbalk. Haal 3 kills in 20 s en het is van jou: is er een leeg
-  vakje, dan glijdt het daarheen (0,9 s) en is het een gewoon leven. Vanaf ronde 6 zijn het er 4, vanaf ronde 11 5. Alleen voor jezelf.
-- **Bijstellen**: alle getallen staan in **`ILUVATAR`** (kop "Ilúvatar torch: levens winnen"): `kans`, `tijd`, `kills` (`begin`, `elke`, `erbij`, `max`), `vangt`, `glij` en het beeld.
+- **Hoe het werkt**: 1 op 12 kills (tot en met 25-12-2026 was het 1 op 15) (knikkerzak) brengt een **tijdelijk leven**, een paars vakje naast de levensbalk. Een klap eet het op, en aan het eind van de
+  ronde verdwijnt het (Tom, 25-12-2026; eerst een klok van 20 s). Haal eerst 5 kills zonder klap en het is van jou: is er een leeg
+  vakje, dan glijdt het daarheen (0,9 s) en is het een gewoon leven. Altijd 5, in elke ronde. Alleen voor jezelf.
+- **Bijstellen**: alle getallen staan in **`ILUVATAR`** (kop "Ilúvatar torch: levens winnen"): `kans`, `kills`, `vangt`, `glij` en het beeld.
   De tekst in de winkel leest ze daaruit. Alleen de prijs staat in `MPC_WINKEL`.
-- **De getallen komen uit een simulatie van de balans (25-12-2026) en zijn nog niet door Tom gespeeld.** Het eerste plan (1 op 10, 15 s, tot 7 kills) viel af: 7 kills in 15 s is niet
-  haalbaar. Draai eerst aan de kans: **te zwak: 1 op 12, te sterk: 1 op 20**.
+- De kans kwam uit een simulatie van de balans, met de oude klok erbij; de regel zonder klok is nog niet gemeten of door Tom gespeeld. Draai eerst aan de kans.
 
-**Van Tom**: de naam, de witte fakkel, levens winnen, het tijdelijke leven met een korte tijd en een aantal kills, alleen voor jezelf, en het paarse vakje naast de balk
+**Van Tom**: de naam, de witte fakkel, levens winnen, het tijdelijke leven dat een klap vangt, 5 kills zonder klap en weg aan het eind van de ronde, alleen voor jezelf, en het paarse vakje naast de balk
 dat naar het lege vakje glijdt. **Ingevuld door Claude, nog niet door Tom gespeeld**:
 
-- De getallen hierboven (uit de simulatie), en de prijs.
+- De kans hierboven, en de prijs.
 - Een treffer eet het paarse leven eerst op, hoe klein hij ook is. Kost hij meer dan een leven, dan gaat de rest van de echte levens af. Ook een val en de fosforslang, maar
   geen dodelijke val of ravijn. Vangt de Gris-gris de klap, dan blijft het staan.
-- Met volle levens blijft een verdiend leven paars naast de balk, zonder klok, tot er een heel vakje leeg is of een treffer het opeet. Het maximum gaat er nooit door omhoog.
+- Met volle levens blijft een verdiend leven paars naast de balk, ook na de ronde, tot er een heel vakje leeg is of een treffer het opeet. Het maximum gaat er nooit door omhoog.
   Een half leeg vakje telt niet als leeg: anders ging er een half leven verloren.
-- Zolang er een paars leven is trekt een kill geen knikker. De kill die het brengt telt zelf niet mee, en het aantal ligt vast op het moment dat het verschijnt.
+- Zolang er een paars leven is trekt een kill geen knikker. De kill die het brengt telt zelf niet mee.
 - Tot het binnen is blijft het paars: een treffer tijdens het glijden eet het nog op, en teamgenoten zien het leven er pas daarna bij.
-- De klok staat stil tussen de rondes, in de winkel, in de pauzes van de arena, bij de karavaan voor hij rijdt, en als er niets leeft om te doden.
+- Het eind van de ronde (`ilvRondeUit`) is de pauze, de winkel of een nieuw rondenummer. De pauzes binnen een ronde (de arena, de karavaan) tellen niet.
 - Doodgaan of de fakkel verkopen: weg (terugkopen in hetzelfde bezoek kan). Een nieuw potje en een nieuw level van een episode beginnen leeg. Een refresh in Co-op houdt het.
 - Teamgenoten zien de witte fakkel, maar niet het paarse vakje.
 - **Wat telt**: elke kill die de log aan Torch toeschrijft: `fakkel.*`, `vuur.*` en `stoot`. Geen items, vallen of keien.
 
-**In de code**: `ilv` is de stand (`klok`, `vast` of `glij`), `ilvAan` of je hem hebt. `ilvKill` hangt in `tlogKill` (solo en de host) en `tlogKillGast` (een gast, op `tk`);
+**In de code**: `ilv` is de stand (`los`, `vast` of `glij`), `ilvAan` of je hem hebt. `ilvKill` hangt in `tlogKill` (solo en de host) en `tlogKillGast` (een gast, op `tk`);
 `ilvVang` in `hurtPlayer`, de val en `fosforBijt`; `ilvStap` in `vsStap`; `ilvTeken` in `amirHpBalk`. Er gaat niets nieuws over de lijn behalve `|w` achter `_vaNaam` (`vaFakkelNu`,
 `VA.wit`). In de sandbox de knop **Ilúvatar** (`sbVuurIlu`): 1 op 3 (`kansSandbox`), je levensbalk staat aan en treffers tellen, maar het laatste leven raak je niet kwijt.
 
 Het winkelplaatje: `node tools/iluvatar_icoon.js`. Proef: `node tools/iluvatar_test.js`, en in Co-op `mptest.js --vuur host,gast --spelers 2 --deel winkel`.
 
-**Te voelen**: komt het vaak genoeg, is 20 s te halen in een rustige ronde, en lees je klok en streepjes tijdens het slaan.
+**Te voelen**: komt het vaak genoeg, zijn 5 kills zonder klap te halen voor de ronde om is, en lees je de streepjes tijdens het slaan.
 
 ## Voorstel: upgrades en wapens (nog niet gebouwd)
 
