@@ -382,6 +382,9 @@ vol doek, het geheugen van zijn doeken, en geen hapering bij de Blast, ook niet 
 
 `node tools/chaser_lucht_test.js` duwt en verdooft de chaser midden in zijn galerijsprong en klimsprong (de schouderstoot van Torch met de echte toetsen, daarna in
 vaste stapjes de stoot, de duw en het mes op tien momenten): hij moet altijd neerkomen op zijn plek en te doden zijn. Standaard op Ishmul met Amir op de brug, `--kaart dye` voor The Dye Yard. `--html bestand` speelt een andere `index.html`, om een oude versie na te spelen; `--shots map`.
+`node tools/iluvatar_test.js` (anderhalve minuut op een vrije machine) gaat elke regel van Ilúvatar torch na, met echte kills: de winkel, de knikkerzak, de kills per ronde, wat telt, de klok en
+wanneer hij stilstaat, treffers, het glijden, volle levens, doodgaan, een nieuw potje, de balk die blijft staan, en de sandboxknop. `--deel regels`, `beeld` of `sandbox`; `--shots map`
+maakt afdrukken op dubbele scherpte. Co-op: `mptest.js --vuur host,gast --spelers 2 --deel winkel`.
 
 `python3 tools/logkijk.py log.csv` vergelijkt de kits uit de tester-log: zie `notities/testerlog.md`.
 
