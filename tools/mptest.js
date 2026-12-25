@@ -689,8 +689,7 @@ async function kooiProef(R){
     meld(heel === !pierc, '  de kooi valt ' + (pierc ? 'gedeukt (de schildbreker van de gast)' : 'heel') + ' (heel: ' + heel + ')');
     meld(await tot(G.page, () => kooiWrakken.length > 0, null, 3000), '  de gast ziet het wrak vallen');
     meld(await tot(G.page, id => { const k = kooimannen.find(k => k.mpId === id); return k && k.state === 'vterug'; }, id, 3000), '  de gast ziet hem achteruit lopen (vterug)');
-    await wacht(4500);
-    meld(await G.page.evaluate(() => kooiWrakken.length === 0), '  het wrak vervaagt bij de gast');
+    meld(await tot(G.page, () => kooiWrakken.length === 0, null, 12000), '  het wrak vervaagt bij de gast');
   }
   // 3. de Shield Piercer van de gast op de kooi terwijl hij duwt (gedekt): via kooiBreek naar de host
   id = await zet();
