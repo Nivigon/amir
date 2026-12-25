@@ -169,6 +169,8 @@ snelle slagen en de grondklap van de stokken, en de worp en Full Circle van de s
 bij te vullen.
 
 ### Het vuur op een trap (`vsTrapH`, `vsTredeRand`, `vsKoolVak`, `vsKoolBij`, 25-12-2026)
+- **De rol op een trap** komt 0,6 tot 1 Amir minder ver dan `vsRolVer` zegt: hij is sneller dan `OPSTAP.v` een trede op glijdt, en `blockByPlatforms` houdt hem dan even
+  tegen. Dat geldt voor elke rol, ook zonder vuur. De versterking krijgt hij wel. Gemeten op 25-12-2026, niet veranderd.
 
 Tom: op de opstapjes van Ishmul viel het vuur van de backjump maar op een trede. `vsKoolZet` vergeleek elke plek met de hoogte waar
 Amir stond en stopte bij meer dan 30 verschil, en wat wel op de trede ernaast viel hing op de oude hoogte. Nu:
