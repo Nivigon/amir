@@ -2956,6 +2956,7 @@
         <button id="sbkooiduel">Duel uit</button>
         <button id="sbkooistamp">Stamp + vogel</button>
         <button data-spawn="kooiman_kapot" title="de standaard-kooiman: zijn kooi breekt, door hem heen rollen kan niet">Kooi breekt (standaard)</button>
+        <button id="sbkooiheet" class="on" title="Staat hij in het vuur van de vuurspuwer (Vuurkit), dan wordt zijn kooi heet: hij laat hem even los, zodat je erlangs kunt rollen, en pakt hem daarna weer op">Hete kooi: aan</button>
         <span class="hint">een gebukte man die een zware kooi meesleept: traag op je af, en binnen bereik ramt hij de kooi neer op de grond voor hem (lange telegraaf, dan de klap). Gepantserd tijdens slepen en smash (je speer ketst af); alleen in het herstel na de klap ligt hij open. Vier rake klappen dan. Vogel aan: zodra hij volledig in beeld staat schiet er een vogel uit de kooi die boven je patrouilleert, even stilhangt en dan op je af duikt (puur ontwijken). Duel aan: de geensceneerde variant (een rake treffer is dodelijk). Hij opent met een stamp: zodra hij volledig in beeld is bevriest meteen alles (ook Amir) en loopt de hele stamp tijdens die freeze, het luikje van de kooi klapt open en de vogel vliegt eruit; daarna houdt hij afstand (altijd in beeld), volgt alleen als je wegloopt, en slaat op een vaste cadans. Elke slag stuurt een trilling die je terugzet, in de lucht net zo goed als op de grond. Tussen zijn eerste en tweede slag ligt hij heel even open voor een worp (gooi je er buiten, dan slaat hij je speer razendsnel de grond in); van dichtbij pas na zijn tweede slag, want hij slaat zijn eerste twee snel achter elkaar en pas in de langere rust daarna kom je bij hem (te laat = weer twee slagen, met knockback, en een treffer als je te dichtbij staat). De vogel is eenmalig: hij duikt net na dat eerste worp-raam en is daarna dood</span>
       </div>
       <div class="row">
@@ -6124,7 +6125,7 @@ const STOF_SOORTEN = [
     start: s => zwmSet(s, 'loop') },
   { soort: 'kooiman', lijst: () => kooimannen, kijk: s => s.face, hoogte: stofOpHoogte, hoofd: 0.8, kreet: 'man', toon: 0.82,
     mag: s => !s.vrij && s.state !== 'dood' && s.state !== 'weg' &&
-              (s.kooiWeg || ((s.state === 'drag' || s.state === 'duw') && !(s.duel && !s.vogelGedaan))),   // zonder kooi altijd (KOOI_BANG)
+              (s.kooiWeg || s.kooiLos || ((s.state === 'drag' || s.state === 'duw') && !(s.duel && !s.vogelGedaan))),   // zonder kooi altijd (KOOI_BANG)
     start: s => { if (s.kapot && !s.kooiWeg) kooiValBlind(s); else if (s.kooiWeg) kooiSet(s, 'vloop'); else if (s.state !== 'drag') kooiSet(s, 'drag'); } },
   { soort: 'slang', lijst: () => snakes, kijk: s => -s.side, hoogte: stofOpHoogte, hoofd: 0.15, kreet: 'sis',
     mag: s => s.state === 'walk' || s.state === 'wait' || s.state === 'patrouille',
@@ -29216,7 +29217,7 @@ function vsEenBlast(){
 // Mwenge 10: de kleine spuw (een punt, de voorste) of de grote (twee, iedereen in de straal). Na de rol door vuur is de grote er voor een punt
 function vsPuntBlast(L){
   const emp = vsGloed > 0, groot = emp || L.groot && vsHeeft(2), P = VS.punten;
-  vsNeem(groot && !emp ? 2 : 1); vsGloed = vsGloedWil = 0; atkCooldown = 0;
+  vsNeem(groot && !emp ? 2 : 1); vsGloed = vsGloedWil = 0; atkCooldown = 0; tlogMove(groot ? 'spuwGroot' : 'spuwKlein');
   vsBlast = { t: 0, B: groot ? P.grote : P.klein, kant: facing === 1 ? 1 : -1, geraakt: new Set(), klank: false };
 }
 // F die in de rol is ingedrukt: staat hij weer, dan stoot hij (omlaag en een kant op), ademt hij in (F nog vast) of slaat hij (F alweer los)
@@ -29253,7 +29254,7 @@ function vsStootMag(){ return vsRitme() && !!vsVeld().stoot && vuurAan() && vuur
 function vsStootKan(){ return vsStootMag() && !!(keys['ArrowDown'] || keys['s'] || keys['S']) && vsKant() !== 0 && onGround && !jump && atkFrame < 0 && zweefDakBoven(40) - ph >= CHAR_H; }
 function vsStootStart(naar){                       // naar: de andere schouder, al klaargezet (Mwenge 11)
   const kant = naar || vsKant() || (facing === 1 ? 1 : -1); facing = kant; vsLaad = null; vsStilT = 0; atkCooldown = 0;
-  vsStoot = { t: 0, kant, raak: false, emp: vsPunten() && vsGloed > 0, duw: vsDuw() || vsBashUp('sterk') }; vsStootBetaal(vsStoot); if (vsStoot.emp) vsGloed = 0;   // emp: Mwenge 10, na de rol door vuur
+  vsStoot = { t: 0, kant, raak: false, emp: vsPunten() && vsGloed > 0, duw: vsDuw() || vsBashUp('sterk') }; vsStootBetaal(vsStoot); tlogMove('stoot'); if (vsStoot.emp){ vsGloed = 0; tlogMove('stootVuur'); }   // emp: Mwenge 10, na de rol door vuur
 }
 // ---- Mwenge 12: Mega scorched, Momentum en de schouderduw (VS.mega, VS.vaart, VS.duw) ----
 // Elk een eigen veld in level.vuur (mega, vaart, duw) en een eigen schakelaar: bij Play en na opnieuw (Shift+O, duoKeuze.vuurMega, vuurVaart en vuurDuw, standaard aan),
@@ -29575,12 +29576,14 @@ function vsVijanden(){ return islotVijanden().filter(([k, o]) => k !== 'jasusis'
 // een treffer van het vuur: de gewone hit-functie van zijn soort met vsSchade als schade. Het vuur gaat door de dekking
 // van een bandiet en langs kooi en zweep; alleen het schild van de schildbandiet houdt het tegen
 // de schildbandiet als bij een pijl: een steek zou de executie kunnen starten
-function vsHit(k, o){ if (mpCoopAan()) mpcTrefStempel(o, mpcWissel ? mpcWissel.p : vsVan != null ? vsVan : pvp.mij); if (k === 'schildmannen') hitSchildman(o, 'pijl', Math.sign(o.x - playerX()) || 1); else islotRaak(k, o, 'vuur'); }
+function vsHit(k, o){ if (mpCoopAan()) mpcTrefStempel(o, mpcWissel ? mpcWissel.p : vsVan != null ? vsVan : pvp.mij); if (k === 'schildmannen'){ const via = tlogVia; tlogVia = vsBron; try { hitSchildman(o, 'pijl', Math.sign(o.x - playerX()) || 1); } finally { tlogVia = via; } } else islotRaak(k, o, vsBron); }
 // ---- het vuur in Co-op ----
 // De host beslist wat een treffer doet. Een klap, een spuw of een stoot van een gast gaat als 'mh' met f 'vuur' naar hem toe
 // (vsMeld) en loopt daar door dezelfde vsTref, met de stand van die gast in de globalen (mpcTrefferVanGast). De verkoolde grond
 // staat bij iedereen (vsKoolVan), maar alleen de host laat hem branden en vertragen; vuur.van zegt van wie hij is (leeg: van mij).
 // Zijn beeld, zijn vlam en zijn spuw komen uit zijn stand (pvpVang, vsAnderStap). Zie "In Co-op" in notities/vuurspuwer.md.
+let vsBron = 'vuur';                               // de tester-logging: waarmee deze treffer valt (fakkel.tik, fakkel.klap, vuur.klein, vuur.groot, vuur.sprong, vuur.grond), voor raakMet en killsMet
+function vsMet(bron, doe){ const oud = vsBron; vsBron = bron; try { return doe(); } finally { vsBron = oud; } }
 let vsVan = null;                                  // tijdens een tik van het vuur van een gast: zijn slot, voor de kill (vsHit)
 function vsNamens(van, doe){                       // bij de host: een kill door het vuur van gast van staat op zijn naam
   if (van == null || !mpCoopAan() || van === pvp.mij) return doe();
@@ -29592,7 +29595,7 @@ function vsNamens(van, doe){                       // bij de host: een kill door
 // Geeft true als hij leven verloor, false als niet, en null als de klap op zijn dekking bleef
 function vsTref(k, o, q){
   if (mpcGast()) return vsMeld(k, o, q);
-  if (q.st){ vsStootStun(k, o, q.kt, q.kn, q.du, q.wk, q.ch); if (q.br) vsBrandNa(k, o, q.br); return true; }
+  if (q.st){ if (stokHoutGast == null && tlog.potje) tlog.potje.raak.stoot = (tlog.potje.raak.stoot || 0) + 1; vsStootStun(k, o, q.kt, q.kn, q.du, q.wk, q.ch); if (q.br) vsBrandNa(k, o, q.br); return true; }
   const hp0 = o.hp, sch0 = o.schild;
   if (q.pt && k === 'schildmannen'){ vsKlapSchild(o, q); if (o.schild === sch0 && mpcLeeft(o)) return null; }
   else vsRaak(k, o, q.s, q.kt, q.kn, q.dr);
@@ -29605,7 +29608,7 @@ function vsMeld(k, o, q){
   if (o.mpId == null) return null;
   const schild = k === 'schildmannen' && o.schild > 0, via = tlogVia;
   if (!q.st){ if (k === 'schildmannen') schbRaakLokaal(o); else pvpRaakLokaal(o); islotKleiRaak(); }
-  tlogVia = 'vuur'; try { tlogRaak(o); } finally { tlogVia = via; }
+  tlogVia = q.st ? 'stoot' : vsBron; try { tlogRaak(o); } finally { tlogVia = via; }
   if (q.st) q = { ...q, nx: q.nx === undefined ? undefined : Math.round(q.nx), ch: vsCharges() ? 1 : 0 };
   pvpZendAan(0, { t: 'mh', a: k, id: o.mpId, f: 'vuur', sf: -1, x2: islotDubbelNu() ? 1 : undefined, q });
   return !schild;
@@ -29683,7 +29686,7 @@ function vsBrandStap(dt){
     const sch = b.vuur && b.vuur.schade || B.schade;   // mega verkoolde grond (Mwenge 12) brandt harder
     // een tik die hem niet doodt gaat alleen van zijn levens af: de hit-functie zou hem elke tik stilzetten
     if (o.hp > sch){ o.hp -= sch; o.flash = Math.max(o.flash || 0, 0.12); }
-    else { const oud = gifTikNu; o.inv = 0; vsSchade = 1; gifTikNu = true; try { vsNamens(b.van, () => vsHit(b.k, o)); } finally { vsSchade = null; gifTikNu = oud; } }
+    else { const oud = gifTikNu; o.inv = 0; vsSchade = 1; gifTikNu = true; try { vsMet('vuur.grond', () => vsNamens(b.van, () => vsHit(b.k, o))); } finally { vsSchade = null; gifTikNu = oud; } }
     if (b.n <= 0 || !mpcLeeft(o)) vsBrandt.splice(i, 1);
   }
 }
@@ -29699,7 +29702,7 @@ function vsKegel(q, front, B, laag){
     if (een) q.stop = vsBlastVer(q);
     q.geraakt.add(o); if (q.gloed) rolKoel = 0;    // raak in vlam: meteen weer rollen, dwars door hem heen
     const dicht = d < D.dicht;
-    vsTref(k, o, { s: B.schade * (B.vlak ? 1 : dicht ? D.dichtK : d > B.ver * D.punt ? D.puntK : 1), kt: q.kant, kn: B.knock * (dicht ? 0.7 : 1), ru: B.rust });   // ru: hij wankelt (Mwenge 7)
+    vsMet(q !== vsBlast ? 'vuur.sprong' : B.groot || B === VS.blast.vol ? 'vuur.groot' : 'vuur.klein', () => vsTref(k, o, { s: B.schade * (B.vlak ? 1 : dicht ? D.dichtK : d > B.ver * D.punt ? D.puntK : 1), kt: q.kant, kn: B.knock * (dicht ? 0.7 : 1), ru: B.rust }));   // ru: hij wankelt (Mwenge 7)
     // de Blast uit de rol (Mwenge 4): hij blijft 2 s zichtbaar branden zonder schade, zodat je door hem heen kunt rollen en weer vlam vat
     if (q.gloed && !VS.brand.na && mpcLeeft(o) && !vsBrandt.some(b => b.o === o)) vsBrandt.push({ k, o, n: 1, klok: 99, over: true, in: vsKlok + 2 });
     hitstop = Math.max(hitstop, 0.05); shake = Math.max(shake, 0.16);
@@ -29771,7 +29774,7 @@ function vsBackjump(){
   const kost = vsPunten() ? VS.punten.sprong : S.kost;
   if (!vsHeeft(kost)){ vsLeeg(); return; }
   const groot = vsEen() && vsVol, mega = vsMega() && vsGloed > 0;   // Mwenge 12: met de versterking van de rol klaar legt hij mega verkoolde grond, en die versterking is op
-  vsNeem(kost); vsDrinkT = 0; vsLaad = null; if (mega) vsGloed = vsGloedWil = 0;
+  tlogMove('vuursprong'); vsNeem(kost); vsDrinkT = 0; vsLaad = null; if (mega) vsGloed = vsGloedWil = 0;
   const kant = facing === 1 ? 1 : -1, x = playerX() + kant * S.muur * islotA(), h = vloerBij(playerX(), ph);
   if (jump) jump.phase = 'air'; else jump = { phase: 'air', t: 0 };
   pvh = Math.max(pvh, S.op * jumpV()); coyote = 0; fell = false;
@@ -29831,7 +29834,7 @@ function vsKoolStap(dt){
     if (p.t < 0) continue;
     const uit = Math.min(1, (p.duur - p.t) / 0.8);
     if (!vfKan('grond') && Math.random() < dt * (p.t < 0.5 ? 30 : 7) * uit) vsVlam(p.x + (Math.random() * 2 - 1) * p.R, p.h + 3, 0, (60 + Math.random() * 110) * (p.vuur.mega ? 1.5 : 1), ((p.t < 0.5 ? 17 : 8) + Math.random() * 8) * (p.vuur.mega ? 1.4 : 1), 0.24 + Math.random() * 0.2);
-    for (const [k, o] of vsVijanden()) if (vsPlasOp(p, o)) vsBrand(k, o, false, p.vuur);   // wie erin loopt brandt, en vsPlasTraagK maakt hem trager
+    for (const [k, o] of vsVijanden()) if (vsPlasOp(p, o)) { vsBrand(k, o, false, p.vuur); if (k === 'kooimannen'){ o._vuurIn = vsKlok; o._vuurVan = p.vuur; } }   // (de kooiman: zijn kooi wordt heet, KOOI_HEET) wie erin loopt brandt, en vsPlasTraagK maakt hem trager
   }
 }
 function vsKoolTeken(cx, scale, groundY){
@@ -29893,6 +29896,7 @@ function vsKlapDraai(b, kant){ if (!kant || kant === b.kant) return; b.kant = fa
 function vsKlapStart(soort, wil){                  // wil: de kant die hij op moest toen de speler de volgende slag indrukte
   const kant = vsKant() || wil; if (kant) facing = kant;
   atkFrame = -1; atkStok = null; atkCooldown = 0; vsLaad = null; vsDrinkT = vsStilT = 0;
+  tlogMove(vsRitme() ? vsKlok < vsTikT ? 'klap' : 'tik' : 'fakkelslag');
   vsKlap = { t: 0, K: VS.klap[soort], kant: facing === 1 ? 1 : -1, geraakt: new Set(), klank: false, weer: false, slag: vsRitme() ? vsKlok < vsTikT ? 2 : 1 : vaVolg() };   // slag: 1, of 2 (de doordraai) als dit de tweede klap is
   if (vsRitme() && soort === 'zwaar'){ const n = vsKlap.slag === 2 ? 'klap' : 'tik'; vsKlap.K = { ...VS.klap.zwaar, ...VS.ritme[n], ...(vsPunten() ? VS.punten[n] : null) }; vsTikT = 0; if (vsPunten()){ if (vsZwaar()) vsKlap.K.schade = VS.punten.zwaar[n]; if (n === 'tik') vsTikO = null; vsKlapEmp(vsKlap, n); vsVaartSlag(vsKlap, n); if (vsKlap.K.haal) vsKlank(...vsKlap.K.haal); } }
 }
@@ -29901,7 +29905,7 @@ function vsKlapEmp(b, n){
   if (vsGloed > 0){ vsGloed = 0; vsEmp = 2; }
   else if (vsEmp === 1 && n === 'tik') vsEmp = 0;  // te lang gewacht met de tweede
   if (vsEmp <= 0) return;
-  const E = VS.punten.erbij; vsEmp--; b.emp = true;
+  const E = VS.punten.erbij; vsEmp--; b.emp = true; tlogMove('slagVuur');
   b.K.schade += E[n]; if (n === 'klap'){ b.K.naastSchade += E.naast; b.K.vlam = true; }
 }
 // de tijdlijn van een slag (K.tijd, paren [echt, beeld]): van echte seconden naar de tijd in de beelden, en andersom
@@ -29937,9 +29941,9 @@ function vsKlapStap(dt){
       const d = (vsLijfX(o) - x) * b.kant / A, Q = vsIsReinier(o) ? VS.reinier : null;   // Reinier: tot de rand van zijn lijf, en de klap raakt hem ook achter Amir
       if (d > K.ver + (Q ? Q.half : 0) || d < -K.achter - 0.15 - (Q ? Q.half + (b.slag === 2 ? Q.achter : 0) : 0) || !vsKlapHoogte(k, o)) continue;
       const naast = R && b.geraakt.size > 0; b.geraakt.add(o); if (b.slag === 1) vsTikO = o;
-      const raak = vsTref(k, o, { s: R ? naast ? K.naastSchade : K.schade : vsEen() && !K.vuur ? VS.een.klap : K.schade, kt: d < 0 ? -b.kant : b.kant,
+      const raak = vsMet(K.vuur ? 'vuur.rondom' : b.slag === 1 ? 'fakkel.tik' : 'fakkel.klap', () => vsTref(k, o, { s: R ? naast ? K.naastSchade : K.schade : vsEen() && !K.vuur ? VS.een.klap : K.schade, kt: d < 0 ? -b.kant : b.kant,
         kn: R ? naast ? K.naastDuw : K.knock : een ? VS.een.duw : K.knock, dr: !K.vuur, ru: K.rust,   // ru: hij wankelt even, tijd om te spuwen of te drinken
-        ko: K.kooi && !naast ? K.kooi : 0, pt: vsPunten(), dub: !!K.dubbel && !naast, tik: b.slag === 1 });
+        ko: K.kooi && !naast ? K.kooi : 0, pt: vsPunten(), dub: !!K.dubbel && !naast, tik: b.slag === 1 }));
       if (raak === null) continue;
       if (!naast && vsPunten()) vsVaartRaak(b);     // Mwenge 12: Momentum, de tik en de klap als paar
       if (b.slag === 2 && !b.momentum && vsUp('momentum')){ b.momentum = true; vsStootLaad(VS.schouders.momentum); }   // Momentum: een keer per klap
@@ -30035,7 +30039,7 @@ function vsDrinkStap(dt){
     if (vsDrinkT > 0){
       vsDrinkT += dt;
       if (vsSlokN < 2 && vsDrinkT >= VG.k.slok.eerst + vsSlokN * 0.32){ vsSlokN++; vgSpeel('slok'); }
-      if (vsDrinkT >= VS.een.drink){ vsDrinkT = 0; if (vsPunten()) vsLaadBij(VS.punten.slok); else vsVol = true; vsVulT = 0.5; if (vsRitme()) vsDrinkKoel = vsDrinkRust(); }   // pas als de slok binnen is
+      if (vsDrinkT >= VS.een.drink){ vsDrinkT = 0; tlogMove('slok'); if (vsPunten()) vsLaadBij(VS.punten.slok); else vsVol = true; vsVulT = 0.5; if (vsRitme()) vsDrinkKoel = vsDrinkRust(); }   // pas als de slok binnen is
     }
     return;
   }
@@ -30147,7 +30151,7 @@ function vsGloedStap(dt){
   const G = VS.gloed, x = playerX();
   if (vsPunten()){                                 // Mwenge 10: alleen je eigen vuur, en elk vuur een keer
     if (rol){ const p = vsKool.find(p => p.vuur.van === undefined && p.t >= 0 && !p.vuur.op && Math.abs(p.x - x) < p.R && Math.abs(p.h - ph) < CHAR_H * 0.35);
-      if (p){ p.vuur.op = true; vsGloed = VS.geladen; vsTikT = vsEmp = 0;
+      if (p){ p.vuur.op = true; tlogMove('rolVuur'); vsGloed = VS.geladen; vsTikT = vsEmp = 0;
         for (let i = 0; i < 16; i++){ const a = Math.random() * 6.28; vsVlam(x, ph + 0.35 * CHAR_H, Math.cos(a) * 420, Math.sin(a) * 420, 16 + Math.random() * 16, 0.25 + Math.random() * 0.2, 4); }
         vsKlank(0.4, 1900, 0.45); shake = Math.max(shake, 0.16); } }
   }
@@ -71221,7 +71225,8 @@ function kooiKooiVak(s, bodyX, voeten, kS, altijd){
 function kooiWrakLos(s, heel, naar){
   const kS = kooiScale();
   const voor = s.state === 'duw' ? 343 : 230;             // waar de kooi staat: voor hem (duwen), of neergeslagen voor hem (slag, herstel)
-  s.kooiWrak = { x: s.x + naar * voor * kS, base: s.base || 0, face: naar, heel: !!heel };   // gaat mee over de lijn: de gast laat het wrak ook vallen (kooiWrakGast)
+  const L = s.kooiLos; if (L){ naar = L.face; s.kooiLos = null; s.heet = 0; }   // hij had hem al losgelaten (KOOI_HEET): dan valt hij om waar hij staat
+  s.kooiWrak = { x: L ? L.x : s.x + naar * voor * kS, base: L ? L.base : s.base || 0, face: naar, heel: !!heel };   // gaat mee over de lijn: de gast laat het wrak ook vallen (kooiWrakGast)
   kooiWrakken.push(Object.assign({ t: 0 }, s.kooiWrak)); s._wrak = true;
   s.kooiWeg = true; s.snel = false; s.rolRaak = false;
   s.eersteFluit = false; s.mijnBan = s.mijnBan || [];
@@ -71244,7 +71249,7 @@ function kooiBreek(s, heel){
 // wachten. De tel (s.deuk) blijft staan. Alleen de speer: de stokken ketsen af zoals altijd, en een mes telt niet. Elke
 // treffer klinkt zwaarder en schudt de kooi harder. In Co-op telt de host, voor het hele team samen (mpcKooiDeukVanGast).
 const KOOI_DEUK = { n: 3, schudT: 0.35, schud: 9, hz: 11, vol: 0.4 };   // schud: canvas-px per treffer; vol: de grondklap erbij, per treffer
-function kooiDeukKan(s){ return s.kapot && !s.kooiWeg && s.state !== 'dood' && !(s.inv > 0) && !stokAan() && !atkMes; }
+function kooiDeukKan(s){ return s.kapot && !s.kooiWeg && !s.kooiLos && s.state !== 'dood' && !(s.inv > 0) && !stokAan() && !atkMes; }
 function kooiDeuk(s){
   if (!kooiDeukKan(s)) return;
   const nr = Math.min(KOOI_DEUK.n, (s.deuk || 0) + 1);
@@ -71360,7 +71365,7 @@ function kooiKapotZet(k){
 }
 // welke set hij nu echt speelt: de dood zonder kooi heet in de staat gewoon 'dood' (zodat de rest van het spel hem als
 // dood ziet), maar speelt dood_bang
-function kooiSetNaam(s){ return s.state === 'dood' && s.kooiWeg ? 'dood_bang' : s.state; }
+function kooiSetNaam(s){ return s.state === 'dood' && (s.kooiWeg || s.kooiLos) ? 'dood_bang' : s.state; }
 // de kooiman zonder kooi: achteruit naar de rand van het beeld, daar een keer fluiten (een bandiet erbij), dan in de
 // vechthouding wachten en om de zoveel seconden opnieuw fluiten. Loopt Amir weg, dan komt hij naar voren tot hij weer in
 // beeld staat (zo roept hij nooit buiten beeld); komt Amir te dichtbij, dan schuifelt hij achteruit.
@@ -71465,9 +71470,77 @@ const KOOI_ROEPLIJN = [
   { tekst: 'Weak boy!',    snd: () => kooiRoepSnd[1] },
   { tekst: 'Down you go, Amir!', snd: () => kooiRoepSnd[0] },
 ];
+// ---- de hete kooi: in het vuur van de vuurspuwer laat hij zijn kooi even los (KOOI_HEET) ----
+// Tom, 25-12-2026: een uitweg, geen kill. Staat de kooiman KOOI_HEET.na seconden in verkoolde grond, dan gloeit zijn kooi
+// op (s.heet, 0 tot 1) en laat hij hem los. De kooi blijft rechtop staan (s.kooiLos), hij doet een stap terug, en zolang rol
+// en loop je er gewoon langs. Na los seconden pakt hij hem weer op en duwt hij verder. Een keer per vuur (vuur: het object
+// van de backjump), zodat hij in een lang vuur een dreiging blijft. Zonder kooi is hij open: een treffer kost hem dan zijn
+// kooi, zoals in zijn herstel (hitKooiman). Alleen met de kit van Mwenge 13 (Survival, Co-op), in de sandbox de knop Hete kooi.
+// Bij de host en solo; een gast krijgt heet en kooiLos met de stand mee.
+const KOOI_HEET = { na: 0.8, koel: 0.6, los: 2.2, stap: 80, tempo: 1.6, rust: 0.6, plek: { duw: 343, slag: 230 },
+                    kleur: ['#ff9d3c', '#d8320e'], dek: 0.78 };   // koel: zo snel dooft de gloed; stap: canvas-px terug; tempo: zijn pas; rust: na het oppakken slaat hij zo lang niet; plek: waar de kooi voor hem staat
+let sbKooiHeet = true, kooiHeetImg = null;
+function kooiHeetAan(){ return sandbox ? sbKooiHeet : !(level && level.vuur && !level.vuur.bash); }
+function kooiHeetStap(s, dt){                             // de echte tijd, dus voor de vertraging van het vuur zelf (updateKooimannen)
+  if (!s.kapot || s.kooiWeg || s.state === 'dood') return;
+  if (s.kooiLos){ s._losT -= dt; s.heet = Math.max(0, Math.min(1, s._losT / KOOI_HEET.los)); return; }
+  const erin = kooiHeetAan() && s._vuurIn != null && Math.abs(vsKlok - s._vuurIn) < 0.15 && s._heetVuur !== s._vuurVan && s.state !== 'drag' && !s.vrij && !s.hang;
+  if (!erin && !s.heet) return;
+  s.heet = Math.max(0, Math.min(1, (s.heet || 0) + (erin ? dt / KOOI_HEET.na : -dt / KOOI_HEET.koel)));
+  // in zijn slag alleen zolang de kooi de grond nog niet raakt; daarna ligt hij al open, en laat hij los zodra hij weer duwt
+  if (erin && s.heet >= 1 && (s.state === 'duw' || s.state === 'smash' && s.frame < KOOI.impact)) kooiLaatLos(s);
+}
+function kooiLaatLos(s){
+  s._heetVuur = s._vuurVan; s._losT = KOOI_HEET.los;
+  s.kooiLos = { x: s.x + s.face * KOOI_HEET.plek[s.state === 'duw' ? 'duw' : 'slag'] * kooiScale(), base: s.base || 0, face: s.face };
+  s.snel = false; kooiSet(s, 'vterug'); kooiLosKlank(s);
+  tlogEffect('kooiHeet');                                 // de tester-logging (TLOG)
+}
+function kooiLosKlank(s){
+  s._losKl = true; kooiGrondGeluid(s.kooiLos.x, 0.5); kooiPijn(); vsKlank(0.22, 3800, 0.5);   // de kooi op de grond, zijn kreet en het sissen
+  puffWorld(s.kooiLos.x, 6, 0, 0.8, s.kooiLos.base);
+}
+// een stap naar doel in de vechthouding, met zijn gezicht naar Amir; true als hij er is of niet verder kan
+function kooiLosLoop(s, doel, dt, plats, cliff){
+  const d = doel - s.x, dir = Math.sign(d); if (Math.abs(d) < 3) return true;
+  const set = dir === s.face ? 'vloop' : 'vterug'; if (s.state !== set) kooiSet(s, set);
+  kooiAnim(s, dt * KOOI_HEET.tempo);
+  const v = KOOI_BANG.vstap * KOOI_BANG.fps.vloop * kooiScale() * KOOI_HEET.tempo * dt;
+  return !kooiMove(s, dir * Math.min(Math.abs(d), v), plats, cliff);
+}
+function kooiLosStap(s, dt, plats, cliff){
+  const L = s.kooiLos, H = KOOI_HEET, kS = kooiScale(), greep = L.x - L.face * H.plek.duw * kS;   // greep: waar hij staat als hij de kooi vast heeft
+  s.face = playerX() >= s.x ? 1 : -1;
+  if (s._losT > 0){ if (kooiLosLoop(s, greep - L.face * H.stap * kS, dt, plats, cliff)){ if (s.state !== 'bidle') kooiSet(s, 'bidle'); kooiAnim(s, dt); } return; }
+  if (!kooiLosLoop(s, greep, dt, plats, cliff) && s._losT > -2) return;
+  s.kooiLos = null; s.heet = 0; s.knock = 0; s.face = L.face; kooiSet(s, 'duw');   // hij pakt hem weer op
+  s.mpRustTot = Math.max(s.mpRustTot || 0, performance.now() + H.rust * 1000);
+}
+function kooiHeetBeeld(){                                 // de kooi roodgloeiend, een keer gebakken
+  if (!kooiKooiImg || !imgReady(kooiKooiImg)) return null;
+  if (kooiHeetImg && kooiHeetImg.van === kooiKooiImg) return kooiHeetImg;
+  const c = document.createElement('canvas'), w = c.width = kooiKooiImg.naturalWidth || kooiKooiImg.width, h = c.height = kooiKooiImg.naturalHeight || kooiKooiImg.height, k = c.getContext('2d');
+  k.drawImage(kooiKooiImg, 0, 0); k.globalCompositeOperation = 'source-atop'; k.globalAlpha = KOOI_HEET.dek;
+  const g = k.createLinearGradient(0, 0, 0, h); g.addColorStop(0, KOOI_HEET.kleur[1]); g.addColorStop(1, KOOI_HEET.kleur[0]); k.fillStyle = g; k.fillRect(0, 0, w, h);
+  c.van = kooiKooiImg; return kooiHeetImg = c;
+}
+// de gloed over de kooi, op dezelfde maten als de kooi zelf (in de stand van ctx)
+function kooiGloed(s, x, y, w, h, dek){
+  const img = s.heet > 0.02 ? kooiHeetBeeld() : null; if (!img) return;
+  ctx.globalAlpha = dek * s.heet * (0.88 + 0.12 * Math.sin(performance.now() * 0.02)); ctx.drawImage(img, x, y, w, h);
+}
+function kooiLosTeken(groundY, scale, cx){                // de losgelaten kooi, achter de personages
+  for (const s of kooimannen){
+    const L = s.kooiLos; if (!L || s.state === 'dood' || !kooiKooiImg || !imgReady(kooiKooiImg)) continue;
+    const kS = kooiScale(), w = KOOI_DUW_KOOI.w * kS, h = KOOI_DUW_KOOI.h * kS;
+    ctx.save(); ctx.translate(cx + (L.x - world), groundY - L.base * scale); if (L.face === 1) ctx.scale(-1, 1);
+    ctx.drawImage(kooiKooiImg, -w / 2, -h, w, h); kooiGloed(s, -w / 2, -h, w, h, 1); ctx.restore();
+  }
+}
 // Co-op, bij de gast: de host brak de kooi (kooiWeg en kooiWrak komen over de lijn), dan valt het wrak hier ook
 function kooiWrakGast(){
   if (!mpcGast()) return;
+  for (const s of kooimannen){ if (!s.kooiLos) s._losKl = false; else if (!s._losKl) kooiLosKlank(s); }   // hij liet zijn hete kooi los (KOOI_HEET)
   for (const s of kooimannen) if (s.kooiWeg && s.kooiWrak && !s._wrak){
     s._wrak = true; kooiWrakken.push(Object.assign({ t: 0 }, s.kooiWrak));
     banClang(s.x); if (!s.kooiWrak.heel) banStemSpeel(kooiBreekSnd, 0.9);
@@ -71686,6 +71759,7 @@ function updateKooimannen(dt, plats, cliff){
   if (!running || (dead && !sandbox)) return;
   for (let i = kooimannen.length - 1; i >= 0; i--){
     const s = kooimannen[i];
+    kooiHeetStap(s, dt);
     updateKooiman(s, dt * mobTraagK(s), plats, cliff);   // Kovu (KOVU)
     if (s.state === 'weg') kooimannen.splice(i, 1);
   }
@@ -71709,9 +71783,9 @@ function updateKooiman(s, dt, plats, cliff){
   }
   // in de sandbox mag je zijn AI uitzetten: dan speelt hij alleen de gekozen set, om te bekijken
   if (s.vrij){ kooiAnim(s, dt); return; }
-  if (s.kooiWeg){                                     // de kooi is kapot (KOOI_BANG): weglopen, paraat, fluiten en wijzen
+  if (s.kooiWeg || s.kooiLos){                        // hij liet zijn hete kooi even los (KOOI_HEET), of de kooi is kapot (KOOI_BANG): weglopen, paraat, fluiten en wijzen
     if (s.knock !== 0){ if (!kooiMove(s, s.knock * dt, plats, cliff)) s.knock = 0; else { s.knock *= Math.pow(0.02, dt); if (Math.abs(s.knock) < 4) s.knock = 0; } }
-    kooiBangStap(s, dt, plats, cliff); return;
+    if (s.kooiLos) kooiLosStap(s, dt, plats, cliff); else kooiBangStap(s, dt, plats, cliff); return;
   }
   // de terugstoot van een treffer dooft uit
   if (s.knock !== 0){
@@ -72006,7 +72080,7 @@ function kooiFrameImg(s){
 // slag uit te lokken en in zijn herstel te raken, van afstand of door een slag te baiten.
 function kooiRaakbaar(s){
   if (s.inv > 0 || s.state === 'dood') return false;
-  if (s.kooiWeg) return true;                         // zonder kooi (KOOI_BANG) dekt niets hem meer
+  if (s.kooiWeg || s.kooiLos) return true;            // zonder kooi (KOOI_BANG, KOOI_HEET) dekt niets hem meer
   if (s.verblind > 0) return true;                    // blind van het stof (STOF): de kooi dekt hem niet
   return kooiOpen(s);                                 // worp, stoot en lage zwaai: alleen in zijn herstel
 }
@@ -72037,6 +72111,7 @@ function hitKooiman(s){
   hits++; hitsEl.textContent = hits; gifRaak(s, 'kooiman');
   s.knock = (s.x < playerX() ? -1 : 1) * KOOI_KNOCK;   // altijd bij jou vandaan
   if (s.hp > 0){ s.inv = KOOI_INV_T; s.flash = 0.3; kooiPijn(); return true; }
+  if (s.kooiLos){ const h = s.hp; kooiWrakLos(s, true); s.hp = h; }   // zijn losse kooi valt om
   kooiSet(s, 'dood'); s.alpha = 1; s.flash = 0.25; s.knock = 0; s.doodGeluid = false;   // de dood-animatie, met de witte flits op frame 0 (zoals de bandiet); in de plek blijven, niet wegglijden
   puffWorld(s.x, 7, 0, 1.0, s.base || 0);
   vijandDood(false, s);
@@ -88335,6 +88410,7 @@ function loop(now){
     drawSchildStof(groundY, scale, cx);            // stof dat tegen een schild aan waait
     drawVillage('mid', groundY, scale, cx);        // dorpsdecor: staat achter Amir
     drawHppotions(groundY, scale, cx, true);       // alleen de kalebas op het altaar (TEMPEL); wat je verder oppakt: vondstenTeken
+    kooiLosTeken(groundY, scale, cx);              // de losgelaten hete kooi (KOOI_HEET)
     kooiWrakTeken(groundY, scale, cx);             // het wrak van een kapotte kooi: achter de personages (KOOI_BANG)
     straalTeken(groundY, scale, cx);                  // de zonnestralen (STRAAL)
     javDraw(groundY, scale, cx, 'bos');            // een speer in het struweel: het loof dekt hem af
@@ -89260,6 +89336,7 @@ function loop(now){
                         (KOOI_DUW_KOOI.rechtsX - KOOI_DUW_KOOI.w - kg.anker) * kS,
                         (KOOI_DUW_KOOI.onderY - KOOI_DUW_KOOI.h - kg.ground) * kS,
                         KOOI_DUW_KOOI.w * kS, KOOI_DUW_KOOI.h * kS);
+          kooiGloed(s, (KOOI_DUW_KOOI.rechtsX - KOOI_DUW_KOOI.w - kg.anker) * kS, (KOOI_DUW_KOOI.onderY - KOOI_DUW_KOOI.h - kg.ground) * kS, KOOI_DUW_KOOI.w * kS, KOOI_DUW_KOOI.h * kS, ctx.globalAlpha);   // KOOI_HEET
           ctx.restore();
         }
         if (s.state === 'dood') continue;               // dood: alleen nog wegvagen, niet meer te raken
@@ -89269,7 +89346,7 @@ function loop(now){
         const nbox = { l: bodyX - lhalf, r: bodyX + lhalf, t: voeten - KOOI_LIJF.hoog * kS, b: voeten };
         vijandHpBalk(bodyX, nbox.t, s, scale);           // het health-balkje boven zijn hoofd (met hpBalk)
         kooiRoepTekst(bodyX, nbox.t, s, scale);          // "Get him!" terwijl hij wijst (KOOI_BANG)
-        const breekbaar = s.kapot && !s.kooiWeg;         // KOOI_BANG: een schildbreker op de kooi breekt hem meteen
+        const breekbaar = s.kapot && !s.kooiWeg && !s.kooiLos;         // KOOI_BANG: een schildbreker op de kooi breekt hem meteen
         const kbox = breekbaar ? kooiKooiVak(s, bodyX, voeten, kS) : null;   // de kooi zelf: een slag erop klinkt af op het ijzer
         const kVak = KOOI_BANG.vak[s.state === 'duw' ? 'duw' : 'slag'];
         const kVonkX = () => s.x + s.face * kVak.van * kS, kVonkY = () => voeten - kVak.hoog * kS * 0.55;   // de vonk op de kant van de kooi naar Amir
@@ -92376,7 +92453,7 @@ function laadVrij(){
     const { bank, root } = banVar(v);
     for (const k in bank) if (!nodig('ban:' + root + k)) delete bank[k];
   }
-  if (kooiGeladen && !nodig('kooi')){ for (const k in kooiBank) delete kooiBank[k]; kooiKooiImg = null; kooiWrakImg = null; kooiGeladen = false; kooiBangGeladen = false; }
+  if (kooiGeladen && !nodig('kooi')){ for (const k in kooiBank) delete kooiBank[k]; kooiKooiImg = null; kooiHeetImg = null; kooiWrakImg = null; kooiGeladen = false; kooiBangGeladen = false; }
   if (vogelGeladen && !nodig('vogel')){ for (const k in vogelBank) delete vogelBank[k]; vogelGeladen = false; }
   // de kruisboogbandiet: 107 frames op 530x505, uitgepakt zo'n 114 MB. Stond hier niet bij, zodat hij na een
   // level met een kruisboog (of het startmenu, dat het nieuwste testlevel klaarzet) in elk volgend level bleef hangen
@@ -93980,7 +94057,7 @@ function tlogInfo(){
 function tlogCoop(){
   if (!mpCoopAan()) return {};
   const C = pvp.coop, R = (pvp.regels && pvp.regels.coop) || {};   // startgoud, reinier en karavanen: zonder die drie is het inkomen niet te lezen
-  return { startgoud: C.ep ? 0 : R.goud0 || 0, reinier: !!(R.vij && R.vij.reinier && R.vij.reinier !== 'uit'), karavanen: R.kvRonde || 0, ronde: C.ronde, score: C.score, kaart: typeof mpcVersieNu !== 'undefined' ? mpcVersieNu : '', spelers: pvp.spelers ? pvp.spelers.length : 0,
+  return { startgoud: C.ep ? 0 : R.goud0 || 0, reinier: !!(R.vij && R.vij.reinier && R.vij.reinier !== 'uit'), karavanen: R.kvRonde || 0, winkelNa: R.winkelNa || 0, winkelEerst: !!R.winkelEerst, ronde: C.ronde, score: C.score, kaart: typeof mpcVersieNu !== 'undefined' ? mpcVersieNu : '', spelers: pvp.spelers ? pvp.spelers.length : 0,
            host: !!pvp.host, map: (pvp.regels && pvp.regels.kaart) || 'dye', team: DSV.ooit ? '' : hsTeam(), wapens: hsWapens(), ...(C.ep ? { epLevel: C.ep.i + 1 } : {}) };
 }
 // wie Amir het laatst raakte: de naam van de functie die hurtPlayer aanriep (updateBandiet, schbSlag, ...), of zelf meegegeven
@@ -94069,7 +94146,7 @@ function tlogStap(){
       P.fps.n++; P.fps.t += ruw; P.fps.sn++; P.fps.st += ruw;
       if (P.fps.st >= 1){ P.fps.min = Math.min(P.fps.min, P.fps.sn / P.fps.st); P.fps.sn = 0; P.fps.st = 0; }
     }
-    tlogMoves(P);
+    tlogMoves(P); tlogRonde(P);
   }
   if (!tlog.potje){
     if (dead || won) return;
@@ -94110,6 +94187,24 @@ function tlogMoves(P, eerst){
     if (s.kal != null && hppotionCarry < s.kal && !eerst) M.drink = (M.drink || 0) + (s.kal - hppotionCarry);
     s.kal = hppotionCarry;
   } catch (e) {}
+}
+function tlogMove(k){ const P = tlog.potje; if (P) P.moves[k] = (P.moves[k] || 0) + 1; }   // een move die zijn eigen code meldt (de vuurspuwer)
+// Survival en Co-op: dezelfde tellers per ronde, zodat te zien is waar een kit vastloopt en wat de speler daar wel en niet
+// gebruikt. Per ronde alleen wat er bijkwam: { r ronde, t seconden, m moves, g geraakt, k kills, e effecten }; de winkel
+// en de pauze voor een ronde tellen bij de ronde ervoor
+function tlogRonde(P, dicht){
+  if (!mpCoopAan()) return;
+  const r = pvp.coop.ronde | 0, S = P.ro || (P.ro = { r, t: 0, v: {}, l: [] });
+  if (!dicht && S.r === r) return;
+  const rij = { r: S.r, t: Math.round(P.tijd - S.t) };
+  for (const [kort, lang] of [['m', 'moves'], ['g', 'geraakt'], ['k', 'kills'], ['e', 'effect']]){
+    const nu = P[lang], oud = S.v[lang] || {}, d = {};
+    for (const k in nu) if (nu[k] > (oud[k] || 0)) d[k] = nu[k] - (oud[k] || 0);
+    if (Object.keys(d).length) rij[kort] = d;
+    S.v[lang] = { ...nu };
+  }
+  if (rij.t > 0 || Object.keys(rij).length > 2) S.l.push(rij);
+  S.r = r; S.t = P.tijd;
 }
 // een aankoop in de winkel van Co-op of het Duel: mee in de volgende regel die weggaat (undo: met een min ervoor)
 function tlogKoop(k, prijs, undo, verkoop){
@@ -94157,8 +94252,9 @@ function tlogKill(wie){
            : (wie && wie.tlogGt && nu - wie.tlogGt < 3000 && !(wie.tlogT > wie.tlogGt) ? wie.tlogGp : null);
   if (stokHoutGast != null || gp != null){
     if (wie){ wie.tlogT = 0; wie.tlogGt = 0; }
-    if (gp != null && wie && wie.mpId != null && pvp && pvp.host){ const k = mpcVind(wie), ws = wardSoortVan(wie);   // ws: de soort voor zijn amulet (WARD)
-      if (k) pvpZendAan(gp, ws ? { t: 'tk', a: k, id: wie.mpId, ws, x: Math.round(wie.x), h: Math.round(wie.base || 0) } : { t: 'tk', a: k, id: wie.mpId }); }
+    if (gp != null && wie && wie.mpId != null && pvp && pvp.host){ const k = mpcVind(wie), ws = wardSoortVan(wie), b = tlogVia === 'vuur.grond' ? tlogVia : undefined;   // b: zijn vuur op de grond, dat brandt alleen bij de host
+        // ws: de soort voor zijn amulet (WARD)
+      if (k) pvpZendAan(gp, ws ? { t: 'tk', a: k, id: wie.mpId, b, ws, x: Math.round(wie.x), h: Math.round(wie.base || 0) } : { t: 'tk', a: k, id: wie.mpId, b }); }
     return;
   }
   const P = tlog.potje; if (!P) return;
@@ -94169,7 +94265,7 @@ function tlogKill(wie){
 }
 // bij de gast: de host meldt dat zijn treffer een vijand doodde; tellen bij de bron van zijn laatste treffer op die vijand
 function tlogKillGast(m){
-  const G = tlog.gastB || {}, sl = m.a + ':' + m.id, b = G[sl] || 'anders';
+  const G = tlog.gastB || {}, sl = m.a + ':' + m.id, b = (m.b === 'vuur.grond' && m.b) || G[sl] || 'anders';
   delete G[sl];
   const P = tlog.potje; if (P) P.kills[b] = (P.kills[b] || 0) + 1;
 }
@@ -94197,6 +94293,7 @@ function tlogBezit(){
 function tlogVast(velden){
   const P = tlog.potje;
   if (P){
+    tlogRonde(P, true); if (P.ro && P.ro.l.length) velden.perRonde = P.ro.l;
     if (Object.keys(P.moves).length) velden.moves = P.moves;
     if (Object.keys(P.geraakt).length) velden.geraakt = P.geraakt;
     if (P.fps.t > 1) velden.fps = { gem: Math.round(P.fps.n / P.fps.t), min: P.fps.min < Infinity ? Math.round(P.fps.min) : Math.round(P.fps.n / P.fps.t) };
@@ -100394,6 +100491,7 @@ sandboxEl.querySelectorAll('button[data-kooigroei]').forEach(b => b.onclick = ()
   if (!kooimannen.length) sbSpawn('kooiman');   // niets te zien zonder kooiman: zet er een neer
   sbKooiGrootteToon(); cv.focus();
 });
+document.getElementById('sbkooiheet').onclick = e => { sbKooiHeet = !sbKooiHeet; e.currentTarget.textContent = 'Hete kooi: ' + (sbKooiHeet ? 'aan' : 'uit'); e.currentTarget.classList.toggle('on', sbKooiHeet); cv.focus(); };
 document.getElementById('sbkooiban').onclick = () => { sbSpawn('bandiet'); cv.focus(); };
 sbKooiGrootteToon();
 // De bandiet los bekijken, net als de kooiman: AI uit speelt alleen de gekozen set.

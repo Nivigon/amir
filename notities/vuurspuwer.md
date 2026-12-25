@@ -48,6 +48,7 @@ en in de tips. De fakkelslag, de Blast, de backjump en het drinken zitten in all
   zijn kooi, de volgende doodt hem, ook een tik. Is hij gedekt, dan gaat de schade door de kooi heen van zijn 3 levens af, en breekt de zware klap op de voorste
   zijn slag af zolang de kooi de grond nog niet raakt; daarna slaat hij 1 s niet (`VS.ritme.klap.kooi`). De tik breekt niets af. Vuur gaat altijd door de kooi heen
   en kost hem alleen levens (Mwenge 9: 2, na een slok 3; Mwenge 10: 1 klein, 2 groot). De kooi breekt in alle kits met een fakkel, het afbreken alleen in Mwenge 9, 10 en 11. Proef: `node tools/vuurkooi_test.js`.
+  Sinds 25-12-2026 laat hij met de kit van Mwenge 13 in het vuur op de grond zijn hete kooi even los (`KOOI_HEET`, notities/kooiman-bang.md).
 - **Hoogte** (`VS.bereikH`, `vsKlapHoogte`, 24-12-2026): de fakkel raakt tot 0,9 Amir hoger en 1 lager (klein spul en hyena's 0,6 lager), ongeveer als de
   stokken. Het was 0,6 beide kanten op, waardoor hij een bandiet een trede hoger miste. Wie op zijn eigen hoogte staat gaat voor (`vsKlapRang`). Beide gelden
   voor de zware fakkel in alle Mwenge-levels vanaf 5; het vuur en de schouderstoot hebben hun eigen hoogte.

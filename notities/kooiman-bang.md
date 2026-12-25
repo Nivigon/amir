@@ -78,6 +78,15 @@ Co-op Episode). De stamp en de vogel verdwijnen voorlopig, "maar houden we in de
   Proef: `node tools/kooi_deuk_test.js`, met een gast `tools/mptest.js --kooiman`.
 - **De fakkel van de vuurspuwer** (`vsRaak`, `vsKooiStop`, Tom 24-12-2026): in zijn open moment breekt hij de kooi zoals elk wapen, gedekt gaat de schade door
   de kooi heen en breekt de zware klap zijn slag af. Zie "De kooiman" bij Mwenge 9 in `notities/vuurspuwer.md`.
+- **De hete kooi** (`KOOI_HEET`, `kooiHeetStap`, `kooiLaatLos`, `kooiLosStap`, `kooiLosTeken`, `kooiGloed`, Tom 25-12-2026). Een uitweg voor Torch,
+  geen kill. Staat hij `na` (0,8 s, echte tijd) in verkoolde grond (`vsKoolStap` zet `_vuurIn` en `_vuurVan`), dan gloeit zijn kooi op
+  (`s.heet`, 0 tot 1; buiten het vuur dooft hij in `koel`) en laat hij hem los, ook in de aanloop van zijn slag. De kooi blijft staan
+  (`s.kooiLos`: `x`, `base`, `face`), hij doet een stap terug (`stap`) en na `los` (2,2 s) loopt hij terug, pakt hem op en duwt weer; samen zo'n 3 s.
+  Zolang rol je erlangs. Een treffer kost hem dan zijn kooi, niet zijn leven (`kooiRaakbaar`, `hitKooiman`), en brandt hij dood, dan valt de
+  losse kooi om. Een keer per vuur (`_heetVuur`): in een nieuw vuur weer. In zijn slag gloeit de kooi niet zichtbaar: die zit in dat beeld gebakken.
+  Alleen met de kit van Mwenge 13 (`kooiHeetAan`: Survival, Co-op, Mwenge 13), niet in de oudere Mwenge-levels; in de sandbox de knop **Hete kooi**
+  onder Kooiman. De host rekent, een gast krijgt `heet` en `kooiLos` met de stand mee (`kooiWrakGast` geeft daar de klank). Te makkelijk of te
+  moeilijk: eerst `los`, dan `na`. Proef: `node tools/vuurkooi_test.js --deel heet`, met een gast `tools/mptest.js --vuur host,gast --deel kit`.
 - **In de drukte wacht hij op afstand** (`KOOI_DRUKTE`, `kooiDrukte`, `s.druk`, Tom 23-12-2026). Staan er drie of meer andere
   vijanden binnen 3 Amir om je heen, dan blijft hij 1,6 Amir verder weg dan zijn slagbereik (op 1280 breed zo'n 520 px,
   in beeld). Staat hij dichterbij, dan schuift hij rustig achteruit (`kooiDuwTerug`, de duw-lus achterstevoren). Pas als

@@ -509,6 +509,13 @@ async function vuurProef(R, wie){
     await sta(); await zet({ k: 'kooiman' }, 0.9);
     await H.page.evaluate(() => { const o = window.__stil.o; kooiSet(o, 'recovery'); o.acc = -99; }); await wacht(300); await tik();
     meld(await tot(H.page, () => window.__stil.o.kooiWeg, null, 3000), n + 'een klap in zijn herstel breekt de kooi');
+    // de hete kooi (KOOI_HEET): zijn vuur laat hem bij de host los, iedereen ziet de losse kooi, en hij pakt hem weer op
+    await sta(); await zet({ k: 'kooiman' }, 1.5, 9);
+    await A.page.evaluate(() => { facing = -1; vsKoolZet(-1, ph, { van: 0.1, tot: 3.5, duur: VS.bash.vuur }); });
+    meld(await tot(H.page, () => !!window.__stil.o.kooiLos && !window.__stil.o.kooiWeg, null, 6000), n + 'in zijn vuur laat de kooiman bij de host zijn hete kooi los');
+    for (const r of R) if (r !== H) meld(await tot(r.page, () => kooimannen.some(o => o.kooiLos && o.heet > 0 && o._losKl && kooiRaakbaar(o)), null, 2000), n + r.wie + ' ziet de losse kooi');
+    meld(await tot(H.page, () => !window.__stil.o.kooiLos && window.__stil.o.state === 'duw' && !window.__stil.o.kooiWeg, null, 9000), n + 'en pakt hem weer op');
+    for (const r of R) if (r !== H) meld(await tot(r.page, () => kooimannen.some(o => !o.kooiLos && o.state === 'duw'), null, 2000), n + r.wie + ' ziet dat ook');
     // een projectiel verbrandt in zijn vuur, ook bij de host
     await sta();
     await A.page.evaluate(() => { window.__gifT = setInterval(() => { for (const p of venom){ p.h = 0.6 * CHAR_H; p.vx = p.vh = 0; p.age = 0; } }, 5); });   // ook bij hem stil: anders valt het tussen twee standen op de grond
