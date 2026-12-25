@@ -1,7 +1,7 @@
-// De vuurspuwer (Mwenge 10) in City Survival, met de echte lobby en de echte toetsen: de knop Torch voor iedereen, in Survival
+// De vuurspuwer (de kit van Mwenge 13) in City Survival, met de echte lobby en de echte toetsen: de knop Torch voor iedereen, in Survival
 // en de Co-op episodes en niet in het Duel, zijn outfits, de kit in het spel, een ton, de winkel, Ketemba Clay, doodgaan en geen highscore.
 // node tools/vuurcity_test.js [map voor de afdrukken] [kaart, standaard raid] [deel]      Exitcode 1 bij een misser
-// deel: kit, soorten, hoogte, stoot of rondes (de lobby zit in elk deel), hooguit twee tegelijk (geheugen); zonder deel alles
+// deel: kit, soorten, hoogte, stoot, winkel (de upgrades van de stoot en de Phoenix Seed) of rondes (de lobby zit in elk deel), hooguit twee tegelijk (geheugen); zonder deel alles
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..'), shots = process.argv[2] || null, KAART = process.argv[3] || 'raid', DEEL = process.argv[4] || 'alles';
@@ -51,7 +51,7 @@ const srv = http.createServer((q, r) => {
   // ---- het spel ----
   await page.evaluate(() => mpStart());
   await page.waitForFunction(() => pvp && pvp.coop && running && !laadWacht && vuurAan(), null, { timeout: 120000 }); await page.waitForTimeout(1500);
-  meld(await page.evaluate(() => vsAan() && vsPunten() && vsLading === 2 && vlNieuw() && !gkAan() && !spear && DSV.ooit), 'de kit van Mwenge 10, zonder grondklap en speer');
+  meld(await page.evaluate(() => vsAan() && vsPunten() && vsBash() && vsLading === 2 && vlNieuw() && !gkAan() && !spear && DSV.ooit), 'de kit van Mwenge 13, zonder grondklap en speer');
   meld(await page.evaluate(() => vaOutfitNu().id === 'vu4' && tlogInfo().outfit === 'White Blaze' && [...va.doek.keys()].every(k => k.startsWith('vu4|'))), 'in het spel in White Blaze, ook in de testlog');
   if (DEEL === 'alles' || DEEL === 'kit'){
   const G = await page.evaluate(async () => {
@@ -78,7 +78,7 @@ const srv = http.createServer((q, r) => {
   meld(G.tik === 0.75 && G.klap === 1.75, 'de tik doet 0,75 en de klap 1,75'); meld(G.klei === 1.5, 'Ketemba Clay verdubbelt zijn klap');
   meld(G.vuur === 1 && G.slok && G.kool, 'klein vuur spuwen (1 schade), drinken en de terugsprong met verkoolde grond');
   meld(G.kill === 1 && G.goud && G.mij, 'een kill telt en geeft goud'); meld(G.ton === true, 'de fakkel breekt een ton');
-  meld(['kalebas', 'leven', 'amulet', 'bones'].every(k => G.waar.includes(k)) && !['speer', 'hout', 'klauw', 'gk', 'gif', 'pathfinder'].some(k => G.waar.includes(k)) && !G.bijl, 'de winkel zonder wapenkaarten, en geen bijl uit een kist');
+  meld(['kalebas', 'leven', 'amulet', 'bones', 'stoot', 'phoenix'].every(k => G.waar.includes(k)) && !['speer', 'hout', 'klauw', 'gk', 'gif', 'pathfinder', 'zilverhart', 'bennu'].some(k => G.waar.includes(k)) && !G.bijl, 'de winkel zonder wapenkaarten, en geen bijl uit een kist');
   await foto('spel');
   }
   if (DEEL === 'alles' || DEEL === 'soorten'){
@@ -147,6 +147,69 @@ const srv = http.createServer((q, r) => {
   });
   console.log('     ' + JSON.stringify(Z)); { const { vermomd, ...S } = Z;
     meld(Object.values(S).every(x => JSON.stringify(x) === '[true,true,0,false]'), 'de schouderstoot stunt elke soort, zonder schade, en het gaat over'); meld(vermomd[0] && !vermomd[1], 'de schouderstoot laat een vermomde spion met rust'); }
+  }
+  if (DEEL === 'alles' || DEEL === 'winkel'){
+  // ---- de kit van Mwenge 13 uit de winkel (reeks stoot): zonder aankoop een stoot, geen kluitje en geen Momentum; dan elke upgrade los en alle drie ----
+  const W = await page.evaluate(async () => {
+    const raf = () => new Promise(requestAnimationFrame), d = (t, key) => window.dispatchEvent(new KeyboardEvent(t, { key, bubbles: true })), A = islotA(), C = pvp.coop, uit = {}, rond = n => +(+n).toFixed(2);
+    const wacht = async s => { const t = vsKlok; while (vsKlok - t < s){ invuln = 9; await raf(); } }, tot = async (f, s = 4) => { const t = vsKlok; while (!f() && vsKlok - t < s){ invuln = 9; await raf(); } return !!f(); };
+    const Q = k => MPC_WINKEL.find(q => q.k === k), K3 = ['stootsterk', 'stootbeide', 'stootvaart'], koop = k => { const g = C.goud; mpcWinkelKoop(Q(k)); return g - C.goud; };
+    const plek = async () => { for (const l of MPC_LIJSTEN) l.l().length = 0; for (const k of ['ArrowDown', 'ArrowLeft', 'f']) d('keyup', k); await tot(() => !vsVast() && onGround); vsReset(); C.fase = 'wacht'; C.klok = 1e9; pvpPlaats(); facing = -1; await wacht(0.2); };
+    const zet = ver => { sbSpawn('bandiet', 1, playerX() - ver * A); const o = bandieten.at(-1); o.x = playerX() - ver * A; o.base = ph; o.hp = o.maxHp = 40; o.rust = 99; o.mpSoort = 'bandiet'; return o; };
+    const stoot = async () => { d('keydown', 'ArrowDown'); await wacht(0.08); d('keydown', 'ArrowLeft'); await raf(); d('keydown', 'f'); await raf(); d('keyup', 'f'); const aan = !!vsStoot; d('keyup', 'ArrowLeft'); d('keyup', 'ArrowDown'); return aan; };
+    // zes bandieten op 0,8 tot 1,8 Amir: wie is er gestund, en hoe breed ligt de rij erna; dan meteen nog een stoot, en de combo erna
+    const proef = async () => { await plek(); const L = [0.8, 1, 1.2, 1.4, 1.6, 1.8].map(zet), x0 = L.map(o => o.x), n0 = vsStootN, aan = await stoot(); await tot(() => L[0].stokStun > 0, 2); const stun = L.map(o => rond(o.stokStun || 0)); await tot(() => !vsStoot); const vaart = vsVaart > 0; await wacht(0.6);
+      const ver = L.map((o, i) => rond((x0[i] - o.x) / A)), mee = L.filter((o, i) => stun[i] > 0).map(o => o.x), kluit = rond((Math.max(...mee) - Math.min(...mee)) / A); const twee = await stoot(); return { aan, n0, stun, ver, kluit, vaart, twee }; };
+    C.goud = 999; C.inWinkel = true; uit.vuur = level.vuur.bash && VS.bash.vuur; uit.kaarten = MPC_WINKEL.filter(q => q.vuur).map(q => q.k); uit.basis = mpcWinkelHeb(Q('stoot')); uit.geen = await proef();
+    for (const k of K3){ C.koop[k] = false; const p = koop(k), n = vsStootN; uit[k] = { p, n, ...await proef() }; delete C.koop[k]; koop(k); const g = C.goud; mpcUndo(); uit[k].undo = [C.goud - g, !!C.koop[k]]; }
+    vsStootN = 0; vsStootKoel = 5; uit.vol = [koop('stootbeide'), vsStootN, vsStootKoel];   // twee volle stoten, ook midden in het laden
+    uit.rij = [koop('stootvaart'), koop('stootsterk'), koop('stootsterk')]; uit.alle = await proef(); uit.verkoop = K3.concat('stoot').some(k => mpcVerkoopbaar(Q(k))); uit.lijst = mpcVerkoopLijst().map(q => q.k).filter(k => /^stoot/.test(k));
+    // het vuur van de backjump, 6,5 s, en de stoot die ze erin zet
+    { await plek(); d('keydown', 'ArrowUp'); await tot(() => !onGround && jump && jump.phase === 'air'); d('keyup', 'ArrowUp'); d('keydown', 'f'); await raf(); d('keyup', 'f'); await tot(() => onGround && !jump && !vsVast()); uit.duur = vsKool.length && rond(vsKool[0].duur); const L = [0.9, 1.2, 1.5, 1.8].map(zet); await stoot(); await tot(() => !vsStoot); await wacht(0.7); uit.inVuur = L.map(o => vsKool.some(p => vsPlasOp(p, o))); }
+    // speer en stokken zien niets nieuws, het Duel ook niet
+    const N = MPC_WINKEL.filter(q => q.vuur), w0 = pvp.wapen[pvp.mij]; uit.anders = {}; const echt = [mpVuur, stokAan];
+    mpVuur = () => false; for (const s of [false, true]){ stokAan = () => s; uit.anders[s ? 'stok' : 'speer'] = N.filter(mpcWinkelVoorMij).length; uit.anders['zilver' + s] = mpcWinkelVoorMij(Q('zilverhart')); } [mpVuur, stokAan] = echt;
+    pvp.dw = true; uit.anders.duel = N.filter(mpcWinkelVoorMij).length; pvp.dw = false; uit.zilver = mpcWinkelVoorMij(Q('zilverhart')) || mpcWinkelVoorMij(Q('bennu')); C.inWinkel = false; await plek(); return uit;
+  });
+  console.log('     ' + JSON.stringify(W)); const J = JSON.stringify, tel = q => q.stun.filter(s => s > 0).length;
+  meld(W.vuur === 6.5 && W.duur === 6.5, 'de verkoolde grond ligt 6,5 s, zonder aankoop'); meld(W.basis === true && J(W.kaarten) === '["stoot","stootsterk","stootbeide","stootvaart","phoenix"]', 'Shoulder slam is Owned, en de kaarten voor Torch');
+  meld(W.geen.aan && !W.geen.twee && !W.geen.vaart && W.geen.ver[0] > W.geen.ver[1] + 0.4, 'zonder aankoop: een stoot, geen kluitje, geen Momentum');
+  meld(tel(W.stootsterk) === 4 && W.stootsterk.stun.slice(4).every(s => !s) && W.stootsterk.ver.slice(4).every(v => Math.abs(v) < 0.05) && W.stootsterk.stun[0] > 1.3 && W.stootsterk.stun[0] <= 1.5 && W.stootsterk.kluit < 0.6 && !W.stootsterk.twee && !W.stootsterk.vaart, 'alleen Strong shoulders: precies de 4 dichtstbijzijnde van de zes op een kluitje, de rest staat er nog');
+  meld(W.stootbeide.n === 2 && W.stootbeide.n0 === 2 && W.stootbeide.twee && !W.stootbeide.vaart && W.stootbeide.ver[0] > W.stootbeide.ver[1] + 0.4, 'alleen Both shoulders: meteen twee stoten, geen kluitje');
+  meld(W.stootvaart.vaart && !W.stootvaart.twee && W.stootvaart.ver[0] > W.stootvaart.ver[1] + 0.4, 'alleen Momentum: de snelle combo na een rake stoot');
+  meld(tel(W.alle) === 4 && W.alle.kluit < 0.6 && W.alle.twee && W.alle.vaart, 'alle drie samen'); meld(W.inVuur.every(Boolean), 'de stoot zet ze in zijn vuur');
+  meld(['stootsterk', 'stootbeide', 'stootvaart'].every(k => W[k].p === 40 && J(W[k].undo) === '[40,false]'), 'de eerste is 40, welke je ook kiest, en Undo geeft hem terug');
+  meld(J(W.vol) === '[40,2,0]' && J(W.rij) === '[50,60,0]', '40, 50 en 60 in de volgorde waarin je koopt, en Both shoulders is meteen vol'); meld(!W.verkoop && !W.lijst.length, 'niet terug te verkopen');
+  meld(W.anders.speer === 0 && W.anders.stok === 0 && W.anders.duel === 0 && W.anders.zilvertrue && !W.anders.zilverfalse && !W.zilver, 'speer, stokken en het Duel zien niets nieuws, en Torch geen Silver Pride of veren');
+  // ---- een nieuwe ronde houdt de upgrades, een refresh ook (MP_TERUG) ----
+  const N1 = await page.evaluate(() => { const C = pvp.coop; mpcRonde(C.ronde + 1); return [C.koop.stootsterk, C.koop.stootbeide, C.koop.stootvaart, vsBashUp('sterk') && vsBashUp('beide') && vsBashUp('vaart')]; }); meld(N1.every(Boolean), 'een nieuwe ronde houdt ze');
+  // ---- Phoenix Seed (ZH in vuur en goud), solo: kopen, doodgaan, terugkomen, en 50, 80, 110 ----
+  await page.evaluate(() => { const C = pvp.coop; for (const l of MPC_LIJSTEN) l.l().length = 0; C.fase = 'wacht'; C.klok = 1e9; C.goud = 999; pvpPlaats(); });
+  for (const [i, prijs] of [50, 80, 110].entries()){
+    const P = await page.evaluate(() => { const C = pvp.coop, q = MPC_WINKEL.find(q => q.k === 'phoenix'), g = C.goud; mpcWinkelKoop(q); const p = g - C.goud, nog = mpcWinkelNiet(q), g1 = C.goud; C.inWinkel = true; mpcUndo(); C.inWinkel = false; const undo = C.goud - g1, weg = zhCarry; mpcWinkelKoop(q); return { p, nog, undo, weg, heb: zhCarry, balk: [...document.querySelectorAll('img')].filter(m => m.offsetParent && /zaad_icoon/.test(m.src)).length }; });
+    await page.waitForTimeout(500); const balk = await page.evaluate(() => [...document.querySelectorAll('img')].filter(m => m.offsetParent).map(m => m.src.split('/').pop()).filter(s => /zaad_icoon|hart_icoon/.test(s)).join());
+    meld(P.p === prijs && P.undo === prijs && P.weg === 0 && P.heb === 1 && P.nog, 'Phoenix Seed ' + (i + 1) + ': ' + P.p + ' goud, Undo, een tegelijk (' + P.nog + ')'); meld(balk === 'zaad_icoon.png', 'zijn icoon in de balk (' + balk + ')');
+    await page.evaluate(() => { window.__op = null; window.__was = false; clearInterval(window.__opT); window.__opT = setInterval(() => { window.__was = window.__was || dead; if (!dead && window.__was && !window.__op) window.__op = [zhCarry, invuln > 2, pvp.coop.fase, lives]; }, 8); godMode = false; invuln = 0; hurt = 0; lives = 1; hurtPlayer(true); });
+    await page.waitForFunction(() => zhLijst.length && zhLijst[0].vuur === true && zhZaadImg && zhZaadImg.complete && zhZaadImg.naturalWidth && tauGoudImgs.slice(1).every(m => m.complete && m.naturalWidth), null, { timeout: 30000 });
+    for (const [n, t] of [['klopt', 1.6], ['barst', 0], ['tau', 0.45], ['tau2', 0.9]]) if (shots && !i){ await page.waitForFunction(([n, t]) => zhLijst[0] && zhLijst[0].t >= (n === 'klopt' ? t : zhUitT() + t), [n, t], { polling: 'raf', timeout: 20000 }); await page.evaluate(() => { paused = true; }); await page.waitForTimeout(150); await foto('phoenix_' + n); await page.evaluate(() => { paused = false; }); }
+    await page.waitForFunction(() => window.__op, null, { timeout: 30000 }); meld(await page.evaluate(() => JSON.stringify(window.__op)) === '[0,true,"wacht",1]', 'en hij staat weer op, onkwetsbaar, het zaad is op');
+    await page.waitForFunction(() => !zhLijst.length && zhOntwaakT <= 0, null, { timeout: 30000 });
+  }
+  meld(await page.evaluate(() => mpcWinkelNiet(MPC_WINKEL.find(q => q.k === 'phoenix')) === 'Sold out: you have them all.'), 'na drie is hij uitverkocht');
+  // ---- de winkelkamer zelf ----
+  await page.evaluate(() => { const C = pvp.coop; for (const l of MPC_LIJSTEN) l.l().length = 0; for (const k of ['stootsterk', 'stootbeide', 'stootvaart', 'phoenix']) delete C.koop[k]; C.goud = 160; mpcWinkelIn(false); }); await page.waitForFunction(() => pvp.coop.inWinkel && winkelKlaar(), null, { timeout: 60000 }); await page.waitForTimeout(3500);
+  await page.evaluate(() => { world = MPC_WINKEL_KAMER.toonbank + 40; onGround = true; jump = null; winkelUIOpen(); }); await page.waitForFunction(() => wkkAan(), null, { timeout: 30000 }); await page.waitForTimeout(1200);
+  const kamer = await page.evaluate(() => wkkCats().map(c => c.k + ':' + wkkLijst(c.k).map(e => e.q.k).join('+'))); console.log('     ' + kamer.join(' ')); meld(kamer.includes('torch:stoot') && kamer.some(c => /^team:.*phoenix/.test(c)), 'het bordje Torch met Shoulder slam, en Phoenix Seed bij Team');
+  await page.evaluate(() => wkkKies(wkkCats().findIndex(c => c.k === 'torch'), 0)); await page.waitForTimeout(700); await foto('winkel_torch');
+  await page.evaluate(() => { wkkKies(wkkCats().findIndex(c => c.k === 'torch'), 0, MPC_WINKEL.find(q => q.k === 'stootsterk')); }); await page.waitForTimeout(400); await foto('winkel_strong'); await page.evaluate(() => wkkKoop()); await page.waitForTimeout(400); await foto('winkel_gekocht');
+  meld(await page.evaluate(() => pvp.coop.koop.stootsterk === true && pvp.coop.goud === 120 && vsBashUp('sterk')), 'gekocht in de kamer');
+  await page.evaluate(() => { const c = wkkCats().findIndex(c => c.k === 'team'); wkkKies(c, wkkLijst('team').findIndex(e => e.q.k === 'phoenix')); }); await page.waitForTimeout(700); await foto('winkel_phoenix');
+  await page.evaluate(() => { winkelUIDicht(); mpcWinkelUit(); }); await page.waitForTimeout(1500);
+  // ---- een nieuw potje: alles weg ----
+  await page.evaluate(() => { zhCarry = 0; bnCarry = 0; godMode = false; invuln = 0; hurt = 0; lives = 1; hurtPlayer(true); }); await page.waitForFunction(() => document.getElementById('mpeind').classList.contains('on'), null, { timeout: 60000 });
+  await page.evaluate(() => mpCoopOpnieuw()); await page.waitForFunction(() => pvp.coop.fase !== 'uit' && running && !laadWacht && !dead && vuurAan(), null, { timeout: 60000 });
+  meld(await page.evaluate(() => !['sterk', 'beide', 'vaart'].some(vsBashUp) && !['stootsterk', 'stootbeide', 'stootvaart', 'phoenix'].some(k => pvp.coop.koop[k]) && !vsCharges()), 'een nieuw potje begint zonder upgrades');
+  meld(await page.evaluate(() => filterTraagTot === 0), 'geen trage filters');
   }
   if (DEEL === 'alles' || DEEL === 'rondes'){
   // ---- echte rondes: de vijanden uit de lobby, en een simpele speler die op de dichtstbijzijnde af loopt en slaat ----

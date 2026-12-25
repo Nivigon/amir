@@ -385,7 +385,10 @@ knoppen van de derde kit (Mwenge 11), de vierde (Mwenge 12) en de vijfde (Mwenge
 de charges en de tang, de stoot, en elke upgrade aan en uit. Mwenge 12 in drie: de schouderduw (uit en aan, ook na de rol door vuur: wie meegaat, hoe ver, hoe lang verdoofd), Mega scorched (lengte, duur, schade per tik, geen nieuwe versterking, geen
 stapeling, zonder tweede punt, een bandiet die er helemaal doorheen loopt, `slow` in de meter, en de afdrukken `twaalf_*.png`) en Momentum (de tijden met en
 zonder, een derde combo, en weg na een misser, een treffer of 3 s).
-Mwenge 13: het kluitje (met en zonder vuur), de hele kring van backjump, duw, rol en duw terug, de charges, Momentum, de spuw bij te vroeg, kort en lang vasthouden, de kruisboog in je rug, en het inademen op `dertien_*.png`.
+Mwenge 13: het kluitje (met en zonder vuur), de hele kring van backjump, duw, rol en duw terug, de charges, Momentum, de spuw bij te vroeg, kort en lang vasthouden, de kruisboog in je rug, en het inademen op `dertien_*.png`. Ook zes vijanden binnen bereik: precies 4 mee.
+
+De upgrades uit de winkel en de Phoenix Seed: `node tools/vuurcity_test.js [map] raid winkel` (solo: elke upgrade los en samen, de prijzen, Undo, een nieuw potje, driemaal doodgaan met het zaad, de winkelkamer)
+en `node tools/mptest.js --vuur gast --spelers 2 --deel winkel` (ook `host`: het kluitje, de verdoving en het vuur bij de host, het zaad in de goede kleur bij iedereen). Van `mptest.js` past er een tegelijk in het geheugen.
 
 ## Jeradi: tools/jeradi_test.js
 

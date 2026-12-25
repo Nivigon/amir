@@ -5464,7 +5464,7 @@ const KLEIN_FAM = [
 ];
 // mappen binnen een familie van KLEIN_FAM die geen kleine versie hebben: niet eerst in klein/ zoeken (dat gaf
 // een rij 404's in de console voor de dorpeling van The Raid, die daarna toch de grote nam)
-const KLEIN_ZONDER = ['karakters/dorpeling1/raid/', 'karakters/amir/vuur/'];   // de vuurspuwer (VA, VF): alleen groot
+const KLEIN_ZONDER = ['karakters/dorpeling1/raid/', 'karakters/amir/vuur/', 'karakters/amir/tau/'];   // de vuurspuwer (VA, VF) en Tau (ook in goud, Phoenix Seed): alleen groot
 const heeftKlein = p => KLEIN_FAM.some(f => p.indexOf(f) === 0) && !KLEIN_ZONDER.some(f => p.indexOf(f) === 0);
 // Hoeveel keer kleiner de kleine versie is, per familie die niet op de helft staat. Alles uit KLEIN_FAM
 // dat hier niet bij staat is de helft (2). Hoort gelijk te lopen met de factoren in DOELEN in
@@ -27773,9 +27773,20 @@ const ZH = {
   max: 1,                 // zoveel harten draag je tegelijk
   soloWacht: 2,           // Co-op solo: zoveel s lig je dood voor het hart vanzelf gaat kloppen (zhSoloStap)
   soloOnkw: 4,            // Co-op solo: zoveel s onkwetsbaar na de revive, om weg te komen; abilities mogen dan wel
-  dummyStaat: 5           // Test 91: zo lang staat de oefenteamgenoot, dan ligt hij weer
+  dummyStaat: 5,          // Test 91: zo lang staat de oefenteamgenoot, dan ligt hij weer
+  // de Phoenix Seed is hetzelfde item voor Torch: ander beeld, andere kleuren (r,g,b) en Tau in goud. Welke van de twee hangt af van wie het
+  // hart neerlegt (z.vuur, in het bericht 'zh' als v), niet van wie kijkt. De beelden zijn vooraf omgekleurd (tools/phoenix_item.py)
+  beeld: { zilver: 'items/zilverhart/hart.png', vuur: 'items/phoenix/zaad.png' },
+  icoon: { zilver: 'items/zilverhart/hart_icoon.png', vuur: 'items/phoenix/zaad_icoon.png' },
+  tauGoud: 'karakters/amir/tau/goud/',
+  kleur: {                // licht: van het midden naar buiten; klap: de klap in de uitbarsting; vonk: om en om
+    zilver: { licht: ['255,255,255', '235,242,255', '205,222,250', '190,210,245'], zuil: '215,228,255', ring: '220,232,255', klap: ['255,255,255', '235,242,255', '220,232,255'],
+              golf: '255,255,255', vonk: ['232,240,255'], hart: '200,220,255', tau: '165,200,255', flits: '255,255,255' },
+    vuur: { licht: ['255,240,190', '255,196,90', '250,120,34', '210,54,12'], zuil: '255,180,80', ring: '255,170,60', klap: ['255,244,205', '255,190,80', '255,112,30'],
+            golf: '255,222,140', vonk: ['255,216,120', '255,126,40', '255,176,60'], hart: '255,130,34', tau: '255,150,40', flits: '255,206,120' }
+  }
 };
-let zhSchaal = 0.7, zhLijst = [], zhCarry = 0, zhOntwaakT = 0, zhNeerT = 0, zhEigenK = 1, zhHartImg = null, zhDummy = null, zhDummyBeeld = null;
+let zhSchaal = 0.7, zhLijst = [], zhCarry = 0, zhOntwaakT = 0, zhNeerT = 0, zhEigenK = 1, zhHartImg = null, zhZaadImg = null, tauGoudImgs = null, zhDummy = null, zhDummyBeeld = null;
 const zhTauPlekken = [];
 function zhUitT(){ return ZH.legT + ZH.puls; }                        // de uitbarsting, gerekend vanaf het neerleggen
 // De hartslag: een echte lub-dub, herhaald met een afstand die van ZH.tempoA naar ZH.tempoB loopt, zodat het hart steeds
@@ -27826,10 +27837,17 @@ function zhKlank(k, vol){
     b.start();
   } catch (e) {}
 }
-function zhLaad(){
+function zhLaad(vuur = mpVuur()){                  // vuur: de Phoenix Seed
   straalLaad();                                                         // Tau (tauImgs)
   zhKlankLaad();
-  if (!zhHartImg){ zhHartImg = new Image(); zetBron(zhHartImg, 'items/zilverhart/hart.png', () => console.warn('ontbreekt: zilverhart')); }
+  if (vuur){
+    if (zhZaadImg) return;
+    zhZaadImg = new Image(); zetBron(zhZaadImg, ZH.beeld.vuur, () => console.warn('ontbreekt: phoenix seed'));
+    tauGoudImgs = [null];                                               // frame 0 is de rustige kop, die is hier niet nodig
+    for (let i = 1; i < TAU.frames; i++){ const im = new Image(); zetBron(im, ZH.tauGoud + 'tau_' + String(i).padStart(2, '0') + '.png', () => console.warn('ontbreekt: gouden tau frame ' + i)); tauGoudImgs.push(im); }
+    return;
+  }
+  if (!zhHartImg){ zhHartImg = new Image(); zetBron(zhHartImg, ZH.beeld.zilver, () => console.warn('ontbreekt: zilverhart')); }
 }
 function zhLevelAan(){ return !!(level && level.zilverhart) && !pvp; }
 // mag de toets G nu iets doen (anders blijft G van de woede van Bhubesi)
@@ -27851,7 +27869,7 @@ function reviveZelfStap(dt){
     zhCarry--; balkHud && balkHud();
     const x = Math.round(world), h = Math.round(ph);
     zhStart(x, h, pvp.mij, true);
-    if (!pvp.solo) pvpZend({ t: 'zh', voor: pvp.mij, x, h, zelf: 1 });
+    if (!pvp.solo) pvpZend({ t: 'zh', voor: pvp.mij, x, h, zelf: 1, v: mpVuur() ? 1 : undefined });
   } else if (bnCarry > 0) bnZelfStart();
 }
 // de dode teamgenoot die het hart zou terugbrengen: de eerste die dood ligt en nog niet onderweg is
@@ -27865,23 +27883,23 @@ function zhGebruik(){
   if (!zhLevelAan() && zhCarry <= 0) return;
   if (!onGround || jump || fell || hurt > 0 || atkFrame >= 0 || rol || zhNeerT > 0 || amirVast()){ return; }
   const voor = zhDodeVoor();
-  if (voor == null){ flashHint(zhLevelAan() ? 'Wait until your teammate is down again' : 'Silver Pride only works when a teammate is down'); return; }
+  if (voor == null){ flashHint(zhLevelAan() ? 'Wait until your teammate is down again' : (mpVuur() ? 'The Phoenix Seed' : 'Silver Pride') + ' only works when a teammate is down'); return; }
   const x = world + facing * CHAR_H * zhSchaal * ZH.voor, h = ph;   // voor hem (de x van de wereld telt in schermmaat, zie zhTeken)
   zhLaad();
   zhNeerT = ZH.neer; atkFrame = -1; thr = null;
   if (!zhLevelAan()){
-    zhCarry = Math.max(0, zhCarry - 1); balkHud && balkHud(); tlogEffect('zilverhart');   // TLOG
-    pvpZend({ t: 'zh', voor, x: Math.round(x), h: Math.round(h) });
+    zhCarry = Math.max(0, zhCarry - 1); balkHud && balkHud(); tlogEffect(mpVuur() ? 'phoenix' : 'zilverhart');   // TLOG
+    pvpZend({ t: 'zh', voor, x: Math.round(x), h: Math.round(h), v: mpVuur() ? 1 : undefined });
   }
   zhStart(x, h, voor);
 }
 // een revive met het hart begint (hier, of na het bericht 'zh' van een teamgenoot)
-function zhStart(x, h, voor, zelf){
-  zhLaad();
+function zhStart(x, h, voor, zelf, vuur = mpVuur()){   // vuur: neergelegd door iemand met de fakkel, dus de Phoenix Seed
+  zhLaad(vuur);
   if (!zelf) amirZeg('rafiki');                    // een teamgenoot haalt hem terug: "I got you, rafiki!"
   const vonken = [];
   for (let i = 0; i < 26; i++) vonken.push({ a: Math.random() * Math.PI * 2, r: 0.4 + Math.random() * 0.9, v: 0.4 + Math.random() * 0.7, o: Math.random() });
-  zhLijst.push({ x, h, voor, zelf: !!zelf, t: 0, brul: false, op: false, vonken });
+  zhLijst.push({ x, h, voor, zelf: !!zelf, vuur: !!vuur, t: 0, brul: false, op: false, vonken });
 }
 // de dode zelf: precies op het hart opstaan, ZH.onkw onkwetsbaar en zonder abilities. Bracht je eigen item je terug
 // (`zelf`, en altijd in solo), dan langer onkwetsbaar en mogen de abilities wel, om weg te komen. Ook voor de veren (BN)
@@ -27893,7 +27911,7 @@ function zhOpstaan(x, h, zelf, tekst){
   deadEl.classList.remove('on');
   drawLives(); hudToon();
   if (pvp && pvp.coop) delete pvp.coop.doodT[pvp.mij];
-  tlog.terugHoe = /Bennu/.test(tekst || '') ? 'veren' : 'silverpride';   // de tester-logging: waardoor hij terugkwam (TLOG)
+  tlog.terugHoe = /Bennu/.test(tekst || '') ? 'veren' : /Phoenix/.test(tekst || '') ? 'phoenix' : 'silverpride';   // de tester-logging: waardoor hij terugkwam (TLOG)
   flashHint(tekst || (solo ? 'A Silver Lion brought you back. Get away!' : 'A Silver Lion brought you back'));
 }
 // hoe groot iemand nu is die uit het hart komt (1 als er niets loopt)
@@ -27924,7 +27942,7 @@ function zhStap(dt){
       zhKlank('klap', ZH.klapVol);                                       // de klap
       shake = Math.max(shake, ZH.schok); hitstop = Math.max(hitstop, ZH.stop);   // de klap: het beeld schudt, bij iedereen die het ziet
       if (z.voor === 'dummy' && zhDummy){ zhDummy.dood = false; zhDummy.x = z.x; zhDummy.h = z.h; zhDummy.staanT = 0; zhDummy.fl = z.x > world ? 0 : 1; }
-      else if (pvp && z.voor === pvp.mij) zhOpstaan(z.x, z.h, z.zelf);
+      else if (pvp && z.voor === pvp.mij) zhOpstaan(z.x, z.h, z.zelf, z.vuur ? 'The Phoenix Seed brought you back' + (z.zelf || pvp.solo ? '. Get away!' : '') : undefined);
     }
     if (pvp && z.voor === pvp.mij && z.op) zhEigenK = zhGroeiK(z);
     if (z.t > zhDuur()) zhLijst.splice(i, 1);
@@ -27980,13 +27998,13 @@ function zhTeken(groundY, scale, cx){
   for (const z of zhLijst){
     const sx = cx + (z.x - world), voet = groundY - z.h * scale, tl = z.t - ZH.legT, te = z.t - zhUitT();
     if (tl < 0) continue;
-    const hH = A * ZH.hartH, im = zhHartImg && imgReady(zhHartImg) ? zhHartImg : null;
+    const KL = ZH.kleur[z.vuur ? 'vuur' : 'zilver'], hart = z.vuur ? zhZaadImg : zhHartImg, hH = A * ZH.hartH, im = hart && imgReady(hart) ? hart : null;
     const hw = im ? hH * im.naturalWidth / im.naturalHeight : hH * 0.66;
     const prog = Math.min(1, tl / ZH.puls);
     const slag = te > 0 ? 0 : zhSlagNu(tl);                             // op de slagen van het geluid (zhSlagTijden)
     const weg = te > 0 ? Math.min(1, te / ZH.weg) : 0, aHart = 1 - weg;
     const cy = voet - hH * 0.5;
-    // het licht: een cirkel zilverwit licht vanuit het midden van het hart, naar buiten steeds zwakker, die met elke slag
+    // het licht: een cirkel licht (zilverwit, of vuur en goud: ZH.kleur) vanuit het midden van het hart, naar buiten steeds zwakker, die met elke slag
     // opzwelt en weer krimpt (lub-dub) en sterker wordt naarmate de uitbarsting nadert; in de uitbarsting zwelt hij in een keer
     // op en vervaagt. De maten staan in ZH (licht, lichtA, slagA), af te stellen in de losse tool (Silver Pride tuner)
     const R0 = hH, bcx = sx - 0.06 * hH, bcy = voet - 0.5 * hH;                   // het midden van het (iets schuine) hart
@@ -27997,39 +28015,39 @@ function zhTeken(groundY, scale, cx){
     ctx.globalCompositeOperation = 'lighter';
     if (lichtA > 0.01){
       const gl = ctx.createRadialGradient(bcx, bcy, 0, bcx, bcy, lichtR);
-      gl.addColorStop(0, 'rgba(255,255,255,' + Math.min(1, lichtA).toFixed(3) + ')');
-      gl.addColorStop(0.18, 'rgba(235,242,255,' + (0.75 * lichtA).toFixed(3) + ')');
-      gl.addColorStop(0.45, 'rgba(205,222,250,' + (0.32 * lichtA).toFixed(3) + ')');
-      gl.addColorStop(1, 'rgba(190,210,245,0)');
+      gl.addColorStop(0, 'rgba(' + KL.licht[0] + ',' + Math.min(1, lichtA).toFixed(3) + ')');
+      gl.addColorStop(0.18, 'rgba(' + KL.licht[1] + ',' + (0.75 * lichtA).toFixed(3) + ')');
+      gl.addColorStop(0.45, 'rgba(' + KL.licht[2] + ',' + (0.32 * lichtA).toFixed(3) + ')');
+      gl.addColorStop(1, 'rgba(' + KL.licht[3] + ',0)');
       ctx.fillStyle = gl; ctx.fillRect(bcx - lichtR, bcy - lichtR, lichtR * 2, lichtR * 2);
     }
     if (te > 0 && te < 1.3){
       const za = 0.45 * Math.sin(Math.PI * Math.min(1, te / 1.3)), zw = hH * (0.9 + te * 0.8), zh = A * 2.4;   // een zachte lichtzuil omhoog
       const zg = ctx.createLinearGradient(sx, voet, sx, voet - zh);
-      zg.addColorStop(0, 'rgba(215,228,255,' + za.toFixed(3) + ')'); zg.addColorStop(1, 'rgba(215,228,255,0)');
+      zg.addColorStop(0, 'rgba(' + KL.zuil + ',' + za.toFixed(3) + ')'); zg.addColorStop(1, 'rgba(' + KL.zuil + ',0)');
       ctx.fillStyle = zg;
       ctx.beginPath(); ctx.moveTo(sx - zw * 0.5, voet); ctx.lineTo(sx - zw * 0.15, voet - zh); ctx.lineTo(sx + zw * 0.15, voet - zh); ctx.lineTo(sx + zw * 0.5, voet); ctx.closePath(); ctx.fill();
       const ra = (1 - te / 1.3) * 0.5, rr = hH * (0.6 + te * 4);              // een zilveren ring over de grond
-      ctx.strokeStyle = 'rgba(220,232,255,' + ra.toFixed(3) + ')'; ctx.lineWidth = Math.max(1, hH * 0.08);
+      ctx.strokeStyle = 'rgba(' + KL.ring + ',' + ra.toFixed(3) + ')'; ctx.lineWidth = Math.max(1, hH * 0.08);
       ctx.beginPath(); ctx.ellipse(sx, voet, rr, rr * 0.18, 0, 0, Math.PI * 2); ctx.stroke();
     }
     if (te > 0 && te < 0.6){                                                 // BAM: een witte klap vanuit het hart en een schokgolf
       const u = te / 0.6, kr = A * (0.4 + 2.6 * Math.sqrt(u)), ka = (1 - u) * (1 - u);
       const kg = ctx.createRadialGradient(bcx, bcy, 0, bcx, bcy, kr);
-      kg.addColorStop(0, 'rgba(255,255,255,' + (0.95 * ka).toFixed(3) + ')'); kg.addColorStop(0.35, 'rgba(235,242,255,' + (0.6 * ka).toFixed(3) + ')');
-      kg.addColorStop(1, 'rgba(220,232,255,0)');
+      kg.addColorStop(0, 'rgba(' + KL.klap[0] + ',' + (0.95 * ka).toFixed(3) + ')'); kg.addColorStop(0.35, 'rgba(' + KL.klap[1] + ',' + (0.6 * ka).toFixed(3) + ')');
+      kg.addColorStop(1, 'rgba(' + KL.klap[2] + ',0)');
       ctx.fillStyle = kg; ctx.fillRect(bcx - kr, bcy - kr, kr * 2, kr * 2);
       const gr = A * (0.3 + 3.4 * u);
-      ctx.strokeStyle = 'rgba(255,255,255,' + (0.8 * (1 - u)).toFixed(3) + ')'; ctx.lineWidth = Math.max(1.5, A * 0.06 * (1 - u));
+      ctx.strokeStyle = 'rgba(' + KL.golf + ',' + (0.8 * (1 - u)).toFixed(3) + ')'; ctx.lineWidth = Math.max(1.5, A * 0.06 * (1 - u));
       ctx.beginPath(); ctx.arc(bcx, bcy, gr, 0, Math.PI * 2); ctx.stroke();
     }
     // de vonken: pas in de uitbarsting, het licht spat uiteen en de stukjes vliegen naar buiten en een beetje omhoog
     if (te > 0 && te < 1.4){
-      for (const v of z.vonken){
+      for (const [i, v] of z.vonken.entries()){
         const u = te * (1.1 + v.v), d = R0 * (1 + u * 2.6 * v.r);
         const vx = bcx + Math.cos(v.a) * d, vy = bcy + Math.sin(v.a) * d * 0.8 - A * 0.25 * u * u;
         const va = (1 - Math.min(1, te / 1.4)) * (0.55 + 0.45 * v.o);
-        ctx.fillStyle = 'rgba(232,240,255,' + va.toFixed(3) + ')';
+        ctx.fillStyle = 'rgba(' + KL.vonk[i % KL.vonk.length] + ',' + va.toFixed(3) + ')';
         ctx.beginPath(); ctx.arc(vx, vy, Math.max(0.8, hH * (0.03 + 0.025 * v.o)), 0, Math.PI * 2); ctx.fill();
       }
     }
@@ -28040,18 +28058,18 @@ function zhTeken(groundY, scale, cx){
       ctx.save();
       ctx.globalAlpha *= aHart;
       ctx.translate(sx, voet); ctx.rotate(-0.12); ctx.scale(k, k);
-      ctx.shadowColor = 'rgba(200,220,255,' + (0.5 + 0.4 * slag).toFixed(3) + ')'; ctx.shadowBlur = hH * 0.35 * DPR;
+      ctx.shadowColor = 'rgba(' + KL.hart + ',' + (0.5 + 0.4 * slag).toFixed(3) + ')'; ctx.shadowBlur = hH * 0.35 * DPR;
       ctx.drawImage(im, -hw / 2, -hH, hw, hH);
       ctx.restore();
     }
-    if (te >= 0) zhTauPlekken.push({ T: ctx.getTransform(), x: sx, y: voet, A, t: te });
+    if (te >= 0) zhTauPlekken.push({ T: ctx.getTransform(), x: sx, y: voet, A, t: te, vuur: z.vuur });
   }
 }
 // Tau in de lucht boven het hart: dezelfde brul als bij de zonnestraal (straalTauNa), wit met een koele gloed
 function zhTauNa(){
   if (!zhTauPlekken.length) return;
-  const fl = Math.max(...zhTauPlekken.map(P => P.t < ZH.flits ? 1 - P.t / ZH.flits : 0));   // de witte flits over het hele beeld
-  if (fl > 0){ ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = 'rgba(255,255,255,' + (ZH.flitsA * fl * fl).toFixed(3) + ')'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.restore(); }
+  const flP = zhTauPlekken.reduce((a, P) => P.t < a.t ? P : a), fl = flP.t < ZH.flits ? 1 - flP.t / ZH.flits : 0;   // de flits over het hele beeld (wit, bij de Phoenix Seed goud), van het hart dat het laatst uitbarstte
+  if (fl > 0){ ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = 'rgba(' + ZH.kleur[flP.vuur ? 'vuur' : 'zilver'].flits + ',' + (ZH.flitsA * fl * fl).toFixed(3) + ')'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.restore(); }
   if (!tauImgs) return;
   for (const P of zhTauPlekken){
     const t = P.t, brul = (TAU.frames - 1) / TAU.fps;
@@ -28060,13 +28078,13 @@ function zhTauNa(){
     const aan = Math.min(1, t / 0.25), uit = Math.max(0, (t - brul - TAU.vast) / TAU.weg);
     const alfa = TAU.brulAlfa * aan * (1 - uit);
     const g = Math.min(1, t / brul), groot = 1 + TAU.groei * g * g * (3 - 2 * g), op = uit * uit * 0.35;
-    const im = tauImgs[fr];
+    const im = P.vuur ? tauGoudImgs && tauGoudImgs[fr] : tauImgs[fr];
     if (alfa * ZH.tauA <= 0.01 || !im || !im.complete || !im.naturalWidth) continue;
     const h = P.A * TAU.h * ZH.tauH * groot, w = h * bronW(im) / bronH(im);
     const cy = P.y - P.A * (ZH.tauBoven + op);
     ctx.save(); ctx.setTransform(P.T);
     ctx.globalAlpha = alfa * ZH.tauA;
-    ctx.shadowColor = 'rgba(165,200,255,0.95)'; ctx.shadowBlur = P.A * 0.1 * Math.hypot(P.T.a, P.T.b);   // koeler dan bij de meditatie
+    ctx.shadowColor = 'rgba(' + ZH.kleur[P.vuur ? 'vuur' : 'zilver'].tau + ',0.95)'; ctx.shadowBlur = P.A * 0.1 * Math.hypot(P.T.a, P.T.b);   // koeler dan bij de meditatie
     ctx.drawImage(im, P.x - w / 2, cy - h / 2, w, h);
     ctx.restore();
   }
@@ -29005,12 +29023,12 @@ const VS = {
   // emp: na de rol door vuur vliegt iedereen binnen het bereik zo hard (2,5 Amir) en brandt zoveel tikken. stof, tril: het stof over het bereik en de schok
   duw: { bereik: 2, duw: 1268, stun: 1.5, sprong: 0.4, tempo: 1.83, emp: { duw: 1760, brandt: 2 }, stof: 5, tril: 0.55 },
   // Mwenge 13 (vuur.bash, bovenop punten): de schouderstoot van Mwenge 10, tempo keer zo snel, met drie losse upgrades (vsBashUp).
-  // sterk (Strong shoulders): iedereen binnen VS.duw.bereik gaat mee en komt op een kluitje neer: de voorste op doel (Amir voor hem), elke volgende tussen
+  // sterk (Strong shoulders): de max dichtstbijzijnde binnen VS.duw.bereik gaan mee (wie erachter staat niet) en komen op een kluitje neer: de voorste op doel (Amir voor hem), elke volgende tussen
   // verder. Ligt daar zijn vuur, dan schuift doel tot rand Amir binnen de strook. min, max: zo ver vliegt iemand; per: de duw per Amir vlucht. Na de rol door
   // vuur niet verder (dan vliegen ze eruit) maar langer verdoofd (empStun), en ze branden. beide (Both shoulders): zoveel charges, elk laad seconden, een voor een.
   // vaart (Momentum): als VS.vaart, en ook een rake stoot zet het klaar, voor zoveel seconden: ze moeten eerst terugkomen
-  // vuur: zo lang blijft de verkoolde grond hier liggen: duw, rol en duw terug duurt zo'n 3,5 s, en met 4,5 s was het vuur dan net uit
-  bash: { tempo: 1.3, vuur: 6.5, sterk: { doel: 2.3, tussen: 0.16, rand: 0.35, min: 0.35, max: 2.4, per: 704, stun: 1.5, empStun: 2, brandt: 2 }, beide: { charges: 2, laad: 8 }, vaart: 5 },
+  // vuur: zo lang blijft de verkoolde grond hier liggen: duw, rol en duw terug duurt zo'n 3,5 s, en met 4,5 s was het vuur dan net uit. aantal: hooguit zoveel vijanden mee, de dichtstbijzijnde (max is hoe ver het kluitje hooguit vliegt)
+  bash: { tempo: 1.3, vuur: 6.5, sterk: { aantal: 4, doel: 2.3, tussen: 0.16, rand: 0.35, min: 0.35, max: 2.4, per: 704, stun: 1.5, empStun: 2, brandt: 2 }, beide: { charges: 2, laad: 8 }, vaart: 5 },
   ember: { per: 3, tussen: 0.16, lont: 0.8, straal: 0.75, schade: 0.5, groot: 1.5, max: 12 },   // per: zoveel uit een slok; groot: door vuur aangestoken
   // het spoor van drank, de andere versies van de sprint (sbVuurSpoor): plassen die vertragen, en die jij of (contact) een vijand aansteekt.
   // traag: het tempo van wie erin loopt; spring: zo ver springt het vuur naar de volgende plas, na lont; brandt: zo lang
@@ -29263,11 +29281,18 @@ function vsVaartStap(dt){
   if (vsVaart > 0) vsVaart = Math.max(0, vsVaart - dt);
 }
 // ---- Mwenge 13: Strong shoulders, Both shoulders en Momentum (VS.bash) ----
-// De keuze bij Play en na opnieuw (Shift+O, duoKeuze, standaard aan); in de sandbox de drie knoppen van de vijfde vuurkit (sbVuur13). Zie "Mwenge 13" in notities/vuurspuwer-kit.md
+// De keuze bij Play en na opnieuw (Shift+O, duoKeuze, standaard aan); in de sandbox de drie knoppen van de vijfde vuurkit (sbVuur13); in Multiplayer wat je kocht. Zie "Mwenge 13" in notities/vuurspuwer-kit.md
 const VS_13 = { sterk: 'vuurSterk', beide: 'vuurBeide', vaart: 'vuurBashVaart' };
 function vsBash(){ return vsPunten() && !!vsVeld().bash; }
-function vsBashUp(n){ return vsBash() && (sandbox ? sbVuur13[n] : duoKeuze[VS_13[n]] !== 'uit'); }
-function vsBashKeuze(){ return !sandbox && !!(level && level.vuur && level.vuur.bash); }
+const VS_13_KOOP = { sterk: 'stootsterk', beide: 'stootbeide', vaart: 'stootvaart' };   // in Multiplayer: wat je in de winkel kocht (MPC_WINKEL, reeks stoot), zoals gkZwaarNu
+function vsBashUp(n){
+  if (!vsBash()) return false;
+  if (sandbox) return sbVuur13[n];
+  if (pvp){ const K = kitKoop(); return !!(K && K[VS_13_KOOP[n]]); }
+  return duoKeuze[VS_13[n]] !== 'uit';
+}
+function vsBeideVers(){ vsStootN = VS.bash.beide.charges; vsStootKoel = 0; }   // Both shoulders net gekocht of aangezet: meteen twee volle stoten
+function vsBashKeuze(){ return !sandbox && !pvp && !!(level && level.vuur && level.vuur.bash); }
 // de charges van de schouderstoot { charges, laad }, of null als hij er maar een heeft met een gewone afkoeling
 function vsCharges(){ return vsSchouders() ? VS.schouders : vsBashUp('beide') ? VS.bash.beide : null; }
 // Strong shoulders: hoe hard ieder van de rij (van dichtbij naar ver) geduwd wordt om op een kluitje neer te komen, in zijn vuur als dat voor hem ligt
@@ -29276,8 +29301,9 @@ function vsBashDuw(rij, kant){
   for (const p of vsKool) if (p.duur - p.t > 0.5 && Math.abs(p.h - ph) < 40){ const d = (p.x - x) * kant / A; if (d > -0.3 && d < 4.5){ l = Math.min(l, d); r = Math.max(r, d); } }
   const kluit = (rij.length - 1) * S.tussen;
   if (r > 0.5 && l < S.doel + 0.6) doel = Math.max(l + S.rand, Math.min(r - S.rand - kluit, doel));   // de hele kluit binnen de strook
-  return rij.map((q, i) => S.per * Math.max(S.min, Math.min(S.max, doel + i * S.tussen - q.d)));
+  return rij.map((q, i) => ({ kn: vsKluitKracht(doel + i * S.tussen - q.d), nx: x + kant * (doel + i * S.tussen) * A }));   // nx: de plek in de wereld, voor de host (vsVanGast)
 }
+function vsKluitKracht(ver){ const S = VS.bash.sterk; return S.per * Math.max(S.min, Math.min(S.max, ver)); }
 // ---- Mwenge 11: twee charges, en de upgrades Momentum, Bowling en Harden (VS.schouders) ----
 function vsSchouders(){ return vsPunten() && !!vsVeld().schouders; }
 const VS_UP = { momentum: 'vuurMomentum', bowling: 'vuurBowling', harden: 'vuurHarden' };   // de keuze bij Play en na opnieuw (Shift+O, duoKeuze); in de sandbox de drie knoppen
@@ -29383,7 +29409,7 @@ function vsStootRij(kant, duw){                    // duw: de schouderduw van Mw
   const K = VS.ritme.stoot, A = islotA(), x = playerX();
   const L = vsVijanden().filter(([k, o]) => k !== 'reinieren' && Math.abs((o.base || 0) - ph) < CHAR_H * 0.6).map(([k, o]) => ({ k, o, d: (o.x - x) * kant / A })).filter(q => q.d > -0.2).sort((p, q) => p.d - q.d);
   if (!L.length || L[0].d > K.ver) return [];
-  if (duw) return L.filter((q, i) => !i || q.d <= VS.duw.bereik);
+  if (duw){ const R = L.filter((q, i) => !i || q.d <= VS.duw.bereik); return vsBash() ? R.slice(0, VS.bash.sterk.aantal) : R; }   // Strong shoulders: hooguit aantal, de dichtstbijzijnde
   let n = 1; while (n < L.length && L[n].d - L[n - 1].d <= K.rij) n++;
   return L.slice(0, n);
 }
@@ -29394,7 +29420,7 @@ function vsStootRaak(b, rij){
   const D = vsPunten() ? VS.punten.stoot : K;       // Mwenge 10: de voorste ver weg, wie erachter staat een klein stukje; na de rol door vuur vliegt en brandt de hele rij
   if (b.duw){                                      // Mwenge 12, de schouderduw: iedereen binnen het bereik even hard en even lang; na de rol door vuur verder, en ze branden
     const D = VS.duw, S = VS.bash.sterk, kluit = vsBash() ? vsBashDuw(rij, b.kant) : null;   // Mwenge 13: op een kluitje in plaats van even ver
-    if (kluit) rij.forEach((q, i) => vsTref(q.k, q.o, { st: true, kt: b.kant, kn: kluit[i], br: b.emp ? S.brandt : 0, du: b.emp ? S.empStun : S.stun }));
+    if (kluit) rij.forEach((q, i) => vsTref(q.k, q.o, { st: true, kt: b.kant, ...kluit[i], br: b.emp ? S.brandt : 0, du: b.emp ? S.empStun : S.stun }));
     else rij.forEach(q => vsTref(q.k, q.o, { st: true, kt: b.kant, kn: b.emp ? D.emp.duw : D.duw, br: b.emp ? D.emp.brandt : 0, du: D.stun }));
     const ver = rij[rij.length - 1].o.x; for (let i = 1; i <= D.stof; i++) puffWorld(x + (ver - x) * i / D.stof, 5, b.kant * 200, 1.1, ph);   // stof over het hele bereik
     vsKlank(0.9, 140, 0.45); shake = Math.max(shake, D.tril);
@@ -29413,8 +29439,8 @@ function vsStootRaak(b, rij){
 }
 // gestund zonder schade, per soort: hij schuift terug en staat tot het eind van de stun te wankelen. T: zo lang; wk: hij wankelt maar even, zonder stun
 // (Mwenge 11). Wie daar nog verdoofd is wordt alleen geduwd: zijn verdoving loopt gewoon af
-function vsStootStun(k, o, kant, snel, T = VS.ritme.stoot.stun, wk = false){
-  const nog = !!vsCharges() && o.stokStun > 0;
+function vsStootStun(k, o, kant, snel, T = VS.ritme.stoot.stun, wk = false, laat = !!vsCharges()){   // laat: hij heeft charges, dus een lopende verdoving begint niet opnieuw
+  const nog = laat && o.stokStun > 0;
   if (!nog && !wk) o.stokStun = T;
   if (k === 'bandieten'){                          // zoals de counter van de stokken
     o.knock = kant * snel;
@@ -29538,11 +29564,11 @@ function vsNamens(van, doe){                       // bij de host: een kill door
   try { return doe(); } finally { [vsVan, stokHoutGast, gifGast] = oud; }
 }
 // wat een treffer met een vijand doet. q: s schade, kt kant, kn terugslag, dr droog (zonder vuur), ru zo lang wankelt hij, ko zo lang slaat een kooiman niet,
-// pt de fakkel van Mwenge 10 (het schild, vsKlapSchild) met dub dubbel en tik de eerste slag; st: de schouderstoot, met br tikken vuur erna, en in Mwenge 11 du hoe lang en wk alleen wankelen.
+// pt de fakkel van Mwenge 10 (het schild, vsKlapSchild) met dub dubbel en tik de eerste slag; st: de schouderstoot, met br tikken vuur erna, en du hoe lang, wk alleen wankelen (Mwenge 11), nx de plek waar hij hoort te landen (het kluitje van Strong shoulders) en ch of de gast charges heeft.
 // Geeft true als hij leven verloor, false als niet, en null als de klap op zijn dekking bleef
 function vsTref(k, o, q){
   if (mpcGast()) return vsMeld(k, o, q);
-  if (q.st){ vsStootStun(k, o, q.kt, q.kn, q.du, q.wk); if (q.br) vsBrandNa(k, o, q.br); return true; }
+  if (q.st){ vsStootStun(k, o, q.kt, q.kn, q.du, q.wk, q.ch); if (q.br) vsBrandNa(k, o, q.br); return true; }
   const hp0 = o.hp, sch0 = o.schild;
   if (q.pt && k === 'schildmannen'){ vsKlapSchild(o, q); if (o.schild === sch0 && mpcLeeft(o)) return null; }
   else vsRaak(k, o, q.s, q.kt, q.kn, q.dr);
@@ -29556,6 +29582,7 @@ function vsMeld(k, o, q){
   const schild = k === 'schildmannen' && o.schild > 0, via = tlogVia;
   if (!q.st){ if (k === 'schildmannen') schbRaakLokaal(o); else pvpRaakLokaal(o); islotKleiRaak(); }
   tlogVia = 'vuur'; try { tlogRaak(o); } finally { tlogVia = via; }
+  if (q.st) q = { ...q, nx: q.nx === undefined ? undefined : Math.round(q.nx), ch: vsCharges() ? 1 : 0 };
   pvpZendAan(0, { t: 'mh', a: k, id: o.mpId, f: 'vuur', sf: -1, x2: islotDubbelNu() ? 1 : undefined, q });
   return !schild;
 }
@@ -29563,7 +29590,10 @@ function vsMeld(k, o, q){
 function vsVanGast(m, o){
   const q = m.q; if (!q || typeof q !== 'object') return;
   const n = (v, max) => Math.max(0, Math.min(max, +v || 0));
-  vsTref(m.a, o, { s: n(q.s, 6), kt: q.kt === 1 ? 1 : -1, kn: n(q.kn, 1500), dr: !!q.dr, ru: n(q.ru, 3), ko: n(q.ko, 3), pt: !!q.pt, dub: !!q.dub, tik: !!q.tik, st: !!q.st, br: Math.round(n(q.br, 5)) });
+  const kt = q.kt === 1 ? 1 : -1;
+  // het kluitje: hoe hard hij moet rekent de host uit vanaf waar de vijand bij hem staat, die van de gast loopt een fractie achter
+  const kn = q.st && Number.isFinite(q.nx) ? vsKluitKracht((q.nx - o.x) * kt / islotA()) : n(q.kn, 1500);
+  vsTref(m.a, o, { du: q.du ? n(q.du, 3) : undefined, wk: !!q.wk, ch: !!q.ch, s: n(q.s, 6), kt, kn, dr: !!q.dr, ru: n(q.ru, 3), ko: n(q.ko, 3), pt: !!q.pt, dub: !!q.dub, tik: !!q.tik, st: !!q.st, br: Math.round(n(q.br, 5)) });
 }
 function vsRaak(k, o, schade, kant, knock, droog){   // droog: een klap zonder vuur, dus geen brand
   const hp0 = o.hp, eig = gifTikNu;
@@ -51006,12 +51036,13 @@ const WKK = {
   speerL: 1.92,             // een speer rechtop in het rek (Amir)
   plank: { B: 2.3, top: 1.3, icoon: 0.5 },                // de uitstalplank: breedte, bovenkant van het plaatje boven de grond, hoogte van een ding (Amir)
   label: { B: 0.27, H: 0.66 },                            // het leren prijslabel (Amir)
-  cats: [ { k: 'spears', naam: 'Spears', stok: 'Sticks', stand: 'rek' }, { k: 'supplies', naam: 'Supplies', stand: 'plank' },
+  cats: [ { k: 'spears', naam: 'Spears', stok: 'Sticks', stand: 'rek' }, { k: 'torch', naam: 'Torch', stand: 'plank' },   // torch: de schouderstoot, alleen voor de vuurspuwer
+          { k: 'supplies', naam: 'Supplies', stand: 'plank' },
           { k: 'charms', naam: 'Charms', stand: 'plank' }, { k: 'team', naam: 'Team', stand: 'plank' } ],
   waar: { speer: 'spears', pathfinder: 'spears', piercer: 'spears', ardhireach: 'spears', hout: 'spears', klauw: 'spears', goud: 'spears', ardhi: 'spears',
           kalebas: 'supplies', gif: 'supplies', slot: 'supplies', tas: 'supplies', bones: 'supplies', bonesXL: 'supplies', fangs: 'supplies', fangsXL: 'supplies', ants: 'supplies', antsXL: 'supplies', mirrors: 'supplies', klei: 'supplies',
-          leven: 'charms', amulet: 'charms', fc: 'charms', gk: 'charms',
-          zilverhart: 'team', bennu: 'team', geef: 'team' },
+          leven: 'charms', amulet: 'charms', fc: 'charms', gk: 'charms', stoot: 'torch',
+          zilverhart: 'team', phoenix: 'team', bennu: 'team', geef: 'team' },
   speerBeeld: { speer: null, pathfinder: 'design/speer/pathfinder/jav.png', piercer: 'design/speer/piercer/jav.png', ardhireach: 'design/speer/ardhi/jav.png' }
 };
 const wkk = { aan: false, verkoop: false, cat: 0, i: 0, upg: null, rects: [], borden: [], upKnop: [], schud: null, imgs: {}, plank: null, na: [] };
@@ -51037,7 +51068,7 @@ function wkkZichtbaar(q){
   if (q.k === 'gif' && jerGifHier() && !jerWaar.mijnUI) return false;        // op de maps van Jeradi verkoopt Duka geen gif (JER)
   if (q.shani && !shaniWinkelAan()) return false;                            // de spullen van Bibi Shani: alleen bij haar (SHANI_WAAR)
   if (shaniWinkelAan() && !shaniWaar.voorraad.includes(q.k)) return false;       // bij haar: alleen wat ze nog heeft, ook de kalebas
-  if ((q.k === 'zilverhart' || q.k === 'bennu') && !mpcZhZien()) return false;
+  if (MPC_REVIVE.includes(q.k) && !mpcZhZien()) return false;
   return true;
 }
 // wat er in een categorie ligt: [{q, aan, id}], Give gold een keer per teamgenoot
@@ -51073,6 +51104,7 @@ function wkkBeeldSrc(q){
   if (islotWinkelDing(q)) return ISLOT.info[q.k].img;          // de spullen van Kivuli (ISLOT)
   if (q.k === 'kalebas') return HPPOTION_SRC;
   if (q.k === 'zilverhart') return 'items/zilverhart/hart.png';
+  if (q.k === 'phoenix') return ZH.beeld.vuur;
   if (q.k === 'bennu') return 'items/bennu/veren.png';
   if (q.k === 'geef') return 'design/winkel_ui/munt.png';
   if (q.k === 'tas') return tasBeeld();                        // de volgende tas (TASSEN)
@@ -92761,7 +92793,11 @@ const BALK = [
     icoon: () => '<img class="klein" data-islot="' + i + '" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="">', staat(){ return islotStaat(i); } })),
   { id: 'zilverhart', toets: 'G', icoon: () => '<img class="klein" src="items/zilverhart/hart_icoon.png" alt="">', staat(){   // Silver Pride (ZH)
       const dl = zhLevelAan(), solo = !!(pvp && pvp.solo);                // solo: het hart werkt vanzelf, dus altijd klaar
-      return { zien: dl || zhCarry > 0, klaar: solo || zhDodeVoor() != null, p: 1, tel: dl ? null : zhCarry, dim: !solo && zhDodeVoor() == null };
+      return { zien: dl || zhCarry > 0 && !mpVuur(), klaar: solo || zhDodeVoor() != null, p: 1, tel: dl ? null : zhCarry, dim: !solo && zhDodeVoor() == null };
+    } },
+  { id: 'phoenix', toets: 'G', icoon: () => '<img class="klein" src="' + ZH.icoon.vuur + '" alt="">', staat(){   // Phoenix Seed: hetzelfde item bij Torch (ZH)
+      const klaar = !!(pvp && pvp.solo) || zhDodeVoor() != null;
+      return { zien: zhCarry > 0 && mpVuur(), klaar, p: 1, tel: zhCarry, dim: !klaar };
     } },
   { id: 'bennu', toets: 'G', icoon: () => '<img class="klein" src="items/bennu/veren_icoon.png" alt="">', staat(){   // Feathers of the Bennu (BN)
       const solo = !!(pvp && pvp.solo), klaar = solo || bnDodeVoor() != null;
@@ -102540,7 +102576,7 @@ for (const n of Object.keys(sbVuur12)) document.getElementById('sbvuur' + n).onc
   if (sbVuurKit !== 'scorched') sbVuurKitZet('scorched'); else { sbVuur12[n] = !sbVuur12[n]; if (n === 'vaart') vsVaartWeg(); sbVuurKnoppen(); }
 };
 for (const n of Object.keys(sbVuur13)) document.getElementById('sbvuur13' + n).onclick = () => {   // de drie schakelaars van Mwenge 13, net zo
-  if (sbVuurKit !== 'bash') sbVuurKitZet('bash'); else { sbVuur13[n] = !sbVuur13[n]; if (n === 'vaart') vsVaartWeg(); if (n === 'beide'){ vsStootN = VS.bash.beide.charges; vsStootKoel = 0; } sbVuurKnoppen(); }
+  if (sbVuurKit !== 'bash') sbVuurKitZet('bash'); else { sbVuur13[n] = !sbVuur13[n]; if (n === 'vaart') vsVaartWeg(); if (n === 'beide') vsBeideVers(); sbVuurKnoppen(); }
 };
 for (const n of Object.keys(sbVuurUp)) document.getElementById('sbvuur' + n).onclick = () => {   // de upgrades van Mwenge 11
   sbVuurUp[n] = !sbVuurUp[n]; if (sbVuurUp[n] && sbVuurKit !== 'schouders') sbVuurKitZet('schouders'); else sbVuurKnoppen();
@@ -105427,7 +105463,8 @@ function mpTkStap(){
     const K = mpTkKaart[p], g = pvpAnderNu(p) || {};
     const d = !!g.d, l = Math.max(0, g.l | 0), max = Math.max(g.lm || pvp.levens || 3, l);   // lm: zijn eigen maximum (een gekocht Extra life)
     const broek = pvp.broek[p] || 'homefinder', naam = mpSpelerNoem(p) || 'Player ' + (p + 1);
-    const sl = [d, d && g.rz ? 1 : 0, l, max, g.zc | 0, g.bc | 0, broek, naam].join('|');
+    const vu = mpVuurVan(p); if (vu && (g.zc | 0) > 0) zhLaad(true);   // hij draagt een Phoenix Seed: het beeld alvast laden
+    const sl = [d, d && g.rz ? 1 : 0, l, max, g.zc | 0, g.bc | 0, vu ? 1 : 0, broek, naam].join('|');
     if (sl !== K.sl){
       K.sl = sl;
       K.el.classList.toggle('dood', d);
@@ -105436,7 +105473,7 @@ function mpTkStap(){
       K.lv.innerHTML = d ? (g.rz ? '<em class="terug">REVIVING</em>' : '<em>DOWN</em>')
                          : Array.from({ length: max }, (_, i) => '<span' + (i < l ? '' : ' class="leeg"') + '></span>').join('');
       const tel = n => n > 1 ? '<sub>' + n + '</sub>' : '';
-      K.it.innerHTML = ((g.zc | 0) > 0 ? '<span title="Silver Pride"><img src="items/zilverhart/hart_icoon.png" alt="">' + tel(g.zc | 0) + '</span>' : '')
+      K.it.innerHTML = ((g.zc | 0) > 0 ? '<span title="' + (vu ? 'Phoenix Seed' : 'Silver Pride') + '"><img src="' + ZH.icoon[vu ? 'vuur' : 'zilver'] + '" alt="">' + tel(g.zc | 0) + '</span>' : '')
                      + ((g.bc | 0) > 0 ? '<span title="Feathers of the Bennu"><img src="items/bennu/veren_icoon.png" alt="">' + tel(g.bc | 0) + '</span>' : '');
     }
     if (bak || !K.bakOk) K.bakOk = mpTkPortret(K.cv, p, broek);
@@ -105593,9 +105630,9 @@ function mpWapenZet(w){
   mpBroekPas();                                    // de speer is Mkuki met een outfit, de stokken het oude tenue met een broek
   mpWapenToon();
 }
-// ---- de vuurspuwer (Mwenge 10) in Co-op en solo Survival ----
+// ---- de vuurspuwer (Mwenge 13) in Co-op en solo Survival ----
 // De derde keuze naast Spear en Sticks, bewaard als amir.mpvuur. Hij speelt op de stokken (pvp.wapen blijft 'stok'), met
-// pvp.vuur erbij: mpWapenLevel zet dan het veld vuur van Mwenge 10 in het level. Van de anderen staat het in pvp.vuurVan (vu in
+// pvp.vuur erbij: mpWapenLevel zet dan het veld vuur van Mwenge 13 in het level. Van de anderen staat het in pvp.vuurVan (vu in
 // het bericht 'wapen'). In het Duel val je terug op je gewone wapen. Een potje met een vuurspuwer in het team telt voor niemand
 // voor de highscores. Hoe zijn vuur bij de anderen komt: vsMee, vsTref en vsKoolVan. Zie notities/vuurspuwer.md.
 function mpVuur(){ return !!(pvp && pvp.vuur); }
@@ -105651,7 +105688,7 @@ function mpStokken(){ return !!(pvp && pvp.mij != null && pvp.wapen && pvp.wapen
 // het level van een potje: met de stokken als een level met stokken, zonder speer en zonder rug
 function mpWapenLevel(lv){
   if (mpStokken()){ lv.stokken = true; lv.geenSpeer = true; lv.rugMax = 0; lv.grondklap = true; }   // ook de grondklap (GK.koelCoop), in Co-op en in het Duel
-  if (mpVuur()){ lv.vuur = { ...VUUR_10.vuur }; lv.grondklap = false; }   // de vuurspuwer: F in de lucht is zijn terugsprong
+  if (mpVuur()){ lv.vuur = { ...VUUR_13.vuur }; lv.grondklap = false; }   // de vuurspuwer: F in de lucht is zijn terugsprong
   return lv;
 }
 pvpEl('mpwpspeer').onclick = () => mpWapenZet('speer');
@@ -106664,7 +106701,7 @@ const MPC_ACHTERKAMER = { r: -22200, l: -24400, plek: -22320, kist: -23900, goud
 // dan een trage fade naar zwart en weer open in de winkel (`fade`, ook terug de straat op)
 const MPC_WINKEL_WEG = { wacht: 3, fade: { uit: 1.1, glij: 0.25, in: 1.1, dim: 1 }, aftel: 3 };   // aftel: zoveel s na het laatste Ready (Not ready houdt het tegen)
 // de tabs van de winkel (cat in MPC_WINKEL); de eerste heet Sticks voor een stokspeler. Team alleen met een teamgenoot
-const MPC_WINKEL_CAT = [ { k: 'wapen', naam: 'Spears', stok: 'Sticks' }, { k: 'voorraad', naam: 'Supplies' },
+const MPC_WINKEL_CAT = [ { k: 'wapen', naam: 'Spears', stok: 'Sticks', vuur: 'Torch' }, { k: 'voorraad', naam: 'Supplies' },
   { k: 'charm', naam: 'Charms & life' }, { k: 'team', naam: 'Team' } ];
 // wat de marktman zegt (de tekstballon links, mpcZeg)
 const MPC_ZEG = {
@@ -106730,6 +106767,15 @@ const MPC_WINKEL = [
     uitleg: 'Your ground slam hits every enemy the wave reaches' },   // GK.rang
   { k: 'schok', cat: 'wapen',    naam: 'Ground slam: shockwave',   prijs: 40, reeks: 'gk', eis: 'gk', stok: true,
     uitleg: 'Your ground slam throws enemies much further back' },   // GK.zwaar.knock
+  // de schouderstoot van Torch (vuur: true: alleen voor de vuurspuwer te zien): de basis gratis, de drie upgrades samen in elke volgorde 40, 50 en 60 (VS.bash, vsBashUp)
+  { k: 'stoot', cat: 'wapen',    naam: 'Shoulder slam',            prijs: 0, basis: true, vuur: true,
+    uitleg: 'Part of your kit. Hold down and a direction, then attack: the first enemy flies back, those close behind him stagger back a little, and all are stunned for 2 s. It does no damage. Ready again after 8 s' },
+  { k: 'stootsterk', cat: 'wapen', naam: 'Shoulder slam: strong shoulders', prijs: 40, reeks: 'stoot', eis: 'stoot', vuur: true,
+    uitleg: 'Your slam throws back up to 4 enemies within reach and drops them in one bunch, right in your fire if it lies there. They are stunned for 1.5 s' },   // VS.bash.sterk
+  { k: 'stootbeide', cat: 'wapen', naam: 'Shoulder slam: both shoulders', prijs: 40, reeks: 'stoot', eis: 'stoot', vuur: true,
+    uitleg: 'Two slams instead of one, each back after 8 s. The second can follow at once, also the other way' },   // VS.bash.beide
+  { k: 'stootvaart', cat: 'wapen', naam: 'Shoulder slam: momentum', prijs: 40, reeks: 'stoot', eis: 'stoot', vuur: true,
+    uitleg: 'After a slam that lands, or a tap and heavy strike that both land, your next combo is 20% faster' },   // VS.bash.vaart
   { k: 'leven', cat: 'charm',    naam: 'Extra life',               prijs: [60, 100, 150, 300], uitleg: 'One more life, for the rest of the game', duel: true, uitlegDuel: 'One more life in every round, for the rest of the duel' },
   { k: 'amulet', cat: 'charm',   naam: 'Gris-gris',                prijs: [40, 75, 110], duel: true, uitleg: ['A charm against harm: 10% chance a hit costs you no life',
                                                                             'Stronger charm: 20% chance', 'Strongest charm: 30% chance'] },   // GRISGRIS
@@ -106741,6 +106787,10 @@ const MPC_WINKEL = [
     uitleg: 'Kneel and blow these feathers of the Bennu to your fallen co-op partner: they rise again. A sphere of air shields you while you blow, nothing gets in. If you fall yourself, the feathers bring you back. Press G when a teammate is down. You carry one at a time',
     uitlegSolo: 'When you fall, these feathers of the Bennu gather around you in a sphere of air and bring you back with one life. For 4 seconds nothing can harm you: get away. You carry one at a time',
     sfeer: 'The Bennu burns and rises from its own ashes. Its feathers remember how.' },   // Feathers of the Bennu (BN): de speer, de tegenhanger van Silver Pride
+  { k: 'phoenix', cat: 'team', nieuw: true, naam: 'Phoenix Seed',  prijs: [35, 50, 65], prijsSolo: [50, 80, 110], vuur: true,
+    uitleg: 'Lay this burning seed beside your fallen co-op partner: it beats like a heart, bursts into flame, and they rise from the fire. For 3 seconds they cannot be harmed, but cannot use abilities. Press G when a teammate is down. If you fall yourself, the seed brings you back. You carry one at a time',
+    uitlegSolo: 'When you fall, this burning seed bursts into flame a few seconds later and you rise from the fire with one life. For 4 seconds nothing can harm you: get away. You carry one at a time',
+    sfeer: 'A phoenix leaves no bones. Only a seed, still warm, waiting for a breath.' },   // Phoenix Seed: Silver Pride (ZH) voor Torch, in vuur en goud
   // de spullen van Kivuli (ISLOT): alleen bij hem te koop, een per speler per bezoek, in je tas; 1, 2 en 3 gebruiken ze (ISLOT_TOETS)
   { k: 'bones',   cat: 'voorraad', kivuli: true, naam: "Sack o' Bones",    prijs: 25, ...MPC_WINKEL_KIV.bones },
   { k: 'bonesXL', cat: 'voorraad', kivuli: true, naam: "Larger Sack o' Bones",    prijs: 50, ...MPC_WINKEL_KIV.bonesXL },   // dubbele prijs, 5 charges
@@ -108255,7 +108305,7 @@ function mpCoopNieuw(){
            zak: [], goud: 0, reeks: {}, eind: null,
            doodT: {}, reviveTon: {}, symbolen: [], reviveRust: {}, symId: 0,   // per slot: sinds wanneer dood, zijn revive-ton, zijn symbool
            leegQ: {}, losWeg: new Set(), losVorig: {}, gezien: new Map(), sleutelT: 0, zendT: 0,
-           koop: { kracht: false, rond: false, opp: false, slot: false, hout: false, slam: false, wijd: false, schok: false, leven: 0, amulet: mpcBeginAmulet(), tas: 0 },   // wat ik in de winkel kocht (ieder het zijne)
+           koop: { kracht: false, rond: false, opp: false, slot: false, hout: false, slam: false, wijd: false, schok: false, stootsterk: false, stootbeide: false, stootvaart: false, leven: 0, amulet: mpcBeginAmulet(), tas: 0 },   // wat ik in de winkel kocht (ieder het zijne)
            wkKlaar: {}, mijnKlaar: false };   // Ready in de winkel per slot: de host telt iedereen, ieder weet wie al klaar is
 }
 // wat er in een ronde komt: willekeurig uit de soorten die aan staan, bij Both de helft van de keren de moeilijke
@@ -109198,7 +109248,7 @@ function mpCoopOntvang(m){
   if (m.t === 'isl'){ islotStart(m, false); return true; }          // een ding van Kivuli (ISLOT)
   if (m.t === 'islm'){ delete islotMir[m.q]; return true; }
   if (m.t === 'isls'){ islotSlangDoodId(m.id); return true; }      // Sack o' Fangs: de host zegt dat een slang geraakt is        // Oil of Mirrors: hij is weer zichtbaar
-  if (m.t === 'zh'){ zhStart(+m.x || 0, +m.h || 0, m.voor, !!m.zelf); return true; }   // Silver Pride: een teamgenoot legde het hart neer, of het hart klopt op zijn eigen lijk (ZH)
+  if (m.t === 'zh'){ zhStart(+m.x || 0, +m.h || 0, m.voor, !!m.zelf, !!m.v); return true; }   // Silver Pride: een teamgenoot legde het hart neer, of het hart klopt op zijn eigen lijk (ZH)
   if (m.t === 'bn'){ bnVan(m); return true; }        // Feathers of the Bennu: een teamgenoot blaast de veren, of ze halen hem zelf terug (BN)
   if (m.t === 'symPak'){
     C.symbolen = C.symbolen.filter(S => S.id !== m.id);
@@ -111047,8 +111097,9 @@ function mpcWinkelHeb(q){
   if (q.basis) return true;                         // de basis van de kit: altijd Owned
   if (q.k === 'tas') return !tasVolgende();          // de grootste tas uit de winkel (of het Hunter's Pack) heb je al
   const K = mpcWs().koop; return Array.isArray(q.prijs) ? (K[q.k] || 0) >= q.prijs.length : (q.k in K) && !!K[q.k]; }
-// de speerspullen (speer: true) ziet een stokspeler niet, en Hardwood sticks (stok: true) alleen hij
-function mpcWinkelVoorMij(q){ if (pvp && pvp.dw && !q.duel) return false; if (mpVuur()) return !q.speer && !q.stok; return stokAan() ? !q.speer : !q.stok; }   // het Duel: alleen wat duel: true heeft   // Silver Pride is van de stokken, de veren van de speer (ook solo)
+// de speerspullen (speer: true) ziet een stokspeler niet, en Hardwood sticks (stok: true) alleen hij; vuur: true ziet alleen Torch
+const MPC_REVIVE = ['zilverhart', 'bennu', 'phoenix'];   // de revive-items: alleen met een teamgenoot, of solo voor jezelf (mpcZhZien)
+function mpcWinkelVoorMij(q){ if (pvp && pvp.dw && !q.duel) return false; if (q.vuur) return mpVuur(); if (mpVuur()) return !q.speer && !q.stok; return stokAan() ? !q.speer : !q.stok; }   // het Duel: alleen wat duel: true heeft   // Silver Pride is van de stokken, de veren van de speer (ook solo)
 function mpcWinkelNiet(q, vast){
   const C = mpcWs(), K = C.koop, handVol = spear || spearFound || rugTrekT > 0;
   let r = null;
@@ -111064,8 +111115,9 @@ function mpcWinkelNiet(q, vast){
   else if (q.stand && q.stand.w && wardAnderWakker(q.stand)) r = 'Only one ward can be awake.';
   else if (q.k === 'kalebas' && (mpcKalebasTas() || vast != null) && invVol()) r = 'Your bag is full.';   // het Duel (en terugkopen): de kalebas gaat in je tas
   else if (q.k === 'kalebas' && !mpcKalebasTas() && vast == null && lives >= levensStart()) r = 'Your lives are full.';
-  else if ((q.k === 'zilverhart' || q.k === 'bennu') && !mpcZhZien()) r = 'Only with a teammate.';
+  else if (MPC_REVIVE.includes(q.k) && !mpcZhZien()) r = 'Only with a teammate.';
   else if (q.k === 'zilverhart' && zhCarry >= ZH.max) r = 'You already carry a Silver Pride.';
+  else if (q.k === 'phoenix' && zhCarry >= ZH.max) r = 'You already carry a Phoenix Seed.';
   else if (q.k === 'bennu' && bnCarry >= ZH.max) r = 'You already carry the Feathers of the Bennu.';
   else if (q.k === 'speer' && (!rugAan() || (rugVol() && handVol))) r = 'Your hand and back are full.';
   else if (q.k === 'gif' && gifCarry >= 1 + RUG_MAX) r = 'One poison per spear slot (' + (1 + RUG_MAX) + ').';
@@ -111091,6 +111143,7 @@ function mpcWinkelKoop(q, aan, vast, lading){
   else if (q.k === 'speer'){ rugErbij(pvp ? false : 'geel'); if (!spear && !spearFound && rugTrekT <= 0) rugTrekKlaar(); setSpearLabel(); }
   else if (q.k === 'gif'){ gifCarry++; invHud(); tekst = 'Poison in your bag. Press I to smear it on your spears.'; }
   else if (q.k === 'zilverhart'){ K.zilverhart = (K.zilverhart || 0) + 1; zhCarry++; zhLaad(); tekst = pvp.solo ? 'Silver Pride in your bag. If you fall, it brings you back.' : 'Silver Pride in your bag. Press G when a teammate is down. If you fall, it brings you back.'; }
+  else if (q.k === 'phoenix'){ K.phoenix = (K.phoenix || 0) + 1; zhCarry++; zhLaad(); tekst = pvp.solo ? 'Phoenix Seed in your bag. If you fall, it brings you back.' : 'Phoenix Seed in your bag. Press G when a teammate is down. If you fall, it brings you back.'; }   // dezelfde tas als Silver Pride (zhCarry): wie met de fakkel speelt draagt de Phoenix Seed
   else if (q.k === 'bennu'){ K.bennu = (K.bennu || 0) + 1; bnCarry++; bnLaad(); tekst = pvp.solo ? 'Feathers of the Bennu in your bag. If you fall, they bring you back.' : 'Feathers of the Bennu in your bag. Press G when a teammate is down. If you fall, they bring you back.'; }
   else if (q.k === 'leven'){ K.leven++; pvp.levens++; lives++; drawLives(); }
   else if (q.k === 'tas'){ K.tas = tasNiveau() + 1; invHud(); tekst = 'Bought: ' + q.naam + '. Your bag now has ' + invMax() + ' slots.'; }   // vervangt de vorige tas
@@ -111109,7 +111162,7 @@ function mpcWinkelKoop(q, aan, vast, lading){
   }
   else if (q.stand) wardZet(q.stand);                   // een amulet terugkopen, met zijn stand
   else if (q.k === 'geef'){ pvpZendAan(aan, { t: 'geef', n: MPC.geef }); mpcMuntAnder(aan, MPC.geef); tekst = 'You gave ' + (pvp.spelers.length > 2 ? mpSpelerNoem(aan, true) : 'your teammate') + ' ' + MPC.geef + ' gold.'; }
-  else { K[q.k] = true; if (q.k === 'slot'){ RUG_MAX++; setSpearLabel(); } if (STOK.skins[q.k]) stokSkinLaad(q.k); if (q.k === 'ardhi' || q.k === 'ardhiroots') ardhiLaad(); }
+  else { K[q.k] = true; if (q.k === 'stootbeide') vsBeideVers(); if (q.k === 'slot'){ RUG_MAX++; setSpearLabel(); } if (STOK.skins[q.k]) stokSkinLaad(q.k); if (q.k === 'ardhi' || q.k === 'ardhiroots') ardhiLaad(); }
   // Undo: alleen de laatste aankoop, bij deze marktman (weg bij de deur uit, mpcWinkelUit), zolang hij onaangeroerd is
   mpcLaatste = q.k === 'geef' ? null : { q, prijs, na: mpcUndoStand(), tas: q.k === 'kalebas' && (mpcKalebasTas() || vast != null) };   // tas: de kalebas ging in je tas, niet in je levens
   playHppotionPickupSound();
@@ -111138,7 +111191,7 @@ function mpcUndoKan(){
   if (k === 'kalebas' || k === 'leven') return lives === na.lives;
   if (k === 'speer') return mpcSperenTel() === na.speren;
   if (k === 'gif') return gifCarry === na.gif && gifCarry > 0;
-  if (k === 'zilverhart') return zhCarry === na.zh && zhCarry > 0;
+  if (k === 'zilverhart' || k === 'phoenix') return zhCarry === na.zh && zhCarry > 0;
   if (k === 'bennu') return bnCarry === na.bn && bnCarry > 0;
   if (k === 'slot') return RUG_MAX === na.rugMax;
   if (k === 'tas') return tasNiveau() > 0 && invGebruikt() <= TASSEN[tasNiveau() - 1].plekken;   // alles moet in de vorige tas passen
@@ -111160,7 +111213,7 @@ function mpcAfgeef(q, gewoon){
     setSpearLabel();
   }
   else if (k === 'gif'){ gifCarry--; invHud(); }
-  else if (k === 'zilverhart'){ K.zilverhart = Math.max(0, (K.zilverhart || 0) - 1); zhCarry = Math.max(0, zhCarry - 1); }
+  else if (k === 'zilverhart' || k === 'phoenix'){ K[k] = Math.max(0, (K[k] || 0) - 1); zhCarry = Math.max(0, zhCarry - 1); }
   else if (k === 'bennu'){ K.bennu = Math.max(0, (K.bennu || 0) - 1); bnCarry = Math.max(0, bnCarry - 1); }
   else if (k === 'pathfinder'){                       // een gedragen Pathfinder wordt weer gewoon, de rug eerst
     K.pathfinder = pfAantal() - 1;
@@ -111223,7 +111276,7 @@ function mpcVerkoopPrijs(q){
 }
 // hoeveel je ervan hebt om te verkopen (0: niets, dan is er geen verkoopknop)
 // vaardigheden die je geleerd hebt (en Extra life) blijven van jou: niet te verkopen, niet in de verkoopstand
-const MPC_VERKOOP_NOOIT = ['fc', 'kracht', 'rond', 'opp', 'slot', 'tas', 'gk', 'slam', 'wijd', 'schok', 'ardhiroots', 'ardhibloom', 'pfmerk', 'pfwond', 'pfzweep', 'leven', 'geef'];
+const MPC_VERKOOP_NOOIT = ['fc', 'kracht', 'rond', 'opp', 'slot', 'tas', 'gk', 'slam', 'wijd', 'schok', 'stoot', 'stootsterk', 'stootbeide', 'stootvaart', 'ardhiroots', 'ardhibloom', 'pfmerk', 'pfwond', 'pfzweep', 'leven', 'geef'];
 function mpcVerkoopbaar(q){ return !MPC_VERKOOP_NOOIT.includes(q.k); }
 function mpcVerkoopHeb(q){
   const K = mpcWs().koop;
@@ -111234,7 +111287,7 @@ function mpcVerkoopHeb(q){
   if (q.k === 'kalebas') return hppotionCarry;      // de kalebassen in je tas (gekocht wordt een kalebas meteen een leven)
   if (q.k === 'speer') return pvp ? rugSperen.length : rugSperen.filter(r => r.blauw === 'geel').length;   // buiten Co-op alleen de gekochte (geel)
   if (q.k === 'gif') return gifCarry;
-  if (q.k === 'zilverhart') return zhCarry;
+  if (q.k === 'zilverhart' || q.k === 'phoenix') return zhCarry;
   if (q.k === 'bennu') return bnCarry;
   if (q.k === 'pathfinder') return pfAantal();
   if (q.k === 'piercer') return spAantal();
@@ -111657,7 +111710,7 @@ function mpcInfoToon(){
 }
 // het plaatje van een artikel: de speren, de kalebas en Silver Pride uit hun eigen map, de rest uit items/winkel/ (Grok, in de stijl van de winkelspullen; de stokken zijn de echte stokken uit het spel)
 // een naam in plaats van 1: het plaatje van een ander artikel (de nieuwe upgrades van de kit hebben nog geen eigen plaatje)
-const MPC_IKOON_IMG = { tas: 1, fc: 1, kracht: 1, rond: 1, opp: 'fc', slot: 1, gif: 1, leven: 1, amulet: 1, hout: 1, klauw: 1, goud: 1, slam: 1, gk: 'slam', wijd: 'slam', schok: 'slam', ardhi: 1, ardhiroots: 1, ardhibloom: 1, pfmerk: 1, pfwond: 1, pfzweep: 1 };
+const MPC_IKOON_IMG = { tas: 1, fc: 1, kracht: 1, rond: 1, opp: 'fc', slot: 1, gif: 1, leven: 1, amulet: 1, hout: 1, klauw: 1, goud: 1, slam: 1, gk: 'slam', wijd: 'slam', schok: 'slam', stoot: 1, stootsterk: 'stoot', stootbeide: 'stoot', stootvaart: 'stoot', ardhi: 1, ardhiroots: 1, ardhibloom: 1, pfmerk: 1, pfwond: 1, pfzweep: 1 };
 // Give 5 gold: de kleuren van een outfit als stipjes achter zijn naam. Mkuki uit zijn zones (broek, schort, riem), Outfit 1
 // is de skin zelf; de stoktribe: broek en leeuwenvacht
 const MPC_SET_KLEUR = { mk1: ['#3c3839', '#bb8e63', '#88231f'],
@@ -111690,6 +111743,7 @@ function mpcBeeld(q, aan){
     case 'tas': return '<img src="' + tasBeeld() + '" alt="">';   // de volgende tas (TASSEN)
     case 'geef': return mpcGeefBeeld(aan);
     case 'bennu': return '<img src="items/bennu/veren.png" alt="">';   // Feathers of the Bennu: drie roze veren (tools/bennu_item.py)
+    case 'phoenix': return '<img src="' + ZH.beeld.vuur + '" alt="">';   // Phoenix Seed: het hart in vuur en goud, zonder medaillon
     case 'zilverhart': return '<span class="zhbeeld"><img src="items/zilverhart/hart.png" alt=""><img class="zhmed" src="items/zilverhart/leeuw_medaillon.png" alt=""></span>';   // Silver Pride: het leeuwenmedaillon linksboven
   }
   const f = MPC_IKOON_IMG[q.k];
@@ -111714,7 +111768,7 @@ function mpcDraagToon(){
   const tas = [];
   if (hppotionCarry) tas.push(hppotionCarry + (hppotionCarry > 1 ? ' gourds' : ' gourd'));
   if (gifCarry) tas.push(gifCarry + ' poison');
-  if (zhCarry) tas.push('Silver Pride');
+  if (zhCarry) tas.push(mpVuur() ? 'Phoenix Seed' : 'Silver Pride');
   if (bnCarry) tas.push('Feathers of the Bennu');
   if (gifHits > 0) tas.push('poison on your spears');
   if (tas.length) h += '<small>In your bag: ' + tas.join(', ') + '</small>';
@@ -111742,16 +111796,16 @@ function mpcWinkelToon(){
   el.innerHTML = '';
   const anderen = pvp.spelers.filter(p => p !== pvp.mij);
   // de tabs: alleen die er iets voor jou in hebben
-  const tabs = MPC_WINKEL_CAT.filter(c => MPC_WINKEL.some(q => q.cat === c.k && mpcWinkelVoorMij(q) && (q.k !== 'geef' || anderen.length) && ((q.k !== 'zilverhart' && q.k !== 'bennu') || mpcZhZien())));
+  const tabs = MPC_WINKEL_CAT.filter(c => MPC_WINKEL.some(q => q.cat === c.k && mpcWinkelVoorMij(q) && (q.k !== 'geef' || anderen.length) && (!MPC_REVIVE.includes(q.k) || mpcZhZien())));
   if (!tabs.some(c => c.k === mpcTab)) mpcTab = tabs.length ? tabs[0].k : 'wapen';
   const nav = document.getElementById('wktabs'); nav.innerHTML = '';
   for (const c of tabs){
     const b = document.createElement('button');
-    b.className = 'wktab' + (c.k === mpcTab ? ' aan' : ''); b.textContent = stokAan() && c.stok ? c.stok : c.naam;
+    b.className = 'wktab' + (c.k === mpcTab ? ' aan' : ''); b.textContent = mpVuur() && c.vuur ? c.vuur : stokAan() && c.stok ? c.stok : c.naam;
     b.onclick = () => { mpcTab = c.k; mpcKeus = null; mpcWinkelToon(); };
     nav.append(b);
   }
-  const lijst = MPC_WINKEL.filter(q => mpcWinkelVoorMij(q) && !islotWinkelDing(q) && !q.ward && q.cat === mpcTab && ((q.k !== 'zilverhart' && q.k !== 'bennu') || mpcZhZien()));   // Silver Pride met een teamgenoot, of solo voor jezelf
+  const lijst = MPC_WINKEL.filter(q => mpcWinkelVoorMij(q) && !islotWinkelDing(q) && !q.ward && q.cat === mpcTab && (!MPC_REVIVE.includes(q.k) || mpcZhZien()));   // Silver Pride met een teamgenoot, of solo voor jezelf
   lijst.sort((a, b) => (b.nieuw ? 1 : 0) - (a.nieuw ? 1 : 0));   // het nieuwe artikel groot bovenaan
   for (const q of lijst){
     // Give 5 gold: een knop per teamgenoot (wkc_geef_<slot>), met twee teamgenoten de kleur van zijn broek erbij

@@ -292,11 +292,13 @@ het bericht. Zie "In Survival en Co-op" in `notities/vuurspuwer.md`.
 | Full Circle: opportunist (een wankelende vijand telt als open, dan alleen hij, eens per 3 s) | 40, 50 of 60 | 1 keer |
 | Ground slam (de basis van de stokken: 0,5 op hooguit 2) | gratis | altijd |
 | Ground slam: heavier (1, tot 3) / wide quake (iedereen) / shockwave (1,6 keer terug) | 40, 50 of 60 | elk 1 keer |
+| Shoulder slam (de basis van de fakkel) | gratis | altijd |
+| Shoulder slam: strong shoulders (4 op een kluitje) / both shoulders (twee charges) / momentum | 40, 50 of 60 | elk 1 keer |
 | Extra speerslot (een 2e reserve) | 45 | 1 keer |
 | Extra leven, permanent | 60, dan 90, dan 120 | 3 keer |
 | Give 5 gold | 5 | onbeperkt |
 
-  De upgrades van een basisbeweging (reeks `fc` of `gk`) kosten in elke volgorde 40, dan 50, dan 60 (`MPC_KIT_PRIJS`,
+  De upgrades van een basisbeweging (reeks `fc`, `gk` of `stoot`) kosten in elke volgorde 40, dan 50, dan 60 (`MPC_KIT_PRIJS`,
   sinds 4-12-2026; zie "de kit" in `notities/combo.md` en `notities/stokken.md`). De upgrades van Full Circle mogen samen
   (anders dan in de talent tree, waar het een keuze is). Rondom is nieuw:
   Wide Circle raakt alleen voor je, dus rondom vraagt een eigen raakzone.
@@ -1532,6 +1534,19 @@ misser van de kooiman). Alle drie spelen op de gedeelde AudioContext (`zhKlank`)
 een begrenzer, zodat harder ook harder klinkt zonder te kraken. Later op verzoek: de klap uit (`ZH.klapVol` 0, alleen de brul) en
 het beeld schudt harder (`ZH.schok` 0,7).
 
+### Phoenix Seed, het hart van Torch (gebouwd, 25-12-2026)
+
+`phoenix` in `MPC_WINKEL` (`vuur: true`), `ZH.kleur`, `ZH.beeld`, `ZH.icoon`, `ZH.tauGoud`, `zhZaadImg`, `tauGoudImgs`, `MPC_REVIVE`
+
+Silver Pride voor wie met de fakkel speelt: hetzelfde effect, dezelfde prijzen (35, 50, 65 en solo 50, 80, 110) en dezelfde regels. Het **is** de code van `ZH` met een
+tweede kleur, geen tweede systeem: het zit in dezelfde tas (`zhCarry`), en `mpVuur()` zegt of het bij jou een zaad of een hart is.
+- **De kleur hangt af van wie hem neerlegt**, niet van wie kijkt: `z.vuur` op het hart in `zhLijst`, en `v: 1` in het bericht `zh`. Bij de iconen van je teamgenoten
+  beslist `mpVuurVan(p)`.
+- **Het beeld** is vooraf omgekleurd met `tools/phoenix_item.py` (geen filter in het spel): `items/phoenix/zaad.png`, `zaad_icoon.png` en Tau in goud
+  (`karakters/amir/tau/goud/`, alleen geladen als er een Torch meespeelt). Zonder het leeuwenmedaillon. Het licht, de vonken, de ring en de flits staan per kleur in `ZH.kleur`.
+- Het geluid is voorlopig dat van Silver Pride. Tau en `karakters/amir/tau/goud/` hebben geen kleine versie (`KLEIN_ZONDER`).
+- Proef: `node tools/vuurcity_test.js [map] raid winkel` (solo) en `node tools/mptest.js --vuur gast --spelers 2 --deel winkel` (samen, ook `host`).
+
 ### Feathers of the Bennu, de veren van de speerspeler (Test 94, 23-11-2026)
 
 `BN`, `bnGebruik`, `bnStap`, `bnTekenAchter`, `bnTekenAmir`, `bnBol`, `bnZoemStart`, `bnKleurWissel`, `bnDummy`, `TEST_94`
@@ -1665,7 +1680,7 @@ de marktman en de teamgenoten bewegen.
   de balk, de onderste aan de bovenste. Elk beeld leest `wkkDoekRand` de linkerrand van het doek (DOM) en rekent die terug
   naar de tekencoördinaten; staat de uitstalplek te ver naar rechts (een gast, wiens camera zijn eigen Amir volgt, zag Team
   onder het doek verdwijnen), dan schuiven de uitstalplek en het blok naar links tot ze `WKK.marge` naast het doek staan.
-- **Wat waar ligt**: `WKK.waar` (artikel naar categorie). Een artikel met `eis` dat zelf niet op een uitstalplek ligt is een upgrade
+- **Wat waar ligt**: `WKK.waar` (artikel naar categorie). Torch heeft zijn eigen bordje **Torch** met Shoulder slam (25-12-2026). Een artikel met `eis` dat zelf niet op een uitstalplek ligt is een upgrade
   van zijn ouder en staat in het doek als boompje onder dat ding, een regel per upgrade met naam en prijs, Owned of een slot (`wkkOuder`, `wkkUpgrades`). Op het rek of de plank hangt aan het prijslabel van zo'n ouder een rond plaatje met een gouden pijl en het aantal open upgrades; heb je de ouder en kun je er een kopen, dan pulseert het en staat er Upgrade boven, alles gekocht is een vinkje (`wkkUpStand`, `wkkUpTeken`, 04-12-2026). Links en rechts lopen ook door de upgrades: het ding, zijn upgrades, dan het volgende ding (`wkkToets`): Full Circle: more damage en all around, Ardhi's Roots.
   Give 5 gold staat bij Team, een keer per teamgenoot.
 - **Besturing** (`wkkToets`): links en rechts kiezen, omhoog en omlaag (of Q, Tab) wisselen de categorie, Enter of spatie koopt,
@@ -2086,7 +2101,7 @@ van The Raid", `KIV.tempel`, `kivTempelKaart`, `kivTempelRonde`, `kivTempelStart
   (`wkkVerkoopToon`) "In your pack", wat je betaalde en wat Duka geeft, en de grote knop (`#wkkkoop`, klasse `vk`) verkoopt
   (`wkkKoop`, ook Enter, spatie en een dubbelklik). De regel bovenin zegt "Selling: ...". Is er niets meer te verkopen, dan
   gaat hij terug naar kopen; `winkelUIOpen` begint altijd op kopen. Duka zegt `MPC_ZEG.verkoop`.
-- **Nooit te verkopen** (`MPC_VERKOOP_NOOIT`, `mpcVerkoopbaar`): vaardigheden (Full Circle, more damage, all around, Ground slam,
+- **Nooit te verkopen** (`MPC_VERKOOP_NOOIT`, `mpcVerkoopbaar`): vaardigheden (Full Circle, more damage, all around, Ground slam, Shoulder slam met zijn drie upgrades,
   het speerslot, de tassen (`TASSEN`), Ardhi's Roots en Bloom), Extra life en Give 5 gold. Ze staan niet in de lijst, krijgen geen
   verkoopknop, en houden een ouder niet tegen (Ardhi's Reach mag weg terwijl Roots blijft; die doet dan niets tot je weer een Reach koopt).
 - **Logging**: `tlogKoop(k, prijs, false, true)` schrijft `sell:k:prijs`. Je goud is van jezelf, er gaat niets over het netwerk.

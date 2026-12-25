@@ -10,6 +10,8 @@ Welk script draai je na welke wijziging:
   `ARENA_SOORTEN`, de knop **Alleen de Arena modus**: de basis plus de vijanden die in de arena aan staan).
   Een nieuwe soort in `SB_ARENA_SOORTEN` krijgt een regel in `ARENA_SOORTEN` (en, laadt hij niet in zijn
   make-functie, een in `SB_ARENA_LAAD`); raakt de wijziging de arena, draai dan ook `node tools/arena-assets.js`.
+- **Het hart van Silver Pride of de frames van Tau** (`items/zilverhart/hart.png`, `karakters/amir/tau/`) → `tools/phoenix_item.py` (de Phoenix Seed en Tau in goud), daarna `gen-offline-manifest.py`
+- **De stoot van de vuurspuwer** (set `stoot`) → `node tools/stoot_icoon.js` (het plaatje in de winkel, `items/winkel/stoot.png`), daarna `gen-offline-manifest.py`
 - **Bodem of sneeuwdek** (`grondrand_rots.png`, `sneeuwlaag_25..100.png`) → `tools/sneeuwdek.py`
 - **Run van de baviaan** → `tools/baviaan_run_fix.py`
 - **`design/grot/rots_vulling.png`** → `tools/rots_vulling.py`
