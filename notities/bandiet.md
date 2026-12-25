@@ -82,6 +82,13 @@ op, en zet hij er af dan klinkt de plof van de luifel), de kap van de achtermuur
 wil (anders pakte hij de wal als een kei en vaultte erover). Gedood in de lucht valt hij recht naar de vloer onder hem
 (`banGjVal`). Komt zijn doel naar beneden, dan springt hij met de galerijsprong weer af, ook stap voor stap.
 
+**In de sprong geduwd of verdoofd** (`banGjLucht`). In beide sprongen haalt alleen `banGjStap` hem naar beneden, en dat loopt
+alleen in de staten van `BAN_GJ_SETS`. Wat hem raakt mag hem dan dus geen andere staat geven (`banSet`): eerst `banGjLucht(s)`
+vragen. Een treffer kost leven, de schouderstoot van Torch (`vsStootStun`) verdooft hem, en hij maakt zijn vlucht af en is
+na het neerkomen nog verdoofd; geduwd wordt hij niet. Tot 25-12-2026 zetten de schouderstoot, de duw met de speer (`DUW`) en
+het mes hem midden in de sprong op `run`: hij bleef met `s.air > 0` in de lucht hangen, rende en sloeg daar, en geen treffer
+telde (gemeld door Tom). Proef: `tools/chaser_lucht_test.js`.
+
 Een trede telt alleen als hij daarvandaan verder kan (`banOpVerder`, tot `BAN_OP.diep` treden vooruit): hoog genoeg, nog een
 trede verder, of een open weg op die hoogte. Zo springt hij niet meer op een doodlopende trede (de treden van de spawnrots,
 de tempel) om daar te blijven staan. Staat hij zelf op iets hoogs zonder trede verder (het plateau van de spawnrots), dan
