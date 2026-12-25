@@ -21,7 +21,7 @@ kiest hij bijna nooit, hij vindt het te zwak.
 | De tester-log per aanval en per ronde, `tools/logkijk.py` | gebouwd, nog niet live |
 | Ilúvatar torch (hieronder) | gevraagd, in de maak |
 | Grondvuur even breed op opstapjes als op vlakke grond | gevraagd, in de maak |
-| Chaser blijft in de lucht hangen en gaat niet dood | gemeld door Tom, wordt uitgezocht; staat ook op het tabblad Notities van de testers-Sheet |
+| Chaser blijft op Ishmul in de lucht hangen en gaat niet dood | gemeld door Tom, wordt uitgezocht; staat ook op het tabblad Notities van de testers-Sheet |
 | Een druk op F geeft soms twee slagen, ook met het stuiterfilter van 50 ms | gemeld door Tom, wordt uitgezocht zonder dat hij F9 hoeft te gebruiken |
 | Balans van Heavy en Ilúvatar, met of zonder tussenfakkel | gevraagd, wordt doorgerekend |
 
@@ -48,6 +48,15 @@ kiest hij bijna nooit, hij vindt het te zwak.
   bij een treffer breekt er zichtbaar een deel af.
 - De zwakte hoort te zijn dat je niet klem mag komen te zitten.
 - Dit kwam in plaats van de koperen fakkel die projectielen verbrandt: die zou al snel de standaardkeuze worden.
+
+## Op de lijst: vijanden van een rand slaan (gevraagd, nog niet bouwen)
+
+- **Mwenge**: stunt hij iemand die bij een rand staat, dan slaat hij hem eraf. Randen zijn een afgrond, een galerij, een rieten dak en alles
+  wat verder een rand heeft; ook de wal bij de poort van The Raid (zo is het begrepen, Tom noemde "de top" en "de poort").
+- **Een halve schade** (0,5) voor een vijand die een niveau naar beneden valt. Nooit voor de speler zelf.
+- **Bhubesi (de stokken)** hetzelfde. Hij slaat een gestunde bandiet nu al van een rand, maar op de straat houdt die zijn levens
+  (`notities/stokken.md`, "Van de rand geslagen"); daar komt de halve schade dus bij. Of het voor meer vijanden dan de bandiet geldt: vraag Tom.
+- In een ravijn of afgrond is de vijand gewoon weg, zoals nu.
 
 ## Nog te beslissen door Tom
 
