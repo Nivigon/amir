@@ -456,7 +456,7 @@ terug in hetzelfde potje en speelt hij verder. Alles staat in de sectie "multipl
   een potje dat uit is, wordt geweigerd met `vol`.
 - **De gast.** `mpTerugStart` laadt het potje zoals het nu staat. Na het laden stuurt de host meteen `los` (hij laadt zelf
   niet meer), en dan zet `mpTerugNaLos` de spullen terug (alleen als `run` klopt: een ander potje begint gewoon), zet hem
-  naast een levende teamgenoot (`mpEpNaast`) en laat hem 2 seconden onkwetsbaar. Was hij dood bij de refresh, dan ligt hij
+  naast een levende teamgenoot (`mpEpNaast`; zijn plek komt uit `nu`, niet via `pvpAnderen`, dat een beeld achterloopt) en laat hem 2 seconden onkwetsbaar. Was hij dood bij de refresh, dan ligt hij
   weer neer en loopt de revive zoals altijd (geen gratis leven door te verversen).
 - **Weg is weg.** Escape (terug naar de lobby) en Leave (`pvpStop`) gooien de stand weg; alleen een refresh of een
   weggevallen lijn komt terug. De host zelf kan niet terug: hij is het potje.
