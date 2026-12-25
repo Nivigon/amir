@@ -421,6 +421,8 @@ const srv = http.createServer((q, r) => {
           const aan = await stoot(), t = vsKlok; await tot(() => L[0].stokStun > 0, 2); const raak = rond(vsKlok - t), wp = world, stun = L.map(o => rond(o.stokStun || 0)); await tot(() => !vsStoot); const duur = rond(vsKlok - t); await wacht(0.7);
           const pl = L.map(o => o.x), in_ = o => vsKool.some(p => vsPlasOp(p, o)); return { aan, raak, duur, stun, ver: L.map((o, i) => rond((x0[i] - o.x) / A)), kluit: rond((pl[0] - pl[2]) / A), inVuur: L.slice(0, 3).map(in_), klaar: vsVaart > 0, koel: rond(vsStootKoel) }; };
         uit.uit = await proef(false); uit.sterk = await proef(true); uit.vuur = await proef(true, [1.6, 3.8]); uit.emp = await proef(true, [1.6, 3.8], true); uit.dicht = await proef(true, [0.6, 2.8], true);
+        // zes binnen het bereik: precies 4 mee (VS.bash.sterk.aantal), de verste twee staan er nog en zijn niet verdoofd; zonder Strong shoulders geen grens nodig
+        { await klaar(); const L = [0.8, 1, 1.2, 1.4, 1.6, 1.8].map(v => zet(v)), x0 = L.map(o => o.x); await stoot(); await tot(() => L[0].stokStun > 0, 2); const stun = L.map(o => o.stokStun > 0); await tot(() => !vsStoot); await wacht(0.5); uit.zes = { stun, ver: L.map((o, i) => rond((x0[i] - o.x) / A)) }; }
         // de echte volgorde: backjump, vijanden komen, stoot, rol erdoorheen, stoot terug
         { await klaar(); d('keydown', 'ArrowUp'); await tot(() => !onGround && jump && jump.phase === 'air'); d('keyup', 'ArrowUp'); await tik('f'); await tot(() => onGround && !jump && !vsVast()); const t = vsKlok; const L = [0.9, 1.2, 1.5].map(v => zet(v)); const in_ = o => vsKool.some(p => vsPlasOp(p, o));
           const a = await stoot(); await tot(() => !vsStoot); await wacht(0.25); const een = L.map(in_); facing = -1; rolKoel = 0; d('keydown', 'ArrowLeft'); await tik('v'); const rolt = await tot(() => rol); d('keyup', 'ArrowLeft'); await tot(() => !rol); const gloed = vsGloed > 0, voorbij = L.map(o => rond((o.x - playerX()) / A)); const b = await stoot('ArrowRight'); await tot(() => !vsStoot); await wacht(0.25);
@@ -437,6 +439,7 @@ const srv = http.createServer((q, r) => {
       eis('keuze', J(r.keuze) === '[true,true,true,true,3,false,true,true,3]');
       eis('uit', u.uit.aan && u.uit.ver[0] > u.uit.ver[1] + 0.5 && u.uit.duur < 0.85); eis('sterk', u.sterk.kluit < 0.6 && u.sterk.ver[0] > u.sterk.ver[2] + 0.5 && u.sterk.ver[3] === 0 && u.sterk.stun[2] > 1.3 && u.sterk.duur < 0.95);
       for (const n of ['vuur', 'emp', 'dicht']) eis(n, u[n].inVuur.every(Boolean)); eis('emp', u.emp.stun[0] > 1.8);
+      eis('zes', J(u.zes.stun) === '[true,true,true,true,false,false]' && u.zes.ver[3] > 0.3 && Math.abs(u.zes.ver[4]) < 0.05 && Math.abs(u.zes.ver[5]) < 0.05);
       eis('kring', u.kring.a && u.kring.b && u.kring.een.every(Boolean) && u.kring.twee.every(Boolean) && u.kring.gloed && u.kring.vuurRest > 1.5 && u.kring.n === 0);
       eis('charges', u.charges[0] === 2 && u.charges[1] === 0 && u.charges[2] > 14 && u.charges[2] < 16.5 && u.charges[3] === false && u.charges[4] > 6);
       eis('mom', u.mom[1] && u.mom[0] > 4); eis('momUit', !u.momUit[1]); eis('momMis', !u.momMis[1]);

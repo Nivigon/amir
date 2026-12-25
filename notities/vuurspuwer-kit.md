@@ -2,8 +2,8 @@
 
 Het ontwerp uit het gesprek met Tom van 24-12-2026. **De basiskit staat in Mwenge 10** (`VUUR_10`, het veld `punten: true` in `vuur`, `VS.punten`,
 `vsPunten()`). **Mwenge 11** (`VUUR_11`, `schouders: true`, `VS.schouders`) heeft de schouderstoot met zijn drie upgrades. **Mwenge 12** (`VUUR_12`, `mega: true, vaart: true, duw: true`, `VS.mega`, `VS.vaart`, `VS.duw`) heeft Mega scorched, Momentum en de schouderduw. **Mwenge 13** (`VUUR_13`, `bash: true`, `VS.bash`) is de nieuwste: drie schouderupgrades, en vuurblokjes die opgloeien bij het inademen. De
-overige upgrades, wapens en items zijn alleen een voorstel en nog niet gebouwd. City Survival (Torch) speelt sinds 24-12-2026
-dezelfde kit: `mpWapenLevel` neemt `VUUR_10.vuur`. Alle getallen
+overige upgrades, wapens en items zijn alleen een voorstel en nog niet gebouwd. Torch in Survival en de Co-op episodes speelt sinds 25-12-2026
+de kit van Mwenge 13: `mpWapenLevel` neemt `VUUR_13.vuur`, en de drie upgrades koop je daar in de winkel ("Mwenge 13 live" hieronder). Alle getallen
 zijn een eerste gok van Claude, om op gevoel bij te stellen. Hoe de vuurspuwer technisch werkt: `notities/vuurspuwer.md`.
 
 **In een zin:** een trage, harde macevechter die de grond in brand zet, erdoorheen rolt en dan toeslaat. Geen firebender (Tom: niet zoals in Avatar):
@@ -62,7 +62,7 @@ hit, en hoe ver moet hij na de rol voorbij het vuur uitkomen (nu 0,6 Amir).
 
 De schouderstoot wordt zijn **core ability**, zoals Full Circle bij de speer en Ground slam bij de stokken: de basis is gratis en er zijn drie upgrades van
 40 goud, die je **alle drie** kunt hebben. Daarom begint de basis zwakker dan de stoot van Mwenge 10. Alles behalve de stoot blijft als in Mwenge 10, en
-Mwenge 10 en Torch in City Survival veranderen niet mee. De getallen zijn een eerste gok van Claude.
+Mwenge 10 verandert niet mee. De getallen zijn een eerste gok van Claude.
 
 | basis | Mwenge 10 | Mwenge 11 |
 | --- | --- | --- |
@@ -243,12 +243,12 @@ van 0,5.
 
 De kit van Mwenge 10 met drie upgrades van de schouderstoot en vuurblokjes die opgloeien bij het inademen (24-12-2026, opdracht en toestemming van Tom). Het idee: een groep van 3
 tot 5 in je vuur houden. **Backjump, duw ze in het vuur, rol erdoorheen, duw ze terug.** De schouder doet zelf nooit schade: de fakkel en de spuw doden. Zo blijft hij
-een van de vier gereedschappen (slaan, spuwen, backjump, schouder), zoals Ground slam bij de stokken. Mwenge 1 tot en met 12 en Torch veranderen niet mee.
+een van de vier gereedschappen (slaan, spuwen, backjump, schouder), zoals Ground slam bij de stokken. Mwenge 1 tot en met 12 veranderen niet mee.
 
 | upgrade | wat |
 | --- | --- |
 | basis (alles uit) | de stoot van Mwenge 10: de voorste ver, de rij erachter een stukje, 2 s verdoofd, 8 s afkoeling |
-| **Strong shoulders** (`sterk`) | iedereen binnen 2 Amir vliegt terug en komt **op een kluitje** neer, 1,5 s verdoofd. Ligt er vuur voor hem, dan komt het kluitje daarin terecht |
+| **Strong shoulders** (`sterk`) | de **4 dichtstbijzijnde** binnen 2 Amir (`VS.bash.sterk.aantal`, sinds 25-12-2026) vliegen terug en komen **op een kluitje** neer, 1,5 s verdoofd; wie daarachter staat wordt niet geduwd en niet verdoofd. Ligt er vuur voor hem, dan komt het kluitje daarin terecht |
 | **Both shoulders** (`beide`) | twee charges, 8 s per stuk, een voor een; de andere kant op mag meteen na het rammen. Wie nog verdoofd is wordt geduwd, maar zijn verdoving begint niet opnieuw |
 | **Momentum** (`vaart`) | de volgende combo 20% sneller na een rake tik en klap (3 s klaar, als in Mwenge 12) en ook na een rake stoot (5 s, want ze moeten eerst terugkomen) |
 
@@ -258,11 +258,11 @@ een van de vier gereedschappen (slaan, spuwen, backjump, schouder), zoals Ground
 - **Het vuur blijft 6,5 s** (`vuur`) in plaats van 4,5: gemeten duurt de hele kring minstens 3,5 s, en met 4,5 s was het vuur bij de tweede duw net uit.
 - Geen Mega scorched: dat vuur kost een bandiet 2 van zijn 3 levens, en Tom wil dat vuur vooral vertraagt.
 - In de code: `vsBash()` is het veld, `vsBashUp('sterk' | 'beide' | 'vaart')` of een upgrade aanstaat (`duoKeuze.vuurSterk`, `vuurBeide`, `vuurBashVaart`, standaard aan;
-  in de sandbox `sbVuur13`, de vijfde stand van Vuurkit). `vsCharges()` geeft de charges van Mwenge 11 of 13, of null.
+  in de sandbox `sbVuur13`, de vijfde stand van Vuurkit; in Multiplayer wat je kocht, `VS_13_KOOP`). `vsCharges()` geeft de charges van Mwenge 11 of 13, of null.
 
 **Inademen in de vuurblokjes** (`vuur.ademgloed`, `vsAdemDeel`, getekend in `vsPuntBalk`; wens van Tom): zolang F vast is loopt het eerste rode blokje vol gloed (na
 0,6 s klaar: de kleine spuw) en dan het tweede (na 1,2 s: de grote). Een blokje dat klaar is klopt licht. Heeft hij maar een vuurpunt, dan blijft het tweede donker. De
-blokjes zijn zolang iets hoger. Alleen in Mwenge 13. Eerst was dit een aparte balk boven de levens; Tom vond drie balken te druk.
+blokjes zijn zolang iets hoger. Alleen in Mwenge 13 en bij Torch. Eerst was dit een aparte balk boven de levens; Tom vond drie balken te druk.
 
 - **Hij gaat niet vanzelf af** (Tom vroeg het, advies van Claude): loslaten spuwt, zodat je op een bout of een groepje kunt wachten, en vuur is te schaars om te
   verspillen. Alleen na de rol door vuur komt de grote spuw vanzelf, zoals in Mwenge 10; daar gloeien de blokjes niet.
@@ -272,6 +272,24 @@ kruisboog in je rug (`vanAchter` werkt nu ook voor de kruisboog); twee schilden 
 
 **Gemeten** (`node tools/vuurlevels_test.js [map] 13`): bandieten op 1,0, 1,5 en 2,0 Amir liggen na de duw 0,3 Amir uit elkaar (eerst 1,0), en in het vuur als dat er ligt,
 ook van de andere kant. De stoot raakt na 0,3 s en is klaar na 0,9 s (Mwenge 12: 1,07 s). In de kring is Amir na de tweede duw nog 2 s vuur over.
+
+### Mwenge 13 live: Torch in Survival en Co-op (25-12-2026, opdracht van Tom)
+
+- **Gratis voor elke Torch**: de snellere stoot, 6,5 s vuur en de opgloeiende vuurblokjes. **Te koop** (reeks `stoot` in `MPC_WINKEL`, 40, 50 en 60 goud in de volgorde
+  waarin je koopt): Strong shoulders (`stootsterk`), Both shoulders (`stootbeide`) en Momentum (`stootvaart`). Shoulder slam (`stoot`) is de basis, altijd Owned.
+- `vsBashUp` kijkt in Multiplayer in `kitKoop()`, zoals `gkZwaarNu`. In het testlevel blijft het `duoKeuze`, in de sandbox `sbVuur13`; het keuzescherm komt in Multiplayer niet (`vsBashKeuze`).
+- Koop je Both shoulders, dan zijn beide stoten meteen vol (`vsBeideVers`), ook als er een aan het laden was. Een nieuwe ronde houdt alles, een nieuw potje begint leeg.
+- **Bij een gast** rekent de gast het kluitje uit en stuurt per vijand de plek waar die hoort te landen (`nx`), hoe lang hij verdoofd is (`du`) en of hij charges heeft (`ch`).
+  De host duwt met `vsKluitKracht` vanaf waar de vijand bij hem staat, anders ligt het kluitje door de vertraging naast het vuur.
+- **Let op**: `max` in `VS.bash.sterk` is hoe ver het kluitje hooguit vliegt, `aantal` hoeveel er meegaan.
+- **Opgemerkt bij het testen**: de gewone stoot verdooft de hele rij (iedereen die vlak achter de vorige staat) 2 s, zonder maximum. Staan er zes dicht op elkaar, dan
+  verdooft hij er dus zes, en Strong shoulders vier (1,5 s). Aan Tom voorgelegd, niet veranderd.
+
+**Is hij nog te sterk?** (Tom, 25-12-2026.) Dan een ding tegelijk, in deze volgorde. **Nu nog niet doen.**
+
+1. het vuur van 6,5 naar 5,5 s (`VS.bash.vuur`);
+2. de verdoving van 1,5 naar 1,2 s (`VS.bash.sterk.stun`);
+3. het laden van 8 naar 10 s (`VS.bash.beide.laad`, en `VS.ritme.stoot.koel` voor wie Both shoulders niet heeft).
 
 **Gekozen door Claude, nog niet door Tom gespeeld**: alle getallen, dat het kluitje het vuur opzoekt, dat de stoot ook zonder upgrades sneller is, en de 6,5 s vuur.
 
