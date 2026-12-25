@@ -1,0 +1,92 @@
+# De Verfhof (Dyers' Court) van The Dye Yard
+
+**Status (25-12-2026): het testlevel staat er, Stad 24: The Dyers' Court (`STAD_24`).** De Verfhof is het verlengde van The Dye
+Yard: een binnenplaats met verfputten onder straatniveau, een straat die er als brug overheen loopt, en op die straat de verftoren
+en een tempel. Aankoppelen aan The Dye Yard en de kelder eronder komen later.
+
+## Hoe de code werkt
+
+Alles staat onder de kop "de Verfhof" in `index.html`: de maten in `VERFHOF` (overgenomen uit `plaatsing.json`, dat bestand leest
+het spel zelf niet), de functies beginnen met `vh`. Een level krijgt de hof met `verfhof: { x, deur }`: `x` is het midden, `deur` is
+`zon`, `legende` of `oog`.
+
+- **Maten.** `vhX` rekent van Amir (x uit `plaatsing.json`) naar het level, `vhA` terug. Beeld en looplijn gebruiken dezelfde som, en na
+  een ander venster blijft hij op dezelfde plek (`vhStap`).
+- **Hoogtes.** De hofvloer is 0. `terrainH` geeft de trap en de hof (`vhGrond`), en de straat naast de trap; over de hof ligt de brug als
+  dunne vloer (`vhPlats`, soort `verfbrug`). `vhNeer` onthoudt dat hij de trap nam: dan telt de brug niet mee (`vhNegeer`).
+- **De trap.** Op de helling volgt `vhVolg` de lijn precies, omhoog en omlaag. De trapwand tekent `vhVoorTeken` na Amir en na de speer.
+- **Bediening.** Doorlopen blijft op straat. Omlaag bij de bovenste paal (tik of ingehouden, `keus`) neemt de trap; daar wijst een
+  pijltje. Twee keer omlaag op de brug springt de hof in. Vanuit de hof loop je vanzelf de trap op.
+- **Camera.** `vhKijk` en `vhCamKlem`: op straat iets meer toren in beeld, aan de randen stopt het beeld bij het laatste huis.
+- **Licht.** De knop linksboven (`vhKnopZet`, `vhLichtZet`) wisselt dag, avond en nacht. Bij avond en nacht branden de vuurschalen.
+- **De speer.** Hij valt nooit voorbij de rand (`vhSpeerRand`). In een trap staat hij steiler dan de helling (`vhSpeerHelling`), zodat de
+  schacht boven de muur uitsteekt; hij schiet daar niet los en is geen opstapje.
+- **Afwijkingen van `hele_plaatje.jpg`:** de borstwering loopt door tot aan de huizen en de ondergrond is een patroon zonder naad.
+  Verder bewegen de doeken en is er een rimpel op de verf.
+
+Controleren: `node tools/verfhof_test.js` (ruim een minuut), en `foto <map>` erachter voor schermbeelden.
+
+## De opdracht van Tom
+
+- **Een testlevel waar je vrij kunt rondlopen en bewegen.** Toestemming gegeven op 25-12-2026 (regel 3). Een eigen level in de
+  reeks `STAD_` (het volgende vrije nummer), geen vijanden, geen einde. The Dye Yard zelf (`PVP_LEVEL`, `MP_COOP_LEVEL`) blijft
+  zoals hij is; aankoppelen komt later, als Tom het goed vindt.
+- Zo moet het eruitzien: `design/stad/verfhof/proef/hele_plaatje.jpg`. Van dichtbij: `trap_dichtbij.jpg`, `deur_dichtbij.jpg` en
+  `luik_dichtbij.jpg`. In het licht van dag, avond en nacht: `dag_avond_nacht_in_level.jpg` (daar staat de hof als een plaat in
+  het level, alleen om het licht te beoordelen).
+
+## Wat er klaarstaat
+
+Alles in `design/stad/verfhof/`, onverkleind, egaal belicht, op 324 px per Amir (de verftoren op 286, dus op 120%).
+
+| map of bestand | wat |
+| --- | --- |
+| `plaatsing.json` | **de bron voor elke plek en maat**, in Amir, met de laag erbij |
+| `verftoren.png`, `tempel.png` | de gebouwen op de brug, zonder aankleding |
+| `tempeldeuren/` | drie deuren op hetzelfde kader (zon, legende, oog), elk met kozijn, bewegende delen en een losse gloed |
+| `aankleding/` | verfdoeken, doekstok, droogrek (vol, leeg, losse doeken), tempelzon, vuurschaal, twee voetschaduwen |
+| `brug/` | bogen, de tweede hof erachter (dag en nacht), straat, balken, borstwering, schaduw onder de brug |
+| `hof/` | vloer, voorrand, muren, deurblok, deur (dicht, open, los blad), luikblok, luik, de twee trapwanden |
+| `putten/` | rand (gewoon, met okervlekken), vijf kleuren verf op hetzelfde kader, schaduw |
+| `proef/`, `bron/` | voorbeelden, Grok-bronnen, scripts en het kelderontwerp; die gaan niet mee offline |
+
+Uit het spel zelf, dus niet nieuw: de huizen aan de rand, de verte, de gewone straat naast de hof, de ondergrond
+(`design/stad/straat_onder.png`) en de vlammen (`design/fakkel/`).
+
+## `plaatsing.json` lezen
+
+- Alles in Amir. `x` loopt van links naar rechts, `y` is 0 aan de achterkant van de straat en omlaag is plus. `b` en `h` zijn de
+  maat waarop je tekent. Het geheel is 18,4 Amir breed.
+- Teken van lage naar hoge `laag`. **Amir en iedereen die loopt komen na laag 16 en voor laag 20**; laag 20 zijn de trapwanden.
+- `herhaal`: een strook van `x` tot `tot`, stukken van `b` breed, om en om (`_a`, `_b`). Met `fase` begint het patroon daar en
+  wordt het op `x` afgeknipt.
+- `open` en `blad` bij de hofdeur, `nacht` bij de achterhof: andere platen voor dezelfde plek.
+- De tempeldeur in de lijst is de zon. Tom kiest later, dus maak de soort een veld van het level (`zon`, `legende`, `oog`).
+- `looplijn`: waar de voeten staan. De straat op 0,21, de hof op 2,148, en de linker trap als punten `[x, y]`. De rechter trap is
+  het spiegelbeeld (`breedte - x`).
+
+## De trap: geen treden, een muur ervoor
+
+Besluit van Tom: je ziet geen treden. Een schuine zijmuur staat voor Amir, zijn voeten vallen erachter weg en zo lijkt het een trap.
+Dat is hetzelfde als de stenen boogbrug van de Water Court: kijk naar `BOOG`, `boogPlats` en `boogTeken` (na Amir getekend, vanuit
+`waterVoorTeken`; de looplijn als smalle opstapjes met `stap`, zodat je er zonder sprong over loopt; `opstapBij` en `keienTeken`
+kennen de brug).
+
+Verschil met de boogbrug: deze trap is steiler. De looplijn ligt daarom op de helling 0,17 Amir onder de bovenkant van de muur,
+anders steekt de voorste voet erover. Bovenaan sluit hij aan op de straat, onderaan op de hof. Zo ziet dat eruit:
+`proef/looplijn_trap.jpg`. Ook schaduw, stof en een speer die op de trap valt horen achter de trapwand.
+
+## Wat nog dicht is
+
+Deuren en het luik doen nog niets. Achter de middelste deur, de tempel en het luik komt later iets; de kelder heeft een eigen
+overdracht in het project (`claude/verfhof_kelder_overdracht.md`). Een open stand van het luik wordt daar gemaakt.
+
+## Besluiten van Tom over het beeld
+
+- Straat: de gewone straat loopt gewoon door over de brug, geen eigen brugvloer. Diep genoeg voor alle animaties.
+- Brug: een gemetselde brug met lage kantelen en balkkoppen. De houten galerij past hier niet.
+- Pilaren: rond en van leem. Een houten kop werkt niet.
+- Gebouwen, bogen en muren hebben de leem van de bestaande huizen (`design/stad/gevel.png`). Grok maakt leem te glad; komt er
+  een stuk bij, leg er dan de leem van het spel overheen.
+- Vijf putten op een rij: vier indigo, een oker. Rustig houden.
+- Nog open: welke tempeldeur, en wat hem opent.
