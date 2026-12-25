@@ -251,7 +251,7 @@ een van de vier gereedschappen (slaan, spuwen, backjump, schouder), zoals Ground
 
 | upgrade | wat |
 | --- | --- |
-| basis (alles uit) | de stoot van Mwenge 10: de voorste ver, de rij erachter een stukje, 2 s verdoofd, 8 s afkoeling |
+| basis (alles uit) | de stoot van Mwenge 10, met hooguit 4 man: de voorste ver, de rij erachter een stukje, 2 s verdoofd, 8 s afkoeling |
 | **Strong shoulders** (`sterk`) | de **4 dichtstbijzijnde** binnen 2 Amir (`VS.bash.sterk.aantal`, sinds 25-12-2026) vliegen terug en komen **op een kluitje** neer, 1,5 s verdoofd; wie daarachter staat wordt niet geduwd en niet verdoofd. Ligt er vuur voor hem, dan komt het kluitje daarin terecht |
 | **Both shoulders** (`beide`) | twee charges, 8 s per stuk, een voor een; de andere kant op mag meteen na het rammen. Wie nog verdoofd is wordt geduwd, maar zijn verdoving begint niet opnieuw |
 | **Momentum** (`vaart`) | de volgende combo 20% sneller na een rake tik en klap (3 s klaar, als in Mwenge 12) en ook na een rake stoot (5 s, want ze moeten eerst terugkomen) |
@@ -286,8 +286,8 @@ ook van de andere kant. De stoot raakt na 0,3 s en is klaar na 0,9 s (Mwenge 12:
 - **Bij een gast** rekent de gast het kluitje uit en stuurt per vijand de plek waar die hoort te landen (`nx`), hoe lang hij verdoofd is (`du`) en of hij charges heeft (`ch`).
   De host duwt met `vsKluitKracht` vanaf waar de vijand bij hem staat, anders ligt het kluitje door de vertraging naast het vuur.
 - **Let op**: `max` in `VS.bash.sterk` is hoe ver het kluitje hooguit vliegt, `aantal` hoeveel er meegaan.
-- **Opgemerkt bij het testen**: de gewone stoot verdooft de hele rij (iedereen die vlak achter de vorige staat) 2 s, zonder maximum. Staan er zes dicht op elkaar, dan
-  verdooft hij er dus zes, en Strong shoulders vier (1,5 s). Aan Tom voorgelegd, niet veranderd.
+- **De gewone stoot neemt ook hooguit 4 mee** (`VS.bash.aantal`, 25-12-2026): de voorste en wie er vlak achter staat, 2 s verdoofd. Zonder maximum zette hij een dichte
+  groep van zes helemaal stil, meer dan het gekochte Strong shoulders. Geldt in Mwenge 13, de sandbox (vijfde kit) en voor Torch; Mwenge 10 tot en met 12 houden de oude.
 
 **Is hij nog te sterk?** (Tom, 25-12-2026.) Dan een ding tegelijk, in deze volgorde. **Nu nog niet doen.**
 

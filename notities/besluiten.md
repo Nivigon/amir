@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 25-12-2026 | De gewone Shoulder slam van Torch neemt ook hooguit 4 vijanden mee (`VS.bash.aantal`), 2 s verdoofd zoals eerst | De gratis stoot zette een dichte groep van zes stil, meer dan het gekochte Strong shoulders. Advies van Claude, akkoord van Tom | notities/vuurspuwer-kit.md |
 | 25-12-2026 | Er is een testronde per onderwerp, `tools/test.js`: tijdens het bouwen alleen de korte tests, de volledige ronde een keer aan het eind | Tom vond het testen na Mwenge 13 live veel te lang duren (47 minuten), deels door dubbel en na elkaar draaien | notities/tools.md |
 | 25-12-2026 | De klap van Heavy torch doet 1 in plaats van 0,5 op de twee vijanden ernaast | Advies van Claude uit de balansberekening, akkoord van Tom: Heavy was minder waard dan Ilúvatar gaat worden, en meer schade op een vijand helpt nauwelijks | notities/plan-torch.md |
 | 25-12-2026 | De kooiman laat in het vuur van Torch zijn hete kooi even los en pakt hem daarna weer op. Een schouder door kooi of schild komt er voorlopig niet | Tom wil een uitweg als hij achter een kooi vastzit, geen extra kill. De tijden (0,8 s heet, 2,2 s los), een keer per vuur, en dat een treffer hem dan zijn kooi kost, koos Claude | notities/kooiman-bang.md |
