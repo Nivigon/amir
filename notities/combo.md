@@ -47,6 +47,12 @@ duw zonder schade. Nu is het een talent van Mkuki dat je verdient door een openi
   een wand, trede of de levelgrens (`hardBlocked`), en niet voorbij de lijn van een hinderlaag in Co-op (`hinderGrens`).
   Een terras, zwever of de houten vloer van een huis telt niet als galerij. De landing wordt vanaf de rand van de galerij
   gerekend (`stadVloeren`), niet vanaf zijn voeten: `dropAhead` houdt hem al een stuk voor de rand tegen.
+  **De val doet pijn** (25-12-2026, wens van Tom): bij het neerkomen `FC_VAL.schade` (0,5) en de kreet `banditpijn.mp3` (`kooiPijn`, de bandiet op toon 1, de
+  schildbandiet op 0,93). Een schildbandiet met schild verliest een stand van zijn schild (`fcValSchild`). `fcValStap` onthoudt wie neerkwam en `fcValKlapStap`
+  rekent na de updates van de vijanden, zodat een kill in Co-op op naam staat van wie hem eraf sloeg (`mpValVan`, bron `stoot.val`). Een gast hoort de kreet als
+  `valX1` in de stand leeg wordt. **Wie slaat eraf**: de draaislag, de stun van de stokken, de schouderstoot, de zware fakkelklap (`vsTref`, niet de tik) en de
+  Ground slam (`gkNaTreffer`). **Hoe dicht bij de rand** (gemeten 25-12-2026, van zijn lijf tot de rand): stoot, klap en stun halen het van 130 en niet van 220 (een
+  schildbandiet met de stoot ook van 220), de slam tot `FC_VAL.bereik` (200, `fcValBij`; zonder die grens sloeg hij ze van heel de galerij af). Een kruisboogschutter, zweepman en kooiman kunnen niet vallen, en op The Raid (geen `stad`) valt niemand. Test: `tools/randval_test.js`.
 - Een Test level zonder tribe heeft alle talents: daar geldt Crushing Circle. De oude reeks van drie steken is overal uit
   (`comboKetenKan` alleen in de sandbox en Test 68).
 - **Uitproberen:** Test 68 kiest aan het begin en na R (Full Circle, Crushing Circle, Wide Circle, Drie steken, Duw op X;
