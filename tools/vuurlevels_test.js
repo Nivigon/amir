@@ -442,7 +442,13 @@ const srv = http.createServer((q, r) => {
         // de charges: twee, een voor een 8 s; en zonder de upgrade een met 8 s
         { await klaar(); uit.charges = [vsStootN]; await stoot(); await tot(() => !vsStoot); const t = vsKlok; await stoot(); uit.charges.push(vsStootN); await tot(() => vsStootN === 1, 10); await tot(() => vsStootN === 2, 10); uit.charges.push(rond(vsKlok - t)); await klaar(true, false); await stoot(); await tot(() => !vsStoot); uit.charges.push(await stoot(), rond(vsStootKoel)); d('keyup', 'f'); }
         // Momentum: na een rake stoot loopt de combo snel, na een misser niet, en niet als hij uit staat
-        for (const [n, aan, ver] of [['mom', true, 0.9], ['momUit', false, 0.9], ['momMis', true, 6]]){ await klaar(true, true, aan); zet(ver); await stoot(); await tot(() => !vsStoot); const over = rond(vsVaart); await tik('f'); await tot(() => vsKlap); uit[n] = [over, !!vsKlap.vaart]; await tot(() => !vsKlap); }
+        const icoon = () => { const q = document.querySelector('#buffrij [title=Momentum]'); return q ? q.textContent || 'leeg' : null; };
+        for (const [n, aan, ver] of [['mom', true, 0.9], ['momUit', false, 0.9], ['momMis', true, 6]]){ await klaar(true, true, aan); zet(ver); await stoot(); await tot(() => !vsStoot); const over = rond(vsVaart); await raf(); await raf(); const vak = icoon(); await tik('f'); await tot(() => vsKlap); uit[n] = [over, !!vsKlap.vaart, vak]; await tot(() => !vsKlap); }
+        // het vakje van Momentum: telt af en gaat weg als de tijd om is, na een treffer op Amir, na een misser en na een reset; in de snelle combo blijft het staan
+        { const vers = async s => { await klaar(); vsVaartZet(s); await raf(); await raf(); }, V = uit.vakje = {}; await vers(1.5); V.telt = [icoon()]; await wacht(0.8); V.telt.push(icoon()); await wacht(0.9); V.telt.push(icoon());
+          await vers(5); hurt = 0.2; await raf(); await raf(); await raf(); V.raak = icoon(); hurt = 0; await vers(5); vsReset(); await raf(); await raf(); V.reset = icoon();
+          await vers(5); await tik('f'); await tot(() => vsKlap); await tot(() => !vsKlap); await raf(); await raf(); V.mis = icoon();
+          await vers(0.3); zet(0.8); await tik('f'); await tot(() => vsKlap && vsVaart <= 0, 3); await raf(); await raf(); V.combo = [!!vsKlap, icoon()]; }
         // de spuw: te vroeg los is niets, na 0,6 s klein, na 1,2 s groot; met een punt blijft het klein; hij gaat nooit vanzelf af
         for (const [n, l, s] of [['vroeg', 2, 0.4], ['klein', 2, 0.8], ['groot', 2, 1.4], ['een', 1, 1.6], ['lang', 2, 4]]){ await klaar(); vsLading = l; d('keydown', 'f'); await wacht(s); const vast = !!vsLaad; d('keyup', 'f'); await raf(); uit['spuw_' + n] = [vast, vsBlast ? vsBlast.B.groot ? 'groot' : 'klein' : 'niets']; await tot(() => !vsVast()); }
         uit.slow = filterTraagTot; await klaar(); return uit;
@@ -455,8 +461,10 @@ const srv = http.createServer((q, r) => {
       eis('kring', u.kring.a && u.kring.b && u.kring.een.every(Boolean) && u.kring.twee.every(Boolean) && u.kring.gloed && u.kring.vuurRest > 1.5 && u.kring.n === 0);
       eis('laai', J(u.laai) === '[1,0.25,0.25,true]'); eis('laaiBasis', J(u.laaiBasis) === '[1,0.25,0.25,true]'); eis('laaiNaast', J(u.laaiNaast) === '[1,0,0,false]'); eis('laaiSchild', J(u.laaiSchild) === '[1,0,0,true]');
       eis('charges', u.charges[0] === 2 && u.charges[1] === 0 && u.charges[2] > 14 && u.charges[2] < 16.5 && u.charges[3] === false && u.charges[4] > 6);
-      eis('mom', u.mom[1] && u.mom[0] > 4); eis('momUit', !u.momUit[1]); eis('momMis', !u.momMis[1]);
+      eis('mom', u.mom[1] && u.mom[0] > 4 && u.mom[2] === '5'); eis('momUit', !u.momUit[1] && u.momUit[2] === null); eis('momMis', !u.momMis[1] && u.momMis[2] === null);
+      eis('vakje', J(u.vakje) === '{"telt":["2","1",null],"raak":null,"reset":null,"mis":null,"combo":[true,"leeg"]}');
       for (const [n, w] of [['vroeg', 'niets'], ['klein', 'klein'], ['groot', 'groot'], ['een', 'klein'], ['lang', 'groot']]) eis('spuw_' + n, J(u['spuw_' + n]) === J([true, w]));
+      if (shots){ await page.evaluate(() => { vsReset(); world = -400; vsVaartZet(5); }); await page.waitForTimeout(300); await page.screenshot({ path: path.join(shots, 'dertien_momentum.png') }); }
       // de gevechten: komt de kruisboog echt in je rug?
       r.rug = await page.evaluate(async () => { const uit = []; for (const x of [-8000, -13800]){ for (const q of MPC_LIJSTEN) q.l().length = 0; for (const s of level.spawns) s.used = s.x !== x; for (const s of level.spawns) s.armed = false; world = x + 900; invuln = 999; const t = vsKlok; while (vsKlok - t < 1) await new Promise(requestAnimationFrame); uit.push([islotVijanden().length, kruisbogen.map(o => o.x > playerX())]); } for (const q of MPC_LIJSTEN) q.l().length = 0; return uit; });
       if (J(r.rug) !== '[[4,[true]],[6,[true]]]'){ mis++; console.log('MIS dertien.rug', J(r.rug)); }

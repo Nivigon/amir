@@ -29305,6 +29305,16 @@ function vsVaartStap(dt){
   if (hurt > 0 || dead || !vsVaartAan()){ if (vsVaart > 0 || vsVaartCombo || vsVaartTik) vsVaartWeg(); return; }
   if (vsVaart > 0) vsVaart = Math.max(0, vsVaart - dt);
 }
+// het vakje in de buffrij zolang Momentum klaarstaat, met de seconden erop. Loopt de snelle combo nog als de tijd om is, dan blijft het vakje zonder cijfer staan.
+// Vanuit loop en niet vanuit vsStap: na de dood, een reset of het menu moet het ook weg
+let vsVaartHudSleutel = '';
+function vsVaartHud(){
+  const snel = !!(vsKlap && vsKlap.vaart) || vsVaartCombo && vsKlok < vsTikT;   // ook tussen de tik en de klap
+  const aan = running && !dead && vsAan() && vsVaartAan() && (vsVaart > 0 || snel), s = Math.ceil(vsVaart), sl = aan ? 's' + s : '';
+  if (sl === vsVaartHudSleutel) return;
+  vsVaartHudSleutel = sl;
+  if (aan) buffZet('vaart', { naam: 'Momentum', img: 'items/winkel/stoot.png', kleur: [255, 138, 42], n: s || null }); else buffWeg('vaart');
+}
 // ---- Mwenge 13: Strong shoulders, Both shoulders en Momentum (VS.bash) ----
 // De keuze bij Play en na opnieuw (Shift+O, duoKeuze, standaard aan); in de sandbox de drie knoppen van de vijfde vuurkit (sbVuur13); in Multiplayer wat je kocht. Zie "Mwenge 13" in notities/vuurspuwer-kit.md
 const VS_13 = { sterk: 'vuurSterk', beide: 'vuurBeide', vaart: 'vuurBashVaart' };
@@ -87650,6 +87660,7 @@ function loop(now){
   let dt = (paused || won || wacht) ? 0 : Math.max(0, Math.min((now - last) / 1000, 0.05)); last = now;
   dt *= gameTempo;                // het tempo uit de instellingen
   balkHud();                      // de actiebalk onderaan (laptop)
+  vsVaartHud();                   // Momentum van de vuurspuwer in de buffrij (voor wardDoekStap: die vult het doekje na een herbouw)
   wardDoekStap(realDt);           // het amulet met zijn gloed in de buffrij, het tasscherm en het venster (WARD)
   invTelHud();                    // de telling op het tasje (bezet van het totaal)
   wkkLaatStap();                  // de oude winkel alsnog de winkelkamer als de plaatjes nu binnen zijn

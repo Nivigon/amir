@@ -73,7 +73,7 @@ Afspraken van Tom na het grillen (19-12-2026):
 - **De buffrij** (Tom: een vaste, kleine plek voor buffs en debuffs): `#buffrij` staat net boven de actiebalk, een vakje
   van 34 px per buff met het plaatje, een rand en gloed in zijn kleur en een cijfer. `buffZet(id, { naam, img, n, kleur, de })`
   en `buffWeg(id)`; `de: true` is een debuff (rode rand als er geen kleur is). Alleen als de actiebalk er staat. Het
-  tegengif zet er per soort een vakje met het aantal rondes (`shaniHud`), het amulet een vakje met zijn teller (`wardHud`,
+  tegengif zet er per soort een vakje met het aantal rondes (`shaniHud`), Momentum van Torch een vakje met de seconden (`vsVaartHud`), het amulet een vakje met zijn teller (`wardHud`,
   "7/12": een cijfer van meer dan twee tekens krijgt een kleiner lettertje). Gebruik deze rij voor elke nieuwe buff of debuff.
 - **Het tegengif-plaatje**: de dubbele kalebas, voorgekleurd (`voorbeelden/tegengif_dubbel_<gif>.png`); voor de schorpioen
   de vorm met de gekerfde schorpioen. De andere vormen (kantine, flacon) en het sterke tegengif van 5 rondes komen
