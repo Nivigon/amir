@@ -51,7 +51,8 @@ const srv = http.createServer((q, r) => {
       const o = zet(0.9); await vrij(); if (wat === 'klap') vsTikT = vsKlok + 9; const h = o.hp;
       stil(o); await tik(); await tot(() => vsKlap && vsKlap.t > vsKlap.K.raak - 0.06); kooiSet(o, 'smash'); o.frame = 8; o.mpRustTot = 0;
       await tot(() => o.hp < h); await raf(); const r = { schade: h - o.hp, staat: o.state, kooi: !o.kooiWeg }; const t = vsKlok;
-      await tot(() => { if (wat === 'klap' && Math.abs(o.x - playerX()) > A) o.x = playerX() - A; return o.state === 'smash' && (wat === 'tik' || vsKlok - t > 0.2); }); r.weer = +(vsKlok - t).toFixed(2); u['dekt_' + wat] = r;
+      const w0 = performance.now();   // zijn rust (mpRustTot) loopt op de echte klok, niet op vsKlok
+      await tot(() => { if (wat === 'klap' && Math.abs(o.x - playerX()) > A) o.x = playerX() - A; return o.state === 'smash' && (wat === 'tik' || vsKlok - t > 0.2); }); r.weer = +((performance.now() - w0) / 1000).toFixed(2); u['dekt_' + wat] = r;
     }
     // na de inslag breekt de klap niets meer af
     { const o = zet(0.8); await vrij(); vsTikT = vsKlok + 9; stil(o); await tik(); await tot(() => vsKlap && vsKlap.t > vsKlap.K.raak - 0.06); kooiSet(o, 'smash'); o.frame = KOOI.impact + 1; o.impactDone = true; const h = o.hp;
