@@ -202,6 +202,8 @@ De volgorde: backjump (een punt), door dat vuur rollen, en binnen de 2,5 s weer 
   `vsVaartSlag` (uit `vsKlapStart`) kort de tijdlijn `tijd` in op een kopie, en maakt de uithaal (`haal`) en de zwiep hoger; `vsVaartRaak` (uit `vsKlapStap`,
   alleen de voorste) zet het klaar na de klap van een rake tik; `vsVaartEind` haalt het weg na een misser; `vsVaartStap` telt af en haalt het weg als Amir
   geraakt wordt. `vsVaartToon()` zegt of je het ziet: de vlam is 1,15 keer zo groot (`vsVlamPunt`) en 1,6 keer zo lang (`vlVlamTeken`).
+  In de buffrij staat dan een vakje met de seconden (`vsVaartHud`, id `vaart`, de lichte tekening van de stoot uit de actiebalk, `BALK_SVG.stoot`: het plaatje van de winkelkaart was zo klein te donker; met de muis erop staat er wat het doet; wens van Tom, 25-12-2026), ook in Mwenge 13 en bij Torch.
+  Loopt de snelle combo nog als de tijd om is, dan blijft het zonder cijfer staan. Niet `vsVaartToon()` als voorwaarde: die is onwaar tijdens de versterking na de rol.
 
 **Kiezen**: bij Play, na opnieuw (Shift+O) en via de pauzeknop (`vsTwaalfKeuze`, de rijen `dkvuurmega`, `dkvuurvaart` en `dkvuurduw`), **standaard alle drie aan**. In de
 sandbox de vierde stand van Vuurkit (`scorched`, op de knop `Mwenge 12`) met de knoppen Mega, Momentum 12 en Duw; de eerste druk op zo'n knop buiten die kit kiest

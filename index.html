@@ -1938,10 +1938,14 @@
   #buffrij span{position:relative;width:34px;height:34px;border-radius:5px;
     background:linear-gradient(160deg,#5d4128,#33231a);box-shadow:inset 0 0 0 2px var(--k),0 0 8px var(--k),0 2px 6px rgba(0,0,0,.6)}
   #buffrij span.de{box-shadow:inset 0 0 0 2px #c23b2a,0 0 8px #c23b2a,0 2px 6px rgba(0,0,0,.6)}   /* een debuff zonder eigen kleur: rood */
-  #buffrij img{position:absolute;inset:3px;width:28px;height:28px;object-fit:contain}
+  #buffrij img,#buffrij svg{position:absolute;inset:3px;width:28px;height:28px;object-fit:contain}
   #buffrij canvas{position:absolute;left:-13px;top:-13px;width:60px;height:60px}   /* het amulet met zijn gloed (WARD, wardDoekStap) */
   #buffrij span.flits{animation:wardflits .8s ease-out}   /* het amulet doet iets (WARDK) */
   @keyframes wardflits{0%{transform:scale(1)}20%{transform:scale(1.45);filter:brightness(1.9)}100%{transform:scale(1)}}
+  /* uitleg: met de muis op het vakje de naam en wat het doet */
+  #buffrij span[data-uitleg]{pointer-events:auto;cursor:help}
+  #buffrij span[data-uitleg]:hover::after{content:attr(data-naam) '\A' attr(data-uitleg);white-space:pre-line;position:absolute;left:50%;bottom:44px;transform:translateX(-50%);width:210px;
+    padding:8px 10px;border-radius:6px;background:rgba(20,16,30,.92);box-shadow:0 0 0 1px var(--k);color:#f2e8d5;font:600 13px/1.4 system-ui,sans-serif;text-align:center}
   #buffrij b{position:absolute;right:2px;bottom:0;font:800 14px system-ui,sans-serif;color:#fff3d8;text-shadow:0 0 3px #000,0 1px 2px #000}
   #buffrij b.lang{font-size:11px;right:1px}   /* een teller als 7/12 (het amulet, WARD) */
   #wardkeus{position:absolute;left:50%;top:22%;transform:translateX(-50%);display:none;z-index:6;max-width:92vw}
@@ -29305,6 +29309,16 @@ function vsVaartStap(dt){
   if (hurt > 0 || dead || !vsVaartAan()){ if (vsVaart > 0 || vsVaartCombo || vsVaartTik) vsVaartWeg(); return; }
   if (vsVaart > 0) vsVaart = Math.max(0, vsVaart - dt);
 }
+// het vakje in de buffrij zolang Momentum klaarstaat, met de seconden erop. Loopt de snelle combo nog als de tijd om is, dan blijft het vakje zonder cijfer staan.
+// Vanuit loop en niet vanuit vsStap: na de dood, een reset of het menu moet het ook weg
+let vsVaartHudSleutel = '';
+function vsVaartHud(){
+  const snel = !!(vsKlap && vsKlap.vaart) || vsVaartCombo && vsKlok < vsTikT;   // ook tussen de tik en de klap
+  const aan = running && !dead && vsAan() && vsVaartAan() && (vsVaart > 0 || snel), s = Math.ceil(vsVaart), sl = aan ? 's' + s : '';
+  if (sl === vsVaartHudSleutel) return;
+  vsVaartHudSleutel = sl;
+  if (aan) buffZet('vaart', { naam: 'Momentum', uitleg: 'Your next torch combo is ' + Math.round(VS.vaart.sneller * 100) + '% faster. Gone if you miss or get hit.', svg: BALK_SVG.stoot, kleur: [255, 138, 42], n: s || null }); else buffWeg('vaart');
+}
 // ---- Mwenge 13: Strong shoulders, Both shoulders en Momentum (VS.bash) ----
 // De keuze bij Play en na opnieuw (Shift+O, duoKeuze, standaard aan); in de sandbox de drie knoppen van de vijfde vuurkit (sbVuur13); in Multiplayer wat je kocht. Zie "Mwenge 13" in notities/vuurspuwer-kit.md
 const VS_13 = { sterk: 'vuurSterk', beide: 'vuurBeide', vaart: 'vuurBashVaart' };
@@ -55525,16 +55539,21 @@ function shaniNietWaarom(k){
 }
 // ---- de buffrij: buffs en debuffs boven de actiebalk ----
 // Een vakje per buff of debuff (Tom, 19-12-2026: een vaste plek waar we voortaan buffs en debuffs kwijt kunnen, niet te
-// groot). buffZet(id, { naam, img, n, kleur, de }) zet of werkt bij, buffWeg(id) haalt weg. n: het cijfer op het vakje
+// groot). buffZet(id, { naam, img, n, kleur, de }) zet of werkt bij, buffWeg(id) haalt weg. svg: een tekening in plaats van img, uitleg: een zin bij de muis. n: het cijfer op het vakje
 // (rondes, seconden, stapels), kleur: [r, g, b] voor de rand, de: een debuff (rode rand als er geen kleur is)
 const buffs = new Map();
-function buffZet(id, b){ buffs.set(id, b); buffHud(); }
+function buffZet(id, b){
+  const o = buffs.get(id); buffs.set(id, b);
+  // telt alleen het cijfer af, dan blijft het vakje staan: anders knippert de uitleg onder de muis
+  const vak = o && b.uitleg && o.svg === b.svg && o.n != null && b.n != null && document.querySelectorAll('#buffrij > span')[[...buffs.keys()].indexOf(id)];
+  if (vak) vak.querySelector('b').textContent = b.n; else buffHud();
+}
 function buffWeg(id){ if (buffs.delete(id)) buffHud(); }
 function buffHud(){
   const el = document.getElementById('buffrij'); if (!el) return;
   let h = '';
-  for (const b of buffs.values()) h += '<span' + (b.de ? ' class="de"' : '') + ' title="' + b.naam + '"' + (b.kleur ? ' style="--k:rgb(' + b.kleur.join(',') + ')"' : '') + '>'
-    + (b.doek ? '<canvas class="wardc" data-h="28"></canvas>' : '<img src="' + b.img + '" alt="">') + (b.n != null ? '<b' + (String(b.n).length > 2 ? ' class="lang"' : '') + '>' + b.n + '</b>' : '') + '</span>';
+  for (const b of buffs.values()) h += '<span' + (b.de ? ' class="de"' : '') + (b.uitleg ? ' data-naam="' + b.naam + '" data-uitleg="' + b.uitleg + '"' : ' title="' + b.naam + '"') + (b.kleur ? ' style="--k:rgb(' + b.kleur.join(',') + ')"' : '') + '>'
+    + (b.doek ? '<canvas class="wardc" data-h="28"></canvas>' : b.svg ? b.svg : '<img src="' + b.img + '" alt="">') + (b.n != null ? '<b' + (String(b.n).length > 2 ? ' class="lang"' : '') + '>' + b.n + '</b>' : '') + '</span>';
   el.innerHTML = h; el.classList.toggle('weg', !h);
 }
 // het tegengif van Shani in de buffrij: per soort waar je immuun voor bent het flesje met het aantal rondes erop
@@ -87650,6 +87669,7 @@ function loop(now){
   let dt = (paused || won || wacht) ? 0 : Math.max(0, Math.min((now - last) / 1000, 0.05)); last = now;
   dt *= gameTempo;                // het tempo uit de instellingen
   balkHud();                      // de actiebalk onderaan (laptop)
+  vsVaartHud();                   // Momentum van de vuurspuwer in de buffrij (voor wardDoekStap: die vult het doekje na een herbouw)
   wardDoekStap(realDt);           // het amulet met zijn gloed in de buffrij, het tasscherm en het venster (WARD)
   invTelHud();                    // de telling op het tasje (bezet van het totaal)
   wkkLaatStap();                  // de oude winkel alsnog de winkelkamer als de plaatjes nu binnen zijn
