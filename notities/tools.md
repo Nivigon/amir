@@ -2,7 +2,7 @@
 
 ## De testronde: tools/test.js
 
-`node tools/test.js` toont de onderwerpen (`torch`, `revive`, `winkel`, `maker`, `rook`). `node tools/test.js torch` draait alles wat daarbij hoort, hooguit drie naast
+`node tools/test.js` toont de onderwerpen (`torch`, `revive`, `winkel`, `geluid`, `maker`, `rook`). `node tools/test.js torch` draait alles wat daarbij hoort, hooguit drie naast
 elkaar en binnen het vrije geheugen, met een regel per test en onderaan het overzicht. `levelcheck` en `docscheck` gaan altijd mee.
 
 - **Tijdens het bouwen** `--snel` (alleen de korte, solo) of `--alleen winkel` (op naam). **De volledige ronde een keer**, vlak voor de pull request, op de achtergrond.

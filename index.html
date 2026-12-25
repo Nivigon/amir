@@ -1605,6 +1605,8 @@
   #pzcfg.on{display:flex}
   #pzcfg #pzonst.on{border-color:var(--sun);color:var(--sun)}
   #pzcfg .field{gap:12px}
+  #pzvol{display:grid;grid-template-columns:auto auto auto;align-items:center;gap:8px 12px;text-align:left}   /* Volume, Music, Sounds (VOLUME): de drie recht onder elkaar */
+  #pzvol label{color:rgba(242,232,213,.65)}
   #pzcfg .hint{font-size:13px;color:rgba(242,232,213,.6);max-width:380px;text-align:center;line-height:1.35}
   #pzcfg button{min-width:0;padding:5px 12px;font-size:14px}
   #pzmes,#pzkooi,#pzschb,#pzexe,#pzzwm,#pzbru,#pzrolw,#pzpin,#pzkovu{display:none;flex-direction:column;align-items:center;gap:8px;padding:10px 12px;
@@ -4096,6 +4098,12 @@
     <button id="pzdspoort" class="alleenDesigner">Gate and chief's house: can fall</button>
     <button id="pzcfgbtn">Settings</button>
     <div id="pzcfg">
+      <div id="pzvol">
+        <label for="pzvtot">Volume</label><input id="pzvtot" type="range" min="0" max="100" step="5" value="100"><span class="read" id="pzvtotv">100</span>
+        <label for="pzvmuz">Music</label><input id="pzvmuz" type="range" min="0" max="100" step="5" value="100"><span class="read" id="pzvmuzv">100</span>
+        <label for="pzvgel">Sounds</label><input id="pzvgel" type="range" min="0" max="100" step="5" value="100"><span class="read" id="pzvgelv">100</span>
+      </div>
+      <button id="pzsound">Turn music on</button>
       <div class="field"><label for="pztempo">Game speed</label>
         <input id="pztempo" type="range" min="50" max="120" step="5" value="100">
         <span class="read" id="pztempov">100%</span></div>
@@ -4112,7 +4120,6 @@
       <span class="hint">Sharp always draws at full resolution. Automatic keeps the picture sharp and
         only lowers the resolution when your device cannot keep up. Smooth draws lighter, for
         a slow machine.</span>
-      <button id="pzsound">Turn music on</button>
       <button id="pzonst">Immortal: off</button>
       <button id="pzspeeropt">Spear settings</button>
       <span class="hint">Immortal: hits still land, but you lose no lives. Fall into a ravine and you are back on the edge.</span>
@@ -4673,7 +4680,7 @@ for (const id of TAAL_WORTELS.concat('btnDesigner', 'btnRolTerug', 'pausebtn')) 
 for (const b of document.querySelectorAll('[data-taal]')) b.onclick = () => taalZet(b.dataset.taal);
 taalToon();
 
-// ---- volume: totaal, muziek en geluiden, onder Settings -----------------------
+// ---- volume: totaal, muziek en geluiden, onder Settings en in de pauze -----------------------
 // Drie schuifjes (0 tot 100) die over alles heen liggen, zonder dat een enkel geluid in de code
 // hoeft te veranderen. Een audio-element: de setter van volume onthoudt wat de code vraagt (de
 // getter geeft dat ook terug, zodat een fade die a.volume leest niet in zichzelf zakt) en zet er
@@ -91352,6 +91359,7 @@ function pauseGame(){
 }
 function resumeGame(){
   paused = false;
+  if (pauseEl.contains(document.activeElement)) document.activeElement.blur();   // geen schuif houdt de pijltjes vast
   pauseEl.classList.remove('on');
   cv.focus();
 }
@@ -112831,12 +112839,22 @@ for (const b of tmodeBtns) b.onclick = () => {
   if (TOUCH.mode !== 'auto') TOUCH.sawTouch = false;
   touchReleaseAll(); showTouchCfg(); saveTouchCfg(); syncTouch(); resize();   // resize: het plafond op de resolutie volgt de knoppen
 };
-// --- volume: de drie schuifjes onder Settings (zie VOLUME bovenaan) ---------------
-for (const [id, k] of [['vtot', 'totaal'], ['vmuz', 'muziek'], ['vgel', 'geluid']]){
-  const el = document.getElementById(id), lees = document.getElementById(id + 'v');
-  if (!el) continue;
-  el.value = Math.round(VOLUME[k] * 100); lees.textContent = el.value;
-  el.addEventListener('input', () => { VOLUME[k] = Number(el.value) / 100; lees.textContent = el.value; volAlles(); });
+// --- volume: de drie schuifjes onder Settings en in de pauze (zie VOLUME bovenaan) ---------------
+// Per soort twee schuiven op hetzelfde getal: in het hoofdmenu (#vmode) en in het spel, Pauze, Settings (#pzvol). Ze lopen samen.
+for (const [k, ...ids] of [['totaal', 'vtot', 'pzvtot'], ['muziek', 'vmuz', 'pzvmuz'], ['geluid', 'vgel', 'pzvgel']]){
+  const els = ids.map(id => document.getElementById(id)).filter(Boolean);
+  const toon = () => { for (const el of els){ el.value = Math.round(VOLUME[k] * 100); document.getElementById(el.id + 'v').textContent = el.value; } };
+  for (const el of els){
+    el.addEventListener('input', () => { VOLUME[k] = Number(el.value) / 100; toon(); volAlles(); });
+    if (k === 'geluid') el.addEventListener('change', volProef);
+  }
+  toon();
+}
+// In de pauze en het menu klinken er geen geluiden: laat je Sounds los, dan hoor je een speerstoot op de nieuwe sterkte
+function volProef(){
+  if (!wantSound) return;
+  const t = document.getElementById('thrust');
+  t.currentTime = 0; t.volume = 1; t.playbackRate = 1; t.play().catch(() => {});
 }
 // --- het vuurgeluid van Torch (torchVuur) ---
 function torchGelZet(aan){
