@@ -9,7 +9,7 @@ zien welke abilities hij veel of niet gebruikt en waar, en welke kit beter is.
   `vuursprong` (de backjump), `stoot`, `stootVuur` (de stoot na de rol door vuur, telt ook als `stoot`), `rolVuur`, `slagVuur` (een
   versterkte tik of klap) en `slok`. De stokken en de speer stonden er al in (`tlogMoves`). `drink` is de kalebas met levens.
 - **`raakMet`, `killsMet`**: Torch was een bak `vuur`; nu `fakkel.tik`, `fakkel.klap`, `vuur.klein`, `vuur.groot`, `vuur.sprong`, `vuur.grond` en
-  `stoot` (alleen raak: een stoot doet geen schade). `vsMet` zet de bron (`vsBron`) om een treffer heen, `vsHit` en `vsMeld` geven hem
+  `stoot` (alleen raak: een stoot doet geen schade; `stoot.val` is de val van een galerij, `FC_VAL`). `vsMet` zet de bron (`vsBron`) om een treffer heen, `vsHit` en `vsMeld` geven hem
   door. Het branden op de grond telt alleen als kill, niet per tik. In Co-op stuurt de host bij zo'n kill de bron mee (`b` in `tk`).
 - **`effect`**: `kooiHeet`, zo vaak liet de kooiman zijn hete kooi los (bij de host). Van Ilúvatar torch (`ILUVATAR`): `iluvatarKomt` (een tijdelijk leven
   verscheen), `iluvatarVerdiend` (de kills op tijd gehaald), `iluvatarLeven` (het gleed in een leeg vakje en werd een echt leven), `iluvatarOp` (een treffer at

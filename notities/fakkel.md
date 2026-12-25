@@ -17,3 +17,7 @@ Maten in `gaten`: `fakkelR` de straal van een lichtpoel in fakkelhoogtes, `raamR
 een raam. Alleen `stad_diepnacht` heeft het, en dat gebruikt alleen Co-op (de diepe nacht van The Dye Yard, zie
 `notities/multiplayer.md`). Een level kan het met `lagen: 'stad_diepnacht'` ook; er zijn dan wel fakkels nodig, anders
 is alles donker.
+
+**De fakkel van Torch** (de vuurspuwer, 25-12-2026, wens van Tom) knettert zacht mee met dezelfde opname en dezelfde lus (`fakkelGeluid`): `torchVuur` geeft de sterkte, als deel
+van een wandfakkel vlak naast je. Je eigen fakkel `FAKKEL.geluid.torch.zelf` (0,33), die van een teamgenoot tot `ander` (0,6), minder tot `bereik` (900). Alleen het
+dichtstbijzijnde vuur telt. Dood is stil. Uit te zetten onder Settings (`#torchgel`, `torchGelZet`, `amir.torchgeluid`); de wandfakkels blijven te horen.

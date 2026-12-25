@@ -115,10 +115,10 @@
   #start #dmode button,#start #cbmode button,#start #cbres button{padding:6px 12px;font-size:13px}
   #start #dmode button.on,#start #cbmode button.on,#start #cbres button.on{border-color:var(--sun);color:var(--sun)}
   #dmode .seg,#cbmode .seg,#cbres .seg{display:flex;gap:6px}
-  #fsmode .seg,#fsruim .seg{display:flex;gap:6px;align-items:center}
-  #start #fsmode button,#start #fsruim button{padding:6px 12px;font-size:13px}
-  #start #fsmode button.on,#start #fsruim button.on{border-color:var(--sun);color:var(--sun)}
-  #fsmode .read,#fsruim .read{font-size:12px;opacity:.7}
+  #fsmode .seg,#fsruim .seg,#torchgel .seg{display:flex;gap:6px;align-items:center}
+  #start #fsmode button,#start #fsruim button,#start #torchgel button{padding:6px 12px;font-size:13px}
+  #start #fsmode button.on,#start #fsruim button.on,#start #torchgel button.on{border-color:var(--sun);color:var(--sun)}
+  #fsmode .read,#fsruim .read,#torchgel .read{font-size:12px;opacity:.7}
   /* de vraag bij de start: fullscreen of een venster (FS.start 'vraag', zie fsVraagStap) */
   #fsvraag{display:none;position:absolute;z-index:20;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);
     flex-direction:column;align-items:center;gap:10px;padding:14px 20px 12px;border-radius:6px;
@@ -2281,6 +2281,14 @@
         <span class="field"><label for="vtot">Volume</label><input id="vtot" type="range" min="0" max="100" step="5" value="100"><span class="read" id="vtotv">100</span></span>
         <span class="field"><label for="vmuz">Music</label><input id="vmuz" type="range" min="0" max="100" step="5" value="100"><span class="read" id="vmuzv">100</span></span>
         <span class="field"><label for="vgel">Sounds</label><input id="vgel" type="range" min="0" max="100" step="5" value="100"><span class="read" id="vgelv">100</span></span>
+      </div>
+      <div class="row" id="torchgel">
+        <label>Torch fire sound</label>
+        <span class="seg">
+          <button type="button" data-torchgel="aan" class="on">On</button>
+          <button type="button" data-torchgel="uit">Off</button>
+        </span>
+        <span class="read">the soft crackle of your own torch and of a teammate's</span>
       </div>
       <div class="row" id="tcfg">
         <span class="field"><label for="tsize">Button size</label><input id="tsize" type="range" min="70" max="160" step="5" value="100"><span class="read" id="tsizev">100</span></span>
@@ -4490,6 +4498,7 @@ const TAAL_NL = {
   'Spear': 'Speer', 'Spear settings': 'Speerinstellingen',
   'picking up spears, the key to take one anyway, always holding your spear': 'speren oppakken, de toets om er toch een te pakken, je speer altijd vasthouden',
   'Keep room for special spears': 'Plek houden voor speciale speren', 'Always hold spear': 'Speer altijd vasthouden',
+  'Torch fire sound': 'Vuurgeluid van de fakkel', 'the soft crackle of your own torch and of a teammate\'s': 'het zachte geknetter van je eigen fakkel en die van een teamgenoot',
   'Music': 'Muziek', 'Sounds': 'Geluiden', 'Button size': 'Knopgrootte', 'Opacity': 'Dekking',
   'Swap left/right: on': 'Links/rechts omdraaien: aan', 'Swap left/right: off': 'Links/rechts omdraaien: uit',
   'Download for offline': 'Download voor offline', 'Download again': 'Opnieuw downloaden', 'Arena mode only': 'Alleen de arena',
@@ -26068,7 +26077,8 @@ const FAKKEL = {
   // Alleen zichtbaar waar de zon het niet wint: ondergronds, 's nachts of in een donker uitzicht
   // (kracht maal donker maal nabijheid, zie fakkelSchaduw).
   cast: { bereik: 640, kracht: 0.72, lang: 1.0, plat: 0.16, over: 2.2 },   // over: hoe snel de fakkel de richtingsschaduw van de zon overneemt
-  geluid: { src: 'sounds/fakkelvuur.mp3', bereik: 560, vol: 1.4, lusVan: 2.6 }   // vol: gain op de stille opname (zie fakkelGeluid), lusVan: waar de lus begint, voorbij de stille aanloop (s)
+  geluid: { src: 'sounds/fakkelvuur.mp3', bereik: 560, vol: 1.4, lusVan: 2.6,
+             torch: { zelf: 0.33, ander: 0.6, bereik: 900 } }   // torch: de fakkel van de vuurspuwer (torchVuur): mijn eigen, en die van een teamgenoot vlakbij; wat ik hoor als deel van een wandfakkel vlak naast me. vol: gain op de stille opname (zie fakkelGeluid), lusVan: waar de lus begint, voorbij de stille aanloop (s)
 };
 let fakkelImgs = null, fakkelGeladen = false;
 function fakkelLaad(){
@@ -26097,8 +26107,9 @@ function fakkelFlik(o){
 // alles van de fakkels: de schaduw, het frame, de gloed en de vonken, en het geluid van de dichtstbijzijnde.
 // Getekend na de deur (fakkelTeken), binnen de zoom-transform, met dezelfde (groundY, scale, cx) als de rest.
 function fakkelTeken(groundY, scale, cx, dt){
+  const torch = torchVuur();
   if (!level || !level.fakkels || !level.fakkels.length){
-    if (fakkelVol > 0.003) fakkelGeluid(dt, 0);       // de fakkels zijn weg (de avond in Co-op): het vuur dooft uit
+    if (fakkelVol > 0.003 || torch > 0) fakkelGeluid(dt, torch);       // de fakkels zijn weg (de avond in Co-op): het vuur dooft uit
     return;
   }
   fakkelLaad();
@@ -26197,7 +26208,19 @@ function fakkelTeken(groundY, scale, cx, dt){
     }
     ctx.restore();
   }
-  fakkelGeluid(dt, nabij);
+  fakkelGeluid(dt, Math.max(nabij, torch));        // het dichtstbijzijnde vuur telt, het stapelt niet
+}
+// de fakkel van de vuurspuwer knettert zacht mee met dezelfde opname (Tom, 25-12-2026): mijn eigen altijd, die van een teamgenoot naarmate hij dichterbij is.
+// Uit te zetten onder Settings (#torchgel); de wandfakkels blijven dan gewoon te horen
+let torchGelAan = true; try { torchGelAan = localStorage.getItem('amir.torchgeluid') !== 'uit'; } catch (e) {}
+function torchVuur(){
+  if (!torchGelAan || !running) return 0;
+  const T = FAKKEL.geluid.torch; let v = !dead && vsAan() ? T.zelf : 0;
+  if (mpCoopAan()) for (const p of pvpAnderen()){
+    const g = mpVuurVan(p) && pvp.anders[p] && pvp.anders[p].g;
+    if (g && !g.d && typeof g.x === 'number') v = Math.max(v, T.ander * Math.max(0, 1 - Math.abs(g.x - playerX()) / T.bereik));
+  }
+  return v;
 }
 // het vuurgeluid: een opname (sounds/fakkelvuur.mp3, 29 s, als lus) die heel zacht meeloopt zodra je bij een
 // fakkel in de buurt komt, en luider naarmate je dichterbij staat (nabij is 0..1 van de dichtstbijzijnde fakkel in
@@ -26616,7 +26639,8 @@ const FC_VAL = {
   min: 60,      // zoveel lager moet de grond liggen, anders is het geen val
   v0: 240,      // een klein wipje omhoog als hij van de rand slaat
   g: 2600,      // de valversnelling, zoals BAN_DROP
-  rust: 0.7     // zo lang ligt hij na de landing even stil (s)
+  rust: 0.7,    // zo lang ligt hij na de landing even stil (s)
+  schade: 0.5   // zoveel levens kost de val (fcValKlapStap); een schildbandiet met schild een stand van zijn schild
 };
 // waar hij neerkomt als de terugslag hem in richting dir van zijn galerij slaat, of null als dat niet veilig kan
 function fcValLanding(s, dir, halfL, plats, cliff){
@@ -26648,7 +26672,8 @@ function fcValLanding(s, dir, halfL, plats, cliff){
 // van de rand af: zijn vloer wordt meteen de grond beneden, s.air de hoogte erboven (zoals de galerijsprong)
 function fcValStart(s, L){
   const h0 = (s.base || 0) - L.base, v0 = FC_VAL.v0, g = FC_VAL.g;
-  s.valX0 = s.x; s.valX1 = L.x; s.valT = 0;
+  s.valX0 = s.x; s.valX1 = L.x; s.valT = 0; s.mpValVan = s.mkP;   // mpValVan: wie hem eraf sloeg (Co-op)
+  kooiPijnLaad();                                  // zijn kreet klinkt straks bij de landing
   s.valDuur = (v0 + Math.sqrt(v0 * v0 + 2 * g * h0)) / g;
   s.base = L.base; s.air = h0; s.airV = -v0;
 }
@@ -26659,8 +26684,25 @@ function fcValStap(s, dt){
   s.x = s.valX0 + (s.valX1 - s.valX0) * Math.min(1, s.valT / (s.valDuur || 1));
   if (s.air > 0) return false;
   s.air = 0; s.airV = 0; s.x = s.valX1; s.valX1 = null;
-  puffWorld(s.x, 8, 0, 1.2, s.base || 0);
+  puffWorld(s.x, 8, 0, 1.2, s.base || 0); fcValNeer.push(s);
   return true;
+}
+// De val doet pijn (Tom, 25-12-2026): een halve schade en een kreet. Pas na de updates van de vijanden, want daarin staat mpcWissel in Co-op op de
+// speler op wie hij jaagt, en dan kwam een kill op de verkeerde naam
+const fcValNeer = [];                              // wie net neerkwam
+function fcValKreet(k, s){ kooiPijn(k === 'schildmannen' ? 0.93 : 1, 0.95 * shoveKlapVol(s.x)); }
+function fcValKlapStap(){
+  if (!fcValNeer.length) return;
+  for (const s of fcValNeer.splice(0)){
+    const k = bandieten.includes(s) ? 'bandieten' : schildmannen.includes(s) ? 'schildmannen' : null;
+    if (!k || !mpcLeeft(s) || s.proef) continue;
+    if (k === 'schildmannen' && s.schild > 0) fcValSchild(s); else vsBrandTik(k, s, FC_VAL.schade, s.mpValVan, 'stoot.val');
+    if (mpcLeeft(s)) fcValKreet(k, s);             // is hij dood, dan klonk zijn doodskreet al
+  }
+}
+function fcValSchild(s){                           // zijn schild vangt de val op: een stand eraf, zonder nieuwe flinch
+  s.schild--; s.flash = 0.3; schbSplinters(s, SCHB.perTreffer);
+  if (s.schild > 0) houtRaak(HOUT.toon[s.schild] ?? 1); else { s.metSchild = false; houtBreek(); schbSplinters(s, SCHB.perBreuk); }
 }
 // Crushing Circle, ook samen met rondom (kracht_rond, alleen in de winkel van Co-op)
 function fcKracht(){ return fcSoort === 'kracht' || fcSoort === 'kracht_rond'; }
@@ -27465,6 +27507,7 @@ function gkNaTreffer(dt){
     const weg = s.x < (s.gkVan ?? playerX()) ? -1 : 1, sc = gkSchaal;
     if (L === snakes || L === scorps){ s.gkVh = GK.wip * (s.gkOnder ? 1.25 : 1); s.gkH = 1; continue; }
     if ('knock' in s || L === bandieten) s.knock = weg * (s.gkOnder ? GK.knockOnder : GK.knock) * (s.gkKnock || 1);
+    if (L === bandieten || L === schildmannen && s.knockV) s.fcVal = true;   // van een galerij of dak af (FC_VAL)
     s.rust = Math.max(s.rust || 0, GK.rust); s.traag = Math.max(s.traag || 0, GK.traag); s.traagMax = Math.max(s.traagMax || 0, s.traag);
     s.traagK = s.gkTraagK || 1;                    // Crushing Slam (stoktribe): zolang hij traag is nog zoveel trager
     puffWorld(s.x, 5, weg * 200, 1, s.base || 0);
@@ -29608,7 +29651,7 @@ function vsStootStun(k, o, kant, snel, T = VS.ritme.stoot.stun, wk = false, laat
   }
   if (!nog){ const i = vsStuns.findIndex(q => q.o === o); if (i >= 0) vsStuns.splice(i, 1); vsStuns.push({ o, T, wk, t: T }); }
   if (k === 'schildmannen'){                       // zijn flinch, zo gerekt dat hij de hele stun duurt (vsStunK)
-    o.knockV = kant * snel; if (nog && o.state === 'flinch') return;
+    o.knockV = kant * snel; o.fcVal = true; if (nog && o.state === 'flinch') return;   // fcVal: haalt hij de rand van een galerij, dan valt hij (FC_VAL)
     o.state = 'flinch'; o.frame = nog ? SCHB.flinchN - 1 : SCHB.flinchVan; o.acc = 0; o.naTerug = true; o.naTerugRust = 0.01; o.geenWraak = true; o.cool = Math.max(o.cool || 0, 0.4); return;
   }
   if (k === 'kruisbogen' || k === 'zweepmannen'){ o.shoveV = kant * snel; if (!nog) o.shoveRust = T; return; }
@@ -29729,10 +29772,11 @@ function vsNamens(van, doe){                       // bij de host: een kill door
 // Geeft true als hij leven verloor, false als niet, en null als de klap op zijn dekking bleef
 function vsTref(k, o, q){
   if (mpcGast()) return vsMeld(k, o, q);
-  if (q.st){ if (stokHoutGast == null && tlog.potje) tlog.potje.raak.stoot = (tlog.potje.raak.stoot || 0) + 1; vsStootStun(k, o, q.kt, q.kn, q.du, q.wk, q.ch); if (pvp || vsBash()) vsLaaiZet(k, o); if (q.br) vsBrandNa(k, o, q.br); return true; }
+  if (q.st){ if (mpCoopAan()) mpcTrefStempel(o, mpcWissel ? mpcWissel.p : pvp.mij); if (stokHoutGast == null && tlog.potje) tlog.potje.raak.stoot = (tlog.potje.raak.stoot || 0) + 1; vsStootStun(k, o, q.kt, q.kn, q.du, q.wk, q.ch); if (pvp || vsBash()) vsLaaiZet(k, o); if (q.br) vsBrandNa(k, o, q.br); return true; }
   const hp0 = o.hp, sch0 = o.schild;
   if (q.pt && k === 'schildmannen'){ vsKlapSchild(o, q); if (o.schild === sch0 && mpcLeeft(o)) return null; }
   else vsRaak(k, o, q.s, q.kt, q.kn, q.dr);
+  if (q.pt && !q.tik && (k === 'bandieten' && o.knock || k === 'schildmannen' && o.knockV)) o.fcVal = true;   // de zware klap slaat hem van een galerij (FC_VAL), de tik niet
   if (q.ko && k === 'kooimannen' && mpcLeeft(o)) vsKooiStop(o, q.ko);
   if (q.ru && mpcLeeft(o) && 'rust' in o) o.rust = Math.max(o.rust || 0, q.ru);
   return !mpcLeeft(o) || o.hp < hp0;
@@ -29823,10 +29867,10 @@ function vsLaaiVlam(o){                            // alleen beeld en geluid
   vsKlank(0.4, 900, 0.28);
 }
 // een tik van het vuur op de grond. Doodt die hem niet, dan gaat hij alleen van zijn levens af: de hit-functie zou hem elke tik stilzetten
-function vsBrandTik(k, o, sch, van){
+function vsBrandTik(k, o, sch, van, bron = 'vuur.grond'){   // bron: voor de tester-log (vsMet)
   if (o.hp > sch){ o.hp -= sch; o.flash = Math.max(o.flash || 0, 0.12); return; }
   const oud = gifTikNu; o.inv = 0; vsSchade = 1; gifTikNu = true;
-  try { vsMet('vuur.grond', () => vsNamens(van, () => vsHit(k, o))); } finally { vsSchade = null; gifTikNu = oud; }
+  try { vsMet(bron, () => vsNamens(van, () => vsHit(k, o))); } finally { vsSchade = null; gifTikNu = oud; }
 }
 function vsBrandStap(dt){
   if (vsLaaien.length && dt > 0) vsLaaiStap(dt);
@@ -71671,12 +71715,13 @@ const kooiFluitSnd = banStemmen('sounds/kooifluit.mp3', 2);   // zijn vingerflui
 // geraakt: de pijnkreet van de mannen (banditpijn, het begin van de doodskreet), op zijn eigen lagere toon (0,82, als
 // bij het stof in zijn ogen)
 let kooiPijnSnd = null;
-function kooiPijn(){
-  if (!wantSound) return;
-  if (!kooiPijnSnd) kooiPijnSnd = banStemmen('sounds/banditpijn.mp3', 2);
+function kooiPijnLaad(){ if (!kooiPijnSnd) kooiPijnSnd = banStemmen('sounds/banditpijn.mp3', 2); }
+function kooiPijn(toon = 0.82, vol = 0.95){         // ook de bandiet en de schildbandiet na een val, op hun eigen toon (fcValKreet)
+  if (!wantSound || vol < 0.02) return;
+  kooiPijnLaad();
   const a = kooiPijnSnd.pool[kooiPijnSnd.beurt++ % kooiPijnSnd.pool.length];
   try { a.currentTime = 0; } catch (e){}
-  a.volume = 0.95; a.preservesPitch = false; a.playbackRate = 0.82; a.play().catch(() => {});
+  a.volume = vol; a.preservesPitch = false; a.playbackRate = toon; a.play().catch(() => {});
 }
 // als hij een bandiet op je afstuurt: zijn eigen zinnen, om de beurt, met de tekst boven zijn hoofd
 const KOOI_ROEPLIJN = [
@@ -88020,6 +88065,7 @@ function loop(now){
   if (running && !(dead && !sandbox)) ticketStap(dt);   // het aanvalsticket: tickets terug, pauzes aftellen, voorrang voor de wachters
   updateBandieten(dt, platsV, cliff);
   updateSchildmannen(dt, platsV, cliff);
+  fcValKlapStap();                                 // wie van een galerij geslagen is en net neerkwam (FC_VAL)
   updateBrutus(dt);                                // Brutus: ademt, stormt en zwaait (de baas van het plein)
   updateMurg(dt);                                  // Murghtaan: rent, grauwt, springt, roept, en zijn kevers
   updateReinieren(dt, platsV, cliff);              // Reinier, de bijlveteraan: rent, remt, kapt, fakeert en zwaait
@@ -108638,7 +108684,8 @@ function mpcStandLees(m){
         o = Object.assign({ mpId: id }, d);
         o.mpX0 = o.x; mpcV0Zet(o, d);
       } else if (d && !q.los){
-        Object.assign(o, d);
+        const valt = o.valX1 != null; Object.assign(o, d);
+        if (o.valX1 != null) kooiPijnLaad(); else if (valt && mpcLeeft(o)) fcValKreet(q.k, o);   // hij kwam net neer na een val (FC_VAL): de host rekent, ik hoor zijn kreet ook
         if (d.x != null) o.mpX0 = d.x;                  // zijn plek op het moment van dit bericht; mpcVolgStap schuift naar het volgende
         mpcV0Zet(o, d);
       }
@@ -112760,6 +112807,13 @@ for (const [id, k] of [['vtot', 'totaal'], ['vmuz', 'muziek'], ['vgel', 'geluid'
   el.value = Math.round(VOLUME[k] * 100); lees.textContent = el.value;
   el.addEventListener('input', () => { VOLUME[k] = Number(el.value) / 100; lees.textContent = el.value; volAlles(); });
 }
+// --- het vuurgeluid van Torch (torchVuur) ---
+function torchGelZet(aan){
+  torchGelAan = aan; try { localStorage.setItem('amir.torchgeluid', aan ? 'aan' : 'uit'); } catch (e) {}
+  for (const b of document.querySelectorAll('[data-torchgel]')) b.classList.toggle('on', (b.dataset.torchgel === 'aan') === aan);
+}
+for (const b of document.querySelectorAll('[data-torchgel]')) b.onclick = () => torchGelZet(b.dataset.torchgel === 'aan');
+torchGelZet(torchGelAan);
 // --- beeld: de grote of de kleine spriteset (zie BEELD bovenaan) -------------
 const bmodeBtns = Array.prototype.slice.call(document.querySelectorAll('#bmode button'));
 const bmodevEl = document.getElementById('bmodev');
