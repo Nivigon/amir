@@ -48,6 +48,9 @@ kiest hij bijna nooit, hij vindt het te zwak.
   daarna 5. Te zwak of te sterk: draai eerst aan de kans (1 op 12, 1 op 20).
 - **Heavy**: in de simulatie duidelijk minder waard dan Ilúvatar. De klap doet daarom 1 in plaats van 0,5 op de twee ernaast (akkoord van Tom, 25-12-2026). Meer schade op een vijand helpt nauwelijks.
   Een elite (5 levens) kost met Heavy nog evenveel slagen als met de gewone fakkel (4).
+- **Tom na het spelen (25-12-2026)**: Heavy voelt heerlijk, je maait je tegenstanders veel sneller weg. Dat was nog met 0,5 ernaast. De simulatie
+  onderschat schade dus waarschijnlijk: in de log komen Lion Claw (schade) en Ardhi's Grip (levens) ook ongeveer even ver. Zijn gevoel weegt zwaarder.
+  Blijkt Heavy met 1 ernaast te sterk, zet `naast` dan op 0,75.
 - **Tussenfakkel**: niet doen. Een tussenstap is bij Torch te klein om te voelen; beter twee losse keuzes van 40 goud.
 - **Uit de log**: Torch wordt per minuut vaker geraakt, maar per kill even vaak als de speer (ongeveer 27 per 100 kills; de stokken 22). Zijn potjes
   stonden 2 tot 3 keer zo druk, dus dat hij minder ver komt is niet aangetoond. Een paar potjes op Normal zeggen het meest.
