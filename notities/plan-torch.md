@@ -17,9 +17,9 @@ kiest hij bijna nooit, hij vindt het te zwak.
 | wat | status |
 | --- | --- |
 | Heavy torch (40 goud, tik 1, klap 2,5) | live |
-| Heavy: de klap doet 1 in plaats van 0,5 op de twee ernaast | gebouwd, nog niet live |
-| De kooiman laat zijn hete kooi even los | gebouwd, nog niet live |
-| De tester-log per aanval en per ronde, `tools/logkijk.py` | gebouwd, nog niet live |
+| Heavy: de klap doet 1 in plaats van 0,5 op de twee ernaast | live |
+| De kooiman laat zijn hete kooi even los | live |
+| De tester-log per aanval en per ronde, `tools/logkijk.py` | live |
 | Ilúvatar torch (hieronder) | gevraagd, in de maak |
 | Grondvuur even breed op opstapjes als op vlakke grond | gevraagd, in de maak |
 | Chaser blijft op Ishmul in de lucht hangen en gaat niet dood | gemeld door Tom, wordt uitgezocht; staat ook op het tabblad Notities van de testers-Sheet |
