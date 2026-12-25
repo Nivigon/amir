@@ -195,13 +195,19 @@ node tools/poorttest.js --shots map     een schermafdruk per scenario
 ## De outfits op kleur: tools/kleur_test.js
 
 Begint een potje met een outfit, tekent elk frame dat Amir kan tonen en speelt even met de toetsen; een frame zonder outfit is FOUT. Delen: `stok`
-(ook ontwapend), `speer` (vier soorten), `torch`, `sandbox`, `arena`, `gates`, `traag` (late kaarten en een korte poort) en `vast` (kaarten die niet
+(ook ontwapend), `tweede` (een nieuw potje na een koop), `speer` (vier soorten), `torch`, `sandbox`, `arena`, `gates`, `traag` (late kaarten en een korte poort) en `vast` (kaarten die niet
 komen: Try again en Play anyway). Draai hem na nieuwe frames van Amir, een nieuwe outfit of een wijziging aan de laadpoort. Online meldt `tools/mptest.js` de teller.
 
 ```
 node tools/kleur_test.js --deel stok,speer
 node tools/test.js kleur                    alles, naast elkaar
 ```
+
+## Preparing weapons: tools/wapklaar_test.js
+
+Koopt een wapen en schrijft elk beeld op: tot Equipped het oude wapen, daarna in een keer het nieuwe, geen frame zonder outfit. Delen: `winkel`, `wacht`
+(beelden die niet komen), `vecht` (Kovu midden in een ronde), `torch`, `speer`, `sandbox`. Met twee spelers: `node tools/mptest.js --wapen --cb --spelers 2 --stokken gast`
+(of `--vuur gast`). Alles samen: `node tools/test.js wapen`.
 
 ## De arena-download nameten: tools/arena-assets.js
 

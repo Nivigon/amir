@@ -40,3 +40,24 @@ Per wapen de codenaam en de notitie. Kansen bij wapens gaan altijd met een knikk
 | de winkel en verkopen | `MPC_WINKEL`, `WKK`, `MPC_VERKOOP` | notities/multiplayer.md |
 
 Ideeën voor de kit staan in `notities/kit-ideeen.md`; de takenlijst om de kit te verbeteren in `notities/kit-verbeteren.md` (regel 13b).
+
+## Preparing weapons: een nieuw wapen klaarzetten (`WAPK`, 25-12-2026)
+
+Een gekocht wapen laadt en kleurt pas na de koop. Vroeger wisselde Amir beweging voor beweging zodra een frame klaar was. Nu:
+
+1. **Melden.** `wapStap` (elk beeld) ziet een ander wapen (`wapSoort`: `stok:klauw`, `vuur:z2`, `speer:`) en stuurt `wapkit`. Ook opnieuw als
+   iemand erbij komt of terugkomt. `mpcKlaarDruk` roept hem eerst aan, zodat de koop altijd voor het Ready bij de host is.
+2. **Klaarzetten.** Iedereen zet het klaar in de outfit van de koper (`wapKlaar`): de stokken via `stokSkinLaad` en `NA_WARM`, de fakkel en
+   kalebas van Torch via `WAPK.rij`. Wordt er niet gevochten (`wapRustig`), dan met `WAPK.budget` (8) ms per beeld, op een traag toestel meer (`wapBudget`). `vaRuim` laat staan wat iemand krijgt (`wapHoudt`).
+   Nagemeten op de testmachine: Lion Claw en de zware fakkel met kalebas allebei 4,8 s.
+3. **Terugmelden.** Wie alles van het team klaar heeft stuurt `wapok` met de stand (`wapStand`). De host houdt met `wapHoud` het aftellen van de winkel en
+   de volgende ronde tegen ("Preparing weapons... Waiting for" met de naam), hooguit `WAPK.max` (20) s. Daarna gaat het door, met het gewone stokframe als terugval.
+   Op wie nog nooit iets meldde (hij laadt nog) wacht hij niet.
+4. **Het kaartje** (`#wapkaart`, `wapKaart`): Preparing weapons (minstens `min` 1 s), dan Equipped (`na` 1,5 s). Pas op een rustig moment (`wapMoment`):
+   niet in de winkel zelf, wel zodra iedereen Ready is of terugloopt. Midden in een ronde (Kovu) klein, zonder stilstand.
+   Bij Equipped wisselt `WAPK.hand`, en daarmee alles tegelijk (`wapHand` in `stokSkinNu` en `vaSpulNu`). De schade geldt al vanaf de koop.
+
+- Welke wapens een kaartje krijgen: `WAPK.lijst`. Een nieuw wapen met eigen beelden: zet het daarin, en in `wapSoort` en `wapKlaar` als het een nieuwe soort is.
+- Undo, verkopen en een nieuwe kalebas wisselen zonder kaartje.
+- Sandbox: Lion Claw, Gold King, Ardhi en Kovu bij de speer en spullen, en de zware fakkel en Ilúvatar bij de vuurspuwer.
+- Nog niet: de rondes in de arena van Co-op wachten er niet op.

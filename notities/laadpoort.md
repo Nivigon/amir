@@ -131,7 +131,12 @@ keer in een andere kleur. Er waren vier gaten, allemaal nagemeten met `tools/kle
 - Torch: waren zijn vellen er niet op tijd, dan speelde hij met stokken. Nu wacht de poort daar ook op.
 - `kleurBij`: komt er tijdens het laden of spelen een outfit bij (iemand die terugkomt), dan gaan zijn frames alsnog in de rij.
 - **`KLEURMIS`** telt elk frame dat toch zonder outfit in beeld komt, met de naam in de console en als `kleurmis` in de regel van de tester-log.
-- Gekochte stokken en Kovu laden nog steeds pas na de koop: tot een frame op kleur is, houdt Amir zijn gewone stok (`stokUitBank`).
+- Gekochte stokken, Kovu en de fakkels van Torch laden pas na de koop, voor het hele team tegelijk, en Amir wisselt pas als alles klaarstaat:
+  Preparing weapons (`WAPK`, notities/wapens.md).
+- **Een tweede potje na een koop (25-12-2026).** `vachtWarmTaken` liep vast op `slip` in `stokSkinBank` (een plaatje, geen lijst). Bestond er
+  een bank (Lion Claw, Gold King, Ardhi's Grip of Kovu uit een vorig potje), dan viel heel `warmBouw` weg en stond er niets klaar: 805 frames zonder
+  kleur in een korte proef. Waarschijnlijk was dit wat Tom zag. De fout werd stil opgevangen; nu staat "liep vast" in de console, en
+  `tools/kleur_test.js --deel tweede` speelt het na.
 - Laadtijd op de testmachine: City Survival met stokken 25,5 s en nu 25,6 s, met de speer 17,5 en 17,0 s. De sandbox met een huidtint gaat van 6 tot 10 s naar ruim 14 s.
 - Wat het laden vraagt moet ook in de offline-download zitten: daarom staat `karakters/amir_vacht/` nu in `ARENA_MAPPEN`.
 

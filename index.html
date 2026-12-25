@@ -632,6 +632,27 @@
   @keyframes rdbStijgt{0%{transform:translateY(40px) scale(.7);opacity:.6}35%{transform:translateY(40px) scale(.7);opacity:.6}100%{transform:none;opacity:1}}
   #pvphud.on.wk{display:none}                       /* het winkelscherm heeft zijn eigen goud en uitleg */
   #pvpscore{font-size:20px;background:rgba(0,0,0,.45);padding:4px 14px;border-radius:8px}
+  /* Preparing weapons (WAPK): het kaartje als een nieuw wapen klaargezet wordt */
+  #wapkaart{position:fixed;left:50%;top:27%;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:13px;padding:9px 20px 9px 11px;box-sizing:border-box;min-width:240px;
+    background:rgba(32,22,14,.88);border:2px solid #b98c62;border-radius:11px;color:#f3dfb4;font-family:'Bree Serif',Georgia,serif;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s,visibility .25s}
+  #wapkaart.on{opacity:1;visibility:visible}
+  #wapkaart img{width:58px;height:58px;object-fit:contain}
+  #wapkaart b{display:block;font-size:21px;font-weight:400;line-height:1.1}
+  #wapkaart span{font-size:15px;color:#d9bd8c}
+  #wapkaart u{display:block;height:4px;width:150px;margin-top:5px;border-radius:2px;background:rgba(255,255,255,.14);overflow:hidden}
+  #wapkaart i{display:block;height:100%;width:0;background:#f2c75a}
+  #wapkaart.voor img{filter:grayscale(.7) brightness(.6)}
+  #wapkaart.aan{border-color:#f2c75a;animation:wapaan .7s ease-out}
+  #wapkaart.aan span{color:#f2c75a}
+  #wapkaart.aan u{visibility:hidden}
+  #wapkaart.aan img{animation:wapbeeld .7s ease-out}
+  @keyframes wapaan{0%{box-shadow:0 0 26px rgba(242,199,90,.7)}100%{box-shadow:0 0 0 rgba(242,199,90,0)}}
+  @keyframes wapbeeld{0%{transform:scale(1.16);filter:brightness(1.9)}100%{transform:none;filter:none}}
+  #wapkaart.klein{min-width:0;gap:9px;padding:5px 13px 5px 7px}
+  #wapkaart.klein img{width:34px;height:34px}
+  #wapkaart.klein b{font-size:15px}
+  #wapkaart.klein span{font-size:12px}
+  #wapkaart.klein u{display:none}
   #pvpbanner{font-size:34px;font-weight:700;min-height:1em}
   /* de Water Court (WC): groot in beeld voor wie er nog niet is, met een pijl de goede kant op */
   #wcbord{position:fixed;left:50%;top:26%;transform:translateX(-50%);z-index:58;display:none;text-align:center;pointer-events:none;color:#ffe7b0;font-family:'Bree Serif',Georgia,serif;text-shadow:0 3px 0 #3a2210,0 0 18px rgba(0,0,0,.7)}
@@ -3147,6 +3168,8 @@
         <button id="sbardhi">Ardhi: uit</button>
         <button id="sbardhibloom">Ardhi's Bloom: uit</button>
         <button id="sbkovu">Kovu: uit</button>
+        <button class="sbstok" data-stok="klauw" title="Preparing weapons (WAPK): de Lion Claw sticks alsof je ze net kocht. Zet de stokken zelf aan">Lion Claw: uit</button>
+        <button class="sbstok" data-stok="goud" title="Preparing weapons (WAPK): de Gold King sticks alsof je ze net kocht. Zet de stokken zelf aan">Gold King: uit</button>
         <button id="sbkovuuitleg" title="Show the window that explains Kovu, as when it first comes into your hand">Kovu: explain</button>
         <button id="sbkovuvlam" title="Sliders for the green rim and the flame aura on enemies Kovu slows">Kovu: tuning</button>
         <button id="sbkovugl" title="Draw the flame aura and the green rim on the graphics card (WebGL) instead of Canvas 2D, to compare">Kovu: WebGL auto</button>
@@ -4402,6 +4425,7 @@
     <div class="dkrij">Momentum<small>A shoulder slam that lands, or a tap and heavy strike that both land, makes your next combo 20% faster. Gone if you miss or get hit</small><div id="dkvuurbashvaart"></div></div>
     <button id="dkstart" type="button">Start level</button></div>
   <div id="updates"><div id="updtitel">Updates</div><div id="updstand"></div><ul id="updlijst"></ul><button id="updsluit" type="button">Back</button></div>
+  <div id="wapkaart"><img alt=""><div><b></b><span></span><u><i></i></u></div></div>
   <div id="pvphud"><div id="mptk"></div><div id="mpdoelst"></div><div id="pvpscore"></div><div id="mpdoel"></div><div id="pvpbanner"></div><div id="mpkijk"></div><div id="mpeind"></div></div>
   <div id="dead"><strong>You are dead</strong><span>Press R to start again</span><button id="dvagain" type="button">Try again</button></div>
   <div id="task"><span class="lbl">Task</span><span class="txt"></span></div>
@@ -5209,7 +5233,7 @@ function naWarmStap(dt){
   if (!R.length) return;
   NA_WARM.t += dt;
   if (NA_WARM.t > NA_WARM.max && R.some(t => !t.moet)) NA_WARM.rij = R.filter(t => t.moet);   // de outfits gaan door tot ze af zijn
-  const grens = performance.now() + NA_WARM.budget, Q = NA_WARM.rij;
+  const grens = performance.now() + wapBudget(dt), Q = NA_WARM.rij;
   let wacht = 0;
   while (Q.length && performance.now() < grens && wacht < Q.length){
     const taak = Q.shift(); let r;
@@ -5271,7 +5295,7 @@ function laadStap(echt){
     // geeft (de voorgrond, het ravijngras, de fosforslang, de plafondband, de baviaan; zie warmBouw).
     // In stukjes achter het laadscherm, zodat het scherm blijft leven; pas verder als de rij leeg is.
     // In het menu warmen we niet (daar is geen level om voor te bakken).
-    if (inSpel && warmRij === null){ NA_WARM.rij = []; NA_WARM.t = 0; try { kleurVoor = kleurSleutel(); warmRij = warmBouw(); } catch (e) { warmRij = []; } warmTotaal = warmRij.length; }
+    if (inSpel && warmRij === null){ NA_WARM.rij = []; NA_WARM.t = 0; try { kleurVoor = kleurSleutel(); warmRij = warmBouw(); } catch (e) { warmRij = []; console.error('warmBouw liep vast, dus er staat niets klaar: ' + e.message); } warmTotaal = warmRij.length; }
     if (warmRij && warmRij.length){
       const grens = performance.now() + WARM_BUDGET;
       // Een taak die false teruggeeft is nog niet klaar (zijn plaatje is nog onderweg): die gaat achteraan
@@ -27093,7 +27117,7 @@ function stokSkinLaad(naam){
 // kleur is (warmBouw), zodat je nooit een frame zonder outfit ziet.
 function stokSkinWarm(){
   if (!running) return;                             // in het menu en de lobby: dat doet vachtLobbyStap, achter het laadscherm warmBouw
-  try { const t = vachtWarmTaken(); if (t.length){ NA_WARM.rij.push(...t); NA_WARM.t = 0; } } catch (e){}
+  try { const t = vachtWarmTaken(); if (t.length){ NA_WARM.rij.push(...t); NA_WARM.t = 0; } } catch (e){ console.error('stokSkinWarm liep vast: ' + e.message); }
 }
 // is het lapje van deze outfit voor dit stokframe nog niet klaar (het masker komt nog)? broekLap rekent het meteen als
 // het kan; true betekent: toon nog even het gewone frame
@@ -27110,15 +27134,21 @@ function stokAnderBeeld(p, src, im){
   const kl = broekKleurVan(mpBroekId(p));
   if (!kl || kl.skin || !(kl.vacht || kl.huid)) return im;
   stokSkinLaad(m[1]);                               // zijn bank ook hier, zodat de frames meteen gekleurd worden
-  if (!stokLapWacht(im, kl)) return im;
+  if (wapKlaar(p, 'stok:' + m[1]) && !stokLapWacht(im, kl)) return im;   // in een keer over op de nieuwe stok, niet beweging voor beweging (WAPK)
   return pvpBeeld(src.replace(m[0], 'stokken/')) || im;
 }
 // Test 109 met de schildbreker en de stokken: de Gold King sticks (de stok met de gouden leeuwenkop die schilden breekt)
 function testGoudStok(){ return !!(level && level.brekerKeuze && duoKeuze.breker === 'aan' && !mpKoop()); }
+// de stok in zijn hand: na een koop nog even de oude, tot de nieuwe klaarstaat (WAPK)
 function stokSkinNu(){
+  const s = stokSkinVol(), h = wapHand('stok');
+  return h === null ? s : h || null;
+}
+function stokSkinVol(){                             // de stok die hij heeft
   if (testGoudStok()){ stokSkinLaad('goud'); return 'goud'; }
   const K = mpKoop();
   if (kovuAan()){ const n = kovuSkin(); stokSkinLaad(n); return n; }        // Kovu naast een andere stok (KOVU)
+  if (!K && sandbox && sbStok){ stokSkinLaad(sbStok); return sbStok; }      // de sandboxknoppen onder Preparing weapons (WAPK)
   if (!K && sandbox && sbArdhi){ stokSkinLaad('ardhi'); return 'ardhi'; }   // de sandboxknop Ardhi (ARDHI)
   if (!K) return null;
   for (const naam in STOK.skins) if (K[naam] && stokSkinBank[naam]) return naam;
@@ -27138,6 +27168,142 @@ function stokUitBank(set, f){
   if (!naam) return im;
   const k = stokSkinBank[naam][set] && stokSkinBank[naam][set][f];
   return k && imgReady(k) && !stokLapWacht(k, broekNu()) ? k : im;   // nog niet in de outfit: het gewone frame (stokSkinWarm)
+}
+// ---- Preparing weapons: een nieuw wapen klaarzetten (WAPK) ----
+// Wie een wapen koopt meldt dat meteen aan het team ('wapkit'), en iedereen zet de beelden ervan klaar in de outfit van de koper: de
+// stokken (stokSkinLaad, NA_WARM) en de fakkel en kalebas van Torch (WAPK.rij). Wie alles van het team klaar heeft meldt dat aan de
+// host ('wapok'), en die laat de ronde pas beginnen als iedereen zover is (wapHoud), hooguit WAPK.max s later.
+// De koper houdt zijn oude wapen in de hand (wapHand) tot het kaartje op Equipped springt: een wissel in een keer, op een rustig moment
+// (wapMoment). Een wapen dat niets hoeft te laden (een speer, Hardwood) krijgt hetzelfde korte kaartje.
+const WAPK = { min: 1, na: 1.5, max: 20, budget: 8,   // s Preparing op zijn minst, s Equipped, hooguit zo lang wachten, en ms per beeld als er niet gevochten wordt
+  lijst: ['hout', 'klauw', 'goud', 'ardhi', 'kovu', 'pathfinder', 'piercer', 'ardhireach', 'zwarefakkel', 'iluvatar'],   // deze krijgen het kaartje
+  K: null, hand: '', zag: {}, nieuw: [], toont: [], fase: '', t: 0, wachtT: 0, team: '', rij: [], bezig: new Set(), klaar: new Set(), kijk: 0, houdT: 0, houdVan: '', tekst: '' };
+const WAPK_SB = {};                                  // de sandbox heeft geen koop: een vast ding in de plaats
+let sbStok = '';                                     // de sandboxknoppen Lion Claw en Gold King
+function wapReset(){ Object.assign(WAPK, { K: null, nieuw: [], toont: [], fase: '', t: 0, wachtT: 0, team: '', houdT: 0, tekst: '' }); wapKaart(); }
+function wapBron(){ return sandbox ? WAPK_SB : pvp ? mpKoop() : null; }
+// wat hij in de hand heeft van deze soort ('stok' of 'vuur'), of null: gewoon wat hij heeft
+function wapHand(soort){
+  const K = WAPK.K; if (!K || K !== wapBron()) return null;
+  const [s, v] = WAPK.hand.split(':'); return s === soort ? v : null;
+}
+function wapSoort(){                                 // het wapen dat ik heb: 'stok:klauw', 'vuur:z2' of 'speer:'
+  if (sandbox ? vuurAan() : mpVuur()) return 'vuur:' + vaSpulVol();
+  if (sandbox ? stokAan() : pvp.wapen[pvp.mij] === 'stok') return 'stok:' + (stokSkinVol() || '');
+  return 'speer:';
+}
+function wapHeb(){                                   // hoeveel hij van elk wapen heeft
+  const K = sandbox ? { klauw: sbStok === 'klauw', goud: sbStok === 'goud', ardhi: stokAan() && sbArdhi, ardhireach: !stokAan() && sbArdhi, kovu: stokAan() && sbKovu, zwarefakkel: vuurAan() && vsZwaar(), iluvatar: vuurAan() && ilvAan() } : WAPK.K;
+  const uit = {}; for (const k of WAPK.lijst) uit[k] = +K[k] || 0; return uit;
+}
+// de stand van het team: van wie weten we welk wapen (kit), en wie meldde welke stand klaar (ok). Hoort bij pvp, niet bij het potje
+function wapTeam(){ return sandbox || !pvp ? null : pvp.wapk || (pvp.wapk = { kit: {}, ok: {} }); }
+function wapSpelers(){ return sandbox || !pvp ? [0] : pvp.spelers; }
+function wapStand(){ const T = wapTeam(); return T ? pvp.spelers.slice().sort().map(p => p + ':' + (T.kit[p] || '')).join() : ''; }
+function wapKitVan(p){ const T = wapTeam(); return T ? T.kit[p] || '' : WAPK.K ? wapSoort() : ''; }
+function wapKitZet(p, s){ const T = wapTeam(); if (T && p != null && p !== pvp.mij && typeof s === 'string' && /^(stok|vuur|speer):[a-z0-9_]{0,16}$/.test(s)) T.kit[p] = s; }
+function wapOutfit(p, vuur){ const mij = !pvp || sandbox || p === pvp.mij; return vuur ? mij ? vaOutfitNu() : vaOutfitVan(p) : mij ? broekNu() : broekKleurVan(mpBroekId(p)); }
+function wapSleutel(p, s){ const kl = wapOutfit(p, s.startsWith('vuur')); return s + '|' + (kl ? kl.id : ''); }
+// een beeld van dit wapen dat vaRuim niet mag weggooien: het staat klaar, of hij krijgt het zo in de hand
+function wapHoudt(id, spul){
+  return wapSpelers().some(p => { const s = wapKitVan(p); if (!s.startsWith('vuur:')) return false; const v = s.slice(5); return (v === spul || v.replace(/\d/, '') === spul) && wapOutfit(p, true).id === id; });
+}
+// staat dit wapen van p hier klaar, in zijn outfit? Zo niet, dan begint het hier meteen
+function wapKlaar(p, s){
+  const [soort, v] = s.split(':'); if (!v || soort === 'speer') return true;
+  const sl = wapSleutel(p, s); if (WAPK.klaar.has(sl)) return true;
+  if (soort === 'vuur'){
+    if (!va || !va.data || !vaBinnen()) return false;
+    if (!WAPK.bezig.has(sl)){
+      WAPK.bezig.add(sl); const kl = wapOutfit(p, true);
+      for (const n in va.data.sets) va.data.sets[n].b.forEach((_, f) => WAPK.rij.push({ sl, doe: () => vaDoek(n, f, kl, v) }));
+    }
+    if (WAPK.rij.some(t => t.sl === sl)) return false;
+    WAPK.bezig.delete(sl); WAPK.klaar.add(sl); return true;
+  }
+  if (!Object.hasOwn(STOK.skins, v)) return true;
+  stokSkinLaad(v);
+  const B = stokSkinBank[v], kl = wapOutfit(p), kleur = kl && !kl.skin && (kl.vacht || kl.huid), C = kleur && broekLapCache.get(kl.id);
+  if (kleur && !VACHT_BAK.klaar) return false;
+  for (const set in B) for (const im of [].concat(B[set])){
+    if (!im || beeldStand(im) < 0) continue;         // een bestand dat er echt niet is: stokUitBank toont dan het gewone frame
+    if (!imgReady(im)) return false;
+    if (kleur && im._skinRel && VACHT_BAK.lijst.has(im._skinRel) && !(C && C.n.has(im._skinRel))) return false;
+  }
+  WAPK.klaar.add(sl); return true;
+}
+function wapRustig(){ return !!WAPK.K && !sandbox && !!pvp.coop && (pvp.coop.inWinkel || pvp.coop.fase === 'wacht'); }   // er wordt niet gevochten: meer tijd per beeld
+// ms per beeld om te laden en te kleuren. Op een traag toestel duurt een beeld lang en zijn er weinig: dan een derde van die tijd
+function wapBudget(dt){ return wapRustig() ? Math.min(40, Math.max(WAPK.budget, dt * 1000 / 3)) : NA_WARM.budget; }
+function wapMoment(){                                // mag het kaartje nu: niet in de winkel zelf, wel zodra iedereen Ready is
+  if (paused || winkelUIAan || stadTrapFade || dead) return false;
+  const C = sandbox ? null : mpcWs(); if (!C || !C.inWinkel) return true;
+  return !!C.vertrek || !!(C.wc && C.wc.fase !== 'open');
+}
+function wapStap(dt){
+  const K = wapBron(); if (!K){ if (WAPK.K) wapReset(); return; }
+  if (WAPK.K !== K){ wapReset(); WAPK.K = K; WAPK.hand = wapSoort(); WAPK.zag = wapHeb(); }
+  const s = wapSoort(), T = wapTeam(), mij = T ? pvp.mij : 0, heb = wapHeb();
+  if (T){
+    const team = pvp.spelers.join();
+    if (T.kit[mij] !== s || WAPK.team !== team){     // iets nieuws, of iemand kwam erbij of terug: (nog eens) melden
+      for (const q in T.ok) if (!pvp.spelers.includes(+q)) delete T.ok[q];
+      T.kit[mij] = s; WAPK.team = team; delete T.ok[mij]; WAPK.kijk = 0; pvpZend({ t: 'wapkit', s });
+    }
+  }
+  const grens = performance.now() + wapBudget(dt);
+  while (WAPK.rij.length && performance.now() < grens) try { WAPK.rij.shift().doe(); } catch (e){}
+  if ((WAPK.kijk -= dt) <= 0){
+    WAPK.kijk = 0.1;
+    // de fakkel: een vorige upgrade kan opgeruimd zijn (vaRuim), dus die telt niet meer als klaar zodra niemand hem heeft
+    for (const sl of WAPK.klaar) if (sl.startsWith('vuur') && !wapSpelers().some(p => { const k = wapKitVan(p); return k.startsWith('vuur') && wapSleutel(p, k) === sl; })) WAPK.klaar.delete(sl);
+    const alles = wapSpelers().map(p => wapKlaar(p, wapKitVan(p))).every(Boolean), st = wapStand();
+    if (T && alles && T.ok[mij] !== st){ T.ok[mij] = st; pvpZend({ t: 'wapok', k: st }); }
+  }
+  for (const k of WAPK.lijst){
+    if (heb[k] > (WAPK.zag[k] || 0)){ if (!WAPK.nieuw.includes(k)) WAPK.nieuw.push(k); }
+    else if (heb[k] < WAPK.zag[k]) WAPK.nieuw = WAPK.nieuw.filter(x => x !== k);   // teruggebracht of verkocht
+  }
+  WAPK.zag = heb;
+  const anders = WAPK.hand !== s; WAPK.wachtT = anders ? WAPK.wachtT + dt : 0;
+  if (anders && WAPK.hand.split(':')[0] !== s.split(':')[0]) WAPK.hand = s;   // een ander soort wapen (de sandbox): meteen
+  const klaar = !anders || wapKlaar(mij, s) || WAPK.wachtT > WAPK.max;
+  if (WAPK.fase === 'voor'){
+    if (!paused) WAPK.t += dt;
+    WAPK.toont = WAPK.nieuw.slice();
+    if (!WAPK.nieuw.length){ WAPK.fase = ''; wapKaart(); }
+    else if (WAPK.t >= WAPK.min && klaar){ wapPak(s); WAPK.fase = 'aan'; WAPK.t = 0; WAPK.nieuw = []; playHppotionPickupSound(); wapKaart(); }
+    else wapKaart();
+  } else if (WAPK.fase === 'aan'){
+    if (!paused && (WAPK.t += dt) >= WAPK.na){ WAPK.fase = ''; wapKaart(); }
+  } else if (WAPK.nieuw.length){
+    if (wapMoment()){ WAPK.fase = 'voor'; WAPK.t = 0; WAPK.toont = WAPK.nieuw.slice(); wapKaart(); }
+  } else if (anders && klaar) wapPak(s);             // zonder kaartje: teruggebracht, of een nieuwe kalebas van Torch
+}
+function wapPak(s){
+  const vuur = WAPK.hand !== s && s.startsWith('vuur'); WAPK.hand = s;
+  if (vuur) setTimeout(() => { if (va && running) vaRuim(); }, 2500);
+}
+// ---- de host: wie heeft het nog niet klaar ----
+function wapWachtOp(){ const T = wapTeam(); if (!T || !WAPK.K) return []; const st = wapStand(); return pvp.spelers.filter(p => T.ok[p] != null ? T.ok[p] !== st : p === pvp.mij); }   // nog nooit gemeld: hij laadt nog, daar wachten we niet op
+function wapHoud(){                                  // de tekst zolang de ronde moet wachten, anders ''
+  const w = wapWachtOp(), nu = performance.now(); if (!w.length){ WAPK.houdT = 0; return ''; }
+  const st = wapStand(); if (!WAPK.houdT || WAPK.houdVan !== st){ WAPK.houdT = nu; WAPK.houdVan = st; }   // een ander wapen: de tijd begint opnieuw
+  return nu - WAPK.houdT > WAPK.max * 1000 ? '' : pvp.solo ? 'Preparing weapons\u2026' : 'Preparing weapons\u2026 Waiting for ' + w.map(p => mpSpelerNoem(p)).join(' and ');
+}
+// ---- het kaartje: Preparing weapons met een balk, dan Equipped ----
+function wapNaam(k){ return k === 'kovu' ? "Kovu, War Veteran's Scar" : (MPC_WINKEL.find(q => q.k === k) || { naam: k }).naam; }
+function wapBeeld(k){ return k === 'kovu' ? STOK_INFO.kovu.img : wkkBeeldSrc({ k }); }
+function wapKaart(){
+  const el = document.getElementById('wapkaart'), f = WAPK.fase; if (!el) return;
+  if (!f){ el.className = ''; return; }
+  const L = WAPK.toont, k = L[L.length - 1], C = !sandbox && pvp && pvp.coop, src = wapBeeld(k), im = el.querySelector('img');
+  const klein = !!C && !C.inWinkel && C.fase !== 'wacht';   // midden in een ronde: klein
+  el.className = 'on ' + f + (klein ? ' klein' : '');
+  if (im.getAttribute('src') !== src) im.src = src;
+  el.querySelector('b').textContent = L.map(wapNaam).join(' + ');
+  el.querySelector('span').textContent = f === 'voor' ? 'Preparing weapons\u2026' : 'Equipped';
+  el.querySelector('i').style.width = Math.round(100 * (f === 'voor' ? 0.92 * (1 - Math.exp(-2 * WAPK.t / WAPK.min)) : 1)) + '%';
 }
 // de slip die erbij hoort, en zijn maat
 function stokSlipNu(){
@@ -30841,13 +31007,6 @@ function vaZwaarItem(naam, soort = 'zwaar'){
   }
   g.putImageData(d, 0, 0); return L[naam] = c;
 }
-// na de koop: de beelden met de zware of de witte fakkel alvast maken, een paar per keer, zodat het gevecht erna niet hapert
-function vaZwaarWarm(){
-  const soort = vaSpulNu(); if (!soort || !va || !va.data || !vaBinnen()) return;
-  const A = []; for (const n in va.data.sets) va.data.sets[n].b.forEach((_, f) => A.push([n, f]));
-  const stap = () => { if (!va || vaSpulNu() !== soort) return; for (const [n, f] of A.splice(0, 3)) vaDoek(n, f); if (A.length) setTimeout(stap, 40); else setTimeout(() => { if (va) vaRuim(); }, 2500); };
-  setTimeout(stap, 40);
-}
 // Zijn doek is voor driekwart leeg, en ruim 300 volle doeken hielden 200 MB vast. Daarom bewaren we elk beeld bijgesneden (c._u), en
 // staan alleen de laatste VA_VOL beelden op hun volle doek (vaVul). Het doek van een beeld blijft wel hetzelfde ding, want de schaduw
 // en het licht onthouden daarop wat ze gebakken hebben; leeg is het 1 bij 1. Vraag een beeld dus elke keer op met vaDoek of vaVorm.
@@ -30872,16 +31031,17 @@ function vaKader(e){                               // het vak waar de lagen van 
   return [Math.max(0, Math.min(...X) - 2), Math.max(0, Math.min(...Y) - 2), Math.min(J.W, Math.max(...X) + 2), Math.min(J.H, Math.max(...Y) + 2)];
 }
 // elke fakkel en elke kalebas geeft zijn eigen set van zo'n 300 beelden (va.soort: wanneer voor het laatst gebruikt). Wat niemand meer
-// draagt gaat weg zodra er een nieuwe bij komt en als de nieuwe klaar is (vaZwaarWarm), anders groeit het geheugen met elke upgrade. Een beeld dat toch nog nodig is komt vanzelf terug
+// draagt gaat weg zodra er een nieuwe bij komt en als de nieuwe in zijn hand zit (wapPak), anders groeit het geheugen met elke upgrade. Een beeld dat toch nog nodig is komt vanzelf terug
 function vaRuim(){
   for (const [s, t] of va.soort){
-    const [kl, z] = s.split('|'); if (!z || Math.abs(vsKlok - t) < 1.5) continue;
+    const [kl, z] = s.split('|'); if (!z || Math.abs(vsKlok - t) < 1.5 || wapHoudt(kl, z)) continue;
     va.soort.delete(s); for (const id of va.doek.keys()){ const d = id.split('|'); if (d[0] === kl && d[2] === z) va.doek.delete(id); }
   }
 }
 // een beeld samengesteld: de lagen op volgorde, een keer gemaakt en bewaard. De vlam niet: die beweegt (vaVlamTeken)
 // spul: 'z' met de zware fakkel, 'w' met de witte (Ilúvatar), en 1 tot 3 voor de kalebas (kalTrap), leeg de gewone; van een teamgenoot staat dat in zijn stand (vaVan)
-function vaSpulNu(){ return vaFakkelNu() + (kalTrap() || ''); }
+function vaSpulVol(){ return vaFakkelNu() + (kalTrap() || ''); }   // wat hij heeft
+function vaSpulNu(){ const h = wapHand('vuur'); return h === null ? vaSpulVol() : h; }   // wat hij in handen heeft: na een koop nog even het oude (WAPK)
 function vaDoek(set, f, kl = vaOutfitNu(), spul = vaSpulNu()){
   const zwaar = va.data.sets[set].b[f].k ? spul : spul.replace(/\d/, ''), trap = +zwaar.slice(-1) || 0, fak = zwaar.replace(/\d/, '');   // zonder kalebas in beeld maakt zijn stap niet uit
   const id = kl.id + '|' + set + f + (zwaar ? '|' + zwaar : ''), soort = kl.id + '|' + zwaar; let c = va.doek.get(id);
@@ -38991,11 +39151,11 @@ function vachtWarmTaken(rij){
   if (!kls.length) return rest;
   vachtBakLijst();
   stokLaad();                                        // ook als ik zelf de speer heb: de frames van de stokspeler
-  if (rij) try { stokSkinNu(); } catch (e){}         // achter het laadscherm: de stok die ik heb (Kovu, gekocht), alvast laden
+  if (rij) try { stokSkinVol(); } catch (e){}        // achter het laadscherm: de stok die ik heb (Kovu, gekocht), alvast laden
   const beelden = new Map();                         // framenaam -> een plaatje (de kleine en de grote set geven hetzelfde lapje)
   for (const set in stokBank) for (const im of stokBank[set]) if (im && im._skinRel) beelden.set(im._skinRel, im);
   // de andere stokken die er zijn (gekocht, Kovu, Ardhi: stokSkinBank): elk een eigen framenaam, dus een eigen lapje
-  for (const naam in stokSkinBank) for (const set in stokSkinBank[naam]) for (const im of stokSkinBank[naam][set] || []) if (im && im._skinRel) beelden.set(im._skinRel, im);
+  for (const naam in stokSkinBank) for (const set in stokSkinBank[naam]) for (const im of [].concat(stokSkinBank[naam][set] || [])) if (im && im._skinRel) beelden.set(im._skinRel, im);
   for (const im of SKIN.imgs) if (im._skinRel && !beelden.has(im._skinRel) && !VACHT_WARM_NIET.test(im._skinRel)) beelden.set(im._skinRel, im);
   vachtBakVoor([...beelden.keys()]);               // de maskers meteen laden, zodat de laadpoort erop wacht (laadOpen)
   const uit = [];
@@ -88354,6 +88514,7 @@ function loop(now){
   persBakTeller = 0; zonEllipsZ = null; stadKanteelZ = null;   // het bakbudget voor schaduwen en lichtranden begint elk beeld opnieuw (PERS_BAK)
   const wacht = laadStap(Math.max(0, Math.min((now - last) / 1000, 0.1)));   // nog aan het laden: stilstaan
   if (!wacht && running) naWarmStap(Math.max(0, Math.min((now - last) / 1000, 0.1)));   // wat te laat was alsnog kleuren (NA_WARM)
+  if (!wacht && running) wapStap(Math.max(0, Math.min((now - last) / 1000, 0.1))); else if (WAPK.K) wapReset();   // een nieuw wapen klaarzetten (WAPK)
   const realDt = Math.max(0, Math.min((now - last) / 1000, 0.1));   // echte verstreken tijd, ook tijdens een freeze
   let dt = (paused || won || wacht) ? 0 : Math.max(0, Math.min((now - last) / 1000, 0.05)); last = now;
   dt *= gameTempo;                // het tempo uit de instellingen
@@ -103665,7 +103826,7 @@ for (const n of Object.keys(sbVuur13)) document.getElementById('sbvuur13' + n).o
 };
 document.getElementById('sbvuurilu').onclick = () => {   // de witte fakkel: een tegelijk, dus de zware gaat uit
   sbVuurIlu = sbVuurKit !== 'bash' || !sbVuurIlu; if (sbVuurIlu) sbVuurZwaar = false; ilvReset(); lives = levensStart(); drawLives();
-  if (sbVuurKit !== 'bash') sbVuurKitZet('bash'); else sbVuurKnoppen(); vaZwaarWarm();
+  if (sbVuurKit !== 'bash') sbVuurKitZet('bash'); else sbVuurKnoppen();
 };
 document.getElementById('sbvuurzwaar').onclick = () => { sbVuurZwaar = sbVuurKit !== 'bash' || !sbVuurZwaar; if (sbVuurZwaar) sbVuurIlu = false; if (sbVuurKit !== 'bash') sbVuurKitZet('bash'); else sbVuurKnoppen(); };
 for (const n of Object.keys(sbVuurUp)) document.getElementById('sbvuur' + n).onclick = () => {   // de upgrades van Mwenge 11
@@ -103861,6 +104022,13 @@ document.getElementById('sbkovu').onclick = e => {
   e.target.textContent = 'Kovu: ' + (sbKovu ? 'aan' : 'uit');
   flashHint(sbKovu ? 'Kovu naast de gewone stok (zet de stokken aan): omsingeld door 3 vijanden ontwaakt hij, vijanden trager, minder schade, 1 op 4 een groene treffer' : 'Weer de gewone stokken'); cv.focus();
 };
+// ---- Preparing weapons: de Lion Claw en de Gold King alsof je ze net kocht (WAPK) ----
+document.querySelectorAll('.sbstok').forEach(b => b.onclick = () => {
+  sbStok = sbStok === b.dataset.stok ? '' : b.dataset.stok;
+  if (sbStok && !STOK_AAN) document.getElementById('sbstokken').click();
+  document.querySelectorAll('.sbstok').forEach(x => { x.textContent = (x.dataset.stok === 'klauw' ? 'Lion Claw' : 'Gold King') + ': ' + (sbStok === x.dataset.stok ? 'aan' : 'uit'); x.classList.toggle('on', sbStok === x.dataset.stok); });
+  cv.focus();
+});
 document.getElementById('sbkovuuitleg').onclick = () => kovuUitleg();
 // het afstelpaneel van de vlammenaura (KOVU_AURA): zet de stokken en Kovu aan als dat nog niet zo is
 document.getElementById('sbkovuvlam').onclick = () => {
@@ -104978,7 +105146,7 @@ const pvpNu = () => performance.now() / 1000;
 // de vijandstand bevestigd heeft (vAk). Een gast heeft er een, naar de host (slot 0). Elk bericht draagt het slot van wie
 // het maakte (`p`); de host zet het zelf op wat binnenkomt (een gast kan niet voor een ander spreken) en stuurt wat de
 // andere gasten ook moeten weten door (MP_DOOR), en een bericht voor een gast (`naar`) alleen naar die. Zie notities/pvp.md.
-const MP_DOOR = new Set(['s', 'ls', 'broek', 'huid', 'wapen', 'naam', 'titel', 'bom', 'bomy', 'rek', 'symPak', 'zh', 'bn', 'wkklaar', 'rematch', 'gk', 'blokK', 'kivpraat', 'kivweg', 'shaniweg', 'shanivoorraad', 'isl', 'islm', 'isls', 'ah', 'wk', 'kivklaar', 'shvK', 'vk', 'vp', 'tkalPak', 'lkal', 'lkalPak', 'ltas', 'ltasPak', 'sham', 'shamKeus', 'shamStop', 'shamSkip']);
+const MP_DOOR = new Set(['s', 'ls', 'broek', 'huid', 'wapen', 'wapkit', 'wapok', 'naam', 'titel', 'bom', 'bomy', 'rek', 'symPak', 'zh', 'bn', 'wkklaar', 'rematch', 'gk', 'blokK', 'kivpraat', 'kivweg', 'shaniweg', 'shanivoorraad', 'isl', 'islm', 'isls', 'ah', 'wk', 'kivklaar', 'shvK', 'vk', 'vp', 'tkalPak', 'lkal', 'lkalPak', 'ltas', 'ltasPak', 'sham', 'shamKeus', 'shamStop', 'shamSkip']);
 function pvpGasten(){ return pvp ? Object.keys(pvp.peers).map(Number).filter(p => p !== 0) : []; }
 function pvpRelay(){ return !!pvp && Object.values(pvp.peers).some(pe => pe.conn.relay); }
 function pvpPeerNieuw(conn, p){
@@ -107206,6 +107374,11 @@ function pvpOntvang(m){
     if (pvp.huid && m.p != null && m.p !== pvp.mij){ pvp.huid[m.p] = HUID.tinten.some(t => t.id === m.id) ? m.id : null; mpTeamToon(); }
   } else if (m.t === 'wapen'){
     mpWapenAnder(m.p, m.w, m.vu);
+  } else if (m.t === 'wapkit'){                       // een teamgenoot heeft een ander wapen (WAPK)
+    wapKitZet(m.p, m.s);
+  } else if (m.t === 'wapok'){                        // en bij hem staat alles van het team klaar
+    const T = wapTeam(); if (T && m.p != null && m.p !== pvp.mij && typeof m.k === 'string') T.ok[m.p] = m.k.slice(0, 200);
+  } else if (m.t === 'wapwacht'){ if (!pvp.host) WAPK.tekst = typeof m.b === 'string' ? m.b.slice(0, 160) : ''; mpcVertrekToon();
   } else if (m.t === 'klaar'){
     if (!pvp.host) return;
     pvp.klaarVan[m.p] = !!m.aan; mpKnoppen();
@@ -109886,6 +110059,7 @@ function mpcHostStap(dt){
     C.klok -= dt;
     raidPoortBijna();                                 // The Raid: de open poort gaat bijna dicht
     if (C.klok <= 0){
+      const wap = wapHoud(); if (wap){ C.klok = 0.4; mpcBanner(wap, 0.8); return; }   // de ronde begint pas als ieders nieuwe wapen overal klaarstaat (WAPK)
       C.ronde++; C.fase = 'golf'; C.spawnKlok = 0;
       C.kvRonde = kvRondeKomt(C.ronde, R, C);         // Ishmul: deze ronde een karavaan in plaats van de deuren (KV_RONDE)
       if (C.kvRonde){
@@ -111241,7 +111415,7 @@ function mpcWinkelBanner(){
   // op wie je wacht, bij naam (wie nog niet Ready is); zonder namen de oude woorden
   const nog = pvp.spelers.filter(p => p !== pvp.mij && !C.wkKlaar[p]).map(p => mpSpelerNoem(p));
   const wie = nog.length && !pvp.dw ? nog.join(' and ') : pvp.dw ? 'your opponent' : pvp.spelers.length > 2 ? 'your teammates' : 'your teammate';
-  if (C.vertrek && mpcVertrekTekst){ pvpBanner(mpcVertrekTekst + (C.mijnKlaar ? ' Press E at the door or the counter for Not ready.' : '')); return; }
+  if (C.vertrek && mpcVertrekTekst){ pvpBanner(mpcVertrekTekst + (C.mijnKlaar && !WAPK.tekst ? ' Press E at the door or the counter for Not ready.' : '')); return; }
   if (!pvp.dw && kivToonbankDicht()){ pvpBanner(C.mijnKlaar ? 'Ready. Waiting for ' + wie + '...' : kiv.weg ? (jer.plek === 'dye' ? 'Press E at the door for Ready' : '') : kiv.praat ? 'He stays only a moment. Talk to him (E), then Ready' : 'A stranger in the shop: press E to talk to him'); return; }
   pvpBanner(C.mijnKlaar ? 'Ready. Waiting for ' + wie + '...'
     : (ander ? ander + ' ' : '') + (pvp.dw ? 'Shop: buy what you need, then Ready' : 'Shop: press E at the counter, then Ready (or E at the door)'));
@@ -112105,6 +112279,7 @@ function mpcKlaarDruk(vanGuard){
   if (C === pvp.coop && rmNu() && !vanGuard){ flashHint('Ready? Talk to the guard at the gate', 2500); return; }   // The Raid: alleen bij de wacht (rmE)
   if (C === pvp.coop && wcNu() && !vanGuard){ flashHint(wcNu().arena ? 'Ready? Talk to the guard at the arena gate' : 'Ready? Talk to the guard at the entrance of the Water Court', 2500); return; }   // alleen bij de guard (wcE, arnPoortE)
   if (C === pvp.coop && C.wc && (C.wc.fase === 'terug' || C.wc.fase === 'arena')) return;   // de Water Court: iedereen is al Ready, op weg terug of naar de arena
+  if (WAPK.K) wapStap(0);                             // eerst melden wat ik kocht, dan pas Ready: zo weet de host dat hij erop moet wachten (WAPK)
   C.mijnKlaar = !C.mijnKlaar; C.wkKlaar[pvp.mij] = C.mijnKlaar;
   pvpZend({ t: 'wkklaar', aan: C.mijnKlaar });
   if (C.mijnKlaar) mpcZeg('klaar');
@@ -112138,6 +112313,10 @@ function mpcVertrekStap(){
     if (!C.kovuWachtTot) C.kovuWachtTot = performance.now() + DKOVU.wachtMax * 1000;
     if (performance.now() < C.kovuWachtTot){ C.vertrek = performance.now() + DKOVU.naVertrek * 1000; return; }
   }
+  if (pvp.host && performance.now() >= C.vertrek - 500){   // de nieuwe wapens staan nog niet bij iedereen klaar (WAPK)
+    const w = wapHoud(); if (w !== WAPK.tekst){ WAPK.tekst = w; pvpZend({ t: 'wapwacht', b: w }); mpcVertrekToon(); }
+    if (w){ C.vertrek = Math.max(C.vertrek, performance.now() + 300); return; }
+  }
   if (pvp.host && performance.now() >= C.vertrek){ pvpZend({ t: 'winkelUit' }); if (pvp.dw) duelWinkelUit(); else mpcWinkelUit(); }
 }
 // wie in de winkel al Ready is: heb je zelf Ready gedrukt, dan staat bovenin per speler een kaartje, groen met een vinkje
@@ -112170,7 +112349,7 @@ let mpcVertrekTekst = '';
 function mpcVertrekToon(){
   const C = mpcWs(); if (!C) return;
   const n = C.vertrek ? Math.max(1, Math.ceil((C.vertrek - performance.now()) / 1000)) : 0;
-  const t = n ? (!pvp.dw && dukaKovuBezig() ? 'Waiting for Duka to finish Kovu\u2026' : 'Leaving in ' + n + '\u2026') : '';
+  const t = n ? (!pvp.dw && dukaKovuBezig() ? 'Waiting for Duka to finish Kovu\u2026' : WAPK.tekst ? WAPK.tekst : 'Leaving in ' + n + '\u2026') : '';
   if (t === mpcVertrekTekst) return;
   mpcVertrekTekst = t;
   const el = document.getElementById('wkvertrek'); if (el) el.textContent = t;
@@ -112273,11 +112452,11 @@ function mpcWinkelKoop(q, aan, vast, lading){
     tekst = 'Bought: Shield Piercer (' + K.piercer + '). It replaces one of your plain spears. Press Z to swap it into your hand against a shield bandit.';
   }
   else if (q.vul){ kal.n = kalMax(); tlogEffect('kalVul'); balkHud && balkHud(); tekst = 'Your calabash is full: ' + kal.n + ' sips.'; }   // KAL
-  else if (q.k === 'kalgroot'){ K.kalgroot = true; kal.n = kalMax(); balkHud && balkHud(); vaZwaarWarm(); }
-  else if (q.k === 'dauw'){ K.dauw = true; vaZwaarWarm(); tekst = 'Dew Gourd in your bag. Press I and put it in a quick slot (1, 2 or 3).'; }
+  else if (q.k === 'kalgroot'){ K.kalgroot = true; kal.n = kalMax(); balkHud && balkHud(); }
+  else if (q.k === 'dauw'){ K.dauw = true; tekst = 'Dew Gourd in your bag. Press I and put it in a quick slot (1, 2 or 3).'; }
   else if (q.stand) wardZet(q.stand);                   // een amulet terugkopen, met zijn stand
   else if (q.k === 'geef'){ pvpZendAan(aan, { t: 'geef', n: MPC.geef }); mpcMuntAnder(aan, MPC.geef); tekst = 'You gave ' + (pvp.spelers.length > 2 ? mpSpelerNoem(aan, true) : 'your teammate') + ' ' + MPC.geef + ' gold.'; }
-  else { K[q.k] = true; if (q.k === 'stootbeide') vsBeideVers(); if (q.k === 'zwarefakkel' || q.k === 'iluvatar' || q.k === 'kalpunt') vaZwaarWarm(); if (q.k === 'slot'){ RUG_MAX++; setSpearLabel(); } if (STOK.skins[q.k]) stokSkinLaad(q.k); if (q.k === 'ardhi' || q.k === 'ardhiroots') ardhiLaad(); }
+  else { K[q.k] = true; if (q.k === 'stootbeide') vsBeideVers(); if (q.k === 'slot'){ RUG_MAX++; setSpearLabel(); } if (STOK.skins[q.k]) stokSkinLaad(q.k); if (q.k === 'ardhi' || q.k === 'ardhiroots') ardhiLaad(); }
   // Undo: alleen de laatste aankoop, bij deze marktman (weg bij de deur uit, mpcWinkelUit), zolang hij onaangeroerd is
   mpcLaatste = q.k === 'geef' ? null : { q, prijs, na: mpcUndoStand(), kal: kalWas, tas: q.k === 'kalebas' && (mpcKalebasTas() || vast != null) };   // tas: de kalebas ging in je tas, niet in je levens
   playHppotionPickupSound();
