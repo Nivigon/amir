@@ -229,7 +229,7 @@ const srv = http.createServer((q, r) => {
   });
   console.log('     ' + JSON.stringify(W)); const J = JSON.stringify, tel = q => q.stun.filter(s => s > 0).length;
   meld(W.vuur === 6.5 && W.duur === 6.5, 'de verkoolde grond ligt 6,5 s, zonder aankoop'); meld(W.basis === true && J(W.kaarten) === '["zwarefakkel","iluvatar","stoot","stootsterk","stootbeide","stootvaart","phoenix"]', 'Shoulder slam is Owned, en de kaarten voor Torch');
-  meld(W.geen.aan && !W.geen.twee && !W.geen.vaart && W.geen.ver[0] > W.geen.ver[1] + 0.4, 'zonder aankoop: een stoot, geen kluitje, geen Momentum');
+  meld(W.geen.aan && !W.geen.twee && !W.geen.vaart && W.geen.ver[0] > W.geen.ver[1] + 0.4 && tel(W.geen) === 4 && W.geen.ver.slice(4).every(v => Math.abs(v) < 0.05), 'zonder aankoop: een stoot, geen kluitje, geen Momentum, en 4 van de zes gaan mee');
   meld(tel(W.stootsterk) === 4 && W.stootsterk.stun.slice(4).every(s => !s) && W.stootsterk.ver.slice(4).every(v => Math.abs(v) < 0.05) && W.stootsterk.stun[0] > 1.3 && W.stootsterk.stun[0] <= 1.5 && W.stootsterk.kluit < 0.6 && !W.stootsterk.twee && !W.stootsterk.vaart, 'alleen Strong shoulders: precies de 4 dichtstbijzijnde van de zes op een kluitje, de rest staat er nog');
   meld(W.stootbeide.n === 2 && W.stootbeide.n0 === 2 && W.stootbeide.twee && !W.stootbeide.vaart && W.stootbeide.ver[0] > W.stootbeide.ver[1] + 0.4, 'alleen Both shoulders: meteen twee stoten, geen kluitje');
   meld(W.stootvaart.vaart && !W.stootvaart.twee && W.stootvaart.ver[0] > W.stootvaart.ver[1] + 0.4, 'alleen Momentum: de snelle combo na een rake stoot');

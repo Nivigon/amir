@@ -29034,8 +29034,8 @@ const VS = {
   // verder. Ligt daar zijn vuur, dan schuift doel tot rand Amir binnen de strook. min, max: zo ver vliegt iemand; per: de duw per Amir vlucht. Na de rol door
   // vuur niet verder (dan vliegen ze eruit) maar langer verdoofd (empStun), en ze branden. beide (Both shoulders): zoveel charges, elk laad seconden, een voor een.
   // vaart (Momentum): als VS.vaart, en ook een rake stoot zet het klaar, voor zoveel seconden: ze moeten eerst terugkomen
-  // vuur: zo lang blijft de verkoolde grond hier liggen: duw, rol en duw terug duurt zo'n 3,5 s, en met 4,5 s was het vuur dan net uit. aantal: hooguit zoveel vijanden mee, de dichtstbijzijnde (max is hoe ver het kluitje hooguit vliegt)
-  bash: { tempo: 1.3, vuur: 6.5, sterk: { aantal: 4, doel: 2.3, tussen: 0.16, rand: 0.35, min: 0.35, max: 2.4, per: 704, stun: 1.5, empStun: 2, brandt: 2 }, beide: { charges: 2, laad: 8 }, vaart: 5 },
+  // vuur: zo lang blijft de verkoolde grond hier liggen: duw, rol en duw terug duurt zo'n 3,5 s, en met 4,5 s was het vuur dan net uit. aantal: hooguit zoveel vijanden mee, de dichtstbijzijnde (max is hoe ver het kluitje hooguit vliegt); los ervan het aantal van de gewone stoot, zonder upgrade
+  bash: { tempo: 1.3, vuur: 6.5, aantal: 4, sterk: { aantal: 4, doel: 2.3, tussen: 0.16, rand: 0.35, min: 0.35, max: 2.4, per: 704, stun: 1.5, empStun: 2, brandt: 2 }, beide: { charges: 2, laad: 8 }, vaart: 5 },
   ember: { per: 3, tussen: 0.16, lont: 0.8, straal: 0.75, schade: 0.5, groot: 1.5, max: 12 },   // per: zoveel uit een slok; groot: door vuur aangestoken
   // het spoor van drank, de andere versies van de sprint (sbVuurSpoor): plassen die vertragen, en die jij of (contact) een vijand aansteekt.
   // traag: het tempo van wie erin loopt; spring: zo ver springt het vuur naar de volgende plas, na lont; brandt: zo lang
@@ -29552,7 +29552,7 @@ function vsStootRij(kant, duw){                    // duw: de schouderduw van Mw
   if (!L.length || L[0].d > K.ver) return [];
   if (duw){ const R = L.filter((q, i) => !i || q.d <= VS.duw.bereik); return vsBash() ? R.slice(0, VS.bash.sterk.aantal) : R; }   // Strong shoulders: hooguit aantal, de dichtstbijzijnde
   let n = 1; while (n < L.length && L[n].d - L[n - 1].d <= K.rij) n++;
-  return L.slice(0, n);
+  return L.slice(0, vsBash() ? Math.min(n, VS.bash.aantal) : n);   // Mwenge 13 en Torch: ook de gewone stoot heeft een maximum
 }
 function vsStootRaak(b, rij){
   const K = VS.ritme.stoot, x = playerX(), A = islotA();
@@ -107109,7 +107109,7 @@ const MPC_WINKEL = [
     get uitleg(){ const I = ILUVATAR, Q = I.kills; return 'A white torch that hits like your own. ' + I.kans[0] + ' in ' + I.kans[1] + ' kills lends you a purple life beside your health bar. Make ' + Q.begin + ' kills in ' + I.tijd + ' seconds (up to ' + Q.max + ' in later rounds) and it is yours: it slides into your first empty life. A hit takes the purple life first. Only for you'; } },   // ILUVATAR, ilvKill
   // de schouderstoot van Torch (vuur: true: alleen voor de vuurspuwer te zien): de basis gratis, de drie upgrades samen in elke volgorde 40, 50 en 60 (VS.bash, vsBashUp)
   { k: 'stoot', cat: 'wapen',    naam: 'Shoulder slam',            prijs: 0, basis: true, vuur: true,
-    uitleg: 'Part of your kit. Hold down and a direction, then attack: the first enemy flies back, those close behind him stagger back a little, and all are stunned for 2 s. It does no damage. Ready again after 8 s' },
+    uitleg: 'Part of your kit. Hold down and a direction, then attack: the first enemy flies back, up to 3 close behind him stagger back a little, and all are stunned for 2 s. It does no damage. Ready again after 8 s' },
   { k: 'stootsterk', cat: 'wapen', naam: 'Shoulder slam: strong shoulders', prijs: 40, reeks: 'stoot', eis: 'stoot', vuur: true,
     uitleg: 'Your slam throws back up to 4 enemies within reach and drops them in one bunch, right in your fire if it lies there. They are stunned for 1.5 s' },   // VS.bash.sterk
   { k: 'stootbeide', cat: 'wapen', naam: 'Shoulder slam: both shoulders', prijs: 40, reeks: 'stoot', eis: 'stoot', vuur: true,

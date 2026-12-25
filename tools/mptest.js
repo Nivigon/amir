@@ -554,7 +554,7 @@ async function vuurProef(R, wie){
       meld(JSON.stringify(prijs) === JSON.stringify([40, 50, 60].slice(0, koop.length)), n + naam + ': de prijs');
       meld(g.een && g.klaar === koop.includes(1) && g.vaart === koop.includes(2), n + naam + ': ' + (koop.includes(1) ? 'nog een stoot klaar' : 'een stoot') + ', ' + (koop.includes(2) ? 'wel' : 'geen') + ' Momentum');
       if (sterk) meld(h.piek.filter(p => p > 0).length === 4 && !h.piek[4] && !h.piek[5] && h.piek[0] > 1.3 && h.piek[0] <= 1.5 && h.kluit < 0.6 && h.vuur.every(Boolean), n + naam + ': bij de host precies 4 van de 6, op een kluitje in het vuur, 1,5 s verdoofd');
-      else meld(h.piek[0] > 1.6 && h.ver[0] > h.ver[1] + 0.3, n + naam + ': bij de host geen kluitje');
+      else meld(h.piek[0] > 1.6 && h.ver[0] > h.ver[1] + 0.3 && h.piek.filter(p => p > 0).length === 4 && !h.piek[4] && !h.piek[5], n + naam + ': bij de host geen kluitje, en 4 van de 6');
     }
     // Heavy torch: de klap van 2,5 komt bij de host aan, en de anderen zien de donkere fakkel
     await sta(); await A.page.evaluate(() => { const C = pvp.coop; C.goud = 200; delete C.koop.zwarefakkel; mpcWinkelKoop(MPC_WINKEL.find(q => q.k === 'zwarefakkel')); });
