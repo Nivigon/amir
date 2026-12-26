@@ -842,12 +842,15 @@ async function reiProef(R){
 // --ontwapen: het ontwapenen en de aggro van Reinier in Co-op (ONTW, REI.aggro). De gast heeft de stokken. De host laat
 // de draaizwaai de gast raken (mpcWisselIn): de gast is zijn stokken kwijt (au2 met wp), ze landen, de host ziet ze liggen
 // (lk), en E geeft ze terug. Daarna raakt de gast hem in zijn rug tot hij wisselt: de host gromt en de gast ziet het
-// rode streepje (reiAg). node tools/mptest.js --ontwapen --spelers 2 --stokken gast --kaart ishmul --soorten reinier,slang
+// rode streepje (reiAg). Met --vuur gast erbij is de gast de vuurspuwer: dan ligt er een fakkel (de zware), en ziet de host hem zonder.
+// node tools/mptest.js --ontwapen --spelers 2 --stokken gast --kaart ishmul --soorten reinier,slang
 async function ontwProef(R){
   const [H, G] = R;
   const gSlot = await G.page.evaluate(() => pvp.mij);
   await H.page.evaluate(() => { godMode = true; MPC.reviveNa = 999; });
   await G.page.evaluate(() => { godMode = false; MPC.reviveNa = 999; });   // de gast niet: anders raakt de klap hem niet (en ontwapent hij niet)
+  const T = vuur.includes('gast');                 // de vuurspuwer, met de zware fakkel in de hand
+  if (T) meld(await G.page.evaluate(() => { kitKoop().zwarefakkel = 1; return vsAan(); }) && await tot(G.page, () => vuurAan() && vaSpulHand()[0] === 'z', null, 40000), 'de gast heeft de zware fakkel in de hand');
   await H.page.evaluate(() => { for (const l of [snakes, scorps, fosforSlangen]) l.length = 0; mpcSpawn({ k: 'reinier', hard: false }); });
   const id = await H.page.evaluate(() => reinieren[reinieren.length - 1].mpId);
   meld(await tot(G.page, id => reinieren.some(s => s.mpId === id) && REI_DATA, id, 8000), 'de gast heeft Reinier');
@@ -858,12 +861,19 @@ async function ontwProef(R){
   await G.page.evaluate(x => { world = x; ph = 0; facing = 1; invuln = 0; }, x);
   await wacht(800);
   await H.page.evaluate(([id, p]) => { const s = reinieren.find(s => s.mpId === id); mpcWisselIn(p); try { reiZwaaiRaak(s, false); } finally { mpcWisselUit(); } }, [id, gSlot]);
-  meld(await tot(G.page, () => stokKwijt, null, 3000), 'de draaizwaai van de host: de gast is zijn stokken kwijt');
-  meld(await tot(G.page, () => losseStokken.length === 2, null, 3000), 'bij de gast liggen ze op de grond');
+  meld(await tot(G.page, () => stokKwijt, null, 3000), 'de draaizwaai van de host: de gast is zijn ' + (T ? 'fakkel' : 'stokken') + ' kwijt');
+  if (shots && T){ await wacht(120); fs.mkdirSync(shots, { recursive: true }); await G.page.screenshot({ path: path.join(shots, 'ontwapen_gast_lucht.png') }); }
+  meld(await tot(G.page, n => losseStokken.length === n, T ? 1 : 2, 3000), T ? 'bij de gast ligt hij op de grond' : 'bij de gast liggen ze op de grond');
   await H.page.evaluate(x => { world = x + 200; }, x);
-  meld(await tot(H.page, p => { const g = pvpAnderNu(p); return g && g.lk && g.lk.length === 2; }, gSlot, 3000), 'de host ziet ze liggen (lk)');
+  meld(await tot(H.page, p => { const g = pvpAnderNu(p); return g && g.lk && g.lk.length === (mpVuurVan(p) ? 1 : 2); }, gSlot, 3000), 'de host ziet ' + (T ? 'hem' : 'ze') + ' liggen (lk)');
+  if (T){
+    const z = await H.page.evaluate(p => { const g = pvpAnderNu(p), V = vaVan(g.im); return { los: g.lk[0][4], im: g.im, leeg: !!V && V.zwaar[0] === 'x' && vaVlamVan(V, g).leeg }; }, gSlot);
+    meld(z.los === 'fakkelz' && z.leeg, 'de zware fakkel ligt er, en bij de host is zijn hand leeg ' + JSON.stringify(z));
+    if (shots){ await wacht(400); await H.page.screenshot({ path: path.join(shots, 'ontwapen_bij_host.png') }); }
+  }
   await G.page.evaluate(() => { world = losseStokken[0].x; ph = losseStokken[0].h; toggleSpear(); });
-  meld(await G.page.evaluate(() => !stokKwijt && !losseStokken.length), 'E: de gast heeft ze weer');
+  meld(await G.page.evaluate(() => !stokKwijt && !losseStokken.length), 'E: de gast heeft ' + (T ? 'hem' : 'ze') + ' weer');
+  if (T) meld(await tot(H.page, p => { const g = pvpAnderNu(p), V = g && vaVan(g.im); return V && V.zwaar[0] === 'z' && !g.lk; }, gSlot, 3000), 'en de host ziet hem weer in zijn hand');
   // de aggro: de host dichtbij, de gast slaat zijn rug
   await H.page.evaluate(id => { const s = reinieren.find(s => s.mpId === id); world = s.x - s.face * 150; s.agg = {}; s.aggT = 9; s.mpDoel = 0; }, id);
   await G.page.evaluate(id => { const s = reinieren.find(s => s.mpId === id); world = s.x + s.face * 140; }, id);
@@ -3781,7 +3791,7 @@ async function elk(H, G){
   if (args.includes('--wardzien')){ await wardZienProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--kooiman')){ await kooiProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--wapen')){ await wapenProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
-  if (vuur.length && !args.includes('--terug') && !args.includes('--profiel') && !args.includes('--ep')){ await vuurProef(ramen, vuur); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
+  if (vuur.length && !args.includes('--ontwapen') && !args.includes('--terug') && !args.includes('--profiel') && !args.includes('--ep')){ await vuurProef(ramen, vuur); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--shove')){ await shoveProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--sperenzien')){ await sperenZienProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--kivuli')){ await kivuliProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }

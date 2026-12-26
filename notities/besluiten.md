@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 26-12-2026 | Wordt de vuurspuwer ontwapend, dan vliegt zijn eigen fakkel weg (gewoon, Heavy of Ilúvatar) en geen stokken | Tom: het ontwapenen moet er bij hem uitzien als zijn vuurwapen | notities/reinier.md |
 | 26-12-2026 | Wie doodgaat in de Water Court (of een andere winkel in Co-op) staat na 4 s vanzelf gratis op met 1 leven, bij de brug | Tom: er komt daar geen revive-ton, dus het team liep vast | notities/multiplayer.md |
 | 26-12-2026 | Een gast die midden in Co-op weggaat, gaat alleen zelf weg en kan terug met Rejoin Co-op; de rest speelt door. Alleen de host en de designer beëindigen het potje voor iedereen | Tom: dat hoort zo in co-op, en als designer wil hij het altijd kunnen stoppen | notities/multiplayer.md |
 | 26-12-2026 | De designer kan in Co-op elke speler resetten (levend, volle levens, naast hem, met alles wat hij had) en altijd het potje voor iedereen beëindigen, ook als gast | Tom: Rosa ging dood in de Water Court en ze moesten stoppen; iemand kan ook vastzitten in een animatie | notities/multiplayer.md |
