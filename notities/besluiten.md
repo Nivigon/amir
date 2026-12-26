@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 26-12-2026 | Heeft iemand in het team een vol amulet, dan is Bibi Shani thuis (Water Court en de markt van The Raid). Bij het wekken dimt haar kamer en licht hij op in de kleur van het amulet; buiten dimt er niets | Tom: het wekken moet met het licht iets doen, maar dimmen is overdag buiten raar; wie uit het gevecht komt met een vol amulet wil het meteen laten wekken | notities/amulet.md |
 | 26-12-2026 | Wordt de vuurspuwer ontwapend, dan vliegt zijn eigen fakkel weg (gewoon, Heavy of Ilúvatar) en geen stokken | Tom: het ontwapenen moet er bij hem uitzien als zijn vuurwapen | notities/reinier.md |
 | 26-12-2026 | Wie doodgaat in de Water Court (of een andere winkel in Co-op) staat na 4 s vanzelf gratis op met 1 leven, bij de brug | Tom: er komt daar geen revive-ton, dus het team liep vast | notities/multiplayer.md |
 | 26-12-2026 | Een gast die midden in Co-op weggaat, gaat alleen zelf weg en kan terug met Rejoin Co-op; de rest speelt door. Alleen de host en de designer beëindigen het potje voor iedereen | Tom: dat hoort zo in co-op, en als designer wil hij het altijd kunnen stoppen | notities/multiplayer.md |
@@ -29,6 +30,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 | 26-12-2026 | Stad 24 loopt links door in een kopie van de straat van The Dye Yard, met de savanne aan het eind en zonder vechten | Tom kan zo het hele plaatje doorlopen en goedkeuren voordat het live level verandert | notities/dye-court.md |
 | 26-12-2026 | The Dye Court is een veilige plek met handelaren, zonder vijanden | Tom zet er Duka, Bibi Shani, Kivuli en Jeradi neer | notities/dye-court.md |
 | 26-12-2026 | Een luifel die je kunt bespringen in The Dye Court: frontaal in de hof, zoals het doek van de kraam maar zonder kraam, met een kratje ervoor (uitwerking nog te bevestigen) | Tom: zo kun je vanuit het midden makkelijk weer omhoog, dat heeft ook functionele waarde | notities/dye-court.md |
+| 26-12-2026 | De designer opent een notitie met T, staat meteen in het tekstvak en verstuurt met Enter; de T staat klein onder het potloodje | Tom wil bij het spelen op het toetsenbord blijven en geen muis nodig hebben; de toets moet zichtbaar zijn. De letter koos Claude: vrij en vlak bij WASD en F | notities/designer-notities.md |
 | 25-12-2026 | De Verfhof heet in het spel The Dye Court (vervangt Dyers' Court); de stad krijgt nog een eigen naam | Keuze van Tom | notities/dye-court.md |
 | 25-12-2026 | The Dye Court komt aan The Dye Yard vast zoals de Water Court aan Ishmul, achter de rechtergrens; The Dye Yard houdt zijn eigen opbouw | Tom: je moet de genen van het level respecteren | notities/dye-court.md |
 | 25-12-2026 | De stad van The Dye Yard is middelgroot: geen paleis in de achtergrond, wel rustiger en meer verschillende huizen | Tom: het paleis is van Ishmul, en dit is geen megastad maar ook geen dorp | notities/dye-court.md |

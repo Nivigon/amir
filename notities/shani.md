@@ -88,6 +88,7 @@ Waar ze is beslist de host (`shaniHostStap`), uit knikkerzakken (`SHANI.zak`, vi
 | de Water Court open (`wcNu`), per bezoek | `wc` | `huis`, `dorp` (over het hof), `poort` (links van de poortwacht, gespiegeld naar hem toe) of `duka`; is Kivuli er, dan de volgende knikker in plaats van `duka` (lukt dat niet, dan `poort`) |
 | de winkelkamer (The Dye Yard) | `winkel` | 1 op 3 `duka`, niet als Kivuli komt (`C.winkelKiv`) |
 | de markt van The Raid open (`rmNu`), per bezoek | `rm` | `huis` (de hoge koepelhut) of `dorp`; daarna wisselt ze om de `RM.shaniWissel` s (`shaniRmWissel`) |
+| heeft iemand een vol, slapend amulet (`mpcWardVolTeam`), in de Water Court of op die markt | geen | altijd `huis`, zie "Het licht" in notities/amulet.md |
 
 De host stuurt `{t:'shani', p, x, d, w}` bij een nieuwe plek en elke 2 s (`SHANI.dorp.sync`), ook voor wie later binnenkomt;
 een gast loopt zelf en schuift bij naar de x van de host (`shaniNetIn`). Praten is per speler: ze draait zich op jouw
