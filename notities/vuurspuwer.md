@@ -196,11 +196,13 @@ Tom: van een hoogte landde het vuur raar, en op de stenen brug van Ishmul lag he
   0,15 s later, en het loopt van hem af sneller dan naar hem toe (`vsKoolWacht`: de begintijd `t` van elke plek is negatief). De vlammen zijn daar
   het hoogst (`top`, `vsKoolHoog`). Zolang `t` negatief is doet een plek niets.
 - **De vloer** (`vsVloer`): die van `vloerBij`, plus wat alleen Amir draagt (`platsNear`): het dek van de stenen boogbrug (`BOOG`), de rand van een
-  fontein, het dak van een kraam. Eerst lag het vuur daar op de grond eronder. Op zo'n blok stopt het aan de rand. Wat beweegt of smaller is dan 1,2 Amir
+  fontein. Eerst lag het vuur daar op de grond eronder. Op zo'n blok stopt het aan de rand. Wat beweegt of smaller is dan 1,2 Amir
   (`plat`) telt niet mee, anders bleef er op een kist bijna geen vuur over.
+- **Voorlangs** (`VS_DOOR`, `stadAlleenDak`, 26-12-2026): het rieten dak, de doek en de tafel van een kraam, een luifel, een galerij, een balkon,
+  een put, een opstapje (`opblok`), een dierenkooi en de kar, de treden en de kap van de muur in The Raid vangen het vuur nooit op, ook niet als Amir erop staat. Het gaat ervoorlangs en ligt op de straat. Het dak van een huis en de brug van de Dye Yard zijn wel een vloer.
 - **Op de boogbrug** tekenen de vlammen 24 hoger (`vsKoolBoog`), want de zijmuur staat voor zijn voeten en verborg ze.
 - **Co-op**: `vk` stuurt ook de inslag (`r`), de kant (`k`) en het wachten (`w`) mee; zonder `r` begint het zoals vroeger, van de eerste plek af.
-- **Proef**: deel `trap` van `tools/vuurcity_test.js` (laag, hoog en op de brug).
+- **Proef**: deel `trap` van `tools/vuurcity_test.js` (laag, hoog en op de brug) en `tools/vuurdak_test.js` (kramen, luifels en de galerij).
 
 ### Verschil met de proef
 
