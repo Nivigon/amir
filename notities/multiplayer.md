@@ -49,7 +49,8 @@ zoekraakte. Blijkt het TURN te zijn, dan helpt alleen stap 3 echt, en die wacht 
   op Start (`mpKnoppen`; met drie spelers mag het Duel niet). Start stuurt `{t: 'start', regels, spelers}` en iedereen start
   met dezelfde regels (`mpSpelStart`). Onder de eerste regel staat wie er in de lobby staat (`#mpspelers`), bij de host met
   de code erbij, zodat een derde nog kan inbellen.
-- In een potje: `toMenu` stuurt `{t: 'lobbyTerug'}` en allebei gaan naar de lobby (`mpNaarLobby`). Is de verbinding weg
+- In een potje: bij de host (en in het Duel, en na game over) stuurt `toMenu` `{t: 'lobbyTerug'}` en gaan allebei naar de lobby
+  (`mpNaarLobby`); een gast midden in Co-op gaat alleen zelf weg (`mpGastUit`). Is de verbinding weg
   (`pvp.weg`), dan sluit `toMenu` hem (`pvpStop`) en sta je weer bij Host en Join.
 - Wat de gast kan kiezen: niets. Alleen de host stelt in.
 
@@ -458,8 +459,10 @@ terug in hetzelfde potje en speelt hij verder. Alles staat in de sectie "multipl
   niet meer), en dan zet `mpTerugNaLos` de spullen terug (alleen als `run` klopt: een ander potje begint gewoon), zet hem
   naast een levende teamgenoot (`mpEpNaast`; zijn plek komt uit `nu`, niet via `pvpAnderen`, dat een beeld achterloopt) en laat hem 2 seconden onkwetsbaar. Was hij dood bij de refresh, dan ligt hij
   weer neer en loopt de revive zoals altijd (geen gratis leven door te verversen).
-- **Weg is weg.** Escape (terug naar de lobby) en Leave (`pvpStop`) gooien de stand weg; alleen een refresh of een
-  weggevallen lijn komt terug. De host zelf kan niet terug: hij is het potje.
+- **Zelf weggaan** (sinds 26-12-2026, `mpGastAlleen`, `mpGastUit`): gaat een gast midden in Co-op naar het menu (in de pauze heet de
+  knop bij hem **Leave the game (you can rejoin)**), dan gaat hij alleen weg. De rest speelt door zoals bij een weggevallen lijn, en zijn
+  stand blijft staan, dus Rejoin Co-op brengt hem terug. Alleen de host en de designer (`dsvEinde`) stoppen het voor iedereen. Leave in
+  de lobby (`pvpStop`) gooit de stand wel weg. De host zelf kan niet terug: hij is het potje.
 - **Niet terug.** Een half bezoek aan Kivuli. Een geopende
   kist en het wapenrek ziet de teruggekomen gast zoals het level begon, de host beslist er wel over.
 

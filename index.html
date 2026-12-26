@@ -4604,6 +4604,7 @@ const TAAL_NL = {
   // het pauzemenu, het eindscherm en het laadscherm
   'Paused': 'Pauze', 'Resume': 'Verder', 'Talents': 'Talenten', 'Choose talents': 'Talenten kiezen', 'Set up the arena': 'Arena instellen', 'Choose your weapon': 'Kies je wapen',
   'Whip man: which version': 'Zweepman: welke versie', 'Immortal: on': 'Onsterfelijk: aan', 'Immortal: off': 'Onsterfelijk: uit',
+  'Leave the game (you can rejoin)': 'Potje verlaten (je kunt terug)',
   'End the game for everyone': 'Potje beëindigen voor iedereen', 'Click again to end it for everyone': 'Klik nog een keer om voor iedereen te stoppen',
   'Reset puts a player back on their feet next to you, with full lives and everything they carry.': 'Reset zet een speler weer op de been naast jou, met volle levens en alles wat hij bij zich had.',
   'Immortal (only you): on': 'Onsterfelijk (alleen jij): aan', 'Immortal (only you): off': 'Onsterfelijk (alleen jij): uit',
@@ -92860,6 +92861,7 @@ function pauseGame(){
   if (!tribeHeeft('jackal_fang')) document.getElementById('pzmes').classList.remove('on');
   mesAfstelToon();
   dsvToon();                                      // de designer in Co-op Survival (DSV)
+  document.getElementById('pzmenu').textContent = mpGastAlleen() ? 'Leave the game (you can rejoin)' : 'Back to main menu';
   kooiDuelKnopToon(); schbTempoKnopToon(); zwmTestKnopToon(); bruTestKnopToon(); rolWorpKnopToon(); murcPinKnopToon(); kovuAuraKnopToon();
   pauseEl.classList.add('on');
 }
@@ -93486,6 +93488,7 @@ document.getElementById('pzbrustd').onclick = () => { Object.assign(BRU_TEST, { 
 function toMenu(){
   autoRenUit();                                    // de auto-run van Num Lock los (AUTOREN)
   tlogAf('menu');                                  // de tester-logging: deze poging dicht (TLOG)
+  if (mpGastAlleen()){ mpGastUit(); return; }     // een gast in Co-op gaat alleen zelf weg, de rest speelt door
   if (pvp && pvp.fase !== 'lobby' && !pvp.weg){ mpNaarLobby(true); return; }   // Multiplayer: allebei terug naar de lobby, de verbinding blijft
   if (pvp && pvp.weg) pvpStop();                 // de verbinding is weg: dicht, en terug naar Host en Join
   luifelPaneelUit();                             // het paneel van Stad 11 en de sandboxknop Trampoline
@@ -107907,7 +107910,7 @@ function mpSpelerWeg(p, naam){
 // 'herin' met de regels, het level, de ronde, de score, de versie en de winkel. Merkte de host de refresh nog niet
 // (PVP.stilte), dan gaat de oude lijn stil weg. De gast laadt het level, krijgt meteen 'los', zet zijn spullen terug
 // (alleen als het hetzelfde potje is: pvp.run), komt naast een teamgenoot uit en ligt weer neer als hij dood was.
-// Escape of Leave (pvpStop) gooit de stand weg: alleen een refresh of een weggevallen lijn komt terug. De host zelf kan
+// Leave in de lobby (pvpStop) gooit de stand weg; een refresh, een weggevallen lijn en Leave the game (mpGastUit) niet. De host zelf kan
 // niet terug: hij is het potje.
 const MP_TERUG = { sleutel: 'amir.mpterug', geldig: 15 * 60, bewaar: 1 };
 let pvpTerugTok = null;                              // dit token gaat mee bij het bellen (pvpJoin, pvpJoinRelay)
@@ -108125,6 +108128,16 @@ function mpNaarLobby(zelf){
   if (running) toMenu();
   mpLobbyOpen();
 }
+// Een gast die midden in Co-op weggaat (Escape, Leave the game) gaat alleen zelf: de rest speelt door (pvpGastWeg bij de host), en
+// zijn stand blijft bewaard, dus met Rejoin Co-op in het hoofdmenu komt hij met al zijn spullen terug (MP_TERUG). Alleen de host
+// en de designer (dsvEinde) stoppen het potje voor iedereen (Tom, 26-12-2026). Na game over gaat iedereen nog samen naar de lobby
+function mpGastAlleen(){ return !!(pvp && !pvp.host && !pvp.weg && pvp.coop && pvp.fase === 'coop' && pvp.coop.fase !== 'uit' && pvp.terugTok && !pvp.klei && !pvp.rei); }
+function mpGastUit(){
+  pvp.coop.terugT = 0; mpTerugBewaar(0);
+  pvpStop(true);
+  toMenu();
+  showMenu('menuMain');                              // daar staat Rejoin Co-op (mpTerugKnop)
+}
 // de startplek: in Co-op per slot (de tweede gast in het midden, de derde tussen midden en links), in het Duel de host rechts en de gast links
 function pvpStartSlot(){ return pvp.coop ? pvp.mij : (pvp.mij === 0 ? 0 : 1); }
 // de startplekken: in Co-op Survival die van de map (MPC_KAARTEN), in het Duel die van PVP
@@ -108279,7 +108292,8 @@ function pvpOntvang(m){
     if (m.spelers) pvp.spelers = m.spelers.slice();
     mpSpelStart(m.regels);
   } else if (m.t === 'lobbyTerug'){
-    mpNaarLobby(pvp.host);                           // een gast drukte Escape: de host stuurt iedereen terug
+    if (pvp.host && pvp.coop && pvp.fase === 'coop' && pvp.coop.fase !== 'uit' && !dsvIs(m.p)) pvpGastWeg(m.p, 'The other player left.');   // midden in Co-op stopt een gewone gast het niet voor iedereen
+    else mpNaarLobby(pvp.host);                      // een gast drukte Escape: de host stuurt iedereen terug
   } else if (m.t === 'weg'){
     if (!pvp.host) mpSpelerWeg(m.wie, mpSpelerNoem(m.wie) || 'A player');
   } else if (m.t === 'bye'){
@@ -108496,9 +108510,9 @@ function pvpWeg(t){
   setTimeout(() => { if (pvp === p) toMenu(); }, 2500);
 }
 // opruimen: bij toMenu (Escape, Terug) of als de ander weg is
-function pvpStop(){
+function pvpStop(houd){                              // houd: mijn stand blijft staan voor Rejoin Co-op (mpGastUit)
   if (!pvp) return;
-  if (!pvp.host && pvp.terugTok) mpTerugWeg();         // bewust weg: niet meer terugkomen (MP_TERUG)
+  if (!houd && !pvp.host && pvp.terugTok) mpTerugWeg();   // bewust weg: niet meer terugkomen (MP_TERUG)
   pvpZend({ t: 'bye' });
   pvpNetStop();
   for (const k in pvp.peers){ try { pvp.peers[k].conn.close(); } catch (e){} }

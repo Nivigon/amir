@@ -1105,6 +1105,15 @@ async function dsResetProef(R){
   await H.page.evaluate(() => { world = MPC_WINKEL_KAMER.plek[0]; ph = binnenVloer(world, 0); pvp.coop.wc.in = true; }); await wacht(500); await klik(H, 1); await wacht(1500);
   meld(await G.page.evaluate(() => { const b = binnenBij(world); return !!(b && b.winkel); }), 'designer in de winkel van Duka: de gast staat er ook ' + JSON.stringify(await plek(G)));
   await straat();
+  // 7. de gast gaat alleen weg en komt terug
+  await rust(); await rol(H, 'tester'); await G.page.evaluate(() => { pvp.coop.goud = 77; hppotionCarry = 2; dead = false; });
+  await G.page.evaluate(() => pauseGame()); meld(await G.page.evaluate(() => /Leave the game/.test(document.getElementById('pzmenu').textContent)), 'bij de gast heet de knop Leave the game'); await foto(G, 'menu_gewone_gast');
+  await G.page.click('#pzmenu'); await wacht(1200);
+  meld(await H.page.evaluate(() => !!pvp && running && pvp.fase === 'coop' && pvp.spelers.join() === '0'), 'de gast gaat weg: de host speelt door');
+  meld(await G.page.evaluate(() => !pvp && !running && getComputedStyle(document.getElementById('btnterug')).display !== 'none'), 'de gast staat in het hoofdmenu met Rejoin Co-op'); await foto(G, 'rejoin');
+  const tok = await G.page.evaluate(() => { pvpJoin = () => pvpVerbonden(window.__maakConn('h'), false); document.getElementById('btnterug').click(); return pvpTerugTok; });
+  await H.page.evaluate(tok => { const c = window.__maakConn('g1'); c.metadata = { terug: tok }; pvpNieuweGast(c); }, tok);
+  meld(await tot(G.page, () => pvp && pvp.coop && running && !laadWacht && pvp.los && !pvp.herin, null, 120000) && await G.page.evaluate(() => pvp.coop.goud === 77 && hppotionCarry === 2), 'Rejoin: de gast is terug met zijn goud en kalebassen');
   // 8. de designer-gast beëindigt het potje
   await rol(G, 'designer'); await tot(H.page, () => dsvIs(1), null, 3000); await rust();
   await G.page.evaluate(() => { pauseGame(); if (!document.getElementById('pzds').classList.contains('on')) document.getElementById('pzdsbtn').click(); });
@@ -2538,11 +2547,11 @@ async function terugProef(R){
   await H.page.evaluate(() => { const c = window.__maakConn('g8'); c.metadata = { terug: 'nep' }; pvpNieuweGast(c); window.__nep = c; });
   await wacht(800);
   meld(await H.page.evaluate(() => !window.__nep.open && pvp.spelers.join() === '0,1'), 'een verkeerd token wordt geweigerd');
-  // Escape en Leave: de stand is weg
+  // Escape: de gast gaat alleen weg en kan terug, de host speelt door. Een nieuwe Join of Leave gooit de stand weg
   await G.page.evaluate(() => toMenu());
   await wacht(500);
-  meld(await G.page.evaluate(() => !mpTerugLees()), 'na Escape (terug naar de lobby) geen Rejoin meer');
-  await G.page.evaluate(() => { pvpStop(); showMenu('menuMain'); });
+  meld(await G.page.evaluate(() => !pvp && !!mpTerugLees() && getComputedStyle(document.getElementById('btnterug')).display !== 'none') && await H.page.evaluate(() => running && pvp.fase === 'coop'), 'na Escape blijft Rejoin staan en speelt de host door');
+  await G.page.evaluate(() => { mpTerugWeg(); showMenu('menuMain'); });
   meld(await G.page.evaluate(() => getComputedStyle(document.getElementById('btnterug')).display === 'none'), 'en in het hoofdmenu geen knop');
 }
 // Feathers of the Bennu (BN) en de zelf-revive: de gast valt, de host (met de speer) blaast de veren met G, de bol houdt een
@@ -3074,9 +3083,9 @@ async function proef(R, L){
   meld(await H.page.evaluate(() => pvp.coop.fase === 'uit'), 'R bij ' + (R.length - 1) + ' van de ' + R.length + ': nog geen nieuw potje');
   await R[R.length - 1].page.evaluate(() => opnieuw());
   meld(await elk(() => pvp.coop && pvp.coop.fase !== 'uit' && !dead && !pvpEl('mpeind').classList.contains('on'), null, 8000) === null, 'R bij iedereen: een nieuw potje, bij iedereen');
-  await (drie ? G2 : H).page.evaluate(() => toMenu());
+  await H.page.evaluate(() => toMenu());             // midden in Co-op stopt alleen de host (of de designer) het voor iedereen (mpGastUit)
   meld(await elk(() => pvp && pvp.fase === 'lobby' && !pvp.coop && pvpEl('menuPvp').classList.contains('lobby'), null, 5000) === null,
-       'Escape' + (drie ? ' bij de tweede gast' : '') + ': iedereen in de lobby, de verbinding open');
+       'Escape bij de host: iedereen in de lobby, de verbinding open');
   if (drie){
     await G2.page.evaluate(() => pvpEl('mpleave').click());
     meld(await tot(H.page, () => pvp && pvp.spelers.join() === '0,1' && pvp.fase === 'lobby', null, 4000), 'de tweede gast verlaat de lobby: de host houdt de eerste gast');
