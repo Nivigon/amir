@@ -1,5 +1,5 @@
-// Het vuur van de backjump gaat voor kramen, luifels en galerijen langs (VS_DOOR): in Kofara en The Raid (Survival) en The Clay City 1 springt Torch met
-// echte toetsen naast en op een rieten dak, een luifelkraam, een schuine springdoek en de galerij. Het vuur hoort altijd op de straat te liggen, even breed.
+// Het vuur van de backjump gaat voor kramen en luifels langs (VS_DOOR), en blijft op een galerij liggen: in Kofara en The Raid (Survival) en The Clay City 1 springt Torch met
+// echte toetsen naast en op een rieten dak, een luifelkraam, een schuine springdoek en de galerij. Het vuur hoort op de straat te liggen, even breed, behalve als hij op de galerij staat.
 // node tools/vuurdak_test.js [map met schermbeelden] [--deel kofara|raid|klei]      Exitcode 1 bij een misser
 const http = require('http'), fs = require('fs'), path = require('path'), { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..'), DEEL = (process.argv.includes('--deel') && process.argv[process.argv.indexOf('--deel') + 1]) || 'alles', map = (process.argv[2] || '--').startsWith('--') ? null : process.argv[2], doet = d => DEEL === 'alles' || DEEL === d;
@@ -39,13 +39,15 @@ const srv = http.createServer((q, r) => { const p = path.join(ROOT, decodeURICom
   const doe = async (naam, o, goed) => { const q = await p.evaluate(o => window.T.sprong(o), o); if (q.geen){ meld(false, naam + ': niet gevonden'); return; }
     if (map) await p.screenshot({ path: path.join(map, naam.replace(/\W+/g, '_') + '.png') }); await p.evaluate(() => { paused = false; }); meld(goed(q), naam, q); return q; };
   const opGrond = q => q.n >= 6 && q.breed > 1.7 && q.h.every(h => Math.abs(h) < 3);
+  const opDek = q => q.n >= 4 && !q.buiten && q.dak > 100 && q.h.every(h => Math.abs(h - q.dak) < 3);   // alles op de planken, niets voorbij de rand
   const klaar = ep => p.waitForFunction(ep => pvp && pvp.coop && !!pvp.coop.ep === ep && running && !laadWacht && vuurAan(), ep).then(() => p.waitForTimeout(500));
   const survival = async kaart => { await p.evaluate(() => mpSoloOpen()); await p.waitForTimeout(400); await p.evaluate(k => mpWijzig(() => { pvp.inst.modus = 'coop'; pvp.inst.kaart = k; }), kaart); await p.evaluate(() => { const k = document.getElementById('mpwpvuur'); if (!k.classList.contains('on')) k.click(); });
     await p.waitForFunction(() => va && va.klaar); await p.evaluate(() => mpStart()); await klaar(false); };
   const rij = async (waar, soort) => {
     const wand = await p.evaluate(s => { const q = window.T.vind(s), w = q && q.springdoek; return w ? (w.wand === 'l' ? 1 : -1) : 0; }, soort);   // een luifel aan een muur: alleen van de straatkant
     for (const kant of wand ? [wand] : [-1, 1]) await doe(waar + ' ' + soort + ' naast ' + (kant < 0 ? 'links' : 'rechts'), { soort, plek: 'naast', kant }, opGrond);
-    await doe(waar + ' ' + soort + ' erop', { soort, plek: 'op', hoog: 0.4 }, opGrond);
+    if (soort === 'galerij') for (const kant of [-1, 1]) await doe(waar + ' galerij erop ' + (kant < 0 ? 'links' : 'rechts'), { soort, plek: 'op', kant, hoog: 0.4 }, opDek);
+    else await doe(waar + ' ' + soort + ' erop', { soort, plek: 'op', hoog: 0.4 }, opGrond);
   };
   if (doet('kofara')){
   await survival('dye');
@@ -53,6 +55,7 @@ const srv = http.createServer((q, r) => { const p = path.join(ROOT, decodeURICom
   await doe('Kofara vlak', { x: -1500 }, opGrond);
   await doe('Kofara riet onder het dak', { soort: 'riet', plek: 'onder', hoog: 0.35 }, opGrond);
   await rij('Kofara', 'galerij');
+  await doe('Kofara onder de galerij', { soort: 'galerij', plek: 'onder', hoog: 0.35 }, opGrond);
   await doe('Kofara kooi erop', { soort: 'kooi', plek: 'op', hoog: 0.4 }, q => q.n >= 3 && q.h.every(h => Math.abs(h) < 3));   // vlak bij de grens
   await p.evaluate(() => { pvpStop(); }); await p.waitForTimeout(300);
   }
