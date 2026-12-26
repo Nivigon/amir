@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 26-12-2026 | The Blind Strike: tien seconden om te reageren en voor de combo (was 2,5 en 3), de perfecte worp is een optie (E gaat door), en de knoppen staan in een wolkje in de stijl van "[E] Talk" boven de oefenpop | Tom: je moet veel langer krijgen, en de perfecte worp mag je proberen maar hoeft niet. De proefbandiet ook 10 s blind: keuze van Claude, anders kwam de haast daar terug | notities/tutorial.md |
 | 26-12-2026 | De vuurspuwer en de bandieten krimpen ook ineen als ze geraakt worden | Raken moet voelen als raken (Tom koos de clips); bij de bandiet alleen beeld, zodat het gevecht niet makkelijker wordt | `vaFlinchMag`, `BAN_FLINCH` |
 | 26-12-2026 | De designer kan bij een notitie een schermafdruk meesturen (Shift+T); de foto gaat naar een eigen map in de Drive van Tom, met de link en het plaatje in de Sheet | Tom vroeg het: zo is een bug te zien en door Claude in te lezen | notities/designer-notities.md |
 | 26-12-2026 | De oude oranje savannevloer gaat uit alle echte levels; daar ligt overal de kleigrond, ook in The Ember Road 1, 2 en 5, King's Arena, The Gates en de savannestrook van Ishmul, The Caravan en The Heist. De testlevels en de kale sandbox blijven zoals ze zijn | Tom wil overal de vloer van Survival; bij The Ember Road was hij vergeten. De testlevels "zijn voorlopig gewoon wat ze zijn" | notities/grondsoort.md |

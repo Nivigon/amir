@@ -325,7 +325,9 @@ fout in de console of een 404. Draai hem na een wijziging aan de rol, de rol-wor
 node tools/blindstrike_test.js               uitspelen
 node tools/blindstrike_test.js --fout        bij de proef eerst een steek en een rol-worp zonder stof (moeten afketsen)
 node tools/blindstrike_test.js --shots map   een schermafdruk bij elk station
+node tools/blindstrike_test.js --over        de perfecte worp overslaan met E
 node tools/blindstrike_test.js --debug       elke seconde de stand
+node tools/blindstrike_test.js --vanaf 5 --tot 6   alleen deze stations; delen naast elkaar is sneller (tot 4, 5-7, vanaf 8; niet vanaf 9, dan is de gids nog niet bij de poort)
 ```
 
 ## Andre spelen nakijken: tools/andre_test.js

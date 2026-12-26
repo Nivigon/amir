@@ -5,6 +5,9 @@
 //   node tools/blindstrike_test.js               uitspelen
 //   node tools/blindstrike_test.js --shots map   bij elk nieuw station (en bij de proef) een schermafdruk
 //   node tools/blindstrike_test.js --fout        bij de proef eerst een gewone steek en een rol-worp zonder stof (moet afketsen)
+//   node tools/blindstrike_test.js --over        de perfecte worp overslaan met E in plaats van hem te gooien
+//   node tools/blindstrike_test.js --vanaf 6     begin bij dit station (6: reageren, 7 en 8: de combo)
+//   node tools/blindstrike_test.js --tot 5       stop na dit station (met --vanaf: delen naast elkaar, zoals 0-4, 5-7 en vanaf 8)
 //   node tools/blindstrike_test.js --debug       elke seconde de stand
 'use strict';
 const fs = require('fs');
@@ -67,9 +70,19 @@ function speler(opties){
     if (B.t > 600){ B.fout = 'te lang'; B.klaar = true; return; }
     const m = mentor;
     if (!m || !m.spoor) return;
+    // --vanaf N: eerst de pop van station 1 neerzetten, dan meteen naar station N (om een oefening los te proberen)
+    if (opties.vanaf && !B.vanafGedaan){
+      if (!B.vanafPop){ B.vanafPop = true; m.i = 1; m.fase = 'wacht'; m.eis = {}; m.t = 0; return; }
+      if (!rolDoelen.some(d => d.pop)) return;
+      B.vanafGedaan = true; m.i = opties.vanaf; m.fase = 'wacht'; m.eis = {}; m.t = 0; world = -1500;
+    }
+    if (opties.tot != null && m.i > opties.tot){ B.klaar = true; return; }
     if (m.i !== B.station){ B.station = m.i; B.sindsT = B.t; B.log.push(['station', m.i, B.t.toFixed(1), Math.round(world)]); B.shot++; }
     if (m.faalT > 0 && m.faal !== B.faal){ B.faal = m.faal; B.log.push(['gids', B.t.toFixed(1), m.faal]); }
     if (m.faalT <= 0) B.faal = '';
+    if (m.fase === 'ok' && m.ok !== B.ok){ B.ok = m.ok; B.log.push(['ok', B.t.toFixed(1), m.ok]); }
+    // een schermafdruk als het wolkje met de knoppen boven de pop verandert
+    const K = popKnoppen(), kn = K ? K.join(' ') : ''; if (kn !== B.kn){ B.kn = kn; if (kn){ B.log.push(['knoppen', B.t.toFixed(1), kn]); B.shot++; } }
     const ban = bandieten.find(b => b.proef);
     if (opties.debug && Math.round(B.t * 60) % 60 === 0) B.log.push(['dbg', B.t.toFixed(0), Math.round(world), m.i, m.fase, JSON.stringify(m.eis), spear, spearX && Math.round(spearX), stofKoel.toFixed(1), m.rf && m.rf.fase, m.cb && m.cb.fase, ban && (ban.state + '@' + Math.round(ban.x) + ' blind ' + (ban.verblind || 0).toFixed(1)), Object.keys(keys).filter(k => keys[k]).join('+'), 'vast ' + amirVast(), 'stofA ' + !!stofA, 'rol ' + !!rol + '/' + !!rolW, 'reeks ' + reeks.length, 'wacht ' + wacht, 'face ' + facing, 'atk ' + atkKeyHeld, 'thr ' + !!thr, 'duck ' + duckT.toFixed(1), 'zh ' + !!zwaaiHoud, 'hurt ' + hurt]);
     if (opties.debug && st0proef() && jav && jav.rol && Math.round(B.t * 60) % 3 === 0) B.log.push(['jav', B.t.toFixed(2), Math.round(jav.x), Math.round(jav.h), jav.state, Math.round(world), ban && Math.round(ban.x), ban && ban.state, ban && (ban.verblind || 0).toFixed(2), ban && ban.inv]);
@@ -103,14 +116,15 @@ function speler(opties){
     // een keer te vroeg en een keer goed maar niet perfect, om de antwoorden van de gids te zien
     if (pop && wachtend && spear && st.eis === 'popPerfect'){
       if (!naar(pop.x + 560)) return;
+      if (opties.over){ los(); reeks = [[45, null], [30, 'e', 'tik']]; return; }
       const n = B.perfectN = (B.perfectN || 0) + 1;
       const tel = opties.fout && n === 1 ? 8 : opties.fout && n === 2 ? 30 : 40;
       B.log.push(['perfect: F na ' + tel + ' beelden', B.t.toFixed(1)]);
       los(); reeks = [[tel, 'v', 'tik'], [1, 'f', 'tik'], [70, null]]; return;
     }
     if (pop && st.reflex && m.rf && spear){
-      if (m.rf.fase === 'roep'){ if (naar(pop.x + 400, 30)) { if (m.rf.roep === 'stof') stof(); else rolWorp(); } return; }
-      naar(pop.x + 400); return;
+      if (m.rf.fase === 'roep'){ if (naar(pop.x + 370, 30)) { if (m.rf.roep === 'stof') stof(); else rolWorp(); } return; }
+      naar(pop.x + 370, 30); return;   // binnen STOF.bereik (420)
     }
     if (pop && st.combo && m.cb && spear && m.deel >= mentorDelen(st).length - 1){
       if (m.cb.fase === 'wacht' && stofKoel <= 0){ if (naar((pop.x0 != null ? pop.x0 : pop.x) + 380, 25) && (!pop.heen || Math.abs(pop.x - world) < 410)) stof(); return; }
@@ -127,7 +141,13 @@ function speler(opties){
     if (st.proef && ban && ban.state !== 'dood' && m.proefWakker){
       const d = world - ban.x;
       if (opties.fout && !B.foutGedaan && spear && d < 220 && d > 0){ B.foutGedaan = 1; B.log.push(['proef: steek', B.t.toFixed(1)]); steek(); return; }
-      if (opties.fout && B.foutGedaan === 1 && spear && d > 450 && d < 700){ B.foutGedaan = 2; B.log.push(['proef: rol-worp zonder stof', B.t.toFixed(1)]); rolWorp(); return; }
+      if (opties.fout && B.foutGedaan === 1 && spear){   // op afstand wachten tot hij weer ziet (PROEF.blind), dan de rol-worp
+        if (d < 520){ toets('ArrowLeft', false); toets('ArrowRight', true); return; }
+        toets('ArrowRight', false);
+        if (ban.verblind > 0) return;
+        B.foutGedaan = 2; B.log.push(['proef: rol-worp zonder stof', B.t.toFixed(1), Math.round(d)]);
+        los(); reeks = [[2, 'ArrowLeft', true], [30, 'v', 'tik'], [1, 'f', 'tik'], [1, 'ArrowLeft', false], [70, null]]; return;
+      }
       if (!spear) return;                               // hij ligt ergens: eerst oprapen (hierboven, als de bandiet niet te dichtbij is)
       if (ban.verblind > 0){
         // blind dwaalt hij heen en weer (stofDwaal); komt hij jouw kant op, dan meer afstand, anders rol je erlangs
@@ -137,6 +157,7 @@ function speler(opties){
         los(); reeks = [[2, 'ArrowLeft', true], [30, 'v', 'tik'], [1, 'f', 'tik'], [1, 'ArrowLeft', false], [70, null]];
         return;
       }
+      if (stofKoel <= 0 && d < 100 && d > -300 && !rol){ los(); reeks = [[2, 'ArrowRight', true], [40, 'v', 'tik'], [1, 'ArrowRight', false]]; return; }   // hij staat te dichtbij: wegrollen naar rechts
       if (Math.sign(ban.x - world) !== facing && Math.abs(d) < 400){ los(); reeks = [[3, ban.x < world ? 'ArrowLeft' : 'ArrowRight', true], [1, ban.x < world ? 'ArrowLeft' : 'ArrowRight', false]]; return; }   // eerst naar hem toe kijken
       if (stofKoel <= 0 && d > 80 && d < 380 && ban.face > 0){ B.log.push(['proef: stof', B.t.toFixed(1), Math.round(d)]); stof(); return; }
       los(); return;
@@ -170,12 +191,16 @@ function speler(opties){
   await page.waitForTimeout(1500);
   await page.evaluate(() => { setLevel(TUT_LEVELS.indexOf(TUT_4), TUT_LEVELS); runReset(); beginPlay('normal'); });
   await page.waitForTimeout(800);
-  await page.evaluate(speler, { debug: args.includes('--debug'), fout: args.includes('--fout') });
+  await page.evaluate(speler, { debug: args.includes('--debug'), fout: args.includes('--fout'), over: args.includes('--over'),
+    tot: args.includes('--tot') ? Number(args[args.indexOf('--tot') + 1]) : null,
+    vanaf: args.includes('--vanaf') ? Number(args[args.indexOf('--vanaf') + 1]) : 0 });
   if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
-  let shot = 0;
+  let shot = 0, gemeld = 0;
   for (;;){
     await page.waitForTimeout(300);
-    const s = await page.evaluate(() => ({ k: window.__tt.klaar, n: window.__tt.shot }));
+    const s = await page.evaluate(n => ({ k: window.__tt.klaar, n: window.__tt.shot, log: window.__tt.log.slice(n) }), gemeld);
+    gemeld += s.log.length;
+    for (const r of s.log) console.log(r.join('\t'));                  // meteen melden, dan zie je ook iets als je hem afbreekt
     if (SHOTS && s.n > shot){
       shot = s.n;
       await page.waitForTimeout(900);
@@ -184,7 +209,6 @@ function speler(opties){
     if (s.k) break;
   }
   const B = await page.evaluate(() => window.__tt);
-  for (const r of B.log) console.log(r.join('\t'));
   for (const f of fouten) console.log('FOUT ' + f);
   if (B.fout) console.log('FOUT: ' + B.fout);
   else if (!fouten.length) console.log('OK: uitgespeeld in ' + B.t.toFixed(1) + ' s');
