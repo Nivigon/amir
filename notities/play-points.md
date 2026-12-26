@@ -21,7 +21,7 @@ staan je outfit, tint en titel klaar; sluiten brengt je terug. Zolang de shop op
 - **In een lobby met anderen** staat onderin wie er klaar is, met je eigen Ready (gast) of Start (host): `ppBalkToon`. Begint het
   potje, dan sluit de shop vanzelf.
 - **Toetsen**: pijltjes lopen over de kaarten en passen meteen, Esc gaat een stap terug.
-- **Je pin** staat achter How to earn. Test: `node tools/ppshop_test.js` (`--deel shop` of `solo`).
+- **Je pin** staat achter How to earn. Test: `node tools/ppshop_test.js` (`--deel shop` of `solo`). Online: `node tools/mptest.js --shop --spelers 2`.
 
 **In single player** draag je de outfit die je koos ook (`outfitEigen`, `outfitEigenKl`, `broekNu`; The Clay City, The Ember Road en The
 Back Streets via `kleiCoopStart`), tot 26-12-2026 alleen je huidtint. De vuurspuwer houdt daar zijn eigen tenue, en een level met
