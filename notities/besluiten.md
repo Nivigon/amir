@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 26-12-2026 | De caracal (Dakjager) met zijn stadswacht krijgt een testlevel; beelden, getallen en bouwinstructie staan klaar, Tom laat Claude Code het level bouwen. Daarna werken we hem verder uit | Tom: in de stad alleen mensen is saai | notities/caracal.md |
 | 26-12-2026 | De linker rieten kraam van The Dye Yard staat half links van de galerij (`uit` 0,05), op elk scherm gelijk; de kuip oker schuift naar rechts van de deur. Dit gaat voor het normbeeld | Tom: dezelfde plek als in de oude Dye Yard op zijn scherm | notities/verfhof.md |
 | 26-12-2026 | In de stegen van The Dye Court staat de pleinmuur achter de huizen, in plaats van de lege grond uit het normbeeld | Tom: de grijsbruine vlakken zijn een probleem | notities/verfhof.md |
 | 26-12-2026 | Het luik van The Dye Court staat open als Kivuli of Jeradi er is (knikkerzak: Kivuli, Jeradi, allebei, niemand); is het dicht, dan duw je het met E zelf open. Valhek, traliedeur en zegelhoek blijven dicht | Keuze van Claude: zo kan Tom de kelder altijd bekijken in Stad 24 | notities/verfhof.md |
