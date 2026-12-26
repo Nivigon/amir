@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 26-12-2026 | Mkuki en Bhubesi krimpen ineen als ze op de grond geraakt worden (de flinch). Het overeind komen is alleen beeld en breekt af bij elke toets | Tom wilde de flinch in het spel; het afbreken is een keuze van Claude, zodat de besturing even snel blijft | notities/flinch.md |
 | 26-12-2026 | De talents, de talent trees, Perks en de tribekeuze zijn weg, in het hele spel; de art blijft bewaard. Overal geldt wat in Survival en Co-op Survival al gold: wat je erbij krijgt koop je in de winkel | Tom: ik wil echt de talents verwijderen, wat we doen in Survival moet de standaard zijn | notities/tribes.md |
 | 26-12-2026 | Elk testlevel laat kiezen: speer, stokken of fakkel, en levens of onsterfelijk. Een Mwenge-level geeft vanzelf de vuurspuwer | Tom: dat moet de standaard zijn, niet meer kiezen tussen Bhubesi en Mkuki | notities/levels.md |
 | 26-12-2026 | The Clay City speel je solo ook met de fakkel (Torch), naast de speer en de stokken | Keuze van Claude: The Ember Road en Co-op hadden hem al, dus overal dezelfde drie wapens | `kleiSpeel`, `dkwapen` |

@@ -21,6 +21,15 @@ A = os.path.join(sb.ROOT, 'karakters', 'amir')
 W, H, DX, DY = 511, 384, 1, 82                 # het canvas van STOK, en de Animeer tool daarin (nagemeten)
 
 
+def schrijf_amulet(pad, J):
+    """amulet.json met een regel per frame, zodat een wijziging leesbaar blijft (ook gebruikt door tools/flinch_bak.py)."""
+    blok = lambda D: '{\n' + ',\n'.join(json.dumps(k) + ':' + json.dumps(v, separators=(',', ':')) for k, v in D.items()) + '\n}'
+    kop = json.dumps({k: v for k, v in J.items() if k not in ('frames', 'vuur')}, separators=(',', ':'))[:-1]
+    uit = kop + ',\n"frames":' + blok(dict(sorted(J['frames'].items()))) + (',\n"vuur":' + blok(J['vuur']) if 'vuur' in J else '') + '}\n'
+    with open(pad, 'w') as f:
+        f.write(uit)
+
+
 def main():
     bron = sys.argv[1] if len(sys.argv) > 1 else sb.DIR
     pad = os.path.join(A, 'amulet', 'amulet.json')
@@ -57,9 +66,7 @@ def main():
         else:
             d.pop('m', None)
             if os.path.exists(uit): os.remove(uit)
-    with open(pad, 'w') as f:
-        kop = {k: v for k, v in J.items() if k != 'frames'}
-        f.write(json.dumps(kop, separators=(',', ':'))[:-1] + ',\n"frames":{\n' + ',\n'.join(json.dumps(k) + ':' + json.dumps(v, separators=(',', ':')) for k, v in sorted(J['frames'].items())) + '\n}}\n')
+    schrijf_amulet(pad, J)
     print(n, 'frames met een masker')
 
 

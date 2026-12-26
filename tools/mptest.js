@@ -89,6 +89,8 @@
 //   node tools/mptest.js --multikill --spelers 2       de multikill telt per speler, en Amirs twee zinnen (amirZeg)
 //   node tools/mptest.js --tonproef --spelers 2        de gast breekt een ton: de stukken komen tot rust, het houtgeluid houdt op
 //   node tools/mptest.js --loskalebas --spelers 2      een kalebas uit een ton met een volle tas valt op de grond (LOS_KAL)
+//   node tools/mptest.js --flinch --stokken host --spelers 2   de flinch (FLINCH): de gast krimpt ineen als Mkuki, de host als
+//                                        Bhubesi, en de ander ziet het vanaf de eerste klap, met geladen plaatjes
 //   node tools/mptest.js --neer --stokken host --spelers 2   de val (NEER): de gast valt als Mkuki, de host als de stokken-Amir,
 //                                        de ander ziet dezelfde frames, en het hart en de veren brengen ze terug
 //   node tools/mptest.js --amuletdragen --stokken gast --spelers 2   het amulet om de hals (AMU): eerst stuurt niemand iets
@@ -348,6 +350,30 @@ async function wondLogProef(R){
     const na = await telt(wie), naA = await telt(ander), d = k => na[k] - voor[k];
     meld(d('prooi') === 1 && d('wond') === 1 && d('prooiDubbel') === 1 && d('wondOpen') === 1, wie.wie + ': alle vier een keer in zijn log: ' + JSON.stringify(na));
     meld(JSON.stringify(naA) === JSON.stringify(voorA), ander.wie + ': bij hem telt er niets bij: ' + JSON.stringify(naA));
+  }
+}
+// --flinch: de flinch (FLINCH). Elk krijgt een keer een klap; de ander moet de frames zien langskomen, elk frame al geladen (anders is
+// hij even onzichtbaar), en daarna weer de gewone houding.
+async function flinchProef(R){
+  const [H, G] = R;
+  for (const r of R) await r.page.evaluate(() => { godMode = false; });
+  await H.page.evaluate(() => { world = -1500; ph = 0; facing = -1; });
+  await G.page.evaluate(() => { world = -1800; ph = 0; facing = 1; });
+  await wacht(2500);
+  for (const [wie, ander, map] of [[G, H, 'karakters/amir/flinch/'], [H, G, 'stokken/flinch/']]){
+    await ander.page.evaluate(() => {
+      window.FL = [];
+      const lus = () => { const p = pvpAnderen()[0], g = p != null && pvp.anders[p].g; if (g && typeof g.im === 'string') FL.push([g.im, !!pvpBeeld(g.im), flinchVan(g.im)]); if (window.FL) requestAnimationFrame(lus); };
+      lus();
+    });
+    await wie.page.evaluate(() => { invuln = 0; lives = 5; hurtPlayer(true); });
+    if (shots){ await wacht(330); fs.mkdirSync(shots, { recursive: true }); await ander.page.screenshot({ path: path.join(shots, 'flinch_van_' + wie.wie + '.png') }); }
+    await wacht(1500);
+    const l = await ander.page.evaluate(() => { const r = FL; window.FL = null; return r; }), fl = l.filter(a => a[2] >= 0), rij = [...new Set(fl.map(a => a[2]))];
+    meld(rij.length >= 5 && rij.every((f, i) => !i || f > rij[i - 1]), ander.wie + ' ziet ' + wie.wie + ' ineenkrimpen en overeind komen (' + rij + ')');
+    meld(fl.length && fl.every(a => a[0].includes(map)), ander.wie + ' ziet de juiste set (' + map + ')');
+    meld(fl.every(a => a[1]), ander.wie + ': elk frame was al geladen (' + fl.filter(a => !a[1]).length + ' van ' + fl.length + ' niet)');
+    meld(l.length && l[l.length - 1][2] < 0, ander.wie + ' ziet hem daarna weer gewoon staan');
   }
 }
 // --neer: de val (NEER). De gast (met de speer) gaat neer: hij speelt de val van Mkuki en blijft in de laatste pose liggen,
@@ -4147,7 +4173,7 @@ async function elk(H, G){
       meld(!mis.length, r.wie + ': alle bordjes te klikken op ' + await r.page.evaluate(() => innerWidth + 'x' + innerHeight) + (mis.length ? ' (' + mis.slice(0, 4).join('; ') + ')' : ''));
     }
   }
-  if (stokken.length && !args.includes('--amuletdragen') && !args.includes('--neer') && !args.includes('--baaskist') && !args.includes('--kovuduka') && !args.includes('--kovuraak') && !args.includes('--slagvast')){   // --neer en --baaskist: niet de hele stokkenproef
+  if (stokken.length && !args.includes('--amuletdragen') && !args.includes('--neer') && !args.includes('--flinch') && !args.includes('--baaskist') && !args.includes('--kovuduka') && !args.includes('--kovuraak') && !args.includes('--slagvast')){   // --neer en --baaskist: niet de hele stokkenproef
     await wacht(1500);
     for (const r of ramen){
       const st = await r.page.evaluate(() => ({ aan: stokAan(), spear, rug: RUG_MAX,
@@ -4395,6 +4421,7 @@ async function elk(H, G){
   if (args.includes('--bennu')){ await bnProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--wondlog')){ await wondLogProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--amuletdragen')){ await amuletDraagProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
+  if (args.includes('--flinch')){ await flinchProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--neer')){ await neerProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--teamhud')){ await teamHudProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--slagvast')){ await slagVastProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
