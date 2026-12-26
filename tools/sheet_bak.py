@@ -23,7 +23,7 @@ from PIL import Image
 MAX = 4096          # de grootste maat van een vel
 NAAD = 2            # lege pixels tussen twee frames, zodat filteren niet van de buurman bloedt
 SETS = ['run', 'slag', 'look', 'worp', 'dood', 'hurk_in', 'hurk_idle', 'schouder', 'spot', 'vault',
-        'walk', 'idle', 'idle_in', 'schouder_sta']   # de sets van BAN.n die in de gewone bandietmap staan
+        'walk', 'idle', 'idle_in', 'schouder_sta', 'flinch']   # de sets van BAN.n die in de gewone bandietmap staan
 
 
 def frames_van(map_, k):

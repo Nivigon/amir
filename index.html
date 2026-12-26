@@ -31518,7 +31518,10 @@ function vaSlagT(S){
   return t < tR ? S.raak * t / tR : S.raak + (S.los - S.raak) * Math.min(1, (t - tR) / (tE - tR));
 }
 // wat hij nu doet: [set, tijd, id, vast]. id: verandert als het opnieuw begint; vast: de verplaatsing van de set telt niet
+function vaFlinchMag(){ return vuurKan('flinch') && amirSteen <= 0 && !dazedVast() && !schijnLigt() && !straalTrance; }
+let vaHurt = 0, vaKlap = false;                    // vaKlap: `hurt` ging in dit beeld omhoog, dus er viel een klap (zoals flinchBeeld)
 function vaKies(dt){
+  vaKlap = hurt > vaHurt + 0.01; vaHurt = hurt;
   const N = vaNu, D = va.data.sets, verder = set => N.set === set ? N.t + dt : 0;
   if (rol) return vuurKan('rol') ? ['rol', rol.t / rolDuur() * D.rol.eind, rol, true] : null;
   if (rolW || atkStok === 'laag' || atkStok === 'grondklap') return null;
@@ -31544,7 +31547,13 @@ function vaKies(dt){
     if (N.set === 'val' || tot < D.val.eind) return ['val', Math.max(verder('val'), D.val.eind - tot), 'val'];
     return ['lucht', vsTerug.t, vsTerug];
   }
-  if (hurt > 0) return onGround ? ['vecht', verder('vecht'), 'vecht'] : null;
+  // geraakt: ineenkrimpen, en zolang `hurt` loopt niet verder dan het diepste beeld (FLINCH.krimp). Een tweede klap begint opnieuw
+  if (hurt > 0){
+    if (!onGround) return null;
+    if (!vaFlinchMag()) return ['vecht', verder('vecht'), 'vecht'];
+    if (vaKlap || N.set !== 'flinch') return ['flinch', 0, 'flinch', true];
+    return ['flinch', Math.min(N.t + dt, D.flinch.b[FLINCH.krimp - 1].t + 0.16), 'flinch', true];
+  }
   if (onGround && !vaLoop && (N.set === 'lucht' || N.set === 'val')) return ['land', 0, 'land'];
   if (onGround && !vaLoop && N.set === 'land' && N.t < D.land.eind) return ['land', N.t + dt, 'land'];
   const jf = jumpFrame();
@@ -31553,6 +31562,8 @@ function vaKies(dt){
   if (vsDrinkT > 0) return ['slok', vsDrinkT, 'slok'];
   if (N.set === 'slok') return ['slokneer', 0, 'slokneer'];
   // de weg terug naar de vechthouding: alleen beeld, alles mag hem afbreken
+  // na de klap weer overeind: alleen beeld, dus alles wat hierboven staat, laden of omdraaien naar de flex breekt het af
+  if (N.set === 'flinch' && onGround && N.t + dt < D.flinch.eind && !vsLaad && vaFlex < 0 && vaFlinchMag()) return ['flinch', N.t + dt, 'flinch', true];
   const S = N.set && D[N.set];
   if (S && S.los !== undefined && N.t >= S.los - 0.06 && N.t < S.eind && !N.vast) return [N.set, N.t + dt, N.id];
   if (vsLaad && !vsLaad.ember) return ['laden', vsLaad.t, vsLaad];
@@ -35640,8 +35651,8 @@ function flinchLaad(){
   for (const k in FLINCH.pad) flinchImgs[k] = Array.from({ length: FLINCH.n }, (_, i) => loadQuiet(uniq([AMIR, AMIR_GROOT]).map(d => d + FLINCH.pad[k] + flinchNr(i))));
 }
 function flinchWis(){ flinchT = -1; flinchHurt = 0; flinchWacht = 0; flinchNuF = -1; }
-// welke set hoort bij wat hij nu in zijn handen heeft: 'stok', 'sp', 'ns', of null (geen flinch). De vuurspuwer heeft er nog
-// geen: komt die er, dan geeft dit 'vuur' en levert vaToon het beeld bij flinchNuF. Het schild en het mes zitten op een vaste
+// welke set hoort bij wat hij nu in zijn handen heeft: 'stok', 'sp', 'ns', of null (geen flinch). De vuurspuwer heeft
+// zijn eigen flinch in zijn eigen beelden (set 'flinch' in vuur.json, vaKies). Het schild en het mes zitten op een vaste
 // plek aan zijn lijf en zouden zweven; de oude tenues zonder de skin van Mkuki hebben geen flinch
 function flinchSet(){
   if (vaBeeld || vuurAan() || schildOp() || SCHILD_AAN) return null;
@@ -75629,7 +75640,7 @@ const BAN = {
   w: 461, h: 504, ground: 497,   // canvas van de hoofdsets (run/slag/look); de voeten staan op rij 497
   anker: 231,                     // het midden van het canvas: hier staat hij, zo klapt hij symmetrisch om
   fig: 351,                       // de staande figuur van kruin tot zool, in canvaspixels
-  n:   { run: 14, slag: 33, look: 48, worp: 81, dood: 63,
+  n:   { run: 14, slag: 33, look: 48, worp: 81, dood: 63, flinch: 9,
          hurk_in: 28, hurk_idle: 24, schouder: 16, spot: 70, vault: 68,
          walk: 16, idle: 15, idle_in: 10, schouder_sta: 14,      // het hurkpakket (ambush), de vault en de staande patrouille/idle (sprites_idle.json)
          afzet: 29, zweef: 1, landing: 14, opkijk: 18 },        // de galerijsprong van de chaser (sprites_galerij.json, alleen in bandiet_as)
@@ -76697,9 +76708,31 @@ function banIdleKlaar(s){
 }
 // de set die echt getekend wordt: zijn eigen stand, of de run zolang die set nog niet geladen is. De maat (banGeo,
 // banSetScale) moet van dezelfde set komen, anders tekende hij run-frames op het canvas van walk (te groot of te klein)
-function banTekenSet(s){ return banVar(banVariant(s)).bank[s.state] ? s.state : 'run'; }
+function banTekenSet(s){ return banFlinchF(s) >= 0 ? 'flinch' : banVar(banVariant(s)).bank[s.state] ? s.state : 'run'; }
+// ---- de flinch van de bandiet: ineenkrimpen na een treffer (BAN_FLINCH, notities/bandiet.md) ----
+// Alleen beeld: zijn staat, zijn rust en zijn klok veranderen niet, dus het gevecht blijft zoals het was. Het frame volgt uit wat er
+// toch al loopt: `flash` (0,3 s vanaf de treffer) en `rust` (hoelang hij stilstaat), dus ook een gast in Co-op ziet hem vanzelf.
+// Een gewone treffer (BAN_NA_HIT): een korte schok. Blijft hij langer staan (de terugslag, de shove): helemaal dubbel, en pas aan
+// het eind weer overeind. Loopt hij weer, slaat hij of hangt hij in de lucht, dan is het voorbij; een gestunde bandiet houdt zijn eigen stand
+const BAN_FLINCH = {
+  kort: [[0, 0], [0.07, 6], [0.125, 7], [0.175, 8]],             // [seconden na de treffer, frame]
+  lang: [[0, 0], [0.045, 1], [0.09, 2], [0.24, 3]],              // het dubbelklappen, en dan blijven hangen
+  op: [[0.3, 4], [0.24, 5], [0.18, 6], [0.12, 7], [0.06, 8]]     // het overeind komen: [zoveel rust over, frame]
+};
+function banFlinchF(s){
+  if (s.state !== 'run' || !(s.rust > 0) || s.rustEigen || s.air > 0 || s.stokStun > 0 || s.dropping || s.valX1 != null || s.hang || !(s.hp > 0)) return -1;
+  const lang = s.traag > 0;
+  if (!lang && !(s.flash > 0)) return -1;
+  const bank = banVar(banVariant(s)).bank.flinch;
+  if (!bank || !imgReady(bank[0])) return -1;
+  const t = Math.max(0, 0.3 - (s.flash || 0)); let f = 0;
+  for (const [van, nr] of lang ? BAN_FLINCH.lang : BAN_FLINCH.kort) if (t >= van) f = nr;
+  if (lang && t > 0.12) for (const [over, nr] of BAN_FLINCH.op) if (s.rust <= over) f = nr;
+  return f;
+}
 function banFrameImg(s){
-  const bank = banVar(banVariant(s)).bank;
+  const bank = banVar(banVariant(s)).bank, fl = banFlinchF(s);
+  if (fl >= 0) return bank.flinch[fl];
   const set = bank[banTekenSet(s)];
   return set && set[Math.min(s.frame, set.length - 1)];
 }
