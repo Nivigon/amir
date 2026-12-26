@@ -67,7 +67,7 @@ neemt `STAD_24` over zonder de straat links, met `verfhof.markt: true`. Stad 24 
 - **Bibi Shani**: in de verftoren op straat (`shaniKaart` geeft `markt`), met haar riem en het ritueel voor de amuletten.
 - **Jeradi**: wandelt beneden bij de putten (`jerKaart` geeft `vh`, `JER.vh`). Het gif is alleen voor de speer, dus heeft hij hier voor elk wapen
   ook een Sack o' Fangs en een Larger Sack (`MARKT.jer.waar`), van elk een per bezoek. Dat telt niet als je ene koop bij Kivuli.
-- **Kivuli**: in de kelder onder het luik, dat hier open is (`marktBegin`), met zijn mantel, zonder klok (`kiv.markt`, dezelfde stand als bij de tempel van The Raid).
+- **Kivuli**: in de kelder onder het luik, dat hier open is (`marktBegin`), met zijn mantel, zonder klok (`kivKelderStart`, zoals in The Dye Court van Co-op).
 - **Wat meegaat**: goud, upgrades, tassen, amuletten, kalebassen, gif, en ook de spullen van Kivuli, Jeradi en Shani met de vakjes
   en het tegengif (`C.ep.tas0`: `isl`, `slot`, `imm`). Val je, dan begin je het level opnieuw met wat je aan het begin had.
 

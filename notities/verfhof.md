@@ -1,11 +1,17 @@
 # The Dye Court (de Verfhof) van The Dye Yard
 
-**Status (26-12-2026): het testlevel staat er, Stad 24: The Dye Court (`STAD_24`), naar het normbeeld gebouwd.** De Verfhof is het verlengde van The Dye
+**Status (26-12-2026): Stad 24 (`STAD_24`) staat er, en de hof hangt aan The Dye Yard in Co-op (stap 4, wacht op Toms akkoord op de beelden).** De Verfhof is het verlengde van The Dye
 Yard: een binnenplaats met verfputten onder straatniveau, een straat die er als brug overheen loopt, en op die straat de verftoren
 en een tempel. **Het normbeeld en wat er nog bij komt (de savanne, de kelder, aankoppelen aan The Dye Yard) staan in
 `notities/dye-court.md`**, met de maten en de vragen aan Tom.
 
+**Namen in het spel sinds 26-12-2026:** de map is Kofara, the Dye City; de hof is The Dye Yard. Hieronder staan nog de oude namen (The Dye Yard is de straat, The Dye Court de hof).
+
 ## Hoe de code werkt
+
+Dood tijdens de winkelronde, of gereset door de designer: de plekken komen uit `wcP()` (niet uit `WC`, dat is alleen Ishmul), dus je staat
+op straat voor de hof op. De berichten `dsr` en `dsz` sturen de plek ook in Amir mee (`vhNetStand`).
+
 
 Alles staat onder de kop "de Verfhof" in `index.html`: de maten in `VERFHOF` (overgenomen uit `plaatsing.json`, dat bestand leest
 het spel zelf niet), de functies beginnen met `vh`. Een level krijgt de hof met `verfhof: { x, deur }`: `x` is het midden, `deur` is
@@ -63,6 +69,25 @@ Controleren: `node tools/verfhof_test.js` (ruim een minuut), en `foto <map>` era
   schaal en licht). De verf, de lichtbundel en de fakkels bewegen erover. De trapwand komt na Amir (`vhkVoor`). `drawLichtlaag` slaat de
   kelder over: hij heeft zijn eigen licht. 's Nachts is de bundel zwak en blauw.
 - **Camera.** Het beeld staat stil in de hoogte (`VKELDER.kijk`) en er blijft links en rechts een stuk aarde in beeld (`over`).
+
+## De hof aan The Dye Yard (Co-op Survival en het Duel)
+
+- **Het beeld van de straat** (`PVP_LEVEL`, en `MP_COOP_LEVEL` als kopie) is dat van Stad 24: savanne, kuipen, waslijnen, `VHA`-achtergrond en de twee kooien. De
+  huizen, kramen en deuren van het gevecht staan waar ze stonden. In het Duel laden de platen van de hof niet en blijven de kooien dicht.
+- **`verfhof.wand: true`: de hof hangt aan de rechtergrens** (`cliffAt().wall`), met de grens op `VERFHOF.grens` (-3,2 Amir). `vhAnker` rekent `verfhof.x` uit
+  de grens uit, dus op elk scherm klopt de straat. Dicht tekent `vhTeken` alleen de straat. `vhOpenZet(true)` zet de grens aan het eind van de hof.
+- **The Dye Court is de Water Court van deze map.** `wcKaart()` is ook hier waar, `dcKaart()` alleen hier. Bord, grens, Ready bij de stadswacht en teruglopen zijn
+  dezelfde functies (`wcOpen`, `wcKlem`, `wcE`, `wcDicht`); de plekken komen uit `wcP()` (`DC`, in Amir van de hof), de woorden uit `wcT()`.
+  De wacht zegt hier alleen zijn begroeting en "niet klaar" hardop: de andere zinnen noemen Ishmul.
+- **Verkopers.** Duka achter de hofdeur, Bibi Shani altijd in de verftoren (`shaniKaart` 'dye', plek 'huis'), Kivuli (`kivKelderStart`, `kiv.tempel === 'kelder'`)
+  en Jeradi (plek 'dc') in de kelder, ook samen. Ze staan daar stil en zonder klok. Is een van de twee er, dan staat het luik open (`vhkStap`).
+- **Online** heeft elk scherm een andere maat Amir. Zolang de hof open is sturen spelers hun plek in Amir (`vhNetStand`, `vhNetUit`, `vhNetIn`). Een losse speer in
+  de hof kan op een ander scherm een klein stukje verschillen.
+- **De kooien** (`dierkooien` met `vul: true`, `DKOOI.vul`). `dyeSpawn` stuurt dieren even vaak links (de savanne) als rechts (een kooi), uit een knikkerzak. Fasen:
+  dicht, open, leeg, `vul` (deurtje dicht, een nieuw beest uit het donker). Zit het verkeerde beest erin, dan ruilt het in 0,7 s in het donker (`wissel`).
+  Zijn beide kooien bezig, dan wacht het dier in `pvp.coop.kooiRij`; het telt al mee (`mpcLevend`). De host kiest; `rkooi` en `rvul` vertellen het de gasten.
+- **De verfkuipen** komen uit `bron/scripts/kuipen.py`: de verf ligt binnen de opening van het bekken, een stuk onder de rand (Tom, 26-12-2026).
+- **Testen:** `node tools/mptest.js --dc --spelers 2 --kaart dye --deel kooien` (of `hof`).
 
 ## De opdracht van Tom
 

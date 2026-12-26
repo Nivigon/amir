@@ -1,8 +1,8 @@
 # The Dye Court: het normbeeld en wat er nog bij komt (26-12-2026)
 
-**Status: stap 1 en 2 zijn gebouwd** (de hof met luifel, deuren, volk en achtergrond; links de straat van The Dye Yard tot in de savanne), zie `notities/verfhof.md`. Dit is
+**Status: stap 1 tot en met 4 zijn gebouwd; stap 4 (The Dye Yard koppelen) gaat pas live na Toms akkoord op de beelden** (de hof met luifel, deuren, volk en achtergrond; links de straat van The Dye Yard tot in de savanne), zie `notities/verfhof.md`. Dit is
 alles wat daarna met Tom is ontworpen: de aansluiting op The Dye Yard, de nieuwe achtergrond, de luifel en de kelder.
-De naam in het spel wordt **The Dye Court** (Tom, 25-12-2026). In de code en de mappen blijft het `verfhof`.
+**Namen in het spel (Tom, 26-12-2026):** de map heet **Kofara, the Dye City**, de hof met de handelaren **The Dye Yard**. In deze notities heten ze nog zoals eerst: The Dye Yard is de straat (nu Kofara) en The Dye Court de hof (nu The Dye Yard). In de code en de mappen blijft het `verfhof`.
 
 ## De norm: zo moet het eruitzien
 
@@ -48,7 +48,7 @@ Zo werk je ermee:
 
 - De hof zit aan The Dye Yard vast **zoals de Water Court aan Ishmul**: achter de rechtergrens, en je ziet hem pas als die opengaat.
   The Dye Yard behoudt zijn eigen opbouw. Iets aan dat level zelf veranderen mag, maar dat is een keuze van Tom.
-- De stad is **middelgroot**: geen megastad als Ishmul, niet zo klein als het dorp van Ndarakwe. Ze krijgt nog een eigen naam.
+- De stad is **middelgroot**: geen megastad als Ishmul, niet zo klein als het dorp van Ndarakwe. Ze heet Kofara.
 - **Het paleis moet weg** uit de achtergrond, dat is van Ishmul. De achtergrond rustiger en diverser: niet een vlak bruin met steeds
   hetzelfde huis, wel luikjes, luifels en andere kozijnen die er al zijn.
 - **Links is natuur**: de rand van de stad waar je binnenkomt, zoals bij Ishmul, en daar komen de beesten vandaan. Geen stadshuizen daar.
@@ -139,6 +139,16 @@ Elke stap is los te testen, en het live level komt als laatste.
 4. Pas na Toms akkoord: The Dye Yard koppelen met de grens en de kooien.
 
 Bij het inbouwen: `python3 tools/gen-klein.py` en `python3 tools/gen-offline-manifest.py`, `tools/verfhof_test.js` uitbreiden.
+
+## Ideeën van Tom (26-12-2026)
+
+- **Eigen muziek (nog te maken).** The Dye Court krijgt een eigen muziekje, met net zo'n eigen moment als de scène met het amulet bij Bibi Shani. Nu speelt er de
+  muziek van de Water Court (`wcMuz`); die is dus tijdelijk en moet vervangen worden.
+- **Eigen stemmen voor de wachters (nog te maken).** De zinnen van nu noemen Ishmul of de Water Court, daarom zijn er hier een paar alleen tekst (`wcStem`).
+- **Een eigen wachter.** Gebouwd is de kleur: Tom koos nummer 6 uit acht (`proef/dye_court/wacht_kleuren.jpg` en `wacht_kleuren_2.jpg`),
+  indigo met meekraprood. `tools/wacht_kofara.py` maakt hem uit de beelden van Ishmul in `karakters/stadswacht_kofara/`; het spel kiest op
+  `level.verfhof` (`wachtStadVan`). Nieuwe beelden van de wacht van Ishmul: dat script opnieuw draaien. Een eigen personage kan later nog.
+- **De naam van de stad** is gekozen: Kofara, naar Kofar Mata, de oude verfputten in Kano.
 
 ## Vragen aan Tom
 

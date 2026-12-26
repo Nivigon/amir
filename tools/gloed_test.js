@@ -3,8 +3,9 @@
 //
 //   node tools/gloed_test.js                  alles
 //   node tools/gloed_test.js markt [map]      alleen een deel: menu, levels, markt of mee, met schermbeelden in [map]
+//   node tools/gloed_test.js levels:1-4 of markt:stok   een stuk daarvan, om naast elkaar te draaien
 const fs = require('fs'), path = require('path'), http = require('http'), { chromium } = require('playwright');
-const ROOT = path.resolve(__dirname, '..'), deel = process.argv[2] || 'alles', map = process.argv[3];
+const ROOT = path.resolve(__dirname, '..'), [deel, stuk] = (process.argv[2] || 'alles').split(':'), map = process.argv[3];
 if (map) fs.mkdirSync(map, { recursive: true });
 const T = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.mp3': 'audio/mpeg' };
 let mis = 0;
@@ -38,7 +39,8 @@ const zeg = (ok, naam, uit) => { if (!ok) mis++; console.log((ok ? 'OK    ' : 'F
     await p.evaluate(() => { window.koop = k => mpcWinkelKoop(MPC_WINKEL.find(q => q.k === k)); });
   }
   if (deel === 'alles' || deel === 'levels'){
-    for (let i = 0; i < 10; i++){
+    const [van, tot] = (stuk || '1-10').split('-').map(Number);
+    for (let i = van - 1; i < tot; i++){
       await start(i, ['speer', 'stok', 'vuur'][i % 3]); await foto('level' + (i + 1));
       const r = await p.evaluate(() => ({ naam: level.name, stok: stokAan(), vuur: !!pvp.vuur, hl: (level.hinderlagen || []).length, fase: pvp.coop.fase }));
       zeg(r.fase === 'ep' && r.stok === (i % 3 > 0) && r.vuur === (i % 3 === 2), 'start ' + r.naam, r);
@@ -59,7 +61,7 @@ const zeg = (ok, naam, uit) => { if (!ok) mis++; console.log((ok ? 'OK    ' : 'F
     }
   }
   const naarMarkt = async (i, w) => { await start(i, w); await p.evaluate(() => { pvp.coop.goud = 900; mpEpVolgende(); }); await markt(); };
-  if (deel === 'alles' || deel === 'markt') for (const w of ['speer', 'stok', 'vuur']){
+  if (deel === 'alles' || deel === 'markt') for (const w of stuk ? [stuk] : ['speer', 'stok', 'vuur']){
     const i = { speer: 0, stok: 4, vuur: 7 }[w];
     await naarMarkt(i, w); await foto('markt_' + w + '_binnen');
     zeg(await p.evaluate(i => pvp.coop.ep.i === i && pvp.coop.fase === 'winkel' && pvp.coop.goud === 900 && mpcLevend().n === 0, i), w + ': op het marktplein, met je goud en zonder vijanden');
@@ -97,7 +99,7 @@ const zeg = (ok, naam, uit) => { if (!ok) mis++; console.log((ok ? 'OK    ' : 'F
     await p.evaluate(() => { world = vhX(VKELDER.luik); ph = vhGrond(world); }); await wacht(400); await foto('markt_' + w + '_luik');
     await p.keyboard.press('e'); await wacht(1500); await foto('markt_' + w + '_kelder');
     zeg(await p.evaluate(() => vhkNu(world)), w + ': het luik gaat open naar de kelder');
-    await p.evaluate(() => { world = kiv.x + 110; }); await wacht(500); await p.keyboard.press('e'); await wacht(1000); await foto('markt_' + w + '_kivuli');
+    await p.evaluate(() => { world = kiv.x + 110; }); await p.waitForFunction(() => kivKanPraat() && kiv.fase === 'rust', null, { timeout: 20000 }); await p.keyboard.press('e'); await p.waitForFunction(() => kivMantel(), null, { timeout: 15000 }).catch(() => {}); await wacht(400); await foto('markt_' + w + '_kivuli');
     const kv = await p.evaluate(() => ({ ui: kivMantel(), slots: kiv.slots }));
     zeg(kv.ui && kv.slots.filter(Boolean).length > 1, w + ': Kivuli doet zijn mantel open', kv.slots);
     const kk = await p.evaluate(() => { const k = kiv.slots.find(s => s && s !== 'kalebas' && !/^ward/.test(s)); const n = islotAantal(k); koop(k); return [k, n, islotAantal(k)]; });
