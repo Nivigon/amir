@@ -26,7 +26,7 @@ ZACHT = 1.6            # sigma van de vervaging: hoe breed de rand uitloopt (ron
 DREMPEL = (28, 55)     # lokale randhelderheid: daaronder geen rand erbij, daarboven de volle rand
 # de sets met een zwakke rand (gemeten: gemiddelde luma van de buitenste pixelrij boven de 38); slag, blok, draaislag,
 # draaiterug, springen, staan en bukken hebben hem al
-STANDAARD = ['rennen', 'idle', 'idle_draai', 'idle_in', 'laag', 'slag2', 'grondklap', 'sluipen', 'stapslag']
+STANDAARD = ['rennen', 'idle', 'idle_draai', 'idle_in', 'laag', 'slag2', 'grondklap', 'sluipen', 'stapslag', 'flinch']
 ROOT = os.path.join(os.path.dirname(__file__), '..')
 
 

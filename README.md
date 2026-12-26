@@ -462,6 +462,8 @@ De lijst heeft per bestand een korte hash van de inhoud, en de versie verandert 
 
 Sprint Amir, dan schopt elke pas een klein wolkje stof op (in de winter sneeuwstof). Binnen en op een houten vloer niet, op de straat van de stad minder. In de sandbox staat het onder Speer en spullen, bij **Loopstof**: alleen in de sprint, ook bij gewoon lopen, of uit, en met **Wolkjes** hoe groot.
 
+Krijg je op de grond een klap, dan krimpt Amir ineen: hand op zijn buik, hoofd omlaag, en weer overeind, met de speer en met elke stok. Je bent er niet trager door: zodra je weer kunt lopen, slaan, rollen, springen of blokken breekt het overeind komen meteen af. In de sandbox laat **Flinch** het zien.
+
 Zijn je levens op, dan valt Amir neer: hij grijpt naar zijn zij, zakt door zijn knieen en glijdt neer op zijn zij, met de speer als Mkuki en met de stokken als de stokken-Amir, in je eigen outfit. Pas als hij ligt komt het scherm dat je dood bent. Stort je in een ravijn, dan komt dat scherm meteen. In de sandbox, naast **Speel dood**, laten **Fall: Mkuki** en **Fall: sticks** de val zien, waarna hij weer opstaat.
 
 ### De shove

@@ -16,7 +16,7 @@ from PIL import Image, ImageDraw
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BRON = 'karakters/amir'
 OVER = ('bron', 'amulet', 'mkuki_spel', 'tau', 'tau1_spel', 'mikrig', 'trap')
-SJAAL = (BRON + '/aanval/shove', BRON + '/idle/flex')
+SJAAL = (BRON + '/aanval/shove', BRON + '/idle/flex', BRON + '/flinch')
 
 
 def mappen():
@@ -45,7 +45,7 @@ def meet(pad, sjaal=False):
             return None
         d = np.hypot(rx - doek[0], ry - doek[1])
         n = np.argsort(d)[:max(10, len(d) // 3)]    # de sjaal, niet de wimpel aan de speer (die is verder weg)
-        k = 0.45 if 'shove' in pad else 0.2           # in de duw buigt hij voorover: verder naar zijn middel
+        k = 0.45 if 'shove' in pad or 'flinch' in pad else 0.2           # in de duw buigt hij voorover: verder naar zijn middel
         p = np.array([rx[n].mean(), ry[n].mean()]) * (1 - k) + doek * k
         return [round(p[0] / w, 3), round(p[1] / h, 3)]
     if broek.sum() < lijf * 0.04:                   # geen broek te vinden (een donkere): alleen de vacht

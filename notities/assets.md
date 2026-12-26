@@ -81,6 +81,7 @@ Welk script draai je na welke wijziging:
 - **Rotsdecor** (`design/rotsdecor/`, losse rotsstukken uit de platen in `bron/`) → `tools/rotsdecor_knip.py`, daarna `gen-offline-manifest.py`
 - **Stadsvoorgrond** (`design/stad/voorgrond/`, geknipt uit `design/stad/voetdecor.png`) → `tools/stad_voorgrond.py`, daarna `gen-offline-manifest.py`
 - **De val van Mkuki** (`karakters/amir/mkuki_spel/beweging/neer/`) → `tools/neer_zones.py` (de zonekaarten, ook in `klein/`), daarna `gen-offline-manifest.py`; nakijken met `tools/outfittest.js --frames mkuki_spel/beweging/neer/neer_45.png`
+- **De flinch van Amir** (`karakters/amir/flinch/bron/`) → `tools/flinch_bak.py`, dan de stokken, het amulet en de vacht (de hele rij commando's: `notities/flinch.md`), daarna `gen-offline-manifest.py`
 - **Zonekaarten van Mkuki** (na `tools/mkuki_spel_zones.py` of `tools/neer_zones.py`, die de huid weer weghalen) → `tools/mkuki_huid_zone.py` (de huid als zevende zone, magenta, voor de huidtinten `HUID`), daarna `gen-offline-manifest.py`
 - **De idle van Mkuki met speer** (`karakters/amir/mkuki_spel/idle/idle_sp/`, na een nieuwe bak) → `tools/mkuki_idle_voet.py` (de voorste voet heel, ook `klein/` en de zonekaarten), daarna `gen-offline-manifest.py`
 - **Frames van Amir** die een stokspeler kan tonen (de stokken, de lage zwaai, `beweging/`, `idle/`): daarna `node tools/vacht_bak.js` (de maskers voor de outfits van de stoktribe in `karakters/amir_vacht/`), dan `gen-offline-manifest.py`
