@@ -1630,6 +1630,18 @@
     padding:14px 18px;border:2px solid rgba(242,232,213,.22);border-radius:3px;background:rgba(0,0,0,.3)}
   #pzcfg.on{display:flex}
   #pzcfg #pzonst.on{border-color:var(--sun);color:var(--sun)}
+  /* de designer in Co-op (DSV): een eigen vak, dicht tot je op Designer drukt */
+  #pzds{display:none;flex-direction:column;align-items:center;gap:10px;margin:2px 0;padding:14px 18px;border:2px solid rgba(242,232,213,.22);border-radius:3px;background:rgba(0,0,0,.3)}
+  #pzds.on{display:flex}
+  #pause #pzds button{min-width:0;padding:5px 12px;font-size:14px}
+  #pzds button.on{border-color:var(--sun);color:var(--sun)}
+  #pzds .hint{font-size:13px;color:rgba(242,232,213,.6);max-width:380px;text-align:center;line-height:1.35}
+  #pzdsspelers{display:grid;grid-template-columns:auto auto auto;align-items:center;gap:8px 16px;text-align:left}
+  #pzdsspelers b{font-weight:700;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #pzdsspelers i{font-style:normal;font-size:13px;color:rgba(242,232,213,.65)}
+  #pzdsspelers i.dood{color:#e07a5f}
+  #pzds #pzdseind{border-color:#a8483a;color:#f0a08e}
+  #pzds #pzdseind.zeker{background:#a8483a;color:#fff}
   #pzcfg .field{gap:12px}
   #pzvol{display:grid;grid-template-columns:auto auto auto;align-items:center;gap:8px 12px;text-align:left}   /* Volume, Music, Sounds (VOLUME): de drie recht onder elkaar */
   #pzvol label{color:rgba(242,232,213,.65)}
@@ -2897,6 +2909,13 @@
         <span class="hint">proef: lange steek met slide, dichtbij een duw; afstellen met Guard: tune rechtsonder</span>
       </div>
       <div class="row">
+        <label>Caracal</label>
+        <button data-spawn="caracal">Loose</button>
+        <button data-spawn="caracal_paal">Chained to the post</button>
+        <button data-spawn="caracal_wacht">With his guard</button>
+        <span class="hint">proef: sluipt, dreigt laag en springt; afstellen met Caracal: tune rechtsonder</span>
+      </div>
+      <div class="row">
         <label>Jasusi (spy)</label>
         <button data-spawn="jasusi">Spy</button>
         <button data-spawn="jasusi_goed">Disguised</button>
@@ -4125,8 +4144,14 @@
     <button id="pztalents">Talents</button>
     <button id="pzkeuze">Choose talents</button>
     <button id="pzduo">Set up the arena</button>
-    <button id="pzdsonst" class="alleenDesigner">Immortal (only you): off</button>
-    <button id="pzdspoort" class="alleenDesigner">Gate and chief's house: can fall</button>
+    <button id="pzdsbtn" class="alleenDesigner">Designer</button>
+    <div id="pzds" class="alleenDesigner">
+      <button id="pzdsonst">Immortal (only you): off</button>
+      <button id="pzdspoort">Gate and chief's house: can fall</button>
+      <div id="pzdsspelers"></div>
+      <span class="hint">Reset puts a player back on their feet next to you, with full lives and everything they carry.</span>
+      <button id="pzdseind">End the game for everyone</button>
+    </div>
     <button id="pzcfgbtn">Settings</button>
     <div id="pzcfg">
       <div id="pzvol">
@@ -4591,6 +4616,9 @@ const TAAL_NL = {
   // het pauzemenu, het eindscherm en het laadscherm
   'Paused': 'Pauze', 'Resume': 'Verder', 'Talents': 'Talenten', 'Choose talents': 'Talenten kiezen', 'Set up the arena': 'Arena instellen', 'Choose your weapon': 'Kies je wapen',
   'Whip man: which version': 'Zweepman: welke versie', 'Immortal: on': 'Onsterfelijk: aan', 'Immortal: off': 'Onsterfelijk: uit',
+  'Leave the game (you can rejoin)': 'Potje verlaten (je kunt terug)',
+  'End the game for everyone': 'Potje beëindigen voor iedereen', 'Click again to end it for everyone': 'Klik nog een keer om voor iedereen te stoppen',
+  'Reset puts a player back on their feet next to you, with full lives and everything they carry.': 'Reset zet een speler weer op de been naast jou, met volle levens en alles wat hij bij zich had.',
   'Immortal (only you): on': 'Onsterfelijk (alleen jij): aan', 'Immortal (only you): off': 'Onsterfelijk (alleen jij): uit',
   "Gate and chief's house: immortal": 'Poort en huis van het hoofd: onsterfelijk', "Gate and chief's house: can fall": 'Poort en huis van het hoofd: kunnen vallen',
   'Game speed': 'Tempo van het spel', "Amir's walking speed": 'Looptempo van Amir', 'Size of the picture': 'Formaat van het beeld',
@@ -11469,7 +11497,37 @@ const STAD_24 = {
   cliffs: [ {x: -17750, verf: -23.48, s: 1.6, voor: 2.2} ], ends: [],
   tips: [ { x: -3300, t: 'The Dye Court. Press down at the post to take the stairs, press down twice on the bridge to drop into the court. The awning in the court throws you back up to the street. Behind the hatch in the court lies the cellar' } ]
 };
-const STAD_LEVELS = [STAD_1, STAD_2, STAD_3, STAD_4, STAD_5, STAD_6, STAD_7, STAD_8, STAD_9, STAD_10, STAD_11, STAD_12, STAD_14, STAD_15, STAD_16, STAD_17, STAD_18, STAD_19, STAD_20, STAD_21, STAD_22, STAD_23, STAD_24];
+// Stad 25: The Rooftop Hunter (op verzoek van Tom, regel 3, 26-12-2026), zelf ontworpen: een vlakke straat van Ishmul overdag, om de
+// caracal (CAR, notities/caracal.md) te leren kennen. Drie stukken met ruimte ertussen: een caracal aan de paal voor een blinde muur
+// (hoe ver reikt de ketting), een stadswacht met zijn caracal op patrouille (hij laat hem los en trekt zijn speer, WV), en een losse
+// caracal op de galerij van het grote huis, die naar beneden springt. Rechtsonder Caracal: tune.
+const STAD_25 = {
+  name: 'Stad 25: The Rooftop Hunter',
+  lagen: 'stad_dag', tint: 'wit',
+  view: 0.8, hpBalk: true, zicht: true, camera: true, rand: true, dakRand: true, speerInHand: true, slangEenKlap: true, hyOmkeer: true, carTune: true,
+  stad: {
+    paleis: -4600, seed: 25, onder: true, gordijnen: true, verteRamen: true,
+    lucht: { wolken: true, vogels: 'wit', gloed: true },
+    gevels: [ {x: -700, hoog: 2}, {x: -1900, hoog: 1, f: 1}, {x: -3000, hoog: 3}, {x: -4300, hoog: 2, f: 1}, {x: -5300, hoog: 1},
+              {x: -6700, hoog: 2}, {x: -7450, hoog: 3, f: 1}, {x: -8800, hoog: 2} ],
+    galerijen: [ {van: 5, tot: 6, h: 401} ],
+    kramen: [ {x: -1150, soort: 'doek'}, {x: -8250, soort: 'riet', f: 1} ],
+    voet: [ {x: -450, stuk: 'kruik'}, {x: -2500, stuk: 'zandhoop'}, {x: -3500, stuk: 'stenen'}, {x: -4800, stuk: 'stro'}, {x: -5900, stuk: 'kruik', f: 1}, {x: -9100, stuk: 'zandhoop', f: 1} ],
+    volk: [ {x: -1180, k: 'dorpelinge', kleur: 'rood', f: 1} ]
+  },
+  spawns: [ {x: -2200, k: 'caracal', aan: 'paal'},
+            {x: -4600, k: 'caracal', aan: 'wacht'},
+            {x: -6950, k: 'caracal', dak: 401} ],
+  rocks: [], gaps: [], ledges: [], village: [], npcs: [], water: [], thickets: [], props: [],
+  voorgrond: false,
+  hppotions: [ {x: -3250, y: null}, {x: -6050, y: null} ],
+  cliffs: [ {x: -10000} ],
+  ends: [ {x: -9400} ],
+  tips: [ { x: -60, t: 'Test level: the caracal. He is chained to the post: watch how far the chain lets him come' },
+          { x: -3100, t: 'A city guard walks his caracal here. When they see you he holds him back, then lets go. The cat growls low before he leaps: step back or duck, then strike while he pants' },
+          { x: -5700, t: 'Look up: one is waiting on the gallery' } ]
+};
+const STAD_LEVELS = [STAD_1, STAD_2, STAD_3, STAD_4, STAD_5, STAD_6, STAD_7, STAD_8, STAD_9, STAD_10, STAD_11, STAD_12, STAD_14, STAD_15, STAD_16, STAD_17, STAD_18, STAD_19, STAD_20, STAD_21, STAD_22, STAD_23, STAD_24, STAD_25];
 // Test 110 (op verzoek, 14-12-2026): de kar breekt de grondklap (KV.klap). Ishmul zoals Stad 20, de grote kar staat al op
 // de brug (karavaan.staat) en Amir begint links ervan, achter de rug van de escort: ze kijken naar rechts, dus hij kan er
 // ongezien met een grondklap in. Aan zijn kant (achter de kar) een schutter en een elite, naast de bak een bandiet, voor
@@ -28206,7 +28264,7 @@ let reviveDoodT = 0;
 function reviveOnderweg(p){ return zhLijst.some(z => z.voor === p && !z.op) || bnBezig(p); }
 function reviveZelfKan(){ return zhCarry > 0 || bnCarry > 0 || reviveOnderweg(pvp.mij); }
 function reviveZelfStap(dt){
-  if (!pvp || !pvp.coop || !dead){ reviveDoodT = 0; return; }
+  if (!pvp || !pvp.coop || !dead || pvp.coop.inWinkel){ reviveDoodT = 0; return; }   // in de winkel sta je gratis op (mpcWinkelOpStap)
   reviveDoodT += dt;
   if (reviveOnderweg(pvp.mij) || reviveDoodT < ZH.soloWacht) return;
   if (zhCarry > 0){
@@ -68463,6 +68521,7 @@ function warmBouw(){
   if (heeft('schildman') || level.duoArena) warmDing(schbBank);
   if (heeft('zweepman')) warmDing(zwmBank);
   if (heeft('reina')) warmDing(reinaBank);
+  if (heeft('caracal')){ warmDing(carBank); warmDing(kwBank); if (spawns.some(sp => sp.aan === 'wacht')) warmDing(wvBank); }
   if (heeft('jasusi') || (level.raid && level.raid.length)) warmDing(jasBank);
   // het decor met eigen animaties of grote platen: het skelet, het speerteken, de fakkel, de deur en het takelwiel
   if (level.skeletten && level.skeletten.length){
@@ -68689,7 +68748,7 @@ function restart(){
   }
   camY = 0; camFloor = 0;
   drawLives(); deadEl.classList.remove('on');
-  snakes.length = 0; scorps.length = 0; panthers.length = 0; hyenas.length = 0; kooimannen.length = 0; vogels.length = 0; bandieten.length = 0; banDolken.length = 0; banVonken.length = 0; kruisbogen.length = 0; krbPijlen.length = 0; schildmannen.length = 0; zweepmannen.length = 0; jasusis.length = 0; wvLijst.length = 0; jasLachGehad.clear(); jasZegMap.clear(); jasStemOud.clear(); reinieren.length = 0; rei2Greep = null; reinaBang = null; reinaWolk = null; reinaBeving = null; reinaRing = null; ticketReset(); brutus = null; if (level && level.brutus && !sandbox) bruStart(); murg = null; murKevers.length = 0; murRook.length = 0; if (level && level.murg && !sandbox) murStart(); exeHerhaalNodig = false; exeHerhaalT = 0; golfReset(); kovuReset(); arena = null; camEase = null; camReset(); spawnTimer = 0.6;
+  snakes.length = 0; scorps.length = 0; panthers.length = 0; hyenas.length = 0; kooimannen.length = 0; vogels.length = 0; bandieten.length = 0; banDolken.length = 0; banVonken.length = 0; kruisbogen.length = 0; krbPijlen.length = 0; schildmannen.length = 0; zweepmannen.length = 0; jasusis.length = 0; wvLijst.length = 0; carLeeg(); jasLachGehad.clear(); jasZegMap.clear(); jasStemOud.clear(); reinieren.length = 0; rei2Greep = null; reinaBang = null; reinaWolk = null; reinaBeving = null; reinaRing = null; ticketReset(); brutus = null; if (level && level.brutus && !sandbox) bruStart(); murg = null; murKevers.length = 0; murRook.length = 0; if (level && level.murg && !sandbox) murStart(); exeHerhaalNodig = false; exeHerhaalT = 0; golfReset(); kovuReset(); arena = null; camEase = null; camReset(); spawnTimer = 0.6;
   if (sbArena){ sbArenaVeld(); sbArenaReset(); }   // de arena-modus van de sandbox: eerst het veld (de wanden, de camera vast in het midden, Amir midden op de vloer), dan de klok en de afteller
   if (level && level.bandArena && !sandbox) bandArenaStart();   // de bandiet-arena: de garde van de valse koning
   duo = null;
@@ -70316,6 +70375,10 @@ function updateSnakes(dt, plats, halfWNow, cliff){
       if (sp.kind === 'wachtv'){                      // de vechtende stadswacht (WV)
         const mx = plek(sp.x), m = makeWachtv(mx, mx > world ? 1 : -1);
         m.base = terrainH(mx); if (sp.vrij) m.vrij = true; zichtZet(m, sp); wvLijst.push(m); continue;
+      }
+      if (sp.kind === 'caracal'){                     // de caracal: aan de paal, met zijn stadswacht, of los (ook op een galerij, dak)
+        const dak = sp.dak ? stadDakPlek(sp.x, sp.dak) : null, mx = dak ? dak.x : sp.aan ? sp.x : plek(sp.x);
+        carSpawn(sp.aan, mx, mx > world ? 1 : -1, dak ? dak.h : terrainH(mx), sp); continue;
       }
       if (sp.kind === 'jasusi'){                      // Jasusi, de spion; goed: vermomd tot je dichtbij komt
         let mx = (sp.boven || sp.dak) ? sp.x : plek(sp.x);
@@ -82746,6 +82809,7 @@ function wvLaad(){
   for (const k in WV.sets) wvBank[k] = Array.from({ length: WV.sets[k] }, (_, i) => loadQuiet([WV.dir + k + '/' + k + '_' + pad2(i) + '.png']));
   wvSnd = { zwiep: banStemmen('sounds/bijl_zwaai.mp3', 2), hout: banStemmen('sounds/houtraak.mp3', 2), raak: banStemmen('sounds/brutus_speerraak.mp3', 2), slip: banStemmen('sounds/murc_slip.mp3', 2) };
 }
+const WV_GROEI = { duur: 0.1, k: 0.0297, y: 3.5 };   // wie net zijn speer trok (CAR) is in dat beeld 3% groter getekend: vloeit over
 function wvLaadLevel(lv){ if (lv && (lv.spawns || []).some(s => s.kind === 'wachtv')) wvLaad(); }
 function wvScale(){ return CHAR_H * nowScale() * WV.tall / WV.fig; }
 function wvGeluid(k, vol){ if (wantSound && wvSnd) banStemSpeel(wvSnd[k], vol); }
@@ -82782,7 +82846,7 @@ function updateWachtvs(dt, plats, cliff){
 }
 function updateWachtv(s, dt, plats, cliff){
   s.t += dt;
-  if (s.inv > 0) s.inv -= dt; if (s.flash > 0) s.flash -= dt * 2; if (s.xf > 0) s.xf -= dt;
+  if (s.inv > 0) s.inv -= dt; if (s.flash > 0) s.flash -= dt * 2; if (s.xf > 0) s.xf -= dt; if (s.groei > 0) s.groei -= dt;
   if (s.state === 'dood'){                     // nog geen eigen sterfanimatie: hij zakt achterover weg en vervaagt
     if (s.ligT === 0) puffWorld(s.x, 10, 0, 1, s.base || 0);
     s.ligT += dt; s.alpha = 1 - Math.max(0, s.ligT - 0.2) / WV.vervaag; if (s.alpha <= 0) s.state = 'weg';
@@ -82863,6 +82927,7 @@ function wvTeken(s, bodyX, voeten, gs, alpha){
   if (s.state === 'dood'){ const p = Math.min(1, s.ligT / 0.7), h = 130 * gs; ctx.translate(h, 0); ctx.rotate(p * p * 0.3); ctx.translate(-h, 0); }
   else if (s.state === 'idle') ctx.scale(1, 1 + 0.009 * Math.sin(s.t * 3));                 // hij ademt in zijn vechthouding
   else if (s.open) ctx.scale(1, 1 + 0.014 * Math.sin(s.t * 9));                             // open: hij hijgt (regel 19)
+  if (s.groei > 0){ const q = s.groei / WV_GROEI.duur; ctx.translate(0, WV_GROEI.y * gs * q); ctx.scale(1 + WV_GROEI.k * q, 1 + WV_GROEI.k * q); }
   const teken = i => ctx.drawImage(i, -WV.ax * gs, -WV.grond * gs, WV.w * gs, WV.h * gs);
   teken(s.flash > 0 ? whiteCopy(img, s.flash * 4) : img);
   const oud = s.xf > 0 && s.oud && wvBank[s.oud[0]][s.oud[1]];
@@ -82894,6 +82959,601 @@ function wvPaneelStap(){
     vak.append(terug); wvPaneel.append(kop, vak); document.body.append(wvPaneel);
   }
   const d = aan ? '' : 'none'; if (wvPaneel.style.display !== d) wvPaneel.style.display = d;
+}
+// ---- de caracal (Dakjager) en zijn stadswacht (Stad 25, notities/caracal.md) ----
+// Een proef (Tom, 26-12-2026). Drie soorten: aan de paal (`aan: 'paal'`, de ketting bepaalt hoe ver hij komt), met een stadswacht
+// (`aan: 'wacht'`: patrouille, ze zien je, vasthouden, loslaten, en de wacht wordt met `trek` de vechtende wacht WV) en los
+// (ook op een galerij, `dak`: hij springt alleen omlaag). Het gevecht: sluipen, laag dreigen (de waarschuwing), springen. Bij
+// de afzet liggen richting en afstand vast. Mist hij, dan is hij even open en hijgt hij in slow motion (regel 19).
+// De beelden en de getallen per beeld komen uit caracal.json en ketting.json (CAR_DATA, KW_DATA). Alles rekent in wacht-px, dezelfde
+// maat als WV (wvScale); de kat gaat daar nog maal CAR.k. x is het midden van zijn lijf, niet de oorsprong van het beeld:
+// carOx geeft de oorsprong. De ketting is een touwtje (CAR.tw), gerekend in de eenheden van de bekijker, en rekt nooit uit
+// (carKlem trekt de kat terug tot hij past).
+const CAR = {
+  dir: 'enemies/caracal/', kwDir: 'karakters/stadswacht/ketting/', paal: 'design/stad/kettingpaal/paal.png',
+  k: 0.9517, mid: 440, kwMid: 433.4,             // schaal van de kat; het midden van zijn lijf en dat van de wacht, vanaf de oorsprong
+  loopPx: 212, snelPx: 304, sluipPx: 123,        // wacht-px per seconde: rustig, het inhalen van de patrouille, sluipen. Het beeld volgt de weg, dus niemand glijdt
+  lijn: 362, paalLijn: 292, los: 121,            // de lengte van de ketting: aan de wacht, aan de paal, een los eindje
+  voor: 247.6,                                   // zo ver (wacht-px) loopt zijn midden voor dat van de wacht
+  paalHoog: 269, paalRing: 107, terug: 124,      // de paal, waar de ketting vastzit, en hoe ver hij achter het strakke punt wacht
+  half: 118,                                     // de halve breedte van zijn lijf (wacht-px)
+  // het opspringen aan de ketting: het deel van `terug` dat nog over is aan het eind van elk beeld. Bij beeld 4 tot en met 6
+  // zit de bol nog aan zijn keel: dan mag het niet onder 0,395 komen, anders rekt de ketting uit
+  rukIn: [1, 0.95, 0.8, 0.6, 0.5, 0.44, 0.4, 0.2, 0.05, 0],
+  rukUit: [[14, 0], [12, 0.02], [10, 0.15], [7, 0.4], [6, 0.45], [5, 0.55], [4, 0.68], [3, 0.82], [2, 0.93], [1, 1], [0, 1]], rukUitMs: 58, uitNaar: 48,
+  // de patrouille (de bekijker): beelden rechtuit en ms per beeld van de wacht, beelden van de kat, en hoeveel ms eerder hij draait
+  patr: { ng: 26, gs: 120, nc: 63, eerder: 1250, vg: 23.31, vc: 17.71, naad: 5.7 },
+  ziet: 4, paalZiet: 3.4, ver: 4.5,              // Amir: hoe ver de wacht, de kat aan de paal en een losse kat je zien
+  paalMarge: 0.5,                                // zoveel Amir voor hij je kan raken springt hij al op
+  zieVast: 250, gromS: 0.35, schrapNa: 250,      // ms verstijfd als hij je ziet, s dreigen voor hij opspringt, ms later zet de wacht zich schrap
+  sprongVan: 5, sprongTot: 13, raakVan: 5, raakTot: 11, sprongRest: 55,   // de beelden waarin hij vliegt en raakt; zo ver (kat-px) staat de landing voor zijn dreighouding
+  raakHoog: 305, raakLaag: 226,                  // het vak van de sprong boven de grond: gebukt ga je eronderdoor
+  bijReik: 1.0, marge: 0.88,                     // wat zijn poten bovenop de sprong halen (Amir), en op welk deel van zijn bereik hij begint
+  draf: 2.8, sluip: 2.2,                         // verder dan dit (Amir) loopt hij, dichterbij sluipt hij
+  dakBereik: 1.35, dakRaak: [3, 10],             // zo dichtbij (Amir) moet je zijn voor hij van de galerij springt; de beelden van de val waarin hij raakt
+  keer: 0.28, vervaag: 0.7, ligt: 1.6, hoogte: 90,
+  tw: 420 / 331,                                 // een eenheid van de bekijker in wacht-px: daar rekent het touwtje in
+  // de schuiven (Caracal: tune), bewaard in de browser
+  zet: { tell: 450, sprong: 0.68, open: 900, rust: 1.1, levens: 2, houd: 1.2 },
+  schuif: [['tell', 'Warning before the leap (ms)', 0, 1500, 50], ['sprong', 'Leap distance (Amir)', 0.3, 2.5, 0.02], ['open', 'Open after a miss (ms)', 100, 2500, 50],
+           ['rust', 'Rest between attacks (s)', 0, 3, 0.1], ['levens', 'Lives', 1, 6, 1], ['houd', 'Guard holds him back (s)', 0, 5, 0.1]],
+  sleutel: 'amir_car_zet'
+};
+const carStandaard = Object.assign({}, CAR.zet);
+try { const o = JSON.parse(localStorage.getItem(CAR.sleutel) || '{}'); for (const k in CAR.zet) if (Number.isFinite(o[k])) CAR.zet[k] = o[k]; } catch (e){}
+const carLijst = [], kwLijst = [], carPalen = [];   // de katten, de wachten met een ketting, en de palen (die blijven staan)
+let CAR_DATA = null, KW_DATA = null, carBezig = false, kwBezig = false, carPatrT = null, carSnd = null;
+const carBank = {}, kwBank = {}, carLos = {};
+function carHaal(dir, json, bank, klaar){
+  laadJsonOpen++;
+  fetch(dir + json).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(m => {
+    for (const k in m.sets) bank[k] = m.sets[k].map((_, i) => loadQuiet([dir + k + '/' + k + '_' + pad2(i) + '.webp']));
+    klaar(m);
+  }).catch(e => { klaar(null); meldFout('caracal', 'caracal: ' + json + ' niet geladen', e); }).finally(() => { laadJsonOpen--; });
+}
+function carLaad(metWacht){
+  laadNodig('car');
+  if (!carLos.paal) carLos.paal = loadQuiet([CAR.paal]);
+  if (!carSnd){                                    // nog geen eigen geluid: de grauw van de panter, hoger afgespeeld
+    carSnd = { grauw: banStemmen('enemies/blackpanther/panter snarl.mp3', 2), raak: banStemmen('sounds/brutus_speerraak.mp3', 2) };
+    for (const a of carSnd.grauw.pool){ a.preservesPitch = false; a.playbackRate = 1.35; }
+  }
+  if (!CAR_DATA && !carBezig){ carBezig = true; carHaal(CAR.dir, 'caracal.json', carBank, m => { CAR_DATA = m; carBezig = false; }); }
+  if (!metWacht) return;
+  laadNodig('kw'); wvLaad();                       // hij wordt de vechtende wacht (WV)
+  if (!carLos.speer) carLos.speer = loadQuiet([CAR.kwDir + 'rugspeer.png']);
+  if (!KW_DATA && !kwBezig){ kwBezig = true; carHaal(CAR.kwDir, 'ketting.json', kwBank, m => { KW_DATA = m; kwBezig = false; }); }
+}
+function carLaadLevel(lv){
+  const sp = ((lv && lv.spawns) || []).filter(s => s && s.kind === 'caracal');
+  if (sp.length) carLaad(sp.some(s => s.aan === 'wacht'));
+}
+function carVrijgeven(nodig){                      // laadVrij: de beelden weg als het volgende level hem niet heeft
+  if (CAR_DATA && !nodig('car')){ for (const k in carBank) delete carBank[k]; CAR_DATA = null; delete carLos.paal; carSnd = null; }
+  if (KW_DATA && !nodig('kw')){ for (const k in kwBank) delete kwBank[k]; KW_DATA = null; delete carLos.speer; }
+}
+function carLeeg(){ carLijst.length = 0; kwLijst.length = 0; carPalen.length = 0; }
+function carGrauw(vol){ if (wantSound && carSnd) banStemSpeel(carSnd.grauw, vol); }
+function carA(){ return CHAR_H * nowScale(); }
+function carEase(t){ t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); }
+function makeCaracal(x, side, aan){
+  carLaad(aan === 'wacht');
+  const hp = Math.round(CAR.zet.levens);
+  return { x, face: -side, aan: aan || null, state: 'rust', set: 'zie', frame: 0, ms: 0, op: 1, t: 0, base: 0, alpha: 1, hp, maxHp: hp, hpBalk: true, cool: 0.4,
+           inv: 0, flash: 0, knock: 0, keerT: 0, open: 0, hitUsed: false, sweptId: -1, ligT: 0, xf: 0, oud: null, touw: null, paalX: x, wakker: false, weg: 0, raakAmir: false };
+}
+// een kat met zijn wacht: x is het midden van hun route
+function makeKetting(x, side){
+  const g = { x, cx: x, face: -1, fase: 'patr', tp: side > 0 ? 6500 : 0, set: 'loop', frame: 0, ms: 0, base: 0, alpha: 1, hp: WV.hp, maxHp: WV.hp, hpBalk: true, t: 0,
+              inv: 0, flash: 0, sweptId: -1, ligT: 0, xf: 0, oud: null, wachtT: 0 };
+  g.kat = makeCaracal(x, side, 'wacht'); g.kat.baas = g;
+  return g;
+}
+// waar een spawn (of een knop van de sandbox) hem neerzet
+function carSpawn(aan, x, side, base, sp){
+  if (aan === 'wacht'){
+    const g = makeKetting(x, side); g.base = g.kat.base = base; if (sp){ zichtZet(g, sp); zichtZet(g.kat, sp); }
+    kwLijst.push(g); carLijst.push(g.kat); return g;
+  }
+  const s = makeCaracal(x, side, aan); s.base = base; if (sp) zichtZet(s, sp);
+  if (aan === 'paal'){ carPalen.push({ x, base }); s.x = x + s.face * (carPaalUit() - CAR.terug) * wvScale(); }
+  carLijst.push(s); return s;
+}
+function carLeeft(s){ return s.state !== 'dood' && s.state !== 'weg'; }
+function kwLeeft(g){ return g.fase !== 'dood' && g.fase !== 'weg'; }
+function carZet(s, set, frame, vloei){             // naar een ander beeld; vloei: zoveel s blijft het vorige beeld nog zien, op zijn eigen plek
+  if (vloei){ s.oud = [s.set, s.frame, s.x, s.face]; s.xf = s.xfMax = vloei; }
+  s.set = set; s.frame = frame; s.ms = 0;
+}
+function carDraai(s, naar){ carZet(s, s.set, s.frame, 0.1); s.face = naar; s.keerT = 0; }
+// een clip op zijn eigen klok (de ms per beeld uit de json); true als hij aan het eind van `tot` is. heen: heen en terug
+function carSpeel(s, D, dt, tempo, van, tot, heen){
+  const F = D.sets[s.set]; if (tot == null) tot = F.length - 1; van = van || 0;
+  if (s.frame < van || s.frame > tot) s.frame = van;
+  s.ms += dt * 1000 * tempo; let eind = false;
+  while (s.ms >= F[s.frame].ms){
+    s.ms -= F[s.frame].ms;
+    if (heen){ if (s.frame >= tot) s.op = -1; else if (s.frame <= van) s.op = 1; s.frame += s.op; }
+    else if (s.frame >= tot){ s.frame = van; eind = true; if (tempo <= 0) break; }
+    else s.frame++;
+  }
+  return eind;
+}
+// een clip een keer: hij blijft op het laatste beeld staan; true als het voorbij is
+function carEens(s, D, dt, tempo, tot){
+  const F = D.sets[s.set]; if (tot == null) tot = F.length - 1;
+  s.ms += dt * 1000 * tempo;
+  while (s.ms >= F[s.frame].ms){ if (s.frame >= tot){ s.ms = F[s.frame].ms; return true; } s.ms -= F[s.frame].ms; s.frame++; }
+  return false;
+}
+// lopen op de weg: per beeld een vaste afstand, dus zijn poten glijden niet. px: wacht-px per seconde, maat: die van de json
+function carLoop(s, set, px, maat, dt, gs, plats, cliff){
+  if (s.set !== set) carZet(s, set, 0, 0.12);
+  if (!carMove(s, s.face * px * gs * dt, plats, cliff)) return false;
+  carSpeel(s, CAR_DATA, dt, px / maat); return true;
+}
+function carMove(s, stap, plats, cliff){
+  const nx = s.x + stap;
+  if (knockBlocked(s, nx, plats, cliff, CAR.half * wvScale(), 80)) return false;
+  s.x = nx; return true;
+}
+function carFr(s){ return CAR_DATA.sets[s.set][s.frame]; }
+function kwFr(g){ return KW_DATA.sets[g.set][g.frame]; }
+function carOx(s, gs){ return s.x + s.face * CAR.mid * CAR.k * gs; }          // de oorsprong van zijn beeld in de wereld (face 1 is rechts, het beeld kijkt naar links)
+function kwOx(g, gs){ return g.x + g.face * CAR.kwMid * gs; }
+function carBol(s, gs){ const b = carFr(s).bol; return [carOx(s, gs) - s.face * b[0] * CAR.k * gs, -b[1] * CAR.k]; }   // [wereld-x, wacht-px boven zijn vloer]
+function kwRing(g, gs){ const r = kwFr(g).ring; return r ? [kwOx(g, gs) - g.face * r[0] * gs, -r[1]] : null; }
+// hoe ver zijn midden van de paal is als de ketting strak staat (wacht-px)
+function carPaalUit(){
+  if (!CAR_DATA) return 205;
+  let y = 0, x = Infinity; for (const f of CAR_DATA.sets.ruk){ y = Math.max(y, -f.bol[1] * CAR.k); x = Math.min(x, f.bol[0]); }
+  return Math.sqrt(CAR.paalLijn ** 2 - (y - CAR.paalRing) ** 2) + (x - CAR.mid) * CAR.k;
+}
+function carPaalReik(gs){ return (carPaalUit() + (CAR.mid - 174) * CAR.k) * gs; }   // en hoe ver zijn klauwen dan komen (wereld-px)
+// het vaste eind van de ketting: [wereld-x, wacht-px hoog, lengte], of null als hij los is
+function carAnker(s, gs){
+  if (s.aan === 'paal') return [s.paalX, CAR.paalRing, CAR.paalLijn];
+  if (s.aan === 'wacht' && KW_DATA){ const r = kwRing(s.baas, gs); if (r) return [r[0], r[1], CAR.lijn]; }
+  return null;
+}
+// de ketting rekt nooit: staat hij te ver, dan trekt zijn ketting hem terug
+function carKlem(s, gs){
+  const a = carAnker(s, gs); if (!a) return;
+  const b = carBol(s, gs), dy = b[1] - a[1], m = Math.sqrt(Math.max(0, a[2] * a[2] - dy * dy)) * gs, d = b[0] - a[0];
+  if (Math.abs(d) > m) s.x -= Math.sign(d) * (Math.abs(d) - m);
+}
+function carZiet(s, ver, A){
+  const dx = playerX() - s.x;
+  if (dead || Math.abs(dx) > ver * A) return false;
+  if (s.flash > 0) return true;
+  return !zichtVoor(s) || vijandZiet(s, zichtBereik(ver * A), s.face, 'mens');
+}
+// ---- het touwtje: schakels op een rij, vast aan de bol en aan het anker (of los). Uit de bekijker (sim), in diens eenheden ----
+function carTouwStap(s, dt, gs){
+  const U = gs * CAR.tw, b = carBol(s, gs), a = carAnker(s, gs), vl = -(s.base || 0) * nowScale() / U;   // y omlaag, de straat op 0
+  const bol = [b[0] / U, vl - b[1] / CAR.tw], eind = a ? [a[0] / U, vl - a[1] / CAR.tw] : null;
+  let T = s.touw;
+  if (s.aan === 'wacht' && !KW_DATA) return;       // zijn wacht is nog niet geladen: dan is er nog geen hand
+  if (!T || Math.abs(T.U - U) > 1e-6 || (a && T.lang !== a[2])){
+    const lang = (a ? a[2] : T ? T.lang : CAR.los), n = Math.max(6, Math.round(lang / CAR.tw / 9)), e = eind || [bol[0] + s.face * -lang * 0.4 / CAR.tw, vl - 4];
+    T = s.touw = { U, lang, L: lang / CAR.tw / n, vast: !!eind, zacht: 0, bol, eind, vloer: vl, p: Array.from({ length: n + 1 }, (_, i) => { const f = i / n, x = bol[0] + (e[0] - bol[0]) * f, y = bol[1] + (e[1] - bol[1]) * f; return [x, y, x, y]; }) };
+  }
+  if (T.vast && !eind){ for (const q of T.p){ q[2] = q[0]; q[3] = q[1]; } T.zacht = 60; }
+  T.vast = !!eind;
+  const n = T.p.length - 1, stappen = Math.max(1, Math.min(6, Math.ceil(dt / 0.008))), h = Math.min(dt, 0.048) / stappen, b0 = T.bol, e0 = T.eind || eind, vloer = vl - 3, p = T.p;
+  for (let k = 1; k <= stappen; k++){
+    const u = k / stappen, bx = b0[0] + (bol[0] - b0[0]) * u, by = b0[1] + (bol[1] - b0[1]) * u, ex = eind ? e0[0] + (eind[0] - e0[0]) * u : 0, ey = eind ? e0[1] + (eind[1] - e0[1]) * u : 0;
+    const cap = T.zacht > 0 ? (T.zacht--, 1.5) : 9, lim = v => Math.max(-cap, Math.min(cap, v));
+    for (const q of p){
+      const vx = lim((q[0] - q[2]) * 0.972), vy = lim((q[1] - q[3]) * 0.985);
+      q[2] = q[0]; q[3] = q[1]; q[0] += vx; q[1] += vy + 1500 * h * h;
+      if (q[1] > vloer){ q[1] = vloer; q[0] = q[2] + (q[0] - q[2]) * 0.4; }
+    }
+    for (let r = 0; r < 40; r++){
+      p[0][0] = bx; p[0][1] = by; if (eind){ p[n][0] = ex; p[n][1] = ey; }
+      for (let i = 0; i < n; i++){
+        const c = p[i], d = p[i + 1]; let dx = d[0] - c[0], dy = d[1] - c[1]; const l = Math.hypot(dx, dy) || 1, f = (l - T.L) / l * 0.5;
+        dx *= f; dy *= f; c[0] += dx; c[1] += dy; d[0] -= dx; d[1] -= dy;
+      }
+      for (const q of p) if (q[1] > vloer) q[1] = vloer;
+    }
+    p[0][0] = bx; p[0][1] = by; if (eind){ p[n][0] = ex; p[n][1] = ey; }
+  }
+  // na een plotse draai of klap haalt het ontspannen hierboven het niet: dan elke schakel vanaf de vaste punten op zijn lengte
+  let mis = 0;
+  const trek = (c, d) => { const dx = d[0] - c[0], dy = d[1] - c[1], l = Math.hypot(dx, dy); if (l > mis) mis = l; if (l > T.L){ d[0] = c[0] + dx * T.L / l; d[1] = c[1] + dy * T.L / l; } };
+  for (let r = 0; r < (eind ? 80 : 1); r++){
+    mis = 0; if (eind){ p[n][0] = eind[0]; p[n][1] = eind[1]; for (let i = n; i > 0; i--) trek(p[i], p[i - 1]); }
+    p[0][0] = bol[0]; p[0][1] = bol[1]; for (let i = 0; i < n; i++) trek(p[i], p[i + 1]);
+    if (mis < T.L * 1.004) break;
+  }
+  if (eind){ p[n][0] = eind[0]; p[n][1] = eind[1]; }
+  T.bol = bol; T.eind = eind;
+}
+// ---- de patrouille: een vaste lus van twee keer draaien en rechtuit lopen, precies die van de bekijker. Geeft de plek van de
+// oorsprong (wacht-px vanaf het midden van de route) en het beeld; f 1 is naar links
+function carPatr(t){
+  if (!carPatrT){
+    const P = CAR.patr, dg = KW_DATA.sets.draai, dc = CAR_DATA.sets.draai, som = a => a.reduce((n, f) => n + f.ms, 0);
+    const R = KW_DATA.draaiReis, C = CAR_DATA.draaiReis * CAR.k, duur = som(dg) + P.ng * P.gs, cs = (duur - som(dc)) / P.nc, b = R + (P.ng - 1) * P.vg - P.naad;
+    const lead = (P.nc * P.vc + C - b) / 2, g = [], c = [];
+    for (const f of [1, -1]){
+      const X = f > 0 ? 0 : b, x = f > 0 ? -lead : b + lead;
+      dg.forEach((q, i) => g.push({ set: 'draai', i, ms: q.ms, x: X, v: 0, f }));
+      for (let i = 0; i < P.ng; i++) g.push({ set: 'loop', i: (i + 5) % 12, ms: P.gs, x: X + f * (R + i * P.vg), v: f * (i < P.ng - 1 ? P.vg : -P.naad + 0), f: -f });
+      dc.forEach((q, i) => c.push({ set: 'draai', i, ms: q.ms, x, v: 0, f }));
+      for (let i = 0; i < P.nc; i++) c.push({ set: 'loop', i: (i + 10) % 12, ms: cs, x: x + f * (C + i * P.vc), v: f * P.vc, f: -f });
+    }
+    carPatrT = { g, c, lus: duur * 2, half: b / 2 };
+  }
+  const zoek = (a, q) => { q = ((q % carPatrT.lus) + carPatrT.lus) % carPatrT.lus; let i = 0; while (i < a.length - 1 && q >= a[i].ms) q -= a[i++].ms; const e = a[i]; return { set: e.set, i: e.i, ms: q * (e.set === 'loop' ? 1 : 1), x: e.x + e.v * Math.min(1, q / e.ms) - carPatrT.half, f: e.f }; };
+  return { g: zoek(carPatrT.g, t), c: zoek(carPatrT.c, t + CAR.patr.eerder) };
+}
+// het eind van `draai`: de nieuwe oorsprong ligt draaiReis verder, en hij kijkt de andere kant op
+function kwOm(g, gs){ g.x += -g.face * (KW_DATA.draaiReis - 2 * CAR.kwMid) * gs; g.face = -g.face; g.set = 'loop'; g.frame = 5; g.ms = 0; }
+function carOm(s, gs){ s.x += -s.face * (CAR_DATA.draaiReis - 2 * CAR.mid) * CAR.k * gs; s.face = -s.face; s.set = 'loop'; s.frame = 10; s.ms = 0; }
+function kwNaar(g, fase){ g.fase = fase; g.wachtT = 0; }
+// de wacht laat los, of hij moet wel: hij of zijn kat is geraakt
+function kwLos(g){
+  if (!kwLeeft(g) || g.fase === 'los' || g.fase === 'trek') return;
+  const gs = wvScale(), naar = playerX() < g.x ? -1 : 1;
+  if (g.set === 'draai') g.frame > 24 ? kwOm(g, gs) : 0;
+  carZet(g, 'los', 0, g.set === 'houd' ? 0 : 0.12); g.face = g.fase === 'patr' || g.fase === 'stop' ? naar : g.face;
+  kwNaar(g, 'los');
+}
+function kwLaatGaan(g){                            // de ring uit zijn hand: vanaf hier is de kat los, met de hele ketting achter zich aan
+  const s = g.kat; if (!s || s.aan !== 'wacht') return;
+  s.aan = null; s.wakker = true; s.ring = true; s.cool = 0;
+  if (carLeeft(s) && s.state === 'wacht'){ if (s.set === 'ruk' || s.set === 'ruk_in'){ s.state = 'af'; s.stap = 0; s.stapMs = 0; } else s.state = 'kies'; }
+}
+function updateKetting(g, dt){
+  g.t += dt; g.inv = Math.max(0, g.inv - dt); g.flash = Math.max(0, g.flash - dt * 2); g.xf = Math.max(0, g.xf - dt);
+  if (g.fase === 'dood'){ kwLaatGaan(g); g.ligT += dt; g.alpha = 1 - Math.max(0, g.ligT - 0.2) / WV.vervaag; if (g.alpha <= 0) g.fase = 'weg'; return; }
+  if (!KW_DATA || !CAR_DATA) return;
+  const gs = wvScale(), A = carA(), s = g.kat, dx = playerX() - g.x, katMee = s.aan === 'wacht' && carLeeft(s) && s.state === 'wacht';
+  g.wachtT += dt;
+  if (g.fase === 'patr'){
+    if (s.state === 'rust') s.state = 'wacht';
+    g.tp += dt * 1000; const p = carPatr(g.tp);
+    g.set = p.g.set; g.frame = p.g.i; g.ms = p.g.set === 'loop' ? p.g.ms * 110 / CAR.patr.gs : p.g.ms; g.face = -p.g.f; g.x = g.cx + (p.g.x + p.g.f * CAR.kwMid) * gs;
+    s.set = p.c.set; s.frame = p.c.i; s.ms = p.c.ms; s.face = -p.c.f; s.x = g.cx + (p.c.x + p.c.f * CAR.mid * CAR.k) * gs;
+    if (g.wachtT > 0.6 && Math.abs(vloerBij(playerX(), ph) - g.base) <= CAR.hoogte && carZiet(g, CAR.ziet, A)) kwNaar(g, 'stop');
+    return;
+  }
+  if (g.fase === 'stop'){                          // ze blijven staan: eerst hun draai af, dan de goede kant op, de kat voor de wacht
+    const naar = Math.abs(dx) > 0.3 * A ? Math.sign(dx) : g.naar || g.face; g.naar = naar;
+    let gk = false, ck = false;
+    if (g.set === 'draai'){ if (carEens(g, KW_DATA, dt, 1.5)) kwOm(g, gs); }
+    else {
+      if (g.face !== naar){ if ((g.keerT = (g.keerT || 0) + dt) > CAR.keer){ carDraai(g, naar); carZet(g, 'staan', 0); } }
+      else g.keerT = 0;
+      if (g.set !== 'staan') carZet(g, 'staan', 0, 0.14);
+      carSpeel(g, KW_DATA, dt, 1, 0, 15, true); gk = g.face === naar;
+    }
+    if (s.set === 'draai'){ if (carEens(s, CAR_DATA, dt, 1.5)) carOm(s, gs); }
+    else if (s.face !== naar){ if ((s.keerT += dt) > 0.1) carDraai(s, naar); }
+    else {
+      const h = g.set === 'draai' && kwRing(g, gs);   // draait de wacht nog, dan loopt de kat niet verder dan zijn hand toelaat
+      const doel = h ? Math.min(CAR.voor * gs, (h[0] - g.x) * naar + (CAR.lijn * 0.8 - (CAR.mid - carFr(s).bol[0]) * CAR.k) * gs) : CAR.voor * gs, nog = (g.x + naar * doel - s.x) * naar;
+      if (nog > 4 * gs){ if (s.set !== 'loop') carZet(s, 'loop', 0, 0.12); s.x += naar * Math.min(nog, CAR.snelPx * gs * dt); carSpeel(s, CAR_DATA, dt, CAR.snelPx / CAR.loopPx); }
+      else { if (s.set !== 'zie') carZet(s, 'zie', 0, 0.14); carSpeel(s, CAR_DATA, dt, 1, 0, 10, true); ck = true; }
+    }
+    if (gk && ck){ carZet(s, 'zie', 11, 0.08); kwNaar(g, 'zie'); }
+    return;
+  }
+  if (g.fase === 'zie'){
+    if (g.set !== 'staan') carZet(g, 'staan', 0, 0.12); carSpeel(g, KW_DATA, dt, 1, 0, 15, true);
+    if (!katMee) return;
+    if (s.set === 'zie'){ const was = s.frame; if (carZie(s, dt)) carZet(s, 'dreig', 0, 0); if (was < 14 && s.frame >= 14) carGrauw(0.8); g.wachtT = 0; }
+    else { carSpeel(s, CAR_DATA, dt, 1.3); if (g.wachtT >= CAR.gromS){ carZet(s, 'ruk_in', 0, 0.08); s.thuis = s.x; kwNaar(g, 'ruk'); carGrauw(0.9); } }
+    return;
+  }
+  if (g.fase === 'ruk' || g.fase === 'houd' || g.fase === 'los'){
+    if (g.fase === 'ruk'){
+      if (g.set === 'staan'){ if (g.wachtT * 1000 >= CAR.schrapNa) carZet(g, 'schrap', 0, 0.06); else carSpeel(g, KW_DATA, dt, 1, 0, 15, true); }
+      else if (g.set === 'schrap' && carEens(g, KW_DATA, dt, 1)){ carZet(g, 'houd', 0, 0.06); kwNaar(g, 'houd'); }
+    } else if (g.fase === 'houd'){
+      const was = g.frame; carSpeel(g, KW_DATA, dt, 1);
+      if (g.wachtT >= CAR.zet.houd && (g.frame === 0 || g.frame === 6) && (was !== g.frame || g.wachtT < 0.05)) kwLos(g);
+    } else {
+      const klaar = carEens(g, KW_DATA, dt, 1);
+      if (g.frame >= 4) kwLaatGaan(g);
+      if (klaar){ carZet(g, 'trek', 0, 0); kwNaar(g, 'trek'); }
+    }
+    if (katMee && s.aan === 'wacht' && (s.set === 'ruk_in' || s.set === 'ruk')) carHang(s, dt, gs, g);
+    return;
+  }
+  if (g.fase === 'trek'){
+    const was = g.frame, klaar = carEens(g, KW_DATA, dt, 1);
+    if (was < 30 && g.frame >= 30) wvGeluid('zwiep', 0.5);
+    if (was < 8 && g.frame >= 8) wvGeluid('hout', 0.35);
+    if (klaar){                                    // het laatste beeld is de houding van WV: vanaf hier vecht hij als in Test 113
+      const m = makeWachtv(g.x, -g.face); m.base = g.base; m.hp = g.hp; m.zicht = g.zicht; m.zWacht = false; m.zMis = 0; m.inv = g.inv; m.flash = g.flash; m.t = Math.PI; m.groei = WV_GROEI.duur;
+      wvLijst.push(m); g.fase = 'weg';
+    }
+  }
+}
+// oren spitsen, verstijven en laag zakken (zie 11 tot en met 23), korter dan in de json; true als hij beneden is
+function carZie(s, dt){
+  s.ms += dt * 1000;
+  for (;;){ const d = s.frame < 13 ? 80 : s.frame === 13 ? CAR.zieVast : s.frame < 23 ? 60 : 90; if (s.ms < d) return false; if (s.frame >= 23) return true; s.ms -= d; s.frame++; }
+}
+// opspringen aan de ketting van de wacht en strak hangen: zijn plek volgt uit de hand
+function carHang(s, dt, gs, g){
+  if (s.set === 'ruk_in'){ if (carEens(s, CAR_DATA, dt, 1)) carZet(s, 'ruk', 0, 0); }
+  else carSpeel(s, CAR_DATA, dt, 83 / 84);         // even snel als `houd`
+  const f0 = CAR_DATA.sets.ruk[0].bol, r = g.set === 'staan' || g.set === 'schrap' ? [kwOx(g, gs) - g.face * 436.4 * gs, 198.1] : kwRing(g, gs); if (!r) return;
+  const dy = -f0[1] * CAR.k - r[1], strak = r[0] + s.face * (Math.sqrt(CAR.lijn ** 2 - dy * dy) + (f0[0] - CAR.mid) * CAR.k) * gs;
+  const u = s.set === 'ruk' ? 1 : carEase((s.frame - 1 + s.ms / carFr(s).ms) / 7);
+  s.x = s.thuis + (strak - s.thuis) * u;
+}
+function updateCaracals(dt, plats, cliff){
+  if (!running || (dead && !sandbox)) return;
+  for (let i = kwLijst.length - 1; i >= 0; i--){ const g = kwLijst[i]; updateKetting(g, dt * mobTraagK(g)); if (g.fase === 'weg') kwLijst.splice(i, 1); }
+  if (!CAR_DATA) return;
+  const gs = wvScale();
+  for (let i = carLijst.length - 1; i >= 0; i--){
+    const s = carLijst[i], d = dt * mobTraagK(s);
+    updateCaracal(s, d, plats, cliff, gs);
+    if (s.state === 'weg'){ carLijst.splice(i, 1); continue; }
+    carKlem(s, gs); carTouwStap(s, d, gs);
+  }
+}
+function updateCaracal(s, dt, plats, cliff, gs){
+  s.t += dt; s.inv = Math.max(0, s.inv - dt); s.flash = Math.max(0, s.flash - dt * 2); s.xf = Math.max(0, s.xf - dt); s.open = 0;
+  const A = carA(), px = playerX(), dx = px - s.x, dist = Math.abs(dx), naar = dx < 0 ? -1 : 1;
+  if (s.state === 'dood'){
+    if (s.aan === 'paal') s.x += (carPaalX(s, gs, 1) - s.x) * Math.min(1, dt * 6);
+    if (carEens(s, CAR_DATA, dt, 1)){ s.ligT += dt; s.alpha = 1 - Math.max(0, s.ligT - CAR.ligt) / CAR.vervaag; if (s.alpha <= 0) s.state = 'weg'; }
+    return;
+  }
+  if (s.state !== 'val') s.base = opstapVolg(s, vloerBij(s.x, s.base), dt);
+  if (s.knock && !s.aan){ if (!carMove(s, s.knock * dt, plats, cliff)) s.knock = 0; else { s.knock *= Math.pow(0.02, dt); if (Math.abs(s.knock) < 4) s.knock = 0; } }
+  if (s.state === 'raak'){
+    if (s.aan === 'paal') s.x += (carPaalX(s, gs, 1) - s.x) * Math.min(1, dt * 14);
+    if (carEens(s, CAR_DATA, dt, 1)){ carZet(s, 'dreig', 0, 0.1); s.state = s.aan === 'paal' ? 'dreig' : s.aan === 'wacht' ? 'wacht' : 'kies'; s.cool = Math.max(s.cool, 0.25); }
+    return;
+  }
+  if (s.aan === 'wacht') return;                   // de wacht stuurt hem (updateKetting)
+  if (s.aan === 'paal'){ carPaalStap(s, dt, gs, A, px); return; }
+  if (s.cool > 0) s.cool -= dt;
+  const hoog = s.base - vloerBij(px, ph);          // hoeveel lager Amir staat
+  if (s.state === 'rust'){                         // hij heeft je nog niet gezien: boven loert hij over de rand, beneden staat hij rechtop
+    if (s.base > CAR.hoogte){ if (s.set !== 'dreig') carZet(s, 'dreig', 0); carSpeel(s, CAR_DATA, dt, 1); if (dist > 0.3 * A && naar !== s.face) carDraai(s, naar); }
+    else carSpeel(s, CAR_DATA, dt, 1, 0, 10, true);
+    if (carZiet(s, CAR.ver, A)){ s.wakker = true; if (s.set === 'zie'){ s.state = 'zie'; if (naar !== s.face) carDraai(s, naar); s.frame = 11; s.ms = 0; } else { s.state = 'kies'; carGrauw(0.7); } }
+    return;
+  }
+  if (s.state === 'zie'){ const was = s.frame; if (carZie(s, dt)){ carZet(s, 'dreig', 0, 0); s.state = 'kies'; } if (was < 14 && s.frame >= 14) carGrauw(0.8); return; }
+  if (s.state === 'af'){                           // net losgelaten: ruk_in achterstevoren, een stukje naar voren
+    s.stapMs += dt * 1000; let i = Math.floor(s.stapMs / CAR.rukUitMs);
+    if (i >= CAR.rukUit.length){ carZet(s, 'dreig', 0, 0.06); s.state = 'kies'; return; }
+    s.set = 'ruk_in'; s.frame = CAR.rukUit[i][0]; s.ms = 0; carMove(s, s.face * CAR.uitNaar * gs * dt * 1000 / (CAR.rukUitMs * CAR.rukUit.length), plats, cliff); return;
+  }
+  if (s.state === 'sprong' || s.state === 'val'){ carSprong(s, dt, gs, A, plats, cliff); return; }
+  if (s.state === 'open'){                         // mis: hij is open, en hijgt (dreig op halve snelheid)
+    s.open = 1; carSpeel(s, CAR_DATA, dt, 0.5); s.openT -= dt * 1000;
+    if (s.openT <= 0){ s.state = 'kies'; s.cool = CAR.zet.rust; } return;
+  }
+  if (s.state === 'tell'){                         // de waarschuwing: laag dreigen, dubbel zo snel
+    carSpeel(s, CAR_DATA, dt, 2); s.tellT -= dt * 1000;
+    if (naar !== s.face && dist > 0.2 * A){ if ((s.keerT += dt) > CAR.keer) carDraai(s, naar); } else s.keerT = 0;
+    if (s.tellT <= 0) carAfzet(s, dist, hoog, A); return;
+  }
+  // vrij om te kiezen
+  if (dead){ if (s.set !== 'dreig') carZet(s, 'dreig', 0, 0.12); carSpeel(s, CAR_DATA, dt, 1); return; }
+  if (naar !== s.face && dist > 0.15 * A){ if ((s.keerT += dt) > CAR.keer) carDraai(s, naar); }
+  else s.keerT = 0;
+  if (s.set === 'zie'){ if (carEens(s, CAR_DATA, dt, 3)) carZet(s, 'dreig', 0, 0); return; }   // van lopen zakt hij eerst laag
+  const boven = hoog > CAR.hoogte, bereik = (boven ? CAR.dakBereik : (CAR.zet.sprong * 0.8 + CAR.bijReik) * CAR.marge) * A, klaar = s.cool <= 0 && s.face === naar && !mpRustAan(s);
+  if (hoog >= -CAR.hoogte && dist < bereik){
+    if (klaar){ if (s.set !== 'dreig') carZet(s, 'dreig', 0, 0.12); s.state = 'tell'; s.tellT = CAR.zet.tell; carGrauw(0.9); return; }
+  } else if (hoog >= -CAR.hoogte && s.face === naar){
+    const draf = !boven && dist > (s.set === 'loop' ? CAR.sluip : CAR.draf) * A;
+    if (s.set === 'loop' && !draf){ carZet(s, 'zie', 14, 0.12); return; }
+    if (draf ? carLoop(s, 'loop', CAR.snelPx, CAR.loopPx, dt, gs, plats, cliff) : carLoop(s, 'sluip', CAR.sluipPx, CAR.sluipPx, dt, gs, plats, cliff)) return;
+  }
+  if (s.set !== 'dreig') carZet(s, 'dreig', 0, 0.12);
+  carSpeel(s, CAR_DATA, dt, 1);
+}
+// de afzet: vanaf hier liggen zijn richting en zijn afstand vast
+function carAfzet(s, dist, hoog, A){
+  carZet(s, 'sprong', 0, 0.06); s.state = 'sprong'; s.raakAmir = false; s.hitUsed = false; s.sprongMs = 0; s.gedaan = 0;
+  s.omlaag = hoog > CAR.hoogte;
+  s.ver = s.omlaag ? Math.max(0.55, Math.min(1.25, dist / A - 0.2)) * A : CAR.zet.sprong * A;
+}
+function carSprong(s, dt, gs, A, plats, cliff){
+  const F = CAR_DATA.sets;
+  if (s.state === 'sprong'){
+    const was = s.frame, klaar = carEens(s, CAR_DATA, dt, s.omlaag ? 1.25 : 1);
+    if (s.omlaag){
+      if (s.frame >= 5 && (was < 5 || s.ms > 0)){  // los van de rand: `val`, met de halsband op dezelfde plek
+        const bij = (F.val[0].bol[0] - F.sprong[5].bol[0]) * CAR.k * gs;
+        carZet(s, 'val', 0, 0.06); s.x += s.face * bij; s.state = 'val'; s.valT = 0; s.van = s.base; s.naarH = terrainH(s.x + s.face * Math.max(0, s.ver - bij)); s.nogX = Math.max(0, s.ver - bij);
+        s.valDuur = 0.44 * Math.max(0.8, Math.sqrt((s.van - s.naarH) * nowScale() / gs / 298));   // dezelfde zwaartekracht als in de bekijker (298 wacht-px in 0,44 s)
+      }
+      return;
+    }
+    let tot = 0, bij = 0;                          // de sprong zelf: van beeld 5 tot en met 13 over zijn hele afstand
+    for (let i = CAR.sprongVan; i <= CAR.sprongTot; i++){ const m = F.sprong[i].ms; tot += m; bij += i < s.frame ? m : i === s.frame ? s.ms : 0; }
+    const doel = s.frame < CAR.sprongVan ? 0 : carEase(bij / tot) * s.ver;
+    if (doel > s.gedaan){ carMove(s, s.face * (doel - s.gedaan), plats, cliff); s.gedaan = doel; }
+    if (was < 5 && s.frame >= 5) puffWorld(s.x - s.face * 90 * gs, 3, -s.face * 60, 0.7, s.base);
+    if (was < 12 && s.frame >= 12) puffWorld(s.x + s.face * 200 * gs, 4, s.face * 60, 0.7, s.base);
+    if (s.geraakt && s.frame >= 13){ carNeer(s, gs); return; }   // in de lucht geraakt: hij landt eerst
+    if (klaar) carLanding(s, gs);
+    return;
+  }
+  s.valT += dt; const u = Math.min(1, s.valT / s.valDuur), wasU = s.frame;   // de val: beeld 0 tot en met 7 op zijn hoogte, daarna de landing
+  if (s.frame < 8){
+    const doel = carEase(u) * s.nogX; s.x += s.face * (doel - s.gedaan); s.gedaan = doel;
+    s.base = s.van + (s.naarH - s.van) * Math.pow(u, 1.7); s.frame = Math.min(7, Math.floor(u * 8)); s.ms = 0;
+    if (u >= 1){ s.frame = 8; s.base = s.naarH; puffWorld(s.x + s.face * 70 * gs, 8, 0, 0.9, s.base); shake = Math.max(shake, 0.08); }
+  } else if (s.geraakt && wasU >= 10) carNeer(s, gs);
+  else if (carEens(s, CAR_DATA, dt, 1)) carLanding(s, gs);
+}
+function carLanding(s, gs){                        // terug in de hurk: `sprong` eindigt een stukje voor zijn dreighouding
+  carZet(s, 'dreig', 0, 0.12);
+  if (s.state === 'sprong') s.x += s.face * CAR.sprongRest * CAR.k * gs;
+  if (s.raakAmir){ s.state = 'kies'; s.cool = CAR.zet.rust; } else { s.state = 'open'; s.openT = CAR.zet.open; }
+}
+function carNeer(s, gs){                           // de treffer die hij in de lucht kreeg
+  s.geraakt = false; if (s.state === 'sprong') s.x += s.face * CAR.sprongRest * CAR.k * gs;
+  if (s.hp <= 0) carDood(s); else { carZet(s, 'raak', 0, 0.08); s.state = 'raak'; }
+}
+function carDood(s){ carZet(s, 'dood', 0, 0.06); s.state = 'dood'; s.ligT = 0; s.knock = 0; }
+// ---- aan de paal: loeren, dreigen, en opspringen tot de ketting strak staat ----
+function carPaalX(s, gs, deel){ return s.paalX + s.face * (carPaalUit() - CAR.terug * deel) * gs; }   // deel 1: zijn plek bij de paal, 0: de ketting strak
+function carPaalStap(s, dt, gs, A, px){
+  const dx = px - s.paalX, naar = dx < 0 ? -1 : 1, dist = Math.abs(dx), gelijk = Math.abs(vloerBij(px, ph) - s.base) <= CAR.hoogte && !dead;
+  const bij = gelijk && dist < carPaalReik(gs) + CAR.paalMarge * A;
+  if (s.state === 'rust'){ s.x = carPaalX(s, gs, 1); carSpeel(s, CAR_DATA, dt, 1, 0, 10, true); if (gelijk && carZiet(s, CAR.paalZiet, A) || s.wakker){ s.wakker = true; s.state = 'zie'; s.frame = 11; s.ms = 0; } return; }
+  if (s.state === 'zie'){ const was = s.frame; if (carZie(s, dt)){ carZet(s, 'dreig', 0, 0); s.state = 'dreig'; } if (was < 14 && s.frame >= 14) carGrauw(0.8); return; }
+  if (s.state === 'ruk_in'){
+    const klaar = carEens(s, CAR_DATA, dt, 1), R = CAR.rukIn, i = s.frame, a = i ? R[Math.min(i - 1, R.length - 1)] : 1, b = R[Math.min(i, R.length - 1)];
+    s.x = carPaalX(s, gs, a + (b - a) * Math.min(1, s.ms / carFr(s).ms));
+    if (klaar){ carZet(s, 'ruk', 0, 0); s.state = 'ruk'; s.rukT = 0; } return;
+  }
+  if (s.state === 'ruk'){ s.x = carPaalX(s, gs, 0); s.rukT += dt; if (carSpeel(s, CAR_DATA, dt, 1) && (!bij || naar !== s.face)){ s.state = 'af'; s.stapMs = 0; } return; }
+  if (s.state === 'af'){
+    s.stapMs += dt * 1000; const U = CAR.rukUit, i = Math.floor(s.stapMs / CAR.rukUitMs);
+    if (i >= U.length){ s.x = carPaalX(s, gs, 1); carZet(s, 'dreig', 0, 0.06); s.state = 'dreig'; return; }
+    s.set = 'ruk_in'; s.frame = U[i][0]; s.ms = 0; const a = i ? U[i - 1][1] : 0; s.x = carPaalX(s, gs, a + (U[i][1] - a) * (s.stapMs / CAR.rukUitMs - i)); return;
+  }
+  // dreigen; loopt Amir om de paal heen, dan draait hij en sluipt hij naar die kant
+  if (naar !== s.face && dist > 0.25 * A){ if ((s.keerT += dt) > CAR.keer) carDraai(s, naar); } else s.keerT = 0;
+  const nog = (carPaalX(s, gs, 1) - s.x) * s.face;
+  if (Math.abs(nog) > 3 * gs){ if (nog < 0){ s.x = carPaalX(s, gs, 1); } else { if (s.set !== 'sluip') carZet(s, 'sluip', 0, 0.12); s.x += s.face * Math.min(nog, CAR.sluipPx * 1.5 * gs * dt); carSpeel(s, CAR_DATA, dt, 1.5); return; } }
+  if (s.set !== 'dreig') carZet(s, 'dreig', 0, 0.12);
+  if (bij && naar === s.face){ carZet(s, 'ruk_in', 0, 0.08); s.state = 'ruk_in'; carGrauw(0.9); return; }
+  carSpeel(s, CAR_DATA, dt, 1);
+  s.weg = dist > (CAR.paalZiet + 1) * A ? s.weg + dt : 0;
+  if (s.weg > 2){ s.weg = 0; s.wakker = false; carZet(s, 'zie', 0, 0.25); s.state = 'rust'; }
+}
+// een treffer op de kat. Aan de ketting van de wacht: die laat hem meteen los
+function hitCaracal(s){
+  if (!carLeeft(s) || s.inv > 0 || s.hp <= 0) return false;
+  hits++; hitsEl.textContent = hits;
+  s.hp--; s.inv = 0.45; s.flash = 0.35; s.wakker = true; hitstop = Math.max(hitstop, 0.05); shake = Math.max(shake, 0.1);
+  if (wantSound && carSnd) banStemSpeel(carSnd.raak, 0.6);
+  if (s.hp <= 0) vijandDood(false, s); else carGrauw(0.6);
+  if (s.baas && s.aan === 'wacht'){ const g = s.baas; if (s.set === 'draai'){ if (s.frame > 30) carOm(s, wvScale()); } kwLos(g); }
+  if (s.state === 'val' || (s.state === 'sprong' && s.frame >= 4 && s.frame < 13)){ s.geraakt = true; s.raakAmir = true; s.hitUsed = true; return true; }   // in de lucht: hij doet niets meer en landt eerst
+  if (s.state === 'sprong' && s.frame >= 13) s.x += s.face * CAR.sprongRest * CAR.k * wvScale();
+  if (s.hp <= 0){ carDood(s); return true; }
+  if (!s.aan) s.knock = (playerX() < s.x ? 1 : -1) * 150;
+  carZet(s, 'raak', 0, 0.06); s.state = 'raak'; return true;
+}
+// een treffer op de wacht voor hij vecht: hij laat zijn kat los en trekt zijn speer
+function hitKetting(g){
+  if (!kwLeeft(g) || g.inv > 0) return false;
+  hits++; hitsEl.textContent = hits;
+  g.hp--; g.inv = 0.3; g.flash = 0.35; hitstop = Math.max(hitstop, 0.05); shake = Math.max(shake, 0.1); wvGeluid('raak', 0.6);
+  if (g.hp <= 0){ kwLaatGaan(g); g.fase = 'dood'; g.ligT = 0; g.xf = 0; vijandDood(false, g); puffWorld(g.x, 10, 0, 1, g.base || 0); return true; }
+  kwLos(g); return true;
+}
+// ---- tekenen ----
+function carBeeld(img, fr, k, face, gs, alpha, wit){   // op de oorsprong; fr geeft de linkerbovenhoek
+  if (!img || !imgReady(img) || alpha <= 0) return;
+  ctx.save(); ctx.globalAlpha *= alpha; if (face === 1) ctx.scale(-1, 1);
+  ctx.drawImage(wit > 0 ? whiteCopy(img, wit) : img, fr.dx * k * gs, fr.dy * k * gs, img.naturalWidth * k * gs, img.naturalHeight * k * gs); ctx.restore();
+}
+function carLichtOp(s, img, fr, k, ox, voeten, gs, fig, groundY, scale, cx, alpha){
+  if (!img || !imgReady(img) || drukSober(s.x)) return;
+  const w = img.naturalWidth * k * gs, x = s.face === 1 ? ox - fr.dx * k * gs - w : ox + fr.dx * k * gs;
+  persLicht(img, x, voeten + fr.dy * k * gs, w, img.naturalHeight * k * gs, s.face === 1, s.x, s.base || 0, fig * gs, groundY, scale, cx, alpha);
+}
+function carSchaduw(fr, k, face, ox, y, gs, alpha){ const v = fr.voet; drukEllips(ox - face * (v[0] + v[1]) / 2 * k * gs, y, ((v[1] - v[0]) / 2 * k + 16) * gs, 0.9 * alpha, 0.1); }
+function carRing(x, y, plat){                        // de ring in zijn vuist, in eenheden van de bekijker
+  ctx.save(); ctx.translate(x, y); ctx.scale(1, plat);
+  for (const [w, c] of [[9.4, '#14100a'], [6.2, '#c9963d'], [1.6, '#f0cc7c']]){ ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(0, 0, w < 2 ? 11.6 : 10.6, 0, 7); ctx.stroke(); }
+  ctx.restore();
+}
+function carTouwTeken(s, cx, groundY, alpha){
+  const T = s.touw; if (!T || alpha <= 0) return;
+  const p = T.p;
+  ctx.save(); ctx.globalAlpha *= alpha; ctx.translate(cx - world, groundY); ctx.scale(T.U, T.U); ctx.lineCap = 'round';
+  if (s.ring && !T.eind){ const q = p[p.length - 1]; carRing(q[0], Math.min(q[1], T.p[0][1] > -4 ? q[1] : -4), 0.45); }
+  const laag = f => { for (let i = 0; i < p.length - 1; i++){ const a = p[i], b = p[i + 1]; ctx.save(); ctx.translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); ctx.rotate(Math.atan2(b[1] - a[1], b[0] - a[0])); f(i % 2); ctx.restore(); } };
+  const schakel = (w, c) => laag(m => { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); if (m){ ctx.moveTo(-4.6, 0); ctx.lineTo(4.6, 0); } else ctx.ellipse(0, 0, 5.6, 3.1, 0, 0, 7); ctx.stroke(); });
+  schakel(3.8, '#2a1c0a'); schakel(1.9, '#c4913a');
+  laag(m => { ctx.strokeStyle = '#efc873'; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(-3, m ? -0.5 : -3); ctx.lineTo(3, m ? -0.5 : -3); ctx.stroke(); });
+  ctx.restore();
+}
+function carPaalTeken(q, bodyX, voeten, gs){
+  const img = carLos.paal; if (!img || !imgReady(img)) return;
+  const h = CAR.paalHoog * gs, w = h * img.naturalWidth / img.naturalHeight;
+  drukEllips(bodyX + 4 * gs, voeten, 38 * gs, 0.9, 0.13); ctx.drawImage(img, bodyX - w * 0.475, voeten - h + 6 * gs, w, h);
+}
+function kwTeken(g, cx, voeten, gs, alpha, groundY, scale){
+  const fr = kwFr(g), ox = cx + kwOx(g, gs) - world, img = kwBank[g.set][g.frame], flits = g.inv > 0 && g.fase !== 'dood' && Math.floor(g.inv * 14) % 2 === 0 ? 0.6 : 1;
+  carSchaduw(fr, 1, g.face, ox, voeten, gs, alpha);
+  ctx.save(); ctx.translate(ox, voeten); ctx.globalAlpha *= flits;
+  if (g.fase === 'dood'){ const p = Math.min(1, g.ligT / 0.7), h = -g.face * (CAR.kwMid + 130) * gs; ctx.translate(h, 0); ctx.rotate(-g.face * p * p * 0.3); ctx.translate(-h, 0); }
+  const deel = (F, i, face, dx, a, wit) => {
+    ctx.save(); ctx.translate(dx, 0);
+    if (F.ring && F.set !== 'draai'){ ctx.save(); ctx.globalAlpha *= a; ctx.translate(-face * F.ring[0] * gs, (F.ring[1] - 16.5) * gs); ctx.scale(gs * CAR.tw, gs * CAR.tw); if (F.metRing) carRing(0, 0, 1); ctx.restore(); }
+    if (F.speer && imgReady(carLos.speer)){       // de losse speer op zijn rug
+      const S = F.speer, L = KW_DATA.speerLang * gs, h = L * carLos.speer.naturalHeight / carLos.speer.naturalWidth;
+      ctx.save(); ctx.globalAlpha *= a; if (face === 1) ctx.scale(-1, 1); ctx.translate(S[0] * gs, S[1] * gs); ctx.rotate(-S[2] * Math.PI / 180); if (S[2] > 90) ctx.scale(1, -1);
+      ctx.drawImage(carLos.speer, -0.63 * L, -0.36 * h, L, h); ctx.restore();
+    }
+    carBeeld(i, F, 1, face, gs, a, wit); ctx.restore();
+  };
+  const heeftRing = set => set !== 'draai' && set !== 'trek' && g.kat && g.kat.aan === 'wacht';
+  deel(Object.assign({ metRing: heeftRing(g.set) }, fr), img, g.face, 0, alpha, g.flash * 4);
+  if (g.xf > 0 && g.oud){ const o = g.oud, F = KW_DATA.sets[o[0]][o[1]]; deel(Object.assign({}, F, { ring: null }), kwBank[o[0]][o[1]], o[3], (o[2] + o[3] * CAR.kwMid * gs) - kwOx(g, gs), alpha * g.xf / g.xfMax, 0); }
+  ctx.restore();
+  if (g.fase !== 'dood') carLichtOp(g, img, fr, 1, ox, voeten, gs, WV.fig, groundY, scale, cx, alpha);
+}
+function carTeken(s, cx, voeten, gs, alpha, groundY, scale){
+  const fr = carFr(s), ox = cx + carOx(s, gs) - world, img = carBank[s.set][s.frame], k = CAR.k;
+  ctx.save(); ctx.translate(ox, voeten); if (s.inv > 0 && s.state !== 'dood' && Math.floor(s.inv * 14) % 2 === 0) ctx.globalAlpha *= 0.6;
+  if (s.open) ctx.scale(1, 1 + 0.02 * Math.sin(s.t * 9));   // open: hij hijgt
+  carBeeld(img, fr, k, s.face, gs, alpha, s.flash * 4);
+  if (s.xf > 0 && s.oud){ const o = s.oud; ctx.translate(o[2] + o[3] * CAR.mid * k * gs - carOx(s, gs), 0); carBeeld(carBank[o[0]][o[1]], CAR_DATA.sets[o[0]][o[1]], k, o[3], gs, alpha * s.xf / s.xfMax, 0); }
+  ctx.restore();
+  if (s.state !== 'dood') carLichtOp(s, img, fr, k, ox, voeten, gs, 330, groundY, scale, cx, alpha);
+}
+// zijn lijf en het vak waarmee hij raakt, in schermpixels
+function carVak(s, ox, voeten, gs){
+  const img = carBank[s.set][s.frame], fr = carFr(s), k = CAR.k * gs, w = img.naturalWidth || 390, h = img.naturalHeight || 160;
+  const x = (van, tot) => { const p = ox - s.face * (fr.dx + w * van) * k, q = ox - s.face * (fr.dx + w * tot) * k; return [Math.min(p, q), Math.max(p, q)]; };
+  const n = x(0.14, 0.84), lijf = { l: n[0], r: n[1], t: voeten + (fr.dy + h * 0.14) * k, b: voeten + (fr.dy + h) * k };
+  let raak = null;
+  if (s.state === 'sprong' && !s.omlaag && s.frame >= CAR.raakVan && s.frame <= CAR.raakTot){ const v = x(0.02, 0.5); raak = { l: v[0], r: v[1], t: voeten - CAR.raakHoog * gs, b: voeten - CAR.raakLaag * gs }; }
+  else if (s.state === 'val' && s.frame >= CAR.dakRaak[0] && s.frame <= CAR.dakRaak[1]){ const v = x(0.05, 0.6); raak = { l: v[0], r: v[1], t: voeten + (fr.dy + h * 0.25) * k, b: voeten + (fr.dy + h) * k }; }
+  else if (s.set === 'ruk' || (s.set === 'ruk_in' && s.frame >= 4 && s.state !== 'af')){ const v = x(0.03, 0.4); raak = { l: v[0], r: v[1], t: voeten - 275 * gs, b: voeten - 90 * gs }; }
+  return { lijf, raak };
+}
+// ---- het paneel Caracal: tune, naar het voorbeeld van Guard: tune (wvPaneelStap) ----
+let carPaneel = null;
+function carPaneelStap(){
+  const aan = running && !dead && ((level && level.carTune) || (sandbox && (carLijst.length > 0 || kwLijst.length > 0)));
+  if (!carPaneel){
+    if (!aan) return;
+    carPaneel = document.createElement('div'); carPaneel.id = 'cartune';
+    carPaneel.style.cssText = 'position:fixed;bottom:84px;z-index:40;font:600 13px sans-serif;color:#f5e6c8;background:rgba(24,16,8,0.86);border:1px solid rgba(232,195,90,0.5);border-radius:8px;padding:8px 10px;width:250px';
+    const kop = document.createElement('button'); kop.style.cssText = 'all:unset;cursor:pointer;color:#e8c35a;display:block;width:100%';
+    const vak = document.createElement('div'); vak.style.display = 'none';
+    const label = () => { kop.textContent = 'Caracal: tune ' + (vak.style.display === 'none' ? '+' : '-'); };
+    kop.onclick = () => { vak.style.display = vak.style.display === 'none' ? '' : 'none'; label(); kop.blur(); cv.focus(); }; label();
+    const rijen = [], bewaar = () => { try { localStorage.setItem(CAR.sleutel, JSON.stringify(CAR.zet)); } catch (e){} };
+    const levens = () => { for (const s of carLijst) if (carLeeft(s) && s.hp > 0){ s.hp = Math.max(1, Math.round(CAR.zet.levens) - (s.maxHp - s.hp)); s.maxHp = Math.round(CAR.zet.levens); } };   // ook voor wie er al staat
+    for (const [k, naam, van, tot, st] of CAR.schuif){
+      const r = document.createElement('label'), t = document.createElement('span'), i = document.createElement('input');
+      r.style.cssText = 'display:block;margin-top:7px'; i.type = 'range'; i.min = van; i.max = tot; i.step = st; i.style.width = '100%'; i.dataset.k = k;
+      const toon = () => { i.value = CAR.zet[k]; t.textContent = naam + ': ' + CAR.zet[k]; };
+      i.oninput = () => { CAR.zet[k] = Number(i.value); if (k === 'levens') levens(); toon(); bewaar(); }; i.onchange = () => { i.blur(); cv.focus(); };
+      toon(); rijen.push(toon); r.append(t, i); vak.append(r);
+    }
+    const terug = document.createElement('button'); terug.textContent = 'Default'; terug.style.cssText = 'margin-top:8px;cursor:pointer';
+    terug.onclick = () => { Object.assign(CAR.zet, carStandaard); levens(); rijen.forEach(f => f()); bewaar(); terug.blur(); cv.focus(); };
+    vak.append(terug); carPaneel.append(kop, vak); document.body.append(carPaneel);
+  }
+  const d = aan ? '' : 'none', r = wvPaneel && wvPaneel.style.display !== 'none' ? '294px' : '12px';   // staat Guard: tune er ook, dan ernaast
+  if (carPaneel.style.display !== d) carPaneel.style.display = d;
+  if (carPaneel.style.right !== r) carPaneel.style.right = r;
 }
 // ---- The Raid: de spionnen in het dorp (bij de host, en in Co-op solo) ----
 // Vermomd lopen er een tot drie rond (een knikkerzak per potje). Per ronde trekt de host uit een dubbele zak of ze
@@ -89686,6 +90346,7 @@ function loop(now){
   updateMurg(dt);                                  // Murghtaan: rent, grauwt, springt, roept, en zijn kevers
   updateReinieren(dt, platsV, cliff);              // Reinier, de bijlveteraan: rent, remt, kapt, fakeert en zwaait
   updateWachtvs(dt, platsV, cliff); wvPaneelStap();   // de vechtende stadswacht (WV)
+  updateCaracals(dt, platsV, cliff); carPaneelStap();   // de caracal en zijn stadswacht (CAR)
   updateJasusis(dt, platsV, cliff);                // Jasusi, de spion: vermomd, de onthulling, sluipen, saboteren en de dolk
   updateZweepmannen(dt, platsV, cliff);            // de zweepman: sluipt op je af en slaat laag met zijn zweep           // de schildbandiet: loopt met zijn schild op en valt springend aan
   banDolkenUpdate(dt);                             // de geworpen dolken vliegen en steken in de grond
@@ -91810,6 +92471,52 @@ function loop(now){
       }
     }
 
+    // ---- de caracal en zijn stadswacht (CAR): palen, wachten, dan de katten met hun ketting --------
+    if (carPalen.length || kwLijst.length || carLijst.length){
+      const gs = wvScale(), inBeeld = x => { const b = cx + (x - world); return b > -1100 * gs - W && b < W / viewZoom() + W + 1100 * gs; };
+      for (const q of carPalen) if (inBeeld(q.x)) carPaalTeken(q, cx + (q.x - world), groundY - q.base * scale, gs);
+      const klap = (s, nbox, soort, hit) => {      // de wapens van Amir op dit vak
+        if (attacking && !swingUsed && steekLive() && steekRaakt(soort)){
+          const dxv = steekDX() * scale, tipX = pcx + (facing === 1 ? -dxv : dxv), tipY = y + steekY() * scale, reach = steekR() * scale;
+          if (steekOver(tipX, reach, pcx, nbox) && steekOverY(tipY, reach, nbox)){
+            if (atkMes){ swingUsed = true; s.flash = Math.max(s.flash || 0, 0.2); return; }
+            if (slagEen(s)) stokRaakKlap(hit(s)); return;
+          }
+        }
+        if (javRaakt(nbox, s)){ javHitEnemy(); hit(s); return; }
+        if (s.sweptId !== sweepId && hitBy(zwaaiVak(swbox, soort), nbox)){ s.sweptId = sweepId; hit(s); }
+      };
+      const kader = (b, kleur) => { ctx.save(); ctx.globalAlpha = 0.5; ctx.lineWidth = 2; ctx.strokeStyle = kleur; ctx.strokeRect(b.l, b.t, b.r - b.l, b.b - b.t); ctx.restore(); };
+      if (KW_DATA && CAR_DATA) for (const g of kwLijst){
+        if (g.fase === 'weg' || achterMasker(g.x, g.base) || !inBeeld(g.x)) continue;
+        const voeten = groundY - (g.base || 0) * scale, alpha = Math.max(0, g.alpha);
+        kwTeken(g, cx, voeten, gs, alpha, groundY, scale);
+        if (!kwLeeft(g)) continue;
+        const v = kwFr(g).voet, mx = cx + kwOx(g, gs) - world - g.face * (v[0] + v[1]) / 2 * gs, kop = g.fase === 'trek' ? 440 - 65 * g.frame / 61 : 440;
+        const nbox = { l: mx - WV.half * gs, r: mx + WV.half * gs, t: voeten - (kop - 40) * gs, b: voeten };
+        vijandHpBalk(mx, voeten - kop * gs, g, scale); if (g.verblind > 0) stofTeken(mx, nbox.t, g, scale);
+        if (showBoxes) kader(nbox, '#e8c35a');
+        klap(g, nbox, 'wachtv', hitKetting);
+      }
+      if (CAR_DATA) for (const s of carLijst){
+        if (s.state === 'weg' || achterMasker(s.x, s.base) || !inBeeld(s.x)) continue;
+        const voeten = groundY - (s.base || 0) * scale, alpha = Math.max(0, s.alpha), ox = cx + carOx(s, gs) - world;
+        const grond = s.state === 'val' ? s.naarH : s.base || 0;
+        carSchaduw(carFr(s), CAR.k, s.face, ox, groundY - grond * scale, gs, alpha * (s.state === 'val' ? Math.max(0.25, 1 - (s.base - grond) / 600) : 1));
+        carTouwTeken(s, cx, groundY, alpha);
+        carTeken(s, cx, voeten, gs, alpha, groundY, scale);
+        if (!carLeeft(s) || s.hp <= 0) continue;
+        const V = carVak(s, ox, voeten, gs), nbox = V.lijf, mx = (nbox.l + nbox.r) / 2;
+        vijandHpBalk(mx, Math.min(nbox.t, voeten - 175 * gs), s, scale); if (s.verblind > 0) stofTeken(mx, nbox.t, s, scale);
+        if (V.raak && !s.hitUsed && invuln <= 0 && !dead && hitBy(V.raak, pbox)){
+          if (!s.aan){ s.hitUsed = true; s.raakAmir = true; }   // aan de ketting blijft hij klauwen, de sprong raakt een keer
+          tlogHint('caracal'); hurtPlayer(s.x < playerX());
+        }
+        if (showBoxes){ kader(nbox, s.open ? '#7dff8a' : '#e8c35a'); if (V.raak) kader(V.raak, '#ff6b6b'); }
+        klap(s, nbox, 'caracal', hitCaracal);
+      }
+    }
+
     // ---- Reinier, de bijlveteraan (elite) --------------------------------------
     if (reinieren.length){
       const g = reiScale(), P = reiP();
@@ -92940,6 +93647,7 @@ function pauseGame(){
   if (!tribeHeeft('jackal_fang')) document.getElementById('pzmes').classList.remove('on');
   mesAfstelToon();
   dsvToon();                                      // de designer in Co-op Survival (DSV)
+  document.getElementById('pzmenu').textContent = mpGastAlleen() ? 'Leave the game (you can rejoin)' : 'Back to main menu';
   kooiDuelKnopToon(); schbTempoKnopToon(); zwmTestKnopToon(); bruTestKnopToon(); rolWorpKnopToon(); murcPinKnopToon(); kovuAuraKnopToon();
   pauseEl.classList.add('on');
 }
@@ -93050,10 +93758,13 @@ function dsvPoortOnst(){
   if (DSV.poort) return true;
   return !!pvp.spelers && pvp.spelers.some(q => q !== pvp.mij && DSV.net[q]);
 }
-function dsvZend(){ if (dsvAan() && !pvp.host && tlogRol() === 'designer') pvpZend({ t: 'dzo', a: DSV.poort }); }
+// 'dzo' zegt de host ook dat deze gast de designer is (dsvIs): alleen dan neemt hij 'dsr' en 'dseind' van hem aan. Daarom gaat het
+// ook in een Co-op episode mee
+function dsvZend(){ if (pvp && pvp.coop && !pvp.host && tlogRol() === 'designer') pvpZend({ t: 'dzo', a: dsvAan() && DSV.poort }); }
 function dsvToon(){
   const a = document.getElementById('pzdsonst'), b = document.getElementById('pzdspoort');
   const co = dsvAan() && tlogRol() === 'designer';
+  dsvSpelersToon();
   if (co && (pzOnst || DSV.poort)) DSV.ooit = true;
   a.style.display = co ? '' : 'none';
   b.style.display = co && (raidWal() || raidHuis()) ? '' : 'none';
@@ -93062,6 +93773,139 @@ function dsvToon(){
 }
 document.getElementById('pzdsonst').onclick = () => { pzOnst = !pzOnst; pzOnstToon(); dsvToon(); };
 document.getElementById('pzdspoort').onclick = () => { DSV.poort = !DSV.poort; dsvToon(); dsvZend(); };
+// ---- de designer: een speler resetten, en het potje beëindigen (DSV) ----
+// Op verzoek (26-12-2026): Rosa ging dood in de Water Court, waar geen revive-ton komt, en het potje moest stoppen. In het vak
+// Designer van het pauzemenu staat nu een regel per speler met Reset, en "End the game for everyone", ook als de designer gast is.
+// Reset: de speler staat weer op zijn voeten naast de designer, op dezelfde vloer en in dezelfde kamer, met volle levens en met
+// alles wat hij had (goud, spullen, upgrades, tribe, outfit). Wat hem vasthield is weg (dsvLos). Reset je jezelf, dan kom je naast
+// een levende teamgenoot uit, en anders op een vaste plek van waar je bent (dsvThuis).
+// Berichten: een gast-designer vraagt het de host ('dsr', 'dseind'); de host doet dat alleen voor wie zich als designer meldde
+// (dsvIs). De host zegt het de speler zelf ('dsz'), en die luistert alleen naar slot 0. Ieder verzet dus alleen zichzelf.
+const DSV_RESET = { naast: [70, -70, 130, -130], onkw: 3, zeker: 4, T: { uit: 0.3, glij: 0.1, in: 0.35, dim: 1 } };   // onkw: s onkwetsbaar; zeker: zo lang (s) geldt de eerste klik op End
+let dsvEindT = 0, dsvRijen = '';
+function dsvIs(p){ return p === pvp.mij ? tlogRol() === 'designer' : p in DSV.net; }
+function dsvMag(){ return !!(pvp && pvp.coop && !pvp.weg && pvp.fase === 'coop' && tlogRol() === 'designer'); }
+// de vloer waar Amir op (x, h) op zou staan: de straat, een trede, een galerij, een dak of de trap van de Verfhof
+function dsvVloer(x, h){
+  if (vhAan()) return vloerBij(x, h);
+  const w0 = world, h0 = ph, sc = nowScale(); world = x; ph = h;
+  try { return supportHeight(platsNear(sc), PLAYER_HALF_W * CHAR_H * sc); } finally { world = w0; ph = h0; }
+}
+// een plek naast (x, h): op dezelfde vloer, in dezelfde kamer en niet boven een ravijn; anders precies op zijn plek
+function dsvNaast(x, h){
+  const b = binnenBij(x), v = dsvVloer(x, h);
+  for (const d of DSV_RESET.naast){
+    const q = x + d;
+    if (binnenBij(q) !== b || (b && (q < b.l + 60 || q > b.r - 60)) || inGap(q)) continue;
+    if (!b && randAan() && q > cliffAt().wall - 40) continue;
+    if (Math.abs(dsvVloer(q, h) - v) < 20) return { x: q, h: v };
+  }
+  return { x, h: v };
+}
+// zonder levende teamgenoot: midden in de kamer, de arena, de Water Court of de markt waar ik ben, anders de start
+function dsvThuis(){
+  const C = pvp.coop, b = binnenBij(world);
+  let x = C.ep ? lastSolid : mpStarts()[pvpStartSlot()];
+  if (b) x = (b.l + b.r) / 2;
+  else if (arnStrook() && arnStrookIn(world)) x = level.arenaPlaat.x;
+  else if (wcNu() && world >= WC.grens) x = WC.grens + 80;
+  else if (rmNu() && C.rm.in) x = C.rm.wx - 1.2 * CHAR_H * nowScale();
+  return { x, h: b ? binnenVloer(x, 0) : terrainH(x) };
+}
+function dsvReset(p){
+  if (!dsvMag() || !pvp.spelers.includes(p) || pvp.coop.fase === 'uit') return;
+  if (p === pvp.mij){
+    const q = pvpAnderen().find(k => pvpAnderNu(k) && !pvpAnderNu(k).d), A = q != null ? pvpAnderNu(q) : null;
+    dsvOpstaan(A ? { x: A.x, h: A.h } : null); return;
+  }
+  const m = { t: 'dsr', wie: p, x: Math.round(world), h: Math.round(ph) };
+  if (pvp.host) dsvResetHost(m); else pvpZend(m);
+}
+// de host: het verzoek van een designer (van mij of van een gast) naar de speler zelf
+function dsvResetHost(m){
+  const C = pvp.coop; if (!C || C.fase === 'uit' || !pvp.spelers.includes(m.wie) || !Number.isFinite(m.x) || !Number.isFinite(m.h)) return;
+  C.reviveRust[m.wie] = C.t + 3; DSV.ooit = true;     // een potje met een reset telt niet voor de highscores, net als Immortal
+  if (m.wie === pvp.mij) dsvOpstaan(m);
+  else pvpZendAan(m.wie, { t: 'dsz', x: m.x, h: m.h });
+}
+// alles los wat Amir op zijn plek of in een beweging houdt. Zijn speer of stokken komen terug in zijn hand als ze ergens liggen
+function dsvLos(){
+  mpcOntdooi();
+  for (const k in keys) keys[k] = false;
+  atkKeyHeld = false;
+  if (winkelUIAan) winkelUIDicht();
+  if (buitUI) buitUIDicht();
+  praatKeusDicht();
+  if (shaniAmVast()) shaniAmSpring();
+  if (level && level.baviaan) beetReset();
+  neer = null; dazed = null; reinaBang = null; murcPinAmir = null; rei2Greep = null;
+  if (bnNu){ bnNu = null; bnZoemStop(); }
+  if (straalTrance) straalWis();
+  schijnT = 0; zhNeerT = 0; zhOntwaakT = 0; zhEigenK = 1; reviveDoodT = 0;
+  for (let i = zhLijst.length - 1; i >= 0; i--) if (zhLijst[i].voor === pvp.mij) zhLijst.splice(i, 1);
+  atkFrame = -1; atkAcc = 0; atkCooldown = 0; swFrame = -1; swAcc = 0; sweepBuf = 0; swRecover = 0; duckT = 0; comboBuf = false;
+  thr = null; stofA = null; shoveA = null; glij = 0; knock = 0; hurt = 0; dubbelTraagT = 0; invulnStil = 0; pvpBlindT = 0; mkFlexT = -1; stokFlexVan = null;
+  vsStoot = vsLaad = vsBlast = vsTerug = vsKlap = vsFontein = null; vsDrinkT = vsWil = vsGloed = vsGloedWil = 0; vsRolWil = false;
+  stokReset(); if (gkFase) gkReset();
+  ontwReset();
+  if (!stokAan() && !spearFound && (jav || spearX !== null || javLost > 0)){   // in een vijand (Reinier) blijft hij zitten: die geeft hem zelf terug
+    if (jav && jav.blauw) speerBlauw = jav.blauw;
+    jav = null; javLost = 0; javOver = null; spearX = null; spearH = null; spear = true; spearFound = true; setSpearLabel();
+  }
+}
+// ik word gereset: los, levend, volle levens, en met een korte fade naast de designer (P, of null: dsvThuis)
+function dsvOpstaan(P){
+  const C = pvp && pvp.coop; if (!C || C.fase === 'uit' || laadWacht || !running) return;
+  if (dead) tlog.terugHoe = 'designer';
+  DSV.ooit = true;
+  dsvLos();
+  const D = P ? dsvNaast(P.x, P.h) : dsvThuis();
+  dead = false; lives = levensStart(); fell = false;
+  deadEl.classList.remove('on'); delete C.doodT[pvp.mij]; C.eindOm = null;
+  dsvZet(D, P && P.x > D.x ? 1 : -1, DSV_RESET.T, DSV_RESET.onkw);
+  drawLives(); hudToon(); mpCoopHud();
+  flashHint('You are back on your feet', 2500);
+}
+// met een fade naar D ({x, h}). De grenzen van de Water Court, de markt en de Verfhof horen bij de nieuwe plek
+function dsvZet(D, face, T, onkw){
+  invuln = Math.max(invuln, onkw);
+  stadTrapFade = { t: 0, gewisseld: false, binnen: true, T, doel: { x: D.x, h: D.h, face },
+                   na: () => {
+                     const C = pvp && pvp.coop; if (!C) return;
+                     if (wcNu()) C.wc.in = D.x >= WC.grens || !!(binnenBij(D.x) && C.wc.in);
+                     if (rmNu()) C.rm.in = D.x < rmGrens() || !!binnenBij(D.x);
+                     vhNeer = vhAan() && D.h < vhStraatH() - 2; lastSolid = D.x; invuln = Math.max(invuln, onkw);
+                   } };
+}
+// het potje voor iedereen stoppen: terug naar de lobby. Een gast-designer vraagt het de host
+function dsvEinde(){
+  if (!dsvMag()) return;
+  resumeGame();
+  if (pvp.host) mpNaarLobby(true); else pvpZend({ t: 'dseind' });
+}
+// de regels in het pauzemenu; elke halve seconde bijgewerkt zolang het vak open staat (wie valt of opstaat verandert)
+function dsvSpelersToon(){
+  const mag = dsvMag(), vak = document.getElementById('pzds'), eind = document.getElementById('pzdseind'), el = document.getElementById('pzdsspelers');
+  document.getElementById('pzdsbtn').style.display = mag ? '' : 'none'; if (!mag) vak.classList.remove('on');
+  eind.style.display = mag && !pvp.solo ? '' : 'none';
+  if (!(dsvEindT > performance.now())){ eind.classList.remove('zeker'); eind.textContent = 'End the game for everyone'; }
+  if (!mag){ el.innerHTML = ''; dsvRijen = ''; return; }
+  const uit = pvp.coop.fase === 'uit', rij = pvp.spelers.map(p => ({ p, naam: mpSpelerNoem(p) || 'Player ' + (p + 1), dood: p === pvp.mij ? dead : !!(pvpAnderNu(p) && pvpAnderNu(p).d) }));
+  const sl = uit + JSON.stringify(rij); if (sl === dsvRijen) return;
+  dsvRijen = sl; el.innerHTML = '';
+  for (const q of rij){
+    const b = document.createElement('b'), i = document.createElement('i'), k = document.createElement('button');
+    b.textContent = q.naam + (q.p === pvp.mij ? ' (you)' : ''); i.textContent = q.dood ? 'down' : 'alive'; if (q.dood) i.className = 'dood';
+    k.textContent = 'Reset'; k.dataset.p = q.p; k.disabled = uit; k.onclick = () => dsvReset(q.p);
+    el.append(b, i, k);
+  }
+}
+document.getElementById('pzdsbtn').onclick = () => { document.getElementById('pzds').classList.toggle('on'); dsvToon(); };
+document.getElementById('pzdseind').onclick = e => {
+  if (dsvEindT > performance.now()){ dsvEindT = 0; dsvEinde(); return; }
+  dsvEindT = performance.now() + DSV_RESET.zeker * 1000; e.target.classList.add('zeker'); e.target.textContent = 'Click again to end it for everyone';
+};
+setInterval(() => { if (pauseEl.classList.contains('on') && document.getElementById('pzds').classList.contains('on')) dsvSpelersToon(); }, 500);
 document.getElementById('pzcfgreset').onclick = () => {
   gameTempo = tempoAdvies(); walkTempo = 1;
   sizeEl.value = 25; sizeEl.oninput();
@@ -93430,6 +94274,7 @@ document.getElementById('pzbrustd').onclick = () => { Object.assign(BRU_TEST, { 
 function toMenu(){
   autoRenUit();                                    // de auto-run van Num Lock los (AUTOREN)
   tlogAf('menu');                                  // de tester-logging: deze poging dicht (TLOG)
+  if (mpGastAlleen()){ mpGastUit(); return; }     // een gast in Co-op gaat alleen zelf weg, de rest speelt door
   if (pvp && pvp.fase !== 'lobby' && !pvp.weg){ mpNaarLobby(true); return; }   // Multiplayer: allebei terug naar de lobby, de verbinding blijft
   if (pvp && pvp.weg) pvpStop();                 // de verbinding is weg: dicht, en terug naar Host en Join
   luifelPaneelUit();                             // het paneel van Stad 11 en de sandboxknop Trampoline
@@ -93698,7 +94543,8 @@ function readLevel(txt){
                                                     : s.k === 'fosfor' ? 'fosfor'
                                                     : s.k === 'bandiet' ? 'bandiet' : s.k === 'kooiman' ? 'kooiman'
                                                     : s.k === 'meelman' ? 'bandiet' : s.k === 'schildman' ? 'schildman'
-                                                    : s.k === 'kruisboogbandiet' ? 'kruisboogbandiet' : s.k === 'zweepman' ? 'zweepman' : s.k === 'reinier' ? 'reinier' : s.k === 'reina' ? 'reina' : s.k === 'jasusi' ? 'jasusi' : s.k === 'wachtv' ? 'wachtv' : 'groen',
+                                                    : s.k === 'kruisboogbandiet' ? 'kruisboogbandiet' : s.k === 'zweepman' ? 'zweepman' : s.k === 'reinier' ? 'reinier' : s.k === 'reina' ? 'reina' : s.k === 'jasusi' ? 'jasusi' : s.k === 'wachtv' ? 'wachtv' : s.k === 'caracal' ? 'caracal' : 'groen',
+                                                ...(s.aan === 'paal' || s.aan === 'wacht' ? { aan: s.aan } : {}),   // de caracal: aan een paal of met zijn stadswacht (CAR)
                                                 n: Math.max(1, Math.min(2, Math.round(Number(s.n) || 1))),
                                                 // een panter mag alleen over keien en ravijnen als het level dat zegt
                                                 over: s.over === true,
@@ -94156,6 +95002,7 @@ function readLevel(txt){
            tickets: o.tickets === false ? false : o.tickets && typeof o.tickets === 'object' ? Object.assign({}, o.tickets) : o.tickets ? true : undefined,   // het aanvalsticket (zie TICKET); zonder veld TICKET.standaard
            ticketKeuze: !!o.ticketKeuze,                // aan het begin en na R de instellingen van het aanvalsticket (Test 96)
            wachtTune: !!o.wachtTune,                    // het paneel Guard: tune (WV, Test 113)
+           carTune: !!o.carTune,                        // het paneel Caracal: tune (CAR, Stad 25)
            brekerKeuze: !!o.brekerKeuze,                // aan het begin en na R: met of zonder schildbreker (KOOI_BANG, Test 109)
            zonnestralen: (o.zonnestralen || []).map(q => ({ x: Number(q.x), h: Number(q.h) || 0 })),   // de zonnestralen: mediteren met de stokken (STRAAL, Test 77)
            nieuweRen: o.nieuweRen !== false,                    // de nieuwe ren (REN_NIEUW, Test 75)
@@ -94290,6 +95137,7 @@ function laadLevel(lv){
   zwmLaadLevel(lv);                                // de zweepman als dit level hem gebruikt
   jasLaadLevel(lv);                                // Jasusi, de spion (ook in The Raid, in het dorp)
   wvLaadLevel(lv);                                 // de vechtende stadswacht (WV)
+  carLaadLevel(lv);                                // de caracal, en zijn stadswacht met de ketting (CAR)
   reiLaadLevel(lv);                                // Reinier, de bijlveteraan (elite), als dit level hem heeft
   reinaLaadLevel(lv);                              // Reina, de Rubywarden (elite)
   if (lv.worpOmlaag) thrOmLaad();                  // de houdposes omlaag (THR_OMLAAG_FR)
@@ -94357,6 +95205,7 @@ function laadVrij(){
   if (krbGeladen && !nodig('krb')){ for (const k in krbBank) delete krbBank[k]; krbWond = null; krbBout = null; krbGeladen = false; }
   // de schildbandiet: alleen als de JSON binnen is (een lopende fetch maakt zijn werk af)
   if (schbLagen && !nodig('schb')){ delete schbBank.lagen; schbLagen = null; schbLagenBezig = false; }
+  carVrijgeven(nodig);                             // de caracal en zijn stadswacht (CAR)
   reinaVrij();                                     // Reina: de frames weg als ze niet meer nodig is
   if (REI2_DATA && !nodig('rei2')){ for (const k in rei2Bank) delete rei2Bank[k]; REI2_DATA = null; rei2Bezig = false; REI2_GRIJP = null; }
   if (zwmData && !nodig('zwm')){ delete zwmBank.lagen; zwmData = null; zwmBezig = false; zwmStem = null; }
@@ -101375,7 +102224,7 @@ function stopSandbox(){
   document.getElementById('lives').style.display = '';
   sandboxEl.classList.remove('on');
   level = savedLevel; savedLevel = null;
-  scorps.length = 0; snakes.length = 0; panthers.length = 0; hyenas.length = 0; kooimannen.length = 0; vogels.length = 0; bandieten.length = 0; banDolken.length = 0; banVonken.length = 0; fosforSlangen.length = 0; fosforGroepen.length = 0; kruisbogen.length = 0; krbPijlen.length = 0; schildmannen.length = 0; zweepmannen.length = 0; jasusis.length = 0; wvLijst.length = 0; jasLachGehad.clear(); jasZegMap.clear(); jasStemOud.clear(); reinieren.length = 0; rei2Greep = null; reinaBang = null; reinaWolk = null; reinaBeving = null; reinaRing = null; ticketReset(); brutus = null; murg = null; murKevers.length = 0; murRook.length = 0;
+  scorps.length = 0; snakes.length = 0; panthers.length = 0; hyenas.length = 0; kooimannen.length = 0; vogels.length = 0; bandieten.length = 0; banDolken.length = 0; banVonken.length = 0; fosforSlangen.length = 0; fosforGroepen.length = 0; kruisbogen.length = 0; krbPijlen.length = 0; schildmannen.length = 0; zweepmannen.length = 0; jasusis.length = 0; wvLijst.length = 0; carLeeg(); jasLachGehad.clear(); jasZegMap.clear(); jasStemOud.clear(); reinieren.length = 0; rei2Greep = null; reinaBang = null; reinaWolk = null; reinaBeving = null; reinaRing = null; ticketReset(); brutus = null; murg = null; murKevers.length = 0; murRook.length = 0;
   arenaReset(); arena = null;                           // het veld van de arena-modus (of een arena uit de knoppen) weg, anders bleef de camera vast staan
   deadEl.classList.remove('on'); restart();
   startEl.classList.remove('off');
@@ -101429,6 +102278,7 @@ function sbSpawn(kind, kant, plek, hoogte){       // kant en plek: de arena-modu
   else if (kind === 'reina'){ const m = makeReina(x, side); m.base = vlBij(x); m.vrij = sbReiVrij; reinieren.push(m); }
   else if (kind === 'reinier'){ const m = makeReinier(x, side); m.base = vlBij(x); m.vrij = sbReiVrij; reinieren.push(m); }
   else if (kind === 'wachtv'){ const m = makeWachtv(x, side); m.base = vlBij(x); wvLijst.push(m); }
+  else if (kind === 'caracal' || kind === 'caracal_paal' || kind === 'caracal_wacht') carSpawn(kind === 'caracal' ? null : kind.slice(8), x, side, vlBij(x));
   else if (kind === 'jasusi' || kind === 'jasusi_goed'){ const m = makeJasusi(x, side, kind === 'jasusi_goed'); m.base = vlBij(x); jasusis.push(m); }
   else if (kind === 'zweepman'){ const m = makeZweepman(x, side, sbZwmFasen); m.base = vlBij(x); m.vrij = sbZwmVrij; m.slagVast = sbZwmSlag; zweepmannen.push(m); }
   else if (kind === 'schildman' || kind === 'schildman_makkelijk' || kind === 'schildman_kleur'){   // de moeilijke (standaard) of de makkelijke vorm (niveau: 'makkelijk'), die ook in zijn eigen kleur (SCHB_TINT)
@@ -101458,7 +102308,7 @@ function sbSpawn(kind, kant, plek, hoogte){       // kant en plek: de arena-modu
   // in de sandbox kijkt elke nieuwe vijand met het zicht; de knop Zicht zet het aan of uit (zie "zicht").
   // Het kooiduel niet: dat is geensceneerd, net als in een level.
   const sneakSp = sbSneakSpawn();                 // de sluipaanval: rug, draai en pat van de knoppen (zie "sneak")
-  for (const lijst of [snakes, scorps, panthers, hyenas, bandieten, schildmannen, zweepmannen, kruisbogen, fosforGroepen, jasusis, wvLijst])
+  for (const lijst of [snakes, scorps, panthers, hyenas, bandieten, schildmannen, zweepmannen, kruisbogen, fosforGroepen, jasusis, wvLijst, carLijst, kwLijst])
     for (const o of lijst) if (o.zicht === undefined) zichtZet(o, sneakSp);
   for (const k of kooimannen) if (k.zicht === undefined && !k.duel) zichtZet(k, sneakSp);
   for (const b of bandieten) if (b.zicht && !b.ambush) banLaadIdle(banVariant(b));
@@ -105248,7 +106098,7 @@ document.getElementById('sbjaskooi').onclick = () => {
 };
 // de ingehuurde patrouilles (PATROUILLE) aan of uit: een spion met een doel laat de poort en het huis dan met rust
 document.getElementById('sbjaspat').onclick = () => { patSb = !patSb; flashHint(patSb ? 'Patrols hired: the spies keep away from the gate and the house' : 'Patrols off', 2500); cv.focus(); };
-document.getElementById('sbclear').onclick = () => { scorps.length = 0; snakes.length = 0; panthers.length = 0; hyenas.length = 0; schildmannen.length = 0; zweepmannen.length = 0; jasusis.length = 0; wvLijst.length = 0; jasLachGehad.clear(); jasZegMap.clear(); jasStemOud.clear(); reinieren.length = 0; rei2Greep = null; reinaBang = null; reinaWolk = null; reinaBeving = null; reinaRing = null; brutus = null; murg = null; murKevers.length = 0; murRook.length = 0; venom.length = 0; thickets.length = 0; chips.length = 0; tonnen.length = 0; tonStukken.length = 0; wapenrekken.length = 0; hppotions.length = 0; hppotionFx.length = 0; level.rocks.length = 0; if (level.gaps) level.gaps.length = 0; if (level.grotten) level.grotten.length = 0; if (level.plafond) level.plafond.length = 0; if (level.terraces) level.terraces.length = 0; if (level.skeletten) level.skeletten.length = 0; if (level.tekens) level.tekens.length = 0; level.baviaan = null; sbBavInfo(); sbSpeervalWeg(); if (level.runes) level.runes.length = 0; level.takel = null; if (level.hangstammen) level.hangstammen.length = 0; ravijnReset(); losseSperen.length = 0; arena = null; thr = null; jav = null; jav2 = null; javLost = 0; cv.focus(); };
+document.getElementById('sbclear').onclick = () => { scorps.length = 0; snakes.length = 0; panthers.length = 0; hyenas.length = 0; schildmannen.length = 0; zweepmannen.length = 0; jasusis.length = 0; wvLijst.length = 0; carLeeg(); jasLachGehad.clear(); jasZegMap.clear(); jasStemOud.clear(); reinieren.length = 0; rei2Greep = null; reinaBang = null; reinaWolk = null; reinaBeving = null; reinaRing = null; brutus = null; murg = null; murKevers.length = 0; murRook.length = 0; venom.length = 0; thickets.length = 0; chips.length = 0; tonnen.length = 0; tonStukken.length = 0; wapenrekken.length = 0; hppotions.length = 0; hppotionFx.length = 0; level.rocks.length = 0; if (level.gaps) level.gaps.length = 0; if (level.grotten) level.grotten.length = 0; if (level.plafond) level.plafond.length = 0; if (level.terraces) level.terraces.length = 0; if (level.skeletten) level.skeletten.length = 0; if (level.tekens) level.tekens.length = 0; level.baviaan = null; sbBavInfo(); sbSpeervalWeg(); if (level.runes) level.runes.length = 0; level.takel = null; if (level.hangstammen) level.hangstammen.length = 0; ravijnReset(); losseSperen.length = 0; arena = null; thr = null; jav = null; jav2 = null; javLost = 0; cv.focus(); };
 document.getElementById('sbmurkever').onclick = () => { if (murg && murMeta){ murg.bz = true; murg.actief = true; murSet(murg, 'roep', 'brul'); } cv.focus(); };
 document.getElementById('sbback').onclick = stopSandbox;
 // het pijltje onderin het beeld: de testbalk met schuifjes uit- en inklappen (in de sandbox standaard ingeklapt)
@@ -107868,7 +108718,7 @@ function mpSpelerWeg(p, naam){
 // 'herin' met de regels, het level, de ronde, de score, de versie en de winkel. Merkte de host de refresh nog niet
 // (PVP.stilte), dan gaat de oude lijn stil weg. De gast laadt het level, krijgt meteen 'los', zet zijn spullen terug
 // (alleen als het hetzelfde potje is: pvp.run), komt naast een teamgenoot uit en ligt weer neer als hij dood was.
-// Escape of Leave (pvpStop) gooit de stand weg: alleen een refresh of een weggevallen lijn komt terug. De host zelf kan
+// Leave in de lobby (pvpStop) gooit de stand weg; een refresh, een weggevallen lijn en Leave the game (mpGastUit) niet. De host zelf kan
 // niet terug: hij is het potje.
 const MP_TERUG = { sleutel: 'amir.mpterug', geldig: 15 * 60, bewaar: 1 };
 let pvpTerugTok = null;                              // dit token gaat mee bij het bellen (pvpJoin, pvpJoinRelay)
@@ -108086,6 +108936,16 @@ function mpNaarLobby(zelf){
   if (running) toMenu();
   mpLobbyOpen();
 }
+// Een gast die midden in Co-op weggaat (Escape, Leave the game) gaat alleen zelf: de rest speelt door (pvpGastWeg bij de host), en
+// zijn stand blijft bewaard, dus met Rejoin Co-op in het hoofdmenu komt hij met al zijn spullen terug (MP_TERUG). Alleen de host
+// en de designer (dsvEinde) stoppen het potje voor iedereen (Tom, 26-12-2026). Na game over gaat iedereen nog samen naar de lobby
+function mpGastAlleen(){ return !!(pvp && !pvp.host && !pvp.weg && pvp.coop && pvp.fase === 'coop' && pvp.coop.fase !== 'uit' && pvp.terugTok && !pvp.klei && !pvp.rei); }
+function mpGastUit(){
+  pvp.coop.terugT = 0; mpTerugBewaar(0);
+  pvpStop(true);
+  toMenu();
+  showMenu('menuMain');                              // daar staat Rejoin Co-op (mpTerugKnop)
+}
 // de startplek: in Co-op per slot (de tweede gast in het midden, de derde tussen midden en links), in het Duel de host rechts en de gast links
 function pvpStartSlot(){ return pvp.coop ? pvp.mij : (pvp.mij === 0 ? 0 : 1); }
 // de startplekken: in Co-op Survival die van de map (MPC_KAARTEN), in het Duel die van PVP
@@ -108240,7 +109100,8 @@ function pvpOntvang(m){
     if (m.spelers) pvp.spelers = m.spelers.slice();
     mpSpelStart(m.regels);
   } else if (m.t === 'lobbyTerug'){
-    mpNaarLobby(pvp.host);                           // een gast drukte Escape: de host stuurt iedereen terug
+    if (pvp.host && pvp.coop && pvp.fase === 'coop' && pvp.coop.fase !== 'uit' && !dsvIs(m.p)) pvpGastWeg(m.p, 'The other player left.');   // midden in Co-op stopt een gewone gast het niet voor iedereen
+    else mpNaarLobby(pvp.host);                      // een gast drukte Escape: de host stuurt iedereen terug
   } else if (m.t === 'weg'){
     if (!pvp.host) mpSpelerWeg(m.wie, mpSpelerNoem(m.wie) || 'A player');
   } else if (m.t === 'bye'){
@@ -108457,9 +109318,9 @@ function pvpWeg(t){
   setTimeout(() => { if (pvp === p) toMenu(); }, 2500);
 }
 // opruimen: bij toMenu (Escape, Terug) of als de ander weg is
-function pvpStop(){
+function pvpStop(houd){                              // houd: mijn stand blijft staan voor Rejoin Co-op (mpGastUit)
   if (!pvp) return;
-  if (!pvp.host && pvp.terugTok) mpTerugWeg();         // bewust weg: niet meer terugkomen (MP_TERUG)
+  if (!houd && !pvp.host && pvp.terugTok) mpTerugWeg();   // bewust weg: niet meer terugkomen (MP_TERUG)
   pvpZend({ t: 'bye' });
   pvpNetStop();
   for (const k in pvp.peers){ try { pvp.peers[k].conn.close(); } catch (e){} }
@@ -108805,7 +109666,7 @@ const MPC_WINKEL_KAMER = { deur: -20130, r: -20000, l: -21700, toonbank: -21020,
 const MPC_ACHTERKAMER = { r: -22200, l: -24400, plek: -22320, kist: -23900, goud: 30 };   // 2200 breed, zoals een gewone kamer (smaller zoomt binnenZoom in)
 // de weg naar de winkel: na de laatste kill van de ronde nog `wacht` seconden op straat (de host telt, fase 'naarWinkel'),
 // dan een trage fade naar zwart en weer open in de winkel (`fade`, ook terug de straat op)
-const MPC_WINKEL_WEG = { wacht: 3, fade: { uit: 1.1, glij: 0.25, in: 1.1, dim: 1 }, aftel: 3 };   // aftel: zoveel s na het laatste Ready (Not ready houdt het tegen)
+const MPC_WINKEL_WEG = { wacht: 3, fade: { uit: 1.1, glij: 0.25, in: 1.1, dim: 1 }, aftel: 3, op: 4 };   // aftel: zoveel s na het laatste Ready (Not ready houdt het tegen)
 // de tabs van de winkel (cat in MPC_WINKEL); de eerste heet Sticks voor een stokspeler. Team alleen met een teamgenoot
 const MPC_WINKEL_CAT = [ { k: 'wapen', naam: 'Spears', stok: 'Sticks', vuur: 'Torch' }, { k: 'voorraad', naam: 'Supplies' },
   { k: 'charm', naam: 'Charms & life' }, { k: 'team', naam: 'Team' } ];
@@ -110947,6 +111808,7 @@ function mpcDood(p){ return p === 0 ? dead : !!(pvpAnderNu(p) && pvpAnderNu(p).d
 function mpcPlek(p){ return p === 0 ? { x: world, h: ph } : { x: pvpAnderNu(p).x, h: pvpAnderNu(p).h }; }
 function mpcDodenStap(){
   const C = pvp.coop, S = pvp.spelers;
+  if (C.inWinkel) return;                            // in de winkel staat iedereen vanzelf op (mpcWinkelOpStap): geen ton en geen game over
   for (const p of S){ if (mpcDood(p)){ if (C.doodT[p] == null) C.doodT[p] = C.t; } else delete C.doodT[p]; }
   for (const k in C.doodT) if (!S.includes(+k)) delete C.doodT[k];
   if (C.huisOm != null){ if (C.t >= C.huisOm) mpcEinde(); return; }   // The Raid: de deur van het huis van het dorpshoofd is gevallen
@@ -111164,6 +112026,7 @@ function mpCoopStap(rdt, dt){
   mpcDeurStap(dt);
   hinderStap(rdt);                                  // de regie van een hinderlaag (zie "de hinderlaag")
   if (C.fase !== 'uit') mpcSymboolStap();
+  mpcWinkelOpStap(rdt);                             // dood in de Water Court of de winkel: vanzelf weer op
   if (pvp.host){
     mpcHostStap(dt);
     C.zendT -= rdt; C.sleutelT -= rdt;
@@ -111184,7 +112047,7 @@ function mpCoopHud(){
   if (pvpEl('pvpscore').textContent !== sc) pvpEl('pvpscore').textContent = sc;
   raidKaartSpelStap();                               // The Raid: het doel en de beste ronde onder de score
   mpcKijkStap();
-  const wacht = dead && C.fase !== 'uit' && mpcIemandLeeft() ? 'Waiting for revive' : '';
+  const wacht = dead && C.fase !== 'uit' ? (C.inWinkel ? 'You are back up in a moment' : mpcIemandLeeft() ? 'Waiting for revive' : '') : '';
   const kijk = wacht && !winkelUIAan ? 'Watching ' + mpcKijkNaam(mpcKijkNu()) + '   \u2190 \u2192 to switch' : '';
   if (pvpEl('mpkijk').textContent !== kijk) pvpEl('mpkijk').textContent = kijk;
   const b = winkelUIAan ? '' : (wacht || pvp.banner || '');   // het winkelscherm heeft zijn eigen uitleg
@@ -111339,6 +112202,9 @@ function mpCoopOntvang(m){
   if (m.t === 'ton'){ if (!tonnen.some(t => t.mpId === m.d.id)) mpcTonZet(m.d, true); return true; }
   if (m.t === 'tkal'){ if (!pvp.host) tempelKalebasZet(m.i); return true; }      // de host legde een kalebas op het altaar (TEMPEL)
   if (m.t === 'dzo'){ if (pvp.host){ DSV.net[m.p] = !!m.a; if (m.a) DSV.ooit = true; } return true; }     // een designer-gast: de poort en het huis onsterfelijk (DSV); dan telt het potje ook bij de host niet voor de highscores
+  if (m.t === 'dsr'){ if (pvp.host && dsvIs(m.p)) dsvResetHost(m); return true; }                        // een designer-gast reset een speler (DSV)
+  if (m.t === 'dsz'){ if (!pvp.host && m.p === 0 && Number.isFinite(m.x) && Number.isFinite(m.h)) dsvOpstaan(m); return true; }   // de host: ik word gereset
+  if (m.t === 'dseind'){ if (pvp.host && dsvIs(m.p)) mpNaarLobby(true); return true; }                   // een designer-gast beëindigt het potje
   if (m.t === 'rlosb'){ const q = raidWal(); if (!pvp.host && q && q.los) q.losB = true; return true; }   // bijna dicht: de pijl knippert sneller (RAID_LOS)
   if (m.t === 'rlos'){ if (!pvp.host) raidPoortLos(false); return true; }   // de eerste vijand na de markt: de poort van The Raid gaat dicht
   if (m.t === 'rpoort'){ if (!pvp.host) raidPoortZet(m.n, m.k === 'huis' ? raidHuis() : raidWal()); return true; }    // een klap op de poort of de deur van het huis van The Raid (RAID)
@@ -112237,6 +113103,21 @@ function mpcWinkelIn(geheim, kv){
   }
   kivStart(kv);                                       // Kivuli (de host besliste het: kivBesluit)
   mpcWinkelBanner();
+}
+// Wie doodgaat terwijl de winkel open is (de wacht op de galerij van de Water Court slaat wie hem wekt), staat na
+// MPC_WINKEL_WEG.op seconden vanzelf gratis op met 1 leven, op de plek waar ook wie al dood was opstaat: er komt daar geen
+// revive-ton, en zonder hem kan het team niet verder (Tom, 26-12-2026). Ieder doet het voor zichzelf, dus ook als iedereen ligt.
+// Het hart en de veren in je tas blijven zitten (reviveZelfStap)
+function mpcWinkelOpStap(rdt){
+  const C = pvp.coop;
+  if (!C.inWinkel || !dead || stadTrapFade || reviveOnderweg(pvp.mij)){ C.opT = 0; return; }
+  C.opT = (C.opT || 0) + rdt; if (C.opT < MPC_WINKEL_WEG.op) return;
+  C.opT = 0; tlog.terugHoe = 'winkel';
+  dsvLos();
+  dead = false; lives = 1; fell = false; deadEl.classList.remove('on'); delete C.doodT[pvp.mij];
+  const x = wcNu() ? WC.brug : rmNu() ? C.rm.wx - 1.2 * CHAR_H * nowScale() : MPC_WINKEL_KAMER.plek[pvp.mij];
+  dsvZet({ x, h: binnenVloer(x, 0) }, wcNu() || rmNu() ? 1 : -1, MPC_WINKEL_WEG.fade, 3);
+  drawLives(); hudToon(); mpCoopHud();
 }
 // wie van mijn teamgenoten in de winkel al Ready drukte: een zin voor de banner en het winkelscherm ('' als niemand)
 function mpcWinkelAnderKlaar(){
