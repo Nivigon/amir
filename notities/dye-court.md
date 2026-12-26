@@ -140,6 +140,15 @@ Elke stap is los te testen, en het live level komt als laatste.
 
 Bij het inbouwen: `python3 tools/gen-klein.py` en `python3 tools/gen-offline-manifest.py`, `tools/verfhof_test.js` uitbreiden.
 
+## Ideeën van Tom (26-12-2026, nog niet gebouwd)
+
+- **Eigen muziek.** The Dye Court krijgt een eigen muziekje, met net zo'n eigen moment als de scène met het amulet bij Bibi Shani. Nu speelt er de
+  muziek van de Water Court (`wcMuz`); die is dus tijdelijk en moet vervangen worden.
+- **Eigen stemmen voor de wachters.** De zinnen van nu noemen Ishmul of de Water Court, daarom zijn er hier een paar alleen tekst (`wcStem`).
+- **Een eigen wachter.** De wacht is nu die van Ishmul (`WACHT`). Deze stad krijgt een eigen wacht, uit te werken. Eerst kiest Tom uit drie kleuren:
+  1 indigo en oker, 2 terracotta en indigo, 3 linnen en kobalt (`design/stad/verfhof/proef/dye_court/wacht_kleuren.jpg`).
+- **De naam van de stad.** Drie voorstellen van Claude: Nilara, Marangi, Kofara. Tom kiest nog.
+
 ## Vragen aan Tom
 
 Een voor een stellen, met een voorstel erbij. **Hoe het eruitziet is geen vraag meer:** dat staat op het normbeeld (de luifel in de hof, de kooien, de
