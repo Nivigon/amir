@@ -36761,7 +36761,8 @@ function popCombo(m, st, dt, uitgepraat){
 // je te kijken) tot de gids bij het station met `proef` uitgepraat is. Alleen een rol-worp terwijl hij blind is (STOF)
 // doodt hem, in een keer; al het andere ketst af (banClang), en de gids zegt wat er mis ging (`weerZeg.blind` als hij nog
 // ziet, `weerZeg.rol` als hij blind is maar het geen rol-worp was). Valt hij, dan meldt hij 'proef' en gaat de poort open.
-const PROEF = { blind: 10,   // zo lang (s) is hij blind, langer dan STOF.duur: leren zonder haast
+const PROEF = { hulpNa: 20,  // zoveel s zonder dat hij dood is: dan ook de knoppen boven zijn hoofd (proefHulp)
+  blind: 10,   // zo lang (s) is hij blind, langer dan STOF.duur: leren zonder haast
   tint: 'hue-rotate(125deg) saturate(1.5) brightness(1.08)', inv: 0.25, knock: 160 };
 function proefStation(){ return mentorAan() ? mentor.def.stations.findIndex(q => q.proef) : -1; }
 function proefSlaapt(){
@@ -36786,12 +36787,29 @@ function proefBlind(s){
   if (st && st.nuZeg){ mentorZeg(st.nuZeg, 2); mentor.faalLos = true; }
   mentor.proefBlindWas = true;
 }
+// De knoppen boven zijn hoofd, in hetzelfde wolkje als boven de oefenpop (knopWolk). De eerste poging doe je zelf (Tom,
+// 26-12-2026): het komt pas als hij weer ziet zonder dat je hem raakte (proefMis), of na PROEF.hulpNa s
+function proefHulp(){
+  if (!mentorAan()) return null;
+  const m = mentor, st = mentorStation();
+  return st && st.proef && m.fase === 'wacht' && spear && (m.proefMis || m.proefT > PROEF.hulpNa) ? m : null;
+}
+function proefHulpTeken(s, x, top, scale){
+  const aan = proefHulp(), blind = s.verblind > 0;
+  const tS = praatSinds('proefstof', !!aan && !blind), tW = praatSinds('proefworp', !!aan && blind);
+  if (!aan) return;
+  const y = top - CHAR_H * scale * 0.2, m = ctx.getTransform();
+  knopWolk(x, y, blind ? tW : tS, blind ? POP_KNOP.worp : POP_KNOP.stof);
+  const a = m.transformPoint(new DOMPoint(x - 115, y - 54)), b = m.transformPoint(new DOMPoint(x + 115, y));   // ruim om het wolkje heen
+  mentor.knopVak = { l: a.x / DPR, t: a.y / DPR, r: b.x / DPR, b: b.y / DPR };   // de tekstwolk van de gids gaat hiervoor opzij (mentorWolkTeken)
+}
 function proefDood(s){ mentorEvent('proef'); toegangOpen(); }
 // elk beeld in het proefstation: wakker worden als hij uitgepraat is, en zeggen als de bandiet weer ziet
 function proefStap(m, st, dt, uitgepraat){
   if (uitgepraat && !m.proefWakker){ m.proefWakker = true; for (const b of bandieten) if (b.proef) b.zWacht = false; }
   const b = bandieten.find(q => q.proef && q.state !== 'dood');
-  if (b && m.proefBlindWas && !(b.verblind > 0)){ m.proefBlindWas = false; if (st.zietZeg){ mentorZeg(st.zietZeg, 2.4); m.faalLos = true; } }
+  if (m.proefWakker) m.proefT = (m.proefT || 0) + dt;
+  if (b && m.proefBlindWas && !(b.verblind > 0)){ m.proefBlindWas = false; m.proefMis = true; if (st.zietZeg){ mentorZeg(st.zietZeg, 2.4); m.faalLos = true; } }
 }
 // ---- de toegangspoort (level.toegang: {x}): de linker zijpoort van de arena, los op de savanne ----
 // Dezelfde vier lagen als in de arena (ARN: schaduw en hek achter Amir, gevel en toren ervoor, design/arena/poort_l_*5),
@@ -37123,7 +37141,7 @@ function gidsSchaduw(f, im, anim, i, px, py, u, scale){
 }
 // voor Amir getekend, zodat de speler voor hem langs loopt
 function mentorTeken(groundY, scale, cx){
-  mentor && (mentor.wolkPlek = null);
+  if (mentor) mentor.wolkPlek = mentor.knopVak = null;
   if (!mentorAan()) return;
   const f = mentorFrame();
   if (!f) return;
@@ -37207,6 +37225,8 @@ function mentorWolkTeken(){
   let x = m.wolkPlek.x - bw / 2, y = m.wolkPlek.y - bh - staart;
   x = Math.max(10 + (buiten < 0 ? staart : 0), Math.min(W - bw - 10 - (buiten > 0 ? staart : 0), x));
   y = Math.max(10, Math.min(H * 0.55, y));
+  const KV = m.knopVak;                                      // over de knoppen boven de proefbandiet heen: dan erboven
+  if (KV && x < KV.r && x + bw > KV.l && y < KV.b && y + bh + staart > KV.t) y = Math.max(10, KV.t - bh - staart);
   const pop = Math.min(1, m.wolkT / 0.14), sch = 0.82 + 0.18 * (1 - Math.pow(1 - pop, 3));
   ctx.save();
   ctx.globalAlpha = Math.min(1, m.wolkT / 0.1);
@@ -92945,6 +92965,7 @@ function loop(now){
         const nbox = { l: lmid - lhalf, r: lmid + lhalf, t: vH - BAN.fig * bS, b: vH };
         if (schA > 0.5) vijandHpBalk(bodyX, nbox.t, s, scale);   // het health-balkje boven zijn hoofd (met hpBalk); als schaduw niet, dat zou hem verraden
         if (s.verblind > 0 || s.stokStun > 0) stofTeken(bodyX, nbox.t, s, scale);   // blind van het stof: sterretjes om zijn hoofd
+        if (s.proef) proefHulpTeken(s, bodyX, nbox.t, scale);          // The Blind Strike: de knoppen, na een mislukte poging
         let zbox = null;
         if (s.state === 'slag'){                         // de kling: alleen tijdens de raakframes
           const a1 = bodyX + s.face * BAN_ZWAARD.from * bS, a2 = bodyX + s.face * BAN_ZWAARD.to * bS;

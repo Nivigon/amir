@@ -323,6 +323,8 @@ kunt niet doodgaan (`onsterfelijk`). Kop in de HTML: `// ---- The Blind Strike (
   blind is (`proefMag`: `worpTref`, `jav.rol`, `verblind`) doodt hem, in een keer; al het andere ketst af met een klang
   (`proefWeer`, geen lange dekking: anders werd de goede worp daarna ook afgeweerd), en de gids zegt wat er mis ging
   (`weerZeg.blind` of `weerZeg.rol`). Blind roept hij `nuZeg`, ziet hij weer dan `zietZeg`. Dood: de eis `proef`.
+  De eerste poging doe je zonder hulp; ziet hij weer zonder dat je hem raakte, of leeft hij na `PROEF.hulpNa` s (20) nog, dan
+  komt het wolkje met de knoppen ook boven zijn hoofd (`proefHulp`, `proefHulpTeken`; Tom, 26-12-2026).
 - **De toegangspoort** (level-veld `toegang: {x}`, `TOEGANG`): de linker zijpoort van de arena (`design/arena/poort_l_*5.webp`,
   de maten uit `ARN_META`), los op de savanne, x het midden van de opening. Dicht houdt hij Amir en de bandieten tegen;
   na de proef takelt het hek op (`takelen.mp3`), en onder de boog door is het level uit (`winLevel`, geen fakkels;

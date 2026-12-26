@@ -84,6 +84,8 @@ function speler(opties){
     // een schermafdruk als het wolkje met de knoppen boven de pop verandert
     const K = popKnoppen(), kn = K ? K.join(' ') : ''; if (kn !== B.kn){ B.kn = kn; if (kn){ B.log.push(['knoppen', B.t.toFixed(1), kn]); B.shot++; } }
     const ban = bandieten.find(b => b.proef);
+    const H = proefHulp() && ban ? (ban.verblind > 0 ? 'worp' : 'stof') : '';   // het wolkje boven de proefbandiet
+    if (H !== B.hulp){ B.hulp = H; if (H){ B.log.push(['hulp boven de bandiet', B.t.toFixed(1), H]); B.shot++; } }
     if (opties.debug && Math.round(B.t * 60) % 60 === 0) B.log.push(['dbg', B.t.toFixed(0), Math.round(world), m.i, m.fase, JSON.stringify(m.eis), spear, spearX && Math.round(spearX), stofKoel.toFixed(1), m.rf && m.rf.fase, m.cb && m.cb.fase, ban && (ban.state + '@' + Math.round(ban.x) + ' blind ' + (ban.verblind || 0).toFixed(1)), Object.keys(keys).filter(k => keys[k]).join('+'), 'vast ' + amirVast(), 'stofA ' + !!stofA, 'rol ' + !!rol + '/' + !!rolW, 'reeks ' + reeks.length, 'wacht ' + wacht, 'face ' + facing, 'atk ' + atkKeyHeld, 'thr ' + !!thr, 'duck ' + duckT.toFixed(1), 'zh ' + !!zwaaiHoud, 'hurt ' + hurt]);
     if (opties.debug && st0proef() && jav && jav.rol && Math.round(B.t * 60) % 3 === 0) B.log.push(['jav', B.t.toFixed(2), Math.round(jav.x), Math.round(jav.h), jav.state, Math.round(world), ban && Math.round(ban.x), ban && ban.state, ban && (ban.verblind || 0).toFixed(2), ban && ban.inv]);
     if (B.t - B.sindsT > 60){ B.fout = 'vast in station ' + m.i + ' fase ' + m.fase + ' op x ' + Math.round(world); B.klaar = true; return; }
@@ -176,7 +178,7 @@ function speler(opties){
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
   const fouten = [];
-  page.on('pageerror', e => fouten.push('pagina: ' + e.message));
+  page.on('pageerror', e => { fouten.push('pagina: ' + e.message); console.log('FOUT pagina: ' + (e.stack || e.message)); });   // meteen: een fout in het beeld zet het spel stil
   page.on('console', m => { if (m.type() === 'error' && !/ERR_TUNNEL|ERR_NAME|ERR_INTERNET/.test(m.text())) fouten.push('console: ' + m.text()); });
   page.on('response', r => { if (r.status() === 404) fouten.push('404: ' + r.url()); });
   await page.addInitScript(() => {
