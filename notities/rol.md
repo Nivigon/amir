@@ -106,9 +106,9 @@ Per frame staat nu een factor die zijn hoofd even groot maakt als in `idle_ns` (
 hoofd; waar het hoofd ondersteboven of weg is, tussen de metingen in, en over vijf frames zacht gemaakt). De tekencode,
 de uitval van de worp en de losplek van de speer rekenen ermee. Nieuwe frames: opnieuw meten.
 
-## De talents bij de rol-worp
+## Wat er bij de rol-worp slaapt
 
-True Flight (Mkuki: de crit, met de knikkerzak) en The Pounce (Bhubesi: woede per rake rol-worp) staan in
+True Flight (de crit, met de knikkerzak) en The Pounce (woede per rake rol-worp) heeft niemand meer; ze staan in
 `notities/tribes.md`. Een rol-worp draagt daarvoor `jav.rol`, `jav.perfect` en `jav.crit`.
 
 ## De contra-worp (prototype)

@@ -180,7 +180,7 @@ het bericht. Zie "In Survival en Co-op" in `notities/vuurspuwer.md`.
   niet, een met `stok: true` (**Hardwood sticks**, 40 goud: de slag, stapslag en slag 2 kosten 0,75 in plaats van 0,5,
   `STOK.schadeHout`, `stokHoutNu`) alleen hij (`mpcWinkelVoorMij`). Het rek en `mpcSperenTerug` geven hem geen speer.
   **STOK_SPEER (14-12-2026):** wat er ook een speer in zijn hand zet, `stokSpeerWeg` haalt hem elk beeld weg (met de
-  stokken in Multiplayer of de stoktribe, `stokGeenSperen`), en de sprong kiest met de stokken nooit de speersprong
+  stokken in Multiplayer of uit het keuzescherm, `stokGeenSperen`), en de sprong kiest met de stokken nooit de speersprong
   (`wantSpear` kijkt naar `STOK_AAN`). Eerst stond `spear` soms aan: op de grond zag je de stokken, maar in de lucht
   ineens een speer, tot het volgende level.
   **Terugkomen (MP_TERUG) houdt het wapen:** `herin` stuurt `w` (het wapen) en `br` (de outfit) uit de lobby mee; de gast
@@ -245,7 +245,7 @@ het bericht. Zie "In Survival en Co-op" in `notities/vuurspuwer.md`.
 - **Geen executies:** een executie bevriest het beeld, en dat kan niet als de ander doorspeelt. In Co-op is de executie uit,
   ook de sluipaanval met de regie.
 - **De kit:** de gewone kit plus stof in de ogen (gebukt F vasthouden, 8 s afkoeling, `STOF.koel`), net als in de levels.
-  Geen talents en geen tribe; wat je erbij krijgt koop je in de winkel.
+  Wat je erbij krijgt koop je in de winkel (sinds 26-12-2026 is dit de standaard in het hele spel).
 - **Levens:** 3 per speler, met een health-balk. Een kalebas geeft er een terug.
 - **Tonnen:** elke ronde een ton op een willekeurige bereikbare plek (straat, galerij, de daken van de lage huizen, de
   kramen). Wat erin zit komt uit een knikkerzak: 20 knikkers, `kalebas`% kalebassen en de rest goud (3 voor wie hem breekt).
@@ -303,7 +303,7 @@ het bericht. Zie "In Survival en Co-op" in `notities/vuurspuwer.md`.
 
   De upgrades van een basisbeweging (reeks `fc`, `gk` of `stoot`) kosten in elke volgorde 40, dan 50, dan 60 (`MPC_KIT_PRIJS`,
   sinds 4-12-2026; zie "de kit" in `notities/combo.md` en `notities/stokken.md`). De upgrades van Full Circle mogen samen
-  (anders dan in de talent tree, waar het een keuze is). Rondom is nieuw:
+  (bij de talents van vroeger was het een keuze). Rondom is nieuw:
   Wide Circle raakt alleen voor je, dus rondom vraagt een eigen raakzone.
 - Afgewezen: de Ankh, planken voor een deur en de gouden speerpunt.
 
@@ -1269,6 +1269,35 @@ zonder moeilijkheid; de levels zijn niet veranderd. Wat samen anders is:
 - **Testen:** `node tools/mptest.js --gloed --spelers 2 --levels 3-3` (een level met zijn hinderlagen en het plein erna), `--deel markt` (kopen bij alle vier, de
   poort, game over, de slangen, een tas oprapen), `--rejoin` (op het plein en in het level). De gast speelt in een kleiner venster. Alles: `node tools/test.js gloed`.
   Zonder `--spelers 2` doet er een derde speler mee: dan kijkt de proef ook of de poort dicht blijft tot de laatste Ready is.
+
+## The Back Streets samen (gebouwd, 26-12-2026)
+
+`wijkAan`, `wijkSamen`, `wijkGast`, `wijkModus`, `wijkVanHost`, `wijkTruc`, `wijkTerugPaneel`, `mpSpeerVast`, `mpSpeerVastPas`, `pvp.regels.wijk`
+
+Op verzoek van Tom: de vijfde groep in de lijst Map van Co-op Episode, id 'w0' tot 'w6'. Dezelfde reeks `w` als alleen
+(`notities/achterbuurten.md`); de straten zijn niet veranderd. `pvp.wijk` staat alleen aan bij solo vanuit het menu; `wijkAan()` zegt of er een
+straat gespeeld wordt, ook uit de lobby (en in City Survival, die dezelfde lijst toont). Wat samen anders is:
+
+- **De modus** kiest de host in de lobby (`mpKleiToon`, `pvp.inst.wijk`) en gaat mee in `pvp.regels.wijk`. In het paneel kan hij hem wisselen
+  (`wijkmodus`). `wijkModus()` leest samen de regels en solo het apparaat; de keuze van solo verandert er niet door.
+- **Altijd de speer.** `mpSpeerVastPas` zet hem in de lobby zodra de host een straat kiest en geeft je eigen wapen terug bij iets anders. Alleen bij
+  de wissel: twee vensters op een apparaat delen `localStorage`.
+- **De panelen** komen bij iedereen. Alleen de host heeft knoppen; een gast ziet de modus, "Waiting for the host..." en Leave the game (`mpGastUit`, dus
+  met Rejoin). `paused` blijft uit, anders staat de host stil. Escape van de host brengt iedereen naar de lobby.
+- **Berichten**: `cnieuw` heeft `w: {heel, cp, m}` (opnieuw, het laatste stuk, de modus), `wijktruc` (het trucje), `wijkklaar` (de straat is uit).
+- **Vallen** is pas als iedereen ligt (`ceind`); een revive telt niet als val. Het laatste stuk geldt voor het team zodra een levende speler
+  erlangs is (`wijkStap`, bij de host). Ieder houdt zijn eigen goud en tas (`wijkS.tas`, op zijn eigen scherm).
+- **Het trucje** rekent de host uit met wie de kill maakte (`wijkKill`: zijn hoogte, zijn twee op rij, zijn levens). Haalt een speler het, dan
+  heeft het team het. `wijkZand`, `wijkOpen` en `wijkGif` gaan niet over de lijn (`mpcVeld`): alleen de host leest ze.
+- **De beloning** (`wijkGehaald`) loopt bij iedereen een keer, op zijn eigen apparaat. Play Points gaan zoals altijd alleen naar een tester.
+- **Het wapenrek** is in de straten van ieder zelf: `rek` kent maar een rek per level, en straat 7 heeft er twee.
+- **Rejoin** (`herin`, veld `wijk`): het laatste stuk, waar deze poging begon (`van`, want daarmee bouwt `wijkZwaar` het level), hoe vaak gevallen, het
+  trucje en het paneel dat er staat. Anders dan bij de andere episodes kan terugkomen ook na een val: je krijgt dan hetzelfde paneel. Of je het
+  gratis flesje van Jeradi al had, staat in de bewaarde stand (`wg`).
+- **Na straat 7** gaat de knop van de host naar de lobby; daar staat Survival.
+- **Testen:** `node tools/mptest.js --wijk --spelers 2 --levels 3-3 --zwaar easy` (een straat van begin tot eind), `--deel val` (vallen, verder, het trucje van
+  de gast; met `--zwaar nightmare` van voren af aan), `--deel extra` (de karavaan, het rek, Jeradi en elk trucje door de gast), `--rejoin` (in de straat, na de val en
+  aan het eind). Alles: `node tools/test.js wijk`.
 
 ## De hinderlaag en het leiband (gebouwd, 20-11-2026)
 

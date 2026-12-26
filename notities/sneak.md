@@ -30,7 +30,7 @@ Voor hem geldt gewoon het zicht; lawaai hoort hij ook als je voor hem buiten zij
 
 Lopend (en met de renstoot) hoort hij je altijd minstens voorbij je steek (`sneakSteekVer`: de verste speerpunt uit
 `TIP_DX` plus `steekR`, keer `SNEAK.gehoor.steek` 1,3, plus `steekLijf` 0,6 Amir voor zijn lijf), ook met Soft Step. Zonder
-die vloer kon je in een testlevel (daar heb je alle talents, dus Soft Step halveerde het gehoor naar 162 px) gewoon
+die vloer kon je in een testlevel (daar had je toen alle talents, dus Soft Step halveerde het gehoor naar 162 px) gewoon
 lopend binnen steekafstand komen (de steek raakt een bandiet tot zo'n 280 px op 1280x720). Nu hoort hij je daar op
 ongeveer 400 px, op 852x393 op 220 px, en wie lopend aanvalt mist of treft een wakkere vijand.
 
@@ -145,20 +145,17 @@ Boven elke mens-vijand die zo speelt (vanuit `vijandHpBalk` en `schildHpBalk`, o
 dicht oog, met de argwaan als een gele boog die eromheen volloopt; kijkt hij om, dan een vraagteken; is hij net
 wakker, dan `SNEAK.wakker` (0,7 s) een rood uitroepteken. Zo leest de speler het raam.
 
-## Talents (tijdelijk)
+## Wat hier slaapt
 
-- **Soft Step** (Mkuki, `soft_step`, `factor` 0,5): de voetstappen dragen half zo ver; pulsen niet.
-- **Lion's Patience** (Bhubesi, `lions_patience`, `factor` 2): de argwaanklok loopt half zo snel.
-
-Beide achteraan in hun tree, dus na het vierde uitgespeelde level. Het zijn plaatshouders tot de echte sluip-tree
-er is; een echte zou Impungushe en het mes de kans geven om van achteren dodelijk te zijn (het mes doodt nu niets).
+Soft Step (`soft_step`, de voetstappen dragen half zo ver) en Lion's Patience (`lions_patience`, de argwaanklok loopt half zo
+snel) waren talents. Niemand heeft ze meer; hun getallen staan in `KIT_SLAAPT` (`notities/tribes.md`).
 
 ## Sandbox
 
 Onder Vijanden, de rij **Sluipaanval**: **Sluipaanval** (`sbsneak`, zet Zicht mee aan), **Rug naar Amir**,
 **Draait om** (nee, 4, 8, 15 s) en **Patrouille** zijn de spawnvlaggen voor elke vijand die je daarna neerzet
 (`sbSneakSpawn` in `sbSpawn`), **Toon gehoor** (`sneakToon`, `sneakTeken`) tekent de strook op je vloer tot waar je
-voetstappen dragen en de pulsen als ringen. Soft Step en Lion's Patience staan bij hun tribe onder Speer.
+voetstappen dragen en de pulsen als ringen.
 
 ## Test 61: De sluipaanval
 

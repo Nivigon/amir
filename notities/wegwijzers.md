@@ -228,7 +228,7 @@ schaduwkant naar de nevel en de lucht, de lichte kant naar de kleur van de zon (
 ## De hangende stam (HSTAM) en het stof in het regenwoud
 
 Een bemoste boomstam aan twee lianen (`hangstammen: [{x, h, breed}]`), proefstuk Test 82 in de reeks Test levels
-rainforest (`RW_LEVELS`, met Test 81; de knop Rainforest in het Test Lab, zonder tribekeuze). Het plaatje komt uit
+rainforest (`RW_LEVELS`, met Test 81; de knop Rainforest in het Test Lab). Het plaatje komt uit
 Grok (`design/regenwoud/hangstam/bron/hangstam_grok2.png`, de scherpere download van 1600x1200 die al doorzichtig is;
 de eerste plaat `hangstam_grok.png` staat er nog naast); `tools/hangstam_knip.py` houdt dan de eigen alpha, haalt het witte randje weg en knipt er `stam.png` (de stam met
 de knopen) en `liaan.png` (een rechtgetrokken stuk liaan dat naadloos onder elkaar past) uit. Een nieuwe plaat vraagt nieuwe maten in
