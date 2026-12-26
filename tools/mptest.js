@@ -1450,6 +1450,8 @@ async function jeradiProef(R){
   if (binnen) await wacht(2500);
   await weg();
   if (kaart === 'ishmul' || kaart === 'heist') await H.page.evaluate(() => { const s = jasusis.find(q => q.vrede); s.x = 5400; s.goedT = 99; s.loopt = true; });
+  if (kaart !== 'raid') for (const r of R) meld(await tot(r.page, () => jasusis.some(s => s.vrede) && JAS.vredeSets.every(k => jasBank[k] && jasBank[k].every(im => !im || imgReady(im))) && !jasBank.aanval && !jasBank.dood, null, 20000),
+    r.wie + ': de dadelverkoper heeft al zijn frames, en de vechtsets zijn niet geladen');
   meld(await tot(H.page, () => jer.set === 'fluister' || jer.set === 'rug', null, 90000), 'host: hij fluistert', await stand(H));
   meld(await tot(G.page, () => jer.set === 'fluister' || jer.set === 'rug', null, 8000), 'gast: hij fluistert', await stand(G));
   const a = await stand(H), b = await stand(G); meld(Math.abs(a.x - b.x) < 25 && a.flip === b.flip, 'op dezelfde plek (' + a.x + ', ' + b.x + ')');

@@ -489,6 +489,9 @@ andere werkmap (een `git worktree` van de vorige versie) om voor en na te vergel
 andere test mee. De MB's lees je af op volle snelheid: over een trage lijn vraagt de waakhond (`laadWaak`) plaatjes die langer dan 12
 seconden openstaan nog een keer.
 
+De proef van 26-12-2026 (alle vijandsoorten aan, twee rondes): 450 MB werd 320 MB (decor 85,5 naar 21, de spion 73 naar 7,4), en op
+100 Mbit was alles binnen na 40 s in plaats van 53. Per beeld scheelt het bij de kleigrond een paar ms, elders niets meetbaars.
+
 ## De kleigrond gelijk: tools/kleigrond_gelijk.js
 
 `node tools/kleigrond_gelijk.js [--kaart heist] [--breed 1920 --hoog 1080] [--dpr 1.5]`: zie "Wat onder de strook ligt" in

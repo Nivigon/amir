@@ -129,8 +129,8 @@ eigen set uit Grok zonder lijnen); een grondsoort-strook naar het regenwoud is n
 De kleigrond ligt over de straat heen, die er eerst helemaal onder getekend werd: straat, ondervloer, randen, en dan de klei in
 een paar lagen. De laatste laag (tegelrij 44 tot 299 en de ondervloer vanaf 337) is dekkend, dus alleen twee smalle banden laten
 iets van eronder zien. `sgDekVakken` geeft die banden plus alles buiten de strook, en `sgInVakken` tekent de lagen eronder alleen
-daar. Zo tekent hij 0,5 tot 0,8 scherm klei per beeld in plaats van 3,5, met hetzelfde beeld. Het aantal keer tekenen daalt niet
-(140 tot 250), de stukken zijn alleen veel kleiner.
+daar. Zo tekent hij 0,5 tot 0,8 scherm klei per beeld in plaats van 1,0 tot 1,7 (binnen het knipvak gemeten), en kost de grond
+een derde minder tijd, met hetzelfde beeld. Het aantal keer tekenen daalt niet (140 tot 250), de stukken zijn alleen kleiner.
 
 Nakijken: `node tools/kleigrond_gelijk.js` tekent dezelfde plek op de oude en de nieuwe manier en vergelijkt de pixels. Een paar
 losse pixelkolommen op de rand van een vak mogen hooguit 8 op 255 schelen (afronding van de browser); meer is FOUT. De lagen in
