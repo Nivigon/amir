@@ -1,6 +1,6 @@
-# The Dye Court: wat er nog bij komt (overdracht, 26-12-2026)
+# The Dye Court: het normbeeld en wat er nog bij komt (26-12-2026)
 
-**Status: beelden klaar, code nog niet.** Stad 24 (de hof, de brug en de trappen) staat al in live, zie `notities/verfhof.md`. Dit is
+**Status: stap 1 is gebouwd** (de hof zoals op de norm, met luifel, deuren, volk en achtergrond), zie `notities/verfhof.md`. Dit is
 alles wat daarna met Tom is ontworpen: de aansluiting op The Dye Yard, de nieuwe achtergrond, de luifel en de kelder.
 De naam in het spel wordt **The Dye Court** (Tom, 25-12-2026). In de code en de mappen blijft het `verfhof`.
 
@@ -85,7 +85,7 @@ omlaag is plus. **De volledige lijst staat in `norm_plaatsing.json`**; hieronder
 | stadspoort | een dichte pleinpoort rechts van de hof, zoals aan het eind van de Water Court, linkerkant ongeveer x 17,7 | bestaat |
 
 De springroute: kistje, luifel, door de dunne brugvloer naar de straat (1,94 Amir boven de hof). Gerekend met een sprong van 0,83 Amir
-(208 bij een lengte van 251). **Niet in het spel getest.** De luifel hangt tegen de muur, Amir loopt er voorlangs. Hij kan veren zoals het
+(208 bij een lengte van 251). Getest, ook op een traag toestel (`tools/verfhof_test.js luifel`). De luifel hangt tegen de muur, Amir loopt er voorlangs. Hij kan veren zoals het
 doek van de kraam (`STAD.kraam.doek`), en inzakken onder zijn voeten zoals de strakke luifel.
 
 ### De overkant van de hof
@@ -131,7 +131,7 @@ y 0 op pixel 1279) en `achtergrond.json` met de huizen per laag (soort, verdiepi
 
 Elke stap is los te testen, en het live level komt als laatste.
 
-1. Stad 24 bijwerken: borstwering, overkant, droogpalen, luifel met kistje, stadspoort. Tom springt de route.
+1. **Klaar (26-12-2026).** Stad 24 bijwerken: borstwering, overkant, droogpalen, luifel met kistje, stadspoort. Tom springt de route.
 2. De achtergrond en de savanne in Stad 24, bij dag, avond en nacht. Stad 24 loopt daarvoor links door in een kopie van de straat van
    The Dye Yard, zonder vechten (Tom, 26-12-2026). Daar keurt hij ook de kooien en de hints, voordat het live level verandert.
 3. De kelder achter het luik, in Stad 24.

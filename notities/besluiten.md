@@ -5,6 +5,10 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 26-12-2026 | Claude bouwt stap 1 tot en met 3 van The Dye Court achter elkaar en pusht en merget ze zelf; The Dye Yard koppelen (stap 4) pas na een apart ja | Tom: loop jezelf door de stappen tot het eindproduct staat | notities/dye-court.md |
+| 26-12-2026 | De luifel in de hof veert je omhoog zoals elke andere luifel, en op luifel en brug telt een sprong die net te laag blijft (`grijp` 0,1 Amir) | Keuze van Tom; op een traag toestel komt de sprong anders net tekort | notities/verfhof.md |
+| 26-12-2026 | Duka en Bibi Shani zitten al op hun plek in The Dye Court, Duka nog zonder winkel, en er loopt volk rond | Tom wil voelen hoe het is | notities/verfhof.md |
+| 26-12-2026 | In The Dye Court is de straat hoogte 0 en ligt de hof eronder (was omgekeerd) | Keuze van Claude: dan sluiten de straat van The Dye Yard, volk en kooien zonder verschil aan | notities/verfhof.md |
 | 26-12-2026 | The Dye Court wordt gebouwd zoals op het normbeeld (`design/stad/verfhof/proef/dye_court/norm_hele_plaatje.jpg`); afwijken alleen in overleg | Tom: zo wil ik het zien worden | notities/dye-court.md |
 | 26-12-2026 | In The Dye Court zit Duka achter de middelste deur in de hof, Bibi Shani achter een deur onder in de verftoren (gekozen boven een open winkel), en eventueel Kivuli en Jeradi in de kelder als het luik open staat | Keuze van Tom: zo krijgt elke plek een eigen handelaar | notities/dye-court.md |
 | 26-12-2026 | Uit de kooien van The Dye Yard kan elk wild dier komen, ook een slang of schorpioen, en een lege kooi wordt binnen de ronde weer vol; is de hof open, dan blijven de deurtjes dicht. Links lopen de beesten vanuit de savanne het dorp in. Het Duel krijgt hetzelfde beeld, met dichte kooien | Tom: links begint de natuur, daar horen ze vandaan te komen | notities/dye-court.md |
