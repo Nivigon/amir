@@ -197,10 +197,15 @@ Tom: van een hoogte landde het vuur raar, en op de stenen brug van Ishmul lag he
   het hoogst (`top`, `vsKoolHoog`). Zolang `t` negatief is doet een plek niets.
 - **De vloer** (`vsVloer`): die van `vloerBij`, plus wat alleen Amir draagt (`platsNear`): het dek van de stenen boogbrug (`BOOG`), de rand van een
   fontein, het dak van een kraam. Eerst lag het vuur daar op de grond eronder. Op zo'n blok stopt het aan de rand. Wat beweegt of smaller is dan 1,2 Amir
-  (`plat`) telt niet mee, anders bleef er op een kist bijna geen vuur over.
+  (`plat`) telt niet mee, anders bleef er op een kist bijna geen vuur over. Een doek of luifel telt altijd mee, hoe smal ook (de luifelkraam is 1,1 Amir).
+- **Op een dak of doek voor hem** (`vsLandDak`, 26-12-2026): ligt er tussen zijn mond en het verste punt van de strook iets hogers waar de straal van
+  boven op valt (het rieten dak of de doek van een kraam, een luifel, een galerij, een terras), dan ligt al het vuur daarop en niets op de straat eronder.
+  Eerst ging het erdoorheen. Wat lager is dan 0,5 Amir (`VS.land.dak`, een tafel) vangt niets op, en een dak waar hij zelf nog onder staat ook niet.
+- **Op een kort dak** (`vsDoekOp`) loopt het vuur van rand tot rand, ook een stukje achter hem, en wijst de straal niet voorbij de rand (`vsRaakX`).
+  Op een schuine luifel volgt het de helling (het veld `schuin` van zijn vloer, `vsSchuinOp`).
 - **Op de boogbrug** tekenen de vlammen 24 hoger (`vsKoolBoog`), want de zijmuur staat voor zijn voeten en verborg ze.
 - **Co-op**: `vk` stuurt ook de inslag (`r`), de kant (`k`) en het wachten (`w`) mee; zonder `r` begint het zoals vroeger, van de eerste plek af.
-- **Proef**: deel `trap` van `tools/vuurcity_test.js` (laag, hoog en op de brug).
+- **Proef**: deel `trap` van `tools/vuurcity_test.js` (laag, hoog en op de brug) en `tools/vuurdak_test.js` (daken en doeken).
 
 ### Verschil met de proef
 

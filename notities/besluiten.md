@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 26-12-2026 | Het vuur van de backjump blijft liggen op een rieten dak, de doek van een luifelkraam of een luifel, in plaats van op de straat eronder; een tafel vangt het niet op | Tom: het ging er altijd doorheen. De tafel is een keuze van Claude: anders haalt het vuur naast een kraam de vijanden op straat niet meer | notities/vuurspuwer.md |
 | 26-12-2026 | De vuurspuwer en de bandieten krimpen ook ineen als ze geraakt worden | Raken moet voelen als raken (Tom koos de clips); bij de bandiet alleen beeld, zodat het gevecht niet makkelijker wordt | `vaFlinchMag`, `BAN_FLINCH` |
 | 26-12-2026 | De designer kan bij een notitie een schermafdruk meesturen (Shift+T); de foto gaat naar een eigen map in de Drive van Tom, met de link en het plaatje in de Sheet | Tom vroeg het: zo is een bug te zien en door Claude in te lezen | notities/designer-notities.md |
 | 26-12-2026 | De oude oranje savannevloer gaat uit alle echte levels; daar ligt overal de kleigrond, ook in The Ember Road 1, 2 en 5, King's Arena, The Gates en de savannestrook van Ishmul, The Caravan en The Heist. De testlevels en de kale sandbox blijven zoals ze zijn | Tom wil overal de vloer van Survival; bij The Ember Road was hij vergeten. De testlevels "zijn voorlopig gewoon wat ze zijn" | notities/grondsoort.md |

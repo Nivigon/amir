@@ -458,6 +458,9 @@ bereik van beide slagen op een bandiet.
 `node tools/vuurkit_test.js [map]` doet hetzelfde voor de tweede kit (Vuurkit: ontwerp), maar wacht op de toestand van het spel, en kijkt of de
 knoppen van de derde kit (Mwenge 11), de vierde (Mwenge 12) en de vijfde (Mwenge 13) werken.
 
+`node tools/vuurdak_test.js [map]` meet waar het vuur van de backjump ligt naast en op een rieten dak, een luifelkraam en een schuine springdoek
+(Kofara, The Raid, The Clay City 1), en dat het op vlakke grond, laag en van onder het dak beneden blijft. Een paar minuten.
+
 `node tools/vuurlevels_test.js [map] [nummer]` speelt de levels Mwenge 1 tot en met 13, of een ervan. Mwenge 11 draait in drie vensters tegelijk:
 de charges en de tang, de stoot, en elke upgrade aan en uit. Mwenge 12 in drie: de schouderduw (uit en aan, ook na de rol door vuur: wie meegaat, hoe ver, hoe lang verdoofd), Mega scorched (lengte, duur, schade per tik, geen nieuwe versterking, geen
 stapeling, zonder tweede punt, een bandiet die er helemaal doorheen loopt, `slow` in de meter, en de afdrukken `twaalf_*.png`) en Momentum (de tijden met en
