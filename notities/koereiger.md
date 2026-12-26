@@ -110,7 +110,7 @@ ElevenLabs Sound Effects, door Tom gekozen (van elke ronde versie 1), bijgeknipt
 | bestand | wanneer |
 | --- | --- |
 | `roep.mp3` (0,3 s) | op het eerste beeld van `schrik`, als de snavel opengaat |
-| `opvliegen_licht.mp3` of `opvliegen_zwaar.mp3` | bij de afzet (beeld 5 van `schrik`). Nu de lichte (`koeVlieg`), met snellere slagen; Tom kiest nog |
+| `opvliegen_licht.mp3` of `opvliegen_zwaar.mp3` | bij de afzet (beeld 5 van `schrik`). In het spel klinkt de lichte (`koeVlieg`): snellere slagen, dat past bij een kleine vogel. De zware zit alleen onder de sandboxknop |
 | `takritsel.mp3` (0,6 s) | bij de afzet uit een boom, zacht eronder; niet op de grond of een dak |
 
 Zachter naarmate Amir verder weg is, van de kant waar de vogel zit, hooguit twee roepen tegelijk. Idle en poetsen zijn stil.
