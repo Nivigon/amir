@@ -28222,7 +28222,7 @@ let reviveDoodT = 0;
 function reviveOnderweg(p){ return zhLijst.some(z => z.voor === p && !z.op) || bnBezig(p); }
 function reviveZelfKan(){ return zhCarry > 0 || bnCarry > 0 || reviveOnderweg(pvp.mij); }
 function reviveZelfStap(dt){
-  if (!pvp || !pvp.coop || !dead){ reviveDoodT = 0; return; }
+  if (!pvp || !pvp.coop || !dead || pvp.coop.inWinkel){ reviveDoodT = 0; return; }   // in de winkel sta je gratis op (mpcWinkelOpStap)
   reviveDoodT += dt;
   if (reviveOnderweg(pvp.mij) || reviveDoodT < ZH.soloWacht) return;
   if (zhCarry > 0){
@@ -108858,7 +108858,7 @@ const MPC_WINKEL_KAMER = { deur: -20130, r: -20000, l: -21700, toonbank: -21020,
 const MPC_ACHTERKAMER = { r: -22200, l: -24400, plek: -22320, kist: -23900, goud: 30 };   // 2200 breed, zoals een gewone kamer (smaller zoomt binnenZoom in)
 // de weg naar de winkel: na de laatste kill van de ronde nog `wacht` seconden op straat (de host telt, fase 'naarWinkel'),
 // dan een trage fade naar zwart en weer open in de winkel (`fade`, ook terug de straat op)
-const MPC_WINKEL_WEG = { wacht: 3, fade: { uit: 1.1, glij: 0.25, in: 1.1, dim: 1 }, aftel: 3 };   // aftel: zoveel s na het laatste Ready (Not ready houdt het tegen)
+const MPC_WINKEL_WEG = { wacht: 3, fade: { uit: 1.1, glij: 0.25, in: 1.1, dim: 1 }, aftel: 3, op: 4 };   // aftel: zoveel s na het laatste Ready (Not ready houdt het tegen)
 // de tabs van de winkel (cat in MPC_WINKEL); de eerste heet Sticks voor een stokspeler. Team alleen met een teamgenoot
 const MPC_WINKEL_CAT = [ { k: 'wapen', naam: 'Spears', stok: 'Sticks', vuur: 'Torch' }, { k: 'voorraad', naam: 'Supplies' },
   { k: 'charm', naam: 'Charms & life' }, { k: 'team', naam: 'Team' } ];
@@ -111000,6 +111000,7 @@ function mpcDood(p){ return p === 0 ? dead : !!(pvpAnderNu(p) && pvpAnderNu(p).d
 function mpcPlek(p){ return p === 0 ? { x: world, h: ph } : { x: pvpAnderNu(p).x, h: pvpAnderNu(p).h }; }
 function mpcDodenStap(){
   const C = pvp.coop, S = pvp.spelers;
+  if (C.inWinkel) return;                            // in de winkel staat iedereen vanzelf op (mpcWinkelOpStap): geen ton en geen game over
   for (const p of S){ if (mpcDood(p)){ if (C.doodT[p] == null) C.doodT[p] = C.t; } else delete C.doodT[p]; }
   for (const k in C.doodT) if (!S.includes(+k)) delete C.doodT[k];
   if (C.huisOm != null){ if (C.t >= C.huisOm) mpcEinde(); return; }   // The Raid: de deur van het huis van het dorpshoofd is gevallen
@@ -111217,6 +111218,7 @@ function mpCoopStap(rdt, dt){
   mpcDeurStap(dt);
   hinderStap(rdt);                                  // de regie van een hinderlaag (zie "de hinderlaag")
   if (C.fase !== 'uit') mpcSymboolStap();
+  mpcWinkelOpStap(rdt);                             // dood in de Water Court of de winkel: vanzelf weer op
   if (pvp.host){
     mpcHostStap(dt);
     C.zendT -= rdt; C.sleutelT -= rdt;
@@ -111237,7 +111239,7 @@ function mpCoopHud(){
   if (pvpEl('pvpscore').textContent !== sc) pvpEl('pvpscore').textContent = sc;
   raidKaartSpelStap();                               // The Raid: het doel en de beste ronde onder de score
   mpcKijkStap();
-  const wacht = dead && C.fase !== 'uit' && mpcIemandLeeft() ? 'Waiting for revive' : '';
+  const wacht = dead && C.fase !== 'uit' ? (C.inWinkel ? 'You are back up in a moment' : mpcIemandLeeft() ? 'Waiting for revive' : '') : '';
   const kijk = wacht && !winkelUIAan ? 'Watching ' + mpcKijkNaam(mpcKijkNu()) + '   \u2190 \u2192 to switch' : '';
   if (pvpEl('mpkijk').textContent !== kijk) pvpEl('mpkijk').textContent = kijk;
   const b = winkelUIAan ? '' : (wacht || pvp.banner || '');   // het winkelscherm heeft zijn eigen uitleg
@@ -112293,6 +112295,21 @@ function mpcWinkelIn(geheim, kv){
   }
   kivStart(kv);                                       // Kivuli (de host besliste het: kivBesluit)
   mpcWinkelBanner();
+}
+// Wie doodgaat terwijl de winkel open is (de wacht op de galerij van de Water Court slaat wie hem wekt), staat na
+// MPC_WINKEL_WEG.op seconden vanzelf gratis op met 1 leven, op de plek waar ook wie al dood was opstaat: er komt daar geen
+// revive-ton, en zonder hem kan het team niet verder (Tom, 26-12-2026). Ieder doet het voor zichzelf, dus ook als iedereen ligt.
+// Het hart en de veren in je tas blijven zitten (reviveZelfStap)
+function mpcWinkelOpStap(rdt){
+  const C = pvp.coop;
+  if (!C.inWinkel || !dead || stadTrapFade || reviveOnderweg(pvp.mij)){ C.opT = 0; return; }
+  C.opT = (C.opT || 0) + rdt; if (C.opT < MPC_WINKEL_WEG.op) return;
+  C.opT = 0; tlog.terugHoe = 'winkel';
+  dsvLos();
+  dead = false; lives = 1; fell = false; deadEl.classList.remove('on'); delete C.doodT[pvp.mij];
+  const x = wcNu() ? WC.brug : rmNu() ? C.rm.wx - 1.2 * CHAR_H * nowScale() : MPC_WINKEL_KAMER.plek[pvp.mij];
+  dsvZet({ x, h: binnenVloer(x, 0) }, wcNu() || rmNu() ? 1 : -1, MPC_WINKEL_WEG.fade, 3);
+  drawLives(); hudToon(); mpCoopHud();
 }
 // wie van mijn teamgenoten in de winkel al Ready drukte: een zin voor de banner en het winkelscherm ('' als niemand)
 function mpcWinkelAnderKlaar(){

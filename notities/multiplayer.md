@@ -842,6 +842,10 @@ zelf bleef zoals het was: gevels 0 tot 2 en hun indexen (deuren, fakkels, tonple
 - **Open** (`mpcWinkelIn` op Ishmul): `wcOpen` zet `rechtsWall` op `WC.rechts` (6960) en `randZicht` op 780. De camera blijft die van Ishmul, en Ishmul heeft `camKlem` (op verzoek, 07-12-2026, net als Stad 18): Amir staat in de outskirts, op het plein en op het hof even hoog in beeld, met overal evenveel lucht. Zonder `camKlem` stond hij op het plein en het hof (h 84 en 140) hoger in beeld dan in de outskirts (h 0), omdat de camera pas boven `klimLift` meeklimt. Geen
   fade: wie leeft blijft staan, wie dood was staat op op de brug (`WC.brug`, met een fade). De voorwaarden zijn die van de winkel
   (`naarWinkel`, de baaskist eerst leeg met "Empty the veteran's chest first").
+- **Dood in de Water Court** (`mpcWinkelOpStap`, sinds 26-12-2026): wie doodgaat terwijl de winkel open is, staat na `MPC_WINKEL_WEG.op`
+  (4) s vanzelf op bij de brug (`WC.brug`), gratis en met 1 leven, ook als het hele team ligt. Er komt daar geen revive-ton. Het hart en
+  de veren in zijn tas blijven zitten. Op The Raid is het in het dorp, op de andere maps in de winkel. Dood gaan kan daar door de wacht op
+  de galerij boven Duka: wie hem wekt krijgt een klap van 1 leven (`wachtBetrap`), dus met 1 leven of minder val je.
 - **Het bord** (`#wcbord`, `wcBordToon` uit `pvpStap`): "The water court is open", "You must go" en een pijl naar rechts, zolang je
   er nog niet bent; na de Ready "Everyone is ready", "Head back to Ishmul" en een pijl naar links, zolang je nog niet terug bent.
 - **De grens**: de stadswacht (`WACHT`, rol `wc` in `stadswachten`) op `WC.dorpX` (270), op de looplijn zoals Amir en de vijanden.

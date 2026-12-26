@@ -1105,6 +1105,16 @@ async function dsResetProef(R){
   await H.page.evaluate(() => { world = MPC_WINKEL_KAMER.plek[0]; ph = binnenVloer(world, 0); pvp.coop.wc.in = true; }); await wacht(500); await klik(H, 1); await wacht(1500);
   meld(await G.page.evaluate(() => { const b = binnenBij(world); return !!(b && b.winkel); }), 'designer in de winkel van Duka: de gast staat er ook ' + JSON.stringify(await plek(G)));
   await straat();
+  // 6. vanzelf op in de Water Court: gast, host, en allebei tegelijk
+  meld(await open(), 'de Water Court weer open'); for (const r of R) await r.page.evaluate(() => { MPC_WINKEL_WEG.op = 4; });
+  for (const [n, wie] of [['de gast', [G]], ['de host', [H]], ['iedereen', [H, G]]]){
+    for (const r of R){ await r.page.evaluate(() => { pvp.coop.wc.in = true; zhCarry = 1; }); await zet(r, 3000); } await wacht(500);
+    const t0 = Date.now(); for (const r of wie) await dood(r); await wacht(1500);
+    meld((await Promise.all(wie.map(r => r.page.evaluate(() => dead)))).every(Boolean), 'Water Court, ' + n + ' dood: hij ligt eerst');
+    for (const r of wie){ const ok = await tot(r.page, () => !dead && !stadTrapFade && Math.abs(world - WC.brug) < 60, null, 15000); meld(ok && await r.page.evaluate(() => lives === 1 && zhCarry === 1), 'Water Court, ' + n + ' dood: ' + r.wie + ' staat op bij de brug met 1 leven, zijn hart nog in de tas, na ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s ' + JSON.stringify(await plek(r))); }
+    meld(await H.page.evaluate(() => pvp.coop.fase === 'winkel') && await G.page.evaluate(() => pvp.coop.inWinkel), 'Water Court, ' + n + ' dood: geen game over, het potje loopt');
+  }
+  await straat();
   // 7. de gast gaat alleen weg en komt terug
   await rust(); await rol(H, 'tester'); await G.page.evaluate(() => { pvp.coop.goud = 77; hppotionCarry = 2; dead = false; });
   await G.page.evaluate(() => pauseGame()); meld(await G.page.evaluate(() => /Leave the game/.test(document.getElementById('pzmenu').textContent)), 'bij de gast heet de knop Leave the game'); await foto(G, 'menu_gewone_gast');
