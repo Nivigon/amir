@@ -278,7 +278,7 @@ const srv = http.createServer((q, r) => {
         await klaar(); return uit;
       }, deel);
       r.elf = u; const J = JSON.stringify, eis = (n, doe) => { if (r[n] === undefined && u[n] === undefined) return; if (!doe()){ mis++; console.log('MIS elf.' + n, J(u[n] === undefined ? r[n] : u[n])); } }, bij = (a, b, m = 0.12) => Math.abs(a - b) <= m;
-      eis('keuze', () => J(r.keuze) === '[false,false,false,true,3,false,true,false]');
+      eis('keuze', () => J(r.keuze) === '[false,false,false,true,4,false,true,false]');
       eis('charges', () => J(u.charges) === '[2,true,1,true,0,false,1,2,0]'); eis('laadT', () => bij(u.laadT[0], 10, 0.3) && bij(u.laadT[1], 20, 0.4)); eis('basis', () => !u.basis[0] && u.basis[2] === 0 && u.basis[3] === 0); eis('stunT', () => bij(u.stunT, 1.5)); eis('duw', () => u.duw[0] > u.duw[1] + 0.3 && u.duw[1] > 0.1); eis('wankel', () => u.wankel > 0.4 && u.wankel < 0.65);
       for (const k of ['bandiet', 'schildman', 'hyena', 'kruisboogbandiet']) eis('niet_' + k, () => bij(u['niet_' + k][0], 1.5, 0.15) && u['niet_' + k][1] > 0.1 && (k === 'hyena' || u['niet_' + k][2] > 0.2) && u['niet_' + k][3] === 0);
       eis('na_ArrowRight', () => bij(u.na_ArrowRight[0], 0.66, 0.08) && u.na_ArrowRight[1] === 1 && u.na_ArrowRight[2] === 0); eis('na_ArrowLeft', () => bij(u.na_ArrowLeft[0], 1.03, 0.1) && u.na_ArrowLeft[1] === -1); eis('beide', () => u.beide[1] && u.beide[2] === 0);
@@ -379,7 +379,7 @@ const srv = http.createServer((q, r) => {
         await klaar(); return uit;
       }, deel);
       r.twaalf = u; const J = JSON.stringify, eis = (n, doe) => { if (r[n] === undefined && u[n] === undefined) return; if (!doe()){ mis++; console.log('MIS twaalf.' + n, J(u[n] === undefined ? r[n] : u[n])); } }, bij = (a, b, m = 0.05) => Math.abs(a - b) <= m;
-      eis('keuze', () => J(r.keuze) === '[true,true,true,true,3,false,true,true,false,false]');
+      eis('keuze', () => J(r.keuze) === '[true,true,true,true,4,false,true,true,false,false]');
       // Mega: 3,4 Amir lang (gewoon 2,0 van hart tot hart), 6,5 s, 0,5 per tik om de 0,7 s, tempo 50%
       eis('gewoon', () => bij(u.gewoon[0], 1.96) && u.gewoon[2] === 4.5); eis('mega', () => bij(u.mega[0], 3.36) && J(u.mega.slice(2, 8)) === '[6.5,true,true,true,true,0]' && u.mega[8] < 0.3);
       eis('stapel', () => u.stapel[0] === 0); eis('megaTik', () => u.megaTik.length === 3 && u.megaTik.every(q => q[0] === 0.5) && bij(u.megaTik[1][1] - u.megaTik[0][1], 0.7, 0.06) && u.megaTraag === 0.5);
@@ -454,7 +454,7 @@ const srv = http.createServer((q, r) => {
         uit.slow = filterTraagTot; await klaar(); return uit;
       });
       r.dertien = u; const J = JSON.stringify, bij = (a, b, m = 0.05) => Math.abs(a - b) <= m, eis = (n, ok) => { if (!ok){ mis++; console.log('MIS dertien.' + n, J(u[n] === undefined ? r[n] : u[n])); } };
-      eis('keuze', J(r.keuze) === '[true,true,true,true,3,false,true,true,3]');
+      eis('keuze', J(r.keuze) === '[true,true,true,true,4,false,true,true,3]');
       eis('uit', u.uit.aan && u.uit.ver[0] > u.uit.ver[1] + 0.5 && u.uit.duur < 0.85); eis('sterk', u.sterk.kluit < 0.6 && u.sterk.ver[0] > u.sterk.ver[2] + 0.5 && u.sterk.ver[3] === 0 && u.sterk.stun[2] > 1.3 && u.sterk.duur < 0.95);
       for (const n of ['vuur', 'emp', 'dicht']) eis(n, u[n].inVuur.every(Boolean)); eis('emp', u.emp.stun[0] > 1.8);
       eis('zes', J(u.zes.stun) === '[true,true,true,true,false,false]' && u.zes.ver[3] > 0.3 && Math.abs(u.zes.ver[4]) < 0.05 && Math.abs(u.zes.ver[5]) < 0.05);
