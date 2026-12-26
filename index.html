@@ -5546,8 +5546,10 @@ function stofEind(){                           // hij staat waar zijn lijf aan h
 // raken: Amir zakt even in, pakt de speer rechtop met twee handen en duwt hem met zijn hele lijf terug tot op
 // steekafstand. Geen schade, een korte wankel, en daarna een afkoeling. Zou de steek wel iemand raken (een ander
 // verderop), dan steekt hij gewoon, en de vijand vlak bij hem kan hem dan raken. Alleen mensen worden geduwd
-// (bandiet, schildbandiet, kruisboogbandiet, zweepman, kooiman); staat er een dier of baas het dichtst bij, dan steekt
-// hij gewoon. De frames komen uit Grok (Mkuki met een groene speer); de speer zit er los op via los.json (MK_LOS), op
+// (bandiet, schildbandiet, kruisboogbandiet, zweepman, kooiman) en de hyena; staat er een ander dier of een baas het dichtst bij, dan steekt
+// hij gewoon. Koelt de duw nog af, dan is het de korte duw (SHOVE.kort): vlug, met gebogen armen, een klein stukje terug,
+// zonder wankel of aanvalsklok, dus de vijand mag meteen uithalen. Een hyena krijgt altijd de korte duw. Zo gebeurt er van
+// dichtbij altijd iets, maar moet je nog steeds afstand maken om te doden. De frames komen uit Grok (Mkuki met een groene speer); de speer zit er los op via los.json (MK_LOS), op
 // het canvas van de steek (SPR_W, SPR_H, SPR_GROUND).
 const SHOVE = {
   aan: true,
@@ -5556,7 +5558,10 @@ const SHOVE = {
   // [frame, ticks van 1/24 s]: inzakken, de duw, vasthouden, terug naar de stand (samen zo'n 1,1 s)
   reeks: [[1, 1], [2, 1], [3, 2], [5, 1], [6, 1], [7, 1], [8, 1], [9, 2], [10, 3], [11, 3], [7, 2], [5, 2], [3, 2], [1, 2], [0, 2]],
   raakStap: 6,                            // bij deze stap van de reeks (frame 8, armen gestrekt) raakt de speer hem: 0,29 s na de druk
-  koel: 2,                                // afkoeling in seconden; zolang steekt hij gewoon, ook als er iemand te dichtbij staat
+  koel: 2,                                // afkoeling van de volle duw in seconden; zolang is het de korte duw (kort)
+  // de korte duw: eigen reeks (frame 6 en 7: de schacht dicht bij het lijf), raakt 0,13 s na de druk en duurt 0,42 s; duw: zo ver
+  // terug (sprite-eenheden); vol en stof: zachter en minder stof dan de volle duw. Hij zet de afkoeling niet opnieuw
+  kort: { reeks: [[2, 1], [3, 1], [6, 1], [7, 3], [6, 1], [3, 2], [1, 1]], raakStap: 3, duw: 55, vol: 0.45, stof: 0.5 },
   wankel: 0.7,                            // zo lang staat de vijand stil na de duw (vanaf het duwmoment)
   na: 0.45,                               // de aanvalsklok: pas zo lang na het einde van de shove mag hij weer uithalen (bandiet,
                                           // schildbandiet, zweepman). Dan haalt de bandiet zo'n 0,85 s na het einde uit, ruim na
@@ -5580,8 +5585,10 @@ function shoveLaad(){
 function shoveKlok(){ let t = 0; for (let i = SHOVE.raakStap; i < SHOVE.reeks.length; i++) t += SHOVE.reeks[i][1]; return t / 24 + SHOVE.na; }
 // de duw klinkt en stuift: het geluid (vol: 1 dichtbij) en mini-stofwolkjes bij de voeten van de vijand, die met de
 // duw meedrijven, plus een wolkje bij de voorste voet van Amir. Ook bij een teamgenoot (shvK, in Co-op)
-function shoveKlap(vx, vbase, kant, ax, abase, vol){
+function shoveKlap(vx, vbase, kant, ax, abase, vol, kort){
   shoveLaad();
+  const deel = kort ? SHOVE.kort.stof : 1;
+  if (kort) vol *= SHOVE.kort.vol;
   if (wantSound && vol > 0.02){
     const G = SHOVE.geluid, a = shoveSnd.pool[shoveSnd.beurt++ % shoveSnd.pool.length];
     try { a.currentTime = G.start; } catch (e) {}
@@ -5589,14 +5596,15 @@ function shoveKlap(vx, vbase, kant, ax, abase, vol){
     a.play().catch(() => {});
   }
   if (inGap(vx) || waterDepthAt(vx, vbase) > 0.2) return;
-  for (let i = 0; i < 4; i++)
+  for (let i = 0; i < 4 * deel; i++)
     stofWolk(vx - kant * 12 + (Math.random() - 0.5) * 34, 1 + Math.random() * 6, vbase, kant * (70 + Math.random() * 90), 6 + Math.random() * 5, 0.45 + Math.random() * 0.3, 0.55);
-  for (let i = 0; i < 6; i++) stofKorrel(vx + (Math.random() - 0.5) * 30, vbase, kant * (40 + Math.random() * 120), 60 + Math.random() * 90);
+  for (let i = 0; i < 6 * deel; i++) stofKorrel(vx + (Math.random() - 0.5) * 30, vbase, kant * (40 + Math.random() * 120), 60 + Math.random() * 90);
   if (ax != null && !inGap(ax)) stofWolk(ax + kant * 28, 1, abase, kant * 25, 6, 0.4, 0.45);
 }
 function shoveKlapVol(x){ return Math.max(0, 1 - Math.abs(x - playerX()) / SHOVE.geluid.ver); }
 function shoveKlaar(){ return !!shoveBank && shoveBank.every(i => i.complete && i.naturalWidth); }
-function shoveBeeld(){ return shoveA && shoveBank ? shoveBank[SHOVE.reeks[Math.min(shoveA.i, SHOVE.reeks.length - 1)][0]] : null; }
+function shoveReeks(){ return shoveA && shoveA.kort ? SHOVE.kort.reeks : SHOVE.reeks; }
+function shoveBeeld(){ const R = shoveReeks(); return shoveA && shoveBank ? shoveBank[R[Math.min(shoveA.i, R.length - 1)][0]] : null; }
 // wie staat er voor Amir: per vijand zijn lijst, soort, halve lijfbreedte (wereld-px) en of hij te duwen is
 function shoveVijanden(){
   const k = nowScale(), mens = 0.2 * CHAR_H * k, r = [];
@@ -5606,10 +5614,11 @@ function shoveVijanden(){
   zet(kruisbogen, 'kruisboog', mens, true);
   zet(zweepmannen, 'zweepman', mens, true);
   zet(kooimannen, 'kooiman', () => KOOI_LIJF.half * kooiScale() * 0.6, true);
-  zet(hyenas, 'hyena', mens * 1.4, false);
+  zet(hyenas, 'hyena', mens * 1.4, 'kort');          // alleen de korte duw
   zet(snakes, 'slang', mens, false);
   zet(scorps, 'schorpioen', mens, false);
   zet(panthers, 'panter', mens * 1.5, false);
+  for (const d of rolDoelen) if (d.pop && d.duw) r.push({ s: d, L: null, soort: 'pop', half: popHalf(), duw: true });   // de oefenpop van The Spear
   if (brutus) r.push({ s: brutus, L: null, soort: 'brutus', half: mens * 1.6, duw: false });
   return r;
 }
@@ -5627,7 +5636,7 @@ function shoveZichtbaar(s){
 }
 // Mag de aanval een shove zijn? Dan de vijand die geduwd wordt, anders null (en dan steekt hij gewoon)
 function shoveDoel(){
-  if (!SHOVE.aan || shoveA || shoveKoel > 0 || !spear || atkMes || stokAan() || !onGround || jump || fell) return null;
+  if (!SHOVE.aan || shoveA || !spear || atkMes || stokAan() || !onGround || jump || fell) return null;
   // Co-op bij een gast: hij kiest en speelt de shove zelf (op zijn kopie van de vijanden), de duw zelf doet de host (shoveRaak)
   const k = nowScale(), px = playerX(), kant = facing === 1 ? 1 : -1;
   const van = SHOVE.raakVan * k, tot = SHOVE.raakTot * k;
@@ -5649,9 +5658,11 @@ function shoveDoel(){
 function shoveStart(doel){
   shoveLaad();
   if (!shoveKlaar()) return false;                // de frames zijn er nog niet: dan maar een gewone steek
-  shoveA = { i: 0, acc: 0, kant: facing === 1 ? 1 : -1, doel };
-  shoveKoel = SHOVE.koel; duckT = 0;
-  if (wantSound){ const t = document.getElementById('thrust'); t.currentTime = 0; t.volume = 0.7; t.playbackRate = 0.75; t.play().catch(() => {}); }
+  const kort = shoveKoel > 0 || doel.duw === 'kort';
+  shoveA = { i: 0, acc: 0, kant: facing === 1 ? 1 : -1, doel, kort };
+  if (!kort) shoveKoel = SHOVE.koel;
+  duckT = 0;
+  if (wantSound){ const t = document.getElementById('thrust'); t.currentTime = 0; t.volume = kort ? 0.45 : 0.7; t.playbackRate = kort ? 1.15 : 0.75; t.play().catch(() => {}); }
   return true;
 }
 function shoveStap(dt){                          // elk beeld: de afkoeling, de frames, het duwmoment en het eind
@@ -5660,43 +5671,47 @@ function shoveStap(dt){                          // elk beeld: de afkoeling, de 
   if (dead || hurt > 0 || fell || jump || !onGround){ shoveA = null; return; }   // geraakt tijdens de shove: hij is kwetsbaar
   facing = shoveA.kant;
   shoveA.acc += dt * 24;
-  while (shoveA && shoveA.acc >= SHOVE.reeks[shoveA.i][1]){
-    shoveA.acc -= SHOVE.reeks[shoveA.i][1];
+  const R = shoveReeks(), raak = shoveA.kort ? SHOVE.kort.raakStap : SHOVE.raakStap;
+  while (shoveA && shoveA.acc >= R[shoveA.i][1]){
+    shoveA.acc -= R[shoveA.i][1];
     shoveA.i++;
-    if (shoveA.i === SHOVE.raakStap) shoveRaak();
-    if (shoveA.i >= SHOVE.reeks.length){ shoveA = null; atkCooldown = Math.max(atkCooldown, 0.1); }
+    if (shoveA.i === raak) shoveRaak();
+    if (shoveA.i >= R.length){ shoveA = null; atkCooldown = Math.max(atkCooldown, 0.1); }
   }
 }
 // de speer raakt hem: terug tot op steekafstand, en even stil. Is hij intussen buiten bereik, dan duwt hij in de lucht
 // Co-op bij een gast: de host denkt voor de vijanden, dus de duw gaat als bericht naar de host (shvR), net als een treffer
 // (mpcHitDoor); die duwt hem met de stand van de gast (mpcShoveVanGast). Hier alleen het stof en de schok
 function shoveRaak(){
-  const v = shoveA.doel, s = v.s, k = nowScale(), kant = shoveA.kant;
+  const v = shoveA.doel, s = v.s, k = nowScale(), kant = shoveA.kant, kort = shoveA.kort;
   if (!sbLeeft(s) || s.air > 0) return;
   const d = (s.x - playerX()) * kant;
   if (d < -v.half || d - v.half > SHOVE.raakVan * k) return;
   if (mpcGast() && s.mpId != null){
     const a = mpcVind(s);
-    if (a) pvpZendAan(0, { t: 'shvR', a, id: s.mpId, kant });
+    if (a) pvpZendAan(0, { t: 'shvR', a, id: s.mpId, kant, z: kort ? 1 : 0 });   // z: de korte duw
     puffWorld(s.x, 5, kant * 200, 1, s.base || 0);
-    shoveKlap(s.x, s.base || 0, kant, playerX(), ph, 1);
-    shoveKlapZend(s.x, s.base || 0, kant);
-    shake = Math.max(shake, 0.12); hitstop = Math.max(hitstop, 0.06);
+    shoveKlap(s.x, s.base || 0, kant, playerX(), ph, 1, kort);
+    shoveKlapZend(s.x, s.base || 0, kant, kort);
+    shoveSchok(kort);
     return;
   }
-  shoveDuw(v, kant, d);
-  shoveKlap(s.x, s.base || 0, kant, playerX(), ph, 1);
-  shoveKlapZend(s.x, s.base || 0, kant);
+  shoveDuw(v, kant, d, kort);
+  shoveKlap(s.x, s.base || 0, kant, playerX(), ph, 1, kort);
+  shoveKlapZend(s.x, s.base || 0, kant, kort);
 }
+function shoveSchok(kort){ shake = Math.max(shake, kort ? 0.05 : 0.12); hitstop = Math.max(hitstop, kort ? 0.03 : 0.06); }
 // in Co-op hoort en ziet een teamgenoot de duw ook (shvK, de host stuurt hem door naar de andere gast)
-function shoveKlapZend(x, base, kant){
-  if (typeof pvp !== 'undefined' && pvp && pvp.coop) pvpZend({ t: 'shvK', x: Math.round(x), b: Math.round(base), k: kant, ax: Math.round(playerX()), ah: Math.round(ph) });
+function shoveKlapZend(x, base, kant, kort){
+  if (typeof pvp !== 'undefined' && pvp && pvp.coop) pvpZend({ t: 'shvK', x: Math.round(x), b: Math.round(base), k: kant, ax: Math.round(playerX()), ah: Math.round(ph), z: kort ? 1 : 0 });
 }
 // de duw zelf: bij de host (ook voor een gast, met zijn stand) of zonder Co-op. d: hoe ver de vijand voor Amir staat
-function shoveDuw(v, kant, d){
+function shoveDuw(v, kant, d, kort){
   const s = v.s, k = nowScale();
   const zwaar = v.soort === 'kooiman' ? SHOVE.zwaar : 1;
   const ver = Math.max(SHOVE.minDuw * k, SHOVE.doel * k - d) * zwaar;
+  if (kort){ shoveDuwKort(v, kant * SHOVE.kort.duw * k * zwaar * 3.91); return; }
+  if (v.soort === 'pop'){ popDuw(s, kant * ver * 3.91); shoveSchok(); return; }
   const snel = kant * ver * 3.91;                 // een knock dooft uit met 0,02 per seconde: de afstand is snel / ln 50
   if (v.soort === 'bandiet'){                      // zijn knock remt iets harder af (banMove): een vijfde erbij, dan komt hij ook op steekafstand
     s.knock = snel * 1.2; s.counter = false; banSet(s, 'run');
@@ -5719,6 +5734,18 @@ function shoveDuw(v, kant, d){
   lawaaiPuls(s.x, s.base || 0, SNEAK.puls.treffer);
   puffWorld(s.x, 5, kant * 200, 1, s.base || 0);
   shake = Math.max(shake, 0.12); hitstop = Math.max(hitstop, 0.06);
+}
+// de korte duw: alleen een stukje terug. Geen wankel, geen aanvalsklok en een lopende uithaal gaat door: wie zich laat
+// insluiten en blijft duwen kan dus geraakt worden, en alleen de volle duw geeft een vrije steek
+function shoveDuwKort(v, snel){
+  const s = v.s;
+  if (v.soort === 'pop') popDuw(s, snel);
+  else if (v.soort === 'bandiet') s.knock = snel * 1.2;
+  else if (v.soort === 'kooiman') s.knock = snel;
+  else s.shoveV = snel;                            // schildbandiet, kruisboogbandiet, zweepman, hyena: glijden (shoveGlij)
+  lawaaiPuls(s.x, s.base || 0, SNEAK.puls.treffer);
+  puffWorld(s.x, 3, snel * 0.3, 0.7, s.base || 0);
+  shoveSchok(true);
 }
 // de kruisboogbandiet en de zweepman hebben geen knock zoals de bandiet: hier schuiven ze terug (met hun eigen move,
 // dus niet over een kei of ravijn, regel 7) en staan ze even stil. true: hij wankelt nog, de rest van zijn update wacht
@@ -8621,7 +8648,17 @@ const TUT_2 = {
       { zeg: ['Morning, little spear! Yesterday you ran.', 'Today you fight. That spear is yours. Take it. [E]'],
         eis: 'speer', nog: 'Stand at the spear and press [E].', seg: 0, ok: 'Good. Now you are a real Mkuki.', kijk: false },
       { zeg: ['Shh. Hear that? A snake, behind you.', 'Turn around and stab it. [F]'],
-        golven: [ {n: 1, speed: 0.75} ], eis: 'golven', seg: 1, ok: 'One strike. Clean.', kijk: false },
+        golven: [ {n: 1, speed: 0.75} ], eis: 'golven', ok: 'One strike. Clean.' },
+      // afstand houden: de oefenpop schuift weg als je hem duwt (duw: true, SHOVE), en daarna staat hij op steekafstand
+      { zeg: ['Now him. Straw and an old robe. He does not hit back.', 'The spear is a long weapon. Not for close fighting. Too close, and the point goes past him.',
+              'Try it. Stand right against him and press [F]. You push him back.'],
+        doelen: [ {x: -1640, pop: true, duw: true} ], vrij: true, tot: -2300, eis: 'popDuw', nog: 'Closer! Right against him, then [F].',
+        steekZeg: 'A good stab! But now closer. Right against him, then [F].', worpZeg: 'Do not throw it. Walk up to him.', nogSpeer: 'Pick it up. [E]', ok: 'See? Now you have room.' },
+      { zeg: ['Look where he stands now. At the point of your spear.', 'That is your distance. Stab him. [F]'], vrij: true, tot: -2300,
+        eis: 'popSteek', nog: 'He must stand at the point. Not too close. [F]', worpZeg: 'Do not throw it. Stab.', nogSpeer: 'Pick it up. [E]', ok: 'Right on the point!' },
+      { zeg: 'Now both. Go close, push him back, and stab right after. [F] [F]', vrij: true, tot: -2300, eis: 'popDuwSteek',
+        nog: 'Close to him. Push [F], then stab [F].', worpZeg: 'Do not throw it. Push, then stab.', nogSpeer: 'Pick it up. [E]',
+        seg: 1, ok: 'Push, room, stab. Remember that when they crowd you.', okDuur: 2.4, kijk: false },
       { zeg: ['Snakes stay low. A stab can go over them.', 'So get low too. Crouch and swing. [DOWN] [F]'],
         eis: 'zwaai', nog: 'Hold [DOWN], then press [F].', ok: 'Good. Again.' },
       { zeg: 'Once more. Low and wide. [DOWN] [F]', eis: 'zwaai', nog: 'Hold [DOWN], then press [F].', ok: 'Yes. You feel it?' },
@@ -36358,11 +36395,16 @@ function mentorNog(m, st){
 function mentorDoelen(m, st, dt){
   if (st && st.doelen && m.doelI !== m.i && m.fase === 'wacht'){
     m.doelI = m.i;
-    rolDoelen = st.doelen.map(d => ({ x: d.x, x0: d.x, h: (d.h || ROL_DOEL.hoog) * CHAR_H, flits: -9, heen: d.heen || 0, v: d.v || 0, fase: 0, pop: !!d.pop }));   // pop: de oefenpop (OEFENPOP)
+    rolDoelen = st.doelen.map(d => ({ x: d.x, x0: d.x, h: (d.h || ROL_DOEL.hoog) * CHAR_H, flits: -9, heen: d.heen || 0, v: d.v || 0, fase: 0, pop: !!d.pop, duw: !!d.duw, base: terrainH(d.x) }));   // pop: de oefenpop (OEFENPOP); duw: te duwen en te steken (The Spear)
   }
   for (const d of rolDoelen) if (d.heen){                 // heen en weer, zacht omkeren aan de randen
     d.fase += dt * d.v / Math.max(1, d.heen);
     d.x = d.x0 + Math.sin(d.fase) * d.heen;
+  }
+  for (const d of rolDoelen) if (d.duwV){                 // geduwd: hij schuift weg en remt af, binnen OEFENPOP.schuif van zijn plek
+    d.x = Math.max(d.x0 - OEFENPOP.schuif, Math.min(d.x0 + OEFENPOP.schuif, d.x + d.duwV * dt));
+    d.duwV *= Math.pow(0.02, dt); if (Math.abs(d.duwV) < 4) d.duwV = 0;
+    d.base = terrainH(d.x);
   }
 }
 // Kwijt: ligt de speer voorbij `tot` (waar je niet mag komen), verder dan MENTOR.terugSpeer.ver van de speler, of zit hij
@@ -36465,6 +36507,8 @@ function mentorGolven(m, st, dt, uitgepraat){
 const OEFENPOP = { src: 'design/tutorial/oefenpop.png', grond: 555, midden: 196, kruin: 163, w: 397, h: 563, hoog: 1.15,
   box: { half: 0.26, van: 0.25, tot: 1.15 },     // het raakvlak in Amir: halve breedte, van en tot (hoogte boven de grond)
   wiebel: { a: 0.17, f: 13, uit: 3.2 },          // na een klap: zo ver kantelt hij (rad), zo snel, zo snel dempt het uit
+  schuif: 560,                                   // The Spear: zo ver van zijn plek kun je hem hooguit duwen (wereld-px)
+  steekNa: 3,                                    // en zo lang na een duw telt een steek als duw en steek (eis popDuwSteek)
   blindToon: 1.6,                                // zo lang draaien de sterretjes als hij niet in de combo zit
   plof: { vol: 0.6, hz: 92 } };                  // de doffe plof (Web Audio: een lage toon en gefilterde ruis, zoals bavPoot)
 let oefenpopImg = null, popRuis = null;
@@ -36509,6 +36553,31 @@ function popTreffer(d){
   jav = null; javLost = 0; spearX = d.x - dir * 60; spearH = null;
   popGebeurt(rolRaak ? 'rol' : 'worp', d, perfect);
 }
+function popHalf(){ return OEFENPOP.box.half * CHAR_H * nowScale(); }
+// The Spear: de duw (SHOVE) en de steek op de pop. Alleen een pop met `duw`, zodat hij in The Blind Strike blijft staan
+function popDuw(d, snel){
+  const nu = performance.now() / 1000;
+  d.duwV = snel; d.duwT = nu; d.wiebelT = nu; d.wiebelK = Math.sign(snel);
+  popPlof(d.x);
+  popGebeurt('duw', d);
+}
+function popSteekStap(attacking, pcx, y, scale, cx){
+  if (!attacking || swingUsed || !steekLive()) return;
+  const dxv = steekDX() * scale, tipX = pcx + (facing === 1 ? -dxv : dxv), reach = steekR() * scale, half = popHalf();
+  for (const d of rolDoelen){
+    if (!d.pop || !d.duw) continue;
+    const x = cx + (d.x - world);
+    if (tipX + reach < x - half || tipX - reach > x + half) continue;
+    const nu = performance.now() / 1000;
+    swingUsed = true;
+    d.flits = nu; d.wiebelT = nu; d.wiebelK = facing === 1 ? 1 : -1;
+    hitstop = Math.max(hitstop, 0.07); shake = Math.max(shake, 0.1);
+    popPlof(d.x); puffWorld(d.x, 3, 0, 0.7, d.base || 0);
+    popGebeurt('steek', d);
+    if (d.duwT != null && nu - d.duwT < OEFENPOP.steekNa){ d.duwT = null; mentorEvent('popDuwSteek'); }
+    return;
+  }
+}
 // het stof van de blind sweep (stofWerp): een pop voor Amir en binnen STOF.bereik is blind
 function popStofWerp(dir){
   const pop = rolDoelen.find(d => d.pop);                  // net te ver (of de verkeerde kant op): de gids zegt het, anders weet je niet waarom het niet telt
@@ -36528,6 +36597,11 @@ function popStofWerp(dir){
 function popGebeurt(soort, d, perfect){
   if (!mentorAan()) return;
   const m = mentor, st = mentorStation();
+  if (soort === 'duw') mentorEvent('popDuw');
+  if (soort === 'steek'){
+    mentorEvent('popSteek');
+    if (st && st.steekZeg && !m.eis.popDuw){ mentorZeg(st.steekZeg, 2.4); m.faalLos = true; }
+  }
   if (soort === 'stof') mentorEvent('popStof');
   if (soort === 'rol') mentorEvent('popRol');
   if (soort === 'rol' && perfect) mentorEvent('popPerfect');
@@ -36577,7 +36651,10 @@ const POP_KNOP = {
   stof: ['Sand!', '[DOWN]', '+ hold', '[F]'],
   rol: ['Roll', '[V]'],
   worp: ['Roll throw!', '[V]', 'then', '[F]'],
-  ting: ['Perfect?', '[V]', 'then', '[F]', 'on the ting']
+  ting: ['Perfect?', '[V]', 'then', '[F]', 'on the ting'],
+  duw: ['Close: push', '[F]'],
+  steek: ['Stab', '[F]'],
+  duwSteek: ['Push', '[F]', 'then stab', '[F]']
 };
 function popKnoppen(){
   const m = mentor, st = mentorStation();
@@ -36588,7 +36665,8 @@ function popKnoppen(){
     return m.cb.fase === 'wacht' ? POP_KNOP.stof : m.cb.fase === 'open' ? POP_KNOP.worp : null;
   }
   if (m.eis[st.eis]) return null;                            // gedaan
-  return { popStof: POP_KNOP.stof, rol: POP_KNOP.rol, popRol: POP_KNOP.worp, popPerfect: POP_KNOP.ting }[st.eis] || null;
+  return { popStof: POP_KNOP.stof, rol: POP_KNOP.rol, popRol: POP_KNOP.worp, popPerfect: POP_KNOP.ting,
+           popDuw: POP_KNOP.duw, popSteek: POP_KNOP.steek, popDuwSteek: POP_KNOP.duwSteek }[st.eis] || null;
 }
 // de ring boven de pop: het aftellen, of hoeveel seconden je nog hebt (reageren, de combo), als deel dat nog over is
 function popRing(d){
@@ -69494,7 +69572,9 @@ function restart(){
     SLANG_EEN_KLAP = !!(level && level.slangEenKlap);   // slangen (ook de fosforslang) in een klap dood, ook met de balk aan
   }
   if (!sandbox) ZICHT_AAN = !!(level && level.zicht);   // vijanden zien je alleen als er niets tussen zit (zie "zicht"); de sandbox met een knop
-  if (!sandbox){ STOF.aan = (!tutAan() || !!(level && level.stof)) && (!!(level && level.stof) || stofStandaard()); }   // de blind sweep niet in de tutorials, behalve met stof: true (The Blind Strike, The Snake Pit) stofA = null; stofKoel = 0; zwaaiHoud = null; shoveA = null; shoveKoel = 0; if (SHOVE.aan) shoveLaad();
+  if (!sandbox){ STOF.aan = (!tutAan() || !!(level && level.stof)) && (!!(level && level.stof) || stofStandaard()); }   // de blind sweep niet in de tutorials, behalve met stof: true (The Blind Strike, The Snake Pit)
+  stofA = null; stofKoel = 0; zwaaiHoud = null; shoveA = null; shoveKoel = 0;
+  if (SHOVE.aan) shoveLaad();                       // meteen laden: anders is de eerste duw van de speler een steek door de vijand heen
   if (!sandbox) COMBO.aan = !!(level && level.combo);   // de derde slag (zie COMBO)
   atkCombo = false; comboBuf = false; comboTel = 0; comboSinds = 99; comboX = false; fcSoort = null; duwKoel = 0;
   if (!hintEl.classList.contains('gone')) hintEl.textContent = HINT_START.replace(', Q drinks', STOF.aan ? ', hold F while crouched for sand in the eyes, Q drinks' : ', Q drinks');   // stof in de ogen (zie STOF): X, met stof: true in het level of met Mkuki
@@ -73132,6 +73212,7 @@ function updateHyena(s, dt, plats, cliff){
   }
   if (kvLid(s, dt, 'hy')) return;                   // voor de kar van de karavaan, alsof hij trekt (KV)
 
+  shoveGlij(s, dt, dx => hyMove(s, dx, plats, cliff, false));   // de korte duw van Amir (SHOVE.kort)
   if (afweerStap(s, dt, dx => hyMove(s, dx, plats, cliff, false))) return;   // afgeweerd met het mes
   if (houdingStap(s, dt, 'hyena', dx => hyMove(s, dx, plats, cliff, false))) return;   // Bared Teeth
 
@@ -85594,6 +85675,7 @@ function updateSchildman(s, dt, plats, cliff){
   const scale = (schaalH() * (Number(sizeEl.value) / 100)) / CHAR_H;
 
   if (s.state === 'exe'){ if (exeVries !== s) exeTick(s, dt); return; }   // knielen, wankelen, vallen of de executie (die loopt in de freeze via loop)
+  shoveGlij(s, dt, st => schbMove(s, st, plats, cliff));   // de korte duw van Amir (SHOVE.kort)
   if (s.verblind > 0 && s.state !== 'flinch' && stofTel(s, dt)){   // blind van het stof (STOF): langzaam heen en weer, geen aanval
     schbSet(s, 'loop'); schbAnim(s, dt * 0.5);
     const stap = s.face * SCHB.loopSpd * STOF.dwaal * dt;
@@ -93578,6 +93660,7 @@ function loop(now){
      }
     }
 
+    popSteekStap(attacking, pcx, y, scale, cx);       // The Spear: de steek op de oefenpop (OEFENPOP)
     // ---- de speer tegen het doornbos ----------------------------------
     for (const t of thickets){
       if (t.stage >= THICKET_HITS) continue;          // een stronk hak je niet verder
@@ -110087,6 +110170,11 @@ function pvpBeeld(src){
     for (const set in neerBank) for (const b of neerBank[set] || []) if (b && kaal(b.src) === zoek){ im = b; break; }
     if (im) pvp.beelden[src] = im;
   }
+  if (!im && shoveBank && typeof src === 'string' && src.includes(SHOVE.dir)){   // de duw van de ander: onze eigen, al geladen frames, anders was een korte duw voorbij voor ze binnen waren
+    const naam = src.slice(src.lastIndexOf('/'));
+    im = shoveBank.find(b => imgReady(b) && skinKort(b.src).endsWith(naam));
+    if (im) pvp.beelden[src] = im;
+  }
   if (!im){ im = new Image(); im.src = src; pvp.beelden[src] = im; pvpStokIdleWarm(src); pvpFlinchWarm(src); }
   return im.complete && im.naturalWidth ? im : null;
 }
@@ -111853,7 +111941,7 @@ function mpcShoveVanGast(m){
   mpcWisselIn(m.p);
   try {
     const k = nowScale(), d = (o.x - playerX()) * kant;
-    if (d >= -v.half * 1.5 && d - v.half <= SHOVE.raakVan * k * 1.2) shoveDuw(v, kant, d);
+    if (d >= -v.half * 1.5 && d - v.half <= SHOVE.raakVan * k * 1.2) shoveDuw(v, kant, d, m.z === 1 || v.duw === 'kort');
   } finally { hitstop = hs; shake = sh; mpcWisselUit(); }
 }
 // de tonnen: een treffer van de gast gaat naar de host, die telt; de host stuurt elke treffer terug, voor het beeld
@@ -112932,7 +113020,7 @@ function mpCoopOntvang(m){
     if (o && mpcLeeft(o) && pvpAnderNu(m.p)){ mpcWisselIn(m.p); try { stokBlokGestuit(o); } finally { mpcWisselUit(); } } return true; }
   if (m.t === 'banP'){ if (pvp.host) mpcPareerVanGast(m); return true; }   // een bandiet pareerde de steek van een gast
   if (m.t === 'shvR'){ if (pvp.host) mpcShoveVanGast(m); return true; }
-  if (m.t === 'shvK'){ if (!laadWacht && m.p !== pvp.mij) shoveKlap(+m.x || 0, +m.b || 0, m.k === 1 ? 1 : -1, +m.ax || 0, +m.ah || 0, shoveKlapVol(+m.x || 0)); return true; }   // de duw van een teamgenoot: geluid en stof (SHOVE)   // de shove van een gast duwt een vijand (SHOVE)
+  if (m.t === 'shvK'){ if (!laadWacht && m.p !== pvp.mij) shoveKlap(+m.x || 0, +m.b || 0, m.k === 1 ? 1 : -1, +m.ax || 0, +m.ah || 0, shoveKlapVol(+m.x || 0), m.z === 1); return true; }   // de duw van een teamgenoot: geluid en stof (SHOVE)   // de shove van een gast duwt een vijand (SHOVE)
   if (m.t === 'vk'){ if (!laadWacht) vsKoolVan(m); return true; }         // de verkoolde grond van een vuurspuwer (VS)
   if (m.t === 'vp'){ if (!laadWacht && m.p !== pvp.mij) vsPlofVan(m); return true; }   // zijn rake klap of stoot: beeld en geluid
   if (m.t === 'vbr'){ const q = mpcLijst(m.a), o = q && q.l().find(v => v.mpId === m.id); if (o && !pvp.host){ if (m.l) vsLaaiVlam(o); else vsBrandNa(m.a, o, Math.min(5, m.n | 0)); } return true; }   // de host: deze vijand brandt na de stoot

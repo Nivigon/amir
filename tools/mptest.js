@@ -755,6 +755,8 @@ async function shoveProef(R){
   for (const r of R) await r.page.evaluate(() => { godMode = true; MPC.reviveNa = 999; MPC_LEIBAND.max = 1e9; shoveLaad(); });
   meld(await tot(H.page, () => bandieten.some(b => mpcLeeft(b) && b.mpId != null), null, 60000), 'er loopt een bandiet bij de host');
   for (const r of R) meld(await tot(r.page, () => shoveKlaar() && running && !laadWacht, null, 30000), r.wie + ': de shove-frames zijn binnen');
+  // de duw laadt al bij het begin van het level; de skin van die frames komt met de voorlader, en die is dan nog bezig
+  for (const r of R) meld(await tot(r.page, () => shoveBank.filter(i => mkSkinVan(i, 'mkuki')).length === shoveBank.length, null, 60000), r.wie + ': de skin van de shove-frames is binnen');
   const duw = async (wie, A, B) => {                   // A duwt, B kijkt; de bandiet staat 110 sprite-eenheden voor A
     const id = await H.page.evaluate(() => { const b = bandieten.find(b => mpcLeeft(b) && b.mpId != null); return b ? b.mpId : null; });
     for (const r of R) await r.page.evaluate(() => { world = -900; ph = 0; facing = 1; });
@@ -770,8 +772,12 @@ async function shoveProef(R){
     if (doel !== 'bandiet') console.log('  waarom:', await A.page.evaluate(() => JSON.stringify({ koel: shoveKoel, shoveA: !!shoveA, spear, onGround, jump, fell, x: Math.round(world), ph,
       vij: shoveVijanden().filter(v => sbLeeft(v.s)).map(v => v.soort + '@' + Math.round((v.s.x - world) * facing / nowScale()) + ' h' + Math.round(v.s.base || 0) + (v.s.air > 0 ? ' lucht' : '')) })));
     await B.page.evaluate(() => { window.__klap = 0; if (!window.__klapO){ window.__klapO = shoveKlap; shoveKlap = function(){ window.__klap++; return window.__klapO.apply(this, arguments); }; } });
-    await A.page.evaluate(() => { cv.focus(); startAttack(); });
-    meld(await A.page.evaluate(() => !!shoveA), wie + ': de shove loopt bij hem zelf');
+    // een bandiet die net mis sloeg of wankelt staat open: dan wordt het terecht een Full Circle (gaat voor de duw)
+    await A.page.evaluate(() => { for (const b of bandieten) b.fcOpenTot = 0; fcOppKlok = bavKlok; cv.focus(); startAttack(); });
+    const loopt = await A.page.evaluate(() => !!shoveA);
+    meld(loopt, wie + ': de shove loopt bij hem zelf');
+    if (!loopt) console.log('  waarom:', await A.page.evaluate(() => JSON.stringify({ atkFrame, atkCombo, comboTel, hurt, snk: bandieten.map(b => !!b.snk || !!b.sneakVast), stofA: !!stofA, swRecover, atkCooldown,
+      vij: bandieten.map(b => Math.round((b.x - world) * facing / nowScale()) + ' ' + b.state + ' rust ' + (b.rust || 0).toFixed(1) + ' face ' + b.face) })));
     const B_slot = await A.page.evaluate(() => pvp.mij);
     meld(await tot(B.page, p => { const g = pvpAnderNu(p); return g && typeof g.im === 'string' && g.im.includes('aanval/shove/'); }, B_slot, 1500),
       B.wie + ' ziet de shove-frames van ' + wie + ' (' + await B.page.evaluate(p => { const g = pvpAnderNu(p); return g && g.im; }, B_slot) + ')');

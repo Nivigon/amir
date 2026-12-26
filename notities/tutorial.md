@@ -69,6 +69,10 @@ Hunt geeft het winscherm "Next: The Spear". `onsterfelijk: true`: een beet doet 
   Met `beide: true` komt de tweede slang van links (`later`: zoveel verder weg, voor een andere timing): de lage zwaai
   raakt naar twee kanten, en dat laat het station zien (keuze opdrachtgever 28-11-2026). De slang van links glipt langs de
   rots van de gids (`tutOver`, in `slangSchuif`): een uitzondering op regel 7, op verzoek, alleen voor deze slangen.
+- **Afstand houden** (26-12-2026), na de eerste slang: drie stations met de oefenpop van The Blind Strike, met `duw: true` op
+  zijn doel. De eisen `popDuw` (dichtbij F: de shove), `popSteek` (de punt raakt hem) en `popDuwSteek` (een steek binnen
+  `OEFENPOP.steekNa` na een duw). Hij schuift met `duwV` weg, hooguit `OEFENPOP.schuif` van zijn plek. Steekt de speler
+  eerst van ver, dan zegt `steekZeg` dat hij dichterbij moet. In The Blind Strike staat `duw` niet: daar blijft hij staan.
 - `vrij: true` op een station: geen grens, geen rem en de eis telt waar de speler ook staat (gooien en oprapen: het doel
   staat voorbij de gids). `doelen: [{x, h, heen, v}]` zet de oefendoelen van de rol-worp neer (`mentorDoelen`; `heen` en
   `v` laten het heen en weer gaan, `doelen: []` haalt ze weg). Een treffer meldt `doel`, en de speer valt voor de paal
