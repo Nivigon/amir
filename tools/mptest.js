@@ -3045,7 +3045,7 @@ async function wijkProef(R, zwaar, van, totM){
     const rek = await H.page.evaluate(() => level.wapenrekken.map(r => r.x));
     if (rek.length){
       const n = () => Promise.all(allen.map(p => p.evaluate(() => wapenrekken.map(r => r.n).join())));
-      const voor = await n(); await naar(G.page, rek[rek.length - 1]);
+      const voor = await n(); await naar(G.page, rek[0]);   // het eerste: voor een verder rek houdt de lijn van een hinderlaag hem tegen
       await G.page.evaluate(() => { spear = false; spearFound = false; jav = null; spearX = null; }); await wacht(400);
       await G.page.evaluate(() => rekTrek()); await wacht(1500);
       const na = await n();
