@@ -27,11 +27,13 @@ het spel zelf niet), de functies beginnen met `vh`. Een level krijgt de hof met 
 - **De achtergrond (`VHA`)** is een vaste indeling uit `bron/achtergrond/`: elk huis zijn soort, hoogte, kleur, ramen en plint, een keer gebakken in de nevel van
   zijn laag en het uitzicht (`vhaBeeld`, `vhaTint`). Een laag schuift trager dan de straat (`par`), en daarom hoort hij bij een venster: de opening tussen twee
   gebouwen (`VHA.vensters`). Staat de camera op `mid`, dan klopt het met de norm. Links van het laatste huis toont een venster alleen de laag `savanne` (rotsreuzen en acacia's). `tussen` staat vast aan de straat. Geen paleis.
+  Achter de huizen van `voor` loopt de pleinmuur door tot op de straat, anders zie je in een steeg een leeg vlak.
 - **Links: de straat van The Dye Yard** (`verfhof.straat: true`). De drie huizen, galerij, trappen en kramen zijn gewone stadsdelen in `STAD_24`. Wat bij een huis
   hoort heeft `huis` en `uit` (Amir rechts van de linkermuur, `vhZet`): kuipen, vaandel, droogrek, vlekken en waslijnen staan in `VERFHOF.straatStukken`
   (`vhStraatTeken`, na de kramen, voor Amir). Tot `VERFHOF.grens` ligt de gewone straat van de stad en vaagt die van de hof uit (`over`); een
   savannestrook met `verf` en `breed` loopt zacht over in klei. `deurV` op een gevel: een dichte deur op de verdieping. De rotsval hangt met
-  `aanRots` aan `cliffs`. `loop` en `zicht` staan in het level zelf. De kooien zijn hier decor en blijven dicht; je kunt erop springen.
+  `aanRots` aan `cliffs`. De huizen staan op de looplijn, zoals in elke stad (`stadVoet`): de stoep ligt al over hun voet. Zet je ze hoger, dan zweven de
+  deuren op de galerij en valt de schaduw op de muur. De linker kraam staat half links van de galerij, als opstapje, op elk scherm. `loop` en `zicht` staan in het level zelf. De kooien zijn hier decor en blijven dicht; je kunt erop springen.
 - **De trap.** Op de helling volgt `vhVolg` de lijn precies, omhoog en omlaag. De trapwand tekent `vhVoorTeken` na Amir en na de speer.
 - **Bediening.** Doorlopen blijft op straat. Omlaag bij de bovenste paal (tik of ingehouden, `keus`) neemt de trap; daar wijst een
   pijltje. Twee keer omlaag op de brug springt de hof in. Vanuit de hof loop je vanzelf de trap op.

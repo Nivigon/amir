@@ -104,7 +104,8 @@ Voorbeeld: `bron/achtergrond/4_overkant_hof.webp`.
   indigo (0,59 breed) en een droogrek in de steeg links van huis 0, wat verfvlekken op de straat, een waslijn hoog in elke steeg.
   `aankleding/kuip_oker.webp`, `kuip_indigo.webp`, `droogrek.webp`, `verfdoek_2.webp`. De doeken hangen deels voor de trappen.
 - **De kramen:** huizen groeien mee met de schermhoogte (`stadGevelMaat`), kramen, voetdecor en wapenrek hebben een vaste x. De linker kraam staat
-  daardoor op 864 hoog midden voor huis 2 en op 1080 hoog op de rand. Dat is nu al zo in live.
+  daardoor op 864 hoog midden voor huis 2 en op 1080 hoog op de rand. Dat is nu al zo in live. In de nieuwe versie staat hij op elk scherm half links
+  van de galerij (besluit van Tom, 26-12-2026, gaat voor het normbeeld); de kuip oker staat daarom rechts van de deur.
 
 ### De achtergrond
 
