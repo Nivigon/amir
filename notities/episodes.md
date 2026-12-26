@@ -10,7 +10,8 @@ Rivierstad en The Roofs of Kumbasa) zijn uit het spel, en Campaign heeft nu een 
 met de kit en de winkel van Co-op.
 
 - **Een solo Co-op episode.** The Clay City is reeks `c` van `MPC_EPS` (naast `a`, de Co-op episode, en `b`, The
-  Smugglers' Cellar), met `winkel: true` en een eigen high score (`amir.kleiBest.solo`). Je komt er niet via de lobby:
+  Smugglers' Cellar), met `winkel: true` en een eigen high score (`amir.kleiBest.solo`). Samen spelen kan sinds 26-12-2026 wel via de lobby, zie
+  "The Clay City samen" in `notities/multiplayer.md`. Alleen gaat zo:
   Play (`kleiSpeel`) opent het keuzescherm, en `kleiCoopStart` bouwt dan een solo `pvp` zoals `mpSoloOpen` (met
   `klei: true`, het wapen in `pvp.wapen[0]`) en start via `mpSpelStart` met kaart `'c' + level`. Daarna loopt alles als
   in de Co-op episode: `mpCoopStart`, `mpEpHostStap` en `mpEpVolgende` naar het volgende level, het eindscherm

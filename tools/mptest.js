@@ -125,6 +125,10 @@
 //                                        de winkel in het huis zonder pauze en met alles van Survival, en goud, upgrades en
 //                                        tas mee naar het volgende level (en na game over die van het begin van het level),
 //                                        en een kist die maar een speler opent
+//   node tools/mptest.js --klei          The Clay City samen, alle zeven levels: de moeilijkheid uit de lobby (--zwaar easy, normal
+//                                        of hard; standaard hard), geen sluipaanval, elke vijand komt ook als alleen een gast er
+//                                        loopt, de winkels, Kivuli, een revive op de brug, en de Play Points voor de tester.
+//                                        --levels 3-3: alleen die levels; --rejoin: de gast ververst en komt terug
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
@@ -2872,6 +2876,95 @@ async function winkelProef(R){
   meld(await G.page.evaluate(g => pvp.coop.goud === g && pvp.coop.koop.fc && RUG_MAX === 2, mee.g), 'het goud en de upgrades van het begin van level 4 (' + await G.page.evaluate(() => pvp.coop.goud) + ')');
   for (const r of R){ if (r.fouten.size){ console.log(r.wie + ' fouten:'); for (const f of r.fouten) console.log('  ' + f); } }
 }
+// The Clay City samen (--klei): de host is de designer, de eerste gast een tester. node tools/mptest.js --klei --spelers 2
+async function kleiProef(R, zwaar, van, totM){   // --levels 3-4: alleen die levels (de rest van de proef hoort bij 7)
+  const [H, G] = R, allen = R.map(r => r.page);
+  const elk = async (f, arg, max) => { for (const r of R) if (!await tot(r.page, f, arg, max)) return r.wie; return null; };
+  const klaar = i => elk(i => running && !laadWacht && pvp.coop && pvp.coop.ep && pvp.coop.ep.i === i && pvp.coop.fase === 'ep' && level.name.startsWith('Clay City ' + (i + 1)), i, 90000);
+  await H.page.evaluate(() => { tlogZet(TLOG.rolKey, 'designer'); });
+  await G.page.evaluate(() => { tlogZet(TLOG.rolKey, 'tester'); tlogZet(TLOG.naamKey, 'Proef'); });
+  for (const p of allen) await p.evaluate(() => { window.__log = []; tlogStuur = v => { window.__log.push(v); }; MPC_LEIBAND.max = 1e9; });
+  let goud = 0;
+  for (let i = van; i <= totM; i++){
+    meld(await klaar(i) === null, 'level ' + (i + 1) + ' loopt bij iedereen');
+    meld(await tot(H.page, () => pvp.coop.allenKlaar, null, 20000), 'level ' + (i + 1) + ': iedereen geladen');
+    for (const p of allen) await p.evaluate(() => { godMode = true; });
+    const st = await Promise.all(allen.map(p => p.evaluate(([i, z]) => ({ n: level.spawns.length, wil: kleiZwaar(KLEI_LEVELS[i], z).spawns.length, sneak: sneakAan(), sluip: level.tips.some(t => /creep up/.test(t.t)) }), [i, zwaar])));
+    meld(st.every(s => s.n === s.wil && !s.sneak && !s.sluip), 'level ' + (i + 1) + ': ' + st[0].n + ' groepen op ' + zwaar + ', bij iedereen gelijk, geen sluipaanval ' + JSON.stringify(st));
+    if (args.includes('--rejoin')){                      // de gast ververst: hetzelfde level op dezelfde moeilijkheid, met zijn goud
+      await G.page.evaluate(() => { pvp.coop.goud = 77; world = -900; }); await wacht(1600);
+      await G.page.reload();
+      await G.page.waitForFunction(() => typeof pvpVerbonden === 'function' && typeof mpCoopStart === 'function');
+      await wacht(1000); await G.opzet();
+      const tok = await G.page.evaluate(() => { showMenu('menuMain'); pvpJoin = () => pvpVerbonden(window.__maakConn('h'), false); document.getElementById('btnterug').click(); return pvpTerugTok; });
+      await H.page.evaluate(tok => { const c = window.__maakConn('g1'); c.metadata = { terug: tok }; pvpNieuweGast(c); }, tok);
+      meld(await tot(G.page, () => pvp && pvp.coop && running && !laadWacht && pvp.los && !pvp.herin, null, 60000), 'Rejoin: de gast speelt weer mee');
+      const t = await G.page.evaluate(() => ({ n: level.spawns.length, naam: level.name, sneak: sneakAan(), goud: pvp.coop.goud }));
+      meld(t.n === st[0].n && !t.sneak && t.goud === 77 && t.naam.startsWith('Clay City ' + (i + 1)), 'hetzelfde level en dezelfde moeilijkheid, met zijn goud (' + JSON.stringify(t) + ')');
+      for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
+      return;
+    }
+    if (i > van){ const g = await G.page.evaluate(() => pvp.coop.goud); meld(g >= goud + 10, 'het goud van de gast gaat mee, plus 10 (' + goud + ' naar ' + g + ')'); }
+    // de gast loopt alleen het level door, de host blijft bij de start: elke spawn moet komen, en de gast ziet vijanden
+    const eind = await H.page.evaluate(() => levelEndX());
+    let gezien = 0;
+    for (let x = -300; x > eind + 250; x -= 350){
+      await G.page.evaluate(x => { world = x; ph = terrainH(x); pvh = 0; onGround = true; jump = null; }, x);
+      await wacht(260);
+      gezien = Math.max(gezien, await G.page.evaluate(() => MPC_LIJSTEN.reduce((n, q) => n + q.l().filter(o => o.mpId != null).length, 0)));
+    }
+    meld(await H.page.evaluate(() => level.spawns.every(s => s.used)), 'level ' + (i + 1) + ': elke spawn kwam bij de gast (' + await H.page.evaluate(() => level.spawns.filter(s => !s.used).map(s => s.k + ' ' + s.x).join(', ')) + '), hij zag er ' + gezien + ' tegelijk');
+    meld(gezien > 0, 'level ' + (i + 1) + ': de gast ziet de vijanden van de host');
+    if (shots){ fs.mkdirSync(shots, { recursive: true }); await G.page.screenshot({ path: path.join(shots, 'klei_' + (i + 1) + '_gast.png') }); }
+    if (i === 1 || i === 3 || i === 5 || i === 6){       // de winkel: de gast koopt, de host speelt door
+      // eerst de vijanden weg: met een vijand in de buurt gaat de deur niet open (stadInGevecht)
+      await H.page.evaluate(() => { for (const q of MPC_LIJSTEN) q.l().length = 0; });
+      await tot(G.page, () => !stadInGevecht(), null, 8000);
+      const dx = await G.page.evaluate(() => { const b = level.binnen[0], m = stadDeurMaat({ gevel: b.gevel, verdieping: 0 }, nowScale()); return m && m.cx; });
+      await G.page.evaluate(x => { world = x; ph = 0; onGround = true; jump = null; }, dx); await wacht(300);
+      if (args.includes('--debug')) console.log(await G.page.evaluate(() => JSON.stringify({ world, ph, onGround, dead, hurt, vast: amirVast(), bij: binnenEBij(), hl: pvp.coop.fase })), dx);
+      await G.page.evaluate(() => binnenE());
+      meld(await tot(G.page, () => !stadTrapFade && binnenBij(world), null, 6000), 'level ' + (i + 1) + ': de gast staat in de winkel');
+      if (i === 3) meld(await H.page.evaluate(() => !!pvp.coop.kivEp) && await tot(G.page, () => pvp.coop.kivEp && pvp.coop.kivEp.gestart, null, 5000), 'Kivuli staat in de winkel van level 4');
+      else {
+        await G.page.evaluate(() => { const b = binnenBij(world); world = b.winkel.x + 60; onGround = true; }); await wacht(200);
+        await G.page.evaluate(() => binnenE());
+        meld(await G.page.evaluate(() => winkelUIAan && !paused) && await H.page.evaluate(() => !paused), 'de toonbank gaat open en het spel loopt door');
+        if (i === 1){ await G.page.evaluate(() => { pvp.coop.goud = 100; mpcWinkelToon(); mpcWinkelKoop(MPC_WINKEL.find(q => q.k === 'leven')); }); meld(await G.page.evaluate(() => pvp.levens === 4 && pvp.coop.goud < 100), 'de gast koopt een extra leven'); }
+        await G.page.evaluate(() => winkelUIDicht());
+      }
+    }
+    if (i === 2){                                        // een revive op de brug
+      await H.page.evaluate(() => { MPC.reviveNa = 1; for (const q of MPC_LIJSTEN) q.l().length = 0; world = -5600; ph = terrainH(-5600); });
+      await G.page.evaluate(() => { world = -5500; ph = terrainH(-5500); }); await wacht(500);
+      await G.page.evaluate(() => { godMode = false; invuln = 0; lives = 1; hurtPlayer(true); });
+      meld(await tot(H.page, () => Object.keys(pvp.coop.reviveTon).length > 0, null, 8000), 'een gast valt op de brug: er komt een revive-ton');
+      for (let k = 0; k < 3; k++){ await H.page.evaluate(() => { const t = tonnen.find(t => t.revive && !t.weg); if (t) tonRaak(t, 1, true); }); await wacht(300); }
+      await tot(H.page, () => pvp.coop.symbolen.length > 0, null, 4000);
+      await H.page.evaluate(() => { const s = pvp.coop.symbolen[0]; if (s){ world = s.x; ph = terrainH(s.x); } });
+      meld(await tot(G.page, () => !dead && Math.abs(world + 5600) < 700, null, 8000), 'hij staat op bij de host');
+      await H.page.evaluate(() => { MPC.reviveNa = 20; });
+    }
+    if (i === 4){                                        // game over: hetzelfde level, dezelfde moeilijkheid
+      for (const p of allen) await p.evaluate(() => { godMode = false; invuln = 0; lives = 1; hurtPlayer(true); });
+      meld(await elk(() => pvp.coop.fase === 'uit', null, 15000) === null, 'iedereen dood: game over');
+      for (const p of allen) await p.evaluate(() => mpCoopOpnieuw());
+      meld(await klaar(4) === null && await G.page.evaluate(n => level.spawns.length === n, st[0].n), 'opnieuw: level 5 met dezelfde vijanden');
+      await tot(H.page, () => pvp.coop.allenKlaar, null, 20000);
+    }
+    goud = await G.page.evaluate(() => pvp.coop.goud);
+    if (i === 6) for (const p of allen) await p.evaluate(() => { window.__log.length = 0; });
+    for (const p of allen) await p.evaluate(() => { godMode = true; world = levelEndX() - 30; ph = 0; onGround = true; jump = null; });
+  }
+  if (totM < 6){ for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten'); return; }
+  meld(await elk(() => pvp.coop.fase === 'uit' && /Episode complete/.test(pvpEl('mpeind').textContent), null, 15000) === null, 'na level 7: Episode complete, bij iedereen');
+  const L = await G.page.evaluate(() => window.__log.filter(v => v.soort === 'eind').map(v => ({ ep: v.epAlles, map: v.map, zwaar: v.zwaar })));
+  meld(L.length === 1 && L[0].ep === true && L[0].zwaar === zwaar, 'de tester logt een keer epAlles: 5 Play Points (' + JSON.stringify(L) + ')');
+  await H.page.evaluate(() => mpNaarLobby(true));
+  meld(await elk(() => pvp && pvp.fase === 'lobby' && pvpEl('mpkleizwaar').querySelectorAll('button').length === 3, null, 8000) === null, 'terug in de lobby, met de keuze van de moeilijkheid');
+  if (shots) for (const r of R) await r.page.screenshot({ path: path.join(shots, 'klei_lobby_' + r.wie + '.png') });
+  for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
+}
 async function hlProef(R){
   const [H, G] = R, allen = R.map(r => r.page);
   const elk = async (f, arg, max) => { for (const r of R) if (!await tot(r.page, f, arg, max)) return r.wie; return null; };
@@ -3502,6 +3595,7 @@ async function elk(H, G){
     await H.page.evaluate(k => { window.__ep = true; window.__epKaart = k; }, args.includes('--hl') ? 'b0' : args.includes('--winkel') ? 'b2' : '0');
   if (opt('--kaart', null)) await H.page.evaluate(k => { window.__kaart = k; }, opt('--kaart', null));
   if (args.includes('--arena')) await H.page.evaluate(l => { window.__arena = true; window.__lagen = l; }, args.includes('--lagen'));
+  if (args.includes('--klei')) await H.page.evaluate(([z, k]) => { window.__ep = true; window.__epKaart = k; pvp.inst.zwaar = z; }, [opt('--zwaar', 'hard'), 'c' + (opt('--levels', '1-7').split('-')[0] - 1)]);
   if (opt('--epkaart', null)) await H.page.evaluate(k => { window.__ep = true; window.__epKaart = k; }, opt('--epkaart', null));
   await H.page.evaluate(soorten => {
     mpWijzig(() => {
@@ -3931,6 +4025,7 @@ async function elk(H, G){
   if (args.includes('--ontwapen')){ await ontwProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--reinier')){ await reiProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--zilverhart')){ await zhProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
+  if (args.includes('--klei')){ const [van, totM] = opt('--levels', '1-7').split('-').map(n => n - 1); await kleiProef(ramen, opt('--zwaar', 'hard'), van, totM); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--ep')){ await epProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--elk')){ await elk(H, G); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--proef')){ await proef(ramen, lobby); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }

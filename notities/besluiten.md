@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 26-12-2026 | The Clay City is ook samen te spelen, als derde Co-op episode in de lobby; de host kiest de moeilijkheid voor iedereen. Vervangt "alleen solo" | Tom wil als designer mee kunnen lopen of helpen in de campaign. Geen sluipaanval samen en geen extra vijanden per speler: keuze van Claude, gelijk aan de andere Co-op episodes | notities/multiplayer.md |
 | 26-12-2026 | Na The Snake Pit komt The Back Streets: zeven straten in Ishmul, elke straat een nieuwe bandiet, geen elites; slangen, schorpioenen en hyena's blijven terugkomen | Tom: een tester was klaar met les 4 en wilde verder leren. Volgorde: bandiet, zweepman, chaser, schildbandiet, kruisboog, kooiman, finale | notities/achterbuurten.md |
 | 26-12-2026 | Het doel is klaar zijn voor Co-op Survival, maar dat zeggen we de speler niet; na de finale komt een kaart met uitleg en een knop erheen | Tom: voor de speler zijn het gewoon levels om zich comfortabeler te maken | notities/achterbuurten.md |
 | 26-12-2026 | Drie modi (Easy, Normal, Nightmare), bij elke start en herstart te wisselen; ze veranderen vijanden en hulp, niet de nieuwe bandiet of de les | Tom: makkelijk kunnen switchen | notities/achterbuurten.md |

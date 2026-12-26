@@ -2464,14 +2464,14 @@
         <p id="mpspelers"></p>
         <div class="row mpmodi">
           <button class="mpmodus" data-modus="coop">Co-op Survival<small>Together against rounds of enemies</small></button>
-          <button class="mpmodus" data-modus="ep">Co-op Episode<small>Two episodes, finish them together</small></button>
+          <button class="mpmodus" data-modus="ep">Co-op Episode<small>Three episodes, finish them together</small></button>
           <button class="mpmodus" data-modus="duel">Duel<small>One against one</small></button>
         </div>
         <label class="mprij">Map <select id="mpkaart"></select></label>
         <label class="mprij" id="mpbeginrij">Beginner mode: everyone starts with the Gris-gris at rank 2 <input type="checkbox" id="mpbeginner"></label>
         <div id="mpduel" class="mpregels"></div>
         <div id="mpcoop" class="mpregels"></div>
-        <div id="mpep" class="mpregels"><p class="mpuitleg">Two episodes: The Long Grass (three savanna levels) and The Smugglers' Cellar (seven levels with ambushes, from the savanna into the city and down the cellar). A level only ends when the whole team is at the end. Whoever falls gets a REVIVE barrel next to the nearest teammate. Map: the episode and the level you start at.</p></div>
+        <div id="mpep" class="mpregels"><div id="mpkleizwaar" class="mppresets"></div><p class="mpuitleg">Three episodes: The Long Grass (three savanna levels), The Smugglers' Cellar (seven levels with ambushes, from the savanna into the city and down the cellar) and The Clay City (the campaign, seven city streets with gold and shops; the host picks the difficulty). A level only ends when the whole team is at the end. Whoever falls gets a REVIVE barrel next to the nearest teammate. Map: the episode and the level you start at.</p></div>
         <div class="row">
           <button id="mpready" class="bigbtn">Ready<small>The host starts when you are ready</small></button>
           <button id="mpstart" class="bigbtn prim">Start<small id="mpstartuitleg"></small></button>
@@ -4627,7 +4627,7 @@ const TAAL_NL = {
   'Two or three players, each on their own device. One of you hosts and gets a code, the others type it in. In the lobby the host picks Co-op Survival (two or three players) or Duel (two players).':
     'Twee of drie spelers, elk op een eigen apparaat. Een van jullie opent het spel en krijgt een code, de anderen typen die in. In de lobby kiest de host Co-op Survival (twee of drie spelers) of Duel (twee spelers).',
   'Host a game': 'Spel openen', 'You get a code to pass on': 'Je krijgt een code om door te geven', 'Join': 'Meedoen', 'Type the code of the host': 'Typ de code van de host',
-  'High scores': 'Highscores', 'Together against rounds of enemies': 'Samen tegen rondes vijanden', 'Two episodes, finish them together': 'Twee episodes, speel ze samen uit',
+  'High scores': 'Highscores', 'Together against rounds of enemies': 'Samen tegen rondes vijanden', 'Three episodes, finish them together': 'Drie episodes, speel ze samen uit',
   'One against one': 'Een tegen een', 'Map': 'Map', 'Beginner mode: everyone starts with the Gris-gris at rank 2': 'Beginnersmodus: iedereen begint met de Gris-gris op rang 2',
   'Ready': 'Klaar', 'Ready!': 'Klaar!', 'Not ready': 'Niet klaar', 'The host starts when you are ready': 'De host start als je klaar bent', 'Leave the lobby': 'Lobby verlaten',
   'Previous title': 'Vorige titel', 'Next title': 'Volgende titel', 'Buy in shop': 'Koop in de winkel', 'Type or roll a name': 'Typ of dobbel een naam', 'Random warrior name': 'Willekeurige krijgersnaam',
@@ -12429,7 +12429,7 @@ const KLEI_5 = {
   hppotions: [ {x: -3200, y: null}, {x: -6200, y: null, tot: 'normal'} ],
   cliffs: [ {x: -10000} ],
   ends: [ {x: -9400} ],
-  tips: [ { x: -900, t: 'Guards with their backs to you. Crouch, creep up and strike: one blow is enough' } ]
+  tips: [ { x: -900, sluip: true, t: 'Guards with their backs to you. Crouch, creep up and strike: one blow is enough' } ]
 };
 
 // Clay City 6: The Old Wall. Avond: lage leemmuren dwars over de straat, achter elke muur een groepje, schutters
@@ -95999,15 +95999,23 @@ const KLEI = {
   naam: { easy: 'Young Whelp', normal: 'Lion', hard: 'Hunter XL' }
 };
 let kleiKies = false;                              // het keuzescherm staat open voor de start van de episode
-function kleiStand(){ return KLEI.standen.indexOf(duoKeuze.zwaar) < 0 ? 1 : KLEI.standen.indexOf(duoKeuze.zwaar); }
-function kleiZwaar(def){
-  const lv = JSON.parse(JSON.stringify(def)), nu = kleiStand();
+function kleiStand(zwaar){ const i = KLEI.standen.indexOf(zwaar); return i < 0 ? 1 : i; }
+// zwaar: de moeilijkheid; zonder is het die van het keuzescherm. Uit de lobby van Co-op komt hij uit pvp.regels (kleiCoopLevel)
+function kleiZwaar(def, zwaar = duoKeuze.zwaar){
+  const lv = JSON.parse(JSON.stringify(def)), nu = kleiStand(zwaar);
   const mag = o => !o || ((!o.van || nu >= KLEI.standen.indexOf(o.van)) && (!o.tot || nu <= KLEI.standen.indexOf(o.tot)));
   for (const veld of ['spawns', 'hppotions', 'tonnen']) if (Array.isArray(lv[veld])) lv[veld] = lv[veld].filter(mag);
   if (nu === 0){
     lv.schildKleur = true;
     for (const sp of lv.spawns || []) if (sp.k === 'schildman') sp.niveau = 'makkelijk';
   }
+  return lv;
+}
+// een level van reeks 'c' in Co-op. Alleen zoals altijd (pvp.klei). Uit de lobby: de moeilijkheid van de host, en met een
+// teamgenoot geen sluipaanval (de regie zet het beeld stil, zoals bij de andere Co-op episodes) en dus ook geen tip erover
+function kleiCoopLevel(def){
+  const lv = kleiZwaar(def, pvp.klei ? undefined : pvp.regels.zwaar);
+  if (!pvp.solo){ lv.sneak = false; lv.tips = (lv.tips || []).filter(t => !t.sluip); }
   return lv;
 }
 function kleiSpeel(){
@@ -97569,7 +97577,7 @@ function tlogCoop(){
   return { startgoud: C.ep ? 0 : R.goud0 || 0, reinier: !!(R.vij && R.vij.reinier && R.vij.reinier !== 'uit'), karavanen: R.kvRonde || 0, winkelNa: R.winkelNa || 0, winkelEerst: !!R.winkelEerst,
            drukte: [R.start, R.erbij, R.groei, R.tempo].map(v => v || 0).join('/'), vijanden: Object.keys(R.vij || {}).filter(k => R.vij[k] && R.vij[k] !== 'uit').map(k => k + ':' + R.vij[k]).join(' '),   // hoe zwaar het potje stond: zonder dit zijn twee kits niet te vergelijken
            ronde: C.ronde, score: C.score, kaart: typeof mpcVersieNu !== 'undefined' ? mpcVersieNu : '', spelers: pvp.spelers ? pvp.spelers.length : 0,
-           host: !!pvp.host, map: (pvp.regels && pvp.regels.kaart) || 'dye', team: DSV.ooit ? '' : hsTeam(), wapens: hsWapens(), ...(C.ep ? { epLevel: C.ep.i + 1 } : {}) };
+           host: !!pvp.host, map: (pvp.regels && pvp.regels.kaart) || 'dye', ...(C.ep && mpEpReeks(pvp.regels.kaart) === 'c' ? { zwaar: pvp.klei ? duoKeuze.zwaar : pvp.regels.zwaar } : {}), team: DSV.ooit ? '' : hsTeam(), wapens: hsWapens(), ...(C.ep ? { epLevel: C.ep.i + 1 } : {}) };
 }
 // wie Amir het laatst raakte: de naam van de functie die hurtPlayer aanriep (updateBandiet, schbSlag, ...), of zelf meegegeven
 function tlogBron(naam){
@@ -107854,7 +107862,15 @@ const MP_KAARTEN = { duel: [{ id: 'dye', naam: 'Kofara, the Dye City' }], coop: 
                           { id: 'b3', naam: '4. Market at Dusk (medium)', groep: "The Smugglers' Cellar (7 levels)" },
                           { id: 'b4', naam: '5. The Gatehouse (hard)', groep: "The Smugglers' Cellar (7 levels)" },
                           { id: 'b5', naam: '6. Lantern Street (hard)', groep: "The Smugglers' Cellar (7 levels)" },
-                          { id: 'b6', naam: "7. The Smugglers' Cellar (very hard)", groep: "The Smugglers' Cellar (7 levels)" }] };
+                          { id: 'b6', naam: "7. The Smugglers' Cellar (very hard)", groep: "The Smugglers' Cellar (7 levels)" },
+                          // de campaign samen (KLEI): de moeilijkheid kiest de host eronder (mpKleiToon)
+                          { id: 'c0', naam: "1. The Potters' Gate", groep: 'The Clay City (7 levels)' },
+                          { id: 'c1', naam: "2. The Water Sellers", groep: 'The Clay City (7 levels)' },
+                          { id: 'c2', naam: "3. The Cloth Market", groep: 'The Clay City (7 levels)' },
+                          { id: 'c3', naam: "4. The Narrow Lanes", groep: 'The Clay City (7 levels)' },
+                          { id: 'c4', naam: "5. The Night Watch", groep: 'The Clay City (7 levels)' },
+                          { id: 'c5', naam: "6. The Old Wall", groep: 'The Clay City (7 levels)' },
+                          { id: 'c6', naam: "7. The Chief's Street", groep: 'The Clay City (7 levels)' }] };
 // de vijanden die de host in Co-op Survival kan kiezen; met twee namen in var is er een makkelijke en een moeilijke versie
 const MP_SOORTEN = [
   { k: 'slang',     naam: 'Snakes',          var: ['sand snake', 'black, knock and phosphor'] },
@@ -107877,7 +107893,7 @@ const MPC_SCHAAL = {
 function mpStandaard(){
   const vij = {};
   for (const q of MP_SOORTEN) vij[q.k] = q.uit ? 'uit' : q.var ? 'beide' : 'aan';   // uit: een optie die standaard uit staat (Reinier)
-  return { modus: 'coop', kaart: 'dye',
+  return { modus: 'coop', kaart: 'dye', zwaar: 'normal',   // zwaar: de moeilijkheid van The Clay City (KLEI.standen)
            duel: { rondes: 3, levens: 3, rolKoel: true, winkel: false, goud0: 100, winkelEerst: true, winkelNa: 1, goudErbij: 50 },
            coop: { start: 1, erbij: 1, winkelNa: 3, pauze: 10, rek: 4, kalebas: 30, goud0: 0, winkelEerst: false, spionnen: 1, spionAantal: 1, kivuli: 4, kivVaak: 0, kivDuka: 0, jerVaak: 0, jerVanaf: 1, beginner: false, bijlZeker: false, amuletZeker: false, tegelijk: MPC_SCHAAL.tegelijk, groei: 0, plafond: MPC_SCHAAL.plafond, tempo: 0, arena: true, arenaEerst: false, arenaRitme: 2, arenaLagen: false, vij, licht: Object.assign({}, MPC_VERSIE.standaard), heistUit: {}, heistVervang: 'bandiet', heistBegin: 1, heistErbij: 1, kvRonde: 0 } };
 }
@@ -107889,6 +107905,7 @@ function mpLaadInst(sleutel){
     if (w && typeof w === 'object'){
       if (w.modus === 'duel' || w.modus === 'coop' || w.modus === 'ep') st.modus = w.modus;
       st.kaart = MP_KAARTEN[st.modus].some(k => k.id === w.kaart) ? w.kaart : MP_KAARTEN[st.modus][0].id;   // de Co-op episode: het startlevel
+      if (KLEI.standen.includes(w.zwaar)) st.zwaar = w.zwaar;
       Object.assign(st.duel, w.duel || {});
       const c = w.coop || {};
       for (const k of ['start', 'erbij', 'winkelNa', 'pauze', 'rek', 'kalebas', 'goud0', 'kivuli', 'kivVaak', 'kivDuka', 'jerVaak', 'jerVanaf', 'spionnen', 'spionAantal', 'tegelijk', 'groei', 'plafond', 'tempo', 'arenaRitme', 'heistBegin', 'heistErbij', 'kvRonde']) if (typeof c[k] === 'number') st.coop[k] = c[k];
@@ -108241,13 +108258,25 @@ function mpLobbyToon(){
   ks.value = I.kaart;
   pvpEl('mpduel').classList.toggle('on', I.modus === 'duel');
   pvpEl('mpcoop').classList.toggle('on', I.modus === 'coop');
-  pvpEl('mpep').classList.toggle('on', I.modus === 'ep');
+  pvpEl('mpep').classList.toggle('on', I.modus === 'ep'); mpKleiToon(I);
   pvpEl('mpbeginrij').style.display = I.modus === 'duel' ? 'none' : '';   // de beginnermodus: Co-op Survival en de Co-op episode
   pvpEl('mpbeginner').checked = !!I.coop.beginner;
   mpRijen(pvpEl('mpduel'), MP_DUEL_RIJEN.filter(r => !r.winkel || I.duel.winkel), I.duel, (k, v) => mpWijzig(() => { I.duel[k] = v; }));   // de winkelregels alleen met de winkel aan
   mpCoopBlokken(pvpEl('mpcoop'), I);                 // Co-op Survival: moeilijkheid en vier blokken (MP_BLOKKEN)
   mpKnoppen();
   raidKaartLobbyToon();                              // The Raid: de uitleg en de top 3 boven het team
+}
+// The Clay City samen (reeks 'c'): de host kiest de moeilijkheid, zoals solo op het keuzescherm (KLEI). Bij een andere episode weg
+function mpKleiToon(I){
+  const el = pvpEl('mpkleizwaar'), aan = I.modus === 'ep' && mpEpReeks(I.kaart) === 'c';
+  el.style.display = aan ? '' : 'none'; el.innerHTML = '';
+  if (!aan) return;
+  const kop = document.createElement('span'); kop.textContent = 'Difficulty'; el.append(kop);
+  for (const z of KLEI.standen){
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.w = z; b.textContent = KLEI.naam[z];
+    b.className = 'mppreset' + (z === (I.zwaar || 'normal') ? ' on' : '');
+    b.onclick = () => mpWijzig(() => { I.zwaar = z; }); el.append(b);
+  }
 }
 // wie er in de lobby staat: per speler de kleur van zijn broek, en bij de host wie al Ready is
 function mpSpelersTekst(){
@@ -109668,7 +109697,7 @@ function mpTerugNaLos(){
 // de host drukt Start: de regels gaan mee, zodat allebei met dezelfde spelen
 function mpStart(){
   if (!pvp || !pvp.host || pvp.fase !== 'lobby' || pvpEl('mpstart').disabled) return;
-  const regels = JSON.parse(JSON.stringify({ modus: pvp.inst.modus, kaart: pvp.inst.kaart, duel: pvp.inst.duel, coop: pvp.inst.coop }));
+  const regels = JSON.parse(JSON.stringify({ modus: pvp.inst.modus, kaart: pvp.inst.kaart, zwaar: pvp.inst.zwaar, duel: pvp.inst.duel, coop: pvp.inst.coop }));
   regels.coop.goud0 = Math.min(regels.coop.goud0 || 0, mpGoudMax(500));   // de host beslist: boven 200 alleen als designer
   regels.duel.goud0 = Math.min(regels.duel.goud0 || 0, mpGoudMax(300));
   regels.coop.amuletZeker = !!regels.coop.amuletZeker && tlogRol() === 'designer';   // het vinkje van het amulet (WARD) telt alleen als de host designer is
@@ -113206,7 +113235,7 @@ function mpCoopStart(epI){
   pvpEl('mpeind').classList.remove('on');
   runReset();
   levelList = PVP_LEVELS;                         // niet TEST_LEVELS: die geeft alle talents (een vierde leven)
-  const lv = JSON.parse(JSON.stringify(ep ? (pvp.wijk ? wijkZwaar(mpEpLijst()[pvp.coop.ep.i]) : pvp.klei ? kleiZwaar(mpEpLijst()[pvp.coop.ep.i]) : mpEpLijst()[pvp.coop.ep.i]) : mpcKaart().level()));   // The Clay City: naar de gekozen moeilijkheid
+  const lv = JSON.parse(JSON.stringify(ep ? (pvp.wijk ? wijkZwaar(mpEpLijst()[pvp.coop.ep.i]) : mpEpReeks(pvp.regels.kaart) === 'c' ? kleiCoopLevel(mpEpLijst()[pvp.coop.ep.i]) : mpEpLijst()[pvp.coop.ep.i]) : mpcKaart().level()));   // The Clay City: naar de gekozen moeilijkheid
   lv.hyOmkeer = true;                               // hyena's draaien na hun uitval om, ze verdwijnen niet uit het level
   if (ep){ lv.stof = true; lv.rugMax = 1; lv.multikill = false; lv.rapport = false;   // zoals de map van Survival: stof, 1 speer op de rug, de reeks telt de host (mpcKill)
     if (pvp.rei) lv.onsterfelijk = duoKeuze.onst === 'onst'; }   // Reinier: Lives of Invulnerable uit het keuzescherm (onsterfelijk)
@@ -113309,7 +113338,7 @@ const MPC_EP = {
 // 'b0' tot 'b6' de tweede, The Smugglers' Cellar (COOPEP2_LEVELS, met de hinderlagen, zie "de hinderlaag").
 const MPC_EPS = { a: { levels: () => COOPEP_LEVELS, best: 'amir.coopEpBest' },
                   b: { levels: () => COOPEP2_LEVELS, best: 'amir.coopEp2Best', winkel: true },
-                  // The Clay City: alleen solo, vanaf de knop Play van die episode (kleiCoopStart), niet uit de lobby
+                  // The Clay City: solo vanaf de knop Play van die episode (kleiCoopStart), en samen uit de lobby ('c0' tot 'c6', kleiCoopLevel)
                   c: { levels: () => KLEI_LEVELS, best: 'amir.kleiBest', winkel: true },
                   // Reinier (Elite tests): ook alleen solo, vanaf de knop Spelen van zijn map (reiSpeel)
                   r: { levels: () => REI_LEVELS, best: 'amir.reiBest' },
