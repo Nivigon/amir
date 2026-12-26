@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 26-12-2026 | De designer kan bij een notitie een schermafdruk meesturen (Shift+T); de foto gaat naar een eigen map in de Drive van Tom, met de link en het plaatje in de Sheet | Tom vroeg het: zo is een bug te zien en door Claude in te lezen | notities/designer-notities.md |
 | 26-12-2026 | De vuurspuwer uit Co-op Survival is de basis, overal behalve in de testlevels, en een wijziging geldt overal. De kalebas met 5 slokken en zijn upgrades gelden dus ook in de episodes, en in Campaign draagt hij je gekozen outfit. Vervangt "de oude slok met wachttijd in de episode" | Tom: hij was solo anders dan in Co-op | notities/regels.md, regel 22 |
 | 26-12-2026 | In een episode begint elk level met een volle kalebas, komen er geen fonteintjes uit de grond en werkt de Dew Gourd een keer per level | Keuze van Claude: niet elk level heeft een winkel, en je levens beginnen daar ook elk level vol | notities/vuurspuwer-kit.md |
 | 26-12-2026 | The Dye Court krijgt sfeerlicht: schaduw onder de brug, zonnebanen door de bogen, fakkels, damp en druipende doeken | Tom: ik wil een 9 voor een van de categorieen; voorstel gezien en akkoord | notities/verfhof.md |

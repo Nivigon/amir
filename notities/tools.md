@@ -253,6 +253,11 @@ Draai hem na een wijziging aan `ARENA_MAPPEN`, aan de arena-modus of aan wat `st
 Hij vond zo dat `enemies/bandiet_duin/` in `KLEIN_FAM` ontbrak (een telefoon haalde de grote frames)
 en dat het gras en de hut hun kleine versie oversloegen.
 
+## De notitietest: tools/notitie_test.js
+
+`node tools/notitie_test.js [map]`: de notities van de designer met een schermafdruk (T, Shift+T, de knop, plakken, een volle wachtrij) en het Apps Script uit
+`notities/designer-notities.md`, tegen een nagemaakte Sheet en Drive. Er gaat niets naar de echte Sheet.
+
 ## De makertest: tools/makertest.js
 
 Laadt de Maker nieuwstijl in Chromium, zet er een proefgrid in waar alles op staat (een gat, een

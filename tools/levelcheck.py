@@ -1264,6 +1264,21 @@ def lift_galerij(lv, sp):
             yield info(x, 'galerij %d (dek op %s): het plateau voegt zich naar de rand' % (gi, gal[gi].get('h', 401)))
 
 
+@regel('fakkels aan een huis')
+def fakkels_gevel(lv, sp):
+    """Een wandfakkel in de stad hangt aan een huis: met gevel en a rekent het spel zijn x uit (fakkelGevelStap). Met alleen een
+    vaste x hangt hij in het gat tussen twee huizen zodra het huis daar op een ander scherm smaller is."""
+    gevels = (lv.d.get('stad') or {}).get('gevels') or []
+    for f in lv.d.get('fakkels') or []:
+        if f.get('gevel') is not None:
+            if not 0 <= int(f['gevel']) < len(gevels):
+                yield fout(f.get('x'), 'fakkel aan gevel %s, maar die gevel is er niet: hij hangt in de lucht' % f['gevel'])
+            elif not 0 <= float(f.get('a', 0.5)) <= 1:
+                yield fout(f.get('x'), 'fakkel met a %s: hij hangt naast zijn huis (a loopt van 0 tot 1)' % f['a'])
+        elif gevels and f.get('y') and not any(g.get('x', 0) + 24 <= f['x'] <= g.get('x', 0) + 509 for g in gevels):
+            yield letop(f['x'], 'fakkel naast elk huis: hangt hij aan een muur of rots, of in de lucht? Aan een huis: gevel en a')
+
+
 @regel('deuren')
 def deuren(lv, sp):
     """Een spawn met deur: {gevel, verdieping} stapt uit het deurgat van een gevel van de stad (stadDeurMaat in de
