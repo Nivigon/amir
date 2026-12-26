@@ -62120,6 +62120,61 @@ function vhVuurTeken(m, scale, groundY){
     stadNachtLampen.push({ x: vhX(a, scale), h: (groundY - y + h * 0.42) / scale, sterk: Math.sqrt(n) * fl });                               // en zijn licht op Amir
   });
 }
+// ---- de sfeer van de hof (VHS): schaduw onder de brug, zon door de bogen, stof, damp, druipende doeken en fakkels ----
+// De schaduw en de zon zijn twee platen (hof/licht_schaduw en hof/licht_zon, bron/scripts/sfeer.py): een keer achter Amir en een
+// keer dun over hem heen, zodat hij ook in en uit het licht loopt. `dag` is de kracht per uitzicht: dag, avond, nacht.
+const VHS = {
+  vak: { x: 1.0, y: 0.40, b: 16.36, h: 2.10 }, zonVak: { x: 1.8334, y: 0.6000, b: 5.2005, h: 1.8000 },
+  schaduw: [1, 0.85, 0.35], zon: [1, 0.6, 0], voor: { schaduw: 0.42, zon: 0.8 },
+  stof: { n: 34, x: [1.9, 6.7], y: [0.85, 2.15], r: 0.0075, a: 0.5 },
+  damp: { x: [4.18, 5.36, 6.53, 10.36, 11.57], y: 1.80, hoog: 0.62, n: 4, r: 0.2, a: 0.15, duur: 6.5 },
+  doek: [{ k: 2, x: 6.36, b: 0.19, h: 0.80 }, { k: 1, x: 6.62, b: 0.19, h: 0.72 }], doekY: 0.56, druipY: 1.885, druipKleur: ['rgb(58,106,176)', 'rgb(120,176,226)'],
+  fakkels: [[7.72, 1.36, 0.52], [9.07, 1.36, 0.52], [14.99, 1.36, 0.52], [4.08, 1.0, 0.27], [4.48, 1.0, 0.27]]    // x, voet, hoogte; de laatste twee op de muur van de tweede hof
+};
+let vhsWolk = null;
+const vhsKans = (i, j) => { const v = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return v - Math.floor(v); };
+function vhsPlaat(n, m, a, op){ const im = vhIm('hof/' + n), v = n === 'licht_schaduw' ? VHS.vak : VHS.zonVak; if (a < 0.01 || v.x > m.r || v.x + v.b < m.l || !imgReady(im)) return; ctx.save(); ctx.globalAlpha *= a; if (op) ctx.globalCompositeOperation = op; vhPlaat(im, m, v); ctx.restore(); }
+function vhSfeerAchter(m, scale, groundY){
+  const S = VHS, t = stadNu(), n = stadNacht();
+  if (m.r < 1 || m.l > 17.4) return;
+  fakkelLaad();
+  S.fakkels.forEach(([a, voet, h], i) => {
+    const im = fakkelImgs[Math.floor(t * FAKKEL.fps + i * 5) % FAKKEL.loop]; if (!imgReady(im)) return;
+    const H = h * m.A, B = H * FAKKEL.w, x = m.x(a), y = m.y(voet) - H, ver = h < 0.4, fl = 0.9 + 0.07 * Math.sin(t * 9 + i * 2) + 0.03 * Math.sin(t * 23 + i);
+    ctx.drawImage(im, x - B * FAKKEL.kern[0], y, B, H);
+    const g = ctx.createRadialGradient(x, y + H * 0.35, 0, x, y + H * 0.35, H * 1.5), k = (0.16 + 0.24 * n) * fl;
+    g.addColorStop(0, 'rgba(255,176,86,' + k + ')'); g.addColorStop(1, 'rgba(255,130,40,0)');
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.fillRect(x - H * 1.5, y - H * 1.15, H * 3, H * 3); ctx.restore();
+    if (!n) return;
+    stadNachtGloed.push({ T: ctx.getTransform(), x, y: y + H * 0.35, r: (ver ? 0.7 : 1.25) * m.A * fl, a: 0.42 * Math.sqrt(n) * fl });
+    if (!ver) stadNachtLampen.push({ x: vhX(a, scale), h: (groundY - y - H * 0.4) / scale, sterk: Math.sqrt(n) * fl });
+  });
+  vhsPlaat('licht_schaduw', m, S.schaduw[vhLicht]); vhsPlaat('licht_zon', m, S.zon[vhLicht], 'lighter');
+  S.doek.forEach((d, i) => {                         // nat uit de verf: een doek aan de balk, met af en toe een druppel in de put
+    vhDoek(vhIm('aankleding/verfdoek_' + d.k), m, { x: d.x, y: S.doekY, b: d.b, h: d.h }, 0.02, i * 2.4);
+    const p = (t / 1.7 + i * 0.47) % 1, y0 = S.doekY + d.h - 0.02, yy = y0 + (S.druipY - y0) * Math.min(1, (p / 0.42) ** 2), x = m.x(d.x + d.b * (0.5 + 0.12 * Math.sin(Math.floor(t / 1.7 + i * 0.47) * 2.3)));
+    if (p < 0.42){ ctx.fillStyle = S.druipKleur[i]; ctx.beginPath(); ctx.ellipse(x, m.y(yy), 0.010 * m.A, 0.019 * m.A, 0, 0, 7); ctx.fill(); }
+    else { const u = (p - 0.42) / 0.58; ctx.strokeStyle = 'rgba(226,242,255,' + 0.5 * (1 - u) + ')'; ctx.lineWidth = Math.max(1, 0.008 * m.A); ctx.beginPath(); ctx.ellipse(x, m.y(S.druipY), (0.02 + 0.13 * u) * m.A, (0.006 + 0.04 * u) * m.A, 0, 0, 7); ctx.stroke(); }
+  });
+  if (!vhsWolk){ const c = vhsWolk = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), v = g.createRadialGradient(32, 32, 0, 32, 32, 32); v.addColorStop(0, 'rgba(236,240,246,1)'); v.addColorStop(0.5, 'rgba(232,238,246,0.42)'); v.addColorStop(1, 'rgba(230,236,246,0)'); g.fillStyle = v; g.fillRect(0, 0, 64, 64); }
+  const D = S.damp, dn = beeldSoepel() ? 2 : D.n; ctx.save();
+  D.x.forEach((a, i) => { for (let j = 0; j < dn; j++){
+    const w = t / D.duur + j / dn + i * 0.37, u = w % 1, z = Math.floor(w), r = D.r * (0.55 + 0.9 * u) * m.A, x = m.x(a + (vhsKans(z, i * 7 + j) - 0.5) * 0.5 + 0.07 * Math.sin(t * 0.7 + i + j * 2) * u), y = m.y(D.y - D.hoog * u);
+    ctx.globalAlpha = D.a * Math.sin(Math.PI * u) * (vhLicht === 2 ? 0.55 : 1); ctx.drawImage(vhsWolk, x - r, y - r * 0.8, r * 2, r * 1.6);
+  } });
+  ctx.restore();
+}
+function vhSfeerVoor(m){
+  const S = VHS, z = S.zon[vhLicht], t = stadNu(); if (m.r < 1 || m.l > 17.4 || beeldSoepel()) return;   // Soepel: alleen het licht achter hem
+  vhsPlaat('licht_schaduw', m, S.schaduw[vhLicht] * S.voor.schaduw); vhsPlaat('licht_baan', m, z * S.voor.zon, 'lighter');
+  if (!z) return;
+  ctx.save(); ctx.fillStyle = 'rgb(255,232,176)';    // stofjes in het licht
+  for (let i = 0; i < S.stof.n; i++){
+    const u = (vhsKans(i, 1) + t * 0.012 * (0.5 + vhsKans(i, 2))) % 1, v = (vhsKans(i, 3) + t * 0.018 * (0.4 + vhsKans(i, 4))) % 1, a = S.stof.x[1] - (S.stof.x[1] - S.stof.x[0]) * u, y = S.stof.y[0] + (S.stof.y[1] - S.stof.y[0]) * v + 0.03 * Math.sin(t * 0.8 + i);
+    ctx.globalAlpha = z * S.stof.a * Math.sin(Math.PI * v) * (0.45 + 0.55 * Math.sin(t * 1.3 + i * 1.9) ** 2); ctx.beginPath(); ctx.arc(m.x(a), m.y(y), S.stof.r * (0.6 + vhsKans(i, 5)) * m.A, 0, 7); ctx.fill();
+  }
+  ctx.restore();
+}
 // alles achter Amir. Na de huizen aan de rand (stadTeken): de straat ligt over hun voet
 function vhTeken(groundY, scale, cx){
   if (!vhAan() || !vhImgs || binnenNu()) return;
@@ -62132,6 +62187,7 @@ function vhTeken(groundY, scale, cx){
     if (q.l >= 20 || (dicht && vorig >= 9.9)) break;
     if (dicht && q.l < 9.9) continue;
     if (q.l >= 9.9 && na(9.9)){                      // tussen de hof en de brug: de grond, het donker onder de brug en de straat ernaast
+      if (!dicht) vhSfeerAchter(m, scale, groundY);
       vhGrondTeken(m, -1e4, 1e4, V.onderY);
       vhGrondTeken(m, eigen ? V.grens : -1e4, V.zij[0], V.zijY); if (eigen) vhGrondTeken(m, -1e4, V.grens, 1.25); vhGrondTeken(m, V.zij[1], 1e4, V.zijY);
       ctx.fillStyle = 'rgb(50,34,22)';
@@ -62663,6 +62719,7 @@ function vhVoorTeken(groundY, scale, cx){
   if (vhkNu() && vhImgs){ vhkVoor(groundY, scale, cx); return; }
   if (!vhAan() || !vhImgs || binnenNu() || (level.verfhof.wand && !level.verfhof.open)) return;
   const m = vhMaat(groundY, scale, cx);
+  vhSfeerVoor(m);
   for (const q of VERFHOF.stukken) if (q.l >= 20) vhPlaat(vhIm(q.s), m, q);
   if (vhHint > 0.02 && running){                     // omlaag: hier kun je de trap in
     const kant = vhA(playerX()) < VERFHOF.breed / 2 ? 0 : 1, a = kant ? VERFHOF.breed - 1.15 : 1.15;
