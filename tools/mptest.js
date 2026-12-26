@@ -3009,6 +3009,10 @@ async function gloedProef(R, van, totM){
       meld(await H.page.evaluate(() => marktNu() && pvp.coop.mijnKlaar), 'alleen de host Ready: het team blijft');
       await G.page.keyboard.press('e');
     } else await H.page.keyboard.press('e');
+    if (R.length > 2){                                 // met meer gasten: pas door als de laatste ook op E drukt
+      await wacht(900); meld(await H.page.evaluate(() => marktNu()), 'plein ' + (i + 1) + ': een gast nog niet Ready, het team blijft');
+      for (const r of R.slice(2)) await r.page.keyboard.press('e');
+    }
     meld(await klaar(i + 1) === null, 'iedereen Ready: door naar level ' + (i + 2));
   };
   const gelijk = async i => {
@@ -3115,6 +3119,10 @@ async function gloedProef(R, van, totM){
     await zet(H.page, -2, 'brug'); await H.page.keyboard.press('e'); await wacht(900);
     meld(await H.page.evaluate(() => marktNu() && pvp.coop.mijnKlaar), 'de host is Ready en wacht op de gast');
     await H.page.evaluate(() => pvpGastWeg(1));
+    if (R.length > 2){                                 // wie er nog is telt wel mee: het team wacht nog op hem
+      await wacht(1200); meld(await H.page.evaluate(() => marktNu()), 'de gast gaat weg: het team wacht nog op wie er wel is');
+      for (const r of R.slice(2)){ await zet(r.page, -2, 'brug'); await r.page.keyboard.press('e'); }
+    }
     meld(await tot(H.page, i => running && !laadWacht && !pvp.coop.ep.markt && pvp.coop.ep.i === i, i + 2, 60000), 'de gast gaat weg: de host gaat door');
     einde(); return;
   }

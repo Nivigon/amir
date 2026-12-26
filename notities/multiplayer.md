@@ -1268,6 +1268,7 @@ zonder moeilijkheid; de levels zijn niet veranderd. Wat samen anders is:
   tegengif van Shani. Op het plein kom je bij de ingang terug, niet naast een teamgenoot (die kan in een kamer staan).
 - **Testen:** `node tools/mptest.js --gloed --spelers 2 --levels 3-3` (een level met zijn hinderlagen en het plein erna), `--deel markt` (kopen bij alle vier, de
   poort, game over, de slangen, een tas oprapen), `--rejoin` (op het plein en in het level). De gast speelt in een kleiner venster. Alles: `node tools/test.js gloed`.
+  Zonder `--spelers 2` doet er een derde speler mee: dan kijkt de proef ook of de poort dicht blijft tot de laatste Ready is.
 
 ## De hinderlaag en het leiband (gebouwd, 20-11-2026)
 
