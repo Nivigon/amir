@@ -46,6 +46,9 @@ het spel zelf niet), de functies beginnen met `vh`. Een level krijgt de hof met 
 - **Afwijkingen van het normbeeld:** de lucht is de gewone blauwe dag van het spel (dieper van kleur), de verte schuift, de doeken bewegen en er is een
   rimpel op de verf. Er lopen mensen rond en er staat een wacht bij de poort; die staan niet op de norm.
 
+Dezelfde hof is ook het marktplein van The Ember Road (`GLOED_MARKT`, `verfhof.markt: true`, zie `notities/episodes.md`): met een vast licht
+(`verfhof.licht`), een open luik en Kivuli in de kelder. Een wijziging aan `VERFHOF` of `VKELDER` zie je dus op twee plekken.
+
 Controleren: `node tools/verfhof_test.js` (ruim een minuut), en `foto <map>` erachter voor schermbeelden.
 
 ### De kelder achter het luik (`VKELDER`, namen met `vhk`)

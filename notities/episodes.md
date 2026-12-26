@@ -32,6 +32,47 @@ met de kit en de winkel van Co-op.
 - **De levels.** Rechte straten met huizen, galerijen, trappen (2), een rivier met een brug (3), leemmuren (6) en
   kramen met tonnen; geen baas, geen verhaal. Ochtend, dag, middag, avond, nacht, avond, nacht.
 
+## Episode The Ember Road
+
+`GLOED`, `GLOED_1` tot en met `GLOED_10`, `GLOED_LEVELS`, `GLOED_MARKT`, `MARKT`, `marktNu`, `gloedSpeel`, `gloedKies`, `pvp.gloed`,
+`MPC_EPS.e`, `mpEpMarkt`, `mpEpDrops`, `marktSlangen`, `menuGloed`, `cardsGloed`, `btnGloed`, `dkwapengloed`
+
+Op verzoek van de opdrachtgever (26-12-2026): een tweede episode in Campaign, tien levels, allemaal pittig, met de keuze uit
+drie wapens en na elk level een marktplein.
+
+- **Zoals The Clay City**: een solo Co-op episode (reeks `e`, high score `amir.gloedBest.solo`) via `kleiCoopStart(i, 'e')`. Geen
+  moeilijkheid: het keuzescherm heeft alleen het wapen (`duoKeuze.wapenGloed`: `speer`, `stok`, `vuur`). De vuurspuwer is een
+  stokvechter met `pvp.vuur`, zoals in de lobby.
+- **De levels.** Savanne (1, 2, 5) en stad (de rest), van dag tot diepe nacht. Alle gevechten zijn hinderlagen van twee of drie
+  kanten met een lijn (`hinderlagen`), behalve level 7: een volle straat om te sluipen. Geen bazen; wel de elite-garde en, in
+  level 5 en 10, Reinier. Een schutter op een galerij is met elk wapen te halen: de doek in de steeg werpt je op het dak.
+- **Slangen en schorpioenen** staan er meer dan in The Clay City, zodat een amulet te vullen is. Draag je een gebonden Serpent
+  Ward die nog niet vol is, dan zijn alle slangen van het level (behalve de groene) van zijn soort (`marktSlangen`).
+- **De vondsten.** `MPC_EPS.e.drops` heeft ruimere knikkerzakken dan `TASDROP` en `WARD`, want een episode is veel korter dan
+  Survival: een mens 1 op 40 een Hunter's Pack, 1 op 140 een Caravan Pack en 1 op 45 een amulet; een baaskist en Kivuli vaker.
+  `mpEpDrops()` geeft ze, en is null in elke andere episode en in Survival. Hooguit een tas en een amulet per level.
+
+### Het marktplein: The Dye Market
+
+Op verzoek (26-12-2026): zoals de Water Court, maar kleiner, in de stijl van The Dye Yard, met hoogte en meer deuren, en met Duka,
+Jeradi, Bibi Shani en Kivuli. Het is de hof van Stad 24 (`VERFHOF`, zie `notities/verfhof.md`) met een eigen level: `GLOED_MARKT`
+neemt `STAD_24` over zonder de straat links, met `verfhof.markt: true`. Stad 24 zelf is niet veranderd.
+
+- **De loop.** `mpEpVolgende` laadt na level 1 tot en met 9 eerst het plein (`mpCoopStart(i, true)`): `C.ep.markt` is waar, `C.ep.i` blijft
+  het level dat je haalde, `C.fase` is `winkel`. E bij de open poort links vraagt het eerst, een tweede E gaat door
+  (`marktPoortE`). Na level 10 is het uit, dus daar is geen plein.
+- **Het licht** volgt het level ervoor (`MARKT.licht`, `verfhof.licht`); de knop voor dag en nacht van Stad 24 houdt zijn stand (`vhLichtTerug`).
+- **Duka**: de deur beneden in de hof, met de gewone winkel. Een kalebas gaat hier in je tas (`mpcKalebasTas`), want je levens zijn
+  vol en elk level begint vol. De losse speer is er niet: elk level begint met een volle hand en rug.
+- **Bibi Shani**: in de verftoren op straat (`shaniKaart` geeft `markt`), met haar riem en het ritueel voor de amuletten.
+- **Jeradi**: wandelt beneden bij de putten (`jerKaart` geeft `vh`, `JER.vh`). Het gif is alleen voor de speer, dus heeft hij hier voor elk wapen
+  ook een Sack o' Fangs en een Larger Sack (`MARKT.jer.waar`), van elk een per bezoek. Dat telt niet als je ene koop bij Kivuli.
+- **Kivuli**: in de kelder onder het luik, dat hier open is (`marktBegin`), met zijn mantel, zonder klok (`kiv.markt`, dezelfde stand als bij de tempel van The Raid).
+- **Wat meegaat**: goud, upgrades, tassen, amuletten, kalebassen, gif, en ook de spullen van Kivuli, Jeradi en Shani met de vakjes
+  en het tegengif (`C.ep.tas0`: `isl`, `slot`, `imm`). Val je, dan begin je het level opnieuw met wat je aan het begin had.
+
+Controleren: `node tools/gloed_test.js` (`menu`, `levels`, `markt`, `mee`).
+
 ## Episode Test levels
 
 `TEST_1` tot en met `TEST_36`: korte proefstukken, los van de echte episodes. Het menu toont de laatste zes (`KAART_BLAD`); de rest staat achter de knop **Oude tests** (`btnoudetests`, `testOud`, `testToon`). Dat venster komt uit de volgorde van `TEST_LEVELS`, dus een nieuw testlevel duwt vanzelf het oudste het archief in; `markCards` opent het archief als het gekozen level erin staat. Test 14 heeft `talentKeuze`: een scherm voor het begin (`talentKeuzeToon`, `testTalents`, in de pauze `pzkeuze`) waarop je de talents kiest, ook die van een tribe op slot

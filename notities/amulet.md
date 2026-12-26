@@ -39,6 +39,8 @@ met winkels). Elke kans uit een knikkerzak (`buitKans`, regel 16), en per ronde 
 | Kivuli, elke keer dat hij er is | 1 op 20 (`WARD.kiv`, `kivZak('ward')`), te koop voor 120 goud (`WARD.prijs`) | `kivBesluit` → `wardKivTrek`: `ward_slang` of `ward_schorpioen` (`MPC_WINKEL`, `q.ward`) in plaats van een van zijn gewone spullen |
 | elke menselijke vijand | 1 op 1000 voor het team (`WARD.mens`, zak `wardMens`) | `mpcKill` → `wardMensTrek`, op de grond (`losTasLeg` met `{ ward }`) |
 
+In The Ember Road zijn deze kansen ruimer (`MPC_EPS.e.drops`, via `wardKans`), zie `notities/episodes.md`.
+
 **Bij Kivuli** (Tom, 22-12-2026): niet bedoeld om het amulet vaker te geven maar als een andere weg ernaartoe. Daarom ging
 de kans bij de mensen van 1 op 500 naar 1 op 1000. Geschat over 12 rondes op The Dye Yard zonder Reinier (zo'n 47 mensen,
 4 winkels): 9 tot 10% voor en na; op The Raid en in korte potjes iets meer, in lange iets minder. Een voor het hele team,

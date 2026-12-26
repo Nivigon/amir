@@ -168,6 +168,11 @@ Daarna de drukte (`KOOI_DRUKTE`): met drie bandieten om Amir wacht hij op afstan
 `node tools/caracal_test.js` (een paar minuten; `--deel paal|wacht|vecht|dak|zand|speel` voor een deel, `--uit map` voor de schermafdrukken):
 meet elke stap of de ketting vastzit en niet uitrekt en of niemand verspringt of zweeft, en loopt Stad 25 uit.
 
+## The Ember Road: tools/gloed_test.js
+
+`node tools/gloed_test.js` (een paar minuten; `menu`, `levels`, `markt` of `mee` voor een deel, met een map erachter voor schermbeelden): de keuze uit drie
+wapens, elke hinderlaag van elk level, het marktplein met alle vier de handelaars voor elk wapen, en of alles meegaat naar het volgende level.
+
 ## The Dye Court: tools/verfhof_test.js
 
 `node tools/verfhof_test.js` (ruim een minuut; `lopen`, `links`, `luifel`, `kamers`, `kelder` of `speer` voor een deel): loopt Stad 24 af en meet elk beeld of Amir op de looplijn
