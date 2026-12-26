@@ -53,6 +53,7 @@ kalebas, speer, gif, tas en een leven.
 ## Hoe het werkt
 
 - Een solo Co-op episode, reeks `w` van `MPC_EPS`, gestart met `kleiCoopStart(i, 'w')`; `pvp.wijk` staat aan. Altijd met de speer.
+- Samen kan ook, uit de lobby: `notities/multiplayer.md`, "The Back Streets samen". Hang een voorwaarde dus aan `wijkAan()`, niet aan `pvp.wijk`, en lees de modus met `wijkModus()`.
 - `nieuw`, `truc`, `kado`, `bonus`, `stukken`, `beurs`, `voorraad` en `jeradi` leest de code uit het level zelf, buiten `readLevel` om. `levelcheck.py` weet dat.
 - De kaart op het laadscherm (`wijkLaadKaart`): 8 s bij een nieuwe straat (`WIJK.laad`), geen wachttijd na een val. De plaatjes maakt
   `python3 tools/wijk_kaarten.py` uit de sprites (`design/wijk/`), daarna `gen-offline-manifest.py`.
@@ -61,3 +62,4 @@ kalebas, speer, gif, tas en een leven.
 
 Test: `node tools/wijk_test.js [uitmap]` (menu, paneel, modi, val, beloning, Mchanga, de shop in het hoofdmenu), `--straat=3` speelt die straat
 van begin tot eind (de vijanden vallen vanzelf), `--straten` Jeradi, de winkel en de titels. Naast elkaar te draaien, hooguit vier.
+Samen: `node tools/mptest.js --wijk --spelers 2`. Alles: `node tools/test.js wijk`.
