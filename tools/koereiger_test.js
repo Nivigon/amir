@@ -121,21 +121,26 @@ async function meet(p){
 }
 
 async function film(p){
-  // KAART is hier boom of grond, EXTRA de uitmap
-  const uit = EXTRA || 'koe_film'; fs.mkdirSync(uit, { recursive: true });
-  await p.evaluate(soort => {
-    const P = KOE.plek.ishmul[soort === 'boom' ? 0 : 5]; koePlan = () => []; world = koeMid(P) + 420; ph = 0; window.__P = P;
-  }, KAART);
-  await p.waitForTimeout(1500);
+  // KAART is hier boom of grond, EXTRA de uitmap. Echt gespeeld: Amir slaat onder de boom, of sprint op de vogel op de grond af
+  const uit = EXTRA || 'koe_film', boom = KAART === 'boom'; fs.mkdirSync(uit, { recursive: true });
+  await p.evaluate(boom => {
+    const P = KOE.plek.ishmul[boom ? 0 : 5]; koePlan = () => []; world = koeMid(P) + (boom ? -60 : 1500); ph = 0; facing = boom ? -1 : -1; window.__P = P;
+  }, boom);
+  await p.waitForTimeout(2000);
   await p.evaluate(() => {
-    koeS.vogels = [koeNieuw(__P, nowScale())]; koeS.plan = [__P]; const B = koeS.vogels[0]; if (__P.loop){ B.x = koeMid(__P); B.set = 'eten'; B.keer = 1; B.rechts = false; B.i = 10; B.tik = 0; }
+    koeS.vogels = [koeNieuw(__P, nowScale())]; koeS.plan = [__P]; koeS.over = null; koeS.overT = 1e9; const B = koeS.vogels[0];
+    if (__P.loop){ B.x = koeMid(__P) + 60; B.set = 'eten'; B.keer = 1; B.rechts = false; B.i = 2; B.tik = 0; }
+    window.__k = []; window.__i = 0; const kl = koeKlink; koeKlink = (k, v, x) => { __k.push(k + ' ' + __i); kl(k, v, x); };
     let nu = performance.now(), cb = []; performance.now = () => nu; window.requestAnimationFrame = f => { cb.push(f); return cb.length; };
     window.__stap = () => { for (let k = 0; k < 2; k++){ nu += 1000 / 60; const l = cb; cb = []; l.forEach(f => f(nu)); } };
   });
   await p.waitForTimeout(200); await p.addStyleTag({ content: '*{transition:none!important}' });
-  for (let i = 0; i < 100; i++){
-    await p.evaluate(i => { if (i === 20) koeSchrik(koeS.vogels[0], -1, nowScale()); __stap(); }, i);
+  for (let i = 0; i < 130; i++){
+    if (boom && i === 40) await p.keyboard.down('Space'); if (boom && i === 43) await p.keyboard.up('Space');
+    if (!boom && i === 20){ await p.keyboard.down('Shift'); await p.keyboard.down('ArrowLeft'); }
+    if (!boom && i === 85){ await p.keyboard.up('ArrowLeft'); await p.keyboard.up('Shift'); }
+    await p.evaluate(i => { __i = i; __stap(); }, i);
     await p.screenshot({ path: path.join(uit, 'f' + String(i).padStart(4, '0') + '.jpg'), type: 'jpeg', quality: 90 });
   }
-  console.log('100 beelden in ' + uit);
+  console.log('130 beelden in ' + uit + ', geluid op beeld: ' + (await p.evaluate(() => __k.join(', '))));
 }

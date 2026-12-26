@@ -3677,7 +3677,7 @@
       </div>
       <div class="row">
         <label>Koereiger</label>
-        <button id="sbkoe" title="De witte vogel (KOE) links naast Amir: in een boom, op een dak of op de grond. Ren erop af, sla vlakbij of zet er een vijand bij en hij schiet weg; na 3 seconden zit er een nieuwe">Egret: off</button>
+        <button id="sbkoe" title="De witte vogel (KOE) naast Amir: in een boom, op een dak of op de grond. Ren erop af, sla vlakbij of zet er een vijand bij en hij schiet weg; na 3 seconden zit er een nieuwe">Egret: off</button>
         <button id="sbkoeschrik" title="Laat hem nu schrikken, van Amir weg">Startle</button>
         <button id="sbkoevlieg" title="Het geluid van het opvliegen: de lichte of de zware versie, om te vergelijken">Take-off: light</button>
         <button id="sbkoeover" title="Laat er nu een op middenafstand overvliegen (KOE.over)">Fly over</button>
@@ -49043,7 +49043,7 @@ function koeGevaar(B, S, A, scale){
     if (S.klap && Math.hypot(ad, dh) < D.klap) return weg;
     if (!grond && ad < D.hoog && ph * scale > B.y - A && ph - terrainH(x) > 0.25 * CHAR_H) return weg;   // niet als hij er gewoon langs loopt (de fontein is laag)
   }
-  if (S.vijandT > 0) return 0;
+  if (!S.kijk) return 0;
   for (const p in S.anders){ const g = S.anders[p], ad = Math.abs(B.x - g.x) / A;   // de andere spelers: rennen, of op zijn hoogte
     if (grond ? g.ren && ad < D.ren : ad < D.hoog && g.h * scale > B.y - A && g.h - terrainH(g.x) > 0.25 * CHAR_H) return B.x >= g.x ? 1 : -1; }
   for (const l of drukLijsten()) for (const o of l)
@@ -49068,8 +49068,8 @@ function koeStap(world, scale, dt){
   if (!koeS || koeS.lv !== level) koeS = { lv: level, vogels: [], plan: [], ronde: null, wc: false, blad: [], veer: null, over: null, overT: 12, vijandT: 0, vredeT: 0, vrede: true, begin: true, anders: {}, grond: true, klap: false };
   const S = koeS, A = CHAR_H * scale, half = W / 2 / Math.max(0.3, viewZoom()) + 0.6 * A, inBeeld = x => Math.abs(x - world) < half;
   S.klap = atkFrame >= 0 || swFrame >= 0 || !!thr || !!vsKlap || (onGround && !S.grond); S.grond = onGround;
-  S.vijandT -= dt; if (S.vijandT < -KOE.schrik.elk) S.vijandT = 0;
-  if (S.vijandT <= 0 && pvp && pvp.anders) for (const p in pvp.anders){
+  S.vijandT -= dt; S.kijk = S.vijandT <= 0; if (S.kijk) S.vijandT = KOE.schrik.elk;   // tien keer per seconde om zich heen
+  if (S.kijk && pvp && pvp.anders) for (const p in pvp.anders){
     const g = pvpAnderNu(p); if (!g || g.x == null || g.d){ delete S.anders[p]; continue; }
     const o = S.anders[p] || (S.anders[p] = { x: g.x, h: 0, t: 0, ren: false }), nu = performance.now() / 1000;
     if (o.t) o.ren = Math.abs(g.x - o.x) / Math.max(0.02, nu - o.t) > 420;
@@ -49174,7 +49174,7 @@ function koeVeerNu(S, B, A){ return S.veer && B.soort === 'boom' && B.P.prop ===
 // In de transform van de prop (links boven, gespiegeld als p.flip); de kruin zakt rond de vogel, de stam blijft staan
 function koeBoomTeken(p, im, pw, ph2, cx, px, A){
   const S = koeS; if (!S || !S.vogels.length && !S.veer) return false;
-  p.koeX = px + pw / 2 - cx + world;
+  for (const B of S.vogels) if (B.P.prop === p) p.koeX = px + pw / 2 - cx + world;
   const v = S.veer; if (!v || v.prop !== p) return false;
   const q = KOE.veer, D = koeVeerPx(S, A); if (Math.abs(D) < 0.2) return false;
   const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height, bx0 = cx + v.x - world - px, bx = p.flip ? pw - bx0 : bx0, br = q.breed * A, n = q.stroken, knie = q.kruin;
@@ -49271,7 +49271,7 @@ function koeOverTeken(){
 // de sandbox: een vogel op een boom, een dak of de grond naast Amir
 const KOE_SB = ['off', 'tree', 'roof', 'ground'];
 function koeSbZet(S, scale){
-  const x = Math.round(Math.max(endWall() + 500, world - 560)), A = CHAR_H * scale;
+  let x = Math.round(world + 430); if (x > cliffAt().wall - 350) x = Math.round(Math.max(endWall() + 500, world - 430));   // liefst rechts, links staat het paneel
   level.props = level.props.filter(q => !q.koeSb);
   let P = { loop: [x - 250, x + 250] };
   if (koeSb < 3){
