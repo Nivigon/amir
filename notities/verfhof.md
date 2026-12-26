@@ -46,6 +46,19 @@ het spel zelf niet), de functies beginnen met `vh`. Een level krijgt de hof met 
 
 Controleren: `node tools/verfhof_test.js` (ruim een minuut), en `foto <map>` erachter voor schermbeelden.
 
+### De kelder achter het luik (`VKELDER`, namen met `vhk`)
+
+- **Een eigen ruimte.** In `level.binnen` staat een strook met `vhk: true`, ver weg op `verfhof.kelder`; `vhkZet` rekent zijn randen, plafond
+  (twee onzichtbare `zwevers`) en fakkels uit de schaal. De vloer is hoogte 0, `vhkGrond` geeft rechts de trap omhoog. x en y zijn Amir op
+  dezelfde assen als de hof (`vhkX`, `vhkA`); alle maten komen uit `design/stad/verfhof/kelder/plaatsing.json`.
+- **Het luik.** `vhkBegin` trekt bij elk nieuw begin een knikkerzak: Kivuli, Jeradi, allebei of niemand (`vhkWie`). Is er iemand, dan staat
+  het luik open. Is hij dicht, dan duw je hem met E zelf open (`verfluik`), daarna gaat E naar binnen. Bovenaan de trap brengt E je terug.
+- **Kivuli en Jeradi** staan er met hun idle en hun naam, E is een praatje (`vhkPraat`). Ze verkopen hier nog niets.
+- **Tekenen.** `vhkTeken` vult aarde, zet een randje hof erboven en legt daar de gebakken kelder in (`vhkBak`: alle stukken met schaduw en licht, een keer per
+  schaal en licht). De verf, de lichtbundel en de fakkels bewegen erover. De trapwand komt na Amir (`vhkVoor`). `drawLichtlaag` slaat de
+  kelder over: hij heeft zijn eigen licht. 's Nachts is de bundel zwak en blauw.
+- **Camera.** Het beeld staat stil in de hoogte (`VKELDER.kijk`) en er blijft links en rechts een stuk aarde in beeld (`over`).
+
 ## De opdracht van Tom
 
 - **Een testlevel waar je vrij kunt rondlopen en bewegen.** Toestemming gegeven op 25-12-2026 (regel 3). Een eigen level in de
@@ -98,8 +111,7 @@ anders steekt de voorste voet erover. Bovenaan sluit hij aan op de straat, onder
 
 ## Wat nog dicht is
 
-De tempel en het luik doen nog niets. Daarachter komt later iets; de kelder heeft een eigen
-overdracht in het project (`claude/verfhof_kelder_overdracht.md`). Een open stand van het luik wordt daar gemaakt.
+De tempeldeur, en in de kelder het valhek, de traliedeur en de zegelhoek (x 1,75). Wat ze opent en wat erachter zit is nog aan Tom.
 
 ## Besluiten van Tom over het beeld
 

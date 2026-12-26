@@ -134,7 +134,7 @@ Elke stap is los te testen, en het live level komt als laatste.
 1. **Klaar (26-12-2026).** Stad 24 bijwerken: borstwering, overkant, droogpalen, luifel met kistje, stadspoort. Tom springt de route.
 2. De achtergrond en de savanne in Stad 24, bij dag, avond en nacht. Stad 24 loopt daarvoor links door in een kopie van de straat van
    The Dye Yard, zonder vechten (Tom, 26-12-2026). Daar keurt hij ook de kooien en de hints, voordat het live level verandert.
-3. De kelder achter het luik, in Stad 24.
+3. **Klaar (26-12-2026).** De kelder achter het luik, in Stad 24 (`VKELDER`, zie `notities/verfhof.md`).
 4. Pas na Toms akkoord: The Dye Yard koppelen met de grens en de kooien.
 
 Bij het inbouwen: `python3 tools/gen-klein.py` en `python3 tools/gen-offline-manifest.py`, `tools/verfhof_test.js` uitbreiden.
