@@ -59,6 +59,10 @@ het spel zelf niet), de functies beginnen met `vh`. Een level krijgt de hof met 
 Dezelfde hof is ook het marktplein van The Ember Road (`GLOED_MARKT`, `verfhof.markt: true`, zie `notities/episodes.md`): met een vast licht
 (`verfhof.licht`), een open luik en Kivuli in de kelder. Een wijziging aan `VERFHOF` of `VKELDER` zie je dus op twee plekken.
 
+**De vloer boven de straat:** `vloerBij` heeft voor een level met `verfhof` een eigen tak. Die vraagt na de straat, de trap en de
+hofvloer ook `stadVloerBij` (galerij, daken) en `dkVloerBij` (kooien). Zonder dat zakten de vijanden uit de deuren boven meteen naar de
+straat, en leek het of ze alleen beneden binnenkwamen (26-12-2026). Test: `node tools/kofara_deuren_test.js`.
+
 Controleren: `node tools/verfhof_test.js` (ruim een minuut), en `foto <map>` erachter voor schermbeelden.
 
 ### De kelder achter het luik (`VKELDER`, namen met `vhk`)
