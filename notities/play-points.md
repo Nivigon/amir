@@ -98,7 +98,7 @@ met de tas van Kivuli als stijlreferentie, van wit geknipt); het lontje brandt i
   (`bomAmirTeken`); bij een teamgenoot boven zijn naambordje (`{t: 'bomy'}`, `bomAnderTeken`).
 - **Het emote-menu** (`EMOTE`, 11-12-2026): Y opent een balkje met vijf vakjes, 1 tot 5 kiest (`e.code` Digit, dus ook AZERTY),
   of klikken; het sluit na 3 s, na een keuze of met nog eens Y. 1 is de flex (de emoji als icoontje): met de stokken
-  `stokFlex`, met de speer `mkFlex` (zie `notities/personages.md`), 2 de Rosa Jihad Bomber, 3 tot 5 nog leeg. In de sandbox met de speer en in
+  `stokFlex`, met de speer `mkFlex` (zie `notities/personages.md`), met de fakkel `vaFlexStart` (zie `notities/vuurspuwer.md`), 2 de Rosa Jihad Bomber, 3 tot 5 nog leeg. In de sandbox met de speer en in
   Test 60 blijft Y het oefendoel.
 
 ## De huidtinten (`HUID`, 04-12-2026)
