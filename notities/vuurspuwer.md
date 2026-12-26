@@ -88,8 +88,9 @@ en `vs...`. Proefrit: `node tools/vuurspuwer_test.js [map]`.
 
 ## In Survival en Co-op (`mpVuur`, 24-12-2026)
 
-Je kiest hem in de lobby als wapen **Torch**, naast Spear en Sticks (`#mpwpvuur`), alleen of met anderen. Het is Mwenge 13 (sinds 25-12-2026, eerst 9 en 10): `mpWapenLevel` zet
-`VUUR_13.vuur` in de kopie van de map, dus wat je daar in `vuur` of in `VS` verandert geldt hier ook.
+Je kiest hem in de lobby als wapen **Torch**, naast Spear en Sticks (`#mpwpvuur`), alleen of met anderen. Hij begon als Mwenge 13, en is sinds 26-12-2026 **de basis** voor alles buiten
+de testlevels (regel 22): `mpWapenLevel` zet `VUUR_BASIS` in de kopie van de map, in Survival, The Clay City, The Ember Road en de Co-op episodes, solo en samen. Verander zijn kit daar, niet in
+`VUUR_13`. De getallen (`VS`) deelt hij met Mwenge. In Campaign draagt hij je gekozen outfit (`kleiCoopStart`). Proef: `node tools/vuurbasis_test.js`.
 
 - **Waar hij mag** (`mpVuurMag`): iedereen, in Survival (alle maps) en de Co-op episodes, solo en online. In het Duel val je terug op je gewone wapen. De keuze staat
   apart op het apparaat (`amir.mpvuur`), `amir.mpwapen` verandert niet. `mpVuurPas` kijkt het bij elke wijziging in de lobby na.

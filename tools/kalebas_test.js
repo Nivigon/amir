@@ -58,8 +58,8 @@ const srv = http.createServer((q, r) => {
   meld(D.boven[0] === 6 && D.boven[1] && D.pauze[0] === 1 && D.pauze[1], 'zit er al meer in, of is het pauze, dan is hij niet verspild', [D.boven, D.pauze]);
   const E = await page.evaluate(async () => { const u = {}, C = pvp.coop; P.leeg(); kal.n = 1; C.inWinkel = true; const echt = dukaHier; let hier = false; dukaHier = () => hier; await P.klok(0.1); C.inWinkel = false; await P.klok(0.1); u.kivuli = kal.n; kal.n = 1; C.inWinkel = hier = true; await P.klok(0.1); C.inWinkel = false; await P.klok(0.1); u.duka = kal.n; dukaHier = echt;
     kal.n = 2; C.koop.dauw = true; const z = kal.n; mpCoopNieuw(); u.potje = kal.n; const v = pvp.vuur; pvp.vuur = false; u.stok = MPC_WINKEL.filter(q => q.kal).filter(mpcWinkelVoorMij).length; pvp.vuur = v;
-    const ep = C.ep; C.ep = true; u.ep = [kalAan(), Q('vuurdrank') && mpcWinkelVoorMij(Q('vuurdrank'))]; vsLading = 0; vsDrinkKoel = 0; await P.slok(); u.oud = vsDrinkKoel > 18; C.ep = ep; return u; });
-  meld(E.kivuli === 5 && E.duka === 1, 'was alleen Kivuli er, dan vult hij de kalebas', E); meld(E.potje === 5 && E.stok === 0 && !E.ep[0] && !E.ep[1] && E.oud, 'een nieuw potje begint met 5, een ander wapen ziet niets, en zonder Duka geldt de oude wachttijd', E);
+    const ep = C.ep, krt = pvp.regels.kaart; C.ep = true; pvp.regels.kaart = 'r0'; u.ep = [kalAan(), Q('vuurdrank') && mpcWinkelVoorMij(Q('vuurdrank'))]; vsLading = 0; vsDrinkKoel = 0; await P.slok(); u.oud = vsDrinkKoel > 18; C.ep = ep; pvp.regels.kaart = krt; return u; });
+  meld(E.kivuli === 5 && E.duka === 1, 'was alleen Kivuli er, dan vult hij de kalebas', E); meld(E.potje === 5 && E.stok === 0 && !E.ep[0] && !E.ep[1] && E.oud, 'een nieuw potje begint met 5, een ander wapen ziet niets, en bij Reinier (Elite test) geldt de oude wachttijd', E);
   }
   // ---- het water, per kaart: welke fonteintjes komen op, C vult een keer, en bij de ronde zakken ze weg ----
   for (const kaart of ['dye', 'ishmul', 'raid']) if (doe(kaart)){

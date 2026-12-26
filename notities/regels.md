@@ -205,3 +205,9 @@ aantonen dat alles met een betaald abonnement gemaakt is. Alles wat Claude in El
 spel komt) en elk goedgekeurd Grok-beeld krijgt meteen, in dezelfde taak, een regel in `notities/licentielog.md`: datum,
 dienst, wat, bestand, stem of prompt, en de Grok-ID voluit. Wat Claude in ElevenLabs maakt, komt van zijn betaalde
 account. Wat hij zelf maakt, zet je erbij als hij het noemt. Een regel gaat er nooit uit.
+
+**22. De vuurspuwer heeft een basis.** Op verzoek van de opdrachtgever (26-12-2026): de versie uit Co-op Survival is de
+basis, ook in de solo levels, overal behalve in de testlevels. Vraagt hij een wijziging aan de vuurspuwer en gaat het niet over een
+testlevel, dan verandert het dus overal mee: Survival, The Clay City, The Ember Road en de Co-op episodes, solo en samen. De kit staat in
+`VUUR_BASIS` (gezet door `mpWapenLevel`), de getallen in `VS`, `KAL` en `ILUVATAR`, en wat je koopt in `MPC_WINKEL`; zet er dus nooit een uitzondering
+voor een enkele modus bij. De testlevels zijn de reeks Mwenge, de levels met het keuzescherm en Reinier (Elite tests). Nakijken: `node tools/vuurbasis_test.js`.
