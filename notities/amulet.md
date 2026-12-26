@@ -88,6 +88,13 @@ E bij haar met het amulet in het vak (`shaniE`, haar wolkje zegt "[E] Talk") ope
   vol. Betaald wordt pas in `wardWakker`, dus een ritueel dat afbreekt kost niets. Ieder betaalt zijn eigen amulet; een dat
   weer insliep opnieuw wakker maken kost opnieuw. In de tester-log als aankoop `wardWek`.
 
+**Het licht** (`SHANI_AM.licht`, `shaniLicht`, `shaniLichtStap`, `shaniLichtTeken`, Tom 26-12-2026): binnen dimt de kamer bij het ritueel,
+alleen rond het gloeiende amulet blijft het licht; het donker blijft tijdens de vlucht, en landt het bij Amir dan licht de kamer op in de
+kleur van het amulet. Getekend na Amir. Buiten gebeurt er niets, want overdag is dat raar. Daarom is ze in de Water Court en op de markt van
+The Raid thuis zolang iemand in het team een vol, slapend amulet heeft, gedragen of in de tas (`mpcWardVolTeam`; een gast meldt het als `v` in
+`wardL`). Hoort de host het pas later, dan gaat ze alsnog naar huis. In de winkel van The Dye Yard is ze al binnen; daar bepaalt nog
+steeds de knikker of ze er is. In The Dye Court is ze altijd thuis. Teamgenoten in dezelfde kamer zien het licht ook.
+
 De reeks onthoudt welk amulet zij kreeg (`wardReeks`), ook als je intussen een ander omdoet.
 
 **Stilstaan en overslaan** (Tom, 21-12-2026; `shaniAmVast`, `shaniAmToets`, `shaniAmSkipMag`, `shaniAmSkip`,

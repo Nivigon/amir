@@ -54065,7 +54065,8 @@ function shaniHostStap(dt){
   if (ctx !== shani.ctx){
     shani.ctx = ctx;
     let p = null;
-    if (ctx.startsWith('wc')){                       // nooit samen met Kivuli: dan de volgende knikker
+    if ((ctx.startsWith('wc') || ctx.startsWith('rm')) && mpcWardVolTeam() && shaniKamer()){ p = 'huis'; shani.rmT = shaniRnd(RM.shaniWissel[0], RM.shaniWissel[1]); }   // een vol amulet in het team: ze is thuis, daar kan het licht dimmen (SHANI_AM.licht)
+    else if (ctx.startsWith('wc')){                  // nooit samen met Kivuli: dan de volgende knikker
       p = shaniZak('wc', SHANI.zak.wc);
       for (let i = 0; i < 4 && p === 'duka' && (C.winkelKiv || kiv.aan); i++) p = shaniZak('wc', SHANI.zak.wc);
       if (p === 'duka' && (C.winkelKiv || kiv.aan)) p = 'poort';
@@ -54075,6 +54076,9 @@ function shaniHostStap(dt){
     shaniNaar(p); shani.syncT = 0;
     if (p) shaniBezoek(!!(C.winkelKiv && !C.winkelKiv.duka));   // haar voorraad voor dit bezoek; komt Duka niet na Kivuli, dan ook een kalebas
   }
+  // hoort de host pas later dat een amulet vol is (de laatste kill van een gast), dan gaat ze alsnog naar huis
+  else if ((ctx.startsWith('wc') || ctx.startsWith('rm')) && shani.plek && shani.plek !== 'huis' && shani.plek !== 'sb' && shani.naar === undefined
+    && !shani.gesprek && !shani.am && !shaniWaar.mijnUI && mpcWardVolTeam() && shaniKamer()) shaniNaar('huis');
   if (ctx.startsWith('rm')) shaniRmWissel(dt);
   if ((shani.syncT -= dt) <= 0){
     shani.syncT = SHANI.dorp.sync;
@@ -54092,6 +54096,7 @@ function shaniRmWissel(dt){
     const b = shaniKamer(), xs = pvp.spelers.map(p => p === pvp.mij ? world : (pvpAnderNu(p) ? pvpAnderNu(p).x : 0));
     if (b && xs.some(x => x <= b.r && x >= b.l)){ shani.rmT = 3; return; }
   }
+  if (shani.plek === 'huis' && mpcWardVolTeam()){ shani.rmT = 3; return; }   // er is nog een vol amulet te wekken
   shani.rmT = shaniRnd(RM.shaniWissel[0], RM.shaniWissel[1]);
   shaniNaar(shani.plek === 'huis' ? 'dorp' : 'huis');
 }
@@ -54174,6 +54179,7 @@ function shaniStap(dt){
   praatKeusStap();                                   // het praatkeuzemenu (PRAATKEUS): dicht als je wegloopt
   if (shani.lv !== level){ shani.lv = level; shaniZetNu(null); shani.ctx = ''; shani.sb = null; shani.sbWerk = null; if (vhAan() && shaniKamer()) shaniZetNu('huis'); }   // in de Dye Court is ze altijd thuis
   shaniHostStap(dt);
+  shaniLichtStap(dt);
   if (!shani.plek) return;
   if (shani.zegT > 0) shani.zegT -= dt;
   // naar een andere plek: in het dorp eerst naar haar deur, dan vervagen; daarna op de nieuwe plek weer verschijnen
@@ -54453,6 +54459,9 @@ const SHANI_AM = {
   praat1: 2.6, praat2: 3.0,   // zo lang (s) praat ze voor en na het bestuderen
   los: 35,            // op dit beeld van het ritueel laat ze het los (beeld 36 is een sprong van Grok)
   gloed: [4, 34],     // van dit tot dit beeld groeit de gloed
+  // het licht in de kamer bij het ritueel (shaniLicht), alleen binnen: buiten is het overdag raar als het dimt (Tom, 26-12-2026).
+  // dim: zo donker wordt het, in en uit: in zoveel s; op: zo fel licht de kamer op in de kleur van het amulet als het bij Amir landt, in opT s weg
+  licht: { dim: 0.74, in: 1.4, uit: 1.1, op: 0.5, opT: 1.7 },
   vlucht: { geef: 0.7, duur: 0.9, boog: 0.5, hand: 0.55, vang: 0.7 },   // in s en in Amir; hand: hoogte van Amirs hand
   brom: { f: [98, 147], vol: 0.07 }, ting: { f: [880, 1320, 1760], vol: 0.09 }
 };
@@ -54558,6 +54567,44 @@ function shaniAmVlieg(naarShani){
   const M = shani.am, P = shaniAmPlek(), H = shaniAmHand(), b = P || { X: shani.x, h: shani.h + 0.75 * CHAR_H, w: 22 * CHAR_H * nowScale() * SHANI.tall / SHANI.fig };
   M.V = { naarShani, X: naarShani ? H[0] : b.X, h: naarShani ? H[1] : b.h, w: b.w, t: 0, duur: naarShani ? SHANI_AM.vlucht.geef : SHANI_AM.vlucht.duur };
   M.inHand = false;
+}
+// ---- het licht in de kamer bij het ritueel ----
+// Haar kamer dimt terwijl het amulet gloeit, alleen rond het amulet blijft het licht; landt het wakker bij Amir, dan licht de
+// kamer op in zijn kleur. Een eigen stand (niet in shani.am), zodat het ook na het overslaan zacht weggaat
+const shaniLicht = { d: 0, f: 0, g: 0, X: 0, h: 0, kl: [255, 255, 255], vang: null };
+function shaniLichtStap(dt){
+  const S = shaniLicht, L = SHANI_AM.licht, M = shani.plek ? shani.am : null, kamer = M && M.rit ? binnenBij(shani.x) : null;
+  let doel = 0;
+  if (kamer && kamer === binnenBij(world)){
+    S.kl = SHANI_AM.soort[M.soort].kleur;
+    const bezig = M.stap === 'ritueel' && shani.anim === 'amRitueel' && !M.los, P = bezig ? shaniAmPlek() : null;
+    if (bezig || M.V && !M.V.naarShani) doel = 1;
+    if (P){ const [a, b] = SHANI_AM.gloed; S.X = P.X; S.h = P.h; S.g = Math.max(0, Math.min(1, (shaniFrameNr() - a) / (b - a))); }
+    if (M.vang.length && S.vang !== M.vang[0]){ S.vang = M.vang[0]; S.f = 1; S.X = S.vang.X; S.h = S.vang.h; }
+  }
+  S.d = doel ? Math.min(1, S.d + dt / L.in) : Math.max(0, S.d - dt / L.uit);
+  S.f = Math.max(0, S.f - dt / L.opT);
+  if (!binnenBij(world)) S.d = S.f = 0;              // wie de deur uit stapt neemt het donker niet mee
+}
+function shaniLichtTeken(groundY, scale, cx){
+  const S = shaniLicht, L = SHANI_AM.licht; if (S.d <= 0 && S.f <= 0) return;
+  const A = CHAR_H * scale, x = cx + (S.X - world), y = groundY - S.h * scale, e = S.d * S.d * (3 - 2 * S.d), [r, g, b] = S.kl;
+  const vul = f => { ctx.fillStyle = f; ctx.fillRect(-2 * W, -2 * H, 5 * W, 5 * H); };
+  ctx.save();
+  if (e > 0){
+    const G = ctx.createRadialGradient(x, y, 0, x, y, A * (1.3 + 0.7 * S.g));   // het gat in het donker groeit met de gloed
+    G.addColorStop(0, 'rgba(12,7,10,' + 0.1 * e + ')'); G.addColorStop(0.35, 'rgba(12,7,10,' + 0.35 * L.dim * e + ')'); G.addColorStop(1, 'rgba(12,7,10,' + L.dim * e + ')');
+    vul(G);
+    const K = ctx.createRadialGradient(x, y, 0, x, y, A * 2.2);
+    K.addColorStop(0, `rgba(${r},${g},${b},${0.3 * S.g * e})`); K.addColorStop(1, `rgba(${r},${g},${b},0)`);
+    ctx.globalCompositeOperation = 'lighter'; vul(K);
+  }
+  if (S.f > 0){
+    const f = S.f * S.f * L.op, K = ctx.createRadialGradient(x, y, 0, x, y, A * (4 + 3 * (1 - S.f)));
+    K.addColorStop(0, `rgba(${r},${g},${b},${f})`); K.addColorStop(1, `rgba(${r},${g},${b},${0.45 * f})`);
+    ctx.globalCompositeOperation = 'lighter'; vul(K);
+  }
+  ctx.restore();
 }
 function shaniAmStap(dt){
   const M = shani.am, Z = SHANI_AM.vlucht;
@@ -59218,10 +59265,16 @@ function wardKanLaden(b){
 // bij een gast, elke frame van Co-op: meld de host welk amulet ik laad (wardLaadt), bij een verandering en elke paar seconden
 function wardLaadStap(rdt){
   const C = pvp.coop; if (pvp.host) return;
-  const b = wardLaadt() || '';
+  const b = wardLaadt() || '', v = wardVolSlaapt() ? 1 : 0;   // v: ik heb een vol, slapend amulet (waar Shani is, mpcWardVolTeam)
   C.wardLT = (C.wardLT || 0) - rdt;
-  if (b === C.wardLZond && C.wardLT > 0) return;
-  C.wardLZond = b; C.wardLT = TASDROP.meld; pvpZendAan(0, { t: 'wardL', b });
+  if (b + v === C.wardLZond && C.wardLT > 0) return;
+  C.wardLZond = b + v; C.wardLT = TASDROP.meld; pvpZendAan(0, { t: 'wardL', b, v });
+}
+function wardVolSlaapt(){ return wardAlle().some(st => wardVol(st) && !st.w); }   // gedragen of in de tas
+// de host: heeft iemand in het team een vol amulet dat nog slaapt
+function mpcWardVolTeam(){
+  const C = pvp.coop;
+  return wardVolSlaapt() || pvp.spelers.some(p => p !== pvp.mij && C.wardV && C.wardV[p]);
 }
 function wardImmuun(soort){ const st = wardNu(); return !!(st && st.aan && st.w && st.b === soort); }
 // ---- de gloed van het amulet: het oog van de slang of de staart van de schorpioen brandt mee met de teller ----
@@ -90188,6 +90241,7 @@ function loop(now){
       critFxTeken(groundY, scale, cx);                  // True Flight: de ster van een crit
       vsHoofdTeken(pcx, groundY + lift, scale);         // de vuurspuwer: de kalebas aan zijn mond (VS)
       islotTekenVoor(groundY, scale, cx);               // Sack o' Bones: de witte wolk, voor Amir (ISLOT)
+      shaniLichtTeken(groundY, scale, cx);              // haar kamer dimt en licht op bij het wekken van een amulet (SHANI_AM.licht)
       shaniTekenVoor(groundY, scale, cx);               // een tegengif van Shani: het randje als een aanval afketst (SHANI_WAAR)
       gifFxTeken(groundY, scale, cx);                   // het gif: druppels bloed en gif van een treffer of een tik
       gifHandTeken(pcx, y, groundY, scale, lift);       // en de groene punt van de speer in zijn hand, bij de steek en het spannen
@@ -110981,7 +111035,7 @@ function mpCoopOntvang(m){
   if (m.t === 'ltasVraag'){ if (pvp.host) losTasGeef(m.id, m.p); return true; }   // een gast drukt E bij het pack
   if (m.t === 'ltasJij'){ losTasKrijg(m.d); return true; }                   // de host gaf het pack (of een amulet, WARD) aan mij
   if (m.t === 'ltasNee'){ const t = losTassen.find(t => t.id === m.id); if (t) t.vraag = false; flashHint('Your teammate was quicker', 1800); return true; }
-  if (m.t === 'wardL'){ if (pvp.host){ (C.wardL || (C.wardL = {}))[m.p] = m.b || null; } return true; }   // een gast laadt een amulet (mpcWardLaden)
+  if (m.t === 'wardL'){ if (pvp.host){ (C.wardL || (C.wardL = {}))[m.p] = m.b || null; (C.wardV || (C.wardV = {}))[m.p] = !!m.v; } return true; }   // een gast laadt een amulet (mpcWardLaden)
   if (m.t === 'tasHeb'){ if (pvp.host){ (C.tasHeb || (C.tasHeb = {}))[m.p] = +m.a || 0; (C.lrolHeb || (C.lrolHeb = {}))[m.p] = { ward: !!m.w, bijl: !!m.b }; } return true; }   // de grootste tas van een gast (tasNodig)
   if (m.t === 'lrolS'){ if (!pvp.host) lrolErbij(m); return true; }          // er wordt gerold om een vondst (LROL)
   if (m.t === 'lrolK'){ if (pvp.host) lrolKeus(m.id, m.p, m.k); return true; }   // een gast koos Roll of Pass
