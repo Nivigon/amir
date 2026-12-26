@@ -18,3 +18,10 @@ originele downloads. De originelen heten straks `grok-image-<id>.jpg`; Tom zet z
 `scripts/` is naslag: de paden staan op de werkmap van de chat, dus ze draaien hier niet zomaar. `ontwerp/` is het
 goedgekeurde ontwerp van de kelder, die later komt (in het project: `claude/verfhof_kelder_overdracht.md`). In dat ontwerp heeft de
 trap nog treden; dat is achterhaald.
+
+## Erbij op 26-12-2026
+
+- De acht `grok-image-<id>.jpg` zijn de originelen van de kelder (door Tom aangeleverd). Welk beeld waar bij hoort: `kelder_LEESMIJ.md`.
+- `achtergrond/`: de nieuwe achtergrond van The Dye Yard in lagen, met de indeling in `achtergrond.json`.
+- `platen/kelder/`, `platen/aankleding/luifel_doek.png`, `kuip_*.png` en `droogpaal.png`: nieuw. De luifel komt uit `design/stad/kraam_doek.png` (rood naar indigo), de kuipen uit `design/stad/waterhof/bekken_c.png`.
+- `scripts/dye_court/`: naslag, de scripts van de montages.

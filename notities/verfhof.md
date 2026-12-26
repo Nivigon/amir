@@ -1,8 +1,9 @@
-# De Verfhof (Dyers' Court) van The Dye Yard
+# The Dye Court (de Verfhof) van The Dye Yard
 
-**Status (25-12-2026): het testlevel staat er, Stad 24: The Dyers' Court (`STAD_24`).** De Verfhof is het verlengde van The Dye
+**Status (26-12-2026): het testlevel staat er, Stad 24: The Dye Court (`STAD_24`), naar het normbeeld gebouwd.** De Verfhof is het verlengde van The Dye
 Yard: een binnenplaats met verfputten onder straatniveau, een straat die er als brug overheen loopt, en op die straat de verftoren
-en een tempel. Aankoppelen aan The Dye Yard en de kelder eronder komen later.
+en een tempel. **Het normbeeld en wat er nog bij komt (de savanne, de kelder, aankoppelen aan The Dye Yard) staan in
+`notities/dye-court.md`**, met de maten en de vragen aan Tom.
 
 ## Hoe de code werkt
 
@@ -12,8 +13,20 @@ het spel zelf niet), de functies beginnen met `vh`. Een level krijgt de hof met 
 
 - **Maten.** `vhX` rekent van Amir (x uit `plaatsing.json`) naar het level, `vhA` terug. Beeld en looplijn gebruiken dezelfde som, en na
   een ander venster blijft hij op dezelfde plek (`vhStap`).
-- **Hoogtes.** De hofvloer is 0. `terrainH` geeft de trap en de hof (`vhGrond`), en de straat naast de trap; over de hof ligt de brug als
-  dunne vloer (`vhPlats`, soort `verfbrug`). `vhNeer` onthoudt dat hij de trap nam: dan telt de brug niet mee (`vhNegeer`).
+- **Hoogtes.** De straat is 0, de hofvloer `vhHofH()` (-1,938 Amir). Zo klopt alles naast de hof met de gewone stad. `terrainH` geeft de trap en de hof (`vhGrond`), en de straat naast de trap; over de hof ligt de brug als
+  dunne vloer (`vhPlats`, soort `verfbrug`). `vhNeer` onthoudt dat hij de trap nam: dan telt de brug niet mee (`vhNegeer`). Let op: `supportHeight` geeft 0 voor "geen steun", daarom
+  vraagt `updateJump` in dit level niet nog eens de grond op.
+- **Wat aan de hof vastzit** (kistje, kruik, poort, volk, wacht) heeft in het level `verf`: x in Amir van de hof. Een Amir groeit mee met het scherm,
+  dus `vhZet` rekent de wereld-x uit. `brug: true`: over de hof op straathoogte (`volkVloer`). `pad` uit `verf: [l, r]` voor wie rondloopt; `vrij: true`:
+  hij begint buiten in plaats van uit een deur.
+- **De luifel.** `vhLuifelPlat` is een gewone verende doek (`stadPlats`, `veer`, `kraam: 'vh'`), getekend door `vhLuifelTeken`: een kuil onder zijn voeten en
+  naveren (`stadDoekDip`). Route: kistje, luifel, springen, straat. Twee keer omlaag zakt erdoor.
+- **De kamers.** `binnen`-items met `hof: 'duka'` of `'shani'` en `hofDeur`; de deur buiten staat in `VERFHOF.kamers` (`vhDeurBij`, `vhDeurUit`). Bibi Shani is hier
+  altijd thuis. `winkel.dicht`: Duka verkoopt niets, E is een praatje. In een kamer tekent de hof niets.
+- **Waslijnen, schaduwen, deur** zijn stukken met een `t` in `VERFHOF.stukken`: `lijn` (`vhLijn`), `slag` (`vhSlag`, volgt de zon), `deur`, `rek`, `luifel`.
+- **De achtergrond (`VHA`)** is een vaste indeling uit `bron/achtergrond/`: elk huis zijn soort, hoogte, kleur, ramen en plint, een keer gebakken in de nevel van
+  zijn laag en het uitzicht (`vhaBeeld`, `vhaTint`). Een laag schuift trager dan de straat (`par`), en daarom hoort hij bij een venster: de opening tussen twee
+  gebouwen (`VHA.vensters`). Staat de camera op `mid`, dan klopt het met de norm. `tussen` staat vast aan de straat. Geen paleis.
 - **De trap.** Op de helling volgt `vhVolg` de lijn precies, omhoog en omlaag. De trapwand tekent `vhVoorTeken` na Amir en na de speer.
 - **Bediening.** Doorlopen blijft op straat. Omlaag bij de bovenste paal (tik of ingehouden, `keus`) neemt de trap; daar wijst een
   pijltje. Twee keer omlaag op de brug springt de hof in. Vanuit de hof loop je vanzelf de trap op.
@@ -23,8 +36,8 @@ het spel zelf niet), de functies beginnen met `vh`. Een level krijgt de hof met 
   hem dan daar en maak de webp opnieuw. `warmBouw` houdt het laadscherm dicht tot ze binnen zijn (Tom zag op 25-12-2026 een halve hof).
 - **De speer.** Hij valt nooit voorbij de rand (`vhSpeerRand`). In een trap staat hij steiler dan de helling (`vhSpeerHelling`), zodat de
   schacht boven de muur uitsteekt; hij schiet daar niet los en is geen opstapje.
-- **Afwijkingen van `hele_plaatje.jpg`:** de borstwering loopt door tot aan de huizen en de ondergrond is een patroon zonder naad.
-  Verder bewegen de doeken en is er een rimpel op de verf.
+- **Afwijkingen van het normbeeld:** de lucht is de gewone blauwe dag van het spel (dieper van kleur), de verte schuift, de doeken bewegen en er is een
+  rimpel op de verf. Er lopen mensen rond en er staat een wacht bij de poort; die staan niet op de norm.
 
 Controleren: `node tools/verfhof_test.js` (ruim een minuut), en `foto <map>` erachter voor schermbeelden.
 
@@ -80,7 +93,7 @@ anders steekt de voorste voet erover. Bovenaan sluit hij aan op de straat, onder
 
 ## Wat nog dicht is
 
-Deuren en het luik doen nog niets. Achter de middelste deur, de tempel en het luik komt later iets; de kelder heeft een eigen
+De tempel en het luik doen nog niets. Daarachter komt later iets; de kelder heeft een eigen
 overdracht in het project (`claude/verfhof_kelder_overdracht.md`). Een open stand van het luik wordt daar gemaakt.
 
 ## Besluiten van Tom over het beeld
