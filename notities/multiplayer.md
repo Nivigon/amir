@@ -49,7 +49,8 @@ zoekraakte. Blijkt het TURN te zijn, dan helpt alleen stap 3 echt, en die wacht 
   op Start (`mpKnoppen`; met drie spelers mag het Duel niet). Start stuurt `{t: 'start', regels, spelers}` en iedereen start
   met dezelfde regels (`mpSpelStart`). Onder de eerste regel staat wie er in de lobby staat (`#mpspelers`), bij de host met
   de code erbij, zodat een derde nog kan inbellen.
-- In een potje: `toMenu` stuurt `{t: 'lobbyTerug'}` en allebei gaan naar de lobby (`mpNaarLobby`). Is de verbinding weg
+- In een potje: bij de host (en in het Duel, en na game over) stuurt `toMenu` `{t: 'lobbyTerug'}` en gaan allebei naar de lobby
+  (`mpNaarLobby`); een gast midden in Co-op gaat alleen zelf weg (`mpGastUit`). Is de verbinding weg
   (`pvp.weg`), dan sluit `toMenu` hem (`pvpStop`) en sta je weer bij Host en Join.
 - Wat de gast kan kiezen: niets. Alleen de host stelt in.
 
@@ -458,8 +459,10 @@ terug in hetzelfde potje en speelt hij verder. Alles staat in de sectie "multipl
   niet meer), en dan zet `mpTerugNaLos` de spullen terug (alleen als `run` klopt: een ander potje begint gewoon), zet hem
   naast een levende teamgenoot (`mpEpNaast`; zijn plek komt uit `nu`, niet via `pvpAnderen`, dat een beeld achterloopt) en laat hem 2 seconden onkwetsbaar. Was hij dood bij de refresh, dan ligt hij
   weer neer en loopt de revive zoals altijd (geen gratis leven door te verversen).
-- **Weg is weg.** Escape (terug naar de lobby) en Leave (`pvpStop`) gooien de stand weg; alleen een refresh of een
-  weggevallen lijn komt terug. De host zelf kan niet terug: hij is het potje.
+- **Zelf weggaan** (sinds 26-12-2026, `mpGastAlleen`, `mpGastUit`): gaat een gast midden in Co-op naar het menu (in de pauze heet de
+  knop bij hem **Leave the game (you can rejoin)**), dan gaat hij alleen weg. De rest speelt door zoals bij een weggevallen lijn, en zijn
+  stand blijft staan, dus Rejoin Co-op brengt hem terug. Alleen de host en de designer (`dsvEinde`) stoppen het voor iedereen. Leave in
+  de lobby (`pvpStop`) gooit de stand wel weg. De host zelf kan niet terug: hij is het potje.
 - **Niet terug.** Een half bezoek aan Kivuli. Een geopende
   kist en het wapenrek ziet de teruggekomen gast zoals het level begon, de host beslist er wel over.
 
@@ -839,6 +842,10 @@ zelf bleef zoals het was: gevels 0 tot 2 en hun indexen (deuren, fakkels, tonple
 - **Open** (`mpcWinkelIn` op Ishmul): `wcOpen` zet `rechtsWall` op `WC.rechts` (6960) en `randZicht` op 780. De camera blijft die van Ishmul, en Ishmul heeft `camKlem` (op verzoek, 07-12-2026, net als Stad 18): Amir staat in de outskirts, op het plein en op het hof even hoog in beeld, met overal evenveel lucht. Zonder `camKlem` stond hij op het plein en het hof (h 84 en 140) hoger in beeld dan in de outskirts (h 0), omdat de camera pas boven `klimLift` meeklimt. Geen
   fade: wie leeft blijft staan, wie dood was staat op op de brug (`WC.brug`, met een fade). De voorwaarden zijn die van de winkel
   (`naarWinkel`, de baaskist eerst leeg met "Empty the veteran's chest first").
+- **Dood in de Water Court** (`mpcWinkelOpStap`, sinds 26-12-2026): wie doodgaat terwijl de winkel open is, staat na `MPC_WINKEL_WEG.op`
+  (4) s vanzelf op bij de brug (`WC.brug`), gratis en met 1 leven, ook als het hele team ligt. Er komt daar geen revive-ton. Het hart en
+  de veren in zijn tas blijven zitten. Op The Raid is het in het dorp, op de andere maps in de winkel. Dood gaan kan daar door de wacht op
+  de galerij boven Duka: wie hem wekt krijgt een klap van 1 leven (`wachtBetrap`), dus met 1 leven of minder val je.
 - **Het bord** (`#wcbord`, `wcBordToon` uit `pvpStap`): "The water court is open", "You must go" en een pijl naar rechts, zolang je
   er nog niet bent; na de Ready "Everyone is ready", "Head back to Ishmul" en een pijl naar links, zolang je nog niet terug bent.
 - **De grens**: de stadswacht (`WACHT`, rol `wc` in `stadswachten`) op `WC.dorpX` (270), op de looplijn zoals Amir en de vijanden.
@@ -2223,13 +2230,28 @@ Het Duel en de Co-op episode zijn ongewijzigd.
 ## De designer in Co-op Survival (DSV)
 
 Alleen voor de designer (`body.designer`, klasse `alleenDesigner`): in het pauzemenu van Co-op Survival en City Survival
-(niet in een Co-op episode) twee knoppen. **Immortal (only you)** zet `pzOnst` aan, dezelfde schakelaar als Immortal onder
+(niet in een Co-op episode) twee knoppen, sinds 26-12-2026 in het vak Designer. **Immortal (only you)** zet `pzOnst` aan, dezelfde schakelaar als Immortal onder
 Instellingen; ieder beslist zijn eigen `hurtPlayer`, dus het blijft op dit apparaat. **Gate and chief's house** (alleen op
 The Raid) laat de poort en de deur van het huis niets meer kosten: de klap telt in `raidPoortRaak` (de rust van de poort loopt),
 maar er gaat geen leven af en er komt geen banner. Dat beslist de host; is de designer gast, dan stuurt hij het stil naar de
 host (`dzo`, niet in `MP_DOOR`, per speler in `DSV.net`, opnieuw bij elke `mpCoopStart`). Testers en andere spelers zien geen
 knop en geen melding. Stond een van de twee dit potje aan (`DSV.ooit`), dan stuurt de log van de designer geen `team` mee, zodat
 het potje niet in de highscores komt; een tester in hetzelfde team logt zijn eigen regel wel gewoon.
+
+**Reset en End the game (26-12-2026).** In het pauzemenu staat voor de designer een knop **Designer**, die een vak openklapt (`#pzds`,
+`dsvSpelersToon`) met de twee knoppen hierboven, een regel per speler (naam, alive of down, **Reset**) en **End the game for everyone**
+(twee keer klikken binnen `DSV_RESET.zeker` s). Ook in een Co-op episode, en ook als de designer gast is.
+
+- **Reset** (`dsvReset`, `dsvOpstaan`): de speler staat met een korte fade (`dsvZet`) naast de designer, op dezelfde vloer en in dezelfde
+  kamer (`dsvNaast`), met volle levens en `DSV_RESET.onkw` s onkwetsbaar. Goud, spullen, upgrades, tribe en outfit blijven; een speer of
+  stokken die ergens lagen zijn weer in zijn hand. `dsvLos` haalt alles weg wat hem vasthield: een beweging, een greep, een stilstaande
+  wereld, een open scherm, een hangende fade. Komt er een nieuwe beweging die Amir vastzet (`amirVast`), zet hem er daar ook bij.
+  Reset je jezelf, dan kom je bij een levende teamgenoot uit, en anders op een vaste plek van waar je bent (`dsvThuis`).
+- **De berichten**: een gast-designer vraagt het de host (`dsr`, `dseind`). De host luistert alleen naar wie zich met `dzo` als designer
+  meldde (`dsvIs`) en zegt het de speler zelf (`dsz`), die alleen van slot 0 luistert. De rol zelf komt van het apparaat van de speler,
+  net als bij `dzo`: een drempel, geen beveiliging.
+- Een potje met een Reset telt niet voor de highscores (`DSV.ooit`).
+- Testen: `node tools/mptest.js --dsreset --spelers 2`.
 
 ## Jeradi in Co-op (24-12-2026)
 

@@ -9,6 +9,10 @@ en een tempel. **Het normbeeld en wat er nog bij komt (de savanne, de kelder, aa
 
 ## Hoe de code werkt
 
+Dood tijdens de winkelronde, of gereset door de designer: de plekken komen uit `wcP()` (niet uit `WC`, dat is alleen Ishmul), dus je staat
+op straat voor de hof op. De berichten `dsr` en `dsz` sturen de plek ook in Amir mee (`vhNetStand`).
+
+
 Alles staat onder de kop "de Verfhof" in `index.html`: de maten in `VERFHOF` (overgenomen uit `plaatsing.json`, dat bestand leest
 het spel zelf niet), de functies beginnen met `vh`. Een level krijgt de hof met `verfhof: { x, deur }`: `x` is het midden, `deur` is
 `zon`, `legende` of `oog`.
