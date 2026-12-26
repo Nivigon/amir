@@ -55,7 +55,22 @@ python3 tools/gen-offline-manifest.py
   met een map ook elk frame, elke stok, de outfits met het amulet en de speren op de rug als afdruk.
 - `node tools/mptest.js --flinch --stokken host --spelers 2`: de teamgenoot ziet hem, vanaf de eerste klap.
 
-## Nog niet
+## De vuurspuwer (26-12-2026)
 
-De flinch van de vuurspuwer (clip 87688901-209f-4722-bbe4-45209674b48e) en die van de bandiet. Voor de vuurspuwer: laat
-`flinchSet` `'vuur'` geven en `vaToon` het frame bij `flinchNuF` leveren; het afspelen zelf hoeft niet anders.
+Set `flinch` in `karakters/amir/vuur/vuur.json`: de elf beelden van de clip waar de andere twee van zijn overgetrokken, op hetzelfde tempo (`FLINCH.ms`).
+`vaKies` kiest hem zelf (`vaKlap`: `hurt` ging omhoog; `vaFlinchMag`), dus niet via `flinchSet`. Zolang `hurt` loopt blijft hij in het diepste beeld, daarna breekt alles hem af:
+lopen, slaan, laden, spuwen, rollen, springen, bukken en drinken. In de lucht en gebukt niet. De fakkel met zijn vlam, de kalebas, het amulet en de outfits gaan mee.
+Bakken: `tools/vuuramir/flinch.py`, `bak.py <map> flinch`, `zones.py flinch`, `amulet.py` (zet de maskers van andere sets daarna terug).
+
+## De bandiet (`BAN_FLINCH`, `banFlinchF`, 26-12-2026)
+
+Ook de elite, de Duinwacht en de chaser. **Alleen beeld**: staat, rust en klok zijn niet veranderd, het gevecht is precies zo lastig als het was. Het frame volgt uit `flash` en `rust`, die
+in Co-op toch al meekomen, dus een gast ziet hem vanzelf.
+- **Een gewone treffer** (`BAN_NA_HIT`, 0,22 s): een korte schok.
+- **De terugslag en de shove** (hij staat langer stil, `traag`): hij klapt dubbel met zijn hand op zijn borst, blijft hangen en komt aan het eind overeind.
+- Niet in de lucht, gestund, tijdens een slag of als hij na zijn eigen slag uitrust (`rustEigen`).
+
+Beelden: `enemies/bandiet*/flinch/` (9 frames, canvas van de hoofdset), gebakken uit `enemies/bandiet/bron/flinch/` met `tools/bandiet_flinch_bak.py` (alle vier de kleuren en `klein/`).
+De kling had per beeld een andere zweem; die staat terug op staal. Daarna `tools/sheet_bak.py` (alleen `flinch.png` en `sheet.json` houden).
+
+Testen van allebei: `node tools/flinch2_test.js [map]`.
