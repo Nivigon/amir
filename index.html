@@ -11955,6 +11955,7 @@ const KLEI_LEVELS = [KLEI_1, KLEI_2, KLEI_3, KLEI_4, KLEI_5, KLEI_6, KLEI_7];
 const GLOED_1 = {
   name: 'Ember Road 1: The Burnt Trail',
   lagen: 'vlakte',
+  savGrond: true,                  // de kleigrond van de savanne met de grasvloer ertussen (SG, SG_GRAS), bij de nieuwe vegetatie
   tussen: true, kruinen: true,
   view: 0.8, hpBalk: true, slangEenKlap: true, zicht: true, camera: true, rand: true, dakRand: true, speerInHand: true, hyOmkeer: true,
   hinderlagen: [ {x: -2600, shots: [{x: -3600, t: 'Bandits on the trail!'}, {x: -1700, t: 'Behind you!'}]},
@@ -11993,6 +11994,7 @@ const GLOED_1 = {
 const GLOED_2 = {
   name: 'Ember Road 2: The Broken Gate',
   lagen: 'tafelbergen',
+  savGrond: true,                  // de kleigrond van de savanne met de grasvloer ertussen (SG, SG_GRAS), bij de nieuwe vegetatie
   tussen: true, kruinen: true,
   view: 0.8, hpBalk: true, slangEenKlap: true, zicht: true, camera: true, rand: true, dakRand: true, speerInHand: true, hyOmkeer: true,
   poorten: [ {id: 'g1', x: -3500, k: 'boog_steen', look: 'savanne', hek: true, wand: true},
@@ -12099,6 +12101,7 @@ const GLOED_4 = {
 const GLOED_5 = {
   name: 'Ember Road 5: The Dead Gatehouse',
   lagen: 'schemer',
+  savGrond: true,                  // de kleigrond van de savanne met de grasvloer ertussen (SG, SG_GRAS), bij de nieuwe vegetatie
   tussen: true, kruinen: true,
   view: 0.8, hpBalk: true, slangEenKlap: true, zicht: true, camera: true, rand: true, dakRand: true, speerInHand: true, hyOmkeer: true,
   poorten: [ {id: 'g1', x: -3400, k: 'boog_laag_1', s: 1.25, look: 'steen', hek: true, wand: true},
@@ -45707,7 +45710,7 @@ function rwOnderTeken(xL, xR, top, groundY, s, over, yBot, cx, o){
 // daaronder een ondervloer met zachte lagen (onder.png), getekend als de onderlaag van het regenwoud (rwOnderTeken) maar
 // rustiger donker naar onder. In de ondervloer liggen losse dingetjes (steentjes, keien, takjes, botjes en soms een
 // schedel of ribben), per plek in de wereld gekozen (sgStrooiTeken), zodat er geen herhaling in zit. Ook onder een terras
-// en een zwever van savannegrond. Opt-in: geen bestaand level heeft het. Bouwen: tools/savanne_grond.py.
+// en een zwever van savannegrond. Opt-in per level: elk echt savannelevel heeft het, de oudere testlevels houden de oude grond. Bouwen: tools/savanne_grond.py.
 const SG = {
   dir: 'design/savanne/grond/',
   onder: { van: 305, tot: 335, n: 8 },                       // bronrijen van grond.png: daar vervaagt de rand in de ondervloer
@@ -46176,11 +46179,12 @@ function grondTegelRij(img, top, s, cx, va, vb){
 // hoogte, s de tegelschaal, cx het schermpunt van wereld-x world, xl en xr de schermranden
 // van wat de aanroeper tekent. teken(img, va, vb) tekent de rij met deze tegel tussen die
 // schermranden; de clip hier beperkt het tot de strook, met de grillige zachte rand.
-function grondStrokenTeken(top, hoog, s, cx, xl, xr, teken){
+function grondStrokenTeken(top, hoog, s, cx, xl, xr, teken, alleen){   // alleen: enkel de stroken van deze soort
   const lijst = grondStroken();
   if (!lijst || !lijst.length) return;
   const R = GRONDSOORT.rand;
   for (const st of lijst){
+    if (alleen && st.soort !== alleen) continue;
     const img = grondTegelVan(st.soort);
     if (!img || !imgReady(img)) continue;
     const wl = Math.min(st.van, st.tot), wr = Math.max(st.van, st.tot);
@@ -90036,6 +90040,13 @@ function sceneGrond(groundY){
         const l = vg ? Math.max(left, vg.l) : left;
         straatOnderVul(l, tegelR, top + STRAAT_TREDE.onder * s, groundY + H * 2, groundY, s, W / 2);
         straatRandTeken(eimg, l, tegelR, top, s, W / 2);
+        // met savGrond krijgt een strook savanne naast de straat haar eigen rand en ondervloer, over die van de straat heen (Ishmul)
+        if (sgAan()) grondStrokenTeken(top, H * 1.2, s, W / 2, l, tegelR, (img, va, vb) => {
+          const o = ondVan(img);
+          if (o) rwOnderTeken(va, vb, top, groundY, s, false, undefined, undefined, o);
+          grondTegelRij(img, top, s, W / 2, va, vb);
+          if (o) rwOnderTeken(va, vb, top, groundY, s, true, undefined, undefined, o);
+        }, 'savanne');
       }
     }
     drawSneeuwdek(top, tw, th, x0, left, right, s);      // de sneeuw die erop ligt, op dezelfde tegelmaat
@@ -102378,6 +102389,8 @@ function startSandbox(arena, gates){
   sbMuziek = MUZIEK_BASIS; sbMuziekToon();
   sbSneeuw = { soort: null, dek: 1 }; sbSneeuwToon();   // kale grond, zoals de rest van de sandbox
   sbGrondSoort = [];                                    // en geen stroken grondsoort (zie "grondsoort per plek")
+  sbSavGrond = sbArena; sbSavGrondToon();               // King's Arena en The Gates (Survival) hebben de kleigrond; de kale sandbox houdt de oude, met de knop Clay ground
+  if (sbSavGrond) sgBodem();
   sbWeer = null; sbWeerToon();                          // droog
   sbLagen = sbGates ? SB_GATES.lagen : ''; lichtMengKey = null; sbLagenToon();     // het gewone avonduitzicht (ook in de arena-modus: de lage einder voelt ruimer dan het hoogland van Valse Koning 8); de gates hun eigen donkere uitzicht
   sbVoorgrond = 0; sbVoorgrondScherp = false; sbVoorgrondToon();
@@ -110555,6 +110568,7 @@ const WC = { dorpX: 270, poortX: 6740, grens: 340, terugX: 140, rechts: 6960, zi
 const MP_ISHMUL_LEVEL = (() => {
   const lv = {
     name: 'Co-op: Ishmul',
+    savGrond: true,                   // de savannestrook links is van klei, ook in The Caravan en The Heist (SG)
     klif: 'rustig',                   // proef: de rustig geschilderde rotswand (CLIFF_RUSTIG)
     tint: 'wit',                      // wit zand (zie "de tint van een level"); overdag of Clear night (versies in MPC_KAARTEN)
     start: -120,                      // de rand rekent vanaf hier (rechts van het plein); waar iedereen begint staat in MPC_KAARTEN

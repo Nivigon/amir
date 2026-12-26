@@ -168,7 +168,7 @@ De velden met een langere uitleg staan in `notities/velden.md`; hieronder kort.
    Speelt het level op de savanne, dan krijgt het ook `savGrond: true` (de kleigrond met de grasvloer) en
    alleen de nieuwe savanne vegetatie (`acacia*`, `baobab_*`, `dood_*`, `struik_a/b/c`, `gras_a/b/c`), nooit de
    oude grond of oude planten. Dat geldt op verzoek van de opdrachtgever (30-11-2026) voor elk nieuw level en
-   elk nieuw testlevel; de oude levels mogen blijven zoals ze zijn.
+   elk nieuw testlevel. Sinds 26-12-2026 heeft elk echt savannelevel de kleigrond; alleen de oudere testlevels houden de oude grond.
    Hutten en de stukken van The Raid krijgen daar vanzelf voetdecor (graspollen op sommige hoeken van de voet en los gras
    over de grond, `VOETDECOR`): zet dus niet zelf een rand gras of stenen langs de voet van een gebouw, dat maakt van de
    rechte naad een nieuwe lijn (op verzoek, 04-12-2026; zie "het voetdecor" in `notities/wegwijzers.md`).
