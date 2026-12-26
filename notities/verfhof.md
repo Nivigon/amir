@@ -65,10 +65,13 @@ Controleren: `node tools/verfhof_test.js` (ruim een minuut), en `foto <map>` era
 - **Het luik.** `vhkBegin` trekt bij elk nieuw begin een knikkerzak: Kivuli, Jeradi, allebei of niemand (`vhkWie`). Is er iemand, dan staat
   het luik open. Is hij dicht, dan duw je hem met E zelf open (`verfluik`), daarna gaat E naar binnen. Bovenaan de trap brengt E je terug.
 - **Kivuli en Jeradi** staan er met hun idle en hun naam, E is een praatje (`vhkPraat`). Ze verkopen hier nog niets.
-- **Tekenen.** `vhkTeken` vult aarde, zet een randje hof erboven en legt daar de gebakken kelder in (`vhkBak`: alle stukken met schaduw en licht, een keer per
-  schaal en licht). De verf, de lichtbundel en de fakkels bewegen erover. De trapwand komt na Amir (`vhkVoor`). `drawLichtlaag` slaat de
-  kelder over: hij heeft zijn eigen licht. 's Nachts is de bundel zwak en blauw.
-- **Camera.** Het beeld staat stil in de hoogte (`VKELDER.kijk`) en er blijft links en rechts een stuk aarde in beeld (`over`).
+- **Een los hok (Tom, 26-12-2026).** Van de hof erboven en de grond eromheen zie je niets; de zoom is die van buiten. De kamer vult het scherm: boven de
+  balk staat donker metselwerk met een tweede balk en doeken die te drogen hangen, de schacht loopt door tot boven het beeld en de vloer tot eronder
+  (stukken met `l: 0` en `v: 1`, die laatste op zijn kop zodat de stenen aansluiten). Hoe donker: `VKELDER.donker`. Naar binnen en buiten gaat door zwart (`BINNEN.fade`).
+- **Tekenen.** `vhkTeken` legt de gebakken kelder neer (`vhkBak`: alle stukken met schaduw en licht, een keer per schaal en licht, van `boven` tot `onder`;
+  de trapwand heeft een eigen, klein vel). De verf, de lichtbundel en de fakkels bewegen erover. De trapwand komt na Amir (`vhkVoor`). `drawLichtlaag`
+  slaat de kelder over: hij heeft zijn eigen licht. 's Nachts is de bundel zwak en blauw.
+- **Camera.** Het beeld staat stil in de hoogte (`VKELDER.kijk`) en stopt links en rechts bij de buitenkant van de muren (`binnenCamKlem`).
 
 ## De hof aan The Dye Yard (Co-op Survival en het Duel)
 
