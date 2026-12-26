@@ -1,6 +1,7 @@
 // Proefrit voor de shove (SHOVE): een vlak level met de speer (Mkuki), een bandiet vlak voor Amir, aanvallen, en kijken
 // of hij geduwd wordt tot op steekafstand; daarna met een tweede bandiet op steekafstand (dan moet het een gewone steek
-// zijn), en de kruisboogbandiet, zweepman, schildbandiet en kooiman. node tools/shove_test.js [map voor de afdrukken]
+// zijn), en de kruisboogbandiet, zweepman, schildbandiet, kooiman en hyena, elk ook met de korte duw (tijdens de afkoeling,
+// SHOVE.kort). De eerste proef laadt de duw expres niet zelf: hij moet bij het begin van een level al klaar zijn. node tools/shove_test.js [map voor de afdrukken]
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..');
@@ -42,13 +43,14 @@ const srv = http.createServer((q, r) => {
   }, [L, ds]);
   const afstand = L => page.evaluate(L => { const k = nowScale(), kant = facing === 1 ? 1 : -1; return eval(L).map(s => Math.round((s.x - playerX()) * kant / k) + ':' + s.state); }, L);
   const uit = [];
-  const proef = async (naam, spawns, L, ds, verwacht) => {
+  const proef = async (naam, spawns, L, ds, verwacht, koel) => {
     await start(spawns);
     const voor = await zet(L, ds);
     const dbg = await page.evaluate(() => { const d = shoveDoel(); return (d ? d.soort + '@' + Math.round(d.d / nowScale()) + ' half ' + Math.round(d.half / nowScale()) : 'geen doel') + ' cd ' + atkCooldown.toFixed(2) + ' vast ' + amirVast() + ' hurt ' + hurt.toFixed(2); });
+    if (koel) await page.evaluate(() => { shoveKoel = 2; });
     await page.keyboard.press('f');
     await page.waitForTimeout(60);
-    const wat = await page.evaluate(() => shoveA ? 'shove' : atkFrame >= 0 ? 'steek' : 'niets');
+    const wat = await page.evaluate(() => shoveA ? (shoveA.kort ? 'kort' : 'shove') : atkFrame >= 0 ? 'steek' : 'niets');
     const reeks = [];
     for (let i = 0; i < 8; i++){ await page.waitForTimeout(90); reeks.push((await afstand(L))[0]); if (i % 2) await snap(naam + '_' + i); }
     const na = reeks;
@@ -61,7 +63,12 @@ const srv = http.createServer((q, r) => {
   await proef('kruisboog', [{ x: -900, k: 'kruisboogbandiet' }], 'kruisbogen', [110], 'shove');
   await proef('zweepman', [{ x: -900, k: 'zweepman' }], 'zweepmannen', [110], 'shove');
   await proef('kooiman', [{ x: -900, k: 'kooiman', duel: false }], 'kooimannen', [110], 'shove');
-  await proef('hyena', [{ x: -900, k: 'hyenas' }], 'hyenas', [100], 'steek');
+  await proef('hyena', [{ x: -900, k: 'hyenas' }], 'hyenas', [100], 'kort');
+  await proef('bandiet_kort', [{ x: -900, k: 'bandiet' }], 'bandieten', [70], 'kort', true);
+  await proef('schildman_kort', [{ x: -900, k: 'schildman' }], 'schildmannen', [70], 'kort', true);
+  await proef('kruisboog_kort', [{ x: -900, k: 'kruisboogbandiet' }], 'kruisbogen', [70], 'kort', true);
+  await proef('zweepman_kort', [{ x: -900, k: 'zweepman' }], 'zweepmannen', [70], 'kort', true);
+  await proef('kooiman_kort', [{ x: -900, k: 'kooiman', duel: false }], 'kooimannen', [70], 'kort', true);
   // de meting: na de shove doet Amir niets. Hoe lang na het einde van de shove begint de vijand zijn aanval (uithaal, sprong)
   // en wanneer raakt hij Amir? Zo lang heeft Amir om rustig een steek te zetten (de steek raakt zo'n 0,2 s na de druk)
   const meet = async (naam, spawns, L, aanval) => {

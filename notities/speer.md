@@ -312,7 +312,7 @@ steekafstand (`shoveDoel`, `shoveStart`, `shoveStap`, `shoveRaak`). Op verzoek v
   langs (`shoveVijanden`). Zit iemand in de strook waar de punt van de gewone steek raakt (`raakVan` tot `raakTot`,
   sprite-eenheden: `TIP_DX` van `ATK_ACTIVE` plus `steekR`), dan is het een gewone steek. Anders de dichtstbijzijnde vijand
   die met zijn lijf voor die strook staat; is dat een mens (bandiet, schildbandiet, kruisboogbandiet, zweepman, kooiman),
-  dan de shove, is het een dier of baas, dan gewoon steken. Niet bij een razende bandiet, een springende schildbandiet,
+  dan de shove, een hyena krijgt de korte duw, en bij een ander dier of een baas steekt hij gewoon. Niet bij een razende bandiet, een springende schildbandiet,
   of met de stokken. In Co-op kiest en speelt een gast de shove zelf, op zijn kopie van de vijanden.
 - **Alleen wie je ziet** (`shoveZichtbaar`): een vijand achter Amir (ook half over hem heen) telt niet, en ook niet wie
   `sbLeeft` wel doorlaat maar die je niet ziet of al dood is: achter een masker, vallend in een ravijn (`ravijnVal`,
@@ -342,7 +342,17 @@ steekafstand (`shoveDoel`, `shoveStart`, `shoveStap`, `shoveRaak`). Op verzoek v
   klap zit 0,18 s in het bestand, `geluid.start` 0,15) en mini-stofwolkjes en korrels bij de voeten van de vijand die met
   de duw meedrijven, plus een wolkje bij de voorste voet van Amir. In Co-op stuurt wie duwt `shvK` (in `MP_DOOR`), zodat
   een teamgenoot het ook hoort (zachter op afstand, stil vanaf `geluid.ver`) en ziet.
-- **Afkoeling** `koel` (2 s): zolang is een aanval een gewone steek. Geraakt tijdens de shove breekt hem af.
+- **Afkoeling** `koel` (2 s): zolang is het de korte duw. Geraakt tijdens de shove breekt hem af.
+- **De korte duw** (`SHOVE.kort`, `shoveA.kort`, `shoveDuwKort`, 26-12-2026): te dichtbij terwijl de volle duw afkoelt. Eerst
+  ging de steek dan door de vijand heen, en testers vroegen waarom ze hem niet raakten. Vlug (0,42 s, raakt na 0,13 s), met
+  frame 6 en 7 (gebogen armen), 55 sprite-eenheden terug, zachter en met minder stof. Geen schade, geen wankel, geen
+  aanvalsklok, en een lopende uithaal gaat door: alleen de volle duw geeft een vrije steek. Hij zet de afkoeling niet
+  opnieuw. Schildbandiet en hyena glijden met `shoveGlij`. In Co-op gaat `z: 1` mee in `shvR` en `shvK`. De duwbeelden van een teamgenoot
+  komen uit de eigen `shoveBank` (`pvpBeeld`). Gemeten: F
+  blijven rammen met een bandiet tegen je aan kost in 14 s nog 6 treffers (9 als je niets doet).
+- **Laden**: `shoveLaad` hoort in de reset bij het begin van een level. Die regel stond een tijd achter een commentaar, en dan
+  laadde de duw pas bij de eerste druk en was die altijd een misser. `shove_test.js` laadt hem daarom niet zelf.
+- **De oefenpop** met `duw: true` (The Spear) is ook te duwen en te steken: `popDuw`, `popSteekStap`, zie `notities/tutorial.md`.
 - **De frames**: `karakters/amir/aanval/shove/shove_00..12.png` (594x301, het canvas van de steek, grondlijn 297), gebakken
   met de gewone speer; de Mkuki-skin heeft ze in `mkuki_spel/aanval/shove/` met `_lijf`, `_zones`, `_lijf_zones` en de
   speer los in `los.json` (`proj`, achter het lijf, `b: 1`). Uit een Grok-clip van Mkuki met een groene speer: de
@@ -353,4 +363,4 @@ steekafstand (`shoveDoel`, `shoveStart`, `shoveStap`, `shoveRaak`). Op verzoek v
   dat bakt de kaarten van de frames uit de animeer tool, en de shove komt uit Grok. Nakijken:
   `node tools/outfittest.js map --frames aanval/shove/shove_00.png,aanval/shove/shove_09.png`.
 - **Sandbox**: de knop **Shove** naast Combo. Proefrit: `node tools/shove_test.js [map]` (bandiet, twee bandieten, vrij,
-  schildbandiet, kruisboogbandiet, zweepman, kooiman, hyena).
+  schildbandiet, kruisboogbandiet, zweepman, kooiman, hyena, en allemaal ook met de korte duw).
