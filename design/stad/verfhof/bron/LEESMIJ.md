@@ -25,3 +25,5 @@ trap nog treden; dat is achterhaald.
 - `achtergrond/`: de nieuwe achtergrond van The Dye Yard in lagen, met de indeling in `achtergrond.json`.
 - `platen/kelder/`, `platen/aankleding/luifel_doek.png`, `kuip_*.png` en `droogpaal.png`: nieuw. De luifel komt uit `design/stad/kraam_doek.png` (rood naar indigo), de kuipen uit `design/stad/waterhof/bekken_c.png`.
 - `scripts/dye_court/`: naslag, de scripts van de montages.
+
+Sinds 26-12-2026 staan de negen originelen van Grok (de `.jpg` met de hele ID in de naam) hier ook; zie `notities/verfhof.md`.
