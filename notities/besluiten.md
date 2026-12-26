@@ -5,6 +5,8 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 26-12-2026 | De Play Points Shop is een vol scherm, hetzelfde vanuit de lobby en het hoofdmenu; een klik past alleen, kopen vraagt een bevestiging. Geen dagaanbiedingen of aftelklokken | Tom vroeg een betere shop en koos dit voorstel: je zag niet wat je kocht, en een klik kocht meteen | notities/play-points.md |
+| 26-12-2026 | Een gekozen outfit draag je ook in single player, in elk level en elke episode | Tom: de shop staat in het hoofdmenu voor wie alleen speelt, en juist die zag zijn outfit nergens | notities/play-points.md |
 | 26-12-2026 | The Ember Road en The Back Streets worden ook samen speelbaar in Co-op; The Ember Road is er als eerste, als vierde Co-op episode | Tom vroeg het, zoals bij The Clay City | notities/multiplayer.md |
 | 26-12-2026 | The Ember Road samen: door de poort van het marktplein pas als iedereen Ready is, de slangen om en om voor de Serpent Wards van het team, geen sluipaanval (level 7 wordt een gevecht) | Keuzes van Claude uit het plan, Tom kan ze omdraaien | notities/multiplayer.md |
 | 26-12-2026 | De kelder van The Dye Court en The Dye Market is een los hok: geen hof erboven en geen aarde eromheen, met de zoom van buiten. Donker metselwerk, een tweede balk en doeken vullen het scherm | Tom: de laag erboven en de grond eromheen hoef je daar niet te zien; zelfde zoom als buiten, zoals de kamers met diepte. Inzoomen en zwart eromheen vielen af; de aankleding boven de balk is een keuze van Claude | notities/verfhof.md |

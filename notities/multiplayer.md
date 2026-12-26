@@ -1443,7 +1443,7 @@ layouts" (rechts een paneel, links blijft de winkelkamer met de marktman zichtba
 ## De outfits van Mkuki (22-11-2026)
 
 Op verzoek: Amir met de speer is voortaan Mkuki, de basisskin van de speer-tribe, en met de stokken het oude tenue
-met de leeuwenvacht. Dat geldt overal, niet alleen in Multiplayer: buiten Multiplayer is het Outfit 1 (`broekNu`, alleen
+met de leeuwenvacht. Dat geldt overal, niet alleen in Multiplayer: buiten Multiplayer is het je gekozen outfit (`broekNu`, `outfitEigen`; standaard Outfit 1, alleen
 niet met `STOK_AAN` of in een level met `broekKeuze` of een eigen `skin`).
 
 - **Hoe het tekent.** Een outfit is een "broekkleur" met `skin: 'mkuki'` (`MK_OUTFIT.lijst`). `broekBeeld` zoekt bij het

@@ -76,7 +76,7 @@ const srv = http.createServer((q, r) => {
   await p.evaluate(() => { localStorage.removeItem(WIJK.key); showMenu('menuMain'); });
   await foto('00_hoofdmenu');
   await p.evaluate(() => document.getElementById('btnppmenu').click()); await wacht(1500);
-  meld(await p.evaluate(() => pp.open && !document.getElementById('mpstart').offsetParent), 'hoofdmenu: de Play Points Shop gaat open, zonder de lobbyknoppen');
+  meld(await p.evaluate(() => pp.open && startEl.inert), 'hoofdmenu: de Play Points Shop gaat open, de lobby eronder doet niet mee');
   await foto('01_shop');
   await p.evaluate(() => document.querySelector('#ppwin .ppdicht').click()); await wacht(400);
   meld(await p.evaluate(() => !pvp && !pp.open && document.getElementById('menuMain').classList.contains('on')), 'sluiten: terug in het hoofdmenu');
