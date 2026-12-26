@@ -1,6 +1,6 @@
 # Geluid van de vuurspuwer
 
-Vijf geluiden voor vuur-Amir (Mwenge), door Tom gekozen en sinds 23-12-2026 gekoppeld (`VG`, `vgSpeel` in de HTML). Ze vervangen de
+Zes geluiden voor vuur-Amir (Mwenge), door Tom gekozen en sinds 23-12-2026 gekoppeld (`VG`, `vgSpeel` in de HTML). Ze vervangen de
 ruis van `vsKlank` bij de vier hoofdaanvallen en bij het drinken.
 
 | bestand | lengte | luidst op | speelt bij | code | volume, toon |
@@ -9,6 +9,7 @@ ruis van `vsKlank` bij de vier hoofdaanvallen en bij het drinken.
 | `spuw_lang.mp3` | 0,83 s | 0,08 s | de volle Blast (ook de gratis Blast in vlam) | dezelfde plek, als `vol` waar is | 0,85, 0,9 |
 | `terugsprong.mp3` | 1,15 s | vol van 0,10 tot 0,80 s | de backjump, bij de afzet | `vsBackjump` | 0,6, 1 |
 | `fakkel_zwaai.mp3` | 0,61 s | 0,14 s | slag 1 en slag 2, raak of mis | `vsKlapStap` (zware fakkel), `vgSlagStap` (snelle fakkel) | 0,55, 1 |
+| `flex.mp3` | 3,6 s | de klap op 2,03 s | de flex (Y): optillen, de zwaai en de ontsteking in een opname | `vaFlexStap`; altijd dezelfde toon (`vast`), anders loopt hij uit de pas | 0,8, 1 |
 | `slok.mp3` | 0,22 s | meteen | drinken met C: de eerste na 0,2 s (de kalebas is dan aan zijn mond), daarna gelijk verdeeld over de 2 s dat hij drinkt, vijf in totaal, hoeveel er ook bij komt. Niet bij vanzelf bijvullen en niet bij het HP-drankje | `vsDrinkStap` (`vsSlokN`) | 0,6, 1 |
 
 ## Hoe het werkt
@@ -42,6 +43,8 @@ Het luidste stuk van 100 ms, op het volume van het spel (berekend uit de bestand
 De voorstellen uit de overdracht (0,5 en 0,4) lagen gelijk met of onder de voetstappen; daarom iets hoger.
 
 ## Herkomst
+
+`flex.mp3` (26-12-2026) is gemengd uit `fakkel_zwaai` en de lange en langere vuuropname hieronder; geen nieuwe opname.
 
 De slok is van 23-12-2026 rond 04:42 (zelfde account en instellingen), bron `bron/A_man_drinking_from__1-1797997330521.mp3`, prompt "A man
 drinking from a bottle, two quick big gulps, clear throat swallowing sound, close up, dry, no voice, no music". Een slok eruit geknipt

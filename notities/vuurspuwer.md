@@ -285,6 +285,7 @@ losse lagen; de vlam op de fakkel is een lus uit Grok (`vfVlam`, zie De vlammen 
 | set | wat | tijd in het spel |
 | --- | --- | --- |
 | `vecht` | de vechthouding: in en na een gevecht | lus van 1,5 s |
+| `flex` | de flex op Y, zie "De flex" hieronder | 4,7 s, vuur op 2,03 s |
 | `rust` | ontspannen staan: 2,5 s zonder gevecht en zonder vijand binnen 5 Amir (`VA.kalm`, `VA.dreig`, `vaKalmStap`); drie beelden van `buk` zitten ertussen | lus van 2,8 s |
 | `buk`, `laag`, `sluip` | omlaag en weer op, laag stil, sluipen | volgt `duckT`; laag 2 s, sluipen 12 beelden per seconde |
 | `ren` | de ren: zijn eigen lus, met de fakkel achter zich | 0,5 s per lus in de sprint, bij lopen maal 0,72 (`VA.ren`) |
@@ -313,6 +314,27 @@ losse lagen; de vlam op de fakkel is een lus uit Grok (`vfVlam`, zie De vlammen 
   Gebukt F is voor hem de staande slag 1 (niet onder een laag dak), en drinken doet hij stilstaand.
 - **Het amulet op zijn borst**: een plek per beeld uit `tools/vuuramir/amulet.py`, bijstellen met `AMU_VUUR`; zie `notities/amulet-dragen.md`. Na `bak.py` ook dat script draaien.
 - Bekijken: `node tools/vuuramir/kijk.js <map> [actie ...] [--rechts] [--film]`.
+
+## De flex, en de fakkel aan en uit (`vaFlex`, `vaVuur`, 26-12-2026)
+
+De fakkel is standaard **uit**: geen vlam, geen geknetter, een koude grijze kop. In een gevecht (dezelfde maat als de vechthouding:
+aanvallen, geraakt worden, of een vijand binnen 5 Amir) laait hij vanzelf op, en na 12 s zonder gevecht (`VA.doof`) dooft hij weer. Alleen beeld en geluid:
+schade, vuurlading en bereik zijn niet veranderd. In de lobby brandt hij altijd, en Mwenge 1 tot 8 (`vuur.vlam: 'oud'`) houden hun vlam ook altijd aan.
+
+- **De flex** (Y, dan 1): fakkel omhoog langs zijn hoofd, een losse zwaai omlaag, en achter zijn lijf vat hij vlam (`raak`, 2,03 s). Daarna kijkt hij nog even
+  met een grijns en komt hij terug in de rusthouding; samen 4,7 s. Brandt de fakkel al, dan dooft hij eerst. Alleen stilstaand op de grond (`vaFlexMag`);
+  lopen, slaan, bukken, springen, drinken of een treffer breekt hem af, met het geluid.
+- **Het aansteken** (`vaSteekAan`): de vlam schiet op tot anderhalf keer (`vaVuurMaat`), met de ster en vonken van een treffer achter hem en een gloed (`vaFlitsTeken`).
+  In een gevecht alleen een kleine gloed en een zachte ruis.
+- **Een koude kop** (`vaFakkelItem`): het plaatje van de fakkel met een asgrijze kop, ook van de zware en de witte. In de stand van een teamgenoot is dat een `u`
+  achter het beeld (`vuur|rust|3|u`). Zulke beelden bewaren alleen het vakje rond de kop (`c._kop`), de rest delen ze met het beeld met vuur: 15 MB erbij in plaats van 31.
+- **In Co-op** zien de anderen hem flexen en doven; het aansteken komt als `vp` met `fx`.
+- **De bron**: `karakters/amir/vuur/bron/flex/` (al op spelmaat, met de knipscripts in `maak/`), gebakken met `tools/vuuramir/flex.py`, daarna `zones.py flex` en `amulet.py`.
+  Grok: startbeeld 2441038d-68f1-4da8-9973-936e3ded097d, de slag 22252ffd-7506-4b13-901d-482d887cfc84, de eindhouding 1e9c22f7-c86b-4c55-b1a4-cf0c00bca589, de grijns
+  21da1a2a-0992-4d91-ac7d-c0a067840642. De terugweg is de slag achterstevoren. Geluid `sounds/vuur/flex.mp3`: de fakkelzwaai en het lange vuur uit deze map, gemengd.
+- **Bekend**: met de levensbalk aan valt zijn geheven vuist deels achter de balk.
+- Proef: `node tools/vuurflex_test.js [map]`, en in Co-op `node tools/mptest.js --cb --vuur gast --spelers 2 --deel flex`.
+  Die laatste is nog niet rond: twee vensters pasten op 26-12-2026 niet in het geheugen van de testmachine (ook niet met main). De stand die een teamgenoot leest zit in de eerste proef.
 
 ## De vlammen (`VF`, 23-12-2026)
 

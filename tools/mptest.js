@@ -523,7 +523,7 @@ async function islotZienProef(R){
 // --vuur host,gast: de vuurspuwer in Co-op (vsTref, vsMeld, vsKoolVan, vsAnderStap). Voor elke speler met de fakkel: de anderen zien
 // zijn eigen beelden in zijn outfit, zijn vlam en zijn spuw; zijn klap, vuur, verkoolde grond en stoot doen bij de host wat ze
 // solo doen, en een kill (ook door branden) staat op zijn naam.  node tools/mptest.js --vuur gast --spelers 2 [--shots map]
-// --deel trap (alleen op --kaart ishmul), vuur (beeld, klap, spuw, grond, val), kit (stoot, schild, kooi, projectiel), winkel (de upgrades van de stoot, de Phoenix Seed), kalebas (KAL) of soorten: los van elkaar, twee tegelijk mag
+// --deel trap (alleen op --kaart ishmul), flex (de fakkel uit en aan), vuur (beeld, klap, spuw, grond, val), kit (stoot, schild, kooi, projectiel), winkel (de upgrades van de stoot, de Phoenix Seed), kalebas (KAL) of soorten: los van elkaar, twee tegelijk mag
 async function vuurProef(R, wie){
   const H = R[0], deel = opt('--deel', 'alles'), doe = d => deel === 'alles' || deel === d;
   await tot(H.page, () => pvp.coop && pvp.coop.ronde >= 1, null, 60000);
@@ -551,10 +551,20 @@ async function vuurProef(R, wie){
     const st = () => H.page.evaluate(() => { const o = window.__stil.o; return { hp: o.hp, schild: o.schild, leeft: mpcLeeft(o), stun: o.stokStun || 0, rust: o.rust, kooiWeg: !!o.kooiWeg, mkP: o.mkP, state: o.state, x: o.x }; });
     const toets = (t, k) => A.page.evaluate(([t, k]) => window.dispatchEvent(new KeyboardEvent(t, { key: k, bubbles: true })), [t, k]);
     const tik = async () => { await toets('keydown', 'f'); await wacht(50); await toets('keyup', 'f'); };
+    if (doe('flex')){                               // de fakkel uit, de flex en het aansteken, bij de anderen (vaVuur, vaFlex)
+      await sta(); await A.page.evaluate(() => vaReset()); await wacht(500);
+      for (const r of rest) meld(await tot(r.page, p => { const g = pvp.anders[p].g, V = g && vaVan(g.im); return !!V && V.zwaar.includes('u') && +g.vv[0] === 0; }, slot, 5000), n + r.wie + ' ziet zijn fakkel uit');
+      for (const r of rest) await r.page.evaluate(p => { window.__fx = { f: new Set(), plof: 0, aan: 0 }; clearInterval(window.__fxT); window.__fxT = setInterval(() => { const g = pvp.anders[p].g, V = g && vaVan(g.im); if (V && V.set === 'flex'){ __fx.f.add(V.f); if (+g.vv[0] > 0.3) __fx.aan++; } __fx.plof = Math.max(__fx.plof, vlPloffen.length); }, 16); }, slot);
+      await A.page.evaluate(() => { vaKalmT = 9; vaFlexStart(); });
+      for (const r of rest){
+        meld(await tot(r.page, () => __fx.aan > 2 && __fx.plof > 0, null, 15000), n + r.wie + ' ziet hem flexen en zijn fakkel aangaan (' + JSON.stringify(await r.page.evaluate(() => ({ beelden: __fx.f.size, plof: __fx.plof, aan: __fx.aan }))) + ')');
+        if (shots) await r.page.screenshot({ path: path.join(shots, 'vuur_' + A.wie + '_flex_bij_' + r.wie + '.png') });
+      }
+    }
     if (doe('vuur')){
     // 1. het beeld
     await sta(); await wacht(400);
-    for (const r of rest) meld(await tot(r.page, p => { const g = pvp.anders[p].g, V = g && vaVan(g.im); return !!V && va.doek.has(vaOutfitVan(p).id + '|' + V.set + V.f) && Array.isArray(g.vv); }, slot, 6000), n + r.wie + ' ziet zijn eigen beelden in zijn outfit, met zijn vlam');
+    for (const r of rest) meld(await tot(r.page, p => { const g = pvp.anders[p].g, V = g && vaVan(g.im); return !!V && va.doek.has(vaOutfitVan(p).id + '|' + V.set + V.f + (V.zwaar ? '|' + V.zwaar : '')) && Array.isArray(g.vv); }, slot, 6000), n + r.wie + ' ziet zijn eigen beelden in zijn outfit, met zijn vlam');
     // en zijn amulet (AMU): op zijn borst bij de anderen, en na het afdoen weer weg
     await A.page.evaluate(() => wardZet(Object.assign(wardNieuw('slang'), { b: 'fosfor', n: 7, w: true, aan: true })));
     for (const r of rest) meld(await tot(r.page, p => { const g = pvp.anders[p].g, V = g && vaVan(g.im), a = g && amuletVan(p, g); return !!V && !!a && !!amuletFrame(vaDoek(V.set, V.f, vaOutfitVan(p), V.zwaar), null, a) && AMU.doeken[p].cv.width > 1; }, slot, 15000), n + r.wie + ' ziet zijn amulet op zijn borst');
