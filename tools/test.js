@@ -28,7 +28,8 @@ const ONDERWERP = {
   winkel: [T('winkel solo', 'node tools/winkel_solo_test.js', { snel: true }), city('winkel')],
   geluid: [T('volume', 'node tools/volume_test.js', { snel: true }), T('scenemuz', 'node tools/scenemuz_test.js'), T('wcmuz', 'node tools/wcmuz_test.js'), T('karavaan geluid', 'node tools/karavaan_geluid_test.js'), T('vuurgeluid', 'node tools/vuurgeluid_test.js')],
   verfhof: [T('verfhof', 'node tools/verfhof_test.js', { snel: true })],
-  gloed: ['menu', 'levels:1-4', 'levels:5-7', 'levels:8-10', 'markt:speer', 'markt:stok', 'markt:vuur', 'mee'].map(d => T('gloed ' + d.replace(':', ' '), 'node tools/gloed_test.js ' + d, { snel: !d.startsWith('levels'), max: 12 })),
+  gloed: [...['menu', 'levels:1-4', 'levels:5-7', 'levels:8-10', 'markt:speer', 'markt:stok', 'markt:vuur', 'mee'].map(d => T('gloed ' + d.replace(':', ' '), 'node tools/gloed_test.js ' + d, { snel: !d.startsWith('levels'), max: 12 })),
+          ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(i => online('gloed ' + i, '--gloed --levels ' + i + '-' + i)), online('gloed markt', '--gloed --deel markt --levels 1-1'), online('gloed rejoin', '--gloed --rejoin --levels 4-4'), online('gloed vuur', '--gloed --deel markt --vuur gast --levels 1-1')],
   maker: [T('maker', 'node tools/makertest.js', { snel: true })],
   rook: [1, 2, 3].map(i => T('rook ' + i, 'node tools/rooktest.js --deel ' + i + '/3', { max: 15 })),
 };
