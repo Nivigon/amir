@@ -107826,17 +107826,20 @@ function ppPost(velden){
 }
 // het eenmalige cadeau van Tom (06-12-2026): de eerste keer dat een tester de lobby van Co-op of Survival opent, krijgt hij
 // genoeg punten voor een outfit van 50, en een pop-up. Zonder iets nieuws in het Apps Script: het spel koopt eerst voor 1 punt
-// een verborgen "naam" als merkje (pp_koop), zodat het bezit in de Sheet onthoudt dat deze naam het cadeau had, ook op een
+// een verborgen titel als merkje (pp_koop), zodat het bezit in de Sheet onthoudt dat deze naam het cadeau had, ook op een
 // ander apparaat, en geeft daarna met pp_geef (de knop van de designer) die 1 punt plus de 50. Wie 0 punten heeft krijgt eerst
 // 1 punt om het merkje te kunnen kopen. Lukt het geven niet na het merkje, dan onthoudt dit apparaat dat (schuld) en probeert
 // het de volgende keer opnieuw, met hetzelfde bedrag. Het merkje begint met ~ en staat niet in de Wardrobe (ppBezitLijst). Een nieuw cadeau is een nieuw merkje.
-const PP_CADEAU = { merk: 'naam:~tomcadeau1', punten: 50, schuldKey: 'amir.ppcadeau' };
+// Het merkje is een verborgen titel: een naam (oud, tot 26-12-2026) verkoopt het script niet meer, zodat een nieuwe tester niets kreeg.
+// Wie het oude merkje heeft, had het cadeau al.
+const PP_CADEAU = { merk: 'titel:~tomcadeau1', oud: 'naam:~tomcadeau1', punten: 50, schuldKey: 'amir.ppcadeau' };
+function ppCadeauGehad(bezit){ return bezit.includes(PP_CADEAU.merk) || bezit.includes(PP_CADEAU.oud); }
 function ppCadeau(){
   const naam = ppNaam();
   if (!naam || ppDesigner() || pp.fout || pp.punten == null || pp.cadeauBezig) return;
   if (!pvp || (pvp.inst && pvp.inst.modus === 'duel')) return;           // alleen Co-op en Survival, niet het Duel
   const schuldKey = PP_CADEAU.schuldKey + '.' + naam;
-  if (pp.bezit.includes(PP_CADEAU.merk) && !(+tlogLees(schuldKey) > 0)) return;   // al gehad
+  if (ppCadeauGehad(pp.bezit) && !(+tlogLees(schuldKey) > 0)) return;   // al gehad
   pp.cadeauBezig = true;
   const geef = n => ppPost({ soort: 'pp_geef', ww: TLOG.ww, naam, punten: n });
   const klaar = () => { pp.cadeauBezig = false; };
@@ -107845,7 +107848,7 @@ function ppCadeau(){
     const schuld = +tlogLees(schuldKey) || 0;                             // wat we nog schuldig zijn, als het geven eerder misliep
     if (pp.fout || pp.punten == null) return null;
     if (schuld > 0){ terug = schuld - PP_CADEAU.punten; return { ok: true }; }
-    if (pp.bezit.includes(PP_CADEAU.merk)) return null;                    // al gehad
+    if (ppCadeauGehad(pp.bezit)) return null;                    // al gehad
     const voor = pp.punten < 1 ? geef(1) : Promise.resolve({ ok: true, punten: pp.punten, bezit: pp.bezit });   // een punt om het merkje te kopen
     if (pp.punten >= 1) terug = 1;
     return voor.then(a => a && a.ok && !(a.bezit || []).includes(PP_CADEAU.merk)
@@ -107869,7 +107872,7 @@ function ppCadeau(){
 function ppCadeauToon(n){
   const d = document.createElement('div');
   d.id = 'ppcadeau';
-  d.innerHTML = '<b>Free points for you</b><p>◆ ' + n + ' Play Points, enough for a new outfit in the Wardrobe.</p>'
+  d.innerHTML = '<b>Free points for you</b><p>◆ ' + n + ' Play Points, enough for a new outfit in the Play Points Shop.</p>'
     + '<p class="ppgroet">Kind regards,<br>Tom</p><button>Thanks!</button>';
   d.querySelector('button').onclick = () => d.remove();
   document.body.appendChild(d);

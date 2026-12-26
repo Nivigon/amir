@@ -12,7 +12,7 @@ let f=0;const meld=(o,t)=>{console.log((o?'OK   ':'FOUT ')+t);if(!o)f++};
 const nieuw=async(ls,vp,saldo=62,bez=['mk3','titel:Lazy Lion','naam:~tomcadeau1'])=>{const c=await b.newContext({viewport:vp||{width:1366,height:768}});const p=await c.newPage();p.fouten=[];p.koop=[];
  p.on('pageerror',e=>p.fouten.push(e.message));p.on('response',r=>{if(r.status()==404)p.fouten.push('404 '+r.url())});
  const st={punten:saldo,bezit:bez.slice()};
- await p.route('**/script.google.com/**',r=>{const q=r.request();if(q.method()=='POST'){let m={};try{m=JSON.parse(q.postData())}catch(e){}if(m.soort=='pp_koop'){p.koop.push(m.item);st.punten-=/^titel/.test(m.item)?1:50;st.bezit.push(m.item)}}r.fulfill({contentType:'application/json',body:JSON.stringify({ok:true,...st,pin:'1234'})})});
+ await p.route('**/script.google.com/**',r=>{const q=r.request();if(q.method()=='POST'){let m={};try{m=JSON.parse(q.postData())}catch(e){}if(m.soort=='pp_geef')st.punten+=m.punten;if(m.soort=='pp_koop'&&/^naam/.test(m.item))return r.fulfill({contentType:'application/json',body:'{"ok":false}'});if(m.soort=='pp_koop'){p.koop.push(m.item);st.punten-=/^titel/.test(m.item)?1:50;st.bezit.push(m.item)}}r.fulfill({contentType:'application/json',body:JSON.stringify({ok:true,...st,pin:'1234'})})});
  await p.addInitScript(o=>{for(const k in o)if(localStorage.getItem(k)==null)localStorage.setItem(k,o[k])},{'amir.tester':'proef','amir.rol':'tester',...ls});
  await p.goto('http://127.0.0.1:'+srv.address().port+'/index.html',{waitUntil:'domcontentloaded',timeout:90000});await p.waitForFunction(()=>typeof ppMenuOpen==='function'&&typeof mpSoloOpen==='function');await p.waitForTimeout(1500);return p};
 const shop=async()=>{const p=await nieuw();const w=n=>p.waitForTimeout(n);
@@ -34,11 +34,16 @@ const shop=async()=>{const p=await nieuw();const w=n=>p.waitForTimeout(n);
  await p.keyboard.press('Escape');await p.evaluate(()=>{pvp.solo=true;pvp.spelers=[0];pvp.klaarVan={};mpKnoppen()});meld(await p.evaluate(()=>pvp&&!pp.open),'Esc: terug in de lobby');
  await p.evaluate(()=>{ppWinOpen()});await w(200);await p.evaluate(()=>mpStart());await w(1500);meld(await p.evaluate(()=>!pp.open&&!startEl.inert),'start: de shop sluit');
  meld(!p.fouten.length,'geen fouten '+p.fouten.join(' | '))};
+// het welkomstcadeau: een nieuwe tester krijgt het een keer, wie het oude merkje heeft niet
+const cadeau=async()=>{const p=await nieuw({},null,20,[]);await p.evaluate(()=>ppMenuOpen());await p.waitForSelector('#ppcadeau',{timeout:20000}).catch(()=>{});
+ meld(await p.evaluate(()=>!!document.getElementById('ppcadeau')&&pp.punten===70&&!ppTitels().length),'nieuwe tester: 50 erbij, geen titel te zien');
+ await p.evaluate(()=>{document.querySelector('#ppcadeau button').click();ppWinDicht();mpSoloOpen()});await p.waitForTimeout(2500);meld(await p.evaluate(()=>pp.punten===70&&!document.getElementById('ppcadeau')),'de tweede keer niet');
+ const q=await nieuw({});await q.evaluate(()=>ppMenuOpen());await q.waitForTimeout(3000);meld(await q.evaluate(()=>pp.punten===62)&&!q.koop.length,'met het oude merkje: niet nog eens');meld(!p.fouten.length&&!q.fouten.length,'cadeau zonder fouten '+p.fouten.concat(q.fouten).join())};
 const klein=async()=>{const p=await nieuw({},{width:1280,height:600});await p.evaluate(()=>ppMenuOpen());await p.waitForTimeout(2000);await p.screenshot({path:D+'k1.png'});await p.setViewportSize({width:1920,height:1080});await p.waitForTimeout(1000);await p.screenshot({path:D+'k2.png'});meld(!p.fouten.length,'klein/groot '+p.fouten.join())};
 const solo=async(naam,ls,fn,wil)=>{const p=await nieuw(ls,null,62,['mk5','firedancer','huid_onyx']);await p.waitForTimeout(1500);
  await p.evaluate(fn);await p.waitForFunction(()=>running&&!laadWacht,null,{timeout:100000}).catch(()=>meld(false,naam+' start niet'));await p.waitForTimeout(1500);
  const k=await p.evaluate(()=>{const k=broekNu();return k?k.id:null});meld(k===wil,naam+': '+k);await p.screenshot({path:D+naam+'.png'});meld(!p.fouten.length,naam+' '+p.fouten.join(' | '))};
 const S={'amir.pp':JSON.stringify({naam:'proef',punten:62,bezit:['mk5','firedancer','huid_onyx']}),'amir.mpoutfit':'mk5','amir.mpvacht':'firedancer'};
-if(deel!='solo')await Promise.all([shop(),klein()]);
+if(deel!='solo')await Promise.all([shop(),klein(),cadeau()]);
 if(deel!='shop')await Promise.all([solo('speer',S,()=>{setLevel(0,TEST_LEVELS);beginPlay()},'mk5'),solo('tint',{...S,'amir.mphuid':'onyx'},()=>{setLevel(STOK_LEVELS.findIndex(l=>l.stokken&&!l.broekKeuze&&!l.vuur&&!l.skin),STOK_LEVELS);beginPlay()},'firedancer_vacht~onyx'),solo('klei',S,()=>{duoKeuze.wapen='speer';kleiCoopStart(0)},'mk5')]);
 await b.close();process.exit(f?1:0)})().catch(e=>{console.log(e);process.exit(1)})
