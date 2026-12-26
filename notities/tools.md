@@ -175,6 +175,11 @@ Samen, met een host en een gast: `node tools/mptest.js --gloed --spelers 2` (zie
 `node tools/gloed_test.js` (een paar minuten; `menu`, `levels`, `markt` of `mee` voor een deel, met een map erachter voor schermbeelden): de keuze uit drie
 wapens, elke hinderlaag van elk level, het marktplein met alle vier de handelaars voor elk wapen, en of alles meegaat naar het volgende level.
 
+## De deuren boven in Kofara: tools/kofara_deuren_test.js
+
+`node tools/kofara_deuren_test.js` laat in Co-op per soort een vijand uit een deur op de galerij of het balkon komen en kijkt drie seconden
+of hij daar blijft staan (`--kaart ishmul` voor Ishmul, `--shots map`, `--html bestand` voor een oude versie).
+
 ## The Dye Court: tools/verfhof_test.js
 
 `node tools/verfhof_test.js` (ruim een minuut; `lopen`, `links`, `luifel`, `kamers`, `kelder` of `speer` voor een deel): loopt Stad 24 af en meet elk beeld of Amir op de looplijn
@@ -325,7 +330,9 @@ fout in de console of een 404. Draai hem na een wijziging aan de rol, de rol-wor
 node tools/blindstrike_test.js               uitspelen
 node tools/blindstrike_test.js --fout        bij de proef eerst een steek en een rol-worp zonder stof (moeten afketsen)
 node tools/blindstrike_test.js --shots map   een schermafdruk bij elk station
+node tools/blindstrike_test.js --over        de perfecte worp overslaan met E
 node tools/blindstrike_test.js --debug       elke seconde de stand
+node tools/blindstrike_test.js --vanaf 5 --tot 6   alleen deze stations; delen naast elkaar is sneller (tot 4, 5-7, vanaf 8; niet vanaf 9, dan is de gids nog niet bij de poort)
 ```
 
 ## Andre spelen nakijken: tools/andre_test.js

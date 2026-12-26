@@ -59,6 +59,10 @@ het spel zelf niet), de functies beginnen met `vh`. Een level krijgt de hof met 
 Dezelfde hof is ook het marktplein van The Ember Road (`GLOED_MARKT`, `verfhof.markt: true`, zie `notities/episodes.md`): met een vast licht
 (`verfhof.licht`), een open luik en Kivuli in de kelder. Een wijziging aan `VERFHOF` of `VKELDER` zie je dus op twee plekken.
 
+**De vloer boven de straat:** `vloerBij` heeft voor een level met `verfhof` een eigen tak. Die vraagt na de straat, de trap en de
+hofvloer ook `stadVloerBij` (galerij, daken) en `dkVloerBij` (kooien). Zonder dat zakten de vijanden uit de deuren boven meteen naar de
+straat, en leek het of ze alleen beneden binnenkwamen (26-12-2026). Test: `node tools/kofara_deuren_test.js`.
+
 Controleren: `node tools/verfhof_test.js` (ruim een minuut), en `foto <map>` erachter voor schermbeelden.
 
 ### De kelder achter het luik (`VKELDER`, namen met `vhk`)
@@ -149,6 +153,17 @@ anders steekt de voorste voet erover. Bovenaan sluit hij aan op de straat, onder
 ## Wat nog dicht is
 
 De tempeldeur, en in de kelder het valhek, de traliedeur en de zegelhoek (x 1,75). Wat ze opent en wat erachter zit is nog aan Tom.
+
+## De grond onder de vloer en de zwarte voorgrond
+
+Besluit van Tom (26-12-2026): "je ziet echt een bak bruin onder de vloer", en "als het zwart de voorgrond is moet het ook over de trap heen gaan".
+- **Aarde** (laag 10, `hof/aarde_links`, `aarde_rechts`, `aarde_onder`): een begraven poort met hek links, een oude voorraadkamer rechts,
+  funderingen onder de pilaren en verf die uit de putten sijpelt. Dieper zakt alles weg in het donker. De poort is alleen versiering.
+- **Voorgrond** (`VHV`, `vhVoorgrond`, na de trapwanden): zwarte silhouetten die `par` sneller schuiven dan de grond. Naast en voor de
+  trappen mogen ze hoog, waar je loopt blijven ze onder de looplijn of raken ze hooguit de voeten.
+- **Trapmuren**: naar de grond toe donkerder (in de plaat gebakken), links twee doeken (`t: 'doek'`), rechts een versleten zigzagband.
+- **De overkant** (`VHA`, open venster): een echte straat met stenen rand in plaats van een effen strook, en een pleinmuur achter de huizen.
+- Opnieuw maken: `bron/scripts/afwerking/afwerking.py` (alles uit bestaande art, geen Grok).
 
 ## Originelen van Grok
 
