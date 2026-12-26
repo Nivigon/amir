@@ -1180,7 +1180,7 @@ Op verzoek van de opdrachtgever: een nieuwe Co-op episode van zeven levels, van 
 regie die laat zien waar de vijanden binnenkomen, de kelder uit Stad 14, en een team dat bij elkaar blijft. Zelf ontworpen
 (regel 3). Geen bazen (regel 12), geen doornbossen en geen sneak (zoals de eerste episode).
 
-- **Twee episodes in modus 'ep'.** De map in de lobby kiest episode en level: id '0' tot '2' is de eerste (The Long Grass),
+- **Meer episodes in modus 'ep'** (de derde is The Clay City, zie hieronder)**.** De map in de lobby kiest episode en level: id '0' tot '2' is de eerste (The Long Grass),
   'b0' tot 'b6' de tweede, in groepen (`optgroup`) in de lijst. `mpEpLijst` geeft de levels van de episode uit
   `pvp.regels.kaart`, `mpEpKaartLevel` het startlevel; alle logica van de episode (banner, HUD, het slot, het eindscherm) leest
   via `mpEpLijst`. De beste score per episode (`amir.coopEpBest`, `amir.coopEp2Best`). De banner haalt het begin van de
@@ -1223,6 +1223,25 @@ regie die laat zien waar de vijanden binnenkomen, de kelder uit Stad 14, en een 
     goud (`mpcGoudErbij`, niet gedeeld), bij de rest gaat het deksel leeg open met "Your teammate opened the chest". Wie te
     laat was hoort `kistNee` ("Too late"). Drukken twee tegelijk, dan wint wie het eerst bij de host aankomt.
   - **Testen:** `node tools/mptest.js --winkel` (met `--spelers 2` voor twee). Daarin ook de kist: allebei tegelijk E, en de gast alleen.
+
+## The Clay City samen (gebouwd, 26-12-2026)
+
+`kleiCoopLevel`, `kleiZwaar`, `mpKleiToon`, `#mpkleizwaar`, `pvp.inst.zwaar`, `pvp.regels.zwaar`, `MPC_EPS.c`
+
+Op verzoek van Tom: de campaign ook samen, zodat hij als designer met een tester mee kan spelen. De derde groep in de lijst Map
+van Co-op Episode, id 'c0' tot 'c6'. Het is dezelfde reeks `c` als alleen (`notities/episodes.md`); de levels zijn niet veranderd.
+
+- **De moeilijkheid** kiest de host in de lobby (`mpKleiToon`, alleen bij deze episode in beeld). Hij gaat als `zwaar` mee in de regels,
+  dus iedereen (ook wie terugkomt met Rejoin) bouwt hetzelfde level. Alleen (`pvp.klei`) blijft het de keuze van het keuzescherm.
+- **Geen sluipaanval met een teamgenoot** (`kleiCoopLevel` zet `sneak` uit): de regie zet het beeld stil, zoals bij de andere episodes.
+  De wachten van level 5 staan nog wel met hun rug naar je toe. De tip erover (`sluip: true`) komt dan niet. In City Survival
+  (Co-op solo) staat de episode ook in de lijst, met sluipaanval.
+- **Beloningen**: de goudregels, de winkels (level 2, 4, 6 en 7, in 4 Kivuli) en de tas zijn die van The Smugglers' Cellar. Uitgespeeld logt elke
+  speler `epAlles`, dus een tester krijgt zijn 5 Play Points, ook met de designer erbij; de designer verdient niets. In de log staat `zwaar`.
+- **De drukte schaalt niet** met het aantal spelers, net als bij de andere episodes: samen is het makkelijker dan alleen. Kies dan Hunter XL.
+- **Escape** gaat naar de lobby (niet naar de kaartjes: `pvp.klei` is dan uit). De beste score van het team staat in `amir.kleiBest`.
+- **Testen:** `node tools/mptest.js --klei --spelers 2 --levels 3-3` (een of meer levels, `--rejoin` voor de gast die ververst, met `--zwaar easy`, `normal` of `hard`). Per level een run
+  van een minuut; hooguit twee naast elkaar, anders is het geheugen vol.
 
 ## De hinderlaag en het leiband (gebouwd, 20-11-2026)
 
