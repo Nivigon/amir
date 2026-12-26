@@ -34,6 +34,10 @@ het spel zelf niet), de functies beginnen met `vh`. Een level krijgt de hof met 
   zijn laag en het uitzicht (`vhaBeeld`, `vhaTint`). Een laag schuift trager dan de straat (`par`), en daarom hoort hij bij een venster: de opening tussen twee
   gebouwen (`VHA.vensters`). Staat de camera op `mid`, dan klopt het met de norm. Links van het laatste huis toont een venster alleen de laag `savanne` (rotsreuzen en acacia's). `tussen` staat vast aan de straat. Geen paleis.
   Achter de huizen van `voor` loopt de pleinmuur door tot op de straat, anders zie je in een steeg een leeg vlak.
+- **De grond en de brug (26-12-2026).** De hofvloer en de tweede hof zijn het loopvlak van `design/stad/straat.png`, met dezelfde brokkelrand en
+  daaronder de aardlagen (`hof/hof_onder`, laag 9,9, na de gewone ondergrond). De verfvlekken rond de putten zitten in de vloerplaten: schuif je een put,
+  maak ze dan opnieuw. De rand van de brug (`brug/brug_band`, laag 11,1) ligt over de brokkelrand van de straat. Onder elke poot van de verftoren en
+  onder de rechterkant van de tempel staat een zware pilaar (`hof/pilaar_a1` tot `a3`). Scripts: `bron/scripts/grond_en_brug/` (naslag).
 - **Links: de straat van The Dye Yard** (`verfhof.straat: true`). De drie huizen, galerij, trappen en kramen zijn gewone stadsdelen in `STAD_24`. Wat bij een huis
   hoort heeft `huis` en `uit` (Amir rechts van de linkermuur, `vhZet`): kuipen, vaandel, droogrek, vlekken en waslijnen staan in `VERFHOF.straatStukken`
   (`vhStraatTeken`, na de kramen, voor Amir). Tot `VERFHOF.grens` ligt de gewone straat van de stad en vaagt die van de hof uit (`over`); een
@@ -49,7 +53,7 @@ het spel zelf niet), de functies beginnen met `vh`. Een level krijgt de hof met 
   hem dan daar en maak de webp opnieuw. `warmBouw` houdt het laadscherm dicht tot ze binnen zijn (Tom zag op 25-12-2026 een halve hof).
 - **De speer.** Hij valt nooit voorbij de rand (`vhSpeerRand`). In een trap staat hij steiler dan de helling (`vhSpeerHelling`), zodat de
   schacht boven de muur uitsteekt; hij schiet daar niet los en is geen opstapje.
-- **Afwijkingen van het normbeeld:** de lucht is de gewone blauwe dag van het spel (dieper van kleur), de verte schuift, de doeken bewegen en er is een
+- **Afwijkingen van het normbeeld:** de vloer van de hof, de brugrand, de zware pilaren en de plek van de putten (besluit van 26-12-2026); de lucht is de gewone blauwe dag van het spel (dieper van kleur), de verte schuift, de doeken bewegen en er is een
   rimpel op de verf. Er lopen mensen rond en er staat een wacht bij de poort; die staan niet op de norm.
 
 Dezelfde hof is ook het marktplein van The Ember Road (`GLOED_MARKT`, `verfhof.markt: true`, zie `notities/episodes.md`): met een vast licht
@@ -150,8 +154,11 @@ De tempeldeur, en in de kelder het valhek, de traliedeur en de zegelhoek (x 1,75
 
 - Straat: de gewone straat loopt gewoon door over de brug, geen eigen brugvloer. Diep genoeg voor alle animaties.
 - Brug: een gemetselde brug met lage kantelen en balkkoppen. De houten galerij past hier niet.
+- De hof heeft dezelfde grond als de straat, geen tegels (26-12-2026: "helemaal niet dezelfde grond stijl als we normaal hanteren").
+- De brug moet dik genoeg ogen voor wat erop staat: stenen rand met balkkoppen, en een zware pilaar recht onder elke poot van de toren
+  (26-12-2026: "nu lijkt het gebouw op een hele dunne vloer te staan"). De rand loopt in een lijn door, de pilaren steken er niet doorheen.
 - Pilaren: rond en van leem. Een houten kop werkt niet.
 - Gebouwen, bogen en muren hebben de leem van de bestaande huizen (`design/stad/gevel.png`). Grok maakt leem te glad; komt er
   een stuk bij, leg er dan de leem van het spel overheen.
-- Vijf putten op een rij: vier indigo, een oker. Rustig houden.
+- Vijf putten op een rij: vier indigo, een oker, met een paar vage verfvlekken eromheen. Rustig houden.
 - Nog open: welke tempeldeur, en wat hem opent.
