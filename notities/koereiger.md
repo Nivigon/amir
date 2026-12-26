@@ -44,6 +44,9 @@ Door Tom goedgekeurd in een montage (26-12-2026). Maten in px op 1920 x 1080.
 
 - **Schrik en afzet**: de tellen in de json. Schrikt hij tijdens het eten, speel dan eerst beeld 49, 51 en 53 van `eten`,
   elk 1/50 s, en dan `schrik`.
+  **Let op de voeten:** de beelden 49 tot 53 staan een hele `stap` verder in hun kader. Was hij nog niet aan het lopen (voor
+  beeld 17), teken ze dan met `stap` eraf; na beeld 37 niet; onderweg naar verhouding. `schrik` begint waar zijn voeten dan
+  staan. Anders verspringt hij 36 px.
 - **Vlucht**: 350 px/s opzij en 500 omhoog, erbij 350 en 550 px/s per seconde, vijf slagen per seconde. Uit de boom is hij
   na 0,8 s uit beeld, van de grond na 1,2 s. Sneller vond Tom te snel, trager te keurig.
 - **De tak veert mee**, alleen bij een vogel in een boom: hij zakt bij de afzet 8 px in, zwiept 4 px terug en is na ongeveer
