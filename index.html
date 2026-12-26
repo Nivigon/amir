@@ -29654,9 +29654,10 @@ function vsVaartStap(dt){
 // het vakje in de buffrij zolang Momentum klaarstaat, met de seconden erop. Loopt de snelle combo nog als de tijd om is, dan blijft het vakje zonder cijfer staan.
 // Vanuit loop en niet vanuit vsStap: na de dood, een reset of het menu moet het ook weg
 let vsVaartHudSleutel = '';
+function vsVaartSnel(){ return !!(vsKlap && vsKlap.vaart) || vsVaartCombo && vsKlok < vsTikT; }   // de snelle combo loopt, ook tussen de tik en de klap
+function vsVaartNu(){ return running && !dead && vsAan() && vsVaartAan() && (vsVaart > 0 || vsVaartSnel()); }   // voor het vakje en voor het woord boven zijn hoofd (vsStatus)
 function vsVaartHud(){
-  const snel = !!(vsKlap && vsKlap.vaart) || vsVaartCombo && vsKlok < vsTikT;   // ook tussen de tik en de klap
-  const aan = running && !dead && vsAan() && vsVaartAan() && (vsVaart > 0 || snel), s = Math.ceil(vsVaart), sl = aan ? 's' + s : '';
+  const aan = vsVaartNu(), s = Math.ceil(vsVaart), sl = aan ? 's' + s : '';
   if (sl === vsVaartHudSleutel) return;
   vsVaartHudSleutel = sl;
   if (aan) buffZet('vaart', { naam: 'Momentum', uitleg: 'Your next torch combo is ' + Math.round(VS.vaart.sneller * 100) + '% faster. Gone if you miss or get hit.', svg: BALK_SVG.stoot, kleur: [255, 138, 42], n: s || null }); else buffWeg('vaart');
@@ -31343,6 +31344,25 @@ function vsBalk(sx, topY, scale){
     if (v > 0.02){ ctx.fillStyle = een && vsVol ? '#ffe08a' : v > (een ? 0.999 : 0.98) ? '#ff9a2a' : '#a8602a'; ctx.fillRect(x, y, seg * v, h); }   // een halve slok is donker: daar kan hij nog niets mee
     if (vsVulT > 0){ ctx.fillStyle = 'rgba(255,244,200,' + Math.min(0.85, vsVulT * 1.7).toFixed(2) + ')'; ctx.fillRect(x, y, seg, h); }   // een slok uit de rol door vuur
   }
+}
+// het woord boven zijn balkjes, in de stijl van STUNNED (stunLabelTeken): SMALL FIRE of BIG FIRE zolang loslaten een kleine of een grote spuw geeft, en anders
+// MOMENTUM zolang dat klaarstaat, net als het vakje in de buffrij. Alleen boven je eigen vuurspuwer (keuze Tom, 26-12-2026)
+const VS_STATUS = { klein: 'SMALL FIRE', groot: 'BIG FIRE', vaart: 'MOMENTUM', maat: 0.075, los: 0.02, weg: 0.3 };   // maat en los (boven de balkjes): delen van Amirs hoogte; weg: zo veel seconden vervaagt MOMENTUM
+function vsStatus(){                               // [het woord, hoe zichtbaar], of null
+  if (!vsAan() || dead) return null;
+  const adem = vsAdemDeel();
+  if (adem && adem[0] >= 1 && vsHeeft(1)) return [adem[1] >= 1 ? VS_STATUS.groot : VS_STATUS.klein, 1];
+  return vsVaartNu() ? [VS_STATUS.vaart, vsVaartSnel() ? 1 : Math.min(1, vsVaart / VS_STATUS.weg)] : null;
+}
+function vsStatusTeken(sx, topY, scale){
+  const s = vsStatus(); if (!s || dazed || ontwTekst > 0 || reinaBangNu() || bomT >= 0) return;   // Dazed, Disarmed, Shaken en het bommetje staan op dezelfde plek en gaan voor
+  const ah = CHAR_H * scale, fs = Math.max(11, ah * VS_STATUS.maat);
+  const y = topY - ah * VS_STATUS.los - (amirHpBalkAan() ? ah * amirBalkLos() + hpBalkHoog(ah) : ah * 0.1 + Math.max(5, ah * VS_PUNT.hoog));   // boven zijn levens, of zonder levensbalk boven de vuurblokjes
+  ctx.save(); ctx.globalAlpha = s[1];
+  ctx.font = '900 ' + (fs * (1 + 0.04 * Math.sin(vsKlok * 11))).toFixed(1) + 'px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.lineJoin = 'round';
+  ctx.lineWidth = Math.max(2, fs * 0.24); ctx.strokeStyle = 'rgba(20,12,6,0.9)'; ctx.fillStyle = '#ffd84a';
+  ctx.strokeText(s[0], sx, y); ctx.fillText(s[0], sx, y);
+  ctx.restore();
 }
 // de kalebas aan zijn mond
 function vsHoofdTeken(x, voet, scale){
@@ -72917,9 +72937,11 @@ function schildHpBalk(sx, topY, s, scale){
 // Amir met de health-balk: hetzelfde balkje boven zijn hoofd als de vijanden, gevuld met de levens die
 // hij nog heeft (lives van levensStart, een half leven is een halve stap). Staat alleen in een level met
 // hpBalk (HP_BALK aan), naast de hartjes in de hoek.
+function amirHpBalkAan(){ return !((sandbox ? !ilvAan() : !HP_BALK) || dead || lives <= 0); }   // de sandbox heeft geen levens, behalve met de knop Ilúvatar
+function amirBalkLos(){ return !vsAan() ? 0.1 : vsPunten() ? 0.172 : 0.155; }   // zo veel van zijn hoogte boven zijn kruin; de vuurspuwer: plek voor zijn slokken eronder (vsBalk)
 function amirHpBalk(sx, topY, scale){
-  if ((sandbox ? !ilvAan() : !HP_BALK) || dead || lives <= 0) return;   // de sandbox heeft geen levens, behalve met de knop Ilúvatar
-  const ah = CHAR_H * scale, y0 = topY - hpBalkHoog(ah) - ah * (!vsAan() ? 0.1 : vsPunten() ? 0.172 : 0.155);   // de vuurspuwer: plek voor zijn slokken eronder (vsBalk)
+  if (!amirHpBalkAan()) return;
+  const ah = CHAR_H * scale, y0 = topY - hpBalkHoog(ah) - ah * amirBalkLos();
   spelerBalk(sx, y0, lives, levensStart(), scale); ilvTeken(sx, y0, scale);
 }
 // De levens van een speler (Amir zelf, en in Multiplayer de andere Amir): losse blokjes, een per leven, met een licht
@@ -92188,7 +92210,7 @@ function loop(now){
       ardhiHeelTeken(cx + (g.x - world), groundY - (g.h + CHAR_H) * scale, scale, groundY, cx, ardhiHeelAnder[k]);
     }
     wardkTeken(groundY, scale, cx);                // de krachten van het amulet, uit de borst van wie het draagt (WARDK)
-    if (!exeAmirWeg() && stadTrapAlfa() > 0.5) { amirHpBalk(pcx, pbox.t, scale); vsBalk(pcx, pbox.t, scale); }
+    if (!exeAmirWeg() && stadTrapAlfa() > 0.5) { amirHpBalk(pcx, pbox.t, scale); vsBalk(pcx, pbox.t, scale); vsStatusTeken(pcx, pbox.t, scale); }
     if (!exeAmirWeg()) bomAmirTeken(pcx, pbox.t, scale);   // Y: de Rosa Jihad Bomber 3 s boven zijn hoofd (BOMMER)
     if (!exeAmirWeg()){ dazedTeken(pcx, pbox.t, scale); reinaBangTeken(pcx, pbox.t, scale); ontwTekstTeken(pcx, pbox.t, scale); }
     if (pvp && pvp.coop && pvp.mij != null) reiAgStreepTeken(pvp.mij, pcx, pbox.t - CHAR_H * scale * 0.2, scale);   // Reinier koos mij net (REI.aggro)   // "Dazed" boven zijn hoofd (DAZED)   // Amir zijn levens boven zijn hoofd (met hpBalk), na de vijanden zodat niets eroverheen tekent

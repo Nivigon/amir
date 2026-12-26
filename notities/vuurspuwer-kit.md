@@ -282,6 +282,11 @@ blokjes zijn zolang iets hoger. Alleen in Mwenge 13 en bij Torch. Eerst was dit 
 - **Hij gaat niet vanzelf af** (Tom vroeg het, advies van Claude): loslaten spuwt, zodat je op een bout of een groepje kunt wachten, en vuur is te schaars om te
   verspillen. Alleen na de rol door vuur komt de grote spuw vanzelf, zoals in Mwenge 10; daar gloeien de blokjes niet.
 
+**Het woord boven zijn hoofd** (`VS_STATUS`, `vsStatus`, `vsStatusTeken`; keuze van Tom, 26-12-2026, uit drie voorstellen): in het geel, in de stijl van STUNNED, boven zijn
+levens (of zonder levensbalk boven de vuurblokjes). **SMALL FIRE** zodra loslaten de kleine spuw geeft, **BIG FIRE** bij de grote, en anders **MOMENTUM** zolang het vakje in de
+buffrij er staat (`vsVaartNu`, dus ook in Mwenge 12); in de laatste 0,3 s vervaagt het. Zonder vuurpunt staat er niets. Alleen boven je eigen vuurspuwer. Dazed, Disarmed,
+Shaken en het bommetje staan op dezelfde plek en gaan voor.
+
 **Het level** (`VUUR_13`, een eigen baan van 15500): na een korte aanloop vier gevechten die elk iets anders vragen: vier bandieten van voren; drie van voren met een
 kruisboog in je rug (`vanAchter` werkt nu ook voor de kruisboog); twee schilden met een bandiet; en alles samen van twee kanten.
 
