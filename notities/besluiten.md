@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 26-12-2026 | Stad 24 loopt links door in een kopie van de straat van The Dye Yard, met de savanne aan het eind en zonder vechten | Tom kan zo het hele plaatje doorlopen en goedkeuren voordat het live level verandert | notities/dye-court.md |
 | 26-12-2026 | The Dye Court is een veilige plek met iedereen op een eigen plek: Shani met een open winkeltje in de nis onder de verftoren, Duka achter de deur beneden in de hof, Kivuli en Jeradi (als ze er zijn) in de kelder, als het luik openstaat | Tom: de nis moet een begaanbare werkplaats lijken; het beeld van Shani's winkeltje komt uit het Claude-project, tot dan mag het tijdelijk | notities/dye-court.md |
 | 26-12-2026 | Een luifel die je kunt bespringen in The Dye Court: frontaal in de hof, zoals het doek van de kraam maar zonder kraam, met een kratje ervoor (uitwerking nog te bevestigen) | Tom: zo kun je vanuit het midden makkelijk weer omhoog, dat heeft ook functionele waarde | notities/dye-court.md |
 | 25-12-2026 | De Verfhof heet in het spel The Dye Court (vervangt Dyers' Court); de stad krijgt nog een eigen naam | Keuze van Tom | notities/dye-court.md |
