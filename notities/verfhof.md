@@ -150,6 +150,18 @@ anders steekt de voorste voet erover. Bovenaan sluit hij aan op de straat, onder
 
 De tempeldeur, en in de kelder het valhek, de traliedeur en de zegelhoek (x 1,75). Wat ze opent en wat erachter zit is nog aan Tom.
 
+## De sfeer van de hof (VHS)
+
+Sinds 26-12-2026, na "ik wil een 9 voor 1 van de categorieen" (gekozen: sfeer). Alles staat bij `VHS` in index.html:
+- Licht: `hof/licht_schaduw` (schaduw onder de brug, het hele vak), `hof/licht_zon` en `hof/licht_baan` (zon door de bogen, alleen links,
+  `zonVak`). Achter Amir op volle kracht (`vhSfeerAchter`), dun over hem heen (`vhSfeerVoor`), zodat hij in en uit het licht loopt.
+  Kracht per uitzicht: `schaduw` en `zon` (dag, avond, nacht). De verf in de putten is uit de schaduw gehouden, anders wordt hij zwart.
+- Vijf fakkels (`fakkels`): drie op de muur van de hof, twee kleine op de achtermuur van de tweede hof. 's Nachts geven de drie licht op Amir.
+- Damp boven de putten, twee druipende doeken boven put 3, stof in de zon.
+- In Soepel (`beeldSoepel`) vervalt de laag over Amir heen en is er half zoveel damp. De lichtplaten kosten het meeste tekenwerk.
+- Schuif je een boog, put of fakkel, draai dan `bron/scripts/sfeer/sfeer.py` opnieuw (naslag, paden aanpassen).
+- De dagplaat van `brug/achterhof` heeft geen schaduwstrook van de brug meer (`hofgrond2.py`): de zon staat achter de brug.
+
 ## Besluiten van Tom over het beeld
 
 - Straat: de gewone straat loopt gewoon door over de brug, geen eigen brugvloer. Diep genoeg voor alle animaties.
