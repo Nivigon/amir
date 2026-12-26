@@ -5,6 +5,8 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 26-12-2026 | The Ember Road en The Back Streets worden ook samen speelbaar in Co-op; The Ember Road is er als eerste, als vierde Co-op episode | Tom vroeg het, zoals bij The Clay City | notities/multiplayer.md |
+| 26-12-2026 | The Ember Road samen: door de poort van het marktplein pas als iedereen Ready is, de slangen om en om voor de Serpent Wards van het team, geen sluipaanval (level 7 wordt een gevecht) | Keuzes van Claude uit het plan, Tom kan ze omdraaien | notities/multiplayer.md |
 | 26-12-2026 | The Clay City is ook samen te spelen, als derde Co-op episode in de lobby; de host kiest de moeilijkheid voor iedereen. Vervangt "alleen solo" | Tom wil als designer mee kunnen lopen of helpen in de campaign. Geen sluipaanval samen en geen extra vijanden per speler: keuze van Claude, gelijk aan de andere Co-op episodes | notities/multiplayer.md |
 | 26-12-2026 | The Ember Road: een tweede episode in Campaign, tien pittige levels voor een speler, bij Play de keuze uit speer, stokken of vuurspuwer. Geen moeilijkheid en geen bazen; Reinier in level 5 en 10 | Op verzoek van de opdrachtgever; geen bazen en geen moeilijkheid zijn een keuze van Claude (regel 12) | notities/episodes.md |
 | 26-12-2026 | Na elk level van The Ember Road een marktplein in de stijl van The Dye Yard: kleiner dan de Water Court, met hoogte en meer deuren, en altijd Duka, Jeradi, Bibi Shani en Kivuli met hun spullen. Het is een kopie van de hof van Stad 24; Stad 24 zelf blijft zoals hij is. Na level 10 niet | Op verzoek van de opdrachtgever; welke hof, en geen plein na het slot, zijn een keuze van Claude | notities/episodes.md |

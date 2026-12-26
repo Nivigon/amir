@@ -1,66 +1,37 @@
 # Plan: The Ember Road en The Back Streets in Co-op
 
 Overdracht voor een nieuwe chat. **Tom vroeg (26-12-2026)** om ook deze twee episodes samen speelbaar te maken, zoals The Clay City,
-en om een chat die na een kort bericht meteen bouwt. Lees dit, bouw het deel dat Tom noemt, en vraag alleen iets als je echt vastloopt.
+en om een chat die na een kort bericht meteen bouwt. Lees dit, bouw het deel dat Tom noemt, en vraag alleen iets als je echt vastloopt. Deel 1 is klaar en staat hier niet meer; deel 2 is het volgende.
 
 De keuzes hieronder zijn voorstellen van Claude, waar Tom nog niets over zei. Bouw ermee, en noem ze in je eindbericht zodat hij ze
 kan omdraaien. Wat de code nu doet is gelezen, niet met twee spelers geprobeerd: controleer het onderweg.
 
-**Aanpak**: een episode per chat, eerst deel 1. Haal eerst de laatste `main` op. Niet twee chats tegelijk: ze raken dezelfde functies.
+**Aanpak**: een episode per chat. Haal eerst de laatste `main` op. Niet twee chats tegelijk: ze raken dezelfde functies.
 Een pull request openen en mergen doe je alleen als Tom dat vraagt.
 
 | deel | stand |
 | --- | --- |
 | The Clay City (`c`) | live, het voorbeeld |
-| 1. The Ember Road (`e`) | nog te bouwen |
+| 1. The Ember Road (`e`) | gebouwd (26-12-2026): `notities/multiplayer.md`, "The Ember Road samen" |
 | 2. The Back Streets (`w`) | nog te bouwen |
 
 ## Eerst lezen
 
 - `notities/multiplayer.md`, de kop "The Clay City samen": zo is het voorbeeld gebouwd.
-- Deel 1: `notities/episodes.md`, "Episode The Ember Road" en "Het marktplein". Deel 2: `notities/achterbuurten.md`.
+- Ook daar: "The Ember Road samen". Voor deel 2: `notities/achterbuurten.md`.
 - In de code: `kleiCoopLevel`, `mpKleiToon`, `mpStart`, `mpCoopStart`, `mpEpNieuw`, `mpEpVolgende`, `mpCoopRematchKijk`, `mpTerugStart`.
 
 ## Wat voor allebei geldt
 
-- **De lobby**: een groep in `MP_KAARTEN.ep` met id `e0` tot `e9` of `w0` tot `w6`. `MPC_EPS`, `mpEpReeks` en `mpEpKaartLevel` kennen de
-  letters al. De tekst op de knop Co-op Episode zegt "Three episodes": pas hem aan, ook in `TAAL_NL`, en de uitleg in `#mpep`.
+- **De lobby**: een groep in `MP_KAARTEN.ep` met id `w0` tot `w6`. `MPC_EPS`, `mpEpReeks` en `mpEpKaartLevel` kennen de
+  letters al. De tekst op de knop Co-op Episode zegt "Four episodes": pas hem aan, ook in `TAAL_NL`, en de uitleg in `#mpep`.
 - **`pvp.gloed` en `pvp.wijk` staan alleen aan bij solo** (`kleiCoopStart`), en `mpZonderLobby` hangt eraan: Escape gaat dan naar de
   kaartjes in plaats van de lobby. Zet ze uit de lobby dus niet zomaar aan; kijk naar de reeks met `mpEpReeks(pvp.regels.kaart)`.
 - **De host beslist** en stuurt; alles wat uit een knikkerzak of `localStorage` komt is anders per speler en moet over de lijn.
-- **Geen sluipaanval met een teamgenoot** (`sneak` uit, en de tip erover weg), zoals `kleiCoopLevel`. Solo verandert er niets.
+- **Geen sluipaanval met een teamgenoot** (`coopZonderSluip`). Solo verandert er niets.
 - **Rejoin**: het bericht `herin` stuurt de regels en het level `i`. Alles wat je toevoegt aan de stand moet daar ook in.
 - **Play Points**: `tlogCoopEind` logt `epAlles` bij iedere speler. Een tester krijgt ze ook met de designer erbij; de designer verdient niets.
 - Het aantal vijanden schaalt niet met het aantal spelers, net als bij de andere episodes.
-
-## Deel 1: The Ember Road
-
-Speer, stokken en vuurspuwer kiest ieder in de lobby, zoals bij de andere episodes (`mpVuurMag`). Geen moeilijkheid.
-
-1. **Naar het marktplein.** `mpEpVolgende` start het plein alleen bij de host, zonder bericht. Stuur `epnaar` met `markt: 1` en geef dat bij
-   de ontvangst door aan `mpCoopStart(m.i, markt)`. Zet `markt` ook in `herin`, en laat `mpTerugStart` het doorgeven.
-2. **De poort** (`marktPoortE`) roept nu direct `mpEpVolgende` aan, ook bij een gast. Keuze: **iedereen moet klaar zijn**. E bij de poort
-   zet jou op Ready en nog een keer E haalt het weer weg; de host gaat verder als alle spelers klaar zijn. Gebruik het bestaande
-   `C.wkKlaar` met het bericht `wkklaar`. Let op: de ontvanger roept `mpcWinkelKlaar` aan, en die hoort bij de winkel van Survival, dus
-   maak daar een tak voor het plein. Toon wie er nog mist. Gaat een speler weg, dan telt hij niet meer mee.
-3. **Kivuli** (`marktBegin`) trekt zijn waar met `kivBesluit(true)` op elk scherm apart. De host moet trekken en het sturen, zoals
-   `mpEpKivStart` met `kivep` doet, en wie later geladen is krijgt het nog een keer (zie waar `pvp.coop.kivEp` opnieuw wordt gestuurd). Wat
-   iemand koopt is weg voor het hele team (`kivweg`); hij heeft al minstens zoveel dingen als er spelers zijn.
-4. **Jeradi en Bibi Shani** hebben al berichten (`jer`, `shani`, `shaniweg`, `shanivoorraad`), maar niet voor deze plekken beproefd. De waar van
-   Jeradi op het plein (`MARKT.jer.waar`, een per bezoek) is per speler: laat dat zo.
-5. **De slangen** (`marktSlangen`) worden de soort van je eigen Serpent Ward, en dat is per scherm anders. Keuze: de host verdeelt de
-   slangen om en om over de Wards van het team die nog niet vol zijn. `C.lrolHeb` weet van een gast alleen of hij een Ward heeft, dus de soort
-   moet mee in `tasHeb` of een eigen bericht. Is een Ward nog niet bekend bij de start van het level, dan tellen de bekende.
-6. **Tassen en amuletten** (`mpEpDrops`): hooguit een tas en een amulet per level voor het team, bij de host, met `tasNodig`. Laat dat zo
-   en controleer dat een gast kan oprapen wat er valt.
-7. **De tas gaat mee**: `C.ep.tas0` (`isl`, `slot`, `imm`) is per speler. Controleer bij de gast: van level naar plein, van plein naar level,
-   en na game over (dan begint het level opnieuw, niet het plein).
-8. **Level 7** is een sluiplevel. Samen is de sluipaanval uit, dus het wordt een gevecht in een volle straat. Speelt dat slecht, meld het Tom.
-
-**Klaar als**, met een host en een gast: alle tien de levels laden en alle spawns komen; elk plein laadt bij allebei; de poort wacht op
-iedereen; beiden kunnen bij alle vier de handelaren kopen en houden het in het volgende level; Kivuli heeft op beide schermen hetzelfde;
-Rejoin werkt in een level en op het plein; na level 10 komt Episode complete, `epAlles` een keer, en de lobby. Doe ook een run met een
-vuurspuwer. Solo blijft werken: `node tools/test.js gloed`.
 
 ## Deel 2: The Back Streets
 
@@ -94,7 +65,7 @@ na een checkpoint. Solo blijft werken: `node tools/wijk_test.js`, ook per straat
 
 ## Testen
 
-- Voorbeeld: `kleiProef` in `tools/mptest.js` en het onderwerp `klei` in `tools/test.js`. Maak zo ook `--gloed` en `--wijk`, met `--levels a-b`
+- Voorbeeld: `kleiProef` in `tools/mptest.js` en het onderwerp `klei` in `tools/test.js`. `gloedProef` (`--gloed`) is het tweede voorbeeld. Maak zo ook `--wijk`, met `--levels a-b`
   en `--rejoin`, en een rij in `tools/test.js`.
 - Per level een run van ongeveer een minuut. Hooguit twee `mptest`-runs naast elkaar: met meer raakt het geheugen vol en falen er
   tests door drukte. Een run die dan faalt draai je eerst alleen opnieuw.

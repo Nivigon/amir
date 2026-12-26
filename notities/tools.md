@@ -170,6 +170,8 @@ meet elke stap of de ketting vastzit en niet uitrekt en of niemand verspringt of
 
 ## The Ember Road: tools/gloed_test.js
 
+Samen, met een host en een gast: `node tools/mptest.js --gloed --spelers 2` (zie "The Ember Road samen" in `notities/multiplayer.md`).
+
 `node tools/gloed_test.js` (een paar minuten; `menu`, `levels`, `markt` of `mee` voor een deel, met een map erachter voor schermbeelden): de keuze uit drie
 wapens, elke hinderlaag van elk level, het marktplein met alle vier de handelaars voor elk wapen, en of alles meegaat naar het volgende level.
 

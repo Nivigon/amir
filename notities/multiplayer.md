@@ -1243,6 +1243,32 @@ van Co-op Episode, id 'c0' tot 'c6'. Het is dezelfde reeks `c` als alleen (`noti
 - **Testen:** `node tools/mptest.js --klei --spelers 2 --levels 3-3` (een of meer levels, `--rejoin` voor de gast die ververst, met `--zwaar easy`, `normal` of `hard`). Per level een run
   van een minuut; hooguit twee naast elkaar, anders is het geheugen vol.
 
+## The Ember Road samen (gebouwd, 26-12-2026)
+
+`coopZonderSluip`, `marktKlaar`, `marktHostKlaar`, `marktBanner`, `marktStap`, `marktKiv`, `marktSlangKeus`, `marktSlangen`, `pvp.slangen`, `vhNetMaat`
+
+Op verzoek van Tom: de vierde groep in de lijst Map van Co-op Episode, id 'e0' tot 'e9'. Dezelfde reeks `e` als alleen (`notities/episodes.md`),
+zonder moeilijkheid; de levels zijn niet veranderd. Wat samen anders is:
+
+- **Geen sluipaanval** (`coopZonderSluip`, ook voor The Clay City), dus level 7 is een gevecht in een volle straat; de tip erover komt niet.
+- **Naar het plein en verder.** De host stuurt `epnaar`, met `markt: 1` voor het marktplein na level `i`.
+- **De poort is Ready** (`marktPoortE`, `marktKlaar`): E is Ready, nog een keer E weer niet. Het gebruikt `C.wkKlaar` en het bericht `wkklaar` van de
+  winkel van Survival; `mpcWinkelKlaar` heeft een tak voor het plein. De host gaat door als iedereen klaar is (`marktHostKlaar`), zonder aftellen. De banner
+  (`marktBanner`) en de kaartjes (`wkTeamToon`) zeggen wie er mist. Wie weggaat telt niet meer mee; wie terugkomt is nog niet Ready. Begin je na Ready
+  nog aan het ritueel van Shani of aan Duka en Kovu, dan ben je vanzelf weer niet Ready (`marktStap`), anders brak het vertrek het af.
+  Is er nog maar een speler over, dan vraagt de poort het zoals alleen.
+- **Kivuli**: de host trekt zijn waar bij het laden (`mpEpKivStart`, `kivep`); elk scherm zet hem neer zodra het plein staat en het bericht er is
+  (`marktKiv`). Wat iemand koopt is weg voor iedereen (`kivweg`), ook voor wie later terugkomt. Ook als Kivuli of Jeradi in de lobby voor Survival uit
+  staat, is hij hier.
+- **Jeradi** heeft zijn zakken slangen per speler, een van elk per bezoek (`MARKT.jer.waar`).
+- **De plekken in de hof** gaan in Amir over de lijn (`vhNetMaat`, `vhNetStand`, `jerZend`): een Amir is op elk venster anders lang.
+- **De slangen voor de Wards**: `marktSlangKeus` bij de host, met een plek per speler wiens Serpent Ward nog drinkt (van een gast via `tasHeb`, veld `sl`), om en
+  om over de slangen van het level. De lijst gaat als `sl` mee in `epnaar`, `cnieuw` en `herin`, want iedereen bouwt hetzelfde level. Na game over dezelfde lijst.
+- **Rejoin** (`herin`): ook `markt`, `sl`, wie Ready is (`kl`) en de voorraad van Shani (`sv`). De bewaarde stand heeft nu ook het derde itemvak en het
+  tegengif van Shani. Op het plein kom je bij de ingang terug, niet naast een teamgenoot (die kan in een kamer staan).
+- **Testen:** `node tools/mptest.js --gloed --spelers 2 --levels 3-3` (een level met zijn hinderlagen en het plein erna), `--deel markt` (kopen bij alle vier, de
+  poort, game over, de slangen, een tas oprapen), `--rejoin` (op het plein en in het level). De gast speelt in een kleiner venster. Alles: `node tools/test.js gloed`.
+
 ## De hinderlaag en het leiband (gebouwd, 20-11-2026)
 
 `MPC_HL`, `hinderlagen`, `hinderReset`, `hinderStart`, `hinderStap`, `hinderShot`, `hinderHostStap`, `hinderAllenBij`,

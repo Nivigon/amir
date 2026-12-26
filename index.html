@@ -2466,14 +2466,14 @@
         <p id="mpspelers"></p>
         <div class="row mpmodi">
           <button class="mpmodus" data-modus="coop">Co-op Survival<small>Together against rounds of enemies</small></button>
-          <button class="mpmodus" data-modus="ep">Co-op Episode<small>Three episodes, finish them together</small></button>
+          <button class="mpmodus" data-modus="ep">Co-op Episode<small>Four episodes, finish them together</small></button>
           <button class="mpmodus" data-modus="duel">Duel<small>One against one</small></button>
         </div>
         <label class="mprij">Map <select id="mpkaart"></select></label>
         <label class="mprij" id="mpbeginrij">Beginner mode: everyone starts with the Gris-gris at rank 2 <input type="checkbox" id="mpbeginner"></label>
         <div id="mpduel" class="mpregels"></div>
         <div id="mpcoop" class="mpregels"></div>
-        <div id="mpep" class="mpregels"><div id="mpkleizwaar" class="mppresets"></div><p class="mpuitleg">Three episodes: The Long Grass (three savanna levels), The Smugglers' Cellar (seven levels with ambushes, from the savanna into the city and down the cellar) and The Clay City (from Campaign, seven city streets with gold and shops; the host picks the difficulty). A level only ends when the whole team is at the end. Whoever falls gets a REVIVE barrel next to the nearest teammate. Map: the episode and the level you start at.</p></div>
+        <div id="mpep" class="mpregels"><div id="mpkleizwaar" class="mppresets"></div><p class="mpuitleg">Four episodes: The Long Grass (three savanna levels), The Smugglers' Cellar (seven levels with ambushes, from the savanna into the city and down the cellar), The Clay City (from Campaign, seven city streets with gold and shops; the host picks the difficulty) and The Ember Road (from Campaign, ten hard levels with a market after each one; you move on when everyone is Ready at the gate). A level only ends when the whole team is at the end. Whoever falls gets a REVIVE barrel next to the nearest teammate. Map: the episode and the level you start at.</p></div>
         <div class="row">
           <button id="mpready" class="bigbtn">Ready<small>The host starts when you are ready</small></button>
           <button id="mpstart" class="bigbtn prim">Start<small id="mpstartuitleg"></small></button>
@@ -4645,7 +4645,7 @@ const TAAL_NL = {
   'Two or three players, each on their own device. One of you hosts and gets a code, the others type it in. In the lobby the host picks Co-op Survival (two or three players) or Duel (two players).':
     'Twee of drie spelers, elk op een eigen apparaat. Een van jullie opent het spel en krijgt een code, de anderen typen die in. In de lobby kiest de host Co-op Survival (twee of drie spelers) of Duel (twee spelers).',
   'Host a game': 'Spel openen', 'You get a code to pass on': 'Je krijgt een code om door te geven', 'Join': 'Meedoen', 'Type the code of the host': 'Typ de code van de host',
-  'High scores': 'Highscores', 'Together against rounds of enemies': 'Samen tegen rondes vijanden', 'Three episodes, finish them together': 'Drie episodes, speel ze samen uit',
+  'High scores': 'Highscores', 'Together against rounds of enemies': 'Samen tegen rondes vijanden', 'Four episodes, finish them together': 'Vier episodes, speel ze samen uit',
   'One against one': 'Een tegen een', 'Map': 'Map', 'Beginner mode: everyone starts with the Gris-gris at rank 2': 'Beginnersmodus: iedereen begint met de Gris-gris op rang 2',
   'Ready': 'Klaar', 'Ready!': 'Klaar!', 'Not ready': 'Niet klaar', 'The host starts when you are ready': 'De host start als je klaar bent', 'Leave the lobby': 'Lobby verlaten',
   'Previous title': 'Vorige titel', 'Next title': 'Volgende titel', 'Buy in shop': 'Koop in de winkel', 'Type or roll a name': 'Typ of dobbel een naam', 'Random warrior name': 'Willekeurige krijgersnaam',
@@ -12791,7 +12791,7 @@ const GLOED_7 = {
   hppotions: [ {x: -2750, y: null}, {x: -4750, y: null}, {x: -6800, y: null} ],
   cliffs: [ {x: -10000} ],
   ends: [ {x: -9400} ],
-  tips: [ {x: -60, t: 'A whole street of guards, most of them with their backs to you. Crouch, creep up and strike: one blow is enough'} ]
+  tips: [ {x: -60, sluip: true, t: 'A whole street of guards, most of them with their backs to you. Crouch, creep up and strike: one blow is enough'} ]
 };
 // Ember Road 8: The Rooftop Pack. Maanlicht: chasers die van de galerijen springen, de roedel op straat, en altijd iemand achter je.
 const GLOED_8 = {
@@ -53157,7 +53157,7 @@ function kivZak(naam, lijst){
 // ep: de winkel van een level met winkel.kivuli (een Co-op episode): hij komt daar altijd, alleen de versie, Duka erna
 // en zijn voorraad wisselen (zie "Kivuli in een level")
 function kivBesluit(ep, tempel){
-  const C = pvp.coop, R = pvp.regels.coop, keus = R.kivuli == null ? 4 : R.kivuli;
+  const C = pvp.coop, R = pvp.regels.coop, keus = marktNu() || R.kivuli == null ? 4 : R.kivuli;   // het marktplein: altijd, ook als hij in de lobby voor Survival uit staat
   if (!keus || (C.ep && !ep)) return null;
   if (!ep && !tempel && kivTempelKaart()) return null;   // The Raid: hij komt niet in de winkel maar bij de tempel (kivTempelRonde)
   // hoe vaak (kivVaak): 0 een op de vier winkelbezoeken uit een knikkerzak (een verse zak per potje, in C),
@@ -53208,7 +53208,7 @@ function kivLach(zak, raak, n){
 // bij het binnengaan van de winkel (mpcWinkelIn): kv van de host, of null
 function kivStart(kv){
   for (const k in kiv) delete kiv[k];
-  islotKivKoop = false;                            // een nieuw bezoek: weer een ding van hem (ISLOT)
+  islotKivKoop = !!(kv && kv.had && pvp && kv.had[pvp.mij]);   // een nieuw bezoek: weer een ding van hem (ISLOT); na een Rejoin niet als je al kocht
   kiv.aan = false; kivKlokToon();
   Object.assign(kivSfeer, { donker: 0, licht: 0, vf: 'uit', vt: 0, lift: 0, plek: null, nu: 0 });   // elke winkel opnieuw: de sfeer begint uit
   if (!kv) return;
@@ -57445,7 +57445,7 @@ function jerKaart(){
   return null;
 }
 function jerPad(plek){ return plek === 'wijk' ? WIJK_LEVELS[wijkS.i].jeradi : JER[plek].pad; }
-function jerUit(){ return !!(pvp && pvp.regels && pvp.regels.coop && pvp.regels.coop.jerVaak === 3); }
+function jerUit(){ return !marktNu() && !!(pvp && pvp.regels && pvp.regels.coop && pvp.regels.coop.jerVaak === 3); }
 // verkoopt hij hier het gif? Dan heeft Duka het niet, ook niet bij een bezoek zonder hem (wkkZichtbaar); staat hij in de lobby uit, dan Duka weer wel
 function jerGifHier(){ return !!jerKaart() && !jerUit(); }
 // de host, een keer per winkelbezoek: komt hij? Vanaf het bezoek uit de lobby (jerVanaf), uit een zak per potje
@@ -57518,11 +57518,13 @@ function jerZetNu(plek, x, flip){
 function jerZend(pos){
   if (typeof pvp === 'undefined' || !pvp || !pvp.coop || !pvp.host || pvp.solo || jer.plek === 'sb') return;
   if (!pos) jer.n++;
-  pvpZend({ t: 'jer', p: jer.plek || 0, n: jer.n, x: Math.round(jer.x), f: jer.flip ? 1 : 0, w: jer.wacht != null ? 'loop' : jer.wil, wf: jer.wilFlip == null ? null : jer.wilFlip ? 1 : 0,
-            d: jer.loop ? Math.round(jer.loop.doel) : jer.wacht, g: jer.weg ? [jer.weg.vlug ? 1 : 0, jer.weg.dir] : null });
+  const uit = x => jer.plek === 'vh' ? vhNetUit(x) : Math.round(x);   // op het marktplein is een Amir op elk scherm anders lang (VERFHOF)
+  pvpZend({ t: 'jer', p: jer.plek || 0, n: jer.n, x: uit(jer.x), f: jer.flip ? 1 : 0, w: jer.wacht != null ? 'loop' : jer.wil, wf: jer.wilFlip == null ? null : jer.wilFlip ? 1 : 0,
+            d: jer.loop ? uit(jer.loop.doel) : jer.wacht != null ? uit(jer.wacht) : null, g: jer.weg ? [jer.weg.vlug ? 1 : 0, jer.weg.dir] : null });
 }
 function jerNetIn(m){
   if (m.p === 'dc') m.x = vhkX(VKELDER.volk.jeradi.x);   // zijn plek in de kelder is op elk scherm anders
+  if (m.p === 'vh'){ if (!vhAan()) return; m.x = vhNetIn(m.x); m.d = vhNetIn(m.d); }
   if (!m.p){ if (jer.plek && !jer.weg) jer.weg = { vlug: true, t: 0, dir: 1 }; jer.n = m.n; return; }
   const nieuw = jer.plek !== m.p || (jer.weg && !m.g);
   if (nieuw){ if (m.g && m.g[0]) return; jerZetNu(m.p, m.x, !!m.f); }
@@ -59876,10 +59878,10 @@ function tasTrek(naam, bron){
 // bij een gast, elke frame van Co-op: meld de host mijn grootste tas (a), bij een verandering en elke paar seconden opnieuw
 function tasHebStap(rdt){
   const C = pvp.coop; if (pvp.host) return;
-  const a = tasHoogste(), w = lrolHeb('ward') ? 1 : 0, b = lrolHeb('bijl') ? 1 : 0, s = [a, w, b].join();   // w en b: heb ik al een amulet, Veteran's Axe of Kovu (LROL)
+  const a = tasHoogste(), w = lrolHeb('ward') ? 1 : 0, b = lrolHeb('bijl') ? 1 : 0, sl = mpEpMarkt() && marktSlangMijn() || undefined, s = [a, w, b, sl].join();   // w en b: heb ik al een amulet, Veteran's Axe of Kovu (LROL); sl: de slang die mijn Ward nog drinkt (marktSlangKeus)
   C.tasHebT = (C.tasHebT || 0) - rdt;
   if (s === C.tasHebZond && C.tasHebT > 0) return;
-  C.tasHebZond = s; C.tasHebT = TASDROP.meld; pvpZendAan(0, { t: 'tasHeb', a, w, b });
+  C.tasHebZond = s; C.tasHebT = TASDROP.meld; pvpZendAan(0, { t: 'tasHeb', a, w, b, sl });
 }
 function tasHoogste(){ return Math.max(tasNiveau(), ...TASVOND.filter(n => buitHeb(TASSEN[n].ding))); }   // mijn grootste tas: gedragen, of gevonden in de tas
 function tasKanVinden(n){ return tasHoogste() < n; }
@@ -62334,11 +62336,12 @@ function vhOpenZet(open){
 // staat x in het deel van de hof (rechts van de grens, of in de kelder) en niet op de straat met de huizen of in een kamer?
 function vhHofBij(x){ return vhAan() && (vhkNu(x) || (vhA(x) > VERFHOF.grens && vhA(x) < 40)); }
 // een plek over de lijn: op elk scherm is een Amir anders lang, dus in de hof gaat er een plek in Amir (keer duizend) mee
-function vhNetUit(x){ return x == null ? null : level && level.verfhof && level.verfhof.wand ? Math.round(vhA(x) * 1000) : Math.round(x); }
-function vhNetIn(x){ return x == null ? null : level && level.verfhof && level.verfhof.wand ? vhX(x / 1000) : x; }
+function vhNetMaat(){ return !!(level && level.verfhof && (level.verfhof.wand || level.verfhof.markt)); }
+function vhNetUit(x){ return x == null ? null : vhNetMaat() ? Math.round(vhA(x) * 1000) : Math.round(x); }
+function vhNetIn(x){ return x == null ? null : vhNetMaat() ? vhX(x / 1000) : x; }
 // de stand van een speler ('s'): zolang de hof open is gaat zijn plek op straat, in de hof en in de kelder in Amir mee
 function vhNetStand(x){
-  if (!vhAan() || !level.verfhof.open) return null;
+  if (!vhAan() || !(level.verfhof.open || level.verfhof.markt)) return null;
   return vhkNu(x) ? { vk: +vhkA(x).toFixed(3) } : x > -15000 ? { va: +vhA(x).toFixed(3) } : null;
 }
 function vhNetStandIn(m){
@@ -62442,7 +62445,7 @@ function vhStap(dt){
   const wand = !!level.verfhof.wand;
   if (wand && vhStartLv !== level && running && !laadWacht){ vhStartLv = level; vhSc = sc; vhXOud = level.verfhof.x; }   // Co-op en het Duel zetten Amir zelf neer
   if (vhStartLv !== level && running && !laadWacht){
-    vhkBegin(); vhStartLv = level; world = vhX(V.start, sc); ph = vhStraatH(); pvh = 0; onGround = true; camFloor = ph; vhSc = sc; camVast = true; camEase = null; vhCamZet = true;
+    vhkBegin(); vhStartLv = level; world = vhX(V.start - (marktNu() ? MARKT.naast * pvp.mij : 0), sc); ph = vhStraatH(); pvh = 0; onGround = true; camFloor = ph; vhSc = sc; camVast = true; camEase = null; vhCamZet = true;
   }
   if (vhSc && vhSc !== sc){                          // het venster kreeg een andere maat: dezelfde plek in de hof
     const om = x => vhX((x - (wand ? vhXOud : level.verfhof.x)) / (CHAR_H * vhSc) + VERFHOF.breed / 2, sc);
@@ -96459,7 +96462,10 @@ function kleiZwaar(def, zwaar = duoKeuze.zwaar){
 // een level van reeks 'c' in Co-op. Alleen zoals altijd (pvp.klei). Uit de lobby: de moeilijkheid van de host, en met een
 // teamgenoot geen sluipaanval (de regie zet het beeld stil, zoals bij de andere Co-op episodes) en dus ook geen tip erover
 function kleiCoopLevel(def){
-  const lv = kleiZwaar(def, pvp.klei ? undefined : pvp.regels.zwaar);
+  return coopZonderSluip(kleiZwaar(def, pvp.klei ? undefined : pvp.regels.zwaar));
+}
+// een level van een campaign-episode met teamgenoten (lv is al een kopie): geen sluipaanval, en geen tip erover. Alleen verandert er niets
+function coopZonderSluip(lv){
   if (!pvp.solo){ lv.sneak = false; lv.tips = (lv.tips || []).filter(t => !t.sluip); }
   return lv;
 }
@@ -108342,7 +108348,18 @@ const MP_KAARTEN = { duel: [{ id: 'dye', naam: 'Kofara, the Dye City' }], coop: 
                           { id: 'c3', naam: "4. The Narrow Lanes", groep: 'The Clay City (7 levels)' },
                           { id: 'c4', naam: "5. The Night Watch", groep: 'The Clay City (7 levels)' },
                           { id: 'c5', naam: "6. The Old Wall", groep: 'The Clay City (7 levels)' },
-                          { id: 'c6', naam: "7. The Chief's Street", groep: 'The Clay City (7 levels)' }] };
+                          { id: 'c6', naam: "7. The Chief's Street", groep: 'The Clay City (7 levels)' },
+                          // The Ember Road samen (GLOED): na elk level het marktplein (MARKT)
+                          { id: 'e0', naam: '1. The Burnt Trail', groep: 'The Ember Road (10 levels)' },
+                          { id: 'e1', naam: '2. The Broken Gate', groep: 'The Ember Road (10 levels)' },
+                          { id: 'e2', naam: '3. The Dust Quarter', groep: 'The Ember Road (10 levels)' },
+                          { id: 'e3', naam: '4. The Burning Bridge', groep: 'The Ember Road (10 levels)' },
+                          { id: 'e4', naam: '5. The Dead Gatehouse', groep: 'The Ember Road (10 levels)' },
+                          { id: 'e5', naam: '6. The Low Walls', groep: 'The Ember Road (10 levels)' },
+                          { id: 'e6', naam: '7. The Silent Watch', groep: 'The Ember Road (10 levels)' },
+                          { id: 'e7', naam: '8. The Rooftop Pack', groep: 'The Ember Road (10 levels)' },
+                          { id: 'e8', naam: '9. The Cage Market', groep: 'The Ember Road (10 levels)' },
+                          { id: 'e9', naam: '10. The Ember Court', groep: 'The Ember Road (10 levels)' }] };
 // de vijanden die de host in Co-op Survival kan kiezen; met twee namen in var is er een makkelijke en een moeilijke versie
 const MP_SOORTEN = [
   { k: 'slang',     naam: 'Snakes',          var: ['sand snake', 'black, knock and phosphor'] },
@@ -109989,6 +110006,7 @@ function mpSpelerWeg(p, naam){
   if (!pvp.host){ delete pvp.anders[p]; delete pvp.nets[p]; pvp.spelers = pvp.spelers.filter(q => q !== p); pvp.broek[p] = null; pvp.naam[p] = null; }
   if (pvp.fase === 'lobby'){ mpLobbyToon(); mpBroekToon(); return; }
   if (!pvp.coop){ pvpWeg(naam + ' left.'); return; }
+  if (marktNu()){ delete pvp.coop.wkKlaar[p]; marktBanner(); }   // het marktplein: hij telt niet meer mee (MARKT)
   flashHint(naam + ' left the game' + (pvp.host && pvpHostCode ? '. They can rejoin with code ' + pvpHostCode : ''), 5000);
   if (pvp.host) mpcSpelersKijk();                   // Ready in de winkel, R na game over: wie er nog is telt
 }
@@ -110022,7 +110040,7 @@ function mpTerugBewaar(rdt){
   C.terugT = (C.terugT || 0) - rdt; if (C.terugT > 0) return;
   C.terugT = MP_TERUG.bewaar;
   const st = { goud: C.goud, koop: C.koop, lives, dood: dead ? 1 : 0, levens: pvp.levens, kal: hppotionCarry, gif: gifCarry, zh: zhCarry, bn: bnCarry, ilv: ilv || undefined, kalf: [kal.n, kal.d, kal.w],
-               tas: islotTas, tasV: 2, slot: islot, rugMax: RUG_MAX, rug: rugSperen, blauw: speerBlauw, hand: spearFound ? 1 : 0, ligt: mpTerugLigt() };
+               tas: islotTas, tasV: 2, slot: islot, imm: shaniImm, rugMax: RUG_MAX, rug: rugSperen, blauw: speerBlauw, hand: spearFound ? 1 : 0, ligt: mpTerugLigt() };
   try { localStorage.setItem(MP_TERUG.sleutel, JSON.stringify({ code: pvp.terugCode, tok: pvp.terugTok, run: pvp.run || null, tijd: Date.now(), st })); } catch (e){}
 }
 // mijn speren die in de wereld liggen: de losse speren, en de speer uit mijn hand als die geworpen is (in de grond, in de
@@ -110080,11 +110098,14 @@ function mpTerugAan(conn, tok){
   for (const q of pvp.spelers) if (q !== p && pvp.titel[q]) pvpStuur(pe, { t: 'titel', n: pvp.titel[q], p: q });
   for (const q of pvp.spelers) if (q !== p && bomLijst()[q]) pvpStuur(pe, { t: 'bom', aan: 1, p: q });
   for (const q of pvpGasten()) if (q !== p) pvpStuur(pvp.peers[q], { t: 'terugIn', wie: p, spelers: pvp.spelers, broek: oud.broek, wapen: oud.wapen, vu: oud.vu ? 1 : undefined, naam: oud.naam, titel: oud.titel || '', p: 0 });
-  const C = pvp.coop;
+  const C = pvp.coop, mk = marktNu();
+  if (mk) delete C.wkKlaar[p];                        // op het marktplein is hij weer niet Ready
   pvpStuur(pe, { t: 'herin', p: 0, regels: pvp.regels, spelers: pvp.spelers, run: pvp.run || null, i: C.ep ? C.ep.i : undefined,
                  w: pvp.wapen[p] || null, vu: oud.vu ? 1 : undefined, br: pvp.broek[p] || null,   // zijn wapen en outfit uit de lobby: zonder speelde een stokspeler na een refresh met de speer
                  r: C.ronde, s: C.score, k: C.kills, f: C.fase, v: mpcVersieNu, ws: mpcWachtWakker ? 1 : 0, kvEp: C.kivEp || null, pat: C.patTot ? [C.patVan, C.patTot] : null,
-                 wk: C.inWinkel ? { g: !!C.winkelGeheim, kv: C.winkelKiv || null } : null });
+                 wk: C.inWinkel && !mk ? { g: !!C.winkelGeheim, kv: C.winkelKiv || null } : null,
+                 markt: mk ? 1 : undefined, sl: pvp.slangen || undefined, kl: mk ? C.wkKlaar : undefined, sv: mk ? [shaniWaar.voorraad, shaniWaar.kort] : undefined });   // het marktplein: wie Ready is en wat Shani heeft
+  if (mk) marktBanner();
   flashHint((mpSpelerNoem(p) || 'Your teammate') + ' is back', 3000);
   mpcSpelersKijk();
   return true;
@@ -110097,6 +110118,7 @@ function mpTerugIn(m){
   if (m.wapen) mpWapenAnder(m.wie, m.wapen, m.vu);
   if (m.naam) mpNaamAnder(m.wie, m.naam);
   mpTitelAnder(m.wie, m.titel);
+  if (marktNu()){ delete pvp.coop.wkKlaar[m.wie]; marktBanner(); }
   if (pvp.coop) flashHint((mpSpelerNoem(m.wie) || 'Your teammate') + ' is back', 3000);
 }
 // de gast die terugkomt: het potje laden zoals het nu staat; de spullen pas als het geladen is (mpTerugNaLos)
@@ -110110,13 +110132,15 @@ function mpTerugStart(m){
   if (typeof m.br === 'string' && mpBroekLijst().some(b => b.id === m.br)) pvp.broek[pvp.mij] = m.br;
   mpLobbyDicht();
   pvp.fase = 'coop';
-  mpCoopStart(m.i);
+  pvp.slangen = m.sl;
+  mpCoopStart(m.i, !!m.markt);
   const C = pvp.coop;
   C.ronde = m.r | 0; C.score = m.s | 0; C.kills = m.k | 0; if (m.f && m.f !== 'uit') C.fase = m.f;
   if (C.ep){ C.ep.s0 = C.score; C.ep.k0 = C.kills; }
   if (!C.ep && m.v && m.v !== mpcVersieNu) mpcVersieZet(m.v);
   mpcWachtWakker = !!m.ws;
-  if (m.kvEp) C.kivEp = m.kvEp;
+  if (m.kvEp) C.kivEp = { i: m.kvEp.i, kv: m.kvEp.kv };   // zonder gestart: bij de host kan hij al begonnen zijn, bij mij nog niet
+  if (m.markt){ C.wkKlaar = Object.assign({}, m.kl); if (Array.isArray(m.sv)) shaniVoorraadVan(m.sv[0], m.sv[1]); }
   if (Array.isArray(m.pat)){ C.patVan = m.pat[0] | 0; C.patTot = m.pat[1] | 0; }   // de ingehuurde patrouilles (PATROUILLE)
   if (m.wk){ C.winkelGeheim = !!m.wk.g; C.winkelKiv = m.wk.kv || null; C.winkelStraks = true; }   // de anderen zijn in de winkel
   const R = mpTerugLees();
@@ -110138,7 +110162,8 @@ function mpTerugNaLos(){
     if (Array.isArray(st.kalf)) [kal.n, kal.d, kal.w] = st.kalf.map(v => v | 0);   // de kalebas van Torch (KAL)
     if (zhCarry) zhLaad(); if (bnCarry) bnLaad();
     if (st.tas && typeof st.tas === 'object'){ islotTas = st.tas; if (Object.values(islotTas).some(n => n > 0)) islotLaad(); }
-    if (Array.isArray(st.slot)) islot = st.slot.slice(0, 2);
+    if (Array.isArray(st.slot)) islot = ISLOT_TOETS.map((_, i) => st.slot[i] || null);
+    if (st.imm && typeof st.imm === 'object'){ shaniImm = { ...st.imm }; shaniHud(); }   // het tegengif van Shani
     if (rugAan() && typeof st.rugMax === 'number' && Array.isArray(st.rug)){
       RUG_MAX = st.rugMax; rugSperen.length = 0;
       for (const r of st.rug.slice(0, RUG_MAX)) rugSperen.push(r && typeof r === 'object' ? r : { blauw: false });
@@ -110152,6 +110177,7 @@ function mpTerugNaLos(){
     for (const k in K) if (K[k] && STOK.skins[k]) stokSkinLaad(k);
     if (K.pathfinder) pfLaad(); if (K.piercer) spLaad(); if (K.ardhi || K.ardhiroots || K.ardhireach) ardhiLaad();
     if (C.ep) C.ep.tas0 = { g: C.goud, koop: JSON.parse(JSON.stringify(C.koop)), kal: hppotionCarry, gif: gifCarry, zh: zhCarry, bn: bnCarry };
+    if (mpEpMarkt()) Object.assign(C.ep.tas0, { isl: { ...islotTas }, slot: islot.slice(), imm: { ...shaniImm } });   // zoals mpEpNieuw
     lives = st.dood ? 0 : Math.max(1, st.lives | 0);
     if (st.ilv && !st.dood && ['los', 'vast', 'glij'].includes(st.ilv.st)) ilv = { st: st.ilv.st, t: +st.ilv.t || 0, n: st.ilv.n | 0, doel: ILUVATAR.kills, r: st.ilv.r | 0, op: 1 };   // het paarse leven (ILUVATAR)
     speerOrdeVuil = true; speerSorteer(); setSpearLabel(); hppotionHud(); invHud(); balkHud();
@@ -110160,7 +110186,7 @@ function mpTerugNaLos(){
   // niet met pvpAnderen: die wacht op het eerste beeld (g), en 'los' kan daarvoor al komen. Dan bleef je op de startplek staan
   const wie = pvp.spelers.find(q => q !== pvp.mij && pvp.anders[q] && pvp.anders[q].nu && !pvp.anders[q].nu.d);
   const A = wie != null ? pvp.anders[wie].nu : null;
-  if (A && typeof A.x === 'number'){ const h = typeof A.h === 'number' ? A.h : terrainH(A.x); world = mpEpNaast(A.x, h); ph = h; pvh = 0; }
+  if (A && !marktNu() && typeof A.x === 'number'){ const h = typeof A.h === 'number' ? A.h : terrainH(A.x); world = mpEpNaast(A.x, h); ph = h; pvh = 0; }
   if (st && st.dood){ dead = false; amirSterf(true); }   // dood bij de refresh: weer neer, de revive gaat zoals altijd
   else invuln = 2;
   drawLives(); hudToon(); mpCoopHud();
@@ -110179,7 +110205,7 @@ function mpStart(){
   mpSpelStart(regels);
 }
 function mpSpelStart(regels){
-  pvp.regels = regels;
+  pvp.regels = regels; pvp.slangen = null;
   mpLobbyDicht();
   if (regels.modus === 'duel') pvpDuelStart();
   else { pvp.fase = 'coop'; mpCoopStart(regels.modus === 'ep' ? mpEpKaartLevel(regels.kaart) : undefined); }   // de Co-op episode: vanaf het gekozen level
@@ -113381,6 +113407,7 @@ function mpCoopStap(rdt, dt){
   tasHebStap(rdt);                                  // het Hunter's Pack: de host weet wie het al heeft (TASDROP)
   wardLaadStap(rdt);                                // het amulet dat ik laad: de host trekt die soort vaker (mpcRonde)
   mpcDeurStap(dt);
+  if (marktNu()) marktStap();                       // het marktplein: Ready bij de poort (MARKT)
   hinderStap(rdt);                                  // de regie van een hinderlaag (zie "de hinderlaag")
   if (C.fase !== 'uit') mpcSymboolStap();
   mpcWinkelOpStap(rdt);                             // dood in de Water Court of de winkel: vanzelf weer op
@@ -113582,7 +113609,7 @@ function mpCoopOntvang(m){
   if (m.t === 'ltasJij'){ losTasKrijg(m.d); return true; }                   // de host gaf het pack (of een amulet, WARD) aan mij
   if (m.t === 'ltasNee'){ const t = losTassen.find(t => t.id === m.id); if (t) t.vraag = false; flashHint('Your teammate was quicker', 1800); return true; }
   if (m.t === 'wardL'){ if (pvp.host){ (C.wardL || (C.wardL = {}))[m.p] = m.b || null; (C.wardV || (C.wardV = {}))[m.p] = !!m.v; } return true; }   // een gast laadt een amulet (mpcWardLaden)
-  if (m.t === 'tasHeb'){ if (pvp.host){ (C.tasHeb || (C.tasHeb = {}))[m.p] = +m.a || 0; (C.lrolHeb || (C.lrolHeb = {}))[m.p] = { ward: !!m.w, bijl: !!m.b }; } return true; }   // de grootste tas van een gast (tasNodig)
+  if (m.t === 'tasHeb'){ if (pvp.host){ (C.tasHeb || (C.tasHeb = {}))[m.p] = +m.a || 0; (C.lrolHeb || (C.lrolHeb = {}))[m.p] = { ward: !!m.w, bijl: !!m.b, slang: m.sl || null }; } return true; }   // de grootste tas van een gast (tasNodig)
   if (m.t === 'lrolS'){ if (!pvp.host) lrolErbij(m); return true; }          // er wordt gerold om een vondst (LROL)
   if (m.t === 'lrolK'){ if (pvp.host) lrolKeus(m.id, m.p, m.k); return true; }   // een gast koos Roll of Pass
   if (m.t === 'lrolG'){ if (!pvp.host) lrolGekozen(m.id, m.wie, m.k); return true; }
@@ -113609,9 +113636,9 @@ function mpCoopOntvang(m){
   if (m.t === 'cv'){ if (!pvp.host){ mpcVersieZet(m.v); mpcWachtWakker = !!m.ws; } return true; }
   if (m.t === 'ceind'){ mpcEindToon(m.e); return true; }
   if (m.t === 'rematch'){ pvp.rematch[m.p] = true; mpCoopRematchKijk(); return true; }
-  if (m.t === 'cnieuw'){ if (!pvp.host) mpCoopStart(m.i); return true; }
+  if (m.t === 'cnieuw'){ if (!pvp.host){ pvp.slangen = m.sl; mpCoopStart(m.i); } return true; }
   if (m.t === 'epklaar'){ if (!pvp.host) mpEpKlaarLokaal(); return true; }
-  if (m.t === 'epnaar'){ if (!pvp.host){ if (C.ep) C.ep.door = true; mpCoopStart(m.i); } return true; }
+  if (m.t === 'epnaar'){ if (!pvp.host){ if (C.ep) C.ep.door = true; pvp.slangen = m.sl; mpCoopStart(m.i, !!m.markt); } return true; }
   if (m.t === 'cg'){ mpcGoudErbij(m.n, m.w, Number.isFinite(m.x) ? { x: m.x, h: m.h } : m.a ? { team: true } : null); return true; }
   if (m.t === 'kistVraag'){ if (pvp.host) mpcKistNeem(m.i, m.p, !!m.f); return true; }
   if (m.t === 'kistOpen'){ if (!pvp.host) mpcKistOpen(m.i, m.p); return true; }
@@ -113624,7 +113651,7 @@ function mpCoopOntvang(m){
   if (m.t === 'kistNee'){ const k = kisten[m.i]; if (k){ k.mpWacht = false; if (!k.open) kistOpenBeeld(k); } flashHint('Too late: the chest is already open', 2500); return true; }
   if (m.t === 'geef'){ mpcGoudErbij(m.n, pvp.spelers.length > 2 ? 'from ' + mpSpelerNoem(m.p, true) : 'from your teammate'); return true; }
   if (m.t === 'winkel'){ if (!pvp.host){ C.wcArena = !!m.ar; C.kt = !!m.kt; C.winkelGeheim = !!m.g; C.winkelKiv = m.kv || null; C.winkelVersie = m.v || null; if (laadWacht) C.winkelStraks = true; else mpcWinkelIn(m.g, m.kv); } return true; }
-  if (m.t === 'kivep'){ C.kivEp = { i: m.i, kv: m.kv }; return true; }   // Kivuli in een level: wat de host besliste (mpEpKivStart)
+  if (m.t === 'kivep'){ if (marktNu() && C.kivEp && C.kivEp.gestart) return true; C.kivEp = { i: m.i, kv: m.kv }; if (marktNu() && vhStartLv === level) marktKiv(); return true; }   // Kivuli in een level: wat de host besliste (mpEpKivStart)
   if (m.t === 'kivin'){ if (!pvp.host) kivBinnen(); return true; }     // Kivuli komt binnen (versie 2)
   if (m.t === 'kivtempel'){ if (!pvp.host) kivTempelStart(m.kv); return true; }
   if (m.t === 'drp'){ if (!pvp.host) drpVan(m); return true; }   // de dorpeling van The Raid: wat hij nu doet (DRP)
@@ -113721,7 +113748,7 @@ function mpCoopStart(epI, markt){                     // markt: het marktplein n
     lv.arenaMeester = { arena: STAD_19.arenaMeester.arena };
     lv.grondSoort = (lv.grondSoort || []).concat([{ van: ARN_COOP.x + ARN_COOP.zone, tot: ARN_COOP.x - ARN_COOP.zone, soort: 'plein' }]);   // de pleinvloer van Stad 19
   }
-  if (markt) lv.verfhof.licht = MARKT.licht[pvp.coop.ep.i] || 0; else if (ep && mpEpMarkt()) marktSlangen(lv);
+  if (markt) lv.verfhof.licht = MARKT.licht[pvp.coop.ep.i] || 0; else if (ep && mpEpMarkt()){ coopZonderSluip(lv); marktSlangen(lv, pvp.slangen); }
   mpWapenLevel(lv);                                 // met de stokken: een level met stokken (geen speer, geen rug)
   level = readLevel(JSON.stringify(lv));
   laadNieuw(); laadLevel(level);
@@ -113762,7 +113789,8 @@ function mpCoopRematchKijk(){
   const C = pvp.coop;
   if (!pvp.host || !C || C.fase !== 'uit' || !pvp.spelers.every(p => pvp.rematch[p])) return;
   const i = C.ep ? (C.ep.alles ? 0 : C.ep.i) : undefined;   // de episode: na game over dit level opnieuw, na het slot weer vanaf 1
-  pvpZend({ t: 'cnieuw', i }); mpCoopStart(i);
+  if (C.ep && C.ep.alles) pvp.slangen = null;       // weer vanaf level 1: niemand heeft nog een Ward (marktSlangen)
+  pvpZend({ t: 'cnieuw', i, sl: pvp.slangen || undefined }); mpCoopStart(i);
 }
 function mpCoopStop(){
   if (!pvp) return;
@@ -113813,7 +113841,7 @@ const MPC_EPS = { a: { levels: () => COOPEP_LEVELS, best: 'amir.coopEpBest' },
                   b: { levels: () => COOPEP2_LEVELS, best: 'amir.coopEp2Best', winkel: true },
                   // The Clay City: solo vanaf de knop Play van die episode (kleiCoopStart), en samen uit de lobby ('c0' tot 'c6', kleiCoopLevel)
                   c: { levels: () => KLEI_LEVELS, best: 'amir.kleiBest', winkel: true },
-                  // The Ember Road: ook alleen solo, vanaf zijn eigen Play (gloedSpeel)
+                  // The Ember Road: solo vanaf zijn eigen Play (gloedSpeel), en samen uit de lobby ('e0' tot 'e9')
                   e: { levels: () => GLOED_LEVELS, best: 'amir.gloedBest', winkel: true, markt: true,
                        // de vondsten: een episode is korter dan Survival, dus ruimere knikkerzakken (raak van zoveel) dan TASDROP en WARD
                        drops: { tas: { 4: { mens: [1, 40], baas: [1, 2] }, 5: { mens: [1, 140], baas: [1, 5] } }, ward: { mens: [1, 45], baas: [1, 3], kiv: [1, 5] } } },
@@ -113862,7 +113890,7 @@ function mpEpKivWinkel(){ return binnenLijst().some(b => b.winkel && b.winkel.ki
 function mpEpKivStart(){
   const C = pvp.coop; kivStart(null);
   if (!pvp.host || !C || !C.ep) return;
-  const kv = mpEpKivWinkel() ? kivBesluit(true) : null;
+  const kv = C.ep.markt || mpEpKivWinkel() ? kivBesluit(true) : null;   // op het marktplein is hij er altijd (marktKiv)
   C.kivEp = kv ? { i: C.ep.i, kv } : null;
   if (C.kivEp) pvpZend({ t: 'kivep', i: C.ep.i, kv });
 }
@@ -113926,9 +113954,10 @@ function mpEpVolgende(){
   if (pvp.wijk){ wijkToon('klaar'); return; }       // The Back Streets: de speerpunten, de beloning en de volgende straat
   if (C.ep.i >= mpEpLijst().length - 1){ C.ep.alles = true; mpcEinde(); return; }
   C.ep.door = true;
-  if (mpEpMarkt() && !C.ep.markt){ mpCoopStart(C.ep.i, true); return; }   // eerst het marktplein (MARKT); zo'n episode is alleen solo, dus geen bericht
+  if (mpEpMarkt() && !C.ep.markt){ pvpZend({ t: 'epnaar', i: C.ep.i, markt: 1 }); mpCoopStart(C.ep.i, true); return; }   // eerst het marktplein (MARKT)
   const i = C.ep.i + 1;
-  pvpZend({ t: 'epnaar', i });
+  pvp.slangen = marktSlangKeus();                   // voor welke Wards het volgende level slangen heeft
+  pvpZend({ t: 'epnaar', i, sl: pvp.slangen });
   mpCoopStart(i);
 }
 // staat Amir zelf bij de fakkels: de host beslist, dus hier alleen een hint (een keer per paar seconden)
@@ -113962,9 +113991,11 @@ function mpEpNaast(x, h){
 // (GLOED_MARKT, de hof van Stad 24): C.ep.markt is waar, C.ep.i blijft het level dat je net haalde, en C.fase is 'winkel'. De
 // vier handelaars zijn er altijd en gebruiken hun gewone schermen: Duka achter zijn deur in de hof, Bibi Shani in de verftoren
 // (shaniKaart 'markt'), Jeradi in de hof (jerKaart 'vh') en Kivuli in de kelder (marktBegin: dezelfde stand als in The Dye Court
-// van Co-op, zonder klok). Goud, spullen en amuletten gaan mee via C.ep.tas0. E bij de linker poort is het volgende level.
+// van Co-op, zonder klok; de host trekt zijn waar). Goud, spullen en amuletten gaan mee via C.ep.tas0. E bij de linker poort is het
+// volgende level; samen is het Ready (marktKlaar) en gaat het team door als iedereen klaar is.
 const MARKT = {
   licht: [0, 0, 0, 0, 1, 1, 2, 2, 2],                // na level 1, 2, ...: dag, avond of nacht (VERFHOF.licht), zoals dat level
+  naast: 0.7,                                        // de spelers komen naast elkaar binnen, per slot zoveel (Amir) verder naar links
   poort: { x: -2.0, bij: 0.8, vraag: 3 },            // de poort (Amir van de hof), zo dichtbij voor E, en zo lang geldt de vraag (s)
   jer: { pad: [4.6, 13.2], waar: { fangs: 3, fangsXL: 5 } }   // waar Jeradi loopt, en wat hij naast het gif heeft (de haak in zijn kistje): van elk een per bezoek, voor elk wapen
 };
@@ -113972,9 +114003,14 @@ function marktNu(){ return !!(typeof pvp !== 'undefined' && pvp && pvp.coop && p
 // Jeradi verkoopt hier ook de zakken met slangen van Kivuli: niet voor een speer alleen, en het telt niet als koop bij Kivuli
 function jerMarkt(q){ return jerWaar.mijnUI && marktNu() && q.k in MARKT.jer.waar; }
 function marktBegin(){
-  const kv = kivBesluit(true); jerWaar.op = {}; marktVraag = 0;
-  if (!kv) return;
-  kivKelderStart(kv); kiv.markt = true;              // hij staat er zoals in The Dye Court van Co-op, zonder klok
+  jerWaar.op = {}; marktVraag = 0;
+  marktKiv();
+}
+// Kivuli met wat de host voor hem trok (mpEpKivStart, 'kivep'): pas als het plein staat en het bericht er is, in welke volgorde ook
+function marktKiv(){
+  const C = pvp.coop, E = C.kivEp; if (!E || !E.kv || E.i !== C.ep.i || E.gestart) return;
+  E.gestart = true;
+  kivKelderStart(E.kv); kiv.markt = true;            // hij staat er zoals in The Dye Court van Co-op, zonder klok
 }
 let marktVraag = 0;                                  // tot wanneer (performance.now) de tweede E telt
 function marktPoortBij(px, hh){
@@ -113984,14 +114020,47 @@ function marktPoortBij(px, hh){
 }
 function marktPoortE(){
   const nu = performance.now();
+  if (pvp.spelers.length > 1){ if (nu > marktKlaarT){ marktKlaarT = nu + 400; marktKlaar(!pvp.coop.mijnKlaar); } return; }   // met teamgenoten: Ready, en nog een keer E is toch niet
   if (nu > marktVraag){ marktVraag = nu + MARKT.poort.vraag * 1000; flashHint('On to level ' + (pvp.coop.ep.i + 2) + '? Press E again', MARKT.poort.vraag * 1000); return; }
   marktVraag = 0; mpEpVolgende();
 }
+// Samen gaat het team pas door als iedereen Ready is (dezelfde wkKlaar en 'wkklaar' als de winkel van Survival). De host telt
+// (marktHostKlaar, ook als er iemand weggaat); wie er mist staat in de banner en, als jij Ready bent, in de kaartjes (wkTeamToon)
+let marktKlaarT = 0;
+function marktKlaar(aan){
+  const C = pvp.coop;
+  C.mijnKlaar = aan; C.wkKlaar[pvp.mij] = aan;
+  pvpZend({ t: 'wkklaar', aan });
+  marktBanner();
+  if (pvp.host) marktHostKlaar();
+}
+function marktHostKlaar(){ if (!laadWacht && pvp.coop.ep.markt && pvp.spelers.every(p => pvp.coop.wkKlaar[p])) mpEpVolgende(); }
+function marktBanner(){
+  const C = pvp.coop, nog = pvp.spelers.filter(p => p !== pvp.mij && !C.wkKlaar[p]), ja = pvp.spelers.filter(p => p !== pvp.mij && C.wkKlaar[p]);
+  const wie = L => L.map(p => mpSpelerNoem(p) || 'your teammate').join(' and ');
+  if (C.mijnKlaar) pvpBanner(nog.length ? 'Ready. Waiting for ' + wie(nog) + '...' : '');
+  else if (ja.length){ const w = wie(ja); pvpBanner(w[0].toUpperCase() + w.slice(1) + (ja.length > 1 ? ' are' : ' is') + ' ready. Press E at the left gate when you are done', 5); }
+  else pvpBanner('');
+}
+// elk beeld: wie Ready is en dan nog aan Shani's ritueel of aan Duka en Kovu begint, is niet meer Ready, anders brak het vertrek het af
+function marktStap(){
+  if (pvp.coop.mijnKlaar && (shani.am && shani.am.mijn || dukaKovuMijn)) marktKlaar(false);
+}
 // Draag je een Serpent Ward die nog moet drinken, dan is elke slang van het level (behalve de groene) van de soort waar hij
-// aan gebonden is: zo is hij in een paar levels vol te krijgen
-function marktSlangen(lv){
-  const st = wardNu(); if (!st || st.s !== 'slang' || !st.b || st.w || wardVol(st)) return;
-  for (const sp of lv.spawns || []) if (WARD.slangen.includes(sp.k)) sp.k = st.b;
+// aan gebonden is: zo is hij in een paar levels vol te krijgen. Samen gaan de slangen om en om over de Wards van het team.
+// De host kiest de soorten (marktSlangKeus) voor hij aan een level begint en stuurt ze mee (sl), want iedereen bouwt hetzelfde
+// level en laadt dus dezelfde slangen. Opnieuw na game over: dezelfde soorten (pvp.slangen blijft staan). Van een gast weet de
+// host het uit 'tasHeb' (sl); wie nog niets meldde telt niet mee
+function marktSlangMijn(){ const st = wardNu(); return st && st.s === 'slang' && st.b && !st.w && !wardVol(st) ? st.b : null; }
+function marktSlangKeus(){
+  if (!mpEpMarkt()) return [];
+  const H = pvp.coop.lrolHeb || {};
+  return pvp.spelers.map(p => p === pvp.mij ? marktSlangMijn() : H[p] && H[p].slang).filter(k => WARD.slangen.includes(k));
+}
+function marktSlangen(lv, soorten){
+  if (!soorten || !soorten.length) return;
+  let n = 0;
+  for (const sp of lv.spawns || []) if (WARD.slangen.includes(sp.k)) sp.k = soorten[n++ % soorten.length];
 }
 // het eindscherm van de episode: gehaald of game over in een level
 function mpEpEindToon(e){
@@ -114538,8 +114607,9 @@ function mpcWinkelAnderKlaar(){
   return n === anderen.length ? 'Both teammates are ready.' : n + ' of ' + anderen.length + ' teammates ready.';
 }
 function mpcWinkelBanner(){
+  if (marktNu()){ if (!pvp.solo) marktBanner(); else pvpBanner(''); return; }   // het marktplein: wie er Ready is (MARKT)
   if (pvp.coop && pvp.coop.ep && !pvp.dw){          // de episode: geen Ready, alleen Kivuli die je aanspreekt
-    pvpBanner(!marktNu() && kiv.aan && kiv.w && !kiv.weg && !kiv.praat && kiv.fase !== 'leeg' ? 'A stranger in the shop: press E to talk to him' : ''); return;
+    pvpBanner(kiv.aan && kiv.w && !kiv.weg && !kiv.praat && kiv.fase !== 'leeg' ? 'A stranger in the shop: press E to talk to him' : ''); return;
   }
   const C = mpcWs(), ander = mpcWinkelAnderKlaar();
   if (C === pvp.coop && wcNu()){ wcBanner(); return; }   // de Water Court: zijn eigen regels
@@ -115422,7 +115492,7 @@ function wachtKleur(im, tint){
 }
 // Ready in het winkelscherm (nog een keer: toch niet). De anderen horen het altijd (een gast via de host), de host telt
 function mpcKlaarDruk(vanGuard){
-  const C = mpcWs(); if (!C || !C.inWinkel) return;
+  const C = mpcWs(); if (!C || !C.inWinkel || marktNu()) return;   // het marktplein: alleen bij de poort (marktPoortE)
   if (C === pvp.coop && rmNu() && !vanGuard){ flashHint('Ready? Talk to the guard at the gate', 2500); return; }   // The Raid: alleen bij de wacht (rmE)
   if (C === pvp.coop && wcNu() && !vanGuard){ flashHint(wcNu().arena ? 'Ready? Talk to the guard at the arena gate' : 'Ready? Talk to the guard at the entrance of the ' + wcT().hof, 2500); return; }   // alleen bij de guard (wcE, arnPoortE)
   if (C === pvp.coop && C.wc && (C.wc.fase === 'terug' || C.wc.fase === 'arena')) return;   // de Water Court: iedereen is al Ready, op weg terug of naar de arena
@@ -115438,6 +115508,7 @@ function mpcKlaarDruk(vanGuard){
 // stopt het. Iedereen telt zelf af op het bericht wkvertrek; de host zegt bij nul winkelUit (mpcVertrekStap)
 function mpcWinkelKlaar(){
   const C = mpcWs(); if (!C.inWinkel) return;
+  if (marktNu()){ marktHostKlaar(); return; }         // het marktplein van The Ember Road: door naar het volgende level (MARKT)
   const allemaal = pvp.spelers.every(p => C.wkKlaar[p]);
   if (C === pvp.coop && rmNu()){                      // de markt van The Raid: geen aftellen in de winkel, de ronde komt na RM.aftel s (rmDicht)
     if (allemaal && C.rm.fase === 'open'){ pvpZend({ t: 'winkelUit' }); mpcWinkelUit(); }
@@ -115468,11 +115539,11 @@ function mpcVertrekStap(){
 }
 // wie in de winkel al Ready is: heb je zelf Ready gedrukt, dan staat bovenin per speler een kaartje, groen met een vinkje
 // als hij Ready is, anders Not ready, zodat je ziet op wie je wacht (Tom, 07-12-2026). Niet in Co-op solo en niet in de
-// episode (daar is geen Ready). Elk beeld vanuit pvpStap, maar de DOM verandert alleen als de stand verandert (wkTeamSleutel)
+// episode (daar is geen Ready, behalve op het marktplein). Elk beeld vanuit pvpStap, maar de DOM verandert alleen als de stand verandert (wkTeamSleutel)
 let wkTeamSleutel = '';
 function wkTeamToon(){
   const C = pvp && mpcWs();
-  const aan = !!(C && C.inWinkel && C.mijnKlaar && !pvp.solo && !(pvp.coop && pvp.coop.ep && !pvp.dw) && pvp.spelers.length > 1);
+  const aan = !!(C && C.inWinkel && C.mijnKlaar && !pvp.solo && !(pvp.coop && pvp.coop.ep && !pvp.dw && !marktNu()) && pvp.spelers.length > 1);
   let el = document.getElementById('wkteam');
   if (!el){
     if (!aan) return;

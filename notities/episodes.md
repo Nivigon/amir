@@ -41,14 +41,15 @@ met de kit en de winkel van Co-op.
 Op verzoek van de opdrachtgever (26-12-2026): een tweede episode in Campaign, tien levels, allemaal pittig, met de keuze uit
 drie wapens en na elk level een marktplein.
 
-- **Zoals The Clay City**: een solo Co-op episode (reeks `e`, high score `amir.gloedBest.solo`) via `kleiCoopStart(i, 'e')`. Geen
+- **Zoals The Clay City**: een solo Co-op episode (reeks `e`, high score `amir.gloedBest.solo`) via `kleiCoopStart(i, 'e')`. Samen kan ook, uit de
+  lobby: `notities/multiplayer.md`, "The Ember Road samen". Geen
   moeilijkheid: het keuzescherm heeft alleen het wapen (`duoKeuze.wapenGloed`: `speer`, `stok`, `vuur`). De vuurspuwer is een
   stokvechter met `pvp.vuur`, zoals in de lobby.
 - **De levels.** Savanne (1, 2, 5) en stad (de rest), van dag tot diepe nacht. Alle gevechten zijn hinderlagen van twee of drie
   kanten met een lijn (`hinderlagen`), behalve level 7: een volle straat om te sluipen. Geen bazen; wel de elite-garde en, in
   level 5 en 10, Reinier. Een schutter op een galerij is met elk wapen te halen: de doek in de steeg werpt je op het dak.
 - **Slangen en schorpioenen** staan er meer dan in The Clay City, zodat een amulet te vullen is. Draag je een gebonden Serpent
-  Ward die nog niet vol is, dan zijn alle slangen van het level (behalve de groene) van zijn soort (`marktSlangen`).
+  Ward die nog niet vol is, dan zijn alle slangen van het level (behalve de groene) van zijn soort (`marktSlangen`; samen om en om over de Wards van het team).
 - **De vondsten.** `MPC_EPS.e.drops` heeft ruimere knikkerzakken dan `TASDROP` en `WARD`, want een episode is veel korter dan
   Survival: een mens 1 op 40 een Hunter's Pack, 1 op 140 een Caravan Pack en 1 op 45 een amulet; een baaskist en Kivuli vaker.
   `mpEpDrops()` geeft ze, en is null in elke andere episode en in Survival. Hooguit een tas en een amulet per level.
@@ -61,7 +62,7 @@ neemt `STAD_24` over zonder de straat links, met `verfhof.markt: true`. Stad 24 
 
 - **De loop.** `mpEpVolgende` laadt na level 1 tot en met 9 eerst het plein (`mpCoopStart(i, true)`): `C.ep.markt` is waar, `C.ep.i` blijft
   het level dat je haalde, `C.fase` is `winkel`. E bij de open poort links vraagt het eerst, een tweede E gaat door
-  (`marktPoortE`). Na level 10 is het uit, dus daar is geen plein.
+  (`marktPoortE`); samen is het Ready en wacht het team op iedereen. Na level 10 is het uit, dus daar is geen plein.
 - **Het licht** volgt het level ervoor (`MARKT.licht`, `verfhof.licht`); de knop voor dag en nacht van Stad 24 houdt zijn stand (`vhLichtTerug`).
 - **Duka**: de deur beneden in de hof, met de gewone winkel. Een kalebas gaat hier in je tas (`mpcKalebasTas`), want je levens zijn
   vol en elk level begint vol. De losse speer is er niet: elk level begint met een volle hand en rug.
