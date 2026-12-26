@@ -175,6 +175,11 @@ Samen, met een host en een gast: `node tools/mptest.js --gloed --spelers 2` (zie
 `node tools/gloed_test.js` (een paar minuten; `menu`, `levels`, `markt` of `mee` voor een deel, met een map erachter voor schermbeelden): de keuze uit drie
 wapens, elke hinderlaag van elk level, het marktplein met alle vier de handelaars voor elk wapen, en of alles meegaat naar het volgende level.
 
+## De deuren boven in Kofara: tools/kofara_deuren_test.js
+
+`node tools/kofara_deuren_test.js` laat in Co-op per soort een vijand uit een deur op de galerij of het balkon komen en kijkt drie seconden
+of hij daar blijft staan (`--kaart ishmul` voor Ishmul, `--shots map`, `--html bestand` voor een oude versie).
+
 ## The Dye Court: tools/verfhof_test.js
 
 `node tools/verfhof_test.js` (ruim een minuut; `lopen`, `links`, `luifel`, `kamers`, `kelder` of `speer` voor een deel): loopt Stad 24 af en meet elk beeld of Amir op de looplijn
