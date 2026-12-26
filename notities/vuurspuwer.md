@@ -299,6 +299,7 @@ losse lagen; de vlam op de fakkel is een lus uit Grok (`vfVlam`, zie De vlammen 
 | `lucht`, `val`, `land` | de terugsprong met vuur | volgt de vlucht |
 | `slag1` | de fakkelslag met een doorstap | raakt op 0,34 s (de zware fakkel: maal `traag`) |
 | `slag2` | de doordraai: een tweede F na de treffer van slag 1 (`vaVolg`), ook als hij na de slag alweer rent, tot 0,3 s erna (`vaNaRen`) | raakt op 0,34 s |
+| `flinch` | ineenkrimpen als hij geraakt wordt (`notities/flinch.md`) | 0,74 s, het krimpen binnen `hurt` |
 | `sprong` | de gewone sprong, dezelfde zeven houdingen als de andere Amirs | volgt `jumpFrame` |
 
 - **De tijden** staan in `RECEPT` in `tools/vuuramir/bak.py`: beelden zijn weggelaten zodat de treffer op het raakmoment van het spel valt.
@@ -311,7 +312,7 @@ losse lagen; de vlam op de fakkel is een lus uit Grok (`vfVlam`, zie De vlammen 
   De overgetrokken ren viel bij Tom af; de bron (`r01` tot `r12`) staat nog in `bron/overtrek/`.
 - **De rol** heeft 29 beelden en duurt even lang als de gewone rol, het spel verplaatst hem (`ROL.afstand`).
 - **Een set erbij**: recept in `bak.py`, draaien op de bronmap, klaar. Het spel gebruikt hem zodra hij in vuur.json staat (`vuurKan`).
-- **Geleend**: de versterkte klap gebruikt de doordraai (`slag2`). Geraakt worden heeft geen eigen houding, zoals bij de andere Amirs.
+- **Geleend**: de versterkte klap gebruikt de doordraai (`slag2`). Geraakt worden: de flinch (set `flinch`, zie `notities/flinch.md`).
   Gebukt F is voor hem de staande slag 1 (niet onder een laag dak), en drinken doet hij stilstaand.
 - **Het amulet op zijn borst**: een plek per beeld uit `tools/vuuramir/amulet.py`, bijstellen met `AMU_VUUR`; zie `notities/amulet-dragen.md`. Na `bak.py` ook dat script draaien.
 - Bekijken: `node tools/vuuramir/kijk.js <map> [actie ...] [--rechts] [--film]`.

@@ -55,6 +55,8 @@ RECEPT = {
     # van clip 1 fietsen met de benen, 37 en 41 tot 80 van clip 2 hebben vlekken of een extra zwaai
     'stoot': dict(anim='stoot', b=[1026, 1084, 1088, 1091, 1094, 1098, 1112, 1114, 1116, 1130, 1141, 2008, 2016, 2022, 2026, 2030, 2032, 2034, 2036, 2038, 2039, 2040, 2084, 2092, 2104, 2116, 2140],
                   t=[0, .1, .16, .2, .24, .28, .32, .35, .38, .42, .46, .56, .6, .64, .68, .74, .78, .82, .86, .9, .94, .98, 1.04, 1.08, 1.12, 1.16, 1.2], eind=1.24, raak=.46, los=1.0),
+    # ineenkrimpen als hij geraakt wordt (tools/vuuramir/flinch.py): dezelfde beelden en hetzelfde tempo als FLINCH.ms in de HTML. Tot beeld 4 (0,335 s) krimpt hij
+    'flinch': dict(anim='flinch', b=[20, 22, 24, 26, 27, 71, 74, 77, 82, 87, 92], t=[0, .045, .085, .125, .165, .335, .395, .455, .515, .585, .655], eind=.735),
     # de sprong: dezelfde zeven houdingen en dezelfde fases als de gewone Amir (J_CROUCH tot J_LAND), beeld 0 is staand
     'sprong': dict(anim='sprong', b=list(range(7)), t=gelijk(0, .7, 7), eind=.7),
     # de ren: een lus van twaalf beelden, twee passen. eind is een hele lus op sprintsnelheid; VA.ren in de HTML rekt hem bij lopen
