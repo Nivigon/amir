@@ -1,10 +1,10 @@
 // The Dye Court (Stad 24, VERFHOF): loopt alles af en meet elk beeld of Amir op de looplijn staat: de straat, beide trappen op en af
 // (lopen, rennen, springen, kruipen, rollen, slaan), de hof, van de brug springen, via het kistje en de luifel terug omhoog, de
-// kamers van Duka en Bibi Shani, het volk dat rondloopt en een ander venster. Daarna worpen: waar komt de
+// kamers van Duka en Bibi Shani, de kelder achter het luik, het volk dat rondloopt en een ander venster. Daarna worpen: waar komt de
 // speer neer, en is hij weer op te pakken? Fouten in de console en 404's tellen mee. Zie notities/verfhof.md.
 //
 //   node tools/verfhof_test.js                alles (ruim een minuut)
-//   node tools/verfhof_test.js lopen          alleen het lopen, of: links, luifel, kamers, speer, foto
+//   node tools/verfhof_test.js lopen          alleen het lopen, of: links, luifel, kamers, kelder, speer, foto
 //   node tools/verfhof_test.js foto <map>     schermbeelden van 1920x1080 bij dag, avond en nacht in <map>
 const fs = require('fs'), path = require('path'), http = require('http'), { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..'), deel = process.argv[2] || 'alles', map = process.argv[3] || '.';
@@ -145,6 +145,39 @@ async function links(){
   const f0 = await p.evaluate(() => filterTraagTot); await p.waitForTimeout(2000); zeg(await p.evaluate(() => filterTraagTot) === f0, 'links geen dure filters (slow in F9)');
   await g.stop();
 }
+// de kelder achter het luik (VKELDER): open duwen, erin, de trap af en op, de muren, een praatje, de speer en er weer uit
+async function kelder(){
+  const g = await start(1000, 562), { p, K } = g, op = (f, a, t = 6000) => p.waitForFunction(f, a, { timeout: t, polling: 30 }).then(() => true, () => false);
+  const nu = () => p.evaluate(() => ({ a: +(vhkNu() ? vhkA(world) : vhA(world)).toFixed(2), ph: Math.round(ph) }));
+  const e = async () => { await p.waitForTimeout(400); await K.press('e', { delay: 60 }); };
+  const zak = await p.evaluate(() => { const n = {}; kivZakken.vhKelder = null; for (let i = 0; i < 8; i++){ vhkBegin(); const k = vhkWie.join('+') || 'niemand'; n[k] = (n[k] || 0) + 1; if (vhkLuik !== vhkWie.length > 0) n.fout = 1; } return n; });
+  zeg(Object.keys(zak).length === 4 && Object.values(zak).every(v => v === 2), 'wie er is, uit de knikkerzak', zak);
+  await p.evaluate(() => { while (vhkWie.length !== 2) vhkBegin(); vhkLuik = false; }); await g.zet(13.4, 'hof', 1); await e();
+  zeg(await op(() => vhkLuik && !vhkNu(), null, 2000), 'E duwt het luik open');
+  await e(); const erin = await op(() => vhkNu() && onGround); await op(() => !stadTrapFade); zeg(erin, 'E gaat naar binnen', await nu());
+  await p.evaluate(() => { window.L = []; const f = () => { if (vhkNu()) L.push([onGround ? Math.abs(ph - vhkGrond(world)) : 0, camY]); requestAnimationFrame(f); }; f(); });
+  await K.down('Shift'); await K.down('ArrowLeft'); await op(() => vhkA(world) < 1.7, null, 12000); await p.waitForTimeout(600); await K.up('ArrowLeft'); const l = await nu();
+  await K.down('ArrowRight'); await op(() => vhkA(world) > 13.7, null, 12000); await p.waitForTimeout(600); await K.up('ArrowRight'); await K.up('Shift'); const r = await nu();
+  const m = await p.evaluate(() => ({ af: +Math.max(...L.map(q => q[0])).toFixed(1), cam: +Math.max(...L.slice(1).map((q, i) => Math.abs(q[1] - L[i][1]))).toFixed(1) }));
+  zeg(l.a > 1.3 && l.a < 1.8 && l.ph === 0 && r.a > 13.6 && r.a < 14.1 && r.ph > 200 && m.af < 2 && m.cam < 3, 'rennend de trap af, tot de muur en de trap weer op', { l, r, ...m });
+  for (const [k, a] of [['jeradi', 5.4], ['kivuli', 9.5]]){
+    await p.evaluate(a => { world = vhkX(a); ph = 0; vhVg = null; onGround = true; }, a); await e();
+    zeg(await op(k => vhkZeg.t > 0 && vhkZeg.wie === k, k, 2000), 'een praatje met ' + k, await p.evaluate(() => vhkZeg.tekst));
+  }
+  for (const [a, f] of [[3.5, -1], [11.8, 1], [13.2, -1], [7, 1]]){
+    await p.evaluate(([a, f]) => { jav = null; jav2 = null; javLost = 0; spear = true; spearFound = true; spearX = null; spearH = null; rugSperen.length = 0; world = vhkX(a); ph = vhkGrond(world); vhVg = null; onGround = true; facing = f; }, [a, f]); await p.waitForTimeout(300);
+    await K.down('f'); await p.waitForTimeout(900); await K.up('f'); await op(() => jav && !['vlucht', 'val'].includes(jav.state)); await p.waitForTimeout(400);
+    const w = await p.evaluate(() => jav ? { stand: jav.state, a: +vhkA(jav.x).toFixed(2), h: Math.round(jav.h) } : null); if (!w){ zeg(false, 'worp in de kelder vanaf ' + a); continue; }
+    await p.evaluate(a => { world = vhkX(Math.max(1.6, Math.min(13.8, a))); ph = vhkGrond(world); vhVg = null; }, w.a); await e(); await p.waitForTimeout(500);
+    zeg(w.a > 1.2 && w.a < 14.2 && await p.evaluate(() => spear), 'worp in de kelder vanaf ' + a + ': op te halen', w);
+  }
+  await p.waitForTimeout(800); const f0 = await p.evaluate(() => filterTraagTot); await p.waitForTimeout(2000); zeg(await p.evaluate(() => filterTraagTot) === f0, 'kelder: geen dure filters (slow in F9)');
+  await p.evaluate(() => { world = vhkX(12.6); ph = vhkGrond(world); vhVg = null; }); const a0 = await nu(); await p.setViewportSize({ width: 1280, height: 720 }); await p.waitForTimeout(700); const a1 = await nu();
+  zeg(Math.abs(a0.a - a1.a) < 0.02 && await p.evaluate(() => Math.abs(ph - vhkGrond(world)) < 1), 'kelder, een ander venster: zelfde plek', a1);
+  await p.evaluate(() => { world = vhkX(13.6); ph = vhkGrond(world); vhVg = null; }); await e(); const uit = await op(() => !vhkNu() && onGround); await op(() => !stadTrapFade); const u = await nu();
+  zeg(uit && Math.abs(u.a - 13.3) < 0.3 && Math.abs(u.ph - HOF) < 3, 'bovenaan de trap met E terug in de hof', u);
+  await g.stop();
+}
 async function speer(){
   const g = await start(1000, 562), { p, K } = g;
   for (const [a, op, f] of [[3.9, 'trap', -1], [1.7, 'trap', 1], [9, 'brug', 1], [17.5, 'brug', 1], [6, 'hof', 1], [14.6, 'trap', 1], [-19, 'brug', -1], [-8, 'brug', 1]]){
@@ -167,9 +200,13 @@ async function foto(){
     await p.evaluate(i => vhLichtZet(i), i); await g.zet(a, op, kijk); await p.waitForTimeout(900);
     await p.screenshot({ path: path.join(map, 'verfhof_' + licht + '_' + naam + '.png') });
   }
+  for (const [i, licht] of ['dag', 'avond', 'nacht'].entries()) for (const [a, naam] of [[5.6, 'kelder_links'], [12.75, 'kelder_rechts']]){
+    await p.evaluate(([i, a]) => { vhLichtZet(i); while (vhkWie.length !== 2) vhkBegin(); world = vhkX(a); ph = vhkGrond(world); vhVg = null; facing = -1; }, [i, a]); await p.waitForTimeout(900);
+    await p.screenshot({ path: path.join(map, 'verfhof_' + licht + '_' + naam + '.png') });
+  }
   await g.stop();
 }
 (async () => {
-  await Promise.all([deel === 'alles' || deel === 'lopen' ? lopen() : 0, deel === 'alles' || deel === 'links' ? links() : 0, deel === 'alles' || deel === 'luifel' ? luifel() : 0, deel === 'alles' || deel === 'kamers' ? kamers() : 0, deel === 'alles' || deel === 'speer' ? speer() : 0, deel === 'foto' ? foto() : 0]);
+  await Promise.all([deel === 'alles' || deel === 'lopen' ? lopen() : 0, deel === 'alles' || deel === 'links' ? links() : 0, deel === 'alles' || deel === 'luifel' ? luifel() : 0, deel === 'alles' || deel === 'kamers' ? kamers() : 0, deel === 'alles' || deel === 'kelder' ? kelder() : 0, deel === 'alles' || deel === 'speer' ? speer() : 0, deel === 'foto' ? foto() : 0]);
   console.log(mis ? mis + ' fout' : 'alles in orde'); process.exit(mis ? 1 : 0);
 })();

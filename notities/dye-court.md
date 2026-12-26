@@ -104,7 +104,8 @@ Voorbeeld: `bron/achtergrond/4_overkant_hof.webp`.
   indigo (0,59 breed) en een droogrek in de steeg links van huis 0, wat verfvlekken op de straat, een waslijn hoog in elke steeg.
   `aankleding/kuip_oker.webp`, `kuip_indigo.webp`, `droogrek.webp`, `verfdoek_2.webp`. De doeken hangen deels voor de trappen.
 - **De kramen:** huizen groeien mee met de schermhoogte (`stadGevelMaat`), kramen, voetdecor en wapenrek hebben een vaste x. De linker kraam staat
-  daardoor op 864 hoog midden voor huis 2 en op 1080 hoog op de rand. Dat is nu al zo in live.
+  daardoor op 864 hoog midden voor huis 2 en op 1080 hoog op de rand. Dat is nu al zo in live. In de nieuwe versie staat hij op elk scherm half links
+  van de galerij (besluit van Tom, 26-12-2026, gaat voor het normbeeld); de kuip oker staat daarom rechts van de deur.
 
 ### De achtergrond
 
@@ -134,7 +135,7 @@ Elke stap is los te testen, en het live level komt als laatste.
 1. **Klaar (26-12-2026).** Stad 24 bijwerken: borstwering, overkant, droogpalen, luifel met kistje, stadspoort. Tom springt de route.
 2. De achtergrond en de savanne in Stad 24, bij dag, avond en nacht. Stad 24 loopt daarvoor links door in een kopie van de straat van
    The Dye Yard, zonder vechten (Tom, 26-12-2026). Daar keurt hij ook de kooien en de hints, voordat het live level verandert.
-3. De kelder achter het luik, in Stad 24.
+3. **Klaar (26-12-2026).** De kelder achter het luik, in Stad 24 (`VKELDER`, zie `notities/verfhof.md`).
 4. Pas na Toms akkoord: The Dye Yard koppelen met de grens en de kooien.
 
 Bij het inbouwen: `python3 tools/gen-klein.py` en `python3 tools/gen-offline-manifest.py`, `tools/verfhof_test.js` uitbreiden.
