@@ -32,6 +32,7 @@ const ONDERWERP = {
          ...[1, 2, 3, 4, 5, 6, 7].map(i => online('wijk ' + i, '--wijk --zwaar ' + ['easy', 'normal', 'nightmare'][i % 3] + ' --levels ' + i + '-' + i)), online('wijk val', '--wijk --deel val --levels 1-1'), online('wijk nightmare', '--wijk --deel val --zwaar nightmare --levels 2-2'), ...[2, 5, 7].map(i => online('wijk extra ' + i, '--wijk --deel extra --levels ' + i + '-' + i)), online('wijk rejoin', '--wijk --rejoin --levels 1-1')],
   gloed: [...['menu', 'levels:1-4', 'levels:5-7', 'levels:8-10', 'markt:speer', 'markt:stok', 'markt:vuur', 'mee'].map(d => T('gloed ' + d.replace(':', ' '), 'node tools/gloed_test.js ' + d, { snel: !d.startsWith('levels'), max: 12 })),
           ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(i => online('gloed ' + i, '--gloed --levels ' + i + '-' + i)), online('gloed markt', '--gloed --deel markt --levels 1-1'), online('gloed rejoin', '--gloed --rejoin --levels 4-4'), online('gloed vuur', '--gloed --deel markt --vuur gast --levels 1-1')],
+  shop: [...['shop', 'solo'].map(d => T('ppshop ' + d, 'node tools/ppshop_test.js --deel ' + d, { snel: d === 'shop' })), T('kleur speer', 'node tools/kleur_test.js --deel speer')],
   maker: [T('maker', 'node tools/makertest.js', { snel: true })],
   rook: [1, 2, 3].map(i => T('rook ' + i, 'node tools/rooktest.js --deel ' + i + '/3', { max: 15 })),
 };

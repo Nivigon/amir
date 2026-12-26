@@ -5,6 +5,8 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 26-12-2026 | De Play Points Shop is een vol scherm, hetzelfde vanuit de lobby en het hoofdmenu; een klik past alleen, kopen vraagt een bevestiging. Geen dagaanbiedingen of aftelklokken | Tom vroeg een betere shop en koos dit voorstel: je zag niet wat je kocht, en een klik kocht meteen | notities/play-points.md |
+| 26-12-2026 | Een gekozen outfit draag je ook in single player, in elk level en elke episode | Tom: de shop staat in het hoofdmenu voor wie alleen speelt, en juist die zag zijn outfit nergens | notities/play-points.md |
 | 26-12-2026 | De talents, de talent trees, Perks en de tribekeuze zijn weg, in het hele spel; de art blijft bewaard. Overal geldt wat in Survival en Co-op Survival al gold: wat je erbij krijgt koop je in de winkel | Tom: ik wil echt de talents verwijderen, wat we doen in Survival moet de standaard zijn | notities/tribes.md |
 | 26-12-2026 | Elk testlevel laat kiezen: speer, stokken of fakkel, en levens of onsterfelijk. Een Mwenge-level geeft vanzelf de vuurspuwer | Tom: dat moet de standaard zijn, niet meer kiezen tussen Bhubesi en Mkuki | notities/levels.md |
 | 26-12-2026 | The Clay City speel je solo ook met de fakkel (Torch), naast de speer en de stokken | Keuze van Claude: The Ember Road en Co-op hadden hem al, dus overal dezelfde drie wapens | `kleiSpeel`, `dkwapen` |

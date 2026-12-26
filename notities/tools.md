@@ -205,6 +205,11 @@ node tools/poorttest.js --alleen gang   alleen de scenario's waarvan de naam dit
 node tools/poorttest.js --shots map     een schermafdruk per scenario
 ```
 
+## De Play Points Shop: tools/ppshop_test.js
+
+Past, koopt (met een nagebootste Sheet), loopt langs de tabs en de toetsen, opent de shop vanuit het hoofdmenu en de lobby, en speelt drie levels om te zien
+of je outfit in single player meegaat. Draai hem na een wijziging aan de shop, `PP` of `broekNu`: `node tools/test.js shop`.
+
 ## De outfits op kleur: tools/kleur_test.js
 
 Begint een potje met een outfit, tekent elk frame dat Amir kan tonen en speelt even met de toetsen; een frame zonder outfit is FOUT. Delen: `stok`
