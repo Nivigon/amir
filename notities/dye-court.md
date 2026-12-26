@@ -140,14 +140,14 @@ Elke stap is los te testen, en het live level komt als laatste.
 
 Bij het inbouwen: `python3 tools/gen-klein.py` en `python3 tools/gen-offline-manifest.py`, `tools/verfhof_test.js` uitbreiden.
 
-## Ideeën van Tom (26-12-2026, nog niet gebouwd)
+## Ideeën van Tom (26-12-2026)
 
-- **Eigen muziek.** The Dye Court krijgt een eigen muziekje, met net zo'n eigen moment als de scène met het amulet bij Bibi Shani. Nu speelt er de
+- **Eigen muziek (nog te maken).** The Dye Court krijgt een eigen muziekje, met net zo'n eigen moment als de scène met het amulet bij Bibi Shani. Nu speelt er de
   muziek van de Water Court (`wcMuz`); die is dus tijdelijk en moet vervangen worden.
-- **Eigen stemmen voor de wachters.** De zinnen van nu noemen Ishmul of de Water Court, daarom zijn er hier een paar alleen tekst (`wcStem`).
-- **Een eigen wachter.** De wacht is nu die van Ishmul (`WACHT`). Deze stad krijgt een eigen wacht, uit te werken. Eerst kiest Tom uit acht kleuren:
-  1 indigo en oker, 2 terracotta en indigo, 3 linnen en kobalt (`design/stad/verfhof/proef/dye_court/wacht_kleuren.jpg`),
-  4 nachtindigo en wit, 5 oker en indigo, 6 indigo en meekraprood, 7 lichtblauw en terracotta, 8 olijf en oker (`wacht_kleuren_2.jpg` ernaast).
+- **Eigen stemmen voor de wachters (nog te maken).** De zinnen van nu noemen Ishmul of de Water Court, daarom zijn er hier een paar alleen tekst (`wcStem`).
+- **Een eigen wachter.** Gebouwd is de kleur: Tom koos nummer 6 uit acht (`proef/dye_court/wacht_kleuren.jpg` en `wacht_kleuren_2.jpg`),
+  indigo met meekraprood. `tools/wacht_kofara.py` maakt hem uit de beelden van Ishmul in `karakters/stadswacht_kofara/`; het spel kiest op
+  `level.verfhof` (`wachtStadVan`). Nieuwe beelden van de wacht van Ishmul: dat script opnieuw draaien. Een eigen personage kan later nog.
 - **De naam van de stad** is gekozen: Kofara, naar Kofar Mata, de oude verfputten in Kano.
 
 ## Vragen aan Tom

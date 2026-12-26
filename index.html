@@ -53519,7 +53519,7 @@ function kindVlStap(dt){
 // karakters/stadswacht/bron/), alle sets op hetzelfde doek en vast op de voeten van adem; de lengte telt van de zool tot de
 // bovenkant van de tulband (fig), de speer steekt erboven uit. Wissels tussen sets met een korte crossfade (xf).
 const WACHT = {
-  dir: 'karakters/stadswacht/', w: 247, h: 640, ground: 633, ax: 107, fig: 420, tall: 1.3,
+  dir: 'karakters/stadswacht/', dirKofara: 'karakters/stadswacht_kofara/', w: 247, h: 640, ground: 633, ax: 107, fig: 420, tall: 1.3,
   sets: {
     adem:   { n: 72, lus: true, ms: [83] },      // het laatste beeld van de clip is het eerste: weggelaten in de lus
     adem_r: { n: 72, lus: true, ms: [83] },
@@ -53640,15 +53640,20 @@ function wachtPoortTeken(groundY, scale, cx){
     praatEWolk(cx + (q.x - world) - 0.04 * A, kop - 0.12 * A, praatT);
   }
 }
-const wachtImgs = {};
+// de beelden, per stad: in Kofara (level.verfhof) draagt hij indigo en meekraprood (tools/wacht_kofara.py), dezelfde frames als in
+// Ishmul. Slapen doet hij daar niet, dus die set is er niet
+const wachtBeeld = { ishmul: {}, kofara: {} };
+const wachtStadVan = lv => lv && lv.verfhof ? 'kofara' : 'ishmul';
+const wachtImgsNu = () => wachtBeeld[wachtStadVan(level)];
 let wachtLijst = [], wachtVan = null, wachtPlof = null;
-function wachtLaad(){
+function wachtLaad(lv){
+  const stad = wachtStadVan(lv || level), B = wachtBeeld[stad], kof = stad === 'kofara';
   for (const k in WACHT.sets){
-    if (wachtImgs[k]) continue;
-    wachtImgs[k] = Array.from({ length: WACHT.sets[k].n }, (_, i) => loadAny([WACHT.dir + k + '/' + k + '_' + pad2(i) + '.png']));
+    if (B[k] || (kof && k === 'slaap')) continue;
+    B[k] = Array.from({ length: WACHT.sets[k].n }, (_, i) => loadAny([(kof ? WACHT.dirKofara : WACHT.dir) + k + '/' + k + '_' + pad2(i) + (kof ? '.webp' : '.png')]));
   }
 }
-function wachtLaadLevel(lv){ const L = (lv && lv.stadswachten) || []; if (L.length){ wachtLaad(); wachtSndLaad(); if (!wachtPlof) wachtPlof = banStemmen('sounds/bijl_grond.mp3', 2); } }
+function wachtLaadLevel(lv){ const L = (lv && lv.stadswachten) || []; if (L.length){ wachtLaad(lv); wachtSndLaad(); if (!wachtPlof) wachtPlof = banStemmen('sounds/bijl_grond.mp3', 2); } }
 const wachtMs = (s, i) => { const m = WACHT.sets[s].ms; return (m[i] != null ? m[i] : m[m.length - 1]) / 1000; };
 const wachtLussen = () => WACHT.lussen[0] + Math.floor(Math.random() * (WACHT.lussen[1] - WACHT.lussen[0] + 1));
 // de staat per wacht, opnieuw opgebouwd als het level of de lijst verandert (ook na de sandbox)
@@ -53661,7 +53666,7 @@ function wachtBouw(){
     lus: 0, lussen: wachtLussen() + i, wil: [], xfImg: null, xfT: 0, kijkT: 0, kijkKlaar: false }));
 }
 function wachtAnim(w, s, fr, terug){
-  const oud = (wachtImgs[w.anim] || [])[w.fr];
+  const oud = (wachtImgsNu()[w.anim] || [])[w.fr];
   if (imgReady(oud)){ w.xfImg = oud; w.xfT = WACHT.xf; }
   w.anim = s; w.fr = fr || 0; w.t = 0; w.terug = !!terug;
 }
@@ -53878,7 +53883,7 @@ function wachtTeken(groundY, scale, cx){
   const A = CHAR_H * scale, k = A * WACHT.tall / WACHT.fig;
   for (const w of wachtLijst){
     if (w.q.rol === 'rm') continue;                  // de markt van The Raid: daar staat de dorpswachter (DWACHT, dwTeken)
-    const fr = (wachtImgs[w.anim] || [])[w.fr]; if (!imgReady(fr)) continue;
+    const fr = (wachtImgsNu()[w.anim] || [])[w.fr]; if (!imgReady(fr)) continue;
     const q = w.q, nx = cx + (q.x - world);
     if (nx < -W || nx > W / viewZoom() + W) continue;
     const vloer = (q.y || 0) + terrainH(q.x), voet = groundY - vloer * scale + 0.02 * A, al = q.a != null ? q.a : 1;   // a: de wacht van de markt komt en gaat (RM)

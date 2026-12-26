@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 26-12-2026 | De wacht van Kofara draagt indigo met meekraprood (sjaal, sjerp, cape, wikkel); die van Ishmul blijft zoals hij is | Keuze van Tom uit acht kleuren | notities/dye-court.md |
 | 26-12-2026 | De map heet in het spel Kofara, the Dye City (was The Dye Yard); de hof met de handelaren heet The Dye Yard (was The Dye Court) | Keuze van Tom. In de code en in oudere notities staan nog de oude namen: `dye` is de map, `verfhof` en The Dye Court de hof | notities/dye-court.md |
 | 26-12-2026 | De verf in de kuipen van The Dye Yard ligt binnen de rand van de kuip, niet eroverheen | Tom: de verflaag moet mee met de bak, dit ziet er raar uit | notities/verfhof.md |
 | 26-12-2026 | Op The Dye Yard zijn de verkopers in The Dye Court: Duka in de hof, Bibi Shani in de verftoren (elk bezoek), Kivuli en Jeradi in de kelder, ook samen | Plekken van Tom; dat Shani er elk bezoek is en dat Kivuli geen klok heeft is een keuze van Claude: ze wonen er, zoals bij de Water Court | notities/verfhof.md |
