@@ -4,19 +4,31 @@
 alles wat daarna met Tom is ontworpen: de aansluiting op The Dye Yard, de nieuwe achtergrond, de luifel en de kelder.
 De naam in het spel wordt **The Dye Court** (Tom, 25-12-2026). In de code en de mappen blijft het `verfhof`.
 
-**Begin met de vragen onderaan.** Tom wil eerst bevraagd worden, daarna pas bouwen.
+## De norm: zo moet het eruitzien
 
-## Eerst kijken
+**Tom, 26-12-2026: zoals het op het beeld staat, zo wil hij het zien.** Het beeld is dus geen sfeerplaatje maar het doel.
+Alles in `design/stad/verfhof/proef/dye_court/`:
 
-| beeld | wat |
+| bestand | wat |
 | --- | --- |
-| `design/stad/verfhof/proef/dye_court/hele_plaatje.jpg` | alles op een rij; de stippellijn is de grens van The Dye Yard |
-| `.../dye_court/vier_spelbeelden.jpg` | links, midden, de kooien bij een dichte en een open grens (nog zonder de luifel in de hof) |
-| `.../dye_court/luifel_in_de_hof.jpg` | de luifel en de springroute |
-| `.../dye_court/achtergrond_nu_en_nieuw.jpg` | de achtergrond nu en een eerdere versie van de nieuwe, op spelgrootte (de laatste staat in `vier_spelbeelden.jpg`) |
-| `design/stad/verfhof/proef/kelder/` | de kelder: het hele plaatje, van dichtbij, open luik, open poort, `beweging.mp4` |
+| `norm_hele_plaatje.jpg` | **de norm**, het hele level op een rij (200 px per Amir) |
+| `norm_1` tot `norm_9` (`.jpg`) | hetzelfde beeld in stukken op spelgrootte, 1920 x 1080, van de savanne links tot de kelder |
+| `norm_plaatsing.json` | elke plek van wat erbij komt, in Amir, met bij The Dye Yard het huis waar het bij hoort |
+| `luifel_in_de_hof.jpg` | de luifel en de springroute |
+| `hele_plaatje.jpg` | hetzelfde met de grens als stippellijn |
+| `../kelder/` | de kelder van dichtbij, met `beweging.mp4` |
 
-De beelden zijn montages: het echte spel met de nieuwe stukken erop geplakt. Er is niets van in de code.
+Zo werk je ermee:
+
+- **Neem opbouw, plek, maat, kleur en volgorde van de lagen over.** Verzin geen eigen indeling, ook niet als iets makkelijker kan.
+- **Vergelijk na elke stap.** Maak in het spel een beeld van dezelfde plek, zet het naast het normbeeld en noem zelf de verschillen voor Tom erom vraagt.
+  Voor het hele plaatje: een extra breed venster met `view: 0.5` (`bron/scripts/dye_court/pano8.js` doet dat).
+- **Kan iets niet zoals op het beeld, of speelt het slecht? Overleg eerst met Tom**, met een beeld van je alternatief.
+- Mag anders zijn: Amir staat er alleen voor de maat, de zon en de wolken, en door de parallax verschuiven de achterste lagen als de camera beweegt.
+  Bij stilstand in het midden van een plek moet het kloppen. Van de achtergrond moet de indeling herkenbaar gelijk zijn.
+- De montage is niet in het spel gemaakt. Botsingen, sprongen, avond en nacht zijn dus niet getest.
+
+**Bevraag Tom daarna pas** (de vragen onderaan), en bouw dan.
 
 ## Wat er al is en wat erbij komt
 
@@ -27,7 +39,8 @@ De beelden zijn montages: het echte spel met de nieuwe stukken erop geplakt. Er 
 | achter de straat boven de bogen | huizen in de verte | open lucht met de overkant van de hof (hieronder) |
 | huizen links en rechts van de hof | koopman, pilaren en meer | links geen huis vlak voor de brug, rechts een dichte stadspoort als einde |
 | luifel met kistje in de hof | nee | nieuw |
-| deuren en luik | doen niets | luik open naar de kelder; de rest is een vraag |
+| deuren en luik | doen niets | de middelste deur naar Duka, het luik (soms open) naar de kelder; de tempel is nog een vraag |
+| opening onder in de verftoren | een donkere nis met droogrek | dichtgemaakt met leem, met een deur naar Bibi Shani; het droogrek in de nis vervalt |
 | kelder | nee | nieuw, beelden in `design/stad/verfhof/kelder/` |
 | The Dye Yard | eindigt bij de rechtergrens | grens die opengaat naar de hof, kooien, savanne links, andere achtergrond |
 
@@ -48,6 +61,9 @@ De beelden zijn montages: het echte spel met de nieuwe stukken erop geplakt. Er 
 - De rieten kramen blijven op hun plek in The Dye Yard.
 - Een luifel (geen luifelkraam) die je kunt bespringen. Voorkeur: **frontaal in de hof, met een kratje ervoor**, zodat je vanuit het
   midden weer omhoog kunt.
+- **Wie waar zit (26-12-2026):** Duka achter de middelste deur beneden in de hof. Kivuli en Jeradi eventueel in de kelder, als het luik open staat.
+  Bibi Shani in de verftoren, **achter een deur in de opening onderin** (Tom koos de deur boven een open winkel). Daarachter komt haar kamer
+  (`SHANI.huis.kamer`, zoals op Ishmul).
 - De kelder zie je alleen als je erin bent. Je gaat erin door het luik. De trap heeft geen zichtbare treden. Wat beweegt en wat kleur
   heeft, komt uit code (vlammen, verfstralen, druppels). Links van het traliepaneel is een donkere hoek voor een zegel: "daar gaan we iets mee
   verstoppen".
@@ -55,7 +71,7 @@ De beelden zijn montages: het echte spel met de nieuwe stukken erop geplakt. Er 
 ## Maten
 
 x en y in Amir, dezelfde assen als `design/stad/verfhof/plaatsing.json`: x 0 is de linkerkant van de hof, y 0 de achterkant van de straat,
-omlaag is plus. In het ontwerp ligt de rechtergrens van The Dye Yard op x -3,2 en de rechterkant van huis 0 op x -6,7.
+omlaag is plus. **De volledige lijst staat in `norm_plaatsing.json`**; hieronder de uitleg. In het ontwerp ligt de rechtergrens van The Dye Yard op x -3,2 en de rechterkant van huis 0 op x -6,7.
 
 ### De hof
 
@@ -65,6 +81,7 @@ omlaag is plus. In het ontwerp ligt de rechtergrens van The Dye Yard op x -3,2 e
 | kistje | midden x 9,13, bestaand `kistjes`, loopvlak 0,39 Amir | `design/stad/kooi/kistje.png` |
 | droogpalen | x 1,15 (top y -2,40) en x 3,875 (top y -2,55, onder de brug door tot op de vloer van de achterhof) | `aankleding/droogpaal.webp` |
 | waslijnen | paal, paal, verftoren (en verftoren, tempel), drie valere doeken per lijn | `aankleding/verfdoek_*.webp`, `design/stad/gordijn/` |
+| deur van Bibi Shani | muurstuk x 7,757, y -1,354, 1,253 x 1,417, achter het houten kozijn en de schoren van de toren; de deur midden erin (x 8,383), 1,22 hoog, bruin als de andere deuren; drie kruidenbosjes, een zak en manden | `aankleding/toren_muurstuk.webp`; de rest bestaat (`design/deur/`, `design/shani/werkplek/spel/`, `design/stad/binnen/`). Beeld: `proef/dye_court/deur_van_shani.jpg` |
 | stadspoort | een dichte pleinpoort rechts van de hof, zoals aan het eind van de Water Court, linkerkant ongeveer x 17,7 | bestaat |
 
 De springroute: kistje, luifel, door de dunne brugvloer naar de straat (1,94 Amir boven de hof). Gerekend met een sprong van 0,83 Amir
@@ -96,7 +113,8 @@ y 0 op pixel 1279) en `achtergrond.json` met de huizen per laag (soort, verdiepi
 
 - Drie lagen en een tussenlaag, een **vaste indeling** in plaats van de willekeurige rij: ver (daken, moskee, palmen), midden (nevel 0,46),
   voor (nevel 0,36, met stegen ertussen, een bogenmuur met een boom erachter), en de tussenlaag (nevel 0,15) achter de kooien.
-- De lagen zijn een voorbeeld van een camerastand. Bouw ze uit de losse gevels, elk met zijn eigen parallax; gebruik de beelden niet als een plaat.
+- De lagen tonen de indeling zoals Tom hem wil, vanuit een camerastand. Neem die indeling over, maar bouw hem uit de losse gevels met per laag zijn eigen
+  parallax; gebruik de beelden niet als een plaat.
 - Let op: de achterrijen zoomen nu niet mee met `view`. De maten in `achtergrond.json` kloppen voor `view` 0,8.
 - Niet bekeken bij avond en nacht. Dat moet nog, want The Dye Yard heeft die versies ook.
 
@@ -123,22 +141,19 @@ Bij het inbouwen: `python3 tools/gen-klein.py` en `python3 tools/gen-offline-man
 
 ## Vragen aan Tom
 
-Een voor een stellen, met een voorstel erbij. Het voorstel hieronder komt van Claude en is **niet** door Tom bevestigd.
+Een voor een stellen, met een voorstel erbij. **Hoe het eruitziet is geen vraag meer:** dat staat op het normbeeld (de luifel in de hof, de kooien, de
+kuipen, het vaandel, de waslijnen, de zon op de tempeldeur, de teerpot). De luifel aan de verftoren uit een eerder idee vervalt. Dit gaat over hoe het werkt.
 
-1. **Beantwoord (26-12-2026):** een veilige plek, met iedereen op een eigen plek (vraag 2).
-2. **Beantwoord (26-12-2026):** Shani heeft een open winkeltje in de nis onder de verftoren (het beeld komt nog uit het
-   Claude-project, tot dan tijdelijk met bestaande spullen); Duka zit achter de deur beneden in de hof; Kivuli en Jeradi zitten in de
-   kelder als ze er zijn, en dan staat het luik open. Nog open: een wacht op de grens, en volk.
-3. De luifel in de hof met het kistje: akkoord? En die aan de verftoren (een eerder idee) vervalt? Voorstel: ja.
-4. Mogen vijanden de luifel gebruiken, als er ooit gevochten wordt? Voorstel: nee.
-5. **Beantwoord (26-12-2026):** The Dye Yard wordt zoals op `hele_plaatje.jpg`, met alle hints.
-6. **Beantwoord (26-12-2026):** de beesten van rechts komen uit de kooien, met hetzelfde spawntempo, en je mag op de kooien springen.
+1. **Beantwoord (26-12-2026):** een veilige plek met handelaren, zonder vijanden.
+2. Wie staat er nog meer: een wacht op de grens, volk? En hoe vaak staat het luik open voor Kivuli of Jeradi (knikkerzak)? Jeradi staat nu tijdelijk in de
+   winkelkamer, tot deze hof er is; Shani wisselt nu per bezoek van plek.
+3. Vervallen: er wordt niet gevochten, dus vijanden gebruiken de luifel niet.
+4. **Beantwoord (26-12-2026):** de beesten van rechts komen uit de kooien, met hetzelfde spawntempo, en je mag op de kooien springen.
    Elk wild dier moet eruit kunnen komen (nu hyena, slang en schorpioen; `DKOOI.beest` kent alleen hyena en slang, dus de schorpioen
    komt erbij). Een lege kooi wordt binnen de ronde weer vol (in The Raid pas de volgende ronde, `raidKooienVol`). Is de hof open, dan
    blijven de deurtjes dicht. Links lopen de beesten vanuit de savanne het dorp in. Het Duel (`PVP_LEVEL`) krijgt hetzelfde beeld,
    met dichte kooien. Nog te maken: hoe het vullen eruitziet (voorstel van Claude: een nieuw beest komt uit het donker achterin).
-7. De rieten kramen vast aan het huis, zodat ze op elk scherm gelijk staan? Zo ja: midden voor het huis of op de rand?
-8. Welke tempeldeur (zon, legende of oog), en wat opent hem? In alle beelden staat de zon.
-9. De kelder: wie mag erin en wanneer, wat opent het valhek, wat zit erachter en wat doet het zegel? Mag eerst dicht blijven.
-10. De teerpot in de kelder: goed zo? Tom heeft er nog niets over gezegd.
-11. Hoe heet de stad? Ideeën: Nilara, Nilamu, Tarangi, Rangwe (nila is Swahili voor indigo, rangi voor kleur). Niet gecheckt of ze al bestaan.
+5. De rieten kramen: het normbeeld toont ze zoals op een scherm van 1080 hoog. Mogen ze vast aan het huis, zodat elk scherm dat laat zien? Voorstel: ja.
+6. Wat opent de tempeldeur, en wat zit erachter? Mag eerst dicht blijven.
+7. De kelder: wat opent het valhek, wat zit erachter en wat doet het zegel? Mag eerst dicht blijven.
+8. Hoe heet de stad? Ideeën: Nilara, Nilamu, Tarangi, Rangwe (nila is Swahili voor indigo, rangi voor kleur). Niet gecheckt of ze al bestaan.
