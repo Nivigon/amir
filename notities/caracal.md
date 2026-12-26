@@ -1,11 +1,9 @@
-# De caracal (Dakjager) en zijn stadswacht: klaargezet, nog niet gebouwd
-
-Branch: `claude/caracal-klaarzetten`, tot het testlevel gemerged is.
+# De caracal (Dakjager) en zijn stadswacht (CAR, Stad 25)
 
 Een dier voor de stadslevels van Ishmul (Tom, 22-12-2026: alleen mensen is saai): een caracal aan een ketting, die een stadswacht
-vasthoudt en loslaat, of die aan een paal vastzit. De animaties zijn door Tom goedgekeurd. **Er staat nog geen regel spelcode**: de
-beelden, de getallen en deze bouwinstructie staan klaar, het testlevel moet nog gemaakt worden. Tom gaf op 26-12-2026 toestemming voor
-een testlevel (regel 3), niet voor een plek in Ishmul zelf of in Co-op.
+vasthoudt en loslaat, of die aan een paal vastzit. De animaties zijn door Tom goedgekeurd. Hij staat sinds 26-12-2026 in
+**Stad 25: The Rooftop Hunter** (`STAD_25`) en in de sandbox (rij Caracal: Loose, Chained to the post, With his guard), nog niet in
+Ishmul, Co-op of een ander level. Daar is een apart ja van Tom voor nodig.
 
 **Kijk eerst hoe het hoort:** `python3 -m http.server`, dan `/enemies/caracal/docs/bekijker.html`. Die speelt alle animaties en vier
 scènes (patrouille, ze zien Amir, aan de paal, loslaten) op precies de bestanden hieronder. De code erin (`wereld`, `sim`, `drawRope`,
@@ -60,45 +58,79 @@ Alles in wacht-px: de wacht is 420 px hoog en 1,3 Amir, dezelfde maat als `WV` (
 5. **Aan de paal:** kat `dreig`, en als Amir te dichtbij komt `ruk_in`, `ruk`. De ketting bepaalt hoe ver hij komt.
 6. **Van het dak:** `dreig` op de rand, `sprong` 0 t/m 5, dan `val`. Alleen omlaag.
 
-## Voorstel voor het testlevel
+## De code
 
-Dit is een voorstel van Claude, geen besluit van Tom. Een vlakke straat van Ishmul (veld `stad` met gevels, zoals de Stad-levels), dag, met
-genoeg ruimte tussen de stukken, in deze volgorde vanaf Amir (hij loopt naar links):
+In `index.html`, kop `de caracal (Dakjager) en zijn stadswacht`:
 
-1. **Aan de paal:** een caracal die je veilig kunt bekijken. Je leert hoe ver de ketting reikt.
-2. **De patrouille:** wacht en kat lopen heen en weer. Zien ze je, dan speelt de scène tot en met loslaten: eerst de kat, een paar
-   seconden later de wacht met zijn speer (`wachtv`).
-3. **Van een galerij:** een losse caracal die loert, naar beneden springt en vecht.
+| wat | namen |
+| --- | --- |
+| maten, schuiven, laden | `CAR` (`CAR.zet` zijn de schuiven), `CAR_DATA` en `KW_DATA` (de json), `carBank`, `kwBank`, `carLaad`, `carLaadLevel`, `carVrijgeven` |
+| neerzetten | `carSpawn`, `makeCaracal`, `makeKetting`, `carLijst`, `kwLijst`, `carPalen`, `carLeeg` |
+| de kat | `updateCaracal`, `carPaalStap`, `carAfzet`, `carSprong`, `carLanding`, `carNeer`, `hitCaracal`; standen `rust`, `zie`, `kies`, `tell`, `sprong`, `val`, `open`, `raak`, `dood` |
+| de wacht met zijn kat | `updateKetting`, `carPatr`, `carHang`, `kwLos`, `kwLaatGaan`, `hitKetting`; fases `patr`, `stop`, `zie`, `ruk`, `houd`, `los`, `trek` |
+| de ketting | `carTouwStap` (het touwtje), `carAnker` (hand of paal), `carKlem` (trekt de kat terug tot hij past) |
+| tekenen en paneel | `carTeken`, `kwTeken`, `carTouwTeken`, `carPaalTeken`, `carPaneelStap` |
 
-Het gevecht met de kat, als begin: hij sluipt naar je toe, blijft laag dreigen als waarschuwing, springt dan vlak. Richting en afstand liggen
-vast bij de afzet, dus op tijd weg of eronderdoor werkt altijd. Mist hij, dan is hij even open. Zet de waarden (waarschuwing, sprongafstand,
-open moment, rust, hoe lang de wacht hem vasthoudt) in een paneel zoals Guard: tune, zodat Tom ze zelf afstelt.
+- **Spawn:** `k: 'caracal'` met `aan: 'paal'` of `aan: 'wacht'`, zonder `aan` los. `dak: 401` zet hem op een galerij. Het levelveld
+  `carTune: true` toont het paneel Caracal: tune (bewaard in de browser, `amir_car_zet`).
+- **Laden:** alleen een level met zo'n spawn haalt de beelden op, en `laadVrij` geeft ze weer vrij. In Test 113 laadt er niets van.
+- **x is het midden van zijn lijf**, niet de oorsprong van het beeld: `carOx` en `kwOx` rekenen om.
+- **De overgang:** na `trek` maakt `updateKetting` op dezelfde plek een gewone `makeWachtv`, met de levens die hij nog heeft. Alleen
+  dan staat `groei` aan (`WV_GROEI`): de vechtbeelden beginnen 3% groter en zijn in 0,1 s op hun eigen maat.
+
+## Hoe het speelt
+
+1. **Aan de paal:** hij ziet je, dreigt laag en springt op als je binnen een halve Amir van zijn bereik komt. Binnen de ketting krabt hij, erbuiten nooit.
+2. **De patrouille:** de lus van de bekijker. Zien ze je (4 Amir), dan maken ze hun draai af, gromt de kat, springt hij op en houdt de
+   wacht hem `houd` seconden vast. Daarna wijst hij, laat hij los en trekt hij zijn speer.
+3. **Van de galerij:** hij loert over de rand en springt als je binnen 1,35 Amir komt. Alleen omlaag.
+
+**Het gevecht:** ver weg loopt hij, dichterbij sluipt hij, dan `tell` (laag dreigen) en de sprong. Bij de afzet liggen richting en
+afstand vast, dus wegstappen of bukken werkt altijd. Mis: `open`, hijgend. Raak: meteen rust, geen open moment.
+
+| schuif (`CAR.zet`) | begin |
+| --- | --- |
+| waarschuwing voor de sprong | 450 ms |
+| sprongafstand | 0,68 Amir (de 219 px van de bekijker) |
+| open na een misser | 900 ms |
+| rust tussen aanvallen | 1,1 s |
+| levens | 2 |
+| hoe lang de wacht hem vasthoudt | 1,2 s |
+
+## Zelf gekozen (Claude, 26-12-2026), Tom beslist na het spelen
+
+- Twee levens, een leven schade. Je kunt de kat ook aan de ketting raken, aan de paal en bij de wacht.
+- Raak je de kat of de wacht voor het loslaten, dan laat de wacht meteen los. Gaat de wacht dood, dan vecht de kat los verder, en andersom.
+- Het vasthouden is veel korter dan de scène in de bekijker (bijna zes seconden).
+- De ketting aan de wacht is de hele scène 362 px, zoals in de bekijker. De 332 px uit de tabel hierboven gebruikt het spel niet: korter
+  worden tijdens het opspringen gaf een ruk.
+- In de bekijker rekte de ketting even uit als de wacht zich schrap zette terwijl de kat nog laag zat. In het spel springt de kat eerst en
+  volgt de wacht 250 ms later (`schrapNa`), en `CAR.rukIn` houdt de kat iets langer achter.
+
+## Testen
+
+`node tools/caracal_test.js` (`--deel paal|wacht|vecht|dak|zand|speel`, `--uit map`): meet elke stap of de ketting vastzit en niet langer
+wordt, of niemand verspringt of zweeft, speelt het gevecht na, loopt het level uit en maakt schermafdrukken. Uitkomst op 26-12-2026: de
+uiteinden 0 px ernaast, de ketting hooguit 1,2% langer dan zijn maat (schakels die nog ontspannen).
 
 Regel 7 geldt ook voor de kat: niet over keien, ravijnen of treden. Omlaag van een galerij springen is hier deel van het idee; omhoog niet.
 
-## Nog open, vraag het Tom na het spelen
+## Nog open
 
-- Hoeveel levens en schade, en of je de kat al aan de ketting kunt raken.
-- Wat de kat doet als de wacht eerst doodgaat, en andersom.
-- Hoe lang het vasthouden duurt: in de bekijker bijna zes seconden van oren spitsen tot loslaten, voor een gevecht is dat lang.
-- Of hij later als sfeerdier in de Water Court loopt, zonder gevecht.
+- De waarden van de schuiven, en de keuzes hierboven.
+- Of en waar hij in Ishmul of Co-op komt, en of hij later als sfeerdier in de Water Court loopt, zonder gevecht.
 
 ## Bekende gebreken
 
-- **Er is nog geen beweging voor zijn open moment** (regel 19: nooit een stil beeld). Gebruik voor de proef `dreig` op halve snelheid; een
-  eigen hijgende of glijdende misser moet nog gemaakt worden.
-- Geen geluid: grommen, blazen, de sprong, de ketting en het loslaten moeten nog gemaakt worden.
+- **Er is nog geen eigen beweging voor zijn open moment** (regel 19: nooit een stil beeld). Nu speelt `dreig` op halve snelheid met hijgen;
+  een eigen hijgende of glijdende misser moet nog gemaakt worden.
+- Geen eigen geluid: grommen is nu de panter, hoger afgespeeld. Blazen, de sprong, de ketting en het loslaten moeten nog gemaakt worden.
 - De mantel van de vechtende wacht (Test 113) is blauwer dan het ontwerp; bij de overgang van `trek` zie je dat. De ketting-sets kloppen
   met `bron/dorne_basis_3c76f90d_hoofd15.png`.
 - In `ruk_in` springt het bolletje in een beeld van zijn keel naar zijn nek. In `los` is de voorste hand op een paar beelden donkerder, in
   `trek` gaat de speer heel even voor zijn gezicht langs. In de bocht van de kat zijn de oorpluimen iets dunner.
 - Bloed en wonden zitten niet in de beelden.
-
-## Na het bouwen
-
-- De beelden zitten nog niet in `offline-assets.json`, omdat het spel ze nog niet gebruikt. Laadt het level ze, draai dan
-  `python3 tools/gen-offline-manifest.py`. `gen-klein.py` hoeft niet (niet in zijn lijst).
-- Laad ze lui, zoals `wvLaadLevel`, zodat andere levels er niet zwaarder van worden.
+- Nieuwe of andere beelden: daarna `python3 tools/gen-offline-manifest.py`. `gen-klein.py` hoeft niet (niet in zijn lijst).
 
 ## Waar elk beeld vandaan komt
 
