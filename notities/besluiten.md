@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 26-12-2026 | De koereiger als sfeerdier; de plekken waar hij zit of loopt wijst Tom zelf aan op schermbeelden van het level, voor er gebouwd wordt. Bij de afzet veert de tak mee en vallen er blaadjes, zonder nieuwe beelden voor de boom | Het spel levendiger maken; de vogel hoort op plekken die kloppen, en de wind in de planten gaf eerder lag | notities/koereiger.md |
 | 26-12-2026 | The Blind Strike: bij de bandiet voor de poort komt het wolkje met de knoppen pas na een mislukte poging of na 20 seconden | Tom: de eerste keer niet, zodat het een proef blijft; de 20 seconden is een keuze van Claude | notities/tutorial.md |
 | 26-12-2026 | The Blind Strike: tien seconden om te reageren en voor de combo (was 2,5 en 3), de perfecte worp is een optie (E gaat door), en de knoppen staan in een wolkje in de stijl van "[E] Talk" boven de oefenpop | Tom: je moet veel langer krijgen, en de perfecte worp mag je proberen maar hoeft niet. De proefbandiet ook 10 s blind: keuze van Claude, anders kwam de haast daar terug | notities/tutorial.md |
 | 26-12-2026 | Onder The Dye Court ligt een begraven oude stad die wegzakt in het donker, met een zwarte voorgrond die ook voor de trappen langs loopt | Tom: je ziet een bak bruin onder de vloer; het zwart moet over de trap heen | notities/verfhof.md |
