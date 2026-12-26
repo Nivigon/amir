@@ -42,7 +42,9 @@ const zeg = (ok, naam, uit) => { if (!ok) mis++; console.log((ok ? 'OK    ' : 'F
     const [van, tot] = (stuk || '1-10').split('-').map(Number);
     for (let i = van - 1; i < tot; i++){
       await start(i, ['speer', 'stok', 'vuur'][i % 3]); await foto('level' + (i + 1));
-      const r = await p.evaluate(() => ({ naam: level.name, stok: stokAan(), vuur: !!pvp.vuur, hl: (level.hinderlagen || []).length, fase: pvp.coop.fase }));
+      const r = await p.evaluate(() => ({ naam: level.name, stok: stokAan(), vuur: !!pvp.vuur, hl: (level.hinderlagen || []).length, fase: pvp.coop.fase,
+        los: level.fakkels.filter(f => !level.stad.gevels.some(g => { const m = stadGevelMaat(g, nowScale()); return f.x > m.left && f.x < m.right; })).map(f => f.x) }));
+      zeg(!r.los.length, '  elke fakkel hangt aan een huis', r.los);
       zeg(r.fase === 'ep' && r.stok === (i % 3 > 0) && r.vuur === (i % 3 === 2), 'start ' + r.naam, r);
       // elke hinderlaag: ernaartoe, wachten tot het gevecht begint, tellen of iedereen er is en binnen de lijn staat, en ze opruimen
       for (let h = 0; h < r.hl; h++){
