@@ -29182,8 +29182,9 @@ function stokBlokGestuit(s){
 }
 // het beeld met de stokken, of null als een andere pose voorgaat
 function stokBeeld(attacking, moving, frame){
-  if (!stokAan() || stokKwijt) return null;          // ontwapend (ONTW): de gewone sets zonder speer
-  if (vaBeeld) return vaBeeld;                       // de vuurspuwer in zijn eigen beelden (VA)
+  if (!stokAan()) return null;
+  if (vaBeeld) return vaBeeld;                       // de vuurspuwer in zijn eigen beelden (VA), ook ontwapend: dan zonder fakkel (vaSpulNu)
+  if (stokKwijt) return null;                        // ontwapend (ONTW): de gewone sets zonder speer
   const B = stokBank;
   if (attacking || stokBlok.f >= 0){ stokIdleT = 0; stokFlexVan = null; }
   if (attacking && atkStok){
@@ -31006,9 +31007,9 @@ function vaOutfitVan(p){ const L = VUUR_OUTFIT.lijst; return L.find(o => o.id ==
 function vaVan(im){
   if (typeof im !== 'string' || !im.startsWith('vuur|') || !va || !va.data || !vaBinnen()) return null;
   const [, set, n, z] = im.split('|'), f = +n, S = Object.hasOwn(va.data.sets, set) && va.data.sets[set];
-  return S && S.b[f] ? { set, f, e: S.b[f], zwaar: /^[zw]?[1-3]?$/.test(z || '') ? z || '' : '' } : null;   // zwaar: welke fakkel en kalebas (vaSpulNu)
+  return S && S.b[f] ? { set, f, e: S.b[f], zwaar: /^[zwx]?[1-3]?$/.test(z || '') ? z || '' : '' } : null;   // zwaar: welke fakkel en kalebas (vaSpulNu)
 }
-function vaVorm(set, f){ const c = va.vorm.get(set + f); return c ? vaVul(c) : vaDoek(set, f); }   // voor de schaduw: welke outfit maakt niet uit, dus een beeld voor allemaal
+function vaVorm(set, f, leeg){ const c = va.vorm.get(set + f + (leeg ? 'x' : '')); return c ? vaVul(c) : leeg ? vaDoek(set, f, undefined, 'x') : vaDoek(set, f); }   // voor de schaduw: welke outfit maakt niet uit, dus een beeld voor allemaal
 // achter het laadscherm: de beelden van een vuurspuwer in het team in zijn outfit, en hun schaduw, een per taak
 function vaAnderWarm(kleur, O){
   if (!mpCoopAan() || !mpVuurIemand() || !va || !va.data || !vaBinnen()) return [];
@@ -31097,9 +31098,10 @@ function vaRuim(){
   }
 }
 // een beeld samengesteld: de lagen op volgorde, een keer gemaakt en bewaard. De vlam niet: die beweegt (vaVlamTeken)
-// spul: 'z' met de zware fakkel, 'w' met de witte (Ilúvatar), en 1 tot 3 voor de kalebas (kalTrap), leeg de gewone; van een teamgenoot staat dat in zijn stand (vaVan)
+// spul: 'z' met de zware fakkel, 'w' met de witte (Ilúvatar), 'x' zonder fakkel (ontwapend, ONTW), en 1 tot 3 voor de kalebas (kalTrap), leeg de gewone; van een teamgenoot staat dat in zijn stand (vaVan)
 function vaSpulVol(){ return vaFakkelNu() + (kalTrap() || ''); }   // wat hij heeft
-function vaSpulNu(){ const h = wapHand('vuur'); return h === null ? vaSpulVol() : h; }   // wat hij in handen heeft: na een koop nog even het oude (WAPK)
+function vaSpulHand(){ const h = wapHand('vuur'); return h === null ? vaSpulVol() : h; }   // na een koop nog even het oude (WAPK)
+function vaSpulNu(){ const s = vaSpulHand(); return stokKwijt ? 'x' + s.replace(/\D/g, '') : s; }   // wat hij in handen heeft; ontwapend (ONTW) is dat geen fakkel: 'x'
 function vaDoek(set, f, kl = vaOutfitNu(), spul = vaSpulNu()){
   const zwaar = va.data.sets[set].b[f].k ? spul : spul.replace(/\d/, ''), trap = +zwaar.slice(-1) || 0, fak = zwaar.replace(/\d/, '');   // zonder kalebas in beeld maakt zijn stap niet uit
   const id = kl.id + '|' + set + f + (zwaar ? '|' + zwaar : ''), soort = kl.id + '|' + zwaar; let c = va.doek.get(id);
@@ -31115,13 +31117,14 @@ function vaDoek(set, f, kl = vaOutfitNu(), spul = vaSpulNu()){
     g.drawImage(fak && naam.startsWith('fakkel_') ? vaZwaarItem(naam, fak === 'w' ? 'wit' : 'zwaar') : va.item[kb ? naam + '_' + trap : naam], -gx - I.w * (b - 1) / 2, -gy, I.w * b, I.h); g.restore(); };
   const fakkel = () => { const n = 'fakkel_' + e.f[3], I = J.items[n]; ding(n, e.f, I.g[0], I.g[1]); };
   const kalebas = () => { const n = e.k[3] ? 'kalebas_open' : 'kalebas_dicht', I = J.items[n]; ding(n, e.k, (e.k[5] - I.o[0]) * I.s, (e.k[6] - I.o[1]) * I.s); };
-  if (e.k && e.k[4]) kalebas(); if (e.f && e.f[4]) fakkel();
+  const hand = e.f && fak !== 'x';
+  if (e.k && e.k[4]) kalebas(); if (hand && e.f[4]) fakkel();
   lijf(e.l);
-  if (e.k && !e.k[4]) kalebas(); if (e.f && !e.f[4]) fakkel();
+  if (e.k && !e.k[4]) kalebas(); if (hand && !e.f[4]) fakkel();
   if (e.v) lijf(e.v);                              // de vingers over het handvat
   c = document.createElement('canvas'); c._u = u; c._ux = x0; c._uy = y0;
   c.complete = true; c.naturalWidth = Math.round(J.W * VA_K); c.naturalHeight = Math.round(J.H * VA_K); c._va = e; c._vaNaam = 'vuur|' + set + '|' + f + (zwaar ? '|' + zwaar : '');   // voor wie er een plaatje in ziet (imgReady, de schaduw)
-  va.doek.set(id, c); if (!va.vorm.has(set + f)) va.vorm.set(set + f, c);
+  va.doek.set(id, c); const vk = set + f + (fak === 'x' ? 'x' : ''); if (!va.vorm.has(vk)) va.vorm.set(vk, c);
   return vaVul(c);
 }
 // achter het laadscherm: elk beeld in mijn outfit samenstellen en zijn schaduw bakken, zestien per taak (een per taak duurde het laden seconden langer)
@@ -31129,7 +31132,7 @@ function vaAlle(kleur, O){
   const blijft = [vaOutfitNu().id], L = [];
   if (mpCoopAan()) for (const p of pvp.spelers) if (p !== pvp.mij && mpVuurVan(p)) blijft.push(vaOutfitVan(p).id);
   for (const id of va.doek.keys()) if (!blijft.includes(id.split('|')[0])) va.doek.delete(id);   // van een outfit die niemand meer draagt
-  va.vorm.clear(); for (const [id, c] of va.doek) if (!va.vorm.has(id.split('|')[1])) va.vorm.set(id.split('|')[1], c);
+  va.vorm.clear(); for (const [id, c] of va.doek){ const [, b, z] = id.split('|'), vk = b + (z && z[0] === 'x' ? 'x' : ''); if (!va.vorm.has(vk)) va.vorm.set(vk, c); }
   const A = []; for (const n in va.data.sets) va.data.sets[n].b.forEach((_, f) => A.push([n, f]));
   for (let i = 0; i < A.length; i += 16) L.push(() => { for (const [n, f] of A.slice(i, i + 16)){ vaDoek(n, f); const v = vaVorm(n, f); amirSilhouet(v, kleur, O.vaag, O.dik); amirSilhouet(v, kleur); } });
   return L;
@@ -31248,7 +31251,7 @@ function vaMond(){
 // T: die van een teamgenoot, { e, q, N } (vaVlamVan)
 function vaVlamMaat(){ return vsVlamK() * (1 + VA.laad * (vsGloed > 0 ? 1 : vsLaadDeel()) + (vsLaad && vsLaad.vol ? 0.06 * Math.sin(vsKlok * 40) : 0)); }
 function vaVlamTeken(w, achter, T){
-  const J = va.data, e = T ? T.e : vaBeeld._va; if (!e.f || e.u || !!e.f[4] !== achter) return;   // u: de vlam is uit
+  const J = va.data, e = T ? T.e : vaBeeld._va; if (!e.f || e.u || !!e.f[4] !== achter || (T ? T.leeg : stokKwijt)) return;   // u: de vlam is uit; ontwapend (ONTW) heeft hij geen fakkel
   const k = w / J.W, a = e.f[2] * Math.PI / 180, kop = J.items['fakkel_' + e.f[3]].kop, n = 'vlam_' + Math.floor(vsKlok * VA.vlamFps) % 4, I = J.items[n];
   const q = k * (T ? T.q : vaVlamMaat());
   if (vlNieuw() && vfKan('vlam')){ vlVlamTeken((e.f[0] + Math.sin(a) * kop) * k, (e.f[1] - Math.cos(a) * kop) * k, q, T && T.N); return; }
@@ -31258,7 +31261,7 @@ function vaVlamTeken(w, achter, T){
 // de vlam van een teamgenoot: zijn maat, hoek en lengte komen mee in zijn stand (g.vv)
 function vaVlamVan(V, g){
   const v = Array.isArray(g.vv) ? g.vv : [1, 0, 1.05];
-  return { e: V.e, q: vlTop(+v[0] || 0, 0, 2.5), N: { set: V.set, hk: vlTop(+v[1] || 0, -2.5, 2.5), lang: vlTop(+v[2] || 1, 0.5, 2) } };
+  return { e: V.e, leeg: V.zwaar[0] === 'x', q: vlTop(+v[0] || 0, 0, 2.5), N: { set: V.set, hk: vlTop(+v[1] || 0, -2.5, 2.5), lang: vlTop(+v[2] || 1, 0.5, 2) } };
 }
 // wat er van mijn vuur in mijn stand meegaat (pvpVang): de vlam, en waar mijn spuw nu uitkomt
 function vaZend(){
@@ -31537,7 +31540,7 @@ function vlPlofTeken(cx, scale, groundY){
   }
 }
 function vfKop(){                                  // de kop van de fakkel in de wereld, of null
-  if (!vuurAan() || !vaNu.set) return null;
+  if (!vuurAan() || !vaNu.set || stokKwijt) return null;   // ontwapend (ONTW): geen fakkel
   const J = va.data, f = J.sets[vaNu.set].b[vaNu.f].f; if (!f) return null;
   const a = f[2] * Math.PI / 180, kop = J.items['fakkel_' + f[3]].kop, kant = facing === 1 ? 1 : -1;
   return { x: playerX() + kant * (J.ANKER - f[0] - Math.sin(a) * kop) * nowScale(), h: ph + J.GROUND - f[1] + Math.cos(a) * kop, kant };
@@ -31545,7 +31548,7 @@ function vfKop(){                                  // de kop van de fakkel in de
 // de kop van de fakkel van een teamgenoot, op zijn getekende plek; zonder fakkel in beeld zijn mond
 function vfKopVan(p){
   const g = pvp && pvp.anders[p] && pvp.anders[p].g, V = g && vaVan(g.im); if (!V || g.dw == null) return null;
-  const J = va.data, k = g.dw / J.W, [x, y] = V.e.f ? vlKopVan(V.e) : V.e.m;
+  const J = va.data, k = g.dw / J.W, [x, y] = V.e.f && V.zwaar[0] !== 'x' ? vlKopVan(V.e) : V.e.m;
   return { x: g.x + (g.dx + (g.fl ? g.dw - x * k : x * k)) * nowScale(), h: g.h - g.dy - y * k, kant: g.fl ? 1 : -1 };
 }
 // een straal: hij volgt de fakkel (of met mond zijn mond) tot eind, of tot kan() nee zegt. Dan scheurt hij los en dooft hij op zijn plek.
@@ -33263,7 +33266,10 @@ const ONTW = {
   hand: 0.55,                      // vanaf deze hoogte (in Amir) vliegt hij weg
   rugNa: 1.6,                      // de speer: zo lang voor je er een van je rug trekt
   len: 0.5,                        // een losse stok, in Amir
-  pak: 0.75                        // zo dichtbij (in Amir) raap je ze op
+  pak: 0.75,                       // zo dichtbij (in Amir) raap je ze op
+  // de fakkel van de vuurspuwer: beeld: welke stand uit vuur.json (1 is hem van opzij, met zijn hele steel); lig: zo ligt hij (rad, de bol rust op de grond),
+  // hoog: het midden dan boven de grond (px van vuur.json); vlam: de maat van de vlam, in de lucht en op de grond
+  fakkel: { beeld: 'fakkel_1', lig: 1.417, hoog: 11, vlam: [0.95, 0.7] }
 };
 let stokKwijt = false;
 const ontwVlucht = [], losseStokken = [];
@@ -33284,6 +33290,7 @@ function ontwStokSoorten(){
   if (s.startsWith('kovu')) return ['kovu', s === 'kovu1' ? '' : s.slice(5)];
   return [s, s];
 }
+// (de vuurspuwer verliest zijn fakkel: ontwFakkelNu)
 function ontwReset(){ stokKwijt = false; ontwVlucht.length = 0; losseStokken.length = 0; }
 function wapenKwijt(fromLeft){
   if (!ONTW.aan || dead || !running) return;
@@ -33292,10 +33299,14 @@ function wapenKwijt(fromLeft){
     vh: CHAR_H * ONTW.vh * kh, rot, vr: dir * ONTW.draai * (0.8 + Math.random() * 0.4), dir }, extra || {}));
   if (STOK_AAN && stokBank){
     if (stokKwijt) return;
+    const fakkel = ontwFakkelNu();                 // de vuurspuwer: zijn fakkel, geen stokken
     stokKwijt = true; stokBuf = false; atkStok = null; atkFrame = -1; atkAcc = 0; stokBlok.f = -1; stokBlok.vast = false; stokBlok.venster = 0;
+    if (fakkel) ontwFakkelVlieg(fakkel, dir);
+    else {
     const [los1, los2] = ontwStokSoorten();
     vlieg('stok', 1.1, 0.9, 0.4, { los: los1 }); vlieg('stok', 0.75, 1.15, -0.6, { los: los2 });
     ontwStokImg(los1); ontwStokImg(los2);
+    }
   } else if (spearFound && !mesInHand()){
     const blauw = speerBlauw;
     spear = false; spearFound = false; spearX = null; spearH = null; thr = null; atkFrame = -1; atkAcc = 0; swFrame = -1;
@@ -33325,7 +33336,7 @@ function ontwStap(dt){
       ontwVlucht.splice(i, 1);
       puffWorld(v.x, 3, 0, 0.8, vloer);
       if (v.soort === 'speer') eigenSpeerLos(v.x, v.dir, v.blauw, vloer);
-      else losseStokken.push({ x: v.x, h: vloer, f: v.dir, rot: (v.vr > 0 ? 1 : -1) * 0.08, los: v.los || '' });
+      else losseStokken.push({ x: v.x, h: vloer, f: v.dir, rot: ontwIsFakkel(v.los) ? v.dir * ONTW.fakkel.lig : (v.vr > 0 ? 1 : -1) * 0.08, los: v.los || '' });
     }
   }
   // de stokken zijn weg (een reset van iets anders): dan heb je ze weer
@@ -33338,11 +33349,34 @@ function stokOpraapBij(){
 }
 function stokOpraap(){
   if (!stokOpraapBij() || dead) return false;
+  const fakkel = losseStokken.some(k => ontwIsFakkel(k.los));
   for (const k of losseStokken) puffWorld(k.x, 3, 0, 0.7, k.h);
   losseStokken.length = 0; stokKwijt = false; stokReset();
   houtRaak(STOK.toon.blok, 0.6);
-  flashHint('Sticks back in hand');
+  flashHint(fakkel ? 'Torch back in hand' : 'Sticks back in hand');
   return true;
+}
+// de fakkel van de vuurspuwer (Torch), in plaats van de stokken: dezelfde lijst en hetzelfde veld lk, met als soort 'fakkel' (de gewone), 'fakkelz' (Heavy)
+// of 'fakkelw' (Ilúvatar). Zijn beeld verliest hem intussen (vaSpulNu: 'x'), en hij houdt zijn eigen lijf en outfit
+function ontwIsFakkel(los){ return typeof los === 'string' && /^fakkel[zw]?$/.test(los); }
+function ontwFakkelNu(){ return vuurAan() ? 'fakkel' + vaSpulHand().replace(/[^zw]/g, '') : ''; }
+function ontwFakkelVlieg(los, dir){                // vanaf de plek en de hoek waarin hij hem vasthield; de draai komt precies uit op hoe hij ligt
+  const sc = nowScale(), J = va.data, I = J.items[ONTW.fakkel.beeld], e = vaNu.set && J.sets[vaNu.set].b[vaNu.f].f, kant = facing === 1 ? 1 : -1;
+  let x = playerX(), h = ph + CHAR_H * ONTW.hand, rot = 0;
+  if (e){ const a = e[2] * Math.PI / 180, m = I.g[1] - I.h / 2; rot = -kant * a; x += kant * (J.ANKER - e[0] - Math.sin(a) * m) * sc; h = ph + J.GROUND - e[1] + Math.cos(a) * m; }
+  const g = CHAR_H * ONTW.g, vh = CHAR_H * ONTW.vh, T = (vh + Math.sqrt(vh * vh + 2 * g * Math.max(0, h - ph))) / g;
+  const rond = Math.round((dir * ONTW.draai * T + rot - dir * ONTW.fakkel.lig) / (2 * Math.PI)) || dir;
+  ontwVlucht.push({ soort: 'stok', los, x, h, vx: dir * CHAR_H * sc * ONTW.vx, vh, rot, vr: (rond * 2 * Math.PI + dir * ONTW.fakkel.lig - rot) / T, dir });
+}
+// sx, gy: het midden in de lucht, of op de grond (ligt) de grond onder hem; vx, vh: zijn vaart, dan blijft de vlam achter
+function ontwFakkelTeken(sx, gy, scale, rot, los, ligt, vx = 0, vh = 0){
+  if (!va || !va.data || !vaBinnen() || sx < -300 || sx > W / viewZoom() + 300) return;
+  const F = ONTW.fakkel, I = va.data.items[F.beeld], z = los.slice(6), im = z ? vaZwaarItem(F.beeld, z === 'w' ? 'wit' : 'zwaar') : va.item[F.beeld];
+  if (ligt) gy -= F.hoog * scale;
+  ctx.save(); ctx.translate(sx, gy); ctx.rotate(rot); ctx.drawImage(im, -I.w / 2 * scale, -I.h / 2 * scale, I.w * scale, I.h * scale); ctx.restore();
+  if (!vfKan('vlam')) return;
+  const d = I.h / 2 - I.g[1] + I.kop, x = sx + Math.sin(rot) * d * scale, y = gy - Math.cos(rot) * d * scale, q = F.vlam[ligt ? 1 : 0] * scale;
+  if (vlNieuw()) vlVlamTeken(x, y, q, { set: null, hk: ligt ? 0 : vlTop(Math.atan2(-vx / nowScale(), CHAR_H * 1.2 + vh), -1.9, 1.9), lang: ligt ? 1 : 1.25 }); else vfVlam(x, y, q);
 }
 // een stok (vliegend of liggend): x is het midden, rot de draaiing, los de soort (ontwStokImg); de gewone stok is
 // 360 px breed en ONTW.len lang, een andere even groot naar verhouding (een kop maakt hem langer)
@@ -33358,7 +33392,8 @@ function ontwStokTeken(sx, gy, scale, rot, f, a, los){
 function ontwTeken(groundY, scale, cx){
   for (const v of ontwVlucht){
     const sx = cx + (v.x - world), gy = groundY - v.h * scale;
-    if (v.soort === 'stok') ontwStokTeken(sx, gy, scale, v.rot, v.dir, 1, v.los);
+    if (ontwIsFakkel(v.los)) ontwFakkelTeken(sx, gy, scale, v.rot, v.los, false, v.vx, v.vh);
+    else if (v.soort === 'stok') ontwStokTeken(sx, gy, scale, v.rot, v.dir, 1, v.los);
     else if (imgReady(javImg)){
       const len = javLen(scale), kk = len / JAV.w;
       ctx.save(); ctx.translate(sx, gy); ctx.rotate(v.rot); ctx.translate(len / 2, 0); javTeken(v.blauw, kk, 'plat'); ctx.restore();
@@ -33367,7 +33402,8 @@ function ontwTeken(groundY, scale, cx){
   const bij = stokOpraapBij();
   for (const k of losseStokken){
     const sx = cx + (k.x - world), gy = groundY - k.h * scale - CHAR_H * scale * 0.025;
-    ontwStokTeken(sx, gy, scale, k.rot, k.f, 1, k.los);
+    if (ontwIsFakkel(k.los)) ontwFakkelTeken(sx, groundY - k.h * scale, scale, k.rot, k.los, true);
+    else ontwStokTeken(sx, gy, scale, k.rot, k.f, 1, k.los);
   }
   if (bij){                                          // de E, zoals bij een speer op de grond
     const k = losseStokken[0], sx = cx + (k.x - world), gy = groundY - k.h * scale - CHAR_H * scale * 0.35;
@@ -33379,7 +33415,8 @@ function ontwTeken(groundY, scale, cx){
   if (typeof pvp !== 'undefined' && pvp && pvp.coop && pvp.anders) for (const p in pvp.anders){
     if (+p === pvp.mij) continue;
     const g = pvpAnderNu(p); if (!g || !g.lk) continue;
-    for (const k of g.lk) ontwStokTeken(cx + (k[0] - world), groundY - k[1] * scale - CHAR_H * scale * 0.025, scale, k[3] || 0, k[2], 1, k[4] || '');
+    for (const k of g.lk) if (ontwIsFakkel(k[4])) ontwFakkelTeken(cx + (k[0] - world), groundY - k[1] * scale, scale, k[3] || 0, k[4], true);
+    else ontwStokTeken(cx + (k[0] - world), groundY - k[1] * scale - CHAR_H * scale * 0.025, scale, k[3] || 0, k[2], 1, k[4] || '');
   }
 }
 // "Disarmed" boven Amir, zoals Dazed
@@ -33388,7 +33425,7 @@ function ontwTekstTeken(sx, topY, scale){
   const ah = CHAR_H * scale, a = Math.min(1, ontwTekst / 0.3);
   ctx.save(); ctx.globalAlpha = a;
   ctx.font = 'bold ' + Math.round(ah * 0.1) + 'px Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-  const y = topY - ah * (HP_BALK && !sandbox ? 0.26 : 0.12);
+  const y = topY - ah * (HP_BALK && !sandbox ? 0.26 : vsPunten() ? 0.18 : 0.12);   // boven de vuurblokjes van de vuurspuwer
   ctx.lineWidth = Math.max(2, ah * 0.018); ctx.strokeStyle = 'rgba(20,12,6,0.85)'; ctx.strokeText('Disarmed', sx, y);
   ctx.fillStyle = '#e8b25a'; ctx.fillText('Disarmed', sx, y);
   ctx.restore();
@@ -40520,7 +40557,7 @@ function startAttack(){
     if (swLading >= 1) sweepBuf = SWEEP_BUFFER; else sweepLeeg();
     return;
   }
-  if (stokKwijt && STOK_AAN){ if (!dead) flashHint('Disarmed! Pick up your sticks (E)'); return; }   // ontwapend (ONTW): niets om mee te slaan
+  if (stokKwijt && STOK_AAN){ if (!dead) flashHint('Disarmed! Pick up your ' + (vuurAan() ? 'torch' : 'sticks') + ' (E)'); return; }   // ontwapend (ONTW): niets om mee te slaan
   if (gkKan()){ gkStart(); return; }             // de grondklap: met de stokken in de lucht omlaag plus aanval (GK)
   if (gkAan() && !onGround && downKey() && !gkKan() && !gkFase && (gkKoelT > 0 || straalMoe())) balkSchud('grondklap');   // nog aan het afkoelen: het vak schudt
   // de stoktribe: omlaag is ook mediteren (STRAAL). Slaan breekt de meditatie af (ook de trance), dan is het de lage slag
@@ -108248,7 +108285,7 @@ function pvpSchaduwen(groundY, scale, cx){
     if (a <= 0.01) continue;
     ctx.save(); ctx.globalAlpha *= a;
     const rig = typeof g.im === 'string' && g.im.startsWith('rig|');
-    const vuur = vaVan(g.im), im = rig ? null : vuur ? vaVorm(vuur.set, vuur.f) : pvpBeeld(g.im);
+    const vuur = vaVan(g.im), im = rig ? null : vuur ? vaVorm(vuur.set, vuur.f, vuur.zwaar[0] === 'x') : pvpBeeld(g.im);
     if (drukAmirSober() || !im){
       drukEllips(sx, shY, CHAR_H * scale * DRUKTE.amirHalf, DRUKTE.amirAlfa * Math.max(0, 1 - hoog / AMIR_SCHADUW.weg));
     } else {

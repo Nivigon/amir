@@ -291,7 +291,12 @@ aan te pakken zijn. Volgorde, elk punt met een sandboxknop om oud en nieuw te ve
    grond gaan als `lk` in zijn stand mee voor het beeld van de anderen. De vlucht zelf zien de anderen niet.
    Meegenomen: een blok op de kap of de zwaai gaf Dazed (het blok zet `invuln`, en dat telde als treffer); nu niet meer
    (`stokBlok.vang` voor en na). De uitvalskap blijft gewoon te blokken, de zwaai rol of spring je.
-   Open: de losse stok is altijd de gewone stok, ook met Gold King, Lion Claw, Ardhi's Grip of Kovu in de hand.
+   **De vuurspuwer** (26-12-2026, Tom): hij verliest zijn fakkel, geen stokken. `ontwFakkelNu` kiest de fakkel in zijn hand
+   (gewoon, Heavy of Ilúvatar), `ontwFakkelVlieg` start hem op de plek en hoek waarin hij hem vasthield en laat de draai uitkomen
+   op hoe hij ligt, `ontwFakkelTeken` tekent hem met de vlam. Hij zit in dezelfde lijst en hetzelfde veld `lk`, als soort `fakkel`,
+   `fakkelz` of `fakkelw`. Zolang hij ligt houdt Amir zijn eigen lijf en outfit zonder fakkel en vlam: `vaSpulNu` geeft dan `x`, en dat
+   gaat in zijn beeldnaam mee naar de anderen (eerst viel hij terug op het lijf van de gewone Amir). Maten in `ONTW.fakkel`. Zijn aanvallen lopen
+   nog gewoon door zonder fakkel: of dat zo moet is een keuze voor Tom.
 6. **De draaizwaai rondom.** Gedaan (01-12-2026): de volle draai `draai360` met een tweede raakmoment achter hem (zie boven).
 
 Wacht op art en audio: de ruk van voren, en een eigen stem (een veteraan met een zwaar
