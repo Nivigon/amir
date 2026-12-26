@@ -27,11 +27,13 @@ het spel zelf niet), de functies beginnen met `vh`. Een level krijgt de hof met 
 - **De achtergrond (`VHA`)** is een vaste indeling uit `bron/achtergrond/`: elk huis zijn soort, hoogte, kleur, ramen en plint, een keer gebakken in de nevel van
   zijn laag en het uitzicht (`vhaBeeld`, `vhaTint`). Een laag schuift trager dan de straat (`par`), en daarom hoort hij bij een venster: de opening tussen twee
   gebouwen (`VHA.vensters`). Staat de camera op `mid`, dan klopt het met de norm. Links van het laatste huis toont een venster alleen de laag `savanne` (rotsreuzen en acacia's). `tussen` staat vast aan de straat. Geen paleis.
+  Achter de huizen van `voor` loopt de pleinmuur door tot op de straat, anders zie je in een steeg een leeg vlak.
 - **Links: de straat van The Dye Yard** (`verfhof.straat: true`). De drie huizen, galerij, trappen en kramen zijn gewone stadsdelen in `STAD_24`. Wat bij een huis
   hoort heeft `huis` en `uit` (Amir rechts van de linkermuur, `vhZet`): kuipen, vaandel, droogrek, vlekken en waslijnen staan in `VERFHOF.straatStukken`
   (`vhStraatTeken`, na de kramen, voor Amir). Tot `VERFHOF.grens` ligt de gewone straat van de stad en vaagt die van de hof uit (`over`); een
   savannestrook met `verf` en `breed` loopt zacht over in klei. `deurV` op een gevel: een dichte deur op de verdieping. De rotsval hangt met
-  `aanRots` aan `cliffs`. `loop` en `zicht` staan in het level zelf. De kooien zijn hier decor en blijven dicht; je kunt erop springen.
+  `aanRots` aan `cliffs`. De huizen staan op de looplijn, zoals in elke stad (`stadVoet`): de stoep ligt al over hun voet. Zet je ze hoger, dan zweven de
+  deuren op de galerij en valt de schaduw op de muur. De linker kraam staat half links van de galerij, als opstapje, op elk scherm. `loop` en `zicht` staan in het level zelf. De kooien zijn hier decor en blijven dicht; je kunt erop springen.
 - **De trap.** Op de helling volgt `vhVolg` de lijn precies, omhoog en omlaag. De trapwand tekent `vhVoorTeken` na Amir en na de speer.
 - **Bediening.** Doorlopen blijft op straat. Omlaag bij de bovenste paal (tik of ingehouden, `keus`) neemt de trap; daar wijst een
   pijltje. Twee keer omlaag op de brug springt de hof in. Vanuit de hof loop je vanzelf de trap op.
@@ -45,6 +47,19 @@ het spel zelf niet), de functies beginnen met `vh`. Een level krijgt de hof met 
   rimpel op de verf. Er lopen mensen rond en er staat een wacht bij de poort; die staan niet op de norm.
 
 Controleren: `node tools/verfhof_test.js` (ruim een minuut), en `foto <map>` erachter voor schermbeelden.
+
+### De kelder achter het luik (`VKELDER`, namen met `vhk`)
+
+- **Een eigen ruimte.** In `level.binnen` staat een strook met `vhk: true`, ver weg op `verfhof.kelder`; `vhkZet` rekent zijn randen, plafond
+  (twee onzichtbare `zwevers`) en fakkels uit de schaal. De vloer is hoogte 0, `vhkGrond` geeft rechts de trap omhoog. x en y zijn Amir op
+  dezelfde assen als de hof (`vhkX`, `vhkA`); alle maten komen uit `design/stad/verfhof/kelder/plaatsing.json`.
+- **Het luik.** `vhkBegin` trekt bij elk nieuw begin een knikkerzak: Kivuli, Jeradi, allebei of niemand (`vhkWie`). Is er iemand, dan staat
+  het luik open. Is hij dicht, dan duw je hem met E zelf open (`verfluik`), daarna gaat E naar binnen. Bovenaan de trap brengt E je terug.
+- **Kivuli en Jeradi** staan er met hun idle en hun naam, E is een praatje (`vhkPraat`). Ze verkopen hier nog niets.
+- **Tekenen.** `vhkTeken` vult aarde, zet een randje hof erboven en legt daar de gebakken kelder in (`vhkBak`: alle stukken met schaduw en licht, een keer per
+  schaal en licht). De verf, de lichtbundel en de fakkels bewegen erover. De trapwand komt na Amir (`vhkVoor`). `drawLichtlaag` slaat de
+  kelder over: hij heeft zijn eigen licht. 's Nachts is de bundel zwak en blauw.
+- **Camera.** Het beeld staat stil in de hoogte (`VKELDER.kijk`) en er blijft links en rechts een stuk aarde in beeld (`over`).
 
 ## De opdracht van Tom
 
@@ -98,8 +113,7 @@ anders steekt de voorste voet erover. Bovenaan sluit hij aan op de straat, onder
 
 ## Wat nog dicht is
 
-De tempel en het luik doen nog niets. Daarachter komt later iets; de kelder heeft een eigen
-overdracht in het project (`claude/verfhof_kelder_overdracht.md`). Een open stand van het luik wordt daar gemaakt.
+De tempeldeur, en in de kelder het valhek, de traliedeur en de zegelhoek (x 1,75). Wat ze opent en wat erachter zit is nog aan Tom.
 
 ## Besluiten van Tom over het beeld
 
