@@ -60,6 +60,7 @@ Alleen in Co-op Survival en alleen tussen de rondes. Klappen en speren gaan door
 | Ishmul en The Heist | achterin de Water Court bij de tuin (`JER.wc.pad`) | de dadelverkoper (`jas`). Is Jeradi er, dan blijft die in `JER.wc.verkoper` |
 | The Raid | het dorp tijdens de markt (`JER.rm.pad`), niet voor de deur van Duka (`JER.rm.deur`). Bibi Shani wandelt dan verderop (`JER.rm.shani`) | om en om de man met de zak (`drp`) en de waterdraagster (`wd`) |
 | The Dye Yard | de winkelkamer, bij de deur (`JER.dye`) | een eigen dadelverkoper (`jerBij`), die er alleen is als Jeradi er is |
+| The Back Streets, straat 5 | op straat (`jeradi` in het level, plek `'wijk'`), ook tussen de gevechten; het eerste flesje is een cadeau (`wijkJeradi`) | niemand |
 | The Caravan | niet | |
 
 **Vervallen op 26-12-2026:** op The Dye Yard staat hij nu in de kelder van The Dye Court (plek 'dc', `notities/verfhof.md`), zonder dadelverkoper en ook samen met Kivuli. Wat hierna over plek 'dye' en `JER.dye` staat wordt niet meer gebruikt.

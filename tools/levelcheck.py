@@ -880,8 +880,10 @@ def n0(v):
 @regel('velden')
 def velden(lv, sp):
     """Wat readLevel niet kent of stilletjes weggooit, doet in het spel niets."""
+    # The Back Streets lezen deze zelf uit het level, buiten readLevel om (WIJK in index.html)
+    eigen = ('nieuw', 'truc', 'kado', 'bonus', 'stukken', 'beurs', 'voorraad', 'jeradi') if lv.d.get('kado') and lv.d.get('truc') else ()
     for k in lv.d:
-        if k not in sp.VELDEN:
+        if k not in sp.VELDEN and k not in eigen:
             yield fout(None, "veld '%s' wordt door readLevel niet overgenomen: in het spel doet het niets" % k)
     if lv.d.get('lagen') and lv.d['lagen'] not in sp.SCENES:
         yield fout(None, "lagen '%s' staat niet in SCENES: het level krijgt het standaarduitzicht" % lv.d['lagen'])
