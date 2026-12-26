@@ -5,6 +5,8 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 26-12-2026 | The Dye Court wordt gebouwd zoals op het normbeeld (`design/stad/verfhof/proef/dye_court/norm_hele_plaatje.jpg`); afwijken alleen in overleg | Tom: zo wil ik het zien worden | notities/dye-court.md |
+| 26-12-2026 | In The Dye Court zit Duka achter de middelste deur in de hof, Bibi Shani in de werkplaats van de verftoren (die wordt betreedbaar), en eventueel Kivuli en Jeradi in de kelder als het luik open staat | Keuze van Tom: zo krijgt elke plek een eigen handelaar | notities/dye-court.md |
 | 26-12-2026 | Een luifel die je kunt bespringen in The Dye Court: frontaal in de hof, zoals het doek van de kraam maar zonder kraam, met een kratje ervoor (uitwerking nog te bevestigen) | Tom: zo kun je vanuit het midden makkelijk weer omhoog, dat heeft ook functionele waarde | notities/dye-court.md |
 | 25-12-2026 | De Verfhof heet in het spel The Dye Court (vervangt Dyers' Court); de stad krijgt nog een eigen naam | Keuze van Tom | notities/dye-court.md |
 | 25-12-2026 | The Dye Court komt aan The Dye Yard vast zoals de Water Court aan Ishmul, achter de rechtergrens; The Dye Yard houdt zijn eigen opbouw | Tom: je moet de genen van het level respecteren | notities/dye-court.md |
