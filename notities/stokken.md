@@ -332,13 +332,13 @@ Gebukt (omlaag) plus aanval met de stokken, in elk level met stokken en in Multi
 blijft met de stok op de grond, de andere slaat van boven naar voren omlaag tot de punt ver voor hem de grond raakt. Een
 kant op en een vijand (de punt, `STOK.punt.laag`, `reik.laag`), anders dan de lage zwaai van de speer die naar beide kanten
 alles laag raakt. Hij kost een lading van de lage zwaai (`swLading`, het vak in de actiebalk), en tijdens de slag blijft hij gebukt staan
-(zoals de zwaai). De lage zwaai van de speer zit er met de stokken niet in, ook niet in de stoktribe.
+(zoals de zwaai). De lage zwaai van de speer zit er met de stokken niet in.
 - Schade (17-11-2026, Tom: anders opende je elk gevecht met een gratis heel leven): op een bandiet doet alleen de punt op
   afstand de hele schade (`STOK.schade.laag`, 1); staat hij dichter dan `STOK.laag.ver` (170 wereld-px, midden tot midden)
   dan een halve (`STOK.laag.dicht`) (`laagSchade` in `stokSchade`). Hardwood sticks telt niet mee. Slangen, fosforslangen,
   schorpioenen en hyena's zijn in een klap dood, ook met een health-balk (`laagDood`, in `enemyTakeHit`, `hitHyena` en
   `fosforRaak`). Gemeten: bandiet op 230 px 3 naar 2, op 110 px 3 naar 2,5, hyena met 3 levens dood.
-- De stoktribe: omlaag is daar ook mediteren (STRAAL). Slaan breekt de meditatie (ook de trance) af en is dan de lage slag;
+- In een zonnestraal is omlaag ook mediteren (STRAAL). Slaan breekt de meditatie (ook de trance) af en is dan de lage slag;
   vroeger hield de trance Amir vast (`amirVast`) en deed F niets. Dat geldt ook in een straal.
 - Frames: 23, uit Grok-clip 2.mp4 (begin de bukpose, eind de klap, zie `claude/lage_slag_stokken.md` in het project):
   clipframes 0, 10-24 per 2, 34 (de tell), 54-87 per 3 en 89 (de klap). Lijf in `bron/lijf/laag_NN.png` (niet gespiegeld,
@@ -387,7 +387,7 @@ zonneschijf in de lucht), `straalUpdate`, `straalTeken`, `straalAmirTeken`, `str
   verduistering (`straalDimNa`), zodat hij in het donker licht geeft, met een zachte gloed. De frames (`karakters/amir/tau/`)
   komen uit de Grok-clip `bron/tau_brul.mp4` via `tools/tau_leeuw.py`; een andere kleur is `KLEUR` in dat script.
   Bij de brul klinkt `sounds/tau_brul.mp3` (ElevenLabs, `straalGeluid.brul`, `STRAAL.vol.brul`), naast het geluid van het
-  losbarsten. Het werkt net zo bij mediteren zonder straal (omlaag, de stoktribe): dezelfde trance en hetzelfde losbarsten.
+  losbarsten.
 - Twee kandidaat-talents, voorlopig alleen sandboxknoppen (`STRAAL.talent`, `sbzonterug`, `sbzonbarst`), nog niet in een boom:
   **Trance: schade terug** (`STRAAL.terug`, de helft van de trance-schade komt terug bij het losbarsten, tot het maximum) en
   **Trance: uitbarsting** (`STRAAL.uitbarst`: alles binnen 3,2 Amir op zijn hoogte vliegt weg en is even traag, zoals na de
@@ -402,43 +402,21 @@ zonneschijf in de lucht), `straalUpdate`, `straalTeken`, `straalAmirTeken`, `str
 ## Test levels sticks
 
 Alle stoklevels staan in een eigen reeks, `STOK_LEVELS` (Test 74, 76, 77, 91 en 92), met een knop onder Levels (`btnStok`,
-`menuStok`, `cardsStok`). Net als de Test levels zonder tribekeuze en met alle abilities (`testReeks`). Elk heeft
-`onstKeuze`: aan het begin en na R kies je **Lives** of **Invulnerable** (`duoKeuze.onst`, in `onsterfelijk()`); dat kwam
+`menuStok`, `cardsStok`). Net als bij de Test levels (`testReeks`)
+kies je bij Play **Lives** of **Invulnerable** (`duoKeuze.onst`, in `onsterfelijk()`); dat kwam
 in de plaats van de vaste `onsterfelijk: true` van Test 74 en 76.
 
-## De stoktribe: Bhubesi met de stokken in de episodes (16-11-2026)
+## De stoktribe is weg (26-12-2026)
 
-Een eigen kaart op het keuzescherm, `bhubesi_stok` in `TRIBE_CONFIG.tribes` (`stokken: true`, `blokKoel`, `zon`), naast Bhubesi
-met de speer en zijn oude boom. Gekozen door de opdrachtgever: een tribe met de speer en de oude talents, een met de stokken
-en nieuwe talents.
-- `tribeStok()`: een run met een tribe met `stokken`, niet in de sandbox, Multiplayer (`pvp`), de Test van de Maker
-  (`mkTestActief`) of de Test levels (`testReeks`). `stokTribeLevel(level)` zet bovenin `restart` `stokken`, `geenSpeer`,
-  `rugMax: 0` en `grondklap` op het level (zoals `mpWapenLevel`), en laadt de stokken en de grondklap voor `laadPoort`;
-  `stokLaadLevel` doet het ook al bij `setLevel` als de tribe dan al vastligt.
-- Speren pakken doet hij niet: `rekBij`, `skeletBij` en `losBij` geven niets met de stoktribe.
-- Talents gelden alleen in zo'n run (`stokTalent`, `stokTalentWaarde`): in de Test levels sticks doen ze niets, ook al
-  geven die alle talents.
-- Het blok: na het loslaten pas na `stokBlokKoel()` weer (`blokKoel` 4 s, min `koelMin` van Quick Guard en Ready Guard),
-  `stokBlok.koel`, `stokBlok.vast`; een druk tijdens de afkoeling schudt het vak `schild` in de actiebalk, dat de taartpunt
-  en de seconden toont. Elders (Test 74, Co-op, sandbox) is de afkoeling `STOK.blokKoel` (2 s, was 0).
-- Het blok houdt het hooguit `STOK.blokMax` (3 s, tot 13-12-2026 4 s) vol, overal (2-12-2026, op verzoek): dan zakken de stokken vanzelf, begint
-  de afkoeling en opent de counter niet. C opnieuw drukken mag pas na loslaten (`stokBlok.duur`, `stokBlok.op`); terwijl
-  het blok staat loopt de taart van het vak `schild` leeg.
-- De grondklap: `GK.schade.licht` (0,5) vast, ook als `duoKeuze.gkSchade` anders staat; Heavy Slam `schade` 0,5 erbij en
-  `knock` 1,25, Crushing Slam `knock` 1,2 (samen 1,5) en `traagK` 0,9 (`gkRaak.traagK`, `s.gkTraagK`, `s.traagK`: het
-  tempo van de bandiet zolang hij traag is maal dit; alleen de bandiet kent `traag`).
-- Mediteren zonder straal (16-11-2026, op verzoek geen losse ability meer, geen G en geen leeuwknop): omlaag vasthouden
-  is het begin. Zodra hij stil op de grond bukt zet `straalUpdate` `straalVrijZ`, een straal op de plek van Amir die niet
-  in `straalLijst` staat; de meter loopt en Tau komt op. Deze vrije trance zet hem niet vast (`straalVast` in `amirVast`):
-  loslaten, bewegen of slaan breekt hem af en kost niets, zodat gewoon bukken, kruipen en de lage zwaai blijven werken.
-  Een treffer breekt hem niet (half schade, zoals in de trance). `straalVrijKeer` (gezet in `straalReset`, `stokZonKeer`: `zon.keer`
-  plus Second Sun en Sun King) gaat eraf bij het losbarsten. De duur is `straalBurstDuur()` (`zon.burst` 5 plus Long Roar 2).
-  Vak `zon` in de actiebalk met de teller en de meter (toets ↓); op de telefoon geen leeuwknop, het bukken is de knop. Een straal in het
-  level (`zonnestralen`) werkt daarnaast gewoon, met omlaag en zonder dat het een keer kost.
-- Ontketend geen dubbele schade voor de stoktribe (`straalSchadeK`); Sun King geeft een halve erbij op een stokslag
-  (`stokSchade`, dus op de bandiet; een slag op een andere soort is al een hele) en `stokDoor()` laat dan elke slag door
-  een parade.
-- Houten plaatjes zijn er nog niet: het teken in `TB_TEKEN` (twee stokken, een golf, de zon).
+Bhubesi met de stokken was een eigen kaart op het keuzescherm van de episodes, met zeven talents, een blok met vier seconden
+rust en mediteren zonder zonnestraal. Die keuze en de talents zijn weg (`notities/tribes.md`). De stokken kies je nu in het
+keuzescherm van een testlevel of in de lobby, en ze werken overal hetzelfde. "Stoktribe" betekent in deze notitie verder
+alleen nog: Amir met de stokken.
+
+- Het blok: na het loslaten pas na `stokBlokKoel()` weer (`STOK.blokKoel`, 2 s); een druk tijdens de afkoeling schudt het
+  vak `schild` in de actiebalk, dat de taartpunt en de seconden toont.
+- Het blok houdt het hooguit `STOK.blokMax` (3 s) vol: dan zakken de stokken vanzelf, begint de afkoeling en opent de counter
+  niet. C opnieuw drukken mag pas na loslaten (`stokBlok.duur`, `stokBlok.op`).
 
 ## De klauwstokken (19-11-2026)
 

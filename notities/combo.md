@@ -8,7 +8,8 @@ Het is een finisher, en daarom hoort hij bij een opening, niet bij een telling.
 
 Gekozen na een gesprek met de opdrachtgever: als derde slag kwam hij bijna nooit (de bandiet pareert, de schildbandiet
 blokt, en met de doorbraak werd het "drie keer slaan en klaar"), en als duw op X was de grote animatie te zwaar voor een
-duw zonder schade. Nu is het een talent van Mkuki dat je verdient door een opening te maken of te lezen.
+duw zonder schade. Nu verdien je hem door een opening te maken of te lezen. Hij was een talent van Mkuki; sinds
+26-12-2026 komt hij alleen nog uit de winkel van Co-op (`mpcFcModus`).
 
 - **Full Circle** (`full_circle`, links in rij V onder True Flight): steek je met de speer naar een **open** vijand voor
   je, dan wordt die steek de draaislag (`startAttack`: `fcModus`, `fcOpenDoel`, `comboStart`, `fcSoort`). 1 schade en
@@ -28,7 +29,7 @@ duw zonder schade. Nu is het een talent van Mkuki dat je verdient door een openi
   lopende zweepslag breekt af. Geen schade, dus hun venster blijft het venster (regel 19). Hooguit eens per `FC.duwT`
   (0,7 s) per vijand, op de klok `bavKlok`, zodat het bij de host ook voor de draai van een gast klopt. Niet voor de
   schildbandiet in zijn sprong of val, de razende aanvoerder en de zweepman in fase 2.
-- Daaronder de keuze (rij VI, `sluit`, zie "Een keuze tussen twee" in `notities/tribes.md`):
+- Daaronder de keuze (bij de talents van toen; in de winkel mogen ze samen):
   - **Crushing Circle** (`fc_kracht`): een halve treffer erbij (`fcHalf` naast `critPak` in de hit-functies; de levens
     mogen een half zijn, de balk tekent dat) en de grote terugslag `COMBO.terug`. Op de schildbandiet (standen in plaats
     van levens) alleen de grote terugslag.
@@ -52,7 +53,7 @@ duw zonder schade. Nu is het een talent van Mkuki dat je verdient door een openi
   `valX1` in de stand leeg wordt. **Wie slaat eraf** (Tom, 25-12-2026): alleen de schouderstoot en de stunslag van de stokken (de counter na een blok).
   De draaislag deed het van 23 november tot 25 december 2026 en doet het niet meer. De fakkel (tik en zware klap) en de Ground slam bewust niet. Van zijn lijf tot de rand halen ze het van 130 en niet van 220 (gemeten; een schildbandiet met de stoot ook van 220).
   Een kruisboogschutter, zweepman en kooiman kunnen niet vallen, en op The Raid (geen `stad`) valt niemand. Test: `tools/randval_test.js`.
-- Een Test level zonder tribe heeft alle talents: daar geldt Crushing Circle. De oude reeks van drie steken is overal uit
+- Buiten Co-op is er geen draaislag meer, behalve in Test 68 en de sandbox. De oude reeks van drie steken is overal uit
   (`comboKetenKan` alleen in de sandbox en Test 68).
 - **Uitproberen:** Test 68 kiest aan het begin en na R (Full Circle, Crushing Circle, Wide Circle, Drie steken, Duw op X;
   `dkcombo`), de sandboxknop Combo wisselt rond (Full Circle, Crushing, Wide, terugslag, schade, beide, doorbraak, knop).
@@ -63,7 +64,7 @@ duw zonder schade. Nu is het een talent van Mkuki dat je verdient door een openi
 
 Op verzoek van de opdrachtgever, na een gesprek: Full Circle hoort bij de basiskit van de speer, zoals de grondklap bij de
 stokken. Blind sweep is de opener en Full Circle de afmaker, en die afmaker moest je eerst kopen. Dit geldt voor de kit van
-Co-op (Survival, de Co-op episodes, The Clay City, solo); de talent tree van de episodes blijft zoals hij was. In het Duel is
+Co-op (Survival, de Co-op episodes, The Clay City, solo). In het Duel is
 er geen Full Circle (hij zoekt een open vijand, geen speler).
 
 - **De basis (gratis):** de draaislag op een open vijand, 1 schade, de kleine terugslag. Onkwetsbaar alleen tijdens de draai

@@ -98,7 +98,7 @@ kooiman heeft zijn eigen entree: die drie staan niet in de lijst (en de rij Kooi
 In de gates verbergt `sbGatesToon` de knoppen Stroom/Golven en de kant, de getallen per soort en de +1 (de lijst
 krijgt de klasse `gates`: twee kolommen met alleen de aan/uit-knoppen) en toont de rij **Rust tussen rondes**;
 `sbWizToon` zet de titel op Arena gates en verbergt de kaartjes (het veld ligt vast), Ruimte, Uitzoomen en de rij
-Kooiman. De rest van de arena-modus blijft: Onsterfelijk, Kalebassen (per ronde), de speerknoppen, de tribes,
+Kooiman. De rest van de arena-modus blijft: Onsterfelijk, Kalebassen (per ronde), de speerknoppen,
 tijd van de dag, weer en muziek. De teller zegt Ronde in plaats van Golf, en het record staat apart
 (`sbGatesBest`, `amir.gatesBestGolf`); de beste tijd van de arena-modus wordt in de gates niet bijgewerkt
 (`sbArenaDood`). De opzet wordt onthouden onder `amir.gatesCfg` (welke soorten, de rust, Onsterfelijk, de
