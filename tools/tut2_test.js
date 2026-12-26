@@ -105,6 +105,20 @@ function speler(opties){
       if (!keys['f']){ dispatchEvent(new KeyboardEvent('keydown', { key: 'f' })); keys['f'] = true; B.fT = hoog ? 60 : 24; return; }
       return;
     }
+    // de les met de oefenpop: dichtbij duwen, op steekafstand steken (SHOVE, popSteekStap)
+    if (st && /^pop(Duw|Steek)/.test(st.eis || '') && m.fase === 'wacht' && rolDoelen.length){
+      const k = nowScale(), d = (world - rolDoelen[0].x) / k, eis = st.eis;
+      const duwNu = eis === 'popDuw' || (eis === 'popDuwSteek' && !(m.eis.popDuw > 0)) || (eis === 'popDuwSteek' && B.duwOud !== undefined && B.t - B.duwOud > 2.8);
+      if (atkFrame >= 0 || shoveA || rolDoelen[0].duwV) { toets('ArrowLeft', false); toets('ArrowRight', false); return; }
+      const [van, tot] = duwNu ? [25, 85] : [180, 320];
+      if (d > tot){ toets('ArrowRight', false); toets('ArrowLeft', true); return; }
+      if (d < van){ toets('ArrowLeft', false); toets('ArrowRight', true); return; }
+      toets('ArrowLeft', false); toets('ArrowRight', false);
+      if (facing > 0){ toets('ArrowLeft', true); wachtF = 2; return; }
+      if (m.deel < mentorDelen(st).length - 1) return;        // eerst laten uitpraten
+      if (duwNu) B.duwOud = B.t;
+      tik('f'); wachtF = 20; return;
+    }
     // de lage zwaai in de lucht: bukken, een paar beelden later F, en na de zwaai weer omhoog
     if (st && st.eis === 'zwaai' && m.fase === 'wacht' && Math.abs(world - mentorX()) < 220 && onGround){
       toets('ArrowLeft', false);
