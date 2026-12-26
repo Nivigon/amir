@@ -7,6 +7,7 @@
 //   node tools/rooktest.js "Stad"            alleen de levels waarvan de naam dit bevat
 //   node tools/rooktest.js --duur 12         zoveel seconden per level (standaard 8)
 //   node tools/rooktest.js --reeks TEST_LEVELS,STAD_LEVELS
+//   node tools/rooktest.js --wapen vuur       met dit wapen uit het keuzescherm: speer (standaard), stok of vuur
 //   node tools/rooktest.js --deel 1/3        een derde van de levels, om drie delen naast elkaar te draaien (zo doet tools/test.js het)
 //
 // Uitkomst: per level OK of FOUT met de meldingen, en onderaan een telling. Exitcode 1 bij een FOUT.
@@ -59,6 +60,7 @@ const RUIS = /fonts\.g|Failed to load resource|\.mp3|AudioContext|play\(\) reque
   await page.waitForFunction(() => typeof setLevel === 'function' && typeof TEST_LEVELS !== 'undefined', null, { timeout: 120000 });
   await page.waitForTimeout(2000);
   const opstart = nu; nu = [];
+  await page.evaluate(w => { duoKeuze.wapen = w; }, opt('--wapen', 'speer'));
 
   const [deel, delen] = opt('--deel', '1/1').split('/').map(Number);
   const lijst = (await page.evaluate(([reeksen, filter]) => {

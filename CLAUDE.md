@@ -83,6 +83,7 @@ regel, lees dan die regel daar.
 | een onderwerp in de code | `notities/index.md`, dan de notitie die daar staat |
 | een level, episode, vijand of prop toevoegen, de Maker, de sandbox | `notities/levels.md` (plus `notities/maker.md`, `notities/sandbox.md`) |
 | Amir, NPC's | `notities/personages.md` |
+| het keuzescherm (wapen en levens), geen talents meer | `notities/levels.md`, `notities/tribes.md` |
 | vijanden, elites, bazen | `notities/vijanden.md` |
 | wapens, items, de winkel | `notities/wapens.md` |
 | sprites, animaties, Grok, de stijl | `notities/art-stijl.md` |

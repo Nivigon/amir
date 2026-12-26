@@ -1,6 +1,8 @@
 # De kit van Amir verbeteren: takenlijst
 
-Een beoordeling van de basiskit van Amir (wat hij kan zonder tribe), met per onderdeel een cijfer
+> Sinds 26-12-2026 zijn er geen talents en geen tribekeuze meer (`notities/tribes.md`). Lees "talent" hieronder als: iets uit de winkel.
+
+Een beoordeling van de basiskit van Amir (wat iedereen kan), met per onderdeel een cijfer
 en de taken om het naar ongeveer een 9 te krijgen. Gemaakt op 9 november 2026, met stof in de ogen
 (`STOF`) gerekend als vast onderdeel van de basis. Ideeën die nog los rondzweven staan in
 `notities/kit-ideeen.md`.
