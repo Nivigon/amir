@@ -13405,7 +13405,7 @@ function raidPlats(scale, chaser){
     const S = RAID.stuk[q.k]; if (!S || !S.plat) continue;
     for (const p of S.plat){
       const { l, r } = raidLR(q, S, p.l, p.r, raidSc || scale);
-      uit.push({ x: (l + r) / 2, left: l, right: r, base: 0, topH: (S.grond - p.y) * ky, wPx: 0, hPx: 0, thin: true,   // thin: je loopt ervoor langs
+      uit.push({ x: (l + r) / 2, left: l, right: r, base: 0, topH: (S.grond - p.y) * ky, wPx: 0, hPx: 0, thin: true, raidPlaat: true,   // thin: je loopt ervoor langs
                  ...(p.stap ? { stap: p.stap * ky } : {}) });
     }
     if (chaser && q._luifel && q._luifel.wandX != null){   // de doek, plat op de hoogte van het midden van zijn stallijn
@@ -29671,8 +29671,7 @@ const VS = {
   // daarboven ver per Amir hoogte, hooguit max; wacht: zo lang voor de grond vlam vat, plus per per Amir hoogte (hooguit meer); heen en terug: zoveel s per
   // Amir loopt het vuur van de inslag van hem af en naar hem toe; hoog: zoveel keer hoger bij de inslag, laag: op over Amir ervandaan; plat: smaller dan dit
   // (Amir) is een blokje geen vloer voor het vuur; boog: zoveel hoger getekend op de stenen brug, anders valt het weg achter de zijmuur
-  land: { raak: 1.1, vrij: 0.8, ver: 0.4, max: 0.8, wacht: 0.07, per: 0.05, meer: 0.15, heen: 0.12, terug: 0.17, hoog: 1.45, laag: 0.5, over: 1.25, plat: 1.2, boog: 24,
-    dak: 0.5 },                                    // zoveel Amir boven de vloer onder hem vangt een dak of doek de straal op (vsLandDak); lager (een tafel) niet
+  land: { raak: 1.1, vrij: 0.8, ver: 0.4, max: 0.8, wacht: 0.07, per: 0.05, meer: 0.15, heen: 0.12, terug: 0.17, hoog: 1.45, laag: 0.5, over: 1.25, plat: 1.2, boog: 24 },
   // hoe ver boven en onder Amirs voeten (in Amir hoog) de fakkel raakt, ongeveer zoals de stokken: ook wie een trede hoger of lager staat. onderKlein: voor laag spul
   bereikH: { boven: 0.9, onder: 1, onderKlein: 0.6 },
   // Reinier: de fakkel meet tot zijn lijf in plaats van zijn ankerpunt (vsLijfX), want in zijn uithaal ligt daar bijna een Amir tussen. half: zijn halve lijf;
@@ -30557,13 +30556,13 @@ function vsBackjump(){
   if (!vsHeeft(kost)){ vsLeeg(); return; }
   const groot = vsEen() && vsVol, mega = vsMega() && vsGloed > 0;   // Mwenge 12: met de versterking van de rol klaar legt hij mega verkoolde grond, en die versterking is op
   tlogMove('vuursprong'); vsNeem(kost); vsDrinkT = 0; vsLaad = null; if (mega) vsGloed = vsGloedWil = 0;
-  const kant = facing === 1 ? 1 : -1, x = playerX() + kant * S.muur * islotA(), h = vsVloer(playerX(), ph), dak = vsLandDak(kant, h);
+  const kant = facing === 1 ? 1 : -1, x = playerX() + kant * S.muur * islotA(), h = vsVloer(playerX(), ph);
   if (jump) jump.phase = 'air'; else jump = { phase: 'air', t: 0 };
   pvh = Math.max(pvh, S.op * jumpV()); coyote = 0; fell = false;
   vsTerug = { t: 0, kant, geraakt: new Set(), x0: playerX() - kant * 0.1 * islotA(), h0: ph, mega };
-  const xd = dak ? dak.x : vsRaakX(kant, h), hd = dak ? dak.h : vsTrapH(playerX(), xd, h) ?? h, b = vsTerug;   // de straal wijst naar een vaste plek op de grond, ook terwijl hij wegvliegt
+  const xd = playerX() + kant * vsLand(h).raak * islotA(), hd = vsTrapH(playerX(), xd, h) ?? h, b = vsTerug;   // de straal wijst naar een vaste plek op de grond, ook terwijl hij wegvliegt
   vfSpuit({ eind: 0.3, kan: () => vsTerug === b, doel: () => [xd, hd] });
-  if (vsOntwerp()) vsKoolZet(kant, h, mega ? { tot: VS.mega.tot, duur: VS.mega.duur } : groot ? VS.een.kool : vsBash() ? { duur: VS.bash.vuur } : null, mega, dak);
+  if (vsOntwerp()) vsKoolZet(kant, h, mega ? { tot: VS.mega.tot, duur: VS.mega.duur } : groot ? VS.een.kool : vsBash() ? { duur: VS.bash.vuur } : null, mega);
   else if (!gatOp(x, h) && Math.abs(vsVloer(x, h) - h) < 30) vsMuren.push({ x, h, t: 0, lNu: x, rNu: x });
   vgSpeel('terugsprong'); shake = Math.max(shake, 0.26);
   if (mega){ const M = VS.mega; for (const d of M.dreun) vsKlank(...d); shake = Math.max(shake, M.schok); hitstop = Math.max(hitstop, M.stop); }   // een zware lage dreun en een korte schok
@@ -30578,18 +30577,12 @@ function vsBackjumpStap(dt){
   if (b.t < 0.3) vsKegel(b, ver * Math.min(1, b.t / 0.18), vsOntwerp() ? { ver, schade: VS.kool.schade, knock: VS.kool.knock } : { ver: S.ver, schade: S.schade, knock: S.knock }, 1.6);
 }
 // ---- de kit "ontwerp": verkoolde grond, de klappen en de fontein ----
-function vsKoolZet(kant, h, meer, mega, dak){      // meer: een langere strook die langer blijft (Mwenge 8, na een slok); mega: Mwenge 12; dak: hij landt op een dak of doek voor hem (vsLandDak)
-  if (dak) h = dak.h;
-  const G = vsLand(h), K = { ...VS.kool, ...meer }, A = islotA(), x0 = playerX();
-  const top = dak ? dak.x : vsRaakX(kant, h), vuur = mega ? { op: true, mega: true, schade: VS.mega.schade } : { op: false };   // vuur: hoort bij elkaar; op: er is al een keer doorheen gerold (Mwenge 10), bij mega vanaf het begin: geen nieuwe versterking
+function vsKoolZet(kant, h, meer, mega){           // meer: een langere strook die langer blijft (Mwenge 8, na een slok); mega: Mwenge 12
+  const G = vsLand(h), K = { ...VS.kool, ...meer }, A = islotA(), x0 = playerX(), top = x0 + kant * G.raak * A, vuur = mega ? { op: true, mega: true, schade: VS.mega.schade } : { op: false };   // vuur: hoort bij elkaar; op: er is al een keer doorheen gerold (Mwenge 10), bij mega vanaf het begin: geen nieuwe versterking
   K.van += G.schuif; K.tot += G.schuif;             // van hoger landt het verder voor hem, even lang
-  if (dak || vsDoekOp(x0, h)){                      // op een dak of doek: van rand tot rand, hooguit zo lang als de strook is (die schuift terug als het dak voor hem ophoudt)
-    const v = dak ? dak.x : x0, rand = k => (vsTredeRand(v, h, k, 4 * A) - x0) * kant / A, lang = K.tot - K.van, voor = rand(kant), achter = rand(-kant) + K.breed * 0.6;
-    K.van = Math.max(achter, Math.min(K.van, voor - lang)); K.tot = Math.min(K.tot, K.van + lang);
-  }
   if (mega) vsKoolRuim(x0 + kant * (K.van - K.breed) * A, x0 + kant * (K.tot + K.breed) * A, h, x0);
-  const top0 = dak ? dak.x : x0, n0 = vsKool.length, leg = (x, h) => vsKool.push(vsKoolRand({ x, h, R: K.breed * A * (0.95 + Math.random() * 0.25), t: vsKoolWacht(x, top, kant, G.wacht), duur: K.duur, vuur, top }));
-  for (let d = K.van, i = 0, xv = top0, hv = h; d <= K.tot; d += K.stap, i++){
+  const n0 = vsKool.length, leg = (x, h) => vsKool.push(vsKoolRand({ x, h, R: K.breed * A * (0.95 + Math.random() * 0.25), t: vsKoolWacht(x, top, kant, G.wacht), duur: K.duur, vuur, top }));
+  for (let d = K.van, i = 0, xv = x0, hv = h; d <= K.tot; d += K.stap, i++){
     const x = x0 + kant * d * A, hx = vsTrapH(xv, x, hv); if (hx === null) break;   // tot de rand van een ravijn, een muur of een hoge trede; een trap van opstapjes volgt hij
     if (i) for (let n = 0; n < 9; n++){             // op een groot scherm past er een hele trede tussen twee plekken: die krijgt er zelf een
       const p = vsKool[vsKool.length - 1], a = kant > 0 ? p.tr : p.tl; if (!Number.isFinite(a) || (x - a) * kant <= 0) break;
@@ -30608,43 +30601,21 @@ function vsLand(h){
   const L = VS.land, hoog = Math.max(0, (ph - h) / islotA()), schuif = Math.max(0, Math.min(L.max, (hoog - L.vrij) * L.ver));
   return { schuif, raak: L.raak + schuif, wacht: L.wacht + Math.min(L.meer, hoog * L.per) };
 }
-// waar de straal de vloer h raakt (een wereld-x); op een smal dak of doek onder hem hooguit tot de rand, anders wees hij in de lucht ernaast
-function vsRaakX(kant, h){
-  const x0 = playerX(), ver = vsLand(h).raak * islotA(), x = x0 + kant * ver, e = vsDoekOp(x0, h) ? vsTredeRand(x0, h, kant, ver) : x;
-  return Number.isFinite(e) ? e : x;
-}
-// Valt de straal, van zijn mond naar het verste punt van de strook, onderweg op iets dat hoger ligt (het rieten dak of de doek van een kraam, een luifel, een galerij,
-// een terras)? Dan ligt het vuur daarop en niet op de straat eronder: { x, h }, anders null. Wat lager is dan VS.land.dak (een tafel) telt niet, en een dak
-// waar hij zelf nog onder staat ook niet
-function vsLandDak(kant, h){
-  const A = islotA(), x0 = playerX(), van = 0.16 * A, tot = (VS.kool.tot + vsLand(h).schuif) * A, h0 = ph + 0.8 * CHAR_H, n = Math.ceil((tot - van) / 4);
-  for (let i = 1, r0 = h0; i <= n; i++){
-    const x = x0 + kant * (van + (tot - van) * i / n), r = h0 + (h - h0) * i / n, v = vsVloer(x, r0);
-    if (v >= r && v <= r0 + 1 && v > h + VS.land.dak * CHAR_H && !(v > ph + 1 && Math.abs(vsVloer(x0, v + 30) - v) <= 30)) return { x, h: v };
-    r0 = r;
-  }
-  return null;
-}
 // de begintijd (negatief) van een plek op x: het vuur begint waar de straal raakt (top) en loopt vandaar uit, van hem af sneller dan naar hem toe
 function vsKoolWacht(x, top, kant, wacht){ const d = (x - top) * kant / islotA(); return -wacht - (d > 0 ? d * VS.land.heen : -d * VS.land.terug); }
 // zo hoog zijn de vlammen van een strook met zijn midden op x: het hoogst bij de inslag
 function vsKoolHoog(p, x){ const L = VS.land; return p.top === undefined ? 1 : L.hoog - (L.hoog - L.laag) * Math.min(1, Math.abs(x - p.top) / (L.over * islotA())); }
 // De vloer voor vuur op x, voor wie op hoogte h staat: die van vloerBij, en ook wat Amir zelf draagt (platsNear) en vloerBij niet kent: de stenen boogbrug
-// (BOOG), de rand van een fontein, het dak van een kraam. Een smal blokje (VS.land.plat) en wat beweegt telt niet; een doek of luifel wel, hoe smal ook
+// (BOOG) en de rand van een fontein. Een smal blokje (VS.land.plat) en wat beweegt telt niet. Wat aan of voor een gevel hangt (VS_DOOR: het rieten dak, de
+// doek en de tafel van een kraam, een luifel, een galerij, een balkon, een put, een opstapje, een dierenkooi, de kar en de kap in The Raid) ook niet, ook niet als hij erop staat: het vuur gaat ervoorlangs naar de grond (Tom)
+const VS_DOOR = new Set(['riet', 'tafel', 'luifel', 'verfluifel', 'galerij', 'balkon', 'takel', 'putbalk', 'putrand', 'opblok', 'kooi']);
 let vsPlatten = null, vsPlattenVan = '';
 function vsVloer(x, h){
-  let v = vloerBij(x, h); const van = vsKlok + '|' + Math.round(world);
-  if (!vsPlatten || vsPlattenVan !== van){ vsPlattenVan = van; vsPlatten = platsNear(nowScale()).filter(p => p.boog || p.veer || p.schuin || !p.rijs && !p.stijg && p.right - p.left >= VS.land.plat * islotA()); }
-  for (const p of vsPlatten) if (x >= p.left && x <= p.right){
-    const t = p.schuin ? p.schuin(x) : p.topH;      // een schuine luifel: de hoogte van de doek op deze plek
-    if (t <= h + (p.boog || p.schuin ? OPSTAP.max + 1 : 1) && t > v && !vhNegeer(p)) v = t;
-  }
+  stadAlleenDak = true; let v = vloerBij(x, h); stadAlleenDak = false; const van = vsKlok + '|' + Math.round(world);
+  if (!vsPlatten || vsPlattenVan !== van){ vsPlattenVan = van; vsPlatten = platsNear(nowScale()).filter(p => p.boog || !p.veer && !p.raidPlaat && !VS_DOOR.has(p.stad) && !p.rijs && !p.stijg && p.right - p.left >= VS.land.plat * islotA()); }
+  for (const p of vsPlatten) if (x >= p.left && x <= p.right && p.topH <= h + (p.boog ? OPSTAP.max + 1 : 1) && p.topH > v && !vhNegeer(p)) v = p.topH;
   return v;
 }
-// ligt x op het rieten dak of de doek van een kraam, of op een luifel, met hoogte v?
-function vsDoekOp(x, v){ return (vsPlatten || []).some(p => (p.veer || p.schuin || p.stad === 'riet') && x >= p.left && x <= p.right && Math.abs((p.schuin ? p.schuin(x) : p.topH) - v) < 1); }
-// ligt x op een schuine luifel met hoogte v? Dan volgt het vuur de doek, zoals een trap
-function vsSchuinOp(x, v){ return (vsPlatten || []).some(p => p.schuin && x >= p.left && x <= p.right && Math.abs(p.schuin(x) - v) < 1); }
 // ligt dit vuur op de stenen boogbrug? Dan tekent het iets hoger
 function vsKoolBoog(p){ return waterenLijst().some(o => o.k === 'rivier' && o.boog && Math.abs(p.x - o.x) < o.w && p.h > waterOpH(o) + 1); }
 // ---- het vuur op een trap (OPSTAP) ----
@@ -30655,7 +30626,7 @@ function vsTrapH(x0, x1, h){
   for (let i = 1; i <= n; i++){
     const x = x0 + (x1 - x0) * i / n, v = vsVloer(x, h), d = Math.abs(v - h);
     if (gatOp(x, h)) return null;
-    if (d <= OPSTAP.max + 1 && d > 0 && (opstapBij(x, h, v) || vsSchuinOp(x, v))) h = v; else if (d > 30) return null;
+    if (d <= OPSTAP.max + 1 && d > 0 && opstapBij(x, h, v)) h = v; else if (d > 30) return null;
   }
   return h;
 }
@@ -47773,10 +47744,11 @@ function stadMuurBlok(halfW){
     world = w.x + w.kant * halfW;                                  // terug naar de kant van het lage dak
   }
 }
+let stadAlleenDak = false;                         // even aan: alleen de daken van huizen, geen galerij, balkon, takel of dierenkooi (het vuur van de backjump, vsVloer)
 function stadVloerBij(x, h){
   if (!stadAan()) return -Infinity;
   let v = -Infinity;
-  for (const p of stadVloeren()) if (x > p.left && x < p.right && h >= p.topH - STAD.vijandMarge && p.topH > v) v = p.topH;
+  for (const p of stadVloeren()) if ((!stadAlleenDak || p.oud != null) && x > p.left && x < p.right && h >= p.topH - STAD.vijandMarge && p.topH > v) v = p.topH;
   return v;
 }
 // een spawn met dak: de galerij of het dak het dichtst bij x, en een plek ruim binnen zijn rand (de daken en
@@ -48313,8 +48285,7 @@ function stadLuifelPlats(p, scale, out){
     const vb = L.kuil.voet * CHAR_H / lm.fsH;       // een halve voetafstand, in bron-px
     const hh = th + lm.bh(Math.max(stadStalY(L, bronX - vb), stadStalY(L, bronX + vb))) - zak;
     out.push({ x: (l + r) / 2, left: l, right: r, topH: hh, base: hh, wPx: r - l, hPx: 0, thin: true, stad: 'luifel', veer: true,
-               springdoek: p, id: 'springdoek', grijp: STAD.kraamGrijp * CHAR_H, stap: L.stap,
-               schuin: x => th + lm.bh(stadStalY(L, L.wand - (x - lm.wand) / (lm.dir * lm.fs))) - zak });   // schuin: de doek op x zelf, voor het vuur (vsVloer)
+               springdoek: p, id: 'springdoek', grijp: STAD.kraamGrijp * CHAR_H, stap: L.stap });
     return;
   }
   const lm = stadLuifelMaat(p, scale), O = lm.L.opp, th = terrainH(lm.paal);
@@ -48328,8 +48299,7 @@ function stadLuifelPlats(p, scale, out){
                  springdoek: p, id: 'springdoek', grijp: STAD.kraamGrijp * CHAR_H });
       continue;
     }
-    out.push({ x: (l + r) / 2, left: l, right: r, topH: hh, base: hh, wPx: r - l, hPx: 0, thin: true, stad: 'luifel', luifel: lm, put: p,
-               schuin: x => { const u = (x - a) / (b - a), v = O[j][0] + u * (O[j + 1][0] - O[j][0]); return th + lm.bh(O[j][1] + u * (O[j + 1][1] - O[j][1])) - lm.zak(v); } });
+    out.push({ x: (l + r) / 2, left: l, right: r, topH: hh, base: hh, wPx: r - l, hPx: 0, thin: true, stad: 'luifel', luifel: lm, put: p });
   }
 }
 // Erop staan kan niet: wie erop landt, wordt meteen schuin van de paal af weggeworpen. Omhoog gaat het als een sprong
@@ -67590,7 +67560,7 @@ function vloerBij(x, h){
   let hv = -Infinity;
   for (const z of zweefList()) if (z.look === 'hout' && x >= z.l && x <= z.r && h > z.h - 140 && z.h > hv) hv = z.h;
   if (hv > -Infinity) return hv;
-  const kv = dkVloerBij(x, h);                   // de bovenkant van een dierenkooi of kistje (DKOOI)
+  const kv = stadAlleenDak ? -Infinity : dkVloerBij(x, h);                   // de bovenkant van een dierenkooi of kistje (DKOOI)
   if (kv > -Infinity) return kv;
   const sv = stadVloerBij(x, h);                   // in de stad: een dak of galerij waar hij op staat
   if (sv > -Infinity) return sv;
