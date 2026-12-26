@@ -4,8 +4,30 @@ Testers verdienen punten met spelen en geven ze uit aan cosmetica in de **Wardro
 solo). Het saldo staat in de Sheet "Amir testers log", tabblad **Play Points**, op de testernaam (`tlogWie`, kleine letters
 zonder spaties), zodat het op elk apparaat met die naam hetzelfde is. Gebouwd op verzoek van de opdrachtgever (04-12-2026).
 
-De winkel gaat ook open vanuit het hoofdmenu (`btnppmenu`, `ppMenuOpen`, 26-12-2026): dat is de solo-lobby met alleen Amir en het venster
-(`#start.ppmenu`), want de outfits pas je op hem. Sluiten brengt je terug naar het hoofdmenu.
+## Het scherm (26-12-2026)
+
+De shop is een vol scherm (`#ppwin`, `ppWinVul`), hetzelfde vanuit de lobby (`ppWinOpen(tab, kies)`) en het hoofdmenu (`ppMenuOpen`,
+knop `btnppmenu` met je saldo erop, `ppMenuSaldo`). Uit het hoofdmenu draait eronder de solo-lobby (`#start.ppmenu`), want daar
+staan je outfit, tint en titel klaar; sluiten brengt je terug. Zolang de shop open is staat `#start` op `inert`.
+
+- **Een klik past, en koopt nooit.** Wat je past staat in `pp.pas` (een outfit per wapen, een tint, een titel) en gaat niet naar de
+  anderen. `ppKeus` geeft het gekozen ding van de tab met prijs, bezit en `zet`; `ppDoeHtml` maakt daar de knop onder Amir van:
+  Wear, Buy en dan Confirm (`pp.zeker`, een dubbelklik telt niet), of bij te weinig punten een balk met wat je mist.
+- **Tabs** (`PP_TABS`): Outfits, Skin, Titles (ook de verdiende) en Fun. Een nieuwe tab: een regel daar, een tak in `ppKeus` en in `ppVakHtml`.
+- **Spear en Sticks** kiest welke outfits je bekijkt (`pp.wapen`), niet je wapen in de lobby. Kies je iets voor het andere wapen, dan
+  wordt het alleen bewaard (`ppOutfitZet`).
+- **Tekenen** gaat uit de lus van de lobby (`mpBroekStart` roept `ppTeken`): Amir elk beeld, van de stilstaande kaarten een per beeld.
+  `ppWinVul` bouwt alleen opnieuw als er iets veranderde (`pp.html`) en houdt dan focus, scrollplek en een halve pin vast.
+- **In een lobby met anderen** staat onderin wie er klaar is, met je eigen Ready (gast) of Start (host): `ppBalkToon`. Begint het
+  potje, dan sluit de shop vanzelf.
+- **Toetsen**: pijltjes lopen over de kaarten en passen meteen, Esc gaat een stap terug.
+- **Je pin** staat achter How to earn. Test: `node tools/ppshop_test.js` (`--deel shop` of `solo`).
+
+**In single player** draag je de outfit die je koos ook (`outfitEigen`, `outfitEigenKl`, `broekNu`; The Clay City, The Ember Road en The
+Back Streets via `kleiCoopStart`), tot 26-12-2026 alleen je huidtint. De vuurspuwer houdt daar zijn eigen tenue, en een level met
+`broekKeuze` zijn eigen keuze.
+
+## Punten, titels en bezit
 
 - **Basis**: Mkuki Outfit 1 en Homefinder (`PP.basis`). De andere outfits kosten punten (`PP.prijs`, dezelfde tabel als
   `PP_PRIJS` in het script: Outfit 2 en 3, Ice Warder, Moss Cleaver 50; Outfit 4, Firedancer 75; Outfit 5 en 6, Dawnbreaker,
@@ -30,11 +52,10 @@ De winkel gaat ook open vanuit het hoofdmenu (`btnppmenu`, `ppMenuOpen`, 26-12-2
   grappige namen (`naam:<naam>`), en koos zij de lijst, ook uit de oude namen. Wie zo'n oude naam al kocht,
   heeft hem als titel (`ppTitels`); de andere oude items staan nog in de Sheet maar doen niets meer. De dobbelsteen naast het naamveld blijft gratis.
 - **Pincode**: de eerste keer dat het spel voor een naam het saldo vraagt (`?actie=pp`), maakt het script een pin van vier
-  cijfers; die staat onderin de Wardrobe. Een ander apparaat met dezelfde naam krijgt `fout: 'pin'` en vraagt hem in de
+  cijfers; die staat in de shop achter How to earn. Een ander apparaat met dezelfde naam krijgt `fout: 'pin'` en vraagt hem in de
   Wardrobe. Bewaard per naam (`amir.pppin.<naam>`).
 - **Testers** (alleen de designer): onder Multiplayer de knop Testers (`ppTesters`, `?actie=pp_alle`) met iedereen, zijn pin,
   saldo, verdiend en bezit, en +10 en +50 (`pp_geef`). Punten afhalen of een pin wissen doe je in de Sheet zelf.
-- **Passen**: hover in de Wardrobe over een outfit en de Amir in de lobby draagt hem even (`pp.kijk`), alleen bij jou.
 - **Het cadeau van Tom** (op verzoek van de opdrachtgever, 06-12-2026): de eerste keer dat een tester de lobby van Co-op of
   Survival opent (niet het Duel), krijgt hij 50 punten (genoeg voor een outfit van 50) en de pop-up "Free points for you ...
   Kind regards, Tom" (`PP_CADEAU`, `ppCadeau`, `ppCadeauToon`). Zonder iets nieuws in het Apps Script: het spel koopt voor 1 punt
@@ -97,8 +118,8 @@ bewaard in `amir.mphuid`), en ook op het oude tenue van de stokken, bij elke out
 - **Als outfit**: een outfit met tint heet `<outfit>~<tint>` (`huidKl`, via `broekKleurVan`), zodat elke combinatie zijn
   eigen lapjes heeft. In Multiplayer staat de tint per speler in `pvp.huid` en gaat hij als `{t: 'huid', id}` naar de
   anderen (in `MP_DOOR`, bij een nieuwe gast en bij terugkomen); tekenen gaat met `mpBroekId(p)`.
-- **Passen**: hover in de Wardrobe over een tint of outfit en de Amir in de lobby draagt de combinatie (`ppKijkId`).
-- **Afstellen (designer)**: onder Skin tone staan voor de designer per tint vier kleurkiezers, van schaduw naar licht
+- **Passen**: klik in de shop op een tint en een outfit, en Amir draagt de combinatie (`ppBeeldId`).
+- **Afstellen (designer)**: in de tab Skin staan voor de designer per tint vier kleurkiezers, van schaduw naar licht
   (`huidAfstelZet`). Amir in de lobby toont het meteen; het blijft op dat apparaat (`amir.huidAfstel`, `huidAfstelLaad`)
   tot het in de code staat. **Copy for the code** geeft de regels voor `HUID.tinten` (`huidAfstelTekst`), Reset zet een tint
   terug op de code (`HUID_STANDAARD`). Een afgestelde tint krijgt een versie in zijn id (`mk1~ebony.3`, `huidVernieuw`), zodat
@@ -113,7 +134,7 @@ bewaard in `amir.mphuid`), en ook op het oude tenue van de stokken, bij elke out
   wat daar overal gelijk is, en in dit frame gelijk aan de gewone stokken, kan huid zijn. Zo blijft ook Kovu buiten de huid;
   de ardhi- en kovu-sets zijn daarom nu ook gebakken. `broekKleur` legt de tabel (`huidLut`) op de huid. Homefinder heeft
   zonder tint geen lapje; met een tint wel, voor alleen de huid (`broekKleurVan`, `vachtKl` met `geenBroek`). In single
-  player met de stokken draag je Homefinder met je tint (`broekNu`). Een frame zonder gebakken masker rekent de huid zelf
+  player draag je je gekozen outfit met je tint (`broekNu`, `outfitEigen`). Een frame zonder gebakken masker rekent de huid zelf
   (`broekMaskers`), dan zonder de vergelijking, en kan een houten stok meekleuren.
 
 ## Het stuk Apps Script
