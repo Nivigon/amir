@@ -2223,13 +2223,28 @@ Het Duel en de Co-op episode zijn ongewijzigd.
 ## De designer in Co-op Survival (DSV)
 
 Alleen voor de designer (`body.designer`, klasse `alleenDesigner`): in het pauzemenu van Co-op Survival en City Survival
-(niet in een Co-op episode) twee knoppen. **Immortal (only you)** zet `pzOnst` aan, dezelfde schakelaar als Immortal onder
+(niet in een Co-op episode) twee knoppen, sinds 26-12-2026 in het vak Designer. **Immortal (only you)** zet `pzOnst` aan, dezelfde schakelaar als Immortal onder
 Instellingen; ieder beslist zijn eigen `hurtPlayer`, dus het blijft op dit apparaat. **Gate and chief's house** (alleen op
 The Raid) laat de poort en de deur van het huis niets meer kosten: de klap telt in `raidPoortRaak` (de rust van de poort loopt),
 maar er gaat geen leven af en er komt geen banner. Dat beslist de host; is de designer gast, dan stuurt hij het stil naar de
 host (`dzo`, niet in `MP_DOOR`, per speler in `DSV.net`, opnieuw bij elke `mpCoopStart`). Testers en andere spelers zien geen
 knop en geen melding. Stond een van de twee dit potje aan (`DSV.ooit`), dan stuurt de log van de designer geen `team` mee, zodat
 het potje niet in de highscores komt; een tester in hetzelfde team logt zijn eigen regel wel gewoon.
+
+**Reset en End the game (26-12-2026).** In het pauzemenu staat voor de designer een knop **Designer**, die een vak openklapt (`#pzds`,
+`dsvSpelersToon`) met de twee knoppen hierboven, een regel per speler (naam, alive of down, **Reset**) en **End the game for everyone**
+(twee keer klikken binnen `DSV_RESET.zeker` s). Ook in een Co-op episode, en ook als de designer gast is.
+
+- **Reset** (`dsvReset`, `dsvOpstaan`): de speler staat met een korte fade (`dsvZet`) naast de designer, op dezelfde vloer en in dezelfde
+  kamer (`dsvNaast`), met volle levens en `DSV_RESET.onkw` s onkwetsbaar. Goud, spullen, upgrades, tribe en outfit blijven; een speer of
+  stokken die ergens lagen zijn weer in zijn hand. `dsvLos` haalt alles weg wat hem vasthield: een beweging, een greep, een stilstaande
+  wereld, een open scherm, een hangende fade. Komt er een nieuwe beweging die Amir vastzet (`amirVast`), zet hem er daar ook bij.
+  Reset je jezelf, dan kom je bij een levende teamgenoot uit, en anders op een vaste plek van waar je bent (`dsvThuis`).
+- **De berichten**: een gast-designer vraagt het de host (`dsr`, `dseind`). De host luistert alleen naar wie zich met `dzo` als designer
+  meldde (`dsvIs`) en zegt het de speler zelf (`dsz`), die alleen van slot 0 luistert. De rol zelf komt van het apparaat van de speler,
+  net als bij `dzo`: een drempel, geen beveiliging.
+- Een potje met een Reset telt niet voor de highscores (`DSV.ooit`).
+- Testen: `node tools/mptest.js --dsreset --spelers 2`.
 
 ## Jeradi in Co-op (24-12-2026)
 

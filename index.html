@@ -1625,6 +1625,18 @@
     padding:14px 18px;border:2px solid rgba(242,232,213,.22);border-radius:3px;background:rgba(0,0,0,.3)}
   #pzcfg.on{display:flex}
   #pzcfg #pzonst.on{border-color:var(--sun);color:var(--sun)}
+  /* de designer in Co-op (DSV): een eigen vak, dicht tot je op Designer drukt */
+  #pzds{display:none;flex-direction:column;align-items:center;gap:10px;margin:2px 0;padding:14px 18px;border:2px solid rgba(242,232,213,.22);border-radius:3px;background:rgba(0,0,0,.3)}
+  #pzds.on{display:flex}
+  #pause #pzds button{min-width:0;padding:5px 12px;font-size:14px}
+  #pzds button.on{border-color:var(--sun);color:var(--sun)}
+  #pzds .hint{font-size:13px;color:rgba(242,232,213,.6);max-width:380px;text-align:center;line-height:1.35}
+  #pzdsspelers{display:grid;grid-template-columns:auto auto auto;align-items:center;gap:8px 16px;text-align:left}
+  #pzdsspelers b{font-weight:700;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #pzdsspelers i{font-style:normal;font-size:13px;color:rgba(242,232,213,.65)}
+  #pzdsspelers i.dood{color:#e07a5f}
+  #pzds #pzdseind{border-color:#a8483a;color:#f0a08e}
+  #pzds #pzdseind.zeker{background:#a8483a;color:#fff}
   #pzcfg .field{gap:12px}
   #pzvol{display:grid;grid-template-columns:auto auto auto;align-items:center;gap:8px 12px;text-align:left}   /* Volume, Music, Sounds (VOLUME): de drie recht onder elkaar */
   #pzvol label{color:rgba(242,232,213,.65)}
@@ -4120,8 +4132,14 @@
     <button id="pztalents">Talents</button>
     <button id="pzkeuze">Choose talents</button>
     <button id="pzduo">Set up the arena</button>
-    <button id="pzdsonst" class="alleenDesigner">Immortal (only you): off</button>
-    <button id="pzdspoort" class="alleenDesigner">Gate and chief's house: can fall</button>
+    <button id="pzdsbtn" class="alleenDesigner">Designer</button>
+    <div id="pzds" class="alleenDesigner">
+      <button id="pzdsonst">Immortal (only you): off</button>
+      <button id="pzdspoort">Gate and chief's house: can fall</button>
+      <div id="pzdsspelers"></div>
+      <span class="hint">Reset puts a player back on their feet next to you, with full lives and everything they carry.</span>
+      <button id="pzdseind">End the game for everyone</button>
+    </div>
     <button id="pzcfgbtn">Settings</button>
     <div id="pzcfg">
       <div id="pzvol">
@@ -4586,6 +4604,8 @@ const TAAL_NL = {
   // het pauzemenu, het eindscherm en het laadscherm
   'Paused': 'Pauze', 'Resume': 'Verder', 'Talents': 'Talenten', 'Choose talents': 'Talenten kiezen', 'Set up the arena': 'Arena instellen', 'Choose your weapon': 'Kies je wapen',
   'Whip man: which version': 'Zweepman: welke versie', 'Immortal: on': 'Onsterfelijk: aan', 'Immortal: off': 'Onsterfelijk: uit',
+  'End the game for everyone': 'Potje beëindigen voor iedereen', 'Click again to end it for everyone': 'Klik nog een keer om voor iedereen te stoppen',
+  'Reset puts a player back on their feet next to you, with full lives and everything they carry.': 'Reset zet een speler weer op de been naast jou, met volle levens en alles wat hij bij zich had.',
   'Immortal (only you): on': 'Onsterfelijk (alleen jij): aan', 'Immortal (only you): off': 'Onsterfelijk (alleen jij): uit',
   "Gate and chief's house: immortal": 'Poort en huis van het hoofd: onsterfelijk', "Gate and chief's house: can fall": 'Poort en huis van het hoofd: kunnen vallen',
   'Game speed': 'Tempo van het spel', "Amir's walking speed": 'Looptempo van Amir', 'Size of the picture': 'Formaat van het beeld',
@@ -92950,10 +92970,13 @@ function dsvPoortOnst(){
   if (DSV.poort) return true;
   return !!pvp.spelers && pvp.spelers.some(q => q !== pvp.mij && DSV.net[q]);
 }
-function dsvZend(){ if (dsvAan() && !pvp.host && tlogRol() === 'designer') pvpZend({ t: 'dzo', a: DSV.poort }); }
+// 'dzo' zegt de host ook dat deze gast de designer is (dsvIs): alleen dan neemt hij 'dsr' en 'dseind' van hem aan. Daarom gaat het
+// ook in een Co-op episode mee
+function dsvZend(){ if (pvp && pvp.coop && !pvp.host && tlogRol() === 'designer') pvpZend({ t: 'dzo', a: dsvAan() && DSV.poort }); }
 function dsvToon(){
   const a = document.getElementById('pzdsonst'), b = document.getElementById('pzdspoort');
   const co = dsvAan() && tlogRol() === 'designer';
+  dsvSpelersToon();
   if (co && (pzOnst || DSV.poort)) DSV.ooit = true;
   a.style.display = co ? '' : 'none';
   b.style.display = co && (raidWal() || raidHuis()) ? '' : 'none';
@@ -92962,6 +92985,139 @@ function dsvToon(){
 }
 document.getElementById('pzdsonst').onclick = () => { pzOnst = !pzOnst; pzOnstToon(); dsvToon(); };
 document.getElementById('pzdspoort').onclick = () => { DSV.poort = !DSV.poort; dsvToon(); dsvZend(); };
+// ---- de designer: een speler resetten, en het potje beëindigen (DSV) ----
+// Op verzoek (26-12-2026): Rosa ging dood in de Water Court, waar geen revive-ton komt, en het potje moest stoppen. In het vak
+// Designer van het pauzemenu staat nu een regel per speler met Reset, en "End the game for everyone", ook als de designer gast is.
+// Reset: de speler staat weer op zijn voeten naast de designer, op dezelfde vloer en in dezelfde kamer, met volle levens en met
+// alles wat hij had (goud, spullen, upgrades, tribe, outfit). Wat hem vasthield is weg (dsvLos). Reset je jezelf, dan kom je naast
+// een levende teamgenoot uit, en anders op een vaste plek van waar je bent (dsvThuis).
+// Berichten: een gast-designer vraagt het de host ('dsr', 'dseind'); de host doet dat alleen voor wie zich als designer meldde
+// (dsvIs). De host zegt het de speler zelf ('dsz'), en die luistert alleen naar slot 0. Ieder verzet dus alleen zichzelf.
+const DSV_RESET = { naast: [70, -70, 130, -130], onkw: 3, zeker: 4, T: { uit: 0.3, glij: 0.1, in: 0.35, dim: 1 } };   // onkw: s onkwetsbaar; zeker: zo lang (s) geldt de eerste klik op End
+let dsvEindT = 0, dsvRijen = '';
+function dsvIs(p){ return p === pvp.mij ? tlogRol() === 'designer' : p in DSV.net; }
+function dsvMag(){ return !!(pvp && pvp.coop && !pvp.weg && pvp.fase === 'coop' && tlogRol() === 'designer'); }
+// de vloer waar Amir op (x, h) op zou staan: de straat, een trede, een galerij, een dak of de trap van de Verfhof
+function dsvVloer(x, h){
+  if (vhAan()) return vloerBij(x, h);
+  const w0 = world, h0 = ph, sc = nowScale(); world = x; ph = h;
+  try { return supportHeight(platsNear(sc), PLAYER_HALF_W * CHAR_H * sc); } finally { world = w0; ph = h0; }
+}
+// een plek naast (x, h): op dezelfde vloer, in dezelfde kamer en niet boven een ravijn; anders precies op zijn plek
+function dsvNaast(x, h){
+  const b = binnenBij(x), v = dsvVloer(x, h);
+  for (const d of DSV_RESET.naast){
+    const q = x + d;
+    if (binnenBij(q) !== b || (b && (q < b.l + 60 || q > b.r - 60)) || inGap(q)) continue;
+    if (!b && randAan() && q > cliffAt().wall - 40) continue;
+    if (Math.abs(dsvVloer(q, h) - v) < 20) return { x: q, h: v };
+  }
+  return { x, h: v };
+}
+// zonder levende teamgenoot: midden in de kamer, de arena, de Water Court of de markt waar ik ben, anders de start
+function dsvThuis(){
+  const C = pvp.coop, b = binnenBij(world);
+  let x = C.ep ? lastSolid : mpStarts()[pvpStartSlot()];
+  if (b) x = (b.l + b.r) / 2;
+  else if (arnStrook() && arnStrookIn(world)) x = level.arenaPlaat.x;
+  else if (wcNu() && world >= WC.grens) x = WC.grens + 80;
+  else if (rmNu() && C.rm.in) x = C.rm.wx - 1.2 * CHAR_H * nowScale();
+  return { x, h: b ? binnenVloer(x, 0) : terrainH(x) };
+}
+function dsvReset(p){
+  if (!dsvMag() || !pvp.spelers.includes(p) || pvp.coop.fase === 'uit') return;
+  if (p === pvp.mij){
+    const q = pvpAnderen().find(k => pvpAnderNu(k) && !pvpAnderNu(k).d), A = q != null ? pvpAnderNu(q) : null;
+    dsvOpstaan(A ? { x: A.x, h: A.h } : null); return;
+  }
+  const m = { t: 'dsr', wie: p, x: Math.round(world), h: Math.round(ph) };
+  if (pvp.host) dsvResetHost(m); else pvpZend(m);
+}
+// de host: het verzoek van een designer (van mij of van een gast) naar de speler zelf
+function dsvResetHost(m){
+  const C = pvp.coop; if (!C || C.fase === 'uit' || !pvp.spelers.includes(m.wie) || !Number.isFinite(m.x) || !Number.isFinite(m.h)) return;
+  C.reviveRust[m.wie] = C.t + 3; DSV.ooit = true;     // een potje met een reset telt niet voor de highscores, net als Immortal
+  if (m.wie === pvp.mij) dsvOpstaan(m);
+  else pvpZendAan(m.wie, { t: 'dsz', x: m.x, h: m.h });
+}
+// alles los wat Amir op zijn plek of in een beweging houdt. Zijn speer of stokken komen terug in zijn hand als ze ergens liggen
+function dsvLos(){
+  mpcOntdooi();
+  for (const k in keys) keys[k] = false;
+  atkKeyHeld = false;
+  if (winkelUIAan) winkelUIDicht();
+  if (buitUI) buitUIDicht();
+  praatKeusDicht();
+  if (shaniAmVast()) shaniAmSpring();
+  if (level && level.baviaan) beetReset();
+  neer = null; dazed = null; reinaBang = null; murcPinAmir = null; rei2Greep = null;
+  if (bnNu){ bnNu = null; bnZoemStop(); }
+  if (straalTrance) straalWis();
+  schijnT = 0; zhNeerT = 0; zhOntwaakT = 0; zhEigenK = 1; reviveDoodT = 0;
+  for (let i = zhLijst.length - 1; i >= 0; i--) if (zhLijst[i].voor === pvp.mij) zhLijst.splice(i, 1);
+  atkFrame = -1; atkAcc = 0; atkCooldown = 0; swFrame = -1; swAcc = 0; sweepBuf = 0; swRecover = 0; duckT = 0; comboBuf = false;
+  thr = null; stofA = null; shoveA = null; glij = 0; knock = 0; hurt = 0; dubbelTraagT = 0; invulnStil = 0; pvpBlindT = 0; mkFlexT = -1; stokFlexVan = null;
+  vsStoot = vsLaad = vsBlast = vsTerug = vsKlap = vsFontein = null; vsDrinkT = vsWil = vsGloed = vsGloedWil = 0; vsRolWil = false;
+  stokReset(); if (gkFase) gkReset();
+  ontwReset();
+  if (!stokAan() && !spearFound && (jav || spearX !== null || javLost > 0)){   // in een vijand (Reinier) blijft hij zitten: die geeft hem zelf terug
+    if (jav && jav.blauw) speerBlauw = jav.blauw;
+    jav = null; javLost = 0; javOver = null; spearX = null; spearH = null; spear = true; spearFound = true; setSpearLabel();
+  }
+}
+// ik word gereset: los, levend, volle levens, en met een korte fade naast de designer (P, of null: dsvThuis)
+function dsvOpstaan(P){
+  const C = pvp && pvp.coop; if (!C || C.fase === 'uit' || laadWacht || !running) return;
+  if (dead) tlog.terugHoe = 'designer';
+  DSV.ooit = true;
+  dsvLos();
+  const D = P ? dsvNaast(P.x, P.h) : dsvThuis();
+  dead = false; lives = levensStart(); fell = false;
+  deadEl.classList.remove('on'); delete C.doodT[pvp.mij]; C.eindOm = null;
+  dsvZet(D, P && P.x > D.x ? 1 : -1, DSV_RESET.T, DSV_RESET.onkw);
+  drawLives(); hudToon(); mpCoopHud();
+  flashHint('You are back on your feet', 2500);
+}
+// met een fade naar D ({x, h}). De grenzen van de Water Court, de markt en de Verfhof horen bij de nieuwe plek
+function dsvZet(D, face, T, onkw){
+  invuln = Math.max(invuln, onkw);
+  stadTrapFade = { t: 0, gewisseld: false, binnen: true, T, doel: { x: D.x, h: D.h, face },
+                   na: () => {
+                     const C = pvp && pvp.coop; if (!C) return;
+                     if (wcNu()) C.wc.in = D.x >= WC.grens || !!(binnenBij(D.x) && C.wc.in);
+                     if (rmNu()) C.rm.in = D.x < rmGrens() || !!binnenBij(D.x);
+                     vhNeer = vhAan() && D.h < vhStraatH() - 2; lastSolid = D.x; invuln = Math.max(invuln, onkw);
+                   } };
+}
+// het potje voor iedereen stoppen: terug naar de lobby. Een gast-designer vraagt het de host
+function dsvEinde(){
+  if (!dsvMag()) return;
+  resumeGame();
+  if (pvp.host) mpNaarLobby(true); else pvpZend({ t: 'dseind' });
+}
+// de regels in het pauzemenu; elke halve seconde bijgewerkt zolang het vak open staat (wie valt of opstaat verandert)
+function dsvSpelersToon(){
+  const mag = dsvMag(), vak = document.getElementById('pzds'), eind = document.getElementById('pzdseind'), el = document.getElementById('pzdsspelers');
+  document.getElementById('pzdsbtn').style.display = mag ? '' : 'none'; if (!mag) vak.classList.remove('on');
+  eind.style.display = mag && !pvp.solo ? '' : 'none';
+  if (!(dsvEindT > performance.now())){ eind.classList.remove('zeker'); eind.textContent = 'End the game for everyone'; }
+  if (!mag){ el.innerHTML = ''; dsvRijen = ''; return; }
+  const uit = pvp.coop.fase === 'uit', rij = pvp.spelers.map(p => ({ p, naam: mpSpelerNoem(p) || 'Player ' + (p + 1), dood: p === pvp.mij ? dead : !!(pvpAnderNu(p) && pvpAnderNu(p).d) }));
+  const sl = uit + JSON.stringify(rij); if (sl === dsvRijen) return;
+  dsvRijen = sl; el.innerHTML = '';
+  for (const q of rij){
+    const b = document.createElement('b'), i = document.createElement('i'), k = document.createElement('button');
+    b.textContent = q.naam + (q.p === pvp.mij ? ' (you)' : ''); i.textContent = q.dood ? 'down' : 'alive'; if (q.dood) i.className = 'dood';
+    k.textContent = 'Reset'; k.dataset.p = q.p; k.disabled = uit; k.onclick = () => dsvReset(q.p);
+    el.append(b, i, k);
+  }
+}
+document.getElementById('pzdsbtn').onclick = () => { document.getElementById('pzds').classList.toggle('on'); dsvToon(); };
+document.getElementById('pzdseind').onclick = e => {
+  if (dsvEindT > performance.now()){ dsvEindT = 0; dsvEinde(); return; }
+  dsvEindT = performance.now() + DSV_RESET.zeker * 1000; e.target.classList.add('zeker'); e.target.textContent = 'Click again to end it for everyone';
+};
+setInterval(() => { if (pauseEl.classList.contains('on') && document.getElementById('pzds').classList.contains('on')) dsvSpelersToon(); }, 500);
 document.getElementById('pzcfgreset').onclick = () => {
   gameTempo = tempoAdvies(); walkTempo = 1;
   sizeEl.value = 25; sizeEl.oninput();
@@ -111222,6 +111378,9 @@ function mpCoopOntvang(m){
   if (m.t === 'ton'){ if (!tonnen.some(t => t.mpId === m.d.id)) mpcTonZet(m.d, true); return true; }
   if (m.t === 'tkal'){ if (!pvp.host) tempelKalebasZet(m.i); return true; }      // de host legde een kalebas op het altaar (TEMPEL)
   if (m.t === 'dzo'){ if (pvp.host){ DSV.net[m.p] = !!m.a; if (m.a) DSV.ooit = true; } return true; }     // een designer-gast: de poort en het huis onsterfelijk (DSV); dan telt het potje ook bij de host niet voor de highscores
+  if (m.t === 'dsr'){ if (pvp.host && dsvIs(m.p)) dsvResetHost(m); return true; }                        // een designer-gast reset een speler (DSV)
+  if (m.t === 'dsz'){ if (!pvp.host && m.p === 0 && Number.isFinite(m.x) && Number.isFinite(m.h)) dsvOpstaan(m); return true; }   // de host: ik word gereset
+  if (m.t === 'dseind'){ if (pvp.host && dsvIs(m.p)) mpNaarLobby(true); return true; }                   // een designer-gast beëindigt het potje
   if (m.t === 'rlosb'){ const q = raidWal(); if (!pvp.host && q && q.los) q.losB = true; return true; }   // bijna dicht: de pijl knippert sneller (RAID_LOS)
   if (m.t === 'rlos'){ if (!pvp.host) raidPoortLos(false); return true; }   // de eerste vijand na de markt: de poort van The Raid gaat dicht
   if (m.t === 'rpoort'){ if (!pvp.host) raidPoortZet(m.n, m.k === 'huis' ? raidHuis() : raidWal()); return true; }    // een klap op de poort of de deur van het huis van The Raid (RAID)
