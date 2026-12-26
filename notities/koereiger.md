@@ -1,22 +1,26 @@
 # De koereiger (de witte vogel)
 
-Een sfeerdier voor Ishmul en de savanne: hij zit op een tak of een dakrand, of loopt pikkend over de grond, en schiet
-weg als hij schrikt. **Stand 26-12-2026: de bestanden staan klaar, het spel gebruikt ze nog niet.** Alleen sfeer: niemand
-botst ermee, hij doet geen schade en in Co-op ziet ieder zijn eigen vogel (zoals `VLM`, notities/stad.md).
+Een sfeerdier voor Ishmul (ook The Caravan en The Heist) en The Raid: hij zit op een tak, een dakrand of de fontein, of
+loopt pikkend over de grond, en schiet weg als hij schrikt. Alleen sfeer: niemand botst ermee, je kunt hem niet raken, hij
+doet geen schade en in Co-op ziet ieder zijn eigen vogel, zoals `VLM` (notities/stad.md).
 
-## Eerst samen met Tom: de plekken
+In de code: `KOE` (alle maten, tijden en plekken), `koeStap` (de regels), `koeTeken` (in `loop`, achter de personages),
+`koeBoomTeken` (de tak, in de props-lus) en `koeOverTeken` (in `scene`, tussen de lucht en de grond). Een level zet hem aan met
+`koereiger: 'ishmul'` of `'raid'`, een sleutel van `KOE.plek`.
 
-Tom wil de plekken zelf bepalen, voor er iets op een vaste plek gebouwd wordt. Zo:
+## De plekken (`KOE.plek`)
 
-1. Maak per map schermbeelden van het hele level zoals het in het spel is (1920 x 1080, overdag, vergelijk het zicht van
-   Co-op), naast elkaar van links naar rechts, met een liniaal van de wereld-x en een nummer per mogelijke plek.
-2. Tom wijst aan waar hij **zit** (boom, dakrand, kraam, muur) en waar hij **loopt** (een stuk vloer, van x tot x, en op
-   welke laag: achter of voor de personages).
-3. Laat elke gekozen plek zien met de vogel erop, close-up en het hele beeld. Pas na zijn ja bouwen en live zetten.
+Door Tom goedgekeurd op schermbeelden (26-12-2026). Een zitplek hangt aan zijn stuk (`aan`, `x`) met `dx` en `h` in Amir,
+want decor schaalt met het scherm en de wereld-x niet; verschuift het stuk, dan schuift de vogel mee. Een loopstuk is `loop: [van, tot]`.
 
-Voorstellen om mee te beginnen (van Claude, nog niet gekozen): in Ishmul de linker acacia (`acacia_jong` op x -4300; in de
-montage die Tom goed vond stonden de voeten op de linker laag van de kruin, met lucht erachter), de dakranden, de rieten
-kraam, de fontein van de Water Court en het zand links van die acacia; in The Raid de acacia's, de baobab en een hutdak.
+| map | zitten | lopen |
+| --- | --- | --- |
+| Ishmul | linker laag van de acacia, dakrand van het linkerhuis, rieten kraam, dakrand van het huis aan de rivier, rand van de fontein | het zand links, het plein bij de start |
+| Water Court | de boom bij de ingang, de stenen brug, de tuinmuur | voor de tuin |
+| The Raid | grote acacia, scheve acacia, platte rots, koepelhut, tempeldak, baobab | drie stukken: bij de grote acacia, bij de scheve en bij de baobab |
+
+**Hoeveel.** Nooit twee in beeld (eis van Tom). Per ronde hooguit twee op de map, minstens 2700 wereld-px uit elkaar, en in de Water
+Court hooguit een. Een op de vier rondes geen (de lege knikker), en nooit twee keer achter elkaar op dezelfde plek (`koePlan`).
 
 ## Bestanden
 
@@ -54,36 +58,59 @@ Door Tom goedgekeurd in een montage (26-12-2026). Maten in px op 1920 x 1080.
 - **Zes blaadjes** bij de afzet uit een boom, eerst omhoog door de vleugelslag, dan dwarrelen, 3 s.
 - **Op de grond** een zachte schaduw onder de voeten, die bij het opvliegen verdwijnt. Geen blaadjes.
 
-Voorstel van Claude, Tom heeft er nog niets over gezegd (leg het hem voor bij de plekken):
+**Waarvan hij schrikt** (`koeGevaar`, `KOE.schrik`; tabel akkoord van Tom, 26-12-2026):
 
-- In een boom of op een dak schrikt hij pas van een gevecht dichtbij of als Amir op zijn hoogte komt, anders is hij steeds
-  weg voor je hem ziet. Op de grond schrikt hij als Amir of een vijand in de buurt komt (dat van de vijand wil Tom zelf).
-- Hij vliegt van het gevaar weg.
-- Een of twee per map, elke ronde een andere plek uit een knikkerzak, met een lege knikker. Op de grond vooral eten, een op
-  de vier keer poetsen of stilstaan (ook een zak). 's Nachts slaapt hij (`VLM.nacht`), dan vliegen de vleermuizen.
+| wat | op de grond | boom, dak, muur |
+| --- | --- | --- |
+| Amir loopt | blijft | blijft |
+| Amir sprint | weg vanaf 3 Amir | blijft als hij eronderdoor rent |
+| Amir slaat, gooit of landt binnen 3,5 Amir | weg | weg |
+| Amir komt op zijn hoogte, binnen 2 Amir | | weg |
+| een vijand binnen 5 Amir | weg | weg |
+
+- Dorpelingen, de wacht en het kind laten hem met rust. Van andere spelers telt alleen sprinten en op zijn hoogte komen.
+- Hij vliegt van het gevaar weg. Is hij buiten beeld, dan is hij gewoon weg, zonder geluid.
+- Hij komt pas terug als de ronde om is en alles dood is, en nooit terwijl je kijkt. 's Nachts is hij er niet (`koeNacht`).
+- Zittend: drie keer kijken op een keer poetsen. Op de grond: zes keer eten op een keer stilstaan en een keer poetsen.
+  Beide uit een zak. Aan het eind van zijn stuk grond draait hij om.
+
+**De overvlieger** (`KOE.over`, goedgekeurd op filmpjes): af en toe vliegt er een stil langs op middenafstand, elke 40 tot 80
+seconden, links of rechts, achter de huizen. Niet tijdens een gevecht en niet 's nachts. Mag naast een zittende vogel.
+
+In de sandbox onder Beeld, **Egret**: off, tree, roof of ground. **Startle** laat hem schrikken, **Take-off** wisselt het lichte en
+het zware opvliegen, **Fly over** laat er een overvliegen.
 
 ## Lagvrij
 
 De planten staan stil sinds hun windsheets in The Raid 412 MB vasthielden (notities/besluiten.md, 14-12-2026). Dus:
 
-- **Geen nieuwe beelden voor de boom.** Teken het stille plaatje tijdens het veren in ongeveer 48 smalle verticale stroken:
-  de bovenkant zakt (klokvorm rond de vogel, breedte 100 px), de onderkant van de kruin en de stam blijven staan. Inhaken in
-  `plantTeken`. Uitgeveerd: gewoon weer het ene plaatje. Dit is geen wind: planten laten waaien doet de engine niet.
-- Een proef in Co-op Ishmul: 71,8 ms per beeld zonder, 71,9 met 48 stroken en zes blaadjes; de tekenopdrachten zelf 0,1 ms
-  (gemeten zonder videokaart, dus alleen het verschil telt; de vogel zat er nog niet bij).
-- Vellen laden met het level, een keer, en loslaten als het level weg is. Hooguit twaalf blaadjes tegelijk.
-- Chromebook-profiel (`CB`): kleine vellen, geen veren, geen blaadjes.
-- Meet het nog eens met F9 en met de vogel erbij, in Ishmul en The Raid, voor het live gaat.
+- **Geen nieuwe beelden voor de boom.** Alleen tijdens het veren (1,3 s) gaat het stille plaatje in 48 smalle verticale stroken:
+  de bovenkant zakt (klokvorm rond de vogel), de onderkant van de kruin en de stam blijven staan.
+- De vijanden worden tien keer per seconde nagelopen, en alleen voor een vogel die zit. Buiten beeld wordt niets getekend.
+- Vellen laden met het level, een keer (`koeLaadLevel`), en gaan weg met het level (`koeVrij`). Hooguit twaalf blaadjes tegelijk.
+- Chromebook-profiel (`CB_AAN`): de kleine vellen, geen veren, geen blaadjes. De overvlieger blijft: een klein plaatje.
+
+**Gemeten** (26-12-2026, `tools/koereiger_test.js meet`, 1920 x 1080 zonder videokaart, dus alleen het verschil telt; mediaan per beeld).
+"Alles" is het zwaarste geval: een vogel die steeds uit een boom opvliegt, met veren, blaadjes en een overvlieger.
+
+| | zonder vogel | zittend | alles | geheugen |
+| --- | --- | --- | --- | --- |
+| Ishmul | 79 tot 80 ms | 81 tot 83 ms | 80 tot 86 ms | 22,5 MB |
+| The Raid | 52 ms | 54 ms | 55 ms | 22,5 MB |
+| Chromebook-profiel | binnen de ruis | | | 5,7 MB |
+
+Los gemeten kost de vogel 0,1 tot 0,4 ms per beeld, de overvlieger 0,1 ms en de boom in stroken 0,8 ms meer dan de boom gewoon
+(op het Chromebook-profiel de vogel en de overvlieger elk minder dan 0,1 ms). Op een echte Chromebook is het nog niet gemeten.
 
 ## Geluid
 
 ElevenLabs Sound Effects, door Tom gekozen (van elke ronde versie 1), bijgeknipt in `sounds/koereiger/`, originelen in
-`sounds/koereiger/bron/`. Claude heeft ze niet kunnen horen, alleen gemeten: laat Tom ze in het spel beoordelen.
+`sounds/koereiger/bron/`. Claude heeft ze niet kunnen horen, alleen gemeten: Tom beoordeelt ze in het spel (`KOE.geluid`).
 
 | bestand | wanneer |
 | --- | --- |
 | `roep.mp3` (0,3 s) | op het eerste beeld van `schrik`, als de snavel opengaat |
-| `opvliegen_licht.mp3` of `opvliegen_zwaar.mp3` | bij de afzet (beeld 5 van `schrik`). Tom kiest in het spel; de lichte heeft snellere slagen |
+| `opvliegen_licht.mp3` of `opvliegen_zwaar.mp3` | bij de afzet (beeld 5 van `schrik`). Nu de lichte (`koeVlieg`), met snellere slagen; Tom kiest nog |
 | `takritsel.mp3` (0,6 s) | bij de afzet uit een boom, zacht eronder; niet op de grond of een dak |
 
 Zachter naarmate Amir verder weg is, van de kant waar de vogel zit, hooguit twee roepen tegelijk. Idle en poetsen zijn stil.
