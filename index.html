@@ -52289,7 +52289,7 @@ function binnenZoom(z){
   return Math.max(z, W / Math.max(1, b.r - b.l));
 }
 function binnenCamKlem(b, c){
-  const half = (W / 2) / viewZoom(), uit = b.vhk ? VKELDER.over * CHAR_H * nowScale() : 0, l = b.l - uit, r = b.r + uit;   // de kelder van de Verfhof: met een stuk aarde ernaast
+  const half = (W / 2) / viewZoom(), l = b.vhk ? vhkX(VKELDER.van) : b.l, r = b.vhk ? vhkX(VKELDER.tot) : b.r;   // de kelder van de Verfhof: tot de buitenkant van de muren
   if (r - l <= half * 2) return (l + r) / 2;
   return Math.max(l + half, Math.min(r - half, c));
 }
@@ -62916,18 +62916,20 @@ function vhAchter(groundY, V){
 }
 // na Amir, zijn schaduw, het stof en de speer: de schuine muren van de trap, en de pijl bij de bovenste paal
 // ---- de kelder van de Verfhof: achter het luik in de hof ----
-// Een eigen ruimte van binnen (level.binnen met vhk: true), recht onder de putten: de koepels aan het plafond zijn hun onderkanten. De maten
+// Een eigen ruimte van binnen (level.binnen met vhk: true): de koepels aan het plafond zijn de onderkanten van de putten, maar van de hof zie
+// je hier niets. De kamer vult het scherm op de zoom van buiten, met metselwerk boven de balk en de vloer door tot onder in beeld. De maten
 // komen uit design/stad/verfhof/kelder/plaatsing.json, x en y in Amir op dezelfde assen als de hof. In het level ligt hij ver weg
 // (verfhof.kelder is het midden), met de vloer op 0. Wat stilstaat wordt een keer gebakken, met schaduw en licht (vhkBak); verfstralen,
 // druppels, de lichtbundel en de fakkels (level.fakkels) bewegen. Zie notities/verfhof.md.
 const VKELDER = {
-  l: 1.36, r: 14.02, vloer: 5.905, boven: 2.3444, onder: 6.28, van: 1.0463, tot: 14.2407,
+  l: 1.36, r: 14.02, vloer: 5.905, boven: 0.83, onder: 7.09, van: 1.0463, tot: 14.2407,
   trap: [[11.659, 5.973], [11.813, 5.973], [11.967, 5.972], [12.122, 5.941], [12.276, 5.866], [12.43, 5.751], [12.585, 5.629], [12.739, 5.507], [12.893, 5.386], [13.048, 5.264], [13.202, 5.142], [13.356, 5.02], [13.51, 4.899], [13.665, 4.777], [13.819, 4.655], [13.973, 4.533], [14.128, 4.412]],
   luik: 13.41, aankomst: 12.75, uit: 13.25,          // het luik in de hof, waar hij binnenkomt, en vanaf waar E je weer naar buiten brengt
   schacht: 12.86,                                    // vanaf hier geen plafond
-  over: 1.1, kijk: 0.06,                             // zoveel aarde links en rechts in beeld, en zoveel schermhoogte ligt de vloer hoger dan op straat
+  kijk: -0.03,                                       // zoveel schermhoogte ligt de vloer hoger dan op straat (onder nul: lager)
+  donker: { wand: 0.4, vloer: 0.7 },                // hoe donker het metselwerk boven de balk en de voorgrond onderin wegzakken
   fakkel: { x: [3.56, 4.83, 6.06, 7.48, 9.52, 10.84, 12.2], y: 1.057, s: 0.795 },
-  bundel: [[13.02, 2.41], [13.86, 2.41], [13.55, 4.6], [12.75, 6.28], [11.75, 6.28]],
+  bundel: [[13.02, 0.9], [13.86, 0.9], [13.55, 4.6], [12.75, 6.28], [11.75, 6.28]],
   licht: { basis: [84, 70, 60], fakkel: [190, 146, 96], straal: 1.35, dag: [226, 208, 172], nacht: [66, 80, 112] },
   // wie er is: een knikkerzak per keer dat je begint. Is er iemand, dan staat het luik open
   zak: [['kivuli'], ['jeradi'], ['kivuli', 'jeradi'], []],
@@ -62940,6 +62942,30 @@ const VKELDER = {
     { x: 11.476, van: 4.2302, tot: 5.0327, kleur: '#2a54c8', soort: 'drup', fase: 0.7 }
   ],
   stukken: [
+    // boven de balk: metselwerk, een tweede balk (over de naad) en doeken die te drogen hangen. Zo vult de kamer het scherm op de zoom van buiten
+    { s: 'kelder/kelder_achterwand_b_kaal', l: 0, x: 1.0463, y: 0.084, b: 1.9753, h: 1.716 },
+    { s: 'kelder/kelder_achterwand_a_kaal', l: 0, x: 3.0216, y: 0.084, b: 3.0309, h: 1.716 },
+    { s: 'kelder/kelder_achterwand_b_kaal', l: 0, x: 6.0525, y: 0.084, b: 1.9753, h: 1.716 },
+    { s: 'kelder/kelder_achterwand_a_kaal', l: 0, x: 8.0278, y: 0.084, b: 3.0309, h: 1.716 },
+    { s: 'kelder/kelder_achterwand_b_kaal', l: 0, x: 11.0587, y: 0.084, b: 1.9753, h: 1.716 },
+    { s: 'kelder/kelder_achterwand_a_kaal', l: 0, x: 1.0463, y: 1.8, b: 3.0309, h: 1.716 },
+    { s: 'kelder/kelder_achterwand_b_kaal', l: 0, x: 4.0772, y: 1.8, b: 1.9753, h: 1.716 },
+    { s: 'kelder/kelder_achterwand_a_kaal', l: 0, x: 6.0525, y: 1.8, b: 3.0309, h: 1.716 },
+    { s: 'kelder/kelder_achterwand_b_kaal', l: 0, x: 9.0834, y: 1.8, b: 1.9753, h: 1.716 },
+    { s: 'kelder/kelder_achterwand_a_kaal', l: 0, x: 11.0587, y: 1.8, b: 3.0309, h: 1.716 },
+    { s: 'aankleding/verfdoek_4', l: 0, x: 2.5, y: 1.93, b: 0.25, h: 1.24 },
+    { s: 'aankleding/verfdoek_1', l: 0, x: 2.83, y: 1.93, b: 0.25, h: 1.12 },
+    { s: 'aankleding/verfdoek_6', l: 0, x: 4.75, y: 1.93, b: 0.25, h: 1.2 },
+    { s: 'aankleding/verfdoek_2', l: 0, x: 5.08, y: 1.93, b: 0.25, h: 1.27 },
+    { s: 'aankleding/verfdoek_3', l: 0, x: 5.41, y: 1.93, b: 0.25, h: 1.1 },
+    { s: 'aankleding/verfdoek_5', l: 0, x: 8.05, y: 1.93, b: 0.25, h: 1.22 },
+    { s: 'aankleding/verfdoek_4', l: 0, x: 8.38, y: 1.93, b: 0.25, h: 1.12 },
+    { s: 'aankleding/verfdoek_1', l: 0, x: 10.6, y: 1.93, b: 0.25, h: 1.25 },
+    { s: 'aankleding/verfdoek_3', l: 0, x: 10.93, y: 1.93, b: 0.25, h: 1.13 },
+    { s: 'aankleding/verfdoek_2', l: 0, x: 11.26, y: 1.93, b: 0.25, h: 1.2 },
+    { s: 'kelder/kelder_plafond', l: 0, x: -0.6, y: 1.6, b: 4.5741, h: 0.5772, boven: 1.7975 },
+    { s: 'kelder/kelder_plafond', l: 0, x: 3.9741, y: 1.6, b: 4.5741, h: 0.5772, boven: 1.7975 },
+    { s: 'kelder/kelder_plafond', l: 0, x: 8.5482, y: 1.6, b: 4.5741, h: 0.5772, boven: 1.7975, rechts: 12.87 },
     { s: 'kelder/kelder_achterwand_a', l: 1, x: 1.108, y: 3.7395, b: 3.0309, h: 1.716 },
     { s: 'kelder/kelder_achterwand_b', l: 1, x: 4.1389, y: 3.7395, b: 1.9753, h: 1.716 },
     { s: 'kelder/kelder_achterwand_a_kaal', l: 1, x: 6.1142, y: 3.7395, b: 3.0309, h: 1.716 },
@@ -62951,6 +62977,11 @@ const VKELDER = {
     { s: 'kelder/kelder_vloer_a', l: 1, x: 6.0216, y: 5.4556, b: 3.2469, h: 0.821 },
     { s: 'kelder/kelder_vloer_b', l: 1, x: 9.2685, y: 5.4556, b: 1.7284, h: 0.821 },
     { s: 'kelder/kelder_vloer_a', l: 1, x: 10.9969, y: 5.4556, b: 3.2469, h: 0.821, rechts: 14.24 },
+    { s: 'kelder/kelder_vloer_a', l: 1, v: 1, x: 1.0463, y: 6.21, b: 3.2469, h: 0.821, boven: 6.225 },   // de vloer loopt door tot onder in beeld (v: op zijn kop, dan sluiten de stenen aan)
+    { s: 'kelder/kelder_vloer_b', l: 1, v: 1, x: 4.2932, y: 6.21, b: 1.7284, h: 0.821, boven: 6.225 },
+    { s: 'kelder/kelder_vloer_a', l: 1, v: 1, x: 6.0216, y: 6.21, b: 3.2469, h: 0.821, boven: 6.225 },
+    { s: 'kelder/kelder_vloer_b', l: 1, v: 1, x: 9.2685, y: 6.21, b: 1.7284, h: 0.821, boven: 6.225 },
+    { s: 'kelder/kelder_vloer_a', l: 1, v: 1, x: 10.9969, y: 6.21, b: 3.2469, h: 0.821, boven: 6.225, rechts: 14.24 },
     { s: 'kelder/kelder_eindmuur', l: 2, x: 1.0463, y: 3.6284, b: 0.463, h: 2.6481 },
     { s: 'kelder/kelder_eindmuur', l: 2, x: 13.7778, y: 3.6284, b: 0.463, h: 2.6481, f: 1 },
     { s: 'kelder/kelder_plafond', l: 3, x: 1.0463, y: 3.3691, b: 4.5741, h: 0.5772 },
@@ -62986,6 +63017,7 @@ const VKELDER = {
     { s: 'kelder/verfpot_verf', l: 5.5, x: 6.3642, y: 4.9988, b: 0.6204, h: 0.6019, kleur: '#528aeb' },
     { s: 'kelder/verfpot_verf', l: 5.5, x: 9.8951, y: 4.9988, b: 0.6204, h: 0.6019, f: 1, kleur: '#cd8830' },
     { s: 'kelder/verfpot_verf', l: 5.5, x: 11.1667, y: 4.9988, b: 0.6204, h: 0.6019, kleur: '#2a54c8' },
+    { s: 'kelder/lichtschacht', l: 5.6, v: 1, x: 12.8611, y: 0.8274, b: 1.3796, h: 1.5185 },   // de schacht loopt door tot boven het beeld
     { s: 'kelder/lichtschacht', l: 5.6, x: 12.8611, y: 2.3444, b: 1.3796, h: 1.5185 },
     { s: 'kelder/kelder_balkkop', l: 5.7, x: 12.6821, y: 3.5728, b: 0.1852, h: 0.1852 },
     { s: 'kelder/teerplas', l: 6, x: 3.142, y: 5.6994, b: 1.1173, h: 0.1821 },
@@ -63064,6 +63096,7 @@ function vhkStuk(g, q, S, X, Y){                     // een stuk op zijn plek, g
     e.globalAlpha = 1; e.globalCompositeOperation = 'destination-in'; e.drawImage(im, 0, 0, c.width, c.height); im = d;
   }
   if (q.f){ g.translate(X(q.x) + w, Y(q.y)); g.scale(-1, 1); } else g.translate(X(q.x), Y(q.y));
+  if (q.v){ g.translate(0, h); g.scale(1, -1); }
   if (q.kleur) g.drawImage(im, 0, 0, w, h); else g.drawImage(im, 0, 0, im.naturalWidth, sh, 0, 0, w + (q.l <= 1 ? 0.7 : 0), h);
   g.restore();
 }
@@ -63076,8 +63109,10 @@ function vhkBak(A){
   const K = VKELDER, S = Math.min(324, Math.round(A * viewZoom() * DPR)), nacht = vhLicht === 2, key = S + '|' + vhLicht;
   if (vhkBaks && vhkBaks.key === key) return vhkBaks;
   const bw = Math.ceil((K.tot - K.van) * S), bh = Math.ceil((K.onder - K.boven) * S), X = a => (a - K.van) * S, Y = b => (b - K.boven) * S;
-  const vel = () => { const c = document.createElement('canvas'); c.width = bw; c.height = bh; return c; }, klaar = K.stukken.every(q => imgReady(vhIm(q.s)));
-  const achter = vel(), voor = vel(), g = achter.getContext('2d'), v = voor.getContext('2d');
+  // een vel van x0, y0 tot x1, y1 (in Amir) dat op dezelfde X en Y tekent; de trapwand krijgt een eigen, klein vel
+  const vel = (x0, y0, x1, y1) => { const c = document.createElement('canvas'), l = Math.floor(X(x0)), t = Math.floor(Y(y0)); c.width = Math.ceil(X(x1)) - l; c.height = Math.ceil(Y(y1)) - t;
+    c.getContext('2d').translate(-l, -t); return { c, x: K.van + l / S, y: K.boven + t / S, b: c.width / S, h: c.height / S }; }, klaar = K.stukken.every(q => imgReady(vhIm(q.s)));
+  const achter = vel(K.van, K.boven, K.tot, K.onder), voor = vel(11.6, 3.6, K.tot, 6.3), g = achter.c.getContext('2d'), v = voor.c.getContext('2d');
   const zij = (x, d, y0, y1, a) => { const q = g.createLinearGradient(X(x), 0, X(x + d), 0); q.addColorStop(0, 'rgba(8,4,2,' + a + ')'); q.addColorStop(1, 'rgba(8,4,2,0)'); g.fillStyle = q; g.fillRect(X(Math.min(x, x + d)), Y(y0), Math.abs(d) * S, (y1 - y0) * S); };
   let vorig = 0;
   for (const q of K.stukken){
@@ -63100,11 +63135,15 @@ function vhkBak(A){
     w.addColorStop(0, 'rgba(' + k + ',' + a + ')'); w.addColorStop(0.35, 'rgba(' + k + ',' + a * 0.62 + ')'); w.addColorStop(0.7, 'rgba(' + k + ',' + a * 0.16 + ')'); w.addColorStop(1, 'rgba(' + k + ',0)');
     lg.fillStyle = w; lg.fillRect(-rad * S / f, -rad * S / f, 2 * rad * S / f, 2 * rad * S / f); lg.restore(); };
   for (const x of K.fakkel.x) plek(x, 4.5, L.straal, L.fakkel, 1);
-  const dl = nacht ? L.nacht : L.dag; plek(13.45, 3.1, 1.9, dl, 1, 1.25); plek(12.7, 5.2, 1.7, dl, 0.45);
+  const dl = nacht ? L.nacht : L.dag; plek(13.45, 3.1, 1.9, dl, 1, 1.25); plek(13.45, 1.1, 1.5, dl, 0.7, 1.2); plek(12.7, 5.2, 1.7, dl, 0.45);
   for (const h of [g, v]){
-    h.globalCompositeOperation = 'source-atop'; const t = vel(), tg = t.getContext('2d'); tg.drawImage(h.canvas, 0, 0);
-    h.globalCompositeOperation = 'multiply'; h.imageSmoothingQuality = 'high'; h.drawImage(lc, 0, 0, bw, bh); h.globalCompositeOperation = 'destination-in'; h.drawImage(t, 0, 0); h.globalCompositeOperation = 'source-over';
+    h.globalCompositeOperation = 'source-atop'; const t = document.createElement('canvas'); t.width = h.canvas.width; t.height = h.canvas.height; t.getContext('2d').drawImage(h.canvas, 0, 0);
+    h.globalCompositeOperation = 'multiply'; h.imageSmoothingQuality = 'high'; h.drawImage(lc, 0, 0, bw, bh); h.globalCompositeOperation = 'destination-in'; h.save(); h.setTransform(1, 0, 0, 1, 0, 0); h.drawImage(t, 0, 0); h.restore(); h.globalCompositeOperation = 'source-over';
   }
+  // boven de balk en onderin zakt de kamer weg in het donker
+  const dw = K.donker, weg = (x, y, w, hh, ...st) => { const q = g.createLinearGradient(0, Y(y), 0, Y(y + hh)); for (const [p, a] of st) q.addColorStop(p, 'rgba(7,4,3,' + a + ')'); g.fillStyle = q; g.fillRect(X(x), Y(y), w * S, hh * S); };
+  weg(K.van, K.boven, K.schacht - K.van, 3.66 - K.boven, [0, 0.75], [0.4, dw.wand], [0.86, dw.wand], [1, 0]);
+  weg(K.van, 6.05, K.tot - K.van, K.onder - 6.05, [0, 0], [0.75, dw.vloer], [1, dw.vloer]);
   const uit = { key, achter, voor }; if (klaar) vhkBaks = uit;
   return uit;
 }
@@ -63130,35 +63169,26 @@ function vhkVerf(m, t){                              // twee stralen en drie die
 function vhkBundel(m, t){                            // het licht door de schacht, met stofjes; 's nachts zwak en blauw
   const P = VKELDER.bundel, nacht = vhLicht === 2, kl = nacht ? '120,150,215' : vhLicht === 1 ? '255,176,110' : '255,232,186', a = nacht ? 0.1 : 0.2;
   if (m.r < 11.7) return;
-  ctx.save(); ctx.beginPath(); ctx.rect(m.x(12.9), m.y(VERFHOF.onderY), 3 * m.A, 5 * m.A); ctx.rect(m.x(11), m.y(3.93), 1.9 * m.A, 3 * m.A); ctx.clip();   // niet over het plafond heen
+  ctx.save(); ctx.beginPath(); ctx.rect(m.x(12.9), m.y(VKELDER.boven), 3 * m.A, 7 * m.A); ctx.rect(m.x(11), m.y(3.93), 1.9 * m.A, 3 * m.A); ctx.clip();   // niet over het plafond heen
   ctx.globalCompositeOperation = 'lighter';
   for (let i = 0; i < 3; i++){                       // drie keer, telkens smaller: dan is de rand zacht
-    const g = ctx.createLinearGradient(0, m.y(P[0][1]), 0, m.y(P[3][1])), k = i * 0.09; g.addColorStop(0, 'rgba(' + kl + ',' + a * 0.5 + ')'); g.addColorStop(0.6, 'rgba(' + kl + ',' + a * 0.3 + ')'); g.addColorStop(1, 'rgba(' + kl + ',0)');
+    const g = ctx.createLinearGradient(0, m.y(P[0][1]), 0, m.y(P[3][1])), k = i * 0.09; g.addColorStop(0, 'rgba(' + kl + ',' + a * 0.3 + ')'); g.addColorStop(0.3, 'rgba(' + kl + ',' + a * 0.5 + ')'); g.addColorStop(0.7, 'rgba(' + kl + ',' + a * 0.3 + ')'); g.addColorStop(1, 'rgba(' + kl + ',0)');
     ctx.fillStyle = g; ctx.beginPath(); P.forEach(([x, y], j) => ctx.lineTo(m.x(x + (j === 0 || j === 4 ? k : -k)), m.y(y))); ctx.fill();
   }
   ctx.fillStyle = 'rgb(' + kl + ')';
   for (let i = 0; i < 18; i++){
-    const h1 = stadNachtHash(i, 3, 7, 1), h2 = stadNachtHash(i, 9, 2, 5), u = (h2 + t * (0.016 + 0.012 * h1)) % 1, y = 2.6 + 3 * u, mid = 13.44 - Math.max(0, y - 3.6) * 0.5;
+    const h1 = stadNachtHash(i, 3, 7, 1), h2 = stadNachtHash(i, 9, 2, 5), u = (h2 + t * (0.016 + 0.012 * h1)) % 1, y = 1.4 + 4.2 * u, mid = 13.44 - Math.max(0, y - 3.6) * 0.5;
     ctx.globalAlpha = (nacht ? 0.25 : 0.6) * Math.sin(Math.PI * u) * (0.6 + 0.4 * Math.sin(t * 1.3 + i * 2.1));
     const r = (0.005 + 0.004 * h1) * m.A; ctx.fillRect(m.x(mid + (h1 - 0.5) * 0.8 + 0.05 * Math.sin(t * 0.4 + i)), m.y(y), r, r);
   }
   ctx.restore();
 }
+function vhkPlaat(c, m){ ctx.drawImage(c.c, m.x(c.x), m.y(c.y), c.b * m.A, c.h * m.A); }
 function vhkTeken(groundY, scale, cx){               // in binnenNa, dus over de straat heen en voor wie er loopt
   if (!vhImgs) return;
-  const K = VKELDER, m = vhMaat(groundY + (VERFHOF.straat - K.vloer) * CHAR_H * scale, scale, cx, level.verfhof.kelder), z = viewZoom();
-  m.onder = Math.max(m.onder, K.onder + 3);
-  ctx.save(); ctx.fillStyle = 'rgb(60,42,30)'; ctx.fillRect(W / 2 - W / 2 / z - 40, groundY - 2 * H, W / z + 80, 4 * H);
-  vhGrondTeken(m, -1e4, 1e4, 1.5);
-  for (const q of VERFHOF.stukken) if (!q.t && !q.nacht && q.y + (q.h || 0) > 1.9){ if (q.rij) vhRij(q.rij.map(vhIm), m, q); else vhPlaat(vhIm(q.s), m, q); }   // een randje van de hof erboven
-  vhGrondTeken(m, -1e4, VERFHOF.zij[0], 1.5); vhGrondTeken(m, VERFHOF.zij[1], 1e4, 1.5); vhGrondTeken(m, -1e4, 1e4, VERFHOF.onderY);
-  const don = ctx.createLinearGradient(0, m.y(2.3), 0, m.y(7)); don.addColorStop(0, 'rgba(18,9,4,0.3)'); don.addColorStop(1, 'rgba(18,9,4,0.62)');
-  ctx.fillStyle = 'rgba(82,54,38,0.55)'; ctx.fillRect(W / 2 - W / 2 / z - 40, m.y(VERFHOF.onderY), W / z + 80, 4 * H);   // de aardlagen rustig
-  ctx.fillStyle = don; ctx.fillRect(W / 2 - W / 2 / z - 40, m.y(VERFHOF.onderY), W / z + 80, 4 * H);
-  if (vhLicht){ ctx.fillStyle = vhLicht === 2 ? 'rgba(10,14,34,0.72)' : 'rgba(70,24,20,0.35)'; ctx.fillRect(W / 2 - W / 2 / z - 40, groundY - 2 * H, W / z + 80, m.y(VERFHOF.onderY) - groundY + 2 * H); }
-  const B = vhkBak(m.A), t = stadNu(), doe = c => ctx.drawImage(c, m.x(K.van), m.y(K.boven), (K.tot - K.van) * m.A, (K.onder - K.boven) * m.A);
-  ctx.beginPath(); ctx.rect(W / 2 - W / 2 / z - 40, m.y(VERFHOF.onderY), W / z + 80, 4 * H); ctx.clip();   // de schacht begint onder de hofvloer
-  doe(B.achter); vhkVerf(m, t); vhkBundel(m, t);
+  const m = vhMaat(groundY + (VERFHOF.straat - VKELDER.vloer) * CHAR_H * scale, scale, cx, level.verfhof.kelder), z = viewZoom(), t = stadNu();
+  ctx.save(); ctx.fillStyle = 'rgb(7,4,3)'; ctx.fillRect(W / 2 - W / 2 / z - 40, groundY - 2 * H / z, W / z + 80, 4 * H / z);   // een los hok: van de hof erboven zie je niets
+  vhkPlaat(vhkBak(m.A).achter, m); vhkVerf(m, t); vhkBundel(m, t);
   ctx.restore();
 }
 function vhkVolkTeken(groundY, scale, cx){           // Kivuli en Jeradi, met hun naam en wat ze zeggen (op de laag van de andere verkopers)
@@ -63177,8 +63207,8 @@ function vhkVolkTeken(groundY, scale, cx){           // Kivuli en Jeradi, met hu
   }
 }
 function vhkVoor(groundY, scale, cx){                // de trapwand, na Amir
-  const K = VKELDER, m = vhMaat(groundY + (VERFHOF.straat - K.vloer) * CHAR_H * scale, scale, cx, level.verfhof.kelder), c = vhkBak(m.A).voor;
-  ctx.drawImage(c, m.x(K.van), m.y(K.boven), (K.tot - K.van) * m.A, (K.onder - K.boven) * m.A);
+  const m = vhMaat(groundY + (VERFHOF.straat - VKELDER.vloer) * CHAR_H * scale, scale, cx, level.verfhof.kelder);
+  vhkPlaat(vhkBak(m.A).voor, m);
 }
 function vhVoorTeken(groundY, scale, cx){
   if (vhkNu() && vhImgs){ vhkVoor(groundY, scale, cx); return; }
