@@ -23,7 +23,7 @@ const srv = http.createServer((q, r) => {
   await page.waitForTimeout(1500);
   let n = 0;
   for (const wijze of ['niets', 'pareer', 'rol']){
-    await page.evaluate(() => { duoKeuze.murcOnst = 'leven'; duoKeuze.murcHy = 0; setLevel(1, MUR_LEVELS); beginPlay('medium'); });
+    await page.evaluate(() => { duoKeuze.onst = 'leven'; duoKeuze.murcHy = 0; setLevel(1, MUR_LEVELS); beginPlay('medium'); });
     await page.waitForFunction(() => murcMeta && murg, null, { timeout: 30000 });
     await page.waitForTimeout(1200);
     await page.evaluate(w => {

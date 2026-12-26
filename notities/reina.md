@@ -16,7 +16,7 @@ eerste stuk ervan, om te voelen hoe ze speelt.
 
 Ze zit als variant in `reinieren` (`s.reina`, zoals Reinier v2 `s.v2`): de treffers, Kovu en de vijandlijsten nemen haar
 zo vanzelf mee. Eigen code: `REINA`, `makeReina`, `updateReina`, `hitReina`, `reinaTeken`, lui geladen met `reinaLaad`
-(`reinaLaadLevel` in `laadLevel`, `reinaVrij` in `laadVrij`). Spawn: `{x, k: 'reina'}`. Geen tribe: Play kiest wapen en
+(`reinaLaadLevel` in `laadLevel`, `reinaVrij` in `laadVrij`). Spawn: `{x, k: 'reina'}`. Play kiest wapen en
 levens (de reeks telt als testreeks, `testReeks`).
 
 - **Rust, op gang, ren, rem**: binnen `zicht` (6 Amir) komt ze op gang (`start`, de eerste 8 beelden overgeslagen), rent

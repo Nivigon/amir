@@ -66,7 +66,7 @@ De velden met een langere uitleg staan in `notities/velden.md`; hieronder kort.
 | `kelder` | het kelderluik: `{x}`, de achterkant van de wig tegen een hoge leemmuur; het luik vliegt open als Amir eraan komt en E speelt het level uit, in plaats van `ends` (alleen Stad 14, zie "het kelderluik" in `notities/stad.md`) |
 | `kelderZaal` | de kelderzaal: `{trap: {x}, plafond: {r}, palen, deuren: [{x}], bundel}`, met `lagen: 'kelder'`; een spawn met `kgat: i` breekt door deur i; een kooi met een beest is een gewone `dierkooien` (alleen Test 86, zie `notities/kelder.md`) |
 | `eindDeur` | de einddeur: `{gevel, verdieping}`, die deur staat open en E ervoor (op een galerij) speelt het level uit, in plaats van `ends` (alleen Stad 9, zie "de einddeur" in `notities/stad.md`) |
-| `munt` | de munt van de koning: `{x, y, vast}`; E pakt hem, en na het level is er een talentpunt extra (een keer per run) |
+| `munt` | de munt van de koning: `{x, y, vast}`; E pakt hem, en na het level is hij 25 goud waard (`GOUD.munt.waarde`, een keer per run, alleen met `goud: true`) |
 | `kisten` | schatkisten: `{x, y, vast, goud, f}`, `y` en `vast` zoals bij de munt; E maakt hem open en `goud` (standaard 20) gaat bij je goud. Sterf je, dan is hij weer dicht (zie "de schatkist" in `notities/episodes.md`) |
 | `kopgeld` | `true` (naast `goud`): een aanvoerder geeft 10 goud extra, Nyundo 25 (`GOUD.kopgeld`) |
 | `schildKleur` | `true`: de makkelijke schildbandiet (`niveau: 'makkelijk'`) krijgt een bruin kleed (`SCHB_TINT`); een schildman-spawn kan ook zelf `tint` hebben |
@@ -100,7 +100,6 @@ De velden met een langere uitleg staan in `notities/velden.md`; hieronder kort.
 | `skeletten` | een zittend skelet met een speer erin: `{x, f}`, `x` is het midden van het skelet, `f` spiegelt; E bij de schacht trekt hem eruit (zie hieronder) |
 | `tekens` | speertekens: `{x, v, f}`, `v` is `teken`, `gebroken`, `gekruist`, `jagers` of `kalebas`, `f` spiegelt; decor, behalve dat het mes de kalebas lossnijdt |
 | `fakkels` | geanimeerde wandfakkels: `{x, y, s, f}`, `x` de schacht, `y` de hoogte van de voet boven de grond in Amir (0 = op de grond, hoger = tegen een wand), `s` schaal, `f` spiegelen; brandend decor met gloed, vonken, schaduw en vuurgeluid (zie "fakkel") |
-| `talentKeuze` | `true`: voor het begin kies je zelf welke talents gelden, van alle tribes (alleen voor een Test level; nu Test 14) |
 | `zweepKeuze` | `true`: voor het begin kies je de oude, de nieuwe, de nieuwere zweepman of nieuwer schreeuw (`ZWM_NIEUW`, `ZWM_NIEUWER`, in het scherm van `duoKeuze`); alleen Test 58 en 59 (zie `notities/zweepman.md`) |
 | `zegels` | zegels plat in de grond: `{x, ravijn, sluit, breed, muur, speerval, teken, vijand, plafond, rijs, poort, kooi, speer, verstop, onzichtbaar, veeg, dak}`; `kooi` opent de dierenkooien met die `id` en `open: 'zegel'`; met `onzichtbaar` is er niets van te zien tot iemand erop stapt (dan gaat hij aan en verschijnt hij), met `dak` ligt hij boven een gang op de savanne in plaats van op de gang-bodem, met `verstop` ligt hij onder het zand tot de lage zwaai hem blootveegt, `veeg` kiest de onthulling (standaard de wolk, traag en middel), `veegDuur` en `veegMaat` het tempo en de grootte, `vloer` de kleur van het zand (zie `notities/velden.md`) |
 | `poorten` | stenen bogen uit `design/boog/`: `{id, x, k, f, y, s, look, hek, wand, wandF, wandH, wandX, regie, bij}`, `look` steen, sneeuw of savanne (zonder: sneeuw in een winterlevel), decor; een zegel of rune met `poort: id` opent hem en dan komen de spawns met `poort: id` eruit (zie "poort"); `hek` een valhek dat optakelt, `wand` een rotswand erachter (`true` de kale wand, of een soort uit `HEK_WANDEN`: `kaal`, `spits`, `pieken`, `zuilen`, `boog`, `grot`), `wandH` zijn hoogte en `wandX` een verschuiving, allebei in Amir, `regie` vanzelf open als hij in beeld komt (of bij `bij`) met Amir vast tot de vijand eruit is (zie "het hek van de poort") |
@@ -190,9 +189,9 @@ HTML naar het voorbeeld van `menuTest`, en die aanmelden in `buildCards`,
 `markCards` en `showMenu` (die kiezen nu tussen `cardsKlei`/`menuKlei`, `cardsBab`/`menuBab`,
 `cardsStad`/`menuStad` en `cardsTest`/`menuTest`, en `toMenu` ook), en de reeks in `tools/speelrobot.js`,
 `tools/runecheck.js` en `tools/beeldgelijk.js`. De Terug-knop van een episodescherm krijgt de klasse `menuepisodes` (terug naar
-Episodes), niet `menuback` (dat gaat naar het Levels-scherm). Een episode begint met de tribekeuze (`runStart` in zijn speelknop,
-`tribeLijst` geeft hem alleen wat de speler verdiend heeft, alleen `TEST_LEVELS` krijgt alles), tenzij de opdrachtgever het anders
-vraagt: The Clay City heeft geen tribe en geen talents, maar loopt als solo Co-op episode met de kit en de winkel van Co-op en een keuze van wapen en moeilijkheid (`kleiSpeel`, `kleiCoopStart`).
+Episodes), niet `menuback` (dat gaat naar het Levels-scherm). De speelknop roept
+`runReset(); startKeuze(() => beginPlay('normal'))` aan (zie "Het keuzescherm" hieronder). The Clay City loopt anders: als solo
+Co-op episode met de kit en de winkel van Co-op en een keuze van wapen en moeilijkheid (`kleiSpeel`, `kleiCoopStart`).
 
 ### Een vijand of prop toevoegen
 
@@ -227,3 +226,19 @@ en loopt een groep of paneel daarmee over de maat, dan splits je die in dezelfde
 De vrije testmodus: vlakke grond, een leeg level, geen vijanden en geen levens. Een knop
 erbij is een `<button>` in `<div id="sandbox">` plus de afhandeling in de sandbox-sectie,
 in het juiste tabblad (`.sbcat`). Zie `notities/sandbox.md`.
+
+## Het keuzescherm: wapen en levens (26-12-2026)
+
+Elk level uit een testreeks (`keuzeReeks`: Test, Sticks, Mwenge, Rainforest, Reina, City, Baboon, Murghtaan) vraagt bij Play en
+bij het volgende level twee dingen in `#duokeuze`, en Reinier ook (`reiKies`):
+
+- **Weapon:** Spear, Sticks of Torch (`duoKeuze.wapen`: speer, stok, vuur), dezelfde drie als in de lobby van Survival.
+  `wapenKeuzeLevel(level)` (bovenin `restart`) zet het op het level, zoals `mpWapenLevel` in Multiplayer; de oude waarden
+  komen terug uit `_wapenOud`. De fakkel krijgt het vuur van Mwenge 13 met `basis: true`: zonder de drie schouderupgrades,
+  zoals aan het begin van Survival. Speren oprapen kan alleen met de speer (`stokGeenSperen`).
+- **Amir:** Lives of Invulnerable (`duoKeuze.onst`, `onstKeuzeAan`). Dit gaat voor `onsterfelijk: true` in het level.
+
+Een level dat zelf een wapen heeft (`stokken` of `vuur`) of `wapenKeuze: false` vraagt geen wapen: een Mwenge-level geeft dus
+vanzelf de vuurspuwer en een stoklevel de stokken. De rest van de rijen (de instellingen van een los level) staat eronder. De
+keuze blijft staan (`amir.duoKeuze`); in de pauze kies je opnieuw. De tutorials en de Test van de Maker vragen niets.
+Nakijken: `node tools/rooktest.js --wapen vuur` (of `stok`) speelt elk testlevel met dat wapen.

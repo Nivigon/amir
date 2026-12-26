@@ -1728,12 +1728,9 @@ def speer_na_rune(lv, sp):
     doornbos dat na een rune komt en voor het volgende skelet, houdt hem dus voorgoed tegen, en
     de speer daarachter krijgt hij nooit. Zo stond het in Jager 4.
 
-    Het mes (Jackal Fang van Impungushe) kapt een doornbos ook, zonder speer. Kan de speler dat
-    mes in dit level hebben, dan is het een LET OP: het werkt alleen met het mes. Nu is dat alleen
-    een level met talentKeuze (Test 14), want Impungushe staat op slot. Komt er een level voor de
-    jakhals, zet het dan bij mes_kan."""
+    Het mes (Jackal Fang) kapt een doornbos ook, zonder speer, maar niemand heeft het nu (KIT_SLAAPT)."""
     runes = lv.d.get('runes') or sp.RAVIJN_PROEF.get(lv.d.get('name'), [])   # zoals ravijnProef
-    mes_kan = bool(lv.d.get('talentKeuze'))
+    mes_kan = False
     # Amir loopt naar links: alles op volgorde van hoog naar laag
     wat = [(e['x'], 0, 'rune') for e in runes if isinstance(e.get('x'), (int, float))]
     wat += [(o['x'], 1, 'skelet') for o in lv.d.get('skeletten') or [] if isinstance(o.get('x'), (int, float))]

@@ -1,5 +1,8 @@
 # Ideeën voor de kit van Amir
 
+> Sinds 26-12-2026 zijn er geen talents en geen tribekeuze meer (`notities/tribes.md`). Waar hieronder "talent", "tribe-ability"
+> of "Perks" staat, lees: iets uit de winkel.
+
 Nog niets hiervan is gebouwd. Dit is de stand van het gesprek over wat Amir mist, vooral in gevechten
 met meerdere bandieten: nu is de truc door ze heen rennen, een treffer van achteren en omdraaien, en dat
 voelt lame. De rol-worp als finisher voelt juist goed.
@@ -7,7 +10,7 @@ voelt lame. De rol-worp als finisher voelt juist goed.
 ## Hoe we indelen
 
 - **Basis kit**: alles waar een level of vijand op moet kunnen rekenen. Test levels en de speelrobot spelen
-  zonder tribe, dus wat daar moet werken hoort in de basis.
+  met de gewone kit, dus wat daar moet werken hoort in de basis.
 - **Tribe-ability**: wat je meteen krijgt als je de tribe kiest en wat je speelstijl bepaalt (zoals de woede
   bij Bhubesi, G).
 - **Talents**: maken de ability of de basis sterker of geven een andere draai. Een talent mag bij twee tribes
@@ -78,9 +81,8 @@ en maakt hem wakker; met twee levens is hij dan dood. Alleen de bandiet nog. Let
 0,58 s, en een bandiet die op Amir af stormt is dan al bij hem; zijn slag wordt afgebroken als het stof hem raakt.
 Testlevel: **Test 63: Stof in de ogen**, drie gewone bandieten na elkaar met hun gezicht naar Amir.
 
-**Bij Mkuki, en voor elke vijand uit De Gouden Poort.** De stofveeg hoort bij de tribe Mkuki zelf (geen talent):
-`stofveeg: true` in zijn blok in `TRIBE_CONFIG`, en `stofVanTribe` zet `STOF.aan` in elk level (in `restart`, en meteen
-bij `tribeVastleggen`). In de Test levels zonder tribe heb je alles, dus ook dit. Op de telefoon is er geen eigen stofknop
+**Bij Mkuki, en voor elke vijand uit De Gouden Poort.** De stofveeg hoort bij de speer:
+`stofStandaard` zet `STOF.aan` in elk level (in `restart`), behalve in de tutorials, en niet met de stokken of de fakkel. Op de telefoon is er geen eigen stofknop
 meer: de joystick omlaag en de aanvalsknop vasthouden. De uitleg van de toetsen bij het begin noemt het (`HINT_START`).
 
 Afkoeling: `STOF.koel` (8 s), vanaf het stof (`stofKoel`, `stofGereed`). Blind is 4 s met een dubbele treffer erna, dus

@@ -8,7 +8,8 @@ Amir en de mensen om hem heen die geen vijand zijn. Vijanden staan in `notities/
   leeuwenvacht met paarse broek: dat is de skin van de stokvechter. Outfits en omkleuren: `MK_OUTFIT`, `MK_LOS`,
   notities/multiplayer.md.
 - **Met de stokken is Amir Bhubesi** (de leeuwentribe): `STOK`, de outfits van de stoktribe (`VACHT`), notities/stokken.md.
-- **Tribes**: Mkuki, Bhubesi en Impungushe (de jakhals; ligt stil, regel 14). Zie notities/tribes.md.
+- **Tribes**: Mkuki, Bhubesi en Impungushe (de jakhals; ligt stil, regel 14) zijn alleen nog lore en uiterlijk: geen keuze en geen
+  talents meer (notities/tribes.md).
 - Bewegingen: de ren (notities/ren.md), de rol (notities/rol.md), neer en revive (notities/neer.md), de sluipaanval
   (notities/sneak.md), de flex (`MK_FLEX`).
 - Frames staan in `karakters/amir/` (en de maskers van de outfits in `karakters/amir_vacht/`).

@@ -16,7 +16,7 @@ met de kit en de winkel van Co-op.
   in de Co-op episode: `mpCoopStart`, `mpEpHostStap` en `mpEpVolgende` naar het volgende level, het eindscherm
   (`mpEpEindToon`) met Shift+O voor opnieuw. Escape (`mpNaarLobby`) en Esc op het eindscherm gaan naar `kleiCoopStop`:
   de verbinding dicht en terug naar de kaartjes, op het level waar je was.
-- **Geen tribe, geen talents, de kit van Co-op.** `runReset`, `levelList = PVP_LEVELS`, en `mpCoopStart` zet `stof`,
+- **De kit van Co-op.** `runReset`, `levelList = PVP_LEVELS`, en `mpCoopStart` zet `stof`,
   `rugMax: 1`; met de stokken zet `mpWapenLevel` de grondklap aan (`GK.koelCoop`). Full Circle en de rest koop je.
 - **De winkel.** Goud per kill en `MPC_EP.levelGoud` per gehaald level (solo met `MP_SOLO.goudFactor`). De winkel van
   Co-op staat in een huis in level 2, 4, 6 en 7, als in The Smugglers' Cellar: een `binnen` met `winkel` en de houten
@@ -34,12 +34,11 @@ met de kit en de winkel van Co-op.
 
 ## Episode Test levels
 
-`TEST_1` tot en met `TEST_36`: korte proefstukken, los van de echte episodes. Het menu toont de laatste zes (`KAART_BLAD`); de rest staat achter de knop **Oude tests** (`btnoudetests`, `testOud`, `testToon`). Dat venster komt uit de volgorde van `TEST_LEVELS`, dus een nieuw testlevel duwt vanzelf het oudste het archief in; `markCards` opent het archief als het gekozen level erin staat. Test 14 heeft `talentKeuze`: een scherm voor het begin (`talentKeuzeToon`, `testTalents`, in de pauze `pzkeuze`) waarop je de talents kiest, ook die van een tribe op slot
+`TEST_1` tot en met `TEST_36`: korte proefstukken, los van de echte episodes. Het menu toont de laatste zes (`KAART_BLAD`); de rest staat achter de knop **Oude tests** (`btnoudetests`, `testOud`, `testToon`). Dat venster komt uit de volgorde van `TEST_LEVELS`, dus een nieuw testlevel duwt vanzelf het oudste het archief in; `markCards` opent het archief als het gekozen level erin staat. Voor het begin kies je je wapen en je levens (zie "Het keuzescherm" in `notities/levels.md`).
 
 ## Episode Test levels stad
 
-`STAD_1` en `STAD_LEVELS`: proefstukken in de Sahelstad (zie `notities/stad.md`), met de tribekeuze (`runStart`) zoals
-De Valse Koning; een knop in het Test Lab (`menuLab`, `btnStad`, City tests), het scherm `menuStad` met `cardsStad`. Stad 1 is de straat
+`STAD_1` en `STAD_LEVELS`: proefstukken in de Sahelstad (zie `notities/stad.md`); een knop in het Test Lab (`menuLab`, `btnStad`, City tests), het scherm `menuStad` met `cardsStad`. Stad 1 is de straat
 met de lange galerij en het gevecht erop; het stond eerst als Test 59 tussen de Test levels. Eronder loopt de stadmuziek, Market Shadows
 (`MUZIEK_STAD`, `music/marketshadows.mp3`, in elk stadlevel), en net als overal heeft Amir 1 reserve-speer op de rug (`RUG_STANDAARD`).
 
@@ -55,12 +54,12 @@ Stad 24: The Dye Court (`STAD_24`): de Verfhof om vrij in rond te lopen, met de 
 
 ## Episode Baboon tests
 
-`BAB_1` tot en met `BAB_3` en `BAB_LEVELS`: proefstukken voor de baviaan, met de tribekeuze (`runStart`) zoals De Valse Koning; menu `menuBab`, `cardsBab`. Baboon 1 is de wand en de kooi, Baboon 2 dezelfde vlakte met de speerbeet in plaats daarvan, Baboon 3 de speerval. Baboon 4, de arena van gouden aapjes, is op 20-12-2026 met het goudaapje uit het spel gehaald. De eerste en de derde stonden eerst tussen de Test levels
+`BAB_1` tot en met `BAB_3` en `BAB_LEVELS`: proefstukken voor de baviaan; menu `menuBab`, `cardsBab`. Baboon 1 is de wand en de kooi, Baboon 2 dezelfde vlakte met de speerbeet in plaats daarvan, Baboon 3 de speerval. Baboon 4, de arena van gouden aapjes, is op 20-12-2026 met het goudaapje uit het spel gehaald. De eerste en de derde stonden eerst tussen de Test levels
 
 ## Episode Murghtaan
 
 `MUR_1` en `MUR_LEVELS`: proefstukken voor Murghtaan, de hyena-baas (regel 12, gevraagd door de opdrachtgever). Net als Baboon
-tests een eigen knop onder Levels (`btnMur`), het scherm `menuMur` met `cardsMur`, en de tribekeuze (`runStart`). Geen echte
+tests een eigen knop onder Levels (`btnMur`), het scherm `menuMur` met `cardsMur`. Geen echte
 episode in de zin van regel 1: aanpassen mag.
 
 Murghtaan 1: De roedel. Eerst een losse hyena en dan een paar, dan de arena (`murg: {x, van, tot}`, Amir blijft erin met
@@ -247,7 +246,7 @@ geen spul dat alleen te verkopen is; 25 tot 50% van de koopprijs is gangbaar.
 
 De munt: `munt: {x, y, vast}` in het level, `y` een hoogte zoals bij een kalebas (een dak of galerij via `stadKalebasPlek`),
 met `vast` precies op `y` (binnen op een verdieping). Hij draait, gloeit en fonkelt (`drawMunt`); E erbij (`muntE`, voor alles
-in `eDruk`) pakt hem. `tribeNaLevel` geeft voor dat level een punt extra, tot de boom vol is, en zet `RUN.munt` zodat het een
+in `eDruk`) pakt hem. Speel je het level uit, dan is hij `GOUD.munt.waarde` (25) goud waard (`muntWin`), en `RUN.munt` zorgt dat het een
 keer per run is; daarna ligt hij er niet meer.
 
 ## de aanvoerder en de eindpoort

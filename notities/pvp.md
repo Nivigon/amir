@@ -129,8 +129,8 @@ De kit van Co-op (23-11-2026, op verzoek van de opdrachtgever: voor de PvP-level
 sprinten, springen, bukken, steken, lage zwaai, werpen (een speer in de hand, een op de rug) en de rol, plus met de speer
 stof in de ogen (`lv.stof` in `pvpDuelStart`) en met de stokken de grondklap (`mpWapenLevel` zet `grondklap` nu ook in het
 Duel; afkoeling `GK.koelCoop`, 5 s, via `gkKoelDuur`, dat nu naar `pvp` kijkt in plaats van naar Co-op). Ieder kiest in de
-lobby zijn wapen (zie "Het wapen" in `notities/multiplayer.md`). Geen talents (`runReset`, en `levelList` is `PVP_LEVELS`,
-niet `TEST_LEVELS`, want die geeft alle talents en een vierde leven), geen draaislag (`combo: false`). De rol heeft in PvP een
+lobby zijn wapen (zie "Het wapen" in `notities/multiplayer.md`). `runReset`, en `levelList` is `PVP_LEVELS`;
+geen draaislag (`combo: false`). De rol heeft in PvP een
 afkoeling van 1,2 s in plaats van 0,5 (`PVP.rolKoel`, in `pvpVerbonden` gezet en in `pvpStop` teruggezet), zodat je niet
 elke worp wegrolt.
 

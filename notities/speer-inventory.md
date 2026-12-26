@@ -6,8 +6,7 @@ rug (`RUG`, zie `notities/rug-speren.md`), de inventory (`notities/gif.md`) en d
 ## Besloten
 
 - **Meerdere speren, elk met een soort**, ook meerdere van dezelfde soort.
-- **Max 2 mee**: 1 in de hand en 1 op de rug (`RUG_STANDAARD`). Een extra plek is te koop (Extra spear slot in Co-op) of
-  komt uit een talent (Third Spear van Mkuki).
+- **Max 2 mee**: 1 in de hand en 1 op de rug (`RUG_STANDAARD`). Een extra plek is te koop (Extra spear slot in Co-op).
 - **Volgorde in de inventory.** De hand pakt altijd de hoogste soort uit de volgorde die je bij je hebt; de rest hangt op de rug.
 - **Een speer houdt zijn soort.** Gooi je hem, dan ligt hij waar hij landt en schuift de volgende in je hand. Raap je hem op,
   dan komt hij terug op zijn plek in de volgorde.

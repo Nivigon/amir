@@ -152,8 +152,8 @@ de opdrachtgever kiest er een, bouwen en bijsturen tot het goed is, en pas dan a
 
 **14. Impungushe ligt stil.** Breng de tribe Impungushe (de jakhals, het mes, Feign Death) niet zelf
 ter sprake: stel er geen ideeën, talents of abilities voor in, en deel er niets bij in, tot de opdrachtgever
-er zelf weer mee begint. Bestaande code en knoppen blijven gewoon staan. Een talent mag wel bij twee tribes
-passen; ideeën voor de kit staan in `notities/kit-ideeen.md`.
+er zelf weer mee begint. Bestaande code blijft gewoon staan (het mes en Feign Death slapen, `KIT_SLAAPT`); de
+knoppen en de kaart zijn met de talents verdwenen. Ideeën voor de kit staan in `notities/kit-ideeen.md`.
 
 **15. Online spelen is voorlopig voor laptops.** Multiplayer (Co-op en Duel) hoeft alleen op laptops te werken, ook op
 verschillende netwerken; een telefoon op mobiele data hoeft niet. Stap 3 van de netcode (een eigen TURN-server) staat

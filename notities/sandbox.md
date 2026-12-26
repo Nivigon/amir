@@ -156,8 +156,8 @@ Pagina 1: `#sbarenamodus`, `#sbarenakant`, de hint, `#sbarenastroomrij`, `#sbare
 soort het gedrag uit Vijanden (bandiet: AI, dolk, vault, elite, duin, bloed, spuit; slangen: klimmen; schildbandiet:
 AI, executie, wankel; kooiman: vogel, duel (de oude kooiman; de standaard is de knop Kooi breekt); allemaal: health-balk, zicht). Pagina 2: de kaartjes met
 de arena's (`SB_ARENA_PLEKKEN`, nu alleen `koning`; `sbArenaCfg.veld`), Onsterfelijk (`#awonst`), Kalebassen
-(`#awkal`, `#awkalelke`), Ruimte, en uit Speer en spullen en Beeld en geluid: worp, rug, renstoot, lage zwaai, de
-drie tribe-rijen, uitzoomen, tijd van de dag, weer en muziek. Onderin Opnieuw en Terug naar menu.
+(`#awkal`, `#awkalelke`), Ruimte, en uit Speer en spullen en Beeld en geluid: worp, rug, renstoot, lage zwaai,
+uitzoomen, tijd van de dag, weer en muziek. Onderin Opnieuw en Terug naar menu.
 
 Openen: `sbWizOpen(1)` bij de start van de arena-modus, met **Esc** (de toetsafhandeling kiest in de arena-modus de
 wizard in plaats van het pauzemenu, tenzij dat al open is) of het knopje `#arenaopzet` linksboven (`sbArenaOpzetBtn`,

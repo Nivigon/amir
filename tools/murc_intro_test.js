@@ -21,7 +21,7 @@ const srv = http.createServer((q, r) => {
   await page.goto('http://127.0.0.1:' + srv.address().port + '/index.html');
   await page.waitForFunction(() => typeof setLevel === 'function' && typeof MUR_LEVELS !== 'undefined');
   await page.waitForTimeout(1500);
-  await page.evaluate(() => { duoKeuze.murcOnst = 'onst'; duoKeuze.murcHy = 1; setLevel(2, MUR_LEVELS); beginPlay('medium'); });
+  await page.evaluate(() => { duoKeuze.onst = 'onst'; duoKeuze.murcHy = 1; setLevel(2, MUR_LEVELS); beginPlay('medium'); });
   await page.waitForFunction(() => typeof murcMeta !== 'undefined' && murcMeta && murg, null, { timeout: 30000 });
   await page.waitForFunction(() => !laadWacht, null, { timeout: 120000 });
   await page.waitForTimeout(800);

@@ -8,8 +8,8 @@ een bijl met lange steel. In de sandbox (rij **Reinier (elite)**, met **AI uit**
 ## Spelen met de kit van Co-op
 
 Spelen (of dubbelklik op het kaartje) start de map van Reinier zoals The Clay City: als solo Co-op episode (reeks `r` in
-`MPC_EPS`, `reiSpeel`, `kleiCoopStart(i, 'r')`, `pvp.rei`). Geen tribe en geen talents, de kit van Co-op (stof in de ogen
-met de speer, de grondklap met de stokken, een speer op de rug). Eerst het keuzescherm: Mkuki (speer) of Bhubesi (stokken),
+`MPC_EPS`, `reiSpeel`, `kleiCoopStart(i, 'r')`, `pvp.rei`). De kit van Co-op (stof in de ogen
+met de speer, de grondklap met de stokken, een speer op de rug). Eerst het keuzescherm: Spear, Sticks of Torch,
 en Lives of Invulnerable (`duoKeuze.onst`, in het level als `onsterfelijk`). Geen winkel en geen moeilijkheid. Escape en
 het eindscherm brengen je terug naar de kaartjes van Reinier (`kleiCoopStop`).
 

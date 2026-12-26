@@ -5,6 +5,9 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 26-12-2026 | De talents, de talent trees, Perks en de tribekeuze zijn weg, in het hele spel; de art blijft bewaard. Overal geldt wat in Survival en Co-op Survival al gold: wat je erbij krijgt koop je in de winkel | Tom: ik wil echt de talents verwijderen, wat we doen in Survival moet de standaard zijn | notities/tribes.md |
+| 26-12-2026 | Elk testlevel laat kiezen: speer, stokken of fakkel, en levens of onsterfelijk. Een Mwenge-level geeft vanzelf de vuurspuwer | Tom: dat moet de standaard zijn, niet meer kiezen tussen Bhubesi en Mkuki | notities/levels.md |
+| 26-12-2026 | Een stoklevel (Test levels sticks) geeft vanzelf de stokken, Test 14 en Test 64 zijn weg en de munt van de koning is 25 goud waard | Keuze van Claude: die levels testen het wapen zelf, de twee tests lieten alleen talents zien en een talentpunt bestaat niet meer | notities/tribes.md |
 | 26-12-2026 | Het luik van The Dye Court staat open als Kivuli of Jeradi er is (knikkerzak: Kivuli, Jeradi, allebei, niemand); is het dicht, dan duw je het met E zelf open. Valhek, traliedeur en zegelhoek blijven dicht | Keuze van Claude: zo kan Tom de kelder altijd bekijken in Stad 24 | notities/verfhof.md |
 | 26-12-2026 | Claude bouwt stap 1 tot en met 3 van The Dye Court achter elkaar en pusht en merget ze zelf; The Dye Yard koppelen (stap 4) pas na een apart ja | Tom: loop jezelf door de stappen tot het eindproduct staat | notities/dye-court.md |
 | 26-12-2026 | De straat van The Dye Yard staat als kopie in Stad 24 (eigen gevels, kramen en kooien), niet gedeeld met `PVP_LEVEL` | Keuze van Claude: The Dye Yard is live en blijft onaangeraakt tot stap 4 | notities/verfhof.md |
