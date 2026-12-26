@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 26-12-2026 | De gids How to fight krijgt dertien filmpjes voor Sticks: vijf Basics, vier Tricks, vier Upgrades, met The counter als kaartje. Alleen de filmpjes, nog niet in het spel | Tom wil ze eerst zien voor ze live gaan | notities/vechtgids.md |
 | 26-12-2026 | Van dichtbij doet F met de speer altijd iets: koelt de duw nog af, dan komt er een korte duw (klein stukje terug, geen schade, geen wankel, de vijand mag meteen uithalen). De steek raakt van dichtbij niet. Een hyena krijgt altijd de korte duw | Tom: testers dachten "waarom raak ik hem niet?", maar de speer moet een wapen voor afstand blijven. De maten en de hyena zijn keuzes van Claude | notities/speer.md |
 | 26-12-2026 | The Spear leert afstand houden met de oefenpop: duwen, steken, en dan samen. Geen hint in het gevecht en geen Full Circle erbij | Tom wil nu alleen de duw opgelost en in de tutorial | notities/tutorial.md |
 | 26-12-2026 | Het vuur van de backjump blijft op een galerij en op het balkon van een trap liggen als Amir erop staat, tot de rand. Vanaf de straat ligt het nog op de straat. Vervangt voor die twee het besluit hieronder; kraam, luifel en de rest blijven zoals ze zijn | Tom vroeg het | notities/vuurspuwer.md |
