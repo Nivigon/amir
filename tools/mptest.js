@@ -3129,7 +3129,7 @@ async function gloedProef(R, van, totM){
         for (const p of allen) await p.evaluate(x => { world = x; ph = terrainH(x); pvh = 0; onGround = true; jump = null; }, x);
         await wacht(130); gezien = Math.max(gezien, await G.page.evaluate(() => MPC_LIJSTEN.reduce((n, q) => n + q.l().filter(o => o.mpId != null).length, 0))); }
     };
-    const hl = await H.page.evaluate(() => level.hinderlagen.map(h => h.x));
+    const hl = await H.page.evaluate(() => (level.hinderlagen || []).map(h => h.x));
     for (let h = 0; h < hl.length; h++){
       await loop(hl[h] + 60); await leeg();
       const vecht = await tot(H.page, h => hinder.stand[h] === 'vecht', h, 20000), ook = await tot(G.page, h => hinder.stand[h] === 'vecht' || !!hinder.regie, h, 4000);
@@ -3242,7 +3242,7 @@ async function hlProef(R){
     if (await klaar(lv) !== null){ meld(false, 'Ambush ' + (lv + 1) + ' laadt niet'); return; }
     await tot(H.page, () => pvp.coop.allenKlaar, null, 20000);
     for (const p of allen) await p.evaluate(() => { godMode = true; });
-    if (process.env.HL_DEUR) console.log(await H.page.evaluate(() => JSON.stringify(level.spawns.filter(s => s.deur).map(s => [s.hl, s.deur.gevel, s.deur.verdieping, Math.round((stadDeurMaat(s.deur, nowScale()) || {}).cx)])) + ' lijnen ' + level.hinderlagen.map(h => h.x)));
+    if (process.env.HL_DEUR) console.log(await H.page.evaluate(() => JSON.stringify(level.spawns.filter(s => s.deur).map(s => [s.hl, s.deur.gevel, s.deur.verdieping, Math.round((stadDeurMaat(s.deur, nowScale()) || {}).cx)])) + ' lijnen ' + (level.hinderlagen || []).map(h => h.x)));
     const n = await H.page.evaluate(() => level.hinderlagen.length);
     for (let i = 0; i < n; i++){
       const x = await H.page.evaluate(i => level.hinderlagen[i].x, i);
