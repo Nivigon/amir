@@ -40,7 +40,7 @@ Zo werk je ermee:
 | huizen links en rechts van de hof | koopman, pilaren en meer | links geen huis vlak voor de brug, rechts een dichte stadspoort als einde |
 | luifel met kistje in de hof | nee | nieuw |
 | deuren en luik | doen niets | de middelste deur naar Duka, het luik (soms open) naar de kelder; de tempel is nog een vraag |
-| werkplaats in de verftoren | een donkere nis met droogrek | betreedbaar, voor Bibi Shani (beeld volgt) |
+| opening onder in de verftoren | een donkere nis met droogrek | dichtgemaakt met leem, met een deur naar Bibi Shani; het droogrek in de nis vervalt |
 | kelder | nee | nieuw, beelden in `design/stad/verfhof/kelder/` |
 | The Dye Yard | eindigt bij de rechtergrens | grens die opengaat naar de hof, kooien, savanne links, andere achtergrond |
 
@@ -62,11 +62,8 @@ Zo werk je ermee:
 - Een luifel (geen luifelkraam) die je kunt bespringen. Voorkeur: **frontaal in de hof, met een kratje ervoor**, zodat je vanuit het
   midden weer omhoog kunt.
 - **Wie waar zit (26-12-2026):** Duka achter de middelste deur beneden in de hof. Kivuli en Jeradi eventueel in de kelder, als het luik open staat.
-  Bibi Shani in de werkplaats onder in de verftoren, die daarvoor betreedbaar wordt: een open winkel met haar spullen (of een deur, haar kamer erachter).
-  Het beeld daarvan is in de maak en wacht op Toms keuze; bouw de werkplaats nog niet.
-- **Wie waar zit (26-12-2026):** Duka achter de middelste deur beneden in de hof. Kivuli en Jeradi eventueel in de kelder, als het luik open staat.
-  Bibi Shani in de werkplaats onder in de verftoren, die daarvoor betreedbaar wordt: een open winkel met haar spullen, of een deur. Dat beeld
-  wacht op Toms keuze en vervangt straks de nis met het droogrek uit het normbeeld; bouw de werkplaats nog niet.
+  Bibi Shani in de verftoren, **achter een deur in de opening onderin** (Tom koos de deur boven een open winkel). Daarachter komt haar kamer
+  (`SHANI.huis.kamer`, zoals op Ishmul).
 - De kelder zie je alleen als je erin bent. Je gaat erin door het luik. De trap heeft geen zichtbare treden. Wat beweegt en wat kleur
   heeft, komt uit code (vlammen, verfstralen, druppels). Links van het traliepaneel is een donkere hoek voor een zegel: "daar gaan we iets mee
   verstoppen".
@@ -84,6 +81,7 @@ omlaag is plus. **De volledige lijst staat in `norm_plaatsing.json`**; hieronder
 | kistje | midden x 9,13, bestaand `kistjes`, loopvlak 0,39 Amir | `design/stad/kooi/kistje.png` |
 | droogpalen | x 1,15 (top y -2,40) en x 3,875 (top y -2,55, onder de brug door tot op de vloer van de achterhof) | `aankleding/droogpaal.webp` |
 | waslijnen | paal, paal, verftoren (en verftoren, tempel), drie valere doeken per lijn | `aankleding/verfdoek_*.webp`, `design/stad/gordijn/` |
+| deur van Bibi Shani | muurstuk x 7,757, y -1,354, 1,253 x 1,417, achter het houten kozijn en de schoren van de toren; de deur midden erin (x 8,383), 1,22 hoog, bruin als de andere deuren; drie kruidenbosjes, een zak en manden | `aankleding/toren_muurstuk.webp`; de rest bestaat (`design/deur/`, `design/shani/werkplek/spel/`, `design/stad/binnen/`). Beeld: `proef/dye_court/deur_van_shani.jpg` |
 | stadspoort | een dichte pleinpoort rechts van de hof, zoals aan het eind van de Water Court, linkerkant ongeveer x 17,7 | bestaat |
 
 De springroute: kistje, luifel, door de dunne brugvloer naar de straat (1,94 Amir boven de hof). Gerekend met een sprong van 0,83 Amir
