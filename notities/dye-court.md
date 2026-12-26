@@ -131,9 +131,12 @@ Een voor een stellen, met een voorstel erbij. Het voorstel hieronder komt van Cl
    kelder als ze er zijn, en dan staat het luik open. Nog open: een wacht op de grens, en volk.
 3. De luifel in de hof met het kistje: akkoord? En die aan de verftoren (een eerder idee) vervalt? Voorstel: ja.
 4. Mogen vijanden de luifel gebruiken, als er ooit gevochten wordt? Voorstel: nee.
-5. De hints in The Dye Yard zelf (kuipen, vaandel, droogrek, waslijnen): allemaal, een deel, of alleen de achtergrond? Voorstel: allemaal.
-6. De kooien: welke beesten, wanneer gaan ze open, en mag je erop staan? Voorstel: hyena's, open tijdens een ronde, en testen of de bovenkant geen
-   veilige plek wordt.
+5. **Beantwoord (26-12-2026):** The Dye Yard wordt zoals op `hele_plaatje.jpg`, met alle hints.
+6. **Deels beantwoord (26-12-2026):** de beesten van rechts komen uit de kooien in plaats van zomaar te verschijnen, met hetzelfde
+   spawntempo, en je mag op de kooien springen. **Nog open:** hoe slangen en schorpioenen eruit komen (van rechts komen nu hyena's,
+   slangen en schorpioenen; een kooi kan alleen een hyena of een slang tonen), wat er gebeurt als een kooi leeg is (in The Raid is hij pas de
+   volgende ronde weer vol, `raidKooienVol`, en komen de andere dieren uit de rots), hoe dat eruitziet, hoe de beesten links binnenkomen, en of
+   het Duel (`PVP_LEVEL`) hetzelfde beeld krijgt.
 7. De rieten kramen vast aan het huis, zodat ze op elk scherm gelijk staan? Zo ja: midden voor het huis of op de rand?
 8. Welke tempeldeur (zon, legende of oog), en wat opent hem? In alle beelden staat de zon.
 9. De kelder: wie mag erin en wanneer, wat opent het valhek, wat zit erachter en wat doet het zegel? Mag eerst dicht blijven.
