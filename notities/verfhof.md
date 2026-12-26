@@ -1,11 +1,17 @@
 # The Dye Court (de Verfhof) van The Dye Yard
 
-**Status (26-12-2026): het testlevel staat er, Stad 24: The Dye Court (`STAD_24`), naar het normbeeld gebouwd.** De Verfhof is het verlengde van The Dye
+**Status (26-12-2026): Stad 24 (`STAD_24`) staat er, en de hof hangt aan The Dye Yard in Co-op (stap 4, wacht op Toms akkoord op de beelden).** De Verfhof is het verlengde van The Dye
 Yard: een binnenplaats met verfputten onder straatniveau, een straat die er als brug overheen loopt, en op die straat de verftoren
 en een tempel. **Het normbeeld en wat er nog bij komt (de savanne, de kelder, aankoppelen aan The Dye Yard) staan in
 `notities/dye-court.md`**, met de maten en de vragen aan Tom.
 
+**Namen in het spel sinds 26-12-2026:** de map is Kofara, the Dye City; de hof is The Dye Yard. Hieronder staan nog de oude namen (The Dye Yard is de straat, The Dye Court de hof).
+
 ## Hoe de code werkt
+
+Dood tijdens de winkelronde, of gereset door de designer: de plekken komen uit `wcP()` (niet uit `WC`, dat is alleen Ishmul), dus je staat
+op straat voor de hof op. De berichten `dsr` en `dsz` sturen de plek ook in Amir mee (`vhNetStand`).
+
 
 Alles staat onder de kop "de Verfhof" in `index.html`: de maten in `VERFHOF` (overgenomen uit `plaatsing.json`, dat bestand leest
 het spel zelf niet), de functies beginnen met `vh`. Een level krijgt de hof met `verfhof: { x, deur }`: `x` is het midden, `deur` is
@@ -27,11 +33,13 @@ het spel zelf niet), de functies beginnen met `vh`. Een level krijgt de hof met 
 - **De achtergrond (`VHA`)** is een vaste indeling uit `bron/achtergrond/`: elk huis zijn soort, hoogte, kleur, ramen en plint, een keer gebakken in de nevel van
   zijn laag en het uitzicht (`vhaBeeld`, `vhaTint`). Een laag schuift trager dan de straat (`par`), en daarom hoort hij bij een venster: de opening tussen twee
   gebouwen (`VHA.vensters`). Staat de camera op `mid`, dan klopt het met de norm. Links van het laatste huis toont een venster alleen de laag `savanne` (rotsreuzen en acacia's). `tussen` staat vast aan de straat. Geen paleis.
+  Achter de huizen van `voor` loopt de pleinmuur door tot op de straat, anders zie je in een steeg een leeg vlak.
 - **Links: de straat van The Dye Yard** (`verfhof.straat: true`). De drie huizen, galerij, trappen en kramen zijn gewone stadsdelen in `STAD_24`. Wat bij een huis
   hoort heeft `huis` en `uit` (Amir rechts van de linkermuur, `vhZet`): kuipen, vaandel, droogrek, vlekken en waslijnen staan in `VERFHOF.straatStukken`
   (`vhStraatTeken`, na de kramen, voor Amir). Tot `VERFHOF.grens` ligt de gewone straat van de stad en vaagt die van de hof uit (`over`); een
   savannestrook met `verf` en `breed` loopt zacht over in klei. `deurV` op een gevel: een dichte deur op de verdieping. De rotsval hangt met
-  `aanRots` aan `cliffs`. `loop` en `zicht` staan in het level zelf. De kooien zijn hier decor en blijven dicht; je kunt erop springen.
+  `aanRots` aan `cliffs`. De huizen staan op de looplijn, zoals in elke stad (`stadVoet`): de stoep ligt al over hun voet. Zet je ze hoger, dan zweven de
+  deuren op de galerij en valt de schaduw op de muur. De linker kraam staat half links van de galerij, als opstapje, op elk scherm. `loop` en `zicht` staan in het level zelf. De kooien zijn hier decor en blijven dicht; je kunt erop springen.
 - **De trap.** Op de helling volgt `vhVolg` de lijn precies, omhoog en omlaag. De trapwand tekent `vhVoorTeken` na Amir en na de speer.
 - **Bediening.** Doorlopen blijft op straat. Omlaag bij de bovenste paal (tik of ingehouden, `keus`) neemt de trap; daar wijst een
   pijltje. Twee keer omlaag op de brug springt de hof in. Vanuit de hof loop je vanzelf de trap op.
@@ -44,6 +52,9 @@ het spel zelf niet), de functies beginnen met `vh`. Een level krijgt de hof met 
 - **Afwijkingen van het normbeeld:** de lucht is de gewone blauwe dag van het spel (dieper van kleur), de verte schuift, de doeken bewegen en er is een
   rimpel op de verf. Er lopen mensen rond en er staat een wacht bij de poort; die staan niet op de norm.
 
+Dezelfde hof is ook het marktplein van The Ember Road (`GLOED_MARKT`, `verfhof.markt: true`, zie `notities/episodes.md`): met een vast licht
+(`verfhof.licht`), een open luik en Kivuli in de kelder. Een wijziging aan `VERFHOF` of `VKELDER` zie je dus op twee plekken.
+
 Controleren: `node tools/verfhof_test.js` (ruim een minuut), en `foto <map>` erachter voor schermbeelden.
 
 ### De kelder achter het luik (`VKELDER`, namen met `vhk`)
@@ -54,10 +65,32 @@ Controleren: `node tools/verfhof_test.js` (ruim een minuut), en `foto <map>` era
 - **Het luik.** `vhkBegin` trekt bij elk nieuw begin een knikkerzak: Kivuli, Jeradi, allebei of niemand (`vhkWie`). Is er iemand, dan staat
   het luik open. Is hij dicht, dan duw je hem met E zelf open (`verfluik`), daarna gaat E naar binnen. Bovenaan de trap brengt E je terug.
 - **Kivuli en Jeradi** staan er met hun idle en hun naam, E is een praatje (`vhkPraat`). Ze verkopen hier nog niets.
-- **Tekenen.** `vhkTeken` vult aarde, zet een randje hof erboven en legt daar de gebakken kelder in (`vhkBak`: alle stukken met schaduw en licht, een keer per
-  schaal en licht). De verf, de lichtbundel en de fakkels bewegen erover. De trapwand komt na Amir (`vhkVoor`). `drawLichtlaag` slaat de
-  kelder over: hij heeft zijn eigen licht. 's Nachts is de bundel zwak en blauw.
-- **Camera.** Het beeld staat stil in de hoogte (`VKELDER.kijk`) en er blijft links en rechts een stuk aarde in beeld (`over`).
+- **Een los hok (Tom, 26-12-2026).** Van de hof erboven en de grond eromheen zie je niets; de zoom is die van buiten. De kamer vult het scherm: boven de
+  balk staat donker metselwerk met een tweede balk en doeken die te drogen hangen, de schacht loopt door tot boven het beeld en de vloer tot eronder
+  (stukken met `l: 0` en `v: 1`, die laatste op zijn kop zodat de stenen aansluiten). Hoe donker: `VKELDER.donker`. Naar binnen en buiten gaat door zwart (`BINNEN.fade`).
+- **Tekenen.** `vhkTeken` legt de gebakken kelder neer (`vhkBak`: alle stukken met schaduw en licht, een keer per schaal en licht, van `boven` tot `onder`;
+  de trapwand heeft een eigen, klein vel). De verf, de lichtbundel en de fakkels bewegen erover. De trapwand komt na Amir (`vhkVoor`). `drawLichtlaag`
+  slaat de kelder over: hij heeft zijn eigen licht. 's Nachts is de bundel zwak en blauw.
+- **Camera.** Het beeld staat stil in de hoogte (`VKELDER.kijk`) en stopt links en rechts bij de buitenkant van de muren (`binnenCamKlem`).
+
+## De hof aan The Dye Yard (Co-op Survival en het Duel)
+
+- **Het beeld van de straat** (`PVP_LEVEL`, en `MP_COOP_LEVEL` als kopie) is dat van Stad 24: savanne, kuipen, waslijnen, `VHA`-achtergrond en de twee kooien. De
+  huizen, kramen en deuren van het gevecht staan waar ze stonden. In het Duel laden de platen van de hof niet en blijven de kooien dicht.
+- **`verfhof.wand: true`: de hof hangt aan de rechtergrens** (`cliffAt().wall`), met de grens op `VERFHOF.grens` (-3,2 Amir). `vhAnker` rekent `verfhof.x` uit
+  de grens uit, dus op elk scherm klopt de straat. Dicht tekent `vhTeken` alleen de straat. `vhOpenZet(true)` zet de grens aan het eind van de hof.
+- **The Dye Court is de Water Court van deze map.** `wcKaart()` is ook hier waar, `dcKaart()` alleen hier. Bord, grens, Ready bij de stadswacht en teruglopen zijn
+  dezelfde functies (`wcOpen`, `wcKlem`, `wcE`, `wcDicht`); de plekken komen uit `wcP()` (`DC`, in Amir van de hof), de woorden uit `wcT()`.
+  De wacht zegt hier alleen zijn begroeting en "niet klaar" hardop: de andere zinnen noemen Ishmul.
+- **Verkopers.** Duka achter de hofdeur, Bibi Shani altijd in de verftoren (`shaniKaart` 'dye', plek 'huis'), Kivuli (`kivKelderStart`, `kiv.tempel === 'kelder'`)
+  en Jeradi (plek 'dc') in de kelder, ook samen. Ze staan daar stil en zonder klok. Is een van de twee er, dan staat het luik open (`vhkStap`).
+- **Online** heeft elk scherm een andere maat Amir. Zolang de hof open is sturen spelers hun plek in Amir (`vhNetStand`, `vhNetUit`, `vhNetIn`). Een losse speer in
+  de hof kan op een ander scherm een klein stukje verschillen.
+- **De kooien** (`dierkooien` met `vul: true`, `DKOOI.vul`). `dyeSpawn` stuurt dieren even vaak links (de savanne) als rechts (een kooi), uit een knikkerzak. Fasen:
+  dicht, open, leeg, `vul` (deurtje dicht, een nieuw beest uit het donker). Zit het verkeerde beest erin, dan ruilt het in 0,7 s in het donker (`wissel`).
+  Zijn beide kooien bezig, dan wacht het dier in `pvp.coop.kooiRij`; het telt al mee (`mpcLevend`). De host kiest; `rkooi` en `rvul` vertellen het de gasten.
+- **De verfkuipen** komen uit `bron/scripts/kuipen.py`: de verf ligt binnen de opening van het bekken, een stuk onder de rand (Tom, 26-12-2026).
+- **Testen:** `node tools/mptest.js --dc --spelers 2 --kaart dye --deel kooien` (of `hof`).
 
 ## De opdracht van Tom
 

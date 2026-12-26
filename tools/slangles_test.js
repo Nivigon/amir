@@ -90,7 +90,7 @@ const srv = http.createServer((q, r) => {
   await p.evaluate(() => { for (const s of fosforSlangen){ s.state = 'dood'; s.t = 0; } });
   meld(await tot(() => am.fase === 'gewonnen', 3000) && await p.evaluate(() => am.banner === 'Snake Pit conquered!' && tutIsGehaald(TUT_LEVELS.indexOf(TUT_3))), 'de laatste ronde: Snake Pit conquered! en het vinkje');
   await wacht(600); await foto('9_klaar');
-  meld(await tot(() => am.fase === 'vraag', 6000) && await p.evaluate(() => amLesS.pag.includes(AM_LES.tekst.chOpen) && amOpties().join('|') === 'Not yet|A lesson|The Challenge'),
+  meld(await tot(() => am.fase === 'vraag', 6000) && await p.evaluate(() => amLesS.pag.includes(AM_LES.tekst.chOpen) && amOpties().join('|') === 'Not yet|A lesson|The Challenge|Into the Back Streets'),
     'daarna gaat de Challenge open: een les of de Challenge');
   await naarMenu(); await p.keyboard.press('Escape'); await wacht(200);
   meld(await p.evaluate(() => am.fase === 'idle' && am.zeg === AM_LES.tekst.nee), 'Esc: Not yet, hij wacht');
@@ -128,7 +128,7 @@ const srv = http.createServer((q, r) => {
   await wacht(500); await foto('13_hard');
   meld((await soorten()).length === 6, 'Hard: zes vijanden in beeld (drie slangen, een zandslang en de Stoneglow als drie)');
   await p.evaluate(() => { clearInterval(window._taai); invuln = 0; lives = 0; amirSterf(); });
-  meld(await tot(() => am && am.fase === 'vraag' && amLesS.pag[0] === AM_LES.tekst.chDood, 12000) && await p.evaluate(() => amOpties().join('|') === 'Not yet|A lesson|The Challenge'),
+  meld(await tot(() => am && am.fase === 'vraag' && amLesS.pag[0] === AM_LES.tekst.chDood, 12000) && await p.evaluate(() => amOpties().join('|') === 'Not yet|A lesson|The Challenge|Into the Back Streets'),
     'dood in de Challenge: terug naar zijn menu');
   await p.evaluate(() => { window._taai = setInterval(() => { invuln = 1; }, 50); });
   await naarMenu(); await kies(2); await naarMenu();

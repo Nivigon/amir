@@ -93,7 +93,7 @@ een smal houten paneel rechts naast de tas (`.invpaneel`), met de speren of stok
 ## Het Hunter's Pack: de drop (Tom koos optie A, 20-12-2026)
 
 Alleen in Co-op met goud en een winkel (`tasDropAan`: Survival, The Raid, The Heist, de episodes met winkels), elke kans
-uit een knikkerzak (`buitKans`, regel 16, `TASDROP[4]`):
+uit een knikkerzak (`buitKans`, regel 16, `TASDROP[4]`): (In The Ember Road ruimer: `MPC_EPS.e.drops`, zie `notities/episodes.md`.)
 
 | bron | kans | hoe |
 | --- | --- | --- |

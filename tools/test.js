@@ -23,10 +23,13 @@ const ONDERWERP = {
           ...['gast', 'host'].map(w => online(w + ' trap', '--vuur ' + w + ' --deel trap')), T('vuurkit', 'node tools/vuurkit_test.js'), T('vuurreinier', 'node tools/vuurreinier_test.js'), T('vuurkooi', 'node tools/vuurkooi_test.js', { snel: true })],
   kleur: [...['stok', 'tweede', 'speer', 'torch', 'sandbox', 'arena,gates', 'vast'].map(d => T('kleur ' + d, 'node tools/kleur_test.js --deel ' + d, { snel: d === 'stok' || d === 'speer' })), T('kleur traag', 'node tools/kleur_test.js --deel traag'), online('kleur', '--cb --stokken gast --duur 40 --taai')],
   wapen: [...['winkel', 'wacht', 'vecht,speer', 'torch', 'sandbox'].map(d => T('wapen ' + d, 'node tools/wapklaar_test.js --deel ' + d, { snel: d === 'sandbox' || d === 'torch' })), online('wapen', '--wapen --cb --spelers 2 --stokken gast'), online('wapen arena', '--arena --cb --spelers 2 --stokken gast'), online('wapen torch', '--wapen --cb --spelers 2 --vuur gast')],
+  klei: [...[1, 2, 3, 4, 5, 6, 7].map(i => online('klei ' + i, '--klei --levels ' + i + '-' + i)), online('klei rejoin', '--klei --rejoin --levels 3-3'), online('klei door', '--klei --zwaar easy --levels 1-3')],
   revive: [online('silver pride', '--zilverhart --stokken host'), T('silver pride solo', 'node tools/zilverhart_test.js @shots', { snel: true }), city('winkel')],
   winkel: [T('winkel solo', 'node tools/winkel_solo_test.js', { snel: true }), city('winkel')],
   geluid: [T('volume', 'node tools/volume_test.js', { snel: true }), T('scenemuz', 'node tools/scenemuz_test.js'), T('wcmuz', 'node tools/wcmuz_test.js'), T('karavaan geluid', 'node tools/karavaan_geluid_test.js'), T('vuurgeluid', 'node tools/vuurgeluid_test.js')],
   verfhof: [T('verfhof', 'node tools/verfhof_test.js', { snel: true })],
+  gloed: [...['menu', 'levels:1-4', 'levels:5-7', 'levels:8-10', 'markt:speer', 'markt:stok', 'markt:vuur', 'mee'].map(d => T('gloed ' + d.replace(':', ' '), 'node tools/gloed_test.js ' + d, { snel: !d.startsWith('levels'), max: 12 })),
+          ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(i => online('gloed ' + i, '--gloed --levels ' + i + '-' + i)), online('gloed markt', '--gloed --deel markt --levels 1-1'), online('gloed rejoin', '--gloed --rejoin --levels 4-4'), online('gloed vuur', '--gloed --deel markt --vuur gast --levels 1-1')],
   maker: [T('maker', 'node tools/makertest.js', { snel: true })],
   rook: [1, 2, 3].map(i => T('rook ' + i, 'node tools/rooktest.js --deel ' + i + '/3', { max: 15 })),
 };

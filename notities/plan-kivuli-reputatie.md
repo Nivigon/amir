@@ -40,7 +40,7 @@ Per potje, per speler. Je bouwt hem op door bij hem te **kopen** (niet door gebr
   bedacht (`notities/martine.md`). Anders de kamer boven Duka, waar de wacht op de galerij je dan doorlaat.
 - **The Raid**: buiten het dorp, waar hij je opwacht (idee van Tom); de tempel is al zijn plek. Tijdens de markt mag niemand
   het dorp uit tot iedereen Ready is, dus de dorpswachter moet alleen deze speler doorlaten.
-- **The Dye Yard**: nog geen plek; daar staat hij dan altijd in de winkel.
+- **The Dye Yard**: in de kelder van The Dye Court (sinds 26-12-2026, `notities/verfhof.md`).
 
 ## De grotere versies
 

@@ -30,7 +30,7 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
     const tweede = shaniWaar.voorraad.length ? shaniNiet(MPC_WINKEL.find(q => q.k === shaniWaar.voorraad[0])) : null;
     winkelUIDicht();
     return { plek: shani.plek, verkoopt: shaniVerkoopt(), open, k, zicht, tas, weg: !shaniWaar.voorraad.includes(k), tweede, dicht: !shaniWaar.mijnUI };
-  }, KAART === 'ishmul' ? 'poort' : 'duka');
+  }, KAART === 'ishmul' ? 'poort' : KAART === 'dye' ? 'huis' : 'duka');
   kijk(r.verkoopt, 'ze verkoopt (shaniVerkoopt)', r.plek);
   kijk(r.open, 'haar riem gaat open');
   kijk(r.zicht.length >= 2, 'twee spullen te zien', r.zicht);

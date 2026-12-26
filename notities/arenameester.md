@@ -159,5 +159,7 @@ Op verzoek van Tom. `AM_LES.challenge`, `amChPlan`, `amChKeuzes`, `amLesHoofd`, 
   `notities/play-points.md`) en op het apparaat (`amir.slangGehaald`). Bij het begin van het level en na elke winst stuurt
   `slangSync` na wat de Sheet nog niet heeft; zonder verbinding of zonder het script blijft het op het apparaat staan en gaat
   het de volgende keer mee. De titel: zie "Verdiende titels" in `notities/play-points.md`.
+- **Door de stad in** (26-12-2026): de vierde keus in zijn hoofdmenu, "Into the Back Streets" (`tekst.stad`), opent de eerste straat die nog niet uit is
+  (`wijkSpeel`, `notities/achterbuurten.md`). "How do I get up there?" (`tekst.klim`) legt kramen en luifels uit.
 - Testen: `node tools/slangles_test.js` speelt ook de Challenge (Easy helemaal, de plannen van Normal en Hard, dood in Hard, Hard
   gewonnen met de titelkaart).

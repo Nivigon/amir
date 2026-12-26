@@ -1,8 +1,11 @@
 # Notities van de designer (`NOTE`)
 
 Alleen voor de designer (rol Designer, `body.designer`). Rechtsboven in beeld staat een klein potloodknopje (`#notknop`),
-in het menu en midden in een level. Het opent een vak: kies **Bug** of **Improvement**, typ wat je zag, **Send**
-(of Ctrl+Enter; Esc sluit). Het level, de modus, de plek (`world`) en de schermmaat gaan vanzelf mee. Typen gaat niet
+in het menu en midden in een level. Klein eronder staat de sneltoets: **T** (`NOTE.toets`, `#nottoets`). Die opent het vak met de
+cursor erin; de T zelf komt niet in de tekst. Typ wat je zag en druk **Enter**: verstuurd, het vak is dicht en je speelt verder (de T
+is dan even een groen vinkje). Shift+Enter is een nieuwe regel, Esc sluit zonder versturen (wat je typte blijft staan), Enter in een leeg vak sluit ook.
+**Bug** of **Improvement** kies je met de muis; hij onthoudt de laatste keuze. T was de enige vrije letter naast WASD en F; in de Level Maker
+blijft T testen, in een tekstvak is het een letter. Openen laat alle toetsen los (ook een vastgehouden F), zodat er niets blijft hangen. Het level, de modus, de plek (`world`) en de schermmaat gaan vanzelf mee. Typen gaat niet
 naar het spel, en het spel loopt gewoon door.
 
 De notitie gaat als regel `{soort: 'notitie'}` naar dezelfde Apps Script als de tester-log (`TLOG.url`), die hem op het

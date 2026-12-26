@@ -10,7 +10,8 @@ Rivierstad en The Roofs of Kumbasa) zijn uit het spel, en Campaign heeft nu een 
 met de kit en de winkel van Co-op.
 
 - **Een solo Co-op episode.** The Clay City is reeks `c` van `MPC_EPS` (naast `a`, de Co-op episode, en `b`, The
-  Smugglers' Cellar), met `winkel: true` en een eigen high score (`amir.kleiBest.solo`). Je komt er niet via de lobby:
+  Smugglers' Cellar), met `winkel: true` en een eigen high score (`amir.kleiBest.solo`). Samen spelen kan sinds 26-12-2026 wel via de lobby, zie
+  "The Clay City samen" in `notities/multiplayer.md`. Alleen gaat zo:
   Play (`kleiSpeel`) opent het keuzescherm, en `kleiCoopStart` bouwt dan een solo `pvp` zoals `mpSoloOpen` (met
   `klei: true`, het wapen in `pvp.wapen[0]`) en start via `mpSpelStart` met kaart `'c' + level`. Daarna loopt alles als
   in de Co-op episode: `mpCoopStart`, `mpEpHostStap` en `mpEpVolgende` naar het volgende level, het eindscherm
@@ -32,6 +33,48 @@ met de kit en de winkel van Co-op.
 - **De levels.** Rechte straten met huizen, galerijen, trappen (2), een rivier met een brug (3), leemmuren (6) en
   kramen met tonnen; geen baas, geen verhaal. Ochtend, dag, middag, avond, nacht, avond, nacht.
 
+## Episode The Ember Road
+
+`GLOED`, `GLOED_1` tot en met `GLOED_10`, `GLOED_LEVELS`, `GLOED_MARKT`, `MARKT`, `marktNu`, `gloedSpeel`, `gloedKies`, `pvp.gloed`,
+`MPC_EPS.e`, `mpEpMarkt`, `mpEpDrops`, `marktSlangen`, `menuGloed`, `cardsGloed`, `btnGloed`, `dkwapengloed`
+
+Op verzoek van de opdrachtgever (26-12-2026): een tweede episode in Campaign, tien levels, allemaal pittig, met de keuze uit
+drie wapens en na elk level een marktplein.
+
+- **Zoals The Clay City**: een solo Co-op episode (reeks `e`, high score `amir.gloedBest.solo`) via `kleiCoopStart(i, 'e')`. Samen kan ook, uit de
+  lobby: `notities/multiplayer.md`, "The Ember Road samen". Geen
+  moeilijkheid: het keuzescherm heeft alleen het wapen (`duoKeuze.wapenGloed`: `speer`, `stok`, `vuur`). De vuurspuwer is een
+  stokvechter met `pvp.vuur`, zoals in de lobby.
+- **De levels.** Savanne (1, 2, 5) en stad (de rest), van dag tot diepe nacht. Alle gevechten zijn hinderlagen van twee of drie
+  kanten met een lijn (`hinderlagen`), behalve level 7: een volle straat om te sluipen. Geen bazen; wel de elite-garde en, in
+  level 5 en 10, Reinier. Een schutter op een galerij is met elk wapen te halen: de doek in de steeg werpt je op het dak.
+- **Slangen en schorpioenen** staan er meer dan in The Clay City, zodat een amulet te vullen is. Draag je een gebonden Serpent
+  Ward die nog niet vol is, dan zijn alle slangen van het level (behalve de groene) van zijn soort (`marktSlangen`; samen om en om over de Wards van het team).
+- **De vondsten.** `MPC_EPS.e.drops` heeft ruimere knikkerzakken dan `TASDROP` en `WARD`, want een episode is veel korter dan
+  Survival: een mens 1 op 40 een Hunter's Pack, 1 op 140 een Caravan Pack en 1 op 45 een amulet; een baaskist en Kivuli vaker.
+  `mpEpDrops()` geeft ze, en is null in elke andere episode en in Survival. Hooguit een tas en een amulet per level.
+
+### Het marktplein: The Dye Market
+
+Op verzoek (26-12-2026): zoals de Water Court, maar kleiner, in de stijl van The Dye Yard, met hoogte en meer deuren, en met Duka,
+Jeradi, Bibi Shani en Kivuli. Het is de hof van Stad 24 (`VERFHOF`, zie `notities/verfhof.md`) met een eigen level: `GLOED_MARKT`
+neemt `STAD_24` over zonder de straat links, met `verfhof.markt: true`. Stad 24 zelf is niet veranderd.
+
+- **De loop.** `mpEpVolgende` laadt na level 1 tot en met 9 eerst het plein (`mpCoopStart(i, true)`): `C.ep.markt` is waar, `C.ep.i` blijft
+  het level dat je haalde, `C.fase` is `winkel`. E bij de open poort links vraagt het eerst, een tweede E gaat door
+  (`marktPoortE`); samen is het Ready en wacht het team op iedereen. Na level 10 is het uit, dus daar is geen plein.
+- **Het licht** volgt het level ervoor (`MARKT.licht`, `verfhof.licht`); de knop voor dag en nacht van Stad 24 houdt zijn stand (`vhLichtTerug`).
+- **Duka**: de deur beneden in de hof, met de gewone winkel. Een kalebas gaat hier in je tas (`mpcKalebasTas`), want je levens zijn
+  vol en elk level begint vol. De losse speer is er niet: elk level begint met een volle hand en rug.
+- **Bibi Shani**: in de verftoren op straat (`shaniKaart` geeft `markt`), met haar riem en het ritueel voor de amuletten.
+- **Jeradi**: wandelt beneden bij de putten (`jerKaart` geeft `vh`, `JER.vh`). Het gif is alleen voor de speer, dus heeft hij hier voor elk wapen
+  ook een Sack o' Fangs en een Larger Sack (`MARKT.jer.waar`), van elk een per bezoek. Dat telt niet als je ene koop bij Kivuli.
+- **Kivuli**: in de kelder onder het luik, dat hier open is (`marktBegin`), met zijn mantel, zonder klok (`kivKelderStart`, zoals in The Dye Court van Co-op).
+- **Wat meegaat**: goud, upgrades, tassen, amuletten, kalebassen, gif, en ook de spullen van Kivuli, Jeradi en Shani met de vakjes
+  en het tegengif (`C.ep.tas0`: `isl`, `slot`, `imm`). Val je, dan begin je het level opnieuw met wat je aan het begin had.
+
+Controleren: `node tools/gloed_test.js` (`menu`, `levels`, `markt`, `mee`).
+
 ## Episode Test levels
 
 `TEST_1` tot en met `TEST_36`: korte proefstukken, los van de echte episodes. Het menu toont de laatste zes (`KAART_BLAD`); de rest staat achter de knop **Oude tests** (`btnoudetests`, `testOud`, `testToon`). Dat venster komt uit de volgorde van `TEST_LEVELS`, dus een nieuw testlevel duwt vanzelf het oudste het archief in; `markCards` opent het archief als het gekozen level erin staat. Voor het begin kies je je wapen en je levens (zie "Het keuzescherm" in `notities/levels.md`).
@@ -51,6 +94,8 @@ Stad 22: The walled garden (`STAD_22`): het winkelhof van Stad 18 met een 1400 l
 Stad 23: Rooms with depth (`STAD_23`): een stadshuis met drie kamers, twee savannehutten die binnen aan elkaar zitten en een hoge koepelhut met twee verdiepingen, om de kamers met diepte te bekijken (zie `notities/kamers.md`).
 
 Stad 24: The Dye Court (`STAD_24`): de Verfhof om vrij in rond te lopen, met de brug, twee trappen en de hof met putten, links de straat van The Dye Yard tot in de savanne, een kelder achter het luik, zonder vijanden en zonder einde; dag, avond en nacht met een knop (zie `notities/verfhof.md`).
+
+Stad 25: The Rooftop Hunter (`STAD_25`): een vlakke straat van Ishmul bij dag met een caracal aan een paal, een stadswacht die zijn caracal loslaat en zelf gaat vechten, en een losse caracal op een galerij (zie `notities/caracal.md`).
 
 ## Episode Baboon tests
 

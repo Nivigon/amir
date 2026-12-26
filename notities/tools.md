@@ -163,6 +163,18 @@ meet de versies om en om, want een enkele ronde is vooral ruis.
 sandbox. De kooi breekt pas bij de derde, de stokken tellen niet, en zijn open moment duurt zo'n 1,42 s (`KOOI_DEUK`).
 Daarna de drukte (`KOOI_DRUKTE`): met drie bandieten om Amir wacht hij op afstand, met een over komt hij en slaat hij.
 
+## De caracal: tools/caracal_test.js
+
+`node tools/caracal_test.js` (een paar minuten; `--deel paal|wacht|vecht|dak|zand|speel` voor een deel, `--uit map` voor de schermafdrukken):
+meet elke stap of de ketting vastzit en niet uitrekt en of niemand verspringt of zweeft, en loopt Stad 25 uit.
+
+## The Ember Road: tools/gloed_test.js
+
+Samen, met een host en een gast: `node tools/mptest.js --gloed --spelers 2` (zie "The Ember Road samen" in `notities/multiplayer.md`).
+
+`node tools/gloed_test.js` (een paar minuten; `menu`, `levels`, `markt` of `mee` voor een deel, met een map erachter voor schermbeelden): de keuze uit drie
+wapens, elke hinderlaag van elk level, het marktplein met alle vier de handelaars voor elk wapen, en of alles meegaat naar het volgende level.
+
 ## The Dye Court: tools/verfhof_test.js
 
 `node tools/verfhof_test.js` (ruim een minuut; `lopen`, `links`, `luifel`, `kamers`, `kelder` of `speer` voor een deel): loopt Stad 24 af en meet elk beeld of Amir op de looplijn

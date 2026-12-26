@@ -37,6 +37,9 @@ vuur is schaars, komt alleen uit zijn mond of van zijn fakkel, en het hoofdwerk 
   tweede helft (`rolWil`, `vsRolVroeg`; wie F vasthoudt tot over de helft telt ook), door eigen vuur de hele rol.
 - **Klaarzetten**: tijdens de tik telt F meteen voor de klap, tijdens de klap pas vanaf de treffer. Een rol wist de slag en wat er klaarstond (`vsRolBreek`);
   eerst liep die slag door in de rol, en sloeg hij vanzelf (24-12-2026).
+- **V tijdens een slag** (26-12-2026): de rol staat klaar (`vsRolOnthoud`, `vsRolKnopStap`, `VS.rolKnop` 0,8 s). Hij rolt zodra de treffer voorbij is (`uit` van de
+  slag, hetzelfde moment waarop V anders ook weer telt), naar de kant die hij dan op wil, en een tweede slag die klaarstond vervalt. Eerst ging zo'n druk verloren en
+  kwam die tweede slag er toch. Geraakt, dood of van de grond wist de rol; koelt de rol langer af dan 0,8 s (PvP), dan blijft alles zoals het was.
 - **Dubbel slaan met een druk** (25-12-2026): omdat F al vanaf het begin van de tik telt, werd een toets die nastuitert een tweede slag. Binnen 50 ms na het
   loslaten telt F niet (`VS.stuiter`, `vsStuitert`). In de meter (F9) staat `F key`: het aantal genegeerde drukken en de kortste tussentijd die wel telde. Slaat
   hij nog dubbel en staat daar iets net boven de 50, dan mag `stuiter` omhoog; staat er 150 of meer, dan is het een echte tweede druk en ligt het aan het
@@ -281,6 +284,11 @@ blokjes zijn zolang iets hoger. Alleen in Mwenge 13 en bij Torch. Eerst was dit 
 
 - **Hij gaat niet vanzelf af** (Tom vroeg het, advies van Claude): loslaten spuwt, zodat je op een bout of een groepje kunt wachten, en vuur is te schaars om te
   verspillen. Alleen na de rol door vuur komt de grote spuw vanzelf, zoals in Mwenge 10; daar gloeien de blokjes niet.
+
+**Het woord boven zijn hoofd** (`VS_STATUS`, `vsStatus`, `vsStatusTeken`; keuze van Tom, 26-12-2026, uit drie voorstellen): in het geel, in de stijl van STUNNED, boven zijn
+levens (of zonder levensbalk boven de vuurblokjes). **SMALL FIRE** zodra loslaten de kleine spuw geeft, **BIG FIRE** bij de grote, en anders **MOMENTUM** zolang het vakje in de
+buffrij er staat (`vsVaartNu`, dus ook in Mwenge 12); in de laatste 0,3 s vervaagt het. Zonder vuurpunt staat er niets. Alleen boven je eigen vuurspuwer. Dazed, Disarmed,
+Shaken en het bommetje staan op dezelfde plek en gaan voor.
 
 **Het level** (`VUUR_13`, een eigen baan van 15500): na een korte aanloop vier gevechten die elk iets anders vragen: vier bandieten van voren; drie van voren met een
 kruisboog in je rug (`vanAchter` werkt nu ook voor de kruisboog); twee schilden met een bandiet; en alles samen van twee kanten.

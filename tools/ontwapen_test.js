@@ -54,7 +54,7 @@ const srv = http.createServer((q, r) => {
   let r = await zwaai();
   ok('stokken, geraakt: een leven, Dazed en de stokken vliegen weg', r.l1 < r.l0 && r.dazed && r.kwijt && r.vlucht === 2, r);
   await page.waitForTimeout(150); await schiet('1_vlucht');
-  await page.waitForTimeout(1500);
+  await page.waitForFunction(() => !ontwVlucht.length, null, { timeout: 20000 });   // op het spel wachten, niet op de klok: een trage computer
   r = await page.evaluate(() => ({ los: losseStokken.length, vlucht: ontwVlucht.length, xs: losseStokken.map(k => Math.round(k.x - playerX())), beeld: stokBeeld(false, false, 0) }));
   ok('de stokken liggen op de grond, Amir zonder stokbeeld', r.los === 2 && r.vlucht === 0 && r.beeld === null, r);
   await schiet('2_liggen');
@@ -81,7 +81,7 @@ const srv = http.createServer((q, r) => {
   await page.waitForTimeout(1500); await schiet('3_geblokt');
   // de kap op een blok: geen Dazed
   r = await page.evaluate(() => {
-    ontwReset(); const s = reinieren[0], g = reiScale(), D = REI_DATA;
+    ontwReset(); const s = reinieren[0], g = reiScale(), D = REI_DATA; lives = 3; dead = false; hurt = 0;   // intussen kan hij Amir geraakt hebben
     world = s.x - s.face * D.uitBlade * g * 0.95; facing = s.x < world ? -1 : 1; keys['c'] = true; stokBlok.f = -1; stokBlok.koel = 0;
     for (let i = 0; i < 40; i++) stokBlokStap(1 / 60);
     invuln = 0; dazed = null; const l0 = lives, v0 = stokBlok.vang; reiKapRaak(s); keys['c'] = false;
