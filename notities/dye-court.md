@@ -124,8 +124,10 @@ Bij het inbouwen: `python3 tools/gen-klein.py` en `python3 tools/gen-offline-man
 
 Een voor een stellen, met een voorstel erbij. Het voorstel hieronder komt van Claude en is **niet** door Tom bevestigd.
 
-1. Wat is The Dye Court: een veilige plek met winkel zoals de Water Court, of ook vechten? Voorstel: veilig, met Duka.
-2. Wie staan er: een wacht op de grens, Duka, Jeradi, Shani, volk? (Jeradi staat nu tijdelijk in de winkelkamer, tot deze hof er is.)
+1. **Beantwoord (26-12-2026):** een veilige plek, met iedereen op een eigen plek (vraag 2).
+2. **Beantwoord (26-12-2026):** Shani heeft een open winkeltje in de nis onder de verftoren (het beeld komt nog uit het
+   Claude-project, tot dan tijdelijk met bestaande spullen); Duka zit achter de deur beneden in de hof; Kivuli en Jeradi zitten in de
+   kelder als ze er zijn, en dan staat het luik open. Nog open: een wacht op de grens, en volk.
 3. De luifel in de hof met het kistje: akkoord? En die aan de verftoren (een eerder idee) vervalt? Voorstel: ja.
 4. Mogen vijanden de luifel gebruiken, als er ooit gevochten wordt? Voorstel: nee.
 5. De hints in The Dye Yard zelf (kuipen, vaandel, droogrek, waslijnen): allemaal, een deel, of alleen de achtergrond? Voorstel: allemaal.
