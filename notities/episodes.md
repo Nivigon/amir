@@ -53,6 +53,8 @@ Stad 23: Rooms with depth (`STAD_23`): een stadshuis met drie kamers, twee savan
 
 Stad 24: The Dye Court (`STAD_24`): de Verfhof om vrij in rond te lopen, met de brug, twee trappen en de hof met putten, links de straat van The Dye Yard tot in de savanne, een kelder achter het luik, zonder vijanden en zonder einde; dag, avond en nacht met een knop (zie `notities/verfhof.md`).
 
+Stad 25: The Rooftop Hunter (`STAD_25`): een vlakke straat van Ishmul bij dag met een caracal aan een paal, een stadswacht die zijn caracal loslaat en zelf gaat vechten, en een losse caracal op een galerij (zie `notities/caracal.md`).
+
 ## Episode Baboon tests
 
 `BAB_1` tot en met `BAB_3` en `BAB_LEVELS`: proefstukken voor de baviaan, met de tribekeuze (`runStart`) zoals De Valse Koning; menu `menuBab`, `cardsBab`. Baboon 1 is de wand en de kooi, Baboon 2 dezelfde vlakte met de speerbeet in plaats daarvan, Baboon 3 de speerval. Baboon 4, de arena van gouden aapjes, is op 20-12-2026 met het goudaapje uit het spel gehaald. De eerste en de derde stonden eerst tussen de Test levels

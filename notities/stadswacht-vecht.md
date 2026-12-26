@@ -1,7 +1,8 @@
 # De vechtende stadswacht (WV, Test 113)
 
 Een proef: de stadswacht van Ishmul als vijand (Tom, 22-12-2026). Misschien wordt hij de basis van een nieuw soort vijand naast de
-bandieten en hun beesten. Hij staat alleen in Test 113 en in de sandbox (City guard (fights)), nog niet in Co-op.
+bandieten en hun beesten. Hij staat in Test 113, in de sandbox (City guard (fights)) en in Stad 25, waar de
+wacht met de caracal na het loslaten deze vechtende wacht wordt (`groei`, zie `notities/caracal.md`). Nog niet in Co-op.
 
 Code: `WV`, `wvLijst`, `makeWachtv`, `updateWachtv`, `wvAanval`, `hitWachtv`, `wvDuwRaak`, `wvTeken`, het paneel `wvPaneelStap`.
 Spawn: `k: 'wachtv'`. Frames: `karakters/stadswacht/vecht/{loop,steek,duw}/`, uit `tools/stadswacht_vecht.py`.
