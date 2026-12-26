@@ -5,6 +5,13 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 26-12-2026 | Een luifel die je kunt bespringen in The Dye Court: frontaal in de hof, zoals het doek van de kraam maar zonder kraam, met een kratje ervoor (uitwerking nog te bevestigen) | Tom: zo kun je vanuit het midden makkelijk weer omhoog, dat heeft ook functionele waarde | notities/dye-court.md |
+| 25-12-2026 | De Verfhof heet in het spel The Dye Court (vervangt Dyers' Court); de stad krijgt nog een eigen naam | Keuze van Tom | notities/dye-court.md |
+| 25-12-2026 | The Dye Court komt aan The Dye Yard vast zoals de Water Court aan Ishmul, achter de rechtergrens; The Dye Yard houdt zijn eigen opbouw | Tom: je moet de genen van het level respecteren | notities/dye-court.md |
+| 25-12-2026 | De stad van The Dye Yard is middelgroot: geen paleis in de achtergrond, wel rustiger en meer verschillende huizen | Tom: het paleis is van Ishmul, en dit is geen megastad maar ook geen dorp | notities/dye-court.md |
+| 25-12-2026 | Links van The Dye Yard is natuur; rechts komen een grote en een kleine kooi, deels over elkaar, met hun opening in The Dye Yard | Tom: links is de rand van de stad waar je binnenkomt en de beesten vandaan komen, en van rechts moeten ook beesten kunnen komen | notities/dye-court.md |
+| 25-12-2026 | Boven de open diepte achter de bogen van de hof staat geen gebouw; de borstwering staat alleen op dat stuk | Tom: een gebouw boven de diepte voelt raar, en de parapetten werken niet als het geen brug is | notities/dye-court.md |
+| 25-12-2026 | In de kelder van The Dye Court komt uit code wat beweegt en wat kleur heeft: vlammen, verfstralen, druppels en de verf op koepels en potten | Tom: dan kan het bewegen, net als het water | notities/dye-court.md |
 | 25-12-2026 | Een tabblad Gebruik in de Sheet "Amir testers log" telt per move en winkelding hoe vaak het gekozen en gebruikt wordt, met een kolom voor de reden | Tom wil zien wat niet gebruikt wordt, en dan kijken of dat een reden heeft of dat het anders moet | notities/testerlog.md |
 | 25-12-2026 | Het vuur van de backjump begint waar de straal de grond raakt en landt van hoger verder voor hem (even lang); op de stenen brug, een fonteinrand en een kraam ligt het op wat Amir draagt | Tom: van hoger landde het raar en het lag een keer onder de brug van Ishmul; gekozen aan de hand van gifjes | notities/vuurspuwer.md |
 | 25-12-2026 | Ook de rondes in de arena van Co-op wachten tot een nieuw wapen bij het hele team klaarstaat | Tom: de arena ook | notities/wapens.md |

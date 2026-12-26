@@ -2,7 +2,8 @@
 
 **Status (25-12-2026): het testlevel staat er, Stad 24: The Dyers' Court (`STAD_24`).** De Verfhof is het verlengde van The Dye
 Yard: een binnenplaats met verfputten onder straatniveau, een straat die er als brug overheen loopt, en op die straat de verftoren
-en een tempel. Aankoppelen aan The Dye Yard en de kelder eronder komen later.
+en een tempel. **Wat er nog bij komt (aankoppelen aan The Dye Yard, de achtergrond, de luifel en de kelder) staat in
+`notities/dye-court.md`**, met de beelden, de maten en de vragen aan Tom. De naam in het spel wordt The Dye Court.
 
 ## Hoe de code werkt
 
