@@ -18,12 +18,13 @@ const shots = arg('--shots', null), LADEN = !heeft('--tekenen'), TEKENEN = !heef
 const PLEKKEN = arg('--plekken', 'links=-4350,overgang=-4000,brug=-2070,plein=-450').split(',').map(p => { const [n, x] = p.split('='); return [n, +x]; });
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg',
                 '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.webmanifest': 'application/manifest+json', '.css': 'text/css' };
-let log = [], mis = [];
+const WEBP = (() => { try { return new Set(Object.keys(JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/decor_webp.json'), 'utf8')))); } catch (e) { return new Set(); } })();   // png's die alleen nog bron zijn
+let log = [], mis = [], bronnen = new Set();
 const srv = http.createServer((q, r) => {
   const rel = decodeURIComponent(q.url.split('?')[0]).slice(1) || 'index.html';
   fs.readFile(path.join(ROOT, rel), (e, d) => {
     if (e){ mis.push(rel); r.writeHead(404); r.end(); return; }
-    log.push([rel, d.length]);
+    log.push([rel, d.length]); if (WEBP.has(rel)) bronnen.add(rel);
     r.writeHead(200, { 'Content-Type': TYPES[path.extname(rel)] || 'application/octet-stream', 'Cache-Control': 'max-age=3600' }); r.end(d);
   });
 });
@@ -112,6 +113,7 @@ srv.listen(0, '127.0.0.1', async () => {
   }
   uit.mis = [...new Set(mis)];
   if (uit.mis.length) console.log('  404: ' + uit.mis.join(', '));
+  if (bronnen.size) fouten.add('vraagt de png terwijl er een webp is (tools/decor_webp.py): ' + [...bronnen].join(', '));
   if (fouten.size) console.log('  FOUT: ' + [...fouten].join(' | '));
   if (arg('--json')) fs.writeFileSync(arg('--json'), JSON.stringify(uit, null, 1));
   await browser.close(); srv.close(); process.exit(fouten.size ? 1 : 0);

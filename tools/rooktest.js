@@ -24,6 +24,7 @@ const duur = Number(opt('--duur', 8));
 const reeksen = opt('--reeks', 'TEST_LEVELS,STOK_LEVELS,VUUR_LEVELS,BAB_LEVELS,MUR_LEVELS,REI_LEVELS,REINA_LEVELS,STAD_LEVELS').split(',');
 const filter = args.find((a, i) => !a.startsWith('--') && !(i > 0 && args[i - 1].startsWith('--'))) || '';
 
+const WEBP = (() => { try { return new Set(Object.keys(JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/decor_webp.json'), 'utf8')))); } catch (e) { return new Set(); } })();   // png's die alleen nog bron zijn
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png',
                 '.jpg': 'image/jpeg', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.css': 'text/css',
                 '.webmanifest': 'application/manifest+json' };
@@ -54,6 +55,7 @@ const RUIS = /fonts\.g|Failed to load resource|\.mp3|AudioContext|play\(\) reque
   const meld = m => { if (!RUIS.test(m)) nu.push(m); };
   page.on('pageerror', e => meld('fout: ' + e.message));
   page.on('console', m => { if (m.type() === 'error') meld('console: ' + m.text()); });
+  page.on('request', r => { const p = decodeURIComponent(new URL(r.url()).pathname).slice(1); if (WEBP.has(p)) meld('vraagt de png terwijl er een webp is (tools/decor_webp.py): ' + p); });
   page.on('response', r => { if (r.status() >= 400) meld(r.status() + ' ' + r.url().replace(/^https?:\/\/[^/]+\//, '')); });
 
   await page.goto(url, { timeout: 120000 });

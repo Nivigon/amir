@@ -106,7 +106,9 @@ Welk script draai je na welke wijziging:
 - **De flinch van de bandiet** (`enemies/bandiet/bron/flinch/`) → `python3 tools/bandiet_flinch_bak.py` (alle vier de kleuren en `klein/`), daarna `sheet_bak.py` en `gen-offline-manifest.py`
 - **Frames van de gewone bandiet** (`enemies/bandiet/<set>/`) → `tools/sheet_bak.py` (de vellen voor de proef met sprite sheets, groot en klein), daarna `gen-offline-manifest.py`
 - **De grote spullen van Kivuli** (`items/kivuli/*_xl.png`, uit de Grok-vellen in `items/kivuli/bron/`, het rechtse ding) → `tools/kivuli_xl_knip.py` (`--blad bestand` om na te kijken), daarna `gen-offline-manifest.py`
-- **De witte stad** (een stadsplaat die een level met `tint` omkleurt, en na een wijziging aan `TINT`) → `tools/tint_bak.py` (de witte versies in `tint_wit/` naast het origineel, groot en klein; een nieuwe plaat in de lijst van het script), daarna `gen-offline-manifest.py`
+- **De witte stad** (een stadsplaat die een level met `tint` omkleurt, en na een wijziging aan `TINT`) → `tools/tint_bak.py` (de witte versies in `tint_wit/` naast het origineel, groot en klein; een nieuwe plaat in de lijst van het script), daarna `decor_webp.py` en `gen-offline-manifest.py`
+- **Decor van Ishmul** (de stad, de kleigrond, de winkelkamer: de mappen in `PLATEN` van het script) → `tools/decor_webp.py`, daarna `gen-offline-manifest.py`; zie "Decor als webp"
+- **Jasusi** (`enemies/jasusi/`) → `gen-klein.py`, dan `tools/figuur_palet.py` (256 kleuren per frame, groot en klein), daarna `gen-offline-manifest.py`
 - **De dood van de gewone hyena** (`enemies/hyena/dood/`, uit de Grok-clip in `dood/bron/`) → `tools/hyena_dood_knip.py`, de kleine versie met `verwerk` uit `gen-klein.py` (alleen die map, het hele script schrijft andere kleine plaatjes opnieuw), het tuig erop (`enemies/hyena_tuig/dood/`) met `tools/hyena_tuig/dood_tuig.py`, daarna `gen-offline-manifest.py`; nakijken met `node tools/hyena_dood_test.js`
 - **Tribe-logo's** → `tools/tribe_logos.py`
 - **Winterversies** → `tools/sneeuw.py`, `sneeuw_bg.py`, `sneeuw_dorp.py`, `winter_art.py`
@@ -122,6 +124,9 @@ Sprites toegevoegd, vervangen of weggehaald? Draai daarna, in deze volgorde:
 
 ```
 python3 tools/gen-klein.py
+python3 tools/tint_bak.py              alleen bij een plaat van de witte stad
+python3 tools/decor_webp.py            alleen bij decor van Ishmul (doet niets als er niets veranderd is)
+python3 tools/figuur_palet.py          alleen bij Jasusi
 python3 tools/gen-offline-manifest.py
 ```
 
@@ -196,6 +201,24 @@ De run van de baviaan komt uit `tools/baviaan_run_fix.py`: de aangeleverde frame
 `enemies/baviaan/bron/run/`, het script plakt de kapotte handen en voeten dicht met stukken uit andere
 frames en schrijft de speelversie naar `enemies/baviaan/run/`. Een map `bron/` gaat niet mee in de
 offline-download, want het spel laadt hem nooit.
+
+### Decor als webp
+
+Het decor van Ishmul laadt het spel als `.webp`; de `.png` ernaast is de bron en komt niet in de offline-lijst. Alle knip- en
+bakscripts schrijven gewoon hun png, daarna maakt `tools/decor_webp.py` de webp (kwaliteit 92, alfa verliesvrij), ook van de
+witte versies (`tint_wit/`, `tint_wit_savanne/`, `tint_wit_stof/`) en van de kleine set. Alleen wat veranderd is wordt opnieuw
+gemaakt: `tools/decor_webp.json` onthoudt per plaat de hash van de png waar de webp uit komt. Op hash en niet op datum, want git
+bewaart geen datums.
+
+- **De controle**: `python3 tools/decor_webp.py --check` meldt elke png die nieuwer is dan zijn webp. `docscheck.py` doet dat ook
+  (FOUT, dus ook bij een pull request) en `gen-offline-manifest.py` waarschuwt.
+- **In de code** schrijf je `.webp` in het pad. `tintPad` zoekt de witte versie altijd als webp, ook van `grondrand.png` en
+  `stofwolk.png`, die zelf png blijven (het menu en alle andere levels gebruiken ze). `rooktest.js` en `ishmul_meet.js` melden
+  FOUT als het spel toch de png vraagt.
+- **Een nieuwe plaat** in een van de mappen doet vanzelf mee. Een plaat in een andere map: een regel in `PLATEN`.
+- **Niet als webp**: de figuren en alles wat uit losse frames bestaat (fakkels, deuren). Uitpakken duurt 3 tot 4 keer zo lang,
+  en een animatie pakt steeds nieuwe frames uit, dus dat gaat haperen (`notities/besluiten.md`, 26-12-2026).
+- Gemeten op 26-12-2026: 154,7 MB png werd 29,2 MB webp (314 platen, met de witte en de kleine versies).
 
 `design/grot/rots_vulling.png` (het steen boven een plafondlijn) komt uit `tools/rots_vulling.py`:
 dat knipt het massieve deel uit `plafond_strook.png`, haalt het licht-donkerverloop eruit en

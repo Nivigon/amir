@@ -17,6 +17,8 @@ import hashlib
 import json
 import os
 
+import decor_webp
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # Mappen die het spel tijdens het spelen inlaadt. klein/ is de halve spriteset
@@ -156,6 +158,7 @@ def in_soort(rel: str, soort: str) -> bool:
 
 def collect():
     files = []
+    alleen_bron = set(decor_webp.bronnen())   # het decor van Ishmul: het spel laadt de webp, de png is de bron
     for top in ASSET_DIRS:
         base = os.path.join(ROOT, top)
         if not os.path.isdir(base):
@@ -167,7 +170,7 @@ def collect():
                 rel = os.path.relpath(abspath, ROOT).replace(os.sep, '/')
                 if not rel.lower().endswith(KEEP_EXT):
                     continue
-                if is_source_material(rel):
+                if is_source_material(rel) or rel in alleen_bron:
                     continue
                 files.append((rel, os.path.getsize(abspath)))
     return files
@@ -183,6 +186,8 @@ def inhoud_hash(rel: str) -> str:
 
 
 def main():
+    for f in decor_webp.controle():
+        print('LET OP: ' + f + ' (python3 tools/decor_webp.py)')
     assets = collect()
 
     # de inhoud telt, niet alleen de grootte: een vervangen sprite van precies dezelfde grootte
