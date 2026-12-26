@@ -34,6 +34,10 @@ Namen om op te grepen: `NOTE`, `noteOpen`, `noteZend`, `noteLeeg`, `noteTelVraag
 
 Het script hangt aan de Sheet (Extensies, Apps Script) en staat niet in deze repo. Erbij nodig:
 
+**Bijwerken voor de schermafdrukken** (staat het script er al): vervang alleen `notitieTab` en `notitieRegel`, en zet `notitieFoto` en
+`notitieToestemming` erbij. Laat `doGet` en `doPost` staan: in de echte `doGet` zitten ook de regels van de highscores en de Play Points.
+Doe daarna stap 3 en 4.
+
 1. Bovenaan in de bestaande `doPost(e)`, als eerste regel binnen de functie:
 
 ```js
