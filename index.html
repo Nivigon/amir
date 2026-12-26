@@ -61821,6 +61821,9 @@ const VERFHOF = {
     { s: 'hof/hof_onder_1', l: 9.9, x: 1.0648, y: 2.3889, b: 5.4105, h: 0.3858 },   // de aardlagen onder de rand van de hof, zoals onder de straat
     { s: 'hof/hof_onder_2', l: 9.9, x: 6.4753, y: 2.3889, b: 5.4105, h: 0.3858 },
     { s: 'hof/hof_onder_3', l: 9.9, x: 11.8858, y: 2.3889, b: 5.4136, h: 0.3858 },
+    // de grond in: een begraven poort, een oude voorraadkamer, funderingen en verf die uit de putten sijpelt, en dan het donker (VHV)
+    { s: 'hof/aarde_links', l: 10, x: -5.2, y: 0.5556, b: 6.5021, h: 3 }, { s: 'hof/aarde_rechts', l: 10, x: 17.05, y: 0.5556, b: 6.7984, h: 3 },
+    { s: 'hof/aarde_onder', l: 10, x: 1, y: 2.36, b: 16.3992, h: 1.4979 },
     { rij: ['brug/brug_straat'], l: 11, x: 1.1389, y: 0, b: 4.9444, h: 0.4506, tot: 17.2253, fase: 0 },
     { rij: ['brug/brug_band_a', 'brug/brug_band_b'], l: 11.1, x: 1.1389, y: 0.272, b: 4.8642, h: 0.3426, tot: 17.2253 },   // de stenen rand van de brug
     { s: 'aankleding/droogpaal', l: 11.5, x: 1.105, y: -2.545, b: 0.09, h: 2.65 },
@@ -61854,7 +61857,9 @@ const VERFHOF = {
     { s: 'aankleding/vuurschaal', l: 16, x: 11.5416, y: -0.3946, b: 0.6206, h: 0.4687 },
     { s: 'aankleding/vuurschaal', l: 16, x: 13.3533, y: -0.3946, b: 0.6206, h: 0.4687 },
     { s: 'hof/trapwand_links', l: 20, x: 1.0463, y: -0.0309, b: 3.3642, h: 2.463 },
-    { s: 'hof/trapwand_rechts', l: 20, x: 13.9537, y: -0.0309, b: 3.3642, h: 2.463 }
+    { s: 'hof/trapwand_rechts', l: 20, x: 13.9537, y: -0.0309, b: 3.3642, h: 2.463 },
+    { s: 'aankleding/doekstok', l: 20.1, x: 1.47, y: 1.1, b: 0.9, h: 0.034 },   // twee doeken te drogen aan de linker trapmuur
+    { t: 'doek', s: 'aankleding/rekdoek_1', l: 20.2, x: 1.56, y: 1.11, b: 0.27, h: 0.68 }, { t: 'doek', s: 'aankleding/rekdoek_2', l: 20.2, x: 1.98, y: 1.11, b: 0.27, h: 0.72 }
   ]
 };
 let vhImgs = null, vhLicht = 0, vhLichtTerug = null, vhKnop = null, vhOnder = null, vhVlam = [];
@@ -61871,7 +61876,7 @@ function vhLaadLevel(lv){
   if (lv.verfhof.wand) vhLichtVan(lv.lagen); else lv.lagen = VERFHOF.licht[vhLicht];   // het gekozen licht blijft staan als je opnieuw begint
   vhNeer = false; vhVg = null; vhStartLv = null;
   if (lv.verfhof.wand && lv.verfhof.kelder == null){}  // het Duel: de hof blijft altijd dicht, dus zijn platen laden niet
-  else for (const q of VERFHOF.stukken){ if (q.t === 'lijn') q.w.forEach(vhDoekIm); if (q.t) continue; for (const s of q.rij || [q.s]) vhIm(s); if (q.nacht) vhIm(q.nacht); }
+  else for (const q of VERFHOF.stukken){ if (q.t === 'lijn') q.w.forEach(vhDoekIm); if (q.t && q.t !== 'doek') continue; for (const s of q.rij || [q.s]) vhIm(s); if (q.nacht) vhIm(q.nacht); }
   for (const q of VERFHOF.straatStukken){ if (q.t === 'lijn') q.w.forEach(vhDoekIm); if (q.s) vhIm(q.s); }
   for (const s of ['aankleding/droogrek_leeg', 'aankleding/rekdoek_1', 'aankleding/rekdoek_2', 'aankleding/luifel_doek']) vhIm(s);
   deurLaad(); vhaLaad(); vhkLaad(lv);
@@ -62400,6 +62405,7 @@ const VHA = {
   ],
   // de overkant van de hof: zichtbaar tussen het huis links en de verftoren
   overkant: [
+    ...[-3.4, -1.9, -0.4, 1.1, 2.6, 4.1, 5.6, 7.1].map(x => ({ s: 'pleinwand', x, k: 0.42, n: 0.42, d: 0.95, z: 0.9, y: -0.44 })),   // een muur achter de huizen: geen lichte spleten ertussen
     [-1.45, 'relief', 1, 'ok'], [0.35, 'winkel', 2, 'zand', ['doek']], [2.025, 'plain', 1, 'ter', ['pot']], [3.725, 'relief', 2, 'ok'], [5.45, 'plain', 2, 'geel', ['luiken', 'spitsboog'], null, [44, 96, 150, 235]],
     [7.3, 'koopman', 2, 'ok'], { s: 'waterhof/boom_b', x: 1.55, k: 0.62, n: 0.38, d: 1, z: 0.65, y: -0.435 }
   ],
@@ -62516,6 +62522,16 @@ function vhAchter(groundY, V){
     if (Ve.open){                                    // de rand van de hof aan de overkant, en de achterwand eronder
       const La = VHA.lagen.overkant, y = b => y0 + b * A - rust * (1 - La.par) * 0.5;
       ctx.fillStyle = kl([212, 182, 150], 0.6); ctx.fillRect(l, y(-0.465), r - l, 0.1 * A);
+      const schuif = sx(0.55) + (1 - La.par) * (cam - Ve.mid) * A;
+      // een strook van een plaat, gebakken in de nevel van de overkant: de straat aan de overkant, en zijn eigen borstwering
+      const strook = (naam, im, y0b, y1b, br, ho, yy, nv) => {
+        if (!imgReady(im)) return; let c = vhaBak.get(naam);
+        if (!c){ c = document.createElement('canvas'); c.width = Math.max(1, Math.round(br * A)); c.height = Math.max(1, Math.round(ho * A)); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high';
+          g.drawImage(im, 0, y0b * im.naturalHeight, im.naturalWidth, (y1b - y0b) * im.naturalHeight, 0, 0, c.width, c.height); vhaTint(c, vhaNevel(La, nv, V)); vhaBak.set(naam, c); }
+        for (let k = Math.floor((l - schuif) / c.width); schuif + k * c.width < r; k++) ctx.drawImage(c, schuif + k * c.width, y(yy));
+      };
+      strook('overstraat', vhImgs.straat, 0.14, 0.62, 2.2, 0.12, -0.475, { n: 0.34, d: 0.98, z: 0.9 });
+      const sg = ctx.createLinearGradient(0, y(-0.475), 0, y(-0.43)); sg.addColorStop(0, 'rgba(40,24,12,0.34)'); sg.addColorStop(1, 'rgba(40,24,12,0)'); ctx.fillStyle = sg; ctx.fillRect(l, y(-0.475), r - l, 0.045 * A);   // de voet van de huizen
       const im = vhIm('hof/hof_muur_rechts');
       if (imgReady(im)){
         let c = vhaBak.get('wand');
@@ -62524,7 +62540,8 @@ function vhAchter(groundY, V){
           vhaTint(c, vhaNevel(La, { n: 0.2, d: 0.8, z: 1 }, V)); vhaBak.set('wand', c); }
         const st = c.width, x0 = sx(0.55) + (1 - La.par) * (cam - Ve.mid) * A; for (let k = Math.floor((l - x0) / st); x0 + k * st < r; k++) ctx.drawImage(c, x0 + k * st, y(-0.365), st + 1, c.height);
       }
-      ctx.fillStyle = kl([226, 200, 168], 0.6); ctx.fillRect(l, y(-0.395), r - l, 0.05 * A); ctx.fillStyle = 'rgba(40,24,12,0.28)'; ctx.fillRect(l, y(-0.345), r - l, 0.025 * A);
+      strook('overband', vhIm('brug/brug_band_a'), 0, 0.42, 2.4, 0.07, -0.385, { n: 0.3, d: 0.98, z: 0.9 });   // de stenen rand aan de overkant
+      ctx.fillStyle = 'rgba(40,24,12,0.3)'; ctx.fillRect(l, y(-0.317), r - l, 0.03 * A);
     }
     ctx.restore();
   }
@@ -62826,12 +62843,28 @@ function vhkVoor(groundY, scale, cx){                // de trapwand, na Amir
   const m = vhMaat(groundY + (VERFHOF.straat - VKELDER.vloer) * CHAR_H * scale, scale, cx, level.verfhof.kelder);
   vhkPlaat(vhkBak(m.A).voor, m);
 }
+// de zwarte voorgrond van de hof (VHV): silhouetten vlak voor de camera, die iets sneller voorbijschuiven dan de grond (par). Ze staan
+// alleen waar niets te zien of te doen is: voor de aarde onder de vloer en naast de trappen. top: hoe hoog ze komen; op de plekken waar je
+// loopt blijft dat onder de knie. [plaat, x, y van de bovenkant, breedte, hoogte, gespiegeld]
+const VHV = { par: 0.22, stukken: [
+  ['voor_hoog', -2.15, 0.62, 3, 2.7], ['voor_trap_l', 2.2, 1.43, 6.4, 1.9], ['voor_laag', 7.55, 2.12, 3.4, 1.5], ['voor_manden', 12.3, 2.16, 2.8, 1.6, true],
+  ['voor_trap_r', 16.15, 1.43, 6.4, 1.9, true], ['voor_hoog', 20.4, 0.62, 3, 2.7, true]
+] };
+function vhVoorgrond(m, scale){
+  const cam = vhA(world, scale);
+  for (const [s, mid, y, b, h, f] of VHV.stukken){
+    const x = mid - b / 2 + (mid - cam) * VHV.par; if (x > m.r || x + b < m.l || y > m.onder) continue;
+    const im = vhIm('hof/' + s); if (!imgReady(im)) continue;
+    ctx.save(); ctx.translate(m.x(f ? x + b : x), m.y(y)); if (f) ctx.scale(-1, 1); ctx.drawImage(im, 0, 0, b * m.A, h * m.A); ctx.restore();
+  }
+}
 function vhVoorTeken(groundY, scale, cx){
   if (vhkNu() && vhImgs){ vhkVoor(groundY, scale, cx); return; }
   if (!vhAan() || !vhImgs || binnenNu() || (level.verfhof.wand && !level.verfhof.open)) return;
   const m = vhMaat(groundY, scale, cx);
   vhSfeerVoor(m);
-  for (const q of VERFHOF.stukken) if (q.l >= 20) vhPlaat(vhIm(q.s), m, q);
+  for (const q of VERFHOF.stukken) if (q.l >= 20){ if (q.t === 'doek') vhDoek(vhIm(q.s), m, q, 0.016, q.x * 3); else vhPlaat(vhIm(q.s), m, q); }
+  vhVoorgrond(m, scale);
   if (vhHint > 0.02 && running){                     // omlaag: hier kun je de trap in
     const kant = vhA(playerX()) < VERFHOF.breed / 2 ? 0 : 1, a = kant ? VERFHOF.breed - 1.15 : 1.15;
     const x = m.x(a), y = m.y(-0.17 + 0.025 * Math.sin(stadNu() * 4)), s = 0.085 * m.A;

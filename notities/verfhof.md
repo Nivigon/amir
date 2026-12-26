@@ -150,6 +150,17 @@ anders steekt de voorste voet erover. Bovenaan sluit hij aan op de straat, onder
 
 De tempeldeur, en in de kelder het valhek, de traliedeur en de zegelhoek (x 1,75). Wat ze opent en wat erachter zit is nog aan Tom.
 
+## De grond onder de vloer en de zwarte voorgrond
+
+Besluit van Tom (26-12-2026): "je ziet echt een bak bruin onder de vloer", en "als het zwart de voorgrond is moet het ook over de trap heen gaan".
+- **Aarde** (laag 10, `hof/aarde_links`, `aarde_rechts`, `aarde_onder`): een begraven poort met hek links, een oude voorraadkamer rechts,
+  funderingen onder de pilaren en verf die uit de putten sijpelt. Dieper zakt alles weg in het donker. De poort is alleen versiering.
+- **Voorgrond** (`VHV`, `vhVoorgrond`, na de trapwanden): zwarte silhouetten die `par` sneller schuiven dan de grond. Naast en voor de
+  trappen mogen ze hoog, waar je loopt blijven ze onder de looplijn of raken ze hooguit de voeten.
+- **Trapmuren**: naar de grond toe donkerder (in de plaat gebakken), links twee doeken (`t: 'doek'`), rechts een versleten zigzagband.
+- **De overkant** (`VHA`, open venster): een echte straat met stenen rand in plaats van een effen strook, en een pleinmuur achter de huizen.
+- Opnieuw maken: `bron/scripts/afwerking/afwerking.py` (alles uit bestaande art, geen Grok).
+
 ## Originelen van Grok
 
 De negen originelen staan in `bron/<stuk>_grok_<id>.jpg`. De platen zijn op 25-12-2026 uit schermopnames geknipt en misten daardoor
