@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 26-12-2026 | Mkuki en Bhubesi krimpen ineen als ze op de grond geraakt worden (de flinch). Het overeind komen is alleen beeld en breekt af bij elke toets | Tom wilde de flinch in het spel; het afbreken is een keuze van Claude, zodat de besturing even snel blijft | notities/flinch.md |
 | 26-12-2026 | De Play Points Shop is een vol scherm, hetzelfde vanuit de lobby en het hoofdmenu; een klik past alleen, kopen vraagt een bevestiging. Geen dagaanbiedingen of aftelklokken | Tom vroeg een betere shop en koos dit voorstel: je zag niet wat je kocht, en een klik kocht meteen | notities/play-points.md |
 | 26-12-2026 | Een gekozen outfit draag je ook in single player, in elk level en elke episode | Tom: de shop staat in het hoofdmenu voor wie alleen speelt, en juist die zag zijn outfit nergens | notities/play-points.md |
 | 26-12-2026 | De talents, de talent trees, Perks en de tribekeuze zijn weg, in het hele spel; de art blijft bewaard. Overal geldt wat in Survival en Co-op Survival al gold: wat je erbij krijgt koop je in de winkel | Tom: ik wil echt de talents verwijderen, wat we doen in Survival moet de standaard zijn | notities/tribes.md |

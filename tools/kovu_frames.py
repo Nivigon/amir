@@ -41,7 +41,7 @@ PLAAT = os.path.join(sv.ROOT, 'design', 'kovu', 'bron', 'kovu_kort2_plaat.png')
 SCHAAL = 0.2876            # plaatpx naar framepx (bij maat 1): de schacht 15 px met omlijning, reikwijdte zo'n 164 px
 GRIP = (180, 207)          # het midden van het bindsel op de (ongespiegelde) plaat: x, en y de as van de schacht
 VUIST = 11                 # straal waarin de hand terugkomt (framepx)
-GROND = {'staan': 381, 'springen': 381}   # in deze sets mag de kop niet onder zijn voeten hangen (staan: voeten op 379,
+GROND = {'staan': 381, 'springen': 381, 'flinch': 381}   # in deze sets mag de kop niet onder zijn voeten hangen (staan: voeten op 379,
                                           # springen: de staande en gehurkte poses, voeten tot 383)
 RAND = 0                   # vrije px tot de rand van het canvas
 GEWOON = os.path.join(sv.AMIR, 'stokken')
