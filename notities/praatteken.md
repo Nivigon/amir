@@ -10,6 +10,9 @@ ernaast, dan springt het open tot het wolkje "[E] Talk" (`praatEWolk`): een donk
 stijl van `kivWolk` (crème, bruine rand, Bree Serif 19 px), dat in `PRAAT.pop` (0,35 s) opspringt en net als `kivWolk`
 binnen beeld blijft. `praatSinds(id, aan)` houdt per spreker bij hoe lang hij al dichtbij is, voor dat opspringen.
 
+`praatEWolk` is een dunne laag om `knopWolk(x, y, t, delen)`: hetzelfde wolkje met elke rij woorden en toetsen, zoals
+`['Roll throw!', '[V]', 'then', '[F]']` (toetsnamen uit `MENTOR_TOETS`). The Blind Strike gebruikt het boven de oefenpop.
+
 Maten in `PRAAT`: `maat` (hoogte van het wolkje, 0,23 Amir), `boven` (het puntje van het staartje 0,06 Amir boven de
 kruin), `deins` en `wiebel` (de beweging). Het wolkje is getekend met twee `Path2D`-paden in een vak van 44 bij 50
 eenheden (`praatWolkPad`, `praatStreepPad`), geschaald op de lengte van Amir.

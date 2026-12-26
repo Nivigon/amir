@@ -5,6 +5,8 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 26-12-2026 | The Blind Strike: bij de bandiet voor de poort komt het wolkje met de knoppen pas na een mislukte poging of na 20 seconden | Tom: de eerste keer niet, zodat het een proef blijft; de 20 seconden is een keuze van Claude | notities/tutorial.md |
+| 26-12-2026 | The Blind Strike: tien seconden om te reageren en voor de combo (was 2,5 en 3), de perfecte worp is een optie (E gaat door), en de knoppen staan in een wolkje in de stijl van "[E] Talk" boven de oefenpop | Tom: je moet veel langer krijgen, en de perfecte worp mag je proberen maar hoeft niet. De proefbandiet ook 10 s blind: keuze van Claude, anders kwam de haast daar terug | notities/tutorial.md |
 | 26-12-2026 | Onder The Dye Court ligt een begraven oude stad die wegzakt in het donker, met een zwarte voorgrond die ook voor de trappen langs loopt | Tom: je ziet een bak bruin onder de vloer; het zwart moet over de trap heen | notities/verfhof.md |
 | 26-12-2026 | De vuurspuwer en de bandieten krimpen ook ineen als ze geraakt worden | Raken moet voelen als raken (Tom koos de clips); bij de bandiet alleen beeld, zodat het gevecht niet makkelijker wordt | `vaFlinchMag`, `BAN_FLINCH` |
 | 26-12-2026 | De designer kan bij een notitie een schermafdruk meesturen (Shift+T); de foto gaat naar een eigen map in de Drive van Tom, met de link en het plaatje in de Sheet | Tom vroeg het: zo is een bug te zien en door Claude in te lezen | notities/designer-notities.md |

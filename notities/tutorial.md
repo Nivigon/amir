@@ -295,28 +295,36 @@ kunt niet doodgaan (`onsterfelijk`). Kop in de HTML: `// ---- The Blind Strike (
   neer. Het stof van de blind sweep "verblindt" hem (sterretjes, `popStofWerp`), binnen `STOF.bereik` voor Amir.
 - **De eisen** `popStof` en `popRol` (een rol-worp raakt de pop); een gewone worp geeft `worpZeg` van het station.
 - **De rol-worp in drie stappen** (Toms wens: de timing goed uitleggen). Eerst alleen rollen (eis `rol`), dan de rol-worp op
-  de pop (`popRol`), dan twee perfecte (`popPerfect`, `eisN: 2`). Het level-veld `rolLes` (`ROL_LES`) zet daarvoor drie hulpjes
+  de pop (`popRol`), dan de perfecte worp (`popPerfect`), die mag maar niet hoeft. Het level-veld `rolLes` (`ROL_LES`) zet daarvoor drie hulpjes
   aan, alleen in dit level (de rol-worp overal anders laten voelen is een kitverbetering, regel 13b):
   een **timingbalk** boven Amir tijdens de rol (`rolLesTeken`: donker te vroeg tot `ROL_WORP.van`, geel goed, licht perfect,
   rood te laat vanaf `tak`, met een streep die meeloopt en een pijltje waar je F drukte); een **tikje** als F gaat tellen en
   een **tingel** als het perfecte venster opengaat (`rolLesStap`, `rolLesToon`, Web Audio); en een **grotere ster**
   (`ROL_LES.glans` maal de gewone, in `rolGlansTeken`). Elke druk krijgt antwoord: te vroeg of te laat zegt de gids meteen
-  (`rolLesDruk`, `vroegZeg`, `laatZeg`), rolde je voorbij de pop of de proefbandiet dan `langsZeg` of `langsProef` (`rolLesLos`; blind dwaalt de bandiet binnen `STOF.dwaalBreed` heen en weer, dus neem ruim afstand), een treffer die niet perfect was `goedZeg`, een perfecte met nog een te gaan `perfectZeg`.
+  (`rolLesDruk`, `vroegZeg`, `laatZeg`), rolde je voorbij de pop of de proefbandiet dan `langsZeg` of `langsProef` (`rolLesLos`; blind dwaalt de bandiet binnen `STOF.dwaalBreed` heen en weer, dus neem ruim afstand), een treffer die niet perfect was `goedZeg`.
+  **De perfecte worp is een optie** (Tom, 26-12-2026): het station-veld `over` (wat hij dan zegt) laat E doorgaan (`popOverE`,
+  in `eDruk`), zodra je de speer `POP_OEF.overNa` s vasthebt, zodat een dubbele E bij het oprapen niets overslaat. Een perfecte is genoeg.
   Het perfecte venster zelf is niet ruimer dan elders (3 frames, 90 ms): wie het hier leert, kan het overal. Wel telt in
   dit level het eerste stukje van de rol-worp vanaf Amir (`javVak`, zoals bij de tweede speer), want de speer komt ver voor
   zijn hand los en vloog anders door een bandiet vlak voor hem heen. Overal zo doen is een kitvoorstel (regel 13b).
-- **Reageren** (`reflex: {n, venster}`, `popReflex`): de gids telt af (3, 2, 1 in een ring boven de pop) en roept dan SAND!
-  of ROLL THROW!, uit een knikkerzak (`kivZak('popRoep')`, regel 16). Binnen `venster` s (2,5) de goede beweging op de pop;
-  `n` (3) keer goed is de eis `reflex`. De ring loopt leeg, fout of te laat zegt hij (`POP_OEF`). Voor elke roep is de
-  blind sweep weer klaar (`stofKoel = 0`), anders hing het aan de afkoeling van 8 s.
-- **De combo** (`combo: {n, venster}`, `popCombo`): verblind de pop, dan binnen `venster` s (3) de rol-worp; de ring
-  (NOW!) laat zien hoe lang hij nog blind is. Te laat is opnieuw verblinden. Twee stations: stil, en heen en weer.
-  Het oefenvenster is krapper dan het echte (de bandiet is 4 s blind, `STOF.duur`): wie het op de pop haalt, haalt het ook bij hem.
+- **Reageren** (`reflex: {n, venster}`, `popReflex`): de gids telt af (3, 2, 1 in een ring boven de pop) en roept dan Sand!
+  of Roll throw!, uit een knikkerzak (`kivZak('popRoep')`, regel 16). Binnen `venster` s (10, was 2,5: Tom wilde veel meer tijd) de goede beweging op de pop;
+  `n` (3) keer goed is de eis `reflex`. De ring loopt leeg met de seconden erin, fout of te laat zegt hij (`POP_OEF`). Voor elke roep is de
+  blind sweep weer klaar (`stofKoel = 0`), ook na mis zand, anders hing het aan de afkoeling van 8 s. Zand van te ver of de
+  verkeerde kant op: hij zegt het (`POP_OEF.ver`, `POP_OEF.omgekeerd`).
+- **De combo** (`combo: {n, venster}`, `popCombo`): verblind de pop, dan binnen `venster` s (10, was 3) de rol-worp; de ring
+  laat zien hoe lang hij nog blind is. Te laat is opnieuw verblinden. Twee stations: stil, en heen en weer.
+  De proefbandiet is hier net zo lang blind (`PROEF.blind`, 10 s); elders in het spel blijft het 4 s (`STOF.duur`).
+- **De knoppen boven de pop** (Tom, 26-12-2026): een wolkje in de stijl van "[E] Talk" met de combinatie, zoals
+  "Roll throw! [V] then [F]" (`POP_KNOP`, `popKnoppen`, getekend door `knopWolk`, zie `notities/praatteken.md`). Het staat er
+  bij elke oefening op de pop zodra de gids uitgepraat is en je de speer hebt, en bij het reageren pas als hij roept.
 - **De proefbandiet** (spawn `{k: 'bandiet', proef: true}`, met `tint` of `PROEF.tint`, een filter via de filterbak): hij slaapt
   (idle, naar je toe) tot de gids bij het station met `proef` uitgepraat is (`proefSlaapt`). Alleen een rol-worp terwijl hij
   blind is (`proefMag`: `worpTref`, `jav.rol`, `verblind`) doodt hem, in een keer; al het andere ketst af met een klang
   (`proefWeer`, geen lange dekking: anders werd de goede worp daarna ook afgeweerd), en de gids zegt wat er mis ging
   (`weerZeg.blind` of `weerZeg.rol`). Blind roept hij `nuZeg`, ziet hij weer dan `zietZeg`. Dood: de eis `proef`.
+  De eerste poging doe je zonder hulp; ziet hij weer zonder dat je hem raakte, of leeft hij na `PROEF.hulpNa` s (20) nog, dan
+  komt het wolkje met de knoppen ook boven zijn hoofd (`proefHulp`, `proefHulpTeken`; Tom, 26-12-2026).
 - **De toegangspoort** (level-veld `toegang: {x}`, `TOEGANG`): de linker zijpoort van de arena (`design/arena/poort_l_*5.webp`,
   de maten uit `ARN_META`), los op de savanne, x het midden van de opening. Dicht houdt hij Amir en de bandieten tegen;
   na de proef takelt het hek op (`takelen.mp3`), en onder de boog door is het level uit (`winLevel`, geen fakkels;
