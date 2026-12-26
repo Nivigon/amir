@@ -1311,7 +1311,7 @@ async function jeradiProef(R){
 // door het dorp (met haar plek gelijk bij allebei, en stil als je bij haar staat), E bij haar (praten, dan het aanbod), in
 // haar huis (de deur alleen als het rustig is, binnen staat ze, een vijand zet je weer buiten), en met de Water Court open
 // bij de poortwacht (gespiegeld naar hem toe) en bij Duka in de winkel; bij de gast het amulet (SHANI_AM) met het ritueel.
-// Met --kaart dye of raid: soms bij Duka in de winkel.
+// Op The Dye Yard: zie --dc (daar woont ze in The Dye Court).
 // node tools/mptest.js --shani --spelers 2 [--kaart dye] [--shots map]
 // --markt: de markt van The Raid (RM). Na de winkelronde geen fade: de bandieten trekken terug, het bord stuurt iedereen het
 // dorp in, Duka en Bibi Shani in hun hut, de wacht in rood, het kind rent; wie in het dorp is kan er niet meer uit tot

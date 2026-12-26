@@ -30,7 +30,7 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
   kijk(await p.evaluate(() => pvp.solo && jer.plek === 'dc' && jerGifHier()), 'solo: Jeradi staat in de kelder van The Dye Court');
   await schiet('binnen');
   await p.evaluate(() => { world = jer.x + 420; ph = vhkGrond(world); });   // de kelder in, nog niet bij hem
-  kijk(await p.waitForFunction(() => jer.set === 'fluister', null, { timeout: 20000 }).then(() => true, () => false), 'en fluistert');
+  await p.waitForTimeout(1500); kijk(await p.evaluate(() => jer.plek === 'dc' && Math.abs(jer.x - vhkX(VKELDER.volk.jeradi.x)) < 2), 'hij staat stil op zijn plek (geen klant om tegen te fluisteren)');
   await p.evaluate(() => { world = jer.x + 80; ph = binnenVloer(world, 0); onGround = true; jump = null; }); await p.waitForTimeout(400);
   await p.evaluate(() => eDruk());
   kijk(await p.waitForFunction(() => jerWaar.mijnUI && winkelUIAan, null, { timeout: 9000 }).then(() => true, () => false), 'E: zijn kistje');
