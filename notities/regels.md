@@ -178,12 +178,20 @@ er niets voor, stel er niets voor voor, test er niet op en zet het niet als open
 wijziging iets op de telefoon, dan is dat geen reden om het te laten. Pas als de opdrachtgever er zelf weer over begint,
 komt de telefoon terug.
 
-**18. Belangrijke Grok-beelden staan in de repo, en de opdrachtgever downloadt ze zelf.** Is een Grok-afbeelding
-goedgekeurd of de bron van een asset of personage, dan downloadt de opdrachtgever het origineel in volle kwaliteit (en soms
-de clip, als mp4) en komt het in de `bron/`-map naast dat asset of personage, met de Grok-ID in de bestandsnaam
-(`plaat_grok_<id>.jpg`, `clip_grok_<id>.mp4`). Zo hoeft niemand later in Grok te zoeken en heeft hij ze zelf ook.
-Stuur hem zodra een ontwerp goedgekeurd is de link naar de Grok-pagina (`https://grok.com/imagine/post/<id>`), geen
-directe link naar het plaatje; een uitsnede die je zelf uit de browser haalde mag er tot dan staan, het origineel gaat voor.
+**18. Goedgekeurde Grok-beelden staan in de repo, en sprites komen uit de originele bestanden.** Vaste werkwijze (Tom,
+26-12-2026, vervangt "de opdrachtgever downloadt ze zelf"):
+
+1. Is een beeld of clip goedgekeurd, dan haalt Claude de originele bestanden (`.mp4`, `.jpg`) op in Toms Chrome, samen in een
+   zip zonder compressie, naar zijn Downloads. Alleen wat gebruikt wordt en nieuw is sinds de vorige keer. Hoe:
+   projectdoc `claude/grok_ophalen_via_browser.md`.
+2. Tom zet de zip in de chat. Claude controleert of alle bestanden heel zijn.
+3. **Pas daarna worden de sprites geknipt, uit die originelen.** Schermafbeeldingen zijn alleen om te keuren en voor een
+   voorproef; knip er geen spelbeelden uit.
+4. De originelen komen in de `bron/`-map naast het asset, met de hele Grok-ID in de naam (`plaat_grok_<id>.jpg`,
+   `clip_grok_<id>_<wat>.mp4`), en in het licentielog (regel 21).
+
+Kan Claude niet bij Toms Chrome (zoals in Claude Code), vraag Tom dan om de originelen en geef de links naar de Grok-pagina's
+(`https://grok.com/imagine/post/<id>`), en knip niet alvast uit iets anders.
 
 **19. Een kwetsbaar moment van een vijand beweegt.** Op verzoek van de opdrachtgever (03-12-2026): een strafvenster,
 uitrustmoment, wankel, vastzittend wapen of ander open moment van een vijand is nooit een stilstaand beeld. Hij hijgt,

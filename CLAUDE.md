@@ -68,7 +68,8 @@ regel, lees dan die regel daar.
 15. **Online spelen is voorlopig voor laptops.** Geen eigen TURN-server bouwen of voorstellen.
 16. **Kansen gaan met een knikkerzak** (marble bag), nooit met `Math.random() < kans`.
 17. **De telefoon ligt stil** (sinds 28-11-2026): niets voor bouwen, voorstellen of testen.
-18. **Goedgekeurde Grok-beelden staan in `bron/`**, met de Grok-ID in de naam; Tom downloadt ze zelf, jij stuurt de link naar de Grok-pagina.
+18. **Goedgekeurde Grok-beelden staan in `bron/`**, met de Grok-ID in de naam. **Knip sprites uit de originele bestanden**, die Claude via
+    Toms Chrome als één zip ophaalt, nooit uit schermafbeeldingen.
     **Een Grok-ID schrijf je altijd voluit** (36 tekens, zoals `be79e5a0-4d81-4ddc-aacf-fee22078caa2`), in notities, README's,
     commits en de chat: met alleen de eerste 8 tekens vindt Grok de post niet terug. Een korte ID terugvinden: Geschiedenis in
     Grok Imagine doorzoeken op de eerste 8 tekens.
