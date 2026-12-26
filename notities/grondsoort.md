@@ -75,6 +75,11 @@ kleur, met zachte lagen (detail en laagcontrast x0,45, de keuze "1" van Tom). Al
 regenwoud, niet in de winter), dus ook een terras met `grond: true`, een zwever en een savanne-opstapje; `grondTegelVan('savanne')`
 geeft in zo'n level ook de klei.
 
+Waar: elk echt savannelevel, en King's Arena en The Gates (`startSandbox` zet `sbSavGrond` aan zodra `sbArena` aan is). De
+oudere testlevels en de kale sandbox houden de oude grond (besluit van 26-12-2026). In een stad met `stad.onder` (Ishmul, The
+Caravan, The Heist) tekent `sceneGrond` een savannestrook met `savGrond` nog een keer over de rand en de onderlaag van de straat
+heen (`grondStrokenTeken` met `alleen`), zodat de klei ook haar eigen rand en ondervloer heeft.
+
 Getekend met de functies van de regenwoud-onderlaag: `ondVan(eimg)` geeft `OND_RW` of `OND_SG`, en `rwOnderStukken`,
 `rwOnderTeken` en `straatOnderVul` krijgen die mee. Verschillen met het regenwoud (`SG`):
 
