@@ -1704,7 +1704,7 @@ async function dcProef(R){
     await G.page.evaluate(() => { dead = true; lives = 0; });   // de gast ligt dood: hij staat op bij de grens
     await H.page.evaluate(() => { Object.assign(pvp.regels.coop, { kivuli: 1, kivVaak: 1, kivDuka: 2 }); const C = pvp.coop; C.rij = []; C.fase = 'golf'; C.klok = 0; C.ronde = pvp.regels.coop.winkelNa; for (const q of MPC_LIJSTEN) mpcZet(q, []); });
     for (const r of R) meld(await tot(r.page, () => pvp.coop.wc && pvp.coop.wc.fase === 'open' && level.verfhof.open, null, 15000), r.wie + ': The Dye Court is open');
-    meld(await H.page.evaluate(() => document.getElementById('wcbord').textContent.toLowerCase().includes('dye court')), 'het bord: ' + await H.page.evaluate(() => document.getElementById('wcbord').textContent));
+    meld(await H.page.evaluate(() => document.getElementById('wcbord').textContent.toLowerCase().includes('dye yard')), 'het bord: ' + await H.page.evaluate(() => document.getElementById('wcbord').textContent));
     meld(await tot(G.page, () => !dead && !stadTrapFade && vhA(world) < -3 && vhA(world) > -8, null, 5000), 'de dode gast staat weer op (' + await G.page.evaluate(() => vhA(world).toFixed(2)) + ')');
     await zet(H, -4.6); await schiet(H, 'grens_open', 1500);
     await H.page.keyboard.down('ArrowRight');

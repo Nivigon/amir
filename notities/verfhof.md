@@ -5,6 +5,8 @@ Yard: een binnenplaats met verfputten onder straatniveau, een straat die er als 
 en een tempel. **Het normbeeld en wat er nog bij komt (de savanne, de kelder, aankoppelen aan The Dye Yard) staan in
 `notities/dye-court.md`**, met de maten en de vragen aan Tom.
 
+**Namen in het spel sinds 26-12-2026:** de map is Kofara, the Dye City; de hof is The Dye Yard. Hieronder staan nog de oude namen (The Dye Yard is de straat, The Dye Court de hof).
+
 ## Hoe de code werkt
 
 Alles staat onder de kop "de Verfhof" in `index.html`: de maten in `VERFHOF` (overgenomen uit `plaatsing.json`, dat bestand leest

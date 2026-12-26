@@ -2,7 +2,7 @@
 
 **Status: stap 1 tot en met 4 zijn gebouwd; stap 4 (The Dye Yard koppelen) gaat pas live na Toms akkoord op de beelden** (de hof met luifel, deuren, volk en achtergrond; links de straat van The Dye Yard tot in de savanne), zie `notities/verfhof.md`. Dit is
 alles wat daarna met Tom is ontworpen: de aansluiting op The Dye Yard, de nieuwe achtergrond, de luifel en de kelder.
-De naam in het spel wordt **The Dye Court** (Tom, 25-12-2026). In de code en de mappen blijft het `verfhof`.
+**Namen in het spel (Tom, 26-12-2026):** de map heet **Kofara, the Dye City**, de hof met de handelaren **The Dye Yard**. In deze notities heten ze nog zoals eerst: The Dye Yard is de straat (nu Kofara) en The Dye Court de hof (nu The Dye Yard). In de code en de mappen blijft het `verfhof`.
 
 ## De norm: zo moet het eruitzien
 
@@ -48,7 +48,7 @@ Zo werk je ermee:
 
 - De hof zit aan The Dye Yard vast **zoals de Water Court aan Ishmul**: achter de rechtergrens, en je ziet hem pas als die opengaat.
   The Dye Yard behoudt zijn eigen opbouw. Iets aan dat level zelf veranderen mag, maar dat is een keuze van Tom.
-- De stad is **middelgroot**: geen megastad als Ishmul, niet zo klein als het dorp van Ndarakwe. Ze krijgt nog een eigen naam.
+- De stad is **middelgroot**: geen megastad als Ishmul, niet zo klein als het dorp van Ndarakwe. Ze heet Kofara.
 - **Het paleis moet weg** uit de achtergrond, dat is van Ishmul. De achtergrond rustiger en diverser: niet een vlak bruin met steeds
   hetzelfde huis, wel luikjes, luifels en andere kozijnen die er al zijn.
 - **Links is natuur**: de rand van de stad waar je binnenkomt, zoals bij Ishmul, en daar komen de beesten vandaan. Geen stadshuizen daar.
@@ -145,9 +145,10 @@ Bij het inbouwen: `python3 tools/gen-klein.py` en `python3 tools/gen-offline-man
 - **Eigen muziek.** The Dye Court krijgt een eigen muziekje, met net zo'n eigen moment als de scène met het amulet bij Bibi Shani. Nu speelt er de
   muziek van de Water Court (`wcMuz`); die is dus tijdelijk en moet vervangen worden.
 - **Eigen stemmen voor de wachters.** De zinnen van nu noemen Ishmul of de Water Court, daarom zijn er hier een paar alleen tekst (`wcStem`).
-- **Een eigen wachter.** De wacht is nu die van Ishmul (`WACHT`). Deze stad krijgt een eigen wacht, uit te werken. Eerst kiest Tom uit drie kleuren:
-  1 indigo en oker, 2 terracotta en indigo, 3 linnen en kobalt (`design/stad/verfhof/proef/dye_court/wacht_kleuren.jpg`).
-- **De naam van de stad.** Drie voorstellen van Claude: Nilara, Marangi, Kofara. Tom kiest nog.
+- **Een eigen wachter.** De wacht is nu die van Ishmul (`WACHT`). Deze stad krijgt een eigen wacht, uit te werken. Eerst kiest Tom uit acht kleuren:
+  1 indigo en oker, 2 terracotta en indigo, 3 linnen en kobalt (`design/stad/verfhof/proef/dye_court/wacht_kleuren.jpg`),
+  4 nachtindigo en wit, 5 oker en indigo, 6 indigo en meekraprood, 7 lichtblauw en terracotta, 8 olijf en oker (`wacht_kleuren_2.jpg` ernaast).
+- **De naam van de stad** is gekozen: Kofara, naar Kofar Mata, de oude verfputten in Kano.
 
 ## Vragen aan Tom
 
