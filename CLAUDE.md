@@ -75,6 +75,8 @@ regel, lees dan die regel daar.
 19. **Een kwetsbaar moment van een vijand beweegt**, nooit een stilstaand beeld.
 20. **De documentatie houd je zelf bij, elke taak, zonder dat Tom erom vraagt** (zie "Bijhouden").
 21. **Wat je in ElevenLabs of Grok maakt, log je meteen** in `notities/licentielog.md` (bewijs van het betaalde account).
+22. **De vuurspuwer heeft een basis** (`VUUR_BASIS`): de kit van Co-op Survival, overal behalve in de testlevels. Een wijziging aan hem geldt overal,
+    tenzij Tom het over een testlevel heeft.
 
 ## Waar de rest staat
 

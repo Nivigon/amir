@@ -5,6 +5,8 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 26-12-2026 | De vuurspuwer uit Co-op Survival is de basis, overal behalve in de testlevels, en een wijziging geldt overal. De kalebas met 5 slokken en zijn upgrades gelden dus ook in de episodes, en in Campaign draagt hij je gekozen outfit. Vervangt "de oude slok met wachttijd in de episode" | Tom: hij was solo anders dan in Co-op | notities/regels.md, regel 22 |
+| 26-12-2026 | In een episode begint elk level met een volle kalebas, komen er geen fonteintjes uit de grond en werkt de Dew Gourd een keer per level | Keuze van Claude: niet elk level heeft een winkel, en je levens beginnen daar ook elk level vol | notities/vuurspuwer-kit.md |
 | 26-12-2026 | The Dye Court krijgt sfeerlicht: schaduw onder de brug, zonnebanen door de bogen, fakkels, damp en druipende doeken | Tom: ik wil een 9 voor een van de categorieen; voorstel gezien en akkoord | notities/verfhof.md |
 | 26-12-2026 | The Dye Court: de hof krijgt de gewone straatgrond in plaats van tegels, en de straat erboven is weer een echte brug: stenen rand met balkkoppen (brug 1) en een zware pilaar onder elke poot van de verftoren | Tom: de tegels zijn niet de grondstijl van het spel, en de toren leek op een hele dunne vloer te staan; hij koos voorstel A, met een paar vage verfvlekken rond de putten | notities/verfhof.md |
 | 26-12-2026 | Mkuki en Bhubesi krimpen ineen als ze op de grond geraakt worden (de flinch). Het overeind komen is alleen beeld en breekt af bij elke toets | Tom wilde de flinch in het spel; het afbreken is een keuze van Claude, zodat de besturing even snel blijft | notities/flinch.md |

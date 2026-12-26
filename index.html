@@ -30845,11 +30845,11 @@ function vsMuurStap(dt){
   }
 }
 // ---- de kalebas van Torch: slokken die op kunnen (KAL) ----
-// In Co-op Survival met een winkel (kalAan) zit er een aantal slokken in zijn kalebas (Tom, 25-12-2026). Een slok (C) geeft een vuurpunt en is dan op;
+// In Survival met een winkel en in elke episode (kalAan) zit er een aantal slokken in zijn kalebas (Tom, 25-12-2026). Een slok (C) geeft een vuurpunt en is dan op;
 // de wachttijd van 20 s (VS.punten.drinkKoel) geldt daar niet meer. Leeg: Duka vult hem bij (vuurdrank in MPC_WINKEL). Drie upgrades na elkaar: meer
 // slokken (kalgroot), een derde vuurpunt (kalpunt) en de Dew Gourd (dauw): een keer per ronde met zijn itemvakje, en een keer per tussenronde met C bij
-// water. Voor dat water komen er dan fonteintjes uit de grond (kalBron). Het hele team ziet ze (kb in de stand), drinken kan alleen wie zelf de Dew Gourd heeft. Overal elders (Mwenge, de sandbox,
-// het Duel, de episode) is er geen Duka om te vullen, en blijft het de oude slok met zijn wachttijd.
+// water. Voor dat water komen er dan fonteintjes uit de grond (kalBron). Het hele team ziet ze (kb in de stand), drinken kan alleen wie zelf de Dew Gourd heeft. In een episode begint elk level met
+// een volle kalebas (kalVol), komen er geen fonteintjes en telt een level als een ronde. In Mwenge en de sandbox blijft het de oude slok met zijn wachttijd.
 // Zie "De kalebas" in notities/vuurspuwer-kit.md. ALLE GETALLEN OM BIJ TE STELLEN STAAN HIER:
 const KAL = {
   buik: 171 / 143,                                  // zoveel breder is het plaatje vanaf Big belly (BREED in tools/kalebas_icoon.py)
@@ -30861,18 +30861,24 @@ const KAL = {
 };
 const kal = { n: KAL.slokken, d: -1, w: -1, vult: false, winkel: false, duka: false, hint: 0 };   // n: slokken; d en w: de ronde waarin de lucht en het water gebruikt zijn; vult: deze slok is er een uit het water
 let kalBron = [], kalBronK = '', kalEigen = [];                    // de fonteintjes van deze tussenronde: gewone wateren (waterenLijst), met klein en rijs (0 in de grond, 1 op)
-function kalAan(){ return !sandbox && mpCoopAan() && !pvp.coop.ep && mpVuur() && vsPunten() && pvp.regels && pvp.regels.coop && pvp.regels.coop.winkelNa > 0; }
+// in Survival met een winkel, en in elke episode, solo en samen (regel 22: een basis). Niet bij Reinier (reeks 'r'): dat is een Elite test
+function kalAan(){
+  if (sandbox || !mpCoopAan() || !mpVuur() || !vsPunten() || !pvp.regels) return false;
+  return pvp.coop.ep ? mpEpReeks(pvp.regels.kaart) !== 'r' : !!pvp.regels.coop && pvp.regels.coop.winkelNa > 0;
+}
+function kalPer(){ return pvp && pvp.coop && pvp.coop.ep ? 'level' : 'round'; }   // de Dew Gourd: een keer per ronde, in een episode een keer per level
 function kalKoop(k){ return kalAan() && !!pvp.coop.koop[k]; }
 // welke kalebas hij heeft: 0 de gewone, 1 Big belly, 2 Strong brew, 3 de Dew Gourd. Dezelfde kalebas, elke stap een andere kleur en luxer (tools/kalebas_icoon.py)
 function kalTrap(){ return kalKoop('dauw') ? 3 : kalKoop('kalpunt') ? 2 : kalKoop('kalgroot') ? 1 : 0; }
 function kalMax(){ return kalKoop('kalgroot') ? KAL.groot : KAL.slokken; }
 function kalReset(){ Object.assign(kal, { n: KAL.slokken, d: -1, w: -1, vult: false, winkel: false, duka: false, hint: 0 }); kalBron = []; kalBronK = ''; kalEigen = []; }
+function kalVol(){ if (kalAan()){ kal.n = kalMax(); vsLading = vsPunMax(); } }   // een level van een episode begint: vol, met wat je al kocht
 function kalErbij(n, tot){ kal.n = Math.max(kal.n, Math.min(tot, kal.n + n)); balkHud && balkHud(); }
 // de lucht (het itemvakje): waarom het nu niet kan, of null
 function kalDauwNiet(){
   if (!kalKoop('dauw')) return 'You no longer have it';
-  if (kal.d === pvp.coop.ronde) return 'The Dew Gourd is ready again next round';
-  if (shaniTussenRonde()) return 'Use it during a round. Between rounds, drink at water with C';
+  if (kal.d === pvp.coop.ronde) return 'The Dew Gourd is ready again next ' + kalPer();
+  if (!pvp.coop.ep && shaniTussenRonde()) return 'Use it during a round. Between rounds, drink at water with C';
   if (kal.n >= KAL.dauw.tot) return 'Dew only fills it up to ' + KAL.dauw.tot + ' sips';
   return null;
 }
@@ -30897,7 +30903,7 @@ function kalWaterBij(){ return kalWaterMag() ? kalWater().find(b => Math.abs(b.x
 // de fonteintjes: de plekken van de map (MPC_KAARTEN, dauw) het dichtst bij mij, een keer gekozen per tussenronde, op straat en op de markt apart.
 // kalEigen gaat mee in mijn stand (kb); ieder tekent de zijne en die van zijn teamgenoten, twee op dezelfde plek is er een
 function kalBronStap(dt){
-  const mag = kalWaterMag(), C = pvp.coop, k = C.ronde + (C.inWinkel ? 'm' : 's'), plek = mpcKaart().dauw || [];
+  const mag = kalWaterMag(), C = pvp.coop, k = C.ronde + (C.inWinkel ? 'm' : 's'), plek = C.ep ? [] : mpcKaart().dauw || [];   // de plekken horen bij een Survival-map
   if (!mag){ kalEigen = []; kalBronK = ''; }
   else if (kalBronK !== k){
     kalBronK = k; const vast = kalWater(true);
@@ -30947,7 +30953,7 @@ function vsDrinkStap(dt){
       vsSlokKlaar = false; const kb = kalAan(); kal.vult = kb && !!kalWaterBij();
       if (kal.vult){ vsDrinkT = 1e-6; vsSlokN = 0; }   // tussen de rondes bij water: de kalebas vullen (KAL)
       else if (vsPunten() && vsLading >= vsPunMax()) flashHint('Your fire is full');
-      else if (kb && kal.n < 1){ balkSchud('vuurslok'); if (kal.hint <= 0){ kal.hint = KAL.leegWacht; flashHint('Your calabash is empty. Duka refills it'); } }
+      else if (kb && kal.n < 1){ balkSchud('vuurslok'); if (kal.hint <= 0){ kal.hint = KAL.leegWacht; flashHint('Your calabash is empty. ' + (pvp.coop.ep ? 'You start every level with a full one' : 'Duka refills it')); } }
       else if (!kb && vsRitme() && vsDrinkKoel > 0){ balkSchud('vuurslok'); flashHint('You just drank: wait for the C slot to fill up'); }
       else if (vsLading >= 1 || vsRitme()){ vsDrinkT = 1e-6; vsSlokN = 0; } else vsLeeg();   // Mwenge 9: drinken staat los van het vuur, met zijn eigen afkoeling
     }
@@ -31277,7 +31283,7 @@ function vaBinnen(){                               // al zijn beelden binnen
   if (!va.klaar) va.klaar = [va.vel, va.zone, va.item].every(q => Object.values(q).every(imgReady));
   return va.klaar;
 }
-function vaOutfitNu(){                             // in Survival en Co-op de keuze uit de lobby, in de Mwenge-levels en de sandbox zijn eigen tenue
+function vaOutfitNu(){                             // in Survival, Co-op en Campaign je gekozen outfit, in de testlevels en de sandbox zijn eigen tenue
   const L = VUUR_OUTFIT.lijst;
   return mpVuur() && L.find(o => o.id === pvp.broek[pvp.mij]) || L[0];
 }
@@ -96164,7 +96170,7 @@ function kleiCoopStart(i, reeks){
           wapen: [wapen, null, null], naam: [null, null, null], titel: [null, null, null] };
   if (wapen === 'stok') stokLaad();
   if (vuur) vaLaad();
-  pvp.broek[0] = vuur ? MP_VUUR[0].id : mpBroekEigen(0, wapen);   // je eigen outfit en huidtint, uit de shop of de lobby
+  pvp.broek[0] = vuur ? mpBroekEigen(0) : mpBroekEigen(0, wapen);   // je eigen outfit en huidtint, uit de shop of de lobby
   pvp.huid[0] = huidEigen();
   mpSpelStart({ modus: 'ep', kaart: reeks + Math.max(0, Math.min(lijst.length - 1, i | 0)), duel: st.duel, coop: st.coop });
 }
@@ -109003,7 +109009,7 @@ function mpWapenZet(w){
 }
 // ---- de vuurspuwer (Mwenge 13) in Co-op en solo Survival ----
 // De derde keuze naast Spear en Sticks, bewaard als amir.mpvuur. Hij speelt op de stokken (pvp.wapen blijft 'stok'), met
-// pvp.vuur erbij: mpWapenLevel zet dan het veld vuur van Mwenge 13 in het level. Van de anderen staat het in pvp.vuurVan (vu in
+// pvp.vuur erbij: mpWapenLevel zet dan VUUR_BASIS in het level. Van de anderen staat het in pvp.vuurVan (vu in
 // het bericht 'wapen'). In het Duel val je terug op je gewone wapen. Een potje met een vuurspuwer in het team telt voor niemand
 // voor de highscores. Hoe zijn vuur bij de anderen komt: vsMee, vsTref en vsKoolVan. Zie notities/vuurspuwer.md.
 function mpVuur(){ return !!(pvp && pvp.vuur); }
@@ -109055,10 +109061,13 @@ function mpWapenToon(){
 }
 // speel ik met de stokken? (de keuze uit de lobby)
 function mpStokken(){ return !!(pvp && pvp.mij != null && pvp.wapen && pvp.wapen[pvp.mij] === 'stok'); }
+// DE BASIS VAN DE VUURSPUWER (regel 22): deze kit speelt Torch overal buiten de testlevels, in Survival, in elke episode, solo en samen.
+// Verandert zijn kit, dan hier (en in VS, KAL en MPC_WINKEL), en het geldt meteen overal. De testreeks Mwenge heeft zijn eigen velden (VUUR_1 tot VUUR_13)
+const VUUR_BASIS = { spoor: 'geen', rol: true, kit: 'ontwerp', fakkel: 'zwaar', doorrol: true, een: true, ritme: true, stoot: true, punten: true, bash: true, ademgloed: true };
 // het level van een potje: met de stokken als een level met stokken, zonder speer en zonder rug
 function mpWapenLevel(lv){
   if (mpStokken()){ lv.stokken = true; lv.geenSpeer = true; lv.rugMax = 0; lv.grondklap = true; }   // ook de grondklap (GK.koelCoop), in Co-op en in het Duel
-  if (mpVuur()){ lv.vuur = { ...VUUR_13.vuur }; lv.grondklap = false; }   // de vuurspuwer: F in de lucht is zijn terugsprong
+  if (mpVuur()){ lv.vuur = { ...VUUR_BASIS }; lv.grondklap = false; }   // de vuurspuwer: F in de lucht is zijn terugsprong
   return lv;
 }
 pvpEl('mpwpspeer').onclick = () => mpWapenZet('speer');
@@ -110198,7 +110207,7 @@ const MPC_WINKEL = [
   { k: 'kalpunt', cat: 'wapen', naam: 'Calabash: strong brew', prijs: 50, eis: 'vuurdrank', na: 'kalgroot', vuur: true, kal: true,
     uitleg: 'A third fire point, for the rest of the game' },
   { k: 'dauw', cat: 'wapen', naam: 'Calabash: Dew Gourd', prijs: 60, eis: 'vuurdrank', na: 'kalpunt', vuur: true, kal: true,
-    uitleg: 'Draws water from the air. Put it in a quick slot (1, 2 or 3): once a round it gives you ' + KAL.dauw.slot + ' sips. Between rounds small fountains rise nearby: press C at one for ' + KAL.dauw.water + ' sips. Dew never fills it past ' + KAL.dauw.tot + ', only Duka does' },
+    get uitleg(){ return 'Draws water from the air. Put it in a quick slot (1, 2 or 3): once a ' + kalPer() + ' it gives you ' + KAL.dauw.slot + ' sips. ' + (kalPer() === 'level' ? 'When it is quiet, press C at a fountain' : 'Between rounds small fountains rise nearby: press C at one') + ' for ' + KAL.dauw.water + ' sips. Dew never fills it past ' + KAL.dauw.tot + ', only Duka does'; } },
   // de schouderstoot van Torch (vuur: true: alleen voor de vuurspuwer te zien): de basis gratis, de drie upgrades samen in elke volgorde 40, 50 en 60 (VS.bash, vsBashUp)
   { k: 'stoot', cat: 'wapen',    naam: 'Shoulder slam',            prijs: 0, basis: true, vuur: true,
     uitleg: 'Part of your kit. Hold down and a direction, then attack: the first enemy flies back, up to 3 close behind him stagger back a little, and all are stunned for 2 s. It does no damage. Ready again after 8 s' },
@@ -113052,6 +113061,7 @@ function mpEpNaStart(){
   const C = pvp.coop, T = C.ep && C.ep.tas0; if (!T) return;
   if (T.isl){ islotTas = { ...T.isl }; islot = ISLOT_TOETS.map((_, i) => T.slot[i] || null); shaniImm = { ...T.imm }; islotLaad(); balkHud && balkHud(); shaniHud(); }
   hppotionCarry = T.kal; gifCarry = T.gif; zhCarry = T.zh || 0; if (zhCarry) zhLaad(); bnCarry = T.bn || 0; if (bnCarry) bnLaad();
+  kalVol(); if (!T.isl && kalKoop('dauw') && !islot.includes('dauw') && islotLeegVak() >= 0) islotZet('dauw', islotLeegVak());   // zonder marktplein gaan de vakjes niet mee, de Dew Gourd wel
   hppotionHud(); invHud();
   if (C.koop.slot && RUG_MAX > 0){ RUG_MAX++; if (!stokAan()) rugSperen.push({ blauw: false }); setSpearLabel(); }
 }

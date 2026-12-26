@@ -16,7 +16,7 @@ vuur is schaars, komt alleen uit zijn mond of van zijn fakkel, en het hoofdwerk 
 | **Tik** | raakt na 0,4 s, 0,75 schade, een vijand; hij blijft 1,35 s wankelen tot de klap er is |
 | **Klap** | raakt na 0,6 s tot 1,2 Amir (de tik 1,05), 1,75 schade en ver weg, hooguit twee anderen 0,5. Wie de tik kreeg gaat voor (`vsTikO`). Tussen tik en klap kun je omdraaien |
 | **Schouderstoot** | als in Mwenge 9 (omlaag, een kant op en F, 8 s), maar de voorste vliegt verder en wie erachter staat maar een klein stukje (`VS.punten.stoot`) |
-| **Vuurpunten** | 2. Een punt per 15 s vanzelf; een slok (C, 0,8 s) is een punt, daarna 20 s wachten. In Co-op Survival geen wachttijd, maar 5 slokken die op kunnen: zie "De kalebas". Raak slaan laadt niets op |
+| **Vuurpunten** | 2. Een punt per 15 s vanzelf; een slok (C, 0,8 s) is een punt, daarna 20 s wachten. In Survival en de episodes geen wachttijd, maar 5 slokken die op kunnen: zie "De kalebas". Raak slaan laadt niets op |
 | **Kleine spuw** | F 0,6 s vast: 1 punt, 1 schade, de voorste |
 | **Grote spuw** | F 1,2 s vast: 2 punten, 2 schade, iedereen in de straal |
 | **Backjump** | F in de lucht: 1 punt, 4,5 s brandende grond (half tempo, 0,25 schade per tik) |
@@ -369,9 +369,9 @@ Het winkelplaatje: `node tools/iluvatar_icoon.js`. Proef: `node tools/iluvatar_t
 
 ## De kalebas (KAL)
 
-In Co-op Survival met een winkel (`kalAan`) zitten er 5 slokken in de kalebas (`kal.n`). Een slok geeft een vuurpunt en is dan op; de wachttijd van 20 s (`VS.punten.drinkKoel`) geldt daar
-niet. Vanzelf komt er nog steeds een punt per 15 s bij. Het vakje C toont het aantal, leeg is hij grijs. Zonder Duka (Mwenge, de sandbox, het Duel, de Co-op episode, een potje met de winkel uit)
-blijft de oude slok met wachttijd. Een nieuw potje begint met een volle (`kalReset`); een gast die terugkomt houdt de zijne (`kalf` in `mpTerugBewaar`).
+In Survival met een winkel en in elke episode, solo en samen (`kalAan`, regel 22), zitten er 5 slokken in de kalebas (`kal.n`). Een slok geeft een vuurpunt en is dan op; de wachttijd van 20 s (`VS.punten.drinkKoel`) geldt daar
+niet. Vanzelf komt er nog steeds een punt per 15 s bij. Het vakje C toont het aantal, leeg is hij grijs. In de testlevels (Mwenge, Reinier), de sandbox en een potje Survival met de winkel uit
+blijft de oude slok met wachttijd. **In een episode** begint elk level met een volle kalebas (`kalVol` in `mpEpNaStart`), met de upgrades die je al had. Een level telt daar als een ronde voor de Dew Gourd (`kalPer`), er komen geen fonteintjes, en zonder marktplein staat hij in het volgende level vanzelf in een leeg vakje. Een nieuw potje begint met een volle (`kalReset`); een gast die terugkomt houdt de zijne (`kalf` in `mpTerugBewaar`).
 
 | in de winkel (`kal: true`, bordje Torch) | goud | wat |
 | --- | --- | --- |
