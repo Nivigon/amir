@@ -21,7 +21,7 @@ staan je outfit, tint en titel klaar; sluiten brengt je terug. Zolang de shop op
 - **In een lobby met anderen** staat onderin wie er klaar is, met je eigen Ready (gast) of Start (host): `ppBalkToon`. Begint het
   potje, dan sluit de shop vanzelf.
 - **Toetsen**: pijltjes lopen over de kaarten en passen meteen, Esc gaat een stap terug.
-- **Je pin** staat achter How to earn. Test: `node tools/ppshop_test.js` (`--deel shop` of `solo`).
+- **Je pin** staat achter How to earn. Test: `node tools/ppshop_test.js` (`--deel shop` of `solo`). Online: `node tools/mptest.js --shop --spelers 2`.
 
 **In single player** draag je de outfit die je koos ook (`outfitEigen`, `outfitEigenKl`, `broekNu`; The Clay City, The Ember Road en The
 Back Streets via `kleiCoopStart`), tot 26-12-2026 alleen je huidtint. De vuurspuwer houdt daar zijn eigen tenue, en een level met
@@ -59,10 +59,11 @@ Back Streets via `kleiCoopStart`), tot 26-12-2026 alleen je huidtint. De vuurspu
 - **Het cadeau van Tom** (op verzoek van de opdrachtgever, 06-12-2026): de eerste keer dat een tester de lobby van Co-op of
   Survival opent (niet het Duel), krijgt hij 50 punten (genoeg voor een outfit van 50) en de pop-up "Free points for you ...
   Kind regards, Tom" (`PP_CADEAU`, `ppCadeau`, `ppCadeauToon`). Zonder iets nieuws in het Apps Script: het spel koopt voor 1 punt
-  een verborgen naam `naam:~tomcadeau1` als merkje (`pp_koop`), zodat het bezit in de Sheet onthoudt dat deze naam het had, ook op
+  een verborgen titel `titel:~tomcadeau1` als merkje (`pp_koop`; tot 26-12-2026 was het `naam:~tomcadeau1`, maar namen
+  verkoopt het script niet meer, zodat een nieuwe tester niets kreeg; wie het oude merkje heeft krijgt het niet nog eens, `ppCadeauGehad`), zodat het bezit in de Sheet onthoudt dat deze naam het had, ook op
   een ander apparaat, en geeft daarna met `pp_geef` de 50 plus dat punt terug (wie 0 punten had krijgt eerst 1 om het merkje te
   kopen). Mislukt het geven na het merkje, dan onthoudt het apparaat het bedrag (`amir.ppcadeau.<naam>`) en probeert het de
-  volgende keer opnieuw. Namen met `~` staan niet in de Wardrobe (`ppBezitLijst`). Een volgend cadeau is een nieuw merkje.
+  volgende keer opnieuw. Titels en namen met `~` staan niet in de Wardrobe (`ppBezitLijst`). Een volgend cadeau is een nieuw merkje.
   De designer krijgt niets.
 
 Het wachtwoord van de designer gaat als hash mee (`TLOG.ww`); dat is een lichte drempel, geen beveiliging, net als het rolscherm.

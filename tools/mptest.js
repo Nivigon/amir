@@ -89,6 +89,8 @@
 //   node tools/mptest.js --multikill --spelers 2       de multikill telt per speler, en Amirs twee zinnen (amirZeg)
 //   node tools/mptest.js --tonproef --spelers 2        de gast breekt een ton: de stukken komen tot rust, het houtgeluid houdt op
 //   node tools/mptest.js --loskalebas --spelers 2      een kalebas uit een ton met een volle tas valt op de grond (LOS_KAL)
+//   node tools/mptest.js --flinch --stokken host --spelers 2   de flinch (FLINCH): de gast krimpt ineen als Mkuki, de host als
+//                                        Bhubesi, en de ander ziet het vanaf de eerste klap, met geladen plaatjes
 //   node tools/mptest.js --neer --stokken host --spelers 2   de val (NEER): de gast valt als Mkuki, de host als de stokken-Amir,
 //                                        de ander ziet dezelfde frames, en het hart en de veren brengen ze terug
 //   node tools/mptest.js --amuletdragen --stokken gast --spelers 2   het amulet om de hals (AMU): eerst stuurt niemand iets
@@ -108,6 +110,7 @@
 //                                        CPU-profiel met de functies die de meeste tijd kosten. Met --epkaart 0 of b3 een level
 //                                        van een Co-op episode in plaats van Survival (zonder de proef van --ep)
 //   node tools/mptest.js ... --hapert   een haperende lijn: frames van Amir hangen of mislukken de eerste keer
+//   node tools/mptest.js --shop --spelers 2   de Play Points Shop in de lobby: wie er klaar is, Ready en Start, en dicht bij de start
 //   (elk potje) meldt per venster en speler hoe vaak hij met een outfit toch in het oude tenue getekend werd (__tenue)
 //   node tools/mptest.js --huid ebony    iedereen met deze huidtint (HUID), als designer (dan heb je hem): met --profiel de lag
 //   node tools/mptest.js --hostfps 25,30 de host op 25 fps met tot 30 ms hik: de gast hoort nog vloeiend te zien
@@ -252,6 +255,28 @@ async function tot(page, f, arg, max = 30000){
 // de Co-op episode (--ep): de levels samen uitspelen. Een spawn die bij een gast komt, het eind dat op iedereen wacht,
 // een revive-ton bij de levende ergens midden in het level, door naar het volgende level met de score, game over en R
 // voor hetzelfde level, en het slot na het laatste level
+// --shop: de Play Points Shop in een echte lobby (ppBalkToon): beide shops open, passen blijft bij jezelf, een outfit aandoen komt aan,
+// Ready en Start vanuit de shop, en bij de start gaan beide shops dicht. node tools/mptest.js --shop --spelers 2 [--shots map]
+async function shopLobby(H, G){
+  let goed = true; const ok = (v, t) => { if (!v) goed = false; console.log((v ? 'OK   ' : 'FOUT ') + t); };
+  const balk = r => r.page.evaluate(() => document.querySelector('#ppwin .pplobby').textContent);
+  for (const r of [H, G]) await r.page.evaluate(() => { ppVraag = () => Promise.resolve(null); pp.fout = ''; pp.punten = 62; pp.bezit = ['mk3']; mpWapenZet('speer'); });
+  await H.page.evaluate(() => mpNaamZet('Zola')); await G.page.evaluate(() => mpNaamZet('Kofi'));
+  for (const r of [H, G]) await r.page.click('#ppknop');
+  ok(await tot(H.page, () => /Kofi.*Not ready/.test(document.querySelector('#ppwin .pplobby').textContent) && document.querySelector('[data-doe=start]').disabled, null, 5000), 'host: Kofi is niet klaar, Start kan nog niet (' + await balk(H) + ')');
+  ok(/Zola.*Host/.test(await balk(G)), 'gast: ziet de host (' + await balk(G) + ')');
+  await G.page.click('[data-kies=mk6]'); await wacht(500);
+  ok(await H.page.evaluate(() => pvp.broek[1] !== 'mk6'), 'passen ziet de ander niet');
+  await G.page.click('[data-kies=mk3]'); const doe = await G.page.$('[data-doe=zet]'); if (doe) await doe.click();
+  ok(await tot(H.page, () => pvp.broek[1] === 'mk3', null, 5000), 'Wear: de host krijgt de outfit van de gast');
+  await G.page.click('[data-doe=klaar]');
+  ok(await tot(H.page, () => /Kofi.*Ready/.test(document.querySelector('#ppwin .pplobby').textContent) && !/Not ready/.test(document.querySelector('#ppwin .pplobby').textContent) && !document.querySelector('[data-doe=start]').disabled, null, 5000), 'Ready in de shop van de gast: Start gaat aan bij de host (' + await balk(H) + ')');
+  if (shots){ fs.mkdirSync(shots, { recursive: true }); for (const r of [H, G]) await r.page.screenshot({ path: path.join(shots, 'shop_' + r.wie + '.png') }); }
+  await H.page.click('[data-doe=start]');
+  for (const r of [H, G]) ok(await tot(r.page, () => pvp && pvp.fase !== 'lobby' && !pp.open && !startEl.inert && !document.getElementById('ppwin').classList.contains('on'), null, 15000), r.wie + ': het potje begint en de shop is dicht');
+  for (const r of [H, G]){ const f = [...r.fouten].filter(x => !/TUNNEL|ERR_|Failed to load/.test(x)); ok(!f.length, r.wie + ': geen fouten ' + f.join(' | ')); }
+  return goed;
+}
 // Silver Pride (ZH): de gast valt, de host (met de stokken) legt het zilveren hart neer met G, de gast komt eruit: precies op
 // het hart, onkwetsbaar en zonder abilities. node tools/mptest.js --zilverhart --stokken host
 async function zhProef(R){
@@ -348,6 +373,30 @@ async function wondLogProef(R){
     const na = await telt(wie), naA = await telt(ander), d = k => na[k] - voor[k];
     meld(d('prooi') === 1 && d('wond') === 1 && d('prooiDubbel') === 1 && d('wondOpen') === 1, wie.wie + ': alle vier een keer in zijn log: ' + JSON.stringify(na));
     meld(JSON.stringify(naA) === JSON.stringify(voorA), ander.wie + ': bij hem telt er niets bij: ' + JSON.stringify(naA));
+  }
+}
+// --flinch: de flinch (FLINCH). Elk krijgt een keer een klap; de ander moet de frames zien langskomen, elk frame al geladen (anders is
+// hij even onzichtbaar), en daarna weer de gewone houding.
+async function flinchProef(R){
+  const [H, G] = R;
+  for (const r of R) await r.page.evaluate(() => { godMode = false; });
+  await H.page.evaluate(() => { world = -1500; ph = 0; facing = -1; });
+  await G.page.evaluate(() => { world = -1800; ph = 0; facing = 1; });
+  await wacht(2500);
+  for (const [wie, ander, map] of [[G, H, 'karakters/amir/flinch/'], [H, G, 'stokken/flinch/']]){
+    await ander.page.evaluate(() => {
+      window.FL = [];
+      const lus = () => { const p = pvpAnderen()[0], g = p != null && pvp.anders[p].g; if (g && typeof g.im === 'string') FL.push([g.im, !!pvpBeeld(g.im), flinchVan(g.im)]); if (window.FL) requestAnimationFrame(lus); };
+      lus();
+    });
+    await wie.page.evaluate(() => { invuln = 0; lives = 5; hurtPlayer(true); });
+    if (shots){ await wacht(330); fs.mkdirSync(shots, { recursive: true }); await ander.page.screenshot({ path: path.join(shots, 'flinch_van_' + wie.wie + '.png') }); }
+    await wacht(1500);
+    const l = await ander.page.evaluate(() => { const r = FL; window.FL = null; return r; }), fl = l.filter(a => a[2] >= 0), rij = [...new Set(fl.map(a => a[2]))];
+    meld(rij.length >= 5 && rij.every((f, i) => !i || f > rij[i - 1]), ander.wie + ' ziet ' + wie.wie + ' ineenkrimpen en overeind komen (' + rij + ')');
+    meld(fl.length && fl.every(a => a[0].includes(map)), ander.wie + ' ziet de juiste set (' + map + ')');
+    meld(fl.every(a => a[1]), ander.wie + ': elk frame was al geladen (' + fl.filter(a => !a[1]).length + ' van ' + fl.length + ' niet)');
+    meld(l.length && l[l.length - 1][2] < 0, ander.wie + ' ziet hem daarna weer gewoon staan');
   }
 }
 // --neer: de val (NEER). De gast (met de speer) gaat neer: hij speelt de val van Mkuki en blijft in de laatste pose liggen,
@@ -4007,6 +4056,7 @@ async function elk(H, G){
   }, soorten ? soorten.split(',') : null);
   await H.page.waitForTimeout(400);
   if (args.includes('--wijk')) await wijkLobby(H, G, opt('--zwaar', 'normal'), 'w' + (opt('--levels', '1-7').split('-')[0] - 1), lobby);
+  if (args.includes('--shop')){ const goed = await shopLobby(H, G); await browser.close(); srv.close(); process.exit(goed ? 0 : 1); }
   if (G2){
     lobby.push([await H.page.evaluate(() => pvp.spelers.join() === '0,1,2'), 'de host heeft drie spelers in de lobby']);
     const br = await Promise.all(ramen.map(r => r.page.evaluate(() => pvp.broek.slice(0, 3).join())));
@@ -4157,7 +4207,7 @@ async function elk(H, G){
       meld(!mis.length, r.wie + ': alle bordjes te klikken op ' + await r.page.evaluate(() => innerWidth + 'x' + innerHeight) + (mis.length ? ' (' + mis.slice(0, 4).join('; ') + ')' : ''));
     }
   }
-  if (stokken.length && !args.includes('--amuletdragen') && !args.includes('--neer') && !args.includes('--baaskist') && !args.includes('--kovuduka') && !args.includes('--kovuraak') && !args.includes('--slagvast')){   // --neer en --baaskist: niet de hele stokkenproef
+  if (stokken.length && !args.includes('--amuletdragen') && !args.includes('--neer') && !args.includes('--flinch') && !args.includes('--baaskist') && !args.includes('--kovuduka') && !args.includes('--kovuraak') && !args.includes('--slagvast')){   // --neer en --baaskist: niet de hele stokkenproef
     await wacht(1500);
     for (const r of ramen){
       const st = await r.page.evaluate(() => ({ aan: stokAan(), spear, rug: RUG_MAX,
@@ -4405,6 +4455,7 @@ async function elk(H, G){
   if (args.includes('--bennu')){ await bnProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--wondlog')){ await wondLogProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--amuletdragen')){ await amuletDraagProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
+  if (args.includes('--flinch')){ await flinchProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--neer')){ await neerProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--teamhud')){ await teamHudProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--slagvast')){ await slagVastProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }

@@ -25,6 +25,7 @@ const ONDERWERP = {
   wapen: [...['winkel', 'wacht', 'vecht,speer', 'torch', 'sandbox'].map(d => T('wapen ' + d, 'node tools/wapklaar_test.js --deel ' + d, { snel: d === 'sandbox' || d === 'torch' })), online('wapen', '--wapen --cb --spelers 2 --stokken gast'), online('wapen arena', '--arena --cb --spelers 2 --stokken gast'), online('wapen torch', '--wapen --cb --spelers 2 --vuur gast')],
   klei: [...[1, 2, 3, 4, 5, 6, 7].map(i => online('klei ' + i, '--klei --levels ' + i + '-' + i)), online('klei rejoin', '--klei --rejoin --levels 3-3'), online('klei door', '--klei --zwaar easy --levels 1-3')],
   revive: [online('silver pride', '--zilverhart --stokken host'), T('silver pride solo', 'node tools/zilverhart_test.js @shots', { snel: true }), city('winkel')],
+  flinch: [T('flinch', 'node tools/flinch_test.js @shots', { snel: true }), online('flinch', '--flinch --stokken host')],
   winkel: [T('winkel solo', 'node tools/winkel_solo_test.js', { snel: true }), city('winkel')],
   geluid: [T('volume', 'node tools/volume_test.js', { snel: true }), T('scenemuz', 'node tools/scenemuz_test.js'), T('wcmuz', 'node tools/wcmuz_test.js'), T('karavaan geluid', 'node tools/karavaan_geluid_test.js'), T('vuurgeluid', 'node tools/vuurgeluid_test.js')],
   verfhof: [T('verfhof', 'node tools/verfhof_test.js', { snel: true })],
@@ -32,7 +33,7 @@ const ONDERWERP = {
          ...[1, 2, 3, 4, 5, 6, 7].map(i => online('wijk ' + i, '--wijk --zwaar ' + ['easy', 'normal', 'nightmare'][i % 3] + ' --levels ' + i + '-' + i)), online('wijk val', '--wijk --deel val --levels 1-1'), online('wijk nightmare', '--wijk --deel val --zwaar nightmare --levels 2-2'), ...[2, 5, 7].map(i => online('wijk extra ' + i, '--wijk --deel extra --levels ' + i + '-' + i)), online('wijk rejoin', '--wijk --rejoin --levels 1-1')],
   gloed: [...['menu', 'levels:1-4', 'levels:5-7', 'levels:8-10', 'markt:speer', 'markt:stok', 'markt:vuur', 'mee'].map(d => T('gloed ' + d.replace(':', ' '), 'node tools/gloed_test.js ' + d, { snel: !d.startsWith('levels'), max: 12 })),
           ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(i => online('gloed ' + i, '--gloed --levels ' + i + '-' + i)), online('gloed markt', '--gloed --deel markt --levels 1-1'), online('gloed rejoin', '--gloed --rejoin --levels 4-4'), online('gloed vuur', '--gloed --deel markt --vuur gast --levels 1-1')],
-  shop: [...['shop', 'solo'].map(d => T('ppshop ' + d, 'node tools/ppshop_test.js --deel ' + d, { snel: d === 'shop' })), T('kleur speer', 'node tools/kleur_test.js --deel speer')],
+  shop: [...['shop', 'solo'].map(d => T('ppshop ' + d, 'node tools/ppshop_test.js --deel ' + d, { snel: d === 'shop' })), T('kleur speer', 'node tools/kleur_test.js --deel speer'), online('shop', '--shop')],
   maker: [T('maker', 'node tools/makertest.js', { snel: true })],
   rook: [1, 2, 3].map(i => T('rook ' + i, 'node tools/rooktest.js --deel ' + i + '/3', { max: 15 })),
 };
