@@ -27,7 +27,7 @@ const srv = http.createServer((q, r) => {
   await p.evaluate(() => { const h = document.getElementById('hint'); if (h) h.style.display = 'none'; });
   const paneel = aan => p.evaluate(aan => { const e = document.getElementById('sandbox'); if (e) e.style.visibility = aan ? '' : 'hidden'; }, aan);
   await p.evaluate(() => { document.querySelector('[data-wacht="wacht"]').click(); window._plof = 0; const o = banStemSpeel; banStemSpeel = (k, v) => { if (k === wachtPlof) window._plof++; return o(k, v); }; });
-  meld(await tot(() => Object.keys(WACHT.sets).every(k => wachtImgs[k] && wachtImgs[k].every(imgReady)), 60000), 'alle frames geladen');
+  meld(await tot(() => Object.keys(WACHT.sets).every(k => wachtImgsNu()[k] && wachtImgsNu()[k].every(imgReady)), 60000), 'alle frames geladen');
   await p.evaluate(() => { const q = level.stadswachten[0]; window._houd = setInterval(() => { world = q.x + 300; ph = terrainH(world); }, 20); });
   const st = () => p.evaluate(() => { const w = wachtLijst[0]; return w.anim + ':' + w.fr + (w.rechts ? ' R' : ''); });
   const a0 = await st(); await wacht(1200); const a1 = await st();
@@ -51,10 +51,10 @@ const srv = http.createServer((q, r) => {
   await p.evaluate(() => clearInterval(window._houd));
   // de Co-op op Ishmul: de Water Court open, de wacht op de grens en die bij de stadspoort
   await p.evaluate(() => { mpSoloOpen(); pvp.inst.modus = 'coop'; pvp.inst.kaart = 'ishmul'; mpStart(); });
-  await p.waitForFunction(() => running && !laadWacht && level && level.stadswachten && level.stadswachten.length === 2, null, { timeout: 180000 }).catch(() => {});
+  await p.waitForFunction(() => running && !laadWacht && level && level.stadswachten && level.stadswachten.length >= 2, null, { timeout: 180000 }).catch(() => {});
   await wacht(3000);
   await p.evaluate(() => { wcOpen(false); level.spawns = []; });
-  meld(await tot(() => Object.keys(WACHT.sets).every(k => wachtImgs[k] && wachtImgs[k].every(imgReady)), 60000), 'Co-op: frames geladen');
+  meld(await tot(() => Object.keys(WACHT.sets).every(k => wachtImgsNu()[k] && wachtImgsNu()[k].every(imgReady)), 60000), 'Co-op: frames geladen');
   for (const [rol, dx, n] of [['wc', -420, '6_coop_grens'], ['poort', -480, '7_coop_poort']]){
     await p.evaluate(({ rol, dx }) => { const q = level.stadswachten[wachtRol(rol)]; window._houd = setInterval(() => { world = q.x + dx; ph = terrainH(world); }, 20); }, { rol, dx });
     await wacht(1500); await foto(n);

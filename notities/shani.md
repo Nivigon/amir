@@ -1,7 +1,7 @@
 # Bibi Shani, de kruidenvrouw
 
 Status (20-12-2026): ingebouwd als MVP, met drie variaties (schenken, plank, boos naar het kind); de amuletclips staan klaar (onderaan) (zie "Zo is ze ingebouwd" onderaan): ze staat, loopt en praat in Co-op Ishmul (en de
-varianten met de Water Court), soms bij Duka op The Dye Yard, en op The Raid op de markt in het dorp (haar hut of een
+varianten met de Water Court), op The Dye Yard thuis in de verftoren van The Dye Court, en op The Raid op de markt in het dorp (haar hut of een
 wandeling, sinds 20-12-2026). Ze verkoopt nog niets. Hieronder eerst de
 frames, dan de wens van Tom, dan hoe het in de code zit. Ontwerp, quest en verkoop: de overdrachten in het
 claude.ai-project (`claude/kruidenvrouw_ontwerp.md`, `claude/shani_overdracht.md`).
@@ -52,7 +52,7 @@ Altijd via een knikkerzak (regel 16), per ronde of bezoek een plek:
   - is Kivuli er niet, dan kan ze ook bij Duka in de winkel staan.
 - **The Raid**: op de markt in het dorp (sinds 20-12-2026, zie "De markt van The Raid" in `notities/multiplayer.md`): elk
   bezoek, afwisselend in haar hut (de hoge koepelhut, E naar binnen) en wandelend door het dorp.
-- **The Dye Yard**: soms in de winkel bij Duka.
+- **The Dye Yard**: elk bezoek thuis, in de verftoren van The Dye Court (sinds 26-12-2026, `notities/verfhof.md`).
 
 Gedrag: als je haar aanspreekt (E) gaat ze van wat ze doet terug naar de rusthouding (nooit een sprong; lopen stopt
 eerst op een beeld met de voeten bij elkaar), draait zich naar de speler (spiegelen) en praat (`praat`); bij een
@@ -69,7 +69,7 @@ Code: het blok `SHANI` naast de stadswacht (`// ---- Bibi Shani, de kruidenvrouw
 bordje van de spelers en het wolkje `kivWolk`). Tom koos op 19-12-2026 (de vier vragen vooraf):
 
 - **Hoe vaak:** op Ishmul is ze er bij elk bezoek aan de Water Court, de plek uit een knikkerzak; in het deel waar
-  gevochten wordt nooit (Tom, later op 19-12-2026: "niet in het actieve deel"); op The Dye Yard en The Raid een op de drie
+  gevochten wordt nooit (Tom, later op 19-12-2026: "niet in het actieve deel"); op The Dye Yard is ze elk bezoek thuis (The Dye Court), op The Raid een op de drie
   winkelbezoeken, nooit samen met Kivuli.
 - **Binnenkant:** een kruidenkamer met bestaand decor (planken vol spullen met een seed, een raam, een paal; `WINKEL.planken`).
 - **Aanbod:** de eerste E praat (een groet met haar stem, of een zin van deze plek), de E daarna (binnen `SHANI.gesprekNa`
@@ -86,7 +86,7 @@ Waar ze is beslist de host (`shaniHostStap`), uit knikkerzakken (`SHANI.zak`, vi
 | --- | --- | --- |
 | op straat (de rondes en de pauzes) | geen | nergens: niet in het actieve deel |
 | de Water Court open (`wcNu`), per bezoek | `wc` | `huis`, `dorp` (over het hof), `poort` (links van de poortwacht, gespiegeld naar hem toe) of `duka`; is Kivuli er, dan de volgende knikker in plaats van `duka` (lukt dat niet, dan `poort`) |
-| de winkelkamer (The Dye Yard) | `winkel` | 1 op 3 `duka`, niet als Kivuli komt (`C.winkelKiv`) |
+| The Dye Court (The Dye Yard) | `dye` | elk bezoek `huis` |
 | de markt van The Raid open (`rmNu`), per bezoek | `rm` | `huis` (de hoge koepelhut) of `dorp`; daarna wisselt ze om de `RM.shaniWissel` s (`shaniRmWissel`) |
 | heeft iemand een vol, slapend amulet (`mpcWardVolTeam`), in de Water Court of op die markt | geen | altijd `huis`, zie "Het licht" in notities/amulet.md |
 
