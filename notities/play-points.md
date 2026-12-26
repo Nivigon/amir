@@ -4,6 +4,9 @@ Testers verdienen punten met spelen en geven ze uit aan cosmetica in de **Wardro
 solo). Het saldo staat in de Sheet "Amir testers log", tabblad **Play Points**, op de testernaam (`tlogWie`, kleine letters
 zonder spaties), zodat het op elk apparaat met die naam hetzelfde is. Gebouwd op verzoek van de opdrachtgever (04-12-2026).
 
+De winkel gaat ook open vanuit het hoofdmenu (`btnppmenu`, `ppMenuOpen`, 26-12-2026): dat is de solo-lobby met alleen Amir en het venster
+(`#start.ppmenu`), want de outfits pas je op hem. Sluiten brengt je terug naar het hoofdmenu.
+
 - **Basis**: Mkuki Outfit 1 en Homefinder (`PP.basis`). De andere outfits kosten punten (`PP.prijs`, dezelfde tabel als
   `PP_PRIJS` in het script: Outfit 2 en 3, Ice Warder, Moss Cleaver 50; Outfit 4, Firedancer 75; Outfit 5 en 6, Dawnbreaker,
   Show Stopper 100); de huidtinten 40). Iets zonder prijs is van iedereen. De pijltjes in de lobby slaan wat je niet hebt over (`mpBroekVrij`),

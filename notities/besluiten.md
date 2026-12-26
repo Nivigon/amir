@@ -5,6 +5,16 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 26-12-2026 | Na The Snake Pit komt The Back Streets: zeven straten in Ishmul, elke straat een nieuwe bandiet, geen elites; slangen, schorpioenen en hyena's blijven terugkomen | Tom: een tester was klaar met les 4 en wilde verder leren. Volgorde: bandiet, zweepman, chaser, schildbandiet, kruisboog, kooiman, finale | notities/achterbuurten.md |
+| 26-12-2026 | Het doel is klaar zijn voor Co-op Survival, maar dat zeggen we de speler niet; na de finale komt een kaart met uitleg en een knop erheen | Tom: voor de speler zijn het gewoon levels om zich comfortabeler te maken | notities/achterbuurten.md |
+| 26-12-2026 | Drie modi (Easy, Normal, Nightmare), bij elke start en herstart te wisselen; ze veranderen vijanden en hulp, niet de nieuwe bandiet of de les | Tom: makkelijk kunnen switchen | notities/achterbuurten.md |
+| 26-12-2026 | Vallen: Easy en Normal verder bij het laatste stuk, Nightmare de hele straat opnieuw | Tom: hangt van de modus af | notities/achterbuurten.md |
+| 26-12-2026 | Tijdens het laden van een straat staat de nieuwe bandiet erbij met wat hij doet; geen nieuwe stemmen of tekeningen | Tom | notities/achterbuurten.md |
+| 26-12-2026 | Per straat drie speerpunten en iets dat Amir houdt; Nightmare geeft per straat een eigen bonus en aan het eind een eigen titel | Tom: telkens "cool, en dat heb ik nu". De invulling is keuze van Claude | notities/achterbuurten.md |
+| 26-12-2026 | De winkels beginnen klein: straat 3 twee dingen, straat 5 alleen gif bij Jeradi met uitleg, straat 7 vijf | Tom: leren kopen is ook een les en sommige items verwarren | notities/achterbuurten.md |
+| 26-12-2026 | Mchanga legt bij de stadspoort kramen en luifels uit, straat 1 en 2 leren klimmen en de karavaan staat in straat 2 | Tom: beginners moeten leren hoe je omhoog komt | notities/achterbuurten.md |
+| 26-12-2026 | De Play Points Shop staat ook in het hoofdmenu | Tom: wie alleen speelt zag hem nooit | notities/achterbuurten.md |
+| 26-12-2026 | Claude bouwde alle zeven straten meteen, in plaats van eerst alleen straat 1 | Tom wilde een uitgewerkte reeks die hij de volgende ochtend kon proberen; vervangt "eerst level 1" | notities/achterbuurten.md |
 | 26-12-2026 | Het testlevel van de caracal is Stad 25: The Rooftop Hunter: eerst een kat aan de paal, dan de patrouille die hem loslaat, dan een losse kat op een galerij | Volgorde van Tom; naam en indeling keuze van Claude | notities/caracal.md |
 | 26-12-2026 | De caracal begint met 2 levens en 1 schade, is ook aan de ketting te raken, en een treffer op hem of op zijn wacht laat de wacht meteen los; gaat een van de twee dood, dan vecht de ander door. De wacht houdt hem 1,2 s vast | Keuze van Claude als begin, Tom stelt het af met Caracal: tune | notities/caracal.md |
 | 26-12-2026 | De caracal (Dakjager) met zijn stadswacht krijgt een testlevel; beelden, getallen en bouwinstructie staan klaar, Tom laat Claude Code het level bouwen. Daarna werken we hem verder uit | Tom: in de stad alleen mensen is saai | notities/caracal.md |
