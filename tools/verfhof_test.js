@@ -4,7 +4,7 @@
 // speer neer, en is hij weer op te pakken? Fouten in de console en 404's tellen mee. Zie notities/verfhof.md.
 //
 //   node tools/verfhof_test.js                alles (ruim een minuut)
-//   node tools/verfhof_test.js lopen          alleen het lopen, of: luifel, kamers, speer, foto
+//   node tools/verfhof_test.js lopen          alleen het lopen, of: links, luifel, kamers, speer, foto
 //   node tools/verfhof_test.js foto <map>     schermbeelden van 1920x1080 bij dag, avond en nacht in <map>
 const fs = require('fs'), path = require('path'), http = require('http'), { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..'), deel = process.argv[2] || 'alles', map = process.argv[3] || '.';
@@ -59,7 +59,7 @@ async function lopen(){
   await g.zet(2.8, 'trap'); await gang('kruipen op de trap', async () => { await K.down('ArrowDown'); await K.down('ArrowRight'); }, () => vhA(world) > 3.6);
   await g.zet(2.4, 'trap', 1); await gang('rollen, trap af', async () => { await K.press('v', { delay: 40 }); await p.waitForTimeout(1000); });
   await g.zet(3.4, 'trap', 1); await gang('steken op de trap', async () => { for (let i = 0; i < 3; i++){ await K.press('f', { delay: 40 }); await p.waitForTimeout(280); } });
-  await g.zet(0, 'brug'); await gang('de linkerrand', () => K.down('ArrowLeft'), () => vhA(world) < -3.5, 'straat');
+  await g.zet(0, 'brug'); await gang('links de hof uit, de straat van The Dye Yard in', () => K.down('ArrowLeft'), () => vhA(world) < -4.6, 'straat');
   await g.zet(20, 'brug'); await gang('de rechterrand, voorbij de stadspoort', () => K.down('ArrowRight'), () => vhA(world) > 22.9, 'straat');
   await p.waitForTimeout(1500); const f0 = await p.evaluate(() => filterTraagTot); await p.waitForTimeout(2000);
   zeg(await p.evaluate(() => filterTraagTot) === f0, 'geen dure filters (slow in F9)');
@@ -74,12 +74,14 @@ async function luifel(){
   const op = f => p.waitForFunction(f, null, { timeout: 4000, polling: 16 }).then(() => true, () => false);
   for (const traag of [0, 50]) for (const kant of traag ? ['kistje'] : ['kistje', 'blijven', 'gewoon']){
     await p.evaluate(ms => { if (ms && !window.rem){ window.rem = 1; const f = () => { const t = performance.now(); while (performance.now() - t < ms); requestAnimationFrame(f); }; f(); } }, traag);
-    let kist = true, luif = true;
-    if (kant === 'kistje'){
+    let kist = true, luif = true, poging = 0;
+    if (kant === 'kistje') do {                      // met beelden van 50 ms komt een toets soms een beeld te laat: dan nog eens, zoals een speler
       await g.zet(8.3, 'hof', 1); await p.waitForTimeout(300);
       await K.down('ArrowRight'); await p.waitForTimeout(90); await K.press('ArrowUp', { delay: 60 });
       await op(() => vhA(world) > 9.05); await K.up('ArrowRight');
       kist = await op(() => onGround && ph > vhHofH() + 20 && ph < vhHofH() + 200); await p.waitForTimeout(250);
+    } while (!kist && traag && ++poging < 3);
+    if (kant === 'kistje'){
       await K.press('ArrowUp', { delay: 60 }); await K.down('ArrowRight'); await op(() => vhA(world) > 10.5); await K.up('ArrowRight');
     } else { await p.evaluate(() => { world = vhX(10.8); vhNeer = false; ph = -40; camDiep = ph; onGround = false; jump = { phase: 'air', t: 0 }; pvh = -200; }); if (kant === 'gewoon') await p.evaluate(() => { ph = vhLuifelPlat(nowScale()).topH + 6; pvh = -30; }); }
     luif = await op(() => stadDoekDip.vh && stadNu() - stadDoekDip.vh.t < 0.5);
@@ -87,7 +89,7 @@ async function luifel(){
     await p.waitForTimeout(500);
     await K.press('ArrowUp', { delay: 60 });
     const boven = await op(() => onGround && Math.abs(ph) < 2);
-    zeg(kist && luif && rust && boven, 'luifel, ' + kant + (traag ? ' (traag)' : ''), { kist, luif, rust, boven, ...await p.evaluate(() => ({ a: +vhA(world).toFixed(2), ph: Math.round(ph) })) });
+    zeg(kist && luif && rust && boven, 'luifel, ' + kant + (traag ? ' (traag)' : ''), { kist, luif, rust, boven, ...(poging ? { poging: poging + 1 } : {}), ...await p.evaluate(() => ({ a: +vhA(world).toFixed(2), ph: Math.round(ph) })) });
     await K.up('ArrowRight');
   }
   await g.stop();
@@ -113,16 +115,46 @@ async function kamers(){
   zeg(v1.every((q, i) => q && v0[i] && Math.abs(q.a - v0[i].a) > 0.1 && Math.abs(q.h - (i === 1 ? HOF : 0)) < 3), 'het volk loopt rond, elk op zijn eigen vloer', v1.map(q => q && [+q.a.toFixed(1), Math.round(q.h)]));
   await g.stop();
 }
+// links van de hof: de kopie van de straat van The Dye Yard, tot de rots in de savanne
+async function links(){
+  const g = await start(800, 450), { p, K } = g, op = (f, a, t = 6000) => p.waitForFunction(f, a, { timeout: t, polling: 30 }).then(() => true, () => false);
+  const nu = () => p.evaluate(() => ({ a: +vhA(world).toFixed(2), ph: Math.round(ph) })), los = async () => { for (const k of ['ArrowLeft', 'ArrowRight', 'ArrowDown', 'Shift']) await K.up(k); };
+  await p.evaluate(() => { window.L = []; const f = () => { L.push([vhA(world), ph, camY]); requestAnimationFrame(f); }; f(); });
+  await g.zet(0.5, 'brug', -1); await K.down('Shift'); await K.down('ArrowLeft'); await op(() => vhA(world) < -21.1, null, 20000); await p.waitForTimeout(900); await los();
+  const r0 = await p.evaluate(() => ({ a: +vhA(world).toFixed(2), ph: Math.round(ph), hoog: Math.max(...L.map(q => Math.abs(q[1]))), cam: Math.max(...L.slice(1).map((q, i) => Math.abs(q[2] - L[i][2]))) }));
+  zeg(r0.a < -20.9 && r0.a > -21.4 && r0.hoog < 2 && r0.cam < 20, 'rennend tot aan de rots, op straat', r0);
+  // de galerij: boven staan, van huis naar huis lopen, en de trap naar het dak
+  const G = await p.evaluate(() => level.stad.gevels.map(q => { const m = stadGevelMaat(q, nowScale()); return [+vhA(m.left).toFixed(2), +vhA(m.right).toFixed(2)]; }));
+  await p.evaluate(a => { world = vhX(a); ph = 470; onGround = false; jump = { phase: 'air', t: 0 }; pvh = 0; vhVg = null; }, G[2][0] + 1);
+  zeg(await op(() => onGround && Math.abs(ph - 401) < 12), 'landen op de galerij', await nu());
+  await K.down('ArrowRight'); const over = await op(a => vhA(world) > a, G[0][1] - 0.7, 9000); await los(); const r1 = await nu(); zeg(over && Math.abs(r1.ph - 401) < 12, 'over de galerij langs de drie huizen', r1);
+  await p.waitForTimeout(400);
+  const T = await p.evaluate(() => level.stad.trappen.map(t => { const m = stadTrapMaat(t, nowScale()); return { voet: +vhA(m.voetX).toFixed(2), ht: Math.round(m.ht) }; }));
+  for (const i of [0, 1]){                           // met E de trap op, en boven weer naar beneden
+    await p.evaluate(a => { world = vhX(a); ph = 401; onGround = true; pvh = 0; jump = null; }, T[i].voet); await p.waitForTimeout(400);
+    await K.press('e', { delay: 60 }); const dak = await op(h => onGround && Math.abs(ph - h) < 12, T[i].ht, 5000); await op(() => !stadTrapFade); await p.waitForTimeout(150); const r = await nu();
+    await K.press('e', { delay: 60 }); const neer = await op(() => onGround && Math.abs(ph - 401) < 12, null, 5000); await p.waitForTimeout(500);
+    zeg(dak && neer, 'de trap naar het dak en terug, huis ' + [0, 2][i], { ...r, trap: T[i] });
+  }
+  // de kooien en een kraam: erop springen en blijven staan
+  for (const [naam, a] of [['de lage kooi', -4.2], ['de hoge kooi', -3.4], ['een kraam', G[0][0] + 1.05]]){
+    await p.evaluate(a => { world = vhX(a); ph = 330; vhNeer = false; onGround = false; jump = { phase: 'air', t: 0 }; pvh = 0; vhVg = null; }, a);
+    const er = await op(() => onGround && ph > 40); await p.waitForTimeout(700); const r = await nu(); zeg(er && r.ph > 40 && Math.abs(r.a - a) < 0.2, 'staan op ' + naam, r);
+  }
+  await g.zet(-12, 'brug'); await p.waitForTimeout(1200);
+  const f0 = await p.evaluate(() => filterTraagTot); await p.waitForTimeout(2000); zeg(await p.evaluate(() => filterTraagTot) === f0, 'links geen dure filters (slow in F9)');
+  await g.stop();
+}
 async function speer(){
   const g = await start(1000, 562), { p, K } = g;
-  for (const [a, op, f] of [[3.9, 'trap', -1], [1.7, 'trap', 1], [9, 'brug', 1], [17.5, 'brug', 1], [6, 'hof', 1], [14.6, 'trap', 1]]){
+  for (const [a, op, f] of [[3.9, 'trap', -1], [1.7, 'trap', 1], [9, 'brug', 1], [17.5, 'brug', 1], [6, 'hof', 1], [14.6, 'trap', 1], [-19, 'brug', -1], [-8, 'brug', 1]]){
     await p.evaluate(() => { jav = null; jav2 = null; javLost = 0; spear = true; spearFound = true; spearX = null; spearH = null; rugSperen.length = 0; });
     await g.zet(a, op, f); await p.waitForTimeout(300);
     await K.down('f'); await p.waitForTimeout(900); await K.up('f');
     await p.waitForFunction(() => jav && !['vlucht', 'val'].includes(jav.state), null, { timeout: 6000 }).catch(() => {}); await p.waitForTimeout(400);
     const r = await p.evaluate(() => jav ? { stand: jav.state, x: +vhA(jav.x).toFixed(2), h: Math.round(jav.h) } : null);
     if (!r){ zeg(false, 'worp vanaf ' + a + ' ' + op); continue; }
-    await g.zet(Math.max(-3.4, Math.min(22.9, r.x - f * 0.8)), r.h > -80 ? 'brug' : 'trap'); await K.down(f > 0 ? 'ArrowRight' : 'ArrowLeft');
+    await g.zet(Math.max(-21, Math.min(22.9, r.x - f * 0.8)), r.h > -80 ? 'brug' : 'trap'); await K.down(f > 0 ? 'ArrowRight' : 'ArrowLeft');
     await p.waitForFunction(([d, f]) => (vhA(world) - d) * f > -0.12, [r.x, f], { timeout: 4000 }).catch(() => {});
     await K.up('ArrowRight'); await K.up('ArrowLeft'); await p.waitForTimeout(200); await K.press('e', { delay: 50 }); await p.waitForTimeout(500);
     zeg(await p.evaluate(() => spear), 'worp vanaf ' + a + ' ' + op + ': op te halen', r);
@@ -138,6 +170,6 @@ async function foto(){
   await g.stop();
 }
 (async () => {
-  await Promise.all([deel === 'alles' || deel === 'lopen' ? lopen() : 0, deel === 'alles' || deel === 'luifel' ? luifel() : 0, deel === 'alles' || deel === 'kamers' ? kamers() : 0, deel === 'alles' || deel === 'speer' ? speer() : 0, deel === 'foto' ? foto() : 0]);
+  await Promise.all([deel === 'alles' || deel === 'lopen' ? lopen() : 0, deel === 'alles' || deel === 'links' ? links() : 0, deel === 'alles' || deel === 'luifel' ? luifel() : 0, deel === 'alles' || deel === 'kamers' ? kamers() : 0, deel === 'alles' || deel === 'speer' ? speer() : 0, deel === 'foto' ? foto() : 0]);
   console.log(mis ? mis + ' fout' : 'alles in orde'); process.exit(mis ? 1 : 0);
 })();

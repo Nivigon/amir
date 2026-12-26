@@ -165,7 +165,7 @@ Daarna de drukte (`KOOI_DRUKTE`): met drie bandieten om Amir wacht hij op afstan
 
 ## The Dye Court: tools/verfhof_test.js
 
-`node tools/verfhof_test.js` (ruim een minuut; `lopen`, `luifel`, `kamers` of `speer` voor een deel): loopt Stad 24 af en meet elk beeld of Amir op de looplijn
+`node tools/verfhof_test.js` (ruim een minuut; `lopen`, `links`, `luifel`, `kamers` of `speer` voor een deel): loopt Stad 24 af en meet elk beeld of Amir op de looplijn
 staat (geen zweven, geen schok), springt van het kistje via de luifel naar de straat (ook op een traag toestel), gaat bij Duka en Bibi Shani naar binnen, kijkt of het volk
 rondloopt, en gooit de speer vanaf de trap, de brug en de hof en haalt hem weer op. Met `foto <map>` maakt hij
 schermbeelden van 1920x1080 bij dag, avond en nacht.

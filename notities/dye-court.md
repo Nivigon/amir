@@ -1,6 +1,6 @@
 # The Dye Court: het normbeeld en wat er nog bij komt (26-12-2026)
 
-**Status: stap 1 is gebouwd** (de hof zoals op de norm, met luifel, deuren, volk en achtergrond), zie `notities/verfhof.md`. Dit is
+**Status: stap 1 en 2 zijn gebouwd** (de hof met luifel, deuren, volk en achtergrond; links de straat van The Dye Yard tot in de savanne), zie `notities/verfhof.md`. Dit is
 alles wat daarna met Tom is ontworpen: de aansluiting op The Dye Yard, de nieuwe achtergrond, de luifel en de kelder.
 De naam in het spel wordt **The Dye Court** (Tom, 25-12-2026). In de code en de mappen blijft het `verfhof`.
 
