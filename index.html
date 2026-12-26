@@ -29331,6 +29331,7 @@ const VS = {
   // (raak bij 0,34 in de beelden; gaat voor traag). haal: het zachte geluid van de uithaal, meteen bij het indrukken. erbij: wat de slagen na de rol door vuur extra doen; open: zo lang wacht de tweede dan, adem: het inademen dan
   // hap: na zoveel seconden in het vuur brandt er een stuk uit een schild, een keer per vuur; wil: zo lang na de rol telt een F uit de rol nog
   // rest: de stoot duwt wie achter de voorste staat maar zoveel daarvan; brandt: na de rol zoveel tikken vuur op wie de stoot raakt
+  rolKnop: 0.8,                                    // V tijdens een slag: zoveel seconden blijft de rol staan (vsRolOnthoud)
   stuiter: 50,                                     // zoveel ms na het loslaten telt F nog niet opnieuw: de toets stuitert na (vsStuitert)
   punten: { max: 2, per: 15, slok: 1, drinkKoel: 20, groot: 1.2, sprong: 1, hap: 1, wil: 0.5, rolWil: 0.5,   // rolWil: vanaf dit deel van de rol telt F voor erna
            
@@ -29463,7 +29464,7 @@ function vsRolVer(kant){
 function vsReset(){
   vsStoot = null; vsStootKoel = 0; vsStootN = VS.schouders.charges; vsHard = 0; vsHardRing = null; vsBowls.length = 0; for (const q of vsStuns) q.o.stokStun = 0; vsStuns.length = 0; vsLaaien.length = 0;
   vsLading = vsPunten() ? vsPunMax() : 1; vsExtra = vsEmp = vsWil = vsWilT = 0; vsVaart = 0; vsVaartTik = vsVaartCombo = false; vsVol = false; vsTikT = vsDrinkKoel = 0; vsMond = VS.mond; vsLaad = vsBlast = vsTerug = vsKlap = vsFontein = vsRegen = null; vsKool.length = 0; vsDrinkT = vsStilT = vsEmberKoel = vsLeegT = 0;
-  vsVuur.length = vsEmbers.length = vsMuren.length = vsBrandt.length = vsRook.length = vsPlassen.length = vsSporen.length = vfStralen.length = vlPloffen.length = 0; vlVers(); vsGloed = vsGloedWil = vsSpoorKoel = vsVulT = 0; vsRolWil = false;
+  vsVuur.length = vsEmbers.length = vsMuren.length = vsBrandt.length = vsRook.length = vsPlassen.length = vsSporen.length = vfStralen.length = vlPloffen.length = 0; vlVers(); vsGloed = vsGloedWil = vsSpoorKoel = vsVulT = vsRolKnop = 0; vsRolWil = false;
 }
 function vsVrij(){ return running && !dead && hurt <= 0 && !schijnLigt() && !amirVast() && !rol && !vsVast() && !fell; }
 // Mwenge 8: een vuurlading in plaats van slokken
@@ -29570,6 +29571,21 @@ function vsPuntBlast(L){
 // F die in de rol is ingedrukt: staat hij weer, dan stoot hij (omlaag en een kant op), ademt hij in (F nog vast) of slaat hij (F alweer los)
 // de eerste helft van een gewone rol: F telt daar niet. Door eigen vuur telt de hele rol
 function vsRolVroeg(){ return !!rol && !rol.ver && vsGloed <= 0 && rol.t < rolDuur() * VS.punten.rolWil; }
+// V tijdens een slag: de rol staat klaar. Hij rolt zodra de slag geraakt heeft (vsRolWacht), naar de kant die hij dan op wil, en gaat voor een slag die klaarstond.
+// Zonder dit ging zo'n druk verloren en kwam de tweede slag er toch (Tom, 24-12-2026). Komt de rol toch niet op tijd vrij (afkoeling, diep water), dan onthoudt hij niets
+let vsRolKnop = 0;                                 // zoveel seconden staat de rol nog klaar
+function vsRolOnthoud(){
+  if (!ROL.aan || !vsAan() || !vsKlap || vsKlap.t >= vsKlap.K.uit || rol || dead || hurt > 0 || !onGround || jump) return;
+  if (rolKoel >= VS.rolKnop || amirVast() || waterDepthAt(world, ph) > 0.3) return;
+  vsRolKnop = VS.rolKnop;
+}
+function vsRolKnopStap(dt){
+  if (vsRolKnop <= 0) return;
+  vsRolKnop -= dt;
+  if (!vsAan() || rol || dead || hurt > 0 || !onGround || jump) vsRolKnop = 0;
+  if (vsRolKnop <= 0 || vsRolWacht()) return;
+  rolStart(); if (rol){ vsRolKnop = 0; if (vsKlap) vsKlap.weer = false; }
+}
 // de rol breekt het naslepen van een slag af, met de slag die klaarstond; alleen een versterkte klap (vsEmp) staat na de rol nog open
 function vsRolBreek(){
   if (!vsPunten() || !vsKlap) return;
@@ -30517,7 +30533,8 @@ function vsKlapStap(dt){
     }
   }
   if (b.t >= K.eind){
-    const weer = b.weer; vsKlap = null; if (vsPunten()) vsVaartEind(b);
+    const weer = b.weer && vsRolKnop <= 0; vsKlap = null;   // de rol die klaarstaat gaat voor de volgende slag
+    if (vsPunten()) vsVaartEind(b);
     if (vsRitme()){ if (b.slag === 1) vsTikT = vsKlok + (vsEmp > 0 ? VS.punten.erbij.open : VS.ritme.open); if (weer) vsKlapStart('zwaar', b.wil); return; }
     if (b.slag === 1 && vuurAan()) vaNaRen = vsKlok + va.data.sets.slag1.eind - va.data.sets.slag1.los;
     if (weer && vsFakkel() === 'zwaar') vsKlapStart(vsGloed > 0 ? 'sterk' : 'zwaar', b.wil); if (weer) vsGloed = 0;
@@ -30865,6 +30882,7 @@ function vsStap(dt){
   if (vsBlast) vsBlastStap(dt);
   if (vsTerug) vsBackjumpStap(dt);
   if (vsKlap) vsKlapStap(dt);
+  vsRolKnopStap(dt);
   vsStootStap(dt);
   vgSlagStap();
   if (vsFontein) vsFonteinStap(dt);
@@ -40111,6 +40129,7 @@ function rolKlaar(){                // voor de knop: 1 is klaar om te rollen, da
 }
 function rolStart(tenue){
   if (rolW && rolW.los && rolW.naLos >= ROL_WORP.afbreek){ rolW = null; rolKoel = 0; }   // de nazwaai afbreken met een rol
+  vsRolOnthoud();                                  // de vuurspuwer: V tijdens een slag blijft staan (VS)
   if (!ROL.aan || rol || rolKoel > 0) return;
   if (dead || hurt > 0 || schijnLigt() || amirVast() || jump || !onGround || fell || zhOntwaakT > 0) return;
   if (atkFrame >= 0 || swFrame >= 0 || swRecover > 0 || thr || glij !== 0 || stofA || shoveA) return;
