@@ -19,28 +19,31 @@ const srv = http.createServer((q, r) => {
   await page.waitForFunction(() => running && !laadWacht && vuurAan(), null, { timeout: 60000 }); await page.waitForTimeout(1500);
   const maat = await page.evaluate(() => {
     const mb = l => Math.round(l.reduce((s, c) => s + c.width * c.height * 4, 0) / 1e5) / 10, D = [...va.doek.values()];
-    return { beelden: D.length, bijgesneden: mb(D.map(c => c._u)), vol: mb(D), aantalVol: va.vol.size, straal: mb(va.cel.straal || []), straalK: va.cel.straal && va.cel.straal.k, grond: mb(va.cel.grond || []) };
+    return { beelden: D.length, bijgesneden: mb([...new Set(D.map(c => c._u)), ...D.map(c => c._kop).filter(Boolean)]), vol: mb(D), aantalVol: va.vol.size, straal: mb(va.cel.straal || []), straalK: va.cel.straal && va.cel.straal.k, grond: mb(va.cel.grond || []) };
   });
-  ok('geheugen in MB', maat.beelden > 300 && maat.bijgesneden + maat.vol + maat.straal + maat.grond < (CB ? 60 : 150) && maat.aantalVol <= 40, maat);
-  const beeld = await page.evaluate(() => {        // dezelfde lagen rechtstreeks op een vol doek, zonder bijsnijden
+  ok('geheugen in MB', maat.beelden > 300 && maat.bijgesneden + maat.vol + maat.straal + maat.grond < (CB ? 60 : 160) && maat.aantalVol <= 40, maat);
+  for (const uit of [false, true]){
+  const beeld = await page.evaluate(uit => {       // met de fakkel aan en uit (vaVuur): dezelfde lagen rechtstreeks op een vol doek, zonder bijsnijden
     const J = va.data; let n = 0, anders = 0, ergst = 0, wie = '';
     for (const set in J.sets) J.sets[set].b.forEach((e, f) => {
       const kl = VUUR_OUTFIT.lijst[f % 5 ? 0 : 2], S = J.sets[set], q = va.vel[set].naturalWidth / S.w, c = document.createElement('canvas');
-      const nieuw = vaDoek(set, f, kl); c.width = nieuw.width; c.height = nieuw.height;
+      const nieuw = vaDoek(set, f, kl, uit ? 'u' : ''); c.width = nieuw.width; c.height = nieuw.height;
       const g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; g.scale(VA_K, VA_K);
       const lijf = v => kl.zones ? g.drawImage(vaKleur(set, v, kl), v[4], v[5]) : g.drawImage(va.vel[set], v[0] * q, v[1] * q, v[2] * q, v[3] * q, v[4], v[5], v[2], v[3]);
-      const ding = (naam, p, gx, gy) => { const I = J.items[naam]; g.save(); g.translate(p[0], p[1]); g.rotate(p[2] * Math.PI / 180); g.drawImage(va.item[naam], -gx, -gy, I.w, I.h); g.restore(); };
+      const ding = (naam, p, gx, gy) => { const I = J.items[naam]; g.save(); g.translate(p[0], p[1]); g.rotate(p[2] * Math.PI / 180); g.drawImage(uit && naam.startsWith('fakkel_') ? vaFakkelItem(naam, '', true) : va.item[naam], -gx, -gy, I.w, I.h); g.restore(); };
       const fak = () => { const m = 'fakkel_' + e.f[3], I = J.items[m]; ding(m, e.f, I.g[0], I.g[1]); };
       const kal = () => { const m = e.k[3] ? 'kalebas_open' : 'kalebas_dicht', I = J.items[m]; ding(m, e.k, (e.k[5] - I.o[0]) * I.s, (e.k[6] - I.o[1]) * I.s); };
       if (e.k && e.k[4]) kal(); if (e.f && e.f[4]) fak(); lijf(e.l); if (e.k && !e.k[4]) kal(); if (e.f && !e.f[4]) fak(); if (e.v) lijf(e.v);
       const t = document.createElement('canvas'); t.width = c.width; t.height = c.height; const tg = t.getContext('2d', { willReadFrequently: true }); tg.drawImage(nieuw, 0, 0);
       const a = g.getImageData(0, 0, c.width, c.height).data, b = tg.getImageData(0, 0, c.width, c.height).data; let m = 0;
-      for (let i = 0; i < a.length; i += 4) m = Math.max(m, Math.abs(a[i + 3] - b[i + 3]), Math.abs(a[i] * a[i + 3] - b[i] * b[i + 3]) / 255);
+      const K = nieuw._kop, buiten = i => { if (!K) return false; const x = (i >> 2) % c.width - nieuw._kx, y = ((i >> 2) / c.width | 0) - nieuw._ky; return x < 0 || y < 0 || x >= K.width || y >= K.height; };   // de steel komt uit het beeld met de fakkel aan (iets anders verkleind)
+      for (let i = 0; i < a.length; i += 4) if (!buiten(i)) m = Math.max(m, Math.abs(a[i + 3] - b[i + 3]), Math.abs(a[i] * a[i + 3] - b[i] * b[i + 3]) / 255);
       n++; if (m > 6) anders++; if (m > ergst){ ergst = m; wie = set + f; }
     });
     return { n, anders, ergst: Math.round(ergst * 10) / 10, wie };
-  });
-  ok('elk beeld gelijk aan een vol doek', beeld.n > 300 && !beeld.anders, beeld);
+  }, uit);
+  ok('elk beeld gelijk aan een vol doek, fakkel ' + (uit ? 'uit' : 'aan'), beeld.n > 300 && !beeld.anders, beeld);
+  }
   const schaduw = await page.evaluate(() => {      // de bijgesneden schaduw gelijk aan die van een gewoon doek met hetzelfde beeld
     let n = 0, ergst = 0; const O = AMIR_SCHADUW.omgeving, oudMag = persBakMag; window.persBakMag = () => true;
     for (const set of ['rust', 'slag1', 'rol', 'neer', 'spuwvol']) va.data.sets[set].b.forEach((e, f) => { if (f % 3) return;

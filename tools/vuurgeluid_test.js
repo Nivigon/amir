@@ -29,7 +29,7 @@ const srv = http.createServer((q, r) => {
       await page.waitForTimeout(500); await page.evaluate(() => { if (duoKeuzeOpen()) duoKeuzeStart(); if (!running) beginPlay('normal'); }); await page.waitForFunction(() => running && !laadWacht, null, { timeout: 120000 });
     }
     await page.waitForFunction(() => vuurAan() && Object.keys(VG.k).every(n => vgBuf[n] && vgBuf[n] !== 'laadt'), null, { timeout: 60000 });
-    zeg(vuur.length === 5, 'geladen', vuur.length);
+    zeg(vuur.length === 6, 'geladen', vuur.length);
     // meeluisteren: elk begin van een opname, de zwiep van de stokken, de ruis, en per beeld wanneer iets raakt (op de klok van het geluid)
     await page.evaluate(() => {
       window.L = []; window.V = null; const ac = geluidAc(true); ac.resume();
