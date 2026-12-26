@@ -150,6 +150,13 @@ anders steekt de voorste voet erover. Bovenaan sluit hij aan op de straat, onder
 
 De tempeldeur, en in de kelder het valhek, de traliedeur en de zegelhoek (x 1,75). Wat ze opent en wat erachter zit is nog aan Tom.
 
+## Originelen van Grok
+
+De negen originelen staan in `bron/<stuk>_grok_<id>.jpg`. De platen zijn op 25-12-2026 uit schermopnames geknipt en misten daardoor
+40 tot 50% van het fijnste detail. Op 26-12-2026 is dat teruggezet uit de originelen (`bron/scripts/originelen/detail.py`) in 25 platen:
+tempeldeuren, doeken 1 tot 5, droogrek, tempelzon, vuurschaal en putten; vorm, rand en kleur bleven gelijk. Niet gedaan: verftoren en
+tempel (de leem komt uit het spel), `put_rand_oker` en `verfdoek_6` (geen betrouwbare koppeling). Knip nieuwe stukken altijd uit het origineel.
+
 ## De sfeer van de hof (VHS)
 
 Sinds 26-12-2026, na "ik wil een 9 voor 1 van de categorieen" (gekozen: sfeer). Alles staat bij `VHS` in index.html:
