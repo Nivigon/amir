@@ -46255,13 +46255,50 @@ function grondTegelRij(img, top, s, cx, va, vb){
   const tw = iw * s, th = ih * s;
   let x = cx - (((world % tw) + tw) % tw);
   x += Math.floor((va - x) / tw) * tw;
-  for (; x < vb; x += tw) ctx.drawImage(img, x, top, tw + 1, th);
+  for (; x < vb; x += tw) if (!sgVak || sgInVak(x, top, tw + 1, th)) ctx.drawImage(img, x, top, tw + 1, th);
+}
+// ---- onder een strook kleigrond alleen tekenen wat nog te zien is ----
+// In Ishmul ligt de kleigrond als strook over de straat: eerst de straat met zijn onderlaag, dan de strook in vier stappen
+// (de zachte rand), en elke stap opnieuw met tegel, ondervloer en acht overlopen. Binnen de strook dekt de laatste stap
+// alles eronder af, op twee smalle banden na: boven de kruin en waar de tegel onderaan in de ondervloer overloopt, daar
+// schijnt hij door. sgDekVakken geeft de vakken (in de maat van dit tekenvlak, op hele schermpixels) waar de lagen eronder
+// nog te zien zijn: die twee banden, en alles naast de strook. sgInVakken tekent iets alleen in die vakken, en wat er
+// helemaal buiten valt slaan de tekenaars zelf over (sgVak). Het beeld blijft gelijk: tools/kleigrond_gelijk.js.
+// tegel: de bronrijen van grond.png die helemaal dekken (daar binnen, met een rij speling); hoog: hoe diep de strook gaat, in H
+const SG_DEK = { tegel: [44, 299], onder: 337, hoog: 1.2, minBreed: 40 };
+let sgVak = null;                                    // het vak waarin nu getekend wordt, of null: overal
+function sgInVak(x, y, w, h){ return x < sgVak.r && x + w > sgVak.l && y < sgVak.b && y + h > sgVak.t; }
+function sgInVakken(vakken, teken){
+  if (!vakken){ teken(); return; }
+  for (const v of vakken){
+    ctx.save(); ctx.beginPath(); ctx.rect(v.l, v.t, v.r - v.l, v.b - v.t); ctx.clip();
+    sgVak = v; teken(); sgVak = null;
+    ctx.restore();
+  }
+}
+function sgDekVakken(top, s, cx, vg){
+  if (!vg || winterOn() || !sgBodem() || !sgOnder()) return null;
+  const st = grondStroken().filter(q => q.soort === 'savanne');
+  if (st.length !== 1 || st[0].uit) return null;
+  const m = ctx.getTransform(), R = GRONDSOORT.rand / 2, jag = 48 * s + 2;   // jag: de verste uitslag van sneeuwJag
+  // naar hele schermpixels: k -1 naar beneden, 1 naar boven afgerond
+  const X = (x, k) => ((k < 0 ? Math.floor : Math.ceil)(x * m.a + m.e) - m.e) / m.a, Y = (y, k) => ((k < 0 ? Math.floor : Math.ceil)(y * m.d + m.f) - m.f) / m.d;
+  const l = X(vg.l, -1), r = X(vg.r, 1), t = Y(vg.t, -1), b = Y(vg.b, 1);
+  if (top + SG_DEK.hoog * H < b) return null;        // de strook houdt eerder op dan het beeld
+  const a = Math.max(l, X(cx + Math.min(st[0].van, st[0].tot) - world + R + jag, 1)), z = Math.min(r, X(cx + Math.max(st[0].van, st[0].tot) - world - R - jag, -1));
+  if (z - a < SG_DEK.minBreed) return null;
+  const y1 = Y(top + SG_DEK.tegel[0] * s, 1), y2 = Y(top + SG_DEK.tegel[1] * s, -1), y3 = Y(top + SG_DEK.onder * s, 1);
+  const uit = [];
+  if (a > l) uit.push({ l, r: a, t, b });
+  uit.push({ l: a, r: z, t, b: y1 }, { l: a, r: z, t: y2, b: y3 });
+  if (z < r) uit.push({ l: z, r, t, b });
+  return uit.filter(v => v.b > t && v.t < b);
 }
 // De stroken over een getekende tegelrij heen. top is de bovenkant van de tegel, hoog zijn
 // hoogte, s de tegelschaal, cx het schermpunt van wereld-x world, xl en xr de schermranden
 // van wat de aanroeper tekent. teken(img, va, vb) tekent de rij met deze tegel tussen die
 // schermranden; de clip hier beperkt het tot de strook, met de grillige zachte rand.
-function grondStrokenTeken(top, hoog, s, cx, xl, xr, teken, alleen){   // alleen: enkel de stroken van deze soort
+function grondStrokenTeken(top, hoog, s, cx, xl, xr, teken, alleen, dek){   // alleen: enkel de stroken van deze soort; dek: de vakken waar alles onder de laatste stap nog te zien is (sgDekVakken)
   const lijst = grondStroken();
   if (!lijst || !lijst.length) return;
   const R = GRONDSOORT.rand;
@@ -46295,7 +46332,9 @@ function grondStrokenTeken(top, hoog, s, cx, xl, xr, teken, alleen){   // alleen
       ctx.closePath();
       ctx.clip();
       ctx.globalAlpha = alpha;
-      teken(img, Math.max(xl, a - uit - 60), Math.min(xr, b + uit + 60));
+      const va = Math.max(xl, a - uit - 60), vb = Math.min(xr, b + uit + 60);
+      if (dek && uit !== stappen[stappen.length - 1][0]) sgInVakken(dek, () => { ctx.globalAlpha = alpha; teken(img, va, vb); });
+      else teken(img, va, vb);
       ctx.restore();
     }
   }
@@ -60872,6 +60911,7 @@ function stadOnderAan(){ return !!(level && level.stad && level.stad.onder) && s
 // nog in de onderlaag komt voor het donker erover gaat: na(xL, xR, yTop, yBot, Y0, s, cx), binnen de clip (sgStrooiTeken)
 function straatOnderVul(xL, xR, yTop, yBot, groundY, s, cx, im, anker, dk, na){
   if (!im){ if (!stadKlaar('straatOnder')) return; im = stadImgs.straatOnder; }
+  if (sgVak){ xL = Math.max(xL, sgVak.l); xR = Math.min(xR, sgVak.r); yTop = Math.max(yTop, sgVak.t); yBot = Math.min(yBot, sgVak.b); }   // onder een strook kleigrond: alleen dit vak
   if (!imgReady(im) || xR <= xL || yBot <= yTop) return;
   const uw = im.naturalWidth * s, uh = im.naturalHeight * s;
   const Y0 = groundY + ((anker != null ? anker : STRAAT_TREDE.onder) - EDGE.walk) * s;   // waar de onderlaag begint: het anker voor de rijen
@@ -60894,8 +60934,10 @@ function straatOnderVul(xL, xR, yTop, yBot, groundY, s, cx, im, anker, dk, na){
 }
 // de rand van de straattegel (loopvlak en randstenen) tussen xL en xR, vast aan de wereld; onderaan loopt hij zacht uit
 function straatRandTeken(eimg, xL, xR, top, s, cx){
+  if (sgVak){ xL = Math.max(xL, sgVak.l); xR = Math.min(xR, sgVak.r); }
   if (xR <= xL) return;
   const D = STRAAT_TREDE, nw = eimg.naturalWidth, tw = nw * s, k = EDGE.kruin;
+  if (sgVak && (top + k * s - 2 >= sgVak.b || top + (D.rand + D.uitloop) * s + 2 <= sgVak.t)) return;
   let x = cx - (((world % tw) + tw) % tw);
   while (x > xL) x -= tw;
   ctx.save();
@@ -90177,10 +90219,13 @@ function sceneGrond(groundY){
     if (vg) while (x + tw < vg.l) x += tw;
     if (golfAan()) golfGrondTeken(groundY, left, tegelR);   // golvende rand: de kruin golft, zand op bruine rots
     else {
+      // ligt er een strook kleigrond over de stad (Ishmul), dan alles eronder alleen tekenen waar het nog te zien is (sgDekVakken)
+      const dek = stadOnderAan() && sgAan() ? sgDekVakken(top, s, W / 2, vg) : null;
+      sgInVakken(dek, () => {
       const ond = ondVan(eimg);                           // het regenwoud of de kleigrond: een onderlaag onder de tegel
       const rwStuk = ond ? rwOnderStukken(vg ? Math.max(left, vg.l) : left, tegelR, ond) : null;
       if (rwStuk) for (const [a, b] of rwStuk) rwOnderTeken(a, b, top, groundY, s, false, undefined, undefined, ond);   // achter de wand
-      for (; x < tegelR; x += tw) ctx.drawImage(sgTegel(eimg, x, W / 2, tw), x, top, tw + 1, th);   // met de grasvloer af en toe ertussen (SG_GRAS)
+      for (let xx = x; xx < tegelR; xx += tw) if (!sgVak || sgInVak(xx, top, tw + 1, th)) ctx.drawImage(sgTegel(eimg, xx, W / 2, tw), xx, top, tw + 1, th);   // met de grasvloer af en toe ertussen (SG_GRAS)
       if (rwStuk) for (const [a, b] of rwStuk) rwOnderTeken(a, b, top, groundY, s, true, undefined, undefined, ond);    // de wand vervaagt erin
       // de stroken grondsoort (straat, rots) over de basis heen, met hun grillige zachte rand
       grondStrokenTeken(top, th, s, W / 2, vg ? Math.max(left, vg.l) : left, tegelR,
@@ -90189,14 +90234,15 @@ function sceneGrond(groundY){
         const l = vg ? Math.max(left, vg.l) : left;
         straatOnderVul(l, tegelR, top + STRAAT_TREDE.onder * s, groundY + H * 2, groundY, s, W / 2);
         straatRandTeken(eimg, l, tegelR, top, s, W / 2);
-        // met savGrond krijgt een strook savanne naast de straat haar eigen rand en ondervloer, over die van de straat heen (Ishmul)
-        if (sgAan()) grondStrokenTeken(top, H * 1.2, s, W / 2, l, tegelR, (img, va, vb) => {
-          const o = ondVan(img);
-          if (o) rwOnderTeken(va, vb, top, groundY, s, false, undefined, undefined, o);
-          grondTegelRij(img, top, s, W / 2, va, vb);
-          if (o) rwOnderTeken(va, vb, top, groundY, s, true, undefined, undefined, o);
-        }, 'savanne');
       }
+      });
+      // met savGrond krijgt een strook savanne naast de straat haar eigen rand en ondervloer, over die van de straat heen (Ishmul)
+      if (stadOnderAan() && sgAan()) grondStrokenTeken(top, SG_DEK.hoog * H, s, W / 2, vg ? Math.max(left, vg.l) : left, tegelR, (img, va, vb) => {
+        const o = ondVan(img);
+        if (o) rwOnderTeken(va, vb, top, groundY, s, false, undefined, undefined, o);
+        grondTegelRij(img, top, s, W / 2, va, vb);
+        if (o) rwOnderTeken(va, vb, top, groundY, s, true, undefined, undefined, o);
+      }, 'savanne', dek);
     }
     drawSneeuwdek(top, tw, th, x0, left, right, s);      // de sneeuw die erop ligt, op dezelfde tegelmaat
     drawWaterStrips(groundY);                            // poelen liggen over de grond heen
