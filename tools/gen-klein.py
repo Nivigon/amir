@@ -152,6 +152,8 @@ DOELEN = [
     ('design/stad/trap.png', 60),       # 4,7x
     # de poorten tussen de straten (Oaktown): tekencode rekent met naturalWidth, dus de halve plaat komt op dezelfde maat
     ('design/stad/poort_recht.png', 60),
+    # de koereiger (KOE): de vellen, als webp; blad.png blijft groot (op een Chromebook zijn er geen blaadjes)
+    *[('design/koereiger/%s.webp' % k, 60) for k in ('idle', 'poetsen', 'eten', 'schrik', 'vlucht')],
     # het plein: de put en de pleinwand (de tekencode rekt ze naar vaste maten); plein.png niet, net als straat.png
     ('design/stad/put.png', 60),
     ('design/stad/pleinwand.png', 60),
@@ -211,7 +213,7 @@ def verwerk(rel, drempel, factor=FACTOR):
     h = max(1, round(im.height * factor))
     if im.mode not in ('RGBA', 'LA'):
         im = im.convert('RGBA')
-    im.resize((w, h), Image.LANCZOS).save(dst, optimize=True)
+    im.resize((w, h), Image.LANCZOS).save(dst, **({'quality': 88, 'method': 6} if rel.endswith('.webp') else {'optimize': True}))
     return True
 
 
