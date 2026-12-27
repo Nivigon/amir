@@ -5,6 +5,8 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 27-12-2026 | Golden Opportunity zit in Co-op, ook in Survival, en daar staat het beeld nooit stil: geen stop op een treffer, en na de worp kun je meteen doorlopen | Tom: "ik wil hem juist ook in co-op hebben", en het stilstaan moet daar niet in zitten | notities/speer.md |
+| 27-12-2026 | Tot zijn elite er is koop je Golden Opportunity in de winkel van Co-op, 100 goud, een per speler (keuze van Claude) | Dan kan Tom hem nu al samen spelen; daarna hoort hij een drop te zijn, zoals Kovu | notities/speer.md |
 | 27-12-2026 | N'ondo: Test 1, een leeg level waarin je N'ondo zelf bestuurt met WASD, met geluid. Zijn stem en zes geluiden zijn gekozen; de aankondiging is "Two blades. One grave." De verdeling van de toetsen is van Claude | Tom wil zijn animaties eerst zelf voelen, zonder tegenstander | notities/nando.md |
 | 27-12-2026 | De nieuwe elite N'ondo krijgt een eigen zwaard, en van dat blad komt een nieuwe speer voor Mkuki. Drie ontwerpen bewaard, we beginnen met A (blad met koper) | Tom: een elite hoort met een specialer blad te vechten | notities/nando.md |
 | 27-12-2026 | De elite speer voor Mkuki is Golden Opportunity: een cooldown, en is die vol, dan is je worp een doorzichtige gouden geestspeer door drie man, terwijl je je eigen speer houdt. Slaan van dichtbij maakt de cooldown korter. Eerst een testlevel (Test 114) | Idee van Tom: de eerste drie voorstellen voelden niet als een super wapen. Schade en cooldown blijven afstelbaar | notities/speer.md |

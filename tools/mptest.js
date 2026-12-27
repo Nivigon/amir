@@ -81,6 +81,8 @@
 //                                        en wie in een episode later binnenkomt ziet wat er al weg is
 //   node tools/mptest.js --islotzien            de spullen van Kivuli bij een ander: de gast gebruikt ze een voor een, de host en
 //                                        de tweede gast moeten het effect ook zien (--shots map: per ding een schermafdruk)
+//   node tools/mptest.js --geestzien --spelers 2 --soorten bandiet   de elite speer Golden Opportunity (GS) in Co-op: kopen, de klok,
+//                                        de geest van de gast en van de host, niemand staat stil (--shots map)
 //   node tools/mptest.js --ardhizien             de druppel van Ardhi bij een ander: de gast krijgt een leven terug, de host en
 //                                        de tweede gast zien de animatie naar zijn Amir (--shots map: schermafdrukken onderweg)
 //   node tools/mptest.js --wardzien --soorten bandiet   de krachten van het amulet (WARDK) van de gast: de host en de tweede
@@ -465,6 +467,58 @@ async function ardhiZienProef(R){
   meld(await G.page.evaluate(() => lives) === lv0 + 1, 'de gast heeft er een leven bij');
   meld(await H.page.evaluate(() => lives) === hl, 'de host krijgt geen leven');
   for (const r of R) if (r !== G) meld(await r.page.evaluate(() => Object.keys(ardhiHeelAnder).length === 0), r.wie + ': de druppel is weer weg');
+  for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
+}
+// --geestzien: de elite speer (GS) in Co-op: kopen, Undo, de klok van de gast (en niet die van de host), de geest van de gast door
+// drie bandieten bij de host, en van de host door drie, bij de ander in beeld, zonder stilstaand beeld en zonder vast te staan
+async function geestZienProef(R){
+  const [H, G] = R;
+  for (const r of R) await r.page.evaluate(() => { godMode = true; MPC.reviveNa = 999; const s = setInterval(() => { godMode = true; }, 200); });
+  meld(await tot(H.page, () => bandieten.some(b => mpcLeeft(b) && b.mpId != null), null, 60000), 'er loopt een bandiet bij de host');
+  for (const r of R){
+    const u = await r.page.evaluate(() => { const C = mpcWs(), q = MPC_WINKEL.find(w => w.k === 'gouden'), u = {}; C.goud = 500;
+      u.zien = mpcWinkelVoorMij(q); u.mag = !C.koop.gouden && !(mpcWinkelNiet(q) || '').startsWith('All');
+      const doe = () => { mpcSpeerPlek(); C.koop.gouden = true; gsReset(); gsStap(0); speerSorteer(); }; doe(); u.hand = speerBlauw;
+      mpcAfgeef(q); u.weg = !gsAan() && speerBlauw !== 'gouden' && !rugSperen.some(r => r.blauw === 'gouden'); doe(); u.tel = gsTel(); gs.over = 12; return u; });
+    meld(u.zien && u.mag && u.hand === 'gouden' && u.weg && u.tel === 1, r.wie + ': te koop, in de hand, Undo haalt hem weg, en er is er een ' + JSON.stringify(u));
+  }
+  const rij = async (x, n) => H.page.evaluate(([x, n]) => { const b0 = bandieten.filter(b => mpcLeeft(b) && b.mpId != null)[0]; if (!b0) return null;
+    snakes.length = scorps.length = 0; const uit = [];
+    while (bandieten.filter(b => mpcLeeft(b)).length < n) mpcSpawnBandiet ? mpcSpawnBandiet() : 0;
+    for (const b of bandieten.filter(b => mpcLeeft(b)).slice(0, n)){ b.x = x - uit.length * 90; b.base = 0; b.hp = b.maxHp = 9; b.rust = 9; uit.push(b.mpId); }
+    window.__rij = uit; clearInterval(window.__vast); const xs = uit.map((_, i) => x - i * 90);
+    window.__vast = setInterval(() => uit.forEach((id, i) => { const b = bandieten.find(b => b.mpId === id); if (b){ window.__staat = window.__staat || {}; if (b.state === 'vault') window.__staat[id] = 'vault'; b.x = xs[i]; b.base = 0; b.rust = 9; if (b.state !== 'vault') b.air = 0; } }), 16); return uit; }, [x, n]);
+  await H.page.evaluate(() => { if (typeof mpcSpawnBandiet === 'undefined') window.mpcSpawnBandiet = () => { const b = bandieten[0], c = Object.assign({}, b); c.mpId = 900000 + bandieten.length; bandieten.push(c); }; });
+  for (const [W, A] of [[G, H], [H, G]]){
+    await A.page.evaluate(() => { world = -1300; ph = 0; }); await W.page.evaluate(() => { world = -1500; ph = 0; facing = -1; });
+    const ids = await rij(-1590, 3); if (!ids){ meld(false, 'geen bandieten'); return; }
+    await wacht(900);
+    const o0 = await A.page.evaluate(() => { gs.over = 13; return gs.over; });
+    const k0 = await W.page.evaluate(() => { gs.over = 13; gs.slagT = -1e9; world = -1500; facing = -1; startAttack(); return bavKlok; });
+    await wacht(900);
+    const kl = await W.page.evaluate(() => gs.over), kA = await A.page.evaluate(() => gs.over);
+    meld(kl < 11 && kA > 11.4, W.wie + ' steekt: zijn klok springt vooruit (' + kl.toFixed(1) + '), die van de ander niet (' + kA.toFixed(1) + ')');
+    await H.page.evaluate(() => { for (const b of bandieten) b.hp = b.maxHp = 9; });
+    await W.page.evaluate(() => { gs.over = 0.01; world = -1500; facing = -1; });
+    meld(await tot(A.page, () => pvpAnderen().some(p => pvp.anders[p].g && pvp.anders[p].g.gd === 1 && gsAnders[p]), null, 4000), A.wie + ' ziet dat de speer van ' + W.wie + ' vol is');
+    if (shots){ fs.mkdirSync(shots, { recursive: true }); await A.page.screenshot({ path: path.join(shots, 'geest_vol_bij_' + A.wie + '.png') }); }
+    for (const r of [W, A]) await r.page.evaluate(() => { window.__g = 0; window.__stop = 0; window.__van = 0; const t0 = performance.now(), s0 = gsStop;
+      gsStop = t => { const h = hitstop; s0(t); if (hitstop > h) window.__stop++; };
+      (function f(){ window.__g = Math.max(window.__g, gsGeesten.length); if (!window.__van && gsGeesten.some(q => q.p != null && q.t > 0.1)){ window.__van = 1; const s = gsGeestStap; gsGeestStap = () => {}; setTimeout(() => { gsGeestStap = s; }, 500); } if (performance.now() - t0 < 6000) requestAnimationFrame(f); })(); });
+    await W.page.evaluate(() => { world = -1500; facing = -1; thrPress(); }); await wacht(700); await W.page.evaluate(() => thrRelease());
+    await tot(A.page, () => window.__van === 1, null, 4000);
+    if (shots) await A.page.screenshot({ path: path.join(shots, 'geest_vlucht_bij_' + A.wie + '.png') });
+    const loop = await W.page.evaluate(() => new Promise(k => { const t0 = performance.now(); (function f(){ if (!thr && gs.pose || performance.now() - t0 > 1500){ const x = world; keys['ArrowRight'] = true; setTimeout(() => { const d = world - x; keys['ArrowRight'] = false; k(d); }, 300); } else requestAnimationFrame(f); })(); }));
+    meld(loop > 15, W.wie + ' kan meteen doorlopen na de worp (' + Math.round(loop) + ' px in 0,3 s)');
+    await wacht(900);
+    const hp = await H.page.evaluate(ids => ids.map(id => (bandieten.find(b => b.mpId === id) || {}).hp), ids);
+    meld(hp.every(h => h === 7), 'de geest van ' + W.wie + ' ging door drie bandieten, elk 2 eraf (' + hp + ')');
+    if (!hp.every(h => h === 7)) console.log('     ' + JSON.stringify(await H.page.evaluate(ids => ids.map(id => { const b = bandieten.find(b => b.mpId === id); return b && { st: b.state, air: b.air, raz: razAan(b), inv: b.inv, x: Math.round(b.x), n: bandieten.filter(q => q.mpId === id).length }; }).concat(window.__staat), ids)));
+    const w = await W.page.evaluate(() => ({ stop: window.__stop, hand: gsInHand(), vol: gs.vol, jav: !!jav })), a = await A.page.evaluate(() => ({ g: window.__g, van: window.__van, stop: window.__stop, over: gsGeesten.length }));
+    meld(w.stop === 0 && a.stop === 0, 'het beeld stond bij niemand stil');
+    meld(w.hand && !w.vol && !w.jav, W.wie + ' heeft zijn speer nog, en de klok begint opnieuw');
+    meld(a.van === 1 && a.over === 0, A.wie + ' zag de geest, en hij is weer weg');
+  }
   for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
 }
 // --wardzien: de krachten van het amulet (WARDK) van de gast: de host en de tweede gast zien ze bij zijn Amir, en de host voert
@@ -4624,6 +4678,7 @@ async function elk(H, G){
   if (args.includes('--winkel')){ await winkelProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--hl')){ await hlProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--islotzien')){ await islotZienProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
+  if (args.includes('--geestzien')){ await geestZienProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--ardhizien')){ await ardhiZienProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--wardzien')){ await wardZienProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--kooiman')){ await kooiProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
