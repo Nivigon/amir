@@ -1,7 +1,7 @@
 # De gids How to fight (`VECHTGIDS`)
 
 Gebouwd op 26-12-2026, op 27-12-2026 opnieuw ingedeeld. Per stam een **core kit** (een filmpje met de kern van de kit, het logo, een slogan, wat lore en
-vijf abilities) en een **verdieping** (Mwenge zes filmpjes, Bhubesi vier, Mkuki drie; is `diep` leeg, dan is er geen knop Go deeper). De filmpjes van de upgrades horen in de winkel, maar staan daar nog uit. Niet verwarren met `GIDS`, dat is de gids-figuur uit de tutorial.
+vijf abilities) en een **verdieping** (Mwenge zes filmpjes, Bhubesi acht, Mkuki drie; is `diep` leeg, dan is er geen knop Go deeper). De vier upgrades van Bhubesi staan in zijn verdieping, die van Mwenge horen in de winkel, maar staan daar nog uit. Niet verwarren met `GIDS`, dat is de gids-figuur uit de tutorial.
 
 ## De drie stammen (`STAMMEN`)
 Besluit van Tom (26-12-2026): in de lobby kies je een naam, met het wapen er klein onder: **Mkuki** (Spear), **Bhubesi** (Induku sticks)
@@ -19,7 +19,7 @@ ook (dan zie je niet welk wapen je kiest).
 - **De core kit** (`vgCore`, `vgKies`): het grote scherm speelt `kern`; de namen in beeld en de kaart die oplicht komen uit `kern.namen` (vanaf welke seconde).
   Klik op een ability en zijn eigen filmpje speelt; heeft hij er twee (Fire breath: Small fire en Big fire), dan achter elkaar. Terug met de knop
   Full core kit linksboven in beeld, of nog een klik op dezelfde kaart. `vg.nr` is -1 bij het hele filmpje.
-- **De verdieping** (`vgDiep`, `vgGroot`): een kaart per filmpje, bij vier in twee rijen van twee (`.gzes.vier`), bij drie een rij in het midden (`.gzes.rij`). Het filmpje speelt in de kaart onder de muis, de rest toont een plaatje (`<clip>.webp`, `FOTO` in het opnamescript); een klik maakt hem groot.
+- **De verdieping** (`vgDiep`, `vgGroot`): een kaart per filmpje, bij vier in twee rijen van twee (`.gzes.vier`), bij drie een rij in het midden (`.gzes.rij`), bij meer dan zes vier op een rij (`.gzes.acht`). Een upgrade uit de winkel heeft `winkel: true` en krijgt het label Shop upgrade (`vgWinkel`). Het filmpje speelt in de kaart onder de muis, de rest toont een plaatje (`<clip>.webp`, `FOTO` in het opnamescript); een klik maakt hem groot.
 - **Toetsen**: de pijlen kiezen de volgende, Esc of ernaast klikken sluit. De start van het potje sluit hem ook (`mpBroekStart`). Een tab met logo per stam in `VECHTGIDS`.
 - **Maat**: alles schaalt met `--u`, een pixel van het ontwerp (1180 bij 700), dus het past op elk laptopscherm.
 - **Brandstof** staat als rode blokjes achter de toetsen (`vuur`, `vgToetsen`). Slaan is gratis en heeft dus geen blokjes.
@@ -28,6 +28,18 @@ ook (dan zie je niet welk wapen je kiest).
 - **Laden**: er speelt altijd een filmpje tegelijk (in de winkel hooguit twee), en het komt pas binnen als je het kiest.
 - **Taal**: de namen van de aanvallen blijven Engels, de rest staat in `VECHTGIDS` als `[Engels, Nederlands]`. Schrijf "brandstof" (fuel), niet "vuurpunten", en
   "Shoulder slam", nooit "stoot".
+
+## De pijl See how to play (`VG_PIJL`, 27-12-2026)
+Tom: in de lobby wijst altijd een pijl naar het kaartje (eerst alleen de eerste twee keer, maar hij staat er goed en het zijn testers). In het Nederlands: Bekijk hoe je speelt.
+- **Beweegt of stil**: hij beweegt en het kaartje gloeit tot die tester de gids een keer opende, daarna staat hij stil (`.rust`; keuze van Claude: wat altijd
+  beweegt zie je niet meer). De eerste twee keer dat hij 1,5 s in beeld stond (`keer`, `telNa`) worden bijgehouden. De gids werd voor 27-12-2026 niet bijgehouden, dus iedereen begint op nul.
+- **Waar**: naast het kaartje, met een gloed eromheen. Staat daar een teamgenoot, de kaart van The Raid of de popup van een stam, dan op het kaartje zelf (`#vgrij.in`).
+- **In de Sheet**, zonder iets nieuws in het Apps Script. Op het tabblad **Play Points** komt in `bezit` van die tester `titel:~gids pijl 1`, `titel:~gids pijl 2` en
+  `titel:~gids geopend` te staan (`vgPijlSheet`, dezelfde truc als het cadeau). Een merkje kost 1 punt, dat het spel er net voor geeft: het saldo blijft gelijk, maar
+  `verdiend` en `uitgegeven` gaan elk 1 omhoog. In de **tester-log** komt een regel met soort `gids`, het wapen, en in `extra` bij `wat`: `pijl 1`, `pijl 2` of `geopend`.
+- **Ander apparaat**: het klopt overal waar de tester zijn pin heeft ingevuld. Zonder pin of verbinding telt alleen dat apparaat (`amir.vgpijl.<naam>`), en het
+  haalt de Sheet later in. De designer telt alleen op zijn apparaat (en in de log).
+- Test: `node tools/vechtgids_test.js --deel pijl`, met een nagebootste Sheet.
 
 ## Een wapen erbij
 1. Neem de filmpjes op met `tools/vechtgids_clip.js`: een rij in `START` (het lege level), een in `CLIPS` en de clip van het kaartje in
@@ -55,8 +67,8 @@ ook (dan zie je niet welk wapen je kiest).
 
 ## Sticks: de filmpjes (26-12-2026)
 In het spel sinds 27-12-2026: `kit` is de `kern`, de core kit is Two strikes, Block, The counter, Low strike en Ground slam (Low strike zit niet in `kit`), de
-verdieping The rhythm, Block a bolt, Beat a shield en Low strike on a hyena. De vier van de upgrades (`wide_quake`, `shockwave`, `lion_claw`, `gold_king`) horen in
-de winkel en staan nog nergens (`WKK_FILM` staat uit). In Beat a shield en Block a bolt leeft de vijand aan het eind nog. Ze staan in `design/vechtgids/sticks/`.
+verdieping The rhythm, Block a bolt, Beat a shield en Low strike on a hyena, en daaronder de vier upgrades (`wide_quake`, `shockwave`, `lion_claw`, `gold_king`) met het
+label Shop upgrade. In Beat a shield en Block a bolt leeft de vijand aan het eind nog. Ze staan in `design/vechtgids/sticks/`.
 Het kaartje `card.webm` dat al in de lobby speelt is de clip `kaart`. Alles is de kit van Survival en Co-op, nagemeten in de log.
 
 | film | naam | toetsen | wat er gebeurt |

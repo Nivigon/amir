@@ -22,6 +22,7 @@ zien welke abilities hij veel of niet gebruikt en waar, en welke kit beter is.
 - **`kleurmis`**: alleen als er een frame zonder zijn outfit in beeld kwam (`KLEURMIS`): het aantal en de eerste zes namen. Hoort er niet te staan.
 - **`perRonde`** (Survival en Co-op, `tlogRonde`): dezelfde tellers per ronde, alleen wat erbij kwam. Per rij `r` (ronde), `t` (seconden), `m` (moves),
   `g` (geraakt door), `k` (eigen kills) en `e` (effecten). De winkel en de pauze horen bij de ronde ervoor.
+- **soort `gids`** (27-12-2026, een eigen regel, geen potje): `wat` is `pijl 1`, `pijl 2` (de pijl naar How to fight gezien) of `geopend` (de gids voor het eerst open). Zie `notities/vechtgids.md`.
 
 Een regel van voor 25-12-2026 heeft deze velden niet. Alles gaat mee in de kolom `extra`: aan de Sheet en het Apps Script verandert niets.
 
