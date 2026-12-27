@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 27-12-2026 | Groot Kofara: in de grote kale boom links van de toren hangt een skelet aan een touw dat meebeweegt met de wind, zo licht mogelijk getekend (een plaatje dat draait, de wind van het spel, stil op de Chromebook en de telefoon) | Tom: het skelet moet meebewegen bij wind, met zo weinig mogelijk last van lag. Hoe dat technisch gaat is een keuze van Claude; nog niet gebouwd | notities/verfhof.md |
 | 27-12-2026 | Throw in de gids krijgt een tweede filmpje, Pick it up: de speer oprapen met E | Tom: je moet zien dat je je speer weer oppakt; in het eerste filmpje viel het niet op, omdat Amir zijn reservespeer al vasthoudt | notities/vechtgids.md |
 | 27-12-2026 | De filmpjes van Mkuki in de gids laten zijn nieuwe ren zien (speer onder de arm) | Tom: neem ze opnieuw op, zodat ze lijken op wat je speelt | notities/vechtgids.md |
 | 27-12-2026 | DISARMED staat in het geel boven elke Amir zolang hij zijn wapen kwijt is, ook boven teamgenoten | Idee van Tom: in de gele letters die er al zijn (STUNNED, MOMENTUM). Dat het blijft staan tot het wapen terug is, is een keuze van Claude | notities/reinier.md |

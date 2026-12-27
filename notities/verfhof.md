@@ -104,6 +104,45 @@ Controleren: `node tools/verfhof_test.js` (ruim een minuut), en `foto <map>` era
   slaat de kelder over: hij heeft zijn eigen licht. 's Nachts is de bundel zwak en blauw.
 - **Camera.** Het beeld staat stil in de hoogte (`VKELDER.kijk`) en stopt links en rechts bij de buitenkant van de muren (`binnenCamKlem`).
 
+### Het nieuwe linkerdeel (ontwerp van 27-12-2026, nog niet gebouwd)
+
+Gekozen in mockups en op de proefpagina "Indeling Kofara". In Stad 26 staat nog de versie hierboven. Maten in Amir.
+
+- **De toren** is een eenzame, verlaten plek: vier hoog, rechts een afgebroken zijmuur, links een takel met mand boven de kraam, puin, takkenbossen,
+  een kruik en droog gras. Geen tweede ruine op de achtergrond en geen groene boom ernaast.
+- **Links van het linkerhuis:** rotshol 2,65; rotsen waar Amir stopt 3,5; beeldgrens van klein Kofara 3,4; kale boom 4,56; toren 6,8.
+  Bij beeldgrens 3,4 vallen de rotsen zelf buiten beeld (vanaf ongeveer 5 zie je ze); Tom heeft daar nog niet op gereageerd.
+- **Links van de toren:** de grote kale boom op 3,5 (4,59 hoog) en de rotswand met de grot op 6,8, met zijn doorns en stenen mee.
+- **Het rotshol** is half groen, half droog gras, met een struik deels voor de opening. Erin een donker gangetje met botten. De grot links
+  krijgt hetzelfde soort binnenkant (voorstel van Claude).
+- **Rechts** houdt het vechtdeel op bij de grens van The Dye Court, zoals in het spel.
+- **Later:** kraaien in de grote boom.
+
+**Het hangende skelet** hangt met een touw om zijn nek aan de linkerkant van de grote boom, voor de takken, met zijn rug naar de stad en zo lang als Amir.
+Het beweegt mee met de wind (Tom, 27-12-2026), met zo weinig mogelijk last van lag:
+
+- Een plaatje, touw en skelet samen, dat om het bovenste punt van het touw draait. Per beeld een `drawImage` en een sinus; geen losse botten, geen sheet.
+- De wind is die van het spel: `gordijnWind` met de klok `stadNu`, zoals de mand aan de takel (`stadTakelTeken`). In rust een paar graden,
+  bij een vlaag verder. Geen eigen windberekening ernaast. De hoek volgt uit de tijd, niet uit het aantal beelden, dus hij schokt niet.
+- De kleur is in de webp gebakken. Geen filter, schaduw, verloop of los canvas tijdens het spelen.
+- Buiten beeld wordt niets gerekend of getekend. Op het Chromebook-profiel en op de telefoon hangt hij stil, net als de planten.
+- Niets over het netwerk: het is decor, bij een medespeler mag hij anders hangen.
+- Nakijken na het bouwen: `slow` in de meter (F9) blijft nul en de beeldtijd bij de boom is met en zonder skelet gelijk.
+
+Iets kunnen doen met het skelet staat als idee op het tabblad Ideeën van de Sheet "Amir testers log" (rij 16).
+
+**Beoordeling van het ontwerp** (Claude, 27-12-2026, op de mockups, met de categorieen van `stad-verbeteren.md`; vechten is een schatting):
+
+| categorie | nu | wat het meeste helpt |
+| --- | --- | --- |
+| Sfeer en stijl | 8,5 | de overgang van rode aarde naar de straat zachter |
+| Detail en variatie | 8 | iets kleins op de kale grond tussen de toren en de grote boom |
+| Licht en diepte | 6,5 | schaduw onder boom en toren, en een rotslaag dichterbij |
+| Leven | 5 | het zwaaiende skelet en kraaien die opvliegen |
+| Speelruimte en verticaliteit | 6,5 | een tweede plek om op te springen, links van de toren |
+| Gevechten | 6 | twee holen waar dieren uit komen, en een test met vier spelers |
+| **Totaal** | **ongeveer 7** | met deze stappen ongeveer 8 |
+
 ## De hof aan The Dye Yard (Co-op Survival en het Duel)
 
 - **Het beeld van de straat** (`PVP_LEVEL`, en `MP_COOP_LEVEL` als kopie) is dat van Stad 24: savanne, kuipen, waslijnen, `VHA`-achtergrond en de twee kooien. De
