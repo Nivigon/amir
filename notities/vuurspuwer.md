@@ -198,8 +198,11 @@ Tom: van een hoogte landde het vuur raar, en op de stenen brug van Ishmul lag he
 - **De vloer** (`vsVloer`): die van `vloerBij`, plus wat alleen Amir draagt (`platsNear`): het dek van de stenen boogbrug (`BOOG`), de rand van een
   fontein. Eerst lag het vuur daar op de grond eronder. Op zo'n blok stopt het aan de rand. Wat beweegt of smaller is dan 1,2 Amir
   (`plat`) telt niet mee, anders bleef er op een kist bijna geen vuur over.
-- **Voorlangs** (`VS_DOOR`, `stadAlleenDak`, 26-12-2026): het rieten dak, de doek en de tafel van een kraam, een luifel, een galerij, een balkon,
+- **Voorlangs** (`VS_DOOR`, `stadAlleenDak`, 26-12-2026): het rieten dak, de doek en de tafel van een kraam, een luifel,
   een put, een opstapje (`opblok`), een dierenkooi en de kar, de treden en de kap van de muur in The Raid vangen het vuur nooit op, ook niet als Amir erop staat. Het gaat ervoorlangs en ligt op de straat. Het dak van een huis en de brug van de Dye Yard zijn wel een vloer.
+- **Op een galerij of balkon blijft het liggen** (Tom, later op 26-12-2026): staat Amir op een galerij of het balkon van een trap, dan ligt het vuur op de planken en stopt het aan de rand. Springt hij op de straat, ernaast of eronder, dan ligt het op de straat.
+  Een balkon is met 0,72 Amir smaller dan `plat` en dan de strook: het telt toch mee, en `vsBalkon` schuift het vuur terug, zodat het van rand tot rand ligt
+  en de straal op het balkon wijst. Het dak ernaast ligt hoger, dus daar loopt het niet op door.
 - **Op de boogbrug** tekenen de vlammen 24 hoger (`vsKoolBoog`), want de zijmuur staat voor zijn voeten en verborg ze.
 - **Co-op**: `vk` stuurt ook de inslag (`r`), de kant (`k`) en het wachten (`w`) mee; zonder `r` begint het zoals vroeger, van de eerste plek af.
 - **Proef**: deel `trap` van `tools/vuurcity_test.js` (laag, hoog en op de brug) en `tools/vuurdak_test.js` (kramen, luifels en de galerij).

@@ -14,6 +14,22 @@ In een level met `hpBalk` (The Raid, de sandboxknop) heeft hij de health-balk zo
 hij in een klap dood: zo zie je dat hij een vijand is. Vermomd geen balk (`jasHpZie`); de gele balk Sabotaging schuift
 dan erboven.
 
+## Hoe zwaar hij laadt (26-12-2026)
+
+Hij was 73 MB en 80 KB per beeld, om drie redenen:
+
+- **Volle kleur.** Zijn frames stonden op 32 bits, met de ruis van de clip erin (rond 12.000 kleuren per frame), op een
+  figuur van 350 px hoog. Nu staat hij op 256 kleuren, zoals Duka, Kivuli en de stadswachten (`tools/figuur_palet.py`, een eigen palet per frame): 30 KB per beeld in
+  plaats van 80, met een afwijking van gemiddeld 0,9 op 255. Na nieuwe frames dat script opnieuw draaien.
+- **Alles laden voor een dadelverkoper.** In Ishmul, The Heist en Kofara is hij `vrede`: hij onthult en vecht nooit. Dan laadt
+  `jasLaad('vrede')` alleen `JAS.vredeSets` (groet, aanbied, loop, kijk: 259 van de 878 frames). Geef `makeJasusi` dan ook
+  `'vrede'` mee.
+- **Frames die nooit spelen.** Wat `sprong` en `reeks` overslaan (het eind van de aanval, 40 van de 68 sluipframes) laadt niet
+  meer (`jasSpeelt`); in `jasBank` staat daar `null`.
+
+In Ishmul en The Heist staat hij in de Water Court, waar je pas na een ronde komt. Zijn frames laden daarom pas als het spel
+loopt (de tekenlus, dus ook bij een gast), en het laadscherm wacht niet op hem.
+
 ## De standen
 
 - **Vermomd** (`state: 'goed'`, `jasGoedStap`): de dadelverkoper. Hij wandelt met de mand (`loop`, een lus op zijn plek,
