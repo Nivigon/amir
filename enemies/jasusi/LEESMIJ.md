@@ -20,6 +20,7 @@ Alle frames op 24 fps, magenta weggekeyd, verkleind naar de helft van de Grok-cl
 Elke set staat op zijn eigen vierkante canvas (`canvas` in `jasusi.json`); `voet_y` is de
 mediaan van de onderkant van de figuur in die set (pixels vanaf boven), om hem op de grond te zetten.
 Alle sets komen uit hetzelfde personage op ongeveer dezelfde schaal.
+De frames staan op 256 kleuren per frame (`tools/figuur_palet.py`, 26-12-2026); de volle kleur staat in de geschiedenis van git.
 
 | set | frames | soort | wat |
 |---|---|---|---|

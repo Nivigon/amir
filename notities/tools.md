@@ -471,8 +471,8 @@ bereik van beide slagen op een bandiet.
 `node tools/vuurkit_test.js [map]` doet hetzelfde voor de tweede kit (Vuurkit: ontwerp), maar wacht op de toestand van het spel, en kijkt of de
 knoppen van de derde kit (Mwenge 11), de vierde (Mwenge 12) en de vijfde (Mwenge 13) werken.
 
-`node tools/vuurdak_test.js [map] [--deel kofara|raid|klei]` meet of het vuur van de backjump op de straat ligt, naast en op een rieten dak, een luifelkraam, een springdoek en de
-galerij (Kofara, The Raid, The Clay City 1). Een paar minuten.
+`node tools/vuurdak_test.js [map] [--deel kofara|raid|klei]` meet of het vuur van de backjump op de straat ligt, naast en op een rieten dak, een luifelkraam en een springdoek, en naast de
+galerij en een balkon; staat Torch erop, dan hoort het op de planken te liggen (Kofara, The Raid, The Clay City 1). Een paar minuten.
 
 `node tools/vuurlevels_test.js [map] [nummer]` speelt de levels Mwenge 1 tot en met 13, of een ervan. Mwenge 11 draait in drie vensters tegelijk:
 de charges en de tang, de stoot, en elke upgrade aan en uit. Mwenge 12 in drie: de schouderduw (uit en aan, ook na de rol door vuur: wie meegaat, hoe ver, hoe lang verdoofd), Mega scorched (lengte, duur, schade per tik, geen nieuwe versterking, geen
@@ -488,3 +488,20 @@ en `node tools/mptest.js --vuur gast --spelers 2 --deel winkel` (ook `host`: het
 `node tools/jeradi_test.js [map]` (sandbox: wandelen, fluisteren, betrapt, zijn kistje, met zijn rug naar ons, nergens een sprong tussen de
 beelden), `node tools/jeradi_solo_test.js [map]` (de lobby, de knikkerzak, Off en alleen spelen) en `node tools/mptest.js --jeradi
 --spelers 2 [--kaart raid|heist|dye] [--naKivuli]`. Draai de Co-op-proeven een voor een: twee tegelijk vraagt te veel geheugen.
+
+## Wat een map kost: tools/ishmul_meet.js
+
+`node tools/ishmul_meet.js` start een map van Co-op Survival (`--kaart ishmul`, `heist`, `dye`, `raid`, `karavaan`) en meet de MB's per
+groep bovenop het menu, hoe lang het laden duurt, en per plek de tekentijd bij dag en maan met hoeveel de kleigrond over elkaar
+tekent. `--net 100` doet een lijn van 100 Mbit na, `--klein` neemt de kleine set, `--shots map` maakt beelden, en `--root` is een
+andere werkmap (een `git worktree` van de vorige versie) om voor en na te vergelijken. Draai hem alleen, anders meet je de
+andere test mee. De MB's lees je af op volle snelheid: over een trage lijn vraagt de waakhond (`laadWaak`) plaatjes die langer dan 12
+seconden openstaan nog een keer.
+
+De proef van 26-12-2026 (alle vijandsoorten aan, twee rondes): 450 MB werd 320 MB (decor 85,5 naar 21, de spion 73 naar 7,4), en op
+100 Mbit was alles binnen na 40 s in plaats van 53. Per beeld scheelt het bij de kleigrond een paar ms, elders niets meetbaars.
+
+## De kleigrond gelijk: tools/kleigrond_gelijk.js
+
+`node tools/kleigrond_gelijk.js [--kaart heist] [--breed 1920 --hoog 1080] [--dpr 1.5]`: zie "Wat onder de strook ligt" in
+`notities/grondsoort.md`.

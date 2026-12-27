@@ -15,7 +15,8 @@ set (klein/...), alleen als het origineel bestaat:
     design/stofwolk.png          ->  design/tint_wit_stof/stofwolk.png       (het stofwolkje)
 
 De kleurmatrix is die van tintMatrix in de HTML (sepia, verzadiging, helderheid, zoals de CSS-filters); verander je
-TINT, verander dan ook TINT hieronder en draai dit opnieuw. Daarna tools/gen-offline-manifest.py.
+TINT, verander dan ook TINT hieronder en draai dit opnieuw. Daarna tools/decor_webp.py
+(het spel laadt de webp naast deze png) en tools/gen-offline-manifest.py.
 
     python3 tools/tint_bak.py
 """
