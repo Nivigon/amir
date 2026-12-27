@@ -2343,7 +2343,9 @@ het potje niet in de highscores komt; een tester in hetzelfde team logt zijn eig
 - **De berichten**: een gast-designer vraagt het de host (`dsr`, `dseind`). De host luistert alleen naar wie zich met `dzo` als designer
   meldde (`dsvIs`) en zegt het de speler zelf (`dsz`), die alleen van slot 0 luistert. De rol zelf komt van het apparaat van de speler,
   net als bij `dzo`: een drempel, geen beveiliging.
-- Een potje met een Reset telt niet voor de highscores (`DSV.ooit`).
+- **Give spear back** (`#pzdsspeer`, `dsvSpeer`, sinds 27-12-2026): je kwijtgeraakte speren terug in de hand en op de rug, zoals in de winkel (`mpcSperenTerug`), met de
+  gekochte soorten. Alleen bij jezelf, zonder verplaatsen of helen. Test: `node tools/speer_terug_test.js`.
+- Een potje met een Reset of Give spear back telt niet voor de highscores (`DSV.ooit`).
 - Testen: `node tools/mptest.js --dsreset --spelers 2`.
 
 ## Jeradi in Co-op (24-12-2026)
@@ -2360,3 +2362,16 @@ huis vooraan), lopend over het hof, bij de poortwacht of bij Duka; op The Dye
 Yard en The Raid een op de drie winkelbezoeken bij Duka, nooit samen met Kivuli. De host beslist (`shaniHostStap`) en
 stuurt `{t:'shani'}`. Alles over haar: `notities/shani.md`.
 
+## Een plek waar geen vijand komt: de rand en de kooien (27-12-2026)
+
+Twee oorzaken waardoor vijanden in Kofara iemand met rust lieten (notitie van Tom):
+
+- **De rand van een level staat per scherm ergens anders.** Rotsen en huizen schalen mee met de hoogte van het venster, dus `endWall()` en `cliffAt().wall`
+  ook: links in Kofara -2436 op 560 hoog, -2851 op 702 en -3604 op 960. De host rekent de vijanden met zijn eigen rand, dus een gast met een groter
+  venster stond erbuiten. `MPC_RAND`: tijdens het bijwerken van de vijanden (`mpcRandAan`) rekt `mpcRandUit` de rand op tot de verste plek waar een gast
+  stond (`mpcRandMeet`, bewaard in `C.rand` tot het level of de schermmaat verandert). De host zelf loopt niet verder dan eerst.
+- **Een dierenkooi telt als een andere vloer** (`dkVloerBij` in `vloerBij`, in de Verfhof sinds 26-12-2026). Daardoor sloeg niemand naar wie erop stond en
+  gingen ze naar een teamgenoot. `opKooi`: de bandiet, de schildbandiet en de zweepman (`MPC_KOOI_BIJ`) vallen in Co-op vanaf de straat aan, met het echte
+  bereik van hun wapen. Ze klimmen er niet op (regel 7). Dieren reiken er niet bij en kiezen nog steeds liever een teamgenoot op straat.
+
+Test: `node tools/kofara_rand_test.js` (ruim een minuut, met een nagebootste gast).

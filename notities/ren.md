@@ -1,6 +1,32 @@
 # De ren van Amir
 
+## De klem-ren van Mkuki (standaard sinds 27-12-2026)
+
+`REN_KLEM`, `renKlemMag`, `renKlemAan`, `REN_KLEM_OUD`. Mkuki rent met de speer in zijn vuist, onder zijn arm geklemd, de punt laag
+voor hem; de punt wijst een beetje van ons af en het stokeinde komt naar ons toe. Zestien frames (twee passen),
+`beweging/run/klem/klem_01..16.png`, uit Grok (beeld `b8e16b36-9b11-4004-986c-c4fc99329c37`, clip
+`1de2bc19-d0e6-43d0-a9f6-3e57c51bb2ae`, beelden 39 tot en met 54 op 24 per seconde).
+
+- **Waar**: overal met de speer (Campaign, Co-op, Survival, The Back Streets, de tutorials, The Dye Market), behalve in de sandbox, in een level met
+  een eigen `skin` en in de testlevels van voor 27-12-2026 (`REN_KLEM_OUD`, op naam). **Een nieuw testlevel krijgt hem vanzelf:
+  zet het niet in die lijst.**
+- **Zonder speer** (`REN_KLEM.ns`, `renKlemNs`): dezelfde houding en blik, met armen die om en om meepompen. Twaalf frames,
+  `beweging/run/klem/leeg_01..12.png`, uit Grok (beeld `bf260037-3f45-4baa-85e0-1144ff5d1453`, clip
+  `575690ed-4efc-4fd2-ac83-d699192ed627`, beelden 72 tot en met 83 op 24 per seconde; voor 81 staat 57 erin, dezelfde houding maar
+  schoner). Op dezelfde plekken als met speer. Met de stokken en de fakkel blijft de looplus die van `REN_NIEUW.ns`, want hun ren
+  loopt op dat ritme. Bakken: `tools/mkuki_ns_bak.py`. In frame 4 tot en met 9 zie je zijn rug: het amulet hangt dan achter het lijf.
+- **Tempo**: de lus duurt even lang als die van 12 frames (`REN_KLEM.duur.sp` = 12/16). Raakt hij zijn speer kwijt onder het
+  rennen, dan loopt de pas door op hetzelfde punt (`renLusLen`). Een voet komt neer op frame 1 en 9 (vanaf 0).
+- **De speer** is los (`MK_LOS`): elke soort heeft een eigen ren-stand, `bron/<amirspeer|pf|sp|ar>_ren.png`, berekend uit de rechte
+  tekening. Een nieuwe speersoort: voeg hem toe onderaan `SP` in `tools/mkuki_klem_bak.py`. Het stuk achter het lijf zit in `_sm.png`.
+- **Bakken**: `tools/mkuki_klem_bak.py`, uit de schone lijven in `mkuki_spel/bron/ren_klem/lijf/` (de getekende speer is eruit, de
+  verre vuist in frame 3, 11 en 12 komt van een buurframe). De kleuren zijn per kledingstuk gelijkgezet met de idle.
+- **Nakijken**: `node tools/klemren_test.js` (waar hij aan is, elke speer en outfit, de lus in een level).
+- **Geen overgang** van stilstaan naar rennen: Tom zag hem als GIF en vond het verschil te klein (27-12-2026). Hij rent iets lager dan de oude ren (ongeveer 20 px op 270), dat hoort bij de houding.
+
 ## Stand
+
+Dit gaat over de ren in de sandbox en de oude testlevels, en over de looplus onder de stokken en de fakkel.
 
 De nieuwe ren is de standaard in elk level en in de sandbox (`REN_NIEUW`, `renNieuwZet`, `renSprintZet`).
 De oude ren zit er nog in: een level met `nieuweRen: false` rent de oude, en in de sandbox zet de knop

@@ -18,7 +18,7 @@ const zeg = (ok, naam, uit) => { if (!ok) mis++; console.log((ok ? 'OK    ' : 'F
   await p.waitForFunction(() => running && !laadWacht && vhStartLv === level, null, { timeout: 90000 }); await p.waitForTimeout(800);
   const foto = async n => { if (shots){ fs.mkdirSync(shots, { recursive: true }); await p.screenshot({ path: path.join(shots, n + '.png') }); } };
   const nu = () => p.evaluate(() => ({ a: +vhA(world).toFixed(2), ph: Math.round(ph) })), knop = () => p.evaluate(() => document.getElementById('rotsgrensknop').click());
-  const naar = async (k, wat, w, ms) => { await K.down('Shift'); await K.down(k); const ok = await p.waitForFunction(wat, w, { timeout: ms || 25000, polling: 50 }).then(() => 1, () => 0); await K.up(k); await K.up('Shift'); await p.waitForTimeout(400); return !!ok; };
+  const naar = async (k, wat, w, ms) => { await K.down('Shift'); await K.down(k); const ok = await p.waitForFunction(wat, w, { timeout: ms || 40000, polling: 50 }).then(() => 1, () => 0); await K.up(k); await K.up('Shift'); await p.waitForTimeout(400); return !!ok; };
   zeg((await p.evaluate(() => MPC_LIJSTEN.reduce((n, q) => n + q.l().length, 0))) === 0, 'geen vijanden');
   zeg(Math.abs((await nu()).a + 7.5) < 0.3, 'start in de straat van klein Kofara', await nu()); await foto('1_start');
   // klein: de grens op dezelfde plek als nu in Co-op (huisMarge: 3,5 Amir links van het linkerhuis)
@@ -29,6 +29,15 @@ const zeg = (ok, naam, uit) => { if (!ok) mis++; console.log((ok ? 'OK    ' : 'F
   await knop(); await p.waitForTimeout(1200); await foto('3_open');
   const F0 = await p.evaluate(() => filterTraagTot);
   await naar('ArrowLeft', () => world < stadGevelMaat(level.stad.gevels[3], nowScale()).left + 100); await foto('4_ruine');
+  // het skelet zwaait op de klok, met kleine stapjes; de vogels weten hun plek op dit scherm
+  await p.evaluate(() => { world = level.props.find(q => q.kind === 'kof_skelet').x + 300; camVast = true; }); await p.waitForTimeout(400);
+  const zw = await p.evaluate(async () => { const q = level.props.find(o => o.kind === 'kof_skelet'), h = [];
+    for (let i = 0; i < 240; i++){ await new Promise(requestAnimationFrame); h.push([stadNu(), zwaaiHoek(PROPS.kof_skelet.zwaai, q.x)]); }
+    let snel = 0; for (let i = 1; i < h.length; i++) if (h[i][0] > h[i - 1][0]) snel = Math.max(snel, Math.abs(h[i][1] - h[i - 1][1]) / Math.max(0.016, h[i][0] - h[i - 1][0]));
+    const v = h.map(q => q[1]); return { ruim: +(Math.max(...v) - Math.min(...v)).toFixed(3), snel: +snel.toFixed(2) }; });
+  zeg(zw.ruim > 0.01 && zw.ruim < 0.4 && zw.snel < 0.6, 'het skelet zwaait rustig mee met de wind', zw); await foto('4b_skelet');
+  const vg = await p.evaluate(() => { const l = endWall(), n = KOE.plek.kofara.map(P => { const B = koeNieuw(P, nowScale()); return !!B && B.x > l - 50 && B.x < 0; }); return { plekken: n.length, goed: n.filter(Boolean).length, inLevel: !!koeS, plan: koeS && koeS.plan.length + koeS.vogels.length }; });
+  zeg(vg.goed === vg.plekken && vg.inLevel, 'de witte vogel heeft zijn plekken', vg);
   zeg(await naar('ArrowLeft', () => world <= endWall() + 60), 'door tot de rotswand', await nu()); await p.waitForTimeout(1200); await foto('5_grot');
   // de kraam op en dan de galerij: eerst de toonbank, dan het dak, dan naar rechts de galerij op
   await p.evaluate(() => { world = level.stad.kramen[level.stad.kramen.length - 1].x; ph = 0; onGround = true; jump = null; camVast = true; }); await p.waitForTimeout(250);

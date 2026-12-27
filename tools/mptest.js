@@ -956,6 +956,8 @@ async function ontwProef(R){
   meld(await tot(G.page, n => losseStokken.length === n, T ? 1 : 2, 3000), T ? 'bij de gast ligt hij op de grond' : 'bij de gast liggen ze op de grond');
   await H.page.evaluate(x => { world = x + 200; }, x);
   meld(await tot(H.page, p => { const g = pvpAnderNu(p); return g && g.lk && g.lk.length === (mpVuurVan(p) ? 1 : 2); }, gSlot, 3000), 'de host ziet ' + (T ? 'hem' : 'ze') + ' liggen (lk)');
+  meld(await tot(H.page, p => pvpAnderNu(p).ow === 1, gSlot, 3000), 'de host ziet DISARMED boven de gast (ow)');
+  if (shots && !T){ await wacht(400); await H.page.screenshot({ path: path.join(shots, 'ontwapen_bij_host.png') }); }
   if (T){
     const z = await H.page.evaluate(p => { const g = pvpAnderNu(p), V = vaVan(g.im); return { los: g.lk[0][4], im: g.im, leeg: !!V && V.zwaar[0] === 'x' && vaVlamVan(V, g).leeg }; }, gSlot);
     meld(z.los === 'fakkelz' && z.leeg, 'de zware fakkel ligt er, en bij de host is zijn hand leeg ' + JSON.stringify(z));
@@ -964,6 +966,7 @@ async function ontwProef(R){
   await G.page.evaluate(() => { world = losseStokken[0].x; ph = losseStokken[0].h; toggleSpear(); });
   meld(await G.page.evaluate(() => !stokKwijt && !losseStokken.length), 'E: de gast heeft ' + (T ? 'hem' : 'ze') + ' weer');
   if (T) meld(await tot(H.page, p => { const g = pvpAnderNu(p), V = g && vaVan(g.im); return V && V.zwaar[0] === 'z' && !g.lk; }, gSlot, 3000), 'en de host ziet hem weer in zijn hand');
+  meld(await tot(H.page, p => !pvpAnderNu(p).ow, gSlot, 3000), 'en bij de host is DISARMED weg');
   // de aggro: de host dichtbij, de gast slaat zijn rug
   await H.page.evaluate(id => { const s = reinieren.find(s => s.mpId === id); world = s.x - s.face * 150; s.agg = {}; s.aggT = 9; s.mpDoel = 0; }, id);
   await G.page.evaluate(id => { const s = reinieren.find(s => s.mpId === id); world = s.x + s.face * 140; }, id);
@@ -4392,7 +4395,7 @@ async function elk(H, G){
       meld(!mis.length, r.wie + ': alle bordjes te klikken op ' + await r.page.evaluate(() => innerWidth + 'x' + innerHeight) + (mis.length ? ' (' + mis.slice(0, 4).join('; ') + ')' : ''));
     }
   }
-  if (stokken.length && !args.includes('--amuletdragen') && !args.includes('--neer') && !args.includes('--flinch') && !args.includes('--baaskist') && !args.includes('--kovuduka') && !args.includes('--kovuraak') && !args.includes('--slagvast')){   // --neer en --baaskist: niet de hele stokkenproef
+  if (stokken.length && !args.includes('--ontwapen') && !args.includes('--amuletdragen') && !args.includes('--neer') && !args.includes('--flinch') && !args.includes('--baaskist') && !args.includes('--kovuduka') && !args.includes('--kovuraak') && !args.includes('--slagvast')){   // --neer en --baaskist: niet de hele stokkenproef
     await wacht(1500);
     for (const r of ramen){
       const st = await r.page.evaluate(() => ({ aan: stokAan(), spear, rug: RUG_MAX,

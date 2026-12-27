@@ -34,6 +34,9 @@ vanuit Ishmul; de rest van de code is al gedeeld.
 - **Een ronde** (`arnLvBegin`, `arnLvStap`, `arnLvSpawn`, bij de host): `C.ronde` telt door, `A.rij` is de rij. De eerste uit de rij komt waarvan de verdieping nog
   plek heeft (`arnLvMax`, `soortMax`). De poort gaat open als er iemand uit moet (`arnPoortKlaar`, `arnP` naar de gasten), een zijpoort zakt daarna weer dicht.
 - **De looprand draagt iedereen** (`arnVloerVast` in `stadVloerBij`), met de bres als ravijn. Wie boven is blijft boven; wie eraf geslagen wordt valt.
+- **De speer blijft in de arena** (`arnSpeerRand`, ook bij een bezoek vanuit Ishmul en in Stad 19): vliegt hij over een zijpoort heen, dan valt hij er net
+  binnen neer, waar je erbij kunt. Test: `--deel speer`.
+- **Het gif van een slang** spat op de looprand en op de richels, zoals op een galerij in de stad (`updateVenom`); door de bres valt het wel.
 - **De chaser** klimt over de drie richels naar wie boven is (`arnKlimDoel`), springt over de bres (`arnBresOver`; een keuze van Claude, anders is links boven een
   veilige plek) en van de looprand omlaag (`arnChaserAf`).
 - **De schutter boven** met Amir beneden loopt naar de rand van de bres op zijn kant, mikt schuin omlaag en wacht tot er iemand in zijn strook staat

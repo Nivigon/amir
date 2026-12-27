@@ -21,7 +21,8 @@ const START = {
   torch: ()=>{VUUR_13.props=[];VUUR_13.tips=[];beeldModus='scherp';showMenu('menuLab');document.getElementById('btnVuur').click();document.getElementById('cardsVuur').children[12].click();document.getElementById('btnplayVuur').click();},
   // dezelfde plek zonder het vuur, met de kit van Survival: de winkel (mpKoop) is leeg, dus de Ground slam raakt er twee, en geen stokexecutie (die zit niet in Co-op)
   sticks: ()=>{VUUR_13.props=[];VUUR_13.tips=[];delete VUUR_13.vuur;VUUR_13.grondklap=true;VUUR_13.gkCoop=true;VUUR_13.spawns.push({x:-1250,k:'hyenas',n:1});window.KOOP={};window.mpKoop=()=>window.KOOP;EXE.stok.aan=false;beeldModus='scherp';showMenu('menuLab');document.getElementById('btnVuur').click();document.getElementById('cardsVuur').children[12].click();document.getElementById('btnplayVuur').click();},
-  spear: () => { const lv = { ...VUUR_13, vuur: undefined, stokken: false, geenSpeer: false, speerInHand: true, rugMax: 1, stof: true, props: [], tips: [] };
+  spear: () => { REN_KLEM_OUD.delete(VUUR_13.name);   // de klem-ren, zoals in Survival en Co-op (dit testlevel heeft de oude)
+    const lv = { ...VUUR_13, vuur: undefined, stokken: false, geenSpeer: false, speerInHand: true, rugMax: 1, stof: true, props: [], tips: [] };
     window.KOOP = {}; fcModus = () => 'basis';   // Full Circle zoals hij in Survival gratis is
     window.se = o => Math.abs(playerX() - o.x) / nowScale(); window.vrij = () => !shoveA && atkFrame < 0 && !thr && swFrame < 0 && swRecover <= 0 && !stofA && atkCooldown <= 0;
     showMenu('menuLab'); setLevel(0, [lv]); beginPlay('normal'); },
@@ -88,9 +89,13 @@ spear:{
   // de vijf van de kern (Survival: niets gekocht). se(o): de afstand in sprite-eenheden, vrij(): Amir kan weer iets
   stab_shove:{kwets:1,geenRug:1,x:240,hpNu:[2],L:[3.6],bij:1.9,s:[0,30],ev:TIK,dan:[{als:'nr>start+28&&vrij()&&ver(L[0])<1.15',ev:NAAR},{als:'shoveDoel()',ev:DUW,s:[0,45]},{als:'nr>ft[1]+20&&vrij()',ev:TIK,s:[0,30],eind:115}]},
   throw:{kwets:1,x:100,hpNu:[2],L:[5.6],bij:5,s:[34,62],ev:WERP,dan:[{als:'nr>start+60&&vrij()&&spear&&L[0].inv<=0.2',ev:TIK,s:[0,30]},{als:'L[0].hp<=0&&vrij()&&nr>ft[0]+70',ev:NAAR},{als:'losseSperen.some(l=>Math.abs(playerX()-l.x)<30)',ev:{0:['-ArrowLeft'],4:['+e'],8:['-e']},eind:70}]},
+  // met maar een speer: na de worp lege handen, het E-knopje van het spel bij de speer, en E raapt hem op
+  throw_pickup:{kwets:1,x:100,geenRug:1,hpNu:[1],L:[5.3],bij:4.8,s:[34,62],ev:WERP,dan:[{als:'L[0].hp<=0&&vrij()&&nr>start+75',ev:NAAR},{als:'!spear&&spearX!=null&&Math.abs(playerX()-spearX)<90',ev:{0:['-ArrowLeft'],32:['+e'],36:['-e']},s:[20,55],eind:95}]},
   low_sweep:{kwets:1,geenRug:1,x:380,hpNu:[1,1],L:[3.4,-3.2],bij:1.35,s:[4,60],ev:VEEG,dan:[{als:'nr>start+150',ev:{},eind:1}]},
   blinding_sweep:{kwets:1,x:240,geenRug:1,L:[3.6,4.0,4.4],bij:2.1,s:[20,75],ev:ZAND,dan:[{als:'nr>start+190',ev:{},eind:1}]},
   full_circle:{kwets:1,x:240,geenRug:1,hpNu:[2],L:[3.6],bij:2.1,s:[20,60],ev:ZAND,dan:[{als:'L[0].verblind>0&&vrij()&&fcOpenDoel()&&ver(L[0])>0.75',ev:TIK,s:[0,50],eind:140}]},
+  // Amir stapt weg, de bandiet slaat echt mis (fcOpenTot), omdraaien en Full Circle
+  full_circle_miss:{kwets:1,x:360,b:1000,geenRug:1,hpNu:[1],L:[3.6],bij:9,ev:{},dan:[{als:'ver(L[0])<1',ev:{0:['+ArrowRight']}},{als:"L[0].state==='slag'&&L[0].frame>=8",ev:{},s:[0,999]},{als:'(L[0].fcOpenTot||0)>bavKlok',ev:{0:['-ArrowRight','+ArrowLeft'],3:['-ArrowLeft']}},{als:'facing<0&&vrij()&&fcOpenDoel()',ev:TIK,s:[0,45],eind:120}]},
   // de verdieping: gooien uit de rol, de steek uit de sprint, en wegrollen en teruggooien (F op beeld 40 van de rol is een perfecte)
   roll_throw:{knip:110,kwets:1,x:30,b:1000,soort:'kruisboogbandiet',hpNu:[1],L:[5],bout1:1.6,s:[0,95],ev:{0:['+ArrowLeft'],1:['+v'],5:['-v'],40:['+f'],44:['-f','-ArrowLeft']},dan:[{als:'L[0].hp<=0',ev:{},eind:110}]},
   dash_stab:{kwets:1,x:60,b:1000,hpNu:[1],L:[5.5],bij:5.3,ev:{0:['+Shift','+ArrowLeft']},dan:[{als:'ver(L[0])<2.3',ev:{0:['+f'],3:['-f'],6:['-ArrowLeft','-Shift']},s:[0,45]},{als:'L[0].hp<=0',ev:{},eind:110}]},

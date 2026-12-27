@@ -6,7 +6,7 @@ doet geen schade en in Co-op ziet ieder zijn eigen vogel, zoals `VLM` (notities/
 
 In de code: `KOE` (alle maten, tijden en plekken), `koeStap` (de regels), `koeTeken` (in `loop`, achter de personages),
 `koeBoomTeken` (de tak, in de props-lus) en `koeOverTeken` (in `scene`, tussen de lucht en de grond). Een level zet hem aan met
-`koereiger: 'ishmul'` of `'raid'`, een sleutel van `KOE.plek`.
+`koereiger: 'ishmul'`, `'raid'` of `'kofara'`, een sleutel van `KOE.plek`.
 
 ## De plekken (`KOE.plek`)
 
@@ -18,6 +18,11 @@ want decor schaalt met het scherm en de wereld-x niet; verschuift het stuk, dan 
 | Ishmul | linker laag van de acacia, dakrand van het linkerhuis, rieten kraam, dakrand van het huis aan de rivier, rand van de fontein | het zand links, het plein bij de start |
 | Water Court | de boom bij de ingang, de stenen brug, de tuinmuur | voor de tuin |
 | The Raid | grote acacia, scheve acacia, platte rots, koepelhut, tempeldak, baobab | drie stukken: bij de grote acacia, bij de scheve en bij de baobab |
+| groot Kofara (Stad 26, `'kofara'`) | grote kale boom, brede kale boom, arm van de takel, bovenop het rotshol, dakrand bij de verfhof | tussen de rotswand en de grote boom, bij het puin naast de toren |
+
+Groot Kofara schaalt mee met het scherm, dus daar staan de plekken als `huis` en `uit` (Amir vanaf de linkermuur van dat huis) en rekent `koeKofara` de x
+uit. `kaal: true` is een boom zonder blad: hij veert, maar er vallen geen blaadjes en er ritselt niets. Een level zonder rondes krijgt na `KOE.terug`
+(15 s) nieuwe vogels als ze allemaal weg zijn.
 
 **Hoeveel.** Nooit twee in beeld (eis van Tom). Per ronde hooguit twee op de map, minstens 2700 wereld-px uit elkaar, en in de Water
 Court hooguit een. Een op de vier rondes geen (de lege knikker), en nooit twee keer achter elkaar op dezelfde plek (`koePlan`).
