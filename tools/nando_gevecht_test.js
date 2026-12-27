@@ -34,7 +34,7 @@ const srv = http.createServer((q, r) => {
       window.N = () => reinieren.find(s => s.nando);
       // zet hem stil op zoveel Amir van Amir, aan kant k (1: rechts van Amir), klaar voor een proef
       window.stel = (ver, k) => { const s = N(); s.x = world + k * ver * reinaA(); s.face = -k; s.hp = s.maxHp = 99; s.inv = s.reactT = s.tell = 0; s.leeg = s.licht = false; s.ontwijk = null; s.slam = false;
-        s.gezien = true; s.wacht = 1e9; s.anim = 'stil'; s.fr = 0; s.t = 0; s.off = s.offOud = 0; nanVlieg = []; lives = 99; invuln = 0; hurt = 0; knock = 0; return s; };
+        s.gezien = true; s.wacht = s.worpT = 1e9; s.anim = 'stil'; s.fr = 0; s.t = 0; s.off = s.offOud = 0; nanVlieg = []; lives = 99; invuln = 0; hurt = 0; knock = 0; return s; };
       // speel een slag stap voor stap af; springT: zoveel s na het begin springt Amir (null: hij staat of bukt zoals hij nu is)
       window.speel = (anim, ver, k, springT) => { const s = stel(ver, k), w0 = world, h0 = ph, voor = lives; nanZet(s, anim); const raak = [];
         for (let t = 0; t < 4 && s.anim === anim; t += 1 / 60){ if (springT != null){ const u = t - springT; ph = u > 0 ? Math.max(0, JUMP_V * u - GRAVITY * u * u / 2) : 0; }
@@ -99,7 +99,7 @@ const srv = http.createServer((q, r) => {
     await start('speer');
     for (const [a, soort, sch] of [['worpk', 'klein', 1], ['worpg', 'groot', 2]]) for (const buk of [false, true]){
       if (buk){ await page.keyboard.down('ArrowDown'); await page.waitForFunction(() => duckT >= 1); }
-      await page.evaluate(a => { const s = stel(4, -1); nanZet(s, a); }, a);
+      await page.evaluate(a => { const s = stel(4, -1); s.vrij = true; nanZet(s, a); }, a);   // vrij: na de worp blijft hij staan
       if (a === 'worpg' && !buk){ await page.waitForFunction(() => nanVlieg.length && nanVlieg[0].t > 0.2); await foto('zwaardworp'); }
       await page.waitForFunction(() => nanVlieg.length && nanVlieg[0].vast); const lv = await page.evaluate(() => 99 - lives);
       if (a === 'worpg' && !buk){ await foto('lege_handen'); const leeg = await page.evaluate(() => N().leeg); await page.waitForFunction(() => N().anim === 'trek' && N().fr >= 22 || N().anim === 'stil'); zeg(leeg && !(await page.evaluate(() => N().leeg)), 'na het grote zwaard is hij open tot hij een nieuw heeft'); }
@@ -109,12 +109,12 @@ const srv = http.createServer((q, r) => {
     }
     for (const buk of [false, true]){
       if (buk){ await page.keyboard.down('ArrowDown'); await page.waitForFunction(() => duckT >= 1); }
-      await page.evaluate(() => { const s = stel(3.6, -1); s.licht = true; nanZet(s, 'worpg'); });
+      await page.evaluate(() => { const s = stel(3.6, -1); s.vrij = true; s.licht = true; window.WORP = []; const w = nanWerp; if (!window.W0){ window.W0 = w; nanWerp = (s, k) => { WORP.push(s.licht ? 'licht' : k); W0(s, k); }; } nanZet(s, 'worpg'); });
       if (!buk){ await page.waitForFunction(() => N().fr >= 13); await foto('licht_gloed'); }
       await page.waitForFunction(() => nanVlieg.length && nanVlieg[0].t > 0.22); if (!buk) await foto('licht_vlucht');
       await page.waitForFunction(() => !nanVlieg.length && N().anim === 'stil'); if (!buk) await foto('licht_terug');
-      const r = await page.evaluate(() => ({ lv: 99 - lives, leeg: N().leeg })); if (buk) await page.keyboard.up('ArrowDown');
-      zeg(r.lv === (buk ? 0 : 1) && !r.leeg, 'de lichtworp' + (buk ? ' gebukt' : ' staand') + ': ' + r.lv + ' schade, en geen lege handen');
+      const r = await page.evaluate(() => ({ lv: 99 - lives, leeg: N().leeg, w: WORP.join('+') })); if (buk) await page.keyboard.up('ArrowDown');
+      zeg(r.lv === (buk ? 0 : 1) && !r.leeg, 'de lichtworp' + (buk ? ' gebukt' : ' staand') + ': ' + r.lv + ' schade, en geen lege handen (' + r.w + ')');
     }
   }
   if (wil('slam')){
@@ -167,7 +167,7 @@ const srv = http.createServer((q, r) => {
   }
   if (wil('vecht')){                               // een echt gevecht: Amir staat stil, slaat soms, en hij doet wat hij wil
     await start('speer');
-    await page.evaluate(() => { const s = stel(4.5, -1); s.hp = s.maxHp = 14; s.wacht = 0; });
+    await page.evaluate(() => { const s = stel(4.5, -1); s.hp = s.maxHp = 14; s.wacht = s.worpT = 0; });
     const log = [];
     for (let i = 0; i < 260; i++){
       await page.waitForTimeout(100);
