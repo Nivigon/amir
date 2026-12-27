@@ -30,6 +30,8 @@ zijn lengte (1,3 Amir). Wat er op welk beeld klinkt staat in `NAN.tik`. Slag, st
 **De stem** (ElevenLabs, "N'ondo", Congolees accent, `sounds/nando/`): Two blades. One grave. / Catch. / Too slow. / Bleed quiet., een
 pijnkreun en een laatste adem. Van elk de eerste versie, van de laatste adem de tweede.
 
+**Het gevecht** (N'ondo: Test 2, nog te bouwen): `notities/nando-gevecht.md`. `nando.json` heeft daarvoor `blad`: per beeld waar het zwaard zit.
+
 ## Zijn zwaard, en de speer die ervan komt
 
 Tom, 27-12-2026: een elite vecht met een specialer blad, en van dat blad wordt een speerpunt gemaakt voor een nieuwe speer van Mkuki.
