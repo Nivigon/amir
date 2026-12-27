@@ -12,7 +12,7 @@
 // tussenruimte zolang er nog niets geraakt is), bout (het tweede moment als de pijl zo dichtbij is), sterk, vaart, nu (de upgrades van Torch),
 // open (hij kan geraakt worden) en vang (het tweede moment als hij een klap blokt).
 // Voor Sticks: koop (wat er in de winkel gekocht is, zoals { wijd: 1 }; niets is de gratis kit van Survival), kwets (Amir is echt te raken: nodig voor
-// een blok, en levens in de log), h en y (een lagere uitsnede), en dan: een rij momenten na elkaar, elk { als, ev, s, eind }. Met erbij komen er op dat moment vijanden bij. als is een regel code die
+// een blok, en levens in de log), h en y (een lagere uitsnede), en dan: een rij momenten na elkaar, elk { als, ev, s, eind }. Met erbij komen er op dat moment vijanden bij (erbijHp: al gewond). als is een regel code die
 // in het spel waar moet worden (L zijn de vijanden, ver(o) de afstand in Amir), dan pas begint het volgende moment. De log meldt elke treffer, blok en stun met een !.
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..'), T = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.json': 'application/json', '.mp3': 'audio/mpeg', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.css': 'text/css', '.woff2': 'font/woff2' };
@@ -33,8 +33,8 @@ const SPRONG = "L[0].state==='strike'&&L[0].frame>=9";
 const CLIPS = { sticks: {
   // het kaartje in de lobby: het blok, de counter en een slag na
   kaart:{hp:3,open:1,x:250,L:[3.6],bij:1.5,eind:900,ev:{0:['+c']},vang:1,s2:[0,45],eind2:95,ev2:{4:['+f'],7:['-f'],8:['-c']}},
-  // de hele kern in een filmpje: twee slagen, blok, counter, en de Ground slam op hem en een tweede bandiet
-  kit:{knip:30,x:240,kwets:1,L:[3.6],bij:1.3,s:[0,45],ev:FF,dan:[RONDE[0],{als:GEVANGEN,ev:COUNTER,s:[-1,40]},{als:'nr>ft[1]+58',erbij:[4.6],ev:{}},{als:'ver(L[1])<2.2',ev:SLAM,s:[18,85],eind:105}]},
+  // de hele kern in een filmpje: twee slagen, blok, counter, en de Ground slam die hem en een al gewonde tweede bandiet doodt
+  kit:{knip:30,x:240,kwets:1,L:[3.6],bij:1.3,s:[0,45],ev:FF,dan:[RONDE[0],{als:GEVANGEN,ev:COUNTER,s:[-1,40]},{als:'nr>ft[1]+96',erbij:[5],erbijHp:0.5,ev:{}},{als:'L[0].stokStun<=0&&ver(L[0])<1.9',ev:SLAM,s:[18,85],eind:165}]},
   two_strikes:{x:260,L:[3.6],bij:1.3,eind:72,s:[-4,62],ev:FF},
   block:{x:260,kwets:1,L:[3.6],bij:9,ev:{},dan:[{als:SLAAT,ev:{0:['+c'],75:['-c']},s:[4,70],eind:115}]},
   counter:{knip:20,x:260,kwets:1,hp:5,L:[3.6],bij:9,ev:{},dan:[{als:SLAAT,ev:{0:['+c']},s:[10,999]},{als:GEVANGEN,ev:COUNTER,s:[-1,60],eind:110}]},
@@ -141,7 +141,7 @@ const srv=http.createServer((q,r)=>{const p=decodeURIComponent(q.url.split('?')[
    if(!C.later&&start<0&&nr>=5&&Math.abs(playerX()-L[0].x)<C.bij*islotA())start=nr;
    if(C.bout&&start>=0&&st2<0){if(nr>104&&!window.vast_){window.vast_=nr;window.dispatchEvent(new KeyboardEvent('keydown',{key:'f',bubbles:true}));}if(nr-window.vast_>44&&krbPijlen.some(p=>Math.abs(p.x-playerX())<C.bout*islotA()))st2=nr;}
    if(C.na&&st2<0&&start>=0&&nr>start+C.na&&!vsKlap&&!rol&&L.some(o=>o.hp>0&&Math.abs(playerX()-o.x)<C.bij2*islotA()))st2=nr;
-   if(C.dan&&start>=0&&fi<C.dan.length&&new Function('return '+C.dan[fi].als)()){ft[fi]=nr;for(const v of C.dan[fi].erbij||[]){sbSpawn(C.soort||'bandiet',-1,playerX()-v*islotA());const o=islotVijanden().at(-1)[1];o.x=playerX()-v*islotA();L.push(o);}fi++;}
+   if(C.dan&&start>=0&&fi<C.dan.length&&new Function('return '+C.dan[fi].als)()){ft[fi]=nr;for(const v of C.dan[fi].erbij||[]){sbSpawn(C.soort||'bandiet',-1,playerX()-v*islotA());const o=islotVijanden().at(-1)[1];o.x=playerX()-v*islotA();if(C.dan[fi].erbijHp)o.hp=C.dan[fi].erbijHp;L.push(o);}fi++;}
    for(const [s0,E] of [[start,C.ev],[st2,C.ev2||{}],...(C.dan||[]).slice(0,fi).map((d,i)=>[ft[i],d.ev])])if(s0>=0)for(const kk in E)if(tik(s0,+kk))for(const e of E[kk]){const key=e.slice(1);window.dispatchEvent(new KeyboardEvent(e[0]==='+'?'keydown':'keyup',{key,bubbles:true}));}
    if(C.gat&&!(vsStoot&&vsStoot.raak)&&!L.some(o=>o.stokStun>0))L.forEach((o,i)=>{if(i)o.x=L[0].x-C.gat[i]*islotA();});if(C.nu&&start<0)vsVaartZet(5);
    nr=nw;if(C.vang&&start>=0&&st2<0&&stokBlok.gevangen)st2=nr;if(C.open)invuln=0;else if(!C.kwets)invuln=99;else if(i<2)invuln=0;invulnStil=99;__stap(sp*1000/60);

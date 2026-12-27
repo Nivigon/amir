@@ -43,7 +43,7 @@ Het kaartje `card.webm` dat al in de lobby speelt is de clip `kaart`. Alles is d
 
 | film | naam | toetsen | wat er gebeurt |
 | --- | --- | --- | --- |
-| `kit` | de hele kern in een filmpje (27-12-2026) | F, F, C, F, dan in de lucht ↓ + F | twee slagen, blok, counter (STUNNED), en de Ground slam op hem en een tweede bandiet |
+| `kit` | de hele kern in een filmpje (27-12-2026) | F, F, C, F, dan in de lucht ↓ + F | twee slagen, blok, counter (STUNNED), en de Ground slam doodt hem en een tweede bandiet. Die tweede komt al gewond aan (`erbijHp` 0,5), want de tweede in de rij krijgt van de slam maar een half leven |
 | `two_strikes` | Two strikes | F, F | twee keer een half leven; daarna gaat hij in dekking, een derde slag ketst af |
 | `block` | Block | C vasthouden | zijn klap kaatst af, alleen van voren, hooguit 3 s |
 | `counter` | The counter | C, dan F | een heel leven en 2 s STUNNED, alleen na een gevangen klap |
