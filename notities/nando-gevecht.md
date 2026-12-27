@@ -1,6 +1,18 @@
 # N'ondo: het gevecht (overdracht voor N'ondo: Test 2)
 
-**Opdracht (Tom, 27-12-2026):** bouw **N'ondo: Test 2** (`NANDO_2` in `NANDO_LEVELS`), waarin Amir tegen hem vecht. Toestemming voor dit
+**Gebouwd op 27-12-2026.** Hoe het nu in de code zit staat in `notities/nando.md` ("Het gevecht"). Dit blijft staan om de wensen van Tom en de
+raakbeelden. Wat anders werd dan hieronder:
+
+- **De steek heeft een bovengrens** (0,5 Amir, `NDO.steekBoven`). Het blad zit op 0,72 en Amirs sprong komt tot 0,83: met het echte blad paste hij er
+  bijna nooit overheen. De wervel kreeg de ondergrens (0,76) die hieronder al als mogelijkheid stond.
+- **`s.x` schuift elk beeld mee**, niet pas aan het eind van een slag: anders raken vuur, geest en golf hem waar hij niet meer staat.
+- **De strook waar hij uit springt** brandt hem daarna niet meer: de salto landt soms nog in de staart. Een backjump die hij niet leest
+  kost hem 2: de straal en de grond.
+- **De lichtworp** stopt 0,5 s na het loslaten: licht verzamelt zich in zijn lege hand, en in de vechthouding komt het zwaard in 0,3 s uit goud terug.
+- **De kruishaal en de steek** stappen niet dichter bij Amir dan 0,5 (`NDO.vol`): anders stond hij na een paar slagen in hem. De wervel gaat wel door.
+- **Een rots tussen hem en Amir:** dan gooit hij ook van dichterbij dan 3 Amir.
+
+**Opdracht (Tom, 27-12-2026, uitgevoerd):** bouw **N'ondo: Test 2** (`NANDO_2` in `NANDO_LEVELS`), waarin Amir tegen hem vecht. Toestemming voor dit
 testlevel is er (regel 3); pushen, pull request openen en mergen mag zonder vragen (regel 6). Hij is een elite, geen baas (regel 12).
 Test 1 (hem zelf besturen, `NAN`) blijft precies werken. Lees eerst `notities/nando.md`, `notities/reina.md` en `notities/regels.md`.
 

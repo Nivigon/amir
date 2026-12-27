@@ -1,0 +1,182 @@
+// Proefrit voor het gevecht met N'ondo (NDO, notities/nando.md): laadt N'ondo: Test 2 en bewijst wat de overdracht vroeg.
+//   node tools/nando_gevecht_test.js [map voor de afdrukken] [--deel=komt,bukken,spring,speer,open,dood,worp,slam,vuur,blad,vecht]
+// Bukken en springen worden stap voor stap nagerekend (vast 1/60 s), de speren, de grondklap en het vuur lopen in het echte spel.
+const { chromium } = require('playwright');
+const http = require('http'), fs = require('fs'), path = require('path');
+const ROOT = path.resolve(__dirname, '..'), args = process.argv.slice(2);
+const shots = args.find(a => !a.startsWith('--')) || null, deel = ((args.find(a => a.startsWith('--deel=')) || '').slice(7) || '').split(',').filter(Boolean);
+const wil = k => !deel.length || deel.includes(k);
+let mis = 0; const zeg = (ok, t) => { if (!ok) mis++; console.log((ok ? 'goed  ' : 'FOUT  ') + t); };
+const srv = http.createServer((q, r) => {
+  const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0]));
+  fs.readFile(f, (e, d) => { if (e){ r.writeHead(404); r.end(); return; }
+    const t = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.json': 'application/json', '.mp3': 'audio/mpeg', '.webp': 'image/webp', '.jpg': 'image/jpeg' }[path.extname(f)] || 'application/octet-stream';
+    r.writeHead(200, { 'Content-Type': t }); r.end(d); });
+}).listen(0, async () => {
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: shots ? 2 : 1 });
+  page.setDefaultTimeout(90000);
+  const fouten = new Set();
+  page.on('pageerror', e => fouten.add('fout: ' + e.message));
+  page.on('console', m => { if (m.type() === 'error') fouten.add('console: ' + m.text()); });
+  page.on('response', r => { if (r.status() >= 400) fouten.add(r.status() + ' ' + r.url()); });
+  let n = 0;
+  const foto = async naam => { if (!shots) return; fs.mkdirSync(shots, { recursive: true }); await page.screenshot({ path: path.join(shots, String(n++).padStart(3, '0') + '_' + naam + '.png') }); };
+  await page.goto('http://127.0.0.1:' + srv.address().port + '/index.html');
+  await page.waitForFunction(() => typeof setLevel === 'function' && typeof NANDO_LEVELS !== 'undefined');
+  await page.waitForTimeout(1000);
+  const start = async wapen => {
+    await page.evaluate(w => { duoKeuze.wapen = w; setLevel(1, NANDO_LEVELS); duoKeuzeDoor = true; beginPlay('normal'); }, wapen);
+    await page.waitForFunction(() => running && !laadWacht); await page.waitForTimeout(300);
+    await page.evaluate(() => { world = -1100; lives = 99; });
+    await page.waitForFunction(() => reinieren.length && nanData && nanKlaar());
+    await page.evaluate(() => {
+      window.N = () => reinieren.find(s => s.nando);
+      // zet hem stil op zoveel Amir van Amir, aan kant k (1: rechts van Amir), klaar voor een proef
+      window.stel = (ver, k) => { const s = N(); s.x = world + k * ver * reinaA(); s.face = -k; s.hp = s.maxHp = 99; s.inv = s.reactT = s.tell = 0; s.leeg = s.licht = false; s.ontwijk = null; s.slam = false;
+        s.gezien = true; s.wacht = s.worpT = 1e9; s.anim = 'stil'; s.fr = 0; s.t = 0; s.off = s.offOud = 0; nanVlieg = []; lives = 99; invuln = 0; hurt = 0; knock = 0; return s; };
+      // speel een slag stap voor stap af; springT: zoveel s na het begin springt Amir (null: hij staat of bukt zoals hij nu is)
+      window.speel = (anim, ver, k, springT) => { const s = stel(ver, k), w0 = world, h0 = ph, voor = lives; nanZet(s, anim); const raak = [];
+        for (let t = 0; t < 4 && s.anim === anim; t += 1 / 60){ if (springT != null){ const u = t - springT; ph = u > 0 ? Math.max(0, JUMP_V * u - GRAVITY * u * u / 2) : 0; }
+          world = w0; invuln = 0; const v = lives; updateNando(s, 1 / 60, reiPl, reiCl); if (lives < v) raak.push(s.fr); }
+        world = w0; ph = h0; invuln = 0; hurt = 0; knock = 0; lives = 99; s.wacht = 1e9; return raak; };
+    });
+  };
+  if (wil('komt')){
+    await start('speer');
+    await page.evaluate(() => { world = N().x + 5.5 * reinaA(); });
+    const log = []; let naar = 0;
+    for (let i = 0; i < 300 && !(naar && /^haal/.test(naar.a)); i++){ await page.waitForTimeout(100); const st = await page.evaluate(() => { const s = N(); return { a: s.anim, ver: +((playerX() - s.x) / reinaA()).toFixed(2), lv: lives, z: s.gezien }; }); if (!log.length || log[log.length - 1].a !== st.a) log.push(st); naar = st; if (i === 12) await foto('komt'); }
+    console.log('      ', log.map(l => l.a + '@' + l.ver).join(' '));
+    zeg(naar.z && log.some(l => l.a === 'ren1') && log.some(l => /^haal/.test(l.a)), 'hij ziet je, rent en slaat (levens ' + naar.lv + ')');
+  }
+  for (const w of ['speer', 'stok', 'vuur']) if (wil('bukken')){
+    await start(w);
+    const staand = await page.evaluate(() => ['haal2', 'haal2x', 'springw'].map(a => a + ': ' + [0.5, 0.9, 1.3].map(v => speel(a, v, 1).length).join('/')));
+    await page.evaluate(() => stel(3, 1)); await page.keyboard.down('ArrowDown'); await page.waitForFunction(() => duckT >= 1);
+    const uit = await page.evaluate(() => { const r = []; for (const a of ['haal2', 'haal2x', 'springw']) for (const k of [-1, 1]) for (let v = 0.2; v < 3; v += 0.1){ const x = speel(a, v, k); if (x.length) r.push(a + ' ' + v.toFixed(1) + ' kant ' + k + ' beeld ' + x); } return { r, d: duckShare }; });
+    if (w === 'speer'){ await page.evaluate(() => { const s = stel(0.8, 1); nanZet(s, 'haal2'); }); await page.waitForFunction(() => N().fr >= 18); await foto('bukken'); }
+    await page.keyboard.up('ArrowDown');
+    zeg(!uit.r.length, w + ': gebukt (' + uit.d.toFixed(2) + ') raakt geen enkele wervel, staand wel (' + staand.join(', ') + ') ' + uit.r.slice(0, 4).join('; '));
+    zeg(staand.every(t => /: .*[1-9]/.test(t)), w + ': staand raakt de wervel');
+  }
+  if (wil('spring')){
+    await start('speer');
+    const u = await page.evaluate(() => { const r = {}; for (const k of [-1, 1]) for (const v of [0.6, 0.9, 1.2]){ const st = speel('haal4', v, k), ok = []; for (let t = -0.4; t < 0.4; t += 0.04) if (!speel('haal4', v, k, t).some(f => f < 12)) ok.push(t.toFixed(2)); r[k + '/' + v] = [st.length, ok]; }
+      const h = speel('haal1', 0.9, 1), ver = speel('haal1', 2.2, 1); return { r, h, ver }; });
+    console.log('      ', JSON.stringify(u.r));
+    zeg(Object.values(u.r).every(q => q[0] >= 1 && q[1].length >= 2), 'een sprong op tijd gaat over de steek, staand raakt hij');
+    zeg(u.h.length === 2 && !u.ver.length, 'de kruishaal raakt twee keer van dichtbij (' + u.h + ') en niet als je weg stapt');
+  }
+  if (wil('speer')){
+    await start('speer');
+    let hits = 0; const uit = [];
+    for (let i = 0; i < 10; i++){
+      const hp = await page.evaluate(i => { const s = stel(3 + (i % 5) * 0.6, i % 2 ? 1 : -1), dir = Math.sign(s.x - world), sc = nowScale(), V = JAV.tiles * JAV.tile * CHAR_H * sc; facing = dir; spear = false;
+        jav = { x: world + dir * 0.6 * reinaA(), h: ph + 0.72 * CHAR_H, vx: dir * V, vh: 0, dir, state: 'vlucht', sa: dir === 1 ? 0 : Math.PI, t: 0, wob: 0, sag: 0, stand: false, hit: false, x0: world }; javLost = 0; window.J = jav; return s.hp; }, i);
+      await page.waitForTimeout(420); if (i < 3) await foto('speer');
+      await page.waitForFunction(() => J.state !== 'vlucht' && J.state !== 'val');
+      const r = await page.evaluate(() => ({ hp: N().hp, a: N().anim, st: jav && jav.state, x: jav && jav.x, eind: endWall() }));
+      if (r.hp < hp) hits++; uit.push((r.hp < hp ? 'raak' : 'langs') + '/' + r.st); if (r.st == null || r.x < r.eind) zeg(false, 'de speer is niet te halen');
+      if (i === 4) zeg(hits === 2, 'van 5 speren op afstand raken er 2 (' + hits + ')');
+    }
+    zeg(hits === 4, 'van 10 speren raken er 4: ' + uit.join(' '));
+    const dicht = await page.evaluate(() => { let r = 0; for (let i = 0; i < 5; i++){ const s = stel(1.4, 1); s.speerZak = [1, 1, 1, 1, 1]; jav = { x: world + 0.6 * reinaA(), h: 0.7 * CHAR_H, vx: 3000, vh: 0, dir: 1, state: 'vlucht', hit: false }; ndoSpeer(s); if (!s.ontwijk && s.speerZak.length === 5) r++; } jav = null; return r; });
+    zeg(dicht === 5, 'van dichtbij gooien trekt geen knikker en raakt altijd');
+    const rug = await page.evaluate(() => { const s = stel(4, 1); s.face = 1; s.speerZak = [1]; jav = { x: world, h: 0.7 * CHAR_H, vx: 1500, vh: 0, dir: 1, state: 'vlucht', hit: false }; ndoSpeer(s); jav = null; return !s.ontwijk; });
+    zeg(rug, 'in zijn rug ontwijkt hij nooit');
+  }
+  if (wil('open')){
+    await start('speer');
+    const r = await page.evaluate(() => { const uit = {}; const klap = (z, soort, sch) => { const s = stel(1, 1); z(s); s.wankT = 9; const h = s.hp; hitNando(s, soort, sch); return h - s.hp; };
+      uit.gewoon = klap(() => {}, 'steek'); uit.leeg = klap(s => { nanZet(s, 'trek'); s.leeg = true; }, 'steek'); uit.worp = klap(s => { nanZet(s, 'trek'); s.leeg = true; }, 'worp');
+      uit.hand = klap(s => nanZet(s, 'salto', 20), 'steek'); uit.geest = (() => { const s = stel(1, 1), h = s.hp; gsKlap('reinieren', s, 2, 1); return h - s.hp; })();
+      const s = stel(1, 1); s.wankT = 0; hitNando(s, 'steek'); uit.wankel = s.anim; s.inv = 0; nanZet(s, 'haal1'); hitNando(s, 'steek'); uit.door = s.anim; return uit; });
+    zeg(r.gewoon === 1 && r.leeg === 2 && r.worp === 2 && r.hand === 2 && r.geest === 2, 'open telt dubbel, en Golden Opportunity geeft zijn volle schade ' + JSON.stringify(r));
+    zeg(r.wankel === 'geraakt' && r.door === 'haal1', 'hij wankelt op de eerste treffer, en een slag loopt door');
+  }
+  if (wil('worp')){
+    await start('speer');
+    for (const [a, soort, sch] of [['worpk', 'klein', 1], ['worpg', 'groot', 2]]) for (const buk of [false, true]){
+      if (buk){ await page.keyboard.down('ArrowDown'); await page.waitForFunction(() => duckT >= 1); }
+      await page.evaluate(a => { const s = stel(4, -1); s.vrij = true; nanZet(s, a); }, a);   // vrij: na de worp blijft hij staan
+      if (a === 'worpg' && !buk){ await page.waitForFunction(() => nanVlieg.length && nanVlieg[0].t > 0.2); await foto('zwaardworp'); }
+      await page.waitForFunction(() => nanVlieg.length && nanVlieg[0].vast); const lv = await page.evaluate(() => 99 - lives);
+      if (a === 'worpg' && !buk){ await foto('lege_handen'); const leeg = await page.evaluate(() => N().leeg); await page.waitForFunction(() => N().anim === 'trek' && N().fr >= 22 || N().anim === 'stil'); zeg(leeg && !(await page.evaluate(() => N().leeg)), 'na het grote zwaard is hij open tot hij een nieuw heeft'); }
+      if (buk) await page.keyboard.up('ArrowDown');
+      zeg(lv === (buk ? 0 : sch), soort + (buk ? ' gebukt' : ' staand') + ': ' + lv + ' schade');
+      await page.waitForTimeout(400);
+    }
+    for (const buk of [false, true]){
+      if (buk){ await page.keyboard.down('ArrowDown'); await page.waitForFunction(() => duckT >= 1); }
+      await page.evaluate(() => { const s = stel(3.6, -1); s.vrij = true; s.licht = true; window.WORP = []; const w = nanWerp; if (!window.W0){ window.W0 = w; nanWerp = (s, k) => { WORP.push(s.licht ? 'licht' : k); W0(s, k); }; } nanZet(s, 'worpg'); });
+      if (!buk){ await page.waitForFunction(() => N().fr >= 13); await foto('licht_gloed'); }
+      await page.waitForFunction(() => nanVlieg.length && nanVlieg[0].t > 0.22); if (!buk) await foto('licht_vlucht');
+      await page.waitForFunction(() => !nanVlieg.length && N().anim === 'stil'); if (!buk) await foto('licht_terug');
+      const r = await page.evaluate(() => ({ lv: 99 - lives, leeg: N().leeg, w: WORP.join('+') })); if (buk) await page.keyboard.up('ArrowDown');
+      zeg(r.lv === (buk ? 0 : 1) && !r.leeg, 'de lichtworp' + (buk ? ' gebukt' : ' staand') + ': ' + r.lv + ' schade, en geen lege handen (' + r.w + ')');
+    }
+  }
+  if (wil('slam')){
+    await start('stok');
+    const uit = [];
+    for (let i = 0; i < 6; i++){
+      await page.evaluate(i => { const s = stel(1.7 + (i % 3) * 0.3, i % 2 ? 1 : -1); facing = Math.sign(s.x - world); if (i >= 3) s.hp = 5; window.HP0 = s.hp; gkKoelT = 0; window.A = []; }, i);
+      await page.keyboard.press('ArrowUp'); await page.waitForFunction(() => ph > 0.6 * CHAR_H);
+      await page.evaluate(() => { if (!gkFase) gkStart(); });
+      const zien = new Set(); let gefoto = false;
+      for (let t = 0; t < 40; t++){ const a = await page.evaluate(() => [N().anim, N().fr, !!gkRaak]); zien.add(a[0]); if (!gefoto && a[0] === 'springw' && a[1] >= 10){ gefoto = true; await foto('slam'); } await page.waitForTimeout(60); }
+      uit.push(await page.evaluate(() => HP0 - N().hp) + ':' + [...zien].filter(a => a !== 'stil').join('+')); await page.waitForFunction(() => onGround);
+      await page.waitForFunction(() => N().anim === 'stil');
+    }
+    const over = q => q.filter(u => /^0:.*springw/.test(u)).length;
+    zeg(over(uit.slice(0, 3)) === 2 && over(uit.slice(3)) === 2, 'van 3 grondklappen springt hij er over 2: ' + uit.join('  '));
+    zeg(uit.slice(3).filter(u => /springw/.test(u)).every(u => /haal2x/.test(u)), 'op de tweede helft gaat de sprong door in de dubbele wervel');
+  }
+  if (wil('vuur')){
+    await start('vuur');
+    const uit = [];
+    for (let i = 0; i < 6; i++){
+      await page.evaluate(i => { const s = stel(1.0, i % 2 ? 1 : -1); facing = Math.sign(s.x - world); window.HP0 = s.hp; vsKool.length = 0; vsHeeft = () => true; }, i);
+      await page.keyboard.press('ArrowUp'); await page.waitForFunction(() => ph > 0.3 * CHAR_H);
+      await page.evaluate(() => vsBackjump());
+      const zien = new Set(); for (let t = 0; t < 32; t++){ const a = await page.evaluate(() => [N().anim, N().fr]); zien.add(a[0]); if (i < 3 && a[0] === 'salto' && a[1] >= 7 && a[1] < 10) await foto('salto'); await page.waitForTimeout(60); }
+      uit.push(await page.evaluate(() => HP0 - N().hp) + ':' + [...zien].filter(a => a !== 'stil').join('+')); await page.waitForFunction(() => onGround && N().anim === 'stil');
+    }
+    zeg(uit.slice(0, 3).filter(u => u.startsWith('0:salto')).length === 2 && uit.slice(3).filter(u => u.startsWith('0:salto')).length === 2, 'van 3 backjumps springt hij uit 2 weg, uit 1 brandt hij: ' + uit.join('  '));
+  }
+  if (wil('blad')){                                // elk raakbeeld met de hitboxen aan, links en rechts
+    await start('speer');
+    const lijst = await page.evaluate(() => { showBoxes = true; const r = []; for (const a in NDO.slag) for (const [v, t] of NDO.slag[a]) for (let f = v; f <= t; f++) r.push([a, f]); return r; });
+    if (shots) for (const k of [1, -1]) for (const [a, f] of lijst){
+      await page.evaluate(([a, f, k]) => { const s = stel(1.2, k); godMode = true; paused = true; s.anim = a; s.fr = f; nanReis(s); s.offOud = s.off; }, [a, f, k]);
+      await page.waitForTimeout(40); await foto('blad_' + (k < 0 ? 'rechts' : 'links') + '_' + a + '_' + f);
+    }
+    const leeg = await page.evaluate(l => { paused = false; godMode = false; showBoxes = false; return l.filter(([a, f]) => !nanData.blad[nanF(a)[f][0]]).map(q => q.join(' ')); }, lijst);
+    console.log('       raakbeelden: ' + lijst.length + ', zonder zichtbaar blad: ' + leeg.join(', '));
+  }
+  for (const d of ['dood1', 'dood2']) if (wil('dood')){
+    await start('speer');
+    await page.evaluate(d => { const s = stel(1.5, 1); s.doodZak = [d]; s.hp = 1; hitNando(s, 'steek'); window.T0 = performance.now(); }, d);
+    const dicht = await page.evaluate(() => { const s = N(), h = s.hp; s.inv = 0; return !hitNando(s, 'steek') && s.hp === h && !mpcLeeft(s); });
+    await page.waitForFunction(d => N().anim === d + 'p', d); await foto('pauze_' + d); await page.waitForFunction(() => N().lig); await foto('ligt_' + d);
+    const r = await page.evaluate(d => { const s = N(); return { a: s.anim, eind: s.fr === nanF(d).length - 1, pauze: s.doodPauze }; }, d);
+    await page.waitForFunction(() => won);
+    zeg(dicht && r.a === d && r.eind && r.pauze >= 1.6 && r.pauze < 2.2, d + ': eindigt liggend, na ' + r.pauze.toFixed(2) + ' s pauze, en het level is uit');
+    await page.evaluate(() => { won = false; document.getElementById('win').classList.remove('on'); });
+  }
+  if (wil('vecht')){                               // een echt gevecht: Amir staat stil, slaat soms, en hij doet wat hij wil
+    await start('speer');
+    await page.evaluate(() => { const s = stel(4.5, -1); s.hp = s.maxHp = 14; s.wacht = s.worpT = 0; });
+    const log = [];
+    for (let i = 0; i < 260; i++){
+      await page.waitForTimeout(100);
+      const st = await page.evaluate(i => { const s = N(); if (!s) return null; if (i % 40 === 39){ world = s.x + (i % 80 === 39 ? 4.6 : 1.5) * reinaA(); } if (i % 25 === 24){ s.inv = 0; hitNando(s, 'steek'); } invuln = 0; return { a: s.anim + (s.licht ? '*' : ''), hp: s.hp, lv: lives, ver: +((playerX() - s.x) / reinaA()).toFixed(1) }; }, i);
+      if (st && (!log.length || log[log.length - 1].a !== st.a)) log.push(st); if (shots && i % 6 === 0) await foto('vecht');
+    }
+    console.log('      ', log.map(l => l.a + '@' + l.ver + '/' + l.hp + '/' + l.lv).join(' '));
+    zeg(new Set(log.map(l => l.a)).size >= 7, 'in 26 s vechten gebruikt hij ' + new Set(log.map(l => l.a)).size + ' animaties');
+  }
+  console.log(fouten.size ? [...fouten].join('\n') : 'geen fouten in de console');
+  await browser.close(); srv.close(); process.exit(mis || fouten.size ? 1 : 0);
+});
