@@ -35648,6 +35648,7 @@ function javUpdate(dt, plats, scale){
   const muurR = huis ? huis.r : cliffAt().wall, muurL = huis ? binnenLinks(huis) : endWall();
   for (let k = 0; k < stap; k++){
     vhSpeerRand(jav);                                // de Verfhof: niet voorbij de rand, daar kom je niet bij (VERFHOF)
+    arnSpeerRand(jav);                               // de arena: niet voorbij de zijpoorten (ARN)
     if (jav.state === 'vlucht') jav.sa = javAngle(scale);
     const fOud = javFloor(jav.x, plats, jav.h);
     // De speer begint al in een blok: Amir staat tegen een hoge wand (het huis van het dorpshoofd van The Raid, een
@@ -64496,6 +64497,17 @@ function arnKlem(){
   const marge = ARN.binnen * CHAR_H * nowScale();
   world = Math.max(m.wx(P.l.binnen) + marge, Math.min(m.wx(P.r.binnen) - marge, world));   // niet de poort in: tot net voor de gevel (Tom, 12-12)
 }
+// een speer die de arena uit vliegt valt net binnen de zijpoort neer, zoals in de Verfhof (vhSpeerRand). endWall en cliffAt kennen
+// in Co-op alleen de grens van de straat van Ishmul, dus hij vloog over de poort heen en lag dan waar niemand bij kan (Tom, 27-12-2026)
+function arnSpeerRand(j){
+  if (!arnAan() || sandbox) return;
+  const m = arnMaat(nowScale()), P = m.M.poorten, marge = ARN.binnen * CHAR_H * nowScale();   // dezelfde grens als Amir (arnKlem)
+  const l = m.wx(P.l.binnen) + marge, r = m.wx(P.r.binnen) - marge;
+  const uit = j.state === 'vlucht' ? marge * 2 : 0;    // in de vlucht iets verder: wie in de poort staat is nog te raken
+  if (j.x >= l - uit && j.x <= r + uit) return;
+  j.x = Math.max(l, Math.min(r, j.x)); j.vx = 0;
+  if (j.state === 'vlucht'){ j.state = 'val'; j.hit = true; j.vh = Math.min(0, j.vh || 0); }
+}
 // de looprand draagt in Co-op de chaser (vloerDun, zoals de dunne platen van The Raid): hij verschijnt er en springt eraf (ARN_COOP)
 function arnVloerDun(x, h){
   if (!arnStrook() || !arnAan()) return -Infinity;
@@ -71642,8 +71654,9 @@ function updateVenom(dtAlle, scale){
     // vloog er dwars doorheen, van de straat naar Amir op de galerij (Co-op). Kruist de bal in dit beeld de bovenkant
     // van zo'n vloer, van boven of van onder, dan spat hij daar (voor de treffer, zodat hij niet door de vloer raakt)
     if (stadAan()){
+      const vloeren = arnAan() ? arnPlats(nowScale()).concat(arnTreden()) : stadVloeren();   // in de arena: de looprand en de richels (de bres laat het door)
       let dek = null;
-      for (const p of stadVloeren()) if (v.x > p.left && v.x < p.right && (vorigH - p.topH) * (v.h - p.topH) <= 0){ dek = p; break; }
+      for (const p of vloeren) if (v.x > p.left && v.x < p.right && (vorigH - p.topH) * (v.h - p.topH) <= 0){ dek = p; break; }
       if (dek){ makeSplat(v.x, dek.topH, v.knock); venom.splice(i, 1); continue; }
     }
     // het dak van een gang: boven een gang geeft terrainH de gangvloer, dus het gif van een slang beneden vloog door het
