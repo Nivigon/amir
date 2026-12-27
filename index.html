@@ -28812,9 +28812,9 @@ function impWortels(){
 }
 // het spoor, de wortels en de gloed. gy(h): de hoogte op het scherm
 function impGrondTeken(z, sx, gy, A, t, te){
-  const S = IMP, D = impDoeken(), g = D.a.getContext('2d'), q = A / 225, slag = te < 0 ? S.hart * zhSlagNu(t, S.opbouw) : 0; let iets = false;
+  const S = IMP, D = impDoeken(), g = D.a.getContext('2d'), q = A / 225, slag = te < 0 ? S.hart * zhSlagNu(t, S.opbouw) : 0; let iets = false, bx0 = 1e9, by0 = 1e9, bx1 = -1e9, by1 = -1e9;   // b*: het vak waar iets getekend is; de rest van het scherm slaan we over
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, D.a.width, D.a.height); g.setTransform(0.5, 0, 0, 0.5, 0, 0); g.lineCap = 'round'; g.globalCompositeOperation = 'lighten';
-  const lijn = (x0, y0, x1, y1, kl, a, w) => { if (Math.max(x0, x1) < -20 || Math.min(x0, x1) > W + 20) return; iets = true; g.strokeStyle = 'rgba(' + kl + ',' + impKlem(a).toFixed(3) + ')'; g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); };
+  const lijn = (x0, y0, x1, y1, kl, a, w) => { if (Math.max(x0, x1) < -20 || Math.min(x0, x1) > W + 20) return; iets = true; bx0 = Math.min(bx0, x0, x1); bx1 = Math.max(bx1, x0, x1); by0 = Math.min(by0, y0, y1); by1 = Math.max(by1, y0, y1); g.strokeStyle = 'rgba(' + kl + ',' + impKlem(a).toFixed(3) + ')'; g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); };
   const sp = (t - S.spoorStart) / S.spoorDuur, naS = 1 - impZacht(-0.6, 0.4, te);
   if (z.van && sp > 0 && naS > 0 && Math.abs(z.x - z.van.x) > 0.15 * A){
     const w = impWeg(z), kop = impZacht(0, 1, sp) * 1.15, x0 = sx - w.D;
@@ -28833,10 +28833,13 @@ function impGrondTeken(z, sx, gy, A, t, te){
   }
   ctx.save();
   if (iets){
-    for (const [n, van] of [[D.b, D.a], [D.c, D.b]]){ const e = n.getContext('2d'); e.imageSmoothingQuality = 'high'; e.clearRect(0, 0, n.width, n.height); e.drawImage(van, 0, 0, n.width, n.height); }
-    const bw = D.a.width * 2, bh = D.a.height * 2;
-    ctx.imageSmoothingQuality = 'high'; ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = S.wortWaas; ctx.drawImage(D.b, 0, 0, bw, bh); ctx.globalAlpha = Math.min(1, S.wortWaas * 1.2); ctx.drawImage(D.c, 0, 0, bw, bh);
-    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.drawImage(D.a, 0, 0, bw, bh);
+    const m = 48, x = Math.max(0, Math.floor((bx0 - m) / 16) * 16), y = Math.max(0, Math.floor((by0 - m) / 16) * 16), w = Math.min(D.a.width * 2, Math.ceil((bx1 + m) / 16) * 16) - x, h = Math.min(D.a.height * 2, Math.ceil((by1 + m) / 16) * 16) - y;
+    if (w > 0 && h > 0){
+      const stuk = (n, q, a) => { ctx.globalAlpha = Math.min(1, a); ctx.drawImage(n, x / q, y / q, w / q, h / q, x, y, w, h); };   // q: zoveel keer kleiner is dat doek
+      for (const [n, q, van, p] of [[D.b, 8, D.a, 2], [D.c, 16, D.b, 8]]){ const e = n.getContext('2d'); e.imageSmoothingQuality = 'high'; e.clearRect(0, 0, n.width, n.height); e.drawImage(van, x / p, y / p, w / p, h / p, x / q, y / q, w / q, h / q); }
+      ctx.globalCompositeOperation = 'lighter'; stuk(D.b, 8, S.wortWaas); stuk(D.c, 16, S.wortWaas * 1.2);
+      ctx.globalCompositeOperation = 'source-over'; stuk(D.a, 2, 1);
+    }
   }
   const gp = impZacht(0, 1, (t - S.gloedStart) / S.gloedDuur) * (1 - impZacht(0, 1, (te - 0.3) / 1.4));
   if (gp > 0) for (const [onder, hoog, a] of [[1, S.gloedDiep, S.gloedOnder], [0, S.gloedHoog, S.gloedBoven]]){   // in de grond en erboven, alleen waar vloer is
