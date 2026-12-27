@@ -41,3 +41,5 @@ De plaatjes laden pas als er een skelet in het level staat (`skeletLaad`).
 ## skelet met speer
 
 `SKELET`, `skeletTrek`, `skeletUpdate`, `skeletTeken`, `skeletRaak`: E vasthouden trekt de speer eruit, het skelet stort in met de losse botten (`sounds/skeletvalt.mp3`); de schedel is daarna los decor; losse speren op de grond (`losseSperen`) en het blauwe vaantje (`vaanBlauw`)
+
+In groot Kofara hangt een ander skelet, aan een touw in een boom: `notities/verfhof.md` (Groot Kofara). Dat is decor en gebruikt deze botten niet.

@@ -73,8 +73,8 @@ In Co-op zit er nog niets van.
 - **De rotsgrens** (`RGRENS`, `level.rotsgrens: {huis, uit, dicht}`): `uit` is -3,5 Amir vanaf het linkerhuis, precies `huisMarge` van klein
   Kofara. `rgX` geeft de grens of -Infinity, en `endWall`, `vhStap`, `vhSpeerRand` en `vhCamKlem` vragen hem op. `rgZet` zet hem open of
   dicht; wie links staat komt rechts van de rotsen te staan, met zijn speer. Props met `grens: 'dicht'` of `'open'` zie je alleen dan.
-- **Van rechts naar links:** het rotshol (`rotshol`, waar in Co-op nu de dieren van links komen), de grens, de ruine (`ruine2`, drie hoog,
-  5,6 Amir van het linkerhuis) met een galerij en links een kraam als opstap, en de rotswand met `grotmond`. Holen: `tools/rotshol_bak.py`.
+- **Van rechts naar links:** het rotshol (`rotshol`, waar in Co-op nu de dieren van links komen), de grens, een kale boom, de toren met een galerij
+  en links een kraam als opstap, de grote kale boom met het skelet, en de rotswand met `grotmond`. Zie "Het nieuwe linkerdeel" hieronder.
 - **De ruine** had een witte waas langs zijn rechte pilaar; `tools/ruine_rand.py` haalt die weg.
 - **Nog te doen voor Co-op:** de map Small en Large in de lobby, deuren en galerij in `MPC_DEUREN`, dieren uit het hol en de grot, tonplekken,
   een start voor de vierde speler, en de stand die opengaat tijdens het potje.
@@ -103,6 +103,52 @@ Controleren: `node tools/verfhof_test.js` (ruim een minuut), en `foto <map>` era
   de trapwand heeft een eigen, klein vel). De verf, de lichtbundel en de fakkels bewegen erover. De trapwand komt na Amir (`vhkVoor`). `drawLichtlaag`
   slaat de kelder over: hij heeft zijn eigen licht. 's Nachts is de bundel zwak en blauw.
 - **Camera.** Het beeld staat stil in de hoogte (`VKELDER.kijk`) en stopt links en rechts bij de buitenkant van de muren (`binnenCamKlem`).
+
+### Het nieuwe linkerdeel (gebouwd op 27-12-2026)
+
+Gekozen in mockups en op de proefpagina "Indeling Kofara". Maten in Amir; ze staan in de props van `STAD_26` als `huis` en `uit`.
+Alle platen: `python3 tools/kofara_links_bak.py` (de holen en `design/stad/kofara/`, `PROPS` met `kof_`).
+
+- **De toren** is een eenzame, verlaten plek: vier hoog, rechts een afgebroken zijmuur, links een takel met mand boven de kraam, puin, een takkenbos,
+  een kruik en droog gras. Geen tweede ruine op de achtergrond en geen groene boom ernaast.
+- **Links van het linkerhuis:** rotshol 2,65; rotsen waar Amir stopt 3,5; beeldgrens van klein Kofara 3,4; kale boom 4,56; toren 6,8.
+  De beeldgrens is `RGRENS.zicht` (-0,1). De rotsversperring zelf valt daardoor buiten beeld en Amir staat bij de grens tegen de beeldrand;
+  met `zicht` op 1,5 (beeldgrens 5) zie je de rotsen. Tom heeft daar nog niet op gereageerd.
+- **Links van de toren:** de grote kale boom op 3,5 (4,59 hoog) en de rotswand met de grot op 6,8, met zijn doorns en stenen mee.
+- **Het rotshol** is half groen, half droog gras, met een struik deels voor de opening. Erin een donker gangetje met botten. De grot links
+  heeft hetzelfde soort binnenkant.
+- **Later:** kraaien in de grote boom.
+
+**Wat hangt en zwaait (`ZWAAI`, `zwaaiTeken`).** Het skelet hangt met een touw om zijn nek aan de linkerkant van de grote boom, voor de takken, met zijn
+rug naar de stad en zo lang als Amir. De mand van de takel gebruikt hetzelfde. Een prop met `zwaai` in `PROPS` en `hoog` in het level (de bovenkant, in
+Amir boven de grond) draait om het midden van zijn bovenkant. Met zo weinig mogelijk last van lag (Tom, 27-12-2026):
+
+- Een plaatje, touw en skelet samen. Per beeld een `drawImage` en een sinus; geen losse botten, geen sheet, en de kleur zit in de webp.
+- De wind is die van het spel: `gordijnWind` met de klok `stadNu`. De hoek volgt uit de tijd, niet uit het aantal beelden, dus hij schokt niet.
+- Buiten beeld wordt niets getekend. Op het Chromebook-profiel en op de telefoon hangt hij stil. Niets over het netwerk.
+
+**Licht en diepte.**
+
+- **Schaduw onder los decor** (`PROPSCH`, `propSchTeken`, alleen met `propSchaduw: true` in het level): de contactschaduw van `VOETSCH`, en een dode boom
+  legt zijn hele vorm als slagschaduw op de grond, naar links want de zon staat rechtsboven. Per plaat een keer gebakken.
+- **Een rotslaag dichterbij** (`VHA.rotsen`, `par` 0,76): tafelrotsen, kopjes en acacia's tussen de rotsreuzen en de straat. Alleen als de rotsgrens open
+  is; klein Kofara, Stad 24 en Co-op zien en laden hem niet.
+
+De witte vogel heeft hier zeven plekken (`KOE.plek.kofara`), zie `notities/koereiger.md`.
+
+Iets kunnen doen met het skelet staat als idee op het tabblad Ideeën van de Sheet "Amir testers log" (rij 16).
+
+**Beoordeling van het ontwerp** (Claude, 27-12-2026, op de mockups, dus voor het bouwen van schaduw, rotslaag, skelet en vogels, met de categorieen van `stad-verbeteren.md`; vechten is een schatting):
+
+| categorie | nu | wat het meeste helpt |
+| --- | --- | --- |
+| Sfeer en stijl | 8,5 | de overgang van rode aarde naar de straat zachter |
+| Detail en variatie | 8 | iets kleins op de kale grond tussen de toren en de grote boom |
+| Licht en diepte | 6,5 | schaduw onder boom en toren, en een rotslaag dichterbij |
+| Leven | 5 | het zwaaiende skelet en kraaien die opvliegen |
+| Speelruimte en verticaliteit | 6,5 | een tweede plek om op te springen, links van de toren |
+| Gevechten | 6 | twee holen waar dieren uit komen, en een test met vier spelers |
+| **Totaal** | **ongeveer 7** | met deze stappen ongeveer 8 |
 
 ## De hof aan The Dye Yard (Co-op Survival en het Duel)
 
