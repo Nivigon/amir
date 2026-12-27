@@ -10,7 +10,7 @@
 // zoveel beelden van 1/60 s na het begin), s ([van, tot] slow motion op v, standaard 0.5), eind. Een tweede moment: na (zo lang na het
 // begin) en bij2, dan ev2, s2, eind2. Verder: x en b (de uitsnede), hp, knip (zoveel beelden van het begin eraf), later (de vijand pas na zoveel beelden), gat (vaste
 // tussenruimte zolang er nog niets geraakt is), bout (het tweede moment als de pijl zo dichtbij is), sterk, vaart, nu (de upgrades van
-// Torch), open (hij kan geraakt worden) en vang (het tweede moment als hij een klap blokt).
+// Torch), golf ([na zoveel beelden, hoe ver]: nog een bandiet met 1 leven), open (hij kan geraakt worden) en vang (het tweede moment als hij een klap blokt).
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..'), T = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.json': 'application/json', '.mp3': 'audio/mpeg', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.css': 'text/css', '.woff2': 'font/woff2' };
 // het level waarin een wapen opneemt, leeg gemaakt (alleen in het geheugen van de pagina). Een nieuw wapen krijgt hier een rij, en een in CLIPS
@@ -35,6 +35,8 @@ const CLIPS = { torch: {
   burning_slam:{x:290,hp:5,L:[3.6,3.95],bij:1.25,eind:900,ev:{0:['+ArrowUp'],6:['-ArrowUp'],14:['+f'],17:['-f'],90:['+ArrowLeft'],91:['+v'],95:['-v','-ArrowLeft'],144:['+ArrowRight']},
   na:146,bij2:1.3,s2:[-4,85],eind2:125,ev2:{0:['+f'],3:['-f','-ArrowRight'],26:['+f'],29:['-f']}},
   shield:{knip:75,x:260,soort:'schildman',L:[3.6],bij:1.3,eind:150,s:[-6,108],ev:{0:['+f'],3:['-f'],26:['+f'],29:['-f']},na:85,bij2:1.2,s2:[-4,40],eind2:75,ev2:{0:['+f'],3:['-f']}},
+  // de grote spuw kost beide vuurpunten, een slok (C) geeft er een terug, en die gaat meteen in een kleine vlam
+  drink:{x:290,hp:2,L:[4.6,5.0],later:16,eind:900,s:[128,178],ev:{0:['+f'],80:['-f'],130:['+c'],136:['-c']},golf:[146,5.0],na:178,bij2:3.7,s2:[36,80],eind2:100,ev2:{0:['+f'],44:['-f']}},
   bolt:{knip:85,x:190,soort:'kruisboogbandiet',L:[3.8],bij:9,eind:900,ev:{},bout:3.0,s2:[-14,45],eind2:75,ev2:{0:['-f']}},
 },
 sticks:{
@@ -92,13 +94,14 @@ const srv=http.createServer((q,r)=>{const p=decodeURIComponent(q.url.split('?')[
    const nw=nr+sp;const tik=(a,k)=>a+k>nr-1e-6&&a+k<=nw-1e-6||false;
    if(C.later&&start<0&&nr>=5)start=nr;if(C.later&&!L.length&&nr>=start+C.later)zetL();
    if(!C.later&&start<0&&nr>=5&&Math.abs(playerX()-L[0].x)<C.bij*islotA())start=nr;
+   if(C.golf&&start>=0&&nr>=start+C.golf[0]&&L.length===C.L.length){const v=C.golf[1]*islotA();sbSpawn('bandiet',-1,playerX()-v);const o=islotVijanden().at(-1)[1];o.x=playerX()-v;o.hp=o.maxHp=1;L.push(o);}
    if(C.bout&&start>=0&&st2<0){if(nr>104&&!window.vast_){window.vast_=nr;window.dispatchEvent(new KeyboardEvent('keydown',{key:'f',bubbles:true}));}if(nr-window.vast_>44&&krbPijlen.some(p=>Math.abs(p.x-playerX())<C.bout*islotA()))st2=nr;}
    if(C.na&&st2<0&&start>=0&&nr>start+C.na&&!vsKlap&&!rol&&L.some(o=>o.hp>0&&Math.abs(playerX()-o.x)<C.bij2*islotA()))st2=nr;
    for(const [s0,E] of [[start,C.ev],[st2,C.ev2||{}]])if(s0>=0)for(const kk in E)if(tik(s0,+kk))for(const e of E[kk]){const key=e.slice(1);window.dispatchEvent(new KeyboardEvent(e[0]==='+'?'keydown':'keyup',{key,bubbles:true}));}
    if(C.gat&&!(vsStoot&&vsStoot.raak)&&!L.some(o=>o.stokStun>0))L.forEach((o,i)=>{if(i)o.x=L[0].x-C.gat[i]*islotA();});if(C.nu&&start<0)vsVaartZet(5);
    nr=nw;if(C.vang&&start>=0&&st2<0&&stokBlok.gevangen)st2=nr;if(C.open)invuln=invulnStil=0;else invuln=invulnStil=99;__stap(sp*1000/60);
    {const t=start>=0?nr-start:-99;const u=st2>=0?nr-st2:-99;const traag=C.s&&t>=C.s[0]&&t<C.s[1]||C.s2&&u>=C.s2[0]&&u<C.s2[1];sp+=((traag?C.v||0.5:1)-sp)*0.15;}
-   const s=i%15===0?[i,'b'+stokBlok.f+(stokBlok.gevangen?'!':''),nr.toFixed(0),start.toFixed(0),st2.toFixed(0),vsVaart.toFixed(1),vsGloed.toFixed(1),rol?'rol':'',(playerX()/islotA()).toFixed(1),vsKlap?'KLAP':'','|',krbPijlen.map(p=>((playerX()-p.x)/islotA()).toFixed(1)).join(),...L.map(o=>((playerX()-o.x)/islotA()).toFixed(1)+'/'+(o.schild!=null?'S'+o.schild+'/':'')+o.hp+'/'+(o.state||'')+(o.stokStun>0?'s':'')+(vsKool.some(p=>vsPlasOp(p,o))?'V':''))].join(' '):null;
+   const s=i%15===0?[i,'b'+stokBlok.f+(stokBlok.gevangen?'!':''),nr.toFixed(0),start.toFixed(0),st2.toFixed(0),vsVaart.toFixed(1),vsGloed.toFixed(1),'p'+vsPuntenNu().toFixed(1)+(vsDrinkT>0?'slok':''),rol?'rol':'',(playerX()/islotA()).toFixed(1),vsKlap?'KLAP':'','|',krbPijlen.map(p=>((playerX()-p.x)/islotA()).toFixed(1)).join(),...L.map(o=>((playerX()-o.x)/islotA()).toFixed(1)+'/'+(o.schild!=null?'S'+o.schild+'/':'')+o.hp+'/'+(o.state||'')+(o.stokStun>0?'s':'')+(vsKool.some(p=>vsPlasOp(p,o))?'V':''))].join(' '):null;
    if(i%om)return[s];kc.drawImage(cv,(C.x||240)*dpr,270*dpr,(C.b||800)*dpr,450*dpr,0,0,k.width,k.height);return[s,k.toDataURL('image/jpeg',0.97),start>=0&&nr-start>C.eind||st2>=0&&nr-st2>C.eind2];},[i,C,dpr,om]);
   if(d[2])break; if(d[0])log.push(d[0]); if(d[1])fs.writeFileSync(path.join(uit,String(w++).padStart(4,'0')+'.jpg'),Buffer.from(d[1].split(',')[1],'base64'));}
  console.log(naam,'\n  '+log.join('\n  ')); maak(naam);} if(paar)maakPaar(); await b.close(); }catch(e){console.log('FOUT '+e.message);process.exitCode=1;} process.exit(); });

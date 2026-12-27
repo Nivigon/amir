@@ -36,3 +36,6 @@ ook (dan zie je niet welk wapen je kiest).
   shoulders niets te doen. In de clips staat er een gat achter de voorste (`gat`). Momentum staat naast zichzelf zonder Momentum.
 - **Vaste camera** en een lege plek (in Mwenge 13 op -2300): de gewone camera schuift Amir uit de uitsnede.
 - Een bandiet met 3 levens is na een combo soms al dood; in Burning slam en Momentum heeft hij er 5 (`hp`).
+
+`torch/drink.webm` (de slok uit de kalebas, clip `drink`) is opgenomen maar staat nog niet in `VECHTGIDS`: Tom beoordeelt eerst de nieuwe teksten. In het filmpje
+zie je de vuurpunten leeg raken en terugkomen. De 5 slokken van Survival staan er niet in, dus dat moet de tekst zeggen.
