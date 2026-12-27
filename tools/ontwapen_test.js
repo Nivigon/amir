@@ -57,11 +57,13 @@ const srv = http.createServer((q, r) => {
   await page.waitForFunction(() => !ontwVlucht.length, null, { timeout: 20000 });   // op het spel wachten, niet op de klok: een trage computer
   r = await page.evaluate(() => ({ los: losseStokken.length, vlucht: ontwVlucht.length, xs: losseStokken.map(k => Math.round(k.x - playerX())), beeld: stokBeeld(false, false, 0) }));
   ok('de stokken liggen op de grond, Amir zonder stokbeeld', r.los === 2 && r.vlucht === 0 && r.beeld === null, r);
+  await page.waitForTimeout(2000);
+  ok('DISARMED blijft staan zolang ze er liggen', await page.evaluate(() => { dazed = null; return ontwNu(); }));
   await schiet('2_liggen');
   r = await page.evaluate(() => { dazed = null; atkFrame = -1; hurt = 0; startAttack(); keys['c'] = true; stokBlokStap(0.3); keys['c'] = false; return { atk: atkStok, blok: stokBlok.f, op: stokBlokOp() }; });
   ok('zonder stokken geen slag en geen blok', !r.atk && r.blok < 0 && !r.op, r);
-  r = await page.evaluate(() => { world = losseStokken[0].x; ph = losseStokken[0].h; toggleSpear(); return { kwijt: stokKwijt, los: losseStokken.length, beeld: !!stokBeeld(false, false, 0) }; });
-  ok('E bij de stokken: weer in je hand', !r.kwijt && r.los === 0 && r.beeld, r);
+  r = await page.evaluate(() => { world = losseStokken[0].x; ph = losseStokken[0].h; toggleSpear(); return { kwijt: stokKwijt, woord: ontwNu(), los: losseStokken.length, beeld: !!stokBeeld(false, false, 0) }; });
+  ok('E bij de stokken: weer in je hand', !r.kwijt && !r.woord && r.los === 0 && r.beeld, r);
 
   // 2. de stokken, met blok: geen leven, geen Dazed, wel ontwapend
   r = await page.evaluate(() => {
@@ -93,6 +95,7 @@ const srv = http.createServer((q, r) => {
   await zetKlaar(false);
   r = await page.evaluate(() => ({ spear, spearFound }));
   ok('met de speer in de hand', r.spear && r.spearFound, r);
+  await page.evaluate(() => { rugSperen.length = 0; });   // geen reserve: anders trekt hij die na ONTW.rugNa en is hij niet meer ontwapend
   r = await zwaai();
   ok('speer, geraakt: de speer vliegt weg', !r.spear && !r.spearFound && r.vlucht === 1, r);
   await page.waitForTimeout(120); await schiet('4_speer_vlucht');
@@ -100,6 +103,8 @@ const srv = http.createServer((q, r) => {
   r = await page.evaluate(() => ({ los: losseSperen.length, vlucht: ontwVlucht.length, dx: losseSperen.map(s => Math.round(s.x - playerX())) }));
   ok('de speer ligt los op de grond', r.los === 1 && r.vlucht === 0, r);
   await schiet('5_speer_ligt');
+  r = await page.evaluate(() => { const voor = ontwNu(); const l = losseSperen[0]; world = l.x; ph = l.h; toggleSpear(); return { voor, na: ontwNu(), spearFound }; });
+  ok('DISARMED tot je de speer weer pakt', r.voor && !r.na && r.spearFound, r);
 
   // 4. de aggro: de keuze in mpcDoel (zonder netwerk nagebootst met reiAggroDoel)
   r = await page.evaluate(() => {

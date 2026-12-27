@@ -287,7 +287,10 @@ aan te pakken zijn. Volgorde, elk punt met een sandboxknop om oud en nieuw te ve
    Kovu en de stok ernaast, in Co-op als vijfde veld in `lk`); tot je ze met E opraapt
    (`stokOpraap`, in `toggleSpear`) is `stokKwijt` waar: geen stokbeeld (de gewone sets zonder speer), geen slag, blok of
    grondklap. Ze landen niet in een ravijn of water (`ontwLandX`). Een nieuw level of de winkel geeft ze terug (`ontwReset`).
-   "Disarmed" staat even boven Amir. In Co-op: `wp` in `au2` (`mpcAu2Wap`), de gast ontwapent zichzelf; zijn stokken op de
+   **DISARMED** staat in het geel boven Amir zolang hij zijn wapen kwijt is (27-12-2026, `ontwNu`, `ontwTekstTeken`; eerst was het 1,4 s
+   "Disarmed"), in de stijl van STUNNED en MOMENTUM (`statusWoord`). Voor de speer onthoudt `ontwSpeer` het, tot er weer een in zijn hand is; een
+   zelf geworpen speer telt niet. Dazed, Shaken en het bommetje gaan voor. In Co-op gaat het als `ow` in zijn stand mee en staat het ook boven
+   zijn naam bij de anderen (`ontwAnderTeken`). In Co-op: `wp` in `au2` (`mpcAu2Wap`), de gast ontwapent zichzelf; zijn stokken op de
    grond gaan als `lk` in zijn stand mee voor het beeld van de anderen. De vlucht zelf zien de anderen niet.
    Meegenomen: een blok op de kap of de zwaai gaf Dazed (het blok zet `invuln`, en dat telde als treffer); nu niet meer
    (`stokBlok.vang` voor en na). De uitvalskap blijft gewoon te blokken, de zwaai rol of spring je.
