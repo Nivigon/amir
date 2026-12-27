@@ -47954,6 +47954,35 @@ function stadVloeren(){
   stadVloerKey = { s: sc, stad: S }; stadVloerLijst = out;
   return out;
 }
+// ---- een ander venster: wie op een galerij, dak of kooi staat schuift mee ----
+// De huizen en hun galerijen schalen mee met de hoogte van het venster, de x van een vijand niet. Kwam er bovenin de
+// browser een balk bij (of ging hij weer weg), dan schoof de vloer onder hem weg en stond hij in een beeld op de straat
+// (Tom, 27-12-2026, in Kofara). Daarom onthoudt dit de vloeren van het vorige beeld: is de schaal anders, dan krijgt elke
+// vijand die op zo'n vloer staat dezelfde plek op dezelfde vloer in de nieuwe maat, en de plekken van een sprong die
+// loopt gaan mee. Voor de updates van de vijanden. Bij een gast niet: daar komt hun plek van de host.
+const VLOER_MEE = ['leapVan', 'leapDoel', 'gjX0', 'gjX1', 'vaultX0', 'vaultDoel', 'valX0', 'valX1'];
+let vloerMeeOud = null;                             // { sc, stad, vloeren, kooien }
+function vloerMeeStap(){
+  if (!stadAan()){ vloerMeeOud = null; return; }
+  const O = vloerMeeOud, sc = nowScale(), nu = vloerMeeOud = { sc, stad: level.stad, vloeren: stadVloeren(), kooien: dkVloeren() };
+  if (!O || O.sc === sc || O.stad !== nu.stad || mpcGast()) return;
+  for (const q of [...MPC_LIJSTEN.filter(q => !q.los).map(q => q.l()), wvLijst, carLijst]) for (const s of q){
+    if (!s || s.x == null) continue;
+    for (const [oud, nieuw] of [[O.kooien, nu.kooien], [O.vloeren, nu.vloeren]]){
+      const op = p => Math.abs(p.topH - (s.base || 0)) <= 2, a = oud.find(p => op(p) && s.x > p.left && s.x < p.right);
+      if (!a) continue;
+      // dezelfde vloer in de nieuwe maat: even veel vloeren op die hoogte, dan dezelfde in de rij; anders de dichtste
+      const A = oud.filter(op), B = nieuw.filter(op), ver = p => Math.max(p.left - s.x, s.x - p.right, 0);
+      const b = A.length === B.length ? B[A.indexOf(a)] : B.sort((p, q) => ver(p) - ver(q))[0];
+      if (!b) break;
+      const om = x => b.left + (x - a.left) / (a.right - a.left) * (b.right - b.left);
+      s.x = om(s.x);
+      for (const k of VLOER_MEE) if (s[k]) s[k] = om(s[k]);
+      if (s.af) s.af = { ...s.af, doel: om(s.af.doel), rand: om(s.af.rand) };
+      break;
+    }
+  }
+}
 // ---- de muur van een hoger buurhuis: wie op een dak staat, loopt niet door het huis ernaast ----
 // Een dak is een dunne vloer, zonder muren. Staat er een hoger huis strak tegen een lager (aan: true, of een kier tot
 // STAD.muurKier Amir), dan liep Amir van het lage dak dwars door de muur van het hoge en viel hij binnen dat huis naar
@@ -91716,6 +91745,7 @@ function loop(now){
     }
   }
   const platsV = level ? platsNear(scaleNow, Infinity) : plats;   // de vijanden: alle keien, ook ver van Amir
+  vloerMeeStap();                                  // een ander venster: wie op een galerij of dak staat schuift mee (VLOER_MEE)
   updateSnakes(dt, platsV, halfWNow, cliff);
   updateScorps(dt, platsV, cliff);
   updatePanthers(dt, platsV, cliff);

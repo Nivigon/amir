@@ -146,6 +146,7 @@ uitleg (leeg betekent: de wegwijzer hiernaast is alles wat er is).
 | deuren in de stad: een vijand die uit een deurgat van een gevel stapt | `STAD_DEUR`, `stadDeurMaat`, `stadDeurUpdate`, `mkDeurMaat` | notities/stad.md |
 | de doorgang: bij de opening van een trap op een galerij loopt het dek de diepte in, langs het huis | `STAD_DOORGANG`, `stadDoorgangen`, `stadDoorgangBeeld` | notities/stad.md |
 | lift bij een galerij: het takelplateau voegt zich naar het eind van een galerij | `takelGalerijStap`, `mkLiftGalerij`, `galerij` | notities/stad.md |
+| een ander venster: een vijand op een galerij, dak of kooi schuift mee met zijn vloer | `vloerMeeStap`, `VLOER_MEE` | notities/stad.md |
 | slagschaduwen in de stad: de galerij op de muur, een hoger huis op een lager, huizen en kramen schuin over de straat | `STAD_SLAG`, `stadSlagMuur`, `stadSlagStraat` | notities/stad.md |
 | de stoep: een strook straat over de voet van de huizen, zodat niemand op de muurvoet staat | `STAD_STOEP`, `stadStoep`, `stadVoorTeken` | notities/stad.md |
 | de verte van de stad: groepjes daken, palmen en de moskee in plaats van de verste rij minigevels, rook uit de daken en gieren die cirkelen | `STAD_VERTE`, `stadVerteRij`, `stadVerteRook`, `stadVerteGieren` | notities/stad.md |

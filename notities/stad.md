@@ -302,6 +302,11 @@ de rand tegen (zoals een ravijnrand, regel 7), en `banZelfdeHoogte`, de kooiman/
 vloer onder Amir op de galerij goed. Wie eronder loopt blijft op de straat (de marge is klein, en een dun platform is
 geen muur in `blocksMonster`). De tafels, het rieten dak en de doek tellen niet mee.
 
+**Een ander venster** (`vloerMeeStap`, `VLOER_MEE`): de galerijen en daken schalen mee met de hoogte van het venster, de x van een
+vijand niet. Verandert de schaal (een balk van de browser erbij, zoomen, fullscreen uit), dan krijgt wie op een galerij, dak of
+kooi staat dezelfde plek op die vloer in de nieuwe maat. Zonder dat stond hij in een beeld op de straat (27-12-2026).
+Test: `node tools/kofara_deuren_test.js`.
+
 Een spawn met `dak` staat erop (bandiet, schildbandiet en kruisboogbandiet, `stadDakPlek`): `dak: 401` kiest de galerij of het dak op
 die hoogte dat het dichtst bij x ligt, `dak: true` het hoogste. Zijn x schuift ruim binnen de rand, want de huizen en
 galerijen schalen mee met het scherm en een vaste x kan op een andere maat net naast een dak vallen. Een hyena komt

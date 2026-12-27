@@ -1,5 +1,6 @@
 // De deuren boven in Kofara (Co-op Survival, de map dye): wie op de galerij of het balkon naar buiten komt, blijft daar staan en zakt niet
 // naar de straat (vloerBij in de Verfhof). Per soort een vijand uit een bovendeur, en zijn vloer elke halve seconde nagekeken.
+// Daarna het venster lager, hoger en terug: ze blijven boven, op dezelfde plek van de galerij (vloerMeeStap).
 // node tools/kofara_deuren_test.js [--kaart dye|ishmul] [--shots map] [--html bestand]      --html: een andere index.html. Exitcode 1 bij een misser
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -43,5 +44,20 @@ const srv = http.createServer((q, r) => {
     meld(u && u.begin > 200 && u.hoogte.every(h => Math.abs(h - u.begin) < 3), k + (u ? ' uit deur ' + u.deur + ' blijft boven: ' + u.hoogte.join(' ') : ' kwam nooit uit een deur boven'));
   }
   if (shots) await page.screenshot({ path: path.join(shots, 'deuren.png') });
+  // een andere venstermaat (een balk van de browser erbij of eraf): drie soorten bij elke deur op de galerij, en een op straat
+  await page.evaluate(() => {
+    for (const q of MPC_LIJSTEN) q.l().length = 0;
+    setInterval(() => { invuln = 9; lives = 3; }, 30);
+    const sc = nowScale(); window.VM = [];
+    for (const k of ['bandiet', 'schildman', 'zweepman', 'kruisboog']) for (const d of mpcKaart().deuren.filter(d => !d.balkon && d.verdieping > 0)){
+      const o = mpcMaak({ k, hard: false }, stadDeurMaat(d, sc).cx, 1, stadDeurVloer(d, sc)); mpcNaMaak(o, { k }, d); VM.push({ k: k + ' ' + d.gevel, o });
+    }
+  });
+  await page.waitForTimeout(2500);
+  for (const [w, h] of [[960, 480], [960, 540], [960, 300], [960, 700], [960, 540]]){
+    await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(900);
+    const r = await page.evaluate(() => ({ H, n: VM.length, weg: VM.filter(e => !(e.o.base > 300)).map(e => e.k + ' op ' + Math.round(e.o.base || 0)) }));
+    meld(r.H === h && r.n >= 8 && !r.weg.length, 'venster ' + w + 'x' + h + ': ' + (r.weg.length ? r.weg.join(', ') : 'alle ' + r.n + ' nog boven'));
+  }
   await browser.close(); srv.close(); process.exit(mis ? 1 : 0);
 });
