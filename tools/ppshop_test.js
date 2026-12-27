@@ -39,11 +39,23 @@ const cadeau=async()=>{const p=await nieuw({},null,20,[]);await p.evaluate(()=>p
  meld(await p.evaluate(()=>!!document.getElementById('ppcadeau')&&pp.punten===70&&!ppTitels().length),'nieuwe tester: 50 erbij, geen titel te zien');
  await p.evaluate(()=>{document.querySelector('#ppcadeau button').click();ppWinDicht();mpSoloOpen()});await p.waitForTimeout(2500);meld(await p.evaluate(()=>pp.punten===70&&!document.getElementById('ppcadeau')),'de tweede keer niet');
  const q=await nieuw({});await q.evaluate(()=>ppMenuOpen());await q.waitForTimeout(3000);meld(await q.evaluate(()=>pp.punten===62)&&!q.koop.length,'met het oude merkje: niet nog eens');meld(!p.fouten.length&&!q.fouten.length,'cadeau zonder fouten '+p.fouten.concat(q.fouten).join())};
+// Torch: Baobab Smoke van iedereen, een oude gratis keuze valt terug, kopen, en Skin en Fun vallen terug op Mkuki
+const vuur=async()=>{const p=await nieuw({'amir.mpvuur':'1','amir.vuuroutfit':'vu10'},null,150,[]);const w=n=>p.waitForTimeout(n);p.setDefaultTimeout(60000);
+ await p.evaluate(()=>mpSoloOpen());await p.evaluate(()=>mpWijzig(()=>{pvp.inst.modus='coop'}));await p.waitForFunction(()=>mpVuur()&&va&&va.data&&vaBinnen());await w(4000);
+ await p.evaluate(()=>{const c=document.querySelector('#ppcadeau button');if(c)c.click()});
+ meld(await p.evaluate(()=>pvp.broek[0]==='vu7'&&getComputedStyle(document.getElementById('pprij')).display!=='none'),'Torch: Sunbird niet gekocht, dus Baobab Smoke, en de shop is te openen');
+ await p.click('#ppknop');await w(2500);await p.screenshot({path:D+'v1.png'});
+ meld(await p.evaluate(()=>pp.wapen==='vuur'&&document.querySelectorAll('.ppkaart').length===8&&/Wearing/.test(document.querySelector('[data-kies=vu7]').textContent)&&/125/.test(document.querySelector('[data-kies=vu10]').textContent)),'Torch: acht kaarten met prijs');
+ await p.click('[data-kies=vu8]');await w(1500);await p.screenshot({path:D+'v2.png'});await p.click('.ppdoe .ja');await w(500);await p.click('[data-doe=koop]');await w(900);
+ meld(p.koop.includes('vu8')&&await p.evaluate(()=>pvp.broek[0]==='vu8'&&localStorage['amir.vuuroutfit']==='vu8'&&vaOutfitNu().id==='vu8'),'Torch: kopen, en hij draagt Bone Ember');
+ for(const t of ['huid','fun'])await p.click('[data-tab='+t+']'),await w(800),await p.screenshot({path:D+'v_'+t+'.png'}),meld(await p.evaluate(()=>!document.querySelector('[data-wapen=vuur]')&&document.querySelector('.ppwap .on').dataset.wapen==='speer'),t+': terug op Mkuki');
+ await p.click('[data-tab=outfit]');await p.click('[data-wapen=stok]');await w(500);await p.click('[data-wapen=vuur]');await w(300);meld(await p.evaluate(()=>ppDraagOutfit()==='vu8'),'terug onder Torch: nog Bone Ember');
+ meld(!p.fouten.length,'Torch zonder fouten '+p.fouten.join(' | '))};
 const klein=async()=>{const p=await nieuw({},{width:1280,height:600});await p.evaluate(()=>ppMenuOpen());await p.waitForTimeout(2000);await p.screenshot({path:D+'k1.png'});await p.setViewportSize({width:1920,height:1080});await p.waitForTimeout(1000);await p.screenshot({path:D+'k2.png'});meld(!p.fouten.length,'klein/groot '+p.fouten.join())};
 const solo=async(naam,ls,fn,wil)=>{const p=await nieuw(ls,null,62,['mk5','firedancer','huid_onyx']);await p.waitForTimeout(1500);
  await p.evaluate(fn);await p.waitForFunction(()=>running&&!laadWacht,null,{timeout:100000}).catch(()=>meld(false,naam+' start niet'));await p.waitForTimeout(1500);
  const k=await p.evaluate(()=>{const k=broekNu();return k?k.id:null});meld(k===wil,naam+': '+k);await p.screenshot({path:D+naam+'.png'});meld(!p.fouten.length,naam+' '+p.fouten.join(' | '))};
 const S={'amir.pp':JSON.stringify({naam:'proef',punten:62,bezit:['mk5','firedancer','huid_onyx']}),'amir.mpoutfit':'mk5','amir.mpvacht':'firedancer'};
-if(deel!='solo')await Promise.all([shop(),klein(),cadeau()]);
+if(deel!='solo')await Promise.all([shop(),klein(),cadeau(),vuur()]);
 if(deel!='shop')await Promise.all([solo('speer',S,()=>{setLevel(0,TEST_LEVELS);beginPlay()},'mk5'),solo('tint',{...S,'amir.mphuid':'onyx'},()=>{setLevel(STOK_LEVELS.findIndex(l=>l.stokken&&!l.broekKeuze&&!l.vuur&&!l.skin),STOK_LEVELS);beginPlay()},'firedancer_vacht~onyx'),solo('klei',S,()=>{duoKeuze.wapen='speer';kleiCoopStart(0)},'mk5')]);
 await b.close();process.exit(f?1:0)})().catch(e=>{console.log(e);process.exit(1)})
