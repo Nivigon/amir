@@ -36,7 +36,7 @@ sprong (met het plafond en het water erbij), decor boven een ravijn met dezelfde
 een sprong, een richel, een kei, de rijzende grond of een sprong van een buurterras over een dodelijk gat te halen is, of de klif achter de fakkels staat, alles
 rond een gang onder de grond (zie "hoogteverschil onder de grond"), of er na een rune een doornbos voor het
 volgende skelet staat (`speer na een rune`), en met `valschade` of Amir
-de vallen langs de route overleeft. Daarnaast kijkt het of elk konvooi van The Heist (`HEIST.puzzels`) minstens twee hyena's aan de dissel heeft (een plek in `KV.trekZone`), anders FOUT (`heist_trekkers`; ook met het filter `heist`).
+de vallen langs de route overleeft. Daarnaast kijkt het of elk konvooi van The Heist (`HEIST.puzzels`) minstens twee hyena's aan de dissel heeft (een plek in `KV.trekZone`), anders FOUT (`heist_trekkers`; ook met het filter `heist`), en of de set voor vier spelers (`HEIST.vier`) klopt: trekkers, plaatsing, twee karren, hooguit 22 tegelijk en het cijfer in de band (`nakijk` in `tools/heist_vier.py`).
 
 **De sprong.** `JUMP_V` en `GRAVITY` geven op papier 208, maar het spel rekent per beeld (eerst
 de zwaartekracht, dan de hoogte), en dan komt hij lager uit: op 60 beelden per seconde 200, op het
@@ -185,6 +185,11 @@ wapens, elke hinderlaag van elk level, het marktplein met alle vier de handelaar
 
 `node tools/kofara_deuren_test.js` laat in Co-op per soort een vijand uit een deur op de galerij of het balkon komen en kijkt drie seconden
 of hij daar blijft staan, ook als het venster lager of hoger wordt (`--kaart ishmul` voor Ishmul, `--shots map`, `--html bestand` voor een oude versie).
+
+## Groot Kofara: tools/kofara_groot_test.js
+
+`node tools/kofara_groot_test.js` loopt Stad 26 af: de knop Map, de grens van klein Kofara, door tot de rotswand, via de kraam de galerij op,
+en dichtzetten terwijl hij links staat. `--breed`, `--hoog` en `--shots map` mogen erbij.
 
 ## The Dye Court: tools/verfhof_test.js
 
@@ -484,7 +489,7 @@ stapeling, zonder tweede punt, een bandiet die er helemaal doorheen loopt, `slow
 zonder, een derde combo, en weg na een misser, een treffer of 3 s).
 Mwenge 13: het kluitje (met en zonder vuur), de hele kring van backjump, duw, rol en duw terug, de charges, Momentum, de spuw bij te vroeg, kort en lang vasthouden, de kruisboog in je rug, en het inademen op `dertien_*.png`. Ook zes vijanden binnen bereik: precies 4 mee.
 
-De upgrades uit de winkel en de Phoenix Seed: `node tools/vuurcity_test.js [map] raid winkel` (solo: elke upgrade los en samen, de prijzen, Undo, een nieuw potje, driemaal doodgaan met het zaad, de winkelkamer)
+De upgrades uit de winkel en de Impundulu Seed: `node tools/vuurcity_test.js [map] raid winkel` (solo: elke upgrade los en samen, de prijzen, Undo, een nieuw potje, driemaal doodgaan met het zaad, de winkelkamer)
 en `node tools/mptest.js --vuur gast --spelers 2 --deel winkel` (ook `host`: het kluitje, de verdoving en het vuur bij de host, het zaad in de goede kleur bij iedereen). Van `mptest.js` past er een tegelijk in het geheugen.
 
 ## Jeradi: tools/jeradi_test.js
@@ -509,3 +514,15 @@ De proef van 26-12-2026 (alle vijandsoorten aan, twee rondes): 450 MB werd 320 M
 
 `node tools/kleigrond_gelijk.js [--kaart heist] [--breed 1920 --hoog 1080] [--dpr 1.5]`: zie "Wat onder de strook ligt" in
 `notities/grondsoort.md`.
+
+## De levels van de arena: tools/arena_sim.js
+
+Meet de levels van de arena van Ishmul en legt ze naast de rondes van Survival (`notities/arena-levels.md`). Zonder opdracht toont hij de lijst. De levels staan in
+`tools/arena_levels.js`, de uitkomst in `arena_levels.json` en `arena_formule.json`; die twee schrijf je niet met de hand.
+
+`node tools/arena_spel.js` zet de levels en de formule in index.html (tussen `arena-levels begin` en `eind`); `--kijk` meldt alleen of ze nog gelijk zijn. Draai hem na
+`--maak`.
+
+`node tools/arenalevel_test.js [uitmap] [--deel kies|start|plek|klim|boog|winkel|eerst]` speelt de kaart The Arena met een speler: de kracht per ronde tegen die van de
+simulatie, elke eenheid op zijn plek, de chaser over de richels en de bres, de schutter bij de bres, en de winkel. `node tools/mptest.js --arenakaart --spelers 2 --cb`
+doet hetzelfde met een gast erbij.

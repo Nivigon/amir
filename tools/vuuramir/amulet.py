@@ -44,6 +44,7 @@ PLEK = {
     'flinch': [(26, 30), (30, 30), (41, 20), (20, 8), (22, 8), (51, 16), (45, 21), (44, 20), (38, 21), (30, 25), (28, 29)],
     'renslag': [(30, 28), None, (33, 29), (31, 30), (29, 28)],
     'fontein': [(23, 34), (10, 42)],
+    'bid': [*keer((22, 35), 3), *keer(None, 15), *keer((22, 35), 3)],   # zijn armen en de fakkel zitten voor zijn borst
     'stoot': [(26, 32), (42, 21), (41, 21), (42, 20), (41, 23), (41, 22), (25, 28), (24, 28), *keer(None, 9), (28, 28), (32, 27), (26, 32), (26, 32), (24, 32), (29, 28), (29, 28), (28, 30), (27, 30), (26, 30)],
 }
 # een ander eindpunt voor het koordje (recht van voren, of met zijn hoofd achterover), en de arm die voor zijn borst langs gaat
