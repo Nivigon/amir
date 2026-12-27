@@ -184,7 +184,7 @@ wapens, elke hinderlaag van elk level, het marktplein met alle vier de handelaar
 ## De deuren boven in Kofara: tools/kofara_deuren_test.js
 
 `node tools/kofara_deuren_test.js` laat in Co-op per soort een vijand uit een deur op de galerij of het balkon komen en kijkt drie seconden
-of hij daar blijft staan (`--kaart ishmul` voor Ishmul, `--shots map`, `--html bestand` voor een oude versie).
+of hij daar blijft staan, ook als het venster lager of hoger wordt (`--kaart ishmul` voor Ishmul, `--shots map`, `--html bestand` voor een oude versie).
 
 ## The Dye Court: tools/verfhof_test.js
 
