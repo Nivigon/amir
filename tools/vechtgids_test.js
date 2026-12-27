@@ -1,5 +1,5 @@
-// De gids How to fight (VECHTGIDS): de popup en het kaartje van elke stam in de lobby, elk filmpje speelt, de toetsen, sluiten bij de start,
-// samen met anderen, Nederlands, en of alles past op een klein en een groot scherm.
+// De gids How to fight (VECHTGIDS): de popup en het kaartje van elke stam in de lobby, de core kit (het hele filmpje, elke ability, de namen in
+// beeld), de verdieping (elke kaart, groot), de toetsen, sluiten bij de start, de filmpjes van de upgrades in de winkel, samen met anderen, Nederlands, en of alles past op een klein en een groot scherm.
 //   node tools/vechtgids_test.js [uitmap]   (standaard /tmp/vechtgids)
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..'), D = (process.argv[2] || '/tmp/vechtgids') + '/'; fs.mkdirSync(D, { recursive: true });
@@ -11,7 +11,7 @@ let mis = 0; const meld = (o, t) => { console.log((o ? 'OK   ' : 'FOUT ') + t); 
   const b = await chromium.launch();
   const nieuw = async (width, height, ls = {}) => {
     const p = await (await b.newContext({ viewport: { width, height } })).newPage(); p.fout = []; p.film = [];
-    p.on('pageerror', e => p.fout.push(e.message)); p.on('response', r => { if (r.status() === 404) p.fout.push('404 ' + r.url()); });
+    p.on('console', m => { if (m.text().startsWith('past niet')) console.log(m.text()); }); p.on('pageerror', e => p.fout.push(e.message)); p.on('response', r => { if (r.status() === 404) p.fout.push('404 ' + r.url()); });
     p.on('request', r => { if (r.url().includes('/design/vechtgids/')) p.film.push(path.basename(r.url())); });
     await p.route(u => !u.href.startsWith('http://127.0.0.1'), r => r.abort());
     await p.addInitScript(o => { for (const k in o) if (localStorage.getItem(k) == null) localStorage.setItem(k, o[k]); }, { 'amir.tester': 'proef', 'amir.rol': 'tester', ...ls });
@@ -19,8 +19,10 @@ let mis = 0; const meld = (o, t) => { console.log((o ? 'OK   ' : 'FOUT ') + t); 
     await p.evaluate(() => { mpSoloOpen(); mpWijzig(() => { pvp.inst.modus = 'coop'; }); }); await p.waitForTimeout(400); return p;
   };
   const speelt = p => p.waitForFunction(() => { const v = document.querySelector('#vechtgids video'); return v && v.videoWidth === 1280 && v.currentTime > 0.05; }, null, { timeout: 15000 }).then(() => true, () => false);
-  const past = p => p.evaluate(() => { const d = document.querySelector('#vechtgids .gdoos').getBoundingClientRect(), t = document.querySelector('#vechtgids .gtekst').getBoundingClientRect(), v = document.querySelector('#vechtgids .gbeeld').getBoundingClientRect();
-    return d.top >= 0 && d.bottom <= innerHeight && d.left >= 0 && d.right <= innerWidth && t.bottom <= d.bottom + 1 && t.top >= v.bottom - 1 && Math.abs(v.width / v.height - 16 / 9) < 0.02; });
+  // alles binnen de doos, en geen tekst die over de rand van zijn kaart loopt
+  const past = p => p.evaluate(() => { const q = s => [...document.querySelectorAll('#vechtgids ' + s)], d = q('.gdoos')[0].getBoundingClientRect();
+    const buiten = q('.gdoos *').filter(e => { const r = e.getBoundingClientRect(); return !e.closest('.gbeeld') && r.width && (r.bottom > d.bottom + 1 || r.right > d.right + 1 || r.top < d.top - 1); }), over = q('.gzet, .gkaart, .gstam, .gin').filter(e => e.scrollHeight > e.clientHeight + 2 || e.scrollWidth > e.clientWidth + 2);
+    const goed = d.top >= 0 && d.bottom <= innerHeight && d.left >= 0 && d.right <= innerWidth && !buiten.length && !over.length; if (!goed) console.log('past niet: ' + buiten.concat(over).map(e => e.className + ' ' + e.textContent.slice(0, 40)).join(' | ')); return goed; });
   const binnen = p => p.evaluate(() => { const r = document.getElementById('mpamir').getBoundingClientRect(), k = document.getElementById('vgkaart').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && k.left >= r.left && k.right <= r.right && k.height > 20; });
   const vol = async () => {
     const p = await nieuw(1366, 768);
@@ -34,12 +36,21 @@ let mis = 0; const meld = (o, t) => { console.log((o ? 'OK   ' : 'FOUT ') + t); 
     await p.mouse.move(5, 5); await p.waitForTimeout(300); meld(await p.evaluate(() => { const e = document.getElementById('stampop'); return !e.classList.contains('on') && e.querySelector('video').paused && pvp.wapen[0] === 'speer'; }), 'muis weg: popup dicht, en hij koos niets');
     await p.click('#mpwpvuur'); await p.waitForFunction(() => document.querySelector('#vgkaart video').currentTime > 0.1, null, { timeout: 15000 });
     await p.mouse.move(5, 5); meld(await binnen(p) && [...new Set(p.film)].join() === 'card.webm', 'Mwenge: het kaartje speelt, en alleen kaartjes zijn geladen'); await p.waitForTimeout(1500); await p.screenshot({ path: D + 'lobby.png' });
-    await p.click('#vgkaart'); const n = await p.evaluate(() => VECHTGIDS.vuur.zetten.length);
-    for (let i = 0; i < n; i++){ const s = await speelt(p), q = await p.evaluate(() => [vg.nr, document.querySelector('#vechtgids h2').textContent]); if (!s || q[0] !== i) meld(false, 'filmpje ' + i + ' ' + q);
-      if (i === 5) await p.screenshot({ path: D + 'gids.png' }); if (i < n - 1) await p.keyboard.press('ArrowDown'); }
-    meld(true, n + ' filmpjes doorlopen met de pijl'); meld(await past(p), 'past op 1366x768');
-    await p.keyboard.press('ArrowDown'); meld(await p.evaluate(() => vg.nr === 0), 'na de laatste weer de eerste');
-    await p.click('.gzet:nth-of-type(4)'); meld(await p.evaluate(() => vg.nr === 3) && await speelt(p), 'klikken kiest'); await p.screenshot({ path: D + 'gids2.png' });
+    await p.click('#vgkaart'); meld(await speelt(p) && await past(p) && await p.evaluate(() => vg.nr === -1 && document.querySelector('#vechtgids video').src.endsWith('/kern.webm') && document.querySelector('.gheel').matches('.weg')), 'de core kit: het hele filmpje, past op 1366x768'); await p.screenshot({ path: D + 'gids.png' });
+    const stand = () => p.evaluate(() => [vg.nr, document.querySelector('#vechtgids .gnaam').textContent, [...document.querySelectorAll('.gzet')].findIndex(b => b.matches('.on'))].join());
+    const naar = s => p.evaluate(s => new Promise(k => { const v = document.querySelector('#vechtgids video'); v.pause(); v.onseeked = () => { v.ontimeupdate(); k(); }; v.currentTime = s; }), s);
+    const zien = []; for (const s of [2, 5, 7.5, 9, 11, 12.6, 15]){ await naar(s); zien.push(await stand()); }
+    meld(zien.join(' ') === '-1,Fire leap,0 -1,Small fire,1 -1,Shoulder slam,2 -1,Tap,3 -1,Slam,3 -1,Fire roll,-1 -1,Drink,4', 'de namen en de kaarten lopen mee: ' + zien.join(' '));
+    for (let i = 0; i < 5; i++){ await p.click('.gzet:nth-of-type(' + (i + 1) + ')'); if (!await speelt(p) || +(await stand()).split(',')[0] !== i || +(await stand()).split(',')[2] !== i) meld(false, 'ability ' + i + ' ' + await stand()); }
+    meld(true, 'vijf abilities, elk met zijn eigen filmpje'); await p.click('.gheel'); meld((await stand()).startsWith('-1'), 'Full core kit gaat terug');
+    await p.click('.gzet:nth-of-type(2)'); await speelt(p); await p.evaluate(() => { const v = document.querySelector('#vechtgids video'); v.currentTime = v.duration - 0.1; }); await p.waitForFunction(() => document.querySelector('#vechtgids .gnaam').textContent === 'Big fire', null, { timeout: 8000 });
+    meld(await speelt(p) && await p.evaluate(() => document.querySelector('#vechtgids video').src.endsWith('/big_fire.webm')), 'Fire breath: na Small fire komt Big fire'); await p.screenshot({ path: D + 'gids2.png' });
+    await p.click('.gzet:nth-of-type(2)'); meld((await stand()).startsWith('-1'), 'nog een klik op de kaart gaat ook terug'); await p.keyboard.press('ArrowRight'); meld((await stand()).startsWith('0'), 'de pijl kiest de eerste ability');
+    await p.click('.gdoor'); const n = await p.evaluate(() => VECHTGIDS.vuur.diep.length); meld(n === 6 && await past(p), 'de verdieping past');
+    for (let i = 0; i < n; i++){ await p.hover('.gkaart:nth-of-type(' + (i + 1) + ')'); if (!await speelt(p) || await p.evaluate(() => vg.nr) !== i || await p.evaluate(() => document.querySelectorAll('#vechtgids video').length) !== 1) meld(false, 'kaart ' + i); if (i === 1) await p.screenshot({ path: D + 'diep.png' }); }
+    meld(await p.evaluate(() => [...document.querySelectorAll('.gkaart img')].every(i => i.naturalWidth)), n + ' kaarten: het filmpje speelt onder de muis, met een plaatje als hij stilstaat');
+    await p.click('.gkaart:nth-of-type(2)'); meld(await speelt(p) && await past(p) && await p.evaluate(() => vg.groot && document.querySelector('#vechtgids h2').textContent === 'Fire lane'), 'een klik maakt hem groot'); await p.screenshot({ path: D + 'groot.png' });
+    await p.keyboard.press('ArrowRight'); meld(await p.evaluate(() => vg.groot && vg.nr === 2), 'de pijl gaat groot verder'); await p.click('.gdoor'); meld(await p.evaluate(() => !vg.groot && vg.scherm === 'diep'), 'terug naar de kaarten'); await p.click('.gdoor'); meld(await p.evaluate(() => vg.scherm === 'core' && vg.nr === -1), 'terug naar de core kit');
     meld(await p.evaluate(() => document.querySelector('#vgkaart video').paused), 'het kaartje staat stil onder de gids');
     await p.keyboard.press('Escape'); meld(await p.evaluate(() => !vg.open && !startEl.inert && pvp && pvp.fase === 'lobby' && document.activeElement.id === 'vgkaart'), 'Esc: terug in de lobby');
     await p.evaluate(() => mpWijzig(() => { pvp.inst.modus = 'ep'; })); await p.waitForTimeout(200); meld(await p.isVisible('#vgkaart'), 'ook in Co-op Episode');
@@ -58,10 +69,20 @@ let mis = 0; const meld = (o, t) => { console.log((o ? 'OK   ' : 'FOUT ') + t); 
   };
   const nl = async () => {
     const p = await nieuw(1920, 1080, { 'amir.taal': 'nl' }); await p.click('#mpwpvuur'); await p.waitForTimeout(500);
-    meld(await p.evaluate(() => /Zo vecht je/.test(document.getElementById('vgkaart').textContent) && /aanvallen/.test(document.getElementById('vgkaart').textContent)), 'Nederlands: het kaartje');
-    await p.click('#vgkaart'); await p.keyboard.press('ArrowUp'); meld(await speelt(p) && await past(p) && await p.evaluate(() => /sneller/.test(document.querySelector('#vechtgids .gtekst p').textContent)), 'Nederlands en 1920x1080'); await p.screenshot({ path: D + 'gids_groot.png' });
+    meld(await p.evaluate(() => /Zo vecht je/.test(document.getElementById('vgkaart').textContent) && /6 filmpjes/.test(document.getElementById('vgkaart').textContent)), 'Nederlands: het kaartje');
+    await p.click('#vgkaart'); meld(await speelt(p) && await past(p) && await p.evaluate(() => /Adem. Brand. Breek/.test(document.querySelector('#vechtgids').textContent)), 'Nederlands en 1920x1080'); await p.screenshot({ path: D + 'gids_groot.png' }); await p.click('.gdoor'); meld(await past(p), 'de verdieping in het Nederlands');
     meld(!p.fout.length, 'geen fouten ' + p.fout.join(' | '));
   };
-  await Promise.all([vol(), samen(), nl()].map(q => q.catch(e => meld(false, e.message.split('\n')[0]))));
+  const winkel = async () => {
+    const p = await nieuw(1366, 768); await p.click('#mpwpvuur'); await p.evaluate(() => mpStart()); await p.waitForFunction(() => pvp && pvp.coop && running, null, { timeout: 40000 }); await p.waitForTimeout(1500);
+    await p.evaluate(() => mpcWinkelIn(false, null)); await p.waitForTimeout(1500); await p.evaluate(() => { if (!winkelUIAan) winkelUIOpen(); }); await p.waitForTimeout(800);
+    const heen = await p.evaluate(() => { for (let c = 0; c < 8; c++) for (let i = 0; i < 12; i++){ wkkKies(c, i); const k = wkkKeus(); if (k && k.q.k === 'stoot') return true; } return false; }); meld(heen, 'winkel: Shoulder slam gevonden');
+    for (const [k, films] of [['stootsterk', 'strong'], ['stootbeide', 'shoulder,shoulder'], ['stootvaart', 'momentum']]){
+      await p.evaluate(k => wkkKies(null, null, MPC_WINKEL.find(q => q.k === k)), k); await p.waitForFunction(() => { const v = document.querySelectorAll('#wkktip video'); return v.length && [...v].every(q => q.currentTime > 0.1); }, null, { timeout: 15000 }).catch(() => {});
+      const u = await p.evaluate(() => { const e = document.getElementById('wkktip'), r = e.getBoundingClientRect(), d = document.querySelector('.wkk-doek').getBoundingClientRect(); return { films: [...e.querySelectorAll('video')].filter(v => v.currentTime > 0).map(v => v.src.split('/').pop().slice(0, -5)).join(), past: !e.matches('.weg') && r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= d.right }; });
+      meld(u.films === films && u.past, 'winkel ' + k + ': ' + JSON.stringify(u)); await p.screenshot({ path: D + 'winkel_' + k + '.png' }); }
+    await p.evaluate(() => wkkKies(null, null, null)); meld(await p.evaluate(() => document.getElementById('wkktip').matches('.weg') && !document.querySelector('#wkktip video')), 'winkel: het filmpje weg zonder upgrade'); meld(!p.fout.length, 'geen fouten ' + p.fout.join(' | '));
+  };
+  await Promise.all([vol(), samen(), nl(), winkel()].map(q => q.catch(e => meld(false, e.message.split('\n')[0]))));
   await b.close(); process.exit(mis ? 1 : 0);
 })();

@@ -23,7 +23,7 @@ HIER = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HIER)
 
 PLAATJES = {
-    'mwengetribe.jpg': 'design/tribes/mwenge/logo.png',   # staat in design/tribes/mwenge/bron/
+    'grok-image-ac983824-e0bc-40e4-8dba-906a166fd6ec.jpg': 'design/tribes/mwenge/logo.png',   # staat in design/tribes/mwenge/bron/
     'speartribe.jpg': 'design/tribes/mkuki/logo.png',
     'liontribe.jpg': 'design/tribes/bhubesi/logo.png',
     'jakkaltribe.jpg': 'design/tribes/impungushe/logo.png',
