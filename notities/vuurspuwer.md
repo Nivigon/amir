@@ -285,7 +285,8 @@ Tom wil nu animaties laten maken. Het vuur zelf tekent de engine, dus de frames 
 
 ## Eigen beelden (`VA`, 23-12-2026)
 
-Vuur-Amir heeft een eigen lijf (zwarte schuine doek, okeren broek) in `karakters/amir/vuur/`. Lijf, fakkel, vlam en kalebas zijn
+Vuur-Amir heeft een eigen lijf in `karakters/amir/vuur/`, getekend met een zwarte schuine doek en een okeren broek. Dat is niet hoe de speler hem ziet: zijn
+basisskin is Baobab Smoke (`vu7`, zie "Outfits"), en nieuw beeld van hem maken we daarin (Tom, 27-12-2026). Lijf, fakkel, vlam en kalebas zijn
 losse lagen; de vlam op de fakkel is een lus uit Grok (`vfVlam`, zie De vlammen hieronder). De beelden laden pas bij een level met `vuur` of de sandboxknop (`vaLaad`).
 
 | set | wat | tijd in het spel |

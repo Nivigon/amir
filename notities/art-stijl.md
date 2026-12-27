@@ -22,6 +22,10 @@ Waar die elkaar tegenspreken, geldt de nieuwste afspraak; wat verouderd is staat
 - Een nieuw personage gaat altijd met Amir en de bandiet als stijlreferentie mee. Ontwerp eenvoudig, met wat detail, niet overdreven.
 - Wapens van elk personage worden vlak groen #00FF00 getekend, zodat het wapen in code te kiezen is. Controleer de hoofdmaat.
 - Speeranimaties altijd in de Mkuki-skin (zie notities/personages.md). Controleer de outfit voor elke generatie.
+- De vuurspuwer altijd in zijn basisskin Baobab Smoke (Tom, 27-12-2026): warm bruine broek met donkerrode rafels, donkerrode doek
+  met crème biezen, donkerrode sjerp, koperen armband met turquoise steen. De vellen in `karakters/amir/vuur/` hebben nog de getekende
+  kleuren (oker en zwart): kleur ze eerst om met de zonekaarten (`tools/vuuramir/zones.py --kijk <map> vu7`) voor je ze meestuurt.
+  Hulpkleuren voor nieuwe animatieframes blijven zoals ze zijn, die kleurt het spel zelf om.
 - Claude maakt Grok-voorstellen zelf in Toms Chrome; Tom de prompt geven is alleen de terugvaloptie.
 - Goedgekeurde beelden: stuur Tom de link naar de Grok-pagina; hij downloadt het origineel naar `bron/` (regel 18).
   Zet het goedgekeurde beeld ook in `notities/licentielog.md` (regel 21).
