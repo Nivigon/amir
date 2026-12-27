@@ -1,6 +1,6 @@
 // De kalebas van Torch (KAL): slokken die op kunnen, bijvullen bij Duka, de drie upgrades op volgorde, de Dew Gourd (itemvakje en water), de fonteintjes van de
 // tussenronde op de drie kaarten, Undo, een bezoek met alleen Kivuli, een nieuw potje en de winkelkamer.
-// node tools/kalebas_test.js [--deel regels|dye|ishmul|raid|kamer] [--shots map]      Exitcode 1 bij een misser
+// node tools/kalebas_test.js [--deel regels|olie|beeld|dye|ishmul|raid|kamer] [--shots map]      Exitcode 1 bij een misser
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..');
@@ -60,6 +60,26 @@ const srv = http.createServer((q, r) => {
     kal.n = 2; C.koop.dauw = true; const z = kal.n; mpCoopNieuw(); u.potje = kal.n; const v = pvp.vuur; pvp.vuur = false; u.stok = MPC_WINKEL.filter(q => q.kal).filter(mpcWinkelVoorMij).length; pvp.vuur = v;
     const ep = C.ep, krt = pvp.regels.kaart; C.ep = true; pvp.regels.kaart = 'r0'; u.ep = [kalAan(), Q('vuurdrank') && mpcWinkelVoorMij(Q('vuurdrank'))]; vsLading = 0; vsDrinkKoel = 0; await P.slok(); u.oud = vsDrinkKoel > 18; C.ep = ep; pvp.regels.kaart = krt; return u; });
   meld(E.kivuli === 4 && E.duka === 1, 'was alleen Kivuli er, dan vult hij de kalebas', E); meld(E.potje === 4 && E.stok === 0 && !E.ep[0] && !E.ep[1] && E.oud, 'een nieuw potje begint met 4, een ander wapen ziet niets, en bij Reinier (Elite test) geldt de oude wachttijd', E);
+  }
+  // ---- Brighter Burning Oil van Jeradi: alleen in zijn kistje, voor wat er nu in zit, en een heldere spuw doet 0,25 meer ----
+  if (doe('olie')){
+    await lobby('dye');
+    const O = await page.evaluate(async () => { const u = {}, C = pvp.coop, q = Q('helolie'); P.leeg(); C.ronde = 1; kal.n = 3; u.duka = wkkZichtbaar(q); jerKistOpen(); await P.raf(); u.kist = [jerWaar.slots.filter(Boolean).join(), wkkZichtbaar(q), mpcWinkelPrijs(q)]; return u; });
+    meld(!O.duka && O.kist[0] === 'helolie' && O.kist[1] && O.kist[2] === 35, 'alleen in het kistje van Jeradi, 35 goud', O); await page.waitForTimeout(900); await foto('olie_kist');
+    const K = await page.evaluate(async () => { const u = {}, C = pvp.coop, q = Q('helolie'); kal.n = 0; u.leeg = mpcWinkelNiet(q); kal.n = 3; mpcWinkelKoop(q); u.koop = [C.goud, kal.n, kal.b, C.koop.helolie, mpcVerkoopLijst().length]; u.weer = mpcWinkelNiet(q); winkelUIDicht();
+      mpcWinkelKoop(Q('vuurdrank')); u.vul = [kal.n, kal.b]; P.fase('golf', 2); vsLading = 0; await P.slok(); await P.slok(); u.slok = [kal.n, kal.b, vsHel]; return u; });
+    meld(/empty/.test(K.leeg) && K.koop.join() === '465,3,3,,0' && /already/.test(K.weer), 'leeg kan niet, een koop maakt alle 3 de slokken helder, en niet twee keer', K);
+    meld(K.vul.join() === '4,3' && K.slok.join() === '2,1,2', 'bijvullen is gewone drank, en de heldere slokken gaan eerst', [K.vul, K.slok]); await page.waitForTimeout(400); await foto('olie_balk');
+    if (shots) for (const hel of [0, 2]){ await page.evaluate(async hel => { P.fase('golf', 2); vsReset(); hurt = 0; await P.klok(0.3); vsHel = hel; vsPuntBlast({ t: 2, groot: true }); for (let i = 0; i < 200 && !vfStralen.length; i++) await P.raf(); await P.klok(0.15); }, hel); await foto('olie_spuw_' + hel); if (hel){ await page.evaluate(async () => { for (let i = 0; i < 300 && (vsBlast || vfStralen.length); i++) await P.raf(); vsLading = 2; vsHel = 2; await P.klok(0.3); }); await foto('olie_fakkel'); } await page.evaluate(async () => { for (let i = 0; i < 200 && vsBlast; i++) await P.raf(); }); }
+    meld(await page.evaluate(async () => { vsReset(); const a = vaZend().vv.length; vsHel = 1; return a === 3 && vaZend().vv[3] === 1 && vsHelNu(); }), 'de vlam is witter zolang het volgende vuur helder is, en dat gaat mee naar teamgenoten');
+    const V = await page.evaluate(async () => { const u = {}, schade = async (hel, groot) => { P.fase('golf', 2); for (const q of MPC_LIJSTEN) q.l().length = 0; const o = [].concat(mpcMaak({ k: 'bandiet' }, playerX() + (facing === 1 ? 1 : -1) * 1.3 * islotA()))[0]; o.base = ph;
+        const echt = vsTref; let s = null; vsTref = (k, x, q) => { if (s === null) s = q.s; return echt(k, x, q); }; vsLading = 2; vsHel = hel; vsGloed = 0; vsPuntBlast({ t: 2, groot }); for (let i = 0; i < 60 && s === null; i++) await P.raf(); const n = [s, vsHel, vsLading]; while (vsBlast) await P.raf(); vsTref = echt; return n; };
+      u.klein = await schade(2, false); u.groot = await schade(2, true); u.een = await schade(1, true); u.gewoon = await schade(0, false);
+      vsLading = 2; vsHel = 2; onGround = false; ph += 60; vsBackjump(); u.sprong = [vsTerug && vsTerug.hel, vsHel]; vsReset(); u.reset = vsHel; return u; });
+    meld(V.klein[0] === 1.25 && V.klein[1] === 1 && V.groot[0] === 2.25 && V.groot[1] === 0 && V.een[0] === 2.25 && V.gewoon[0] === 1, 'klein 1,25 en groot 2,25, zonder olie gewoon 1', V);
+    meld(V.sprong.join() === '0.25,1' && V.reset === 0, 'ook de vlam van de backjump', V.sprong);
+    const E = await page.evaluate(() => { kal.n = 4; kal.b = 3; const st = [kal.n, kal.d, kal.w, kal.b]; const oud = { ep: { i: 0, door: true }, hel: kal.b, goud: 1, koop: pvp.coop.koop, score: 0, kills: 0, t: 0 }, C = mpCoopNieuw(), k = pvp.regels.kaart; pvp.regels.kaart = 'e0'; const na = kal.b; mpEpNieuw(C, oud, 1); pvp.regels.kaart = k; return [st.length, na, C.ep.tas0.hel]; });
+    meld(E.join() === '4,0,3', 'een nieuw potje begint gewoon, het volgende level van een episode houdt ze', E);
   }
   // ---- het water, per kaart: welke fonteintjes komen op, C vult een keer, en bij de ronde zakken ze weg ----
   for (const kaart of ['dye', 'ishmul', 'raid']) if (doe(kaart)){
