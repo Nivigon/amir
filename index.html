@@ -22510,6 +22510,7 @@ const KV = {
                                // Vanaf -0,5: een hyena naast de bak liep anders onder de kar door (The Heist, 13-12-2026)
   val: { duur: 0.38, stuit: 0.22, geluid: 0.5, na: 0.1 },   // de dissel bij alarm: zo lang valt hij, zo hoog stuit hij terug, zo hard de plof, zo laat na het alarm
   laag: 0.3,                   // de verre hyena's komen bij alarm per paar naar voren, zoveel s na elkaar
+  trede: -950,                 // hier beginnen op Ishmul de treden naar het plein: met twee karren blijft de voorste ervoor (kvReset)
   v: 170,                      // rijsnelheid (wereld-px/s): het loopje van de hyena (HY_WALK_SPD)
   rem: 1.3,                    // zo lang remt hij af tot de stop (s); bij alarm twee keer zo snel
   wacht: 2,                    // zo lang na de start van het level vertrekt hij (s)
@@ -22576,6 +22577,37 @@ const KV = {
             na: 0.12, wieg: 0.07 }
 };
 let kv = null, kvZakImg = null, kvKooiImg = null;
+// ---- twee karren (27-12-2026, op verzoek: voor vier spelers soms een kleine kar voor of achter de grote) ----
+// `level.karavaan.kar2: {plek, zakken, kooitjes}`: een kleine kar met zijn midden `plek` Amir voor (+) of achter (-) het
+// midden van de grote. Zijn leden zijn spawns met `kv2: true` en `kv` ten opzichte van die kleine kar. kv.twee erft alles
+// van kv (de fase, de snelheid, het alarm, de richting) en heeft zelf zijn plek, zijn wielstand, zijn dissel, zijn zakken en
+// kooitjes en de klap van een grondklap. Alles wat per kar gaat (tekenen, zakken, dissel, de blokkade) loopt met kvPer om de
+// beurt over allebei: zolang f loopt is kv die kar. Zonder tweede kar is er een beurt en verandert er niets.
+function kvPer(f){
+  if (!kv) return;
+  const hoofd = kv, twee = hoofd.twee;
+  f(false);
+  if (!twee) return;
+  kv = twee;
+  try { f(true); } finally { kv = hoofd; }
+}
+// de plek en de wielstand van de tweede kar: vast aan de eerste, plus wat hij zelf wegschoof na een grondklap (los)
+function kvTweeZet(){
+  const T = kv && kv.twee; if (!T) return;
+  T.x = kv.x + kv.dir * T.plek * kvAw() + T.los;
+  T.afst = kv.afst + T.los * kv.dir;
+}
+// een wegschuivende kar (kv.duw, kvKarKlap) rolt uit: geeft hoe ver hij dit beeld schuift
+function kvDuwStap(dt){
+  if (!kv.duw) return 0;
+  const d = kv.duw * dt;
+  kv.duw *= Math.exp(-KV.klap.rem * dt);
+  if (Math.abs(kv.duw) < 2) kv.duw = 0;
+  return d;
+}
+// waar de camera en het geluid op letten: het midden van de hele stoet, en de kar die het dichtst bij x staat
+function kvMiddenX(){ return kv.twee ? (kv.x + kv.twee.x) / 2 : kv.x; }
+function kvDichtX(x){ return kv.twee && Math.abs(kv.twee.x - x) < Math.abs(kv.x - x) ? kv.twee.x : kv.x; }
 const kvImgs = {};                                 // per kar (KV.karren) een plaat
 const kvDisselSnd = geluidAan(new Audio('sounds/houtraak.mp3'));   // de dissel valt op de grond
 kvDisselSnd.preload = 'auto';
@@ -22616,7 +22648,7 @@ function kvKarAlfa(){ return kv ? kvAlfa(kv.x + kv.dir * kv.kar.achter * kvAw())
 function kvTrekt(sp){ const k = sp.kind || sp.k; return k === 'hyenas' && sp.kv >= KV.trekZone[0] && sp.kv <= KV.trekZone[1]; }
 function kvKarKies(K){
   if (K.kar && KV.karren[K.kar]) return K.kar;
-  const n = (level.spawns || []).filter(sp => sp.kv != null && kvTrekt(sp)).length;
+  const n = (level.spawns || []).filter(sp => sp.kv != null && !sp.kv2 && kvTrekt(sp)).length;
   return n <= 2 ? 'klein' : 'groot';
 }
 function kvKarImg(){ return kv && kvImgs[kv.karSoort]; }
@@ -22634,6 +22666,7 @@ function kvPlekVan(sp, trekI, nTrek){
     return { plek: C.trek[i] + erbij * kvPaar(C), ver: trekI % 2 === 1 };
   }
   let p = sp.kv;
+  if (sp.kv2) return { plek: p, ver: !!sp.kvVer };   // de escorte van de tweede kar staat al op zijn echte plek
   if (p > KV.trekZone[1]) p += C.voor - KV.oud.voor + kvExtraParen(C, nTrek || 0) * kvPaar(C);
   else if (p < -0.5) p += C.achter - KV.oud.achter;
   return { plek: p, ver: !!sp.kvVer };
@@ -22657,6 +22690,17 @@ function kvReset(ronde){
   const Wk = K.wankel;                             // een wiebelend item op de kar: valt alleen door een grondklap (KV.wankel)
   if (Wk && Wk.zak) kv.zakken.push({ p: KV.wankel.zak[karSoort], st: 'op', t: 0, x: 0, h: 0, vx: 0, vh: 0, rot: 0, soort: Wk.zak === true ? null : Wk.zak, wankel: true });
   if (Wk && Wk.kooi) kv.kooitjes.push({ p: KV.wankel.kooi[karSoort], n: Wk.kooi, st: 'op', t: 0, val: [], wankel: true });
+  if (K.kar2){                                     // de kleine kar voor of achter de grote (kvPer)
+    const klein = KV.karren.klein, z2 = K.kar2.zakken || [], k2 = K.kar2.kooitjes || [];
+    // op een heel hoog scherm (een grotere Amir) schuift de stop op: de voorste kar komt niet op de treden naar het plein
+    if (kv.dir > 0) kv.stop = Math.min(kv.stop, KV.trede - Math.max(kv.kar.voor, K.kar2.plek + klein.voor) * kvAw());
+    kv.x = kv.stop - rit;
+    kv.twee = Object.assign(Object.create(kv), { twee: null, karSoort: 'klein', kar: klein, plek: K.kar2.plek, x: 0, afst: 0, los: 0,
+      dissel: { hoek: 0, w: 0, t: -1, plof: false }, duw: 0, wip: 0,
+      zakken: z2.slice(0, klein.zak.length).map((soort, i) => ({ p: klein.zak[i], st: 'op', t: 0, x: 0, h: 0, vx: 0, vh: 0, rot: 0, soort })),
+      kooitjes: k2.slice(0, KV.kooitje.plek.klein.length).map((n, i) => ({ p: KV.kooitje.plek.klein[i], n, st: 'op', t: 0, val: [] })) });
+    kvTweeZet();
+  }
   if (K.staat){ kv.x = K.stop; kv.gemeld = true; kv.opDak = false; }   // een testlevel: de kar staat al op zijn plek (kvUpdate)
   for (const b of (level.opblokken || [])) if (b.kv) b.kvDraagt = undefined;   // de opstapjes weer heel
   kvLaad();
@@ -22665,10 +22709,16 @@ function kvReset(ronde){
 function kvStart(){
   if (pvp && !pvp.host) return;                    // in Co-op zet de host ze neer; de gasten krijgen ze met de stand mee
   const Aw = kvAw(), d = kv.dir, enc = { laughed: false, lachT: Infinity };   // een roedel: de lach klinkt een keer
-  const trekkers = (level.spawns || []).filter(sp => sp.kv != null && kvTrekt(sp)).sort((a, b) => a.kv - b.kv);
+  const trekVan = twee => (level.spawns || []).filter(sp => sp.kv != null && !!sp.kv2 === twee && kvTrekt(sp)).sort((a, b) => a.kv - b.kv);
+  const trekA = trekVan(false), trekB = kv.twee ? trekVan(true) : [], hoofd = kv;
   for (const sp of (level.spawns || [])){
     if (sp.kv == null) continue;
-    const ti = trekkers.indexOf(sp), pl = kvPlekVan(sp, ti >= 0 ? ti : null, trekkers.length);
+    const T2 = sp.kv2 ? kv.twee : null; if (sp.kv2 && !T2) continue;
+    const trekkers = T2 ? trekB : trekA, ti = trekkers.indexOf(sp);
+    if (T2) kv = T2;                                // de plek naast de tweede kar, en dan ten opzichte van de eerste
+    const pl = kvPlekVan(sp, ti >= 0 ? ti : null, trekkers.length);
+    kv = hoofd;
+    if (T2) pl.plek += T2.plek;
     const x = kv.x + d * pl.plek * Aw, k = sp.kind || sp.k, side = -d;   // side: de frames kijken naar links, face = -side
     let m = null;
     if (k === 'hyenas'){                          // elk een eigen stap in de loop en de dreig-idle, geen klonen
@@ -22704,10 +22754,12 @@ function kvAlarm(){
     if (m.zicht){ m.zWacht = false; m.zMis = 0; m.sArg = 0; m.sKijk = 0; m.sWakkerT = nu; }
     if (m.st === 'rust' || m.st === 'loop'){ m.st = 'loop'; m.t = 0; m.nader = true; }   // Reinier: op je af, zoals in Co-op (nader)
   }
-  for (const [i, k] of kv.kooitjes.entries()) if (k.st === 'op' && !k.wankel){ k.st = 'wacht'; k.t = KV.kooitje.na + i * 0.25; }
   flashHint('The caravan guards spotted you!', 2200);
-  kvDisselLos();
-  for (const z of kv.zakken) if (z.st === 'op' && !z.wankel){ z.st = 'wacht'; z.t = KV.zak.na * (z.p.ver ? 1.6 : 1); }
+  kvPer(() => {                                    // per kar: de kooitjes, de dissel en de zakken
+    for (const [i, k] of kv.kooitjes.entries()) if (k.st === 'op' && !k.wankel){ k.st = 'wacht'; k.t = KV.kooitje.na + i * 0.25; }
+    kvDisselLos();
+    for (const z of kv.zakken) if (z.st === 'op' && !z.wankel){ z.st = 'wacht'; z.t = KV.zak.na * (z.p.ver ? 1.6 : 1); }
+  });
 }
 // ---- de kar breekt de golf van de grondklap (op verzoek, 14-12-2026, KV.klap) ----
 // De bak van de kar (van de achterkant tot het eind van het platform, de dissel niet) houdt de golf tegen: een golf die
@@ -22723,7 +22775,13 @@ function kvKarSpan(vloer){
   return kv.dir > 0 ? [kv.x - B / 2 + r, kv.x - B / 2 + bak - r] : [kv.x + B / 2 - bak + r, kv.x + B / 2 - r];
 }
 // rolt de golf van x naar nx de bak in? Dan de rand waar hij ophoudt, anders null
+// (met twee karren: de rand die hij het eerst raakt)
 function kvKarGolf(x, nx, vloer){
+  let beste = null;
+  kvPer(() => { const r = kvKarGolfVan(x, nx, vloer); if (r != null && (beste == null || Math.abs(r - x) < Math.abs(beste - x))) beste = r; });
+  return beste;
+}
+function kvKarGolfVan(x, nx, vloer){
   const S = kvKarSpan(vloer); if (!S) return null;
   const binnen = v => v >= S[0] && v <= S[1];
   if (binnen(x)) return null;                      // hij begon naast de kar: langs de kar mag hij
@@ -22734,6 +22792,11 @@ function kvKarGolf(x, nx, vloer){
 // en het item dat valt alleen bij de host (de stand gaat met kvs mee)
 function kvKarKlap(dir, x, vloer){
   if (!kv) return;
+  let raakt = false, dichtst = Infinity;           // welke kar: die met de bak het dichtst bij de klap
+  kvPer(twee => { const S = kvKarSpan(), d = S ? Math.max(0, S[0] - x, x - S[1]) : Infinity; if (d < dichtst){ dichtst = d; raakt = twee; } });
+  kvPer(twee => { if (twee === raakt) kvKarKlapVan(dir, x, vloer); });
+}
+function kvKarKlapVan(dir, x, vloer){
   const K = KV.klap, ver = kvWielVer(x);
   kvKarPluim(dir, x, vloer);
   kv.wip = 1;                                     // de kar wipt en trilt (kvHobbel, kvSchud); geen schermschok erbij
@@ -22894,8 +22957,10 @@ function kvKooiTeken(groundY, scale, cx, x0, y0, B, H){
 }
 function kvUpdate(dt){
   if (!kv || !running) { kvGeluid(0); return; }
-  if (kv.wip > 0) kv.wip = Math.max(0, kv.wip - dt / KV.klap.wipDuur);   // de kar wipt na een grondklap (kvKarKlap), ook bij een gast
-  if (kv.alarm) kvDisselStap(dt);                  // ook bij een gast: de dissel valt met het alarm
+  kvPer(() => {
+    if (kv.wip > 0) kv.wip = Math.max(0, kv.wip - dt / KV.klap.wipDuur);   // de kar wipt na een grondklap (kvKarKlap), ook bij een gast
+    if (kv.alarm) kvDisselStap(dt);                // ook bij een gast: de dissel valt met het alarm
+  });
   if (pvp && !pvp.host){ kvGastStap(dt); return; }   // een gast doet de karavaan na van de host (kvVan)
   if (kv.pauze){ kvGeluid(0); return; }            // Co-op: nog in de Water Court
   kv.tt += dt;
@@ -22923,7 +22988,7 @@ function kvUpdate(dt){
     const weg = m.state === 'dood' || m.state === 'gone' || m.state === 'weg';
     if (weg || (m.flash || 0) > 0 || m.zWacht === false){ kvAlarm(); break; }
   }
-  if (kv.alarm){ kvZakStap(dt); kvKooiStap(dt); }
+  if (kv.alarm) kvPer(() => { kvZakStap(dt); kvKooiStap(dt); });
   if (kv.alarm) for (const m of kv.leden){        // de verre hyena's komen naar voren, per paar na elkaar (KV.laag)
     if (!(m.kvDiep > 0)) continue;
     if (m.kvTrek && kv.dissel.t < KV.laag * (m.kvLaag || 0)) continue;
@@ -22937,11 +23002,11 @@ function kvUpdate(dt){
     kv.x += kv.dir * stap; kv.afst += stap;
     if ((!kv.alarm && rest - stap < 0.5) || kv.v <= 0){ kv.v = 0; kv.fase = 'staat'; }
   }
-  if (kv.duw){                                     // weggeschoven door een grondklap: een klein stukje, en uitrollen (kvKarKlap)
-    const d = kv.duw * dt;
-    kv.x += d; kv.afst += d * kv.dir;              // de wielen draaien mee, ook achteruit
-    kv.duw *= Math.exp(-KV.klap.rem * dt);
-    if (Math.abs(kv.duw) < 2) kv.duw = 0;
+  const duw = kvDuwStap(dt);                       // weggeschoven door een grondklap: een klein stukje, en uitrollen (kvKarKlap)
+  if (duw){ kv.x += duw; kv.afst += duw * kv.dir; }   // de wielen draaien mee, ook achteruit
+  if (kv.twee){                                    // de tweede kar rijdt mee, maar schuift alleen van zijn eigen klap
+    kvPer(twee => { if (twee) kv.los += kvDuwStap(dt); });
+    kv.twee.los -= duw; kvTweeZet();
   }
   kvWielStap(dt);                                  // het wielgeluid en het stof rond de wielen
 }
@@ -22956,7 +23021,7 @@ function kvCamY(scale, vz, gewoon){
 }
 function kvCamX(pWorld){
   if (!kvCamAan()) return null;
-  const C = KV.cam, half = W / 2 / viewZoom(), doel = pWorld + (kv.x - pWorld) * C.naar;
+  const C = KV.cam, half = W / 2 / viewZoom(), doel = pWorld + (kvMiddenX() - pWorld) * C.naar;
   return Math.max(pWorld - half * C.rand * 2, Math.min(pWorld + half * C.rand * 2, doel));   // Amir blijft in beeld
 }
 // is Amir op een dak van de stad (niet een galerij of opstapje)? Ook in een sprong boven het dak: van het dak af is pas
@@ -23002,10 +23067,12 @@ function kvZend(dt){
   if ((kv.zendT -= dt) > 0) return;
   kv.zendT = 0.1;
   const r = v => Math.round(v * 10) / 10;
+  const zakUit = q => q.zakken.map(z => [z.st, r(z.x), r(z.h), r(z.rot), r(z.t)]);
+  const kooiUit = q => q.kooitjes.map(k => [k.st, k.n, r(k.t), k.val.map(v => [r(v.x), r(v.h), r(v.t)])]);
   pvpZendSnel({ t: 'kvs', x: r(kv.x), v: r(kv.v), a: r(kv.afst), f: kv.fase, al: kv.alarm ? 1 : 0, g: kv.gemeld ? 1 : 0,
                 mt: kv.meldT != null ? r(kv.meldT) : null, tt: r(kv.tt), tu: kv.trapUitT != null ? r(kv.trapUitT) : null,
-                z: kv.zakken.map(z => [z.st, r(z.x), r(z.h), r(z.rot), r(z.t)]),
-                k: kv.kooitjes.map(k => [k.st, k.n, r(k.t), k.val.map(v => [r(v.x), r(v.h), r(v.t)])]) });
+                z: zakUit(kv), k: kooiUit(kv),
+                t2: kv.twee ? { x: r(kv.twee.x), a: r(kv.twee.afst), z: zakUit(kv.twee), k: kooiUit(kv.twee) } : undefined });   // de tweede kar
 }
 // bij een gast: neem de stand van de host over
 function kvVan(m){
@@ -23013,9 +23080,13 @@ function kvVan(m){
   const wasAlarm = kv.alarm;
   kv.x = m.x; kv.v = m.v; kv.afst = m.a; kv.fase = m.f; kv.alarm = !!m.al; kv.gemeld = !!m.g; kv.meldT = m.mt; kv.tt = m.tt;
   kv.trapUitT = m.tu; kv.pauze = false;
-  (m.z || []).forEach((q, i) => { const z = kv.zakken[i]; if (z){ z.st = q[0]; z.x = q[1]; z.h = q[2]; z.rot = q[3]; z.t = q[4]; } });
-  (m.k || []).forEach((q, i) => { const k = kv.kooitjes[i]; if (k){ k.st = q[0]; k.n = q[1]; k.t = q[2]; k.val = q[3].map(v => ({ x: v[0], h: v[1], t: v[2] })); } });
-  if (kv.alarm && !wasAlarm) flashHint('The caravan guards spotted you!', 2200);
+  const ladingIn = (K, m) => {
+    (m.z || []).forEach((q, i) => { const z = K.zakken[i]; if (z){ z.st = q[0]; z.x = q[1]; z.h = q[2]; z.rot = q[3]; z.t = q[4]; } });
+    (m.k || []).forEach((q, i) => { const k = K.kooitjes[i]; if (k){ k.st = q[0]; k.n = q[1]; k.t = q[2]; k.val = q[3].map(v => ({ x: v[0], h: v[1], t: v[2] })); } });
+  };
+  ladingIn(kv, m);
+  if (kv.twee && m.t2){ kv.twee.x = m.t2.x; kv.twee.afst = m.t2.a; ladingIn(kv.twee, m.t2); }   // de plek van de host: zijn Amir kan een andere maat hebben
+  if (kv.alarm && !wasAlarm){ flashHint('The caravan guards spotted you!', 2200); kvPer(() => kvDisselLos()); }   // en de dissel valt, ook hier
 }
 // een gast: de eigen tekst, de eigen camera (verstopt op een dak) en het wielgeluid; rijden en alarm komen van de host
 function kvGastStap(dt){
@@ -23120,7 +23191,7 @@ function kvGeluid(){ kvLoopUit(); }
 // per beeld, bij de host en bij een gast (de stand komt dan uit kvVan): de loop met volume en toonhoogte op kv.v, de
 // overgang naar de brug, start en stop, de kraken en het stof rond de wielen
 function kvWielStap(dt){
-  const Wl = KV.wiel, rijdt = kv.v > 1, ver = kvWielVer(kv.x);
+  const Wl = KV.wiel, rijdt = kv.v > 1, ver = kvWielVer(kvDichtX(world));   // met twee karren hoor je de dichtste
   // de overgangen: vertrek (wacht naar rij), en het remmen (de snelheid zakt, of het alarm valt terwijl hij rijdt)
   if (kv !== kvW.kv){ kvW.kv = kv; kvW.fase = kv.fase;  kvW.v = kv.v; kvW.alarm = kv.alarm; kvW.remGehad = kvW.fase !== 'rij'; kvW.op = 0; kvW.mix = kvOpBrug(kv.x) ? 1 : 0; kvW.wacht = Wl.tussen[0]; }
   if (kvW.fase === 'wacht' && kv.fase === 'rij'){ kvWielSpeel('start', ver); kvW.remGehad = false; kvW.op = 0; }
@@ -23157,12 +23228,16 @@ function kvWielStap(dt){
 // weinig op de stenen brug, niets als hij stilstaat of ver uit beeld is
 function kvWielStof(dt, remt){
   const S = KV.wiel.stof;
-  if (!(kv.v > 1) || kvWielVer(kv.x) <= 0){ kvW.stofT = 0; return; }
+  if (!(kv.v > 1) || kvWielVer(kvDichtX(world)) <= 0){ kvW.stofT = 0; return; }
   const k = kv.v / KV.v, n = S.n * k * (remt ? S.rem : 1) * (1 - kvW.mix * (1 - S.brug));
   kvW.stofT += dt * n;
   if (kvW.stofT < 1) return;
   kvW.stofT -= 1;
-  const B = KV.hoog * kv.kar.w / kv.kar.h * kvAw();
+  kvPer(() => kvWielWolk(remt));
+}
+// een wolkje bij elk wiel van deze kar
+function kvWielWolk(remt){
+  const S = KV.wiel.stof, B = KV.hoog * kv.kar.w / kv.kar.h * kvAw();
   const kick = (remt ? 0.3 : -0.35) * kv.dir * kv.v;   // rijdend naar achteren, remmend naar voren (de wielen slepen)
   for (const fx of kv.kar.wielen){                 // zoals het loopstof van de bandiet (banLoopStof): laag, en het blijft even hangen
     const wx = kv.x + kv.dir * (fx - 0.5) * B, b = vloerBij(wx, 0);
@@ -23223,7 +23298,8 @@ function kvDiepZet(s, hS){
 // het trillen van de kar na een grondklap: snel heen en weer, uitstervend met het wippen (kv.wip), in scherm-px
 function kvSchud(A){ return kv.wip > 0 ? Math.sin(performance.now() / 22) * A * KV.klap.schud * kv.wip : 0; }
 function kvHobbel(A){ return (kv.v > 1 ? Math.sin(kv.afst / 9) * A * 0.004 : 0) - Math.sin((kv.wip || 0) * Math.PI) * A * KV.klap.wip; }
-function kvTeken(groundY, scale, cx){
+function kvTeken(groundY, scale, cx){ kvPer(() => kvTekenKar(groundY, scale, cx)); }   // elke kar (kvPer)
+function kvTekenKar(groundY, scale, cx){
   if (!kv || kv.fase === 'wacht' || !imgReady(kvKarImg())) return;
   const A = CHAR_H * scale, H = KV.hoog * A, B = H * kv.kar.w / kv.kar.h;
   const mx = cx + (kv.x - world) + kvSchud(A), gy = groundY - vloerBij(kv.x, 0) * scale;
@@ -23323,8 +23399,10 @@ function kvLaagLijst(lijst, laag){
 // en de dissel nog eens over de verre trekkers
 function kvTussenTeken(groundY, scale, cx){
   if (!kv || kv.fase === 'wacht' || !imgReady(kvKarImg())) return;
-  if (hyenas.some(s => s.kvTrek && kvVerLid(s))) kvDisselTeken(groundY, scale, cx);
-  if (kv.alarm) return;
+  if (hyenas.some(s => s.kvTrek && kvVerLid(s))) kvPer(() => kvDisselTeken(groundY, scale, cx));
+  if (!kv.alarm) kvPer(() => kvTussenKar(groundY, scale, cx));
+}
+function kvTussenKar(groundY, scale, cx){
   const A = CHAR_H * scale, H = KV.hoog * A, B = H * kv.kar.w / kv.kar.h;
   const mx = cx + (kv.x - world) + kvSchud(A), gy = groundY - vloerBij(kv.x, 0) * scale;
   const hobbel = kvHobbel(A);
@@ -23333,6 +23411,7 @@ function kvTussenTeken(groundY, scale, cx){
   for (const m of kv.leden){
     if (!m.kvAchter || m.kvPlek == null || m.state === 'dood') continue;
     const sx = cx + (m.x - world), half = KV.achterHalf * A;
+    if (sx + half < x0 || sx - half > x0 + B) continue;   // niet bij deze kar
     ctx.save(); ctx.globalAlpha = ka;
     ctx.beginPath(); ctx.rect(sx - half, y0 - A, half * 2, H + A * 2); ctx.clip();
     kvKar(mx, x0, y0, B, H);
@@ -111848,7 +111927,8 @@ const MP_KARAVAAN_LEVEL = (() => {
 // komt er elke ronde een lid achteraan bij (HEIST.extra). Iedereen het dak op, de kar komt en stopt (de brug, oost, west of
 // ver west), en het konvooi plus de slangen uit de zakken dood is de ronde overleefd. Tussendoor, na winkelNa rondes uit de
 // lobby, de Water Court met Duka, zoals op Ishmul. De host kiest de puzzel en stuurt hem naar de gasten ({t:'kvn'}); de
-// leden gaan met de gewone stand mee. Het cijfer per puzzel (c, 1 tot 10) komt uit tools/karavaan_puzzel_sim.py
+// leden gaan met de gewone stand mee. Het cijfer per puzzel (c, 1 tot 10) komt uit tools/karavaan_puzzel_sim.py.
+// `puzzels` is voor een tot drie spelers, `vier` voor vier (heistSet)
 const HEIST = {
   puzzels: [
   { id: '1a', n: 1, naam: 'Bone Cart', stop: -1750, leden: [['hyena', 1.7], ['hyena', 0.9], ['krb', -5.0]], zakken: [], c: 1.0 },
@@ -111957,6 +112037,77 @@ const HEIST = {
   { id: '10i', n: 10, naam: 'Poison Load', stop: -2070, leden: [['chaser', 5.3], ['bandiet', 4.5], ['schb_m', 3.6], ['schb_g', 3.6], ['hyena', 1.6], ['hyena', 1.0], ['schb_m', -2.7]], zakken: ['zwart'], kooitjes: [1, 2], c: 9.4 },
   { id: '10j', n: 10, naam: 'Last Veteran', stop: -1750, leden: [['zweep', 5.2], ['hyena', 1.6], ['hyena', 1.0], ['krb', -1.7], ['kooi', -1.8], ['bandiet', -2.2], ['reinier', -3.9], ['elite', -4.0]], zakken: ['zwart', 'knock'], c: 10.0 },
   ],
+  // De set voor vier spelers (heistSet, 27-12-2026, op verzoek): per niveau een kern van drie (a, b, c) en drie of meer
+  // variaties, gemaakt met tools/heist_vier.py en gemeten met vier man op de daken (2000 potjes), elk in dezelfde cijferband
+  // als het niveau voor twee. Een derde getal 1 bij een lid: hij loopt aan de verre kant. kar2: een kleine kar voor (plek
+  // positief) of achter de grote, met zijn eigen leden (plek ten opzichte van die kar), zakken en kooitjes
+  vier: [
+  { id: 'v1a', n: 1, naam: 'Four Shadows', stop: -1750, leden: [['hyena', 1.6], ['hyena', 1], ['krb', -3.11], ['krb', -3.51, 1]], zakken: ['knock'], c: 1.0 },
+  { id: 'v1b', n: 1, naam: 'Morning Watch', stop: -2070, leden: [['schb_g', 4.43, 1], ['krb', 3.93], ['hyena', 1.6], ['hyena', 1], ['schb_m', -3.21]], zakken: [], c: 1.0 },
+  { id: 'v1c', n: 1, naam: 'Loose Leash', stop: -2500, leden: [['hyena', 1.6], ['hyena', 1], ['zweep', -3.11], ['zweep', -3.51, 1]], zakken: ['zwart'], kooitjes: [1], c: 1.0 },
+  { id: 'v1d', n: 1, naam: 'Quiet Bows', stop: -2950, leden: [['krb', 3.93], ['hyena', 1.6], ['hyena', 1], ['krb', -3.11], ['krb', -3.51, 1]], zakken: [], c: 1.0 },
+  { id: 'v1e', n: 1, naam: 'Rusty Lock', stop: -1750, leden: [['zweep', 4.83, 1], ['kooi', 4.33], ['hyena', 1.6], ['hyena', 1], ['elite', -3.11]], zakken: ['zwart'], c: 1.0 },
+  { id: 'v1f', n: 1, naam: 'Dusty Boots', stop: -2070, leden: [['chaser', 3.93], ['hyena', 1.6], ['hyena', 1], ['bandiet', -3.11]], zakken: ['groen'], c: 1.0 },
+  { id: 'v2a', n: 2, naam: 'Road Wardens', stop: -1750, leden: [['elite', 4.43, 1], ['bandiet', 4.03], ['hyena', 1.6], ['hyena', 1.3], ['hyena', 1], ['hyena', 0.8], ['elite', -3.1]], zakken: ['zwart'], c: 1.8 },
+  { id: 'v2b', n: 2, naam: 'Dawn Riders', stop: -2070, leden: [['krb', 4.43, 1], ['elite', 3.93], ['hyena', 1.6], ['hyena', 1], ['bandiet', -3.11], ['bandiet', -3.51, 1], ['bandiet', -3.91]], zakken: [], c: 1.7 },
+  { id: 'v2c', n: 2, naam: 'Whips at Noon', stop: -2500, leden: [['schb_m', 4.43, 1], ['chaser', 4.03], ['hyena', 1.6], ['hyena', 1.3], ['hyena', 1], ['hyena', 0.8], ['chaser', -3.1], ['chaser', -3.5, 1]], zakken: [], c: 1.5 },
+  { id: 'v2d', n: 2, naam: 'Bow and Bone', stop: -2950, leden: [['schb_m', 5.23, 1], ['bandiet', 4.83], ['krb', 4.43, 1], ['krb', 3.93], ['hyena', 1.6], ['hyena', 1], ['bandiet', -3.11]], zakken: ['zwart'], c: 1.6 },
+  { id: 'v2e', n: 2, naam: 'Chain Walker', stop: -2070, leden: [['zweep', 4.03], ['hyena', 1.6], ['hyena', 1.3], ['hyena', 1], ['hyena', 0.8], ['elite', -3.1], ['schb_m', -3.5, 1], ['kooi', -4.2], ['schb_g', -4.6, 1]], zakken: [], c: 1.7 },
+  { id: 'v2f', n: 2, naam: 'Fast Feet', stop: -2070, leden: [['elite', 5.23, 1], ['chaser', 4.83], ['elite', 4.43, 1], ['chaser', 3.93], ['hyena', 1.6], ['hyena', 1]], zakken: [], c: 1.7 },
+  { id: 'v3a', n: 3, naam: 'Full Yoke', stop: -1750, leden: [['elite', 4.03], ['hyena', 1.6], ['hyena', 1.3], ['hyena', 1], ['hyena', 0.8], ['elite', -3.1], ['hyena', -3.5, 1], ['chaser', -3.9], ['chaser', -4.5, 1]], zakken: ['groen'], c: 2.5 },
+  { id: 'v3b', n: 3, naam: 'Little Sister', stop: -2740, leden: [['hyena', 1.6], ['hyena', 1.3], ['hyena', 1], ['elite', -3.1], ['elite', -3.5, 1], ['elite', -3.9]], zakken: [], kar2: { plek: 4.94, leden: [['bandiet', 2.16], ['hyena', 1.6], ['hyena', 1]], zakken: [] }, c: 2.3 },
+  { id: 'v3c', n: 3, naam: 'Copper Shields', stop: -2500, leden: [['krb', 4.93], ['schb_g', 4.43, 1], ['schb_g', 4.03], ['hyena', 1.6], ['hyena', 1.3], ['hyena', 1], ['hyena', 0.8], ['bandiet', -3.1], ['elite', -3.5, 1]], zakken: [], c: 2.4 },
+  { id: 'v3d', n: 3, naam: 'Running Dust', stop: -1750, leden: [['chaser', 4.43, 1], ['krb', 4.03], ['hyena', 1.6], ['hyena', 1.3], ['hyena', 1], ['hyena', 0.8], ['bandiet', -3.1], ['bandiet', -3.5, 1], ['bandiet', -3.9], ['chaser', -4.4, 1]], zakken: [], c: 2.5 },
+  { id: 'v3e', n: 3, naam: 'Sting and Whip', stop: -2070, leden: [['bandiet', 4.03], ['hyena', 1.6], ['hyena', 1.3], ['hyena', 1], ['hyena', 0.8], ['bandiet', -3.1], ['elite', -3.5, 1], ['hyena', -4.1], ['bandiet', -5.1]], zakken: ['knock'], kooitjes: [1], c: 2.8 },
+  { id: 'v3f', n: 3, naam: 'The Turnkeys', stop: -1750, leden: [['schb_m', 4.43, 1], ['schb_m', 4.03], ['hyena', 1.6], ['hyena', 1.3], ['hyena', 1], ['hyena', 0.8], ['elite', -3.1], ['kooi_d', -3.5, 1], ['schb_m', -3.9]], zakken: ['groen'], c: 2.4 },
+  { id: 'v4a', n: 4, naam: 'Lead Cart', stop: -2950, leden: [['hyena', 1.6], ['hyena', 1.3], ['hyena', 1], ['schb_m', -3.2]], zakken: ['zwart', 'groen'], kar2: { plek: 5.66, leden: [['bandiet', 3.04], ['schb_m', 2.64, 1], ['schb_g', 2.24], ['hyena', 1.6], ['hyena', 1], ['schb_m', -2.16]], zakken: ['zwart', 'knock'] }, c: 3.4 },
+  { id: 'v4b', n: 4, naam: 'Tail Cart', stop: -1750, leden: [['bandiet', 4.93], ['krb', 4.43, 1], ['schb_m', 4.03], ['hyena', 1.6], ['hyena', 1.3], ['hyena', 1]], zakken: ['knock', 'groen'], kar2: { plek: -5.25, leden: [['elite', 2.15], ['hyena', 1.6], ['hyena', 1], ['krb', -2.15], ['krb', -2.55, 1], ['krb', -2.95]], zakken: ['knock', 'groen'] }, c: 3.2 },
+  { id: 'v4c', n: 4, naam: 'Broad Shoulders', stop: -2500, leden: [['bandiet', 4.93], ['chaser', 4.43, 1], ['schb_g', 4.03], ['hyena', 1.6], ['hyena', 1.3], ['hyena', 1], ['hyena', 0.8], ['chaser', -3.1], ['bandiet', -3.5, 1], ['bandiet', -3.9]], zakken: ['knock'], c: 4.0 },
+  { id: 'v4d', n: 4, naam: 'Hunters of the Road', stop: -2500, leden: [['chaser', 6.03], ['hyena', 5.63, 1], ['chaser', 5.23], ['chaser', 4.63, 1], ['hyena', 4.23], ['hyena', 1.6], ['hyena', 1.3], ['hyena', 1], ['hyena', 0.8], ['hyena', -3.4], ['chaser', -3.8, 1], ['bandiet', -4.4]], zakken: ['knock', 'zwart'], c: 4.0 },
+  { id: 'v4e', n: 4, naam: 'Crack of Dawn', stop: -2070, leden: [['zweep', 4.83], ['chaser', 4.43, 1], ['krb', 4.03], ['hyena', 1.6], ['hyena', 1.3], ['hyena', 1], ['hyena', 0.8], ['chaser', -3.1], ['chaser', -3.5, 1], ['schb_m', -3.9], ['chaser', -4.4, 1]], zakken: ['knock'], c: 3.4 },
+  { id: 'v4f', n: 4, naam: 'Key and Cage', stop: -2070, leden: [['elite', 5.93], ['zweep', 5.53, 1], ['krb', 4.83], ['kooi', 4.43, 1], ['elite', 4.03], ['hyena', 1.6], ['hyena', 1.3], ['hyena', 1], ['hyena', 0.8], ['schb_g', -0.8], ['krb', -3.1], ['krb', -3.5, 1]], zakken: ['groen'], c: 4.0 },
+  { id: 'v5a', n: 5, naam: 'Mother and Calf', stop: -1750, leden: [['zweep', 4.83], ['krb', 4.43, 1], ['krb', 4.03], ['hyena', 1.6], ['hyena', 1.3], ['hyena', 1]], zakken: ['zwart', 'groen'], kar2: { plek: -6.05, leden: [['elite', 2.95], ['zweep', 2.55, 1], ['bandiet', 2.15], ['hyena', 1.6], ['hyena', 1], ['zweep', -2.15]], zakken: ['groen', 'zwart'] }, c: 4.7 },
+  { id: 'v5b', n: 5, naam: 'Vanguard', stop: -2950, leden: [['hyena', 1.6], ['hyena', 1.3], ['hyena', 1], ['elite', -3.1]], zakken: ['groen', 'zwart'], kar2: { plek: 6.0, leden: [['chaser', 2.6, 1], ['chaser', 2.2], ['hyena', 1.6], ['hyena', 1], ['chaser', -2.1, 1], ['chaser', -2.5]], zakken: ['zwart', 'knock'] }, c: 4.4 },
+  { id: 'v5c', n: 5, naam: 'Bronze Gate', stop: -2500, leden: [['krb', 4.93], ['bandiet', 4.43, 1], ['schb_m', 4.03], ['hyena', 1.6], ['hyena', 1.3], ['hyena', 1], ['hyena', 0.8], ['bandiet', -0.8], ['elite', -3.1], ['krb', -3.5, 1], ['schb_g', -3.9]], zakken: ['knock', 'groen'], c: 4.6 },
+  { id: 'v5d', n: 5, naam: 'Volley', stop: -2500, leden: [['schb_m', 4.83], ['schb_m', 4.43, 1], ['krb', 4.03], ['hyena', 1.6], ['hyena', 1.3], ['hyena', 1], ['hyena', 0.8], ['krb', -3.1], ['elite', -3.5, 1], ['schb_g', -3.9]], zakken: ['groen'], c: 4.3 },
+  { id: 'v5e', n: 5, naam: 'Snakes and Stingers', stop: -2500, leden: [['elite', 5.83], ['hyena', 5.43, 1], ['zweep', 4.83], ['bandiet', 4.43, 1], ['elite', 4.03], ['hyena', 1.6], ['hyena', 1.3], ['hyena', 1], ['hyena', 0.8], ['hyena', -3.4]], zakken: ['groen'], kooitjes: [2, 1], c: 4.5 },
+  { id: 'v5f', n: 5, naam: 'Bad Company', stop: -2500, leden: [['bandiet', 4.83], ['krb', 4.43, 1], ['elite', 4.03], ['hyena', 1.6], ['hyena', 1.3], ['hyena', 1], ['hyena', 0.8], ['chaser', -3.1], ['schb_g', -3.5, 1], ['elite', -3.9]], zakken: [], c: 4.3 },
+  { id: 'v6a', n: 6, naam: 'Twin Carts', stop: -2950, leden: [['hyena', 1.6], ['hyena', 1.3], ['hyena', 1], ['hyena', 0.8], ['elite', -3.1], ['bandiet', -3.5, 1]], zakken: ['knock'], kar2: { plek: 6.0, leden: [['elite', 2.2], ['hyena', 1.6], ['hyena', 1], ['bandiet', -2.1, 1], ['bandiet', -2.5]], zakken: ['zwart'] }, c: 5.2 },
+  { id: 'v6b', n: 6, naam: 'Long Tail', stop: -1750, leden: [['schb_g', 5.33, 1], ['schb_g', 4.93], ['schb_g', 4.43, 1], ['schb_g', 4.03], ['hyena', 1.6], ['hyena', 1.3], ['hyena', 1], ['hyena', 0.8]], zakken: ['zwart', 'groen'], kar2: { plek: -5.65, leden: [['zweep', 2.55], ['zweep', 2.15, 1], ['hyena', 1.6], ['hyena', 1], ['zweep', -2.15], ['zweep', -2.55, 1]], zakken: ['knock'] }, c: 5.6 },
+  { id: 'v6c', n: 6, naam: 'Moving Fort', stop: -2500, leden: [['schb_g', 4.83], ['krb', 4.43, 1], ['krb', 4.03], ['hyena', 1.6], ['hyena', 1.3], ['hyena', 1], ['hyena', 0.8], ['schb_m', -3.2], ['elite', -3.6, 1], ['schb_m', -4], ['krb', -4.4, 1]], zakken: ['knock'], c: 5.0 },
+  { id: 'v6d', n: 6, naam: 'The Veteran Rides', stop: -2070, leden: [['hyena', 4.23], ['hyena', 1.6], ['hyena', 1.3], ['hyena', 1], ['hyena', 0.8], ['schb_m', -0.8], ['schb_g', -3.2], ['elite', -3.6, 1], ['reinier', -4.1], ['zweep', -4.5, 1], ['bandiet', -5]], zakken: [], c: 5.6 },
+  { id: 'v6e', n: 6, naam: 'Double Load', stop: -1750, leden: [['schb_m', 4.43, 1], ['bandiet', 4.03], ['hyena', 1.6], ['hyena', 1.3], ['hyena', 1], ['hyena', 0.8], ['krb', -0.8]], zakken: ['groen', 'knock'], kar2: { plek: -5.25, leden: [['krb', 2.15], ['hyena', 1.6], ['hyena', 1], ['bandiet', -2.15], ['schb_g', -2.55, 1], ['bandiet', -2.95]], zakken: ['zwart', 'groen'] }, c: 5.1 },
+  { id: 'v6f', n: 6, naam: 'Wild Freight', stop: -1750, leden: [['hyena', 4.93], ['elite', 4.43, 1], ['bandiet', 4.03], ['hyena', 1.6], ['hyena', 1.3], ['hyena', 1], ['hyena', 0.8], ['bandiet', -0.8], ['elite', -3.1], ['hyena', -3.5, 1], ['bandiet', -3.9], ['hyena', -4.8, 1]], zakken: ['groen', 'knock'], kooitjes: [1, 1], c: 5.6 },
+  { id: 'v7a', n: 7, naam: 'Salt and Silver', stop: -1750, leden: [['schb_g', 5.73], ['krb', 5.33, 1], ['schb_m', 4.93], ['schb_g', 4.43, 1], ['schb_m', 4.03], ['hyena', 1.6], ['hyena', 1.3], ['hyena', 1], ['hyena', 0.8], ['krb', -0.8]], zakken: ['knock'], kar2: { plek: -6.15, leden: [['schb_g', 2.95], ['schb_g', 2.55, 1], ['krb', 2.15], ['hyena', 1.6], ['hyena', 1]], zakken: ['zwart'] }, c: 6.3 },
+  { id: 'v7b', n: 7, naam: 'Scout Wagon', stop: -3080, leden: [['hyena', 1.6], ['hyena', 1.3], ['hyena', 1], ['hyena', 0.8], ['krb', -0.8], ['elite', -3.1]], zakken: ['groen'], kar2: { plek: 6.8, leden: [['krb', 2.6, 1], ['krb', 2.1], ['hyena', 1.6], ['hyena', 1], ['elite', -2.1, 1], ['schb_m', -2.5], ['krb', -2.9, 1], ['elite', -3.3]], zakken: ['zwart', 'groen'] }, c: 6.4 },
+  { id: 'v7c', n: 7, naam: 'Sand Wolves', stop: -2500, leden: [['bandiet', 4.83], ['bandiet', 4.43, 1], ['krb', 4.03], ['hyena', 1.6], ['hyena', 1.3], ['hyena', 1], ['hyena', 0.8], ['krb', -0.8], ['chaser', -1.5], ['chaser', -3.1], ['chaser', -3.5, 1], ['bandiet', -3.9], ['chaser', -4.4, 1], ['krb', -4.8]], zakken: [], c: 6.6 },
+  { id: 'v7d', n: 7, naam: 'Rolling Prison', stop: -2950, leden: [['hyena', 1.6], ['hyena', 1.3], ['hyena', 1], ['hyena', 0.8], ['bandiet', -0.8], ['bandiet', -3.1]], zakken: ['zwart', 'groen'], kar2: { plek: 6.0, leden: [['kooi_d', 3.7, 1], ['schb_g', 3], ['schb_m', 2.6, 1], ['chaser', 2.2], ['hyena', 1.6], ['hyena', 1], ['krb', -0.8], ['chaser', -2.1, 1], ['schb_g', -2.5]], zakken: ['groen'] }, c: 6.8 },
+  { id: 'v7e', n: 7, naam: 'Axe at the Rear', stop: -2500, leden: [['schb_m', 6.63, 1], ['zweep', 6.23], ['zweep', 5.63, 1], ['hyena', 5.23], ['krb', 4.53, 1], ['reinier', 4.13], ['hyena', 1.6], ['hyena', 1.3], ['hyena', 1], ['hyena', 0.8], ['bandiet', -0.8], ['krb', -3.1], ['schb_m', -3.5, 1], ['hyena', -4.1], ['hyena', -4.6, 1]], zakken: ['groen'], c: 6.1 },
+  { id: 'v7f', n: 7, naam: 'Lash Line', stop: -2500, leden: [['zweep', 5.33, 1], ['chaser', 4.93], ['schb_g', 4.43, 1], ['schb_m', 4.03], ['hyena', 1.6], ['hyena', 1.3], ['hyena', 1], ['hyena', 0.8], ['chaser', -0.8], ['schb_g', -3.2], ['hyena', -3.6, 1], ['schb_m', -4], ['zweep', -4.6, 1]], zakken: ['knock'], c: 6.3 },
+  { id: 'v8a', n: 8, naam: 'Two Fortunes', stop: -2880, leden: [['hyena', 1.6], ['hyena', 1.3], ['hyena', 1], ['hyena', 0.8], ['bandiet', -3.1], ['schb_g', -3.5, 1], ['chaser', -3.9]], zakken: [], kar2: { plek: 6.0, leden: [['krb', 3.8], ['schb_g', 3.4, 1], ['bandiet', 3], ['schb_m', 2.6, 1], ['bandiet', 2.2], ['hyena', 1.6], ['hyena', 1], ['krb', -0.8], ['chaser', -2.1, 1], ['krb', -2.5]], zakken: ['groen'] }, c: 7.8 },
+  { id: 'v8b', n: 8, naam: 'Rear Wagon', stop: -1750, leden: [['elite', 4.83], ['chaser', 4.43, 1], ['elite', 4.03], ['hyena', 1.6], ['hyena', 1.3], ['hyena', 1], ['hyena', 0.8], ['krb', -0.8]], zakken: ['groen'], kar2: { plek: -5.65, leden: [['chaser', 2.55], ['elite', 2.15, 1], ['hyena', 1.6], ['hyena', 1], ['schb_g', -0.8], ['elite', -2.15], ['krb', -2.55, 1]], zakken: ['knock'] }, c: 8.0 },
+  { id: 'v8c', n: 8, naam: 'Iron Hedge', stop: -2500, leden: [['schb_g', 5.33, 1], ['schb_g', 4.93], ['schb_m', 4.43, 1], ['schb_m', 4.03], ['hyena', 1.6], ['hyena', 1.3], ['hyena', 1], ['hyena', 0.8], ['schb_g', -0.8], ['schb_g', -3.2], ['krb', -3.6, 1], ['schb_m', -4], ['krb', -4.4, 1], ['schb_g', -4.8]], zakken: ['groen'], c: 7.3 },
+  { id: 'v8d', n: 8, naam: 'Beast Wagons', stop: -1970, leden: [['hyena', 6.23, 1], ['bandiet', 5.63], ['elite', 5.23, 1], ['schb_m', 4.83], ['elite', 4.43, 1], ['chaser', 4.03], ['hyena', 1.6], ['hyena', 1.3], ['hyena', 1], ['hyena', 0.8]], zakken: ['zwart', 'knock'], kooitjes: [2, 1], kar2: { plek: -4.65, leden: [['hyena', 1.6], ['hyena', 1], ['elite', -2.15], ['bandiet', -2.55, 1]], zakken: ['knock', 'zwart'], kooitjes: [1] }, c: 7.9 },
+  { id: 'v8e', n: 8, naam: 'Grey Axe', stop: -2070, leden: [['zweep', 6.83], ['hyena', 6.33, 1], ['bandiet', 5.83], ['bandiet', 5.43, 1], ['bandiet', 4.83], ['hyena', 4.43, 1], ['krb', 4.03], ['hyena', 1.6], ['hyena', 1.3], ['hyena', 1], ['hyena', 0.8], ['bandiet', -0.8], ['hyena', -3.4], ['krb', -3.8, 1], ['reinier', -4.5], ['schb_m', -4.9, 1], ['schb_m', -5.4], ['bandiet', -5.8, 1]], zakken: [], c: 7.8 },
+  { id: 'v8f', n: 8, naam: 'Arrow Road', stop: -2950, leden: [['krb', 6.53], ['bandiet', 6.13, 1], ['schb_g', 5.73], ['krb', 5.33, 1], ['elite', 4.93], ['elite', 4.43, 1], ['schb_g', 4.03], ['hyena', 1.6], ['hyena', 1.3], ['hyena', 1], ['hyena', 0.8], ['schb_m', -0.8], ['krb', -3.1], ['krb', -3.5, 1]], zakken: ['knock', 'groen'], c: 8.0 },
+  { id: 'v9a', n: 9, naam: 'Hammer Column', stop: -2840, leden: [['hyena', 1.6], ['hyena', 1.3], ['hyena', 1], ['hyena', 0.8], ['elite', -0.8], ['elite', -3.1], ['chaser', -3.5, 1], ['krb', -3.9]], zakken: [], kar2: { plek: 5.66, leden: [['elite', 3.44, 1], ['bandiet', 3.04], ['chaser', 2.64, 1], ['schb_g', 2.24], ['hyena', 1.6], ['hyena', 1], ['bandiet', -0.8], ['schb_g', -2.16]], zakken: ['zwart'] }, c: 8.7 },
+  { id: 'v9b', n: 9, naam: 'Merchant Prince', stop: -1750, leden: [['krb', 5.73], ['schb_m', 5.33, 1], ['elite', 4.93], ['schb_g', 4.43, 1], ['schb_m', 4.03], ['hyena', 1.6], ['hyena', 1.3], ['hyena', 1], ['hyena', 0.8], ['schb_g', -0.8]], zakken: ['zwart'], kar2: { plek: -4.65, leden: [['hyena', 1.6], ['hyena', 1], ['bandiet', -0.8], ['krb', -2.15], ['bandiet', -2.55, 1], ['krb', -2.95], ['schb_m', -3.35, 1]], zakken: [] }, c: 8.8 },
+  { id: 'v9c', n: 9, naam: 'No Way Through', stop: -2070, leden: [['bandiet', 6.93, 1], ['krb', 6.53], ['krb', 6.03, 1], ['zweep', 5.63], ['zweep', 5.23, 1], ['chaser', 4.83], ['zweep', 4.43, 1], ['krb', 4.03], ['hyena', 1.6], ['hyena', 1.3], ['hyena', 1], ['hyena', 0.8], ['krb', -0.8], ['hyena', -3.4], ['zweep', -3.8, 1], ['bandiet', -4.4], ['bandiet', -4.8, 1], ['krb', -5.2], ['bandiet', -5.6, 1], ['hyena', -6.2], ['chaser', -6.6, 1]], zakken: [], c: 8.4 },
+  { id: 'v9d', n: 9, naam: 'Relentless', stop: -1750, leden: [['bandiet', 5.93, 1], ['hyena', 5.53], ['krb', 4.63, 1], ['hyena', 4.23], ['hyena', 1.6], ['hyena', 1.3], ['hyena', 1], ['hyena', 0.8], ['chaser', -0.8], ['krb', -1.5]], zakken: ['zwart', 'groen'], kar2: { plek: -5.65, leden: [['chaser', 2.55], ['elite', 2.15, 1], ['hyena', 1.6], ['hyena', 1], ['elite', -0.8], ['chaser', -2.15], ['elite', -2.55, 1]], zakken: ['groen'] }, c: 8.9 },
+  { id: 'v9e', n: 9, naam: 'Warlord', stop: -2070, leden: [['krb', 6.33, 1], ['elite', 5.83], ['hyena', 5.43, 1], ['krb', 4.83], ['krb', 4.43, 1], ['zweep', 4.03], ['hyena', 1.6], ['hyena', 1.3], ['hyena', 1], ['hyena', 0.8], ['schb_m', -0.8], ['bandiet', -1.6], ['schb_g', -3.2], ['schb_g', -3.6, 1], ['schb_g', -4], ['krb', -4.4, 1], ['bandiet', -4.8], ['hyena', -5.4, 1], ['schb_g', -5.8], ['reinier', -6.5, 1]], zakken: [], c: 9.1 },
+  { id: 'v9f', n: 9, naam: 'Jail Break', stop: -2070, leden: [['bandiet', 7.03, 1], ['chaser', 6.53], ['schb_g', 6.13, 1], ['chaser', 5.73], ['chaser', 5.33, 1], ['krb', 4.93], ['bandiet', 4.43, 1], ['schb_g', 4.03], ['hyena', 1.6], ['hyena', 1.3], ['hyena', 1], ['hyena', 0.8], ['zweep', -0.8], ['elite', -1.5], ['kooi_d', -3.5], ['schb_m', -3.9, 1], ['schb_g', -4.7], ['elite', -5.1, 1], ['chaser', -5.5]], zakken: ['knock'], c: 9.1 },
+  { id: 'v10a', n: 10, naam: 'Royal Treasure', stop: -2640, leden: [['hyena', 1.6], ['hyena', 1.3], ['hyena', 1], ['hyena', 0.8], ['schb_m', -0.8], ['chaser', -1.6], ['elite', -3.1], ['elite', -3.5, 1], ['schb_m', -3.9]], zakken: ['knock', 'zwart'], kar2: { plek: 4.94, leden: [['elite', 3.46, 1], ['schb_m', 3.06], ['chaser', 2.66, 1], ['schb_m', 2.26], ['hyena', 1.6], ['hyena', 1], ['elite', -0.8]], zakken: ['knock'] }, c: 9.4 },
+  { id: 'v10b', n: 10, naam: 'The Last Convoy', stop: -1750, leden: [['bandiet', 5.33, 1], ['elite', 4.93], ['bandiet', 4.43, 1], ['schb_g', 4.03], ['hyena', 1.6], ['hyena', 1.3], ['hyena', 1], ['hyena', 0.8], ['elite', -0.8], ['elite', -1.5]], zakken: ['zwart', 'knock'], kar2: { plek: -4.65, leden: [['hyena', 1.6], ['hyena', 1], ['bandiet', -0.8], ['krb', -2.15], ['elite', -2.55, 1], ['elite', -2.95]], zakken: ['knock'] }, c: 9.6 },
+  { id: 'v10c', n: 10, naam: 'Black Banner', stop: -2070, leden: [['krb', 6.53], ['elite', 6.13, 1], ['elite', 5.73], ['elite', 5.33, 1], ['schb_g', 4.93], ['schb_m', 4.43, 1], ['schb_g', 4.03], ['hyena', 1.6], ['hyena', 1.3], ['hyena', 1], ['hyena', 0.8], ['bandiet', -0.8], ['schb_m', -1.6], ['schb_m', -3.2], ['bandiet', -3.6, 1], ['elite', -4], ['bandiet', -4.4, 1], ['schb_m', -4.8], ['schb_m', -5.3, 1]], zakken: ['knock'], c: 9.8 },
+  { id: 'v10d', n: 10, naam: 'Storm of Whips', stop: -2810, leden: [['hyena', 1.6], ['hyena', 1.3], ['hyena', 1], ['hyena', 0.8], ['elite', -0.8], ['chaser', -1.5], ['schb_m', -3.2]], zakken: ['knock'], kar2: { plek: 5.6, leden: [['schb_m', 3.4, 1], ['elite', 3], ['elite', 2.6, 1], ['elite', 2.2], ['hyena', 1.6], ['hyena', 1], ['chaser', -0.8], ['elite', -2.1]], zakken: ['knock'] }, c: 9.5 },
+  { id: 'v10e', n: 10, naam: 'Old King Axe', stop: -2310, leden: [['zweep', 7.73], ['zweep', 7.33, 1], ['schb_m', 6.73], ['hyena', 6.33, 1], ['bandiet', 5.83], ['krb', 5.33, 1], ['reinier', 4.93], ['schb_m', 4.43, 1], ['schb_g', 4.03], ['hyena', 1.6], ['hyena', 1.3], ['hyena', 1], ['hyena', 0.8], ['schb_m', -0.8], ['schb_g', -1.6], ['bandiet', -3.1], ['schb_g', -3.5, 1], ['zweep', -3.9], ['schb_g', -4.4, 1], ['hyena', -4.9], ['schb_m', -5.3, 1]], zakken: ['knock'], c: 9.3 },
+  { id: 'v10f', n: 10, naam: 'Hell Hounds', stop: -1830, leden: [['elite', 5.63], ['chaser', 5.23, 1], ['elite', 4.83], ['elite', 4.43, 1], ['elite', 4.03], ['hyena', 1.6], ['hyena', 1.3], ['hyena', 1], ['hyena', 0.8], ['elite', -0.8]], zakken: [], kooitjes: [2, 2], kar2: { plek: -5.65, leden: [['elite', 2.55], ['chaser', 2.15, 1], ['hyena', 1.6], ['hyena', 1]], zakken: ['zwart', 'groen'], kooitjes: [2] }, c: 9.7 },
+  { id: 'v10g', n: 10, naam: 'Death March', stop: -2150, leden: [['elite', 6.93, 1], ['bandiet', 6.53], ['elite', 6.03, 1], ['krb', 5.63], ['bandiet', 5.23, 1], ['bandiet', 4.83], ['chaser', 4.43, 1], ['chaser', 4.03], ['hyena', 1.6], ['hyena', 1.3], ['hyena', 1], ['hyena', 0.8], ['elite', -0.8], ['chaser', -3.1], ['krb', -3.5, 1], ['krb', -3.9], ['chaser', -4.4, 1], ['chaser', -4.8], ['hyena', -5.4, 1], ['chaser', -5.8]], zakken: ['knock'], c: 9.2 },
+  { id: 'v10h', n: 10, naam: 'Sky of Arrows', stop: -1700, leden: [['krb', 5.23, 1], ['elite', 4.83], ['schb_g', 4.43, 1], ['bandiet', 4.03], ['hyena', 1.6], ['hyena', 1.3], ['hyena', 1], ['hyena', 0.8], ['elite', -0.8], ['elite', -1.5]], zakken: ['zwart', 'groen'], kar2: { plek: -5.65, leden: [['elite', 2.55], ['bandiet', 2.15, 1], ['hyena', 1.6], ['hyena', 1], ['bandiet', -0.8], ['krb', -2.15]], zakken: ['knock', 'zwart'] }, c: 9.5 },
+  ],
+  // na niveau 10 met vier: de extra leden om en om achter en voor de stoet, in twee rijen (nabij en ver), en nooit meer
+  // vijanden tegelijk dan MPC_SCHAAL.plafondMax (de beeldsnelheid)
+  vierExtra: { stap: 0.55, rij: 3, lucht: 0.6 },
   // soort uit de simulatie naar een spawn van de karavaan, en wat hij in Co-op is (mpSoort: punten en goud)
   soort: { hyena: { k: 'hyenas', mp: 'hyena' }, bandiet: { k: 'bandiet', mp: 'bandiet' },
            elite: { k: 'bandiet', elite: true, mp: 'bandiet', hard: true }, chaser: { k: 'bandiet', chaser: true, mp: 'chaser' },
@@ -111977,11 +112128,17 @@ const HEIST = {
 };
 let heistZak = {};
 // Reinier uit (heistUit.reinier): de konvooien met Reinier gaan niet in de zak; ze zijn vooraf gemeten, dus vervangen kan niet
+// welke set: met vier man (niet solo) die voor vier, anders de oude. Per ronde bekeken: gaat er een weg, dan telt de volgende
+// ronde met het nieuwe aantal. De ids zijn overal anders (v1a), dus een gast vindt de puzzel van de host in elke set terug
+function heistVier(){ return !!(pvp && !pvp.solo && pvp.spelers && pvp.spelers.length >= 4); }
+function heistSet(){ return heistVier() ? HEIST.vier : HEIST.puzzels; }
+function heistPuzzel(id){ return HEIST.puzzels.find(q => q.id === id) || HEIST.vier.find(q => q.id === id); }
+function heistLeden(p){ return p.kar2 ? p.leden.concat(p.kar2.leden) : p.leden; }
 function heistTrek(n, R){
-  const zonder = !!(R && R.heistUit && R.heistUit.reinier), sl = n + (zonder ? 'z' : '');
+  const zonder = !!(R && R.heistUit && R.heistUit.reinier), sl = (heistVier() ? 'v' : '') + n + (zonder ? 'z' : '');
   let z = heistZak[sl];
   if (!z || !z.length){
-    z = heistZak[sl] = HEIST.puzzels.filter(p => p.n === n && !(zonder && p.leden.some(l => l[0] === 'reinier')));
+    z = heistZak[sl] = heistSet().filter(p => p.n === n && !(zonder && heistLeden(p).some(l => l[0] === 'reinier')));
     for (let i = z.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [z[i], z[j]] = [z[j], z[i]]; }
   }
   return z.pop();
@@ -111992,19 +112149,36 @@ function heistSoortNu(s, R){
   return R.heistVervang === 'chaser' && !R.heistUit.chaser ? 'chaser' : !R.heistUit.bandiet ? 'bandiet' : 'chaser';
 }
 // de leden van een puzzel als spawns met kv, met extra leden achteraan; R: de regels van de lobby (uitgezette soorten)
-function heistSpawns(leden, extra, R){
+// (vast: HEIST.vier, daar staat bij elk lid zelf of hij aan de verre kant loopt)
+function heistSpawns(leden, extra, R, vast){
   leden = leden.slice();
-  for (let i = 0; i < (extra || 0); i++) leden.push([HEIST.extra[i % HEIST.extra.length], HEIST.extraPlek - i * HEIST.extraStap]);
+  if (Array.isArray(extra)) leden.push(...extra);    // vier spelers: al op hun plek (heistExtraVier)
+  else for (let i = 0; i < (extra || 0); i++) leden.push([HEIST.extra[i % HEIST.extra.length], HEIST.extraPlek - i * HEIST.extraStap]);
   const uit = [], voor = [];
-  for (const [s0, plek] of leden){
+  for (const [s0, plek, ver] of leden){            // ver: 0 of 1 in HEIST.vier, anders zegt de afstand tot de anderen het
     const s = heistSoortNu(s0, R), S = HEIST.soort[s]; if (!S) continue;
     const sp = { k: S.k, kv: plek, vault: false, mpSoort: S.mp };
     if (S.elite) sp.elite = true; if (S.chaser) sp.chaser = true; if (S.duel) sp.duel = true; if (S.niveau) sp.niveau = S.niveau; if (S.hard) sp.mpHard = true;
-    if (voor.some(q => Math.abs(q - plek) < HEIST.samen)){ if (s === 'hyena') sp.kvVer = true; else sp.kvAchter = true; }
+    if (vast){ if (ver){ if (s === 'hyena') sp.kvVer = true; else sp.kvAchter = true; } }
+    else if (voor.some(q => Math.abs(q - plek) < HEIST.samen)){ if (s === 'hyena') sp.kvVer = true; else sp.kvAchter = true; }
     else voor.push(plek);
     uit.push(sp);
   }
   return uit;
+}
+// de extra leden na niveau 10 met vier spelers: de plekken buiten de stoet, om en om een groepje achter en een groepje voor,
+// eerst de nabije rij en dan de verre ertussenin. Hooguit zoveel dat er nooit meer dan het plafond tegelijk zijn
+function heistExtraVier(p, extra){
+  const X = HEIST.vierExtra, alle = heistLeden(p), k2 = p.kar2, tel = q => (q.zakken || []).length + (q.kooitjes || []).reduce((a, n) => a + n, 0);
+  const n = Math.min(extra, 4 * X.rij, Math.max(0, MPC_SCHAAL.plafondMax - alle.length - tel(p) - (k2 ? tel(k2) : 0)));
+  // de plekken in de taal van de grote kar (zoals leden): een lid van de kleine kar staat op zijn echte plek
+  const naar = q => q > 2 ? q - KV.karren.groot.voor + KV.oud.voor : q;
+  const xs = p.leden.map(l => l[1]).concat(k2 ? k2.leden.map(l => naar(l[1] + k2.plek)) : []);
+  const voor = Math.max(...xs, k2 ? naar(k2.plek + KV.karren.klein.voor) : KV.oud.voor), achter = Math.min(...xs, k2 ? k2.plek + KV.karren.klein.achter : KV.oud.achter);
+  return Array.from({ length: n }, (_, i) => {
+    const g = Math.floor(i / X.rij), ver = g >= 2 ? 1 : 0, d = X.lucht + (i % X.rij) * X.stap + ver * X.stap / 2;
+    return [HEIST.extra[i % HEIST.extra.length], g % 2 ? voor + d : achter - d, ver];
+  });
 }
 // het niveau van ronde r: het beginniveau uit de lobby telt mee. Tot 10 een puzzel van dat niveau, daarna de puzzels van
 // niveau 10 met per ronde heistErbij leden extra
@@ -112044,13 +112218,20 @@ function heistKistTeken(groundY, scale, cx){
 // een ronde klaarzetten, bij de host en bij elke gast: de stop, de zakken en de leden in het level, en een nieuwe kar.
 // De host zet hem meteen los; een gast wacht op de stand van de host (kvVan)
 function heistStart(id, extra){
-  const p = HEIST.puzzels.find(q => q.id === id);
+  const p = heistPuzzel(id);
   if (!p || !level) return null;
   // host en gast: dezelfde regels sinds Start. Op Ishmul (KV_RONDE) geen: de karavaan komt zoals de puzzel is
   const R = kvRondeAan() ? null : pvp && pvp.regels && pvp.regels.coop;
   level.karavaan = { stop: p.stop, rit: HEIST.rit, zakken: R && R.heistUit && R.heistUit.slang ? [] : p.zakken.slice(), heist: true,
                      kooitjes: R && R.heistUit && R.heistUit.scorp ? [] : (p.kooitjes || []).slice() };
-  level.spawns = heistSpawns(p.leden, extra, R);
+  const vast = HEIST.vier.includes(p);
+  level.spawns = heistSpawns(p.leden, vast ? heistExtraVier(p, extra || 0) : extra, R, vast);
+  if (p.kar2){                                     // twee karren: de grote is dan altijd de grote, de kleine heeft zijn eigen lading en leden
+    level.karavaan.kar = 'groot';
+    level.karavaan.kar2 = { plek: p.kar2.plek, zakken: R && R.heistUit && R.heistUit.slang ? [] : (p.kar2.zakken || []).slice(),
+                            kooitjes: R && R.heistUit && R.heistUit.scorp ? [] : (p.kar2.kooitjes || []).slice() };
+    for (const sp of heistSpawns(p.kar2.leden, 0, R, true)){ sp.kv2 = true; level.spawns.push(sp); }
+  }
   heistKist = { st: 'dicht', goud: 0, wacht: null };
   kvReset(true);
   if (kv) kv.pauze = !(pvp && pvp.host);
@@ -112076,7 +112257,7 @@ function heistHostStap(dt, C, R){
     heistKist = { st: 'open', goud: HEIST.kist.goud((C.heist && C.heist.d) || heistNiveau(C.ronde, R).d), wacht: null };   // d: Ishmul (KV_RONDE)
     heistKistVan({ s: 'open', n: heistKist.goud }); heistKist.wacht = null; pvpZend({ t: 'hk', s: 'open', n: heistKist.goud });
   }
-  if (kv.zakken.some(z => (z.st === 'op' && !z.wankel) || z.st === 'wacht' || z.st === 'val') || mpcLevend().n) return;   // een wiebelende zak (KV.wankel) die nooit viel telt niet   // er komt nog een slang, of er leeft er nog een
+  if (kv.zakken.concat(kv.twee ? kv.twee.zakken : []).some(z => (z.st === 'op' && !z.wankel) || z.st === 'wacht' || z.st === 'val') || mpcLevend().n) return;   // een wiebelende zak (KV.wankel) die nooit viel telt niet   // er komt nog een slang, of er leeft er nog een
   if (heistKist.st === 'open'){    // nog niemand bij de kist: even wachten, daarna blijft hij open tot de volgende ronde
     if (heistKist.wacht == null) heistKist.wacht = HEIST.kist.wacht;
     if ((heistKist.wacht -= dt) > 0) return;
@@ -112144,7 +112325,7 @@ function kvRondeKomt(r, R, C){
 // de puzzel voor ronde r: nog niet gehad dit potje, en van de KV_RONDE.kies met het cijfer het dichtst bij dat van de
 // gewone ronde een
 function kvRondeKies(r, R, C){
-  const doel = kvRondeCijfer(r, R), l = HEIST.puzzels.filter(p => p.c != null);
+  const doel = kvRondeCijfer(r, R), l = heistSet().filter(p => p.c != null);   // met vier man de set voor vier: hetzelfde cijfer, gemeten met vier
   const gehad = C.kvGehad || (C.kvGehad = []);
   let vers = l.filter(p => !gehad.includes(p.id));
   if (vers.length < KV_RONDE.kies){ gehad.length = 0; vers = l; }
