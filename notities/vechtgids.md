@@ -75,7 +75,8 @@ Nog niets opgenomen. Van Tom: de steek en de duw in een filmpje, en de naam Blin
   1. Stab and shove (naam: voorstel van Claude). Eerst ver genoeg, de steek kost een leven; dan komt hij te dichtbij en is F de duw
      zonder schade; en dan op afstand weer de steek.
   2. Throw, en de speer weer oprapen.
-  3. Blinding Sweep: iedereen voor je die je aankijkt en binnen `STOF.bereik` staat is blind, de volgende treffer telt dubbel.
-  4. Full Circle.
-- **Verdieping**: de rol-worp, de lage zwaai, de renstoot en omlaag mikken.
+  3. Low sweep (↓ + F kort): hoort van Tom ook bij de kern, en raakt er meer tegelijk.
+  4. Blinding Sweep (↓ + F vasthouden): iedereen voor je die je aankijkt en binnen `STOF.bereik` staat is blind, de volgende treffer telt dubbel.
+  5. Full Circle.
+- **Verdieping**: de rol-worp, de renstoot en omlaag mikken.
 - **Winkel**: de upgrades van Full Circle, de Pathfinder Spear, de Shield Piercer, Ardhi's Reach, het extra speerslot en gif.
