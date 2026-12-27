@@ -65,7 +65,7 @@ function maak(n){                                     // van de losse beelden na
   if (n.startsWith('mom_')) return;
   fs.mkdirSync(D, { recursive: true });
   if (!ALLEENKAART.includes(n)) ff([...bron(n), '-vf', 'scale=1280:720:flags=lanczos,fps=30', '-crf', '34', ...VP9, path.join(D, n + '.webm')]);
-  ff([...bron(n), '-c:v', 'libx264', '-preset', 'fast', '-crf', '15', '-pix_fmt', 'yuv420p', path.join(uitmap, wapen + '_' + n + '.mp4')]);
+  ff([...bron(n), '-vf', 'crop=trunc(iw/2)*2:trunc(ih/2)*2', '-c:v', 'libx264', '-preset', 'fast', '-crf', '15', '-pix_fmt', 'yuv420p', path.join(uitmap, wapen + '_' + n + '.mp4')]);
   if (n === KAART[wapen]) ff([...bron(n), '-vf', 'scale=528:297:flags=lanczos,fps=24', '-crf', '38', ...VP9, path.join(D, 'card.webm')]);
 }
 const ALLEENKAART = ['counter', 'throw'];              // nog geen rij in VECHTGIDS, dus alleen het kaartje
