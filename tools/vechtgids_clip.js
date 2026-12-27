@@ -124,12 +124,14 @@ function maak(n){                                     // van de losse beelden na
   fs.mkdirSync(D, { recursive: true });
   if (!ALLEENKAART.includes(n)) ff([...bron(n), '-vf', 'scale=1280:720:flags=lanczos,setsar=1,fps=30', '-crf', '34', ...VP9, path.join(D, n + '.webm')]);
   ff([...bron(n), '-vf', 'crop=trunc(iw/2)*2:trunc(ih/2)*2', '-c:v', 'libx264', '-preset', 'fast', '-crf', '15', '-pix_fmt', 'yuv420p', path.join(uitmap, wapen + '_' + n + '.mp4')]);
-  if (FOTO[n]) ff(['-ss', String(FOTO[n]), '-i', path.join(D, n + '.webm'), '-frames:v', '1', '-vf', 'scale=640:-2', '-quality', '80', path.join(D, n + '.webp')]);
+  foto(n);
   if (n === KAART[wapen]) ff([...bron(n), '-vf', 'scale=528:297:flags=lanczos,fps=24', '-crf', '38', ...VP9, path.join(D, 'card.webm')]);
 }
+function foto(n){ if (FOTO[n]) ff(['-ss', String(FOTO[n]), '-i', path.join(D, n + '.webm'), '-frames:v', '1', '-vf', 'scale=640:-2', '-quality', '80', path.join(D, n + '.webp')]); }
 const ALLEENKAART = ['kaart'];                         // geen eigen aanval in de gids, dus alleen het kaartje in de lobby
 const FOTO = { torch: { fire_roll: 3.35, lane: 7.3, burning_slam: 5.3, slam_fire: 2.6, bolt: 7.35, shield: 2.4 },
-  spear: { roll_throw: 3.6, dash_stab: 1.08, back_throw: 2.4 }, sticks: { rhythm: 3.3, bolt: 1.3, shield: 2.5, hyena: 1.3 } }[wapen] || {};   // de verdieping: op deze seconde het plaatje op de kaart (webp)
+  spear: { roll_throw: 3.6, dash_stab: 1.08, back_throw: 2.4 }, sticks: { rhythm: 3.3, bolt: 1.3, shield: 2.5, hyena: 1.3,
+    wide_quake: 2.5, shockwave: 3, lion_claw: 5.6, gold_king: 3.5 } }[wapen] || {};   // de verdieping: op deze seconde het plaatje op de kaart (webp)
 const KAART = { torch: 'scorched', sticks: 'kaart', spear: 'kaart' };   // welke clip het kaartje in de lobby is
 function maakPaar(naam, P){                         // de twee delen samen, met de namen erboven
   if (proef) return;
@@ -138,7 +140,7 @@ function maakPaar(naam, P){                         // de twee delen samen, met 
   const f = '[0]' + tekst(P.tekst[0]) + '[a];[1]' + tekst(P.tekst[1]) + '[b];[a][b]' + (onder ? 'vstack,drawbox=x=0:y=447:w=iw:h=6' : 'hstack,drawbox=x=797:y=0:w=6:h=ih') + ':color=black:t=fill,scale=1280:720:flags=lanczos,fps=30';
   fs.mkdirSync(D, { recursive: true });
   const in2 = [...bron(P.delen[0]), ...bron(P.delen[1]), '-filter_complex', f];
-  ff([...in2, '-crf', '34', ...VP9, path.join(D, naam + '.webm')]);
+  ff([...in2, '-crf', '34', ...VP9, path.join(D, naam + '.webm')]); foto(naam);
   ff([...in2, '-c:v', 'libx264', '-preset', 'fast', '-crf', '15', '-pix_fmt', 'yuv420p', path.join(uitmap, wapen + '_' + naam + '.mp4')]);
 }
 const srv=http.createServer((q,r)=>{const p=decodeURIComponent(q.url.split('?')[0]);fs.readFile(path.join(ROOT,p),(e,d)=>{if(e){r.writeHead(404);r.end();return;}r.writeHead(200,{'Content-Type':T[path.extname(p)]||'application/octet-stream'});r.end(d);});}).listen(0,async()=>{ try{ fs.mkdirSync(uitmap,{recursive:true});
