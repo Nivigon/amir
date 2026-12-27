@@ -5,6 +5,9 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 27-12-2026 | N'ondo komt uiteindelijk in Co-op met een vinkje dat zijn speer zeker een keer per potje valt, is aan en uit te zetten, en krijgt in het begin dezelfde waarde bij het trekken als Reinier. Nog te bouwen | Tom: net als Kovu bij Reinier | notities/nando.md |
+| 27-12-2026 | Golden Opportunity is de speer van N'ondo en gaat van hem droppen. Nog te bouwen, als N'ondo als vijand in Co-op zit | Tom: "ja de speer kan droppen van N'ondo" | notities/nando.md, notities/speer.md |
+| 27-12-2026 | De cooldown van Golden Opportunity gaat van 14 naar 30 s, overal; de rest blijft (vervangt de 14 s hieronder) | Tom: hij is te sterk, ook met 20 s nog | notities/speer.md |
 | 27-12-2026 | N'ondo: Test 2 mag gebouwd worden: Amir vecht tegen N'ondo. Hij leest de speler (speer, ground slam, backjump). De getallen en de lichtworp zijn een voorstel van Claude | Tom: laat een overdracht achter zodat Claude Code het kan bouwen | notities/nando-gevecht.md |
 | 27-12-2026 | Golden Opportunity zit in Co-op, ook in Survival, en daar staat het beeld nooit stil: geen stop op een treffer, en na de worp kun je meteen doorlopen | Tom: "ik wil hem juist ook in co-op hebben", en het stilstaan moet daar niet in zitten | notities/speer.md |
 | 27-12-2026 | Tot zijn elite er is koop je Golden Opportunity in de winkel van Co-op, 100 goud, een per speler (keuze van Claude) | Dan kan Tom hem nu al samen spelen; daarna hoort hij een drop te zijn, zoals Kovu | notities/speer.md |
