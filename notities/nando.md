@@ -69,7 +69,7 @@ Alle drie de ontwerpen blijven bewaard; **we beginnen met A**.
 - Maat in de tool: het zwaard is 148 px lang op een N'ondo in een beeld van 640 breed (zijn oude mes was 90). De greep ligt in zijn vuist op
   0,80 (A), 0,835 (B) en 0,825 (C) van de lengte, gemeten vanaf de punt.
 - De speer is **Golden Opportunity** (Tom, 27-12-2026; zie `notities/speer.md`): hij werkt al in Co-op en Test 114, en wordt de drop van
-  N'ondo (gebouwd, zie onderaan). Hij staat ook nog in de winkel (100 goud).
+  N'ondo (gebouwd, zie onderaan); hij is niet te koop.
 
 ### Van Brother's Blade naar Golden Opportunity, bij Duka (nog te bouwen)
 
@@ -100,7 +100,7 @@ Tower, Ishmul en The Raid; **niet** in The Heist (de konvooien zijn vooraf gemet
   Zijn al je speerplekken al van een speciale speer, dan ligt hij aan je voeten (`buitSpeerGeef`). Kan niemand hem (meer) dragen, dan houdt
   hij de winkel niet tegen (`buitLeeg`). Een gast meldt met `tasHeb` (`go`) of hij hem heeft. In Test 2 valt er niets.
 - **Voorlopig valt de speer zelf.** Het heel gelaten zwaard en de scene bij Duka (hierboven) zijn er nog niet; is die er, dan wordt `x.s === 'speer'` het
-  zwaard en geeft Duka de speer. De speer staat ook nog in de winkel (100 goud).
+  zwaard en geeft Duka de speer. De speer is niet meer te koop (Tom, 27-12-2026).
 
 ### Hoe het over de lijn gaat
 
@@ -118,4 +118,4 @@ Tower, Ishmul en The Raid; **niet** in The Heist (de konvooien zijn vooraf gemet
 Testen: `node tools/mptest.js --nando --spelers 2 --kaart ishmul --soorten nando,slang` (met `--deel vecht`, `slaat`, `raak`, `ontwijk` of `kist` een stuk;
 met `--stokken gast` de grondklap van een gast en de kist met maar een speerspeler).
 
-**Nog aan Tom:** standaard aan of uit, mogen N'ondo en Reinier in dezelfde ronde, en gaat de speer uit de winkel nu hij valt?
+**Nog aan Tom:** standaard aan of uit en mogen N'ondo en Reinier in dezelfde ronde?

@@ -470,18 +470,18 @@ async function ardhiZienProef(R){
   for (const r of R) if (r !== G) meld(await r.page.evaluate(() => Object.keys(ardhiHeelAnder).length === 0), r.wie + ': de druppel is weer weg');
   for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
 }
-// --geestzien: de elite speer (GS) in Co-op: kopen, Undo, de klok van de gast (en niet die van de host), de geest van de gast door
+// --geestzien: de elite speer (GS) in Co-op: krijgen en kwijtraken, niet te koop, de klok van de gast (en niet die van de host), de geest van de gast door
 // drie bandieten bij de host, en van de host door drie, bij de ander in beeld, zonder stilstaand beeld en zonder vast te staan
 async function geestZienProef(R){
   const [H, G] = R;
   for (const r of R) await r.page.evaluate(() => { godMode = true; MPC.reviveNa = 999; const s = setInterval(() => { godMode = true; }, 200); });
   meld(await tot(H.page, () => bandieten.some(b => mpcLeeft(b) && b.mpId != null), null, 60000), 'er loopt een bandiet bij de host');
   for (const r of R){
-    const u = await r.page.evaluate(() => { const C = mpcWs(), q = MPC_WINKEL.find(w => w.k === 'gouden'), u = {}; C.goud = 500;
-      u.zien = mpcWinkelVoorMij(q); u.mag = !C.koop.gouden && !(mpcWinkelNiet(q) || '').startsWith('All');
+    const u = await r.page.evaluate(() => { const C = mpcWs(), u = {}; C.goud = 500;
+      u.zien = MPC_WINKEL.some(w => w.k === 'gouden'); u.mag = !C.koop.gouden;
       const doe = () => { mpcSpeerPlek(); C.koop.gouden = true; gsReset(); gsStap(0); speerSorteer(); }; doe(); u.hand = speerBlauw;
-      mpcAfgeef(q); u.weg = !gsAan() && speerBlauw !== 'gouden' && !rugSperen.some(r => r.blauw === 'gouden'); doe(); u.tel = gsTel(); gs.over = 12; return u; });
-    meld(u.zien && u.mag && u.hand === 'gouden' && u.weg && u.tel === 1, r.wie + ': te koop, in de hand, Undo haalt hem weg, en er is er een ' + JSON.stringify(u));
+      C.koop.gouden = false; gsStap(0); u.weg = !gsAan() && speerBlauw !== 'gouden' && !rugSperen.some(r => r.blauw === 'gouden'); doe(); u.tel = gsTel(); gs.over = 12; return u; });
+    meld(!u.zien && u.mag && u.hand === 'gouden' && u.weg && u.tel === 1, r.wie + ': niet te koop, in de hand, weer weg, en er is er een ' + JSON.stringify(u));
   }
   const rij = async (x, n) => H.page.evaluate(([x, n]) => { const b0 = bandieten.filter(b => mpcLeeft(b) && b.mpId != null)[0]; if (!b0) return null;
     snakes.length = scorps.length = 0; const uit = [];
@@ -1007,7 +1007,7 @@ async function nandoProef(R){
   await H.page.evaluate(vrij); await wacht(600);
   const vers = await H.page.evaluate(() => { mpcSpawn({ k: 'nando', hard: false }); mpcSpawn({ k: 'nando', hard: false }); mpcSpawn({ k: 'reinier', hard: false }); return { n: reinieren.length, nader: N() && N().nader, x: N() && N().x, w: world, soort: N() && N().mpSoort }; });
   meld(vers.n === 1 && vers.nader && vers.soort === 'nando', 'hij komt binnen, en een tweede elite niet ' + JSON.stringify(vers));
-  await H.page.evaluate(() => { world = N().x < world ? N().x + 9 * reinaA() : N().x - 9 * reinaA(); ph = 0; });
+  await H.page.evaluate(() => { world = N().x < world ? N().x + 14 * reinaA() : N().x - 14 * reinaA(); ph = 0; });
   await G.page.evaluate(x => { world = x; ph = 0; }, await H.page.evaluate(() => world));
   const loopt_ = await H.page.evaluate(async x => { await new Promise(r => setTimeout(r, 1200)); return { d: Math.abs(N().x - x) / reinaA(), a: N().anim, g: N().gezien }; }, vers.x);
   meld(loopt_.d > 1, 'hij rent vanzelf op je af ' + JSON.stringify(loopt_));
@@ -1176,6 +1176,7 @@ async function buitProef(R){
   await H.page.evaluate(() => kistE());
   await G.page.evaluate(() => kistE());
   await wacht(800);
+  for (const r of R) await r.page.evaluate(() => kistWrikLos());   // E weer los: anders wrikken ze hem open (kistWrik)
   meld(await H.page.evaluate(() => !kisten.find(k => k.loot).open) && await G.page.evaluate(() => !kisten.find(k => k.loot).open), 'zolang hij leeft gaat de kist niet open, bij geen van beiden');
   await H.page.evaluate(() => { for (const L of [...straatVijanden(), reinieren]) L.length = 0; });
   meld(await tot(G.page, () => !buitVijandenLeven(), null, 4000), 'de gast ziet ook dat iedereen dood is');

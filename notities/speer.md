@@ -292,8 +292,8 @@ hieronder), in Test 114 (`geestspeer: true`) en in de sandbox (de knop Golden Op
   onthouden van het beeld over, net als bij de Pathfinder.
 - **Vol worden** geeft een flits, een ring, een barst vonken en een klank, en in de actiebalk springt het vak op in goud.
 - **In Co-op** (Tom, 27-12-2026).
-  - Te koop, 100 goud, tab Spears (`gouden` in `MPC_WINKEL`), een per speler, hij neemt een speerplek in (`mpcSpeciaalTel`). Zolang zijn
-    elite er niet was. Hij valt nu ook bij N'ondo; of hij uit de winkel gaat is aan Tom.
+  - **Niet te koop** (Tom, 27-12-2026): hij komt alleen uit de kist van N'ondo (`buitSpeerGeef`), dus alleen op de maps waar N'ondo komt.
+    Een per speler (`mpKoop().gouden`), hij neemt een speerplek in (`mpcSpeciaalTel`).
   - **Niemand staat stil.** Tom wil in Co-op geen stilstaand beeld: `gsStop` doet daar niets, en lopen breekt de uitgestrekte houding
     na de worp meteen af (`gs.pose` in `gsStap`). In Test 114 blijft de korte stop op een treffer.
   - Altijd de vaste getallen (`gsZ`), dus niet wat iemand in zijn browser met Spear: tune instelde.

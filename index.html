@@ -54309,11 +54309,11 @@ const WKK = {
   cats: [ { k: 'spears', naam: 'Spears', stok: 'Sticks', stand: 'rek' }, { k: 'torch', naam: 'Torch', stand: 'plank' },   // torch: de schouderstoot, de zware fakkel en Ilúvatar, alleen voor de vuurspuwer
           { k: 'supplies', naam: 'Supplies', stand: 'plank' },
           { k: 'charms', naam: 'Charms', stand: 'plank' }, { k: 'team', naam: 'Team', stand: 'plank' } ],
-  waar: { speer: 'spears', pathfinder: 'spears', piercer: 'spears', gouden: 'spears', ardhireach: 'spears', hout: 'spears', klauw: 'spears', goud: 'spears', ardhi: 'spears',
+  waar: { speer: 'spears', pathfinder: 'spears', piercer: 'spears', ardhireach: 'spears', hout: 'spears', klauw: 'spears', goud: 'spears', ardhi: 'spears',
           kalebas: 'supplies', gif: 'supplies', slot: 'supplies', tas: 'supplies', bones: 'supplies', bonesXL: 'supplies', fangs: 'supplies', fangsXL: 'supplies', ants: 'supplies', antsXL: 'supplies', mirrors: 'supplies', klei: 'supplies',
           leven: 'charms', amulet: 'charms', fc: 'charms', gk: 'charms', stoot: 'torch', zwarefakkel: 'torch', iluvatar: 'torch', vuurdrank: 'torch',
           zilverhart: 'team', phoenix: 'team', bennu: 'team', geef: 'team' },
-  speerBeeld: { speer: null, pathfinder: 'design/speer/pathfinder/jav.png', piercer: 'design/speer/piercer/jav.png', gouden: 'design/speer/gouden/jav.png', ardhireach: 'design/speer/ardhi/jav.png' }
+  speerBeeld: { speer: null, pathfinder: 'design/speer/pathfinder/jav.png', piercer: 'design/speer/piercer/jav.png', ardhireach: 'design/speer/ardhi/jav.png' }
 };
 const wkk = { aan: false, verkoop: false, cat: 0, i: 0, upg: null, rects: [], borden: [], upKnop: [], schud: null, imgs: {}, plank: null, na: [] };
 // na het schemer van de kamer (binnenNa): wat leesbaar en helder moet blijven, in wkkTeken klaargezet
@@ -66924,15 +66924,19 @@ function ndoGastBeeld(s, dt){
   const lus = a => NAN.lussen.includes(a) || /p$/.test(a), plek = () => { nanReis(s); if (nanF(s.anim)[s.fr][4] != null) s.x = K[5] + s.off * K[6] / nowScale(); };
   const tik = fr => { s.fr = fr; s.t = 0; plek(); nanTik(s); s._tik = fr; };
   if (nieuw && !eerst){
-    const n = nanF(K[0]).length;
+    const n = nanF(K[0]).length, door = K[3] === s.slagN && K[0] === s.anim; s._voor = 0;
     if (K[3] !== s.slagN){                         // een nieuwe slag: alles vanaf beeld 0, ook wat tussen twee berichten viel
       const over = K[3] - s.slagN > 1 || lus(K[0]); s.anim = K[0]; s.slagN = K[3]; s._raakI = -1; s._tik = over ? K[1] - 1 : Math.max(-1, K[1] - 6);
     } else if (K[0] !== s.anim){ s.anim = K[0]; s._tik = K[1]; }   // door in een andere animatie (de dubbele wervel, op zijn knieen)
     if (lus(s.anim)){ const d = Math.abs(K[1] - s.fr); if (s.fr >= n || Math.min(d, n - d) > 1){ s.fr = K[1]; s.t = K[2]; } }
-    else if (!(K[1] === s.fr - 1 && s.t < 60)){ for (let f = s._tik + 1; f <= K[1]; f++) tik(f); s.fr = K[1]; s.t = K[2]; }
+    else {                                         // loopt hij hier iets voor op de host, dan even trager in plaats van een beeld terug
+      let voor = 0; if (door && K[1] < s.fr){ voor = s.t - K[2]; for (let f = K[1]; f < s.fr; f++) voor += nanF(s.anim)[f][1]; }
+      s._voor = voor > 0 && voor < 260 ? voor : 0;
+      if (!s._voor){ for (let f = s._tik + 1; f <= K[1]; f++) tik(f); s.fr = K[1]; s.t = K[2]; }
+    }
   }
   if (s.tell > 0) s.tell -= dt;
-  if (K[4] > 0 && !(s.tell > 0)) s.t += dt * 1000 * K[4];
+  if (K[4] > 0 && !(s.tell > 0)) { const rem = s._voor > 0 ? 0.6 : 1; s.t += dt * 1000 * K[4] * rem; if (rem < 1) s._voor -= dt * 400; }
   for (let i = 0; i < 12; i++){
     const F = nanF(s.anim), ms = F[s.fr][1]; if (s.t < ms) break;
     if (s.fr < F.length - 1){ const t = s.t - ms, f = s.fr + 1; if (lus(s.anim) || f > s._tik) tik(f); s.fr = f; s.t = t; }
@@ -113812,7 +113816,6 @@ const MPC_ZEG = {
   open: ['Look all you like. Pay before you touch.', 'Sharp spears for hunters, gourds for the wounded.', 'Back alive? Then you have gold to spend.'],
   koop: ['A fine choice.', 'That will serve you well out there.', 'Spend it, you cannot take it to the grave.'],
   pathfinder: ['A fine choice. Few hunters carry the red pennant.'],
-  gouden: ['Hold it to the sun. See? It is already filling.'],
   piercer: ['Black iron. Their shields will not save them.'],
   terug: ['Changed your mind? Fine, the coin is yours again.'],
   verkoop: ['Let me see what you have got.', 'Show me. I pay fair, not generous.'],
@@ -113853,8 +113856,6 @@ const MPC_WINKEL = [
     sfeer: 'A shield is a promise. The Piercer breaks promises.', bron: 'Elder Mwangi of the Mkuki' },   // SPEER_KANS, zie "de Shield Piercer"
   { k: 'ardhireach', cat: 'wapen', nieuw: true, naam: "Ardhi's Reach",   prijs: 40, uitleg: "One of your spears becomes Ardhi's Reach. Every stab has a small chance to give you a life back, a thrown hit a bigger one. One per spear slot", speer: true,
     sfeer: 'The root does not ask the rain to come. It waits, and drinks.', bron: 'Mama Ardhi, root-keeper of the Mkuki' },   // ARDHI, zie "de Ardhi-wapens"
-  { k: 'gouden', cat: 'wapen', nieuw: true, naam: 'Golden Opportunity', prijs: 100, uitleg: 'One of your spears becomes Golden Opportunity. Its groove fills with gold in ' + gsStandaard.koel + ' s, and every hit up close takes ' + gsStandaard.eraf + ' s off. When the blade shines, your next throw is a golden ghost spear: through three enemies, double damage, and your own spear stays in your hand. A shield stops it', speer: true,
-    sfeer: 'Wait for the light. Then do not hesitate.', bron: 'Elder Mwangi of the Mkuki' },   // GS, zie "de elite speer"; hoort de drop van zijn elite te worden
   { k: 'ardhiroots', cat: 'wapen', nieuw: true, naam: "Ardhi's Roots",   prijs: 50, uitleg: "Your thrown Ardhi's Reach makes roots burst from the earth: hit an enemy in a group and the two closest are held in place for a moment. Only on earth, not on wood or stone", eis: 'ardhireach', speer: true },   // ARDHI.wortel
   { k: 'ardhibloom', cat: 'wapen', nieuw: true, naam: "Ardhi's Bloom",   prijs: 45, uitleg: "Living sap runs through your Ardhi's Reach: twice the chance that a stab or a thrown hit gives you a life back. Not for the sticks", eis: 'ardhireach', speer: true },   // ARDHI.bloom
   { k: 'hout', cat: 'wapen',     naam: 'Hardwood sticks',          prijs: 40, uitleg: 'Your strikes hit harder: 0.75 of a life instead of 0.5', stok: true },   // STOK.schadeHout
@@ -118689,7 +118690,6 @@ function mpcWinkelNiet(q, vast){
   else if (mpcWinkelHeb(q)) r = q.k === 'pathfinder' || q.k === 'piercer' || q.k === 'ardhireach' ? 'All your spear slots already hold a special spear.'
                              : q.k === 'tas' ? (tasNiveau() > TAS.winkel ? 'You carry the ' + tasNu().naam + (tasNiveau() < TASSEN.length - 1 ? '. A bigger bag is found, not bought.' : ', the biggest bag there is.') : 'The biggest bag for sale. A bigger one is found, not bought.')
                              : Array.isArray(q.prijs) ? 'Sold out: you have them all.' : 'You already have this.';
-  else if (q.k === 'gouden' && mpcSpeciaalTel() >= 1 + RUG_MAX) r = 'All your spear slots already hold a special spear.';
   else if (q.eis && !mpcHeeft(q.eis)) r = 'Buy ' + MPC_WINKEL.find(w => w.k === q.eis).naam + ' first.';
   else if (q.na && !mpcHeeft(q.na)) r = 'Buy ' + MPC_WINKEL.find(w => w.k === q.na).naam + ' first.';   // de upgrades van de kalebas gaan op volgorde (KAL)
   else if (q.vul && kal.n >= kalMax()) r = 'Your calabash is full.';
@@ -118742,10 +118742,6 @@ function mpcWinkelKoop(q, aan, vast, lading){
     mpcSpeerPlek(); K.ardhireach = ardhiAantal() + 1; ardhiLaad(); ardhiStap(0); speerSorteer();
     tekst = "Bought: Ardhi's Reach (" + K.ardhireach + '). It replaces one of your plain spears. Press I to choose which spear you hold first, Z to swap.';
   }
-  else if (q.k === 'gouden'){   // de elite speer: een per speler, op een gewone speer die je draagt (gsStap)
-    mpcSpeerPlek(); K.gouden = true; gsReset(); gsStap(0); speerSorteer();
-    tekst = 'Bought: Golden Opportunity. When the blade shines, throw: a golden ghost spear flies through three enemies and you keep your spear.';
-  }
   else if (q.k === 'piercer'){   // een Shield Piercer erbij: hij komt op een gewone speer die je draagt (spStap)
     mpcSpeerPlek(); K.piercer = spAantal() + 1; spLaad(); spStap(); speerSorteer();
     tekst = 'Bought: Shield Piercer (' + K.piercer + '). It replaces one of your plain spears. Press Z to swap it into your hand against a shield bandit.';
@@ -118792,7 +118788,6 @@ function mpcUndoKan(){
   if (k === 'slot') return RUG_MAX === na.rugMax;
   if (k === 'tas') return tasNiveau() > 0 && invGebruikt() <= TASSEN[tasNiveau() - 1].plekken;   // alles moet in de vorige tas passen
   if (k === 'pathfinder') return pfAantal() === na.pf && (speerBlauw === 'pathfinder' || rugSperen.some(r => r.blauw === 'pathfinder')) && !((mpKoop().pfmerk || mpKoop().pfwond || mpKoop().pfzweep) && pfAantal() === 1);   // niet je laatste Pathfinder als je er een upgrade op hebt
-  if (k === 'gouden') return mpcSpeerVan('gouden');
   if (k === 'piercer') return spAantal() === na.sp && (speerBlauw === 'piercer' || rugSperen.some(r => r.blauw === 'piercer'));
   if (k === 'ardhireach') return ardhiAantal() === na.ar && (speerBlauw === 'ardhi' || rugSperen.some(r => r.blauw === 'ardhi')) && !((mpKoop().ardhiroots || mpKoop().ardhibloom) && ardhiAantal() === 1);
   return true;
@@ -118824,7 +118819,6 @@ function mpcAfgeef(q, gewoon){
     if (r) r.blauw = false; else if (speerBlauw === 'ardhi') speerBlauw = false;
     speerOrdeVuil = true; speerSorteer(); setSpearLabel();
   }
-  else if (k === 'gouden'){ K.gouden = false; gsStap(0); speerOrdeVuil = true; speerSorteer(); setSpearLabel(); }   // gsStap maakt hem weer gewoon
   else if (k === 'piercer'){                          // een gedragen Shield Piercer wordt weer gewoon, de rug eerst
     K.piercer = spAantal() - 1;
     const r = rugSperen.find(x => x.blauw === 'piercer');
@@ -118907,7 +118901,7 @@ function mpcVerkoopNiet(q){
   if (q.k === 'tas' && tasNiveau() > 0 && invGebruikt() > TASSEN[tasNiveau() - 1].plekken) return 'Empty a slot in your bag first.';
   const op = MPC_WINKEL.find(w => w.eis === q.k && mpcVerkoopbaar(w) && mpcVerkoopHeb(w));   // wat erop bouwt (de upgrades), bij de laatste die je hebt
   if (op && n <= 1) return 'Sell ' + op.naam + ' first.';
-  if ((q.k === 'pathfinder' || q.k === 'piercer' || q.k === 'ardhireach' || q.k === 'gouden') && !mpcSpeerVan(q.k)) return 'That spear is not with you.';
+  if ((q.k === 'pathfinder' || q.k === 'piercer' || q.k === 'ardhireach') && !mpcSpeerVan(q.k)) return 'That spear is not with you.';
   return null;
 }
 function mpcSpeerVan(k){ const b = k === 'ardhireach' ? 'ardhi' : k; return speerBlauw === b || rugSperen.some(r => r.blauw === b); }
@@ -119350,7 +119344,6 @@ function mpcBeeld(q, aan){
     case 'speer': return '<img src="' + javImg.src + '" alt="">';
     case 'pathfinder': return '<img src="design/speer/pathfinder/jav.png" alt="">';
     case 'piercer': return '<img src="design/speer/piercer/jav.png" alt="">';
-    case 'gouden': return '<img src="design/speer/gouden/jav.png" alt="">';
     case 'ardhireach': return '<img src="design/speer/ardhi/jav.png" alt="">';
     case 'kalebas': return '<img src="' + HPPOTION_SRC + '" alt="">';
     case 'tas': return '<img src="' + tasBeeld() + '" alt="">';   // de volgende tas (TASSEN)
