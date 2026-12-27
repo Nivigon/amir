@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 27-12-2026 | De filmpjes bij de upgrades in de winkel staan voorlopig uit (`WKK_FILM.aan`) | Tom: zet ze nog even uit | notities/vechtgids.md |
 | 27-12-2026 | De gids How to fight krijgt een core kit (een filmpje, vijf abilities) met een knop Verdieping; de upgrades gaan met hun filmpje naar de winkel. Een filmpje eindigt met alle vijanden dood | Tom: twaalf filmpjes in een lijst is te veel, maar er valt niets af. Nog niet gebouwd | notities/vechtgids.md |
 | 26-12-2026 | In de lobby kies je een stam met zijn naam: Mkuki (Spear), Bhubesi (Induku sticks) en Mwenge (Torch), met een popup met een filmpje als je er met de muis op staat | Tom: praten vanuit de namen, maar je moet zien welk wapen je kiest; alleen "sticks" klonk suf | `notities/vechtgids.md` |
 | 26-12-2026 | De gids How to fight: een bewegend kaartje in de lobby van Survival, solo en Co-op, opent per wapen de aanvallen met een filmpje; eerst Torch, dan Sticks | Tom: een aanval zie je beter dan je hem leest; hij mocht meteen in de lobby, zonder eerst de sandbox | `notities/vechtgids.md` |

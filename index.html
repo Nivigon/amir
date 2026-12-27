@@ -109295,7 +109295,7 @@ function vgCore(w){                                   // het filmpje van de kern
 function vgDiep(w){                                   // zes kaarten; het gekozen filmpje speelt in zijn kaart, een klik maakt het groot
   const G = VECHTGIDS[w], z = G.diep[vg.nr], terug = vgMaak('button', 'gdoor stil', vg.groot ? tn('Back to all clips', 'Terug naar alle filmpjes') : tn('Back to the core kit', 'Terug naar de core kit'));
   terug.onclick = () => { if (vg.groot) vgGroot(false); else vgOpen(w, 'core'); };
-  const voet = vgMaak('div', 'gvoet', terug, vgMaak('span', '', tn('Upgrades show their clip at the shop', 'Upgrades met hun filmpje vind je in de winkel')));
+  const voet = vgMaak('div', 'gvoet', terug, vgMaak('span', '', tn('Upgrades are for sale at the shop', 'Upgrades koop je in de winkel')));
   if (vg.groot) return vgMaak('div', 'gin', vgMaak('div', 'ggroot', vgMaak('div', 'gbeeld', vgVideo()), vgMaak('div', '', vgMaak('h2', '', z.naam), vgMaak('p', '', tn(...z.t)), vgToetsen(z))), voet);
   return vgMaak('div', 'gin', vgMaak('div', 'gzes', ...G.diep.map((q, i) => {
     const im = vgMaak('img'), b = vgMaak('button', 'gkaart', vgMaak('div', 'gbeeld', im), vgMaak('div', '', vgMaak('b', '', q.naam, vgToetsen({ toets: q.toets })), vgMaak('p', '', tn(...q.t))));
@@ -116386,12 +116386,13 @@ function wkkVerkoopToon(q, zet){
   zet('wkkbericht', tekst || 'Selling: Duka pays ' + Math.round(MPC_VERKOOP * 100) + '% of what you paid.');
 }
 // het kaartje links van een upgrade. Heeft hij een filmpje (uit de gids How to fight), dan speelt dat erboven, en het blijft staan zolang hij gekozen is
-const WKK_FILM = { stootsterk: ['strong'], stootbeide: ['shoulder', 'shoulder'], stootvaart: ['momentum'] };   // Both shoulders: twee keer hetzelfde filmpje
+// aan: false: Tom wil ze voorlopig niet in de winkel (27-12-2026); op true speelt het weer
+const WKK_FILM = { aan: false, stootsterk: ['strong'], stootbeide: ['shoulder', 'shoulder'], stootvaart: ['momentum'] };   // Both shoulders: twee keer hetzelfde filmpje
 function wkkTip(knop, u){
   const tip = document.getElementById('wkktip');
-  if (!knop && wkk.upg && WKK_FILM[wkk.upg.k] && !wkk.verkoop){ u = wkk.upg; knop = document.querySelector('#wkkups .aan'); }
+  if (!knop && WKK_FILM.aan && wkk.upg && WKK_FILM[wkk.upg.k] && !wkk.verkoop){ u = wkk.upg; knop = document.querySelector('#wkkups .aan'); }
   if (!knop){ if (!tip.classList.contains('weg')){ tip.classList.add('weg'); tip.innerHTML = ''; tip.dataset.k = ''; } return; }
-  const heb = mpcWinkelHeb(u), niet = !heb && mpcWinkelNiet(u), F = WKK_FILM[u.k] || [];
+  const heb = mpcWinkelHeb(u), niet = !heb && mpcWinkelNiet(u), F = WKK_FILM.aan && WKK_FILM[u.k] || [];
   if (tip.dataset.k !== u.k){                          // het doek bouwt zich vaak opnieuw op: een filmpje dat al speelt blijft staan
     tip.dataset.k = u.k; tip.innerHTML = F.map(() => '<video muted loop autoplay playsinline></video>').join('') + '<b></b><span></span><em></em>';
     tip.querySelectorAll('video').forEach((v, i) => vgSpeelt(v, vgFilm('vuur', F[i])));

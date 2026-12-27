@@ -1,7 +1,7 @@
 # De gids How to fight (`VECHTGIDS`)
 
 Gebouwd op 26-12-2026, op 27-12-2026 opnieuw ingedeeld. Per stam een **core kit** (een filmpje met de kern van de kit, het logo, een slogan, wat lore en
-vijf abilities) en een **verdieping** (zes filmpjes). De upgrades hebben hun filmpje in de winkel. Niet verwarren met `GIDS`, dat is de gids-figuur uit de tutorial.
+vijf abilities) en een **verdieping** (zes filmpjes). De filmpjes van de upgrades horen in de winkel, maar staan daar nog uit. Niet verwarren met `GIDS`, dat is de gids-figuur uit de tutorial.
 
 ## De drie stammen (`STAMMEN`)
 Besluit van Tom (26-12-2026): in de lobby kies je een naam, met het wapen er klein onder: **Mkuki** (Spear), **Bhubesi** (Induku sticks)
@@ -23,7 +23,7 @@ ook (dan zie je niet welk wapen je kiest).
 - **Toetsen**: de pijlen kiezen de volgende, Esc of ernaast klikken sluit. De start van het potje sluit hem ook (`mpBroekStart`). Een tab met logo per stam in `VECHTGIDS`.
 - **Maat**: alles schaalt met `--u`, een pixel van het ontwerp (1180 bij 700), dus het past op elk laptopscherm.
 - **Brandstof** staat als rode blokjes achter de toetsen (`vuur`, `vgToetsen`). Slaan is gratis en heeft dus geen blokjes.
-- **De winkel** (`WKK_FILM`, `wkkTip`): Strong shoulders, Both shoulders (twee keer het filmpje van Shoulder slam boven elkaar) en Momentum. Het kaartje links van de
+- **De winkel** (`WKK_FILM`, `wkkTip`), **staat uit** (Tom, 27-12-2026, voorlopig; `WKK_FILM.aan` op `true` zet het weer aan): Strong shoulders, Both shoulders (twee keer het filmpje van Shoulder slam boven elkaar) en Momentum. Het kaartje links van de
   upgrade speelt het filmpje onder de muis, en blijft staan zolang de upgrade gekozen is.
 - **Laden**: er speelt altijd een filmpje tegelijk (in de winkel hooguit twee), en het komt pas binnen als je het kiest.
 - **Taal**: de namen van de aanvallen blijven Engels, de rest staat in `VECHTGIDS` als `[Engels, Nederlands]`. Schrijf "brandstof" (fuel), niet "vuurpunten", en
