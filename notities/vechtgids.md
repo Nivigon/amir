@@ -30,9 +30,9 @@ ook (dan zie je niet welk wapen je kiest).
   "Shoulder slam", nooit "stoot".
 
 ## De pijl See how to play (`VG_PIJL`, 27-12-2026)
-Tom: wie de uitleg nog niet zag, ook een bestaande tester, krijgt de eerste twee keer in de lobby een pijl naar het kaartje. In het Nederlands: Bekijk hoe je speelt.
-- **Wanneer**: elke keer dat de lobby opengaat telt (ook terug na een potje), maar pas als de pijl 1,5 s in beeld stond (`telNa`). Opent hij de gids,
-  ook zonder de pijl, dan komt hij nooit meer. De gids werd voor 27-12-2026 niet bijgehouden, dus iedereen begint op nul.
+Tom: in de lobby wijst altijd een pijl naar het kaartje (eerst alleen de eerste twee keer, maar hij staat er goed en het zijn testers). In het Nederlands: Bekijk hoe je speelt.
+- **Beweegt of stil**: hij beweegt en het kaartje gloeit tot die tester de gids een keer opende, daarna staat hij stil (`.rust`; keuze van Claude: wat altijd
+  beweegt zie je niet meer). De eerste twee keer dat hij 1,5 s in beeld stond (`keer`, `telNa`) worden bijgehouden. De gids werd voor 27-12-2026 niet bijgehouden, dus iedereen begint op nul.
 - **Waar**: naast het kaartje, met een gloed eromheen. Staat daar een teamgenoot, de kaart van The Raid of de popup van een stam, dan op het kaartje zelf (`#vgrij.in`).
 - **In de Sheet**, zonder iets nieuws in het Apps Script. Op het tabblad **Play Points** komt in `bezit` van die tester `titel:~gids pijl 1`, `titel:~gids pijl 2` en
   `titel:~gids geopend` te staan (`vgPijlSheet`, dezelfde truc als het cadeau). Een merkje kost 1 punt, dat het spel er net voor geeft: het saldo blijft gelijk, maar

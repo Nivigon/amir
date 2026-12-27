@@ -712,7 +712,7 @@
   /* de gids How to fight (VECHTGIDS): het bewegende kaartje onder de wapenkeuze in de lobby, en het scherm met de filmpjes */
   #start #vgkaart{display:block;position:relative;width:263px;max-width:100%;height:112px;margin:0;padding:0;border:1px solid rgba(231,173,82,.55);border-radius:9px;overflow:hidden;background:#150d08;flex:none}
   #vgrij{display:none;position:relative;margin-top:4px;max-width:100%;flex:none} #start.mplobby.vg #vgrij{display:block}
-  /* de pijl naar het kaartje (VG_PIJL): de eerste twee keer in de lobby, tot je de gids opent. Naast het kaartje; staat daar een teamgenoot
+  /* de pijl naar het kaartje (VG_PIJL): altijd in de lobby, en hij beweegt tot je de gids een keer opende (.rust: stil). Naast het kaartje; staat daar een teamgenoot
      of de kaart van The Raid (.in), dan op het kaartje zelf */
   #start #vgpijl{display:none;position:absolute;z-index:4;left:calc(100% + 20px);top:50%;transform:translateY(-50%);align-items:center;gap:8px;margin:0;padding:0;border:0;background:none;box-shadow:none;white-space:nowrap;
     font:400 20px/1.1 'Bree Serif',Georgia,serif;color:#f6d77a;text-shadow:0 2px 8px #000,0 0 3px #000;cursor:pointer}
@@ -723,6 +723,7 @@
   #vgrij.in #vgpijl svg{width:22px;height:14px;stroke:#22140a;stroke-width:7;filter:none;animation-name:vgwijsin}
   @keyframes vgwijs{from{transform:translateX(8px)}to{transform:translateX(-6px)}} @keyframes vgwijsin{from{transform:translateX(2px)}to{transform:translateX(-2px)}}
   @keyframes vggloed{from{box-shadow:0 0 6px rgba(231,140,60,.35)}to{box-shadow:0 0 24px rgba(246,190,90,.75)}}
+  #start #vgrij.rust #vgkaart{border-color:rgba(231,173,82,.55);animation:none} #vgrij.rust #vgpijl svg{animation:none}
   @media (prefers-reduced-motion:reduce){ #vgpijl svg,#start #vgrij.wijs #vgkaart{animation:none} }
   #start #vgkaart:hover,#start #vgkaart:focus-visible{border-color:#f6d77a;box-shadow:0 0 20px rgba(231,140,60,.5)}
   #vgkaart video{position:absolute;width:112%;left:-7%;top:-26px;pointer-events:none}
@@ -109391,12 +109392,12 @@ function vgKaart(){
   b.querySelector('i').textContent = !G ? '' : G.diep.length ? tn('Core kit + ' + G.diep.length + ' clips', 'Core kit + ' + G.diep.length + ' filmpjes') : 'Core kit';
   vgSpeelt(v, vgFilm(w, 'card'));
 }
-// De pijl "See how to play" naar het kaartje (Tom, 27-12-2026): de eerste twee keer dat je in de lobby staat, voor iedereen die de gids nog
-// nooit opende, ook wie al langer test. Per testernaam onthouden: op dit apparaat (key) en in de Sheet, als verborgen titels in je bezit
+// De pijl "See how to play" naar het kaartje (Tom, 27-12-2026): altijd in de lobby. Hij beweegt en het kaartje gloeit tot je de gids
+// een keer opende, daarna staat hij stil. Per testernaam onthouden wie hem zag (de eerste twee keer) en wie de gids opende: op dit apparaat (key) en in de Sheet, als verborgen titels in je bezit
 // (zoals PP_CADEAU; ~ houdt ze uit je titels), dus zonder iets nieuws in het Apps Script. Zo klopt het ook op een ander apparaat. In de
 // tester-log komt er een regel bij: soort 'gids', met wat er gebeurde.
 const VG_PIJL = { keer: 2, telNa: 1500, key: 'amir.vgpijl.', merk: ['titel:~gids pijl 1', 'titel:~gids pijl 2'], open: 'titel:~gids geopend' };
-const vgp = { aan: false, geteld: false, t: 0, vorig: 0, beurt: 0 };
+const vgp = { aan: false, rust: true, geteld: false, t: 0, vorig: 0, beurt: 0 };
 function vgPijlLees(){ try { return JSON.parse(tlogLees(VG_PIJL.key + tlogWie())) || {}; } catch (e) { return {}; } }
 const vgPijlBezit = () => ppNaam() && pp.van === ppNaam() ? pp.bezit : [];
 function vgPijlStand(){                               // hoe vaak hij de pijl zag en of hij de gids opende: het hoogste van dit apparaat en de Sheet
@@ -109427,19 +109428,19 @@ async function vgPijlSheet(){
     }
   } finally { vgp.bezig = false; }
 }
-// de lobby gaat open: even op de Sheet wachten (hooguit 4 s), dan beslissen
+// de lobby gaat open: de pijl staat er meteen, en als de Sheet antwoordde (hooguit 4 s) weet hij of hij moet bewegen
 function vgPijlStart(vraag){
-  const beurt = ++vgp.beurt; vgPijlUit();
+  const beurt = ++vgp.beurt; vgp.aan = vgp.rust = vgp.geteld = true;
   Promise.race([vraag, new Promise(k => setTimeout(k, 4000))]).then(() => {
     if (beurt !== vgp.beurt || !mpBroekLoopt || startEl.classList.contains('ppmenu')) return;   // ppmenu: hij kwam alleen voor de shop
-    const s = vgPijlStand(); vgp.aan = !s.open && s.n < VG_PIJL.keer; vgp.geteld = false; vgp.t = 0; vgp.vorig = 0;
+    const s = vgPijlStand(); vgp.rust = s.open; vgp.geteld = s.open || s.n >= VG_PIJL.keer; vgp.t = 0; vgp.vorig = 0;
     vgPijlSheet();
   });
 }
 function vgPijlUit(){ vgp.aan = false; pvpEl('vgrij').classList.remove('wijs'); }
 function vgPijlStap(now){                             // elk beeld van de lobby: tonen, en een keer tellen zodra hij echt even in beeld stond
   const r = pvpEl('vgrij'), aan = vgp.aan && !document.getElementById('ppcadeau');
-  r.classList.toggle('wijs', aan);
+  r.classList.toggle('wijs', aan); r.classList.toggle('rust', vgp.rust);
   if (!aan) return;
   r.classList.toggle('in', pvpEl('mpteamkol').offsetWidth > 0 || pvpEl('stampop').classList.contains('on'));
   const t = tn('See how to play', 'Bekijk hoe je speelt'), e = r.querySelector('#vgpijl span'); if (e.textContent !== t) e.textContent = t;
@@ -109447,8 +109448,8 @@ function vgPijlStap(now){                             // elk beeld van de lobby:
   if (vgp.geteld || vgp.t < VG_PIJL.telNa) return;
   vgp.geteld = true; const s = vgPijlStand(); s.n++; vgPijlZet(s, 'pijl ' + s.n);
 }
-function vgPijlOpen(){                                // de gids gaat open: de pijl is klaar, voorgoed
-  const s = vgPijlStand(); vgPijlUit();
+function vgPijlOpen(){                                // de gids gaat open: vanaf nu staat de pijl stil
+  const s = vgPijlStand(); vgp.rust = vgp.geteld = true;
   if (!s.open){ s.open = true; vgPijlZet(s, 'geopend'); }
 }
 // de popup bij de knop van een stam; zonder w gaat hij dicht

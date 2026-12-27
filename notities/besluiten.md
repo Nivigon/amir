@@ -5,7 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
-| 27-12-2026 | Wie de gids How to fight nog niet opende, ook een bestaande tester, krijgt de eerste twee keer in de lobby een pijl **See how to play** (Nederlands: Bekijk hoe je speelt); per tester bijgehouden in de Sheet | Tom: iedereen moet de uitleg een keer gezien hebben | notities/vechtgids.md |
+| 27-12-2026 | In de lobby wijst altijd een pijl **See how to play** (Nederlands: Bekijk hoe je speelt) naar de gids How to fight. Hij beweegt tot je de gids een keer opende; per tester bijgehouden in de Sheet | Tom: iedereen moet de uitleg een keer zien, hij ziet er goed uit en het zijn nog testers. Dat hij daarna stilstaat is van Claude | notities/vechtgids.md |
 | 27-12-2026 | De vier upgrades van Bhubesi staan in Go deeper in de lobby, met het label Shop upgrade. Vervangt voor Bhubesi dat upgrades alleen in de winkel horen | Tom: die kunnen er wel in | notities/vechtgids.md |
 | 27-12-2026 | De verdieping van Mkuki: Roll throw, Running stab en Turn and throw. Omlaag mikken valt af, dat zit niet in Survival | Tom: neem de drie op; de ruil van omlaag mikken voor teruggooien is van Claude | notities/vechtgids.md |
 | 27-12-2026 | Mkuki en Bhubesi staan met hun filmpjes in de gids How to fight in de lobby, net als Mwenge | Tom: zet ze erin als ze klaar zijn, en merge het | notities/vechtgids.md |
