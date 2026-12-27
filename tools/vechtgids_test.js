@@ -1,8 +1,8 @@
 // De gids How to fight (VECHTGIDS): de popup en het kaartje van elke stam in de lobby, de core kit (het hele filmpje, elke ability, de namen in
 // beeld), de verdieping (elke kaart, groot), de toetsen, sluiten bij de start, de filmpjes van de upgrades in de winkel, samen met anderen, Nederlands, en of alles past op een klein en een groot scherm.
-//   node tools/vechtgids_test.js [uitmap]   (standaard /tmp/vechtgids)
+//   node tools/vechtgids_test.js [uitmap] [--deel vol|samen|nl|winkel]   (standaard /tmp/vechtgids)
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
-const ROOT = path.resolve(__dirname, '..'), D = (process.argv[2] || '/tmp/vechtgids') + '/'; fs.mkdirSync(D, { recursive: true });
+const ROOT = path.resolve(__dirname, '..'), D = (process.argv.slice(2).find(a => !a.startsWith('--')) || '/tmp/vechtgids') + '/'; fs.mkdirSync(D, { recursive: true });
 const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.json': 'application/json', '.webp': 'image/webp', '.webm': 'video/webm', '.jpg': 'image/jpeg', '.mp3': 'audio/mpeg' };
 const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0]));
   fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'Content-Type': TYPE[path.extname(f)] || 'application/octet-stream' }); r.end(e ? '' : d); }); }).listen(0);
@@ -74,15 +74,17 @@ let mis = 0; const meld = (o, t) => { console.log((o ? 'OK   ' : 'FOUT ') + t); 
     meld(!p.fout.length, 'geen fouten ' + p.fout.join(' | '));
   };
   const winkel = async () => {
-    const p = await nieuw(1366, 768); await p.click('#mpwpvuur'); await p.evaluate(() => mpStart()); await p.waitForFunction(() => pvp && pvp.coop && running, null, { timeout: 40000 }); await p.waitForTimeout(1500);
-    await p.evaluate(() => mpcWinkelIn(false, null)); await p.waitForTimeout(1500); await p.evaluate(() => { if (!winkelUIAan) winkelUIOpen(); }); await p.waitForTimeout(800);
-    const heen = await p.evaluate(() => { for (let c = 0; c < 8; c++) for (let i = 0; i < 12; i++){ wkkKies(c, i); const k = wkkKeus(); if (k && k.q.k === 'stoot') return true; } return false; }); meld(heen, 'winkel: Shoulder slam gevonden');
+    const p = await nieuw(1366, 768); await p.click('#mpwpvuur'); await p.evaluate(() => mpStart()); await p.waitForFunction(() => pvp && pvp.coop && running && !laadWacht && vuurAan(), null, { timeout: 90000 });
+    await p.evaluate(() => { for (const l of MPC_LIJSTEN) l.l().length = 0; pvp.coop.goud = 160; mpcWinkelIn(false); }); await p.waitForFunction(() => pvp.coop.inWinkel && winkelKlaar(), null, { timeout: 60000 }); await p.waitForTimeout(3000);
+    await p.evaluate(() => { world = MPC_WINKEL_KAMER.toonbank + 40; onGround = true; jump = null; winkelUIOpen(); }); await p.waitForFunction(() => wkkAan(), null, { timeout: 30000 }); await p.waitForTimeout(1000);
+    meld(await p.evaluate(() => wkkCats().some((c, i) => { const j = wkkLijst(c.k).findIndex(e => e.q.k === 'stoot'); if (j < 0) return false; wkkKies(i, j); return wkkKeus().q.k === 'stoot'; })), 'winkel: Shoulder slam gevonden');
     for (const [k, films] of [['stootsterk', 'strong'], ['stootbeide', 'shoulder,shoulder'], ['stootvaart', 'momentum']]){
       await p.evaluate(k => wkkKies(null, null, MPC_WINKEL.find(q => q.k === k)), k); await p.waitForFunction(() => { const v = document.querySelectorAll('#wkktip video'); return v.length && [...v].every(q => q.currentTime > 0.1); }, null, { timeout: 15000 }).catch(() => {});
       const u = await p.evaluate(() => { const e = document.getElementById('wkktip'), r = e.getBoundingClientRect(), d = document.querySelector('.wkk-doek').getBoundingClientRect(); return { films: [...e.querySelectorAll('video')].filter(v => v.currentTime > 0).map(v => v.src.split('/').pop().slice(0, -5)).join(), past: !e.matches('.weg') && r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= d.right }; });
       meld(u.films === films && u.past, 'winkel ' + k + ': ' + JSON.stringify(u)); await p.screenshot({ path: D + 'winkel_' + k + '.png' }); }
     await p.evaluate(() => wkkKies(null, null, null)); meld(await p.evaluate(() => document.getElementById('wkktip').matches('.weg') && !document.querySelector('#wkktip video')), 'winkel: het filmpje weg zonder upgrade'); meld(!p.fout.length, 'geen fouten ' + p.fout.join(' | '));
   };
-  await Promise.all([vol(), samen(), nl(), winkel()].map(q => q.catch(e => meld(false, e.message.split('\n')[0]))));
+  const di = process.argv.indexOf('--deel'), delen = { vol, samen, nl, winkel };
+  await Promise.all((di > 0 ? [delen[process.argv[di + 1]]()] : [vol(), samen(), nl(), winkel()]).map(q => q.catch(e => meld(false, e.message.split('\n')[0]))));
   await b.close(); process.exit(mis ? 1 : 0);
 })();

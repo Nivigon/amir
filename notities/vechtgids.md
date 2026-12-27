@@ -19,7 +19,7 @@ ook (dan zie je niet welk wapen je kiest).
 - **De core kit** (`vgCore`, `vgKies`): het grote scherm speelt `kern`; de namen in beeld en de kaart die oplicht komen uit `kern.namen` (vanaf welke seconde).
   Klik op een ability en zijn eigen filmpje speelt; heeft hij er twee (Fire breath: Small fire en Big fire), dan achter elkaar. Terug met de knop
   Full core kit linksboven in beeld, of nog een klik op dezelfde kaart. `vg.nr` is -1 bij het hele filmpje.
-- **De verdieping** (`vgDiep`, `vgGroot`): zes kaarten. Het filmpje speelt in de kaart onder de muis, de rest toont een plaatje (`<clip>.webp`); een klik maakt hem groot.
+- **De verdieping** (`vgDiep`, `vgGroot`): zes kaarten. Het filmpje speelt in de kaart onder de muis, de rest toont een plaatje (`<clip>.webp`, `FOTO` in het opnamescript); een klik maakt hem groot.
 - **Toetsen**: de pijlen kiezen de volgende, Esc of ernaast klikken sluit. De start van het potje sluit hem ook (`mpBroekStart`). Een tab met logo per stam in `VECHTGIDS`.
 - **Maat**: alles schaalt met `--u`, een pixel van het ontwerp (1180 bij 700), dus het past op elk laptopscherm.
 - **Brandstof** staat als rode blokjes achter de toetsen (`vuur`, `vgToetsen`). Slaan is gratis en heeft dus geen blokjes.
