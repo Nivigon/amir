@@ -35,15 +35,18 @@ async function tot(page, f, max = 60000){ const t = Date.now(); while (Date.now(
   await page.evaluate(() => { skinZet(null); skinLijstLaad('mkuki'); mkSkinVoorladen(); pfLaad(); });
   await tot(page, () => SKIN.lijst.mkuki && SKIN.lijst.mkuki.size > 100 && MK_LOS.data);
   const plaat = await page.evaluate(async () => {
-    const ims = nums(16).map(i => { const im = new Image(); im.src = 'karakters/amir/beweging/run/klem/klem_' + String(i).padStart(2, '0') + '.png'; return im; });
+    const haal = (n, k) => nums(n).map(i => { const im = new Image(); im.src = 'karakters/amir/beweging/run/klem/' + k + '_' + String(i).padStart(2, '0') + '.png'; return im; });
+    const ims = haal(16, 'klem'), leeg = haal(12, 'leeg');
     const soorten = [null, 'blauw', 'pathfinder', 'piercer', 'ardhi']; let mis = 1;
     for (let n = 0; n < 80 && mis; n++){
       mis = 0;
       for (const kl of MK_OUTFIT.lijst) for (const so of soorten) for (const im of ims){ const mk = imgReady(im) && mkSkinVan(im, 'mkuki'); if (!mk || !mkLosBeeld(mk, im._skinRel, kl, { s: so, w: .6 }, document.createElement('canvas'))) mis++; }
+      for (const kl of MK_OUTFIT.lijst) for (const im of leeg){ const mk = imgReady(im) && mkSkinVan(im, 'mkuki'); if (!mk || !mkLosBeeld(mk, im._skinRel, kl, null, document.createElement('canvas'))) mis++; }
       await new Promise(r => setTimeout(r, 400));
     }
-    const cw = 330, ch = 300, cv = document.createElement('canvas'); cv.width = cw * 6; cv.height = ch * soorten.length; const g = cv.getContext('2d'); g.fillStyle = '#e8b57a'; g.fillRect(0, 0, cv.width, cv.height);
+    const cw = 330, ch = 300, cv = document.createElement('canvas'); cv.width = cw * 6; cv.height = ch * (soorten.length + 2); const g = cv.getContext('2d'); g.fillStyle = '#e8b57a'; g.fillRect(0, 0, cv.width, cv.height);
     soorten.forEach((so, j) => MK_OUTFIT.lijst.forEach((kl, i) => { const im = ims[(j * 6 + i * 3) % 16], c = mkLosBeeld(mkSkinVan(im, 'mkuki'), im._skinRel, kl, { s: so, w: .8, g: j === 1 ? 1 : 0 }, document.createElement('canvas')); if (c) g.drawImage(c, i * cw - 130, j * ch); }));
+    for (let i = 0; i < 12; i++){ const im = leeg[i], c = mkLosBeeld(mkSkinVan(im, 'mkuki'), im._skinRel, MK_OUTFIT.lijst[i % 6], null, document.createElement('canvas')); if (c) g.drawImage(c, (i % 6) * cw - 130, (soorten.length + (i > 5 ? 1 : 0)) * ch); }
     return { mis, url: cv.toDataURL('image/png') };
   });
   fs.writeFileSync(path.join(UIT, 'soorten.png'), Buffer.from(plaat.url.split(',')[1], 'base64'));
@@ -57,14 +60,24 @@ async function tot(page, f, max = 60000){ const t = Date.now(); while (Date.now(
     for (let i = 0; i < 40; i++){ fr.add(await page.evaluate(() => frame)); if (naam === 'spel' && i % 10 === 5) await page.screenshot({ path: path.join(UIT, 'spel_' + (i - 5) / 10 + '.png') }); await wacht(35); }
     if (naam !== 'spel') await page.screenshot({ path: path.join(UIT, naam + '.png') });
     await page.keyboard.up('ArrowLeft'); await wacht(300);
-    if (naam === 'spel') await page.screenshot({ path: path.join(UIT, 'spel_stil.png') });
+    if (naam === 'spel'){
+      await page.screenshot({ path: path.join(UIT, 'spel_stil.png') });
+      // zonder speer: dezelfde kant op, een eigen lus van twaalf
+      await page.evaluate(() => { spear = false; }); await page.keyboard.down('ArrowLeft'); const lf = new Set();
+      for (let i = 0; i < 40; i++){ lf.add(await page.evaluate(() => { spear = false; return frame; })); if (i % 10 === 5) await page.screenshot({ path: path.join(UIT, 'leeg_' + (i - 5) / 10 + '.png') }); await wacht(35); }
+      beeld.leeg = await page.evaluate(() => sets.ns.run === REN_KLEM.img.ns) && lf.size; await page.keyboard.up('ArrowLeft');
+    }
     beeld.gezien = Math.max(...fr) + 1; console.log(naam + ':', JSON.stringify(beeld)); return beeld;
   };
   const A = await speel('spel', () => { document.getElementById('btnKlei').onclick(); duoKeuze.wapen = 'speer'; kleiCoopStart(0); });
   await page.evaluate(() => { try { kleiCoopStop(); } catch (e){} }); await wacht(800);
   const B = await speel('test', () => { setLevel(1, TEST_LEVELS); beginPlay('medium'); });
+  // met de stokken en de fakkel blijft de looplus zoals hij was
+  const C = await page.evaluate(() => { const o = [stokAan, vuurAan], was = renKlemAan; renKlemAan = true; renKlemLaad(); const uit = [];
+    for (const w of ['stok', 'vuur']){ stokAan = () => w === 'stok'; vuurAan = () => w === 'vuur'; uit.push(renKlemNs()); } stokAan = o[0]; vuurAan = o[1]; renKlemAan = was; return uit; });
+  console.log('stokken en fakkel:', JSON.stringify(C));
   const mk = mis404.filter(u => /klem|_ren\.png/.test(u));
-  const ok = goed && !plaat.mis && A.klem && A.gezien > 12 && !B.klem && !fouten.length && !mk.length;
+  const ok = goed && !plaat.mis && A.klem && A.gezien > 12 && A.leeg > 8 && C.every(x => x === false) && !B.klem && !fouten.length && !mk.length;
   console.log(mk.length ? '404: ' + mk.join(' ') : 'geen 404 van de ren', fouten.length ? '\nfouten:\n  ' + fouten.join('\n  ') : '\ngeen fouten'); console.log(ok ? 'GOED' : 'FOUT');
   await b.close(); s.close(); process.exit(ok ? 0 : 1);
 })();
