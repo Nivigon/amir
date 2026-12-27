@@ -5,9 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
-<<<<<<< HEAD
 | 27-12-2026 | De nieuwe elite N'ondo krijgt een eigen zwaard, en van dat blad komt een nieuwe speer voor Mkuki. Drie ontwerpen bewaard, we beginnen met A (blad met koper) | Tom: een elite hoort met een specialer blad te vechten | notities/nando.md |
-=======
 | 27-12-2026 | Het nieuwe linkerdeel van groot Kofara staat in Stad 26: verlaten toren, grote boom met een zwaaiend skelet, begroeid hol, schaduw onder het decor, een rotslaag dichterbij en plekken voor de witte vogel. Klein Kofara in Co-op verandert niet | Tom: eerst in het testlevel, en neem de vogel en licht en diepte mee | notities/verfhof.md |
 | 27-12-2026 | Groot Kofara: in de grote kale boom links van de toren hangt een skelet aan een touw dat meebeweegt met de wind, zo licht mogelijk getekend (een plaatje dat draait, de wind van het spel, stil op de Chromebook en de telefoon) | Tom: het skelet moet meebewegen bij wind, met zo weinig mogelijk last van lag. Hoe dat technisch gaat is een keuze van Claude; nog niet gebouwd | notities/verfhof.md |
 | 27-12-2026 | In Co-op vallen de bandiet, schildbandiet en zweepman ook aan wie op een dierenkooi staat, vanaf de straat, en komen vijanden bij een gast aan de rand van het level, ook als zijn venster groter is dan dat van de host | Tom: links in Kofara en op de kooien rechts lieten alle vijanden je met rust | notities/multiplayer.md |
@@ -22,7 +20,6 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 | 27-12-2026 | De designer krijgt in de pauze Give spear back: alleen zijn speren terug, zonder verplaatsen of helen | Tom raakte een Ardhi's Reach rondes lang kwijt bij de spawnrots | notities/multiplayer.md |
 | 27-12-2026 | In The Raid zweeft boven een losse speer hetzelfde lichtje als in de stad, op elke hoogte (keuze van Claude) | De platte groene speer valt daar weg op de rots, de kooi en in het gras; waarschijnlijk was Tom hem daardoor kwijt | notities/stad.md |
 | 27-12-2026 | Ook testers kunnen met T en Shift+T een notitie sturen, met hun naam voor de tekst; de teller Open notes blijft voor de designer. De auto-run rent door terwijl je typt | Tom: een tester had een bug en kan die zo met een schermafdruk laten zien | notities/designer-notities.md |
->>>>>>> origin/main
 | 27-12-2026 | Is na een herstart van de videochip het gebakken beeld weg, dan komt er een knop om te herladen, en dat toestel houdt zijn doeken 30 dagen in het werkgeheugen (keuze van Claude) | Een tester op een MacBook zag in The Raid opeens bijna niets meer; vanzelf herladen kan niet, want dan is het potje van de host weg | notities/chromebook.md |
 | 27-12-2026 | In de lobby wijst altijd een pijl **See how to play** (Nederlands: Bekijk hoe je speelt) naar de gids How to fight. Hij beweegt tot je de gids een keer opende; per tester bijgehouden in de Sheet | Tom: iedereen moet de uitleg een keer zien, hij ziet er goed uit en het zijn nog testers. Dat hij daarna stilstaat is van Claude | notities/vechtgids.md |
 | 27-12-2026 | De vier upgrades van Bhubesi staan in Go deeper in de lobby, met het label Shop upgrade. Vervangt voor Bhubesi dat upgrades alleen in de winkel horen | Tom: die kunnen er wel in | notities/vechtgids.md |
