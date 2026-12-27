@@ -2741,6 +2741,7 @@ async function wapenProef(R){
   for (const r of R) console.log('     ' + r.wie + ': ' + await r.page.evaluate(() => new Promise(k => { let n = 0; const t = performance.now(), f = () => { n++; performance.now() - t > 2000 ? k(Math.round(n / 2)) : requestAnimationFrame(f); }; f(); })) + ' beelden per seconde');
   meld(await tot(H.page, s => wapTeam().kit[1] === s, soort, 5000), 'de host weet wat de gast kocht');
   meld(await tot(G.page, () => wapTeam().ok[1] === wapStand(), null, 30000), 'bij de gast staat het klaar (' + (Date.now() - t) + ' ms)');
+  meld(await tot(G.page, s => WAPK.hand === s && pvp.coop.inWinkel, soort, 8000), 'de gast heeft het meteen aan, nog in de winkel en voor Ready');
   for (const r of R) await r.page.evaluate(() => { if (winkelUIAan) winkelUIDicht(); mpcKlaarDruk(true); });
   await wacht(4500); const naam = await H.page.evaluate(() => mpSpelerNoem(0));
   for (const r of R) meld(await r.page.evaluate(n => pvp.coop.inWinkel && pvp.banner.includes('Preparing weapons\u2026 Waiting for ' + n), naam), r.wie + ': het vertrek wacht op de host, met zijn naam erbij', await r.page.evaluate(() => pvp.banner));
