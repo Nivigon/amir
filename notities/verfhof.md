@@ -79,6 +79,11 @@ In Co-op zit er nog niets van.
 - **Nog te doen voor Co-op:** de map Small en Large in de lobby, deuren en galerij in `MPC_DEUREN`, dieren uit het hol en de grot, tonplekken,
   een start voor de vierde speler, en de stand die opengaat tijdens het potje.
 
+- **Op een telefoon is het een lichte kaart om alleen in rond te lopen** (`TEL_LICHT`, `telLicht`; Tom, 27-12-2026): geen bewoners, wacht,
+  dieren in de kooien, kamers of kelder, want hun animaties waren het grootste deel van het laden (3017 bestanden en 87 MB werden er 503 en
+  32 MB, gemeten na het menu). Het beeld staat meteen in de lichte stand (`telLichtNu` in `dprCap`), City tests zet deze kaart klaar en Play
+  begint zonder keuzescherm. Op een laptop is niets veranderd. Test: `node tools/kofara_tel_test.js`.
+
 Test: `node tools/kofara_groot_test.js` (ruim een halve minuut, `--shots map` voor beelden).
 
 Controleren: `node tools/verfhof_test.js` (ruim een minuut), en `foto <map>` erachter voor schermbeelden.
