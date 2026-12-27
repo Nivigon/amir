@@ -23,6 +23,7 @@ HIER = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HIER)
 
 PLAATJES = {
+    'grok-image-ac983824-e0bc-40e4-8dba-906a166fd6ec.jpg': 'design/tribes/mwenge/logo.png',   # staat in design/tribes/mwenge/bron/
     'speartribe.jpg': 'design/tribes/mkuki/logo.png',
     'liontribe.jpg': 'design/tribes/bhubesi/logo.png',
     'jakkaltribe.jpg': 'design/tribes/impungushe/logo.png',
@@ -79,4 +80,5 @@ if __name__ == '__main__':
     import sys
     map_ = sys.argv[1] if len(sys.argv) > 1 else ROOT
     for bron, doel in PLAATJES.items():
+        if not os.path.exists(os.path.join(map_, bron)): continue   # alleen wat er in de map staat
         knip(os.path.join(map_, bron), os.path.join(ROOT, doel))
