@@ -40,7 +40,14 @@ ook (dan zie je niet welk wapen je kiest).
 `torch/drink.webm` (de slok uit de kalebas, clip `drink`) is opgenomen maar staat nog niet in `VECHTGIDS`: Tom beoordeelt eerst de nieuwe teksten. In het filmpje
 zie je de vuurpunten leeg raken en terugkomen. De 5 slokken van Survival staan er niet in, dus dat moet de tekst zeggen.
 
-`torch/kern.webm` (clip `kern`) is een proef op verzoek van Tom (27-12-2026): de kern van de kit in een doorlopend gevecht, vertraagd. Fire leap op drie
-bandieten, omdraaien en Small fire op een vierde, Shoulder slam terug het vuur in, dan tik en klap. Ook die staat nog niet in `VECHTGIDS`. Twee dingen zijn
-geregisseerd: de drie komen iets trager uit het vuur dan in het spel (`rem`, anders zijn ze er al voor Amir zich omdraait), en de vierde heeft 1 leven.
-Vanaf het begin van de sprong duurt het ongeveer 85 beelden (1/60 s) voor Amir kan omdraaien en spuwen, en voor een Small fire houdt hij F 45 beelden vast.
+## De nieuwe indeling (afgesproken met Tom op 27-12-2026, nog niet gebouwd)
+- **Core kit**: een filmpje met de kern van de kit, het logo, de slogan, een stukje tekst en vijf abilities: Fire leap, Fire breath (Small en Big fire),
+  Shoulder slam, Tap and slam en Drink. **Verdieping** (een knop): Fire roll, Fire lane, Burning slam, Slam into fire, Burn projectiles, Break a shield.
+  De upgrades met hun filmpje gaan naar de winkel. Er valt niets af.
+- Slogan: "Breathe. Burn. Break." (Adem. Brand. Breek.). Schrijf "brandstof", niet "vuurpunten", en "Shoulder slam", nooit "stoot".
+- **Een filmpje eindigt met alle vijanden dood** (Tom). De oudere filmpjes doen dat nog niet allemaal.
+- `torch/kern.webm` (clip `kern`): Fire leap op drie, Small fire op een vierde achter hem, Shoulder slam terug het vuur in, tik en klap, een rol door het
+  vuur en een slok. `torch/lane.webm` (clip `lane`): twee keer Fire leap legt een aaneengesloten laan, en een rol gaat er helemaal doorheen (`VS.doorrol`: gaten tot
+  0,6 Amir tellen als een laan, hooguit 4,8 Amir ver).
+- Geregisseerd in die twee: de bandieten komen trager uit het vuur dan in het spel (`rem`) en hebben iets minder leven (`hp`), zodat ze op tijd vallen.
+- Vanaf het begin van de sprong duurt het ongeveer 85 beelden (1/60 s) voor Amir weer iets kan, en voor een Small fire houdt hij F 45 beelden vast.

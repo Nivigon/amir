@@ -38,9 +38,11 @@ const CLIPS = { torch: {
   // de grote spuw kost beide vuurpunten, een slok (C) geeft er een terug, en die gaat meteen in een kleine vlam
   drink:{x:290,hp:2,L:[4.6,5.0],later:16,eind:900,s:[128,178],ev:{0:['+f'],80:['-f'],130:['+c'],136:['-c']},golf:[146,5.0],na:178,bij2:3.7,s2:[36,80],eind2:100,ev2:{0:['+f'],44:['-f']}},
   // de kern van de kit in een gevecht: Fire leap op drie bandieten, omdraaien en Small fire op een vierde, Shoulder slam terug het vuur in, tik en klap
-  kern:{b:1060,x:400,hp:3,L:[3.6,4.0,4.4],gat:[0,0.42,0.84],rem:[30,165,0.25],bij:1.25,eind:900,s:[-99,999],ev:{0:['+ArrowUp'],6:['-ArrowUp'],14:['+f'],17:['-f'],84:['+ArrowRight'],91:['-ArrowRight','+f'],136:['-f']},golf:[78,-5.2],
+  kern:{b:1160,x:300,hp:2.5,L:[3.6,4.0,4.4],gat:[0,0.42,0.84],rem:[30,165,0.25],bij:1.25,eind:900,s:[-99,999],ev:{0:['+ArrowUp'],6:['-ArrowUp'],14:['+f'],17:['-f'],84:['+ArrowRight'],91:['-ArrowRight','+f'],136:['-f']},golf:[78,-5.2],
   na:166,bij2:1.3,s2:[0,999],eind2:900,ev2:{0:['+ArrowDown'],4:['+ArrowLeft'],5:['+f'],8:['-f','-ArrowDown']},
-  na3:35,bij3:1.15,s3:[0,75],eind3:150,ev3:{0:['-ArrowLeft','+f'],3:['-f'],26:['+f'],29:['-f']}},
+  na3:35,bij3:1.15,s3:[0,112],eind3:315,ev3:{0:['-ArrowLeft','+f'],3:['-f'],26:['+f'],29:['-f'],120:['+ArrowLeft'],121:['+v'],125:['-v','-ArrowLeft'],186:['+ArrowRight'],190:['-ArrowRight'],194:['+c'],200:['-c']}},
+  // twee keer Fire leap achter elkaar: de vuren sluiten aan, en een rol gaat door de hele laan (VS.doorrol)
+  lane:{b:1000,x:340,hp:1.75,L:[3.6,4.0],gat:[0,0.42],rem:[30,190,0.5],bij:1.25,eind:385,s:[-99,235],ev:{0:['+ArrowUp'],6:['-ArrowUp'],14:['+f'],17:['-f'],88:['+ArrowUp'],94:['-ArrowUp'],102:['+f'],105:['-f'],178:['+ArrowLeft'],179:['+v'],183:['-v','-ArrowLeft']}},
   bolt:{knip:85,x:190,soort:'kruisboogbandiet',L:[3.8],bij:9,eind:900,ev:{},bout:3.0,s2:[-14,45],eind2:75,ev2:{0:['-f']}},
 },
 sticks:{
