@@ -3676,6 +3676,13 @@
         <button id="sbvlm" title="Een vleermuis die zigzaggend over de straat schiet, zoals bij nacht in Ishmul (VLM). Uit: alleen bij nacht in Ishmul. Bag: hier ook, en 2 op 6 draait hij halverwege om en vliegt weg. Fly away: altijd wegvliegen">Bat: off</button>
       </div>
       <div class="row">
+        <label>Koereiger</label>
+        <button id="sbkoe" title="De witte vogel (KOE) naast Amir: in een boom, op een dak of op de grond. Ren erop af, sla vlakbij of zet er een vijand bij en hij schiet weg; na 3 seconden zit er een nieuwe">Egret: off</button>
+        <button id="sbkoeschrik" title="Laat hem nu schrikken, van Amir weg">Startle</button>
+        <button id="sbkoevlieg" title="Het geluid van het opvliegen: de lichte of de zware versie, om te vergelijken">Take-off: light</button>
+        <button id="sbkoeover" title="Laat er nu een op middenafstand overvliegen (KOE.over)">Fly over</button>
+      </div>
+      <div class="row">
         <label>Kind</label>
         <button id="sbkind" title="Het kind met de vlinder (KIND): een jongetje rent lachend achter een vlinder aan (een vlindertje in code voor zijn hand), stopt, kijkt rond, ziet hem weer en rent verder, heen en weer om Amir heen. Fireflies: zoals 's nachts in Ishmul, een vuurvliegje in plaats van de vlinder, dat hij soms vangt">Child: off</button>
       </div>
@@ -5147,6 +5154,8 @@ const KLEIN_FAM = [
   'design/botten/',
   'design/grot/',
   // de stad per bestand: straat.png niet, die gaat door de grondcode op zijn echte maat (zie gen-klein.py)
+  'design/koereiger/idle.webp', 'design/koereiger/poetsen.webp', 'design/koereiger/eten.webp', 'design/koereiger/schrik.webp',
+  'design/koereiger/vlucht.webp',
   'design/stad/gevel.webp',
   'design/stad/gevel_relief.webp', 'design/stad/gevel_koopman.webp', 'design/stad/gevel_pilaren.webp',
   'design/stad/gevel_vervallen.webp', 'design/stad/gevel_toren.webp', 'design/stad/gevel_ruine.webp', 'design/stad/gevel_ruine2.webp',
@@ -49028,6 +49037,376 @@ function stadGierTeken(x, y, s, op){
   ctx.quadraticCurveTo(x - h * 0.4, y + d * 1.1 + op * s * 0.4, x - h * 0.92, y + op * s + d * 0.9);
   ctx.closePath(); ctx.fill();
 }
+// ---- de koereiger: een witte vogel op een tak, een dak of de grond (KOE) ----
+// Sfeer voor Ishmul en The Raid (level.koereiger, een sleutel van KOE.plek; notities/koereiger.md): hij zit te kijken en te
+// poetsen of loopt te eten, en schiet weg als Amir op hem af rent, vlakbij vecht of een vijand aankomt. Niemand botst ermee
+// en in Co-op ziet ieder zijn eigen vogel (niets over de lijn). Elke ronde andere plekken uit een knikkerzak, met een lege
+// knikker; nooit twee in beeld, en hij komt alleen terug als alles dood is en je niet kijkt. 's Nachts slaapt hij.
+// Maten in Amir, tijden in s. Hij wordt achter de personages getekend. De boom krijgt geen eigen beelden: hij veert na in
+// stroken van het stille plaatje (koeBoomTeken). Op een Chromebook geen veren en geen blaadjes.
+const KOE = {
+  dir: 'design/koereiger/', sets: ['idle', 'poetsen', 'eten', 'schrik', 'vlucht'],
+  maat: 0.38,                                        // van kruin tot tenen: 77 px op 1920 x 1080
+  uitElkaar: 2700,                                   // zo ver (wereld-px) staan twee vogels minstens uit elkaar: meer dan een scherm
+  rust: { zit: { idle: 3, poetsen: 1 }, grond: { eten: 6, idle: 1, poetsen: 1 } },   // de knikkers: wat hij hierna doet
+  eetKeer: { 1: 1, 2: 2, 3: 1 },                     // en hoeveel rondjes pikken achter elkaar
+  rondes: { vol: 3, leeg: 1 },                       // een op de vier rondes geen vogel
+  schrik: { ren: 3, klap: 3.5, vijand: 5, hoog: 2, elk: 0.1 },   // vanaf hoe ver; hoog: Amir op zijn hoogte; elk: zo vaak de vijanden nalopen
+  uitEten: [49, 51, 53], eetStap: [17, 37],          // geschrokken tijdens het eten: eerst deze beelden; van en tot waar hij zijn stapjes zet
+  afzet: 5,                                          // het beeld van schrik waarop hij afzet
+  vlucht: { vx: 1.728, vh: 2.469, ax: 1.728, ah: 2.716 },
+  veer: { diep: 0.0395, terug: 0.78, hz: 2.9, demp: 0.14, breed: 0.494, kruin: 0.72, stroken: 48, duur: 1.3 },
+  blad: { n: 6, max: 12, leven: 3 },
+  geluid: { roep: 0.55, vlieg: 0.7, tak: 0.22, ver: 12 },
+  over: { wacht: [40, 80], schaal: 0.30, v: 235, slag: 3.4, hoog: [150, 215], stijg: [-9, 9], hoek: 24, par: 0.12 },   // de overvlieger, px op 1080 hoog
+  // de plekken. aan: waar hij op zit ('prop', 'gevel', 'kraam', 'fontein', 'rivier', 'raid', 'tempel') en x daarvan; dx, h: zijn voeten
+  // ten opzichte van dat stuk; r: kijkt naar rechts; wc: alleen als de Water Court open is; loop: een stuk grond [van, tot]
+  plek: {
+    ishmul: [
+      { aan: 'prop', k: 'acacia_jong', x: -4300, dx: -1.111, h: 1.889, boom: true },
+      { aan: 'gevel', x: -3240, dx: 1.519, h: 3.433, r: true },
+      { aan: 'kraam', x: -2860, dx: -0.011, h: 1.163 },
+      { aan: 'gevel', x: -1425, dx: 0.685, h: 3.444 },
+      { aan: 'fontein', x: -520, dx: -0.863, h: 0.546 },
+      { loop: [-4650, -4070] }, { loop: [-120, 170] },
+      { aan: 'prop', k: 'wh_perk_a', x: 560, dx: 0, h: 2.438, boom: true, r: true, wc: true },
+      { aan: 'rivier', x: 2240, dx: -0.196, h: 0.974, r: true, wc: true },
+      { aan: 'prop', k: 'wh_tuin', x: 5526, dx: -0.681, h: 1.138, r: true, wc: true },
+      { loop: [5190, 5460], wc: true } ],
+    raid: [
+      { aan: 'prop', k: 'acacia', x: -2750, dx: -0.063, h: 2.9, boom: true },
+      { aan: 'prop', k: 'acacia_scheef', x: -5260, dx: -0.344, h: 2.833, boom: true },
+      { aan: 'raid', x: -3900, dx: -3.656, h: 1.078 },
+      { aan: 'prop', k: 'hut_koepel_groot', x: -8100, dx: 0, h: 2.974 },
+      { aan: 'tempel', x: -10350, dx: 0.085, h: 2.010 },
+      { aan: 'prop', k: 'baobab_groot', x: -11300, dx: 0.048, h: 2.633, boom: true },
+      { loop: [-3310, -2790] }, { loop: [-5470, -4830] }, { loop: [-12070, -11730] } ]
+  }
+};
+let koeMeta = null, koeImgs = null, koeBladImg = null, koeSchImg = null, koeAc = null;
+let koeVlieg = 'licht', koeSb = 0, koeSbT = 0;        // koeVlieg: het geluid van het opvliegen (licht of zwaar); koeSb: de sandboxknop
+let koeS = null;                                      // de stand van dit level: { lv, vogels, plan, ronde, wc, blad, veer, over, ... }
+const koeBuf = {}, koeZakken = {};
+function koeZak(naam, wat){                            // een knikkerzak: wat is { knikker: hoeveel }, zonder terugleggen
+  const z = koeZakken[naam] || (koeZakken[naam] = []);
+  if (!z.length){
+    for (const k in wat) for (let i = 0; i < wat[k]; i++) z.push(k);
+    for (let i = z.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [z[i], z[j]] = [z[j], z[i]]; }
+  }
+  return z.pop();
+}
+function koeLaad(){
+  if (koeImgs) return;
+  koeImgs = {};
+  for (const k of KOE.sets) koeImgs[k] = zetBron(new Image(), KOE.dir + k + '.webp');
+  if (!CB_AAN) koeBladImg = zetBron(new Image(), KOE.dir + 'blad.png');
+  if (!koeMeta) fetch(KOE.dir + 'koereiger.json').then(r => r.json()).then(m => {
+    for (const k in m.sets){ const q = m.sets[k]; q.rij = Math.ceil(q.n / q.kol); q.fps = q.fps || m.fps; q.som = q.tel.reduce((a, b) => a + b, 0); }
+    koeMeta = m;
+  }).catch(() => console.warn('ontbreekt: koereiger/koereiger.json'));
+}
+function koeLaadLevel(lv){ if (lv && KOE.plek[lv.koereiger]){ laadNodig('koe'); koeLaad(); } }
+function koeVrij(){ if (!koeImgs) return; for (const k in koeImgs) koeImgs[k].removeAttribute('src'); koeImgs = koeBladImg = koeS = koeOverDoek = null; }
+// geluid: van de kant van de vogel, zachter met de afstand. Via de AudioContext; de bestanden pas halen als die loopt
+function koeGeluidLaad(ac){
+  if (koeAc === ac) return; koeAc = ac;
+  for (const k of ['roep', 'opvliegen_licht', 'opvliegen_zwaar', 'takritsel'])
+    fetch('sounds/koereiger/' + k + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => ac.decodeAudioData(b))
+      .then(b => { koeBuf[k] = b; }).catch(() => console.warn('ontbreekt: koereiger/' + k + '.mp3'));
+}
+let koeRoept = 0;                                     // hooguit twee roepen tegelijk
+function koeKlink(k, vol, x){
+  if (!wantSound) return;
+  const ac = acLoopt(), b = ac && koeBuf[k]; if (!b) return;
+  const d = (x - playerX()) / (CHAR_H * nowScale()), v = vol * Math.max(0, 1 - Math.abs(d) / KOE.geluid.ver);
+  if (v < 0.01 || (k === 'roep' && koeRoept >= 2)) return;
+  const n = ac.createBufferSource(), g = ac.createGain(); n.buffer = b; g.gain.value = v; n.connect(g);
+  if (ac.createStereoPanner){ const p = ac.createStereoPanner(); p.pan.value = Math.max(-0.8, Math.min(0.8, d / 6)); g.connect(p); p.connect(ac.destination); }
+  else g.connect(ac.destination);
+  if (k === 'roep'){ koeRoept++; n.onended = () => { koeRoept--; }; }
+  n.start();
+}
+const koeNacht = () => stadAan() ? stadNacht() >= VLM.nacht : !!(level && /^raid_(donker|maan)$/.test(level.lagen));
+function koeAan(){ return !!(level && ((sandbox && koeSb) || KOE.plek[level.koereiger])); }
+function koeGevecht(){ const C = pvp && pvp.coop; return !!C && (C.fase === 'golf' || mpcLevend().n > 0); }
+// waar zijn voeten horen: wereld-x, en de hoogte boven groundY in schermpx
+function koeAnker(P, scale){
+  const A = CHAR_H * scale; let x = P.x;
+  if (P.aan === 'gevel'){ const g = level.stad && level.stad.gevels.find(q => q.x === P.x); if (g) x = stadGevelX(g, scale); }
+  if (P.prop && P.prop.koeX != null) x = P.prop.koeX;   // tegen een poort geschoven (TEGENPOORT)
+  return { x: x + P.dx * A, y: terrainH(P.x) * scale + P.h * A };
+}
+function koeNieuw(P, scale){
+  const B = { P, fase: 'rust', set: 'idle', i: 0, tik: 0, rechts: !!P.r, keer: 0, x: 0, y: 0, dx: 0, soort: P.loop ? 'grond' : P.boom ? 'boom' : 'zit' };
+  if (P.loop){ B.x = P.loop[0] + (0.25 + 0.5 * Math.random()) * (P.loop[1] - P.loop[0]); B.rechts = Math.random() < 0.5; }
+  else if (P.aan === 'prop') P.prop = level.props.find(q => q.kind === P.k && Math.abs(q.x - P.x) < 1) || null;
+  if (!P.loop){ const a = koeAnker(P, scale); B.x = a.x; B.y = a.y; }
+  koeKies(B); B.tik = Math.floor(Math.random() * 20);
+  return B;
+}
+function koeKies(B){
+  const g = B.soort === 'grond' ? 'grond' : 'zit';
+  B.set = koeZak(g, KOE.rust[g]); B.i = 0; B.tik = 0;
+  if (B.set === 'eten') B.keer = +koeZak('eetKeer', KOE.eetKeer);
+}
+// hij schrikt: weg = de kant waar hij heen vliegt (1 rechts)
+function koeSchrik(B, weg, scale){
+  if (B.fase !== 'rust') return;
+  B.rechtsNa = weg > 0; B.fase = 'schrik'; B.tik = 0; B.gedaan = -1; B.voor = null;
+  if (B.set === 'eten'){
+    const [a, b] = KOE.eetStap, k = Math.max(0, Math.min(1, (B.i - a) / (b - a))), st = koeMeta.sets.eten.stap * koeU(scale) * (B.rechts ? -1 : 1);
+    B.x += st * k; B.voor = -st;                       // zijn voeten nu; de beelden van uitEten staan een hele stap verder
+  } else B.rechts = B.rechtsNa;
+  B.i = 0; B.set = B.voor != null ? 'eten' : 'schrik';
+}
+const koeU = scale => CHAR_H * scale * KOE.maat / koeMeta.staand;   // wereld-px per px van het vel
+// wie maakt hem bang? geeft de kant waar hij heen vlucht, of 0
+function koeGevaar(B, S, A, scale){
+  const D = KOE.schrik, x = playerX(), dx = B.x - x, grond = B.soort === 'grond', weg = dx >= 0 ? 1 : -1;
+  if (!dead){
+    const ad = Math.abs(dx) / A, dh = (B.y - (ph * scale + 0.5 * A)) / A;
+    if (grond && amirRenStand === 2 && ad < D.ren) return weg;
+    if (S.klap && Math.hypot(ad, dh) < D.klap) return weg;
+    if (!grond && ad < D.hoog && ph * scale > B.y - A && ph - terrainH(x) > 0.25 * CHAR_H) return weg;   // niet als hij er gewoon langs loopt (de fontein is laag)
+  }
+  if (!S.kijk) return 0;
+  for (const p in S.anders){ const g = S.anders[p], ad = Math.abs(B.x - g.x) / A;   // de andere spelers: rennen, of op zijn hoogte
+    if (grond ? g.ren && ad < D.ren : ad < D.hoog && g.h * scale > B.y - A && g.h - terrainH(g.x) > 0.25 * CHAR_H) return B.x >= g.x ? 1 : -1; }
+  for (const l of drukLijsten()) for (const o of l)
+    if (o && o.x != null && !o.vrede && !(o.goed && !o.onthuld) && Math.abs(B.x - o.x) < D.vijand * A && drukLeeft(o)) return B.x >= o.x ? 1 : -1;
+  for (const o of [level.baviaan, brutus, murg]) if (o && o.x != null && Math.abs(B.x - o.x) < D.vijand * A && drukLeeft(o)) return B.x >= o.x ? 1 : -1;
+  return 0;
+}
+// een ronde begint of eindigt: nieuwe plekken trekken
+function koePlan(S){
+  const alle = KOE.plek[level.koereiger], uit = [];
+  if (koeZak('ronde', KOE.rondes) === 'leeg') return uit;
+  const keer = { ...alle.filter(P => !P.wc).map(() => 1) }, los = alle.filter(P => !P.wc);
+  for (let n = 0; n < 4 && uit.length < 2; n++){       // vier keer trekken voor hooguit twee vogels, ver genoeg uit elkaar en niet waar er net een zat
+    const P = los[+koeZak(level.koereiger, keer)];
+    if (!(S.net || []).includes(P) && uit.every(Q => Math.abs(koeMid(Q) - koeMid(P)) > KOE.uitElkaar + 600)) uit.push(P);
+  }
+  S.net = uit;
+  return uit;
+}
+const koeMid = P => P.loop ? (P.loop[0] + P.loop[1]) / 2 : P.x;
+function koeStap(world, scale, dt){
+  if (!koeS || koeS.lv !== level) koeS = { lv: level, vogels: [], plan: [], ronde: null, wc: false, blad: [], veer: null, over: null, overT: 12, vijandT: 0, vredeT: 0, vrede: true, begin: true, anders: {}, grond: true, klap: false };
+  const S = koeS, A = CHAR_H * scale, half = W / 2 / Math.max(0.3, viewZoom()) + 0.6 * A, inBeeld = x => Math.abs(x - world) < half;
+  S.klap = atkFrame >= 0 || swFrame >= 0 || !!thr || !!vsKlap || (onGround && !S.grond); S.grond = onGround;
+  S.vijandT -= dt; S.kijk = S.vijandT <= 0; if (S.kijk) S.vijandT = KOE.schrik.elk;   // tien keer per seconde om zich heen
+  if (S.kijk && pvp && pvp.anders) for (const p in pvp.anders){
+    const g = pvpAnderNu(p); if (!g || g.x == null || g.d){ delete S.anders[p]; continue; }
+    const o = S.anders[p] || (S.anders[p] = { x: g.x, h: 0, t: 0, ren: false }), nu = performance.now() / 1000;
+    if (o.t) o.ren = Math.abs(g.x - o.x) / Math.max(0.02, nu - o.t) > 420;
+    o.x = g.x; o.h = g.h || 0; o.t = nu;
+  }
+  if (!sandbox){
+    if (koeNacht()){ S.vogels.length = 0; S.plan.length = 0; S.ronde = null; return S; }
+    S.vredeT -= dt; if (S.vredeT <= 0){ S.vredeT = 0.25; S.vrede = !koeGevecht(); }
+    const C = pvp && pvp.coop, ronde = C ? C.ronde : 0, wc = !!wcNu();
+    if (S.vrede && S.ronde !== ronde){ S.ronde = ronde; S.plan = koePlan(S); }
+    if (wc !== S.wc){                                   // de Water Court gaat open: daar hooguit een
+      S.wc = wc; S.plan = S.plan.filter(P => !P.wc);
+      if (wc && koeZak('hof', KOE.rondes) !== 'leeg'){ const L = KOE.plek[level.koereiger].filter(P => P.wc); if (L.length) S.plan.push(L[+koeZak(level.koereiger + 'hof', { ...L.map(() => 1) })]); }
+    }
+    for (let i = S.vogels.length - 1; i >= 0; i--){ const B = S.vogels[i]; if (B.fase === 'rust' && !S.plan.includes(B.P) && !inBeeld(B.x)) S.vogels.splice(i, 1); }
+    if (S.vrede && koeMeta) for (const P of S.plan){
+      if (S.vogels.some(B => B.P === P)) continue;
+      const m = koeMid(P);
+      if (!S.begin && Math.abs(m - world) < half + (P.loop ? (P.loop[1] - P.loop[0]) / 2 : 2 * A)) continue;   // nooit terwijl je kijkt
+      if (S.vogels.some(B => Math.abs(B.x - m) < Math.max(KOE.uitElkaar, 2 * half))) continue;
+      S.vogels.push(koeNieuw(P, scale));
+    }
+    if (koeMeta) S.begin = false;
+  } else if (koeSb && koeMeta && !S.vogels.length){ koeSbT -= dt; if (koeSbT <= 0) koeSbZet(S, scale); }
+  if (!koeMeta) return S;
+  const u = koeU(scale);
+  for (let n = S.vogels.length - 1; n >= 0; n--){
+    const B = S.vogels[n], P = B.P;
+    if (B.fase !== 'vlucht'){
+      if (P.loop) B.y = terrainH(B.x) * scale + 0.059 * A;   // iets achter de voetlijn van Amir
+      else { const a = koeAnker(P, scale); B.x = a.x; B.y = a.y; }
+    }
+    const zicht = inBeeld(B.x); let M = koeMeta.sets[B.set];
+    if (B.fase === 'rust'){
+      const weg = koeGevaar(B, S, A, scale);
+      if (weg){
+        if (!zicht){ koeWeg(S, n); continue; }          // buiten beeld: gewoon weg
+        koeSchrik(B, weg, scale);
+      } else if (zicht){
+        B.tik += dt * M.fps;
+        while (B.tik >= M.tel[B.i]){
+          B.tik -= M.tel[B.i++];
+          if (B.set === 'eten' && B.keer > 1 && B.i > M.lus[1]){ B.i = M.lus[0]; B.keer--; B.x += M.stap * u * (B.rechts ? -1 : 1); }
+          if (B.i >= M.n){
+            if (B.set === 'eten') B.x += M.stap * u * (B.rechts ? -1 : 1);
+            koeKies(B);
+            if (P.loop){ const r = -M_stapMax(u) * B.keer;   // past het niet meer op zijn stuk, dan draait hij om
+              if (B.rechts ? B.x + r > P.loop[1] : B.x - r < P.loop[0]) B.rechts = !B.rechts; }
+            M = koeMeta.sets[B.set];
+          }
+        }
+      }
+    }
+    if (B.fase === 'schrik'){
+      B.tik += dt * 50; let t = B.tik;
+      if (B.voor != null){ const E = KOE.uitEten; if (t < E.length){ B.set = 'eten'; B.i = E[Math.floor(t)]; t = -1; } else { t -= E.length; B.set = 'schrik'; B.rechts = B.rechtsNa; } }
+      if (t >= 0){
+        const T = koeMeta.sets.schrik; let i = 0; while (i < T.n && t >= T.tel[i]) t -= T.tel[i++];
+        const v = B.gedaan; B.gedaan = i;
+        if (v < 0) koeKlink('roep', KOE.geluid.roep, B.x);
+        if (v < KOE.afzet && i >= KOE.afzet){
+          koeKlink('opvliegen_' + koeVlieg, KOE.geluid.vlieg, B.x);
+          if (B.soort === 'boom'){ koeKlink('takritsel', KOE.geluid.tak, B.x); if (!CB_AAN){ S.veer = { t: 0, prop: P.prop, x: B.x }; koeBladeren(S, B, A); } }
+        }
+        if (i >= T.n){
+          B.y -= koeVeerNu(S, B, A);
+          const V = koeMeta.sets.vlucht, r = B.rechts ? -1 : 1;
+          B.fase = 'vlucht'; B.set = 'vlucht'; B.i = 0; B.tik = 0; B.t = 0; B.y0 = B.y; B.x += V.los[0] * u * r; B.y -= V.los[1] * u;
+        } else B.i = i;
+      }
+    } else if (B.fase === 'vlucht'){
+      const V = KOE.vlucht, F = koeMeta.sets.vlucht; B.t += dt;
+      B.x += (V.vx + V.ax * B.t) * A * dt * (B.rechts ? 1 : -1); B.y += (V.vh + V.ah * B.t) * A * dt;
+      B.i = koeSlag(B.t * 50 / F.som);
+      if (B.t > 4 || !inBeeld(B.x) && B.t > 0.3 || B.y > H / viewZoom() + 2 * A + ph * scale){ koeWeg(S, n); continue; }
+    }
+  }
+  if (S.veer && (S.veer.t += dt) > KOE.veer.duur) S.veer = null;
+  for (let i = S.blad.length - 1; i >= 0; i--){
+    const b = S.blad[i]; b.t += dt; if (b.t >= KOE.blad.leven){ S.blad.splice(i, 1); continue; }
+    b.vh += (-0.5 - b.vh) * Math.min(1, dt * 2.6); b.vx += (Math.sin(b.t * 3.1 + b.f) * 0.32 - b.vx) * Math.min(1, dt * 2.2);
+    b.x += b.vx * A * dt; b.y += b.vh * A * dt; b.rot += b.vr * dt;
+  }
+  return S;
+}
+const M_stapMax = u => koeMeta.sets.eten.stap * u;
+function koeWeg(S, n){ const B = S.vogels[n]; S.vogels.splice(n, 1); const i = S.plan.indexOf(B.P); if (i >= 0) S.plan.splice(i, 1); koeSbT = 3; }
+// welk beeld van de vleugelslag, op zoveel slagen
+function koeSlag(slagen){ const V = koeMeta.sets.vlucht; let k = (slagen % 1) * V.som, i = 0; while (i < V.n - 1 && k >= V.tel[i]) k -= V.tel[i++]; return i; }
+function koeBladeren(S, B, A){
+  for (let i = 0; i < KOE.blad.n && S.blad.length < KOE.blad.max; i++)
+    S.blad.push({ x: B.x + (Math.random() - 0.5) * 0.7 * A, y: B.y + (Math.random() * 0.12 - 0.08) * A, vx: (Math.random() - 0.5) * 1.6, vh: 0.7 + Math.random() * 0.9, rot: Math.random() * 6.3, vr: (Math.random() - 0.5) * 7, k: i % 3, f: Math.random() * 6.3, t: Math.random() * 0.15 });
+}
+// hoe diep de tak nu ingezakt is (px, omlaag), onder de vogel
+function koeVeerPx(S, A){
+  const v = S.veer; if (!v) return 0;
+  const q = KOE.veer, w = 6.2832 * q.hz, y = Math.sin(w * v.t) * Math.exp(-q.demp * w * v.t) * 1.24;   // 1,24: de eerste uitslag is precies diep
+  return y * q.diep * A * (y < 0 ? q.terug : 1);
+}
+function koeVeerNu(S, B, A){ return S.veer && B.soort === 'boom' && B.P.prop === S.veer.prop ? koeVeerPx(S, A) : 0; }
+// in de props-lus: onthoud waar de boom van een vogel staat, en teken hem in stroken zolang hij veert. true: zelf getekend.
+// In de transform van de prop (links boven, gespiegeld als p.flip); de kruin zakt rond de vogel, de stam blijft staan
+function koeBoomTeken(p, im, pw, ph2, cx, px, A){
+  const S = koeS; if (!S || !S.vogels.length && !S.veer) return false;
+  for (const B of S.vogels) if (B.P.prop === p) p.koeX = px + pw / 2 - cx + world;
+  const v = S.veer; if (!v || v.prop !== p) return false;
+  const q = KOE.veer, D = koeVeerPx(S, A); if (Math.abs(D) < 0.2) return false;
+  const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height, bx0 = cx + v.x - world - px, bx = p.flip ? pw - bx0 : bx0, br = q.breed * A, n = q.stroken, knie = q.kruin;
+  for (let i = 0; i < n; i++){
+    const x = pw * i / n, d = (x + pw / n / 2 - bx) / br, dy = D * Math.exp(-d * d), b = Math.min(pw - x, pw / n + 0.5);
+    ctx.drawImage(im, x / pw * iw, 0, b / pw * iw, knie * ih, x, dy, b, knie * ph2 - dy + 0.4);
+  }
+  ctx.drawImage(im, 0, knie * ih, iw, (1 - knie) * ih, 0, knie * ph2, pw, (1 - knie) * ph2);
+  return true;
+}
+function koeBeeld(set, i, x, y, s, rechts, dc = ctx){
+  const im = koeImgs && koeImgs[set], M = koeMeta.sets[set]; if (!im || !imgReady(im)) return;
+  const fx = im.naturalWidth / (M.kol * M.w), fy = im.naturalHeight / (M.rij * M.h);   // de kleine vellen zijn de helft
+  dc.save(); dc.translate(x, y); if (rechts) dc.scale(-1, 1);
+  dc.drawImage(im, i % M.kol * M.w * fx, Math.floor(i / M.kol) * M.h * fy, M.w * fx, M.h * fy, -M.px * s, -M.py * s, M.w * s, M.h * s);
+  dc.restore();
+}
+function koeSchaduw(x, y, A, alfa){
+  if (!koeSchImg){
+    koeSchImg = document.createElement('canvas'); koeSchImg.width = 64; koeSchImg.height = 16;
+    const g = koeSchImg.getContext('2d'); g.scale(1, 0.25); const r = g.createRadialGradient(32, 32, 4, 32, 32, 32);
+    r.addColorStop(0, 'rgba(30,18,10,0.5)'); r.addColorStop(0.55, 'rgba(30,18,10,0.3)'); r.addColorStop(1, 'rgba(30,18,10,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+  }
+  const b = 0.34 * A; ctx.save(); ctx.globalAlpha *= alfa; ctx.drawImage(koeSchImg, x - b / 2, y - b / 8, b, b / 4); ctx.restore();
+}
+function koeTeken(cx, world, scale, groundY, dtSpel){
+  if (!koeAan()){ if (koeS && (koeS.lv !== level || sandbox)) koeS = null; return; }
+  koeLaad();
+  const ac = geluidAc(); if (ac && ac.state === 'running') koeGeluidLaad(ac);
+  const S = koeStap(world, scale, Math.min(0.05, Math.max(0, dtSpel || 0)));
+  if (!koeMeta || (!S.vogels.length && !S.blad.length)) return;
+  const A = CHAR_H * scale, u = koeU(scale), half = W / 2 / Math.max(0.3, viewZoom()) + A;
+  for (const B of S.vogels){
+    if (Math.abs(B.x - world) > half) continue;
+    const x = cx + B.x - world, zak = B.fase === 'vlucht' ? 0 : koeVeerNu(S, B, A), y = groundY - B.y + zak + (B.fase === 'vlucht' ? 0 : B.soort === 'boom' ? 0.03 * A : B.soort === 'zit' ? 0.01 * A : 0);
+    if (B.soort === 'grond'){ const a = B.fase === 'vlucht' ? 1 - B.t / 0.35 : 1; if (a > 0) koeSchaduw(B.fase === 'vlucht' ? x + (B.rechts ? -0.4 : 0.4) * A : x, B.fase === 'vlucht' ? groundY - B.y0 : y, A, a); }
+    koeBeeld(B.set, B.i, x + (B.fase === 'schrik' && B.set === 'eten' ? B.voor : 0), y, u, B.rechts);
+    if (B.soort === 'boom' && B.fase !== 'vlucht' && !(B.fase === 'schrik' && B.i > 11)) koeLoof(B, x, y, cx, A, scale, groundY);
+  }
+  if (S.blad.length && koeBladImg && imgReady(koeBladImg)) for (const b of S.blad){
+    ctx.save(); ctx.translate(cx + b.x - world, groundY - b.y); ctx.rotate(b.rot); ctx.scale(1, 0.35 + 0.65 * Math.abs(Math.cos(b.t * 4 + b.f)));
+    ctx.globalAlpha *= Math.min(1, (KOE.blad.leven - b.t) / 0.5); ctx.drawImage(koeBladImg, b.k * 24, 0, 24, 14, -12 * u, -7 * u, 24 * u, 14 * u); ctx.restore();
+  }
+}
+// zijn tenen half achter het loof: een klein stukje van de boom nog een keer over zijn voeten, met een rand als bladpunten
+function koeLoof(B, x, y, cx, A, scale, groundY){
+  const p = B.P.prop, im = p && propImg[p.kind], def = p && PROPS[p.kind]; if (!im || !imgReady(im) || p.koeX == null) return;
+  const h = A * def.h * p.scale, w = im.naturalWidth * h / im.naturalHeight, kx = cx + p.koeX - world - w / 2, ky = koeBoomY(p, h, scale, groundY), r = 0.11 * A;
+  ctx.save(); ctx.beginPath(); ctx.moveTo(x - r, y + 0.05 * A);
+  for (let i = 0; i <= 8; i++) ctx.lineTo(x - r + i * r / 4, y - (i % 2 ? 0.03 : 0.004) * A);
+  ctx.lineTo(x + r, y + 0.05 * A); ctx.closePath(); ctx.clip();
+  const f = im.naturalWidth / w, sx = p.flip ? kx + w - (x + r) : x - r - kx, sy = y - 0.04 * A - ky;   // alleen het stukje dat nodig is
+  ctx.translate(x, 0); if (p.flip) ctx.scale(-1, 1);
+  ctx.drawImage(im, sx * f, (sy - (koeS.veer ? koeVeerNu(koeS, B, A) : 0)) * f, 2 * r * f, 0.1 * A * f, -r, y - 0.04 * A, 2 * r, 0.1 * A);
+  ctx.restore();
+}
+// de bovenkant van de boom op het scherm, zoals de props-lus hem zet
+function koeBoomY(p, h, scale, groundY){ return groundY - h + (PROPS[p.kind].sink || 0.02) * h - terrainH(p.x) * scale - (groundY - edgeCrust(groundY)) * PROP_ACHTER; }
+// ---- de overvlieger: een koereiger op middenafstand ----
+// Af en toe trekt er een stil langs de lucht, achter de huizen en de grond (in scene, na sceneAchter): groter dan de witte
+// reigers in de verte, kleiner dan een zittende. Niet tijdens een gevecht en niet 's nachts. Mag naast een zittende vogel.
+let koeOverKlok = 0, koeOverDoek = null;
+// de negen beelden een keer fijn verkleind naast elkaar, zodat dat niet elk beeld opnieuw hoeft
+function koeOverBak(im, M, s){
+  const q = s * Math.min(2, Math.hypot(ctx.getTransform().a, ctx.getTransform().b) || 1), bw = Math.ceil(M.w * q), bh = Math.ceil(M.h * q);
+  if (koeOverDoek && koeOverDoek.bw === bw && koeOverDoek.im === im) return koeOverDoek;
+  const c = koeOverDoek = document.createElement('canvas'), g = c.getContext('2d'), f = im.naturalWidth / (M.kol * M.w), fy = im.naturalHeight / (M.rij * M.h);
+  c.width = bw * M.n; c.height = bh; c.bw = bw; c.im = im; g.imageSmoothingQuality = 'high';
+  for (let i = 0; i < M.n; i++) g.drawImage(im, i % M.kol * M.w * f, Math.floor(i / M.kol) * M.h * fy, M.w * f, M.h * fy, i * bw, 0, bw, bh);
+  return c;
+}
+function koeOverTeken(){
+  const nu = performance.now() / 1000, dt = paused ? 0 : Math.min(0.05, Math.max(0, nu - koeOverKlok)); koeOverKlok = nu;
+  const S = koeS; if (!S || S.lv !== level || !koeMeta || !koeAan()) return;
+  const O = KOE.over, k = H / 1080; let q = S.over;
+  if (!q){
+    S.overT -= dt; if (S.overT > 0) return;
+    if (!sandbox && (!S.vrede || koeNacht())) return;
+    S.overT = vlmTus(O.wacht);
+    const dir = koeZak('over', { l: 1, r: 1 }) === 'r' ? 1 : -1;
+    q = S.over = { t: 0, dir, x: dir > 0 ? -90 * k : W + 90 * k, y: vlmTus(O.hoog), st: vlmTus(O.stijg), w0: world };
+  }
+  if (binnenNu() || koeNacht() && !sandbox){ S.over = null; return; }
+  q.t += dt;
+  const x = q.x + q.dir * O.v * k * q.t - (world - q.w0) * O.par;
+  if (q.dir > 0 ? x > W + 120 * k : x < -120 * k || q.t > 40){ S.over = null; return; }
+  const M = koeMeta.sets.vlucht, im = koeImgs && koeImgs.vlucht; if (!im || !imgReady(im)) return;
+  const y = (q.y + q.st * q.t + Math.sin(q.t * 1.5) * 7 + Math.sin(q.t * O.slag * 6.283) * 1.6) * k, s = O.schaal * k, i = koeSlag(q.t * O.slag), bak = koeOverBak(im, M, s);
+  ctx.save(); ctx.translate(x, y); if (q.dir > 0) ctx.scale(-1, 1); ctx.rotate(-O.hoek * Math.PI / 180 + Math.cos(q.t * 1.5) * 0.04);
+  ctx.globalAlpha *= 0.95;
+  ctx.drawImage(bak, i * bak.bw, 0, bak.bw, bak.height, -(M.px + 85) * s, -(M.py + 40) * s, M.w * s, M.h * s);
+  ctx.restore();
+}
+// de sandbox: een vogel op een boom, een dak of de grond naast Amir
+const KOE_SB = ['off', 'tree', 'roof', 'ground'];
+function koeSbZet(S, scale){
+  let x = Math.round(world + 430); if (x > cliffAt().wall - 350) x = Math.round(Math.max(endWall() + 500, world - 430));   // liefst rechts, links staat het paneel
+  level.props = level.props.filter(q => !q.koeSb);
+  let P = { loop: [x - 250, x + 250] };
+  if (koeSb < 3){
+    const Q = koeSb === 1 ? KOE.plek.ishmul[0] : KOE.plek.raid[3];
+    propLaad(Q.k); level.props.push({ x, kind: Q.k, scale: koeSb === 1 ? 1.1 : 1, flip: koeSb === 1, far: false, y: 0, koeSb: true });
+    P = Object.assign({}, Q, { x });
+  }
+  S.vogels.push(koeNieuw(P, scale));
+}
 // ---- de vleermuizen van Ishmul: bij nacht en Clear night in plaats van de witte reigers (VLM) ----
 // Reigers slapen 's nachts. Dan schiet er af en toe een vleermuis grillig zigzaggend vlak boven Amir over de straat, op
 // speelgrootte (VLM.dicht), en fladderen er een paar kleintjes ver weg door de lucht (VLM.ver, in plaats van stadReigers).
@@ -69283,6 +69662,7 @@ function warmBouw(){
     if (Array.isArray(d)){ for (const x of d) warmDing(x); return; }
     if (typeof d === 'object') for (const k in d){ const v = d[k]; if (v instanceof HTMLImageElement || Array.isArray(v) || (v && typeof v === 'object')) warmDing(v); }
   };
+  if (level.koereiger) warmDing(koeImgs);                  // de koereiger (KOE)
   if (level.verfhof) warmDing(vhImgs);                      // de Verfhof: niet beginnen zonder zijn platen (VERFHOF)
   // de voorgrond: elk soort begroeiing in beide lagen, op de schaduwkleur van dit level. vgImg nu
   // vast aanroepen laat een winterversie alvast laden; de taak leest hem bij het bakken opnieuw.
@@ -89946,6 +90326,7 @@ function verteTeken(V){
 function scene(groundY){
   tintStap();                                       // de stad in de kleur van het level (zie "de tint van een level")
   sceneAchter(groundY);                             // de lucht, de bergen en het verre decor
+  koeOverTeken();                                   // een koereiger die overvliegt (KOE.over)
   sceneGrond(groundY);                              // de grond, de gaten en de ravijnen (ook los, voor het nep-terrein van een masker)
 }
 // ---- de tussenlaag: losse bomen, rotsen en hutjes tussen de achtergrond en de grond ----
@@ -91898,7 +92279,7 @@ function loop(now){
           } else ctx.translate(px2, py2);
           if (p.flip){ ctx.translate(pw2, 0); ctx.scale(-1, 1); }
           if (!p.far && voetDecorProp(p.kind)) voetSchTeken(src2, 0, 0, pw2, ph2, false);   // contactschaduw (VOETSCH)
-          ctx.drawImage(src2, 0, 0, pw2, ph2);
+          if (p.far || !koeBoomTeken(p, src2, pw2, ph2, cx, px2, CHAR_H * scale)) ctx.drawImage(src2, 0, 0, pw2, ph2);   // KOE: de tak veert na
           if (!p.far) gootTeken(p, src2, pw2, ph2);     // het stromende gootje van de tuin (GOOT)
           hangersTeken(p, def.src, pw2, ph2, ph2 / (def.h * p.scale));   // de hangers aan een savannegebouw (HANGER)
           if (!p.far) dorpRaamTeken(p, pw2, ph2);      // dorpslicht: brandende ramen (DORP)
@@ -91920,6 +92301,7 @@ function loop(now){
     kooiLosTeken(groundY, scale, cx);              // de losgelaten hete kooi (KOOI_HEET)
     kooiWrakTeken(groundY, scale, cx);             // het wrak van een kapotte kooi: achter de personages (KOOI_BANG)
     straalTeken(groundY, scale, cx);                  // de zonnestralen (STRAAL)
+    koeTeken(cx, world, scale, groundY, dt);       // de koereiger: achter de personages (KOE)
     javDraw(groundY, scale, cx, 'bos');            // een speer in het struweel: het loof dekt hem af
     drawThickets(groundY, scale, cx);              // struwelen: achter Amir, voor de grond
 
@@ -95610,6 +95992,7 @@ function readLevel(txt){
                      s: Number(q.s) || 1, ...(q.zak != null ? { zak: Number(q.zak) } : {}) })) : undefined,
            banSheet: !!o.banSheet,                      // de gewone bandiet uit sprite sheets (BAN_SHEET, Test 107)
            dorpLicht: !!o.dorpLicht,                    // brandende ramen, lichtplassen en slagschaduwen in het dorp (DORP)
+           koereiger: KOE.plek[o.koereiger] ? o.koereiger : undefined,   // de witte vogel: welke plekken (KOE)
            raidVolk: !!o.raidVolk,                      // de dorpeling met de zak van The Raid (DRP)
            // de stadswacht (WACHT): x, houding, f, y, praat, en rol (wc of poort: de wachten van Ishmul met een eigen E)
            stadswachten: Array.isArray(o.stadswachten) ? o.stadswachten.map(q => ({ x: Number(q.x), ...vhVeld(q), houding: String(q.houding || 'wacht'), f: !!q.f,
@@ -96068,6 +96451,7 @@ function laadLevel(lv){
   raidLaadLevel(lv);                               // de stukken van The Raid (level.raid)
   drpLaadLevel(lv);                                // de dorpeling met de zak van The Raid (level.raidVolk)
   wdLaadLevel(lv);                                 // en de waterdraagster (WD)
+  koeLaadLevel(lv);                                // de koereiger (level.koereiger, KOE)
   kindLaadLevel(lv);                               // het kind met de vlinder (level.kind, KIND)
   andreLaadLevel(lv);                              // Andre spelen: de json; de frames pas als je hem kiest (level.andre, ANDRE)
   mtLaadLevel(lv);                                 // Martine, de gifvrouw (level.martine, MT; alleen de designer)
@@ -96167,6 +96551,7 @@ function laadVrij(){
   for (const k in jasBank) if (!nodig('jas:' + k)) delete jasBank[k];   // Jasusi: per set
   bruVrij(nodig('bru'));
   if (!nodig('andre')) andreVrij();               // Andre spelen (ANDRE): de frames weg buiten Stad 19
+  if (!nodig('koe')) koeVrij();                    // de koereiger (KOE)
   if (!nodig('mt')) mtVrij();                      // Martine: haar bitmaps en alles wat voor de kelder gebakken is (MT)
   murVrij(nodig('mur'));                           // Murghtaan: frames weg als hij niet meer nodig is                           // Brutus: frames en geluid weg als hij niet meer nodig is
   if (exeData && !nodig('exe')){ delete schbBank.executie; exeData = null; exeBezig = false; }
@@ -106004,6 +106389,13 @@ document.querySelectorAll('#sandbox [data-mt]').forEach(b => b.onclick = () => {
   if (!mtSb) document.getElementById('sbmt').click();
   mtKeten(b.dataset.mt); cv.focus();
 });
+document.getElementById('sbkoe').onclick = e => {
+  koeSb = (koeSb + 1) % KOE_SB.length; koeSbT = 0; koeS = null; level.props = level.props.filter(q => !q.koeSb); if (koeSb) koeLaad();
+  e.currentTarget.textContent = 'Egret: ' + KOE_SB[koeSb]; e.currentTarget.classList.toggle('on', koeSb > 0); cv.focus();
+};
+document.getElementById('sbkoeschrik').onclick = () => { if (!koeSb) document.getElementById('sbkoe').click(); else if (koeS && koeMeta) for (const B of koeS.vogels) koeSchrik(B, B.x >= world ? 1 : -1, nowScale()); cv.focus(); };
+document.getElementById('sbkoevlieg').onclick = e => { koeVlieg = koeVlieg === 'licht' ? 'zwaar' : 'licht'; e.currentTarget.textContent = 'Take-off: ' + (koeVlieg === 'licht' ? 'light' : 'heavy'); cv.focus(); };
+document.getElementById('sbkoeover').onclick = () => { if (!koeSb) document.getElementById('sbkoe').click(); if (koeS){ koeS.over = null; koeS.overT = 0; } cv.focus(); };
 document.getElementById('sbvlm').onclick = e => {
   vlmSb = (vlmSb + 1) % 3; vlmWacht = 0.4; vlmDicht = null; if (vlmSb) vlmLaad();
   e.currentTarget.textContent = 'Bat: ' + ['off', 'bag', 'fly away'][vlmSb];
@@ -110919,6 +111311,7 @@ const WC = { dorpX: 270, poortX: 6740, grens: 340, terugX: 140, rechts: 6960, zi
 const MP_ISHMUL_LEVEL = (() => {
   const lv = {
     name: 'Co-op: Ishmul',
+    koereiger: 'ishmul',              // de witte vogel (KOE)
     savGrond: true,                   // de savannestrook links is van klei, ook in The Caravan en The Heist (SG)
     klif: 'rustig',                   // proef: de rustig geschilderde rotswand (CLIFF_RUSTIG)
     tint: 'wit',                      // wit zand (zie "de tint van een level"); overdag of Clear night (versies in MPC_KAARTEN)
@@ -111436,6 +111829,7 @@ const RM = {
 const MP_RAID_LEVEL = (() => {
   const lv = {
     name: 'Co-op: The Raid on Ndarakwe',
+    koereiger: 'raid',                // de witte vogel (KOE)
     lagen: 'avond',
     klif: 'rustig',
     savGrond: true,

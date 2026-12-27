@@ -163,6 +163,12 @@ meet de versies om en om, want een enkele ronde is vooral ruis.
 sandbox. De kooi breekt pas bij de derde, de stokken tellen niet, en zijn open moment duurt zo'n 1,42 s (`KOOI_DEUK`).
 Daarna de drukte (`KOOI_DRUKTE`): met drie bandieten om Amir wacht hij op afstand, met een over komt hij en slaat hij.
 
+## De koereiger: tools/koereiger_test.js
+
+`node tools/koereiger_test.js gedrag` (een halve minuut): waarvan hij schrikt, de kant waar hij heen vliegt, of zijn voeten blijven staan,
+de verdeling over 400 rondes en of er nooit twee in beeld zijn. `meet ishmul` of `meet raid` (met `cb` voor het Chromebook-profiel)
+geeft de tijd per beeld met en zonder vogel, `film boom map` of `film grond map` een reeks beelden van het opvliegen.
+
 ## De caracal: tools/caracal_test.js
 
 `node tools/caracal_test.js` (een paar minuten; `--deel paal|wacht|vecht|dak|zand|speel` voor een deel, `--uit map` voor de schermafdrukken):

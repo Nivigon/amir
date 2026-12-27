@@ -5,6 +5,9 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 26-12-2026 | De koereiger vliegt op met het lichte geluid, niet het zware | Advies van Claude, Tom volgt het: de snelle slagen passen bij een kleine vogel | notities/koereiger.md |
+| 26-12-2026 | De koereiger zit of loopt op 11 plekken in Ishmul (met de Water Court) en 9 in The Raid; nooit twee in beeld. Lopen mag, sprinten, slaan en vijanden jagen hem weg. Er vliegt er af en toe een over op middenafstand | Tom: anders wordt het te druk, en in een gevecht mag hij niet in de weg zitten. De plekken zijn het advies van Claude, Tom nam het over | notities/koereiger.md |
+| 26-12-2026 | De koereiger als sfeerdier; de plekken waar hij zit of loopt wijst Tom zelf aan op schermbeelden van het level, voor er gebouwd wordt. Bij de afzet veert de tak mee en vallen er blaadjes, zonder nieuwe beelden voor de boom | Het spel levendiger maken; de vogel hoort op plekken die kloppen, en de wind in de planten gaf eerder lag | notities/koereiger.md |
 | 26-12-2026 | Het decor van Ishmul (en wat Kofara, Sandville, The Heist en The Caravan ervan gebruiken) gaat als webp het spel in, kwaliteit 92, de doorzichtigheid verliesvrij; de png's blijven als bron | Tom: Ishmul moet sneller laden; een geverfde plaat wordt een vijfde zo groot en pakt maar een keer per level uit | notities/assets.md, `tools/decor_webp.py` |
 | 26-12-2026 | De figuren blijven png, ook in Ishmul | Tom: als webp worden ze maar 40 procent kleiner, en uitpakken duurt 3 tot 4 keer zo lang, met kans op haperen. Om dezelfde reden blijven de losse frames van vuur, deuren en ander bewegend decor png (keuze van Claude) | notities/assets.md |
 | 26-12-2026 | De stukken van een level worden niet samengebakken tot een plaatje | Tom: alle stukken blijven los, zodat hij ze kan verplaatsen en elders gebruiken | notities/assets.md |
