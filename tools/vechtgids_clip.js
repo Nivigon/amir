@@ -12,7 +12,7 @@
 // tussenruimte zolang er nog niets geraakt is), bout (het tweede moment als de pijl zo dichtbij is), sterk, vaart, nu (de upgrades van Torch),
 // open (hij kan geraakt worden) en vang (het tweede moment als hij een klap blokt).
 // Voor Sticks: koop (wat er in de winkel gekocht is, zoals { wijd: 1 }; niets is de gratis kit van Survival), kwets (Amir is echt te raken: nodig voor
-// een blok, en levens in de log), h en y (een lagere uitsnede), en dan: een rij momenten na elkaar, elk { als, ev, s, eind }. Met erbij komen er op dat moment vijanden bij (erbijHp: al gewond). als is een regel code die
+// een blok, en levens in de log), h en y (een lagere uitsnede), en dan: een rij momenten na elkaar, elk { als, ev, s, eind }. Met erbij komen er op dat moment vijanden bij (erbijHp: al gewond, erbijRen: meteen rennend). hpNu: levens bij het begin, geenRug: geen speer op de rug. als is een regel code die
 // in het spel waar moet worden (L zijn de vijanden, ver(o) de afstand in Amir), dan pas begint het volgende moment. De log meldt elke treffer, blok en stun met een !.
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..'), T = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.json': 'application/json', '.mp3': 'audio/mpeg', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.css': 'text/css', '.woff2': 'font/woff2' };
@@ -21,7 +21,10 @@ const START = {
   torch: ()=>{VUUR_13.props=[];VUUR_13.tips=[];beeldModus='scherp';showMenu('menuLab');document.getElementById('btnVuur').click();document.getElementById('cardsVuur').children[12].click();document.getElementById('btnplayVuur').click();},
   // dezelfde plek zonder het vuur, met de kit van Survival: de winkel (mpKoop) is leeg, dus de Ground slam raakt er twee, en geen stokexecutie (die zit niet in Co-op)
   sticks: ()=>{VUUR_13.props=[];VUUR_13.tips=[];delete VUUR_13.vuur;VUUR_13.grondklap=true;VUUR_13.gkCoop=true;VUUR_13.spawns.push({x:-1250,k:'hyenas',n:1});window.KOOP={};window.mpKoop=()=>window.KOOP;EXE.stok.aan=false;beeldModus='scherp';showMenu('menuLab');document.getElementById('btnVuur').click();document.getElementById('cardsVuur').children[12].click();document.getElementById('btnplayVuur').click();},
-  spear: () => { const lv = { ...VUUR_13, vuur: undefined, stokken: false, geenSpeer: false, speerInHand: true, rugMax: 1, props: [], tips: [] }; showMenu('menuLab'); setLevel(0, [lv]); beginPlay('normal'); },
+  spear: () => { const lv = { ...VUUR_13, vuur: undefined, stokken: false, geenSpeer: false, speerInHand: true, rugMax: 1, stof: true, props: [], tips: [] };
+    window.KOOP = {}; fcModus = () => 'basis';   // Full Circle zoals hij in Survival gratis is
+    window.se = o => Math.abs(playerX() - o.x) / nowScale(); window.vrij = () => !shoveA && atkFrame < 0 && !thr && swFrame < 0 && swRecover <= 0 && !stofA && atkCooldown <= 0;
+    showMenu('menuLab'); setLevel(0, [lv]); beginPlay('normal'); },
 };
 const ST = { 0: ['+ArrowDown'], 4: ['+ArrowLeft'], 5: ['+f'], 8: ['-f', '-ArrowLeft', '-ArrowDown'] };   // de schouderstoot
 // Sticks: twee slagen, het blok als hij uithaalt, en de sprong met de Ground slam
@@ -30,6 +33,8 @@ const COUNTER = { 5: ['+f'], 8: ['-f', '-c'] }, SLAM = { 0: ['+ArrowUp'], 6: ['-
 const VIJF = [3.6, 3.95, 4.3, 4.65, 5.0], BAND = { h: 225, y: 368 };
 const RONDE = [{ als: 'nr>start+45&&(' + SLAAT + ')', ev: { 0: ['+c'] } }, { als: GEVANGEN, ev: COUNTER, s: [-1, 50], eind: 120 }];
 const SPRONG = "L[0].state==='strike'&&L[0].frame>=9";
+// Mkuki: een tik op F (steek, duw of Full Circle), de worp, en gebukt F kort (Low sweep) of lang (Blinding Sweep)
+const NAAR = { 0: ['+ArrowLeft'] }, DUW = { 0: ['-ArrowLeft', '+f'], 3: ['-f'] }, TIK = { 0: ['+f'], 3: ['-f'] }, WERP = { 0: ['+f'], 30: ['-f'] }, VEEG = { 0: ['+ArrowDown'], 10: ['+f'], 14: ['-f'], 50: ['-ArrowDown'] }, ZAND = { 0: ['+ArrowDown'], 8: ['+f'], 40: ['-f', '-ArrowDown'] };
 const CLIPS = { sticks: {
   // het kaartje in de lobby: het blok, de counter en een slag na
   kaart:{hp:3,open:1,x:250,L:[3.6],bij:1.5,eind:900,ev:{0:['+c']},vang:1,s2:[0,45],eind2:95,ev2:{4:['+f'],7:['-f'],8:['-c']}},
@@ -71,7 +76,17 @@ const CLIPS = { sticks: {
 },
 spear:{
   // een worp van ver, en de speer van zijn rug voor de volgende: alleen voor het kaartje in de lobby
-  throw:{hp:1,x:200,L:[4.8,5.7],bij:4.6,eind:400,s:[34,62],ev:{0:['+f'],30:['-f']},na:70,bij2:1.4,s2:[-4,40],eind2:75,ev2:{0:['+f'],3:['-f']}},
+  kaart:{hp:1,x:200,L:[4.8,5.7],bij:4.6,eind:400,s:[34,62],ev:{0:['+f'],30:['-f']},na:70,bij2:1.4,s2:[-4,40],eind2:75,ev2:{0:['+f'],3:['-f']}},
+  // de vijf van de kern (Survival: niets gekocht). se(o): de afstand in sprite-eenheden, vrij(): Amir kan weer iets
+  stab_shove:{kwets:1,geenRug:1,x:240,hpNu:[2],L:[3.6],bij:1.9,s:[0,30],ev:TIK,dan:[{als:'nr>start+28&&vrij()&&ver(L[0])<1.15',ev:NAAR},{als:'shoveDoel()',ev:DUW,s:[0,45]},{als:'nr>ft[1]+20&&vrij()',ev:TIK,s:[0,30],eind:115}]},
+  throw:{kwets:1,x:100,hpNu:[2],L:[5.6],bij:5,s:[34,62],ev:WERP,dan:[{als:'nr>start+60&&vrij()&&spear&&L[0].inv<=0.2',ev:TIK,s:[0,30]},{als:'L[0].hp<=0&&vrij()&&nr>ft[0]+70',ev:NAAR},{als:'losseSperen.some(l=>Math.abs(playerX()-l.x)<30)',ev:{0:['-ArrowLeft'],4:['+e'],8:['-e']},eind:70}]},
+  low_sweep:{kwets:1,geenRug:1,x:380,hpNu:[1,1],L:[3.4,-3.2],bij:1.35,s:[4,60],ev:VEEG,dan:[{als:'nr>start+150',ev:{},eind:1}]},
+  blinding_sweep:{kwets:1,x:240,geenRug:1,L:[3.6,4.0,4.4],bij:2.1,s:[20,75],ev:ZAND,dan:[{als:'nr>start+190',ev:{},eind:1}]},
+  full_circle:{kwets:1,x:240,geenRug:1,hpNu:[2],L:[3.6],bij:2.1,s:[20,60],ev:ZAND,dan:[{als:'L[0].verblind>0&&vrij()&&fcOpenDoel()&&ver(L[0])>0.75',ev:TIK,s:[0,50],eind:140}]},
+  // de hele kern: steek, duw, steek; een worp; zand op drie tegelijk; Full Circle op de eerste en de lage zwaai op de andere twee (blind, dus dubbel)
+  kit:{kwets:1,x:20,y:158,b:1000,h:562,hpNu:[2],L:[3.6],bij:1.9,s:[0,24],ev:TIK,dan:[{als:'nr>start+28&&vrij()&&ver(L[0])<1.15',ev:NAAR},{als:'shoveDoel()',ev:DUW,s:[0,40]},{als:'nr>ft[1]+20&&vrij()',ev:TIK},
+    {als:'L[0].hp<=0&&vrij()',erbij:[6.4],erbijRen:1,ev:{}},{als:'vrij()&&ver(L[1])<5.5',ev:WERP,s:[34,56]},{als:'L[1].hp<3',erbij:[5.3,5.55],erbijRen:1,erbijHp:2,ev:{34:['+ArrowDown']}},{als:'nr>ft[4]+50&&vrij()&&spear',ev:{0:['+f'],32:['-f','-ArrowDown']},s:[22,52]},
+    {als:'nr>ft[6]+50&&vrij()&&fcOpenDoel()&&ver(L[1])>0.5',ev:TIK,s:[0,45]},{als:'nr>ft[7]+30&&vrij()',ev:VEEG,s:[8,40],eind:150}]},
 } };
 // twee clips samen in een filmpje, met de naam erbij: naast elkaar (uitsnedes van 400 breed), of onder elkaar (vorm 'onder', uitsnedes van 225 hoog)
 const PAREN = {
@@ -99,8 +114,8 @@ function maak(n){                                     // van de losse beelden na
   ff([...bron(n), '-c:v', 'libx264', '-preset', 'fast', '-crf', '15', '-pix_fmt', 'yuv420p', path.join(uitmap, wapen + '_' + n + '.mp4')]);
   if (n === KAART[wapen]) ff([...bron(n), '-vf', 'scale=528:297:flags=lanczos,fps=24', '-crf', '38', ...VP9, path.join(D, 'card.webm')]);
 }
-const ALLEENKAART = ['kaart', 'throw'];                // geen eigen aanval in de gids, dus alleen het kaartje in de lobby
-const KAART = { torch: 'scorched', sticks: 'kaart', spear: 'throw' };   // welke clip het kaartje in de lobby is
+const ALLEENKAART = ['kaart'];                         // geen eigen aanval in de gids, dus alleen het kaartje in de lobby
+const KAART = { torch: 'scorched', sticks: 'kaart', spear: 'kaart' };   // welke clip het kaartje in de lobby is
 function maakPaar(naam, P){                         // de twee delen samen, met de namen erboven
   if (proef) return;
   const onder = P.vorm === 'onder', plek = onder ? 'x=24:y=20' : 'x=(w-tw)/2:y=30';
@@ -128,10 +143,10 @@ const srv=http.createServer((q,r)=>{const p=decodeURIComponent(q.url.split('?')[
  if(wapen==='sticks'){await page.evaluate(K=>{window.KOOP=K;for(const n in STOK.skins)if(K[n])stokSkinLaad(n);},C.koop||{});   // de stok uit de winkel eerst laden, in alle frames
   for(let i=0;i<400;i++){const ok=await page.evaluate(()=>{if(window.vastgezet)__stap(1000/60);const n=stokSkinNu();if(!n)return true;return ['staan','rennen','blok','stapslag','slag2','draaislag','draaiterug'].every(q=>stokBank[q].every((im,f)=>stokUitBank(q,f)!==im));});if(ok)break;if(i===399)console.log('LET OP: de winkelstok is niet binnen');await page.waitForTimeout(50);}}
  await page.evaluate(([C,dpr])=>{beeldModus='scherp';DPR_MAX=1;resize();for(const q of MPC_LIJSTEN)q.l().length=0;for(const s of level.spawns)s.used=true;
-  duoKeuze.vuurSterk=C.sterk?'aan':'uit';duoKeuze.vuurBeide='uit';duoKeuze.vuurBashVaart=C.vaart?'aan':'uit';vsReset();if(!level.stokken)mpcSperenTerug();facing=-1;world=-2300;for(let i=0;i<1;i++);
-  window.zetL=()=>{const A=islotA();window.L=C.L.map(v=>{sbSpawn(C.soort||'bandiet',-1,playerX()-v*A);const o=islotVijanden().at(-1)[1];o.x=playerX()-v*A;if(C.hp)o.hp=o.maxHp=C.hp;return o;});};
+  duoKeuze.vuurSterk=C.sterk?'aan':'uit';duoKeuze.vuurBeide='uit';duoKeuze.vuurBashVaart=C.vaart?'aan':'uit';vsReset();if(!level.stokken)mpcSperenTerug();if(C.geenRug)rugSperen.length=0;facing=-1;world=-2300;for(let i=0;i<1;i++);
+  window.zetL=()=>{const A=islotA();window.L=C.L.map(v=>{sbSpawn(C.soort||'bandiet',v<0?1:-1,playerX()-v*A);const o=islotVijanden().at(-1)[1];o.x=playerX()-v*A;if(C.hp)o.hp=o.maxHp=C.hp;return o;});(C.hpNu||[]).forEach((h,i)=>{L[i].hp=h;});};
   const k=document.createElement('canvas');k.width=(C.b||800)*dpr;k.height=(C.h||450)*dpr;window.fi=0;window.ft=[];window.ver=o=>Math.abs(playerX()-o.x)/islotA();window.vorig={};window.k=k;window.kc=k.getContext('2d');window.start=-1;window.nr=0;window.sp=1;window.st2=-1;window.vast_=0;rolKoel=0;if(!window.vastgezet){__vast();window.vastgezet=1;}for(let i=0;i<90;i++){invuln=invulnStil=99;__stap(1000/60);}if(!window.cu){window.cu=camUpdate;camUpdate=(dt,px)=>{const z=camZoomNu;cu(dt,px);if(window.vastZ)camZoomNu=vastZ;camVoor=-2300-px;};}window.vastZ=camZoomNu;for(let i=0;i<10;i++)__stap(1000/60);DPR_MAX=2;resize();__stap(1000/60);window.L=[];
-  if(C.koop||window.KOOP){let z=7;Math.random=()=>{z=(z*16807)%2147483647;return z/2147483647;};lives=5;stokBlok.koel=0;gkKoelT=0;swLading=1;}   // Sticks: steeds hetzelfde toeval, zodat een paar gelijk opgaat
+  if(C.koop||window.KOOP){let z=7;Math.random=()=>{z=(z*16807)%2147483647;return z/2147483647;};lives=5;stokBlok.koel=0;gkKoelT=0;swLading=1;stofKoel=0;shoveKoel=0;}   // Sticks: steeds hetzelfde toeval, zodat een paar gelijk opgaat
   if(!C.later)zetL();},[C,dpr]);
  const uit=path.join(uitmap,naam); fs.rmSync(uit,{recursive:true,force:true}); fs.mkdirSync(uit); let w=0; const log=[];
  for(let i=0;i<900;i++){
@@ -141,13 +156,13 @@ const srv=http.createServer((q,r)=>{const p=decodeURIComponent(q.url.split('?')[
    if(!C.later&&start<0&&nr>=5&&Math.abs(playerX()-L[0].x)<C.bij*islotA())start=nr;
    if(C.bout&&start>=0&&st2<0){if(nr>104&&!window.vast_){window.vast_=nr;window.dispatchEvent(new KeyboardEvent('keydown',{key:'f',bubbles:true}));}if(nr-window.vast_>44&&krbPijlen.some(p=>Math.abs(p.x-playerX())<C.bout*islotA()))st2=nr;}
    if(C.na&&st2<0&&start>=0&&nr>start+C.na&&!vsKlap&&!rol&&L.some(o=>o.hp>0&&Math.abs(playerX()-o.x)<C.bij2*islotA()))st2=nr;
-   if(C.dan&&start>=0&&fi<C.dan.length&&new Function('return '+C.dan[fi].als)()){ft[fi]=nr;for(const v of C.dan[fi].erbij||[]){sbSpawn(C.soort||'bandiet',-1,playerX()-v*islotA());const o=islotVijanden().at(-1)[1];o.x=playerX()-v*islotA();if(C.dan[fi].erbijHp)o.hp=C.dan[fi].erbijHp;L.push(o);}fi++;}
+   if(C.dan&&start>=0&&fi<C.dan.length&&new Function('return '+C.dan[fi].als)()){ft[fi]=nr;window.stapLog=(window.stapLog||'')+' stap '+fi;for(const v of C.dan[fi].erbij||[]){sbSpawn(C.soort||'bandiet',-1,playerX()-v*islotA());const o=islotVijanden().at(-1)[1];o.x=playerX()-v*islotA();if(C.dan[fi].erbijHp)o.hp=C.dan[fi].erbijHp;if(C.dan[fi].erbijRen)o.zicht=false;L.push(o);}fi++;}
    for(const [s0,E] of [[start,C.ev],[st2,C.ev2||{}],...(C.dan||[]).slice(0,fi).map((d,i)=>[ft[i],d.ev])])if(s0>=0)for(const kk in E)if(tik(s0,+kk))for(const e of E[kk]){const key=e.slice(1);window.dispatchEvent(new KeyboardEvent(e[0]==='+'?'keydown':'keyup',{key,bubbles:true}));}
    if(C.gat&&!(vsStoot&&vsStoot.raak)&&!L.some(o=>o.stokStun>0))L.forEach((o,i)=>{if(i)o.x=L[0].x-C.gat[i]*islotA();});if(C.nu&&start<0)vsVaartZet(5);
    nr=nw;if(C.vang&&start>=0&&st2<0&&stokBlok.gevangen)st2=nr;if(C.open)invuln=0;else if(!C.kwets)invuln=99;else if(i<2)invuln=0;invulnStil=99;__stap(sp*1000/60);
    {const t=start>=0?nr-start:-99;const u=st2>=0?nr-st2:-99;const traag=C.s&&t>=C.s[0]&&t<C.s[1]||C.s2&&u>=C.s2[0]&&u<C.s2[1]||(C.dan||[]).slice(0,fi).some((d,j)=>d.s&&(j===fi-1||d.s[1]<999)&&nr-ft[j]>=d.s[0]&&nr-ft[j]<d.s[1]);sp+=((traag?C.v||0.5:1)-sp)*0.15;}
-   let let_='';if(window.KOOP){const nu={vang:stokBlok.vang,levens:lives};L.forEach((o,j)=>{nu['hp'+j]=o.hp<=0?'dood':o.hp;if(o.schild!=null)nu['schild'+j]=o.schild;nu['stun'+j]=o.stokStun>0;});for(const q in nu){if(q in vorig&&vorig[q]!==nu[q])let_+=' '+q+' '+vorig[q]+'>'+nu[q]+(q.startsWith('hp')?' op '+ver(L[+q.slice(2)]).toFixed(2)+' ('+atkStok+')':'');}vorig=nu;if(let_)let_='! beeld '+i+' nr '+nr.toFixed(0)+let_;}
-   const s=let_?let_:i%15===0?[i,nr.toFixed(0),start.toFixed(0),st2.toFixed(0),vsVaart.toFixed(1),vsGloed.toFixed(1),rol?'rol':'',(playerX()/islotA()).toFixed(1),vsKlap?'KLAP':'',atkStok?atkStok+atkFrame:stokBlok.f>=0?'blok'+stokBlok.f:'','|',krbPijlen.map(p=>((playerX()-p.x)/islotA()).toFixed(1)).join(),...L.map(o=>((playerX()-o.x)/islotA()).toFixed(1)+'/'+(o.schild!=null?'S'+o.schild+'/':'')+o.hp+'/'+(o.state||'')+(o.stokStun>0?'s':'')+(vsKool.some(p=>vsPlasOp(p,o))?'V':''))].join(' '):null;
+   let let_='';if(window.KOOP){const nu={vang:stokBlok.vang,levens:lives};L.forEach((o,j)=>{nu['hp'+j]=o.hp<=0?'dood':o.hp;if(o.schild!=null)nu['schild'+j]=o.schild;nu['stun'+j]=o.stokStun>0;nu['blind'+j]=o.verblind>0;});nu.duw=shoveA?(shoveA.kort?'kort':'vol'):'nee';nu.speer=spear;nu.rug=rugSperen.length;for(const q in nu){if(q in vorig&&vorig[q]!==nu[q])let_+=' '+q+' '+vorig[q]+'>'+nu[q]+(q.startsWith('hp')?' op '+ver(L[+q.slice(2)]).toFixed(2)+' ('+(atkStok||(fcSoort&&atkCombo?'Full Circle':swFrame>=0?'Low sweep':atkFrame>=0?'steek':'worp'))+')':'');}vorig=nu;if(window.stapLog){let_+=stapLog+' ['+L.map(o=>ver(o).toFixed(2)).join(' ')+']';window.stapLog='';}if(let_)let_='! beeld '+i+' nr '+nr.toFixed(0)+let_;}
+   const s=let_?let_:i%15===0?[i,nr.toFixed(0),start.toFixed(0),st2.toFixed(0),vsVaart.toFixed(1),vsGloed.toFixed(1),rol?'rol':'',(playerX()/islotA()).toFixed(1),vsKlap?'KLAP':'',atkStok?atkStok+atkFrame:shoveA?'duw':stofA?'zand':swFrame>=0?'sweep':thr?'worp'+thr.frame:atkFrame>=0?'steek'+(atkCombo?'C':''):stokBlok.f>=0?'blok'+stokBlok.f:'','|',krbPijlen.map(p=>((playerX()-p.x)/islotA()).toFixed(1)).join(),...L.map(o=>((playerX()-o.x)/islotA()).toFixed(1)+'/'+(o.schild!=null?'S'+o.schild+'/':'')+o.hp+'/'+(o.state||'')+(o.stokStun>0?'s':'')+(vsKool.some(p=>vsPlasOp(p,o))?'V':''))].join(' '):null;
    if(i%om)return[s];kc.drawImage(cv,(C.x||240)*dpr,(C.y||270)*dpr,(C.b||800)*dpr,(C.h||450)*dpr,0,0,k.width,k.height);return[s,k.toDataURL('image/jpeg',0.97),start>=0&&nr-start>(C.eind||9999)||st2>=0&&nr-st2>C.eind2||C.dan&&fi===C.dan.length&&nr-ft[fi-1]>C.dan[fi-1].eind];},[i,C,dpr,om]);
   if(d[2])break; if(d[0])log.push(d[0]); if(d[1])fs.writeFileSync(path.join(uit,String(w++).padStart(4,'0')+'.jpg'),Buffer.from(d[1].split(',')[1],'base64'));}
  console.log(naam,'\n  '+log.join('\n  ')); maak(naam);} for(const [n,P] of paren)maakPaar(n,P); await b.close(); }catch(e){console.log('FOUT '+e.message);process.exitCode=1;} process.exit(); });

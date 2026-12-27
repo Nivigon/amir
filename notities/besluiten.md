@@ -6,6 +6,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
 | 27-12-2026 | Het stof in de ogen van de speer (`STOF`) heet voor de speler **Blinding Sweep**; "Sand in the eyes" is hooguit de uitleg eronder. De teksten in het spel zijn nog niet aangepast | Tom: de aanval verdient een betere naam | notities/vechtgids.md |
+| 27-12-2026 | De kern van Mkuki in de gids: Stab and shove, Throw, Low sweep, Blinding Sweep en Full Circle, en een kernfilmpje met alle vijf. Alleen de filmpjes, nog niet in het spel | Tom: de basisaanval eerst, en de lage zwaai hoort bij de kern | notities/vechtgids.md |
 | 27-12-2026 | In de gids laten de steek en de duw van de speer zich samen zien, in een filmpje | Tom: het moet duidelijk zijn dat de speer van dichtbij niet werkt en een wapen voor afstand is | notities/vechtgids.md |
 | 27-12-2026 | Sticks krijgt ook een filmpje met zijn hele kern (twee slagen, blok, counter, Ground slam); aan het eind gaan beide bandieten dood | Tom: je ziet in een keer hoe hij werkt | notities/vechtgids.md |
 | 26-12-2026 | De gids How to fight krijgt dertien filmpjes voor Sticks: vijf Basics, vier Tricks, vier Upgrades, met The counter als kaartje. Alleen de filmpjes, nog niet in het spel | Tom wil ze eerst zien voor ze live gaan | notities/vechtgids.md |

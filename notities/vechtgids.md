@@ -69,14 +69,25 @@ Wat dit leerde voor het volgende wapen:
 - **Een vijand die niet in het level staat** (de hyena) laadt zijn beelden niet, en dan tekent het spel niemand: `START` zet hem erbij.
 - De regels met een ! in de log zijn het bewijs: levens, schild, blok en stun, met het beeld waarop het gebeurt.
 
-## Mkuki (Spear): het plan (27-12-2026)
-Nog niets opgenomen. Van Tom: de steek en de duw in een filmpje, en de naam Blinding Sweep. De rest is een voorstel van Claude:
-- **Kern**, in deze volgorde (Tom: de basisaanval komt eerst, en de naam moet die aanval noemen, dus niet Keep your distance):
-  1. Stab and shove (naam: voorstel van Claude). Eerst ver genoeg, de steek kost een leven; dan komt hij te dichtbij en is F de duw
-     zonder schade; en dan op afstand weer de steek.
-  2. Throw, en de speer weer oprapen.
-  3. Low sweep (↓ + F kort): hoort van Tom ook bij de kern, en raakt er meer tegelijk.
-  4. Blinding Sweep (↓ + F vasthouden): iedereen voor je die je aankijkt en binnen `STOF.bereik` staat is blind, de volgende treffer telt dubbel.
-  5. Full Circle.
-- **Verdieping**: de rol-worp, de renstoot en omlaag mikken.
-- **Winkel**: de upgrades van Full Circle, de Pathfinder Spear, de Shield Piercer, Ardhi's Reach, het extra speerslot en gif.
+## Mkuki (Spear): de filmpjes (27-12-2026)
+Opgenomen, maar nog **niet in het spel**: er is geen rij `speer` in `VECHTGIDS`. Ze staan in `design/vechtgids/spear/`. Het kaartje
+`card.webm` dat al in de lobby speelt is de clip `kaart`. Van Tom: de basisaanval komt eerst, de naam noemt die aanval (dus niet Keep
+your distance), de lage zwaai hoort bij de kern, en de naam Blinding Sweep.
+
+| filmpje | wat | toetsen | wat je ziet |
+| --- | --- | --- | --- |
+| `kit` | de hele kern in een filmpje | alles hieronder | steek, duw, steek; een worp; zand op drie tegelijk; Full Circle op de eerste, de lage zwaai op de andere twee. Alle vier dood |
+| `stab_shove` | Stab and shove (naam: voorstel van Claude) | F | op afstand een leven, te dichtbij de duw zonder schade, op afstand weer raak |
+| `throw` | Throw | F vasthouden, E | van ver een leven, de speer van zijn rug, een steek, en de geworpen speer oprapen |
+| `low_sweep` | Low sweep | ↓ + F kort | raakt links en rechts tegelijk |
+| `blinding_sweep` | Blinding Sweep | ↓ + F vasthouden | iedereen voor je die je aankijkt en binnen `STOF.bereik` staat is blind |
+| `full_circle` | Full Circle | F op een blinde vijand | telt dubbel: twee levens in een klap |
+
+- **Verdieping** (nog niet opgenomen): de rol-worp, de renstoot en omlaag mikken. **Winkel**: de upgrades van Full Circle, de Pathfinder
+  Spear, de Shield Piercer, Ardhi's Reach, het extra speerslot en gif.
+- **Een bandiet weert na een treffer 1,15 s alles af** (`BAN_INV_T`). Een steek vlak na een steek of worp doet niets: wacht op `inv`. Alleen
+  Full Circle slaat erdoorheen.
+- **De duw komt pas als hij echt tegen Amir aan staat** (`shoveDoel`). Uit zichzelf stopt een bandiet op steekafstand, dus doet Amir een stap
+  naar hem toe.
+- Veel bandieten komen al gewond aan (`hpNu`, `erbijHp`), zodat ze in het filmpje dood kunnen gaan. De schade zelf is echt.
+- `geenRug`: zonder speer op de rug. Die staat in de duw, de zwaai en het zand los naast Amir getekend.
