@@ -359,7 +359,7 @@
   #mpwapen button{font-size:15px;line-height:1.15;padding:6px 9px;opacity:.6;white-space:nowrap}
   #mpwapen button small{display:block;margin-top:2px;font-size:11px;font-weight:500;letter-spacing:0;text-transform:none}
   #start:not(.vuurmag) #mpwpvuur{display:none}   /* de vuurspuwer: overal in Co-op en solo Survival, niet in het Duel (mpVuurMag) */
-  #start.vuur #mphuid,#start.vuur #pprij{display:none}   /* hij heeft eigen outfits (VUUR_OUTFIT), geen huidtint of Wardrobe */
+  #start.vuur #mphuid{display:none}   /* de vuurspuwer heeft geen huidtint; zijn outfits staan wel in de shop */
   #mpwapen button.on{opacity:1;border-color:var(--gold);color:var(--gold)}
   #start.vg #mpwpuitleg{max-width:none}
   #mpwpuitleg{color:rgba(242,232,213,.65);font-size:12px;text-align:center;max-width:14em;min-height:1.2em}
@@ -4394,7 +4394,7 @@ const TAAL_NL = {
     'Zeven straten van een stad van klei. Kies je wapen en hoe moeilijk het wordt. De kit van Co-op, goud voor elke kill en winkels onderweg',
   // het Testlab
   'Flat ground, place whatever you want to test': 'Vlakke grond, zet neer wat je wilt testen', 'Test levels': 'Testlevels', 'Loose try-outs': 'Losse proefstukken',
-  'Sticks': 'Stokken', 'Everything with the sticks': 'Alles met de stokken', 'The fire breather: thirteen versions to compare': 'De vuurspuwer: dertien versies om te vergelijken',
+  'Sticks': 'Stokken', 'Torch': 'Fakkel', 'Everything with the sticks': 'Alles met de stokken', 'The fire breather: thirteen versions to compare': 'De vuurspuwer: dertien versies om te vergelijken',
   'Rainforest': 'Regenwoud', 'Everything in the rainforest': 'Alles in het regenwoud', 'City tests': 'Stadstests',
   'The Sahel city: galleries, roofs and stalls': 'De Sahelstad: galerijen, daken en kramen', 'Elite tests': 'Elitetests',
   'Elite enemies and bosses, each in his own folder': 'Elites en bazen, elk in een eigen map', 'The axe veteran': 'De bijlveteraan', 'The Rubywarden': 'De Rubywarden',
@@ -52597,7 +52597,10 @@ function binnenAchter(groundY, scale, cx){
     if (!binnenDeurV(d)) binnenGordijnTeken(d, I.deur, d.deur, voet, breed, groundY, scale, cx);
   }
   // een sierdeur: de deur naar de straat die je niet gebruikt (de winkel van Co-op: daar komt Kivuli binnen), met een doek
-  if (imgReady(I.deur)) for (const d of (b.sierDeuren || [])){
+  // en de uitgang naar een hof of een hut (hofDeur, hutDeur), ook als er geen sierdeur op die plek is ingevuld: waar E je naar buiten brengt staat altijd een deur
+  const sier = (b.sierDeuren || []).slice();
+  for (const x of [b.hofDeur, b.hutDeur]) if (Number.isFinite(x) && !sier.some(d => Math.abs(d.x - x) < BINNEN.vang)) sier.push({ x });
+  if (imgReady(I.deur)) for (const d of sier){
     const voet = binnenVloer(d.x, 0) - 0.02 * CHAR_H, breed = BINNEN.deurAmir * A * I.deur.naturalWidth / I.deur.naturalHeight;
     binnenPlaat(I.deur, d.x, voet, breed, groundY, scale, cx);
     binnenGordijnTeken({ gevel: 900 + Math.round(d.x), gordijn: d.gordijn }, I.deur, d.x, voet, breed, groundY, scale, cx);
@@ -108649,7 +108652,7 @@ function mpBroekNaam(id){ const k = MP_BROEK.find(b => b.id === id); return k ? 
 // broek (paars, ossenbloed, indigo, mosgroen) en een andere vacht (tawny, goud, wit)
 const MP_VACHT_STANDAARD = ['homefinder', 'firedancer', 'icewarder', 'mosscleaver'];
 const MP_OUTFIT_STANDAARD = ['mk1', 'mk3', 'mk4', 'mk6'];
-function mpBroekLijst(w){ return !w && mpVuur() ? MP_VUUR : (w || (pvp && pvp.mij != null && pvp.wapen[pvp.mij]) || mpWapenEigen()) === 'stok' ? MP_VACHT : MP_OUTFIT; }
+function mpBroekLijst(w){ return w === 'vuur' || !w && mpVuur() ? MP_VUUR : (w || (pvp && pvp.mij != null && pvp.wapen[pvp.mij]) || mpWapenEigen()) === 'stok' ? MP_VACHT : MP_OUTFIT; }
 function mpBroekEigen(slot, w){
   const L = mpBroekLijst(w);
   let id = null;
@@ -108840,13 +108843,14 @@ pvpEl('mpnaamrol').onclick = mpNaamRol;
 // Een tester verdient punten met spelen; het saldo staat in de Sheet "Amir testers log" (tabblad Play Points), niet op dit
 // apparaat, zodat het op elk apparaat met dezelfde testernaam (tlogWie) hetzelfde is. Het Apps Script rekent ze uit de
 // regels van de tester-log (een keer per regel, rid) en houdt bij wat je bezit; het stuk script staat in notities/play-points.md.
-// Basis is Mkuki Outfit 1 en Homefinder, de andere outfits kosten punten (PP.prijs, dezelfde tabel als PP_PRIJS in het
+// Basis is Mkuki Outfit 1, Homefinder en Baobab Smoke, de andere outfits kosten punten (PP.prijs, dezelfde tabel als PP_PRIJS in het
 // script). Voor 1 punt een grappige titel (PP.titels) onder je naam. De eerste keer dat een naam het saldo vraagt maakt het
 // script een pincode; een ander apparaat met dezelfde naam moet die intikken. De designer bezit alles en ziet onder
 // Multiplayer, Testers iedereen met pin, saldo en bezit, en kan punten bijgeven.
 const PP = {
-  basis: ['mk1', 'homefinder'],
+  basis: ['mk1', 'homefinder', 'vu7'],     // vu7: Baobab Smoke, van de vuurspuwer
   prijs: { mk2: 50, mk3: 50, mk4: 75, mk5: 100, mk6: 100, icewarder: 50, mosscleaver: 50, firedancer: 75, dawnbreaker: 100, showstopper: 100,
+    vu11: 50, vu5: 50, vu9: 50, vu6: 75, vu4: 75, vu8: 100, vu10: 125,      // de vuurspuwer (VUUR_OUTFIT): Palm Wine, Copper en Hibiscus Flame, Dusk Kindler, White Blaze, Bone Ember, Sunbird
     huid_ebony: 40, huid_onyx: 40,      // de huidtinten (HUID)
     bommer: 1 },                        // de Rosa Jihad Bomber (BOMMER); moet gelijk blijven aan titelPrijs, zie merk
   // een item dat het spel koopt als verborgen titel (titel:~...), want een titel kent het Apps Script al (PP_TITEL_PRIJS, 1 punt):
@@ -109279,14 +109283,16 @@ function vgDicht(){
 }
 // ---- de Play Points Shop: een vol scherm, hetzelfde vanuit de lobby en het hoofdmenu ----
 // Links Amir met wat je past, rechts de tabs met kaarten. Een klik op een kaart past alleen (pp.pas, alleen bij jou te zien);
-// kopen gaat altijd met de knop onder Amir, en die vraagt het nog een keer (pp.zeker). Spear en Sticks boven Amir kiest
+// kopen gaat altijd met de knop onder Amir, en die vraagt het nog een keer (pp.zeker). Spear, Sticks en Torch boven Amir kiest
 // welke outfits je bekijkt (pp.wapen), niet je wapen in de lobby. Alleen de rand verschilt: de terugknop, en in een
 // lobby met anderen onderin wie er klaar is (ppBalkToon).
 const PP_TABS = [['outfit', 'Outfits'], ['huid', 'Skin'], ['titel', 'Titles'], ['fun', 'Fun']];
 function ppEsc(s){ return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]); }
-function ppLijst(){ return pp.wapen === 'stok' ? MP_VACHT : MP_OUTFIT; }
+// het wapen dat je bekijkt: speer, stok of vuur (Torch). De vuurspuwer heeft geen huidtinten en geen bommetje: in die tabs staat Mkuki er
+function ppWap(){ return pp.wapen === 'vuur' && (pp.tab === 'huid' || pp.tab === 'fun') ? 'speer' : pp.wapen; }
+function ppLijst(){ return mpBroekLijst(ppWap()); }
 // wat ik nu echt draag, met het wapen dat ik bekijk (in de lobby kan dat een ander wapen zijn)
-function ppDraagOutfit(){ const id = pvp.broek[pvp.mij]; return ppLijst().some(b => b.id === id) ? id : mpBroekEigen(pvp.mij, pp.wapen); }
+function ppDraagOutfit(){ const id = pvp.broek[pvp.mij]; return ppLijst().some(b => b.id === id) ? id : mpBroekEigen(pvp.mij, ppWap()); }
 function ppDraagHuid(){ return pvp.huid[pvp.mij] || 'basis'; }
 function ppOutfitZet(id){
   if (mpBroekLijst().some(b => b.id === id)) return mpBroekZet(id);
@@ -109308,7 +109314,7 @@ function ppKeus(){
   const nu = pvp.titel[pvp.mij] || '', id = P.titel == null ? nu : P.titel;
   return { id, naam: id || 'No title', eigenNaam: !!id, heeft: !id || ppTitels().includes(id), verdien: PP.verdiend.find(v => v.naam === id), aan: id === nu, zet: () => mpTitelZet(id) };
 }
-function ppHuidBasis(){ return pp.wapen === 'stok' ? 'Bhubesi' : 'Mkuki'; }
+function ppHuidBasis(){ return ppWap() === 'stok' ? 'Bhubesi' : 'Mkuki'; }
 function ppKan(prijs){ return !pp.fout && pp.punten != null && pp.punten >= prijs; }
 // de regel onder een kaart: gedragen, van jou, of de prijs (goud als je hem kunt betalen)
 function ppPrijsje(heeft, aan, prijs){
@@ -109395,7 +109401,7 @@ function ppWinVul(){
       : '<p>You start with 20 points. Playing gives you more:</p><p>+5 for a finished episode or campaign</p><p>+1 for every 3 rounds you clear in Survival</p>'
         + (pp.pin && !pp.fout ? '<p>Your PIN: <b>' + ppEsc(pp.pin) + '</b>. You need it to play with your name on another device.</p>' : '')) + '</div>';
   }
-  h += '<div class="pplinks"><div class="ppwap">' + [['speer', 'Spear'], ['stok', 'Sticks']].map(([k, n]) => '<button type="button" data-wapen="' + k + '" class="' + (pp.wapen === k ? 'on' : '') + '">' + n + '</button>').join('') + '</div>'
+  h += '<div class="pplinks"><div class="ppwap">' + [['speer', 'Spear'], ['stok', 'Sticks'], ['vuur', 'Torch']].filter(([k]) => k !== 'vuur' || pp.tab === 'outfit' || pp.tab === 'titel').map(([k, n]) => '<button type="button" data-wapen="' + k + '" class="' + (ppWap() === k ? 'on' : '') + '">' + n + '</button>').join('') + '</div>'
     + '<div class="ppplaat ppniet"><b>' + ppEsc(pvp.naam[pvp.mij] || ppNaam() || 'Amir') + '</b><i>' + ppEsc(titel) + '</i></div><div class="ppdoek"><canvas id="ppamir"></canvas></div>'
     + '<p class="ppnaamnu' + (K.rol || (pp.tab === 'titel' && !K.eigenNaam) ? '' : ' ppniet') + '">' + ppEsc(K.naam) + '</p><p class="ppstand">'
     + (K.rol ? 'A random title you do not have yet.' : K.aan ? 'You are wearing this.' : K.heeft ? 'This one is yours.' : 'Trying it on. Only you can see this.') + '</p>'
@@ -109416,25 +109422,28 @@ function ppWinVul(){
 }
 // ---- het tekenen, elk beeld uit de lus van de lobby (mpBroekStart) ----
 function ppBeeld(now){                               // het frame van Amir met het wapen dat je bekijkt
-  if (pp.wapen === 'stok') return stokBank && stokBank.staan[0];
+  if (ppWap() === 'stok') return stokBank && stokBank.staan[0];
   return broekVbBeelden && broekVbBeelden[now == null ? 0 : Math.floor(now / 1000 * BROEK_VB.fps) % broekVbBeelden.length];
 }
 function ppBeeldId(outfit, tint){ return tint === 'basis' ? outfit : outfit + '~' + tint; }
+function ppVuurKl(id){ return VUUR_OUTFIT.lijst.find(o => o.id === id) || VUUR_OUTFIT.lijst[0]; }
 function ppKaartTeken(cv){
   const im = ppBeeld(null), g = cv.getContext('2d'), P = pp.pas;
   g.clearRect(0, 0, cv.width, cv.height);
-  if (imgReady(im)) mpAmirTeken(g, cv, im, pp.wapen === 'stok', ppBeeldId(cv.dataset.beeld || P[pp.wapen] || ppDraagOutfit(), cv.dataset.tint || P.huid || ppDraagHuid()), 1);
+  if (ppWap() === 'vuur') return mpVuurTeken(g, cv, 0, ppVuurKl(cv.dataset.beeld));
+  if (imgReady(im)) mpAmirTeken(g, cv, im, ppWap() === 'stok', ppBeeldId(cv.dataset.beeld || P[ppWap()] || ppDraagOutfit(), cv.dataset.tint || P.huid || ppDraagHuid()), 1);
 }
 function ppTeken(now){
   const cv = pvpEl('ppamir');
   if (!cv) return;
   const W = Math.round(cv.clientWidth * devicePixelRatio), H = Math.round(cv.clientHeight * devicePixelRatio);
   if (cv.width !== W || cv.height !== H){ cv.width = W; cv.height = H; }
-  const im = ppBeeld(now), stok = pp.wapen === 'stok', g = cv.getContext('2d'), P = pp.pas;
+  const im = ppBeeld(now), stok = ppWap() === 'stok', g = cv.getContext('2d'), P = pp.pas;
   g.clearRect(0, 0, W, H);
-  if (imgReady(im) && W && H){
+  if (ppWap() === 'vuur'){ if (W && H) mpVuurTeken(g, cv, now, ppVuurKl(P.vuur || ppDraagOutfit())); }
+  else if (imgReady(im) && W && H){
     const bom = pp.tab === 'fun' || bomAan(), kr = bom ? BOMMER.krimp : 1;
-    mpAmirTeken(g, cv, im, stok, ppBeeldId(P[pp.wapen] || ppDraagOutfit(), P.huid || ppDraagHuid()), 1, false, kr);
+    mpAmirTeken(g, cv, im, stok, ppBeeldId(P[ppWap()] || ppDraagOutfit(), P.huid || ppDraagHuid()), 1, false, kr);
     if (bom) bomLobbyTeken(g, cv, im, stok, now, kr);
   }
   // de kaarten staan stil: elk beeld een opnieuw, zodat een outfit die nog laadt of kleurt vanzelf goed komt
@@ -109490,12 +109499,13 @@ pvpEl('mphuid').addEventListener('click', e => {
   mpHuidZet(id);
 });
 // open op een tab, eventueel met iets om te passen (een tint uit de lobby die je nog niet hebt)
+function ppWapLaad(){ if (pp.wapen === 'stok') stokLaad(); else if (pp.wapen === 'vuur') vaLaad(); }   // de beelden van het wapen dat je bekijkt
 function ppWinOpen(tab, kies){
   if (!pvp || pvp.mij == null) return;
   Object.assign(pp, { open: true, melding: '', zeker: 0, uitleg: false, eigen: false, html: '', balk: null, pas: {}, tab: PP_TABS.some(t => t[0] === tab) ? tab : 'outfit',
-    wapen: pvp.wapen[pvp.mij] === 'stok' && !mpVuur() ? 'stok' : 'speer' });
+    wapen: mpVuur() ? 'vuur' : pvp.wapen[pvp.mij] === 'stok' ? 'stok' : 'speer' });
   if (kies) pp.pas[pp.tab] = kies;
-  if (pp.wapen === 'stok') stokLaad();
+  ppWapLaad();
   pvpEl('ppwin').classList.add('on'); startEl.inert = true;                     // de lobby eronder doet even niet mee, ook niet met Tab
   ppWinVul(); ppVraag(true);
   const k = pvpEl('ppwin').querySelector('.ppkaart.kies'); if (k) k.focus({ preventScroll: true });
@@ -109568,7 +109578,7 @@ function ppTitelRol(){
     if (t.dataset.kies != null) return ppKies(t.dataset.kies);
     if (t.dataset.doe) return ppDoe(t.dataset.doe);
     if (t.dataset.tab){ pp.tab = t.dataset.tab; pp.zeker = 0; pp.melding = ''; return ppWinVul(); }
-    if (t.dataset.wapen){ pp.wapen = t.dataset.wapen; pp.zeker = 0; if (pp.wapen === 'stok') stokLaad(); return ppWinVul(); }
+    if (t.dataset.wapen){ pp.wapen = t.dataset.wapen; pp.zeker = 0; ppWapLaad(); return ppWinVul(); }
     if (t.dataset.huidreset){ huidAfstelReset(t.dataset.huidreset); pp.pas.huid = t.dataset.huidreset; return ppWinVul(); }
     if (t.id === 'pphuidkopie'){
       const ta = pvpEl('pphuidtekst'); ta.value = huidAfstelTekst(); ta.classList.add('on'); ta.select();

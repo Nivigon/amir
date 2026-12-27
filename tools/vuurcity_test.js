@@ -30,7 +30,7 @@ const srv = http.createServer((q, r) => {
   await open('designer'); await page.evaluate(() => mpWijzig(() => { pvp.inst.modus = 'coop'; }));
   meld(await ziet(), 'de designer ziet Torch'); await page.click('#mpwpvuur');
   await page.waitForFunction(() => va && va.klaar && vfKan('vlam'), null, { timeout: 60000 }); await page.waitForTimeout(400); await foto('lobby');
-  meld(await page.evaluate(() => ['mpbrlinks', 'mpbrrechts'].every(i => getComputedStyle(document.getElementById(i)).display !== 'none') && ['mphuid', 'pprij'].every(i => getComputedStyle(document.getElementById(i)).display === 'none')), 'wel de pijltjes voor zijn outfit, geen huidtint of Wardrobe');
+  meld(await page.evaluate(() => ['mpbrlinks', 'mpbrrechts'].every(i => getComputedStyle(document.getElementById(i)).display !== 'none') && getComputedStyle(document.getElementById('mphuid')).display === 'none' && getComputedStyle(document.getElementById('pprij')).display !== 'none'), 'wel de pijltjes voor zijn outfit en de shop, geen huidtint');
   // ---- de outfits (VUUR_OUTFIT): rondklikken, elk een andere kleur broek naast de lobby, bewaard, en apart van de stokken ----
   const broekPx = () => page.evaluate(() => { const c = document.getElementById('mpbrcv'); return [...c.getContext('2d').getImageData(Math.round(c.width * 0.5), Math.round(c.height * 0.72), 1, 1).data].join(); });
   const O = []; for (let i = 0; i < 9; i++){ await page.waitForTimeout(150); O.push([await page.textContent('#mpbrnaam'), await broekPx()]); await foto('lobby_' + (i + 1)); if (i < 8) await page.click('#mpbrrechts'); }
