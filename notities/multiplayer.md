@@ -156,7 +156,7 @@ loopt, en `pvpTeken` tekent de ander in de zijne. Geldt in Co-op en in Duel, wan
 
 `mpWapenEigen`, `mpWapenZet`, `mpWapenAnder`, `mpWapenToon`, `mpStokken`, `mpWapenLevel`, `pvp.wapen`, `#mpwapen`
 
-Onder de broek naast de lobby kiest ieder zijn wapen, **Spear** of **Sticks** (de stokken van `notities/stokken.md`), net als
+Onder de broek naast de lobby kiest ieder zijn stam, **Mkuki** (Spear) of **Bhubesi** (Induku sticks, de stokken van `notities/stokken.md`; de namen: `STAMMEN` in `notities/vechtgids.md`), net als
 de broek: per speler, bewaard op het apparaat (`amir.mpwapen`), `{t: 'wapen', w}` naar de anderen (in `MP_DOOR`, en een nieuwe
 gast krijgt de keuzes in `pvpGastErbij`). Met de stokken start het potje (Co-op en Duel) als een level met stokken: `mpWapenLevel`
 zet `stokken`, `geenSpeer` en `rugMax: 0` in de kopie van het level, dus geen speer, geen rug en geen worp. Het voorbeeld naast

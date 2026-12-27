@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 26-12-2026 | In de lobby kies je een stam met zijn naam: Mkuki (Spear), Bhubesi (Induku sticks) en Mwenge (Torch), met een popup met een filmpje als je er met de muis op staat | Tom: praten vanuit de namen, maar je moet zien welk wapen je kiest; alleen "sticks" klonk suf | `notities/vechtgids.md` |
 | 26-12-2026 | De gids How to fight: een bewegend kaartje in de lobby van Survival, solo en Co-op, opent per wapen de aanvallen met een filmpje; eerst Torch, dan Sticks | Tom: een aanval zie je beter dan je hem leest; hij mocht meteen in de lobby, zonder eerst de sandbox | `notities/vechtgids.md` |
 | 26-12-2026 | Het vuur van de backjump landt altijd op de grond: het gaat voor een rieten dak, luifelkraam, luifel, tafel, galerij, balkon, put, kar, opstapje en dierenkooi langs, ook als Amir erop staat. Vervangt voor de kraam het besluit van 25-12-2026 ("op wat Amir draagt"); de stenen brug en de fonteinrand blijven zoals ze waren | Tom vroeg het. Het dak van een huis houdt het vuur nog wel vast: keuze van Claude, anders raakt het daar niemand | notities/vuurspuwer.md |
 | 26-12-2026 | The Blind Strike: bij de bandiet voor de poort komt het wolkje met de knoppen pas na een mislukte poging of na 20 seconden | Tom: de eerste keer niet, zodat het een proef blijft; de 20 seconden is een keuze van Claude | notities/tutorial.md |

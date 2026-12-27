@@ -9,12 +9,16 @@
 // Een clip: soort en L (welke vijand, en hoe ver weg, in Amir), bij (is de voorste zo dichtbij, dan begint de actie), ev (de toetsen, op
 // zoveel beelden van 1/60 s na het begin), s ([van, tot] slow motion op v, standaard 0.5), eind. Een tweede moment: na (zo lang na het
 // begin) en bij2, dan ev2, s2, eind2. Verder: x en b (de uitsnede), hp, knip (zoveel beelden van het begin eraf), later (de vijand pas na zoveel beelden), gat (vaste
-// tussenruimte zolang er nog niets geraakt is), bout (het tweede moment als de pijl zo dichtbij is), sterk, vaart, nu (de upgrades van Torch).
+// tussenruimte zolang er nog niets geraakt is), bout (het tweede moment als de pijl zo dichtbij is), sterk, vaart, nu (de upgrades van
+// Torch), open (hij kan geraakt worden) en vang (het tweede moment als hij een klap blokt).
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..'), T = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.json': 'application/json', '.mp3': 'audio/mpeg', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.css': 'text/css', '.woff2': 'font/woff2' };
 // het level waarin een wapen opneemt, leeg gemaakt (alleen in het geheugen van de pagina). Een nieuw wapen krijgt hier een rij, en een in CLIPS
 const START = {
   torch: ()=>{VUUR_13.props=[];VUUR_13.tips=[];beeldModus='scherp';showMenu('menuLab');document.getElementById('btnVuur').click();document.getElementById('cardsVuur').children[12].click();document.getElementById('btnplayVuur').click();},
+  // hetzelfde lege stuk, met de kit van Survival (mpWapenLevel)
+  sticks: () => { const lv = { ...VUUR_13, vuur: undefined, grondklap: true, rugMax: 0, props: [], tips: [] }; showMenu('menuLab'); setLevel(0, [lv]); beginPlay('normal'); },
+  spear: () => { const lv = { ...VUUR_13, vuur: undefined, stokken: false, geenSpeer: false, speerInHand: true, rugMax: 1, props: [], tips: [] }; showMenu('menuLab'); setLevel(0, [lv]); beginPlay('normal'); },
 };
 const ST = { 0: ['+ArrowDown'], 4: ['+ArrowLeft'], 5: ['+f'], 8: ['-f', '-ArrowLeft', '-ArrowDown'] };   // de schouderstoot
 const CLIPS = { torch: {
@@ -32,6 +36,14 @@ const CLIPS = { torch: {
   na:146,bij2:1.3,s2:[-4,85],eind2:125,ev2:{0:['+f'],3:['-f','-ArrowRight'],26:['+f'],29:['-f']}},
   shield:{knip:75,x:260,soort:'schildman',L:[3.6],bij:1.3,eind:150,s:[-6,108],ev:{0:['+f'],3:['-f'],26:['+f'],29:['-f']},na:85,bij2:1.2,s2:[-4,40],eind2:75,ev2:{0:['+f'],3:['-f']}},
   bolt:{knip:85,x:190,soort:'kruisboogbandiet',L:[3.8],bij:9,eind:900,ev:{},bout:3.0,s2:[-14,45],eind2:75,ev2:{0:['-f']}},
+},
+sticks:{
+  // het blok, de counter en een slag na: alleen voor het kaartje in de lobby
+  counter:{hp:3,open:1,x:250,L:[3.6],bij:1.5,eind:900,ev:{0:['+c']},vang:1,s2:[0,45],eind2:95,ev2:{4:['+f'],7:['-f'],8:['-c']}},
+},
+spear:{
+  // een worp van ver, en de speer van zijn rug voor de volgende: alleen voor het kaartje in de lobby
+  throw:{hp:1,x:200,L:[4.8,5.7],bij:4.6,eind:400,s:[34,62],ev:{0:['+f'],30:['-f']},na:70,bij2:1.4,s2:[-4,40],eind2:75,ev2:{0:['+f'],3:['-f']}},
 } };
 const A = process.argv.slice(2), proef = A.includes('--proef'), ui = A.indexOf('--uit'), uitmap = path.resolve(ui >= 0 ? A.splice(ui, 2)[1] : '/tmp/vechtgidsclip');
 const [wapen, lijst] = A.filter(a => !a.startsWith('--')), paar = (lijst || '').split(',').includes('momentum'), dpr = proef ? 1 : 2, om = proef ? 8 : 1;
@@ -44,11 +56,12 @@ function maak(n){                                     // van de losse beelden na
   if (proef) return ff([...bron(n), '-vf', 'scale=320:-2,tile=6x8', '-frames:v', '1', '-update', '1', path.join(uitmap, n + '.png')]);
   if (n.startsWith('mom_')) return;
   fs.mkdirSync(D, { recursive: true });
-  ff([...bron(n), '-vf', 'scale=1280:720:flags=lanczos,fps=30', '-crf', '34', ...VP9, path.join(D, n + '.webm')]);
+  if (!ALLEENKAART.includes(n)) ff([...bron(n), '-vf', 'scale=1280:720:flags=lanczos,fps=30', '-crf', '34', ...VP9, path.join(D, n + '.webm')]);
   ff([...bron(n), '-c:v', 'libx264', '-preset', 'fast', '-crf', '15', '-pix_fmt', 'yuv420p', path.join(uitmap, wapen + '_' + n + '.mp4')]);
   if (n === KAART[wapen]) ff([...bron(n), '-vf', 'scale=528:297:flags=lanczos,fps=24', '-crf', '38', ...VP9, path.join(D, 'card.webm')]);
 }
-const KAART = { torch: 'scorched' };                  // welke clip ook het kaartje in de lobby is
+const ALLEENKAART = ['counter', 'throw'];              // nog geen rij in VECHTGIDS, dus alleen het kaartje
+const KAART = { torch: 'scorched', sticks: 'counter', spear: 'throw' };                  // welke clip ook het kaartje in de lobby is
 function maakPaar(){                                  // zonder en met Momentum naast elkaar, met de namen erboven
   if (proef) return;
   const tekst = t => "drawtext=text='" + t + "':fontsize=44:fontcolor=white:borderw=4:x=(w-tw)/2:y=30";
@@ -67,10 +80,10 @@ const srv=http.createServer((q,r)=>{const p=decodeURIComponent(q.url.split('?')[
  await page.evaluate(START[wapen]);
  await page.waitForTimeout(500);
  await page.evaluate(()=>{if(duoKeuzeOpen())duoKeuzeStart();if(!running)beginPlay('normal');});
- await page.waitForFunction(()=>running&&!laadWacht&&imgReady(stokBank.rennen[5]),null,{timeout:90000}); await page.waitForTimeout(1500);
+ await page.waitForFunction(()=>running&&!laadWacht&&(!level.stokken||imgReady(stokBank.rennen[5])),null,{timeout:90000}); await page.waitForTimeout(1500);
  for(const naam of namen){const C=CLIPS[wapen][naam];
  await page.evaluate(([C,dpr])=>{beeldModus='scherp';DPR_MAX=1;resize();for(const q of MPC_LIJSTEN)q.l().length=0;for(const s of level.spawns)s.used=true;
-  duoKeuze.vuurSterk=C.sterk?'aan':'uit';duoKeuze.vuurBeide='uit';duoKeuze.vuurBashVaart=C.vaart?'aan':'uit';vsReset();facing=-1;world=-2300;for(let i=0;i<1;i++);
+  duoKeuze.vuurSterk=C.sterk?'aan':'uit';duoKeuze.vuurBeide='uit';duoKeuze.vuurBashVaart=C.vaart?'aan':'uit';vsReset();if(!level.stokken)mpcSperenTerug();facing=-1;world=-2300;for(let i=0;i<1;i++);
   window.zetL=()=>{const A=islotA();window.L=C.L.map(v=>{sbSpawn(C.soort||'bandiet',-1,playerX()-v*A);const o=islotVijanden().at(-1)[1];o.x=playerX()-v*A;if(C.hp)o.hp=o.maxHp=C.hp;return o;});};
   const k=document.createElement('canvas');k.width=(C.b||800)*dpr;k.height=450*dpr;window.k=k;window.kc=k.getContext('2d');window.start=-1;window.nr=0;window.sp=1;window.st2=-1;window.vast_=0;rolKoel=0;if(!window.vastgezet){__vast();window.vastgezet=1;}for(let i=0;i<90;i++){invuln=invulnStil=99;__stap(1000/60);}if(!window.cu){window.cu=camUpdate;camUpdate=(dt,px)=>{const z=camZoomNu;cu(dt,px);if(window.vastZ)camZoomNu=vastZ;camVoor=-2300-px;};}window.vastZ=camZoomNu;for(let i=0;i<10;i++)__stap(1000/60);DPR_MAX=2;resize();__stap(1000/60);window.L=[];if(!C.later)zetL();},[C,dpr]);
  const uit=path.join(uitmap,naam); fs.rmSync(uit,{recursive:true,force:true}); fs.mkdirSync(uit); let w=0; const log=[];
@@ -83,9 +96,9 @@ const srv=http.createServer((q,r)=>{const p=decodeURIComponent(q.url.split('?')[
    if(C.na&&st2<0&&start>=0&&nr>start+C.na&&!vsKlap&&!rol&&L.some(o=>o.hp>0&&Math.abs(playerX()-o.x)<C.bij2*islotA()))st2=nr;
    for(const [s0,E] of [[start,C.ev],[st2,C.ev2||{}]])if(s0>=0)for(const kk in E)if(tik(s0,+kk))for(const e of E[kk]){const key=e.slice(1);window.dispatchEvent(new KeyboardEvent(e[0]==='+'?'keydown':'keyup',{key,bubbles:true}));}
    if(C.gat&&!(vsStoot&&vsStoot.raak)&&!L.some(o=>o.stokStun>0))L.forEach((o,i)=>{if(i)o.x=L[0].x-C.gat[i]*islotA();});if(C.nu&&start<0)vsVaartZet(5);
-   nr=nw;invuln=99;invulnStil=99;__stap(sp*1000/60);
+   nr=nw;if(C.vang&&start>=0&&st2<0&&stokBlok.gevangen)st2=nr;if(C.open)invuln=invulnStil=0;else invuln=invulnStil=99;__stap(sp*1000/60);
    {const t=start>=0?nr-start:-99;const u=st2>=0?nr-st2:-99;const traag=C.s&&t>=C.s[0]&&t<C.s[1]||C.s2&&u>=C.s2[0]&&u<C.s2[1];sp+=((traag?C.v||0.5:1)-sp)*0.15;}
-   const s=i%15===0?[i,nr.toFixed(0),start.toFixed(0),st2.toFixed(0),vsVaart.toFixed(1),vsGloed.toFixed(1),rol?'rol':'',(playerX()/islotA()).toFixed(1),vsKlap?'KLAP':'','|',krbPijlen.map(p=>((playerX()-p.x)/islotA()).toFixed(1)).join(),...L.map(o=>((playerX()-o.x)/islotA()).toFixed(1)+'/'+(o.schild!=null?'S'+o.schild+'/':'')+o.hp+'/'+(o.state||'')+(o.stokStun>0?'s':'')+(vsKool.some(p=>vsPlasOp(p,o))?'V':''))].join(' '):null;
+   const s=i%15===0?[i,'b'+stokBlok.f+(stokBlok.gevangen?'!':''),nr.toFixed(0),start.toFixed(0),st2.toFixed(0),vsVaart.toFixed(1),vsGloed.toFixed(1),rol?'rol':'',(playerX()/islotA()).toFixed(1),vsKlap?'KLAP':'','|',krbPijlen.map(p=>((playerX()-p.x)/islotA()).toFixed(1)).join(),...L.map(o=>((playerX()-o.x)/islotA()).toFixed(1)+'/'+(o.schild!=null?'S'+o.schild+'/':'')+o.hp+'/'+(o.state||'')+(o.stokStun>0?'s':'')+(vsKool.some(p=>vsPlasOp(p,o))?'V':''))].join(' '):null;
    if(i%om)return[s];kc.drawImage(cv,(C.x||240)*dpr,270*dpr,(C.b||800)*dpr,450*dpr,0,0,k.width,k.height);return[s,k.toDataURL('image/jpeg',0.97),start>=0&&nr-start>C.eind||st2>=0&&nr-st2>C.eind2];},[i,C,dpr,om]);
   if(d[2])break; if(d[0])log.push(d[0]); if(d[1])fs.writeFileSync(path.join(uit,String(w++).padStart(4,'0')+'.jpg'),Buffer.from(d[1].split(',')[1],'base64'));}
  console.log(naam,'\n  '+log.join('\n  ')); maak(naam);} if(paar)maakPaar(); await b.close(); }catch(e){console.log('FOUT '+e.message);process.exitCode=1;} process.exit(); });

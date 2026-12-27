@@ -356,7 +356,8 @@
   #start.mplobby h1,#mplobby #mpspelers{display:none}
   #start.mplobby .startpanel{gap:8px;padding:11px 28px}
   #mpwapen{display:flex;gap:6px}
-  #mpwapen button{font-size:15px;padding:6px 12px;opacity:.55}
+  #mpwapen button{font-size:15px;line-height:1.15;padding:6px 9px;opacity:.6;white-space:nowrap}
+  #mpwapen button small{display:block;margin-top:2px;font-size:11px;font-weight:500;letter-spacing:0;text-transform:none}
   #start:not(.vuurmag) #mpwpvuur{display:none}   /* de vuurspuwer: overal in Co-op en solo Survival, niet in het Duel (mpVuurMag) */
   #start.vuur #mphuid,#start.vuur #pprij{display:none}   /* hij heeft eigen outfits (VUUR_OUTFIT), geen huidtint of Wardrobe */
   #mpwapen button.on{opacity:1;border-color:var(--gold);color:var(--gold)}
@@ -716,8 +717,17 @@
   #vgkaart::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(21,13,8,0) 50%,rgba(21,13,8,.95) 90%)}
   #vgkaart span{position:absolute;z-index:1;left:12px;right:12px;bottom:7px;display:flex;justify-content:space-between;align-items:baseline}
   #vgkaart b{font:400 18px 'Bree Serif',Georgia,serif;color:#f6d77a} #vgkaart i{font-style:normal;font-size:12px;font-weight:600;color:#f2e8d5}
+  #start #vgkaart:disabled{cursor:default;opacity:1;border-color:rgba(231,173,82,.3);box-shadow:none}
+  /* de popup van een stam (STAMMEN) naast je Amir, bij de muis op een knop of met Tab erop: hij vangt zelf geen muis */
+  #stampop{position:absolute;z-index:5;left:calc(100% + 12px);bottom:0;width:312px;box-sizing:border-box;overflow:hidden;visibility:hidden;opacity:0;transform:translateX(-6px);transition:opacity .14s,transform .14s,visibility .14s;
+    pointer-events:none;text-align:left;background:linear-gradient(160deg,#2a1a0e,#170e08);border:1px solid rgba(231,173,82,.55);border-radius:11px;box-shadow:0 16px 44px rgba(0,0,0,.75)}
+  #stampop.on{visibility:visible;opacity:1;transform:none}
+  #stampop video{display:block;width:100%;aspect-ratio:16/9;background:#120a06}
+  #stampop b{display:block;margin:11px 15px 3px;font:400 19px/1.2 'Bree Serif',Georgia,serif;color:#f6d77a}
+  #start #stampop p{margin:0 15px 13px;max-width:none;text-align:left;font-size:14px;line-height:1.4;color:#f2e8d5}
   @media (max-height:740px){ #start #vgkaart{height:76px} #vgkaart video{top:-46px} }
   @media (max-height:640px){ #start #vgkaart{height:36px} #vgkaart video{display:none} }
+  @media (max-height:680px){ #start.mplobby.vg #vgkaart:disabled{display:none} }   /* daar is geen plek voor een kaartje dat niets opent */
   #vechtgids{display:none;position:fixed;inset:0;z-index:60;align-items:center;justify-content:center;background:rgba(10,6,3,.84);color:#f2e8d5;text-align:left}
   #vechtgids.on{display:flex;animation:vgin .16s ease-out}
   @keyframes vgin{from{opacity:0}}
@@ -2083,7 +2093,8 @@
           <div id="pprij"><span id="ppsaldo"></span><button id="ppknop" type="button">Play Points Shop</button></div>
           <div id="ppwin"></div>
           <p class="mpkop">Your weapon</p>
-          <div id="mpwapen"><button id="mpwpspeer" type="button">Spear</button><button id="mpwpstok" type="button">Sticks</button><button id="mpwpvuur" type="button" title="The fire breather: a torch and a mouthful of fire">Torch</button></div>
+          <div id="mpwapen"><button id="mpwpspeer" type="button">Mkuki<small>Spear</small></button><button id="mpwpstok" type="button">Bhubesi<small>Induku sticks</small></button><button id="mpwpvuur" type="button">Mwenge<small>Torch</small></button></div>
+          <div id="stampop" aria-hidden="true"><video muted loop playsinline preload="none"></video><b></b><p></p></div>
           <button id="vgkaart" type="button"><video muted loop playsinline preload="none"></video><span><b>How to fight</b><i></i></span></button>
           <small id="mpwpuitleg"></small>
           <em id="mpikstatus"></em>
@@ -108551,14 +108562,21 @@ function bomLobbyTeken(g, cv, img, stok, nu, krimp = 1, spiegel = false){
   bomTeken(g, x, Math.max(hoog + 2, cv.height - dh + dh * fy - cv.height * 0.01), hoog, null, nu);
 }
 // ---- de gids How to fight: per wapen de aanvallen met een filmpje, de toetsen en een zin uitleg (VECHTGIDS) ----
-// Een kaartje onder de wapenkeuze in de lobby (#vgkaart) opent hem. Een wapen zonder rij in VECHTGIDS heeft geen kaartje en geen
-// tab. De filmpjes (design/vechtgids/<wapen>/<film>.webm) komen uit het spel zelf (tools/vechtgids_clip.js) en laden pas als je ze kiest,
+// Een kaartje onder de wapenkeuze in de lobby (#vgkaart) opent hem. Zonder rij in VECHTGIDS speelt het kaartje wel, maar opent het
+// niets, en heeft de stam geen tab. De filmpjes (design/vechtgids/<wapen>/<film>.webm) komen uit het spel zelf (tools/vechtgids_clip.js) en laden pas als je ze kiest,
 // het volgende alvast vooruit. De namen blijven Engels, de rest staat hier als [Engels, Nederlands] (tn).
+// De drie stammen: de naam op de knop, de titel en de zin in de popup, en de map met zijn filmpjes (card.webm heeft iedere stam).
+// Induku is het Zulu-woord voor de vechtstok; het staat alleen waar je hem kiest, verder heten ze gewoon sticks.
+const STAMMEN = {
+  speer: { naam: 'Mkuki', map: 'spear', titel: 'Mkuki, the spear tribe', t: ['Strike from afar, and never lose your spear.', 'Raak ze van ver, en raak je speer nooit kwijt.'] },
+  stok: { naam: 'Bhubesi', map: 'sticks', titel: 'Bhubesi, the induku stick tribe', t: ['Block with one stick, strike back with the other, and shake the ground.', 'Blok met de ene stok, sla terug met de andere en laat de grond beven.'] },
+  vuur: { naam: 'Mwenge', map: 'torch', titel: 'Mwenge, the torch tribe', t: ['Burn the ground, then roll through your own flames.', 'Zet de grond in brand en rol door je eigen vlammen.'] },
+};
 const VG_KOP = { basis: ['Basics', 'Basis'], slim: ['Tricks', 'Trucs'], up: ['Upgrades', 'Upgrades'] };
 const VG_DAN = ['then', 'dan'], VG_HOU = ['hold', 'hou vast'];                          // tussen de toetsen; een losse tekst is een toets
 const VG_GRATIS = ['Free', 'Gratis'], VG_VUUR = n => [n + ' fire', n + ' vuur'], VG_WINKEL = ['Buy it in the shop', 'Te koop in de winkel'], VG_ACHT = ['Every 8 seconds', 'Elke 8 seconden'];
 const VECHTGIDS = {
-  vuur: { naam: 'Torch', map: 'torch', zetten: [
+  vuur: { zetten: [
     { k: 'basis', film: 'tap_slam', naam: 'Tap and slam', toets: ['F', VG_DAN, 'F'], kost: VG_GRATIS,
       t: ['The tap stops one enemy in his tracks. The slam then sends him flying.', 'De tik zet één vijand stil. De klap slaat hem daarna weg.'] },
     { k: 'basis', film: 'small_fire', naam: 'Small fire', toets: [VG_HOU, 'F'], kost: VG_VUUR(1),
@@ -108586,17 +108604,28 @@ const VECHTGIDS = {
   ] },
 };
 const vg = { open: false, wapen: 'vuur', nr: 0 };
-const vgFilm = (G, z) => 'design/vechtgids/' + G.map + '/' + z.film + '.webm';
+const vgFilm = (w, film) => 'design/vechtgids/' + STAMMEN[w].map + '/' + film + '.webm';
 const vgWapen = () => mpVuur() ? 'vuur' : mpStokken() ? 'stok' : 'speer';
-// het kaartje: alleen in de lobby, bij een wapen met een gids; het filmpje staat stil zodra je het niet ziet
+// een filmpje in een <video>: pas een src als hij nodig is, en alleen opnieuw als het een ander is
+function vgSpeelt(v, src){ if (v.getAttribute('src') !== src) v.src = src; v.muted = true; if (v.paused) v.play().catch(() => {}); }
+// het kaartje: alleen in de lobby, het filmpje van je eigen stam; het staat stil zodra je het niet ziet
 function vgKaart(){
-  const w = pvp && pvp.fase === 'lobby' && pvp.mij != null && vgWapen(), G = w && VECHTGIDS[w], b = pvpEl('vgkaart'), v = b.querySelector('video');
-  startEl.classList.toggle('vg', !!G);
-  if (!G || vg.open){ v.pause(); return; }
-  b.querySelector('i').textContent = tn(G.zetten.length + ' moves', G.zetten.length + ' aanvallen');
-  const src = 'design/vechtgids/' + G.map + '/card.webm';
-  if (v.getAttribute('src') !== src) v.src = src;
-  v.muted = true; if (v.paused) v.play().catch(() => {});
+  const w = pvp && pvp.fase === 'lobby' && pvp.mij != null && vgWapen(), b = pvpEl('vgkaart'), v = b.querySelector('video'), G = w && VECHTGIDS[w];
+  startEl.classList.toggle('vg', !!w);
+  if (!w || vg.open) stamPop();
+  if (!w || vg.open){ v.pause(); return; }
+  b.disabled = !G;
+  b.querySelector('b').textContent = G ? 'How to fight' : STAMMEN[w].naam;
+  b.querySelector('i').textContent = G ? tn(G.zetten.length + ' moves', G.zetten.length + ' aanvallen') : '';
+  vgSpeelt(v, vgFilm(w, 'card'));
+}
+// de popup bij de knop van een stam; zonder w gaat hij dicht
+function stamPop(w){
+  const el = pvpEl('stampop'), v = el.querySelector('video'), S = STAMMEN[w];
+  el.classList.toggle('on', !!S);
+  if (!S){ v.pause(); return; }
+  el.querySelector('b').textContent = S.titel; el.querySelector('p').textContent = tn(...S.t);
+  vgSpeelt(v, vgFilm(w, 'card'));
 }
 function vgOpen(w){
   if (!VECHTGIDS[w]) return;
@@ -108605,7 +108634,7 @@ function vgOpen(w){
   const el = document.getElementById('vechtgids'), G = VECHTGIDS[w], maak = (t, k, tekst) => { const e = document.createElement(t); if (k) e.className = k; if (tekst != null) e.textContent = tekst; return e; };
   const doos = maak('div', 'gdoos'), kop = maak('div', 'gkop'), lijst = maak('div', 'glijst'), beeld = maak('div', 'gbeeld'), tekst = maak('div', 'gtekst');
   kop.append(maak('b', '', tn('How to fight', 'Zo vecht je')));
-  for (const k in VECHTGIDS){ const b = maak('button', 'gtab' + (k === w ? ' on' : ''), VECHTGIDS[k].naam); b.type = 'button'; b.onclick = () => vgOpen(k); kop.append(b); }
+  for (const k in VECHTGIDS){ const b = maak('button', 'gtab' + (k === w ? ' on' : ''), STAMMEN[k].naam); b.type = 'button'; b.onclick = () => vgOpen(k); kop.append(b); }
   const dicht = maak('button', 'gdicht', tn('Close', 'Sluiten')); dicht.type = 'button'; dicht.append(maak('kbd', '', 'Esc')); dicht.onclick = vgDicht; kop.append(dicht);
   let vorig = '';
   G.zetten.forEach((z, i) => {
@@ -108624,8 +108653,8 @@ function vgKies(i){
   el.querySelectorAll('.gzet').forEach((b, j) => { b.classList.toggle('on', j === vg.nr); if (j === vg.nr) b.focus(); });
   el.querySelector('h2').textContent = z.naam; el.querySelector('.gtekst p').textContent = tn(...z.t); el.querySelector('.gkost').textContent = tn(...z.kost);
   el.querySelector('.gknop').replaceChildren(...z.toets.map(t => { const los = Array.isArray(t) || t === '+', e = document.createElement(los ? 'span' : 'kbd'); e.textContent = Array.isArray(t) ? tn(...t) : t; return e; }));
-  v.src = vgFilm(G, z); v.play().catch(() => {});
-  v.oncanplaythrough = () => { v.oncanplaythrough = null; if (vg.open) fetch(vgFilm(G, G.zetten[(vg.nr + 1) % n])).then(r => r.blob()).catch(() => {}); };   // het volgende vast in de cache
+  v.src = vgFilm(vg.wapen, z.film); v.play().catch(() => {});
+  v.oncanplaythrough = () => { v.oncanplaythrough = null; if (vg.open) fetch(vgFilm(vg.wapen, G.zetten[(vg.nr + 1) % n].film)).then(r => r.blob()).catch(() => {}); };   // het volgende vast in de cache
 }
 function vgDicht(){
   if (!vg.open) return;
@@ -108639,6 +108668,11 @@ function vgDicht(){
   const el = document.createElement('div'); el.id = 'vechtgids'; document.body.appendChild(el);   // los van de lobby, net als de Play Points Shop
   el.addEventListener('click', e => { if (e.target === el) vgDicht(); });                  // naast het scherm klikken sluit hem
   pvpEl('vgkaart').onclick = () => vgOpen(vgWapen());
+  for (const [id, w] of [['mpwpspeer', 'speer'], ['mpwpstok', 'stok'], ['mpwpvuur', 'vuur']]){
+    const b = pvpEl(id);
+    b.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') stamPop(w); }); b.addEventListener('pointerleave', () => stamPop());
+    b.addEventListener('focus', () => { if (b.matches(':focus-visible')) stamPop(w); }); b.addEventListener('blur', () => stamPop());
+  }
   addEventListener('keydown', e => {
     if (!vg.open || /^F\d/.test(e.key)) return;
     e.stopImmediatePropagation();
@@ -109040,7 +109074,7 @@ function mpTeamToon(){
     const nm = document.createElement('b'); nm.textContent = (r.naam || mpBroekNaam(r.broek) || 'Player ' + (r.p + 1)) + (r.ik ? ' (you)' : '');
     const ti = document.createElement('small'); ti.className = 'mptitel'; ti.textContent = r.titel;
     const br = document.createElement('span'), stip = document.createElement('i');
-    br.append(stip, mpBroekNaam(r.broek) + ' \u00b7 ' + (r.wapen === 'vuur' ? 'Torch' : r.wapen === 'stok' ? 'Sticks' : 'Spear'));
+    br.append(stip, mpBroekNaam(r.broek) + ' \u00b7 ' + (STAMMEN[r.wapen] || STAMMEN.speer).naam);
     const st = document.createElement('em');
     st.textContent = r.host ? 'Host' : r.klaar ? 'Ready' : 'Not ready';
     k.append(cv, nm, ti, br, st); doos.append(k);
