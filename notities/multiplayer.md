@@ -54,6 +54,22 @@ zoekraakte. Blijkt het TURN te zijn, dan helpt alleen stap 3 echt, en die wacht 
   (`pvp.weg`), dan sluit `toMenu` hem (`pvpStop`) en sta je weer bij Host en Join.
 - Wat de gast kan kiezen: niets. Alleen de host stelt in.
 
+### De versiecontrole (gebouwd, 27-12-2026)
+
+`MP_CODE`, `mpCode`, `mpCodeStand`, `mpVersieToon`, `#mpversie`
+
+Een gast met een oude pagina kende de map The Broken Tower niet. `mpcKaart` valt dan stil terug op klein Kofara, en omdat dat niet bij de
+gekozen map hoorde ging de winkel niet als hof open maar zette hem in de oude winkelkamer.
+
+- Host en gast sturen elkaar een som over hun eigen script (`cd` in `welkom`, en het bericht `code`). Geen datum: een uitrol met alleen
+  documentatie houdt zo niemand tegen. De datum (`versieTijd`) zegt alleen wie de oudste heeft.
+- Verschilt de som, dan staat boven de knoppen wie moet verversen. De host kan niet starten en de gast kan geen Ready geven. Wie zelf de
+  oudste heeft krijgt de knop **Refresh the page**. Verversen verlaat de lobby, dus hij moet daarna opnieuw met de code erin.
+- Stuurt een gast binnen `MP_CODE.geduld` seconden niets, dan speelt hij een versie van voor deze controle en telt hij als oud.
+- Terugkomen midden in een potje (`MP_TERUG`) wordt niet tegengehouden: de controle telt weer zodra het team in de lobby is.
+
+Testen: `node tools/versiecontrole_test.js` (host en gast gelijk, ouder, nieuwer en van voor de controle).
+
 ### Duel-regels
 
 | regel | standaard | wat |
@@ -764,10 +780,12 @@ Klein Kofara (`dye`) met het linkerdeel van Stad 26 erbij. Advies 3 tot 4 speler
 De starts, het wapenrek, de hof en de winkel zijn die van klein Kofara: het level is een kopie van `MP_COOP_LEVEL`, en de toren, zijn
 galerij, de kraam en de props komen uit `STAD_26`. `kofKaart(id)` is waar voor allebei (Shani, Jeradi, `dcKaart`).
 
-- **Vaste maat** (`vasteMaat: 900` in het level): huizen en decor schalen anders mee met de vensterhoogte, terwijl spelers en vijanden
-  in px over de lijn gaan. Hier rekent `schaalH` op elk scherm met 900 en zoomt de camera het verschil weg (`maatRek`, in `viewBasis`
+- **Vaste maat** (`vasteMaat: 700` in het level): huizen en decor schalen anders mee met de vensterhoogte, terwijl spelers en vijanden
+  in px over de lijn gaan. Hier rekent `schaalH` op elk scherm met 700 en zoomt de camera het verschil weg (`maatRek`, in `viewBasis`
   en `camUpdate`). Amir is dus even groot in beeld als op een andere map, en elke x klopt bij iedereen. Vaste plekken mogen daarom
-  gewoon getallen zijn (`MPC_TOREN_TON`, de fonteintjes in `dauw`).
+  gewoon getallen zijn (`MPC_TOREN_TON`, `starts`, `midden`, de fonteintjes in `dauw`); verander je de maat, reken ze dan opnieuw uit.
+  700 is bewust: snelheden en de winkelkamers (`MPC_WINKEL_KAMER`) staan vast in px, dus alleen op de maat van een laptopvenster (702) zijn
+  ze gelijk aan klein Kofara. Tot 27-12-2026 was het 900: toen liep iedereen 22% trager en was de winkel van Duka 7,6 Amir breed in plaats van 9,7.
 - **Dieren** (`torenSpawn`): uit de grot links, het hol tussen toren en stad, en de kooien rechts, uit een knikkerzak. Een hol waar een
   speler binnen 1,6 Amir van staat doet niet mee (`vrij`). Een dier begint in het donker van het gat (`holTeken`; de gasten krijgen `hol`).
 - **Mensen** komen uit de deuren van klein Kofara en uit de open gaten van de toren (beneden en op de galerij). Een ruine heeft geen
@@ -778,7 +796,7 @@ galerij, de kraam en de props komen uit `STAD_26`. `kofKaart(id)` is waar voor a
   de verte staat aan met `rotslaag`.
 - **Lijsten**: eigen high scores (`HS_MAPS`), en Random map kiest hem pas met 3 of 4 spelers.
 
-Testen: `node tools/kofara_deuren_test.js --kaart toren`, `node tools/kofara_rand_test.js --kaart toren` en `node tools/mptest.js --kaart toren --vier --cb`.
+Testen: `node tools/kofara_maat_test.js` (tempo, winkel, tonplekken), `node tools/kofara_deuren_test.js --kaart toren`, `node tools/kofara_rand_test.js --kaart toren` en `node tools/mptest.js --kaart toren --vier --cb`.
 
 ## Ishmul, de voorstad (gebouwd, 19-11-2026)
 

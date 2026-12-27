@@ -190,6 +190,15 @@ wapens, elke hinderlaag van elk level, het marktplein met alle vier de handelaar
 `node tools/kofara_deuren_test.js` laat in Co-op per soort een vijand uit een deur op de galerij of het balkon komen en kijkt drie seconden
 of hij daar blijft staan, ook als het venster lager of hoger wordt (`--kaart ishmul` voor Ishmul, `--shots map`, `--html bestand` voor een oude versie).
 
+## De maat van groot Kofara: tools/kofara_maat_test.js
+
+`node tools/kofara_maat_test.js [--shots map]`: The Broken Tower naast klein Kofara op een laptop (looptempo, winkelkamer, Amir in beeld), hetzelfde op een
+groot scherm, en of elke tonplek, start en dauwplek op een vloer binnen de map ligt. Zo'n twee minuten.
+
+## De versiecontrole in de lobby: tools/versiecontrole_test.js
+
+`node tools/versiecontrole_test.js [--shots map]`: een host en gasten met dezelfde, een oudere, een nieuwere en een versie van voor de controle. Bijna twee minuten.
+
 ## Groot Kofara: tools/kofara_groot_test.js
 
 Op een telefoon: `node tools/kofara_tel_test.js` tikt door het menu, telt de geladen bestanden en loopt met de joystick de kaart af.
