@@ -32,7 +32,7 @@ python3 tools/docscheck.py             voor elke commit: klopt de documentatie n
 ```
 
 Meer tools (speelrobot, runecheck, beeldgelijk, schildduel, poorttest, arena-assets, stadlucht): `notities/tools.md`.
-Na nieuwe of vervangen sprites: `python3 tools/gen-klein.py` en dan `python3 tools/gen-offline-manifest.py`. Welk
+Na nieuwe of vervangen sprites: `python3 tools/gen-klein.py`, bij decor `python3 tools/decor_webp.py` (het spel laadt de webp), en dan `python3 tools/gen-offline-manifest.py`. Welk
 script na welk asset: `notities/assets.md`.
 
 Er is geen testsuite, dus kijk zelf na wat je aanraakte: speelt het level uit, blijft de speer vindbaar, staat er niets

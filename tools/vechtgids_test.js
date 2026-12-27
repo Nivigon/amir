@@ -1,4 +1,4 @@
-// De gids How to fight (VECHTGIDS): het kaartje in de lobby bij Torch en niet bij Spear, elk filmpje speelt, de toetsen, sluiten bij de start,
+// De gids How to fight (VECHTGIDS): de popup en het kaartje van elke stam in de lobby, elk filmpje speelt, de toetsen, sluiten bij de start,
 // samen met anderen, Nederlands, en of alles past op een klein en een groot scherm.
 //   node tools/vechtgids_test.js [uitmap]   (standaard /tmp/vechtgids)
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
@@ -24,9 +24,16 @@ let mis = 0; const meld = (o, t) => { console.log((o ? 'OK   ' : 'FOUT ') + t); 
   const binnen = p => p.evaluate(() => { const r = document.getElementById('mpamir').getBoundingClientRect(), k = document.getElementById('vgkaart').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && k.left >= r.left && k.right <= r.right && k.height > 20; });
   const vol = async () => {
     const p = await nieuw(1366, 768);
-    await p.click('#mpwpspeer'); meld(!await p.isVisible('#vgkaart') && !p.film.length, 'Spear: geen kaartje, geen filmpje geladen');
+    for (const [id, map, naam] of [['stok', 'sticks', 'Bhubesi'], ['speer', 'spear', 'Mkuki']]){
+      await p.click('#mpwp' + id); await p.mouse.move(5, 5); await p.waitForFunction(() => document.querySelector('#vgkaart video').currentTime > 0.1, null, { timeout: 15000 });
+      meld(await p.evaluate(([m, n]) => { const k = document.getElementById('vgkaart'); return k.disabled && k.querySelector('video').src.endsWith(m + '/card.webm') && k.querySelector('b').textContent === n; }, [map, naam]) && await binnen(p), naam + ': zijn filmpje speelt, en het kaartje opent nog niets'); }
+    p.film.length = 0;
+    for (const [id, titel] of [['speer', 'Mkuki, the spear tribe'], ['stok', 'Bhubesi, the induku stick tribe'], ['vuur', 'Mwenge, the torch tribe']]){
+      await p.hover('#mpwp' + id); await p.waitForFunction(() => { const v = document.querySelector('#stampop video'); return v.currentTime > 0.1 && v.videoWidth === 528; }, null, { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(400);
+      meld(await p.evaluate(t => { const e = document.getElementById('stampop'), r = e.getBoundingClientRect(); return e.classList.contains('on') && e.querySelector('b').textContent === t && r.top >= 0 && r.bottom <= innerHeight && r.right <= innerWidth; }, titel), 'popup ' + titel); await p.screenshot({ path: D + 'popup_' + id + '.png' }); }
+    await p.mouse.move(5, 5); await p.waitForTimeout(300); meld(await p.evaluate(() => { const e = document.getElementById('stampop'); return !e.classList.contains('on') && e.querySelector('video').paused && pvp.wapen[0] === 'speer'; }), 'muis weg: popup dicht, en hij koos niets');
     await p.click('#mpwpvuur'); await p.waitForFunction(() => document.querySelector('#vgkaart video').currentTime > 0.1, null, { timeout: 15000 });
-    meld(await binnen(p) && [...new Set(p.film)].join() === 'card.webm', 'Torch: het kaartje speelt, en alleen dat is geladen'); await p.waitForTimeout(1500); await p.screenshot({ path: D + 'lobby.png' });
+    await p.mouse.move(5, 5); meld(await binnen(p) && [...new Set(p.film)].join() === 'card.webm', 'Mwenge: het kaartje speelt, en alleen kaartjes zijn geladen'); await p.waitForTimeout(1500); await p.screenshot({ path: D + 'lobby.png' });
     await p.click('#vgkaart'); const n = await p.evaluate(() => VECHTGIDS.vuur.zetten.length);
     for (let i = 0; i < n; i++){ const s = await speelt(p), q = await p.evaluate(() => [vg.nr, document.querySelector('#vechtgids h2').textContent]); if (!s || q[0] !== i) meld(false, 'filmpje ' + i + ' ' + q);
       if (i === 5) await p.screenshot({ path: D + 'gids.png' }); if (i < n - 1) await p.keyboard.press('ArrowDown'); }
@@ -42,8 +49,11 @@ let mis = 0; const meld = (o, t) => { console.log((o ? 'OK   ' : 'FOUT ') + t); 
   const samen = async () => {
     const p = await nieuw(1366, 768); await p.click('#mpwpvuur');
     await p.evaluate(() => { pvp.solo = false; pvp.spelers = [0, 1, 2]; pvp.naam[1] = 'Kofi'; pvp.broek[1] = 'mk3'; pvp.broek[2] = 'mk1'; pvp.klaarVan = { 1: true }; pvp.wapen[1] = pvp.wapen[2] = 'speer'; mpLobbyToon(); mpWapenToon(); mpKnoppen(); });
-    await p.waitForTimeout(2000); await p.screenshot({ path: D + 'samen.png' }); meld(await binnen(p), 'met drie spelers past het kaartje op 1366x768');
+    await p.waitForTimeout(2000); await p.hover('#mpwpstok'); await p.waitForTimeout(700); await p.screenshot({ path: D + 'samen.png' }); await p.mouse.move(5, 5); meld(await binnen(p), 'met drie spelers past het kaartje op 1366x768');
     await p.setViewportSize({ width: 1280, height: 640 }); await p.waitForTimeout(300); await p.screenshot({ path: D + 'samen_klein.png' }); meld(await binnen(p), 'en op 1280x640');
+    for (const [b0, h] of [[1366, 768], [1280, 720], [1280, 640]]){ await p.setViewportSize({ width: b0, height: h }); await p.click('#mpwpspeer'); await p.hover('#mpwpvuur'); await p.waitForTimeout(500); await p.screenshot({ path: D + 'mkuki_' + h + '.png' });
+      meld(await p.evaluate(() => ['mpamir', 'stampop'].every(i => { const r = document.getElementById(i).getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; })), 'Mkuki samen, met de popup, op ' + b0 + 'x' + h); }
+    await p.click('#mpwpvuur');
     await p.click('#vgkaart'); meld(await speelt(p) && await past(p), 'de gids op 1280x640'); await p.screenshot({ path: D + 'gids_klein.png' }); meld(!p.fout.length, 'geen fouten ' + p.fout.join(' | '));
   };
   const nl = async () => {

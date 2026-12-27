@@ -163,6 +163,12 @@ meet de versies om en om, want een enkele ronde is vooral ruis.
 sandbox. De kooi breekt pas bij de derde, de stokken tellen niet, en zijn open moment duurt zo'n 1,42 s (`KOOI_DEUK`).
 Daarna de drukte (`KOOI_DRUKTE`): met drie bandieten om Amir wacht hij op afstand, met een over komt hij en slaat hij.
 
+## De koereiger: tools/koereiger_test.js
+
+`node tools/koereiger_test.js gedrag` (een halve minuut): waarvan hij schrikt, de kant waar hij heen vliegt, of zijn voeten blijven staan,
+de verdeling over 400 rondes en of er nooit twee in beeld zijn. `meet ishmul` of `meet raid` (met `cb` voor het Chromebook-profiel)
+geeft de tijd per beeld met en zonder vogel, `film boom map` of `film grond map` een reeks beelden van het opvliegen.
+
 ## De caracal: tools/caracal_test.js
 
 `node tools/caracal_test.js` (een paar minuten; `--deel paal|wacht|vecht|dak|zand|speel` voor een deel, `--uit map` voor de schermafdrukken):
@@ -482,3 +488,20 @@ en `node tools/mptest.js --vuur gast --spelers 2 --deel winkel` (ook `host`: het
 `node tools/jeradi_test.js [map]` (sandbox: wandelen, fluisteren, betrapt, zijn kistje, met zijn rug naar ons, nergens een sprong tussen de
 beelden), `node tools/jeradi_solo_test.js [map]` (de lobby, de knikkerzak, Off en alleen spelen) en `node tools/mptest.js --jeradi
 --spelers 2 [--kaart raid|heist|dye] [--naKivuli]`. Draai de Co-op-proeven een voor een: twee tegelijk vraagt te veel geheugen.
+
+## Wat een map kost: tools/ishmul_meet.js
+
+`node tools/ishmul_meet.js` start een map van Co-op Survival (`--kaart ishmul`, `heist`, `dye`, `raid`, `karavaan`) en meet de MB's per
+groep bovenop het menu, hoe lang het laden duurt, en per plek de tekentijd bij dag en maan met hoeveel de kleigrond over elkaar
+tekent. `--net 100` doet een lijn van 100 Mbit na, `--klein` neemt de kleine set, `--shots map` maakt beelden, en `--root` is een
+andere werkmap (een `git worktree` van de vorige versie) om voor en na te vergelijken. Draai hem alleen, anders meet je de
+andere test mee. De MB's lees je af op volle snelheid: over een trage lijn vraagt de waakhond (`laadWaak`) plaatjes die langer dan 12
+seconden openstaan nog een keer.
+
+De proef van 26-12-2026 (alle vijandsoorten aan, twee rondes): 450 MB werd 320 MB (decor 85,5 naar 21, de spion 73 naar 7,4), en op
+100 Mbit was alles binnen na 40 s in plaats van 53. Per beeld scheelt het bij de kleigrond een paar ms, elders niets meetbaars.
+
+## De kleigrond gelijk: tools/kleigrond_gelijk.js
+
+`node tools/kleigrond_gelijk.js [--kaart heist] [--breed 1920 --hoog 1080] [--dpr 1.5]`: zie "Wat onder de strook ligt" in
+`notities/grondsoort.md`.

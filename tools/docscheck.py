@@ -7,13 +7,16 @@
 
 FOUT     stuk: een verwijzing naar een notitie die niet bestaat, een em-dash, een te lange CLAUDE.md,
          of iets om op te rapen dat achter decor kan verdwijnen (de laag van de vondsten, vondstenTeken), of een
-         veranderd plaatje of geluid waarvan offline-assets.json nog de oude hash heeft
+         veranderd plaatje of geluid waarvan offline-assets.json nog de oude hash heeft, of een decorplaat (png)
+         die nieuwer is dan zijn webp (tools/decor_webp.py)
 LET OP   waarschijnlijk verouderd: een codenaam uit de index die niet meer in de code staat, een
          notitie waar niets naar verwijst, of code die veranderde zonder dat de documentatie meeging
 
 Het script verandert niets, het meldt alleen. Exitcode 1 bij een FOUT.
 """
 import hashlib, json, os, re, subprocess, sys
+
+import decor_webp, figuur_palet
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
@@ -166,6 +169,11 @@ def main():
         sys.exit(0)
     check_basis()
     check_vondsten()
+    for r in decor_webp.controle():
+        fout.append(r + ' (python3 tools/decor_webp.py, dan tools/gen-offline-manifest.py)')
+    vol = figuur_palet.controle()
+    if vol:
+        let.append(f'{len(vol)} frames in volle kleur, bijvoorbeeld {vol[0]} (python3 tools/figuur_palet.py)')
     tegen = args[args.index('--tegen') + 1] if '--tegen' in args else None
     check_lijst(tegen or 'origin/main')
     if tegen:

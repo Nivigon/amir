@@ -3,10 +3,19 @@
 Gebouwd op 26-12-2026. Per wapen de aanvallen, elk met een filmpje uit het echte spel, de toetsen, wat het kost en een of twee
 zinnen uitleg. Niet verwarren met `GIDS`, dat is de gids-figuur uit de tutorial.
 
+## De drie stammen (`STAMMEN`)
+Besluit van Tom (26-12-2026): in de lobby kies je een naam, met het wapen er klein onder: **Mkuki** (Spear), **Bhubesi** (Induku sticks)
+en **Mwenge** (Torch). Mkuki is speer en mwenge fakkel in het Swahili, ibhubesi is leeuw en induku vechtstok in het Zulu. "Induku" staat
+alleen waar je hem kiest; in de uitleg en de winkel heten ze gewoon sticks. War staff viel af (dat is een lange stok), en lion tribe
+ook (dan zie je niet welk wapen je kiest).
+- **De popup** (`#stampop`, `stamPop`): met de muis op een knop, of met Tab, speelt naast je Amir het filmpje van die stam, met de titel
+  en een zin. Hij kiest niets en vangt geen muis. De naam staat ook op de kaartjes van je teamgenoten en op de tab in de gids.
+
 ## In het spel
 - **Het kaartje** (`#vgkaart`, `vgKaart`): onder de wapenkeuze in de lobby, solo en samen, in Survival en in de Co-op episode. Het speelt
   `design/vechtgids/<wapen>/card.webm` (0,1 MB) en staat stil zodra de gids open is of de lobby dicht. Op een laag scherm wordt het
-  smaller, en onder 640 px is het alleen de tekst. Een wapen zonder rij in `VECHTGIDS` heeft geen kaartje en houdt zijn regel uitleg.
+  smaller, en onder 640 px is het alleen de tekst. Een stam zonder rij in `VECHTGIDS` (nu Mkuki en Bhubesi) heeft het filmpje wel, met
+  zijn naam erin, maar het opent niets; onder 680 px hoog valt het weg.
 - **De gids** (`#vechtgids`, `vgOpen`, `vgKies`, `vgDicht`): links de aanvallen (Basics, Tricks, Upgrades), rechts het filmpje, eronder
   de uitleg. Pijl omhoog en omlaag, Esc of ernaast klikken sluit. De start van het potje sluit hem ook (`mpBroekStart`). Een tab per
   wapen in `VECHTGIDS`.
@@ -16,7 +25,8 @@ zinnen uitleg. Niet verwarren met `GIDS`, dat is de gids-figuur uit de tutorial.
 ## Een wapen erbij
 1. Neem de filmpjes op met `tools/vechtgids_clip.js`: een rij in `START` (het lege level), een in `CLIPS`, twee clips samen in `PAREN`, en de clip van het kaartje in
    `KAART`. De uitleg staat bovenin het script. Eerst `--proef`, dan scherp.
-2. Een rij in `VECHTGIDS`: de sleutel is `speer`, `stok` of `vuur` (`vgWapen`), `map` is de map met de filmpjes.
+2. Een rij in `VECHTGIDS`: de sleutel is `speer`, `stok` of `vuur` (`vgWapen`), de map staat in `STAMMEN`. Haal
+   zijn clip dan ook uit `ALLEENKAART` als hij een eigen aanval in de gids wordt, en kijk of het kaartje past op 1280x640.
 3. `python3 tools/gen-offline-manifest.py` en `node tools/vechtgids_test.js`.
 
 ## Wat de filmpjes van Torch leerden
@@ -28,11 +38,12 @@ zinnen uitleg. Niet verwarren met `GIDS`, dat is de gids-figuur uit de tutorial.
 - Een bandiet met 3 levens is na een combo soms al dood; in Burning slam en Momentum heeft hij er 5 (`hp`).
 
 ## Sticks: de filmpjes (26-12-2026)
-Opgenomen, maar nog **niet in het spel**: er is geen rij `stok` in `VECHTGIDS`, dus geen kaartje en geen tab. Ze staan in
-`design/vechtgids/sticks/`; het kaartje is `card.webm` (The counter). Alles is de kit van Survival en Co-op, nagemeten in de log.
+Opgenomen, maar nog **niet in het spel**: er is geen rij `stok` in `VECHTGIDS`, dus geen tab. Ze staan in `design/vechtgids/sticks/`.
+Het kaartje `card.webm` dat al in de lobby speelt is de clip `kaart`. Alles is de kit van Survival en Co-op, nagemeten in de log.
 
 | film | naam | toetsen | wat er gebeurt |
 | --- | --- | --- | --- |
+| `kit` | de hele kern in een filmpje (27-12-2026) | F, F, C, F, dan in de lucht ↓ + F | twee slagen, blok, counter (STUNNED), en de Ground slam op hem en een tweede bandiet |
 | `two_strikes` | Two strikes | F, F | twee keer een half leven; daarna gaat hij in dekking, een derde slag ketst af |
 | `block` | Block | C vasthouden | zijn klap kaatst af, alleen van voren, hooguit 3 s |
 | `counter` | The counter | C, dan F | een heel leven en 2 s STUNNED, alleen na een gevangen klap |

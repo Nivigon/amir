@@ -10,6 +10,8 @@ Draai dit opnieuw zodra je sprites toevoegt of vervangt, en daarna de
 manifestgenerator:
 
     python3 tools/gen-klein.py
+    python3 tools/tint_bak.py             (de witte stad, als er een plaat van de stad bij zat)
+    python3 tools/decor_webp.py           (het decor van Ishmul gaat als webp het spel in, ook uit klein/)
     python3 tools/gen-offline-manifest.py
 
 Welke plaatjes meedoen staat hieronder in DOELEN, en dat is met opzet een korte
@@ -32,8 +34,11 @@ Vereist Pillow: pip install pillow
 """
 
 import os
+import re
 import shutil
 import sys
+
+import decor_webp
 
 try:
     from PIL import Image
@@ -147,6 +152,8 @@ DOELEN = [
     ('design/stad/trap.png', 60),       # 4,7x
     # de poorten tussen de straten (Oaktown): tekencode rekent met naturalWidth, dus de halve plaat komt op dezelfde maat
     ('design/stad/poort_recht.png', 60),
+    # de koereiger (KOE): de vellen, als webp; blad.png blijft groot (op een Chromebook zijn er geen blaadjes)
+    *[('design/koereiger/%s.webp' % k, 60) for k in ('idle', 'poetsen', 'eten', 'schrik', 'vlucht')],
     # het plein: de put en de pleinwand (de tekencode rekt ze naar vaste maten); plein.png niet, net als straat.png
     ('design/stad/put.png', 60),
     ('design/stad/pleinwand.png', 60),
@@ -206,7 +213,7 @@ def verwerk(rel, drempel, factor=FACTOR):
     h = max(1, round(im.height * factor))
     if im.mode not in ('RGBA', 'LA'):
         im = im.convert('RGBA')
-    im.resize((w, h), Image.LANCZOS).save(dst, optimize=True)
+    im.resize((w, h), Image.LANCZOS).save(dst, **({'quality': 88, 'method': 6} if rel.endswith('.webp') else {'optimize': True}))
     return True
 
 
@@ -237,7 +244,9 @@ def main():
         for name in filenames:
             abspad = os.path.join(dirpath, name)
             rel = os.path.relpath(abspad, basis).replace(os.sep, '/')
-            if rel not in gezien:
+            # de webp naast een kleine png (decor_webp.py) en de witte versie (tint_bak.py) horen bij hun origineel
+            bron = re.sub(r'/tint_[^/]+/', '/', rel)
+            if rel not in gezien and bron not in gezien and bron[:-5] + '.png' not in gezien:
                 os.remove(abspad)
                 weg += 1
         if not os.listdir(dirpath) and dirpath != basis:
@@ -251,10 +260,11 @@ def main():
     # het spel de kleine map probeert; staat er iets niet bij, dan blijft die familie
     # stilletjes de grote versie laden. Hier afdrukken, zodat je kunt vergelijken.
     print('\nKLEIN_FAM in index.html hoort te zijn:')
+    webp = set(decor_webp.bronnen())
     for doel in DOELEN:
         pad = doel[0]
         vol = os.path.join(ROOT, pad)
-        print(f"  '{pad}/'," if os.path.isdir(vol) else f"  '{pad}',")
+        print(f"  '{pad}/'," if os.path.isdir(vol) else f"  '{decor_webp.webp_van(pad) if pad in webp else pad}',")
 
     # De doelen met een eigen factor: het spel leest hoeveel keer kleiner het plaatje is
     # uit KLEIN_BRON (bronW en bronH rekenen daarmee terug naar de maat van het origineel).
