@@ -48,3 +48,15 @@ Alle drie de ontwerpen blijven bewaard; **we beginnen met A**.
   0,80 (A), 0,835 (B) en 0,825 (C) van de lengte, gemeten vanaf de punt.
 - De speer is **Golden Opportunity** (Tom, 27-12-2026; zie `notities/speer.md`): hij werkt al in Co-op en Test 114, en wordt de drop van
   N'ondo. De drop is nog niet gebouwd: N'ondo is nog geen vijand in Co-op. Tot dan staat de speer in de winkel (100 goud).
+
+## N'ondo in Co-op: wat Tom al besloot (nog te bouwen)
+
+Tom, 27-12-2026. Bouw dit als N'ondo als vijand in Co-op komt; het voorbeeld is steeds Reinier (`notities/multiplayer.md`, "Reinier in Survival").
+
+- **Aan en uit te zetten** in de lobby, zoals Reinier (`MP_SOORTEN`). Of hij standaard uit staat zoals Reinier: nog aan Tom.
+- **Een vinkje dat zijn speer zeker valt, een keer per potje**, zoals "Veteran's Axe drops for sure (once per game)" bij Reinier
+  (`bijlZeker`, `buitBijlKans`, `bijlGegeven`): Golden Opportunity, alleen als er iemand met de speer meespeelt. Zonder vinkje een knikkerzak.
+- **In het begin dezelfde waarde als Reinier** bij het trekken van een ronde. Bij Reinier is dat nu: vanaf ronde 6, daarna 2 op 6 uit de
+  knikkerzak, hij neemt de plek van 5 gewone spawns in (`MPC.reinier`), 150 punten (`MPC.punten`) en 15 goud (`MPC.killGoud`). Kijk bij het
+  bouwen wat er dan staat. Later af te stellen.
+- **Nog te vragen aan Tom:** mogen N'ondo en Reinier in dezelfde ronde komen, en gaat de speer uit de winkel zodra hij dropt?
