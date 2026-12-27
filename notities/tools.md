@@ -181,6 +181,10 @@ Samen, met een host en een gast: `node tools/mptest.js --gloed --spelers 2` (zie
 `node tools/gloed_test.js` (een paar minuten; `menu`, `levels`, `markt` of `mee` voor een deel, met een map erachter voor schermbeelden): de keuze uit drie
 wapens, elke hinderlaag van elk level, het marktplein met alle vier de handelaars voor elk wapen, en of alles meegaat naar het volgende level.
 
+## Geen veilige plek in Kofara: tools/kofara_rand_test.js
+
+`node tools/kofara_rand_test.js [map]`: vijanden vallen aan op de twee kooien rechts en bij een (nagebootste) gast voorbij de linker- en rechterrand van de host.
+
 ## De deuren boven in Kofara: tools/kofara_deuren_test.js
 
 `node tools/kofara_deuren_test.js` laat in Co-op per soort een vijand uit een deur op de galerij of het balkon komen en kijkt drie seconden
