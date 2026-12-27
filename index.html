@@ -108798,7 +108798,7 @@ function mpBroekStart(){
     const stok = mpStokken() && stokBank && imgReady(stokBank.staan[0]);   // met de stokken: zijn staande stokframe
     const img = stok ? stokBank.staan[0] : broekVbBeelden[Math.floor(now / 1000 * BROEK_VB.fps) % broekVbBeelden.length];
     g.clearRect(0, 0, cv.width, cv.height);
-    if (mpVuur()) mpVuurTeken(g, cv, now);           // de vuurspuwer in zijn eigen beelden
+    if (mpVuur()) mpVuurTeken(g, cv, now, undefined, false, bomAan());           // de vuurspuwer in zijn eigen beelden
     else if (imgReady(img)){
       const kr = bomAan() ? BOMMER.krimp : 1;        // plek boven zijn hoofd voor de Rosa Jihad Bomber (BOMMER)
       const teken = (id, doek, a) => mpAmirTeken(g, cv, img, stok, id, a, false, kr);
@@ -109631,7 +109631,7 @@ function ppTeken(now){
   if (cv.width !== W || cv.height !== H){ cv.width = W; cv.height = H; }
   const im = ppBeeld(now), stok = ppWap() === 'stok', g = cv.getContext('2d'), P = pp.pas;
   g.clearRect(0, 0, W, H);
-  if (ppWap() === 'vuur'){ if (W && H) mpVuurTeken(g, cv, now, ppVuurKl(P.vuur || ppDraagOutfit())); }
+  if (ppWap() === 'vuur'){ if (W && H) mpVuurTeken(g, cv, now, ppVuurKl(P.vuur || ppDraagOutfit()), false, pp.tab === 'fun' || bomAan()); }
   else if (imgReady(im) && W && H){
     const bom = pp.tab === 'fun' || bomAan(), kr = bom ? BOMMER.krimp : 1;
     mpAmirTeken(g, cv, im, stok, ppBeeldId(P[ppWap()] || ppDraagOutfit(), P.huid || ppDraagHuid()), 1, false, kr);
@@ -109898,7 +109898,7 @@ function mpTeamTeken(now){
     const oud = pvp.teamOud && pvp.teamOud[p], f = oud ? Math.min(1, (now - oud.t0) / 1000 / BROEK_VB.over) : 1;
     g.clearRect(0, 0, cv.width, cv.height);
     const kr = bomLijst()[p] ? BOMMER.krimp : 1;   // plek boven zijn hoofd voor de Rosa Jihad Bomber (BOMMER)
-    if (mpVuurVan(p)){ mpVuurTeken(g, cv, now + p * 700, vaOutfitVan(p), fl); if (pvp.teamOud) pvp.teamOud[p] = null; continue; }   // de vuurspuwer in zijn eigen beelden
+    if (mpVuurVan(p)){ mpVuurTeken(g, cv, now + p * 700, vaOutfitVan(p), fl, !!bomLijst()[p]); if (pvp.teamOud) pvp.teamOud[p] = null; continue; }   // de vuurspuwer in zijn eigen beelden
     if (f < 1){ const [im, st] = beeld(oud.wapen); if (imgReady(im)) mpAmirTeken(g, cv, im, st, oud.broek, 1, fl, kr); }   // de oude vol, de nieuwe komt erover
     else if (oud) pvp.teamOud[p] = null;
     const [im, st] = beeld(pvp.wapen[p]);
@@ -110207,14 +110207,24 @@ function mpVuurPas(){                                // bij elke wijziging in de
   mpBroekPas(); mpBroekToon(); mpWapenToon();
 }
 // het voorbeeld naast de lobby: ontspannen staan (de set rust), met de vlam op zijn fakkel
-function mpVuurTeken(g, cv, now, kl = vaOutfitNu(), spiegel = false){   // kl en spiegel: op het kaartje van een teamgenoot
+// Even groot en op dezelfde hoogte als Amir met de speer en de stokken (mpAmirTeken): MP_VUUR_PLEK.maat is zijn lengte naast die van hen,
+// voet de onderkant van zijn voorste voet in zijn doek, rand de lucht eronder, kop het midden en de bovenkant van zijn hoofd.
+// bom: met de Rosa Jihad Bomber boven zijn hoofd, en dan net als de anderen wat kleiner (BOMMER.krimp)
+const MP_VUUR_PLEK = { maat: 0.991, anker: 224, voet: 360, rand: 4.2, kop: [219.4, 79.4] };
+function mpVuurTeken(g, cv, now, kl = vaOutfitNu(), spiegel = false, bom = false){   // kl en spiegel: op het kaartje van een teamgenoot
   if (!va || !va.data || !vaBinnen()) return;
-  const J = va.data, S = J.sets.rust, f = vaFrame(S, now / 1000), e = S.b[f], k = cv.height / 310;
+  const J = va.data, S = J.sets.rust, f = vaFrame(S, now / 1000), e = S.b[f], M = MP_VUUR_PLEK;
+  const pas = Math.min(cv.width / (SPR_W * BROEK_VB.uit[1]), cv.height / SPR_H) * (bom ? BOMMER.krimp : 1), k = pas * M.maat;
+  const x0 = cv.width / 2 - M.anker * k, y0 = cv.height - pas * M.rand - M.voet * k;
   g.save(); if (spiegel){ g.translate(cv.width, 0); g.scale(-1, 1); }
-  g.translate(cv.width / 2 - 224 * k, cv.height - 352 * k); g.scale(k, k);   // 224 en 350: het anker en de grond van zijn doek
+  g.translate(x0, y0); g.scale(k, k);
   g.drawImage(vaDoek('rust', f, kl, ''), 0, 0, J.W, J.H);
-  if (e.f && vfKan('vlam')){ const [x, y] = vlKopVan(e); vlVlamTeken(x, y, 1.1, { set: 'rust', hk: 0, lang: 1.05 }, g, now / 1000); }   // dezelfde vlam als in het spel, met het vuur klaar
+  if (e.f && vfKan('vlam')){ const [x, y] = vlKopVan(e); vlVlamTeken(x, y, 1.25, { set: 'rust', hk: 0, lang: 1.05 }, g, now / 1000); }   // dezelfde vlam als in het spel, even groot als met volle lading (vsVlamPunt)
   g.restore();
+  if (bom){                                          // op dezelfde plek boven zijn hoofd als bij de anderen (bomLobbyTeken)
+    const hoog = cv.height * BOMMER.lobby, x = x0 + M.kop[0] * k;
+    bomTeken(g, spiegel ? cv.width - x : x, Math.max(hoog + 2, y0 + M.kop[1] * k - cv.height * 0.01), hoog, null, now);
+  }
 }
 function mpWapenAnder(p, w, vu){                     // vu: hij is de vuurspuwer
   if (!pvp || p == null || p === pvp.mij || (w !== 'speer' && w !== 'stok')) return;
