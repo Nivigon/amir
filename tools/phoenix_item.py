@@ -1,24 +1,20 @@
 #!/usr/bin/env python3
-"""De Phoenix Seed (Torch, zie "Phoenix Seed" in notities/multiplayer.md): het zilveren hart van Silver Pride in vuur en goud.
+"""De Phoenix Seed (Torch, zie "Phoenix Seed" in notities/multiplayer.md): een eigen zaad, met de slapende vogel erin.
 
-Uit:  items/phoenix/zaad.png en zaad_icoon.png (uit items/zilverhart/hart.png), en karakters/amir/tau/goud/tau_01.png en
+Uit:  items/phoenix/zaad.png en zaad_icoon.png (uit het vel van Grok in items/phoenix/bron/), en karakters/amir/tau/goud/tau_01.png en
 verder (Tau in goud, uit karakters/amir/tau/). Alles vooraf omgekleurd, zodat het spel er geen filter voor nodig heeft.
-
-Het grijs van het hart wordt een verloop van donkerrood naar oranje, de lichte vegen, de aderen en de rand worden goud.
-Het koord met de kralen houdt zijn eigen kleur.
 
     python3 tools/phoenix_item.py
 
-Daarna: python3 tools/gen-klein.py en python3 tools/gen-offline-manifest.py. Vereist Pillow en numpy.
+Daarna: python3 tools/gen-klein.py en python3 tools/gen-offline-manifest.py. Vereist Pillow, numpy en opencv.
 """
 import os
+import cv2
 import numpy as np
 from PIL import Image, ImageFilter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 pad = lambda *d: os.path.join(ROOT, *d)
-VERLOOP = [(0, (26, 6, 6)), (0.16, (74, 12, 8)), (0.34, (150, 30, 10)), (0.52, (214, 66, 14)), (0.7, (246, 122, 28)), (0.86, (255, 188, 72)), (1, (255, 240, 176))]
-GOUD = [(0, (92, 44, 8)), (0.4, (206, 136, 34)), (0.75, (255, 206, 92)), (1, (255, 246, 196))]
 GLOED, MARGE = (255, 120, 30), 20             # de warme gloed eromheen, en de ruimte daarvoor (px)
 
 def verloop(v, lijst):
@@ -27,28 +23,28 @@ def verloop(v, lijst):
 def waas(a, r):
     return np.asarray(Image.fromarray(np.uint8(np.clip(a, 0, 1) * 255)).filter(ImageFilter.GaussianBlur(r))) / 255.0
 
-b = np.asarray(Image.open(pad('items', 'zilverhart', 'hart.png')).convert('RGBA')) / 255.0
-b = np.pad(b, ((MARGE, MARGE), (MARGE, MARGE), (0, 0)))
-rgb, a = b[..., :3], b[..., 3]
-licht = rgb @ np.array([0.3, 0.59, 0.11])
-warm = rgb[..., 0] - rgb[..., 2]              # het koord en de kralen zijn warm, het zilver is koel
-koord = waas(((warm > 0.13) & (licht < 0.72)).astype(float), 1.0)
-v = np.clip((licht - 0.05) / 0.62, 0, 1)
-ader = np.clip((licht - waas(licht, 7)) * 7, 0, 1) * (licht > 0.3)
-veeg = np.clip((licht - 0.62) / 0.15, 0, 1)   # de lichte vegen: bladgoud
-binnen = np.clip((waas(a, 7) - 0.5) * 2, 0, 1)   # 0 aan de rand, 1 een stuk naar binnen
-rand = np.clip(1 - binnen / 0.72, 0, 1) * np.clip((licht - 0.12) / 0.12, 0, 1)   # de zwarte contour blijft donker
-kern = np.exp(-(((np.arange(a.shape[1]) / a.shape[1] - 0.45) / 0.3) ** 2)[None, :] - (((np.arange(a.shape[0]) / a.shape[0] - 0.62) / 0.24) ** 2)[:, None])
-uit = verloop(np.clip(v * 0.66 + 0.13 * kern * (v > 0.12), 0, 1), VERLOOP)   # in het midden gloeit hij van binnen
-goud = verloop(np.clip(v * 1.05 + 0.12, 0, 1), GOUD)
-g = np.clip(np.maximum(np.maximum(ader * 0.75, veeg * 0.8), rand * 0.95), 0, 1)[..., None]
-uit = uit * (1 - g) + goud * g
-uit = uit * (1 - koord[..., None]) + rgb * 255 * koord[..., None]
-halo = np.clip(waas(a, 9) * 0.85, 0, 1) * (1 - a)
-al = a + halo
-uit = (uit * a[..., None] + np.array(GLOED) * halo[..., None]) / np.maximum(al, 1e-6)[..., None]
+# ---- het zaad: uitgeknipt uit het vel van Grok met de drie ontwerpen. Tom koos nummer 2 (27-12-2026) en wil kunnen wisselen:
+# zet KEUZE op een andere naam en draai dit script opnieuw. De drie losse zaden staan in items/phoenix/bron/
+ONTWERPEN, KEUZE, HOOG = ('1_barsten', '2_slapende_vogel', '3_veren'), '2_slapende_vogel', 512
+s = cv2.imread(pad('items', 'phoenix', 'bron', 'phoenix_seed_drie_grok_8dcef9fa-4954-4119-a9a5-819493ca8fb9.jpg'))
+wit = (s.min(2) > 228).astype('uint8') * 255
+g = cv2.copyMakeBorder(wit, 1, 1, 1, 1, cv2.BORDER_CONSTANT, value=255); mk = np.zeros((g.shape[0] + 2, g.shape[1] + 2), 'uint8'); cv2.floodFill(g, mk, (0, 0), 128)
+leeg = g[1:-1, 1:-1] == 128
+lus = ((s.min(2) > 165) & (s.max(2).astype(int) - s.min(2) < 28) & ~leeg).astype('uint8')     # licht en kleurloos: de open lus van het koord
+n, l, st, _ = cv2.connectedComponentsWithStats(lus)
+for i in range(1, n):
+    if st[i, 4] > 250 and st[i, 3] > 60: leeg |= cv2.dilate((l == i).astype('uint8'), np.ones((3, 3), 'uint8')) > 0
+n, l, st, _ = cv2.connectedComponentsWithStats((~leeg).astype('uint8')); drie = sorted([i for i in range(1, n) if st[i, 4] > 23000], key=lambda i: st[i, 0])
+assert len(drie) == 3, len(drie)
+for i, naam in zip(drie, ONTWERPEN):
+    a = cv2.GaussianBlur(cv2.erode((l == i).astype('uint8'), np.ones((3, 3), 'uint8')) * 255, (3, 3), 0); y, x = np.where(a > 8)
+    k = Image.fromarray(np.dstack([s[..., ::-1], a])[y.min():y.max() + 1, x.min():x.max() + 1], 'RGBA'); k.save(pad('items', 'phoenix', 'bron', 'zaad_' + naam + '.png'), optimize=True)
+    if naam == KEUZE: los = k
+los = los.resize((round(los.width * HOOG / los.height), HOOG), Image.LANCZOS)
+b = np.pad(np.asarray(los) / 255.0, ((MARGE, MARGE), (MARGE, MARGE), (0, 0))); rgb, a = b[..., :3], b[..., 3]
+halo = np.clip(waas(a, 9) * 0.85, 0, 1) * (1 - a); al = a + halo      # de warme gloed eromheen
+uit = (rgb * 255 * a[..., None] + np.array(GLOED) * halo[..., None]) / np.maximum(al, 1e-6)[..., None]
 im = Image.fromarray(np.uint8(np.clip(np.dstack([uit, al * 255]), 0, 255)), 'RGBA')
-os.makedirs(pad('items', 'phoenix'), exist_ok=True)
 im.save(pad('items', 'phoenix', 'zaad.png'), optimize=True)
 ic = im.copy(); ic.thumbnail((84, 128), Image.LANCZOS); ic.save(pad('items', 'phoenix', 'zaad_icoon.png'), optimize=True)
 

@@ -1626,7 +1626,8 @@ Silver Pride voor wie met de fakkel speelt: hetzelfde effect, dezelfde prijzen (
 tweede kleur, geen tweede systeem: het zit in dezelfde tas (`zhCarry`), en `mpVuur()` zegt of het bij jou een zaad of een hart is.
 - **De kleur hangt af van wie hem neerlegt**, niet van wie kijkt: `z.vuur` op het hart in `zhLijst`, en `v: 1` in het bericht `zh`. Bij de iconen van je teamgenoten
   beslist `mpVuurVan(p)`.
-- **Het beeld** is vooraf omgekleurd met `tools/phoenix_item.py` (geen filter in het spel): `items/phoenix/zaad.png`, `zaad_icoon.png` en Tau in goud
+- **Het beeld** is sinds 27-12-2026 een eigen zaad met een slapende vogel (Tom koos nummer 2 van drie; `KEUZE` in `tools/phoenix_item.py` wisselt, de drie losse zaden staan in
+  `items/phoenix/bron/`). `tools/phoenix_item.py` maakt (geen filter in het spel) `items/phoenix/zaad.png`, `zaad_icoon.png` en Tau in goud
   (`karakters/amir/tau/goud/`, alleen geladen als er een Torch meespeelt). Zonder het leeuwenmedaillon. Het licht, de vonken, de ring en de flits staan per kleur in `ZH.kleur`.
 - Het geluid is voorlopig dat van Silver Pride. Tau en `karakters/amir/tau/goud/` hebben geen kleine versie (`KLEIN_ZONDER`).
 - Proef: `node tools/vuurcity_test.js [map] raid winkel` (solo) en `node tools/mptest.js --vuur gast --spelers 2 --deel winkel` (samen, ook `host`).

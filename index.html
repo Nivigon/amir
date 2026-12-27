@@ -359,7 +359,7 @@
   #mpwapen button{font-size:15px;line-height:1.15;padding:6px 9px;opacity:.6;white-space:nowrap}
   #mpwapen button small{display:block;margin-top:2px;font-size:11px;font-weight:500;letter-spacing:0;text-transform:none}
   #start:not(.vuurmag) #mpwpvuur{display:none}   /* de vuurspuwer: overal in Co-op en solo Survival, niet in het Duel (mpVuurMag) */
-  #start.vuur #mphuid,#start.vuur #pprij{display:none}   /* hij heeft eigen outfits (VUUR_OUTFIT), geen huidtint of Wardrobe */
+  #start.vuur #mphuid{display:none}   /* de vuurspuwer heeft geen huidtint; zijn outfits staan wel in de shop */
   #mpwapen button.on{opacity:1;border-color:var(--gold);color:var(--gold)}
   #start.vg #mpwpuitleg{max-width:none}
   #mpwpuitleg{color:rgba(242,232,213,.65);font-size:12px;text-align:center;max-width:14em;min-height:1.2em}
@@ -4394,7 +4394,7 @@ const TAAL_NL = {
     'Zeven straten van een stad van klei. Kies je wapen en hoe moeilijk het wordt. De kit van Co-op, goud voor elke kill en winkels onderweg',
   // het Testlab
   'Flat ground, place whatever you want to test': 'Vlakke grond, zet neer wat je wilt testen', 'Test levels': 'Testlevels', 'Loose try-outs': 'Losse proefstukken',
-  'Sticks': 'Stokken', 'Everything with the sticks': 'Alles met de stokken', 'The fire breather: thirteen versions to compare': 'De vuurspuwer: dertien versies om te vergelijken',
+  'Sticks': 'Stokken', 'Torch': 'Fakkel', 'Everything with the sticks': 'Alles met de stokken', 'The fire breather: thirteen versions to compare': 'De vuurspuwer: dertien versies om te vergelijken',
   'Rainforest': 'Regenwoud', 'Everything in the rainforest': 'Alles in het regenwoud', 'City tests': 'Stadstests',
   'The Sahel city: galleries, roofs and stalls': 'De Sahelstad: galerijen, daken en kramen', 'Elite tests': 'Elitetests',
   'Elite enemies and bosses, each in his own folder': 'Elites en bazen, elk in een eigen map', 'The axe veteran': 'De bijlveteraan', 'The Rubywarden': 'De Rubywarden',
@@ -41524,6 +41524,7 @@ function doorvalStart(tik, doek){
   for (const p of platsNear(sc)){
     if (world + sw <= p.left || world - sw >= p.right || Math.abs(p.topH - ph) > 2) continue;
     if (!doorvalbaar(p) || (doek && !p.springdoek)) return false;  // iets massiefs op dezelfde hoogte: dat draagt
+    if (p.stad === 'verfbrug' && !vhBijGoot(world)) return false;  // de brug van Kofara: alleen bij de goot (VERFHOF.goot)
     dun = true;
   }
   if (!dun) return false;
@@ -52597,7 +52598,10 @@ function binnenAchter(groundY, scale, cx){
     if (!binnenDeurV(d)) binnenGordijnTeken(d, I.deur, d.deur, voet, breed, groundY, scale, cx);
   }
   // een sierdeur: de deur naar de straat die je niet gebruikt (de winkel van Co-op: daar komt Kivuli binnen), met een doek
-  if (imgReady(I.deur)) for (const d of (b.sierDeuren || [])){
+  // en de uitgang naar een hof of een hut (hofDeur, hutDeur), ook als er geen sierdeur op die plek is ingevuld: waar E je naar buiten brengt staat altijd een deur
+  const sier = (b.sierDeuren || []).slice();
+  for (const x of [b.hofDeur, b.hutDeur]) if (Number.isFinite(x) && !sier.some(d => Math.abs(d.x - x) < BINNEN.vang)) sier.push({ x });
+  if (imgReady(I.deur)) for (const d of sier){
     const voet = binnenVloer(d.x, 0) - 0.02 * CHAR_H, breed = BINNEN.deurAmir * A * I.deur.naturalWidth / I.deur.naturalHeight;
     binnenPlaat(I.deur, d.x, voet, breed, groundY, scale, cx);
     binnenGordijnTeken({ gevel: 900 + Math.round(d.x), gordijn: d.gordijn }, I.deur, d.x, voet, breed, groundY, scale, cx);
@@ -62426,8 +62430,8 @@ function aquaductStraal(q, groundY, scale, cx, y1, opt = {}){
 // Beeld en looplijn komen uit dezelfde som (vhX en vhGrond): een Amir schaalt mee met het scherm, een wereld-x niet, dus bij
 // een ander venster schuift alles samen (vhStap zet Amir dan op dezelfde plek van de hof terug).
 // De straat is hoogte 0 (net als overal in de stad), de hofvloer ligt VERFHOF.hoogte Amir lager. De twee trappen en de straat naast de hof zijn gewone grond
-// (vhGrond, via terrainH en grondVloer), de brug is een dunne vloer eroverheen (vhPlats, soort verfbrug: twee keer omlaag en je
-// springt eraf, DOORVAL). Bij de bovenste paal ligt de brug op de trap: doorlopen is de straat, omlaag neemt de trap (vhNeer).
+// (vhGrond, via terrainH en grondVloer), de brug is een dunne vloer eroverheen (vhPlats, soort verfbrug: twee keer omlaag bij
+// de goot en je springt eraf, DOORVAL en VERFHOF.goot). Bij de bovenste paal ligt de brug op de trap: doorlopen is de straat, omlaag neemt de trap (vhNeer).
 // De trapwanden (laag 20) tekenen na Amir en zijn speer (vhVoorTeken): zijn voeten vallen erachter weg, net als bij BOOG.
 // Level: verfhof: { x, deur }: x is de wereld-x van het midden, deur is zon, legende of oog (de tempeldeur).
 const VERFHOF = {
@@ -62465,6 +62469,10 @@ const VERFHOF = {
     { t: 'kuip', s: 'aankleding/kuip_indigo', huis: 0, x: -0.46, y: -0.295, b: 0.59 }, { t: 'kuip', s: 'aankleding/kuip_oker', huis: 2, x: 2.0, y: -0.325, b: 0.65 },
     { s: 'aankleding/verfdoek_2', huis: 2, x: -0.96, y: -2.815, b: 0.33, h: 1.2 }, { s: 'aankleding/droogpaal', huis: 2, x: -0.635, y: -2.895, b: 0.08, h: 2.925 }
   ],
+  // de goot in de brug: het midden, zo ver ernaast (Amir) spring je er nog doorheen, en de pijl erboven (raidPijlVorm). De plaat is
+  // brug/goot; hier staat wat eroverheen beweegt: het straaltje uit de tuit van de vaas, de verf in de geul en de druppels van de lip
+  goot: { x: 6.1, vang: 0.4, pijl: { bij: 1.7, y: 0.07, hoog: 0.24, deins: 0.04, periode: 1.6, aanV: 4 },
+          tuit: [6.292, -0.02], in: [6.225, 0.115], geul: [0.03, 0.672], lip: 0.752, val: 1.9, druppel: 2.6, verf: '62,98,158' },
   slag: 0.6,                                         // zoveel Amir valt de schaduw van een gebouw opzij op de straat (overdag)
   rek: { x: 10.075, y: -0.855, b: 0.89, h: 0.92, doek: [[74, 45, 154, 386], [326, 45, 144, 391]], px: [545, 562] },
   rimpel: { duur: 5.5, rx: 264 / 682, ry: 67 / 256, my: 115.5 / 256, op: 0.22 },   // de verf in de put (deel van de plaat)
@@ -62514,8 +62522,9 @@ const VERFHOF = {
     { s: 'hof/aarde_onder', l: 10, x: 1, y: 2.36, b: 16.3992, h: 1.4979 },
     { rij: ['brug/brug_straat'], l: 11, x: 1.1389, y: 0, b: 4.9444, h: 0.4506, tot: 17.2253, fase: 0 },
     { rij: ['brug/brug_band_a', 'brug/brug_band_b'], l: 11.1, x: 1.1389, y: 0.272, b: 4.8642, h: 0.3426, tot: 17.2253 },   // de stenen rand van de brug
-    { s: 'aankleding/droogpaal', l: 11.5, x: 1.105, y: -2.545, b: 0.09, h: 2.65 },
-    { s: 'aankleding/droogpaal', l: 11.5, x: 3.83, y: -2.695, b: 0.09, h: 2.8 },
+    { s: 'brug/goot', l: 11.2, x: 5.7304, y: 0, b: 0.7387, h: 0.8251 }, { t: 'goot', l: 11.3 },   // de goot van Kofara: alleen hier spring je van de brug (VERFHOF.goot)
+    { s: 'aankleding/droogpaal', l: 11.5, x: 1.105, y: -2.545, b: 0.09, h: 2.56 },   // tot achter de borstwering, anders steekt hun voet eronder uit
+    { s: 'aankleding/droogpaal', l: 11.5, x: 3.83, y: -2.695, b: 0.09, h: 2.71 },
     { t: 'lijn', l: 11.6, x1: 1.15, y1: -2.335, x2: 3.875, y2: -2.445, w: [1, 'geel', 4], schaal: 0.95 },
     { t: 'lijn', l: 11.6, x1: 3.875, y1: -2.445, x2: 7.025, y2: -2.545, w: ['terracotta', 2, 6], schaal: 0.95 },
     // de borstwering staat alleen waar achter de straat de diepte van de hof ligt
@@ -62527,6 +62536,7 @@ const VERFHOF = {
     { s: 'verftoren', l: 13, x: 6.9105, y: -5.653, b: 2.9038, h: 5.7271 },
     // de deur van Bibi Shani: een stuk muur en de deur binnen het houten kozijn van de verftoren
     { s: 'aankleding/toren_muurstuk', l: 13.1, x: 7.757, y: -1.354, b: 1.253, h: 1.417 },
+    { s: 'aankleding/spuwer', l: 13.1, x: 6.471, y: -0.928, b: 0.7593, h: 0.4424 },   // boven de spoelvaas, droog
     { t: 'deur', l: 13.2, x: 8.383, y: 0.063, h: 1.219 },
     { s: 'tempel', l: 13, x: 11.2191, y: -4.7716, b: 3.1728, h: 4.8457 },
     { s: 'aankleding/doekstok', l: 14, x: 7.6137, y: -3.4769, b: 1.5394, h: 0.0516 },
@@ -62535,6 +62545,7 @@ const VERFHOF = {
     { s: 'design/stad/binnen/wand_kruiden', l: 14, x: 7.813, y: -0.617, b: 0.125, h: 0.219 },
     { s: 'design/stad/binnen/spul_kruiden', l: 16, x: 7.337, y: -0.204, b: 0.3, h: 0.304 },
     { s: 'design/stad/binnen/manden', l: 16, x: 9.11, y: -0.195, b: 0.27, h: 0.285 },
+    { s: 'aankleding/spoelvaas', l: 16, x: 6.21, y: -0.437, b: 0.6049, h: 0.6358 }, { t: 'straal', l: 16.1 },   // de vaas met spoelwater van de ververs, zijn tuit boven de goot
     { s: 'tempeldeuren/tempeldeur_zon_links', l: 14, x: 12.1451, y: -1.9475, b: 1.2284, h: 2.0216 },
     { s: 'tempeldeuren/tempeldeur_zon_rechts', l: 14, x: 12.1451, y: -1.9475, b: 1.2284, h: 2.0216 },
     { s: 'aankleding/verfdoek_1', l: 15, x: 7.7396, y: -3.4699, b: 0.3, h: 1.5067 },
@@ -62550,7 +62561,7 @@ const VERFHOF = {
     { t: 'doek', s: 'aankleding/rekdoek_1', l: 20.2, x: 1.56, y: 1.11, b: 0.27, h: 0.68 }, { t: 'doek', s: 'aankleding/rekdoek_2', l: 20.2, x: 1.98, y: 1.11, b: 0.27, h: 0.72 }
   ]
 };
-let vhImgs = null, vhLicht = 0, vhLichtTerug = null, vhKnop = null, vhOnder = null, vhVlam = [];
+let vhImgs = null, vhLicht = 0, vhLichtTerug = null, vhGootA = 0, vhKnop = null, vhOnder = null, vhVlam = [];
 let vhZetSc = 0, vhZetLv = null;
 let vhNeer = false, vhNeerVast = false, vhVg = null, vhXOud = 0, vhSc = 0, vhStartLv = null, vhHint = 0;
 function vhIm(s){
@@ -62712,7 +62723,7 @@ function vhStap(dt){
     vhVg = null;
   }
   vhSc = sc; vhXOud = level.verfhof.x;
-  vhkStap(dt);
+  vhkStap(dt); vhGootStap(dt);
   if (vhkNu()){ vhNeer = false; vhHint = 0; if (!onGround) vhVg = null; return; }      // in de kelder volgt hij zijn eigen trap
   if (binnenBij(world)){ vhNeer = false; vhVg = null; vhHint = 0; return; }   // in een kamer achter een deur van de hof
   if (!wand) world = Math.max(vhX(level.verfhof.loop[0], sc), world);   // The Dye Yard heeft zijn eigen grenzen (huisMargeStap)
@@ -62884,6 +62895,46 @@ function vhSlag(m, q){
   const g = ctx.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, stadSlagKleur(0.4)); g.addColorStop(1, stadSlagKleur(0.3));
   ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(m.x(q.x1), y0); ctx.lineTo(m.x(q.x2), y0); ctx.lineTo(m.x(q.x2 + k), y1); ctx.lineTo(m.x(q.x1 + k), y1); ctx.fill();
 }
+// ---- de goot van Kofara (VERFHOF.goot): de enige plek waar je van de brug de hof in springt ----
+// staat x bij de goot? Een brug zonder goot is overal open
+function vhBijGoot(x){ const G = VERFHOF.goot; return !G || Math.abs(vhA(x) - G.x) <= G.vang; }
+// de pijl komt op als hij op straat in de buurt is, en gaat weg zodra hij valt
+function vhGootStap(dt){
+  const P = VERFHOF.goot.pijl, dicht = level.verfhof.wand && !level.verfhof.open;
+  const aan = !dicht && !dead && !binnenNu() && !vhkNu() && Math.abs(ph - vhStraatH()) < 0.6 * CHAR_H && Math.abs(vhA(world) - VERFHOF.goot.x) < P.bij;
+  vhGootA = Math.max(0, Math.min(1, vhGootA + (aan ? dt : -dt) * P.aanV));
+}
+// het water in de geul: heel weinig, een paar natte vegen die langzaam naar de lip zakken, en af en toe een druppel de hof in
+function vhGootTeken(m){
+  const G = VERFHOF.goot, t = stadNu(); if (G.x + 0.5 < m.l || G.x - 0.5 > m.r) return;
+  const x = m.x(G.x), [y0, y1] = G.geul; ctx.save(); ctx.lineCap = 'round';
+  for (let i = 0; i < 5; i++){
+    const u = (t * 0.085 + i / 5) % 1, y = y0 + (y1 - y0) * u, l = 0.05 + 0.03 * Math.sin(i * 2.7), dx = 0.012 * Math.sin(i * 4.1 + u * 5), a = Math.sin(Math.PI * u);
+    ctx.strokeStyle = 'rgba(' + G.verf + ',' + 0.5 * a + ')'; ctx.lineWidth = 0.017 * m.A; ctx.beginPath(); ctx.moveTo(x + dx * m.A, m.y(y)); ctx.lineTo(x + dx * 0.6 * m.A, m.y(Math.min(y1, y + l))); ctx.stroke();
+    ctx.strokeStyle = 'rgba(206,226,246,' + 0.4 * a + ')'; ctx.lineWidth = Math.max(1, 0.005 * m.A); ctx.beginPath(); ctx.moveTo(x + (dx - 0.004) * m.A, m.y(y + 0.01)); ctx.lineTo(x + (dx * 0.6 - 0.004) * m.A, m.y(Math.min(y1, y + l * 0.7))); ctx.stroke();
+  }
+  // een druppel groeit aan de lip, valt en spat klein op de rand van de put
+  const n = Math.floor(t / G.druppel), p = t / G.druppel - n, dx = x + 0.012 * Math.sin(n * 2.3) * m.A;
+  if (p < 0.62){ const k = p < 0.4 ? p / 0.4 : 1, w = Math.max(0, (p - 0.4) / 0.22), y = G.lip + (G.val - G.lip) * w * w;
+    ctx.fillStyle = 'rgb(' + G.verf + ')'; ctx.beginPath(); ctx.ellipse(dx, m.y(y), 0.0085 * k * m.A, 0.0085 * k * (1 + w) * m.A, 0, 0, 7); ctx.fill(); }
+  else if (p < 0.8){ const u = (p - 0.62) / 0.18; ctx.fillStyle = 'rgba(' + G.verf + ',' + (1 - u) + ')';
+    for (const s of [-1, 0.2, 1]){ ctx.beginPath(); ctx.arc(dx + s * 0.05 * u * m.A, m.y(G.val - 0.09 * u * (1 - u) * 4 * (1 - 0.3 * Math.abs(s))), 0.005 * m.A, 0, 7); ctx.fill(); } }
+  ctx.restore();
+}
+// het dunne straaltje uit de tuit van de spoelvaas, de goot in
+function vhStraalTeken(m){
+  const G = VERFHOF.goot, t = stadNu(), [ax, ay] = G.tuit, [bx, by] = G.in; if (ax < m.l || bx > m.r) return;
+  const tr = 0.004 * Math.sin(t * 7), lijn = (kl, b, dx) => { ctx.strokeStyle = kl; ctx.lineWidth = Math.max(1, b * m.A); ctx.beginPath(); ctx.moveTo(m.x(ax + dx), m.y(ay)); ctx.quadraticCurveTo(m.x(bx + 0.012 + dx), m.y(ay + 0.012), m.x(bx + tr + dx), m.y(by)); ctx.stroke(); };
+  ctx.save(); ctx.lineCap = 'round';
+  lijn('rgba(' + G.verf + ',0.85)', 0.013, 0);
+  ctx.setLineDash([0.02 * m.A, 0.035 * m.A]); ctx.lineDashOffset = -t * 0.35 * m.A; lijn('rgba(214,232,250,0.7)', 0.005, -0.002);
+  ctx.restore();
+}
+function vhGootPijl(m){                              // na de personages: de creme pijl van The Raid, omlaag de goot in
+  if (vhGootA < 0.01 || !running) return;
+  const G = VERFHOF.goot, P = G.pijl, puls = 0.5 - 0.5 * Math.cos(performance.now() / 1000 / P.periode * 2 * Math.PI);
+  raidPijlVorm(m.x(G.x), m.y(P.y - P.deins * puls), 0, P.hoog * m.A, m.A, vhGootA, puls);
+}
 // de luifel in de hof: vier touwen aan de balken, zijn schaduw op de muur, en de doek die doorbuigt onder Amir en naveert (stadDoekDip)
 function vhLuifelTeken(m, scale){
   const L = VERFHOF.luifel, im = vhIm('aankleding/luifel_doek'); if (L.x > m.r || L.x + L.b < m.l || !imgReady(im)) return;
@@ -63016,6 +63067,8 @@ function vhTeken(groundY, scale, cx){
     if (q.t === 'lijn'){ vhLijn(m, q); continue; }
     if (q.t === 'slag'){ vhSlag(m, q); continue; }
     if (q.t === 'luifel'){ vhLuifelTeken(m, scale); continue; }
+    if (q.t === 'goot'){ vhGootTeken(m); continue; }
+    if (q.t === 'straal'){ vhStraalTeken(m); continue; }
     if (q.t === 'deur'){                             // de gewone houten deur, dicht
       const im = stadDeurWarm(0), k = im && im.width / DEUR.canvas[0];
       if (im){ const h = q.h * m.A, b = h * 249 / 432; ctx.drawImage(im, 102 * k, 0, 249 * k, 432 * k, m.x(q.x) - b / 2, m.y(q.y) - h, b, h); }
@@ -63553,6 +63606,7 @@ function vhVoorTeken(groundY, scale, cx){
   vhSfeerVoor(m);
   for (const q of VERFHOF.stukken) if (q.l >= 20){ if (q.t === 'doek') vhDoek(vhIm(q.s), m, q, 0.016, q.x * 3); else vhPlaat(vhIm(q.s), m, q); }
   vhVoorgrond(m, scale);
+  vhGootPijl(m);
   if (vhHint > 0.02 && running){                     // omlaag: hier kun je de trap in
     const kant = vhA(playerX()) < VERFHOF.breed / 2 ? 0 : 1, a = kant ? VERFHOF.breed - 1.15 : 1.15;
     const x = m.x(a), y = m.y(-0.17 + 0.025 * Math.sin(stadNu() * 4)), s = 0.085 * m.A;
@@ -108649,7 +108703,7 @@ function mpBroekNaam(id){ const k = MP_BROEK.find(b => b.id === id); return k ? 
 // broek (paars, ossenbloed, indigo, mosgroen) en een andere vacht (tawny, goud, wit)
 const MP_VACHT_STANDAARD = ['homefinder', 'firedancer', 'icewarder', 'mosscleaver'];
 const MP_OUTFIT_STANDAARD = ['mk1', 'mk3', 'mk4', 'mk6'];
-function mpBroekLijst(w){ return !w && mpVuur() ? MP_VUUR : (w || (pvp && pvp.mij != null && pvp.wapen[pvp.mij]) || mpWapenEigen()) === 'stok' ? MP_VACHT : MP_OUTFIT; }
+function mpBroekLijst(w){ return w === 'vuur' || !w && mpVuur() ? MP_VUUR : (w || (pvp && pvp.mij != null && pvp.wapen[pvp.mij]) || mpWapenEigen()) === 'stok' ? MP_VACHT : MP_OUTFIT; }
 function mpBroekEigen(slot, w){
   const L = mpBroekLijst(w);
   let id = null;
@@ -108840,13 +108894,14 @@ pvpEl('mpnaamrol').onclick = mpNaamRol;
 // Een tester verdient punten met spelen; het saldo staat in de Sheet "Amir testers log" (tabblad Play Points), niet op dit
 // apparaat, zodat het op elk apparaat met dezelfde testernaam (tlogWie) hetzelfde is. Het Apps Script rekent ze uit de
 // regels van de tester-log (een keer per regel, rid) en houdt bij wat je bezit; het stuk script staat in notities/play-points.md.
-// Basis is Mkuki Outfit 1 en Homefinder, de andere outfits kosten punten (PP.prijs, dezelfde tabel als PP_PRIJS in het
+// Basis is Mkuki Outfit 1, Homefinder en Baobab Smoke, de andere outfits kosten punten (PP.prijs, dezelfde tabel als PP_PRIJS in het
 // script). Voor 1 punt een grappige titel (PP.titels) onder je naam. De eerste keer dat een naam het saldo vraagt maakt het
 // script een pincode; een ander apparaat met dezelfde naam moet die intikken. De designer bezit alles en ziet onder
 // Multiplayer, Testers iedereen met pin, saldo en bezit, en kan punten bijgeven.
 const PP = {
-  basis: ['mk1', 'homefinder'],
+  basis: ['mk1', 'homefinder', 'vu7'],     // vu7: Baobab Smoke, van de vuurspuwer
   prijs: { mk2: 50, mk3: 50, mk4: 75, mk5: 100, mk6: 100, icewarder: 50, mosscleaver: 50, firedancer: 75, dawnbreaker: 100, showstopper: 100,
+    vu11: 50, vu5: 50, vu9: 50, vu6: 75, vu4: 75, vu8: 100, vu10: 125,      // de vuurspuwer (VUUR_OUTFIT): Palm Wine, Copper en Hibiscus Flame, Dusk Kindler, White Blaze, Bone Ember, Sunbird
     huid_ebony: 40, huid_onyx: 40,      // de huidtinten (HUID)
     bommer: 1 },                        // de Rosa Jihad Bomber (BOMMER); moet gelijk blijven aan titelPrijs, zie merk
   // een item dat het spel koopt als verborgen titel (titel:~...), want een titel kent het Apps Script al (PP_TITEL_PRIJS, 1 punt):
@@ -109279,14 +109334,16 @@ function vgDicht(){
 }
 // ---- de Play Points Shop: een vol scherm, hetzelfde vanuit de lobby en het hoofdmenu ----
 // Links Amir met wat je past, rechts de tabs met kaarten. Een klik op een kaart past alleen (pp.pas, alleen bij jou te zien);
-// kopen gaat altijd met de knop onder Amir, en die vraagt het nog een keer (pp.zeker). Spear en Sticks boven Amir kiest
+// kopen gaat altijd met de knop onder Amir, en die vraagt het nog een keer (pp.zeker). Spear, Sticks en Torch boven Amir kiest
 // welke outfits je bekijkt (pp.wapen), niet je wapen in de lobby. Alleen de rand verschilt: de terugknop, en in een
 // lobby met anderen onderin wie er klaar is (ppBalkToon).
 const PP_TABS = [['outfit', 'Outfits'], ['huid', 'Skin'], ['titel', 'Titles'], ['fun', 'Fun']];
 function ppEsc(s){ return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]); }
-function ppLijst(){ return pp.wapen === 'stok' ? MP_VACHT : MP_OUTFIT; }
+// het wapen dat je bekijkt: speer, stok of vuur (Torch). De vuurspuwer heeft geen huidtinten en geen bommetje: in die tabs staat Mkuki er
+function ppWap(){ return pp.wapen === 'vuur' && (pp.tab === 'huid' || pp.tab === 'fun') ? 'speer' : pp.wapen; }
+function ppLijst(){ return mpBroekLijst(ppWap()); }
 // wat ik nu echt draag, met het wapen dat ik bekijk (in de lobby kan dat een ander wapen zijn)
-function ppDraagOutfit(){ const id = pvp.broek[pvp.mij]; return ppLijst().some(b => b.id === id) ? id : mpBroekEigen(pvp.mij, pp.wapen); }
+function ppDraagOutfit(){ const id = pvp.broek[pvp.mij]; return ppLijst().some(b => b.id === id) ? id : mpBroekEigen(pvp.mij, ppWap()); }
 function ppDraagHuid(){ return pvp.huid[pvp.mij] || 'basis'; }
 function ppOutfitZet(id){
   if (mpBroekLijst().some(b => b.id === id)) return mpBroekZet(id);
@@ -109308,7 +109365,7 @@ function ppKeus(){
   const nu = pvp.titel[pvp.mij] || '', id = P.titel == null ? nu : P.titel;
   return { id, naam: id || 'No title', eigenNaam: !!id, heeft: !id || ppTitels().includes(id), verdien: PP.verdiend.find(v => v.naam === id), aan: id === nu, zet: () => mpTitelZet(id) };
 }
-function ppHuidBasis(){ return pp.wapen === 'stok' ? 'Bhubesi' : 'Mkuki'; }
+function ppHuidBasis(){ return ppWap() === 'stok' ? 'Bhubesi' : 'Mkuki'; }
 function ppKan(prijs){ return !pp.fout && pp.punten != null && pp.punten >= prijs; }
 // de regel onder een kaart: gedragen, van jou, of de prijs (goud als je hem kunt betalen)
 function ppPrijsje(heeft, aan, prijs){
@@ -109395,7 +109452,7 @@ function ppWinVul(){
       : '<p>You start with 20 points. Playing gives you more:</p><p>+5 for a finished episode or campaign</p><p>+1 for every 3 rounds you clear in Survival</p>'
         + (pp.pin && !pp.fout ? '<p>Your PIN: <b>' + ppEsc(pp.pin) + '</b>. You need it to play with your name on another device.</p>' : '')) + '</div>';
   }
-  h += '<div class="pplinks"><div class="ppwap">' + [['speer', 'Spear'], ['stok', 'Sticks']].map(([k, n]) => '<button type="button" data-wapen="' + k + '" class="' + (pp.wapen === k ? 'on' : '') + '">' + n + '</button>').join('') + '</div>'
+  h += '<div class="pplinks"><div class="ppwap">' + [['speer', 'Spear'], ['stok', 'Sticks'], ['vuur', 'Torch']].filter(([k]) => k !== 'vuur' || pp.tab === 'outfit' || pp.tab === 'titel').map(([k, n]) => '<button type="button" data-wapen="' + k + '" class="' + (ppWap() === k ? 'on' : '') + '">' + n + '</button>').join('') + '</div>'
     + '<div class="ppplaat ppniet"><b>' + ppEsc(pvp.naam[pvp.mij] || ppNaam() || 'Amir') + '</b><i>' + ppEsc(titel) + '</i></div><div class="ppdoek"><canvas id="ppamir"></canvas></div>'
     + '<p class="ppnaamnu' + (K.rol || (pp.tab === 'titel' && !K.eigenNaam) ? '' : ' ppniet') + '">' + ppEsc(K.naam) + '</p><p class="ppstand">'
     + (K.rol ? 'A random title you do not have yet.' : K.aan ? 'You are wearing this.' : K.heeft ? 'This one is yours.' : 'Trying it on. Only you can see this.') + '</p>'
@@ -109416,25 +109473,28 @@ function ppWinVul(){
 }
 // ---- het tekenen, elk beeld uit de lus van de lobby (mpBroekStart) ----
 function ppBeeld(now){                               // het frame van Amir met het wapen dat je bekijkt
-  if (pp.wapen === 'stok') return stokBank && stokBank.staan[0];
+  if (ppWap() === 'stok') return stokBank && stokBank.staan[0];
   return broekVbBeelden && broekVbBeelden[now == null ? 0 : Math.floor(now / 1000 * BROEK_VB.fps) % broekVbBeelden.length];
 }
 function ppBeeldId(outfit, tint){ return tint === 'basis' ? outfit : outfit + '~' + tint; }
+function ppVuurKl(id){ return VUUR_OUTFIT.lijst.find(o => o.id === id) || VUUR_OUTFIT.lijst[0]; }
 function ppKaartTeken(cv){
   const im = ppBeeld(null), g = cv.getContext('2d'), P = pp.pas;
   g.clearRect(0, 0, cv.width, cv.height);
-  if (imgReady(im)) mpAmirTeken(g, cv, im, pp.wapen === 'stok', ppBeeldId(cv.dataset.beeld || P[pp.wapen] || ppDraagOutfit(), cv.dataset.tint || P.huid || ppDraagHuid()), 1);
+  if (ppWap() === 'vuur') return mpVuurTeken(g, cv, 0, ppVuurKl(cv.dataset.beeld));
+  if (imgReady(im)) mpAmirTeken(g, cv, im, ppWap() === 'stok', ppBeeldId(cv.dataset.beeld || P[ppWap()] || ppDraagOutfit(), cv.dataset.tint || P.huid || ppDraagHuid()), 1);
 }
 function ppTeken(now){
   const cv = pvpEl('ppamir');
   if (!cv) return;
   const W = Math.round(cv.clientWidth * devicePixelRatio), H = Math.round(cv.clientHeight * devicePixelRatio);
   if (cv.width !== W || cv.height !== H){ cv.width = W; cv.height = H; }
-  const im = ppBeeld(now), stok = pp.wapen === 'stok', g = cv.getContext('2d'), P = pp.pas;
+  const im = ppBeeld(now), stok = ppWap() === 'stok', g = cv.getContext('2d'), P = pp.pas;
   g.clearRect(0, 0, W, H);
-  if (imgReady(im) && W && H){
+  if (ppWap() === 'vuur'){ if (W && H) mpVuurTeken(g, cv, now, ppVuurKl(P.vuur || ppDraagOutfit())); }
+  else if (imgReady(im) && W && H){
     const bom = pp.tab === 'fun' || bomAan(), kr = bom ? BOMMER.krimp : 1;
-    mpAmirTeken(g, cv, im, stok, ppBeeldId(P[pp.wapen] || ppDraagOutfit(), P.huid || ppDraagHuid()), 1, false, kr);
+    mpAmirTeken(g, cv, im, stok, ppBeeldId(P[ppWap()] || ppDraagOutfit(), P.huid || ppDraagHuid()), 1, false, kr);
     if (bom) bomLobbyTeken(g, cv, im, stok, now, kr);
   }
   // de kaarten staan stil: elk beeld een opnieuw, zodat een outfit die nog laadt of kleurt vanzelf goed komt
@@ -109490,12 +109550,13 @@ pvpEl('mphuid').addEventListener('click', e => {
   mpHuidZet(id);
 });
 // open op een tab, eventueel met iets om te passen (een tint uit de lobby die je nog niet hebt)
+function ppWapLaad(){ if (pp.wapen === 'stok') stokLaad(); else if (pp.wapen === 'vuur') vaLaad(); }   // de beelden van het wapen dat je bekijkt
 function ppWinOpen(tab, kies){
   if (!pvp || pvp.mij == null) return;
   Object.assign(pp, { open: true, melding: '', zeker: 0, uitleg: false, eigen: false, html: '', balk: null, pas: {}, tab: PP_TABS.some(t => t[0] === tab) ? tab : 'outfit',
-    wapen: pvp.wapen[pvp.mij] === 'stok' && !mpVuur() ? 'stok' : 'speer' });
+    wapen: mpVuur() ? 'vuur' : pvp.wapen[pvp.mij] === 'stok' ? 'stok' : 'speer' });
   if (kies) pp.pas[pp.tab] = kies;
-  if (pp.wapen === 'stok') stokLaad();
+  ppWapLaad();
   pvpEl('ppwin').classList.add('on'); startEl.inert = true;                     // de lobby eronder doet even niet mee, ook niet met Tab
   ppWinVul(); ppVraag(true);
   const k = pvpEl('ppwin').querySelector('.ppkaart.kies'); if (k) k.focus({ preventScroll: true });
@@ -109568,7 +109629,7 @@ function ppTitelRol(){
     if (t.dataset.kies != null) return ppKies(t.dataset.kies);
     if (t.dataset.doe) return ppDoe(t.dataset.doe);
     if (t.dataset.tab){ pp.tab = t.dataset.tab; pp.zeker = 0; pp.melding = ''; return ppWinVul(); }
-    if (t.dataset.wapen){ pp.wapen = t.dataset.wapen; pp.zeker = 0; if (pp.wapen === 'stok') stokLaad(); return ppWinVul(); }
+    if (t.dataset.wapen){ pp.wapen = t.dataset.wapen; pp.zeker = 0; ppWapLaad(); return ppWinVul(); }
     if (t.dataset.huidreset){ huidAfstelReset(t.dataset.huidreset); pp.pas.huid = t.dataset.huidreset; return ppWinVul(); }
     if (t.id === 'pphuidkopie'){
       const ta = pvpEl('pphuidtekst'); ta.value = huidAfstelTekst(); ta.classList.add('on'); ta.select();
