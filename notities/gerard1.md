@@ -90,13 +90,15 @@ Alleen in Co-op Survival en alleen tussen de rondes. Klappen en speren gaan door
 
 ## Zijn winkel
 
-- **Alleen het gif (`gif`, "Poison")**: 25 goud, na ronde 12 duurder, en per speler zoveel als hij speerplekken heeft. Verkopen
+- **Het gif (`gif`, "Poison"), voor de speer**: 25 goud, na ronde 12 duurder, en per speler zoveel als hij speerplekken heeft. Verkopen
   kan ook bij hem (40%, zoals bij de anderen).
 - **Duka verkoopt het op zijn maps niet meer** (`jerGifHier`), ook niet als Jeradi dat bezoek wegblijft. Staat hij in de lobby op
   Off, dan wel. In de levels, de Co-op episodes en op The Caravan verkoopt Duka het gewoon. Zie `notities/gif.md`.
 - Zijn scherm loopt mee met de mantel van Kivuli en de riem van Shani (`kivMantel`, `mantelVan`, `kivMantelToon`): `JER_WAAR.kist`,
   `JER_WAAR.haken` en per ding het lapje in `JER_WAAR.waar`. Meer soorten gif: daar een regel bij. Stijl: `#winkelui.jem`.
-- **Stokspelers en de vuurspuwer** zien een leeg kistje ("Nothing for you. Not yet."): er komt later iets voor ze.
+- **De vuurspuwer ziet Brighter Burning Oil** (`helolie`, 35 goud, sinds 27-12-2026), op het lapje waar een speerspeler het gif ziet: zie "De kalebas" in
+  `notities/vuurspuwer-kit.md`. Staat Jeradi op Off, dan is de olie nergens te koop.
+- **Stokspelers** zien een leeg kistje ("Nothing for you. Not yet."): er komt later iets voor ze.
 
 ## Zijn teksten (akkoord van Tom, 24-12-2026)
 
