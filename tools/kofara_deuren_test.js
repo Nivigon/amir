@@ -59,5 +59,13 @@ const srv = http.createServer((q, r) => {
     const r = await page.evaluate(() => ({ H, n: VM.length, weg: VM.filter(e => !(e.o.base > 300)).map(e => e.k + ' op ' + Math.round(e.o.base || 0)) }));
     meld(r.H === h && r.n >= 8 && !r.weg.length, 'venster ' + w + 'x' + h + ': ' + (r.weg.length ? r.weg.join(', ') : 'alle ' + r.n + ' nog boven'));
   }
+  // en Amir zelf, bij de rand van de galerij, een dak en een rieten kraamdak
+  await page.evaluate(() => { for (const q of MPC_LIJSTEN) q.l().length = 0; });
+  for (const [naam, soort, deel] of [['galerij links', 'galerij', 0.02], ['galerij rechts', 'galerij', 0.98], ['dak', 'dak', 0.95], ['riet', 'riet', 0.9]]){
+    await page.evaluate(([soort, deel]) => { const p = stadPlats(nowScale()).find(p => p.stad === soort); world = p.left + (p.right - p.left) * deel; ph = p.topH; pvh = 0; onGround = true; jump = null; camFloor = ph; window.PH = ph; }, [soort, deel]);
+    await page.waitForTimeout(300); const h = [await page.evaluate(() => Math.round(ph))];
+    for (const hh of [480, 300, 700, 540]){ await page.setViewportSize({ width: 960, height: hh }); await page.waitForTimeout(700); h.push(await page.evaluate(() => Math.round(ph))); }
+    meld(await page.evaluate(() => PH > 100) && h.every(q => Math.abs(q - h[0]) < 3), 'Amir op ' + naam + ' blijft staan: ' + h.join(' '));
+  }
   await browser.close(); srv.close(); process.exit(mis ? 1 : 0);
 });

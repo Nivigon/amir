@@ -305,6 +305,7 @@ geen muur in `blocksMonster`). De tafels, het rieten dak en de doek tellen niet 
 **Een ander venster** (`vloerMeeStap`, `VLOER_MEE`): de galerijen en daken schalen mee met de hoogte van het venster, de x van een
 vijand niet. Verandert de schaal (een balk van de browser erbij, zoomen, fullscreen uit), dan krijgt wie op een galerij, dak of
 kooi staat dezelfde plek op die vloer in de nieuwe maat. Zonder dat stond hij in een beeld op de straat (27-12-2026).
+Amir zelf ook, op alles uit `stadPlats` (`amirMeeStap`): hij viel anders van de rand.
 Test: `node tools/kofara_deuren_test.js`.
 
 Een spawn met `dak` staat erop (bandiet, schildbandiet en kruisboogbandiet, `stadDakPlek`): `dak: 401` kiest de galerij of het dak op
