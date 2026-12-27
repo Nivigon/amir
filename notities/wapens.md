@@ -53,8 +53,10 @@ Een gekocht wapen laadt en kleurt pas na de koop. Vroeger wisselde Amir beweging
 3. **Terugmelden.** Wie alles van het team klaar heeft stuurt `wapok` met de stand (`wapStand`). De host houdt met `wapHoud` het aftellen van de winkel en
    de volgende ronde tegen ("Preparing weapons... Waiting for" met de naam), hooguit `WAPK.max` (20) s. Daarna gaat het door, met het gewone stokframe als terugval.
    Op wie nog nooit iets meldde (hij laadt nog) wacht hij niet.
-4. **Het kaartje** (`#wapkaart`, `wapKaart`): Preparing weapons (minstens `min` 1 s), dan Equipped (`na` 1,5 s). Pas op een rustig moment (`wapMoment`):
-   niet in de winkel zelf, wel zodra iedereen Ready is of terugloopt. Midden in een ronde (Kovu) klein, zonder stilstand.
+4. **Het kaartje** (`#wapkaart`, `wapKaart`): Preparing weapons (minstens `min` 1 s), dan Equipped (`na` 1,5 s). Meteen bij de koop (`wapMoment`, sinds
+   27-12-2026; daarvoor pas na Ready), ook met de winkel open en in de winkel van het Duel, die het spel op pauze zet (`wapStil`). In de winkelkamer
+   boven Amir (`.kamer`), in de winkel met kaarten links van het paneel (`.kaarten`). Midden in een ronde (Kovu) klein, zonder stilstand.
+   Undo of verkopen haalt het kaartje weg, ook als er al Equipped staat.
    Bij Equipped wisselt `WAPK.hand`, en daarmee alles tegelijk (`wapHand` in `stokSkinNu` en `vaSpulNu`). De schade geldt al vanaf de koop.
 
 - Welke wapens een kaartje krijgen: `WAPK.lijst`. Een nieuw wapen met eigen beelden: zet het daarin, en in `wapSoort` en `wapKlaar` als het een nieuwe soort is.
