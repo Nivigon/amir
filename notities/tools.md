@@ -36,7 +36,7 @@ sprong (met het plafond en het water erbij), decor boven een ravijn met dezelfde
 een sprong, een richel, een kei, de rijzende grond of een sprong van een buurterras over een dodelijk gat te halen is, of de klif achter de fakkels staat, alles
 rond een gang onder de grond (zie "hoogteverschil onder de grond"), of er na een rune een doornbos voor het
 volgende skelet staat (`speer na een rune`), en met `valschade` of Amir
-de vallen langs de route overleeft. Daarnaast kijkt het of elk konvooi van The Heist (`HEIST.puzzels`) minstens twee hyena's aan de dissel heeft (een plek in `KV.trekZone`), anders FOUT (`heist_trekkers`; ook met het filter `heist`).
+de vallen langs de route overleeft. Daarnaast kijkt het of elk konvooi van The Heist (`HEIST.puzzels`) minstens twee hyena's aan de dissel heeft (een plek in `KV.trekZone`), anders FOUT (`heist_trekkers`; ook met het filter `heist`), en of de set voor vier spelers (`HEIST.vier`) klopt: trekkers, plaatsing, twee karren, hooguit 22 tegelijk en het cijfer in de band (`nakijk` in `tools/heist_vier.py`).
 
 **De sprong.** `JUMP_V` en `GRAVITY` geven op papier 208, maar het spel rekent per beeld (eerst
 de zwaartekracht, dan de hoogte), en dan komt hij lager uit: op 60 beelden per seconde 200, op het
@@ -185,6 +185,11 @@ wapens, elke hinderlaag van elk level, het marktplein met alle vier de handelaar
 
 `node tools/kofara_deuren_test.js` laat in Co-op per soort een vijand uit een deur op de galerij of het balkon komen en kijkt drie seconden
 of hij daar blijft staan, ook als het venster lager of hoger wordt (`--kaart ishmul` voor Ishmul, `--shots map`, `--html bestand` voor een oude versie).
+
+## Groot Kofara: tools/kofara_groot_test.js
+
+`node tools/kofara_groot_test.js` loopt Stad 26 af: de knop Map, de grens van klein Kofara, door tot de rotswand, via de kraam de galerij op,
+en dichtzetten terwijl hij links staat. `--breed`, `--hoog` en `--shots map` mogen erbij.
 
 ## The Dye Court: tools/verfhof_test.js
 

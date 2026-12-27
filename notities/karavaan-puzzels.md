@@ -1,5 +1,7 @@
 # Karavaan-puzzels (lijst met cijfers, nog niet gebouwd)
 
+(De konvooien voor vier spelers, 27-12-2026, staan niet hier maar in `HEIST.vier`: zie "Vier spelers en twee karren" in `notities/karavaan.md`.)
+
 Op verzoek van de opdrachtgever (13-12-2026): The Caravan op Ishmul wordt een puzzel. Twee spelers liggen verdeeld over
 de twee daken bij de brug (gevel 0 rechts, gevel 1 links), de kar stopt ergens op begaanbare straat, en per puzzel is
 het konvooi anders: andere leden, aantallen en plekken. Eerst deze lijst, pas daarna bouwen. Geen goudaapje en geen

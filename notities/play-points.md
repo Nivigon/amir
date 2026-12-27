@@ -97,7 +97,7 @@ met de tas van Kivuli als stijlreferentie, van wit geknipt); het lontje brandt i
 - **Aan of uit**: wie hem heeft, zet hem aan met de knop in de shop of het vinkje onder de naam in de lobby (`#mpbom`, alleen
   zichtbaar als je hem hebt, `bomVinkToon`), bewaard op dit apparaat (`amir.bommer`, `bomAan`, `bomZet`).
 - **Lobby**: aan staat hij deinend boven je Amir (en op je kaartje bij de anderen, `{t: 'bom', aan}`, ook naar een nieuwe gast en een
-  terugkomer); Amir staat dan iets kleiner (`BOMMER.krimp`) zodat hij erboven past. Het hoofd wordt per plaatje gemeten (`bomKop`:
+  terugkomer); Amir staat dan iets kleiner (`BOMMER.krimp`) zodat hij erboven past. De vuurspuwer krijgt hem in `mpVuurTeken` (27-12-2026, daarvoor had hij hem niet). Het hoofd wordt per plaatje gemeten (`bomKop`:
   de bovenste brede strook, niet de speerpunt).
 - **In het spel**: emote 2 van het emote-menu (`EMOTE`, Y en dan 2, of klikken): 3 s boven je hoofd (`bomY`, `BOMMER.duur`), als je
   hem hebt gekocht (het vinkje is alleen voor de lobby), met een pop erin en wegpoffen aan het eind. Boven je levensbalk
