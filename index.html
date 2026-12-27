@@ -3625,6 +3625,7 @@
         <button id="sbwinkelgeheim" title="De winkel met het geheim: de marktman draait zich af en toe om; spring dan over de toonbank, en achter het doek staat een kist met goud">Geheime winkel</button>
         <button id="sbkamer">Kamer ingericht</button>
         <button id="sbdkovu" title="A shop where Duka takes Veteran's Axe, looks it over, breaks it on the counter, reworks it into Kovu and hands it back, again and again">Duka: Kovu</button>
+        <button id="sbdzwaard" title="A shop where Duka takes Brother's Blade, breaks it on the counter, puts the blade on a shaft and hands back Golden Opportunity, again and again">Duka: Golden Opportunity</button>
         <button id="sbdkovu34" title="Only the end of his work loop, the crossfade into the hand-over and the hand-over itself, again and again">Kovu: 3 to 4</button>
         <button id="sbdkovutraag" title="Duka and Kovu at 30 percent speed (click again for normal speed)">Kovu slow</button>
         <button id="sbstadban">Bandiet op de galerij</button>
@@ -4477,7 +4478,7 @@ const TAAL_NL = {
   'Elite enemies and bosses, each in his own folder': 'Elites en bazen, elk in een eigen map', 'The axe veteran': 'De bijlveteraan', 'The Rubywarden': 'De Rubywarden',
   'Baboon tests': 'Baviaantests', 'The baboon, piece by piece': 'De baviaan, stuk voor stuk', 'The hyena boss, piece by piece': 'De hyena-baas, stuk voor stuk',
   'Test levels city': 'Testlevels stad', 'The Sahel city, piece by piece': 'De Sahelstad, stuk voor stuk', 'Test levels sticks': 'Testlevels stokken',
-  "Veteran's Axe drops for sure (once per game)": "Veteran's Axe valt zeker (een keer per potje)", 'Golden Opportunity drops for sure (once per game)': 'Golden Opportunity valt zeker (een keer per potje)',
+  "Veteran's Axe drops for sure (once per game)": "Veteran's Axe valt zeker (een keer per potje)", "Brother's Blade drops for sure (once per game)": "Brother's Blade valt zeker (een keer per potje)",
   "N'ondo's Chest": "De kist van N'ondo",
   'Mwenge, the fire breather': 'Mwenge, de vuurspuwer', 'Test levels rainforest': 'Testlevels regenwoud', 'Elite tests: Reinier': 'Elitetests: Reinier',
   'The axe veteran, piece by piece': 'De bijlveteraan, stuk voor stuk', 'Elite tests: Reina': 'Elitetests: Reina', 'The Rubywarden, piece by piece': 'De Rubywarden, stuk voor stuk',
@@ -52664,7 +52665,7 @@ function binnenEBij(px = world){
   if (hier.winkel && hier.winkel.dicht)               // Duka verkoopt hier (nog) niets: een praatje (Stad 24)
     return world - hier.winkel.x < WINKEL.eBij && Math.abs(ph - binnenVloer(world, 0)) < 12 ? { soort: 'dukaPraat', x: hier.winkel.x + 40, h: 0 } : null;
   if (hier.winkel && !(hier.winkel === kiv.w && kivToonbankDicht()) && world - hier.winkel.x < WINKEL.eBij && Math.abs(ph - binnenVloer(world, 0)) < 12 && dukaKovuMag())
-    return { soort: 'bijl', x: hier.winkel.x + 40, h: 0 };   // Co-op: een stokspeler met Veteran's Axe geeft hem aan Duka (zie "Duka en Kovu")
+    return { soort: 'bijl', x: hier.winkel.x + 40, h: 0 };   // Co-op: een stokspeler met Veteran's Axe, of een speerspeler met Brother's Blade, geeft hem aan Duka (zie "Duka en Kovu")
   if (hier.winkel && !(hier.winkel === kiv.w && kivToonbankDicht()) && world - hier.winkel.x < WINKEL.eBij && Math.abs(ph - binnenVloer(world, 0)) < 12)   // voor de toonbank: de winkel (zie "de winkel"); zolang Kivuli er is niet
     return { soort: 'winkel', x: hier.winkel.x + 40, h: 0 };
   const wC = hier.winkel && !(pvp && pvp.dw) && mpcWs();         // de winkel van Co-op: E bij de deur naar de straat is Ready (WK_DEUR)
@@ -52716,7 +52717,7 @@ function binnenE(){
     const bij = () => { const b = binnenEBij(); return !!(b && b.soort === 'bijl'); };
     praatKeusOpen('Duka', [
       { naam: 'Shop', doe: () => { if (bij()) winkelUIOpen(); } },
-      { naam: "Give Duka the Veteran's Axe", img: 'design/kovu/bijl.png', doe: () => { if (bij() && dukaKovuMag()) dukaKovuGeef(); } },
+      { naam: dukaKovuDing() === 'zwaard' ? "Give Duka Brother's Blade" : "Give Duka the Veteran's Axe", img: dukaKovuDing() === 'zwaard' ? DZWAARD.zwaard.src : 'design/kovu/bijl.png', doe: () => { if (bij() && dukaKovuMag()) dukaKovuGeef(); } },
     ], bij);
     return true;
   }
@@ -53106,6 +53107,7 @@ const DKOVU = {
     vertel2:  { src: 'sounds/duka/kovu_vertel2.mp3', duur: 15.15, zin: [[0.1, 'To see one with my own eyes.'], [2.6, 'To hold one... firm.'], [5.6, 'But this one is dead.'], [7.5, 'The magic is gone, it does not work anymore.'], [11.8, 'But maybe... maybe it can still work for you!']] },
     geduld:   { src: 'sounds/duka/kovu_geduld.mp3', duur: 6.2, zin: [[0.4, 'Focused...'], [1.6, 'Working with his hands.'], [3.4, 'Patience.'], [4.8, 'It does not want to be a stick.']] },
     litteken: { src: 'sounds/duka/kovu_litteken.mp3', duur: 3.8, zin: [[0.2, 'Kovu.'], [1.5, 'The scar of a war veteran.']] },
+    blad:     { src: 'sounds/duka/brothersblade.mp3', duur: 8.6, zin: [[0, "Ah, Brother's Blade..."], [2.6, 'De real smith is not here yet.'], [5.2, 'So for now...'], [6.6, 'Duka will break it for you.']] },   // het zwaard van N'ondo (DZWAARD)
     twee:     { src: 'sounds/duka/kovu_twee.mp3', duur: 12.0, zin: [[2.1, 'One can change the whole fight, bring a small war into your hands.'], [7.1, 'But imagine... what TWO Kovu cha Vita could do.']] }
   },
   // de momenten: zwaar op t in clip 1, oud op t in clip 2, vertel1 en vertel2 op t in het vertellen, geduld op breekT
@@ -53145,6 +53147,61 @@ const DKOVU = {
   traag: 1,                 // de sandboxknop Kovu slow zet dit op 0.3
   data: null, img: null, wapen: null, breekData: null, breekImg: null, breekLeef: null, laadt: false
 };
+// ---- Duka en Brother's Blade (DZWAARD) ----
+// Dezelfde reeks voor de speer (Tom, 27-12-2026): een speerspeler geeft Duka het zwaard van N'ondo, Duka breekt het en maakt er
+// Golden Opportunity (GS) van. Alles loopt via dukaKovu, ook over de lijn; welke van de twee het is volgt uit het wapen van wie
+// hem krijgt (dukaKovuZ), dus er gaat niets extra mee. Anders dan bij Kovu: geen vertelclip maar een regel (stem.blad: op zeg s
+// in clip 2, hij is uit net voor het breken), het breken is in code (dukaZwaardBlad) en het licht is goud.
+// De tijden (breekT): scheur en breek vallen op de twee klappen in breek.mp3; greepWeg de greep vervaagt; schacht de schacht
+// schuift aan; vast blad en schacht zijn een; leven het goud loopt vol; klaar hij pakt hem op (een veelvoud van de lus van 3,5 s)
+const DZWAARD = {
+  zwaard: { src: 'design/speer/gouden/zwaard.png', lang: 0.47, grip: 0.45, steel: 53.5, snee: 0.3396 },   // snee: waar de greep ophoudt (deel van de lengte)
+  gouden: { src: 'design/speer/gouden/jav.png', lang: 0.9, grip: 0.42, steel: 34.5, snee: 0.6638, draai: 1 },   // even lang dat het blad even groot is als in het zwaard
+  zeg: 0.6, scheur: 0.3, breek: 0.6, duur: 2.4, greepWeg: [1.5, 2.2], schacht: [2.5, 3.5], vast: 3.5, leven: 5.2, klaar: 6.8
+};
+function dukaKovuZ(p){ return p == null || p < 0 ? !!(dukaKovuSb && dukaKovuSb.zwaard) : mpSpeerVechter(p); }   // is dit de reeks van het zwaard? p: wie hem krijgt
+function dukaKovuNuZ(){ return !!dukaKovu && dukaKovuZ(dukaKovu.p); }
+function dukaKovuDing(){ return stokAan() ? 'bijl' : mpCoopAan() && mpSpeerVechter(pvp.mij) ? 'zwaard' : null; }   // wat ik Duka kan geven
+function dukaKovuBreekDuur(){ return dukaKovuNuZ() ? DZWAARD.duur : DKOVU.breekData.duur; }
+// Golden Opportunity in een canvas: x0 het stokeinde, y de as, L de lengte; vol (0 tot 1) hoe ver het goud erin zit
+function dukaGoudenTeken(g, x0, y, L, vol){
+  const im = DKOVU.wapen.gouden, k = L / im.naturalWidth; g.drawImage(im, x0, y - DZWAARD.gouden.steel * k, L, im.naturalHeight * k);
+  if (!(vol > 0.004)) return;
+  const oud = gsVan; g.save(); g.globalAlpha *= vol; g.translate(0, y); gsVan = 1;
+  try { gsSpeerLicht(g, x0, L, im.naturalHeight * k, GS_JAV); } finally { gsVan = oud; g.restore(); }
+}
+// op het blad: het zwaard scheurt en breekt achter de stootplaat, de greep rolt weg, de schacht schuift tegen het blad en het goud
+// loopt vol. mx het midden van het zwaard, y het blad van de toonbank, u hoe ver het leven terug is; geeft waar de groef ligt
+function dukaZwaardBlad(mx, y, A, t, u){
+  const Z = DZWAARD, zw = DKOVU.wapen.zwaard, z01 = (a, b) => { const q = Math.max(0, Math.min(1, (t - a) / (b - a))); return q * q * (3 - 2 * q); };
+  const Lz = Z.zwaard.lang * DUKA.tall * A, Lg = Z.gouden.lang * DUKA.tall * A, k = Lz / zw.naturalWidth, h = zw.naturalHeight * k, x0 = mx - Lz / 2;
+  const snee = Z.zwaard.snee, sx = snee * zw.naturalWidth, naad = x0 + snee * Lz, top = y - Z.zwaard.steel * k, a0 = ctx.globalAlpha;
+  const tril = t < Z.scheur ? 0 : Math.exp(-(t - (t < Z.breek ? Z.scheur : Z.breek)) * 14) * 0.012 * A * Math.sin(t * 90);
+  if (t < Z.breek) ctx.drawImage(zw, x0, top + tril, Lz, h);
+  else {
+    const los = z01(Z.breek, Z.breek + 0.45), weg = 1 - z01(...Z.greepWeg), vast = z01(Z.vast, Z.vast + 0.3), in_ = z01(...Z.schacht), xg = naad - Z.gouden.snee * Lg;
+    if (weg > 0){                                      // de greep: weg van het blad, een beetje gedraaid
+      ctx.save(); ctx.globalAlpha = a0 * weg; ctx.translate(naad - 0.13 * A * los, y - 0.05 * A * Math.sin(Math.PI * los)); ctx.rotate(-0.22 * los);
+      ctx.drawImage(zw, 0, 0, sx, zw.naturalHeight, -snee * Lz, -Z.zwaard.steel * k, snee * Lz, h); ctx.restore();
+    }
+    if (vast < 1){                                     // het blad van het zwaard, tot de speer een geheel is
+      ctx.globalAlpha = a0 * (1 - vast); ctx.drawImage(zw, sx, 0, zw.naturalWidth - sx, zw.naturalHeight, naad, top + tril, Lz * (1 - snee), h);
+      if (in_ > 0){ const im = DKOVU.wapen.gouden, kg = Lg / im.naturalWidth, sg = Z.gouden.snee * im.naturalWidth;
+        ctx.globalAlpha = a0 * in_; ctx.drawImage(im, 0, 0, sg, im.naturalHeight, xg - 0.35 * A * (1 - in_), y - Z.gouden.steel * kg, sg * kg, im.naturalHeight * kg); }
+    }
+    if (vast > 0){ ctx.globalAlpha = a0 * vast; dukaGoudenTeken(ctx, xg, y, Lg, u); }
+  }
+  ctx.globalAlpha = a0;
+  for (const t0 of [Z.scheur, Z.breek, Z.vast]){       // vonken op de naad: de twee klappen, en als hij vastzit
+    const q = (t - t0) / 0.4; if (q < 0 || q >= 1) continue;
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a0; gsStip(ctx, GS.licht, naad, y, A * (0.12 + 0.12 * q), 0.9 * (1 - q));
+    ctx.strokeStyle = 'rgba(255,220,140,' + (0.9 * (1 - q)) + ')'; ctx.lineWidth = Math.max(1, A * 0.009);
+    ctx.beginPath(); for (let i = 0; i < 9; i++){ const a = -Math.PI * (0.08 + 0.84 * ((i * 0.618) % 1)), d = A * (0.05 + 0.3 * q * (0.5 + 0.5 * ((i * 0.37) % 1))), d2 = d + A * 0.05 * (1 - q), v = 0.18 * A * q * q;
+      ctx.moveTo(naad + Math.cos(a) * d, y + Math.sin(a) * d + v); ctx.lineTo(naad + Math.cos(a) * d2, y + Math.sin(a) * d2 + v); }
+    ctx.stroke(); ctx.restore();
+  }
+  return naad + 0.35 * Lz;
+}
 let dukaKovu = null;        // de lopende reeks: { stap (1, 2, 3, 'fade', 4), t, breekT, p (wie Kovu krijgt), los (Kovu is weg) }
 let dukaKovuSb = null;      // de sandbox: { modus: 'heel' of 'overgang', wacht }
 // Co-op (ook Co-op solo en City Survival): een stokspeler met Veteran's Axe drukt E bij de toonbank (binnenEBij, soort
@@ -53158,15 +53215,18 @@ let dukaKovuMijn = false;   // ik gaf de bijl en heb Kovu nog niet
 const dukaKovuGeverKlaar = {};   // de host: welke gevers alles al binnen hebben (spelerslot: true)
 let dukaKovuWachtT = 0;          // de host: sinds wanneer hij op de gever wacht (performance.now)
 function dukaKovuMag(){
-  if (!mpCoopAan() || !stokAan() || !buitHeb('bijl') || dukaKovuMijn || dukaKovu) return false;
-  const K = mpKoop(); if (K && K.kovu) return false;
+  const ding = dukaKovuDing();
+  if (!mpCoopAan() || !ding || !buitHeb(ding) || dukaKovuMijn || dukaKovu) return false;
+  const K = mpKoop(); if (K && (ding === 'zwaard' ? K.gouden : K.kovu)) return false;
   const C = mpcWs(); if (!C || !C.inWinkel || !dukaHier()) return false;
   dukaKovuLaad(); return true;
 }
 // E bij de toonbank met de bijl: geef hem af
 function dukaKovuGeef(){
-  buitZet('bijl', false); invHud(); dukaKovuMijn = true;
-  dukaKovuLaad(); kovuLaad(); stokSkinLaad(kovuSkin());
+  const ding = dukaKovuDing();
+  if (ding === 'zwaard' && mpcSpeciaalTel() >= 1 + RUG_MAX){ flashHint('All your spear slots hold a special spear. Make room first, then give Duka the blade.', 4200); return; }
+  buitZet(ding, false); invHud(); dukaKovuMijn = true;
+  dukaKovuLaad(); if (ding === 'zwaard') gsLaad(); else { kovuLaad(); stokSkinLaad(kovuSkin()); }
   if (pvp.host) dukaKovuRij.push(pvp.mij);
   else {                                              // een gast: de host zet hem in de rij en speelt hem voor iedereen
     pvpZend({ t: 'dkovu', k: dukaKovuKlaar() });      // k: ik heb alles al, de host hoeft niet op mij te wachten
@@ -53177,12 +53237,13 @@ function dukaKovuGeef(){
       }, 200);
     }
   }
-  flashHint("You hand Duka the Veteran's Axe", 2600);
+  flashHint(ding === 'zwaard' ? "You hand Duka Brother's Blade" : "You hand Duka the Veteran's Axe", 2600);
 }
 // Kovu voor mij (een keer)
 function dukaKovuKrijg(){
   if (!dukaKovuMijn) return;
   dukaKovuMijn = false;
+  if (dukaKovuDing() === 'zwaard'){ gsLaad(); gsKlank('vol', 0.5, 1); buitSpeerGeef(); return; }
   const K = mpKoop(); if (K) K.kovu = true;
   kovuLaad(); stokSkinLaad(kovuSkin()); invHud(); banStemSpeel(kovuSnd.wakker, 0.6);
   flashHint("Kovu, War Veteran's Scar! It sits beside your stick and wakes when enemies close in around you", 4800);
@@ -53246,7 +53307,7 @@ function skipHintTeken(){
 // alvast laden zodra ik de bijl heb (oppakken, of de winkel in), en als gast de host ook laten laden: anders begint het
 // binnenhalen (ruim 12 MB) pas in de winkel, en een gast over internet viel dan midden in de reeks in (2-12-2026)
 function dukaKovuVoorLaad(){
-  if (!stokAan()) return;
+  if (!dukaKovuDing()) return;
   dukaKovuLaad();
   if (mpCoopAan() && !pvp.host) pvpZend({ t: 'dkovuLaad' });
 }
@@ -53255,7 +53316,9 @@ function dukaKovuLaad(){
   dukaKovuSfeer.snd = {}; for (const k in D.geluid) dukaKovuSfeer.snd[k] = banStemmen(D.geluid[k][0], 1);
   dukaKovuSfeer.stem = {}; for (const k in D.stem){ const a = geluidAan(new Audio()); a.preload = 'auto'; a.onerror = () => { a._weg = true; }; a.src = D.stem[k].src; dukaKovuSfeer.stem[k] = a; }
   sceneMuzLaad();
-  D.wapen = { bijl: zetBron(new Image(), D.bijl.src, () => {}), kovu: zetBron(new Image(), D.kovu.src, () => {}) };
+  D.wapen = { bijl: zetBron(new Image(), D.bijl.src, () => {}), kovu: zetBron(new Image(), D.kovu.src, () => {}),
+              zwaard: zetBron(new Image(), DZWAARD.zwaard.src, () => {}), gouden: zetBron(new Image(), DZWAARD.gouden.src, () => {}) };
+  gsLaad();
   fetch(D.json).then(r => r.json()).then(j => {
     D.img = {};
     for (const m in j.maps) D.img[m] = j.maps[m].map((e, i) => ({
@@ -53286,10 +53349,10 @@ function dukaKovuGeluidStap(){
   if (!K){ S.W = null; return; }
   if (!S.W){   // begint hij niet vooraan (de sandbox Kovu: 3 to 4, een gast die later binnenkomt), dan zegt hij wat al voorbij is niet meer
     S.W = { neer: false, breek: false, werk: false, omhoog: false };
-    const orde = [1, 2, 'vertel', 3, 'fade', 4], i = orde.indexOf(K.stap), voorbij = { s_zwaar: 1, s_oud: 2, s_vertel1: 3, s_vertel2: 3 };
+    const orde = [1, 2, 'vertel', 3, 'fade', 4], i = orde.indexOf(K.stap), voorbij = { s_zwaar: 1, s_blad: 2, s_oud: 2, s_vertel1: 3, s_vertel2: 3 };
     for (const k in voorbij) if (i >= voorbij[k]) S.W[k] = true;
   }
-  const W = S.W, hier = dukaKovuSfeerWil(), klaar = D.breekData && K.breekT !== null && K.breekT >= D.breekData.duur;
+  const W = S.W, hier = dukaKovuSfeerWil(), klaar = D.breekData && K.breekT !== null && K.breekT >= dukaKovuBreekDuur();
   const zet = (k, als) => { if (!W[k] && als){ W[k] = true; if (hier) dukaKovuGeluid(k); } };
   zet('neer', K.stap === 3 && K.breekT === null);
   zet('breek', K.breekT !== null && !klaar);
@@ -53298,6 +53361,11 @@ function dukaKovuGeluidStap(){
   if (klaar){ W.neer = true; W.breek = true; }                       // al gebroken (de sandbox Kovu: 3 to 4): die horen er niet meer bij
   // Duka praat: elke regel een keer per reeks, ook bij een gast (de stand komt van de host)
   const V = D.vertel, zeg = (k, als) => { if (!W['s_' + k] && als){ W['s_' + k] = true; if (hier) dukaKovuZeg(k); } };
+  if (dukaKovuNuZ()){                                  // Brother's Blade: een regel, en een klank als het goud volloopt
+    zeg('blad', K.stap === 2 && K.t >= DZWAARD.zeg);
+    if (!W.goud && K.stap === 3 && K.breekT >= DZWAARD.leven){ W.goud = true; if (hier) gsKlank('vol', 0.4, 0.9); }
+    return;
+  }
   zeg('zwaar', K.stap === 1 && K.t >= V.zwaar);
   zeg('oud', K.stap === 2 && K.t >= V.oud);
   zeg('vertel1', K.stap === 'vertel' && K.t >= V.v1);
@@ -53378,7 +53446,8 @@ function dukaKovuDonkerNa(G, groundY, scale, cx){
   if (P && PE > 0.001){
     const q = T.transformPoint(new DOMPoint(P.x, P.y)), RL = DKOVU.leven.licht * P.A * Math.hypot(T.a, T.b) * k, e = Math.min(1, PE) * S.donker;
     const gl = g.createRadialGradient(q.x * k, q.y * k, 0, q.x * k, q.y * k, RL);
-    gl.addColorStop(0, 'rgba(120,255,150,' + (0.7 * e) + ')'); gl.addColorStop(0.4, 'rgba(80,220,120,' + (0.3 * e) + ')'); gl.addColorStop(1, 'rgba(60,200,100,0)');
+    const kl = dukaKovuNuZ() ? ['255,215,120', '235,170,70', '210,140,50'] : ['120,255,150', '80,220,120', '60,200,100'];   // goud bij Golden Opportunity
+    gl.addColorStop(0, 'rgba(' + kl[0] + ',' + (0.7 * e) + ')'); gl.addColorStop(0.4, 'rgba(' + kl[1] + ',' + (0.3 * e) + ')'); gl.addColorStop(1, 'rgba(' + kl[2] + ',0)');
     g.fillStyle = gl; g.fillRect(q.x * k - RL, q.y * k - RL, RL * 2, RL * 2);
   }
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'multiply'; ctx.imageSmoothingEnabled = true; ctx.drawImage(S.doek, 0, 0, cw, ch);
@@ -53467,7 +53536,7 @@ function sceneMuzStap(){
 function sceneMuzDemp(){ return 1 - (1 - SCENE_MUZ.dempt) * kivSm(sceneMuz.d); }
 setInterval(sceneMuzStap, 50);
 function dukaKovuKlaar(){
-  const D = DKOVU; if (!D.data || !D.breekData || !imgReady(D.wapen.bijl) || !imgReady(D.wapen.kovu)) return false;
+  const D = DKOVU; if (!D.data || !D.breekData || !Object.values(D.wapen).every(imgReady)) return false;
   for (const m in D.img) for (const f of D.img[m]) if (!imgReady(f.im) || (f.voor && !imgReady(f.voor))) return false;
   return Object.values(D.breekImg).every(imgReady) && Object.values(D.breekLeef).every(imgReady);
 }
@@ -53508,7 +53577,7 @@ function dukaKovuStap(dt, M){
   K.t += dt; if (K.breekT !== null) K.breekT += dt;
   const n = Math.floor(K.t * fps);
   if (K.stap === 1 && n >= L.kovu1.length){ K.stap = 2; K.t = 0; }
-  else if (K.stap === 2 && n >= L.kovu2.length){ K.stap = 'vertel'; K.t = 0; }
+  else if (K.stap === 2 && n >= L.kovu2.length){ K.stap = dukaKovuNuZ() ? 3 : 'vertel'; K.t = 0; }   // Brother's Blade: geen vertelclip
   else if (K.stap === 'vertel' && K.t >= dukaKovuVertelDuur()){ K.stap = 3; K.t = 0; K.uitVertel = true; }
   else if (K.stap === 3){
     const a = dukaKovuIdx('kovu3', D.lus[0]), b = dukaKovuIdx('kovu3', D.lus[1]);
@@ -53535,7 +53604,7 @@ function dukaKovuHouding(g, m, i, x, y, k){
   const D = DKOVU, f = D.img[m][i], e = D.data.maps[m][i]; if (!f) return;
   g.drawImage(f.im, x, y, D.data.w * k, D.data.h * k);
   if (e.x != null && !(m === 'kovu4' && dukaKovu && dukaKovu.los)){   // na los vliegt hij los (dukaKovuVluchtTeken)
-    const W = m === 'kovu4' ? D.kovu : D.bijl, im = D.wapen[m === 'kovu4' ? 'kovu' : 'bijl'];
+    const na = m === 'kovu4', z = dukaKovuNuZ(), W = z ? (na ? DZWAARD.gouden : DZWAARD.zwaard) : na ? D.kovu : D.bijl, im = D.wapen[z ? (na ? 'gouden' : 'zwaard') : na ? 'kovu' : 'bijl'];
     const s = W.lang * D.data.fig * k / im.naturalWidth;
     let dx = 0;
     if (m === 'kovu5'){   // het gebaar: de bijl naar zich toe (vertel.opzij)
@@ -53543,7 +53612,9 @@ function dukaKovuHouding(g, m, i, x, y, k){
       dx = O.dx * k * (i <= O.van || i >= O.af ? 0 : i < O.vol ? z((i - O.van) / (O.vol - O.van)) : i <= O.tot ? 1 : z((O.af - i) / (O.af - O.tot)));
     }
     g.save(); g.globalAlpha *= e.dek; g.translate(x + e.x * k, y + e.y * k); g.rotate(e.hoek); g.translate(dx, 0);
-    g.drawImage(im, -W.grip * im.naturalWidth * s, -W.steel * s, im.naturalWidth * s, im.naturalHeight * s); g.restore();
+    if (z && na) dukaGoudenTeken(g, -W.grip * im.naturalWidth * s, 0, im.naturalWidth * s, 1);
+    else g.drawImage(im, -W.grip * im.naturalWidth * s, -W.steel * s, im.naturalWidth * s, im.naturalHeight * s);
+    g.restore();
   }
   if (f.voor) g.drawImage(f.voor, x, y, D.data.w * k, D.data.h * k);
 }
@@ -53606,33 +53677,35 @@ function dukaKovuDoel(p){
 function dukaKovuAankondig(p){
   if (p == null || p < 0 || !pvp || p === pvp.mij) return;
   const b = binnenBij(world); if (!b || b.winkel !== winkelMan.w) return;
-  flashHint(mpSpelerNoem(p) + " gives Duka the Veteran's Axe", 3200);
+  flashHint(mpSpelerNoem(p) + (dukaKovuZ(p) ? " gives Duka Brother's Blade" : " gives Duka the Veteran's Axe"), 3200);
 }
 // elk beeld in de winkel (na het donker van binnenNa): de vliegende Kovu en de vang-flits
 function dukaKovuVluchtTeken(groundY, scale, cx){
   const V = dukaKovuVlucht, D = DKOVU, Z = D.vlucht, A = CHAR_H * scale;
   const nu = performance.now() / 1000, dt = Math.min(0.1, Math.max(0, nu - (dukaKovuVluchtTeken.nu || nu))); dukaKovuVluchtTeken.nu = nu;
-  const im = D.wapen && D.wapen.kovu;
+  const vz = !!V && dukaKovuZ(V.p), WV = vz ? DZWAARD.gouden : D.kovu, im = D.wapen && D.wapen[vz ? 'gouden' : 'kovu'];
   if (V){
     V.t += dt * D.traag;
     const doel = dukaKovuDoel(V.p) || [V.X + 1.2 * CHAR_H, 0];
     const tx = doel[0], th = doel[1] + Z.hand * CHAR_H;
     const plek = u => { const e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;   // zacht weg, zacht aan
-      return [V.X + (tx - V.X) * e, V.h + (th - V.h) * e + Math.sin(Math.PI * u) * Z.boog * CHAR_H, V.hoek + e * Z.draai * Math.PI * 2]; };
+      return [V.X + (tx - V.X) * e, V.h + (th - V.h) * e + Math.sin(Math.PI * u) * Z.boog * CHAR_H, V.hoek + e * (WV.draai || Z.draai) * Math.PI * 2]; };
     const u = Math.min(1, V.t / Z.duur);
     if (imgReady(im)){
-      const L = D.kovu.lang * A * DUKA.tall, s = L / im.naturalWidth;
+      const L = WV.lang * A * DUKA.tall, s = L / im.naturalWidth;
       const een = (u2, alfa) => {
         const [X, h, r] = plek(u2);
         ctx.save(); ctx.globalAlpha = alfa; ctx.translate(cx + (X - world), groundY - h * scale); ctx.rotate(r);
-        ctx.drawImage(im, -D.kovu.grip * im.naturalWidth * s, -D.kovu.steel * s, im.naturalWidth * s, im.naturalHeight * s); ctx.restore();
+        if (vz) dukaGoudenTeken(ctx, -WV.grip * L, 0, L, 1);
+        else ctx.drawImage(im, -WV.grip * im.naturalWidth * s, -WV.steel * s, im.naturalWidth * s, im.naturalHeight * s);
+        ctx.restore();
       };
-      ctx.save(); ctx.globalCompositeOperation = 'lighter';   // het groene spoor
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';   // het groene spoor (goud bij Golden Opportunity)
       for (let i = 1; i <= 4; i++){
         const u2 = u - i * 0.06; if (u2 <= 0) break;
         const [X, h] = plek(u2), x = cx + (X - world), y = groundY - h * scale, r = A * (0.16 - i * 0.02);
         const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-        g.addColorStop(0, 'rgba(125,255,140,' + (0.32 - i * 0.06) + ')'); g.addColorStop(1, 'rgba(125,255,140,0)');
+        const kl = vz ? '255,205,95' : '125,255,140'; g.addColorStop(0, 'rgba(' + kl + ',' + (0.32 - i * 0.06) + ')'); g.addColorStop(1, 'rgba(' + kl + ',0)');
         ctx.fillStyle = g; ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
       }
       ctx.restore();
@@ -53643,8 +53716,8 @@ function dukaKovuVluchtTeken(groundY, scale, cx){
       dukaKovuVlucht = null;
       if (V.p === pvp?.mij) dukaKovuKrijg();
       else {
-        if (kovuSnd) banStemSpeel(kovuSnd.wakker, 0.35);   // de anderen horen hem zachter landen
-        if (pvp && V.p >= 0) flashHint(mpSpelerNoem(V.p) + " receives Kovu, War Veteran's Scar", 3600);
+        if (vz) gsKlank('vol', 0.3, 1); else if (kovuSnd) banStemSpeel(kovuSnd.wakker, 0.35);   // de anderen horen hem zachter landen
+        if (pvp && V.p >= 0) flashHint(mpSpelerNoem(V.p) + (vz ? ' receives Golden Opportunity' : " receives Kovu, War Veteran's Scar"), 3600);
       }
     }
   }
@@ -53656,9 +53729,10 @@ function dukaKovuVluchtTeken(groundY, scale, cx){
     const x = cx + (F.X - world), y = groundY - F.h * scale, uit = 1 - k;
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
     const r = A * (0.12 + 0.5 * k), g = ctx.createRadialGradient(x, y, 0, x, y, r);
-    g.addColorStop(0, 'rgba(160,255,170,' + (0.7 * uit) + ')'); g.addColorStop(0.5, 'rgba(125,255,140,' + (0.3 * uit) + ')'); g.addColorStop(1, 'rgba(125,255,140,0)');
+    const fz = dukaKovuZ(F.p), kl = fz ? '255,205,95' : '125,255,140';
+    g.addColorStop(0, 'rgba(' + (fz ? '255,236,170' : '160,255,170') + ',' + (0.7 * uit) + ')'); g.addColorStop(0.5, 'rgba(' + kl + ',' + (0.3 * uit) + ')'); g.addColorStop(1, 'rgba(' + kl + ',0)');
     ctx.fillStyle = g; ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
-    ctx.globalAlpha = 0.8 * uit; ctx.strokeStyle = '#7dff8c'; ctx.lineWidth = A * 0.03 * uit;
+    ctx.globalAlpha = 0.8 * uit; ctx.strokeStyle = 'rgb(' + kl + ')'; ctx.lineWidth = A * 0.03 * uit;
     ctx.beginPath(); ctx.arc(x, y, A * (0.1 + 0.75 * k), 0, Math.PI * 2); ctx.stroke();
     ctx.restore();
   }
@@ -53676,6 +53750,12 @@ function dukaKovuBlad(nx, vloer, A){
     if (i < neer) return;
   }
   if (K.stap === 'fade') alfa = 1 - Math.min(1, K.t / D.fade);
+  if (dukaKovuNuZ()){                                  // Brother's Blade: in code
+    const L = dukaKovuLeven(), y = vloer - WINKEL.toonbankAmir * A * (1 - WINKEL.toonbankStaan) - B.op * A;
+    ctx.save(); ctx.globalAlpha *= alfa; const x = dukaZwaardBlad(nx + B.dx * A, y, A, K.breekT || 0, L.u); ctx.restore();
+    K.levenP = L.e > 0.001 ? { x, y, A, e: L.e, t: L.t } : null;
+    return;
+  }
   // welk beeld van de breekanimatie
   let t = (K.breekT || 0) * R.fps, naam = R.reeks[0][0];
   for (const [n, d] of R.reeks){ naam = n; if ((t -= d) < 0) break; }
@@ -53695,12 +53775,14 @@ function dukaKovuBlad(nx, vloer, A){
 // It does not want to be a stick.", geduld plus de duur van die regel, min leven.na)
 function dukaKovuLevenStart(){
   const D = DKOVU, R = D.breekData; if (!R) return Infinity;
+  if (dukaKovuNuZ()) return DZWAARD.leven;
   return Math.max(R.duur - D.leven.voor, D.vertel.geduld + D.stem.geduld.duur - D.leven.na);
 }
 // wanneer hij mag stoppen met werken (breekT): als de lus rond is en het leven er bijna helemaal in zit (de lus duurt
 // 3,5 s, dus hij eindigt op een veelvoud daarvan; leven.klaar laat een lusrand die er net voor valt meetellen)
 function dukaKovuKlaarT(){
   const D = DKOVU, R = D.breekData; if (!R) return Infinity;
+  if (dukaKovuNuZ()) return DZWAARD.klaar;
   return Math.max(R.duur, dukaKovuLevenStart() + D.leven.duur - D.leven.klaar);
 }
 // hoe ver het leven terug is: u (0 tot 1, dof naar levend), e (de sterkte van de gloed) en t (s sinds het begon)
@@ -53725,14 +53807,15 @@ function dukaKovuLevenNa(){
   const V = DKOVU.leven, R = V.gloed * P.A, e = Math.min(1.2, E);
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   const g = ctx.createRadialGradient(P.x, P.y, 0, P.x, P.y, R);
-  g.addColorStop(0, 'rgba(150,255,170,' + (0.55 * e) + ')'); g.addColorStop(0.25, 'rgba(70,230,120,' + (0.32 * e) + ')');
-  g.addColorStop(0.6, 'rgba(30,170,80,' + (0.1 * e) + ')'); g.addColorStop(1, 'rgba(20,140,60,0)');
+  const kl = dukaKovuNuZ() ? ['255,232,160', '245,185,80', '190,120,30', '160,95,20', '255,235,170'] : ['150,255,170', '70,230,120', '30,170,80', '20,140,60', '170,255,180'];
+  g.addColorStop(0, 'rgba(' + kl[0] + ',' + (0.55 * e) + ')'); g.addColorStop(0.25, 'rgba(' + kl[1] + ',' + (0.32 * e) + ')');
+  g.addColorStop(0.6, 'rgba(' + kl[2] + ',' + (0.1 * e) + ')'); g.addColorStop(1, 'rgba(' + kl[3] + ',0)');
   ctx.fillStyle = g; ctx.fillRect(P.x - R, P.y - R, 2 * R, 2 * R);
   for (let i = 0; i < V.vonk; i++){                  // vonkjes: elk zijn eigen ritme, ze stijgen op en doven uit
     const f = ((tt * (0.55 + 0.37 * ((i * 7) % 5) / 5) + i * 0.618) % 1), a = Math.sin(Math.PI * f) * e;
     const vx = P.x + (((i * 53) % 17) / 17 - 0.5) * 0.45 * P.A + Math.sin(tt * 2 + i) * 0.03 * P.A, vy = P.y + 0.05 * P.A - f * 0.6 * P.A;
     const r = (0.008 + 0.006 * ((i * 3) % 4) / 4) * P.A;
-    ctx.fillStyle = 'rgba(170,255,180,' + (0.9 * a) + ')'; ctx.beginPath(); ctx.arc(vx, vy, r, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(' + kl[4] + ',' + (0.9 * a) + ')'; ctx.beginPath(); ctx.arc(vx, vy, r, 0, Math.PI * 2); ctx.fill();
   }
   ctx.restore();
 }
@@ -54038,7 +54121,7 @@ function binnenNa(groundY, scale, cx){
   if (E && (E.soort === 'winkel' || E.soort === 'kivuli' || E.soort === 'bijl' || E.soort === 'dukaPraat')) handelTeken(E, groundY, scale, cx);   // bij een verkoper: "[E] Trade"
   else { praatSinds('handel', false); if (E) stadTrapE_Teken(cx + (E.x - world), groundY - E.h * scale - 1.45 * A, false); }
   if (E && (E.soort === 'klaar' || E.soort === 'bijl')){   // de deur van de winkel: wat E hier doet, boven de knop (WK_DEUR); of de bijl aan Duka
-    const C = mpcWs(), t = E.soort === 'bijl' ? "Shop or Veteran's Axe" : C && C.mijnKlaar ? 'Not ready' : performance.now() < wkDeurVraag ? 'Ready to leave? E' : 'Ready';
+    const C = mpcWs(), t = E.soort === 'bijl' ? (dukaKovuDing() === 'zwaard' ? "Shop or Brother's Blade" : "Shop or Veteran's Axe") : C && C.mijnKlaar ? 'Not ready' : performance.now() < wkDeurVraag ? 'Ready to leave? E' : 'Ready';
     ctx.save(); ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
     ctx.fillStyle = 'rgba(30,22,16,0.85)'; const w = ctx.measureText(t).width + 14, x = cx + (E.x - world), y = groundY - E.h * scale - 1.45 * A - 36;
     ctx.fillRect(x - w / 2, y - 20, w, 22); ctx.fillStyle = '#ffe9c4'; ctx.fillText(t, x, y - 2); ctx.restore();
@@ -60506,6 +60589,7 @@ function invWeg(){
   const soort = invLijst()[invKeus]; if (!soort || soort === 'isl_dauw') return;
   if (!invWegKlaar || invWegKlaar.soort !== soort || performance.now() - invWegKlaar.t >= INV_WEG_MS){
     invWegKlaar = { soort, t: performance.now() }; invUIToon();
+    if (soort === 'zwaard') document.getElementById('invuitleg').textContent = 'Without the blade, Duka cannot make Golden Opportunity for you.';
     if (soort === 'bijl') document.getElementById('invuitleg').textContent = "Without the axe, Duka cannot make Kovu for you.";
     return;
   }
@@ -60531,6 +60615,7 @@ function invDingWeg(soort){
     const n = islotEenWeg(INV_DING[soort].islot); if (n > 0) losTasNeer({ ding: soort, n });   // met de charges die er nog in zitten
   }
   else if (soort === 'bijl'){ buitZet('bijl', false); losTasNeer({ bijl: 1 }); }
+  else if (soort === 'zwaard'){ buitZet('zwaard', false); losTasNeer({ speer: 1 }); }
   else if (soort === 'brief'){ const n = buitWaarde('brief'); buitZet('brief', false); losTasNeer({ ding: soort, n }); }
   else if (tasVanDing(soort)){ buitZet(soort, false); losTasNeer({ tas: tasVanDing(soort) }); }   // een gevonden tas: op de grond, voor een teamgenoot (TASDROP)
   else if (INV_DING[soort] && INV_DING[soort].ward) wardNeer(INV_DING[soort].ward);            // het amulet: op de grond met zijn stand (WARD)
@@ -61167,7 +61252,7 @@ const BUIT = {
   bijl: [2, 10],                // Veteran's Axe: zoveel raak van zoveel (gemiddeld 1 op 5)
   groot: [1, 4],                // een groot ding van Kivuli (ISLOT.basis) in plaats van het gewone: zoveel raak van zoveel (1 op 4)
   brief: [2, 4],                // het briefje: zoveel raak van zoveel (gemiddeld 1 op 2); welk briefje komt uit een eigen zak, dus je ziet ze eerst allemaal
-  speer: [2, 10],               // Golden Opportunity in de kist van N'ondo: net zo vaak als de bijl bij Reinier
+  speer: [2, 10],               // Brother's Blade in de kist van N'ondo (x.s 'speer'; Duka maakt er Golden Opportunity van): net zo vaak als de bijl bij Reinier
   wacht: 1.4,                   // zoveel s na zijn dood komt de kist tevoorschijn
   bijlTekst: { sfeer: 'Old, worn, slightly glowing.', nee: 'Not for you.', stok: 'Bring to Duka. He might know more.' },   // het vak van de bijl
   leegWeg: 2.5, vaag: 0.8,      // leeg: zoveel s blijft hij open staan, dan vervaagt hij in zoveel s
@@ -61175,8 +61260,8 @@ const BUIT = {
     'Green in the dark. Then nothing. I did not see who held it.',
     'Do not take what he carries. It was never his to give.',
     'Rare, but not unique. Some carry. Lethal...' ],
-  speerTekst: { sfeer: 'It is already filling.', nee: 'Not for you.', stok: 'One of your spears becomes Golden Opportunity.' },
-  speerIcoon: 'design/speer/gouden/icoon.png',
+  speerTekst: { sfeer: 'Heavy, notched, a copper groove.', nee: 'Not for you.', stok: 'Bring to Duka. He might know more.' },   // het vak van Brother's Blade
+  speerIcoon: 'design/speer/gouden/icoon.png', zwaardIcoon: 'design/speer/gouden/zwaard_icoon.png',
   bijlIcoon: 'items/buit/veteran_axe_icoon.png', briefSrc: 'items/buit/briefje.png'
 };
 var buitBezit = {}, buitZakken = {}, buitUI = null;   // var: islotReset kan eerder lopen; buitUI: de kist van het open buitvenster
@@ -61210,7 +61295,7 @@ function buitBijlKans(){
   }
   return buitKans('bijl', BUIT.bijl) && buitStokIemand();
 }
-// Golden Opportunity in de kist van N'ondo: net als de bijl, met een eigen vinkje (speerZeker) en een eigen zak. Alleen als er
+// Brother's Blade in de kist van N'ondo ('speer' in de kist en in LROL, 'zwaard' in de tas): net als de bijl, met een eigen vinkje (speerZeker) en een eigen zak. Alleen als er
 // iemand met de speer meespeelt die hem nog niet heeft (hij is een per speler)
 function buitSpeerKans(){
   const R = mpCoopAan() && pvp.regels && pvp.regels.coop, C = mpCoopAan() && pvp.coop;
@@ -61221,11 +61306,16 @@ function buitSpeerKans(){
 function mpSpeerVechter(p){ return !!pvp && pvp.wapen[p] !== 'stok' && !mpVuurVan(p); }
 function buitSpeerWil(p){ return mpSpeerVechter(p) && !lrolHeeft(p, { speer: 1 }); }
 function buitSpeerIemand(){ return mpCoopAan() && pvp.spelers.some(buitSpeerWil); }
-// hij komt op een gewone speer die je draagt, zoals uit de winkel. Zijn al je plekken al van een speciale speer, dan ligt hij aan je voeten
+// Brother's Blade in mijn tas: naar Duka ermee (DZWAARD)
+function buitZwaardGeef(){
+  buitZet('zwaard'); nieuwGevonden('zwaard'); invHud(); dukaKovuVoorLaad(); playHppotionPickupSound();
+  flashHint("Brother's Blade! " + BUIT.speerTekst.stok, 4200);
+}
+// Golden Opportunity, van Duka: hij komt op een gewone speer die je draagt, zoals uit de winkel. Zijn al je plekken al van een speciale speer, dan ligt hij aan je voeten
 function buitSpeerGeef(){
   const K = mpKoop(); if (!K || K.gouden) return;
   if (mpcSpeciaalTel() >= 1 + RUG_MAX){
-    losTasLeg(Math.round(world), Math.round(ph), { speer: 1, voor: pvp.mij });
+    losTasLeg(Math.round(world), Math.round(ph), { gouden: 1, voor: pvp.mij });
     flashHint('All your spear slots hold a special spear. Golden Opportunity waits for you at your feet.', 4200); return;
   }
   mpcSpeerPlek(); K.gouden = true; gsReset(); gsStap(0); speerSorteer(); setSpearLabel(); invHud(); playHppotionPickupSound();
@@ -61252,7 +61342,7 @@ function buitBriefTrek(){ return 1 + buitTrek('briefTekst', BUIT.brieven.map((_,
 function buitWaarde(n){ const K = mpCoopAan() ? mpKoop() : null; return K ? K['buit_' + n] : buitBezit[n]; }
 function buitHeb(n){ return !!buitWaarde(n); }
 function buitZet(n, v = true){ const K = mpCoopAan() ? mpKoop() : null; if (K) K['buit_' + n] = v; else buitBezit[n] = v; }
-function buitLijst(){ return ['bijl', 'brief', 'tas', 'tas5'].filter(buitHeb).concat(wardTas().map(wardDing)); }   // tas en tas5: een gevonden Hunter's Pack of Caravan Pack (TASDROP); de amuletten die je niet draagt (WARD)
+function buitLijst(){ return ['bijl', 'zwaard', 'brief', 'tas', 'tas5'].filter(buitHeb).concat(wardTas().map(wardDing)); }   // tas en tas5: een gevonden Hunter's Pack of Caravan Pack (TASDROP); de amuletten die je niet draagt (WARD)
 // Reinier sterft: de host (of single player) zet de kist neer en kiest de buit
 function buitNaDood(s){
   if (!s || s.buitGedaan) return;
@@ -61275,7 +61365,7 @@ function buitInhoud(L){
   else if (L.item) v.unshift({ s: 'item', k: L.item });   // het ding van Kivuli zit er niet altijd in (BUIT.item)
   if (L.brief) v.push({ s: 'brief', v: L.brief });
   if (L.bijl) v.push({ s: 'bijl' });
-  if (L.speer) v.push({ s: 'speer' });                // Golden Opportunity (N'ondo)
+  if (L.speer) v.push({ s: 'speer' });                // Brother's Blade (N'ondo)
   if (L.tas) v.push({ s: 'tas', v: L.tas });          // v: welke tas (de plek in TASSEN)
   return v.map(x => Object.assign(x, { weg: false }));
 }
@@ -61287,8 +61377,8 @@ function buitGoud(k){
   else if (goudTelt()){ goud += n; goudOnderweg += n; goudVlieg({ x: k.x, base: k.h - CHAR_H * 0.3 }, n); goudHud(); }
 }
 function buitKistNaam(k){ return k && k.loot && k.loot.nando ? "N'ondo's chest" : "the veteran's chest"; }
-function buitNaam(x){ return x.s === 'speer' ? 'Golden Opportunity' : x.s === 'item' ? ISLOT.info[x.k].naam : x.s === 'kalebas' ? (x.n > 1 ? x.n + ' Gourds' : 'Gourd') : x.s === 'ward' ? wardNaam(wardNieuw(x.v)) : x.s === 'tas' ? TASSEN[x.v].naam : INV_DING[x.s].naam; }
-function buitIcoon(x){ return x.s === 'speer' ? BUIT.speerIcoon : x.s === 'item' ? ISLOT.info[x.k].img : x.s === 'kalebas' ? HPPOTION_SRC : x.s === 'bijl' ? BUIT.bijlIcoon : x.s === 'tas' ? TASSEN[x.v].img : x.s === 'ward' ? SHANI_AM.item[x.v].img : BUIT.briefSrc; }
+function buitNaam(x){ return x.s === 'speer' ? "Brother's Blade" : x.s === 'item' ? ISLOT.info[x.k].naam : x.s === 'kalebas' ? (x.n > 1 ? x.n + ' Gourds' : 'Gourd') : x.s === 'ward' ? wardNaam(wardNieuw(x.v)) : x.s === 'tas' ? TASSEN[x.v].naam : INV_DING[x.s].naam; }
+function buitIcoon(x){ return x.s === 'speer' ? BUIT.zwaardIcoon : x.s === 'item' ? ISLOT.info[x.k].img : x.s === 'kalebas' ? HPPOTION_SRC : x.s === 'bijl' ? BUIT.bijlIcoon : x.s === 'tas' ? TASSEN[x.v].img : x.s === 'ward' ? SHANI_AM.item[x.v].img : BUIT.briefSrc; }
 // mag deze speler (p, of ik) dit vak pakken? De bijl alleen met de stokken
 // een tas alleen wie die of een grotere nog niet heeft; dat weet alleen de speler zelf, dus de host laat een gast toe (die keek al)
 function buitMag(x, p){ return !x.weg && (x.s !== 'speer' || buitSpeerWil(p)) && (x.s !== 'bijl' || (mpCoopAan() ? mpStokVechter(p) : stokAan()))
@@ -61307,7 +61397,7 @@ function buitGeef(x, k){
   else if (x.s === 'brief') buitZet('brief', x.v);      // een later briefje vervangt het vorige
   if (x.s === 'tas'){ tasGevonden('in ' + buitKistNaam(k), x.v); return; }   // TASDROP
   if (x.s === 'ward'){ wardKrijg(x.v, 'in ' + buitKistNaam(k)); return; }   // WARD
-  if (x.s === 'speer'){ buitSpeerGeef(); return; }
+  if (x.s === 'speer'){ buitZwaardGeef(); return; }
   if (x.s === 'bijl') buitBijlGeef(); else { if (x.s === 'brief') nieuwGevonden('brief'); else playHppotionPickupSound(); flashHint('+ ' + buitNaam(x), 1800); }
   invHud();
 }
@@ -61389,6 +61479,10 @@ INV_DING.bijl = { naam: "Veteran's Axe", knop: null, img: () => '<img src="' + B
   uitleg: () => 'The axe of the veteran, notched from a hundred fights. Its green iron stirs when enemies close in around '
     + 'the one who holds it. Too heavy and too wild to fight with as it is. Bring it to Duka: he will know what to do with it. '
     + 'Only a stick fighter can carry it.' };
+INV_DING.zwaard = { naam: "Brother's Blade", knop: null, img: () => '<img src="' + BUIT.zwaardIcoon + '" alt="">',
+  sfeer: 'Heavy, notched, a copper groove.', bron: "The sword of N'ondo",
+  uitleg: () => "The big sword of N'ondo, still in one piece. You cannot fight with it as it is. Bring it to Duka: he will break it and "
+    + 'make a spear out of the blade, Golden Opportunity. Only a spear fighter can carry it.' };
 INV_DING.brief = { naam: 'Torn note', knop: null, img: () => '<img src="' + BUIT.briefSrc + '" alt="">',
   get sfeer(){ return BUIT.brieven[((+buitWaarde('brief') || 1) - 1) % BUIT.brieven.length]; },
   bron: 'A torn note, stained with old blood',
@@ -61501,7 +61595,7 @@ function tasMensTrek(o){
   if (n) losTasLeg(Math.round(o.x), Math.round(o.base || terrainH(o.x)), TASDROP[n].rol ? { tas: n, rol: 1 } : { tas: n });
 }
 // d: wat er ligt. { tas } een gevonden tas (de plek in TASSEN); { ward } een amulet met zijn stand (WARD, de Serpent of Scorpion Ward); { bijl }
-// Veteran's Axe; { ding, n } iets anders uit de tas (de naam in INV_DING), n de charges die erin zitten (of welk briefje)
+// Veteran's Axe; { speer } Brother's Blade; { gouden } Golden Opportunity zelf (Duka gaf hem, maar er was geen speerplek); { ding, n } iets anders uit de tas (de naam in INV_DING), n de charges die erin zitten (of welk briefje)
 function losTasLeg(x, h, d){ const id = ((pvp && pvp.mij) || 0) * 100000 + (++losTasTel); losTasZet(id, x, h, d); if (mpCoopAan()) pvpZend({ t: 'ltas', id, x, h, d: d || 0 }); }
 // Drop in het tasscherm: net voor je, op de vloer (ook uit een sprong), zodat het wolkje niet achter Amir
 // valt. Ligt daar al iets, of kan het daar niet (een rand, een muur), dan een andere plek op dezelfde vloer
@@ -61537,7 +61631,8 @@ function losTasNiet(t){
   if (d.rol && !d.tas && lrolAan()) return null;
   if (d.voor != null && pvp && d.voor !== pvp.mij && pvp.spelers.includes(d.voor)) return 'This belongs to ' + mpSpelerNoem(d.voor, true) + '.';
   if (d.bijl) return buitStokMij() ? buitHeb('bijl') ? "You already carry a Veteran's Axe." : null : 'Only a stick fighter can carry it.';
-  if (d.speer) return !mpSpeerVechter(pvp && pvp.mij) ? 'Only a spear fighter can carry it.' : lrolHeb('speer') ? 'You already carry Golden Opportunity.' : mpcSpeciaalTel() >= 1 + RUG_MAX ? 'All your spear slots already hold a special spear.' : null;
+  if (d.speer) return !mpSpeerVechter(pvp && pvp.mij) ? 'Only a spear fighter can carry it.' : lrolHeb('speer') ? "You already have Brother's Blade or Golden Opportunity." : null;
+  if (d.gouden) return !mpSpeerVechter(pvp && pvp.mij) ? 'Only a spear fighter can carry it.' : lrolHeb('speer') ? 'You already carry Golden Opportunity.' : mpcSpeciaalTel() >= 1 + RUG_MAX ? 'All your spear slots already hold a special spear.' : null;
   if (d.ding) return losDingPast(d) ? null : 'Your bag is full.';
   if (d.ward) return d.ward.w && wardAnderWakker(null) ? 'This ward is awake, and so is one of yours. You can only have one.' : invVol() ? 'Your bag is full.' : null;
   return tasKanVinden(d.tas) ? null : (tasHoogste() > d.tas ? 'You carry a bigger bag' : 'You already carry a ' + TASSEN[d.tas].naam) + '. Leave it for a teammate.';
@@ -61551,7 +61646,7 @@ function losTasBij(kan){
     && (!best || Math.abs(world - t.x) < Math.abs(world - best.x)) && (!kan || losTasKan(t))) best = t;
   return best;
 }
-function losTasKrijg(d){ if (d && d.ding) losDingKrijg(d); else if (d && d.ward) wardKrijg(d.ward, ''); else if (d && d.speer) buitSpeerGeef(); else if (d && d.bijl) buitBijlGeef(); else if (d && d.tas) tasGevonden('', d.tas); }
+function losTasKrijg(d){ if (d && d.ding) losDingKrijg(d); else if (d && d.ward) wardKrijg(d.ward, ''); else if (d && d.speer) buitZwaardGeef(); else if (d && d.gouden) buitSpeerGeef(); else if (d && d.bijl) buitBijlGeef(); else if (d && d.tas) tasGevonden('', d.tas); }
 // E bij wat er op de grond ligt. kan: alleen als ik het kan pakken; zo houdt iets dat ik niet kan dragen geen E tegen bij een
 // winkel of een gesprek (eDruk vraagt het eerst zo, en pas als niets anders E wil zegt losTasE() waarom het niet kan)
 function losTasE(kan){
@@ -61618,11 +61713,11 @@ function drawLosTassen(groundY, scale, cx){
   const bij = !dead ? losTasBij(true) : null;   // "[E] Pick up" alleen als jij het kunt pakken
   world = cam;
   for (const t of losTassen){
-    const st = t.d && t.d.ward, bijl = t.d && t.d.bijl, ding = t.d && t.d.ding, src = st ? wardImg(st) : bijl ? BUIT.bijlIcoon : t.d.speer ? BUIT.speerIcoon : ding ? losDingBeeld(ding) : TASSEN[t.d.tas].img;   // het pack, een amulet (WARD), Veteran's Axe of iets anders uit de tas
+    const st = t.d && t.d.ward, bijl = t.d && t.d.bijl, ding = t.d && t.d.ding, src = st ? wardImg(st) : bijl ? BUIT.bijlIcoon : t.d.speer ? BUIT.zwaardIcoon : t.d.gouden ? BUIT.speerIcoon : ding ? losDingBeeld(ding) : TASSEN[t.d.tas].img;   // het pack, een amulet (WARD), Veteran's Axe of iets anders uit de tas
     const im = losTasImg[src] || (losTasImg[src] = loadQuiet([src]));
     if (!imgReady(im)) continue;
     const h = A * (st ? WARD.grond : ding ? (ding === 'brief' ? LOS_DING.brief : LOS_DING.h) * (ISLOT.basis[INV_DING[ding].islot] ? ISLOT.groot : 1) : TASDROP.h), w = h * im.naturalWidth / im.naturalHeight;
-    const kl = st ? wardKleur(st) : bijl ? [120, 230, 130] : t.d.speer ? [255, 210, 110] : ding ? LOS_DING.kleur[ding] || LOS_DING.gewoon : TASDROP[t.d.tas].kleur;   // de gloed: de kleur van de tas (goud of blauw) of van het amulet
+    const kl = st ? wardKleur(st) : bijl ? [120, 230, 130] : t.d.speer || t.d.gouden ? [255, 210, 110] : ding ? LOS_DING.kleur[ding] || LOS_DING.gewoon : TASDROP[t.d.tas].kleur;   // de gloed: de kleur van de tas (goud of blauw) of van het amulet
     const bx = cx + (t.x - world), voet = groundY - t.h * scale;
     if (bx + w < -W || bx - w > W / viewZoom() + W) continue;
     const dein = Math.sin(nu * DROPLICHT.tempo + t.id % 7), onder = voet - A * (DROPLICHT.zweef + DROPLICHT.dein * dein);   // de onderkant van het zwevende ding
@@ -61652,13 +61747,13 @@ const lrollen = [];                    // {id, w: { ward }, { tas } of { bijl },
 let lrolTel = 0, lrolKlok = 0;
 function lrolAan(){ return mpCoopAan() && pvp.spelers.length > 1; }
 function lrolSoort(w){ return w.ward ? 'ward' : w.speer ? 'speer' : 'bijl'; }
-function lrolHeb(soort){ if (soort === 'ward') return wardAlle().length > 0; const K = mpKoop(); if (soort === 'speer') return !!(K && K.gouden); return buitHeb('bijl') || !!(K && K.kovu); }
+function lrolHeb(soort){ if (soort === 'ward') return wardAlle().length > 0; const K = mpKoop(); if (soort === 'speer') return !!(K && K.gouden) || buitHeb('zwaard') || (dukaKovuMijn && !stokAan()); return buitHeb('bijl') || !!(K && K.kovu); }
 function lrolHeeft(p, w){
   if (w.tas) return p === pvp.mij ? !tasKanVinden(w.tas) : ((pvp.coop.tasHeb && pvp.coop.tasHeb[p]) || 0) >= w.tas;   // die tas of een grotere
   const soort = lrolSoort(w); if (p === pvp.mij) return lrolHeb(soort); const H = pvp.coop.lrolHeb; return !!(H && H[p] && H[p][soort]);   // van een gast wat hij meldde (tasHebStap)
 }
 // wie er mag rollen: wie het nog niet heeft, of iedereen als iedereen het al heeft. Veteran's Axe is alleen voor de stokken,
-// Golden Opportunity alleen voor de speer
+// Brother's Blade (Golden Opportunity) alleen voor de speer
 function lrolWie(w){
   const kan = pvp.spelers.filter(p => w.bijl ? mpStokVechter(p) : w.speer ? mpSpeerVechter(p) : true), zonder = kan.filter(p => !lrolHeeft(p, w));
   return zonder.length || w.tas || w.speer ? zonder : kan;     // een tas en Golden Opportunity heb je hooguit een keer, een tweede doet niets
@@ -61718,7 +61813,7 @@ function lrolUit(id, win, n){
   if (win === pvp.mij){
     if (R.w.ward) wardKrijg(R.w.ward, '');
     else if (R.w.tas){ if (tasKanVinden(R.w.tas)) tasGevonden('', R.w.tas); else losTasNeer({ tas: R.w.tas }); }   // intussen kreeg hij er al een: voor een teamgenoot
-    else if (R.w.speer) buitSpeerGeef();
+    else if (R.w.speer) buitZwaardGeef();
     else buitBijlGeef();
   }
   lrolToon();
@@ -61740,10 +61835,10 @@ function lrolToon(){
       const d = document.createElement('div'), mij = pvp.mij, mag = R.r.includes(mij) && R.k[mij] == null && !R.uit, tas = R.w.tas && TASSEN[R.w.tas], zeld = tas ? tas.zeld : R.w.ward ? 'rare' : 'epic';
       d.className = 'lrol';
       d.innerHTML = '<div class="lrolkop"><img alt=""><div><b class="zeld-' + zeld + '"></b><small></small></div><u></u></div><i class="lrolbalk"><s></s></i><div class="lrolwie"></div><div class="lrolknop"></div>';
-      d.querySelector('img').src = tas ? tas.img : R.w.ward ? wardImg(R.w.ward) : R.w.speer ? BUIT.speerIcoon : BUIT.bijlIcoon;
-      d.querySelector('b').textContent = tas ? tas.naam : R.w.ward ? wardNaam(R.w.ward) : R.w.speer ? 'Golden Opportunity' : "Veteran's Axe";
+      d.querySelector('img').src = tas ? tas.img : R.w.ward ? wardImg(R.w.ward) : R.w.speer ? BUIT.zwaardIcoon : BUIT.bijlIcoon;
+      d.querySelector('b').textContent = tas ? tas.naam : R.w.ward ? wardNaam(R.w.ward) : R.w.speer ? "Brother's Blade" : "Veteran's Axe";
       d.querySelector('small').textContent = R.uit ? (R.win == null ? 'Everyone passed. It is on the ground.' : R.win === mij ? 'You won it!' : mpSpelerNoem(R.win, false) + ' won it.')
-        : R.r.includes(mij) ? (tas ? 'A bag with ' + tas.plekken + ' slots.' : R.w.ward ? 'Bibi Shani can wake it.' : R.w.speer ? 'One of your spears becomes this one.' : 'Duka can turn it into Kovu.')
+        : R.r.includes(mij) ? (tas ? 'A bag with ' + tas.plekken + ' slots.' : R.w.ward ? 'Bibi Shani can wake it.' : R.w.speer ? 'Duka can turn it into Golden Opportunity.' : 'Duka can turn it into Kovu.')
         : R.w.bijl && !mpStokVechter(mij) ? 'Only a stick fighter can carry it.' : R.w.speer && !mpSpeerVechter(mij) ? 'Only a spear fighter can carry it.' : tas ? tasHebTekst(R.w.tas) + ': your team rolls.' : 'You already have one: your team rolls first.';
       const wie = d.querySelector('.lrolwie');
       for (const p of pvp.spelers){
@@ -108067,14 +108162,15 @@ document.getElementById('sbwinkelkamer').onclick = () => sbInrichting(true);   /
 document.getElementById('sbwinkelgeheim').onclick = () => sbInrichting(true, true);
 document.getElementById('sbkamer').onclick = () => sbInrichting(false);
 // Duka en Kovu (zie "Duka en Kovu"): de winkel, en zodra Duka rustig staat speelt hij de reeks, telkens opnieuw
-function sbDukaKovu(modus){
+function sbDukaKovu(modus, zwaard = false){
   if (!dukaKovuSb || !binnenBij(world)) sbInrichting(true);
-  dukaKovuSb = { modus, wacht: 0.5 }; dukaKovu = null; if (winkelMan.fase === 'kovu') winkelMan.w = null;
+  dukaKovuSb = { modus, wacht: 0.5, zwaard }; dukaKovu = null; if (winkelMan.fase === 'kovu') winkelMan.w = null;
   dukaKovuLaad();
   flashHint(binnenBij(world) ? 'Duka: ' + (modus === 'heel' ? 'the whole hand-over' : 'from clip 3 to clip 4') : 'Go in with E: Duka starts when he stands still', 3500);
   cv.focus();
 }
 document.getElementById('sbdkovu').onclick = () => sbDukaKovu('heel');
+document.getElementById('sbdzwaard').onclick = () => sbDukaKovu('heel', true);
 document.getElementById('sbdkovu34').onclick = () => sbDukaKovu('overgang');
 document.getElementById('sbdkovutraag').onclick = e => { DKOVU.traag = DKOVU.traag < 1 ? 1 : 0.3; e.target.classList.toggle('on', DKOVU.traag < 1); cv.focus(); };
 // De doorgang (zie "de doorgang"): drie huizen met een galerij erlangs en twee trappen die op die galerij uitkomen, een
@@ -110977,8 +111073,8 @@ function mpVijRaster(bin, c){
       : 'Round 10: about ' + nu + ' enemies' + (nu === oud ? '.' : ' (' + oud + ' with every enemy on: lighter enemies come in larger numbers, heavier ones in fewer).');
     bin.append(noot);
   }
-  // de vinkjes van de host: Veteran's Axe zeker uit de eerste kist van Reinier (buitBijlKans), Golden Opportunity uit die van N'ondo (buitSpeerKans)
-  for (const [k, z, naam] of [['reinier', 'bijlZeker', "Veteran's Axe drops for sure (once per game)"], ['nando', 'speerZeker', 'Golden Opportunity drops for sure (once per game)']]){
+  // de vinkjes van de host: Veteran's Axe zeker uit de eerste kist van Reinier (buitBijlKans), Brother's Blade uit die van N'ondo (buitSpeerKans)
+  for (const [k, z, naam] of [['reinier', 'bijlZeker', "Veteran's Axe drops for sure (once per game)"], ['nando', 'speerZeker', "Brother's Blade drops for sure (once per game)"]]){
     if (!mpEliteAan(c.vij, k)) continue;
     const bl = document.createElement('label'); bl.className = 'mprij'; bl.append(naam);
     const bv = document.createElement('input'); bv.type = 'checkbox'; bv.checked = !!c[z];
@@ -116186,7 +116282,7 @@ function mpcKistPakt(i, j, p, rol){
   x.weg = true;
   if (rol) x.rol = true;                              // de winnaar krijgt het van de rol (lrolUit)
   else if (p === pvp.mij) buitGeef(x, k);
-  else if (x.s === 'speer' && Math.abs(world - k.x) < W) flashHint((pvp.spelers.length > 2 ? mpSpelerNoem(p, true) : 'Your teammate') + ' took Golden Opportunity', 2800);
+  else if (x.s === 'speer' && Math.abs(world - k.x) < W) flashHint((pvp.spelers.length > 2 ? mpSpelerNoem(p, true) : 'Your teammate') + " took Brother's Blade", 2800);
   else if (x.s === 'bijl' && Math.abs(world - k.x) < W) flashHint((pvp.spelers.length > 2 ? mpSpelerNoem(p, true) : 'Your teammate') + " took the Veteran's Axe", 2800);
   if (buitUI === k) buitUIToon();
 }
@@ -117723,7 +117819,7 @@ function mpcWinkelIn(geheim, kv){
   ontwReset();                                       // ontwapend (ONTW): wat nog buiten ligt, heb je weer in je hand
   const C = pvp.coop;
   winkelGeheimZet(geheim, undefined, true);          // Duka blijft waar hij stond
-  if (stokAan() && buitHeb('bijl')) dukaKovuVoorLaad();   // Duka en Kovu: alvast laden als ik de bijl bij me heb
+  if (dukaKovuDing() && buitHeb(dukaKovuDing())) dukaKovuVoorLaad();   // Duka en Kovu: alvast laden als ik de bijl (of Brother's Blade) bij me heb
   if (buitUI) buitUIDicht();                          // het buitvenster van de baaskist gaat niet mee de winkel in (BUIT)
   if (kiv.tempel && kiv.mijnUI && winkelUIAan) winkelUIDicht();   // de mantel van Kivuli bij de tempel gaat niet mee de winkel in
   if (geheim) kistReset(true);                        // de kist in de achterkamer is bij elk geheim bezoek weer dicht en vol
@@ -118734,7 +118830,7 @@ let mpcVertrekTekst = '';
 function mpcVertrekToon(){
   const C = mpcWs(); if (!C) return;
   const n = C.vertrek ? Math.max(1, Math.ceil((C.vertrek - performance.now()) / 1000)) : 0;
-  const t = n ? (!pvp.dw && dukaKovuBezig() ? 'Waiting for Duka to finish Kovu\u2026' : WAPK.tekst ? WAPK.tekst : 'Leaving in ' + n + '\u2026') : '';
+  const t = n ? (!pvp.dw && dukaKovuBezig() ? (dukaKovuNuZ() || (!dukaKovu && dukaKovuRij.length ? dukaKovuZ(dukaKovuRij[0]) : dukaKovuMijn && dukaKovuDing() === 'zwaard') ? 'Waiting for Duka to finish the spear\u2026' : 'Waiting for Duka to finish Kovu\u2026') : WAPK.tekst ? WAPK.tekst : 'Leaving in ' + n + '\u2026') : '';
   if (t === mpcVertrekTekst) return;
   mpcVertrekTekst = t;
   const el = document.getElementById('wkvertrek'); if (el) el.textContent = t;
