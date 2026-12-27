@@ -2023,6 +2023,8 @@
   .abvak.dim>img,.abvak.dim>svg{filter:grayscale(.75) brightness(.6)}
   .abvak.aan{box-shadow:inset 0 0 0 2px #f0b25a,0 0 10px rgba(255,150,60,.9),0 2px 6px rgba(0,0,0,.6)}
   .abvak.flits{animation:abflits .5s ease}
+  .zaadmeld{position:absolute;left:50%;bottom:calc(100% + 46px);transform:translateX(-50%);white-space:nowrap;padding:5px 12px;border-radius:6px;background:rgba(20,14,10,.82);box-shadow:inset 0 0 0 1px rgba(255,150,60,.7),0 0 14px rgba(255,130,40,.35);color:#ffe2b0;font:700 15px system-ui,sans-serif;opacity:0;transition:opacity .25s;pointer-events:none}   /* Impundulu Seed: planten (ZHP) */
+  .zaadmeld.toon{opacity:1}
   .abvak.schud{animation:hppshake .38s ease}
   .abvak b{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;color:#fff3d8;
     font:800 19px system-ui,sans-serif;text-shadow:0 0 3px #000,0 1px 2px #000}
@@ -5248,7 +5250,7 @@ const KLEIN_FAM = [
 ];
 // mappen binnen een familie van KLEIN_FAM die geen kleine versie hebben: niet eerst in klein/ zoeken (dat gaf
 // een rij 404's in de console voor de dorpeling van The Raid, die daarna toch de grote nam)
-const KLEIN_ZONDER = ['karakters/dorpeling1/raid/', 'karakters/amir/vuur/', 'karakters/amir/tau/'];   // de vuurspuwer (VA, VF) en Tau (ook in goud, Phoenix Seed): alleen groot
+const KLEIN_ZONDER = ['karakters/dorpeling1/raid/', 'karakters/amir/vuur/', 'karakters/amir/tau/'];   // de vuurspuwer (VA, VF) en Tau: alleen groot
 const heeftKlein = p => KLEIN_FAM.some(f => p.indexOf(f) === 0) && !KLEIN_ZONDER.some(f => p.indexOf(f) === 0);
 // Hoeveel keer kleiner de kleine versie is, per familie die niet op de helft staat. Alles uit KLEIN_FAM
 // dat hier niet bij staat is de helft (2). Hoort gelijk te lopen met de factoren in DOELEN in
@@ -25611,7 +25613,7 @@ function bavFocusX(p){
 }
 // de entree van de bandiet-arena: Amir staat vast en kijkt toe terwijl de garde hem opmerken, tot het gevecht vrij is
 const arenaIntroVast = () => { const A = arenaAap; return !!(A && A.ban && A.fase === 'intro'); };
-const amirVast = () => !!rol || !!rolW || beetVast || bavDramaNu() || arenaIntroVast() || bruIntroVast() || !!exeVries || !!bruVries || !!poortRegie || !!sneakRegie || murFinaleVast() || murcPinBezet() || !!murcVries || straalVast() || hinderVast() || bnVast() || rei2Vast() || dazedVast() || reinaBangNu() || wachtGalVast() || mtVast() || shaniAmVast();   // de speerbeet, het drama, de arena-entree of de executie: Amir staat vast
+const amirVast = () => !!rol || !!rolW || beetVast || bavDramaNu() || arenaIntroVast() || bruIntroVast() || !!exeVries || !!bruVries || !!poortRegie || !!sneakRegie || murFinaleVast() || murcPinBezet() || !!murcVries || straalVast() || hinderVast() || bnVast() || rei2Vast() || dazedVast() || reinaBangNu() || wachtGalVast() || mtVast() || shaniAmVast() || !!zhBid;   // de speerbeet, het drama, de arena-entree of de executie: Amir staat vast
 // het gevecht in de tekenlus, na de andere vijanden: raakt zijn bek Amir, en raakt Amir hem
 function bavGevecht({ cx, groundY, scale, pbox, pcx, y, swbox, javRaakt, valRaakt, attacking, hitBy }){
   const b = level && level.baviaan, r = b && bavRust.get(b), g = b && bavGeo.get(b);
@@ -28685,48 +28687,47 @@ const ZH = {
   soloWacht: 2,           // Co-op solo: zoveel s lig je dood voor het hart vanzelf gaat kloppen (zhSoloStap)
   soloOnkw: 4,            // Co-op solo: zoveel s onkwetsbaar na de revive, om weg te komen; abilities mogen dan wel
   dummyStaat: 5,          // Test 91: zo lang staat de oefenteamgenoot, dan ligt hij weer
-  // de Phoenix Seed is hetzelfde item voor Torch: ander beeld, andere kleuren (r,g,b) en Tau in goud. Welke van de twee hangt af van wie het
-  // hart neerlegt (z.vuur, in het bericht 'zh' als v), niet van wie kijkt. De beelden zijn vooraf omgekleurd (tools/phoenix_item.py)
+  // de Impundulu Seed is hetzelfde item voor Torch: ander beeld, een eigen effect (IMP) en vooraf geplant (ZHP). Welke van de twee hangt af van wie het
+  // hart neerlegt (z.vuur, in het bericht 'zh' als v), niet van wie kijkt. Het beeld komt uit tools/impundulu_item.py
   beeld: { zilver: 'items/zilverhart/hart.png', vuur: 'items/phoenix/zaad.png' },
   icoon: { zilver: 'items/zilverhart/hart_icoon.png', vuur: 'items/phoenix/zaad_icoon.png' },
-  tauGoud: 'karakters/amir/tau/goud/',
   kleur: {                // licht: van het midden naar buiten; klap: de klap in de uitbarsting; vonk: om en om
     zilver: { licht: ['255,255,255', '235,242,255', '205,222,250', '190,210,245'], zuil: '215,228,255', ring: '220,232,255', klap: ['255,255,255', '235,242,255', '220,232,255'],
               golf: '255,255,255', vonk: ['232,240,255'], hart: '200,220,255', tau: '165,200,255', flits: '255,255,255' },
-    vuur: { licht: ['255,240,190', '255,196,90', '250,120,34', '210,54,12'], zuil: '255,180,80', ring: '255,170,60', klap: ['255,244,205', '255,190,80', '255,112,30'],
-            golf: '255,222,140', vonk: ['255,216,120', '255,126,40', '255,176,60'], hart: '255,130,34', tau: '255,150,40', flits: '255,206,120' }
+    vuur: { licht: ['255,240,190', '255,196,90', '250,120,34', '210,54,12'] }   // alleen de gloed van het wachtende zaad (zhPlantTeken); het effect heeft zijn eigen kleuren (IMP)
   }
 };
-let zhSchaal = 0.7, zhLijst = [], zhCarry = 0, zhOntwaakT = 0, zhNeerT = 0, zhEigenK = 1, zhHartImg = null, zhZaadImg = null, tauGoudImgs = null, zhDummy = null, zhDummyBeeld = null;
+let zhSchaal = 0.7, zhLijst = [], zhCarry = 0, zhOntwaakT = 0, zhNeerT = 0, zhEigenK = 1, zhHartImg = null, zhZaadImg = null, zhDummy = null, zhDummyBeeld = null;
 const zhTauPlekken = [];
-function zhUitT(){ return ZH.legT + ZH.puls; }                        // de uitbarsting, gerekend vanaf het neerleggen
+function zhUitT(z){ return z && z.vuur ? IMP.opbouw : ZH.legT + ZH.puls; }   // de uitbarsting, gerekend vanaf het neerleggen (bij de Impundulu Seed: vanaf het afgaan)
 // De hartslag: een echte lub-dub, herhaald met een afstand die van ZH.tempoA naar ZH.tempoB loopt, zodat het hart steeds
 // sneller klopt tot de uitbarsting. Het beeld (zhSlagNu) en het geluid volgen dezelfde tijden. In het bestand vallen
 // de lub en de dub op ZH_LUB en ZH_DUB.
 const ZH_LUB = 0.1, ZH_DUB = 0.35;
-function zhSlagTijden(){
+function zhSlagTijden(puls = ZH.puls){
   const T = []; let t = 0;
-  while (t < ZH.puls - 0.3){ T.push(t); t += ZH.tempoA + (ZH.tempoB - ZH.tempoA) * (t / ZH.puls); }
+  while (t < puls - 0.3){ T.push(t); t += ZH.tempoA + (ZH.tempoB - ZH.tempoA) * (t / puls); }
   return T;
 }
-function zhSlagNu(tl){
+function zhSlagNu(tl, puls){
   let s = 0;
-  for (const t0 of zhSlagTijden()) for (const [o, w] of [[ZH_LUB, 1], [ZH_DUB, 0.6]]){
+  for (const t0 of zhSlagTijden(puls)) for (const [o, w] of [[ZH_LUB, 1], [ZH_DUB, 0.6]]){
     const d = tl - ZH.slagOff - t0 - o;
     if (d > -0.05 && d < 0.4) s = Math.max(s, w * (d < 0 ? 1 - (d / 0.05) ** 2 : Math.exp(-d / 0.09)));
   }
   return s;
 }
 // de geluiden van het hart op de gedeelde AudioContext (zoals het vuur van de fakkel), zodat het volume boven 1 mag
+const ZH_KLANK_VUUR = { impbid: 'sounds/impundulu/bid.mp3', impop: 'sounds/impundulu/op.mp3', impdonder: 'sounds/impundulu/donder.mp3', impvuur: 'sounds/impundulu/vuur.mp3', impspoor: 'sounds/impundulu/spoor.mp3', impvleugel: 'sounds/impundulu/vleugels.mp3' };
 const ZH_KLANK = { slag: 'sounds/zilverhart_slag.mp3', brul: 'sounds/zilverhart_brul.mp3', klap: 'sounds/zilverhart_klap.mp3' };
 const zhBuf = {};
-function zhKlankLaad(){
+function zhKlankLaad(K = ZH_KLANK){
   const ac = geluidAc(true); if (!ac) return;
-  for (const k in ZH_KLANK) if (!zhBuf[k]){
+  for (const k in K) if (!zhBuf[k]){
     zhBuf[k] = 'laadt';
-    fetch(ZH_KLANK[k]).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+    fetch(K[k]).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
       .then(b => ac.decodeAudioData(b)).then(buf => { zhBuf[k] = buf; })
-      .catch(() => { delete zhBuf[k]; console.warn('ontbreekt: ' + ZH_KLANK[k]); });
+      .catch(() => { delete zhBuf[k]; console.warn('ontbreekt: ' + K[k]); });
   }
 }
 // een geluid van het hart; met `vol` boven 1 gaat het eerst een compressor in (het zachte deel komt omhoog) en dan een
@@ -28748,21 +28749,20 @@ function zhKlank(k, vol){
     b.start();
   } catch (e) {}
 }
-function zhLaad(vuur = mpVuur()){                  // vuur: de Phoenix Seed
+function zhLaad(vuur = mpVuur()){                  // vuur: de Impundulu Seed
   straalLaad();                                                         // Tau (tauImgs)
   zhKlankLaad();
   if (vuur){
     if (zhZaadImg) return;
     zhZaadImg = new Image(); zetBron(zhZaadImg, ZH.beeld.vuur, () => console.warn('ontbreekt: phoenix seed'));
-    tauGoudImgs = [null];                                               // frame 0 is de rustige kop, die is hier niet nodig
-    for (let i = 1; i < TAU.frames; i++){ const im = new Image(); zetBron(im, ZH.tauGoud + 'tau_' + String(i).padStart(2, '0') + '.png', () => console.warn('ontbreekt: gouden tau frame ' + i)); tauGoudImgs.push(im); }
+    impLaad(); zhKlankLaad(ZH_KLANK_VUUR);
     return;
   }
   if (!zhHartImg){ zhHartImg = new Image(); zetBron(zhHartImg, ZH.beeld.zilver, () => console.warn('ontbreekt: zilverhart')); }
 }
 function zhLevelAan(){ return !!(level && level.zilverhart) && !pvp; }
 // mag de toets G nu iets doen (anders blijft G van de woede van Bhubesi)
-function zhToetsMag(){ return zhLevelAan() || (zhCarry > 0 && !(pvp && pvp.solo)); }   // solo werkt het hart vanzelf (zhSoloStap), G blijft van de woede
+function zhToetsMag(){ return zhLevelAan() || (zhCarry > 0 && (mpVuur() || !(pvp && pvp.solo))); }   // solo werkt het hart vanzelf (zhSoloStap), G blijft van de woede; de Impundulu Seed plant je ook solo met G
 // Co-op solo (bij de host, in mpcDodenStap): lig je dood met een hart in de tas, dan gaat het na ZH.soloWacht s vanzelf
 // kloppen op je lijk en sta je op met de uitbarsting. Zolang dat loopt is het geen game over (true)
 // Co-op en Co-op solo, bij iedere speler zelf: lig je dood met een hart of de veren in de tas, dan gaat het na ZH.soloWacht s
@@ -28771,14 +28771,15 @@ function zhToetsMag(){ return zhLevelAan() || (zhCarry > 0 && !(pvp && pvp.solo)
 // over: je stand zegt het met `rz` (mpcReviveKomt, bij de host).
 let reviveDoodT = 0;
 function reviveOnderweg(p){ return zhLijst.some(z => z.voor === p && !z.op) || bnBezig(p); }
-function reviveZelfKan(){ return zhCarry > 0 || bnCarry > 0 || reviveOnderweg(pvp.mij); }
+function reviveZelfKan(){ return zhZelfKlaar() || bnCarry > 0 || reviveOnderweg(pvp.mij); }
 function reviveZelfStap(dt){
   if (!pvp || !pvp.coop || !dead || pvp.coop.inWinkel){ reviveDoodT = 0; return; }   // in de winkel sta je gratis op (mpcWinkelOpStap)
   reviveDoodT += dt;
   if (reviveOnderweg(pvp.mij) || reviveDoodT < ZH.soloWacht) return;
-  if (zhCarry > 0){
-    zhCarry--; balkHud && balkHud();
-    const x = Math.round(world), h = Math.round(ph);
+  if (zhZelfKlaar()){
+    const P = mpVuur() ? zhPlant : null;             // de Impundulu Seed: hij staat op waar het zaad geplant is, niet waar hij viel
+    zhCarry--; zhPlant = null; balkHud && balkHud();
+    const x = Math.round(P ? P.x : world), h = Math.round(P ? P.h : ph);
     zhStart(x, h, pvp.mij, true);
     if (!pvp.solo) pvpZend({ t: 'zh', voor: pvp.mij, x, h, zelf: 1, v: mpVuur() ? 1 : undefined });
   } else if (bnCarry > 0) bnZelfStart();
@@ -28793,24 +28794,393 @@ function zhGebruik(){
   if (!running || paused || dead || won) return;
   if (!zhLevelAan() && zhCarry <= 0) return;
   if (!onGround || jump || fell || hurt > 0 || atkFrame >= 0 || rol || zhNeerT > 0 || amirVast()){ return; }
+  if (!zhLevelAan() && mpVuur()){ if (zhPlant) zhPlantWek(); else zhPlantLeg(); return; }   // de Impundulu Seed: planten, en ligt hij al, dan wekt G hem van waar je ook staat
   const voor = zhDodeVoor();
-  if (voor == null){ flashHint(zhLevelAan() ? 'Wait until your teammate is down again' : (mpVuur() ? 'The Phoenix Seed' : 'Silver Pride') + ' only works when a teammate is down'); return; }
+  if (voor == null){ flashHint(zhLevelAan() ? 'Wait until your teammate is down again' : 'Silver Pride only works when a teammate is down'); return; }
   const x = world + facing * CHAR_H * zhSchaal * ZH.voor, h = ph;   // voor hem (de x van de wereld telt in schermmaat, zie zhTeken)
   zhLaad();
   zhNeerT = ZH.neer; atkFrame = -1; thr = null;
   if (!zhLevelAan()){
-    zhCarry = Math.max(0, zhCarry - 1); balkHud && balkHud(); tlogEffect(mpVuur() ? 'phoenix' : 'zilverhart');   // TLOG
-    pvpZend({ t: 'zh', voor, x: Math.round(x), h: Math.round(h), v: mpVuur() ? 1 : undefined });
+    zhCarry = Math.max(0, zhCarry - 1); balkHud && balkHud(); tlogEffect('zilverhart');   // TLOG
+    pvpZend({ t: 'zh', voor, x: Math.round(x), h: Math.round(h) });
   }
   zhStart(x, h, voor);
 }
+// ---- Impundulu Seed: vooraf planten (Tom, 27-12-2026) ----
+// Het zaad doet niets zolang het in de tas zit. G plant het voor je voeten (een per keer). Val je zelf, dan gaat het vanzelf af en
+// sta je op bij het zaad; voor een teamgenoot druk je nog eens G, van waar je ook staat. Het zaad blijft tot het afgaat in zhCarry
+// staan (geplant is dus: zhCarry 1 en zhPlant gezet), zodat de winkel, Undo en de bewaarde stand niets hoeven te weten. Aan het
+// eind van een ronde of bij een andere plek (winkel, arena, level) zit het vanzelf weer in je tas. De anderen lezen het uit mijn stand (`zp`).
+const ZHP = {
+  licht: 1.5,             // de gloed van het wachtende zaad, in harten
+  adem: 2.6,              // s per zachte klop zolang het wacht
+  stoot: 3.2,             // de vuurstoot bij het opstaan: zo ver reikt hij, in Amir
+  duw: 2.8,               // en zo hard duwt hij, in Amir (een bandiet remt zelf af en schuift er ruim een terug)
+  pak: 0.9,               // zo dichtbij pak je hem met G weer op, in Amir
+  hint: 4200              // ms: de herinnering aan het begin van een ronde
+};
+let zhMeldEl = null, zhMeldT = null;
+// de woorden van het zaad staan vlak boven de actiebalk: de gewone melding (flashHint) zit in The Raid achter de balk van de poort
+function zhPlantMeld(t, ms){
+  if (!zhMeldEl){ zhMeldEl = document.createElement('div'); zhMeldEl.className = 'zaadmeld'; balkEl.appendChild(zhMeldEl); }
+  zhMeldEl.textContent = t; zhMeldEl.classList.add('toon'); clearTimeout(zhMeldT);
+  zhMeldT = setTimeout(() => zhMeldEl.classList.remove('toon'), ms || 2600);
+}
+let zhPlant = null, zhPlantZone = null, zhPlantVocht = false;
+function zhPlantWis(){ zhPlant = null; zhPlantZone = null; zhPlantVocht = false; }
+function zhZelfKlaar(){ return zhCarry > 0 && (!mpVuur() || !!zhPlant); }                 // brengt mijn eigen hart of zaad me nu terug?
+function zhPlantMis(){ return !!(pvp && pvp.coop) && zhCarry > 0 && mpVuur() && !zhPlant && !dead && !pvp.coop.inWinkel; }   // nog niet geplant
+function zhPlantVecht(){ const C = pvp.coop; return C.fase === 'golf' || C.fase === 'karavaan' || C.fase === 'ep' || C.fase === 'arena' && !!C.arena && C.arena.fase === 'vecht'; }
+function zhPlantLeg(){
+  const C = pvp && pvp.coop; if (!C || C.inWinkel || C.fase === 'uit') return;
+  const v = world + facing * CHAR_H * zhSchaal * ZH.voor;
+  const x = Math.abs(binnenVloer(v, ph) - ph) < 3 ? v : world;                            // niet over een rand of in een wand: dan onder hem
+  zhLaad(); zhNeerT = ZH.neer; atkFrame = -1; thr = null;
+  zhPlant = { x: Math.round(x), h: Math.round(ph) }; balkHud && balkHud();
+  zhPlantMeld(zhDodeVoor() != null ? 'Impundulu Seed planted. Press G again to raise your teammate' : pvp.solo ? 'Impundulu Seed planted. If you fall, you rise here' : 'Impundulu Seed planted. If someone falls, they can rise here', 2600);
+}
+function zhPlantWek(){                              // een teamgenoot terug, op de plek van het zaad
+  const voor = zhDodeVoor(), P = zhPlant;
+  if (voor == null){                                 // niemand ligt: naast het zaad pak je het weer op, om het ergens anders te planten
+    if (onGround && Math.abs(world - P.x) < CHAR_H * zhSchaal * ZHP.pak && Math.abs(ph - P.h) < 40){ zhPlant = null; zhNeerT = ZH.neer; balkHud && balkHud(); zhPlantMeld('Impundulu Seed back in your bag. Press G to plant it again', 2600); }
+    else zhPlantMeld('Your Impundulu Seed is planted. It waits until someone falls');
+    return;
+  }
+  if (vsBlast || vsKlap || vsStoot || vsFontein || vsTerug) return;                        // midden in een aanval: straks
+  zhCarry = Math.max(0, zhCarry - 1); zhPlant = null; balkHud && balkHud(); tlogEffect('phoenix');   // TLOG
+  atkFrame = -1; thr = null; vsLaad = null; zhBid = { t: 0, x: world };                    // hij staat stil en bidt (ZHR)
+  invuln = Math.max(invuln, ZHR.onkw); invulnStil = Math.max(invulnStil, ZHR.onkw);
+  pvpZend({ t: 'zh', voor, x: P.x, h: P.h, v: 1, d: 1 });
+  zhStart(P.x, P.h, voor, false, true, pvp.mij);
+}
+// elk beeld: terug in de tas na de ronde, en de herinnering als hij nog niet ligt. Lig je dood, dan blijft hij liggen: hij gaat zo af
+function zhPlantStap(){
+  if (!pvp || !pvp.coop){ if (zhPlant) zhPlantWis(); return; }
+  if (zhCarry <= 0) zhPlant = null;
+  const C = pvp.coop, vecht = zhPlantVecht(), zone = [!!C.inWinkel, C.fase === 'arena', C.ep ? C.ep.i : ''].join('|');
+  const begint = vecht && !zhPlantVocht, klaar = !vecht && zhPlantVocht, anders = zhPlantZone !== null && zone !== zhPlantZone;
+  if (dead && !C.inWinkel) return;
+  zhPlantVocht = vecht; zhPlantZone = zone;
+  if (zhPlant && (klaar || anders)){ zhPlant = null; balkHud && balkHud(); if (!C.inWinkel && C.fase !== 'uit') zhPlantMeld('Your Impundulu Seed is back in your bag', 2600); }
+  else if (zhPlantMis() && begint) zhPlantMeld('Plant your Impundulu Seed: press G', ZHP.hint);
+}
+// de vuurstoot als er iemand uit het zaad opstaat: wie eromheen staat schuift terug (geen schade). Alleen bij wie de vijanden bestuurt
+function zhVuurstoot(z){
+  if (pvp && !pvp.host && !pvp.solo) return;
+  const A = CHAR_H * nowScale();
+  for (const v of shoveVijanden()){
+    const s = v.s, d = s.x - z.x;
+    if (!v.duw || !sbLeeft(s) || s.air > 0 || s.dropping || Math.abs(d) > ZHP.stoot * A || Math.abs((s.base || 0) - z.h) > SHOVE.hoog) continue;
+    if (v.soort === 'bandiet' && razAan(s)) continue;
+    const snel = (d < 0 ? -1 : 1) * ZHP.duw * A * 3.91;                                   // als shoveDuwKort: de afstand is snel / ln 50
+    if (v.soort === 'bandiet') s.knock = snel * 1.2; else if (v.soort === 'kooiman') s.knock = snel * SHOVE.zwaar; else s.shoveV = snel;
+    puffWorld(s.x, 3, snel * 0.3, 0.7, s.base || 0);
+  }
+}
+// waar de gevallene ligt, zolang het vuur hem haalt (z.van), en hoeveel er nog van zijn lijk te zien is
+function zhLijkVan(voor){
+  if (!pvp || voor === 'dummy') return null;
+  if (voor === pvp.mij) return dead ? { x: world, h: ph } : null;
+  const g = pvp.anders[voor] && pvp.anders[voor].g; return g && g.d ? { x: g.x, h: g.h || 0 } : null;
+}
+function zhAsAlfa(p){                                // en na de inslag verschijnt hij uit het vuur
+  const z = zhVuurVan(p); if (!z) return 1;
+  return z.op ? impZacht(0, 0.75, (z.t - IMP.opbouw - IMP.amStart) / IMP.amDuur) : z.van ? 1 - impZacht(0.15, 1, z.t / IMP.brandDuur) : 1;
+}
+// de geplante zaden (van mij en van de anderen) op de grond: een zachte gloed die rustig klopt
+function zhPlantTeken(groundY, scale, cx){
+  if (!pvp || !pvp.coop) return;
+  const L = zhPlant ? [zhPlant] : [];
+  for (const p of pvpAnderen()){ const g = pvp.anders[p] && pvp.anders[p].g; if (g && Array.isArray(g.zp)) L.push({ x: +g.zp[0] || 0, h: +g.zp[1] || 0 }); }
+  if (!L.length) return;
+  if (!zhZaadImg) zhLaad(true);
+  if (!zhZaadImg || !imgReady(zhZaadImg)) return;
+  const KL = ZH.kleur.vuur, hH = CHAR_H * scale * ZH.hartH, hw = hH * zhZaadImg.naturalWidth / zhZaadImg.naturalHeight;
+  const klop = 0.5 + 0.5 * Math.sin(performance.now() / 1000 / ZHP.adem * Math.PI * 2);
+  for (const P of L){
+    if (zhLijst.some(z => z.vuur && Math.abs(z.x - P.x) < 3)) continue;                    // hij gaat al af (zhTeken)
+    const sx = cx + (P.x - world), voet = groundY - P.h * scale, R = hH * ZHP.licht * (0.9 + 0.2 * klop), a = 0.4 + 0.25 * klop;
+    if (sx < -R || sx > cx * 2 + innerWidth + R) continue;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const gl = ctx.createRadialGradient(sx, voet - hH * 0.5, 0, sx, voet - hH * 0.5, R);
+    gl.addColorStop(0, 'rgba(' + KL.licht[1] + ',' + a.toFixed(3) + ')'); gl.addColorStop(0.5, 'rgba(' + KL.licht[2] + ',' + (a * 0.35).toFixed(3) + ')'); gl.addColorStop(1, 'rgba(' + KL.licht[3] + ',0)');
+    ctx.fillStyle = gl; ctx.fillRect(sx - R, voet - hH * 0.5 - R, R * 2, R * 2);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.translate(sx, voet); ctx.rotate(-0.12); ctx.scale(1 + 0.03 * klop, 1 + 0.03 * klop);
+    ctx.drawImage(zhZaadImg, -hw / 2, -hH, hw, hH);
+    ctx.restore();
+  }
+}
+// ---- Impundulu Seed: het effect (Tom, 27-12-2026) ----
+// De Impundulu is de bliksemvogel uit Zuid-Afrikaanse verhalen. Wie terugkomt brandt op zijn lijk tot as, zijn vonken trekken als een smeulend
+// spoor over de grond naar het zaad, gloeiende wortels groeien de grond in, het wordt donker en de bliksem slaat in het zaad. Hij verschijnt in een vuurzuil,
+// met twee vleugels van vlammen op zijn rug. Alles hangt af van de tijd en van IMP, precies zoals in het afstelbord (artifact "Impundulu Seed tuner"): een getal daaruit
+// kun je hier overnemen. Afstanden zijn in Amir, tijden in s: spoor en wortels vanaf het begin, de rest vanaf de inslag (te). Zie "Impundulu Seed" in notities/multiplayer.md
+const IMP = {
+  opbouw: 3.8, hart: 0.7, brandDuur: 1.4, brandLicht: 0.6,
+  spoorStart: 0.1, spoorDuur: 1.7, spoorLicht: 0.75, spoorDiep: 0.12, vonkAantal: 34, vonkHoog: 0.05, vonkGroot: 1, vonkLicht: 0.85,
+  wortStart: 1.1, wortDuur: 2.6, wortBreed: 1.75, wortDiep: 0.62, wortAantal: 10, wortTak: 0.9, wortKronkel: 1, wortDik: 0.65, wortLicht: 0.6, wortWaas: 0.4, wortZacht: 0.45, wortSchok: 0.35, wortNa: 1.8, wortVorm: 3,
+  gloedStart: 0.9, gloedDuur: 2.6, gloedBreed: 1.7, gloedDiep: 0.6, gloedOnder: 0.4, gloedHoog: 0.3, gloedBoven: 0.28,
+  donk: 0.6, donkVoor: 1.5, donkIn: 1, donkUit: 0.9,
+  blVoor: 0.42, blNa: 0.22, blKern: 0.8, blGloed: 0.5, blGrillig: 1, blTak: 4, blBol: 0.35, blVorm: 1, flits: 0.3,
+  zuilStart: 0.02, zuilDuur: 1.3, zuilHoog: 1.6, zuilBreed: 1, zuilDek: 0.85, gvBreed: 2.6, gvHoog: 0.36, gvDuur: 2.4,
+  vlStart: 0.3, vlDuur: 2.3, vlOpen: 0.4, vlBlijf: 0.3, vlGroot: 0.7, vlDek: 0.6, vlStand: 0, vlSlag: 1, vlX: -0.03, vlY: 0.56,
+  amStart: 0.35, amDuur: 1.2, amGroei: 0.9, amGloed: 0.9, asStart: 0.5, asDuur: 3.2, asAantal: 55, asBreed: 3.6,
+  vleugel: 'items/phoenix/vleugel.webp',
+  plank: 0.12             // op een galerij, brug of richel groeien de wortels hooguit zo ver (keer hun diepte): eronder is lucht
+};
+// Een teamgenoot wekken: Amir staat stil met de fakkel in twee handen (set `bid`), in een lichtbol, en onkwetsbaar. Van hem en van de gevallene trekt licht naar het zaad
+const ZHR = { vast: 2.08, onkw: 2.2, bol: 0.92, bolUit: 2.05, bolWeg: 0.4, straalA: 0.3, straalB: 1, straalUit: 2.2, bollen: 22, kleur: 4 };   // vast: gelijk aan `los` van de set in vuur.json; kleur: BN.kleuren (goud)
+let zhBid = null;                                    // mijn eigen ritueel: { t, x }
+const impKlem = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const impZacht = (a, b, x) => { const u = impKlem((x - a) / Math.max(1e-4, b - a)); return u * u * (3 - 2 * u); };
+const impRnd = s => { const x = Math.sin(s * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
+const impMix = (a, b, u) => a.map((v, i) => Math.round(v + (b[i] - v) * u));
+const IMP_HEET = [255, 226, 140], IMP_WARM = [255, 138, 38], IMP_DOOF = [178, 46, 12];
+const impDoek = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+let impD = null, impVleugel = null, impWortelLijst = null, impLichtje = null;
+function impLaad(){ if (!impVleugel) impVleugel = loadQuiet([IMP.vleugel]); }
+function impDoeken(){                               // de werkdoeken: het gloeien op halve maat, en twee kleine voor de waas
+  const w = Math.ceil(W / 2), h = Math.ceil(H / 2);
+  if (!impD) impD = { a: impDoek(w, h), b: impDoek(w >> 2, h >> 2), c: impDoek(w >> 3, h >> 3), v: impDoek(260, 340), e: impDoek(420, 560) };
+  if (impD.a.width !== w || impD.a.height !== h) for (const [k, s] of [['a', 0], ['b', 2], ['c', 3]]){ impD[k].width = Math.max(1, w >> s); impD[k].height = Math.max(1, h >> s); }
+  return impD;
+}
+// ---- de vloer: alles wat brandt of gloeit volgt hem, zodat er nooit vuur boven een opstapje of een afgrond hangt ----
+// Per 8 px de hoogte van de vloer rond het zaad, van trede tot trede (vsTrapH). null: daar is geen vloer meer (een ravijn, een muur, de rand van een galerij)
+const IMP_STAP = 8;
+const impVast = (x, h) => terrainH(x) >= h - 2 && !waterenLijst().some(o => o.k === 'rivier' && o.brug && Math.abs(x - o.x) < o.w / 2);   // echte grond, of een plank of dek met lucht of water eronder
+function impVloer(z){
+  const k = Math.round(world / 400) + '|' + z.op; if (z.vloer && z.vloer.k === k) return z.vloer;
+  const n = Math.ceil(2.1 * islotA() / IMP_STAP), P = new Array(2 * n + 1).fill(null), grond = impVast;
+  P[n] = { h: z.h, vast: grond(z.x, z.h) };
+  for (const kant of [-1, 1]){ let h = z.h; for (let i = 1; i <= n; i++){ const x = z.x + kant * i * IMP_STAP; h = vsTrapH(x - kant * IMP_STAP, x, h); if (h === null) break; P[n + kant * i] = { h, vast: grond(x, h) }; } }
+  const L = [];                                     // de stukken met een hoogte: [van, tot, h, vast], in wereld-x vanaf het zaad
+  for (let i = 0; i < P.length; i++){ const p = P[i], q = L[L.length - 1]; if (!p) continue; const x = (i - n) * IMP_STAP;
+    if (q && q.i === i - 1 && Math.abs(q.h - p.h) <= VS.kool.glooi && q.vast === p.vast){ q.r = x; q.i = i; } else L.push({ l: x, r: x, h: p.h, vast: p.vast, i }); }
+  return z.vloer = { k, n, P, L };
+}
+const impOp = (v, dx) => v.P[Math.round(dx / IMP_STAP) + v.n] || null;   // de vloer op dx van het zaad
+// de weg van het lijk naar het zaad: x en h per stuk, en waar er vloer is. Over een gat ligt geen spoor, daar springen alleen de vonken over
+function impWeg(z){
+  if (z.weg) return z.weg;
+  const D = z.x - z.van.x, A = islotA(), n = impKlem(Math.round(Math.abs(D) / A * 38), 16, 420), H_ = [], ok = []; let h = z.van.h;
+  for (let i = 0; i <= n; i++){ const x = z.van.x + D * i / n, g = !!gatOp(x, h); if (!g) h = i === n ? z.h : vsVloer(x, h); H_.push(h); ok.push(!g); }
+  for (let i = 1; i < n; i++) if (!ok[i]){ let j = i; while (j < n && !ok[j]) j++; for (let m = i; m < j; m++) H_[m] = H_[i - 1] + (H_[j] - H_[i - 1]) * (m - i + 1) / (j - i + 1) + 0.3 * CHAR_H * Math.sin(Math.PI * (m - i + 1) / (j - i + 1)); i = j; }
+  // het barstje: grillig en ondiep, met takjes. a en b: [plek op de weg, diepte in Amir]
+  const S = [], pt = i => { const u = i / n; return [u, Math.sin(Math.PI * Math.min(1, u * 1.02)) ** 0.6 * IMP.spoorDiep * (0.55 + 0.3 * Math.sin(i * 0.157 + IMP.wortVorm) + 0.25 * (impRnd(i + IMP.wortVorm * 31) - 0.5)) + 0.004]; }, du = 0.02 * A / Math.max(1, Math.abs(D));
+  for (let i = 0; i < n; i++){ if (!ok[i] || !ok[i + 1] || Math.abs(H_[i] - H_[i + 1]) > VS.kool.glooi) continue; const vast = impVast(z.van.x + D * i / n, H_[i]);
+    S.push({ a: pt(i), b: pt(i + 1), w: 1, d: i / n, i, k: vast ? 1 : IMP.plank });
+    if (vast && i > 4 && i < n - 4 && impRnd(i * 3.3 + IMP.wortVorm) < 0.22){ let [x, y] = pt(i), k = impRnd(i * 5.1) < 0.4 ? -1 : 1; const m = 4 + Math.floor(impRnd(i * 7.7) * 5);
+      for (let j = 0; j < m; j++){ const q = [x + du * k * (0.5 + impRnd(i + j * 2.1)), y + 0.02 * (0.3 + impRnd(i * 2 + j)) * 0.6]; const e = Math.round(q[0] * n); if (!ok[e] || Math.abs((H_[e] ?? 1e9) - H_[i]) > VS.kool.glooi) break; S.push({ a: [x, y], b: q, w: 0.55 * (1 - j / m) + 0.1, d: i / n + j * 0.012, i, k: 1 }); [x, y] = q; } } }
+  return z.weg = { D, n, H: H_, S };
+}
+function impWegH(w, u){ const f = impKlem(u) * w.n, i = Math.min(w.n - 1, Math.floor(f)); return w.H[i] + (w.H[i + 1] - w.H[i]) * (f - i); }
+// ---- de wortels: x is -1 tot 1 (de breedte), y is 0 tot 1 (de diepte), d de afstand langs de wortel tot het zaad ----
+function impWortels(){
+  if (impWortelLijst) return impWortelLijst;
+  const S = IMP, uit = []; let nr = S.wortVorm * 100 + 1; const R = () => impRnd(nr++);
+  const groei = (x, y, hoek, kant, lang, dik, d0, diep) => {
+    const n = Math.max(5, Math.round(lang * 26)), st = lang / n; let h = hoek, d = d0; const golf = R() * 6.28, golf2 = R() * 6.28;
+    for (let i = 0; i < n; i++){
+      const u = i / n; h += (R() - 0.5) * 0.55 * S.wortKronkel + Math.sin(i * 0.7 + golf) * 0.13 * S.wortKronkel; h += (hoek * 0.75 - h) * 0.12;
+      const nx = x + Math.cos(h) * st * kant, ny = impKlem(y + Math.sin(h) * st * 1.5 + Math.sin(i * 0.45 + golf2) * 0.006, 0.012, 1);
+      uit.push({ x0: x, y0: y, x1: nx, y1: ny, d0: d, w: dik * Math.pow(1 - u, 0.75) + 0.1 }); x = nx; y = ny; d += st;
+      if (diep < 2 && i > 1 && u < 0.85 && R() < S.wortTak * (diep ? 0.09 : 0.2)) groei(x, y, impKlem(h + (R() < 0.35 ? -0.5 : 0.65) * (0.5 + R() * 0.7), 0.02, 1.35), R() < 0.08 ? -kant : kant, lang * (0.25 + 0.4 * R()) * (1 - u * 0.5), dik * (1 - u) * 0.62, d, diep + 1);
+    }
+  };
+  for (let i = 0; i < S.wortAantal; i++){ const kant = i % 2 ? 1 : -1, r = Math.floor(i / 2) / Math.max(1, Math.ceil(S.wortAantal / 2) - 1 || 1); groei((R() - 0.5) * 0.05, 0.01, 0.05 + r * 0.95 + (R() - 0.5) * 0.12, kant, 0.98 - r * 0.35 - R() * 0.12, 1 - r * 0.25, 0, 0); }
+  return impWortelLijst = uit;
+}
+// het spoor, de wortels en de gloed. gy(h): de hoogte op het scherm
+function impGrondTeken(z, sx, gy, A, t, te){
+  const S = IMP, D = impDoeken(), g = D.a.getContext('2d'), q = A / 225, slag = te < 0 ? S.hart * zhSlagNu(t, S.opbouw) : 0; let iets = false, bx0 = 1e9, by0 = 1e9, bx1 = -1e9, by1 = -1e9;   // b*: het vak waar iets getekend is; de rest van het scherm slaan we over
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, D.a.width, D.a.height); g.setTransform(0.5, 0, 0, 0.5, 0, 0); g.lineCap = 'round'; g.globalCompositeOperation = 'lighten';
+  const lijn = (x0, y0, x1, y1, kl, a, w) => { if (Math.max(x0, x1) < -20 || Math.min(x0, x1) > W + 20) return; iets = true; bx0 = Math.min(bx0, x0, x1); bx1 = Math.max(bx1, x0, x1); by0 = Math.min(by0, y0, y1); by1 = Math.max(by1, y0, y1); g.strokeStyle = 'rgba(' + kl + ',' + impKlem(a).toFixed(3) + ')'; g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); };
+  const sp = (t - S.spoorStart) / S.spoorDuur, naS = 1 - impZacht(-0.6, 0.4, te);
+  if (z.van && sp > 0 && naS > 0 && Math.abs(z.x - z.van.x) > 0.15 * A){
+    const w = impWeg(z), kop = impZacht(0, 1, sp) * 1.15, x0 = sx - w.D;
+    for (const s of w.S){ const v = impKlem((kop - s.d) / 0.13); if (v <= 0) continue;
+      const a = v * naS * S.spoorLicht * (0.32 + 0.68 * Math.exp(-Math.max(0, kop - s.d - 0.1) * 3.2)), y = gy(w.H[s.i]) + 3 * q;
+      lijn(x0 + w.D * s.a[0], y + s.a[1] * A * s.k, x0 + w.D * s.b[0], y + s.b[1] * A * s.k, impMix(IMP_HEET, IMP_WARM, impKlem((kop - s.d) * 1.8)), a, 5 * s.w * S.wortDik * q); }
+  }
+  const wp = (t - S.wortStart) / S.wortDuur, na = 1 - impZacht(0, 1, te / S.wortNa), vl = impVloer(z);
+  if (wp > 0 && na > 0){
+    let gr = impZacht(0, 1, wp); const Q = zhSlagTijden(S.opbouw).filter(k => k >= S.wortStart - 0.1 && k < S.wortStart + S.wortDuur); if (Q.length){ let s = 0; for (const k of Q) s += impZacht(k, k + 0.35, t) / Q.length; gr += (s - gr) * S.wortSchok; }
+    const flits = te >= 0 ? 0.8 * Math.exp(-te * 4) : 0, front = gr * (1.05 + S.wortZacht);
+    for (const s of impWortels()){ const v = impKlem((front - s.d0) / S.wortZacht); if (v <= 0) continue;
+      const dx0 = s.x0 * S.wortBreed * A, dx1 = s.x1 * S.wortBreed * A, p = impOp(vl, dx0), r = impOp(vl, dx1); if (!p || !r || Math.abs(p.h - r.h) > VS.kool.glooi) continue;   // geen vloer, of over de rand van een trede
+      const puls = 0.35 * S.hart * Math.max(0, Math.cos((s.d0 * 2.2 - t * 1.6) * 6.28)) ** 6, a = v * v * na * S.wortLicht * (1 - 0.45 * s.d0) * (0.8 + 0.5 * slag + puls + flits), k = impKlem(s.d0 - flits * 0.4), diep = S.wortDiep * A * (p.vast ? 1 : S.plank);
+      lijn(sx + dx0, gy(p.h) + 2 + s.y0 * diep, sx + dx1, gy(r.h) + 2 + s.y1 * diep, k < 0.4 ? impMix(IMP_HEET, IMP_WARM, k / 0.4) : impMix(IMP_WARM, IMP_DOOF, (k - 0.4) / 0.6), a, Math.max(1.2, 9 * s.w * S.wortDik * q)); }
+  }
+  ctx.save();
+  if (iets){
+    const m = 48, x = Math.max(0, Math.floor((bx0 - m) / 16) * 16), y = Math.max(0, Math.floor((by0 - m) / 16) * 16), w = Math.min(D.a.width * 2, Math.ceil((bx1 + m) / 16) * 16) - x, h = Math.min(D.a.height * 2, Math.ceil((by1 + m) / 16) * 16) - y;
+    if (w > 0 && h > 0){
+      const stuk = (n, q, a) => { ctx.globalAlpha = Math.min(1, a); ctx.drawImage(n, x / q, y / q, w / q, h / q, x, y, w, h); };   // q: zoveel keer kleiner is dat doek
+      for (const [n, q, van, p] of [[D.b, 8, D.a, 2], [D.c, 16, D.b, 8]]){ const e = n.getContext('2d'); e.imageSmoothingQuality = 'high'; e.clearRect(0, 0, n.width, n.height); e.drawImage(van, x / p, y / p, w / p, h / p, x / q, y / q, w / q, h / q); }
+      ctx.globalCompositeOperation = 'lighter'; stuk(D.b, 8, S.wortWaas); stuk(D.c, 16, S.wortWaas * 1.2);
+      ctx.globalCompositeOperation = 'source-over'; stuk(D.a, 2, 1);
+    }
+  }
+  const gp = impZacht(0, 1, (t - S.gloedStart) / S.gloedDuur) * (1 - impZacht(0, 1, (te - 0.3) / 1.4));
+  if (gp > 0) for (const [onder, hoog, a] of [[1, S.gloedDiep, S.gloedOnder], [0, S.gloedHoog, S.gloedBoven]]){   // in de grond en erboven, alleen waar vloer is
+    const rx = S.gloedBreed * A * (0.6 + 0.4 * gp) * (1 + 0.06 * slag), ry = hoog * A * (1 + 0.08 * slag), al = impKlem(a * gp * (0.85 + 0.3 * slag)), y = gy(z.h);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.beginPath();
+    for (const p of vl.L){ const v = gy(p.h); if (onder) ctx.rect(sx + p.l, v, p.r - p.l + IMP_STAP, p.vast ? 2 * A : 0.1 * A); else ctx.rect(sx + p.l, v - 2 * A, p.r - p.l + IMP_STAP, 2 * A); }
+    ctx.clip(); ctx.translate(sx, y); ctx.scale(rx, ry);
+    const c = ctx.createRadialGradient(0, 0, 0, 0, 0, 1); c.addColorStop(0, `rgba(255,190,90,${al})`); c.addColorStop(0.3, `rgba(255,140,45,${al * 0.55})`); c.addColorStop(0.65, `rgba(225,80,20,${al * 0.18})`); c.addColorStop(1, 'rgba(180,40,10,0)'); ctx.fillStyle = c; ctx.fillRect(-1, -1, 2, 2); ctx.restore();
+  }
+  ctx.restore();
+}
+function impVonkenTeken(z, sx, gy, A, t, te){       // laag over de grond, van het lijk naar het zaad
+  const S = IMP, tl = t - S.spoorStart; if (!z.van || tl <= 0 || te > 0) return; const w = impWeg(z), kant = Math.sign(w.D) || 1, x0 = sx - w.D;
+  for (let i = 0; i < S.vonkAantal; i++){ const u = (tl - i / S.vonkAantal * S.spoorDuur * 0.9) / (S.spoorDuur * (0.65 + 0.3 * impRnd(i + 5))); if (u <= 0 || u >= 1) continue;
+    const e = u * u * (3 - 2 * u), x = x0 + w.D * e + (impRnd(i + 2) - 0.5) * A * 0.5 * (1 - e) * Math.min(1, Math.abs(w.D) / A); if (x < -60 || x > W + 60) continue;
+    const y = gy(impWegH(w, w.D ? (x - x0) / w.D : 1)) - 3 - Math.abs(Math.sin(u * Math.PI * (2 + 3 * impRnd(i + 8)))) * A * S.vonkHoog * (0.3 + impRnd(i + 13)), a = Math.min(1, u * 6, (1 - u) * 6) * S.vonkLicht, r = A * (0.008 + 0.01 * impRnd(i + 17)) * S.vonkGroot, st = -kant * A * 0.16 * Math.sin(Math.PI * u);
+    const c = ctx.createLinearGradient(x, y, x + st, y); c.addColorStop(0, `rgba(255,140,40,${0.8 * a})`); c.addColorStop(1, 'rgba(255,80,10,0)'); ctx.strokeStyle = c; ctx.lineWidth = r * 1.4; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + st, y); ctx.stroke();
+    ctx.fillStyle = `rgba(255,${150 + Math.round(70 * impRnd(i))},70,${a})`; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
+}
+// het lijk verbrandt (zhAsAlfa laat zijn beeld vervagen) tot een hoopje as
+function impAsHoop(z, x, y, A, t, te){
+  const S = IMP, br = impKlem(t / S.brandDuur), a = impZacht(0.2, 1, br) * (1 - impZacht(0, 1.5, te)), gl = Math.sin(Math.PI * impKlem(t / (S.brandDuur * 1.4))) * S.brandLicht;
+  if (a > 0 && !gatOp(z.van.x, z.van.h)){ const b = A * 0.34, h = A * 0.065 * a; ctx.save(); ctx.globalAlpha *= a * 0.85; ctx.fillStyle = '#4a4039'; ctx.beginPath(); ctx.moveTo(x - b, y + 2); ctx.quadraticCurveTo(x - b * 0.45, y - h * 0.8, x - b * 0.1, y - h); ctx.quadraticCurveTo(x + b * 0.5, y - h * 0.75, x + b, y + 2); ctx.fill(); ctx.restore(); }
+  if (gl > 0){ ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(x, y - 0.05 * A); ctx.scale(A * 0.8, A * 0.4); const c = ctx.createRadialGradient(0, 0, 0, 0, 0, 1); c.addColorStop(0, `rgba(255,160,60,${0.7 * gl})`); c.addColorStop(0.5, `rgba(240,95,25,${0.25 * gl})`); c.addColorStop(1, 'rgba(210,54,12,0)'); ctx.fillStyle = c; ctx.fillRect(-1, -1, 2, 2); ctx.restore(); }
+}
+// een dunne, grillige schicht: steeds het midden van elk stuk verschuiven, grof bovenaan en fijn in het klein
+function impSchicht(p, q, ruw, zaad, diep){
+  let L = [p, q], r = ruw; for (let d = 0; d < diep; d++){ const M = [L[0]]; for (let i = 1; i < L.length; i++){ const a = L[i - 1], b = L[i], dx = b[0] - a[0], dy = b[1] - a[1], v = (impRnd(zaad + d * 31.7 + i * 4.3) - 0.5) * r; M.push([(a[0] + b[0]) / 2 - dy * v, (a[1] + b[1]) / 2 + dx * v], b); } L = M; r *= 0.94; } return L;
+}
+function impBliksem(x, y, A, zaad, sterk, tak, kern, bol){
+  const S = IMP, P = impSchicht([x + (impRnd(zaad) - 0.5) * A * 1.5, Math.min(-30, y - 3 * A)], [x, y], 0.5 * S.blGrillig, zaad, 6), Q = [], k0 = A * 0.02 * kern;
+  for (let k = 0; k < tak; k++){ const p = P[Math.floor((0.12 + 0.62 * impRnd(zaad + k * 5.3)) * P.length)], kant = k % 2 ? 1 : -1, l = A * (0.35 + 0.75 * impRnd(zaad + k * 7.9)); Q.push(impSchicht(p, [p[0] + kant * l * (0.45 + 0.4 * impRnd(zaad + k * 3.1)), p[1] + l * 0.85], 0.55 * S.blGrillig, zaad + k * 13, 4)); }
+  ctx.save(); ctx.lineCap = ctx.lineJoin = 'round'; ctx.globalCompositeOperation = 'lighter'; const lijn = (L, w, kl) => { ctx.lineWidth = w; ctx.strokeStyle = kl; ctx.beginPath(); L.forEach((p, i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p)); ctx.stroke(); };
+  for (const [w, a] of [[0.13, 0.07], [0.07, 0.12], [0.03, 0.25]]){ const kl = `rgba(120,160,255,${impKlem(a * S.blGloed * 2 * sterk)})`; lijn(P, A * w, kl); for (const L of Q) lijn(L, A * w * 0.45, kl); }
+  ctx.globalCompositeOperation = 'source-over';
+  for (let i = 1; i < P.length; i++){ ctx.strokeStyle = `rgba(244,248,255,${impKlem(sterk)})`; ctx.lineWidth = Math.max(0.8, k0 * (1 - 0.35 * i / P.length)); ctx.beginPath(); ctx.moveTo(...P[i - 1]); ctx.lineTo(...P[i]); ctx.stroke(); }
+  for (const L of Q) for (let i = 1; i < L.length; i++){ const u = i / L.length; ctx.strokeStyle = `rgba(214,228,255,${impKlem(sterk * 0.85 * (1 - u * 0.8))})`; ctx.lineWidth = Math.max(0.6, k0 * 0.5 * (1 - u * 0.7)); ctx.beginPath(); ctx.moveTo(...L[i - 1]); ctx.lineTo(...L[i]); ctx.stroke(); }
+  if (bol > 0){ ctx.globalCompositeOperation = 'lighter'; const R = A * (0.25 + 0.6 * bol), g = ctx.createRadialGradient(x, y, 0, x, y, R); g.addColorStop(0, `rgba(190,212,255,${impKlem(0.7 * sterk * Math.min(1, bol * 1.6))})`); g.addColorStop(0.35, `rgba(130,165,255,${impKlem(0.25 * sterk * bol)})`); g.addColorStop(1, 'rgba(90,120,255,0)'); ctx.fillStyle = g; ctx.fillRect(x - R, y - R, 2 * R, 2 * R); }
+  ctx.restore();
+}
+// waar degene staat die terugkomt: hij mag meteen lopen, en zijn vleugels gaan mee
+function impWie(z){
+  if (pvp && z.voor === pvp.mij) return dead ? null : { x: playerX(), h: ph, f: facing };
+  const g = pvp && pvp.anders[z.voor] && pvp.anders[z.voor].g; return g && !g.d ? { x: g.x, h: g.h || 0, f: g.f } : null;
+}
+function impVleugelsTeken(sx, y, A, te, f){          // op zijn rug: ze vouwen open terwijl hij verschijnt, en doven weer (12 stappen in het vel)
+  const S = IMP, u = (te - S.vlStart) / S.vlDuur; if (u <= 0 || u >= 1 || !impVleugel || !imgReady(impVleugel)) return;
+  const s = te - S.vlStart, o = impZacht(0, S.vlOpen, u), weg = impZacht(S.vlOpen + (1 - S.vlOpen) * S.vlBlijf, 1, u), i = Math.min(11, Math.floor(weg * 11.99)), D = impDoeken(), g = D.v.getContext('2d'), e = D.e.getContext('2d'), k = A * S.vlGroot / 260;
+  ctx.save(); ctx.translate(sx, y); if (f === 1) ctx.scale(-1, 1);
+  for (const kant of [1, -1]){                       // 1: de verre vleugel (iets kleiner), -1: de voorste
+    const fa = kant > 0 ? 1.9 : 0, open = impKlem(o * 1.04 - (kant > 0 ? 0.04 : 0)), slag = Math.sin(s * 4.6 + fa * 0.25) * 0.1 * S.vlSlag * o;
+    g.clearRect(0, 0, 260, 340); for (let v = 0; v < 340; v += 4) g.drawImage(impVleugel, i % 4 * 260, Math.floor(i / 4) * 340 + v, 260, 4, Math.sin(v * 0.035 + s * 12 + fa) * 3.4 + Math.sin(v * 0.08 + s * 19 + fa) * 1.8, v, 260, 4);
+    e.clearRect(0, 0, 420, 560);                     // de schouder zit op (380, 300)
+    for (let x = 0; x < 260; x += 2){ const d = Math.max(0, (246 - x) / 246), nx = -d * 246 * (0.22 + 0.78 * open), ny = d * d * (1 - open) * 190 + slag * d * 300 + Math.sin(d * 8 - s * 10 + fa) * 4 * d; e.drawImage(D.v, x, 0, 2, 340, 380 + nx - 1, 55 + ny, 3, 340); }
+    ctx.save(); ctx.globalAlpha *= impKlem(S.vlDek * impZacht(0, S.vlOpen * 0.7, u) * (1 - weg * 0.5)); ctx.translate(A * (S.vlX + 0.05 * kant), -A * S.vlY - A * 0.12 * weg); ctx.scale(kant > 0 ? -0.9 : 1, kant > 0 ? 0.94 : 1); ctx.rotate((S.vlStand + (1 - o) * -28) * Math.PI / 180); ctx.scale(k, k); ctx.drawImage(D.e, -380, -300); ctx.restore();
+  }
+  ctx.restore();
+}
+function impVuurTeken(z, sx, gy, A, te){             // de vuurzuil uit de straal van Torch, en het grondvuur, per trede een eigen strook
+  const S = IMP, u = (te - S.zuilStart) / S.zuilDuur, b = Math.floor(Math.max(0, te) * 24), V = VF.straal, G = VF.grond;
+  if (u > 0 && u < 1 && vfKan('straal')){ const op = impZacht(0, 0.28, u), af = impZacht(0.5, 1, u), k = A * S.zuilHoog * op / V.lang, i = af > 0 ? Math.min(V.n - 1, V.brand + Math.floor(af * 37)) : b % V.brand;
+    for (const [dx, s] of [[-0.13, 1], [0.13, -1], [0, 1]]){ if (!impOp(impVloer(z), dx * A)) continue; const q = (i + (dx ? 9 : 0)) % (af > 0 ? V.n : V.brand); ctx.save(); ctx.globalAlpha *= impKlem(S.zuilDek * (1 - af) * (dx ? 0.75 : 0.95) * impZacht(0, 0.15, u)); ctx.translate(sx + dx * A * S.zuilBreed, gy(impOp(impVloer(z), dx * A).h) + A * 0.07); ctx.rotate(Math.PI / 2); ctx.scale(k * (dx ? 0.8 : 1), k * 1.35 * s * S.zuilBreed); vfCel('straal', q, -V.x, -V.y, V.b, V.h); ctx.restore(); } }
+  const v = (te - S.zuilStart) / S.gvDuur;
+  if (v > 0 && v < 1 && vfKan('grond')){ const a = impZacht(0, 0.12, v) * (1 - impZacht(0.5, 1, v)), half = S.gvBreed * A * (0.35 + 0.65 * impZacht(0, 0.4, v)) / 2;
+    const stukken = []; for (const p of impVloer(z).L){ const q = stukken[stukken.length - 1]; if (q && p.l - q.r <= IMP_STAP && Math.abs(q.h - p.h) <= VS.kool.glooi) q.r = p.r; else stukken.push({ l: p.l, r: p.r, h: p.h }); }   // van planken naar straat op dezelfde hoogte is een strook
+    stukken.forEach((p, i) => { const l = Math.max(p.l, -half), r = Math.min(p.r + IMP_STAP / 2, half); if (r - l < 0.12 * A) return;
+      const m = (l + r) / 2, kx = (r - l) / G.lang, ky = A * S.gvHoog / G.h * (0.4 + 0.6 * a) * (1 - 0.45 * Math.min(1, Math.max(0, Math.abs(m) - (r - l) / 2) / half)) * Math.min(1, 0.45 + (r - l) / A); ctx.save(); ctx.globalAlpha *= a; ctx.translate(sx + m, gy(p.h) + 2); vfCel('grond', (b + i * 7) % G.n, -G.x * kx, -G.y * ky, G.b * kx, G.h * ky); ctx.restore(); }); }
+}
+function impAsTeken(z, sx, gy, A, te){               // gloeiende as dwarrelt neer, tot op de vloer daar
+  const S = IMP, s = te - S.asStart; if (s <= 0 || s > S.asDuur) return; const vl = impVloer(z), y0 = gy(z.h);
+  for (let i = 0; i < S.asAantal; i++){ const d = S.asDuur * (0.35 + 0.2 * impRnd(i + 50)), l = s - impRnd(i) * S.asDuur * 0.45; if (l < 0 || l > d) continue;
+    const w = l / d, a = Math.min(1, l * 4) * (1 - w * w), dx = (impRnd(i + 9) - 0.5) * A * S.asBreed + Math.sin(l * 2.6 + i) * A * 0.12, p = impOp(vl, dx), y = Math.min(p ? gy(p.h) : 1e9, y0 - A * (0.7 + 1.6 * impRnd(i + 21)) + l * A * 0.8), r = A * (0.01 + 0.012 * impRnd(i + 33));
+    ctx.save(); ctx.translate(sx + dx, y); ctx.rotate(l * 3 + i); ctx.fillStyle = w < 0.45 ? `rgba(255,${Math.round(210 - w * 220)},70,${a})` : `rgba(${Math.round(190 - w * 110)},${Math.round(100 - w * 30)},60,${a * 0.9})`; ctx.fillRect(-r, -r * 0.6, 2 * r, 1.2 * r); ctx.restore(); }
+}
+// ---- het ritueel voor een teamgenoot: de lichtbol en het licht naar het zaad ----
+function impDoor(z){                                 // wie hem wekt, en waar hij nu staat
+  if (z.door == null || !pvp) return null; if (z.door === pvp.mij) return dead ? null : { x: playerX(), h: ph, f: facing };
+  const g = pvp.anders[z.door] && pvp.anders[z.door].g; return g && !g.d ? { x: g.x, h: g.h || 0, f: g.f } : null;
+}
+function impStip(x, y, r, a){                        // een lichtbolletje (een keer getekend, dan hergebruikt)
+  if (a <= 0.01 || x < -40 || x > W + 40) return;
+  if (!impLichtje){ impLichtje = impDoek(64, 64); const g = impLichtje.getContext('2d'), c = g.createRadialGradient(32, 32, 0, 32, 32, 32); c.addColorStop(0, 'rgba(255,252,232,1)'); c.addColorStop(0.18, 'rgba(255,238,176,.95)'); c.addColorStop(0.42, 'rgba(255,196,96,.38)'); c.addColorStop(1, 'rgba(255,150,50,0)'); g.fillStyle = c; g.fillRect(0, 0, 64, 64); }
+  ctx.globalAlpha = Math.min(1, a); ctx.drawImage(impLichtje, x - r, y - r, 2 * r, 2 * r);
+}
+function impRitueel(z, sx, gy, A, scale, cx, voor){  // voor: de bol en de bolletjes over hem heen, anders erachter
+  const R = ZHR, t = z.t, P = impDoor(z); if (z.door == null || t > R.straalUit + 1) return;
+  if (P && !z.dx0) z.dx0 = P.x; const zy = gy(z.h) - 0.16 * A;
+  if (P && t < R.bolUit + R.bolWeg && !voor){
+    const px = cx + (P.x - world), y = gy(P.h), r = R.bol * BN.amirPx * BN.sc0 * impZacht(0, 0.35, t) * (1 + 0.02 * Math.sin(t * 6)), oud = bnCur;
+    ctx.save(); bnCur = { kl: R.kleur, f: P.f }; const blur = Math.hypot(ctx.getTransform().a, ctx.getTransform().b); bnZet(px, y, scale);
+    bnBolTeken(t * 1000, { cx: BN.ax0 + BN.voetX * BN.sc0, cy: BN.grond0 - 0.5 * BN.amirPx * BN.sc0, R: Math.max(1, r), fade: 1 - impZacht(R.bolUit, R.bolUit + R.bolWeg, t), na: 1 }, blur); bnCur = oud; ctx.restore();
+  }
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  if (P && !voor){                                   // de straal: van zijn fakkel in een boog naar het zaad
+    const px = cx + (P.x - world) + (P.f === 1 ? 1 : -1) * 0.26 * A, y0 = gy(P.h) - 1.0 * A, L = Math.hypot(sx - px, zy - y0), my = Math.min(y0, zy) - Math.min(0.55 * A, L * 0.16), mx = (px + sx) / 2;
+    const op = u => [(1 - u) ** 2 * px + 2 * u * (1 - u) * mx + u * u * sx, (1 - u) ** 2 * y0 + 2 * u * (1 - u) * my + u * u * zy], kop = impZacht(R.straalA, R.straalB, t), a = (1 - impZacht(R.straalUit - 0.35, R.straalUit + 0.25, t)) * (0.85 + 0.15 * Math.sin(t * 22));
+    if (kop > 0 && a > 0){ const n = 26; for (const [w, k, kl] of [[0.13, 0.1, '255,170,70'], [0.055, 0.22, '255,214,130'], [0.016, 0.75, '255,248,220']]){ ctx.strokeStyle = 'rgba(' + kl + ',' + (k * a).toFixed(3) + ')'; ctx.lineWidth = w * A; ctx.lineCap = 'round'; ctx.beginPath(); for (let i = 0; i <= n; i++){ const q = op(kop * i / n); i ? ctx.lineTo(...q) : ctx.moveTo(...q); } ctx.stroke(); } }
+    for (let i = 0; i < R.bollen; i++){ const u = (t - R.straalA - i / R.bollen * (R.straalUit - 0.75)) / (0.75 + 0.35 * impRnd(i + 3)); if (u <= 0 || u >= 1) continue; const [x, y] = op(u * u * (3 - 2 * u)), h = u * 9 + i * 2.4, s = 0.13 * A * Math.sin(Math.PI * u); impStip(x + Math.cos(h) * s * 0.5, y + Math.sin(h) * s, A * (0.045 + 0.05 * impRnd(i + 7)), Math.min(1, u * 6, (1 - u) * 6)); }
+    impStip(px, y0, A * (0.24 + 0.03 * Math.sin(t * 9)), 0.75 * a * impZacht(0.15, 0.5, t));
+  }
+  if (z.van && !voor){                               // en tegelijk van de gevallene, laag over de vloer
+    const w = impWeg(z), x0 = sx - w.D;
+    for (let i = 0; i < R.bollen; i++){ const u = (t - 0.35 - i / R.bollen * (R.straalUit - 0.75)) / (0.85 + 0.4 * impRnd(i + 21)); if (u <= 0 || u >= 1) continue; const e = u * u * (3 - 2 * u); impStip(x0 + w.D * e + (impRnd(i + 31) - 0.5) * 0.5 * A * (1 - e), gy(impWegH(w, e)) - A * (0.1 + 0.16 * Math.sin(Math.PI * u) * (0.5 + impRnd(i + 41)) + 0.03 * Math.sin(u * 14 + i)), A * (0.04 + 0.045 * impRnd(i + 27)), Math.min(1, u * 6, (1 - u) * 6)); }
+  }
+  ctx.restore();
+}
+// ---- het geheel: impAchter achter Amir (zhTeken), impVoor over alles heen (zhTauNa) ----
+function impAchter(z, sx, groundY, scale, cx){
+  const A = CHAR_H * scale, S = IMP, t = z.t, te = t - S.opbouw, gy = h => groundY - h * scale;
+  z.scherm = { T: ctx.getTransform(), sx, groundY, scale, A };
+  const don = impZacht(-S.donkVoor, -S.donkVoor + S.donkIn, te) * (1 - impZacht(0.02, 0.02 + S.donkUit, te)) * S.donk;
+  if (don > 0){ ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(9,12,38,${don.toFixed(3)})`; ctx.fillRect(0, 0, cv.width, cv.height); ctx.restore(); }
+  if (z.van) impAsHoop(z, cx + (z.van.x - world), gy(z.van.h), A, t, te);
+  impRitueel(z, sx, gy, A, scale, cx, false);
+  impGrondTeken(z, sx, gy, A, t, te); impVonkenTeken(z, sx, gy, A, t, te);
+  if (te < 0.12 && zhZaadImg && imgReady(zhZaadImg)){ const s = te < 0 ? zhSlagNu(t, S.opbouw) * S.hart : 0, h = A * ZH.hartH * (1 + 0.12 * s), w = h * zhZaadImg.naturalWidth / zhZaadImg.naturalHeight; ctx.save(); ctx.globalAlpha *= 1 - impKlem(te / 0.12); ctx.translate(sx, gy(z.h) + 3); ctx.rotate(-0.12); ctx.drawImage(zhZaadImg, -w / 2, -h, w, h); ctx.restore(); }
+  const P = te > S.vlStart ? impWie(z) : null; if (P) impVleugelsTeken(cx + (P.x - world), gy(P.h), A, te, P.f);
+}
+function impVoor(){
+  for (const z of zhLijst){ if (!z.vuur || !z.scherm) continue;
+    const S = IMP, { T, sx, groundY, scale, A } = z.scherm, te = z.t - S.opbouw, gy = h => groundY - h * scale, y = gy(z.h) - 0.2 * A;
+    if (te < -S.blVoor) continue;
+    ctx.save(); ctx.setTransform(T); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    impVuurTeken(z, sx, gy, A, te);
+    if (te < S.blNa){
+      if (te >= -0.03) impBliksem(sx, y, A, te < S.blNa * 0.45 ? S.blVorm + 27 : S.blVorm + 27.02, (1 - impKlem(te / S.blNa) ** 2) * (te > S.blNa * 0.35 && te < S.blNa * 0.5 ? 0.35 : 1), S.blTak, S.blKern, S.blBol);
+      else { const u = (te + S.blVoor) / S.blVoor; if (u < 0.28) impBliksem(sx, y, A, S.blVorm + 3, 0.6 * (1 - u), 1, S.blKern * 0.6, 0); else if (u > 0.55 && u < 0.72) impBliksem(sx, y, A, S.blVorm + 11, 0.5, 2, S.blKern * 0.6, 0); }
+    }
+    impAsTeken(z, sx, gy, A, te);
+    const f = te >= 0 ? S.flits * Math.exp(-te * 11) : 0; if (f > 0.01){ ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(226,236,255,${f.toFixed(3)})`; ctx.fillRect(0, 0, cv.width, cv.height); }
+    ctx.restore();
+  }
+}
+// hoe heet hij nog is die terugkomt: hij verschijnt gloeiend en koelt af (0 is gewoon)
+function impHeet(p){ const z = zhVuurVan(p); if (!z || !z.op) return 0; const u = impKlem((z.t - IMP.opbouw - IMP.amStart) / IMP.amDuur); return u >= 1 ? 0 : IMP.amGloed * (1 - impZacht(0.25, 1, u)); }
+function impBeeld(beeld, p){ const a = impHeet(p); return a > 0.02 ? amirRood(beeld, a, 'rgb(255,' + Math.round(150 + 70 * a) + ',70)') : beeld; }
+function zhVuurVan(p){ let r = null; for (const z of zhLijst) if (z.vuur && z.voor === p) r = z; return r; }   // de laatste
+// mijn eigen ritueel: hij staat stil tot de fakkel weer zakt (ZHR.vast) en is zolang onkwetsbaar
+function zhBidStap(dt){
+  if (!zhBid) return; zhBid.t += dt;
+  invuln = Math.max(invuln, ZHR.onkw - zhBid.t); invulnStil = Math.max(invulnStil, ZHR.onkw - zhBid.t);   // onkwetsbaar, zonder knipperen
+  if (dead || zhBid.t >= ZHR.vast){ zhBid = null; return; }
+  knock = 0; world = zhBid.x;
+  if (zhBid.t > 0.26) vaSteekAan(false);             // de fakkel gaat aan
+}
+// de geluiden, elk een keer: het knetteren van het spoor, zijn gebed of zijn kreet, en de donder met het vuur op de inslag. Ver weg zachter
+const IMP_KLANK = [['impspoor', 0, 0.7], ['impbid', 0.35, 1, 'ritueel'], ['impdonder', IMP.opbouw, 1], ['impvuur', IMP.opbouw + 0.02, 0.9], ['impvleugel', IMP.opbouw + IMP.vlStart, 0.7], ['impop', IMP.opbouw + 0.95, 1, 'zelf']];
+function impKlankStap(z){
+  z.kl = z.kl || 0;
+  while (z.kl < IMP_KLANK.length && z.t >= IMP_KLANK[z.kl][1]){ const [k, , vol, wanneer] = IMP_KLANK[z.kl++]; if (wanneer === 'ritueel' && z.door == null || wanneer === 'zelf' && !z.zelf) continue; zhKlank(k, vol * (Math.abs(z.x - world) > W ? 0.6 : 1)); }
+}
 // een revive met het hart begint (hier, of na het bericht 'zh' van een teamgenoot)
-function zhStart(x, h, voor, zelf, vuur = mpVuur()){   // vuur: neergelegd door iemand met de fakkel, dus de Phoenix Seed
+function zhStart(x, h, voor, zelf, vuur = mpVuur(), door = null){   // vuur: neergelegd door iemand met de fakkel, dus de Impundulu Seed
   zhLaad(vuur);
-  if (!zelf) amirZeg('rafiki');                    // een teamgenoot haalt hem terug: "I got you, rafiki!"
+  if (!zelf && !vuur) amirZeg('rafiki');           // een teamgenoot haalt hem terug: "I got you, rafiki!"
   const vonken = [];
   for (let i = 0; i < 26; i++) vonken.push({ a: Math.random() * Math.PI * 2, r: 0.4 + Math.random() * 0.9, v: 0.4 + Math.random() * 0.7, o: Math.random() });
-  zhLijst.push({ x, h, voor, zelf: !!zelf, vuur: !!vuur, t: 0, brul: false, op: false, vonken });
+  zhLijst.push({ x, h, voor, zelf: !!zelf, vuur: !!vuur, van: vuur ? zhLijkVan(voor) : null, door, t: 0, brul: false, op: false, vonken });
 }
 // de dode zelf: precies op het hart opstaan, ZH.onkw onkwetsbaar en zonder abilities. Bracht je eigen item je terug
 // (`zelf`, en altijd in solo), dan langer onkwetsbaar en mogen de abilities wel, om weg te komen. Ook voor de veren (BN)
@@ -28822,47 +29192,52 @@ function zhOpstaan(x, h, zelf, tekst){
   deadEl.classList.remove('on');
   drawLives(); hudToon();
   if (pvp && pvp.coop) delete pvp.coop.doodT[pvp.mij];
-  tlog.terugHoe = /Bennu/.test(tekst || '') ? 'veren' : /Phoenix/.test(tekst || '') ? 'phoenix' : 'silverpride';   // de tester-logging: waardoor hij terugkwam (TLOG)
+  tlog.terugHoe = /Bennu/.test(tekst || '') ? 'veren' : /Impundulu/.test(tekst || '') ? 'phoenix' : 'silverpride';   // de tester-logging: waardoor hij terugkwam (TLOG)
   flashHint(tekst || (solo ? 'A Silver Lion brought you back. Get away!' : 'A Silver Lion brought you back'));
 }
 // hoe groot iemand nu is die uit het hart komt (1 als er niets loopt)
 function zhGroeiK(z){
-  const te = z.t - zhUitT();
+  const te = z.t - zhUitT(z);
+  if (z.vuur) return te < 0 ? 1 : IMP.amGroei + (1 - IMP.amGroei) * impZacht(0, 0.8, (te - IMP.amStart) / IMP.amDuur);   // bij de Impundulu Seed verschijnt hij uit het vuur (zhAsAlfa)
   if (te < 0) return ZH.klein;
   const u = Math.min(1, te / ZH.groei), c = 1.6;                        // een ease-out met een klein beetje overschot
   const e = 1 + (c + 1) * Math.pow(u - 1, 3) + c * Math.pow(u - 1, 2);
   return ZH.klein + (1 - ZH.klein) * e;
 }
-function zhKVoor(p){ const z = zhLijst.find(q => q.voor === p && q.t >= zhUitT()); return z ? zhGroeiK(z) : 1; }
-function zhDuur(){ return zhUitT() + Math.max(tauDuur(), ZH.groei + ZH.weg) + 0.3; }
+function zhKVoor(p){ const z = zhLijst.find(q => q.voor === p && q.t >= zhUitT(q)); return z ? zhGroeiK(z) : 1; }
+function zhDuur(z){ return z.vuur ? IMP.opbouw + IMP.asStart + IMP.asDuur : zhUitT() + Math.max(tauDuur(), ZH.groei + ZH.weg) + 0.3; }
 function zhStap(dt){
   if (zhNeerT > 0) zhNeerT = Math.max(0, zhNeerT - dt);
   if (zhOntwaakT > 0) zhOntwaakT = Math.max(0, zhOntwaakT - dt);
   zhEigenK = 1;
   if (zhLevelAan()) zhDummyStap(dt);
+  zhBidStap(dt);                                     // Amir bidt voor een teamgenoot (ZHR)
+  zhPlantStap();                                     // de Impundulu Seed: de herinnering, en terug in de tas na de ronde (ZHP)
   for (let i = zhLijst.length - 1; i >= 0; i--){
     const z = zhLijst[i]; z.t += dt;
     if (!z.op){                                                          // het hart klopt: elke slag zijn eigen lub-dub, steeds sneller
-      const T = zhSlagTijden(), tl = z.t - ZH.legT;
+      const T = zhSlagTijden(z.vuur ? IMP.opbouw : undefined), tl = z.t - (z.vuur ? 0 : ZH.legT);
       z.slagI = z.slagI || 0;
       while (z.slagI < T.length && tl >= T[z.slagI]){ zhKlank('slag', ZH.vol * (0.7 + 0.3 * z.slagI / Math.max(1, T.length - 1))); z.slagI++; }
     }
-    if (!z.op && z.t >= zhUitT()){
+    if (z.vuur) impKlankStap(z);
+    if (!z.op && z.t >= zhUitT(z)){
       z.op = true;
-      zhKlank('brul', ZH.brulVol);                                       // de brul van Tau
-      zhKlank('klap', ZH.klapVol);                                       // de klap
+      if (z.vuur) zhVuurstoot(z);                                        // de Impundulu Seed duwt weg wie eromheen staat
+      if (!z.vuur){ zhKlank('brul', ZH.brulVol); zhKlank('klap', ZH.klapVol); }   // de brul van Tau, en de klap
       shake = Math.max(shake, ZH.schok); hitstop = Math.max(hitstop, ZH.stop);   // de klap: het beeld schudt, bij iedereen die het ziet
       if (z.voor === 'dummy' && zhDummy){ zhDummy.dood = false; zhDummy.x = z.x; zhDummy.h = z.h; zhDummy.staanT = 0; zhDummy.fl = z.x > world ? 0 : 1; }
-      else if (pvp && z.voor === pvp.mij) zhOpstaan(z.x, z.h, z.zelf, z.vuur ? 'The Phoenix Seed brought you back' + (z.zelf || pvp.solo ? '. Get away!' : '') : undefined);
+      else if (pvp && z.voor === pvp.mij) zhOpstaan(z.x, z.h, z.zelf, z.vuur ? 'The Impundulu Seed brought you back' + (z.zelf || pvp.solo ? '. Get away!' : '') : undefined);
+      if (z.vuur && pvp && z.voor === pvp.mij) invulnStil = Math.max(invulnStil, IMP.amStart + IMP.amDuur + 0.4);   // niet knipperen terwijl hij uit het vuur komt
     }
     if (pvp && z.voor === pvp.mij && z.op) zhEigenK = zhGroeiK(z);
-    if (z.t > zhDuur()) zhLijst.splice(i, 1);
+    if (z.t > zhDuur(z)) zhLijst.splice(i, 1);
   }
 }
 // Test 91: de oefenteamgenoot. Hij ligt bij zijn plek (level.zilverhart.x); opgestaan blijft hij ZH.dummyStaat s staan en
 // valt dan weer om, zodat je het zo vaak kunt afspelen als je wilt
 function zhReset(){
-  zhLijst.length = 0; zhNeerT = 0; zhOntwaakT = 0; zhEigenK = 1; zhDummy = null;
+  zhLijst.length = 0; zhNeerT = 0; zhOntwaakT = 0; zhEigenK = 1; zhDummy = null; zhBid = null; zhPlantWis();
   if (zhLevelAan()) zhDummyStart();
 }
 function zhDummyStart(){
@@ -28906,10 +29281,12 @@ function zhTeken(groundY, scale, cx){
     const k = d.dood ? 1 : (zhLijst.find(z => z.voor === 'dummy' && z.op) ? zhGroeiK(zhLijst.find(z => z.voor === 'dummy')) : 1);
     zhPopTeken(sx, voet, scale, k, d.dood, d.fl, d.a * (blink ? 0.45 : 1));
   }
+  zhPlantTeken(groundY, scale, cx);
   for (const z of zhLijst){
     const sx = cx + (z.x - world), voet = groundY - z.h * scale, tl = z.t - ZH.legT, te = z.t - zhUitT();
+    if (z.vuur){ impAchter(z, sx, groundY, scale, cx); continue; }
     if (tl < 0) continue;
-    const KL = ZH.kleur[z.vuur ? 'vuur' : 'zilver'], hart = z.vuur ? zhZaadImg : zhHartImg, hH = A * ZH.hartH, im = hart && imgReady(hart) ? hart : null;
+    const KL = ZH.kleur.zilver, hart = zhHartImg, hH = A * ZH.hartH, im = hart && imgReady(hart) ? hart : null;
     const hw = im ? hH * im.naturalWidth / im.naturalHeight : hH * 0.66;
     const prog = Math.min(1, tl / ZH.puls);
     const slag = te > 0 ? 0 : zhSlagNu(tl);                             // op de slagen van het geluid (zhSlagTijden)
@@ -28973,14 +29350,15 @@ function zhTeken(groundY, scale, cx){
       ctx.drawImage(im, -hw / 2, -hH, hw, hH);
       ctx.restore();
     }
-    if (te >= 0) zhTauPlekken.push({ T: ctx.getTransform(), x: sx, y: voet, A, t: te, vuur: z.vuur });
+    if (te >= 0) zhTauPlekken.push({ T: ctx.getTransform(), x: sx, y: voet, A, t: te });
   }
 }
 // Tau in de lucht boven het hart: dezelfde brul als bij de zonnestraal (straalTauNa), wit met een koele gloed
 function zhTauNa(){
+  impVoor();                                         // de Impundulu Seed: het vuur, de bliksem en de as
   if (!zhTauPlekken.length) return;
-  const flP = zhTauPlekken.reduce((a, P) => P.t < a.t ? P : a), fl = flP.t < ZH.flits ? 1 - flP.t / ZH.flits : 0;   // de flits over het hele beeld (wit, bij de Phoenix Seed goud), van het hart dat het laatst uitbarstte
-  if (fl > 0){ ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = 'rgba(' + ZH.kleur[flP.vuur ? 'vuur' : 'zilver'].flits + ',' + (ZH.flitsA * fl * fl).toFixed(3) + ')'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.restore(); }
+  const flP = zhTauPlekken.reduce((a, P) => P.t < a.t ? P : a), fl = flP.t < ZH.flits ? 1 - flP.t / ZH.flits : 0;   // de flits over het hele beeld (wit), van het hart dat het laatst uitbarstte
+  if (fl > 0){ ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = 'rgba(' + ZH.kleur.zilver.flits + ',' + (ZH.flitsA * fl * fl).toFixed(3) + ')'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.restore(); }
   if (!tauImgs) return;
   for (const P of zhTauPlekken){
     const t = P.t, brul = (TAU.frames - 1) / TAU.fps;
@@ -28989,13 +29367,13 @@ function zhTauNa(){
     const aan = Math.min(1, t / 0.25), uit = Math.max(0, (t - brul - TAU.vast) / TAU.weg);
     const alfa = TAU.brulAlfa * aan * (1 - uit);
     const g = Math.min(1, t / brul), groot = 1 + TAU.groei * g * g * (3 - 2 * g), op = uit * uit * 0.35;
-    const im = P.vuur ? tauGoudImgs && tauGoudImgs[fr] : tauImgs[fr];
+    const im = tauImgs[fr];
     if (alfa * ZH.tauA <= 0.01 || !im || !im.complete || !im.naturalWidth) continue;
     const h = P.A * TAU.h * ZH.tauH * groot, w = h * bronW(im) / bronH(im);
     const cy = P.y - P.A * (ZH.tauBoven + op);
     ctx.save(); ctx.setTransform(P.T);
     ctx.globalAlpha = alfa * ZH.tauA;
-    ctx.shadowColor = 'rgba(' + ZH.kleur[P.vuur ? 'vuur' : 'zilver'].tau + ',0.95)'; ctx.shadowBlur = P.A * 0.1 * Math.hypot(P.T.a, P.T.b);   // koeler dan bij de meditatie
+    ctx.shadowColor = 'rgba(' + ZH.kleur.zilver.tau + ',0.95)'; ctx.shadowBlur = P.A * 0.1 * Math.hypot(P.T.a, P.T.b);   // koeler dan bij de meditatie
     ctx.drawImage(im, P.x - w / 2, cy - h / 2, w, h);
     ctx.restore();
   }
@@ -31859,6 +32237,7 @@ function vaKies(dt){
   const N = vaNu, D = va.data.sets, verder = set => N.set === set ? N.t + dt : 0;
   if (rol) return vuurKan('rol') ? ['rol', rol.t / rolDuur() * D.rol.eind, rol, true] : null;
   if (rolW || atkStok === 'laag' || atkStok === 'grondklap') return null;
+  if (zhBid) return ['bid', zhBid.t, 'bid'];        // hij bidt voor een teamgenoot (ZHR); het zakken van de fakkel erna loopt vanzelf af (los) en mag afgebroken worden
   if (vsStoot) return ['stoot', vsStoot.t, vsStoot];
   if (duckT > 0 && onGround && !jump && !vsBlast && !vsKlap && !vsFontein && atkFrame < 0){   // omlaag, laag stil en sluipen, op de klok van bukken_in, bukken_hold en sluipen
     if (vaKruip) return ['sluip', verder('sluip'), 'sluip', true];
@@ -70942,7 +71321,7 @@ function updateHppotionFx(dt){
 // Amir rood gekleurd als hij geraakt is: zijn frame op een eigen doekje, met het rood er alleen op
 // zijn eigen pixels overheen (source-atop op een doorzichtig doek), en dat doekje tekent het spel.
 let amirRoodCv = null;
-function amirRood(beeld, a){
+function amirRood(beeld, a, kleur = '#c0392b'){
   const bw = beeld.naturalWidth || beeld.width, bh = beeld.naturalHeight || beeld.height;
   if (!bw || !bh) return beeld;
   if (!amirRoodCv) amirRoodCv = document.createElement('canvas');
@@ -70952,7 +71331,7 @@ function amirRood(beeld, a){
   g.clearRect(0, 0, bw, bh);
   g.drawImage(beeld, 0, 0, bw, bh);
   g.globalCompositeOperation = 'source-atop'; g.globalAlpha = a;
-  g.fillStyle = '#c0392b'; g.fillRect(0, 0, bw, bh);
+  g.fillStyle = kleur; g.fillRect(0, 0, bw, bh);
   g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
   return amirRoodCv;
 }
@@ -93171,7 +93550,7 @@ function loop(now){
     const amirTekenNu = () => {
       const blink = invuln > 0 && invulnStil <= 0 && !dead && amirSteen <= 0 && !dazedVast() && Math.floor(invuln * 14) % 2 === 0;
       ctx.save();
-      ctx.globalAlpha = amirWeg || bnActief() ? 0 : (blink ? 0.45 : 1) * trapAlfa * (pvp ? bnZelfAlfa(pvp.mij) : 1) * islotMirAlfa(islotMij());
+      ctx.globalAlpha = amirWeg || bnActief() ? 0 : (blink ? 0.45 : 1) * trapAlfa * (pvp ? bnZelfAlfa(pvp.mij) * zhAsAlfa(pvp.mij) : 1) * islotMirAlfa(islotMij());
       if (dazedVast() && !islotMirAan(islotMij())) ctx.filter = DAZED.filter;   // versuft: licht verkleurd (DAZED)   // Oil of Mirrors: de rand van glas tekent islotMirTeken (ISLOT)   // Feathers of the Bennu: bnTekenAmir tekent hem, en de zelf-revive laat hem vervagen en infaden (bnZelfAlfa)
       if (useThrow) thrWachtZet(pcx, groundY + lift);   // wachten met de speer: ademen en trillen
       if (zhEigenK < 1){ ctx.translate(pcx, groundY + lift); ctx.scale(zhEigenK, zhEigenK); ctx.translate(-pcx, -(groundY + lift)); }   // Silver Pride: hij komt klein uit het hart
@@ -93219,7 +93598,7 @@ function loop(now){
       if (pvp && pvp.coop && dead && !useNeer && !vaBeeld) mpcLig(w, h, groundY + lift - y, onGround && mpcLigHoog(playerX(), ph));   // Co-op: wie dood is ligt, tot de revive (de val van NEER ligt al zelf)
       if (vaBeeld && useStok && !useNeer) vaVlamTeken(w, true);   // de vlam achter zijn lijf (VA)
       if (useStok && !useNeer && !vaBeeld){ stokSlipStap(x, y, w, h, autoFlip && facing === 1); stokSlipTeken(true, w, h, autoFlip && facing === 1); }   // de slippen van een stok achter hem
-      const amirNu = hurt > 0 && amirSteen <= 0 ? amirRood(amirBeeld, Math.min(0.75, hurt * 2)) : amirBeeld;
+      const amirNu = hurt > 0 && amirSteen <= 0 ? amirRood(amirBeeld, Math.min(0.75, hurt * 2)) : pvp ? impBeeld(amirBeeld, pvp.mij) : amirBeeld;   // impBeeld: gloeiend uit de Impundulu Seed
       if (vsHard > 0) vsHardRand(amirBeeld, w, h, groundY + lift - y, scale);   // Harden: de aardkleurige rand achter hem (VS.schouders)
       islotMirTeken(islotMij(), amirNu, w, h);          // Oil of Mirrors: met de rand van glas (ISLOT)
       if (gifHits > 0 && mkGifPunt && mkGifPunt.cv === amirBeeld && !amirWeg){   // de speer in zijn hand: van framepixels naar het scherm (gifDrup)
@@ -97855,9 +98234,9 @@ const BALK = [
       const dl = zhLevelAan(), solo = !!(pvp && pvp.solo);                // solo: het hart werkt vanzelf, dus altijd klaar
       return { zien: dl || zhCarry > 0 && !mpVuur(), klaar: solo || zhDodeVoor() != null, p: 1, tel: dl ? null : zhCarry, dim: !solo && zhDodeVoor() == null };
     } },
-  { id: 'phoenix', toets: 'G', icoon: () => '<img class="klein" src="' + ZH.icoon.vuur + '" alt="">', staat(){   // Phoenix Seed: hetzelfde item bij Torch (ZH)
-      const klaar = !!(pvp && pvp.solo) || zhDodeVoor() != null;
-      return { zien: zhCarry > 0 && mpVuur(), klaar, p: 1, tel: zhCarry, dim: !klaar };
+  { id: 'phoenix', toets: 'G', icoon: () => '<img class="klein" src="' + ZH.icoon.vuur + '" alt="">', staat(){   // Impundulu Seed: hetzelfde item bij Torch (ZH)
+      const mis = zhPlantMis(), klaar = mis || zhDodeVoor() != null;      // nog planten, of een teamgenoot wekken: hij gloeit; geplant en rust: gewoon
+      return { zien: zhCarry > 0 && mpVuur(), klaar: true, p: 1, tel: zhCarry, aan: klaar };
     } },
   { id: 'bennu', toets: 'G', icoon: () => '<img class="klein" src="items/bennu/veren_icoon.png" alt="">', staat(){   // Feathers of the Bennu (BN)
       const solo = !!(pvp && pvp.solo), klaar = solo || bnDodeVoor() != null;
@@ -110517,7 +110896,7 @@ function mpTkStap(){
     const K = mpTkKaart[p], g = pvpAnderNu(p) || {};
     const d = !!g.d, l = Math.max(0, g.l | 0), max = Math.max(g.lm || pvp.levens || 3, l);   // lm: zijn eigen maximum (een gekocht Extra life)
     const broek = pvp.broek[p] || 'homefinder', naam = mpSpelerNoem(p) || 'Player ' + (p + 1);
-    const vu = mpVuurVan(p); if (vu && (g.zc | 0) > 0) zhLaad(true);   // hij draagt een Phoenix Seed: het beeld alvast laden
+    const vu = mpVuurVan(p); if (vu && (g.zc | 0) > 0) zhLaad(true);   // hij draagt een Impundulu Seed: het beeld alvast laden
     const sl = [d, d && g.rz ? 1 : 0, l, max, g.zc | 0, g.bc | 0, vu ? 1 : 0, broek, naam].join('|');
     if (sl !== K.sl){
       K.sl = sl;
@@ -110527,7 +110906,7 @@ function mpTkStap(){
       K.lv.innerHTML = d ? (g.rz ? '<em class="terug">REVIVING</em>' : '<em>DOWN</em>')
                          : Array.from({ length: max }, (_, i) => '<span' + (i < l ? '' : ' class="leeg"') + '></span>').join('');
       const tel = n => n > 1 ? '<sub>' + n + '</sub>' : '';
-      K.it.innerHTML = ((g.zc | 0) > 0 ? '<span title="' + (vu ? 'Phoenix Seed' : 'Silver Pride') + '"><img src="' + ZH.icoon[vu ? 'vuur' : 'zilver'] + '" alt="">' + tel(g.zc | 0) + '</span>' : '')
+      K.it.innerHTML = ((g.zc | 0) > 0 ? '<span title="' + (vu ? 'Impundulu Seed' : 'Silver Pride') + '"><img src="' + ZH.icoon[vu ? 'vuur' : 'zilver'] + '" alt="">' + tel(g.zc | 0) + '</span>' : '')
                      + ((g.bc | 0) > 0 ? '<span title="Feathers of the Bennu"><img src="items/bennu/veren_icoon.png" alt="">' + tel(g.bc | 0) + '</span>' : '');
     }
     if (bak || !K.bakOk) K.bakOk = mpTkPortret(K.cv, p, broek);
@@ -110856,7 +111235,7 @@ function mpTerugBewaar(rdt){
   const C = pvp.coop;
   C.terugT = (C.terugT || 0) - rdt; if (C.terugT > 0) return;
   C.terugT = MP_TERUG.bewaar;
-  const st = { goud: C.goud, koop: C.koop, lives, dood: dead ? 1 : 0, levens: pvp.levens, kal: hppotionCarry, gif: gifCarry, zh: zhCarry, bn: bnCarry, ilv: ilv || undefined, kalf: [kal.n, kal.d, kal.w],
+  const st = { goud: C.goud, koop: C.koop, lives, dood: dead ? 1 : 0, levens: pvp.levens, kal: hppotionCarry, gif: gifCarry, zh: zhCarry, zp: zhPlant || undefined, bn: bnCarry, ilv: ilv || undefined, kalf: [kal.n, kal.d, kal.w],
                tas: islotTas, tasV: 2, slot: islot, imm: shaniImm, wg: wijkAan() && wijkS.gif ? 1 : undefined, rugMax: RUG_MAX, rug: rugSperen, blauw: speerBlauw, hand: spearFound ? 1 : 0, ligt: mpTerugLigt() };
   try { localStorage.setItem(MP_TERUG.sleutel, JSON.stringify({ code: pvp.terugCode, tok: pvp.terugTok, run: pvp.run || null, tijd: Date.now(), st })); } catch (e){}
 }
@@ -110982,6 +111361,7 @@ function mpTerugNaLos(){
     hppotionCarry = st.kal | 0; gifCarry = st.gif | 0; zhCarry = st.zh | 0; bnCarry = st.bn | 0;
     if (Array.isArray(st.kalf)) [kal.n, kal.d, kal.w] = st.kalf.map(v => v | 0);   // de kalebas van Torch (KAL)
     if (zhCarry) zhLaad(); if (bnCarry) bnLaad();
+    zhPlantWis(); if (zhCarry && st.zp && Number.isFinite(st.zp.x) && Number.isFinite(st.zp.h)) zhPlant = { x: st.zp.x, h: st.zp.h };   // de geplante Impundulu Seed ligt er nog
     if (st.tas && typeof st.tas === 'object'){ islotTas = st.tas; if (Object.values(islotTas).some(n => n > 0)) islotLaad(); }
     if (Array.isArray(st.slot)) islot = ISLOT_TOETS.map((_, i) => st.slot[i] || null);
     if (st.imm && typeof st.imm === 'object'){ shaniImm = { ...st.imm }; shaniHud(); }   // het tegengif van Shani
@@ -111519,7 +111899,7 @@ function pvpStap(rdt){
     pvp.zendT = Math.max(0, pvp.zendT + 1 / (pvpRelay() ? PVP_RELAY.hz : PVP.hz));   // doorlopen, niet terugzetten: zo haalt een host op 25 fps toch 20 Hz (anders eens per twee beelden)
     const j = jav && jav.state !== 'weg' ? { x: Math.round(jav.x), h: Math.round(jav.h), sa: +jav.sa.toFixed(3), dir: jav.dir, st: jav.state, t: +(jav.t || 0).toFixed(2), b: jav.blauw || 0, n: pvp.jn } : null;
     pvpZendSnel(Object.assign({ t: 's', q: ++pvp.qs, tm: +pvpNu().toFixed(3), ak: pvp.coop && !pvp.host && pvp.nets[0] ? pvp.nets[0].v.q : undefined, x: Math.round(playerX()), ...vhNetStand(playerX()), h: Math.round(ph), f: facing, hu: +hurt.toFixed(2),
-      sf: atkFrame, ss: atkStok || undefined, sl: steekLive() && !atkMes ? 1 : 0, sn: pvp.sn, sw: swFrame, wn: pvp.wn, j, l: lives, d: dead ? 1 : 0, rz: pvp.coop && reviveZelfKan() ? 1 : undefined, zc: pvp.coop && zhCarry > 0 ? zhCarry : undefined, kb: pvp.coop && kalEigen.length ? kalEigen : undefined, bc: pvp.coop && bnCarry > 0 ? bnCarry : undefined,
+      sf: atkFrame, ss: atkStok || undefined, sl: steekLive() && !atkMes ? 1 : 0, sn: pvp.sn, sw: swFrame, wn: pvp.wn, j, l: lives, d: dead ? 1 : 0, rz: pvp.coop && reviveZelfKan() ? 1 : undefined, zc: pvp.coop && zhCarry > 0 ? zhCarry : undefined, zp: pvp.coop && zhPlant ? [zhPlant.x, zhPlant.h] : undefined, kb: pvp.coop && kalEigen.length ? kalEigen : undefined, bc: pvp.coop && bnCarry > 0 ? bnCarry : undefined,
       iv: invuln > 0 ? 1 : 0, bk: pvp.coop && stokBlokOp() ? 1 : undefined, du: +duckT.toFixed(2), ds: +duckShare.toFixed(2), ...mkSpeerZend(), ...amuletZend(),
       bl: pvpBlindT > 0 ? 1 : undefined, kw: pvp.coop && kovuWakker ? 1 : undefined, kv: pvp.coop && kovuWakker ? Math.round(kovuVloer) : undefined, lm: pvp.levens || undefined, lk: losseStokken.length ? losseStokken.map(k => [Math.round(k.x), Math.round(k.h), k.f, +k.rot.toFixed(2), k.los || '']) : undefined, ...pvpSperenZend() }, pvp.mijn));   // lk: mijn stokken op de grond (ONTW)   // het Duel: blind van het stof; lm: mijn maximum aan levens (Extra life uit de winkel), ook in Co-op, anders tekent de ander mij met zijn eigen maximum   // iv, du en ds: de stand voor de vijanden van Co-op (mpcGastStand)
   }
@@ -111657,7 +112037,7 @@ function pvpSchaduwen(groundY, scale, cx){
     if (vloer === null || vloer === undefined || !isFinite(vloer)) continue;   // boven een ravijn: geen grond onder hem
     if (stadAchterKanteel(g.x, vloer)) continue;                          // op een dak achter de kartels: zijn schaduw ligt achter de muur
     const voet = groundY - h * scale, shY = groundY - vloer * scale, hoog = Math.max(0, h - vloer);
-    const a = (g.a == null ? 1 : g.a) * bnZelfAlfa(p) * islotMirAlfa(p);
+    const a = (g.a == null ? 1 : g.a) * bnZelfAlfa(p) * zhAsAlfa(p) * islotMirAlfa(p);
     if (a <= 0.01) continue;
     ctx.save(); ctx.globalAlpha *= a;
     const rig = typeof g.im === 'string' && g.im.startsWith('rig|');
@@ -111698,7 +112078,7 @@ function pvpTekenEen(p, g, groundY, scale, cx, pbox, hitBy){
   if (im && !zhWacht && !bnTekentAnder(p)){          // Feathers of the Bennu: zijn ritueel tekent hem (bnTekenAmir)
     const w = g.dw * scale, h = g.dh * scale;
     ctx.save();
-    ctx.globalAlpha = (g.a == null ? 1 : g.a) * bnZelfAlfa(p) * islotMirAlfa(p);
+    ctx.globalAlpha = (g.a == null ? 1 : g.a) * bnZelfAlfa(p) * zhAsAlfa(p) * islotMirAlfa(p);
     // Oil of Mirrors: de rand van glas tekent islotMirTeken hieronder (ISLOT)   // de veren: zijn lijk vervaagt, waar hij opstaat fadet hij in
     const zk = zhKVoor(p);                             // Silver Pride: hij komt klein uit het hart en groeit (ZH)
     if (zk < 1){ ctx.translate(sx, voet); ctx.scale(zk, zk); ctx.translate(-sx, -voet); }
@@ -111714,7 +112094,7 @@ function pvpTekenEen(p, g, groundY, scale, cx, pbox, hitBy){
                          { s: typeof g.sp === 'string' && SPEER_SOORTEN[g.sp] ? g.sp : null, w: +g.vw || 0, g: g.gi > 0 ? 1 : 0, ab: g.ab > 0 ? 1 : 0 }, amuletVan(p, g)); }
     finally { mkGifPunt = gifPunt; }
     if (vlam) vaVlamTeken(w, true, vlam);
-    islotMirTeken(p, g.hu > 0 ? amirRood(kb, Math.min(0.75, g.hu * 2)) : kb, w, h);
+    islotMirTeken(p, g.hu > 0 ? amirRood(kb, Math.min(0.75, g.hu * 2)) : impBeeld(kb, p), w, h);
     if (vlam) vaVlamTeken(w, false, vlam);
     ctx.restore();
   }
@@ -111921,10 +112301,10 @@ const MPC_WINKEL = [
     uitleg: 'Kneel and blow these feathers of the Bennu to your fallen co-op partner: they rise again. A sphere of air shields you while you blow, nothing gets in. If you fall yourself, the feathers bring you back. Press G when a teammate is down. You carry one at a time',
     uitlegSolo: 'When you fall, these feathers of the Bennu gather around you in a sphere of air and bring you back with one life. For 4 seconds nothing can harm you: get away. You carry one at a time',
     sfeer: 'The Bennu burns and rises from its own ashes. Its feathers remember how.' },   // Feathers of the Bennu (BN): de speer, de tegenhanger van Silver Pride
-  { k: 'phoenix', cat: 'team', nieuw: true, naam: 'Phoenix Seed',  prijs: [35, 50, 65], prijsSolo: [50, 80, 110], vuur: true,
-    uitleg: 'Lay this burning seed beside your fallen co-op partner: it beats like a heart, bursts into flame, and they rise from the fire. For 3 seconds they cannot be harmed, but cannot use abilities. Press G when a teammate is down. If you fall yourself, the seed brings you back. You carry one at a time',
-    uitlegSolo: 'When you fall, this burning seed bursts into flame a few seconds later and you rise from the fire with one life. For 4 seconds nothing can harm you: get away. You carry one at a time',
-    sfeer: 'A phoenix leaves no bones. Only a seed, still warm, waiting for a breath.' },   // Phoenix Seed: Silver Pride (ZH) voor Torch, in vuur en goud
+  { k: 'phoenix', cat: 'team', nieuw: true, naam: 'Impundulu Seed',  prijs: [35, 50, 65], prijsSolo: [50, 80, 110], vuur: true,
+    uitleg: 'Plant this burning seed with G at the start of a round. If you fall, you burn to ash and rise where you planted it. If a teammate falls, press G again and they rise there. Not planted, it does nothing. Not used, it returns to your bag after the round. You carry one at a time',
+    uitlegSolo: 'Plant this burning seed with G at the start of a round. If you fall, you burn to ash and rise where you planted it, with one life. For 4 seconds nothing can harm you. Not planted, it does nothing. Not used, it returns to your bag after the round. You carry one at a time',
+    sfeer: 'The Impundulu is the bird of lightning. Plant its seed, and wait for the storm.' },   // Impundulu Seed: Silver Pride (ZH) voor Torch, in vuur en goud
   // de spullen van Kivuli (ISLOT): alleen bij hem te koop, een per speler per bezoek, in je tas; 1, 2 en 3 gebruiken ze (ISLOT_TOETS)
   { k: 'bones',   cat: 'voorraad', kivuli: true, naam: "Sack o' Bones",    prijs: 25, ...MPC_WINKEL_KIV.bones },
   { k: 'bonesXL', cat: 'voorraad', kivuli: true, naam: "Larger Sack o' Bones",    prijs: 50, ...MPC_WINKEL_KIV.bonesXL },   // dubbele prijs, 5 charges
@@ -113617,7 +113997,7 @@ function mpcVolgStap(rdt){
 // de beginnermodus uit de lobby (pvp.regels.coop.beginner): iedereen begint met de Gris-gris op trap 2 (GRISGRIS, 20%)
 function mpcBeginAmulet(){ return pvp && pvp.regels && pvp.regels.coop && pvp.regels.coop.beginner ? 2 : 0; }
 function mpCoopNieuw(){
-  zhCarry = 0; bnCarry = 0; ilvReset(); kalReset();              // Silver Pride, de veren en het paarse leven: een nieuw potje begint zonder
+  zhCarry = 0; zhPlantWis(); bnCarry = 0; ilvReset(); kalReset();              // Silver Pride, de veren en het paarse leven: een nieuw potje begint zonder
   return { ronde: 0, fase: 'wacht', klok: MPC.eerst, rij: [], spawnKlok: 0, score: 0, kills: 0, t: 0, id: 0, tonId: 0,
            zak: [], goud: 0, reeks: {}, eind: null,
            doodT: {}, reviveTon: {}, symbolen: [], reviveRust: {}, symId: 0,   // per slot: sinds wanneer dood, zijn revive-ton, zijn symbool
@@ -114583,7 +114963,7 @@ function mpCoopOntvang(m){
   if (m.t === 'isl'){ islotStart(m, false); return true; }          // een ding van Kivuli (ISLOT)
   if (m.t === 'islm'){ delete islotMir[m.q]; return true; }
   if (m.t === 'isls'){ islotSlangDoodId(m.id); return true; }      // Sack o' Fangs: de host zegt dat een slang geraakt is        // Oil of Mirrors: hij is weer zichtbaar
-  if (m.t === 'zh'){ zhStart(+m.x || 0, +m.h || 0, m.voor, !!m.zelf, !!m.v); return true; }   // Silver Pride: een teamgenoot legde het hart neer, of het hart klopt op zijn eigen lijk (ZH)
+  if (m.t === 'zh'){ zhStart(+m.x || 0, +m.h || 0, m.voor, !!m.zelf, !!m.v, m.d && m.p != null ? m.p : null); return true; }   // Silver Pride: een teamgenoot legde het hart neer, of het hart klopt op zijn eigen lijk (ZH)
   if (m.t === 'bn'){ bnVan(m); return true; }        // Feathers of the Bennu: een teamgenoot blaast de veren, of ze halen hem zelf terug (BN)
   if (m.t === 'symPak'){
     C.symbolen = C.symbolen.filter(S => S.id !== m.id);
@@ -116599,7 +116979,7 @@ function mpcWinkelNiet(q, vast){
   else if (q.k === 'kalebas' && !mpcKalebasTas() && vast == null && lives >= levensStart()) r = 'Your lives are full.';
   else if (MPC_REVIVE.includes(q.k) && !mpcZhZien()) r = 'Only with a teammate.';
   else if (q.k === 'zilverhart' && zhCarry >= ZH.max) r = 'You already carry a Silver Pride.';
-  else if (q.k === 'phoenix' && zhCarry >= ZH.max) r = 'You already carry a Phoenix Seed.';
+  else if (q.k === 'phoenix' && zhCarry >= ZH.max) r = 'You already carry an Impundulu Seed.';
   else if (q.k === 'bennu' && bnCarry >= ZH.max) r = 'You already carry the Feathers of the Bennu.';
   else if (q.k === 'speer' && (!rugAan() || (rugVol() && handVol))) r = 'Your hand and back are full.';
   else if (q.k === 'gif' && gifCarry >= 1 + RUG_MAX) r = 'One poison per spear slot (' + (1 + RUG_MAX) + ').';
@@ -116626,7 +117006,7 @@ function mpcWinkelKoop(q, aan, vast, lading){
   else if (q.k === 'speer'){ rugErbij(pvp ? false : 'geel'); if (!spear && !spearFound && rugTrekT <= 0) rugTrekKlaar(); setSpearLabel(); }
   else if (q.k === 'gif'){ gifCarry++; invHud(); tekst = 'Poison in your bag. Press I to smear it on your spears.'; }
   else if (q.k === 'zilverhart'){ K.zilverhart = (K.zilverhart || 0) + 1; zhCarry++; zhLaad(); tekst = pvp.solo ? 'Silver Pride in your bag. If you fall, it brings you back.' : 'Silver Pride in your bag. Press G when a teammate is down. If you fall, it brings you back.'; }
-  else if (q.k === 'phoenix'){ K.phoenix = (K.phoenix || 0) + 1; zhCarry++; zhLaad(); tekst = pvp.solo ? 'Phoenix Seed in your bag. If you fall, it brings you back.' : 'Phoenix Seed in your bag. Press G when a teammate is down. If you fall, it brings you back.'; }   // dezelfde tas als Silver Pride (zhCarry): wie met de fakkel speelt draagt de Phoenix Seed
+  else if (q.k === 'phoenix'){ K.phoenix = (K.phoenix || 0) + 1; zhCarry++; zhLaad(); tekst = 'Impundulu Seed in your bag. Press G each round to plant it.'; }   // dezelfde tas als Silver Pride (zhCarry): wie met de fakkel speelt draagt de Impundulu Seed
   else if (q.k === 'bennu'){ K.bennu = (K.bennu || 0) + 1; bnCarry++; bnLaad(); tekst = pvp.solo ? 'Feathers of the Bennu in your bag. If you fall, they bring you back.' : 'Feathers of the Bennu in your bag. Press G when a teammate is down. If you fall, they bring you back.'; }
   else if (q.k === 'leven'){ K.leven++; pvp.levens++; lives++; drawLives(); }
   else if (q.k === 'tas'){ K.tas = tasNiveau() + 1; invHud(); tekst = 'Bought: ' + q.naam + '. Your bag now has ' + invMax() + ' slots.'; }   // vervangt de vorige tas
@@ -117246,7 +117626,7 @@ function mpcBeeld(q, aan){
     case 'tas': return '<img src="' + tasBeeld() + '" alt="">';   // de volgende tas (TASSEN)
     case 'geef': return mpcGeefBeeld(aan);
     case 'bennu': return '<img src="items/bennu/veren.png" alt="">';   // Feathers of the Bennu: drie roze veren (tools/bennu_item.py)
-    case 'phoenix': return '<img src="' + ZH.beeld.vuur + '" alt="">';   // Phoenix Seed: het hart in vuur en goud, zonder medaillon
+    case 'phoenix': return '<img src="' + ZH.beeld.vuur + '" alt="">';   // Impundulu Seed: het hart in vuur en goud, zonder medaillon
     case 'zilverhart': return '<span class="zhbeeld"><img src="items/zilverhart/hart.png" alt=""><img class="zhmed" src="items/zilverhart/leeuw_medaillon.png" alt=""></span>';   // Silver Pride: het leeuwenmedaillon linksboven
   }
   const f = MPC_IKOON_IMG[q.k];
@@ -117272,7 +117652,7 @@ function mpcDraagToon(){
   const tas = [];
   if (hppotionCarry) tas.push(hppotionCarry + (hppotionCarry > 1 ? ' gourds' : ' gourd'));
   if (gifCarry) tas.push(gifCarry + ' poison');
-  if (zhCarry) tas.push(mpVuur() ? 'Phoenix Seed' : 'Silver Pride');
+  if (zhCarry) tas.push(mpVuur() ? 'Impundulu Seed' : 'Silver Pride');
   if (bnCarry) tas.push('Feathers of the Bennu');
   if (gifHits > 0) tas.push('poison on your spears');
   if (tas.length) h += '<small>In your bag: ' + tas.join(', ') + '</small>';

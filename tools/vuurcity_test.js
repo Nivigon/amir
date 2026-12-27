@@ -1,7 +1,7 @@
 // De vuurspuwer (de kit van Mwenge 13) in City Survival, met de echte lobby en de echte toetsen: de knop Torch voor iedereen, in Survival
 // en de Co-op episodes en niet in het Duel, zijn outfits, de kit in het spel, een ton, de winkel, Ketemba Clay, doodgaan en geen highscore.
 // node tools/vuurcity_test.js [map voor de afdrukken] [kaart, standaard raid] [deel]      Exitcode 1 bij een misser
-// deel: kit, soorten, hoogte, stoot, winkel (de upgrades van de stoot en de Phoenix Seed), trap (het vuur op de opstapjes van Ishmul, altijd die kaart) of rondes (de lobby zit in elk deel), hooguit twee tegelijk (geheugen); zonder deel alles
+// deel: kit, soorten, hoogte, stoot, winkel (de upgrades van de stoot en de Impundulu Seed), trap (het vuur op de opstapjes van Ishmul, altijd die kaart) of rondes (de lobby zit in elk deel), hooguit twee tegelijk (geheugen); zonder deel alles
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..'), shots = process.argv[2] || null, DEEL = process.argv[4] || 'alles', KAART = DEEL === 'trap' ? 'ishmul' : process.argv[3] || 'raid';
@@ -280,23 +280,48 @@ const srv = http.createServer((q, r) => {
   await page.evaluate(() => { facing = -1; }); await page.waitForTimeout(500); await foto('zwarefakkel');
   // ---- een nieuwe ronde houdt de upgrades, een refresh ook (MP_TERUG) ----
   const N1 = await page.evaluate(() => { const C = pvp.coop; mpcRonde(C.ronde + 1); return [C.koop.stootsterk, C.koop.stootbeide, C.koop.stootvaart, vsBashUp('sterk') && vsBashUp('beide') && vsBashUp('vaart')]; }); meld(N1.every(Boolean), 'een nieuwe ronde houdt ze');
-  // ---- Phoenix Seed (ZH in vuur en goud), solo: kopen, doodgaan, terugkomen, en 50, 80, 110 ----
+  // ---- Impundulu Seed (ZH in vuur en goud), solo: kopen, doodgaan, terugkomen, en 50, 80, 110 ----
   await page.evaluate(() => { const C = pvp.coop; for (const l of MPC_LIJSTEN) l.l().length = 0; C.fase = 'wacht'; C.klok = 1e9; C.goud = 999; pvpPlaats(); });
   for (const [i, prijs] of [50, 80, 110].entries()){
     const P = await page.evaluate(() => { const C = pvp.coop, q = MPC_WINKEL.find(q => q.k === 'phoenix'), g = C.goud; mpcWinkelKoop(q); const p = g - C.goud, nog = mpcWinkelNiet(q), g1 = C.goud; C.inWinkel = true; mpcUndo(); C.inWinkel = false; const undo = C.goud - g1, weg = zhCarry; mpcWinkelKoop(q); return { p, nog, undo, weg, heb: zhCarry, balk: [...document.querySelectorAll('img')].filter(m => m.offsetParent && /zaad_icoon/.test(m.src)).length }; });
     await page.waitForTimeout(500); const balk = await page.evaluate(() => [...document.querySelectorAll('img')].filter(m => m.offsetParent).map(m => m.src.split('/').pop()).filter(s => /zaad_icoon|hart_icoon/.test(s)).join());
-    meld(P.p === prijs && P.undo === prijs && P.weg === 0 && P.heb === 1 && P.nog, 'Phoenix Seed ' + (i + 1) + ': ' + P.p + ' goud, Undo, een tegelijk (' + P.nog + ')'); meld(balk === 'zaad_icoon.png', 'zijn icoon in de balk (' + balk + ')');
-    await page.evaluate(() => { window.__op = null; window.__was = false; clearInterval(window.__opT); window.__opT = setInterval(() => { window.__was = window.__was || dead; if (!dead && window.__was && !window.__op) window.__op = [zhCarry, invuln > 2, pvp.coop.fase, lives]; }, 8); godMode = false; invuln = 0; hurt = 0; lives = 1; hurtPlayer(true); });
-    await page.waitForFunction(() => zhLijst.length && zhLijst[0].vuur === true && zhZaadImg && zhZaadImg.complete && zhZaadImg.naturalWidth && tauGoudImgs.slice(1).every(m => m.complete && m.naturalWidth), null, { timeout: 30000 });
-    for (const [n, t] of [['klopt', 1.6], ['barst', 0], ['tau', 0.45], ['tau2', 0.9]]) if (shots && !i){ await page.waitForFunction(([n, t]) => zhLijst[0] && zhLijst[0].t >= (n === 'klopt' ? t : zhUitT() + t), [n, t], { polling: 'raf', timeout: 20000 }); await page.evaluate(() => { paused = true; }); await page.waitForTimeout(150); await foto('phoenix_' + n); await page.evaluate(() => { paused = false; }); }
-    await page.waitForFunction(() => window.__op, null, { timeout: 30000 }); meld(await page.evaluate(() => JSON.stringify(window.__op)) === '[0,true,"wacht",1]', 'en hij staat weer op, onkwetsbaar, het zaad is op');
+    meld(P.p === prijs && P.undo === prijs && P.weg === 0 && P.heb === 1 && P.nog, 'Impundulu Seed ' + (i + 1) + ': ' + P.p + ' goud, Undo, een tegelijk (' + P.nog + ')'); meld(balk === 'zaad_icoon.png', 'zijn icoon in de balk (' + balk + ')');
+    // planten met G, weglopen en doodgaan: hij staat op bij het zaad, niet waar hij viel, en wie daar staat wordt weggeduwd
+    await page.evaluate(() => { const C = pvp.coop; godMode = true; world = window.__x0 = window.__x0 ?? world; C.spawnKlok = 1e9; C.rij = [{ k: 'bandiet' }]; C.fase = 'golf'; }); await page.waitForTimeout(400);
+    if (!i){ meld(await page.evaluate(() => /Plant your Impundulu Seed/.test(zhMeldEl.textContent) && zhMeldEl.classList.contains('toon') && zhPlantMis() && !reviveZelfKan()), 'de ronde begint: de herinnering, en ongeplant brengt hij je niet terug'); await foto('phoenix_herinnering'); }
+    await page.keyboard.press('g'); await page.waitForFunction(() => zhPlant && zhNeerT <= 0, null, { timeout: 5000 });
+    meld(await page.evaluate(() => zhCarry === 1 && reviveZelfKan()), 'G plant het zaad');
+    if (!i){
+      await page.waitForTimeout(400); await foto('phoenix_geplant');
+      await page.evaluate(() => { pvp.coop.fase = 'wacht'; pvp.coop.klok = 1e9; }); await page.waitForTimeout(300);
+      meld(await page.evaluate(() => !zhPlant && zhCarry === 1 && /back in your bag/.test(zhMeldEl.textContent)), 'de ronde is voorbij: het zaad zit weer in de tas');
+      await page.evaluate(() => { pvp.coop.fase = 'golf'; }); await page.waitForTimeout(300); await page.keyboard.press('g'); await page.waitForFunction(() => zhPlant && zhNeerT <= 0, null, { timeout: 5000 });
+      await page.keyboard.press('g'); await page.waitForFunction(() => !zhPlant && zhNeerT <= 0, null, { timeout: 5000 }); meld(await page.evaluate(() => zhCarry === 1), 'naast het zaad pakt G het weer op');
+      await page.keyboard.press('g'); await page.waitForFunction(() => zhPlant && zhNeerT <= 0, null, { timeout: 5000 });
+    }
+    await page.evaluate(() => { window.__zaad = zhPlant.x; world += 330; window.__lijk = world; }); await page.waitForTimeout(300);
+    await page.evaluate(() => { window.__op = null; window.__was = false; clearInterval(window.__opT); window.__opT = setInterval(() => { window.__was = window.__was || dead; if (!dead && window.__was && !window.__op) window.__op = [zhCarry, invuln > 2, pvp.coop.fase, lives, Math.abs(world - window.__zaad) < 2, zhPlant]; }, 8); godMode = false; invuln = 0; hurt = 0; lives = 1; hurtPlayer(true); });
+    await page.waitForFunction(() => zhLijst.length && zhLijst[0].vuur === true && zhZaadImg && zhZaadImg.complete && zhZaadImg.naturalWidth && impVleugel && impVleugel.naturalWidth, null, { timeout: 30000 });
+    meld(await page.evaluate(() => dead && zhLijst[0].x === window.__zaad && !!zhLijst[0].van && Math.abs(zhLijst[0].van.x - world) < 2), 'hij klopt waar hij geplant is, het lijk ligt verderop');
+    if (!i) await page.evaluate(() => { bandieten.length = 0; mpcSpawn({ k: 'bandiet' }); const b = bandieten[0]; window.__ban = b; b.x = window.__zaad + 60; b.base = 0; window.__duw = 0; const L = () => { if (zhLijst[0] && !zhLijst[0].op){ b.x = window.__zaad + 60; b.knock = 0; } else window.__duw = Math.max(window.__duw, b.x - window.__zaad); if (window.__duw < 2000) requestAnimationFrame(L); }; L(); });
+    for (const [n, t] of [['as', 0.6], ['vonken', 1.6], ['inslag', 0], ['vuurzuil', 0.45], ['vleugels', 0.9]]) if (shots && !i){ await page.waitForFunction(([n, t]) => zhLijst[0] && zhLijst[0].t >= (n === 'as' || n === 'vonken' ? t : zhUitT(zhLijst[0]) + t), [n, t], { polling: 'raf', timeout: 20000 }); await page.evaluate(() => { paused = true; }); await page.waitForTimeout(150); await foto('phoenix_' + n); await page.evaluate(() => { paused = false; }); }
+    await page.waitForFunction(() => window.__op, null, { timeout: 30000 }); meld(await page.evaluate(() => JSON.stringify(window.__op)) === '[0,true,"golf",1,true,null]', 'en hij staat weer op bij het zaad, onkwetsbaar, het zaad is op (' + await page.evaluate(() => JSON.stringify(window.__op)) + ')');
+    if (!i){ await page.waitForTimeout(1200); const D = await page.evaluate(() => [window.__duw, CHAR_H * nowScale()]); meld(D[0] > 60 + D[1], 'de vuurstoot duwt de bandiet weg (' + D.map(Math.round) + ')'); await page.evaluate(() => { window.__duw = 1e9; bandieten.length = 0; }); }
     await page.waitForFunction(() => !zhLijst.length && zhOntwaakT <= 0, null, { timeout: 30000 });
   }
+  // een teamgenoot wekken (nagespeeld met een schijnspeler): G laat hem bidden, hij staat stil en is onkwetsbaar, en zijn licht gaat naar het zaad
+  const R = await page.evaluate(async () => {
+    const A = pvpAnderen, Z = pvpZend, uit = [], wacht = f => new Promise(k => { const t0 = Date.now(), L = () => f() || Date.now() - t0 > 20000 ? k() : requestAnimationFrame(L); L(); });
+    zhCarry = 1; godMode = false; invuln = 0; pvp.anders.zz = { g: { x: world + 260, h: ph, f: 0, d: 1, l: 0, dw: 0, dh: 0, dx: 0, dy: 0 } }; pvpAnderen = () => ['zz']; pvpZend = m => uit.push(m); zhPlant = { x: Math.round(world + 500), h: Math.round(ph) };
+    const x0 = world, l0 = lives; zhGebruik(); if (!zhLijst.length) return { fout: { dead, won, running, paused, onGround, jump: !!jump, fell: !!fell, hurt, atkFrame, vast: amirVast(), zhNeerT, voor: zhDodeVoor(), carry: zhCarry, vs: [!!vsBlast, !!vsKlap, !!vsStoot, !!vsFontein, !!vsTerug], zd: mpVuur() } }; await wacht(() => zhBid && zhBid.t > 0.6); keys['ArrowLeft'] = true; hurtPlayer(true); await wacht(() => zhBid && zhBid.t > 1.5); const M = { set: vaNu.set, stil: Math.abs(world - x0) < 1, heel: lives === l0, licht: !!impDoor(zhLijst[0]), zh: uit.filter(m => m.t === 'zh')[0], carry: zhCarry }; keys['ArrowLeft'] = false;
+    await wacht(() => !zhBid); M.vrij = !zhBid && !amirVast(); await wacht(() => !zhLijst.length); pvpAnderen = A; pvpZend = Z; delete pvp.anders.zz; godMode = true; return M; });
+  meld(R.set === 'bid' && R.stil && R.heel && R.licht && R.carry === 0 && R.zh && R.zh.voor === 'zz' && R.zh.d === 1 && R.vrij, 'een teamgenoot wekken: hij bidt, staat stil, is onkwetsbaar en is daarna weer vrij ' + JSON.stringify(R));
+  await page.evaluate(() => { pvp.coop.fase = 'wacht'; pvp.coop.klok = 1e9; });
   meld(await page.evaluate(() => mpcWinkelNiet(MPC_WINKEL.find(q => q.k === 'phoenix')) === 'Sold out: you have them all.'), 'na drie is hij uitverkocht');
   // ---- de winkelkamer zelf ----
   await page.evaluate(() => { const C = pvp.coop; for (const l of MPC_LIJSTEN) l.l().length = 0; for (const k of ['stootsterk', 'stootbeide', 'stootvaart', 'phoenix', 'zwarefakkel']) delete C.koop[k]; C.goud = 160; mpcWinkelIn(false); }); await page.waitForFunction(() => pvp.coop.inWinkel && winkelKlaar(), null, { timeout: 60000 }); await page.waitForTimeout(3500);
   await page.evaluate(() => { world = MPC_WINKEL_KAMER.toonbank + 40; onGround = true; jump = null; winkelUIOpen(); }); await page.waitForFunction(() => wkkAan(), null, { timeout: 30000 }); await page.waitForTimeout(1200);
-  const kamer = await page.evaluate(() => wkkCats().map(c => c.k + ':' + wkkLijst(c.k).map(e => e.q.k).join('+'))); console.log('     ' + kamer.join(' ')); meld(kamer.some(c => /^torch:/.test(c) && ['zwarefakkel', 'iluvatar', 'stoot'].every(k => c.includes(k))) && kamer.some(c => /^team:.*phoenix/.test(c)), 'het bordje Torch met Shoulder slam, Heavy torch en Ilúvatar torch, en Phoenix Seed bij Team');
+  const kamer = await page.evaluate(() => wkkCats().map(c => c.k + ':' + wkkLijst(c.k).map(e => e.q.k).join('+'))); console.log('     ' + kamer.join(' ')); meld(kamer.some(c => /^torch:/.test(c) && ['zwarefakkel', 'iluvatar', 'stoot'].every(k => c.includes(k))) && kamer.some(c => /^team:.*phoenix/.test(c)), 'het bordje Torch met Shoulder slam, Heavy torch en Ilúvatar torch, en Impundulu Seed bij Team');
   await page.evaluate(() => wkkKies(wkkCats().findIndex(c => c.k === 'torch'), 0)); await page.waitForTimeout(700); await foto('winkel_torch');
   await page.evaluate(() => { wkkKies(wkkCats().findIndex(c => c.k === 'torch'), 0, MPC_WINKEL.find(q => q.k === 'stootsterk')); }); await page.waitForTimeout(400); await foto('winkel_strong'); await page.evaluate(() => wkkKoop()); await page.waitForTimeout(400); await foto('winkel_gekocht'); await page.evaluate(() => { const c = wkkCats().findIndex(c => c.k === 'torch'); wkkKies(c, wkkLijst('torch').findIndex(e => e.q.k === 'zwarefakkel')); }); await page.waitForTimeout(500); await foto('winkel_zwaar');
   meld(await page.evaluate(() => pvp.coop.koop.stootsterk === true && pvp.coop.goud === 120 && vsBashUp('sterk')), 'gekocht in de kamer');

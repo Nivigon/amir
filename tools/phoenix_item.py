@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
-"""De Phoenix Seed (Torch, zie "Phoenix Seed" in notities/multiplayer.md): een eigen zaad, met de slapende vogel erin.
+"""De Impundulu Seed (Torch, eerst Phoenix Seed, zie "Impundulu Seed" in notities/multiplayer.md): een eigen zaad, met de slapende vogel erin.
 
-Uit:  items/phoenix/zaad.png en zaad_icoon.png (uit het vel van Grok in items/phoenix/bron/), en karakters/amir/tau/goud/tau_01.png en
-verder (Tau in goud, uit karakters/amir/tau/). Alles vooraf omgekleurd, zodat het spel er geen filter voor nodig heeft.
+Uit: items/phoenix/zaad.png en zaad_icoon.png, uit het vel van Grok in items/phoenix/bron/. Het ontwerp kies je met KEUZE.
 
     python3 tools/phoenix_item.py
 
@@ -17,9 +16,6 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 pad = lambda *d: os.path.join(ROOT, *d)
 GLOED, MARGE = (255, 120, 30), 20             # de warme gloed eromheen, en de ruimte daarvoor (px)
 
-def verloop(v, lijst):
-    p = [a for a, _ in lijst]
-    return np.stack([np.interp(v, p, [k[i] for _, k in lijst]) for i in range(3)], -1)
 def waas(a, r):
     return np.asarray(Image.fromarray(np.uint8(np.clip(a, 0, 1) * 255)).filter(ImageFilter.GaussianBlur(r))) / 255.0
 
@@ -48,13 +44,4 @@ im = Image.fromarray(np.uint8(np.clip(np.dstack([uit, al * 255]), 0, 255)), 'RGB
 im.save(pad('items', 'phoenix', 'zaad.png'), optimize=True)
 ic = im.copy(); ic.thumbnail((84, 128), Image.LANCZOS); ic.save(pad('items', 'phoenix', 'zaad_icoon.png'), optimize=True)
 
-# Tau: de lijnen boven licht goud, naar onderen vuur; de vorm (alpha) blijft
-van, naar = pad('karakters', 'amir', 'tau'), pad('karakters', 'amir', 'tau', 'goud')
-os.makedirs(naar, exist_ok=True)
-n = 0
-for f in sorted(os.listdir(van)):
-    if not f.startswith('tau_') or f == 'tau_00.png': continue   # de rustige kop komt boven het hart niet voor
-    t = Image.open(os.path.join(van, f)).convert('RGBA'); y = np.linspace(0, 1, t.height)
-    kl = verloop(y, [(0, (255, 232, 150)), (0.5, (255, 196, 84)), (1, (255, 132, 40))])[:, None, :].repeat(t.width, 1)
-    Image.fromarray(np.uint8(np.dstack([kl, np.asarray(t)[..., 3]])), 'RGBA').save(os.path.join(naar, f), optimize=True); n += 1
-print('zaad', im.size, 'icoon', ic.size, 'gouden tau-frames', n)
+print('zaad', im.size, 'icoon', ic.size)

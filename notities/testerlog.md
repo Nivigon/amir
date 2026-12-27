@@ -60,7 +60,7 @@ kiest bovenaan de speler, de datum en de map, en schrijft in **Jouw reden** waar
   dit live is; zet dan Meet op `e:prooi` en `e:wond`, en Telt vanaf op dat moment. Oude regels van gasten zeggen er niets over.
 - **Telt vanaf** (met de hand ingevuld): vanaf wanneer de log het telt; de levens ervoor doen niet mee. Voor de moves van Torch is dat 25-12-2026, 14:18.
 - Verborgen: het tabblad `Gebruik data` (haalt `extra` uit elkaar en laat dubbele regels weg) en de kolommen O tot en met R van Gebruik. Een revive
-  (Feathers, Silver Pride, Phoenix) telt ook uit het veld `terug`, want gaat hij vanzelf af, dan is er geen effect gemeld. Een enkele keer was dat
+  (Feathers, Silver Pride, Impundulu) telt ook uit het veld `terug`, want gaat hij vanzelf af, dan is er geen effect gemeld. Een enkele keer was dat
   die van een teamgenoot met hetzelfde wapen.
 
 Een nieuw winkelding of een nieuwe move: kopieer een rij binnen de tabel en vul Onderdeel, Soort, Wapen, Telt vanaf, Code (de `k` uit `MPC_WINKEL`)
