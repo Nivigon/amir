@@ -82,7 +82,7 @@ soort scene als Veteran's Axe naar Kovu (`DKOVU`, `notities/stad.md`). Duka doet
   Het breken hoort dus na 8,6 s.
 - Het origineel `sounds/duka/bron/brothersblade_bron.mp3` begint met een nieuwe versie van zijn groet ("Ahh... come to see Duka, eh?").
 - **Let op:** dit is een nieuw ontworpen stem. De oude stem "Duka" is van voor de betaling en staat niet meer in het account, dus hij klinkt
-  anders dan zijn regels die nu in het spel zitten. Tom koos versie 1 "om eventueel te gebruiken".
+  anders dan zijn regels die nu in het spel zitten. Tom koos versie 1 "om eventueel te gebruiken"; hij staat in ElevenLabs als "Duka".
 - Nog te maken: de beelden van het zwaard dat breekt en van het blad op de schacht.
 
 ## N'ondo in Co-op: wat Tom al besloot (nog te bouwen)
