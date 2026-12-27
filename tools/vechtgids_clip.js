@@ -91,6 +91,8 @@ spear:{
   low_sweep:{kwets:1,geenRug:1,x:380,hpNu:[1,1],L:[3.4,-3.2],bij:1.35,s:[4,60],ev:VEEG,dan:[{als:'nr>start+150',ev:{},eind:1}]},
   blinding_sweep:{kwets:1,x:240,geenRug:1,L:[3.6,4.0,4.4],bij:2.1,s:[20,75],ev:ZAND,dan:[{als:'nr>start+190',ev:{},eind:1}]},
   full_circle:{kwets:1,x:240,geenRug:1,hpNu:[2],L:[3.6],bij:2.1,s:[20,60],ev:ZAND,dan:[{als:'L[0].verblind>0&&vrij()&&fcOpenDoel()&&ver(L[0])>0.75',ev:TIK,s:[0,50],eind:140}]},
+  // Amir stapt weg, de bandiet slaat echt mis (fcOpenTot), omdraaien en Full Circle
+  full_circle_miss:{kwets:1,x:360,b:1000,geenRug:1,hpNu:[1],L:[3.6],bij:9,ev:{},dan:[{als:'ver(L[0])<1',ev:{0:['+ArrowRight']}},{als:"L[0].state==='slag'&&L[0].frame>=8",ev:{},s:[0,999]},{als:'(L[0].fcOpenTot||0)>bavKlok',ev:{0:['-ArrowRight','+ArrowLeft'],3:['-ArrowLeft']}},{als:'facing<0&&vrij()&&fcOpenDoel()',ev:TIK,s:[0,45],eind:120}]},
   // de verdieping: gooien uit de rol, de steek uit de sprint, en wegrollen en teruggooien (F op beeld 40 van de rol is een perfecte)
   roll_throw:{knip:110,kwets:1,x:30,b:1000,soort:'kruisboogbandiet',hpNu:[1],L:[5],bout1:1.6,s:[0,95],ev:{0:['+ArrowLeft'],1:['+v'],5:['-v'],40:['+f'],44:['-f','-ArrowLeft']},dan:[{als:'L[0].hp<=0',ev:{},eind:110}]},
   dash_stab:{kwets:1,x:60,b:1000,hpNu:[1],L:[5.5],bij:5.3,ev:{0:['+Shift','+ArrowLeft']},dan:[{als:'ver(L[0])<2.3',ev:{0:['+f'],3:['-f'],6:['-ArrowLeft','-Shift']},s:[0,45]},{als:'L[0].hp<=0',ev:{},eind:110}]},

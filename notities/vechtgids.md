@@ -17,7 +17,7 @@ ook (dan zie je niet welk wapen je kiest).
   smaller, en onder 640 px is het alleen de tekst (de regel met toetsen eronder valt onder 660 px weg). Alle drie de stammen openen de gids (sinds 27-12-2026). Een stam zonder rij in `VECHTGIDS` heeft het filmpje wel, met
   zijn naam erin, maar het opent niets; onder 680 px hoog valt het weg.
 - **De core kit** (`vgCore`, `vgKies`): het grote scherm speelt `kern`; de namen in beeld en de kaart die oplicht komen uit `kern.namen` (vanaf welke seconde).
-  Klik op een ability en zijn eigen filmpje speelt; heeft hij er twee (Fire breath: Small fire en Big fire), dan achter elkaar. Terug met de knop
+  Klik op een ability en zijn eigen filmpje speelt; heeft hij er twee (Fire breath: Small fire en Big fire; Full Circle: een blinde vijand en After a miss), dan achter elkaar. Terug met de knop
   Full core kit linksboven in beeld, of nog een klik op dezelfde kaart. `vg.nr` is -1 bij het hele filmpje.
 - **De verdieping** (`vgDiep`, `vgGroot`): een kaart per filmpje, bij vier in twee rijen van twee (`.gzes.vier`), bij drie een rij in het midden (`.gzes.rij`), bij meer dan zes vier op een rij (`.gzes.acht`). Een upgrade uit de winkel heeft `winkel: true` en krijgt het label Shop upgrade (`vgWinkel`). Het filmpje speelt in de kaart onder de muis, de rest toont een plaatje (`<clip>.webp`, `FOTO` in het opnamescript); een klik maakt hem groot.
 - **Toetsen**: de pijlen kiezen de volgende, Esc of ernaast klikken sluit. De start van het potje sluit hem ook (`mpBroekStart`). Een tab met logo per stam in `VECHTGIDS`.
@@ -112,6 +112,7 @@ your distance), de lage zwaai hoort bij de kern, en de naam Blinding Sweep.
 | `low_sweep` | Low sweep | ↓ + F kort | raakt links en rechts tegelijk |
 | `blinding_sweep` | Blinding Sweep | ↓ + F vasthouden | iedereen voor je die je aankijkt en binnen `STOF.bereik` staat is blind |
 | `full_circle` | Full Circle | F op een blinde vijand | telt dubbel: twee levens in een klap |
+| `full_circle_miss` | After a miss (tweede filmpje van Full Circle) | F na zijn misser | Amir stapt weg, de bandiet slaat in de lucht en staat `FC.openT` (0,9 s) open: Full Circle, gewone schade (alleen blind telt dubbel) |
 | `roll_throw` | Roll throw (verdieping) | V, dan F | onder een pijl door, en een perfecte worp uit de landing |
 | `dash_stab` | Running stab (verdieping) | Shift + ← + F | steek uit de sprint, van 2,1 Amir ver (een gewone steek haalt ongeveer 1,1) |
 | `back_throw` | Turn and throw (verdieping) | → + V, dan ← + F | wegrollen en teruggooien (de contra-worp) |
