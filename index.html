@@ -11226,6 +11226,15 @@ const STAD_26 = {
   cliffs: [ {x: -19400, verf: -30.1, s: 1.6, voor: 0.1} ], ends: [],
   tips: [ { x: -3300, t: 'Kofara with a new part on the left. Walk left past the den to the broken tower and the cave. The Map button, top left, closes the rocks: that is the small map' } ]
 };
+// Op een telefoon is Stad 26 een lichte kaart om alleen in rond te lopen (Tom, 27-12-2026): de bewoners, de wacht, de dieren, de kamers en
+// de kelder gaan eruit, want hun animaties waren het grootste deel van het laden. telLicht zet het beeld meteen in de lichte stand (dprCap).
+const TEL_LICHT = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches) && Math.min(screen.width || 0, screen.height || 0) < 600;
+if (TEL_LICHT){
+  const L = STAD_26;
+  L.telLicht = true; L.stad.volk = []; L.stadswachten = []; L.binnen = []; L.zwevers = [];
+  delete L.stadLopers; delete L.kind; delete L.verfhof.kelder;
+  for (const k of L.dierkooien) delete k.dier;
+}
 const STAD_LEVELS = [STAD_1, STAD_2, STAD_3, STAD_4, STAD_5, STAD_6, STAD_7, STAD_8, STAD_9, STAD_10, STAD_11, STAD_12, STAD_14, STAD_15, STAD_16, STAD_17, STAD_18, STAD_19, STAD_20, STAD_21, STAD_22, STAD_23, STAD_24, STAD_25, STAD_26];
 // Test 110 (op verzoek, 14-12-2026): de kar breekt de grondklap (KV.klap). Ishmul zoals Stad 20, de grote kar staat al op
 // de brug (karavaan.staat) en Amir begint links ervan, achter de rug van de escort: ze kijken naar rechts, dus hij kan er
@@ -36578,15 +36587,16 @@ let beeldModus = 'auto';
 // Automatisch kan als laatste stap zelf naar Soepel gaan (perfTick), zonder dat de keuze van de speler verandert:
 // de stand blijft 'automatisch' en wordt bij een nieuwe keuze of het laden van de instellingen weer scherp.
 let autoSoepel = false;
+let telLichtNu = false;                          // een level dat op een telefoon meteen licht tekent (telLicht, Stad 26); setLevel zet hem
 function dprCap(){
   const dpr = window.devicePixelRatio || 1;
   if (CB_AAN) return Math.min(dpr, 1) * cbSchaal();   // het Chromebook-profiel: 1x, en standaard op 75% (CB.schaal)
-  if (beeldModus === 'soepel' || autoSoepel) return Math.min(dpr, 1);
+  if (beeldModus === 'soepel' || autoSoepel || telLichtNu) return Math.min(dpr, 1);
   return Math.min(dpr, DPR_MAX, touchOn() ? 1.5 : 2);
 }
 // In de stand Soepel rendert het spel ook lichter dan alleen een lagere resolutie: een goedkoper
 // schaalfilter voor elke sprite en minder weerdeeltjes. Scherp en Automatisch blijven exact gelijk.
-const beeldSoepel = () => beeldModus === 'soepel' || autoSoepel || CB_AAN;   // het Chromebook-profiel is altijd Soepel
+const beeldSoepel = () => beeldModus === 'soepel' || autoSoepel || telLichtNu || CB_AAN;   // het Chromebook-profiel is altijd Soepel
 function resize(){
   DPR = dprCap();
   const r = cv.parentElement.getBoundingClientRect();
@@ -88963,6 +88973,7 @@ function wapenKeuzeLevel(lv){
 }
 function duoKeuzeDuo(){ return !!(level && level.duoArena && level.duoArena.keuze); }
 function duoKeuzeNodig(){
+  if (telLichtNu) return false;                    // alleen rondlopen op een telefoon (TEL_LICHT): meteen beginnen
   if (levelList === KLEI_LEVELS) return !!(kleiKies && !sandbox && !duoKeuzeDoor);
   if (levelList === GLOED_LEVELS) return !!(gloedKies && !sandbox && !duoKeuzeDoor);   // The Ember Road: idem (gloedSpeel)
   if (levelList === REI_LEVELS) return !!(reiKies && !sandbox && !duoKeuzeDoor);   // Reinier: alleen bij Play (reiSpeel)   // The Clay City: alleen bij Play, niet bij elk volgend level
@@ -98018,6 +98029,7 @@ function setLevel(i, list, licht){
   if (list) levelList = list;
   levelIdx = Math.max(0, Math.min(levelList.length - 1, i));
   level = readLevel(JSON.stringify(levelList === KLEI_LEVELS ? kleiZwaar(levelList[levelIdx]) : levelList === WIJK_LEVELS ? wijkZwaar(levelList[levelIdx], true) : levelList[levelIdx]));   // The Clay City: naar de gekozen moeilijkheid
+  const tl = !!levelList[levelIdx].telLicht; if (tl !== telLichtNu){ telLichtNu = tl; resize(); }
   laadNieuw();                                     // een nieuwe lijst van wat dit level gebruikt (zie laadVrij)
   bloedRand.length = 0;                            // het bloed op hout van het vorige level (zie BLOED_RAND)
   levelLaadLater = !!licht;
@@ -98666,6 +98678,7 @@ function markCards(){
   for (const c of document.querySelectorAll('.card')) c.classList.remove('on');
   const cur = el.children[levelIdx];
   if (cur) cur.classList.add('on');
+  if (cur && telLichtNu) cur.scrollIntoView({ block: 'center' });   // de lijst past niet op een telefoon
   if (levelList === TEST_LEVELS) testToon();   // het archief opent vanzelf als de gekozen test erin staat
 }
 // Het Test levels-scherm toont de laatste KAART_BLAD (de nieuwste); de rest staat in het archief achter de knop Oude tests.
@@ -99813,7 +99826,7 @@ document.getElementById('btnplayRei').onclick = () => reiSpeel();   // de kit va
 for (const b of document.querySelectorAll('.menuelite')) b.onclick = () => showMenu('menuElite');
 document.getElementById('btnplayBab').onclick = () => { runReset(); startKeuze(() => beginPlay('normal')); };
 buildCards(document.getElementById('cardsStad'), STAD_LEVELS);
-document.getElementById('btnStad').onclick = () => { showMenu('menuStad'); setLevel(levelList === STAD_LEVELS ? levelIdx : 0, STAD_LEVELS); };
+document.getElementById('btnStad').onclick = () => { showMenu('menuStad'); setLevel(levelList === STAD_LEVELS ? levelIdx : TEL_LICHT ? STAD_LEVELS.indexOf(STAD_26) : 0, STAD_LEVELS); };   // op een telefoon staat groot Kofara klaar
 document.getElementById('btnplayStad').onclick = () => { runReset(); startKeuze(() => beginPlay('normal')); };
 // The Clay City: de kit van Co-op; aan het begin kies je wapen en moeilijkheid (KLEI)
 buildCards(document.getElementById('cardsWijk'), WIJK_LEVELS); wijkKaartjes();   // The Back Streets (WIJK)

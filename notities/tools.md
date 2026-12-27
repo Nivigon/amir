@@ -188,6 +188,8 @@ of hij daar blijft staan, ook als het venster lager of hoger wordt (`--kaart ish
 
 ## Groot Kofara: tools/kofara_groot_test.js
 
+Op een telefoon: `node tools/kofara_tel_test.js` tikt door het menu, telt de geladen bestanden en loopt met de joystick de kaart af.
+
 `node tools/kofara_groot_test.js` loopt Stad 26 af: de knop Map, de grens van klein Kofara, door tot de rotswand, via de kraam de galerij op,
 en dichtzetten terwijl hij links staat. `--breed`, `--hoog` en `--shots map` mogen erbij.
 

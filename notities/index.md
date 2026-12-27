@@ -194,7 +194,7 @@ uitleg (leeg betekent: de wegwijzer hiernaast is alles wat er is).
 | de achtergrond van The Dye Court: een vaste indeling per huis, met vensters en parallax | `VHA`, `vhAchter`, `vhaBeeld`, `vhaTint` | notities/verfhof.md |
 | links van The Dye Court: de straat van The Dye Yard als kopie, met verfkuipen, vaandel, waslijnen, kooien en de savanne met de rots | `VERFHOF.straatStukken`, `vhStraatTeken`, `vhVlek`, `vhVeld` (`huis`, `uit`), `VHA.savanne`, `deurV` | notities/verfhof.md |
 | de kelder van The Dye Court achter het luik: verfstralen, druppels, fakkels, lichtbundel, Kivuli en Jeradi uit een knikkerzak | `VKELDER`, `vhkTeken`, `vhkBak`, `vhkGrond`, `vhkZet`, `vhkBegin`, `vhkE`, `vhkPraat` | notities/verfhof.md |
-| groot Kofara (Stad 26, proef): het deel links van klein Kofara, met de rotsversperring die dicht of open is en de knop Map; het rotshol en de grot | `STAD_26`, `RGRENS`, `rotsgrens`, `rgX`, `rgZet`, `rotshol`, `grotmond` | notities/verfhof.md |
+| groot Kofara (Stad 26, proef): het deel links van klein Kofara, met de rotsversperring die dicht of open is en de knop Map; het rotshol en de grot | `STAD_26`, `RGRENS`, `rotsgrens`, `rgX`, `rgZet`, `rotshol`, `grotmond`, `TEL_LICHT`, `telLichtNu` | notities/verfhof.md |
 | The Dye Court aan The Dye Yard (Co-op): de hof als de Water Court van die map, met zijn verkopers | `verfhof.wand`, `vhAnker`, `vhOpenZet`, `dcKaart`, `DC`, `wcP`, `wcT`, `kivKelderStart`, `vhNetStand` | notities/verfhof.md |
 | de dierkooien van The Dye Yard die zich weer vullen: de dieren van rechts, `rkooi`, `rvul` | `dyeSpawn`, `dyeKooiRij`, `dyeKooiVolgend`, `DKOOI.vul`, `dkVulStap` | notities/verfhof.md |
 | The Dye Court, het normbeeld en het ontwerp | beelden in `design/stad/verfhof/` | notities/dye-court.md |
