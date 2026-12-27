@@ -68,39 +68,46 @@ Alle drie de ontwerpen blijven bewaard; **we beginnen met A**.
 - De schacht van de speer is in code opgerekt (kaal stuk hout); Grok tekent hem te kort. Bij B is het speerblad korter dan het zwaard.
 - Maat in de tool: het zwaard is 148 px lang op een N'ondo in een beeld van 640 breed (zijn oude mes was 90). De greep ligt in zijn vuist op
   0,80 (A), 0,835 (B) en 0,825 (C) van de lengte, gemeten vanaf de punt.
-- De speer is **Golden Opportunity** (Tom, 27-12-2026; zie `notities/speer.md`): hij werkt al in Co-op en Test 114, en wordt de drop van
-  N'ondo (gebouwd, zie onderaan); hij is niet te koop.
+- De speer is **Golden Opportunity** (Tom, 27-12-2026; zie `notities/speer.md`): hij werkt al in Co-op en Test 114, en Duka maakt hem van
+  het zwaard dat N'ondo laat vallen (hieronder); hij is niet te koop.
 
-### Van Brother's Blade naar Golden Opportunity, bij Duka (nog te bouwen)
+### Van Brother's Blade naar Golden Opportunity, bij Duka (`DZWAARD`, gebouwd 27-12-2026)
 
-Tom, 27-12-2026. Het zwaard heet **Brother's Blade**. N'ondo laat het **heel** vallen, en Duka breekt het en maakt er de speer van: dezelfde
-soort scene als Veteran's Axe naar Kovu (`DKOVU`, `notities/stad.md`). Duka doet dit voorlopig, tot er een smid is.
+Het zwaard heet **Brother's Blade**. N'ondo laat het **heel** vallen, en Duka breekt het en maakt er de speer van. Duka doet dit
+voorlopig, tot er een smid is. Het is de reeks van Kovu (`DKOVU`, `notities/stad.md`: dezelfde clips, dezelfde rij, overslaan, wachten en
+netwerk) met andere wapens.
 
-- **Wat Duka zegt, klaar om te gebruiken en nog nergens aan gekoppeld:** `sounds/duka/brothersblade.mp3` (8,6 s, even hard als zijn andere
-  regels), "Ah, Brother's Blade... de real smith is not here yet. So for now... Duka will break it for you." Zinnen voor de ondertitels, op de
-  pauzes gemeten: 0,0 "Ah, Brother's Blade...", 2,6 "De real smith is not here yet.", 5,2 "So for now...", 6,6 "Duka will break it for you."
-  Het breken hoort dus na 8,6 s.
-- Het origineel `sounds/duka/bron/brothersblade_bron.mp3` begint met een nieuwe versie van zijn groet ("Ahh... come to see Duka, eh?").
-- **Let op:** dit is een nieuw ontworpen stem. De oude stem "Duka" is van voor de betaling en staat niet meer in het account, dus hij klinkt
-  anders dan zijn regels die nu in het spel zitten. Tom koos versie 1 "om eventueel te gebruiken"; hij staat in ElevenLabs als "Duka".
-- Nog te maken: de beelden van het zwaard dat breekt en van het blad op de schacht.
+- **Welke reeks het is** volgt uit het wapen van wie hem krijgt: `dukaKovuZ(p)` (een speerspeler: het zwaard), `dukaKovuNuZ()` voor de
+  lopende, `dukaKovuDing()` voor wat ik kan geven. Er gaat dus niets extra over de lijn.
+- **Onderweg:** in de kist en bij het rollen heet het nog `speer` (`x.s`, `w.speer`, `BUIT.speer`), in de tas is het `zwaard`
+  (`buitZwaardGeef`, `buit_zwaard`, `INV_DING.zwaard`). Op de grond is `{ speer }` het zwaard en `{ gouden }` de speer zelf. Wie het zwaard
+  of de speer heeft, telt als "heeft er al een" (`lrolHeb('speer')`).
+- **Bij de toonbank:** E, dan Shop of "Give Duka Brother's Blade". Zijn al je speerplekken al van een speciale speer, dan neemt hij het niet
+  aan (`dukaKovuGeef`). Aan het eind geeft `buitSpeerGeef` de speer.
+- **De reeks:** clip 1 en 2 met het zwaard, geen vertelclip, dan clip 3. Zijn regel (`DKOVU.stem.blad`, `sounds/duka/brothersblade.mp3`, 8,6 s)
+  begint `DZWAARD.zeg` s in clip 2 en is net uit als het breekt.
+- **Het breken is in code** (`dukaZwaardBlad`): twee klappen op de pieken van `sounds/kovu/breek.mp3`, de greep rolt weg, de schacht schuift
+  tegen het blad en het goud loopt vol. In zijn hand en in de vlucht tekent `dukaGoudenTeken` de speer met het blad vol goud. Het licht, het spoor en
+  de vonkjes zijn goud in plaats van groen.
+- **Art:** `design/speer/gouden/zwaard.png` en `zwaard_icoon.png`, uit `bron/zwaard.png` met `tools/gouden_speer.py`.
+- **De stem** is nieuw ontworpen. De oude stem "Duka" is van voor de betaling en staat niet meer in het account, dus deze regel klinkt anders
+  dan zijn andere. Het origineel `sounds/duka/bron/brothersblade_bron.mp3` begint met een nieuwe versie van zijn groet.
+- **Nakijken:** sandboxknop **Duka: Golden Opportunity**, `node tools/duka_zwaard_test.js [map]` en `node tools/mptest.js --zwaardduka --spelers 2`.
 
 ## N'ondo in Co-op en Survival (gebouwd, 27-12-2026)
 
 Het voorbeeld is steeds Reinier (`notities/multiplayer.md`, "Reinier in Survival"). Hij komt in Survival solo en Co-op op Kofara, the Broken
 Tower, Ishmul en The Raid; **niet** in The Heist (de konvooien zijn vooraf gemeten) en The Arena (vaste levels), en niet in de episodes.
 
-- **De lobby:** `MP_SOORTEN` met `uit: true`, dus standaard uit zoals Reinier (keuze van Claude). Staat hij aan, dan is er het vinkje "Golden
-  Opportunity drops for sure (once per game)" (`speerZeker`, `buitSpeerKans`, `C.speerGegeven`). Beide elites staan in `MPC_ELITES`.
+- **De lobby:** `MP_SOORTEN` met `uit: true`, dus standaard uit zoals Reinier (keuze van Claude). Staat hij aan, dan is er het vinkje "Brother's
+  Blade drops for sure (once per game)" (`speerZeker`, `buitSpeerKans`, `C.speerGegeven`). Beide elites staan in `MPC_ELITES`.
 - **De trekking** (`mpcElites`, `mpcReiKnikker(k)`): precies de waarde van Reinier (Tom): in ronde 6 altijd, daarna 2 op 6 uit zijn eigen zak,
   hij neemt 5 gewone spawns in, 150 punten en 15 goud (`MPC.nando`). Staan ze allebei aan, dan komt er hooguit een elite per ronde en
   leven er nooit twee: wie moest wachten komt de volgende ronde (`C.eliteWacht`). Dat is een keuze van Claude; `MPC.elitesSamen` op `true` laat ze samen.
 - **De kist** (`buitRol('nando')`, `k.loot.nando`): N'ondo's Chest, met dezelfde inhoud als die van Reinier maar zonder bijl en briefje, en soms
-  Golden Opportunity (`BUIT.speer`, 2 op 10, alleen als iemand met de speer meespeelt die hem nog niet heeft). Het team rolt erom (LROL, `w.speer`).
-  Zijn al je speerplekken al van een speciale speer, dan ligt hij aan je voeten (`buitSpeerGeef`). Kan niemand hem (meer) dragen, dan houdt
-  hij de winkel niet tegen (`buitLeeg`). Een gast meldt met `tasHeb` (`go`) of hij hem heeft. In Test 2 valt er niets.
-- **Voorlopig valt de speer zelf.** Het heel gelaten zwaard en de scene bij Duka (hierboven) zijn er nog niet; is die er, dan wordt `x.s === 'speer'` het
-  zwaard en geeft Duka de speer. De speer is niet meer te koop (Tom, 27-12-2026).
+  Brother's Blade (`BUIT.speer`, 2 op 10, alleen als iemand met de speer meespeelt die het zwaard of Golden Opportunity nog niet heeft). Het team rolt erom (LROL, `w.speer`).
+  Kan niemand het (meer) dragen, dan houdt het de winkel niet tegen (`buitLeeg`). Een gast meldt met `tasHeb` (`go`) of hij hem heeft. In Test 2 valt er niets.
+- **Het zwaard gaat naar Duka** (hierboven), die er Golden Opportunity van maakt. De speer is niet te koop (Tom, 27-12-2026).
 
 ### Hoe het over de lijn gaat
 
