@@ -216,6 +216,7 @@ if (args.includes('--doodzicht') && !args.includes('--kaart')) args.push('--kaar
 if (args.includes('--karavaan') && !args.includes('--kaart')) args.push('--kaart', 'karavaan');   // The Caravan (KV)
 if (args.includes('--heist') && !args.includes('--kaart')) args.push('--kaart', 'heist');   // The Heist (HEIST)
 if (args.includes('--kvronde') && !args.includes('--kaart')) args.push('--kaart', 'ishmul');   // karavaanrondes op Ishmul (KV_RONDE)
+if (args.includes('--arenakaart') && !args.includes('--kaart')) args.push('--kaart', 'arena');   // The Arena: elke ronde een arenalevel (ARN_LV)
 if (args.includes('--arena') && !args.includes('--kaart')) args.push('--kaart', 'ishmul');   // de arena ook (ARN_COOP)
 const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const duur = Number(opt('--duur', 90)), shots = opt('--shots', null), stil = args.includes('--stil');
@@ -2095,6 +2096,49 @@ async function lagenProef(R){
   meld(af.los && af.los[0] <= af.g[0], 'en niet door de bres (' + JSON.stringify(af) + ')');
   await H.page.evaluate(() => { for (const q of MPC_LIJSTEN) mpcZet(q, []); });
   await wacht(500);
+}
+// The Arena (ARN_LV): dezelfde bres, ronde en naam bij iedereen, elke soort op zijn plek bij de gast, de zijpoorten, en na winkelNa rondes de
+// Water Court en terug met doorgetelde rondes. Het spel van een speler staat in tools/arenalevel_test.js
+async function arenaKaartProef(R){
+  const H = R[0], gasten = R.slice(1);
+  for (const r of R) await r.page.evaluate(() => { godMode = true; MPC.reviveNa = 999; pvp.regels.coop.winkelNa = 2; pvp.regels.coop.pauze = 5; });
+  for (const r of R) meld(await tot(r.page, () => arnAan() && pvp.coop.fase === 'arena' && pvp.coop.arena && pvp.coop.arena.fase === 'wacht', null, 8000), r.wie + ': begint in de arena');
+  const bres = await H.page.evaluate(() => arnBresNu);
+  for (const g of gasten) meld(await tot(g.page, b => arnBresNu === b, bres, 5000), g.wie + ': dezelfde bres als de host (' + bres + ')');
+  const klaar = async () => { for (const r of R) await r.page.evaluate(() => { world = amWx(level.arenaMeester.arena) + 0.9 * CHAR_H * nowScale(); ph = 0; onGround = true; jump = null; facing = -1; });
+    for (const r of R){ await tot(r.page, () => am && am.fase === 'idle', null, 12000); await r.page.evaluate(() => amKies(1)); } };
+  await klaar();
+  for (const r of R) meld(await tot(r.page, () => pvp.coop.ronde === 1 && pvp.coop.arena.fase === 'vecht' && /Round 1/.test(am.banner), null, 9000), r.wie + ': ronde 1 (' + await r.page.evaluate(() => am.bannerSub) + ')');
+  const naam = await H.page.evaluate(() => pvp.coop.arena.lv.naam);
+  for (const g of gasten) meld(await g.page.evaluate(n => am.bannerSub === n, naam), g.wie + ': dezelfde naam (' + naam + ')');
+  // een eigen rij met alles erin, zonder maximum
+  await H.page.evaluate(() => { const A = pvp.coop.arena; A.rij = []; A.klok = 99; });
+  meld(await tot(H.page, () => am.fase === 'weg' || am.fase === 'vecht', null, 45000), 'de toespraak is klaar');
+  await H.page.evaluate(() => { const A = pvp.coop.arena; for (const q of MPC_LIJSTEN) mpcZet(q, []); A.eenh = []; A.max = { samen: 40, onder: 40, boven: 40 };
+    A.rij = 'groen@R knock@G krb@H schb_m@BL zweep@BR hyena@P1 scorp@P2 zwart@P3 kooi@ZL reinier@ZR'.split(' ').map(q => q.split('@')); A.klok = 0; A.lv = { ...A.lv, t: 0.3 }; });
+  for (const r of R) await r.page.evaluate(() => { world = arnMaat(nowScale()).wx(3250); });
+  for (const g of gasten) meld(await tot(g.page, () => am.poortDoel.every(q => q === 1) && arnZR.u > 0.5, null, 15000), g.wie + ': de beestenpoorten en de rechter zijpoort gaan open');
+  meld(await tot(H.page, () => !pvp.coop.arena.rij.length && pvp.coop.arena.eenh.length === 10, null, 25000), 'host: alle tien zijn er');
+  await wacht(1200);
+  const stand = r => r.page.evaluate(() => { const top = arnPlats(nowScale())[0].topH, l = L => L.filter(o => mpcLeeft(o) && Math.abs((o.base || 0) - top) < 4).length;
+    return { slang: l(snakes), krb: l(kruisbogen), schb: l(schildmannen), zweep: l(zweepmannen), hyena: hyenas.length, scorp: scorps.length, kooi: kooimannen.length, reinier: reinieren.length }; });
+  const h = JSON.stringify(await stand(H));
+  meld(h === '{"slang":2,"krb":1,"schb":1,"zweep":1,"hyena":1,"scorp":1,"kooi":1,"reinier":1}', 'host: vijf boven en vijf beneden ' + h);
+  for (const g of gasten){ const s = JSON.stringify(await stand(g)); meld(s === h, g.wie + ': ziet hetzelfde ' + s); }
+  if (shots) for (const r of R) await r.page.screenshot({ path: path.join(shots, 'arenakaart_' + r.wie + '.png') });
+  // de rondes en de winkel
+  const weg = () => H.page.evaluate(() => { const A = pvp.coop.arena; A.rij = []; A.eenh = []; for (const q of MPC_LIJSTEN) mpcZet(q, []); });
+  await weg();
+  for (const r of R) meld(await tot(r.page, () => pvp.coop.arena.fase === 'gewonnen', null, 6000), r.wie + ': ronde 1 gewonnen');
+  for (const r of R) meld(await tot(r.page, () => pvp.coop.ronde === 2 && pvp.coop.arena.r === 2, null, 15000), r.wie + ': ronde 2');
+  await wacht(300); await weg();
+  for (const r of R) meld(await tot(r.page, () => pvp.coop.wc && pvp.coop.wc.fase === 'open' && pvp.coop.wc.arena && !stadTrapFade, null, 20000), r.wie + ': de Water Court, de arena is weer aan de beurt');
+  for (const r of R){ await r.page.evaluate(() => { world = WC.poortX - 60; ph = terrainH(world); onGround = true; jump = null; facing = 1; }); await wacht(250); await r.page.evaluate(() => { eDruk(); eDruk(); }); await wacht(300); }
+  for (const r of R) meld(await tot(r.page, () => !stadTrapFade && arnAan() && !pvp.coop.wc && pvp.coop.arena && pvp.coop.arena.fase === 'wacht', null, 12000), r.wie + ': terug in de arena');
+  const b2 = await H.page.evaluate(() => arnBresNu); for (const g of gasten) meld(await tot(g.page, b => arnBresNu === b, b2, 4000), g.wie + ': de bres van dit bezoek (' + b2 + ')');
+  await wacht(1200); await klaar();
+  for (const r of R) meld(await tot(r.page, () => pvp.coop.ronde === 3 && pvp.coop.arena.r === 1, null, 9000), r.wie + ': ronde 3 telt door');
+  meld(await tot(H.page, () => pvp.coop.arena.lijst.length > 0, null, 15000), 'er komen weer vijanden');
 }
 async function arenaProef(R){
   const H = R[0], G = R[1];
@@ -4476,6 +4520,7 @@ async function elk(H, G){
   if (args.includes('--dc')){ await dcProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--wc')){ await wcProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--kvronde')){ await kvRondeProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
+  if (args.includes('--arenakaart')){ await arenaKaartProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--heist')){ await heistProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--doodzicht')){ await doodZichtProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--karavaan')){ await karavaanProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }

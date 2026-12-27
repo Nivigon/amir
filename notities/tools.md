@@ -514,3 +514,10 @@ De proef van 26-12-2026 (alle vijandsoorten aan, twee rondes): 450 MB werd 320 M
 
 Meet de levels van de arena van Ishmul en legt ze naast de rondes van Survival (`notities/arena-levels.md`). Zonder opdracht toont hij de lijst. De levels staan in
 `tools/arena_levels.js`, de uitkomst in `arena_levels.json` en `arena_formule.json`; die twee schrijf je niet met de hand.
+
+`node tools/arena_spel.js` zet de levels en de formule in index.html (tussen `arena-levels begin` en `eind`); `--kijk` meldt alleen of ze nog gelijk zijn. Draai hem na
+`--maak`.
+
+`node tools/arenalevel_test.js [uitmap] [--deel kies|start|plek|klim|boog|winkel|eerst]` speelt de kaart The Arena met een speler: de kracht per ronde tegen die van de
+simulatie, elke eenheid op zijn plek, de chaser over de richels en de bres, de schutter bij de bres, en de winkel. `node tools/mptest.js --arenakaart --spelers 2 --cb`
+doet hetzelfde met een gast erbij.

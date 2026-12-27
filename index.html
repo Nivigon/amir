@@ -4937,7 +4937,7 @@ function laadPoort(){
   document.getElementById('laad').classList.toggle('coop2', coopN === 2);
   document.getElementById('laad').classList.toggle('coop3', coopN >= 3);
   // Ishmul: een eigen beeld voor elk aantal spelers (Mkuki op de brug); gaat boven de co-op beelden
-  const ishmul = !!(level && typeof MP_ISHMUL_LEVEL !== 'undefined' && (level.name === MP_ISHMUL_LEVEL.name || level.name === MP_KARAVAAN_LEVEL.name || level.name === MP_HEIST_LEVEL.name || WIJK_LEVELS.some(l => l.name === level.name)));
+  const ishmul = !!(level && typeof MP_ISHMUL_LEVEL !== 'undefined' && (level.name === MP_ISHMUL_LEVEL.name || level.name === MP_KARAVAAN_LEVEL.name || level.name === MP_HEIST_LEVEL.name || level.name === MP_ARENA_LEVEL.name || WIJK_LEVELS.some(l => l.name === level.name)));
   document.getElementById('laad').classList.toggle('ishmul', ishmul);
   // The Raid: een eigen beeld voor elk aantal spelers (Mkuki op de dorpsmuur); gaat boven de co-op beelden
   const raid = !!(level && typeof MP_RAID_LEVEL !== 'undefined' && level.name === MP_RAID_LEVEL.name);
@@ -48063,6 +48063,7 @@ function stadVloerBij(x, h){
   if (!stadAan()) return -Infinity;
   let v = -Infinity;
   for (const p of stadVloeren()) if ((!stadAlleenDak || p.oud != null) && x > p.left && x < p.right && h >= p.topH - STAD.vijandMarge && p.topH > v) v = p.topH;
+  if (!stadAlleenDak) v = Math.max(v, arnVloerVast(x, h));   // de looprand van de arena met levels (ARN_LV)
   return v;
 }
 // een spawn met dak: de galerij of het dak het dichtst bij x, en een plek ruim binnen zijn rand (de daken en
@@ -57355,6 +57356,7 @@ function shaniVol(){ return Math.max(HPPOTION_HP_MAX, levensStart()); }   // zoa
 // een Co-op episode, geen levende vijand in de buurt van Amir (zoals camInGevecht) en geen arena
 function shaniTussenRonde(){
   const f = pvp && pvp.coop ? pvp.coop.fase : null;
+  if (f === 'arena') return !!pvp.coop.arena && pvp.coop.arena.fase !== 'vecht';
   if (f && f !== 'ep') return SHANI_WAAR.rust.includes(f);
   if (arena) return false;
   const r = W / 2 / viewZoom() + CHAR_H * nowScale() * 2;
@@ -57692,7 +57694,7 @@ function jerLaad(){
 }
 function jerLaadLevel(){                             // bij het laden van een map van Co-op Survival waar hij kan komen
   if (wijkAan() && jerKaart()){ jerLaad(); return; }
-  if (typeof pvp === 'undefined' || !pvp || !pvp.coop || pvp.coop.ep || pvp.dw || !pvp.regels || jerUit() || !['ishmul', 'heist', 'raid', 'dye'].includes(pvp.regels.kaart)) return;
+  if (typeof pvp === 'undefined' || !pvp || !pvp.coop || pvp.coop.ep || pvp.dw || !pvp.regels || jerUit() || !['ishmul', 'heist', 'arena', 'raid', 'dye'].includes(pvp.regels.kaart)) return;
   jerLaad(); if (pvp.regels.kaart === 'dye') jasLaad('vrede');
 }
 const jerMs = (s, i) => { const S = JER.sets[s]; return i === 0 && S.ms0 ? S.ms0 : Array.isArray(S.ms) ? S.ms[i] : S.ms; };
@@ -63786,6 +63788,7 @@ function arnLift(kant){
   if (kant !== 'r') return amZij();                 // de linker: dicht, behalve als de arenameester erdoor gaat (AM)
   const D = ARN.dicht;
   if (arnStrook()){                                 // Co-op: dicht tot het team erdoor komt, dan kruipt het achter hen dicht
+    if (arnZR.u > 0) return arnZR.u * D.van;         // een vijand uit een level komt erdoor (ARN_LV)
     if (!arnBinnenT) return 0;
     const t = (performance.now() - arnBinnenT) / 1000 - D.wacht;
     return t <= 0 ? D.van : D.van * Math.pow(1 - Math.min(1, t / D.duur), D.macht);
@@ -63824,7 +63827,9 @@ function arnKlem(){
 function arnVloerDun(x, h){
   if (!arnStrook() || !arnAan()) return -Infinity;
   for (const p of arnPlats(nowScale())) if (x > p.left && x < p.right && h >= p.topH - STAD.vijandMarge) return p.topH;
-  return -Infinity;
+  let v = -Infinity;                               // in de arena met levels ook de richels: daarover klimt hij omhoog (arnKlimDoel)
+  for (const p of arnTreden()) if (x > p.left && x < p.right && h >= p.topH - STAD.vijandMarge && p.topH > v) v = p.topH;
+  return v;
 }
 // een chaser op de looprand met zijn doel beneden: hij springt er aan de voorkant af waar hij staat (BAN_GJ), zoals als hij uit
 // het publiek komt, en niet via de bres (die is voor hem een ravijn, regel 7). Geeft de richting, of 0
@@ -63837,7 +63842,7 @@ function arnChaserAf(s, naarJe){
 function arnVijandKlem(){
   if (!(arnStrook() || amLesLv()) || !arnAan() || sandbox) return;   // ook in de les van de arenameester (AM_LES)
   const m = arnMaat(nowScale()), P = m.M.poorten, l = m.wx(P.l.binnen) + 60, r = m.wx(P.r.binnen) - 60;
-  for (const L of [snakes, scorps, hyenas, bandieten, schildmannen, fosforSlangen, zweepmannen, kooimannen, kruisbogen])
+  for (const L of [snakes, scorps, hyenas, bandieten, schildmannen, fosforSlangen, zweepmannen, kooimannen, kruisbogen, reinieren])
     for (const v of L) if (v && arnStrookIn(v.x)){ const x = Math.max(l, Math.min(r, v.x)); if (x !== v.x && L === snakes && !spuwer(v)) v.side = -v.side; v.x = x; }
   for (const g of fosforGroepen) if (g && g.c != null && arnStrookIn(g.c)) g.c = Math.max(l, Math.min(r, g.c));
 }
@@ -64159,6 +64164,7 @@ function amStap(dt){
   if (!am || am.lv !== level) amBouw();
   const A = CHAR_H * nowScale(), M = arnMeta, P = M.poorten, vPx = AM.v * M.amir;
   am.tijd += dt; am.faseT += dt;
+  if (arnLvAan()) arnZijStap(dt);
   if (running && !laadWacht) am.speelT += dt;
   if (am.xfT > 0) am.xfT = Math.max(0, am.xfT - dt);
   if (am.zegT > 0) am.zegT = Math.max(0, am.zegT - dt);
@@ -64218,9 +64224,10 @@ function amStap(dt){
     if (am.faseT >= 0.9 && !am.winGezegd){
       am.winGezegd = true; amJuich(); am.ronde++; amZeg('win'); am.banner = 'Round won!'; am.bannerT = 3.6; am.poortDoel = [0, 0, 0]; amHek();
       if (amCoop()){                                 // Co-op: de stand van de drie rondes (ARN_COOP)
-        const r = am.coopR || am.ronde, laatst = r >= ARN_COOP.rondes;
-        am.banner = laatst ? 'Arena conquered!' : 'Round won!';
-        am.bannerSub = laatst ? 'Back to the Water Court' : 'Round ' + r + ' of ' + ARN_COOP.rondes;
+        const r = am.coopR || am.ronde, laatst = r >= arnTot();
+        am.banner = laatst && !arnLvAan() ? 'Arena conquered!' : 'Round won!';
+        am.bannerSub = laatst ? 'Back to the Water Court' : 'Round ' + r + ' of ' + arnTot();
+        if (arnLvAan()) am.poortT = [null, null, null];
       }
     }
     if (am.faseT >= AM.terugNa && !amCoop()){           // Co-op: hij blijft op de tribune, de host kondigt de volgende ronde aan
@@ -64229,7 +64236,7 @@ function amStap(dt){
     }
   }
   // de hyena's komen uit het donker van hun poort (in Co-op ook de slangen, en de chasers uit het publiek)
-  for (const L of [hyenas, snakes, fosforSlangen, bandieten])
+  for (const L of arnLvAan() ? MPC_LIJSTEN.filter(q => !q.los).map(q => q.l()) : [hyenas, snakes, fosforSlangen, bandieten])
     for (const h of L) if (h.amIn != null && h.amIn < 1 && h.state !== 'dood' && h.state !== 'dying'){ h.amIn = Math.min(1, h.amIn + dt / (L === bandieten ? ARN_COOP.chaserIn : 0.7)); h.alpha = h.amIn; }
 }
 // het raam: de kamer, de meester (idle; bij een gewonnen ronde praat hij) en de schaduw van de latei
@@ -64265,6 +64272,7 @@ function amKlaar(nm){
 }
 // de beestenpoorten tijdens zijn wandeling: optakelen, en uit elke open poort een hyena
 function amPoortStap(dt){
+  if (arnLvAan()) return;                          // de levels openen een poort als er iemand uit komt (arnPoortKlaar)
   const coopNa = am.coopNa;                         // Co-op, ronde 2 en 3: elke poort op zijn eigen tijd na de banner (ARN_COOP.poortNa)
   const t = coopNa || am.fase === 'weg' ? am.faseT : 99;
   for (let i = 0; i < 3; i++){
@@ -66229,17 +66237,20 @@ const ARN_COOP = {
   terug: 6390,            // waar het team in de Water Court terugkomt: voor de arenapoort, links van zijn wacht (wereld-x)
   slangen: ['groen', 'zwart', 'knock', 'fosfor'],   // de slangen van ronde 2 en 3: een dubbele knikkerzak (regel 16), elke soort twee keer
   rondes: 3,
+  rekX: 1090,             // The Arena: het speerrek, zoveel wereld-px rechts van het midden van de plaat (naast de rechter beestenpoort)
+  overHoog: 150,          // zo hoog springt een chaser over de bres (ARN_LV)
   ritme: [[1, '1x Ishmul, 1x arena'], [2, '2x Ishmul, 1x arena'], [3, '3x Ishmul, 1x arena'], [4, '4x Ishmul, 1x arena']]
 };
 // speelt deze Co-op de arena (Survival op Ishmul, met de arena in het level)
 function amCoop(){ return !!(pvp && pvp.coop && !pvp.coop.ep && arnStrook()); }
 // staan de regels de arena toe (Co-op Survival of solo op Ishmul, met de arena aan): dan krijgt het level de strook (mpCoopStart)
-function arnCoopRegel(R){ return !!(R && R.modus === 'coop' && R.kaart === 'ishmul' && R.coop && R.coop.arena); }
+function arnCoopRegel(R){ return !!(R && R.modus === 'coop' && (R.kaart === 'arena' || R.kaart === 'ishmul' && R.coop && R.coop.arena)); }
 // de host, bij elk gewoon bezoek aan de Water Court: is het nu de beurt van de arena? Het ritme uit de lobby: na arenaRitme keer
 // terug naar Ishmul een keer de arena; met arenaEerst begint het met de arena. Het bezoek na de arena telt niet mee
 function arnCoopKomt(){
   const C = pvp.coop, R = pvp.regels.coop;
   if (!amCoop() || !wcKaart()) return false;
+  if (mpcKaart().arena) return true;                 // The Arena: na de winkel altijd weer de arena in
   C.wcBezoek = (C.wcBezoek || 0) + 1;
   const n = C.wcBezoek, r = Math.max(1, R.arenaRitme || 2);
   return R.arenaEerst ? (n - 1) % (r + 1) === 0 : n % (r + 1) === 0;
@@ -66260,7 +66271,7 @@ function arnGa(bres){
   w.fase = 'arena';
   arnPoortZeg = { soort: 'wacht', tot: performance.now() + 4000 };
   mpcWinkelUit(true);                                // Kivuli weg, het rek vol; de Water Court gaat pas dicht bij de wissel
-  C.arena = arnStaatNieuw();
+  C.arena = arnStaatNieuw(); C.arnBezoek = (C.arnBezoek || 0) + 1;
   if (pvp.host) C.fase = 'arena';
   const p = arnWcPoort(), m = arnMaat(nowScale()), A = CHAR_H * nowScale();
   const x = m.wx(m.M.poorten.r.deur) - (ARN.dicht.uit + 0.3 + pvpStartSlot() * ARN_COOP.rij) * A;
@@ -66277,6 +66288,7 @@ function arnBinnen(){
   amReset(); am = null;
   arnBinnenT = performance.now() + ARN_COOP.fade.in * 500;
   invuln = Math.max(invuln, 2);
+  arnRekVol();
   pvpBanner('Talk to the Arena Master (E)', 5);
 }
 // E bij Mfalme Mchanga als hij de uitdaging gaf: Ready, of weer niet. De host telt (arnKlaarZet), iedereen ziet de stand (arnK)
@@ -66311,6 +66323,7 @@ function arnHostStap(dt){
     if (!stadTrapFade && arnAan() && pvp.spelers.every(p => A.klaar[p]) && !arnWapWacht(A, dt)) arnRondeZend(1);
     return;
   }
+  if (A.fase === 'vecht' && arnLvAan()){ arnLvStap(dt); return; }   // de levels (ARN_LV)
   if (A.fase === 'vecht'){
     if (A.r === 3 && A.poortenUit >= 3 && A.chasers < ARN_COOP.chasers.length){   // ronde 3: de chasers van de looprand
       A.chT += dt;
@@ -66324,8 +66337,12 @@ function arnHostStap(dt){
     return;
   }
   if (A.fase === 'gewonnen'){
-    if (A.r < ARN_COOP.rondes && A.t >= ARN_COOP.pauze){ if (!arnWapWacht(A, dt)) arnRondeZend(A.r + 1); }
-    else if (A.r >= ARN_COOP.rondes && A.t >= ARN_COOP.uitNa){
+    const lv = arnLvAan(), pauze = lv ? Math.max(ARN_COOP.pauze, pvp.regels.coop.pauze) : ARN_COOP.pauze;   // met levels: de pauze uit de lobby
+    if (lv && A.r < arnTot() && !A.gezegd && A.t >= 3.8){ A.gezegd = true; mpcBanner('Round ' + (C.ronde + 1) + ' in ' + Math.max(1, Math.round(pauze - A.t)) + ' s', 2); }
+    if (A.r < arnTot() && A.t >= pauze){ if (!arnWapWacht(A, dt)) arnRondeZend(A.r + 1); }
+    else if (A.r >= arnTot() && A.t >= ARN_COOP.uitNa){
+      if (lv && buitNietLeeg()){ if (!C.kistWacht){ C.kistWacht = true; mpcBanner("Empty the veteran's chest first", 2.5); } return; }   // eerst de baaskist leeg (BUIT)
+      C.kistWacht = false;
       const g = mpcWinkelGeheimKans(), kv = kivBesluit();
       pvp.coop.kt = kvoorTrek(); pvpZend({ t: 'arnUit', g, kv, kt: pvp.coop.kt ? 1 : 0 }); arnUit(g, kv);   // kt: de kelder (KVOOR)
     }
@@ -66335,12 +66352,13 @@ function arnHostStap(dt){
 function arnLeeft(o){ return mpcLeeft(o) && [hyenas, snakes, fosforSlangen, bandieten].some(L => L.includes(o)); }
 function arnRondeZend(r){
   const A = pvp.coop.arena;
+  if (arnLvAan()){ arnLvBegin(r); return; }
   A.plan = arnPlan(r); A.poortenUit = 0; A.chasers = 0; A.chT = 0; A.lijst = [];
   pvpZend({ t: 'arnR', r }); arnRonde(r);
 }
 // een ronde begint, bij iedereen: de eerste met de lach, de toespraak en zijn wandeling naar de linker zijpoort (de poorten
 // gaan onderweg open, AM), de volgende vanaf de tribune: de banner, het publiek juicht, en de poorten op hun tijd (coopNa)
-function arnRonde(r){
+function arnRonde(r, naam){                          // naam: het level (ARN_LV); de ronde van het potje staat dan al in C.ronde
   const C = pvp.coop; if (!C) return;
   const A = C.arena || (C.arena = arnStaatNieuw());
   A.r = r; A.fase = 'vecht'; A.t = 0;
@@ -66348,9 +66366,15 @@ function arnRonde(r){
   if (!level || !level.arenaMeester) return;
   if (!am || am.lv !== level) amBouw();
   am.coopR = r; am.coopNa = null; am.poortT = [null, null, null]; am.verloren = false; am.winGezegd = false; am.bannerSub = null;
+  const lv = arnLvAan();
+  if (lv){ am.banner = 'Round ' + C.ronde; am.bannerSub = naam || ''; am.bannerT = 3.6; am.poortDoel = [0, 0, 0]; }
+  if (lv && r === 1 && C.arnBezoek > 1){            // een volgend bezoek: zonder de toespraak, hij loopt meteen naar zijn poort
+    amFase('weg'); am.flip = true; amAnim('loopIn', 'loop'); amZeg('succes'); am.zijDoel = AM.zij.open; amHek(); am.zeg = ''; amJuich(); return;
+  }
   if (r === 1){ amNaarAmir(); amFase('lach'); amAnim('lach'); am.lachTot = amZeg('lach', 'none') - 0.3; am.zeg = ''; return; }
   am.alpha = 0; am.px = arnMeta.poorten.l.deur - 90;   // hij staat op de tribune
   am.coopNa = ARN_COOP.poortNa.slice(); amFase('vecht');
+  if (lv){ amJuich(); return; }
   am.banner = 'Round ' + r; am.bannerSub = r >= ARN_COOP.rondes ? 'The last round!' : 'Round ' + r + ' of ' + ARN_COOP.rondes; am.bannerT = 3.6;
   amJuich();
 }
@@ -66417,7 +66441,8 @@ function arnTerug(g, kv){
   const C = pvp.coop; if (!C) return;
   C.arena = null; amReset(); am = null; arnBinnenT = 0; arnBresNu = 0; amPubStap(false);
   if (dead){ dead = false; lives = 1; hurt = 0; deadEl.classList.remove('on'); drawLives(); hudToon(); }
-  C.wcArena = false; C.winkelGeheim = !!g; C.winkelKiv = kv || null;
+  C.wcArena = !!mpcKaart().arena; C.winkelGeheim = !!g;
+  C.winkelKiv = kv || null;                          // The Arena (wcArena): na de winkel weer Ready bij de arenapoort
   mpcWinkelIn(g, kv);
   if (C.wc) C.wc.in = true;                          // het team staat al in de Water Court
 }
@@ -66459,10 +66484,283 @@ function arnOntvang(m){
   if (m.t === 'arnGa'){ if (!pvp.host) arnGa(m.bres); return true; }
   if (m.t === 'arnKlaar'){ if (pvp.host) arnKlaarZet(m.p, m.aan); return true; }
   if (m.t === 'arnK'){ if (!pvp.host && C.arena){ C.arena.klaar = {}; for (const k in m.k) C.arena.klaar[k] = !!m.k[k]; } return true; }
-  if (m.t === 'arnR'){ if (!pvp.host) arnRonde(m.r); return true; }
+  if (m.t === 'arnR'){ if (!pvp.host){ if (m.n) C.ronde = m.n; arnRonde(m.r, m.nm); } return true; }
+  if (m.t === 'arnP'){ if (!pvp.host) arnPoortOpen(m.p); return true; }
   if (m.t === 'arnW'){ if (!pvp.host) arnWin(m.r); return true; }
   if (m.t === 'arnUit'){ if (!pvp.host){ pvp.coop.kt = !!m.kt; arnUit(m.g, m.kv); } return true; }
   return false;
+}
+
+// ---- de levels van de arena (ARN_LV, Tom, 27-12-2026, notities/arena-levels.md) ----
+// Een ronde in de arena is een level uit een lijst van 30, zo zwaar als de ronde van Survival op Ishmul die er met deze lobby aan de beurt
+// zou zijn (arnRondeKracht): uit de drie dichtstbijzijnde die dit potje nog niet geweest zijn een, met vijanden erbij of eraf tot het past
+// (arnLvKies). C.ronde telt gewoon door. Nu alleen op de kaart The Arena (MPC_KAARTEN.arena), waar elke ronde in de arena is; straks ook
+// tijdens een bezoek vanuit Ishmul, met dezelfde code (arnLvAan en arnTot zijn dan de enige schakelaars).
+// Plekken: P1 P2 P3 de beestenpoorten, ZL ZR de zijpoorten (beneden); BL BR de zijkanten, H het huisje, R het kapotte roostertje, G het open gat (boven).
+// De looprand is hier voor iedereen een vloer (arnVloerVast) en de bres een ravijn: wie boven is blijft boven. Alleen de chaser wisselt:
+// omhoog over de richels (arnKlimDoel), over de bres (arnBresOver) en van de looprand af (arnChaserAf). De schutter boven loopt naar de rand
+// van de bres en schiet daar schuin omlaag (arnKrbRand)
+function arnLeden(t){ return t.split(' ').map(q => q.split('@')); }
+// arena-levels begin (gemaakt met tools/arena_spel.js uit tools/arena_levels.js: daar aanpassen, niet hier)
+const ARN_LV = {
+  formule: {"gewicht":{"hyena":2.1,"groen":0.87,"zwart":5.67,"knock":0.59,"bandiet":4.96,"elite":8.08,"chaser":5.08,"schb_m":6.9,"schb_g":3.16,"krb":5.46,"zweep":4.23,"kooi":2.85,"fosfor":0.5,"krb_h":9.86,"scorp":1.56,"reinier":15.2,"kooi_d":3.99},"a":[-1.977,-2.329,-2.639,-2.928],"b":[0.73,0.662,0.652,0.662],"teg":0.027,"tus":-0.29},
+  max: {"1":{"samen":6,"onder":4,"boven":3},"2":{"samen":8,"onder":5,"boven":4},"3":{"samen":10,"onder":6,"boven":5},"4":{"samen":12,"onder":7,"boven":6}}, soortMax: {"krb":2,"kooi":1,"reinier":1},
+  // [id, naam, s tussen twee vijanden, de kern, wat er om de beurt bij komt, zoveel daarvan voor de kracht erachter, die kracht met 1 tot 4 spelers]
+  levels: [
+    ["1a", "Open Gate", 1.6, "hyena@P2", "groen@P1 hyena@P3 scorp@P1", 2, [0.354,0.228,0.179,0.149]],
+    ["1b", "Broken Grate", 1.6, "groen@R scorp@P2", "groen@G hyena@P2 zwart@R", 2, [0.428,0.25,0.184,0.142]],
+    ["1c", "Man in the Window", 1.6, "bandiet@H", "groen@R hyena@P2 scorp@P3", 2, [0.552,0.295,0.204,0.153]],
+    ["2a", "Three Gates", 1.2, "hyena@P1 hyena@P2 hyena@P3", "scorp@P2 hyena@P1 zwart@P3", 1, [0.5,0.342,0.257,0.21]],
+    ["2b", "Runner", 1.5, "chaser@BR", "scorp@G hyena@P1 hyena@P3", 2, [0.612,0.34,0.239,0.193]],
+    ["2c", "Eye of the Breach", 1.5, "krb@H hyena@P1", "hyena@P3 scorp@R hyena@P2", 2, [0.608,0.327,0.249,0.193]],
+    ["3a", "Snake Basket", 1.2, "zwart@R knock@G fosfor@P2 zwart@P1", "hyena@P3 zwart@G scorp@R fosfor@P1", 2, [0.649,0.393,0.293,0.231]],
+    ["3b", "Two Doors", 1.5, "bandiet@BL bandiet@BR", "hyena@P2 scorp@R groen@G", 4, [0.821,0.494,0.336,0.25]],
+    ["3c", "Shield Walk", 1.5, "schb_g@H chaser@BL", "hyena@P1 scorp@G hyena@P3", 2, [0.945,0.494,0.319,0.259]],
+    ["4a", "Stampede", 0.8, "hyena@P1 hyena@P2 hyena@P3 zweep@H", "hyena@P2 scorp@P1 hyena@P3 zwart@R", 4, [0.9,0.552,0.403,0.363]],
+    ["4b", "Chase", 1.5, "chaser@BL chaser@BR", "hyena@P2 zwart@R scorp@G", 6, [1.272,0.624,0.425,0.327]],
+    ["4c", "Whip and Bow", 1.5, "zweep@H krb@BR bandiet@BL", "hyena@P1 scorp@P3 hyena@P2", 4, [1.306,0.675,0.484,0.369]],
+    ["5a", "The Cage", 1.5, "kooi@ZL hyena@P2 hyena@P3 chaser@BR", "hyena@P1 bandiet@H zwart@G", 4, [1.168,0.698,0.497,0.428]],
+    ["5b", "Horn Call", 1.5, "krb_h@H schb_g@BR hyena@P1", "hyena@P3 scorp@R bandiet@BL", 4, [1.349,0.811,0.595,0.448]],
+    ["5c", "Elite Post", 1.4, "elite@H hyena@P1 hyena@P3", "scorp@P2 bandiet@BR zwart@R hyena@P2", 5, [1.662,0.93,0.612,0.459]],
+    ["6a", "Pincer", 1.4, "bandiet@BL schb_g@BL bandiet@BR schb_g@BR", "hyena@P2 chaser@H scorp@G", 8, [2.144,1.116,0.774,0.593]],
+    ["6b", "Venom Rain", 1.1, "zwart@R zwart@G zwart@P1 zwart@P3 chaser@H chaser@BR", "fosfor@P2 zwart@R hyena@P1 chaser@BL", 6, [1.845,1.116,0.795,0.612]],
+    ["6c", "Crossfire", 1.4, "krb@BL krb@H zweep@BR", "hyena@P1 chaser@BR hyena@P3 schb_g@H", 9, [2.625,1.239,0.816,0.68]],
+    ["7a", "Hunting Party", 1, "chaser@BL chaser@BR chaser@H hyena@P1 hyena@P2 hyena@P3", "elite@H chaser@BR hyena@P2 chaser@BL", 5, [2.38,1.207,0.816,0.658]],
+    ["7b", "Iron Loge", 1.3, "schb_m@H schb_m@BR kooi@ZR hyena@P1", "zweep@H elite@BL hyena@P2 schb_m@BR", 13, [2.991,1.517,1.032,0.832]],
+    ["7c", "Guard Change", 1.6, "elite@BL elite@BR elite@H", "chaser@BR elite@H hyena@P2 bandiet@BL", 12, [2.952,1.598,1.146,0.838]],
+    ["8a", "Both Floors", 1.1, "elite@H hyena@P1 schb_m@BR hyena@P3 chaser@BL kooi@ZL", "chaser@H elite@BR hyena@P2 schb_m@BL", 8, [3.32,1.74,1.227,0.93]],
+    ["8b", "Archer Loge", 1.3, "schb_m@H krb_h@H krb@BL elite@BR", "elite@BR hyena@P1 krb_h@H schb_m@BR", 9, [4.039,1.931,1.407,1.059]],
+    ["8c", "No Floor Safe", 0.8, "chaser@BL chaser@BR hyena@P1 hyena@P3 elite@H zwart@R", "elite@BL chaser@H hyena@P2 elite@BR scorp@G", 23, [4.483,2.144,1.598,1.272]],
+    ["9a", "The Veteran", 1.3, "chaser@BR hyena@P1 reinier@ZL chaser@BL hyena@P3", "elite@H chaser@BR elite@BL hyena@P2", 22, [4.817,2.435,1.604,1.231]],
+    ["9b", "Steel Rain", 1.1, "schb_m@BL schb_m@BR krb_h@H elite@BR elite@BL", "elite@H krb_h@BR schb_m@H elite@BL", 17, [4.945,2.784,1.833,1.385]],
+    ["9c", "Beast King", 0.6, "hyena@P1 hyena@P2 hyena@P3 kooi@ZR zwart@R zwart@G chaser@H elite@BR", "elite@H hyena@P1 chaser@BR elite@BL hyena@P3 schb_m@H", 28, [5.059,3.07,2.304,1.78]],
+    ["10a", "War of Two Floors", 0.8, "elite@BL elite@BR schb_m@H kooi@ZL hyena@P1 hyena@P3 krb_h@H", "elite@H elite@BR schb_m@BL krb_h@H chaser@BL", 18, [6.943,3.256,2.144,1.604]],
+    ["10b", "Last Champion", 0.8, "elite@H chaser@BL chaser@BR schb_m@BR hyena@P1 hyena@P2 reinier@ZR", "elite@H elite@BR krb_h@H elite@BL chaser@BR", 32, [7.46,3.615,2.38,1.786]],
+    ["10c", "The Sand Wins", 0.5, "elite@BL elite@BR elite@H reinier@ZL chaser@BR chaser@BL krb_h@H kooi@ZR", "elite@BR elite@H krb_h@H elite@BL schb_m@BR", 28, [7.509,4.146,2.694,2.116]]
+  ].map(q => ({ id: q[0], naam: q[1], t: q[2], kern: arnLeden(q[3]), groei: arnLeden(q[4]), erbij: q[5], k: q[6] }))
+};
+// arena-levels eind
+const ARN_EENHEID = {                                // de eenheden van de lijst als soort van Co-op (mpcMaak); vorm: welke slang
+  groen: { k: 'slang', vorm: 'groen' }, zwart: { k: 'slang', vorm: 'zwart' }, knock: { k: 'slang', vorm: 'knock' }, fosfor: { k: 'slang', vorm: 'fosfor' },
+  scorp: { k: 'scorp' }, hyena: { k: 'hyena' }, bandiet: { k: 'bandiet' }, elite: { k: 'bandiet', hard: true }, chaser: { k: 'chaser' },
+  schb_g: { k: 'schildman' }, schb_m: { k: 'schildman', hard: true }, zweep: { k: 'zweepman' }, krb: { k: 'kruisboog' }, krb_h: { k: 'kruisboog', hard: true },
+  kooi: { k: 'kooiman' }, reinier: { k: 'reinier' }
+};
+// welke eenheden een soort uit de lobby geeft: [makkelijk, moeilijk] (voor de kracht van een ronde)
+const ARN_SOORT = { slang: [['groen'], ['zwart', 'knock', 'fosfor']], scorp: [['scorp']], hyena: [['hyena']], bandiet: [['bandiet'], ['elite']], chaser: [['chaser']],
+                    zweepman: [['zweep']], kruisboog: [['krb'], ['krb_h']], schildman: [['schb_g'], ['schb_m']], kooiman: [['kooi']] };
+const ARN_GROEP = { krb: 'krb', krb_h: 'krb', kooi: 'kooi', reinier: 'reinier' };   // voor ARN_LV.soortMax
+const ARN_PLEK = { P1: { p: 0 }, P2: { p: 1 }, P3: { p: 2 }, ZL: { px: 350 }, ZR: { px: 3650 },
+                   BL: { px: 372, boven: true }, BR: { px: 3628, boven: true }, H: { px: 2140, boven: true }, R: { px: 1100, boven: true }, G: { px: 2920, boven: true } };
+const ARN_TEMPO = { na: 1.4, zij: 3.2, zijV: 1.1 };   // na: s van het begin van de ronde tot de eerste vijand; zij: zo lang blijft een zijpoort open
+function arnLvAan(){ return !!(pvp && pvp.coop && !pvp.coop.ep && pvp.regels && mpcKaart().arena && arnStrook()); }
+// hoeveel rondes een bezoek aan de arena duurt: op The Arena tot de volgende winkel
+function arnTot(){ return arnLvAan() ? Math.max(1, pvp.regels.coop.winkelNa || 3) : ARN_COOP.rondes; }
+function arnPlekken(pxs){ return arnMeta && level && level.arenaPlaat ? pxs.map(px => ({ x: Math.round(arnMaat(nowScale()).wx(px)) })) : []; }
+function arnRekVol(){ if (mpcKaart().arena) for (const r of wapenrekken) if (r && arnStrookIn(r.x)){ r.n = pvp.regels.coop.rek; r.uit = null; } }
+// The Arena begint in de arena: iedereen naast elkaar voor de rechter zijpoort, die achter het team dichtkruipt zodra het spel loopt
+let arnStartWacht = false;
+function arnStart(){
+  const C = pvp.coop, m = arnMaat(nowScale()), A = CHAR_H * nowScale();
+  world = m.wx(m.M.poorten.r.deur) - (ARN.dicht.uit + 0.3 + pvpStartSlot() * ARN_COOP.rij) * A; facing = -1; autoFlip = true;
+  C.arena = arnStaatNieuw(); C.arnBezoek = 1;
+  if (pvp.host){ C.fase = 'arena'; arnBresNu = arnBresCoop(); }   // de gasten krijgen de bres met de stand van de host (cs)
+  arnStartWacht = true; arnBinnenT = performance.now(); arnRekVol();
+  pvpBanner('Talk to the Arena Master (E)', 6);
+}
+// ---- de kracht van een Survival-ronde met deze lobby, en het level dat erbij hoort ----
+const arnGew = l => l.reduce((s, u) => s + ARN_LV.formule.gewicht[u], 0);
+const arnMet = (lv, n) => { if (n <= 0) return lv.kern.slice(0, Math.max(1, lv.kern.length + n)); const u = lv.kern.slice(); for (let i = 0; i < n; i++) u.push(lv.groei[i % lv.groei.length]); return u; };
+// de punten van een gemiddelde ronde n: dezelfde trekking als mpcRonde (mpcTrekMag), honderd keer met een vaste reeks, zodat elke keer
+// hetzelfde getal eruit komt
+function arnRondePunten(n, R){
+  const kans = mpcTrekKansen(R.vij, 'ishmul'), ks = Object.keys(kans), G = {};
+  const gem = l => arnGew(l) / l.length;
+  for (const k of ks){ const S = ARN_SOORT[k], a = gem(S[0]), b = gem(S[1] || S[0]), v = R.vij[k]; G[k] = v === 'moeilijk' ? b : v === 'beide' ? (a + b) / 2 : a; }
+  let tal = mpcRondeTal(n, R, 'ishmul'), punten = 0;
+  if (R.vij.reinier && R.vij.reinier !== 'uit' && n >= MPC.reinier.vanaf){   // Reinier aan: hij neemt plekken in
+    const p = n === MPC.reinier.vanaf ? 1 : MPC.reinier.raak / MPC.reinier.knikkers;
+    punten = p * ARN_LV.formule.gewicht.reinier; tal = Math.max(0, tal - Math.round(p * MPC.reinier.telt));
+  }
+  if (!ks.length) return Math.max(1, punten);
+  let z = 7919 + n, som = 0; const toeval = () => (z = (z * 48271) % 2147483647) / 2147483647;
+  for (let j = 0; j < 100; j++){
+    const tel = {};
+    for (let i = 0; i < tal; i++){
+      let k = ks[0];
+      for (let p = 0; p < 40; p++){ let u = toeval(); for (k of ks){ u -= kans[k]; if (u <= 0) break; } if (mpcTrekMag(k, tel, n, tal)) break; }
+      tel[k] = (tel[k] || 0) + 1; som += G[k];
+    }
+  }
+  return Math.max(0.3, punten + som / 100);
+}
+function arnRondeKracht(n, N, R){
+  const F = ARN_LV.formule, i = Math.min(4, Math.max(1, N)) - 1;
+  return Math.exp(F.a[i] + F.b[i] * Math.log(arnRondePunten(n, R)) + F.teg * Math.log(mpcTegelijk(n) / 10) + F.tus * Math.log(mpcTussen(n) / 1.5));
+}
+// de kracht van level lv met n leden uit de groei erbij
+function arnLvKracht(lv, n, N){
+  const i = Math.min(4, Math.max(1, N)) - 1, P = q => arnGew(arnMet(lv, q).map(l => l[0]));
+  return lv.k[i] * Math.pow(P(n) / P(lv.erbij), ARN_LV.formule.b[i]);
+}
+function arnLvPas(lv, N, doel){                      // zoveel leden erbij of eraf dat hij het dichtst bij de kracht komt
+  let best = null;
+  for (let n = 1 - lv.kern.length; n < 150; n++){ const e = Math.abs(Math.log(arnLvKracht(lv, n, N) / doel)); if (!best || e < best.e) best = { n, e }; else if (n > 0 && e > best.e + 0.5) break; }
+  return best.n;
+}
+// het level van ronde n: uit de drie dichtstbijzijnde die dit potje nog niet geweest zijn (zijn er geen drie meer, dan weer alle)
+function arnLvKies(n, N, R, gehad){
+  const doel = arnRondeKracht(n, N, R), i = Math.min(4, Math.max(1, N)) - 1, af = q => Math.abs(Math.log(q.k[i] / doel));
+  let l = ARN_LV.levels.filter(q => !gehad.includes(q.id));
+  if (l.length < 3){ gehad.length = 0; l = ARN_LV.levels.slice(); }
+  const lv = l.sort((a, b) => af(a) - af(b))[Math.floor(Math.random() * 3)], bij = arnLvPas(lv, N, doel);
+  gehad.push(lv.id);
+  return { lv, doel, leden: arnMet(lv, bij) };
+}
+// het maximum tegelijk: per aantal spelers, en de zware levels iets voller (zoals maxVan in tools/arena_levels.js)
+function arnLvMax(N, id){
+  const M = ARN_LV.max[Math.min(4, Math.max(1, N))], x = parseInt(id) >= 10 ? 2 : parseInt(id) >= 8 ? 1 : 0;
+  return { samen: M.samen + x, onder: M.onder, boven: M.boven + x };
+}
+// ---- een ronde, bij de host ----
+function arnLvBegin(r){
+  const C = pvp.coop, A = C.arena, R = pvp.regels.coop, N = pvp.spelers.length;
+  C.ronde++;
+  const q = arnLvKies(C.ronde, N, R, C.arnGehad || (C.arnGehad = []));
+  A.lv = q.lv; A.doel = q.doel; A.rij = q.leden.slice(); A.eenh = []; A.klok = ARN_TEMPO.na; A.gezegd = false; A.lijst = []; A.max = arnLvMax(N, q.lv.id);
+  if (buitKistenDicht()) pvpZend({ t: 'kistDicht' });
+  mpcTonNieuw();
+  if (C.ronde > 1 && (C.ronde - 1) % MPC_VERSIE.elke === 0) mpcVersieWissel();   // het licht wisselt zoals op Ishmul
+  pvpZend({ t: 'arnR', r, n: C.ronde, nm: q.lv.naam }); arnRonde(r, q.lv.naam);
+}
+const arnEenhLeeft = e => e.leden.some(o => mpcLeeft(o));
+function arnLvStap(dt){
+  const C = pvp.coop, A = C.arena;
+  if (!A.rij || !am || !(am.fase === 'weg' || am.fase === 'vecht')) return;   // hij spreekt nog
+  A.klok -= dt; A.eenh = A.eenh.filter(arnEenhLeeft);
+  if (A.rij.length){
+    if (A.klok > 0) return;
+    let on = 0, bo = 0; const tel = {};
+    for (const e of A.eenh){ if (e.leden.some(o => mpcLeeft(o) && (o.base || 0) > 200)) bo++; else on++; const g = ARN_GROEP[e.u]; if (g) tel[g] = (tel[g] || 0) + 1; }
+    if (on + bo >= A.max.samen) return;
+    // de eerste uit de rij waarvan de verdieping nog plek heeft en die niet te vaak voorkomt
+    const i = A.rij.findIndex(([u, p]) => (ARN_PLEK[p].boven ? bo < A.max.boven : on < A.max.onder) && !((tel[ARN_GROEP[u]] || 0) >= (ARN_LV.soortMax[ARN_GROEP[u]] || 99)));
+    if (i < 0 || !arnPoortKlaar(A.rij[i][1])) return;
+    const [u, p] = A.rij.splice(i, 1)[0];
+    arnLvSpawn(u, p); A.klok = A.lv.t;
+  } else if (!mpcLevend().n && pvp.spelers.some(p => !mpcDood(p))){
+    mpcGoudIedereen(MPC.rondeGoud, 'round survived', { team: true });
+    pvpZend({ t: 'arnW', r: A.r }); arnWin(A.r);
+  }
+}
+function arnLvSpawn(u, p){
+  const A = pvp.coop.arena, P = ARN_PLEK[p], E = ARN_EENHEID[u], sc = nowScale(), m = arnMaat(sc);
+  const x = P.p != null ? amWx(AM.poorten[P.p]) : m.wx(P.px), base = P.boven ? arnPlats(sc)[0].topH : 0, side = x > world ? 1 : -1;
+  let o;
+  if (E.k === 'slang' && E.vorm !== 'fosfor'){ o = makeSnake(E.vorm); o.x = x; o.side = side; o.base = base; snakes.push(o); }
+  else o = mpcMaak({ k: E.k, hard: !!E.hard || E.vorm === 'fosfor', vorm: E.vorm }, x, side, base);
+  if (!o) return;
+  const l = Array.isArray(o) ? o : [o];
+  mpcNaMaak(l, { k: E.k, hard: !!E.hard || E.k === 'slang' && E.vorm !== 'groen' }, null);
+  for (const e of l){ e.alpha = 0; e.amIn = 0; A.lijst.push(e); }
+  A.eenh.push({ u, leden: l });
+}
+// de hoorn van een schutter: de hyena's komen uit de beestenpoorten
+function arnHoorn(n){
+  const A = pvp.coop.arena, l = [];
+  for (let i = 0; i < n; i++){
+    const p = ['P1', 'P3', 'P2'][i % 3], x = amWx(AM.poorten[ARN_PLEK[p].p]);
+    arnPoortKlaar(p);
+    const h = mpcMaak({ k: 'hyena' }, x, x > world ? 1 : -1, 0)[0]; h.alpha = 0; h.amIn = 0; l.push(h); if (A && A.lijst) A.lijst.push(h);
+  }
+  if (A && A.eenh) for (const h of l) A.eenh.push({ u: 'hyena', leden: [h] });
+}
+// ---- de poorten ----
+// staat de poort van plek p ver genoeg open? Zo niet, dan gaat hij open, bij iedereen (arnP). Boven is er geen poort
+function arnPoortKlaar(p){
+  if (ARN_PLEK[p].boven) return true;
+  const i = ARN_PLEK[p].p, nu = performance.now(), dicht = i != null ? am.poortDoel[i] < 1 : !(arnZijTot[p] > nu + 900);
+  if (dicht){ pvpZend({ t: 'arnP', p }); arnPoortOpen(p); }
+  return i != null ? am.poort[i] >= 0.8 : p === 'ZL' ? am.zij >= AM.zij.open * 0.7 : arnZR.u >= 0.7;
+}
+let arnZijTot = {};
+const arnZR = { u: 0 };                              // het hek van de rechter zijpoort als er een vijand door komt (0 dicht, 1 open)
+function arnPoortOpen(p){
+  if (!am || !ARN_PLEK[p]) return;
+  const i = ARN_PLEK[p].p;
+  if (i != null){ am.poortDoel[i] = 1; amHek(); return; }
+  if (!(arnZijTot[p] > performance.now())) amHek();
+  arnZijTot[p] = performance.now() + ARN_TEMPO.zij * 1000;
+}
+function arnZijStap(dt){                             // elk beeld, bij iedereen (amStap)
+  const nu = performance.now();
+  if (arnStartWacht){ if (running && !laadWacht) arnStartWacht = false; arnBinnenT = nu; }
+  if (arnZijTot.ZL){ if (arnZijTot.ZL > nu) am.zijDoel = AM.zij.open; else { am.zijDoel = 0; arnZijTot.ZL = 0; } }
+  const d = arnZijTot.ZR > nu ? 1 : 0;
+  arnZR.u += Math.max(-dt / AM.zij.neer, Math.min(dt / ARN_TEMPO.zijV, d - arnZR.u));
+}
+// ---- de vloeren ----
+// de looprand draagt hier iedereen (vanuit stadVloerBij), met de bres als ravijn
+function arnVloerVast(x, h){
+  if (!(h > 200) || !arnLvAan() || !arnAan()) return -Infinity;
+  for (const p of arnPlats(nowScale())) if (x > p.left && x < p.right && h >= p.topH - STAD.vijandMarge) return p.topH;
+  return -Infinity;
+}
+let arnTredeBak = null;                             // de richels van laag naar hoog, als vloer voor de chaser
+function arnTreden(){
+  if (!arnLvAan()) return [];
+  const sc = nowScale();
+  if (!arnTredeBak || arnTredeBak.sc !== sc || arnTredeBak.lv !== level)
+    arnTredeBak = { sc, lv: level, l: (level.opblokken || []).filter(b => b.richel).map(b => { const m = opblokMaat(b, sc); return { x: m.x, left: m.loopL, right: m.loopR, topH: m.top }; }).sort((a, b) => a.topH - b.topH) };
+  return arnTredeBak.l;
+}
+// ---- de chaser: omhoog over de richels, en over de bres ----
+// de volgende trede naar zijn doel (het antwoord van banOpDoel): van de vloer loopt hij naar de onderste richel, daarna meteen door
+function arnKlimDoel(s){
+  const b0 = s.base || 0, T = arnTreden(), n = T.length; if (!n) return null;
+  const L = T.concat([{ x: T[n - 1].x, left: T[n - 1].left, right: T[n - 1].right, topH: arnPlats(nowScale())[0].topH }]);
+  const i = L.findIndex(q => q.topH > b0 + BAN_OP.stap); if (i < 0) return null;
+  const q = L[i], d = q.x >= s.x ? 1 : -1;
+  return { d, rand: i ? s.x : Math.max(q.left, Math.min(q.right, s.x)), f: q.topH, x1: q.x };
+}
+// zijn doel staat op de looprand aan de andere kant van de bres, en hij staat aan de rand: eroverheen
+function arnBresOver(s, d, halfL){
+  if (!s.chaser || !arnBresNu || !arnLvAan() || !arnAan() || s.rust > 0 || (s.air || 0) > 0) return null;
+  const top = arnPlats(nowScale())[0].topH;
+  if (Math.abs((s.base || 0) - top) > 2 || vloerBij(playerX(), ph) < top - 2) return null;
+  const m = arnMaat(nowScale()), g = m.M.bressen[arnBresNu].gat.map(q => m.wx(q)), van = d > 0 ? g[0] : g[1], naar = d > 0 ? g[1] : g[0];
+  if ((van - s.x) * d < 0 || (playerX() - naar) * d < 0 || (van - s.x) * d > halfL + BAN_OP.aanloop) return null;
+  return { d, rand: van, f: top, x1: naar + d * (halfL + BAN_OP.voor), over: true };
+}
+// ---- de schutter boven, met Amir beneden ----
+// waar hij gaat staan: aan de rand van de bres op zijn kant, met zijn kruisboog over het gat; een tweede staat er iets achter
+function arnKrbRand(s){
+  if (!((s.base || 0) > 200) || ph > 200 || !arnBresNu || !arnLvAan() || !arnAan()) return null;
+  const m = arnMaat(nowScale()), g = m.M.bressen[arnBresNu].gat.map(q => m.wx(q)), links = s.x < (g[0] + g[1]) / 2, d = links ? 1 : -1;
+  let n = 0;
+  for (const q of kruisbogen){ if (q === s) break; if (mpcLeeft(q) && (q.base || 0) > 200 && (q.x < (g[0] + g[1]) / 2) === links) n++; }
+  return { x: (links ? g[0] : g[1]) - d * (KRB.voet + 14 + n * 0.55 * CHAR_H * nowScale()), d };
+}
+// geeft true als hij onderweg is of op de rand wacht; anders doet de gewone schutter het verder (mikken, blinken, schieten, herladen)
+function arnKrbStap(s, dt, plats, cliff, R, naar, gap){
+  if (s.state === 'slot' || s.state === 'na') return false;
+  const ver = R.x - s.x;
+  if (s.state !== 'herlaad' && Math.abs(ver) > 30){
+    s.state = 'loop'; s.face = ver > 0 ? 1 : -1;
+    if (s.set !== 'loop') krbSpeel(s, 'loop');
+    if (krbMove(s, s.face * Math.min(Math.abs(ver), KRB.loopV * dt), plats, cliff)){ krbAnim(s, dt); krbFrameKlank(s, krbStapKlank); }
+    return true;
+  }
+  s.face = R.d;
+  if (s.state === 'herlaad') return false;
+  if (s.state !== 'mik'){
+    if (s.geladen){ s.state = 'mik'; s.set = 'mik'; s.hoek = 0; s.kwijtT = 0; } else { s.state = 'herlaad'; krbSpeel(s, 'herladen'); }
+    return true;
+  }
+  const mag = !dead && naar === R.d && gap <= KRB.see && krbBaanVrij(s, Math.max(KRB.hoeken[0], krbDoelHoek(s))) && krbDoelHoek(s) >= KRB.hoeken[0] - KRB.raak;
+  if (mag) return false;
+  s.hoek += Math.max(-KRB.draai * dt, Math.min(KRB.draai * dt, -38 - s.hoek)); s.set = 'mik'; s.frame = krbHoekFrame(s.hoek); s.kwijtT = 0;   // hij kijkt door de bres omlaag en wacht
+  return true;
 }
 
 // ---- opblokken: losse opstapjes tegen een muur om op te springen (OPBLOK) ----
@@ -75845,6 +76143,7 @@ function krbHoornStap(s, dt, plats, cliff){
         s.stootT = 0;
         krbKlank('hoorn', s.x);
         const voor = hyenas.length;
+        if (arnLvAan()) arnHoorn(H.hyenas); else   // in de arena: uit de beestenpoorten
         spawnHyenaPack(H.hyenas, 0, null);     // van twee kanten het beeld in
         // in Co-op (bij de host) zijn het vijanden van Co-op: ze tellen mee voor het eind van de ronde en geven goud
         if (typeof mpCoopAan === 'function' && mpCoopAan() && pvp.host && s.mpSoort) mpcNaMaak(hyenas.slice(voor), { k: 'hyena', hard: s.mpHard }, null);
@@ -76119,6 +76418,8 @@ function updateKruisboog(s, dt, plats, cliff){
   if (zichtVoor(s)) zichtWaakMet(s, dt, ziet);       // zijn rust (s.zWacht) bijhouden, voor de sluipaanval
   if (zichtVoor(s) && s.zWacht && kvLid(s, dt, 'krb')) return;   // een lid van de karavaan: mee in formatie (KV)
 
+  const bres = arnKrbRand(s);                       // boven in de arena met Amir beneden: naar de rand van de bres, en daar schuin omlaag (ARN_LV)
+  if (bres && arnKrbStap(s, dt, plats, cliff, bres, naar, gap)) return;
   if (s.state === 'loop' && sRust){ s.set = 'mik'; s.frame = KRB.recht; return; }   // in rust (de sluipaanval): stil in de mikhouding, tot hij je hoort of ziet
   if (s.state === 'loop'){
     s.face = naar;
@@ -76147,7 +76448,7 @@ function updateKruisboog(s, dt, plats, cliff){
     krbFrameKlank(s, krbStapKlank);
     return;
   }
-  if (naar !== s.face && gap > 40 && s.state !== 'slot' && !(sneakAan() && zichtVoor(s) && s.zWacht)) s.face = naar;   // springt Amir over hem heen, dan draait hij mee (met de sluipaanval niet in rust: dan hoort hij je, zie "sneak")
+  if (naar !== s.face && !bres && gap > 40 && s.state !== 'slot' && !(sneakAan() && zichtVoor(s) && s.zWacht)) s.face = naar;   // springt Amir over hem heen, dan draait hij mee (met de sluipaanval niet in rust: dan hoort hij je, zie "sneak")
   if (s.state === 'herlaad'){                       // de tell: hij is nu weerloos bezig
     krbAnim(s, dt);
     krbFrameKlank(s, f => KRB_KLANK.herlaad[f]);
@@ -76172,7 +76473,7 @@ function updateKruisboog(s, dt, plats, cliff){
   }
   // mik: te dichtbij, dan eerst achteruit (als er achter hem plek is; anders schiet hij toch). Is hij net naar
   // de rand gelopen om een vrije baan te zoeken (s.zoek), dan niet: anders pendelt hij heen en weer
-  if (s.wijk && !s.zoek && ziet && gap < KRB.dichtbij && krbVrij(s, s.x - naar * KRB.voet * 0.3, plats, cliff)){
+  if (s.wijk && !bres && !s.zoek && ziet && gap < KRB.dichtbij && krbVrij(s, s.x - naar * KRB.voet * 0.3, plats, cliff)){
     s.state = 'wijk'; krbSpeel(s, 'loop'); s.klankF = 0;
     return;
   }
@@ -77216,6 +77517,7 @@ function banOpVerder(x, f, doelH, halfL, diepte){
 // waar de chaser naartoe moet om omhoog te komen (een keer per BAN_OP.elke), of null
 function banOpDoel(s, naarJe, dt){
   if (!banOpWil(s) || s.rust > 0 || (s.air || 0) > 0){ s.opZoek = null; return null; }
+  if (arnLvAan()) return arnKlimDoel(s);           // de arena: over de drie richels (ARN_LV)
   s.opZoekT = (s.opZoekT || 0) - dt;
   if (s.opZoekT > 0 && s.opZoek !== undefined) return s.opZoek;
   s.opZoekT = BAN_OP.elke;
@@ -77228,13 +77530,13 @@ function banOpDoel(s, naarJe, dt){
 // de klimsprong beginnen: kort hurken aan de voet
 function banOpStart(s, z){
   banSet(s, 'afzet'); s.frame = BAN_GJ.afzetVan; s.face = z.d; s.gjDir = z.d; s.gjT = 0; s.knock = 0;
-  s.gjOpL = { x: z.x1, base: z.f }; s.gjOp = 0; s.opZoek = null; s.opZoekT = 0;
+  s.gjOpL = { x: z.x1, base: z.f }; s.gjOp = 0; s.opZoek = null; s.opZoekT = 0; s.arnOver = !!z.over;   // over: over de bres (arnBresOver)
 }
 // los: de boog naar de trede (zijn vloer blijft de oude tot hij erop neerkomt; s.gjOp is hoeveel hoger hij landt)
 function banOpLos(s){
   const L = s.gjOpL, b0 = s.base || 0;
   if (!L || Math.abs(vloerBij(L.x, L.base) - L.base) > 2){ s.gjOpL = null; banSet(s, 'run'); return; }   // de trede is er niet meer
-  const dh = L.base - b0, g = BAN_GJ.g, v0 = Math.sqrt(2 * g * (dh + BAN_OP.boven));
+  const dh = L.base - b0, g = BAN_GJ.g, v0 = Math.sqrt(2 * g * (dh + (s.arnOver ? ARN_COOP.overHoog : BAN_OP.boven)));
   s.gjX0 = s.x; s.gjX1 = L.x; s.gjT = 0; s.gjV0 = v0;
   s.gjDuur = (v0 + Math.sqrt(Math.max(0, v0 * v0 - 2 * g * dh))) / g;
   s.gjOp = dh; s.air = 0.01; s.airV = -v0; s.gjPlof = false; s.gjRiet = null;
@@ -77246,7 +77548,7 @@ function banOpLos(s){
 function banOpStap(s, dt){
   const st = s.state;
   if (st === 'afzet' && !(s.air > 0)){                            // aan de voet: hurken, een korte tell, afzetten
-    if (!banOpWil(s)){ s.gjOpL = null; banSet(s, 'run'); return false; }   // zijn doel kwam naar beneden: niet meer springen
+    if (!banOpWil(s) && !s.arnOver){ s.gjOpL = null; banSet(s, 'run'); return false; }   // zijn doel kwam naar beneden: niet meer springen
     s.face = s.gjDir;
     if (s.frame === BAN_GJ.diep && s.gjT < BAN_OP.tell){ s.gjT += dt; return true; }
     s.acc += dt * BAN_OP.afzetFps;
@@ -77844,6 +78146,7 @@ function updateBandiet(s, dt, plats, cliff){
   // springt hij niet af maar zoekt een trede (BAN_OP); is er geen trede en staat hij zelf op iets hoogs (de spawnrots),
   // dan springt hij er aan Amirs kant af en zoekt beneden verder
   const wil = !!s.chaser && banOpWil(s);
+  const over = arnBresOver(s, naarJe, halfL); if (over){ banOpStart(s, over); return; }   // zijn doel staat boven aan de overkant van de bres
   const af = wil ? 0 : arnChaserAf(s, naarJe);      // van de looprand van de arena met een bres (ARN_BRES)
   if (af){ const kant = [af, -af].find(d => banGjLanding(s, d, plats, cliff)); if (kant){ banGjStart(s, kant); return; } }
   let gd = wil ? 0 : banGjRichting(s, naarJe);
@@ -86140,6 +86443,7 @@ const SCHB_AF = {
 };
 // waar hij landt als hij nu naar Amir toe van de rand springt: { doel, b0, b1, rand }, of null als het niet kan
 function schbAfDoel(s, plats, cliff, scale){
+  if (arnLvAan()) return null;                      // in de arena blijft hij boven (ARN_LV)
   const b0 = s.base || 0, px = playerX(), b1 = vloerBij(px, ph), dh = b0 - b1;
   if (!(dh > SCHB_AF.min && dh <= SCHB_AF.max)) return null;
   if (gatOp(px, b1) || inGap(px) || binnenBij(s.x) || binnenBij(px)) return null;
@@ -108196,7 +108500,7 @@ function pvpRaakLokaal(o){
 // Co-op is voor twee of drie spelers, het Duel voor twee. Zolang de lobby open is kan er nog iemand bij met de code.
 // Escape in een potje brengt iedereen terug naar de lobby, zonder de verbinding te verbreken; Leave the lobby verbreekt hem.
 // Zie notities/multiplayer.md.
-const MP_KAARTEN = { duel: [{ id: 'dye', naam: 'Kofara, the Dye City' }], coop: [{ id: 'dye', naam: 'Kofara, the Dye City' }, { id: 'ishmul', naam: 'Ishmul, the outskirts' }, { id: 'raid', naam: 'The Raid on Ndarakwe' }, { id: 'karavaan', naam: 'The Caravan (one run)' }, { id: 'heist', naam: 'The Heist' }, { id: 'random', naam: 'Random map' }],
+const MP_KAARTEN = { duel: [{ id: 'dye', naam: 'Kofara, the Dye City' }], coop: [{ id: 'dye', naam: 'Kofara, the Dye City' }, { id: 'ishmul', naam: 'Ishmul, the outskirts' }, { id: 'raid', naam: 'The Raid on Ndarakwe' }, { id: 'karavaan', naam: 'The Caravan (one run)' }, { id: 'heist', naam: 'The Heist' }, { id: 'arena', naam: 'The Arena of Ishmul (test)' }, { id: 'random', naam: 'Random map' }],
                      ep: [{ id: '0', naam: '1. The Long Grass (easy)', groep: 'The Long Grass (3 levels)' }, { id: '1', naam: '2. Broken Ground (medium)', groep: 'The Long Grass (3 levels)' },
                           { id: '2', naam: '3. The Last Ridge (hard)', groep: 'The Long Grass (3 levels)' },
                           { id: 'b0', naam: '1. The Caravan Trail (easy)', groep: "The Smugglers' Cellar (7 levels)" },
@@ -110501,7 +110805,7 @@ function mpStart(){
   regels.duel.goud0 = Math.min(regels.duel.goud0 || 0, mpGoudMax(300));
   regels.coop.amuletZeker = !!regels.coop.amuletZeker && tlogRol() === 'designer';   // het vinkje van het amulet (WARD) telt alleen als de host designer is
   // Random map: de host loot hier een echte map, zodat de gasten dezelfde krijgen (elke Start opnieuw)
-  if (regels.modus === 'coop' && regels.kaart === 'random'){ const l = MP_KAARTEN.coop.filter(k => k.id !== 'random' && k.id !== 'karavaan' && k.id !== 'heist'); regels.kaart = l[Math.floor(Math.random() * l.length)].id; }   // The Caravan speel je met opzet, niet per toeval
+  if (regels.modus === 'coop' && regels.kaart === 'random'){ const l = MP_KAARTEN.coop.filter(k => k.id !== 'random' && k.id !== 'karavaan' && k.id !== 'heist' && k.id !== 'arena'); regels.kaart = l[Math.floor(Math.random() * l.length)].id; }   // The Caravan speel je met opzet, niet per toeval
   pvpZend({ t: 'start', regels, spelers: pvp.spelers });
   mpSpelStart(regels);
 }
@@ -112214,6 +112518,13 @@ const MP_ISHMUL_KV_LEVEL = (() => {
   for (const k of ['karavaan', 'spawns', 'opblokken', 'schildKleur']) if (MP_HEIST_LEVEL[k] !== undefined) lv[k] = JSON.parse(JSON.stringify(MP_HEIST_LEVEL[k]));
   return lv;
 })();
+// The Arena (ARN_LV): het level van Ishmul, want de Water Court hoort erbij; het team komt nooit op de straat. Met een eigen rek in de arena
+const MP_ARENA_LEVEL = (() => {
+  const lv = JSON.parse(JSON.stringify(MP_ISHMUL_LEVEL));
+  lv.name = 'Co-op: The Arena'; lv.schildKleur = true;
+  lv.wapenrekken = (lv.wapenrekken || []).concat([{ x: ARN_COOP.x + ARN_COOP.rekX, n: 4 }]);
+  return lv;
+})();
 // The Raid, de derde map van Co-op Survival (op verzoek, 2-12-2026): de savanne bij avond, met de opbouw van Test 105. Van
 // rechts naar links het bandietenkamp (twee tenten, drie kooien met een hyena, een bandiet en een slang), de vlakte waar het
 // team begint, de spawnrots met de kei voor de linkeropening, de dorpsmuur met de poort (zeven levens, de kar ervoor om op de
@@ -112503,6 +112814,9 @@ const MPC_KAARTEN = {
 MPC_KAARTEN.karavaan = Object.assign({}, MPC_KAARTEN.ishmul, { level: () => MP_KARAVAAN_LEVEL, versies: ['dag'], karavaan: true });
 // The Heist: Ishmul met rondes, elke ronde een karavaan (HEIST)
 MPC_KAARTEN.heist = Object.assign({}, MPC_KAARTEN.ishmul, { level: () => MP_HEIST_LEVEL, versies: ['dag'], heist: true });
+// The Arena: elke ronde een arenalevel (ARN_LV), en na winkelNa rondes de Water Court
+MPC_KAARTEN.arena = { ...MPC_KAARTEN.ishmul, level: () => MP_ARENA_LEVEL, arena: true,
+  get tonplek(){ return arnPlekken([520, 1720, 2480]); }, get dauw(){ return arnPlekken([3480]).map(p => p.x); } };
 function mpcKaart(){
   if (typeof pvp === 'undefined' || !pvp || (pvp.coop && pvp.coop.ep)) return MPC_KAARTEN.dye;
   return MPC_KAARTEN[pvp.regels && pvp.regels.kaart] || MPC_KAARTEN.dye;
@@ -113035,7 +113349,7 @@ const MPC_TREK = {
   specMax: 0.25,             // kruisboog en schildbandiet samen hooguit zo'n deel van een ronde (minstens 1)
   kooi: { totRonde: 8, voor: 1, na: 2 }    // kooimannen per ronde: tot ronde totRonde hooguit voor, daarna na
 };
-function mpcTrekKaart(kaart){ const k = kaart || (pvp && pvp.regels && pvp.regels.kaart); return MPC_TREK.aandeel[k] ? k : 'dye'; }
+function mpcTrekKaart(kaart){ const k0 = kaart || (pvp && pvp.regels && pvp.regels.kaart), k = k0 === 'arena' ? 'ishmul' : k0; return MPC_TREK.aandeel[k] ? k : 'dye'; }
 function mpcSoortAan(vij, k){ return !!(vij[k] && vij[k] !== 'uit'); }
 // de kans per soort die aan staat (samen 1): het aandeel van zijn rol maal zijn deel van het gewicht binnen de rol
 function mpcTrekKansen(vij, kaart){
@@ -113746,7 +114060,7 @@ function mpCoopStap(rdt, dt){
       C.zendT = Math.max(0, C.zendT + 1 / (pvpRelay() ? PVP_RELAY.hz : MPC.hz));   // doorlopen, zoals de 's' hierboven
       const alles = C.sleutelT <= 0; if (alles) C.sleutelT = MPC.sleutel;
       mpcStandZend(alles);
-      if (alles) pvpZend({ t: 'cs', r: C.ronde, s: C.score, k: C.kills, f: C.fase, v: mpcVersieNu, ws: mpcWachtWakker ? 1 : 0, ri: pvp.run || undefined, rd: raidNetUit() });
+      if (alles) pvpZend({ t: 'cs', r: C.ronde, s: C.score, k: C.kills, f: C.fase, v: mpcVersieNu, ws: mpcWachtWakker ? 1 : 0, ri: pvp.run || undefined, rd: raidNetUit(), ab: C.fase === 'arena' ? arnBresNu : undefined });
     }
   } else { mpcVolgStap(rdt); mpTerugBewaar(rdt); }
   mpCoopHud();
@@ -113960,7 +114274,7 @@ function mpCoopOntvang(m){
   }
   if (m.t === 'cb'){ pvpBanner(m.b, m.d, !!m.pr); if (m.b === JAS_ALARM.tekst || jasMeldIs(m.b)) jasAlarm(); return true; }   // het alarm van de spionnen ook bij de gast, ook bij de sabotage
   if (m.t === 'cs'){ if (!pvp.host){ C.ronde = m.r; C.score = m.s; C.kills = m.k; if (m.f !== 'uit') C.fase = m.f; if (m.ri) pvp.run = m.ri;
-                                      if (m.v && m.v !== mpcVersieNu) mpcVersieZet(m.v); if (m.ws != null) mpcWachtWakker = !!m.ws; if (m.rd) raidNetIn(m.rd); } return true; }
+                                      if (m.v && m.v !== mpcVersieNu) mpcVersieZet(m.v); if (m.ws != null) mpcWachtWakker = !!m.ws; if (m.rd) raidNetIn(m.rd); if (m.ab != null && amCoop() && C.arena) arnBresNu = m.ab; } return true; }
   if (m.t === 'cv'){ if (!pvp.host){ mpcVersieZet(m.v); mpcWachtWakker = !!m.ws; } return true; }
   if (m.t === 'ceind'){ mpcEindToon(m.e); return true; }
   if (m.t === 'rematch'){ pvp.rematch[m.p] = true; mpCoopRematchKijk(); return true; }
@@ -114042,6 +114356,9 @@ function mpCoopLaad(){
   if (arnCoopRegel(pvp.regels)){                    // de arena (ARN_COOP): hyena's, de slangen uit de zak en de chasers, ook als ze in de lobby uit staan
     hyLoad(); slangLaad('groen'); slangLaad('zwart'); slangLaad('knock'); banLaadChaser(); if (bloedAan) bloedLaad();
   }
+  if (mpcKaart().arena){                            // de levels (ARN_LV) brengen elke soort, ook wat in de lobby uit staat
+    scpLaad(); banLaad(false); banLaadVault(false); banLaad(true); banLaadVault(true); schbLagenLaad(); exeLaad(); kooiLaad(); zwmLaad(); reiLaad(); krbLaad();
+  }
 }
 function mpCoopStart(epI, markt){                     // markt: het marktplein na level epI (MARKT)
   const ep = pvp.regels.modus === 'ep', oud = pvp.coop;   // de Co-op episode: epI is het level (0, 1 of 2)
@@ -114072,7 +114389,7 @@ function mpCoopStart(epI, markt){                     // markt: het marktplein n
   else lv.wapenrekken[0].n = pvp.regels.coop.rek;
   if (!ep && arnCoopRegel(pvp.regels)){               // de arena (ARN_COOP): de plaat van Stad 19 als strook ver links van de straat
     lv.arenaPlaat = { x: ARN_COOP.x, strook: true, laag: true };
-    if (pvp.regels.coop.arenaLagen){                  // twee lagen: de bres uit de zak, en de richels van Stad 19 (ARN_BRES)
+    if (pvp.regels.coop.arenaLagen || pvp.regels.kaart === 'arena'){                  // twee lagen: de bres uit de zak, en de richels van Stad 19 (ARN_BRES)
       lv.arenaPlaat.tweeLaags = { bres: 'zak', puin: true };
       lv.opblokken = (lv.opblokken || []).concat(JSON.parse(JSON.stringify(STAD_19.opblokken)));
     }
@@ -114093,6 +114410,7 @@ function mpCoopStart(epI, markt){                     // markt: het marktplein n
   else mpcVersieZet((mpcKaart().versies || ['avond'])[0]);
   hinderReset();                                    // de hinderlagen van dit level (alleen in de episode), en het leiband vanaf hier
   pvpPlaats();
+  if (!ep && mpcKaart().arena && !pvp.regels.coop.winkelEerst) arnStart();   // The Arena: het team begint in de arena
   pvpEl('pvphud').classList.add('on');
   mpCoopHud();
 }
@@ -114999,6 +115317,7 @@ function wcStem(g){ wachtZeg('wc', dcKaart() && (g === 'welkom' || g === 'weg') 
 function wcKaart(){
   return dcKaart() || !!(pvp && pvp.coop && !pvp.coop.ep && !pvp.dw && pvp.regels && level && ((pvp.regels.kaart === 'ishmul' && level.name === MP_ISHMUL_LEVEL.name)
            || (pvp.regels.kaart === 'karavaan' && level.name === MP_KARAVAAN_LEVEL.name)
+           || (pvp.regels.kaart === 'arena' && level.name === MP_ARENA_LEVEL.name)   // The Arena (ARN_LV)
            || (pvp.regels.kaart === 'heist' && level.name === MP_HEIST_LEVEL.name)));   // The Heist ook (HEIST)   // The Caravan heeft dezelfde Water Court (KV)
 }
 function wcNu(){ return wcKaart() && pvp.coop.wc ? pvp.coop.wc : null; }

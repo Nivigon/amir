@@ -1,14 +1,16 @@
-# De levels van de arena van Ishmul (lijst met zwaarte, nog niet gebouwd)
+# De levels van de arena van Ishmul (gebouwd op de kaart The Arena, nog niet in Ishmul zelf)
 
 Op verzoek van Tom (27-12-2026): voor de arena wat The Heist voor de karavaan is: 30 levels, elk berekend op dezelfde schaal als Survival op
-Ishmul. Eerst deze lijst, na zijn akkoord bouwen. Tot dan speelt de arena zijn oude drie rondes (`arnPlan`, zie "De arena van Ishmul" in
-`notities/multiplayer.md`). De levels staan in `tools/arena_levels.js`, de rekenkant in `tools/arena_sim.js`.
+Ishmul. Ze draaien op de testkaart **The Arena of Ishmul (test)**, zie "In het spel". Een bezoek aan de arena vanuit Ishmul speelt nog zijn oude drie rondes
+(`arnPlan`, zie "De arena van Ishmul" in `notities/multiplayer.md`). De levels staan in `tools/arena_levels.js`, de rekenkant in `tools/arena_sim.js`.
 
 ## Wat Tom koos
 
 - **Een level is een arenaronde.** Hoeveel rondes een bezoek duurt stel je in de lobby in.
 - **Precies zo zwaar als Survival, met de instellingen van dat potje**, ook Custom. Zit je in ronde 7 en staan er drie arenarondes in de lobby, dan
   zijn die zo zwaar als ronde 7, 8 en 9.
+- **De rondes tellen door.** Na de arena gaat Ishmul verder boven de ronde waar de arena eindigde: 7, 8, 9 en dan 10.
+- **Eerst een losse testkaart**, zoals The Heist maar dan altijd in de arena, met af en toe de winkel. Het eindplaatje blijft de arena binnen Ishmul.
 - **De schaal houdt niet op.** Het wordt zwaarder tot het onmogelijk is, met 1, 2, 3 en 4 spelers.
 - **Het gaat om het algemene krachtniveau**, niet om welke wapens of items goed samengaan.
 - **Boven**: mensen uit het huisje en van beide zijkanten; dieren uit het roostertje en uit het gat rechts, geen hyena's. **Beneden**: dieren uit de
@@ -17,6 +19,30 @@ Ishmul. Eerst deze lijst, na zijn akkoord bouwen. Tot dan speelt de arena zijn o
   bres schuin omlaag, alleen op de strook eronder.
 - **Een eigen maximum tegelijk**, los van Ishmul.
 - Straks vervangt dit de oude drie rondes, staan de twee lagen altijd aan, en komt er een testlevel waarin je elk level los kiest.
+
+## In het spel (`ARN_LV`)
+
+**De kaart**: `MPC_KAARTEN.arena` met `MP_ARENA_LEVEL` (het level van Ishmul, want de Water Court hoort erbij, plus een speerrek in de arena). Hij staat in de
+kaartenlijst van Co-op Survival en Survival solo, niet in Random. Het team begint in de arena (`arnStart`), of met Start with the shop in de Water Court. Ready bij
+Mfalme Mchanga, dan `winkelNa` rondes (`arnTot`), de Water Court, Ready bij de arenapoort, enzovoort. De toespraak is er alleen bij het eerste bezoek.
+Het licht wisselt en de tonnen komen terug zoals op Ishmul. De blokken Rounds, Scaling en Enemies in de lobby bepalen de zwaarte.
+
+**De schakelaar**: `arnLvAan()` (nu: de kaart heeft `arena: true`) en `arnTot()` (hoeveel rondes een bezoek duurt). Straks gaan die ook aan bij een bezoek
+vanuit Ishmul; de rest van de code is al gedeeld.
+
+- **De lijst** staat in index.html tussen `arena-levels begin` en `eind`. Pas hem aan in `tools/arena_levels.js` en draai `node tools/arena_spel.js`.
+- **Een ronde** (`arnLvBegin`, `arnLvStap`, `arnLvSpawn`, bij de host): `C.ronde` telt door, `A.rij` is de rij. De eerste uit de rij komt waarvan de verdieping nog
+  plek heeft (`arnLvMax`, `soortMax`). De poort gaat open als er iemand uit moet (`arnPoortKlaar`, `arnP` naar de gasten), een zijpoort zakt daarna weer dicht.
+- **De looprand draagt iedereen** (`arnVloerVast` in `stadVloerBij`), met de bres als ravijn. Wie boven is blijft boven; wie eraf geslagen wordt valt.
+- **De chaser** klimt over de drie richels naar wie boven is (`arnKlimDoel`), springt over de bres (`arnBresOver`; een keuze van Claude, anders is links boven een
+  veilige plek) en van de looprand omlaag (`arnChaserAf`).
+- **De schutter boven** met Amir beneden loopt naar de rand van de bres op zijn kant, mikt schuin omlaag en wacht tot er iemand in zijn strook staat
+  (`arnKrbRand`, `arnKrbStap`). Een tweede staat er iets achter. De hoorn haalt zijn hyena's uit de beestenpoorten (`arnHoorn`).
+- **De schildbandiet** springt hier niet omlaag (`schbAfDoel`).
+- **Soorten die in de lobby uit staan** kunnen in een level toch komen, ook Reinier. De lobby bepaalt de zwaarte, niet de soorten (keuze van Claude, zoals bij de karavaan).
+- **De bres** kiest de host per bezoek; op deze kaart gaat hij ook met de stand mee (`ab` in `cs`).
+
+Testen: `node tools/arenalevel_test.js` (een speler) en `node tools/mptest.js --arenakaart --spelers 2 --cb`, zie `notities/tools.md`.
 
 ## Hoe het gerekend is
 
@@ -27,7 +53,7 @@ team speelt Ishmul en de arena, dus gelijke kracht is gelijke zwaarte, wat het t
 De simulatie is die van `tools/karavaan_puzzel_sim.py` (dezelfde vijanden en spelers), met twee verdiepingen, 1 tot 4 spelers en Mwenge erbij. Op een
 vlakke straat geeft hij dezelfde uitkomst als `tools/ronde_moeilijkheid.py` (68, 88 en 50% winst tegen 68, 87 en 46%).
 
-**Van lobby naar level** (zo gaat het spel het doen):
+**Van lobby naar level** (in het spel: `arnRondeKracht`, `arnLvKies`, `arnLvPas`):
 1. `kracht = exp(a + b x ln(punten) + teg x ln(tegelijk / 10) + tus x ln(tussentijd / 1,5))`, met a en b per aantal spelers. De punten zijn de gemiddelde
    vijanden van die ronde: het aantal bij de start en erbij, welke soorten aan staan en in welke versie. Alles staat in `tools/arena_formule.json`.
 2. Uit de drie levels het dichtst bij die kracht een, die dit potje nog niet geweest is.
@@ -44,7 +70,7 @@ zo'n 8%.
 - Omhoog gooien met de speer, uitlokken en vijanden van de looprand slaan kent het niet.
 - Het rekent met een gemiddelde ronde. Een echte Survival-ronde trekt haar soorten los en kan zwaarder of lichter uitvallen.
 
-## Het maximum tegelijk (voorstel)
+## Het maximum tegelijk
 
 | spelers | samen | beneden | boven |
 | --- | --- | --- | --- |
@@ -155,9 +181,10 @@ Een gemiddeld team (kracht 1) wint 10c nooit, ook niet met vier.
 
 ## Nog open
 
-- Telt Ishmul na de arena verder waar het was (na 7, 8, 9 weer 8, zoals nu), of gaat het verder op 10? Tom moet kiezen.
 - Een soort die in de lobby uit staat komt in de arena toch, zoals bij de karavaan. Voor de zwaarte telt hij niet mee. Dat is een keuze van Claude.
-- Te bouwen: de chaser die de richels op klimt, de schutter die door de bres omlaag schiet, de spawnplekken boven, het aantal rondes in de lobby, het testlevel.
+- Te bouwen, na het spelen van de testkaart: de levels bij een bezoek vanuit Ishmul in plaats van de oude drie rondes, met het aantal rondes in de lobby en `C.ronde` die
+  doortelt; twee lagen daar altijd aan; het testlevel waarin je elk level los kiest.
+- Nameten hoe lang de chaser over de richels doet, tegen de 2,4 s van de simulatie.
 
 ## Opnieuw rekenen
 
