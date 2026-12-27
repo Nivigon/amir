@@ -28,6 +28,7 @@ VR = np.array([1, 235, 240, 240, 235, 180, 235, 215], np.float32)
 CLIP = {3: '38eb3c3b', 4: 'e43d07cc', 5: 'c9c50240', 6: '6e932997', 8: '3f5d1dc4', 9: '9098929c', 10: 'e81f5643', 16: '3f69ed2f', 17: 'e6ce9453', 19: 'fd57e350', 20: '6527e04c', 22: '04e4d914'}
 EIGEN = {'ren': {23: 'e85b6ec7'}, 'rol': {23: 'f67fcb40'}, 'stoot': {1: '98622d41', 2: '8b75c036'}, 'flinch': {0: '87688901'}}
 def bron(s, nr):
+    if s in OVER: return OVER[s][nr] and 'over', nr
     if 2000 <= nr < 2200 and s != 'stoot': return STIL, nr
     c = EIGEN.get(s, {}).get(nr // 1000) or CLIP.get(nr // 1000); f = nr % 1000
     if s == 'ren' and f == 33: f = 69                      # beeld 33 had een fout en is door 69 vervangen
@@ -59,6 +60,17 @@ def stil(map_, nr):
     if STIL not in _c: _c.clear(); _c[STIL] = cv2.imread(glob.glob(f'{map_}/*{STIL}*')[0])[..., :3]
     j = nr % 100; a = j * math.pi / 6
     return houding(_c[STIL], *(np.array([9, 8, .06, 14, 4.]) * j / 8 if nr < 2100 else (1.3 * math.sin(a), 2.5 * math.sin(a), 0, 2 * math.sin(a), 6 * (.5 - .5 * math.cos(a)))))
+# de overgetrokken sets: per beeld een groot beeld in bron/overtrek/. ADEM: de ademhaling van overtrek/adem.py (borst en hoofd rijzen, onder y1 staat alles stil)
+OVER = {'rust': ['n1'] * 14, 'laag': ['laag'] * 10, 'sluip': ['s%02d' % i for i in range(14)], 'sprong': ['n1', 'j1', 'j2', 'j3', 'j4', 'j5', 'j6'], 'buk': ['n1', 'n2', 'n3', 'n4', None, None, None, 'n8'], 'fontein': ['n2', 'fo']}   # None: een tussenbeeld uit delen.py, dat blijft
+ADEM = {'rust': (3.0, 230, 420, .8), 'laag': (3.2, 330, 455, 0.)}
+def over_bron(map_, s, i, B, vel):
+    im = cv2.imread(f'{REPO}/karakters/amir/vuur/bron/overtrek/{OVER[s][i]}.webp')[..., :3]
+    if s not in ADEM or i == 0: return im
+    if ('q', s) not in _c: _c[('q', s)] = beeld(map_, s, 0, B[0], vel, B)['q']
+    A, y0, y1, sx = ADEM[s]; k, tx, ty, ry = _c[('q', s)]; oy = B[0]['l'][5]; H, W = im.shape[:2]; Y, X = np.mgrid[:H, :W].astype(np.float32); K = bak.K
+    yt = (Y * k * ry + ty - P_ + oy - (bak.GROUND - bak.GROND * K)) / K; f = np.clip((y1 - yt) / (y1 - y0), 0, 1); f = f * f * (3 - 2 * f); t = i / len(OVER[s])
+    d = A * (.5 - .5 * math.cos(2 * math.pi * t)); h = sx * math.sin(2 * math.pi * t)
+    return cv2.remap(im, (X - h * f * K / k).astype(np.float32), (Y + d * f * K / (k * ry)).astype(np.float32), cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
 def los(im):
     """magenta eruit: kleur (niet voorvermenigvuldigd) en dekking"""
     f = im.astype(np.float32); bg = np.median(np.concatenate([f[:14].reshape(-1, 3), f[:, :8].reshape(-1, 3)]), 0)
@@ -121,11 +133,11 @@ def oud_schoon(O, fx, fy):
     m = (O[..., 3] > 0) & (R < 135) & (R > B * 1.35) & (G < R * .82) & (R - B > 14)
     vu = np.hypot(X - fx, Y - fy) < 17; m |= vu & (O[..., 3] > 0) & (c.max(2) < 135) & (c.max(2) - c.min(2) > 12) & ~((R > G * 1.5) & (G > B * 2)) & (np.abs(G - R) < 60) & ~((B > R) & (B - G < 18))
     return huid(c, m)
-def beeld(map_, s, i, e, vel):
+def beeld(map_, s, i, e, vel, alle=None):
     nr = bak.RECEPT[s]['b'][i]; c, fr = bron(s, nr)
     if not c: return None
     x, y, w, h, ox, oy = e['l']; O = np.zeros((h + 2 * P_, w + 2 * P_, 4), np.float32); O[P_:-P_, P_:-P_] = vel[y:y + h, x:x + w]; fx, fy = e['f'][0] - ox + P_, e['f'][1] - oy + P_; O[..., :3] = oud_schoon(O, fx, fy); O[..., :3] *= O[..., 3:] / 255
-    col, al = los(stil(map_, fr) if c == STIL else clip(map_, c)[fr]); z, V = zones(col, al); r = col.copy()
+    col, al = los(over_bron(map_, s, i, alle, vel) if c == 'over' else stil(map_, fr) if c == STIL else clip(map_, c)[fr]); z, V = zones(col, al); r = col.copy()
     dicht = np.zeros(al.shape, bool)
     if c == '9098929c':
         hs = cv2.cvtColor(col.clip(0, 255).astype(np.uint8), cv2.COLOR_BGR2HSV); ys = np.where(z == 5)[0]
@@ -134,7 +146,7 @@ def beeld(map_, s, i, e, vel):
     # wat bij de vuist groenig is hoort bij zijn hand
     Y, X = np.mgrid[:al.shape[0], :al.shape[1]]
     f = np.clip(V / VR[z], 0, 1.14)[..., None]; k = z > 0; r[k] = (KLEUR[z] * f)[k]
-    S0 = .464 if s == 'ren' else .27 if c == STIL else .495
+    ys = np.where((al > .5).any(1))[0]; S0 = (np.ptp(np.where((O[..., 3] > 128).any(1))[0]) + 1) / (np.ptp(ys) + 1) if c == 'over' else .464 if s == 'ren' else .27 if c == STIL else .495
     p = np.dstack([r * al[..., None], al * 255]).astype(np.float32)
     q, fout = pas(p, O, S0)
     # huid op de vaste tint, en even licht als in het oude vel
@@ -142,14 +154,14 @@ def beeld(map_, s, i, e, vel):
     hu = ~k & (V < 135); r[~k] = col[~k]; r = huid(r, hu)
     hz = cv2.erode((zet((hu & (al > .99)).astype(np.float32) * 255, *q, W, H) > 250).astype(np.uint8), ro(5)) > 0; N = zet(np.dstack([r * al[..., None], al * 255]).astype(np.float32), *q, W, H)
     r[hu] *= np.median(O[hz][:, 2]) / np.median(N[hz][:, 2]); p = np.dstack([r * al[..., None], al * 255]).astype(np.float32); q, fout = pas(p, O, S0)
-    return dict(nr=nr, c=c, fr=fr, O=O, col=col, al=al, z=z, p=p, q=q, fout=fout, dicht=dicht)
+    return dict(s=s, nr=nr, c=c, fr=fr, O=O, col=col, al=al, z=z, p=p, q=q, fout=fout, dicht=dicht, over=c == 'over')
 def meng(D, e):
     O, p, (s, tx, ty, ry) = D['O'], D['p'], D['q']; H, W = O.shape[:2]; f = e['f']
     x, y = (f[0] - e['l'][4] + P_ - tx) / s, (f[1] - e['l'][5] + P_ - ty) / (s * ry)
     u = .495 / s; st = stok(D['col'], D['al'], x, y, 90 - f[2], u).astype(np.uint8); st = cv2.dilate(st, ro(int(9 * u) | 1)); N = zet(p, s, tx, ty, ry, W, H).clip(0, 255)
     sw = zet(st.astype(np.float32) * 255, s, tx, ty, ry, W, H) / 255
     g = lambda a: cv2.GaussianBlur(a, (0, 0), 1.6); d = np.abs(g(N) - g(O)); m = d[..., :3].max(2) + .35 * d[..., 3]
-    w = cv2.morphologyEx(np.clip((m - 17) / 14, 0, 1).astype(np.float32), cv2.MORPH_OPEN, ro(7)); w = np.maximum(w, np.clip(sw * 1.6, 0, 1)); w = cv2.GaussianBlur(cv2.dilate(w.astype(np.float32), ro(3)), (0, 0), .9)
+    w = cv2.morphologyEx(np.clip((m - 17) / 14, 0, 1).astype(np.float32), cv2.MORPH_OPEN, ro(7)) * (not D['over']); w = np.maximum(w, np.clip(sw * 1.6, 0, 1)); w = cv2.GaussianBlur(cv2.dilate(w.astype(np.float32), ro(3)), (0, 0), .9)
     roze = (np.minimum(O[..., 0], O[..., 2]) - O[..., 1] > 20).astype(np.uint8); w *= 1 - cv2.GaussianBlur(cv2.dilate(roze, ro(5)).astype(np.float32), (0, 0), .8)
     if D['nr'] in (1084, 1088):                         # hier liep de stok voor zijn sjerp langs en bleef er een gat over
         q = cv2.inpaint(np.clip(D['p'][..., :3] / np.maximum(D['al'][..., None], .05), 0, 255).astype(np.uint8), st, 5, cv2.INPAINT_TELEA).astype(np.float32); V = zet(np.dstack([q * D['al'][..., None], D['al'] * 255]).astype(np.float32), s, tx, ty, ry, W, H).clip(0, 255)
@@ -160,6 +172,12 @@ def meng(D, e):
     # niets buiten het oude silhouet dan een dun randje; langs de stok helemaal niets
     ruim = cv2.dilate((O[..., 3] > 70).astype(np.uint8), ro(5)).astype(np.float32); krap = cv2.dilate((O[..., 3] > 40).astype(np.uint8), ro(3)).astype(np.float32); bij = cv2.dilate((sw > .1).astype(np.uint8), ro(17))
     N = N * cv2.GaussianBlur(np.where(bij > 0, krap, ruim), (0, 0), .5)[..., None]
+    if D['over']:                                      # de sjaal kreeg in bouw.py in elk beeld dezelfde rand, en de tweede armband is daar weggehaald: dat blijft
+        from PIL import Image
+        if ('z', D['s']) not in _c: _c[('z', D['s'])] = np.array(Image.open(f"{OUD}/zones/{D['s']}.png"))
+        x, y, b, h = e['l'][:4]; Z = np.zeros((H, W), np.uint8); Z[P_:-P_, P_:-P_] = _c[('z', D['s'])][y:y + h, x:x + b]; cuff = zet(np.isin(D['z'], (6, 7)).astype(np.float32), s, tx, ty, ry, W, H) > .3
+        doek = cv2.morphologyEx(np.isin(Z, (2, 4)).astype(np.uint8), cv2.MORPH_CLOSE, ro(5)); q = doek | (cuff & (cv2.dilate(np.isin(Z, (5, 6)).astype(np.uint8), ro(9)) == 0)).astype(np.uint8)
+        w = np.maximum(w, cv2.GaussianBlur(cv2.dilate(q, ro(3)).astype(np.float32), (0, 0), .6))
     if D['dicht'].any(): w *= 1 - np.clip(zet(cv2.dilate(D['dicht'].astype(np.uint8), ro(7)).astype(np.float32), s, tx, ty, ry, W, H), 0, 1)
     U = N * (1 - w[..., None]) + O * w[..., None]; U[..., 3][U[..., 3] < 3] = 0
     # welk kledingstuk elk punt is, uit de hulpkleuren van de clip (voor zones.py): 1 tot 6 zoals daar, 7 huid, 0 weet ik niet
@@ -173,7 +191,7 @@ def vel_maken(map_, s, J, uit):
     """schrijft het vel opnieuw: dezelfde vakken, dus vuur.json, de zones en de plek van het amulet blijven kloppen"""
     pad = f'{OUD}/{s}.png'; oud = cv2.imread(pad, -1); vel = oud.astype(np.float32); nieuw = oud.copy(); gids = np.zeros(oud.shape[:2], np.uint8); n = 0; mist = []
     for i, e in enumerate(J['sets'][s]['b']):
-        D = beeld(map_, s, i, e, vel)
+        D = beeld(map_, s, i, e, vel, J['sets'][s]['b'])
         if D is None: mist.append(bak.RECEPT[s]['b'][i]); continue
         U, _, _, G = meng(D, e); a = U[..., 3:]; U = np.dstack([np.where(a > 0, U[..., :3] * 255 / np.maximum(a, 1), 0), a]).clip(0, 255); n += 1
         x, y, w, h, ox, oy = e['l']; nieuw[y:y + h, x:x + w] = U[P_:-P_, P_:-P_].round(); gids[y:y + h, x:x + w] = G[P_:-P_, P_:-P_]
@@ -183,7 +201,7 @@ def vel_maken(map_, s, J, uit):
             r = np.clip(ov[..., 3] / np.maximum(O, 1), 0, 1); v = np.dstack([k[..., :3], k[..., 3] * r]); v[v[..., 3] < 3] = 0; nieuw[Y:Y + h2, X:X + w2] = v.round()
             g = np.zeros(L.shape[:2], np.uint8); g[20:-20, 20:-20] = G; gids[Y:Y + h2, X:X + w2] = np.where(v[..., 3] > 0, g[20 + dy:20 + dy + h2, 20 + dx:20 + dx + w2], 0)
     os.makedirs(uit + '/bron/gids', exist_ok=True); cv2.imwrite(f'{uit}/bron/gids/{s}.png', gids, [cv2.IMWRITE_PNG_COMPRESSION, 9]); p = f'{uit}/{s}.png'; cv2.imwrite(p, nieuw, [cv2.IMWRITE_PNG_COMPRESSION, 9]); return f"{s}: {n} beelden scherper, {os.path.getsize(p) // 1024} kB (was {os.path.getsize(pad) // 1024 if pad != p else '?'})" + (f', zonder bron: {mist}' if mist else '')
-SETS = ['vecht', 'laden', 'spuw', 'spuwvol', 'slok', 'slokneer', 'lucht', 'val', 'land', 'slag1', 'slag2', 'ren', 'rol', 'stoot', 'flinch']
+SETS = ['vecht', 'laden', 'spuw', 'spuwvol', 'slok', 'slokneer', 'lucht', 'val', 'land', 'slag1', 'slag2', 'ren', 'rol', 'stoot', 'flinch', 'rust', 'laag', 'sluip', 'sprong', 'buk', 'fontein']
 def _een(t): return vel_maken(*t)
 if __name__ == '__main__':
     A = sys.argv[1:]; uit = OUD

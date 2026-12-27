@@ -319,7 +319,9 @@ losse lagen; de vlam op de fakkel is een lus uit Grok (`vfVlam`, zie De vlammen 
 - **De rol** heeft 29 beelden en duurt even lang als de gewone rol, het spel verplaatst hem (`ROL.afstand`).
 - **Scherp uit de originelen** (27-12-2026): vijftien sets (vecht, laden, spuw, spuwvol, slok, slokneer, lucht, val, land, slag1, slag2, ren, rol, stoot,
   flinch) komen sinds die dag uit de originele Grok-video's in `bron/clips/` in plaats van uit schermafdrukken: `tools/vuuramir/scherp.py`. Het vervangt
-  alleen de beeldpunten; het vakje in het vel, de tijden en de plek van fakkel en kalebas (vuur.json) zijn niet veranderd. De andere sets waren al scherp.
+  alleen de beeldpunten; het vakje in het vel, de tijden en de plek van fakkel en kalebas (vuur.json) zijn niet veranderd. De rusthouding, laag zitten, sluipen,
+  sprong, bukken en de fontein komen op dezelfde manier uit hun grote beelden in `bron/overtrek/` (de sjaal en drie tussenbeelden van bukken bleven zoals ze waren). Niet
+  opnieuw gebakken: `neer`, `flex` en `renslag`.
   Na `bak.py` op een van deze sets ook `scherp.py` draaien, anders is hij weer zacht. Het schrijft ook `bron/gids/<set>.png`, waar `zones.py` de kledingstukken uit haalt.
 - **Een set erbij**: recept in `bak.py`, draaien op de bronmap, klaar. Het spel gebruikt hem zodra hij in vuur.json staat (`vuurKan`).
 - **Geleend**: de versterkte klap gebruikt de doordraai (`slag2`). Geraakt worden: de flinch (set `flinch`, zie `notities/flinch.md`).
