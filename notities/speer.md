@@ -269,6 +269,43 @@ erom (`RAND_DIK`, zoals bij de Pathfinder). Een andere kleur is een regel in `KL
 dat maakt `jav.png` (worp, rug, liggend), de speer in de hand (`ar_<hoek>.png`, `los.json`) en het winkelplaatje opnieuw, en
 print de regel voor `ARDHI.speer` (de hoogte verandert met `DIKKER`).
 
+## de elite speer: Golden Opportunity (`GS`, `gsStap`, `gsWerp`, `gsTref`, `gsTreffer`)
+
+De drop van de elite N'ondo (`notities/nando.md`; hij is nog geen vijand in Co-op, dus de drop moet nog), voor Mkuki, zoals Kovu dat is
+voor de stokken. Het idee is van Tom (27-12-2026). Hij zit in Co-op (Survival, The Raid, The Heist en de Episode, zie "In Co-op"
+hieronder), in Test 114 (`geestspeer: true`) en in de sandbox (de knop Golden Opportunity). `gsAan` zegt of je hem hebt.
+
+- **De klok.** De groef in het blad loopt in `GS.zet.koel` (30) seconden vol goud, ook als de speer niet in je hand zit. Een treffer
+  van dichtbij met deze speer (steek, lage zwaai, draaislag; `gsTreffer`, uit `gifRaak`) haalt er `GS.zet.eraf` (2) seconden af,
+  een keer per zwaai (`GS.slag`). De shove telt niet. In een level begint hij op `GS.eerst` (5) seconden.
+- **Vol.** Hij blijft vol tot je gooit. Terwijl je spant staat er een gouden speerpunt boven wie hij gaat raken (`gsDoelen`).
+- **De worp.** `looseSpear` (en `rolWorpLos`) roept `gsWerp` aan in plaats van de speer los te laten: `gsGeesten` krijgt er een, `thr`
+  gaat op null en Mkuki staat even uitgestrekt in het steekbeeld met zijn eigen speer. De geest vliegt recht, zonder zwaartekracht,
+  door `GS.zet.max` (3) vijanden, `GS.zet.schade` (2) keer een gewone treffer per vijand (via `vsSchade` en `vsHit`, zoals het vuur:
+  langs kooi en zweep). Slangen en schorpioenen gaan gratis mee (`GS.klein`). Hij stopt op een schild (daar is de Shield Piercer
+  voor), op een muur, of na `GS.ver` Amirs, en lost dan op van de staart naar de punt. De geest zelf laadt de klok niet op.
+- **Hoe hij eruitziet.** `SPEER_SOORTEN.gouden`. `tools/gouden_speer.py` bouwt `jav.png` en de hoeken in de hand (`gs_<hoek>.png`) op het
+  doek van de Pathfinder, uit de plaat van Tom, met een koperen knop en ringen en een gebonden blauwe sjerp, en zet in `los.json`
+  (`gs`) waar de groef zit. Het spel tekent de rest: `gsSpeerLicht` (altijd een gloeiende koperen groef met een lichtje dat erdoor
+  loopt; vol het hele blad in goud licht), `gsSjerp` (de waaiende einden) en `gsVoorTeken` (vonken, ringen, licht op de grond en de
+  geest). Alles is een keer gebakken (`gsBak`), dus geen `ctx.filter` per beeld. Omdat de speer beweegt slaat `mkLosBeeld` het
+  onthouden van het beeld over, net als bij de Pathfinder.
+- **Vol worden** geeft een flits, een ring, een barst vonken en een klank, en in de actiebalk springt het vak op in goud.
+- **In Co-op** (Tom, 27-12-2026).
+  - Te koop, 100 goud, tab Spears (`gouden` in `MPC_WINKEL`), een per speler, hij neemt een speerplek in (`mpcSpeciaalTel`). Zolang zijn
+    elite er niet is; daarna hoort hij een drop te zijn.
+  - **Niemand staat stil.** Tom wil in Co-op geen stilstaand beeld: `gsStop` doet daar niets, en lopen breekt de uitgestrekte houding
+    na de worp meteen af (`gs.pose` in `gsStap`). In Test 114 blijft de korte stop op een treffer.
+  - Altijd de vaste getallen (`gsZ`), dus niet wat iemand in zijn browser met Spear: tune instelde.
+  - De werper bepaalt wie zijn geest raakt. Een gast meldt het via `vsMeld` (`q.gs`), de host rekent met `gsKlap`. De klok is van
+    jezelf: een gast telt zijn treffers in `mpcHitDoor`, en de host telt die niet voor zijn eigen speer (`mpcWissel` in `gifRaak`).
+  - De anderen zien je klok in de speer (`gd` in de stand, `gsVan` tijdens het tekenen; ook op je rug en op de grond), een gouden
+    gloed met een ring en een klank als hij vol is (`gsAnderTeken`), en je geest met zijn treffers (bericht `gs`: w, r en o, `gsVanNet`).
+  - Proef: `node tools/mptest.js --geestzien --spelers 2 --soorten bandiet`.
+- **Afstellen.** Spear: tune (rechtsonder in Test 114): cooldown, wat een treffer eraf haalt, schade en aantal vijanden. Het paneel
+  is gedeeld met de stadswacht (`tunePaneel`). Bewaard in de browser (`amir_gs_zet`).
+- **Nakijken.** `node tools/gouden_test.js [map]`, met een map ook afdrukken.
+
 ## de Shield Piercer: door het schild heen (`SPEER_KANS`, `spStap`, `piercerDoor`, `piercerFx`, `sbPiercer`)
 
 Gevraagd (23-11-2026): nog een speer voor de winkel van Co-op, die door een schild gaat, en er uniek uitziet. Uit een Grok-plaat
