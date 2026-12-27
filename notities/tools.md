@@ -509,3 +509,8 @@ De proef van 26-12-2026 (alle vijandsoorten aan, twee rondes): 450 MB werd 320 M
 
 `node tools/kleigrond_gelijk.js [--kaart heist] [--breed 1920 --hoog 1080] [--dpr 1.5]`: zie "Wat onder de strook ligt" in
 `notities/grondsoort.md`.
+
+## De levels van de arena: tools/arena_sim.js
+
+Meet de levels van de arena van Ishmul en legt ze naast de rondes van Survival (`notities/arena-levels.md`). Zonder opdracht toont hij de lijst. De levels staan in
+`tools/arena_levels.js`, de uitkomst in `arena_levels.json` en `arena_formule.json`; die twee schrijf je niet met de hand.

@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 27-12-2026 | De arena van Ishmul krijgt 30 levels die precies zo zwaar zijn als de Survival-ronde van dat potje, ook met Custom en met 1 tot 4 spelers. Een level is een ronde, het aantal per bezoek staat in de lobby, en het loopt door tot het onmogelijk is. Boven mensen en dieren (geen hyena's), beneden dieren, soms een kooiman, en Reinier uit een zijpoort; alleen de chaser wisselt van verdieping. Een testlevel mag. Eerst de lijst, dan bouwen | Tom: hetzelfde als bij de karavaan, en het gaat om het algemene krachtniveau, niet om welke items goed samengaan | notities/arena-levels.md |
 | 27-12-2026 | Mkuki en Bhubesi staan met hun filmpjes in de gids How to fight in de lobby, net als Mwenge. Mkuki heeft nog geen verdieping | Tom: zet ze erin als ze klaar zijn, en merge het | notities/vechtgids.md |
 | 27-12-2026 | Het stof in de ogen van de speer (`STOF`) heet voor de speler **Blinding Sweep**; "Sand in the eyes" is hooguit de uitleg eronder. De teksten in het spel zijn nog niet aangepast | Tom: de aanval verdient een betere naam | notities/vechtgids.md |
 | 27-12-2026 | De kern van Mkuki in de gids: Stab and shove, Throw, Low sweep, Blinding Sweep en Full Circle, en een kernfilmpje met alle vijf. | Tom: de basisaanval eerst, en de lage zwaai hoort bij de kern | notities/vechtgids.md |
