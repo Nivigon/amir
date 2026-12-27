@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 27-12-2026 | Een gekocht wapen doe je meteen aan, nog in de winkel: Preparing weapons en Equipped komen direct bij de koop, zonder vraag of knop. Vervangt het "zodra iedereen Ready is" van 25-12-2026; de ronde wacht nog steeds tot het bij het hele team klaarstaat | Tom: hij zag Equipped pas op weg van de verftuin van Kofara naar het gevecht. Hij noemde een knop of meteen bij de koop; meteen koos Claude, dat scheelt een klik | notities/wapens.md |
 | 27-12-2026 | De verdieping van Mkuki: Roll throw, Running stab en Turn and throw. Omlaag mikken valt af, dat zit niet in Survival | Tom: neem de drie op; de ruil van omlaag mikken voor teruggooien is van Claude | notities/vechtgids.md |
 | 27-12-2026 | Mkuki en Bhubesi staan met hun filmpjes in de gids How to fight in de lobby, net als Mwenge | Tom: zet ze erin als ze klaar zijn, en merge het | notities/vechtgids.md |
 | 27-12-2026 | Het stof in de ogen van de speer (`STOF`) heet voor de speler **Blinding Sweep**; "Sand in the eyes" is hooguit de uitleg eronder. De teksten in het spel zijn nog niet aangepast | Tom: de aanval verdient een betere naam | notities/vechtgids.md |

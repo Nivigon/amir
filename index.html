@@ -660,6 +660,8 @@
   #wapkaart.aan img{animation:wapbeeld .7s ease-out}
   @keyframes wapaan{0%{box-shadow:0 0 26px rgba(242,199,90,.7)}100%{box-shadow:0 0 0 rgba(242,199,90,0)}}
   @keyframes wapbeeld{0%{transform:scale(1.16);filter:brightness(1.9)}100%{transform:none;filter:none}}
+  #wapkaart.kamer{left:34%}                          /* in de winkelkamer: boven Amir, naast de bordjes */
+  #wapkaart.kaarten{left:16%;top:12%;min-width:0;max-width:28vw}   /* de winkel met kaarten (het Duel): links van het paneel */
   #wapkaart.klein{min-width:0;gap:9px;padding:5px 13px 5px 7px}
   #wapkaart.klein img{width:34px;height:34px}
   #wapkaart.klein b{font-size:15px}
@@ -27642,8 +27644,8 @@ function stokUitBank(set, f){
 // Wie een wapen koopt meldt dat meteen aan het team ('wapkit'), en iedereen zet de beelden ervan klaar in de outfit van de koper: de
 // stokken (stokSkinLaad, NA_WARM) en de fakkel en kalebas van Torch (WAPK.rij). Wie alles van het team klaar heeft meldt dat aan de
 // host ('wapok'), en die laat de ronde pas beginnen als iedereen zover is (wapHoud), hooguit WAPK.max s later.
-// De koper houdt zijn oude wapen in de hand (wapHand) tot het kaartje op Equipped springt: een wissel in een keer, op een rustig moment
-// (wapMoment). Een wapen dat niets hoeft te laden (een speer, Hardwood) krijgt hetzelfde korte kaartje.
+// De koper doet het meteen bij de koop aan, ook met de winkel nog open (wapMoment). Tot het kaartje op Equipped springt houdt hij zijn oude
+// wapen in de hand (wapHand): een wissel in een keer. Een wapen dat niets hoeft te laden (een speer, Hardwood) krijgt hetzelfde korte kaartje.
 const WAPK = { min: 1, na: 1.5, max: 20, budget: 8,   // s Preparing op zijn minst, s Equipped, hooguit zo lang wachten, en ms per beeld als er niet gevochten wordt
   lijst: ['hout', 'klauw', 'goud', 'ardhi', 'kovu', 'pathfinder', 'piercer', 'ardhireach', 'zwarefakkel', 'iluvatar'],   // deze krijgen het kaartje
   K: null, hand: '', zag: {}, nieuw: [], toont: [], fase: '', t: 0, wachtT: 0, team: '', rij: [], bezig: new Set(), klaar: new Set(), kijk: 0, houdT: 0, houdVan: '', tekst: '' };
@@ -27704,11 +27706,8 @@ function wapKlaar(p, s){
 function wapRustig(){ return !!WAPK.K && !sandbox && !!pvp.coop && (pvp.coop.inWinkel || pvp.coop.fase === 'wacht' || pvp.coop.fase === 'arena' && !!pvp.coop.arena && pvp.coop.arena.fase !== 'vecht'); }   // er wordt niet gevochten: meer tijd per beeld
 // ms per beeld om te laden en te kleuren. Op een traag toestel duurt een beeld lang en zijn er weinig: dan een derde van die tijd
 function wapBudget(dt){ return wapRustig() ? Math.min(40, Math.max(WAPK.budget, dt * 1000 / 3)) : NA_WARM.budget; }
-function wapMoment(){                                // mag het kaartje nu: niet in de winkel zelf, wel zodra iedereen Ready is
-  if (paused || winkelUIAan || stadTrapFade || dead) return false;
-  const C = sandbox ? null : mpcWs(); if (!C || !C.inWinkel) return true;
-  return !!C.vertrek || !!(C.wc && C.wc.fase !== 'open');
-}
+function wapStil(){ return paused && !winkelUIAan; }   // de winkel van het Duel zet het spel op pauze, maar het kaartje loopt daar door
+function wapMoment(){ return !wapStil() && !stadTrapFade && !dead; }   // mag het kaartje nu: meteen bij de koop, ook met de winkel open
 function wapStap(dt){
   const K = wapBron(); if (!K){ if (WAPK.K) wapReset(); return; }
   if (WAPK.K !== K){ wapReset(); WAPK.K = K; WAPK.hand = wapSoort(); WAPK.zag = wapHeb(); }
@@ -27731,20 +27730,23 @@ function wapStap(dt){
   }
   for (const k of WAPK.lijst){
     if (heb[k] > (WAPK.zag[k] || 0)){ if (!WAPK.nieuw.includes(k)) WAPK.nieuw.push(k); }
-    else if (heb[k] < WAPK.zag[k]) WAPK.nieuw = WAPK.nieuw.filter(x => x !== k);   // teruggebracht of verkocht
+    else if (heb[k] < WAPK.zag[k]){                 // teruggebracht of verkocht: ook het kaartje Equipped ervan is weg
+      WAPK.nieuw = WAPK.nieuw.filter(x => x !== k);
+      if (WAPK.fase === 'aan' && WAPK.toont.includes(k)){ WAPK.fase = ''; wapKaart(); }
+    }
   }
   WAPK.zag = heb;
   const anders = WAPK.hand !== s; WAPK.wachtT = anders ? WAPK.wachtT + dt : 0;
   if (anders && WAPK.hand.split(':')[0] !== s.split(':')[0]) WAPK.hand = s;   // een ander soort wapen (de sandbox): meteen
   const klaar = !anders || wapKlaar(mij, s) || WAPK.wachtT > WAPK.max;
   if (WAPK.fase === 'voor'){
-    if (!paused) WAPK.t += dt;
+    if (!wapStil()) WAPK.t += dt;
     WAPK.toont = WAPK.nieuw.slice();
     if (!WAPK.nieuw.length){ WAPK.fase = ''; wapKaart(); }
     else if (WAPK.t >= WAPK.min && klaar){ wapPak(s); WAPK.fase = 'aan'; WAPK.t = 0; WAPK.nieuw = []; playHppotionPickupSound(); wapKaart(); }
     else wapKaart();
   } else if (WAPK.fase === 'aan'){
-    if (!paused && (WAPK.t += dt) >= WAPK.na){ WAPK.fase = ''; wapKaart(); }
+    if (!wapStil() && (WAPK.t += dt) >= WAPK.na){ WAPK.fase = ''; wapKaart(); }
   } else if (WAPK.nieuw.length){
     if (wapMoment()){ WAPK.fase = 'voor'; WAPK.t = 0; WAPK.toont = WAPK.nieuw.slice(); wapKaart(); }
   } else if (anders && klaar) wapPak(s);             // zonder kaartje: teruggebracht, of een nieuwe kalebas van Torch
@@ -27768,7 +27770,7 @@ function wapKaart(){
   if (!f){ el.className = ''; return; }
   const L = WAPK.toont, k = L[L.length - 1], C = !sandbox && pvp && pvp.coop, src = wapBeeld(k), im = el.querySelector('img');
   const klein = !!C && !wapRustig();   // midden in een ronde: klein
-  el.className = 'on ' + f + (klein ? ' klein' : '');
+  el.className = 'on ' + f + (winkelUIAan ? wkk.aan ? ' kamer' : ' kaarten' : klein ? ' klein' : '');
   if (im.getAttribute('src') !== src) im.src = src;
   el.querySelector('b').textContent = L.map(wapNaam).join(' + ');
   el.querySelector('span').textContent = f === 'voor' ? 'Preparing weapons\u2026' : 'Equipped';

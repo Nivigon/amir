@@ -40,7 +40,8 @@ srv.listen(0, async () => {
   const uit = (p) => p.evaluate(() => ({ L: __L, mis: KLEURMIS.n, wat: KLEURMIS.wat }));
   const koop = (p, k) => p.evaluate(k => { mpcWs().goud = 900; const q = MPC_WINKEL.find(x => x.k === k); mpcWinkelKoop(q); return !!mpKoop()[k]; }, k);
   const inWinkel = async p => { await p.evaluate(() => { godMode = true; mpcWinkelIn(); }); await p.waitForFunction(() => pvp.coop.inWinkel && !stadTrapFade); await p.waitForTimeout(500); };
-  const ready = p => p.evaluate(() => { if (winkelUIAan) winkelUIDicht(); mpcKlaarDruk(true); });
+  const toonbank = async p => { await p.evaluate(() => { window.__plek = world; world = MPC_WINKEL_KAMER.toonbank + 40; onGround = true; jump = null; winkelUIOpen(); }); await p.waitForFunction(() => wkkAan(), null, { timeout: 30000 }); await p.waitForTimeout(800); };   // de echte winkelkamer
+  const ready = p => p.evaluate(() => { if (winkelUIAan) winkelUIDicht(); if (window.__plek != null){ world = __plek; __plek = null; } mpcKlaarDruk(true); });
   const foto = async (p, n) => { if (shots) await p.screenshot({ path: path.join(shots, n + '.png') }); };
   // de regels van een nette wissel: nooit beweging voor beweging, een Preparing van minstens WAPK.min en dan pas de nieuwe stok
   const wissel = (r, naam, van, naar) => {
@@ -52,19 +53,21 @@ srv.listen(0, async () => {
   };
   const D = {
     winkel: async () => {
-      const p = await open(); await city(p, 'stok', 'firedancer'); await klaar(p); await inWinkel(p); await koop(p, 'hout'); await p.waitForTimeout(200); await volg(p);
+      const p = await open(); await city(p, 'stok', 'firedancer'); await klaar(p); await inWinkel(p); await toonbank(p); await koop(p, 'hout'); await p.waitForTimeout(200); await volg(p);
       const t = await p.evaluate(() => performance.now()); meld(await koop(p, 'klauw'), 'Lion Claw gekocht');
       await p.waitForFunction(() => { const T = wapTeam(); return T.ok[0] === wapStand(); }); console.log('     klaar na ' + Math.round(await p.evaluate(t => performance.now() - t, t)) + ' ms');
-      await p.waitForTimeout(1500); meld(await p.evaluate(() => WAPK.fase === '' && stokSkinNu() === null), 'in de winkel nog geen kaartje, en nog de oude stok');
-      await ready(p); await p.waitForFunction(() => WAPK.fase === 'voor'); await p.waitForTimeout(500); await foto(p, 'winkel_voor');
       await p.waitForFunction(() => WAPK.fase === 'aan'); await p.waitForTimeout(500); await foto(p, 'winkel_aan');
+      meld(await p.evaluate(() => winkelUIAan && pvp.coop.inWinkel && stokSkinNu() === 'klauw'), 'meteen bij de koop Equipped, met de winkel nog open');
       meld((await p.evaluate(() => document.querySelector('#wapkaart b').textContent)) === 'Hardwood sticks + Lion Claw sticks', 'twee dingen gekocht: samen op een kaartje');
-      await p.waitForFunction(() => !pvp.coop.inWinkel && !WAPK.fase); await p.waitForTimeout(1500); wissel(await uit(p), 'winkel', 'stokken', 'stokken_klauw');
+      await p.waitForFunction(() => !WAPK.fase); await ready(p); await p.waitForFunction(() => !pvp.coop.inWinkel); await p.waitForTimeout(1500); const na = await uit(p); wissel(na, 'winkel', 'stokken', 'stokken_klauw');
+      meld(na.L.filter((x, i, L) => x.f === 'voor' && (!i || L[i - 1].f !== 'voor')).length === 1, 'na Ready komt het kaartje niet nog eens');
       // teruggeven na het kopen: geen kaartje
       await inWinkel(p); await p.evaluate(() => { __L.length = 0; mpKoop().kovu = false; }); await p.evaluate(() => { mpKoop().klauw = false; }); await p.waitForTimeout(600);
       meld(await p.evaluate(() => stokSkinNu() === null && __L.every(x => !x.f)), 'verkocht: meteen de gewone stok, zonder kaartje');
-      await koop(p, 'goud'); await p.waitForTimeout(150); await p.evaluate(() => mpcUndo()); await ready(p); await p.waitForTimeout(2500);
-      meld(await p.evaluate(() => stokSkinNu() === null && __L.every(x => !x.f)), 'gekocht en Undo: geen kaartje'); await p.context().close();
+      await koop(p, 'goud'); await p.waitForTimeout(150); await p.evaluate(() => mpcUndo()); await p.waitForTimeout(2500);
+      meld(await p.evaluate(() => stokSkinNu() === null && !WAPK.fase && __L.every(x => x.f !== 'aan')), 'gekocht en snel Undo: het kaartje gaat weg, nooit Equipped');
+      await toonbank(p); await koop(p, 'goud'); await p.waitForFunction(() => WAPK.fase === 'aan'); if (shots){ await p.evaluate(() => { wkkKan = () => false; wkk.aan = false; winkelUIEl.classList.remove('kamer'); wapKaart(); winkelUIToon(); }); await p.waitForTimeout(300); await foto(p, 'winkel_kaarten'); } await p.evaluate(() => mpcUndo()); await p.waitForTimeout(700);
+      meld(await p.evaluate(() => stokSkinNu() === null && !WAPK.fase), 'Undo na Equipped: het kaartje weg en de gewone stok terug'); await p.context().close();
     },
     wacht: async () => {                           // de beelden van de nieuwe stok komen niet binnen
       const p = await open(); await city(p, 'stok', 'firedancer'); await klaar(p); await inWinkel(p); await p.evaluate(() => { mpKoop().hout = true; LAAD_OPNIEUW.hang = 999; WAPK.max = 16; }); await p.waitForTimeout(200); await volg(p);
@@ -85,15 +88,15 @@ srv.listen(0, async () => {
       meld(await p.evaluate(w => pvp.coop.ronde === w, w), 'dezelfde ronde'); await p.context().close();
     },
     torch: async () => {
-      const p = await open(); await city(p, 'vuur'); await klaar(p); await inWinkel(p); await volg(p); await koop(p, 'zwarefakkel'); await koop(p, 'kalgroot');
+      const p = await open(); await city(p, 'vuur'); await klaar(p); await inWinkel(p); await toonbank(p); await volg(p); await koop(p, 'zwarefakkel'); await koop(p, 'kalgroot');
       await p.waitForFunction(() => wapTeam().ok[0] === wapStand()); console.log('     klaar na ' + (await p.evaluate(() => __L[__L.length - 1].t)) + ' ms, ' + (await p.evaluate(() => va.doek.size)) + ' beelden');
-      meld(await p.evaluate(() => vaSpulNu() === '' && vaSpulVol() === 'z1'), 'nog de gewone fakkel in de hand'); await ready(p); await p.waitForFunction(() => WAPK.fase === 'voor'); const n = await p.evaluate(() => va.doek.size);
-      await p.waitForFunction(() => WAPK.fase === 'aan'); await p.waitForTimeout(400); await foto(p, 'torch_aan'); await p.waitForFunction(() => !pvp.coop.inWinkel && !WAPK.fase); await p.waitForTimeout(500);
-      const a = await p.evaluate(n => { const v = va.doek.size, kl = vaOutfitNu(); let mist = 0; for (const s in va.data.sets) va.data.sets[s].b.forEach((_, f) => { const x = va.doek.size; vaDoek(s, f, kl); if (va.doek.size > x) mist++; }); return { spul: vaSpulNu(), mist, v, n }; }, n);
+      await p.waitForFunction(() => WAPK.fase === 'aan'); const n = await p.evaluate(() => va.doek.size); meld(await p.evaluate(() => pvp.coop.inWinkel && !pvp.coop.vertrek && vaSpulNu().replace('u', '') === 'z1'), 'meteen bij de koop in de hand, voor Ready');
+      await p.waitForTimeout(400); await foto(p, 'torch_aan'); await ready(p); await p.waitForFunction(() => !pvp.coop.inWinkel && !WAPK.fase); await p.waitForTimeout(500);
+      const a = await p.evaluate(n => { const v = va.doek.size, kl = vaOutfitNu(); let mist = 0; for (const s in va.data.sets) va.data.sets[s].b.forEach((_, f) => { const x = va.doek.size; vaDoek(s, f, kl, 'z1'); if (va.doek.size > x) mist++; }); return { spul: vaSpulNu().replace('u', ''), mist, v, n }; }, n);
       meld(a.spul === 'z1' && !a.mist, 'daarna de zware fakkel en de grote kalebas, elk beeld stond klaar', a); wissel(await uit(p), 'torch'); await p.context().close();
     },
     speer: async () => {
-      const p = await open(); await city(p, 'speer', 'mk3'); await klaar(p); await inWinkel(p); await volg(p); await koop(p, 'pathfinder'); await ready(p); await p.waitForFunction(() => WAPK.fase === 'aan'); await p.waitForTimeout(300); await foto(p, 'speer_aan');
+      const p = await open(); await city(p, 'speer', 'mk3'); await klaar(p); await inWinkel(p); await toonbank(p); await volg(p); await koop(p, 'pathfinder'); await p.waitForFunction(() => WAPK.fase === 'aan'); await p.waitForTimeout(300); await foto(p, 'speer_aan'); await ready(p);
       await p.waitForFunction(() => !pvp.coop.inWinkel && !WAPK.fase); wissel(await uit(p), 'speer'); await p.context().close();
     },
     sandbox: async () => {
