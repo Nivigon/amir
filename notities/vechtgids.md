@@ -17,7 +17,7 @@ ook (dan zie je niet welk wapen je kiest).
   smaller, en onder 640 px is het alleen de tekst (de regel met toetsen eronder valt onder 660 px weg). Alle drie de stammen openen de gids (sinds 27-12-2026). Een stam zonder rij in `VECHTGIDS` heeft het filmpje wel, met
   zijn naam erin, maar het opent niets; onder 680 px hoog valt het weg.
 - **De core kit** (`vgCore`, `vgKies`): het grote scherm speelt `kern`; de namen in beeld en de kaart die oplicht komen uit `kern.namen` (vanaf welke seconde).
-  Klik op een ability en zijn eigen filmpje speelt; heeft hij er twee (Fire breath: Small fire en Big fire; Full Circle: een blinde vijand en After a miss), dan achter elkaar. Terug met de knop
+  Klik op een ability en zijn eigen filmpje speelt; heeft hij er twee (Fire breath: Small fire en Big fire; Full Circle: een blinde vijand en After a miss; Throw: de worp en Pick it up), dan achter elkaar. Terug met de knop
   Full core kit linksboven in beeld, of nog een klik op dezelfde kaart. `vg.nr` is -1 bij het hele filmpje.
 - **De verdieping** (`vgDiep`, `vgGroot`): een kaart per filmpje, bij vier in twee rijen van twee (`.gzes.vier`), bij drie een rij in het midden (`.gzes.rij`), bij meer dan zes vier op een rij (`.gzes.acht`). Een upgrade uit de winkel heeft `winkel: true` en krijgt het label Shop upgrade (`vgWinkel`). Het filmpje speelt in de kaart onder de muis, de rest toont een plaatje (`<clip>.webp`, `FOTO` in het opnamescript); een klik maakt hem groot.
 - **Toetsen**: de pijlen kiezen de volgende, Esc of ernaast klikken sluit. De start van het potje sluit hem ook (`mpBroekStart`). Een tab met logo per stam in `VECHTGIDS`.
@@ -109,6 +109,7 @@ your distance), de lage zwaai hoort bij de kern, en de naam Blinding Sweep.
 | `kit` | de hele kern in een filmpje | alles hieronder | steek, duw, steek; een worp; zand op drie tegelijk; Full Circle op de eerste, de lage zwaai op de andere twee. Alle vier dood |
 | `stab_shove` | Stab and shove (naam: voorstel van Claude) | F | op afstand een leven, te dichtbij de duw zonder schade, op afstand weer raak |
 | `throw` | Throw | F vasthouden, E | van ver een leven, de speer van zijn rug, een steek, en de geworpen speer oprapen |
+| `throw_pickup` | Pick it up (tweede filmpje van Throw) | F vasthouden, E | met maar een speer: na de worp lege handen, het E-knopje van het spel bij de speer, en E raapt hem op |
 | `low_sweep` | Low sweep | ↓ + F kort | raakt links en rechts tegelijk |
 | `blinding_sweep` | Blinding Sweep | ↓ + F vasthouden | iedereen voor je die je aankijkt en binnen `STOF.bereik` staat is blind |
 | `full_circle` | Full Circle | F op een blinde vijand | telt dubbel: twee levens in een klap |
@@ -124,4 +125,6 @@ your distance), de lage zwaai hoort bij de kern, en de naam Blinding Sweep.
 - **De duw komt pas als hij echt tegen Amir aan staat** (`shoveDoel`). Uit zichzelf stopt een bandiet op steekafstand, dus doet Amir een stap
   naar hem toe.
 - Veel bandieten komen al gewond aan (`hpNu`, `erbijHp`), zodat ze in het filmpje dood kunnen gaan. De schade zelf is echt.
+- **De ren**: het opnamelevel is een oud testlevel en heeft de oude ren (`REN_KLEM_OUD`), dus `START.spear` haalt het uit die lijst. Op 27-12-2026 zijn de zeven filmpjes
+  waarin Amir rent opnieuw opgenomen met de klem-ren (`notities/ren.md`); in de twee zandfilmpjes, de lage zwaai en het kaartje rent hij niet.
 - `geenRug`: zonder speer op de rug. Die staat in de duw, de zwaai en het zand los naast Amir getekend.
