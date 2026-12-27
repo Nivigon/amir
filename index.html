@@ -32510,13 +32510,20 @@ function vsStatus(){                               // [het woord, hoe zichtbaar]
   return vsVaartNu() ? [VS_STATUS.vaart, vsVaartSnel() ? 1 : Math.min(1, vsVaart / VS_STATUS.weg)] : null;
 }
 function vsStatusTeken(sx, topY, scale){
-  const s = vsStatus(); if (!s || dazed || ontwTekst > 0 || reinaBangNu() || bomT >= 0) return;   // Dazed, Disarmed, Shaken en het bommetje staan op dezelfde plek en gaan voor
-  const ah = CHAR_H * scale, fs = Math.max(11, ah * VS_STATUS.maat);
-  const y = topY - ah * VS_STATUS.los - (amirHpBalkAan() ? ah * amirBalkLos() + hpBalkHoog(ah) : ah * 0.1 + Math.max(5, ah * VS_PUNT.hoog));   // boven zijn levens, of zonder levensbalk boven de vuurblokjes
-  ctx.save(); ctx.globalAlpha = s[1];
-  ctx.font = '900 ' + (fs * (1 + 0.04 * Math.sin(vsKlok * 11))).toFixed(1) + 'px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.lineJoin = 'round';
+  const s = vsStatus(); if (!s || dazed || ontwNu() || reinaBangNu() || bomT >= 0) return;   // Dazed, Disarmed, Shaken en het bommetje staan op dezelfde plek en gaan voor
+  statusWoord(s[0], sx, statusWoordY(topY, scale), scale, s[1], vsKlok);
+}
+// een geel statuswoord boven een Amir (VS_STATUS, en DISARMED uit ONTW); y: de onderkant, a: hoe zichtbaar, t: de klok (s) waarop het klopt
+function statusWoordY(topY, scale){                // boven zijn levens, of zonder levensbalk boven de vuurblokjes
+  const ah = CHAR_H * scale;
+  return topY - ah * VS_STATUS.los - (amirHpBalkAan() ? ah * amirBalkLos() + hpBalkHoog(ah) : ah * 0.1 + Math.max(5, ah * VS_PUNT.hoog));
+}
+function statusWoord(woord, sx, y, scale, a, t){
+  const fs = Math.max(11, CHAR_H * scale * VS_STATUS.maat);
+  ctx.save(); ctx.globalAlpha = a;
+  ctx.font = '900 ' + (fs * (1 + 0.04 * Math.sin(t * 11))).toFixed(1) + 'px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.lineJoin = 'round';
   ctx.lineWidth = Math.max(2, fs * 0.24); ctx.strokeStyle = 'rgba(20,12,6,0.9)'; ctx.fillStyle = '#ffd84a';
-  ctx.strokeText(s[0], sx, y); ctx.fillText(s[0], sx, y);
+  ctx.strokeText(woord, sx, y); ctx.fillText(woord, sx, y);
   ctx.restore();
 }
 // de kalebas aan zijn mond
@@ -34452,7 +34459,7 @@ const ONTW = {
   // hoog: het midden dan boven de grond (px van vuur.json); vlam: de maat van de vlam, in de lucht en op de grond
   fakkel: { beeld: 'fakkel_1', lig: 1.417, hoog: 11, vlam: [0.95, 0.7] }
 };
-let stokKwijt = false;
+let stokKwijt = false, ontwSpeer = false;            // ontwSpeer: je speer is uit je hand geslagen en je hebt nog geen andere
 const ontwVlucht = [], losseStokken = [];
 // de losse stok per soort (tools/stok_los.py): '' de gewone en Hardwood (los.png), anders los_<soort>.png. De stokken die
 // wegvliegen zijn de stokken die je op dat moment had (ontwStokSoorten), niet altijd de gewone
@@ -34472,7 +34479,7 @@ function ontwStokSoorten(){
   return [s, s];
 }
 // (de vuurspuwer verliest zijn fakkel: ontwFakkelNu)
-function ontwReset(){ stokKwijt = false; ontwVlucht.length = 0; losseStokken.length = 0; }
+function ontwReset(){ stokKwijt = false; ontwSpeer = false; ontwVlucht.length = 0; losseStokken.length = 0; }
 function wapenKwijt(fromLeft){
   if (!ONTW.aan || dead || !running) return;
   const dir = fromLeft ? 1 : -1, sc = nowScale(), x0 = playerX(), h0 = ph + CHAR_H * ONTW.hand;
@@ -34491,22 +34498,20 @@ function wapenKwijt(fromLeft){
   } else if (spearFound && !mesInHand()){
     const blauw = speerBlauw;
     spear = false; spearFound = false; spearX = null; spearH = null; thr = null; atkFrame = -1; atkAcc = 0; swFrame = -1;
-    setSpearLabel();
+    ontwSpeer = true; setSpearLabel();
     if (rugAan() && rugSperen.length && !rugTrekT) rugTrekT = ONTW.rugNa;   // de volgende van je rug, maar niet meteen
     vlieg('speer', 1, 1, dir === 1 ? 0 : Math.PI, { blauw });
   } else return;
   if (reiGeluid) reiZeg('ruk');
   shake = Math.max(shake, 0.18);
-  ontwTekst = 1.4;
 }
-let ontwTekst = 0;                                   // s dat "Disarmed" boven Amir staat
 // waar een wapen landt: niet in een ravijn of water, en binnen de wanden
 function ontwLandX(x, dir){
   for (let i = 0; i < 80 && (inGap(x) || waterDepthAt(x) > 0.3); i++) x -= dir * 40;
   return Math.min(cliffAt().wall - 60, Math.max(endWall() + 60, x));
 }
 function ontwStap(dt){
-  if (ontwTekst > 0) ontwTekst = Math.max(0, ontwTekst - dt);
+  if (ontwSpeer && (spearFound || STOK_AAN)) ontwSpeer = false;   // weer een speer in je hand
   for (let i = ontwVlucht.length - 1; i >= 0; i--){
     const v = ontwVlucht[i];
     v.x += v.vx * dt; v.h += v.vh * dt; v.vh -= CHAR_H * ONTW.g * dt; v.rot += v.vr * dt;
@@ -34600,16 +34605,15 @@ function ontwTeken(groundY, scale, cx){
     else ontwStokTeken(cx + (k[0] - world), groundY - k[1] * scale - CHAR_H * scale * 0.025, scale, k[3] || 0, k[2], 1, k[4] || '');
   }
 }
-// "Disarmed" boven Amir, zoals Dazed
+// DISARMED boven zijn balkjes zolang hij zijn wapen kwijt is, in de gele stijl van STUNNED; ook boven een teamgenoot (ow in zijn stand)
+function ontwNu(){ return !dead && (stokKwijt && STOK_AAN || ontwSpeer && !spearFound && !mesInHand()); }
 function ontwTekstTeken(sx, topY, scale){
-  if (!(ontwTekst > 0) || dead || dazed) return;
-  const ah = CHAR_H * scale, a = Math.min(1, ontwTekst / 0.3);
-  ctx.save(); ctx.globalAlpha = a;
-  ctx.font = 'bold ' + Math.round(ah * 0.1) + 'px Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-  const y = topY - ah * (HP_BALK && !sandbox ? 0.26 : vsPunten() ? 0.18 : 0.12);   // boven de vuurblokjes van de vuurspuwer
-  ctx.lineWidth = Math.max(2, ah * 0.018); ctx.strokeStyle = 'rgba(20,12,6,0.85)'; ctx.strokeText('Disarmed', sx, y);
-  ctx.fillStyle = '#e8b25a'; ctx.fillText('Disarmed', sx, y);
-  ctx.restore();
+  if (!ontwNu() || dazed || reinaBangNu() || bomT >= 0) return;   // Dazed, Shaken en het bommetje staan op dezelfde plek en gaan voor
+  statusWoord('DISARMED', sx, statusWoordY(topY, scale), scale, 1, performance.now() / 1000);
+}
+function ontwAnderTeken(p, g, sx, onder, scale){
+  if (!g.ow || g.d || bomYLijst()[p] != null) return;
+  statusWoord('DISARMED', sx, onder, scale, 1, performance.now() / 1000);
 }
 function eigenSpeerLos(x, dir, blauw, h){
   losseSperen.push({ x, h: losVloer(x, h), zij: -(dir || -1), soort: 'eigen', blauw: blauw || false, wiebel: 0 });
@@ -112102,7 +112106,7 @@ function pvpStap(rdt){
     pvpZendSnel(Object.assign({ t: 's', q: ++pvp.qs, tm: +pvpNu().toFixed(3), ak: pvp.coop && !pvp.host && pvp.nets[0] ? pvp.nets[0].v.q : undefined, x: Math.round(playerX()), ...vhNetStand(playerX()), h: Math.round(ph), f: facing, hu: +hurt.toFixed(2),
       sf: atkFrame, ss: atkStok || undefined, sl: steekLive() && !atkMes ? 1 : 0, sn: pvp.sn, sw: swFrame, wn: pvp.wn, j, l: lives, d: dead ? 1 : 0, rz: pvp.coop && reviveZelfKan() ? 1 : undefined, zc: pvp.coop && zhCarry > 0 ? zhCarry : undefined, zp: pvp.coop && zhPlant ? [zhPlant.x, zhPlant.h] : undefined, kb: pvp.coop && kalEigen.length ? kalEigen : undefined, bc: pvp.coop && bnCarry > 0 ? bnCarry : undefined,
       iv: invuln > 0 ? 1 : 0, bk: pvp.coop && stokBlokOp() ? 1 : undefined, du: +duckT.toFixed(2), ds: +duckShare.toFixed(2), ...mkSpeerZend(), ...amuletZend(),
-      bl: pvpBlindT > 0 ? 1 : undefined, kw: pvp.coop && kovuWakker ? 1 : undefined, kv: pvp.coop && kovuWakker ? Math.round(kovuVloer) : undefined, lm: pvp.levens || undefined, lk: losseStokken.length ? losseStokken.map(k => [Math.round(k.x), Math.round(k.h), k.f, +k.rot.toFixed(2), k.los || '']) : undefined, ...pvpSperenZend() }, pvp.mijn));   // lk: mijn stokken op de grond (ONTW)   // het Duel: blind van het stof; lm: mijn maximum aan levens (Extra life uit de winkel), ook in Co-op, anders tekent de ander mij met zijn eigen maximum   // iv, du en ds: de stand voor de vijanden van Co-op (mpcGastStand)
+      bl: pvpBlindT > 0 ? 1 : undefined, kw: pvp.coop && kovuWakker ? 1 : undefined, kv: pvp.coop && kovuWakker ? Math.round(kovuVloer) : undefined, lm: pvp.levens || undefined, lk: losseStokken.length ? losseStokken.map(k => [Math.round(k.x), Math.round(k.h), k.f, +k.rot.toFixed(2), k.los || '']) : undefined, ow: ontwNu() ? 1 : undefined, ...pvpSperenZend() }, pvp.mijn));   // lk: mijn stokken op de grond, ow: ik ben ontwapend (ONTW)   // het Duel: blind van het stof; lm: mijn maximum aan levens (Extra life uit de winkel), ook in Co-op, anders tekent de ander mij met zijn eigen maximum   // iv, du en ds: de stand voor de vijanden van Co-op (mpcGastStand)
   }
   if (pvp.coop) mpcVriesWacht(rdt);                 // Co-op: een freeze die niet afloopt laat Amir niet voorgoed staan
   if (pvp.coop) mpcSlagWacht(rdt);                  // Co-op: een slag die op een frame blijft staan gaat los, en de stand gaat naar de tester-logging
@@ -112310,6 +112314,7 @@ function pvpTekenEen(p, g, groundY, scale, cx, pbox, hitBy){
   const titelH = mpNaamTeken(p, sx, kop - r * 8, scale, g.d ? 0.55 : 1);   // zijn naam erboven (mpNamenZien), met zijn titel eronder
   reiAgStreepTeken(p, sx, kop - r * (mpNamenZien() ? 11.5 : 7.5) - titelH, scale);
   bomAnderTeken(p, sx, kop - r * (mpNamenZien() && mpSpelerNoem(p) ? 12 : 6) - titelH, scale);   // hij drukte Y: zijn Rosa Jihad Bomber (BOMMER)   // Reinier koos hem net (REI.aggro): het rode streepje boven zijn naambordje
+  ontwAnderTeken(p, g, sx, kop - r * (mpNamenZien() && mpSpelerNoem(p) ? 12.5 : 8.5) - titelH, scale);   // DISARMED zolang hij zijn wapen kwijt is (ONTW)
   if (g.bl) stofTeken(sx, voet - CHAR_H * scale * 0.95, {}, scale);   // het Duel: blind van mijn stof, de zandsterretjes om zijn hoofd
   // zijn speer, in de vlucht of in de grond (javSchacht tekent de globale jav: even wisselen); in Co-op alleen als
   // hij neerkwam (in de grond, een wand of een bos), want in de vlucht zie je alleen je eigen speren
