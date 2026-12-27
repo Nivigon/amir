@@ -15,8 +15,8 @@ plaat_01..03.png     brede platen: gelaagd, verticaal gespleten, diagonale breuk
 laag_01..03.png      lage brokken: richel, scheef blok, bult
 brok_01..07.png      gemengde brokken, laatste (brok_07) is een puinhoopje
 kei_01..08.png       ronde keien, van groot naar klein
-grotmond.webp        het gat in de rotswand van groot Kofara (tools/rotshol_bak.py)
-rotshol.webp         het losse rotshol daar, van de rotsboog (zelfde script)
+grotmond.webp        het gat in de rotswand van groot Kofara (tools/kofara_links_bak.py)
+rotshol.webp         het losse, begroeide rotshol daar (zelfde script)
 hangrots_01..03.png  hangende rotsen voor plafonds/overhang; bovenkant loopt
                      door tot de rand (laten aansluiten op het plafond),
                      hangrots_03 heeft een wortel onderaan
