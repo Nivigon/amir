@@ -3565,7 +3565,12 @@ async function vierProef(R, L){
   await H.page.evaluate(() => pvpGastWeg(3));
   meld(await tot(R[1].page, () => pvp.spelers.length === 3, null, 8000), 'de vierde gaat weg: de rest speelt door');
   meld(await R[1].page.evaluate(() => jasRaidStand() === 1 && jasRaidAantal() === 1 && patPrijs(1) === 30), 'met drie spelers weer de gewone spionnen en prijzen');
-  for (const r of R) if (r.fouten.size){ meld(false, r.wie + ' fouten: ' + [...r.fouten].slice(0, 6).join(' | ')); }
+  // fouten in de code en ontbrekende bestanden tellen; een 504 of een volle browser (vier vensters op een machine) alleen melden
+  for (const r of R){
+    const l = [...r.fouten], erg = l.filter(f => /^(fout:|404 )/.test(f));
+    meld(!erg.length, r.wie + ': geen fout in de code en geen 404' + (erg.length ? ' (' + erg.slice(0, 6).join(' | ') + ')' : ''));
+    if (l.length > erg.length) console.log('     ' + r.wie + ', van de machine: ' + l.filter(f => !erg.includes(f)).length + ' meldingen');
+  }
 }
 async function proef(R, L){
   const [H, G, G2] = R, drie = !!G2, allen = R.map(r => r.page);

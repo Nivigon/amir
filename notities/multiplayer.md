@@ -665,9 +665,13 @@ middelpunt van een ster: hij heeft een verbinding per gast, een gast alleen een 
   host voor het huis aan de rivier, buiten de tonplekken), een vierde plek in de winkelkamer (-20840), een vierde standaardoutfit
   (`mk6` met de speer, `mosscleaver` met de stokken) en `klaarStand` die alle gasten telt in plaats van slot 1 en 2. De
   netcode is dezelfde ster; de host stuurt met drie gasten zo'n 35 KB/s. In de lobby zijn de kaartjes smaller zodra er drie
-  naast je eigen Amir staan (`#mpteam:has(.mpkaart:nth-child(3))`), anders liep de rij uit de linkerhelft. Niet gedaan: de
-  balans (rondes groeien niet mee, zie het voorstel voor drie man), een laadscherm met vier Amirs, en `tools/mptest.js` kan
-  nog geen vier vensters (hooguit drie; de proef laat wel een vierde nep-gast in de lobby toe en een vijfde weigeren).
+  naast je eigen Amir staan (`#mpteam:has(.mpkaart:nth-child(3))`), anders liep de rij uit de linkerhelft. The Raid had tot
+  27-12-2026 maar drie startplekken, zodat de vierde geen plek kreeg; de vierde is nu -3250. Een nieuwe map in `MPC_KAARTEN`
+  heeft vier `starts` nodig. Niet gedaan: de balans van de gewone rondes (die groeien niet mee, zie het voorstel voor drie
+  man) en een laadscherm met vier Amirs.
+- **Testen met vier vensters:** `node tools/mptest.js --vier --cb --kaart raid` (of `dye`, `ishmul`; `vierProef`): de vier
+  startplekken, iedereen ziet iedereen, in The Raid de spionnen en de prijzen, en verder spelen als de vierde weggaat. De
+  andere proeven gaan tot drie vensters.
 - **Het relais per sid.** Een gast stuurt naar `/h/<sid>`, de host luistert op `/h/+` en stuurt naar `/g/<sid>`: elke gast
   zijn eigen onderwerp. De host heeft een client voor alle gasten (`pvpRelayConn` met `gedeeld`).
 - **Weg.** Gaat een gast weg (Leave, of `PVP.stilte` niets gehoord), dan meldt de host `{t: 'weg', wie}` en spelen de andere
@@ -2040,7 +2044,9 @@ Op verzoek van Tom: de wacht van de markt (rol `rm`) is in te huren tegen de spi
   round (`PATROUILLE.druk`), en per extra spion per aanslag nog eens keer 1,5 (`perSpion`); afgerond op 5. Every round met 3
   spionnen: 3 rondes 340. Co-op solo keer 0,6 (`solo`: 20, 35, 45), want daar heb je hem harder nodig en heb je maar een beurs.
   Waarom zo duur: bij de standaard heeft ieder bij de eerste markt rond 26 goud en bij de tweede rond 68; het is een keuze
-  tegen bijvoorbeeld een extra leven (60). De analyse (21-12-2026): bij de standaard spaart hij hooguit zo'n 1 poortleven per
+  tegen bijvoorbeeld een extra leven (60). Met vier spelers rekent de prijs met de extra spion en de stand vaker
+  (`RAID_JAS.vier`): standaard dan 70, 125 en 170 in plaats van 30, 55 en 75. Staat de lobby al op Every round met 3 spionnen,
+  dan verandert er niets. De analyse (21-12-2026): bij de standaard spaart hij hooguit zo'n 1 poortleven per
   3 rondes, bij Every round met 3 spionnen de hele poort; wat het team vooral koopt is dat niemand terug hoeft te rennen.
 - **Betalen**: uit je eigen beurs (`patHuur`, het goud meteen eraf, `tlogKoop('patrouille' + n)`); de host zet `C.patVan`
   (de ronde van de markt) en `C.patTot` (de laatste bewaakte ronde) en zendt `pat` (`patHostHuur`). Kochten twee spelers
