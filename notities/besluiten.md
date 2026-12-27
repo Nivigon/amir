@@ -5,6 +5,8 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 26-12-2026 | In de lobby kies je een stam met zijn naam: Mkuki (Spear), Bhubesi (Induku sticks) en Mwenge (Torch), met een popup met een filmpje als je er met de muis op staat | Tom: praten vanuit de namen, maar je moet zien welk wapen je kiest; alleen "sticks" klonk suf | `notities/vechtgids.md` |
+| 26-12-2026 | De gids How to fight: een bewegend kaartje in de lobby van Survival, solo en Co-op, opent per wapen de aanvallen met een filmpje; eerst Torch, dan Sticks | Tom: een aanval zie je beter dan je hem leest; hij mocht meteen in de lobby, zonder eerst de sandbox | `notities/vechtgids.md` |
 | 26-12-2026 | De koereiger vliegt op met het lichte geluid, niet het zware | Advies van Claude, Tom volgt het: de snelle slagen passen bij een kleine vogel | notities/koereiger.md |
 | 26-12-2026 | De koereiger zit of loopt op 11 plekken in Ishmul (met de Water Court) en 9 in The Raid; nooit twee in beeld. Lopen mag, sprinten, slaan en vijanden jagen hem weg. Er vliegt er af en toe een over op middenafstand | Tom: anders wordt het te druk, en in een gevecht mag hij niet in de weg zitten. De plekken zijn het advies van Claude, Tom nam het over | notities/koereiger.md |
 | 26-12-2026 | De koereiger als sfeerdier; de plekken waar hij zit of loopt wijst Tom zelf aan op schermbeelden van het level, voor er gebouwd wordt. Bij de afzet veert de tak mee en vallen er blaadjes, zonder nieuwe beelden voor de boom | Het spel levendiger maken; de vogel hoort op plekken die kloppen, en de wind in de planten gaf eerder lag | notities/koereiger.md |
