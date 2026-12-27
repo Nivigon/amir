@@ -41524,6 +41524,7 @@ function doorvalStart(tik, doek){
   for (const p of platsNear(sc)){
     if (world + sw <= p.left || world - sw >= p.right || Math.abs(p.topH - ph) > 2) continue;
     if (!doorvalbaar(p) || (doek && !p.springdoek)) return false;  // iets massiefs op dezelfde hoogte: dat draagt
+    if (p.stad === 'verfbrug' && !vhBijGoot(world)) return false;  // de brug van Kofara: alleen bij de goot (VERFHOF.goot)
     dun = true;
   }
   if (!dun) return false;
@@ -62426,8 +62427,8 @@ function aquaductStraal(q, groundY, scale, cx, y1, opt = {}){
 // Beeld en looplijn komen uit dezelfde som (vhX en vhGrond): een Amir schaalt mee met het scherm, een wereld-x niet, dus bij
 // een ander venster schuift alles samen (vhStap zet Amir dan op dezelfde plek van de hof terug).
 // De straat is hoogte 0 (net als overal in de stad), de hofvloer ligt VERFHOF.hoogte Amir lager. De twee trappen en de straat naast de hof zijn gewone grond
-// (vhGrond, via terrainH en grondVloer), de brug is een dunne vloer eroverheen (vhPlats, soort verfbrug: twee keer omlaag en je
-// springt eraf, DOORVAL). Bij de bovenste paal ligt de brug op de trap: doorlopen is de straat, omlaag neemt de trap (vhNeer).
+// (vhGrond, via terrainH en grondVloer), de brug is een dunne vloer eroverheen (vhPlats, soort verfbrug: twee keer omlaag bij
+// de goot en je springt eraf, DOORVAL en VERFHOF.goot). Bij de bovenste paal ligt de brug op de trap: doorlopen is de straat, omlaag neemt de trap (vhNeer).
 // De trapwanden (laag 20) tekenen na Amir en zijn speer (vhVoorTeken): zijn voeten vallen erachter weg, net als bij BOOG.
 // Level: verfhof: { x, deur }: x is de wereld-x van het midden, deur is zon, legende of oog (de tempeldeur).
 const VERFHOF = {
@@ -62465,6 +62466,10 @@ const VERFHOF = {
     { t: 'kuip', s: 'aankleding/kuip_indigo', huis: 0, x: -0.46, y: -0.295, b: 0.59 }, { t: 'kuip', s: 'aankleding/kuip_oker', huis: 2, x: 2.0, y: -0.325, b: 0.65 },
     { s: 'aankleding/verfdoek_2', huis: 2, x: -0.96, y: -2.815, b: 0.33, h: 1.2 }, { s: 'aankleding/droogpaal', huis: 2, x: -0.635, y: -2.895, b: 0.08, h: 2.925 }
   ],
+  // de goot in de brug: het midden, zo ver ernaast (Amir) spring je er nog doorheen, en de pijl erboven (raidPijlVorm). De plaat is
+  // brug/goot; hier staat wat eroverheen beweegt: het straaltje uit de tuit van de vaas, de verf in de geul en de druppels van de lip
+  goot: { x: 6.1, vang: 0.4, pijl: { bij: 1.7, y: 0.07, hoog: 0.24, deins: 0.04, periode: 1.6, aanV: 4 },
+          tuit: [6.292, -0.02], in: [6.225, 0.115], geul: [0.03, 0.672], lip: 0.752, val: 1.9, druppel: 2.6, verf: '62,98,158' },
   slag: 0.6,                                         // zoveel Amir valt de schaduw van een gebouw opzij op de straat (overdag)
   rek: { x: 10.075, y: -0.855, b: 0.89, h: 0.92, doek: [[74, 45, 154, 386], [326, 45, 144, 391]], px: [545, 562] },
   rimpel: { duur: 5.5, rx: 264 / 682, ry: 67 / 256, my: 115.5 / 256, op: 0.22 },   // de verf in de put (deel van de plaat)
@@ -62514,8 +62519,9 @@ const VERFHOF = {
     { s: 'hof/aarde_onder', l: 10, x: 1, y: 2.36, b: 16.3992, h: 1.4979 },
     { rij: ['brug/brug_straat'], l: 11, x: 1.1389, y: 0, b: 4.9444, h: 0.4506, tot: 17.2253, fase: 0 },
     { rij: ['brug/brug_band_a', 'brug/brug_band_b'], l: 11.1, x: 1.1389, y: 0.272, b: 4.8642, h: 0.3426, tot: 17.2253 },   // de stenen rand van de brug
-    { s: 'aankleding/droogpaal', l: 11.5, x: 1.105, y: -2.545, b: 0.09, h: 2.65 },
-    { s: 'aankleding/droogpaal', l: 11.5, x: 3.83, y: -2.695, b: 0.09, h: 2.8 },
+    { s: 'brug/goot', l: 11.2, x: 5.7304, y: 0, b: 0.7387, h: 0.8251 }, { t: 'goot', l: 11.3 },   // de goot van Kofara: alleen hier spring je van de brug (VERFHOF.goot)
+    { s: 'aankleding/droogpaal', l: 11.5, x: 1.105, y: -2.545, b: 0.09, h: 2.56 },   // tot achter de borstwering, anders steekt hun voet eronder uit
+    { s: 'aankleding/droogpaal', l: 11.5, x: 3.83, y: -2.695, b: 0.09, h: 2.71 },
     { t: 'lijn', l: 11.6, x1: 1.15, y1: -2.335, x2: 3.875, y2: -2.445, w: [1, 'geel', 4], schaal: 0.95 },
     { t: 'lijn', l: 11.6, x1: 3.875, y1: -2.445, x2: 7.025, y2: -2.545, w: ['terracotta', 2, 6], schaal: 0.95 },
     // de borstwering staat alleen waar achter de straat de diepte van de hof ligt
@@ -62527,6 +62533,7 @@ const VERFHOF = {
     { s: 'verftoren', l: 13, x: 6.9105, y: -5.653, b: 2.9038, h: 5.7271 },
     // de deur van Bibi Shani: een stuk muur en de deur binnen het houten kozijn van de verftoren
     { s: 'aankleding/toren_muurstuk', l: 13.1, x: 7.757, y: -1.354, b: 1.253, h: 1.417 },
+    { s: 'aankleding/spuwer', l: 13.1, x: 6.471, y: -0.928, b: 0.7593, h: 0.4424 },   // boven de spoelvaas, droog
     { t: 'deur', l: 13.2, x: 8.383, y: 0.063, h: 1.219 },
     { s: 'tempel', l: 13, x: 11.2191, y: -4.7716, b: 3.1728, h: 4.8457 },
     { s: 'aankleding/doekstok', l: 14, x: 7.6137, y: -3.4769, b: 1.5394, h: 0.0516 },
@@ -62535,6 +62542,7 @@ const VERFHOF = {
     { s: 'design/stad/binnen/wand_kruiden', l: 14, x: 7.813, y: -0.617, b: 0.125, h: 0.219 },
     { s: 'design/stad/binnen/spul_kruiden', l: 16, x: 7.337, y: -0.204, b: 0.3, h: 0.304 },
     { s: 'design/stad/binnen/manden', l: 16, x: 9.11, y: -0.195, b: 0.27, h: 0.285 },
+    { s: 'aankleding/spoelvaas', l: 16, x: 6.21, y: -0.437, b: 0.6049, h: 0.6358 }, { t: 'straal', l: 16.1 },   // de vaas met spoelwater van de ververs, zijn tuit boven de goot
     { s: 'tempeldeuren/tempeldeur_zon_links', l: 14, x: 12.1451, y: -1.9475, b: 1.2284, h: 2.0216 },
     { s: 'tempeldeuren/tempeldeur_zon_rechts', l: 14, x: 12.1451, y: -1.9475, b: 1.2284, h: 2.0216 },
     { s: 'aankleding/verfdoek_1', l: 15, x: 7.7396, y: -3.4699, b: 0.3, h: 1.5067 },
@@ -62550,7 +62558,7 @@ const VERFHOF = {
     { t: 'doek', s: 'aankleding/rekdoek_1', l: 20.2, x: 1.56, y: 1.11, b: 0.27, h: 0.68 }, { t: 'doek', s: 'aankleding/rekdoek_2', l: 20.2, x: 1.98, y: 1.11, b: 0.27, h: 0.72 }
   ]
 };
-let vhImgs = null, vhLicht = 0, vhLichtTerug = null, vhKnop = null, vhOnder = null, vhVlam = [];
+let vhImgs = null, vhLicht = 0, vhLichtTerug = null, vhGootA = 0, vhKnop = null, vhOnder = null, vhVlam = [];
 let vhZetSc = 0, vhZetLv = null;
 let vhNeer = false, vhNeerVast = false, vhVg = null, vhXOud = 0, vhSc = 0, vhStartLv = null, vhHint = 0;
 function vhIm(s){
@@ -62712,7 +62720,7 @@ function vhStap(dt){
     vhVg = null;
   }
   vhSc = sc; vhXOud = level.verfhof.x;
-  vhkStap(dt);
+  vhkStap(dt); vhGootStap(dt);
   if (vhkNu()){ vhNeer = false; vhHint = 0; if (!onGround) vhVg = null; return; }      // in de kelder volgt hij zijn eigen trap
   if (binnenBij(world)){ vhNeer = false; vhVg = null; vhHint = 0; return; }   // in een kamer achter een deur van de hof
   if (!wand) world = Math.max(vhX(level.verfhof.loop[0], sc), world);   // The Dye Yard heeft zijn eigen grenzen (huisMargeStap)
@@ -62884,6 +62892,46 @@ function vhSlag(m, q){
   const g = ctx.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, stadSlagKleur(0.4)); g.addColorStop(1, stadSlagKleur(0.3));
   ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(m.x(q.x1), y0); ctx.lineTo(m.x(q.x2), y0); ctx.lineTo(m.x(q.x2 + k), y1); ctx.lineTo(m.x(q.x1 + k), y1); ctx.fill();
 }
+// ---- de goot van Kofara (VERFHOF.goot): de enige plek waar je van de brug de hof in springt ----
+// staat x bij de goot? Een brug zonder goot is overal open
+function vhBijGoot(x){ const G = VERFHOF.goot; return !G || Math.abs(vhA(x) - G.x) <= G.vang; }
+// de pijl komt op als hij op straat in de buurt is, en gaat weg zodra hij valt
+function vhGootStap(dt){
+  const P = VERFHOF.goot.pijl, dicht = level.verfhof.wand && !level.verfhof.open;
+  const aan = !dicht && !dead && !binnenNu() && !vhkNu() && Math.abs(ph - vhStraatH()) < 0.6 * CHAR_H && Math.abs(vhA(world) - VERFHOF.goot.x) < P.bij;
+  vhGootA = Math.max(0, Math.min(1, vhGootA + (aan ? dt : -dt) * P.aanV));
+}
+// het water in de geul: heel weinig, een paar natte vegen die langzaam naar de lip zakken, en af en toe een druppel de hof in
+function vhGootTeken(m){
+  const G = VERFHOF.goot, t = stadNu(); if (G.x + 0.5 < m.l || G.x - 0.5 > m.r) return;
+  const x = m.x(G.x), [y0, y1] = G.geul; ctx.save(); ctx.lineCap = 'round';
+  for (let i = 0; i < 5; i++){
+    const u = (t * 0.085 + i / 5) % 1, y = y0 + (y1 - y0) * u, l = 0.05 + 0.03 * Math.sin(i * 2.7), dx = 0.012 * Math.sin(i * 4.1 + u * 5), a = Math.sin(Math.PI * u);
+    ctx.strokeStyle = 'rgba(' + G.verf + ',' + 0.5 * a + ')'; ctx.lineWidth = 0.017 * m.A; ctx.beginPath(); ctx.moveTo(x + dx * m.A, m.y(y)); ctx.lineTo(x + dx * 0.6 * m.A, m.y(Math.min(y1, y + l))); ctx.stroke();
+    ctx.strokeStyle = 'rgba(206,226,246,' + 0.4 * a + ')'; ctx.lineWidth = Math.max(1, 0.005 * m.A); ctx.beginPath(); ctx.moveTo(x + (dx - 0.004) * m.A, m.y(y + 0.01)); ctx.lineTo(x + (dx * 0.6 - 0.004) * m.A, m.y(Math.min(y1, y + l * 0.7))); ctx.stroke();
+  }
+  // een druppel groeit aan de lip, valt en spat klein op de rand van de put
+  const n = Math.floor(t / G.druppel), p = t / G.druppel - n, dx = x + 0.012 * Math.sin(n * 2.3) * m.A;
+  if (p < 0.62){ const k = p < 0.4 ? p / 0.4 : 1, w = Math.max(0, (p - 0.4) / 0.22), y = G.lip + (G.val - G.lip) * w * w;
+    ctx.fillStyle = 'rgb(' + G.verf + ')'; ctx.beginPath(); ctx.ellipse(dx, m.y(y), 0.0085 * k * m.A, 0.0085 * k * (1 + w) * m.A, 0, 0, 7); ctx.fill(); }
+  else if (p < 0.8){ const u = (p - 0.62) / 0.18; ctx.fillStyle = 'rgba(' + G.verf + ',' + (1 - u) + ')';
+    for (const s of [-1, 0.2, 1]){ ctx.beginPath(); ctx.arc(dx + s * 0.05 * u * m.A, m.y(G.val - 0.09 * u * (1 - u) * 4 * (1 - 0.3 * Math.abs(s))), 0.005 * m.A, 0, 7); ctx.fill(); } }
+  ctx.restore();
+}
+// het dunne straaltje uit de tuit van de spoelvaas, de goot in
+function vhStraalTeken(m){
+  const G = VERFHOF.goot, t = stadNu(), [ax, ay] = G.tuit, [bx, by] = G.in; if (ax < m.l || bx > m.r) return;
+  const tr = 0.004 * Math.sin(t * 7), lijn = (kl, b, dx) => { ctx.strokeStyle = kl; ctx.lineWidth = Math.max(1, b * m.A); ctx.beginPath(); ctx.moveTo(m.x(ax + dx), m.y(ay)); ctx.quadraticCurveTo(m.x(bx + 0.012 + dx), m.y(ay + 0.012), m.x(bx + tr + dx), m.y(by)); ctx.stroke(); };
+  ctx.save(); ctx.lineCap = 'round';
+  lijn('rgba(' + G.verf + ',0.85)', 0.013, 0);
+  ctx.setLineDash([0.02 * m.A, 0.035 * m.A]); ctx.lineDashOffset = -t * 0.35 * m.A; lijn('rgba(214,232,250,0.7)', 0.005, -0.002);
+  ctx.restore();
+}
+function vhGootPijl(m){                              // na de personages: de creme pijl van The Raid, omlaag de goot in
+  if (vhGootA < 0.01 || !running) return;
+  const G = VERFHOF.goot, P = G.pijl, puls = 0.5 - 0.5 * Math.cos(performance.now() / 1000 / P.periode * 2 * Math.PI);
+  raidPijlVorm(m.x(G.x), m.y(P.y - P.deins * puls), 0, P.hoog * m.A, m.A, vhGootA, puls);
+}
 // de luifel in de hof: vier touwen aan de balken, zijn schaduw op de muur, en de doek die doorbuigt onder Amir en naveert (stadDoekDip)
 function vhLuifelTeken(m, scale){
   const L = VERFHOF.luifel, im = vhIm('aankleding/luifel_doek'); if (L.x > m.r || L.x + L.b < m.l || !imgReady(im)) return;
@@ -63016,6 +63064,8 @@ function vhTeken(groundY, scale, cx){
     if (q.t === 'lijn'){ vhLijn(m, q); continue; }
     if (q.t === 'slag'){ vhSlag(m, q); continue; }
     if (q.t === 'luifel'){ vhLuifelTeken(m, scale); continue; }
+    if (q.t === 'goot'){ vhGootTeken(m); continue; }
+    if (q.t === 'straal'){ vhStraalTeken(m); continue; }
     if (q.t === 'deur'){                             // de gewone houten deur, dicht
       const im = stadDeurWarm(0), k = im && im.width / DEUR.canvas[0];
       if (im){ const h = q.h * m.A, b = h * 249 / 432; ctx.drawImage(im, 102 * k, 0, 249 * k, 432 * k, m.x(q.x) - b / 2, m.y(q.y) - h, b, h); }
@@ -63553,6 +63603,7 @@ function vhVoorTeken(groundY, scale, cx){
   vhSfeerVoor(m);
   for (const q of VERFHOF.stukken) if (q.l >= 20){ if (q.t === 'doek') vhDoek(vhIm(q.s), m, q, 0.016, q.x * 3); else vhPlaat(vhIm(q.s), m, q); }
   vhVoorgrond(m, scale);
+  vhGootPijl(m);
   if (vhHint > 0.02 && running){                     // omlaag: hier kun je de trap in
     const kant = vhA(playerX()) < VERFHOF.breed / 2 ? 0 : 1, a = kant ? VERFHOF.breed - 1.15 : 1.15;
     const x = m.x(a), y = m.y(-0.17 + 0.025 * Math.sin(stadNu() * 4)), s = 0.085 * m.A;

@@ -46,7 +46,7 @@ het spel zelf niet), de functies beginnen met `vh`. Een level krijgt de hof met 
   deuren op de galerij en valt de schaduw op de muur. De linker kraam staat half links van de galerij, als opstapje, op elk scherm. `loop` en `zicht` staan in het level zelf. De kooien zijn hier decor en blijven dicht; je kunt erop springen.
 - **De trap.** Op de helling volgt `vhVolg` de lijn precies, omhoog en omlaag. De trapwand tekent `vhVoorTeken` na Amir en na de speer.
 - **Bediening.** Doorlopen blijft op straat. Omlaag bij de bovenste paal (tik of ingehouden, `keus`) neemt de trap; daar wijst een
-  pijltje. Twee keer omlaag op de brug springt de hof in. Vanuit de hof loop je vanzelf de trap op.
+  pijltje. Twee keer omlaag bij de goot springt de hof in, ernaast niet (`VERFHOF.goot`, zie "De goot"). Vanuit de hof loop je vanzelf de trap op.
 - **Camera.** `vhKijk` en `vhCamKlem`: op straat iets meer toren in beeld, aan de randen stopt het beeld bij het laatste huis.
 - **Licht.** De knop linksboven (`vhKnopZet`, `vhLichtZet`) wisselt dag, avond en nacht. Bij avond en nacht branden de vuurschalen.
 - **Laden.** De platen zijn webp (kwaliteit 92, samen 3 MB); de png's van 24 MB staan in `bron/platen/`. Verander je er een, bewaar
@@ -99,6 +99,20 @@ Controleren: `node tools/verfhof_test.js` (ruim een minuut), en `foto <map>` era
   Zijn beide kooien bezig, dan wacht het dier in `pvp.coop.kooiRij`; het telt al mee (`mpcLevend`). De host kiest; `rkooi` en `rvul` vertellen het de gasten.
 - **De verfkuipen** komen uit `bron/scripts/kuipen.py`: de verf ligt binnen de opening van het bekken, een stuk onder de rand (Tom, 26-12-2026).
 - **Testen:** `node tools/mptest.js --dc --spelers 2 --kaart dye --deel kooien` (of `hof`).
+
+## De goot van Kofara (27-12-2026)
+
+`VERFHOF.goot`, `vhBijGoot`, `vhGootStap`, `vhGootTeken`, `vhStraalTeken`, `vhGootPijl`
+
+De enige plek waar je van de brug de hof in springt: x 6,1, links van de verftoren. Vanuit de hof loop je de trap op, dus er is er maar een.
+- **Alleen daar.** `doorvalStart` geeft bij `verfbrug` niets als Amir verder dan `goot.vang` van het midden staat. De luifel en de trappen zijn gelijk gebleven.
+  Hetzelfde geldt op het marktplein van The Ember Road, want dat is dezelfde hof.
+- **De pijl** is die van The Raid (`raidPijlVorm`), omlaag. Hij komt op binnen `pijl.bij` Amir, alleen op straat, en blijft altijd terugkomen (keuze van Claude).
+- **Platen**, los van elkaar zodat Tom ze ook ergens anders kan zetten: `brug/goot`, `aankleding/spuwer` (droog) en `aankleding/spoelvaas`. Hun zachte schaduw zit erin. De maten in
+  `stukken` zijn die van de plaat met schaduw. Opnieuw maken: `python3 design/stad/verfhof/bron/scripts/goot/goot.py` (dit script draait gewoon in de repo).
+- **Water** is code, heel weinig want Kofara is droog: een dun straaltje uit de tuit van de vaas, natte vegen in de geul en om de paar tellen een druppel.
+- **Droogpalen**: ze eindigen achter de borstwering. Hun voet stak eronder uit, dat zag Tom in het spel.
+- **Stijl**: een voorwerp hier zit tussen de geschilderde muren en Amir in: mat, geen glans, een dun donker randje. Les over de referenties: `notities/art-stijl.md`.
 
 ## De opdracht van Tom
 

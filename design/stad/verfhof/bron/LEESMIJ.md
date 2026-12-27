@@ -13,6 +13,9 @@ originele downloads. De originelen heten straks `grok-image-<id>.jpg`; Tom zet z
 | droogrek, tempelzon, vuurschaal | b19e1e9a-27db-4b47-a6ea-b99833972c48 |
 | putten | 2c415123-93fd-4931-b316-38e236129f69 |
 | pilaren (ontwerp A) | 85bed633-1465-472c-bdb3-6cd025530253 |
+| goot, droog (27-12-2026) | 7d758f28-2f0c-42ca-a4db-3e1bc32e9e6c |
+| spuwer (27-12-2026) | 1f9a5a8e-dd87-49b8-ad34-d2357f01ca26 |
+| spoelvaas, de middelste van drie (27-12-2026) | bd804b10-6b60-4140-bf48-10a08102ffc2 |
 | borstwering, balken, voorrand, deklijst, paalkoppen (brug 1) | 922342d9-e9be-49a3-afd8-f641ba55c396 |
 
 `scripts/` is naslag: de paden staan op de werkmap van de chat, dus ze draaien hier niet zomaar. `ontwerp/` is het

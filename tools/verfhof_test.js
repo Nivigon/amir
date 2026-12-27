@@ -52,7 +52,16 @@ async function lopen(){
   await gang('rechter trap op', () => K.down('ArrowRight'), () => vhA(world) > 18, 'straat');
   await g.zet(17.7, 'brug'); await gang('omlaag ingehouden: trap af', async () => { await K.down('ArrowDown'); await K.down('ArrowLeft'); }, () => vhA(world) < 14, 'hof');
   await gang('hof door en linker trap op, rennend', async () => { await K.down('Shift'); await K.down('ArrowLeft'); }, () => vhA(world) < 0.6, 'straat');
-  await g.zet(6, 'brug'); await gang('twee keer omlaag: van de brug', async () => { await K.press('ArrowDown', { delay: 40 }); await p.waitForTimeout(80); await K.press('ArrowDown', { delay: 40 }); }, () => onGround && ph < vhHofH() + 5, 'hof');
+  // alleen bij de goot (VERFHOF.goot, x 6,1): ernaast blijft hij op straat, met twee tikken en met omlaag plus springen
+  for (const a of [4.2, 5.55, 6.65, 9.2, 12.76, 14.6]){
+    await g.zet(a, 'brug'); await p.waitForTimeout(250); await K.press('ArrowDown', { delay: 40 }); await p.waitForTimeout(80); await K.press('ArrowDown', { delay: 40 }); await p.waitForTimeout(700); const h1 = await p.evaluate(() => ph);
+    await K.down('ArrowDown'); await p.waitForTimeout(80); await K.press('ArrowUp', { delay: 60 }); await K.up('ArrowDown'); await p.waitForTimeout(1300); const h2 = await p.evaluate(() => ph);
+    zeg(Math.abs(h1) < 2 && Math.abs(h2) < 2, 'naast de goot (' + a + ') blijft hij op straat', { h1: Math.round(h1), h2: Math.round(h2) });
+  }
+  await g.zet(5.2, 'brug'); await p.waitForTimeout(700); const pijl = await p.evaluate(() => vhGootA); await g.zet(9, 'brug'); await p.waitForTimeout(700);
+  zeg(pijl === 1 && await p.evaluate(() => vhGootA) === 0, 'de pijl boven de goot: alleen als hij in de buurt is');
+  await g.zet(6.4, 'brug'); await gang('omlaag plus springen aan de rand van de goot: van de brug', async () => { await K.down('ArrowDown'); await p.waitForTimeout(80); await K.press('ArrowUp', { delay: 60 }); await K.up('ArrowDown'); }, () => onGround && ph < vhHofH() + 5, 'hof');
+  await g.zet(6, 'brug'); await gang('twee keer omlaag in de goot: van de brug', async () => { await K.press('ArrowDown', { delay: 40 }); await p.waitForTimeout(80); await K.press('ArrowDown', { delay: 40 }); }, () => onGround && ph < vhHofH() + 5, 'hof');
   await g.zet(0.7, 'brug'); await gang('linker trap af, rennend', async () => { await K.press('ArrowDown', { delay: 60 }); await K.down('Shift'); await K.down('ArrowRight'); }, () => vhA(world) > 5, 'hof');
   await g.zet(3, 'trap'); await gang('springen, trap op', async () => { await K.down('ArrowLeft'); await p.waitForTimeout(150); await K.press('ArrowUp', { delay: 60 }); }, () => vhA(world) < 0.8, 'straat');
   await g.zet(2, 'trap'); await gang('springen, trap af', async () => { await K.down('ArrowRight'); await p.waitForTimeout(100); await K.press('ArrowUp', { delay: 60 }); }, () => vhA(world) > 5, 'hof');
