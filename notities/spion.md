@@ -150,6 +150,10 @@ Tempo (07-12-2026, de aanval voelde te traag): van de ren tot de treffer 0,9 s (
   Every round 6 op 6 (de lobbyregel **Spies (The Raid)** onder Rounds, `spionnen`: 1, 2, 3 of 0 voor Off). Dan 6 tot 16 s
   in de ronde de melding **Spies have been spotted in the village!** (3,5 s, pas dan: bij de start meldt het spel niets)
   en de onthulling, van zoveel spionnen als Spies per strike zegt.
+- **Met vier spelers** (27-12-2026, op verzoek van Tom, `RAID_JAS.vier`, `jasVier`): een spion meer dan Spies per strike zegt
+  (hooguit 3 tegelijk) en een stand vaker (Sometimes wordt Often, Often wordt Every round). Off blijft Off. `jasRaidStand` en
+  `jasRaidAantal` geven dit al terug, dus de patrouilles worden vanzelf duurder. Het telt het team van dat moment: gaat er
+  een weg, dan gelden meteen weer de gewone getallen. De lobby (blok Rounds) toont wat het met dit team wordt.
 - De kooi van het dorpshoofd (06-12-2026): een kleine kooi met een hyena bij de baobab (`dierkooien` met `open: 'spion'`,
   x -11560, deurtje naar het dorp). Hij blijft dicht; een spion die toeslaat kiest hem uit een dubbele zak (2 op 6,
   `RAID_JAS.kooi.zak`, een spion per keer, niet als de poort al kapot is of hij de kalebas steelt) in plaats van de poort.

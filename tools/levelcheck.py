@@ -2416,6 +2416,12 @@ def main(argv):
         for r in uit:
             print(r)
         fouten += len(uit)
+        import heist_vier                          # de set voor vier spelers (HEIST.vier): plaatsing, trekkers, aantallen
+        vier = heist_vier.nakijk()[0]
+        print('The Heist, vier spelers (HEIST.vier)' + ('' if vier else ': in orde'))
+        for r in vier:
+            print('  FOUT    ' + r)
+        fouten += len(vier)
     print('\n%d fout%s, %d keer let op' % (fouten, '' if fouten == 1 else 'en', letops))
     return 1 if fouten else 0
 
