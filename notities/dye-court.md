@@ -79,7 +79,7 @@ omlaag is plus. **De volledige lijst staat in `norm_plaatsing.json`**; hieronder
 | --- | --- | --- |
 | luifel | x 10,00, y 0,856, 1,715 breed, 0,511 hoog; het springvlak 1,17 Amir boven de hofvloer; vier touwen van de hoeken naar de balkkoppen (y 0,50) | `aankleding/luifel_doek.webp` |
 | kistje | midden x 9,13, bestaand `kistjes`, loopvlak 0,39 Amir | `design/stad/kooi/kistje.png` |
-| droogpalen | x 1,15 (top y -2,40) en x 3,875 (top y -2,55, onder de brug door tot op de vloer van de achterhof) | `aankleding/droogpaal.webp` |
+| droogpalen | x 1,15 (top y -2,40) en x 3,875 (top y -2,55, onder de brug door tot op de vloer van de achterhof); op straat eindigen ze achter de borstwering | `aankleding/droogpaal.webp` |
 | waslijnen | paal, paal, verftoren (en verftoren, tempel), drie valere doeken per lijn | `aankleding/verfdoek_*.webp`, `design/stad/gordijn/` |
 | deur van Bibi Shani | muurstuk x 7,757, y -1,354, 1,253 x 1,417, achter het houten kozijn en de schoren van de toren; de deur midden erin (x 8,383), 1,22 hoog, bruin als de andere deuren; drie kruidenbosjes, een zak en manden | `aankleding/toren_muurstuk.webp`; de rest bestaat (`design/deur/`, `design/shani/werkplek/spel/`, `design/stad/binnen/`). Beeld: `proef/dye_court/deur_van_shani.jpg` |
 | stadspoort | een dichte pleinpoort rechts van de hof, zoals aan het eind van de Water Court, linkerkant ongeveer x 17,7 | bestaat |
