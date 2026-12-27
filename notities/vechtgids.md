@@ -1,7 +1,7 @@
 # De gids How to fight (`VECHTGIDS`)
 
 Gebouwd op 26-12-2026, op 27-12-2026 opnieuw ingedeeld. Per stam een **core kit** (een filmpje met de kern van de kit, het logo, een slogan, wat lore en
-vijf abilities) en een **verdieping** (Mwenge zes filmpjes, Bhubesi vier, Mkuki nog geen: `diep` is leeg en dan is er geen knop Go deeper). De filmpjes van de upgrades horen in de winkel, maar staan daar nog uit. Niet verwarren met `GIDS`, dat is de gids-figuur uit de tutorial.
+vijf abilities) en een **verdieping** (Mwenge zes filmpjes, Bhubesi vier, Mkuki drie; is `diep` leeg, dan is er geen knop Go deeper). De filmpjes van de upgrades horen in de winkel, maar staan daar nog uit. Niet verwarren met `GIDS`, dat is de gids-figuur uit de tutorial.
 
 ## De drie stammen (`STAMMEN`)
 Besluit van Tom (26-12-2026): in de lobby kies je een naam, met het wapen er klein onder: **Mkuki** (Spear), **Bhubesi** (Induku sticks)
@@ -19,7 +19,7 @@ ook (dan zie je niet welk wapen je kiest).
 - **De core kit** (`vgCore`, `vgKies`): het grote scherm speelt `kern`; de namen in beeld en de kaart die oplicht komen uit `kern.namen` (vanaf welke seconde).
   Klik op een ability en zijn eigen filmpje speelt; heeft hij er twee (Fire breath: Small fire en Big fire), dan achter elkaar. Terug met de knop
   Full core kit linksboven in beeld, of nog een klik op dezelfde kaart. `vg.nr` is -1 bij het hele filmpje.
-- **De verdieping** (`vgDiep`, `vgGroot`): een kaart per filmpje, bij vier in twee rijen van twee (`.gzes.vier`). Het filmpje speelt in de kaart onder de muis, de rest toont een plaatje (`<clip>.webp`, `FOTO` in het opnamescript); een klik maakt hem groot.
+- **De verdieping** (`vgDiep`, `vgGroot`): een kaart per filmpje, bij vier in twee rijen van twee (`.gzes.vier`), bij drie een rij in het midden (`.gzes.rij`). Het filmpje speelt in de kaart onder de muis, de rest toont een plaatje (`<clip>.webp`, `FOTO` in het opnamescript); een klik maakt hem groot.
 - **Toetsen**: de pijlen kiezen de volgende, Esc of ernaast klikken sluit. De start van het potje sluit hem ook (`mpBroekStart`). Een tab met logo per stam in `VECHTGIDS`.
 - **Maat**: alles schaalt met `--u`, een pixel van het ontwerp (1180 bij 700), dus het past op elk laptopscherm.
 - **Brandstof** staat als rode blokjes achter de toetsen (`vuur`, `vgToetsen`). Slaan is gratis en heeft dus geen blokjes.
@@ -88,7 +88,7 @@ Wat dit leerde voor het volgende wapen:
 - De regels met een ! in de log zijn het bewijs: levens, schild, blok en stun, met het beeld waarop het gebeurt.
 
 ## Mkuki (Spear): de filmpjes (27-12-2026)
-In het spel sinds 27-12-2026 (`kit` is de `kern`), nog zonder verdieping. De lore en de slogans van Mkuki en Bhubesi schreef Claude. Ze staan in `design/vechtgids/spear/`. Het kaartje
+In het spel sinds 27-12-2026 (`kit` is de `kern`). De lore en de slogans van Mkuki en Bhubesi schreef Claude. Ze staan in `design/vechtgids/spear/`. Het kaartje
 `card.webm` dat al in de lobby speelt is de clip `kaart`. Van Tom: de basisaanval komt eerst, de naam noemt die aanval (dus niet Keep
 your distance), de lage zwaai hoort bij de kern, en de naam Blinding Sweep.
 
@@ -100,8 +100,11 @@ your distance), de lage zwaai hoort bij de kern, en de naam Blinding Sweep.
 | `low_sweep` | Low sweep | ↓ + F kort | raakt links en rechts tegelijk |
 | `blinding_sweep` | Blinding Sweep | ↓ + F vasthouden | iedereen voor je die je aankijkt en binnen `STOF.bereik` staat is blind |
 | `full_circle` | Full Circle | F op een blinde vijand | telt dubbel: twee levens in een klap |
+| `roll_throw` | Roll throw (verdieping) | V, dan F | onder een pijl door, en een perfecte worp uit de landing |
+| `dash_stab` | Running stab (verdieping) | Shift + ← + F | steek uit de sprint, van 2,1 Amir ver (een gewone steek haalt ongeveer 1,1) |
+| `back_throw` | Turn and throw (verdieping) | → + V, dan ← + F | wegrollen en teruggooien (de contra-worp) |
 
-- **Verdieping** (nog niet opgenomen): de rol-worp, de renstoot en omlaag mikken. **Winkel**: de upgrades van Full Circle, de Pathfinder
+- **Omlaag mikken staat er bewust niet in**: dat kan alleen in Test 71 (`worpOmlaag`), niet in Survival of Co-op. **Winkel**: de upgrades van Full Circle, de Pathfinder
   Spear, de Shield Piercer, Ardhi's Reach, het extra speerslot en gif.
 - **Een bandiet weert na een treffer 1,15 s alles af** (`BAN_INV_T`). Een steek vlak na een steek of worp doet niets: wacht op `inv`. Alleen
   Full Circle slaat erdoorheen.
