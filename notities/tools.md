@@ -186,6 +186,11 @@ wapens, elke hinderlaag van elk level, het marktplein met alle vier de handelaar
 `node tools/kofara_deuren_test.js` laat in Co-op per soort een vijand uit een deur op de galerij of het balkon komen en kijkt drie seconden
 of hij daar blijft staan, ook als het venster lager of hoger wordt (`--kaart ishmul` voor Ishmul, `--shots map`, `--html bestand` voor een oude versie).
 
+## Groot Kofara: tools/kofara_groot_test.js
+
+`node tools/kofara_groot_test.js` loopt Stad 26 af: de knop Map, de grens van klein Kofara, door tot de rotswand, via de kraam de galerij op,
+en dichtzetten terwijl hij links staat. `--breed`, `--hoog` en `--shots map` mogen erbij.
+
 ## The Dye Court: tools/verfhof_test.js
 
 `node tools/verfhof_test.js` (ruim een minuut; `lopen`, `links`, `luifel`, `kamers`, `kelder` of `speer` voor een deel): loopt Stad 24 af en meet elk beeld of Amir op de looplijn

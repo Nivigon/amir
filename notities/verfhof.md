@@ -64,6 +64,23 @@ Dezelfde hof is ook het marktplein van The Ember Road (`GLOED_MARKT`, `verfhof.m
 hofvloer ook `stadVloerBij` (galerij, daken) en `dkVloerBij` (kooien). Zonder dat zakten de vijanden uit de deuren boven meteen naar de
 straat, en leek het of ze alleen beneden binnenkwamen (26-12-2026). Test: `node tools/kofara_deuren_test.js`.
 
+## Groot Kofara (Stad 26, proef)
+
+`STAD_26` is Stad 24 met links een deel erbij, zonder vijanden (Tom, 27-12-2026). Het idee: klein Kofara blijft zoals het is, en met het
+extra deel wordt het een grote map met dezelfde start. Later kan een potje klein beginnen en links opengaan, zoals de hof bij de winkel.
+In Co-op zit er nog niets van.
+
+- **De rotsgrens** (`RGRENS`, `level.rotsgrens: {huis, uit, dicht}`): `uit` is -3,5 Amir vanaf het linkerhuis, precies `huisMarge` van klein
+  Kofara. `rgX` geeft de grens of -Infinity, en `endWall`, `vhStap`, `vhSpeerRand` en `vhCamKlem` vragen hem op. `rgZet` zet hem open of
+  dicht; wie links staat komt rechts van de rotsen te staan, met zijn speer. Props met `grens: 'dicht'` of `'open'` zie je alleen dan.
+- **Van rechts naar links:** het rotshol (`rotshol`, waar in Co-op nu de dieren van links komen), de grens, de ruine (`ruine2`, drie hoog,
+  5,6 Amir van het linkerhuis) met een galerij en links een kraam als opstap, en de rotswand met `grotmond`. Holen: `tools/rotshol_bak.py`.
+- **De ruine** had een witte waas langs zijn rechte pilaar; `tools/ruine_rand.py` haalt die weg.
+- **Nog te doen voor Co-op:** de map Small en Large in de lobby, deuren en galerij in `MPC_DEUREN`, dieren uit het hol en de grot, tonplekken,
+  een start voor de vierde speler, en de stand die opengaat tijdens het potje.
+
+Test: `node tools/kofara_groot_test.js` (ruim een halve minuut, `--shots map` voor beelden).
+
 Controleren: `node tools/verfhof_test.js` (ruim een minuut), en `foto <map>` erachter voor schermbeelden.
 
 ### De kelder achter het luik (`VKELDER`, namen met `vhk`)
