@@ -28,6 +28,7 @@ BRON = {
     'zweepman':  (E('zweepman', 'lagen', 'loop_064.png'), 0.75),
     'kruisboog': (E('kruisboog', 'mik', 'mik_00.png'), 0.7),
     'reinier':   (E('reinier', 'f1.webp'), 0.8),
+    'nando':     ('nando', 1),
 }
 
 def schildman():
@@ -41,9 +42,14 @@ def schildman():
         c.alpha_composite(im, (ax + l['dx'], gy + l['dy']))
     return c
 
+def nando():
+    """het eerste beeld van zijn stilstaan, uit nando.json"""
+    d = json.load(open(E('nando', 'nando.json')))
+    return Image.open(E('nando', 'beeld', d['anims']['stil'][0][0] + '.webp')).convert('RGBA').crop((97, 0, 347, 250))   # zijn hoofd, romp en zwaard
+
 def icoon(k):
     bron, borst = BRON[k]
-    im = schildman() if bron == 'schild' else Image.open(bron).convert('RGBA')
+    im = schildman() if bron == 'schild' else nando() if bron == 'nando' else Image.open(bron).convert('RGBA')
     im = im.crop(im.getbbox())
     if borst < 1:
         im = im.crop((0, 0, im.width, max(1, round(im.height * borst))))

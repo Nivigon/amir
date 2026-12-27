@@ -69,7 +69,7 @@ Alle drie de ontwerpen blijven bewaard; **we beginnen met A**.
 - Maat in de tool: het zwaard is 148 px lang op een N'ondo in een beeld van 640 breed (zijn oude mes was 90). De greep ligt in zijn vuist op
   0,80 (A), 0,835 (B) en 0,825 (C) van de lengte, gemeten vanaf de punt.
 - De speer is **Golden Opportunity** (Tom, 27-12-2026; zie `notities/speer.md`): hij werkt al in Co-op en Test 114, en wordt de drop van
-  N'ondo. De drop is nog niet gebouwd: N'ondo zit nog niet in Co-op. Tot dan staat de speer in de winkel (100 goud).
+  N'ondo (gebouwd, zie onderaan). Hij staat ook nog in de winkel (100 goud).
 
 ### Van Brother's Blade naar Golden Opportunity, bij Duka (nog te bouwen)
 
@@ -85,14 +85,37 @@ soort scene als Veteran's Axe naar Kovu (`DKOVU`, `notities/stad.md`). Duka doet
   anders dan zijn regels die nu in het spel zitten. Tom koos versie 1 "om eventueel te gebruiken".
 - Nog te maken: de beelden van het zwaard dat breekt en van het blad op de schacht.
 
-## N'ondo in Co-op: wat Tom al besloot (nog te bouwen)
+## N'ondo in Co-op en Survival (gebouwd, 27-12-2026)
 
-Tom, 27-12-2026. Bouw dit als N'ondo als vijand in Co-op komt; het voorbeeld is steeds Reinier (`notities/multiplayer.md`, "Reinier in Survival").
+Het voorbeeld is steeds Reinier (`notities/multiplayer.md`, "Reinier in Survival"). Hij komt in Survival solo en Co-op op Kofara, the Broken
+Tower, Ishmul en The Raid; **niet** in The Heist (de konvooien zijn vooraf gemeten) en The Arena (vaste levels), en niet in de episodes.
 
-- **Aan en uit te zetten** in de lobby, zoals Reinier (`MP_SOORTEN`). Of hij standaard uit staat zoals Reinier: nog aan Tom.
-- **Een vinkje dat zijn speer zeker valt, een keer per potje**, zoals "Veteran's Axe drops for sure (once per game)" bij Reinier
-  (`bijlZeker`, `buitBijlKans`, `bijlGegeven`): Golden Opportunity, alleen als er iemand met de speer meespeelt. Zonder vinkje een knikkerzak.
-- **In het begin dezelfde waarde als Reinier** bij het trekken van een ronde. Bij Reinier is dat nu: vanaf ronde 6, daarna 2 op 6 uit de
-  knikkerzak, hij neemt de plek van 5 gewone spawns in (`MPC.reinier`), 150 punten (`MPC.punten`) en 15 goud (`MPC.killGoud`). Kijk bij het
-  bouwen wat er dan staat. Later af te stellen.
-- **Nog te vragen aan Tom:** mogen N'ondo en Reinier in dezelfde ronde komen, en gaat de speer uit de winkel zodra hij dropt?
+- **De lobby:** `MP_SOORTEN` met `uit: true`, dus standaard uit zoals Reinier (keuze van Claude). Staat hij aan, dan is er het vinkje "Golden
+  Opportunity drops for sure (once per game)" (`speerZeker`, `buitSpeerKans`, `C.speerGegeven`). Beide elites staan in `MPC_ELITES`.
+- **De trekking** (`mpcElites`, `mpcReiKnikker(k)`): precies de waarde van Reinier (Tom): in ronde 6 altijd, daarna 2 op 6 uit zijn eigen zak,
+  hij neemt 5 gewone spawns in, 150 punten en 15 goud (`MPC.nando`). Staan ze allebei aan, dan komt er hooguit een elite per ronde en
+  leven er nooit twee: wie moest wachten komt de volgende ronde (`C.eliteWacht`). Dat is een keuze van Claude; `MPC.elitesSamen` op `true` laat ze samen.
+- **De kist** (`buitRol('nando')`, `k.loot.nando`): N'ondo's Chest, met dezelfde inhoud als die van Reinier maar zonder bijl en briefje, en soms
+  Golden Opportunity (`BUIT.speer`, 2 op 10, alleen als iemand met de speer meespeelt die hem nog niet heeft). Het team rolt erom (LROL, `w.speer`).
+  Zijn al je speerplekken al van een speciale speer, dan ligt hij aan je voeten (`buitSpeerGeef`). Kan niemand hem (meer) dragen, dan houdt
+  hij de winkel niet tegen (`buitLeeg`). Een gast meldt met `tasHeb` (`go`) of hij hem heeft. In Test 2 valt er niets.
+- **Voorlopig valt de speer zelf.** Het heel gelaten zwaard en de scene bij Duka (hierboven) zijn er nog niet; is die er, dan wordt `x.s === 'speer'` het
+  zwaard en geeft Duka de speer. De speer staat ook nog in de winkel (100 goud).
+
+### Hoe het over de lijn gaat
+
+- **De host denkt**, met de stand van zijn doel in de globalen (`mpcWissel`). Velden met een `_` en die in `NDO_THUIS` blijven bij hem. Lees je een
+  speler die niet het doel is (een worp, een grondklap, vuur), geef dan zijn plek mee: `ndoLeest(s, px)`, `ndoMijnX()`.
+- **Zijn beeld is een klok:** `s.kl` (`ndoKl`: animatie, beeld, tijd, slagnummer, tempo, anker, schaal). De gast laat hem daartussen zelf lopen
+  (`ndoGastBeeld`), met de geluiden en de worpen op hetzelfde beeld. Een geluid zonder beeld gaat via `ndoRoep` (`s.roep`). Ver weg klinkt hij zachter (`ndoHoor`).
+- **Ieder beslist zelf of hij geraakt wordt** (`ndoCoopStap`): het zwaard en de worpen tegen je eigen Amir, zodat rollen, bukken en blokken klopt met
+  wat je ziet. Raakt een mes iemand, dan valt het bij iedereen (`ndoV`). De poort en de wachter van The Raid gaan in het ritme van de anderen (`raidPoortStap`, `dwKlapStap`), en daar gooit hij niet.
+- **Hij leest ook de gasten:** hun speer (`ndoJ`), hun grondklap (`ndoG`) en hun vuur (`vk`). Ontwijkt hij, dan hoort die gast dat met `ndoO`, zodat zijn
+  speer of golf er ook bij hem langs gaat (`ndoGemist`).
+- **Het beeld staat nooit stil** door een treffer op hem, en de schok is alleen voor wie raakte.
+- **Hij komt binnen rennend** (`s.nader`) tot hij je ziet. Sta je meer dan `NDO.niveau` Amir hoger of lager, dan slaat en gooit hij niet: hij wacht eronder.
+
+Testen: `node tools/mptest.js --nando --spelers 2 --kaart ishmul --soorten nando,slang` (met `--deel vecht`, `slaat`, `raak`, `ontwijk` of `kist` een stuk;
+met `--stokken gast` de grondklap van een gast en de kist met maar een speerspeler).
+
+**Nog aan Tom:** standaard aan of uit, mogen N'ondo en Reinier in dezelfde ronde, en gaat de speer uit de winkel nu hij valt?

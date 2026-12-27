@@ -33,7 +33,7 @@ const srv = http.createServer((q, r) => {
     await page.evaluate(() => {
       window.N = () => reinieren.find(s => s.nando);
       // zet hem stil op zoveel Amir van Amir, aan kant k (1: rechts van Amir), klaar voor een proef
-      window.stel = (ver, k) => { const s = N(); s.x = world + k * ver * reinaA(); s.face = -k; s.hp = s.maxHp = 99; s.inv = s.reactT = s.tell = 0; s.leeg = s.licht = false; s.ontwijk = null; s.slam = false;
+      window.stel = (ver, k) => { const s = N(); s.x = world + k * ver * reinaA(); s.face = -k; s.hp = s.maxHp = 99; s.inv = s.reactT = s.tell = 0; s.leeg = s.licht = false; s._ontwijk = null; s.slam = false;
         s.gezien = true; s.wacht = s.worpT = 1e9; s.anim = 'stil'; s.fr = 0; s.t = 0; s.off = s.offOud = 0; nanVlieg = []; lives = 99; invuln = 0; hurt = 0; knock = 0; return s; };
       // speel een slag stap voor stap af; springT: zoveel s na het begin springt Amir (null: hij staat of bukt zoals hij nu is)
       window.speel = (anim, ver, k, springT) => { const s = stel(ver, k), w0 = world, h0 = ph, voor = lives; nanZet(s, anim); const raak = [];
@@ -81,9 +81,9 @@ const srv = http.createServer((q, r) => {
       if (i === 4) zeg(hits === 2, 'van 5 speren op afstand raken er 2 (' + hits + ')');
     }
     zeg(hits === 4, 'van 10 speren raken er 4: ' + uit.join(' '));
-    const dicht = await page.evaluate(() => { let r = 0; for (let i = 0; i < 5; i++){ const s = stel(1.4, 1); s.speerZak = [1, 1, 1, 1, 1]; jav = { x: world + 0.6 * reinaA(), h: 0.7 * CHAR_H, vx: 3000, vh: 0, dir: 1, state: 'vlucht', hit: false }; ndoSpeer(s); if (!s.ontwijk && s.speerZak.length === 5) r++; } jav = null; return r; });
+    const dicht = await page.evaluate(() => { let r = 0; for (let i = 0; i < 5; i++){ const s = stel(1.4, 1); s._speerZak = [1, 1, 1, 1, 1]; jav = { x: world + 0.6 * reinaA(), h: 0.7 * CHAR_H, vx: 3000, vh: 0, dir: 1, state: 'vlucht', hit: false }; ndoSpeer(s); if (!s._ontwijk && s._speerZak.length === 5) r++; } jav = null; return r; });
     zeg(dicht === 5, 'van dichtbij gooien trekt geen knikker en raakt altijd');
-    const rug = await page.evaluate(() => { const s = stel(4, 1); s.face = 1; s.speerZak = [1]; jav = { x: world, h: 0.7 * CHAR_H, vx: 1500, vh: 0, dir: 1, state: 'vlucht', hit: false }; ndoSpeer(s); jav = null; return !s.ontwijk; });
+    const rug = await page.evaluate(() => { const s = stel(4, 1); s.face = 1; s._speerZak = [1]; jav = { x: world, h: 0.7 * CHAR_H, vx: 1500, vh: 0, dir: 1, state: 'vlucht', hit: false }; ndoSpeer(s); jav = null; return !s._ontwijk; });
     zeg(rug, 'in zijn rug ontwijkt hij nooit');
   }
   if (wil('open')){
@@ -157,7 +157,7 @@ const srv = http.createServer((q, r) => {
   }
   for (const d of ['dood1', 'dood2']) if (wil('dood')){
     await start('speer');
-    await page.evaluate(d => { const s = stel(1.5, 1); s.doodZak = [d]; s.hp = 1; hitNando(s, 'steek'); window.T0 = performance.now(); }, d);
+    await page.evaluate(d => { const s = stel(1.5, 1); s._doodZak = [d]; s.hp = 1; hitNando(s, 'steek'); window.T0 = performance.now(); }, d);
     const dicht = await page.evaluate(() => { const s = N(), h = s.hp; s.inv = 0; return !hitNando(s, 'steek') && s.hp === h && !mpcLeeft(s); });
     await page.waitForFunction(d => N().anim === d + 'p', d); await foto('pauze_' + d); await page.waitForFunction(() => N().lig); await foto('ligt_' + d);
     const r = await page.evaluate(d => { const s = N(); return { a: s.anim, eind: s.fr === nanF(d).length - 1, pauze: s.doodPauze }; }, d);
