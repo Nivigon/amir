@@ -259,8 +259,8 @@
   #start .menuback,#start .menuepisodes,#start .menumain,#start .menulab,#start .menuelite{background:rgba(40,25,13,.4);
     border:1px solid rgba(231,173,82,.28);border-radius:10px}
   #start .menuback:hover,#start .menuepisodes:hover,#start .menumain:hover,#start .menulab:hover,#start .menuelite:hover{border-color:var(--gold)}
-  #menuMain,#menuChoose,#menuRites,#menuEpisodes,#menuInstellingen,#menuSurvival,#menuLab,#menuTest,#menuStok,#menuVuur,#menuRw,#menuBab,#menuMur,#menuElite,#menuRei,#menuReina,#menuStad,#menuKlei,#menuGloed,#menuWijk,#menuPvp{display:none;flex-direction:column;align-items:center;gap:18px}
-  #menuMain.on,#menuChoose.on,#menuRites.on,#menuEpisodes.on,#menuInstellingen.on,#menuSurvival.on,#menuLab.on,#menuTest.on,#menuStok.on,#menuVuur.on,#menuRw.on,#menuBab.on,#menuMur.on,#menuElite.on,#menuRei.on,#menuReina.on,#menuStad.on,#menuKlei.on,#menuGloed.on,#menuWijk.on,#menuPvp.on{display:flex}
+  #menuMain,#menuChoose,#menuRites,#menuEpisodes,#menuInstellingen,#menuSurvival,#menuLab,#menuTest,#menuStok,#menuVuur,#menuRw,#menuBab,#menuMur,#menuElite,#menuRei,#menuReina,#menuNando,#menuStad,#menuKlei,#menuGloed,#menuWijk,#menuPvp{display:none;flex-direction:column;align-items:center;gap:18px}
+  #menuMain.on,#menuChoose.on,#menuRites.on,#menuEpisodes.on,#menuInstellingen.on,#menuSurvival.on,#menuLab.on,#menuTest.on,#menuStok.on,#menuVuur.on,#menuRw.on,#menuBab.on,#menuMur.on,#menuElite.on,#menuRei.on,#menuReina.on,#menuNando.on,#menuStad.on,#menuKlei.on,#menuGloed.on,#menuWijk.on,#menuPvp.on{display:flex}
   /* het rolscherm (TLOG): Tester met naam, Designer klein linksonder over de foto */
   #menuRol{display:none;flex-direction:column;align-items:center;gap:16px}
   #menuRol.on{display:flex}
@@ -2487,6 +2487,7 @@
       <div class="row">
         <button id="btnRei" class="bigbtn">Reinier<small>The axe veteran</small></button>
         <button id="btnReina" class="bigbtn">Reina<small>The Rubywarden</small></button>
+        <button id="btnNando" class="bigbtn">N'ondo<small>The red coat</small></button>
         <button id="btnBab" class="bigbtn">Baboon tests<small>The baboon, piece by piece</small></button>
         <button id="btnMur" class="bigbtn">Murghtaan<small>The hyena boss, piece by piece</small></button>
       </div>
@@ -2501,6 +2502,18 @@
       <div class="cards" id="cardsRei"></div>
       <div class="row">
         <button id="btnplayRei">Play</button>
+        <button class="menuelite">Back</button>
+      </div>
+    </div>
+
+    <div id="menuNando">
+      <div>
+        <p class="epititle">Elite tests: N'ondo</p>
+        <p class="epihead">Play as him, feel his moves</p>
+      </div>
+      <div class="cards" id="cardsNando"></div>
+      <div class="row">
+        <button id="btnplayNando">Play</button>
         <button class="menuelite">Back</button>
       </div>
     </div>
@@ -11588,6 +11601,21 @@ const REINA_1 = {
           { x: -1300, t: 'Jab: jump or step back. Dunk: step back. When her rubies flash, get away or roll through the screech' } ]
 };
 const REINA_LEVELS = [REINA_1];
+// N'ondo, Test 1 (NAN, notities/nando.md): op verzoek van Tom (regel 3, 27-12-2026: "bouw even een level in waarop ik hem
+// bestuur met w a s d ... geen tegenstander"). Een lege, vlakke savanne; je speelt meteen N'ondo, met een legenda rechtsboven.
+const NANDO_1 = {
+  name: "N'ondo: Test 1",
+  lagen: 'middag',
+  view: 0.8, hpBalk: true, slangEenKlap: true, hyOmkeer: true, zicht: true, sneak: true, camera: true, dakRand: true, rand: 2400,
+  savGrond: true, vredig: true, geenEinde: true, speerInHand: true, voorgrond: false,
+  nando: true,
+  rocks: [], spawns: [], gaps: [], terraces: [], ledges: [], village: [], npcs: [], water: [], thickets: [],
+  props: [ {x: 700, k: 'gras_a', s: 1.1, f: 0, v: 0}, {x: -2300, k: 'gras_a', s: 1.0, f: 1, v: 0},
+           {x: -3300, k: 'gras_b', s: 1.0, f: 1, v: 0}, {x: -4600, k: 'struik_b', s: 1.0, f: 0, v: 0} ],
+  start: -300,
+  cliffs: [ {x: -7000} ], ends: [], tips: []
+};
+const NANDO_LEVELS = [NANDO_1];
 // ---- welke testlevels de oude ren van Mkuki houden (REN_KLEM) ----
 // Besluit van Tom (27-12-2026): de klem-ren is overal de ren met speer, behalve in de testlevels van voor die dag en in de
 // sandbox. Een nieuw testlevel krijgt hem dus vanzelf: zet het hier NIET bij. Op naam, want readLevel maakt een kopie.
@@ -66120,6 +66148,251 @@ function andreTeken(groundY, scale, cx){
     ctx.restore();
   }
 }
+// ---- N'ondo spelen: de elite met de rode jas zelf besturen (MVP, NAN, notities/nando.md) ----
+// Een proef om zijn animaties te voelen (Tom, 27-12-2026): in een level met `nando: true` bestuur je N'ondo in plaats van
+// Amir, zonder tegenstander. Zelfde opzet als Andre (ANDRE): Amir staat onzichtbaar op dezelfde plek (exeAmirWeg), de
+// camera volgt `world`, en `nanToets` vangt de toetsen in de capture-fase af. De beelden (enemies/nando/beeld/, webp, strak
+// bijgesneden) en de tijden staan in enemies/nando/nando.json: per animatie een lijst [beeld, ms, dx, dy, reis]; dx en dy
+// leggen het beeld op zijn anker, reis is hoe ver hij door de slag vooruit is gekomen (min is naar voren).
+const NAN = {
+  dir: 'enemies/nando/', snd: 'sounds/nando/',
+  tall: 1.3,                                       // zo hoog als Amir keer dit, rechtop
+  v: { loop: 0.8, ren1: 2.9, spring: 1.7 },        // gemeten aan zijn staande voet, zodat hij niet glijdt; Amir per seconde; spring: sturen tijdens de sprong
+  lussen: ['stil', 'loop', 'ren1'],
+  acties: { 1: 'haal1', 2: 'haal2', 3: 'haal4', 4: 'springw', 5: 'worpk', 6: 'worpg', 7: 'geraakt', 8: 'dood1', 9: 'dood2' },
+  reeks: ['haal1', 'haal4', 'haal2'],              // spatie: elke keer de volgende
+  wacht: { dood1: [19, 'dood1p'], dood2: [18, 'dood2p'] },   // op dit beeld blijft hij zitten (praatlus) tot de volgende toets
+  dubbel: 17,                                      // tot dit beeld van de wervel maakt nog een keer 2 er een dubbele van
+  glad: ['springw', 'salto', 'haal2', 'haal2x'],   // hier loopt de reis vloeiend; bij de rest staat zijn voet stil per beeld
+  worp: { klein: { v: 9, hoog: 0.94, lang: 0.215, ver: 6 }, groot: { v: 8, hoog: 1.02, lang: 0.69, ver: 5, draai: 13 } },   // hoog en lang in Amir
+  tempos: [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2],
+  // wat er op een beeld klinkt: [geluid, volume, wolkjes stof]
+  tik: {
+    loop: { 0: ['stap', 0.32, 0], 9: ['stap', 0.32, 0] },
+    ren1: { 3: ['stap', 0.5, 3], 8: ['stap', 0.5, 3] },
+    haal1: { 4: ['zwiep', 0.55], 8: ['stap', 0.35, 2], 19: ['stap', 0.3, 0], 20: ['zoef', 0.6], 25: ['stap', 0.45, 3] },
+    haal2: { 3: ['stap', 0.3, 1], 7: ['zoef', 0.55], 15: ['zwiep', 0.6], 17: ['stap', 0.45, 4], 28: ['stap', 0.3, 1] },
+    haal2x: { 3: ['stap', 0.3, 1], 7: ['zoef', 0.55], 15: ['zwiep', 0.6], 17: ['stap', 0.45, 4], 28: ['stap', 0.3, 1], 31: ['zoef', 0.6], 39: ['zwiep', 0.65], 41: ['stap', 0.5, 5], 52: ['stap', 0.3, 1] },
+    haal4: { 3: ['zwiep', 0.55], 5: ['stap', 0.5, 4], 13: ['stap', 0.3, 1], 15: ['zoef', 0.6], 21: ['stap', 0.45, 3] },
+    springw: { 4: ['af', 0.5, 3], 21: ['land', 0.35, 8], 28: ['zoef', 0.55], 36: ['zwiep', 0.6], 38: ['stap', 0.45, 4], 49: ['stap', 0.3, 1] },
+    spring: { 4: ['af', 0.45, 3], 20: ['land', 0.3, 6] },
+    salto: { 2: ['af', 0.5, 4], 6: ['zoef', 0.4], 16: ['land', 0.35, 8], 18: ['tooslow', 0.95], 24: ['stap', 0.3, 1] },
+    worpk: { 11: ['catch', 0.9], 16: ['gooi', 0.6] },
+    worpg: { 6: ['stap', 0.2, 0], 13: ['stap', 0.5, 4], 18: ['zoef', 0.7] },
+    trek: { 15: ['schuif', 0.35], 20: ['zwiep', 0.3] },
+    geraakt: { 1: ['pijn', 0.9, 0], 2: ['raak', 0.5] },
+    dood1: { 1: ['pijn', 0.9], 14: ['land', 0.25, 4], 19: ['kling', 0.25], 27: ['dood', 0.95], 31: ['land', 0.45, 9] },
+    dood2: { 1: ['pijn', 0.9], 13: ['steek', 0.55, 4], 23: ['kling', 0.25], 27: ['dood', 0.95], 33: ['land', 0.45, 9] }
+  },
+  los: { worpk: [18, 'klein'], worpg: [19, 'groot'] }   // op dit beeld gaat het mes of het zwaard zijn hand uit
+};
+let nanData = null, nanBezig = false, nanImgs = null, nanS = null, nanSnd = null, nanWapen = null, nanVlieg = [], nanBleed = [], nanLeg = null;
+function nanLevel(){ return !!(level && level.nando && running && !laadWacht && !sandbox && !pvp); }
+function nanAanNu(){ return nanLevel() && !!nanS; }
+function nanLaadLevel(lv){
+  if (!lv || !lv.nando) return;
+  laadNodig('nando'); andreSndLaad(); nanSndLaad();
+  if (nanData){ nanLaad(); return; }
+  if (nanBezig) return;
+  nanBezig = true; laadJsonOpen++;                 // de laadpoort wacht ook op de json
+  fetch(NAN.dir + 'nando.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(d => { nanData = d; if (level && level.nando) nanLaad(); }).catch(e => console.warn('ontbreekt: ' + NAN.dir + 'nando.json', e))
+    .then(() => { nanBezig = false; laadJsonOpen--; });
+}
+function nanLaad(){
+  if (nanImgs || !nanData) return;
+  laadNodig('nando');
+  nanImgs = {}; for (const k in nanData.beeld) nanImgs[k] = loadAny([NAN.dir + 'beeld/' + k + '.webp']);
+  nanWapen = { klein: loadAny([NAN.dir + 'mesje.png']), groot: loadAny([NAN.dir + 'zwaard.png']) };
+}
+function nanVrij(){ nanImgs = nanWapen = null; nanS = null; nanVlieg = []; }   // laadVrij: niet meer nodig na het level
+function nanSndLaad(){
+  if (nanSnd) return;
+  const s = (f, n = 2, toon = 1) => toon === 1 ? banStemmen(f, n) : reinaHoog(banStemmen(f, n), toon);
+  nanSnd = { zwiep: s('sounds/bijl_zwaai.mp3', 3, 1.25), zoef: s('sounds/brutus_zwaai.mp3', 3, 1.3), gooi: s('sounds/banditdolkworp.mp3'), af: s('sounds/banditafzet.mp3'),
+             steek: s('sounds/bijl_grond.mp3', 1, 1.15), kling: s('sounds/bijl_raak.mp3', 1, 1.3), schuif: s('sounds/stofveeg.mp3', 1, 1.5), raak: s('sounds/ahhit.mp3', 1) };
+  for (const k of ['aankondig', 'catch', 'tooslow', 'bleed', 'pijn', 'dood']) nanSnd[k] = praatStem(banStemmen(NAN.snd + k + '.mp3', 1));
+}
+function nanKlink(k, vol){ if (k === 'stap' || k === 'land') andreKlink(k, vol); else if (nanSnd && nanSnd[k]) banStemSpeel(nanSnd[k], vol); }
+function nanF(a){ return nanData.anims[a]; }
+function nanKlaar(){ if (!nanImgs) return false; for (const k in nanImgs) if (!imgReady(nanImgs[k]) && !(nanImgs[k].complete && !nanImgs[k].naturalWidth)) return false; return true; }
+function nanBouw(){
+  jump = null; fell = false; nanVlieg = [];
+  nanS = { x: world, off: 0, cam: 0, face: -1, anim: 'stil', fr: 0, t: 0, held: {}, straks: null, reeks: 0, reeksT: 0, tempo: 3, pauze: false, label: false, wacht: false, lig: false, start: 0.7 };
+}
+function nanZet(a, fr = 0){ const s = nanS; s.anim = a; s.fr = fr; s.t = 0; nanTik(); }
+function nanMaat(){ return CHAR_H * nowScale() * NAN.tall / nanData.fig; }   // wereld-px per beeldpixel
+function nanReis(){                                // hoe ver de slag hem gebracht heeft (off: hijzelf, cam: de camera, altijd vloeiend)
+  const s = nanS, F = nanF(s.anim), f = F[s.fr], g = F[s.fr + 1] || f, k = nanMaat() * s.face;
+  if (f[4] == null){ s.off = s.cam = 0; return; }
+  const u = Math.min(1, s.t / f[1]);
+  s.cam = -(f[4] + ((g[4] == null ? f[4] : g[4]) - f[4]) * u) * k;
+  s.off = NAN.glad.includes(s.anim) ? s.cam : -f[4] * k;
+}
+function nanVast(){ const s = nanS; s.t = 1e9; nanReis(); s.x += s.cam; s.off = s.cam = 0; s.t = 0; }
+function nanStof(n){ const s = nanS; andreStof(s.x + s.off, n, -s.face * 40, 0.6); }
+function nanTik(){
+  const s = nanS; nanReis();
+  const b = (NAN.tik[s.anim] || {})[s.fr];
+  if (b){ nanKlink(b[0], b[1]); if (b[2]) nanStof(b[2]); }
+  const w = NAN.los[s.anim];
+  if (w && w[0] === s.fr) nanWerp(w[1]);
+}
+function nanWerp(soort){
+  const s = nanS, W = NAN.worp[soort], A = CHAR_H * nowScale();
+  nanVlieg.push({ soort, x: s.x + s.off + s.face * 0.95 * A, y: W.hoog, dir: s.face, van: s.x, vy: 0, rot: 0, t: 0, vast: false });
+  if (nanVlieg.length > 12) nanVlieg.shift();
+}
+function nanVliegStap(d){
+  const A = CHAR_H * nowScale();
+  for (let i = nanVlieg.length - 1; i >= 0; i--){
+    const v = nanVlieg[i], W = NAN.worp[v.soort]; v.t += d;
+    if (v.vast){ if (v.t > 2.5) nanVlieg.splice(i, 1); continue; }
+    v.x += v.dir * W.v * A * d;
+    if (W.draai) v.rot += W.draai * d;
+    if (Math.abs(v.x - v.van) > W.ver * A){ v.vy -= 9 * d; v.y += v.vy * d; if (!W.draai) v.rot = Math.atan2(-v.vy, W.v); }
+    if (v.y < W.lang * 0.32){                      // hij blijft schuin in de grond staan
+      v.y = W.lang * 0.32; v.rot = v.soort === 'groot' ? 0.95 : 0.6; v.vast = true; v.t = 0; nanKlink('steek', v.soort === 'groot' ? 0.45 : 0.2);
+      for (let q = 0; q < 6; q++) stofKorrel(v.x, ph, v.dir * stofRnd(20, 160), stofRnd(40, 150));
+    }
+  }
+}
+// aan het eind van een animatie: de volgende slag die klaarstaat, een nieuw zwaard na de grote worp, of gewoon staan
+function nanKlaarMet(a){
+  const s = nanS; nanVast();
+  if (a === 'dood1' || a === 'dood2'){ s.fr = nanF(a).length - 1; s.lig = true; return; }
+  if (a === 'worpg'){ nanZet('trek'); return; }
+  if ((a === 'haal1' || a === 'haal2' || a === 'haal4') && !s.straks){   // Bleed quiet: 1 op 4 slagen, uit een knikkerzak
+    if (!nanBleed.length) nanBleed = [1, 0, 0, 0].sort(() => Math.random() - 0.5);
+    if (nanBleed.pop()) nanKlink('bleed', 0.95);
+  }
+  const n = s.straks; s.straks = null;
+  if (n){ const d = nanDir(); if (d) s.face = d; nanZet(n); } else nanZet('stil');
+}
+function nanVolgende(){
+  const s = nanS, F = nanF(s.anim), W = NAN.wacht[s.anim];
+  if (s.anim === 'dood1p' || s.anim === 'dood2p'){
+    if (s.verder){ s.verder = false; const a = s.anim.slice(0, 5); s.anim = a; s.fr = NAN.wacht[a][0]; }   // en dan vallen
+    else { s.fr = (s.fr + 1) % F.length; nanTik(); return; }
+  } else if (W && s.fr === W[0] && !s.verder){ s.anim = W[1]; s.fr = 0; nanTik(); return; }
+  if (s.fr < nanF(s.anim).length - 1){ s.fr++; nanTik(); }
+  else if (NAN.lussen.includes(s.anim)){ s.fr = 0; nanTik(); }
+  else nanKlaarMet(s.anim);
+}
+function nanDir(){ const h = nanS.held, l = !!h.l, r = !!h.r; return l === r ? 0 : l ? -1 : 1; }
+function nanStap(dt){
+  nanLegendaZet();
+  if (!nanLevel()){ if (nanS) nanS = null; return; }
+  if (!nanS){ if (nanData && nanKlaar()) nanBouw(); else return; }
+  const s = nanS, A = CHAR_H * nowScale();
+  s.x = world - s.cam;
+  if (s.pauze) return;
+  const d = dt * NAN.tempos[s.tempo], dir = nanDir();
+  if (s.start > 0 && (s.start -= dt) <= 0) nanKlink('aankondig', 1);
+  if (s.reeksT > 0) s.reeksT -= d;
+  if (NAN.lussen.includes(s.anim)){
+    const wil = dir ? (s.held.shift ? 'ren1' : 'loop') : 'stil';
+    if (wil !== s.anim) nanZet(wil);
+    if (dir){ s.face = dir; s.x += dir * NAN.v[wil] * A * d; }
+  } else if (s.anim === 'spring' && dir && s.fr >= 4 && s.fr < 21){ s.face = dir; s.x += dir * NAN.v.spring * A * d; }
+  if (!s.lig){
+    s.t += d * 1000;
+    for (let i = 0; i < 40; i++){ const ms = nanF(s.anim)[s.fr][1]; if (s.t < ms) break; const t = s.t - ms; nanVolgende(); s.t = t; if (s.lig) break; }
+  }
+  nanReis(); nanVliegStap(d);
+  const l = endWall() + A, r = (level.start || 0) + level.rand - A;       // tussen het eind en de rand achter de start
+  s.x = Math.max(l - s.off, Math.min(r - s.off, s.x));
+  ph = 0; world = s.x + s.cam; facing = s.face;
+}
+function nanDoe(a){
+  const s = nanS;
+  if (s.lig){ s.lig = false; nanZet('stil'); return; }                      // een toets: hij staat weer op
+  if (s.anim === 'dood1p' || s.anim === 'dood2p' || (NAN.wacht[s.anim] && s.fr <= NAN.wacht[s.anim][0])){ s.verder = true; return; }
+  if (a === 'haal2' && s.anim === 'haal2' && s.fr <= NAN.dubbel){ s.anim = 'haal2x'; return; }   // zelfde beelden tot hier: gewoon doordraaien
+  if (a === 'geraakt' || a === 'dood1' || a === 'dood2'){ if (!NAN.wacht[s.anim]){ nanVast(); s.straks = null; nanZet(a); } return; }   // komt overal doorheen
+  if (NAN.lussen.includes(s.anim)){ const d = nanDir(); if (d) s.face = d; nanZet(a); } else if (!NAN.wacht[s.anim]) s.straks = a;
+}
+function nanToets(e){
+  if (!nanAanNu() || paused || makerOpen || e.key === 'Escape' || e.key === METER.toets || typing(e)) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  const s = nanS, k = e.key.toLowerCase(), naam = k === 'a' || k === 'arrowleft' ? 'l' : k === 'd' || k === 'arrowright' ? 'r' : k === 'shift' ? 'shift' : null;
+  if (e.type === 'keyup'){ if (naam) s.held[naam] = false; return; }
+  if (naam) s.held[naam] = true;
+  if (e.repeat || naam === 'shift') return;
+  if (naam){ if (s.lig) nanDoe('stil'); return; }
+  if (k === 'p'){ s.pauze = !s.pauze; return; }
+  if (k === '.'){ if (s.pauze && !s.lig){ s.t = 0; nanVolgende(); nanReis(); world = s.x + s.cam; } return; }
+  if (k === '[' || k === ']'){ s.tempo = Math.max(0, Math.min(NAN.tempos.length - 1, s.tempo + (k === '[' ? -1 : 1))); return; }
+  if (k === 'h'){ s.label = !s.label; return; }
+  if (s.pauze) return;
+  if (k === ' '){ if (s.reeksT <= 0) s.reeks = 0; nanDoe(NAN.reeks[s.reeks]); s.reeks = (s.reeks + 1) % NAN.reeks.length; s.reeksT = 2.6; return; }
+  if (k === 'w' || k === 'arrowup'){ nanDoe('spring'); return; }
+  if (k === 's' || k === 'arrowdown'){ nanDoe('salto'); return; }
+  const cijfer = /^Digit([1-9])$/.exec(e.code || ''), a = NAN.acties[cijfer ? cijfer[1] : k];
+  if (a) nanDoe(a);
+}
+addEventListener('keydown', nanToets, true);
+addEventListener('keyup', nanToets, true);
+addEventListener('blur', () => { if (nanS) nanS.held = {}; });
+function nanTeken(groundY, scale, cx){
+  if (!nanAanNu()) return;
+  const s = nanS, D = nanData, f = nanF(s.anim)[s.fr], b = D.beeld[f[0]], A = CHAR_H * scale, k = A * NAN.tall / D.fig;
+  let im = nanImgs[f[0]];
+  if (!imgReady(im)) return;
+  const nx = cx + (s.x + s.off - world), vloer = groundY - ph * scale;
+  const y0 = (b[1] / D.schaal + f[3] - D.ground) * k, x0 = (b[0] / D.schaal + f[2] - D.ax) * k, w = b[2] / D.schaal * k, h = b[3] / D.schaal * k;
+  const lucht = Math.max(0, -(y0 + h) / A), ligt = (s.anim === 'dood1' && s.fr > 28) || (s.anim === 'dood2' && s.fr > 29);
+  const sk = Math.max(0.35, 1 - lucht * 0.9), sr = (ligt ? 0.75 : 0.42) * NAN.tall * A * sk;
+  ctx.save(); ctx.globalAlpha *= 0.55 * sk;                                 // de schaduw: kleiner en lichter in de lucht
+  const sg = ctx.createRadialGradient(nx, vloer, 0, nx, vloer, sr);
+  sg.addColorStop(0, 'rgba(25,14,6,0.75)'); sg.addColorStop(0.55, 'rgba(25,14,6,0.4)'); sg.addColorStop(1, 'rgba(25,14,6,0)');
+  ctx.fillStyle = sg; ctx.translate(nx, vloer); ctx.scale(1, 0.13); ctx.translate(-nx, -vloer);
+  ctx.beginPath(); ctx.arc(nx, vloer, sr, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  ctx.save(); ctx.translate(nx, vloer);
+  if (s.face > 0) ctx.scale(-1, 1);                                         // de beelden kijken naar links
+  ctx.drawImage(im, x0, y0, w, h);
+  ctx.restore();
+  for (const v of nanVlieg){
+    const q = nanWapen && nanWapen[v.soort], W = NAN.worp[v.soort];
+    if (!imgReady(q)) continue;
+    const L = W.lang * A;
+    ctx.save(); ctx.translate(cx + (v.x - world), vloer - v.y * A);
+    if (v.vast) ctx.globalAlpha *= Math.max(0, Math.min(1, (2.5 - v.t) / 0.5));
+    if (v.dir > 0) ctx.scale(-1, 1);
+    ctx.rotate(-v.rot);                                                     // de punt wijst naar links
+    ctx.drawImage(q, -L / 2, -L / 2 * q.naturalHeight / q.naturalWidth, L, L * q.naturalHeight / q.naturalWidth); ctx.restore();
+  }
+  if (s.label){
+    const txt = s.anim + '  ' + (s.fr + 1) + '/' + nanF(s.anim).length + '  ' + f[0] + '  ' + f[1] + ' ms  ' + NAN.tempos[s.tempo] + 'x' + (s.pauze ? '  PAUSED' : '');
+    ctx.save(); ctx.font = '600 13px system-ui, sans-serif'; ctx.textAlign = 'center';
+    const ty = vloer - A * NAN.tall - 40, tw = ctx.measureText(txt).width + 12;
+    ctx.fillStyle = 'rgba(20,14,8,0.75)'; ctx.fillRect(nx - tw / 2, ty - 15, tw, 20); ctx.fillStyle = '#f4e6c8'; ctx.fillText(txt, nx, ty); ctx.restore();
+  }
+}
+const NAN_LEGENDA = [
+  ['A D', 'walk (Shift: run)'], ['W', 'jump (steer with A D)'], ['S', 'backflip'],
+  ['Space', 'attack chain'], ['1', 'cross slash'], ['2', 'whirl (2 again: double)'], ['3', 'low stab and follow'], ['4', 'leap into whirl'],
+  ['5', 'throw a small knife'], ['6', 'throw the sword, draw a new one'], ['7', 'hit'],
+  ['8 9', 'death on his knees / on his sword'], ['', '(again: he falls, again: he gets up)'],
+  ['P  .', 'pause, next frame'], ['[  ]', 'slower / faster'], ['H', 'animation label']
+];
+function nanLegendaZet(){
+  const zien = nanLevel() && !paused;
+  if (nanLeg || zien) document.body.classList.toggle('nando', nanLevel());   // de uitleg en de knoppen van Amir even weg
+  if (!nanLeg){
+    if (!zien) return;
+    nanLeg = document.createElement('div');
+    nanLeg.style.cssText = 'position:fixed;right:12px;top:72px;z-index:30;padding:8px 12px;pointer-events:none;' +
+      'font:13px/1.45 system-ui,sans-serif;color:#f4e6c8;background:rgba(40,28,18,0.78);border:1px solid #b8925a;border-radius:6px';
+    nanLeg.innerHTML = '<div style="font-weight:700;margin-bottom:3px">N\'ondo</div>' + NAN_LEGENDA.map(([k, t]) =>
+      '<div><b style="display:inline-block;min-width:52px;color:#ffd890">' + k + '</b>' + t + '</div>').join('') + '<div style="margin-top:3px;color:#cdb38a"></div>';
+    document.body.appendChild(nanLeg);
+    document.head.insertAdjacentHTML('beforeend', '<style>body.nando #hint, body.nando #actiebalk { display: none !important; }</style>');
+  }
+  nanLeg.style.display = zien ? '' : 'none';
+  const t = nanS ? 'speed ' + NAN.tempos[nanS.tempo] + 'x' + (nanS.pauze ? ', paused' : '') : 'loading...';
+  if (zien && nanLeg.lastChild.textContent !== t) nanLeg.lastChild.textContent = t;
+}
 // ---- Martine (codenaam), de gifvrouw: de quest als minimal viable product, alleen voor de designer (MT) ----
 // Een slangenvrouw met een bronzen halfmasker en de slang Nyoka om haar nek, in een donkere kelder vol groene gifmist
 // (karakters/martine/README.md, notities/martine.md). Alleen de designer ziet haar (ppDesigner, net als de kelder van
@@ -69386,6 +69659,7 @@ function updateJump(dt, plats, halfW){
     d.x += d.vx * dt; d.y += d.vy * dt;
     d.vy += 260 * dt; d.vx *= 0.94;
   }
+  if (nanAanNu()){ onGround = true; pvh = 0; valVan = ph; fell = false; jump = null; return; }   // je speelt N'ondo (NAN)
   if (andreAanNu()){                          // je speelt Andre: hij regelt zijn eigen hoogte (andreStap), Amir volgt alleen
     onGround = !andreS.lucht; pvh = 0; valVan = ph; fell = false;
     jump = onGround ? null : { phase: 'air', t: 0 };
@@ -88165,7 +88439,7 @@ function exeZet(s, bew){
 }
 // tijdens de freeze is de echte Amir weg (de lagen tekenen hem); bij de steek is hij tijdens het knielen
 // nog te zien, maar zonder speer (die zit in de schildbandiet)
-function exeAmirWeg(){ return !!(exeVries && exeVries.exe && (exeVries.exe.bew !== 'knielen' || exeVries.exe.stok)) || murcPinBezet() || dukaAmirWeg() || rei2AmirWeg() || andreAanNu(); }   // de stokexecutie: Amir komt uit exeStokAmirTeken   // ook onder de pin van Murghtaan
+function exeAmirWeg(){ return !!(exeVries && exeVries.exe && (exeVries.exe.bew !== 'knielen' || exeVries.exe.stok)) || murcPinBezet() || dukaAmirWeg() || rei2AmirWeg() || andreAanNu() || nanAanNu(); }   // de stokexecutie: Amir komt uit exeStokAmirTeken   // ook onder de pin van Murghtaan
 function exeSpeerWeg(){ return !!(exeVries && exeVries.exe && exeVries.exe.bew === 'knielen' && !exeVries.exe.stop); }   // in de hitstop op de steek staat hij nog in zijn stootpose, met speer
 // een stap: de beweging die speelt (per frame zijn duur uit de json), en de overgangen
 function exeTick(s, dt){
@@ -89464,10 +89738,10 @@ function duoKeuzeOpen(){ return duoKeuzeEl.classList.contains('on'); }
 // levels sticks, of wapenKeuze: false) vraagt alleen de levens; een Mwenge-level geeft dus vanzelf de vuurspuwer.
 // Het gekozen wapen zet wat mpWapenLevel in Multiplayer ook zet; terug naar de speer zet de oude waarden terug.
 function keuzeReeks(list){ return testReeks(list) && list !== TUT_LEVELS || list === BAB_LEVELS || list === MUR_LEVELS || list === STAD_LEVELS; }
-function onstKeuzeAan(){ return !!(level && !sandbox && !pvp && !mkTestActief && (keuzeReeks(levelList) || level.onstKeuze)); }
+function onstKeuzeAan(){ return !!(level && !level.nando && !sandbox && !pvp && !mkTestActief && (keuzeReeks(levelList) || level.onstKeuze)); }
 function wapenKeuzeVrij(lv){
   if (!lv) return false;
-  if (lv._wapenVrij === undefined) lv._wapenVrij = !lv.stokken && !lv.vuur && lv.wapenKeuze !== false;
+  if (lv._wapenVrij === undefined) lv._wapenVrij = !lv.stokken && !lv.vuur && !lv.nando && lv.wapenKeuze !== false;
   return lv._wapenVrij;
 }
 function wapenKeuzeAan(){
@@ -93075,6 +93349,7 @@ function loop(now){
   if (dt > 0) jerStap(dt);                        // Jeradi, die het gif verkoopt (JER)
   if (dt > 0) amStap(dt);                         // de arenameester van Stad 19 (AM)
   andreStap(dt);                                  // Andre spelen in plaats van Amir (ANDRE, Stad 19); ook bij dt 0 voor de knop
+  nanStap(dt);                                    // N'ondo spelen in plaats van Amir (NAN)
   mtStap(dt);                                     // Martine, de gifvrouw (MT)
   raidStap();                                     // en de botsing van de stukken van The Raid (RAID)
   if (dt > 0) raidAnimStap(dt);                   // de poort, de kei en de tentflap van The Raid
@@ -94033,6 +94308,7 @@ function loop(now){
     if (pvp && pvp.coop) rmTeken(groundY, scale, cx);   // de markt van The Raid (RM): de naambordjes boven de hutten en het wolkje van de wacht
     amTeken(groundY, scale, cx);                   // de arenameester (Stad 19, AM): op dezelfde laag
     andreTeken(groundY, scale, cx);                // Andre, als je hem speelt (ANDRE, Stad 19)
+    nanTeken(groundY, scale, cx);                  // N'ondo, als je hem speelt (NAN)
     mtTeken(groundY, scale, cx);                   // Martine en de mist achter haar, als ze achter Amir staat (MT)
     kivTempelTeken(groundY, scale, cx);            // Kivuli bij de tempel (The Raid): na de tempel, de hutten, het dorpsdecor en de wal, want hij wandelt door het dorp; achter de personages
 
@@ -97289,7 +97565,7 @@ function toMenu(){
   startEl.classList.remove('off');
   if (pvpTerug){ pvpTerug = false; showMenu('menuPvp'); hudToon(); return; }
   if (levelList === TUT_LEVELS){ tutKnopToon(); showMenu('menuRites'); hudToon(); return; }   // de tutorial komt uit Rites of the Hunt (Single Player)
-  showMenu(levelList === KLEI_LEVELS ? 'menuKlei' : levelList === GLOED_LEVELS ? 'menuGloed' : levelList === WIJK_LEVELS ? 'menuWijk' : levelList === BAB_LEVELS ? 'menuBab' : levelList === MUR_LEVELS ? 'menuMur' : levelList === REI_LEVELS ? 'menuRei' : levelList === REINA_LEVELS ? 'menuReina' : levelList === STAD_LEVELS ? 'menuStad' : levelList === STOK_LEVELS ? 'menuStok' : levelList === VUUR_LEVELS ? 'menuVuur' : levelList === RW_LEVELS ? 'menuRw' : 'menuTest');
+  showMenu(levelList === KLEI_LEVELS ? 'menuKlei' : levelList === GLOED_LEVELS ? 'menuGloed' : levelList === WIJK_LEVELS ? 'menuWijk' : levelList === BAB_LEVELS ? 'menuBab' : levelList === MUR_LEVELS ? 'menuMur' : levelList === REI_LEVELS ? 'menuRei' : levelList === REINA_LEVELS ? 'menuReina' : levelList === NANDO_LEVELS ? 'menuNando' : levelList === STAD_LEVELS ? 'menuStad' : levelList === STOK_LEVELS ? 'menuStok' : levelList === VUUR_LEVELS ? 'menuVuur' : levelList === RW_LEVELS ? 'menuRw' : 'menuTest');
   hudToon();
 }
 
@@ -97664,6 +97940,7 @@ function readLevel(txt){
            // de dorpeling met de zak en de waterdraagster op een straat van de stad (Stad 18, zie volkStad)
            stadLopers: o.stadLopers ? JSON.parse(JSON.stringify(o.stadLopers)) : undefined,
            andre: o.andre === 'vast' ? 'vast' : !!o.andre,                            // de knop Play as Andre: de huurling zelf besturen (ANDRE, Stad 19)
+           nando: !!o.nando,                                                          // je speelt N'ondo in plaats van Amir (NAN)
            bresKnop: !!o.bresKnop,                                                    // de knoppen Breach en Rubble (ARN_BRES, Stad 19)
            // de Verfhof (VERFHOF): {x, deur}, het midden van de hof en de soort tempeldeur (Stad 24)
            // de rotsgrens (RGRENS): {huis, uit, dicht}, zoveel Amir rechts van de linkermuur van dat huis
@@ -98086,7 +98363,7 @@ function readLevel(txt){
 // standaard: het eerste testlevel staat klaar, ook voor de speelrobot
 let levelList = TEST_LEVELS;
 // de reeksen van proefstukken: de Test levels, de Test levels sticks, Mwenge, het regenwoud, de tutorial en Reina (zie ook keuzeReeks)
-function testReeks(list){ return list === TEST_LEVELS || (typeof STOK_LEVELS !== 'undefined' && list === STOK_LEVELS) || (typeof VUUR_LEVELS !== 'undefined' && list === VUUR_LEVELS) || (typeof RW_LEVELS !== 'undefined' && list === RW_LEVELS) || (typeof TUT_LEVELS !== 'undefined' && list === TUT_LEVELS) || (typeof REINA_LEVELS !== 'undefined' && list === REINA_LEVELS); }
+function testReeks(list){ return list === TEST_LEVELS || (typeof STOK_LEVELS !== 'undefined' && list === STOK_LEVELS) || (typeof VUUR_LEVELS !== 'undefined' && list === VUUR_LEVELS) || (typeof RW_LEVELS !== 'undefined' && list === RW_LEVELS) || (typeof TUT_LEVELS !== 'undefined' && list === TUT_LEVELS) || (typeof REINA_LEVELS !== 'undefined' && list === REINA_LEVELS) || (typeof NANDO_LEVELS !== 'undefined' && list === NANDO_LEVELS); }
 // ---- lui laden per level ----------------------------------------------------
 // Wat niet elk level gebruikt, komt pas binnen als een level het gebruikt: de winterplaatjes, de slangen
 // (per kleur), de schorpioen, de hyena, de panter, de dorpelingen, het dorp, de bandiet, de kooiman, de
@@ -98122,6 +98399,7 @@ function laadLevel(lv){
   koeLaadLevel(lv);                                // de koereiger (level.koereiger, KOE)
   kindLaadLevel(lv);                               // het kind met de vlinder (level.kind, KIND)
   andreLaadLevel(lv);                              // Andre spelen: de json; de frames pas als je hem kiest (level.andre, ANDRE)
+  nanLaadLevel(lv);                                // N'ondo spelen (level.nando, NAN)
   mtLaadLevel(lv);                                 // Martine, de gifvrouw (level.martine, MT; alleen de designer)
   wachtLaadLevel(lv);                              // de stadswacht van Ishmul (level.stadswachten, WACHT)
   shaniLaadLevel(lv);                              // Bibi Shani (SHANI): haar kamer, of een winkel in Co-op
@@ -98218,6 +98496,7 @@ function laadVrij(){
   if (zwmData && !nodig('zwm')){ delete zwmBank.lagen; zwmData = null; zwmBezig = false; zwmStem = null; }
   for (const k in jasBank) if (!nodig('jas:' + k)) delete jasBank[k];   // Jasusi: per set
   bruVrij(nodig('bru'));
+  if (!nodig('nando')) nanVrij();                  // N'ondo spelen (NAN)
   if (!nodig('andre')) andreVrij();               // Andre spelen (ANDRE): de frames weg buiten Stad 19
   if (!nodig('koe')) koeVrij();                    // de koereiger (KOE)
   if (!nodig('mt')) mtVrij();                      // Martine: haar bitmaps en alles wat voor de kelder gebakken is (MT)
@@ -99206,7 +99485,7 @@ function buildCards(el, list){
 function markCards(){
   if (levelList === TUT_LEVELS){ tutKnopToon(); return; }   // de tutorial heeft geen kaartjes, wel een knop (zie btnTutorial)
   const el = document.getElementById(levelList === KLEI_LEVELS ? 'cardsKlei' : levelList === GLOED_LEVELS ? 'cardsGloed' : levelList === WIJK_LEVELS ? 'cardsWijk'
-                                   : levelList === BAB_LEVELS ? 'cardsBab' : levelList === MUR_LEVELS ? 'cardsMur' : levelList === REI_LEVELS ? 'cardsRei' : levelList === REINA_LEVELS ? 'cardsReina' : levelList === STAD_LEVELS ? 'cardsStad' : levelList === STOK_LEVELS ? 'cardsStok' : levelList === VUUR_LEVELS ? 'cardsVuur' : levelList === RW_LEVELS ? 'cardsRw' : 'cardsTest');
+                                   : levelList === BAB_LEVELS ? 'cardsBab' : levelList === MUR_LEVELS ? 'cardsMur' : levelList === REI_LEVELS ? 'cardsRei' : levelList === REINA_LEVELS ? 'cardsReina' : levelList === NANDO_LEVELS ? 'cardsNando' : levelList === STAD_LEVELS ? 'cardsStad' : levelList === STOK_LEVELS ? 'cardsStok' : levelList === VUUR_LEVELS ? 'cardsVuur' : levelList === RW_LEVELS ? 'cardsRw' : 'cardsTest');
   for (const c of document.querySelectorAll('.card')) c.classList.remove('on');
   const cur = el.children[levelIdx];
   if (cur) cur.classList.add('on');
@@ -99227,7 +99506,7 @@ function testToon(){
   if (b){ b.textContent = open ? 'Hide old tests' : 'Old tests'; b.style.display = grens > 0 ? '' : 'none'; }
 }
 function showMenu(which){
-  for (const id of ['menuRol','menuMain','menuChoose','menuRites','menuEpisodes','menuInstellingen','menuSurvival','menuLab','menuTest','menuStok','menuVuur','menuRw','menuBab','menuMur','menuElite','menuRei','menuReina','menuStad','menuKlei','menuGloed','menuWijk','menuPvp'])
+  for (const id of ['menuRol','menuMain','menuChoose','menuRites','menuEpisodes','menuInstellingen','menuSurvival','menuLab','menuTest','menuStok','menuVuur','menuRw','menuBab','menuMur','menuElite','menuRei','menuReina','menuNando','menuStad','menuKlei','menuGloed','menuWijk','menuPvp'])
     document.getElementById(id).classList.toggle('on', id === which);
   // op een subscherm staat de titel compacter (zie #start.submenu)
   document.getElementById('start').classList.toggle('submenu', which !== 'menuMain' && which !== 'menuRol');
@@ -99247,6 +99526,7 @@ buildCards(document.getElementById('cardsRw'), RW_LEVELS);
 buildCards(document.getElementById('cardsMur'), MUR_LEVELS);
 buildCards(document.getElementById('cardsRei'), REI_LEVELS);
 buildCards(document.getElementById('cardsReina'), REINA_LEVELS);
+buildCards(document.getElementById('cardsNando'), NANDO_LEVELS);
 document.getElementById('btnLevels').onclick = () => { tutKnopToon(); showMenu('menuChoose'); };
 // ---- de tutorial onder Single Player: The First Hunt (TUT_LEVELS), meteen spelen zonder kaartjes of keuzescherm ----
 // Is hij nog nooit uitgespeeld, dan licht de knop op met "Start here"; daarna staat er een vinkje (TUT_SLEUTEL).
@@ -99363,7 +99643,7 @@ function tlogModus(){
   if (mkTestActief) return 'maker';
   const reeksen = [[KLEI_LEVELS, 'clay-city'], [GLOED_LEVELS, 'ember-road'], [WIJK_LEVELS, 'back-streets'], [TEST_LEVELS, 'test'], [TUT_LEVELS, 'tutorial'], [STOK_LEVELS, 'test-sticks'], [VUUR_LEVELS, 'test-fire'], [RW_LEVELS, 'test-regenwoud'],
     [STAD_LEVELS, 'test-stad'],
-    [BAB_LEVELS, 'baboon'], [MUR_LEVELS, 'murghtaan'], [REI_LEVELS, 'elite-reinier'], [REINA_LEVELS, 'elite-reina'], [COOPEP_LEVELS, 'coop-ep'], [COOPEP2_LEVELS, 'smugglers-cellar']];
+    [BAB_LEVELS, 'baboon'], [MUR_LEVELS, 'murghtaan'], [REI_LEVELS, 'elite-reinier'], [REINA_LEVELS, 'elite-reina'], [NANDO_LEVELS, 'elite-nando'], [COOPEP_LEVELS, 'coop-ep'], [COOPEP2_LEVELS, 'smugglers-cellar']];
   const r = reeksen.find(x => x[0] === levelList);
   return (r ? r[1] : 'anders') + (nightmare ? '-nightmare' : '');
 }
@@ -100353,6 +100633,8 @@ document.getElementById('btnplayMur').onclick = () => { runReset(); startKeuze((
 document.getElementById('btnElite').onclick = () => showMenu('menuElite');   // Elite tests: een map per elite-vijand
 document.getElementById('btnRei').onclick = () => { showMenu('menuRei'); setLevel(levelList === REI_LEVELS ? levelIdx : 0, REI_LEVELS); };
 document.getElementById('btnReina').onclick = () => { showMenu('menuReina'); setLevel(levelList === REINA_LEVELS ? levelIdx : 0, REINA_LEVELS); };
+document.getElementById('btnNando').onclick = () => { showMenu('menuNando'); setLevel(levelList === NANDO_LEVELS ? levelIdx : 0, NANDO_LEVELS); };
+document.getElementById('btnplayNando').onclick = () => { runReset(); startKeuze(() => beginPlay('normal')); };
 document.getElementById('btnplayReina').onclick = () => { runReset(); startKeuze(() => beginPlay('normal')); };
 document.getElementById('btnplayRei').onclick = () => reiSpeel();   // de kit van Co-op: wapen en levens kiezen
 for (const b of document.querySelectorAll('.menuelite')) b.onclick = () => showMenu('menuElite');
