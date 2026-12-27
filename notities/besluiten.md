@@ -5,15 +5,12 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
-<<<<<<< HEAD
 | 27-12-2026 | De Phoenix Seed heet voortaan Impundulu Seed (de bliksemvogel) en heeft een eigen effect: as, een spoor over de grond, wortels van licht, bliksem, een vuurzuil en vleugels van vlammen op zijn rug. Geen vogel, geen leeuw. Vuur en gloed volgen de vloer en hangen nooit boven een trede of afgrond | Tom wilde een effect dat naast de leeuw en de veren kan staan, met een Afrikaanse legende; de vogel was te groot en te duidelijk | notities/multiplayer.md |
 | 27-12-2026 | Een teamgenoot wekken met de Impundulu Seed: Amir bidt 2 s met de fakkel in twee handen, stil en onkwetsbaar in een lichtbol, en van hem en van de gevallene trekt licht naar het zaad | Tom: het wekken moet ook voor wie het doet een moment zijn, zoals bij de veren | notities/multiplayer.md |
 | 27-12-2026 | De Phoenix Seed plant je vooraf, elke ronde, met een herinnering. Val je zelf, dan gaat hij vanzelf af; voor een teamgenoot zet je hem zelf aan. Wie terugkomt staat op bij het zaad. Niet gebruikt: na de ronde terug in de tas. Vervangt de regels van 25-12-2026, de prijzen blijven. Het beeld en de kleur past Tom later aan | Tom: elk revive-item zijn eigen gevoel, en de plek kiezen wordt een echte keuze | notities/multiplayer.md |
 | 27-12-2026 | Mkuki en Bhubesi staan met hun filmpjes in de gids How to fight in de lobby, net als Mwenge. Mkuki heeft nog geen verdieping | Tom: zet ze erin als ze klaar zijn, en merge het | notities/vechtgids.md |
-=======
 | 27-12-2026 | De verdieping van Mkuki: Roll throw, Running stab en Turn and throw. Omlaag mikken valt af, dat zit niet in Survival | Tom: neem de drie op; de ruil van omlaag mikken voor teruggooien is van Claude | notities/vechtgids.md |
 | 27-12-2026 | Mkuki en Bhubesi staan met hun filmpjes in de gids How to fight in de lobby, net als Mwenge | Tom: zet ze erin als ze klaar zijn, en merge het | notities/vechtgids.md |
->>>>>>> origin/main
 | 27-12-2026 | Het stof in de ogen van de speer (`STOF`) heet voor de speler **Blinding Sweep**; "Sand in the eyes" is hooguit de uitleg eronder. De teksten in het spel zijn nog niet aangepast | Tom: de aanval verdient een betere naam | notities/vechtgids.md |
 | 27-12-2026 | De kern van Mkuki in de gids: Stab and shove, Throw, Low sweep, Blinding Sweep en Full Circle, en een kernfilmpje met alle vijf. | Tom: de basisaanval eerst, en de lage zwaai hoort bij de kern | notities/vechtgids.md |
 | 27-12-2026 | In de gids laten de steek en de duw van de speer zich samen zien, in een filmpje | Tom: het moet duidelijk zijn dat de speer van dichtbij niet werkt en een wapen voor afstand is | notities/vechtgids.md |
