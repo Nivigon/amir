@@ -5,7 +5,8 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
-| 27-12-2026 | Mkuki en Bhubesi staan met hun filmpjes in de gids How to fight in de lobby, net als Mwenge. Mkuki heeft nog geen verdieping | Tom: zet ze erin als ze klaar zijn, en merge het | notities/vechtgids.md |
+| 27-12-2026 | De verdieping van Mkuki: Roll throw, Running stab en Turn and throw. Omlaag mikken valt af, dat zit niet in Survival | Tom: neem de drie op; de ruil van omlaag mikken voor teruggooien is van Claude | notities/vechtgids.md |
+| 27-12-2026 | Mkuki en Bhubesi staan met hun filmpjes in de gids How to fight in de lobby, net als Mwenge | Tom: zet ze erin als ze klaar zijn, en merge het | notities/vechtgids.md |
 | 27-12-2026 | Het stof in de ogen van de speer (`STOF`) heet voor de speler **Blinding Sweep**; "Sand in the eyes" is hooguit de uitleg eronder. De teksten in het spel zijn nog niet aangepast | Tom: de aanval verdient een betere naam | notities/vechtgids.md |
 | 27-12-2026 | De kern van Mkuki in de gids: Stab and shove, Throw, Low sweep, Blinding Sweep en Full Circle, en een kernfilmpje met alle vijf. | Tom: de basisaanval eerst, en de lage zwaai hoort bij de kern | notities/vechtgids.md |
 | 27-12-2026 | In de gids laten de steek en de duw van de speer zich samen zien, in een filmpje | Tom: het moet duidelijk zijn dat de speer van dichtbij niet werkt en een wapen voor afstand is | notities/vechtgids.md |
