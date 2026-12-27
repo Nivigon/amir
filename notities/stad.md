@@ -1008,6 +1008,8 @@ binnen: [{ ..., winkel: { x, seed, koopman }, planken: [{ x, h, soort, seed }] }
   Wat nog moet: de
   stem van Duka, en een refresh midden in de reeks (dan is de bijl weg en is er nog geen Kovu). Sandbox onder De stad: **Duka: Kovu** (de hele reeks, telkens opnieuw), **Kovu: 3 to 4** (alleen de
   laatste seconde van de lus, de overgang en clip 4) en **Kovu slow** (30 procent).
+- **Duka en Brother's Blade (27-12-2026)** (`DZWAARD`, `dukaKovuZ`, `dukaZwaardBlad`): dezelfde reeks voor de speer, het zwaard van N'ondo wordt
+  Golden Opportunity. Zie `notities/nando.md`.
 - **Duka en Kovu overslaan (2-12-2026)** (`dukaKovuSkip`, `dukaKovuSkipHost`, `dukaKovuSkipMag`, `skipHintTeken`,
   `dukaKovuSkipT`): wie Kovu krijgt kan de reeks met Enter overslaan; midden boven de personages staat een Enter-toets met Skip (sinds 21-12-2026, gedeeld met het amulet) zolang het mag (alleen in
   die winkel, en in de sandbox bij Duka: Kovu). Kovu komt meteen (`dukaKovuKrijg`), Duka zwijgt en staat weer in zijn rust, de
