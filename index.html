@@ -27992,7 +27992,7 @@ function stokUitBank(set, f){
 // De koper doet het meteen bij de koop aan, ook met de winkel nog open (wapMoment). Tot het kaartje op Equipped springt houdt hij zijn oude
 // wapen in de hand (wapHand): een wissel in een keer. Een wapen dat niets hoeft te laden (een speer, Hardwood) krijgt hetzelfde korte kaartje.
 const WAPK = { min: 1, na: 1.5, max: 20, budget: 8,   // s Preparing op zijn minst, s Equipped, hooguit zo lang wachten, en ms per beeld als er niet gevochten wordt
-  lijst: ['hout', 'klauw', 'goud', 'ardhi', 'kovu', 'pathfinder', 'piercer', 'ardhireach', 'zwarefakkel', 'iluvatar'],   // deze krijgen het kaartje
+  lijst: ['hout', 'klauw', 'goud', 'ardhi', 'kovu', 'pathfinder', 'piercer', 'ardhireach', 'gouden', 'zwarefakkel', 'iluvatar'],   // deze krijgen het kaartje
   K: null, hand: '', zag: {}, nieuw: [], toont: [], fase: '', t: 0, wachtT: 0, team: '', rij: [], bezig: new Set(), klaar: new Set(), kijk: 0, houdT: 0, houdVan: '', tekst: '' };
 const WAPK_SB = {};                                  // de sandbox heeft geen koop: een vast ding in de plaats
 let sbStok = '';                                     // de sandboxknoppen Lion Claw en Gold King
@@ -31214,6 +31214,7 @@ function vsVanGast(m, o){
   const q = m.q; if (!q || typeof q !== 'object') return;
   const n = (v, max) => Math.max(0, Math.min(max, +v || 0));
   const kt = q.kt === 1 ? 1 : -1;
+  if (q.gs){ vsMet('gouden.geest', () => gsKlap(m.a, o, n(q.s, 3), kt)); return; }   // zijn gouden geestspeer (GS)
   // het kluitje: hoe hard hij moet rekent de host uit vanaf waar de vijand bij hem staat, die van de gast loopt een fractie achter
   const kn = q.st && Number.isFinite(q.nx) ? vsKluitKracht((q.nx - o.x) * kt / islotA()) : n(q.kn, 1500);
   vsTref(m.a, o, { du: q.du ? n(q.du, 3) : undefined, wk: !!q.wk, ch: !!q.ch, s: n(q.s, 6), kt, kn, dr: !!q.dr, ru: n(q.ru, 3), ko: n(q.ko, 3), pt: !!q.pt, dub: !!q.dub, tik: !!q.tik, st: !!q.st, br: Math.round(n(q.br, 5)) });
@@ -38950,8 +38951,8 @@ function spStap(){
 // De speer van de nieuwe elite, voor Mkuki. De groef in het blad is een klok: hij loopt in GS.zet.koel seconden vol goud, en elke
 // treffer van dichtbij (steek, lage zwaai, draaislag) haalt er GS.zet.eraf seconden af. Vol: hij blijft klaar tot je gooit, en die
 // worp is een doorzichtige gouden geestspeer die door GS.zet.max vijanden gaat; je eigen speer blijft in je hand. De soort is
-// 'gouden' (in het veld van het vaantje, zoals de Shield Piercer). Alleen in een level met `geestspeer: true` (Test 114) en in de
-// sandbox (sbGouden). Art: tools/gouden_speer.py; de groef, de gloed, de sjerp, de vonken en de geest tekent dit blok.
+// 'gouden' (in het veld van het vaantje, zoals de Shield Piercer). In een level met `geestspeer: true` (Test 114), in de sandbox
+// (sbGouden) en in Co-op (koop.gouden, uit de winkel tot zijn elite er is). Art: tools/gouden_speer.py; de groef, de gloed, de sjerp, de vonken en de geest tekent dit blok.
 const GS = {
   zet: { koel: 14, eraf: 2, schade: 2, max: 3 },     // de schuiven van Test 114 (Spear: tune), bewaard in de browser
   schuif: [['koel', 'Cooldown (s)', 3, 30, 1], ['eraf', 'A close hit takes off (s)', 0, 5, 0.5], ['schade', 'Damage (x a normal hit)', 1, 3, 0.5], ['max', 'Enemies it goes through', 1, 6, 1]],
@@ -38966,6 +38967,7 @@ const GS = {
 };
 const gsStandaard = Object.assign({}, GS.zet);
 try { const o = JSON.parse(localStorage.getItem(GS.sleutel) || '{}'); for (const k in GS.zet) if (Number.isFinite(o[k])) GS.zet[k] = o[k]; } catch (e){}
+function gsZ(){ return pvp ? gsStandaard : GS.zet; }     // in Co-op altijd de vaste getallen, niet die van de schuiven in deze browser
 let gsImg = null, sbGouden = false, gsSnd = null, gsPaneel = null;
 let gs = gsVers(), gsPunt = null, gsNu = null;       // gsPunt: de speer in mijn hand in framepixels (mkSpeerTeken); gsNu: dezelfde punten op het scherm
 const gsGeesten = [], gsVonken = [], gsRingen = [], gsBak = {};
@@ -38982,10 +38984,15 @@ function gsKlank(k, vol, toon){
   const s = gsSnd[k]; for (const a of s.pool){ a.preservesPitch = false; a.playbackRate = toon || 1; }
   banStemSpeel(s, vol);
 }
-function gsAan(){ return !stokAan() && !pvp && (sandbox ? sbGouden : !!(level && level.geestspeer)); }
+function gsAan(){
+  if (stokAan()) return false;
+  if (pvp){ const K = pvp.coop && mpKoop(); return !!(K && K.gouden); }
+  return sandbox ? sbGouden : !!(level && level.geestspeer);
+}
+function gsStop(t){ if (!pvp) hitstop = Math.max(hitstop, t); }   // het beeld staat even stil op een klap: nooit in Co-op (Tom)
 function gsInHand(){ return !!(spear && spearFound && speerBlauw === 'gouden'); }
 function gsKlaar(){ return gs.vol && gsAan() && gsInHand(); }
-function gsDeel(){ return gs.vol ? 1 : Math.max(0, Math.min(1, 1 - gs.over / GS.zet.koel)); }
+function gsDeel(){ return gs.vol ? 1 : Math.max(0, Math.min(1, 1 - gs.over / gsZ().koel)); }
 // de gloed om zijn lijf als hij klaar is: een flits, daarna zacht ademend (op de plek van die van de zonnestraal, ook goud)
 function gsGloed(){ return !gsKlaar() ? 0 : Math.max(1 - gs.volT / 0.7, 0.3 + 0.1 * Math.sin(gs.volT * 4.5)); }
 function gsTel(){
@@ -38998,19 +39005,24 @@ function gsTel(){
   return n + speerEldersTel(is);
 }
 function gsStap(dt){
-  gsPaneelStap();
+  gsPaneelStap(); gsFxStap(dt);
   if (!gsAan()){
     if (speerBlauw === 'gouden') speerBlauw = false;
     for (const r of rugSperen) if (r.blauw === 'gouden') r.blauw = false;
     return;
   }
   gsLaad();
-  if (gsTel() < 1){                                  // hij komt in je hand, anders op je rug
+  const tel = gsTel(); if (tel > 1) speerSoortTrim('gouden', tel - 1);
+  if (tel < 1){                                      // hij komt in je hand, anders op je rug
     if (spearFound && !speerBlauw){ speerBlauw = 'gouden'; speerOrdeVuil = true; }
     else { const r = rugSperen.find(q => !q.blauw); if (r){ r.blauw = 'gouden'; speerOrdeVuil = true; } }
   }
+  if (gs.pose && atkFrame < 6) gs.pose = false;
+  if (gs.pose && pvp && ['ArrowLeft', 'ArrowRight', 'a', 'A', 'd', 'D'].some(k => keys[k])){ atkFrame = -1; gs.pose = false; }   // Co-op: hij hoeft niet te blijven staan, lopen breekt de houding af
   gs.volT += dt; gs.kortT += dt;
-  if (!gs.vol && (gs.over = Math.min(gs.over, GS.zet.koel) - dt) <= 0) gsWordtVol();
+  if (!gs.vol && (gs.over = Math.min(gs.over, gsZ().koel) - dt) <= 0) gsWordtVol();
+}
+function gsFxStap(dt){
   for (let i = gsVonken.length - 1; i >= 0; i--){
     const v = gsVonken[i]; v.t += dt;
     if (v.t >= v.duur){ gsVonken.splice(i, 1); continue; }
@@ -39020,13 +39032,13 @@ function gsStap(dt){
 }
 function gsWordtVol(){
   gs.vol = true; gs.over = 0; gs.volT = 0; gs.barst = true;   // barst: gsVoorTeken weet waar het blad is, en zet daar de vonken
-  gsKlank('vol', 0.75, 1.12); gsKlank('tink', 0.7, 1.3); shake = Math.max(shake, 0.06);
+  gsKlank('vol', 0.75, 1.12); gsKlank('tink', 0.7, 1.3); tlogEffect('geestVol'); shake = Math.max(shake, 0.06);
 }
 // een treffer van dichtbij met deze speer (uit gifRaak): de klok springt vooruit, en het goud vliegt van de vijand naar de speer
 function gsTreffer(s){
   if (!gsAan() || gs.vol || gifTikNu || tlogVia || worpTref || comboX || !gsInHand() || (atkFrame < 0 && swFrame < 0) || atkMes && atkFrame >= 0) return;
   if (bavKlok - gs.slagT < GS.slag) return;
-  gs.slagT = bavKlok; gs.over -= GS.zet.eraf; gs.kortT = 0;
+  gs.slagT = bavKlok; gs.over -= gsZ().eraf; gs.kortT = 0;
   for (let i = 0; i < 9; i++) gsVonken.push({ x: s.x + (Math.random() - 0.5) * 40, h: (s.base || 0) + CHAR_H * (0.4 + Math.random() * 0.4), t: -i * 0.018, duur: 0.3, r: 3.4 + Math.random() * 2, naar: true, bx: (Math.random() - 0.5) * 90, bh: 40 + Math.random() * 70 });
   gsKlank('tink', 0.45, 0.85 + 0.5 * gsDeel());
 }
@@ -39036,13 +39048,13 @@ function gsWerp(pose){
   const scale = nowScale(), dir = thr.kant || thrDir(), graden = thr.rigW ? -(thr.rigH || 0) : thr.om ? -thr.om : 0, a = -graden * Math.PI / 180;
   const A = CHAR_H * scale, V = JAV.tiles * JAV.tile * A * GS.vaart, tip = thr.omW ? THR_OMW.punt : THR_TIP;
   const x = world + (tip.x - THR_ANCHOR) * THR_S * scale * dir, h = ph + (pose ? CHAR_H * 0.6 : (THR_GROUND - tip.y) * THR_S);   // met de pose: uit de punt van zijn eigen speer
-  thr = null; setSpearLabel();
+  thr = null; setSpearLabel(); gsNet('w', { x: Math.round(x), h: Math.round(h), d: dir, a: +a.toFixed(3) });
   gsGeesten.push({ x, h, x0: x, dir, vx: dir * V * Math.cos(a), vh: -Math.sin(a) * V / scale, a, t: 0, los: -1, raak: [], man: 0, van: world });
-  gs.vol = false; gs.over = GS.zet.koel; gs.volT = 9;
+  gs.vol = false; gs.over = gsZ().koel; gs.volT = 9;
   gsRingen.push({ x, h, t: 0, duur: 0.32, r: 0.5, plat: 0.35 });
   for (let i = 0; i < 12; i++) gsVonk(x, h, -dir * (60 + Math.random() * 260), (Math.random() - 0.5) * 260, 0.3 + Math.random() * 0.25);
-  if (pose){ atkFrame = 6; atkAcc = -GS.houd; swingUsed = true; atkMes = false; atkCombo = false; comboBuf = false; atkStok = null; }
-  hitstop = Math.max(hitstop, 0.05); shake = Math.max(shake, 0.1); rolStoot = { t: 0, kant: dir, a: ROL_WORP.stoot * 1.6 };
+  if (pose){ atkFrame = 6; atkAcc = pvp ? 0 : -GS.houd; gs.pose = true; swingUsed = true; atkMes = false; atkCombo = false; comboBuf = false; atkStok = null; }
+  gsStop(0.05); shake = Math.max(shake, 0.1); rolStoot = { t: 0, kant: dir, a: ROL_WORP.stoot * 1.6 };
   lawaaiPuls(playerX(), ph, SNEAK.puls.worp); krbWerpGezien(); tlogEffect('geestspeer');
   gsKlank('weg', 0.9, 0.95); gsKlank('tink', 0.5, 0.7);
   if (wantSound){ const t = document.getElementById('thrust'); t.currentTime = 0; t.volume = 0.9; t.playbackRate = 0.75; t.play().catch(() => {}); }
@@ -39050,39 +39062,82 @@ function gsWerp(pose){
 function gsVonk(x, h, vx, vh, duur, zw){ if (gsVonken.length < 140) gsVonken.push({ x, h, vx, vh, t: 0, duur, r: 2.2 + Math.random() * 2.6, zw: zw || 0 }); }
 // wie de geest kan raken: dezelfde lijst als het vuur; ruim in de hoogte, dus ook wie laag bij de grond zit
 function gsRaakt(o, x0, x1, h){ return o.x >= Math.min(x0, x1) - 16 && o.x <= Math.max(x0, x1) + 16 && h > (o.base || 0) - CHAR_H * 0.2 && h < (o.base || 0) + CHAR_H * 1.35; }
+function gsMijn(){ return gs; }
 function gsGeestStap(dt, plats, scale){
   for (let i = gsGeesten.length - 1; i >= 0; i--){
     const q = gsGeesten[i]; q.t += dt;
     if (q.los >= 0){ q.los += dt / GS.los; q.x += q.vx * 0.05 * dt; if (q.los >= 1) gsGeesten.splice(i, 1); continue; }
-    const n = Math.max(1, Math.ceil(Math.abs(q.vx * dt) / 14)), sdt = dt / n, L = gsVijanden();
+    const n = Math.max(1, Math.ceil(Math.abs(q.vx * dt) / 14)), sdt = dt / n, L = q.p == null ? gsVijanden().sort((a, b) => (a[1].x - b[1].x) * q.dir) : [];   // die van een teamgenoot is alleen beeld
     for (let k = 0; k < n && q.los < 0; k++){
       const nx = q.x + q.vx * sdt;
       if (nx > cliffAt().wall || nx < endWall() || javFloor(nx, plats, q.h) > q.h || Math.abs(nx - q.x0) > GS.ver * CHAR_H * scale){ gsOplos(q); break; }
-      const x0 = q.van != null ? q.van : q.x; q.van = null; q.x = nx;   // de eerste stap telt vanaf Mkuki, zodat hij ook raakt wie vlak voor hem staat q.h += q.vh * sdt;
-      for (const [kk, o] of L) if (!q.raak.includes(o) && gsRaakt(o, x0, nx, q.h) && gsTref(q, kk, o)) break;
+      const x0 = q.van != null ? q.van : q.x; q.van = null; q.x = nx; q.h += q.vh * sdt;   // de eerste stap telt vanaf Mkuki, zodat hij ook raakt wie vlak voor hem staat
+      for (const [kk, o] of L) if (q.los < 0 && !q.raak.includes(o) && gsRaakt(o, x0, nx, q.h)) gsTref(q, kk, o);   // iedereen in dit stuk, de dichtstbijzijnde eerst (L is gesorteerd)
     }
     if (Math.random() < dt * 40) gsVonk(q.x - q.dir * Math.random() * CHAR_H * scale, q.h + (Math.random() - 0.5) * 26, q.vx * 0.12, 20 + Math.random() * 50, 0.35 + Math.random() * 0.3);
   }
 }
 function gsVijanden(){ return vsVijanden().filter(([, o]) => mpcLeeft(o)); }
-function gsOplos(q){ if (q.los < 0) q.los = 0; }
-// een vijand op zijn pad. Geeft false als hij niet te raken was (in de lucht, razend): dan vliegt de geest er gewoon doorheen
-function gsTref(q, k, o){
+function gsOplos(q){ if (q.los < 0) q.los = 0; if (q.p == null && !q.stil) gsNet('o', { x: Math.round(q.x) }); }
+// wat de geest met een vijand doet, solo en bij de host (ook voor een gast). Langs kooi en zweep, niet door een schild. Geeft false als hij niets kwijtraakte
+function gsKlap(k, o, schade, kant){
   const hp0 = o.hp, sch = o.schild, dekking = k === 'schildmannen' && o.schild > 0, eig = [gifTikNu, worpTref, tlogVia];
   if (k !== 'schildmannen') o.inv = 0;
-  worpTref = true; gifTikNu = k === 'kooimannen' || k === 'zweepmannen' || k === 'kruisbogen'; vsSchade = k === 'reinieren' ? null : GS.zet.schade;   // zoals vsRaak: langs kooi en zweep, niet door een schild
-  try { if (k === 'reinieren') hitReinier(o, 'steek'); else vsMet('gouden.geest', () => vsHit(k, o)); }
+  if (islotDubbelNu() || islotGastX2){ schade *= 2; islotKleiRaak(); }   // de spullen van Kivuli, zoals bij het vuur (vsRaak)
+  worpTref = true; gifTikNu = k === 'kooimannen' || k === 'zweepmannen' || k === 'kruisbogen'; vsSchade = k === 'reinieren' ? null : schade;
+  try { if (k === 'reinieren') hitReinier(o, 'steek'); else vsHit(k, o); }
   finally { vsSchade = null; [gifTikNu, worpTref, tlogVia] = eig; }
-  if (mpcLeeft(o) && !(o.hp < hp0) && o.schild === sch && !dekking) return false;
+  if (mpcLeeft(o) && !(o.hp < hp0) && o.schild === sch) return false;
+  if (mpcLeeft(o) && 'knock' in o && !dekking) o.knock = kant * 240;
+  return true;
+}
+// ---- Co-op: wat de anderen zien ----
+// Mijn klok gaat mee in de stand (gd, pvpSperenZend: 1 is vol). De worp (w), een treffer (r) en het oplossen (o) gaan als bericht 'gs'.
+// Bij de anderen vliegt een geest die niets raakt (p: van wie); de treffers meldt de werper zelf.
+let gsVan = null;                                    // tijdens het tekenen van de speer van een ander: zijn klok (0 tot 1), anders null
+const gsAnders = {};                                 // per speler: was hij vol, en hoe lang al
+function gsNet(k, o){ if (mpCoopAan()) pvpZend({ t: 'gs', k, ...o }); }
+function gsVanNet(m){
+  if (laadWacht || m.p == null || m.p === pvp.mij) return;
+  gsLaad(); const x = +m.x || 0, h = +m.h || 0, d = m.d === 1 ? 1 : -1, eigen = q => q.p === m.p && q.los < 0;
+  if (m.k === 'w'){
+    const scale = nowScale(), V = JAV.tiles * JAV.tile * CHAR_H * scale * GS.vaart, a = Math.max(-1.5, Math.min(1.5, +m.a || 0));
+    if (gsGeesten.length < 12) gsGeesten.push({ x, h, x0: x, dir: d, vx: d * V * Math.cos(a), vh: -Math.sin(a) * V / scale, a, t: 0, los: -1, raak: [], man: 0, p: m.p });
+    gsRingen.push({ x, h, t: 0, duur: 0.32, r: 0.5, plat: 0.35 }); gsKlank('weg', 0.45, 0.95);
+  } else if (m.k === 'r'){
+    const n = Math.max(1, Math.min(6, +m.n || 1)), q = gsGeesten.find(eigen), kant = q ? q.dir : 1;
+    gsRingen.push({ x, h, t: 0, duur: m.l ? 0.45 : 0.34, r: m.l ? 1.05 : 0.72, plat: 1, ster: true });
+    for (let i = 0; i < 12; i++) gsVonk(x, h + (Math.random() - 0.5) * 50, kant * (120 + Math.random() * 420), (Math.random() - 0.4) * 330, 0.3 + Math.random() * 0.35, -420);
+    gsKlank('raak', 0.4, 0.9 + 0.16 * n);
+    if (m.l && q){ q.x = x; gsOplos(q); }
+  } else { const q = gsGeesten.find(eigen); if (q){ q.x = x; gsOplos(q); } }
+}
+// achter een teamgenoot met de speer: vol een gouden gloed, en een ring en een klank op het moment dat hij vol wordt
+function gsAnderTeken(p, g, sx, voet, scale){
+  const vol = g.gd >= 1 && g.sp === 'gouden' && !g.d, A = CHAR_H * scale, nu = performance.now() / 1000;
+  if (!vol){ if (!(g.gd >= 1)) gsAnders[p] = 0; return; }
+  if (!gsAnders[p]){ gsAnders[p] = nu; gsLaad(); gsRingen.push({ x: g.x, h: g.h + CHAR_H * 0.6, t: 0, duur: 0.5, r: 0.62, plat: 1, ster: true }); gsKlank('vol', 0.3, 1.12); }
+  const al = g.a == null ? 1 : g.a, f = Math.max(0, 1 - (nu - gsAnders[p]) / 0.7);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  gsStip(ctx, GS.goud, sx, voet - A * 0.55, A * 0.5, (0.3 + 0.06 * Math.sin(nu * 5) + 0.4 * f) * al, A * 0.75);
+  gsStip(ctx, GS.goud, sx, voet, A * 0.55, 0.3 * al, A * 0.09);
+  ctx.restore();
+}
+// een vijand op zijn pad. Geeft false als hij niet te raken was (in de lucht, razend): dan vliegt de geest er gewoon doorheen
+function gsTref(q, k, o){
+  const dekking = k === 'schildmannen' && o.schild > 0;
+  if (mpcGast()){                                    // een gast meldt het, de host rekent (gsKlap uit vsVanGast)
+    if (o.air > 0 || o.state === 'vault' || k === 'bandieten' && razAan(o) || vsMet('gouden.geest', () => vsMeld(k, o, { gs: 1, s: gsZ().schade, kt: q.dir })) === null) return false;
+  } else if (!vsMet('gouden.geest', () => gsKlap(k, o, gsZ().schade, q.dir)) && !dekking) return false;
   q.raak.push(o);
   if (!GS.klein.includes(k)) q.man++;                // slangen en schorpioenen gaan gratis mee
-  const n = q.man, laatst = dekking || n >= GS.zet.max, h = (o.base || 0) + CHAR_H * 0.6;
-  if (mpcLeeft(o) && 'knock' in o && !dekking) o.knock = q.dir * 240;
-  hitstop = Math.max(hitstop, laatst ? 0.085 : 0.05); shake = Math.max(shake, laatst ? 0.2 : 0.12);
+  const n = q.man, laatst = dekking || n >= gsZ().max, h = (o.base || 0) + CHAR_H * 0.6;
+  gsStop(laatst ? 0.085 : 0.05); shake = Math.max(shake, laatst ? 0.2 : 0.12);
   gsRingen.push({ x: o.x, h, t: 0, duur: laatst ? 0.45 : 0.34, r: laatst ? 1.05 : 0.72, plat: 1, ster: true });
   for (let i = 0; i < 16; i++) gsVonk(o.x, h + (Math.random() - 0.5) * 50, q.dir * (120 + Math.random() * 420), (Math.random() - 0.4) * 330, 0.3 + Math.random() * 0.35, -420);
   gsKlank('raak', 0.7, 0.9 + 0.16 * n); gsKlank('tink', 0.5, 0.9 + 0.22 * n);
-  if (laatst) gsOplos(q);
+  gsNet('r', { x: Math.round(o.x), h: Math.round(h), n, l: laatst ? 1 : 0 });
+  if (laatst){ q.stil = true; gsOplos(q); }
   return true;
 }
 // wie de geest nu zou raken: de eersten voor hem, zolang hij opgespannen staat (het teken boven hun hoofd)
@@ -39091,7 +39146,7 @@ function gsDoelen(){
   const dir = thrDir(), x = playerX(), h = ph + CHAR_H * 0.6, ver = GS.ver * CHAR_H * nowScale();
   let n = 0;
   return gsVijanden().filter(([, o]) => (o.x - x) * dir > 0 && (o.x - x) * dir < ver && gsRaakt(o, o.x, o.x, h)).sort((a, b) => (a[1].x - b[1].x) * dir)
-    .filter(([k]) => n < GS.zet.max && (GS.klein.includes(k) || ++n)).map(q => q[1]);
+    .filter(([k]) => n < gsZ().max && (GS.klein.includes(k) || ++n)).map(q => q[1]);
 }
 // ---- het beeld ----
 function gsLicht(kl){                                // een ronde gloed, een keer gebakken per kleur
@@ -39114,7 +39169,8 @@ function gsGoud(){                                   // de speer in licht goud m
 // groef en het blad zitten (los.json gs). Altijd: een gloeiende groef met een lichtje dat erdoor loopt. De vulling is de klok
 const GS_JAV = { g0: 0.6738, g1: 0.8877, b: 0.6022, m: 0.6638 };
 function gsSpeerLicht(g, x0, w, h, M){
-  const t = performance.now() / 1000, p = gsDeel(), u = h / 69, a = x0 + M.g0 * w, L = (M.g1 - M.g0) * w, b = a + L, d = 4.6 * u;
+  const van = gsVan, gs = van == null ? gsMijn() : { vol: van >= 1, volT: 9, kortT: 9 };
+  const t = performance.now() / 1000, p = van == null ? gsDeel() : Math.max(0, Math.min(1, van)), u = h / 69, a = x0 + M.g0 * w, L = (M.g1 - M.g0) * w, b = a + L, d = 4.6 * u;
   const flits = gs.vol ? Math.max(0, 1 - gs.volT / 0.6) : 0, kort = Math.max(0, 1 - gs.kortT / 0.35), adem = 0.5 + 0.5 * Math.sin(t * (gs.vol ? 6 : 2.4));
   g.save();
   if (gs.vol){                                       // klaar: het hele blad in gloeiend goud
@@ -39170,11 +39226,11 @@ function gsJavTeken(g, k, wind, windX){
 function gsHandVoor(g, x0, w, h, M){
   const T = g.getTransform(), p = f => { const q = T.transformPoint(new DOMPoint(x0 + f * w, 0)); return { x: q.x, y: q.y }; }, b = p(M.b);
   gsPunt = { pts: [p(M.b), p((M.g0 + M.g1) / 2), p(1)] };
-  gsSjerp(g, b.x, b.y, Math.hypot(T.c, T.d) * h / 69, 0.3 + 1.5 * Math.min(1, Math.abs(pfV) / PATHFINDER.wind.ren) + 0.12 * Math.sin(performance.now() / 600));   // het frame kijkt naar links: achter hem is rechts
+  gsSjerp(g, b.x, b.y, Math.hypot(T.c, T.d) * h / 69, 0.3 + (gsVan != null ? 0.4 : 1.5 * Math.min(1, Math.abs(pfV) / PATHFINDER.wind.ren)) + 0.12 * Math.sin(performance.now() / 600));   // het frame kijkt naar links: achter hem is rechts
 }
 // voor Amir: de gloed in de wereld, de vonken, de ringen, het teken boven de doelen en de geest
 function gsVoorTeken(pcx, groundY, lift, scale, cx){
-  if (!gsAan()) return;
+  if (!gsAan() && !gsGeesten.length && !gsRingen.length && !gsVonken.length) return;   // ook zonder deze speer zie je de geest van een teamgenoot
   const A = CHAR_H * scale, t = performance.now() / 1000, X = x => cx + (x - world), Y = h => groundY - h * scale;
   let S = null;
   if (gsNu){ const inv = ctx.getTransform().inverse(); S = gsNu.map(p => inv.transformPoint(p)); }
@@ -54195,11 +54251,11 @@ const WKK = {
   cats: [ { k: 'spears', naam: 'Spears', stok: 'Sticks', stand: 'rek' }, { k: 'torch', naam: 'Torch', stand: 'plank' },   // torch: de schouderstoot, de zware fakkel en Ilúvatar, alleen voor de vuurspuwer
           { k: 'supplies', naam: 'Supplies', stand: 'plank' },
           { k: 'charms', naam: 'Charms', stand: 'plank' }, { k: 'team', naam: 'Team', stand: 'plank' } ],
-  waar: { speer: 'spears', pathfinder: 'spears', piercer: 'spears', ardhireach: 'spears', hout: 'spears', klauw: 'spears', goud: 'spears', ardhi: 'spears',
+  waar: { speer: 'spears', pathfinder: 'spears', piercer: 'spears', gouden: 'spears', ardhireach: 'spears', hout: 'spears', klauw: 'spears', goud: 'spears', ardhi: 'spears',
           kalebas: 'supplies', gif: 'supplies', slot: 'supplies', tas: 'supplies', bones: 'supplies', bonesXL: 'supplies', fangs: 'supplies', fangsXL: 'supplies', ants: 'supplies', antsXL: 'supplies', mirrors: 'supplies', klei: 'supplies',
           leven: 'charms', amulet: 'charms', fc: 'charms', gk: 'charms', stoot: 'torch', zwarefakkel: 'torch', iluvatar: 'torch', vuurdrank: 'torch',
           zilverhart: 'team', phoenix: 'team', bennu: 'team', geef: 'team' },
-  speerBeeld: { speer: null, pathfinder: 'design/speer/pathfinder/jav.png', piercer: 'design/speer/piercer/jav.png', ardhireach: 'design/speer/ardhi/jav.png' }
+  speerBeeld: { speer: null, pathfinder: 'design/speer/pathfinder/jav.png', piercer: 'design/speer/piercer/jav.png', gouden: 'design/speer/gouden/jav.png', ardhireach: 'design/speer/ardhi/jav.png' }
 };
 const wkk = { aan: false, verkoop: false, cat: 0, i: 0, upg: null, rects: [], borden: [], upKnop: [], schud: null, imgs: {}, plank: null, na: [] };
 // na het schemer van de kamer (binnenNa): wat leesbaar en helder moet blijven, in wkkTeken klaargezet
@@ -57907,7 +57963,7 @@ function gifRaak(s, soort){
   const door = pfDoorRaak(s, soort);              // mijn geworpen Pathfinder gaat erdoor heen (zie "de Pathfinder Spear")
   prooiRaak(s, door);                             // en met Marked Prey is hij prooi
   wondRaak(s, soort, door);                       // en met Open Wound bloedt hij
-  if (stokHoutGast == null) gsTreffer(s);         // van dichtbij met de elite speer: zijn klok springt vooruit (GS)
+  if (stokHoutGast == null && !mpcWissel) gsTreffer(s);         // van dichtbij met de elite speer: zijn klok springt vooruit (GS)
   if (stokHoutGast == null) ardhiTreffer(s);      // mijn eigen treffer met een Ardhi-wapen: misschien een leven terug (ARDHI)
   if (stokHoutGast == null) tlogRaak(s); else if (s) s.tlogT = 0;   // de tester-logging: mijn treffer, per wapen (TLOG)
   ardhiWortelRaak(s);                             // een geworpen Ardhi-speer met Roots: de wortels
@@ -109470,7 +109526,7 @@ const pvpNu = () => performance.now() / 1000;
 // de vijandstand bevestigd heeft (vAk). Een gast heeft er een, naar de host (slot 0). Elk bericht draagt het slot van wie
 // het maakte (`p`); de host zet het zelf op wat binnenkomt (een gast kan niet voor een ander spreken) en stuurt wat de
 // andere gasten ook moeten weten door (MP_DOOR), en een bericht voor een gast (`naar`) alleen naar die. Zie notities/pvp.md.
-const MP_DOOR = new Set(['s', 'ls', 'broek', 'huid', 'wapen', 'wapkit', 'wapok', 'naam', 'titel', 'bom', 'bomy', 'rek', 'symPak', 'zh', 'bn', 'wkklaar', 'rematch', 'gk', 'blokK', 'kivpraat', 'kivweg', 'shaniweg', 'shanivoorraad', 'isl', 'islm', 'isls', 'ah', 'wk', 'kivklaar', 'shvK', 'vk', 'vp', 'tkalPak', 'lkal', 'lkalPak', 'ltas', 'ltasPak', 'sham', 'shamKeus', 'shamStop', 'shamSkip']);
+const MP_DOOR = new Set(['s', 'ls', 'broek', 'huid', 'wapen', 'wapkit', 'wapok', 'naam', 'titel', 'bom', 'bomy', 'rek', 'symPak', 'zh', 'bn', 'wkklaar', 'rematch', 'gk', 'blokK', 'kivpraat', 'kivweg', 'shaniweg', 'shanivoorraad', 'isl', 'islm', 'isls', 'ah', 'gs', 'wk', 'kivklaar', 'shvK', 'vk', 'vp', 'tkalPak', 'lkal', 'lkalPak', 'ltas', 'ltasPak', 'sham', 'shamKeus', 'shamStop', 'shamSkip']);
 function pvpGasten(){ return pvp ? Object.keys(pvp.peers).map(Number).filter(p => p !== 0) : []; }
 function pvpRelay(){ return !!pvp && Object.values(pvp.peers).some(pe => pe.conn.relay); }
 function pvpPeerNieuw(conn, p){
@@ -112072,7 +112128,7 @@ function mpTerugNaLos(){
         losseSperen.push({ x: l.x, h: losVloer(l.x, typeof l.h === 'number' ? l.h : null), zij: l.zij === -1 ? -1 : 1, soort: 'eigen', blauw: l.blauw || false, wiebel: 0 });
     }
     for (const k in K) if (K[k] && STOK.skins[k]) stokSkinLaad(k);
-    if (K.pathfinder) pfLaad(); if (K.piercer) spLaad(); if (K.ardhi || K.ardhiroots || K.ardhireach) ardhiLaad();
+    if (K.pathfinder) pfLaad(); if (K.piercer) spLaad(); if (K.gouden) gsLaad(); if (K.ardhi || K.ardhiroots || K.ardhireach) ardhiLaad();
     if (C.ep) C.ep.tas0 = { g: C.goud, koop: JSON.parse(JSON.stringify(C.koop)), kal: hppotionCarry, gif: gifCarry, zh: zhCarry, bn: bnCarry };
     if (mpEpMarkt()) Object.assign(C.ep.tas0, { isl: { ...islotTas }, slot: islot.slice(), imm: { ...shaniImm } });   // zoals mpEpNieuw
     lives = st.dood ? 0 : Math.max(1, st.lives | 0);
@@ -112609,6 +112665,7 @@ function pvpStap(rdt){
 function pvpSperenZend(){
   const o = {};
   if (gifHits > 0 && !stokAan()) o.gi = gifHits;
+  if (gsAan()) o.gd = gs.vol ? 1 : Math.min(0.99, +gsDeel().toFixed(2));   // de klok in mijn elite speer (GS)
   if (ardhiBloom() && !stokAan()) o.ab = 1;           // Ardhi's Bloom: de aderen op mijn Ardhi-speren, ook bij de anderen
   if (rugAan() && !stokAan() && !dead && rugSperen.length){ o.rg = rugSperen.map(r => r.blauw || 0); if (rugTrekT > 0) o.rt = +rugTrekT.toFixed(2); }
   return o;
@@ -112620,9 +112677,9 @@ function pvpRugTeken(g, sx, voet, scale){
   const n0 = gifBron.lijst.length;
   ctx.save();
   ctx.globalAlpha = g.a == null ? 1 : g.a;
-  ardhiBloomVan = g.ab > 0;
+  ardhiBloomVan = g.ab > 0; gsVan = +g.gd || 0;
   try { rugSperenTeken(g.rg.map(b => b || false), g.f, +g.rt || 0, sx, voet, scale, 0, 0, g.gi > 0 ? 1 : 0, flinchVan(g.im)); }
-  finally { ctx.restore(); gifBron.lijst.length = n0; ardhiBloomVan = null; }
+  finally { ctx.restore(); gifBron.lijst.length = n0; ardhiBloomVan = null; gsVan = null; }
 }
 function pvpBeeld(src){
   if (typeof src === 'string' && src.startsWith('vuur|')) return null;   // de vuurspuwer: geen plaatje op schijf (vaVan)
@@ -112702,7 +112759,8 @@ function pvpLosTeken(groundY, scale, cx){
       ctx.save();
       ctx.translate(sx, gy - 6 * scale); ctx.scale(-zij, 1);
       ardhiBloomVan = !!(pvp.anders[k].g && pvp.anders[k].g.ab > 0);   // zijn Bloom, niet de mijne
-      try { javTeken(b || false, kk, 'plat'); } finally { ardhiBloomVan = null; }
+      gsVan = +(pvp.anders[k].g && pvp.anders[k].g.gd) || 0;
+      try { javTeken(b || false, kk, 'plat'); } finally { ardhiBloomVan = null; gsVan = null; }
       ctx.restore();
     }
   }
@@ -112767,9 +112825,12 @@ function pvpTekenEen(p, g, groundY, scale, cx, pbox, hitBy){
   const rigS = typeof g.im === 'string' && g.im.startsWith('rig|') ? g.im.split('|') : null;   // hij mikt met de rig (rigMkBeeld)
   const rigSp = rigS ? { s: typeof g.sp === 'string' && SPEER_SOORTEN[g.sp] ? g.sp : null, w: +g.vw || 0, g: g.gi > 0 ? 1 : 0 } : null;
   const vuur = vaVan(g.im), vlam = vuur ? vaVlamVan(vuur, g) : null;   // de vuurspuwer: zijn eigen beelden in zijn outfit, met zijn vlam (VA)
+  const gsEigen = gsPunt; gsVan = +g.gd || 0;       // zijn elite speer: zijn klok, en waar mijn blad is blijft van mij (GS)
   let im = rigS ? pvpRigBeeld(p, rigS, rigSp) : vuur ? vaDoek(vuur.set, vuur.f, vaOutfitVan(p), vuur.zwaar) : g.im && pvpBeeld(g.im);
   if (im && !rigS && !vuur) im = stokAnderBeeld(p, g.im, im);   // zijn gekochte stok nog niet in zijn outfit: het gewone stokframe
   const zhWacht = pvp.coop && g.d && zhLijst.some(z => z.voor === p && z.op);   // Silver Pride: al uit het hart, zijn stand komt nog
+  gsVan = null; gsPunt = gsEigen;
+  if (im && !zhWacht && !bnTekentAnder(p)) gsAnderTeken(p, g, sx, voet, scale);
   if (im && !zhWacht && !bnTekentAnder(p)) pvpRugTeken(g, sx, voet, scale);   // zijn reserve-speren, achter zijn lijf
   if (im && !zhWacht && !bnTekentAnder(p)){          // Feathers of the Bennu: zijn ritueel tekent hem (bnTekenAmir)
     const w = g.dw * scale, h = g.dh * scale;
@@ -112785,10 +112846,10 @@ function pvpTekenEen(p, g, groundY, scale, cx, pbox, hitBy){
     // Amir, dus met het gedeelde doek stond zijn beeld in zijn kleur op mijn plek
     // zijn speersoort, het vaantje en zijn gif (MK_LOS); mkGifPunt is de druppel van mijn eigen speer, die blijft van mij
     const gifPunt = mkGifPunt;
-    let kb;
+    let kb; gsVan = +g.gd || 0;
     try { kb = rigS ? im : vuur ? broekBeeld(im, im, null, null, null, amuletVan(p, g)) : broekBeeld(im, im, broekKleurVan(mpBroekId(p)), pvpBroekCv[p] || (pvpBroekCv[p] = document.createElement('canvas')),
                          { s: typeof g.sp === 'string' && SPEER_SOORTEN[g.sp] ? g.sp : null, w: +g.vw || 0, g: g.gi > 0 ? 1 : 0, ab: g.ab > 0 ? 1 : 0 }, amuletVan(p, g)); }
-    finally { mkGifPunt = gifPunt; }
+    finally { mkGifPunt = gifPunt; gsVan = null; gsPunt = gsEigen; }
     if (vlam) vaVlamTeken(w, true, vlam);
     islotMirTeken(p, g.hu > 0 ? amirRood(kb, Math.min(0.75, g.hu * 2)) : impBeeld(kb, p), w, h);
     if (vlam) vaVlamTeken(w, false, vlam);
@@ -112814,8 +112875,8 @@ function pvpTekenEen(p, g, groundY, scale, cx, pbox, hitBy){
     const eigen = jav;
     const eigenGif = gifHits, n0 = gifBron.lijst.length;   // zijn gif op de punt en de druppel, niet het mijne
     jav = { x: j.x, h: j.h, sa: j.sa, dir: j.dir, state: j.st, t: j.t, blauw: j.b, wob: 0, sag: 0, kantel: 0, los: 0 };
-    gifHits = +g.gi || 0; ardhiBloomVan = g.ab > 0;
-    try { javSchacht(cx + (j.x - world), groundY - j.h * scale, scale); } finally { jav = eigen; gifHits = eigenGif; gifBron.lijst.length = n0; ardhiBloomVan = null; }
+    gifHits = +g.gi || 0; ardhiBloomVan = g.ab > 0; gsVan = +g.gd || 0;
+    try { javSchacht(cx + (j.x - world), groundY - j.h * scale, scale); } finally { jav = eigen; gifHits = eigenGif; gifBron.lijst.length = n0; ardhiBloomVan = null; gsVan = null; }
   }
   if (pvp.coop) return;                             // Co-op: elkaar raken kan niet
   // de vorige plek van zijn speer altijd bijwerken, ook als ik onkwetsbaar ben of hieronder al geraakt word: anders
@@ -112906,6 +112967,7 @@ const MPC_ZEG = {
   open: ['Look all you like. Pay before you touch.', 'Sharp spears for hunters, gourds for the wounded.', 'Back alive? Then you have gold to spend.'],
   koop: ['A fine choice.', 'That will serve you well out there.', 'Spend it, you cannot take it to the grave.'],
   pathfinder: ['A fine choice. Few hunters carry the red pennant.'],
+  gouden: ['Hold it to the sun. See? It is already filling.'],
   piercer: ['Black iron. Their shields will not save them.'],
   terug: ['Changed your mind? Fine, the coin is yours again.'],
   verkoop: ['Let me see what you have got.', 'Show me. I pay fair, not generous.'],
@@ -112946,6 +113008,8 @@ const MPC_WINKEL = [
     sfeer: 'A shield is a promise. The Piercer breaks promises.', bron: 'Elder Mwangi of the Mkuki' },   // SPEER_KANS, zie "de Shield Piercer"
   { k: 'ardhireach', cat: 'wapen', nieuw: true, naam: "Ardhi's Reach",   prijs: 40, uitleg: "One of your spears becomes Ardhi's Reach. Every stab has a small chance to give you a life back, a thrown hit a bigger one. One per spear slot", speer: true,
     sfeer: 'The root does not ask the rain to come. It waits, and drinks.', bron: 'Mama Ardhi, root-keeper of the Mkuki' },   // ARDHI, zie "de Ardhi-wapens"
+  { k: 'gouden', cat: 'wapen', nieuw: true, naam: 'Golden Opportunity', prijs: 100, uitleg: 'One of your spears becomes Golden Opportunity. Its groove fills with gold in ' + gsStandaard.koel + ' s, and every hit up close takes ' + gsStandaard.eraf + ' s off. When the blade shines, your next throw is a golden ghost spear: through three enemies, double damage, and your own spear stays in your hand. A shield stops it', speer: true,
+    sfeer: 'Wait for the light. Then do not hesitate.', bron: 'Elder Mwangi of the Mkuki' },   // GS, zie "de elite speer"; hoort de drop van zijn elite te worden
   { k: 'ardhiroots', cat: 'wapen', nieuw: true, naam: "Ardhi's Roots",   prijs: 50, uitleg: "Your thrown Ardhi's Reach makes roots burst from the earth: hit an enemy in a group and the two closest are held in place for a moment. Only on earth, not on wood or stone", eis: 'ardhireach', speer: true },   // ARDHI.wortel
   { k: 'ardhibloom', cat: 'wapen', nieuw: true, naam: "Ardhi's Bloom",   prijs: 45, uitleg: "Living sap runs through your Ardhi's Reach: twice the chance that a stab or a thrown hit gives you a life back. Not for the sticks", eis: 'ardhireach', speer: true },   // ARDHI.bloom
   { k: 'hout', cat: 'wapen',     naam: 'Hardwood sticks',          prijs: 40, uitleg: 'Your strikes hit harder: 0.75 of a life instead of 0.5', stok: true },   // STOK.schadeHout
@@ -114448,6 +114512,7 @@ function mpcHitDoor(naam){
       const dp = schb && o.schild > 0 && piercerDoor() ? 1 : undefined;   // een keer trekken (een knikkerzak): voor het beeld hier en voor de host
       const door = pfDoorRaak(o, schb ? 'schildman' : k, schb && o.schild > 0 && !dp);   // zijn Pathfinder gaat erdoorheen: dat ziet hij meteen, zijn speer vliegt verder
       if (schb) schbRaakLokaal(o, dp); else pvpRaakLokaal(o);   // de gast voelt het meteen; de host stuurt de schade terug
+      gsTreffer(o);                                     // zijn elite speer: de klok springt vooruit, bij hem (GS)
       ardhiTreffer(o);                                  // zijn Ardhi-wapen: het leven krijgt hij zelf, bij zich (ARDHI)
       const kv = stokAan() && atkStok && steekLive() && kovuAan() && kovuTreffer(o) > 1 ? 1 : undefined;   // zijn Kovu: hij trekt zelf, ziet de flits meteen, en de host rekent ermee (KOVU)
       tlogRaak(o);                                      // de tester-logging: zijn treffer, per wapen (TLOG)
@@ -115632,6 +115697,7 @@ function mpCoopOntvang(m){
   if (m.t === 'gifOp'){ if (gifHits > 0){ gifHits--; invHud(); gifSlotNa(); } return true; }   // de host zette mijn gif op een vijand: een treffer minder
   if (m.t === 'gifSpat'){ const q = mpcLijst(m.a), o = q && q.l().find(v => v.mpId === m.id); if (o && !pvp.host) gifSpat(o, !!m.tik); return true; }   // een gast gooide stof in de ogen van een vijand
   if (m.t === 'wk'){ if (!laadWacht && m.p != null && m.p !== pvp.mij) wardkNet(m); return true; }   // de kracht van het amulet van een teamgenoot (WARDK)
+  if (m.t === 'gs'){ gsVanNet(m); return true; }     // de geestspeer van een teamgenoot (GS)
   if (m.t === 'ah'){ if (!laadWacht && m.p != null && m.p !== pvp.mij){ ardhiLaad(); ardhiHeelAnder[m.p] = { t: 0, vx: +m.x || 0, vh: +m.h || 0 }; } return true; }   // de druppel van een teamgenoot (ARDHI)
   if (m.t === 'wortel'){ const q = mpcLijst(m.a), o = q && q.l().find(v => v.mpId === m.id); if (o && !pvp.host) ardhiWortelZet(o); return true; }   // de host zette wortels (ARDHI)
   if (m.t === 'kovuf'){ const q = mpcLijst(m.a), o = q && q.l().find(v => v.mpId === m.id); if (o && !laadWacht && m.p !== pvp.mij) kovuFlits(o, true); return true; }   // de speciale treffer van een teamgenoot (KOVU)
@@ -117671,8 +117737,9 @@ function mpcSpeerPlek(){
   const vrij = rugSperen.some(r => !r.blauw) || (spearFound && !speerBlauw);
   if (!vrij && rugSperen.length < RUG_MAX){ rugSperen.push({ blauw: false }); setSpearLabel(); }
 }
+function mpcSpeciaalTel(){ return pfAantal() + spAantal() + ardhiAantal() + (gsAan() ? 1 : 0); }   // zoveel speerplekken zijn al van een speciale speer
 function mpcWinkelHeb(q){
-  if (q.k === 'pathfinder' || q.k === 'piercer' || q.k === 'ardhireach') return pfAantal() + spAantal() + ardhiAantal() >= 1 + RUG_MAX;   // samen een per speerplek (de hand en de rug), meer mag
+  if (q.k === 'pathfinder' || q.k === 'piercer' || q.k === 'ardhireach') return mpcSpeciaalTel() >= 1 + RUG_MAX;   // samen een per speerplek (de hand en de rug), meer mag
   if (q.vul) return false;                          // bijvullen kan altijd weer (KAL)
   if (q.basis) return true;                         // de basis van de kit: altijd Owned
   if (q.k === 'tas') return !tasVolgende();          // de grootste tas uit de winkel (of het Hunter's Pack) heb je al
@@ -117687,6 +117754,7 @@ function mpcWinkelNiet(q, vast){
   else if (mpcWinkelHeb(q)) r = q.k === 'pathfinder' || q.k === 'piercer' || q.k === 'ardhireach' ? 'All your spear slots already hold a special spear.'
                              : q.k === 'tas' ? (tasNiveau() > TAS.winkel ? 'You carry the ' + tasNu().naam + (tasNiveau() < TASSEN.length - 1 ? '. A bigger bag is found, not bought.' : ', the biggest bag there is.') : 'The biggest bag for sale. A bigger one is found, not bought.')
                              : Array.isArray(q.prijs) ? 'Sold out: you have them all.' : 'You already have this.';
+  else if (q.k === 'gouden' && mpcSpeciaalTel() >= 1 + RUG_MAX) r = 'All your spear slots already hold a special spear.';
   else if (q.eis && !mpcHeeft(q.eis)) r = 'Buy ' + MPC_WINKEL.find(w => w.k === q.eis).naam + ' first.';
   else if (q.na && !mpcHeeft(q.na)) r = 'Buy ' + MPC_WINKEL.find(w => w.k === q.na).naam + ' first.';   // de upgrades van de kalebas gaan op volgorde (KAL)
   else if (q.vul && kal.n >= kalMax()) r = 'Your calabash is full.';
@@ -117739,6 +117807,10 @@ function mpcWinkelKoop(q, aan, vast, lading){
     mpcSpeerPlek(); K.ardhireach = ardhiAantal() + 1; ardhiLaad(); ardhiStap(0); speerSorteer();
     tekst = "Bought: Ardhi's Reach (" + K.ardhireach + '). It replaces one of your plain spears. Press I to choose which spear you hold first, Z to swap.';
   }
+  else if (q.k === 'gouden'){   // de elite speer: een per speler, op een gewone speer die je draagt (gsStap)
+    mpcSpeerPlek(); K.gouden = true; gsReset(); gsStap(0); speerSorteer();
+    tekst = 'Bought: Golden Opportunity. When the blade shines, throw: a golden ghost spear flies through three enemies and you keep your spear.';
+  }
   else if (q.k === 'piercer'){   // een Shield Piercer erbij: hij komt op een gewone speer die je draagt (spStap)
     mpcSpeerPlek(); K.piercer = spAantal() + 1; spLaad(); spStap(); speerSorteer();
     tekst = 'Bought: Shield Piercer (' + K.piercer + '). It replaces one of your plain spears. Press Z to swap it into your hand against a shield bandit.';
@@ -117785,6 +117857,7 @@ function mpcUndoKan(){
   if (k === 'slot') return RUG_MAX === na.rugMax;
   if (k === 'tas') return tasNiveau() > 0 && invGebruikt() <= TASSEN[tasNiveau() - 1].plekken;   // alles moet in de vorige tas passen
   if (k === 'pathfinder') return pfAantal() === na.pf && (speerBlauw === 'pathfinder' || rugSperen.some(r => r.blauw === 'pathfinder')) && !((mpKoop().pfmerk || mpKoop().pfwond || mpKoop().pfzweep) && pfAantal() === 1);   // niet je laatste Pathfinder als je er een upgrade op hebt
+  if (k === 'gouden') return mpcSpeerVan('gouden');
   if (k === 'piercer') return spAantal() === na.sp && (speerBlauw === 'piercer' || rugSperen.some(r => r.blauw === 'piercer'));
   if (k === 'ardhireach') return ardhiAantal() === na.ar && (speerBlauw === 'ardhi' || rugSperen.some(r => r.blauw === 'ardhi')) && !((mpKoop().ardhiroots || mpKoop().ardhibloom) && ardhiAantal() === 1);
   return true;
@@ -117816,6 +117889,7 @@ function mpcAfgeef(q, gewoon){
     if (r) r.blauw = false; else if (speerBlauw === 'ardhi') speerBlauw = false;
     speerOrdeVuil = true; speerSorteer(); setSpearLabel();
   }
+  else if (k === 'gouden'){ K.gouden = false; gsStap(0); speerOrdeVuil = true; speerSorteer(); setSpearLabel(); }   // gsStap maakt hem weer gewoon
   else if (k === 'piercer'){                          // een gedragen Shield Piercer wordt weer gewoon, de rug eerst
     K.piercer = spAantal() - 1;
     const r = rugSperen.find(x => x.blauw === 'piercer');
@@ -117898,7 +117972,7 @@ function mpcVerkoopNiet(q){
   if (q.k === 'tas' && tasNiveau() > 0 && invGebruikt() > TASSEN[tasNiveau() - 1].plekken) return 'Empty a slot in your bag first.';
   const op = MPC_WINKEL.find(w => w.eis === q.k && mpcVerkoopbaar(w) && mpcVerkoopHeb(w));   // wat erop bouwt (de upgrades), bij de laatste die je hebt
   if (op && n <= 1) return 'Sell ' + op.naam + ' first.';
-  if ((q.k === 'pathfinder' || q.k === 'piercer' || q.k === 'ardhireach') && !mpcSpeerVan(q.k)) return 'That spear is not with you.';
+  if ((q.k === 'pathfinder' || q.k === 'piercer' || q.k === 'ardhireach' || q.k === 'gouden') && !mpcSpeerVan(q.k)) return 'That spear is not with you.';
   return null;
 }
 function mpcSpeerVan(k){ const b = k === 'ardhireach' ? 'ardhi' : k; return speerBlauw === b || rugSperen.some(r => r.blauw === b); }
@@ -118341,6 +118415,7 @@ function mpcBeeld(q, aan){
     case 'speer': return '<img src="' + javImg.src + '" alt="">';
     case 'pathfinder': return '<img src="design/speer/pathfinder/jav.png" alt="">';
     case 'piercer': return '<img src="design/speer/piercer/jav.png" alt="">';
+    case 'gouden': return '<img src="design/speer/gouden/jav.png" alt="">';
     case 'ardhireach': return '<img src="design/speer/ardhi/jav.png" alt="">';
     case 'kalebas': return '<img src="' + HPPOTION_SRC + '" alt="">';
     case 'tas': return '<img src="' + tasBeeld() + '" alt="">';   // de volgende tas (TASSEN)

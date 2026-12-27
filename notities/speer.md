@@ -272,8 +272,8 @@ print de regel voor `ARDHI.speer` (de hoogte verandert met `DIKKER`).
 ## de elite speer: Golden Opportunity (`GS`, `gsStap`, `gsWerp`, `gsTref`, `gsTreffer`)
 
 De drop van een nieuwe elite (een messenwerper die vecht met een kort zwaard; die is er nog niet), voor Mkuki, zoals Kovu dat is
-voor de stokken. Het idee is van Tom (27-12-2026). Nu alleen in Test 114 (`geestspeer: true`) en in de sandbox (de knop Golden
-Opportunity). Niet in Co-op, de winkel of over het netwerk (`gsAan` is daar false).
+voor de stokken. Het idee is van Tom (27-12-2026). Hij zit in Co-op (Survival, The Raid, The Heist en de Episode, zie "In Co-op"
+hieronder), in Test 114 (`geestspeer: true`) en in de sandbox (de knop Golden Opportunity). `gsAan` zegt of je hem hebt.
 
 - **De klok.** De groef in het blad loopt in `GS.zet.koel` (14) seconden vol goud, ook als de speer niet in je hand zit. Een treffer
   van dichtbij met deze speer (steek, lage zwaai, draaislag; `gsTreffer`, uit `gifRaak`) haalt er `GS.zet.eraf` (2) seconden af,
@@ -291,6 +291,17 @@ Opportunity). Niet in Co-op, de winkel of over het netwerk (`gsAan` is daar fals
   geest). Alles is een keer gebakken (`gsBak`), dus geen `ctx.filter` per beeld. Omdat de speer beweegt slaat `mkLosBeeld` het
   onthouden van het beeld over, net als bij de Pathfinder.
 - **Vol worden** geeft een flits, een ring, een barst vonken en een klank, en in de actiebalk springt het vak op in goud.
+- **In Co-op** (Tom, 27-12-2026).
+  - Te koop, 100 goud, tab Spears (`gouden` in `MPC_WINKEL`), een per speler, hij neemt een speerplek in (`mpcSpeciaalTel`). Zolang zijn
+    elite er niet is; daarna hoort hij een drop te zijn.
+  - **Niemand staat stil.** Tom wil in Co-op geen stilstaand beeld: `gsStop` doet daar niets, en lopen breekt de uitgestrekte houding
+    na de worp meteen af (`gs.pose` in `gsStap`). In Test 114 blijft de korte stop op een treffer.
+  - Altijd de vaste getallen (`gsZ`), dus niet wat iemand in zijn browser met Spear: tune instelde.
+  - De werper bepaalt wie zijn geest raakt. Een gast meldt het via `vsMeld` (`q.gs`), de host rekent met `gsKlap`. De klok is van
+    jezelf: een gast telt zijn treffers in `mpcHitDoor`, en de host telt die niet voor zijn eigen speer (`mpcWissel` in `gifRaak`).
+  - De anderen zien je klok in de speer (`gd` in de stand, `gsVan` tijdens het tekenen; ook op je rug en op de grond), een gouden
+    gloed met een ring en een klank als hij vol is (`gsAnderTeken`), en je geest met zijn treffers (bericht `gs`: w, r en o, `gsVanNet`).
+  - Proef: `node tools/mptest.js --geestzien --spelers 2 --soorten bandiet`.
 - **Afstellen.** Spear: tune (rechtsonder in Test 114): cooldown, wat een treffer eraf haalt, schade en aantal vijanden. Het paneel
   is gedeeld met de stadswacht (`tunePaneel`). Bewaard in de browser (`amir_gs_zet`).
 - **Nakijken.** `node tools/gouden_test.js [map]`, met een map ook afdrukken.

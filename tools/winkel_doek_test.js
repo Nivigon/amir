@@ -20,7 +20,7 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
   await p.waitForTimeout(2000);
   await p.evaluate(() => { if (!pvp.coop.inWinkel) mpcWinkelIn(); });
   await p.waitForTimeout(4000);
-  await p.evaluate(() => winkelUIOpen()); await p.waitForTimeout(800);
+  await p.evaluate(() => { wkkKan = () => true; winkelUIOpen(); });   // Amir hoeft er niet voor de toonbank te staan await p.waitForTimeout(800);
   await p.evaluate(() => document.fonts.ready);
   if (!await p.evaluate(() => wkkAan())){ console.log('FOUT  de winkelkamer ging niet open'); process.exit(1); }
   for (const stok of [false, true]) for (const vol of [false, true]){
