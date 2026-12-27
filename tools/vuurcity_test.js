@@ -30,7 +30,7 @@ const srv = http.createServer((q, r) => {
   await open('designer'); await page.evaluate(() => mpWijzig(() => { pvp.inst.modus = 'coop'; }));
   meld(await ziet(), 'de designer ziet Torch'); await page.click('#mpwpvuur');
   await page.waitForFunction(() => va && va.klaar && vfKan('vlam'), null, { timeout: 60000 }); await page.waitForTimeout(400); await foto('lobby');
-  meld(await page.evaluate(() => ['mpbrlinks', 'mpbrrechts'].every(i => getComputedStyle(document.getElementById(i)).display !== 'none') && ['mphuid', 'pprij'].every(i => getComputedStyle(document.getElementById(i)).display === 'none')), 'wel de pijltjes voor zijn outfit, geen huidtint of Wardrobe');
+  meld(await page.evaluate(() => ['mpbrlinks', 'mpbrrechts'].every(i => getComputedStyle(document.getElementById(i)).display !== 'none') && getComputedStyle(document.getElementById('mphuid')).display === 'none' && getComputedStyle(document.getElementById('pprij')).display !== 'none'), 'wel de pijltjes voor zijn outfit en de shop, geen huidtint');
   // ---- de outfits (VUUR_OUTFIT): rondklikken, elk een andere kleur broek naast de lobby, bewaard, en apart van de stokken ----
   const broekPx = () => page.evaluate(() => { const c = document.getElementById('mpbrcv'); return [...c.getContext('2d').getImageData(Math.round(c.width * 0.5), Math.round(c.height * 0.72), 1, 1).data].join(); });
   const O = []; for (let i = 0; i < 9; i++){ await page.waitForTimeout(150); O.push([await page.textContent('#mpbrnaam'), await broekPx()]); await foto('lobby_' + (i + 1)); if (i < 8) await page.click('#mpbrrechts'); }
@@ -140,7 +140,7 @@ const srv = http.createServer((q, r) => {
     await tik(); await tot(() => o.hp < 8.25); u.klap = +(8.25 - o.hp).toFixed(2); await rust(); await wacht(1);
     islotKleiT = 60; o = zet(9); await tik(); await tot(() => o.hp < 9); u.klei = 9 - o.hp; islotKleiT = 0; await rust(); await wacht(1);
     vsLading = 1; o = zet(9, 1.5); d('keydown', 'f'); await tot(() => vsLaad && vsLaad.vol); d('keyup', 'f'); await tot(() => o.hp < 9); u.vuur = 9 - o.hp; await rust();
-    d('keydown', 'c'); await raf(); d('keyup', 'c'); u.slok = await tot(() => vsLading >= 1) && kal.n === 4 && vsDrinkKoel === 0; kal.n = 5;
+    d('keydown', 'c'); await raf(); d('keyup', 'c'); u.slok = await tot(() => vsLading >= 1) && kal.n === 3 && vsDrinkKoel === 0; kal.n = 4;
     leeg(); vsLading = 1; d('keydown', 'ArrowUp'); await raf(); d('keyup', 'ArrowUp'); await tot(() => !onGround && jump && jump.phase === 'air'); await tik(); u.kool = await tot(() => vsKool.length > 0 && vsKool.some(p => p.t >= 0)); await rust();
     facing = -1; const k0 = C.kills, g0 = C.goud; o = zet(0.4); await wacht(0.3); await tik(); await tot(() => C.kills > k0); u.kill = C.kills - k0; u.goud = C.goud > g0; u.mij = o.mkP === 0; await rust(); await wacht(1);
     const t = mpcTonZet({ id: 9999, ...mpcKaart().tonplek.find(p => !p.dak && !p.zwever && p.x != null) });
@@ -269,7 +269,8 @@ const srv = http.createServer((q, r) => {
     const kleur = () => { const J = va.data, c = vaDoek('rust', 0), e = J.sets.rust.b[0], g = c.getContext('2d', { willReadFrequently: true }), p = g.getImageData(0, 0, c.width, c.height).data; let rood = 0, oranje = 0; for (let i = 0; i < p.length; i += 4) if (p[i + 3] > 200){ if (p[i] > 150 && p[i + 1] < 60 && p[i + 2] < 60) rood++; if (p[i] > 220 && p[i + 1] > 120 && p[i + 1] < 170 && p[i + 2] < 60) oranje++; } return [rood, oranje, c._vaNaam]; };
     C.goud = 200; C.koop.zwarefakkel = false; u.voor = await combo(9); u.rij0 = await rij(); u.kleur0 = kleur(); C.inWinkel = true; mpcWinkelKoop(Q); u.prijs = 200 - C.goud; u.nog = mpcWinkelNiet(Q); mpcUndo(); u.undo = [C.goud, vsZwaar()]; mpcWinkelKoop(Q); C.inWinkel = false;
     u.na = await combo(9); u.rij1 = await rij(); u.drie = await combo(3); u.kleur1 = kleur(); const n = Object.values(va.data.sets).reduce((a, S) => a + S.b.length, 0), w0 = performance.now(); while ([...va.doek.keys()].filter(k => k.endsWith('|z')).length < n && performance.now() - w0 < 30000) await raf(); u.warm = [...va.doek.keys()].filter(k => k.endsWith('|z')).length === n;
-    u.verkoop = mpcVerkoopbaar(Q); C.inWinkel = true; const g = C.goud; mpcVerkoop(Q); u.terug = [C.goud - g, vsZwaar(), kleur()[2]]; C.goud = 200; mpcWinkelKoop(Q); C.inWinkel = false; for (const l of MPC_LIJSTEN) l.l().length = 0; return u;
+    u.verkoop = mpcVerkoopbaar(Q); C.inWinkel = true; const g = C.goud; mpcVerkoop(Q); const v0 = performance.now(); while (kleur()[2].endsWith('|z') && performance.now() - v0 < 10000) await raf();   // tot de gewone beelden klaarstaan houdt hij de zware nog even vast (WAPK)
+    u.terug = [C.goud - g, vsZwaar(), kleur()[2]]; C.goud = 200; mpcWinkelKoop(Q); C.inWinkel = false; for (const l of MPC_LIJSTEN) l.l().length = 0; return u;
   });
   console.log('     ' + JSON.stringify(Z));
   meld(J(Z.voor) === '[0.75,1.75,false]' && J(Z.na) === '[1,2.5,false]' && Z.drie[2], 'Heavy torch: 1 en 2,5 in plaats van 0,75 en 1,75, en een bandiet met 3 levens valt in een combo');

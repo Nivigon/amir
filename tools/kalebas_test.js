@@ -35,22 +35,22 @@ const srv = http.createServer((q, r) => {
   if (doe('regels')){
   await lobby('dye');
   const A = await page.evaluate(async () => { const u = {}; P.leeg(); u.begin = [kalAan(), kal.n, vsPunMax()]; vsLading = 2; u.vol = [await P.slok(), kal.n];
-    u.reeks = []; for (let i = 0; i < 6; i++){ vsLading = 0; const al = await P.slok(); u.reeks.push([al, kal.n, Math.floor(vsLading + 0.01)]); }
+    u.reeks = []; for (let i = 0; i < 5; i++){ vsLading = 0; const al = await P.slok(); u.reeks.push([al, kal.n, Math.floor(vsLading + 0.01)]); }
     u.balk = [...BALK.find(b => b.id === 'vuurslok').el.classList]; u.tel = BALK.find(b => b.id === 'vuurslok').tel.textContent;
     vsLading = 0.5; const l = vsLading; await P.klok(1.5); u.vanzelf = vsLading - l; return u; });
-  meld(A.begin[0] && A.begin[1] === 5 && A.begin[2] === 2, 'begin: 5 slokken en 2 vuurpunten', A.begin); meld(!A.vol[0] && A.vol[1] === 5, 'met vol vuur drinkt hij niet en kost het niets', A.vol);
-  meld(JSON.stringify(A.reeks) === '[[true,4,1],[true,3,1],[true,2,1],[true,1,1],[true,0,1],[false,0,0]]', 'vijf slokken achter elkaar, elk een punt, dan is hij leeg', A.reeks);
+  meld(A.begin[0] && A.begin[1] === 4 && A.begin[2] === 2, 'begin: 4 slokken en 2 vuurpunten', A.begin); meld(!A.vol[0] && A.vol[1] === 4, 'met vol vuur drinkt hij niet en kost het niets', A.vol);
+  meld(JSON.stringify(A.reeks) === '[[true,3,1],[true,2,1],[true,1,1],[true,0,1],[false,0,0]]', 'vier slokken achter elkaar, elk een punt, dan is hij leeg', A.reeks);
   meld(A.balk.includes('dim') && A.tel === '0', 'het vakje C is grijs met 0', [A.balk, A.tel]); meld(A.vanzelf > 0.08 && A.vanzelf < 0.13, 'en vanzelf komt er nog steeds vuur bij', A.vanzelf);
   const B = await page.evaluate(async () => { const u = {}, C = pvp.coop; P.leeg(); vsLading = 0; await P.toets('c'); await P.klok(0.3); hurt = 0.3; await P.raf(); await P.raf(); u.raak = [vsDrinkT, kal.n]; hurt = 0;
-    C.inWinkel = true; const g = () => [C.goud, kal.n, kalMax(), vsPunMax()]; kal.n = 5; u.vol = mpcWinkelNiet(Q('vuurdrank')); kal.n = 1; u.volg = ['kalgroot', 'kalpunt', 'dauw'].map(k => mpcWinkelNiet(Q(k)));
+    C.inWinkel = true; const g = () => [C.goud, kal.n, kalMax(), vsPunMax()]; kal.n = 4; u.vol = mpcWinkelNiet(Q('vuurdrank')); kal.n = 1; u.volg = ['kalgroot', 'kalpunt', 'dauw'].map(k => mpcWinkelNiet(Q(k)));
     mpcWinkelKoop(Q('vuurdrank')); u.vul = g(); mpcUndo(); u.undo = g(); mpcWinkelKoop(Q('vuurdrank')); kal.n = 3; u.kan = mpcUndoKan(); kal.n = 2; mpcWinkelKoop(Q('kalgroot')); u.groot = g(); mpcUndo(); u.grootUndo = g();
     mpcWinkelKoop(Q('kalgroot')); mpcWinkelKoop(Q('kalpunt')); u.punt = g(); vsLading = 3; mpcUndo(); u.puntUndo = [...g(), vsLading]; mpcWinkelKoop(Q('kalpunt')); C.goud = 500; mpcWinkelKoop(Q('dauw')); u.dauw = [...g(), invLijst().includes('isl_dauw'), invGebruikt()];
     u.heb = ['vuurdrank', 'kalgroot', 'kalpunt', 'dauw'].map(k => mpcWinkelHeb(Q(k))); u.verkoop = mpcVerkoopLijst().map(q => q.k); vsLading = 2; await P.klok(15.5); u.drie = vsLading; return u; });
-  meld(B.raak[0] === 0 && B.raak[1] === 5, 'een treffer breekt de slok af en kost er geen', B.raak); meld(/full/.test(B.vol || ''), 'vol: niet te vullen', B.vol);
+  meld(B.raak[0] === 0 && B.raak[1] === 4, 'een treffer breekt de slok af en kost er geen', B.raak); meld(/full/.test(B.vol || ''), 'vol: niet te vullen', B.vol);
   meld(B.volg[0] === null && /big belly first/.test(B.volg[1]) && /strong brew first/.test(B.volg[2]), 'de upgrades gaan op volgorde', B.volg);
-  meld(B.vul.join() === '495,5,5,2' && B.undo.join() === '500,1,5,2' && B.kan === false, 'bijvullen kost 5, Undo zet hem terug, en niet meer na een slok', B);
-  meld(B.groot.join() === '455,8,8,2' && B.grootUndo.join() === '495,2,5,2', 'Big belly: 40 goud, 8 slokken, en Undo', [B.groot, B.grootUndo]); meld(B.punt.join() === '405,8,8,3' && B.puntUndo.join() === '455,8,8,2,2', 'Strong brew: 50 goud, een derde punt, en Undo', [B.punt, B.puntUndo]);
-  meld(B.dauw.join() === '440,8,8,3,true,0', 'Dew Gourd: 60 goud, in de tas zonder plek te kosten', B.dauw); meld(B.heb.join() === 'false,true,true,true' && !B.verkoop.length, 'de upgrades zijn Owned, bijvullen niet, en niets is te verkopen', [B.heb, B.verkoop]); meld(B.drie > 2.99, 'het derde punt laadt vanzelf', B.drie);
+  meld(B.vul.join() === '495,4,4,2' && B.undo.join() === '500,1,4,2' && B.kan === false, 'bijvullen kost 5, Undo zet hem terug, en niet meer na een slok', B);
+  meld(B.groot.join() === '455,6,6,2' && B.grootUndo.join() === '495,2,4,2', 'Big belly: 40 goud, 6 slokken, en Undo', [B.groot, B.grootUndo]); meld(B.punt.join() === '405,6,6,3' && B.puntUndo.join() === '455,6,6,2,2', 'Strong brew: 50 goud, een derde punt, en Undo', [B.punt, B.puntUndo]);
+  meld(B.dauw.join() === '440,6,6,3,true,0', 'Dew Gourd: 60 goud, in de tas zonder plek te kosten', B.dauw); meld(B.heb.join() === 'false,true,true,true' && !B.verkoop.length, 'de upgrades zijn Owned, bijvullen niet, en niets is te verkopen', [B.heb, B.verkoop]); meld(B.drie > 2.99, 'het derde punt laadt vanzelf', B.drie);
   const D = await page.evaluate(async () => { const u = {}, C = pvp.coop; P.leeg(); for (const k of ['kalgroot', 'kalpunt', 'dauw']) C.koop[k] = true; kal.n = 0; u.zet = islotKoppel('dauw', 1); await P.raf(); u.staat = islotStaat(1);
     await P.toets('2'); u.een = kal.n; await P.toets('2'); u.twee = kal.n; u.op = islotStaat(1); u.weer = islotKoppel('dauw', 2); P.fase('golf', 2); u.nieuw = islotStaat(2).klaar; kal.n = 4; await P.toets('3'); u.top = kal.n;
     P.fase('golf', 3); kal.n = 6; await P.toets('3'); u.boven = [kal.n, islotStaat(2).klaar]; kal.n = 1; P.fase('wacht'); await P.toets('3'); u.pauze = [kal.n, islotStaat(2).klaar]; return u; });
@@ -59,7 +59,7 @@ const srv = http.createServer((q, r) => {
   const E = await page.evaluate(async () => { const u = {}, C = pvp.coop; P.leeg(); kal.n = 1; C.inWinkel = true; const echt = dukaHier; let hier = false; dukaHier = () => hier; await P.klok(0.1); C.inWinkel = false; await P.klok(0.1); u.kivuli = kal.n; kal.n = 1; C.inWinkel = hier = true; await P.klok(0.1); C.inWinkel = false; await P.klok(0.1); u.duka = kal.n; dukaHier = echt;
     kal.n = 2; C.koop.dauw = true; const z = kal.n; mpCoopNieuw(); u.potje = kal.n; const v = pvp.vuur; pvp.vuur = false; u.stok = MPC_WINKEL.filter(q => q.kal).filter(mpcWinkelVoorMij).length; pvp.vuur = v;
     const ep = C.ep, krt = pvp.regels.kaart; C.ep = true; pvp.regels.kaart = 'r0'; u.ep = [kalAan(), Q('vuurdrank') && mpcWinkelVoorMij(Q('vuurdrank'))]; vsLading = 0; vsDrinkKoel = 0; await P.slok(); u.oud = vsDrinkKoel > 18; C.ep = ep; pvp.regels.kaart = krt; return u; });
-  meld(E.kivuli === 5 && E.duka === 1, 'was alleen Kivuli er, dan vult hij de kalebas', E); meld(E.potje === 5 && E.stok === 0 && !E.ep[0] && !E.ep[1] && E.oud, 'een nieuw potje begint met 5, een ander wapen ziet niets, en bij Reinier (Elite test) geldt de oude wachttijd', E);
+  meld(E.kivuli === 4 && E.duka === 1, 'was alleen Kivuli er, dan vult hij de kalebas', E); meld(E.potje === 4 && E.stok === 0 && !E.ep[0] && !E.ep[1] && E.oud, 'een nieuw potje begint met 4, een ander wapen ziet niets, en bij Reinier (Elite test) geldt de oude wachttijd', E);
   }
   // ---- het water, per kaart: welke fonteintjes komen op, C vult een keer, en bij de ronde zakken ze weg ----
   for (const kaart of ['dye', 'ishmul', 'raid']) if (doe(kaart)){
@@ -81,7 +81,7 @@ const srv = http.createServer((q, r) => {
         const f = va.data.sets.slok.b.findIndex(b => b.k);
         return { trap: kalTrap(), hand: vaDoek('slok', f)._vaNaam.split('|')[3] || '', winkel: /vuurdrank(_\d)?/.exec(wkkBeeldSrc(Q('vuurdrank')))[0], max: kalMax(), punten: vsPunMax(), lucht: kalDauwKlaar(), r: 0 }; }, [i, k]);
       meld(b.trap === i && b.hand === (i ? String(i) : '') && b.winkel === (i ? 'vuurdrank_' + i : 'vuurdrank'), 'stap ' + i + ': zijn eigen kalebas in de hand en in de winkel', b);
-      meld(b.max === (i > 0 ? 8 : 5) && b.punten === (i > 1 ? 3 : 2) && b.lucht === (i > 2), 'stap ' + i + ': wat hij al kon blijft', b); 
+      meld(b.max === (i > 0 ? 6 : 4) && b.punten === (i > 1 ? 3 : 2) && b.lucht === (i > 2), 'stap ' + i + ': wat hij al kon blijft', b); 
       if (shots){ await page.evaluate(() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'c', bubbles: true }))); await page.waitForFunction(() => vsDrinkT > 0.4, null, { timeout: 5000 }); await foto('hand_' + i); await page.evaluate(() => window.dispatchEvent(new KeyboardEvent('keyup', { key: 'c', bubbles: true }))); await page.waitForTimeout(900); await foto('riem_' + i); }
     }
     meld(await page.waitForFunction(() => [...va.soort.keys()].filter(k => !k.endsWith('|')).length === 1, null, { timeout: 40000 }).then(() => true, () => false), 'de beelden van de vorige stappen zijn opgeruimd');
@@ -91,8 +91,8 @@ const srv = http.createServer((q, r) => {
     await page.evaluate(() => { world = MPC_WINKEL_KAMER.toonbank + 40; onGround = true; jump = null; winkelUIOpen(); }); await page.waitForFunction(() => wkkAan(), null, { timeout: 30000 }); await page.waitForTimeout(1200);
     const naar = (k, u) => page.evaluate(([k, u]) => { const c = wkkCats().findIndex(c => c.k === 'torch'), i = wkkLijst('torch').findIndex(e => e.q.k === k); wkkKies(c, i, u ? Q(u) : undefined); return [c, i, wkkUpgrades(Q(k)).length]; }, [k, u]);
     await naar('vuurdrank'); await page.waitForTimeout(900); const w = await naar('vuurdrank'); await foto('winkel'); meld(w[0] >= 0 && w[1] >= 0 && w[2] === 3, 'hij ligt op het bordje Torch met drie upgrades', w);
-    meld(await page.evaluate(() => document.getElementById('wkkkoop').textContent === 'Refill'), 'de knop heet Refill'); await page.evaluate(() => wkkKoop()); await page.waitForTimeout(400); meld(await page.evaluate(() => pvp.coop.goud === 155 && kal.n === 5), 'gevuld voor 5 goud'); await foto('winkel_gevuld');
-    await naar('vuurdrank', 'kalgroot'); await page.waitForTimeout(400); await page.evaluate(() => wkkKoop()); await page.waitForTimeout(400); meld(await page.evaluate(() => pvp.coop.goud === 115 && kal.n === 8), 'Big belly gekocht'); await naar('vuurdrank', 'dauw'); await page.waitForTimeout(400); await foto('winkel_dauw');
+    meld(await page.evaluate(() => document.getElementById('wkkkoop').textContent === 'Refill'), 'de knop heet Refill'); await page.evaluate(() => wkkKoop()); await page.waitForTimeout(400); meld(await page.evaluate(() => pvp.coop.goud === 155 && kal.n === 4), 'gevuld voor 5 goud'); await foto('winkel_gevuld');
+    await naar('vuurdrank', 'kalgroot'); await page.waitForTimeout(400); await page.evaluate(() => wkkKoop()); await page.waitForTimeout(400); meld(await page.evaluate(() => pvp.coop.goud === 115 && kal.n === 6), 'Big belly gekocht'); await naar('vuurdrank', 'dauw'); await page.waitForTimeout(400); await foto('winkel_dauw');
     await page.evaluate(() => { for (const k of ['kalpunt', 'dauw']) pvp.coop.koop[k] = true; winkelUIDicht(); }); await page.waitForTimeout(500); await page.evaluate(() => { invUIOpen(); invKeus = invLijst().indexOf('isl_dauw'); invUIToon(); }).catch(e => meld(false, 'tas ' + e)); await page.waitForTimeout(700); await foto('tas');
   }
   await browser.close(); srv.close(); console.log(mis ? mis + ' fout' : 'alles goed'); process.exit(mis ? 1 : 0);

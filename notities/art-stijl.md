@@ -35,6 +35,11 @@ Waar die elkaar tegenspreken, geldt de nieuwste afspraak; wat verouderd is staat
 - Angst in het lijf, niet in het gezicht: "worried brows, mouth closed" gaf een cartoonesk gezicht. "The fear shows
   ONLY in his body language, his face stays hard and serious" hield de stijl.
 
+**Voorwerpen in de stad die niet te echt zijn (27-12-2026, de spoelvaas van Kofara).** Geef als referentie uitsneden uit het spel zelf: Amir groot, een muur van dichtbij en
+een voorwerp dat al goed is (de twee kruiken in de hof van Kofara). Niet de losse kruik uit `design/stad/voetdecor.png`, die is zelf te echt en dan wordt alles zo. Zinnen die
+werkten: "same brush as the weathered tower wall", "NOT a photo, NOT a 3D render, and also NOT a flat vector cartoon", "no gloss, no fine horizontal throwing rings". Alleen
+"tussen de muur en de jongen in" gaf een platte sticker. Keur altijd uitgezoomd, op 1920x1080: van dichtbij vertekent het, en wat klein is (een druiper, een touw) valt weg.
+
 ## Animaties
 
 - Amir is een timing-combat game, geen hack-and-slash: een tell, ontwijken, dan slaan.

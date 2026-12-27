@@ -472,7 +472,7 @@ Copper Flame, Dusk Kindler, Hibiscus Flame en Sunbird. In de Mwenge-levels en de
 - **De oude steel in zijn vuist**: `zones.py` haalt een los donker stukje bij de greep van de fakkel uit de kaart (`GREEP`).
 - **De vlam in de lobby** is die van het spel (`mpVuurTeken` met `vlVlamTeken`), sinds 24-12-2026; daarvoor stond er de oude, rechte vlam.
 - **Geen blauw**: dat lijkt op het kleed van de bandiet. Het turquoise van Sunbird koos Tom zelf.
-- **Van een teamgenoot**: `vaOutfitVan(p)`. **Nog niet**: in het Duel, prijzen in de Wardrobe, huidtinten. Bij White Blaze is in een paar beelden
+- **Van een teamgenoot**: `vaOutfitVan(p)`. **Te koop** in de Play Points Shop onder Torch (27-12-2026), alleen Baobab Smoke heeft iedereen: `notities/play-points.md`. **Nog niet**: in het Duel, huidtinten. Bij White Blaze is in een paar beelden
   van het rennen een stukje bies als broek gekleurd.
 
 ## Nog niet

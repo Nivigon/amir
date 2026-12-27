@@ -2736,7 +2736,7 @@ async function terugProef(R){
     meld(Math.abs(vroeg[0] - vroeg[1]) < 400, ronde + ': ook als er nog geen beeld van de host is (' + vroeg + ')');
     const wp = await G.page.evaluate(() => ({ w: pvp.wapen[pvp.mij], stok: STOK_AAN, hand: spear || spearFound, br: pvp.broek[pvp.mij], lijst: mpBroekLijst() === MP_VACHT }));
     if (gVuur) meld(await G.page.evaluate(() => vsBashUp('sterk') && vsBashUp('beide') && !vsBashUp('vaart') && vsStootN === 2 && zhCarry === 1), ronde + ': zijn upgrades en de Impundulu Seed zijn er nog');
-    if (gVuur){ const k = await G.page.evaluate(() => [kalAan(), kal.n, kalMax(), kal.d]); meld(k.join() === 'true,3,8,1', ronde + ': er zitten nog 3 van de 8 slokken in zijn kalebas (' + k + ')'); }
+    if (gVuur){ const k = await G.page.evaluate(() => [kalAan(), kal.n, kalMax(), kal.d]); meld(k.join() === 'true,3,6,1', ronde + ': er zitten nog 3 van de 6 slokken in zijn kalebas (' + k + ')'); }
     if (gVuur) meld(await G.page.evaluate(() => mpVuur() && vsAan() && vuurAan() && mpBroekLijst() === MP_VUUR && /^vu/.test(pvp.broek[1])) && await tot(H.page, () => mpVuurVan(1) && !!vaVan(pvp.anders[1].g.im) && Array.isArray(pvp.anders[1].g.vv), null, 5000), ronde + ': weer de vuurspuwer, ook bij de host (' + wp.w + ', ' + wp.br + ')'); else
     if (gStok) meld(wp.w === 'stok' && wp.stok && !wp.hand && wp.lijst, ronde + ': weer met de stokken, zonder speer in de hand (' + wp.w + ', ' + wp.br + ')');
     else meld(wp.w === 'speer' && !wp.stok, ronde + ': weer met de speer (' + wp.w + ')');

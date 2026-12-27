@@ -221,6 +221,10 @@ node tools/poorttest.js --shots map     een schermafdruk per scenario
 Past, koopt (met een nagebootste Sheet), loopt langs de tabs en de toetsen, opent de shop vanuit het hoofdmenu en de lobby, en speelt drie levels om te zien
 of je outfit in single player meegaat. Draai hem na een wijziging aan de shop, `PP` of `broekNu`: `node tools/test.js shop`.
 
+## Een deur bij elke uitgang: tools/binnendeur_test.js
+
+Loopt de kamers van Duka en Bibi Shani langs in Kofara, The Raid en Stad 24 en kijkt of er bij de uitgang een deur getekend wordt. Met een map erachter maakt hij schermbeelden.
+
 ## De outfits op kleur: tools/kleur_test.js
 
 Begint een potje met een outfit, tekent elk frame dat Amir kan tonen en speelt even met de toetsen; een frame zonder outfit is FOUT. Delen: `stok`

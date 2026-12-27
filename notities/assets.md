@@ -10,7 +10,7 @@ Welk script draai je na welke wijziging:
   `ARENA_SOORTEN`, de knop **Alleen de Arena modus**: de basis plus de vijanden die in de arena aan staan).
   Een nieuwe soort in `SB_ARENA_SOORTEN` krijgt een regel in `ARENA_SOORTEN` (en, laadt hij niet in zijn
   make-functie, een in `SB_ARENA_LAAD`); raakt de wijziging de arena, draai dan ook `node tools/arena-assets.js`.
-- **De Impundulu Seed** (`items/phoenix/bron/`, `sounds/impundulu/bron/`) → `tools/impundulu_item.py` (het zaad en zijn icoon) en `tools/impundulu_geluid.sh`, daarna `gen-offline-manifest.py`
+- **De Impundulu Seed** (`items/phoenix/bron/`, `sounds/impundulu/bron/`) → `tools/phoenix_item.py` (het zaad en zijn icoon, `KEUZE` wisselt) en `tools/impundulu_geluid.sh`, daarna `gen-offline-manifest.py`
 - **De kalebas of de vlam van de vuurspuwer** (`karakters/amir/vuur/items/kalebas_*.png`, `vlam_0.png`) → `python3 tools/kalebas_icoon.py` (de kalebas van de drie upgrades aan zijn riem, `kalebas_*_1` tot `_3`, en de winkelplaatjes), daarna `gen-offline-manifest.py`
 - **De fakkel van de vuurspuwer** (`karakters/amir/vuur/items/fakkel_*.png`, of de kleuren in `VA.zwaar`) → `node tools/zwarefakkel_icoon.js` (het plaatje van Heavy torch in de winkel) en `node tools/iluvatar_icoon.js` (dat van Ilúvatar torch, kleuren in `VA.wit`), daarna `gen-offline-manifest.py`
 - **De stoot van de vuurspuwer** (set `stoot`) → `node tools/stoot_icoon.js` (het plaatje in de winkel, `items/winkel/stoot.png`), daarna `gen-offline-manifest.py`

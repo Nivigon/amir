@@ -1639,7 +1639,8 @@ verhalen. In de code heet hij nog `phoenix`. Hij zit in dezelfde tas als het har
   lichtbolletjes gaat van zijn fakkel naar het zaad en tegelijk trekken bolletjes van de gevallene over de grond erheen. `d: 1` in het bericht `zh` zegt dat iemand bidt (`z.door`), zodat iedereen de bol en de straal ziet. Hij kan het niet starten in de lucht of midden in een aanval.
 - De vuurstoot (`zhVuurstoot`) duwt bij het opstaan mensen en hyena's weg zonder schade, bij wie de vijanden bestuurt; niet de slangen, schorpioenen en bazen.
 - **Geluid** (`IMP_KLANK`, `sounds/impundulu/`, uit `tools/impundulu_geluid.sh`): het knetterende spoor, de donder en het vuur op de inslag, de vleugels, en Amir die de naam zegt: zacht als hij bidt (`bid`), geroepen als hij zelf terugkomt (`op`). De hartslag is die van Silver Pride.
-- **Beeld**: `items/phoenix/` (`zaad.png` en `zaad_icoon.png` uit `tools/impundulu_item.py`, `vleugel.webp`), bronnen in `bron/`. De bronnen van 27-12-2026 zijn schermopnames; Tom downloadt de originelen, dan gaan ze eruit.
+- **Beeld**: `items/phoenix/`: `zaad.png` en `zaad_icoon.png` (het zaad met de slapende vogel; Tom koos nummer 2 van drie, `KEUZE` in `tools/phoenix_item.py` wisselt) en `vleugel.webp` (12 stappen van uitdoven, 4 x 3 vakken van 260 x 340,
+  de schouder op x 246), geknipt uit de vuurvogel in `bron/`. De vuurvogel en de beelden van het bidden zijn schermopnames van 27-12-2026; downloadt Tom de originelen, dan gaan die ervoor in de plaats.
 - Proef: `node tools/vuurcity_test.js [map] raid winkel` (solo, en het wekken met een schijnspeler) en `node tools/mptest.js --vuur gast --spelers 2 --deel winkel` (samen, ook `host`; vraagt veel geheugen).
 
 ### Feathers of the Bennu, de veren van de speerspeler (Test 94, 23-11-2026)
