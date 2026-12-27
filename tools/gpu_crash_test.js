@@ -7,6 +7,9 @@
 //   xvfb-run -a node tools/gpu_crash_test.js STAD_20 --uit    een ander level, profiel uit
 //   xvfb-run -a node tools/gpu_crash_test.js --shots map      waar de schermafdrukken heen gaan (standaard gpu_crash in de tijdelijke map)
 //
+//   xvfb-run -a node tools/gpu_crash_test.js MP_RAID_LEVEL --uit --herlaad   de melding na de crash (chipWeg), erop klikken, en
+//                                                             nog een crash: die mag niets meer wissen (na2.png)
+//
 // Uitkomst: voor.png en na.png in de map; de twee moeten (op beweging na) hetzelfde laten zien.
 
 const fs = require('fs'), path = require('path'), http = require('http');
@@ -36,9 +39,12 @@ const srv = http.createServer((q, r) => {
   await pg.goto('http://127.0.0.1:' + srv.address().port + '/index.html');
   await pg.waitForFunction(() => typeof setLevel === 'function' && typeof STAD_LEVELS !== 'undefined', null, { timeout: 120000 });
   await pg.waitForTimeout(2000);
-  await pg.evaluate(n => { const lv = eval(n); setLevel(0, [lv]); beginPlay('medium'); }, level);
-  for (let i = 0; i < 90; i++){ await pg.waitForTimeout(2000); if (!(await pg.evaluate(() => laadWacht))) break; }
-  await pg.waitForTimeout(12000);                  // het laadscherm blijft minstens LAAD.min staan
+  const speel = async () => {
+    await pg.evaluate(n => { const lv = eval(n); setLevel(0, [lv]); beginPlay('medium'); }, level);
+    for (let i = 0; i < 90; i++){ await pg.waitForTimeout(2000); if (!(await pg.evaluate(() => laadWacht))) break; }
+    await pg.waitForTimeout(12000);                // het laadscherm blijft minstens LAAD.min staan
+  };
+  await speel();
   console.log('profiel', await pg.evaluate(() => ({ CB_AAN, DOEK_CPU, BEELD })));
   await pg.screenshot({ path: path.join(map, 'voor.png') });
   const cdp = await browser.newBrowserCDPSession();
@@ -46,6 +52,25 @@ const srv = http.createServer((q, r) => {
   console.log('grafische kant gecrasht');
   await pg.waitForTimeout(6000);
   await pg.screenshot({ path: path.join(map, 'na.png') });
+  if (args.includes('--herlaad')){
+    const eis = (ok, wat) => { console.log((ok ? 'ok   ' : 'FOUT ') + wat); if (!ok) process.exitCode = 1; };
+    const kijk = () => pg.evaluate(() => ({ cpu: DOEK_CPU, knop: document.getElementById('beeldweg').classList.contains('on'),
+      tekst: document.getElementById('beeldweg').textContent, log: beeldWachtVast }));
+    let s = await kijk();
+    eis(!s.cpu && s.knop, 'na de eerste crash staat de melding er: ' + s.tekst);
+    eis(/gebakken beeld weg/.test(s.log), 'de tester-log krijgt het mee: ' + s.log);
+    await Promise.all([pg.waitForNavigation(), pg.click('#beeldweg')]);
+    await pg.waitForFunction(() => typeof setLevel === 'function' && typeof STAD_LEVELS !== 'undefined', null, { timeout: 120000 });
+    await pg.waitForTimeout(2000);
+    await speel();
+    await pg.screenshot({ path: path.join(map, 'voor2.png') });
+    await cdp.send('Browser.crashGpuProcess');
+    await pg.waitForTimeout(6000);
+    await pg.screenshot({ path: path.join(map, 'na2.png') });
+    s = await kijk();
+    eis(s.cpu && !s.knop, 'na het herladen staan de doeken in het werkgeheugen, en een tweede crash geeft geen melding');
+    eis(/doeken bewaard/.test(s.log), 'de tester-log: ' + s.log);
+  }
   console.log('schermafdrukken in', map);
   await browser.close(); srv.close();
 });
