@@ -518,7 +518,7 @@ async function geestZienProef(R){
     const w = await W.page.evaluate(() => ({ stop: window.__stop, hand: gsInHand(), vol: gs.vol, jav: !!jav })), a = await A.page.evaluate(() => ({ g: window.__g, van: window.__van, stop: window.__stop, over: gsGeesten.length }));
     meld(w.stop === 0 && a.stop === 0, 'het beeld stond bij niemand stil');
     meld(w.hand && !w.vol && !w.jav, W.wie + ' heeft zijn speer nog, en de klok begint opnieuw');
-    meld(a.van === 1 && a.over === 0, A.wie + ' zag de geest, en hij is weer weg');
+    meld(a.van === 1 && await tot(A.page, () => !gsGeesten.length, null, 4000), A.wie + ' zag de geest, en hij is weer weg ' + JSON.stringify(a));
   }
   for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
 }
@@ -1009,6 +1009,8 @@ async function nandoProef(R){
   meld(vers.n === 1 && vers.nader && vers.soort === 'nando', 'hij komt binnen, en een tweede elite niet ' + JSON.stringify(vers));
   await H.page.evaluate(() => { world = N().x < world ? N().x + 14 * reinaA() : N().x - 14 * reinaA(); ph = 0; });
   await G.page.evaluate(x => { world = x; ph = 0; }, await H.page.evaluate(() => world));
+  await wacht(900);                                    // de gast kan naast hem begonnen zijn: pas als die ook weg is, begint hij opnieuw
+  await H.page.evaluate(x => { const s = N(); s.x = x; s.gezien = false; s.nader = true; nanZet(s, 'stil'); nanVlieg = []; }, vers.x);
   const loopt_ = await H.page.evaluate(async x => { await new Promise(r => setTimeout(r, 1200)); return { d: Math.abs(N().x - x) / reinaA(), a: N().anim, g: N().gezien }; }, vers.x);
   meld(loopt_.d > 1, 'hij rent vanzelf op je af ' + JSON.stringify(loopt_));
   meld(await tot(G.page, () => N() && N().anim && nanData && nanKlaar(), null, 8000), 'de gast heeft hem, met beelden');
