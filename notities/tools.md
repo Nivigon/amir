@@ -277,7 +277,9 @@ en dat het gras en de hut hun kleine versie oversloegen.
 
 ## De notitietest: tools/notitie_test.js
 
-`node tools/notitie_test.js [map]`: de notities van de designer met een schermafdruk (T, Shift+T, de knop, plakken, een volle wachtrij) en het Apps Script uit
+`node tools/speer_terug_test.js [map]`: de designerknop Give spear back en het lichtje boven een losse speer in The Raid.
+
+`node tools/notitie_test.js [map]`: de notities van de designer en de testers met een schermafdruk (T, Shift+T, de knop, plakken, een volle wachtrij, tijdens de auto-run) en het Apps Script uit
 `notities/designer-notities.md`, tegen een nagemaakte Sheet en Drive. Er gaat niets naar de echte Sheet.
 
 ## De makertest: tools/makertest.js

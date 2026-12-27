@@ -2343,7 +2343,9 @@ het potje niet in de highscores komt; een tester in hetzelfde team logt zijn eig
 - **De berichten**: een gast-designer vraagt het de host (`dsr`, `dseind`). De host luistert alleen naar wie zich met `dzo` als designer
   meldde (`dsvIs`) en zegt het de speler zelf (`dsz`), die alleen van slot 0 luistert. De rol zelf komt van het apparaat van de speler,
   net als bij `dzo`: een drempel, geen beveiliging.
-- Een potje met een Reset telt niet voor de highscores (`DSV.ooit`).
+- **Give spear back** (`#pzdsspeer`, `dsvSpeer`, sinds 27-12-2026): je kwijtgeraakte speren terug in de hand en op de rug, zoals in de winkel (`mpcSperenTerug`), met de
+  gekochte soorten. Alleen bij jezelf, zonder verplaatsen of helen. Test: `node tools/speer_terug_test.js`.
+- Een potje met een Reset of Give spear back telt niet voor de highscores (`DSV.ooit`).
 - Testen: `node tools/mptest.js --dsreset --spelers 2`.
 
 ## Jeradi in Co-op (24-12-2026)

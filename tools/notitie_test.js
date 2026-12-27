@@ -1,4 +1,4 @@
-// De notities van de designer (NOTE) met een schermafdruk: T zonder, Shift+T met, de knop, plakken, een te volle wachtrij, en het
+// De notities van de designer en de testers (NOTE) met een schermafdruk: T zonder, Shift+T met, de knop, plakken, een te volle wachtrij, en het
 // stuk Apps Script uit notities/designer-notities.md met een nagemaakte Sheet en Drive. Er gaat niets naar de echte Sheet.
 //   node tools/notitie_test.js [map]      met schermbeelden in [map]
 const fs = require('fs'), path = require('path'), http = require('http'), vm = require('vm'), { chromium } = require('playwright');
@@ -62,5 +62,23 @@ const post = d => vm.runInContext('doPost', gas.vm)({ postData: { contents: d } 
   dicht = true;
   const vol = await p.evaluate(() => { const g = 'x'.repeat(1.5e6); noteRijZet([1, 2, 3, 4, 5].map(i => ({ nid: 'v' + i, tekst: 't' + i, foto: g }))); const r = noteRij(); noteRijZet([]); return [r.length, r.filter(q => q.foto).length, r[0].tekst]; });
   zeg(vol[0] === 5 && vol[1] > 0 && vol[1] < 5, 'een volle wachtrij: alle teksten blijven, de oudste foto valt eraf', vol);
+  dicht = false; oud = false; gas.stuk = false;
+  // de auto-run rent door terwijl je typt (T en Shift+T), ook sprintend; een treffer stopt hem
+  await p.evaluate(() => { toMenu(); startSandbox(); });
+  await p.waitForFunction(() => !laadWacht && running, null, { timeout: 90000 }); await p.waitForTimeout(500);
+  const ren = () => p.evaluate(() => ({ ren: autoRen, sprint: autoSprint && !!keys.Shift, open: noteEl.classList.contains('on'), x: Math.round(world) }));
+  for (const [aan, toets] of [['n', 't'], ['Shift+N', 'Shift+T']]){
+    await p.evaluate(() => autoRenUit()); await p.keyboard.press(aan); await p.keyboard.press(toets); const v0 = await ren();
+    await p.keyboard.type('nand'); await p.waitForTimeout(400); const v1 = await ren(); await p.evaluate(() => { noteEl.querySelector('textarea').value = ''; }); await p.keyboard.press('Escape'); await p.waitForTimeout(200); const v2 = await ren();
+    zeg(v0.open && v1.ren && v1.sprint === (aan !== 'n') && Math.abs(v1.x - v0.x) > 30 && !v2.open && v2.ren && Math.abs(v2.x - v1.x) > 10, 'auto-run (' + aan + ') rent door bij ' + toets, [v0, v1, v2]);
+  }
+  await p.keyboard.press('t'); await p.evaluate(() => { hurt = 0.4; }); await p.waitForTimeout(150); v = await ren(); zeg(v.open && !v.ren, 'een treffer stopt hem, het vak blijft open', v); await p.keyboard.press('Escape');
+  // een tester: het potloodje en T wel, de teller niet, en zijn naam voor de tekst
+  await p.evaluate(() => { localStorage.setItem('amir.rol', 'tester'); localStorage.setItem(TLOG.naamKey, 'proef'); tlogWieToon(); });
+  const zie = await p.evaluate(() => ['notknop', 'nottoets', 'btnnotopen'].map(i => getComputedStyle(document.getElementById(i)).display !== 'none'));
+  zeg(zie[0] && zie[1] && !zie[2], 'een tester ziet het potloodje, niet de teller', zie);
+  const voor = n, foto0 = gas.drive.length; await p.keyboard.press('Shift+T'); await p.keyboard.type('van mij'); if (map) await p.screenshot({ path: map + '/tester.png' }); await p.keyboard.press('Enter'); await klaar(voor + 1);
+  r = gas.rijen[gas.rijen.length - 1]; zeg(r[3] === '[proef] van mij' && gas.drive.length === foto0 + 1, 'de notitie van een tester, met naam en foto', r.slice(0, 9));
+  await p.evaluate(() => { localStorage.removeItem(TLOG.naamKey); tlogWieToon(); }); await p.keyboard.press('t'); zeg(!(await vak()).open, 'zonder naam geen notitie');
   await b.close(); console.log(mis ? mis + ' fout' : 'alles goed'); process.exit(mis ? 1 : 0);
 })();
