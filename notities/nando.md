@@ -71,6 +71,20 @@ Alle drie de ontwerpen blijven bewaard; **we beginnen met A**.
 - De speer is **Golden Opportunity** (Tom, 27-12-2026; zie `notities/speer.md`): hij werkt al in Co-op en Test 114, en wordt de drop van
   N'ondo. De drop is nog niet gebouwd: N'ondo zit nog niet in Co-op. Tot dan staat de speer in de winkel (100 goud).
 
+### Van Brother's Blade naar Golden Opportunity, bij Duka (nog te bouwen)
+
+Tom, 27-12-2026. Het zwaard heet **Brother's Blade**. N'ondo laat het **heel** vallen, en Duka breekt het en maakt er de speer van: dezelfde
+soort scene als Veteran's Axe naar Kovu (`DKOVU`, `notities/stad.md`). Duka doet dit voorlopig, tot er een smid is.
+
+- **Wat Duka zegt, klaar om te gebruiken en nog nergens aan gekoppeld:** `sounds/duka/brothersblade.mp3` (8,6 s, even hard als zijn andere
+  regels), "Ah, Brother's Blade... de real smith is not here yet. So for now... Duka will break it for you." Zinnen voor de ondertitels, op de
+  pauzes gemeten: 0,0 "Ah, Brother's Blade...", 2,6 "De real smith is not here yet.", 5,2 "So for now...", 6,6 "Duka will break it for you."
+  Het breken hoort dus na 8,6 s.
+- Het origineel `sounds/duka/bron/brothersblade_bron.mp3` begint met een nieuwe versie van zijn groet ("Ahh... come to see Duka, eh?").
+- **Let op:** dit is een nieuw ontworpen stem. De oude stem "Duka" is van voor de betaling en staat niet meer in het account, dus hij klinkt
+  anders dan zijn regels die nu in het spel zitten. Tom koos versie 1 "om eventueel te gebruiken".
+- Nog te maken: de beelden van het zwaard dat breekt en van het blad op de schacht.
+
 ## N'ondo in Co-op: wat Tom al besloot (nog te bouwen)
 
 Tom, 27-12-2026. Bouw dit als N'ondo als vijand in Co-op komt; het voorbeeld is steeds Reinier (`notities/multiplayer.md`, "Reinier in Survival").
