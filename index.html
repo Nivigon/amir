@@ -47983,6 +47983,27 @@ function vloerMeeStap(){
     }
   }
 }
+// Amir zelf: dezelfde regel, voor alles waar hij in de stad op kan staan (stadPlats: ook het riet, een tafel of een luifel).
+// Hij valt anders van de rand zodra het venster lager wordt. Voor de vloeren van dit beeld bepaald worden, met die van het
+// vorige (`amirMeeOud`, gezet in loop). In de hof van de Verfhof houdt vhStap hem al op zijn plek.
+let amirMeeOud = null;                              // { sc, lv, plats }
+function amirMeeStap(sc, halfW){
+  const O = amirMeeOud; amirMeeOud = null;
+  if (!O || O.sc === sc || O.lv !== level || !stadAan() || !onGround) return;
+  if (vhAan()){
+    if (!level.verfhof.wand || vhkNu() || (world - vhXOud) / (CHAR_H * O.sc) + VERFHOF.breed / 2 >= VERFHOF.grens) return;
+    vhZet();                                        // de kramen en kooien eerst op hun nieuwe plek
+  }
+  const sw = steunVan(halfW), stuk = p => p.thin && (p.stad || p.kraam != null) && Math.abs(p.topH - ph) <= 6;
+  const a = O.plats.find(p => stuk(p) && world > p.left && world < p.right) || O.plats.find(p => stuk(p) && world + sw > p.left && world - sw < p.right);
+  if (!a) return;
+  const zelfde = p => stuk(p) && p.stad === a.stad && p.kraam === a.kraam, A = O.plats.filter(zelfde), B = stadPlats(sc).concat(dkPlats(sc)).filter(zelfde);
+  const ver = p => Math.max(p.left - world, world - p.right, 0);
+  const b = A.length === B.length ? B[A.indexOf(a)] : B.sort((p, q) => ver(p) - ver(q))[0];
+  if (!b) return;
+  const d = b.left + (world - a.left) / (a.right - a.left) * (b.right - b.left) - world;
+  world += d; if (camEase !== null) camEase += d;
+}
 // ---- de muur van een hoger buurhuis: wie op een dak staat, loopt niet door het huis ernaast ----
 // Een dak is een dunne vloer, zonder muren. Staat er een hoger huis strak tegen een lager (aan: true, of een kier tot
 // STAD.muurKier Amir), dan liep Amir van het lage dak dwars door de muur van het hoge en viel hij binnen dat huis naar
@@ -91525,7 +91546,9 @@ function loop(now){
   if (dt > 0) deurUpdate(dt);                     // de deur in de rotswand: vliegt open als Amir dichtbij komt, en laat een bandiet los
   if (dt > 0) kelderUpdate(dt);                   // het kelderluik: vliegt open als Amir dichtbij komt
   if (dt > 0) kzaalUpdate(dt);                    // de kelderzaal: de traliedeuren en de kooien (zie KZAAL)
+  amirMeeStap(scaleNow, halfWNow);                 // een ander venster: Amir houdt zijn plek op een galerij of dak
   const plats = platsNear(scaleNow);
+  amirMeeOud = { sc: scaleNow, lv: level, plats };
 
   if (invuln > 0) invuln = Math.max(0, invuln - dt);
   if (invulnStil > 0) invulnStil = Math.max(0, invulnStil - dt);
