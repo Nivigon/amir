@@ -476,7 +476,7 @@ Copper Flame, Dusk Kindler, Hibiscus Flame en Sunbird. In de Mwenge-levels en de
 - **Een licht doek** (Bone Ember, Sunbird) laat elke harde grens in de zonekaart zien. `vaZacht` mengt daar de kleuren, en de gordel is 0,69 keer het doek
   (40 gedeeld door 58, uit `vref`), zodat plooien die in de kaart half gordel zijn niet spikkelen. Doe dat ook bij een volgend licht doek.
 - **De oude steel in zijn vuist**: `zones.py` haalt een los donker stukje bij de greep van de fakkel uit de kaart (`GREEP`).
-- **De vlam in de lobby** is die van het spel (`mpVuurTeken` met `vlVlamTeken`), sinds 24-12-2026; daarvoor stond er de oude, rechte vlam.
+- **De vlam in de lobby** is die van het spel (`mpVuurTeken` met `vlVlamTeken`), sinds 24-12-2026; daarvoor stond er de oude, rechte vlam. Sinds 27-12-2026 ook even groot als in het spel met volle lading (1,25).
 - **Geen blauw**: dat lijkt op het kleed van de bandiet. Het turquoise van Sunbird koos Tom zelf.
 - **Van een teamgenoot**: `vaOutfitVan(p)`. **Te koop** in de Play Points Shop onder Torch (27-12-2026), alleen Baobab Smoke heeft iedereen: `notities/play-points.md`. **Nog niet**: in het Duel, huidtinten. Bij White Blaze is in een paar beelden
   van het rennen een stukje bies als broek gekleurd.
