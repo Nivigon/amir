@@ -5,6 +5,8 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 27-12-2026 | Het stof in de ogen van de speer (`STOF`) heet voor de speler **Blinding Sweep**; "Sand in the eyes" is hooguit de uitleg eronder. De teksten in het spel zijn nog niet aangepast | Tom: de aanval verdient een betere naam | notities/vechtgids.md |
+| 27-12-2026 | In de gids laten de steek en de duw van de speer zich samen zien, in een filmpje | Tom: het moet duidelijk zijn dat de speer van dichtbij niet werkt en een wapen voor afstand is | notities/vechtgids.md |
 | 27-12-2026 | Sticks krijgt ook een filmpje met zijn hele kern (twee slagen, blok, counter, Ground slam); aan het eind gaan beide bandieten dood | Tom: je ziet in een keer hoe hij werkt | notities/vechtgids.md |
 | 26-12-2026 | De gids How to fight krijgt dertien filmpjes voor Sticks: vijf Basics, vier Tricks, vier Upgrades, met The counter als kaartje. Alleen de filmpjes, nog niet in het spel | Tom wil ze eerst zien voor ze live gaan | notities/vechtgids.md |
 | 26-12-2026 | In de lobby kies je een stam met zijn naam: Mkuki (Spear), Bhubesi (Induku sticks) en Mwenge (Torch), met een popup met een filmpje als je er met de muis op staat | Tom: praten vanuit de namen, maar je moet zien welk wapen je kiest; alleen "sticks" klonk suf | `notities/vechtgids.md` |

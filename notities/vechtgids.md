@@ -68,3 +68,10 @@ Wat dit leerde voor het volgende wapen:
 - **Reageren in plaats van tellen**: met `dan` wacht een toets op wat de vijand doet (`als`), dus het blok valt altijd op tijd.
 - **Een vijand die niet in het level staat** (de hyena) laadt zijn beelden niet, en dan tekent het spel niemand: `START` zet hem erbij.
 - De regels met een ! in de log zijn het bewijs: levens, schild, blok en stun, met het beeld waarop het gebeurt.
+
+## Mkuki (Spear): het plan (27-12-2026)
+Nog niets opgenomen. Van Tom: de steek en de duw in een filmpje, en de naam Blinding Sweep. De rest is een voorstel van Claude:
+- **Kern**: Throw (en de speer weer oprapen), Keep your distance (te dichtbij is F de duw zonder schade, op afstand de steek),
+  Blinding Sweep (iedereen voor je die je aankijkt en binnen `STOF.bereik` staat is blind, de volgende treffer telt dubbel) en Full Circle.
+- **Verdieping**: de rol-worp, de lage zwaai, de renstoot en omlaag mikken.
+- **Winkel**: de upgrades van Full Circle, de Pathfinder Spear, de Shield Piercer, Ardhi's Reach, het extra speerslot en gif.
