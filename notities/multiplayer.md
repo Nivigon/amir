@@ -754,6 +754,30 @@ komt. Het voorstel, in volgorde van belang:
 Alles als getallen in `MPC` met een tweede waarde voor drie man (bijvoorbeeld `MPC.drie = { keer: 1.5, tegelijk: 14, ... }`),
 zodat het met twee spelers precies blijft zoals nu.
 
+## Kofara, the Broken Tower (gebouwd, 27-12-2026)
+
+`MP_TOREN_LEVEL`, `MPC_KAARTEN.toren`, `torenSpawn`, `MPC_HOLEN`, `mpcNabij`, `MPC_TOREN_TON`, `vasteMaat`, `kofKaart`; in de lobby id `toren`
+
+Klein Kofara (`dye`) met het linkerdeel van Stad 26 erbij. Advies 3 tot 4 spelers (staat in de naam in de lobby), ook te doen met 1 of 2.
+De starts, het wapenrek, de hof en de winkel zijn die van klein Kofara: het level is een kopie van `MP_COOP_LEVEL`, en de toren, zijn
+galerij, de kraam en de props komen uit `STAD_26`. `kofKaart(id)` is waar voor allebei (Shani, Jeradi, `dcKaart`).
+
+- **Vaste maat** (`vasteMaat: 900` in het level): huizen en decor schalen anders mee met de vensterhoogte, terwijl spelers en vijanden
+  in px over de lijn gaan. Hier rekent `schaalH` op elk scherm met 900 en zoomt de camera het verschil weg (`maatRek`, in `viewBasis`
+  en `camUpdate`). Amir is dus even groot in beeld als op een andere map, en elke x klopt bij iedereen. Vaste plekken mogen daarom
+  gewoon getallen zijn (`MPC_TOREN_TON`, de fonteintjes in `dauw`).
+- **Dieren** (`torenSpawn`): uit de grot links, het hol tussen toren en stad, en de kooien rechts, uit een knikkerzak. Een hol waar een
+  speler binnen 1,6 Amir van staat doet niet mee (`vrij`). Een dier begint in het donker van het gat (`holTeken`; de gasten krijgen `hol`).
+- **Mensen** komen uit de deuren van klein Kofara en uit de open gaten van de toren (beneden en op de galerij). Een ruine heeft geen
+  houten deur (`mpcDeurGat`).
+- **In de buurt** (`nabij: 15` Amir, `mpcNabij`): alleen deuren en holen bij een levende speler. Zo hoeven 1 of 2 spelers niet de hele
+  map af, en komt het bij een verspreid team van alle kanten.
+- **Grenzen**: links houdt de rotswand (`huisMargeL: 6.7` Amir van de toren), rechts de kooien, zoals in klein Kofara. De rotslaag in
+  de verte staat aan met `rotslaag`.
+- **Lijsten**: eigen high scores (`HS_MAPS`), en Random map kiest hem pas met 3 of 4 spelers.
+
+Testen: `node tools/kofara_deuren_test.js --kaart toren`, `node tools/kofara_rand_test.js --kaart toren` en `node tools/mptest.js --kaart toren --vier --cb`.
+
 ## Ishmul, de voorstad (gebouwd, 19-11-2026)
 
 `MP_ISHMUL_LEVEL`, `MPC_KAARTEN`, `mpcKaart`, `mpStarts`; in de lobby `MP_KAARTEN.coop` (id `ishmul`, "Ishmul, the outskirts")

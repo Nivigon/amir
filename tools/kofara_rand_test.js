@@ -1,9 +1,9 @@
 // Vijanden laten niemand met rust in Kofara (Co-op Survival, de map dye): op de dierenkooien rechts (opKooi) en bij een gast die door een
 // groter venster voorbij de rand van de host staat (MPC_RAND). De gast is nagebootst, het spel is een host alleen. Ruim een minuut.
-//   node tools/kofara_rand_test.js [map voor de afdrukken]        exitcode 1 bij een misser
+//   node tools/kofara_rand_test.js [map voor de afdrukken] [--kaart toren]        exitcode 1 bij een misser
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
-const ROOT = path.resolve(__dirname, '..'), map = process.argv[2]; if (map) fs.mkdirSync(map, { recursive: true });
+const ROOT = path.resolve(__dirname, '..'), map = (process.argv[2] || '').startsWith('--') ? '' : process.argv[2]; if (map) fs.mkdirSync(map, { recursive: true });
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.json': 'application/json', '.mp3': 'audio/mpeg', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.css': 'text/css' };
 let mis = 0; const meld = (ok, t) => { if (!ok) mis++; console.log((ok ? 'OK   ' : 'FOUT ') + t); };
 const srv = http.createServer((q, r) => { const p = path.join(ROOT, decodeURIComponent(q.url.split('?')[0]));
@@ -13,7 +13,7 @@ const srv = http.createServer((q, r) => { const p = path.join(ROOT, decodeURICom
   await page.route(u => !u.href.startsWith('http://127.0.0.1'), r => r.abort());   // nooit een regel naar de echte testlog
   await page.goto('http://127.0.0.1:' + srv.address().port + '/index.html', { timeout: 120000 }); await page.waitForFunction(() => typeof mpSoloOpen === 'function'); await page.waitForTimeout(1500);
   await page.evaluate(() => mpSoloOpen()); await page.waitForTimeout(500);
-  await page.evaluate(() => { mpWijzig(() => { pvp.inst.modus = 'coop'; pvp.inst.kaart = 'dye'; }); mpStart(); });
+  await page.evaluate(k => { mpWijzig(() => { pvp.inst.modus = 'coop'; pvp.inst.kaart = k; }); mpStart(); }, process.argv.includes('--kaart') ? process.argv[process.argv.indexOf('--kaart') + 1] : 'dye');
   await page.waitForFunction(() => pvp && pvp.coop && running && !laadWacht, null, { timeout: 300000 });
   await page.evaluate(() => { window.T = { vast: null, gast: null, host: 0, bijGast: 0 };
     hurtPlayer = function(){ if (mpcWissel) T.bijGast++; else T.host++; }; pvp.coop.fase = 'wacht'; pvp.coop.klok = 1e9;

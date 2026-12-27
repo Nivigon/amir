@@ -66,6 +66,8 @@ Onder **Single Player** staat eerst **Rites of the Hunt**: daarachter de vier tu
 
 **Nieuw in Co-op op Ishmul: de ommuurde tuin.** In de Water Court staat nu tussen de castellum en de stadspoort een tuin achter een muur, met een dichte houten deur en een goot waar het water uit de tuin over de straat stroomt. De achterste muur van de tuin loopt van achter de fontein door tot tegen de stadspoort (ook die naar de arena), waar de wacht staat.
 
+**Nieuw: Kofara, the Broken Tower.** Een nieuwe map voor Co-op Survival, het fijnst met drie of vier spelers, maar ook alleen of met zijn tweeën te doen. Je begint in dezelfde straat als in Kofara, the Dye City, maar links van de stad loopt hij door: langs een begroeid rotshol, een hoge verlaten toren met een galerij (spring via de rieten kraam omhoog), een grote kale boom met een skelet aan een touw, tot een grot in de rotswand. Wilde dieren komen uit de grot, uit het hol en uit de kooien rechts, en rovers stappen ook uit de open gaten van de toren. Vijanden komen altijd uit de buurt van een speler: blijf je bij elkaar, dan blijft het gevecht compact, verspreid je je, dan komt het van alle kanten. The Dye Yard gaat na de winkelronde open zoals je gewend bent. De map heeft een eigen lijst high scores.
+
 **Nieuw: groot Kofara om doorheen te lopen (Stad 26).** Een proef met een extra stuk links van de stad, zonder vijanden. Loop naar links langs een begroeid rotshol op straat, een hoge verlaten toren met een takel en een galerij (spring via de kraam op het rieten dak en dan naar boven) en een grote kale boom met een skelet dat in de wind zwaait, tot aan een rotswand met een grot. Af en toe zit er een witte vogel op een tak, op de takel of op het hol. Met de knop **Map** linksboven maak je de map klein of groot: klein liggen er rotsen op de plek waar Kofara nu ophoudt. De knop **Light** wisselt dag, avond en nacht. Je vindt hem onder City tests.
 
 **Nieuw: de goot van Kofara.** Van de brug in de hof springen kan voortaan op een vaste plek: de stenen goot links van de verftoren. Een pijltje wijst hem aan als je in de buurt bent; druk daar twee keer op omlaag. Ernaast staat de vaas van de ververs, waar een dun straaltje verfwater uit loopt. De **Impundulu Seed** van Torch heeft een eigen beeld: een zaad waarin een vogel slaapt.
@@ -643,7 +645,8 @@ In **Co-op Survival** staan jullie samen in hetzelfde stadje (met drie spelers s
 
 Moet je als gast even weg, kies dan in de pauze **Leave the game**: je team speelt door, en met **Rejoin Co-op** in het hoofdmenu ben je binnen een kwartier weer terug met al je spullen.
 
-Onder **Map** kiest de host waar jullie Co-op Survival spelen: **Kofara, the Dye City**, het stadje hierboven, of **Ishmul,
+Onder **Map** kiest de host waar jullie Co-op Survival spelen: **Kofara, the Dye City**, het stadje hierboven,
+**Kofara, the Broken Tower**, hetzelfde stadje met een lang stuk erbij links (het best met drie of vier), of **Ishmul,
 the outskirts**, de voorstad aan een brede rivier, van wit zand onder een blauwe lucht. In Ishmul loopt er een lange houten brug over het water, de enige weg van de
 ene oever naar de andere. Rechts, waar de stad begint, ligt een plein op lage opstapjes met een fontein; van die kant komen
 ook rovers de straat op, die de opstapjes af lopen naar de brug. Aan de rivier staat een huis met een galerij: daar kom je via

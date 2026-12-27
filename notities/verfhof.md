@@ -66,6 +66,9 @@ straat, en leek het of ze alleen beneden binnenkwamen (26-12-2026). Test: `node 
 
 ## Groot Kofara (Stad 26, proef)
 
+De speelbare versie is de Co-op-map The Broken Tower (`MP_TOREN_LEVEL`, zie "Kofara, the Broken Tower" in `notities/multiplayer.md`). Die
+neemt de gevel, galerij, kraam en props links over uit `STAD_26`: wat je hier verplaatst, verschuift daar mee.
+
 `STAD_26` is Stad 24 met links een deel erbij, zonder vijanden (Tom, 27-12-2026). Het idee: klein Kofara blijft zoals het is, en met het
 extra deel wordt het een grote map met dezelfde start. Later kan een potje klein beginnen en links opengaan, zoals de hof bij de winkel.
 In Co-op zit er nog niets van.
