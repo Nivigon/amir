@@ -44,7 +44,7 @@ uitleg (leeg betekent: de wegwijzer hiernaast is alles wat er is).
 | beeld: de grote of de kleine spriteset | `KLEIN_FAM`, `zetBron` | notities/wegwijzers.md |
 | hppotion | de drinkkalebas |  |
 | renstoot: sprinten en dan stoten | `RENSTOOT`, `glijStart`, `glijUpdate` | notities/speer.md |
-| de ren van Amir: met de speer de klem-ren van Mkuki (`REN_KLEM`; niet in de sandbox en de testlevels van voor 27-12-2026), zonder speer de nieuwe ren, en de oude zit er nog in (`nieuweRen: false`) | `REN_KLEM`, `renKlemMag`, `REN_KLEM_OUD`, `REN_NIEUW`, `renNieuwZet`, `renSprintZet` | notities/ren.md |
+| de ren van Amir: met de speer de klem-ren van Mkuki (`REN_KLEM`; niet in de sandbox en de testlevels van voor 27-12-2026), zonder speer dezelfde houding met pompende armen (`renKlemNs`); daar en onder de stokken de nieuwe ren, en de oude zit er nog in (`nieuweRen: false`) | `REN_KLEM`, `renKlemMag`, `REN_KLEM_OUD`, `REN_NIEUW`, `renNieuwZet`, `renSprintZet` | notities/ren.md |
 | auto-run: Num Lock of N (ook Clear op een Mac) laat Amir de kant op lopen waar hij kijkt (een ingedrukte pijl), Shift+Num Lock sprintend (`autoSprint`, keys.Shift blijft vast), nog eens Num Lock, zelf links of rechts, een treffer of de dood stopt het; met de tas open rent hij door (`invLoop`, `tools/tas_autorun_test.js`) | `autoRen`, `autoRenDruk`, `autoRenStap`, `autoRenUit`, `invLoop`, `invLoopStap` | notities/gif.md |
 | de rol: V of de rolknop, induiken en doorrollen, even onkwetsbaar en een korte afkoeling | `ROL`, `rolStart`, `rolUpdate` | notities/rol.md |
 | de rol-worp: F tijdens de rol, hij gooit uit de landing; Test 60 met oefendoelen en afstellen | `ROL_WORP`, `rolWorpDruk`, `rolWorpLos`, `rolDoelen` | notities/rol.md |

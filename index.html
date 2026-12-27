@@ -36312,21 +36312,24 @@ const REN_NIEUW = {
 // ---- de klem-ren (REN_KLEM): Mkuki rent met de speer in zijn vuist, onder zijn arm geklemd, de punt laag voor hem ----
 // Van Tom (27-12-2026), uit Grok. Zestien frames (twee passen) op hetzelfde canvas als de andere ren, met lijf, vuist en speer
 // los (MK_LOS): de speer staat in een eigen stand per soort (bron/<soort>_ren.png), de punt iets van ons af en het stokeinde
-// naar ons toe. De lus duurt even lang als die van twaalf frames, dus de duur per frame is 12/16. Zonder speer rent hij zoals
-// altijd (REN_NIEUW.ns). Waar wel en niet: renKlemMag. Zie notities/ren.md.
+// naar ons toe. De lus duurt even lang als die van twaalf frames, dus de duur per frame is 12/16. Zonder speer (ns) dezelfde
+// houding met pompende armen, twaalf frames uit een eigen clip. Waar wel en niet: renKlemMag. Zie notities/ren.md.
 const REN_KLEM = {
   sp: nums(16).map(i => { const n = 'beweging/run/klem/klem_' + String(i).padStart(2, '0') + '.png'; return uniq([AMIR + n, AMIR_GROOT + n]); }),
-  stof: [1, 9],                                    // de frames waarin een voet neerkomt
-  duur: 12 / 16,
+  ns: nums(12).map(i => { const n = 'beweging/run/klem/leeg_' + String(i).padStart(2, '0') + '.png'; return uniq([AMIR + n, AMIR_GROOT + n]); }),
+  stof: { sp: [1, 9], ns: [1, 7] },                // de frames waarin een voet neerkomt
+  duur: { sp: 12 / 16, ns: 1 },
   img: null
 };
-function renKlemLaad(){ if (!REN_KLEM.img) REN_KLEM.img = REN_KLEM.sp.map(loadAny); }
+function renKlemLaad(){ if (!REN_KLEM.img) REN_KLEM.img = { sp: REN_KLEM.sp.map(loadAny), ns: REN_KLEM.ns.map(loadAny) }; }
 // niet in de sandbox, niet in de testlevels van voor 27-12-2026 (REN_KLEM_OUD) en niet in een ander tenue (SKIN: Tau heeft hem niet)
 function renKlemMag(lv){
   if (sandbox || !lv || lv.nieuweRen === false || lv.skin) return false;
   return !((!pvp || pvp.rei) && REN_KLEM_OUD.has(lv.name));
 }
 let renKlemAan = false;                            // rent Mkuki in dit level met de klem-ren
+// zonder speer alleen Mkuki: met de stokken en de fakkel blijft de looplus die van REN_NIEUW (hun ren loopt op dat ritme)
+function renKlemNs(){ return renKlemAan && !stokAan() && !vuurAan(); }
 let renNieuwAan = false, sbRenNieuw = true;   // de nieuwe ren is de standaard; de oude blijft er voor nieuweRen: false en de sandboxknop
 function renNieuwLaad(){ if (!REN_NIEUW.img) REN_NIEUW.img = { ns: REN_NIEUW.ns.map(loadAny), sp: REN_NIEUW.sp.map(loadAny) }; }
 function renNieuwLaadLevel(lv){ if (!lv || lv.nieuweRen !== false) renNieuwLaad(); if (renKlemMag(lv)) renKlemLaad(); }
@@ -36341,10 +36344,11 @@ function renNieuwZet(aan){
 }
 function renSprintZet(aan){
   aan = !!aan && renNieuwAan && !!REN_NIEUW.img;
+  if (aan) sets.ns.run = renKlemNs() ? REN_KLEM.img.ns : REN_NIEUW.img.ns;   // elke keer: het wapen kan in het level wisselen
   if (aan === renSprintNu) return;
   renSprintNu = aan;
-  sets.ns.run = aan ? REN_NIEUW.img.ns : REN_NIEUW.oud.ns;
-  sets.sp.run = aan ? (renKlemAan ? REN_KLEM.img : REN_NIEUW.img.sp) : REN_NIEUW.oud.sp;
+  if (!aan) sets.ns.run = REN_NIEUW.oud.ns;
+  sets.sp.run = aan ? (renKlemAan ? REN_KLEM.img.sp : REN_NIEUW.img.sp) : REN_NIEUW.oud.sp;
   frame %= Math.min(sets.ns.run.length, sets.sp.run.length);   // de oude lus heeft 8 frames, de nieuwe 12, de klem-ren 16
 }
 // frames per seconde bij lopen; de sprint (x 1,5) en het water doet de looplus er zelf nog overheen
@@ -70845,7 +70849,7 @@ function warmBouw(){
   // stoot, worp, zwaai of buk zijn schaduw midden in het spel, met tien keer een blur per frame. Een frame
   // dat nog onderweg is wacht (false); een frame dat ontbreekt slaan we over.
   const sKleur = winterOn() ? AMIR_SCHADUW.kleurWinter : AMIR_SCHADUW.kleur, O = AMIR_SCHADUW.omgeving;
-  const amFrames = [].concat(sets.ns.idle, sets.ns.run, sets.sp.idle, sets.sp.run, renKlemAan ? REN_KLEM.img : [], sets.sp.idleAnim || [],
+  const amFrames = [].concat(sets.ns.idle, sets.ns.run, sets.sp.idle, sets.sp.run, renKlemAan ? REN_KLEM.img.sp.concat(REN_KLEM.img.ns) : [], sets.sp.idleAnim || [],
                              atkImgs, thrImgs, sweepImgs, jumpImg, jumpSpearImg,
                              duckNs.in, duckNs.hold, duckSp.in, duckSp.hold, crawlImgs, crawlNsImgs);
   // met de stokken (het keuzescherm, de stoklevels) ook alle stokframes: die zaten er niet in, dus de eerste slag,
@@ -70932,7 +70936,7 @@ function warmBouw(){
   const spawns = level.spawns || [], heeft = k => spawns.some(sp => (sp.kind || sp.k) === k);
   // Amir zelf: zijn sta- en loopframes, de bukhouding, de lage zwaai, de sprong, de stoot, de worp, het sluipen en
   // de rollende speer. In elk level, want die animaties spelen overal.
-  warmDing([sets.ns.idle, sets.ns.run, sets.sp.idle, sets.sp.run, renKlemAan ? REN_KLEM.img : [], sets.sp.idleAnim,
+  warmDing([sets.ns.idle, sets.ns.run, sets.sp.idle, sets.sp.run, renKlemAan ? REN_KLEM.img.sp.concat(REN_KLEM.img.ns) : [], sets.sp.idleAnim,
             atkImgs, thrImgs, sweepImgs, jumpImg, jumpSpearImg,
             duckNs.in, duckNs.hold, duckSp.in, duckSp.hold,
             crawlImgs, crawlNsImgs, draaiImgs.gewoon, javImg, spearImg]);
@@ -92923,9 +92927,9 @@ function loop(now){
       crawlFrame = 0; crawlAcc = 0;
       frameAcc += dt * renFpsBasis() * (wetNow > 0.3 || schildOp() ? 1 : sprint) * (1 - 0.3 * wetNow) * (houding.aan ? houdingWaarde('tempo') : 1) * Math.sqrt(schildTempo()) * vsLoopK();
       const achteruit = houding.aan && dir === -facing;   // in de houding achteruit: de looppas achterstevoren
-      const klem = renKlemAan && renSprintNu && set === sets.sp;   // de klem-ren van Mkuki (REN_KLEM)
-      const stofF = klem ? REN_KLEM.stof : (renSprintNu ? REN_NIEUW.stof : LOOPSTOF.frames)[set === sets.sp ? 'sp' : 'ns'];
-      const drempel = () => klem ? REN_KLEM.duur : renSprintNu && REN_NIEUW.duur.length === set.run.length ? REN_NIEUW.duur[frame] : 1;   // de nieuwe ren: eigen duur per frame
+      const spNs = set === sets.sp ? 'sp' : 'ns', klem = renSprintNu && (spNs === 'sp' ? renKlemAan : renKlemNs());   // de klem-ren van Mkuki (REN_KLEM)
+      const stofF = (klem ? REN_KLEM.stof : renSprintNu ? REN_NIEUW.stof : LOOPSTOF.frames)[spNs];
+      const drempel = () => klem ? REN_KLEM.duur[spNs] : renSprintNu && REN_NIEUW.duur.length === set.run.length ? REN_NIEUW.duur[frame] : 1;   // de nieuwe ren: eigen duur per frame
       while (frameAcc >= drempel()){
         frameAcc -= drempel();
         frame = (frame + (achteruit ? set.run.length - 1 : 1)) % set.run.length;
