@@ -1,11 +1,12 @@
-# Notities van de designer (`NOTE`)
+# Notities van de designer en de testers (`NOTE`)
 
-Alleen voor de designer (rol Designer, `body.designer`). Rechtsboven in beeld staat een klein potloodknopje (`#notknop`),
+Voor de designer en elke tester die zijn naam invulde (`noteMag`, `body.metnotitie`, de klasse `noteMetRol`; sinds 27-12-2026). Bij een tester staat zijn naam
+voor de tekst in de Sheet, zoals `[gijs] de speer is weg` (`noteVan`); daar hoeft het Apps Script niet voor bijgewerkt. De teller Open notes blijft alleen voor de designer. Rechtsboven in beeld staat een klein potloodknopje (`#notknop`),
 in het menu en midden in een level. Klein eronder staat de sneltoets: **T** (`NOTE.toets`, `#nottoets`). Die opent het vak met de
 cursor erin; de T zelf komt niet in de tekst. Typ wat je zag en druk **Enter**: verstuurd, het vak is dicht en je speelt verder (de T
 is dan even een groen vinkje). Shift+Enter is een nieuwe regel, Esc sluit zonder versturen (wat je typte blijft staan), Enter in een leeg vak sluit ook.
 **Bug** of **Improvement** kies je met de muis; hij onthoudt de laatste keuze. T was de enige vrije letter naast WASD en F; in de Level Maker
-blijft T testen, in een tekstvak is het een letter. Openen laat alle toetsen los (ook een vastgehouden F), zodat er niets blijft hangen. Het level, de modus, de plek (`world`) en de schermmaat gaan vanzelf mee. Typen gaat niet
+blijft T testen, in een tekstvak is het een letter. Openen laat alle toetsen los (ook een vastgehouden F), zodat er niets blijft hangen; alleen de auto-run (N, Shift+N) rent door terwijl je typt, tot een treffer. Het level, de modus, de plek (`world`) en de schermmaat gaan vanzelf mee. Typen gaat niet
 naar het spel, en het spel loopt gewoon door.
 
 ## Een schermafdruk erbij
@@ -24,7 +25,7 @@ De notitie gaat als regel `{soort: 'notitie'}` naar dezelfde Apps Script als de 
 tabblad **Notities** van de Sheet "Amir testers log" zet met status `open`. Zonder verbinding wacht hij in localStorage
 (`NOTE.rijKey`) en gaat hij mee bij de volgende keer.
 
-In het hoofdmenu staat onder Updates en Settings **Open notes: N** (`#btnnotopen`): wat de Sheet open heeft plus wat hier
+In het hoofdmenu staat voor de designer onder Updates en Settings **Open notes: N** (`#btnnotopen`): wat de Sheet open heeft plus wat hier
 nog niet verstuurd is. Klik erop en de Sheet opent. Een notitie is dicht zodra je in de kolom `status` een van deze woorden
 zet: `done`, `klaar`, `fixed`, `opgelost`, `af`, `x`, `wontfix`. Al het andere (ook `bezig`) telt als open.
 
