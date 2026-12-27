@@ -59,6 +59,11 @@
     display:none;padding:4px 12px;border-radius:12px;font-size:12px;line-height:1.2;white-space:nowrap;cursor:pointer;
     color:#1a1018;background:#e8b04a;box-shadow:0 2px 8px rgba(0,0,0,.45)}
   #nieuweversie.on{display:block}
+  /* de grafische kant van de browser is herstart en het gebakken beeld is weg (chipWeg): een knopje om te herladen */
+  #beeldweg{position:absolute;z-index:61;left:50%;top:calc(30px + env(safe-area-inset-top,0px));transform:translateX(-50%);
+    display:none;padding:7px 16px;border-radius:12px;font-size:14px;line-height:1.3;text-align:center;cursor:pointer;
+    color:#fff;background:#a83a22;box-shadow:0 2px 10px rgba(0,0,0,.55)}
+  #beeldweg.on{display:block}
   #turn{position:absolute;inset:0;z-index:9;display:none;flex-direction:column;align-items:center;
     justify-content:center;gap:16px;background:var(--earth);text-align:center;padding:24px}
   #turn.on{display:flex}
@@ -2119,6 +2124,7 @@
   <button id="pausebtn" type="button" aria-label="Menu" title="Menu (Esc)"><i></i><i></i><i></i></button>
   <div id="versie"></div>
   <div id="nieuweversie" title="A newer version is live. Reloading only downloads what changed.">New version available, click to update</div>
+  <div id="beeldweg"></div>
   <div id="start">
     <!-- Multiplayer: naast de lobby je eigen Amir, met de kleur van zijn broek (mpBroek) -->
     <div id="mplinks">
@@ -4412,6 +4418,9 @@ const TAAL_NL = {
   'Please type your name': 'Typ je naam', 'Wrong password': 'Verkeerd wachtwoord',
   'Back to the welcome screen: play as tester or designer': 'Terug naar het welkomstscherm: speel als tester of ontwerper',
   'New version available, click to update': 'Nieuwe versie, klik om bij te werken',
+  'The browser lost part of the picture. Click to reload, then choose Rejoin Co-op.': 'De browser is een deel van het beeld kwijt. Klik om te herladen en kies dan Rejoin Co-op.',
+  'The browser lost part of the picture. Click to reload. You are the host: this ends the game for everyone.': 'De browser is een deel van het beeld kwijt. Klik om te herladen. Jij bent de host: dit stopt het potje voor iedereen.',
+  'The browser lost part of the picture. Click to reload (this game starts over).': 'De browser is een deel van het beeld kwijt. Klik om te herladen (dit potje begint opnieuw).',
   'A newer version is live. Reloading only downloads what changed.': 'Er staat een nieuwere versie klaar. Herladen haalt alleen op wat er veranderde.',
   // fullscreen
   'Exit fullscreen': 'Volledig scherm uit', 'Exit fullscreen (F10)': 'Volledig scherm uit (F10)', 'Play in fullscreen?': 'Op volledig scherm spelen?',
@@ -4594,7 +4603,7 @@ function taalZin(s){
   return t == null ? s : s.match(/^\s*/)[0] + t + s.match(/\s*$/)[0];   // de spaties eromheen blijven
 }
 // waar vertaald wordt, en wat daarbinnen nooit: namen van spelers, levels en items (die blijven zoals ze zijn)
-const TAAL_WORTELS = ['start', 'nieuweversie', 'pause', 'win', 'laad', 'dead', 'updates', 'duokeuze', 'speeropt', 'winkelui', 'invui', 'hint', 'turn', 'task'];
+const TAAL_WORTELS = ['start', 'nieuweversie', 'beeldweg', 'pause', 'win', 'laad', 'dead', 'updates', 'duokeuze', 'speeropt', 'winkelui', 'invui', 'hint', 'turn', 'task'];
 const TAAL_NIET = '#wijkui,.ppniet,#task .txt,#wkdraag,.taalkeus,.taalwaarschuwing,.cards,.mpkaart:not(.leeg)>b,.mptitel,#mptitelik,#mpraid,#mphs,#pptesters,#rolwie,#winname,#laadnaam,#laadraid,#updlijst,#updstand,#offnote,#kmnaam,#wkknaam,#wkinfonaam,'
   + '#wkuitleg,#wkvertrek,#invtasnaam,#invkaart b,.wkk-ups button span,.lrolkop b,.lrolwie em,script,style,textarea';
 const TAAL_ATTR = ['title', 'placeholder', 'aria-label'];
@@ -5176,7 +5185,12 @@ const CB_AAN = cbKeuze() ?? cbCros();          // wat er nu geladen is
 // tools/gpu_crash_test.js. Daarom krijgt met het profiel aan, of bij 4 GB of minder, elk los 2D-doek
 // willReadFrequently: Chrome houdt het dan in het werkgeheugen, en dat raakt een herstart van de chip niet. Het
 // speelveld zelf en de doeken in de pagina (de knoppen, de winkel) blijven op de chip (isConnected).
-const DOEK_CPU = CB_AAN || !!(navigator.deviceMemory && navigator.deviceMemory <= 4);
+// Ook een sterk toestel kan het overkomen (een MacBook in The Raid, 27-12-2026): alleen de losse plaatjes stonden er nog.
+// Een toestel waar het een keer gebeurde onthoudt dat CHIP.dagen lang en krijgt de doeken na het herladen ook in het
+// werkgeheugen, zodat de volgende herstart niets meer wist. De melding met de knop: chipWeg.
+const CHIP = { sleutel: 'amir.chipherstart', dagen: 30 };
+function chipEerder(){ try { return Date.now() - (+localStorage.getItem(CHIP.sleutel) || 0) < CHIP.dagen * 864e5; } catch (e) { return false; } }
+const DOEK_CPU = CB_AAN || !!(navigator.deviceMemory && navigator.deviceMemory <= 4) || chipEerder();
 (function(){
   if (!DOEK_CPU || typeof HTMLCanvasElement === 'undefined') return;
   const gc = HTMLCanvasElement.prototype.getContext;
@@ -36597,7 +36611,20 @@ addEventListener('resize', resize);
 // geeft Chrome het terug, dan staat de schaal weer op 1 en is de save-stapel leeg. Zonder herstel tekende het spel daarna
 // alles op 1/DPR vanuit de linkerbovenhoek, met rechts en onder resten van een oud beeld (de winkel die uitgezoomd leek).
 cv.addEventListener('contextlost', () => console.warn('tekenvlak kwijt (geheugen vol?), wacht op herstel'));
-cv.addEventListener('contextrestored', () => { ctxDiepte = 0; tekenHerstel(); resize(); console.warn('tekenvlak hersteld'); });
+cv.addEventListener('contextrestored', () => { ctxDiepte = 0; tekenHerstel(); resize(); console.warn('tekenvlak hersteld'); chipWeg(); });
+// Het speelveld is terug, maar wat het spel een keer gebakken heeft niet (zie DOEK_CPU): onthouden voor na het herladen, in de
+// tester-log zetten, en een knopje tonen. Niet vanzelf herladen: de host kan niet terug in zijn potje, een gast wel (MP_TERUG).
+function chipWeg(){
+  beeldWachtMeld('chip', 'grafische kant herstart' + (DOEK_CPU ? ', doeken bewaard' : ', gebakken beeld weg'));
+  if (DOEK_CPU) return;
+  try { localStorage.setItem(CHIP.sleutel, String(Date.now())); } catch (e) {}
+  const el = document.getElementById('beeldweg'), samen = !!(pvp && pvp.coop && pvp.spelers.length > 1);
+  el.textContent = samen && !pvp.host ? 'The browser lost part of the picture. Click to reload, then choose Rejoin Co-op.'
+    : samen ? 'The browser lost part of the picture. Click to reload. You are the host: this ends the game for everyone.'
+    : 'The browser lost part of the picture. Click to reload (this game starts over).';
+  el.classList.add('on');
+}
+document.getElementById('beeldweg').onclick = () => location.reload();
 // Verandert het speelvlak van maat zonder dat het venster verandert (de balk van de
 // sandbox verschijnt of verdwijnt), dan hoort het canvas meteen mee te
 // gaan. De ResizeObserver ziet dat direct; zonder observer valt het spel terug op de

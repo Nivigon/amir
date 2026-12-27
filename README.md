@@ -8,6 +8,8 @@ Linksboven staat in heel kleine letters van wanneer de versie is die je speelt. 
 laatste vijf updates, rechtstreeks van GitHub, met bij elke of hij al in jouw versie zit. Zonder internet zie je alleen de datum.
 Staat er een nieuwere versie live, dan verschijnt bovenin **New version available, click to update**. Een klik (of een gewone F5) haalt de nieuwe versie op, en alleen de plaatjes en geluiden die veranderd zijn komen opnieuw binnen. Gebruik daarvoor geen Ctrl+Shift+R: een harde herlaad slaat de opgeslagen bestanden over en haalt alles opnieuw van internet. Het knopje verschijnt al een paar seconden na het openen als je toch een oudere versie kreeg. Zie je vlak na een update nog de oude datum linksboven, wacht dan even: het duurt zo'n tien minuten voor een update echt online staat, en dan helpt ook Ctrl+Shift+R niet eerder.
 
+Verdwijnt opeens een groot deel van het beeld (de grafische kant van de browser is herstart), dan verschijnt bovenin een rode knop om te herladen. Speel je mee in Co-op, kies daarna **Rejoin Co-op**; ben je de host, dan stopt het potje voor iedereen.
+
 ## Episodes
 
 Je outfit staat meteen goed: het spel begint pas als alle kleuren van jou en je team geladen zijn. Komt er iets niet binnen, dan staat er op het laadscherm een knop **Try again**.

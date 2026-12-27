@@ -94,6 +94,21 @@ pagina staat `willReadFrequently: true` (een omhulsel om `getContext`, vlak na `
 werkgeheugen, en dat raakt een herstart van de chip niet. Het spaart bovendien geheugen op de chip, dus de herstart komt
 minder vaak. Het speelveld en de doeken in de pagina (knoppen, winkel) blijven op de chip.
 
+**Ook op een sterk toestel (27-12-2026, `CHIP`, `chipWeg`).** Een tester op een MacBook (8 GB of meer, geen profiel) kreeg in The
+Raid, ronde 21, hetzelfde beeld: levensbalken, vlammen en losse platen, verder kale lucht. De log had vlak ervoor vijf vastlopers
+van 0,5 tot 1 s en een lage fps, na herladen weer 50. `gpu_crash_test.js MP_RAID_LEVEL --uit` geeft hetzelfde beeld. Nu:
+
+- `contextrestored` op het speelveld roept `chipWeg`. Staan de doeken niet in het werkgeheugen, dan komt `#beeldweg`: een rode knop
+  om te herladen, met een eigen tekst voor een gast (daarna Rejoin Co-op), de host (het stopt voor iedereen) en alleen.
+  Niet vanzelf, want de host kan niet terug in zijn potje.
+- Het toestel onthoudt het `CHIP.dagen` (30) dagen in `localStorage` (`amir.chipherstart`) en heeft dan `DOEK_CPU` aan (`chipEerder`):
+  een volgende herstart wist niets meer.
+- De tester-log krijgt het in `beeld`: `grafische kant herstart`, met `gebakken beeld weg` of `doeken bewaard`.
+- Niet meteen voor iedereen aan: wat doeken in het werkgeheugen een snelle videochip met een groot scherm kosten is niet gemeten.
+- Waarom het geheugen van de chip volliep is niet uitgezocht. De tester speelde al zo'n anderhalf uur, op drie kaarten.
+
+Test: `xvfb-run -a node tools/gpu_crash_test.js MP_RAID_LEVEL --uit --herlaad`.
+
 ## Uitgezoomd tot F5 (`BEELDWACHT`)
 
 Aanleiding (20-12-2026): op de Chromebook stond het beeld soms ineens heel ver uitgezoomd, het laatst in Ishmul, en na
