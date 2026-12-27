@@ -6,7 +6,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
 | 27-12-2026 | Golden Opportunity is de speer van N'ondo en gaat van hem droppen. Nog te bouwen, als N'ondo als vijand in Co-op zit | Tom: "ja de speer kan droppen van N'ondo" | notities/nando.md, notities/speer.md |
-| 27-12-2026 | De cooldown van Golden Opportunity gaat van 14 naar 20 s, overal; de rest blijft (het getal is van Claude; vervangt de 14 s hieronder) | Tom: hij is iets te sterk en heeft een langere cooldown nodig | notities/speer.md |
+| 27-12-2026 | De cooldown van Golden Opportunity gaat van 14 naar 30 s, overal; de rest blijft (vervangt de 14 s hieronder) | Tom: hij is te sterk, ook met 20 s nog | notities/speer.md |
 | 27-12-2026 | Golden Opportunity zit in Co-op, ook in Survival, en daar staat het beeld nooit stil: geen stop op een treffer, en na de worp kun je meteen doorlopen | Tom: "ik wil hem juist ook in co-op hebben", en het stilstaan moet daar niet in zitten | notities/speer.md |
 | 27-12-2026 | Tot zijn elite er is koop je Golden Opportunity in de winkel van Co-op, 100 goud, een per speler (keuze van Claude) | Dan kan Tom hem nu al samen spelen; daarna hoort hij een drop te zijn, zoals Kovu | notities/speer.md |
 | 27-12-2026 | N'ondo: Test 1, een leeg level waarin je N'ondo zelf bestuurt met WASD, met geluid. Zijn stem en zes geluiden zijn gekozen; de aankondiging is "Two blades. One grave." De verdeling van de toetsen is van Claude | Tom wil zijn animaties eerst zelf voelen, zonder tegenstander | notities/nando.md |
