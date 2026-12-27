@@ -44,8 +44,8 @@ Opgenomen, maar nog **niet in het spel**: er is geen rij `stok` in `VECHTGIDS`, 
 | `hyena` | Low strike on a hyena | ↓ + F | in een klap dood |
 | `wide_quake` | Wide quake | in de lucht ↓ + F | onder elkaar: twee van de vijf geraakt, of alle vijf |
 | `shockwave` | Shockwave | in de lucht ↓ + F | onder elkaar: dezelfde klap, veel verder terug |
-| `lion_claw` | Lion Claw sticks | F, F, C, F | naast elkaar: na een ronde nog 1 leven, of dood |
-| `gold_king` | Gold King sticks | C, dan F | naast elkaar: een stuk van het schild, of het hele schild |
+| `lion_claw` | Lion Claw sticks | F, F, C, F | onder elkaar: na een ronde nog 1 leven, of dood |
+| `gold_king` | Gold King sticks | C, dan F | onder elkaar: een stuk van het schild, of het hele schild |
 
 Bewust weggelaten: heavier en Hardwood sticks (alleen aan de levensbalk te zien), Ardhi's Grip (een kleine kans), Silver Pride en Kovu
 (geen aanval), de stokexecutie (zit niet in Co-op), en een bandiet van een galerij slaan (vraagt een andere plek).
