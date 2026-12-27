@@ -16,6 +16,9 @@ exacte gevoel. Stel de waarden in VIJ en SPELER bij als het spel iets anders laa
     python3 tools/karavaan_puzzel_sim.py            alle puzzels, tabel
     python3 tools/karavaan_puzzel_sim.py --n 600     meer potjes per meting
     python3 tools/karavaan_puzzel_sim.py --md uit.md schrijf de tabel als markdown
+    PYTHONHASHSEED=0 python3 tools/karavaan_puzzel_sim.py --vier --n 600
+                                                     de set voor vier spelers (HEIST.vier), met vier man op de twee daken en
+                                                     met de kleine tweede kar (kar2) erbij
     PYTHONHASHSEED=0 python3 tools/karavaan_puzzel_sim.py --heist --n 600
                                                      de zeventig van The Heist uit het spel (HEIST.puzzels), op de plekken
                                                      waar het spel ze neerzet (de trekkers aan de dissel, kvPlekVan)
@@ -90,6 +93,12 @@ SPELER = dict(
 )
 
 GELADEN = {'speer+stok': ('speer', 'stok'), '2x stok': ('stok', 'stok'), '2x speer': ('speer', 'speer')}
+# Vier spelers (27-12-2026): dezelfde drie combinaties, dubbel zo groot. Het model van een speler is precies dat van twee;
+# erbij komt alleen wat met twee niet speelt: wie op hetzelfde dak ligt staat uit elkaar (potje), vier man verdelen de
+# vijanden een beetje (VERDEEL: zoveel px verder weg lijkt een vijand waar al een maat mee bezig is), en elke maat zonder
+# aanvallers kan een dode terughalen
+GELADEN4 = {'speer+stok': ('speer', 'stok', 'speer', 'stok'), '2x stok': ('stok',) * 4, '2x speer': ('speer',) * 4}
+VERDEEL = 200
 
 
 class Vijand:
@@ -102,6 +111,13 @@ def bouw(puzzel):
     uit = []
     for soort, plek in puzzel['leden']:
         uit.append(Vijand(soort, stop + plek * AMIR))
+    k2 = puzzel.get('kar2')
+    if k2:                                          # de zakken en kooitjes op de kleine tweede kar (de leden staan al bij `leden`)
+        for soort in k2.get('zakken', []):
+            z = Vijand(soort, stop + (k2['plek'] - 1.4) * AMIR); z.zak = True; uit.append(z)
+        for i, n in enumerate(k2.get('kooitjes', [])):
+            for j in range(n):
+                z = Vijand('scorp', stop + (k2['plek'] + 0.2 - 0.9 * i - 0.4 * j) * AMIR); z.zak = True; uit.append(z)
     for soort in puzzel.get('zakken', []):          # Sack o' Fangs: vlak achter de kar, na het alarm
         z = Vijand(soort, stop - 2.4 * AMIR); z.zak = True; uit.append(z)
     for i, n in enumerate(puzzel.get('kooitjes', [])):   # schorpioenen uit een kooitje op de kar, een beetje uit elkaar
@@ -116,7 +132,11 @@ def potje(puzzel, wapens, opening, rnd):
     for i, w in enumerate(wapens):
         dak = opening[i]
         a, b = DAK[dak]
-        sp.append(dict(w=w, x=(a + b) / 2, lv=SPELER['levens'], dood=False, doodT=0.0, inv=0.0,
+        x = (a + b) / 2
+        if len(wapens) > 2:                         # met vier: verdeeld over het dak, niet op elkaar
+            zelfde = [j for j in range(len(wapens)) if opening[j] == dak]
+            x = a + (b - a) * (zelfde.index(i) + 1) / (len(zelfde) + 1)
+        sp.append(dict(w=w, x=x, lv=SPELER['levens'], dood=False, doodT=0.0, inv=0.0,
                        doel=None, voortgang=0.0, worpen=SPELER['worpen'][w], dak=True,
                        vorm=math.exp(rnd.gauss(0, SPELER['vorm']))))
     # Opening. Omlaag gooien kan niet in Co-op (worpOmlaag zit alleen in Test 71), dus niemand raakt iets vanaf het dak.
@@ -224,6 +244,8 @@ def gevecht(vij, sp, rnd, rij=None, tussen=1.5, tegelijk=10, tijd_max=TIJD_MAX):
                     a = abs(v.x - p['x'])
                     if v.d['afst'] and v.d['ritme'] > 0:
                         a *= 0.55
+                    if len(sp) > 2 and any(q['doel'] is v and q is not p and not q['dood'] for q in sp):
+                        a += VERDEEL
                     return a + (0 if v.d['lv'] == 1 else 120)
                 p['doel'] = min(actief, key=kost)
                 p['voortgang'] = 0.0
@@ -253,19 +275,24 @@ def gevecht(vij, sp, rnd, rij=None, tussen=1.5, tegelijk=10, tijd_max=TIJD_MAX):
         for p in sp:
             if p['dood'] and t - p['doodT'] > SPELER['revive']:
                 maat = [q for q in sp if not q['dood']]
-                if maat and not aanvallers.get(id(maat[0])):
+                maat = [q for q in maat[:1 if len(sp) <= 2 else None] if not aanvallers.get(id(q))]
+                if maat:
                     p['dood'] = False; p['lv'] = 1; p['inv'] = 2.0; p['x'] = maat[0]['x'] + 70
     return False, t, 0
 
 
 OPENINGEN = [(0, 1), (1, 0), (0, 0), (1, 1)]
+# met vier: twee om twee (elk dak een paar, of de speren op het ene en de stokken op het andere dak), of allemaal samen
+OPENINGEN4 = [(0, 0, 1, 1), (0, 1, 0, 1), (1, 0, 1, 0), (0, 0, 0, 0), (1, 1, 1, 1)]
 
 
-def meet(puzzel, n, seed=1):
+def meet(puzzel, n, seed=1, team=2):
     uit = {}
-    for naam, wapens in GELADEN.items():
+    for naam, wapens in (GELADEN if team == 2 else GELADEN4).items():
         beste = None
-        for op in OPENINGEN:
+        for op in OPENINGEN if team == 2 else OPENINGEN4:
+            if team > 2 and len(set(wapens)) == 1 and op in OPENINGEN4[1:3]:
+                continue                            # allemaal hetzelfde wapen: dat is de eerste opening nog eens
             rnd = random.Random(hash((puzzel['id'], naam, op, seed)) & 0xffffffff)
             win = 0; lv = 0
             for _ in range(n):
@@ -342,14 +369,14 @@ OUD = dict(voor=3.5, achter=-2.63)
 TREK_ZONE = (-0.5, 3.3)
 
 
-def spel_plekken(leden):
-    tr = sorted([i for i, (s, p) in enumerate(leden) if s == 'hyena' and TREK_ZONE[0] <= p <= TREK_ZONE[1]],
+def spel_plekken(leden, kar=None):
+    tr = sorted([i for i, (s, p, *_) in enumerate(leden) if s == 'hyena' and TREK_ZONE[0] <= p <= TREK_ZONE[1]],
                 key=lambda i: leden[i][1])
-    C = KAR['klein' if len(tr) <= 2 else 'groot']
+    C = KAR[kar or ('klein' if len(tr) <= 2 else 'groot')]
     paar = C['trek'][2] - C['trek'][0] if len(C['trek']) >= 4 else 1.36
     erbij = max(0, math.ceil((len(tr) - len(C['trek'])) / 2))
     uit = []
-    for i, (s, p) in enumerate(leden):
+    for i, (s, p, *_) in enumerate(leden):
         if i in tr:
             t = tr.index(i)
             if t < len(C['trek']):
@@ -363,6 +390,42 @@ def spel_plekken(leden):
         else:
             q = p
         uit.append((s, q))
+    return uit
+
+
+def spel_leden(pz):
+    """de leden van een konvooi van HEIST.vier op hun echte plek, ook die van de tweede kar: daar staat de plek ten
+    opzichte van het midden van die kleine kar (zonder de oude verschuiving), de trekkers aan zijn dissel (kvPlekVan)"""
+    k2 = pz.get('kar2')
+    if not k2:
+        return spel_plekken(pz['leden'])
+    uit = spel_plekken(pz['leden'], 'groot')
+    tr = sorted([i for i, (s, p, *_) in enumerate(k2['leden']) if s == 'hyena' and TREK_ZONE[0] <= p <= TREK_ZONE[1]],
+                key=lambda i: k2['leden'][i][1])
+    for i, (s, p, *_) in enumerate(k2['leden']):
+        uit.append((s, round(k2['plek'] + (KAR['klein']['trek'][tr.index(i)] if i in tr else p), 2)))
+    return uit
+
+
+def heist_vier(pad=None):
+    """HEIST.vier uit het spel: een konvooi per regel, geschreven door tools/heist_vier.py"""
+    import json, os, re
+    pad = pad or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'index.html')
+    html = open(pad, encoding='utf-8').read()
+    blok = html[html.find('const HEIST = {'):]
+    blok = blok[blok.find('\n  vier: ['):]
+    blok = blok[:blok.find('\n  ],')]
+    uit = []
+    for l in blok.split('\n'):
+        if not l.strip().startswith('{ id:'):
+            continue
+        l = re.sub(r"'", '"', re.sub(r"([{,] ?)(\w+): ", r'\1"\2": ', l.strip().rstrip(',')))
+        d = json.loads(l)
+        p = dict(id=d['id'], niveau=d['n'], naam=d['naam'], stop=d['stop'], leden=[tuple(x) for x in d['leden']],
+                 zakken=d['zakken'], kooitjes=d.get('kooitjes', []), kar2=d.get('kar2'), c=d.get('c'))
+        p['ruw'] = p['leden']
+        p['leden'] = spel_leden(p)
+        uit.append(p)
     return uit
 
 
@@ -391,16 +454,19 @@ def main():
     ap.add_argument('--alleen')
     ap.add_argument('--ijk', help='ritmeF,tijdF,blokF')
     ap.add_argument('--heist', action='store_true', help='de puzzels van The Heist uit het spel, op hun echte plekken')
+    ap.add_argument('--vier', action='store_true', help='de set voor vier spelers (HEIST.vier), met vier man')
     a = ap.parse_args()
     if a.heist:
         P[:] = heist_puzzels()
+    if a.vier:
+        P[:] = heist_vier()
     if a.ijk:
         SPELER['ritmeF'], SPELER['tijdF'], SPELER['blokF'] = map(float, a.ijk.split(','))
     rijen = []
     for pz in P:
         if a.alleen and pz['id'] not in a.alleen.split(','):
             continue
-        m = meet(pz, a.n)
+        m = meet(pz, a.n, team=4 if a.vier else 2)
         rijen.append((pz, m))
         cel = '  '.join(f"{k:>10}: {int(m[k][0]*100):3d}% c{cijfer(m[k][0]):4}" for k in GELADEN)
         gem = sum(cijfer(m[k][0]) for k in GELADEN) / 3

@@ -669,7 +669,7 @@ middelpunt van een ster: hij heeft een verbinding per gast, een gast alleen een 
   27-12-2026 maar drie startplekken, zodat de vierde geen plek kreeg; de vierde is nu -3250. Een nieuwe map in `MPC_KAARTEN`
   heeft vier `starts` nodig. Niet gedaan: de balans van de gewone rondes (die groeien niet mee, zie het voorstel voor drie
   man) en een laadscherm met vier Amirs.
-- **Testen met vier vensters:** `node tools/mptest.js --vier --cb --kaart raid` (of `dye`, `ishmul`; `vierProef`): de vier
+- **Testen met vier vensters:** `node tools/mptest.js --vier --cb --kaart raid` (of `dye`, `ishmul`, `heist`; `vierProef`): de vier
   startplekken, iedereen ziet iedereen, in The Raid de spionnen en de prijzen, en verder spelen als de vierde weggaat. De
   andere proeven gaan tot drie vensters.
 - **Het relais per sid.** Een gast stuurt naar `/h/<sid>`, de host luistert op `/h/+` en stuurt naar `/g/<sid>`: elke gast

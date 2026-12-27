@@ -167,7 +167,7 @@ niet (`niet: ['heist']` in `MP_BLOKKEN`), Shop wel. Op verzoek (13-12-2026) heef
   met `{t:'hkE'}`). Is alles dood en de kist nog dicht, dan wacht de ronde er `HEIST.kist.wacht` (15 s) op; daarna blijft
   hij open tot de volgende kar. Alleen overdag (`versies: ['dag']`), geen arena.
 
-- **De puzzels**: `HEIST.puzzels`, de dertig uit de simulatie plus per niveau vier extra (`d` tot `g`, 13-12-2026, ook uit de pool van de simulatie, opnieuw gemeten met 300 potjes en binnen de cijferband van hun niveau; het cijfer staat erachter), zeventig samen, zodat elke ronde vaak anders is. Op 13-12-2026 kwamen er 33 bij (`h` en verder) met de kooiman, Reinier (vanaf niveau 6) en kooitjes met schorpioenen, gemaakt en gemeten met `tools/heist_nieuw.py` (600 potjes, elk binnen de band van zijn niveau): 103 samen, tien of elf per niveau. De kooiman is gemeten zoals Tom hem nerft (een treffer, alleen na zijn slag, niet door hem heen). Reinier zit er twee keer in op niveau 6 tot 8 en een keer op 9 en 10: de generator vond daar geen tweede binnen de band. Elk konvooi heeft een mens en minstens twee hyena's: die trekken de kar (op verzoek, 13-12-2026). Wie er minder had kreeg hyena's bij de dissel (plek 1,0 en 1,6); dat maakte hem zwaarder, dus alles is opnieuw gemeten (300 potjes) en per cijfer opnieuw over de niveaus verdeeld. Niveau 1 en 3 zijn aangevuld met nieuw samengestelde konvooien en de andere tekorten uit de pool; waar een niveau te vol werd vielen de konvooien die het verst van het midden van de band lagen af. Op 13-12-2026 (na de trekkers naast de kar) zijn alle zeventig opnieuw gemeten op de plekken waar het spel ze echt neerzet (`karavaan_puzzel_sim.py --heist`, 600 potjes) en op hun cijfer opnieuw verdeeld, zeven per niveau; de ids volgen het nieuwe niveau. De eerdere metingen gingen uit van de plekken in de lijst, zonder de korte kar en de dissel. Op 17-12-2026 bleek dat die controle de hyena's telde en niet hun plek: acht konvooien hadden minder dan twee hyena's in `KV.trekZone` (een hyena achter de kar trekt niet), en Sand Hounds (7b) reed met nul. De hyena's achter de kar staan nu aan de dissel (3g, 4c, 5e, 7b, 8g, 9f, 10f); Elite Scout (4e) hield zijn hyena achter de kar en kreeg er een trekker bij, en Night Shift (9f) verloor een kruisboog, zodat beide binnen de band van hun niveau bleven. Alle acht opnieuw gemeten (`--heist --n 600`). `tools/levelcheck.py` geeft nu een FOUT voor elk konvooi met minder dan twee trekkers (`heist_trekkers`). Het cijfer staat in elk konvooi als `c` (sinds 14-12-2026; daarvoor als commentaar), naast `id`, niveau `n`, `naam`, `stop`, `leden` als
+- **De puzzels** (een tot drie spelers; met vier `HEIST.vier`, zie onder): `HEIST.puzzels`, de dertig uit de simulatie plus per niveau vier extra (`d` tot `g`, 13-12-2026, ook uit de pool van de simulatie, opnieuw gemeten met 300 potjes en binnen de cijferband van hun niveau; het cijfer staat erachter), zeventig samen, zodat elke ronde vaak anders is. Op 13-12-2026 kwamen er 33 bij (`h` en verder) met de kooiman, Reinier (vanaf niveau 6) en kooitjes met schorpioenen, gemaakt en gemeten met `tools/heist_nieuw.py` (600 potjes, elk binnen de band van zijn niveau): 103 samen, tien of elf per niveau. De kooiman is gemeten zoals Tom hem nerft (een treffer, alleen na zijn slag, niet door hem heen). Reinier zit er twee keer in op niveau 6 tot 8 en een keer op 9 en 10: de generator vond daar geen tweede binnen de band. Elk konvooi heeft een mens en minstens twee hyena's: die trekken de kar (op verzoek, 13-12-2026). Wie er minder had kreeg hyena's bij de dissel (plek 1,0 en 1,6); dat maakte hem zwaarder, dus alles is opnieuw gemeten (300 potjes) en per cijfer opnieuw over de niveaus verdeeld. Niveau 1 en 3 zijn aangevuld met nieuw samengestelde konvooien en de andere tekorten uit de pool; waar een niveau te vol werd vielen de konvooien die het verst van het midden van de band lagen af. Op 13-12-2026 (na de trekkers naast de kar) zijn alle zeventig opnieuw gemeten op de plekken waar het spel ze echt neerzet (`karavaan_puzzel_sim.py --heist`, 600 potjes) en op hun cijfer opnieuw verdeeld, zeven per niveau; de ids volgen het nieuwe niveau. De eerdere metingen gingen uit van de plekken in de lijst, zonder de korte kar en de dissel. Op 17-12-2026 bleek dat die controle de hyena's telde en niet hun plek: acht konvooien hadden minder dan twee hyena's in `KV.trekZone` (een hyena achter de kar trekt niet), en Sand Hounds (7b) reed met nul. De hyena's achter de kar staan nu aan de dissel (3g, 4c, 5e, 7b, 8g, 9f, 10f); Elite Scout (4e) hield zijn hyena achter de kar en kreeg er een trekker bij, en Night Shift (9f) verloor een kruisboog, zodat beide binnen de band van hun niveau bleven. Alle acht opnieuw gemeten (`--heist --n 600`). `tools/levelcheck.py` geeft nu een FOUT voor elk konvooi met minder dan twee trekkers (`heist_trekkers`). Het cijfer staat in elk konvooi als `c` (sinds 14-12-2026; daarvoor als commentaar), naast `id`, niveau `n`, `naam`, `stop`, `leden` als
   `[soort, plek in Amir]`, `zakken` als lijst slangsoorten). `HEIST.soort` zet een soort uit de simulatie om in een spawn
   met `kv` (elite: `elite: true`, vijf levens zoals `MPC.elite`; chaser: `chaser: true`; schb_m/schb_g: `niveau`
   moeilijk/makkelijk, de makkelijke in het bruine kleed via `schildKleur`) en geeft `mpSoort` mee, zodat een kill punten en
@@ -200,7 +200,77 @@ niet (`niet: ['heist']` in `MP_BLOKKEN`), Shop wel. Op verzoek (13-12-2026) heef
   ronde 3 met de winkel erna, terug, ronde 4).
 
 Open: een gast die na een refresh terugkomt (Rejoin) midden in een ronde heeft nog geen karavaan tot de volgende ronde;
-de puzzels zijn gemeten voor twee spelers, solo en met drie zijn ze zwaarder of lichter dan hun cijfer.
+`HEIST.puzzels` is gemeten voor twee spelers, solo en met drie zijn ze zwaarder of lichter dan hun cijfer. Vier spelers
+hebben sinds 27-12-2026 hun eigen set, zie hieronder.
+
+## Vier spelers en twee karren (27-12-2026)
+
+Op verzoek van Tom: met vier man zijn de oude konvooien te licht. Gemeten met vier spelers in de simulatie is een konvooi
+van niveau 10 voor twee nog maar een 3 tot 7 (Long Escort 3,0, Full Escort 7,1), en Hammer and Anvil (niveau 5) een 1,2.
+
+- **De set**: `HEIST.vier`, 62 konvooien met ids `v1a` tot `v10h`. `heistSet()` kiest: `pvp.spelers.length >= 4` en niet solo
+  geeft de set voor vier, anders `HEIST.puzzels` precies zoals het was. Dat geldt voor The Heist (`heistTrek`, een eigen
+  knikkerzak per set) en voor de karavaanrondes op Ishmul (`kvRondeKies`). Het wordt per ronde bekeken: gaat er iemand weg,
+  dan komt de volgende ronde uit de oude set en rijdt het lopende konvooi gewoon door. Host en gast zoeken een id in beide
+  sets op (`heistPuzzel`), dus een gast hoeft het aantal spelers niet te kennen.
+- **Op Ishmul** is het doelcijfer (`kvRondeCijfer`) nog dat van een deurronde voor twee; met vier komt er een konvooi met dat
+  cijfer uit de set voor vier. De karavaan is dan voor vier zo zwaar als hij voor twee was. De deurrondes zelf zijn niet veranderd.
+- **Per niveau** een kern van drie (`a`, `b`, `c`: samen de dertig) en drie variaties (vijf op niveau 10, want daar blijf je
+  het langst), elk met een thema: schilden, bogen, zwepen, jagers, een bende, dieren met kooitjes, een kooiman, en vanaf
+  niveau 6 een met Reinier (nooit in de kern, dus met Reinier uit blijven er minstens vijf per niveau over).
+
+| niveau | konvooien | met twee karren (kleine voor / achter) | tegelijk | cijfer met vier (gemiddeld) | cijfer met twee, oude set | winst met vier: speer+stok, 2x stok, 2x speer |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 6 | 0 (0 / 0) | 5 tot 6 | 1.0 tot 1.0 (1.0) | 1.0 tot 1.1 (1.0) | 100%, 100%, 100% |
+| 2 | 6 | 0 (0 / 0) | 6 tot 9 | 1.5 tot 1.8 (1.7) | 1.2 tot 2.0 (1.7) | 99%, 100%, 93% |
+| 3 | 6 | 1 (1 / 0) | 9 tot 11 | 2.3 tot 2.8 (2.5) | 2.1 tot 2.7 (2.4) | 97%, 100%, 75% |
+| 4 | 6 | 2 (1 / 1) | 11 tot 16 | 3.2 tot 4.0 (3.7) | 3.0 tot 4.1 (3.7) | 86%, 98%, 45% |
+| 5 | 6 | 2 (1 / 1) | 10 tot 16 | 4.3 tot 4.7 (4.5) | 4.2 tot 4.9 (4.5) | 78%, 92%, 48% |
+| 6 | 6 | 3 (1 / 2) | 11 tot 17 | 5.0 tot 5.6 (5.4) | 4.9 tot 5.7 (5.3) | 60%, 87%, 29% |
+| 7 | 6 | 3 (2 / 1) | 14 tot 18 | 6.1 tot 6.8 (6.4) | 5.9 tot 6.8 (6.4) | 44%, 72%, 10% |
+| 8 | 6 | 3 (1 / 2) | 15 tot 22 | 7.3 tot 8.0 (7.8) | 7.3 tot 8.1 (7.7) | 14%, 42%, 3% |
+| 9 | 6 | 3 (1 / 2) | 17 tot 21 | 8.4 tot 9.1 (8.8) | 8.3 tot 9.1 (8.7) | 4%, 22%, 0% |
+| 10 | 8 | 5 (2 / 3) | 17 tot 22 | 9.2 tot 9.8 (9.5) | 9.2 tot 10.0 (9.6) | 0%, 8%, 0% |
+
+De winst is het gemiddelde percentage per niveau; per konvooi geeft de simulatie het zelf. Net als bij twee spelers doen
+vier speren het veel slechter dan vier stokken: dat zit in het model (het stokblok, zie `notities/karavaan-puzzels.md`).
+
+- **Het cijfer** (`c`) komt uit `PYTHONHASHSEED=0 pypy3 tools/karavaan_puzzel_sim.py --vier --n 2000`, in dezelfde banden als voor twee
+  (`BAND` in `tools/heist_nieuw.py`). Het model van een speler is dat van twee. Nieuw: de drie wapencombinaties dubbel
+  (`GELADEN4`), vijf openingen op de twee daken (`OPENINGEN4`), op een dak uit elkaar, ze verdelen de vijanden een beetje
+  (`VERDEEL`, een schatting) en elke maat zonder aanvallers kan iemand terughalen. De simulatie kent de kar zelf niet, alleen
+  de plekken. Niet met vier echte spelers nagespeeld. `python3` kan ook, maar is trager en trekt andere potjes.
+- **Maken**: `tools/heist_vier.py` (het plan per niveau staat in `PLAN`) bouwt, plaatst en meet; `--zet` schrijft de regels in
+  index.html, `--kijk` kijkt de set na. Dawn Riders (`v2b`), Sting and Whip (`v3e`) en Long Tail
+  (`v6b`) lagen bij de laatste meting net buiten hun band en zijn met de hand een lid lichter gemaakt: opnieuw maken geeft die drie anders. `tools/levelcheck.py heist` doet dat laatste ook: trekkers, karren die overlappen,
+  iemand op een trekker, een kar op de treden, buiten de straat, te veel tegelijk, een cijfer buiten de band.
+- **Hoeveel tegelijk**: hooguit 22 met de slangen en schorpioenen mee. Het plafond is 30 (`MPC_SCHAAL.plafondMax`).
+- **Na niveau 10** (`heistExtraVier`, `HEIST.vierExtra`): de extra leden komen om en om met drie achter en drie voor de stoet,
+  in een nabije en een verre rij, tot het plafond van 30 tegelijk en hooguit twaalf. Daarna groeit het niet meer. Met minder
+  dan vier spelers staan ze zoals altijd achteraan.
+- **Uitgezette soorten** worden vervangen zoals altijd, ook op de tweede kar; Snakes en Scorpions uit legen beide karren.
+- **Schrijfwijze**: een derde getal 1 bij een lid zegt dat hij aan de verre kant loopt (de afstandsregel `HEIST.samen` geldt hier
+  niet). `kar2: { plek, leden, zakken, kooitjes }`: `plek` is het midden van de kleine kar ten opzichte van dat van de grote
+  (Amir, + is ervoor), en de plekken van zijn leden zijn ten opzichte van de kleine kar, zonder de verschuiving van `KV.oud`.
+
+**Twee karren** (`level.karavaan.kar2`, `kv.twee`). De eerste is dan altijd de grote, met drie of vier hyena's; de tweede is
+de bestaande kleine (`KV.karren.klein`) met zijn eigen twee trekkers en escorte. Er is geen nieuw beeld.
+
+- `kv.twee` erft van `kv` (fase, snelheid, richting, alarm) en heeft zelf zijn plek, wielstand, dissel, zakken, kooitjes en
+  de klap van een grondklap. `kvPer(f)` voert iets uit voor elke kar, met `kv` zolang op die kar gezet. Nieuwe code die per
+  kar gaat hoort dus in een `kvPer`; wat over de stoet gaat (alarm, leden, dak) blijft op `kv`.
+- De leden van beide karren zitten in `kv.leden`, met `kvPlek` ten opzichte van de grote. Een alarm is een alarm voor allebei.
+- Bij het alarm vallen beide dissels en de zakken en kooitjes van beide karren. De ronde wacht op alle slangen.
+- De camera op het dak kijkt naar het midden van de stoet (`kvMiddenX`); het geluid is dat van de dichtste kar (`kvDichtX`,
+  een loop, geen twee); stof komt bij alle vier de wielen.
+- Een grondklap stopt bij elke kar aan zijn eigen rand en alleen de geraakte schuift (`kvKarGolf`, `kvKarKlap`, `los`).
+- **Een kist**: het goud zit op de grote kar, het bedrag is niet veranderd. Een tweede kist zou het goud per ronde verdubbelen.
+- De gasten krijgen de tweede kar in `kvs` mee (`t2`: plek, wielstand, zakken, kooitjes).
+- De voorste kar en zijn trekkers blijven voor de treden naar het plein (`KV.trede`): op een heel hoog scherm, waar Amir
+  groter is, schuift de stop daarvoor een stukje op (`kvReset`).
+- Hersteld: bij een gast viel de dissel nooit na het alarm (`kvDisselLos` liep alleen bij de host). Geldt voor elke karavaan.
+- **Testen**: `node tools/mptest.js --heist --tweekar --cb --spelers 2` (welke set bij hoeveel spelers, dan een konvooi met de
+  kleine voor en een met hem achter, host en gast) en `node tools/karavaan_twee_test.js map v4a,v4b` (schermafdrukken).
 
 ## Hoe zwaar is een Survival-ronde naast een Heist-puzzel (14-12-2026, meetlat)
 
