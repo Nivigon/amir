@@ -386,8 +386,8 @@ Het is steeds dezelfde kalebas, die luxer wordt en alles houdt wat hij al kon. D
 helder (`kal.b`): 4 slokken, met Big belly 6. Een heldere slok gaat als eerste op en geeft een helder, goudgeel vuurpunt (`vsHel`). Elke spuw met een heldere punt verbruikt er een (`vsNeemHel`) en doet
 0,25 meer (`KAL.hel.meer`): klein 1,25, groot 2,25 op iedereen, en de vlam van de backjump. De brandende grond blijft 0,25 per tik, want die zou anders verdubbelen. Met de gewone fakkel is een kleine
 heldere spuw plus de zware klap precies een bandiet (1,25 + 1,75 = 3), en een grote plus een tik ook (2,25 + 0,75). Wat er later bij komt is gewone drank. Kopen kan niet met een lege kalebas of als alles al
-helder is; er is geen Undo en verkopen kan niet. In een episode gaat het mee naar het volgende level (`hel` in `tas0`). Het vakje C krijgt een gouden rand en de vlam is feller, dat laatste alleen op je eigen
-scherm. De kalebas in zijn hand verandert niet: dat zou midden in een gevecht een nieuwe set van 300 beelden vragen. Proef: `kalebas_test.js --deel olie`.
+helder is; er is geen Undo en verkopen kan niet. In een episode gaat het mee naar het volgende level (`hel` in `tas0`). Het vakje C krijgt een gouden rand. Is het volgende vuur helder, dan zijn de vlam op
+zijn fakkel en de spuw witter (`KAL.hel.heet` en `wit`, `vfHeet`, `vsHelNu`), ook bij teamgenoten (het vierde getal van `vv`). De kalebas in zijn hand verandert niet: dat zou midden in een gevecht een nieuwe set van 300 beelden vragen. Proef: `kalebas_test.js --deel olie`.
 
 **Dew Gourd**: in de tas zonder plek te kosten (`isl_dauw`), je zet hem zelf in itemvakje 1, 2 of 3. Een keer per ronde 2 slokken (`kalDauw`), en een keer per tussenronde 3 slokken met C bij
 water (`kalWaterBij`): een fontein, of de put in het dorp van The Raid (`putDeksel`). Nooit verder dan 5 (van de 6): vol krijg je hem alleen bij Duka. Kan hij niet, dan zegt hij waarom en is hij niet
