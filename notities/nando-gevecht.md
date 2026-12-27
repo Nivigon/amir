@@ -127,7 +127,7 @@ raakt alles gewoon. Elke reactie heeft een eigen knikkerzak.
 - Dood: `dood1` of `dood2` uit een zak. Op beeld 19 (`dood1`) of 18 (`dood2`) gaat hij in de praatlus (`dood1p`, `dood2p`); laat hem daar nu 1,6 s zitten
   en dan vallen. Maak er een vaste plek van (`NDO.pauze`), want daar komt later de dialoog of de finisher. Dan blijven liggen en vervagen. Het
   geluid `dood` zit al op het goede beeld. In de pauze kan niets hem raken en telt hij al als dood.
-- Geen drop in dit level. Later hoort hij **Golden Opportunity** te laten vallen (nu te koop voor 100 goud, `notities/speer.md`).
+- Geen drop in dit level. Later hoort hij **Golden Opportunity** te laten vallen (gebouwd in Co-op en Survival, `notities/nando.md`).
 
 ## Aanhaken in de code
 

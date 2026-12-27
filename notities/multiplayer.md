@@ -705,7 +705,9 @@ er iets veranderde (een sleutel per kaartje). Proef: `node tools/mptest.js --tea
 
 ### Reinier in Survival (gebouwd, 01-12-2026)
 
-`MPC.reinier`, `mpcReiKnikker`, `mpcAu2Daz`, `reiMijn`, `reiTrekCoopStap`; in de lobby `MP_SOORTEN` met `uit: true` (standaard uit, de eerste
+N'ondo is de tweede elite en doet mee op dezelfde manier: `MPC_ELITES`, `mpcElites`, `MPC.nando`; zie `notities/nando.md`, "N'ondo in Co-op en Survival".
+
+`MPC.reinier`, `mpcReiKnikker(k)`, `mpcAu2Daz`, `reiMijn`, `reiTrekCoopStap`; in de lobby `MP_SOORTEN` met `uit: true` (standaard uit, de eerste
 soort die zo begint: `mpStandaard`).
 
 - **Wat hij waard is.** Gerekend op het huidige niveau (Tom, 01-12-2026): een gemiddelde spawn met alles aan is 18,75 punten en
@@ -713,7 +715,7 @@ soort die zo begint: `mpStandaard`).
   zo'n 5 spawns. Hij krijgt meer dan dat: 150 punten (`MPC.punten.reinier`) en 15 goud per persoon (`MPC.killGoud.reinier`),
   omdat hij met andere vijanden erbij veel taaier is dan alleen (de gok gaat niet samen met een klap van achteren).
 - **Wanneer.** In ronde `vanaf` (6) altijd (opdrachtgever, 02-12-2026), daarna uit een knikkerzak van `knikkers` (6) met
-  `raak` (2) per potje (`pvp.coop.reiZak`, regel 16; ronde 6 trekt niet uit de zak), dus gemiddeld 1 op de 3 rondes (2 op 6, geen vast ritme), hooguit een per ronde, en nooit twee tegelijk (opdrachtgever, 01-12-2026), hoeveel spawns er ook in de ronde
+  `raak` (2) per potje (`pvp.coop.eliteZak`, regel 16; ronde 6 trekt niet uit de zak), dus gemiddeld 1 op de 3 rondes (2 op 6, geen vast ritme), hooguit een per ronde, en nooit twee tegelijk (opdrachtgever, 01-12-2026), hoeveel spawns er ook in de ronde
   passen: leeft er nog een (`mpcReiLeeft`), dan trekt `mpcRonde` er geen, en `mpcSpawn` weigert er een tweede als grendel. Hij neemt de plek van `telt` (5) gewone spawns in (`mpcRonde`), op een willekeurige plek
   in de ronde. Hij kiest zijn doel met de aggro, en zijn draaizwaai ontwapent (stap 5 en 7 in `notities/reinier.md`). Alleen Reinier aan telt niet voor Start (`mpKnoppen`). Hij komt uit een benedendeur of van de mensenkant
   (niet in `STAD_DEUR.bovenSoorten`) en loopt op zijn doel af (`st: 'loop'` met `nader`); pas als hij je ziet (binnen
