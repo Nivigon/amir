@@ -71,8 +71,11 @@ Wat dit leerde voor het volgende wapen:
 
 ## Mkuki (Spear): het plan (27-12-2026)
 Nog niets opgenomen. Van Tom: de steek en de duw in een filmpje, en de naam Blinding Sweep. De rest is een voorstel van Claude:
-- **Kern**: Throw (en de speer weer oprapen), Keep your distance (volgorde van Tom: eerst ver genoeg, de steek
-  kost een leven; dan komt hij te dichtbij, F is de duw zonder schade; en dan op afstand weer de steek),
-  Blinding Sweep (iedereen voor je die je aankijkt en binnen `STOF.bereik` staat is blind, de volgende treffer telt dubbel) en Full Circle.
+- **Kern**, in deze volgorde (Tom: de basisaanval komt eerst, en de naam moet die aanval noemen, dus niet Keep your distance):
+  1. Stab and shove (naam: voorstel van Claude). Eerst ver genoeg, de steek kost een leven; dan komt hij te dichtbij en is F de duw
+     zonder schade; en dan op afstand weer de steek.
+  2. Throw, en de speer weer oprapen.
+  3. Blinding Sweep: iedereen voor je die je aankijkt en binnen `STOF.bereik` staat is blind, de volgende treffer telt dubbel.
+  4. Full Circle.
 - **Verdieping**: de rol-worp, de lage zwaai, de renstoot en omlaag mikken.
 - **Winkel**: de upgrades van Full Circle, de Pathfinder Spear, de Shield Piercer, Ardhi's Reach, het extra speerslot en gif.
