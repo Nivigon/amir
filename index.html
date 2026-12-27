@@ -466,6 +466,8 @@
   #mplobby.solo .mpmodus[data-modus="duel"],#mplobby.solo #mpready,#mplobby.solo #mpspelers,#mplobby.solo #mpping,#start.mpsolo #mpbrander{display:none}
   #mpwie{margin:0;color:#f3e2bf;text-align:center}
   #mpspelers{margin:0;color:#e7d3a6;font-size:.9em;text-align:center}
+  #mpversie{display:none;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 14px;box-sizing:border-box;max-width:min(600px,100%);padding:9px 14px;border:1px solid #d98a4a;border-radius:8px;background:rgba(80,30,10,.6);color:#ffe2bd;text-align:center}
+  #mpversie.on{display:flex} #mpready:disabled{opacity:.45;cursor:default}
   #mpping{margin:0;min-height:1.2em;color:#cdb98f;font-size:.85em;text-align:center}
   .mpmodus{min-width:200px;padding:12px 18px!important;font-size:17px!important;font-weight:700;border:1px solid rgba(231,173,82,.4);border-radius:11px;background:rgba(44,27,14,.55)}
   .mpmodus small{display:block;font-size:12px;font-weight:500;color:rgba(242,232,213,.6);margin-top:3px}
@@ -2391,6 +2393,7 @@
         <div id="mpduel" class="mpregels"></div>
         <div id="mpcoop" class="mpregels"></div>
         <div id="mpep" class="mpregels"><div id="mpkleizwaar" class="mppresets"></div><p class="mpuitleg">Five episodes: The Long Grass (three savanna levels), The Smugglers' Cellar (seven levels with ambushes, from the savanna into the city and down the cellar), The Clay City (from Campaign, seven city streets with gold and shops; the host picks the difficulty), The Ember Road (from Campaign, ten hard levels with a market after each one; you move on when everyone is Ready at the gate) and The Back Streets (seven streets, each with a new bandit to learn; everyone plays with the spear, the host picks the difficulty, and everyone earns the rewards). A level only ends when the whole team is at the end. Whoever falls gets a REVIVE barrel next to the nearest teammate. Map: the episode and the level you start at.</p></div>
+        <div id="mpversie"><span></span><button type="button" id="mpververs">Refresh the page</button></div>
         <div class="row">
           <button id="mpready" class="bigbtn">Ready<small>The host starts when you are ready</small></button>
           <button id="mpstart" class="bigbtn prim">Start<small id="mpstartuitleg"></small></button>
@@ -4525,6 +4528,7 @@ const TAAL_NL = {
   'Waiting for the other players': 'Wachten op de andere spelers', 'Waiting for another player': 'Wachten op nog een speler', 'Waiting for a player': 'Wachten op een speler',
   'more spies with 4 players': 'meer spionnen met 4 spelers',
   'Open slot': 'Vrije plek', 'Waiting': 'Wachten', 'Switch on at least one enemy': 'Zet minstens een vijand aan', 'A duel is for two players': 'Een duel is voor twee spelers',
+  'Refresh the page': 'Ververs de pagina', 'Not everyone has the same version': 'Niet iedereen heeft dezelfde versie', 'Checking the versions': 'De versies nakijken',
   'Waiting until the other player is ready': 'Wachten tot de andere speler klaar is', 'Everyone ready': 'Iedereen klaar', 'Both ready': 'Allebei klaar',
   'Just you against the rounds: choose the mode and the rules.': 'Jij alleen tegen de rondes: kies de modus en de regels.',
   'You are the host: choose the mode and the rules.': 'Jij bent de host: kies de modus en de regels.',
@@ -111108,8 +111112,50 @@ function mpSpelersTekst(){
   mpTeamToon();
   return 'Players (' + pvp.spelers.length + ' of ' + PVP.max + ')';
 }
+// ---- multiplayer: de versiecontrole ----
+// Op 27-12-2026 speelde een gast mee op een pagina van voor The Broken Tower: zijn spel kende de map niet, laadde stil klein Kofara en
+// zette hem meteen in de winkelkamer. Nu zeggen host en gast welke code ze draaien. Verschilt die, dan staat in de lobby wie moet
+// verversen, kan de host niet starten en de gast geen Ready geven. De code is een som over het script zelf, geen datum: een uitrol die
+// alleen documentatie verandert houdt zo niemand tegen. Alleen het langste script telt, want een extensie kan er een bijzetten.
+// De datum (versieTijd) zegt alleen wie de oudste heeft. Wie niets stuurt speelt een versie van voor deze controle
+const MP_CODE = { geduld: 4 };                      // zoveel s mag het bericht van een nieuwe gast onderweg zijn
+let mpCodeSom = null;
+function mpCode(){
+  if (mpCodeSom) return mpCodeSom;
+  let t = ''; for (const s of document.scripts) if (!s.src && s.textContent.length > t.length) t = s.textContent;
+  let h = 0x811c9dc5; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 0x01000193);
+  return mpCodeSom = (h >>> 0).toString(36) + '.' + t.length.toString(36);
+}
+function mpCodeIk(){ return { h: mpCode(), vt: versieTijd }; }
+function mpCodeLees(o){ return o && typeof o.h === 'string' ? { h: o.h.slice(0, 40), vt: Number.isFinite(o.vt) ? o.vt : null } : null; }
+function mpCodes(){ return pvp.codes || (pvp.codes = {}); }
+function mpCodeWacht(p){                             // de host: een nieuwe gast, zijn versie komt zo
+  delete mpCodes()[p]; (pvp.codeT || (pvp.codeT = {}))[p] = performance.now(); const P = pvp;
+  setTimeout(() => { if (pvp === P && pvp.fase === 'lobby') mpKnoppen(); }, MP_CODE.geduld * 1000 + 50);
+}
+// speelt p een andere versie dan ik? null: gelijk, 'wacht': nog niet bekend, 'zij' of 'ik': wie de oudste heeft, 'beide': niet te zien
+function mpCodeStand(p){
+  const c = mpCodes()[p];
+  if (!c) return pvp.host && performance.now() - ((pvp.codeT || {})[p] || 0) < MP_CODE.geduld * 1000 ? 'wacht' : 'zij';
+  if (c.h === mpCode()) return null;
+  return c.vt && versieTijd && c.vt !== versieTijd ? (c.vt < versieTijd ? 'zij' : 'ik') : 'beide';
+}
+// de regel boven de knoppen; geeft de stand terug: '' (iedereen gelijk), 'wacht' of 'anders'
+function mpVersieToon(){
+  const el = pvpEl('mpversie'), S = pvp.solo || pvp.mij == null ? [] : (pvp.host ? pvpGasten() : [0]).map(p => ({ p, s: mpCodeStand(p) })).filter(q => q.s);
+  const mis = S.filter(q => q.s !== 'wacht'), ik = mis.some(q => q.s !== 'zij');
+  el.classList.toggle('on', !!mis.length); pvpEl('mpververs').style.display = ik ? '' : 'none';
+  if (mis.length){
+    const wie = q => mpSpelerNoem(q.p) || (q.p === 0 ? tn('The host', 'De host') : tn('Player ', 'Speler ') + (q.p + 1)), zij = mis.filter(q => q.s === 'zij').map(wie).join(', ');
+    el.firstElementChild.textContent = mis.some(q => q.s === 'ik') ? tn('You have an older version of the game. Refresh the page and open the lobby again.', 'Jij hebt een oudere versie van het spel. Ververs de pagina en open de lobby opnieuw.')
+      : ik ? tn('You do not all have the same version of the game. Everyone: refresh the page and open the lobby again.', 'Jullie hebben niet dezelfde versie van het spel. Allemaal: ververs de pagina en open de lobby opnieuw.')
+      : tn('Older version of the game: ' + zij + '. They have to refresh the page and open the lobby again.', 'Oudere versie van het spel: ' + zij + '. Die moet de pagina verversen en de lobby opnieuw openen.');
+  }
+  return mis.length ? 'anders' : S.length ? 'wacht' : '';
+}
 function mpKnoppen(){
   if (!pvp) return;
+  const versie = mpVersieToon(); pvpEl('mpready').disabled = !pvp.host && versie === 'anders';
   const I = pvp.inst, start = pvpEl('mpstart'), uitleg = pvpEl('mpstartuitleg');
   const vijanden = MP_SOORTEN.some(q => !MPC_ELITES.includes(q.k) && I.coop.vij[q.k] && I.coop.vij[q.k] !== 'uit');   // een elite alleen telt niet: hij komt pas in ronde 6
   const gasten = pvpGasten(), klaar = gasten.filter(p => pvp.klaarVan[p]).length;
@@ -111120,6 +111166,7 @@ function mpKnoppen(){
   if (I.modus === 'coop' && !vijanden && I.kaart !== 'heist'){ start.disabled = true; uitleg.textContent = 'Switch on at least one enemy'; }
   else if (pvp.solo){ start.disabled = I.modus === 'duel'; uitleg.textContent = I.modus === 'duel' ? 'A duel is for two players' : 'Solo'; }
   else if (!gasten.length){ start.disabled = true; uitleg.textContent = 'Waiting for another player'; }
+  else if (versie){ start.disabled = true; uitleg.textContent = versie === 'wacht' ? 'Checking the versions' : 'Not everyone has the same version'; }
   else if (I.modus === 'duel' && gasten.length !== 1){ start.disabled = true; uitleg.textContent = 'A duel is for two players'; }
   else if (klaar < gasten.length){ start.disabled = true; uitleg.textContent = gasten.length > 1 ? 'Waiting until everyone is ready (' + klaar + ' of ' + gasten.length + ')' : 'Waiting until the other player is ready'; }
   else { start.disabled = false; uitleg.textContent = gasten.length > 1 ? 'Everyone ready' : 'Both ready'; }
@@ -112807,7 +112854,8 @@ function pvpGastErbij(conn){
   pvp.klaarVan[p] = false;
   const tok = Math.random().toString(36).slice(2, 12) + Math.random().toString(36).slice(2, 8);
   (pvp.tokens || (pvp.tokens = {}))[p] = tok;       // waarmee hij na een refresh terugkomt (MP_TERUG)
-  pvpStuur(pvp.peers[p], { t: 'welkom', mij: p, p: 0, tok, code: pvpHostCode });
+  mpCodeWacht(p);
+  pvpStuur(pvp.peers[p], { t: 'welkom', mij: p, p: 0, tok, code: pvpHostCode, cd: mpCodeIk() });
   for (const q of pvp.spelers) if (q !== p && pvp.broek[q]){ pvpStuur(pvp.peers[p], { t: 'broek', id: pvp.broek[q], p: q }); pvpStuur(pvp.peers[p], { t: 'huid', id: pvp.huid[q] || null, p: q }); }
   for (const q of pvp.spelers) if (q !== p && pvp.wapen[q]) pvpStuur(pvp.peers[p], { ...mpWapenBericht(q), p: q });
   for (const q of pvp.spelers) if (q !== p && pvp.naam[q]) pvpStuur(pvp.peers[p], { t: 'naam', n: pvp.naam[q], p: q });
@@ -112821,7 +112869,7 @@ function pvpGastWeg(p, t){
   const pe = pvp.peers[p], naam = mpSpelerNoem(p) || 'A player';
   if (pvp.coop && pvp.fase === 'coop' && pvp.tokens && pvp.tokens[p])   // Co-op: zijn plek blijft vrij tot hij terugkomt (MP_TERUG)
     (pvp.terugPlek || (pvp.terugPlek = {}))[pvp.tokens[p]] = { broek: pvp.broek[p], huid: pvp.huid[p], naam: pvp.naam[p], titel: pvp.titel[p], wapen: pvp.wapen[p], vu: mpVuurVan(p) };
-  delete pvp.peers[p]; delete pvp.anders[p]; delete pvp.nets[p]; delete pvp.klaarVan[p];
+  delete pvp.peers[p]; delete pvp.anders[p]; delete pvp.nets[p]; delete pvp.klaarVan[p]; delete mpCodes()[p];
   if (pe.snelDc) try { pe.snelDc.close(); } catch (e){}
   try { pe.conn.close(); } catch (e){}
   pvp.spelers = pvp.spelers.filter(q => q !== p); pvp.broek[p] = null; pvp.naam[p] = null; pvp.rematch[p] = false;
@@ -112920,7 +112968,8 @@ function mpTerugAan(conn, tok){
   const pe = pvpPeerNieuw(conn, p);
   if (!pvp.spelers.includes(p)) pvp.spelers = pvp.spelers.concat(p).sort((a, b) => a - b);
   pvp.broek[p] = oud.broek; pvp.huid[p] = oud.huid || null; pvp.naam[p] = oud.naam; pvp.titel[p] = oud.titel || null; if (oud.wapen) pvp.wapen[p] = oud.wapen; (pvp.vuurVan || (pvp.vuurVan = {}))[p] = !!oud.vu; pvp.rematch[p] = false; pvp.klaarVan[p] = false;
-  pvpStuur(pe, { t: 'welkom', mij: p, p: 0, tok, code: pvpHostCode, terug: 1 });
+  mpCodeWacht(p);
+  pvpStuur(pe, { t: 'welkom', mij: p, p: 0, tok, code: pvpHostCode, terug: 1, cd: mpCodeIk() });
   for (const q of pvp.spelers) if (q !== p && pvp.broek[q]){ pvpStuur(pe, { t: 'broek', id: pvp.broek[q], p: q }); pvpStuur(pe, { t: 'huid', id: pvp.huid[q] || null, p: q }); }
   for (const q of pvp.spelers) if (q !== p && pvp.wapen[q]) pvpStuur(pe, { ...mpWapenBericht(q), p: q });
   for (const q of pvp.spelers) if (q !== p && pvp.naam[q]) pvpStuur(pe, { t: 'naam', n: pvp.naam[q], p: q });
@@ -113171,6 +113220,7 @@ function pvpOntvang(m){
     pvp.broek[pvp.mij] = mpBroekEigen(pvp.mij); pvp.huid[pvp.mij] = huidEigen();
     if (typeof m.tok === 'string'){ pvp.terugTok = m.tok; pvp.terugCode = m.code || pvpEl('pvpcode').value.trim().toUpperCase(); }   // MP_TERUG
     pvpTerugTok = null;
+    mpCodes()[0] = mpCodeLees(m.cd); pvpZendAan(0, { t: 'code', ...mpCodeIk() });   // de versiecontrole (mpCode)
     if (m.terug){ pvpStatus('Rejoining the game...'); return; }   // terug na een refresh: geen lobby, 'herin' komt zo
     if (!pvp.spelers.includes(pvp.mij)) pvp.spelers = [0, pvp.mij];
     mpLobbyOpen();
@@ -113178,6 +113228,7 @@ function pvpOntvang(m){
   }
   if (m.t === 'vol'){ if (pvpTerugTok){ pvpTerugTok = null; try { localStorage.removeItem(MP_TERUG.sleutel); } catch (e){} } pvpStop(); pvpTerug = false; pvpStatus(m.r || 'Could not join this game.'); return; }
   if (pvp.mij == null) return;                      // nog geen slot: de rest wacht niet op mij
+  if (m.t === 'code'){ if (pvp.host){ mpCodes()[m.p] = mpCodeLees(m); if (pvp.fase === 'lobby') mpKnoppen(); } return; }   // welke versie een gast speelt (mpCode)
   if (m.t === 'geladen'){
     if (pvp.host && pvp.geladen){ pvp.geladen.add(m.p); if (pvp.los && pvp.peers[m.p]) pvpStuur(pvp.peers[m.p], { t: 'los', p: 0 }); }   // wie terugkwam (MP_TERUG): het potje loopt al
     return;
@@ -114021,7 +114072,7 @@ const MP_TOREN_LEVEL = (() => {
   lv.verfhof.loop = [T.verfhof.loop[0], lv.verfhof.loop[1]]; lv.verfhof.zicht = [T.verfhof.zicht[0], lv.verfhof.zicht[1]];
   lv.props = T.props.filter(q => !q.grens); lv.propSchaduw = true; lv.rotslaag = true; lv.koereiger = T.koereiger;
   lv.cliffs = [ { x: -9000, s: 1.6, voor: 0.1 } ]; lv.huisMargeL = 6.7;
-  lv.vasteMaat = 900;
+  lv.vasteMaat = 700;                                 // zo hoog als een laptopvenster: lopen, vechten en de winkelkamers (vast in px) zijn dan als in klein Kofara. Met 900 liep hij 22% trager en waren de kamers zoveel krapper
   return lv;
 })();
 // ---- de tint van een level: de stad in een andere kleur ----
@@ -115090,11 +115141,12 @@ const MPC_TONPLEK = [
   { x: -800, dak: 771 }, { x: -2200, dak: 771 },
   { kraam: 0, dak: 264 }, { kraam: 1, dak: 264 }     // op de kramen: die schuiven mee met de huizen (mpcTonPlekken)
 ];
-// The Broken Tower: de wereld is op elk scherm gelijk (vasteMaat), dus deze plekken liggen vast. Ook bij de toren en de grote boom
+// The Broken Tower: de wereld is op elk scherm gelijk (vasteMaat), dus deze plekken liggen vast. Ook bij de toren en de grote boom.
+// Ze horen bij vasteMaat 700: verander je die, reken dan deze, de starts, het midden en de dauw opnieuw uit (tools/kofara_maat_test.js)
 const MPC_TOREN_TON = [
-  { x: -300 }, { x: -1240 }, { x: -1900 }, { x: -2400 }, { x: -3560 }, { x: -4300 }, { x: -5150 }, { x: -5950 },
-  { x: -1000, dak: 401 }, { x: -1500, dak: 401 }, { x: -2150, dak: 401 }, { x: -4400, dak: 401 },
-  { x: -300, dak: 771 }, { x: -2200, dak: 771 },
+  { x: -380 }, { x: -1150 }, { x: -1850 }, { x: -2400 }, { x: -2950 }, { x: -3520 }, { x: -4330 }, { x: -4800 },
+  { x: -1000, dak: 401 }, { x: -1500, dak: 401 }, { x: -2000, dak: 401 }, { x: -3600, dak: 401 },
+  { x: -560, dak: 771 }, { x: -2000, dak: 771 },
   { kraam: 0, dak: 264 }, { kraam: 1, dak: 264 }, { kraam: 2, dak: 264 }
 ];
 // de tonplekken van deze map, een kraam omgerekend naar waar hij op dit scherm staat
@@ -115191,7 +115243,7 @@ const MPC_KAARTEN = {
          balkon: { gevel: 1, verdieping: 2 }, fakkels: MPC_VERSIE.fakkels, rots: MPC_VERSIE.rots, dierKant: 0, mensKant: 0, spawn: dyeSpawn },   // spawn: de dieren van rechts uit de kooien
   toren: { level: () => MP_TOREN_LEVEL, deuren: MPC_DEUREN.concat([ { gevel: 3, verdieping: 0 }, { gevel: 3, verdieping: 1 } ]), nabij: 15,
            tonplek: MPC_TOREN_TON,
-           starts: PVP.starts, midden: -3000, dauw: [-660, -2010], balkon: { gevel: 1, verdieping: 2 },
+           starts: [-250, -2400, -1150, -1750], midden: -2400, dauw: [-660, -1290, -2010], balkon: { gevel: 1, verdieping: 2 },
            fakkels: MPC_VERSIE.fakkels.concat([ [[0.12, 0.55], [0.88, 0.55]] ]), rots: [], dierKant: 0, mensKant: 0, spawn: torenSpawn },
   ishmul: { level: () => kvRondeAan() ? MP_ISHMUL_KV_LEVEL : MP_ISHMUL_LEVEL,   // met karavaanrondes: de karavaan erbij (KV_RONDE)
             deuren: [ { gevel: 0, verdieping: 0 }, { gevel: 1, verdieping: 0 }, { gevel: 2, verdieping: 0 },
@@ -119522,7 +119574,8 @@ mpTerugKnop();
 pvpEl('pvpcode').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') pvpJoin(); });
 pvpEl('pvpterug').addEventListener('click', () => { pvpPeerWeg(); pvpStatus(''); });
 pvpEl('mpleave').onclick = () => { const solo = pvp && pvp.solo; pvpStop(); pvpTerug = false; pvpStatus(''); if (solo) showMenu('menuSurvival'); };
-pvpEl('mpready').onclick = () => { if (!pvp || pvp.host || pvp.fase !== 'lobby') return; pvp.klaar = !pvp.klaar; pvpZendAan(0, { t: 'klaar', aan: pvp.klaar }); mpKnoppen(); };
+pvpEl('mpververs').onclick = () => location.reload();
+pvpEl('mpready').onclick = () => { if (!pvp || pvp.host || pvp.fase !== 'lobby' || pvpEl('mpready').disabled) return; pvp.klaar = !pvp.klaar; pvpZendAan(0, { t: 'klaar', aan: pvp.klaar }); mpKnoppen(); };
 pvpEl('mpstart').onclick = () => mpStart();
 pvpEl('mpkaart').onchange = e => mpWijzig(() => { pvp.inst.kaart = e.target.value; });
 pvpEl('mpbeginner').onchange = e => mpWijzig(() => { pvp.inst.coop.beginner = e.target.checked; });
