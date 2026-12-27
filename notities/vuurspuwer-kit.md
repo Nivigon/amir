@@ -382,6 +382,13 @@ blijft de oude slok met wachttijd. **In een episode** begint elk level met een v
 
 Het is steeds dezelfde kalebas, die luxer wordt en alles houdt wat hij al kon. De upgrades gaan op volgorde (`na`) en zijn niet te verkopen. Undo zet terug wat er in zat (`mpcLaatste.kal`), tot je eruit dronk.
 
+**Brighter Burning Oil** (`helolie`, 27-12-2026, opdracht van Tom), te koop bij Jeradi en nergens anders: 35 goud, na ronde 12 elke 3 rondes 1 goud meer. Alles wat er op dat moment in de kalebas zit wordt
+helder (`kal.b`): 4 slokken, met Big belly 6. Een heldere slok gaat als eerste op en geeft een helder, goudgeel vuurpunt (`vsHel`). Elke spuw met een heldere punt verbruikt er een (`vsNeemHel`) en doet
+0,25 meer (`KAL.hel.meer`): klein 1,25, groot 2,25 op iedereen, en de vlam van de backjump. De brandende grond blijft 0,25 per tik, want die zou anders verdubbelen. Met de gewone fakkel is een kleine
+heldere spuw plus de zware klap precies een bandiet (1,25 + 1,75 = 3), en een grote plus een tik ook (2,25 + 0,75). Wat er later bij komt is gewone drank. Kopen kan niet met een lege kalebas of als alles al
+helder is; er is geen Undo en verkopen kan niet. In een episode gaat het mee naar het volgende level (`hel` in `tas0`). Het vakje C krijgt een gouden rand en de vlam is feller, dat laatste alleen op je eigen
+scherm. De kalebas in zijn hand verandert niet: dat zou midden in een gevecht een nieuwe set van 300 beelden vragen. Proef: `kalebas_test.js --deel olie`.
+
 **Dew Gourd**: in de tas zonder plek te kosten (`isl_dauw`), je zet hem zelf in itemvakje 1, 2 of 3. Een keer per ronde 2 slokken (`kalDauw`), en een keer per tussenronde 3 slokken met C bij
 water (`kalWaterBij`): een fontein, of de put in het dorp van The Raid (`putDeksel`). Nooit verder dan 5 (van de 6): vol krijg je hem alleen bij Duka. Kan hij niet, dan zegt hij waarom en is hij niet
 verbruikt. Tussen de rondes komen er hooguit twee fonteintjes uit de grond (`kalBron`), op de plekken van de map het dichtst bij je (`dauw` in `MPC_KAARTEN`) en niet vlak bij ander water. Het zijn
@@ -393,7 +400,7 @@ Bij een winkelbezoek met alleen Kivuli is er geen Duka om te vullen: dan is de k
 waterblauwe steen (Dew Gourd). Aan zijn riem, bij het drinken en op het plaatje van bijvullen. Teamgenoten zien het ook: het cijfer staat achter de fakkel in `_vaNaam` (`vaSpulNu`, bijvoorbeeld
 `z3`). Elke stap is een eigen set van zo'n 300 beelden, `vaRuim` gooit de vorige weg.
 
-Beelden en winkelplaatjes: `python3 tools/kalebas_icoon.py`. Proef: `node tools/kalebas_test.js` (`--deel regels|beeld|kamer|dye|ishmul|raid`, `--shots map`), en samen `mptest.js --vuur gast --spelers 2 --deel kalebas`.
+Beelden en winkelplaatjes: `python3 tools/kalebas_icoon.py`. Proef: `node tools/kalebas_test.js` (`--deel regels|olie|beeld|kamer|dye|ishmul|raid`, `--shots map`), en samen `mptest.js --vuur gast --spelers 2 --deel kalebas`.
 
 **Te voelen**: zijn 4 slokken genoeg (was 5, op 27-12-2026 verlaagd) voor drie rondes, is de derde upgrade zijn 60 goud waard, en zie je de fonteintjes op tijd.
 

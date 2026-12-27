@@ -1,6 +1,6 @@
 """De kalebas van Torch en zijn drie upgrades: dezelfde kalebas, elke stap een andere kleur en luxer (KAL).
 Maakt uit kalebas_dicht en kalebas_open (karakters/amir/vuur/items) per stap de beelden in zijn hand (kalebas_dicht_1..3 en kalebas_open_1..3,
-met een dikkere buik) en de winkelplaatjes (items/winkel: vuurdrank en vuurdrank_1..3 voor het bijvullen, kalgroot, kalpunt, dauw).
+met een dikkere buik) en de winkelplaatjes (items/winkel: vuurdrank en vuurdrank_1..3 voor het bijvullen, kalgroot, kalpunt, dauw, helolie).
 python3 tools/kalebas_icoon.py      Daarna: python3 tools/gen-offline-manifest.py"""
 from PIL import Image, ImageDraw, ImageFilter
 import math, os
@@ -15,6 +15,10 @@ STAP = [
     dict(huid=((16, 12, 14), (56, 44, 46), (128, 104, 98)), lijn=(255, 140, 30), gloed=1, metaal=((96, 58, 12), (222, 158, 48), (255, 236, 160)), steen=((255, 120, 20), (120, 20, 6))),
     dict(huid=((8, 26, 56), (24, 88, 140), (112, 190, 224)), lijn=(196, 244, 255), gloed=1, metaal=((120, 92, 34), (240, 204, 96), (255, 250, 214)), steen=((150, 230, 255), (24, 84, 140)), ringen=((72, 4, 2), (219, 5, 10), (124, 6, 3))),
 ]
+
+
+# Brighter Burning Oil van Jeradi (helolie): dezelfde kalebas in amber, met slanggroene ringen en een gele steen. Alleen een winkelplaatje, niet in zijn hand
+OLIE = dict(huid=((74, 30, 4), (204, 112, 14), (255, 214, 96)), lijn=(255, 250, 196), gloed=1, metaal=((14, 40, 22), (52, 112, 58), (170, 220, 130)), steen=((255, 246, 150), (206, 120, 10)))
 
 
 def tint(k, u):
@@ -85,6 +89,7 @@ def icoon(naam, kal, druppels=(), kleur=None):
     c.save(os.path.join(R, 'items/winkel', naam + '.png'), optimize=True); print(naam, c.size)
 
 
+HELDER = ((255, 214, 60, 255), (150, 74, 6, 255))
 AMBER, WATER = ((233, 150, 40, 255), (92, 44, 10, 255)), ((150, 214, 240, 255), (38, 84, 116, 255))
 VUL = [(200, 62, 22), (238, 118, 15)]
 dicht, open_ = lees('kalebas_dicht'), lees('kalebas_open')
@@ -94,3 +99,4 @@ for i, s in enumerate(STAP, 1):
     k.save(os.path.join(B, f'kalebas_dicht_{i}.png'), optimize=True); o.save(os.path.join(B, f'kalebas_open_{i}.png'), optimize=True)
     icoon(f'vuurdrank_{i}', o, VUL, AMBER)
     icoon(('kalgroot', 'kalpunt', 'dauw')[i - 1], k, [(46, 96, 17), (236, 70, 20), (258, 150, 13)] if i == 3 else (), WATER)
+icoon('helolie', luxe(open_, OLIE, MIN), VUL, HELDER)
