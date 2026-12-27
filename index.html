@@ -26915,7 +26915,7 @@ function huisMargeStap(){
   if (level.verfhof && level.verfhof.wand) vhAnker(sc);   // The Dye Court ligt achter de rechtergrens (VERFHOF)
   const k = (level.cliffs || [])[0];
   if (!k) return;
-  k.x = Math.round(l - d - (k.voor || 0) * A);
+  k.x = Math.round(l - (level.huisMargeL || level.huisMarge) * A - (k.voor || 0) * A);   // huisMargeL: links een andere marge dan rechts (The Broken Tower)
   for (const p of level.props || []) if (p.aanRots != null) p.x = Math.round(k.x + p.aanRots * A);
 }
 function endWall(){
@@ -32703,7 +32703,7 @@ function vfKan(n){ return !!(va && va.vf && imgReady(va.vf[n])); }
 // Een vel uitgepakt laten we niet aan de browser over: die gooit het na een paar seconden weg, en dan stond het spel bij de volgende spuw
 // weer een kwart seconde stil (straal.webp is uitgepakt 39 MB). Daarom maken we een keer eigen doekjes, een per beeld (va.cel). De straal
 // op de maat die dit scherm vraagt: het verste bereik (4 Amir) in pixels, met de kleine spriteset 70% daarvan; een later level dat hem groter tekent bakt hem opnieuw.
-function vfCelMaat(n){ return n === 'straal' ? Math.min(1, Math.max(0.3, Math.ceil(4 * islotA() * DPR * (KLEIN ? 0.7 : 1) / VF.straal.lang * 10) / 10)) : 1; }
+function vfCelMaat(n){ return n === 'straal' ? Math.min(1, Math.max(0.3, Math.ceil(4 * islotA() * maatRek() * DPR * (KLEIN ? 0.7 : 1) / VF.straal.lang * 10) / 10)) : 1; }
 function vfBak(n){
   if (!vfKan(n)) return null;
   const V = VF[n], k = vfCelMaat(n), oud = va.cel[n]; if (oud && oud.k >= k) return oud;
@@ -36736,7 +36736,12 @@ let W = 0, H = 0, DPR = 1, lastW = -1, lastH = -1;
 // FSV.min van het scherm, zodat een piepklein venster in fullscreen geen piepkleine Amir geeft; is er geen venster
 // gemeten (fullscreen van de browser zelf), dan geldt FSV.schat.
 const FSV = { vensterH: 0, min: 0.8, schat: 0.85, ruim: 0, standen: [0, 0.05, 0.1] };
-function schaalH(){
+// vasteMaat (level): op elk scherm dezelfde wereld. Huizen en decor schalen anders mee met de vensterhoogte, en op een lange map als
+// The Broken Tower stond de toren dan bij een teamgenoot ergens anders. De wereld rekent met deze hoogte, de camera zoomt het
+// verschil weg (maatRek, in viewBasis en camUpdate), dus Amir is op je scherm even groot als anders.
+function schaalH(){ return level && level.vasteMaat && !sandbox ? level.vasteMaat : schaalEcht(); }
+function maatRek(){ return level && level.vasteMaat && !sandbox ? (schaalEcht() || level.vasteMaat) / level.vasteMaat : 1; }
+function schaalEcht(){
   if (!H || !(document.fullscreenElement || document.webkitFullscreenElement)) return H;
   const v = FSV.vensterH > 0 ? Math.max(H * FSV.min, Math.min(H, FSV.vensterH)) : H * FSV.schat;
   return v * (1 - FSV.ruim);
@@ -46936,7 +46941,7 @@ const edgeImg = new Image();
 edgeImg.onerror = () => console.warn('ontbreekt: ' + EDGE.src);
 edgeImg.src = EDGE.src;
 function edgeReady(){ return edgeImg.complete && edgeImg.naturalWidth > 0; }
-function edgeScale(bandH){ return bandH / (EDGE.solid - EDGE.walk); }
+function edgeScale(bandH){ return bandH / maatRek() / (EDGE.solid - EDGE.walk); }   // maatRek: 1, behalve met vasteMaat
 function edgeTop(groundY){                 // bovenkant van de tegel op het scherm
   return edgeReady() ? groundY - EDGE.walk * edgeScale(H * 0.18) : groundY;
 }
@@ -49074,7 +49079,7 @@ function stadPlats(scale){
     for (const p of stadLuifelLijst()) if (Math.abs(p.wandX - world) < 2600) stadLuifelPlats(p, scale, out);
     return out;
   }
-  const S = level.stad, bij = x => x > world - 2600 && x < world + 2600;
+  const S = level.stad, ver = level.vasteMaat ? 9000 : 2600, bij = x => x > world - ver && x < world + ver;   // vasteMaat (The Broken Tower): de hele straat, want een teamgenoot en zijn vijanden kunnen aan de andere kant staan
   for (const g of (S.gevels || [])){
     if (!bij(stadGevelX(g, scale)) || stadGeenDak(g)) continue;     // een ruine heeft geen dak om op te staan
     const m = stadGevelMaat(g, scale), top = stadVoet(m) + stadGevelH(m.hoog);   // op een hoger stuk straat staat het huis hoger
@@ -56016,6 +56021,8 @@ function wachtPoortTeken(groundY, scale, cx){
 // de beelden, per stad: in Kofara (level.verfhof) draagt hij indigo en meekraprood (tools/wacht_kofara.py), dezelfde frames als in
 // Ishmul. Slapen doet hij daar niet, dus die set is er niet
 const wachtBeeld = { ishmul: {}, kofara: {} };
+// de twee maps van Kofara in Co-op Survival: de gewone (dye) en die met de toren erbij (toren, The Broken Tower)
+const kofKaart = k => k === 'dye' || k === 'toren';
 const wachtStadVan = lv => lv && lv.verfhof ? 'kofara' : 'ishmul';
 const wachtImgsNu = () => wachtBeeld[wachtStadVan(level)];
 let wachtLijst = [], wachtVan = null, wachtPlof = null;
@@ -56528,7 +56535,7 @@ function shaniHostStap(dt){
   const K = shaniKaart();
   if (!K){ if (shani.plek && shani.plek !== 'sb') shaniNaar(null); shani.ctx = ''; return; }
   const C = pvp.coop;
-  const ctx = (C.inWinkel ? (K === 'dye' ? (wcNu() ? 'dc' : 'geen') : K === 'ishmul' ? (wcNu() ? 'wc' : 'geen') : K === 'raid' ? (rmNu() ? 'rm' : 'geen') : 'winkel') : 'straat') + ':' + C.ronde;
+  const ctx = (C.inWinkel ? (kofKaart(K) ? (wcNu() ? 'dc' : 'geen') : K === 'ishmul' ? (wcNu() ? 'wc' : 'geen') : K === 'raid' ? (rmNu() ? 'rm' : 'geen') : 'winkel') : 'straat') + ':' + C.ronde;
   if (ctx !== shani.ctx){
     shani.ctx = ctx;
     let p = null;
@@ -58892,8 +58899,8 @@ function jerLaad(){
 }
 function jerLaadLevel(){                             // bij het laden van een map van Co-op Survival waar hij kan komen
   if (wijkAan() && jerKaart()){ jerLaad(); return; }
-  if (typeof pvp === 'undefined' || !pvp || !pvp.coop || pvp.coop.ep || pvp.dw || !pvp.regels || jerUit() || !['ishmul', 'heist', 'arena', 'raid', 'dye'].includes(pvp.regels.kaart)) return;
-  jerLaad(); if (pvp.regels.kaart === 'dye') jasLaad('vrede');
+  if (typeof pvp === 'undefined' || !pvp || !pvp.coop || pvp.coop.ep || pvp.dw || !pvp.regels || jerUit() || !['ishmul', 'heist', 'arena', 'raid', 'dye', 'toren'].includes(pvp.regels.kaart)) return;
+  jerLaad(); if (kofKaart(pvp.regels.kaart)) jasLaad('vrede');
 }
 const jerMs = (s, i) => { const S = JER.sets[s]; return i === 0 && S.ms0 ? S.ms0 : Array.isArray(S.ms) ? S.ms[i] : S.ms; };
 const jerPas = (s, i) => { const p = JER.sets[s].pas; return !p ? 0 : Array.isArray(p) ? p[i] : p; };
@@ -64395,7 +64402,7 @@ const VHA = {
 let vhaBak = new Map(), vhaSleutel = '';
 const vhaIm = s => vhIm(s.startsWith('design/') ? s : 'design/stad/' + s);
 function vhaLaad(lv){
-  for (const L in VHA.lagen) for (const q of L === 'rotsen' && !(lv && lv.rotsgrens) ? [] : VHA[L]){
+  for (const L in VHA.lagen) for (const q of L === 'rotsen' && !(lv && (lv.rotsgrens || lv.rotslaag)) ? [] : VHA[L]){
     if (q.lijn){ q.w.forEach(vhDoekIm); continue; }
     if (q.s){ vhaIm(q.s); continue; }
     const h = q.h || q; vhaIm(VHA.huis[h[1]][0]);
@@ -64485,7 +64492,7 @@ function vhAchter(groundY, V){
     const l = Math.max(0, sx(Ve.l)), r = Math.min(W, sx(Ve.r)); if (r <= l) continue;
     ctx.save(); ctx.beginPath(); ctx.rect(l, -H, r - l, y0 + 0.4 * A + H); ctx.clip();
     const vlak = (van, tot, c0, c1) => { const g = ctx.createLinearGradient(0, van, 0, tot); g.addColorStop(0, c0); g.addColorStop(1, c1); ctx.fillStyle = g; ctx.fillRect(l, van, r - l, tot - van); };
-    for (const laag of Ve.laag ? (level.rotsgrens && !level.rotsgrens.dicht ? [...Ve.laag, 'rotsen'] : Ve.laag) : Ve.open ? ['ver', 'overkant'] : ['ver', 'midden', 'voor']){
+    for (const laag of Ve.laag ? (level.rotslaag || level.rotsgrens && !level.rotsgrens.dicht ? [...Ve.laag, 'rotsen'] : Ve.laag) : Ve.open ? ['ver', 'overkant'] : ['ver', 'midden', 'voor']){
       const La = VHA.lagen[laag], sch = (1 - La.par) * (cam - Ve.mid) * A, dy = -rust * (1 - La.par) * 0.5, x = a => sx(a) + sch, y = b => y0 + b * A + dy;
       if (laag === 'voor') vlak(y(-0.38 - 0.05), y0 + 0.4 * A, kl([208, 192, 176], 0.4), kl([190, 158, 128], 1));   // de grond tussen de voorste huizen
       vhaLaag(laag, La, V, A, l, r, x, y);
@@ -96175,6 +96182,7 @@ function loop(now){
     }
     poortVoorTeken(groundY, scale, cx);              // wie net uit een poort stapt, staat nog even in het donker van de opening
     stadDeurVoorTeken(groundY, scale, cx);           // en wie uit een deur van de stad stapt
+    holTeken(groundY, scale, cx);                    // of uit een hol (MPC_HOLEN)
     stadKanteelVoor(groundY, scale, cx);             // wie op een dak staat, staat achter de kartels
     arnVoorTeken(groundY, scale, cx);                // de zijpoorten van de arena staan voor Amir (ARN)
     toegangVoorTeken(groundY, scale, cx);            // en de gevel en toren van de toegangspoort (TOEGANG)
@@ -97635,7 +97643,7 @@ function viewZoom(){ return binnenZoom(viewBasis()) * exeZoomNu; }   // de execu
 function viewBasis(){
   if (camZoomNu && camCfg()) return camZoomNu;     // de meekijkende camera kiest zijn eigen zoom (zie "camera")
   if (sandbox) return sbView || 1;
-  if (level && level.view) return level.view;
+  if (level && level.view) return level.view * maatRek();
   return 1;
 }
 
@@ -97688,7 +97696,7 @@ function camUpdate(dt, px){
   const inArena = !!arena || arenaVast();
   camVechtT = !inArena && camInGevecht(px) ? CAM.nagloei : Math.max(0, camVechtT - dt);
   const vecht = camVechtT > 0;
-  const zDoel = inArena ? ((sandbox ? sbView : level && level.view) || 1) : camTelefoon() ? (c.telefoon || CAM.telefoon) : vecht ? (c.vecht || CAM.vecht) : (c.verken || CAM.verken);
+  const zDoel = maatRek() * (inArena ? ((sandbox ? sbView : level && level.view) || 1) : camTelefoon() ? (c.telefoon || CAM.telefoon) : vecht ? (c.vecht || CAM.vecht) : (c.verken || CAM.verken));
   camZoomNu = camZoomNu ? camZoomNu + (zDoel - camZoomNu) * Math.min(1, dt * CAM.zoomGlij) : zDoel;
   let dx = camVorig === null ? 0 : px - camVorig; camVorig = px;
   if (Math.abs(dx) > 200) dx = 0;                  // een sprong in plaats (herstart, teleport): geen loop
@@ -98257,6 +98265,9 @@ function readLevel(txt){
            brutus: o.brutus ? { x: Number(o.brutus.x), van: o.brutus.van != null ? Number(o.brutus.van) : undefined, tot: o.brutus.tot != null ? Number(o.brutus.tot) : undefined, huid: o.brutus.huid === 'donker' ? 'donker' : undefined, intro: !!o.brutus.intro, hp: Number(o.brutus.hp) > 0 ? Math.round(Number(o.brutus.hp)) : undefined, tint: typeof o.brutus.tint === 'string' ? o.brutus.tint : undefined || undefined } : undefined,
            geenSpeer: !!o.geenSpeer,                    // geen speer voor je in de grond (haal er een uit een skelet)
            huisMarge: Number(o.huisMarge) > 0 ? Number(o.huisMarge) : undefined,   // de grenzen links en rechts zoveel Amir straat naast de buitenste huizen, op elk scherm (huisMargeStap)
+           huisMargeL: Number(o.huisMargeL) > 0 ? Number(o.huisMargeL) : undefined,
+           vasteMaat: Number(o.vasteMaat) > 0 ? Number(o.vasteMaat) : undefined,   // op elk scherm dezelfde wereld (schaalH)
+           rotslaag: !!o.rotslaag,                   // de rotslaag dichterbij in de verte van de Verfhof (VHA.rotsen)
            rand: o.rand ? (typeof o.rand === 'number' ? Number(o.rand) : true) : undefined,   // de rand: geen rotswand en hut aan de start, Amir begint aan de rand van het level (RAND); de standaard voor een nieuw level
            randZicht: o.randZicht ? Number(o.randZicht) : undefined,   // de camera kijkt zoveel voorbij de rand (randCam)
            kaleKlif: !!o.kaleKlif,                       // de klifwand en de hut aan start en eind niet tekenen (de grenzen blijven onzichtbaar bestaan); nu alleen de Maker (kale start en eind)
@@ -100114,7 +100125,7 @@ function hsVraag(cb, nu){
 // Elke map heeft zijn eigen lijst (op verzoek, 06-12-2026): een score op Ishmul staat niet in de lijst van The Dye Yard of
 // The Raid. De lijst van een map komt uit allebei de tabbladen: het oude (de beste van een team, met de map waarop hij viel)
 // en "Highscores per map" (de beste potjes per team en map). Per team de beste, op score; The Raid op ronde (raidBeter)
-const HS_MAPS = [{ id: 'dye', naam: 'Kofara, the Dye City' }, { id: 'ishmul', naam: 'Ishmul' }, { id: 'raid', naam: 'The Raid on Ndarakwe' }, { id: 'heist', naam: 'The Heist' }];
+const HS_MAPS = [{ id: 'dye', naam: 'Kofara, the Dye City' }, { id: 'toren', naam: 'Kofara, the Broken Tower' }, { id: 'ishmul', naam: 'Ishmul' }, { id: 'raid', naam: 'The Raid on Ndarakwe' }, { id: 'heist', naam: 'The Heist' }];
 function hsKaart(){ return (pvp && pvp.regels && pvp.regels.kaart) || 'dye'; }
 function hsOpMap(lijst, perMap, map){
   if (!lijst && !Array.isArray(perMap)) return null;
@@ -110041,7 +110052,7 @@ function pvpRaakLokaal(o){
 // Co-op is voor twee of drie spelers, het Duel voor twee. Zolang de lobby open is kan er nog iemand bij met de code.
 // Escape in een potje brengt iedereen terug naar de lobby, zonder de verbinding te verbreken; Leave the lobby verbreekt hem.
 // Zie notities/multiplayer.md.
-const MP_KAARTEN = { duel: [{ id: 'dye', naam: 'Kofara, the Dye City' }], coop: [{ id: 'dye', naam: 'Kofara, the Dye City' }, { id: 'ishmul', naam: 'Ishmul, the outskirts' }, { id: 'raid', naam: 'The Raid on Ndarakwe' }, { id: 'karavaan', naam: 'The Caravan (one run)' }, { id: 'heist', naam: 'The Heist' }, { id: 'arena', naam: 'The Arena of Ishmul (test)' }, { id: 'random', naam: 'Random map' }],
+const MP_KAARTEN = { duel: [{ id: 'dye', naam: 'Kofara, the Dye City' }], coop: [{ id: 'dye', naam: 'Kofara, the Dye City' }, { id: 'toren', naam: 'Kofara, the Broken Tower (best with 3-4)' }, { id: 'ishmul', naam: 'Ishmul, the outskirts' }, { id: 'raid', naam: 'The Raid on Ndarakwe' }, { id: 'karavaan', naam: 'The Caravan (one run)' }, { id: 'heist', naam: 'The Heist' }, { id: 'arena', naam: 'The Arena of Ishmul (test)' }, { id: 'random', naam: 'Random map' }],
                      ep: [{ id: '0', naam: '1. The Long Grass (easy)', groep: 'The Long Grass (3 levels)' }, { id: '1', naam: '2. Broken Ground (medium)', groep: 'The Long Grass (3 levels)' },
                           { id: '2', naam: '3. The Last Ridge (hard)', groep: 'The Long Grass (3 levels)' },
                           { id: 'b0', naam: '1. The Caravan Trail (easy)', groep: "The Smugglers' Cellar (7 levels)" },
@@ -112436,7 +112447,7 @@ function mpStart(){
   regels.duel.goud0 = Math.min(regels.duel.goud0 || 0, mpGoudMax(300));
   regels.coop.amuletZeker = !!regels.coop.amuletZeker && tlogRol() === 'designer';   // het vinkje van het amulet (WARD) telt alleen als de host designer is
   // Random map: de host loot hier een echte map, zodat de gasten dezelfde krijgen (elke Start opnieuw)
-  if (regels.modus === 'coop' && regels.kaart === 'random'){ const l = MP_KAARTEN.coop.filter(k => k.id !== 'random' && k.id !== 'karavaan' && k.id !== 'heist' && k.id !== 'arena'); regels.kaart = l[Math.floor(Math.random() * l.length)].id; }   // The Caravan speel je met opzet, niet per toeval
+  if (regels.modus === 'coop' && regels.kaart === 'random'){ const l = MP_KAARTEN.coop.filter(k => k.id !== 'random' && k.id !== 'karavaan' && k.id !== 'heist' && k.id !== 'arena' && (k.id !== 'toren' || pvp.spelers.length > 2)); regels.kaart = l[Math.floor(Math.random() * l.length)].id; }   // The Caravan speel je met opzet, niet per toeval
   pvpZend({ t: 'start', regels, spelers: pvp.spelers });
   mpSpelStart(regels);
 }
@@ -113409,6 +113420,18 @@ const MP_COOP_LEVEL = (() => {
                  { gevel: null, vhk: true, r: KX + 1600, l: KX - 1600 });
   lv.zwevers.push({ r: SK.r, l: SK.l, h: 900, onder: 750, look: 'hout' },
                   { r: KX + 1000, l: KX - 1600, h: 1500, onder: 446, look: 'geen' }, { r: KX + 1600, l: KX + 1000, h: 1500, onder: 780, look: 'geen' });   // het plafond van de kelder (vhkZet)
+  return lv;
+})();
+// The Broken Tower: Kofara met het linkerdeel van Stad 26 (toren, hol, grote boom, grot) als vechtmap. De stad en de hof zijn die van
+// hierboven; het linkerdeel (gevels[3], de galerij, de kraam, de props) komt uit STAD_26, dus wat daar verandert verandert hier mee.
+const MP_TOREN_LEVEL = (() => {
+  const lv = JSON.parse(JSON.stringify(MP_COOP_LEVEL)), T = JSON.parse(JSON.stringify(STAD_26));
+  lv.name = 'Co-op: Kofara, the Broken Tower';
+  lv.stad.gevels.push(T.stad.gevels[3]); lv.stad.galerijen.push(T.stad.galerijen[1]); lv.stad.kramen.push(T.stad.kramen[2]);
+  lv.verfhof.loop = [T.verfhof.loop[0], lv.verfhof.loop[1]]; lv.verfhof.zicht = [T.verfhof.zicht[0], lv.verfhof.zicht[1]];
+  lv.props = T.props.filter(q => !q.grens); lv.propSchaduw = true; lv.rotslaag = true; lv.koereiger = T.koereiger;
+  lv.cliffs = [ { x: -9000, s: 1.6, voor: 0.1 } ]; lv.huisMargeL = 6.7;
+  lv.vasteMaat = 900;
   return lv;
 })();
 // ---- de tint van een level: de stad in een andere kleur ----
@@ -114477,6 +114500,13 @@ const MPC_TONPLEK = [
   { x: -800, dak: 771 }, { x: -2200, dak: 771 },
   { kraam: 0, dak: 264 }, { kraam: 1, dak: 264 }     // op de kramen: die schuiven mee met de huizen (mpcTonPlekken)
 ];
+// The Broken Tower: de wereld is op elk scherm gelijk (vasteMaat), dus deze plekken liggen vast. Ook bij de toren en de grote boom
+const MPC_TOREN_TON = [
+  { x: -300 }, { x: -1240 }, { x: -1900 }, { x: -2400 }, { x: -3560 }, { x: -4300 }, { x: -5150 }, { x: -5950 },
+  { x: -1000, dak: 401 }, { x: -1500, dak: 401 }, { x: -2150, dak: 401 }, { x: -4400, dak: 401 },
+  { x: -300, dak: 771 }, { x: -2200, dak: 771 },
+  { kraam: 0, dak: 264 }, { kraam: 1, dak: 264 }, { kraam: 2, dak: 264 }
+];
 // de tonplekken van deze map, een kraam omgerekend naar waar hij op dit scherm staat
 function mpcTonPlekken(){
   const kr = (level && level.stad && level.stad.kramen) || [];
@@ -114499,6 +114529,46 @@ function dyeSpawn(sp){
   if (mpcZak('dierkant', [-1, -1, 1, 1]) < 0){ const x = endWall() + 220; return { x, base: terrainH(x) }; }
   const C = pvp.coop; (C.kooiRij || (C.kooiRij = [])).push(sp); dyeKooiRij();
   return { kooi: true };
+}
+// ---- Co-op: The Broken Tower, groot Kofara ----
+// De map is bijna twee keer zo lang als Kofara. Vijanden komen daarom uit deuren en holen binnen `nabij` Amir van een levende
+// speler (mpcNabij): met een of twee spelers speel je op het stuk waar je bent, met drie of vier komt het van alle kanten.
+function mpcNabij(lijst, x, amir){
+  const S = pvp.spelers.filter(p => p === 0 ? !dead : mpcGastDoel(p)).map(p => p === 0 ? world : pvpAnderNu(p).x), M = amir * CHAR_H * nowScale();
+  const l = S.length ? lijst.filter(q => S.some(w => Math.abs(x(q) - w) < M)) : [];
+  return l.length ? l : lijst;
+}
+// Dieren komen uit de grot in de rotswand, uit het hol tussen de toren en de stad, en uit de kooien. Wie uit een hol komt staat
+// nog even in het donker van het gat (holTeken, zoals stadDeurVoorTeken). dx: Amir vanaf de wand (rots) of de muur van huis;
+// b, h: het donker, vrij: zo ver moet elke speler ervan af staan
+const MPC_HOLEN = { grot: { rots: -0.78, b: 0.5, h: 0.95, vrij: 1.6 }, hol: { huis: 2, dx: -2.7, b: 1.1, h: 1.1, vrij: 1.6 }, donker: 0.55, uit: 2.5, kleur: '20,15,13' };
+let mpcHolT = {};
+function mpcHolX(k){
+  const q = MPC_HOLEN[k], A = CHAR_H * nowScale();
+  if (q.rots != null) return level.cliffs[0].x + q.rots * A;
+  return stadGevelMaat(level.stad.gevels[q.huis], nowScale()).left + q.dx * A;
+}
+function mpcHolOpen(k, gast){ mpcHolT[k] = performance.now(); if (!gast) pvpZend({ t: 'hol', k }); }
+function holTeken(groundY, scale, cx){
+  if (!level || !level.rotslaag) return;
+  for (const k in mpcHolT){
+    const q = MPC_HOLEN[k], a = 1 - (performance.now() - mpcHolT[k]) / 1000 / MPC_HOLEN.donker; if (!(a > 0)) continue;
+    const A = CHAR_H * scale, h = q.h * A, r = q.b * A / 2;
+    ctx.save(); ctx.translate(cx + mpcHolX(k) - world, groundY); ctx.scale(r / h, 1);   // een halve ovaal op de grond, met een zachte rand
+    const g = ctx.createRadialGradient(0, 0, h * 0.55, 0, 0, h), kl = MPC_HOLEN.kleur;
+    g.addColorStop(0, 'rgba(' + kl + ',' + a.toFixed(2) + ')'); g.addColorStop(1, 'rgba(' + kl + ',0)');
+    ctx.fillStyle = g; ctx.fillRect(-h, -h, h * 2, h * 1.06); ctx.restore();
+  }
+}
+function torenSpawn(sp){
+  if (!MPC_DIER.has(sp.k)) return null;
+  const kooi = dkLijst.filter(k => k.vul), x = k => k === 'kooi' ? kooi[0].x : mpcHolX(k), A = CHAR_H * nowScale();
+  const S = pvp.spelers.filter(p => p === 0 ? !dead : mpcGastDoel(p)).map(p => p === 0 ? world : pvpAnderNu(p).x);
+  let L = ['grot', 'hol'].filter(k => !S.some(w => Math.abs(w - x(k)) < MPC_HOLEN[k].vrij * A)); if (kooi.length || !L.length) L.push('kooi');
+  L = mpcNabij(L, x, mpcKaart().nabij);
+  const k = mpcZak('dierplek' + L.join(), [...L, ...L]);
+  if (k === 'kooi'){ const C = pvp.coop; (C.kooiRij || (C.kooiRij = [])).push(sp); dyeKooiRij(); return { kooi: true }; }
+  return { x: x(k), base: 0, na: () => mpcHolOpen(k) };
 }
 // de host: gaat er een kooi open voor wie er wacht?
 function dyeKooiRij(){
@@ -114529,6 +114599,10 @@ function dyeKooiVolgend(k){
 const MPC_KAARTEN = {
   dye: { level: () => MP_COOP_LEVEL, deuren: MPC_DEUREN, tonplek: MPC_TONPLEK, starts: PVP.starts, midden: -1500, dauw: [-660, -1290, -2010, -2560],   // dauw: waar tussen de rondes een fonteintje kan komen (KAL)
          balkon: { gevel: 1, verdieping: 2 }, fakkels: MPC_VERSIE.fakkels, rots: MPC_VERSIE.rots, dierKant: 0, mensKant: 0, spawn: dyeSpawn },   // spawn: de dieren van rechts uit de kooien
+  toren: { level: () => MP_TOREN_LEVEL, deuren: MPC_DEUREN.concat([ { gevel: 3, verdieping: 0 }, { gevel: 3, verdieping: 1 } ]), nabij: 15,
+           tonplek: MPC_TOREN_TON,
+           starts: PVP.starts, midden: -3000, dauw: [-660, -2010], balkon: { gevel: 1, verdieping: 2 },
+           fakkels: MPC_VERSIE.fakkels.concat([ [[0.12, 0.55], [0.88, 0.55]] ]), rots: [], dierKant: 0, mensKant: 0, spawn: torenSpawn },
   ishmul: { level: () => kvRondeAan() ? MP_ISHMUL_KV_LEVEL : MP_ISHMUL_LEVEL,   // met karavaanrondes: de karavaan erbij (KV_RONDE)
             deuren: [ { gevel: 0, verdieping: 0 }, { gevel: 1, verdieping: 0 }, { gevel: 2, verdieping: 0 },
                       { gevel: 0, verdieping: 1 }, { gevel: 1, verdieping: 1 }, { gevel: 2, verdieping: 1 } ],
@@ -114683,7 +114757,9 @@ function mpcRandMeet(){
   }
 }
 function mpcRandUit(w, kant){                       // de rand w, met de vijanden aan de beurt opgerekt; kant -1 links, 1 rechts
-  if (!mpcRandAan || !pvp || !pvp.coop || !pvp.coop.rand || !Number.isFinite(w)) return w;
+  if (!mpcRandAan || !pvp || !pvp.coop || !Number.isFinite(w)) return w;
+  if (kant < 0 && performance.now() - mpcHolT.grot < MPC_HOLEN.uit * 1000) w -= 1.3 * CHAR_H * nowScale();   // een dier dat uit de grot komt begint in de rots
+  if (!pvp.coop.rand) return w;
   return kant < 0 ? Math.min(w, pvp.coop.rand.l) : Math.max(w, pvp.coop.rand.r);
 }
 // een update-functie van een soort: bij de gast niets, bij de host een keer per groep: eerst voor wie achter de host aan
@@ -114923,9 +114999,11 @@ const mpcExeKansOrig = exeKans;
 exeKans = function(){ return mpCoopAan() ? false : mpcExeKansOrig.apply(this, arguments); };
 // de deuren van de map: houten deuren beneden en een deur op de galerij per huis, ook zonder spawn in het level
 const mpcDeurAlleOrig = stadDeurenAlle, mpcDeurBovenOrig = stadDeurenBoven;
+// een ruine (de toren van Kofara) heeft open gaten: de vijand stapt uit het donker, er zit geen houten deur in
+function mpcDeurGat(d){ const g = level && level.stad && (level.stad.gevels || [])[d.gevel]; return !!(g && g.soort && (STAD.gevelSoort[g.soort] || {}).ruine); }
 function mpcDeurBij(u, boven){
   if (!mpCoopAan() || pvp.coop.ep) return u;       // de episode speelt niet in de stad
-  for (const d of mpcKaart().deuren) if (!d.balkon && (!boven || d.verdieping > 0)) (u[d.gevel] || (u[d.gevel] = new Set())).add(d.verdieping);
+  for (const d of mpcKaart().deuren) if (!d.balkon && (!boven || d.verdieping > 0) && !mpcDeurGat(d)) (u[d.gevel] || (u[d.gevel] = new Set())).add(d.verdieping);
   return u;
 }
 stadDeurenAlle = function(){ return mpcDeurBij(mpcDeurAlleOrig.apply(this, arguments), false); };
@@ -115099,6 +115177,7 @@ const MPC_TREK = {
          kruisboog: 'spec', schildman: 'spec', kooiman: 'spec' },
   // het aandeel per rol in procenten, per kaart (MPC_KAARTEN); een andere kaart rekent als The Dye Yard
   aandeel: { dye:    { dier: 40, voet: 35, spec: 25 },     // compact; chaser (galerij) en kruisboog (balkon) op hun best
+             toren:  { dier: 40, voet: 35, spec: 25 },     // Kofara met de toren erbij: dieren van drie kanten
              ishmul: { dier: 35, voet: 40, spec: 25 },     // breed, dieren alleen van links: iets meer mensen
              raid:   { dier: 30, voet: 45, spec: 25 } },   // de druk op de poort komt van de mensen
   // twee slangen op een schorpioen, de hyena een derde van de dieren (Tom, 24-12-2026: was alle drie even vaak)
@@ -115271,11 +115350,12 @@ function mpcSpawn(sp){
   const vanKant = !plek && !dier && K.mensKant && Math.random() < (K.mensKans || 0);
   if (!plek && !dier && !vanKant && K.deuren.length){
     const kanBoven = STAD_DEUR.bovenSoorten.has(sp.k === 'kruisboog' ? 'kruisboogbandiet' : sp.k === 'chaser' ? 'bandiet' : sp.k);
-    let keus = K.deuren.filter(d => !d.balkon && (d.verdieping === 0 || (kanBoven && lev.boven < MPC.boven)));
+    const D = K.nabij ? mpcNabij(K.deuren, d => { const m = stadDeurMaat(d, nowScale()); return m ? m.cx : 0; }, K.nabij) : K.deuren;   // een lange map: alleen deuren bij een speler in de buurt
+    let keus = D.filter(d => !d.balkon && (d.verdieping === 0 || (kanBoven && lev.boven < MPC.boven)));
     // de chaser komt liefst boven naar buiten, zodat hij van de galerij springt (BAN_GJ)
     const boven = keus.filter(d => d.verdieping > 0);
     if (sp.k === 'chaser' && boven.length && Math.random() < 0.75) keus = boven;
-    const bal = K.deuren.filter(d => d.balkon);
+    const bal = D.filter(d => d.balkon);
     if (sp.k === 'kruisboog' && bal.length && lev.balkon < MPC.balkon && Math.random() < 0.6) keus = bal;
     deur = keus[Math.floor(Math.random() * keus.length)];
     const sc = nowScale(), dm = deur.balkon ? mpcBalkonMaat(sc) : stadDeurMaat(deur, sc);
@@ -115334,8 +115414,9 @@ function mpcMaak(sp, x, side, base){
 function mpcDeurOpen(d, gast){
   const key = d.gevel + ':' + d.verdieping;
   const st = stadDeurStaat[key] = stadDeurStaat[key] || { open: false, uitT: 0, t: 0 };
-  st.open = true; st.sluit = false; st.klap = false;  // stadDeurUpdate zwaait hem verder open, vanaf waar hij nu is
-  st.dicht = MPC.deurOpen; st.uitT = STAD_DEUR.uit;
+  if (mpcDeurGat(d)) st.uitT = STAD_DEUR.uit;
+  else { st.open = true; st.sluit = false; st.klap = false;  // stadDeurUpdate zwaait hem verder open, vanaf waar hij nu is
+  st.dicht = MPC.deurOpen; st.uitT = STAD_DEUR.uit; }
   if (!gast) pvpZend({ t: 'deur', g: d.gevel, v: d.verdieping });
 }
 function mpcDeurStap(dt){
@@ -115989,6 +116070,7 @@ function mpCoopOntvang(m){
   if (m.t === 'au2'){ if (!laadWacht){ tlog.hint = m.b || null; const v0 = invuln, b0 = stokBlok.vang; mpcHurtOrig(!!m.l, m.s || 1); tlog.hint = null; const blok = stokBlok.vang !== b0; if (m.dz && invuln > v0 && !blok) dazedStart(!!m.l); if (m.wp && (invuln > v0 || blok)) wapenKwijt(!!m.l); } return true; }   // dz: de kap van Reinier (DAZED)   // m.b: wie mij raakte, voor de tester-logging
   // de terugstoot die de host voor mij uitrekende (de landingsklap van de schildbandiet): nooit zwakker dan een al lopende
   if (m.t === 'duw2'){ if (!laadWacht && !dead && !godMode && !woedeAan() && Math.abs(m.k) > Math.abs(knock)) knock = m.k; return true; }
+  if (m.t === 'hol'){ if (MPC_HOLEN[m.k]) mpcHolOpen(m.k, true); return true; }   // een dier komt uit een hol (The Broken Tower)
   if (m.t === 'deur'){ mpcDeurOpen({ gevel: m.g, verdieping: m.v }, true); return true; }
   if (m.t === 'hl'){ if (!pvp.host) hinderStart(m.i); return true; }
   if (m.t === 'hlvrij'){ if (!pvp.host) hinderVrijLokaal(m.i); return true; }
@@ -117073,7 +117155,7 @@ function mpcWinkelUit(naarArena){                   // naarArena: de Water Court
 // woorden (wcT) en verkopers: Duka achter de middelste deur van de hof, Bibi Shani in de verftoren, en Kivuli en Jeradi in de
 // kelder achter het luik. wcKaart is voor allebei waar, dcKaart alleen hier
 function dcKaart(){
-  return !!(pvp && pvp.coop && !pvp.coop.ep && !pvp.dw && pvp.regels && level && level.verfhof && pvp.regels.kaart === 'dye' && level.name === MP_COOP_LEVEL.name);
+  return !!(pvp && pvp.coop && !pvp.coop.ep && !pvp.dw && pvp.regels && level && level.verfhof && kofKaart(pvp.regels.kaart) && (level.name === MP_COOP_LEVEL.name || level.name === MP_TOREN_LEVEL.name));
 }
 function wcP(){ return dcKaart() ? { dorpX: vhX(DC.dorp), grens: vhX(DC.grens), terugX: vhX(DC.terug), brug: vhX(DC.brug) } : WC; }
 const WC_TEKST = { hof: 'Water Court', welkom: 'Welcome to the Water Court of Ishmul.', open: 'The water court is open', thuis: 'Ishmul' },

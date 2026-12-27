@@ -5,6 +5,9 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 27-12-2026 | Groot Kofara wordt een echte map van Co-op Survival: Kofara, the Broken Tower (id `toren`), advies 3 tot 4 spelers, ook te spelen met 1 of 2. Klein Kofara blijft ernaast bestaan | Tom, na het lopen door Stad 26. Vijanden komen binnen 15 Amir van een speler, zodat 1 of 2 spelers niet de hele map af moeten; Random map kiest hem pas vanaf 3 spelers | notities/multiplayer.md |
+| 27-12-2026 | The Broken Tower heeft op elk scherm dezelfde wereld (`vasteMaat`), de camera zoomt het verschil weg | Huizen schalen met de vensterhoogte; op deze lange map stond een teamgenoot bij de toren anders op de verkeerde plek | notities/multiplayer.md |
+| 27-12-2026 | De beeldgrens van klein Kofara in Stad 26 blijft 3,4 Amir links van de stad; de rotsen die Amir tegenhouden vallen buiten beeld | Tom: je hoeft niet te zien wat daar is | notities/verfhof.md |
 | 27-12-2026 | N'ondo komt uiteindelijk in Co-op met een vinkje dat zijn speer zeker een keer per potje valt, is aan en uit te zetten, en krijgt in het begin dezelfde waarde bij het trekken als Reinier. Nog te bouwen | Tom: net als Kovu bij Reinier | notities/nando.md |
 | 27-12-2026 | Golden Opportunity is de speer van N'ondo en gaat van hem droppen. Nog te bouwen, als N'ondo als vijand in Co-op zit | Tom: "ja de speer kan droppen van N'ondo" | notities/nando.md, notities/speer.md |
 | 27-12-2026 | De cooldown van Golden Opportunity gaat van 14 naar 30 s, overal; de rest blijft (vervangt de 14 s hieronder) | Tom: hij is te sterk, ook met 20 s nog | notities/speer.md |
