@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 27-12-2026 | N'ondo: Test 2 staat er. De steek raakt niet hoger dan 0,5 Amir, zodat een sprong er echt overheen gaat, en de lichtworp zit achter een schuif, standaard aan (keuzes van Claude, Tom speelt hem nog) | Tom vroeg het gevecht precies volgens de overdracht | notities/nando.md, notities/nando-gevecht.md |
 | 27-12-2026 | N'ondo komt uiteindelijk in Co-op met een vinkje dat zijn speer zeker een keer per potje valt, is aan en uit te zetten, en krijgt in het begin dezelfde waarde bij het trekken als Reinier. Nog te bouwen | Tom: net als Kovu bij Reinier | notities/nando.md |
 | 27-12-2026 | Golden Opportunity is de speer van N'ondo en gaat van hem droppen. Nog te bouwen, als N'ondo als vijand in Co-op zit | Tom: "ja de speer kan droppen van N'ondo" | notities/nando.md, notities/speer.md |
 | 27-12-2026 | De cooldown van Golden Opportunity gaat van 14 naar 30 s, overal; de rest blijft (vervangt de 14 s hieronder) | Tom: hij is te sterk, ook met 20 s nog | notities/speer.md |
