@@ -1,7 +1,7 @@
 // De deuren boven in Kofara (Co-op Survival, de map dye): wie op de galerij of het balkon naar buiten komt, blijft daar staan en zakt niet
 // naar de straat (vloerBij in de Verfhof). Per soort een vijand uit een bovendeur, en zijn vloer elke halve seconde nagekeken.
 // Daarna het venster lager, hoger en terug: ze blijven boven, op dezelfde plek van de galerij (vloerMeeStap).
-// node tools/kofara_deuren_test.js [--kaart dye|ishmul] [--shots map] [--html bestand]      --html: een andere index.html. Exitcode 1 bij een misser
+// node tools/kofara_deuren_test.js [--kaart dye|toren|ishmul] [--shots map] [--html bestand]      --html: een andere index.html. Exitcode 1 bij een misser
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..');
