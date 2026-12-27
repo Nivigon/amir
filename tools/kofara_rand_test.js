@@ -15,6 +15,7 @@ const srv = http.createServer((q, r) => { const p = path.join(ROOT, decodeURICom
   await page.evaluate(() => mpSoloOpen()); await page.waitForTimeout(500);
   await page.evaluate(k => { mpWijzig(() => { pvp.inst.modus = 'coop'; pvp.inst.kaart = k; }); mpStart(); }, process.argv.includes('--kaart') ? process.argv[process.argv.indexOf('--kaart') + 1] : 'dye');
   await page.waitForFunction(() => pvp && pvp.coop && running && !laadWacht, null, { timeout: 300000 });
+  await page.waitForTimeout(500); const rand0 = await page.evaluate(() => [endWall(), cliffAt().wall]);   // de rand van deze map, om mee te vergelijken
   await page.evaluate(() => { window.T = { vast: null, gast: null, host: 0, bijGast: 0 };
     hurtPlayer = function(){ if (mpcWissel) T.bijGast++; else T.host++; }; pvp.coop.fase = 'wacht'; pvp.coop.klok = 1e9;
     setInterval(() => { lives = 3; if (T.vast){ [world, ph] = T.vast; pvh = 0; onGround = true; jump = null; } if (T.gast) pvp.anders[1] = { nu: { x: T.gast[0], h: 0, l: 3, d: 0 } }; }, 16); });
@@ -32,6 +33,6 @@ const srv = http.createServer((q, r) => { const p = path.join(ROOT, decodeURICom
     meld((kooi >= 0 ? r.host : r.gast) >= 1 && r.dicht < 130, naam + ': wordt geraakt ' + JSON.stringify(r));
     if (map) await page.screenshot({ path: path.join(map, naam.replace(/\W+/g, '_') + '.png') });
   }
-  meld(await page.evaluate(() => Math.round(endWall()) > -2900 && cliffAt().wall < 400), 'de rand voor de host zelf blijft waar hij was');
+  meld(await page.evaluate(v => Math.abs(endWall() - v[0]) < 2 && Math.abs(cliffAt().wall - v[1]) < 2, rand0), 'de rand voor de host zelf blijft waar hij was');
   console.log(mis ? mis + ' fout' : 'alles goed'); await b.close(); srv.close(); process.exit(mis ? 1 : 0);
 });
