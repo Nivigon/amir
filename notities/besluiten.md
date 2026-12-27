@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 27-12-2026 | De beeldgrens van klein Kofara in Stad 26 blijft 3,4 Amir links van de stad; de rotsen die Amir tegenhouden vallen buiten beeld | Tom: je hoeft niet te zien wat daar is | notities/verfhof.md |
 | 27-12-2026 | Het nieuwe linkerdeel van groot Kofara staat in Stad 26: verlaten toren, grote boom met een zwaaiend skelet, begroeid hol, schaduw onder het decor, een rotslaag dichterbij en plekken voor de witte vogel. Klein Kofara in Co-op verandert niet | Tom: eerst in het testlevel, en neem de vogel en licht en diepte mee | notities/verfhof.md |
 | 27-12-2026 | Groot Kofara: in de grote kale boom links van de toren hangt een skelet aan een touw dat meebeweegt met de wind, zo licht mogelijk getekend (een plaatje dat draait, de wind van het spel, stil op de Chromebook en de telefoon) | Tom: het skelet moet meebewegen bij wind, met zo weinig mogelijk last van lag. Hoe dat technisch gaat is een keuze van Claude; nog niet gebouwd | notities/verfhof.md |
 | 27-12-2026 | In Co-op vallen de bandiet, schildbandiet en zweepman ook aan wie op een dierenkooi staat, vanaf de straat, en komen vijanden bij een gast aan de rand van het level, ook als zijn venster groter is dan dat van de host | Tom: links in Kofara en op de kooien rechts lieten alle vijanden je met rust | notities/multiplayer.md |
