@@ -2731,10 +2731,36 @@ async function tassenProef(R){
   meld(await H.page.evaluate(() => buitHeb('tas')), H.wie + ': vond het Hunter\'s Pack in de kar');
   const nog = await H.page.evaluate(() => { buitZet('tas', false); for (const p of pvp.spelers) buitZakken['tasKar' + p] = [true]; tasKarTrek(); return buitHeb('tas') || !buitZakken['tasKar' + pvp.mij].length; });
   meld(!nog, H.wie + ': dezelfde ronde geen tweede pack uit de kar (tasRondeVrij)');
-  // een volgende ronde mag weer: de gast heeft het al en krijgt goud
-  const g0 = await G.page.evaluate(() => pvp.coop.goud);
+  // het team rolt om het Hunter's Pack (TASDROP[4].rol). Mist er maar een, dan is het meteen van hem, ook als de trek van de ander was
+  await tot(H.page, () => pvp.coop.tasHeb && pvp.coop.tasHeb[pvp.spelers.find(p => p !== pvp.mij)] === 4, null, 8000);
   await H.page.evaluate(() => { pvp.coop.tasRonde = null; buitZakken['tasKar' + pvp.mij] = [false]; for (const p of pvp.spelers) if (p !== pvp.mij) buitZakken['tasKar' + p] = [true]; tasKarTrek(); });
-  meld(await tot(G.page, g0 => pvp.coop.goud > g0, g0, 4000), G.wie + ': had het al, kreeg goud uit de kar (' + await G.page.evaluate(() => pvp.coop.goud) + ')');
+  meld(await H.page.evaluate(() => { const r = buitHeb('tas') && !lrollen.length; buitZet('tas', false); return r; }), H.wie + ': de gast heeft het al, het pack uit de kar is meteen van de host');
+  // geen van beiden heeft het: van de grond, uit de kar en uit de baaskist begint een rol
+  await G.page.evaluate(() => { pvp.coop.koop.tas = 3; invHud(); });
+  await tot(H.page, () => pvp.coop.tasHeb[pvp.spelers.find(p => p !== pvp.mij)] === 3, null, 8000);
+  const rolOm = async (n, hKnop, gKnop) => {
+    for (const r of R) meld(await tot(r.page, () => lrollen.some(L => L.w.tas === 4 && !L.uit) && document.querySelectorAll('#lrolui button').length === 2 && /Hunter's Pack/.test(document.getElementById('lrolui').textContent), null, 4000), r.wie + ": rollen om het Hunter's Pack, " + n);
+    if (shots && n === 'van de grond'){ fs.mkdirSync(shots, { recursive: true }); await G.page.screenshot({ path: path.join(shots, 'rol_pack.png') }); }
+    await H.page.click('#lrolui ' + hKnop); await G.page.click('#lrolui ' + gKnop);
+  };
+  const rolWeg = async () => { for (const r of R) await tot(r.page, () => !lrollen.length, null, 12000); };
+  await H.page.evaluate(() => { pvp.coop.tasRonde = null; buitZakken.tasMens = [true]; tasMensTrek({ x: Math.round(world), base: Math.round(ph), mpSoort: 'bandiet' }); });
+  await tot(G.page, () => losTassen.length === 1, null, 4000);
+  await G.page.evaluate(() => { world = losTassen[0].x; ph = losTassen[0].h; losTasE(); });
+  await rolOm('van de grond', '.pas', '.rol');
+  meld(await tot(G.page, () => buitHeb('tas') && !losTassen.length, null, 4000) && await H.page.evaluate(() => !buitHeb('tas')), G.wie + ': rolt, de host past: het pack is van hem');
+  await rolWeg(); await G.page.evaluate(() => { buitZet('tas', false); invHud(); });
+  await tot(H.page, () => pvp.coop.tasHeb[pvp.spelers.find(p => p !== pvp.mij)] === 3, null, 8000);
+  await H.page.evaluate(() => { pvp.coop.tasRonde = null; for (const p of pvp.spelers) buitZakken['tasKar' + p] = [true]; tasKarTrek(); });
+  await rolOm('uit de kar', '.pas', '.pas');
+  meld(await tot(G.page, () => losTassen.length === 1 && losTassen[0].d.tas === 4 && !losTassen[0].d.rol, null, 4000), 'iedereen past: het pack ligt op de grond, zonder rol');
+  await rolWeg(); for (const r of R) await r.page.evaluate(() => { losTassen.length = 0; });
+  await H.page.evaluate(() => buitKistZet({ x: Math.round(world), h: Math.round(ph), direct: true, loot: { goud: 1, item: 'bones', kalebas: 1, tas: 4 } }, true));
+  await H.page.evaluate(() => { const i = kisten.findIndex(k => k.loot && k.loot.tas), k = kisten[i]; k.open = true; k.gegeven = true; mpcKistPak(i, k.inhoud.findIndex(x => x.s === 'tas'), pvp.mij); });
+  await rolOm('uit de baaskist', '.rol', '.pas');
+  meld(await tot(H.page, () => buitHeb('tas'), null, 4000) && await G.page.evaluate(() => !buitHeb('tas')), H.wie + ': rolt, de gast past: van de host');
+  await rolWeg(); await H.page.evaluate(() => { buitZet('tas', false); invHud(); });
+  await G.page.evaluate(() => { pvp.coop.koop.tas = 4; invHud(); });
   // heeft iedereen er een, dan valt er geen meer (tasNodig): de gast meldde het de host met 'tasHeb'
   meld(await tot(H.page, () => !!(pvp.coop.tasHeb && pvp.spelers.every(p => p === pvp.mij || pvp.coop.tasHeb[p] === 4)), null, 8000), H.wie + ': weet dat de gast het pack al heeft (tasHeb)');
   meld(await H.page.evaluate(() => tasNodig(4)), H.wie + ': zelf nog zonder, dus het kan nog vallen (tasNodig)');
@@ -2752,7 +2778,11 @@ async function tassenProef(R){
   meld(cp.een.length === 1 && cp.een[0].tas === 5 && cp.na === 1, H.wie + ': een Caravan Pack uit een kill, dezelfde ronde geen tweede tas ' + JSON.stringify(cp));
   meld(await tot(G.page, () => losTassen.length === 1 && losTassen[0].d.tas === 5, null, 4000), G.wie + ': ziet het Caravan Pack op de grond');
   await G.page.evaluate(() => { world = losTassen[0].x; ph = losTassen[0].h; losTasE(); });
-  meld(await tot(G.page, () => buitHeb('tas5') && !losTassen.length, null, 4000), G.wie + ': pakt het via de host');
+  for (const r of R) meld(await tot(r.page, () => lrollen.some(L => L.w.tas === 5 && !L.uit) && document.querySelectorAll('#lrolui button').length === 2 && /Caravan Pack/.test(document.getElementById('lrolui').textContent), null, 4000), r.wie + ': rollen om het Caravan Pack');
+  if (shots) await G.page.screenshot({ path: path.join(shots, 'rol_caravan.png') });
+  await H.page.click('#lrolui .pas'); await G.page.click('#lrolui .rol');
+  meld(await tot(G.page, () => buitHeb('tas5') && !losTassen.length, null, 4000) && await H.page.evaluate(() => !buitHeb('tas5')), G.wie + ': rolt, de host past: het is van hem');
+  await rolWeg();
   // Equip: het gedragen Hunter's Pack ligt dan op de grond, bij allebei
   const cq = await G.page.evaluate(() => { tasEquip(5); return { tas: pvp.coop.koop.tas, max: invMax(), grond: losTassen.map(t => t.d.tas), niet: losTasNiet(losTassen[0]) }; });
   meld(cq.tas === 5 && cq.max === 12 && cq.grond.join() === '4' && /bigger bag/.test(cq.niet), G.wie + ": Equip, 12 plekken, het Hunter's Pack op de grond " + JSON.stringify(cq));
@@ -2760,10 +2790,11 @@ async function tassenProef(R){
   await H.page.evaluate(() => { buitZet('tas', false); world = losTassen[0].x; ph = losTassen[0].h; losTasE(); });
   meld(await H.page.evaluate(() => buitHeb('tas')) && await tot(G.page, () => !losTassen.length, null, 4000), H.wie + ': raapt het op, bij de gast weg');
   meld(await tot(H.page, () => pvp.spelers.every(p => p === pvp.mij || pvp.coop.tasHeb[p] === 5) && !tasNodig(4) && tasNodig(5), null, 8000), H.wie + ": de gast telt mee voor het Hunter's Pack, het Caravan Pack kan nog vallen");
-  // uit de kar: de gast heeft het Caravan Pack al, dus 100 goud
+  // uit de kar: de gast heeft het Caravan Pack al, dus het is meteen van de host, zonder goud of rol
   const g2 = await G.page.evaluate(() => pvp.coop.goud);
   await H.page.evaluate(() => { pvp.coop.tasRonde = null; for (const p of pvp.spelers) buitZakken['tasKar' + p + '_5'] = [p !== pvp.mij]; tasKarTrek(); });
-  meld(await tot(G.page, g => pvp.coop.goud === g + 100, g2, 4000), G.wie + ': een tweede Caravan Pack uit de kar is 100 goud');
+  meld(await H.page.evaluate(() => { const r = buitHeb('tas5') && !lrollen.length; buitZet('tas5', false); return r; }), H.wie + ': de trek van de gast, die het al heeft: het Caravan Pack is van de host');
+  await wacht(600); meld(await G.page.evaluate(g => pvp.coop.goud === g, g2), G.wie + ': geen goud voor een tweede');
   // het amulet (WARD): de host trekt het uit een menselijke kill (de zak raak), het valt op de grond, de gast pakt het via de host
   const am = await H.page.evaluate(() => { pvp.coop.wardRonde = null; buitZakken.wardMens = [true]; buitZakken.wardSoort = ['schorpioen'];
     const o = { x: Math.round(world), base: Math.round(ph), mpSoort: 'bandiet' }; wardMensTrek(o); const t = losTassen.find(t => t.d && t.d.ward); return t ? t.d.ward : null; });
@@ -4397,7 +4428,7 @@ async function elk(H, G){
     const o = safeLoop;
     safeLoop = function(now){ const a = performance.now(); o(now); G.js += performance.now() - a; G.n++; };
   }, ["FOUT_GEZIEN", "laadOpen", "laadMis", "laadKapot", "stofStraal", "sand", "rocksL", "dwarrel", "holstamScherven", "losseSperen", "wapenrekken", "beetStukken", "fakkelVonken", "straalLijst", "straalMotes", "zhTauPlekken", "grains", "wdust", "rugSperen", "speerKopie", "prooiLijst", "prooiRanden", "vachtKlCache", "broekLapCache", "mkSkinBeeld", "mkLapCache", "critZak", "critFxLijst", "dust", "snowflakes", "weerDruppels", "mistStoten", "schildStof", "chips", "tonnen", "tonLens", "dkLijst", "dkCache", "waterRingen", "waterDruppels", "waterPlonzen", "splashes", "ravijnen", "stadNachtGloed", "fakkelLichten", "stadDeurWarmCache", "stadStroken", "stadDoorgangCache", "gifVijanden", "gifWacht", "gifFx", "gifPlas", "goudVliegers", "kisten", "runeGeraakt", "runeFlits", "runeSperen", "hppotions", "hppotionFx", "venom", "splat", "snakes", "lawaaiPulsen", "scorps", "panthers", "snowPuffs", "snowFx", "hyenas", "kooimannen", "vogels", "kruisbogen", "krbPijlen", "banVonken", "banDolken", "bandieten", "murKevers", "zweepmannen", "schildmannen", "bloedRand", "fosforSlangen", "fosforBrok", "fosforGroepen", "props", "grass", "scaleCache", "persKlad", "woedeVonken", "mpNaamBakken", "ravijnStenen"]);
-  if (args.includes('--winkeleerst')){
+  if (args.includes('--winkeleerst') && !args.includes('--tassen')){   // --tassen: niet nodig, en op de standaardmap (The Dye Yard) is de winkel geen kamer
     for (const r of ramen) meld(await tot(r.page, () => pvp.coop.inWinkel && binnenBij(world), null, 10000), r.wie + ': Start in the shop, ook ' + r.wie + ' staat in de winkel');
     // E bij de deur van de winkel (WK_DEUR): de eerste vraagt, de tweede is Ready, nog een keer Not ready
     await wacht(2500);
