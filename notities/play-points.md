@@ -14,7 +14,7 @@ staan je outfit, tint en titel klaar; sluiten brengt je terug. Zolang de shop op
   anderen. `ppKeus` geeft het gekozen ding van de tab met prijs, bezit en `zet`; `ppDoeHtml` maakt daar de knop onder Amir van:
   Wear, Buy en dan Confirm (`pp.zeker`, een dubbelklik telt niet), of bij te weinig punten een balk met wat je mist.
 - **Tabs** (`PP_TABS`): Outfits, Skin, Titles (ook de verdiende) en Fun. Een nieuwe tab: een regel daar, een tak in `ppKeus` en in `ppVakHtml`.
-- **Spear en Sticks** kiest welke outfits je bekijkt (`pp.wapen`), niet je wapen in de lobby. Kies je iets voor het andere wapen, dan
+- **Spear, Sticks en Torch** kiest welke outfits je bekijkt (`pp.wapen`), niet je wapen in de lobby. Kies je iets voor het andere wapen, dan
   wordt het alleen bewaard (`ppOutfitZet`).
 - **Tekenen** gaat uit de lus van de lobby (`mpBroekStart` roept `ppTeken`): Amir elk beeld, van de stilstaande kaarten een per beeld.
   `ppWinVul` bouwt alleen opnieuw als er iets veranderde (`pp.html`) en houdt dan focus, scrollplek en een halve pin vast.
@@ -27,11 +27,17 @@ staan je outfit, tint en titel klaar; sluiten brengt je terug. Zolang de shop op
 Back Streets via `kleiCoopStart`), tot 26-12-2026 alleen je huidtint. De vuurspuwer houdt daar zijn eigen tenue, en een level met
 `broekKeuze` zijn eigen keuze.
 
+## De outfits van de vuurspuwer (27-12-2026)
+
+Onder **Torch** staan de acht outfits van `VUUR_OUTFIT` (id's `vu4` tot `vu11`), getekend door `mpVuurTeken`. `ppWap` is het wapen dat je
+bekijkt; onder Skin en Fun valt Torch terug op Mkuki, want hij heeft geen huidtint en geen bommetje. Tot 27-12-2026 waren ze allemaal
+gratis. Wie er een droeg die hij niet kocht, krijgt vanzelf Baobab Smoke (`mpBroekEigen`). Geen cadeaupunten bij deze overgang (Tom).
+
 ## Punten, titels en bezit
 
-- **Basis**: Mkuki Outfit 1 en Homefinder (`PP.basis`). De andere outfits kosten punten (`PP.prijs`, dezelfde tabel als
+- **Basis**: Mkuki Outfit 1, Homefinder en Baobab Smoke (`PP.basis`): iedereen heeft ze, ook een nieuwe speler, zonder regel in de Sheet. De andere outfits kosten punten (`PP.prijs`, dezelfde tabel als
   `PP_PRIJS` in het script: Outfit 2 en 3, Ice Warder, Moss Cleaver 50; Outfit 4, Firedancer 75; Outfit 5 en 6, Dawnbreaker,
-  Show Stopper 100); de huidtinten 40). Iets zonder prijs is van iedereen. De pijltjes in de lobby slaan wat je niet hebt over (`mpBroekVrij`),
+  Show Stopper 100; van de vuurspuwer Palm Wine, Copper Flame en Hibiscus Flame 50, Dusk Kindler en White Blaze 75, Bone Ember 100, Sunbird 125; de huidtinten 40). Iets zonder prijs is van iedereen. De pijltjes in de lobby slaan wat je niet hebt over (`mpBroekVrij`),
   en wie alleen de basis heeft mag dezelfde outfit dragen als een teamgenoot (de naambordjes houden ze uit elkaar).
 - **Verdienen** (alleen het script rekent, `ppVerdien`, een keer per regel op `rid`): alleen nog met spelen van Co-op, op
   verzoek van de opdrachtgever (05-12-2026). Een potje Survival (`eind` zonder episode) geeft 1 per drie gehaalde rondes
@@ -170,6 +176,7 @@ terwijl een koop loopt telt niet (`pp.koopt`).
 // ---- Play Points: punten voor testers en de Wardrobe (PP in het spel) ----
 const PP_TAB = 'Play Points';
 const PP_PRIJS = { mk2: 50, mk3: 50, mk4: 75, mk5: 100, mk6: 100, icewarder: 50, mosscleaver: 50, firedancer: 75, dawnbreaker: 100, showstopper: 100,
+  vu11: 50, vu5: 50, vu9: 50, vu6: 75, vu4: 75, vu8: 100, vu10: 125,
   huid_ebony: 40, huid_onyx: 40, bommer: 1 };
 const PP_TITEL_PRIJS = 1, PP_WELKOM = 20, PP_EPISODE = 5, PP_RONDES = 3;
 const PP_WW = '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4';   // TLOG.ww in het spel
