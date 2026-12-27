@@ -1618,18 +1618,29 @@ misser van de kooiman). Alle drie spelen op de gedeelde AudioContext (`zhKlank`)
 een begrenzer, zodat harder ook harder klinkt zonder te kraken. Later op verzoek: de klap uit (`ZH.klapVol` 0, alleen de brul) en
 het beeld schudt harder (`ZH.schok` 0,7).
 
-### Phoenix Seed, het hart van Torch (gebouwd, 25-12-2026)
+### Impundulu Seed, het zaad van Torch (25-12-2026, nieuw effect en nieuwe naam 27-12-2026)
 
-`phoenix` in `MPC_WINKEL` (`vuur: true`), `ZH.kleur`, `ZH.beeld`, `ZH.icoon`, `ZH.tauGoud`, `zhZaadImg`, `tauGoudImgs`, `MPC_REVIVE`
+`phoenix` in `MPC_WINKEL` (`vuur: true`), `IMP`, `ZHP`, `ZHR`, `zhPlant`, `zhBid`, `impAchter`, `impVoor`, `impVloer`, `impWeg`, `impRitueel`, `ZH.beeld`, `ZH.icoon`, `zhZaadImg`, `impVleugel`, `MPC_REVIVE`
 
-Silver Pride voor wie met de fakkel speelt: hetzelfde effect, dezelfde prijzen (35, 50, 65 en solo 50, 80, 110) en dezelfde regels. Het **is** de code van `ZH` met een
-tweede kleur, geen tweede systeem: het zit in dezelfde tas (`zhCarry`), en `mpVuur()` zegt of het bij jou een zaad of een hart is.
-- **De kleur hangt af van wie hem neerlegt**, niet van wie kijkt: `z.vuur` op het hart in `zhLijst`, en `v: 1` in het bericht `zh`. Bij de iconen van je teamgenoten
-  beslist `mpVuurVan(p)`.
-- **Het beeld** is vooraf omgekleurd met `tools/phoenix_item.py` (geen filter in het spel): `items/phoenix/zaad.png`, `zaad_icoon.png` en Tau in goud
-  (`karakters/amir/tau/goud/`, alleen geladen als er een Torch meespeelt). Zonder het leeuwenmedaillon. Het licht, de vonken, de ring en de flits staan per kleur in `ZH.kleur`.
-- Het geluid is voorlopig dat van Silver Pride. Tau en `karakters/amir/tau/goud/` hebben geen kleine versie (`KLEIN_ZONDER`).
-- Proef: `node tools/vuurcity_test.js [map] raid winkel` (solo) en `node tools/mptest.js --vuur gast --spelers 2 --deel winkel` (samen, ook `host`).
+De revive van wie met de fakkel speelt, met dezelfde prijzen als Silver Pride (35, 50, 65 en solo 50, 80, 110). Eerst heette hij Phoenix Seed; de Impundulu is de bliksemvogel uit Zuid-Afrikaanse
+verhalen. In de code heet hij nog `phoenix`. Hij zit in dezelfde tas als het hart (`zhCarry`) en in dezelfde lijst (`zhLijst`); `z.vuur` (en `v: 1` in het bericht `zh`) zegt dat het dit zaad is, `mpVuurVan(p)` beslist bij de iconen van een teamgenoot.
+- **Vooraf planten**: `zhPlantLeg`, `zhPlantWek`, `zhPlantStap`, `zhPlantTeken`, `zhVuurstoot`, `zhPlantMeld`. G plant het zaad voor zijn voeten, ook solo.
+  Ongeplant doet het niets, ook niet als je zelf valt (`zhZelfKlaar`, in `reviveZelfKan`, dus dan is het game over als niemand meer leeft).
+  - Zelf dood: na `ZH.soloWacht` vanzelf (`reviveZelfStap`), op de plek van het zaad. Een teamgenoot: nog eens G (`zhPlantWek`), van elke afstand. Ligt er niemand, dan pakt G naast het zaad het weer op.
+  - Geplant blijft `zhCarry` 1 en is `zhPlant` gezet; pas als hij afgaat telt de tas af. Winkel, Undo en verkopen weten dus van niets. De anderen lezen de plek uit de stand (`zp`), en een herverbinding bewaart hem.
+  - Einde van een ronde, of naar de winkel, de arena of een volgend level: terug in de tas (`zhPlantStap`). Lig je dan dood, dan blijft hij liggen tot je weer staat. In een Co-op episode telt een level als een ronde.
+  - De herinnering aan het begin van de ronde staat boven de actiebalk (`zhPlantMeld`), want `flashHint` zit in The Raid achter de balk van de poort. Het vakje gloeit zolang hij niet geplant is, en als je een teamgenoot kunt wekken.
+- **Het effect** (`IMP`): 3,8 s opbouw (`opbouw`, met de hartslag van `zhSlagTijden`): het lijk brandt tot as, een smeulend spoor met vonken loopt over de grond naar het zaad, wortels van licht groeien de grond in, het wordt donker. Dan de
+  bliksem, een vuurzuil en grondvuur (de vellen van `VF`), en hij verschijnt gloeiend (`zhAsAlfa`, `impBeeld`) met twee vleugels van vlammen op zijn rug, die met hem meelopen en uitdoven. Geen leeuw en geen brul.
+  Tom stelde de getallen af in het bord "Impundulu Seed tuner" (artifact buiten het spel, stand van 27-12-2026: de standaard); de namen in `IMP` zijn dezelfde. `impAchter` tekent achter Amir (in `zhTeken`), `impVoor` over alles heen (in `zhTauNa`).
+- **Niets hangt in de lucht**: `impVloer` loopt vanaf het zaad de vloer na per 8 px, van trede tot trede (`vsTrapH`, net als het vuur op een trap), en `impWeg` doet dat van het lijk naar het zaad. Grondvuur, gloed, wortels en as volgen die vloer en stoppen
+  bij een ravijn, een muur of de rand van een galerij; elke trede heeft zijn eigen strook. Over een gat ligt geen spoor, daar springen alleen de vonken over. Op planken of een brug (`impVast`) blijven de wortels in het hout (`IMP.plank`).
+- **Een teamgenoot wekken** (`ZHR`, `zhBid`): Amir staat 2,1 s stil met de fakkel in twee handen, alsof hij bidt (set `bid`, `tools/vuuramir/bid.py`), in de lichtbol van Bennu (`bnBolTeken`, goud) en onkwetsbaar; vijanden worden niet weggeduwd. Een straal met
+  lichtbolletjes gaat van zijn fakkel naar het zaad en tegelijk trekken bolletjes van de gevallene over de grond erheen. `d: 1` in het bericht `zh` zegt dat iemand bidt (`z.door`), zodat iedereen de bol en de straal ziet. Hij kan het niet starten in de lucht of midden in een aanval.
+- De vuurstoot (`zhVuurstoot`) duwt bij het opstaan mensen en hyena's weg zonder schade, bij wie de vijanden bestuurt; niet de slangen, schorpioenen en bazen.
+- **Geluid** (`IMP_KLANK`, `sounds/impundulu/`, uit `tools/impundulu_geluid.sh`): het knetterende spoor, de donder en het vuur op de inslag, de vleugels, en Amir die de naam zegt: zacht als hij bidt (`bid`), geroepen als hij zelf terugkomt (`op`). De hartslag is die van Silver Pride.
+- **Beeld**: `items/phoenix/` (`zaad.png` en `zaad_icoon.png` uit `tools/impundulu_item.py`, `vleugel.webp`), bronnen in `bron/`. De bronnen van 27-12-2026 zijn schermopnames; Tom downloadt de originelen, dan gaan ze eruit.
+- Proef: `node tools/vuurcity_test.js [map] raid winkel` (solo, en het wekken met een schijnspeler) en `node tools/mptest.js --vuur gast --spelers 2 --deel winkel` (samen, ook `host`; vraagt veel geheugen).
 
 ### Feathers of the Bennu, de veren van de speerspeler (Test 94, 23-11-2026)
 

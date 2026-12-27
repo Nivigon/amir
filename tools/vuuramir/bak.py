@@ -57,6 +57,9 @@ RECEPT = {
                   t=[0, .1, .16, .2, .24, .28, .32, .35, .38, .42, .46, .56, .6, .64, .68, .74, .78, .82, .86, .9, .94, .98, 1.04, 1.08, 1.12, 1.16, 1.2], eind=1.24, raak=.46, los=1.0),
     # ineenkrimpen als hij geraakt wordt (tools/vuuramir/flinch.py): dezelfde beelden en hetzelfde tempo als FLINCH.ms in de HTML. Tot beeld 4 (0,335 s) krimpt hij
     'flinch': dict(anim='flinch', b=[20, 22, 24, 26, 27, 71, 74, 77, 82, 87, 92], t=[0, .045, .085, .125, .165, .335, .395, .455, .515, .585, .655], eind=.735),
+    # bidden met de fakkel in twee handen (tools/vuuramir/bid.py): optillen, een adem lang stil, en vanaf `los` weer zakken. Duurt even lang als ZHR.bid in de HTML
+    'bid': dict(anim='bid', b=[106, 102, 99, 96, 93, 0, 6, 12, 18, 24, 30, 36, 42, 48, 54, 60, 93, 96, 99, 102, 106],
+                t=[0, .05, .1, .15, .2, .26, .4, .54, .68, .82, .98, 1.14, 1.3, 1.46, 1.62, 1.78, 2.08, 2.15, 2.21, 2.27, 2.33], eind=2.4, los=2.08),
     # de sprong: dezelfde zeven houdingen en dezelfde fases als de gewone Amir (J_CROUCH tot J_LAND), beeld 0 is staand
     'sprong': dict(anim='sprong', b=list(range(7)), t=gelijk(0, .7, 7), eind=.7),
     # de ren: een lus van twaalf beelden, twee passen. eind is een hele lus op sprintsnelheid; VA.ren in de HTML rekt hem bij lopen

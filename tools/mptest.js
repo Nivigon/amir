@@ -523,7 +523,7 @@ async function islotZienProef(R){
 // --vuur host,gast: de vuurspuwer in Co-op (vsTref, vsMeld, vsKoolVan, vsAnderStap). Voor elke speler met de fakkel: de anderen zien
 // zijn eigen beelden in zijn outfit, zijn vlam en zijn spuw; zijn klap, vuur, verkoolde grond en stoot doen bij de host wat ze
 // solo doen, en een kill (ook door branden) staat op zijn naam.  node tools/mptest.js --vuur gast --spelers 2 [--shots map]
-// --deel trap (alleen op --kaart ishmul), flex (de fakkel uit en aan), vuur (beeld, klap, spuw, grond, val), kit (stoot, schild, kooi, projectiel), winkel (de upgrades van de stoot, de Phoenix Seed), kalebas (KAL) of soorten: los van elkaar, twee tegelijk mag
+// --deel trap (alleen op --kaart ishmul), flex (de fakkel uit en aan), vuur (beeld, klap, spuw, grond, val), kit (stoot, schild, kooi, projectiel), winkel (de upgrades van de stoot, de Impundulu Seed), kalebas (KAL) of soorten: los van elkaar, twee tegelijk mag
 async function vuurProef(R, wie){
   const H = R[0], deel = opt('--deel', 'alles'), doe = d => deel === 'alles' || deel === d;
   await tot(H.page, () => pvp.coop && pvp.coop.ronde >= 1, null, 60000);
@@ -687,17 +687,23 @@ async function vuurProef(R, wie){
     for (const r of rest) meld(await tot(r.page, p => pvp.anders[p].g && pvp.anders[p].g.l === 2 && !(pvp.anders[p].g.lm > 3), slot, 3000), n + r.wie + ' ziet 2 levens bij ' + A.wie + ', van 3');
     await A.page.evaluate(() => { ilv = { st: 'los', t: 0, n: 0, doel: 5, r: pvp.coop.ronde, op: 1 }; godMode = false; invuln = 0; hurtPlayer(true, 0.5); godMode = true; }); meld(await A.page.evaluate(() => ilv === null && lives === 2), n + 'een treffer eet het paarse leven, de echte blijven');
     await H.page.evaluate(() => { pvp.coop.fase = 'wacht'; pvp.coop.klok = 1e9; }); await A.page.evaluate(() => { delete pvp.coop.koop.iluvatar; ilvReset(); lives = 3; });
-    // de Phoenix Seed voor een teamgenoot: kopen, G, en iedereen ziet hem in vuur en goud; dan valt hij zelf
+    // de Impundulu Seed voor een teamgenoot: kopen, G, en iedereen ziet hem in vuur en goud; dan valt hij zelf
     const B = rest[0], bs = await B.page.evaluate(() => pvp.mij); await sta();
     const pz = await A.page.evaluate(() => { const C = pvp.coop; C.goud = 200; delete C.koop.phoenix; zhCarry = 0; const g = C.goud; mpcWinkelKoop(MPC_WINKEL.find(q => q.k === 'phoenix')); return [g - C.goud, zhCarry]; });
-    meld(pz[0] === 35 && pz[1] === 1, n + 'Phoenix Seed voor 35 goud'); meld(await tot(B.page, () => /zaad_icoon/.test(document.getElementById('mptk').innerHTML) && !/hart_icoon/.test(document.getElementById('mptk').innerHTML), null, 5000), n + B.wie + ' ziet het zaad op zijn kaartje');
+    meld(pz[0] === 35 && pz[1] === 1, n + 'Impundulu Seed voor 35 goud'); meld(await tot(B.page, () => /zaad_icoon/.test(document.getElementById('mptk').innerHTML) && !/hart_icoon/.test(document.getElementById('mptk').innerHTML), null, 5000), n + B.wie + ' ziet het zaad op zijn kaartje');
     await B.page.evaluate(() => { window.__op = false; clearInterval(window.__opT); window.__opT = setInterval(() => { if (!dead && lives === 1 && zhOntwaakT > 0 && invuln > 2) window.__op = true; }, 8); godMode = false; invuln = 0; lives = 1; hurtPlayer(true); }); await tot(A.page, p => pvp.anders[p].g && pvp.anders[p].g.d, bs, 6000);
+    // eerst planten, dan weglopen en wekken: hij staat op bij het zaad
     await A.page.evaluate(() => { cv.focus(); }); await toets('keydown', 'g'); await toets('keyup', 'g');
-    for (const r of R) meld(await tot(r.page, () => zhLijst.length === 1 && zhLijst[0].vuur === true, null, 3000), n + r.wie + ' ziet het zaad in vuur en goud');
+    meld(await tot(A.page, () => !!zhPlant && zhCarry === 1 && zhNeerT <= 0 && !zhLijst.length, null, 3000), n + 'G plant het zaad, er gaat nog niets af');
+    for (const r of rest) meld(await tot(r.page, p => Array.isArray(pvp.anders[p].g && pvp.anders[p].g.zp), slot, 3000), n + r.wie + ' ziet het geplante zaad liggen');
+    const zx = await A.page.evaluate(() => { const x = zhPlant.x; world += 260; return x; });
+    if (shots) for (const r of R) await r.page.screenshot({ path: path.join(shots, 'phoenix_geplant_' + A.wie + '_bij_' + r.wie + '.png') });
+    await toets('keydown', 'g'); await toets('keyup', 'g');
+    for (const r of R) meld(await tot(r.page, x => zhLijst.length === 1 && zhLijst[0].vuur === true && zhLijst[0].x === x && !!zhLijst[0].van, zx, 3000), n + r.wie + ' ziet het zaad kloppen waar het geplant is');
     if (shots) for (const r of R){ await tot(r.page, () => zhLijst[0] && zhLijst[0].t > zhUitT() + 0.4, null, 9000); await r.page.screenshot({ path: path.join(shots, 'phoenix_' + A.wie + '_bij_' + r.wie + '.png') }); }
-    meld(await tot(B.page, () => window.__op, null, 9000), n + B.wie + ' komt eruit, onkwetsbaar'); await B.page.evaluate(() => { godMode = true; });
+    meld(await tot(B.page, () => window.__op, null, 9000) && await B.page.evaluate(x => Math.abs(world - x) < 80, zx), n + B.wie + ' komt eruit bij het zaad, onkwetsbaar'); await B.page.evaluate(() => { godMode = true; });
     for (const r of R) await tot(r.page, () => !zhLijst.length && zhOntwaakT <= 0, null, 15000);
-    await A.page.evaluate(() => { mpcWinkelKoop(MPC_WINKEL.find(q => q.k === 'phoenix')); window.__zh = zhCarry; godMode = false; invuln = 0; lives = 1; hurtPlayer(true); });
+    await A.page.evaluate(() => { mpcWinkelKoop(MPC_WINKEL.find(q => q.k === 'phoenix')); window.__zh = zhCarry; zhPlant = { x: Math.round(world), h: Math.round(ph) }; godMode = false; invuln = 0; lives = 1; hurtPlayer(true); });
     for (const r of R) meld(await tot(r.page, () => zhLijst.length === 1 && zhLijst[0].vuur === true, null, 8000), n + r.wie + ' ziet zijn eigen zaad kloppen als hij zelf valt');
     meld(await tot(A.page, () => !dead && lives === 1 && invuln > 1 && zhCarry === 0, null, 9000), n + 'en hij staat zelf weer op'); await A.page.evaluate(() => { godMode = true; });
     for (const r of R) await tot(r.page, () => !zhLijst.length && zhOntwaakT <= 0, null, 15000);
@@ -2729,7 +2735,7 @@ async function terugProef(R){
     const vroeg = await G.page.evaluate(() => { const A = pvp.anders[0], g = A.g, l = lives; A.g = null; world = -2550; pvp.herin = { st: null }; mpTerugNaLos(); A.g = g; lives = l; return [world, A.nu.x]; });
     meld(Math.abs(vroeg[0] - vroeg[1]) < 400, ronde + ': ook als er nog geen beeld van de host is (' + vroeg + ')');
     const wp = await G.page.evaluate(() => ({ w: pvp.wapen[pvp.mij], stok: STOK_AAN, hand: spear || spearFound, br: pvp.broek[pvp.mij], lijst: mpBroekLijst() === MP_VACHT }));
-    if (gVuur) meld(await G.page.evaluate(() => vsBashUp('sterk') && vsBashUp('beide') && !vsBashUp('vaart') && vsStootN === 2 && zhCarry === 1), ronde + ': zijn upgrades en de Phoenix Seed zijn er nog');
+    if (gVuur) meld(await G.page.evaluate(() => vsBashUp('sterk') && vsBashUp('beide') && !vsBashUp('vaart') && vsStootN === 2 && zhCarry === 1), ronde + ': zijn upgrades en de Impundulu Seed zijn er nog');
     if (gVuur){ const k = await G.page.evaluate(() => [kalAan(), kal.n, kalMax(), kal.d]); meld(k.join() === 'true,3,8,1', ronde + ': er zitten nog 3 van de 8 slokken in zijn kalebas (' + k + ')'); }
     if (gVuur) meld(await G.page.evaluate(() => mpVuur() && vsAan() && vuurAan() && mpBroekLijst() === MP_VUUR && /^vu/.test(pvp.broek[1])) && await tot(H.page, () => mpVuurVan(1) && !!vaVan(pvp.anders[1].g.im) && Array.isArray(pvp.anders[1].g.vv), null, 5000), ronde + ': weer de vuurspuwer, ook bij de host (' + wp.w + ', ' + wp.br + ')'); else
     if (gStok) meld(wp.w === 'stok' && wp.stok && !wp.hand && wp.lijst, ronde + ': weer met de stokken, zonder speer in de hand (' + wp.w + ', ' + wp.br + ')');

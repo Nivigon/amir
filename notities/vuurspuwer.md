@@ -98,7 +98,7 @@ de testlevels (regel 22): `mpWapenLevel` zet `VUUR_BASIS` in de kopie van de map
   of speler p de fakkel heeft zegt `mpVuurVan(p)`, of iemand hem heeft `mpVuurIemand()`.
 - **Eigen outfits** (zie "Outfits"), geen huidtint of Wardrobe; het voorbeeld naast de lobby is de set `rust` (`mpVuurTeken`).
 - **Winkel**: niets met `speer` of `stok` (`mpcWinkelVoorMij`), dus ook geen Silver Pride of Bennu. Wel wat `vuur: true` heeft, en dat ziet alleen hij: Heavy torch (`vsZwaar`) of Ilúvatar torch (`ILUVATAR`), Shoulder slam met drie
-  upgrades (het bordje Torch, zie "Mwenge 13 live" in `notities/vuurspuwer-kit.md`; het plaatje `items/winkel/stoot.png` uit `tools/stoot_icoon.js`) en de Phoenix Seed (tab Team, zie `notities/multiplayer.md`). Kovu's bijl valt niet uit een kist. Geen grondklap.
+  upgrades (het bordje Torch, zie "Mwenge 13 live" in `notities/vuurspuwer-kit.md`; het plaatje `items/winkel/stoot.png` uit `tools/stoot_icoon.js`) en de Impundulu Seed (tab Team, zie `notities/multiplayer.md`). Kovu's bijl valt niet uit een kist. Geen grondklap.
 - **Ketemba Clay en Oil of Mirrors** verdubbelen zijn schade (`vsRaak`), en aanvallen breekt de onzichtbaarheid.
 - **Tonnen** breken op de fakkel, een treffer per zwaai (`vsKlapStap`), niet op het vuur. Een vermomde spion raakt hij niet, ook niet met de schouderstoot (`vsVijanden`).
 - **Highscores**: geen, voor het hele team, ook als hij halverwege weggaat (`mpVuurPotje`, `DSV.ooit`, `hsEindToon`, `mpcEindToon`). In de testlog heet zijn wapen `fakkel`.
@@ -296,6 +296,7 @@ losse lagen; de vlam op de fakkel is een lus uit Grok (`vfVlam`, zie De vlammen 
 | `buk`, `laag`, `sluip` | omlaag en weer op, laag stil, sluipen | volgt `duckT`; laag 2 s, sluipen 12 beelden per seconde |
 | `ren` | de ren: zijn eigen lus, met de fakkel achter zich | 0,5 s per lus in de sprint, bij lopen maal 0,72 (`VA.ren`) |
 | `renslag` | een kortere slag in de ren; **niet in gebruik** sinds 23-12-2026: in de ren slaat hij met `slag1` en `slag2`, net als staand | |
+| `bid` | bidden voor een teamgenoot: de fakkel met twee handen recht voor zijn gezicht, een adem lang stil, en weer zakken (`tools/vuuramir/bid.py`; de weg omhoog is het zakken achterstevoren) | vast tot 2,08 s (`ZHR.vast`), duur 2,4 s |
 | `stoot` | de schouderstoot uit de hurk: borst naar de camera, sprong met de rug naar de camera, landen en doorstappen (`tools/vuuramir/stoot.py`) | raakt op 0,46 s, vrij vanaf 1,0 s |
 | `fontein` | hoofd achterover, na de slok | zolang de zuil duurt |
 | `neer` | doodgaan: de fakkel valt, dooft (`u` in vuur.json) en hij glijdt neer | 2,3 s, via `NEER.sets.vuur` |
