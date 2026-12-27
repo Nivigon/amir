@@ -57,9 +57,9 @@ let mis = 0; const meld = (o, t) => { console.log((o ? 'OK   ' : 'FOUT ') + t); 
     await p.evaluate(() => mpWijzig(() => { pvp.inst.modus = 'coop'; })); await p.click('#vgkaart'); await p.evaluate(() => mpStart()); await p.waitForTimeout(1500);
     meld(await p.evaluate(() => !vg.open && !startEl.inert && document.querySelector('#vgkaart video').paused), 'de start sluit de gids en stopt het kaartje'); meld(!p.fout.length, 'geen fouten ' + p.fout.join(' | '));
   };
-  // Mkuki en Bhubesi: het hele filmpje met de namen op tijd, elke ability, de verdieping (Mkuki heeft er nog geen), in het Engels en het Nederlands, ook op 1280x640
+  // Mkuki en Bhubesi: het hele filmpje met de namen op tijd, elke ability, de verdieping, in het Engels en het Nederlands, ook op 1280x640
   const stammen = async () => {
-    for (const taal of ['en', 'nl']){ const p = await nieuw(1366, 768, { 'amir.taal': taal });
+    await Promise.all(['en', 'nl'].map(async taal => { const p = await nieuw(1366, 768, { 'amir.taal': taal });
       for (const [w, map, tijden, eis] of [['speer', 'spear', [2, 6, 8, 10, 12, 13.8], 'Stab and shove,0 Throw,1 Blinding Sweep,3 Full Circle,4 Low sweep,2 ,-1'], ['stok', 'sticks', [1, 2.3, 4, 5.4, 7, 9], 'Two strikes,0 Block,1 The counter,2 ,-1 Ground slam,4 ,-1']]){
         await p.click('#mpwp' + w); await p.click('#vgkaart'); const uit = map + '_' + taal; await p.waitForFunction(() => [...document.querySelectorAll('#vechtgids img')].every(i => i.naturalWidth), null, { timeout: 15000 }).catch(() => {});
         meld(await speelt(p) && await past(p) && await p.evaluate(m => vg.nr === -1 && document.querySelector('#vechtgids video').src.endsWith(m + '/kit.webm') && document.querySelectorAll('.gtab').length === 3 && [...document.querySelectorAll('#vechtgids img')].every(i => i.naturalWidth), map), uit + ': de core kit past, met drie tabs');
@@ -71,7 +71,7 @@ let mis = 0; const meld = (o, t) => { console.log((o ? 'OK   ' : 'FOUT ') + t); 
         if (n){ await p.click('.gdoor'); meld(await past(p), uit + ': de verdieping past'); for (let i = 0; i < n; i++){ await p.hover('.gkaart:nth-of-type(' + (i + 1) + ')'); if (!await speelt(p) || await p.evaluate(() => vg.nr) !== i) meld(false, uit + ' kaart ' + i); }
           meld(await p.evaluate(() => [...document.querySelectorAll('.gkaart img')].every(i => i.naturalWidth)), uit + ': elke kaart heeft een plaatje'); await p.screenshot({ path: D + uit + '_diep.png' }); await p.click('.gkaart:nth-of-type(1)'); meld(await speelt(p) && await past(p), uit + ': groot'); }
         await p.click('.gtab:nth-of-type(1)'); await p.setViewportSize({ width: 1280, height: 640 }); await p.evaluate(w => vgOpen(w, 'core'), w); meld(await past(p), uit + ': past op 1280x640'); await p.setViewportSize({ width: 1366, height: 768 }); await p.keyboard.press('Escape'); }
-      meld(!p.fout.length, taal + ': geen fouten ' + p.fout.join(' | ')); }
+      meld(!p.fout.length, taal + ': geen fouten ' + p.fout.join(' | ')); }));
   };
   const samen = async () => {
     const p = await nieuw(1366, 768); await p.click('#mpwpvuur');
