@@ -7,6 +7,8 @@
 
 Draai het opnieuw na tools/vuuramir/bak.py. De kaart is een palet-png even groot als het vel: 0 is niets, 1 tot 6 de zones
 broek, doek, gordel (met de rafels onderaan de broek), biezen, armband, steen. De kleuren staan in VUUR_OUTFIT in het spel.
+Voor de vellen van scherp.py ligt er een gids in karakters/amir/vuur/bron/gids/<set>.png: welk kledingstuk een punt is volgens de hulpkleuren
+van de Grok-clip (1 tot 6 zoals hier, 7 huid, 0 onbekend). Waar die er is, gaat hij voor.
 Zie "Outfits" in notities/vuurspuwer.md.
 """
 import json, os, re, sys
@@ -85,6 +87,11 @@ def zones(im, naam=''):
         rest = (Z == 0) & vol & ~huid[T1] & (h >= 14) & (h < 62) & (s > .6) & (mx > 45)
         for k in (BROEK, BIES, BAND):
             p = rest & (Z == 0) & (cv2.dilate(u8(Z == k), np.ones((3, 3), np.uint8)) > 0); Z[p] = k
+    gp = f'{DIR}/bron/gids/{naam}.png'; G = cv2.imread(gp, 0) if naam and os.path.exists(gp) else None
+    if G is not None and G.shape == Z.shape and G.any():     # de hulpkleuren van de clip gaan voor; een los randpunt krijgt de zone die er in de clip naast ligt
+        bij = np.stack([dik(G == k, 5) for k in range(1, 7)]); weet = dik(G > 0, 5); fout = (Z > 0) & weet & ~np.take_along_axis(bij, np.maximum(Z.astype(int) - 1, 0)[None], 0)[0]
+        afst = np.stack([cv2.distanceTransform(u8(G != k), cv2.DIST_L2, 5) for k in range(1, 7)]); Z[fout] = np.where(afst.min(0) < 3, afst.argmin(0) + 1, 0)[fout]
+        Z = np.where((G > 0) & (G < 7), G, np.where(G == 7, 0, Z)).astype(np.uint8)
     # een restje van de oude steel in zijn vuist is even donker als de gordel: een los stukje stof bij de greep van de fakkel hoort nergens bij
     n, T, S, C = cv2.connectedComponentsWithStats(u8((Z == GORDEL) | (Z == DOEK)), connectivity=8); r = GREEP
     kleed = np.bincount(T[dik((Z == BROEK) | (Z == BIES), 7)], minlength=n) > 0

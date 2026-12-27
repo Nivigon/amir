@@ -7,6 +7,9 @@
 // bij de gasten, doden en revives.
 //
 //   node tools/mptest.js                 een potje van 90 s met drie spelers, alle vijanden aan (Both)
+//   node tools/mptest.js --vier --cb --kaart raid   vier vensters (de host en drie gasten): vier startplekken, iedereen ziet
+//                                        iedereen, en in The Raid de extra spion, vaker en de prijs van de patrouilles (vierProef);
+//                                        met --kaart heist het zwaarste konvooi met twee karren
 //   node tools/mptest.js --spelers 2     met twee spelers (de host en een gast), zoals voor stap 2
 //   node tools/mptest.js --duur 40       korter
 //   node tools/mptest.js --shots map     elke 10 s een schermafdruk van allebei
@@ -84,6 +87,8 @@
 //                                        gast zien ze bij zijn Amir, de host voert het gevolg uit (--shots map)
 //   node tools/mptest.js --terug --spelers 2 [--stokken gast]   terugkomen na een refresh (MP_TERUG): de gast ververst midden in de
 //                                        ronde en komt met Rejoin Co-op terug op zijn slot, met zijn goud en spullen
+//   node tools/mptest.js --heist --tweekar --cb --spelers 2   de set voor vier spelers (HEIST.vier) en twee karren: welke set bij
+//                                        hoeveel spelers, dan een konvooi met de kleine kar voor en een met hem achter (tweeKarProef)
 //   node tools/mptest.js --kvronde --cb --spelers 2   karavaanrondes op Ishmul (KV_RONDE): de rekensom, ronde 1 uit de
 //                                        deuren, ronde 2 een karavaan (dak, alarm, kist), de Water Court, ronde 3 weer de deuren
 //   node tools/mptest.js --multikill --spelers 2       de multikill telt per speler, en Amirs twee zinnen (amirZeg)
@@ -227,7 +232,7 @@ const geenSnel = args.includes('--geensnel');
 // --hostfps 25 of 25,20: de host tekent hooguit zoveel beelden per seconde, met tot zoveel ms willekeurige hik erbovenop
 // (een trage laptop als host: de gast hoort dan nog vloeiend te zien, zie pvpNetKlok)
 const hostFps = (opt('--hostfps', '') || '').split(',').map(Number);
-const N_SPELERS = Math.max(2, Math.min(3, Number(opt('--spelers', 3))));
+const N_SPELERS = args.includes('--vier') ? 4 : Math.max(2, Math.min(3, Number(opt('--spelers', 3))));
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png',
                 '.jpg': 'image/jpeg', '.mp3': 'audio/mpeg', '.webmanifest': 'application/manifest+json', '.css': 'text/css', '.webp': 'image/webp' };
@@ -1372,6 +1377,71 @@ async function heistProef(R){
   for (const r of R) meld(await tot(r.page, () => { const p = HEIST.puzzels.find(q => q.n === 4); return level.karavaan.stop === p.stop && kv && !kv.alarm; }, null, 6000), r.wie + ': ronde 4 (de eerste puzzel van niveau 4)');
   if (shots) await H.page.screenshot({ path: path.join(shots, 'heist_r4.png') });
   for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
+}
+// --heist --tweekar: vier spelers en twee karren (27-12-2026). Het aantal spelers wordt nagebootst in een stap zonder beeld
+// ertussen; daarna spelen host en gast echt een konvooi met de kleine kar voor, een met hem achter, en een gewoon konvooi
+async function tweeKarProef(R){
+  const [H, G] = R;
+  for (const r of R) await r.page.evaluate(() => { godMode = true; MPC.reviveNa = 999; HEIST.kist.wacht = 1; });
+  const set = await H.page.evaluate(() => {
+    const echt = pvp.spelers, uit = {}, trek = (n, solo) => { pvp.spelers = Array.from({ length: n }, (_, i) => i); pvp.solo = solo; const l = [];
+      heistZak = {}; for (let v = 1; v <= 10; v++) for (let i = 0; i < 12; i++) l.push(heistTrek(v, {}));
+      const R = { start: 3, erbij: 1, vij: Object.fromEntries(MP_SOORTEN.map(q => [q.k, q.k === 'reinier' ? 'uit' : q.var ? 'beide' : 'aan'])) }, C = {};
+      const k = []; for (let r = 1; r <= 12; r++) k.push(kvRondeKies(r, R, C));
+      return { vier: l.filter(p => HEIST.vier.includes(p)).length, oud: l.filter(p => HEIST.puzzels.includes(p)).length, kvier: k.filter(q => HEIST.vier.includes(q.p)).length, kver: Math.max(...k.map(q => Math.abs(q.p.c - q.doel))) }; };
+    uit.een = trek(1, true); uit.twee = trek(2, false); uit.drie = trek(3, false); uit.vier = trek(4, false);
+    pvp.spelers = [0, 1, 2, 3]; heistZak = {}; const a = heistTrek(4, {}); pvp.spelers = [0, 1, 2]; const b = heistTrek(4, {});   // een speler gaat weg
+    uit.weg = HEIST.vier.includes(a) && HEIST.puzzels.includes(b);
+    pvp.spelers = [0, 1, 2, 3]; uit.rei = Array.from({ length: 24 }, () => heistTrek(7, { heistUit: { reinier: true } })).every(p => !heistLeden(p).some(l => l[0] === 'reinier'));
+    pvp.spelers = echt; pvp.solo = undefined; heistZak = {}; return uit;
+  });
+  for (const k of ['een', 'twee', 'drie']) meld(set[k].oud === 120 && set[k].vier === 0 && set[k].kvier === 0, k + ' speler(s): de oude set, in The Heist en op Ishmul ' + JSON.stringify(set[k]));
+  meld(set.vier.vier === 120 && set.vier.oud === 0 && set.vier.kvier === 12 && set.vier.kver < 1.5, 'vier spelers: de set voor vier, in The Heist en op Ishmul ' + JSON.stringify(set.vier));
+  meld(set.weg && set.rei, 'gaat er een weg, dan is de volgende ronde weer de oude set; Reinier uit trekt geen Reinier');
+  meld(await G.page.evaluate(() => [...HEIST.puzzels, ...HEIST.vier].every(p => heistPuzzel(p.id) === p)), 'elke id is overal te vinden en komt een keer voor');
+  meld(await H.page.evaluate(() => HEIST.vier.filter(p => p.n === 10).every(p => [0, 1, 5, 12, 40].every(x => {
+    const e = heistExtraVier(p, x), k = q => (q.zakken || []).length + (q.kooitjes || []).reduce((a, b) => a + b, 0), n = heistLeden(p).length + k(p) + (p.kar2 ? k(p.kar2) : 0);
+    return e.length === Math.min(x, 12, 30 - n) && new Set(e.map(l => l[1].toFixed(2))).size === e.length && n + e.length <= 30; }))), 'na niveau 10: extra leden, elk een eigen plek, nooit meer dan 30 tegelijk');
+  meld(await H.page.evaluate(() => { const U = { krb: true, bandiet: true, schb_m: true }, q = heistSpawns(HEIST.vier.find(p => p.n === 9).leden, 0, { heistUit: U, heistVervang: 'chaser' }, true);
+    return q.every(s => s.k !== 'kruisboogbandiet' && !(s.k === 'schildman' && s.niveau === 'moeilijk')); }), 'uitgezette soorten worden ook hier vervangen');
+  const kies = await H.page.evaluate(() => { const l = HEIST.vier.filter(p => p.kar2 && p.zakken.concat(p.kar2.zakken).length), v = l.find(p => p.kar2.plek > 0), a = l.find(p => p.kar2.plek < 0); return [v.id, a.id]; });
+  for (const [nr, id] of kies.entries()){
+    const w = nr ? 'de kleine achter' : 'de kleine voor';
+    await H.page.evaluate(id => { heistTrek = () => heistPuzzel(id); pvp.coop.klok = 0.2; }, id);
+    for (const r of R) meld(await tot(r.page, id => { const p = heistPuzzel(id); return kv && !kv.alarm && kv.twee && kv.twee.plek === p.kar2.plek && kv.kar === KV.karren.groot && kv.twee.kar === KV.karren.klein && kv.twee.zakken.length === p.kar2.zakken.length; }, id, 8000), r.wie + ': ' + id + ' staat klaar met twee karren, ' + w);
+    await H.page.evaluate(() => { world = -1100; ph = 771; });
+    await G.page.evaluate(() => { world = -2900; ph = 771; });
+    meld(await tot(H.page, () => kv.fase === 'rij', null, 10000), 'iedereen op een dak: de stoet vertrekt');
+    meld(await H.page.evaluate(id => { const p = heistPuzzel(id), A = kvAw(); return kv.leden.length === heistLeden(p).length && kv.leden.filter(m => m.kvTrek && Math.abs((m.x - kv.twee.x) / A - 1) < 0.4).length === 2; }, id), 'host: alle leden lopen mee, twee trekkers voor de kleine kar');
+    await wacht(4000);
+    const rij = await Promise.all(R.map(r => r.page.evaluate(() => ({ d: (kv.twee.x - kv.x) / kvAw(), w: kv.twee.afst, x: kv.twee.x }))));
+    meld(Math.abs(rij[0].d - rij[1].d) < 0.02 && Math.abs(rij[0].x - rij[1].x) < 90 && rij.every(q => q.w > 200), 'onderweg: de tweede kar rijdt bij host en gast op dezelfde afstand, met draaiende wielen ' + JSON.stringify(rij));
+    meld(await tot(H.page, () => kv.fase === 'staat', null, 40000), 'de stoet staat stil');
+    meld(await tot(G.page, n => kv.fase === 'staat' && [bandieten, hyenas, kruisbogen, schildmannen, zweepmannen, kooimannen, reinieren].flat().filter(m => m.kvLid).length === n, await H.page.evaluate(() => kv.leden.length), 8000), 'gast: de stoet staat, met alle leden (' + await G.page.evaluate(() => MPC_LIJSTEN.map(q => [q.k, q.l().length]).filter(q => q[1]).join(' ')) + ')');
+    if (shots) for (const r of R){ fs.mkdirSync(shots, { recursive: true }); await r.page.screenshot({ path: path.join(shots, 'tweekar_' + nr + '_' + r.wie + '.png') }); }
+    // de grondklap: elke kar houdt de golf aan zijn eigen rand tegen, en alleen de geraakte schuift
+    const gk = await H.page.evaluate(() => { const S = []; kvPer(() => S.push(kvKarSpan(0))); const [g, k] = S, L = Math.min(g[0], k[0]) - 50, R = Math.max(g[1], k[1]) + 50, links = g[0] < k[0] ? g : k, rechts = g[0] < k[0] ? k : g;
+      const goed = kvKarGolf(L, R, 0) === links[0] && kvKarGolf(R, L, 0) === rechts[1] && kvKarGolf((links[1] + rechts[0]) / 2, R, 0) === rechts[0];
+      window.__x = [kv.x, kv.twee.x]; kvKarKlap(1, k[0], 0); return goed; });
+    await wacht(900);
+    const na = await H.page.evaluate(() => [kv.x - window.__x[0], kv.twee.x - window.__x[1]]);
+    meld(gk && Math.abs(na[0]) < 0.5 && na[1] > 5, 'de grondklap: elke kar een eigen rand, alleen de geraakte schuift (' + na.map(v => v.toFixed(1)) + ')');
+    await G.page.evaluate(() => { world = -2300; ph = 0; });
+    for (const r of R) meld(await tot(r.page, () => kv.alarm, null, 5000), r.wie + ': alarm');
+    for (const r of R) meld(await tot(r.page, () => { const uit = []; kvPer(() => uit.push(kv.dissel.plof && kv.zakken.every(z => z.st === 'leeg' || z.st === 'weg'))); return uit.length === 2 && uit.every(Boolean); }, null, 6000), r.wie + ': beide dissels en alle zakken op de grond');
+    const slang = await H.page.evaluate(id => { const p = heistPuzzel(id); return [snakes.filter(q => q.mpSoort === 'slang').length, p.zakken.length + p.kar2.zakken.length]; }, id);
+    meld(slang[0] === slang[1], 'uit elke zak een slang, van beide karren (' + slang + ')');
+    if (shots) for (const r of R) await r.page.screenshot({ path: path.join(shots, 'tweekar_' + nr + '_alarm_' + r.wie + '.png') });
+    await wacht(1500);                             // ook de kooitjes leeg
+    await H.page.evaluate(() => { for (const m of kv.leden){ m.hp = 0; if (schildmannen.includes(m)) schbSterf(m); else if (m.st) m.st = 'dood'; else m.state = 'dood'; } });
+    for (const r of R) meld(await tot(r.page, () => heistKist.st === 'open', null, 5000), r.wie + ': een kist, op de grote kar, is open');
+    await H.page.evaluate(() => { mpcZet(mpcLijst('snakes'), []); mpcZet(mpcLijst('scorps'), []); });
+    meld(await tot(H.page, () => pvp.coop.fase === 'wacht', null, 8000), 'alles dood: de ronde is voorbij');
+  }
+  // daarna een gewoon konvooi voor twee: de tweede kar is weg, ook bij de gast
+  await H.page.evaluate(() => { heistTrek = () => HEIST.puzzels[0]; pvp.coop.klok = 0.2; });
+  for (const r of R) meld(await tot(r.page, () => kv && !kv.alarm && !kv.twee && level.karavaan.stop === HEIST.puzzels[0].stop && !level.karavaan.kar2, null, 8000), r.wie + ': de volgende ronde weer een kar');
+  for (const r of R){ console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten'); const f = [...r.fouten].filter(t => !/ERR_TUNNEL_CONNECTION_FAILED/.test(t)); if (f.length) meld(false, r.wie + ' had fouten'); }
 }
 // --kvronde: karavaanrondes op Ishmul (KV_RONDE). Het level met de karavaan, de rekensom (cijfer per ronde, de keuze,
 // de knikkerzak), dan ronde 1 uit de deuren, ronde 2 (voor de winkel) een karavaan: dak, alarm, de
@@ -3541,6 +3611,56 @@ const MPCLEI = 1600;   // MPC_LEIBAND.max
 // de vaste proef: wat de spelers niet vanzelf doen, stap voor stap, met OK of FOUT per stap. R de ramen (host, gast,
 // en met drie spelers gast2), L wat er in de lobby gebeurde
 const meld = (ok, t) => { console.log((ok ? 'OK   ' : 'FOUT ') + t); if (!ok) process.exitCode = 1; return !!ok; };
+// --vier: vier vensters. Ieder een eigen, geldige startplek, iedereen ziet de drie anderen op hun plek, en in The Raid de
+// spionnen en de prijzen met vier spelers (RAID_JAS.vier), ook als er daarna een weggaat
+async function vierProef(R, L){
+  for (const [ok, t] of L) meld(ok === true, t + (ok === true ? '' : ' (' + ok + ')'));
+  const [H] = R;
+  for (const r of R) await r.page.evaluate(() => { godMode = true; });
+  const st = await Promise.all(R.map(r => r.page.evaluate(() => ({ mij: pvp.mij, x: world, start: mpStarts()[pvp.mij] }))));
+  meld(st.every((v, i) => v.mij === i && Number.isFinite(v.x) && Number.isFinite(v.start)) && new Set(st.map(v => v.start)).size === 4, 'vier geldige startplekken ' + JSON.stringify(st));
+  for (const r of R) meld(await tot(r.page, () => pvpAnderen().length === 3 && pvpAnderen().every(p => pvp.anders[p].g && Math.abs(pvp.anders[p].g.x - mpStarts()[p]) < 400), null, 15000), r.wie + ' ziet de drie anderen op hun plek');
+  if (shots){ fs.mkdirSync(shots, { recursive: true }); for (const r of R) await r.page.screenshot({ path: path.join(shots, 'vier_' + r.wie + '.png') }); }
+  meld(await tot(H.page, () => pvp.coop.ronde >= 1, null, 60000), 'ronde 1 loopt');
+  if (await H.page.evaluate(() => !!(level.raid && level.raid.length))){
+    meld(await tot(H.page, () => jasusis.filter(s => s.state === 'goed').length === 2, null, 15000), 'twee vermomde spionnen in plaats van een');
+    for (const r of R){ const p = await r.page.evaluate(() => [1, 2, 3].map(patPrijs).join()); meld(p === '70,125,170', r.wie + ': de patrouilles kosten 70, 125, 170 (' + p + ')'); }
+    const t = await H.page.evaluate(() => {
+      const c = pvp.regels.coop, a = [c.spionnen, c.spionAantal], uit = [];
+      for (const [s, n] of [[0, 1], [1, 1], [2, 2], [3, 3]]){ c.spionnen = s; c.spionAantal = n; uit.push(jasRaidStand() + 'x' + jasRaidAantal()); }
+      [c.spionnen, c.spionAantal] = a; return uit.join();
+    });
+    meld(t === '0x2,2x2,3x3,3x3', 'vaker en een meer, nooit boven 3, Off blijft Off (' + t + ')');
+    await H.page.evaluate(() => { pvp.coop.jasRonde = 2; pvp.coop.jasKlok = 0.1; });
+    meld(await tot(H.page, () => jasusis.filter(s => s.state !== 'goed').length === 2, null, 8000), 'ze slaan met zijn tweeen tegelijk toe');
+    for (const r of R.slice(1)) meld(await tot(r.page, () => jasusis.filter(s => s.state !== 'goed').length === 2, null, 8000), r.wie + ' ziet ze allebei');
+  }
+  if (await H.page.evaluate(() => pvp.regels.kaart === 'heist')){
+    // The Heist: ronde 1 komt uit de set voor vier, en dan het zwaarste konvooi met twee karren (v10a) tot en met het alarm
+    const id = await H.page.evaluate(() => pvp.coop.heist && pvp.coop.heist.id);
+    meld(/^v1/.test(id || ''), 'ronde 1 komt uit de set voor vier (' + id + ')');
+    await H.page.evaluate(() => { heistTrek = () => heistPuzzel('v10a'); for (const q of MPC_LIJSTEN) mpcZet(q, []); kv = null; pvp.coop.fase = 'wacht'; pvp.coop.klok = 0.2; });
+    for (const r of R) meld(await tot(r.page, () => kv && kv.twee && level.spawns.length === heistLeden(heistPuzzel('v10a')).length, null, 15000), r.wie + ': twee karren met alle leden');
+    for (const [i, r] of R.entries()) await r.page.evaluate(x => { world = x; ph = 771; }, [-1100, -2900, -1000, -3000][i]);
+    meld(await tot(H.page, () => kv.fase === 'rij', null, 15000), 'alle vier op een dak: de stoet vertrekt');
+    meld(await tot(H.page, () => kv.fase === 'staat', null, 45000), 'de stoet staat stil');
+    const n = await H.page.evaluate(() => kv.leden.length), tel = n => [bandieten, hyenas, kruisbogen, schildmannen, zweepmannen, kooimannen, reinieren].flat().filter(m => m.kvLid).length === n;
+    for (const r of R.slice(1)) meld(await tot(r.page, tel, n, 10000) && await tot(r.page, () => kv.fase === 'staat', null, 5000), r.wie + ' ziet alle ' + n + ' leden stilstaan');
+    if (shots) for (const r of R) await r.page.screenshot({ path: path.join(shots, 'heist_' + r.wie + '.png') });
+    await H.page.evaluate(() => kvAlarm());
+    for (const r of R) meld(await tot(r.page, () => kv.alarm && kv.dissel.t >= 0 && kv.twee.dissel.t >= 0, null, 8000), r.wie + ': alarm, beide dissels vallen');
+  }
+  await wacht(5000);
+  await H.page.evaluate(() => pvpGastWeg(3));
+  meld(await tot(R[1].page, () => pvp.spelers.length === 3, null, 8000), 'de vierde gaat weg: de rest speelt door');
+  meld(await R[1].page.evaluate(() => jasRaidStand() === 1 && jasRaidAantal() === 1 && patPrijs(1) === 30), 'met drie spelers weer de gewone spionnen en prijzen');
+  // fouten in de code en ontbrekende bestanden tellen; een 504 of een volle browser (vier vensters op een machine) alleen melden
+  for (const r of R){
+    const l = [...r.fouten], erg = l.filter(f => /^(fout:|404 )/.test(f));
+    meld(!erg.length, r.wie + ': geen fout in de code en geen 404' + (erg.length ? ' (' + erg.slice(0, 6).join(' | ') + ')' : ''));
+    if (l.length > erg.length) console.log('     ' + r.wie + ', van de machine: ' + l.filter(f => !erg.includes(f)).length + ' meldingen');
+  }
+}
 async function proef(R, L){
   const [H, G, G2] = R, drie = !!G2, allen = R.map(r => r.page);
   const elk = async (f, arg, max) => { for (const r of R) if (!await tot(r.page, f, arg, max)) return r.wie; return null; };
@@ -3802,7 +3922,7 @@ async function elk(H, G){
   const url = 'http://127.0.0.1:' + srv.address().port + '/index.html';
   const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });   // muziek mag zonder tik (de muziek van de Water Court, --wc)
   const ramen = [];
-  for (const wie of ['host', 'gast', 'gast2'].slice(0, N_SPELERS)){
+  for (const wie of ['host', 'gast', 'gast2', 'gast3'].slice(0, N_SPELERS)){
     const ctx = await browser.newContext({ viewport: { width: +opt('--breed', 1280), height: +opt('--hoog', 720) }, ...(args.includes('--hapert') ? { serviceWorkers: 'block' } : {}) });
     // --hapert: een haperende lijn. Het eerste verzoek van een op de drie frames van Amir (ook de skin) blijft 14 s hangen,
     // zodat de waakhond (laadWaak, na 12 s) het opnieuw vraagt met ?herh=n, en een op de drie mislukt een keer (de
@@ -3828,7 +3948,7 @@ async function elk(H, G){
     }
     // --cb: het Chromebook-profiel (CB, de kleine spriteset): zuiniger met geheugen, voor een machine waar twee vensters anders vastlopen
     // --cb gast: alleen deze spelers (zoals Rosa als gast op haar Chromebook en de host met de grote set)
-    const cbI = args.indexOf('--cb'), cbWie = cbI < 0 ? [] : args[cbI + 1] && !args[cbI + 1].startsWith('--') ? args[cbI + 1].split(',') : ['host', 'gast', 'gast2'];
+    const cbI = args.indexOf('--cb'), cbWie = cbI < 0 ? [] : args[cbI + 1] && !args[cbI + 1].startsWith('--') ? args[cbI + 1].split(',') : ['host', 'gast', 'gast2', 'gast3'];
     if (cbWie.includes(wie)) await ctx.addInitScript(() => { try { localStorage.setItem('amir.chromebook', '1'); } catch (e) {} });
     else if (cbI >= 0) await ctx.addInitScript(() => { try { localStorage.setItem('amir.chromebook', '0'); } catch (e) {} });
     if (args.includes('--huid')) await ctx.addInitScript(h => { try { localStorage.setItem('amir.rol', 'designer'); localStorage.setItem('amir.mphuid', h); } catch (e) {} }, opt('--huid', 'ebony'));
@@ -4071,7 +4191,12 @@ async function elk(H, G){
   await H.page.waitForTimeout(400);
   if (args.includes('--wijk')) await wijkLobby(H, G, opt('--zwaar', 'normal'), 'w' + (opt('--levels', '1-7').split('-')[0] - 1), lobby);
   if (args.includes('--shop')){ const goed = await shopLobby(H, G); await browser.close(); srv.close(); process.exit(goed ? 0 : 1); }
-  if (G2){
+  if (N_SPELERS === 4){
+    lobby.push([await H.page.evaluate(() => pvp.spelers.join() === '0,1,2,3'), 'de host heeft vier spelers in de lobby']);
+    if (opt('--kaart', null) === 'raid') lobby.push([await H.page.evaluate(() => /spies: often x2/.test(MP_BLOKKEN[0].sam(pvp.inst.coop)) || MP_BLOKKEN[0].sam(pvp.inst.coop)), 'de lobby zegt spies: often x2']);
+    for (const r of ramen.slice(1)) await r.page.evaluate(() => pvpEl('mpready').click());
+    await wacht(500);
+  } else if (G2){
     lobby.push([await H.page.evaluate(() => pvp.spelers.join() === '0,1,2'), 'de host heeft drie spelers in de lobby']);
     const br = await Promise.all(ramen.map(r => r.page.evaluate(() => pvp.broek.slice(0, 3).join())));
     lobby.push([br.every(b => b === br[0]) && new Set(br[0].split(',')).size === 3, 'drie broekkleuren, bij iedereen dezelfde (' + br[0] + ')']);
@@ -4129,6 +4254,7 @@ async function elk(H, G){
   let los = true;
   for (const r of ramen) los = await tot(r.page, () => running && !laadWacht, null, 90000) && los;
   meld(los, 'de gast is geladen: iedereen los');
+  if (N_SPELERS === 4){ await vierProef(ramen, lobby); await browser.close(); srv.close(); process.exit(process.exitCode || 0); }
   if (args.includes('--lusfout')){
     await H.page.evaluate(() => { window.__zb = zakBlok; zakBlok = () => { throw new Error('proeffout'); }; });
     for (let i = 0; i < 12; i++){
@@ -4482,6 +4608,7 @@ async function elk(H, G){
   if (args.includes('--dc')){ await dcProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--wc')){ await wcProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--kvronde')){ await kvRondeProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
+  if (args.includes('--tweekar')){ await tweeKarProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--heist')){ await heistProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--doodzicht')){ await doodZichtProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--karavaan')){ await karavaanProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
