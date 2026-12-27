@@ -1,13 +1,13 @@
 # Rollen om een vondst (LROL)
 
-Status (27-12-2026): ingebouwd, sinds 27-12-2026 ook voor het Hunter's Pack. Kop in de HTML: `// ---- rollen om een vondst`, net voor de amuletquest. Zoals in WoW: een zeldzame
+Status (27-12-2026): ingebouwd, sinds 27-12-2026 ook voor het Hunter's Pack en het Caravan Pack. Kop in de HTML: `// ---- rollen om een vondst`, net voor de amuletquest. Zoals in WoW: een zeldzame
 vondst in Co-op is van het team. Proef: `node tools/mptest.js --tassen --spelers 2`.
 
 ## Waarom en waarover
 
 Om een **amulet** (`notities/amulet.md`) en om **Veteran's Axe**, waar Duka Kovu van maakt (`notities/stokken.md`), en sinds 27-12-2026
-om het groene **Hunter's Pack** (Tom; `TASDROP[4].rol`), uit alle drie zijn bronnen: van de grond, uit de baaskist en uit de kar van The Heist.
-Niet om het blauwe Caravan Pack: daar geldt nog wie het eerst is (`rol: true` in `TASDROP[5]` zet het aan). Alleen met twee of meer spelers (`lrolAan`); alleen pak je het gewoon.
+om het groene **Hunter's Pack** en het blauwe **Caravan Pack** (Tom; `rol` in `TASDROP`), uit alle drie hun bronnen: van de grond, uit de baaskist en uit de kar van The Heist.
+Alleen met twee of meer spelers (`lrolAan`); alleen pak je het gewoon.
 
 ## Zo werkt het
 
@@ -18,7 +18,7 @@ Niet om het blauwe Caravan Pack: daar geldt nog wie het eerst is (`rol: true` in
    toetsen zijn al ergens aan gebonden). Het spel loopt door. Niets kiezen is Pass.
 3. Wie er al een heeft mag niet rollen, tenzij iedereen die het kan dragen er al een heeft (`lrolWie`). Een amulet: elk amulet telt,
    welke soort ook. De bijl: wie hem of Kovu heeft, en alleen de stokken rollen.
-   Het pack: wie het of een grotere tas heeft (`tasHoogste`) rolt nooit en kan het ook niet oprapen, want aan een tweede heb je niets.
+   Een tas: wie hem of een grotere tas heeft (`tasHoogste`) rolt nooit en kan hem ook niet oprapen, want aan een tweede heb je niets.
 4. Heeft iedereen gekozen of is de tijd om, dan gooit de host voor wie rolt 1 tot 100, altijd verschillend (gelijkspel bestaat dus
    niet). Een gewone worp, geen kans, dus geen knikkerzak. De hoogste wint; de uitslag blijft `LROL.uitslag` s staan.
 5. De winnaar krijgt het meteen. Is zijn tas vol, dan ligt een amulet bij zijn voeten, alleen voor hem (`d.voor`, `wardKrijg`).

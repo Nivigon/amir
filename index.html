@@ -61317,12 +61317,12 @@ INV_DING.brief = { naam: 'Torn note', knop: null, img: () => '<img src="' + BUIT
 // de gewone de zeldzame nooit in de weg zit. Wie een grotere tas heeft, telt als iemand die de kleinere al heeft (tasHoogste).
 // Gevonden zit het in je tas als buit (buit_tas en buit_tas5 in koop, telt geen plek, gaat mee in de rejoin en de episode); in het
 // tasscherm zet Equip het om (tasEquip): K.tas wordt 4 of 5 en je oude tas is weg (het Hunter's Pack ligt dan op de grond). Wie het al heeft (gedragen of in de tas)
-// vindt het niet nog eens: uit de kar krijgt hij dan TASDROP.goud, in de baaskist en op de grond laat hij het liggen voor
+// vindt het niet nog eens: uit de kar gaat het naar wie het nog mist (TASDROP.goud is de terugval, als de host nog niet wist dat hij het had), in de baaskist en op de grond laat hij het liggen voor
 // een teamgenoot ("You already carry one").
 const TASDROP = { bij: 0.9, h: 0.42, meld: 4,   // bij: hoe dicht (Amir) voor E; h: de hoogte op de grond (Amir); meld: om de hoeveel seconden een gast zijn tas opnieuw meldt (tasHebStap)
   // per tas (de plek in TASSEN): de kansen, het goud uit de kar als je hem al hebt, en de kleur van het licht op de grond
   4: { kar: [2, 15], baas: [1, 15], mens: [1, 250], goud: 40, kleur: [255, 210, 110], rol: true },     // rol: in Co-op rolt het team erom (LROL, Tom, 27-12-2026); 20% zeldzamer dan 1 op 6, 12, 200 (Tom, 20-12-2026)
-  5: { kar: [1, 30], baas: [1, 60], mens: [1, 1000], goud: 100, kleur: [95, 165, 255] } };   // een kwart van het Hunter's Pack (Tom, 22-12-2026)
+  5: { kar: [1, 30], baas: [1, 60], mens: [1, 1000], goud: 100, kleur: [95, 165, 255], rol: true } };   // een kwart van het Hunter's Pack (Tom, 22-12-2026)
 const TASVOND = [5, 4];                                // de tassen die je vindt, in de volgorde waarin de host trekt: de zeldzaamste eerst
 function tasVanDing(s){ return TASVOND.find(n => TASSEN[n].ding === s) || 0; }   // 'tas' of 'tas5': de plek in TASSEN, anders 0
 function tasZak(naam, n){ return n === 4 ? naam : naam + '_' + n; }              // de knikkerzak van een bron, een per tas
@@ -61545,7 +61545,7 @@ function drawLosTassen(groundY, scale, cx){
 }
 
 // ---- rollen om een vondst (LROL, zoals in WoW) ----
-// Een amulet, het Hunter's Pack (TASDROP[n].rol) en Veteran's Axe (waar Duka Kovu van maakt) zijn in Co-op van het team: wie met E (of in de baaskist) loot,
+// Een amulet, het Hunter's Pack en het Caravan Pack (TASDROP[n].rol) en Veteran's Axe (waar Duka Kovu van maakt) zijn in Co-op van het team: wie met E (of in de baaskist) loot,
 // start een rol (Tom, 21-12-2026). Iedereen ziet rechts een venster, met de muis Roll of Pass, LROL.t seconden; niets kiezen
 // is Pass. Het spel loopt door. Wie zoiets al heeft mag niet rollen, tenzij iedereen die het kan dragen het al heeft
 // (lrolWie); een tas nooit, aan een tweede heb je niets. De hoogste worp wint; de worpen zijn altijd verschillend, dus gelijkspel bestaat niet. Past iedereen, dan ligt
@@ -115531,7 +115531,7 @@ function mpcKistOpen(i, p){
 function mpcKistPak(i, j, p){
   const k = kisten[i], x = k && k.inhoud && k.inhoud[j]; if (!x || x.s === 'brief') return;   // het briefje pakt niemand
   if (!buitMag(x, p)){ if (p === pvp.mij) buitUISchud(j, x.weg ? 'Taken' : x.s === 'tas' ? tasHebTekst(x.v) : BUIT.bijlTekst.nee); else pvpZendAan(p, { t: 'kistPakNee', i, j }); return; }
-  // een amulet, het Hunter's Pack of Veteran's Axe (Kovu): het team rolt erom (LROL), het vak is dan leeg
+  // een amulet, een gevonden tas (TASDROP) of Veteran's Axe (Kovu): het team rolt erom (LROL), het vak is dan leeg
   const w = x.s === 'ward' ? { ward: wardNieuw(x.v) } : x.s === 'bijl' ? { bijl: 1 } : x.s === 'tas' && TASDROP[x.v].rol ? { tas: x.v } : null, rol = !!(w && lrolStart(w, k.x, k.h, p));
   pvpZend({ t: 'kistPakt', i, j, p, rol: rol ? 1 : 0 });
   mpcKistPakt(i, j, p, rol);

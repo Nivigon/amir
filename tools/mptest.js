@@ -2778,7 +2778,11 @@ async function tassenProef(R){
   meld(cp.een.length === 1 && cp.een[0].tas === 5 && cp.na === 1, H.wie + ': een Caravan Pack uit een kill, dezelfde ronde geen tweede tas ' + JSON.stringify(cp));
   meld(await tot(G.page, () => losTassen.length === 1 && losTassen[0].d.tas === 5, null, 4000), G.wie + ': ziet het Caravan Pack op de grond');
   await G.page.evaluate(() => { world = losTassen[0].x; ph = losTassen[0].h; losTasE(); });
-  meld(await tot(G.page, () => buitHeb('tas5') && !losTassen.length, null, 4000), G.wie + ': pakt het via de host');
+  for (const r of R) meld(await tot(r.page, () => lrollen.some(L => L.w.tas === 5 && !L.uit) && document.querySelectorAll('#lrolui button').length === 2 && /Caravan Pack/.test(document.getElementById('lrolui').textContent), null, 4000), r.wie + ': rollen om het Caravan Pack');
+  if (shots) await G.page.screenshot({ path: path.join(shots, 'rol_caravan.png') });
+  await H.page.click('#lrolui .pas'); await G.page.click('#lrolui .rol');
+  meld(await tot(G.page, () => buitHeb('tas5') && !losTassen.length, null, 4000) && await H.page.evaluate(() => !buitHeb('tas5')), G.wie + ': rolt, de host past: het is van hem');
+  await rolWeg();
   // Equip: het gedragen Hunter's Pack ligt dan op de grond, bij allebei
   const cq = await G.page.evaluate(() => { tasEquip(5); return { tas: pvp.coop.koop.tas, max: invMax(), grond: losTassen.map(t => t.d.tas), niet: losTasNiet(losTassen[0]) }; });
   meld(cq.tas === 5 && cq.max === 12 && cq.grond.join() === '4' && /bigger bag/.test(cq.niet), G.wie + ": Equip, 12 plekken, het Hunter's Pack op de grond " + JSON.stringify(cq));
@@ -2786,10 +2790,11 @@ async function tassenProef(R){
   await H.page.evaluate(() => { buitZet('tas', false); world = losTassen[0].x; ph = losTassen[0].h; losTasE(); });
   meld(await H.page.evaluate(() => buitHeb('tas')) && await tot(G.page, () => !losTassen.length, null, 4000), H.wie + ': raapt het op, bij de gast weg');
   meld(await tot(H.page, () => pvp.spelers.every(p => p === pvp.mij || pvp.coop.tasHeb[p] === 5) && !tasNodig(4) && tasNodig(5), null, 8000), H.wie + ": de gast telt mee voor het Hunter's Pack, het Caravan Pack kan nog vallen");
-  // uit de kar: de gast heeft het Caravan Pack al, dus 100 goud
+  // uit de kar: de gast heeft het Caravan Pack al, dus het is meteen van de host, zonder goud of rol
   const g2 = await G.page.evaluate(() => pvp.coop.goud);
   await H.page.evaluate(() => { pvp.coop.tasRonde = null; for (const p of pvp.spelers) buitZakken['tasKar' + p + '_5'] = [p !== pvp.mij]; tasKarTrek(); });
-  meld(await tot(G.page, g => pvp.coop.goud === g + 100, g2, 4000), G.wie + ': een tweede Caravan Pack uit de kar is 100 goud');
+  meld(await H.page.evaluate(() => { const r = buitHeb('tas5') && !lrollen.length; buitZet('tas5', false); return r; }), H.wie + ': de trek van de gast, die het al heeft: het Caravan Pack is van de host');
+  await wacht(600); meld(await G.page.evaluate(g => pvp.coop.goud === g, g2), G.wie + ': geen goud voor een tweede');
   // het amulet (WARD): de host trekt het uit een menselijke kill (de zak raak), het valt op de grond, de gast pakt het via de host
   const am = await H.page.evaluate(() => { pvp.coop.wardRonde = null; buitZakken.wardMens = [true]; buitZakken.wardSoort = ['schorpioen'];
     const o = { x: Math.round(world), base: Math.round(ph), mpSoort: 'bandiet' }; wardMensTrek(o); const t = losTassen.find(t => t.d && t.d.ward); return t ? t.d.ward : null; });
