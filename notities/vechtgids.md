@@ -39,3 +39,8 @@ ook (dan zie je niet welk wapen je kiest).
 
 `torch/drink.webm` (de slok uit de kalebas, clip `drink`) is opgenomen maar staat nog niet in `VECHTGIDS`: Tom beoordeelt eerst de nieuwe teksten. In het filmpje
 zie je de vuurpunten leeg raken en terugkomen. De 5 slokken van Survival staan er niet in, dus dat moet de tekst zeggen.
+
+`torch/kern.webm` (clip `kern`) is een proef op verzoek van Tom (27-12-2026): de kern van de kit in een doorlopend gevecht, vertraagd. Fire leap op drie
+bandieten, omdraaien en Small fire op een vierde, Shoulder slam terug het vuur in, dan tik en klap. Ook die staat nog niet in `VECHTGIDS`. Twee dingen zijn
+geregisseerd: de drie komen iets trager uit het vuur dan in het spel (`rem`, anders zijn ze er al voor Amir zich omdraait), en de vierde heeft 1 leven.
+Vanaf het begin van de sprong duurt het ongeveer 85 beelden (1/60 s) voor Amir kan omdraaien en spuwen, en voor een Small fire houdt hij F 45 beelden vast.
