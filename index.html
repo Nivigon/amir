@@ -2335,7 +2335,7 @@
     <div id="menuPvp">
       <p class="epititle">Multiplayer</p>
       <div id="mpverbind">
-        <p id="pvpuitleg">Two or three players, each on their own device. One of you hosts and gets a code, the others type it in. In the lobby the host picks Co-op Survival (two or three players) or Duel (two players).</p>
+        <p id="pvpuitleg">Two to four players, each on their own device. One of you hosts and gets a code, the others type it in. In the lobby the host picks Co-op Survival (two to four players) or Duel (two players).</p>
         <div class="row">
           <button id="pvphost" class="bigbtn">Host a game<small>You get a code to pass on</small></button>
         </div>
@@ -4446,8 +4446,8 @@ const TAAL_NL = {
   'Arrows run, up jumps, Shift sprints, E spear, space stabs and throws (hold longer for an arc), down crouches, V rolls (F during the roll throws), Q drinks, 1, 2 and 3 use your quick slots, Shift+O restarts':
     'Pijltjes lopen, omhoog springt, Shift sprint, E speer, spatie steekt en gooit (langer vasthouden voor een boog), omlaag hurkt, V rolt (F tijdens de rol gooit), Q drinkt, 1, 2 en 3 gebruiken je snelvakken, Shift+O begint opnieuw',
   // Multiplayer
-  'Two or three players, each on their own device. One of you hosts and gets a code, the others type it in. In the lobby the host picks Co-op Survival (two or three players) or Duel (two players).':
-    'Twee of drie spelers, elk op een eigen apparaat. Een van jullie opent het spel en krijgt een code, de anderen typen die in. In de lobby kiest de host Co-op Survival (twee of drie spelers) of Duel (twee spelers).',
+  'Two to four players, each on their own device. One of you hosts and gets a code, the others type it in. In the lobby the host picks Co-op Survival (two to four players) or Duel (two players).':
+    'Twee tot vier spelers, elk op een eigen apparaat. Een van jullie opent het spel en krijgt een code, de anderen typen die in. In de lobby kiest de host Co-op Survival (twee tot vier spelers) of Duel (twee spelers).',
   'Host a game': 'Spel openen', 'You get a code to pass on': 'Je krijgt een code om door te geven', 'Join': 'Meedoen', 'Type the code of the host': 'Typ de code van de host',
   'High scores': 'Highscores', 'Together against rounds of enemies': 'Samen tegen rondes vijanden', 'Five episodes, finish them together': 'Vijf episodes, speel ze samen uit',
   'One against one': 'Een tegen een', 'Map': 'Map', 'Beginner mode: everyone starts with the Gris-gris at rank 2': 'Beginnersmodus: iedereen begint met de Gris-gris op rang 2',
@@ -4469,6 +4469,7 @@ const TAAL_NL = {
   'No connection: your Play Points could not be loaded.': 'Geen verbinding: je Play Points konden niet geladen worden.', 'Not enough Play Points': 'Niet genoeg Play Points', 'No connection, try again': 'Geen verbinding, probeer het nog eens',
   'Switch it on to wear it above your head in the lobby. In the game it is emote 2: press Y, then 2.': 'Zet hem aan en hij hangt in de lobby boven je hoofd. In het spel is het emote 2: druk op Y en dan op 2.', 'Torch': 'Fakkel',
   'Waiting for the other players': 'Wachten op de andere spelers', 'Waiting for another player': 'Wachten op nog een speler', 'Waiting for a player': 'Wachten op een speler',
+  'more spies with 4 players': 'meer spionnen met 4 spelers',
   'Open slot': 'Vrije plek', 'Waiting': 'Wachten', 'Switch on at least one enemy': 'Zet minstens een vijand aan', 'A duel is for two players': 'Een duel is voor twee spelers',
   'Waiting until the other player is ready': 'Wachten tot de andere speler klaar is', 'Everyone ready': 'Iedereen klaar', 'Both ready': 'Allebei klaar',
   'Just you against the rounds: choose the mode and the rules.': 'Jij alleen tegen de rondes: kies de modus en de regels.',
@@ -83760,6 +83761,7 @@ const RAID_JAS = {
   kooi: { zak: [2, 6], rond: 3, bereik: 12, rust: [1.5, 4] },
   wacht: [6, 16],                  // zoveel s na het begin van de ronde slaan ze toe
   vanaf: 2,                        // niet in ronde 1
+  vier: { vanaf: 4, erbij: 1, vaker: 1 },   // vanaf zoveel spelers: zoveel spionnen meer (hooguit 3) en zoveel standen vaker (hooguit elke ronde)
   meer: [],                        // vanaf die ronde zoveel tegelijk (uit: er loopt er maar een)
   vlucht: 1.4                      // de dief met de kalebas: zoveel s buiten beeld en hij is weg
 };
@@ -85059,9 +85061,18 @@ function jasZakTrek(C, naam, maak){
   if (!Z[naam] || !Z[naam].length){ const z = maak(); for (let i = z.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [z[i], z[j]] = [z[j], z[i]]; } Z[naam] = z; }
   return Z[naam].pop();
 }
-function jasRaidStand(){ const R = pvp && pvp.regels && pvp.regels.coop; return R && typeof R.spionnen === 'number' ? R.spionnen : 1; }
+// met vier spelers (RAID_JAS.vier, Tom 27-12-2026): een spion meer (hooguit 3) en een stand vaker; de prijs van de patrouilles
+// (patPrijs) rekent met dezelfde stand en hetzelfde aantal en gaat dus vanzelf mee. Off blijft Off
+function jasVier(){ return !!(pvp && !pvp.solo && pvp.spelers && pvp.spelers.length >= RAID_JAS.vier.vanaf); }
+function jasRaidStand(R = pvp && pvp.regels && pvp.regels.coop){
+  const st = R && typeof R.spionnen === 'number' ? R.spionnen : 1;
+  return st > 0 && jasVier() ? Math.min(3, st + RAID_JAS.vier.vaker) : st;
+}
 // hoeveel spionnen er vermomd rondlopen en samen toeslaan (de lobbyregel Spies per strike), 1 tot 3
-function jasRaidAantal(){ const R = pvp && pvp.regels && pvp.regels.coop, n = R && Number(R.spionAantal); return n >= 1 && n <= 3 ? Math.round(n) : RAID_JAS.goed; }
+function jasRaidAantal(R = pvp && pvp.regels && pvp.regels.coop){
+  const k = R && Number(R.spionAantal), n = k >= 1 && k <= 3 ? Math.round(k) : RAID_JAS.goed;
+  return jasVier() ? Math.min(3, n + RAID_JAS.vier.erbij) : n;
+}
 function jasDorp(){
   const w = raidWal(), h = raidHuis(); if (!w || !h) return null;
   const a = raidPoortX(w), b = raidPoortX(h), A = CHAR_H * nowScale();
@@ -108397,7 +108408,8 @@ const MP_BLOKKEN = [
       sam: c => 'Starts at level ' + (c.heistBegin || 1) + '  ·  ' + c.pauze + ' s between rounds  ·  +' + (c.heistErbij || 1) + ' after level 10' } },
     sam: c => c.start + (c.start === 1 ? ' enemy' : ' enemies') + ' in round 1, +' + c.erbij + ' per round  ·  ' + c.pauze + ' s between rounds  ·  '
               + c.rek + ' spears in the rack  ·  gourds ' + c.kalebas + '%'
-              + (pvp.regels && pvp.regels.kaart === 'raid' ? '  ·  spies: ' + (c.spionnen === 0 ? 'off' : (c.spionnen === 3 ? 'every round' : c.spionnen === 2 ? 'often' : 'sometimes') + ((c.spionAantal || 1) > 1 ? ' x' + c.spionAantal : '')) : ''),
+              + (pvp.regels && pvp.regels.kaart === 'raid' ? '  ·  spies: ' + (st => st === 0 ? 'off' : (st === 3 ? 'every round' : st === 2 ? 'often' : 'sometimes') + (jasRaidAantal(c) > 1 ? ' x' + jasRaidAantal(c) : '')
+                + (jasVier() ? '  ·  more spies with 4 players' : ''))(jasRaidStand(c)) : ''),
     rijen: ['start', 'erbij', 'pauze', 'rek', 'kalebas', 'spionnen', 'spionAantal'] },
   { id: 'winkel', naam: 'Shop',
     sam: c => 'Every ' + c.winkelNa + ' rounds  ·  ' + Math.min(c.goud0, mpGoudMax(500)) + ' starting gold' + (c.winkelEerst ? '  ·  starts in the shop' : '')
@@ -112437,7 +112449,7 @@ const MPC_KAARTEN = {
   // level tegen de muren in elke versie (fakkelsLevel)
   raid: { level: () => MP_RAID_LEVEL, dauw: [-1500, -2900, -4900, -5600, -8420, -9560, -11050], deuren: [], spawn: (sp, lev) => raidSpawnPlek(sp, lev),
           tonplek: [ { x: -2700 }, { x: -3150 }, { x: -5000 }, { x: -5450 }, { x: -7720 }, { x: -8400 }, { x: -9700 } ],
-          starts: [-2800, -2950, -3100], midden: -5000, balkon: null,
+          starts: [-2800, -2950, -3100, -3250], midden: -5000, balkon: null,
           fakkels: [], rots: [], fakkelsLevel: true, dierKant: 1, mensKant: 1,
           versies: ['dag', 'avond', 'donker', 'maan'],   // vier tijden (op verzoek 8-12-2026), elk een eigen uitzicht van de savanne
           lagen: { dag: 'raid_dag', avond: 'avond', donker: 'raid_donker', maan: 'raid_maan' } }
