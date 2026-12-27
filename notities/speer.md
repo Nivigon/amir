@@ -271,7 +271,7 @@ print de regel voor `ARDHI.speer` (de hoogte verandert met `DIKKER`).
 
 ## de elite speer: Golden Opportunity (`GS`, `gsStap`, `gsWerp`, `gsTref`, `gsTreffer`)
 
-De drop van een nieuwe elite (een messenwerper die vecht met een kort zwaard; die is er nog niet), voor Mkuki, zoals Kovu dat is
+De drop van de elite N'ondo (`notities/nando.md`; hij is nog geen vijand in Co-op, dus de drop moet nog), voor Mkuki, zoals Kovu dat is
 voor de stokken. Het idee is van Tom (27-12-2026). Hij zit in Co-op (Survival, The Raid, The Heist en de Episode, zie "In Co-op"
 hieronder), in Test 114 (`geestspeer: true`) en in de sandbox (de knop Golden Opportunity). `gsAan` zegt of je hem hebt.
 

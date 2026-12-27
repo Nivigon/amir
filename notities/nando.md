@@ -46,4 +46,5 @@ Alle drie de ontwerpen blijven bewaard; **we beginnen met A**.
 - De schacht van de speer is in code opgerekt (kaal stuk hout); Grok tekent hem te kort. Bij B is het speerblad korter dan het zwaard.
 - Maat in de tool: het zwaard is 148 px lang op een N'ondo in een beeld van 640 breed (zijn oude mes was 90). De greep ligt in zijn vuist op
   0,80 (A), 0,835 (B) en 0,825 (C) van de lengte, gemeten vanaf de punt.
-- Naam, kracht, prijs en hoe Mkuki aan de speer komt: nog niet besloten.
+- De speer is **Golden Opportunity** (Tom, 27-12-2026; zie `notities/speer.md`): hij werkt al in Co-op en Test 114, en wordt de drop van
+  N'ondo. De drop is nog niet gebouwd: N'ondo is nog geen vijand in Co-op. Tot dan staat de speer in de winkel (100 goud).
