@@ -28900,7 +28900,8 @@ function impVuurTeken(z, sx, gy, A, te){             // de vuurzuil uit de straa
     for (const [dx, s] of [[-0.13, 1], [0.13, -1], [0, 1]]){ if (!impOp(impVloer(z), dx * A)) continue; const q = (i + (dx ? 9 : 0)) % (af > 0 ? V.n : V.brand); ctx.save(); ctx.globalAlpha *= impKlem(S.zuilDek * (1 - af) * (dx ? 0.75 : 0.95) * impZacht(0, 0.15, u)); ctx.translate(sx + dx * A * S.zuilBreed, gy(impOp(impVloer(z), dx * A).h) + A * 0.07); ctx.rotate(Math.PI / 2); ctx.scale(k * (dx ? 0.8 : 1), k * 1.35 * s * S.zuilBreed); vfCel('straal', q, -V.x, -V.y, V.b, V.h); ctx.restore(); } }
   const v = (te - S.zuilStart) / S.gvDuur;
   if (v > 0 && v < 1 && vfKan('grond')){ const a = impZacht(0, 0.12, v) * (1 - impZacht(0.5, 1, v)), half = S.gvBreed * A * (0.35 + 0.65 * impZacht(0, 0.4, v)) / 2;
-    impVloer(z).L.forEach((p, i) => { const l = Math.max(p.l, -half), r = Math.min(p.r + IMP_STAP / 2, half); if (r - l < 0.12 * A) return;
+    const stukken = []; for (const p of impVloer(z).L){ const q = stukken[stukken.length - 1]; if (q && p.l - q.r <= IMP_STAP && Math.abs(q.h - p.h) <= VS.kool.glooi) q.r = p.r; else stukken.push({ l: p.l, r: p.r, h: p.h }); }   // van planken naar straat op dezelfde hoogte is een strook
+    stukken.forEach((p, i) => { const l = Math.max(p.l, -half), r = Math.min(p.r + IMP_STAP / 2, half); if (r - l < 0.12 * A) return;
       const m = (l + r) / 2, kx = (r - l) / G.lang, ky = A * S.gvHoog / G.h * (0.4 + 0.6 * a) * (1 - 0.45 * Math.min(1, Math.max(0, Math.abs(m) - (r - l) / 2) / half)) * Math.min(1, 0.45 + (r - l) / A); ctx.save(); ctx.globalAlpha *= a; ctx.translate(sx + m, gy(p.h) + 2); vfCel('grond', (b + i * 7) % G.n, -G.x * kx, -G.y * ky, G.b * kx, G.h * ky); ctx.restore(); }); }
 }
 function impAsTeken(z, sx, gy, A, te){               // gloeiende as dwarrelt neer, tot op de vloer daar
