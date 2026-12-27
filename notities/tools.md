@@ -181,6 +181,10 @@ Samen, met een host en een gast: `node tools/mptest.js --gloed --spelers 2` (zie
 `node tools/gloed_test.js` (een paar minuten; `menu`, `levels`, `markt` of `mee` voor een deel, met een map erachter voor schermbeelden): de keuze uit drie
 wapens, elke hinderlaag van elk level, het marktplein met alle vier de handelaars voor elk wapen, en of alles meegaat naar het volgende level.
 
+## Geen veilige plek in Kofara: tools/kofara_rand_test.js
+
+`node tools/kofara_rand_test.js [map]`: vijanden vallen aan op de twee kooien rechts en bij een (nagebootste) gast voorbij de linker- en rechterrand van de host.
+
 ## De deuren boven in Kofara: tools/kofara_deuren_test.js
 
 `node tools/kofara_deuren_test.js` laat in Co-op per soort een vijand uit een deur op de galerij of het balkon komen en kijkt drie seconden
@@ -527,6 +531,6 @@ Meet de levels van de arena van Ishmul en legt ze naast de rondes van Survival (
 `node tools/arena_spel.js` zet de levels en de formule in index.html (tussen `arena-levels begin` en `eind`); `--kijk` meldt alleen of ze nog gelijk zijn. Draai hem na
 `--maak`.
 
-`node tools/arenalevel_test.js [uitmap] [--deel kies|start|plek|klim|boog|winkel|eerst]` speelt de kaart The Arena met een speler: de kracht per ronde tegen die van de
+`node tools/arenalevel_test.js [uitmap] [--deel kies|start|speer|plek|klim|boog|winkel|eerst]` speelt de kaart The Arena met een speler: de kracht per ronde tegen die van de
 simulatie, elke eenheid op zijn plek, de chaser over de richels en de bres, de schutter bij de bres, en de winkel. `node tools/mptest.js --arenakaart --spelers 2 --cb`
 doet hetzelfde met een gast erbij.
