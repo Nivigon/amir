@@ -20,6 +20,10 @@ De houten plaatjes en logo's staan nog in `design/tribes/<tribe>/`; de lage zwaa
 tekens die alleen in de code stonden (ook die van de talents zonder plaatje), de drie ringen en het Perks-logo staan als
 svg in `design/tribes/tekens/`.
 
+Mwenge kreeg op 27-12-2026 een logo in dezelfde stijl (`design/tribes/mwenge/logo.png`, een kalebas met een brandend hart en twee fakkels), aangeleverd door
+Tom. Het staat in de gids How to fight. Opnieuw uitknippen: `python3 tools/tribe_logos.py design/tribes/mwenge/bron`. Gemaakt in Grok Imagine
+(ac983824-e0bc-40e4-8dba-906a166fd6ec, zie `notities/licentielog.md`).
+
 ## De slapende kunstjes
 
 Een paar talents waren meer dan een getal: het mes en de dreighouding (`notities/mes.md`), schijndood, de woedemeter, de

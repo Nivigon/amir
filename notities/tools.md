@@ -184,7 +184,7 @@ wapens, elke hinderlaag van elk level, het marktplein met alle vier de handelaar
 ## De deuren boven in Kofara: tools/kofara_deuren_test.js
 
 `node tools/kofara_deuren_test.js` laat in Co-op per soort een vijand uit een deur op de galerij of het balkon komen en kijkt drie seconden
-of hij daar blijft staan (`--kaart ishmul` voor Ishmul, `--shots map`, `--html bestand` voor een oude versie).
+of hij daar blijft staan, ook als het venster lager of hoger wordt (`--kaart ishmul` voor Ishmul, `--shots map`, `--html bestand` voor een oude versie).
 
 ## The Dye Court: tools/verfhof_test.js
 
@@ -220,6 +220,10 @@ node tools/poorttest.js --shots map     een schermafdruk per scenario
 
 Past, koopt (met een nagebootste Sheet), loopt langs de tabs en de toetsen, opent de shop vanuit het hoofdmenu en de lobby, en speelt drie levels om te zien
 of je outfit in single player meegaat. Draai hem na een wijziging aan de shop, `PP` of `broekNu`: `node tools/test.js shop`.
+
+## Een deur bij elke uitgang: tools/binnendeur_test.js
+
+Loopt de kamers van Duka en Bibi Shani langs in Kofara, The Raid en Stad 24 en kijkt of er bij de uitgang een deur getekend wordt. Met een map erachter maakt hij schermbeelden.
 
 ## De outfits op kleur: tools/kleur_test.js
 
