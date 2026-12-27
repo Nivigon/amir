@@ -26,6 +26,15 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
     ok(await p.evaluate(() => losseSperen[0] && losseSperen[0].bakenVan != null), 'het lichtje boven de speer: ' + n);
     if (map) await p.screenshot({ path: path.join(map, n + '.png') });
   }
+  // je hand is leeg: de speer die je net gooide ligt er als jav, en moet het lichtje ook krijgen, tot je erbij staat
+  for (const [n, x, h, kijk, wil] of [['leeg_rots', -3908, 373, -4150, true], ['leeg_gras', -2628, -10, -2950, true], ['leeg_bij', -2628, -10, -2640, false]]){
+    await p.evaluate(([x, h, kijk]) => { world = kijk; ph = 0; losseSperen.length = 0; rugSperen.length = 0; spear = spearFound = false; jav2 = null; javLost = 0;
+      jav = { x, h, dir: 1, state: 'grond', sa: 0.5, t: 0, wob: 0, sag: 0, los: 0, blauw: 'ardhi' }; spearX = x; spearH = h; }, [x, h, kijk]);
+    await p.waitForTimeout(500);
+    const v = await p.evaluate(() => !!jav && jav.bakenVan != null);
+    ok(v === wil, (wil ? 'lege hand, het lichtje: ' : 'lege hand, erbij: de E, geen lichtje: ') + n, v);
+    if (map) await p.screenshot({ path: path.join(map, n + '.png') });
+  }
   // de knop: los op de grond, in de lucht, en onderweg terug (kwijt)
   for (const wat of ['los', 'lucht', 'kwijt']){
     await p.evaluate(wat => { losseSperen.length = 0; rugSperen.length = 0; jav = jav2 = null; javLost = 0; spear = spearFound = false; speerBlauw = false; spearX = spearH = null; lives = 2; world = -3000; ph = 0;

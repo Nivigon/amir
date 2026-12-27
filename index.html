@@ -22492,14 +22492,24 @@ const SPEER_BAKEN = {
   aanzwel: 1,         // in zoveel seconden zwelt de puls aan
   puls: 1.2           // een keer zacht en weer fel duurt zo lang, in seconden
 };
+// de speren die zo'n lichtje krijgen: de losse, en de speer die je gooide en waarvoor je geen andere in je hand kreeg (jav, of
+// spearX als hij na kwijt terugkwam). In een wand niet: die valt vanzelf
+const speerBakenTerug = { x: 0, h: 0, blauw: false, bakenVan: null };
+function speerBakenLijst(){
+  const l = losseSperen.slice();
+  if (stokGeenSperen() || spearNear()) return l;      // sta je erbij, dan is er de E
+  if (jav && javLost <= 0 && (jav.state === 'grond' || jav.state === 'bos')) l.push(jav);
+  else if (!jav && !spearFound && spearX !== null && javLost <= 0) l.push(Object.assign(speerBakenTerug, { x: spearX, h: spearRestH(), blauw: speerBlauw }));
+  return l;
+}
 function speerBakenTeken(groundY, scale, cx, bij){
   const raid = !!raidWal();
-  if ((!stadAan() && !raid) || !losseSperen.length || !imgReady(javImg)) return;
+  if ((!stadAan() && !raid) || !imgReady(javImg)) return;
   const B = SPEER_BAKEN, A = CHAR_H * scale, t = performance.now() / 1000;
-  for (const sp of losseSperen){
+  for (const sp of speerBakenLijst()){
     if (sp === bij || (!raid && sp.h < ph + B.boven)){ sp.bakenVan = null; continue; }
     const half = sp.soort === 'skelet' ? LOS_LEN / 2 * skK(scale) : javLen(scale) * 0.4;
-    const x = cx + (sp.x + sp.zij * half - world);
+    const x = cx + (sp === jav ? sp.x - Math.cos(sp.sa) * half : sp.x + (sp.zij || 0) * half) - world;   // jav.x is de punt: het midden van de schacht
     if (x < 0 || x > W / viewZoom()){ sp.bakenVan = null; continue; }   // uit beeld: de klok begint opnieuw
     if (sp.bakenVan == null) sp.bakenVan = t;
     // eerst rustig ademen; na B.wacht seconden in beeld zwelt een duidelijke puls aan, zacht en weer fel
