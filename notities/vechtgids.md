@@ -44,6 +44,7 @@ zie je de vuurpunten leeg raken en terugkomen. De 5 slokken van Survival staan e
 - **Core kit**: een filmpje met de kern van de kit, het logo, de slogan, een stukje tekst en vijf abilities: Fire leap, Fire breath (Small en Big fire),
   Shoulder slam, Tap and slam en Drink. **Verdieping** (een knop): Fire roll, Fire lane, Burning slam, Slam into fire, Burn projectiles, Break a shield.
   De upgrades met hun filmpje gaan naar de winkel. Er valt niets af.
+- Klik op een ability: zijn eigen filmpje speelt in het grote scherm. Terug naar het hele filmpje met de knop Hele core kit linksboven in beeld, of nog een klik op dezelfde kaart.
 - Slogan: "Breathe. Burn. Break." (Adem. Brand. Breek.). Schrijf "brandstof", niet "vuurpunten", en "Shoulder slam", nooit "stoot".
 - **Een filmpje eindigt met alle vijanden dood** (Tom). De oudere filmpjes doen dat nog niet allemaal.
 - `torch/kern.webm` (clip `kern`): Fire leap op drie, Small fire op een vierde achter hem, Shoulder slam terug het vuur in, tik en klap, een rol door het
