@@ -7,7 +7,7 @@
 // Kijk elk filmpje na op het contactvel en in de log: elke 15 beelden een regel met de afstand, het leven en de stand van elke vijand.
 //
 // Een clip: soort en L (welke vijand, en hoe ver weg, in Amir), bij (is de voorste zo dichtbij, dan begint de actie), ev (de toetsen, op
-// zoveel beelden van 1/60 s na het begin), s ([van, tot] slow motion op v, standaard 0.5), eind. Een tweede moment: na (zo lang na het
+// zoveel beelden van 1/60 s na het begin), s ([van, tot] slow motion op v, standaard 0.5; van -99 is vanaf het eerste beeld), eind. Een tweede moment: na (zo lang na het
 // begin) en bij2, dan ev2, s2, eind2. Een derde net zo: na3, bij3, ev3, s3, eind3. Verder: x en b (de uitsnede; is b breder dan 800, dan wordt hij ook hoger), hp, knip (zoveel beelden van het begin eraf), later (de vijand pas na zoveel beelden), gat (vaste
 // tussenruimte zolang er nog niets geraakt is), bout (het tweede moment als de pijl zo dichtbij is), sterk, vaart, nu (de upgrades van
 // Torch), golf ([na zoveel beelden, hoe ver]: nog een bandiet met 1 leven, met een min van achter Amir), open (hij kan geraakt worden) rem ([van, tot, deel]: zo lang komen ze trager vooruit, zodat ze in het vuur blijven) en vang (het tweede moment als hij een klap blokt).
@@ -38,7 +38,7 @@ const CLIPS = { torch: {
   // de grote spuw kost beide vuurpunten, een slok (C) geeft er een terug, en die gaat meteen in een kleine vlam
   drink:{x:290,hp:2,L:[4.6,5.0],later:16,eind:900,s:[128,178],ev:{0:['+f'],80:['-f'],130:['+c'],136:['-c']},golf:[146,5.0],na:178,bij2:3.7,s2:[36,80],eind2:100,ev2:{0:['+f'],44:['-f']}},
   // de kern van de kit in een gevecht: Fire leap op drie bandieten, omdraaien en Small fire op een vierde, Shoulder slam terug het vuur in, tik en klap
-  kern:{b:1060,x:400,hp:3,L:[3.6,4.0,4.4],gat:[0,0.42,0.84],rem:[30,165,0.25],bij:1.25,eind:900,s:[-10,999],ev:{0:['+ArrowUp'],6:['-ArrowUp'],14:['+f'],17:['-f'],84:['+ArrowRight'],91:['-ArrowRight','+f'],136:['-f']},golf:[78,-5.2],
+  kern:{b:1060,x:400,hp:3,L:[3.6,4.0,4.4],gat:[0,0.42,0.84],rem:[30,165,0.25],bij:1.25,eind:900,s:[-99,999],ev:{0:['+ArrowUp'],6:['-ArrowUp'],14:['+f'],17:['-f'],84:['+ArrowRight'],91:['-ArrowRight','+f'],136:['-f']},golf:[78,-5.2],
   na:166,bij2:1.3,s2:[0,999],eind2:900,ev2:{0:['+ArrowDown'],4:['+ArrowLeft'],5:['+f'],8:['-f','-ArrowDown']},
   na3:35,bij3:1.15,s3:[0,75],eind3:150,ev3:{0:['-ArrowLeft','+f'],3:['-f'],26:['+f'],29:['-f']}},
   bolt:{knip:85,x:190,soort:'kruisboogbandiet',L:[3.8],bij:9,eind:900,ev:{},bout:3.0,s2:[-14,45],eind2:75,ev2:{0:['-f']}},
@@ -91,7 +91,7 @@ const srv=http.createServer((q,r)=>{const p=decodeURIComponent(q.url.split('?')[
  await page.evaluate(([C,dpr])=>{beeldModus='scherp';DPR_MAX=1;resize();for(const q of MPC_LIJSTEN)q.l().length=0;for(const s of level.spawns)s.used=true;
   duoKeuze.vuurSterk=C.sterk?'aan':'uit';duoKeuze.vuurBeide='uit';duoKeuze.vuurBashVaart=C.vaart?'aan':'uit';vsReset();if(!level.stokken)mpcSperenTerug();facing=-1;world=-2300;for(let i=0;i<1;i++);
   window.zetL=()=>{const A=islotA();window.L=C.L.map(v=>{sbSpawn(C.soort||'bandiet',-1,playerX()-v*A);const o=islotVijanden().at(-1)[1];o.x=playerX()-v*A;if(C.hp)o.hp=o.maxHp=C.hp;return o;});};
-  const k=document.createElement('canvas');k.width=(C.b||800)*dpr;k.height=Math.max(450,(C.b||800)*9/16)*dpr;window.k=k;window.kc=k.getContext('2d');window.start=-1;window.nr=0;window.sp=1;window.st2=-1;window.st3=-1;window.vast_=0;rolKoel=0;if(!window.vastgezet){__vast();window.vastgezet=1;}for(let i=0;i<90;i++){invuln=invulnStil=99;__stap(1000/60);}if(!window.cu){window.cu=camUpdate;camUpdate=(dt,px)=>{const z=camZoomNu;cu(dt,px);if(window.vastZ)camZoomNu=vastZ;camVoor=-2300-px;};}window.vastZ=camZoomNu;for(let i=0;i<10;i++)__stap(1000/60);DPR_MAX=2;resize();__stap(1000/60);window.L=[];if(!C.later)zetL();},[C,dpr]);
+  const k=document.createElement('canvas');k.width=(C.b||800)*dpr;k.height=Math.max(450,(C.b||800)*9/16)*dpr;window.k=k;window.kc=k.getContext('2d');window.start=-1;window.nr=0;window.sp=C.s&&C.s[0]<=-99?C.v||0.5:1;window.st2=-1;window.st3=-1;window.vast_=0;rolKoel=0;if(!window.vastgezet){__vast();window.vastgezet=1;}for(let i=0;i<90;i++){invuln=invulnStil=99;__stap(1000/60);}if(!window.cu){window.cu=camUpdate;camUpdate=(dt,px)=>{const z=camZoomNu;cu(dt,px);if(window.vastZ)camZoomNu=vastZ;camVoor=-2300-px;};}window.vastZ=camZoomNu;for(let i=0;i<10;i++)__stap(1000/60);DPR_MAX=2;resize();__stap(1000/60);window.L=[];if(!C.later)zetL();},[C,dpr]);
  const uit=path.join(uitmap,naam); fs.rmSync(uit,{recursive:true,force:true}); fs.mkdirSync(uit); let w=0; const log=[];
  for(let i=0;i<900;i++){
   const d=await page.evaluate(([i,C,dpr,om])=>{
