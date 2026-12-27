@@ -11553,6 +11553,25 @@ const REINA_1 = {
           { x: -1300, t: 'Jab: jump or step back. Dunk: step back. When her rubies flash, get away or roll through the screech' } ]
 };
 const REINA_LEVELS = [REINA_1];
+// ---- welke testlevels de oude ren van Mkuki houden (REN_KLEM) ----
+// Besluit van Tom (27-12-2026): de klem-ren is overal de ren met speer, behalve in de testlevels van voor die dag en in de
+// sandbox. Een nieuw testlevel krijgt hem dus vanzelf: zet het hier NIET bij. Op naam, want readLevel maakt een kopie.
+const REN_KLEM_OUD = new Set([
+  TEST_1, TEST_2, TEST_3, TEST_4, TEST_5, TEST_6, TEST_7, TEST_8, TEST_9, TEST_10, TEST_11, TEST_12, TEST_13,
+  TEST_15, TEST_16, TEST_17, TEST_18, TEST_19, TEST_20, TEST_21, TEST_22, TEST_23, TEST_24, TEST_25, TEST_26,
+  TEST_27, TEST_28, TEST_29, TEST_30, TEST_31, TEST_32, TEST_33, TEST_34, TEST_35, TEST_36, TEST_37, TEST_38,
+  TEST_39, TEST_40, TEST_41, TEST_43, TEST_44, TEST_45, TEST_46, TEST_47, TEST_48, TEST_49, TEST_50, TEST_51,
+  TEST_52, TEST_53, TEST_54, TEST_55, TEST_56, TEST_57, TEST_58, TEST_59, TEST_60, TEST_61, TEST_62, TEST_63,
+  TEST_65, TEST_66, TEST_67, TEST_68, TEST_69, TEST_70, TEST_71, TEST_72, TEST_73, TEST_75, TEST_78, TEST_79,
+  TEST_80, TEST_85, TEST_86, TEST_88, TEST_90, TEST_94, TEST_96, TEST_97, TEST_99, TEST_100, TEST_101, TEST_102,
+  TEST_103, TEST_105, TEST_106, TEST_107, TEST_108, TEST_109, TEST_74, TEST_76, TEST_77, TEST_91, TEST_92, TEST_98,
+  TEST_104, TEST_81, TEST_82, TEST_83, TEST_84, TEST_87, TEST_93, TEST_95, VUUR_1, VUUR_2, VUUR_3, VUUR_4, VUUR_5,
+  VUUR_6, VUUR_7, VUUR_8, VUUR_9, VUUR_10, VUUR_11, VUUR_12, VUUR_13, STAD_1, STAD_2, STAD_3, STAD_4, STAD_5, STAD_6,
+  STAD_7, STAD_8, STAD_9, STAD_10, STAD_11, STAD_12, STAD_14, STAD_15, STAD_16, STAD_17, STAD_18, STAD_19, STAD_20,
+  STAD_21, STAD_22, STAD_23, STAD_24, STAD_25, STAD_26, BAB_1, BAB_2, BAB_3, MUR_1, MUR_2, MUR_3, REI_1, REI_2,
+  REINA_1,
+  TEST_110, TEST_111, TEST_112, TEST_113
+].map(l => l.name));
 
 // ---- The Back Streets: de ruige wijken van Ishmul (WIJK) ----
 // De reeks na The Snake Pit (Tom, 26-12-2026, regel 3: toestemming gegeven): elke straat leert een nieuwe bandiet, zonder
@@ -36284,13 +36303,34 @@ const REN_NIEUW = {
   oud: { ns: sets.ns.run, sp: sets.sp.run },
   img: null
 };
+// ---- de klem-ren (REN_KLEM): Mkuki rent met de speer in zijn vuist, onder zijn arm geklemd, de punt laag voor hem ----
+// Van Tom (27-12-2026), uit Grok. Zestien frames (twee passen) op hetzelfde canvas als de andere ren, met lijf, vuist en speer
+// los (MK_LOS): de speer staat in een eigen stand per soort (bron/<soort>_ren.png), de punt iets van ons af en het stokeinde
+// naar ons toe. De lus duurt even lang als die van twaalf frames, dus de duur per frame is 12/16. Zonder speer rent hij zoals
+// altijd (REN_NIEUW.ns). Waar wel en niet: renKlemMag. Zie notities/ren.md.
+const REN_KLEM = {
+  sp: nums(16).map(i => { const n = 'beweging/run/klem/klem_' + String(i).padStart(2, '0') + '.png'; return uniq([AMIR + n, AMIR_GROOT + n]); }),
+  stof: [1, 9],                                    // de frames waarin een voet neerkomt
+  duur: 12 / 16,
+  img: null
+};
+function renKlemLaad(){ if (!REN_KLEM.img) REN_KLEM.img = REN_KLEM.sp.map(loadAny); }
+// niet in de sandbox, niet in de testlevels van voor 27-12-2026 (REN_KLEM_OUD) en niet in een ander tenue (SKIN: Tau heeft hem niet)
+function renKlemMag(lv){
+  if (sandbox || !lv || lv.nieuweRen === false || lv.skin) return false;
+  return !((!pvp || pvp.rei) && REN_KLEM_OUD.has(lv.name));
+}
+let renKlemAan = false;                            // rent Mkuki in dit level met de klem-ren
 let renNieuwAan = false, sbRenNieuw = true;   // de nieuwe ren is de standaard; de oude blijft er voor nieuweRen: false en de sandboxknop
 function renNieuwLaad(){ if (!REN_NIEUW.img) REN_NIEUW.img = { ns: REN_NIEUW.ns.map(loadAny), sp: REN_NIEUW.sp.map(loadAny) }; }
-function renNieuwLaadLevel(lv){ if (!lv || lv.nieuweRen !== false) renNieuwLaad(); }
+function renNieuwLaadLevel(lv){ if (!lv || lv.nieuweRen !== false) renNieuwLaad(); if (renKlemMag(lv)) renKlemLaad(); }
+let renLusLen = sets.sp.run.length;                // zoveel frames had de looplus het vorige beeld
 let renSprintNu = false;                           // nu de nieuwe ren in beeld (aan en sprinten)
 function renNieuwZet(aan){
   renNieuwAan = !!aan;
   if (renNieuwAan) renNieuwLaad();
+  renKlemAan = renNieuwAan && renKlemMag(level);
+  if (renKlemAan) renKlemLaad();
   renSprintNu = true; renSprintZet(false);
 }
 function renSprintZet(aan){
@@ -36298,8 +36338,8 @@ function renSprintZet(aan){
   if (aan === renSprintNu) return;
   renSprintNu = aan;
   sets.ns.run = aan ? REN_NIEUW.img.ns : REN_NIEUW.oud.ns;
-  sets.sp.run = aan ? REN_NIEUW.img.sp : REN_NIEUW.oud.sp;
-  frame %= sets.ns.run.length;                     // de oude lus heeft 8 frames, de nieuwe 12
+  sets.sp.run = aan ? (renKlemAan ? REN_KLEM.img : REN_NIEUW.img.sp) : REN_NIEUW.oud.sp;
+  frame %= Math.min(sets.ns.run.length, sets.sp.run.length);   // de oude lus heeft 8 frames, de nieuwe 12, de klem-ren 16
 }
 // frames per seconde bij lopen; de sprint (x 1,5) en het water doet de looplus er zelf nog overheen
 function renFpsBasis(){
@@ -70788,7 +70828,7 @@ function warmBouw(){
   // stoot, worp, zwaai of buk zijn schaduw midden in het spel, met tien keer een blur per frame. Een frame
   // dat nog onderweg is wacht (false); een frame dat ontbreekt slaan we over.
   const sKleur = winterOn() ? AMIR_SCHADUW.kleurWinter : AMIR_SCHADUW.kleur, O = AMIR_SCHADUW.omgeving;
-  const amFrames = [].concat(sets.ns.idle, sets.ns.run, sets.sp.idle, sets.sp.run, sets.sp.idleAnim || [],
+  const amFrames = [].concat(sets.ns.idle, sets.ns.run, sets.sp.idle, sets.sp.run, renKlemAan ? REN_KLEM.img : [], sets.sp.idleAnim || [],
                              atkImgs, thrImgs, sweepImgs, jumpImg, jumpSpearImg,
                              duckNs.in, duckNs.hold, duckSp.in, duckSp.hold, crawlImgs, crawlNsImgs);
   // met de stokken (het keuzescherm, de stoklevels) ook alle stokframes: die zaten er niet in, dus de eerste slag,
@@ -70875,7 +70915,7 @@ function warmBouw(){
   const spawns = level.spawns || [], heeft = k => spawns.some(sp => (sp.kind || sp.k) === k);
   // Amir zelf: zijn sta- en loopframes, de bukhouding, de lage zwaai, de sprong, de stoot, de worp, het sluipen en
   // de rollende speer. In elk level, want die animaties spelen overal.
-  warmDing([sets.ns.idle, sets.ns.run, sets.sp.idle, sets.sp.run, sets.sp.idleAnim,
+  warmDing([sets.ns.idle, sets.ns.run, sets.sp.idle, sets.sp.run, renKlemAan ? REN_KLEM.img : [], sets.sp.idleAnim,
             atkImgs, thrImgs, sweepImgs, jumpImg, jumpSpearImg,
             duckNs.in, duckNs.hold, duckSp.in, duckSp.hold,
             crawlImgs, crawlNsImgs, draaiImgs.gewoon, javImg, spearImg]);
@@ -92841,6 +92881,8 @@ function loop(now){
   vegDt = dt; vegTick++;
   if (renNieuwAan) renSprintZet(true);             // de nieuwe ren: bij lopen en sprinten
   const set = (spear && !exeSpeerWeg()) ? sets.sp : sets.ns;   // in de executie (de steek, het knielen) zit zijn speer in de schildbandiet
+  // speer weg of terug onder het rennen: de lus met speer kan langer zijn (REN_KLEM), dus door op hetzelfde punt van de pas
+  if (set.run.length !== renLusLen){ frame = Math.floor(frame * set.run.length / renLusLen) % set.run.length; renLusLen = set.run.length; }
   const moving = dir !== 0;
   updateSplashes(dt, wetNow, moving);
   waterStap(dt);
@@ -92858,8 +92900,9 @@ function loop(now){
       crawlFrame = 0; crawlAcc = 0;
       frameAcc += dt * renFpsBasis() * (wetNow > 0.3 || schildOp() ? 1 : sprint) * (1 - 0.3 * wetNow) * (houding.aan ? houdingWaarde('tempo') : 1) * Math.sqrt(schildTempo()) * vsLoopK();
       const achteruit = houding.aan && dir === -facing;   // in de houding achteruit: de looppas achterstevoren
-      const stofF = (renSprintNu ? REN_NIEUW.stof : LOOPSTOF.frames)[set === sets.sp ? 'sp' : 'ns'];
-      const drempel = () => renSprintNu && REN_NIEUW.duur.length === set.run.length ? REN_NIEUW.duur[frame] : 1;   // de nieuwe ren: eigen duur per frame
+      const klem = renKlemAan && renSprintNu && set === sets.sp;   // de klem-ren van Mkuki (REN_KLEM)
+      const stofF = klem ? REN_KLEM.stof : (renSprintNu ? REN_NIEUW.stof : LOOPSTOF.frames)[set === sets.sp ? 'sp' : 'ns'];
+      const drempel = () => klem ? REN_KLEM.duur : renSprintNu && REN_NIEUW.duur.length === set.run.length ? REN_NIEUW.duur[frame] : 1;   // de nieuwe ren: eigen duur per frame
       while (frameAcc >= drempel()){
         frameAcc -= drempel();
         frame = (frame + (achteruit ? set.run.length - 1 : 1)) % set.run.length;

@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 27-12-2026 | Mkuki heeft een nieuwe ren: de speer in zijn vuist, onder zijn arm geklemd, de punt laag voor hem en een beetje de diepte in. Overal, behalve in de sandbox en de testlevels die er al waren; nieuwe testlevels krijgen hem wel | Tom vond de oude ren minder stoer dan die van Bhubesi en Mwenge; hij koos de houding, de hoek (A) en waar hij komt | notities/ren.md |
 | 27-12-2026 | Groot Kofara (Stad 26) heeft op een telefoon een lichte kaart om alleen in rond te lopen: geen bewoners, wacht, dieren, kamers of kelder. Een uitzondering op regel 17 voor dit ene testlevel; verder ligt de telefoon stil | Tom wil de nieuwe map snel op zijn telefoon kunnen bekijken | notities/verfhof.md |
 | 27-12-2026 | De designer krijgt in de pauze Give spear back: alleen zijn speren terug, zonder verplaatsen of helen | Tom raakte een Ardhi's Reach rondes lang kwijt bij de spawnrots | notities/multiplayer.md |
 | 27-12-2026 | In The Raid zweeft boven een losse speer hetzelfde lichtje als in de stad, op elke hoogte (keuze van Claude) | De platte groene speer valt daar weg op de rots, de kooi en in het gras; waarschijnlijk was Tom hem daardoor kwijt | notities/stad.md |

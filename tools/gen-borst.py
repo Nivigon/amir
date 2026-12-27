@@ -85,7 +85,12 @@ def main():
                 px, py = x + rij[i][0] * im.width, y + rij[i][1] * im.height
                 ImageDraw.Draw(vel).ellipse((px - 4, py - 4, px + 4, py + 4), fill=(0, 255, 90), outline=(0, 0, 0))
             vel.save(os.path.join(kijk, d[len(BRON) + 1:].replace('/', '_') + '.png'))
-    with open(os.path.join(ROOT, BRON, 'borst.json'), 'w') as f:
+    # de klem-ren is Mkuki (geen vacht om te meten): die punten staan er met de hand in (notities/ren.md) en blijven
+    oud = os.path.join(ROOT, BRON, 'borst.json')
+    if os.path.exists(oud):
+        for d, v in json.load(open(oud)).items():
+            if d.endswith('/run/klem'): uit[d] = v
+    with open(oud, 'w') as f:
         json.dump(uit, f, separators=(',', ':'), sort_keys=True)
         f.write('\n')
     print(sum(len(v) for v in uit.values()), 'frames,', 'van de buren of zonder meting:', len(mis))
