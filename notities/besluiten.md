@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 27-12-2026 | N'ondo: Test 1, een leeg level waarin je N'ondo zelf bestuurt met WASD, met geluid. Zijn stem en zes geluiden zijn gekozen; de aankondiging is "Two blades. One grave." De verdeling van de toetsen is van Claude | Tom wil zijn animaties eerst zelf voelen, zonder tegenstander | notities/nando.md |
 | 27-12-2026 | De nieuwe elite N'ondo krijgt een eigen zwaard, en van dat blad komt een nieuwe speer voor Mkuki. Drie ontwerpen bewaard, we beginnen met A (blad met koper) | Tom: een elite hoort met een specialer blad te vechten | notities/nando.md |
 | 27-12-2026 | Het nieuwe linkerdeel van groot Kofara staat in Stad 26: verlaten toren, grote boom met een zwaaiend skelet, begroeid hol, schaduw onder het decor, een rotslaag dichterbij en plekken voor de witte vogel. Klein Kofara in Co-op verandert niet | Tom: eerst in het testlevel, en neem de vogel en licht en diepte mee | notities/verfhof.md |
 | 27-12-2026 | Groot Kofara: in de grote kale boom links van de toren hangt een skelet aan een touw dat meebeweegt met de wind, zo licht mogelijk getekend (een plaatje dat draait, de wind van het spel, stil op de Chromebook en de telefoon) | Tom: het skelet moet meebewegen bij wind, met zo weinig mogelijk last van lag. Hoe dat technisch gaat is een keuze van Claude; nog niet gebouwd | notities/verfhof.md |
