@@ -101,6 +101,8 @@ uit een knikkerzak (`buitKans`, regel 16, `TASDROP[4]`): (In The Ember Road ruim
 | de baaskist van Reinier | 1 op 15 (`tasBaas`) | een vak in het buitvenster (`buitRol` `tas`, `buitInhoud`) |
 | elke menselijke vijand | 1 op 250 voor het team (`tasMens`) | `mpcKill` → `tasMensTrek`, op de grond (`ltas`) |
 
+- **In Co-op met twee of meer rolt het team erom** (Tom, 27-12-2026; `rol` in `TASDROP`, `notities/rollen.md`), uit elke bron, ook om het Caravan Pack. Hieronder
+  staat wat er gebeurt zonder rol: alleen, of een tas die een speler met Drop neerlegde.
 - **Een per ronde voor het hele team** (Tom, 20-12-2026; een level van een episode telt als ronde): zodra de host een
   pack in de kar, de kist of op de grond legt, zet hij `pvp.coop.tasRonde` (`tasRondeOp`, `tasRondeSleutel`) en trekt hij
   die ronde niet meer (`tasRondeVrij`). De kar trekt de spelers in een willekeurige volgorde en stopt bij de eerste raak
@@ -131,7 +133,8 @@ uit een knikkerzak (`buitKans`, regel 16, `TASDROP[4]`): (In The Ember Road ruim
   de wal, gras voor de camera) dekt een vondst nog wel af, net als Amir.
 - **Heb je het al** (gedragen of in je tas, `tasKanVinden`): op de grond "You already carry a Hunter's Pack. Leave it for
   a teammate." (draag je een grotere: "You carry a bigger bag. ...") en het blijft liggen; in de baaskist "You already carry one" (de host laat een gast toe, die keek zelf al;
-  een pack dat niemand pakt laat de kist niet open staan, `buitLeeg`); uit de kar krijg je `TASDROP[n].goud` (40) in plaats van het pack.
+  een pack dat niemand pakt laat de kist niet open staan, `buitLeeg`); uit de kar gaat het naar wie het nog mist
+  (`TASDROP[n].goud` is alleen nog de terugval, als de host nog niet wist dat je het had).
 - **Heeft iedereen het al** (Tom, 20-12-2026), dan valt het niet meer: geen trek in de kar, de baaskist of bij een mens
   (`tasNodig`). Wat een gast heeft weet alleen hij: hij meldt het de host met `tasHeb` (`tasHebStap`, bij een
   verandering en elke `TASDROP.meld` seconden). Van wie de host nog niets hoorde, telt als zonder.
@@ -146,7 +149,7 @@ Hunter's Pack `uncommon` (groen, nieuw), het Caravan Pack `rare` (blauw); `epic`
 | de kar van The Heist, per speler | 2 op 15 | 1 op 30 |
 | de baaskist van Reinier | 1 op 15 | 1 op 60 |
 | een menselijke vijand, voor het team | 1 op 250 | 1 op 1000 |
-| goud uit de kar als je hem al hebt | 40 | 100 |
+| rollen (`rol`) | ja | ja |
 
 - **Een tas per ronde voor het team, welke dan ook**: ze delen `tasRonde`. De host trekt eerst voor het Caravan Pack
   (`TASVOND`, de zeldzaamste eerst; `tasTrek`, `tasKarTrek`), zodat de gewone de zeldzame nooit in de weg zit. Elke tas heeft zijn eigen

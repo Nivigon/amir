@@ -61182,7 +61182,7 @@ function buitSpeerKans(){
   return buitKans('speer', BUIT.speer);
 }
 function mpSpeerVechter(p){ return !!pvp && pvp.wapen[p] !== 'stok' && !mpVuurVan(p); }
-function buitSpeerWil(p){ return mpSpeerVechter(p) && !lrolHeeft(p, 'speer'); }
+function buitSpeerWil(p){ return mpSpeerVechter(p) && !lrolHeeft(p, { speer: 1 }); }
 function buitSpeerIemand(){ return mpCoopAan() && pvp.spelers.some(buitSpeerWil); }
 // hij komt op een gewone speer die je draagt, zoals uit de winkel. Zijn al je plekken al van een speciale speer, dan ligt hij aan je voeten
 function buitSpeerGeef(){
@@ -61361,7 +61361,7 @@ INV_DING.brief = { naam: 'Torn note', knop: null, img: () => '<img src="' + BUIT
 // Deze tassen zijn niet te koop: je vindt ze, alleen in Co-op (Survival, The Raid, The Heist en de episodes met een
 // winkel), elke kans uit een knikkerzak (regel 16, buitKans). Drie bronnen (Tom koos optie A, 20-12-2026):
 //  - de kist op de kar van The Heist (heistKistLeeg): de host trekt per speler TASDROP[n].kar (in een willekeurige volgorde),
-//    de eerste raak gaat met 'tasvond' (n: welke tas) naar hem
+//    de eerste raak gaat met 'tasvond' (n: welke tas) naar hem (een tas met rol: het team rolt erom, LROL)
 //  - de baaskist van Reinier (buitRol): een vak in het buitvenster, TASDROP[n].baas
 //  - elke menselijke vijand (mpcKill): de host trekt TASDROP[n].mens voor het team, het pack valt op de grond ('ltas'); E
 //    vraagt het de host ('ltasVraag'), die geeft het aan wie het eerst vroeg ('ltasJij', de rest 'ltasPak')
@@ -61373,12 +61373,12 @@ INV_DING.brief = { naam: 'Torn note', knop: null, img: () => '<img src="' + BUIT
 // de gewone de zeldzame nooit in de weg zit. Wie een grotere tas heeft, telt als iemand die de kleinere al heeft (tasHoogste).
 // Gevonden zit het in je tas als buit (buit_tas en buit_tas5 in koop, telt geen plek, gaat mee in de rejoin en de episode); in het
 // tasscherm zet Equip het om (tasEquip): K.tas wordt 4 of 5 en je oude tas is weg (het Hunter's Pack ligt dan op de grond). Wie het al heeft (gedragen of in de tas)
-// vindt het niet nog eens: uit de kar krijgt hij dan TASDROP.goud, in de baaskist en op de grond laat hij het liggen voor
+// vindt het niet nog eens: uit de kar gaat het naar wie het nog mist (TASDROP.goud is de terugval, als de host nog niet wist dat hij het had), in de baaskist en op de grond laat hij het liggen voor
 // een teamgenoot ("You already carry one").
 const TASDROP = { bij: 0.9, h: 0.42, meld: 4,   // bij: hoe dicht (Amir) voor E; h: de hoogte op de grond (Amir); meld: om de hoeveel seconden een gast zijn tas opnieuw meldt (tasHebStap)
   // per tas (de plek in TASSEN): de kansen, het goud uit de kar als je hem al hebt, en de kleur van het licht op de grond
-  4: { kar: [2, 15], baas: [1, 15], mens: [1, 250], goud: 40, kleur: [255, 210, 110] },     // 20% zeldzamer dan 1 op 6, 12, 200 (Tom, 20-12-2026)
-  5: { kar: [1, 30], baas: [1, 60], mens: [1, 1000], goud: 100, kleur: [95, 165, 255] } };   // een kwart van het Hunter's Pack (Tom, 22-12-2026)
+  4: { kar: [2, 15], baas: [1, 15], mens: [1, 250], goud: 40, kleur: [255, 210, 110], rol: true },     // rol: in Co-op rolt het team erom (LROL, Tom, 27-12-2026); 20% zeldzamer dan 1 op 6, 12, 200 (Tom, 20-12-2026)
+  5: { kar: [1, 30], baas: [1, 60], mens: [1, 1000], goud: 100, kleur: [95, 165, 255], rol: true } };   // een kwart van het Hunter's Pack (Tom, 22-12-2026)
 const TASVOND = [5, 4];                                // de tassen die je vindt, in de volgorde waarin de host trekt: de zeldzaamste eerst
 function tasVanDing(s){ return TASVOND.find(n => TASSEN[n].ding === s) || 0; }   // 'tas' of 'tas5': de plek in TASSEN, anders 0
 function tasZak(naam, n){ return n === 4 ? naam : naam + '_' + n; }              // de knikkerzak van een bron, een per tas
@@ -61444,7 +61444,12 @@ function tasKarTrek(){
   for (const n of TASVOND) if (tasNodig(n)) for (const p of volg){
     if (!buitKans(tasZak('tasKar' + p, n), TASDROP[n].kar)) continue;
     tasRondeOp();                                   // een per ronde: de anderen trekken niet meer
-    if (p === pvp.mij) tasKarKrijg(n); else pvpZendAan(p, { t: 'tasvond', n });
+    let naar = p;
+    if (TASDROP[n].rol && lrolAan()){                // het team rolt erom (LROL); mist er maar een, dan is het meteen van hem
+      naar = lrolWie({ tas: n })[0];
+      if (lrolStart({ tas: n }, kv ? kv.x : world, kv ? terrainH(kv.x) : ph, naar)) return;
+    }
+    if (naar === pvp.mij) tasKarKrijg(n); else pvpZendAan(naar, { t: 'tasvond', n });
     return;
   }
 }
@@ -61456,7 +61461,7 @@ function tasKarKrijg(n){
 function tasMensTrek(o){
   if (!pvp || !pvp.host || !o || MPC_DIER.has(o.mpSoort) || MPC_ELITES.includes(o.mpSoort)) return;
   const n = tasTrek('tasMens', 'mens');
-  if (n) losTasLeg(Math.round(o.x), Math.round(o.base || terrainH(o.x)), { tas: n });
+  if (n) losTasLeg(Math.round(o.x), Math.round(o.base || terrainH(o.x)), TASDROP[n].rol ? { tas: n, rol: 1 } : { tas: n });
 }
 // d: wat er ligt. { tas } een gevonden tas (de plek in TASSEN); { ward } een amulet met zijn stand (WARD, de Serpent of Scorpion Ward); { bijl }
 // Veteran's Axe; { ding, n } iets anders uit de tas (de naam in INV_DING), n de charges die erin zitten (of welk briefje)
@@ -61488,11 +61493,11 @@ function losDingKrijg(d){
 const LOS_DING = { h: 0.3, brief: 0.2, kleur: { gif: [130, 215, 100] }, gewoon: [240, 215, 165] };   // op de grond: de hoogte (Amir) en de kleur van het licht
 function losTasZet(id, x, h, d){ if (!losTassen.some(t => t.id === id)) losTassen.push({ id, x, h, t: 0, d: d || null }); }
 function losTasWeg(id){ for (let i = losTassen.length - 1; i >= 0; i--) if (losTassen[i].id === id) losTassen.splice(i, 1); }
-// waarom ik dit niet kan pakken (null: het kan). d.rol: het team rolt er eerst om (LROL), dus E mag altijd; d.voor: alleen
+// waarom ik dit niet kan pakken (null: het kan). d.rol: het team rolt er eerst om (LROL), dus E mag altijd (een tas niet: wie hem al heeft laat hem liggen); d.voor: alleen
 // voor die speler (de winnaar van een rol met een volle tas), tot hij weg is
 function losTasNiet(t){
   const d = t.d || {};
-  if (d.rol && lrolAan()) return null;
+  if (d.rol && !d.tas && lrolAan()) return null;
   if (d.voor != null && pvp && d.voor !== pvp.mij && pvp.spelers.includes(d.voor)) return 'This belongs to ' + mpSpelerNoem(d.voor, true) + '.';
   if (d.bijl) return buitStokMij() ? buitHeb('bijl') ? "You already carry a Veteran's Axe." : null : 'Only a stick fighter can carry it.';
   if (d.speer) return !mpSpeerVechter(pvp && pvp.mij) ? 'Only a spear fighter can carry it.' : lrolHeb('speer') ? 'You already carry Golden Opportunity.' : mpcSpeciaalTel() >= 1 + RUG_MAX ? 'All your spear slots already hold a special spear.' : null;
@@ -61525,7 +61530,7 @@ function losTasGeef(id, p){
   const t = losTassen.find(t => t.id === id);
   if (!t){ if (p !== mij) pvpZendAan(p, { t: 'ltasNee', id }); return; }
   losTasWeg(id); if (mpCoopAan()) pvpZend({ t: 'ltasPak', id });
-  if (t.d && t.d.rol && lrolStart(t.d.ward ? { ward: t.d.ward } : t.d.speer ? { speer: 1 } : { bijl: 1 }, t.x, t.h, p)) return;   // het team rolt erom (LROL)
+  if (t.d && t.d.rol && lrolStart(t.d.ward ? { ward: t.d.ward } : t.d.tas ? { tas: t.d.tas } : t.d.speer ? { speer: 1 } : { bijl: 1 }, t.x, t.h, p)) return;   // het team rolt erom (LROL)
   if (p === mij) losTasKrijg(t.d); else pvpZendAan(p, { t: 'ltasJij', d: t.d || 0 });
 }
 // van ver te zien (Tom, 21-12-2026): het ding zweeft en deint, met een gloed, een lichtstraal omhoog en opstijgende vonkjes
@@ -61597,32 +61602,36 @@ function drawLosTassen(groundY, scale, cx){
 }
 
 // ---- rollen om een vondst (LROL, zoals in WoW) ----
-// Een amulet en Veteran's Axe (waar Duka Kovu van maakt) zijn in Co-op van het team: wie met E (of in de baaskist) loot,
+// Een amulet, het Hunter's Pack en het Caravan Pack (TASDROP[n].rol) en Veteran's Axe (waar Duka Kovu van maakt) zijn in Co-op van het team: wie met E (of in de baaskist) loot,
 // start een rol (Tom, 21-12-2026). Iedereen ziet rechts een venster, met de muis Roll of Pass, LROL.t seconden; niets kiezen
 // is Pass. Het spel loopt door. Wie zoiets al heeft mag niet rollen, tenzij iedereen die het kan dragen het al heeft
-// (lrolWie). De hoogste worp wint; de worpen zijn altijd verschillend, dus gelijkspel bestaat niet. Past iedereen, dan ligt
+// (lrolWie); een tas nooit, aan een tweede heb je niets. De hoogste worp wint; de worpen zijn altijd verschillend, dus gelijkspel bestaat niet. Past iedereen, dan ligt
 // het weer op de grond en mag iedereen het pakken. Kan er maar een rollen en was hij het die lootte, dan krijgt hij het meteen.
 // Wat een speler zelf neerlegt (Drop) heeft geen d.rol: dat pak je gewoon. De host beslist alles: 'lrolS' (start), 'lrolK'
 // (de keuze van een gast), 'lrolG' (wie koos wat) en 'lrolU' (de uitslag). Een klok buiten de beeldlus (setInterval), zodat
 // het aftellen ook doorloopt als de host zijn tabblad niet ziet.
 const LROL = { t: 45, uitslag: 7, marge: 8 };   // seconden: om te kiezen, hoe lang de uitslag blijft staan, en hoe lang een gast na het aftellen nog op de host wacht
-const lrollen = [];                    // {id, w: { ward } of { bijl }, r: wie mag rollen, heb: wie het al heeft, k: { speler: 1 of 0 }, eind, uit, win, n, x, h, lvl, pot}
+const lrollen = [];                    // {id, w: { ward }, { tas } of { bijl }, r: wie mag rollen, heb: wie het al heeft, k: { speler: 1 of 0 }, eind, uit, win, n, x, h, lvl, pot}
 let lrolTel = 0, lrolKlok = 0;
 function lrolAan(){ return mpCoopAan() && pvp.spelers.length > 1; }
 function lrolSoort(w){ return w.ward ? 'ward' : w.speer ? 'speer' : 'bijl'; }
 function lrolHeb(soort){ if (soort === 'ward') return wardAlle().length > 0; const K = mpKoop(); if (soort === 'speer') return !!(K && K.gouden); return buitHeb('bijl') || !!(K && K.kovu); }
-function lrolHeeft(p, soort){ if (p === pvp.mij) return lrolHeb(soort); const H = pvp.coop.lrolHeb; return !!(H && H[p] && H[p][soort]); }   // van een gast wat hij meldde (tasHebStap)
-// wie er mag rollen: wie het nog niet heeft, of iedereen als iedereen het al heeft. Veteran's Axe is alleen voor de stokken
+function lrolHeeft(p, w){
+  if (w.tas) return p === pvp.mij ? !tasKanVinden(w.tas) : ((pvp.coop.tasHeb && pvp.coop.tasHeb[p]) || 0) >= w.tas;   // die tas of een grotere
+  const soort = lrolSoort(w); if (p === pvp.mij) return lrolHeb(soort); const H = pvp.coop.lrolHeb; return !!(H && H[p] && H[p][soort]);   // van een gast wat hij meldde (tasHebStap)
+}
+// wie er mag rollen: wie het nog niet heeft, of iedereen als iedereen het al heeft. Veteran's Axe is alleen voor de stokken,
+// Golden Opportunity alleen voor de speer
 function lrolWie(w){
-  const kan = pvp.spelers.filter(p => w.bijl ? mpStokVechter(p) : w.speer ? mpSpeerVechter(p) : true), zonder = kan.filter(p => !lrolHeeft(p, lrolSoort(w)));
-  return zonder.length || w.speer ? zonder : kan;     // Golden Opportunity heb je hooguit een keer, een tweede doet niets
+  const kan = pvp.spelers.filter(p => w.bijl ? mpStokVechter(p) : w.speer ? mpSpeerVechter(p) : true), zonder = kan.filter(p => !lrolHeeft(p, w));
+  return zonder.length || w.tas || w.speer ? zonder : kan;     // een tas en Golden Opportunity heb je hooguit een keer, een tweede doet niets
 }
 // bij de host: begin een rol om w, gevonden op (x, h) door speler van. false: er valt niets te rollen, geef het gewoon
 function lrolStart(w, x, h, van){
   if (!lrolAan() || !pvp.host) return false;
   const wie = lrolWie(w);
   if (!wie.length || (wie.length === 1 && wie[0] === van)) return false;
-  const m = { t: 'lrolS', id: ++lrolTel, w, r: wie, heb: pvp.spelers.filter(p => lrolHeeft(p, lrolSoort(w))), van };
+  const m = { t: 'lrolS', id: ++lrolTel, w, r: wie, heb: pvp.spelers.filter(p => lrolHeeft(p, w)), van };
   pvpZend(m); lrolErbij(m);
   Object.assign(lrollen[lrollen.length - 1], { x: Math.round(x), h: Math.round(h), lvl: level });
   return true;
@@ -61663,13 +61672,18 @@ function lrolKlaar(R){                                // bij de host: gooien, en
   pvpZend({ t: 'lrolU', id: R.id, win, n }); lrolUit(R.id, win, n);
   if (win == null){                                   // iedereen past: het ligt er weer, voor wie het wil
     const hier = R.lvl === level;                     // intussen een ander level: bij de host
-    losTasLeg(hier ? R.x : Math.round(world), hier ? R.h : Math.round(ph), R.w.ward ? { ward: R.w.ward } : R.w.speer ? { speer: 1 } : { bijl: 1 });
+    losTasLeg(hier ? R.x : Math.round(world), hier ? R.h : Math.round(ph), Object.assign({}, R.w));
   }
 }
 function lrolUit(id, win, n){
   const R = lrollen.find(R => R.id === id); if (!R || R.uit) return;
   R.uit = performance.now() + LROL.uitslag * 1000; R.win = win; R.n = n || {};
-  if (win === pvp.mij){ if (R.w.ward) wardKrijg(R.w.ward, ''); else if (R.w.speer) buitSpeerGeef(); else buitBijlGeef(); }
+  if (win === pvp.mij){
+    if (R.w.ward) wardKrijg(R.w.ward, '');
+    else if (R.w.tas){ if (tasKanVinden(R.w.tas)) tasGevonden('', R.w.tas); else losTasNeer({ tas: R.w.tas }); }   // intussen kreeg hij er al een: voor een teamgenoot
+    else if (R.w.speer) buitSpeerGeef();
+    else buitBijlGeef();
+  }
   lrolToon();
 }
 let lrolVorig = '';
@@ -61686,14 +61700,14 @@ function lrolToon(){
   if (sleutel !== lrolVorig){
     lrolVorig = sleutel; el.innerHTML = '';
     for (const R of lrollen){
-      const d = document.createElement('div'), mij = pvp.mij, mag = R.r.includes(mij) && R.k[mij] == null && !R.uit, zeld = R.w.ward ? 'rare' : 'epic';
+      const d = document.createElement('div'), mij = pvp.mij, mag = R.r.includes(mij) && R.k[mij] == null && !R.uit, tas = R.w.tas && TASSEN[R.w.tas], zeld = tas ? tas.zeld : R.w.ward ? 'rare' : 'epic';
       d.className = 'lrol';
       d.innerHTML = '<div class="lrolkop"><img alt=""><div><b class="zeld-' + zeld + '"></b><small></small></div><u></u></div><i class="lrolbalk"><s></s></i><div class="lrolwie"></div><div class="lrolknop"></div>';
-      d.querySelector('img').src = R.w.ward ? wardImg(R.w.ward) : R.w.speer ? BUIT.speerIcoon : BUIT.bijlIcoon;
-      d.querySelector('b').textContent = R.w.ward ? wardNaam(R.w.ward) : R.w.speer ? 'Golden Opportunity' : "Veteran's Axe";
+      d.querySelector('img').src = tas ? tas.img : R.w.ward ? wardImg(R.w.ward) : R.w.speer ? BUIT.speerIcoon : BUIT.bijlIcoon;
+      d.querySelector('b').textContent = tas ? tas.naam : R.w.ward ? wardNaam(R.w.ward) : R.w.speer ? 'Golden Opportunity' : "Veteran's Axe";
       d.querySelector('small').textContent = R.uit ? (R.win == null ? 'Everyone passed. It is on the ground.' : R.win === mij ? 'You won it!' : mpSpelerNoem(R.win, false) + ' won it.')
-        : R.r.includes(mij) ? (R.w.ward ? 'Bibi Shani can wake it.' : R.w.speer ? 'One of your spears becomes this one.' : 'Duka can turn it into Kovu.')
-        : R.w.bijl && !mpStokVechter(mij) ? 'Only a stick fighter can carry it.' : R.w.speer && !mpSpeerVechter(mij) ? 'Only a spear fighter can carry it.' : 'You already have one: your team rolls first.';
+        : R.r.includes(mij) ? (tas ? 'A bag with ' + tas.plekken + ' slots.' : R.w.ward ? 'Bibi Shani can wake it.' : R.w.speer ? 'One of your spears becomes this one.' : 'Duka can turn it into Kovu.')
+        : R.w.bijl && !mpStokVechter(mij) ? 'Only a stick fighter can carry it.' : R.w.speer && !mpSpeerVechter(mij) ? 'Only a spear fighter can carry it.' : tas ? tasHebTekst(R.w.tas) + ': your team rolls.' : 'You already have one: your team rolls first.';
       const wie = d.querySelector('.lrolwie');
       for (const p of pvp.spelers){
         const r = document.createElement('span'), mag2 = R.r.includes(p), k = R.k[p];
@@ -116072,8 +116086,8 @@ function mpcKistOpen(i, p){
 function mpcKistPak(i, j, p){
   const k = kisten[i], x = k && k.inhoud && k.inhoud[j]; if (!x || x.s === 'brief') return;   // het briefje pakt niemand
   if (!buitMag(x, p)){ if (p === pvp.mij) buitUISchud(j, x.weg ? 'Taken' : x.s === 'tas' ? tasHebTekst(x.v) : x.s === 'speer' ? buitSpeerNee(p) : BUIT.bijlTekst.nee); else pvpZendAan(p, { t: 'kistPakNee', i, j }); return; }
-  // een amulet of Veteran's Axe (Kovu): het team rolt erom (LROL), het vak is dan leeg
-  const w = x.s === 'ward' ? { ward: wardNieuw(x.v) } : x.s === 'bijl' ? { bijl: 1 } : x.s === 'speer' ? { speer: 1 } : null, rol = !!(w && lrolStart(w, k.x, k.h, p));
+  // een amulet, een gevonden tas (TASDROP), Golden Opportunity of Veteran's Axe (Kovu): het team rolt erom (LROL), het vak is dan leeg
+  const w = x.s === 'ward' ? { ward: wardNieuw(x.v) } : x.s === 'bijl' ? { bijl: 1 } : x.s === 'speer' ? { speer: 1 } : x.s === 'tas' && TASDROP[x.v].rol ? { tas: x.v } : null, rol = !!(w && lrolStart(w, k.x, k.h, p));
   pvpZend({ t: 'kistPakt', i, j, p, rol: rol ? 1 : 0 });
   mpcKistPakt(i, j, p, rol);
 }
