@@ -30,6 +30,8 @@ zijn lengte (1,3 Amir). Wat er op welk beeld klinkt staat in `NAN.tik`. Slag, st
 **De stem** (ElevenLabs, "N'ondo", Congolees accent, `sounds/nando/`): Two blades. One grave. / Catch. / Too slow. / Bleed quiet., een
 pijnkreun en een laatste adem. Van elk de eerste versie, van de laatste adem de tweede.
 
+**Het gevecht** (N'ondo: Test 2, nog te bouwen): `notities/nando-gevecht.md`. `nando.json` heeft daarvoor `blad`: per beeld waar het zwaard zit.
+
 ## Zijn zwaard, en de speer die ervan komt
 
 Tom, 27-12-2026: een elite vecht met een specialer blad, en van dat blad wordt een speerpunt gemaakt voor een nieuwe speer van Mkuki.
@@ -46,4 +48,4 @@ Alle drie de ontwerpen blijven bewaard; **we beginnen met A**.
 - De schacht van de speer is in code opgerekt (kaal stuk hout); Grok tekent hem te kort. Bij B is het speerblad korter dan het zwaard.
 - Maat in de tool: het zwaard is 148 px lang op een N'ondo in een beeld van 640 breed (zijn oude mes was 90). De greep ligt in zijn vuist op
   0,80 (A), 0,835 (B) en 0,825 (C) van de lengte, gemeten vanaf de punt.
-- Naam, kracht, prijs en hoe Mkuki aan de speer komt: nog niet besloten.
+- De speer is er al: **Golden Opportunity** (`GS`, Test 114, `notities/speer.md`). Later hoort N'ondo hem te laten vallen.
