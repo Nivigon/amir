@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 27-12-2026 | De filmpjes van Mkuki in de gids laten zijn nieuwe ren zien (speer onder de arm) | Tom: neem ze opnieuw op, zodat ze lijken op wat je speelt | notities/vechtgids.md |
 | 27-12-2026 | Bij Full Circle in de gids staat dat een vijand die missloeg ook open staat, met een tweede filmpje (After a miss) | Tom: het moet in de tekst staan, in het Nederlands en Engels, en dan ook in het filmpje | notities/vechtgids.md |
 | 27-12-2026 | Mkuki heeft een nieuwe ren: de speer in zijn vuist, onder zijn arm geklemd, de punt laag voor hem en een beetje de diepte in. Overal, behalve in de sandbox en de testlevels die er al waren; nieuwe testlevels krijgen hem wel | Tom vond de oude ren minder stoer dan die van Bhubesi en Mwenge; hij koos de houding, de hoek (A) en waar hij komt | notities/ren.md |
 | 27-12-2026 | Groot Kofara (Stad 26) heeft op een telefoon een lichte kaart om alleen in rond te lopen: geen bewoners, wacht, dieren, kamers of kelder. Een uitzondering op regel 17 voor dit ene testlevel; verder ligt de telefoon stil | Tom wil de nieuwe map snel op zijn telefoon kunnen bekijken | notities/verfhof.md |

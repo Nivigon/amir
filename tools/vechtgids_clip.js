@@ -21,7 +21,8 @@ const START = {
   torch: ()=>{VUUR_13.props=[];VUUR_13.tips=[];beeldModus='scherp';showMenu('menuLab');document.getElementById('btnVuur').click();document.getElementById('cardsVuur').children[12].click();document.getElementById('btnplayVuur').click();},
   // dezelfde plek zonder het vuur, met de kit van Survival: de winkel (mpKoop) is leeg, dus de Ground slam raakt er twee, en geen stokexecutie (die zit niet in Co-op)
   sticks: ()=>{VUUR_13.props=[];VUUR_13.tips=[];delete VUUR_13.vuur;VUUR_13.grondklap=true;VUUR_13.gkCoop=true;VUUR_13.spawns.push({x:-1250,k:'hyenas',n:1});window.KOOP={};window.mpKoop=()=>window.KOOP;EXE.stok.aan=false;beeldModus='scherp';showMenu('menuLab');document.getElementById('btnVuur').click();document.getElementById('cardsVuur').children[12].click();document.getElementById('btnplayVuur').click();},
-  spear: () => { const lv = { ...VUUR_13, vuur: undefined, stokken: false, geenSpeer: false, speerInHand: true, rugMax: 1, stof: true, props: [], tips: [] };
+  spear: () => { REN_KLEM_OUD.delete(VUUR_13.name);   // de klem-ren, zoals in Survival en Co-op (dit testlevel heeft de oude)
+    const lv = { ...VUUR_13, vuur: undefined, stokken: false, geenSpeer: false, speerInHand: true, rugMax: 1, stof: true, props: [], tips: [] };
     window.KOOP = {}; fcModus = () => 'basis';   // Full Circle zoals hij in Survival gratis is
     window.se = o => Math.abs(playerX() - o.x) / nowScale(); window.vrij = () => !shoveA && atkFrame < 0 && !thr && swFrame < 0 && swRecover <= 0 && !stofA && atkCooldown <= 0;
     showMenu('menuLab'); setLevel(0, [lv]); beginPlay('normal'); },

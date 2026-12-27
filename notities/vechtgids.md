@@ -124,4 +124,6 @@ your distance), de lage zwaai hoort bij de kern, en de naam Blinding Sweep.
 - **De duw komt pas als hij echt tegen Amir aan staat** (`shoveDoel`). Uit zichzelf stopt een bandiet op steekafstand, dus doet Amir een stap
   naar hem toe.
 - Veel bandieten komen al gewond aan (`hpNu`, `erbijHp`), zodat ze in het filmpje dood kunnen gaan. De schade zelf is echt.
+- **De ren**: het opnamelevel is een oud testlevel en heeft de oude ren (`REN_KLEM_OUD`), dus `START.spear` haalt het uit die lijst. Op 27-12-2026 zijn de zeven filmpjes
+  waarin Amir rent opnieuw opgenomen met de klem-ren (`notities/ren.md`); in de twee zandfilmpjes, de lage zwaai en het kaartje rent hij niet.
 - `geenRug`: zonder speer op de rug. Die staat in de duw, de zwaai en het zand los naast Amir getekend.
