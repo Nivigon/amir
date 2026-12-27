@@ -18,7 +18,7 @@ want decor schaalt met het scherm en de wereld-x niet; verschuift het stuk, dan 
 | Ishmul | linker laag van de acacia, dakrand van het linkerhuis, rieten kraam, dakrand van het huis aan de rivier, rand van de fontein | het zand links, het plein bij de start |
 | Water Court | de boom bij de ingang, de stenen brug, de tuinmuur | voor de tuin |
 | The Raid | grote acacia, scheve acacia, platte rots, koepelhut, tempeldak, baobab | drie stukken: bij de grote acacia, bij de scheve en bij de baobab |
-| groot Kofara (Stad 26, `'kofara'`) | grote kale boom, brede kale boom, arm van de takel, bovenop het rotshol, dakrand bij de verfhof | tussen de rotswand en de grote boom, bij het puin naast de toren |
+| groot Kofara (Stad 26 en de Co-op-map The Broken Tower, `'kofara'`) | grote kale boom, brede kale boom, arm van de takel, bovenop het rotshol, dakrand bij de verfhof | tussen de rotswand en de grote boom, bij het puin naast de toren |
 
 Groot Kofara schaalt mee met het scherm, dus daar staan de plekken als `huis` en `uit` (Amir vanaf de linkermuur van dat huis) en rekent `koeKofara` de x
 uit. `kaal: true` is een boom zonder blad: hij veert, maar er vallen geen blaadjes en er ritselt niets. Een level zonder rondes krijgt na `KOE.terug`

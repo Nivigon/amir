@@ -66,6 +66,9 @@ straat, en leek het of ze alleen beneden binnenkwamen (26-12-2026). Test: `node 
 
 ## Groot Kofara (Stad 26, proef)
 
+De speelbare versie is de Co-op-map The Broken Tower (`MP_TOREN_LEVEL`, zie "Kofara, the Broken Tower" in `notities/multiplayer.md`). Die
+neemt de gevel, galerij, kraam en props links over uit `STAD_26`: wat je hier verplaatst, verschuift daar mee.
+
 `STAD_26` is Stad 24 met links een deel erbij, zonder vijanden (Tom, 27-12-2026). Het idee: klein Kofara blijft zoals het is, en met het
 extra deel wordt het een grote map met dezelfde start. Later kan een potje klein beginnen en links opengaan, zoals de hof bij de winkel.
 In Co-op zit er nog niets van.
@@ -112,8 +115,8 @@ Alle platen: `python3 tools/kofara_links_bak.py` (de holen en `design/stad/kofar
 - **De toren** is een eenzame, verlaten plek: vier hoog, rechts een afgebroken zijmuur, links een takel met mand boven de kraam, puin, een takkenbos,
   een kruik en droog gras. Geen tweede ruine op de achtergrond en geen groene boom ernaast.
 - **Links van het linkerhuis:** rotshol 2,65; rotsen waar Amir stopt 3,5; beeldgrens van klein Kofara 3,4; kale boom 4,56; toren 6,8.
-  De beeldgrens is `RGRENS.zicht` (-0,1). De rotsversperring zelf valt daardoor buiten beeld en Amir staat bij de grens tegen de beeldrand;
-  met `zicht` op 1,5 (beeldgrens 5) zie je de rotsen. Tom heeft daar nog niet op gereageerd.
+  De beeldgrens is `RGRENS.zicht` (-0,1). De rotsversperring zelf valt daardoor buiten beeld en Amir staat bij de grens tegen de beeldrand.
+  Dat is de bedoeling (Tom, 27-12-2026): je hoeft niet te zien wat hem daar tegenhoudt.
 - **Links van de toren:** de grote kale boom op 3,5 (4,59 hoog) en de rotswand met de grot op 6,8, met zijn doorns en stenen mee.
 - **Het rotshol** is half groen, half droog gras, met een struik deels voor de opening. Erin een donker gangetje met botten. De grot links
   heeft hetzelfde soort binnenkant.
