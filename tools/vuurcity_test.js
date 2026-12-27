@@ -140,7 +140,7 @@ const srv = http.createServer((q, r) => {
     await tik(); await tot(() => o.hp < 8.25); u.klap = +(8.25 - o.hp).toFixed(2); await rust(); await wacht(1);
     islotKleiT = 60; o = zet(9); await tik(); await tot(() => o.hp < 9); u.klei = 9 - o.hp; islotKleiT = 0; await rust(); await wacht(1);
     vsLading = 1; o = zet(9, 1.5); d('keydown', 'f'); await tot(() => vsLaad && vsLaad.vol); d('keyup', 'f'); await tot(() => o.hp < 9); u.vuur = 9 - o.hp; await rust();
-    d('keydown', 'c'); await raf(); d('keyup', 'c'); u.slok = await tot(() => vsLading >= 1) && kal.n === 4 && vsDrinkKoel === 0; kal.n = 5;
+    d('keydown', 'c'); await raf(); d('keyup', 'c'); u.slok = await tot(() => vsLading >= 1) && kal.n === 3 && vsDrinkKoel === 0; kal.n = 4;
     leeg(); vsLading = 1; d('keydown', 'ArrowUp'); await raf(); d('keyup', 'ArrowUp'); await tot(() => !onGround && jump && jump.phase === 'air'); await tik(); u.kool = await tot(() => vsKool.length > 0 && vsKool.some(p => p.t >= 0)); await rust();
     facing = -1; const k0 = C.kills, g0 = C.goud; o = zet(0.4); await wacht(0.3); await tik(); await tot(() => C.kills > k0); u.kill = C.kills - k0; u.goud = C.goud > g0; u.mij = o.mkP === 0; await rust(); await wacht(1);
     const t = mpcTonZet({ id: 9999, ...mpcKaart().tonplek.find(p => !p.dak && !p.zwever && p.x != null) });

@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 27-12-2026 | De kalebas van Torch houdt 4 slokken, en 6 met Big belly. Vervangt de 5 en 8 van 25-12-2026; de Dew Gourd vult nog steeds tot 5 | Tom vond het te veel | notities/vuurspuwer-kit.md |
 | 27-12-2026 | In Kofara spring je alleen nog bij de goot van de brug (twee keer omlaag), met een pijltje erboven als je in de buurt bent. Een goot, links van de verftoren; de galerij nog niet. Vervangt voor de brug het besluit van 25-12-2026 | Tom: je moet zien waar je naar beneden kunt. Rechts neem je de trap, die een eigen doel krijgt door de poort. Dat de pijl blijft komen is een keuze van Claude | notities/verfhof.md |
 | 27-12-2026 | Kofara is droog: heel weinig water in de goot. Het komt uit de spoelvaas van de ververs, onder een droge stenen spuwer; het water zelf is code en de drie stukken zijn los | Tom: het water moet ergens vandaan komen, en losse voorwerpen kan hij ook ergens anders zetten | notities/verfhof.md |
 | 27-12-2026 | Een voorwerp in de stad zit in stijl tussen de geschilderde muren en Amir in. Meer voorwerpen lijken nu net te echt, die komen later aan de beurt | Tom vond de eerste vaas te echt | notities/art-stijl.md |
