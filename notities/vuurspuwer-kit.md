@@ -16,7 +16,7 @@ vuur is schaars, komt alleen uit zijn mond of van zijn fakkel, en het hoofdwerk 
 | **Tik** | raakt na 0,4 s, 0,75 schade, een vijand; hij blijft 1,35 s wankelen tot de klap er is |
 | **Klap** | raakt na 0,6 s tot 1,2 Amir (de tik 1,05), 1,75 schade en ver weg, hooguit twee anderen 0,5. Wie de tik kreeg gaat voor (`vsTikO`). Tussen tik en klap kun je omdraaien |
 | **Schouderstoot** | als in Mwenge 9 (omlaag, een kant op en F, 8 s), maar de voorste vliegt verder en wie erachter staat maar een klein stukje (`VS.punten.stoot`) |
-| **Vuurpunten** | 2. Een punt per 15 s vanzelf; een slok (C, 0,8 s) is een punt, daarna 20 s wachten. In Survival en de episodes geen wachttijd, maar 5 slokken die op kunnen: zie "De kalebas". Raak slaan laadt niets op |
+| **Vuurpunten** | 2. Een punt per 15 s vanzelf; een slok (C, 0,8 s) is een punt, daarna 20 s wachten. In Survival en de episodes geen wachttijd, maar 4 slokken die op kunnen: zie "De kalebas". Raak slaan laadt niets op |
 | **Kleine spuw** | F 0,6 s vast: 1 punt, 1 schade, de voorste |
 | **Grote spuw** | F 1,2 s vast: 2 punten, 2 schade, iedereen in de straal |
 | **Backjump** | F in de lucht: 1 punt, 4,5 s brandende grond (half tempo, 0,25 schade per tik) |
@@ -369,21 +369,21 @@ Het winkelplaatje: `node tools/iluvatar_icoon.js`. Proef: `node tools/iluvatar_t
 
 ## De kalebas (KAL)
 
-In Survival met een winkel en in elke episode, solo en samen (`kalAan`, regel 22), zitten er 5 slokken in de kalebas (`kal.n`). Een slok geeft een vuurpunt en is dan op; de wachttijd van 20 s (`VS.punten.drinkKoel`) geldt daar
+In Survival met een winkel en in elke episode, solo en samen (`kalAan`, regel 22), zitten er 4 slokken in de kalebas (`kal.n`). Een slok geeft een vuurpunt en is dan op; de wachttijd van 20 s (`VS.punten.drinkKoel`) geldt daar
 niet. Vanzelf komt er nog steeds een punt per 15 s bij. Het vakje C toont het aantal, leeg is hij grijs. In de testlevels (Mwenge, Reinier), de sandbox en een potje Survival met de winkel uit
 blijft de oude slok met wachttijd. **In een episode** begint elk level met een volle kalebas (`kalVol` in `mpEpNaStart`), met de upgrades die je al had. Een level telt daar als een ronde voor de Dew Gourd (`kalPer`), er komen geen fonteintjes, en zonder marktplein staat hij in het volgende level vanzelf in een leeg vakje. Een nieuw potje begint met een volle (`kalReset`); een gast die terugkomt houdt de zijne (`kalf` in `mpTerugBewaar`).
 
 | in de winkel (`kal: true`, bordje Torch) | goud | wat |
 | --- | --- | --- |
 | `vuurdrank` (Calabash, `vul: true`) | 5 | vult hem helemaal, kan altijd weer |
-| `kalgroot` (big belly) | 40 | 8 slokken, en je krijgt hem vol |
+| `kalgroot` (big belly) | 40 | 6 slokken (was 8), en je krijgt hem vol |
 | `kalpunt` (strong brew) | 50 | een derde vuurpunt (`vsPunMax`) |
 | `dauw` (Dew Gourd) | 60 | hieronder |
 
 Het is steeds dezelfde kalebas, die luxer wordt en alles houdt wat hij al kon. De upgrades gaan op volgorde (`na`) en zijn niet te verkopen. Undo zet terug wat er in zat (`mpcLaatste.kal`), tot je eruit dronk.
 
 **Dew Gourd**: in de tas zonder plek te kosten (`isl_dauw`), je zet hem zelf in itemvakje 1, 2 of 3. Een keer per ronde 2 slokken (`kalDauw`), en een keer per tussenronde 3 slokken met C bij
-water (`kalWaterBij`): een fontein, of de put in het dorp van The Raid (`putDeksel`). Nooit verder dan 5: vol krijg je hem alleen bij Duka. Kan hij niet, dan zegt hij waarom en is hij niet
+water (`kalWaterBij`): een fontein, of de put in het dorp van The Raid (`putDeksel`). Nooit verder dan 5 (van de 6): vol krijg je hem alleen bij Duka. Kan hij niet, dan zegt hij waarom en is hij niet
 verbruikt. Tussen de rondes komen er hooguit twee fonteintjes uit de grond (`kalBron`), op de plekken van de map het dichtst bij je (`dauw` in `MPC_KAARTEN`) en niet vlak bij ander water. Het zijn
 gewone wateren met `klein` en `rijs`, zonder botsing; na het vullen of bij de ronde zakken ze weg. Het hele team ziet ze, ook wie een ander wapen heeft: `kalEigen` gaat als `kb` mee in de stand, en ieder tekent alles (`kalBronStap` in `mpCoopStap`). Drinken kan alleen wie zelf de Dew Gourd heeft. Een druppel (`kalTeken`) wijst het water aan.
 
@@ -395,7 +395,7 @@ waterblauwe steen (Dew Gourd). Aan zijn riem, bij het drinken en op het plaatje 
 
 Beelden en winkelplaatjes: `python3 tools/kalebas_icoon.py`. Proef: `node tools/kalebas_test.js` (`--deel regels|beeld|kamer|dye|ishmul|raid`, `--shots map`), en samen `mptest.js --vuur gast --spelers 2 --deel kalebas`.
 
-**Te voelen**: zijn 5 slokken genoeg voor drie rondes, is de derde upgrade zijn 60 goud waard, en zie je de fonteintjes op tijd.
+**Te voelen**: zijn 4 slokken genoeg (was 5, op 27-12-2026 verlaagd) voor drie rondes, is de derde upgrade zijn 60 goud waard, en zie je de fonteintjes op tijd.
 
 ## Voorstel: upgrades en wapens (nog niet gebouwd)
 

@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 27-12-2026 | De kalebas van Torch houdt 4 slokken, en 6 met Big belly. Vervangt de 5 en 8 van 25-12-2026; de Dew Gourd vult nog steeds tot 5 | Tom vond het te veel | notities/vuurspuwer-kit.md |
 | 26-12-2026 | In de lobby kies je een stam met zijn naam: Mkuki (Spear), Bhubesi (Induku sticks) en Mwenge (Torch), met een popup met een filmpje als je er met de muis op staat | Tom: praten vanuit de namen, maar je moet zien welk wapen je kiest; alleen "sticks" klonk suf | `notities/vechtgids.md` |
 | 26-12-2026 | De gids How to fight: een bewegend kaartje in de lobby van Survival, solo en Co-op, opent per wapen de aanvallen met een filmpje; eerst Torch, dan Sticks | Tom: een aanval zie je beter dan je hem leest; hij mocht meteen in de lobby, zonder eerst de sandbox | `notities/vechtgids.md` |
 | 26-12-2026 | De koereiger vliegt op met het lichte geluid, niet het zware | Advies van Claude, Tom volgt het: de snelle slagen passen bij een kleine vogel | notities/koereiger.md |
