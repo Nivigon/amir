@@ -96,7 +96,8 @@ de testlevels (regel 22): `mpWapenLevel` zet `VUUR_BASIS` in de kopie van de map
   apart op het apparaat (`amir.mpvuur`), `amir.mpwapen` verandert niet. `mpVuurPas` kijkt het bij elke wijziging in de lobby na.
 - **Hoe**: `pvp.wapen` blijft `'stok'` (hij speelt op de stokken) met `pvp.vuur` erbij. Vraagt iets of iemand een stokspeler is, gebruik dan `mpStokVechter(p)`;
   of speler p de fakkel heeft zegt `mpVuurVan(p)`, of iemand hem heeft `mpVuurIemand()`.
-- **Eigen outfits** (zie "Outfits"), geen huidtint of Wardrobe; het voorbeeld naast de lobby is de set `rust` (`mpVuurTeken`).
+- **Eigen outfits** (zie "Outfits"), geen huidtint of Wardrobe; het voorbeeld naast de lobby is de set `rust` (`mpVuurTeken`),
+  sinds 27-12-2026 precies even groot en op dezelfde hoogte als de andere twee (`MP_VUUR_PLEK`), met de Rosa Jihad Bomber erboven als die aan staat.
 - **Winkel**: niets met `speer` of `stok` (`mpcWinkelVoorMij`), dus ook geen Silver Pride of Bennu. Wel wat `vuur: true` heeft, en dat ziet alleen hij: Heavy torch (`vsZwaar`) of Ilúvatar torch (`ILUVATAR`), Shoulder slam met drie
   upgrades (het bordje Torch, zie "Mwenge 13 live" in `notities/vuurspuwer-kit.md`; het plaatje `items/winkel/stoot.png` uit `tools/stoot_icoon.js`) en de Phoenix Seed (tab Team, zie `notities/multiplayer.md`). Kovu's bijl valt niet uit een kist. Geen grondklap.
 - **Ketemba Clay en Oil of Mirrors** verdubbelen zijn schade (`vsRaak`), en aanvallen breekt de onzichtbaarheid.
@@ -316,6 +317,10 @@ losse lagen; de vlam op de fakkel is een lus uit Grok (`vfVlam`, zie De vlammen 
   origineel als enige invoer), op dezelfde plek, maat en klok. Daardoor bewegen ze gelijk aan Mkuki en de stokken. Verander je daar een klok, dan gaat hij mee.
   De overgetrokken ren viel bij Tom af; de bron (`r01` tot `r12`) staat nog in `bron/overtrek/`.
 - **De rol** heeft 29 beelden en duurt even lang als de gewone rol, het spel verplaatst hem (`ROL.afstand`).
+- **Scherp uit de originelen** (27-12-2026): vijftien sets (vecht, laden, spuw, spuwvol, slok, slokneer, lucht, val, land, slag1, slag2, ren, rol, stoot,
+  flinch) komen sinds die dag uit de originele Grok-video's in `bron/clips/` in plaats van uit schermafdrukken: `tools/vuuramir/scherp.py`. Het vervangt
+  alleen de beeldpunten; het vakje in het vel, de tijden en de plek van fakkel en kalebas (vuur.json) zijn niet veranderd. De andere sets waren al scherp.
+  Na `bak.py` op een van deze sets ook `scherp.py` draaien, anders is hij weer zacht. Het schrijft ook `bron/gids/<set>.png`, waar `zones.py` de kledingstukken uit haalt.
 - **Een set erbij**: recept in `bak.py`, draaien op de bronmap, klaar. Het spel gebruikt hem zodra hij in vuur.json staat (`vuurKan`).
 - **Geleend**: de versterkte klap gebruikt de doordraai (`slag2`). Geraakt worden: de flinch (set `flinch`, zie `notities/flinch.md`).
   Gebukt F is voor hem de staande slag 1 (niet onder een laag dak), en drinken doet hij stilstaand.
@@ -359,8 +364,8 @@ tijden staan in `VS` en zijn er niet voor veranderd.
 - **Nog met deeltjes** (`VS.kleur`, `vsVlam`): de embers, brandende vijanden, de vuurregen, de versterkte klap en Amir die zelf in vlam staat.
 - **Terugval**: zolang een vel niet geladen is (`vfKan`), tekent het spel dat stuk nog met deeltjes.
 - **Offline**: de vellen zitten in "Download voor offline", net als elke andere webp (`KEEP_EXT` in `tools/gen-offline-manifest.py`, `isAsset` in `sw.js`).
-- **Opnieuw bakken**: `python3 tools/vuuramir/vlambak.py <map met de drie video's>`. De vellen van nu komen uit schermopnames van de
-  clips. De originele video's moeten nog in `karakters/amir/vuur/bron/` (Tom downloadt ze); daarna nog een keer bakken voor een scherper beeld.
+- **Opnieuw bakken**: `python3 tools/vuuramir/vlambak.py karakters/amir/vuur/bron/clips`. Sinds 27-12-2026 komen de vellen uit de originele video's; daarvoor uit
+  schermopnames, en stonden zes beelden van de fakkelvlam verwisseld (126 t/m 131 voor 120 t/m 125), dus hij sprong een keer per lus.
 - **Bron** (Grok): vlam ac95ed83-2fcc-4245-a25b-26ec7e368b11, straal b76c7e14-e4bd-430a-a6ce-281328baa54e, grond
   4cbc8b35-8076-4bef-93ee-d581a9192b8d. De prompts: `claude/vuurspuwer_vuur_grok.md` in het project.
 
