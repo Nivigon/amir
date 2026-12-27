@@ -5,6 +5,12 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 27-12-2026 | Mkuki en Bhubesi staan met hun filmpjes in de gids How to fight in de lobby, net als Mwenge. Mkuki heeft nog geen verdieping | Tom: zet ze erin als ze klaar zijn, en merge het | notities/vechtgids.md |
+| 27-12-2026 | Het stof in de ogen van de speer (`STOF`) heet voor de speler **Blinding Sweep**; "Sand in the eyes" is hooguit de uitleg eronder. De teksten in het spel zijn nog niet aangepast | Tom: de aanval verdient een betere naam | notities/vechtgids.md |
+| 27-12-2026 | De kern van Mkuki in de gids: Stab and shove, Throw, Low sweep, Blinding Sweep en Full Circle, en een kernfilmpje met alle vijf. | Tom: de basisaanval eerst, en de lage zwaai hoort bij de kern | notities/vechtgids.md |
+| 27-12-2026 | In de gids laten de steek en de duw van de speer zich samen zien, in een filmpje | Tom: het moet duidelijk zijn dat de speer van dichtbij niet werkt en een wapen voor afstand is | notities/vechtgids.md |
+| 27-12-2026 | Sticks krijgt ook een filmpje met zijn hele kern (twee slagen, blok, counter, Ground slam); aan het eind gaan beide bandieten dood | Tom: je ziet in een keer hoe hij werkt | notities/vechtgids.md |
+| 26-12-2026 | De gids How to fight krijgt dertien filmpjes voor Sticks: vijf Basics, vier Tricks, vier Upgrades, met The counter als kaartje. Alleen de filmpjes, nog niet in het spel | Tom wil ze eerst zien voor ze live gaan | notities/vechtgids.md |
 | 27-12-2026 | De kalebas van Torch houdt 4 slokken, en 6 met Big belly. Vervangt de 5 en 8 van 25-12-2026; de Dew Gourd vult nog steeds tot 5 | Tom vond het te veel | notities/vuurspuwer-kit.md |
 | 27-12-2026 | In Kofara spring je alleen nog bij de goot van de brug (twee keer omlaag), met een pijltje erboven als je in de buurt bent. Een goot, links van de verftoren; de galerij nog niet. Vervangt voor de brug het besluit van 25-12-2026 | Tom: je moet zien waar je naar beneden kunt. Rechts neem je de trap, die een eigen doel krijgt door de poort. Dat de pijl blijft komen is een keuze van Claude | notities/verfhof.md |
 | 27-12-2026 | Kofara is droog: heel weinig water in de goot. Het komt uit de spoelvaas van de ververs, onder een droge stenen spuwer; het water zelf is code en de drie stukken zijn los | Tom: het water moet ergens vandaan komen, en losse voorwerpen kan hij ook ergens anders zetten | notities/verfhof.md |
