@@ -5,6 +5,8 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 27-12-2026 | In Co-op vallen de bandiet, schildbandiet en zweepman ook aan wie op een dierenkooi staat, vanaf de straat, en komen vijanden bij een gast aan de rand van het level, ook als zijn venster groter is dan dat van de host | Tom: links in Kofara en op de kooien rechts lieten alle vijanden je met rust | notities/multiplayer.md |
+| 27-12-2026 | In de arena valt een speer die over een zijpoort vliegt net binnen neer, en stopt het gif van een slang op de looprand en de richels (keuze van Claude, zoals in Kofara) | Notities van Tom: speer kwijt rechtsboven in de arena, en gif dat recht naar beneden door de vloer ging | notities/arena-levels.md |
 | 27-12-2026 | Throw in de gids krijgt een tweede filmpje, Pick it up: de speer oprapen met E | Tom: je moet zien dat je je speer weer oppakt; in het eerste filmpje viel het niet op, omdat Amir zijn reservespeer al vasthoudt | notities/vechtgids.md |
 | 27-12-2026 | De filmpjes van Mkuki in de gids laten zijn nieuwe ren zien (speer onder de arm) | Tom: neem ze opnieuw op, zodat ze lijken op wat je speelt | notities/vechtgids.md |
 | 27-12-2026 | DISARMED staat in het geel boven elke Amir zolang hij zijn wapen kwijt is, ook boven teamgenoten | Idee van Tom: in de gele letters die er al zijn (STUNNED, MOMENTUM). Dat het blijft staan tot het wapen terug is, is een keuze van Claude | notities/reinier.md |

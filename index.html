@@ -26821,7 +26821,7 @@ function endWall(){
   huisMargeStap();
   let m = -Infinity;
   for (const c of level.cliffs){ const x = c.x + (c.voor || 0) * CHAR_H * nowScale(); if (x > m) m = x; }   // voor: de grens ligt voor de wand, tegen het decor
-  return Math.max(m, rgX());
+  return mpcRandUit(Math.max(m, rgX()), -1);
 }
 // ---- de rotsgrens van Kofara (RGRENS): het level klein of groot ----
 // level.rotsgrens: { huis, uit, dicht }. Dicht liggen er rotsen (props met grens: 'dicht') en houdt de map daar op, precies waar
@@ -27110,6 +27110,7 @@ function cliffAt(){
   let w = (level && level.rechtsWall != null) ? level.rechtsWall : CLIFF.wall;
   if (randAan() && level.rechtsWall == null)       // de rand: de grens ligt vlak achter de start (RAND)
     w = (level.start != null ? level.start : 0) + (typeof level.rand === 'number' ? level.rand : RAND.ruimte);
+  w = mpcRandUit(w, 1);
   return { wPx, hPx, wall: w, leftWorld: w - CLIFF.l * wPx };
 }
 
@@ -35652,6 +35653,7 @@ function javUpdate(dt, plats, scale){
   const muurR = huis ? huis.r : cliffAt().wall, muurL = huis ? binnenLinks(huis) : endWall();
   for (let k = 0; k < stap; k++){
     vhSpeerRand(jav);                                // de Verfhof: niet voorbij de rand, daar kom je niet bij (VERFHOF)
+    arnSpeerRand(jav);                               // de arena: niet voorbij de zijpoorten (ARN)
     if (jav.state === 'vlucht') jav.sa = javAngle(scale);
     const fOud = javFloor(jav.x, plats, jav.h);
     // De speer begint al in een blok: Amir staat tegen een hoge wand (het huis van het dorpshoofd van The Raid, een
@@ -64504,6 +64506,17 @@ function arnKlem(){
   const marge = ARN.binnen * CHAR_H * nowScale();
   world = Math.max(m.wx(P.l.binnen) + marge, Math.min(m.wx(P.r.binnen) - marge, world));   // niet de poort in: tot net voor de gevel (Tom, 12-12)
 }
+// een speer die de arena uit vliegt valt net binnen de zijpoort neer, zoals in de Verfhof (vhSpeerRand). endWall en cliffAt kennen
+// in Co-op alleen de grens van de straat van Ishmul, dus hij vloog over de poort heen en lag dan waar niemand bij kan (Tom, 27-12-2026)
+function arnSpeerRand(j){
+  if (!arnAan() || sandbox) return;
+  const m = arnMaat(nowScale()), P = m.M.poorten, marge = ARN.binnen * CHAR_H * nowScale();   // dezelfde grens als Amir (arnKlem)
+  const l = m.wx(P.l.binnen) + marge, r = m.wx(P.r.binnen) - marge;
+  const uit = j.state === 'vlucht' ? marge * 2 : 0;    // in de vlucht iets verder: wie in de poort staat is nog te raken
+  if (j.x >= l - uit && j.x <= r + uit) return;
+  j.x = Math.max(l, Math.min(r, j.x)); j.vx = 0;
+  if (j.state === 'vlucht'){ j.state = 'val'; j.hit = true; j.vh = Math.min(0, j.vh || 0); }
+}
 // de looprand draagt in Co-op de chaser (vloerDun, zoals de dunne platen van The Raid): hij verschijnt er en springt eraf (ARN_COOP)
 function arnVloerDun(x, h){
   if (!arnStrook() || !arnAan()) return -Infinity;
@@ -71650,8 +71663,9 @@ function updateVenom(dtAlle, scale){
     // vloog er dwars doorheen, van de straat naar Amir op de galerij (Co-op). Kruist de bal in dit beeld de bovenkant
     // van zo'n vloer, van boven of van onder, dan spat hij daar (voor de treffer, zodat hij niet door de vloer raakt)
     if (stadAan()){
+      const vloeren = arnAan() ? arnPlats(nowScale()).concat(arnTreden()) : stadVloeren();   // in de arena: de looprand en de richels (de bres laat het door)
       let dek = null;
-      for (const p of stadVloeren()) if (v.x > p.left && v.x < p.right && (vorigH - p.topH) * (v.h - p.topH) <= 0){ dek = p; break; }
+      for (const p of vloeren) if (v.x > p.left && v.x < p.right && (vorigH - p.topH) * (v.h - p.topH) <= 0){ dek = p; break; }
       if (dek){ makeSplat(v.x, dek.topH, v.knock); venom.splice(i, 1); continue; }
     }
     // het dak van een gang: boven een gang geeft terrainH de gangvloer, dus het gif van een slang beneden vloog door het
@@ -77966,19 +77980,24 @@ function amirOpDoek(){
   return stadPlats(nowScale()).some(p => (p.stad === 'riet' || p.stad === 'luifel' || p.kraam != null)
     && px > p.left && px < p.right && Math.abs(ph - p.topH) <= 8);
 }
+// Co-op: staat een speler (x, h) op een dierenkooi of kistje (DKOOI)? Dat is voor een vijand een andere vloer, dus op
+// een kooi sloeg niemand naar je en liepen ze naar een teamgenoot (Tom, 27-12-2026). De mensen reiken er wel bij, met hun echte wapen
+const KOOI_BIJ_MIN = 0.04;                           // zoveel Amir moet dan binnen hun bereik vallen: de voeten zijn genoeg
+function opKooi(x, h){ return mpCoopAan() && dkLijst.length > 0 && dkVloeren().some(p => x > p.left && x < p.right && Math.abs(h - p.topH) <= 8); }
+function amirBijKan(){ return opKooi(playerX(), ph) ? KOOI_BIJ_MIN : amirOpDoek() ? BAN_BIJ_MIN : 0; }   // hoeveel van Amir, 0: niet
 // genoeg van Amir binnen de hoogte lo..hi (in wereld-px boven de voeten van s)?
-function slagBij(s, lo, hi){
+function slagBij(s, lo, hi, min){
   const b = s.base || 0;
-  return Math.min(b + hi, ph + CHAR_H * duckShare) - Math.max(b + lo, ph) >= BAN_BIJ_MIN * CHAR_H;
+  return Math.min(b + hi, ph + CHAR_H * duckShare) - Math.max(b + lo, ph) >= (min || BAN_BIJ_MIN) * CHAR_H;
 }
 function banKanBij(s){
   if (banZelfdeHoogte(s)) return true;
-  if (!amirOpDoek()) return false;
+  const min = amirBijKan(); if (!min) return false;
   const k = CHAR_H * BAN_H_SHARE / BAN.fig;
-  return slagBij(s, BAN_ZWAARD.low * k, BAN_ZWAARD.high * k);
+  return slagBij(s, BAN_ZWAARD.low * k, BAN_ZWAARD.high * k, min);
 }
-function schbKanBij(s){ return kooiZelfdeHoogte(s) || (amirOpDoek() && slagBij(s, SCHB_BIJ.lo * CHAR_H, SCHB_BIJ.hi * CHAR_H)); }
-function zwmKanBij(s){ return kooiZelfdeHoogte(s) || (amirOpDoek() && slagBij(s, ZWM_BIJ.lo * CHAR_H, ZWM_BIJ.hi * CHAR_H)); }
+function schbKanBij(s){ return kooiZelfdeHoogte(s) || (amirBijKan() > 0 && slagBij(s, SCHB_BIJ.lo * CHAR_H, SCHB_BIJ.hi * CHAR_H, amirBijKan())); }
+function zwmKanBij(s){ return kooiZelfdeHoogte(s) || (amirBijKan() > 0 && slagBij(s, ZWM_BIJ.lo * CHAR_H, ZWM_BIJ.hi * CHAR_H, amirBijKan())); }
 function makeBandiet(x, side, dolk, hurk, vault, takelaar, passagier, rol, variant){
   // variant: 'as' de chaser, 'duin' de Duinwacht, truthy anders de elite-garde, falsy de gewone rover
   const wilVault = vault !== false;                       // vaulten is de standaard voor een rover: alleen vault: false zet het uit
@@ -113795,6 +113814,7 @@ function mpcGastDoel(p){ const g = pvpAnderNu(p); return !!(g && g.x != null && 
 // schutter (kruisboog) en een spugende slang houden je op een ander niveau wel, maar alleen met een vrij schot: zit er
 // grond, rots of een galerij of dak van de stad tussen, dan zoeken ze ook een ander (mpcSchotVrij)
 const MPC_NIVEAU = { straf: 1e5, vrij: ['vogels'], borst: 0.5 };
+const MPC_KOOI_BIJ = new Set(['bandieten', 'schildmannen', 'zweepmannen']);   // wie een speler op een kooi kan raken (opKooi)
 function mpcSchutter(o, k){ return k === 'kruisbogen' || (k === 'snakes' && spuwer(o)); }
 function mpcSchotVrij(o, x, h){
   const h0 = (o.base || 0) + CHAR_H * MPC_NIVEAU.borst, h1 = h + CHAR_H * MPC_NIVEAU.borst;
@@ -113814,7 +113834,7 @@ function mpcDoel(o, k){
   const rp = raidPoortDoel(o);                       // The Raid: niemand buiten de muur, dan slaat hij op de poort
   if (rp != null){ o.mpDoel = rp; return rp; }
   const oh = o.base || 0, niv = !MPC_NIVEAU.vrij.includes(k), schut = mpcSchutter(o, k);
-  const anders = (x, h) => niv && Math.abs((vloerBij(x, h) || 0) - oh) > BAN_HOOGTE && !(schut && mpcSchotVrij(o, x, h));
+  const anders = (x, h) => niv && Math.abs((vloerBij(x, h) || 0) - oh) > BAN_HOOGTE && !(schut && mpcSchotVrij(o, x, h)) && !(MPC_KOOI_BIJ.has(k) && opKooi(x, h) && h - oh < CHAR_H);
   const afst = (x, h) => Math.abs(o.x - x) + Math.abs(oh - h) * 1.5 + (anders(x, h) ? MPC_NIVEAU.straf : 0);
   let best = null, bd = Infinity, nd = null;
   const c = [];                                      // wie hij kan kiezen, voor de aggro van Reinier
@@ -113830,6 +113850,27 @@ function mpcDoel(o, k){
     else if (o.mpDoel == null) o.aggT = 0;
   }
   o.mpDoel = keus; return keus;
+}
+// De randen van een level staan per scherm op een andere plek (de rotsen en de huizen schalen mee met de hoogte van het venster). Een
+// gast met een groter venster staat dan een paar Amir voorbij de rand van de host, en daar kwam geen vijand (Tom, 27-12-2026, Kofara
+// links). Daarom gaat de rand voor de vijanden mee tot de verste plek waar een gast stond; voor de host zelf verandert er niets
+// Gemeten in Kofara: links -2436 op een venster van 560 hoog, -2851 op 702 en -3604 op 960; rechts 96, 323 en 736
+const MPC_RAND = { l: 7, r: 3, lijf: 0.17 };        // l en r: verder (Amir) voorbij de rand is een andere ruimte (kamer, hof, arena); lijf: Amirs halve breedte
+let mpcRandAan = false;
+function mpcRandMeet(){
+  const C = pvp.coop, sc = nowScale(), A = CHAR_H * sc;
+  if (!C.rand || C.rand.lv !== level || C.rand.sc !== sc) C.rand = { lv: level, sc, l: Infinity, r: -Infinity };
+  if (pvp.spelers.length < 2) return;
+  const l = endWall(), r = cliffAt().wall, half = MPC_RAND.lijf * A;
+  for (const p of pvp.spelers) if (p !== 0 && mpcGastDoel(p)){
+    const x = pvpAnderNu(p).x; if (binnenBij(x)) continue;
+    if (x - half < l && x > l - MPC_RAND.l * A) C.rand.l = Math.min(C.rand.l, x - half);
+    if (x + half > r && x < r + MPC_RAND.r * A) C.rand.r = Math.max(C.rand.r, x + half);
+  }
+}
+function mpcRandUit(w, kant){                       // de rand w, met de vijanden aan de beurt opgerekt; kant -1 links, 1 rechts
+  if (!mpcRandAan || !pvp || !pvp.coop || !pvp.coop.rand || !Number.isFinite(w)) return w;
+  return kant < 0 ? Math.min(w, pvp.coop.rand.l) : Math.max(w, pvp.coop.rand.r);
 }
 // een update-functie van een soort: bij de gast niets, bij de host een keer per groep: eerst voor wie achter de host aan
 // zit, dan per gast met de stand van die gast. De lijst wordt daarvoor even gesplitst en daarna weer samengevoegd (met
@@ -113854,8 +113895,9 @@ function mpcUpdateKaal(orig, k){
     if (!mpCoopAan()) return islotMirOm(0, () => orig.apply(this, a), k);   // Oil of Mirrors: hij zoekt waar je verdween (ISLOT)
     if (!pvp.host) return;
     const wacht = hinderHoud(k);                         // de regie van een hinderlaag: wie al binnen is wacht tot FIGHT!
-    try { mpcUpdateGroepen(orig, k, this, a); }
-    finally { if (wacht) mpcZet(mpcLijst(k), mpcLijst(k).l().concat(wacht)); }
+    mpcRandMeet(); mpcRandAan = true;                    // de vijanden mogen zo ver als elke gast (MPC_RAND)
+    try { mpcUpdateGroepen(orig, k, this, a.map(q => q && q.wall != null && q.leftWorld != null ? Object.assign({}, q, { wall: mpcRandUit(q.wall, 1) }) : q)); }
+    finally { mpcRandAan = false; if (wacht) mpcZet(mpcLijst(k), mpcLijst(k).l().concat(wacht)); }
     if (k === 'snakes' && pvp.coop.ep) mpcEpSpawnGasten(orig, this, a);   // de episode: de spawns van het level komen ook bij een gast
   };
 }

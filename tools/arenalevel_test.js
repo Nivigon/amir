@@ -1,7 +1,8 @@
 // The Arena (ARN_LV, notities/arena-levels.md): Survival solo op de kaart waar elke ronde een arenalevel is.
-//   node tools/arenalevel_test.js [uitmap] [--deel kies|start|plek|klim|boog|winkel|eerst]     zonder --deel alles na elkaar in een venster, behalve eerst
+//   node tools/arenalevel_test.js [uitmap] [--deel kies|start|speer|plek|klim|boog|winkel|eerst]     zonder --deel alles na elkaar in een venster, behalve eerst
 // kies: de kracht per ronde en het gekozen level, tegen tools/arena_sim_cli.js. start: het team begint in de arena, Ready, ronde 1.
 // plek: elke eenheid op elke plek, en wie boven is blijft boven. klim: de chaser over de richels, over de bres en omlaag.
+// speer: een speer over de zijpoort heen valt er net binnen neer en is te pakken, en het gif van een slang boven stopt op de looprand.
 // boog: de schutter boven raakt wie bij de bres staat. winkel: na winkelNa rondes de Water Court en terug, en de telling loopt door.
 // eerst: met Start with the shop.
 const { chromium } = require('playwright');
@@ -61,6 +62,28 @@ const srv = http.createServer((q, r) => {
   // vanaf hier zonder toespraak: de ronde loopt, met een eigen rij
   await p.evaluate(() => { godMode = true; const A = pvp.coop.arena; if (!pvp.coop.ronde) arnRondeZend(1); A.rij = []; am.alpha = 0; am.px = arnMeta.poorten.l.deur - 90; amStil(); amFase('vecht'); am.zeg = ''; window.__stap = arnLvStap; arnLvStap = () => {}; });
   await leeg();
+  if (wil('speer')){
+    for (const [kant, q, dir] of [['rechts', 3600, 1], ['links', 400, -1]]) for (const boven of [false, true]){
+      await zet(q, boven);
+      const r = await p.evaluate(async dir => {
+        losseSperen.length = 0; jav2 = null; javLost = 0; javOver = null; spear = spearFound = false; spearX = spearH = null;
+        jav = { x: world, h: ph + CHAR_H, vx: 1500 * dir, vh: 700, dir, state: 'vlucht', sa: 0.5, t: 0, wob: 0, sag: 0, blauw: false };
+        for (let i = 0; i < 160 && jav && (jav.state === 'vlucht' || jav.state === 'val'); i++) await new Promise(o => setTimeout(o, 50));
+        const m = arnMaat(nowScale()), x = jav ? jav.x : null, uit = { st: jav && jav.state, px: x === null ? null : Math.round((x - m.L) / m.k), h: jav && Math.round(jav.h) };
+        if (jav){ world = x; arnKlem(); ph = jav.h; pvh = 0; onGround = true; jump = null; await new Promise(o => setTimeout(o, 60)); uit.pak = !!spearNear(); }
+        return uit; }, dir);
+      meld(r.st === 'grond' && r.px > 325 && r.px < 3675 && r.pak, 'een speer ' + kant + (boven ? ' vanaf de looprand' : '') + ' uit de arena ligt binnen en is te pakken ' + JSON.stringify(r));
+    }
+    await zet(2600);                                               // Amir beneden, het gif in beeld maar naast hem
+    await wacht(500);
+    const g = await p.evaluate(async () => {                       // het gif: van de looprand recht omlaag
+      const h = arnPlats(nowScale())[0].topH, m = arnMaat(nowScale()); venom.length = 0; let laag = 1e9;
+      const v = { x: m.wx(2850), h: h + 60, vx: 0, vh: -300, age: 0, trail: [], knock: false, van: null }; venom.push(v);
+      for (let i = 0; i < 200 && venom.includes(v); i++){ await new Promise(o => requestAnimationFrame(o)); if (venom.includes(v)) laag = Math.min(laag, v.h); }
+      return { weg: !venom.includes(v), laag: Math.round(laag), rand: Math.round(h) }; });
+    meld(g.weg && g.laag < 1e9 && g.laag >= g.rand - 1, 'het gif van boven stopt op de looprand ' + JSON.stringify(g));
+    await p.evaluate(() => { jav = null; spear = spearFound = true; spearX = spearH = null; });
+  }
   if (wil('plek')){
     await zet(700);
     const G = [['groen@R zwart@G scorp@R bandiet@H schb_m@BL chaser@BR', 'boven1'], ['knock@R fosfor@G zweep@BR krb@BL elite@BR schb_g@H', 'boven2'], ['hyena@P1 scorp@P2 zwart@P3 kooi@ZL reinier@ZR', 'onder']];
