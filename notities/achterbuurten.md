@@ -55,12 +55,12 @@ Tom, 28-12-2026: de tas (I) blijft dicht tot er een les is waarin je er echt iet
   Co-op, Survival, The Raid, samen in de straten, winkels, testlevels, de Maker, de sandbox, wie straat 1 al uit heeft en een tester met de rol designer.
 - **De les**: het amulet ligt op x -2200, na de eerste bandiet en voor de schorpioen. Je loopt eroverheen (geen E); erover springen telt ook. De
   tas gaat meteen open, voorgoed op dit apparaat (`amir.invles`: 1 gevonden, 2 een keer omgedaan). Tot je hem een keer omdoet gloeit in de tas alleen
-  het amulet, en daarna de knop Equip. De melding komt als er binnen 700 px niemand leeft, hooguit drie keer.
-- **Wat hij doet**: hij houdt soms een klap tegen, 30% op Easy, 15% op Normal, 1% op Nightmare (`KNOOP.kans`, de enige plek), uit een knikkerzak: 20
+  het amulet, en daarna de knop Equip; iets anders nieuws gloeit pas weer als de tas dicht is geweest. De melding komt als er binnen 700 px niemand leeft, hooguit drie keer.
+- **Wat hij doet**: hij houdt soms een klap tegen, 3% op Easy, 2% op Normal, 1% op Nightmare (`KNOOP.kans`, de enige plek; bewust klein naast de Gris-gris), uit een knikkerzak: 20
   knikkers bij hele twintigsten, anders 100. Alleen in The Back Streets. Je ziet een gouden ring, het amulet boven zijn hoofd en "Blocked by your amulet!".
   Hij werkt op alles wat door `hurtPlayer` gaat; een diepe val en de beet van de Stoneglow (straat 6) gaan daarbuiten om, net als bij de Gris-gris.
-- **De Gris-gris** (straat 5) telt erbij op in dezelfde zak: 40%, 25% en 11%, met een trekking en een melding. Ook de Beginner mode uit de lobby telt zo mee
-  (20% erbij). Draag je The First Knot niet, dan werkt de Gris-gris zoals altijd. **Een voorstel: Tom moet dit nog goedkeuren.**
+- **De Gris-gris** (straat 5) telt erbij op in dezelfde zak: 13%, 12% en 11%, met een trekking en een melding. Ook de Beginner mode uit de lobby telt zo mee
+  (20% erbij). Draag je The First Knot niet, dan werkt de Gris-gris zoals altijd. Straat 5 geeft de Gris-gris op zijn laagste trap (10%).
 - **Bewaren**: `buit_knoop` in koop ('tas' of 'aan'), dus hij blijft na een val en een rejoin. Vanaf straat 2 heb je hem meteen om, of in de tas als je
   hem nog nooit omdeed. In straat 1 ligt hij er elke keer weer. Hij kost geen plek in de tas en kan niet gedropt worden. Hij deelt het vak met de amuletten van Shani.
 - **Samen** vindt ieder zijn eigen amulet: het gaat niet over de lijn.

@@ -57,9 +57,9 @@ const srv = http.createServer((q, r) => {
   meld(await zeg(() => invUIAan && paused && document.getElementById('invkort').textContent === KNOOP.tekst.tas), 'I: de tas is open, het spel staat stil, en het bord zegt wat je doet');
   meld(await zeg(() => { const n = [...document.querySelectorAll('.invvak.nieuw')]; return n.length === 1 && n[0].getAttribute('aria-label') === KNOOP.naam; }), 'alleen het amulet gloeit'); await foto('09_tas');
   await p.click('.invvak[aria-label="The First Knot"]'); await wacht(400);
-  meld(await zeg(() => document.getElementById('invuitleg').textContent === 'Blocks 30% of all hits. A blocked hit costs you no life.' && document.getElementById('invgebruik').textContent === 'Equip' && document.getElementById('invweg').classList.contains('weg')), 'aangeklikt: de uitleg met 30%, Equip, en geen Drop'); await foto('10_aangeklikt');
+  meld(await zeg(() => document.getElementById('invuitleg').textContent === 'Blocks 3% of all hits. A blocked hit costs you no life.' && document.getElementById('invgebruik').textContent === 'Equip' && document.getElementById('invweg').classList.contains('weg')), 'aangeklikt: de uitleg met 3%, Equip, en geen Drop'); await foto('10_aangeklikt');
   await p.click('#invgebruik'); await wacht(400);
-  meld(await zeg(() => knoopAan() && document.getElementById('invkort').textContent === KNOOP.tekst.om && !document.querySelector('.invvak.nieuw[aria-label="The First Knot"]')), 'Equip: in het amuletvak, en de melding'); await foto('11_om');
+  meld(await zeg(() => knoopAan() && document.getElementById('invkort').textContent === KNOOP.tekst.om && !document.querySelector('.invvak.nieuw[aria-label="The First Knot"]')), 'Equip: in het amuletvak, en de melding'); meld(await zeg(() => !document.querySelector('.invvak.nieuw')), 'na het omdoen gloeit er niets anders in de tas'); await foto('11_om');
   await p.click('#invgebruik'); await wacht(200); meld(await zeg(() => knoopStand() === 'tas'), 'Take off: terug in de tas');
   await p.click('#invgebruik'); await wacht(200); meld(await zeg(() => knoopAan()), 'en weer om');
   await p.keyboard.press('i'); await wacht(400); meld(await zeg(() => !invUIAan && !paused && buffs.has('knoop')), 'dicht: het spel gaat verder, het amulet staat bij de buffs');
@@ -70,7 +70,7 @@ const srv = http.createServer((q, r) => {
   meld(await zeg(() => pvp.banner === KNOOP.tekst.blok), 'en je ziet het'); await wacht(1500);
   meld(await klap(false) === 1, 'niet tegengehouden: een leven kwijt'); await wacht(1500);
   const zak = await zeg(() => { const uit = {}, m0 = wijkModus(); for (const m of WIJK.standen){ wijkModusZet(m); buitZakken = {}; const wv = wantSound, l = lives; wantSound = false; let n = 0; for (let i = 0; i < 1000; i++){ invuln = 0; lives = 3; dead = false; hurtPlayer(true); if (lives === 3) n++; } wantSound = wv; lives = 3; uit[m] = n; } wijkModusZet(m0); invuln = 1; return JSON.stringify(uit); });
-  meld(zak === '{"easy":300,"normal":150,"nightmare":10}', 'op 1000 klappen precies 30%, 15% en 1% (' + zak + ')');
+  meld(zak === '{"easy":30,"normal":20,"nightmare":10}', 'op 1000 klappen precies 3%, 2% en 1% (' + zak + ')');
 
   // een val: hij houdt het, en de tas blijft open
   await zeg(() => { invuln = 1; for (const q of MPC_LIJSTEN) if (!q.los) q.l().length = 0; world = -3000; }); await tot(() => wijkS.cp === -2800, 4000);
@@ -88,12 +88,12 @@ const srv = http.createServer((q, r) => {
   meld(await zeg(() => knoopStand() === 'tas' && !invOpSlot() && nieuwTasLicht()), 'gevallen zonder hem om te doen: nog in de tas, de knop licht op, geen slot');
   meld(await straat(1, 'normal') && await zeg(() => knoopStand() === 'tas' && nieuwTasLicht()), 'door naar straat 2 zonder hem om te doen: in de tas, en hij gloeit');
   await zeg(() => { invUIOpen(); }); await p.click('.invvak[aria-label="The First Knot"]'); await wacht(200);
-  meld(await zeg(() => /Blocks 15%/.test(document.getElementById('invuitleg').textContent)), 'Normal: de uitleg zegt 15%'); await p.click('#invgebruik'); await p.keyboard.press('i');
+  meld(await zeg(() => /Blocks 2%/.test(document.getElementById('invuitleg').textContent)), 'Normal: de uitleg zegt 2%'); await p.click('#invgebruik'); await p.keyboard.press('i');
   await straat(2, 'nightmare'); meld(await zeg(() => knoopAan() && knoopUitleg().startsWith('Blocks 1% ')), 'daarna heb je hem in elke straat meteen om, op Nightmare 1%');
 
   // de Gris-gris uit straat 5
   await zeg(() => { const o = wijkLees(); for (let i = 0; i < 5; i++) o.uit[i] = ['easy']; wijkBewaar(o); }); await straat(5, 'easy');
-  meld(await zeg(() => knoopKans() === 40 && /adds 10%/.test(knoopUitleg())), 'met de Gris-gris uit straat 5: samen 40%, een trekking');
+  meld(await zeg(() => knoopKans() === 13 && /adds 10%/.test(knoopUitleg())), 'met de Gris-gris uit straat 5: samen 13%, een trekking');
   await zeg(() => { invUIOpen(); INV_UITRUST[1] && document.querySelectorAll('#invuitrust .invuit')[1].click(); }); await wacht(400); await foto('13_grisgris'); await p.keyboard.press('i');
 
   // wie vrij is

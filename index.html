@@ -60424,7 +60424,7 @@ function invUIToon(){
   for (let i = 0; i < nVak; i++){
     const soort = lijst[i], b = document.createElement('button'), d = soort && INV_DING[soort];
     b.type = 'button';
-    b.className = 'invvak' + (soort ? '' : ' leeg') + (d && d.zeld ? ' zeld-' + d.zeld : '') + (i === invKeus ? ' kies' : '') + (soort && (knoopLesNu() ? soort === 'knoop' : nieuwIs(soort)) ? ' nieuw' : '');
+    b.className = 'invvak' + (soort ? '' : ' leeg') + (d && d.zeld ? ' zeld-' + d.zeld : '') + (i === invKeus ? ' kies' : '') + (soort && (knoopLesNu() ? soort === 'knoop' : !knoopLesNet && nieuwIs(soort)) ? ' nieuw' : '');
     b.setAttribute('aria-label', d ? d.naam : 'Empty');   // geen title: het zwevende kaartje toont de naam al
     if (soort){
       const j = gezien[soort] = (gezien[soort] || 0) + 1, sk = islotSoortVan(soort);
@@ -60659,7 +60659,7 @@ function invUIOpen(){
 }
 function invUIDicht(){
   if (!invUIAan) return;
-  invUIAan = false; invUIEl.classList.remove('on'); invHover = null; invKaartStap();
+  invUIAan = false; knoopLesNet = false; invUIEl.classList.remove('on'); invHover = null; invKaartStap();
   if (invLoop) invLoopZet(false);                  // het spel liep door: de pauze is niet van de tas
   else paused = winkelUIAan ? invPauzeVoor : false;
   cv.focus();
@@ -72223,7 +72223,7 @@ function vijandDood(baas, wie){
 // ?invles achter het adres: dit apparaat doet de les nog eens, met de tas op slot (voor het nakijken). Zie notities/achterbuurten.md.
 const KNOOP = {
   key: 'amir.invles',
-  kans: { easy: 30, normal: 15, nightmare: 1 },     // zoveel procent van de klappen houdt hij tegen
+  kans: { easy: 3, normal: 2, nightmare: 1 },       // zoveel procent van de klappen houdt hij tegen; bewust klein naast de Gris-gris (10%, Tom)
   naam: 'The First Knot', img: 'items/winkel/amulet.png',
   sfeer: 'Every hunter starts with one knot, tied by someone who wants him home again.',
   tekst: { vind: 'You found an amulet. Press [I] to open your bag.', tas: 'Click the amulet, then Equip.', om: 'You are wearing it now. It can block a hit.', blok: 'Blocked by your amulet!',
@@ -72235,6 +72235,7 @@ const KNOOP = {
 const KNOOP_ID = -7;                                // zijn eigen nummer tussen de tassen op de grond: hij gaat niet over de lijn
 const invLesProef = /[?&]invles\b/.test(location.search);
 if (invLesProef) try { localStorage.removeItem(KNOOP.key); } catch (e) {}
+let knoopLesNet = false;                             // net voor het eerst omgedaan: tot de tas dichtgaat gloeit er niets anders in
 let knoopBlokT = -1e9, knoopLesStand = null, invSlotNu = false, knoopMeldT = 0, knoopMeldN = 0, invSlotTimer = 0;
 function knoopLes(){ if (knoopLesStand === null){ let v = 0; try { v = +localStorage.getItem(KNOOP.key) || 0; } catch (e) {} knoopLesStand = v; } return knoopLesStand; }
 function knoopLesZet(n){ if (knoopLes() >= n) return; knoopLesStand = n; try { localStorage.setItem(KNOOP.key, String(n)); } catch (e) {} }
@@ -72251,6 +72252,7 @@ function knoopZet(stand){ const K = mpKoop(); if (K) K.buit_knoop = stand; knoop
 function knoopOm(){
   if (knoopStand() !== 'tas') return false;
   if (wardNu() && !wardAf()) return false;           // een ander amulet gaat eerst af, en dat kost een plek in de tas
+  if (knoopLesNu()) knoopLesNet = true;
   nieuwGezien('knoop'); knoopLesZet(2); knoopZet('aan'); return true;
 }
 let knoopHudVorig = '';
@@ -72291,7 +72293,7 @@ function knoopStap(){
   if (st !== 'tas' || invUIAan || paused || knoopMeldN >= (knoopLes() < 2 ? KNOOP.keer : 1) || nu < knoopMeldT || !buitHeb('nieuwTas') || !knoopRustig()) return;
   knoopMeldN++; knoopMeldT = nu + KNOOP.om; flashHint(KNOOP.tekst.vind, 6000);
 }
-// een klap: trekken uit de zak. Hele twintigsten in een zak van 20, anders 1 op 100 in een zak van 100
+// een klap: trekken uit de zak. Hele twintigsten in een zak van 20, anders zoveel op de 100
 function knoopVang(){
   const p = knoopKans(), k = p % 5 ? [p, 100] : [p / 5, 20];
   if (!(p > 0) || !buitKans('knoop' + p, k)) return false;
