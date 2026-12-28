@@ -36,8 +36,8 @@ const zeg = (ok, naam, uit) => { if (!ok) mis++; console.log((ok ? 'OK    ' : 'F
     let snel = 0; for (let i = 1; i < h.length; i++) if (h[i][0] > h[i - 1][0]) snel = Math.max(snel, Math.abs(h[i][1] - h[i - 1][1]) / Math.max(0.016, h[i][0] - h[i - 1][0]));
     const v = h.map(q => q[1]); return { ruim: +(Math.max(...v) - Math.min(...v)).toFixed(3), snel: +snel.toFixed(2) }; });
   zeg(zw.ruim > 0.01 && zw.ruim < 0.4 && zw.snel < 0.6, 'het skelet zwaait rustig mee met de wind', zw); await foto('4b_skelet');
-  const vg = await p.evaluate(() => { const l = endWall(), n = KOE.plek.kofara.map(P => { const B = koeNieuw(P, nowScale()); return !!B && B.x > l - 50 && B.x < 0; }); return { plekken: n.length, goed: n.filter(Boolean).length, inLevel: !!koeS, plan: koeS && koeS.plan.length + koeS.vogels.length }; });
-  zeg(vg.goed === vg.plekken && vg.inLevel, 'de witte vogel heeft zijn plekken', vg);
+  const vg = await p.evaluate(() => { const l = endWall(), n = KOE.plek.kofara.flatMap(P => P.leden ? raafNieuw(P, nowScale()) : [koeNieuw(P, nowScale())]).map(B => !!B && B.x > l - 50 && B.x < 0); return { plekken: n.length, goed: n.filter(Boolean).length, inLevel: !!koeS, plan: koeS && koeS.plan.length + koeS.vogels.length }; });
+  zeg(vg.goed === vg.plekken && vg.inLevel, 'de witte vogel en de raven hebben hun plekken', vg);
   zeg(await naar('ArrowLeft', () => world <= endWall() + 60), 'door tot de rotswand', await nu()); await p.waitForTimeout(1200); await foto('5_grot');
   // de kraam op en dan de galerij: eerst de toonbank, dan het dak, dan naar rechts de galerij op
   await p.evaluate(() => { world = level.stad.kramen[level.stad.kramen.length - 1].x; ph = 0; onGround = true; jump = null; camVast = true; }); await p.waitForTimeout(250);

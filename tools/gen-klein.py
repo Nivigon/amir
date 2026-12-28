@@ -154,6 +154,8 @@ DOELEN = [
     ('design/stad/poort_recht.png', 60),
     # de koereiger (KOE): de vellen, als webp; blad.png blijft groot (op een Chromebook zijn er geen blaadjes)
     *[('design/koereiger/%s.webp' % k, 60) for k in ('idle', 'poetsen', 'eten', 'schrik', 'vlucht')],
+    # de raaf (RAAF): zelfde motor, zelfde vorm
+    *[('design/raaf/%s.webp' % k, 60) for k in ('idle', 'poetsen', 'kra', 'schrik', 'opzij', 'camera')],
     # het plein: de put en de pleinwand (de tekencode rekt ze naar vaste maten); plein.png niet, net als straat.png
     ('design/stad/put.png', 60),
     ('design/stad/pleinwand.png', 60),

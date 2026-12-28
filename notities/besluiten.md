@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 28-12-2026 | De raven zitten in de dode boom van groot Kofara, in het bandietenkamp en op de poort van The Raid, niet in Ishmul; de witte vogel is daar weg | Tom: zwarte raven waar ze beter passen dan de witte vogel; zo horen de raven bij de bandieten en de witte vogel bij het dorp | notities/raaf.md |
 | 28-12-2026 | Elke nieuwe vijand krijgt aanvallen in vijf stukken: lange aanloop, versnelling, haal met uitval, klap, herstel (regel 23) | Tom: leren van hoe de animaties van N'ondo opgebouwd zijn, voortaan meteen goed | notities/art-stijl.md |
 | 28-12-2026 | N'ondo is 1,5 Amir (vervangt: even groot als Reinier, 1,37) | Tom: in het spel lijkt hij in sommige animaties kleiner; hij vecht diep door zijn knieen | notities/nando.md |
 | 28-12-2026 | N'ondo: Test 3 schiet in elke slag naar voren (uitval) en begint van verder weg | Tom: ik mis voorwaartse bewegingen bij zijn aanvallen | notities/nando.md |

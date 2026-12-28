@@ -10,15 +10,15 @@ In de code: `KOE` (alle maten, tijden en plekken), `koeStap` (de regels), `koeTe
 
 ## De plekken (`KOE.plek`)
 
-Door Tom goedgekeurd op schermbeelden (26-12-2026). Een zitplek hangt aan zijn stuk (`aan`, `x`) met `dx` en `h` in Amir,
+Door Tom goedgekeurd op schermbeelden (26-12-2026); op 28-12-2026 maakte hij bij de bandieten en in de boom met het skelet plaats voor de raven (notities/raaf.md). Een zitplek hangt aan zijn stuk (`aan`, `x`) met `dx` en `h` in Amir,
 want decor schaalt met het scherm en de wereld-x niet; verschuift het stuk, dan schuift de vogel mee. Een loopstuk is `loop: [van, tot]`.
 
 | map | zitten | lopen |
 | --- | --- | --- |
 | Ishmul | linker laag van de acacia, dakrand van het linkerhuis, rieten kraam, dakrand van het huis aan de rivier, rand van de fontein | het zand links, het plein bij de start |
 | Water Court | de boom bij de ingang, de stenen brug, de tuinmuur | voor de tuin |
-| The Raid | grote acacia, scheve acacia, platte rots, koepelhut, tempeldak, baobab | drie stukken: bij de grote acacia, bij de scheve en bij de baobab |
-| groot Kofara (Stad 26 en de Co-op-map The Broken Tower, `'kofara'`) | grote kale boom, brede kale boom, arm van de takel, bovenop het rotshol, dakrand bij de verfhof | tussen de rotswand en de grote boom, bij het puin naast de toren |
+| The Raid | platte rots, koepelhut, tempeldak, baobab | bij de baobab |
+| groot Kofara (Stad 26 en de Co-op-map The Broken Tower, `'kofara'`) | brede kale boom, bovenop het rotshol, dakrand bij de verfhof | bij het puin naast de toren |
 
 Groot Kofara schaalt mee met het scherm, dus daar staan de plekken als `huis` en `uit` (Amir vanaf de linkermuur van dat huis) en rekent `koeKofara` de x
 uit. `kaal: true` is een boom zonder blad: hij veert, maar er vallen geen blaadjes en er ritselt niets. Een level zonder rondes krijgt na `KOE.terug`
@@ -82,7 +82,7 @@ Door Tom goedgekeurd in een montage (26-12-2026). Maten in px op 1920 x 1080.
 **De overvlieger** (`KOE.over`, goedgekeurd op filmpjes): af en toe vliegt er een stil langs op middenafstand, elke 40 tot 80
 seconden, links of rechts, achter de huizen. Niet tijdens een gevecht en niet 's nachts. Mag naast een zittende vogel.
 
-In de sandbox onder Beeld, **Egret**: off, tree, roof of ground. **Startle** laat hem schrikken, **Take-off** wisselt het lichte en
+In de sandbox onder Beeld, **Egret**: off, tree, roof, ground of ravens. **Startle** laat hem schrikken, **Take-off** wisselt het lichte en
 het zware opvliegen, **Fly over** laat er een overvliegen.
 
 ## Lagvrij

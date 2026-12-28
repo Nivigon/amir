@@ -1,18 +1,17 @@
 # De raaf (de zwarte vogel van Kofara)
 
-**Staat klaar, nog niet in het spel.** Niets laadt deze bestanden en geen enkel level noemt de raaf. Pas bouwen als Tom het zegt, en dan
-eerst de plekken met hem afspreken (zie "Nog te beslissen").
+In het spel sinds 28-12-2026: groot Kofara (Stad 26 en The Broken Tower) en The Raid. Niet in Ishmul.
 
 Een sfeerdier, het zwarte broertje van de koereiger: drie of vier woestijnraven zitten samen in een dode boom en schieten weg als ze
 schrikken. Niemand botst ermee, je kunt ze niet raken, ze doen geen schade en in Co-op ziet ieder zijn eigen raven.
 
 Kijk eerst `design/raaf/bron/voorbeeld_goedgekeurd.mp4` (Tom, 27-12-2026: "top"): eerst op echte snelheid, dan het wegvliegen op 30%.
 
-## Bouwen
+## In de code
 
-**Neem de motor van de koereiger, bouw er geen tweede naast** (`KOE`, `koeStap`, `koeTeken`, notities/koereiger.md): het gevaar
-(`koeGevaar`), de vrede in een gevecht, niet terugkomen terwijl je kijkt, weg in de nacht, het laden met het level en het vrijgeven, en de
-kaart in de sandbox. Wat anders is:
+De motor is die van de koereiger (`KOE`, `koeStap`, `koeTeken`, `koeGevaar`, notities/koereiger.md); de raaf voegt toe: `RAAF` (maten, tijden,
+snelheden, volumes), `raafNieuw`, `raafKies`, `raafSchrik`, `raafStap`, `raafLaad`. Een plek in `KOE.plek` met `leden` is een groepje: `raven` is
+zijn aantal knikkers, elk lid heeft `dx`, `h`, `r` (kijkt naar rechts) en `v` (welke van `RAAF.vlucht`). Een lid zonder eigen `aan` hangt aan het stuk van de groep.
 
 | | koereiger | raaf |
 | --- | --- | --- |
@@ -58,19 +57,19 @@ gaat over de bovenrand uit beeld. Hij hoort voor de boom getekend, de anderen oo
 
 In rust kiezen ze uit een knikkerzak (nooit `Math.random`), elk op een ander moment: vooral stilzitten en `idle`, soms `poetsen`, zelden `kra`.
 
-## Nog te beslissen, vraag het Tom
+## De plekken (Tom, 28-12-2026, op schermbeelden)
 
-1. **De plek.** Bedoeld is de dode boom met het skelet in groot Kofara (`STAD_26`: `dood_hoog`, s 1,53, gespiegeld). In het voorbeeld zaten
-   ze hier, gemeten op die boom; `dx` en `h` in Amir vanaf het midden van de boom en de grond, zoals bij `KOE.plek`:
+| kaart | plek | raven |
+| --- | --- | --- |
+| groot Kofara | de dode boom met het skelet (`dood_hoog`) | vier |
+| The Raid | het bandietenkamp: twee op de witte dode boom, een op de hyenakooi, een op de tentpaal | vier |
+| The Raid | de drie staken boven de poort | drie |
 
-   | raaf | dx | h | kijkt naar |
-   | --- | --- | --- | --- |
-   | 1 | -1,00 | 2,33 | links |
-   | 2 | -1,17 | 3,22 | links |
-   | 3 | 1,04 | 3,21 | rechts |
-   | 4 | 1,75 | 3,49 | rechts |
-
-2. **De koereiger zit nu op dezelfde tak** (`KOE.plek.kofara`, `dood_hoog`, dx 1,2 en h 3,25). Een van de twee moet daar weg.
+- **Verdeling**: per ronde hooguit een groepje, uit een knikkerzak met een lege knikker: Kofara drie op de vier rondes, The Raid twee keer het
+  kamp, een keer de poort en een keer geen. Zonder rondes (Stad 26) zitten ze er altijd, en `KOE.terug` (15 s) nadat ze weg zijn weer, als je niet kijkt.
+- **De witte vogel** is weg van de plekken bij de raven (de boom, de takel en de grond ertussen in Kofara; de twee acacia's met hun stukken grond
+  in The Raid) en komt in dezelfde ronde nooit dichter dan 3300 wereld-px bij een groepje (`koePlan`).
+- **Raven gaan voor alles op dezelfde regels weg als een vogel op een tak**: eronderdoor rennen mag, vlakbij slaan niet.
 
 ## Geluid
 
@@ -86,10 +85,10 @@ ze zijn even hard gemaakt. Claude heeft ze alleen gemeten, niet gehoord. Tom koo
 
 Verder zoals de koereiger: zachter naarmate Amir verder weg is, van de kant waar de boom staat. `idle` en `poetsen` zijn stil.
 
-## Als het gebouwd is
+## Nakijken
 
-`tools/gen-klein.py` (zet de vellen erin zoals die van de koereiger), dan `tools/gen-offline-manifest.py`. Draai die twee niet eerder: dan
-downloadt elke speler bestanden die het spel niet gebruikt. Werk daarna deze notitie, `notities/index.md` en `notities/besluiten.md` bij.
+`node tools/raaf_test.js regels` en `node tools/raaf_test.js beeld raid|poort|kofara|toren map` (notities/tools.md). In de sandbox onder Beeld: **Egret**
+doorklikken tot `ravens`, en **Startle**.
 
 ## Bronnen
 
