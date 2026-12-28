@@ -2916,6 +2916,10 @@ async function killbookProef(R){
   await kill(null); await wacht(600);
   meld(await boek(H) === '' && await boek(G) === '', 'een val: van niemand');
   await kill(1); meld(await tot(G.page, () => kbO().g.bandit === 1, null, 5000) && await boek(H) === '', 'de kill van de gast staat alleen bij de gast');
+  meld(await G.page.evaluate(() => kbO().t.bandit === 1) && await H.page.evaluate(() => !kbO().t.bandit), 'de killteller: een bij de gast, niets bij de host');
+  await G.page.evaluate(() => { window._d = 0; const o = tlogBron; tlogBron = function(){ o.apply(this, arguments); window._d = tlog.dader; }; godMode = false; invuln = 0; });
+  await H.page.evaluate(() => { tlogHint('kooimannen', 'cage'); mpcWissel = { p: 1 }; try { hurtPlayer(true, 0.01); } finally { mpcWissel = null; } });
+  meld(await tot(G.page, () => window._d === 'cage', null, 5000), 'een klap die de host uitrekent: de gast weet van wie'); await G.page.evaluate(() => { godMode = true; });
   await G.page.evaluate(() => { kbO().g = {}; }); await kill(0); await wacht(800);
   meld(await boek(H) === 'bandit' && await boek(G) === '', 'de kill van de host staat alleen bij de host');
   for (const r of R){
