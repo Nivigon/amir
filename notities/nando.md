@@ -29,6 +29,10 @@ Een toets tijdens een slag wordt onthouden en volgt erop. "Bleed quiet." klinkt 
 zijn lengte (`NAN.tall`: even groot als Reinier, 1,37 Amir; tot 28-12-2026 1,3). Zijn zwaard zit in de beelden zelf en is op 28-12 opnieuw gebakken: 10% langer op het scherm
 (154,5 op het beeld van 640, was 148). Wat er op welk beeld klinkt staat in `NAN.tik`. Slag, stap en worp zijn bestaande geluiden; zijn stem is van hem.
 
+**Zijn voeten (28-12-2026):** in de clips schuift hij tijdens een slag naar achteren, waardoor beide voeten zweefden. `python3 tools/nando_voeten.py` zet per beeld de
+laagste voet op de looplijn (`dy` in `nando.json`); draai hem na nieuwe beelden of een nieuwe animatie. Zijn verste voet staat in rust 0,077 Amir hoger
+(perspectief, bij de anderen zo'n 0,05). Decor begint op 0,092; `rotshol` en `grotmond` hebben daarom `sink: -0.01`.
+
 **De stem** (ElevenLabs, "N'ondo", Congolees accent, `sounds/nando/`): Two blades. One grave. / Catch. / Too slow. / Bleed quiet., een
 pijnkreun en een laatste adem. Van elk de eerste versie, van de laatste adem de tweede.
 
