@@ -6,6 +6,11 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
 | 28-12-2026 | N'ondo laat zijn eigen kist achter: de stijl van Reiniers kist in zijn kleuren, met zijn sjerp, twee werpmessen en een slot als zijn zwaardgreep, 0,56 Amir breed | Tom: meer voor N'ondo, met iets dat naar hem verwijst, en kleiner dan die van Reinier | notities/nando.md |
+| 28-12-2026 | N'ondo staat in zijn slagen met zijn voeten op de grond (hij zweefde tot 0,09 Amir), en het rotshol en de grot van The Broken Tower liggen iets verder naar achter. Ander decor en andere vijanden blijven gelijk: hun verste voet komt niet over de rand | Tom: zijn voet lijkt op de grond van de grot te staan | notities/nando.md |
+| 28-12-2026 | Het geheim van Duka (hij draait zich om, de achterkamer met de kist) zit ook in zijn winkel op Kofara en The Broken Tower (The Dye Yard), met dezelfde kans als op Ishmul | Tom: Duka moet dat ook in The Dye Yard hebben; het was daar nooit aangesloten | notities/multiplayer.md |
+| 28-12-2026 | Elke nieuwe vijand krijgt aanvallen in vijf stukken: lange aanloop, versnelling, haal met uitval, klap, herstel (regel 23) | Tom: leren van hoe de animaties van N'ondo opgebouwd zijn, voortaan meteen goed | notities/art-stijl.md |
+| 28-12-2026 | N'ondo is 1,5 Amir (vervangt: even groot als Reinier, 1,37) | Tom: in het spel lijkt hij in sommige animaties kleiner; hij vecht diep door zijn knieen | notities/nando.md |
+| 28-12-2026 | N'ondo: Test 3 schiet in elke slag naar voren (uitval) en begint van verder weg | Tom: ik mis voorwaartse bewegingen bij zijn aanvallen | notities/nando.md |
 | 28-12-2026 | N'ondo is overal even groot als Reinier (1,37 Amir, was 1,3) en zijn zwaard is 10% groter | Tom: maak hem net zo groot als Reinier | notities/nando.md |
 | 28-12-2026 | N'ondo: Test 3 heeft eigen geluiden: woesjen zonder metaal, geen waarschuwingsgeluid, "Too slow" pas na de landing | Tom: de zwaardgeluiden klonken als een pannendeksel; de waarschuwing gaat visueel of met een zin | notities/nando.md |
 | 28-12-2026 | De benen van N'ondo gaan in de ren 62% sneller (N'ondo: Test 3), en zijn voetstappen zijn harder | Tom: het ziet er suf uit, en er moeten voetstappen onder | notities/nando.md |
