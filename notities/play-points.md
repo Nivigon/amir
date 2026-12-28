@@ -62,7 +62,9 @@ gratis. Wie er een droeg die hij niet kocht, krijgt vanzelf Baobab Smoke (`mpBro
   Wardrobe. Bewaard per naam (`amir.pppin.<naam>`).
 - **Testers** (alleen de designer): onder Multiplayer de knop Testers (`ppTesters`, `?actie=pp_alle`) met iedereen, zijn pin,
   saldo, verdiend en bezit, en +10 en +50 (`pp_geef`). Punten afhalen of een pin wissen doe je in de Sheet zelf.
-- **Het cadeau van Tom** (op verzoek van de opdrachtgever, 06-12-2026): de eerste keer dat een tester de lobby van Co-op of
+- **Het cadeau van Tom** (op verzoek van de opdrachtgever, 06-12-2026), **alleen voor nieuwe spelers** (Tom, 28-12-2026): het script
+  antwoordt een keer `nieuw: true`, bij de eerste vraag van een naam, en het apparaat onthoudt dat (`amir.ppnieuw.<naam>`, `PP_CADEAU.nieuwKey`)
+  tot het cadeau binnen is. Van 26 tot 28-12-2026 kregen ook bestaande spelers het; die punten blijven staan. De eerste keer dat zo'n nieuwe speler de lobby van Co-op of
   Survival opent (niet het Duel), krijgt hij 50 punten (genoeg voor een outfit van 50) en de pop-up "Free points for you ...
   Kind regards, Tom" (`PP_CADEAU`, `ppCadeau`, `ppCadeauToon`). Zonder iets nieuws in het Apps Script: het spel koopt voor 1 punt
   een verborgen titel `titel:~tomcadeau1` als merkje (`pp_koop`; tot 26-12-2026 was het `naam:~tomcadeau1`, maar namen
