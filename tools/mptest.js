@@ -10,6 +10,7 @@
 //   node tools/mptest.js --vier --cb --kaart raid   vier vensters (de host en drie gasten): vier startplekken, iedereen ziet
 //                                        iedereen, en in The Raid de extra spion, vaker en de prijs van de patrouilles (vierProef);
 //                                        met --kaart heist het zwaarste konvooi met twee karren
+//   node tools/mptest.js --nl            iedereen speelt op Nederlands (TAAL), te combineren met de andere proeven
 //   node tools/mptest.js --spelers 2     met twee spelers (de host en een gast), zoals voor stap 2
 //   node tools/mptest.js --duur 40       korter
 //   node tools/mptest.js --shots map     elke 10 s een schermafdruk van allebei
@@ -4252,6 +4253,7 @@ async function elk(H, G){
       };
       window.requestAnimationFrame = cb => { rij.push(cb); if (!loopt){ loopt = true; raf(tik); } return rij.length; };
     }, [hostFps[0], hostFps[1] || 0]);
+    if (args.includes('--nl')) await ctx.addInitScript(() => { try { localStorage.setItem('amir.taal', 'nl'); } catch (e) {} });
     if (args.includes('--wijk')) await ctx.addInitScript(() => { let n = 0; setInterval(() => { const b = document.getElementById('laadstart'); n = b && b.classList.contains('klaar') && !b.disabled ? n + 1 : 0; if (n >= 8 && window.__auto){ n = 0; b.click(); } }, 250); });   // Start op het laadscherm van een straat: na 2 s vanzelf
     const page = await ctx.newPage();
     const fouten = new Set();

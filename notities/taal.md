@@ -26,8 +26,8 @@ vraagt een andere Engelse tekst of een plek in `TAAL_NIET`. Lees nooit de tekst 
 ## Tips en teksten in het spel
 
 Sinds 28-12-2026 zijn ook de tips voor beginners Nederlands (Tom), langs dezelfde weg: een regel in `TAAL_NL`. Vertaald zijn
-The Back Streets (laadscherm, tips, banners, het paneel, de cadeaus, de speerpunten), de les met The First Knot en de tekstwolk
-van de gids in The First Hunt, The Spear en The Blind Strike.
+The Back Streets (laadscherm, tips, banners, het paneel, de cadeaus, de speerpunten), de les met The First Knot, de tekstwolk
+van de gids in The First Hunt, The Spear en The Blind Strike, en de kaarten, het menu en de ondertitels van Mchanga in The Snake Pit.
 
 - Tekst in de HTML gaat vanzelf (`TAAL_WORTELS`; `#wijkui` en `#hint` horen daarbij).
 - Tekst op het canvas, of tekst die de code elk beeld vergelijkt (banner, stand), gaat door **`tz(tekst)`** op de plek waar hij getekend
@@ -40,9 +40,11 @@ van de gids in The First Hunt, The Spear en The Blind Strike.
 - De stem van de gids blijft Engels; zijn wolk is dan de Nederlandse ondertitel.
 - Wijzig je een Engelse tip, wijzig dan ook de sleutel. `node tools/taal_test.js` meldt wat nog Engels is of buiten zijn vak loopt.
 
-**The Snake Pit** (de arenameester, `AM_LES`) is nog Engels, maar de weg ligt er: zijn regels, de keuzes, de ondertitel en de
-banners gaan al door `tz` (`amTkZet`, `amNaTeken`). Vertalen is dus alleen een regel per zin in `TAAL_NL`, met de hele Engelse tekst
-als sleutel, en een patroon voor banners als "Round 2 of 6". Het paneel toont hooguit vier regels: kijk een lange zin na in beeld.
+**The Snake Pit** (de arenameester, `AM_LES`, `AM.tekst`) gaat helemaal door `tz`: zijn regels, de keuzes, de banners, de ondertitel en de
+kaarten van de dieren (`dierKaartVul`). Een nieuwe regel of een nieuwe kaart in `AM_LES.kaarten` heeft dus alleen vertalingen in
+`TAAL_NL` nodig; de sleutel van een kop is de hele kop met de toetsen, zoals `'Roll through it [V]'`. De volgorde op een kaart staat op een plek,
+de regels in `doe`; het Nederlands volgt vanzelf. `(new)`, "Beast 1 of 4" en zulke stukjes staan in `TAAL_PATROON`. Zijn venster toont hooguit
+vier regels; `taal_test.js` meet dat na, en ook of elke kaart op een laag scherm past.
 
 ## Wat Engels blijft
 

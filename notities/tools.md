@@ -297,8 +297,8 @@ en dat het gras en de hut hun kleine versie oversloegen.
 
 ## De taaltest: tools/taal_test.js
 
-`node tools/taal_test.js [uitmap]` zet het spel op Nederlands, opent elke straat van The Back Streets, de les met The First Knot en
-de gids, en meldt elke zin die nog Engels is, een toetsje mist of buiten zijn vak loopt. Ook wisselen van taal tijdens het spel. Draai hem na een nieuwe of gewijzigde tip.
+`node tools/taal_test.js [uitmap]` zet het spel op Nederlands, opent elke straat van The Back Streets, de les met The First Knot,
+de gids en The Snake Pit, en meldt elke zin die nog Engels is, een toetsje mist of buiten zijn vak loopt. Ook wisselen van taal tijdens het spel. Draai hem na een nieuwe of gewijzigde tip.
 
 ## De makertest: tools/makertest.js
 

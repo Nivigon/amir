@@ -1,4 +1,6 @@
-// The Snake Pit (TUT_3, AM_LES): de les van de arenameester in de lege arena. Hij praat vanzelf (de intro en de Nightfang),
+// The Snake Pit (TUT_3, AM_LES): de les van de arenameester in de lege arena. Hij praat vanzelf (de intro en de eerste hyena).
+// Eerst de vier dieren (AM_LES.dieren): gespeeld met echte toetsen (steken, rollen, werpen), met drie keer een fatale klap
+// (niet dood, dezelfde ronde opnieuw zonder menu, een tip, een lichter dier). Dan de slangen:
 // Fight! opent een beestenpoort met de slang van de ronde, alles dood is Round won! en een keuzelijst (opnieuw of de
 // volgende), doodgaan geeft geen doodscherm maar "try again" bij dezelfde ronde, en na de Stoneglow staat het vinkje op
 // The Snake Pit. Ook de knop Rites of the Hunt onder Single Player, en daarna de Challenge (Easy, Normal en Hard, dood in de
@@ -24,7 +26,7 @@ const srv = http.createServer((q, r) => {
   const tot = (f, ms) => p.waitForFunction(f, null, { timeout: ms }).then(() => true, () => false);
   await p.goto('http://127.0.0.1:' + srv.address().port + '/index.html', { waitUntil: 'domcontentloaded', timeout: 300000 });
   await p.waitForFunction(() => typeof setLevel === 'function' && typeof TUT_LEVELS !== 'undefined', null, { timeout: 120000 }); await wacht(1500);
-  await p.evaluate(() => { localStorage.removeItem(AM_LES.sleutel); localStorage.removeItem(TUT_SLEUTELS[TUT_LEVELS.indexOf(TUT_3)]); localStorage.removeItem(SLANG_OPSLAG.key); });
+  await p.evaluate(() => { localStorage.removeItem(AM_LES.sleutel); localStorage.removeItem(AM_LES.dierSleutel); localStorage.removeItem(TUT_SLEUTELS[TUT_LEVELS.indexOf(TUT_3)]); localStorage.removeItem(SLANG_OPSLAG.key); });
   // het menu: een knop onder Single Player met de drie lessen erachter
   await p.evaluate(() => { tutKnopToon(); showMenu('menuChoose'); });
   meld(await p.evaluate(() => !document.getElementById('menuChoose').contains(document.getElementById('btnTutorial'))
@@ -40,18 +42,128 @@ const srv = http.createServer((q, r) => {
   meld(await p.evaluate(() => imgReady(arnImgs.leeg) && arnAchter() === arnImgs.leeg), 'de lege arena is geladen');
   meld(await p.evaluate(() => !amPub.bron), 'geen geroezemoes van publiek');
   meld(await tot(() => am.fase === 'vraag', 6000), 'hij begint vanzelf te praten');
-  meld(await p.evaluate(() => amLesS.pag[0] === AM_LES.tekst.intro[0] && amLesS.pag.includes(AM_LES.rondes[0].pag[0])), 'de eerste keer: de intro en dan de Nightfang');
+  meld(await p.evaluate(() => amLesS.pag[0] === AM_LES.tekst.intro[0] && amLesS.pag.includes(AM_LES.dieren[0].pag[0]) && !amLesS.pag.includes(AM_LES.rondes[0].pag[0])), 'de eerste keer: de intro en dan de eerste hyena, nog geen slang');
   await wacht(1200); await foto('1_intro');
   await p.evaluate(() => { world = amWx(am.px) + 2 * CHAR_H * nowScale(); }); await wacht(300); await foto('1b_looprand');
   await p.evaluate(() => { world = amWx(3100); }); await wacht(200);
   const naarMenu = async () => {
-    for (let i = 0; i < 20 && !await p.evaluate(() => amMenuOpen()); i++){ await p.evaluate(() => amTkAf()); await p.keyboard.press('e'); await wacht(30); }
+    for (let i = 0; i < 20 && !await p.evaluate(() => amMenuOpen() || dierKaartAan()); i++){ await p.evaluate(() => amTkAf()); await p.keyboard.press('e'); await wacht(30); }
     await wacht(500);
   };
   const kies = async i => { for (let j = 0; j < i; j++){ await p.keyboard.press('ArrowDown'); await wacht(60); } await p.keyboard.press('e'); await wacht(100); };
   await naarMenu();
-  meld(await p.evaluate(() => am.cur === 0 && amOpties().join('|') === 'Not yet|Fight!'), 'het menu: Not yet en Fight!, de cursor op Not yet');
+  // na het verhaal geen Ready? maar de kaart van het dier (DIERKAART)
+  const kaart = d => p.evaluate(d => { const el = document.getElementById('dierkaart'), K = AM_LES.kaarten[d];
+    return !!el && el.textContent.includes(K.naam) && el.querySelectorAll('li').length === 4 && el.querySelectorAll('li kbd').length >= 4 && !/\[/.test(el.textContent)
+      && el.querySelector('.dkna').getBoundingClientRect().bottom < el.querySelector('.dkonder').getBoundingClientRect().top; }, d);
+  const beweegt = async () => { const f = () => p.evaluate(() => { const c = document.querySelector('#dierkaart canvas'), d = c.getContext('2d').getImageData(0, 0, c.width / 2, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) n = (n * 31 + d[i]) % 1e9; return n; });
+    const a = await f(); await wacht(300); return a !== await f(); };
+  const start = async () => { await wacht(600); await p.keyboard.press('Enter'); await wacht(100); };
+  meld(await kaart('hyena'), 'na het verhaal de kaart van de hyena: vier manieren met hun toetsen, alles past');
+  meld(await beweegt(), 'het dier op de kaart beweegt');
+  await p.keyboard.press('e'); const w0 = await p.evaluate(() => world); await p.keyboard.down('ArrowLeft'); await wacht(300); await p.keyboard.up('ArrowLeft');
+  meld(await p.evaluate(w => dierKaartAan() && world === w && am.fase === 'vraag', w0), 'E slaat de kaart niet over, en Amir loopt niet');
+  await p.keyboard.press('Escape'); await wacht(200);
+  meld(await p.evaluate(() => !dierKaartAan() && !document.getElementById('dierkaart') && am.fase === 'idle' && am.zeg === AM_LES.tekst.nee), 'Escape op de kaart: Not yet');
+  await p.evaluate(() => { amLesOpen('terug'); }); await naarMenu();
+  meld(await kaart('hyena'), 'en daarna komt hij gewoon weer');
   await foto('2_ready');
+  // ---- de vier dieren ----
+  await p.evaluate(() => clearInterval(window._taai));
+  const toets = async (k, ms) => { await p.keyboard.down(k); await wacht(ms || 40); await p.keyboard.up(k); };
+  const dierEr = k => tot(k === 'hyena' ? () => hyenas.length === 1 && hyenas[0].amIn >= 1 && am.fase === 'vecht' : () => scorps.length === 1 && scorps[0].amIn >= 1 && am.fase === 'vecht', 12000);
+  const binnen = () => p.evaluate(() => { const m = arnMaat(nowScale()), P = m.M.poorten; return [...hyenas, ...scorps].every(e => e.x > m.wx(P.l.binnen) && e.x < m.wx(P.r.binnen)); });
+  const klap = () => p.evaluate(() => { invuln = 0; lives = 1; hurtPlayer(true); });
+  await start();
+  meld(await dierEr('hyena') && !await p.evaluate(() => dierKaartAan()) && await p.evaluate(() => amLesS.uit[0].poort === 1), 'ronde 1: een hyena uit de middelste poort');
+  await foto('d1_hyena');
+  // drie keer een fatale klap
+  for (let n = 1; n <= 3; n++){
+    await klap();
+    meld(await p.evaluate(n => !dead && am.fase === 'opnieuw' && amLesS.val === n && lives === 0, n), 'fatale klap ' + n + ': niet dood, Mchanga roept het dier terug');
+    await p.evaluate(() => { invuln = 0; hurtPlayer(true); }); // een tweede klap er vlak achteraan
+    meld(await p.evaluate(n => !dead && amLesS.val === n, n), 'een tweede klap vlak erna telt niet');
+    await wacht(700); await foto('d1_val' + n);
+    meld(await p.evaluate(() => amDierVast() && !!amDierKniel() && spear), 'hij knielt en heeft zijn speer terug');
+    if (n === 1) meld(await p.evaluate(() => am.zeg === AM_LES.tekst.opnieuw), 'de eerste keer: alleen de roep');
+    else meld(await p.evaluate(n => am.zeg.includes(AM_LES.kaarten.hyena.tips[n - 2]), n), 'keer ' + n + ': met een tip van de kaart, telkens een andere');
+    meld(await tot(() => hyenas.length === 0, 3000), 'de hyena is weg');
+    meld(await tot(() => lives === levensStart(), 4000), 'de levens zijn weer vol');
+    if (n === 3){ await tot(() => amTkKlaar(), 9000); await foto('d1_tip'); }
+    meld(await tot(() => am.fase === 'vecht', 12000) && await p.evaluate(() => !document.getElementById('dead').classList.contains('on')), 'dezelfde ronde begint vanzelf, zonder menu');
+    meld(await dierEr('hyena') && await p.evaluate(n => amLesS.dier === 0 && !!hyenas[0].teleT === (n >= 3), n), n >= 3 ? 'vanaf de derde keer: een lichtere hyena' : 'weer een gewone hyena');
+  }
+  // een speler in de pagina zelf (elk beeld kijken, met toetsen): via playwright komt een druk te laat. steek: steken zodra hij
+  // rent; zwaai: laag zwaaien als hij uitrust; rol: een keer eronderdoor rollen; worp: ver weg blijven en werpen, en rollen als een charge dichtbij is
+  await p.evaluate(() => { window._speel = async (wat, max) => {
+    const raf = () => new Promise(r => requestAnimationFrame(r)), op = (k, t) => window.dispatchEvent(new KeyboardEvent(t, { key: k, bubbles: true }));
+    const slaap = ms => new Promise(r => setTimeout(r, ms)), tik = async (k, ms) => { op(k, 'keydown'); await slaap(ms); op(k, 'keyup'); };
+    const t0 = performance.now();
+    while (performance.now() - t0 < max){
+      await raf(); const e = amLesS.lijst[0];
+      if (am.fase === 'gewonnen') return true;
+      if (am.fase !== 'vecht' || !e || !amLesLeeft(e) || e.amIn < 1) continue;
+      const d = Math.abs(e.x - world), naar = (world - e.x) * e.dir > 0, k = e.x > world ? 'ArrowRight' : 'ArrowLeft', rent = e.state === 'storm' || e.state === 'charge';
+      if (!spear && wat !== 'rol'){ if (spearX != null){ if (Math.abs(spearX - world) > 60) await tik(spearX > world ? 'ArrowRight' : 'ArrowLeft', 60); else await tik('e', 40); } continue; }
+      if (rent && naar && d < 400 && wat !== 'steek'){ const l = lives; op(k, 'keydown'); await tik('v', 40); op(k, 'keyup'); await slaap(900); if (wat === 'rol') return lives === l; continue; }
+      if (!rent && Math.sign(e.x - world) !== facing){ await tik(k, 40); continue; }
+      if (wat === 'steek' && rent && naar){ await tik('f', 30); await slaap(300); }
+      if (wat === 'worp' && e.state === 'walk' && d >= 780 && d <= 1250){ await tik('f', 250); await slaap(600); }   // ver weg: raak
+      else if (wat === 'worp' && e.state === 'walk' && d > 1250) await tik(k, 80);
+      else if (wat === 'worp' && (e.state === 'walk' || e.state === 'rest') && d < 780){ const weg = k === 'ArrowLeft' ? 'ArrowRight' : 'ArrowLeft'; op('Shift', 'keydown'); await tik(weg, 300); op('Shift', 'keyup'); }
+      if (wat === 'zwaai' && e.state === 'rest'){ if (d > 200) await tik(k, 60); else { op('ArrowDown', 'keydown'); await slaap(150); await tik('f', 30); await slaap(350); op('ArrowDown', 'keyup'); } }
+    } return false; }; });
+  meld(await p.evaluate(() => _speel('steek', 40000)) && await tot(() => am.fase === 'gewonnen', 3000), 'gespeeld: steken op het moment dat hij komt wint ronde 1 (' + await p.evaluate(() => amLesS.val) + ' keer gevallen)');
+  await wacht(500); await foto('d1_won');
+  meld(await tot(() => am.fase === 'vraag' && amLesS.pag[0] === AM_LES.dieren[0].win, 6000), 'zijn winregel');
+  await naarMenu(); await foto('d2_keuze');
+  meld(await p.evaluate(() => amOpties().join('|') === 'Not yet|The Hyena|Hyena: another gate  (new)'), 'de keuze: opnieuw of de tweede hyena');
+  meld(await p.evaluate(() => !slangLokaal().length && !localStorage.getItem(AM_LES.sleutel) && localStorage.getItem(AM_LES.dierSleutel) === '1'), 'de stand staat onder de eigen sleutel, niets in de slangen-opslag');
+  // ronde 2: eronderdoor rollen, dan omdraaien en steken
+  await kies(2); await naarMenu();
+  meld(await p.evaluate(() => amOpties().join('|') === 'Not yet|Fight!|How to beat it'), 'de tweede ronde van hetzelfde dier: geen kaart vanzelf, wel een rij om hem terug te zien'); await foto('d2_menu');
+  await kies(2); meld(await kaart('hyena'), 'How to beat it: de kaart'); await start();
+  meld(await dierEr('hyena') && await p.evaluate(() => amLesS.uit[0].poort !== 1), 'ronde 2: een hyena uit een zijpoort');
+  const rolt = p.evaluate(() => _speel('rol', 40000)); if (await tot(() => !!rol, 40000)) await foto('d2_rol');
+  meld(await rolt, 'de rol (V) onder zijn bek door kost geen leven');
+  await wacht(700);
+  meld(await tot(() => ['komen', 'dreigen', 'telegraaf'].includes(amLesS.lijst[0].state), 9000) && await binnen(), 'hij komt terug en blijft in de arena');
+  meld(await p.evaluate(() => _speel('steek', 50000)) && await tot(() => am.fase === 'gewonnen', 3000), 'dan omdraaien en steken wint ronde 2');
+  await tot(() => am.fase === 'vraag', 6000); await naarMenu();
+  // ronde 3: de schorpioen op afstand
+  await p.evaluate(() => { world = amWx(3100); });
+  await kies(3); await naarMenu();
+  meld(await kaart('scorp'), 'de kaart van de schorpioen'); await start();
+  meld(await dierEr('scorp') && await p.evaluate(() => Math.abs(amWx(AM.poorten[amLesS.uit[0].poort]) - world) >= Math.max(...AM.poorten.map(q => Math.abs(amWx(q) - world))) - 1), 'ronde 3: een schorpioen uit de verste poort');
+  await wacht(300); await foto('d3_scorp');
+  // naar hem toe tot hij je ziet, en van ver werpen
+  meld(await p.evaluate(() => _speel('worp', 60000)) && await tot(() => am.fase === 'gewonnen', 3000), 'gespeeld: van ver werpen wint ronde 3 (' + await p.evaluate(() => amLesS.val) + ' keer gevallen)');
+  await tot(() => am.fase === 'vraag', 6000); await naarMenu(); await foto('d4_keuze');
+  meld(await p.evaluate(() => amOpties().length === 5 && amOpties()[4] === 'Scorpion: up close  (new)'), 'vijf rijen in de keuze');
+  // ronde 4: dichtbij; hij chargeert terwijl een speer nog vliegt en de klap is fataal
+  await kies(4); await naarMenu(); await kies(1);
+  meld(await dierEr('scorp') && await p.evaluate(() => Math.abs(amWx(AM.poorten[amLesS.uit[0].poort]) - world) <= Math.min(...AM.poorten.map(q => Math.abs(amWx(q) - world))) + 1), 'ronde 4: uit de dichtstbijzijnde poort');
+  await foto('d4_scorp');
+  meld(await p.evaluate(() => hyenas.length === 0), 'de lijken van de hyena\'s zijn weg');
+  meld(await tot(() => scorps[0] && scorps[0].state === 'charge', 9000), 'hij chargeert');
+  await p.evaluate(() => { facing = -Math.sign(scorps[0].x - world) || 1; }); await toets('f', 300); await wacht(120);
+  await p.evaluate(() => { if (am.fase === 'vecht'){ invuln = 0; lives = 1; hurtPlayer(true); } });
+  meld(await p.evaluate(() => am.fase === 'opnieuw' && !jav && spear && spearX === null), 'fataal met een speer in de lucht: de speer is terug in zijn hand');
+  await wacht(600); await foto('d4_val');
+  meld(await dierEr('scorp') && await p.evaluate(() => scorps.length === 1 && amLesS.val === 1), 'een nieuwe schorpioen, een tegelijk');
+  // tegen de zijpoort: hij rent niet eindeloos op zijn plek
+  await p.evaluate(() => { const m = arnMaat(nowScale()); world = m.wx(m.M.poorten.r.binnen) - 40; scorps[0].x = world - 700; scorps[0].home = scorps[0].x; scorps[0].state = 'walk'; scorps[0].dir = 1; scorps[0].cool = 0; window._taai = setInterval(() => { invuln = 1; }, 50); });
+  meld(await tot(() => scorps[0].state === 'charge', 6000) && await tot(() => scorps[0].state === 'rest', 4000) && await binnen(), 'een charge tegen de zijpoort stopt, binnen de arena');
+  await p.evaluate(() => { clearInterval(window._taai); world = amWx(1900); });
+  meld(await p.evaluate(() => _speel('worp', 60000)) && await tot(() => am.fase === 'gewonnen', 3000), 'gespeeld: rollen, wegrennen, omdraaien en werpen wint ronde 4 (' + await p.evaluate(() => amLesS.val) + ' keer gevallen)');
+  await wacht(500); await foto('d4_won');
+  meld(await p.evaluate(() => am.bannerSub === 'The snakes are next' && !tutIsGehaald(TUT_LEVELS.indexOf(TUT_3)) && !amChOpen() && !slangLokaal().length), 'de dieren klaar: geen vinkje, geen Challenge, niets in de slangen-opslag');
+  await tot(() => am.fase === 'vraag', 6000); await naarMenu();
+  meld(await p.evaluate(() => amOpties().join('|') === 'Not yet|The beasts|Nightfang  (new)'), 'nu de slangen (' + await p.evaluate(() => amOpties().join('|')) + ')');
+  await kies(2);
+  meld(await p.evaluate(() => amLesS.dier === null && amLesS.pag[0] === AM_LES.tekst.slangen[0] && amLesS.pag.includes(AM_LES.rondes[0].pag[0])), 'de slangen-intro en dan de Nightfang');
+  await p.evaluate(() => { world = amWx(3100); window._taai = setInterval(() => { invuln = 1; }, 50); });
+  await naarMenu();
   await kies(1);
   meld(await tot(() => am.fase === 'vecht', 1500), 'Fight!: de ronde begint');
   meld(await tot(() => snakes.length === 1 && snakes[0].kind === 'zwart', 6000), 'uit de middelste poort komt een Nightfang (de zwarte slang)');
@@ -61,9 +173,9 @@ const srv = http.createServer((q, r) => {
   await wacht(500); await foto('4_won');
   meld(await tot(() => am.fase === 'vraag' && amLesS.pag[0] === AM_LES.rondes[0].win, 6000), 'hij zegt de winregel en vraagt wat nu');
   await naarMenu();
-  meld(await p.evaluate(() => amOpties().join('|') === 'Not yet|Nightfang|Moonwind Vipers  (new)'), 'de keuze: de Nightfang opnieuw of de Moonwind Vipers (' + await p.evaluate(() => amOpties().join('|')) + ')');
+  meld(await p.evaluate(() => amOpties().join('|') === 'Not yet|The beasts|Nightfang|Moonwind Vipers  (new)'), 'de keuze: de Nightfang opnieuw of de Moonwind Vipers (' + await p.evaluate(() => amOpties().join('|')) + ')');
   await foto('5_keuze');
-  await kies(2);
+  await kies(3);
   meld(await p.evaluate(() => amLesS.r === 1 && amLesS.pag[0] === AM_LES.rondes[1].pag[0]), 'de uitleg van de Moonwind Viper');
   await naarMenu(); await kies(1);
   meld(await tot(() => snakes.filter(s => s.kind === 'knock').length === 2, 8000), 'twee Moonwind Vipers (knock) uit twee poorten');
@@ -81,8 +193,9 @@ const srv = http.createServer((q, r) => {
   await p.evaluate(() => { for (const s of snakes){ s.state = 'dying'; s.flash = 0.25; } });
   meld(await tot(() => am.fase === 'vraag' && amLesS.pag[0] === AM_LES.rondes[1].win, 9000), 'gewonnen, en de keuze');
   await naarMenu();
-  meld(await p.evaluate(() => amOpties().length === 4 && amOpties()[3] === 'Stoneglow  (new)'), 'nu staat de Stoneglow erbij');
-  await kies(3); await naarMenu(); await kies(1);
+  meld(await p.evaluate(() => amOpties().length === 5 && amOpties()[4] === 'Stoneglow  (new)'), 'nu staat de Stoneglow erbij');
+  await foto('7b_keuze5');
+  await kies(4); await naarMenu(); await kies(1);
   meld(await tot(() => fosforSlangen.length === 3, 8000), 'drie Stoneglow (fosfor)');
   await wacht(1500); await foto('8_stoneglow');
   // het trucje alleen als Amir ze aankijkt (fosforKijkt, overal)
@@ -144,6 +257,10 @@ const srv = http.createServer((q, r) => {
   await wacht(700); await foto('14_titel');
   meld(await p.evaluate(() => ppTitels().includes('Snake Stiller') && !PP.titels.includes('Snake Stiller')), 'de titel staat bij je titels, en is niet te rollen');
   await p.evaluate(() => document.querySelector('#slangtitel button').click());
+  // wie de slangen al had, zonder de dieren: niets verplicht, alles los te kiezen
+  await p.evaluate(() => { localStorage.removeItem(AM_LES.dierSleutel); });
+  meld(await p.evaluate(() => amChOpen() && amLesRondes().map(k => k.t).join('|') === 'Not yet|The beasts|Nightfang|Moonwind Vipers|Stoneglow' && amDierRondes().length === 5), 'wie de slangen al haalde: de dieren los te kiezen, de slangen blijven open');
+  meld(await p.evaluate(() => { localStorage.setItem(AM_LES.sleutel, '1'); localStorage.setItem(SLANG_OPSLAG.key, '["les1"]'); return amLesRondes().map(k => k.t).join('|') === 'Not yet|The beasts|Nightfang|Moonwind Vipers  (new)' && amDierRondes().every(k => !/new/.test(k.t)); }), 'wie halverwege de slangen was, gaat daar verder');
   console.log(fouten ? fouten + ' FOUT' : 'alles OK');
   await b.close(); srv.close(); process.exit(fouten ? 1 : 0);
 });

@@ -107,7 +107,7 @@ ec7bd41b), niet in de repo.
 
 ## De les: The Snake Pit (AM_LES, 13-12-2026)
 
-Een Nederlandse regel erbij: alleen de zin in `TAAL_NL` zetten, zie The Snake Pit in `notities/taal.md`.
+Alles is ook in het Nederlands (`tz`). Een nieuwe regel erbij: ook de zin in `TAAL_NL` zetten, zie The Snake Pit in `notities/taal.md`.
 
 Op verzoek van Tom (regel 3: toestemming gegeven, de opzet en de teksten met hem afgestemd). `AM_LES`, `amLesS`, `amLesLv`,
 `amLes`, `amHoog`, `amLesBouw`, `amLesOpen`, `amLesPraat`, `amLesKies`, `amLesE`, `amLesNee`, `amLesSpawn`, `amLesStap`.
@@ -121,7 +121,7 @@ Het level: `arenaMeester: {arena, les: 'slangen'}` (TUT_3, onder Rites of the Hu
 - **Het gesprek**: hetzelfde venster en hetzelfde keuzemenu als hierboven (AM_KEUZE, cursor op Not yet), maar van overal:
   zolang hij vraagt geldt `amBij` overal. De pagina's en de keuzes komen uit `amLesS.pag` en `amLesS.keuzes`
   (`amPaginas`, `amOpties`); het menu kan meer dan twee rijen hebben, dan wordt het venster hoger en kiezen de pijltjes
-  een rij omhoog of omlaag. Na `AM_LES.begin` s begint hij vanzelf: de eerste keer de intro en de Nightfang, met gewonnen
+  een rij omhoog of omlaag. Na `AM_LES.begin` s begint hij vanzelf: de eerste keer de intro en de eerste hyena (zie "De vier dieren"), met gewonnen
   rondes de keuzelijst (`amLesRondes`: Not yet en elke ronde tot de eerste die je nog niet won, met "(new)").
 - **Een ronde**: Fight! roept "Open the gate!" (als ondertitel als hij buiten beeld staat, `amOndertitel`), de banner noemt
   de slang, en de poorten uit `AM_LES.rondes[r].uit` takelen op; uit elke poort komt de slang (`amLesSpawn`, zoals
@@ -136,6 +136,47 @@ Het level: `arenaMeester: {arena, les: 'slangen'}` (TUT_3, onder Rites of the Hu
 - De teksten staan in `AM_LES.tekst` en per ronde in `AM_LES.rondes` (Engels, in zijn stijl). Hier verraadt hij wel wat er
   komt: het is een les (de regel "verraadt niets" geldt voor de uitdaging van Stad 19).
 - Testen: `node tools/slangles_test.js [uitmap]` (het menu, het verloop, de dood en de keuzes, met schermafdrukken).
+
+## De vier dieren voor de slangen (AM_LES.dieren, 28-12-2026)
+
+Op verzoek van Tom: voor de slangen eerst vier losse rondes, telkens een dier, zodat je ze los leert verslaan. `amDierGedaan`,
+`amDierRondes`, `amDierPoort`, `amDierSpawn`, `amDierVang`, `amDierStap`, `amDierKniel`, `amDierVast`, `amDierSpeer`. Alleen tekst, geen stem.
+
+| ronde | dier en poort | ervoor |
+| --- | --- | --- |
+| 1 The Hyena | hyena uit het midden | de kaart |
+| 2 Hyena: another gate | hyena uit de verste zijpoort (`'zij'`) | Ready?, met de rij How to beat it |
+| 3 The Scorpion | schorpioen uit de verste poort (`'ver'`) | de kaart |
+| 4 Scorpion: up close | schorpioen uit de dichtstbijzijnde poort (`'dicht'`) | Ready?, met de rij How to beat it |
+
+- **De kaart** (`DIERKAART`, `dierKaartToon`, `amDierPraat`, teksten in `AM_LES.kaarten`): hoe je het dier verslaat staat op een kaart
+  in de stijl van het laadscherm van The Back Streets, niet meer in de zinnen van Mchanga. Links het dier voor een beestenpoort, uit
+  zijn eigen sprites (de hyena altijd op volle grootte, de schorpioen zonder magenta rand, `dierKaartRand`), rechts vier manieren met
+  hun toetsen. De speler kiest zelf. Bij een ronde met `kaart: true` komt hij na het verhaal in plaats van Ready? (`amLesS.naKaart`),
+  anders staat hij als rij in het menu. Start of Enter begint (de eerste halve seconde niet), E en spatie doen niets, Escape is Not yet.
+- **Volgorde**: nieuw begint met de intro en dier 1. Pas na dier 4 komen de slangen (`tekst.slangen` voor de eerste Nightfang).
+  Wie al een slang haalde hoeft niets: alles staat open, de dieren achter de keus **The beasts** (hooguit vijf rijen per lijst).
+- **Opslag**: `AM_LES.dierSleutel` (`amir.dierLes`, 0 tot 4), alleen op het apparaat. **Nooit via `slangZet`**: `slangSync` stuurt
+  alles daaruit naar de Sheet en het Apps Script kent geen andere namen. De dieren geven geen vinkje en geen Challenge.
+- **Niet dood**: `amirSterf` vraagt eerst `amDierVang`. Fase `opnieuw`: het dier vervaagt, Amir zakt door zijn knieen (de eerste
+  beelden van NEER, heen en terug), de speer is meteen terug en niets vliegt nog, de levens lopen vol en dezelfde ronde
+  begint na 3,4 s of langer (naar de lengte van de regel) zonder menu. Een tweede klap telt niet. Vallen Amir en het dier in
+  hetzelfde beeld, dan is de ronde gewonnen. Keer 1 alleen de roep, daarna om de beurt een van de twee `tips` van dat dier
+  (`AM_LES.kaarten`, samen dezelfde vier manieren als de kaart), en vanaf keer 3 is het dier
+  ook lichter (`AM_LES.val.lichter`: langer bevriezen of dreigen, trager rennen); dat zegt hij niet.
+  De slangen en de Challenge houden hun eigen regel (restart).
+- **In de arena**: TUT_3 heeft `hyOmkeer`, anders rende de hyena de les uit en telde dat als gewonnen. Een schorpioen stopt nu
+  tegen de zijpoort (`scpBlocked`); zonder dat rende hij in `arnVijandKlem` eindeloos op zijn plek. De lijken van de hyena's
+  vervagen tijdens het gesprek (`lijkA`).
+- **Nagemeten** in dit level, afstand hart op hart (28-12-2026, headless op zo'n 20 beelden per s, twee of drie keer per afstand):
+
+| | hyena, terwijl hij rent | schorpioen |
+| --- | --- | --- |
+| springen | vanuit stilstand van 340 tot 200 px, rennend naar hem toe van 430 tot 260 | in de charge, rennend naar hem toe van 700 tot 470 px; vanuit stilstand alleen rond 430. Over de gestrekte staart terwijl hij nog stilstaat (vlakbij): altijd geraakt, want dan chargeert hij pas |
+| rollen | op elke afstand | in de charge op elke afstand |
+| werpen | nooit raak, de speer gaat over hem heen | vanaf 1050 px; op 950 en 800 mis, want hij ziet je op 900 en strekt zijn staart voor de speer er is. Wie net gechargeerd heeft en weer loopt is al vanaf 740 te raken |
+| lage zwaai | van 425 tot 215 px | in de charge van 580 tot 370 px, op 315 te laat; en in de rust erna tot 230 px |
+| steek | van 425 tot 275 px, op 230 te laat | alleen met de staart nog omhoog, dus niet in de charge |
 
 ## De Challenge van The Snake Pit (14-12-2026)
 
