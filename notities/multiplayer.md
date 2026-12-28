@@ -788,6 +788,8 @@ galerij, de kraam en de props komen uit `STAD_26`. `kofKaart(id)` is waar voor a
   ze gelijk aan klein Kofara. Tot 27-12-2026 was het 900: toen liep iedereen 22% trager en was de winkel van Duka 7,6 Amir breed in plaats van 9,7.
 - **Dieren** (`torenSpawn`): uit de grot links, het hol tussen toren en stad, en de kooien rechts, uit een knikkerzak. Een hol waar een
   speler binnen 1,6 Amir van staat doet niet mee (`vrij`). Een dier begint in het donker van het gat (`holTeken`; de gasten krijgen `hol`).
+  De grot ligt achter de rand van de map: een vijand die daar begint moet eruit kunnen lopen. Een rand houdt daarom alleen tegen wie
+  erheen loopt (`hardBlocked`, en sinds 28-12-2026 ook `scpBlocked`; daarvoor bleef de schorpioen in de rots elk beeld omdraaien).
 - **Mensen** komen uit de deuren van klein Kofara en uit de open gaten van de toren (beneden en op de galerij). Een ruine heeft geen
   houten deur (`mpcDeurGat`).
 - **In de buurt** (`nabij: 15` Amir, `mpcNabij`): alleen deuren en holen bij een levende speler. Zo hoeven 1 of 2 spelers niet de hele
@@ -796,7 +798,7 @@ galerij, de kraam en de props komen uit `STAD_26`. `kofKaart(id)` is waar voor a
   de verte staat aan met `rotslaag`.
 - **Lijsten**: eigen high scores (`HS_MAPS`), en Random map kiest hem pas met 3 of 4 spelers.
 
-Testen: `node tools/kofara_maat_test.js` (tempo, winkel, tonplekken), `node tools/kofara_deuren_test.js --kaart toren`, `node tools/kofara_rand_test.js --kaart toren` en `node tools/mptest.js --kaart toren --vier --cb`.
+Testen: `node tools/kofara_maat_test.js` (tempo, winkel, tonplekken), `node tools/kofara_deuren_test.js --kaart toren`, `node tools/kofara_rand_test.js --kaart toren`, `node tools/schorpioen_grot_test.js` (de schorpioen uit de grot) en `node tools/mptest.js --kaart toren --vier --cb`.
 
 ## Ishmul, de voorstad (gebouwd, 19-11-2026)
 
