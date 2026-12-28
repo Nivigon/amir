@@ -66518,13 +66518,14 @@ const NAN_TEMPO = {
   houd: { haal1: 2, haal4: 2, haal2: 3, haal2x: 3 },
   wijk: [9, 20],                                   // tussen deze beelden van haal2 gaat hij langs een speer: ruimer dan NDO.wijk, want de draai is korter
   tell: [0.3, 0.42, 0.55],                         // s; zo blijft de waarschuwing tot de klap net zo lang als in Test 2 (daar 0,2 tot 0,5 plus een trage aanloop)
+  worp: { klein: 0.9 },                            // de dolk vliegt een tiende trager dan in Test 2 (Tom, na het spelen: te weinig tijd om te reageren)
   ms: {
     haal1: [[2, 40], [1, 60], [2, 24], [5, 16], [3, 20], [1, 140], [4, 35], [1, 60], [5, 16], [1, 24], [1, 90], [4, 40], [1, 60]],          // laag naar voren, even staan, omhoog
     haal4: [[2, 40], [1, 60], [1, 24], [3, 16], [1, 150], [1, 50], [4, 40], [1, 50], [5, 18], [2, 20], [1, 90], [5, 36], [1, 60]],          // de steek staat, dan de draai en door
     haal2: [[1, 50], [2, 40], [1, 60], [1, 30], [1, 24], [1, 20], [12, 18], [1, 24], [1, 150], [1, 50], [4, 36], [3, 34], [4, 40], [1, 60]],
     haal2x: [[1, 50], [2, 40], [1, 60], [1, 30], [1, 24], [1, 20], [12, 18], [1, 24], [1, 70], [1, 36], [5, 24], [1, 50], [1, 60], [1, 24], [1, 20], [12, 18], [1, 24], [1, 150], [1, 50], [4, 36], [3, 34], [4, 40], [1, 60]],
     springw: [[3, 45], [1, 60], [1, 90], [6, 36], [7, 42], [4, 40], [1, 44], [1, 40], [1, 60], [1, 30], [1, 24], [1, 20], [12, 18], [1, 24], [1, 150], [1, 50], [4, 36], [3, 34], [4, 40], [1, 60]],   // de sprong zelf is niet anders: de grondklap rekent erop
-    worpk: [[11, 38], [1, 60], [1, 170], [2, 24], [3, 16], [1, 24], [1, 70], [5, 45], [1, 60], [4, 40], [1, 70]],
+    worpk: [[11, 48], [1, 70], [1, 200], [2, 24], [3, 16], [1, 24], [1, 70], [5, 45], [1, 60], [4, 40], [1, 70]],
     worpg: [[7, 42], [1, 90], [1, 150], [4, 42], [1, 90], [2, 24], [4, 16], [1, 24], [1, 80], [1, 60], [10, 58], [1, 70], [1, 110]]
   }
 };
@@ -66573,12 +66574,12 @@ function nanWerp(s, soort){
   if (nanVlieg.length > 12) nanVlieg.shift();
 }
 function nanVliegStap(d){
-  const A = CHAR_H * nowScale();
+  const A = CHAR_H * nowScale(), T = nanTempoAan() ? NAN_TEMPO.worp : {};
   for (let i = nanVlieg.length - 1; i >= 0; i--){
     const v = nanVlieg[i], W = NAN.worp[v.soort]; v.t += d;
     if (v.vast){ if (v.t > 2.5) nanVlieg.splice(i, 1); continue; }
     if (v.schade) ndoVliegRaak(v, A);              // van een vijand: raakt hij Amir, of een muur
-    if (!v.dicht) v.x += v.dir * W.v * A * d;
+    if (!v.dicht) v.x += v.dir * W.v * (T[v.soort] || 1) * A * d;
     if (W.draai) v.rot += W.draai * d;
     if (W.licht){ if (Math.abs(v.x - v.van) > W.ver * A) nanVlieg.splice(i, 1); continue; }   // licht valt niet, het lost op
     if (v.val || Math.abs(v.x - v.van) > W.ver * A){ v.vy -= 9 * d; v.y += v.vy * d; if (!W.draai) v.rot = Math.atan2(-v.vy, W.v); }

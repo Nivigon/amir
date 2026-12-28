@@ -62,6 +62,8 @@ waarschuwing hing op het eerste beeld. Amirs tweede stokslag doet zijn zwaai in 
 - De kruishaal duurt nu 1,1 s in plaats van 1,6 (zonder de waarschuwing). Van het begin tot het eerste raakbeeld: 0,63 s, was 0,72.
 - Raakbeelden, afstanden, schade, `trek` (de open plek na de grote worp), `geraakt`, `salto` en de dood zijn gelijk gebleven.
 - Voor een speer telt een ruimer stuk van de draai als ontwijken (`NAN_TEMPO.wijk`), want de draai is korter; het blijft 3 van 5.
+- **De dolk** (Tom, 28-12, na het spelen: te weinig tijd om te reageren): het pakken duurt langer (0,89 s van het begin tot hij loslaat, was 0,74) en hij
+  vliegt een tiende trager (`NAN_TEMPO.worp`). Het grote zwaard is niet anders.
 - **Overal aanzetten** (Test 2, sandbox, Co-op): alleen `nanTempoAan` aanpassen. In Co-op moet `ndoKl` de vastgehouden aanloop dan ook bij de gast
   goed tonen: `s.tell` zet de klok daar al stil, dus nakijken met `tools/mptest.js --nando`.
 
