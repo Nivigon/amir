@@ -1273,6 +1273,18 @@
   .wijktekst li::before{content:"";position:absolute;left:3px;top:.5em;width:8px;height:8px;background:var(--gold);transform:rotate(45deg)}
   #laadraid kbd{display:inline-block;padding:1px 8px 2px;border-radius:6px;border:1px solid rgba(231,173,82,.6);border-bottom-width:2px;background:rgba(231,173,82,.14);color:var(--gold);font:700 .86em/1.25 inherit;font-family:inherit}
   @media (max-width:760px){ .wijktekst{width:62%} }
+  /* de voorbeelden bij de tips (nieuw.slagen, wijkSlagen): elk een vak met de strook, een kop met de toets en een regel */
+  #laad.slagen .wijktekst{padding-left:3.5vw;padding-right:3.5vw}
+  .wijktekst .slagen{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px}
+  .wijktekst .slag .vak{aspect-ratio:440/363;max-height:34vh;overflow:hidden;margin-bottom:8px;border:1px solid rgba(231,173,82,.45);border-radius:10px;background:linear-gradient(rgba(58,36,20,.9),rgba(24,13,7,.94))}
+  .wijktekst .slag .vak img{display:block;height:100%;width:auto;max-width:none}
+  .wijktekst .slag b{display:block;font-size:clamp(14px,1.3vw,20px);line-height:1.3;color:var(--bone)}
+  #laad #laadraid .slag .sz{display:block;font-size:clamp(12px,1.1vw,17px);line-height:1.35;color:rgba(242,232,213,.76)}
+  @media (max-height:460px){   /* een laag scherm: Start links onder de bandiet, de tekst de hele hoogte */
+    #laad.slagen .laadbox{align-self:flex-end;width:46%;margin-right:auto;left:0;right:auto;transform:none} #laad.straat.slagen #laadstart{width:min(240px,34vw);height:44px;font-size:18px}
+    #laad.slagen .wijktekst{width:47%;padding:0 2.5vw} #laad.slagen .ws{font-size:10px} #laad.slagen .wn{margin:2px 0 4px;font-size:25px} #laad.slagen .wr{font-size:13px}
+    #laad.slagen .wk{margin:7px 0 6px;padding-top:7px;font-size:14px} #laad.slagen .wijktekst .slagen{gap:12px;margin-bottom:8px} #laad.slagen .wijktekst li{margin:0;padding-left:20px;font-size:14px;line-height:1.3}
+  }
   #duokeuze{position:absolute;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;
     justify-content:flex-start;gap:20px;background:rgba(8,6,12,.97);padding:20px 16px;text-align:center;overflow:auto}
   #duokeuze.on{display:flex}
@@ -4670,9 +4682,9 @@ const TAAL_NL = {
   'Stab a blinded bandit and Amir spins. That spin now hits everyone around you, also behind you.': 'Steek een verblinde bandiet en Amir draait rond. Die draai raakt nu iedereen om je heen, ook achter je.',
   'One life more in every street, whatever mode you play.': 'Een leven extra in elke straat, hoe zwaar je ook speelt.',
   // straat 2
-  'He creeps low and cracks a long whip. Chest to you and grinning: a low lash. Jump. Back to you, whip up high: a high lash. Crouch.': 'Hij sluipt laag en slaat met een lange zweep. Borst naar je toe en een grijns: hij slaat laag, dus spring. Rug naar je toe en de zweep omhoog: hij slaat hoog, dus buk.',
+  'He creeps low and cracks a long whip.': 'Hij sluipt laag en slaat met een lange zweep.', 'Low whip: jump [UP]': 'Lage zweep: spring [UP]', 'Chest to you, big grin.': 'Borst naar je toe, brede grijns.', 'High whip: duck [DOWN]': 'Hoge zweep: buk [DOWN]', 'Back to you, whip up high.': 'Rug naar je toe, zweep omhoog.',
   'After the crack his whip lies on the ground. That is your moment.': 'Na de klap ligt zijn zweep op de grond. Dan sla je toe.',
-  'The whip man. Low lash: jump. High lash: crouch. Then stab while the whip lies on the ground': 'De Whip Man. Slaat hij laag: spring. Slaat hij hoog: buk. Steek als de zweep op de grond ligt',
+  'The whip man. Chest to you: low whip, jump. Back to you: high whip, duck. Stab when the whip lies on the ground': 'De Whip Man. Borst naar je toe: hij slaat laag, dus spring. Rug naar je toe: hij slaat hoog, dus buk. Steek als de zweep op de grond ligt',
   'A caravan, and its guards look the other way. Climb the stall to the gallery and strike first': 'Een karavaan, en de bewakers kijken de andere kant op. Klim via de kraam naar de galerij en val als eerste aan',
   'Hold [F] up here to throw down at them. Snakes may fall from the cart!': 'Houd hier boven [F] vast om naar beneden te gooien. Pas op, er kunnen slangen uit de kar vallen!',
   'Beat a whip man while his whip lies on the ground': 'Versla een Whip Man terwijl zijn zweep op de grond ligt',
@@ -12027,7 +12039,12 @@ const WIJK_1 = {
 // staat al stil met zijn rug naar je toe: van de galerij erboven begin je zelf het gevecht (KV, `rit` negatief: de kar kijkt naar links)
 const WIJK_2 = {
   nieuw: { naam: 'The Whip Man', beeld: 'design/wijk/kaart_2.webp', hoog: '38%',
-           regels: ['He creeps low and cracks a long whip.', 'Chest to you and grinning: a low lash. Jump.', 'Back to you, whip up high: a high lash. Crouch.'],
+           regels: ['He creeps low and cracks a long whip.'],
+           // zijn twee slagen, uit het spel zelf (tools/wijk_slagen.js schrijft de stroken en meldt ms: de duur per beeld)
+           slagen: [ { kop: 'Low whip: jump [UP]', zin: 'Chest to you, big grin.', strook: 'design/wijk/slag_2_laag.webp',
+                       ms: [1000,153,153,153,153,77,77,77,77,77,77,77,77,77,77,77,77,77,272,272,800] },
+                     { kop: 'High whip: duck [DOWN]', zin: 'Back to you, whip up high.', strook: 'design/wijk/slag_2_hoog.webp',
+                       ms: [1000,153,153,153,77,77,77,77,77,77,77,77,77,77,77,77,77,77,77,272,272,800] } ],
            tip: 'After the crack his whip lies on the ground. That is your moment.' },
   truc: { id: 'open', soort: 'zweepman', tekst: 'Beat a whip man while his whip lies on the ground' },
   kado: { koop: 'slot', beeld: 'items/winkel/slot.png', naam: 'Extra spear slot', tekst: 'One more spear on your back. Throw one, and there are still two left.' },
@@ -12064,7 +12081,7 @@ const WIJK_2 = {
   hppotions: [ {x: -2450, y: null, tot: 'normal'}, {x: -4600, y: 401}, {x: -7100, y: null, tot: 'normal'} ],
   cliffs: [ {x: -10200} ],
   ends: [ {x: -9600} ],
-  tips: [ { x: -1400, t: 'The whip man. Low lash: jump. High lash: crouch. Then stab while the whip lies on the ground', tot: 'normal' },
+  tips: [ { x: -1400, t: 'The whip man. Chest to you: low whip, jump. Back to you: high whip, duck. Stab when the whip lies on the ground', tot: 'normal' },
           { x: -2500, t: 'Hyenas hunt together. Stab as soon as they run at you, or roll under them [V] and turn around', tot: 'normal' },
           { x: -3900, t: 'A caravan, and its guards look the other way. Climb the stall to the gallery and strike first', tot: 'normal' },
           { x: -4700, t: 'Hold [F] up here to throw down at them. Snakes may fall from the cart!', tot: 'easy' } ]
@@ -100196,13 +100213,13 @@ window.addEventListener('keydown', e => {
 // Op Nightmare alleen de bandiet en zijn naam: daar zijn geen tips.
 function wijkLaadKaart(){
   const laad = document.getElementById('laad'), aan = wijkAan(), nieuw = aan && level.name !== laadVorig;
-  laad.classList.toggle('straat', nieuw); wijkS.poort = nieuw;
+  laad.classList.toggle('straat', nieuw); laad.classList.remove('slagen'); wijkS.poort = nieuw;
   if (!aan) return;
   laadMin = nieuw; laadMinT = 1;                     // geen vaste leestijd meer: de speler drukt zelf op Start
   if (!nieuw) return;
   const N = WIJK_LEVELS[wijkS.i].nieuw, el = pvpEl('laadraid'), zwaar = wijkModus() === 'nightmare';
   const maak = (k, tag, ouder, tekst) => { const e = document.createElement(tag); if (k) e.className = k;   // [V] wordt een toetsje
-    tz(tekst || '').split(/\[(\w)\]/).forEach((s, i) => { if (i % 2) maak('', 'kbd', e, s); else e.append(s); }); ouder.append(e); return e; };
+    tz(tekst || '').split(/\[(\w+)\]/).forEach((s, i) => { if (i % 2) maak('', 'kbd', e, MENTOR_TOETS[s] || s); else e.append(s); }); ouder.append(e); return e; };
   el.innerHTML = '';
   const sta = maak('sta', 'div', maak('wijktoneel', 'div', el)), raam = maak('raam' + (N.strook ? ' strook' : ''), 'div', sta), im = maak(N.strook ? '' : 'stil', 'img', raam);
   im.alt = ''; im.src = N.strook || N.beeld; if (N.hoog) sta.style.setProperty('--h', N.hoog);
@@ -100217,9 +100234,28 @@ function wijkLaadKaart(){
   else {
     maak('wr', 'p', w, N.regels.join(' '));
     maak('wk', 'p', w, wijkS.i === 6 ? 'What to remember' : 'How to beat him');
+    if (N.slagen) wijkSlagen(N.slagen, maak, w);
     const ul = maak('', 'ul', w); for (const r of N.tips || [N.tip]) maak('', 'li', ul, r);
   }
   el.classList.add('on'); wijkStartToon(0);
+}
+// twee (of meer) voorbeelden naast elkaar bij de tips (nieuw.slagen): per slag een strook uit het spel, een kop met de toets en waaraan je
+// hem herkent. Ze bewegen om de beurt: de anderen staan zolang stil in hun tell, het eerste beeld van de strook.
+function wijkSlagen(lijst, maak, w){
+  document.getElementById('laad').classList.add('slagen');
+  const rij = maak('slagen', 'div', w), duur = lijst.map(S => S.ms.reduce((a, b) => a + b, 0)), alles = duur.reduce((a, b) => a + b, 0);
+  let van = 0;
+  lijst.forEach((S, k) => {
+    const d = maak('slag', 'div', rij), im = maak('', 'img', maak('vak', 'div', d)), n = S.ms.length;
+    im.alt = ''; im.src = S.strook; maak('sk', 'b', d, S.kop); maak('sz', 'span', d, S.zin);
+    const plek = i => 'translateX(' + (-i / n * 100) + '%)', kf = [{ offset: 0, transform: plek(0), easing: 'step-end' }]; let t = van;
+    S.ms.forEach((m, i) => { if (t > 0) kf.push({ offset: t / alles, transform: plek(i), easing: 'step-end' }); t += m; });
+    if (t < alles) kf.push({ offset: t / alles, transform: plek(0), easing: 'step-end' });
+    kf.push({ offset: 1, transform: plek(0) }); im.animate(kf, { duration: alles, iterations: Infinity });
+    const f = 160 / alles, eind = t / alles;           // het eind van de slag vervaagt terug naar de tell
+    im.animate([{ offset: 0, opacity: 1 }, { offset: eind - f, opacity: 1 }, { offset: eind, opacity: 0 }].concat(eind + f < 1 ? [{ offset: eind + f, opacity: 1 }, { offset: 1, opacity: 1 }] : []), { duration: alles, iterations: Infinity });
+    van = t;
+  });
 }
 // de knop: eerst de balk met het percentage, dan Start
 function wijkStartToon(p, klaar){

@@ -27,7 +27,7 @@ const srv = http.createServer((q, r) => {
     let n = 0;
     const kijk = (waar, s) => { if (!s) return; n++; const t = taalZin(s); if (t === s && !['Checkpoint', 'Perfect?', 'Nightfang', 'Moonwind Vipers', 'Stoneglow', 'The Hyena', 'The Scorpion', 'Start'].includes(s)) uit.push(waar + ': ' + s); else if (toets(t) !== toets(s)) uit.push(waar + ' (toetsen): ' + s); if (t.includes('\u2014')) uit.push(waar + ' (streep): ' + t); };
     WIJK_LEVELS.forEach((lv, i) => { const w = 'straat ' + (i + 1), N = lv.nieuw || {};
-      (N.regels || []).length && kijk(w + ' intro', N.regels.join(' ')); (N.tips || []).forEach(t => kijk(w + ' laadtip', t)); kijk(w + ' tip na een val', N.tip);
+      (N.regels || []).length && kijk(w + ' intro', N.regels.join(' ')); (N.tips || []).forEach(t => kijk(w + ' laadtip', t)); (N.slagen || []).forEach(S => { kijk(w + ' slag', S.kop); kijk(w + ' slag', S.zin); }); kijk(w + ' tip na een val', N.tip);
       (lv.tips || []).forEach(t => kijk(w + ' tip', t.t)); kijk(w + ' speerpunt', lv.truc && lv.truc.tekst); kijk(w + ' kado', lv.kado && lv.kado.tekst); kijk(w + ' bonus', lv.bonus && lv.bonus.tekst);
       (lv.hinderlagen || []).forEach(h => { kijk(w + ' hinderlaag', h.vecht || 'FIGHT!'); (h.shots || []).forEach(s => kijk(w + ' banner', s.t)); });
     });
@@ -72,7 +72,10 @@ const srv = http.createServer((q, r) => {
     await p.evaluate(() => document.getElementById('wijkga').click()); await wacht(900);
     await scherm(w + ': het laadscherm', ['#laad']);
     if (!await tot(() => { const k = document.getElementById('laadstart'); return k && k.classList.contains('klaar') && !k.disabled; }, 120000)){ meld(false, w + ': de knop Start komt'); continue; }
-    await wacht(300); await scherm(w + ': het laadscherm met Start', ['#laad']); await foto('laad' + (i + 1));
+    await wacht(300); await scherm(w + ': het laadscherm met Start', ['#laad']);
+    if (await p.evaluate(() => !!(WIJK_LEVELS[wijkS.i].nieuw.slagen && wijkModus() !== 'nightmare')))
+      meld(await p.evaluate(() => { const im = [...document.querySelectorAll('.slag img')], S = WIJK_LEVELS[wijkS.i].nieuw.slagen, k = document.getElementById('laadstart').getBoundingClientRect(), ul = document.querySelector('.wijktekst ul').getBoundingClientRect(), kop = document.querySelector('.wijktekst .ws').getBoundingClientRect();
+        return im.length === S.length && im.every((q, i) => q.naturalWidth === S[i].ms.length * 440 && q.getAnimations().length === 2) && document.querySelectorAll('.slag kbd').length === S.length && kop.top >= 0 && ul.bottom <= innerHeight && (ul.bottom <= k.top || ul.left >= k.right); }), w + ': de voorbeelden bij de tips bewegen en passen'); await foto('laad' + (i + 1));
     await p.evaluate(() => document.getElementById('laadstart').click());
     if (!await tot(() => !laadWacht && running && pvp && pvp.coop && pvp.coop.fase === 'ep', 60000)){ meld(false, w + ' begint'); continue; }
     await p.evaluate(() => { clearInterval(window._v); window._v = setInterval(() => { invuln = 1; }, 40); }); await wacht(700);

@@ -85,6 +85,10 @@ kalebas, speer, gif, tas en een leven.
   - In straat 1 staat rennen voor rollen (Tom): rennen kost niets, na een rol moet je `ROL.koel` (0,5 s) wachten. De tip in het level zegt hetzelfde.
   - Straat 1 en 3 bewegen (`strook`: de rusthouding, `python3 tools/wijk_laad.py`, op het tempo van `BAN_IDLE_TICKS.idle`), de andere staan stil (`beeld`,
     `python3 tools/wijk_kaarten.py`). `hoog` is de hoogte in procenten van het schilderij: zo dat hij links past en de held vrij blijft. Daarna `gen-offline-manifest.py`.
+  - **Voorbeelden bij de tips** (`nieuw.slagen`, `wijkSlagen`; nu The Whip Man): per slag een vak met een strook uit het spel, een kop met de toets
+    (`'Low whip: jump [UP]'`) en waaraan je hem herkent. Ze bewegen om de beurt, de ander staat zolang stil in zijn tell. `node tools/wijk_slagen.js` speelt
+    zijn slagen af met de code van het spel, schrijft `design/wijk/slag_2_*.webp` en meldt `ms` (de duur per beeld). Een andere straat: eigen stroken van
+    440 x 363 px per beeld, de tell als eerste beeld, en `slagen` in `nieuw`. Wat erboven staat (`regels`) herhaalt de slagen dan niet.
   - Een test die een straat start moet zelf op Start drukken: `window.__auto` in `wijk_test.js`, `invles_test.js` en `mptest.js --wijk`.
 - De karavaan van straat 2 staat stil met zijn rug naar je toe (`rit` negatief, `staat`), zie `notities/karavaan.md`.
 - Hinderlagen: de lijn van de tweede ligt op of links van de grens van de eerste (de verste spawn min `MPC_HL.ruimte`), anders schuift Amir terug.
