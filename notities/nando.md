@@ -2,7 +2,7 @@
 
 De man met de rode jas die messen uit zijn jas trekt. Een elite, ongeveer zo zwaar als Reinier, geen baas (regel 12). In Test Lab,
 Elite tests, N'ondo: **N'ondo: Test 1** (`NANDO_1`, je bestuurt hem zelf, zonder tegenstander) en **N'ondo: Test 2** (`NANDO_2`, Amir vecht
-tegen hem). Ook in de sandbox (knop N'ondo). In Co-op zit hij nog niet.
+tegen hem), en **N'ondo: Test 3** (`NANDO_3`, letterlijk Test 2 met een andere timing, zie hieronder). Ook in de sandbox (knop N'ondo). In Co-op zit hij nog niet.
 
 ## Hem zelf besturen (NAN, N'ondo: Test 1)
 
@@ -50,7 +50,30 @@ variant in `reinieren` (`s.nando`), zoals Reina: `makeNando`, `updateNando`, `hi
   speelt dat het level uit (`level.eindElite`). Geen drop.
 - **Het paneel** N'ondo: tune (`level.nandoTune`, `NDO.schuif`): levens, rensnelheid, waarschuwing, pauze, speren (van 5), grondklap (van 3), vuur (van 3), tijd
   tussen reacties, begin tweede helft, lichtworp aan of uit, pauze voor hij valt. Bewaard in de browser.
-- **Test:** `node tools/nando_gevecht_test.js [map] [--deel=...]`.
+- **Test:** `node tools/nando_gevecht_test.js [map] [--level=3] [--deel=...]`.
+
+### De timing van Test 3 (`NAN_TEMPO`, Tom, 28-12-2026)
+
+Tom vond zijn slagen traag, "allemaal op een tempo". Gemeten: bijna alles liep op 40 ms per beeld, het tempo van de Grok-clip (24 per s), en de
+waarschuwing hing op het eerste beeld. Amirs tweede stokslag doet zijn zwaai in 60 ms en houdt de klap daarna ruim 350 ms vast. Test 3 heeft nu:
+
+- **Aanloop:** hij wacht op `houd` (beeld 2, bij de wervel 3), met het zwaard naar achteren, 0,3 / 0,42 / 0,55 s uit de zak.
+- **Haal:** 16 tot 18 ms per beeld (was 40). **Klap:** 140 tot 150 ms stil. **Herstel:** vlotter.
+- De kruishaal duurt nu 1,1 s in plaats van 1,6 (zonder de waarschuwing). Van het begin tot het eerste raakbeeld: 0,63 s, was 0,72.
+- Raakbeelden, afstanden, schade, `trek` (de open plek na de grote worp), `geraakt`, `salto` en de dood zijn gelijk gebleven.
+- Voor een speer telt een ruimer stuk van de draai als ontwijken (`NAN_TEMPO.wijk`), want de draai is korter; het blijft 3 van 5.
+- **Overal aanzetten** (Test 2, sandbox, Co-op): alleen `nanTempoAan` aanpassen. In Co-op moet `ndoKl` de vastgehouden aanloop dan ook bij de gast
+  goed tonen: `s.tell` zet de klok daar al stil, dus nakijken met `tools/mptest.js --nando`.
+
+**De les voor elke nieuwe vijand:** Grok geeft de beweging, niet de timing. Zet na het knippen altijd zelf drie stukken: aanloop die hangt op
+het verste punt, haal van 16 tot 25 ms per beeld, klap even stil, vlot herstel. Reina's stoot en dash hebben hetzelfde probleem (ideeënlijst van Tom).
+
+### De klap en zijn komst (28-12-2026, overal)
+
+- **Hitstop:** jij raakt hem 0,05 s (open 0,09), hij raakt jou 0,07 (`NDO.stop`), met een trilling (`ndoHap`). Solo staat de wereld stil. In Co-op
+  nooit: daar hapert alleen de aanval van je eigen Amir, en blijft het beeld van N'ondo staan (`COOP_HAP`, geldt voor elke hitstop in Co-op).
+- **Komst** (`ndoKomst`): "Two blades. One grave." met de dreun en de schok van Reinier. In Co-op meteen als hij het level in komt, bij iedereen op volle
+  sterkte. Eerst pas binnen 6 Amir, zachter op afstand, en nooit als je hem al eerder raakte. Reinier roept in Co-op nu ook meteen (`reiStemStap`).
 
 ## Zijn zwaard, en de speer die ervan komt
 

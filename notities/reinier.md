@@ -483,7 +483,7 @@ Een eigen ElevenLabs-stem "Reinier" (Voice Design v4, remix met een Toeareg-Berb
 schrijven we in Berber-Engels (th wordt z, p wordt b, "kelb" en "ungif" als scheldwoorden), zo spreekt de stem het accent uit.
 
 - `rei_war.mp3` + `rei_dreun.mp3`: "I. BROUGHT. WAR!" met een diepe dreun eronder, een keer als hij binnen
-  `REI_STEM.aankondig` halve schermbreedtes van het midden komt, met een lichte schok (`reiStemStap`).
+  `REI_STEM.aankondig` halve schermbreedtes van het midden komt, met een lichte schok (`reiStemStap`). In Co-op klinkt hij sinds 28-12-2026 meteen als hij het level in komt, bij iedereen.
 - `rei_comezen1.mp3`, `rei_comezen2.mp3` ("Come zen, ungif! I have seen a tousand battles!") en `rei_speerhier.mp3`
   ("Yourr sbear is heere, ungif... come get eet."): als een geworpen speer hem raakt (knikkerzak `speerZak`).
 - `rei_kelb.mp3` ("AAGH! KELB!") en `rei_ungif.mp3` ("GAAH! UNGIF!"): bij een gewone treffer, om en om met de oude
