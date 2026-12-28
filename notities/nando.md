@@ -37,6 +37,11 @@ laagste voet op de looplijn (`dy` in `nando.json`); draai hem na nieuwe beelden 
 **De stem** (ElevenLabs, "N'ondo", Congolees accent, `sounds/nando/`): Two blades. One grave. / Catch. / Too slow. / Bleed quiet., een
 pijnkreun en een laatste adem. Van elk de eerste versie, van de laatste adem de tweede.
 
+**Licht, schaduw en stof** (Tom, 28-12-2026). Als vijand heeft hij overal, ook in Co-op, de schaduw van Amir en de bandiet: zijn eigen beeld als silhouet, van
+de zon af (`ndoSchaduw`), en het licht van een lage zon, een fakkel of een raam op hem (`persLicht`, onderaan `nanBeeldTeken`). Is het druk (`drukAmirSober`),
+dan een platte ellips en geen licht, en als lijk ook. Ver weg houdt hij zijn schaduw, anders dan de bandiet: hij is er maar een. In Test 1 (je bestuurt hem zelf) nog de oude zachte vlek. Stof bij elke stap in de ren (`ndoRenStof`, zandkleurig),
+niet bij het lopen: net als Amir, die alleen in de sprint stof maakt (`LOOPSTOF`).
+
 ## Het gevecht (NDO, N'ondo: Test 2)
 
 Gebouwd op 27-12-2026 volgens `notities/nando-gevecht.md` (daar staan de wensen van Tom, de tabellen met raakbeelden en de redenen). Hij is een
