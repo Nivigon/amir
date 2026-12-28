@@ -29,7 +29,7 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
   if (doe('missie')){
     await start();
     let r = await ev(() => ({ plek: jer.plek, x: jer.x, goud, n: bandieten.length, menu: [...document.querySelectorAll('.mbvak')].filter(x => x.offsetWidth).length }));
-    kijk(r.plek === 'sb' && r.x === -900 && r.goud === 40 && r.n === 0 && r.menu === 2, 'begin: Jeradi staat er, 40 goud, twee knoppen, nog geen Joyembe', r);
+    kijk(r.plek === 'sb' && r.x === -900 && r.goud === 40 && r.n === 0 && r.menu === 3, 'begin: Jeradi staat er, 40 goud, drie knoppen, nog geen Joyembe', r);
     await p.keyboard.press('l'); await wacht(300); await schiet('log_leeg'); kijk(await ev(() => misLogAan && LICHT.aan), 'L: het questlog, de lichtlaag blijft'); await p.keyboard.press('l');
     await ev(() => { world = -900 + 90; ph = 0; }); await wacht(1500); await schiet('jeradi');
     await p.keyboard.press('e'); await wacht(300); await schiet('keuze'); kijk(await ev(() => praatKeusAan && praatKeusOpties.length === 2), 'E: de keuze');
@@ -48,7 +48,7 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
     kijk(await ev(() => misMeldingAan() && !misVensterAan() && misSnd.paused && misS.fase === 'melding'), 'Close: de stem stopt, de zijmelding komt');
     kijk(await ev(() => !bandieten.length), 'nog geen Joyembe');
     await p.keyboard.press('e'); await wacht(250); await schiet('melding_vlucht'); await wacht(600);
-    kijk(await ev(() => misS.fase === 'actief' && !misS.m && MENUBALK[0].el.classList.contains('nieuw')), '"I understand": naar het boekje, dat gloeit');
+    kijk(await ev(() => misS.fase === 'actief' && !misS.m && MENUBALK.find(m => m.k === 'quest').el.classList.contains('nieuw')), '"I understand": naar het boekje, dat gloeit');
     kijk(await tot(() => bandieten.length === 1 && schildmannen.length === 2), 'hij komt met twee wachten');
     await ev(() => { world = -900 + 60; }); await tot(() => Math.abs(bandieten[0].x - playerX()) < 5.4 * joyA());
     await schiet('aanlopen'); r = await ev(() => ({ fase: bandieten[0].joy.fase, raaf: bandieten[0].raaf.fase, st: bandieten[0].state, w: schildmannen.map(s => Math.round((s.x - bandieten[0].x) / joyA() * 100) / 100) }));

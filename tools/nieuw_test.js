@@ -26,7 +26,7 @@ const srv = http.createServer((q, r) => {
   await page.addStyleTag({ content: '#sandbox{display:none!important}' });
   await page.waitForFunction(() => !laadWacht && running, null, { timeout: 120000 });
   await page.waitForTimeout(1000);
-  const knop = () => page.evaluate(() => { const b = document.querySelector('#menubalk .mbvak'); return { nieuw: b.classList.contains('nieuw'), pop: b.classList.contains('pop') }; });
+  const knop = () => page.evaluate(() => { const b = document.querySelector('#menubalk .mbvak:last-child'); return { nieuw: b.classList.contains('nieuw'), pop: b.classList.contains('pop') }; });
 
   // 1. niets gevonden: de knop is gewoon
   ok('zonder vondst geen gloed', !(await knop()).nieuw);
@@ -44,7 +44,7 @@ const srv = http.createServer((q, r) => {
   // 3. het Hunter's Pack erbij, dan de tas open: de knop dooft, beide vakken gloeien
   await page.evaluate(() => { document.querySelector('.sbtas[data-tas="1"]').click(); tasGevonden('', 4); });
   await page.waitForTimeout(1600);
-  const k3 = await page.evaluate(() => { invUIOpen(); return { vakken: document.querySelectorAll('#invvakken .invvak.nieuw').length, knop: document.querySelector('#menubalk .mbvak').classList.contains('nieuw') }; });
+  const k3 = await page.evaluate(() => { invUIOpen(); return { vakken: document.querySelectorAll('#invvakken .invvak.nieuw').length, knop: document.querySelector('#menubalk .mbvak:last-child').classList.contains('nieuw') }; });
   await page.waitForTimeout(100);
   const k3b = await knop();
   ok('tas open: twee vakken gloeien, de knop dooft', k3.vakken === 2 && !k3b.nieuw, { ...k3, na: k3b });
