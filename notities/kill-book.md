@@ -11,7 +11,7 @@ Proef: `node tools/killbook_test.js [--deel spel|menu|tel]`, samen `node tools/m
 - Na de tutorial (The Snake Pit) krijg je alle beesten gratis. In The Back Streets verdien je na elk level een beschrijving.
 - Guides van elites en bazen zijn een extreem zeldzame drop, voorlopig alleen in Survival of de andere single player campagnes, niet in The Back Streets of het begin. Ze zijn **alleen een drop**, niet te koop met Play Points.
 - **Nog geen guides van elites en bazen zonder zijn toestemming**: geen beschrijving, geen drop en geen dropkans.
-- Het opengeslagen boek krijgt eerst een tijdelijk uiterlijk, Claude Code maakt dat zelf.
+- Het opengeslagen boek is het zwarte boek van de knop, opengeslagen (voorstel A; vervangt het tijdelijke uiterlijk). Afgevallen: B, een houten trofeeenkast met vakjes.
 - Het plaatje: `design/killbook/kill_book.webp` (zwart leer met schedel), zoals het is, ook op de knop. Bron: `design/killbook/bron/` (het linker boek van de plaat).
 - Het questlog krijgt ook zijn knop: het open boekje (`design/missie/questlog.webp`), toets **L**, naast de tas.
 - De toetsen moeten goed te zien zijn, misschien bij mouse-over.
@@ -34,10 +34,13 @@ Proef: `node tools/killbook_test.js [--deel spel|menu|tel]`, samen `node tools/m
 - **De kill** komt uit `vijandDood` (`kbKill`), een keer per vijand (`kbGeteld`). Samen telt hij voor wie de laatste klap gaf (`mkDoor`, net als de multikill); een gast hoort het met `{t: 'kb', s: id}`.
   Een val of een kei telt samen voor niemand. De sandbox en de Test van de Maker tellen niet mee.
 - **Bewaard** per testernaam op het apparaat (`amir.killbook.<naam>`, `kbO`): `g` gedood, `b` guide gevonden, `z` de knikkerzakken, `n` nieuw en nog niet bekeken, `k` guides waarvan je het al weet, `l` de knop licht op, `t` hoe vaak je hem doodde, `d` hoe vaak hij jou, `w` wat nog niet in een logregel zat.
-- **Een geschilderd boek**: het uiterlijk is alleen `.kbboek`, de inhoud staat in `.kblinks` en `.kbrechts` op de plek van `KB.vlak`. Zet het beeld in `KB.beeld`, de maat in `KB.maat` en de twee vlakken in `KB.vlak`; de rest verandert niet.
-- **Het grote beeld rechts** is hooguit 152 px hoog en 44% breed (`.kbplaat img`; Tom, 28-12-2026: de helft kleiner). Het boek schaalt tot 1,5 keer mee en een scherp scherm verdubbelt dat nog eens,
+- **Het geschilderde boek** (Tom koos voorstel A, 28-12-2026): `design/killbook/open_boek.webp` (`KB.beeld`), gemaakt door `tools/killbook_boek.py` uit twee Grok-platen in `design/killbook/bron/`.
+  De schedel op de rug komt van de tweede plaat, want Grok liet hem op het boek weg. `KB.maat` is het boek zelf, `KB.uit` hoeveel de schedel er boven en het lint er onder uitsteekt,
+  `KB.vlak` waar de twee bladzijden liggen. `kbSchaal` houdt de schedel in beeld en in het spel de menubalk vrij; het lint mag daar over de skillbalk hangen, in het hoofdmenu past het helemaal.
+- **De lijst links**: twee kolommen met beeld, naam en in rood hoe vaak je hem doodde. De lore rechts staat in Homemade Apple, het handschrift van het missievenster.
+- **Het grote beeld rechts** is hooguit 160 px hoog en 44% breed (`.kbplaat img`; Tom, 28-12-2026: de helft kleiner). Het boek schaalt tot 1,5 keer mee en een scherp scherm verdubbelt dat nog eens,
   dus groter wordt een portret van 440 px hoog wazig.
-- De lijst links past net zonder scrollen (zes op een rij). Komt er een rij bij, kijk dan of dat nog zo is: de test meldt het ("elke bladzijde past").
+- De lijst links past net zonder scrollen (twee op een rij). Komt er een rij bij, kijk dan of dat nog zo is: de test meldt het ("elke bladzijde past").
 
 ## De guides
 `kbGids(id)` leidt af of je hem hebt; alleen wat je vond of kocht wordt bewaard. Daardoor krijgt wie iets al eerder haalde zijn guides vanzelf.
@@ -50,7 +53,7 @@ Proef: `node tools/killbook_test.js [--deel spel|menu|tel]`, samen `node tools/m
 
 ## De killteller
 
-Per speler twee getallen per vijand. **Hoe vaak jij hem doodde** staat in het boek onder zijn naam ("Killed 37 times", ook bij een elite). **Hoe vaak hij jou doodde**
+Per speler twee getallen per vijand. **Hoe vaak jij hem doodde** staat in het boek onder zijn naam ("Killed 37 times", ook bij een elite) en in de lijst links. **Hoe vaak hij jou doodde**
 wordt alleen geteld: de speler ziet het nog niet (Tom, 28-12-2026).
 
 - **Een kill** telt in `kbGedood`, met dezelfde regels als de bladzijde (samen voor wie de laatste klap gaf, niet in de sandbox of de Test van de Maker). Er wordt geteld sinds
