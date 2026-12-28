@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 28-12-2026 | N'ondo: Test 3: het hijgen gaat van 0,8 naar 1 seconde per ademhaling; hij staat daardoor zo'n 2,3 s open | 0,8 s leek gehaast in plaats van uitgeput; Tom akkoord | notities/nando.md |
 | 28-12-2026 | Mystery Mission in Survival en Co-op: vanaf ronde 6 bij Jeradi, niet door te geven, Joyembe komt voor de volgende winkel, de ronde eindigt niet zolang hij leeft, zijn levens groeien licht mee, dikke beloning. Nog te bouwen | Tom: het maakt de ronde echt moeilijker, dus het moet iets opleveren | notities/joyembe.md |
 | 28-12-2026 | Voor je de envelop opent komt een waarschuwing met I accept en Maybe later; het is een "personal mission" en bij Mission failed staat waarom | Tom: je moet weten waar je aan begint, en dat jij de laatste klap moet geven | notities/joyembe.md |
 | 28-12-2026 | Joyembe heeft zijn ketting en zijn sjaal (vervangt: nog geen ketting en sjaal) | Tom: Claude kan de ontbrekende ankerpunten zelf bepalen | notities/joyembe.md |
