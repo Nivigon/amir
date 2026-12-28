@@ -43158,7 +43158,7 @@ addEventListener('keydown', e => {
     else if (invLoop) invLoopToets(e);           // tijdens de auto-run: springen, of de auto-run stoppen
     return;
   }
-  if (!e.repeat && !paused && !laadWacht && !typing(e) && misToets(e)) return;   // het questlog (L), en Escape sluit het venster van de Mystery Mission (MIS)
+  if (!e.repeat && !paused && !laadWacht && !typing(e) && misToets(e)) return;   // het questlog (L), en Escape of Enter sluit het venster van de Mystery Mission (MIS)
   if (!paused && !laadWacht && !typing(e) && amToets(e)) return;   // het gesprek met de arenameester: doorklikken, kiezen, Esc is Not yet (AM_KEUZE)
   if (e.key === 'Escape'){                       // pauzemenu aan of uit
     if (typing(e)){ e.target.blur(); return; }
@@ -53938,18 +53938,19 @@ function dukaKovuSkipHost(p){
   M.fase = 'rust'; M.flip = true; M.anim = 'idle'; M.t = 0; M.klok = winkelRnd(WINKEL.man.rust[0], WINKEL.man.rust[1]);
   if (dukaKovuSb) dukaKovuSb.wacht = DKOVU.rust;
 }
-// ---- de hint bij het overslaan van een reeks (Kovu en het amulet van Bibi Shani) ----
+// ---- de hint bij het overslaan van een reeks (Kovu, het amulet van Bibi Shani en de brief van Jeradi) ----
 // midden boven de personages (onderin zitten de actiebalk en de buffs) een donkere balk met een getekende Enter-toets en Skip, zolang je mag overslaan (Tom, 21-12-2026)
 let skipHintAan = false;
 function skipHintTeken(){
-  const mag = dukaKovuSkipMag() || shaniAmSkipMag();
+  const mis = misVensterAan() && !paused, mag = mis || dukaKovuSkipMag() || shaniAmSkipMag();
   if (mag !== skipHintAan){ skipHintAan = mag; document.body.classList.toggle('skiphint', mag); }   // het bord van Co-op (#wcbord) staat op dezelfde plek: even weg
   if (!mag) return;
   const W = ctx.canvas.width, H = ctx.canvas.height, fs = Math.round(Math.max(15, H * 0.025)), puls = 0.5 + 0.5 * Math.sin(performance.now() / 400);
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
   ctx.font = '700 ' + fs + 'px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
   const tk = ctx.measureText('Enter').width + fs * 1.1, ts = ctx.measureText('Skip').width, gat = fs * 0.55, pad = fs * 0.7;
-  const b = pad * 2 + tk + gat + ts, h = fs * 2.3, x = (W - b) / 2, y = H * 0.27 - h / 2, my = y + h / 2, kh = fs * 1.5;
+  const b = pad * 2 + tk + gat + ts, h = fs * 2.3, y = H * 0.27 - h / 2, my = y + h / 2, kh = fs * 1.5;
+  const x = Math.max((W - b) / 2, mis ? 800 * misSchaal / misEl.clientHeight * H : 0);   // op een smal scherm naast het venster van de missie (dat loopt tot 775 op het doek), niet erachter
   ctx.fillStyle = 'rgba(24,15,8,0.82)'; ctx.beginPath(); ctx.roundRect(x, y, b, h, fs * 0.5); ctx.fill();
   ctx.strokeStyle = 'rgba(240,192,112,' + (0.45 + 0.5 * puls).toFixed(3) + ')'; ctx.lineWidth = Math.max(2, fs * 0.08); ctx.stroke();
   ctx.fillStyle = '#a98a5c'; ctx.beginPath(); ctx.roundRect(x + pad, my - kh / 2 + fs * 0.12, tk, kh, fs * 0.28); ctx.fill();   // de zijkant van de toets
@@ -63792,7 +63793,7 @@ const MIS = {
   // Survival en Co-op: vanaf de winkel voor ronde vanaf; per bezoek een knikker, een stokkenspeler heeft er meer die raak zijn (raak van knikkers);
   // hulp: het goud voor een teamgenoot; hp: [levens in ronde vanaf, een erbij per zoveel rondes, hooguit]; laatst: zoveel s voor een ronde kan hij er nog bij;
   // ver: zoveel Amir van elke speler komt hij binnen, als het kan
-  coop: { vanaf: 6, knikkers: 6, raak: 3, raakStok: 4, hulp: 15, hp: [5, 3, 8], laatst: 6, ver: 5 },
+  coop: { vanaf: 6, knikkers: 6, raak: 3, raakStok: 4, hulp: 15, hp: [6, 3, 9], laatst: 6, ver: 5 },
   geluid: 'sounds/jeradi/missie_joyembe.mp3', duur: 25.2, stemNa: 1,     // het venster staat stemNa s open voor hij begint
   // de tekst met per stuk [woorden, van, tot] in s van het geluid (design/missie/missie_joyembe.json); w en j: de kop en de naam
   regels: [['w', [['WANTED', 0.11, 0.75]]], ['j', [['Joyembe', 1.81, 2.43]]], ['', [['He wears what was never his.', 4.01, 5.94]]],
@@ -64174,6 +64175,7 @@ function misE(){                                     // E gaat voor alles: "I un
   return false;
 }
 function misToets(e){
+  if (e.key === 'Enter' && misE()){ e.preventDefault(); return true; }   // Enter doet hier hetzelfde als E: het voorlezen of de melding overslaan
   if (e.key === 'Escape'){
     if (misAan() && misS.vraag) misVraag(false); else if (misVensterAan()) misVensterSluit(); else if (misLogAan) misLogDicht(); else return false;
     e.preventDefault(); return true;
@@ -64190,12 +64192,12 @@ Object.assign(INV_DING, {
 
 // ---- Joyembe (JOY): de bandiet van de Mystery Mission, zijn raaf en zijn twee lijfwachten (notities/joyembe.md) ----
 // Een gewone bandiet (banVariant 'joyembe', enemies/bandiet_joyembe/) met s.joy: groter (s.maat, banMaat), een naam zonder
-// kroontje en vijf levens. Niet s.aanvoerder: dat speelt bij zijn dood het level uit. Hij komt aangelopen met een wacht aan
+// kroontje en zes levens. Niet s.aanvoerder: dat speelt bij zijn dood het level uit. Hij komt aangelopen met een wacht aan
 // elke kant en zijn raaf op de schouder. Kom je dichtbij of raak je er een, dan vliegt de raaf op en begint het gevecht (joyWek).
 // Daarin blijft hij staan en werpt hij dolken, en komt hij soms zelf met zijn zwaard: welke van de twee zit in een knikkerzak.
 // Zijn lijk blijft liggen (s.blijft) en de raaf komt erop zitten. De wachten zijn schildbandieten met s.lw (1 of 2) en s.heer.
 const JOY = {
-  naam: 'Joyembe', hp: 5, maat: 1.12,                // levens en maat: voorlopig
+  naam: 'Joyembe', hp: 6, maat: 1.12,                // levens en maat: voorlopig
   loopV: 200,                                        // zo snel (wereld-px/s) komt hij aangelopen; 216 is de eigen vaart van zijn loopset
   wakker: 3.5,                                       // binnen zoveel Amir ziet hij je: de raaf vliegt
   dichtbij: 1.5,                                     // sta je zo dichtbij, dan altijd het zwaard
