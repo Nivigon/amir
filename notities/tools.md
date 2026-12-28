@@ -526,6 +526,8 @@ maakt afdrukken op dubbele scherpte. Co-op: `mptest.js --vuur host,gast --speler
 
 `python3 tools/logkijk.py log.csv` vergelijkt de kits uit de tester-log: zie `notities/testerlog.md`.
 
+`node tools/vuurstoot_elite_test.js` (40 seconden) geeft elke elite en baas een schouderstoot van Torch: een treffer van 1, geen verdoving of duw, en de bandiet ernaast wel.
+
 `node tools/vuurreinier_test.js` (twee minuten) slaat Reinier in City Survival met tik en klap, van drie afstanden, aan beide kanten en met elk van zijn antwoorden, en meet het
 bereik van beide slagen op een bandiet.
 

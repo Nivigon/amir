@@ -73,7 +73,7 @@ en in de tips. De fakkelslag, de Blast, de backjump en het drinken zitten in all
   opzij met de rug naar de camera. Geen schade: de dichtstbijzijnde vijand en wie daar in een rij vlak achter staat (`rij`) vliegen terug en zijn 2 s gestund.
   Eigen afkoeling van 8 s (vak `vuurstoot` op de balk), ook als hij mist; in die tijd is omlaag plus F de gewone klap. In de sprong raakt niets hem, in de aanloop wel.
   Hij raakt zodra de voorste binnen `ver` komt (`vsStootRij`), dus eerder als die op hem af rent. Per soort: de bandiet zoals bij de stun van de stokken, de
-  schildbandiet rekt zijn flinch, de kruisboog en de zweep via `shoveRust`, de rest valt bijna stil (`vsStunK`). Reinier en de andere bazen doen niet mee.
+  schildbandiet rekt zijn flinch, de kruisboog en de zweep via `shoveRust`, de rest valt bijna stil (`vsStunK`). Reinier en de andere bazen doen niet mee; bij Torch en Mwenge 13 sinds 28-12-2026 wel, met een gewone treffer (notities/vuurspuwer-kit.md).
   Tom merkte op dat zijn pols eerder raakt dan zijn schouder: een houding met de arm tegen zijn borst is nog te maken.
 
 **Waarom Mwenge 7** (gemeten in de kit van 5 en 6, 23-12-2026): de korte Blast deed tot 1,2 Amir maar 0,375 schade voor een slok (zijn eigen stap zet hem
@@ -483,7 +483,7 @@ Copper Flame, Dusk Kindler, Hibiscus Flame en Sunbird. In de Mwenge-levels en de
   van het rennen een stukje bies als broek gekleurd.
 
 ## Nog niet
-- Bazen branden niet; Reinier krijgt van elke spuw een gewone treffer, de andere bazen alleen de fakkelslag.
+- Bazen branden niet; Reinier krijgt van elke spuw een gewone treffer. Nyundo, Murghtaan en de panter voelen de fakkel en het vuur nog helemaal niet (gemeten 28-12-2026): alleen de schouderstoot raakt ze.
 - Een muur of huis tussen jou en de vijand houdt de spuw nog niet tegen.
 - Eigen beelden voor een lage slag en eventueel de versterkte klap; eigen geluiden voor wat nog ruis is, en een raakgeluid voor de fakkel.
 - Ideeën voor later: **Douse** (gebukt F vasthouden: nat spugen zonder vuur, daarna met de fakkel aansteken), **Fire Eater**
