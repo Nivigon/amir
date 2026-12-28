@@ -66463,8 +66463,8 @@ const NAN = {
   tempos: [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2],
   // wat er op een beeld klinkt: [geluid, volume, wolkjes stof]
   tik: {
-    loop: { 0: ['stap', 0.32, 0], 9: ['stap', 0.32, 0] },
-    ren1: { 3: ['stap', 0.5, 3], 8: ['stap', 0.5, 3] },
+    loop: { 0: ['stap', 0.5, 0], 9: ['stap', 0.5, 0] },
+    ren1: { 3: ['stap', 0.85, 3], 8: ['stap', 0.85, 3] },
     haal1: { 4: ['zwiep', 0.55], 8: ['stap', 0.35, 2], 19: ['stap', 0.3, 0], 20: ['zoef', 0.6], 25: ['stap', 0.45, 3] },
     haal2: { 3: ['stap', 0.3, 1], 7: ['zoef', 0.55], 15: ['zwiep', 0.6], 17: ['stap', 0.45, 4], 28: ['stap', 0.3, 1] },
     haal2x: { 3: ['stap', 0.3, 1], 7: ['zoef', 0.55], 15: ['zwiep', 0.6], 17: ['stap', 0.45, 4], 28: ['stap', 0.3, 1], 31: ['zoef', 0.6], 39: ['zwiep', 0.65], 41: ['stap', 0.5, 5], 52: ['stap', 0.3, 1] },
@@ -66518,6 +66518,7 @@ const NAN_TEMPO = {
   houd: { haal1: 2, haal4: 2, haal2: 3, haal2x: 3 },
   wijk: [9, 20],                                   // tussen deze beelden van haal2 gaat hij langs een speer: ruimer dan NDO.wijk, want de draai is korter
   tell: [0.3, 0.42, 0.55],                         // s; zo blijft de waarschuwing tot de klap net zo lang als in Test 2 (daar 0,2 tot 0,5 plus een trage aanloop)
+  benen: { ren1: 1.62 },                           // zo veel sneller dan zijn voet over de grond gaat: twee passen in 1,16 s, het beentempo van Amir op die snelheid (was 1,88)
   worp: { klein: 0.9 },                            // de dolk vliegt een tiende trager dan in Test 2 (Tom, na het spelen: te weinig tijd om te reageren)
   ms: {
     haal1: [[2, 40], [1, 60], [2, 24], [5, 16], [3, 20], [1, 140], [4, 35], [1, 60], [5, 16], [1, 24], [1, 90], [4, 40], [1, 60]],          // laag naar voren, even staan, omhoog
@@ -67015,6 +67016,7 @@ function ndoGooit(s){
   s.vorigeWorp = k; s.licht = k === 'worpg' && !ndoLaadt() && ndoHelft2(s) && ndoZ().licht > 0 && ndoKans(s, 'lichtZak', 1, 2);
   nanZet(s, k); return true;
 }
+function ndoBenen(a){ return nanTempoAan() && NAN_TEMPO.benen[a] || 1; }
 function ndoDenk(s, dt){                           // in een lus: kijken, komen, gooien of slaan
   const A = reinaA(), V = reinaAmirV(), Z = ndoZ(), dx = playerX() - s.x, ver = Math.abs(dx) / A;
   const doe = a => { if (s.anim !== a) nanZet(s, a); return 1; };
@@ -67024,7 +67026,7 @@ function ndoDenk(s, dt){                           // in een lus: kijken, komen,
     if (!s.nader) return doe('stil');              // Co-op: hij komt van de rand of uit een deur en loopt op je af
     s.face = dx >= 0 ? 1 : -1;
     if (!ndoStapX(s, s.face * Z.ren * V * dt)) return doe('stil');
-    doe('ren1'); return Z.ren * V / (NAN.v.ren1 * A);
+    doe('ren1'); return Z.ren * V / (NAN.v.ren1 * A) * ndoBenen('ren1');
   }
   s.face = dx >= 0 ? 1 : -1;
   if (s.wacht > 0) s.wacht -= dt;
@@ -67042,7 +67044,7 @@ function ndoDenk(s, dt){                           // in een lus: kijken, komen,
   const ren = ver > (s.anim === 'ren1' ? NDO.renTot : NDO.renVan), v = (ren ? Z.ren : NDO.loop) * V;
   if (!ndoStapX(s, s.face * v * dt)){ s.vastT += dt; return doe('stil'); }   // een rots of een ravijn: hij wacht, en gooit
   s.vastT = 0; doe(ren ? 'ren1' : 'loop');
-  return v / (NAN.v[s.anim] * A);                  // de lus loopt mee met zijn snelheid: de voet glijdt niet
+  return v / (NAN.v[s.anim] * A) * ndoBenen(s.anim);                  // de lus loopt mee met zijn snelheid: de voet glijdt niet
 }
 // de aankondiging, een keer: "Two blades. One grave." met een dreun en een schok. In Co-op meteen als hij het level in komt, bij iedereen en
 // op volle sterkte (Tom, 28-12-2026: je moet dan al weten dat hij er is; eerst pas binnen NDO.zicht, en zachter als hij ver weg was). In een
