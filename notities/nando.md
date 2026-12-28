@@ -26,7 +26,8 @@ Een toets tijdens een slag wordt onthouden en volgt erop. "Bleed quiet." klinkt 
 **De bestanden.** `enemies/nando/beeld/<beeld>.webp`: 446 beelden, lijf en zwaard samen, strak bijgesneden, uit de originele Grok-clips
 (`bron/grok/`, hele ID in de naam). De letter is de clip, het getal het clipbeeld. `nando.json`: per beeld de plek, per animatie
 `[beeld, ms, dx, dy, reis]`; `reis` is hoe ver de slag hem vooruit brengt (min is naar voren). Schaal 1,44 px per eenheid, 280 eenheden is
-zijn lengte (1,3 Amir). Wat er op welk beeld klinkt staat in `NAN.tik`. Slag, stap en worp zijn bestaande geluiden; zijn stem is van hem.
+zijn lengte (`NAN.tall`: even groot als Reinier, 1,37 Amir; tot 28-12-2026 1,3). Zijn zwaard zit in de beelden zelf en is op 28-12 opnieuw gebakken: 10% langer op het scherm
+(154,5 op het beeld van 640, was 148). Wat er op welk beeld klinkt staat in `NAN.tik`. Slag, stap en worp zijn bestaande geluiden; zijn stem is van hem.
 
 **De stem** (ElevenLabs, "N'ondo", Congolees accent, `sounds/nando/`): Two blades. One grave. / Catch. / Too slow. / Bleed quiet., een
 pijnkreun en een laatste adem. Van elk de eerste versie, van de laatste adem de tweede.
@@ -66,6 +67,9 @@ waarschuwing hing op het eerste beeld. Amirs tweede stokslag doet zijn zwaai in 
   vliegt een tiende trager (`NAN_TEMPO.worp`). Het grote zwaard is niet anders.
 - **De benen** (Tom, 28-12: de ren ziet er suf uit): twee passen in 1,16 s in plaats van 1,88 (`NAN_TEMPO.benen`), het beentempo van Amir op die snelheid. Hij rent
   niet harder, dus zijn voet schuift iets. De lus heeft maar 9 beelden, dus trager hapert hij ook. De voetstappen staan overal harder (`NAN.tik`).
+- **De geluiden** (`NAN_TEMPO.tik`, `sounds/nando/`, Toms keuzes van 28-12): woesj zonder metaal (kruishaal, steek), eigen wervel, mesworp 1 en 2 om en om, zwaardworp
+  alleen als hij gooit, een kreun bij de salto en "Too slow" pas na de landing, een harde klap met stof als hij dood valt. Geen geluid vooraf en geen geluid bij het
+  trekken van het zwaard. Raakt hij jou, dan klinkt `prik`. Test 2 en Co-op hebben nog `NAN.tik` met de geleende geluiden.
 - **Overal aanzetten** (Test 2, sandbox, Co-op): alleen `nanTempoAan` aanpassen. In Co-op moet `ndoKl` de vastgehouden aanloop dan ook bij de gast
   goed tonen: `s.tell` zet de klok daar al stil, dus nakijken met `tools/mptest.js --nando`.
 

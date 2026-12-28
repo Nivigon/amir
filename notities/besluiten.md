@@ -5,6 +5,8 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 28-12-2026 | N'ondo is overal even groot als Reinier (1,37 Amir, was 1,3) en zijn zwaard is 10% groter | Tom: maak hem net zo groot als Reinier | notities/nando.md |
+| 28-12-2026 | N'ondo: Test 3 heeft eigen geluiden: woesjen zonder metaal, geen waarschuwingsgeluid, "Too slow" pas na de landing | Tom: de zwaardgeluiden klonken als een pannendeksel; de waarschuwing gaat visueel of met een zin | notities/nando.md |
 | 28-12-2026 | De benen van N'ondo gaan in de ren 62% sneller (N'ondo: Test 3), en zijn voetstappen zijn harder | Tom: het ziet er suf uit, en er moeten voetstappen onder | notities/nando.md |
 | 28-12-2026 | In N'ondo: Test 3 pakt hij zijn dolk trager (0,89 s tot de worp, was 0,74) en vliegt de dolk 10% trager | Tom na het spelen: te weinig tijd om te reageren | notities/nando.md |
 | 28-12-2026 | Het zwaard van N'ondo loopt in N'ondo: Test 3 vol met goud licht, net als Golden Opportunity; is het vol, dan gooit hij een lichtversie en houdt hij zijn eigen zwaard | Tom: je moet het effect herkennen als je later zelf de speer hebt | notities/nando.md |
