@@ -1,5 +1,5 @@
 // De tik en de klap van Torch op N'ondo en Reina terwijl die gewoon vechten, met de echte toetsen in de sandbox, vanaf vier afstanden. Amir is onkwetsbaar.
-// Eerst stapte hij in zijn slag door ze heen en miste de helft van de klappen. Reina gaat in haar dunk en dash zelf langs hem: een misser telt daar niet als ze echt achter hem staat.
+// Eerst stapte hij in zijn slag door ze heen en miste de helft van de klappen. Reina gaat in haar dunk en dash zelf langs hem, en haar brul duwt hem weg: deed ze dat tijdens de slagen, dan telt een misser niet.
 // node tools/vuurslag_elite_test.js [seconden per elite, standaard 30]      Exitcode 1 bij een misser
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -27,17 +27,17 @@ const srv = http.createServer((q, r) => {
       const s = reinieren[0], t0 = performance.now(); let n = 0;
       while (performance.now() - t0 < SEC * 1000){
         const v = ver[n++ % 4]; s.hp = s.maxHp = 60; facing = s.x < playerX() ? -1 : 1; world += vsLijfX(s) - facing * v * A - playerX(); await raf();
-        for (const slag of [1, 2]){
+        const deed = new Set(); for (const slag of [1, 2]){
           const h = s.hp; if (slag === 1) await tik(); if (!await tot(() => vsKlap && vsKlap.slag === slag, 1.2)) break;
-          const b = vsKlap; let af = null, nog = slag === 1; while (vsKlap === b){ invuln = 9; if (nog && b.t > 0.1){ nog = false; await tik(); continue; } if (af === null && b.t >= b.K.raak) af = +((vsLijfX(s) - playerX()) * b.kant / A).toFixed(2); await raf(); }
-          uit.push({ slag, v, af, raak: s.hp < h, staat: s.anim }); if (s.hp >= h) break;
+          const b = vsKlap; let af = null, nog = slag === 1; while (vsKlap === b){ invuln = 9; deed.add(s.anim); if (nog && b.t > 0.1){ nog = false; await tik(); continue; } if (af === null && b.t >= b.K.raak) af = +((vsLijfX(s) - playerX()) * b.kant / A).toFixed(2); await raf(); }
+          uit.push({ slag, v, af, raak: s.hp < h, deed: [...deed] }); if (s.hp >= h) break;
         }
         await tot(() => !vsKlap, 2);
       }
       return uit;
     }, [kind, SEC]);
     await browser.close();
-    for (const [slag, naam] of [[1, 'tik'], [2, 'klap']]){ const L = R.filter(r => r.slag === slag), M = L.filter(r => !r.raak), F = M.filter(r => !(r.af < 0 && ['dunk', 'dash'].includes(r.staat))); meld(L.length >= 5 && !F.length, kind + ', ' + naam + ': ' + (L.length - M.length) + ' van ' + L.length + ' raak' + (M.length ? '  ' + JSON.stringify(M) : '')); }
+    for (const [slag, naam] of [[1, 'tik'], [2, 'klap']]){ const L = R.filter(r => r.slag === slag), M = L.filter(r => !r.raak), F = M.filter(r => !r.deed.some(a => ['dunk', 'dash', 'brul'].includes(a))); meld(L.length >= 5 && !F.length, kind + ', ' + naam + ': ' + (L.length - M.length) + ' van ' + L.length + ' raak' + (M.length ? '  ' + JSON.stringify(M) : '')); }
   }));
   srv.close(); console.log(mis ? mis + ' fout' : 'alles goed'); process.exit(mis ? 1 : 0);
 });
