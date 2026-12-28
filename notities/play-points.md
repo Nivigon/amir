@@ -13,7 +13,7 @@ staan je outfit, tint en titel klaar; sluiten brengt je terug. Zolang de shop op
 - **Een klik past, en koopt nooit.** Wat je past staat in `pp.pas` (een outfit per wapen, een tint, een titel) en gaat niet naar de
   anderen. `ppKeus` geeft het gekozen ding van de tab met prijs, bezit en `zet`; `ppDoeHtml` maakt daar de knop onder Amir van:
   Wear, Buy en dan Confirm (`pp.zeker`, een dubbelklik telt niet), of bij te weinig punten een balk met wat je mist.
-- **Tabs** (`PP_TABS`): Outfits, Skin, Titles (ook de verdiende) en Fun. Een nieuwe tab: een regel daar, een tak in `ppKeus` en in `ppVakHtml`.
+- **Tabs** (`PP_TABS`): Outfits, Skin, Titles (ook de verdiende), Fun en Guides (het Kill Book, pas als het script `gidsen: 1` meestuurt, `ppTabs`). Een nieuwe tab: een regel daar, een tak in `ppKeus` en in `ppVakHtml`.
 - **Spear, Sticks en Torch** kiest welke outfits je bekijkt (`pp.wapen`), niet je wapen in de lobby. Kies je iets voor het andere wapen, dan
   wordt het alleen bewaard (`ppOutfitZet`).
 - **Tekenen** gaat uit de lus van de lobby (`mpBroekStart` roept `ppTeken`): Amir elk beeld, van de stilstaande kaarten een per beeld.
@@ -153,7 +153,7 @@ Een item dat het spel wel verkoopt maar het script niet kent (geen prijs in `PP_
 geimplementeerd) weigert het script zonder foutcode (`{ ok: false }`). Dan zegt de shop **This item is not for sale yet, ask Tom**
 en blijven de knoppen aan (`ppKoop`, 14-12-2026: eerder zei hij "No connection" en werden alle koopknoppen grijs, zodat het
 leek of de klik niets deed). Een nieuw item in de shop is dus een regel in `PP_PRIJS` hieronder plus een nieuwe versie implementeren
-(stap 5), of, kost het 1 punt, een verborgen titel via `PP.merk` (zoals de Rosa Jihad Bomber). Een klik terwijl het saldo nog laadt wacht daarop (vroeger telde hij stil niet); een tweede klik
+(stap 6), of, kost het 1 punt, een verborgen titel via `PP.merk` (zoals de Rosa Jihad Bomber). Een klik terwijl het saldo nog laadt wacht daarop (vroeger telde hij stil niet); een tweede klik
 terwijl een koop loopt telt niet (`pp.koopt`).
 
 1. Bovenaan in de bestaande `doPost(e)`, boven de regel van de notities:
@@ -312,7 +312,21 @@ function ppSlang(h){
 }
 ```
 
-5. Opslaan, en dan **Implementeren, Implementaties beheren**, potloodje bij de bestaande implementatie, **Versie: Nieuwe
+5. **De guides van het Kill Book** (28-12-2026, `notities/kill-book.md`), twee kleine wijzigingen. In `PP_PRIJS` een regel erbij, voor de sluitende `};`
+   (en een komma achter `bommer: 1`):
+
+```js
+  gids_sand: 5, gids_nightfang: 5, gids_moonwind: 5, gids_stoneglow: 5, gids_scorpion: 5, gids_hyena: 5,
+  gids_bandit: 5, gids_whip: 5, gids_chaser: 5, gids_shield: 5, gids_crossbow: 5, gids_cage: 5, gids_jasusi: 5
+```
+
+   en `ppUit` wordt (de `gidsen: 1` zet de tab Guides in het spel aan):
+
+```js
+function ppUit(o, extra){ return Object.assign({ ok: true, gidsen: 1, punten: o.punten, bezit: o.bezit }, extra || {}); }
+```
+
+6. Opslaan, en dan **Implementeren, Implementaties beheren**, potloodje bij de bestaande implementatie, **Versie: Nieuwe
    versie**, Implementeren (zo blijft de URL in `TLOG.url` hetzelfde).
 
 Nagemeten met dit script in een nagebootste Sheet en het spel in Chromium: verdienen (ook een dubbele regel die niet telt),

@@ -5,12 +5,13 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
-<<<<<<< HEAD
+| 28-12-2026 | Het Kill Book is gebouwd. Keuzes van Claude, nog aan Tom voorgelegd: een drop van 1 op 40, een guide kost 5 punten, de Elite Guard staat bij de elites (dus zonder guide), samen telt de kill voor wie de laatste klap gaf, en de oude functies van K zitten op Shift+K | Tom vroeg het boek en de knoppen te bouwen; de getallen zijn niet doorgerekend | notities/kill-book.md |
 | 28-12-2026 | Kill Book: het boek en de knoppen mogen gebouwd worden, de killteller komt later. Guides van elites en bazen komen er pas na toestemming, en worden dan alleen een drop; per speler tellen we hoe vaak hij elke vijand doodde (zichtbaar) en hoe vaak elke vijand hem doodde (alleen gelogd, nog niet zichtbaar) | Tom wil dat je je aantallen per vijand in je boek ziet; waarom het andere getal nog verborgen blijft: ? | notities/kill-book.md |
 | 28-12-2026 | Er komt een Kill Book: een boek met alle vijanden, met een eigen knop; het plaatje is het zwarte boek met de schedel | Tom wil een soort pokedex die je vult door te doden en guides te verdienen, en een stoerdere naam dan Enemy Diary | notities/kill-book.md |
-=======
+| 28-12-2026 | Joyembe (missie 2 van de Mystery Mission) staat in een nieuw testlevel onder Elite tests, nog niet in Survival en Co-op | Tom: eerst los als elite proberen; de beloning en de levens rekent hij later door | notities/joyembe.md |
+| 28-12-2026 | Joyembe heeft nog geen ketting en geen sjaal | Tom: alleen als ze in elke animatie goed zitten; voor vier sets zijn er geen ankerpunten | notities/joyembe.md |
+| 28-12-2026 | L opent het questlog, de lichtlaag aan en uit is nu Shift+L (Shift+L is een keuze van Claude) | Tom wil L voor het questlog en een andere toets voor het licht | notities/joyembe.md |
 | 28-12-2026 | De schorpioen krijgt een doodanimatie (neerploffen, voorstel 2 van 3) met stof bij de plof en wat bloed uit de engine, en blijft daarna liggen zoals andere vijanden | Tom koos hem; vroeger gleed hij weg en vervaagde hij | notities/vijanden.md |
->>>>>>> origin/main
 | 28-12-2026 | N'ondo: Test 3: na een eigen worp (dolk of gouden zwaard) staat hij 1,6 s open voor een worp: niet ontwijken, dubbel, wankelen. De 1,6 s en het dubbel zijn een keuze van Claude | Tom struggelde met hoe hij hem moet bevechten en wil dat hij na een eigen geworpen voorwerp kwetsbaar is voor een worp | notities/nando.md |
 | 28-12-2026 | N'ondo neemt in Survival 7 gewone spawns in (`MPC.nando.telt`, was 5); Reinier blijft 5. Het getal 7 is een keuze van Claude | Tom kreeg hem heel moeilijk dood met zo'n drie soorten bandieten erbij | notities/nando.md |
 | 28-12-2026 | De raven zitten in de dode boom van groot Kofara, in het bandietenkamp en op de poort van The Raid, niet in Ishmul; de witte vogel is daar weg | Tom: zwarte raven waar ze beter passen dan de witte vogel; zo horen de raven bij de bandieten en de witte vogel bij het dorp | notities/raaf.md |

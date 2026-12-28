@@ -35,6 +35,7 @@
 //   node tools/mptest.js --tassen --spelers 2   de tassen in Co-op: kopen op volgorde, Undo, ieder zijn eigen tas, het
 //                                        Hunter's Pack op de grond (E, weg bij de anderen), uit de kar, Equip (TASSEN, TASDROP);
 //                                        het amulet (WARD): uit een kill op de grond, E via de host, een per ronde, de teller via tk, de rejoin-stand
+//   node tools/mptest.js --killbook --spelers 2   het Kill Book (KB): een kill staat bij wie de laatste klap gaf, het spel loopt door, K en L
 //   node tools/mptest.js --teamhud --stokken host  de portretjes van de teamgenoten linksboven: levens, dood en hun items
 //   node tools/mptest.js --reinier --spelers 2 --kaart ishmul --soorten reinier,slang   de speer in Reinier van een gast
 //   node tools/mptest.js --nando --spelers 2 --kaart ishmul --soorten nando,slang   N'ondo: beeld bij de gast, zwaard, worpen, ontwijken, kist, rol
@@ -2841,6 +2842,27 @@ async function kivuliProef(R){
   meld(ep.v === 'ants' && ep.had, 'later binnen in een episode: de kalebas en bones zijn al weg, de rest niet ' + JSON.stringify(ep));
   for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
 }
+// het Kill Book in Co-op (--killbook): de bladzijde gaat naar wie de laatste klap gaf (mkDoor), een val telt voor niemand, en het
+// boek zet het spel niet stil. Zie notities/kill-book.md
+async function killbookProef(R){
+  const [H, G] = R, boek = r => r.page.evaluate(() => Object.keys(kbO().g).sort().join());
+  for (const r of R){ meld(await tot(r.page, () => running && !laadWacht && menuBalkAan, null, 60000), r.wie + ': in het spel'); await r.page.evaluate(() => { godMode = true; kbO(true); }); }
+  const kill = door => H.page.evaluate(door => { banLaad(); const m = makeBandiet(world - 400, -1); m.base = terrainH(world - 400); bandieten.push(m); if (door != null) m.mkDoor = door; kbKill(m); bandieten.splice(bandieten.indexOf(m), 1); }, door);
+  await H.page.evaluate(() => { kbO().g = {}; }); await G.page.evaluate(() => { kbO().g = {}; });
+  await kill(null); await wacht(600);
+  meld(await boek(H) === '' && await boek(G) === '', 'een val: van niemand');
+  await kill(1); meld(await tot(G.page, () => kbO().g.bandit === 1, null, 5000) && await boek(H) === '', 'de kill van de gast staat alleen bij de gast');
+  await G.page.evaluate(() => { kbO().g = {}; }); await kill(0); await wacht(800);
+  meld(await boek(H) === 'bandit' && await boek(G) === '', 'de kill van de host staat alleen bij de host');
+  for (const r of R){
+    await r.page.keyboard.press('k'); await wacht(500);
+    const a = await r.page.evaluate(() => [kbOpen, paused, performance.now()]);
+    if (shots){ fs.mkdirSync(shots, { recursive: true }); await r.page.screenshot({ path: path.join(shots, 'killbook_' + r.wie + '.png') }); }
+    await r.page.keyboard.press('l'); await wacht(300); const b = await r.page.evaluate(() => [kbOpen, misLogAan]); await r.page.keyboard.press('l');
+    meld(a[0] && !a[1] && !b[0] && b[1] && await r.page.evaluate(() => !misLogAan), r.wie + ': het boek zet samen niets stil, en L gaat naar het questlog ' + JSON.stringify([a, b]));
+  }
+  for (const r of R){ const f = [...r.fouten].filter(t => !/ERR_TUNNEL/.test(t)); meld(!f.length, r.wie + ': geen fouten ' + f.join(' | ')); }   // ERR_TUNNEL: het Apps Script achter een dichte proxy
+}
 async function tassenProef(R){
   const [H, G] = R;
   for (const r of R) meld(await tot(r.page, () => pvp.coop.inWinkel, null, 20000), r.wie + ': in de winkel');
@@ -4896,6 +4918,7 @@ async function elk(H, G){
   if (args.includes('--shove')){ await shoveProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--sperenzien')){ await sperenZienProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--kivuli')){ await kivuliProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
+  if (args.includes('--killbook')){ await killbookProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--tassen')){ await tassenProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--dsreset')){ await dsResetProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--terug')){ await terugProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }

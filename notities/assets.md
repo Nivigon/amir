@@ -19,6 +19,7 @@ Welk script draai je na welke wijziging:
 - **`design/grot/rots_vulling.png`** → `tools/rots_vulling.py`
 - **Speerteken** → `tools/speerteken.py`
 - **Slangen** (zand, roet, knock) → `tools/slang_kleur.py`
+- **Een portret in het Kill Book** (een vijand erbij, of een nieuw beeld) → `python3 tools/killbook_portret.py`, daarna `gen-offline-manifest.py`. Geen kleine versie nodig.
 - **Elite-garde** → `tools/bandiet_elite_kleur.js`, daarna `gen-klein.py` en `gen-offline-manifest.py`
 - **Kooi-plaat van de kooiman** → `tools/kooi_kleur.py`, daarna `gen-klein.py` en `gen-offline-manifest.py`
 - **Schildbandiet** → `tools/schildman_kleur.py`, daarna `gen-klein.py` en `gen-offline-manifest.py`. Het bandietpalet is zijn standaard: elke nieuwe export (lijf, schild, executie) zet je in de speelmap en haal je meteen door dit script, ook als er niemand om de kleuren vraagt. Het zet frames in de oude kleuren eerst in `enemies/schildbandiet/bron/` (de oude kleuren blijven bewaard), kleurt ze om en meldt FOUT als er nog een in de oude kleuren staat
@@ -36,6 +37,7 @@ Welk script draai je na welke wijziging:
 - **Nyundo** (`enemies/brutus/frames/`, ook na `tools/brutus_donker.py`) → `tools/brutus_spleet.py` (de spleet tussen steel en bal van de knots) en `tools/brutus_rand.py` (de stippelrand om de donkere set), daarna `gen-klein.py` en `gen-offline-manifest.py`
 - **Het bloed onder Nyundo als hij in zijn knots valt** (`design/bloed/nyundo_stroom.png`, uit het lijk van de schildman) → `tools/nyundo_bloed.py`, daarna `gen-offline-manifest.py`
 - **De koereiger** (`design/koereiger/*.webp`, `blad.png`, `koereiger.json`, uit de Grok-clips in `bron/`) → `tools/koereiger_knip.py` (pip: opencv-python-headless, pillow), daarna `gen-klein.py` (de vijf vellen staan er bij naam in, als webp) en `gen-offline-manifest.py`
+- **Joyembe en zijn wachten** (`enemies/bandiet_joyembe/`, `enemies/schildbandiet/wacht1/`, `wacht2/` en `leer/`) → na een wijziging aan `enemies/bandiet/` `tools/joyembe_maak.py`, na een wijziging aan de lagen of de executie van de schildbandiet `tools/joyembe_wachten.py` en `tools/joyembe_schild.py` (pip: opencv-python-headless, scipy, pillow), daarna de kleine set van alleen die mappen (`verwerk` uit `gen-klein.py`) en `gen-offline-manifest.py` (`notities/joyembe.md`)
 - **De raaf** (`design/raaf/*.webp`, `raaf.json`, uit de Grok-clips in `bron/`) → `tools/raaf_knip.py` (pip: opencv-python-headless, pillow), daarna `gen-klein.py` en `gen-offline-manifest.py`
 - **Kelderluik** (`design/stad/kelder/wig.png` en `luik.png`, uit de Grok-platen in `bron/` en de textuur van `gevel.png`) → `tools/kelder_knip.py`, daarna `gen-offline-manifest.py`; een ander canvas vraagt nieuwe maten in `KELDER`
 - **Kelder van voren en aanbouw** (`design/stad/kelder_voor/dicht.png`, `design/stad/aanbouw/aanbouw_b.png`, uit de Grok-platen in hun `bron/`) → `tools/kelder_voor_knip.py`, daarna `gen-offline-manifest.py`; het script print de maten voor `KVOOR`. Een `proef/`-map gaat niet mee offline

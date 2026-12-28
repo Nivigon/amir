@@ -1,6 +1,8 @@
 # Kill Book: het boek met alle vijanden, en de knoppen in de menubalk
 
-Stand 28-12-2026. **Mag gebouwd worden (Tom), behalve de killteller en de guides van elites en bazen.** "Voorstel" komt van Claude: zo bouwen, en aan Tom melden.
+Stand 28-12-2026: **gebouwd** (stap 1, 2 en 3), kop `// ---- het Kill Book` in `index.html`, alles onder `KB` en `kb*`. Nog niet gebouwd: de guides van elites en bazen, en
+de killteller (zie onderaan). De tab Guides in de shop wacht op het Apps Script (`notities/play-points.md`, stap 5).
+Proef: `node tools/killbook_test.js [--deel spel|menu]`, samen `node tools/mptest.js --killbook --spelers 2`, alles `node tools/test.js killbook`.
 
 ## Besloten door Tom
 - Een boek met alle vijanden en hun beschrijving, zoals een pokedex. De naam is **Kill Book**, met een eigen knop (geen tab in het questlog).
@@ -14,32 +16,35 @@ Stand 28-12-2026. **Mag gebouwd worden (Tom), behalve de killteller en de guides
 - Het questlog krijgt ook zijn knop: het open boekje (`design/missie/questlog.webp`), toets **L**, naast de tas.
 - De toetsen moeten goed te zien zijn, misschien bij mouse-over.
 
-## Stap 1: de knoppen
-- Twee regels erbij in `MENUBALK` (`notities/tassen.md`). Van links naar rechts: Kill Book, questlog, tas. Voorbeeld: `design/killbook/voorbeelden/`.
-- **K** (voorstel) opent en sluit het Kill Book, **L** het questlog, Esc sluit ze ook. Ze openen niet terwijl je typt, en er staat er hooguit een open (ook de tas).
-- K is nu nog bezet in de sandbox (`bavSchudNu`) en Test 94 (`bnKleurWissel`), en L zet voor de ontwerper de lichtlaag aan en uit (`LICHT`). Geef die een andere toets, bijvoorbeeld met Shift.
-- **De toets zichtbaar** (voorstel, voor alle knoppen in de menubalk): de letter in de hoek op een donker plaatje (anders valt de L weg over de lichte bladzijde),
-  en bij mouse-over een kaartje boven de knop met naam, toets en een korte zin: "Kill Book", K, "Every enemy you have killed"; "Quest log", L, "Your current mission". Geen dubbele tooltip van de browser (`title`), wel een `aria-label`.
-- Het questlog is nu nog leeg: "No mission yet." De missies zelf komen later, met `notities/mystery-mission/overdracht.md` op branch `claude/mystery-mission-assets`.
-- Een brede knop Kill Book in het hoofdmenu bij de Play Points Shop, met Nederlandse tekst in `TAAL_NL`.
+## De knoppen
+- Van links naar rechts: Kill Book (**K**), questlog (**L**), tas (**I**). De volgorde staat in `MB_RIJ`, los van waar de regel in `MENUBALK` gemaakt is. Hoe een regel werkt: `notities/tassen.md`.
+- **Hooguit een open.** `kbWissel`, `misLogWissel` en de tas sluiten elkaar; met K, L en I ga je van het ene naar het andere scherm, Esc sluit. Dood, gewonnen, de winkel of
+  het paneel van een straat sluit het boek en het questlog vanzelf (`kbWacht`).
+- Alleen speelt het spel niet door terwijl het boek open is, samen wel (`kbPauze`): daar denkt de host voor iedereen.
+- Het questlog staat in elk level en is zonder missie leeg ("You have no missions."); de missie zelf is `MIS`, `notities/joyembe.md`.
+- De oude functies van K zitten nu op **Shift+K**: `bavSchudNu` in de sandbox en `bnKleurWissel` in Test 94.
+- In het hoofdmenu staat de knop `#btnkillbook` bij de Play Points Shop.
 
-## Stap 2: het boek
-- Alle vijanden, elites en bazen uit `notities/vijanden.md` die een speler kan tegenkomen. Niet wat alleen in het Test Lab staat.
-- Nog niet gedood: zwart silhouet met ???. Gedood: beeld en naam. Met guide: beschrijving, zwakke plek en een stukje lore (`notities/lore.md`).
-- Een elite of baas die je doodt komt er alleen met beeld en naam in, zonder beschrijving en zonder te melden dat er een guide voor bestaat (voorstel).
-- Na de eerste kill van een soort een kleine melding: "New entry: ...", en de knop licht op (`nieuw`). Na een guide hetzelfde.
-- In Co-op komt een vijand in het boek van wie de laatste klap gaf (voorstel). Gasten: zie `tlogKillGast`.
-- De Engelse teksten eerst als lijst aan Tom laten zien, daarna pas mergen.
-- Bewaren per testernaam op het apparaat. Alleen "gedood: ja of nee" en "guide: ja of nee", geen aantallen.
-- Tijdelijk uiterlijk: een opengeslagen boek uit wat er al is (de kleuren van het boekje, papier, zwart leer, Bree Serif uit `design/fonts/`), links de lijst, rechts de vijand.
-  Geen nieuwe Grok-plaat. Bouw het zo dat er later een geschilderd boek achter kan zonder de inhoud te veranderen.
+## Het boek
+- **Wie erin staat**: `KB.soorten`, 16 stuks: 6 beesten, 7 bandieten, 3 elites (Elite Guard, Reinier, N'ondo). Niet wat alleen in het Test Lab staat: de panter, de baviaan, Nyundo, Murghtaan,
+  Reina, de caracal en Joyembe. Een vijand erbij: een regel in `KB.soorten`, een tak in `kbSoort`, een regel in `tools/killbook_portret.py` (maakt `design/killbook/portret/<id>.webp`)
+  en daarna `gen-offline-manifest.py`.
+- **Drie standen** (`kbStand`): silhouet met ???, gedood (beeld en naam), guide (beschrijving, zwakke plek, lore). Een guide van een vijand die je nog niet doodde laat de bladzijde al zien, met "Not killed yet."
+- Een elite heeft `elite: true` en nooit tekst, zak of prijs. De bladzijde zegt ook niet dat er een guide zou kunnen zijn.
+- **De kill** komt uit `vijandDood` (`kbKill`), een keer per vijand (`kbGeteld`). Samen telt hij voor wie de laatste klap gaf (`mkDoor`, net als de multikill); een gast hoort het met `{t: 'kb', s: id}`.
+  Een val of een kei telt samen voor niemand. De sandbox en de Test van de Maker tellen niet mee.
+- **Bewaard** per testernaam op het apparaat (`amir.killbook.<naam>`, `kbO`): `g` gedood, `b` guide gevonden, `z` de knikkerzakken, `n` nieuw en nog niet bekeken, `k` guides waarvan je het al weet, `l` de knop licht op.
+- **Een geschilderd boek**: het uiterlijk is alleen `.kbboek`, de inhoud staat in `.kblinks` en `.kbrechts` op de plek van `KB.vlak`. Zet het beeld in `KB.beeld`, de maat in `KB.maat` en de twee vlakken in `KB.vlak`; de rest verandert niet.
+- De lijst links past net zonder scrollen (zes op een rij). Komt er een rij bij, kijk dan of dat nog zo is: de test meldt het ("elke bladzijde past").
 
-## Stap 3: guides
-- The Snake Pit uitgespeeld: alle beesten in een keer, ook de zandslang, de hyena en de schorpioen. Wie de les al gehaald heeft krijgt ze ook.
-- The Back Streets: na elke straat de guide van de nieuwe bandiet, op het paneel met de beloningen (`wijkKado`, `wijkToon`). Straat 7 heeft geen nieuwe bandiet: Jasusi (voorstel).
-  Wie een straat al gehaald heeft krijgt zijn guide ook.
-- Drops, alleen van gewone vijanden: een knikkerzak per vijand (regel 16) die blijft bestaan tussen potjes, en alleen als je de guide nog niet hebt. Voorstel: 1 op 40, niet doorgerekend.
-- Kopen in de Play Points Shop: een tab Guides (`PP_TABS`), 5 punten (voorstel), zonder elites en bazen. Dit vraagt een aanpassing van het Apps Script: geef Tom de tekst en de stappen, en zet de tab pas aan als het script klaar is.
+## De guides
+`kbGids(id)` leidt af of je hem hebt; alleen wat je vond of kocht wordt bewaard. Daardoor krijgt wie iets al eerder haalde zijn guides vanzelf.
+- **Beesten**: The Snake Pit uitgespeeld (`slangHeeft`), alle zes in een keer.
+- **Bandieten**: het veld `gids` is de straat van The Back Streets (0 tot 6; straat 7 is Jasusi), op het paneel met de beloningen (`wijkToon`).
+- **Drop**: een knikkerzak per vijand van `KB.zak` (40, voorstel van Claude, niet doorgerekend), die blijft bestaan tussen potjes. Alleen als je de guide nog niet hebt.
+- **Kopen**: tab Guides in de Play Points Shop, `gids_<id>`, 5 punten (`KB.prijs` en `PP.prijs`, voorstel). De tab staat er pas als het Apps Script `gidsen: 1` meestuurt (`ppTabs`).
+- De designer heeft alle guides (regel `ppHeeft`), zonder dat er iets oplicht.
+- De voortgang van The Snake Pit en The Back Streets is per apparaat, het boek per testernaam.
 
 ## Later, NIET bouwen
 

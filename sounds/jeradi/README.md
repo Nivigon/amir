@@ -28,6 +28,7 @@ en de fluisteropname in zeven stukken geknipt met `tools/jeradi_stem.py`.
 | geengoud.mp3 | Not enough. I can wait. | [calm, slow, endlessly patient] Not enough. I can wait. | te weinig goud |
 | genoeg.mp3 | Enough for one day. | [calm, slow, polite but final] Enough for one day. | al gekocht, of op |
 | afscheid.mp3 | Go. We will see you. | [soft, slow, certain] Go. We will see you. | winkel dicht |
+| missie_joyembe.mp3 | zie `design/missie/missie_joyembe.json` | twee opnames van 28-12-2026, aan elkaar gezet | het questvenster van Joyembe (nog niet ingebouwd) |
 | kuch.mp3 | (geen tekst) | [small dry cough of an old man, mouth closed] Kh-hm. | los geluidje, heel soms |
 | mmhm.mp3 | (geen tekst) | [short quiet hum of agreement, absent-minded] Mm-hm. | los geluidje, heel soms |
 

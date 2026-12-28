@@ -163,6 +163,17 @@ meet de versies om en om, want een enkele ronde is vooral ruis.
 sandbox. De kooi breekt pas bij de derde, de stokken tellen niet, en zijn open moment duurt zo'n 1,42 s (`KOOI_DEUK`).
 Daarna de drukte (`KOOI_DRUKTE`): met drie bandieten om Amir wacht hij op afstand, met een over komt hij en slaat hij.
 
+## Het Kill Book: tools/killbook_test.js
+
+`node tools/killbook_test.js [--deel spel|menu] [map]` (een minuut): de knoppen K, L en I met hun kaartjes, hooguit een scherm open, silhouet, kill en guide, de knikkerzak, elites
+zonder tekst, elke vijand op zijn bladzijde, The Snake Pit en een straat, het hoofdmenu en de tab Guides met een nagebootst Apps Script. Hij maakt ook de schermbeelden op 1920x1080.
+Samen: `node tools/mptest.js --killbook --spelers 2`. Alles bij elkaar: `node tools/test.js killbook`.
+
+## Joyembe en de Mystery Mission: tools/joyembe_test.js
+
+`node tools/joyembe_test.js [map] [--deel missie|gevecht|wacht|mislukt|sandbox]`: de hele missie in Joyembe: Test 1 van envelop tot zak, zijn dolken en
+zijn zwaard, de zes klappen op het leren schild, Mission failed en de sandboxknoppen. De delen kunnen naast elkaar.
+
 ## De raven: tools/raaf_test.js
 
 `node tools/raaf_test.js regels`: blijven ze zitten als je eronderdoor rent, schrikt de hele groep na elkaar, vliegt er een naar de camera, klinkt het

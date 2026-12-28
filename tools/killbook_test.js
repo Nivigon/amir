@@ -24,14 +24,16 @@ let fout = 0; const ok = (o, t, i) => { console.log((o ? 'OK   ' : 'FOUT ') + t 
     return p;
   };
   const start = async p => { await p.evaluate(() => { wijkS = wijkNieuw(0); wijkBegin(0, true); }); await p.waitForFunction(() => running && !laadWacht && menuBalkAan, null, { timeout: 120000 }); await p.waitForTimeout(500); await p.evaluate(() => { godMode = true; }); };
-  const zien = p => p.evaluate(() => ({ boek: kbOpen, tas: invUIAan, p: paused }));
+  const zien = p => p.evaluate(() => ({ boek: kbOpen, log: misLogAan, tas: invUIAan, p: paused }));
 
   const spel = async () => {
     const p = await nieuw(); await start(p); const T = t => p.keyboard.press(t);
-    ok(await p.evaluate(() => [...document.querySelectorAll('.mbvak')].map(b => b.querySelector('kbd').textContent).filter(t => t !== 'L').join() === 'K,I'), 'de knoppen: Kill Book, dan de tas');
+    ok(await p.evaluate(() => [...document.querySelectorAll('.mbvak')].map(b => b.querySelector('kbd').textContent).join() === 'K,L,I' && [...document.querySelectorAll('.mbvak')].every(b => b.offsetWidth > 0)), 'de knoppen: Kill Book, questlog, tas');
     await p.hover('.mbvak:first-child'); await p.waitForTimeout(400); await p.screenshot({ path: D + 'stap1_knoppen.png' });
     ok(await p.evaluate(() => { const k = document.getElementById('mbkaart'), r = k.getBoundingClientRect(); return k.classList.contains('on') && [...k.children].map(e => e.textContent).join('|') === 'Kill Book|K|Every enemy you have killed' && r.right <= innerWidth && !document.querySelector('.mbvak[title]') && !!document.querySelector('.mbvak').getAttribute('aria-label'); }), 'het kaartje, zonder title');
-    await p.hover('.mbvak:last-child'); await p.waitForTimeout(200); await p.screenshot({ path: D + 'stap1_tas.png', clip: { x: 1500, y: 860, width: 420, height: 220 } }); 
+    await p.hover('.mbvak:last-child'); await p.waitForTimeout(200); await p.screenshot({ path: D + 'stap1_tas.png', clip: { x: 1500, y: 860, width: 420, height: 220 } });
+    await p.hover('.mbvak:nth-child(2)'); await p.waitForTimeout(200); await p.screenshot({ path: D + 'stap1_questlog.png', clip: { x: 1500, y: 860, width: 420, height: 220 } });
+    ok(await p.evaluate(() => [...document.getElementById('mbkaart').children].map(e => e.textContent).join('|') === 'Questlog|L|Your current mission'), 'het kaartje van het questlog');
     await p.mouse.move(900, 300); await T('k'); let z = await zien(p); ok(z.boek && !z.tas && z.p, 'K opent, het spel staat stil', z);
     await p.waitForTimeout(400); await p.screenshot({ path: D + 'stap2_leeg.png' });
     ok(await p.evaluate(() => document.querySelectorAll('.kbvak.dicht').length === KB.soorten.length), 'alles nog een silhouet');
@@ -41,6 +43,11 @@ let fout = 0; const ok = (o, t, i) => { console.log((o ? 'OK   ' : 'FOUT ') + t 
     await T('i'); z = await zien(p); ok(!z.boek && z.tas && z.p, 'van het boek naar de tas', z); await T('i');
     await p.click('.mbvak:first-child'); await p.click('.mbvak:last-child'); z = await zien(p); ok(!z.boek && z.tas, 'klikken: hooguit een open', z); await T('i');
     z = await zien(p); ok(!z.boek && !z.tas && !z.p, 'alles dicht, het spel loopt', z);
+    // het questlog: leeg, en hooguit een van de drie open
+    await T('l'); await p.waitForTimeout(900); z = await zien(p); ok(z.log && !z.p && await p.evaluate(() => /no missions/.test(document.querySelector('#mislog .x').textContent) && LICHT.aan), 'L: het lege questlog', z); await p.screenshot({ path: D + 'stap1_log.png' });
+    await T('k'); z = await zien(p); ok(z.boek && !z.log, 'van het questlog naar het boek', z); await T('l'); z = await zien(p); ok(!z.boek && z.log && !z.p, 'van het boek naar het questlog', z);
+    await T('i'); z = await zien(p); ok(z.tas && !z.log, 'van het questlog naar de tas', z); await T('l'); z = await zien(p); ok(!z.tas && z.log && !z.p, 'van de tas naar het questlog', z);
+    await T('Escape'); z = await zien(p); ok(!z.log && !z.p, 'Esc sluit het questlog', z);
     // een echte kill: de bladzijde, de melding en de knop
     await p.evaluate(() => { banLaad(); const m = makeBandiet(world - 300, -1); m.base = terrainH(world - 300); bandieten.push(m); vijandDood(false, m); vijandDood(false, m); }); await p.mouse.move(900, 300);
     await p.waitForTimeout(700); await p.screenshot({ path: D + 'stap2_melding.png' });
@@ -56,7 +63,7 @@ let fout = 0; const ok = (o, t, i) => { console.log((o ? 'OK   ' : 'FOUT ') + t 
     // de soorten uit het spel
     ok(await p.evaluate(() => { const t = (l, o, w) => { l.push(o); const r = kbSoort(o); l.pop(); return r === w; };
       return t(snakes, { kind: 'groen' }, 'sand') && t(snakes, { kind: 'zwart' }, 'nightfang') && t(snakes, { kind: 'knock' }, 'moonwind') && t(fosforSlangen, {}, 'stoneglow') && t(scorps, {}, 'scorpion') && t(hyenas, {}, 'hyena')
-        && t(bandieten, { elite: true }, 'guard') && t(bandieten, { chaser: true }, 'chaser') && t(schildmannen, {}, 'shield') && t(kruisbogen, {}, 'crossbow') && t(zweepmannen, {}, 'whip') && t(kooimannen, {}, 'cage') && t(jasusis, {}, 'jasusi')
+        && t(bandieten, { elite: true }, 'guard') && t(bandieten, { chaser: true }, 'chaser') && t(bandieten, { joy: true }, null) && t(schildmannen, {}, 'shield') && t(kruisbogen, {}, 'crossbow') && t(zweepmannen, {}, 'whip') && t(kooimannen, {}, 'cage') && t(jasusis, {}, 'jasusi')
         && t(reinieren, { nando: true }, 'nondo') && t(reinieren, {}, 'reinier') && kbSoort({}) === null; }), 'elke vijand op zijn bladzijde');
     // The Snake Pit en een straat
     await p.evaluate(() => { slangZet('les1'); }); ok(await p.evaluate(() => !kbGids('hyena')), 'na een ronde van The Snake Pit nog niets');
