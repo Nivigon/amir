@@ -59,7 +59,7 @@ let fout = 0; const ok = (o, t, i) => { console.log((o ? 'OK   ' : 'FOUT ') + t 
     const zak = await p.evaluate(() => { let n = 0; delete kbO().z.whip; while (!kbO().b.whip && n < 100){ kbGedood('whip'); n++; } return n; }); ok(zak >= 1 && zak <= 40, 'de guide valt binnen een zak van 40', zak);
     // elites: beeld en naam, geen tekst, geen zak
     const el = await p.evaluate(() => { for (const id of ['guard', 'reinier', 'nondo']) for (let i = 0; i < 90; i++) kbGedood(id); kbOpenen(); return ['guard', 'reinier', 'nondo'].map(id => { kbKies(id); return [kbGids(id), !!kbO().z[id], document.querySelectorAll('.kbrechts p:not(.kbkeer)').length, document.querySelector('.kbrechts h2').textContent]; }); });
-    ok(el.every(e => !e[0] && !e[1] && e[2] === 0) && el[2][3] === "N'ondo", 'elites: alleen beeld en naam', el); await p.waitForTimeout(300); await p.screenshot({ path: D + 'stap2_elite.png' }); await T('k');
+    ok(el.every(e => !e[0] && !e[1] && e[2] === 0) && el[2][3] === "N'dondo", 'elites: alleen beeld en naam', el); await p.waitForTimeout(300); await p.screenshot({ path: D + 'stap2_elite.png' }); await T('k');
     // de soorten uit het spel
     ok(await p.evaluate(() => { const t = (l, o, w) => { l.push(o); const r = kbSoort(o); l.pop(); return r === w; };
       return t(snakes, { kind: 'groen' }, 'sand') && t(snakes, { kind: 'zwart' }, 'nightfang') && t(snakes, { kind: 'knock' }, 'moonwind') && t(fosforSlangen, {}, 'stoneglow') && t(scorps, {}, 'scorpion') && t(hyenas, {}, 'hyena')
@@ -115,7 +115,7 @@ let fout = 0; const ok = (o, t, i) => { console.log((o ? 'OK   ' : 'FOUT ') + t 
     ok(await p.evaluate(() => kbOpen && !paused && kbGids('jasusi') && kbGids('bandit') && kbGids('sand') && !kbGids('whip') && !kbO().g.cage), 'uit het hoofdmenu; oude voortgang telt, een andere naam niet');
     await p.keyboard.press('Escape'); ok(await p.evaluate(() => !kbOpen && document.getElementById('menuMain').classList.contains('on')), 'Esc: terug in het hoofdmenu');
     await p.click('#btnppmenu'); await p.waitForSelector('[data-tab=gids]'); await p.click('[data-tab=gids]'); await p.waitForTimeout(800); await p.screenshot({ path: D + 'stap3_shop.png' });
-    ok(await p.evaluate(() => document.querySelectorAll('.ppkaart').length === 13 && !/Reinier|N'ondo|Elite/.test(document.querySelector('.ppvak').textContent)), 'de tab Guides: 13, zonder elites');
+    ok(await p.evaluate(() => document.querySelectorAll('.ppkaart').length === 13 && !/Rainibe|N'dondo|Elite/.test(document.querySelector('.ppvak').textContent)), 'de tab Guides: 13, zonder elites');
     await p.click('[data-kies=whip]'); await p.click('.ppdoe .ja'); await p.waitForTimeout(500); await p.click('[data-doe=koop]'); await p.waitForTimeout(900);
     ok(p.koop.join() === 'gids_whip' && await p.evaluate(() => kbGids('whip') && pp.punten === 57), 'kopen: de guide van de Whip Man', p.koop); await p.screenshot({ path: D + 'stap3_gekocht.png' });
     const q = await nieuw({}, false); await q.evaluate(() => ppMenuOpen()); await q.waitForTimeout(2500); ok(await q.evaluate(() => pp.punten === 62 && !document.querySelector('[data-tab=gids]')), 'zonder het nieuwe script: geen tab');

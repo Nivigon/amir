@@ -80,7 +80,7 @@ Survival, `misAan()` is een van beide.
   laten vallen. Staat Jeradi in de lobby op Off, dan is er geen missie.
 - **De ronde**: openen meldt het de host (`misNeem`). Die houdt de lijst `C.mis` bij en trekt een ronde voor de volgende winkel (`misPlan`), een Joyembe per ronde. Open je hem pas
   in de laatste ronde voor een winkel, dan wordt het een van de rondes na die winkel. Is de koper even weg, dan wacht zijn missie (`misRonde`).
-- **In die ronde** (`mpcRonde`): hij telt als 5 gewone spawns (`MPC.joyembe.telt`), met zijn wachten erbij, en er komt geen Reinier of N'ondo. Hun knikkerzak blijft zoals hij was; wie
+- **In die ronde** (`mpcRonde`): hij telt als 5 gewone spawns (`MPC.joyembe.telt`), met zijn wachten erbij, en er komt geen Reinier of N'dondo. Hun knikkerzak blijft zoals hij was; wie
   die ronde zeker zou komen schuift door via `C.eliteWacht`. Op Ishmul komt er dan ook geen karavaan. Op The Heist komt hij zodra het konvooi alarm slaat.
   Hij komt aanlopen van de rand die het verst van alle spelers ligt. Staat er bij elke rand iemand (binnen `MIS.coop.ver` Amir) of is de map lang (`K.nabij`), dan uit de verste benedendeur. De ronde eindigt pas als hij dood is.
 - **Levens** (`misHp`): 6 in ronde 6, een erbij per drie rondes, hooguit 9. In het testlevel en de sandbox 6 (`JOY.hp`).

@@ -215,4 +215,4 @@ voor een enkele modus bij. De testlevels zijn de reeks Mwenge, de levels met het
 **23. Een aanval heeft vijf stukken.** Op verzoek van de opdrachtgever (28-12-2026): elke nieuwe vijand krijgt van het begin af aan een langere
 aanloop, en de rest van de tijd goed verdeeld over versnelling, haal, klap en herstel, met een echte beweging naar voren in de haal. Neem dus nooit
 het tempo van de Grok-clip over. De tabel met richtgetallen staat in `notities/art-stijl.md` ("Een aanval bouw je in vijf stukken"), het voorbeeld
-is `NAN_TEMPO` (N'ondo). Meet het na voor je het laat zien: tijd tot het eerste raakbeeld, en hoeveel Amir hij naar voren komt.
+is `NAN_TEMPO` (N'dondo). Meet het na voor je het laat zien: tijd tot het eerste raakbeeld, en hoeveel Amir hij naar voren komt.

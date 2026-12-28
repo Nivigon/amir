@@ -39,7 +39,7 @@
 //   node tools/mptest.js --killbook --spelers 2   het Kill Book (KB): een kill staat bij wie de laatste klap gaf, het spel loopt door, K en L
 //   node tools/mptest.js --teamhud --stokken host  de portretjes van de teamgenoten linksboven: levens, dood en hun items
 //   node tools/mptest.js --reinier --spelers 2 --kaart ishmul --soorten reinier,slang   de speer in Reinier van een gast
-//   node tools/mptest.js --nando --spelers 2 --kaart ishmul --soorten nando,slang   N'ondo: beeld bij de gast, zwaard, worpen, ontwijken, kist, rol
+//   node tools/mptest.js --nando --spelers 2 --kaart ishmul --soorten nando,slang   N'dondo: beeld bij de gast, zwaard, worpen, ontwijken, kist, rol
 //   node tools/mptest.js --ontwapen --spelers 2 --stokken gast --kaart ishmul --soorten reinier,slang   ontwapenen en aggro
 //   node tools/mptest.js --baaskist --spelers 2 --stokken gast   de baaskist van Reinier (BUIT): op slot tot de vijanden dood
 //                                        zijn, de host (speer) opent, de bijl blijft liggen, dicht bij een nieuwe ronde, de winkel
@@ -992,7 +992,7 @@ async function reiProef(R){
   meld(await tot(G.page, n => losseSperen.length > n && !reiMijn.size, los0, 3000), 'zijn speer valt bij de gast op de grond');
   for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
 }
-// --nando: N'ondo in Co-op (notities/nando.md). Hij komt binnen rennend, de gast ziet hem vloeiend (ndoGastBeeld), ieder wordt door
+// --nando: N'dondo in Co-op (notities/nando.md). Hij komt binnen rennend, de gast ziet hem vloeiend (ndoGastBeeld), ieder wordt door
 // zijn eigen scherm geraakt (zwaard en worp), de worp vliegt bij allebei, hij draait om de speer van een gast en springt over zijn
 // golf, geen stilstaand beeld, en zijn kist geeft Golden Opportunity na een rol. --deel vecht, slaat, raak, ontwijk of kist. Met --stokken gast is de kist voor de host alleen.
 // node tools/mptest.js --nando --spelers 2 --kaart ishmul --soorten nando,slang [--shots map]

@@ -18,7 +18,7 @@ Alleen met twee of meer spelers (`lrolAan`); alleen pak je het gewoon.
    toetsen zijn al ergens aan gebonden). Het spel loopt door. Niets kiezen is Pass.
 3. Wie er al een heeft mag niet rollen, tenzij iedereen die het kan dragen er al een heeft (`lrolWie`). Een amulet: elk amulet telt,
    welke soort ook. De bijl: wie hem of Kovu heeft, en alleen de stokken rollen.
-   Brother's Blade (`{ speer: 1 }`, uit de kist van N'ondo, waar Duka Golden Opportunity van maakt): alleen wie met de speer speelt en het zwaard of die speer nog niet heeft; een tweede kan niet.
+   Brother's Blade (`{ speer: 1 }`, uit de kist van N'dondo, waar Duka Golden Opportunity van maakt): alleen wie met de speer speelt en het zwaard of die speer nog niet heeft; een tweede kan niet.
    Een tas: wie hem of een grotere tas heeft (`tasHoogste`) rolt nooit en kan hem ook niet oprapen, want aan een tweede heb je niets.
 4. Heeft iedereen gekozen of is de tijd om, dan gooit de host voor wie rolt 1 tot 100, altijd verschillend (gelijkspel bestaat dus
    niet). Een gewone worp, geen kans, dus geen knikkerzak. De hoogste wint; de uitslag blijft `LROL.uitslag` s staan.

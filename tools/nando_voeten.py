@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""N'ondo: zet zijn laagste voet op de grond in de beelden waarin hij staat (28-12-2026). In de Grok-clips schuift hij tijdens een
+"""N'dondo: zet zijn laagste voet op de grond in de beelden waarin hij staat (28-12-2026). In de Grok-clips schuift hij tijdens een
 slag een stukje naar achteren, en dan zweefden allebei zijn voeten tot 0,09 Amir boven de looplijn. Past alleen dy aan in
 enemies/nando/nando.json (per animatie, per beeld). Nog een keer draaien verandert niets.
 python3 tools/nando_voeten.py [--kijk]     --kijk: alleen melden"""

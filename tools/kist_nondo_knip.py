@@ -1,4 +1,4 @@
-# De kist van N'ondo: knipt de dichte en de open stand uit de Grok-beelden op wit (design/kist_nondo/bron/) los.
+# De kist van N'dondo: knipt de dichte en de open stand uit de Grok-beelden op wit (design/kist_nondo/bron/) los.
 # python3 tools/kist_nondo_knip.py
 # Wit dat aan de rand hangt of groot is (het gat in het hengsel, de kier bij de scharnieren) gaat weg; de rand krijgt de kleur
 # van de dichtstbijzijnde volle pixel. De open kist wordt geschaald op de breedte van de sjerp, zodat de bak even groot blijft
