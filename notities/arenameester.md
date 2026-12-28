@@ -119,7 +119,7 @@ Het level: `arenaMeester: {arena, les: 'slangen'}` (TUT_3, onder Rites of the Hu
 - **Het gesprek**: hetzelfde venster en hetzelfde keuzemenu als hierboven (AM_KEUZE, cursor op Not yet), maar van overal:
   zolang hij vraagt geldt `amBij` overal. De pagina's en de keuzes komen uit `amLesS.pag` en `amLesS.keuzes`
   (`amPaginas`, `amOpties`); het menu kan meer dan twee rijen hebben, dan wordt het venster hoger en kiezen de pijltjes
-  een rij omhoog of omlaag. Na `AM_LES.begin` s begint hij vanzelf: de eerste keer de intro en de Nightfang, met gewonnen
+  een rij omhoog of omlaag. Na `AM_LES.begin` s begint hij vanzelf: de eerste keer de intro en de eerste hyena (zie "De vier dieren"), met gewonnen
   rondes de keuzelijst (`amLesRondes`: Not yet en elke ronde tot de eerste die je nog niet won, met "(new)").
 - **Een ronde**: Fight! roept "Open the gate!" (als ondertitel als hij buiten beeld staat, `amOndertitel`), de banner noemt
   de slang, en de poorten uit `AM_LES.rondes[r].uit` takelen op; uit elke poort komt de slang (`amLesSpawn`, zoals
@@ -134,6 +134,35 @@ Het level: `arenaMeester: {arena, les: 'slangen'}` (TUT_3, onder Rites of the Hu
 - De teksten staan in `AM_LES.tekst` en per ronde in `AM_LES.rondes` (Engels, in zijn stijl). Hier verraadt hij wel wat er
   komt: het is een les (de regel "verraadt niets" geldt voor de uitdaging van Stad 19).
 - Testen: `node tools/slangles_test.js [uitmap]` (het menu, het verloop, de dood en de keuzes, met schermafdrukken).
+
+## De vier dieren voor de slangen (AM_LES.dieren, 28-12-2026)
+
+Op verzoek van Tom: voor de slangen eerst vier losse rondes, telkens een dier, zodat je ze los leert verslaan. `amDierGedaan`,
+`amDierRondes`, `amDierPoort`, `amDierSpawn`, `amDierVang`, `amDierStap`, `amDierKniel`, `amDierVast`, `amDierSpeer`. Alleen tekst, geen stem.
+
+| ronde | dier en poort | leert |
+| --- | --- | --- |
+| 1 Hyena: the stab | hyena uit het midden | steken zodra hij rent |
+| 2 Hyena: the roll | hyena uit de verste zijpoort (`'zij'`) | onder zijn bek door rollen en je omdraaien |
+| 3 Scorpion: the throw | schorpioen uit de verste poort (`'ver'`) | van ver werpen |
+| 4 Scorpion: make room | schorpioen uit de dichtstbijzijnde poort (`'dicht'`) | eerst ruimte maken, dan werpen |
+
+- **Volgorde**: nieuw begint met de intro en dier 1. Pas na dier 4 komen de slangen (`tekst.slangen` voor de eerste Nightfang).
+  Wie al een slang haalde hoeft niets: alles staat open, de dieren achter de keus **The beasts** (hooguit vijf rijen per lijst).
+- **Opslag**: `AM_LES.dierSleutel` (`amir.dierLes`, 0 tot 4), alleen op het apparaat. **Nooit via `slangZet`**: `slangSync` stuurt
+  alles daaruit naar de Sheet en het Apps Script kent geen andere namen. De dieren geven geen vinkje en geen Challenge.
+- **Niet dood**: `amirSterf` vraagt eerst `amDierVang`. Fase `opnieuw`: het dier vervaagt, Amir zakt door zijn knieen (de eerste
+  beelden van NEER, heen en terug), de speer is meteen terug en niets vliegt nog, de levens lopen vol en dezelfde ronde
+  begint na 3,4 s of langer (naar de lengte van de regel) zonder menu. Een tweede klap telt niet. Vallen Amir en het dier in
+  hetzelfde beeld, dan is de ronde gewonnen. Keer 1 alleen de roep, keer 2 de `tip` van die ronde, vanaf keer 3 is het dier
+  ook lichter (`AM_LES.val.lichter`: langer bevriezen of dreigen, trager rennen); dat zegt hij niet.
+  De slangen en de Challenge houden hun eigen regel (restart).
+- **In de arena**: TUT_3 heeft `hyOmkeer`, anders rende de hyena de les uit en telde dat als gewonnen. Een schorpioen stopt nu
+  tegen de zijpoort (`scpBlocked`); zonder dat rende hij in `arnVijandKlem` eindeloos op zijn plek. De lijken van de hyena's
+  vervagen tijdens het gesprek (`lijkA`).
+- **De schorpioen en de worp, nagemeten**: een gewone worp raakt hem lopend vanaf 740 px tot minstens 1300 (hij ziet je vanaf 900),
+  met gestrekte staart pas vanaf bijna 1000. Dichterbij, of met een lange boog, vliegt de speer over zijn rug. Een staande steek
+  raakt hem alleen met de staart omhoog, de lage zwaai altijd (tot zo'n 280 px). De tips zeggen daarom: ver weg.
 
 ## De Challenge van The Snake Pit (14-12-2026)
 

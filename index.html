@@ -8850,6 +8850,7 @@ const TUT_3 = {
   start: -300,                                      // wordt onder de boog van de rechter zijpoort geklemd (arnKlem)
   view: 0.8, hpBalk: true, zicht: true, camera: true, rand: true, speerInHand: true, slangEenKlap: true,
   vredig: true, geenEinde: true, dakRand: true,
+  hyOmkeer: true,                                   // de hyena draait om en komt terug, anders rent hij de les uit (AM_LES.dieren)
   stof: true, rolWorp: true,                        // de blind sweep en de rol-worp: geleerd in The Blind Strike (TUT_4)
   arenaPlaat: { x: -2600, leeg: true },             // de lege arena: geen publiek, niemand op de looprand (achter4_leeg.webp)
   arenaMeester: { arena: 700, les: 'slangen' },     // boven op de looprand, helemaal links (AM_LES)
@@ -25821,7 +25822,7 @@ function bavFocusX(p){
 }
 // de entree van de bandiet-arena: Amir staat vast en kijkt toe terwijl de garde hem opmerken, tot het gevecht vrij is
 const arenaIntroVast = () => { const A = arenaAap; return !!(A && A.ban && A.fase === 'intro'); };
-const amirVast = () => !!rol || !!rolW || beetVast || bavDramaNu() || arenaIntroVast() || bruIntroVast() || !!exeVries || !!bruVries || !!poortRegie || !!sneakRegie || murFinaleVast() || murcPinBezet() || !!murcVries || straalVast() || hinderVast() || bnVast() || rei2Vast() || dazedVast() || reinaBangNu() || wachtGalVast() || mtVast() || shaniAmVast() || !!zhBid;   // de speerbeet, het drama, de arena-entree of de executie: Amir staat vast
+const amirVast = () => !!rol || !!rolW || beetVast || bavDramaNu() || arenaIntroVast() || bruIntroVast() || !!exeVries || !!bruVries || !!poortRegie || !!sneakRegie || murFinaleVast() || murcPinBezet() || !!murcVries || straalVast() || hinderVast() || bnVast() || rei2Vast() || dazedVast() || reinaBangNu() || wachtGalVast() || mtVast() || shaniAmVast() || !!zhBid || amDierVast();   // de speerbeet, het drama, de arena-entree of de executie: Amir staat vast
 // het gevecht in de tekenlus, na de andere vijanden: raakt zijn bek Amir, en raakt Amir hem
 function bavGevecht({ cx, groundY, scale, pbox, pcx, y, swbox, javRaakt, valRaakt, attacking, hitBy }){
   const b = level && level.baviaan, r = b && bavRust.get(b), g = b && bavGeo.get(b);
@@ -33870,7 +33871,7 @@ function slangLaadLevel(lv){
   for (const s of sp){ const k = s.kind || s.k; slangLaad(k === 'fosfor' ? 'groen' : k); }
   // zonder spawns-lijst stuurt het spel zelf groene en zwarte slangen (nextKind), behalve in een bandietgolf-level of de duo-arena
   if (!sp.length && !lv.bandietGolf && !lv.duoArena){ slangLaad('groen'); slangLaad('zwart'); }
-  if (lv.arenaMeester && lv.arenaMeester.les){ slangLaad('zwart'); slangLaad('knock'); slangLaad('groen'); }   // de les: Nightfang, Moonwind en Stoneglow (AM_LES)
+  if (lv.arenaMeester && lv.arenaMeester.les){ slangLaad('zwart'); slangLaad('knock'); slangLaad('groen'); scpLaad(); hyLoad(); }   // de les: de dieren, en Nightfang, Moonwind en Stoneglow (AM_LES)
 }
 
 // ---------- schorpioen ----------
@@ -35080,6 +35081,7 @@ function jav2Draw(groundY, scale, cx){
 // van de rug naar zijn hand.
 function rugSpeerTeken(pcx, feetY, scale){
   if (!rugAan() || dead) return;
+  if (amDierKniel()) return;                         // hij knielt (The Snake Pit): anders bleven ze achter hem in de lucht staan
   rugSperenTeken(rugSperen.map(r => r.blauw), facing, rugTrekT, pcx, feetY, scale, pfRugWind(), pfWindX, gifSterkte(), flinchNuF);
 }
 // de speren op een rug: soorten (r.blauw, voorste eerst), de kijkrichting, de trek naar de hand, de wind en het gif.
@@ -65663,7 +65665,7 @@ function amStap(dt){
     }
   }
   // de hyena's komen uit het donker van hun poort (in Co-op ook de slangen, en de chasers uit het publiek)
-  for (const L of arnLvAan() ? MPC_LIJSTEN.filter(q => !q.los).map(q => q.l()) : [hyenas, snakes, fosforSlangen, bandieten])
+  for (const L of arnLvAan() ? MPC_LIJSTEN.filter(q => !q.los).map(q => q.l()) : [hyenas, scorps, snakes, fosforSlangen, bandieten])
     for (const h of L) if (h.amIn != null && h.amIn < 1 && h.state !== 'dood' && h.state !== 'dying'){ h.amIn = Math.min(1, h.amIn + dt / (L === bandieten ? ARN_COOP.chaserIn : 0.7)); h.alpha = h.amIn; }
 }
 // het raam: de kamer, de meester (idle; bij een gewonnen ronde praat hij) en de schaduw van de latei
@@ -65861,10 +65863,12 @@ function amPaneel(tekst, n, keuze, verder){
 function amOndertitel(zeg){
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
   const fs = Math.round(cv.height * 0.03); ctx.font = fs + 'px "Bree Serif", Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  const kop = AM.naam.tekst + ': ', t = kop + zeg, w = ctx.measureText(t).width + fs * 1.6, y = cv.height * 0.86;
+  const kop = AM.naam.tekst + ': ', t = kop + zeg, R = amTekstRegels(t, cv.width * 0.8), lh = fs * 1.35;   // een lange regel (de tips van AM_LES.dieren) breekt af en groeit omhoog
+  const w = Math.max(...R.map(l => ctx.measureText(l).width)) + fs * 1.6, h = fs * 2 + (R.length - 1) * lh, y0 = cv.height * 0.86 + fs - h, x = cv.width / 2 - w / 2;
   ctx.globalAlpha = Math.min(1, am.zegT / 0.4);
-  ctx.fillStyle = 'rgba(20,12,6,0.72)'; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(cv.width / 2 - w / 2, y - fs, w, fs * 2, fs * 0.5); else ctx.rect(cv.width / 2 - w / 2, y - fs, w, fs * 2); ctx.fill();
-  ctx.fillStyle = '#f6e8c8'; ctx.textAlign = 'left'; ctx.fillText(kop + zeg.slice(0, amTkN(zeg)), cv.width / 2 - w / 2 + fs * 0.8, y);   // de tekst bouwt op (AM_TK)
+  ctx.fillStyle = 'rgba(20,12,6,0.72)'; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y0, w, h, fs * 0.5); else ctx.rect(x, y0, w, h); ctx.fill();
+  ctx.fillStyle = '#f6e8c8'; ctx.textAlign = 'left';
+  amTkDeel(R, kop.length + amTkN(zeg)).forEach((l, i) => { if (l) ctx.fillText(l, x + fs * 0.8, y0 + fs + i * lh); });   // de tekst bouwt op (AM_TK)
   ctx.restore();
 }
 function amNaTeken(groundY, scale, cx){
@@ -68059,6 +68063,7 @@ function mtKeten(naam){
 }
 
 // ---- de les van de arenameester: The Snake Pit (AM_LES, TUT_3, Tom, 13-12-2026) ----
+// Eerst vier losse dieren (AM_LES.dieren, 28-12-2026: twee keer een hyena, twee keer een schorpioen, zie amDierVang), dan de slangen.
 // De derde tutorial (Rites of the Hunt): de lege arena, Mfalme Mchanga boven op de looprand helemaal links, Amir rechts. Een
 // ronde per slang: hij legt hem uit in pagina's (het gesprek van AM, van overal te lezen) en vraagt Ready? (Not yet of
 // Fight!). Dan gaat een beestenpoort open en komt de slang eruit (uit het donker, amIn). Alles dood: Round won!, en hij
@@ -68077,6 +68082,39 @@ const AM_LES = {
   wonNa: 2.4,                   // zoveel s na de laatste kill vraagt hij wat je wilt
   tussen: 3.2,                  // de Challenge: zoveel s tussen twee rondes
   doodNa: 1.0,                  // zoveel s nadat Amir ligt begint het opnieuw (geen doodscherm)
+  // de dieren, voor de slangen: een tegelijk (amDierSpawn). poort: een nummer of 'zij', 'ver' en 'dicht' (amDierPoort); tip: na
+  // de tweede val in dezelfde ronde. De schorpioen is nagemeten (28-12-2026): een gewone worp raakt hem vanaf 740 px tot
+  // minstens 1300 (hij ziet je vanaf SCP_SEE, 900); dichterbij, en met een lange boog, vliegt de speer over zijn rug. Een
+  // staande steek mist hem ook zodra zijn staart gestrekt is, de lage zwaai raakt altijd. Vandaar: ver weg werpen
+  dierSleutel: 'amir.dierLes',  // hoeveel dierenrondes gewonnen (0 tot 4), alleen op dit apparaat (amDierGedaan)
+  val: { zak: 0.55, laag: 0.9, beeld: 13,   // s door zijn knieen (en weer overeind), s laag, en het laagste beeld van NEER
+         vervaag: 0.8, onkw: 0.8,           // s waarin het dier vervaagt, en zo lang onkwetsbaar als de ronde weer begint
+         min: 3.4, lees: 1.4, letter: 0.055,   // s voor de ronde weer begint: langer bij een langere tip
+         lichterNa: 3,                      // vanaf zoveel keer in dezelfde ronde is het dier iets makkelijker
+         lichter: { tele: 0.55, stance: 1.7, ren: 0.82 } },   // de hyena bevriest zo lang (s), de schorpioen dreigt zoveel keer langer, en ze rennen trager
+  dieren: [
+    { naam: 'Hyena: the stab', dier: 'hyena', uit: [ {poort: 1, na: 0.8} ],
+      pag: ['Hear that laugh? A hyena. Walk at it and it steps back. It waits for its moment, the coward.',
+            'Then it freezes, one heartbeat, and runs at you. That is your moment too. Stand still, face it, and stab as soon as it runs. [F]'],
+      tip: 'Too late! Do not wait until you smell its breath. It starts to run, you stab. [F]',
+      win: 'Right on the point! Nobody is laughing now.' },
+    { naam: 'Hyena: the roll', dier: 'hyena', uit: [ {poort: 'zij', na: 0.8} ],
+      pag: ['Another one, from another gate. This time you let it run.',
+            'When it is almost on you, roll toward it, under its teeth. [V] Then turn around. It always comes back, and you are waiting with your spear. [F]'],
+      tip: 'The roll is short, little one. Wait until it is almost on you, then roll toward it. [V]',
+      win: 'Down it goes! Stab or roll, now you have two answers for a hyena.' },
+    { naam: 'Scorpion: the throw', dier: 'scorp', uit: [ {poort: 'ver', na: 0.8} ],
+      pag: ['Now the scorpion. When it sees you, it stops and stretches its tail. Then it charges, straight at you.',
+            'So stay far away and throw first. Far, little one! Close by, your spear flies over its back. Hold [F] a moment, then let go.',
+            'You missed? Your spear is still in the sand. Pick it up. [E]'],
+      tip: 'Farther back! Throw while it still walks, before it sees you. Hold [F] a moment, not longer, then let go.',
+      win: 'That is how I like my scorpions. Far away, and dead.' },
+    { naam: 'Scorpion: make room', dier: 'scorp', uit: [ {poort: 'dicht', na: 0.8} ],
+      pag: ['The last one comes out of the gate closest to you. Too close! First you make room, then you throw.',
+            'Roll through its charge. [V] Then it must rest. Do not stand there and watch! Run the other way, turn around when you are far, and throw. [F]'],
+      tip: 'Roll, run, turn, throw. No room to run? Wait until it rests, get low and swing. [DOWN] [F]',
+      win: 'First room, then the spear. Remember that one, it will save your skin.' }
+  ],
   // de rondes van de les: welke slang, uit welke poort (0 links, 1 midden, 2 rechts) en wanneer na Fight!
   rondes: [
     { naam: 'Nightfang', slang: 'zwart', uit: [ {poort: 1, na: 0.8} ],
@@ -68110,12 +68148,18 @@ const AM_LES = {
   },
   tekst: {
     intro: ['So, the little hunter wants to learn. Good. The sand is a patient teacher... I am not.',
-            'The sand snake you already know. It bites, it dies. Boring!',
-            'But in my cages I keep three more. You will meet them, one each round.'],
+            'My snakes? Not yet. First you learn from my beasts. Two hyenas, two scorpions, one at a time.',
+            'If one knocks you down, I call it back and you try again. Today, nobody dies.'],
+    slangen: ['You are done with my beasts. Now, my snakes. And I do not call a snake back, little one.',
+              'The sand snake you already know. It bites, it dies. Boring!',
+              'But in my cages I keep three more. You will meet them, one each round.'],
+    opnieuw: 'Back! Back in your cage! Breathe, little one. We do that again.',
+    nogEens: 'Up again, little one!',
+    dierKies: 'Which beast?',
     klaar: 'Ready?',
-    terug: 'You again! Good. Which snake do you want to meet today?',
-    weer: 'Back already? Good. Which snake?',
-    verder: 'What now? The same snake again, or the next one?',
+    terug: 'You again! Good. Who do you want to meet today?',
+    weer: 'Back already? Good. Who will it be?',
+    verder: 'What now? The same one again, or the next?',
     dood: "Ha! It got you. Don't worry, little one. Try again!",
     nee: 'Take your time. Come to me when you are ready.',
     open: 'Open the gate!',
@@ -68132,7 +68176,7 @@ const AM_LES = {
            'Why go up? A bandit cannot climb after you. You can breathe, and throw down on his head.',
            'But look for the grey one with the orange sash. He does not mind heights at all.'],
     hoofdTerug: 'You again! The sand missed you. My snakes, or the Back Streets?',
-    lesKies: 'Which snake?',
+    lesKies: 'Which lesson?',
     ch: ['My Challenge. Three rounds, and I choose the snakes. You only choose how much you can take.',
          'Easy: one snake each round, every round a different one. Normal: two at a time. Hard: all three gates, and a sand snake comes along for the dance.',
          'Win on Hard, and all of Ishmul will call you Snake Stiller. That title you cannot buy, little one. Only Hard gives it.'],
@@ -68144,6 +68188,80 @@ const AM_LES = {
     chNa: 'Again? Or something else?'
   }
 };
+// ---- de dieren voor de slangen (AM_LES.dieren, Tom, 28-12-2026) ----
+// Vier losse rondes voor de slangenlessen: twee keer een hyena, twee keer een schorpioen, telkens een. L.dier is de ronde
+// die loopt (null bij een slang of de Challenge). De stand staat alleen op dit apparaat, onder een eigen sleutel: het Apps
+// Script kent geen andere namen dan les1 tot les3 en de Challenge, dus nooit via slangZet. Wie al een slang haalde, heeft de
+// dieren niet nodig: alles staat dan open.
+function amDierGedaan(){
+  if (amLesGedaan() > 0 || ppDesigner()) return AM_LES.dieren.length;
+  let n = 0; try { n = parseInt(localStorage.getItem(AM_LES.dierSleutel) || '0', 10) || 0; } catch (e) {}
+  return Math.max(0, Math.min(AM_LES.dieren.length, n));
+}
+function amDierGedaanZet(n){ if (n > amDierGedaan()) try { localStorage.setItem(AM_LES.dierSleutel, String(n)); } catch (e) {} }
+function amLesRonde(){ return amLesS.dier != null ? AM_LES.dieren[amLesS.dier] : AM_LES.rondes[amLesS.r]; }
+// de poort van een dier: een vast nummer, 'zij' (de zijkant het verst van Amir), 'ver' of 'dicht' (gerekend vanaf Amir)
+function amDierPoort(w){
+  if (typeof w === 'number') return w;
+  const L = (w === 'zij' ? [0, 2] : [0, 1, 2]).sort((a, b) => Math.abs(amWx(AM.poorten[a]) - playerX()) - Math.abs(amWx(AM.poorten[b]) - playerX()));
+  return w === 'dicht' ? L[0] : L[L.length - 1];
+}
+function amDierSpawn(x, side, k){
+  const makkelijk = amLesS.val >= AM_LES.val.lichterNa, M = AM_LES.val.lichter;
+  let d;
+  if (k === 'hyena'){ d = makeHyena(x, side, { laughed: false, lachT: Infinity }); if (makkelijk) d.teleT = M.tele; hyenas.push(d); }
+  else { d = makeScorp(x, side); if (makkelijk) d.stanceK = M.stance; scorps.push(d); }
+  d.base = vloerBij(x, 0); if (makkelijk) d.renK = M.ren;
+  return d;
+}
+// Je gaat in een dierenronde niet dood (Tom): amirSterf vraagt het hier. Mchanga roept het dier terug (het vervaagt), Amir
+// zakt door zijn knieen (het begin van de val van NEER, en terug), zijn levens worden weer vol en dezelfde ronde begint
+// opnieuw, zonder menu. Zijn speer is meteen terug, dus er vliegt ook niets meer. De slangen en de Challenge houden hun regel.
+function amDierVang(){
+  if (!amLes() || amLesS.dier == null || amLesS.ch) return false;
+  const L = amLesS;
+  if (am.fase === 'opnieuw') return true;               // een tweede klap vlak erna telt niet
+  if (am.fase !== 'vecht') return false;
+  if (L.uit.every(u => u.st === 'uit') && !L.lijst.some(amLesLeeft)){ lives = 1; drawLives(); return true; }   // samen geraakt: het dier ligt al, dus gewonnen
+  L.val++; L.kniel = 0; L.vol = false; amFase('opnieuw');
+  am.poortDoel = [0, 0, 0]; am.bannerT = 0;
+  for (const e of L.lijst){ e.hitUsed = true; e.hpBalk = false; e.amIn = 1; e.threatT = e.cool = 99; e.forceT = -1; }
+  const R = AM_LES.dieren[L.dier], T = AM_LES.tekst;
+  am.zeg = L.val === 1 ? T.opnieuw : L.val === 2 ? R.tip : T.nogEens + ' ' + R.tip;
+  L.valDuur = Math.max(AM_LES.val.min, AM_LES.val.lees + am.zeg.length * AM_LES.val.letter);
+  am.zegT = L.valDuur; amTkZet(am.zeg, 0); amNaarAmir();
+  atkFrame = -1; atkAcc = 0; swFrame = -1; swAcc = 0; thr = null; duckT = 0;
+  amDierSpeer();
+  return true;
+}
+// de speer terug in zijn hand en de rug weer vol, waar hij ook lag of vloog
+function amDierSpeer(){
+  jav = null; jav2 = null; javLost = 0; javOver = null; losseSperen.length = 0; rugTrekT = 0;
+  if (STOK_AAN || level.geenSpeer) return;
+  spear = true; spearFound = true; spearX = null; spearH = null;
+  if (rugAan()) while (!rugVol()) rugSperen.push({ blauw: false });
+  setSpearLabel();
+}
+function amDierVast(){ return amLes() && am.fase === 'opnieuw' && amLesS.kniel < amDierKnielDuur(); }   // Amir staat vast zolang hij knielt
+function amDierKnielDuur(){ const K = AM_LES.val; return K.zak * 2 + K.laag; }
+// het beeld van het knielen: het begin van de val (NEER) heen, even laag, en terug. null: niet aan de orde
+function amDierKniel(){
+  if (!amDierVast() || !onGround) return null;
+  const K = AM_LES.val, B = neerBank[neerSetNu()], t = amLesS.kniel; if (!B) return null;
+  const u = t < K.zak ? t / K.zak : t < K.zak + K.laag ? 1 : Math.max(0, 1 - (t - K.zak - K.laag) / K.zak);
+  const im = B[Math.round(u * K.beeld)];
+  return imgReady(im) ? im : null;
+}
+function amDierStap(dt){                               // de fase 'opnieuw'
+  const L = amLesS, K = AM_LES.val;
+  invuln = Math.max(invuln, K.onkw); invulnStil = Math.max(invulnStil, invuln);
+  if (onGround || am.faseT > 1.5) L.kniel += dt;       // in de lucht geraakt: eerst landen
+  for (const e of L.lijst) if (e.alpha > 0) e.alpha = Math.max(0, e.alpha - dt / K.vervaag);
+  for (const lijst of [hyenas, scorps]) for (let i = lijst.length - 1; i >= 0; i--) if (L.lijst.includes(lijst[i]) && lijst[i].alpha <= 0) lijst.splice(i, 1);
+  if (!scorps.some(o => o.state === 'charge')){ const g = document.getElementById('scatter'); if (g && !g.paused) g.pause(); }
+  if (!L.vol && L.kniel >= K.zak + K.laag * 0.5){ L.vol = true; lives = levensStart(); drawLives(); }
+  if (am.faseT >= L.valDuur && L.vol && !amDierVast()) amLesRondeStart();
+}
 let amLesS = null;                                     // de stand van de les; blijft over een restart heen (na de dood)
 function amLesLv(){ return !!(level && level.arenaMeester && level.arenaMeester.les && !sandbox); }
 function amLes(){ return amLesLv() && !!am && !!amLesS && amLesS.lv === level; }
@@ -68161,7 +68279,7 @@ function amLesGedaanZet(n){
 function amChOpen(){ return amLesGedaan() >= AM_LES.rondes.length || ppDesigner(); }   // de Challenge, na alle drie de lessen
 function amLesBouw(){
   const oud = amLesS && amLesS.lv === level ? amLesS : null;   // na de dood: dezelfde ronde, en hij zegt "try again"
-  amLesS = { lv: level, r: oud ? oud.r : 0, na: oud ? oud.na : null, begon: false, pag: [], opties: [], keuzes: [], uit: [], lijst: [], doodT: 0, ch: null };
+  amLesS = { lv: level, r: oud ? oud.r : 0, dier: null, val: 0, kniel: 0, na: oud ? oud.na : null, begon: false, pag: [], opties: [], keuzes: [], uit: [], lijst: [], doodT: 0, ch: null };
   am.fase = 'idle'; am.anim = 'idle'; am.flip = true;
   if (!oud) slangSync();                               // wat deze testernaam al gehaald heeft, uit de Sheet (SLANG_OPSLAG)
 }
@@ -68169,7 +68287,14 @@ function amLesBouw(){
 const AM_NEE = { t: 'Not yet', f: 'nee' };
 function amLesRondes(){
   const g = amLesGedaan(), k = [AM_NEE];
+  if (amDierGedaan() < AM_LES.dieren.length) return amDierRondes();   // eerst de dieren, dan pas de slangen
+  k.push({ t: 'The beasts', f: 'dieren' });
   AM_LES.rondes.forEach((R, i) => { if (i <= g) k.push({ t: R.naam + (i >= g ? '  (new)' : ''), f: 'ronde', r: i }); });
+  return k;
+}
+function amDierRondes(){
+  const g = amDierGedaan(), k = [AM_NEE];
+  AM_LES.dieren.forEach((R, i) => { if (i <= g) k.push({ t: R.naam + (i >= g ? '  (new)' : ''), f: 'dier', r: i }); });
   return k;
 }
 function amLesHoofd(){ return [AM_NEE, { t: 'A lesson', f: 'lessen' }, { t: 'The Challenge', f: 'ch' }, { t: 'Into the Back Streets', f: 'stad' }]; }   // blijven bij de slangen, of door Ishmul in (WIJK)
@@ -68185,7 +68310,7 @@ function amLesPraat(pag, keuzes){
   amVraag(0);
 }
 function amLesOpen(soort){
-  const L = amLesS, g = amLesGedaan(), T = AM_LES.tekst, R = AM_LES.rondes[L.r];
+  const L = amLesS, g = amLesGedaan(), T = AM_LES.tekst, R = amLesRonde();
   if (soort === 'dood') return amLesPraat([T.dood, T.klaar], amLesVecht());
   if (soort === 'chDood') return amLesPraat([T.chDood], amLesHoofd());
   if (soort === 'chWin') return amLesPraat([T.chWin[L.chKlaar], T.chNa], amLesHoofd());
@@ -68193,7 +68318,7 @@ function amLesOpen(soort){
     if (amChOpen()) return amLesPraat([R.win].concat(L.chNieuw ? [T.chOpen, T.hoofd] : [T.chNa]), amLesHoofd());
     return amLesPraat([R.win, T.verder], amLesRondes());
   }
-  if (!g && !ppDesigner()){ L.r = 0; return amLesPraat((soort === 'start' ? T.intro : []).concat(AM_LES.rondes[0].pag, [T.klaar]), amLesVecht()); }
+  if (!g && !amDierGedaan()){ L.dier = 0; L.val = 0; return amLesPraat((soort === 'start' ? T.intro : []).concat(AM_LES.dieren[0].pag, [T.klaar]), amLesVecht()); }
   if (amChOpen()) return amLesPraat([soort === 'start' ? T.hoofdTerug : T.hoofd], amLesHoofd());
   amLesPraat([soort === 'start' ? T.terug : T.weer], amLesRondes());
 }
@@ -68207,13 +68332,15 @@ function amLesE(){
 function amLesKies(i){
   const k = amLesS.keuzes[i], T = AM_LES.tekst; if (!k) return;
   if (k.f === 'nee') return amNee();
-  if (k.f === 'ronde'){ amLesS.r = k.r; return amLesPraat(AM_LES.rondes[k.r].pag.concat([T.klaar]), amLesVecht()); }
+  if (k.f === 'dieren') return amLesPraat([T.dierKies], amDierRondes());
+  if (k.f === 'dier'){ amLesS.dier = k.r; amLesS.val = 0; return amLesPraat(AM_LES.dieren[k.r].pag.concat([T.klaar]), amLesVecht()); }
+  if (k.f === 'ronde'){ amLesS.r = k.r; amLesS.dier = null; return amLesPraat((amLesGedaan() ? [] : T.slangen).concat(AM_LES.rondes[k.r].pag).concat([T.klaar]), amLesVecht()); }
   if (k.f === 'lessen') return amLesPraat([T.lesKies], amLesRondes());
   if (k.f === 'ch') return amLesPraat(T.ch, amChKeuzes());
   if (k.f === 'stad') return amLesPraat(T.stad, [AM_NEE, { t: 'Open the city gate', f: 'stadGa' }, { t: 'How do I get up there?', f: 'klim' }]);
   if (k.f === 'klim') return amLesPraat(T.klim, [AM_NEE, { t: 'Open the city gate', f: 'stadGa' }]);
   if (k.f === 'stadGa'){ amNee(); const n = WIJK_LEVELS.findIndex((_, j) => !wijkPunten(j).length); wijkSpeel(n < 0 ? 0 : n); return; }   // de eerste straat die nog open is
-  if (k.f === 'chGa'){ amLesS.ch = { d: k.d, ronde: 0, plan: amChPlan(k.d) }; return amLesRondeStart(); }
+  if (k.f === 'chGa'){ amLesS.dier = null; amLesS.ch = { d: k.d, ronde: 0, plan: amChPlan(k.d) }; return amLesRondeStart(); }
   amLesS.ch = null; amLesRondeStart();                 // Fight!: een ronde van de les
 }
 // een ronde begint: hij roept de poort open, de banner zegt welke slang (of welke ronde van de Challenge)
@@ -68226,9 +68353,9 @@ function amLesRondeStart(){
     am.banner = 'Challenge: ' + AM_LES.challenge[ch.d].naam; am.bannerSub = 'Round ' + (ch.ronde + 1) + ' of ' + AM_LES.challenge.rondes;
     L.uit = ch.plan[ch.ronde].map(u => Object.assign({ st: null, t: 0 }, u));
   } else {
-    const R = AM_LES.rondes[L.r];
-    am.banner = R.naam; am.bannerSub = 'Round ' + (L.r + 1) + ' of ' + AM_LES.rondes.length;
-    L.uit = R.uit.map(u => ({ poort: u.poort, na: u.na, k: R.slang, st: null, t: 0 }));
+    const R = amLesRonde(), dier = L.dier != null;
+    am.banner = R.naam; am.bannerSub = dier ? 'Beast ' + (L.dier + 1) + ' of ' + AM_LES.dieren.length : 'Round ' + (L.r + 1) + ' of ' + AM_LES.rondes.length;
+    L.uit = R.uit.map(u => ({ poort: dier ? amDierPoort(u.poort) : u.poort, na: u.na, k: R.slang || R.dier, st: null, t: 0 }));
   }
   am.bannerT = 3.6; L.lijst = [];
 }
@@ -68253,11 +68380,12 @@ function amLesNee(){
 function amLesSpawn(i, k){
   const x = amWx(AM.poorten[i]), side = x > world ? 1 : -1;
   let o;
-  if (k === 'fosfor') o = fosforGroep(x, side, 0, false).leden;
+  if (k === 'hyena' || k === 'scorp') o = [amDierSpawn(x, side, k)];
+  else if (k === 'fosfor') o = fosforGroep(x, side, 0, false).leden;
   else { const sl = makeSnake(k); sl.x = x; sl.side = side; sl.base = 0; snakes.push(sl); o = [sl]; }
   for (const e of o){ e.alpha = 0; e.amIn = 0; amLesS.lijst.push(e); }
 }
-function amLesLeeft(e){ return sbLeeft(e) && (snakes.indexOf(e) >= 0 || fosforSlangen.indexOf(e) >= 0); }
+function amLesLeeft(e){ return sbLeeft(e) && [snakes, fosforSlangen, hyenas, scorps].some(l => l.indexOf(e) >= 0); }
 function amLesStap(dt){
   const L = amLesS, f = am.fase;
   if (!L) return;
@@ -68283,6 +68411,12 @@ function amLesStap(dt){
     }
     if (L.uit.every(u => u.st === 'uit') && !L.lijst.some(amLesLeeft)) amLesRondeKlaar();
   }
+  if (f === 'opnieuw') amDierStap(dt);
+  // tijdens het gesprek vervagen de lijken van de hyena's: anders komt het volgende dier er precies achter te staan
+  if (f === 'vraag') for (let i = hyenas.length - 1; i >= 0; i--){
+    const h = hyenas[i]; if (h.state !== 'dood') continue;
+    h.lijkA = Math.max(0, (h.lijkA == null ? 1 : h.lijkA) - dt / AM_LES.val.vervaag); if (h.lijkA <= 0) hyenas.splice(i, 1);
+  }
   if (f === 'tussen' && am.faseT >= AM_LES.tussen){ L.ch.ronde++; amLesRondeStart(); }
   if (f === 'gewonnen' && am.faseT >= AM_LES.wonNa) amLesOpen(L.chKlaar ? 'chWin' : 'gewonnen');
 }
@@ -68297,6 +68431,12 @@ function amLesRondeKlaar(){
     slangZet(ch.d);
     am.banner = 'Challenge won!'; am.bannerSub = C[ch.d].naam + (ch.d === 'hard' ? '  |  Title earned: Snake Stiller' : ''); am.bannerT = 3.6;
     if (ch.d === 'hard' && nieuw) slangTitelToon();
+    return;
+  }
+  if (L.dier != null){                                 // een dier: alleen de eigen stand, geen vinkje en geen Challenge
+    const n = AM_LES.dieren.length, R = AM_LES.dieren[L.dier], klaar = L.dier === n - 1 && amDierGedaan() < n;
+    amFase('gewonnen'); L.chKlaar = null; L.chNieuw = false; amDierGedaanZet(L.dier + 1);
+    am.banner = 'Round won!'; am.bannerSub = klaar ? 'The snakes are next' : R.naam; am.bannerT = 3.6;
     return;
   }
   const R = AM_LES.rondes[L.r], laatst = L.r === AM_LES.rondes.length - 1, chWas = amChOpen();
@@ -70237,6 +70377,7 @@ function neerFrame(set, t){
 // Amir gaat neer: dead, en de val begint. lig: meteen de neer-pose, zonder val (in een ravijn gestort). In single player
 // komt het doodscherm pas na de val (neerStap); ontbreken de frames nog, dan meteen, zoals vroeger
 function amirSterf(lig){
+  if (!pvp && amDierVang()) return;                  // een dierenronde van The Snake Pit: niet dood, dezelfde ronde opnieuw (AM_LES.dieren)
   dead = true;
   const vuur = vuurAan(), set = vuur ? 'vuur' : neerSetNu(); neerLaad(set);
   const B = neerBank[set];
@@ -70263,6 +70404,7 @@ function neerSandbox(set){
 }
 // het beeld van de val voor Amir zelf, of null (niet neer, of nog niet geladen: dan het oude beeld)
 function neerBeeld(){
+  if (!dead) return amDierKniel();                   // The Snake Pit: even door zijn knieen, dan weer op (AM_LES.dieren)
   if (!dead || !neer) return null;
   const B = neerBank[neer.set]; if (!B) return null;
   for (let i = neer.i; i >= 0; i--) if (imgReady(B[i])) return B[i];   // een frame dat nog laadt: het vorige
@@ -76216,7 +76358,7 @@ function updateHyena(s, dt, plats, cliff){
     rijsDraagtMob(s, dt);
     if (s.doodNieuw){                               // de nieuwe dood: smak, doorschuiven, en het lijk blijft liggen
       s.doodT = (s.doodT || 0) + dt;
-      s.alpha = 1;
+      s.alpha = s.lijkA == null ? 1 : s.lijkA;       // lijkA: de les ruimt het lijk op (amLesStap)
       return;
     }
     s.fall = Math.min(1, s.fall + dt / HY_FALL_T);
@@ -76257,7 +76399,7 @@ function updateHyena(s, dt, plats, cliff){
   const dx = world - s.x, gap = Math.abs(dx), naarJe = dx >= 0 ? 1 : -1;
 
   if (s.state === 'storm'){
-    if (!hyMove(s, s.dir * HY_WALK_SPD * HY_RUN_MULT * dt, plats, cliff, true)){
+    if (!hyMove(s, s.dir * HY_WALK_SPD * HY_RUN_MULT * (s.renK || 1) * dt, plats, cliff, true)){
       // een rots, de klifwand of de rand van een ravijn: hij remt af en blijft
       // ervoor staan dreigen
       s.hitUsed = true;                             // zijn bek heeft zijn kans gehad
@@ -76342,7 +76484,7 @@ function updateHyena(s, dt, plats, cliff){
     return;
   }
 
-  if (s.state === 'telegraaf' && s.t >= HY_TELE_T) hyStorm(s);
+  if (s.state === 'telegraaf' && s.t >= (s.teleT || HY_TELE_T)) hyStorm(s);
 }
 function hyFrameImg(s){
   const B = hyBank(s);
@@ -91205,6 +91347,10 @@ function scpBlocked(s, nx){
     if (nx + half > p.left && nx - half < p.right) return true;
   }
   const halfL = SCP_WALK.w * scpScale() * 0.35;
+  if (amLesLv() && arnAan()){                        // The Snake Pit: tegen de zijpoort stopt hij, anders rent hij in arnVijandKlem op zijn plek
+    const m = arnMaat(nowScale()), P = m.M.poorten;
+    if ((s.dir < 0 && nx - halfL < m.wx(P.l.binnen) + 60) || (s.dir > 0 && nx + halfL > m.wx(P.r.binnen) - 60)) return true;
+  }
   if (takelAfstap(s, nx + s.dir * halfL)) return false;
   if (gatOp(nx + s.dir * halfL, s.base || 0)) return true;     // kijkt vóór zich, niet achter zich
   if (dropAhead(nx + s.dir * halfL, s.base || 0, undefined, true)) return true;   // en valt niet van zijn terras
@@ -91298,7 +91444,7 @@ function updateScorp(s, dt, plats, cliff){
     if (s.turnT < 1) s.turnT = Math.min(1, s.turnT + dt / SCP_TURN_T);
     else { s.side = s.x > world ? 1 : -1; s.dir = -s.side;      // blijft je aankijken
            s.fade = Math.min(1, (s.fade || 0) + dt / SCP_FADE_T); }  // staart zakt langzaam in de aanvalspose
-    if (s.t >= SCP_TURN_T + SCP_FADE_T + SCP_STANCE_T / scpK()){
+    if (s.t >= SCP_TURN_T + SCP_FADE_T + SCP_STANCE_T * (s.stanceK || 1) / scpK()){
       s.state = 'charge'; s.t = 0; s.frame = 0; s.acc = 0;
       s.hitUsed = false; s.chargeFrom = s.x;
       if (wantSound){
@@ -91309,7 +91455,7 @@ function updateScorp(s, dt, plats, cliff){
     }
   } else if (s.state === 'charge'){
     s.t += dt;
-    const nx = s.x + s.dir * SCP_CHARGE_SPD * scpK() * dt;
+    const nx = s.x + s.dir * SCP_CHARGE_SPD * scpK() * (s.renK || 1) * dt;
     const passed = (s.dir === 1 && nx > world + 220) || (s.dir === -1 && nx < world - 220);
     if (scpBlocked(s, nx) || passed || Math.abs(nx - s.chargeFrom) > W * 1.6){
       s.state = 'rest'; s.t = 0;
