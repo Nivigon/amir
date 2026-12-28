@@ -11659,6 +11659,7 @@ const NANDO_3 = {
   start: -300,
   cliffs: [ {x: -5600} ], ends: [],
   tips: [ { x: -400,  t: "N'ondo reads you. Duck under the whirl until it is over" },
+          { x: -800,  t: 'The groove in his blade fills with gold. When it is full, duck' },
           { x: -1200, t: 'When he throws his big sword, his hands are empty. Strike then' } ]
 };
 const NANDO_LEVELS = [NANDO_1, NANDO_2, NANDO_3];
@@ -66771,6 +66772,10 @@ const NDO = {
   hand: { 19: [-139, 240], 20: [-200, 165], 21: [-185, 150], 22: [-182, 130], 23: [-180, 122], 24: [-180, 122], 25: [-179, 126], 26: [-177, 126], 27: [-170, 138] },   // zijn werphand na het loslaten (beeldpixels, naar links en omhoog)
   balk: 1.44, vol: 0.5,                            // zijn levensbalk zo hoog, boven het geheven zwaard; de kruishaal en de steek stappen niet dichter bij Amir dan vol
   lig: 1.4, vaag: 1.2,
+  // de lading (Tom, 28-12-2026, nu alleen N'ondo: Test 3): de groef in zijn zwaard loopt vol goud, net als bij de speer die ervan gemaakt
+  // wordt (GS). Vol: het hele blad gloeit, en zijn volgende daad is de gouden lichtworp; zijn eigen zwaard houdt hij. koel en koel2 (tweede
+  // helft): s tot vol. eraf: zoveel s eerder als hij je van dichtbij raakt (bij de speer ook 2). van en tot: op die afstand gooit hij hem
+  lading: { koel: 13, koel2: 9, eraf: 2, van: 0.9, tot: 6.5, g0: 0.1, g1: 0.8 },   // g0 en g1: waar de groef op het blad zit
   stop: { raak: 0.05, open: 0.09, amir: 0.07 }, tril: 0.012   // de hitstop (s): jij raakt hem, hij is open, hij raakt jou; tril: zo ver trilt hij dan (Amir)
 };
 NAN.worp.licht = { v: 8, hoog: 1.02, lang: 0.85, ver: 7, draai: 13, licht: true };   // de lichtworp van de tweede helft: dwars door iedereen heen
@@ -66786,7 +66791,7 @@ function makeNando(x, side){
   return { x, nando: true, face: -side, st: 'vecht', anim: 'stil', fr: 0, t: 0, off: 0, cam: 0, offOud: 0, hp, maxHp: hp, hpBalk: hpBalkAan('reinier'),
            flash: 0, inv: 0, alpha: 1, base: 0, vrij: false, sweptId: -1, dood: 0, lig: false, verder: false, doodPauze: 0,
            gezien: false, wacht: 0, worpT: 0.6, vastT: 0, reactT: 0, wankT: 0, tell: 0, tellVol: 0, plan: null, vorige: [], slagN: 0, _raakI: -1,
-           leeg: false, leegWank: false, licht: false, goudT: 0, _ontwijk: null, slam: false, _gezien: [], _vuurGehad: [], zei: false };
+           leeg: false, leegWank: false, licht: false, goudT: 0, lad: 0, ladT: 0, _ontwijk: null, slam: false, _gezien: [], _vuurGehad: [], zei: false };
 }
 // een knikker uit zijn eigen zak; mag(k): deze nu niet (dan een andere uit de zak, of een verse zak)
 function ndoTrek(s, zak, vul, mag){
@@ -66819,13 +66824,36 @@ function ndoSchuif(s){
   }
   ndoStapX(s, d);
 }
+function ndoLaadt(){ return nanTempoAan(); }       // laadt zijn zwaard op: nu waar ook de nieuwe timing staat
+function ndoLaadStap(s, dt){
+  if (!ndoLaadt() || !s.gezien || s.licht || s.lad >= 1) { if (s.lad >= 1) s.ladT += dt; return; }
+  s.lad = Math.min(1, s.lad + dt / (ndoHelft2(s) ? NDO.lading.koel2 : NDO.lading.koel));
+  if (s.lad < 1) return;
+  s.ladT = 0; gsLaad(); gsKlank('vol', 0.6, 1.0); gsKlank('tink', 0.55, 1.1);
+}
+// het licht in zijn zwaard, zoals gsSpeerLicht op de speer: de koperen groef gloeit altijd, het goud loopt erin vol, en vol gloeit het hele blad.
+// P(f): een punt op het blad (0 is de stootplaat, 1 de punt)
+function ndoLadingTeken(s, P, A){
+  const L = NDO.lading, vol = s.lad >= 1 || s.licht, t = performance.now() / 1000, adem = 0.5 + 0.5 * Math.sin(t * (vol ? 6 : 2.4)), a = P(L.g0), b = P(L.g1), p = vol ? 1 : s.lad, m = P(L.g0 + (L.g1 - L.g0) * p), lang = Math.hypot(b.x - a.x, b.y - a.y);
+  if (lang < A * 0.06) return;                     // het blad wijst naar je toe: geen groef te zien
+  const lijn = (q, w, kl) => { ctx.lineWidth = w * A; ctx.strokeStyle = kl; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(q.x, q.y); ctx.stroke(); };
+  ctx.globalCompositeOperation = 'source-over'; ctx.lineCap = 'round';
+  if (vol) lijn(P(0.97), 0.055, 'rgba(' + GS.goud + ',' + (0.5 + 0.2 * adem) + ')');
+  lijn(b, 0.02, 'rgba(' + GS.koper + ',' + (0.4 + 0.2 * adem) + ')');
+  if (p > 0.02){ lijn(m, 0.024, 'rgb(' + GS.goud + ')'); lijn(m, 0.011, 'rgb(' + GS.licht + ')'); }
+  ctx.globalCompositeOperation = 'lighter';
+  if (!vol){ gsStip(ctx, GS.licht, m.x, m.y, A * 0.05, 0.9); gsStip(ctx, GS.goud, (a.x + m.x) / 2, (a.y + m.y) / 2, A * (0.04 + 0.1 * p), 0.5); return; }
+  const flits = s.licht ? 0 : Math.max(0, 1 - s.ladT / 0.6);
+  for (let i = 0; i <= 6; i++){ const q = P(i / 6); gsStip(ctx, GS.goud, q.x, q.y, A * (0.13 + 0.03 * adem), 0.3); }
+  if (flits > 0){ const q = P(0.5); gsStip(ctx, GS.licht, q.x, q.y, A * (0.2 + 0.6 * (1 - flits)), flits); }
+}
 function ndoBegin(s){ s.slagN++; s._raakI = -1; s.tell = 0; s.houd = null; nanReis(s); s.offOud = s.off; }   // instappen halverwege een animatie: zonder sprong
 // ---- het geluid dat hij als vijand anders doet ----
 function ndoStil(s, k){ return (k === 'pijn' && s.anim === 'geraakt') || (k === 'tooslow' && !s.gezien); }   // de pijnkreet komt uit een zak (hitNando)
 // ---- de worpen ----
 function ndoLos(s, soort){                         // hij laat los: wat vliegt er
   if (soort !== 'groot') return soort;
-  if (s.licht) return 'licht';
+  if (s.licht){ s.lad = 0; return 'licht'; }
   s.leeg = true; s.leegWank = false; return 'groot';
 }
 function ndoVliegVloer(v){ const f = javFloor(v.x, reiPl || [], v.base + v.y * CHAR_H); return f === -Infinity ? -99 : (f - v.base) / CHAR_H; }
@@ -66841,7 +66869,9 @@ function ndoVliegRaak(v, A){
   if (!W.licht && (invuln > v0 || stokBlok.vang !== b0)){ v.dicht = v.val = true; if (mpCoopAan()) pvpZend({ t: 'ndoV', id: v.id }); }   // hij valt voor je voeten
   if (invuln > v0 && stokBlok.vang === b0){ ndoRaakStop(null); ndoBleed(); }
 }
-function ndoRaakStop(s){ hitstop = Math.max(hitstop, NDO.stop.amir); if (s) ndoHap(s, NDO.stop.amir); }   // hij raakt jou: even stil (solo de wereld, Co-op alleen hij)
+function ndoRaakStop(s){
+  if (s && ndoLaadt() && s.lad < 1) s.lad = Math.min(0.999, s.lad + NDO.lading.eraf / NDO.lading.koel);
+  hitstop = Math.max(hitstop, NDO.stop.amir); if (s) ndoHap(s, NDO.stop.amir); }   // hij raakt jou: even stil (solo de wereld, Co-op alleen hij)
 function ndoHap(s, t){ s._hap = { tot: performance.now() + t * 1000, a: s.anim, f: s.fr }; }
 let ndoBleedZak = [];
 function ndoBleed(){                               // Bleed quiet: 1 op 3 als hij je raakt
@@ -66981,7 +67011,7 @@ function ndoSlaat(s, anim){
 function ndoGooit(s){
   const k = ndoTrek(s, 'worpZak', () => NDO.worpZak.slice(), q => !(q === 'worpg' && s.vorigeWorp === 'worpg'));
   s.worpT = NDO.worpTussen; if (k === 'ren') return false;
-  s.vorigeWorp = k; s.licht = k === 'worpg' && ndoHelft2(s) && ndoZ().licht > 0 && ndoKans(s, 'lichtZak', 1, 2);
+  s.vorigeWorp = k; s.licht = k === 'worpg' && !ndoLaadt() && ndoHelft2(s) && ndoZ().licht > 0 && ndoKans(s, 'lichtZak', 1, 2);
   nanZet(s, k); return true;
 }
 function ndoDenk(s, dt){                           // in een lus: kijken, komen, gooien of slaan
@@ -67002,6 +67032,9 @@ function ndoDenk(s, dt){                           // in een lus: kijken, komen,
   if (s._ontwijk || s.slam || s.wacht > 0) return doe('stil');
   const doel = mpcWissel && typeof mpcWissel.p === 'string', hoog = mpCoopAan() && !doel && Math.abs(vloerBij(playerX(), ph) - (s.base || 0)) > NDO.niveau * CHAR_H;
   if (mpCoopAan() && (mpRustAan(s) || (hoog && ver < 1.5))) return doe('stil');   // net binnen, of je staat op een galerij: hij wacht eronder
+  if (ndoLaadt() && s.lad >= 1 && !hoog && !doel && ver > NDO.lading.van && ver < NDO.lading.tot){   // vol: nu komt het gouden zwaard
+    s.licht = true; s.worpT = NDO.worpTussen; s.vorigeWorp = 'worpg'; nanZet(s, 'worpg'); return 1;
+  }
   if (!hoog && !doel && (ver > NDO.worpVer || s.vastT > 0.5) && s.worpT <= 0 && ndoGooit(s)) return 1;   // doel: de poort of de wachter van The Raid
   s.plan = s.plan || ndoPlan(s);
   if (!hoog && ver <= (s.plan === 'haal4' ? NDO.steek : NDO.bij)){ const k = s.plan; s.plan = null; ndoSlaat(s, k); return 1; }
@@ -67020,6 +67053,7 @@ function ndoKomst(s){
 function updateNando(s, dt, plats, cliff){
   reiPl = plats; reiCl = cliff; s._k = 1; ndoKomst(s);
   if (s.anim === 'salto') dt /= vsPlasTraagK(s);   // uit het vuur springen gaat op volle snelheid
+  ndoLaadStap(s, dt);
   for (const k of ['flash', 'inv', 'reactT', 'wankT', 'goudT', 'worpT']) if (s[k] > 0) s[k] = Math.max(0, s[k] - dt);
   reiFxStap(s, dt);
   if (!nanData || !nanImgs) return;
@@ -67181,6 +67215,8 @@ function ndoTekenKern(s, x, voeten, alpha, scale){
   if (!nanBeeldTeken(s.anim, s.fr, x, voeten, s.face, alpha, scale, zak, s.flash > 0 ? s.flash * 4 : 0)) return;
   const A = CHAR_H * scale, B = ndoBlad(s, scale), P = f => ({ x: x + B.x0 + (B.x1 - B.x0) * f, y: voeten + (B.h0 + (B.h1 - B.h0) * f) * (1 - 0.075 * zak) });
   ctx.save(); ctx.globalAlpha *= alpha; ctx.globalCompositeOperation = 'lighter';
+  if (B && ndoLaadt() && s.st !== 'dood' && !(s.licht && s.anim === 'worpg' && s.fr >= NAN.los.worpg[0])) ndoLadingTeken(s, P, A);
+  ctx.globalCompositeOperation = 'lighter';
   if (k && B){                                     // de glans: kort op de punt bij een haal, langs het hele blad bij de wervel
     const W = s.anim === 'haal2' || s.anim === 'haal2x', f = W ? k : 0.55 + 0.45 * k, p = P(f), a = Math.sin(k * Math.PI), r = A * (W ? 0.2 : 0.13);
     if (W) for (let i = 0; i <= 6; i++) if (i / 6 <= k){ const q = P(i / 6); gsStip(ctx, '255,236,190', q.x, q.y, A * 0.1, 0.55); }

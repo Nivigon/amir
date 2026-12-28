@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 28-12-2026 | Het zwaard van N'ondo loopt in N'ondo: Test 3 vol met goud licht, net als Golden Opportunity; is het vol, dan gooit hij een lichtversie en houdt hij zijn eigen zwaard | Tom: je moet het effect herkennen als je later zelf de speer hebt | notities/nando.md |
 | 28-12-2026 | N'ondo: Test 3 is een kopie van Test 2 met een andere timing: aanloop die hangt met het zwaard naar achteren, snelle haal, klap even stil, vlot herstel. Test 2 en Co-op houden de oude tot Tom kiest | Tom: zijn animaties voelen traag, allemaal op een tempo; "kopieer letterlijk het laatste testlevel" | notities/nando.md |
 | 28-12-2026 | Hitstop: solo staat de wereld stil, ook als N'ondo Amir raakt; in Co-op nooit, daar haperen alleen je eigen aanval en de geraakte N'ondo, op je eigen scherm | Tom: "Ja, doe maar" | notities/nando.md |
 | 28-12-2026 | Reinier en N'ondo roepen in Co-op meteen als ze het level in komen, bij iedereen op volle sterkte, met dreun en schok | Tom: je moet dan al weten dat hij er is | notities/nando.md, notities/reinier.md |
