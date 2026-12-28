@@ -1,6 +1,6 @@
 # Mystery Mission: questvenster, zijmelding en voorwerpen
 
-Gekozen door Tom op 28-12-2026. Volledige opdracht en alle besluiten: projectdoc `claude/overdracht_mystery_mission.md`.
+Gekozen door Tom op 28-12-2026. Volledige opdracht en alle besluiten: `notities/mystery-mission/overdracht.md`.
 **Nog niets hiervan is ingebouwd.** Eerst als elite in een testlevel (Joyembe), niet meteen in Survival.
 
 | bestand | wat |
@@ -13,7 +13,7 @@ Gekozen door Tom op 28-12-2026. Volledige opdracht en alle besluiten: projectdoc
 | `melding.webp`, `knop.webp` | de zijmelding en de knop "I understand" (gebouwd uit het questvenster) |
 | `envelop.webp` | de envelop die je koopt (de slang komt van de zak: die van Grok las als een letter S) |
 | `questlog.webp` | het knopje voor het questlog, toets L |
-| `schild_leer.png` | voorkant van het lederen schild van de lijfwachten; per stand vervormen volgens `claude/schild_vervangen_script.md` |
+| `schild_leer.png` | voorkant van het lederen schild van de lijfwachten; per stand vervormen volgens `notities/mystery-mission/schild_vervangen_script.md` |
 | `missie_joyembe.json` | de tekst met per stuk de tijd in het geluid |
 | `homemade-apple.woff2` | het handschrift van de naam (licentie ernaast); de rest is Bree Serif uit `design/fonts/` |
 | `bron/` | de originele Grok-bestanden, met de hele Grok-ID in de naam |
