@@ -83,7 +83,8 @@ netwerk) met andere wapens.
   (`buitZwaardGeef`, `buit_zwaard`, `INV_DING.zwaard`). Op de grond is `{ speer }` het zwaard en `{ gouden }` de speer zelf. Wie het zwaard
   of de speer heeft, telt als "heeft er al een" (`lrolHeb('speer')`).
 - **Bij de toonbank:** E, dan Shop of "Give Duka Brother's Blade". Zijn al je speerplekken al van een speciale speer, dan neemt hij het niet
-  aan (`dukaKovuGeef`). Aan het eind geeft `buitSpeerGeef` de speer.
+  aan (`dukaKovuGeef`) en zegt de melding hoe je plek maakt: een speer verkopen of het Extra spear slot kopen (heb je dat al, dan alleen
+  verkopen). Aan het eind geeft `buitSpeerGeef` de speer.
 - **De reeks:** clip 1 en 2 met het zwaard, geen vertelclip, dan clip 3. Zijn regel (`DKOVU.stem.blad`, `sounds/duka/brothersblade.mp3`, 8,6 s)
   begint `DZWAARD.zeg` s in clip 2 en is net uit als het breekt.
 - **Het breken is in code** (`dukaZwaardBlad`): twee klappen op de pieken van `sounds/kovu/breek.mp3`, de greep rolt weg, de schacht schuift
