@@ -2,7 +2,7 @@
 
 De man met de rode jas die messen uit zijn jas trekt. Een elite, ongeveer zo zwaar als Reinier, geen baas (regel 12). In Test Lab,
 Elite tests, N'ondo: **N'ondo: Test 1** (`NANDO_1`, je bestuurt hem zelf, zonder tegenstander) en **N'ondo: Test 2** (`NANDO_2`, Amir vecht
-tegen hem). Ook in de sandbox (knop N'ondo). In Co-op zit hij nog niet.
+tegen hem), en **N'ondo: Test 3** (`NANDO_3`, letterlijk Test 2 met een andere timing, zie hieronder). Ook in de sandbox (knop N'ondo). In Co-op zit hij nog niet.
 
 ## Hem zelf besturen (NAN, N'ondo: Test 1)
 
@@ -50,7 +50,45 @@ variant in `reinieren` (`s.nando`), zoals Reina: `makeNando`, `updateNando`, `hi
   speelt dat het level uit (`level.eindElite`). Geen drop.
 - **Het paneel** N'ondo: tune (`level.nandoTune`, `NDO.schuif`): levens, rensnelheid, waarschuwing, pauze, speren (van 5), grondklap (van 3), vuur (van 3), tijd
   tussen reacties, begin tweede helft, lichtworp aan of uit, pauze voor hij valt. Bewaard in de browser.
-- **Test:** `node tools/nando_gevecht_test.js [map] [--deel=...]`.
+- **Test:** `node tools/nando_gevecht_test.js [map] [--level=3] [--deel=...]`.
+
+### De timing van Test 3 (`NAN_TEMPO`, Tom, 28-12-2026)
+
+Tom vond zijn slagen traag, "allemaal op een tempo". Gemeten: bijna alles liep op 40 ms per beeld, het tempo van de Grok-clip (24 per s), en de
+waarschuwing hing op het eerste beeld. Amirs tweede stokslag doet zijn zwaai in 60 ms en houdt de klap daarna ruim 350 ms vast. Test 3 heeft nu:
+
+- **Aanloop:** hij wacht op `houd` (beeld 2, bij de wervel 3), met het zwaard naar achteren, 0,3 / 0,42 / 0,55 s uit de zak.
+- **Haal:** 16 tot 18 ms per beeld (was 40). **Klap:** 140 tot 150 ms stil. **Herstel:** vlotter.
+- De kruishaal duurt nu 1,1 s in plaats van 1,6 (zonder de waarschuwing). Van het begin tot het eerste raakbeeld: 0,63 s, was 0,72.
+- Raakbeelden, afstanden, schade, `trek` (de open plek na de grote worp), `geraakt`, `salto` en de dood zijn gelijk gebleven.
+- Voor een speer telt een ruimer stuk van de draai als ontwijken (`NAN_TEMPO.wijk`), want de draai is korter; het blijft 3 van 5.
+- **De dolk** (Tom, 28-12, na het spelen: te weinig tijd om te reageren): het pakken duurt langer (0,89 s van het begin tot hij loslaat, was 0,74) en hij
+  vliegt een tiende trager (`NAN_TEMPO.worp`). Het grote zwaard is niet anders.
+- **De benen** (Tom, 28-12: de ren ziet er suf uit): twee passen in 1,16 s in plaats van 1,88 (`NAN_TEMPO.benen`), het beentempo van Amir op die snelheid. Hij rent
+  niet harder, dus zijn voet schuift iets. De lus heeft maar 9 beelden, dus trager hapert hij ook. De voetstappen staan overal harder (`NAN.tik`).
+- **Overal aanzetten** (Test 2, sandbox, Co-op): alleen `nanTempoAan` aanpassen. In Co-op moet `ndoKl` de vastgehouden aanloop dan ook bij de gast
+  goed tonen: `s.tell` zet de klok daar al stil, dus nakijken met `tools/mptest.js --nando`.
+
+**De les voor elke nieuwe vijand:** Grok geeft de beweging, niet de timing. Zet na het knippen altijd zelf drie stukken: aanloop die hangt op
+het verste punt, haal van 16 tot 25 ms per beeld, klap even stil, vlot herstel. Reina's stoot en dash hebben hetzelfde probleem (ideeënlijst van Tom).
+
+### Zijn zwaard laadt op (`NDO.lading`, Tom, 28-12-2026, alleen Test 3)
+
+Van dit zwaard wordt Golden Opportunity gemaakt, dus je herkent het effect later in je eigen speer (`GS`, `notities/speer.md`).
+
+- De koperen groef in zijn blad gloeit altijd en loopt vol goud (`ndoLaadStap`, `ndoLadingTeken`): in 13 s, in de tweede helft in 9. Raakt hij je
+  van dichtbij, dan scheelt dat 2 s, net als bij de speer.
+- **Vol:** het hele blad gloeit goud, met het geluid van de volle speer. Zijn volgende daad op 0,9 tot 6,5 Amir is de gouden lichtworp (`s.licht`,
+  `worpg`): een lichtversie vliegt dwars door iedereen, zijn eigen zwaard houdt hij. Bukken helpt. Daarna begint het opnieuw.
+- In Test 3 vervangt dit de toevallige lichtworp van de tweede helft; Test 2 en Co-op hebben die nog. De getallen zijn een voorstel van Claude.
+- Test: `node tools/nando_gevecht_test.js --level=3 --deel=lading`.
+
+### De klap en zijn komst (28-12-2026, overal)
+
+- **Hitstop:** jij raakt hem 0,05 s (open 0,09), hij raakt jou 0,07 (`NDO.stop`), met een trilling (`ndoHap`). Solo staat de wereld stil. In Co-op
+  nooit: daar hapert alleen de aanval van je eigen Amir, en blijft het beeld van N'ondo staan (`COOP_HAP`, geldt voor elke hitstop in Co-op).
+- **Komst** (`ndoKomst`): "Two blades. One grave." met de dreun en de schok van Reinier. In Co-op meteen als hij het level in komt, bij iedereen op volle
+  sterkte. Eerst pas binnen 6 Amir, zachter op afstand, en nooit als je hem al eerder raakte. Reinier roept in Co-op nu ook meteen (`reiStemStap`).
 
 ## Zijn zwaard, en de speer die ervan komt
 
@@ -83,7 +121,8 @@ netwerk) met andere wapens.
   (`buitZwaardGeef`, `buit_zwaard`, `INV_DING.zwaard`). Op de grond is `{ speer }` het zwaard en `{ gouden }` de speer zelf. Wie het zwaard
   of de speer heeft, telt als "heeft er al een" (`lrolHeb('speer')`).
 - **Bij de toonbank:** E, dan Shop of "Give Duka Brother's Blade". Zijn al je speerplekken al van een speciale speer, dan neemt hij het niet
-  aan (`dukaKovuGeef`). Aan het eind geeft `buitSpeerGeef` de speer.
+  aan (`dukaKovuGeef`) en zegt de melding hoe je plek maakt: een speer verkopen of het Extra spear slot kopen (heb je dat al, dan alleen
+  verkopen). Aan het eind geeft `buitSpeerGeef` de speer.
 - **De reeks:** clip 1 en 2 met het zwaard, geen vertelclip, dan clip 3. Zijn regel (`DKOVU.stem.blad`, `sounds/duka/brothersblade.mp3`, 8,6 s)
   begint `DZWAARD.zeg` s in clip 2 en is net uit als het breekt.
 - **Het breken is in code** (`dukaZwaardBlad`): twee klappen op de pieken van `sounds/kovu/breek.mp3`, de greep rolt weg, de schacht schuift

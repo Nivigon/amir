@@ -1,10 +1,11 @@
 // Proefrit voor het gevecht met N'ondo (NDO, notities/nando.md): laadt N'ondo: Test 2 en bewijst wat de overdracht vroeg.
-//   node tools/nando_gevecht_test.js [map voor de afdrukken] [--deel=komt,bukken,spring,speer,open,dood,worp,slam,vuur,blad,vecht]
+//   node tools/nando_gevecht_test.js [map voor de afdrukken] [--level=3] [--deel=komt,bukken,spring,speer,open,dood,worp,slam,vuur,blad,vecht]
 // Bukken en springen worden stap voor stap nagerekend (vast 1/60 s), de speren, de grondklap en het vuur lopen in het echte spel.
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..'), args = process.argv.slice(2);
 const shots = args.find(a => !a.startsWith('--')) || null, deel = ((args.find(a => a.startsWith('--deel=')) || '').slice(7) || '').split(',').filter(Boolean);
+const LV = +((args.find(a => a.startsWith('--level=')) || '').slice(8) || 2);   // 2 of 3 (Test 3: de snelle haal)
 const wil = k => !deel.length || deel.includes(k);
 let mis = 0; const zeg = (ok, t) => { if (!ok) mis++; console.log((ok ? 'goed  ' : 'FOUT  ') + t); };
 const srv = http.createServer((q, r) => {
@@ -26,7 +27,7 @@ const srv = http.createServer((q, r) => {
   await page.waitForFunction(() => typeof setLevel === 'function' && typeof NANDO_LEVELS !== 'undefined');
   await page.waitForTimeout(1000);
   const start = async wapen => {
-    await page.evaluate(w => { duoKeuze.wapen = w; setLevel(1, NANDO_LEVELS); duoKeuzeDoor = true; beginPlay('normal'); }, wapen);
+    await page.evaluate(([w, LV]) => { duoKeuze.wapen = w; setLevel(LV - 1, NANDO_LEVELS); duoKeuzeDoor = true; beginPlay('normal'); }, [wapen, LV]);
     await page.waitForFunction(() => running && !laadWacht); await page.waitForTimeout(300);
     await page.evaluate(() => { world = -1100; lives = 99; });
     await page.waitForFunction(() => reinieren.length && nanData && nanKlaar());
@@ -42,6 +43,28 @@ const srv = http.createServer((q, r) => {
         world = w0; ph = h0; invuln = 0; hurt = 0; knock = 0; lives = 99; s.wacht = 1e9; return raak; };
     });
   };
+  if (wil('tempo')){                               // hoe lang duurt elke fase echt, met de waarschuwing erbij
+    await start('speer');
+    const r = await page.evaluate(() => { const uit = {}; for (const a of ['haal1', 'haal4', 'haal2']){ const s = stel(3, 1); s._tellZak = s.tellZak = [0.42, 0.42]; ndoSlaat(s, a); let t = 0, raak = null, beeld = null, hang = 0;
+      while (s.anim === a && t < 5){ if (s.tell > 0){ hang += 1 / 60; beeld = s.fr; } updateNando(s, 1 / 60, reiPl, reiCl); t += 1 / 60; if (raak === null && ndoSlagNr(s) >= 0) raak = t; } uit[a] = { hangt: beeld + ' (' + hang.toFixed(2) + ' s)', totRaak: +raak.toFixed(2), totaal: +t.toFixed(2) }; } return uit; });
+    console.log('      ', JSON.stringify(r)); zeg(Object.values(r).every(q => q.totRaak >= 0.45), 'van het begin van een slag tot het eerste raakbeeld minstens 0,45 s');
+  }
+  if (wil('stop')){                                // de hitstop: solo staat de wereld stil, in Co-op alleen zijn beeld en de aanval van Amir
+    await start('speer');
+    const r = await page.evaluate(() => { const uit = {}; let s = stel(1, 1); hitstop = 0; s.wankT = 9; hitNando(s, 'steek'); uit.solo = hitstop;
+      hitstop = 0; stel(0.9, 1); s = N(); invuln = 0; nanZet(s, 'haal1'); for (let i = 0; i < 90 && !hitstop; i++) updateNando(s, 1 / 60, reiPl, reiCl); uit.amir = hitstop; uit.hap = s._hap && s._hap.a;
+      const oud = mpCoopAan; mpCoopAan = () => true; hitstop = 0.05; coopHapRust = 0; coopHapStap(1 / 60); uit.coop = [hitstop, coopHapT]; uit.dt = [coopHapDt(0.04), +coopHapDt(0.04).toFixed(3)]; hitstop = 0.05; coopHapStap(0.01); uit.rust = [hitstop, coopHapT]; mpCoopAan = oud; coopHapT = coopHapRust = 0;
+      return uit; });
+    console.log('      ', JSON.stringify(r)); zeg(r.solo === 0.05 && r.amir === 0.07 && r.hap === 'haal1' && r.coop[0] === 0 && r.coop[1] === 0.05 && r.dt[0] === 0 && r.dt[1] === 0.03 && r.rust[0] === 0 && r.rust[1] <= 0, 'de hitstop: solo de wereld, Co-op alleen de aanval');
+  }
+  if (wil('lading') && LV === 3){                  // zijn zwaard loopt vol goud, en dan gooit hij de lichtworp; een klap op jou scheelt 2 s
+    await start('speer');
+    for (const [naam, lad] of [['half', 0.55], ['vol', 1]]){ await page.evaluate(l => { const s = stel(1.3, 1); s.lad = l; s.ladT = 0.3; paused = true; }, lad); await page.waitForTimeout(250); await foto('lading_' + naam); await page.evaluate(() => { paused = false; }); }
+    const r = await page.evaluate(() => { const uit = {}; let s = stel(4, 1); s.lad = 0; s.hp = 14; s.maxHp = 14; let t = 0; while (s.lad < 1 && t < 30){ ndoLaadStap(s, 1 / 60); t += 1 / 60; } uit.vol = +t.toFixed(1);
+      s.wacht = 0; s.worpT = 9; for (let i = 0; i < 200 && s.anim !== 'worpg'; i++) updateNando(s, 1 / 60, reiPl, reiCl); uit.a = s.anim; uit.licht = s.licht; for (let i = 0; i < 200 && s.lad >= 1; i++) updateNando(s, 1 / 60, reiPl, reiCl);
+      uit.los = [s.lad, s.leeg, nanVlieg.map(v => v.soort).join()]; for (let i = 0; i < 200 && s.anim === 'worpg'; i++) updateNando(s, 1 / 60, reiPl, reiCl); uit.na = s.anim; s.lad = 0; invuln = 0; ndoRaakStop(s); uit.eraf = +(s.lad * NDO.lading.koel).toFixed(2); return uit; });
+    console.log('      ', JSON.stringify(r)); zeg(Math.abs(r.vol - 13) < 0.2 && r.a === 'worpg' && r.licht && r.los[0] < 0.1 && !r.los[1] && /licht/.test(r.los[2]) && r.na === 'stil' && r.eraf === 2, 'vol goud: hij gooit het gouden zwaard en houdt zijn eigen');
+  }
   if (wil('komt')){
     await start('speer');
     await page.evaluate(() => { world = N().x + 5.5 * reinaA(); });

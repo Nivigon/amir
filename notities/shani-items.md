@@ -30,6 +30,7 @@ zet alles op hoogte 300 zoals `hppotion.png`, maakt de maskers en de voorbeelden
 | `tegengif_flacon.png` | slanke flacon met een band en een slangentand aan het koord | idem (rechts) |
 | `tegengif_*_masker.png` | wit = het grijze vlak dat de code omkleurt | |
 | `voorbeelden/tegengif_<vorm>_<gif>.png` | voorgekleurd: `schorpioen`, `zwarte_slang`, `blauwe_slang`, `fosfor`; `tegengif_dubbel_schorpioen.png` is de schorpioenvorm (er is geen dubbele met slang in schorpioenkleur) | |
+| `ward_zwart.png`, `ward_knock.png` | alleen voor het keuzevak van de Serpent Ward: de dubbele kalebas in de kleur van het licht van het amulet (`WARDKLEUR`, `python3 tools/shani_items.py --ward`) | |
 
 Grok-pagina's: https://grok.com/imagine/post/4ea3b44d-fc28-4c15-97e7-03c0044ae07b en
 https://grok.com/imagine/post/38c48d76-937a-4fab-b9b8-bef77161f912 en de schorpioen-edit

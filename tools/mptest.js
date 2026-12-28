@@ -1047,8 +1047,8 @@ async function nandoProef(R){
   if (wil('raak')){
   // de treffer van een gast
   await stel(); await zet(9, 1); await wacht(700);
-  const tr = await G.page.evaluate(() => { hitstop = 0; hitReinier(N(), 'steek'); return hitstop; });
-  meld(await tot(H.page, () => N().hp === 98, null, 3000) && tr === 0 && await H.page.evaluate(() => hitstop <= 0), 'de gast raakt hem: een leven eraf, en niemands beeld staat stil');
+  const tr = await G.page.evaluate(() => new Promise(k => { hitstop = 0; hitReinier(N(), 'steek'); const hap = !!N()._hap; requestAnimationFrame(() => requestAnimationFrame(() => k([hitstop, hap]))); }));   // COOP_HAP: geen freeze, wel zijn beeld
+  meld(await tot(H.page, () => N().hp === 98, null, 3000) && tr[0] <= 0 && tr[1] && await H.page.evaluate(() => hitstop <= 0), 'de gast raakt hem: een leven eraf, en niemands beeld staat stil');
   meld(await tot(G.page, () => N()._hp === 98 && N().bloed && N().bloed.length, null, 3000), 'de gast ziet het bloed');
   await wacht(1500); await stel(); await G.page.evaluate(() => { gsKlap('reinieren', N(), 2, 1); });
   meld(await tot(H.page, () => N().hp === 97, null, 3000), 'Golden Opportunity van de gast geeft zijn volle schade');
