@@ -85,8 +85,8 @@ const srv = http.createServer((q, r) => {
   }
   if (wil('spring')){
     await start('speer');
-    const u = await page.evaluate(() => { const r = {}; for (const k of [-1, 1]) for (const v of [0.6, 0.9, 1.2]){ const st = speel('haal4', v, k), ok = []; for (let t = -0.4; t < 0.4; t += 0.04) if (!speel('haal4', v, k, t).some(f => f < 12)) ok.push(t.toFixed(2)); r[k + '/' + v] = [st.length, ok]; }
-      const h = speel('haal1', 0.9, 1), ver = speel('haal1', 2.2, 1); return { r, h, ver }; });
+    const u = await page.evaluate(LV => { const r = {}; for (const k of [-1, 1]) for (const v of [0.6, 0.9, 1.2]){ const st = speel('haal4', v, k), ok = []; for (let t = -0.4; t < 0.4; t += 0.04) if (!speel('haal4', v, k, t).some(f => f < 12)) ok.push(t.toFixed(2)); r[k + '/' + v] = [st.length, ok]; }
+      const h = speel('haal1', 0.9, 1), ver = speel('haal1', LV === 3 ? 3 : 2.2, 1); return { r, h, ver }; }, LV);   // Test 3 heeft een uitval
     console.log('      ', JSON.stringify(u.r));
     zeg(Object.values(u.r).every(q => q[0] >= 1 && q[1].length >= 2), 'een sprong op tijd gaat over de steek, staand raakt hij');
     zeg(u.h.length === 2 && !u.ver.length, 'de kruishaal raakt twee keer van dichtbij (' + u.h + ') en niet als je weg stapt');
