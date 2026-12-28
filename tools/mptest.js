@@ -61,6 +61,9 @@
 //                                        Mfalme Mchanga, de drie rondes, en terug naar de Water Court en Ishmul (--shots map)
 //                                        met --lagen het vinkje Two levels aan: de richels en overal dezelfde bres (ARN_BRES),
 //                                        elke speler klimt en valt erdoor, en een chaser op de looprand gaat de bres niet over (--spoor: elke sprong per beeld)
+//   node tools/mptest.js --missie --cb --spelers 2   de Mystery Mission in Co-op (MIS, JOY): de gast koopt en opent, de host krijgt hem als hulp,
+//                                        Joyembe met raaf, sjaal en wachten bij de gast, gelukt (15 goud voor de host) en gestolen, terug na een refresh, de koper weg
+//   node tools/mptest.js ... --leeg      een leeg plaatje voor bijna alle figuren: veel sneller op een trage machine, voor proeven die niet naar beelden kijken
 //   node tools/mptest.js ... --cb        met het Chromebook-profiel (de kleine spriteset): op een machine met weinig geheugen
 //                                        (--cb gast: alleen die spelers, de rest de grote set)
 //   node tools/mptest.js --geheim --kaart ishmul   het geheim van de winkel bij elke speler: Duka draait zich om en ieder
@@ -248,6 +251,7 @@ function server(){
     const s = http.createServer((req, res) => {
       const p = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]));
       if (!p.startsWith(ROOT)){ res.writeHead(403); res.end(); return; }
+      if (args.includes('--leeg') && /\/(karakters|enemies)\/.*\.(png|webp|jpg)$/.test(p) && !/bandiet_joyembe|raaf|gerard1/.test(p) && fs.existsSync(p)){ res.writeHead(200, { 'Content-Type': 'image/png' }); res.end(LEEG); return; }
       fs.readFile(p, (err, data) => {
         if (err){ res.writeHead(404); res.end(); return; }
         res.writeHead(200, { 'Content-Type': TYPES[path.extname(p)] || 'application/octet-stream' });
@@ -258,6 +262,7 @@ function server(){
   });
 }
 
+const LEEG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAQAAABpN6lAAAAAN0lEQVR42u3BMQEAAADCoPVPbQwfoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAtwGAgAABfY2TzQAAAABJRU5ErkJggg==', 'base64');   // --leeg: een leeg plaatje van 128x128
 const wacht = ms => new Promise(ok => setTimeout(ok, ms));
 async function tot(page, f, arg, max = 30000){
   const t = Date.now();
@@ -1679,6 +1684,64 @@ async function kvRondeProef(R){
   for (const r of R) meld(await r.page.evaluate(() => kvTrapAlfa() < 0.1), r.wie + ': geen opstapjes meer');
   for (const r of R) meld(await tot(r.page, () => !kv && heistKist.st === 'dicht', null, 3000), r.wie + ': de kar van de karavaanronde is weg');
   for (const r of R) meld(await r.page.evaluate(() => kvAlfa(Math.min(...level.cliffs.map(c => c.x)) + 20) === 1), r.wie + ': wie van links komt is te zien (geen infade buiten een karavaan)');
+  for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
+}
+// --missie: de Mystery Mission (MIS) met twee spelers. De gast opent een envelop, de host krijgt hem als hulp. Joyembe komt met zijn wachten;
+// bij de gast hebben hij zijn raaf en zijn sjaal en telt zijn schildklap half. Eerst geeft de gast de laatste klap, dan (tweede missie) de host.
+// node tools/mptest.js --missie --cb --spelers 2 [--breed 1920 --hoog 1080 --shots map]
+const globaalMeld = (...a) => meld(...a);
+async function missieProef(R){
+  const H = R[0], G = R[1], ev = (r, f, a) => r.page.evaluate(f, a);
+  const meld = (ok, wat, x) => globaalMeld(ok, wat + (x === undefined ? '' : ' ' + JSON.stringify(x)));
+  const schiet = async (r, naam) => { if (shots){ await wacht(400); await r.page.screenshot({ path: path.join(shots, 'missie_' + naam + '.png') }); } };
+  for (const r of R) await ev(r, () => { godMode = true; MPC.reviveNa = 999; MPC_LEIBAND.max = 1e9; });
+  await ev(H, () => { const C = pvp.coop; C.rij = []; C.ronde = 6; C.fase = 'proef'; for (const q of MPC_LIJSTEN) mpcZet(q, []); });
+  meld(await ev(G, () => misCoop() && !misTest() && misS.fase === 'geen'), 'gast: Co-op, nog geen missie');
+  const open = r => ev(r, () => { misGekocht(); misOpen('missie'); misVraag(true); });
+  await open(G);
+  meld(await tot(H.page, () => pvp.coop.mis && pvp.coop.mis.length === 1, null, 8000), 'host: hij weet dat de gast opende', await ev(H, () => pvp.coop.mis));
+  meld(await ev(H, () => misS.hulp.length === 1 && misMeldingAan() && /Help/.test(document.querySelector('#misml .x').textContent) && /killing blow/.test(document.querySelector('#misml .x').textContent)), 'host: de zijmelding om te helpen', await ev(H, () => document.querySelector('#misml .x').textContent));
+  await schiet(H, 'hulp');
+  meld(await ev(G, () => misS.hulp.length === 0 && misS.fase === 'lezen'), 'gast: leest, en krijgt zichzelf niet als hulp');
+  await ev(G, () => { misVensterSluit(); misMeldingWeg(); }); await ev(H, () => misMeldingWeg());
+  // de ronde waarin hij komt; de rest van de rij eruit
+  const komt = async () => {
+    await ev(H, () => { const C = pvp.coop, M = C.mis.find(M => M.st === 'wacht'); C.ronde = M.n - 1; C.fase = 'wacht'; C.klok = 0.05; });
+    meld(await tot(H.page, () => pvp.coop.fase === 'golf' && (pvp.coop.rij.some(q => q.k === 'joyembe') || bandieten.some(s => s.joy)), null, 15000), 'host: zijn ronde');
+    await ev(H, () => { const C = pvp.coop; C.rij = C.rij.filter(q => q.k === 'joyembe'); C.spawnKlok = 0; });
+    for (const r of R) meld(await tot(r.page, () => bandieten.some(s => s.joy) && schildmannen.filter(s => s.lw).length === 2, null, 15000), r.wie + ': Joyembe is er met twee wachten');
+  };
+  await komt();
+  await ev(H, () => { for (const q of MPC_LIJSTEN) if (!q.los) mpcZet(q, q.l().filter(o => o.joy || o.lw)); });
+  meld(await tot(G.page, () => { const s = bandieten.find(s => s.joy); return s.raaf && s.raaf.fase === 'zit' && s.sjaal && s.maat > 1 && s.naam === JOY.naam; }, null, 8000), 'gast: raaf op de schouder, sjaal, maat en naam', await ev(G, () => { const s = bandieten.find(s => s.joy); return { raaf: s.raaf && s.raaf.fase, sjaal: !!s.sjaal, maat: s.maat, naam: s.naam, hp: s.hp, max: s.maxHp }; }));
+  await ev(H, () => { const s = bandieten.find(s => s.joy); s.joy.wek = true; });
+  meld(await tot(G.page, () => { const s = bandieten.find(s => s.joy); return s && s.raaf.fase !== 'zit' && s.joy.fase === 'vecht'; }, null, 10000), 'gast: het gevecht begint, de raaf vliegt op');
+  await ev(G, () => { const s = bandieten.find(s => s.joy); world = s.x + 1.7 * joyA(); ph = terrainH(world); }); await schiet(G, 'gevecht');
+  const half = await ev(G, () => { const s = schildmannen.find(s => s.lw), o = schbSterf; return [s.schild, s.schildHalf, s.lw]; }); meld(half[0] === 3, 'gast: de stand van het leren schild komt mee', half);
+  const dood = p => ev(H, p => { schildmannen.length = 0; const s = bandieten.find(s => s.joy); let n = 0; while (s.state !== 'dood' && n++ < 12){ s.inv = 0; mpcTrefStempel(s, p); hitBandiet(s); } if (s.state === 'dood') return [s.mkDoor, s.mkP]; }, p);
+  const d1 = await dood(1);
+  meld(await tot(G.page, () => misS.fase === 'gelukt', null, 8000), 'gast gaf de laatste klap: Mission complete', d1); await schiet(G, 'gelukt');
+  meld(await tot(H.page, () => misS.hulp[0].st === 'gelukt', null, 3000), 'host: gelukt, 15 goud te halen', await ev(H, () => document.querySelector('#misbanner').textContent));
+  await ev(H, () => { if (!misLogAan) misLogWissel(); }); await wacht(500); await schiet(H, 'log'); await ev(H, () => misLogDicht());
+  meld(await ev(H, () => misJerMoet()), 'Jeradi komt zeker');
+  meld(await tot(G.page, () => { const s = bandieten.find(s => s.joy); return s && ['neer', 'lijk'].includes(s.raaf.fase); }, null, 20000), 'gast: de raaf landt op zijn lijk');
+  let r = await ev(H, () => { const g = pvp.coop.goud; misHaal(); return [pvp.coop.goud - g, misHaalKan(), misJerMoet()]; }); meld(r[0] === 15 && !r[1] && r[2], 'host haalt precies 15 goud, voor de gast ligt er nog iets', r);
+  await ev(G, () => misHaal()); meld(await ev(G, () => misS.fase === 'zak' && invLijst().includes('mzak')) && await tot(H.page, () => !misJerMoet(), null, 5000), 'gast haalt de zak, nu ligt er niets meer');
+  // de tweede missie: de host koopt, de gast geeft de laatste klap
+  await ev(H, () => { const C = pvp.coop; C.fase = 'proef'; C.rij = []; for (const q of MPC_LIJSTEN) mpcZet(q, []); });
+  await open(H); await ev(H, () => misVensterSluit()); meld(await tot(G.page, () => misS.hulp.length === 1, null, 8000), 'gast: nu helpt hij de host');
+  if (args.includes('--weg')){
+    await ev(H, () => pvpGastWeg(1, 'A player left.')); await wacht(800); meld(await ev(H, () => !!pvp && running && pvp.coop.mis[1].st === 'wacht'), 'de gast is weg: de missie van de host blijft');
+  } else {
+    await komt(); await dood(1);
+    meld(await tot(H.page, () => misS.fase === 'mislukt', null, 5000), 'de gast gaf de laatste klap: Mission failed bij de host', await ev(H, () => misS.waarom)); await schiet(H, 'mislukt');
+    meld(await tot(G.page, () => misS.hulp[0].st === 'mislukt', null, 5000), 'gast: ook mislukt', await ev(G, () => misS.hulp[0].waarom));
+    meld(await ev(H, () => !misJerMoet() && !misHaalKan()), 'niemand krijgt iets');
+    // terug na een refresh: de stand gaat mee, en wat er intussen gebeurde ook
+    const st = await ev(G, () => { misS.fase = 'zak'; misS.hulp[0].st = 'actief'; const b = JSON.parse(JSON.stringify(misBewaar())); misS = misNieuw(); return b; });
+    r = await ev(G, ([st, L]) => { misHerstel(st, L); return { f: misS.fase, h: misS.hulp.map(q => q.st), g: misS.gehad }; }, [st, await ev(H, () => pvp.coop.mis.map(M => [M.i, M.p, M.st, M.d, M.d != null ? mpSpelerNoem(M.d) : '']))]);
+    meld(r.f === 'zak' && r.h.join() === 'mislukt' && r.g, 'terug na een refresh: de zak is er nog, en de missie van de host is intussen mislukt', r);
+  }
   for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
 }
 // --jeradi: Jeradi, die het gif verkoopt (JER), in Co-op. Op ishmul, heist, raid of dye: hij is er bij allebei, op dezelfde plek,
@@ -4255,7 +4318,7 @@ async function elk(H, G){
   const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });   // muziek mag zonder tik (de muziek van de Water Court, --wc)
   const ramen = [];
   for (const wie of ['host', 'gast', 'gast2', 'gast3'].slice(0, N_SPELERS)){
-    const ctx = await browser.newContext({ viewport: { width: +opt('--breed', 1280), height: +opt('--hoog', 720) }, ...(args.includes('--hapert') ? { serviceWorkers: 'block' } : {}) });
+    const ctx = await browser.newContext({ viewport: { width: +opt('--breed', 1280), height: +opt('--hoog', 720) }, ...(args.includes('--hapert') || args.includes('--leeg') ? { serviceWorkers: 'block' } : {}) });
     // --hapert: een haperende lijn. Het eerste verzoek van een op de drie frames van Amir (ook de skin) blijft 14 s hangen,
     // zodat de waakhond (laadWaak, na 12 s) het opnieuw vraagt met ?herh=n, en een op de drie mislukt een keer (de
     // herkansing, LAAD_OPNIEUW). Daarna moet iedereen zijn outfit gewoon dragen (zie __tenue)
@@ -4947,6 +5010,7 @@ async function elk(H, G){
   if (args.includes('--arena')){ await arenaProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--patrouille')){ await patrouilleProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--markt')){ await marktProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
+  if (args.includes('--missie')){ await missieProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--jeradi')){ await jeradiProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--shani')){ await shaniProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--dc')){ await dcProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }

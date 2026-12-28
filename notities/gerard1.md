@@ -98,7 +98,9 @@ Alleen in Co-op Survival en alleen tussen de rondes. Klappen en speren gaan door
   `JER_WAAR.haken` en per ding het lapje in `JER_WAAR.waar`. Meer soorten gif: daar een regel bij. Stijl: `#winkelui.jem`.
 - **De vuurspuwer ziet Brighter Burning Oil** (`helolie`, 35 goud, sinds 27-12-2026), op het lapje waar een speerspeler het gif ziet: zie "De kalebas" in
   `notities/vuurspuwer-kit.md`. Staat Jeradi op Off, dan is de olie nergens te koop.
-- **Stokspelers** zien een leeg kistje ("Nothing for you. Not yet."): er komt later iets voor ze.
+- **De Mystery Mission** (`missie`, 20 goud): soms een envelop op lapje 4, vanaf de winkel voor ronde 6, voor elk wapen. Heeft hij een beloning voor iemand klaarliggen, dan komt hij zeker en
+  geeft E eerst die (`misHaal`). Zie `notities/joyembe.md`.
+- **Stokspelers** zien verder een leeg kistje ("Nothing for you. Not yet."): er komt later iets voor ze.
 
 ## Zijn teksten (akkoord van Tom, 24-12-2026)
 
