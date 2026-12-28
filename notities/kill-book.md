@@ -1,6 +1,6 @@
 # Kill Book: het boek met alle vijanden
 
-Stand 28-12-2026. **Nog niet gebouwd**, dit is de afspraak plus het plaatje. "Voorstel" komt van Claude en is nog niet besloten.
+Stand 28-12-2026. **Geparkeerd: een idee voor later, nog niet bouwen (Tom).** Dit zijn de afspraken plus het plaatje. "Voorstel" komt van Claude en is nog niet besloten.
 
 ## Besloten door Tom
 - Een boek met alle vijanden en hun beschrijving, zoals een pokedex. De naam is **Kill Book**, met een eigen knop (geen tab in het questlog).
@@ -10,6 +10,7 @@ Stand 28-12-2026. **Nog niet gebouwd**, dit is de afspraak plus het plaatje. "Vo
 - Guides van elites en bazen zijn een extreem zeldzame drop, voorlopig alleen in Survival of de andere single player campagnes, niet in The Back Streets of het begin. Ze zijn **alleen een drop**, niet te koop met Play Points.
 - Per speler houden we bij hoe vaak hij elke vijand heeft gedood. Dat staat in zijn Kill Book.
 - We houden ook per speler bij hoe vaak elke vijand hem heeft gedood. Dat loggen we alleen, de speler ziet het nog niet.
+- De aantallen staan op testernaam in de Sheet, net als de Play Points, zodat het boek op elk apparaat klopt (het Apps Script moet daarvoor worden uitgebreid).
 - Het plaatje: `design/killbook/kill_book.webp` (zwart leer met schedel), zoals het is, ook op de knop. Bron: `design/killbook/bron/` (het linker boek van de plaat).
 - De toetsen moeten goed te zien zijn, misschien bij mouse-over.
 
@@ -25,7 +26,6 @@ Stand 28-12-2026. **Nog niet gebouwd**, dit is de afspraak plus het plaatje. "Vo
   per soort vijand. Tel tijdens het spelen alleen mee en stuur het mee in de regel die er toch al komt, nooit een regel per kill.
 
 ## Nog open, voor Tom
-- Waar de aantallen per speler bewaard worden, zodat ze ook op een ander apparaat kloppen (net als de Play Points op testernaam, of alleen op het apparaat).
 - Co-op: telt een kill alleen voor wie de laatste klap geeft?
 - Wat geeft straat 7 van The Back Streets (daar is geen nieuwe bandiet)?
 - The Snake Pit heeft nu alleen slangen, en de zandslang alleen in de Challenge op Hard.
