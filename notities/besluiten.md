@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 28-12-2026 | N'ondo neemt in Survival 7 gewone spawns in (`MPC.nando.telt`, was 5); Reinier blijft 5. Het getal 7 is een keuze van Claude | Tom kreeg hem heel moeilijk dood met zo'n drie soorten bandieten erbij | notities/nando.md |
 | 28-12-2026 | De raven zitten in de dode boom van groot Kofara, in het bandietenkamp en op de poort van The Raid, niet in Ishmul; de witte vogel is daar weg | Tom: zwarte raven waar ze beter passen dan de witte vogel; zo horen de raven bij de bandieten en de witte vogel bij het dorp | notities/raaf.md |
 | 28-12-2026 | N'ondo krijgt dezelfde silhouetschaduw en hetzelfde licht als Amir en de bandiet, overal | Tom vroeg of hij stof, licht en schaduw al heeft net als Amir; licht en schaduw ontbraken | notities/nando.md |
 | 28-12-2026 | N'ondo laat zijn eigen kist achter: de stijl van Reiniers kist in zijn kleuren, met zijn sjerp, twee werpmessen en een slot als zijn zwaardgreep, 0,56 Amir breed | Tom: meer voor N'ondo, met iets dat naar hem verwijst, en kleiner dan die van Reinier | notities/nando.md |

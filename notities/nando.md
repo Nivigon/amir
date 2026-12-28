@@ -157,8 +157,9 @@ Tower, Ishmul en The Raid; **niet** in The Heist (de konvooien zijn vooraf gemet
 
 - **De lobby:** `MP_SOORTEN` met `uit: true`, dus standaard uit zoals Reinier (keuze van Claude). Staat hij aan, dan is er het vinkje "Brother's
   Blade drops for sure (once per game)" (`speerZeker`, `buitSpeerKans`, `C.speerGegeven`). Beide elites staan in `MPC_ELITES`.
-- **De trekking** (`mpcElites`, `mpcReiKnikker(k)`): precies de waarde van Reinier (Tom): in ronde 6 altijd, daarna 2 op 6 uit zijn eigen zak,
-  hij neemt 5 gewone spawns in, 150 punten en 15 goud (`MPC.nando`). Staan ze allebei aan, dan komt er hooguit een elite per ronde en
+- **De trekking** (`mpcElites`, `mpcReiKnikker(k)`): als Reinier: in ronde 6 altijd, daarna 2 op 6 uit zijn eigen zak,
+  150 punten en 15 goud (`MPC.nando`). Alleen neemt hij 7 gewone spawns in (`telt`, Tom, 28-12-2026; was 5, zoals Reinier nog steeds): op Normal
+  komt hij tot en met ronde 7 dus alleen. De formule van de arena (`arnRondePunten`) rekent hem nog als Reinier. Staan ze allebei aan, dan komt er hooguit een elite per ronde en
   leven er nooit twee: wie moest wachten komt de volgende ronde (`C.eliteWacht`). Dat is een keuze van Claude; `MPC.elitesSamen` op `true` laat ze samen.
 - **De kist** (`buitRol('nando')`, `k.loot.nando`): N'ondo's Chest, met dezelfde inhoud als die van Reinier maar zonder bijl en briefje, en soms
   Brother's Blade (`BUIT.speer`, 2 op 10, alleen als iemand met de speer meespeelt die het zwaard of Golden Opportunity nog niet heeft). Het team rolt erom (LROL, `w.speer`).
