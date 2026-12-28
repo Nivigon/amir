@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 28-12-2026 | N'ondo: Test 3: na een eigen worp (dolk of gouden zwaard) staat hij 1,6 s open voor een worp: niet ontwijken, dubbel, wankelen. De 1,6 s en het dubbel zijn een keuze van Claude | Tom struggelde met hoe hij hem moet bevechten en wil dat hij na een eigen geworpen voorwerp kwetsbaar is voor een worp | notities/nando.md |
 | 28-12-2026 | N'ondo neemt in Survival 7 gewone spawns in (`MPC.nando.telt`, was 5); Reinier blijft 5. Het getal 7 is een keuze van Claude | Tom kreeg hem heel moeilijk dood met zo'n drie soorten bandieten erbij | notities/nando.md |
 | 28-12-2026 | De raven zitten in de dode boom van groot Kofara, in het bandietenkamp en op de poort van The Raid, niet in Ishmul; de witte vogel is daar weg | Tom: zwarte raven waar ze beter passen dan de witte vogel; zo horen de raven bij de bandieten en de witte vogel bij het dorp | notities/raaf.md |
 | 28-12-2026 | N'ondo krijgt dezelfde silhouetschaduw en hetzelfde licht als Amir en de bandiet, overal | Tom vroeg of hij stof, licht en schaduw al heeft net als Amir; licht en schaduw ontbraken | notities/nando.md |
