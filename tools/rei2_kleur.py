@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Reinier v2 in de kleuren van de oude Reinier (War Veteran: Test 1): de gele tulband wordt crème, de blauwe jas donkergroen,
+# Reinier v2 in de kleuren van de oude Reinier (Re'ino: Test 1): de gele tulband wordt crème, de blauwe jas donkergroen,
 # het oranje kleed lichtbeige, de rode broek donker olijf, de lichtblauwe windsels donkerrood en de groenblauwe riem
 # bruin leer. Huid, ooglap, bijl en schouderstuk blijven zoals ze zijn.
 # De frames in de oude kleuren staan in enemies/reinier2/bron/ (eerste keer: daarheen verplaatst); dit script schrijft

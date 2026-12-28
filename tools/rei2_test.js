@@ -1,4 +1,4 @@
-// Proefrit voor de 3/4-Reinier (rei2, War Veteran: Test 2): Amir blijft voor hem staan, zodat hij kapt, trekt en grijpt.
+// Proefrit voor de 3/4-Reinier (rei2, Re'ino: Test 2): Amir blijft voor hem staan, zodat hij kapt, trekt en grijpt.
 // node tools/rei2_test.js [map voor de afdrukken] [--weg]   --weg: Amir loopt weg na de kap, dan trekt hij de bijl los
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');

@@ -1,9 +1,9 @@
 # Reinier, de bijlveteraan (elite)
 
 `REI`, `REI_DATA`, `reinieren`, `makeReinier`, `updateReinier`, `hitReinier`, `reiTeken`, `reiOpen`, `reiStart`. Reinier is
-een codenaam: in het spel heet hij overal **War Veteran** (Tom, 28-12-2026), nooit Reinier. Een elite-vijand (regel 12: geen baas): een oudere bandiet met grijze baard, crème tulband, groene mantel en
-een bijl met lange steel. In de sandbox (rij **War Veteran (elite)**, met **AI uit**) en in Test Lab, Elite tests, War Veteran,
-**War Veteran: Test 1** (`REI_1`).
+een codenaam: in het spel heet hij **Re'ino, War Veteran** (Tom, 28-12-2026), kort Re'ino, nooit Reinier. Een elite-vijand (regel 12: geen baas): een oudere bandiet met grijze baard, crème tulband, groene mantel en
+een bijl met lange steel. In de sandbox (rij **Re'ino (elite)**, met **AI uit**) en in Test Lab, Elite tests, Re'ino,
+**Re'ino: Test 1** (`REI_1`).
 
 ## Spelen met de kit van Co-op
 
@@ -190,7 +190,7 @@ vliegt op). Het strafvenster is `ruk` 0 tot 48. Het blad zit in een hoop aarde (
 
 Afgesproken met Tom. Het idee: je kunt hem een keer raken; omdat hij onregelmatig aanvalt kun je soms twee keer raken,
 maar is zijn antwoord snel of midden, dan raakt hij je daarna. Je neemt een gok. In Co-op moet hij van meerdere kanten
-aan te pakken zijn. Volgorde, elk punt met een sandboxknop om oud en nieuw te vergelijken en in War Veteran: Test 1:
+aan te pakken zijn. Volgorde, elk punt met een sandboxknop om oud en nieuw te vergelijken en in Re'ino: Test 1:
 
 1. **De gok.** Waarom het oneerlijk voelde: na een treffer was hij 0,42 s onkwetsbaar (`s.inv`), en een klap in die tijd
    ging er zonder iets doorheen (ook een geworpen speer). Dat gaat eruit: elke klap die raakt telt. Na treffer 1 trekt hij
@@ -366,14 +366,14 @@ een vol bijlblad bovenop (smal bij de knots, breed bij de snijkant), roodbruin h
 
 ## Testen
 
-`node tools/reinier_test.js [map]`: laadt War Veteran: Test 1, volgt zijn toestanden, maakt afdrukken en raakt hem dood.
+`node tools/reinier_test.js [map]`: laadt Re'ino: Test 1, volgt zijn toestanden, maakt afdrukken en raakt hem dood.
 `node tools/rei_speer_test.js [map]`: de speer in zijn lijf (stap 3), alle gevallen, met een map ook de speer in elke set.
 
 ## Reinier v2: de 3/4-Reinier met de greep (30-11-2026)
 
 Een tweede Reinier naast de oude, in het nieuwe 3/4-ontwerp (gele tulband, ooglap, blauwe jas, ijzeren schouderstuk). Een
 spawn met `v2: true` (`makeReinier2`, `updateReinier2`, `hitReinier2`, `reiTeken2`, alles onder `REI2`). Alleen in
-**War Veteran: Test 2** (`REI_2`) en in de sandbox (**Reinier v2**). De oude Reinier en Test 1 zijn niet aangeraakt.
+**Re'ino: Test 2** (`REI_2`) en in de sandbox (**Reinier v2**). De oude Reinier en Test 1 zijn niet aangeraakt.
 
 - **Gedrag**: rust, ren (`r0` tot `r7`), klaar (de vechtstand `i0` tot `i27`, idle_adem_v3), de uitvalskap (`D.kap`, klap op
   beeld 45, `rei2KapRaak`: 2 levens, de stofwolk en de hoop aarde van de oude Reinier), dan trekt hij aan de vastzittende bijl
@@ -496,11 +496,11 @@ Nog te doen: "Patience, kelb. One mistake... is all I need." (als hij in beeld k
 ### Als hij Amir raakt (01-12-2026)
 
 Bij elke treffer op Amir (kap, zwaai, en de kap van Reinier v2) speelt `reiRaakAmir`: altijd de klap (`raak`), 2 op 6 de kreet
-"Like ze ozzers" (`rei_ozzers.mp3`, via `reiStemZeg`, dus niet als hij net iets zei), en 2 op 6, `REI_RAAK.echoNa` (0,3 s) na de klap en op volle sterkte (`echoVol` 1; eerst 1 op 4 op 0,18, toen 0,45, allebei onhoorbaar onder de klap, daarom zijn de bestanden ook met een compressor opgehaald, de oude staan in `sounds/bron/rei_echo/`); sinds 02-12 bij elk contact van de bijl (`reiEcho`): een treffer op Amir, de bijl in de grond, een blok en een slag die hij op de steel opvangt, hooguit een per `REI_RAAK.echoRust` (1,2 s); in War Veteran: Test 1 en Test 2 (`REI_LEVELS`) bij elk contact, om hem te kunnen beluisteren
+"Like ze ozzers" (`rei_ozzers.mp3`, via `reiStemZeg`, dus niet als hij net iets zei), en 2 op 6, `REI_RAAK.echoNa` (0,3 s) na de klap en op volle sterkte (`echoVol` 1; eerst 1 op 4 op 0,18, toen 0,45, allebei onhoorbaar onder de klap, daarom zijn de bestanden ook met een compressor opgehaald, de oude staan in `sounds/bron/rei_echo/`); sinds 02-12 bij elk contact van de bijl (`reiEcho`): een treffer op Amir, de bijl in de grond, een blok en een slag die hij op de steel opvangt, hooguit een per `REI_RAAK.echoRust` (1,2 s); in Re'ino: Test 1 en Test 2 (`REI_LEVELS`) bij elk contact, om hem te kunnen beluisteren
 de echo van een oud slagveld eronder, een van drie versies (`rei_echo1` tot `rei_echo3`, op gelijke sterkte gezet). Alle kansen uit
 een knikkerzak (`kreetZak`, `echoZak`, `echoSoort`). Nog te doen: het slepen van de bijl als hij loopt.
 
-**De whispers** (02-12-2026, Tom): bij Play van War Veteran: Test 1 kies je Whispers (Off, Soft, Medium, Loud, Very loud:
+**De whispers** (02-12-2026, Tom): bij Play van Re'ino: Test 1 kies je Whispers (Off, Soft, Medium, Loud, Very loud:
 0, 0,5, 1, 1,6, 2,4 maal `echoVol`, `duoKeuze.fluister`) en Whisper sound (Whisper of Plain, `duoKeuze.fluisterStijl`);
 buiten de Reinier-tests Medium met fluister. De fluisterbewerking (`reiFluister`, `REI_FLUISTER`) speelt de echo op de
 gedeelde AudioContext: hoogdoorlaat op 700 Hz (geen borststem), een ademkleur rond 4,5 kHz, de stem maal ruis als hese
