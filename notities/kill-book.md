@@ -35,6 +35,8 @@ Proef: `node tools/killbook_test.js [--deel spel|menu]`, samen `node tools/mptes
   Een val of een kei telt samen voor niemand. De sandbox en de Test van de Maker tellen niet mee.
 - **Bewaard** per testernaam op het apparaat (`amir.killbook.<naam>`, `kbO`): `g` gedood, `b` guide gevonden, `z` de knikkerzakken, `n` nieuw en nog niet bekeken, `k` guides waarvan je het al weet, `l` de knop licht op.
 - **Een geschilderd boek**: het uiterlijk is alleen `.kbboek`, de inhoud staat in `.kblinks` en `.kbrechts` op de plek van `KB.vlak`. Zet het beeld in `KB.beeld`, de maat in `KB.maat` en de twee vlakken in `KB.vlak`; de rest verandert niet.
+- **Taal**: `kbToon` en `kbMeldStap` gaan door `tz`, met regels in `TAAL_NL`; een `[V]` in de tekst wordt een toetsje. Namen blijven Engels.
+  De beschrijvingen worden een voor een met Tom doorgenomen (Engels en Nederlands, in lijn met de tips van The Back Streets), te beginnen met de bandiet. Zet een tekst er pas in na zijn akkoord; tot dan blijft die bladzijde Engels.
 - De lijst links past net zonder scrollen (zes op een rij). Komt er een rij bij, kijk dan of dat nog zo is: de test meldt het ("elke bladzijde past").
 
 ## De guides
