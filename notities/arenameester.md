@@ -107,6 +107,8 @@ ec7bd41b), niet in de repo.
 
 ## De les: The Snake Pit (AM_LES, 13-12-2026)
 
+Een Nederlandse regel erbij: alleen de zin in `TAAL_NL` zetten, zie The Snake Pit in `notities/taal.md`.
+
 Op verzoek van Tom (regel 3: toestemming gegeven, de opzet en de teksten met hem afgestemd). `AM_LES`, `amLesS`, `amLesLv`,
 `amLes`, `amHoog`, `amLesBouw`, `amLesOpen`, `amLesPraat`, `amLesKies`, `amLesE`, `amLesNee`, `amLesSpawn`, `amLesStap`.
 Het level: `arenaMeester: {arena, les: 'slangen'}` (TUT_3, onder Rites of the Hunt).

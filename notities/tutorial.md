@@ -148,6 +148,8 @@ zegt `design/tutorial/gids/gids.json` welk frame van de gids erbij hoort. Kop in
 
 ## De stem van de gids (27-11-2026)
 
+Op Nederlands blijft de stem Engels en is de wolk de vertaling (`tz` in `mentorTekstNu`, `notities/taal.md`).
+
 De gids praat: ingesproken regels uit ElevenLabs (stem "Guide": jonge Mkuki-krijger, zwaar Nigeriaans accent), in
 `design/tutorial/stem/`. Kop in de HTML: `// ---- de stem van de gids`, grep `GIDS_STEM`, `gidsStemSpeel`, `gidsStemStap`,
 `gidsStemBezig`, `mentorZegNu`, `mentorDelen`. Hij noemt Amir "little spear" (Amir begint als Mkuki zonder speer; de

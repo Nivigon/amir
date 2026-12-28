@@ -295,6 +295,11 @@ en dat het gras en de hut hun kleine versie oversloegen.
 `node tools/notitie_test.js [map]`: de notities van de designer en de testers met een schermafdruk (T, Shift+T, de knop, plakken, een volle wachtrij, tijdens de auto-run) en het Apps Script uit
 `notities/designer-notities.md`, tegen een nagemaakte Sheet en Drive. Er gaat niets naar de echte Sheet.
 
+## De taaltest: tools/taal_test.js
+
+`node tools/taal_test.js [uitmap]` zet het spel op Nederlands, opent elke straat van The Back Streets, de les met The First Knot en
+de gids, en meldt elke zin die nog Engels is, een toetsje mist of buiten zijn vak loopt. Ook wisselen van taal tijdens het spel. Draai hem na een nieuwe of gewijzigde tip.
+
 ## De makertest: tools/makertest.js
 
 Laadt de Maker nieuwstijl in Chromium, zet er een proefgrid in waar alles op staat (een gat, een
