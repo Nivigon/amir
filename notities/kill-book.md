@@ -1,6 +1,6 @@
-# Kill Book: het boek met alle vijanden
+# Kill Book: het boek met alle vijanden, en de knoppen in de menubalk
 
-Stand 28-12-2026. **Geparkeerd: een idee voor later, nog niet bouwen (Tom).** Dit zijn de afspraken plus het plaatje. "Voorstel" komt van Claude en is nog niet besloten.
+Stand 28-12-2026. **Mag gebouwd worden (Tom), behalve de killteller.** "Voorstel" komt van Claude: zo bouwen, en aan Tom melden.
 
 ## Besloten door Tom
 - Een boek met alle vijanden en hun beschrijving, zoals een pokedex. De naam is **Kill Book**, met een eigen knop (geen tab in het questlog).
@@ -8,24 +8,38 @@ Stand 28-12-2026. **Geparkeerd: een idee voor later, nog niet bouwen (Tom).** Di
 - Een guide koop je met Play Points, en soms valt er een als je hem nog niet hebt.
 - Na de tutorial (The Snake Pit) krijg je alle beesten gratis. In The Back Streets verdien je na elk level een beschrijving.
 - Guides van elites en bazen zijn een extreem zeldzame drop, voorlopig alleen in Survival of de andere single player campagnes, niet in The Back Streets of het begin. Ze zijn **alleen een drop**, niet te koop met Play Points.
-- Per speler houden we bij hoe vaak hij elke vijand heeft gedood. Dat staat in zijn Kill Book.
-- We houden ook per speler bij hoe vaak elke vijand hem heeft gedood. Dat loggen we alleen, de speler ziet het nog niet.
-- De aantallen staan op testernaam in de Sheet, net als de Play Points, zodat het boek op elk apparaat klopt (het Apps Script moet daarvoor worden uitgebreid).
 - Het plaatje: `design/killbook/kill_book.webp` (zwart leer met schedel), zoals het is, ook op de knop. Bron: `design/killbook/bron/` (het linker boek van de plaat).
+- Het questlog krijgt ook zijn knop: het open boekje (`design/missie/questlog.webp`), toets **L**, naast de tas.
 - De toetsen moeten goed te zien zijn, misschien bij mouse-over.
 
-## Voorstel
-- Een regel in `MENUBALK` (`notities/tassen.md`), links van het questlog en de tas, en een knop in het hoofdmenu bij de Play Points Shop.
-- Toets K. In het gewone spel vrij; de sandbox (`bavSchudNu`) en Test 94 (`bnKleurWissel`) gebruiken hem nog.
-- Toetsen, voor alle knoppen in de menubalk: de letter in de hoek op een donker plaatje (anders valt de L weg over de lichte bladzijde van het questlog),
-  en bij mouse-over een kaartje boven de knop met de naam, de toets en een zin ("Kill Book", K, "Every enemy you have killed").
-- Niet gedood: zwart silhouet met ???. Gedood: beeld en naam, met het aantal kills. Met guide: beschrijving, zwakke plek en lore.
-- Guides rond 5 Play Points. Drops uit een knikkerzak per vijand (regel 16), een elite bijvoorbeeld 1 op 25.
+## Stap 1: de knoppen
+- Twee regels erbij in `MENUBALK` (`notities/tassen.md`). Van links naar rechts: Kill Book, questlog, tas. Voorbeeld: `design/killbook/voorbeelden/`.
+- **K** (voorstel) opent en sluit het Kill Book, **L** het questlog, Esc sluit ze ook. Ze openen niet terwijl je typt, en er staat er hooguit een open (ook de tas).
+- K is nu nog bezet in de sandbox (`bavSchudNu`) en Test 94 (`bnKleurWissel`), en L zet voor de ontwerper de lichtlaag aan en uit (`LICHT`). Geef die een andere toets, bijvoorbeeld met Shift.
+- **De toets zichtbaar** (voorstel, voor alle knoppen in de menubalk): de letter in de hoek op een donker plaatje (anders valt de L weg over de lichte bladzijde),
+  en bij mouse-over een kaartje boven de knop met naam, toets en een korte zin: "Kill Book", K, "Every enemy you have killed"; "Quest log", L, "Your current mission". Geen dubbele tooltip van de browser (`title`), wel een `aria-label`.
+- Het questlog is nu nog leeg: "No mission yet." De missies zelf komen later, met `notities/mystery-mission/overdracht.md` op branch `claude/mystery-mission-assets`.
+- Een brede knop Kill Book in het hoofdmenu bij de Play Points Shop, met Nederlandse tekst in `TAAL_NL`.
 
-- Tellen: de tester-log (`TLOG`, `notities/testerlog.md`) heeft al een `doodsoorzaak` per poging, en kills als totaal en per wapen (`killsMet`), maar nog niet
-  per soort vijand. Tel tijdens het spelen alleen mee en stuur het mee in de regel die er toch al komt, nooit een regel per kill.
+## Stap 2: het boek
+- Alle vijanden, elites en bazen uit `notities/vijanden.md` die een speler kan tegenkomen. Niet wat alleen in het Test Lab staat.
+- Nog niet gedood: zwart silhouet met ???. Gedood: beeld en naam. Met guide: beschrijving, zwakke plek en een stukje lore (`notities/lore.md`).
+- Na de eerste kill van een soort een kleine melding: "New entry: ...", en de knop licht op (`nieuw`). Na een guide hetzelfde.
+- In Co-op komt een vijand in het boek van wie de laatste klap gaf (voorstel). Gasten: zie `tlogKillGast`.
+- De Engelse teksten eerst als lijst aan Tom laten zien, daarna pas mergen.
+- Bewaren per testernaam op het apparaat. Alleen "gedood: ja of nee" en "guide: ja of nee", geen aantallen.
+- Hoe het opengeslagen boek eruitziet kiest Tom nog. Bouw het zo dat het beeld later te wisselen is.
 
-## Nog open, voor Tom
-- Co-op: telt een kill alleen voor wie de laatste klap geeft?
-- Wat geeft straat 7 van The Back Streets (daar is geen nieuwe bandiet)?
-- The Snake Pit heeft nu alleen slangen, en de zandslang alleen in de Challenge op Hard.
+## Stap 3: guides
+- The Snake Pit uitgespeeld: alle beesten in een keer, ook de zandslang, de hyena en de schorpioen. Wie de les al gehaald heeft krijgt ze ook.
+- The Back Streets: na elke straat de guide van de nieuwe bandiet, op het paneel met de beloningen (`wijkKado`, `wijkToon`). Straat 7 heeft geen nieuwe bandiet: Jasusi (voorstel).
+  Wie een straat al gehaald heeft krijgt zijn guide ook.
+- Drops: een knikkerzak per vijand (regel 16) die blijft bestaan tussen potjes, en alleen als je de guide nog niet hebt. Voorstel: gewone vijand 1 op 40, elite 1 op 25, baas 1 op 10. Deze getallen zijn niet doorgerekend.
+- Kopen in de Play Points Shop: een tab Guides (`PP_TABS`), 5 punten (voorstel), zonder elites en bazen. Dit vraagt een aanpassing van het Apps Script: geef Tom de tekst en de stappen, en zet de tab pas aan als het script klaar is.
+
+## Later, NIET bouwen: de killteller
+- Per speler hoe vaak hij elke vijand doodde, zichtbaar in zijn Kill Book.
+- Per speler hoe vaak elke vijand hem doodde: alleen loggen, de speler ziet het nog niet.
+- De aantallen staan op testernaam in de Sheet, net als de Play Points, zodat het op elk apparaat klopt (Apps Script uitbreiden).
+- De tester-log (`TLOG`, `notities/testerlog.md`) heeft al een `doodsoorzaak` per poging, en kills als totaal en per wapen (`killsMet`), maar nog niet per soort vijand.
+  Tel tijdens het spelen alleen mee en stuur het mee in de regel die er toch al komt, nooit een regel per kill.
