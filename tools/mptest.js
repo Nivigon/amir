@@ -3462,7 +3462,7 @@ async function wijkProef(R, zwaar, van, totM){
       const st = await H.page.evaluate(() => ({ regie: !!hinderVast(), leeft: MPC_LIJSTEN.filter(q => !q.los).flatMap(q => q.l()).filter(o => mpcLeeft(o) && Math.abs(o.x - world) < 1500).length, klaar: pvp.coop.fase !== 'ep', x: world, eind: levelEndX() }));
       if (st.klaar) break;
       if (st.leeft && !st.regie){ await wacht(500); gezien = Math.max(gezien, await G.page.evaluate(() => MPC_LIJSTEN.reduce((n, q) => n + q.l().filter(o => o.mpId != null).length, 0))); await leeg(); }
-      if (!st.regie){ x = Math.max(st.eind - 20, st.x - 260); await naar(H.page, x); await naar(G.page, x); }
+      if (!st.regie){ x = Math.max(st.eind - 20, st.x - 260); for (const p of allen) await naar(p, x); }   // iedereen mee: blijft er een achter, dan houdt een hinderlaag de rest vast
       await wacht(180);
     }
     return gezien;
