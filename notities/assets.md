@@ -115,6 +115,7 @@ Welk script draai je na welke wijziging:
 - **Decor van Ishmul** (de stad, de kleigrond, de winkelkamer: de mappen in `PLATEN` van het script) → `tools/decor_webp.py`, daarna `gen-offline-manifest.py`; zie "Decor als webp"
 - **Jasusi** (`enemies/jasusi/`) → `gen-klein.py`, dan `tools/figuur_palet.py` (256 kleuren per frame, groot en klein), daarna `gen-offline-manifest.py`
 - **De dood van de gewone hyena** (`enemies/hyena/dood/`, uit de Grok-clip in `dood/bron/`) → `tools/hyena_dood_knip.py`, de kleine versie met `verwerk` uit `gen-klein.py` (alleen die map, het hele script schrijft andere kleine plaatjes opnieuw), het tuig erop (`enemies/hyena_tuig/dood/`) met `tools/hyena_tuig/dood_tuig.py`, daarna `gen-offline-manifest.py`; nakijken met `node tools/hyena_dood_test.js`
+- **De dood van de schorpioen** (`enemies/schorpioen1/dood/`, uit de Grok-clip in `enemies/schorpioen1/bron/`) → `tools/schorpioen_dood_knip.py` (pip: opencv-python-headless, pillow; een andere maat of duur ook in `SCP_DOOD`), de kleine versie met `verwerk` uit `gen-klein.py` (alleen die map), daarna `gen-offline-manifest.py`; nakijken met `node tools/schorpioen_dood_test.js`
 - **Tribe-logo's** → `tools/tribe_logos.py`
 - **Winterversies** → `tools/sneeuw.py`, `sneeuw_bg.py`, `sneeuw_dorp.py`, `winter_art.py`
 

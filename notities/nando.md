@@ -83,6 +83,9 @@ waarschuwing hing op het eerste beeld. Amirs tweede stokslag doet zijn zwaai in 
 - **De uitval** (`NAN_TEMPO.uitval`; Tom, 28-12: "ik mis voorwaartse bewegingen bij zijn aanvallen"): in de haal zelf schiet hij naar voren. Kruishaal tot 1,6 Amir (was 0,7),
   steek 1,7 (was 0,6), wervel 1,2 (was 0,6), dubbele wervel 2 (was 0,9). Hij begint ook van verder weg (`bij`, `steek`) en stopt vlak voor Amir (`vol`), zodat hij niet over
   je heen zwaait. Loop je op tijd achteruit, dan mist hij nog steeds.
+- **Open na zijn eigen worp** (`NAN_TEMPO.worpOpen`, `ndoWorpOpenStap`; Tom, 28-12: "ik zou graag willen dat hij na een eigen geworpen voorwerp kwetsbaar is voor een worp"): na het
+  loslaten van de dolk of het gouden zwaard blijft hij 1,6 s staan en ontwijkt niet. Een speer die je in die tijd gooit is dus raak, telt dubbel en laat hem wankelen, ook als hij later
+  aankomt. Andere klappen tellen gewoon. Na het grote zwaard geldt het zolang zijn handen leeg zijn; dan telt elke klap al dubbel. Test: `--deel=terug`.
 - **Overal aanzetten** (Test 2, sandbox, Co-op): alleen `nanTempoAan` aanpassen. In Co-op moet `ndoKl` de vastgehouden aanloop dan ook bij de gast
   goed tonen: `s.tell` zet de klok daar al stil, dus nakijken met `tools/mptest.js --nando`.
 

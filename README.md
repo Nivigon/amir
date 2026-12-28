@@ -26,6 +26,8 @@ Onder **Single Player** staat eerst **Rites of the Hunt**: daarachter de vier tu
 
 **Zwaardere karavanen met vier spelers.** Speel je met z'n vieren **The Heist**, of komt er een karavaan langs op **Ishmul**, dan rijden er andere konvooien: ruim zestig nieuwe, met meer wachters. Vanaf niveau 3 rijdt er soms een tweede, kleinere kar mee, voor of achter de grote, met zijn eigen hyena's en wachters; vanaf niveau 6 is dat ongeveer de helft. Het goud zit in de kist op de grote kar. Met een, twee of drie spelers is er niets veranderd.
 
+**De schorpioen gaat nu echt neer.** Versla je hem, dan ploft hij in een wolk stof op zijn scharen, valt zijn staart achterover en blijft hij liggen, met wat bloed om hem heen. Voorheen gleed hij weg en vervaagde hij.
+
 **Nieuw in Kofara en The Raid: de raven.** In de dode boom met het skelet, in het bandietenkamp en op de staken boven de poort zitten soms drie of vier zwarte raven bij elkaar. Loop je er rustig langs, dan blijven ze. Vecht je vlakbij, klim je naar ze toe of komt er een vijand aan, dan schieten ze allemaal tegelijk weg. Ze doen niets en je kunt ze niet raken.
 
 **Nieuw op Ishmul en The Raid: de koereiger.** Overdag zit er af en toe een witte vogel op een tak, een dakrand of de fontein, of hij loopt pikkend over de grond. Loop je er rustig langs, dan blijft hij. Ren je op hem af, vecht je vlakbij of komt er een vijand aan, dan strekt hij zijn nek, roept en vliegt weg; uit een boom veert de tak na en dwarrelen er blaadjes. Elke ronde zit hij ergens anders, of nergens. Soms vliegt er een stil over de stad of de savanne. Hij doet niets en je kunt hem niet raken.
@@ -1749,6 +1751,7 @@ enemies/
     schorpioen_walk_12/    walk_01..12.png
     charge/schorpioen_charge_12/  charge_01..12.png
     schorpioen_curl_12frames/  curl_01..12.png
+    dood/                  dood_01..12.png (neerploffen, het laatste beeld blijft liggen)
   blackpanther/
     blackpanther/          walk/, turn/, prowl/, pounce/, run/ (frames _00.. en sprite sheets)
     lowstrike/             claw_00..13.png (klauwhaal)

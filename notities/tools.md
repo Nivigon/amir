@@ -205,6 +205,10 @@ of hij daar blijft staan, ook als het venster lager of hoger wordt (`--kaart ish
 
 `node tools/schorpioen_grot_test.js`: op The Broken Tower loopt een schorpioen uit de grot naar buiten, met Amir in zicht en ver weg, en blijft hij niet in de rots omdraaien.
 
+## De dood van de schorpioen: tools/schorpioen_dood_test.js
+
+`node tools/schorpioen_dood_test.js [uitmap]`: in de sandbox lopend, dreigend en in zijn charge geraakt, een echte steek, de grondklap, een nagebootste gast in Co-op, het lijkenplafond, zonder doodbeelden en de knop **Schorpioen: dood**; met schermafdrukken.
+
 ## De maat van groot Kofara: tools/kofara_maat_test.js
 
 `node tools/kofara_maat_test.js [--shots map]`: The Broken Tower naast klein Kofara op een laptop (looptempo, winkelkamer, Amir in beeld), hetzelfde op een
