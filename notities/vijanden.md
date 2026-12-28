@@ -14,7 +14,7 @@ De regels voor wat jij mag neerzetten staan in `notities/regels.md` (regel 7, 12
 | vijand | codenaam | notitie |
 | --- | --- | --- |
 | zandslang, zwarte slang, knockslang, fosforslang | `SNAKE_DIRS`, `SLANG_DOOD`, `KOP` | notities/slangen.md |
-| schorpioen | `javTegenDak` (projectiel) | notities/speer.md |
+| schorpioen | `SCP_WALK`, `SCP_CHARGE`, `SCP_DOOD` | geen eigen notitie (zie "De dood van de schorpioen" hieronder) |
 | hyena | `hyOmkeer`, `HY_OMKEER`, `HY.dood` | geen eigen notitie (zie `hyOmkeer` in notities/levels.md, en "De dood van de hyena" hieronder) |
 | bandiet, de chaser (Asloper), de elite-garde | `BAN`, `BAN_GJ`, `BAN_OP`, `RAZ` | notities/bandiet.md |
 | schildbandiet | `SCHB`, `SCHB_STAAT`, `EXE` | notities/schildbandiet.md |
@@ -61,3 +61,20 @@ zoals vroeger (`HY_FALL_T`; de witte hyena van de winter). De tuig-skin van de k
 tuig om (zie notities/karavaan.md). De doodsjank (`SFX_HYENA_DOOD`, `sounds/hyena_dood.mp3`, ElevenLabs, getrimd en
 genormaliseerd) klinkt zacht (vol 0,4) bij het begin van zijn dood, ook bij een gast in Co-op, voor elke hyena (ook de
 witte). Nakijken: `node tools/hyena_dood_test.js`.
+
+## De dood van de schorpioen (28-12-2026)
+
+Door Tom gekozen (voorstel 2 van 3). Hij ploft neer op zijn scharen, dan valt zijn staart achterover, en het laatste beeld
+blijft als lijk liggen (`SCP_DOOD`: 12 beelden met een eigen duur, samen 0,64 s, in `enemies/schorpioen1/dood/`). `anker` is
+de kolom die op `s.x` staat, zodat zijn kop op dezelfde plek blijft als in de loopbeelden.
+
+- **De stap** (`scpDoodStap`): hij blijft in de staat `dying`, net als de slang, en zijn `hp` gaat op nul, zodat niemand hem
+  nog meetelt. `mirL` onthoudt hoe hij stond: hij valt neer in die richting (vroeger klapte een lopende schorpioen om als hij
+  stierf). Gewipt door de grondklap ploft hij pas als hij landt.
+- **Stof en bloed** (`scpDoodFx`): twee zandwolken met korrels op de plof en een kleine als de staart valt (`scpStof`), tien
+  druppels bij de treffer, van Amir af, die als spatjes blijven liggen, en vier spatjes onder hem bij de plof. In Co-op gaat
+  alleen de klok `doodT` over de lijn; ieder rekent zijn eigen stof en bloed uit.
+- **Opruimen** doet het gewone lijkenwerk: `LIJK_PLAFOND`, en `MPC.lijkWeg` in Co-op.
+- Zijn de beelden nog niet geladen, dan vervaagt hij zoals vroeger (`doodOud`).
+
+In de sandbox: de knop **Schorpioen: dood**. Nakijken: `node tools/schorpioen_dood_test.js`.
