@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 28-12-2026 | N'ondo krijgt dezelfde silhouetschaduw en hetzelfde licht als Amir en de bandiet, overal | Tom vroeg of hij stof, licht en schaduw al heeft net als Amir; licht en schaduw ontbraken | notities/nando.md |
 | 28-12-2026 | Elke nieuwe vijand krijgt aanvallen in vijf stukken: lange aanloop, versnelling, haal met uitval, klap, herstel (regel 23) | Tom: leren van hoe de animaties van N'ondo opgebouwd zijn, voortaan meteen goed | notities/art-stijl.md |
 | 28-12-2026 | N'ondo is 1,5 Amir (vervangt: even groot als Reinier, 1,37) | Tom: in het spel lijkt hij in sommige animaties kleiner; hij vecht diep door zijn knieen | notities/nando.md |
 | 28-12-2026 | N'ondo: Test 3 schiet in elke slag naar voren (uitval) en begint van verder weg | Tom: ik mis voorwaartse bewegingen bij zijn aanvallen | notities/nando.md |
