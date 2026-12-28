@@ -57,6 +57,14 @@ const srv = http.createServer((q, r) => {
       return uit; });
     console.log('      ', JSON.stringify(r)); zeg(r.solo === 0.05 && r.amir === 0.07 && r.hap === 'haal1' && r.coop[0] === 0 && r.coop[1] === 0.05 && r.dt[0] === 0 && r.dt[1] === 0.03 && r.rust[0] === 0 && r.rust[1] <= 0, 'de hitstop: solo de wereld, Co-op alleen de aanval');
   }
+  if (wil('lading') && LV === 3){                  // zijn zwaard loopt vol goud, en dan gooit hij de lichtworp; een klap op jou scheelt 2 s
+    await start('speer');
+    for (const [naam, lad] of [['half', 0.55], ['vol', 1]]){ await page.evaluate(l => { const s = stel(1.3, 1); s.lad = l; s.ladT = 0.3; paused = true; }, lad); await page.waitForTimeout(250); await foto('lading_' + naam); await page.evaluate(() => { paused = false; }); }
+    const r = await page.evaluate(() => { const uit = {}; let s = stel(4, 1); s.lad = 0; s.hp = 14; s.maxHp = 14; let t = 0; while (s.lad < 1 && t < 30){ ndoLaadStap(s, 1 / 60); t += 1 / 60; } uit.vol = +t.toFixed(1);
+      s.wacht = 0; s.worpT = 9; for (let i = 0; i < 200 && s.anim !== 'worpg'; i++) updateNando(s, 1 / 60, reiPl, reiCl); uit.a = s.anim; uit.licht = s.licht; for (let i = 0; i < 200 && s.lad >= 1; i++) updateNando(s, 1 / 60, reiPl, reiCl);
+      uit.los = [s.lad, s.leeg, nanVlieg.map(v => v.soort).join()]; for (let i = 0; i < 200 && s.anim === 'worpg'; i++) updateNando(s, 1 / 60, reiPl, reiCl); uit.na = s.anim; s.lad = 0; invuln = 0; ndoRaakStop(s); uit.eraf = +(s.lad * NDO.lading.koel).toFixed(2); return uit; });
+    console.log('      ', JSON.stringify(r)); zeg(Math.abs(r.vol - 13) < 0.2 && r.a === 'worpg' && r.licht && r.los[0] < 0.1 && !r.los[1] && /licht/.test(r.los[2]) && r.na === 'stil' && r.eraf === 2, 'vol goud: hij gooit het gouden zwaard en houdt zijn eigen');
+  }
   if (wil('komt')){
     await start('speer');
     await page.evaluate(() => { world = N().x + 5.5 * reinaA(); });

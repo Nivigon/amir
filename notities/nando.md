@@ -68,6 +68,17 @@ waarschuwing hing op het eerste beeld. Amirs tweede stokslag doet zijn zwaai in 
 **De les voor elke nieuwe vijand:** Grok geeft de beweging, niet de timing. Zet na het knippen altijd zelf drie stukken: aanloop die hangt op
 het verste punt, haal van 16 tot 25 ms per beeld, klap even stil, vlot herstel. Reina's stoot en dash hebben hetzelfde probleem (ideeënlijst van Tom).
 
+### Zijn zwaard laadt op (`NDO.lading`, Tom, 28-12-2026, alleen Test 3)
+
+Van dit zwaard wordt Golden Opportunity gemaakt, dus je herkent het effect later in je eigen speer (`GS`, `notities/speer.md`).
+
+- De koperen groef in zijn blad gloeit altijd en loopt vol goud (`ndoLaadStap`, `ndoLadingTeken`): in 13 s, in de tweede helft in 9. Raakt hij je
+  van dichtbij, dan scheelt dat 2 s, net als bij de speer.
+- **Vol:** het hele blad gloeit goud, met het geluid van de volle speer. Zijn volgende daad op 0,9 tot 6,5 Amir is de gouden lichtworp (`s.licht`,
+  `worpg`): een lichtversie vliegt dwars door iedereen, zijn eigen zwaard houdt hij. Bukken helpt. Daarna begint het opnieuw.
+- In Test 3 vervangt dit de toevallige lichtworp van de tweede helft; Test 2 en Co-op hebben die nog. De getallen zijn een voorstel van Claude.
+- Test: `node tools/nando_gevecht_test.js --level=3 --deel=lading`.
+
 ### De klap en zijn komst (28-12-2026, overal)
 
 - **Hitstop:** jij raakt hem 0,05 s (open 0,09), hij raakt jou 0,07 (`NDO.stop`), met een trilling (`ndoHap`). Solo staat de wereld stil. In Co-op
