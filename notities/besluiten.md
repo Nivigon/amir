@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 28-12-2026 | N'ondo: Test 3: na een eigen worp hijgt hij uit (eigen animatie en geluid), en dan telt elke klap dubbel, met elk wapen (vervangt: alleen een speer telt dubbel, 1,6 s stilstaan). De tijden, de goudflits en dubbel met elk wapen zijn een keuze van Claude | Je zag niet dat hij kwetsbaar was; Tom vroeg wat het beste is voor het hoogste cijfer | notities/nando.md |
 | 28-12-2026 | De schorpioen krijgt een doodanimatie (neerploffen, voorstel 2 van 3) met stof bij de plof en wat bloed uit de engine, en blijft daarna liggen zoals andere vijanden | Tom koos hem; vroeger gleed hij weg en vervaagde hij | notities/vijanden.md |
 | 28-12-2026 | N'ondo: Test 3: na een eigen worp (dolk of gouden zwaard) staat hij 1,6 s open voor een worp: niet ontwijken, dubbel, wankelen. De 1,6 s en het dubbel zijn een keuze van Claude | Tom struggelde met hoe hij hem moet bevechten en wil dat hij na een eigen geworpen voorwerp kwetsbaar is voor een worp | notities/nando.md |
 | 28-12-2026 | N'ondo neemt in Survival 7 gewone spawns in (`MPC.nando.telt`, was 5); Reinier blijft 5. Het getal 7 is een keuze van Claude | Tom kreeg hem heel moeilijk dood met zo'n drie soorten bandieten erbij | notities/nando.md |
