@@ -61075,15 +61075,19 @@ const KIST = {
   // bodem: de rij van de onderrand (de kwast hangt er een paar px onder), rand: de bovenrand van de open bak
   baas: { src: 'design/kist_reinier/kist_reinier.png', open: 'design/kist_reinier/kist_reinier_open.png', breed: 0.8, ref: 526,
           bodem: 426 / 436, bodemOpen: 626 / 637, rand: 386 / 637,
-          wrik: 2, wrikTik: 0.45 }      // leven er nog vijanden, dan E zo lang vasthouden om hem open te wrikken, en elke zoveel s een tik van het hout (Tom, 04-12-2026)
+          wrik: 2, wrikTik: 0.45 },     // leven er nog vijanden, dan E zo lang vasthouden om hem open te wrikken, en elke zoveel s een tik van het hout (Tom, 04-12-2026)
+  // de kist van N'ondo (loot.nando): zelfde bouw, in zijn kleuren en kleiner (Tom, 28-12-2026); maten uit tools/kist_nondo_knip.py
+  nando: { src: 'design/kist_nondo/kist_nondo.png', open: 'design/kist_nondo/kist_nondo_open.png', breed: 0.56, ref: 526,
+           bodem: 0.9976, bodemOpen: 0.9931, rand: 0.5851 }
 };
-let kistImg = null, kistBaasImg = null, kistBaasOpenImg = null;
+function kistSoort(k){ return k.loot && k.loot.nando ? KIST.nando : KIST.baas; }   // welke baaskist: die van N'ondo of die van Reinier
+let kistImg = null;
 let kisten = [];
 function kistLaad(baas){
   if (!kistImg) kistImg = zetBron(new Image(), KIST.src, () => console.warn('ontbreekt: ' + KIST.src));
-  if (baas && !kistBaasImg){
-    kistBaasImg = zetBron(new Image(), KIST.baas.src, () => console.warn('ontbreekt: ' + KIST.baas.src));
-    kistBaasOpenImg = zetBron(new Image(), KIST.baas.open, () => console.warn('ontbreekt: ' + KIST.baas.open));
+  if (baas) for (const B of [KIST.baas, KIST.nando]) if (!B.img){
+    B.img = zetBron(new Image(), B.src, () => console.warn('ontbreekt: ' + B.src));
+    B.openImg = zetBron(new Image(), B.open, () => console.warn('ontbreekt: ' + B.open));
   }
 }
 function kistLaadLevel(lv){ if (lv && lv.kisten && lv.kisten.length) kistLaad(lv.kisten.some(q => q && q.baas)); }
@@ -61156,7 +61160,7 @@ function kistWrikStap(dt){
 function kistWrikBalk(groundY, scale, cx){
   if (!kistWrik) return;
   const k = kistWrik.k, A = CHAR_H * scale, d = Math.min(1, kistWrik.t / KIST.baas.wrik);
-  const bw = KIST.baas.breed * A * 0.7, bh = Math.max(4, 0.022 * A), x = cx + (k.x - world) - bw / 2, y = groundY - k.h * scale - KIST.baas.breed * A * 1.05;
+  const br = kistSoort(k).breed, bw = br * A * 0.7, bh = Math.max(4, 0.022 * A), x = cx + (k.x - world) - bw / 2, y = groundY - k.h * scale - br * A * 1.05;
   ctx.save();
   ctx.fillStyle = 'rgba(20,12,5,0.7)'; ctx.fillRect(x - 2, y - 2, bw + 4, bh + 4);
   ctx.fillStyle = '#d9a441'; ctx.fillRect(x, y, bw * d, bh);
@@ -61193,9 +61197,9 @@ function drawKisten(groundY, scale, cx){
   kistWrikBalk(groundY, scale, cx);
   const A = CHAR_H * scale;
   for (const k of kisten){
-    const img = k.baas ? kistBaasImg : kistImg;   // de baaskist: eigen plaatje en groter (KIST.baas)
+    const B = k.baas ? kistSoort(k) : null, img = B ? B.img : kistImg;   // de baaskist: eigen plaatje en maat (KIST.baas, KIST.nando)
     if (!img || !imgReady(img)) continue;
-    const w = (k.baas ? KIST.baas.breed : KIST.breed) * A, hh = w * img.height / img.width;
+    const w = (B || KIST).breed * A, hh = w * img.height / img.width;
     const sy0 = img.height * KIST.deksel, dekH = hh * KIST.deksel;
     const bx = cx + (k.x - world);
     if (bx < -W || bx > W / viewZoom() + W) continue;
@@ -61212,8 +61216,8 @@ function drawKisten(groundY, scale, cx){
     if (k.f){ ctx.translate(bx, 0); ctx.scale(-1, 1); ctx.translate(-bx, 0); }
     const o = k.open ? Math.min(1, k.openT / KIST.open) : 0, oe = 1 - (1 - o) * (1 - o);
     let romp = voet - hh + dekH;                    // de bovenkant van de romp (de naad)
-    if (k.baas){                                    // de nomadenkist: een plaatje dicht, een open (KIST.baas)
-      const B = KIST.baas, im = o > 0 && kistBaasOpenImg && imgReady(kistBaasOpenImg) ? kistBaasOpenImg : img, isOpen = im !== img;
+    if (k.baas){                                    // de baaskist: een plaatje dicht, een open (KIST.baas, KIST.nando)
+      const im = o > 0 && imgReady(B.openImg) ? B.openImg : img, isOpen = im !== img;
       const iw = w * im.width / B.ref, ih = iw * im.height / im.width;
       const pop = isOpen ? 1 + 0.06 * Math.sin(Math.min(1, o) * Math.PI) : 1;   // een klein veertje als het deksel opengaat
       const top = voet - ih * (isOpen ? B.bodemOpen : B.bodem) * pop;

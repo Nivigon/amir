@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 28-12-2026 | N'ondo laat zijn eigen kist achter: de stijl van Reiniers kist in zijn kleuren, met zijn sjerp, twee werpmessen en een slot als zijn zwaardgreep, 0,56 Amir breed | Tom: meer voor N'ondo, met iets dat naar hem verwijst, en kleiner dan die van Reinier | notities/nando.md |
 | 28-12-2026 | N'ondo staat in zijn slagen met zijn voeten op de grond (hij zweefde tot 0,09 Amir), en het rotshol en de grot van The Broken Tower liggen iets verder naar achter. Ander decor en andere vijanden blijven gelijk: hun verste voet komt niet over de rand | Tom: zijn voet lijkt op de grond van de grot te staan | notities/nando.md |
 | 28-12-2026 | Het geheim van Duka (hij draait zich om, de achterkamer met de kist) zit ook in zijn winkel op Kofara en The Broken Tower (The Dye Yard), met dezelfde kans als op Ishmul | Tom: Duka moet dat ook in The Dye Yard hebben; het was daar nooit aangesloten | notities/multiplayer.md |
 | 28-12-2026 | Elke nieuwe vijand krijgt aanvallen in vijf stukken: lange aanloop, versnelling, haal met uitval, klap, herstel (regel 23) | Tom: leren van hoe de animaties van N'ondo opgebouwd zijn, voortaan meteen goed | notities/art-stijl.md |
