@@ -1,7 +1,7 @@
 # Overdracht: Mystery Mission, de eerste quest in Survival
 
 Stand 28-12-2026. Dit is de bouwtekst voor Claude Code, met alleen wat nu geldt. "Voorstel" en "Open" komen van Claude en moeten nog langs Tom.
-**Stand: missie 2 is gebouwd in Joyembe: Test 1, zie `notities/joyembe.md`.** Survival en Co-op nog niet.
+**Stand: missie 2 is gebouwd in Joyembe: Test 1, zie `notities/joyembe.md`.** Survival en Co-op nog niet; de latere besluiten daarover staan ook daar en gaan voor.
 **Eerst bouwen: missie 2 (Joyembe) als elite in een testlevel.** Nog niet in Survival of Co-op.
 
 Hoort erbij, op deze branch:

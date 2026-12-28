@@ -2020,6 +2020,15 @@
   .mismelding .x{left:350px;top:148px;width:640px;font-size:39px;line-height:49px;color:#2b1a10}
   #misdoek .mismelding .k{left:352px;top:368px;width:390px;height:94px;line-height:88px;font-size:42px;background:url(design/missie/knop.webp) center/100% 100%;filter:drop-shadow(0 5px 6px #0007)}
   #misdoek .mismelding .k:hover{filter:brightness(1.3) drop-shadow(0 5px 6px #0007)}
+  .mismelding .x i{display:block;font-style:normal;color:#701511;letter-spacing:1px}
+  .mismelding .x b{font-weight:700;-webkit-text-stroke:.8px #2b1a10}
+  #misml .x,#mislog .x{font-size:36px;line-height:44px}
+  #misml .k{top:384px}
+  #misvr{z-index:2}
+  #misvr .env{left:76px;top:140px;width:260px;height:auto;filter:drop-shadow(0 8px 10px #0008)}
+  #misvr .x{font-size:34px;line-height:42px}
+  #misdoek #misvr .k{top:396px;width:300px;height:86px;line-height:80px;font-size:38px}
+  #misdoek #misvr .nee{left:672px}
   #mislog.leeg .po{display:none}
   #mislog.leeg .t,#mislog.leeg .x{left:110px;width:836px}
   #misbanner{position:absolute;left:50%;top:24%;transform:translateX(-50%);text-align:center;white-space:nowrap;opacity:0;transition:opacity .35s;color:#ffe7b0;text-shadow:0 3px 0 #1c1008,0 0 14px rgba(0,0,0,.9)}
@@ -3445,7 +3454,9 @@
         <button data-joy="venster" title="het questvenster met de stem van Jeradi; Close, E of Escape sluit">Mission: letter</button>
         <button data-joy="melding" title="de zijmelding die naar het questlog vliegt">Mission: notice</button>
         <button data-joy="gelukt" title="Mission complete; L opent het questlog">Mission: complete</button>
-        <button data-joy="mislukt" title="Mission failed">Mission: failed</button>
+        <button data-joy="mislukt" title="Mission failed: je ging zelf dood">Mission: failed</button>
+        <button data-joy="ander" title="Mission failed: een ander gaf de laatste klap (zo wordt het in Co-op)">Mission: stolen kill</button>
+        <button data-joy="vraag" title="de vraag voor je de envelop opent: I accept of Maybe later">Mission: open?</button>
         <button data-joy="weg">Weg</button>
       </div>
       <div class="row">
@@ -63008,18 +63019,24 @@ const MIS = {
     ['', [['The last blow must be yours.', 13.93, 16.54]]], ['', [['Do NOT disappoint.', 17.51, 19.25]]],
     ['', [['End him,', 20.36, 20.87], ['for our', 21.7, 22.23], ['"noble"', 22.45, 22.5], ['cause.', 24.24, 24.9]]]],
   meldTitel: 'Joyembe is coming',
-  meldTekst: 'He will join the battle in the coming rounds. Strike the final blow yourself, then return to Jeradi for your reward.',
+  meldTekst: '<i>Personal mission</i>He will join the battle in the coming rounds. <b>You must strike the killing blow yourself.</b> Then return to Jeradi.',
+  // openen is aannemen: eerst deze vraag (misVraag), met I accept en Maybe later
+  vraag: ['Break the seal?', '<i>Personal mission</i>Open this letter and the mission is yours. A dangerous target will come for this place. <b>You must strike the killing blow yourself.</b> There is no way back.'],
+  waarom: {                                          // bij Mission failed: waarom
+    dood: 'You died before the job was done.',
+    ander: wie => (wie || 'Someone else') + ' struck the killing blow. It had to be you.'
+  },
   log: {                                             // het questlog per fase: [titel, tekst]
     geen: ['Questlog', 'You have no missions.'],
-    brief: ['Mystery Mission', 'A sealed letter waits in your bag. Opening it means accepting it.'],
-    actief: ['Joyembe', 'Strike the final blow yourself, then return to Jeradi for your reward.'],
+    brief: ['Mystery Mission', '<i>Personal mission</i>A sealed letter waits in your bag. Opening it means accepting it.'],
+    actief: ['Joyembe', '<i>Personal mission</i><b>You must strike the killing blow yourself.</b> If anyone else does, the mission fails. Then return to Jeradi for your reward.'],
     gelukt: ['Joyembe is dead', 'Return to Jeradi for your mystery bag.'],
     zak: ['Mystery Bag', 'Your reward is in your bag. Open it.']
   }
 };
 var misS = misNieuw();
 let misEl = null, misWoorden = [], misSnd = null, misRafId = 0, misLogAan = false, misBannerT = 0;
-function misNieuw(){ return { fase: 'geen', v: null, m: null, komT: 0, gekomen: false, klaarT: 0, nieuw: false, sb: false }; }
+function misNieuw(){ return { fase: 'geen', v: null, m: null, vraag: false, waarom: '', komT: 0, gekomen: false, klaarT: 0, nieuw: false, sb: false }; }
 function misAan(){ return !!(running && !(typeof pvp !== 'undefined' && pvp) && (sandbox ? misS.sb : level && level.missie)); }
 function misVensterAan(){ return !!(misS.v && misS.v.uit == null); }
 function misMeldingAan(){ return !!(misS.m && misS.m.t > 0 && misS.m.weg == null); }
@@ -63038,7 +63055,7 @@ function misReset(){
 // ---- bij Jeradi ----
 function misJerWoord(){ return misS.fase === 'geen' ? 'Trade' : misS.fase === 'gelukt' ? 'Reward' : 'Talk'; }
 function misJerE(){
-  if (misS.v) return true;
+  if (misS.v || misS.vraag) return true;
   if (misS.fase === 'geen'){
     jerSpeel('aanbod_kijk', true);
     praatKeusOpen('Jeradi', [{ img: MIS.dir + 'envelop.webp', naam: 'Mystery Mission, ' + MIS.prijs + ' gold', doe: misKoop }, { naam: 'Not now', doe(){} }], () => jerKanPraten());
@@ -63061,8 +63078,15 @@ function misZakGeef(){
 }
 // Open in de tas: de envelop of de zak
 function misOpen(soort){
-  buitZet(soort, false); invKeus = -1; invUIDicht(); invHud();
-  if (soort === 'missie') misVenster(); else misZakOpen();
+  invKeus = -1; invUIDicht();
+  if (soort === 'missie'){ misS.vraag = true; misLogDicht(); misDraai(); return; }   // eerst de vraag: de envelop blijft in de tas
+  buitZet(soort, false); invHud(); misZakOpen();
+}
+// het antwoord op Break the seal?: I accept opent hem, Maybe later (ook Escape) laat hem in de tas
+function misVraag(ja){
+  if (!misS.vraag) return;
+  misS.vraag = false; if (!ja || misS.fase !== 'brief') return;
+  buitZet('missie', false); invHud(); misVenster();
 }
 function misZakOpen(){
   const n = buitTrek('misGoud', MIS.zak.goud), uit = [n + ' gold'];
@@ -63078,15 +63102,16 @@ function misGelukt(){
   misVensterSluit(true); misMeldingWeg();
   misS.fase = 'gelukt'; misS.nieuw = true; misBanner('Mission complete', 'Return to Jeradi');
 }
-function misMislukt(){
+function misMislukt(waarom){                         // waarom: de regel eronder, die blijft ook in het questlog staan
+  misS.vraag = false;
   if (!['lezen', 'melding', 'actief'].includes(misS.fase)) return;
   misVensterSluit(true); if (misS.m) misS.m.weg = 1e9;
-  misS.fase = 'mislukt'; misS.nieuw = false; misLogDicht(); misBanner('Mission failed', '');
+  misS.fase = 'mislukt'; misS.waarom = waarom; misS.nieuw = false; misLogDicht(); misBanner('Mission failed', waarom);
 }
 // elk beeld van het spel (loop): hij komt, de dood, het einde van het testlevel
 function misStap(dt){
   if (!misAan()) return;
-  if (dead){ misMislukt(); return; }
+  if (dead){ misMislukt(MIS.waarom.dood); return; }
   if (won) return;
   if (misS.fase === 'actief' && !misS.gekomen && !sandbox && (misS.komT += dt) >= MIS.komNa){ misS.gekomen = true; joyKom(); }
   if (misS.fase === 'melding' && misS.m && misS.m.t > MIS.meldMax && !misS.gekomen){ misS.gekomen = true; if (!sandbox) joyKom(); }
@@ -63102,7 +63127,9 @@ function misMaak(){
     + '<div id="mistx"></div><img id="miszg" src="' + d + 'zegel.webp" alt=""><div id="misre">Reward</div><div id="miszs"></div><img id="misza" src="' + d + 'mystery_bag.webp" alt="">'
     + '<button type="button" id="misdicht">Close</button></div>'
     + '<div id="misml" class="mismelding"><img src="' + d + 'melding.webp" alt=""><div class="po"></div><div class="t"></div><div class="x"></div><button type="button" class="k">I understand</button></div>'
-    + '<div id="mislog" class="mismelding"><img src="' + d + 'melding.webp" alt=""><div class="po"></div><div class="t"></div><div class="x"></div></div></div>';
+    + '<div id="mislog" class="mismelding"><img src="' + d + 'melding.webp" alt=""><div class="po"></div><div class="t"></div><div class="x"></div></div>'
+    + '<div id="misvr" class="mismelding"><img src="' + d + 'melding.webp" alt=""><img class="env" src="' + d + 'envelop.webp" alt=""><div class="t"></div><div class="x"></div>'
+    + '<button type="button" class="k ja">I accept</button><button type="button" class="k nee">Maybe later</button></div></div>';
   menuBalkEl.before(misEl);
   const tx = misEl.querySelector('#mistx'); misWoorden = [];
   for (const [kl, stukken] of MIS.regels){
@@ -63114,13 +63141,16 @@ function misMaak(){
     tx.appendChild(p);
   }
   const ml = misEl.querySelector('#misml');
-  ml.querySelector('.t').textContent = MIS.meldTitel; ml.querySelector('.x').textContent = MIS.meldTekst;
+  ml.querySelector('.t').textContent = MIS.meldTitel; ml.querySelector('.x').innerHTML = MIS.meldTekst;
+  const vr = misEl.querySelector('#misvr');
+  vr.querySelector('.t').textContent = MIS.vraag[0]; vr.querySelector('.x').innerHTML = MIS.vraag[1];
+  vr.querySelector('.ja').onclick = () => { misVraag(true); cv.focus(); }; vr.querySelector('.nee').onclick = () => { misVraag(false); cv.focus(); };
   misEl.querySelector('#misdicht').onclick = () => { misVensterSluit(); cv.focus(); };
   ml.querySelector('button').onclick = () => { misMeldingWeg(); cv.focus(); };
   for (const k of ['envelop', 'questlog', 'mystery_bag']) new Image().src = d + k + '.webp';   // die komen later pas in beeld
 }
 function misDraai(){ misMaak(); misEl.classList.add('on'); if (!misRafId){ misVorig = performance.now(); misRafId = requestAnimationFrame(misRaf); } }
-let misVorig = 0, misSchaal = 1, misBreed = 1920;
+let misLogTekst = '', misVorig = 0, misSchaal = 1, misBreed = 1920;
 function misDoekMaat(){                              // het doek is 1080 hoog en zo breed als het beeld; het venster links, de melding rechts
   const w = misEl.clientWidth, h = misEl.clientHeight, s = Math.min(h / 1080, w / 1400), el = misEl.querySelector('#misdoek');
   if (s === misSchaal && Math.abs(misBreed - w / s) < 0.5) return;
@@ -63162,7 +63192,7 @@ function misStem(V){
 function misRaf(nu){
   misRafId = 0;
   const dt = Math.max(0, Math.min(0.1, (nu - misVorig) / 1000)), stil = paused && running; misVorig = nu;
-  if (!running){ misStil(); misS.v = misS.m = null; misLogAan = false; misEl.classList.remove('on'); misEl.querySelector('#misbanner').classList.remove('on'); return; }   // terug naar het menu
+  if (!running){ misStil(); misS.v = misS.m = null; misS.vraag = false; misLogAan = false; misEl.classList.remove('on'); misEl.querySelector('#misbanner').classList.remove('on'); return; }   // terug naar het menu
   misDoekMaat();
   const q = s => misEl.querySelector(s), V = misS.v, M = misS.m;
   const v = q('#misv'), dk = q('#misdk');
@@ -63187,22 +63217,24 @@ function misRaf(nu){
     ml.style.transform = 'translate(' + (x0 * (1 - g) + d.x * g) + 'px,' + (150 * (1 - g) + d.y * g) + 'px) scale(' + s + ')';
     if (f >= 1){ misS.m = null; ml.style.visibility = 'hidden'; if (M.weg < 1e8){ misS.nieuw = true; const kn = misKnop(); if (kn){ kn.classList.remove('pop'); void kn.offsetWidth; kn.classList.add('pop'); } nieuwTing(); } }
   } else ml.style.visibility = 'hidden';
+  const vr = q('#misvr'); vr.style.visibility = misS.vraag && !stil ? 'visible' : 'hidden';
+  if (misS.vraag) vr.style.transform = 'translate(' + (misBreed / 2 - 422) + 'px,190px) scale(.8)';
   const lg = q('#mislog'); lg.style.visibility = misLogAan ? 'visible' : 'hidden';
   if (misLogAan){
-    const T = MIS.log[misLogFase()] || MIS.log.geen, wie = ['actief', 'gelukt'].includes(misLogFase());
+    const T = misS.fase === 'mislukt' ? ['Mission failed', misS.waarom] : MIS.log[misLogFase()] || MIS.log.geen, wie = ['actief', 'gelukt'].includes(misLogFase());
     lg.classList.toggle('leeg', !wie);
     if (lg.querySelector('.t').textContent !== T[0]) lg.querySelector('.t').textContent = T[0];
-    if (lg.querySelector('.x').textContent !== T[1]) lg.querySelector('.x').textContent = T[1];
+    if (misLogTekst !== T[1]) lg.querySelector('.x').innerHTML = misLogTekst = T[1];
     lg.style.transform = 'translate(' + (misBreed - 590) + 'px,150px) scale(.52)';   // op de plek van de zijmelding, zodat hij niet over het gevecht ligt
   }
   if (misBannerT > 0 && !stil && (misBannerT -= dt) <= 0) q('#misbanner').classList.remove('on');
-  if (misS.v || misS.m || misLogAan || misBannerT > 0) misRafId = requestAnimationFrame(misRaf);
+  if (misS.v || misS.m || misS.vraag || misLogAan || misBannerT > 0) misRafId = requestAnimationFrame(misRaf);
   else { misEl.classList.remove('on'); }
 }
 function misBanner(kop, sub){
   misDraai();
   const b = misEl.querySelector('#misbanner'); b.querySelector('b').textContent = kop; b.querySelector('span').textContent = sub;
-  b.classList.add('on'); misBannerT = 3.6;
+  b.classList.add('on'); misBannerT = sub.length > 24 ? 6 : 3.6;
 }
 // ---- het questlog: het boekje naast de tas, toets L ----
 function misKnop(){ const v = MENUBALK.find(m => m.k === 'quest'); return v && v.el && v.el.offsetWidth ? v.el : null; }
@@ -63212,7 +63244,7 @@ function misKnopPlek(){                              // het midden van het boekj
 }
 function misLogFase(){ const f = misS.fase; return f === 'lezen' || f === 'melding' ? 'actief' : MIS.log[f] ? f : 'geen'; }
 function misLogDicht(){ misLogAan = false; }
-function misLogWissel(){ misLogAan = !misLogAan; if (misLogAan){ misS.nieuw = false; if (misS.m) misMeldingWeg(); misDraai(); } }
+function misLogWissel(){ if (misS.vraag) return; misLogAan = !misLogAan; if (misLogAan){ misS.nieuw = false; if (misS.m) misMeldingWeg(); misDraai(); } }
 MENUBALK.unshift({ k: 'quest', toets: 'L', img: () => MIS.dir + 'questlog.webp', svg: '', zien: misAan, open: () => misLogAan, nieuw: () => misS.nieuw, titel: () => 'Questlog (L)', klik: misLogWissel });
 // ---- de toetsen ----
 function misE(){                                     // E gaat voor alles: "I understand", of het venster dicht
@@ -63223,7 +63255,7 @@ function misE(){                                     // E gaat voor alles: "I un
 function misToets(e){
   if (!misAan()) return false;
   if (e.key === 'Escape'){
-    if (misVensterAan()) misVensterSluit(); else if (misLogAan) misLogDicht(); else return false;
+    if (misS.vraag) misVraag(false); else if (misVensterAan()) misVensterSluit(); else if (misLogAan) misLogDicht(); else return false;
     e.preventDefault(); return true;
   }
   if ((e.key === 'l' || e.key === 'L') && !e.shiftKey && !e.ctrlKey && !e.metaKey && !paused){ e.preventDefault(); misLogWissel(); return true; }
@@ -63250,6 +63282,7 @@ const JOY = {
   doe: { worp: 2, slag: 1 }, worpT: [0.9, 2.1],      // de knikkers, en hoe lang (s) hij staat voor hij werpt
   naast: 0.95,                                       // zo ver (Amir) loopt een wacht naast hem
   lijn: 4,                                           // verder dan dit van hem weg keert een wacht terug, zolang hij leeft
+  sjaal: { hoog: 240, n: 8, stuk: 8.6, lang: [1, 0.78], kleur: [['#766d4c', '#5c553b', '#3d3827'], ['#5a5239', '#46402c', '#2e2a1d']] },   // per baan: de stof, de schaduwkant, de plooi
   halfLeer: '#4b2b1c',                               // de splinters van het leren schild
   raaf: { maat: 0.56, dx: 7, dy: 5.5,                // van raafpixel naar bandietpixel, en zijn poten naast het punt achter in de nek
     nek: { walk: [[231,242],[230.5,239.5],[232,238],[232,236.5],[230,238],[230,240.5],[228,243],[229,244],[229.5,241.5],[227.5,239.5],[227.5,237.5],[227.5,237],[231.5,239],[230,241],[231,243],[231,241.5]],
@@ -63261,7 +63294,7 @@ const banBankJoy = {};
 let banMaat = 1;                                     // de maat van de bandiet die nu aan de beurt is (banScale): 1, of s.maat
 function joyLaad(){
   banLaad('joyembe'); banLaadIdle('joyembe'); schbLagenLaad(); exeLaad(); lwLaad();
-  laadNodig('koe'); raafLaad();
+  laadNodig('koe'); raafLaad(); joyAnkerLaad();
 }
 const joyA = () => CHAR_H * nowScale();              // een Amir in wereld-x
 const joyRnd = b => b[0] + Math.random() * (b[1] - b[0]);
@@ -63322,6 +63355,7 @@ function joyStap(s, dt, gap, naarJe, plats, cliff){
   banAnim(s, dt); return true;
 }
 // vanuit banDoodTel: de laatste klap is van jou
+// (nu altijd: in het testlevel is er niemand anders). In Co-op moet hier de naam van wie het wel deed naar misMislukt(MIS.waarom.ander(naam))
 function joyDood(s){ joyRaafOp(s); misGelukt(); }
 // ---- de raaf ----
 // zit (op zijn schouder), op (schrik en opzij, zoals RAAF), weg, dan op zijn lijk: land (opzij in een dalende baan), neer (schrik
@@ -63384,6 +63418,87 @@ function joyBalkTeken(sx, x0, y0, w, h, max, s, ah){
   ctx.font = '800 ' + fs.toFixed(0) + 'px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
   ctx.lineWidth = Math.max(2, fs * 0.22); ctx.strokeStyle = 'rgba(20,12,6,0.85)'; ctx.fillStyle = '#efe3c8';
   ctx.strokeText(s.naam, sx, y0 - fs * 0.35); ctx.fillText(s.naam, sx, y0 - fs * 0.35);
+}
+// ---- de sjaal: twee gescheurde banen stof aan de knoop van zijn hoofddoek (naar de goedgekeurde proef, film.py) ----
+// Gerekend in eenheden van een Joyembe van JOY.sjaal.hoog hoog, x in de wereld en y omlaag vanaf zijn voeten. De knoop komt per
+// beeld uit enemies/bandiet_joyembe/anker.json (tools/joyembe_maak.py). In look hangt de knoop links en in de val achter zijn
+// hoofd: dan gaat de stof achter zijn lijf langs (joySjaalAchter). Ligt hij, dan ligt de sjaal onder hem en is hij niet te zien.
+let joyAnker = null, joyAnkerBezig = false;
+function joyAnkerLaad(){
+  if (joyAnkerBezig) return;
+  joyAnkerBezig = true; laadJsonOpen++;
+  fetch('enemies/bandiet_joyembe/anker.json').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(j => { joyAnker = j.knoop; })
+    .catch(e => { joyAnkerBezig = false; meldFout('joyAnker', 'de sjaal van Joyembe: niet geladen', e); }).finally(() => { laadJsonOpen--; });
+}
+// het beeld dat echt getekend wordt: [set, beeld] (de flinch zit in de staat run), en de knoop daarin
+function joyBeeld(s){ const f = banFlinchF(s); return f >= 0 ? ['flinch', f] : [banTekenSet(s), s.frame]; }
+function joyKnoop(b){ const L = joyAnker[b[0]] || joyAnker.idle; return L[Math.min(b[1], L.length - 1)]; }
+const joySjaalWeg = s => s.state === 'dood' && s.frame >= 14;
+const joySjaalAchter = s => s.state === 'look' && s.frame <= 41 || s.state === 'dood' && s.frame >= 8;
+function joySjaalStap(s, dt){
+  if (!joyAnker || joySjaalWeg(s)) return;
+  const B = joyBeeld(s), p = joyKnoop(B), geo = banGeo(B[0]), gs = banSetScale(B[0]), T = JOY.sjaal;
+  const e = BAN.fig * banScale() / T.hoog, f = (s.state === 'dood' ? s.deadFace : s.face) === 1 ? -1 : 1, N = T.n;   // f: 1 als hij naar links kijkt, zijn rug is dan rechts
+  const kx = (s.x + (p[0] - geo.anker) * gs * f) / e + 4 * f, ky = -(geo.ground - p[1]) * gs / e + 1;
+  let S = s.sjaal;
+  if (!S || Math.abs(S.e / e - 1) > 0.01) S = s.sjaal = { e, t: 0, rest: 0, st: T.lang.map(l => Array.from({ length: N }, (_, i) => { const x = kx + i * 1.5 * f, y = ky + i * 7 * l; return [x, y, x, y]; })) };
+  S.rest = Math.min(S.rest + dt, 0.05);
+  const h = 1 / 120;
+  while (S.rest >= h){
+    S.rest -= h; S.t += h;
+    const jx = kx - S.st[0][0][0], jy = ky - S.st[0][0][1], jl = Math.hypot(jx, jy), mee = jl > 90 ? 1 : jl > 2.2 ? 0.82 : jl > 0.8 ? 0.35 : 0;   // verspringt de knoop, dan schuift de stof grotendeels mee
+    S.st.forEach((st, q) => {
+      const seg = T.stuk * T.lang[q] * (q ? 0.92 : 1), yk = ky + q * 1.5;
+      for (const c of st){ c[0] += jx * mee; c[2] += jx * mee; c[1] += jy * mee; c[3] += jy * mee; }
+      for (let i = 1; i < N; i++){
+        const c = st[i], vx = (c[0] - c[2]) * 0.955, vy = (c[1] - c[3]) * 0.955, w = (22 * Math.sin(S.t * 2.3 + i * 0.5 + q) + 38) * (s.state === 'run' ? 6 : 1) * f;
+        c[2] = c[0]; c[3] = c[1]; c[0] += vx + w * h * h; c[1] += vy + 900 * h * h;
+      }
+      st[0][0] = kx; st[0][1] = yk;
+      for (let k = 0; k < 8; k++){
+        for (let i = 1; i < N; i++){
+          const a = st[i - 1], b = st[i], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) + 1e-6, m = 1 - seg / l;
+          if (i === 1){ b[0] -= dx * m; b[1] -= dy * m; } else { b[0] -= dx * m / 2; b[1] -= dy * m / 2; a[0] += dx * m / 2; a[1] += dy * m / 2; }
+        }
+        st[0][0] = kx; st[0][1] = yk;
+      }
+      for (let i = 1; i < N; i++) if (st[i][1] > -1){ st[i][1] = -1; st[i][2] = st[i][0]; }   // niet door de grond
+    });
+  }
+}
+const JOY_RAFEL = [[5, null], [1, 4.6], [7.5, 2.6], [2, 0.6], [5.5, -1.6], [0.6, -3.2], [4, -5], [1, null]];   // de gescheurde rand: [verder, opzij]
+function joySjaalTeken(s, voeten, cx, achter){
+  const S = s.sjaal; if (!S || joySjaalWeg(s) || joySjaalAchter(s) !== achter) return;
+  const M = 24, e = S.e, L = [], R = [], P = [], ox = s.x / e;
+  ctx.save();
+  ctx.globalAlpha = Math.max(0, s.alpha) * (s.vFade != null ? s.vFade : 1) * kvAlfa(s.x, s) * (s.state === 'dood' ? Math.max(0, Math.min(1, (14 - s.frame) / 5)) : 1);
+  ctx.translate(cx + s.x - world, voeten); ctx.scale(e, e); ctx.lineJoin = 'round';   // vanaf zijn voeten: kleine getallen
+  for (const q of [1, 0]){
+    const st = S.st[q], N = st.length;
+    for (let i = 0; i <= M; i++){ const u = i / M * (N - 1), a = Math.min(N - 2, Math.floor(u)), k = u - a; P[i] = [st[a][0] + (st[a + 1][0] - st[a][0]) * k - ox, st[a][1] + (st[a + 1][1] - st[a][1]) * k]; }
+    for (let z = 0; z < 3; z++) for (let i = 1, v = P[0]; i < M; i++){ const c = P[i]; P[i] = [(v[0] + 2 * c[0] + P[i + 1][0]) / 4, (v[1] + 2 * c[1] + P[i + 1][1]) / 4]; v = c; }
+    const lijn = (k, a, b) => { const uit = []; for (let i = a; i <= b; i++) uit.push([P[i][0] + L[i][0] * k, P[i][1] + L[i][1] * k]); return uit; };
+    for (let i = 0; i <= M; i++){
+      const a = P[Math.max(0, i - 1)], b = P[Math.min(M, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) + 1e-6, u = i / M;
+      const br = (u < 0.12 ? 2.2 + 1.4 * u / 0.12 : u < 0.45 ? 3.6 + 2.6 * (u - 0.12) / 0.33 : u < 0.8 ? 6.2 + 1.4 * (u - 0.45) / 0.35 : 7.6 - 0.4 * (u - 0.8) / 0.2) * (q ? 0.8 : 1) + 0.5 * Math.sin(u * 9 + S.t * 5 + q);
+      L[i] = [-(b[1] - a[1]) / l * br, (b[0] - a[0]) / l * br]; R[i] = [(b[0] - a[0]) / l, (b[1] - a[1]) / l];
+    }
+    const eind = P[M], d = R[M], n = [-d[1], d[0]], rand = JOY_RAFEL.map(([v, o], i) => { const b = o == null ? (i ? [eind[0] - L[M][0] * 0.9, eind[1] - L[M][1] * 0.9] : [eind[0] + L[M][0], eind[1] + L[M][1]]) : [eind[0] + n[0] * o * (q ? 0.8 : 1), eind[1] + n[1] * o * (q ? 0.8 : 1)]; return [b[0] + d[0] * v, b[1] + d[1] * v]; });
+    const pad = pt => { ctx.beginPath(); pt.forEach((c, i) => i ? ctx.lineTo(c[0], c[1]) : ctx.moveTo(c[0], c[1])); };
+    const kl = JOY.sjaal.kleur[q];
+    pad(lijn(1, 0, M).concat(rand, lijn(-0.9, 0, M).reverse())); ctx.closePath(); ctx.fillStyle = kl[0]; ctx.fill(); ctx.strokeStyle = '#14110c'; ctx.lineWidth = 1.5; ctx.stroke();
+    pad(lijn(-0.25, 0, M).concat(lijn(-0.82, 0, M).reverse())); ctx.closePath(); ctx.fillStyle = kl[1]; ctx.fill();   // de schaduwkant en twee plooien
+    ctx.strokeStyle = kl[2]; ctx.lineWidth = 0.7; pad(lijn(0.42, 2, 18)); ctx.stroke(); pad(lijn(-0.2, 7, M)); ctx.stroke();
+  }
+  ctx.restore();
+}
+// de knoop zelf ligt over het begin van de sjaal: dat stukje van zijn beeld nog een keer
+function joyKnoopTeken(s, img, bodyX, voeten, face, geo, gs, alfa){
+  if (!s.sjaal || joySjaalWeg(s) || joySjaalAchter(s) || !img || !imgReady(img)) return;
+  const p = joyKnoop(joyBeeld(s));
+  ctx.save(); ctx.globalAlpha = alfa; ctx.translate(bodyX, voeten); if (face === 1) ctx.scale(-1, 1);
+  ctx.beginPath(); ctx.arc((p[0] - geo.anker) * gs, (p[1] - geo.ground) * gs, 9 * gs, 0, Math.PI * 2); ctx.clip();
+  ctx.drawImage(img, -geo.anker * gs, -geo.ground * gs, geo.w * gs, geo.h * gs); ctx.restore();
 }
 // ---- de lijfwachten ----
 // hun plaatjes (tools/joyembe_wachten.py en joyembe_schild.py) hebben dezelfde namen als die van de schildbandiet, in een eigen
@@ -63474,7 +63589,9 @@ function sbJoyembe(wat){
   else if (wat === 'melding'){ misS.fase = 'melding'; misS.v = null; misS.m = { t: 0, weg: null }; misDraai(); }
   else if (wat === 'jeradi'){ misS.fase = 'geen'; sbJeradi('zet'); }
   else if (wat === 'gelukt'){ misS.fase = 'actief'; misGelukt(); }
-  else if (wat === 'mislukt'){ misS.fase = 'actief'; misMislukt(); }
+  else if (wat === 'mislukt'){ misS.fase = 'actief'; misMislukt(MIS.waarom.dood); }
+  else if (wat === 'ander'){ misS.fase = 'actief'; misMislukt(MIS.waarom.ander('Bhubesi')); }
+  else if (wat === 'vraag'){ misS.fase = 'brief'; misS.v = misS.m = null; misOpen('missie'); }
   cv.focus();
 }
 
@@ -80904,7 +81021,7 @@ function updateBandieten(dt, plats, cliff){
   for (let i = bandieten.length - 1; i >= 0; i--){
     const s = bandieten[i];
     if (s.chaser){ vloerDun = true; try { updateBandiet(s, dt * mobTraagK(s), plats, cliff); } finally { vloerDun = false; } }   // de chaser: de dunne platen van The Raid dragen hem (BAN_OP)
-    else if (s.joy){ banMaat = s.maat; try { updateBandiet(s, dt * mobTraagK(s), plats, cliff); joyRaafStap(s, dt); } finally { banMaat = 1; } }   // Joyembe: groter, met zijn raaf (JOY)
+    else if (s.joy){ banMaat = s.maat; try { updateBandiet(s, dt * mobTraagK(s), plats, cliff); joyRaafStap(s, dt); joySjaalStap(s, dt); } finally { banMaat = 1; } }   // Joyembe: groter, met zijn raaf (JOY)
     else updateBandiet(s, dt * mobTraagK(s), plats, cliff);   // Kovu: in zijn buurt trager (KOVU)
     if (s.state === 'weg') bandieten.splice(i, 1);
   }
@@ -97142,6 +97259,7 @@ function loop(now){
           else banSchaduw(s, bodyX, voeten, scale, bS);  // staand: zijn eigen silhouet (als schaduw, RAZ.schaduw, niet)
         }
 
+        if (s.joy) joySjaalTeken(s, voeten, cx, true);   // zijn sjaal achter hem langs (JOY)
         ctx.save();
         const bBlink = s.inv > 0 && s.state !== 'dood' && !razAan(s) && Math.floor(s.inv * 14) % 2 === 0;   // razend knippert hij niet: dan is hij onraakbaar, niet geraakt
         const schA = s.schA ?? 1;                        // de schaduwslag (RAZ.schaduw): hij vervaagt
@@ -97169,6 +97287,7 @@ function loop(now){
                     face === 1, s.x, s.base || 0, BAN.fig * bS, groundY, scale, cx,
                     Math.max(0, s.alpha) * (bBlink ? 0.45 : 1) * (s.vFade != null ? s.vFade : 1) * schA * kvAlfa(s.x, s));
         }
+        if (s.joy){ joySjaalTeken(s, voeten, cx, false); joyKnoopTeken(s, img, bodyX, voeten, face, geo, gs, Math.max(0, s.alpha) * (bBlink ? 0.45 : 1) * kvAlfa(s.x, s)); }   // zijn sjaal (JOY)
         if (s.raaf) joyRaafTeken(s, bodyX, voeten, cx);   // de raaf van Joyembe: op zijn schouder, in de lucht of op zijn lijk (JOY)
         if (s.bloed) bloedTeken(s, bodyX, voeten, bS, face, geo, gs, grondRij, img);   // bloed: de snedes (geclipt) en de death-spuit over de bandiet, ook als lijk
         if (s.state === 'dood' && !s.geest){             // het lijk blijft liggen; alleen een lage zwaai veegt het weg
