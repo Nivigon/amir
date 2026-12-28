@@ -3152,7 +3152,7 @@
       </div>
       <div class="row">
         <label>N'dondo (elite)</label>
-        <button data-spawn="nando" title="N'dondo, the blade reader: knives from afar, three strikes up close. Cross slash: step back. Low stab: jump over it. Whirl: duck until it is over. He dodges some spears, leaps over some ground slams and flips out of some fire. After he throws his big sword his hands are empty: every hit counts double. AI off (under Rainibe) also stops him">N'dondo</button>
+        <button data-spawn="nando" title="N'dondo, the blade reader: knives from afar, his sword up close. Arms wide or in the air: duck. Sword behind his shoulder: step back. Out of breath: strike, every hit counts double. He dodges some spears, leaps over some ground slams and flips out of some fire. After he throws his big sword his hands are empty: every hit counts double. AI off (under Rainibe) also stops him">N'dondo</button>
       </div>
       <div class="row">
         <label>Reina (elite)</label>
@@ -31806,7 +31806,7 @@ function vsMeld(k, o, q){
   if (!q.st){ if (k === 'schildmannen') schbRaakLokaal(o); else pvpRaakLokaal(o); islotKleiRaak(); }
   tlogVia = q.st ? 'stoot' : vsBron; try { tlogRaak(o); } finally { tlogVia = via; }
   if (q.st) q = { ...q, nx: q.nx === undefined ? undefined : Math.round(q.nx), ch: vsCharges() ? 1 : 0 };
-  pvpZendAan(0, { t: 'mh', a: k, id: o.mpId, f: 'vuur', sf: -1, x2: islotDubbelNu() ? 1 : undefined, q });
+  pvpZendAan(0, { t: 'mh', a: k, id: o.mpId, f: 'vuur', sf: -1, x2: islotDubbelNu() ? 1 : undefined, od: o.nando && ndoOpenNu(o, 'steek') ? 1 : undefined, q });
   return !schild;
 }
 // de host: de treffer van een gast (uit mpcTrefferVanGast)
@@ -68344,10 +68344,10 @@ function nanSndLaad(){
 }
 let nanMesBeurt = 0;                               // de twee mesworpen om en om
 function nanKlink(k, vol){ if (k === 'mes') k = 'mes' + (1 + nanMesBeurt++ % 2); if (k === 'stap' || k === 'land') andreKlink(k, vol); else if (nanSnd && nanSnd[k]) banStemSpeel(nanSnd[k], vol); }
-// De timing van N'dondo: Test 3 (Tom, 28-12-2026). Grok geeft de beweging, niet de timing: alles liep op het tempo van de clip (40 ms per
+// De timing van N'dondo, overal behalve in Test 1 en 2 (Tom, 28-12-2026). Grok geeft de beweging, niet de timing: alles liep op het tempo van de clip (40 ms per
 // beeld), en dat voelde traag. Nu drie stukken: de aanloop hangt met het zwaard naar achteren (houd: op dat beeld wacht hij, zo lang als
 // tell zegt), de haal gaat op 16 tot 18 ms per beeld, de klap staat even stil, en dan vlot terug. ms: per animatie [aantal beelden, ms].
-// Wat hier niet in staat (lopen, geraakt, trek, salto, dood) loopt gewoon uit nando.json. Overal aan zetten: nanTempoAan.
+// Wat hier niet in staat (lopen, geraakt, trek, salto, dood) loopt gewoon uit nando.json. Waar het geldt: nanTempoAan.
 const NAN_TEMPO = {
   houd: { haal1: 2, haal4: 2, haal2: 3, haal2x: 3, springw: 3 },
   wijk: [9, 20],                                   // tussen deze beelden van haal2 gaat hij langs een speer: ruimer dan NDO.wijk, want de draai is korter
@@ -68396,7 +68396,8 @@ const NAN_TEMPO = {
   }
 };
 let nanTempoF = null;
-function nanTempoAan(){ return !!(level && level.nandoTempo) && !pvp; }
+// overal waar hij als vijand meedoet: Survival, Co-op, de sandbox en N'dondo: Test 3. Test 2 houdt de oude versie, om te vergelijken
+function nanTempoAan(){ return pvp ? !!pvp.coop : !!(sandbox || (level && level.nandoTempo)); }
 function nanTempoMaak(){                           // de lijsten uit nando.json met de tijden van NAN_TEMPO
   const uit = {};
   for (const a in NAN_TEMPO.ms){
@@ -68462,7 +68463,7 @@ function nanVliegStap(d){
     if (v.y < -4){ nanVlieg.splice(i, 1); continue; }   // in een ravijn
     const g = v.schade ? ndoVliegVloer(v) : 0;
     if (v.y < g + W.lang * 0.32){                  // hij blijft schuin in de grond staan
-      v.y = g + W.lang * 0.32; v.rot = v.soort === 'groot' ? 0.95 : 0.6; v.vast = true; v.t = 0; if (!(v.soort === 'groot' && nanTempoAan())) nanKlink('steek', v.soort === 'groot' ? 0.45 : 0.2);   // het zwaard klinkt in Test 3 alleen als hij gooit en als het raakt
+      v.y = g + W.lang * 0.32; v.rot = v.soort === 'groot' ? 0.95 : 0.6; v.vast = true; v.t = 0; if (!(v.soort === 'groot' && nanTempoAan())) nanKlink('steek', v.soort === 'groot' ? 0.45 : 0.2);   // het zwaard klinkt alleen als hij gooit en als het raakt
       for (let q = 0; q < 6; q++) stofKorrel(v.x, v.base + g * CHAR_H, v.dir * stofRnd(20, 160), stofRnd(40, 150));
     }
   }
@@ -68668,7 +68669,7 @@ const NDO = {
   hand: { 19: [-139, 240], 20: [-200, 165], 21: [-185, 150], 22: [-182, 130], 23: [-180, 122], 24: [-180, 122], 25: [-179, 126], 26: [-177, 126], 27: [-170, 138] },   // zijn werphand na het loslaten (beeldpixels, naar links en omhoog)
   balk: 1.58, vol: 0.6,                            // zijn levensbalk zo hoog, boven het geheven zwaard; de kruishaal en de steek stappen niet dichter bij Amir dan vol
   lig: 1.4, vaag: 1.2,
-  // de lading (Tom, 28-12-2026, nu alleen N'dondo: Test 3): de groef in zijn zwaard loopt vol goud, net als bij de speer die ervan gemaakt
+  // de lading (Tom, 28-12-2026, overal waar nanTempoAan geldt): de groef in zijn zwaard loopt vol goud, net als bij de speer die ervan gemaakt
   // wordt (GS). Vol: het hele blad gloeit, en zijn volgende daad is de gouden lichtworp; zijn eigen zwaard houdt hij. koel en koel2 (tweede
   // helft): s tot vol. eraf: zoveel s eerder als hij je van dichtbij raakt (bij de speer ook 2). van en tot: op die afstand gooit hij hem
   lading: { koel: 13, koel2: 9, eraf: 2, van: 0.9, tot: 6.5, g0: 0.1, g1: 0.8 },   // g0 en g1: waar de groef op het blad zit
@@ -68724,10 +68725,14 @@ function ndoSchuif(s){
 function ndoLaadt(){ return nanTempoAan(); }       // laadt zijn zwaard op: nu waar ook de nieuwe timing staat
 function ndoLaadStap(s, dt){
   if (!ndoLaadt() || !s.gezien || s.licht || s.lad >= 1) { if (s.lad >= 1) s.ladT += dt; return; }
-  s.lad = Math.min(1, s.lad + dt / (ndoHelft2(s) ? NDO.lading.koel2 : NDO.lading.koel));
-  if (s.lad < 1) return;
-  s.ladT = 0; gsLaad(); gsKlank('vol', 0.6, 1.0); gsKlank('tink', 0.55, 1.1);
+  const oud = s.lad; s.lad = Math.min(mpcGast() ? 0.99 : 1, s.lad + dt / (ndoHelft2(s) ? NDO.lading.koel2 : NDO.lading.koel));   // een gast telt zelf mee; dat hij vol is zegt de host
+  if (Math.floor(s.lad * 4) > Math.floor(oud * 4)) ndoLadMeld(s);
+  if (s.lad >= 1) ndoLadVol(s);
 }
+function ndoLadVol(s){ s.ladT = 0; gsLaad(); const h = ndoHoor(s); gsKlank('vol', 0.6 * h, 1.0); gsKlank('tink', 0.55 * h, 1.1); }
+// Co-op: de lading gaat niet elk beeld over de lijn, alleen bij elk kwart, een treffer, vol en leeg: [volgnummer, lading] (ndoGastBeeld)
+function ndoLadMeld(s){ if (mpCoopAan() && pvp.host) s.ladK = [(s.ladK ? s.ladK[0] : 0) + 1, Math.floor(s.lad * 100) / 100]; }
+function ndoLadEraf(s){ if (ndoLaadt() && s.lad < 1){ s.lad = Math.min(0.999, s.lad + NDO.lading.eraf / NDO.lading.koel); ndoLadMeld(s); } }
 // het licht in zijn zwaard, zoals gsSpeerLicht op de speer: de koperen groef gloeit altijd, het goud loopt erin vol, en vol gloeit het hele blad.
 // P(f): een punt op het blad (0 is de stootplaat, 1 de punt)
 function ndoLadingTeken(s, P, A){
@@ -68744,23 +68749,30 @@ function ndoLadingTeken(s, P, A){
   for (let i = 0; i <= 6; i++){ const q = P(i / 6); gsStip(ctx, GS.goud, q.x, q.y, A * (0.13 + 0.03 * adem), 0.3); }
   if (flits > 0){ const q = P(0.5); gsStip(ctx, GS.licht, q.x, q.y, A * (0.2 + 0.6 * (1 - flits)), flits); }
 }
-function ndoBegin(s){ s.slagN++; s._raakI = -1; s.tell = 0; s.houd = null; nanReis(s); s.offOud = s.off; }   // instappen halverwege een animatie: zonder sprong
+function ndoBegin(s){ s.slagN++; s._raakI = -1; s.tell = 0; s.houd = null; s._houdMs = 0; nanReis(s); s.offOud = s.off; }   // instappen halverwege een animatie: zonder sprong
 // ---- het geluid dat hij als vijand anders doet ----
 function ndoStil(s, k){ return (k === 'pijn' && s.anim === 'geraakt') || (k === 'tooslow' && !s.gezien); }   // de pijnkreet komt uit een zak (hitNando)
 // ---- de worpen ----
-// Test 3, open na een eigen worp: worpOpen is de tijd die nog rest (Infinity: tot hijgTot, de animatie bepaalt het). Een speer die je in die tijd
+// Open na een eigen worp: worpOpen is de tijd die nog rest (Infinity: tot hijgTot, de animatie bepaalt het). Een speer die je in die tijd
 // gooit wordt onthouden (_openV), zodat hij ook dubbel telt als hij net later aankomt
 function ndoWorpOpenStap(s, dt){
   if (!nanTempoAan()) return;
   if (s.openFlits > 0) s.openFlits = Math.max(0, s.openFlits - dt);
   if (s.worpOpen === Infinity ? !(s.anim === 'worpk' || s.anim === 'worpg' || (s.anim === 'hijg' && s.fr < NAN_TEMPO.hijgTot)) : (s.worpOpen -= dt) <= 0) s.worpOpen = 0;
   if (!(s.worpOpen > 0) && !s.leeg) return;
+  for (const v of ndoGastSpeer) if (!s._gezien.includes(v)) s._gezien.push(v);   // de speer van een gast ontwijkt hij dan ook niet; of hij dubbel telt zegt de gast (ndoOpenNu)
   for (const v of [jav, jav2]) if (v && v.state === 'vlucht' && !v.hit && !s._gezien.includes(v)){ s._gezien.push(v); s._openV = v; if (s._gezien.length > 10) s._gezien.shift(); }
+}
+// telt deze treffer dubbel: hij is open, of het is jouw speer, gegooid toen hij open was
+function ndoOpenNu(s, soort){
+  const terug = soort === 'worp' && !!s._openV && (s._openV === jav || s._openV === jav2);
+  if (terug) s._openV = null;
+  return ndoOpen(s) || terug;
 }
 function ndoLos(s, soort){                         // hij laat los: wat vliegt er
   if (nanTempoAan()){ s.openWank = false; if (soort === 'groot' && !s.licht) s.openFlits = NAN_TEMPO.flits; else s.worpOpen = Infinity; }
   if (soort !== 'groot') return soort;
-  if (s.licht){ s.lad = 0; return 'licht'; }
+  if (s.licht){ s.lad = 0; ndoLadMeld(s); return 'licht'; }
   s.leeg = true; s.leegWank = false; return 'groot';
 }
 function ndoVliegVloer(v){ const f = javFloor(v.x, reiPl || [], v.base + v.y * CHAR_H); return f === -Infinity ? -99 : (f - v.base) / CHAR_H; }
@@ -68778,7 +68790,7 @@ function ndoVliegRaak(v, A){
 }
 function ndoRaakStop(s){
   if (nanTempoAan()) nanKlink('prik', 0.7);        // hij raakt jou: de klap
-  if (s && ndoLaadt() && s.lad < 1) s.lad = Math.min(0.999, s.lad + NDO.lading.eraf / NDO.lading.koel);
+  if (s){ if (mpcGast()) pvpZendAan(0, { t: 'ndoL', id: s.mpId }); else ndoLadEraf(s); }   // zijn zwaard laadt sneller; bij een gast telt de host dat
   hitstop = Math.max(hitstop, NDO.stop.amir); if (s) ndoHap(s, NDO.stop.amir); }   // hij raakt jou: even stil (solo de wereld, Co-op alleen hij)
 function ndoHap(s, t){ s._hap = { tot: performance.now() + t * 1000, a: s.anim, f: s.fr }; }
 let ndoBleedZak = [];
@@ -68903,7 +68915,7 @@ function ndoKlaarMet(s, a){
   if (a === 'worpg') s.goudT = NDO.goudT;          // de lichtworp: zijn zwaard komt uit goud terug in zijn hand
   s.licht = false; s.leeg = false;
   const Z = ndoZ();
-  if (hijg){ s.openFlits = NAN_TEMPO.flits; nanZet(s, 'hijg'); return; }   // Test 3: hij is even op
+  if (hijg){ s.openFlits = NAN_TEMPO.flits; nanZet(s, 'hijg'); return; }   // hij is even op
   if (a !== 'geraakt') s.wacht = ndoTrek(s, ndoHelft2(s) ? 'pauzeZak2' : 'pauzeZak', () => (ndoHelft2(s) ? NDO.pauze2 : NDO.pauze).slice()) * Z.pauze;
   nanZet(s, 'stil');
 }
@@ -68917,7 +68929,7 @@ function ndoPlan(s){                               // de volgende slag dichtbij:
 function ndoSlaat(s, anim){
   nanZet(s, anim); s.zei = false;
   const snel = nanTempoAan(), tell = ndoTrek(s, 'tellZak', () => (snel ? NAN_TEMPO : NDO).tell.slice()) * ndoZ().tell + (snel && NAN_TEMPO.tellBij[anim] || 0);
-  if (snel){ s.houd = NAN_TEMPO.houd[anim]; s.houdT = tell; }   // Test 3: hij wacht met zijn zwaard naar achteren (updateNando)
+  if (snel){ s.houd = NAN_TEMPO.houd[anim]; s.houdT = tell; s.wind = [s.slagN, s.houd, tell]; }   // wind: voor de gasten (ndoGastBeeld). Hij wacht met zijn zwaard naar achteren (updateNando)
   else s.tell = s.tellVol = tell;
 }
 function ndoGooit(s){
@@ -68949,7 +68961,7 @@ function ndoDenk(s, dt){                           // in een lus: kijken, komen,
     s.licht = true; s.worpT = NDO.worpTussen; s.vorigeWorp = 'worpg'; nanZet(s, 'worpg'); return 1;
   }
   if (!hoog && !doel && (ver > NDO.worpVer || s.vastT > 0.5) && s.worpT <= 0 && ndoGooit(s)) return 1;   // doel: de poort of de wachter van The Raid
-  if (nanTempoAan()){                              // Test 3: op middelafstand soms de sprong in de wervel, een keer beslissen per keer dat je daar staat
+  if (nanTempoAan()){                              // op middelafstand soms de sprong in de wervel, een keer beslissen per keer dat je daar staat
     const [v0, v1] = NAN_TEMPO.sprong;
     if (ver > v1 || ver < v0) s.sprongKeus = false;
     else if (!hoog && !doel && !s.sprongKeus && !(s.sprongT > 0)){ s.sprongKeus = true; if (ndoKans(s, 'sprongZak', 1, 2)){ s.sprongT = NAN_TEMPO.sprongT; ndoSlaat(s, 'springw'); return 1; } }
@@ -68971,6 +68983,7 @@ function ndoKomst(s){
 function updateNando(s, dt, plats, cliff){
   reiPl = plats; reiCl = cliff; s._k = 1; ndoKomst(s);
   if (s.anim === 'salto') dt /= vsPlasTraagK(s);   // uit het vuur springen gaat op volle snelheid
+  s._k = ndoDt > 0 ? dt / ndoDt : 1;
   ndoLaadStap(s, dt); ndoWorpOpenStap(s, dt);
   for (const k of ['flash', 'inv', 'reactT', 'wankT', 'goudT', 'worpT', 'sprongT']) if (s[k] > 0) s[k] = Math.max(0, s[k] - dt);
   reiFxStap(s, dt);
@@ -68985,7 +68998,7 @@ function updateNando(s, dt, plats, cliff){
     return;
   }
   s.base = opstapVolg(s, vloerBij(s.x, s.base), dt);
-  if (s.tell > 0){ s.tell -= dt; return; }         // de waarschuwing: hij zakt in, een glans over het blad (ndoTeken)
+  if (s.tell > 0){ s.tell -= dt; s._houdMs += dt * 1000; return; }         // de waarschuwing: hij zakt in, een glans over het blad (ndoTeken)
   const k = NAN.lussen.includes(s.anim) ? ndoDenk(s, dt) : 1;
   s._k = k * (ndoDt > 0 ? dt / ndoDt : 1);                           // hoe snel zijn klok loopt, voor de gasten (ndoKl)
   if (s.tell > 0) return;
@@ -69005,8 +69018,7 @@ function hitNando(s, soort, schade = 1){
   if (soort === 'zwaai' && (gkVakNu || (mpcWissel && gkRaak)) && s.anim === 'springw' && s.fr >= NDO.lucht[0] && s.fr <= NDO.lucht[1]) return false;   // hij springt over de golf
   if (soort === 'steek' && vsBron === 'vuur.sprong' && ndoVuurVrij(s)) return false;   // en uit het vuur van de backjump
   hits++; hitsEl.textContent = hits;
-  const terug = soort === 'worp' && !!s._openV && (s._openV === jav || s._openV === jav2), open = ndoOpen(s) || terug;   // terug: jouw speer, gegooid na zijn worp
-  if (terug) s._openV = null;
+  const open = ndoGastOpen === null ? ndoOpenNu(s, soort) : ndoGastOpen || ndoOpen(s);   // van een gast: wat hij zag toen hij sloeg of gooide
   s.hp -= (open ? 2 : 1) * schade * kovuStokK(s);
   if (s.hp > 0 && critPak()) s.hp--;
   s.flash = 0.1; s.inv = NDO.inv; s.gezien = true;
@@ -69033,7 +69045,9 @@ function hitNando(s, soort, schade = 1){
 // Zijn beeld gaat als een klok over de lijn (s.kl: animatie, beeld, tijd, slagnummer, tempo, anker, schaal); de gast laat hem daartussen
 // zelf doorlopen (ndoGastBeeld), en gooit de messen zelf op hetzelfde beeld. Berichten: 'ndoJ' (de speer van een gast vliegt),
 // 'ndoG' (zijn grondklap), 'ndoO' (de host: deze mist hij) en 'ndoV' (dit mes raakte iemand en valt). Zie notities/nando.md.
-const NDO_THUIS = new Set(['anim', 'fr', 't', 'off', 'cam', 'offOud', 'bloed', 'slagN', 'wacht', 'worpT', 'vastT', 'reactT', 'wankT', 'inv', 'plan', 'vorige', 'vorigeWorp', 'doodPauze', 'verder', 'slam', 'leegWank']);   // blijft bij de host
+const NDO_THUIS = new Set(['anim', 'fr', 't', 'off', 'cam', 'offOud', 'bloed', 'slagN', 'wacht', 'worpT', 'vastT', 'reactT', 'wankT', 'inv', 'plan', 'vorige', 'vorigeWorp', 'doodPauze', 'verder', 'slam', 'leegWank',
+  'tell', 'tellVol', 'houd', 'houdT', 'worpOpen', 'openFlits', 'openWank', 'naSprong', 'sprongT', 'sprongKeus', 'lad', 'ladT']);   // blijft bij de host. Wat de gast van de tweede regel nodig heeft gaat als wind, adem en ladK
+let ndoGastOpen = null;                            // bij de host, tijdens een treffer van een gast: zag die gast hem open (mh, od)
 let ndoGastSpeer = [], ndoDt = 0;                  // de speren van de gasten in de lucht (bij de host), en de ongeremde dt van dit beeld
 const ndoGemeld = new WeakSet();                   // van welke eigen speer de host al weet (bij een gast)
 function ndoMijnX(){ return mpcWissel ? mpcWissel.oud[0] : playerX(); }   // waar deze speler zelf staat, ook als de host net voor een gast denkt
@@ -69043,7 +69057,20 @@ function ndoRoep(s, k, vol){                       // een geluid dat niet aan ee
   if (mpCoopAan()) s.roep = [(s.roep ? s.roep[0] : 0) + 1, k, vol];
 }
 function ndoMist(s, p, wat){ pvpZendAan(p, { t: 'ndoO', id: s.mpId, w: wat }); s['_van' + wat] = p; s['_tot' + wat] = performance.now() + 1500; }   // zijn speer of golf gaat langs hem
-function ndoKl(s){ s.kl = [s.anim, s.fr, Math.round(s.t), s.slagN, s.tell > 0 ? 0 : s._k, s.x - s.offOud, nowScale()]; }
+// de klok voor de gasten: animatie, beeld, tijd, slagnummer, tempo, anker, schaal, hoe lang hij al wacht in de aanloop (ms), en zo nodig hoe ver hij in deze slag mag komen
+function ndoKl(s){
+  s.adem = s.worpOpen > 0 ? 1 : 0;                 // hij hijgt: open. worpOpen zelf is soms Infinity, en dat wordt null in JSON
+  s.kl = [s.anim, s.fr, Math.round(s.t), s.slagN, s._k, s.x - s.offOud, nowScale(), Math.round(s._houdMs || 0)];
+  const g = ndoGrens(s); if (g !== null) s.kl.push(g);
+}
+// hoe ver komt hij in een uitval nog: tot vlak voor zijn doel (vol), of tot een rots, ravijn, poort of rand. Zonder dit schiet hij bij een gast tussen twee
+// berichten te ver door en veert hij terug. null: niets in de weg
+function ndoGrens(s){
+  const vol = NAN_TEMPO.vol[s.anim]; if (!vol || s.st === 'dood' || !reiPl) return null;
+  const A = reinaA(), voor = (playerX() - s.x) * s.face; let ruim = voor > 0 ? Math.max(0, voor - vol * A) : Infinity;
+  for (let i = 1; i <= 6 && (i - 1) * 0.1 * A < ruim; i++) if (knockBlocked(s, s.x + s.face * i * 0.1 * A, reiPl, reiCl, NDO.half * A, 80)) ruim = (i - 1) * 0.1 * A;
+  return ruim < 0.7 * A ? s.x + s.face * ruim : null;
+}
 // een treffer van een gast die de host al liet missen (onderweg gekruist)
 function ndoGemist(s, soort){
   const w = soort === 'worp' ? 's' : soort === 'zwaai' && (gkVakNu || gkRaak) ? 'g' : null; if (!w || !mpCoopAan()) return false;
@@ -69056,8 +69083,8 @@ function ndoCoopStap(dt, plats, cliff){            // elk beeld, bij iedereen, v
   if (nanVlieg.length) nanVliegStap(dt);
   if (!pvp.host){
     for (const v of [jav, jav2]) if (v && v.state === 'vlucht' && !v.hit && !ndoGemeld.has(v)){
-      ndoGemeld.add(v); let er = false; ndoAlle(() => { er = true; });
-      if (er) pvpZendAan(0, { t: 'ndoJ', x: v.x, h: v.h, d: v.dir, vx: v.vx, vh: v.vh, z: v.zwaar || 1, w: Math.round(playerX()) });
+      ndoGemeld.add(v); let er = false; const o = []; ndoAlle(s => { er = true; if (s.worpOpen > 0 || s.leeg){ s._openV = v; o.push(s.mpId); } });   // o: gegooid toen hij open was, dus raak en dubbel
+      if (er) pvpZendAan(0, { t: 'ndoJ', o, x: v.x, h: v.h, d: v.dir, vx: v.vx, vh: v.vh, z: v.zwaar || 1, w: Math.round(playerX()) });
     }
     return;
   }
@@ -69068,39 +69095,59 @@ function ndoOntvang(m){
   if (m.t === 'ndoV'){ const v = nanVlieg.find(v => v.id === m.id); if (v) v.klaar = v.dicht = v.val = true; return true; }
   if (m.t === 'ndoO'){ const s = reinieren.find(o => o.mpId === m.id); if (s && !pvp.host) s[m.w === 's' ? '_mistS' : '_mistG'] = performance.now() + 1200; return true; }
   if (!pvp.host || laadWacht) return true;
+  if (m.t === 'ndoL'){ const s = reinieren.find(o => o.mpId === m.id); if (s && s.nando && mpcLeeft(s)) ndoLadEraf(s); return true; }   // hij raakte een gast met zijn zwaard
   if (m.t === 'ndoJ' && [m.x, m.h, m.vx, m.vh].every(Number.isFinite)) ndoGastSpeer.push({ x: m.x, h: m.h, dir: m.d === 1 ? 1 : -1, vx: m.vx, vh: m.vh, zwaar: +m.z || 1, state: 'vlucht', hit: false, t: 0, gast: m.p, van: +m.w || m.x });
+  if (m.t === 'ndoJ' && Array.isArray(m.o)){ const v = ndoGastSpeer[ndoGastSpeer.length - 1]; for (const s of reinieren) if (s.nando && v && m.o.includes(s.mpId)) s._gezien.push(v); }   // die ontwijkt hij niet
   if (ndoGastSpeer.length > 8) ndoGastSpeer.shift();
   if (m.t === 'ndoG' && Array.isArray(m.l)) for (const [id, t] of m.l){ const s = reinieren.find(o => o.mpId === id); if (s && s.nando && mpcLeeft(s) && t >= 0) ndoSlamLees(s, +m.x || 0, +t, m.p); }
   return true;
 }
 // ---- bij de gast: zijn beeld tussen twee berichten door ----
 function ndoGastStap(dt){ for (const s of reinieren) if (s.nando){ if (!s.kl) s.kl = ['stil', 0, 0, 0, 1, s.x, nowScale()]; ndoGastBeeld(s, dt); } }
+function ndoWind(s){ return s.wind && s.wind[0] === s.slagN ? s.wind : null; }   // de aanloop van deze slag: [slagnummer, beeld, s]
+function ndoGastLaad(s, dt, eerst){                // de lading telt hij zelf door, bijgesteld met ladK; en is hij open (adem)
+  if (s.ladK && s.ladK[0] !== s._ladN){ const was = s.lad; s._ladN = s.ladK[0]; s.lad = s.ladK[1]; if (s.lad >= 1 && was < 1 && !eerst) ndoLadVol(s); }
+  if (mpcLeeft(s)) ndoLaadStap(s, dt);
+  s.worpOpen = s.adem ? 1 : 0; if (s.openFlits > 0) s.openFlits = Math.max(0, s.openFlits - dt);
+}
 function ndoGastBeeld(s, dt){
   ndoKomst(s);
   const K = s.kl, nieuw = s._kl !== K, eerst = s.anim === undefined; s._kl = K;
-  if (eerst || !nanData){ s.anim = K[0]; s.fr = K[1]; s.t = K[2]; s.slagN = K[3]; s._tik = K[1]; s._raakI = -1; s._hp = s.hp; s._roep = s.roep ? s.roep[0] : 0; if (!nanData) return; }
-  const lus = a => NAN.lussen.includes(a) || /p$/.test(a), plek = () => { nanReis(s); if (nanF(s.anim)[s.fr][4] != null) s.x = K[5] + s.off * K[6] / nowScale(); };
+  if (eerst || !nanData){ s.anim = K[0]; s.fr = K[1]; s.t = K[2]; s.slagN = K[3]; s._tik = K[1]; s._raakI = -1; s._hp = s.hp; s._roep = s.roep ? s.roep[0] : 0; s._houdMs = K[7] || 0; s.tell = s.openFlits = 0; if (s.lad === undefined) s.lad = s.ladT = 0; if (!nanData) return; }
+  const lus = a => NAN.lussen.includes(a) || /p$/.test(a), plek = () => { nanReis(s); if (nanF(s.anim)[s.fr][4] == null) return;
+    let x = K[5] + s.off * K[6] / nowScale(); const g = K[8], h = s.mpX0 == null ? g : s.mpX0;
+    if (g != null && K[3] === s.slagN){            // vlak voor zijn grens (ndoGrens): niet verder dan bij de host kan, en ook niet achter hem aan
+      if ((x - g) * s.face > 0) x = g;
+      if ((h - x) * s.face > 0) x = h;
+    }
+    s.x = x; };
   const tik = fr => { s.fr = fr; s.t = 0; plek(); nanTik(s); s._tik = fr; };
   if (nieuw && !eerst){
-    const n = nanF(K[0]).length, door = K[3] === s.slagN && K[0] === s.anim; s._voor = 0;
+    const n = nanF(K[0]).length, W = ndoWind(s), hm = K[7] || 0; let door = K[3] === s.slagN && K[0] === s.anim; s._voor = 0;
     if (K[3] !== s.slagN){                         // een nieuwe slag: alles vanaf beeld 0, ook wat tussen twee berichten viel
       const over = K[3] - s.slagN > 1 || lus(K[0]); s.anim = K[0]; s.slagN = K[3]; s._raakI = -1; s._tik = over ? K[1] - 1 : Math.max(-1, K[1] - 6);
-    } else if (K[0] !== s.anim){ s.anim = K[0]; s._tik = K[1]; }   // door in een andere animatie (de dubbele wervel, op zijn knieen)
+      s.tell = s._houdMs = 0; if (K[0] === 'hijg') s.openFlits = NAN_TEMPO.flits;
+    } else if (K[0] === 'haal2x' && s.anim === 'springw'){ s.anim = K[0]; s.fr = s._tik = Math.max(0, s.fr - 21); door = true; }   // zelfde beelden: door in de dubbele wervel
+    else if (K[0] !== s.anim){ s.anim = K[0]; s._tik = K[1]; }   // door in een andere animatie (de dubbele wervel, op zijn knieen)
     if (lus(s.anim)){ const d = Math.abs(K[1] - s.fr); if (s.fr >= n || Math.min(d, n - d) > 1){ s.fr = K[1]; s.t = K[2]; } }
     else {                                         // loopt hij hier iets voor op de host, dan even trager in plaats van een beeld terug
-      let voor = 0; if (door && K[1] < s.fr){ voor = s.t - K[2]; for (let f = K[1]; f < s.fr; f++) voor += nanF(s.anim)[f][1]; }
+      let voor = 0; if (door && (K[1] < s.fr || (K[1] === s.fr && W && s.fr === W[1] && s._houdMs >= W[2] * 1000 && hm < W[2] * 1000))){ voor = s.t - K[2] + (W ? s._houdMs - hm : 0); for (let f = K[1]; f < s.fr; f++) voor += nanF(s.anim)[f][1]; }
       s._voor = voor > 0 && voor < 260 ? voor : 0;
-      if (!s._voor){ for (let f = s._tik + 1; f <= K[1]; f++) tik(f); s.fr = K[1]; s.t = K[2]; }
+      if (!s._voor){ for (let f = s._tik + 1; f <= K[1]; f++) tik(f); s.fr = K[1]; s.t = K[2]; s._houdMs = hm; }
     }
   }
-  if (s.tell > 0) s.tell -= dt;
-  if (K[4] > 0 && !(s.tell > 0)) { const rem = s._voor > 0 ? 0.6 : 1; s.t += dt * 1000 * K[4] * rem; if (rem < 1) s._voor -= dt * 400; }
+  ndoGastLaad(s, dt, eerst);
+  // de vastgehouden aanloop telt de gast zelf af: op beeld W[1] staat hij W[2] s stil, met de glans en het achteroverleunen (tell)
+  const W = ndoWind(s), hangt = () => W && s.fr === W[1] && s._houdMs < W[2] * 1000;
+  if (K[4] > 0){ const rem = s._voor > 0 ? 0.6 : 1, d = dt * 1000 * K[4] * rem; if (rem < 1) s._voor -= dt * 400; if (hangt()){ s._houdMs += d; s.t = 0; } else s.t += d; }
   for (let i = 0; i < 12; i++){
+    if (hangt()){ s.t = 0; break; }
     const F = nanF(s.anim), ms = F[s.fr][1]; if (s.t < ms) break;
     if (s.fr < F.length - 1){ const t = s.t - ms, f = s.fr + 1; if (lus(s.anim) || f > s._tik) tik(f); s.fr = f; s.t = t; }
     else if (lus(s.anim)){ const t = s.t - ms; tik(0); s.t = t; }
     else { s.t = ms; break; }
   }
+  s.tellVol = W ? W[2] : 0; s.tell = hangt() ? W[2] - s._houdMs / 1000 : 0;
   plek();
   if (s.hp < s._hp) bloedSpat(s, s.x, CHAR_H * NAN.tall * (0.5 + Math.random() * 0.15), 1.4, s._hp - s.hp > 1);
   s._hp = s.hp;
@@ -69132,7 +69179,7 @@ function ndoTekenKern(s, x, voeten, alpha, scale){
   if (!nanData) return;
   const k = s.tell > 0 && s.tellVol ? 1 - s.tell / s.tellVol : 0, diep = nanTempoAan() && s.anim === 'haal1';
   let zak = k ? Math.sin(Math.min(1, k * 1.15) * Math.PI / 2) : 0;
-  if (k && diep){                                  // de kruishaal in Test 3: hij leunt achterover en zakt dieper, zodat je hem ziet komen
+  if (k && diep){                                  // de kruishaal: hij leunt achterover en zakt dieper, zodat je hem ziet komen
     const l = NAN_TEMPO.leun * zak * s.face; zak *= NAN_TEMPO.zak1;
     ctx.save(); ctx.transform(1, 0, l, 1, -l * voeten, 0);
     try { return ndoTekenKern2(s, x, voeten, alpha, scale, k, zak); } finally { ctx.restore(); }
@@ -118369,6 +118416,7 @@ function mpcHitDoor(naam){
                       pf: door && pfMerk() ? 1 : undefined,   // zijn Pathfinder ging erdoor en hij heeft Marked Prey: de host maakt hem prooi
                       wd: door && pfWond() ? 1 : undefined,   // en met Open Wound: de host laat hem bloeden (wondGast)
                       wp: worpTref ? 1 : undefined,           // zijn worp: die scheurt geen wond open (worpGast)
+                      od: o.nando && ndoOpenNu(o, a[0]) ? 1 : undefined,   // hij zag N'dondo open: dubbel (ndoGastOpen)
                       kv,   // zijn Kovu gaf een speciale treffer (kovuGast)
                       dp,   // zijn Shield Piercer gaat door het schild (doorGast)
                       bk: k === 'kooimannen' && brekerNu(worpTref ? jav : undefined) ? 1 : undefined,   // zijn schildbreker breekt de kooi (brekerGast)
@@ -118403,6 +118451,7 @@ function mpcTrefferVanGast(m){
   const eig = [atkStok, atkFrame, atkCombo, gkRaak, fcSoort];  // de slag van de gast, niet die van de host (de stokken, Full Circle, de grondklap)
   atkStok = m.st || null; atkFrame = m.sf ?? -1; atkCombo = !!m.co; stokHoutGast = m.hw || 0; kovuGast = !!m.kv; prooiGast = !!m.pf; wondGast = !!m.wd; worpGast = !!m.wp; doorGast = !!m.dp; ardhiGast = !!m.ar;
   fcSoort = m.fs || null; mpcFcGast = m.fm || null; gifGast = { p: m.p, aan: !!m.gi };   // zijn Full Circle en zijn gif
+  ndoGastOpen = o.nando ? !!m.od : null;              // N'dondo: zag deze gast hem open
   brekerGast = !!m.bk;                                // zijn schildbreker op de kooi (KOOI_BANG)
   gkRaak = m.gk ? { x0: m.gk[0], onderTot: m.gk[1], dir: m.gk[2], schade: m.gk[3], knock: m.gk[4] || 1, traagK: m.gk[5] || 1 } : null;   // zijn golf: zijn schade (gkSchadeOp)
   let raak = false;
@@ -118421,7 +118470,7 @@ function mpcTrefferVanGast(m){
       else MPC_ORIG.enemyTakeHit(o);
     } else if (MPC_ORIG[m.f]) raak = MPC_ORIG[m.f](o, ...(m.g || []));
     if (raak && atkStok && m.a === 'bandieten') stokTreffer(o, o.x, 0, undefined, 'gevolg');   // de reeks, het wankelen en de stun
-  } finally { [islotKleiT, islotDubbelT, critNu] = isl; islotGastX2 = false; [atkStok, atkFrame, atkCombo, gkRaak, fcSoort] = eig; stokHoutGast = null; kovuGast = null; prooiGast = null; wondGast = null; worpGast = null; doorGast = null; ardhiGast = null; mpcFcGast = undefined; gifGast = null; brekerGast = null; mpcWisselUit(); }
+  } finally { [islotKleiT, islotDubbelT, critNu] = isl; islotGastX2 = false; [atkStok, atkFrame, atkCombo, gkRaak, fcSoort] = eig; stokHoutGast = null; kovuGast = null; prooiGast = null; wondGast = null; worpGast = null; doorGast = null; ardhiGast = null; mpcFcGast = undefined; gifGast = null; brekerGast = null; ndoGastOpen = null; mpcWisselUit(); }
 }
 // de host krijgt stof van gast m.p in de ogen van een vijand: met de stand van die gast (hij wankelt van hem weg), en
 // alleen als die vijand bij de host ook te verblinden is (STOF_SOORTEN, mag). De blindheid gaat met de stand mee terug

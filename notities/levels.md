@@ -58,7 +58,7 @@ De velden met een langere uitleg staan in `notities/velden.md`; hieronder kort.
 | `vacht` | `true` (naast `broekKeuze`): bij elke start en na R kies je een van de zes outfits voor de stokken, broek en leeuwenvacht samen (`VACHT.outfits`, alleen Test 92, zie "de outfits van de stoktribe" in `notities/stokken.md`) |
 | `wapenKeuze` | `false`: dit testlevel laat niet kiezen. Standaard kies je in elk level uit een testreeks (niet de tutorial) aan het begin en na R Mkuki met de speer of Bhubesi met de stokken, behalve als het level al `stokken` of `geenSpeer` heeft (`wapenKeuzeAan`, `wapenKeuzeLevel`, in het scherm van `duoKeuze`) |
 | `nando` | `true`: je speelt N'dondo in plaats van Amir (`NAN`, alleen N'dondo: Test 1, zie `notities/nando.md`). Hem als vijand: een spawn `k: 'nando'` |
-| `nandoTempo` | N'dondo met de snelle haal (`NAN_TEMPO`, N'dondo: Test 3) |
+| `nandoTempo` | N'dondo met de snelle haal (`NAN_TEMPO`, N'dondo: Test 3). In Survival, Co-op en de sandbox staat dat altijd aan (`nanTempoAan`) |
 | `eindElite`, `nandoTune` | de dood van de elite speelt het level uit (nu alleen N'dondo), en het paneel N'dondo: tune (`NDO`) |
 | `koereiger` | `'ishmul'` of `'raid'`: de witte vogel op de plekken van die map (`KOE.plek`, `notities/koereiger.md`) |
 | `vredig` | `true`: geen vijanden, en ook geen vrije slangen of kalebassen die het spel anders bij lege `spawns` stuurt (Test 67) |
