@@ -43,8 +43,8 @@ const srv = http.createServer((q, r) => {
     const alles = (w, o) => { if (typeof o === 'string') kijk(w, o); else if (o && typeof o === 'object') Object.values(o).forEach(q => alles(w, q)); };
     alles('Mchanga', AM_LES.tekst); alles('Mchanga stem', AM.tekst);
     for (const R of AM_LES.dieren.concat(AM_LES.rondes)){ alles('ronde', [R.naam, R.pag, R.win]); }
-    for (const k in AM_LES.kaarten){ const K = AM_LES.kaarten[k]; alles('kaart ' + k, [K.zin, K.doe, K.na, K.tips, K.tips.map(q => AM_LES.tekst.nogEens + ' ' + q)]); }
-    alles('menu', ['How to beat it', 'Not yet', 'Fight!', 'The beasts', 'A lesson', 'The Challenge', 'Into the Back Streets', 'Open the city gate', 'How do I get up there?', 'Hyena: another gate  (new)', 'Easy  ✓', 'Hard  (title: Snake Stiller)  ✓']);
+    for (const k in AM_LES.kaarten){ const K = AM_LES.kaarten[k]; alles('kaart ' + k, [K.zin, K.doe, K.na, K.tips || [], (K.tips || []).map(q => AM_LES.tekst.nogEens + ' ' + q)]); }
+    alles('menu', ['How to beat it', 'How to beat them', 'Not yet', 'Fight!', 'The beasts', 'A lesson', 'The Challenge', 'Into the Back Streets', 'Open the city gate', 'How do I get up there?', 'Hyena: another gate  (new)', 'Easy  ✓', 'Hard  (title: Snake Stiller)  ✓']);
     alles('banner', ['Beast 1 of 4', 'Round 2 of 3', 'Round 2 of 3 is coming', 'The snakes are next', 'Round won!', 'Snake Pit conquered!', 'Challenge won!', 'Hard  |  Title earned: Snake Stiller', 'Stoneglow  |  The Challenge is open']);
     return { n, uit };
   });
@@ -53,7 +53,7 @@ const srv = http.createServer((q, r) => {
   // 2. wat er echt op het scherm staat: losse Engelse woorden, en tekst die buiten zijn vak loopt
   const lees = wat => p.evaluate(wat => {
     const EN = /\b(the|you|your|and|with|then|when|he|his|are|not|this|that|street|cleared|waiting|loading|wait|throw|stab|jump|again|life|lives|round|fell|press|hold|block|title)\b/i;
-    const NAAM = /The Back Streets|Play Points Shop|Survival|Nightmare|Ishmul|The First Knot|The Hyena|The Scorpion|The Snake Pit|Cage Man|Whip Man|Shield Bandit/g, uit = [], kaal = WIJK_LEVELS.flatMap(l => [l.name, l.name.replace(/^[^:]*: /, ''), (l.nieuw || {}).naam, (l.kado || {}).naam, (l.bonus || {}).naam]).filter(Boolean);
+    const NAAM = /The Back Streets|Play Points Shop|Survival|Nightmare|Ishmul|The First Knot|The Hyena|The Scorpion|The Nightfang|Moonwind Vipers|The Stoneglow|The Snake Pit|Cage Man|Whip Man|Shield Bandit/g, uit = [], kaal = WIJK_LEVELS.flatMap(l => [l.name, l.name.replace(/^[^:]*: /, ''), (l.nieuw || {}).naam, (l.kado || {}).naam, (l.bonus || {}).naam]).filter(Boolean);
     const namen = [...document.querySelectorAll('.wkado b, #laadnaam, #laadraid h2, #laadraid h3, #laadraid b, #invkaart b')].map(q => q.textContent);
     for (const w of wat){ const el = document.querySelector(w); if (!el || !el.getClientRects().length) continue;
       const loop = document.createTreeWalker(el, 4), zien = getComputedStyle(el);
@@ -126,8 +126,8 @@ const srv = http.createServer((q, r) => {
   // 5. The Snake Pit: de kaart van elk dier, het venster van Mchanga en zijn ondertitel
   await p.evaluate(() => { try { localStorage.setItem(AM_LES.dierSleutel, '0'); } catch (e) {} setLevel(TUT_LEVELS.indexOf(TUT_3), TUT_LEVELS); runReset(); beginPlay('normal'); }); await tot(() => !laadWacht && running && am && amLesS, 120000);
   await tot(() => am.fase === 'vraag', 30000); await wacht(1500); await foto('pit_praat');
-  for (const [i, dier] of [[0, 'hyena'], [2, 'scorp']]){
-    await p.evaluate(i => { amDierPraat(i); dierKaartToon(); }, i); await wacht(900);
+  for (const [i, dier] of [[0, 'hyena'], [2, 'scorp'], [0, 'zwart'], [1, 'knock'], [2, 'fosfor']]){
+    await p.evaluate(([i, dier]) => { if (AM_LES.dieren[i].dier === dier) amDierPraat(i); else { amLesS.r = i; amLesS.dier = null; amLesS.ch = null; amRondePraat(AM_LES.rondes[i], []); } dierKaartToon(); }, [i, dier]); await wacht(900);
     await scherm('de kaart van ' + dier, ['#dierkaart']); await foto('kaart_' + dier);
     const past = await p.evaluate(() => { const a = document.querySelector('#dierkaart .dktekst'), k = document.querySelector('#dierkaart .dkstart').getBoundingClientRect(), e = a.lastElementChild.getBoundingClientRect(), b = a.firstElementChild.getBoundingClientRect(); return b.top >= 0 && (e.bottom <= k.top || e.left >= k.right); });
     meld(past, 'de kaart van ' + dier + ' past boven de knop Start');
@@ -151,7 +151,7 @@ const srv = http.createServer((q, r) => {
   // drie keer vallen: de ondertitel is Nederlands
   await p.evaluate(() => { amDierPraat(2); amLesRondeStart(); }); await wacht(1200); await foto('pit_banner');
   const val = await p.evaluate(async () => { const uit = []; for (let k = 0; k < 3; k++){ amDierVang(); uit.push(am.tk.tekst); await new Promise(r => setTimeout(r, 300)); if (k < 2) am.fase = 'vecht'; } am.tk.t = 99; return uit; }); await wacht(400); await foto('pit_val');
-  meld(/^Terug!/.test(val[0]) && /^Rol door/.test(val[1]) && /^Sta op, kleintje! Ren/.test(val[2]), 'na een val: ' + val.join(' | '));
+  meld(/^Terug!/.test(val[0]) && /^Rol door/.test(val[1]) && /^Sta op, kleintje! Gooi/.test(val[2]), 'na een val: ' + val.join(' | '));
   // 6. op Engels staat er weer precies de bron
   meld(await p.evaluate(() => { taalZet('en'); const t = WIJK_LEVELS[0].tips[0].t; return tz(t) === t && tz('FIGHT!') === 'FIGHT!'; }), 'op Engels verandert er niets');
   console.log(fouten ? fouten + ' fouten' : 'alles goed'); await b.close(); srv.close(); process.exit(fouten ? 1 : 0);

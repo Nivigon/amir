@@ -4,7 +4,8 @@
 // Fight! opent een beestenpoort met de slang van de ronde, alles dood is Round won! en een keuzelijst (opnieuw of de
 // volgende), doodgaan geeft geen doodscherm maar "try again" bij dezelfde ronde, en na de Stoneglow staat het vinkje op
 // The Snake Pit. Ook de knop Rites of the Hunt onder Single Player, en daarna de Challenge (Easy, Normal en Hard, dood in de
-// Challenge, de titel Snake Stiller in de shop). Maakt schermafdrukken en meldt OK of FOUT.
+// Challenge, de titel Snake Stiller in de shop). Voor de eerste ronde
+// van elk dier en voor elke slang komt de kaart (DIERKAART). Maakt schermafdrukken en meldt OK of FOUT.
 //   node tools/slangles_test.js [uitmap]   (standaard /tmp/slangles)
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -54,8 +55,9 @@ const srv = http.createServer((q, r) => {
   await naarMenu();
   // na het verhaal geen Ready? maar de kaart van het dier (DIERKAART)
   const kaart = d => p.evaluate(d => { const el = document.getElementById('dierkaart'), K = AM_LES.kaarten[d];
-    return !!el && el.textContent.includes(K.naam) && el.querySelectorAll('li').length === 4 && el.querySelectorAll('li kbd').length >= 4 && !/\[/.test(el.textContent)
+    return !!el && el.textContent.includes(K.naam) && el.querySelectorAll('li').length === K.doe.length && el.querySelectorAll('li kbd').length >= K.doe.length && !/\[/.test(el.textContent)
       && el.querySelector('.dkna').getBoundingClientRect().bottom < el.querySelector('.dkonder').getBoundingClientRect().top; }, d);
+  const volgorde = d => p.evaluate(d => AM_LES.kaarten[d].doe.map(x => x[0].split(' [')[0]).join('|'), d);
   const beweegt = async () => { const f = () => p.evaluate(() => { const c = document.querySelector('#dierkaart canvas'), d = c.getContext('2d').getImageData(0, 0, c.width / 2, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) n = (n * 31 + d[i]) % 1e9; return n; });
     const a = await f(); await wacht(300); return a !== await f(); };
   const start = async () => { await wacht(600); await p.keyboard.press('Enter'); await wacht(100); };
@@ -133,7 +135,7 @@ const srv = http.createServer((q, r) => {
   // ronde 3: de schorpioen op afstand
   await p.evaluate(() => { world = amWx(3100); });
   await kies(3); await naarMenu();
-  meld(await kaart('scorp'), 'de kaart van de schorpioen'); await start();
+  meld(await kaart('scorp') && await volgorde('scorp') === 'Roll through it|Throw your spear|Swing low|Jump over it', 'de kaart van de schorpioen: rollen bovenaan, springen onderaan'); await start();
   meld(await dierEr('scorp') && await p.evaluate(() => Math.abs(amWx(AM.poorten[amLesS.uit[0].poort]) - world) >= Math.max(...AM.poorten.map(q => Math.abs(amWx(q) - world))) - 1), 'ronde 3: een schorpioen uit de verste poort');
   await wacht(300); await foto('d3_scorp');
   // naar hem toe tot hij je ziet, en van ver werpen
@@ -164,8 +166,13 @@ const srv = http.createServer((q, r) => {
   meld(await p.evaluate(() => amLesS.dier === null && amLesS.pag[0] === AM_LES.tekst.slangen[0] && amLesS.pag.includes(AM_LES.rondes[0].pag[0])), 'de slangen-intro en dan de Nightfang');
   await p.evaluate(() => { world = amWx(3100); window._taai = setInterval(() => { invuln = 1; }, 50); });
   await naarMenu();
-  await kies(1);
-  meld(await tot(() => am.fase === 'vecht', 1500), 'Fight!: de ronde begint');
+  meld(await kaart('zwart') && await p.evaluate(() => document.querySelector('#dierkaart .dkkop').textContent === 'How to beat it') && await beweegt(), 'na zijn verhaal de kaart van de Nightfang, en hij beweegt'); await foto('2_kaart_zwart');
+  await p.keyboard.press('Escape'); await wacht(200);
+  meld(await p.evaluate(() => !dierKaartAan() && am.fase === 'idle' && am.zeg === AM_LES.tekst.nee), 'Escape op de kaart van een slang: Not yet');
+  await p.evaluate(() => { amLesOpen('terug'); }); await naarMenu(); await kies(2); await naarMenu();
+  meld(await kaart('zwart'), 'en wie hem weer kiest krijgt hem opnieuw');
+  await start();
+  meld(await tot(() => am.fase === 'vecht', 1500), 'Start: de ronde begint');
   meld(await tot(() => snakes.length === 1 && snakes[0].kind === 'zwart', 6000), 'uit de middelste poort komt een Nightfang (de zwarte slang)');
   await wacht(1200); await foto('3_nightfang');
   await p.evaluate(() => { for (const s of snakes){ s.state = 'dying'; s.flash = 0.25; } });
@@ -177,7 +184,9 @@ const srv = http.createServer((q, r) => {
   await foto('5_keuze');
   await kies(3);
   meld(await p.evaluate(() => amLesS.r === 1 && amLesS.pag[0] === AM_LES.rondes[1].pag[0]), 'de uitleg van de Moonwind Viper');
-  await naarMenu(); await kies(1);
+  await naarMenu();
+  meld(await kaart('knock') && await p.evaluate(() => document.querySelector('#dierkaart .dkkop').textContent === 'How to beat them') && await beweegt(), 'de kaart van de Moonwind Vipers, How to beat them'); await foto('5_kaart_knock');
+  await start();
   meld(await tot(() => snakes.filter(s => s.kind === 'knock').length === 2, 8000), 'twee Moonwind Vipers (knock) uit twee poorten');
   await wacht(800); await foto('6_moonwind');
   // doodgaan: geen doodscherm, dezelfde ronde opnieuw met "try again"
@@ -188,14 +197,18 @@ const srv = http.createServer((q, r) => {
   meld(await p.evaluate(() => !dead && amLesS.r === 1 && snakes.length === 0 && lives > 0), 'Amir staat weer, dezelfde ronde, geen slangen meer');
   await p.evaluate(() => { window._taai = setInterval(() => { invuln = 1; }, 50); });
   await wacht(800); await foto('7_dood');
-  await naarMenu(); await kies(1);
+  await naarMenu();
+  meld(await p.evaluate(() => amOpties().join('|') === 'Not yet|Fight!|How to beat them'), 'na een val: Ready?, met de kaart als rij');
+  await kies(2); meld(await kaart('knock'), 'How to beat them: de kaart'); await start();
   meld(await tot(() => snakes.filter(s => s.kind === 'knock').length === 2, 8000), 'weer twee Moonwind Vipers');
   await p.evaluate(() => { for (const s of snakes){ s.state = 'dying'; s.flash = 0.25; } });
   meld(await tot(() => am.fase === 'vraag' && amLesS.pag[0] === AM_LES.rondes[1].win, 9000), 'gewonnen, en de keuze');
   await naarMenu();
   meld(await p.evaluate(() => amOpties().length === 5 && amOpties()[4] === 'Stoneglow  (new)'), 'nu staat de Stoneglow erbij');
   await foto('7b_keuze5');
-  await kies(4); await naarMenu(); await kies(1);
+  await kies(4); await naarMenu();
+  meld(await kaart('fosfor') && await beweegt(), 'de kaart van de Stoneglow'); await foto('7_kaart_fosfor');
+  await start();
   meld(await tot(() => fosforSlangen.length === 3, 8000), 'drie Stoneglow (fosfor)');
   await wacht(1500); await foto('8_stoneglow');
   // het trucje alleen als Amir ze aankijkt (fosforKijkt, overal)
@@ -215,6 +228,7 @@ const srv = http.createServer((q, r) => {
   const dood = () => p.evaluate(() => { for (const s of snakes){ s.state = 'dying'; s.flash = 0.25; } for (const s of fosforSlangen){ s.state = 'dood'; s.t = 0; } });
   const soorten = () => p.evaluate(() => amLesS.lijst.map(e => fosforSlangen.includes(e) ? 'fosfor' : e.kind));
   await naarMenu(); await kies(2); await naarMenu();
+  meld(await p.evaluate(() => !dierKaartAan()), 'de Challenge heeft geen kaart');
   meld(await p.evaluate(() => amOpties().length === 4 && amOpties()[3].indexOf('Snake Stiller') > 0), 'de Challenge: Easy, Normal en Hard (met de titel erbij)');
   await foto('11_challenge');
   await kies(1);
