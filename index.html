@@ -66451,15 +66451,15 @@ function andreTeken(groundY, scale, cx){
 // leggen het beeld op zijn anker, reis is hoe ver hij door de slag vooruit is gekomen (min is naar voren).
 const NAN = {
   dir: 'enemies/nando/', snd: 'sounds/nando/',
-  tall: 1.3664,                                    // zo hoog als Amir keer dit, rechtop: even groot als Reinier (REI.hShare; Tom, 28-12-2026, was 1,3)
-  v: { loop: 0.84, ren1: 3.06, spring: 1.8 },        // gemeten aan zijn staande voet, zodat hij niet glijdt; Amir per seconde; spring: sturen tijdens de sprong
+  tall: 1.5,                                       // zo hoog als Amir keer dit, rechtop. Meer dan Reinier (1,37): hij vecht diep door zijn knieen en leek met 1,37 nog klein (Tom, 28-12-2026)
+  v: { loop: 0.92, ren1: 3.36, spring: 1.98 },        // gemeten aan zijn staande voet, zodat hij niet glijdt; Amir per seconde; spring: sturen tijdens de sprong
   lussen: ['stil', 'loop', 'ren1'],
   acties: { 1: 'haal1', 2: 'haal2', 3: 'haal4', 4: 'springw', 5: 'worpk', 6: 'worpg', 7: 'geraakt', 8: 'dood1', 9: 'dood2' },
   reeks: ['haal1', 'haal4', 'haal2'],              // spatie: elke keer de volgende
   wacht: { dood1: [19, 'dood1p'], dood2: [18, 'dood2p'] },   // op dit beeld blijft hij zitten (praatlus) tot de volgende toets
   dubbel: 17,                                      // tot dit beeld van de wervel maakt nog een keer 2 er een dubbele van
   glad: ['springw', 'salto', 'haal2', 'haal2x'],   // hier loopt de reis vloeiend; bij de rest staat zijn voet stil per beeld
-  worp: { klein: { v: 9, hoog: 0.99, lang: 0.227, ver: 6 }, groot: { v: 8, hoog: 1.075, lang: 0.76, ver: 5, draai: 13 } },   // hoog en lang in Amir
+  worp: { klein: { v: 9, hoog: 1.03, lang: 0.25, ver: 6 }, groot: { v: 8, hoog: 1.12, lang: 0.83, ver: 5, draai: 13 } },   // hoog en lang in Amir
   tempos: [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2],
   // wat er op een beeld klinkt: [geluid, volume, wolkjes stof]
   tik: {
@@ -66521,11 +66521,16 @@ const NAN_TEMPO = {
   houd: { haal1: 2, haal4: 2, haal2: 3, haal2x: 3 },
   wijk: [9, 20],                                   // tussen deze beelden van haal2 gaat hij langs een speer: ruimer dan NDO.wijk, want de draai is korter
   tell: [0.3, 0.42, 0.55],                         // s; zo blijft de waarschuwing tot de klap net zo lang als in Test 2 (daar 0,2 tot 0,5 plus een trage aanloop)
-  benen: { ren1: 1.71 },                           // zo veel sneller dan zijn voet over de grond gaat: twee passen in 1,16 s, het beentempo van Amir op die snelheid (was 1,88)
+  benen: { ren1: 1.88 },                           // zo veel sneller dan zijn voet over de grond gaat: twee passen in 1,16 s, het beentempo van Amir op die snelheid (was 1,88)
   worp: { klein: 0.9 },                            // de dolk vliegt een tiende trager dan in Test 2 (Tom, na het spelen: te weinig tijd om te reageren)
+  // de uitval (Tom, 28-12-2026: "ik mis voorwaartse bewegingen bij zijn aanvallen"): bovenop de reis uit de clip schiet hij in de haal zelf naar
+  // voren. [van beeld, tot beeld, zoveel Amir]. Daarom begint hij ook van verder weg (bij en steek, tegenover NDO.bij en NDO.steek)
+  uitval: { haal1: [[3, 9, 0.5], [18, 23, 0.35]], haal4: [[3, 9, 0.65], [13, 18, 0.4]], haal2: [[5, 18, 0.6]], haal2x: [[5, 18, 0.5], [29, 42, 0.5]] },
+  bij: 1.6, steek: 2.1,
+  vol: { haal1: 0.65, haal4: 0.65, haal2: 0.75, haal2x: 0.75 },   // dichter bij Amir schiet hij niet door, anders zwaait hij over je heen (tegenover NDO.vol)
   // wat er klinkt (Toms keuzes, 28-12-2026): een woesj zonder metaal, geen waarschuwing vooraf, "Too slow" pas na de landing. In plaats van NAN.tik
   tik: {
-    haal1: { 4: ['woesj', 1], 8: ['stap', 0.4, 2], 19: ['woesj', 1], 25: ['stap', 0.5, 3] },
+    haal1: { 4: ['woesj', 1], 8: ['stap', 0.5, 5], 19: ['woesj', 1], 25: ['stap', 0.5, 3] },
     haal4: { 3: ['woesj', 1], 5: ['stap', 0.55, 4], 13: ['stap', 0.35, 1], 14: ['woesj', 1], 21: ['stap', 0.5, 3] },
     haal2: { 3: ['stap', 0.35, 1], 7: ['wervel', 1], 17: ['stap', 0.5, 4], 28: ['stap', 0.35, 1] },
     haal2x: { 3: ['stap', 0.35, 1], 7: ['wervel', 1], 17: ['stap', 0.5, 4], 31: ['wervel', 1], 41: ['stap', 0.55, 5], 52: ['stap', 0.35, 1] },
@@ -66554,7 +66559,8 @@ function nanTempoMaak(){                           // de lijsten uit nando.json 
   for (const a in NAN_TEMPO.ms){
     const t = NAN_TEMPO.ms[a].flatMap(([n, ms]) => Array(n).fill(ms)), F = nanData.anims[a];
     if (t.length !== F.length){ console.error('NAN_TEMPO ' + a + ': ' + t.length + ' tijden voor ' + F.length + ' beelden'); continue; }
-    uit[a] = F.map((f, i) => { const g = f.slice(); g[1] = t[i]; return g; });
+    const U = NAN_TEMPO.uitval[a] || [], per = nanData.fig / NAN.tall;   // per: beeldpixels in een Amir
+    uit[a] = F.map((f, i) => { const g = f.slice(); g[1] = t[i]; for (const [v, z, x] of U) g[4] = (g[4] || 0) - x * per * Math.max(0, Math.min(1, (i - v) / (z - v))); return g; });
   }
   return uit;
 }
@@ -66782,14 +66788,14 @@ const NDO = {
   slag: { haal1: [[5, 9], [19, 23]], haal4: [[5, 9], [14, 18]], haal2: [[7, 25]], haal2x: [[7, 23], [31, 49]], springw: [[28, 46]] },   // de raakbeelden, hooguit een treffer per groep
   dik: 0.04, wervelOnder: 0.76, steekBoven: 0.5,   // het blad is zo dik (aan elke kant); lager raakt de wervel niet, zodat bukken altijd werkt (gebukt is 0,68); hoger
                                                    // raakt de steek zelf niet (zijn blad zit op 0,72, een sprong komt maar tot 0,83: anders paste je er net niet overheen)
-  half: 0.23, hoog: { loop: 1.37, ren1: 1.26, salto: 0.84, geraakt: 1.16, rest: 1.1 },   // zijn lijf voor de treffers
+  half: 0.25, hoog: { loop: 1.5, ren1: 1.38, salto: 0.92, geraakt: 1.27, rest: 1.2 },   // zijn lijf voor de treffers
   speerVan: 2, wijk: [10, 17], wijkInstap: 5,      // de speer: vanaf zoveel Amir, tussen deze beelden van haal2 gaat hij erlangs, instappen kan tot dit beeld
   slamVan: 1, slamTot: 3, lucht: [8, 20], slamT: 0.62,   // de grondklap: zo ver weg reageert hij, in de lucht op deze beelden van springw, zo lang (s) vooraf zet hij af
   vuurVoor: 0.45, vuurVrij: 16, handstand: [18, 22],     // het vuur: zo ver voor hem telt ook; tot dit beeld van salto raakt het hem niet; hier staat hij op een hand
   wankel: 3, inv: 0.12, leegTot: 21,               // hij wankelt hooguit eens in zoveel s; leegTot: op dit beeld van trek heeft hij een nieuw zwaard
   lichtVan: 4, lichtTot: 27, goudT: 0.3,           // de lichtworp: gloed vanaf dit beeld van worpg, afgebroken na dit beeld, en zo lang komt zijn zwaard uit goud terug
   hand: { 19: [-139, 240], 20: [-200, 165], 21: [-185, 150], 22: [-182, 130], 23: [-180, 122], 24: [-180, 122], 25: [-179, 126], 26: [-177, 126], 27: [-170, 138] },   // zijn werphand na het loslaten (beeldpixels, naar links en omhoog)
-  balk: 1.44, vol: 0.5,                            // zijn levensbalk zo hoog, boven het geheven zwaard; de kruishaal en de steek stappen niet dichter bij Amir dan vol
+  balk: 1.58, vol: 0.6,                            // zijn levensbalk zo hoog, boven het geheven zwaard; de kruishaal en de steek stappen niet dichter bij Amir dan vol
   lig: 1.4, vaag: 1.2,
   // de lading (Tom, 28-12-2026, nu alleen N'ondo: Test 3): de groef in zijn zwaard loopt vol goud, net als bij de speer die ervan gemaakt
   // wordt (GS). Vol: het hele blad gloeit, en zijn volgende daad is de gouden lichtworp; zijn eigen zwaard houdt hij. koel en koel2 (tweede
@@ -66797,7 +66803,7 @@ const NDO = {
   lading: { koel: 13, koel2: 9, eraf: 2, van: 0.9, tot: 6.5, g0: 0.1, g1: 0.8 },   // g0 en g1: waar de groef op het blad zit
   stop: { raak: 0.05, open: 0.09, amir: 0.07 }, tril: 0.012   // de hitstop (s): jij raakt hem, hij is open, hij raakt jou; tril: zo ver trilt hij dan (Amir)
 };
-NAN.worp.licht = { v: 8, hoog: 1.075, lang: 0.93, ver: 7, draai: 13, licht: true };   // de lichtworp van de tweede helft: dwars door iedereen heen
+NAN.worp.licht = { v: 8, hoog: 1.12, lang: 1.02, ver: 7, draai: 13, licht: true };   // de lichtworp van de tweede helft: dwars door iedereen heen
 function ndoWijk(){ return nanTempoAan() ? NAN_TEMPO.wijk : NDO.wijk; }
 const ndoStandaard = Object.assign({}, NDO.zet);
 try { const o = JSON.parse(localStorage.getItem(NDO.sleutel) || '{}'); for (const k in NDO.zet) if (Number.isFinite(o[k])) NDO.zet[k] = o[k]; } catch (e){}
@@ -66838,8 +66844,9 @@ function ndoStapX(s, d){
 }
 function ndoSchuif(s){
   let d = s.off - s.offOud; s.offOud = s.off;
-  if (d * s.face > 0 && (s.anim === 'haal1' || s.anim === 'haal4')){   // niet in Amir gaan staan
-    const ruim = (playerX() - s.x) * s.face - NDO.vol * reinaA(); if (ruim > -NDO.vol * reinaA()) d = s.face * Math.max(0, Math.min(Math.abs(d), ruim));
+  const vol = nanTempoAan() ? NAN_TEMPO.vol[s.anim] : s.anim === 'haal1' || s.anim === 'haal4' ? NDO.vol : 0;
+  if (d * s.face > 0 && vol){                      // niet in Amir gaan staan
+    const ruim = (playerX() - s.x) * s.face - vol * reinaA(); if (ruim > -vol * reinaA()) d = s.face * Math.max(0, Math.min(Math.abs(d), ruim));
   }
   ndoStapX(s, d);
 }
@@ -67058,7 +67065,7 @@ function ndoDenk(s, dt){                           // in een lus: kijken, komen,
   }
   if (!hoog && !doel && (ver > NDO.worpVer || s.vastT > 0.5) && s.worpT <= 0 && ndoGooit(s)) return 1;   // doel: de poort of de wachter van The Raid
   s.plan = s.plan || ndoPlan(s);
-  if (!hoog && ver <= (s.plan === 'haal4' ? NDO.steek : NDO.bij)){ const k = s.plan; s.plan = null; ndoSlaat(s, k); return 1; }
+  if (!hoog && ver <= (nanTempoAan() ? NAN_TEMPO : NDO)[s.plan === 'haal4' ? 'steek' : 'bij']){ const k = s.plan; s.plan = null; ndoSlaat(s, k); return 1; }
   const ren = ver > (s.anim === 'ren1' ? NDO.renTot : NDO.renVan), v = (ren ? Z.ren : NDO.loop) * V;
   if (!ndoStapX(s, s.face * v * dt)){ s.vastT += dt; return doe('stil'); }   // een rots of een ravijn: hij wacht, en gooit
   s.vastT = 0; doe(ren ? 'ren1' : 'loop');

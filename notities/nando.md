@@ -26,11 +26,12 @@ Een toets tijdens een slag wordt onthouden en volgt erop. "Bleed quiet." klinkt 
 **De bestanden.** `enemies/nando/beeld/<beeld>.webp`: 446 beelden, lijf en zwaard samen, strak bijgesneden, uit de originele Grok-clips
 (`bron/grok/`, hele ID in de naam). De letter is de clip, het getal het clipbeeld. `nando.json`: per beeld de plek, per animatie
 `[beeld, ms, dx, dy, reis]`; `reis` is hoe ver de slag hem vooruit brengt (min is naar voren). Schaal 1,44 px per eenheid, 280 eenheden is
-zijn lengte (`NAN.tall`: even groot als Reinier, 1,37 Amir; tot 28-12-2026 1,3). Zijn zwaard zit in de beelden zelf en is op 28-12 opnieuw gebakken: 10% langer op het scherm
+zijn lengte (`NAN.tall`: 1,5 Amir rechtop, dus groter dan Reinier met 1,37; op 28-12-2026 eerst 1,3, toen 1,37. Hij vecht
+diep door zijn knieen: in de vechthouding stak hij met 1,37 niet boven Amir uit, en zijn hoofd was even groot als dat van Amir). Zijn zwaard zit in de beelden zelf en is op 28-12 opnieuw gebakken: iets langer ten opzichte van zijn lijf
 (154,5 op het beeld van 640, was 148). Wat er op welk beeld klinkt staat in `NAN.tik`. Slag, stap en worp zijn bestaande geluiden; zijn stem is van hem.
 
 **Zijn voeten (28-12-2026):** in de clips schuift hij tijdens een slag naar achteren, waardoor beide voeten zweefden. `python3 tools/nando_voeten.py` zet per beeld de
-laagste voet op de looplijn (`dy` in `nando.json`); draai hem na nieuwe beelden of een nieuwe animatie. Zijn verste voet staat in rust 0,077 Amir hoger
+laagste voet op de looplijn (`dy` in `nando.json`); draai hem na nieuwe beelden of een nieuwe animatie. Zijn verste voet staat in rust 0,081 Amir hoger (bij 1,5 Amir)
 (perspectief, bij de anderen zo'n 0,05). Decor begint op 0,092; `rotshol` en `grotmond` hebben daarom `sink: -0.01`.
 
 **De stem** (ElevenLabs, "N'ondo", Congolees accent, `sounds/nando/`): Two blades. One grave. / Catch. / Too slow. / Bleed quiet., een
@@ -74,6 +75,9 @@ waarschuwing hing op het eerste beeld. Amirs tweede stokslag doet zijn zwaai in 
 - **De geluiden** (`NAN_TEMPO.tik`, `sounds/nando/`, Toms keuzes van 28-12): woesj zonder metaal (kruishaal, steek), eigen wervel, mesworp 1 en 2 om en om, zwaardworp
   alleen als hij gooit, een kreun bij de salto en "Too slow" pas na de landing, een harde klap met stof als hij dood valt. Geen geluid vooraf en geen geluid bij het
   trekken van het zwaard. Raakt hij jou, dan klinkt `prik`. Test 2 en Co-op hebben nog `NAN.tik` met de geleende geluiden.
+- **De uitval** (`NAN_TEMPO.uitval`; Tom, 28-12: "ik mis voorwaartse bewegingen bij zijn aanvallen"): in de haal zelf schiet hij naar voren. Kruishaal tot 1,6 Amir (was 0,7),
+  steek 1,7 (was 0,6), wervel 1,2 (was 0,6), dubbele wervel 2 (was 0,9). Hij begint ook van verder weg (`bij`, `steek`) en stopt vlak voor Amir (`vol`), zodat hij niet over
+  je heen zwaait. Loop je op tijd achteruit, dan mist hij nog steeds.
 - **Overal aanzetten** (Test 2, sandbox, Co-op): alleen `nanTempoAan` aanpassen. In Co-op moet `ndoKl` de vastgehouden aanloop dan ook bij de gast
   goed tonen: `s.tell` zet de klok daar al stil, dus nakijken met `tools/mptest.js --nando`.
 
