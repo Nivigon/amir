@@ -31090,6 +31090,7 @@ const VS = {
   // Reinier: de fakkel meet tot zijn lijf in plaats van zijn ankerpunt (vsLijfX), want in zijn uithaal ligt daar bijna een Amir tussen. half: zijn halve lijf;
   // achter: zoveel verder raakt de klap (slag 2) hem achter Amir; stop: zo dicht op zijn lijf houdt de stap van een slag op
   reinier: { half: 0.23, achter: 0.7, stop: 0.55 },
+  elite: { half: 0.25, achter: 0 },                // Reina en N'ondo; de stap van een slag stopt voor hen op dezelfde afstand (reinier.stop)
   eenKlap: ['snakes', 'fosforSlangen', 'scorps'],  // deze soorten zijn dood aan een klap met de fakkel, ook aan de tik (de hyena niet)
   rolSlok: 1,                                      // de andere keuze: zoveel slokken komen er per rol door vuur bij (vsRolVult)
   geladen: 2.5,                                    // zo lang na de rol blijft de versterkte klap klaarstaan
@@ -31607,7 +31608,7 @@ function vsStootTaai(kant){
   if (!vsBash()) return [];
   const K = VS.ritme.stoot, A = islotA(), x = playerX();
   return reinieren.filter(o => { const d = (vsLijfX(o) - x) * kant / A;
-    return mpcLeeft(o) && !(o.inv > 0) && Math.abs((o.base || 0) - ph) < CHAR_H * 0.6 && d > -0.2 && d <= K.ver + (vsIsReinier(o) ? VS.reinier.half : 0); });
+    return mpcLeeft(o) && !(o.inv > 0) && Math.abs((o.base || 0) - ph) < CHAR_H * 0.6 && d > -0.2 && d <= K.ver + vsEliteMaat(o).half; });
 }
 // de bazen staan niet in vsVijanden: hun eigen tekenlus vergelijkt dit vak op het scherm met hun lijf, naast de zwaai en de speer (Nyundo, Murghtaan, de panter)
 function vsStootVak(pcx, voet, scale){
@@ -32179,11 +32180,13 @@ function vsKlapHoogte(k, o){
 }
 // Reinier, oud of nieuw (niet Reina of N'ondo): waar zijn lijf staat, ook midden in een uithaal; van de rest het ankerpunt
 function vsIsReinier(o){ return !o.reina && !o.nando && reinieren.includes(o); }
-function vsLijfX(o){ return !vsIsReinier(o) ? o.x : o.v2 ? rei2LijfX(o) : reiMidX(o); }
-// houdt Reinier de stap van een slag tegen? Zonder dit stapte Amir door hem heen, en dan stond hij bij de klap achter zijn rug
+function vsLijfX(o){ return o.reina ? reinaLijfX(o) : !vsIsReinier(o) ? o.x : o.v2 ? rei2LijfX(o) : reiMidX(o); }
+// de maten van een elite voor de fakkel (VS.reinier), of null: ook Reina en N'ondo, maar die raakt de klap niet achter Amir (alleen Reinier valt langs hem uit)
+function vsEliteMaat(o){ return !reinieren.includes(o) ? null : vsIsReinier(o) ? VS.reinier : VS.elite; }
+// houdt een elite de stap van een slag tegen (niet Reina in haar stofwolk: dat zou haar verraden)? Zonder dit stapte Amir door hem heen, en dan stond hij bij de klap achter zijn rug
 function vsReinierVoor(){
   const x = playerX(), kant = vsKlap.kant, A = islotA();
-  return reinieren.some(o => { if (!vsIsReinier(o) || !mpcLeeft(o) || !vsKlapHoogte('reinieren', o)) return false; const d = (vsLijfX(o) - x) * kant / A; return d > 0 && d < VS.reinier.stop; });
+  return reinieren.some(o => { if (o.st === 'stof' || !mpcLeeft(o) || !vsKlapHoogte('reinieren', o)) return false; const d = (vsLijfX(o) - x) * kant / A; return d > 0 && d < VS.reinier.stop; });
 }
 // de volgorde waarin een klap raakt: de dichtstbijzijnde eerst, en wie een trede hoger of lager staat pas na wie voor hem staat
 function vsKlapRang(o){ return Math.abs(vsLijfX(o) - playerX()) + (Math.abs((o.base || 0) - ph) > CHAR_H * 0.6 ? 10 * islotA() : 0); }
@@ -32236,7 +32239,7 @@ function vsKlapStap(dt){
     const een = vsEen() && !K.vuur && b.slag === 1, R = K.naast !== undefined;   // Mwenge 8: slag 1 raakt alleen de voorste, de doordraai iedereen voor hem. R: Mwenge 9, de klap raakt de voorste vol en hooguit naast anderen half
     if (b.t < K.uit) for (const [k, o] of vsVijanden().sort((p, q) => een || R ? vsKlapRang(p[1]) - vsKlapRang(q[1]) + (b.slag === 2 && vsPunten() ? 1e4 * ((q[1] === vsTikO) - (p[1] === vsTikO)) : 0) : 0)){
       if (b.geraakt.has(o) || een && b.geraakt.size || R && b.geraakt.size > K.naast) continue;
-      const d = (vsLijfX(o) - x) * b.kant / A, Q = vsIsReinier(o) ? VS.reinier : null;   // Reinier: tot de rand van zijn lijf, en de klap raakt hem ook achter Amir
+      const d = (vsLijfX(o) - x) * b.kant / A, Q = vsEliteMaat(o);   // een elite: tot de rand van zijn lijf, en Reinier raakt de klap ook achter Amir
       if (d > K.ver + (Q ? Q.half : 0) || d < -K.achter - 0.15 - (Q ? Q.half + (b.slag === 2 ? Q.achter : 0) : 0) || !vsKlapHoogte(k, o)) continue;
       const naast = R && b.geraakt.size > 0; b.geraakt.add(o); if (b.slag === 1) vsTikO = o;
       const raak = vsMet(K.vuur ? 'vuur.rondom' : b.slag === 1 ? 'fakkel.tik' : 'fakkel.klap', () => vsTref(k, o, { s: R ? naast ? K.naastSchade : K.schade : vsEen() && !K.vuur ? VS.een.klap : K.schade, kt: d < 0 ? -b.kant : b.kant,

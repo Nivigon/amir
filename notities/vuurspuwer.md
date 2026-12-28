@@ -53,10 +53,13 @@ en in de tips. De fakkelslag, de Blast, de backjump en het drinken zitten in all
   stokken. Het was 0,6 beide kanten op, waardoor hij een bandiet een trede hoger miste. Wie op zijn eigen hoogte staat gaat voor (`vsKlapRang`). Beide gelden
   voor de zware fakkel in alle Mwenge-levels vanaf 5; het vuur en de schouderstoot hebben hun eigen hoogte.
 - **Bereik** (25-12-2026): de tik 1,05 Amir, de klap 1,2 (`VS.ritme.klap.ver`), dus vanaf Mwenge 9 en in Survival en Co-op.
-- **Reinier** (`VS.reinier`, `vsLijfX`, `vsReinierVoor`, 25-12-2026; oud en v2, niet Reina): de fakkel meet tot de rand van zijn lijf in plaats van zijn ankerpunt,
+- **Reinier** (`VS.reinier`, `vsLijfX`, `vsReinierVoor`, 25-12-2026; oud en v2): de fakkel meet tot de rand van zijn lijf in plaats van zijn ankerpunt,
   want in zijn uithaal ligt daar bijna een Amir tussen. De stap van een slag houdt vlak voor hem op (eerst stapte Amir door hem heen), en omdat zijn uitval hem
   langs Amir draagt raakt de klap hem ook tot zo'n 1 Amir achter Amir (`achter`). Gemeten met een onkwetsbare Amir: tik en klap samen raak in 24 van de 24
   gevallen, eerst 3. Zijn snelle antwoord (`REI.gok`) kan de klap nog steeds onderbreken: dat is de gok. Proef: `node tools/vuurreinier_test.js`.
+- **N'ondo en Reina** (`VS.elite`, `vsEliteMaat`, 28-12-2026): dezelfde rem op de stap en dezelfde rand van het lijf, maar geen `achter`. Tom zag de klap N'ondo raken zonder dat hij
+  telde: Amir stapte door hem heen, en bij de treffer stond N'ondo achter zijn rug. Tijdens een echt gevecht waren 24 van de 51 klappen raak, nu 54 van de 54. Reina in haar
+  stofwolk houdt de stap niet tegen, dat zou haar verraden. Proef: `node tools/vuurslag_elite_test.js`.
 - **Geluid**: dezelfde opnames. De tik is een hogere, zachtere zwaai met een droge tik; de klap lager en harder, met een vuurstoot en een dreun van ruis (`vsKlank`).
   Klinkt dat te dun, dan een eigen dreun uit ElevenLabs.
 - **Inademen** (`adem`, `vsLaadDeel`): F 0,6 s vast, langzaam lopend, de vlam groeit. Daarna spuwt hij bij het loslaten. Te vroeg los of geraakt: geen vuur, de
