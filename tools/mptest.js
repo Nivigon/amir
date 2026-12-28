@@ -2493,16 +2493,20 @@ async function arenaProef(R){
   meld(await H.page.evaluate(() => !amPub.bron), 'het publiek is stil buiten de arena');
   for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
 }
-// --geheim: het geheim van de winkel bij elke speler. Iedereen in de winkel (Ishmul of The Raid), de host laat Duka zich
+// --geheim: het geheim van de winkel bij elke speler. Iedereen in de winkel (Kofara, Ishmul of The Raid), de host laat Duka zich
 // omdraaien (achterin, rug), en elke speler springt tegen de toonbank aan naar links: komt hij erachter?
-// node tools/mptest.js --geheim --kaart ishmul
+// De tweede ronde ook door het doek naar de kist en terug
+// node tools/mptest.js --geheim --kaart ishmul   (of dye, raid)
 async function geheimProef(R){
   const H = R[0];
   for (const r of R) await r.page.evaluate(() => { godMode = true; MPC.reviveNa = 999; });
   const metKiv = args.includes('--kiv');
   await H.page.evaluate(() => { winkelGeheimZak = [true]; });   // dit bezoek met het geheim (WINKEL.geheim.zak)
   await H.page.evaluate(k => { Object.assign(pvp.regels.coop, k ? { kivuli: 1, kivVaak: 1, kivDuka: 1 } : { kivuli: 0 }); const C = pvp.coop; C.rij = []; C.fase = 'golf'; C.ronde = pvp.regels.coop.winkelNa; for (const q of MPC_LIJSTEN) mpcZet(q, []); }, metKiv);
-  for (const r of R) meld(await tot(r.page, () => pvp.coop.inWinkel && !stadTrapFade && !!binnenBij(world), null, 15000), r.wie + ': in de winkel');
+  for (const r of R) await tot(r.page, () => pvp.coop.inWinkel && !stadTrapFade, null, 15000);
+  // Kofara, Ishmul en The Raid: de winkel ligt achter een deur van de hof of de markt, dus zet ieder binnen
+  for (const r of R) await r.page.evaluate(() => { if (!binnenBij(world)){ world = MPC_WINKEL_KAMER.plek[pvp.mij]; ph = 0; onGround = true; jump = null; } });
+  for (const r of R) meld(await tot(r.page, () => { const b = binnenBij(world); return !!(b && b.winkel && winkelImgs && winkelKlaar()); }, null, 15000), r.wie + ': in de winkel');
   await wacht(800);
   if (metKiv){
     for (const r of R) console.log('  ' + r.wie + ' kiv: ' + JSON.stringify(await r.page.evaluate(() => ({ aan: kiv.aan, v: kiv.v, duka: kiv.duka, fase: kiv.fase, dicht: kivToonbankDicht() }))));
@@ -2552,6 +2556,21 @@ async function geheimProef(R){
       await wacht(900);
       const na = await r.page.evaluate(stand); na.phMax = await r.page.evaluate(() => { clearInterval(window.__phT); return Math.round(window.__phMax); });
       meld(na.achter && na.world < na.wx, r.wie + ' (ronde ' + (ronde + 1) + '): over de toonbank. voor ' + JSON.stringify(voor) + ' na ' + JSON.stringify(na));
+      // het doek: E naar de achterkamer, de kist met goud (maar een speler krijgt het), en de boog terug voor de toonbank
+      if (ronde === 1){
+        await H.page.evaluate(() => { winkelMan.klok = 60; });
+        await r.page.evaluate(() => { world = winkelGeheimDeurX(binnenBij(world).winkel, nowScale()); ph = 0; winkelGeheim.sluip = 0; winkelGeheim.sluipX = NaN; });
+        await r.page.keyboard.press('e');
+        meld(await tot(r.page, () => { const b = binnenBij(world); return !!b && !b.winkel && Math.abs(world - MPC_ACHTERKAMER.plek) < 400 && !stadTrapFade; }, null, 6000), r.wie + ': door het doek naar de achterkamer');
+        const kist = await r.page.evaluate(() => { const k = kisten.find(q => Math.abs(q.x - MPC_ACHTERKAMER.kist) < 5); if (!k) return null; world = k.x + 40; ph = 0; return { h: k.h, open: k.open, goud: pvp.coop.goud }; });
+        await r.page.screenshot({ path: '/tmp/achterkamer_' + r.wie + '.png' });
+        await r.page.keyboard.press('e'); await wacht(2500);
+        const na2 = await r.page.evaluate(() => { const k = kisten.find(q => Math.abs(q.x - MPC_ACHTERKAMER.kist) < 5); return { open: !!k && k.open, goud: pvp.coop.goud }; });
+        meld(!!kist && kist.h === 0 && na2.open, r.wie + ': de kist in de achterkamer. voor ' + JSON.stringify(kist) + ' na ' + JSON.stringify(na2));
+        await r.page.evaluate(() => { world = MPC_ACHTERKAMER.r - 140; ph = 0; });
+        await wacht(200); await r.page.keyboard.press('e');
+        meld(await tot(r.page, () => { const b = binnenBij(world); return !!b && !!b.winkel && world > b.winkel.x && !stadTrapFade; }, null, 6000), r.wie + ': door de boog terug voor de toonbank');
+      }
       // weer terug voor de toonbank, en het geheim niet laten afgaan
       await r.page.evaluate(() => { winkelGeheim.achter = false; winkelGeheim.betrap = 0; winkelGeheim.sluip = 0; dukaRegie = null; const b = binnenBij(world) || binnenLijst()[0]; world = b.winkel.x + 300; });
     }

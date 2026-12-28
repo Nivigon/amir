@@ -640,7 +640,10 @@ Het blok `// ---- multiplayer: de winkel en de economie van Co-op (stuk 3) ----`
   rondom.
 - Wie dood de winkel in gaat, staat op met 1 leven (de kalebas in de winkel vult de rest).
 
-### Het geheim van de winkel in Ishmul (easter egg, 21-11-2026)
+### Het geheim van de winkel van Duka (easter egg, 21-11-2026)
+
+Op elke Co-op map met zijn winkelkamer: Ishmul, The Raid en sinds 28-12-2026 ook Kofara en The Broken Tower (The Dye Yard). `MP_COOP_LEVEL` geeft de winkel
+zijn `geheim`, de andere maps nemen dat over; de kamer zelf komt uit `mpcAchterkamer()`. Niet op het marktplein van The Ember Road en in Stad 24.
 
 Gevraagd: "een winkel waar je met een geheim trucje achter de toonbank komt en in de achterkamer een kist met goud vindt,
 af en toe in Ishmul". Het geheim zit maar in de helft van de winkelbezoeken (op verzoek 20-12-2026; eerder elk bezoek): de host trekt per bezoek een knikker uit `WINKEL.geheim.zak` (1 op 2, `winkelGeheimZak`, `mpcWinkelGeheimKans`) en stuurt het mee in het bericht `winkel` als `g`. Zonder geheim draait Duka zich dat bezoek nooit naar achteren. Zit het erin, dan loopt de marktman maar 1 op 10 keer dat zijn rust om is naar achteren (`achterKans`, dat is gemiddeld eens per 75 s, 8% van de tijd met zijn rug naar je toe). `mpcWinkelIn(g)` zet `winkelGeheimZet` en maakt de kist dicht en vol (`kistReset(true)`: een baaskist van Reinier blijft staan, en een open buitvenster gaat dicht; eerder bleef dat venster in de winkel in beeld, 02-12-2026). De host is de baas over de marktman: hij beslist waar Duka loopt en wanneer hij zich afdraait, en stuurt zijn stand mee in elk standbericht (`dk` in `'v'`, `dukaNetUit`, `dukaNetIn`); een gast laat hem alleen tussen twee berichten verder lopen (`dukaGastStap`), zodat iedereen dezelfde Duka ziet en ieder alleen achter de toonbank komt als die Duka zijn rug toekeert. Eerder liep hij op elke laptop zijn eigen rondje, en zag je een teamgenoot achter de toonbank springen terwijl jouw Duka je aankeek (27-11-2026). Staat de host zelf in de achterkamer, dan loopt Duka bij hem gewoon door. Wordt een gast betrapt, dan speelt die zijn regie alleen bij zich en luistert hij zolang niet naar de host. `tools/mptest.js --proef --winkeleerst --spelers 2` kijkt na dat Duka overal gelijk is. Het trucje (zie "het geheim" in `notities/stad.md`) loopt per speler op zijn eigen laptop. De

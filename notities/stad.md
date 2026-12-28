@@ -1017,7 +1017,7 @@ binnen: [{ ..., winkel: { x, seed, koopman }, planken: [{ x, h, soort, seed }] }
   en de gast negeert tot 4 s lang de stand van de host voor zijn eigen reeks, zodat hij niet terugspringt. Wie toekijkt bij de
   reeks van een ander kan niet overslaan. De Enter staat bovenaan in de toetsen, dus hij koopt in die tijd niets in de winkel.
 - **Het geheim (easter egg, 21-11-2026)** (`WINKEL.geheim`, `winkelGeheim`, `winkelGeheimZet`, `winkelGeheimStap`,
-  `winkelGeheimLinks`, `winkelGeheimDeurX`): in een winkel met `geheim: { naar }` (nu alleen Ishmul) loopt hij soms
+  `winkelGeheimLinks`, `winkelGeheimDeurX`): in een winkel met `geheim: { naar }` (Kofara, The Broken Tower, Ishmul en The Raid) loopt hij soms
   (`achterKans`, 1 op 10 keer dat hij verder loopt; in de sandbox `achterKansSandbox`) naar achteren, net links van het
   doek, en staat daar 4 tot 5,5 s met zijn rug naar de winkel. Spring je dan over de toonbank (hoger dan `sprong` Amir),
   dan sta je erachter; de toonbank is dan half doorzichtig (`doorzicht`), anders zie je jezelf niet als je gebukt sluipt.

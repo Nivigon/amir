@@ -30,6 +30,10 @@ zijn lengte (`NAN.tall`: 1,5 Amir rechtop, dus groter dan Reinier met 1,37; op 2
 diep door zijn knieen: in de vechthouding stak hij met 1,37 niet boven Amir uit, en zijn hoofd was even groot als dat van Amir). Zijn zwaard zit in de beelden zelf en is op 28-12 opnieuw gebakken: iets langer ten opzichte van zijn lijf
 (154,5 op het beeld van 640, was 148). Wat er op welk beeld klinkt staat in `NAN.tik`. Slag, stap en worp zijn bestaande geluiden; zijn stem is van hem.
 
+**Zijn voeten (28-12-2026):** in de clips schuift hij tijdens een slag naar achteren, waardoor beide voeten zweefden. `python3 tools/nando_voeten.py` zet per beeld de
+laagste voet op de looplijn (`dy` in `nando.json`); draai hem na nieuwe beelden of een nieuwe animatie. Zijn verste voet staat in rust 0,081 Amir hoger (bij 1,5 Amir)
+(perspectief, bij de anderen zo'n 0,05). Decor begint op 0,092; `rotshol` en `grotmond` hebben daarom `sink: -0.01`.
+
 **De stem** (ElevenLabs, "N'ondo", Congolees accent, `sounds/nando/`): Two blades. One grave. / Catch. / Too slow. / Bleed quiet., een
 pijnkreun en een laatste adem. Van elk de eerste versie, van de laatste adem de tweede.
 
