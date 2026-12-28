@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 28-12-2026 | N'ondo: Test 3: na een eigen worp hijgt hij uit (eigen animatie en geluid), en dan telt elke klap dubbel, met elk wapen (vervangt: alleen een speer telt dubbel, 1,6 s stilstaan). De tijden, de goudflits en dubbel met elk wapen zijn een keuze van Claude | Je zag niet dat hij kwetsbaar was; Tom vroeg wat het beste is voor het hoogste cijfer | notities/nando.md |
 | 28-12-2026 | Joyembe (missie 2 van de Mystery Mission) staat in een nieuw testlevel onder Elite tests, nog niet in Survival en Co-op | Tom: eerst los als elite proberen; de beloning en de levens rekent hij later door | notities/joyembe.md |
 | 28-12-2026 | Joyembe heeft nog geen ketting en geen sjaal | Tom: alleen als ze in elke animatie goed zitten; voor vier sets zijn er geen ankerpunten | notities/joyembe.md |
 | 28-12-2026 | L opent het questlog, de lichtlaag aan en uit is nu Shift+L (Shift+L is een keuze van Claude) | Tom wil L voor het questlog en een andere toets voor het licht | notities/joyembe.md |
