@@ -9,13 +9,14 @@ Missie 2 van de Mystery Mission, gebouwd op 28-12-2026 in **Joyembe: Test 1** (T
 | --- | --- |
 | `geen` | E bij Jeradi geeft een keuze: de envelop voor 20 goud, of Not now. Het level begint met 40 goud (`MIS.begin`) |
 | `brief` | de envelop zit in de tas (`INV_DING.missie`), met de knop Open. Je kunt hem niet laten vallen (`invVast`) |
+| `brief`, `misS.vraag` | Open in de tas geeft eerst de vraag "Break the seal?" (`misVraag`). I accept opent hem; Maybe later of Escape laat hem in de tas. E doet hier niets, zodat je niet per ongeluk aanneemt |
 | `lezen` | openen is aannemen: het venster (`misVenster`) met Jeradi's stem. Het spel loopt door |
 | `melding` | na Close (ook E of Escape; de stem stopt) de zijmelding. E of de knop "I understand" laat hem naar het boekje vliegen |
 | `actief` | na `MIS.komNa` komt Joyembe (`joyKom`), nooit eerder. Wie de melding laat staan krijgt hem na `MIS.meldMax`; begint het gevecht, dan vliegt de melding vanzelf |
 | `gelukt` | Joyembe is dood (`joyDood` vanuit `banDoodTel`). Terug naar Jeradi, zijn wolkje zegt Reward |
 | `zak` | de zak zit in de tas (`INV_DING.mzak`) |
 | `klaar` | geopend: goud, soms een ding van Kivuli of een kalebas (`MIS.zak`, uit knikkerzakken). Daarna is het level uit |
-| `mislukt` | Amir ging dood voor het gelukt was: "Mission failed", het questlog is leeg en het goud is weg |
+| `mislukt` | "Mission failed" met eronder waarom (`MIS.waarom`), ook in het questlog: je ging zelf dood, of een ander gaf de laatste klap (dat laatste kan alleen in Co-op, nu met de sandboxknop stolen kill). Het goud is weg |
 
 - Het doek (`#mislaag`, `#misdoek`) is altijd 1080 hoog en schaalt met het venster mee (`misDoekMaat`), met de maten van `design/missie/proef/`.
   Het tekent op zijn eigen klok (`misRaf`), maar staat stil in de pauze.
@@ -34,8 +35,11 @@ Missie 2 van de Mystery Mission, gebouwd op 28-12-2026 in **Joyembe: Test 1** (T
   Dan trekt hij telkens een knikker: staan en een dolk werpen, of zelf komen slaan. Sta je dichterbij dan `JOY.dichtbij`, dan altijd het zwaard.
 - **De sluipaanval werkt niet op hem** (`sluipVrij`): die heeft hij niet in zijn eigen kleuren.
 - **Zijn lijk blijft liggen** (`s.blijft`): de lage zwaai veegt hem niet weg en hij telt niet mee voor het lijkenplafond.
-- **Zonder ketting en sjaal.** Daar zijn geen ankerpunten voor in alle animaties (look, flinch, idle_in en schouder_sta ontbreken), en Tom wilde ze alleen
-  als ze overal goed zitten.
+- **De ketting van slangentanden zit in zijn beelden gebakken** (`ketting` in `tools/joyembe_maak.py`): onder de rand van de hoofddoek, achter handen en
+  klingen langs, en hij veert na op de beweging van zijn hals. In zes beelden (`KET_WEG`) zit zijn arm ervoor en is hij weg. Licht en schaduw doen dus vanzelf mee.
+- **De sjaal is stof in code** (`joySjaalStap`, `joySjaalTeken`): twee banen aan de knoop van zijn hoofddoek. Ingebakken zou hij bij elke wissel van animatie
+  verspringen. De plek van de knoop per beeld staat in `enemies/bandiet_joyembe/anker.json`, uit hetzelfde script. Gebruik `joyBeeld` voor het beeld dat
+  echt getekend wordt: de flinch zit in de staat `run`. Kijkt hij om of valt hij, dan gaat de stof achter zijn lijf langs; ligt hij, dan ligt ze onder hem.
 
 ## De raaf (`s.raaf`)
 
@@ -61,10 +65,21 @@ uit `tools/gen-klein.py` voor alleen die mappen, en `tools/gen-offline-manifest.
 
 ## Nakijken
 
-`node tools/joyembe_test.js [map] [--deel missie|gevecht|wacht|mislukt|sandbox]`. In de sandbox staan de knoppen onder Joyembe (`sbJoyembe`).
+`node tools/joyembe_test.js [map] [--deel missie|gevecht|wacht|mislukt|sjaal|sandbox]`. `python3 tools/joyembe_maak.py vel.png` maakt een vel van al zijn beelden. In de sandbox staan de knoppen onder Joyembe (`sbJoyembe`).
 
-## Nog open voor Tom
+## Voor Survival en Co-op: besloten door Tom (28-12-2026), nog niet gebouwd
 
-- De levens (5), de maat (12%), de prijs en de inhoud van de zak zijn voorlopig.
-- Voor Survival en Co-op: waar je de envelop koopt, wanneer de missie aan het eind van een ronde mislukt, of een ongeopende envelop door te geven is, en de
-  knikkerzak per bezoek. Over het netwerk is nog niets gebouwd.
+- De envelop is er vanaf ronde 6, in het kistje van Jeradi. Niet door te geven.
+- Joyembe komt in een van de rondes voor de volgende winkel. De ronde eindigt niet zolang hij leeft.
+- Zijn levens groeien mee met de rondes, maar niet overdreven.
+- De beloning mag dik zijn: het maakt de ronde echt moeilijker.
+- Idee van Tom: medespelers krijgen de missie ook in hun questlog ("help [naam] met zijn missie") en halen na afloop zelf wat goud bij Jeradi.
+  Dat vervangt "teamgenoten zien niets van je missie" uit de overdracht. De laatste klap blijft van de koper.
+
+**Voorstel van Claude, wacht op Tom:**
+
+- De zak: altijd 60 goud, altijd een groot ding van Kivuli (waarde rond 50), en een extra uit een knikkerzak van 6: 3 Grand Gourd, 2 een ding van Kivuli
+  erbij, 1 Hunter's Pack (wie die al heeft: 40 goud). Samen zo'n 140 goud waard, een wapenupgrade kost 40 tot 50.
+- Een helper: 15 goud (zoveel als een kill van Reinier), alleen als het lukt.
+- Levens: 5 in ronde 6, daarna 1 erbij per drie rondes, hooguit 8.
+- Hij telt als 5 gewone spawns (zoals Reinier), met zijn wachten erbij, en komt niet in een ronde met Reinier of N'ondo.

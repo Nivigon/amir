@@ -171,7 +171,7 @@ Samen: `node tools/mptest.js --killbook --spelers 2`. Alles bij elkaar: `node to
 
 ## Joyembe en de Mystery Mission: tools/joyembe_test.js
 
-`node tools/joyembe_test.js [map] [--deel missie|gevecht|wacht|mislukt|sandbox]`: de hele missie in Joyembe: Test 1 van envelop tot zak, zijn dolken en
+`node tools/joyembe_test.js [map] [--deel missie|gevecht|wacht|mislukt|sjaal|sandbox]`: de hele missie in Joyembe: Test 1 van envelop tot zak, zijn dolken en
 zijn zwaard, de zes klappen op het leren schild, Mission failed en de sandboxknoppen. De delen kunnen naast elkaar.
 
 ## De raven: tools/raaf_test.js
