@@ -280,7 +280,7 @@ Vechten leren tegen de slangen, in de lege arena van Ishmul met de arenameester 
 van Stad 19 (`arenaPlaat` met `leeg: true`, `arenaMeester` met `les: 'slangen'`); het verloop staat in `AM_LES`, zie
 "De les" in `notities/arenameester.md`. Het trucje van de Stoneglow werkt, zoals overal, alleen als Amir ze aankijkt (`fosforKijkt`). Na de drie lessen gaat de Challenge open (Easy, Normal, Hard; Hard geeft de titel Snake Stiller),
 zie "De Challenge van The Snake Pit" in `notities/arenameester.md`. Voor de slangen staan sinds 28-12-2026 vier losse dieren (twee keer
-een hyena, twee keer een schorpioen), waarin je niet doodgaat, met een kaart per dier (`DIERKAART`): "De vier dieren voor de slangen" in dezelfde notitie.
+een hyena, twee keer een schorpioen), waarin je niet doodgaat, met een kaart per dier en per slang (`DIERKAART`): "De vier dieren voor de slangen" en "De kaarten van de slangen" in dezelfde notitie.
 Test: `node tools/slangles_test.js [uitmap]`.
 
 ## Tutorial 3: The Blind Strike (TUT_4, 14-12-2026)

@@ -121,7 +121,7 @@ Het level: `arenaMeester: {arena, les: 'slangen'}` (TUT_3, onder Rites of the Hu
   (`amPaginas`, `amOpties`); het menu kan meer dan twee rijen hebben, dan wordt het venster hoger en kiezen de pijltjes
   een rij omhoog of omlaag. Na `AM_LES.begin` s begint hij vanzelf: de eerste keer de intro en de eerste hyena (zie "De vier dieren"), met gewonnen
   rondes de keuzelijst (`amLesRondes`: Not yet en elke ronde tot de eerste die je nog niet won, met "(new)").
-- **Een ronde**: Fight! roept "Open the gate!" (als ondertitel als hij buiten beeld staat, `amOndertitel`), de banner noemt
+- **Een ronde**: elke slang heeft een kaart in plaats van Ready? (zie "De kaarten"). Start roept "Open the gate!" (als ondertitel als hij buiten beeld staat, `amOndertitel`), de banner noemt
   de slang, en de poorten uit `AM_LES.rondes[r].uit` takelen op; uit elke poort komt de slang (`amLesSpawn`, zoals
   `arnSpawnPoort`, uit het donker met `amIn`) en het hek zakt na `AM_LES.dicht` s weer dicht. Ronde 1 een Nightfang (`zwart`)
   uit het midden, ronde 2 twee Moonwind Vipers (`knock`) uit het midden en links, ronde 3 een groep van drie Stoneglow
@@ -129,11 +129,11 @@ Het level: `arenaMeester: {arena, les: 'slangen'}` (TUT_3, onder Rites of the Hu
 - **Gewonnen**: alles dood is Round won! (de laatste: Snake Pit conquered!, en het vinkje met `tutGehaald(TUT_LEVELS.indexOf(TUT_3))`), de ronde telt
   in `AM_LES.sleutel` (localStorage), en na `wonNa` s de winregel en de keuzelijst: dezelfde slang, de volgende, of een eerdere.
 - **Dood**: geen doodscherm (`amirSterf` en `neerStap` slaan het over). Na de val (`doodNa` s) een `restart`; `amLesBouw` houdt
-  de ronde vast en hij zegt "Don't worry, little one. Try again!" met meteen Ready?.
+  de ronde vast en hij zegt "Don't worry, little one. Try again!" met meteen Ready?, en de kaart van die slang als rij in het menu.
 - **Not yet of Esc**: hij wacht; onder hem (binnen `AM.bij`) praat E weer (`amLesE`). Tijdens een ronde is E voor je speer.
 - De teksten staan in `AM_LES.tekst` en per ronde in `AM_LES.rondes` (Engels, in zijn stijl). Hier verraadt hij wel wat er
   komt: het is een les (de regel "verraadt niets" geldt voor de uitdaging van Stad 19).
-- Testen: `node tools/slangles_test.js [uitmap]` (het menu, het verloop, de dood en de keuzes, met schermafdrukken).
+- Testen: `node tools/slangles_test.js [uitmap]` (het menu, de kaarten, het verloop, de dood en de keuzes, met schermafdrukken).
 
 ## De vier dieren voor de slangen (AM_LES.dieren, 28-12-2026)
 
@@ -147,7 +147,7 @@ Op verzoek van Tom: voor de slangen eerst vier losse rondes, telkens een dier, z
 | 3 The Scorpion | schorpioen uit de verste poort (`'ver'`) | de kaart |
 | 4 Scorpion: up close | schorpioen uit de dichtstbijzijnde poort (`'dicht'`) | Ready?, met de rij How to beat it |
 
-- **De kaart** (`DIERKAART`, `dierKaartToon`, `amDierPraat`, teksten in `AM_LES.kaarten`): hoe je het dier verslaat staat op een kaart
+- **De kaart** (`DIERKAART`, `dierKaartToon`, `amRondePraat`, teksten in `AM_LES.kaarten`): hoe je het dier verslaat staat op een kaart
   in de stijl van het laadscherm van The Back Streets, niet meer in de zinnen van Mchanga. Links het dier voor een beestenpoort, uit
   zijn eigen sprites (de hyena altijd op volle grootte, de schorpioen zonder magenta rand, `dierKaartRand`), rechts vier manieren met
   hun toetsen. De speler kiest zelf. Bij een ronde met `kaart: true` komt hij na het verhaal in plaats van Ready? (`amLesS.naKaart`),
@@ -175,6 +175,30 @@ Op verzoek van Tom: voor de slangen eerst vier losse rondes, telkens een dier, z
 | werpen | nooit raak, de speer gaat over hem heen | vanaf 1050 px; op 950 en 800 mis, want hij ziet je op 900 en strekt zijn staart voor de speer er is. Wie net gechargeerd heeft en weer loopt is al vanaf 740 te raken |
 | lage zwaai | van 425 tot 215 px | in de charge van 580 tot 370 px, op 315 te laat; en in de rust erna tot 230 px |
 | steek | van 425 tot 275 px, op 230 te laat | alleen met de staart nog omhoog, dus niet in de charge |
+
+## De kaarten van de slangen (28-12-2026)
+
+De drie slangen hebben dezelfde kaart als de dieren (`DIERKAART`, `AM_LES.kaarten.zwart`, `.knock` en `.fosfor`), dus de hele arena
+gaat hetzelfde: eerst het verhaal, dan de kaart, dan het gevecht.
+
+- **Wanneer**: elke slangenronde heeft `kaart: true`, ook als je een les opnieuw kiest: het zijn drie verschillende slangen en Enter
+  slaat hem over. Na een val staat hij als rij in Ready? (`amLesVechtKaart`). Bij meer dan een slang heet de kop en de rij "How to beat
+  them" (`meer`, `amKaartKop`). De Challenge heeft geen kaart: daar komen de slangen door elkaar en ken je ze al.
+- **Het beeld**: de spelsprites (255 bij 140 px) zijn wazig op deze maat. `tools/slang_kaart.py` haalt daarom dezelfde slang op volle
+  grootte uit zijn clip naar `enemies/slang_kaart/` (drie vellen, samen zo'n 900 kB, alleen in deze les geladen). `groep` zegt wie waar
+  staat, `slang.lus` in welke volgorde de beelden spelen. De Stoneglow maakt het spel zelf uit het zandvel (`fosforMaak`), en aan het
+  eind van zijn lus worden ze samen even steen: het trucje.
+- **Alleen wat werkt**, drie manieren en geen vier. **Nagemeten** in dit level (headless, zo'n 20 beelden per s, hart op hart, 2 tot 5 keer):
+
+| | Nightfang en Moonwind Viper | Stoneglow |
+| --- | --- | --- |
+| rollen | door het gif als het zo'n 230 px weg is, dan rennen en steken: Nightfang 5 van 5 zonder schade, twee Moonwinds 5 van 5 zonder duw | als ze bijten: 15 s lang geen beet |
+| werpen | ze blijven op zo'n 640 px staan, daar vliegt de speer over ze heen (ook op 700); van 950 tot 1450 px raak, op 850 meestal. Een slang die nog aan komt kruipen: 0 van 2 op elke afstand | ketst af |
+| steek | tot 330 px, ze bijten nooit terug; dwars door het gif lopen kost een klap of een duw | kan zonder trucje, maar kost een beet; bij steen 3 van 3 zonder beet |
+| lage zwaai | tot 250 px, niet op 290; zonder voordeel boven de steek, dus niet op de kaart | als ze steen zijn ook 2 van 2 |
+| lopen, bukken, springen | van hem weg lopen: 0 van 4 geraakt; naar hem toe 3 van 4; stilstaan 4 van 4; bukken en springen wisselend, dus geen tip | bukken met je gezicht naar ze toe zodra ze komen: alle drie steen. Met je rug toe of al gebukt voor ze komen: gebeten |
+
+  De duw van de Moonwind brengt je van 640 naar 1230 px: ver genoeg om te werpen.
 
 ## De Challenge van The Snake Pit (14-12-2026)
 
