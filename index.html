@@ -114276,6 +114276,7 @@ function ppAntwoord(a){
   if (a && a.ok){
     pp.fout = ''; pp.gidsen = !!a.gidsen; pp.punten = +a.punten || 0; pp.bezit = Array.isArray(a.bezit) ? a.bezit : [];
     if (a.pin){ pp.pin = String(a.pin); tlogZet(PP.pinKey + '.' + ppNaam(), pp.pin); }
+    if (a.nieuw) tlogZet(PP_CADEAU.nieuwKey + '.' + ppNaam(), '1');   // de Sheet maakte deze naam net aan: recht op het welkomstcadeau
     ppBewaar();
   } else pp.fout = a && a.fout === 'pin' ? 'pin' : a && a.fout === 'saldo' ? '' : 'net';
   return a;
@@ -114297,7 +114298,8 @@ function ppPost(velden){
   return fetch(TLOG.url, { method: 'POST', headers: { 'Content-Type': 'text/plain' },
     body: JSON.stringify(Object.assign({ sleutel: TLOG.sleutel }, velden)) }).then(a => a.json()).catch(() => ({ ok: false, fout: 'net' }));
 }
-// het eenmalige cadeau van Tom (06-12-2026): de eerste keer dat een tester de lobby van Co-op of Survival opent, krijgt hij
+// het eenmalige cadeau van Tom (06-12-2026), sinds 28-12-2026 alleen voor een nieuwe speler: het script zegt een keer `nieuw`, bij de
+// eerste vraag van een naam, en dit apparaat onthoudt dat (nieuwKey). De eerste keer dat hij de lobby van Co-op of Survival opent, krijgt hij
 // genoeg punten voor een outfit van 50, en een pop-up. Zonder iets nieuws in het Apps Script: het spel koopt eerst voor 1 punt
 // een verborgen titel als merkje (pp_koop), zodat het bezit in de Sheet onthoudt dat deze naam het cadeau had, ook op een
 // ander apparaat, en geeft daarna met pp_geef (de knop van de designer) die 1 punt plus de 50. Wie 0 punten heeft krijgt eerst
@@ -114305,14 +114307,14 @@ function ppPost(velden){
 // het de volgende keer opnieuw, met hetzelfde bedrag. Het merkje begint met ~ en staat niet in de Wardrobe (ppBezitLijst). Een nieuw cadeau is een nieuw merkje.
 // Het merkje is een verborgen titel: een naam (oud, tot 26-12-2026) verkoopt het script niet meer, zodat een nieuwe tester niets kreeg.
 // Wie het oude merkje heeft, had het cadeau al.
-const PP_CADEAU = { merk: 'titel:~tomcadeau1', oud: 'naam:~tomcadeau1', punten: 50, schuldKey: 'amir.ppcadeau' };
+const PP_CADEAU = { merk: 'titel:~tomcadeau1', oud: 'naam:~tomcadeau1', punten: 50, schuldKey: 'amir.ppcadeau', nieuwKey: 'amir.ppnieuw' };
 function ppCadeauGehad(bezit){ return bezit.includes(PP_CADEAU.merk) || bezit.includes(PP_CADEAU.oud); }
 function ppCadeau(){
   const naam = ppNaam();
   if (!naam || ppDesigner() || pp.fout || pp.punten == null || pp.cadeauBezig) return;
   if (!pvp || (pvp.inst && pvp.inst.modus === 'duel')) return;           // alleen Co-op en Survival, niet het Duel
-  const schuldKey = PP_CADEAU.schuldKey + '.' + naam;
-  if (ppCadeauGehad(pp.bezit) && !(+tlogLees(schuldKey) > 0)) return;   // al gehad
+  const schuldKey = PP_CADEAU.schuldKey + '.' + naam, nieuwKey = PP_CADEAU.nieuwKey + '.' + naam;
+  if (!(+tlogLees(schuldKey) > 0) && (tlogLees(nieuwKey) !== '1' || ppCadeauGehad(pp.bezit))) return;   // een bestaande speler, of al gehad
   pp.cadeauBezig = true;
   const geef = n => ppPost({ soort: 'pp_geef', ww: TLOG.ww, naam, punten: n });
   const klaar = () => { pp.cadeauBezig = false; };
@@ -114336,7 +114338,7 @@ function ppCadeau(){
     return geef(PP_CADEAU.punten + terug).then(b => {
       klaar();
       if (!b || !b.ok) return;                                             // de schuld blijft staan: volgende keer opnieuw
-      tlogZet(schuldKey, '');
+      tlogZet(schuldKey, ''); tlogZet(nieuwKey, '');
       ppAntwoord(b); ppToon();
       ppCadeauToon(PP_CADEAU.punten);
     });
