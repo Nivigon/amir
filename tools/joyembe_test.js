@@ -85,7 +85,7 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
     await ev(() => { schildmannen.length = 0; bandieten[0].joy.wek = true; window._maat = banScale(); window.tel = {}; window._t = setInterval(() => { const s = bandieten[0]; if (s && s.state === 'run' && Math.abs(s.x - playerX()) < 1.4 * joyA() && tel.slag !== window.sl){ window.sl = tel.slag; world = s.x + (world < -2600 ? 1 : world > -900 ? -1 : 1) * 4 * joyA(); } if (s && s.state !== window.st){ window.st = s.state; tel[s.state] = (tel[s.state] || 0) + 1; } }, 20); });
     await wacht(2500); await schiet('gevecht'); await wacht(22000);
     let r = await ev(() => ({ tel, maat: banMaat, hp: bandieten[0].hp, max: bandieten[0].maxHp })); kijk(r.tel.worp > 1 && r.tel.slag > 0 && r.maat === 1, 'hij werpt meer dan eens en slaat ook', r);
-    r = await ev(() => { let n = 0; const s = bandieten[0]; while (s.state !== 'dood' && n < 20){ s.inv = 0; hitBandiet(s); n++; } return n; }); kijk(r === 5, 'vijf treffers met de speer', r);
+    r = await ev(() => { let n = 0; const s = bandieten[0]; while (s.state !== 'dood' && n < 20){ s.inv = 0; hitBandiet(s); n++; } return n; }); kijk(r === 6, 'zes treffers met de speer', r);
     await tot(() => bandieten[0].klaar); r = await ev(() => { sweepId++; bandieten[0].sweptId = -1; return lijkHeeftFunctie(bandieten[0]); }); kijk(r, 'zijn lijk telt niet mee voor het plafond');
     await ev(() => clearInterval(window._t));
   }
@@ -142,14 +142,14 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
     r = await ev(() => { const C = pvp.coop, uit = {}; for (const [ronde, fase, klok] of [[6, 'winkel', 0], [7, 'golf', 0], [8, 'wacht', 3], [9, 'winkel', 0], [2, 'winkel', 0]]){ C.ronde = ronde; C.fase = fase; C.klok = klok; const S = new Set(); for (let i = 0; i < 60; i++) S.add(misPlan(C, [])); uit[ronde + fase] = [...S].sort((a, b) => a - b).join(); }
       C.ronde = 6; C.fase = 'winkel'; uit.bezet = misPlan(C, [{ st: 'wacht', n: 7 }, { st: 'wacht', n: 8 }]); uit.vol = [...new Set(Array.from({ length: 60 }, () => misPlan(C, [7, 8, 9].map(n => ({ st: 'wacht', n })))))].sort((a, b) => a - b).join(); return uit; });
     kijk(r['6winkel'] === '7,8,9' && r['7golf'] === '8,9' && r['8wacht'] === '10,11,12' && r['9winkel'] === '10,11,12' && r['2winkel'] === '6' && r.bezet === 9 && r.vol === '10,11,12', 'hij komt voor de volgende winkel, een per ronde', r);
-    kijk(await ev(() => [6, 8, 9, 12, 15, 30].map(misHp).join()) === '5,5,6,7,8,8', 'zijn levens groeien mee, hooguit 8');
+    kijk(await ev(() => [6, 8, 9, 12, 15, 30].map(misHp).join()) === '6,6,7,8,9,9', 'zijn levens groeien mee, hooguit 9');
     await ev(() => { pvp.coop.zakken = { misEnvelop: [true] }; pvp.coop.jerZak = [true]; misS.bod = null; }); await winkel(6); await bijJer();
     await ev(() => eDruk()); await tot(() => jerWaar.mijnUI && winkelUIAan, 9000); await wacht(500); await ev(() => kivSel(4)); await wacht(300); await schiet('kistje');
     r = await ev(() => { const g = pvp.coop.goud; document.getElementById('kmkoop').click(); return { goud: g - pvp.coop.goud, fase: misS.fase, tas: invLijst().includes('missie'), slot: jerWaar.slots[4], vast: invVast('missie') }; });
     kijk(r.goud === 20 && r.fase === 'brief' && r.tas && !r.slot && r.vast, 'de envelop uit zijn kistje: 20 goud, weg van het lapje, niet te laten vallen', r);
     await ev(() => { winkelUIDicht(); misOpen('missie'); misVraag(true); }); await wacht(900); await schiet('winkel_venster');
     r = await ev(() => pvp.coop.mis.map(M => [M.p, M.n, M.st])); kijk(r.length === 1 && r[0][0] === 0 && r[0][1] >= 7 && r[0][1] <= 9, 'I accept: de host heeft een ronde gekozen', r);
-    await p.keyboard.press('e'); await tot(() => misMeldingAan() && !misVensterAan() && misS.m.t > 0.4); await p.keyboard.press('e'); kijk(await tot(() => misS.fase === 'actief' && !bandieten.some(s => s.joy), 5000), 'melding weg: nog geen Joyembe');
+    await p.keyboard.press('Enter'); await tot(() => misMeldingAan() && !misVensterAan() && misS.m.t > 0.4); await p.keyboard.press('Enter'); kijk(await tot(() => misS.fase === 'actief' && !bandieten.some(s => s.joy), 5000), 'melding weg: nog geen Joyembe');
   }
   if (doe('ronde')){
     await solo(); await ev(() => { const C = pvp.coop; C.ronde = 6; C.fase = 'wacht'; C.klok = 99; misS.fase = 'actief'; misNeemVan(0); }); await wacht(300);
@@ -159,7 +159,7 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
     r = await ev(() => ({ rij: window._rij, oud: window._oud, zak: pvp.coop.eliteZak.reinier.length })); kijk(r.rij.filter(k => k === 'joyembe').length === 1 && !r.rij.includes('reinier') && r.rij.length >= Math.max(1, r.oud - 5) && r.rij.length <= Math.max(1, r.oud - 5) + 3 && r.zak === 3, 'zijn ronde: hij telt voor vijf, geen elite, de elitezak blijft zoals hij was', r);
     await ev(() => { const C = pvp.coop; C.rij = C.rij.filter(q => q.k === 'joyembe'); C.spawnKlok = 0; }); await tot(() => bandieten.some(s => s.joy));
     r = await ev(() => { const s = bandieten.find(s => s.joy), A = joyA(); return { hp: s.hp, w: schildmannen.filter(m => m.lw).map(m => [m.mpSoort, +((m.x - s.x) / A).toFixed(2)]), soort: s.mpSoort, l: Math.round(s.x - endWall()), r: Math.round(cliffAt().wall - s.x), A: Math.round(A), ver: +(Math.abs(s.x - world) / A).toFixed(1), n: mpcLevend().n }; });
-    kijk(r.hp === 5 && r.soort === 'joyembe' && r.w.length === 2 && r.w.every(w => w[0] === 'schildman') && r.l > r.A && r.r > r.A && r.ver > 5, 'hij komt van de verste rand, met twee wachten', r);
+    kijk(r.hp === 6 && r.soort === 'joyembe' && r.w.length === 2 && r.w.every(w => w[0] === 'schildman') && r.l > r.A && r.r > r.A && r.ver > 5, 'hij komt van de verste rand, met twee wachten', r);
     await tot(() => { const s = bandieten.find(s => s.joy); return Math.abs(s.x - world) < 5 * joyA(); }, 60000); await schiet('survival_komt'); await tot(() => bandieten.find(s => s.joy).joy.fase === 'vecht', 20000);
     await ev(() => { for (const q of MPC_LIJSTEN) if (!q.los) mpcZet(q, q.l().filter(o => o.joy)); }); await wacht(1500); kijk(await ev(() => pvp.coop.fase === 'golf' && !pvp.coop.rij.length), 'de ronde eindigt niet zolang hij leeft');
     await ev(() => { const s = bandieten.find(s => s.joy); let n = 0; while (s.state !== 'dood' && n++ < 12){ s.inv = 0; mpcTrefStempel(s, 0); hitBandiet(s); } }); await wacht(600); await schiet('survival_klaar');
