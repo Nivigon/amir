@@ -4252,6 +4252,7 @@ async function elk(H, G){
       };
       window.requestAnimationFrame = cb => { rij.push(cb); if (!loopt){ loopt = true; raf(tik); } return rij.length; };
     }, [hostFps[0], hostFps[1] || 0]);
+    if (args.includes('--wijk')) await ctx.addInitScript(() => { let n = 0; setInterval(() => { const b = document.getElementById('laadstart'); n = b && b.classList.contains('klaar') && !b.disabled ? n + 1 : 0; if (n >= 8 && window.__auto){ n = 0; b.click(); } }, 250); });   // Start op het laadscherm van een straat: na 2 s vanzelf
     const page = await ctx.newPage();
     const fouten = new Set();
     page.on('pageerror', e => fouten.add('fout: ' + e.message + (e.stack ? ' @ ' + (e.stack.split('\n')[1] || '').trim() : '')));
@@ -4541,6 +4542,14 @@ async function elk(H, G){
   if (!(hw.w && /Waiting/.test(hw.t))) console.log('     host laadt nog: ' + JSON.stringify(await H.page.evaluate(() => [...laadOpen].slice(0, 6).map(im =>
     [decodeURI(im.src || '').replace(location.origin + '/', ''), im.complete, im.naturalWidth, im._laadPoging || 0, im._hangPoging || 0, Math.round(performance.now() - (im._laadSinds || 0))]).concat([laadJsonOpen, warmRij ? warmRij.length : null]))));
   await traag.page.evaluate(() => { window.__houd = false; });
+  if (args.includes('--wijk')){                      // een straat: de host krijgt Start als iedereen geladen is, de gast wacht op hem
+    const op = await tot(H.page, () => document.getElementById('laadstart').classList.contains('klaar'), null, 120000);
+    await wacht(1500); const gw = await G.page.evaluate(() => { const b = document.getElementById('laadstart'); b.click(); return [laadWacht, b.disabled, b.textContent].join(); });
+    if (shots){ fs.mkdirSync(shots, { recursive: true }); for (const r of ramen) await r.page.screenshot({ path: path.join(shots, 'wijk_laad_' + r.wie + '.png') }); }
+    lobby.push([op && gw === 'true,true,Waiting for the host...', 'laadscherm: de host krijgt Start, de gast wacht op hem (' + gw + ')']);
+    await H.page.keyboard.press('Enter');
+    for (const r of ramen) await r.page.evaluate(() => { window.__auto = true; });
+  }
   let los = true;
   for (const r of ramen) los = await tot(r.page, () => running && !laadWacht, null, 90000) && los;
   meld(los, 'de gast is geladen: iedereen los');

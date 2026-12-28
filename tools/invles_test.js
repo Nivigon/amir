@@ -14,6 +14,7 @@ const srv = http.createServer((q, r) => {
   fs.readFile(f, (e, d) => { if (e){ r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': TYPE[path.extname(f)] || 'application/octet-stream' }); r.end(d); });
 }).listen(0, async () => {
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 2 });
+  await p.addInitScript(() => { window.__auto = true; let n = 0; setInterval(() => { const b = document.getElementById('laadstart'); n = b && b.classList.contains('klaar') && !b.disabled ? n + 1 : 0; if (n >= 4 && window.__auto){ n = 0; b.click(); } }, 250); });   // Start op het laadscherm van een straat: vanzelf
   p.on('pageerror', e => { fouten++; console.log('fout:', e.message); });
   p.on('response', r => { if (r.status() === 404){ fouten++; console.log('404:', r.url()); } });
   const foto = n => p.screenshot({ path: UIT + '/' + n + '.png' }), wacht = ms => p.waitForTimeout(ms);

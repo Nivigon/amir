@@ -78,8 +78,14 @@ kalebas, speer, gif, tas en een leven.
 - Een solo Co-op episode, reeks `w` van `MPC_EPS`, gestart met `kleiCoopStart(i, 'w')`; `pvp.wijk` staat aan. Altijd met de speer.
 - Samen kan ook, uit de lobby: `notities/multiplayer.md`, "The Back Streets samen". Hang een voorwaarde dus aan `wijkAan()`, niet aan `pvp.wijk`, en lees de modus met `wijkModus()`.
 - `nieuw`, `truc`, `kado`, `bonus`, `stukken`, `beurs`, `voorraad`, `jeradi` en `knoop` leest de code uit het level zelf, buiten `readLevel` om. `levelcheck.py` weet dat.
-- De kaart op het laadscherm (`wijkLaadKaart`): 8 s bij een nieuwe straat (`WIJK.laad`), geen wachttijd na een val. De plaatjes maakt
-  `python3 tools/wijk_kaarten.py` uit de sprites (`design/wijk/`), daarna `gen-offline-manifest.py`.
+- **Het laadscherm** (`wijkLaadKaart`, `#laad.straat`): links staat de bandiet op de brug van het schilderij, rechts wie hij is (`regels`) en hoe je
+  hem verslaat (`tips`, hooguit drie, anders `tip`; `tip` is altijd nodig, want die staat ook op het paneel na een val). `[V]` wordt een toetsje. Bij een nieuwe straat begint het level pas na **Start** (klik of
+  Enter): de laadbalk is zelf de knop (`#laadstart`) en wordt goud als alles geladen is (`wijkPoortVast`, `wijkStartKlik`). Na een val in dezelfde straat is er geen Start.
+  - Samen drukt de host, en pas als iedereen geladen is; een gast ziet "Waiting for the host...". Op Nightmare zie je alleen de bandiet en zijn naam, geen tips.
+  - In straat 1 staat rennen voor rollen (Tom): rennen kost niets, na een rol moet je `ROL.koel` (0,5 s) wachten. De tip in het level zegt hetzelfde.
+  - Straat 1 en 3 bewegen (`strook`: de rusthouding, `python3 tools/wijk_laad.py`, op het tempo van `BAN_IDLE_TICKS.idle`), de andere staan stil (`beeld`,
+    `python3 tools/wijk_kaarten.py`). `hoog` is de hoogte in procenten van het schilderij: zo dat hij links past en de held vrij blijft. Daarna `gen-offline-manifest.py`.
+  - Een test die een straat start moet zelf op Start drukken: `window.__auto` in `wijk_test.js`, `invles_test.js` en `mptest.js --wijk`.
 - De karavaan van straat 2 staat stil met zijn rug naar je toe (`rit` negatief, `staat`), zie `notities/karavaan.md`.
 - Hinderlagen: de lijn van de tweede ligt op of links van de grens van de eerste (de verste spawn min `MPC_HL.ruimte`), anders schuift Amir terug.
 
