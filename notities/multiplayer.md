@@ -724,7 +724,7 @@ er iets veranderde (een sleutel per kaartje). Proef: `node tools/mptest.js --tea
 
 ### Reinier in Survival (gebouwd, 01-12-2026)
 
-N'ondo is de tweede elite en doet mee op dezelfde manier: `MPC_ELITES`, `mpcElites`, `MPC.nando`; zie `notities/nando.md`, "N'ondo in Co-op en Survival".
+N'dondo is de tweede elite en doet mee op dezelfde manier: `MPC_ELITES`, `mpcElites`, `MPC.nando`; zie `notities/nando.md`, "N'dondo in Co-op en Survival".
 
 `MPC.reinier`, `mpcReiKnikker(k)`, `mpcAu2Daz`, `reiMijn`, `reiTrekCoopStap`; in de lobby `MP_SOORTEN` met `uit: true` (standaard uit, de eerste
 soort die zo begint: `mpStandaard`).

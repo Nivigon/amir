@@ -1,4 +1,4 @@
-// De speer in het lijf van Reinier 1 (REI.speer, stap 3 in notities/reinier.md): laadt Reinier: Test 1 en speelt de gevallen
+// De speer in het lijf van Reinier 1 (REI.speer, stap 3 in notities/reinier.md): laadt War Veteran: Test 1 en speelt de gevallen
 // na met een speer die hem net geraakt heeft (zoals javHitEnemy hem achterlaat): van voren en ver (hij trekt hem er zelf uit),
 // van voren en dichtbij (hij valt eruit), in zijn rug (razend, dan E vasthouden: 2 schade, de speer terug). Met een map maakt
 // het ook afdrukken van de speer in elk frame van elke set, voor en in de rug, om te zien of hij nergens zweeft.

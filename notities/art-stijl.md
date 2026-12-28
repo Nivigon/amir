@@ -56,7 +56,7 @@ werkten: "same brush as the weathered tower wall", "NOT a photo, NOT a 3D render
 ### Een aanval bouw je in vijf stukken (regel 23, Tom, 28-12-2026)
 
 Grok geeft de beweging, niet de timing: elk beeld duurt in de clip even lang (rond 40 ms), en dan voelt een aanval traag en zonder klap.
-Zet daarom bij elke nieuwe vijand de tijden zelf, meteen bij het inbouwen. Gemeten aan N'ondo (`NAN_TEMPO`, kruishaal en steek):
+Zet daarom bij elke nieuwe vijand de tijden zelf, meteen bij het inbouwen. Gemeten aan N'dondo (`NAN_TEMPO`, kruishaal en steek):
 
 | stuk | wat je ziet | tijd | richtgetal |
 | --- | --- | --- | --- |

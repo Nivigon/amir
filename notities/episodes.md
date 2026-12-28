@@ -217,7 +217,7 @@ knop **Schatkist** (een op de straat, een op de galerij als er een stad staat).
 
 De baaskist (01-12-2026): een kist met `baas: true` tekent de nomadenkist van Reinier (`KIST.baas`, `design/kist_reinier/`,
 een plaatje dicht en een open, zie "De kist van Reinier" in `notities/reinier.md`) op `KIST.baas.breed` (0,8 Amir) in plaats van
-0,55. De kist van N'ondo (`loot.nando`) heeft een eigen beeld en maat, `KIST.nando` (`kistSoort`, zie `notities/nando.md`). Hij is bedoeld als loot na Reinier (en later andere elites of bazen): goud voor het gevecht, altijd een item van Kivuli (de
+0,55. De kist van N'dondo (`loot.nando`) heeft een eigen beeld en maat, `KIST.nando` (`kistSoort`, zie `notities/nando.md`). Hij is bedoeld als loot na Reinier (en later andere elites of bazen): goud voor het gevecht, altijd een item van Kivuli (de
 eerste die het pakt), soms een of twee kalebassen, een kans op Veteran's Axe (alleen voor een stokspeler, ook met een volle tas)
 en soms een briefje over de krijgers met magische bijlen. Sandboxknoppen **Boss chest** en **Boss chest: axe** naast Schatkist.
 
