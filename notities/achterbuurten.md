@@ -44,6 +44,29 @@ hele straat opnieuw. Het paneel herhaalt dan de tip van de nieuwe bandiet.
   Losse straten geven niets, anders was het te farmen. Punten per speerpunt kan alleen met een uitbreiding van het Apps Script.
 - Alles staat op dit apparaat (`amir.wijk`), ook de titels: het Apps Script kent ze nog niet.
 
+## The First Knot: het amulet en de les met de tas (KNOOP)
+
+`KNOOP`, `WIJK_1.knoop`, `knoopStap`, `knoopVang`, `knoopKans`, `knoopBegin`, `knoopOm`, `knoopTeken`, `invSlotKijk`, `invOpSlot`, `invSlotMeld`, `INV_DING.knoop`
+
+Tom, 28-12-2026: de tas (I) blijft dicht tot er een les is waarin je er echt iets mee doet.
+
+- **Op slot** (`invSlotKijk`, uitgerekend bij het begin van een level): in de vier tutorials (`TUT_LEVELS`, tot en met The Snake Pit) en alleen in
+  straat 1. De tasknop is dan weg en I geeft een korte melding (`invSlotMeld`, buiten `flashHint` om, want die zwijgt bij een gids). Altijd open:
+  Co-op, Survival, The Raid, samen in de straten, winkels, testlevels, de Maker, de sandbox, wie straat 1 al uit heeft en een tester met de rol designer.
+- **De les**: het amulet ligt op x -2200, na de eerste bandiet en voor de schorpioen. Je loopt eroverheen (geen E); erover springen telt ook. De
+  tas gaat meteen open, voorgoed op dit apparaat (`amir.invles`: 1 gevonden, 2 een keer omgedaan). Tot je hem een keer omdoet gloeit in de tas alleen
+  het amulet, en daarna de knop Equip. De melding komt als er binnen 700 px niemand leeft, hooguit drie keer.
+- **Wat hij doet**: hij houdt soms een klap tegen, 30% op Easy, 15% op Normal, 1% op Nightmare (`KNOOP.kans`, de enige plek), uit een knikkerzak: 20
+  knikkers bij hele twintigsten, anders 100. Alleen in The Back Streets. Je ziet een gouden ring, het amulet boven zijn hoofd en "Blocked by your amulet!".
+  Hij werkt op alles wat door `hurtPlayer` gaat; een diepe val en de beet van de Stoneglow (straat 6) gaan daarbuiten om, net als bij de Gris-gris.
+- **De Gris-gris** (straat 5) telt erbij op in dezelfde zak: 40%, 25% en 11%, met een trekking en een melding. Ook de Beginner mode uit de lobby telt zo mee
+  (20% erbij). Draag je The First Knot niet, dan werkt de Gris-gris zoals altijd. **Een voorstel: Tom moet dit nog goedkeuren.**
+- **Bewaren**: `buit_knoop` in koop ('tas' of 'aan'), dus hij blijft na een val en een rejoin. Vanaf straat 2 heb je hem meteen om, of in de tas als je
+  hem nog nooit omdeed. In straat 1 ligt hij er elke keer weer. Hij kost geen plek in de tas en kan niet gedropt worden. Hij deelt het vak met de amuletten van Shani.
+- **Samen** vindt ieder zijn eigen amulet: het gaat niet over de lijn.
+- **Nakijken**: `?invles` achter het adres laat dit apparaat de les nog eens doen, met de tas op slot, ook als designer. Proef: `node tools/invles_test.js [uitmap]`.
+- Het plaatje is voorlopig dat van de Gris-gris (`items/winkel/amulet.png`).
+
 ## Winkels
 
 Kopen is ook een les (Tom), dus de lijst groeit: `voorraad` per level, `beurs` is het goud waarmee je begint. Goud per kill vanaf straat 3
@@ -54,7 +77,7 @@ kalebas, speer, gif, tas en een leven.
 
 - Een solo Co-op episode, reeks `w` van `MPC_EPS`, gestart met `kleiCoopStart(i, 'w')`; `pvp.wijk` staat aan. Altijd met de speer.
 - Samen kan ook, uit de lobby: `notities/multiplayer.md`, "The Back Streets samen". Hang een voorwaarde dus aan `wijkAan()`, niet aan `pvp.wijk`, en lees de modus met `wijkModus()`.
-- `nieuw`, `truc`, `kado`, `bonus`, `stukken`, `beurs`, `voorraad` en `jeradi` leest de code uit het level zelf, buiten `readLevel` om. `levelcheck.py` weet dat.
+- `nieuw`, `truc`, `kado`, `bonus`, `stukken`, `beurs`, `voorraad`, `jeradi` en `knoop` leest de code uit het level zelf, buiten `readLevel` om. `levelcheck.py` weet dat.
 - De kaart op het laadscherm (`wijkLaadKaart`): 8 s bij een nieuwe straat (`WIJK.laad`), geen wachttijd na een val. De plaatjes maakt
   `python3 tools/wijk_kaarten.py` uit de sprites (`design/wijk/`), daarna `gen-offline-manifest.py`.
 - De karavaan van straat 2 staat stil met zijn rug naar je toe (`rit` negatief, `staat`), zie `notities/karavaan.md`.

@@ -2011,7 +2011,7 @@
   @keyframes nieuwGloed{0%,100%{box-shadow:inset 0 0 0 2px #f2c75a,0 0 4px rgba(242,199,90,.35),0 2px 6px rgba(0,0,0,.6)}
     50%{box-shadow:inset 0 0 0 2px #ffe08a,0 0 16px rgba(255,205,90,.95),0 2px 6px rgba(0,0,0,.6)}}
   @keyframes nieuwPop{0%{transform:scale(1)}35%{transform:scale(1.22)}70%{transform:scale(.95)}100%{transform:scale(1)}}
-  .invvak.nieuw{animation:nieuwGloed 1.6s ease-in-out infinite}
+  .invvak.nieuw,#invgebruik.les{animation:nieuwGloed 1.6s ease-in-out infinite}
   /* de tasknop feller en breder (Tom, 22-12-2026: felheid 4, breedte 50 px): ::before is het dal, ::after de top, en alleen hun
      dekking pulseert; zo hoeft de brede schaduw niet elk beeld opnieuw getekend te worden. Het tasje zelf licht mee op */
   @keyframes tasDal{0%,100%{opacity:1}50%{opacity:0}}
@@ -11681,6 +11681,7 @@ const WIJK_1 = {
           tekst: 'Stab a blinded bandit and Amir spins. That spin now hits everyone around you, also behind you.' },
   bonus: { koop: 'leven', beeld: 'items/winkel/leven.png', naam: 'A fourth life', tekst: 'One life more in every street, whatever mode you play.' },
   stukken: [ -2800, -4950 ],
+  knoop: -2200,                                     // hier ligt The First Knot, na de eerste bandiet en voor de schorpioen (KNOOP)
   stof: true, rugMax: 1, speerInHand: true, rolWorp: true,
   tint: 'wit',
   view: 0.8, hpBalk: true, slangEenKlap: true, hyOmkeer: true, zicht: true, camera: true, rand: true, dakRand: true,
@@ -60145,7 +60146,7 @@ function menuBalkMaak(){
 // loopt elk beeld (loop), maar raakt de pagina alleen als er iets veranderde
 let invTelVorig = '';
 function invTelHud(){
-  const zien = running && !touchOn() && (!paused || invUIAan) && !dead && !won;   // boven het tasscherm (z-index 7), niet in de pauze of een ander menu
+  const zien = running && !touchOn() && (!paused || invUIAan) && !dead && !won && !invOpSlot();   // boven het tasscherm (z-index 7), niet in de pauze of een ander menu
   if (zien !== menuBalkAan){ menuBalkAan = zien; menuBalkEl.classList.toggle('on', zien); }
   if (!running) return;
   const n = invGebruikt(), m = invMax(), k = n + '/' + m;   // het tasje rechtsboven (telefoon)
@@ -60423,7 +60424,7 @@ function invUIToon(){
   for (let i = 0; i < nVak; i++){
     const soort = lijst[i], b = document.createElement('button'), d = soort && INV_DING[soort];
     b.type = 'button';
-    b.className = 'invvak' + (soort ? '' : ' leeg') + (d && d.zeld ? ' zeld-' + d.zeld : '') + (i === invKeus ? ' kies' : '') + (soort && nieuwIs(soort) ? ' nieuw' : '');
+    b.className = 'invvak' + (soort ? '' : ' leeg') + (d && d.zeld ? ' zeld-' + d.zeld : '') + (i === invKeus ? ' kies' : '') + (soort && (knoopLesNu() ? soort === 'knoop' : nieuwIs(soort)) ? ' nieuw' : '');
     b.setAttribute('aria-label', d ? d.naam : 'Empty');   // geen title: het zwevende kaartje toont de naam al
     if (soort){
       const j = gezien[soort] = (gezien[soort] || 0) + 1, sk = islotSoortVan(soort);
@@ -60438,9 +60439,10 @@ function invUIToon(){
   }
   const ding = invKeus >= 0 ? INV_DING[lijst[invKeus]] : null, knop = document.getElementById('invgebruik');
   if (ding) invInfoZet(invTekst({ k: 'vak', soort: lijst[invKeus] }));
-  else invInfoZet({ naam: lijst.length ? 'Choose a slot' : 'Your bag is empty', uitleg: gifHits > 0 ? 'Your spears still have ' + gifHits + ' poisoned hits.' : 'Click something in your bag to see what it does.', leeg: true });
+  else invInfoZet({ naam: lijst.length ? 'Choose a slot' : 'Your bag is empty', uitleg: knoopLesNu() ? KNOOP.tekst.tas : gifHits > 0 ? 'Your spears still have ' + gifHits + ' poisoned hits.' : 'Click something in your bag to see what it does.', leeg: true });
   knop.classList.toggle('weg', !ding || !ding.knop);   // de buit van de baaskist heeft geen knop (BUIT)
   if (ding && ding.knop) knop.textContent = ding.knop;
+  knop.classList.toggle('les', ding === INV_DING.knoop && knoopLesNu());
   invSlotKnop(ding);   // Put in quick slot: de spullen van Kivuli en Shani, en het gif (ISLOT)
   invWegKnoppen(ding ? lijst[invKeus] : null);   // Drop, en in de winkel Sell voor het briefje
   if (!ding && invUit && invUitInfo()){                // een vak van de uitrusting (INV_UITRUST), met een knop als het er een heeft
@@ -60535,13 +60537,16 @@ const INV_UITRUST = [
     uitleg: () => (tasNiveau() ? 'Your bag holds ' + invMax() + ' things' : 'Without a bag you carry ' + invMax() + ' things')
       + ': gourds, poison and the wares of Kivuli. ' + (tasVolgende() ? 'A bigger bag replaces this one.' : tasNiveau() >= TASSEN.length - 1 ? 'There is no bigger bag.' : 'A bigger bag is found, not bought.') },
   // het amulet (WARD): de Serpent Ward of de Scorpion Ward, slapend of wakker; Take off haalt het terug in de tas
+  // of The First Knot (KNOOP): in The Back Streets, hooguit een van de twee
   { k: 'amulet', aan: () => wardNu(),
-    label() { const st = this.aan(); return !st ? 'Amulet' : st.w ? 'Awake' : st.b ? Math.min(st.n, wardDoel(st)) + ' / ' + wardDoel(st) : 'Dormant'; },
-    img() { const st = this.aan(); return st ? wardImg(st) : null; }, doek: 42, zeld: 'rare',   // in het vak een doekje met de gloed (wardDoekStap), zo hoog
-    naam() { const st = this.aan(); return st ? wardNaam(st) : 'Amulet'; },
-    sfeer() { const st = this.aan(); return st ? wardSfeer(st) : ''; },
-    uitleg() { const st = this.aan(); return st ? wardUitleg(st) : 'No amulet yet. An amulet you wear goes here.'; },
-    knop: () => wardNu() ? 'Take off' : null }
+    label() { if (knoopAan()) return knoopKans() + '% block'; const st = this.aan(); return !st ? 'Amulet' : st.w ? 'Awake' : st.b ? Math.min(st.n, wardDoel(st)) + ' / ' + wardDoel(st) : 'Dormant'; },
+    img() { if (knoopAan()) return KNOOP.img; const st = this.aan(); return st ? wardImg(st) : null; },
+    get doek() { return knoopAan() ? 0 : 42; },     // in het vak een doekje met de gloed (wardDoekStap), zo hoog
+    get zeld() { return knoopAan() ? null : 'rare'; },
+    naam() { if (knoopAan()) return KNOOP.naam; const st = this.aan(); return st ? wardNaam(st) : 'Amulet'; },
+    sfeer() { if (knoopAan()) return KNOOP.sfeer; const st = this.aan(); return st ? wardSfeer(st) : ''; },
+    uitleg() { if (knoopAan()) return knoopUitleg(); const st = this.aan(); return st ? wardUitleg(st) : 'No amulet yet. An amulet you wear goes here.'; },
+    knop: () => knoopAan() || wardNu() ? 'Take off' : null }
 ];
 function invUitrustToon(){
   const el = document.getElementById('invuitrust'); if (!el) return;
@@ -60580,13 +60585,13 @@ function invWegKnoppen(soort){
   let w = document.getElementById('invweg');
   if (!w){ w = document.createElement('button'); w.id = 'invweg'; document.getElementById('invdicht').before(w);
            w.onclick = () => invWeg(); }
-  w.className = stijl + (soort && soort !== 'isl_dauw' ? '' : ' weg');   // de Dew Gourd is een upgrade, die laat je niet vallen (KAL)
+  w.className = stijl + (soort && soort !== 'isl_dauw' && soort !== 'knoop' ? '' : ' weg');   // de Dew Gourd is een upgrade, die laat je niet vallen (KAL), en The First Knot is van jou (KNOOP)
   const klaar = soort && invWegKlaar && invWegKlaar.soort === soort && performance.now() - invWegKlaar.t < INV_WEG_MS;
   if (!klaar) invWegKlaar = null;
   w.textContent = klaar ? 'Click again to drop' : 'Drop';
 }
 function invWeg(){
-  const soort = invLijst()[invKeus]; if (!soort || soort === 'isl_dauw') return;
+  const soort = invLijst()[invKeus]; if (!soort || soort === 'isl_dauw' || soort === 'knoop') return;
   if (!invWegKlaar || invWegKlaar.soort !== soort || performance.now() - invWegKlaar.t >= INV_WEG_MS){
     invWegKlaar = { soort, t: performance.now() }; invUIToon();
     if (soort === 'zwaard') document.getElementById('invuitleg').textContent = 'Without the blade, Duka cannot make Golden Opportunity for you.';
@@ -60639,6 +60644,7 @@ function invLoopToets(e){
 }
 function invUIOpen(){
   if (!running || (paused && !winkelUIAan) || dead || won) return;
+  if (invOpSlot()){ invSlotMeld(); return; }        // de tas gaat pas open met The First Knot (KNOOP)
   const loopt = !!autoRen && !!keys[autoRenToets()] && !winkelUIAan, sprint = !!keys['Shift'];
   if (loopt && atkKeyHeld) thrRelease(true);       // het spel loopt door: een worp in de aanzet breekt af
   invLoopZet(loopt);
@@ -60665,6 +60671,11 @@ function gifSmeer(){
   return true;
 }
 document.getElementById('invgebruik').onclick = () => {
+  if (invKeus < 0 && invUit === 'amulet' && knoopAan()){   // The First Knot af: terug in de tas, zonder een plek te kosten (KNOOP)
+    knoopZet('tas'); invKeus = invLijst().indexOf('knoop'); invUit = null; invUIToon();
+    document.getElementById('invuitleg').textContent = 'You took off ' + KNOOP.naam + '. It is in your bag.';
+    return;
+  }
   if (invKeus < 0 && invUit === 'amulet'){             // het amuletvak: Take off, het amulet terug in de tas (WARD)
     const af = wardAf();
     if (af){ invKeus = invLijst().indexOf(wardDing(af)); invUit = null; invUIToon(); document.getElementById('invuitleg').textContent = 'You took off the ' + wardNaam(af) + '. It is in your bag.'; }
@@ -60702,16 +60713,19 @@ document.getElementById('invgebruik').onclick = () => {
   let ok = false;
   if (soort === 'kalebas'){ const voor = hppotionCarry; drinkHppotion(true); ok = hppotionCarry < voor; }
   else if (soort === 'gif') ok = gifSmeer();
+  else if (soort === 'knoop') ok = knoopOm();                     // The First Knot in het amuletvak (KNOOP)
   else if (tasVanDing(soort)) ok = tasEquip(tasVanDing(soort));   // een gevonden tas (TASDROP)
   else if (INV_DING[soort] && INV_DING[soort].ward) ok = wardEquip(INV_DING[soort].ward);       // het amulet in het amuletvak (WARD)
   if (!ok){
     knop.classList.remove('shake'); void knop.offsetWidth; knop.classList.add('shake');
     if (soort === 'kalebas') document.getElementById('invuitleg').textContent = 'Your lives are already full.';
+    if (soort === 'knoop') document.getElementById('invuitleg').textContent = 'Your bag is full: make room first for the amulet you wear.';
     return;
   }
   invKeus = -1; invUIToon();
   if (soort === 'gif') document.getElementById('invuitleg').textContent = 'Your spears are green with poison: the next ' + GIF.hits + ' hits poison.';
   if (tasVanDing(soort)){ invUit = 'tas'; invUIToon(); document.getElementById('invuitleg').textContent = 'You wear the ' + tasNu().naam + ' now: ' + invMax() + ' slots.'; }
+  if (soort === 'knoop'){ invUit = 'amulet'; invUIToon(); document.getElementById('invuitleg').textContent = KNOOP.tekst.om; }
   if (INV_DING[soort] && INV_DING[soort].ward){ invUit = 'amulet'; invUIToon(); document.getElementById('invuitleg').textContent = 'You wear the ' + wardNaam(wardNu()) + ' now. ' + wardUitleg(wardNu()); }
 };
 document.getElementById('invdicht').onclick = invUIDicht;
@@ -61342,7 +61356,7 @@ function buitBriefTrek(){ return 1 + buitTrek('briefTekst', BUIT.brieven.map((_,
 function buitWaarde(n){ const K = mpCoopAan() ? mpKoop() : null; return K ? K['buit_' + n] : buitBezit[n]; }
 function buitHeb(n){ return !!buitWaarde(n); }
 function buitZet(n, v = true){ const K = mpCoopAan() ? mpKoop() : null; if (K) K['buit_' + n] = v; else buitBezit[n] = v; }
-function buitLijst(){ return ['bijl', 'zwaard', 'brief', 'tas', 'tas5'].filter(buitHeb).concat(wardTas().map(wardDing)); }   // tas en tas5: een gevonden Hunter's Pack of Caravan Pack (TASDROP); de amuletten die je niet draagt (WARD)
+function buitLijst(){ return (knoopStand() === 'tas' ? ['knoop'] : []).concat(['bijl', 'zwaard', 'brief', 'tas', 'tas5'].filter(buitHeb)).concat(wardTas().map(wardDing)); }   // tas en tas5: een gevonden Hunter's Pack of Caravan Pack (TASDROP); de amuletten die je niet draagt (WARD)
 // Reinier sterft: de host (of single player) zet de kist neer en kiest de buit
 function buitNaDood(s){
   if (!s || s.buitGedaan) return;
@@ -61642,7 +61656,7 @@ function buitStokMij(){ return mpCoopAan() ? mpStokVechter(pvp.mij) : stokAan();
 // wat er het dichtst bij mij ligt; kan: alleen wat ik kan pakken
 function losTasBij(kan){
   let best = null;
-  for (const t of losTassen) if (Math.abs(world - t.x) < CHAR_H * nowScale() * TASDROP.bij && Math.abs(ph - t.h) < CHAR_H * 0.8
+  for (const t of losTassen) if (!(t.d && t.d.knoop) && Math.abs(world - t.x) < CHAR_H * nowScale() * TASDROP.bij && Math.abs(ph - t.h) < CHAR_H * 0.8
     && (!best || Math.abs(world - t.x) < Math.abs(world - best.x)) && (!kan || losTasKan(t))) best = t;
   return best;
 }
@@ -61713,11 +61727,11 @@ function drawLosTassen(groundY, scale, cx){
   const bij = !dead ? losTasBij(true) : null;   // "[E] Pick up" alleen als jij het kunt pakken
   world = cam;
   for (const t of losTassen){
-    const st = t.d && t.d.ward, bijl = t.d && t.d.bijl, ding = t.d && t.d.ding, src = st ? wardImg(st) : bijl ? BUIT.bijlIcoon : t.d.speer ? BUIT.zwaardIcoon : t.d.gouden ? BUIT.speerIcoon : ding ? losDingBeeld(ding) : TASSEN[t.d.tas].img;   // het pack, een amulet (WARD), Veteran's Axe of iets anders uit de tas
+    const st = t.d && t.d.ward, bijl = t.d && t.d.bijl, ding = t.d && t.d.ding, kn = t.d && t.d.knoop, src = kn ? KNOOP.img : st ? wardImg(st) : bijl ? BUIT.bijlIcoon : t.d.speer ? BUIT.zwaardIcoon : t.d.gouden ? BUIT.speerIcoon : ding ? losDingBeeld(ding) : TASSEN[t.d.tas].img;   // het pack, een amulet (WARD), Veteran's Axe of iets anders uit de tas
     const im = losTasImg[src] || (losTasImg[src] = loadQuiet([src]));
     if (!imgReady(im)) continue;
-    const h = A * (st ? WARD.grond : ding ? (ding === 'brief' ? LOS_DING.brief : LOS_DING.h) * (ISLOT.basis[INV_DING[ding].islot] ? ISLOT.groot : 1) : TASDROP.h), w = h * im.naturalWidth / im.naturalHeight;
-    const kl = st ? wardKleur(st) : bijl ? [120, 230, 130] : t.d.speer || t.d.gouden ? [255, 210, 110] : ding ? LOS_DING.kleur[ding] || LOS_DING.gewoon : TASDROP[t.d.tas].kleur;   // de gloed: de kleur van de tas (goud of blauw) of van het amulet
+    const h = A * (kn ? KNOOP.grond : st ? WARD.grond : ding ? (ding === 'brief' ? LOS_DING.brief : LOS_DING.h) * (ISLOT.basis[INV_DING[ding].islot] ? ISLOT.groot : 1) : TASDROP.h), w = h * im.naturalWidth / im.naturalHeight;
+    const kl = kn ? KNOOP.kleur : st ? wardKleur(st) : bijl ? [120, 230, 130] : t.d.speer || t.d.gouden ? [255, 210, 110] : ding ? LOS_DING.kleur[ding] || LOS_DING.gewoon : TASDROP[t.d.tas].kleur;   // de gloed: de kleur van de tas (goud of blauw) of van het amulet
     const bx = cx + (t.x - world), voet = groundY - t.h * scale;
     if (bx + w < -W || bx - w > W / viewZoom() + W) continue;
     const dein = Math.sin(nu * DROPLICHT.tempo + t.id % 7), onder = voet - A * (DROPLICHT.zweef + DROPLICHT.dein * dein);   // de onderkant van het zwevende ding
@@ -61918,7 +61932,7 @@ function wardZet(st){
   else {
     if (!st.id) st.id = wardId();
     if (!wardAlle().includes(st)) wardAlleZet(wardAlle().concat(st));
-    if (st.aan) for (const o of wardAlle()) if (o !== st) o.aan = false;
+    if (st.aan){ for (const o of wardAlle()) if (o !== st) o.aan = false; if (knoopAan()) knoopZet('tas'); }   // The First Knot deelt het vak (KNOOP)
   }
   wardHud(); invHud();
 }
@@ -72197,6 +72211,113 @@ function vijandDood(baas, wie){
   setTimeout(zeg, DOOD_WACHT * 1000);
 }
 
+// ---- The First Knot: het beginnersamulet en de les met de tas (KNOOP) ----
+// De tas is op slot in de tutorials (TUT_LEVELS, tot en met The Snake Pit) en in straat 1 van The Back Streets, tot je daar het
+// amulet vindt (Tom, 28-12-2026). Het ligt na de eerste bandiet (WIJK_1.knoop), je loopt er gewoon overheen, en wie eroverheen
+// springt krijgt het ook: niemand kan het missen. Dan gaat de tas open, voorgoed op dit apparaat (KNOOP.key: '1' gevonden, '2' ook
+// een keer omgedaan), en in de tas gloeit alleen het amulet tot je het omdoet. Het houdt soms een klap tegen: de kans staat per modus
+// in KNOOP.kans, uit een knikkerzak (regel 16), en geldt alleen in The Back Streets. Draag je het en heb je ook de Gris-gris
+// (straat 5, of de Beginner mode), dan telt die kans erbij op in dezelfde zak: een trekking en een melding per klap.
+// Samen vindt ieder zijn eigen amulet (het gaat niet over de lijn) en is de tas altijd open. In de tas kost het geen plek.
+// De stand zit in koop (buit_knoop: 'tas' of 'aan'), dus hij gaat mee na een val en een rejoin. Vanaf straat 2 heb je hem al.
+// ?invles achter het adres: dit apparaat doet de les nog eens, met de tas op slot (voor het nakijken). Zie notities/achterbuurten.md.
+const KNOOP = {
+  key: 'amir.invles',
+  kans: { easy: 30, normal: 15, nightmare: 1 },     // zoveel procent van de klappen houdt hij tegen
+  naam: 'The First Knot', img: 'items/winkel/amulet.png',
+  sfeer: 'Every hunter starts with one knot, tied by someone who wants him home again.',
+  tekst: { vind: 'You found an amulet. Press [I] to open your bag.', tas: 'Click the amulet, then Equip.', om: 'You are wearing it now. It can block a hit.', blok: 'Blocked by your amulet!',
+           slotTut: 'Your bag is still closed. It opens in The Back Streets.', slotStraat: 'Your bag is still closed. Something in this street will open it.' },
+  grond: 0.34, kleur: [255, 205, 110],              // hoe groot hij op de grond ligt (in Amir), en de kleur van zijn licht
+  toon: 1100,                                       // zo lang (ms) zie je dat hij een klap tegenhield (knoopTeken)
+  rust: 700, om: 12, keer: 3                        // de melding: pas als er zo dichtbij (px) niemand leeft, om de zoveel s, hooguit zo vaak
+};
+const KNOOP_ID = -7;                                // zijn eigen nummer tussen de tassen op de grond: hij gaat niet over de lijn
+const invLesProef = /[?&]invles\b/.test(location.search);
+if (invLesProef) try { localStorage.removeItem(KNOOP.key); } catch (e) {}
+let knoopBlokT = -1e9, knoopLesStand = null, invSlotNu = false, knoopMeldT = 0, knoopMeldN = 0, invSlotTimer = 0;
+function knoopLes(){ if (knoopLesStand === null){ let v = 0; try { v = +localStorage.getItem(KNOOP.key) || 0; } catch (e) {} knoopLesStand = v; } return knoopLesStand; }
+function knoopLesZet(n){ if (knoopLes() >= n) return; knoopLesStand = n; try { localStorage.setItem(KNOOP.key, String(n)); } catch (e) {} }
+function knoopStand(){ if (!wijkAan()) return null; const K = mpKoop(); return (K && K.buit_knoop) || null; }   // 'tas', 'aan' of null
+function knoopAan(){ return knoopStand() === 'aan'; }
+function knoopLesNu(){ return knoopLes() < 2 && knoopStand() === 'tas'; }   // in de tas en nog nooit omgedaan: de les loopt
+function knoopGrisGris(){ return Math.round(grisGrisKans() * 100); }
+function knoopKans(){ return Math.min(100, KNOOP.kans[wijkModus()] + knoopGrisGris()); }
+function knoopUitleg(){
+  const g = knoopGrisGris();
+  return 'Blocks ' + knoopKans() + '% of all hits. A blocked hit costs you no life.' + (g ? ' Your Gris-gris is tied to it and adds ' + g + '%.' : '');
+}
+function knoopZet(stand){ const K = mpKoop(); if (K) K.buit_knoop = stand; knoopHud(); invHud(); }
+function knoopOm(){
+  if (knoopStand() !== 'tas') return false;
+  if (wardNu() && !wardAf()) return false;           // een ander amulet gaat eerst af, en dat kost een plek in de tas
+  nieuwGezien('knoop'); knoopLesZet(2); knoopZet('aan'); return true;
+}
+let knoopHudVorig = '';
+function knoopHud(){                                 // in de buffrij zolang je hem draagt
+  const t = knoopAan() ? knoopUitleg() : ''; if (t === knoopHudVorig) return; knoopHudVorig = t;
+  if (t) buffZet('knoop', { naam: KNOOP.naam, img: KNOOP.img, uitleg: t, kleur: KNOOP.kleur }); else buffWeg('knoop');
+}
+// het begin van een straat (mpEpNieuw): in straat 1 moet je hem nog vinden, daarna heb je hem. Nog nooit omgedaan: hij zit in de tas en gloeit
+function knoopBegin(K, i){ if (!K.buit_knoop && i > 0){ K.buit_knoop = knoopLes() < 2 ? 'tas' : 'aan'; if (knoopLes() < 2){ K.buit_nieuw = Object.assign({}, K.buit_nieuw, { knoop: 1 }); K.buit_nieuwTas = true; } } }
+// op slot? Een keer uitgerekend bij het begin van een level, want de menubalk vraagt het elk beeld. Een tester met de rol designer is altijd vrij
+function invSlotKijk(){
+  if (sandbox || knoopLes() > 0) return false;
+  if (!invLesProef && (wijkLees().uit[0] || tlogRol() === 'designer')) return false;
+  return invSlotTut() || (wijkAan() && pvp.solo && wijkS.i === 0);
+}
+function invSlotTut(){ return tutAan() && !pvp && !mkTestActief; }   // na een tutorial blijft levelList staan: een potje Co-op of een test uit de Maker is geen tutorial
+function invOpSlot(){ return invSlotNu; }
+function invSlotMeld(){                              // rechtstreeks in de balk: flashHint zwijgt in een level met een gids
+  hintEl.textContent = invSlotTut() ? KNOOP.tekst.slotTut : KNOOP.tekst.slotStraat; hintEl.classList.remove('gone');
+  clearTimeout(hintTimer); hintTimer = setTimeout(() => hintEl.classList.add('gone'), 2600);
+}
+function knoopReset(){ invSlotNu = invSlotKijk(); knoopMeldT = 0; knoopMeldN = 0; knoopHud(); }
+function knoopRustig(){ return !MPC_LIJSTEN.some(q => !q.los && q.l().some(o => mpcLeeft(o) && Math.abs(o.x - world) < KNOOP.rust)); }
+function knoopPak(){
+  losTasWeg(KNOOP_ID); knoopLesZet(1); invSlotNu = false; knoopZet('tas'); nieuwGevonden('knoop'); playHppotionPickupSound();
+}
+// elk beeld, bij iedereen: neerleggen, oppakken, en de melding als het rustig is
+function knoopStap(){
+  if (!wijkAan() || !running || dead || !level) return;
+  const st = knoopStand(), nu = performance.now() / 1000; knoopHud();
+  if (!st){
+    if (wijkS.i !== 0) return;
+    const L = losTassen.find(t => t.id === KNOOP_ID);
+    if (!L){ const b = wijkS.cp ?? 0, x = WIJK_LEVELS[0].knoop < b - 100 ? WIJK_LEVELS[0].knoop : b - 250; losTasZet(KNOOP_ID, x, terrainH(x), { knoop: 1 }); return; }   // begin je er al voorbij, dan ligt hij voor je
+    if (world < L.x + 45) knoopPak();
+    return;
+  }
+  if (st !== 'tas' || invUIAan || paused || knoopMeldN >= (knoopLes() < 2 ? KNOOP.keer : 1) || nu < knoopMeldT || !buitHeb('nieuwTas') || !knoopRustig()) return;
+  knoopMeldN++; knoopMeldT = nu + KNOOP.om; flashHint(KNOOP.tekst.vind, 6000);
+}
+// een klap: trekken uit de zak. Hele twintigsten in een zak van 20, anders 1 op 100 in een zak van 100
+function knoopVang(){
+  const p = knoopKans(), k = p % 5 ? [p, 100] : [p / 5, 20];
+  if (!(p > 0) || !buitKans('knoop' + p, k)) return false;
+  invuln = 1.3; shake = 0.12;
+  puffWorld(world, 6, (knock > 0 ? 1 : -1) * 90, 0.8, ph);
+  knoopBlokT = performance.now();
+  if (wantSound){ const ac = acLoopt(); if (ac){ const t = ac.currentTime + 0.003;   // een doffe tik van leer, dan een klok
+    krbToon(ac, t, 'triangle', 240, 120, 0.22, 0.14); krbToon(ac, t + 0.03, 'sine', 988, 960, 0.13, 0.55); krbToon(ac, t + 0.1, 'sine', 1482, 1450, 0.09, 0.6); } }
+  pvpBanner(KNOOP.tekst.blok, 1.4);
+  tlogEffect('knoop');                               // de tester-logging (TLOG)
+  return true;
+}
+// het blok in beeld: een gouden ring die van Amir af loopt, en het amulet boven zijn hoofd (KNOOP.toon ms)
+function knoopTeken(x, voet, scale){
+  const f = (performance.now() - knoopBlokT) / KNOOP.toon; if (f >= 1 || dead) return;
+  const im = losTasImg[KNOOP.img] || (losTasImg[KNOOP.img] = loadQuiet([KNOOP.img])), kl = KNOOP.kleur.join(',');
+  const A = CHAR_H * scale, y = voet - CHAR_H * 0.5 * scale, uit = 1 - f, R = A * (0.5 + 0.35 * (1 - uit * uit));
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  const g = ctx.createRadialGradient(x, y, R * 0.55, x, y, R);
+  g.addColorStop(0, 'rgba(' + kl + ',0)'); g.addColorStop(0.82, 'rgba(' + kl + ',' + 0.75 * uit + ')'); g.addColorStop(1, 'rgba(' + kl + ',0)');
+  ctx.fillStyle = g; ctx.fillRect(x - R, y - R, R * 2, R * 2); ctx.restore();
+  if (!imgReady(im)) return;
+  const h = A * 0.34, w = h * im.naturalWidth / im.naturalHeight, top = voet - CHAR_H * 1.22 * scale - A * 0.12 * (1 - uit * uit);
+  ctx.save(); ctx.globalAlpha = Math.min(1, uit * 2.5); ctx.drawImage(im, x - w / 2, top - h, w, h); ctx.restore();
+}
+INV_DING.knoop = { naam: KNOOP.naam, knop: 'Equip', img: () => '<img src="' + KNOOP.img + '" alt="">', sfeer: KNOOP.sfeer, kort: () => knoopUitleg(), uitleg: () => knoopUitleg() };
 // ---- gris-gris: het amulet uit de co-op winkel ----
 // Een leren zakje met een spreuk, het beschermende amulet uit de Sahel. Gekocht in de co-op winkel (MPC_WINKEL, k 'amulet',
 // drie trappen): bij elke klap op Amir een kans dat hij geen leven kost. De klap landt wel (Amir wordt teruggeduwd en is even
@@ -72234,7 +72355,7 @@ function hurtPlayer(fromLeft, schade = 1){           // schade: hoeveel levens d
   }
   knock = trance ? 0 : fromLeft ? 260 : -260;
   tlogBron();                                      // wie hem raakte, voor de doodsoorzaak in de tester-logging (TLOG)
-  if (grisGrisVang()) return;                      // het amulet uit de co-op winkel: de klap kost geen leven (GRISGRIS)
+  if (knoopAan() ? knoopVang() : grisGrisVang()) return;   // The First Knot (KNOOP, met de Gris-gris erbij geteld), anders het amulet uit de co-op winkel: de klap kost geen leven (GRISGRIS)
   if (!onsterfelijk()) schade = ilvVang(schade);     // het paarse leven van Ilúvatar gaat eerst (ILUVATAR)
   if (!onsterfelijk() && schijnDoodVang(schade)){ hurt = 0.38; shake = 0.28; return; }   // Feign Death
   if (!onsterfelijk()){ lives = Math.max(0, lives - schade); drawLives(); if (trance) straalTranceSchade += schade; }   // een level kan je onsterfelijk maken om iets te proberen
@@ -72662,6 +72783,7 @@ function restart(){
   if (level && level.thickets) for (const d of level.thickets) addThicket(d.x, d.n, d.seed).src = d;
   if (level && level.tips) for (const t of level.tips) t.used = false;   // uitleg opnieuw laten zien
   resetHppotions();                                 // flesjes weer op hun plek, handen weer leeg
+  knoopReset();                                     // de tas op slot of open, en de les van voren (KNOOP)
   goudReset();                                      // goud en gedragen kalebassen terug naar de bank, de munt terug (zie "goud")
   mkillReset();                                     // de multikill-reeks en de telling voor het rapport op nul (zie "multikill")
   aanvReset();                                      // de eindpoort dicht (zie "de aanvoerder")
@@ -94275,6 +94397,7 @@ function loop(now){
   if (pvp && pvp.coop){ hinderKlem(); leibandKlem(); wcKlem(halfWNow); rmKlem(); wcRandStap(dt); }   // Co-op: niet langs een hinderlaag voor het hele team er is, en niet te ver van elkaar
   updateArena();
   checkTips();
+  knoopStap();
   updateTut(dt);
   mentorUpdate(dt);
   if (arena && !arenaVast()){      // boss: je blijft in de buurt van waar het gevecht begon (een vaste arena klemt hierboven al, tot haar eigen rand)
@@ -95221,6 +95344,7 @@ function loop(now){
       rolGlansTeken(pcx, groundY + lift, scale);
       rolLesTeken(pcx, groundY + lift, scale);          // The Blind Strike: de timingbalk boven Amir (ROL_LES)        // het perfecte venster van de rol-worp: een korte ster
       straalAmirTeken(pcx, groundY + lift, scale);         // de zonnestraal: stofjes naar hem toe en de ring met de tijd (STRAAL)
+      knoopTeken(pcx, groundY + lift, scale);           // The First Knot hield een klap tegen: de ring en het amulet (KNOOP)
       kovuTeken(pcx, groundY, lift, scale, cx);         // Kovu: de ring bij het ontwaken en de groene flitsen (KOVU)
       gsVoorTeken(pcx, groundY, lift, scale, cx);       // de elite speer: de gloed, de vonken en de geest (GS)
       dubbelGlansTeken(pcx, groundY + lift, scale);     // en dat van de tweede speer (DUBBEL)
@@ -95231,7 +95355,7 @@ function loop(now){
       vsHoofdTeken(pcx, groundY + lift, scale);         // de vuurspuwer: de kalebas aan zijn mond (VS)
       islotTekenVoor(groundY, scale, cx);               // Sack o' Bones: de witte wolk, voor Amir (ISLOT)
       shaniLichtTeken(groundY, scale, cx);              // haar kamer dimt en licht op bij het wekken van een amulet (SHANI_AM.licht)
-      shaniTekenVoor(groundY, scale, cx);               // een tegengif van Shani: het randje als een aanval afketst (SHANI_WAAR)
+      shaniTekenVoor(groundY, scale, cx);                // een tegengif van Shani: het randje als een aanval afketst (SHANI_WAAR)
       gifFxTeken(groundY, scale, cx);                   // het gif: druppels bloed en gif van een treffer of een tik
       gifHandTeken(pcx, y, groundY, scale, lift);       // en de groene punt van de speer in zijn hand, bij de steek en het spannen
       schildTeken(pcx, groundY + lift, scale, false);   // het schild op: voor zijn borst, en het raakvak voor de bouten
@@ -117133,7 +117257,7 @@ function mpEpNieuw(C, oud, epI, markt){
   const tas = wijkAan() ? wijkTas() : !o ? null : o.door ? { g: oud.goud, koop: oud.koop, kal: hppotionCarry, gif: gifCarry, zh: zhCarry, bn: bnCarry, hel: oud.hel || 0, isl: { ...islotTas }, slot: islot.slice(), imm: { ...shaniImm } }
             : (!o.alles && o.i === i) ? o.tas0 : null;
   if (tas){ C.goud = tas.g; if (tas.koop) C.koop = JSON.parse(JSON.stringify(tas.koop)); }
-  if (wijkAan()) wijkKado(C.koop);                   // The Back Streets: wat Amir in de vorige straten kreeg
+  if (wijkAan()){ wijkKado(C.koop); knoopBegin(C.koop, i); }   // The Back Streets: wat Amir in de vorige straten kreeg, en The First Knot (KNOOP)
   C.ep.tas0 = { g: C.goud, koop: JSON.parse(JSON.stringify(C.koop)), kal: tas ? tas.kal : 0, gif: tas ? tas.gif : 0, zh: tas ? tas.zh || 0 : 0, bn: tas ? tas.bn || 0 : 0, hel: tas ? tas.hel || 0 : 0 };
   if (mpEpMarkt() && tas) Object.assign(C.ep.tas0, { isl: { ...tas.isl }, slot: (tas.slot || []).slice(), imm: { ...tas.imm } });   // met een marktplein ook de spullen van Kivuli, Jeradi en Shani
   pvp.levens = 3 + (C.koop.leven || 0);             // een gekocht extra leven geldt voor de rest van de episode
