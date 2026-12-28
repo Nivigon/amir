@@ -8,13 +8,20 @@ De hoofddoek heeft dezelfde blauwe tint als zijn gewaad. Per beeld staat hier da
 nek achter, de knoop; met de hand gezet, uit notities/mystery-mission/ketting_sjaal_raaf.md) of KOP (die punten ten
 opzichte van het midden van zijn hoofd, dat hij zelf zoekt). De vlakken tussen de lijnen die daarbinnen vallen worden kaki.
 
+Om zijn hals hangt een ketting van slangentanden (de tand uit design/winkel/), in het beeld gebakken: onder de rand van de
+hoofddoek, achter handen, mouwen en klingen langs, en hij veert na op de beweging van zijn hals. De sjaal zit niet in de beelden:
+dat is stof in het spel (joySjaal). Die hangt aan de knoop, en de plek daarvan per beeld schrijft dit script naar anker.json.
+
+  python3 tools/joyembe_maak.py                 alles
+  python3 tools/joyembe_maak.py blad.png        ook een vel met alle beelden om na te kijken
+
 Daarna: python3 tools/gen-klein.py en python3 tools/gen-offline-manifest.py. Vereist Pillow, numpy en opencv.
 """
-import os, sys, math, glob
+import os, sys, math, glob, json
 from multiprocessing import Pool
 sys.dont_write_bytecode = True
 import numpy as np, cv2
-from PIL import Image
+from PIL import Image, ImageDraw
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kooiman_kleur import naar_hsv, hertint
 
@@ -56,7 +63,67 @@ def kop(blauw):
     return np.array([x, top + 36.])
 
 
+# ---- de ketting ----
+FPS = {'walk': 20, 'run': 24, 'slag': 26, 'worp': 32, 'dood': 30, 'look': 24, 'flinch': 20}   # alleen voor het naveren
+RONDE = ('walk', 'run', 'idle')
+KET_BIJ = {'look': ((4, 10), (-4, 10)), 'idle_in': ((0, 3), (0, 0)), 'schouder_sta': ((0, 1), (0, 0))}   # de rand van de hoofddoek ligt daar lager dan het ankerpunt
+KET_WEG = {('run', n) for n in range(8, 13)} | {('flinch', n) for n in range(1, 5)}   # zijn bovenarm zit ervoor
+TAND = Image.open(os.path.join(W, 'design/winkel/tand.png')).convert('RGBA').crop((0, 60, 85, 220))
+TANDEN = ((.2, 12.5), (.8, 12.5), (.31, 16), (.69, 16), (.41, 20), (.59, 20), (.5, 23.5))   # plek op het koord en lengte in pixels
+
+
+def sjerp_hoek(a, M):
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    y, x = np.nonzero((r > 70) & (g < r * .35) & (b < r * .4) & (a[..., 3] > 200))
+    return math.atan2(np.median(y) - M[1], np.median(x) - M[0]) if len(x) > 150 else None
+
+
+def baan(s, punten, hoeken):
+    """Per beeld de richting van hals naar sjerp, en hoe ver de ketting uitzwaait."""
+    n = len(punten); idx = [i for i, h in enumerate(hoeken) if h is not None]
+    ho = np.interp(range(n), idx, np.unwrap([hoeken[i] for i in idx])) if idx else np.full(n, 1.45)
+    ho = np.convolve(np.pad(ho, 2, 'edge'), np.ones(5) / 5, 'valid')
+    M = np.array([(p[0] + p[1]) / 2 for p in punten]); zw = np.zeros((n, 2)); x = np.zeros(2); v = np.zeros(2); dt = 1 / FPS.get(s, 12) / 4; pv = np.zeros(2)
+    for ronde in range(4 if s in RONDE else 1):        # een ronde set loopt tot hij op zichzelf aansluit
+        for i in range(n):
+            d = M[i] - M[i - 1] if i or s in RONDE else np.zeros(2); d = np.clip(d * FPS.get(s, 12), -700, 700)
+            for _ in range(4):
+                acc = d - pv; pv = pv + acc * .35; v = v + (-x * 160 - v * 9) * dt - acc * .035; x = np.clip(x + v * dt, -13, 13)
+            zw[i] = x
+    return ho, zw
+
+
+def ketting(b, s, n, P, hoek, zwaai, doek):
+    """Tekent de ketting op beeld b. doek: het masker van de hoofddoek, die ligt eroverheen."""
+    if (s, n) in KET_WEG: return b
+    a = np.array(b).astype(int); G = 4; d1, d2 = KET_BIJ.get(s, ((0, 0), (0, 0))); p1, p2 = P[0] + d1, P[1] + d2; mid = (p1 + p2) / 2
+    ax = np.array([math.cos(hoek), math.sin(hoek)]); schuin = max(0, min(1, (ax[1] - .2) / .6)); ax = ax * (1 - schuin) + np.array([0, 1]) * schuin; ax /= np.hypot(*ax)
+    br = np.hypot(*(p2 - p1)); u = np.linspace(0, 1, 31); c = np.outer(1 - u, p1) + np.outer(u, p2) + np.outer(4 * u * (1 - u), ax * (br * .42 + 6) + zwaai * .6)
+    o = mid - 100; L = Image.new('RGBA', (200 * G, 200 * G)); d = ImageDraw.Draw(L); sc = lambda q: ((q[0] - o[0]) * G, (q[1] - o[1]) * G)
+    d.line([sc(q) for q in c], fill=(18, 11, 9, 255), width=int(3.6 * G), joint='curve'); d.line([sc(q) for q in c], fill=(112, 76, 48, 255), width=int(1.8 * G), joint='curve')
+    sl = np.cumsum(np.r_[0, np.hypot(*np.diff(c, axis=0).T)]); sl /= sl[-1]; bot = Image.new('RGBA', L.size); scha = Image.new('RGBA', L.size)
+    for uu, h in TANDEN:
+        j = np.array([np.interp(uu, sl, c[:, 0]), np.interp(uu, sl, c[:, 1])]); r = ax + zwaai * .04 + (j - mid) / (br + 1) * .35
+        H = int(h * G); q = TAND.resize((int(H * .56), H), Image.LANCZOS); can = Image.new('RGBA', (2 * H + 40, 2 * H + 40)); can.paste(q, (H + 20 - q.width // 2, H + 20 - int(.08 * H)), q)
+        can = can.rotate(math.degrees(math.atan2(r[0], r[1])), resample=Image.BICUBIC, center=(H + 20, H + 20)); x, y = sc(j); x, y = round(x - H - 20), round(y - H - 20)
+        sd = Image.new('RGBA', can.size, (6, 6, 18, 0)); sd.putalpha(can.getchannel('A').point(lambda v: int(v * .55)))
+        for doel, wat, e in ((scha, sd, 5), (bot, can, 0)):
+            laag = Image.new('RGBA', L.size); laag.paste(wat, (x + e, y + e)); doel.alpha_composite(laag)
+    scha.alpha_composite(L); scha.alpha_composite(bot); K = Image.new('RGBA', b.size); K.paste(scha.resize((200, 200), Image.LANCZOS), (round(o[0]), round(o[1])))
+    # wat ervoor hoort: de hoofddoek, en grote vlakken die niet blauw zijn (handen, klingen), behalve het stuk borst in zijn hals
+    R, Gr, B, A = a[..., 0], a[..., 1], a[..., 2], a[..., 3]
+    nb = (((R > B + 12) | (np.minimum(np.minimum(R, Gr), B) > 85)) & (A > 120) & ~doek).astype('uint8')
+    k, lab, st, _ = cv2.connectedComponentsWithStats(cv2.dilate(nb, np.ones((3, 3)))); yy, xx = np.mgrid[:a.shape[0], :a.shape[1]]; borst = set()
+    for q in (6, 14, 24): borst |= set(np.unique(lab[(xx - mid[0] - ax[0] * q) ** 2 + (yy - mid[1] - ax[1] * q) ** 2 < 80]))
+    voor = doek.copy()
+    for i in range(1, k):
+        if st[i, 4] > 330 and (i not in borst or st[i, 4] > 1500): voor |= lab == i
+    voor = cv2.GaussianBlur(cv2.dilate(voor.astype('uint8'), np.ones((3, 3))).astype(float), (3, 3), 0)
+    ka = np.array(K).astype(float); ka[..., 3] *= (1 - voor) * (A / 255); K = Image.fromarray(ka.clip(0, 255).astype('uint8')); b = b.copy(); b.alpha_composite(K); return b
+
+
 def beeld(s, n):
+    """[het beeld met de kaki hoofddoek, het masker daarvan, de drie ankerpunten]"""
     a = np.array(Image.open(f'{VAN}/{s}/{s}_{n:02d}.png').convert('RGBA')).astype(float)
     h, sa, v = naar_hsv(a[..., :3]); bl = (a[..., 3] > 40) & (h > 195) & (h < 290) & (sa > .12)
     if s in KOP:
@@ -89,21 +156,32 @@ def beeld(s, n):
     m = (cv2.morphologyEx(m.astype('uint8'), cv2.MORPH_CLOSE, np.ones((5, 5))) > 0) & bl
     m |= (cv2.dilate(m.astype('uint8'), np.ones((3, 3))) > 0) & bl & (v <= .17)
     a[..., :3] = hertint(a[..., :3], m, **KAKI)
-    return Image.fromarray(a.clip(0, 255).astype('uint8'))
+    a[a[..., 3] == 0] = 0; return Image.fromarray(a.clip(0, 255).astype('uint8')), m, P
 
 
 def een(q):
-    s, n = q; beeld(s, n).save(f'{NAAR}/{s}/{s}_{n:02d}.png', optimize=True)
+    s, n = q; b, m, P = beeld(s, n); return b, m, P, sjerp_hoek(np.array(b).astype(int), (P[0] + P[1]) / 2)
+
+
+def klaar(q):
+    s, n, b, m, P, ho, zw = q; b = ketting(b, s, n, P, ho, zw, m); b.save(f'{NAAR}/{s}/{s}_{n:02d}.png', optimize=True); return b
 
 
 def main():
-    werk = []
-    for s in SETS:
-        os.makedirs(f'{NAAR}/{s}', exist_ok=True)
-        werk += [(s, n) for n in range(len(glob.glob(f'{VAN}/{s}/{s}_*.png')))]
+    knoop, vel = {}, []
     with Pool() as p:
-        p.map(een, werk)
-    print(len(werk), 'beelden naar', NAAR)
+        for s in SETS:
+            os.makedirs(f'{NAAR}/{s}', exist_ok=True); aantal = len(glob.glob(f'{VAN}/{s}/{s}_*.png'))
+            v = p.map(een, [(s, n) for n in range(aantal)]); ho, zw = baan(s, [q[2] for q in v], [q[3] for q in v])
+            uit = p.map(klaar, [(s, n, *v[n][:3], ho[n], zw[n]) for n in range(aantal)])
+            knoop[s] = [[round(float(c), 1) for c in q[2][2]] for q in v]; vel += [(s, n, b, (v[n][2][0] + v[n][2][1]) / 2) for n, b in enumerate(uit)]
+    with open(f'{NAAR}/anker.json', 'w') as f: f.write(json.dumps({'knoop': knoop}, separators=(',', ':')) + '\n')
+    print(len(vel), 'beelden naar', NAAR)
+    if len(sys.argv) > 1:
+        B = Image.new('RGB', (20 * 150, -(-len(vel) // 20) * 190), (200, 150, 120)); d = ImageDraw.Draw(B)
+        for j, (s, n, b, M) in enumerate(vel):
+            c = b.crop((int(M[0] - 75), int(M[1] - 85), int(M[0] + 75), int(M[1] + 105))); B.paste(c, (j % 20 * 150, j // 20 * 190), c); d.text((j % 20 * 150 + 3, j // 20 * 190 + 3), f'{s} {n}', fill='black')
+        B.save(sys.argv[1])
 
 
 if __name__ == '__main__':
