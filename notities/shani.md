@@ -88,7 +88,7 @@ Waar ze is beslist de host (`shaniHostStap`), uit knikkerzakken (`SHANI.zak`, vi
 | de Water Court open (`wcNu`), per bezoek | `wc` | `huis`, `dorp` (over het hof), `poort` (links van de poortwacht, gespiegeld naar hem toe) of `duka`; is Kivuli er, dan de volgende knikker in plaats van `duka` (lukt dat niet, dan `poort`) |
 | The Dye Court (The Dye Yard) | `dye` | elk bezoek `huis` |
 | de markt van The Raid open (`rmNu`), per bezoek | `rm` | `huis` (de hoge koepelhut) of `dorp`; daarna wisselt ze om de `RM.shaniWissel` s (`shaniRmWissel`) |
-| heeft iemand een vol, slapend amulet (`mpcWardVolTeam`), in de Water Court of op die markt | geen | altijd `huis`, zie "Het licht" in notities/amulet.md |
+| heeft iemand een vol, slapend amulet (`mpcWardVolTeam`), in de Water Court of op die markt | geen | altijd `huis`, zie "Het donker" in notities/amulet.md |
 
 De host stuurt `{t:'shani', p, x, d, w}` bij een nieuwe plek en elke 2 s (`SHANI.dorp.sync`), ook voor wie later binnenkomt;
 een gast loopt zelf en schuift bij naar de x van de host (`shaniNetIn`). Praten is per speler: ze draait zich op jouw
@@ -227,8 +227,8 @@ van wie het gaf (`shaniAmHand`).
 6. Niet vol: **terug**, het amulet vliegt naar Amir en zij in een crossfade naar rust. Vol: **ritueel** (`amRitueel`): de
    spreuk (`amulet_spreuk_slang` of `_schorpioen`, Swahili, zie hieronder) met een lage brom die aanzwelt (`shaniAmBrom`),
    de gloed in de kleur van de soort (`SHANI_AM.soort[..].kleur`, lichter dan de gifkleur) groeit van beeld 4 tot 34 met
-   vonkjes die naar binnen draaien; op beeld 35 (`SHANI_AM.los`) een tingel en het amulet vliegt in een boog met een
-   gekleurd spoor naar Amir, een vang-flits in die kleur, "You receive the Serpent Ward" en "There. It is awake now..."
+   een paar stofjes erin, in een kamer die donker is zoals bij Kivuli (zie "Het donker" in `notities/amulet.md`); op beeld 35
+   (`SHANI_AM.los`) een tingel en het amulet vliegt in een boog met een licht spoor naar Amir, een zachte gloed die daar wegsterft, "You receive the Serpent Ward" en "There. It is awake now..."
    (`amulet_wakker`). Het ritueel eindigt in haar rusthouding.
 
 - **Het groen eruit:** `shaniAmKey` maakt per beeld een keer een kopie zonder het groen (vol groen doorzichtig, een groene

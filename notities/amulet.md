@@ -90,9 +90,13 @@ E bij haar met het amulet in het vak (`shaniE`, haar wolkje zegt "[E] Talk") ope
   vol. Betaald wordt pas in `wardWakker`, dus een ritueel dat afbreekt kost niets. Ieder betaalt zijn eigen amulet; een dat
   weer insliep opnieuw wakker maken kost opnieuw. In de tester-log als aankoop `wardWek`.
 
-**Het licht** (`SHANI_AM.licht`, `shaniLicht`, `shaniLichtStap`, `shaniLichtTeken`, Tom 26-12-2026): binnen dimt de kamer bij het ritueel,
-alleen rond het gloeiende amulet blijft het licht; het donker blijft tijdens de vlucht, en landt het bij Amir dan licht de kamer op in de
-kleur van het amulet. Getekend na Amir. Buiten gebeurt er niets, want overdag is dat raar. Daarom is ze in de Water Court en op de markt van
+**Het donker** (`SHANI_AM.licht`, `shaniLicht`, `shaniLichtStap`, `shaniDonkerNa`, `shaniLichtOp`, Tom 26-12 en 28-12-2026): binnen wordt haar
+kamer donker zoals wanneer Kivuli komt, met zijn kleur en zijn tijden (`KIV.sfeer`: 1,7 s aan, 1,9 s uit). Het begint als ze zegt dat het genoeg
+gedronken heeft (`praat2`) en gaat weer weg terwijl het amulet bij Amir uitdooft. Het donker wordt in `binnenNa` getekend, dus onder Shani,
+Amir, de naam en het wolkje; haar werkplek dimt per ding mee (`shaniWerkDonker`). Alleen het amulet geeft licht: een zachte poel zonder kleur in
+de kamer (`poel`, `sterk`) en zijn eigen kleur alleen op Shani en Amir zelf (`lijf`, `lijfR`), nooit op de muur. Bij Amir een zachte gloed die
+in `vlucht.vang` s wegsterft, geen ring en geen flits over de kamer. Niets knippert: tot 28-12 lichtte de kamer op in de kleur van het amulet,
+met draaiende vonkjes, en dat vond Tom net discolicht. Buiten gebeurt er niets, want overdag is dat raar. Daarom is ze in de Water Court en op de markt van
 The Raid thuis zolang iemand in het team een vol, slapend amulet heeft, gedragen of in de tas (`mpcWardVolTeam`; een gast meldt het als `v` in
 `wardL`). Hoort de host het pas later, dan gaat ze alsnog naar huis. In de winkel van The Dye Yard is ze al binnen; daar bepaalt nog
 steeds de knikker of ze er is. In The Dye Court is ze altijd thuis. Teamgenoten in dezelfde kamer zien het licht ook.
@@ -167,7 +171,8 @@ eroverheen trekt, opstijgende vonkjes en een wit-hete pupilspleet. De proef staa
   dieper. Stoneglow het felle groen van zijn ogen, Moonwind Viper lichtblauw, de schorpioen het diepere groen van zijn staart, de
   Nightfang zwart met een paarse rand (`donker`). Licht optellen (`lighter`) wordt op oranje savanne geel en klein wit, daarom komt
   eerst `diep` (`wardDiep`) gewoon gemengd en dan minder licht: op de grond (`dropLicht`, `DROPLICHT.meng` en `.licht`; een tas of
-  speer op de grond heeft geen `diep` en is zoals hij was), om de hals (`amuletGloed`) en in de kamer van Shani (`shaniLichtTeken`).
+  speer op de grond heeft geen `diep` en is zoals hij was), om de hals (`amuletGloed`). De straal van de Moonwind heeft een eigen, lichter blauw (`straal`, `wardStraal`).
+  In het keuzevak hebben de Nightfang en de Moonwind een kalebas in de kleur van hun licht (`WARD.keusImg`, `items/shani/ward_*.png`); het tegengif in de winkel bleef gedempt.
 - **Zwart** kan ook niet door op te tellen: `wardDonker` geeft de kleur die er los onder komt (`wardTeken`, `wardRook` bij de grond
   en het ritueel). De paarse rand is een scherpe die de vorm volgt (`wardAuraBak` met `rand`) en ook als licht telt, zodat hij op
   donker opvalt. In het venster staat de Nightfang iets kleiner, anders valt zijn rand buiten het doekje.

@@ -54152,6 +54152,7 @@ function binnenNa(groundY, scale, cx){
   ctx.restore();
   kivDonkerNa(G, groundY, scale, cx);                  // Kivuli er: de kamer donker met de lichtpoel van zijn lantaarn (zie "Kivuli: de sfeer")
   dukaKovuDonkerNa(G, groundY, scale, cx);             // Duka en Kovu: de kamer donker met een warme poel rond Duka (zie "Duka en Kovu: de sfeer")
+  shaniDonkerNa(G, groundY, scale, cx);                // Bibi Shani wekt een amulet: de kamer donker zoals bij Kivuli (SHANI_AM.licht)
   dukaKovuLevenNa();                                   // en de groene gloed als het leven in Kovu terugkomt
   if (dukaKovuVlucht || dukaKovuVangst.length) dukaKovuVluchtTeken(groundY, scale, cx);
   wkkNaTeken();                                         // de winkel als kamer: bordjes, labels en het gekozen ding over het schemer heen (WKK)
@@ -56950,6 +56951,7 @@ function shaniTeken(groundY, scale, cx){
   shaniAmTeken(nx, voet, k, A, 1 - xf);              // het amulet in haar handen, de gloed en de vlucht (SHANI_AM)
   const lw = SHANI.w * k, lx = shani.flip ? nx + SHANI.ax * k - lw : nx - SHANI.ax * k;   // het licht op haar (PLICHT), zoals bij de wacht
   persLicht(fr, lx, voet - dg * k, lw, dh * k, shani.flip, shani.x, shani.h, SHANI.tall * A, groundY, scale, cx, shani.a);
+  if (shani.am) shaniLichtOp(fr, lx, voet - dg * k, lw, dh * k, shani.flip, groundY, scale, cx, shani.a);   // het amulet licht op haar handen en gezicht
   // haar naam, en wat ze zegt (of de hint)
   let nh = 0;
   if (typeof mpNaamBak === 'function'){
@@ -57017,12 +57019,22 @@ function shaniWerkPlek(){
   if (s && !binnenNu()) return { x: s.x, h: s.h, plank: s.plank, eigenPlank: true };
   return null;
 }
+// een ding van de werkplek in de kleur van de donkere kamer (KIV.sfeer.donker), een keer gebakken
+function shaniWerkDonker(im){
+  if (im.donkerCv) return im.donkerCv;
+  const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = im.naturalWidth; c.height = im.naturalHeight;
+  g.drawImage(im, 0, 0); g.globalCompositeOperation = 'multiply'; g.fillStyle = 'rgb(' + KIV.sfeer.donker + ')'; g.fillRect(0, 0, c.width, c.height);
+  g.globalCompositeOperation = 'destination-in'; g.drawImage(im, 0, 0);
+  return im.donkerCv = c;
+}
 function shaniWerkTeken(groundY, scale, cx){
   const P = shaniWerkPlek(), I = SHANI_WERK.imgs; if (!P || !I) return;
   const A = CHAR_H * scale, ax = cx + (P.x - world);
   if (ax < -2 * A || ax > W / viewZoom() + 2 * A) return;
   const t = performance.now() / 1000, vloer = groundY - P.h * scale;
   const maat = s => { const im = I[s.k]; if (!imgReady(im)) return null; const b = s.B * A; return { im, b, h: b * im.naturalHeight / im.naturalWidth }; };
+  const dk = kivSm(shaniLicht.d) * (1 - 0.3 * shaniLicht.l);   // het donker bij het ritueel (shaniDonkerNa) ligt eronder: de spullen dimmen zelf mee
+  const beeld = (m, x, y) => { ctx.drawImage(m.im, x, y, m.b, m.h); if (dk > 0.01){ ctx.save(); ctx.globalAlpha *= dk; ctx.drawImage(shaniWerkDonker(m.im), x, y, m.b, m.h); ctx.restore(); } };
   // in de sandbox: de raamplank eronder zelf (in de kamer hangt hij er al, winkelAchter)
   if (P.eigenPlank && P.plank && winkelImgs && winkelKlaar()){
     const o = winkelPlankOpbouw(P.plank), plankTop = groundY - P.plank.h * scale;
@@ -57041,7 +57053,7 @@ function shaniWerkTeken(groundY, scale, cx){
       ctx.strokeStyle = '#5a4128'; ctx.lineWidth = Math.max(1, A * 0.008);
       ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, touw + m.h * 0.06); ctx.stroke();
       if (s.flip) ctx.scale(-1, 1);
-      ctx.drawImage(m.im, -m.b / 2, touw, m.b, m.h);
+      beeld(m, -m.b / 2, touw);
       ctx.restore();
       continue;
     }
@@ -57053,8 +57065,8 @@ function shaniWerkTeken(groundY, scale, cx){
       ctx.fillStyle = g; ctx.fillRect(sx - G.r * A, gy - G.r * A, 2 * G.r * A, 2 * G.r * A);
     }
     if (s.schaduw) zonEllips(sx, voet, m.b * 0.46, 0.02 * A, 1, m.h, P.x + s.dx, P.h);   // ZON_ELLIPS
-    if (s.flip){ ctx.save(); ctx.translate(sx, 0); ctx.scale(-1, 1); ctx.drawImage(m.im, -m.b / 2, voet - m.h, m.b, m.h); ctx.restore(); }
-    else ctx.drawImage(m.im, sx - m.b / 2, voet - m.h, m.b, m.h);
+    if (s.flip){ ctx.save(); ctx.translate(sx, 0); ctx.scale(-1, 1); beeld(m, -m.b / 2, voet - m.h); ctx.restore(); }
+    else beeld(m, sx - m.b / 2, voet - m.h);
     if (s.pot){                                    // de damp: pufjes die opstijgen, uitdijen en vervagen, elk met een eigen fase
       const S = SHANI_WERK.stoom, my = voet - m.h * 0.97;
       ctx.save(); ctx.fillStyle = 'rgb(' + S.kleur + ')';
@@ -57110,7 +57122,8 @@ const SHANI_AM = {
   // het felle groen van de ogen van de Stoneglow (fosforOgen) en het diepere groen van de staart van de schorpioen.
   // diep: dezelfde kleur dieper, om gewoon te mengen (wardDiep): alleen licht optellen wordt op oranje savanne geel en klein op zijn borst wit.
   // donker: de Nightfang is zwart met een paarse rand; de gloed wordt opgeteld en kan zelf geen zwart geven, dus dat komt er los onder (wardDonker)
-  soort: { zwart: { item: 'slang', kleur: [176, 92, 255], diep: [132, 48, 226], donker: [17, 6, 27] }, knock: { item: 'slang', kleur: [105, 205, 250], diep: [28, 128, 245] },
+  // straal: een eigen diepe kleur voor de straal op de grond (dropLicht); van de Moonwind was die gewoon blauw in plaats van lichtblauw
+  soort: { zwart: { item: 'slang', kleur: [176, 92, 255], diep: [132, 48, 226], donker: [17, 6, 27] }, knock: { item: 'slang', kleur: [105, 205, 250], diep: [28, 128, 245], straal: [92, 190, 255] },
            fosfor: { item: 'slang', kleur: [158, 250, 32], diep: [74, 200, 18] }, schorpioen: { item: 'schorpioen', kleur: [40, 225, 45], diep: [8, 158, 62] } },
   maat: 1.5,          // de hanger zo breed als het groen keer dit (dekt de rand van het groen)
   skipNa: 0.5, vastMax: 60,   // Enter slaat over na zoveel s; na zoveel s laat het stilstaan los (shaniAmVast)
@@ -57118,10 +57131,11 @@ const SHANI_AM = {
   praat1: 2.6, praat2: 3.0,   // zo lang (s) praat ze voor en na het bestuderen
   los: 35,            // op dit beeld van het ritueel laat ze het los (beeld 36 is een sprong van Grok)
   gloed: [4, 34],     // van dit tot dit beeld groeit de gloed
-  // het licht in de kamer bij het ritueel (shaniLicht), alleen binnen: buiten is het overdag raar als het dimt (Tom, 26-12-2026).
-  // dim: zo donker wordt het, in en uit: in zoveel s; op: zo fel licht de kamer op in de kleur van het amulet als het bij Amir landt, in opT s weg
-  licht: { dim: 0.74, in: 1.4, uit: 1.1, op: 0.5, opT: 1.7 },
-  vlucht: { geef: 0.7, duur: 0.9, boog: 0.5, hand: 0.55, vang: 0.7 },   // in s en in Amir; hand: hoogte van Amirs hand
+  // het donker bij het ritueel (shaniLicht), alleen binnen: buiten is het overdag raar als het dimt (Tom, 26-12-2026). De kleur en de
+  // tijden komen van Kivuli (KIV.sfeer). poel: zo ver (Amir) haalt het amulet de kamer uit het donker, sterk: hoeveel; lijf en lijfR: zijn
+  // licht op Shani en Amir, sterkte en straal (Amir)
+  licht: { poel: 1.25, sterk: 0.6, lijf: 0.3, lijfR: 0.5 },
+  vlucht: { geef: 0.7, duur: 0.9, boog: 0.5, hand: 0.55, vang: 1.1 },   // in s en in Amir; hand: hoogte van Amirs hand
   brom: { f: [98, 147], vol: 0.07 }, ting: { f: [880, 1320, 1760], vol: 0.09 }
 };
 function shaniAmLaad(){
@@ -57227,46 +57241,65 @@ function shaniAmVlieg(naarShani){
   M.V = { naarShani, X: naarShani ? H[0] : b.X, h: naarShani ? H[1] : b.h, w: b.w, t: 0, duur: naarShani ? SHANI_AM.vlucht.geef : SHANI_AM.vlucht.duur };
   M.inHand = false;
 }
-// ---- het licht in de kamer bij het ritueel ----
-// Haar kamer dimt terwijl het amulet gloeit, alleen rond het amulet blijft het licht; landt het wakker bij Amir, dan licht de
-// kamer op in zijn kleur. Een eigen stand (niet in shani.am), zodat het ook na het overslaan zacht weggaat
-const shaniLicht = { d: 0, f: 0, g: 0, X: 0, h: 0, kl: [255, 255, 255], diep: [255, 255, 255], vang: null };
+// ---- het donker bij het ritueel ----
+// Zoals wanneer Kivuli komt (kivDonkerNa): dezelfde kleur en dezelfde tijden, onder de personages, zodat Shani, Amir, haar naam en haar
+// wolkje helder blijven. Het zakt weg zodra ze zegt dat het genoeg gedronken heeft. Alleen het amulet geeft licht: een zachte poel zonder
+// kleur in de kamer (shaniDonkerNa) en zijn eigen kleur op wie er vlakbij staat (shaniLichtOp). Geen kleur op de muren en geen knipperen:
+// een kamer die in de kleur van het amulet oplichtte leek op discolicht (Tom, 28-12-2026).
+// Een eigen stand (niet in shani.am), zodat het ook na het overslaan zacht weggaat. l: hoeveel licht het amulet geeft, X en h: waar het is
+const shaniLicht = { d: 0, l: 0, X: 0, h: 0, kl: [255, 255, 255], doek: null, lijf: null };
 function shaniLichtStap(dt){
-  const S = shaniLicht, L = SHANI_AM.licht, M = shani.plek ? shani.am : null, kamer = M && M.rit ? binnenBij(shani.x) : null;
-  let doel = 0;
-  if (kamer && kamer === binnenBij(world)){
-    S.kl = SHANI_AM.soort[M.soort].kleur; S.diep = SHANI_AM.soort[M.soort].diep;
-    const bezig = M.stap === 'ritueel' && shani.anim === 'amRitueel' && !M.los, P = bezig ? shaniAmPlek() : null;
-    if (bezig || M.V && !M.V.naarShani) doel = 1;
-    if (P){ const [a, b] = SHANI_AM.gloed; S.X = P.X; S.h = P.h; S.g = Math.max(0, Math.min(1, (shaniFrameNr() - a) / (b - a))); }
-    if (M.vang.length && S.vang !== M.vang[0]){ S.vang = M.vang[0]; S.f = 1; S.X = S.vang.X; S.h = S.vang.h; }
+  const S = shaniLicht, K = KIV.sfeer, M = shani.plek ? shani.am : null, rit = M && M.rit;
+  let doel = false, l = 0;
+  if (rit){
+    S.kl = SHANI_AM.soort[M.soort].kleur;
+    const bezig = M.stap === 'ritueel' && !M.los, P = bezig && shani.anim === 'amRitueel' ? shaniAmPlek() : null, F = M.vang[0];
+    if (P){ const [a, b] = SHANI_AM.gloed; S.X = P.X; S.h = P.h; l = kivSm((shaniFrameNr() - a) / (b - a)); }
+    if (M.V && !M.V.naarShani) l = 1;                // de vlucht zet X en h zelf (shaniAmTeken)
+    if (F){ [S.X, S.h] = shaniAmHand(); l = 1 - kivSm(F.t / SHANI_AM.vlucht.vang); }
+    const kamer = binnenBij(shani.x);
+    doel = !!kamer && kamer === binnenBij(world) && (M.stap === 'praat2' || bezig || !!M.V && !M.V.naarShani || !!F && l > 0.5);
   }
-  S.d = doel ? Math.min(1, S.d + dt / L.in) : Math.max(0, S.d - dt / L.uit);
-  S.f = Math.max(0, S.f - dt / L.opT);
-  if (!binnenBij(world)) S.d = S.f = 0;              // wie de deur uit stapt neemt het donker niet mee
+  S.l = l < S.l ? Math.max(l, S.l - dt / 0.4) : l;   // overgeslagen: het licht dooft, het springt niet uit
+  S.d = doel ? Math.min(1, S.d + dt / K.inT) : Math.max(0, S.d - dt / K.uitT);
+  if (!binnenBij(world)) S.d = 0;                    // wie de deur uit stapt neemt het donker niet mee
 }
-function shaniLichtTeken(groundY, scale, cx){
-  const S = shaniLicht, L = SHANI_AM.licht; if (S.d <= 0 && S.f <= 0) return;
-  const A = CHAR_H * scale, x = cx + (S.X - world), y = groundY - S.h * scale, e = S.d * S.d * (3 - 2 * S.d), [r, g, b] = S.kl, diep = a => wardRgba(S.diep, a);
-  // eerst de diepe kleur gewoon gemengd en dan het licht: op de bruine muur werd groen licht alleen geel
-  const vul = f => { ctx.fillStyle = f; ctx.fillRect(-2 * W, -2 * H, 5 * W, 5 * H); };
+// de donkere kamer (in binnenNa, na kivDonkerNa): een multiply op een klein doek, met een poel rond het amulet
+function shaniDonkerNa(G, groundY, scale, cx){
+  const S = shaniLicht, L = SHANI_AM.licht; if (S.d < 0.01) return;
+  const A = G.A, e = kivSm(S.d), l = S.l * kivFlikker(performance.now() / 1000);
   ctx.save();
-  if (e > 0){
-    const G = ctx.createRadialGradient(x, y, 0, x, y, A * (1.3 + 0.7 * S.g));   // het gat in het donker groeit met de gloed
-    G.addColorStop(0, 'rgba(12,7,10,' + 0.1 * e + ')'); G.addColorStop(0.35, 'rgba(12,7,10,' + 0.35 * L.dim * e + ')'); G.addColorStop(1, 'rgba(12,7,10,' + L.dim * e + ')');
-    vul(G);
-    const M = ctx.createRadialGradient(x, y, 0, x, y, A * 2.2); M.addColorStop(0, diep(0.26 * S.g * e)); M.addColorStop(1, diep(0)); vul(M);
-    const K = ctx.createRadialGradient(x, y, 0, x, y, A * 2.2);
-    K.addColorStop(0, `rgba(${r},${g},${b},${0.1 * S.g * e})`); K.addColorStop(1, `rgba(${r},${g},${b},0)`);
-    ctx.globalCompositeOperation = 'lighter'; vul(K);
+  ctx.beginPath(); ctx.rect(G.xl, G.top - 4 * H, G.xr - G.xl, G.ver - G.top + 4 * H); ctx.clip();
+  const T = ctx.getTransform(), cw = ctx.canvas.width, ch = ctx.canvas.height, k = 0.25, w = Math.max(1, Math.ceil(cw * k)), h = Math.max(1, Math.ceil(ch * k));
+  if (!S.doek) S.doek = document.createElement('canvas');
+  if (S.doek.width !== w || S.doek.height !== h){ S.doek.width = w; S.doek.height = h; }
+  const g = S.doek.getContext('2d');
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.fillStyle = 'rgb(' + KIV.sfeer.donker.map(v => Math.round(255 - (255 - v) * e)) + ')'; g.fillRect(0, 0, w, h);
+  if (l > 0.01){
+    const p = T.transformPoint(new DOMPoint(cx + (S.X - world), groundY - S.h * scale)), px = p.x * k, py = p.y * k, R = L.poel * A * Math.hypot(T.a, T.b) * k * (0.4 + 0.6 * l), a = L.sterk * l * e;
+    const gr = g.createRadialGradient(px, py, 0, px, py, R);
+    gr.addColorStop(0, 'rgba(255,238,214,' + a + ')'); gr.addColorStop(0.35, 'rgba(255,226,194,' + 0.55 * a + ')'); gr.addColorStop(0.7, 'rgba(255,214,178,' + 0.16 * a + ')'); gr.addColorStop(1, 'rgba(255,210,170,0)');
+    g.globalCompositeOperation = 'lighter'; g.fillStyle = gr; g.fillRect(px - R, py - R, R * 2, R * 2);
   }
-  if (S.f > 0){
-    const f = S.f * S.f * L.op * 0.65, R = A * (4 + 3 * (1 - S.f)), M = ctx.createRadialGradient(x, y, 0, x, y, R), K = ctx.createRadialGradient(x, y, 0, x, y, R);
-    M.addColorStop(0, diep(1.1 * f)); M.addColorStop(1, diep(0.7 * f)); ctx.globalCompositeOperation = 'source-over'; vul(M);
-    K.addColorStop(0, `rgba(${r},${g},${b},${f})`); K.addColorStop(1, `rgba(${r},${g},${b},${0.45 * f})`);
-    ctx.globalCompositeOperation = 'lighter'; vul(K);
-  }
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'multiply'; ctx.imageSmoothingEnabled = true; ctx.drawImage(S.doek, 0, 0, cw, ch);
   ctx.restore();
+}
+// het licht van het amulet op een personage: alleen op zijn eigen beeld (source-in op een eigen doekje), dus nooit op de muur erachter
+function shaniLichtOp(img, x, y, w, h, flip, groundY, scale, cx, alfa){
+  const S = shaniLicht, L = SHANI_AM.licht, A = CHAR_H * scale, a = L.lijf * S.l * alfa, R = L.lijfR * A; if (a <= 0.01 || w <= 0 || h <= 0) return;
+  const lx = cx + (S.X - world), ly = groundY - S.h * scale;
+  if (lx + R < x || lx - R > x + w || ly + R < y || ly - R > y + h) return;   // te ver weg
+  const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height; if (!iw || !ih) return;
+  if (!S.lijf) S.lijf = document.createElement('canvas');
+  const c = S.lijf; if (c.width !== iw || c.height !== ih){ c.width = iw; c.height = ih; }
+  const g = c.getContext('2d'), q = iw / w;
+  g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, iw, ih); g.drawImage(img, 0, 0);
+  const px = (flip ? x + w - lx : lx - x) * q, py = (ly - y) * ih / h, gr = g.createRadialGradient(px, py, 0, px, py, R * q), kl = S.kl.join(',');
+  gr.addColorStop(0, 'rgba(' + kl + ',1)'); gr.addColorStop(0.4, 'rgba(' + kl + ',0.45)'); gr.addColorStop(1, 'rgba(' + kl + ',0)');
+  g.globalCompositeOperation = 'source-in'; g.fillStyle = gr; g.fillRect(0, 0, iw, ih);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha *= a;
+  ctx.translate(x, y); if (flip){ ctx.translate(w, 0); ctx.scale(-1, 1); }
+  ctx.drawImage(c, 0, 0, w, h); ctx.restore();
 }
 function shaniAmStap(dt){
   const M = shani.am, Z = SHANI_AM.vlucht;
@@ -57367,14 +57400,12 @@ function shaniAmTeken(nx, voet, k, A, alfa){
     let g = 0;
     if (shani.anim === 'amRitueel'){ const [a, b] = SHANI_AM.gloed; g = Math.max(0, Math.min(1, (shaniFrameNr() - a) / (b - a))); g = g * g * (3 - 2 * g); }
     if (g > 0){
-      const puls = 1 + 0.1 * Math.sin(nu * 7);
-      gloed(P.X, P.h, A * (0.08 + 0.16 * g) * puls, 0.6 * g * alfa);   // klein: haar gezicht blijft te zien
-      // vonkjes die om het amulet draaien en naar binnen trekken
+      gloed(P.X, P.h, A * (0.08 + 0.14 * g) * kivFlikker(nu), 0.6 * g * alfa);   // klein: haar gezicht blijft te zien
+      // een paar stofjes die in zijn licht langzaam opstijgen, zoals bij de lantaarn van Kivuli
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
-      for (let i = 0; i < 8; i++){
-        const u = (nu * 0.6 + i / 8) % 1, hoek = i * 2.4 + nu * 2.2, rr = A * 0.22 * (1 - u) * (0.6 + 0.4 * g);
-        const [x, y] = scherm(P.X, P.h); ctx.fillStyle = rgba(g * alfa * Math.sin(Math.PI * u) * 0.9);
-        ctx.beginPath(); ctx.arc(x + Math.cos(hoek) * rr, y + Math.sin(hoek) * rr * 0.8, A * 0.012, 0, 7); ctx.fill();
+      for (let i = 0; i < 6; i++){
+        const u = (nu * 0.16 + i / 6) % 1, [x, y] = scherm(P.X, P.h); ctx.fillStyle = rgba(0.5 * g * alfa * Math.sin(Math.PI * u));
+        ctx.beginPath(); ctx.arc(x + A * (0.17 * Math.sin(i * 2.4) + 0.02 * Math.sin(nu * 0.8 + i)), y + A * (0.16 - 0.34 * u), A * 0.008, 0, 7); ctx.fill();
       }
       ctx.restore();
     }
@@ -57388,16 +57419,14 @@ function shaniAmTeken(nx, voet, k, A, alfa){
     const doel = V.naarShani ? (shaniAmPlek() || { X: shani.x, h: shani.h + 0.75 * CHAR_H }) : (() => { const H = shaniAmHand(); return { X: H[0], h: H[1] }; })();
     const plek = u2 => { const e = u2 < 0.5 ? 2 * u2 * u2 : 1 - Math.pow(-2 * u2 + 2, 2) / 2;
       return [V.X + (doel.X - V.X) * e, V.h + (doel.h - V.h) * e + Math.sin(Math.PI * u2) * Z.boog * CHAR_H * (V.naarShani ? 0.5 : 1)]; };
-    if (!V.naarShani && M.rit) for (let i = 1; i <= 5; i++){ const u2 = u - i * 0.05; if (u2 <= 0) break; const [X, h] = plek(u2); gloed(X, h, A * (0.17 - i * 0.022), 0.75 - i * 0.12); }
+    if (!V.naarShani && M.rit) for (let i = 1; i <= 5; i++){ const u2 = u - i * 0.05; if (u2 <= 0) break; const [X, h] = plek(u2); gloed(X, h, A * (0.13 - i * 0.018), 0.3 - i * 0.05); }
     const [X, h] = plek(u), draai = Math.sin(Math.PI * u) * 0.5 * (V.naarShani ? -1 : 1);
-    if (!V.naarShani && M.rit) gloed(X, h, A * 0.2, 0.8);
+    if (!V.naarShani && M.rit){ shaniLicht.X = X; shaniLicht.h = h; gloed(X, h, A * 0.2, 0.65); }
     item(X, h, V.w * (1 + 0.25 * Math.sin(Math.PI * u)), shani.flip, 1, draai);
   }
   for (const F of M.vang){
-    const k2 = F.t / SHANI_AM.vlucht.vang, uit = 1 - k2, H = shaniAmHand(), [x, y] = scherm(H[0], H[1]);
-    gloed(H[0], H[1], A * (0.12 + 0.5 * k2), uit);
-    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.8 * uit; ctx.strokeStyle = rgba(1); ctx.lineWidth = A * 0.03 * uit;
-    ctx.beginPath(); ctx.arc(x, y, A * (0.1 + 0.75 * k2), 0, 7); ctx.stroke(); ctx.restore();
+    const k2 = F.t / SHANI_AM.vlucht.vang, H = shaniAmHand();   // een zachte gloed die even aanzwelt en wegsterft
+    gloed(H[0], H[1], A * (0.2 + 0.16 * kivSm(k2 * 2)), (0.65 + 0.2 * Math.sin(Math.PI * Math.min(1, k2 * 3))) * (1 - kivSm(k2)));
   }
 }
 // de lage brom onder de spreuk: twee tonen die aanzwellen tot ze het loslaat
@@ -61786,7 +61815,7 @@ function drawLosTassen(groundY, scale, cx){
     ctx.globalAlpha = 0.26 - 0.05 * dein; ctx.fillStyle = '#1d140f';   // de schaduw blijft op de grond
     ctx.beginPath(); ctx.ellipse(bx, voet, w * (0.4 - 0.04 * dein), h * 0.06, 0, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
-    dropLicht(bx, voet, onder - h * 0.5, A, kl, nu + t.id % 7, st && wardDiep(st), st && wardDonker(st));
+    dropLicht(bx, voet, onder - h * 0.5, A, kl, nu + t.id % 7, st && wardStraal(st), st && wardDonker(st));
     if (st) wardTeken(ctx, im, bx, onder, h, st, nu, t);   // een amulet met de gloed van zijn stand (WARD_VORM)
     else ctx.drawImage(im, bx - w / 2, onder - h, w, h);
     if (t === bij){ if (t.eT0 == null) t.eT0 = nu; praatEWolk(bx, voet - h - A * (DROPLICHT.zweef + DROPLICHT.dein) - 6, nu - t.eT0, 'Pick up'); }   // de E-knop (PRAAT, zoals "[E] Trade")
@@ -61950,6 +61979,7 @@ const WARD = {
   fosforPer: 3,                         // zoveel Stoneglows (een groep) tellen als een (Tom, 21-12-2026)
   slangen: ['zwart', 'knock', 'fosfor'],  // de keuze bij Shani (bound to)
   naam: { zwart: 'Nightfang', knock: 'Moonwind Viper', fosfor: 'Stoneglow', schorpioen: 'Scorpion' },
+  keusImg: { zwart: 'items/shani/ward_zwart.png', knock: 'items/shani/ward_knock.png' },   // het keuzevak: de kalebas in de kleur van zijn licht (tools/shani_items.py --ward); anders die van het tegengif
   meer: { zwart: 'Nightfangs', knock: 'Moonwind Vipers', fosfor: 'Stoneglows', schorpioen: 'scorpions' },
   item: { slang: 'Serpent Ward', schorpioen: 'Scorpion Ward' },
   slaap: [205, 190, 150],               // de gloed van een amulet dat nog nergens aan gebonden is
@@ -61989,6 +62019,7 @@ function wardNaam(st){ return (st.w ? '' : 'Dormant ') + WARD.item[st.s]; }
 function wardImg(st){ return SHANI_AM.item[st.s].img; }
 function wardDonker(st){ return st.b ? SHANI_AM.soort[st.b].donker : null; }   // het zwart onder de gloed (de Nightfang), anders undefined
 function wardDiep(st){ return st.b ? SHANI_AM.soort[st.b].diep : null; }       // de diepere kleur om te mengen, voor er licht op komt
+function wardStraal(st){ return st.b ? SHANI_AM.soort[st.b].straal || SHANI_AM.soort[st.b].diep : null; }   // dezelfde, voor de straal op de grond
 function wardKleur(st){ return st.b ? SHANI_AM.soort[st.b].kleur : WARD.slaap; }
 function wardDoel(st){ return WARD.doel[st.s]; }
 function wardVol(st){ return !!st.b && st.n >= wardDoel(st); }
@@ -62754,7 +62785,7 @@ function wardKeusOpen(){
     WARD.slangen.forEach((s, i) => {
       const b = document.createElement('button'), t = SHANI_WAAR.tg[Object.keys(SHANI_WAAR.tg).find(k => SHANI_WAAR.tg[k].soort === s)];
       b.className = 'kistvak'; b.style.setProperty('--k', 'rgb(' + SHANI_AM.soort[s].kleur.join(',') + ')');
-      b.innerHTML = (t ? '<img src="' + t.img + '" alt="">' : '') + '<b>' + WARD.naam[s] + '</b><small>' + (i + 1) + '</small>';
+      b.innerHTML = (t ? '<img src="' + (WARD.keusImg[s] || t.img) + '" alt="">' : '') + '<b>' + WARD.naam[s] + '</b><small>' + (i + 1) + '</small>';
       b.onclick = () => { wardKies(s); cv.focus(); };
       vak.appendChild(b);
     });
@@ -95392,6 +95423,8 @@ function loop(now){
       if (mesHand) mesTeken(mesHand, scale);            // het mes, over zijn hand heen (gespiegeld mee)
       ctx.restore();
       bnTekenAmir(groundY, scale, cx);                  // Feathers of the Bennu: Amir in de animatie, zijn ogen, de veren en de wind (BN)
+      if (shaniLicht.l > 0.01 && !amirWeg && !blink && !bnActief())   // het amulet dat Shani wekt licht even op hem (SHANI_AM.licht)
+        shaniLichtOp(amirVormBeeld(img), x, y, w, h, useThrow ? thrFlip() : (autoFlip && facing === 1), groundY, scale, cx, trapAlfa);
       if (!amirWeg && !blink && amirSteen <= 0 && trapAlfa > 0.01 && !bnActief() && !drukAmirSober())   // het licht op hem (druk: niet, DRUKTE): zon, fakkel en het raam binnen (zie "licht op personages")
         persLicht(amirVormBeeld(img), x, y, w, h, useThrow ? thrFlip() : (autoFlip && facing === 1), playerX(), ph, CHAR_H * scale, groundY, scale, cx, trapAlfa);   // binnen: het licht van een raam valt op hem
       rolGlansTeken(pcx, groundY + lift, scale);
@@ -95406,7 +95439,6 @@ function loop(now){
       critFxTeken(groundY, scale, cx);                  // True Flight: de ster van een crit
       vsHoofdTeken(pcx, groundY + lift, scale);         // de vuurspuwer: de kalebas aan zijn mond (VS)
       islotTekenVoor(groundY, scale, cx);               // Sack o' Bones: de witte wolk, voor Amir (ISLOT)
-      shaniLichtTeken(groundY, scale, cx);              // haar kamer dimt en licht op bij het wekken van een amulet (SHANI_AM.licht)
       shaniTekenVoor(groundY, scale, cx);               // een tegengif van Shani: het randje als een aanval afketst (SHANI_WAAR)
       gifFxTeken(groundY, scale, cx);                   // het gif: druppels bloed en gif van een treffer of een tik
       gifHandTeken(pcx, y, groundY, scale, lift);       // en de groene punt van de speer in zijn hand, bij de steek en het spannen
