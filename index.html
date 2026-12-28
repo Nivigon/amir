@@ -2101,6 +2101,8 @@
   #misvr .x{font-size:34px;line-height:42px}
   #misdoek #misvr .k{top:396px;width:300px;height:86px;line-height:80px;font-size:38px}
   #misdoek #misvr .nee{left:672px}
+  #misdoek #mislog.veel .x{top:140px;font-size:33px;line-height:38px}
+  #mislog.veel p{margin:0 0 10px}
   #mislog.leeg .po{display:none}
   #mislog.leeg .t,#mislog.leeg .x{left:110px;width:836px}
   #misbanner{position:absolute;left:50%;top:24%;transform:translateX(-50%);text-align:center;white-space:nowrap;opacity:0;transition:opacity .35s;color:#ffe7b0;text-shadow:0 3px 0 #1c1008,0 0 14px rgba(0,0,0,.9)}
@@ -3591,6 +3593,9 @@
         <button data-joy="mislukt" title="Mission failed: je ging zelf dood">Mission: failed</button>
         <button data-joy="ander" title="Mission failed: een ander gaf de laatste klap (zo wordt het in Co-op)">Mission: stolen kill</button>
         <button data-joy="vraag" title="de vraag voor je de envelop opent: I accept of Maybe later">Mission: open?</button>
+        <button data-joy="hulp" title="de zijmelding van een teamgenoot: help Bhubesi met de missie">Mission: help notice</button>
+        <button data-joy="hulpklaar" title="het questlog van een teamgenoot als het gelukt is: 15 goud bij Jeradi">Mission: help done</button>
+        <button data-joy="hulpeigen" title="het questlog met je eigen missie en die van een teamgenoot">Mission: two at once</button>
         <button data-joy="weg">Weg</button>
       </div>
       <div class="row">
@@ -55077,7 +55082,7 @@ const WKK = {
           { k: 'supplies', naam: 'Supplies', stand: 'plank' },
           { k: 'charms', naam: 'Charms', stand: 'plank' }, { k: 'team', naam: 'Team', stand: 'plank' } ],
   waar: { speer: 'spears', pathfinder: 'spears', piercer: 'spears', ardhireach: 'spears', hout: 'spears', klauw: 'spears', goud: 'spears', ardhi: 'spears',
-          kalebas: 'supplies', gif: 'supplies', helolie: 'supplies', slot: 'supplies', tas: 'supplies', bones: 'supplies', bonesXL: 'supplies', fangs: 'supplies', fangsXL: 'supplies', ants: 'supplies', antsXL: 'supplies', mirrors: 'supplies', klei: 'supplies',
+          kalebas: 'supplies', gif: 'supplies', helolie: 'supplies', missie: 'supplies', slot: 'supplies', tas: 'supplies', bones: 'supplies', bonesXL: 'supplies', fangs: 'supplies', fangsXL: 'supplies', ants: 'supplies', antsXL: 'supplies', mirrors: 'supplies', klei: 'supplies',
           leven: 'charms', amulet: 'charms', fc: 'charms', gk: 'charms', stoot: 'torch', zwarefakkel: 'torch', iluvatar: 'torch', vuurdrank: 'torch',
           zilverhart: 'team', phoenix: 'team', bennu: 'team', geef: 'team' },
   speerBeeld: { speer: null, pathfinder: 'design/speer/pathfinder/jav.png', piercer: 'design/speer/piercer/jav.png', ardhireach: 'design/speer/ardhi/jav.png' }
@@ -55139,6 +55144,7 @@ function wkkUpgrades(q){ return MPC_WINKEL.filter(w => wkkOuder(w) === q.k && mp
 function wkkBeeldSrc(q){
   if (q.stand) return wardImg(q.stand);                       // een amulet dat je verkoopt
   if (q.k === 'speer') return javImg.src;
+  if (q.k === 'missie') return MIS.dir + 'envelop.webp';       // de envelop van Jeradi (MIS)
   if (WKK.speerBeeld[q.k]) return WKK.speerBeeld[q.k];
   if (q.ward) return SHANI_AM.item[q.ward].img;                // een slapend amulet bij Kivuli (WARD)
   if (islotWinkelDing(q)) return ISLOT.info[q.k].img;          // de spullen van Kivuli (ISLOT)
@@ -59697,7 +59703,7 @@ const JER = {
 // Het gif is voor de speer, Brighter Burning Oil (helolie) voor de fakkel: ze delen een lapje, want je ziet er maar een.
 // haken: het midden van elk leren lapje in % van de plaat. waar: wat hij verkoopt en op welk lapje; later meer soorten gif.
 // De voorraad is per speler (zoveel gif als speerplekken, mpcWinkelNiet), dus er hoeft niets over de lijn
-const JER_WAAR = { kist: 'design/gerard1/paneel.webp', waar: { gif: 1, helolie: 1 },
+const JER_WAAR = { kist: 'design/gerard1/paneel.webp', waar: { gif: 1, helolie: 1, missie: 4 },
   haken: [[33.5, 47.0], [49.0, 47.0], [64.7, 47.0], [33.5, 66.0], [49.0, 66.0], [64.7, 66.0]] };
 const jerWaar = { op: {}, mijnUI: false, slots: null, sel: -1, kant: null, vk: null };
 // zijn stem (sounds/jeradi/, ElevenLabs: komt nog). Per moment de regels, en `tekst` is wat er in zijn wolkje staat. Alles wat
@@ -59762,6 +59768,7 @@ function jerBesluit(){
   if (marktNu()) return true;                        // op het marktplein is hij er altijd
   const C = pvp.coop, R = pvp.regels.coop, vaak = R.jerVaak || 0;
   C.jerBezoek = (C.jerBezoek || 0) + 1;
+  if (vaak !== 3 && misJerMoet()) return true;       // hij heeft nog een beloning liggen (MIS): zonder knikker
   if (vaak === 3 || C.jerBezoek < (R.jerVanaf || 1)) return false;
   if (!C.jerZak || !C.jerZak.length){ C.jerZak = JER.vaak[vaak].slice(); for (let i = C.jerZak.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [C.jerZak[i], C.jerZak[j]] = [C.jerZak[j], C.jerZak[i]]; } }
   return C.jerZak.pop();
@@ -60132,7 +60139,8 @@ function jerMijStap(dt){
 function jerVol(){ return binnenBij(world) !== binnenBij(jer.x) ? 0 : Math.max(0, Math.min(1, 1.2 - Math.abs(world - jer.x) / jerA() / JER_STEM.bij)) * jer.a; }
 function jerE(){
   if (!jerKanPraten()) return false;
-  if (misAan()) return misJerE();                   // de Mystery Mission: de envelop of de zak, niet zijn kistje (MIS)
+  if (misHaalKan()) return misHaal();               // de zak, of het goud van een helper (MIS)
+  if (misTest()) return misJerE();                   // de Mystery Mission: de envelop of de zak, niet zijn kistje (MIS)
   if (!jer.mijnWil && !jerWaar.mijnUI) jer.mijnWil = true;
   return true;
 }
@@ -60162,9 +60170,9 @@ function jerSpeel(n, wolk, vol){
 // ---- zijn kistje ----
 function jerVoorMij(k){ const q = MPC_WINKEL.find(w => w.k === k); return !!(q && mpcWinkelVoorMij(q)); }
 function jerKistOpen(){
-  const S = Array(6).fill(null); for (const k in JER_WAAR.waar) if (jerVoorMij(k)) S[JER_WAAR.waar[k]] = k;
+  const S = Array(6).fill(null); for (const k in JER_WAAR.waar) if (jerVoorMij(k) && (k !== 'missie' || misTeKoop())) S[JER_WAAR.waar[k]] = k;   // missie: de envelop, soms (MIS)
   if (marktNu()) for (const k in MARKT.jer.waar) if (!jerWaar.op[k]) S[MARKT.jer.waar[k]] = k;   // op het marktplein heeft hij voor elk wapen iets
-  // wie met de stokken speelt ziet lege lapjes
+  // wie met de stokken speelt ziet lege lapjes, behalve soms de envelop
   Object.assign(jerWaar, { mijnUI: true, slots: S, sel: -1, kant: null, vk: null });
   winkelUIOpen();
   if (!winkelUIAan){ jerWaar.mijnUI = false; return; }
@@ -60201,8 +60209,8 @@ function jerTeken(groundY, scale, cx){
     ctx.save(); ctx.globalAlpha *= jer.a; ctx.drawImage(b.c, nx - b.bw / 2 - 1 / DPR, y - b.h / 2 - 1 / DPR, b.c.width / DPR, b.c.height / DPR); ctx.restore(); nh = b.h * 1.4;
   }
   const kop = voet - A * JER.tall - 14 - nh, zegt = jer.zeg && jer.zegT > 0;
-  const praatE = !zegt && !jer.mijnWil && !jerWaar.mijnUI && !misVensterAan() && !(misAan() && praatKeusAan) && praatDoel() === 'jeradi', t = praatSinds('jeradi', praatE);
-  if (zegt) kivWolk(nx, kop, jer.zeg, jer.zegT); else if (praatE) praatEWolk(nx, kop + 4, t, misAan() ? misJerWoord() : 'Trade');
+  const praatE = !zegt && !jer.mijnWil && !jerWaar.mijnUI && !misVensterAan() && !(misTest() && praatKeusAan) && praatDoel() === 'jeradi', t = praatSinds('jeradi', praatE);
+  if (zegt) kivWolk(nx, kop, jer.zeg, jer.zegT); else if (praatE) praatEWolk(nx, kop + 4, t, misTest() ? misJerWoord() : misHaalKan() ? 'Reward' : 'Trade');
 }
 // ---- de sandbox (de knoppen onder Jeradi) ----
 function sbJeradi(wat){
@@ -63769,7 +63777,7 @@ function praatKeusToets(e){
 }
 
 // ---- de Mystery Mission (MIS): een envelop van Jeradi, een doelwit en een zak (notities/joyembe.md) ----
-// Nu alleen in het testlevel (level.missie) en met de sandboxknoppen: nog niet in Survival en Co-op (Tom, 28-12-2026).
+// In het testlevel (level.missie), met de sandboxknoppen, en sinds 28-12-2026 in Survival en Co-op (misCoop): zie "de missie in Survival en Co-op".
 // De weg (misS.fase): geen -> brief (gekocht, in de tas) -> lezen (het venster met Jeradi's stem) -> melding (de zijmelding)
 // -> actief (Joyembe komt) -> gelukt (terug naar Jeradi) -> zak (in de tas) -> klaar. Openen is aannemen: vanaf lezen staat hij
 // in het questlog. Ga je dood voor het gelukt is, dan is de missie mislukt en is de envelop weg.
@@ -63779,7 +63787,12 @@ const MIS = {
   prijs: 20, begin: 40,                              // wat de envelop kost, en het goud waarmee je het testlevel begint
   komNa: 2.5, meldMax: 25,                           // zoveel s na "I understand" komt hij; lees je de melding niet, dan toch na zoveel s
   klaarNa: 3.5,                                      // zoveel s na het openen van de zak is het testlevel uitgespeeld
-  zak: { goud: [25, 25, 30, 30, 40], item: [1, 3], kalebas: [1, 3] },   // voorlopig: Tom rekent dit door. Knikkers, en zoveel raak van zoveel
+  // de beloning (Tom, 28-12-2026): altijd goud en een groot ding van Kivuli, en een extra uit een zak van zes; tasGoud: wie het Hunter's Pack al heeft
+  zak: { goud: 60, extra: ['gourd', 'gourd', 'gourd', 'item', 'item', 'tas'], tasGoud: 40 },
+  // Survival en Co-op: vanaf de winkel voor ronde vanaf; per bezoek een knikker, een stokkenspeler heeft er meer die raak zijn (raak van knikkers);
+  // hulp: het goud voor een teamgenoot; hp: [levens in ronde vanaf, een erbij per zoveel rondes, hooguit]; laatst: zoveel s voor een ronde kan hij er nog bij;
+  // ver: zoveel Amir van elke speler komt hij binnen, als het kan
+  coop: { vanaf: 6, knikkers: 6, raak: 3, raakStok: 4, hulp: 15, hp: [5, 3, 8], laatst: 6, ver: 5 },
   geluid: 'sounds/jeradi/missie_joyembe.mp3', duur: 25.2, stemNa: 1,     // het venster staat stemNa s open voor hij begint
   // de tekst met per stuk [woorden, van, tot] in s van het geluid (design/missie/missie_joyembe.json); w en j: de kop en de naam
   regels: [['w', [['WANTED', 0.11, 0.75]]], ['j', [['Joyembe', 1.81, 2.43]]], ['', [['He wears what was never his.', 4.01, 5.94]]],
@@ -63790,6 +63803,12 @@ const MIS = {
   meldTekst: '<i>Personal mission</i>He will join the battle in the coming rounds. <b>You must strike the killing blow yourself.</b> Then return to Jeradi.',
   // openen is aannemen: eerst deze vraag (misVraag), met I accept en Maybe later
   vraag: ['Break the seal?', '<i>Personal mission</i>Open this letter and the mission is yours. A dangerous target will come for this place. <b>You must strike the killing blow yourself.</b> There is no way back.'],
+  // voor een teamgenoot: de zijmelding (titel, tekst) en een regel in het questlog; wie: de naam van de koper
+  hulp: { titel: 'Joyembe is coming', melding: (wie, n) => '<i>Help ' + wie + '</i>It is a personal mission. <b>Do not strike the killing blow.</b> Reward: ' + n + ' gold from Jeradi.',
+    gelukt: n => 'Jeradi has ' + n + ' gold for your help.',
+    ander: (dader, wie) => dader + ' struck the killing blow. It had to be ' + wie + '.' },
+  // het questlog met meer dan een missie: een korte regel per missie
+  kort: { brief: 'A sealed letter waits in your bag.', actief: '<b>You must strike the killing blow yourself.</b>', gelukt: 'Return to Jeradi for your mystery bag.', zak: 'Your mystery bag is in your bag. Open it.' },
   waarom: {                                          // bij Mission failed: waarom
     dood: 'You died before the job was done.',
     ander: wie => (wie || 'Someone else') + ' struck the killing blow. It had to be you.'
@@ -63804,8 +63823,11 @@ const MIS = {
 };
 var misS = misNieuw();
 let misEl = null, misWoorden = [], misSnd = null, misRafId = 0, misLogAan = false, misBannerT = 0;
-function misNieuw(){ return { fase: 'geen', v: null, m: null, vraag: false, waarom: '', komT: 0, gekomen: false, klaarT: 0, nieuw: false, sb: false }; }
-function misAan(){ return !!(running && !(typeof pvp !== 'undefined' && pvp) && (sandbox ? misS.sb : level && level.missie)); }
+function misNieuw(){ return { fase: 'geen', v: null, m: null, vraag: false, waarom: '', komT: 0, gekomen: false, klaarT: 0, nieuw: false, sb: false,
+  hulp: [], gehad: false, bod: null }; }             // hulp: de missies van teamgenoten {i, p, naam, st, waarom}; gehad: een envelop per potje; bod: [ronde, heeft Jeradi er een?]
+function misTest(){ return !!(running && !(typeof pvp !== 'undefined' && pvp) && (sandbox ? misS.sb : level && level.missie)); }   // Joyembe: Test 1 en de sandbox
+function misCoop(){ return !!(running && typeof pvp !== 'undefined' && pvp && pvp.coop && !pvp.coop.ep && !pvp.dw); }             // Survival, samen of alleen
+function misAan(){ return misTest() || misCoop(); }
 function misVensterAan(){ return !!(misS.v && misS.v.uit == null); }
 function misMeldingAan(){ return !!(misS.m && misS.m.t > 0 && misS.m.weg == null); }
 function misLaadLevel(lv){ if (lv && lv.missie){ joyLaad(); jerLaad(); misMaak(); } }
@@ -63841,7 +63863,7 @@ function misKoop(){
   buitZet('missie'); nieuwGevonden('missie'); invHud(); jerSpeel('koop_draagt', true);
 }
 function misZakGeef(){
-  misS.fase = 'zak'; misS.nieuw = true;
+  misS.fase = 'zak'; misS.nieuw = true; misS.gehad = true;
   buitZet('mzak'); nieuwGevonden('mzak'); invHud(); jerSpeel('koop_goed', true);
 }
 // Open in de tas: de envelop of de zak
@@ -63857,12 +63879,26 @@ function misVraag(ja){
   buitZet('missie', false); invHud(); misVenster();
 }
 function misZakOpen(){
-  const n = buitTrek('misGoud', MIS.zak.goud), uit = [n + ' gold'];
-  if (goudTelt()){ goud += n; goudOnderweg += n; goudVlieg({ x: world, base: ph }, n); goudHud(); }
-  if (buitKans('misKalebas', MIS.zak.kalebas) && !invVol()){ hppotionCarry++; hppotionHud(); hppotionHudAnim('pulse'); uit.push('Gourd'); }
-  if (buitKans('misItem', MIS.zak.item) && !invVol()){ const k = buitTrek('misWelk', ISLOT.dingen.filter(d => !ISLOT.basis[d] && !shaniDing(d))); buitGeef({ s: 'item', k }); uit.push(ISLOT.info[k].naam); }
-  invHud(); flashHint('Mystery Bag: ' + uit.join(', '), 4500);
+  const uit = [], groot = buitTrek('misGroot', ISLOT.dingen.filter(k => ISLOT.basis[k])), extra = buitTrek('misExtra', MIS.zak.extra);
+  let n = MIS.zak.goud;
+  misZakDing(groot); uit.push(ISLOT.info[groot].naam);
+  if (extra === 'gourd'){ misZakDing('kalVol'); uit.push(ISLOT.info.kalVol.naam); }
+  else if (extra === 'item'){ const k = buitTrek('misKlein', ISLOT.dingen.filter(d => !ISLOT.basis[d] && !shaniDing(d))); misZakDing(k); uit.push(ISLOT.info[k].naam); }
+  else if (tasKanVinden(4)){ buitZet(TASSEN[4].ding); nieuwGevonden(TASSEN[4].ding); uit.push(TASSEN[4].naam); }
+  else n += MIS.zak.tasGoud;
+  misGoud(n); uit.unshift(n + ' gold');
+  islotLaad(); balkHud(); invHud(); flashHint('Mystery Bag: ' + uit.join(', '), 6000);
   misS.fase = 'klaar'; misS.klaarT = 0; misS.nieuw = false; misLogDicht();
+}
+// een ding in de tas, of voor je voeten als hij vol is
+function misZakDing(k){
+  if (invVol()) losTasNeer({ ding: 'isl_' + k, n: islotLading(k) });
+  else islotTas[k] = (islotTas[k] || 0) + islotLading(k);
+}
+// precies zoveel goud, ook alleen in Survival (daar krijgt goud anders 20% erbij, mpcGoudErbij)
+function misGoud(n){
+  if (misCoop()){ pvp.coop.goud += n; mpcMunt(n); mpCoopHud(); if (winkelUIAan) mpcWinkelToon(); }
+  else if (goudTelt()){ goud += n; goudOnderweg += n; goudVlieg({ x: world, base: ph }, n); goudHud(); }
 }
 // ---- winnen en verliezen ----
 function misGelukt(){
@@ -63874,11 +63910,12 @@ function misMislukt(waarom){                         // waarom: de regel eronder
   misS.vraag = false;
   if (!['lezen', 'melding', 'actief'].includes(misS.fase)) return;
   misVensterSluit(true); if (misS.m) misS.m.weg = 1e9;
-  misS.fase = 'mislukt'; misS.waarom = waarom; misS.nieuw = false; misLogDicht(); misBanner('Mission failed', waarom);
+  misS.fase = 'mislukt'; misS.waarom = waarom; misS.nieuw = false; misS.gehad = true; misLogDicht(); misBanner('Mission failed', waarom);
 }
 // elk beeld van het spel (loop): hij komt, de dood, het einde van het testlevel
 function misStap(dt){
-  if (!misAan()) return;
+  if (misCoop()){ if (misS.m && misS.m.t > MIS.meldMax) misMeldingWeg(); return; }   // de host laat hem komen (misRonde); dood zijn is geen mislukking zolang je teamgenoten staan
+  if (!misTest()) return;
   if (dead){ misMislukt(MIS.waarom.dood); return; }
   if (won) return;
   if (misS.fase === 'actief' && !misS.gekomen && !sandbox && (misS.komT += dt) >= MIS.komNa){ misS.gekomen = true; joyKom(); }
@@ -63909,7 +63946,6 @@ function misMaak(){
     tx.appendChild(p);
   }
   const ml = misEl.querySelector('#misml');
-  ml.querySelector('.t').textContent = MIS.meldTitel; ml.querySelector('.x').innerHTML = MIS.meldTekst;
   const vr = misEl.querySelector('#misvr');
   vr.querySelector('.t').textContent = MIS.vraag[0]; vr.querySelector('.x').innerHTML = MIS.vraag[1];
   vr.querySelector('.ja').onclick = () => { misVraag(true); cv.focus(); }; vr.querySelector('.nee').onclick = () => { misVraag(false); cv.focus(); };
@@ -63927,14 +63963,20 @@ function misDoekMaat(){                              // het doek is 1080 hoog en
 const misUit = x => x < 0 ? 0 : x > 1 ? 1 : 1 - Math.pow(1 - x, 3);
 function misVenster(){
   misS.fase = 'lezen'; misS.v = { t: 0, uit: null, stem: false }; misS.nieuw = false; misDraai();
+  if (misCoop()) misNeem();
 }
 function misStil(){ if (misSnd) misSnd.pause(); }
 // Close, E of Escape: de stem stopt, het venster schuift weg en de zijmelding komt
+function misMeld(titel, tekst, t){                    // de zijmelding, voor jezelf of voor een teamgenoot
+  misMaak(); const ml = misEl.querySelector('#misml');
+  ml.querySelector('.t').textContent = titel; ml.querySelector('.x').innerHTML = tekst;
+  misS.m = { t: t || 0, weg: null }; misDraai();
+}
 function misVensterSluit(stil){
   if (!misVensterAan()) return;
   misStil(); misS.v.uit = 0;
   if (stil) return;
-  misS.fase = 'melding'; misS.m = { t: -0.6, weg: null };
+  misS.fase = 'melding'; misMeld(MIS.meldTitel, MIS.meldTekst, -0.6);
 }
 function misMeldingWeg(){
   if (misS.m && misS.m.weg == null) misS.m.weg = 0;
@@ -63989,8 +64031,8 @@ function misRaf(nu){
   if (misS.vraag) vr.style.transform = 'translate(' + (misBreed / 2 - 422) + 'px,190px) scale(.8)';
   const lg = q('#mislog'); lg.style.visibility = misLogAan ? 'visible' : 'hidden';
   if (misLogAan){
-    const T = misS.fase === 'mislukt' ? ['Mission failed', misS.waarom] : MIS.log[misLogFase()] || MIS.log.geen, wie = ['actief', 'gelukt'].includes(misLogFase());
-    lg.classList.toggle('leeg', !wie);
+    const T = misLogInhoud();
+    lg.classList.toggle('leeg', !T[2]); lg.classList.toggle('veel', !!T[3]);
     if (lg.querySelector('.t').textContent !== T[0]) lg.querySelector('.t').textContent = T[0];
     if (misLogTekst !== T[1]) lg.querySelector('.x').innerHTML = misLogTekst = T[1];
     lg.style.transform = 'translate(' + (misBreed - 590) + 'px,150px) scale(.52)';   // op de plek van de zijmelding, zodat hij niet over het gevecht ligt
@@ -64011,6 +64053,18 @@ function misKnopPlek(){                              // het midden van het boekj
   const r = kn.getBoundingClientRect(); return { x: (r.left + r.width / 2 - l.left) / misSchaal, y: (r.top + r.height / 2 - l.top) / misSchaal };
 }
 function misLogFase(){ const f = misAan() ? misS.fase : 'geen'; return f === 'lezen' || f === 'melding' ? 'actief' : MIS.log[f] ? f : 'geen'; }
+// een spelersnaam (die kiest een ander) is tekst, geen opmaak
+function misVeilig(t){ return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+// wat er in het questlog staat: [titel, tekst, met zijn portret, meer dan een missie]
+function misLogInhoud(){
+  const f = misLogFase(), L = misAan() ? misS.hulp.filter(H => H.st !== 'klaar' && (H.st !== 'actief' || !pvp || pvp.spelers.includes(H.p))) : [], mis = misAan() && misS.fase === 'mislukt', eigen = mis || f !== 'geen';
+  if (!L.length) return mis ? ['Mission failed', misVeilig(misS.waarom), false] : [...(MIS.log[f] || MIS.log.geen), ['actief', 'gelukt'].includes(f)];
+  const n = MIS.coop.hulp, tekst = H => H.st === 'gelukt' ? MIS.hulp.gelukt(n) : H.st === 'mislukt' ? misVeilig(H.waarom) : MIS.hulp.melding(misVeilig(H.naam), n);
+  if (!eigen && L.length === 1) return [L[0].st === 'gelukt' ? 'Joyembe is dead' : L[0].st === 'mislukt' ? 'Mission failed' : 'Joyembe', tekst(L[0]), L[0].st !== 'mislukt'];
+  const rij = eigen ? ['<p><i>Your mission</i>' + (mis ? 'Failed. ' + misVeilig(misS.waarom) : MIS.kort[f]) + '</p>'] : [];
+  for (const H of L) rij.push('<p><i>Help ' + misVeilig(H.naam) + '</i>' + (H.st === 'actief' ? '<b>Do not strike the killing blow.</b> ' + n + ' gold from Jeradi.' : (H.st === 'mislukt' ? 'Failed. ' : '') + tekst(H)) + '</p>');
+  return ['Questlog', rij.join(''), false, true];
+}
 function misLogDicht(){ misLogAan = false; }
 function misLogWissel(){
   if (misAan() && misS.vraag) return;               // eerst antwoord geven: I accept of Maybe later
@@ -64018,6 +64072,101 @@ function misLogWissel(){
   misLogAan = !misLogAan; if (misLogAan){ misS.nieuw = false; if (misS.m) misMeldingWeg(); misDraai(); } }
 MENUBALK.unshift({ k: 'quest', toets: 'L', img: () => MIS.dir + 'questlog.webp', svg: '', open: () => misLogAan, nieuw: () => misAan() && misS.nieuw,
   naam: () => 'Questlog', zin: () => 'Your current mission', titel: () => 'Questlog (L)', klik: misLogWissel });
+// ---- de missie in Survival en Co-op (besluit van Tom, 28-12-2026, notities/joyembe.md) ----
+// De envelop ligt in het kistje van Jeradi (MPC_WINKEL 'missie'), per speler uit zijn eigen zak. Wie hem opent meldt het de host
+// ('misNeem'). Die houdt in C.mis bij wie er een missie heeft: {i, p, n, st, open}, kiest de ronde n waarin Joyembe komt (misPlan) en zegt
+// het iedereen ('misN'): de anderen krijgen hem als hulp in hun questlog. Sterft hij, dan kijkt de host van wie de laatste klap was
+// ('misUit'). Bij Jeradi haalt ieder zijn eigen beloning (misHaal, 'misHaal'); zolang er nog iets ligt komt Jeradi elk bezoek (misJerMoet).
+function misKan(){ return misCoop() && !mpcKaart().arena && !mpcKaart().karavaan; }
+// heeft Jeradi dit bezoek een envelop voor mij? Een knikker per bezoek, en een envelop per potje
+function misTeKoop(){
+  const C = pvp.coop, K = MIS.coop; if (!misKan() || C.ronde + 1 < K.vanaf || misS.gehad || misS.fase !== 'geen') return false;
+  if (!misS.bod || misS.bod[0] !== C.ronde){ const raak = stokAan() ? K.raakStok : K.raak; misS.bod = [C.ronde, mpcZak('misEnvelop', Array.from({ length: K.knikkers }, (_, i) => i < raak))]; }
+  return misS.bod[1];
+}
+function misGekocht(){ misS.fase = 'brief'; misS.nieuw = true; misS.gehad = true; buitZet('missie'); nieuwGevonden('missie'); invHud(); misMaak(); }
+function misNeem(){ if (pvp.host) misNeemVan(pvp.mij); else pvpZendAan(0, { t: 'misNeem' }); }
+// de host: speler p opende zijn envelop
+function misNeemVan(p){
+  const C = pvp.coop, L = C.mis || (C.mis = []); if (L.some(M => M.p === p)) return;
+  const M = { i: L.length, p, n: 0, st: 'wacht', open: [] }; M.n = misPlan(C, L); L.push(M);
+  pvpZend({ t: 'misN', i: M.i, w: p }); misNieuwVan(M.i, p);
+}
+// in welke ronde: een van de rondes voor de volgende winkel, een per ronde; zijn die op, dan die van het rondje daarna
+function misPlan(C, L){
+  const na = pvp.regels.coop.winkelNa || 3, eerst = Math.max(MIS.coop.vanaf, C.ronde + (C.fase === 'wacht' && C.klok < MIS.coop.laatst ? 2 : 1));
+  for (let n = eerst; ; ){
+    const eind = Math.ceil(n / na) * na, vrij = [];
+    for (; n <= eind; n++) if (!L.some(M => M.st === 'wacht' && M.n === n)) vrij.push(n);
+    if (vrij.length) return vrij[Math.floor(Math.random() * vrij.length)];
+  }
+}
+// de host, bij het begin van ronde n: komt hij? Is de koper even weg, dan wacht zijn missie een ronde
+function misRonde(n){
+  const M = (pvp.coop.mis || []).find(M => M.st === 'wacht' && M.n <= n && pvp.spelers.includes(M.p));
+  if (M) M.st = 'er';
+  return M || null;
+}
+function misHp(n){ const [b, per, max] = MIS.coop.hp; return Math.min(max, b + Math.max(0, Math.floor((n - MIS.coop.vanaf) / per))); }
+// bij iedereen: speler p heeft een missie. Joyembe en zijn wachten laden alvast
+function misNieuwVan(i, p, stil){
+  joyLaad(); if (p === pvp.mij || misS.hulp.some(H => H.i === i)) return;
+  const naam = mpSpelerNoem(p) || 'your teammate';
+  misS.hulp.push({ i, p, naam, st: 'actief', waarom: '' });
+  if (stil) return;
+  if (misS.v || misS.m || misS.vraag) misS.nieuw = true; else misMeld(MIS.hulp.titel, MIS.hulp.melding(misVeilig(naam), MIS.coop.hulp));
+}
+// de host: Joyembe is dood. De laatste klap is van wie hem het laatst raakte (ook aan gif, of een val na een klap); van niemand: gelukt
+function misJoyDood(s){
+  const M = (pvp.coop.mis || [])[s.mis]; if (!M || M.st !== 'er') return;
+  let d = s.mkDoor; if (d == null) d = s.mkP; if (d == null || pvp.solo) d = M.p;
+  M.st = d === M.p ? 'gelukt' : 'mislukt'; M.d = d; if (M.st === 'gelukt') M.open = pvp.spelers.slice();
+  const naam = mpSpelerNoem(d) || 'Someone else';
+  pvpZend({ t: 'misUit', i: M.i, w: M.p, d, naam }); misUitVan(M.i, M.p, d, naam);
+}
+// bij iedereen: hoe het afliep
+function misUitVan(i, p, d, naam){
+  if (p === pvp.mij){ if (d === p) misGelukt(); else misMislukt(MIS.waarom.ander(naam)); return; }
+  const H = misS.hulp.find(H => H.i === i); if (!H || H.st !== 'actief') return;
+  if (misS.m && misS.m.weg == null) misMeldingWeg();
+  misS.nieuw = true;
+  if (d === p){ H.st = 'gelukt'; misBanner('Joyembe is dead', MIS.hulp.gelukt(MIS.coop.hulp)); return; }
+  H.st = 'mislukt'; H.waarom = MIS.hulp.ander(d === pvp.mij ? 'You' : naam, H.naam); misBanner('Mission failed', H.waarom);
+}
+// ligt er bij Jeradi iets voor mij? E bij hem geeft eerst dat, daarna pas zijn kistje
+function misHaalKan(){ return misCoop() && (misS.fase === 'gelukt' || misS.hulp.some(H => H.st === 'gelukt')); }
+function misHaal(){
+  if (misS.fase === 'gelukt') misZakGeef(); else jerSpeel('koop_goed', true);
+  let n = 0; for (const H of misS.hulp) if (H.st === 'gelukt'){ H.st = 'klaar'; n += MIS.coop.hulp; }
+  if (n){ misGoud(n); flashHint('+' + n + ' gold: for your help', 3000); }
+  misS.nieuw = misS.fase === 'zak';
+  if (pvp.host) misHaalVan(pvp.mij); else pvpZendAan(0, { t: 'misHaal' });
+  return true;
+}
+function misHaalVan(p){ for (const M of pvp.coop.mis || []) M.open = M.open.filter(q => q !== p); }
+function misJerMoet(){ return (pvp.coop.mis || []).some(M => M.open.some(p => pvp.spelers.includes(p))); }
+// de winkel gaat open: wat mislukt is gaat uit het questlog
+function misWinkel(){ if (misS.fase === 'mislukt') misS.fase = 'geen'; misS.hulp = misS.hulp.filter(H => H.st !== 'mislukt'); }
+// terug na een refresh (MP_TERUG): mijn stand (st) en wat de host intussen weet (L: [i, p, st, d, naam])
+function misBewaar(){ return { f: misS.fase, w: misS.waarom, h: misS.hulp, g: misS.gehad ? 1 : 0, b: misS.bod }; }
+function misHerstel(st, L){
+  if (!misCoop()) return;
+  if (st && typeof st === 'object'){
+    misS.fase = st.f === 'lezen' || st.f === 'melding' ? 'actief' : MIS.log[st.f] || st.f === 'mislukt' ? st.f : 'geen';
+    misS.waarom = String(st.w || ''); misS.gehad = !!st.g; misS.bod = Array.isArray(st.b) ? st.b : null; misS.hulp = Array.isArray(st.h) ? st.h : [];
+  }
+  for (const [i, p, s, d, naam] of Array.isArray(L) ? L : []){
+    if (p === pvp.mij && s !== 'gelukt' && s !== 'mislukt'){ misS.fase = 'actief'; misS.gehad = true; }
+    if (s === 'wacht' || s === 'er') misNieuwVan(i, p, true); else misUitVan(i, p, d, String(naam || 'Someone else'));
+  }
+}
+function misOntvang(m){                              // de berichten van de missie
+  if (m.t === 'misNeem'){ if (pvp.host) misNeemVan(m.p); }
+  else if (m.t === 'misHaal'){ if (pvp.host) misHaalVan(m.p); }
+  else if (pvp.host || pvp.herin) return;
+  else if (m.t === 'misN') misNieuwVan(m.i, m.w);
+  else if (m.t === 'misUit') misUitVan(m.i, m.w, m.d, String(m.naam || 'Someone else'));
+}
 // ---- de toetsen ----
 function misE(){                                     // E gaat voor alles: "I understand", of het venster dicht
   if (misMeldingAan()){ misMeldingWeg(); return true; }
@@ -64059,7 +64208,8 @@ const JOY = {
     nek: { walk: [[231,242],[230.5,239.5],[232,238],[232,236.5],[230,238],[230,240.5],[228,243],[229,244],[229.5,241.5],[227.5,239.5],[227.5,237.5],[227.5,237],[231.5,239],[230,241],[231,243],[231,241.5]],
       idle: [[227,242]], idle_in: [[227,242]] },
     lijk: [262, 319], landNa: 0.5, landT: 1.5,       // op zijn lijk (pixels van de doodset), zoveel s nadat hij stil ligt
-    rust: { idle: 4, poetsen: 2, kra: 1 } }
+    rust: { idle: 4, poetsen: 2, kra: 1 } },
+  lijkWeg: 14                                        // Survival en Co-op: zijn lijk blijft langer liggen (mpcLijkStap), zodat de raaf erop kan komen
 };
 const banBankJoy = {};
 let banMaat = 1;                                     // de maat van de bandiet die nu aan de beurt is (banScale): 1, of s.maat
@@ -64071,12 +64221,12 @@ const joyA = () => CHAR_H * nowScale();              // een Amir in wereld-x
 const joyRnd = b => b[0] + Math.random() * (b[1] - b[0]);
 function joyLeeft(s){ return !!s && s.state !== 'dood' && s.state !== 'weg' && !s.ravijnVal && bandieten.includes(s); }
 // hij komt met zijn wachten van buiten beeld, van links als daar plek is; op: een vaste plek (de sandbox)
-function joyKom(op){
+function joyKom(op, hp = JOY.hp){                     // hp: in Survival en Co-op groeien zijn levens mee (misHp)
   joyLaad();
   const A = joyA(), half = W / 2 / viewZoom() + 1.6 * A;
   let x = op != null ? op : world - half; if (op == null && x < endWall() + 2 * A) x = world + half;
   const kant = x > playerX() ? 1 : -1, s = makeBandiet(x, kant, false, false, false, false, false, null, 'joyembe');
-  Object.assign(s, { joy: { fase: 'loop', doe: null, t: 0 }, maat: JOY.maat, naam: JOY.naam, hp: JOY.hp, maxHp: JOY.hp, hpBalk: true, sluipVrij: true, blijft: true,
+  Object.assign(s, { joy: { fase: 'loop', doe: null, t: 0 }, maat: JOY.maat, naam: JOY.naam, hp, maxHp: hp, hpBalk: true, sluipVrij: true, blijft: true,
     zicht: false, zWacht: false, base: terrainH(x), raaf: { fase: 'zit', set: 'idle', i: 0, tik: 0, t: 0 } });
   banSet(s, 'walk'); bandieten.push(s);
   for (const nr of [1, 2]) lwMaak(s, nr);
@@ -64090,7 +64240,7 @@ function lwMaak(heer, nr){
 // het gevecht begint: de raaf vliegt op, en stond de melding er nog, dan gaat die naar het boekje
 function joyWek(s){
   if (s.joy.fase !== 'loop') return;
-  s.joy.fase = 'vecht'; joyKies(s); joyRaafOp(s); misMeldingWeg();
+  s.joy.fase = 'vecht'; joyKies(s); joyRaafOp(s); if (misTest()) misMeldingWeg();
 }
 function joyKies(s){ s.joy.doe = koeZak('joyDoe', JOY.doe); s.joy.t = joyRnd(JOY.worpT); s.joy.sloeg = s.joy.wierp = false; }
 // in updateBandiet, na de stun en voor het zicht: true als hij dit beeld verder niets doet
@@ -64126,8 +64276,16 @@ function joyStap(s, dt, gap, naarJe, plats, cliff){
   banAnim(s, dt); return true;
 }
 // vanuit banDoodTel: de laatste klap is van jou
-// (nu altijd: in het testlevel is er niemand anders). In Co-op moet hier de naam van wie het wel deed naar misMislukt(MIS.waarom.ander(naam))
-function joyDood(s){ joyRaafOp(s); misGelukt(); }
+// (in het testlevel altijd; in Survival en Co-op zoekt de host uit van wie hij was, misJoyDood)
+function joyDood(s){ joyRaafOp(s); if (mpCoopAan()) misJoyDood(s); else misGelukt(); }
+// bij een gast in Co-op, elk beeld: de host denkt, maar zijn raaf en zijn sjaal rekent ieder zelf (ze gaan niet over de lijn, mpcVeld)
+function joyGastStap(dt){
+  for (const s of bandieten) if (s.joy){
+    if (!s.raaf) s.raaf = { fase: s.joy.fase === 'loop' ? 'zit' : 'weg', set: 'idle', i: 0, tik: 0, t: 0 };
+    if (s.joy.fase !== 'loop' || s.state === 'dood') joyRaafOp(s);
+    banMaat = s.maat || 1; try { joyRaafStap(s, dt); joySjaalStap(s, dt); } finally { banMaat = 1; }
+  }
+}
 // ---- de raaf ----
 // zit (op zijn schouder), op (schrik en opzij, zoals RAAF), weg, dan op zijn lijk: land (opzij in een dalende baan), neer (schrik
 // achterstevoren) en lijk. Op de schouder en het lijk volgt zijn plek uit het beeld van Joyembe, in de lucht heeft hij x en h (px op het scherm)
@@ -64357,11 +64515,16 @@ function sbJoyembe(wat){
   if (wat === 'weg'){ weg(); misReset(); sbJeradi('weg'); }
   else if (wat === 'zet' || wat === 'wek'){ weg(); const s = joyKom(playerX() - (wat === 'zet' ? 6.5 : 4.5) * A); if (wat === 'wek') s.joy.wek = true; }
   else if (wat === 'venster') misVenster();
-  else if (wat === 'melding'){ misS.fase = 'melding'; misS.v = null; misS.m = { t: 0, weg: null }; misDraai(); }
+  else if (wat === 'melding'){ misS.fase = 'melding'; misS.v = null; misMeld(MIS.meldTitel, MIS.meldTekst); }
   else if (wat === 'jeradi'){ misS.fase = 'geen'; sbJeradi('zet'); }
   else if (wat === 'gelukt'){ misS.fase = 'actief'; misGelukt(); }
   else if (wat === 'mislukt'){ misS.fase = 'actief'; misMislukt(MIS.waarom.dood); }
   else if (wat === 'ander'){ misS.fase = 'actief'; misMislukt(MIS.waarom.ander('Bhubesi')); }
+  else if (wat.startsWith('hulp')){                  // een teamgenoot van Bhubesi: de melding, gelukt of mislukt, en samen met een eigen missie
+    misS.hulp = [{ i: 0, p: 1, naam: 'Bhubesi', st: wat === 'hulpklaar' ? 'gelukt' : 'actief', waarom: '' }]; misS.fase = wat === 'hulpeigen' ? 'actief' : 'geen';
+    if (wat === 'hulp') misMeld(MIS.hulp.titel, MIS.hulp.melding('Bhubesi', MIS.coop.hulp));
+    else if (!misLogAan) misLogWissel();
+  }
   else if (wat === 'vraag'){ misS.fase = 'brief'; misS.v = misS.m = null; misOpen('missie'); }
   cv.focus();
 }
@@ -113158,7 +113321,8 @@ function schbRaakLokaal(s, door){
     return;
   }
   if (!(s.schild > 0)){ pvpRaakLokaal(s); return; }      // geen schild meer: de klap in vlees
-  const rest = s.schild - 1;                             // zoveel blijft er naar verwachting over
+  const rest = s.schild - (s.lw && !s.schildHalf ? 0 : 1);   // een lijfwacht: pas elke tweede klap een stand (schildAf)
+                             // zoveel blijft er naar verwachting over
   s.flash = 0.3;
   houtDuik();
   if (rest === 0) houtBreek(); else houtRaak(HOUT.toon[rest] ?? 1);
@@ -115479,7 +115643,7 @@ function mpTerugBewaar(rdt){
   C.terugT = (C.terugT || 0) - rdt; if (C.terugT > 0) return;
   C.terugT = MP_TERUG.bewaar;
   const st = { goud: C.goud, koop: C.koop, lives, dood: dead ? 1 : 0, levens: pvp.levens, kal: hppotionCarry, gif: gifCarry, zh: zhCarry, zp: zhPlant || undefined, bn: bnCarry, ilv: ilv || undefined, kalf: [kal.n, kal.d, kal.w, kal.b],
-               tas: islotTas, tasV: 2, slot: islot, imm: shaniImm, wg: wijkAan() && wijkS.gif ? 1 : undefined, rugMax: RUG_MAX, rug: rugSperen, blauw: speerBlauw, hand: spearFound ? 1 : 0, ligt: mpTerugLigt() };
+               tas: islotTas, tasV: 2, slot: islot, imm: shaniImm, wg: wijkAan() && wijkS.gif ? 1 : undefined, rugMax: RUG_MAX, rug: rugSperen, blauw: speerBlauw, hand: spearFound ? 1 : 0, ligt: mpTerugLigt(), mis: misBewaar() };
   try { localStorage.setItem(MP_TERUG.sleutel, JSON.stringify({ code: pvp.terugCode, tok: pvp.terugTok, run: pvp.run || null, tijd: Date.now(), st })); } catch (e){}
 }
 // mijn speren die in de wereld liggen: de losse speren, en de speer uit mijn hand als die geworpen is (in de grond, in de
@@ -115542,6 +115706,7 @@ function mpTerugAan(conn, tok){
   if (mk) delete C.wkKlaar[p];                        // op het marktplein is hij weer niet Ready
   pvpStuur(pe, { t: 'herin', p: 0, regels: pvp.regels, spelers: pvp.spelers, run: pvp.run || null, i: C.ep ? C.ep.i : undefined,
                  w: pvp.wapen[p] || null, vu: oud.vu ? 1 : undefined, br: pvp.broek[p] || null,   // zijn wapen en outfit uit de lobby: zonder speelde een stokspeler na een refresh met de speer
+                 mis: C.mis ? C.mis.map(M => [M.i, M.p, M.st, M.d, M.d != null ? mpSpelerNoem(M.d) : '']) : undefined,   // de Mystery Missions (MIS)
                  r: C.ronde, s: C.score, k: C.kills, f: C.fase, v: mpcVersieNu, ws: mpcWachtWakker ? 1 : 0, kvEp: C.kivEp || null, pat: C.patTot ? [C.patVan, C.patTot] : null,
                  wk: C.inWinkel && !mk ? { g: !!C.winkelGeheim, kv: C.winkelKiv || null } : null,
                  wijk: wijkAan() ? { cp: wijkS.cp, van: wijkS.van, g: wijkS.gevallen, tr: wijkS.truc ? 1 : 0, s: wijkS.soort } : undefined,   // The Back Streets: het laatste stuk, het trucje en het paneel dat er staat
@@ -115588,7 +115753,7 @@ function mpTerugStart(m){
   if (Array.isArray(m.pat)){ C.patVan = m.pat[0] | 0; C.patTot = m.pat[1] | 0; }   // de ingehuurde patrouilles (PATROUILLE)
   if (m.wk){ C.winkelGeheim = !!m.wk.g; C.winkelKiv = m.wk.kv || null; C.winkelStraks = true; }   // de anderen zijn in de winkel
   const R = mpTerugLees();
-  pvp.herin = { st: R && R.st && R.run && R.run === pvp.run ? R.st : null };
+  pvp.herin = { st: R && R.st && R.run && R.run === pvp.run ? R.st : null, mis: m.mis };
   mpCoopHud();
 }
 // geladen: mijn spullen terug, naast een levende teamgenoot, en weer neer als ik dood was
@@ -115627,6 +115792,7 @@ function mpTerugNaLos(){
     if (st.ilv && !st.dood && ['los', 'vast', 'glij'].includes(st.ilv.st)) ilv = { st: st.ilv.st, t: +st.ilv.t || 0, n: st.ilv.n | 0, doel: ILUVATAR.kills, r: st.ilv.r | 0, op: 1 };   // het paarse leven (ILUVATAR)
     speerOrdeVuil = true; speerSorteer(); setSpearLabel(); hppotionHud(); invHud(); balkHud();
   }
+  misHerstel(st && st.mis, H && H.mis);               // de Mystery Mission, met wat er gebeurde terwijl ik weg was (MIS)
   // naast een levende teamgenoot (de host eerst), op zijn hoogte; anders blijft de startplek
   // niet met pvpAnderen: die wacht op het eerste beeld (g), en 'los' kan daarvoor al komen. Dan bleef je op de startplek staan
   const wie = pvp.spelers.find(q => q !== pvp.mij && pvp.anders[q] && pvp.anders[q].nu && !pvp.anders[q].nu.d);
@@ -116433,7 +116599,7 @@ const MPC = {
   spawnRust: 0.5,           // zo lang begint een verse vijand geen aanval: hij mag naast je opduiken, maar niet meteen uithalen (mpRustAan)
   lijkWeg: 5,               // een dode vijand is na zoveel seconden weg, met een wolkje stof (mpcLijkStap); de gast volgt de lijst van de host
   dubbel: 0.25,             // de gast meldt een treffer op dezelfde vijand hooguit zo vaak
-  punten: { slang: 10, scorp: 10, hyena: 10, bandiet: 15, chaser: 20, zweepman: 15, kooiman: 20, kruisboog: 20, schildman: 25, reinier: 150, nando: 150 },
+  punten: { slang: 10, scorp: 10, hyena: 10, bandiet: 15, chaser: 20, zweepman: 15, kooiman: 20, kruisboog: 20, schildman: 25, joyembe: 45, reinier: 150, nando: 150 },
   moeilijk: 5,              // de moeilijke versie: zoveel punten extra
   reeks: 10, reeksT: 3,     // een multikill: zoveel punten extra per kill in de reeks, kills binnen zoveel seconden
   knikkers: 20, goud: 3,    // de knikkerzak van de tonnen (20 knikkers, het deel kalebas uit de lobby), en zoveel goud voor wie een ton met goud breekt
@@ -116444,6 +116610,7 @@ const MPC = {
   // (zoveel knikkers, zoveel raak; regel 16: 2 op 6, gemiddeld 1 op 3 maar niet in een vast ritme). Hij telt als `telt` gewone spawns, hooguit een per ronde
   reinier: { vanaf: 6, telt: 5, knikkers: 6, raak: 2 },
   nando: { vanaf: 6, telt: 7, knikkers: 6, raak: 2 },   // N'ondo: als Reinier, maar hij neemt meer plekken in (Tom, 28-12-2026: was 5, te zwaar met drie bandieten erbij)
+  joyembe: { telt: 5 },                             // Joyembe met zijn twee wachten (MIS): zoveel gewone spawns, en nooit met een elite in dezelfde ronde
   elitesSamen: false,                               // false: hooguit een elite per ronde en nooit twee tegelijk; wie moest wachten komt de volgende ronde
   rond: { dx: 0, y: 290, r: 330, ry: 150 }   // ry: de halve hoogte (plat, zoals FC.breed). Full Circle rondom (alleen hier te koop): een cirkel om Amir heen, net als FC.breed in canvas-px van de combo
 };
@@ -116494,6 +116661,8 @@ const MPC_WINKEL = [
   { k: 'speer', cat: 'wapen',    naam: 'New spear',                prijs: 10, uitleg: 'Until your hand and back are full', speer: true },
   { k: 'gif', cat: 'voorraad',      naam: 'Poison',                   prijs: 25, duurder: { na: 12, per: 3 }, uitleg: 'One per spear slot. Press I to smear it on', speer: true,
     sfeer: 'Never let your spouse lick this spear.', bron: 'Old Nduta, keeper of spears' },
+  { k: 'missie', cat: 'voorraad', nieuw: true, naam: 'Mystery Mission', prijs: MIS.prijs, jeradi: true, uitleg: 'A sealed letter. Opening it means accepting it',
+    sfeer: 'It has the symbol of a snake on it. It looks eerie...', bron: 'Jeradi, who whispers' },   // MIS: alleen bij Jeradi, vanaf ronde 6
   { k: 'helolie', cat: 'voorraad', nieuw: true, naam: 'Brighter Burning Oil', prijs: 35, duurder: { na: 12, per: 3 }, vuur: true, kal: true, jeradi: true,
     get uitleg(){ return 'Works on the ' + kal.n + ' of ' + kalMax() + ' sips in your calabash now. Each gives one fire that hits for ' + KAL.hel.meer + ' more. Not for burning ground'; },
     sfeer: 'They do not fear the dark. They fear what sees in it.', bron: 'Jeradi, who whispers' },   // KAL.hel; alleen bij Jeradi (JER_WAAR)
@@ -117388,7 +117557,8 @@ function heistHostStap(dt, C, R){
   if (C.fase === 'wacht'){
     if ((C.klok -= dt) > 0) return;
     C.ronde++; C.fase = 'golf'; C.rij = [];
-    const N = heistNiveau(C.ronde, R), extra = N.extra, p = heistTrek(N.n, R);
+    const joy = misRonde(C.ronde); if (joy) C.rij.push({ k: 'joyembe', hard: false, mis: joy.i });   // MIS: hij komt zodra het konvooi alarm slaat, met minder extra vijanden
+    const N = heistNiveau(C.ronde, R), extra = Math.max(0, N.extra - (joy ? MPC.joyembe.telt : 0)), p = heistTrek(N.n, R);
     heistStart(p.id, extra);
     C.heist = { id: p.id, extra };
     pvpZend({ t: 'kvn', id: p.id, x: extra });
@@ -117398,6 +117568,7 @@ function heistHostStap(dt, C, R){
   }
   if (C.fase !== 'golf' || !kv) return;
   const weg = m => m.state === 'dood' || m.state === 'gone' || m.state === 'weg' || m.hp <= 0;
+  if (kv.alarm && C.rij.length) mpcSpawn(C.rij.shift());   // Joyembe (MIS)
   if (!kv.alarm || !kv.leden.length || !kv.leden.every(weg)) return;
   if (heistKist.st === 'dicht'){   // het konvooi is dood: de kist gaat open
     heistKist = { st: 'open', goud: HEIST.kist.goud((C.heist && C.heist.d) || heistNiveau(C.ronde, R).d), wacht: null };   // d: Ishmul (KV_RONDE)
@@ -118232,7 +118403,7 @@ function mpcWaarde(v){
     return s && s.length < 3000 ? JSON.parse(s) : undefined;
   } catch (e){ return undefined; }
 }
-function mpcVeld(k){ return k[0] !== '_' && !k.startsWith('mp') && k !== 'sweptId' && k !== 'groep' && k !== 'wijkZand' && k !== 'wijkOpen' && k !== 'wijkGif'; }   // wijk...: de tijden voor het trucje (wijkKill), alleen voor de host
+function mpcVeld(k){ return k[0] !== '_' && !k.startsWith('mp') && k !== 'sweptId' && k !== 'groep' && k !== 'raaf' && k !== 'sjaal' && k !== 'heer' && k !== 'wijkZand' && k !== 'wijkOpen' && k !== 'wijkGif'; }   // wijk...: de tijden voor het trucje (wijkKill), alleen voor de host
 // de host: per lijst de vijanden met hun id, en per vijand alleen de velden die anders zijn dan de vorige keer
 // Over het snelle kanaal kan een bericht wegvallen, dus is "veranderd" hier: veranderd na het laatste bericht dat de gast
 // bevestigde (pvp.peers[p].vAk, uit zijn 's'). Elk veld onthoudt in welk bericht het het laatst veranderde (mpSeq). Over het
@@ -118341,6 +118512,7 @@ function mpcVolgStap(rdt){
       }
     }
   }
+  joyGastStap(rdt);                                  // de raaf en de sjaal van Joyembe (JOY)
   ndoGastStap(rdt);                                  // N'ondo loopt zelf door tussen twee berichten (NDO)
   // een kogel die bij de gast uit zijn lijst ging (neergekomen of raak), komt niet terug
   for (const q of MPC_LIJSTEN) if (q.los){
@@ -118467,7 +118639,10 @@ function mpcRonde(n){
   // Reinier (een optie): in ronde MPC.reinier.vanaf altijd, daarna uit de knikkerzak, en hij neemt de plek van `telt` gewone vijanden in
   // nooit twee Reiniers tegelijk (opdrachtgever): leeft er nog een, dan trekt deze ronde er geen, hoeveel plek er ook is
   // N'ondo net zo, met zijn eigen zak (mpcElites)
-  const elites = mpcElites(n, C.vij); for (const k of elites) tal -= MPC[k].telt;
+  // Joyembe (MIS) gaat voor: dan komt er geen elite. Wie deze ronde zeker zou komen (vanaf) houdt zijn beurt, de zakken blijven zoals ze zijn
+  const joy = misRonde(n), W = pvp.coop.eliteWacht || (pvp.coop.eliteWacht = {});
+  if (joy){ tal -= MPC.joyembe.telt; for (const k of MPC_ELITES) if (mpEliteAan(C.vij, k) && n === MPC[k].vanaf) W[k] = true; }
+  const elites = joy ? [] : mpcElites(n, C.vij); for (const k of elites) tal -= MPC[k].telt;
   if (soorten.length && tal > 0){
     const naam = 'soort:' + kaart + ':' + soorten.sort().join(','), vol = mpcTrekVul(kans), tel = {}, opzij = [];
     for (let i = 0; i < tal; i++){
@@ -118509,6 +118684,7 @@ function mpcRonde(n){
     }
   }
   for (const k of elites) rij.splice(Math.floor(Math.random() * (rij.length + 1)), 0, { k, hard: false });   // ergens in de ronde, niet altijd eerst
+  if (joy) rij.splice(Math.floor(Math.random() * (rij.length + 1)), 0, { k: 'joyembe', hard: false, mis: joy.i });
   return rij;
 }
 // leeft er een Reinier in Co-op of Survival (ook een die nog binnenkomt): dan komt er geen tweede bij
@@ -118569,9 +118745,17 @@ function mpcSpawn(sp){
   // een map met eigen plekken (The Raid: tenten, de rots, kooien); een kooi gaat open en de vijand komt pas als hij buiten is
   const plek = K.spawn ? K.spawn(sp, lev) : null;
   if (plek && plek.kooi) return;
+  // Joyembe (MIS): van de rand die het verst van alle spelers ligt, zodat je hem ziet aankomen (waar alles van een kant komt: die kant).
+  // Staat er bij elke rand iemand (joyDicht), of is de map lang (nabij), dan uit een benedendeur: de verste, op een lange map een bij jou in de buurt
+  let joyDicht = false, joyVer = null;
+  if (sp.k === 'joyembe' && !plek){
+    const S = pvp.spelers.filter(p => p === 0 ? !dead : mpcGastDoel(p)).map(p => p === 0 ? world : pvpAnderNu(p).x), ver = joyVer = q => Math.min(...(S.length ? S : [world]).map(w => Math.abs(w - q)));
+    if (!K.mensKant || K.dierKant !== K.mensKant) x = ver(rechts) > ver(links) ? rechts : links;
+    joyDicht = ver(x) < MIS.coop.ver * joyA();
+  }
   if (plek){ x = plek.x; base = plek.base; }
   // op een map met een mensenkant (Ishmul) komt een mens soms van die kant in plaats van uit een deur
-  const vanKant = !plek && !dier && K.mensKant && Math.random() < (K.mensKans || 0);
+  const vanKant = !plek && !dier && (sp.k === 'joyembe' ? !K.nabij && !joyDicht : K.mensKant && Math.random() < (K.mensKans || 0));
   if (!plek && !dier && !vanKant && K.deuren.length){
     const kanBoven = STAD_DEUR.bovenSoorten.has(sp.k === 'kruisboog' ? 'kruisboogbandiet' : sp.k === 'chaser' ? 'bandiet' : sp.k);
     const D = K.nabij ? mpcNabij(K.deuren, d => { const m = stadDeurMaat(d, nowScale()); return m ? m.cx : 0; }, K.nabij) : K.deuren;   // een lange map: alleen deuren bij een speler in de buurt
@@ -118581,7 +118765,8 @@ function mpcSpawn(sp){
     if (sp.k === 'chaser' && boven.length && Math.random() < 0.75) keus = boven;
     const bal = D.filter(d => d.balkon);
     if (sp.k === 'kruisboog' && bal.length && lev.balkon < MPC.balkon && Math.random() < 0.6) keus = bal;
-    deur = keus[Math.floor(Math.random() * keus.length)];
+    const dx = d => stadDeurMaat(d, nowScale()).cx;
+    deur = joyVer ? keus.reduce((a, b) => joyVer(dx(b)) > joyVer(dx(a)) ? b : a) : keus[Math.floor(Math.random() * keus.length)];
     const sc = nowScale(), dm = deur.balkon ? mpcBalkonMaat(sc) : stadDeurMaat(deur, sc);
     if (dm){ x = dm.cx; base = deur.balkon ? dm.vloer : stadDeurVloer(deur, sc); }
     if (base == null){ deur = null; base = null; }
@@ -118596,7 +118781,7 @@ function mpcSpawn(sp){
 // wat elke nieuwe vijand van Co-op meekrijgt: zijn soort, of hij moeilijk is, en de spawnrust
 function mpcNaMaak(o, sp, deur){
   const rustTot = performance.now() + MPC.spawnRust * 1000;
-  for (const e of (Array.isArray(o) ? o : [o])){ e.mpSoort = sp.k; e.mpHard = sp.hard; e.mpRustTot = rustTot; if (deur && deur.balkon) e.mpBalkon = true; }
+  for (const e of (Array.isArray(o) ? o : [o])){ e.mpSoort = e.lw ? 'schildman' : sp.k; e.mpHard = sp.hard; e.mpRustTot = rustTot; if (deur && deur.balkon) e.mpBalkon = true; }
 }
 // het balkon hoog in het middenhuis: de nis van stadBalkonMaat, in wereld-x en hoogte
 function mpcBalkonMaat(sc){
@@ -118614,6 +118799,10 @@ function mpcMaak(sp, x, side, base){
     s.x = x; s.side = side; s.base = base; snakes.push(s); return s;
   }
   if (sp.k === 'scorp'){ const s = makeScorp(x, side); s.base = base; scorps.push(s); return s; }
+  if (sp.k === 'joyembe'){                           // met zijn twee wachten naast hem (MIS): ruim van de rand
+    const A = joyA(), nx = Math.max(endWall() + 220 + A, Math.min(cliffAt().wall - 220 - A, x)), s = joyKom(nx, misHp(pvp.coop.ronde));
+    s.mis = sp.mis; return [s, ...schildmannen.filter(m => m.heer === s)];
+  }
   if (sp.k === 'reinier'){ const m = makeReinier(x, side); m.base = base; m.st = 'loop'; m.nader = true; reinieren.push(m); return m; }   // hij loopt op je af, en pas als hij je ziet (REI.zicht) rent hij (nader)
   if (sp.k === 'nando'){ const m = makeNando(x, side); m.base = base; m.nader = true; ndoKl(m); reinieren.push(m); return m; }   // hij rent op je af tot hij je ziet (NDO.zicht)
   if (sp.k === 'hyena'){
@@ -118792,7 +118981,7 @@ function mpcLijkStap(dt){
     for (const o of l){
       if (mpcLeeft(o)){ o.mpcLijkT = 0; blijf.push(o); continue; }
       o.mpcLijkT = (o.mpcLijkT || 0) + dt;
-      if (o.mpcLijkT < MPC.lijkWeg){ blijf.push(o); continue; }
+      if (o.mpcLijkT < (o.joy ? JOY.lijkWeg : MPC.lijkWeg)){ blijf.push(o); continue; }
       mpcLijkWolk(o);
     }
     if (blijf.length !== l.length) mpcZet(q, blijf);
@@ -118855,7 +119044,8 @@ function mpcHostStap(dt){
     if (C.klok <= 0){
       const wap = wapHoud(); if (wap){ C.klok = 0.4; mpcBanner(wap, 0.8); return; }   // de ronde begint pas als ieders nieuwe wapen overal klaarstaat (WAPK)
       C.ronde++; C.fase = 'golf'; C.spawnKlok = 0;
-      C.kvRonde = kvRondeKomt(C.ronde, R, C);         // Ishmul: deze ronde een karavaan in plaats van de deuren (KV_RONDE)
+      C.kvRonde = !(C.mis || []).some(M => M.st === 'wacht' && M.n <= C.ronde) && kvRondeKomt(C.ronde, R, C);   // komt Joyembe (MIS), dan geen karavaan
+             // Ishmul: deze ronde een karavaan in plaats van de deuren (KV_RONDE)
       if (C.kvRonde){
         const k = kvRondeKies(C.ronde, R, C);
         C.rij = []; heistStart(k.p.id, 0);
@@ -119249,6 +119439,7 @@ function leibandTeken(groundY, scale, cx){
 // de berichten van Co-op
 function mpCoopOntvang(m){
   const C = pvp.coop; if (!C) return false;
+  if (m.t && m.t.startsWith('mis')){ misOntvang(m); return true; }   // de Mystery Mission (MIS)
   if (m.t && m.t.startsWith('arn') && arnOntvang(m)) return true;   // de arena van Co-op (ARN_COOP)
   if (m.t === 'v'){ if (!pvp.host) pvpNetIn(pvpNetVan(0), 'v', m, mpcStandLees); return true; }   // in de speelbuffer (zie "de netcode")
   if (m.t === 'hb') return true;
@@ -120069,7 +120260,7 @@ function leibandKlem(){
 function mpcKillGoud(k){
   if (MPC_DIER.has(k)) return MPC.killGoud.dier;
   if (MPC_ELITES.includes(k)) return MPC.killGoud[k];
-  return k === 'schildman' || k === 'kruisboog' ? MPC.killGoud.zwaar : MPC.killGoud.mens;
+  return k === 'schildman' || k === 'kruisboog' || k === 'joyembe' ? MPC.killGoud.zwaar : MPC.killGoud.mens;
 }
 // plek: waar de munt opstijgt ({x, h} in de wereld, zie mpcMunt); zonder plek boven Amir
 function mpcGoudErbij(n, waarom, plek){
@@ -120297,6 +120488,7 @@ function mpcWinkelIn(geheim, kv){
   if (buitUI) buitUIDicht();                          // het buitvenster van de baaskist gaat niet mee de winkel in (BUIT)
   if (kiv.tempel && kiv.mijnUI && winkelUIAan) winkelUIDicht();   // de mantel van Kivuli bij de tempel gaat niet mee de winkel in
   if (geheim) kistReset(true);                        // de kist in de achterkamer is bij elk geheim bezoek weer dicht en vol
+  misWinkel();                                        // een mislukte missie uit het questlog (MIS)
   C.fase = 'winkel'; C.inWinkel = true; C.wkKlaar = {}; C.mijnKlaar = false; mpcKeus = null; mpcLaatste = null; C.vertrek = null;
   C.doodT = {}; C.symbolen = []; C.reviveRust = {};
   for (const p of pvp.spelers) C.reviveRust[p] = C.t + 3;
@@ -121409,6 +121601,7 @@ function mpcWinkelKoop(q, aan, vast, lading){
     tekst = 'Bought: Shield Piercer (' + K.piercer + '). It replaces one of your plain spears. Press Z to swap it into your hand against a shield bandit.';
   }
   else if (q.vul){ kal.n = kalMax(); tlogEffect('kalVul'); balkHud && balkHud(); tekst = 'Your calabash is full: ' + kal.n + ' sips.'; }   // KAL
+  else if (q.k === 'missie'){ misGekocht(); tekst = 'A sealed letter in your bag. Press I to open it.'; }   // MIS
   else if (q.k === 'helolie'){ kal.b = kal.n; balkHud && balkHud(); tekst = 'Your next ' + kal.n + (kal.n > 1 ? ' sips burn' : ' sip burns') + ' brighter.'; }   // KAL.hel
   else if (q.k === 'kalgroot'){ K.kalgroot = true; kal.n = kalMax(); balkHud && balkHud(); }
   else if (q.k === 'dauw'){ K.dauw = true; tekst = 'Dew Gourd in your bag. Press I and put it in a quick slot (1, 2 or 3).'; }
@@ -121424,7 +121617,7 @@ function mpcWinkelKoop(q, aan, vast, lading){
     mpcLaatste = null; if (q.shani) shaniWaar.koop = true; shaniWegUit(q.k); if (pvp && pvp.coop) pvpZend({ t: 'shaniweg', k: q.k });
     shaniStemJou('koop', true);
   }
-  if (jerWaar.mijnUI && vast == null){ if (jerMarkt(q)){ jerWaar.op[q.k] = true; jerWaar.slots[jerWaar.slots.indexOf(q.k)] = null; jerWaar.sel = -1; }
+  if (jerWaar.mijnUI && vast == null){ if (jerMarkt(q) || q.k === 'missie'){ jerWaar.op[q.k] = true; jerWaar.slots[jerWaar.slots.indexOf(q.k)] = null; jerWaar.sel = -1; }
     mpcLaatste = null; jerStem('koop', true); }   // Jeradi: ook geen Undo
   pvpHud(); mpcWinkelToon();
   document.getElementById('wkuitleg').textContent = tekst;
@@ -121534,7 +121727,7 @@ function mpcVerkoopPrijs(q){
 }
 // hoeveel je ervan hebt om te verkopen (0: niets, dan is er geen verkoopknop)
 // vaardigheden die je geleerd hebt (en Extra life) blijven van jou: niet te verkopen, niet in de verkoopstand
-const MPC_VERKOOP_NOOIT = ['vuurdrank', 'helolie', 'kalgroot', 'kalpunt', 'dauw', 'fc', 'kracht', 'rond', 'opp', 'slot', 'tas', 'gk', 'slam', 'wijd', 'schok', 'stoot', 'stootsterk', 'stootbeide', 'stootvaart', 'ardhiroots', 'ardhibloom', 'pfmerk', 'pfwond', 'pfzweep', 'leven', 'geef'];
+const MPC_VERKOOP_NOOIT = ['missie', 'vuurdrank', 'helolie', 'kalgroot', 'kalpunt', 'dauw', 'fc', 'kracht', 'rond', 'opp', 'slot', 'tas', 'gk', 'slam', 'wijd', 'schok', 'stoot', 'stootsterk', 'stootbeide', 'stootvaart', 'ardhiroots', 'ardhibloom', 'pfmerk', 'pfwond', 'pfzweep', 'leven', 'geef'];
 function mpcVerkoopbaar(q){ return !MPC_VERKOOP_NOOIT.includes(q.k); }
 function mpcVerkoopHeb(q){
   const K = mpcWs().koop;

@@ -2403,6 +2403,11 @@ Verkoopt het gif op Ishmul, The Heist, The Raid en The Dye Yard, tussen de ronde
 stuurt `{t:'jer'}`. De gast maakt een nieuwe Jasusi pas aan als hij zijn `set` kent (`mpcStandLees`): na het leegmaken van zijn lijsten
 kwam er soms een half bericht over de dadelverkoper binnen, met een fout bij het tekenen. Alles over hem: `notities/gerard1.md`.
 
+## De Mystery Mission in Co-op (28-12-2026)
+
+De host plant de ronde waarin Joyembe komt (`C.mis`, `misPlan`, `misRonde`) en beslist van wie de laatste klap was (`misJoyDood`). Berichten: `misNeem` (gast opent), `misN`
+(er is een missie: de anderen helpen), `misUit` (hoe het afliep), `misHaal` (beloning gehaald). Alles: `notities/joyembe.md`.
+
 ## Bibi Shani in Co-op (19-12-2026)
 
 De kruidenvrouw staat op Ishmul (ook The Caravan, The Heist en de karavaanrondes: alles met de Water Court, `wcKaart`)

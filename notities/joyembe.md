@@ -1,7 +1,7 @@
 # Joyembe en de Mystery Mission
 
-Missie 2 van de Mystery Mission, gebouwd op 28-12-2026 in **Joyembe: Test 1** (Test Lab, Elite tests, Joyembe). **Nog niet in Survival en Co-op**
-(Tom). De bouwtekst met alle besluiten staat in `notities/mystery-mission/overdracht.md`; hier staat hoe het in het spel zit.
+Missie 2 van de Mystery Mission, gebouwd op 28-12-2026 in **Joyembe: Test 1** (Test Lab, Elite tests, Joyembe). **Sinds 28-12-2026 ook in
+Survival en Co-op**, zie onderaan. De bouwtekst met alle besluiten staat in `notities/mystery-mission/overdracht.md`; hier staat hoe het in het spel zit.
 
 ## Het verloop (`MIS`, `misS.fase`)
 
@@ -15,8 +15,8 @@ Missie 2 van de Mystery Mission, gebouwd op 28-12-2026 in **Joyembe: Test 1** (T
 | `actief` | na `MIS.komNa` komt Joyembe (`joyKom`), nooit eerder. Wie de melding laat staan krijgt hem na `MIS.meldMax`; begint het gevecht, dan vliegt de melding vanzelf |
 | `gelukt` | Joyembe is dood (`joyDood` vanuit `banDoodTel`). Terug naar Jeradi, zijn wolkje zegt Reward |
 | `zak` | de zak zit in de tas (`INV_DING.mzak`) |
-| `klaar` | geopend: goud, soms een ding van Kivuli of een kalebas (`MIS.zak`, uit knikkerzakken). Daarna is het level uit |
-| `mislukt` | "Mission failed" met eronder waarom (`MIS.waarom`), ook in het questlog: je ging zelf dood, of een ander gaf de laatste klap (dat laatste kan alleen in Co-op, nu met de sandboxknop stolen kill). Het goud is weg |
+| `klaar` | geopend: goud, een groot ding van Kivuli en een extra (`MIS.zak`, zie onderaan). In het testlevel is het level daarna uit |
+| `mislukt` | "Mission failed" met eronder waarom (`MIS.waarom`), ook in het questlog: je ging zelf dood, of een ander gaf de laatste klap (dat laatste kan alleen in Co-op; in de sandbox met de knop stolen kill). Het goud is weg |
 
 - Het doek (`#mislaag`, `#misdoek`) is altijd 1080 hoog en schaalt met het venster mee (`misDoekMaat`), met de maten van `design/missie/proef/`.
   Het tekent op zijn eigen klok (`misRaf`), maar staat stil in de pauze.
@@ -65,21 +65,35 @@ uit `tools/gen-klein.py` voor alleen die mappen, en `tools/gen-offline-manifest.
 
 ## Nakijken
 
-`node tools/joyembe_test.js [map] [--deel missie|gevecht|wacht|mislukt|sjaal|sandbox]`. `python3 tools/joyembe_maak.py vel.png` maakt een vel van al zijn beelden. In de sandbox staan de knoppen onder Joyembe (`sbJoyembe`).
+`node tools/joyembe_test.js [map] [--deel missie|gevecht|wacht|mislukt|sjaal|sandbox|survival|ronde|beloning] [--klein]`. `python3 tools/joyembe_maak.py vel.png` maakt een vel van al zijn beelden. In de sandbox staan de knoppen onder Joyembe (`sbJoyembe`).
 
-## Voor Survival en Co-op: besloten door Tom (28-12-2026), nog niet gebouwd
+Survival en Co-op: `--deel survival`, `ronde` en `beloning` (alleen spelen, elk een eigen potje, ze kunnen naast elkaar; `--klein` is veel sneller), en met zijn
+tweeen `node tools/mptest.js --missie --cb --leeg --spelers 2` (met `--weg`: de helper stapt uit).
 
-- De envelop is er vanaf ronde 6, in het kistje van Jeradi. Niet door te geven.
-- Joyembe komt in een van de rondes voor de volgende winkel. De ronde eindigt niet zolang hij leeft.
-- Zijn levens groeien mee met de rondes, maar niet overdreven.
-- De beloning mag dik zijn: het maakt de ronde echt moeilijker.
-- Idee van Tom: medespelers krijgen de missie ook in hun questlog ("help [naam] met zijn missie") en halen na afloop zelf wat goud bij Jeradi.
-  Dat vervangt "teamgenoten zien niets van je missie" uit de overdracht. De laatste klap blijft van de koper.
+## Survival en Co-op (`misCoop`, blok "de missie in Survival en Co-op")
 
-**Voorstel van Claude, wacht op Tom:**
+Overal waar de spelregels van Survival gelden, ook alleen. Niet in een Co-op Episode en niet in het Duel. `misTest()` is het testlevel en de sandbox, `misCoop()` is
+Survival, `misAan()` is een van beide.
 
-- De zak: altijd 60 goud, altijd een groot ding van Kivuli (waarde rond 50), en een extra uit een knikkerzak van 6: 3 Grand Gourd, 2 een ding van Kivuli
-  erbij, 1 Hunter's Pack (wie die al heeft: 40 goud). Samen zo'n 140 goud waard, een wapenupgrade kost 40 tot 50.
-- Een helper: 15 goud (zoveel als een kill van Reinier), alleen als het lukt.
-- Levens: 5 in ronde 6, daarna 1 erbij per drie rondes, hooguit 8.
-- Hij telt als 5 gewone spawns (zoals Reinier), met zijn wachten erbij, en komt niet in een ronde met Reinier of N'ondo.
+- **De envelop** is een artikel in het kistje van Jeradi (`MPC_WINKEL` `missie`, lapje 4, `jeradi: true`), 20 goud. Vanaf de winkel voor ronde 6 (`MIS.coop.vanaf`), per
+  speler en per bezoek een knikker (`misTeKoop`, 3 van 6 raak, met de stokken 4), en een envelop per potje (`misS.gehad`). Niet te verkopen (`MPC_VERKOOP_NOOIT`), niet te
+  laten vallen. Staat Jeradi in de lobby op Off, dan is er geen missie.
+- **De ronde**: openen meldt het de host (`misNeem`). Die houdt de lijst `C.mis` bij en trekt een ronde voor de volgende winkel (`misPlan`), een Joyembe per ronde. Open je hem pas
+  in de laatste ronde voor een winkel, dan wordt het een van de rondes na die winkel. Is de koper even weg, dan wacht zijn missie (`misRonde`).
+- **In die ronde** (`mpcRonde`): hij telt als 5 gewone spawns (`MPC.joyembe.telt`), met zijn wachten erbij, en er komt geen Reinier of N'ondo. Hun knikkerzak blijft zoals hij was; wie
+  die ronde zeker zou komen schuift door via `C.eliteWacht`. Op Ishmul komt er dan ook geen karavaan. Op The Heist komt hij zodra het konvooi alarm slaat.
+  Hij komt aanlopen van de rand die het verst van alle spelers ligt. Staat er bij elke rand iemand (binnen `MIS.coop.ver` Amir) of is de map lang (`K.nabij`), dan uit de verste benedendeur. De ronde eindigt pas als hij dood is.
+- **Levens** (`misHp`): 5 in ronde 6, een erbij per drie rondes, hooguit 8.
+- **De laatste klap** (`misJoyDood`, host): `mkDoor`, anders wie hem het laatst raakte (`mkP`: gif, of een val na een klap). Was het de koper, dan gelukt. Was het een ander, dan
+  mislukt met diens naam. Heeft niemand hem geraakt, dan telt het als gelukt. Zelf neergaan is hier geen mislukking: je kunt weer opstaan.
+- **Teamgenoten** krijgen de missie als hulp (`misS.hulp`): de zijmelding, een regel in het questlog, en als het lukt 15 goud bij Jeradi (`MIS.coop.hulp`). Ieder haalt zijn eigen deel.
+- **Ophalen** (`misHaal`): E bij Jeradi geeft eerst de beloning (wolkje Reward), de volgende E opent zijn kistje. Zolang er voor iemand iets ligt komt hij elk bezoek (`misJerMoet` in
+  `jerBesluit`), zonder knikker.
+- **De zak** (`MIS.zak`, ook in het testlevel): altijd 60 goud (precies, zonder de 20% van alleen spelen), altijd een groot ding van Kivuli, en een extra uit een zak van zes: 3 Grand Gourd,
+  2 een ding van Kivuli erbij, 1 Hunter's Pack (wie die al heeft: 40 goud). Is je tas vol, dan ligt het voor je voeten.
+- **Over de lijn**: `s.raaf`, `s.sjaal` en `s.heer` gaan niet mee (`mpcVeld`); een gast rekent de raaf en de sjaal zelf (`joyGastStap`). Berichten: `misNeem`, `misN`, `misUit`, `misHaal`.
+  Zijn lijk blijft `JOY.lijkWeg` s liggen in plaats van `MPC.lijkWeg`, zodat de raaf erop kan landen.
+- **Terug na een refresh**: `misBewaar` zit in de stand van `mpTerugBewaar`, en de host stuurt zijn lijst mee in `herin` (`misHerstel`).
+
+Keuzes van Claude, aan Tom gemeld: 3 en 4 van de 6 knikkers, een envelop per potje, 45 punten in de score voor Joyembe, geen mislukking als je neergaat, en de teksten
+bij `MIS.hulp` en `MIS.kort`.
