@@ -64,6 +64,8 @@ waarschuwing hing op het eerste beeld. Amirs tweede stokslag doet zijn zwaai in 
 - Voor een speer telt een ruimer stuk van de draai als ontwijken (`NAN_TEMPO.wijk`), want de draai is korter; het blijft 3 van 5.
 - **De dolk** (Tom, 28-12, na het spelen: te weinig tijd om te reageren): het pakken duurt langer (0,89 s van het begin tot hij loslaat, was 0,74) en hij
   vliegt een tiende trager (`NAN_TEMPO.worp`). Het grote zwaard is niet anders.
+- **De benen** (Tom, 28-12: de ren ziet er suf uit): twee passen in 1,16 s in plaats van 1,88 (`NAN_TEMPO.benen`), het beentempo van Amir op die snelheid. Hij rent
+  niet harder, dus zijn voet schuift iets. De lus heeft maar 9 beelden, dus trager hapert hij ook. De voetstappen staan overal harder (`NAN.tik`).
 - **Overal aanzetten** (Test 2, sandbox, Co-op): alleen `nanTempoAan` aanpassen. In Co-op moet `ndoKl` de vastgehouden aanloop dan ook bij de gast
   goed tonen: `s.tell` zet de klok daar al stil, dus nakijken met `tools/mptest.js --nando`.
 
