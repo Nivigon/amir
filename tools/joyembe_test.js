@@ -49,13 +49,15 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
     await ev(() => misOpen('missie')); await wacht(200); await p.keyboard.press('Escape'); await wacht(200); kijk(await ev(() => !misS.vraag && misS.fase === 'brief' && !paused), 'Escape: ook later, geen pauze');
     await ev(() => misOpen('missie')); await wacht(200); await p.click('#misvr .ja'); await wacht(700); kijk(await ev(() => !invLijst().includes('missie')), 'I accept: de envelop is weg');
     kijk(await ev(() => misVensterAan() && !invUIAan && !paused && misS.fase === 'lezen'), 'Open: de tas dicht, het venster open, het spel loopt');
+    kijk(await ev(() => skipHintAan), 'de balk Enter, Skip staat in beeld');
     await wacht(6500); await schiet('venster_midden');
+    await p.setViewportSize({ width: 1440, height: 1080 }); await wacht(500); await schiet('venster_smal'); await p.setViewportSize({ width: 1920, height: 1080 }); await wacht(400);
     r = await ev(() => ({ stem: !!misSnd && !misSnd.paused, t: misS.v.t, klank: misSnd && misSnd.currentTime, licht: misWoorden.filter(w => +w[0].style.opacity > 0.9).length })); kijk(r.t > 5 && r.licht > 2 && r.licht < 36, 'de woorden lichten op met de stem', r);
     await ev(() => { if (misSnd) misSnd.pause(); misS.v.t = 40; misSnd && (misSnd.currentTime = 25.1); }); await wacht(1200); await schiet('venster_eind');
     r = await ev(() => { const k = document.getElementById('misdicht').getBoundingClientRect(); return { l: k.left, t: k.top, b: k.bottom, e: document.elementFromPoint(k.left + k.width / 2, k.top + k.height / 2).id }; });
     kijk(r.e === 'misdicht' && r.b < 1080, 'Close is te klikken', r);
     await p.click('#misdicht'); await wacht(1500); await schiet('melding');
-    kijk(await ev(() => misMeldingAan() && !misVensterAan() && misSnd.paused && misS.fase === 'melding'), 'Close: de stem stopt, de zijmelding komt');
+    kijk(await ev(() => misMeldingAan() && !misVensterAan() && misSnd.paused && misS.fase === 'melding'), 'Close: de stem stopt, de zijmelding komt'); kijk(await ev(() => !skipHintAan), 'en de balk Skip is weg');
     kijk(await ev(() => !bandieten.length), 'nog geen Joyembe');
     await p.keyboard.press('e'); await wacht(250); await schiet('melding_vlucht'); await wacht(600);
     kijk(await ev(() => misS.fase === 'actief' && !misS.m && MENUBALK.find(m => m.k === 'quest').el.classList.contains('nieuw')), '"I understand": naar het boekje, dat gloeit');
