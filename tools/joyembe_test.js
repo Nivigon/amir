@@ -1,6 +1,6 @@
 // Joyembe (JOY) en de Mystery Mission (MIS) in Joyembe: Test 1: de envelop kopen en openen, het venster met de woorden en de stem, de
 // zijmelding, het aanlopen met wachten en raaf, de halve schildklappen, zijn dolken en zijn zwaard, zijn dood, het questlog, de zak en
-// het mislukken. node tools/joyembe_test.js [map voor de afdrukken] [--deel missie|gevecht|wacht|mislukt|sandbox]
+// het mislukken. node tools/joyembe_test.js [map voor de afdrukken] [--deel missie|gevecht|wacht|mislukt|sjaal|sandbox]
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const args = process.argv.slice(2), di = args.indexOf('--deel'), deel = di >= 0 ? args.splice(di, 2)[1] : null;
@@ -24,7 +24,7 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
   };
   const stap = s => ev(s);
   // open het venster en sla de stem over
-  const aannemen = async () => { await ev(() => { misS.fase = 'brief'; buitZet('missie'); misOpen('missie'); }); await wacht(300); await p.keyboard.press('e'); await wacht(900); await p.keyboard.press('e'); };
+  const aannemen = async () => { await ev(() => { misS.fase = 'brief'; buitZet('missie'); misOpen('missie'); misVraag(true); }); await wacht(300); await p.keyboard.press('e'); await wacht(900); await p.keyboard.press('e'); };
 
   if (doe('missie')){
     await start();
@@ -37,7 +37,11 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
     r = await ev(() => ({ goud, fase: misS.fase, tas: invLijst() })); kijk(r.goud === 20 && r.fase === 'brief' && r.tas.includes('missie'), 'gekocht: 20 goud eraf, envelop in de tas', r);
     await schiet('na_koop');
     await p.keyboard.press('i'); await wacht(300); await ev(() => { document.querySelectorAll('#invui .invvak')[0]; invKeus = invLijst().indexOf('missie'); invUIToon(); }); await wacht(300); await schiet('tas');
-    await p.click('#invgebruik'); await wacht(700);
+    await p.click('#invgebruik'); await wacht(500); await schiet('vraag');
+    kijk(await ev(() => misS.vraag && !misS.v && invLijst().includes('missie')), 'Open: eerst de vraag, de envelop zit nog in de tas');
+    await p.click('#misvr .nee'); await wacht(300); kijk(await ev(() => !misS.vraag && misS.fase === 'brief' && invLijst().includes('missie')), 'Maybe later: hij blijft in de tas');
+    await ev(() => misOpen('missie')); await wacht(200); await p.keyboard.press('Escape'); await wacht(200); kijk(await ev(() => !misS.vraag && misS.fase === 'brief' && !paused), 'Escape: ook later, geen pauze');
+    await ev(() => misOpen('missie')); await wacht(200); await p.click('#misvr .ja'); await wacht(700); kijk(await ev(() => !invLijst().includes('missie')), 'I accept: de envelop is weg');
     kijk(await ev(() => misVensterAan() && !invUIAan && !paused && misS.fase === 'lezen'), 'Open: de tas dicht, het venster open, het spel loopt');
     await wacht(6500); await schiet('venster_midden');
     r = await ev(() => ({ stem: !!misSnd && !misSnd.paused, t: misS.v.t, klank: misSnd && misSnd.currentTime, licht: misWoorden.filter(w => +w[0].style.opacity > 0.9).length })); kijk(r.t > 5 && r.licht > 2 && r.licht < 36, 'de woorden lichten op met de stem', r);
@@ -98,9 +102,20 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
     await ev(() => { opnieuw(); }); await tot(() => running && !dead); await wacht(500); r = await ev(() => ({ fase: misS.fase, goud, plek: jer.plek, tas: invLijst(), n: bandieten.length })); kijk(r.fase === 'geen' && r.goud === 40 && r.plek === 'sb' && !r.tas.length && !r.n, 'opnieuw: alles weer van voren af aan', r);
     await ev(() => { window.sterf = false; });
   }
+  if (doe('sjaal')){                                  // de sjaal en de ketting in elke animatie: vergroot op zijn hoofd
+    await start(); await aannemen(); await tot(() => bandieten.length === 1); await ev(() => { schildmannen.length = 0; });
+    const nu = async n => { const v = await ev(() => { const s = bandieten[0], z = viewZoom(); return { x: (W / 2 / z + s.x - world) * z, st: s.state, f: s.frame, ok: !!s.sjaal && s.sjaal.st.every(q => q.every(c => isFinite(c[0]) && isFinite(c[1]))), l: s.sjaal ? Math.max(...s.sjaal.st.map(q => q.slice(1).reduce((m, c, i) => m + Math.hypot(c[0] - q[i][0], c[1] - q[i][1]), 0))) : 0 }; });
+      if (shots) await p.screenshot({ path: path.join(shots, 'joy_s_' + n + '.png') }); return v; };
+    const set = async (st, fr) => { await p.evaluate(([st, fr]) => { const s = bandieten[0]; s.joy.fase = 'proef'; s.joy.doe = 'slag'; s.raaf.fase = 'vast'; window._zet && clearInterval(window._zet); window._zet = setInterval(() => { const fl = st === 'flinch'; if (s.state !== (fl ? 'run' : st)) banSet(s, fl ? 'run' : st); if (fl){ s.rust = 0.4; s.traag = 0.5; } s.frame = fl ? 0 : fr; s.acc = 0; world = s.x + (st === 'run' ? 4 : 2.2) * joyA(); }, 8); }, [st, fr]); await wacht(700); };
+    const uit = [];
+    uit.push(await nu('loop'));
+    for (const [st, fr] of [['idle', 5], ['walk', 4], ['run', 3], ['slag', 18], ['worp', 40], ['worp', 57], ['flinch', 2], ['look', 5], ['look', 45], ['dood', 6], ['dood', 9], ['dood', 11]]){ await set(st, fr); uit.push(await nu(st + fr)); }
+    await ev(() => { clearInterval(window._zet); });
+    kijk(uit.every(u => u.ok && u.l < 85), 'de sjaal blijft heel in elke animatie', uit.map(u => u.st + u.f + ':' + Math.round(u.l)).join(' '));
+  }
   if (doe('sandbox')){
     await ev(() => { if (running) toMenu(); startSandbox(); }); await tot(() => running && sandbox && !laadWacht, 60000); await wacht(500);
-    for (const k of ['zet', 'wek', 'jeradi', 'venster', 'melding', 'gelukt', 'mislukt']){ await ev('sbJoyembe("' + k + '")'); await wacht(1200); await schiet('sb_' + k); }
+    for (const k of ['zet', 'wek', 'jeradi', 'venster', 'melding', 'gelukt', 'mislukt', 'ander', 'vraag']){ await ev('sbJoyembe("' + k + '")'); await wacht(1200); await schiet('sb_' + k); }
     let r = await ev(() => ({ n: bandieten.filter(s => s.joy).length, w: schildmannen.filter(s => s.lw).length })); kijk(r.n === 1 && r.w === 2, 'sandbox: een Joyembe, twee wachten', r);
     await ev(() => sbJoyembe('weg')); await wacht(200); kijk(await ev(() => !bandieten.some(s => s.joy) && !schildmannen.some(s => s.lw) && !jer.plek), 'Weg ruimt op');
   }
