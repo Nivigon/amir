@@ -53,6 +53,29 @@ werkten: "same brush as the weathered tower wall", "NOT a photo, NOT a 3D render
   op een echte screenshot van het spel en op spelschaal.
 - Een tool om animaties te bekijken of af te stellen is altijd een kloon van de bestaande Animeer tool.
 
+### Een aanval bouw je in vijf stukken (regel 23, Tom, 28-12-2026)
+
+Grok geeft de beweging, niet de timing: elk beeld duurt in de clip even lang (rond 40 ms), en dan voelt een aanval traag en zonder klap.
+Zet daarom bij elke nieuwe vijand de tijden zelf, meteen bij het inbouwen. Gemeten aan N'ondo (`NAN_TEMPO`, kruishaal en steek):
+
+| stuk | wat je ziet | tijd | richtgetal |
+| --- | --- | --- | --- |
+| 1 aanloop | wapen naar achteren, hij hangt op het verste punt | het langst, rond 40% | 0,45 tot 0,7 s, waarvan 0,3 tot 0,55 s stil op een beeld |
+| 2 versnelling | de eerste beelden van de haal | rond 5% | 2 of 3 beelden van 24 ms |
+| 3 haal | het wapen gaat door het raakvlak, hij schiet zelf naar voren | rond 10% | 5 tot 7 beelden van 16 tot 20 ms |
+| 4 klap | het eindpunt staat even stil | rond 10% | 1 beeld van 120 tot 150 ms |
+| 5 herstel | terug naar de vechthouding | de rest | 35 tot 60 ms per beeld; hier is hij open |
+
+- **Aanloop:** wissel de lengte uit een knikkerzak (drie waarden), anders leert de speler een vast ritme. Een zware aanval krijgt een langere aanloop dan een lichte.
+- **Naar voren:** in de haal zelf, niet in de aanloop. Richtgetal 0,5 tot 0,65 Amir per haal, bovenop de reis uit de clip (`uitval`). Laat hem dan ook van verder weg
+  beginnen, en stop hem vlak voor Amir. Wie op tijd achteruit loopt, moet nog steeds ontsnappen.
+- **Een tweede haal in dezelfde aanval** krijgt een korte eigen aanloop (60 tot 150 ms) en daarna weer stuk 2 tot en met 5.
+- **Een worp** heeft dezelfde stukken; tot hij loslaat rond 0,9 s, anders is er te weinig tijd om te reageren.
+- **Geluid:** de zwiep begint op stuk 2, de klap hoort bij stuk 4. Stof bij de voet die landt.
+- **Beenritme:** rennen op het tempo van Amir bij dezelfde snelheid (rond 1,2 s voor twee passen). Trager ziet er suf uit.
+- **Vraag het Grok al zo:** ruimte voor de uitval in beeld, een duidelijke aanloop met het wapen ver naar achteren, en een eindhouding. Snelheid vraag je niet.
+- **Maat:** meet hoe hoog zijn kruin komt in de vechthouding, niet alleen rechtop, en leg zijn hoofd naast dat van Amir en Reinier.
+
 ## Nieuwe personages
 
 - Vanaf het eerste startbeeld felle, duidelijk verschillende vlakke kleuren per zone, zodat een script

@@ -211,3 +211,8 @@ basis, ook in de solo levels, overal behalve in de testlevels. Vraagt hij een wi
 testlevel, dan verandert het dus overal mee: Survival, The Clay City, The Ember Road en de Co-op episodes, solo en samen. De kit staat in
 `VUUR_BASIS` (gezet door `mpWapenLevel`), de getallen in `VS`, `KAL` en `ILUVATAR`, en wat je koopt in `MPC_WINKEL`; zet er dus nooit een uitzondering
 voor een enkele modus bij. De testlevels zijn de reeks Mwenge, de levels met het keuzescherm en Reinier (Elite tests). Nakijken: `node tools/vuurbasis_test.js`.
+
+**23. Een aanval heeft vijf stukken.** Op verzoek van de opdrachtgever (28-12-2026): elke nieuwe vijand krijgt van het begin af aan een langere
+aanloop, en de rest van de tijd goed verdeeld over versnelling, haal, klap en herstel, met een echte beweging naar voren in de haal. Neem dus nooit
+het tempo van de Grok-clip over. De tabel met richtgetallen staat in `notities/art-stijl.md` ("Een aanval bouw je in vijf stukken"), het voorbeeld
+is `NAN_TEMPO` (N'ondo). Meet het na voor je het laat zien: tijd tot het eerste raakbeeld, en hoeveel Amir hij naar voren komt.
