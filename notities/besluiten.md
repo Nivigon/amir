@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 28-12-2026 | De versie van N'dondo uit Test 3 (`NAN_TEMPO`) geldt nu ook in Survival, Co-op en de sandbox; Test 2 blijft de oude, als vergelijking. Keuze van Claude: in Co-op telt een klap of speer dubbel als de gast hem open zág toen hij sloeg of gooide. Levens, schade en buit zijn gelijk gebleven | Tom gaf akkoord op Test 3; de kijk van de gast telt, anders is dubbel door de vertraging een gok | notities/nando.md |
 | 28-12-2026 | Het Kill Book krijgt zijn definitieve uiterlijk: het zwarte boek met de schedel, opengeslagen, in de lobby en in het spel hetzelfde (vervangt het tijdelijke uiterlijk) | Tom koos A uit twee voorstellen; B was een houten trofeeenkast met vakjes | notities/kill-book.md |
 | 28-12-2026 | Het cadeau van 50 Play Points is alleen voor nieuwe spelers; wat bestaande spelers al kregen blijft staan | Tom: bestaande spelers kregen de basisoutfit van Mwenge gratis, alleen nieuwe spelers horen 50 punten te krijgen | notities/play-points.md |
 | 28-12-2026 | De schouderstoot van Torch doet 1 schade op elites en bazen, zonder verdoving of duw; Amir stopt tegen hem aan en Momentum telt mee. Gewone vijanden blijven zoals ze waren | Tom: geen stun bij elites, maar wel een normale hit. Eerst deed hij niets en was je je stoot kwijt. Niet meer dan 1 omdat Amir in de sprong onkwetsbaar is | `notities/vuurspuwer-kit.md` |
