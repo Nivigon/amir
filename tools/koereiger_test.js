@@ -17,11 +17,12 @@ const srv = http.createServer((q, r) => {
   p.on('pageerror', e => zeg(false, 'fout in de pagina: ' + e.message));
   p.on('console', m => { if (/is not defined|lus hangt|TypeError|ontbreekt: (koereiger|sounds)/.test(m.text())) zeg(false, m.text().slice(0, 200)); });
   if (EXTRA === 'cb') await p.addInitScript(() => localStorage.setItem('amir.chromebook', '1'));
-  await p.goto('http://127.0.0.1:' + srv.address().port + '/index.html');
+  await p.route(u => !u.href.startsWith('http://127.0.0.1'), r => r.abort());   // zonder netwerk naar buiten wacht het laden anders
+  await p.goto('http://127.0.0.1:' + srv.address().port + '/index.html', { waitUntil: 'commit', timeout: 60000 });
   await p.waitForFunction(() => typeof mpSoloOpen === 'function'); await p.waitForTimeout(1200);
   await p.evaluate(() => mpSoloOpen()); await p.waitForTimeout(600);
   await p.evaluate(k => { window.mpcVersieKies = () => 'dag'; pvp.inst.kaart = k; mpStart(); }, DEEL === 'meet' && KAART === 'raid' ? 'raid' : 'ishmul');
-  await p.waitForFunction(() => pvp && pvp.coop && running && !laadWacht && koeMeta, null, { timeout: 120000 });
+  await p.waitForFunction(() => pvp && pvp.coop && running && !laadWacht && koeMeta, null, { timeout: 420000 });
   await p.evaluate(() => { pvp.coop.fase = 'wacht'; pvp.coop.klok = 1e9; godMode = true; mpcVersieZet('dag'); drukteZet('uit'); });
   await p.waitForTimeout(800);
   if (DEEL === 'gedrag') await gedrag(p);
@@ -49,7 +50,7 @@ async function gedrag(p){
     B = zet(grond, 2.5); atkFrame = 2; loop(2); zegT(B.fase === 'schrik', 'grond: een slag vlakbij'); atkFrame = -1;
     B = zet(boom, 1); amirRenStand = 2; loop(60); zegT(B.fase === 'rust', 'boom: Amir rent eronderdoor, hij blijft');
     B = zet(boom, 1); atkFrame = 2; loop(2); zegT(B.fase === 'schrik', 'boom: een slag eronder'); atkFrame = -1;
-    loop(20); zegT(koeS.veer && koeS.blad.length === KOE.blad.n, 'de tak veert en er dwarrelen zes blaadjes'); loop(200); zegT(!koeS.veer && !koeS.blad.length, 'en na drie seconden is dat klaar');
+    loop(20); zegT(koeS.veer.length && koeS.blad.length === KOE.blad.n, 'de tak veert en er dwarrelen zes blaadjes'); loop(200); zegT(!koeS.veer.length && !koeS.blad.length, 'en na drie seconden is dat klaar');
     B = zet(dak, 1.2, 760); onGround = true; loop(3); zegT(B.fase === 'schrik', 'dak: Amir op zijn hoogte');
     B = zet(L[4], 0.8); loop(30); zegT(B.fase === 'rust', 'fontein: er gewoon langs lopen mag');
     B = zet(grond, 1.2); loop(3); const v = { x: B.x - 4.5 * A, hp: 1, state: 'loop' }; snakes.push(v); const leeft = drukLeeft(v); loop(12);
@@ -68,7 +69,7 @@ async function gedrag(p){
     // de rondes
     for (const k of ['ishmul', 'raid']){
       const lv = level; level = Object.assign({}, lv, { koereiger: k }); let leeg = 0, erg2 = 1e9, max = 0, tel = {}, zelfde = 0, vorig = null;
-      for (let i = 0; i < 400; i++){ const u = koePlan(koeS); if (!u.length) leeg++; max = Math.max(max, u.length); if (u.length === 2) erg2 = Math.min(erg2, Math.abs(koeMid(u[0]) - koeMid(u[1])));
+      for (let i = 0; i < 400; i++){ const u = koePlan(koeS).filter(P => !P.leden); if (!u.length) leeg++; max = Math.max(max, u.length); if (u.length === 2) erg2 = Math.min(erg2, Math.abs(koeMid(u[0]) - koeMid(u[1])));
         for (const P of u) tel[KOE.plek[k].indexOf(P)] = (tel[KOE.plek[k].indexOf(P)] || 0) + 1; if (vorig && u.some(P => vorig.includes(P))) zelfde++; if (u.length) vorig = u; }
       zegT(!zelfde && Math.abs(leeg - 100) < 2 && max === 2 && erg2 > KOE.uitElkaar, k + ': 400 rondes, ' + leeg + ' leeg, hooguit ' + max + ', minstens ' + erg2 + ' px uit elkaar, plekken ' + JSON.stringify(tel) + ', zelfde als vorige ' + zelfde); level = lv;
     }
@@ -88,10 +89,10 @@ async function meet(p){
   //    die steeds opvliegt, met veren, blaadjes en een overvlieger erbij.
   // 2. de kosten los: hetzelfde tekenwerk 60 keer achter elkaar op een doek zonder wachtrij, met een flush erna. In de lus zelf kan dat
   //    niet: wie daar als eerste iets tekent betaalt voor de wachtrij van wat ervoor kwam (een rood vierkantje mat ook 18 ms)
-  await p.evaluate(() => { world = koeMid(KOE.plek[level.koereiger][0]) + 250; ph = 0; });
+  await p.evaluate(() => { world = koeMid(KOE.plek[level.koereiger].find(o => !o.leden)) + 250; ph = 0; });
   await p.waitForTimeout(5000);                        // eerst rust: Automatisch kan nog naar Soepel gaan
   const r = await p.evaluate(async () => {
-    const o = koeTeken, ov = koeOverTeken, bt = koeBoomTeken, P = KOE.plek[level.koereiger][0], tijd = { zonder: [], zit: [], alles: [] }, soorten = Object.keys(tijd);
+    const o = koeTeken, ov = koeOverTeken, bt = koeBoomTeken, P = KOE.plek[level.koereiger].find(o => !o.leden), tijd = { zonder: [], zit: [], alles: [] }, soorten = Object.keys(tijd);
     koePlan = () => []; let met = false, alles = false, t0 = 0, arg = null;
     koeTeken = (...a) => { arg = a; if (!met) return; if (!koeS) o(...a); const nu = performance.now();
       if (!koeS.vogels.length && !koeS.blad.length){ koeS.vogels = [koeNieuw(P, nowScale())]; t0 = nu; }
@@ -105,12 +106,12 @@ async function meet(p){
     }
     const med = a => { a = a.slice().sort((x, y) => x - y); return a.length ? a[a.length >> 1].toFixed(1) : '?'; };
     const los = (f, n = 60) => { flush(); const t = performance.now(); for (let i = 0; i < n; i++) f(); flush(); return ((performance.now() - t) / n).toFixed(2) + ' ms'; };
-    met = false; const A = CHAR_H * nowScale(), S = koeS, zet = () => { S.vogels = [koeNieuw(P, nowScale())]; S.blad = []; S.veer = null; S.plan = []; return S.vogels[0]; };
+    met = false; const A = CHAR_H * nowScale(), S = koeS, zet = () => { S.vogels = [koeNieuw(P, nowScale())]; S.blad = []; S.veer = []; S.plan = []; return S.vogels[0]; };
     ctx.save(); const z = viewZoom(); ctx.setTransform(cv.width / W * z, 0, 0, cv.height / H * z, 0, 0);
     arg[4] = 0; zet(); const zit = los(() => o(...arg));
     const B = zet(); koeSchrik(B, 1, nowScale()); B.gedaan = 6; B.tik = 13; koeBladeren(S, B, A); const schrik = los(() => o(...arg));
     const im = propImg[P.k], h = A * PROPS[P.k].h, w = im.naturalWidth * h / im.naturalHeight, een = los(() => ctx.drawImage(im, 0, 0, w, h));
-    S.veer = { t: 0.08, prop: B.P.prop, x: B.x }; const kx = B.P.prop.koeX, veer = CB_AAN ? 'uit' : los(() => bt(B.P.prop, im, w, h, arg[0], arg[0] + kx - world - w / 2, A)); B.P.prop.koeX = kx;
+    S.veer = [{ t: 0.08, prop: B.P.prop, x: B.x }]; const kx = B.P.prop.koeX, veer = CB_AAN ? 'uit' : los(() => bt(B.P.prop, im, w, h, arg[0], arg[0] + kx - world - w / 2, A)); B.P.prop.koeX = kx;
     if (!S.over){ S.overT = 0; ov(); } const over = los(() => { if (!S.over) S.overT = 0; ov(); }); ctx.restore();
     let mb = 0; for (const im of [...Object.values(koeImgs), koeBladImg, koeOverDoek]) if (im) mb += (im.naturalWidth || im.width) * (im.naturalHeight || im.height) * 4 / 1048576;
     return { 'Chromebook-profiel': CB_AAN, vel: koeImgs.idle.naturalWidth + ' px breed', beelden: soorten.map(k => tijd[k].length + ' ' + k).join(', '),

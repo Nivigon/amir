@@ -163,6 +163,12 @@ meet de versies om en om, want een enkele ronde is vooral ruis.
 sandbox. De kooi breekt pas bij de derde, de stokken tellen niet, en zijn open moment duurt zo'n 1,42 s (`KOOI_DEUK`).
 Daarna de drukte (`KOOI_DRUKTE`): met drie bandieten om Amir wacht hij op afstand, met een over komt hij en slaat hij.
 
+## De raven: tools/raaf_test.js
+
+`node tools/raaf_test.js regels`: blijven ze zitten als je eronderdoor rent, schrikt de hele groep na elkaar, vliegt er een naar de camera, klinkt het
+geluid een keer, en klopt de verdeling over 400 rondes. `node tools/raaf_test.js beeld raid|poort|kofara|toren map`: vijf schermbeelden, van zitten tot weg.
+Met `--cb` het Chromebook-profiel, met `--klein` op 1366 x 768. Het laden duurt een minuut of meer.
+
 ## De koereiger: tools/koereiger_test.js
 
 `node tools/koereiger_test.js gedrag` (een halve minuut): waarvan hij schrikt, de kant waar hij heen vliegt, of zijn voeten blijven staan,
