@@ -91317,12 +91317,14 @@ function gapBetween(a, b){                        // ligt er een ravijn tussen t
   return false;
 }
 function scpBlocked(s, nx){
-  if (cliff_ && nx > cliff_.wall - 80) return true;
-  if (nx < endWall() + 80) return true;
+  // de wand, het eind en een rots houden alleen tegen wie erheen loopt (zoals hardBlocked): wie erin begint (The Broken Tower: uit
+  // de grot) loopt eruit, in plaats van elk beeld om te draaien
+  if (cliff_ && nx > cliff_.wall - 80 && nx > s.x) return true;
+  if (nx < endWall() + 80 && nx < s.x) return true;
   for (const p of plats_){
     if (!blocksMob(s, p, true)) continue;          // van een takel-dek af een terras op mag (een opstapje niet)
-    const half = 60 * (p.wPx / 400);
-    if (nx + half > p.left && nx - half < p.right) return true;
+    const half = 60 * (p.wPx / 400), mid = (p.left + p.right) / 2;
+    if (nx + half > p.left && nx - half < p.right && Math.abs(nx - mid) < Math.abs(s.x - mid)) return true;
   }
   const halfL = SCP_WALK.w * scpScale() * 0.35;
   if (takelAfstap(s, nx + s.dir * halfL)) return false;
@@ -91396,7 +91398,7 @@ function updateScorp(s, dt, plats, cliff){
   if (s.state === 'walk'){
     // patrouilleren rond zijn spawn
     const nx = s.x + s.dir * SCP_WALK_SPD * dt;
-    if (scpBlocked(s, nx) || Math.abs(nx - s.home) > SCP_PATROL) s.dir = -s.dir;
+    if (scpBlocked(s, nx) || (Math.abs(nx - s.home) > SCP_PATROL && Math.abs(nx - s.home) > Math.abs(s.x - s.home))) s.dir = -s.dir;   // te ver weg: alleen omdraaien als hij nog verder loopt
     else s.x = nx;
     s.side = s.dir === 1 ? -1 : 1;
     s.acc += dt * 14;

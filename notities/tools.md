@@ -190,6 +190,10 @@ wapens, elke hinderlaag van elk level, het marktplein met alle vier de handelaar
 `node tools/kofara_deuren_test.js` laat in Co-op per soort een vijand uit een deur op de galerij of het balkon komen en kijkt drie seconden
 of hij daar blijft staan, ook als het venster lager of hoger wordt (`--kaart ishmul` voor Ishmul, `--shots map`, `--html bestand` voor een oude versie).
 
+## De schorpioen uit de grot: tools/schorpioen_grot_test.js
+
+`node tools/schorpioen_grot_test.js`: op The Broken Tower loopt een schorpioen uit de grot naar buiten, met Amir in zicht en ver weg, en blijft hij niet in de rots omdraaien.
+
 ## De maat van groot Kofara: tools/kofara_maat_test.js
 
 `node tools/kofara_maat_test.js [--shots map]`: The Broken Tower naast klein Kofara op een laptop (looptempo, winkelkamer, Amir in beeld), hetzelfde op een
