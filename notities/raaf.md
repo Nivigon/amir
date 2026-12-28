@@ -71,8 +71,20 @@ In rust kiezen ze uit een knikkerzak (nooit `Math.random`), elk op een ander mom
    | 4 | 1,75 | 3,49 | rechts |
 
 2. **De koereiger zit nu op dezelfde tak** (`KOE.plek.kofara`, `dood_hoog`, dx 1,2 en h 3,25). Een van de twee moet daar weg.
-3. **Het geluid.** Gemaakt in ElevenLabs, Tom heeft nog niet gekozen en er staat nog niets in de repo: een schrikroep, een rustige kra en
-   het opvliegen van vier raven. Komt in `sounds/raaf/` (mp3, mono, 96 kbit/s, stilte eraf), originelen in `sounds/raaf/bron/`.
+
+## Geluid
+
+ElevenLabs Sound Effects, door Tom gekozen (28-12-2026), in `sounds/raaf/`, originelen in `sounds/raaf/bron/`. De stilte voorin is eraf en
+ze zijn even hard gemaakt. Claude heeft ze alleen gemeten, niet gehoord. Tom koos ze op de pagina "Raaf kijken en luisteren"
+(https://claude.ai/artifact/QdKMVdZGrMjFufhGA5vNz1), met de momenten hieronder.
+
+| bestand | wanneer |
+| --- | --- |
+| `schrikroep.mp3` (0,4 s) | bij de eerste raaf die schrikt, op beeld `roep` van `schrik`; de derde nog eens op 0,45 van het volume en 0,92 van de snelheid. De andere twee zijn stil |
+| `opvliegen.mp3` (1,2 s) | een keer voor de hele groep, 0,33 s nadat de eerste schrikt |
+| `kra.mp3` (1,5 s) | bij de set `kra`, 0,17 s na het begin (de snavel gaat open) |
+
+Verder zoals de koereiger: zachter naarmate Amir verder weg is, van de kant waar de boom staat. `idle` en `poetsen` zijn stil.
 
 ## Als het gebouwd is
 
