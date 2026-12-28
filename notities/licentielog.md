@@ -93,6 +93,7 @@ hetzelfde voor beelden die in het spel komen. Begonnen op 19-12-2026 (besluit va
 | 28-12-2026 | Grok Imagine (video) | doodanimatie van de schorpioen, gekozen door Tom | `enemies/schorpioen1/dood/`, origineel in `enemies/schorpioen1/bron/` | 3b51dc69-63e0-42fc-8911-2b49f18bab2f | Claude in Toms Grok |
 | 28-12-2026 | Grok Imagine | N'ondo hijgt: de houding en twee clips | `enemies/nando/bron/grok/` (hijghouding, hijg_begin, hijg_lus), de hele ID staat in de bestandsnaam | vanaf de vaste basis van N'ondo | Claude |
 | 28-12-2026 | ElevenLabs (Text to Speech, Eleven v4) | het hijgen van N'ondo: twee keer uit, een keer in | `sounds/nando/` hijguit1, hijgin (versie 2) en hijguit2 (versie 1), originelen `sounds/nando/bron/hijg1_bron.mp3`, `hijg2_bron.mp3` | stem "N'ondo", "[exhausted, out of breath, panting heavily through the mouth, deep hoarse breaths] Hhhah... hhhuh... hhhah... hhhuh..." | Claude |
+| 28-12-2026 | Grok Imagine (afbeelding) | het opengeslagen Kill Book (gekozen door Tom), en de trofeeenkast (afgevallen, alleen de schedel is gebruikt) | `design/killbook/open_boek.webp`, bronnen in `design/killbook/bron/` | boek `f9f47d62-0f74-4b22-9254-ee7e6c09ec0c` (gesprek `840e8679-6163-449c-9a07-3bd76eb6e809`), kast `7a7ee073-8f6c-43d1-94c5-6f587bb36ba3` (gesprek `f40f9573-1937-48d0-9afb-b208aa168752`); "this same old black leather hunter's book from the reference, now lying OPEN and seen straight from above" | Claude in Toms Grok |
 
 ## Van voor 19-12-2026 (na te lopen)
 

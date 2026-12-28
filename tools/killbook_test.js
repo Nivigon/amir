@@ -36,6 +36,7 @@ let fout = 0; const ok = (o, t, i) => { console.log((o ? 'OK   ' : 'FOUT ') + t 
     ok(await p.evaluate(() => [...document.getElementById('mbkaart').children].map(e => e.textContent).join('|') === 'Questlog|L|Your current mission'), 'het kaartje van het questlog');
     await p.mouse.move(900, 300); await T('k'); let z = await zien(p); ok(z.boek && !z.tas && z.p, 'K opent, het spel staat stil', z);
     await p.waitForTimeout(400); await p.screenshot({ path: D + 'stap2_leeg.png' });
+    ok(await p.evaluate(() => { const r = document.querySelector('.kbboek').getBoundingClientRect(); return r.top >= 0 && r.left >= 0 && r.right <= innerWidth; }), 'de schedel en het boek vallen binnen het beeld');
     ok(await p.evaluate(() => document.querySelectorAll('.kbvak.dicht').length === KB.soorten.length), 'alles nog een silhouet');
     await T('k'); z = await zien(p); ok(!z.boek && !z.p, 'K sluit', z);
     await T('k'); await T('Escape'); z = await zien(p); ok(!z.boek && !z.p && await p.evaluate(() => !pauseEl.classList.contains('on')), 'Esc sluit, zonder pauzemenu', z);

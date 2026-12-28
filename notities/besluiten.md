@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 28-12-2026 | Het Kill Book krijgt zijn definitieve uiterlijk: het zwarte boek met de schedel, opengeslagen, in de lobby en in het spel hetzelfde (vervangt het tijdelijke uiterlijk) | Tom koos A uit twee voorstellen; B was een houten trofeeenkast met vakjes | notities/kill-book.md |
 | 28-12-2026 | Het cadeau van 50 Play Points is alleen voor nieuwe spelers; wat bestaande spelers al kregen blijft staan | Tom: bestaande spelers kregen de basisoutfit van Mwenge gratis, alleen nieuwe spelers horen 50 punten te krijgen | notities/play-points.md |
 | 28-12-2026 | De schouderstoot van Torch doet 1 schade op elites en bazen, zonder verdoving of duw; Amir stopt tegen hem aan en Momentum telt mee. Gewone vijanden blijven zoals ze waren | Tom: geen stun bij elites, maar wel een normale hit. Eerst deed hij niets en was je je stoot kwijt. Niet meer dan 1 omdat Amir in de sprong onkwetsbaar is | `notities/vuurspuwer-kit.md` |
 | 28-12-2026 | N'dondo: Test 3 eenvoudiger: geen steek en door meer, de sprong in de wervel als gewone aanval op middelafstand met daarna hijgen, en een langere en diepere aanloop bij de kruishaal. De getallen zijn een keuze van Claude | Tom: hoog en laag was onduidelijk, alles komt optisch hoog langs; de steek leek hoog maar telde als laag | notities/nando.md |
