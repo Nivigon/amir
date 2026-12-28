@@ -4535,20 +4535,20 @@ async function elk(H, G){
   const start = await H.page.evaluate(() => { const ok = !pvpEl('mpstart').disabled; mpStart(); return ok; });
   lobby.push([start, 'iedereen Ready: Start mag']);
   console.log('Start mocht: ' + start);
-  await tot(H.page, () => /Waiting/.test(document.getElementById('laadtel').textContent), null, 240000);   // drie vensters tegelijk laden duurt op een trage machine lang
+  await tot(H.page, () => /Waiting|Wachten/.test(document.getElementById('laadtel').textContent), null, 240000);   // drie vensters tegelijk laden duurt op een trage machine lang
   await wacht(3000);
   // --hapert: wat laat gevraagd wordt (de zonekaarten van de val) hangt nog 14 s; dan mag de host even verder laden
-  if (args.includes('--hapert')) await tot(H.page, () => laadWacht && /Waiting/.test(document.getElementById('laadtel').textContent), null, 60000);
+  if (args.includes('--hapert')) await tot(H.page, () => laadWacht && /Waiting|Wachten/.test(document.getElementById('laadtel').textContent), null, 60000);
   const hw = await H.page.evaluate(() => ({ w: laadWacht, t: document.getElementById('laadtel').textContent }));
-  meld(hw.w && /Waiting/.test(hw.t), 'een gast laadt nog: de host blijft op het laadscherm (' + hw.t + ')');
-  if (!(hw.w && /Waiting/.test(hw.t))) console.log('     host laadt nog: ' + JSON.stringify(await H.page.evaluate(() => [...laadOpen].slice(0, 6).map(im =>
+  meld(hw.w && /Waiting|Wachten/.test(hw.t), 'een gast laadt nog: de host blijft op het laadscherm (' + hw.t + ')');
+  if (!(hw.w && /Waiting|Wachten/.test(hw.t))) console.log('     host laadt nog: ' + JSON.stringify(await H.page.evaluate(() => [...laadOpen].slice(0, 6).map(im =>
     [decodeURI(im.src || '').replace(location.origin + '/', ''), im.complete, im.naturalWidth, im._laadPoging || 0, im._hangPoging || 0, Math.round(performance.now() - (im._laadSinds || 0))]).concat([laadJsonOpen, warmRij ? warmRij.length : null]))));
   await traag.page.evaluate(() => { window.__houd = false; });
   if (args.includes('--wijk')){                      // een straat: de host krijgt Start als iedereen geladen is, de gast wacht op hem
     const op = await tot(H.page, () => document.getElementById('laadstart').classList.contains('klaar'), null, 120000);
     await wacht(1500); const gw = await G.page.evaluate(() => { const b = document.getElementById('laadstart'); b.click(); return [laadWacht, b.disabled, b.textContent].join(); });
     if (shots){ fs.mkdirSync(shots, { recursive: true }); for (const r of ramen) await r.page.screenshot({ path: path.join(shots, 'wijk_laad_' + r.wie + '.png') }); }
-    lobby.push([op && gw === 'true,true,Waiting for the host...', 'laadscherm: de host krijgt Start, de gast wacht op hem (' + gw + ')']);
+    lobby.push([op && /^true,true,(Waiting for the host|Wachten op de host)\.\.\.$/.test(gw), 'laadscherm: de host krijgt Start, de gast wacht op hem (' + gw + ')']);
     await H.page.keyboard.press('Enter');
     for (const r of ramen) await r.page.evaluate(() => { window.__auto = true; });
   }
