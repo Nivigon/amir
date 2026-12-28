@@ -73,6 +73,7 @@ let fout = 0; const ok = (o, t, i) => { console.log((o ? 'OK   ' : 'FOUT ') + t 
     await T('k'); ok(!(await zien(p)).boek, 'niet over het paneel'); await p.evaluate(() => wijkDicht());
     await p.evaluate(() => { kbO().g.hyena = 1; kbOpenen(); kbKies('hyena'); }); await p.mouse.move(100, 1000); await p.waitForTimeout(300); await p.screenshot({ path: D + 'stap2_guide.png' });
     const past = await p.evaluate(() => KB.soorten.map(s => { kbKies(s.id); const r = document.querySelector('.kbrechts'), l = document.querySelector('.kblijst'); return r.scrollHeight <= r.clientHeight && l.scrollHeight <= l.clientHeight ? '' : s.id; }).filter(Boolean)); ok(!past.length, 'elke bladzijde past', past);
+    const breed = await p.evaluate(() => { KB.soorten.forEach(s => { kbO().g[s.id] = 1; }); kbToon(); const m = document.createRange(); return [...document.querySelectorAll('.kbvak')].filter(b => { m.selectNodeContents(b.children[1]); return m.getBoundingClientRect().width > b.getBoundingClientRect().width - 4; }).map(b => b.dataset.id); }); ok(!breed.length, 'elke naam past in zijn vakje', breed); await p.screenshot({ path: D + 'stap2_vol.png' });
     await p.setViewportSize({ width: 1280, height: 600 }); await p.waitForTimeout(300); await p.screenshot({ path: D + 'klein.png' }); await p.evaluate(() => kbDicht());
     ok(!p.fouten.length, 'geen fouten en geen 404', p.fouten);
   };
