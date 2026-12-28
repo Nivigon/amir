@@ -3161,7 +3161,8 @@ async function terugProef(R){
     // de eerste keer: de speer uit zijn hand ligt verderop in de grond, en een tweede ligt los nog verder
     const gStok = stokken.includes('gast');            // --stokken gast: na het terugkomen weer de stokken (de keuze van de host, niet van dit apparaat)
     const ligt = ronde.startsWith('de oude') && !gStok && !vuur.includes('gast') ? await G.page.evaluate(() => {
-      const a = Math.round(world - 260), b = Math.round(world - 520);
+      const k = world - 520 > endWall() + 220 ? -1 : 1;   // binnen de wereld: een speer voorbij de rand haalt het spel zelf terug
+      const a = Math.round(world + k * 260), b = Math.round(world + k * 520);
       spear = false; spearFound = false; spearX = a; spearH = null; speerBlauw = false;
       losseSperen.push({ x: b, h: terrainH(b), zij: 1, soort: 'eigen', blauw: false, wiebel: 0 });
       return [a, b];
@@ -3200,7 +3201,7 @@ async function terugProef(R){
     meld(g.ronde === h.ronde && g.lobby === 'coop', ronde + ': dezelfde ronde als de host (' + g.ronde + ' en ' + h.ronde + ')');
     meld(Math.abs(g.vij - h.vij) <= 1, ronde + ': dezelfde vijanden (gast ' + g.vij + ', host ' + h.vij + ')');
     for (const [w, r] of [['gast', G], ['host', H]]){ const k = await r.page.evaluate(() => ({ n: KLEURMIS.n, wat: KLEURMIS.wat, br: pvp.broek.join(), kl: outfitsNu().map(q => q.id).join() })); meld(!k.n && !!k.kl, ronde + ': bij de ' + w + ' alles op kleur na het terugkomen (' + k.kl + (k.n ? ', mis ' + k.n + ': ' + k.wat.join(', ') : '') + ')'); }
-    const neer = await G.page.evaluate(() => window.__neer); meld(!!neer && neer[1] != null && Math.abs(neer[0] - neer[1]) < 400, ronde + ': naast de host (' + neer + ')');
+    const neer = await G.page.evaluate(() => window.__neer); meld(!!neer && neer[1] != null && Math.abs(neer[0] - neer[1]) < 400, ronde + ': naast de host (' + neer + (await H.page.evaluate(() => dead) ? ', de host ligt dood' : '') + ')');
     const vroeg = await G.page.evaluate(() => { const A = pvp.anders[0], g = A.g, l = lives; A.g = null; world = -2550; pvp.herin = { st: null }; mpTerugNaLos(); A.g = g; lives = l; return [world, A.nu.x]; });
     meld(Math.abs(vroeg[0] - vroeg[1]) < 400, ronde + ': ook als er nog geen beeld van de host is (' + vroeg + ')');
     const wp = await G.page.evaluate(() => ({ w: pvp.wapen[pvp.mij], stok: STOK_AAN, hand: spear || spearFound, br: pvp.broek[pvp.mij], lijst: mpBroekLijst() === MP_VACHT }));

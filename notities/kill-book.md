@@ -35,6 +35,8 @@ Proef: `node tools/killbook_test.js [--deel spel|menu|tel]`, samen `node tools/m
   Een val of een kei telt samen voor niemand. De sandbox en de Test van de Maker tellen niet mee.
 - **Bewaard** per testernaam op het apparaat (`amir.killbook.<naam>`, `kbO`): `g` gedood, `b` guide gevonden, `z` de knikkerzakken, `n` nieuw en nog niet bekeken, `k` guides waarvan je het al weet, `l` de knop licht op, `t` hoe vaak je hem doodde, `d` hoe vaak hij jou, `w` wat nog niet in een logregel zat.
 - **Een geschilderd boek**: het uiterlijk is alleen `.kbboek`, de inhoud staat in `.kblinks` en `.kbrechts` op de plek van `KB.vlak`. Zet het beeld in `KB.beeld`, de maat in `KB.maat` en de twee vlakken in `KB.vlak`; de rest verandert niet.
+- **Het grote beeld rechts** is hooguit 152 px hoog en 44% breed (`.kbplaat img`; Tom, 28-12-2026: de helft kleiner). Het boek schaalt tot 1,5 keer mee en een scherp scherm verdubbelt dat nog eens,
+  dus groter wordt een portret van 440 px hoog wazig.
 - De lijst links past net zonder scrollen (zes op een rij). Komt er een rij bij, kijk dan of dat nog zo is: de test meldt het ("elke bladzijde past").
 
 ## De guides
