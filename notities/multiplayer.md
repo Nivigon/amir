@@ -640,7 +640,10 @@ Het blok `// ---- multiplayer: de winkel en de economie van Co-op (stuk 3) ----`
   rondom.
 - Wie dood de winkel in gaat, staat op met 1 leven (de kalebas in de winkel vult de rest).
 
-### Het geheim van de winkel in Ishmul (easter egg, 21-11-2026)
+### Het geheim van de winkel van Duka (easter egg, 21-11-2026)
+
+Op elke Co-op map met zijn winkelkamer: Ishmul, The Raid en sinds 28-12-2026 ook Kofara en The Broken Tower (The Dye Yard). `MP_COOP_LEVEL` geeft de winkel
+zijn `geheim`, de andere maps nemen dat over; de kamer zelf komt uit `mpcAchterkamer()`. Niet op het marktplein van The Ember Road en in Stad 24.
 
 Gevraagd: "een winkel waar je met een geheim trucje achter de toonbank komt en in de achterkamer een kist met goud vindt,
 af en toe in Ishmul". Het geheim zit maar in de helft van de winkelbezoeken (op verzoek 20-12-2026; eerder elk bezoek): de host trekt per bezoek een knikker uit `WINKEL.geheim.zak` (1 op 2, `winkelGeheimZak`, `mpcWinkelGeheimKans`) en stuurt het mee in het bericht `winkel` als `g`. Zonder geheim draait Duka zich dat bezoek nooit naar achteren. Zit het erin, dan loopt de marktman maar 1 op 10 keer dat zijn rust om is naar achteren (`achterKans`, dat is gemiddeld eens per 75 s, 8% van de tijd met zijn rug naar je toe). `mpcWinkelIn(g)` zet `winkelGeheimZet` en maakt de kist dicht en vol (`kistReset(true)`: een baaskist van Reinier blijft staan, en een open buitvenster gaat dicht; eerder bleef dat venster in de winkel in beeld, 02-12-2026). De host is de baas over de marktman: hij beslist waar Duka loopt en wanneer hij zich afdraait, en stuurt zijn stand mee in elk standbericht (`dk` in `'v'`, `dukaNetUit`, `dukaNetIn`); een gast laat hem alleen tussen twee berichten verder lopen (`dukaGastStap`), zodat iedereen dezelfde Duka ziet en ieder alleen achter de toonbank komt als die Duka zijn rug toekeert. Eerder liep hij op elke laptop zijn eigen rondje, en zag je een teamgenoot achter de toonbank springen terwijl jouw Duka je aankeek (27-11-2026). Staat de host zelf in de achterkamer, dan loopt Duka bij hem gewoon door. Wordt een gast betrapt, dan speelt die zijn regie alleen bij zich en luistert hij zolang niet naar de host. `tools/mptest.js --proef --winkeleerst --spelers 2` kijkt na dat Duka overal gelijk is. Het trucje (zie "het geheim" in `notities/stad.md`) loopt per speler op zijn eigen laptop. De
@@ -788,6 +791,8 @@ galerij, de kraam en de props komen uit `STAD_26`. `kofKaart(id)` is waar voor a
   ze gelijk aan klein Kofara. Tot 27-12-2026 was het 900: toen liep iedereen 22% trager en was de winkel van Duka 7,6 Amir breed in plaats van 9,7.
 - **Dieren** (`torenSpawn`): uit de grot links, het hol tussen toren en stad, en de kooien rechts, uit een knikkerzak. Een hol waar een
   speler binnen 1,6 Amir van staat doet niet mee (`vrij`). Een dier begint in het donker van het gat (`holTeken`; de gasten krijgen `hol`).
+  De grot ligt achter de rand van de map: een vijand die daar begint moet eruit kunnen lopen. Een rand houdt daarom alleen tegen wie
+  erheen loopt (`hardBlocked`, en sinds 28-12-2026 ook `scpBlocked`; daarvoor bleef de schorpioen in de rots elk beeld omdraaien).
 - **Mensen** komen uit de deuren van klein Kofara en uit de open gaten van de toren (beneden en op de galerij). Een ruine heeft geen
   houten deur (`mpcDeurGat`).
 - **In de buurt** (`nabij: 15` Amir, `mpcNabij`): alleen deuren en holen bij een levende speler. Zo hoeven 1 of 2 spelers niet de hele
@@ -796,7 +801,7 @@ galerij, de kraam en de props komen uit `STAD_26`. `kofKaart(id)` is waar voor a
   de verte staat aan met `rotslaag`.
 - **Lijsten**: eigen high scores (`HS_MAPS`), en Random map kiest hem pas met 3 of 4 spelers.
 
-Testen: `node tools/kofara_maat_test.js` (tempo, winkel, tonplekken), `node tools/kofara_deuren_test.js --kaart toren`, `node tools/kofara_rand_test.js --kaart toren` en `node tools/mptest.js --kaart toren --vier --cb`.
+Testen: `node tools/kofara_maat_test.js` (tempo, winkel, tonplekken), `node tools/kofara_deuren_test.js --kaart toren`, `node tools/kofara_rand_test.js --kaart toren`, `node tools/schorpioen_grot_test.js` (de schorpioen uit de grot) en `node tools/mptest.js --kaart toren --vier --cb`.
 
 ## Ishmul, de voorstad (gebouwd, 19-11-2026)
 

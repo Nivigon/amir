@@ -77,6 +77,7 @@ regel, lees dan die regel daar.
 21. **Wat je in ElevenLabs of Grok maakt, log je meteen** in `notities/licentielog.md` (bewijs van het betaalde account).
 22. **De vuurspuwer heeft een basis** (`VUUR_BASIS`): de kit van Co-op Survival, overal behalve in de testlevels. Een wijziging aan hem geldt overal,
     tenzij Tom het over een testlevel heeft.
+23. **Een aanval van een vijand heeft vijf stukken**: lange aanloop, versnelling, haal met uitval, klap, herstel. Nooit het tempo van de Grok-clip (`notities/art-stijl.md`).
 
 ## Waar de rest staat
 

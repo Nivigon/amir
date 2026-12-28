@@ -26,10 +26,21 @@ Een toets tijdens een slag wordt onthouden en volgt erop. "Bleed quiet." klinkt 
 **De bestanden.** `enemies/nando/beeld/<beeld>.webp`: 446 beelden, lijf en zwaard samen, strak bijgesneden, uit de originele Grok-clips
 (`bron/grok/`, hele ID in de naam). De letter is de clip, het getal het clipbeeld. `nando.json`: per beeld de plek, per animatie
 `[beeld, ms, dx, dy, reis]`; `reis` is hoe ver de slag hem vooruit brengt (min is naar voren). Schaal 1,44 px per eenheid, 280 eenheden is
-zijn lengte (1,3 Amir). Wat er op welk beeld klinkt staat in `NAN.tik`. Slag, stap en worp zijn bestaande geluiden; zijn stem is van hem.
+zijn lengte (`NAN.tall`: 1,5 Amir rechtop, dus groter dan Reinier met 1,37; op 28-12-2026 eerst 1,3, toen 1,37. Hij vecht
+diep door zijn knieen: in de vechthouding stak hij met 1,37 niet boven Amir uit, en zijn hoofd was even groot als dat van Amir). Zijn zwaard zit in de beelden zelf en is op 28-12 opnieuw gebakken: iets langer ten opzichte van zijn lijf
+(154,5 op het beeld van 640, was 148). Wat er op welk beeld klinkt staat in `NAN.tik`. Slag, stap en worp zijn bestaande geluiden; zijn stem is van hem.
+
+**Zijn voeten (28-12-2026):** in de clips schuift hij tijdens een slag naar achteren, waardoor beide voeten zweefden. `python3 tools/nando_voeten.py` zet per beeld de
+laagste voet op de looplijn (`dy` in `nando.json`); draai hem na nieuwe beelden of een nieuwe animatie. Zijn verste voet staat in rust 0,081 Amir hoger (bij 1,5 Amir)
+(perspectief, bij de anderen zo'n 0,05). Decor begint op 0,092; `rotshol` en `grotmond` hebben daarom `sink: -0.01`.
 
 **De stem** (ElevenLabs, "N'ondo", Congolees accent, `sounds/nando/`): Two blades. One grave. / Catch. / Too slow. / Bleed quiet., een
 pijnkreun en een laatste adem. Van elk de eerste versie, van de laatste adem de tweede.
+
+**Licht, schaduw en stof** (Tom, 28-12-2026). Als vijand heeft hij overal, ook in Co-op, de schaduw van Amir en de bandiet: zijn eigen beeld als silhouet, van
+de zon af (`ndoSchaduw`), en het licht van een lage zon, een fakkel of een raam op hem (`persLicht`, onderaan `nanBeeldTeken`). Is het druk (`drukAmirSober`),
+dan een platte ellips en geen licht, en als lijk ook. Ver weg houdt hij zijn schaduw, anders dan de bandiet: hij is er maar een. In Test 1 (je bestuurt hem zelf) nog de oude zachte vlek. Stof bij elke stap in de ren (`ndoRenStof`, zandkleurig),
+niet bij het lopen: net als Amir, die alleen in de sprint stof maakt (`LOOPSTOF`).
 
 ## Het gevecht (NDO, N'ondo: Test 2)
 
@@ -66,6 +77,15 @@ waarschuwing hing op het eerste beeld. Amirs tweede stokslag doet zijn zwaai in 
   vliegt een tiende trager (`NAN_TEMPO.worp`). Het grote zwaard is niet anders.
 - **De benen** (Tom, 28-12: de ren ziet er suf uit): twee passen in 1,16 s in plaats van 1,88 (`NAN_TEMPO.benen`), het beentempo van Amir op die snelheid. Hij rent
   niet harder, dus zijn voet schuift iets. De lus heeft maar 9 beelden, dus trager hapert hij ook. De voetstappen staan overal harder (`NAN.tik`).
+- **De geluiden** (`NAN_TEMPO.tik`, `sounds/nando/`, Toms keuzes van 28-12): woesj zonder metaal (kruishaal, steek), eigen wervel, mesworp 1 en 2 om en om, zwaardworp
+  alleen als hij gooit, een kreun bij de salto en "Too slow" pas na de landing, een harde klap met stof als hij dood valt. Geen geluid vooraf en geen geluid bij het
+  trekken van het zwaard. Raakt hij jou, dan klinkt `prik`. Test 2 en Co-op hebben nog `NAN.tik` met de geleende geluiden.
+- **De uitval** (`NAN_TEMPO.uitval`; Tom, 28-12: "ik mis voorwaartse bewegingen bij zijn aanvallen"): in de haal zelf schiet hij naar voren. Kruishaal tot 1,6 Amir (was 0,7),
+  steek 1,7 (was 0,6), wervel 1,2 (was 0,6), dubbele wervel 2 (was 0,9). Hij begint ook van verder weg (`bij`, `steek`) en stopt vlak voor Amir (`vol`), zodat hij niet over
+  je heen zwaait. Loop je op tijd achteruit, dan mist hij nog steeds.
+- **Open na zijn eigen worp** (`NAN_TEMPO.worpOpen`, `ndoWorpOpenStap`; Tom, 28-12: "ik zou graag willen dat hij na een eigen geworpen voorwerp kwetsbaar is voor een worp"): na het
+  loslaten van de dolk of het gouden zwaard blijft hij 1,6 s staan en ontwijkt niet. Een speer die je in die tijd gooit is dus raak, telt dubbel en laat hem wankelen, ook als hij later
+  aankomt. Andere klappen tellen gewoon. Na het grote zwaard geldt het zolang zijn handen leeg zijn; dan telt elke klap al dubbel. Test: `--deel=terug`.
 - **Overal aanzetten** (Test 2, sandbox, Co-op): alleen `nanTempoAan` aanpassen. In Co-op moet `ndoKl` de vastgehouden aanloop dan ook bij de gast
   goed tonen: `s.tell` zet de klok daar al stil, dus nakijken met `tools/mptest.js --nando`.
 
@@ -140,12 +160,18 @@ Tower, Ishmul en The Raid; **niet** in The Heist (de konvooien zijn vooraf gemet
 
 - **De lobby:** `MP_SOORTEN` met `uit: true`, dus standaard uit zoals Reinier (keuze van Claude). Staat hij aan, dan is er het vinkje "Brother's
   Blade drops for sure (once per game)" (`speerZeker`, `buitSpeerKans`, `C.speerGegeven`). Beide elites staan in `MPC_ELITES`.
-- **De trekking** (`mpcElites`, `mpcReiKnikker(k)`): precies de waarde van Reinier (Tom): in ronde 6 altijd, daarna 2 op 6 uit zijn eigen zak,
-  hij neemt 5 gewone spawns in, 150 punten en 15 goud (`MPC.nando`). Staan ze allebei aan, dan komt er hooguit een elite per ronde en
+- **De trekking** (`mpcElites`, `mpcReiKnikker(k)`): als Reinier: in ronde 6 altijd, daarna 2 op 6 uit zijn eigen zak,
+  150 punten en 15 goud (`MPC.nando`). Alleen neemt hij 7 gewone spawns in (`telt`, Tom, 28-12-2026; was 5, zoals Reinier nog steeds): op Normal
+  komt hij tot en met ronde 7 dus alleen. De formule van de arena (`arnRondePunten`) rekent hem nog als Reinier. Staan ze allebei aan, dan komt er hooguit een elite per ronde en
   leven er nooit twee: wie moest wachten komt de volgende ronde (`C.eliteWacht`). Dat is een keuze van Claude; `MPC.elitesSamen` op `true` laat ze samen.
 - **De kist** (`buitRol('nando')`, `k.loot.nando`): N'ondo's Chest, met dezelfde inhoud als die van Reinier maar zonder bijl en briefje, en soms
   Brother's Blade (`BUIT.speer`, 2 op 10, alleen als iemand met de speer meespeelt die het zwaard of Golden Opportunity nog niet heeft). Het team rolt erom (LROL, `w.speer`).
   Kan niemand het (meer) dragen, dan houdt het de winkel niet tegen (`buitLeeg`). Een gast meldt met `tasHeb` (`go`) of hij hem heeft. In Test 2 valt er niets.
+- **Het beeld van zijn kist** (28-12-2026, `KIST.nando`, gekozen met `kistSoort(k)` op `loot.nando`): de bouw van Reiniers kist, in rood en zand met koperen
+  lijnen, een slot in de vorm van de greep van Brother's Blade, zijn blauwe sjerp eromheen en twee werpmessen erachter. 0,56 Amir breed (Reinier 0,8; Tom vond 0,66
+  te groot). `design/kist_nondo/`, geknipt met `tools/kist_nondo_knip.py`. Grok: dicht 23f578b8-b9e7-4847-82ae-19f7d712eb7b, open
+  0a1d1b62-4282-4a20-b6d5-e4b9a06c8263 (edit van de dichte), gesprek 3c8cfd9c-7dbd-44e8-9559-e8c88a80df90. De jpg's in `bron/` zijn 1 op 1 uit de browser
+  overgenomen; de echte originelen heeft Tom in `nondo_kist_grok_origineel.zip`. Testen: `node tools/kist_nondo_test.js`.
 - **Het zwaard gaat naar Duka** (hierboven), die er Golden Opportunity van maakt. De speer is niet te koop (Tom, 27-12-2026).
 
 ### Hoe het over de lijn gaat

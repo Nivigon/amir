@@ -125,6 +125,8 @@ ARENA_SOORTEN = {
 # wat binnen die mappen toch niet meegaat: het skelet en het speerteken (levels), en de
 # sneeuwversies van het uitzicht (de arena is nooit winter)
 ARENA_NIET = ('design/botten/skelet/', 'design/botten/speerteken/')
+# en wat bij geen soort van de arena hoort: de lijfwachten van Joyembe (alleen in zijn testlevel)
+SOORT_NIET = ('enemies/schildbandiet/wacht1/', 'enemies/schildbandiet/wacht2/', 'enemies/schildbandiet/leer/')
 
 
 # Hiervan vraagt het spel altijd de grote versie, ook met de kleine spriteset (AMIR_GROOT in de HTML): het voorbeeld van
@@ -153,7 +155,8 @@ def in_arena(rel: str) -> bool:
 
 
 def in_soort(rel: str, soort: str) -> bool:
-    return kaal_pad(rel).startswith(ARENA_SOORTEN[soort])
+    kaal = kaal_pad(rel)
+    return kaal.startswith(ARENA_SOORTEN[soort]) and not kaal.startswith(SOORT_NIET)
 
 
 def collect():

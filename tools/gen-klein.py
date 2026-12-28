@@ -74,6 +74,7 @@ DOELEN = [
     ('enemies/bandiet_elite', 400),     # de elite-garde (omgekleurd uit bandiet), zelfde maat en canvas
     ('enemies/bandiet_duin', 400),      # de Duinwacht (omgekleurd uit bandiet), zelfde maat en canvas
     ('enemies/bandiet_as', 400),        # de chaser (Asloper, omgekleurd uit bandiet plus de galerijsprong), zelfde maat
+    ('enemies/bandiet_joyembe', 400),   # Joyembe (tools/joyembe_maak.py, omgekleurd uit bandiet), zelfde maat
     ('enemies/brutus/frames', 60),     # Brutus (brutus.json): bijgesneden frames, de figuur ~340 hoog; halveren voor de telefoon
     ('enemies/brutus/frames_donker', 60),  # Nyundo donker (tools/brutus_donker.py), dezelfde frames
     ('enemies/zweepman/lagen', 60),  # de zweepman (zweepman.json): bijgesneden lagen, de figuur ~313 hoog; halveren voor de telefoon
@@ -85,6 +86,9 @@ DOELEN = [
                                         # halveren als complete frames, want het is dezelfde tekening op dezelfde
                                         # schaal. dx, dy, w en h in de json blijven ongewijzigd, het spel rekt het
                                         # halve plaatje naar die maat
+    ('enemies/schildbandiet/wacht1', 60),  # de twee lijfwachten van Joyembe (tools/joyembe_wachten.py): dezelfde lagen,
+    ('enemies/schildbandiet/wacht2', 60),  # andere kleuren
+    ('enemies/schildbandiet/leer', 60),    # hun leren schild (tools/joyembe_schild.py)
     ('enemies/schildbandiet/executie/lagen', 60),  # de dood en de executie (executie.json): knielen, wankel, val en de
                                         # special execution, ook bijgesneden lagen (Amir rond 190 tot 265 hoog, een
                                         # lijf rond 330, een wond 123), dus dezelfde lage drempel
@@ -154,6 +158,8 @@ DOELEN = [
     ('design/stad/poort_recht.png', 60),
     # de koereiger (KOE): de vellen, als webp; blad.png blijft groot (op een Chromebook zijn er geen blaadjes)
     *[('design/koereiger/%s.webp' % k, 60) for k in ('idle', 'poetsen', 'eten', 'schrik', 'vlucht')],
+    # de raaf (RAAF): zelfde motor, zelfde vorm
+    *[('design/raaf/%s.webp' % k, 60) for k in ('idle', 'poetsen', 'kra', 'schrik', 'opzij', 'camera')],
     # het plein: de put en de pleinwand (de tekencode rekt ze naar vaste maten); plein.png niet, net als straat.png
     ('design/stad/put.png', 60),
     ('design/stad/pleinwand.png', 60),

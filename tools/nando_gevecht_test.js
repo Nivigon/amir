@@ -1,5 +1,5 @@
 // Proefrit voor het gevecht met N'ondo (NDO, notities/nando.md): laadt N'ondo: Test 2 en bewijst wat de overdracht vroeg.
-//   node tools/nando_gevecht_test.js [map voor de afdrukken] [--level=3] [--deel=komt,bukken,spring,speer,open,dood,worp,slam,vuur,blad,vecht]
+//   node tools/nando_gevecht_test.js [map voor de afdrukken] [--level=3] [--deel=komt,bukken,spring,speer,open,dood,worp,slam,vuur,blad,vecht,terug]
 // Bukken en springen worden stap voor stap nagerekend (vast 1/60 s), de speren, de grondklap en het vuur lopen in het echte spel.
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -85,8 +85,8 @@ const srv = http.createServer((q, r) => {
   }
   if (wil('spring')){
     await start('speer');
-    const u = await page.evaluate(() => { const r = {}; for (const k of [-1, 1]) for (const v of [0.6, 0.9, 1.2]){ const st = speel('haal4', v, k), ok = []; for (let t = -0.4; t < 0.4; t += 0.04) if (!speel('haal4', v, k, t).some(f => f < 12)) ok.push(t.toFixed(2)); r[k + '/' + v] = [st.length, ok]; }
-      const h = speel('haal1', 0.9, 1), ver = speel('haal1', 2.2, 1); return { r, h, ver }; });
+    const u = await page.evaluate(LV => { const r = {}; for (const k of [-1, 1]) for (const v of [0.6, 0.9, 1.2]){ const st = speel('haal4', v, k), ok = []; for (let t = -0.4; t < 0.4; t += 0.04) if (!speel('haal4', v, k, t).some(f => f < 12)) ok.push(t.toFixed(2)); r[k + '/' + v] = [st.length, ok]; }
+      const h = speel('haal1', 0.9, 1), ver = speel('haal1', LV === 3 ? 3 : 2.2, 1); return { r, h, ver }; }, LV);   // Test 3 heeft een uitval
     console.log('      ', JSON.stringify(u.r));
     zeg(Object.values(u.r).every(q => q[0] >= 1 && q[1].length >= 2), 'een sprong op tijd gaat over de steek, staand raakt hij');
     zeg(u.h.length === 2 && !u.ver.length, 'de kruishaal raakt twee keer van dichtbij (' + u.h + ') en niet als je weg stapt');
@@ -117,6 +117,21 @@ const srv = http.createServer((q, r) => {
       const s = stel(1, 1); s.wankT = 0; hitNando(s, 'steek'); uit.wankel = s.anim; s.inv = 0; nanZet(s, 'haal1'); hitNando(s, 'steek'); uit.door = s.anim; return uit; });
     zeg(r.gewoon === 1 && r.leeg === 2 && r.worp === 2 && r.hand === 2 && r.geest === 2, 'open telt dubbel, en Golden Opportunity geeft zijn volle schade ' + JSON.stringify(r));
     zeg(r.wankel === 'geraakt' && r.door === 'haal1', 'hij wankelt op de eerste treffer, en een slag loopt door');
+  }
+  if (wil('terug') && LV === 3){                   // na een eigen worp: een speer van Amir is altijd raak en telt dubbel (NAN_TEMPO.worpOpen)
+    await start('speer');
+    for (const [a, licht, na] of [['worpk', false, 0.8], ['worpg', true, 0.8], ['worpg', false, 1.2], ['worpk', false, 1.3], ['worpk', false, 2.2]]){
+      await page.evaluate(([a, licht]) => { const s = stel(4, 1); s.hp = 14; s.maxHp = 14; s.wacht = 0; s.wankT = 9; s._speerZak = [1, 1, 1, 1, 1]; s.licht = licht; nanZet(s, a); window.LOS = 0; nanVlieg = []; }, [a, licht]);
+      await page.keyboard.down('ArrowDown');
+      await page.waitForFunction(() => { if (nanVlieg.length && !LOS) window.LOS = performance.now(); return LOS; }, null, { polling: 5 });
+      await page.waitForFunction(n => performance.now() - LOS >= n * 1000, na, { polling: 5 });
+      const st = await page.evaluate(() => { const s = N(), dir = Math.sign(s.x - world), V = JAV.tiles * JAV.tile * CHAR_H * nowScale(); facing = dir; spear = false; javLost = 0;
+        jav = { x: world + dir * 0.6 * reinaA(), h: ph + 0.72 * CHAR_H, vx: dir * V, vh: 0, dir, state: 'vlucht', sa: dir === 1 ? 0 : Math.PI, t: 0, wob: 0, sag: 0, stand: false, hit: false, x0: world }; window.J = jav; return { hp: s.hp, open: +(s.worpOpen || 0).toFixed(2), leeg: s.leeg, anim: s.anim }; });
+      await page.waitForFunction(() => J.state !== 'vlucht' && J.state !== 'val'); await page.keyboard.up('ArrowDown');
+      const r = await page.evaluate(() => ({ hp: N().hp, a: N().anim })), eraf = st.hp - r.hp, open = na < 1.6;
+      zeg(open ? eraf === 2 && r.a === 'geraakt' : eraf < 2, a + (licht ? ' (goud)' : '') + ', speer ' + na + ' s na het loslaten: ' + eraf + ' eraf, ' + r.a + ' ' + JSON.stringify(st));
+      await page.evaluate(() => { jav = null; spear = true; });
+    }
   }
   if (wil('worp')){
     await start('speer');

@@ -163,6 +163,17 @@ meet de versies om en om, want een enkele ronde is vooral ruis.
 sandbox. De kooi breekt pas bij de derde, de stokken tellen niet, en zijn open moment duurt zo'n 1,42 s (`KOOI_DEUK`).
 Daarna de drukte (`KOOI_DRUKTE`): met drie bandieten om Amir wacht hij op afstand, met een over komt hij en slaat hij.
 
+## Joyembe en de Mystery Mission: tools/joyembe_test.js
+
+`node tools/joyembe_test.js [map] [--deel missie|gevecht|wacht|mislukt|sandbox]`: de hele missie in Joyembe: Test 1 van envelop tot zak, zijn dolken en
+zijn zwaard, de zes klappen op het leren schild, Mission failed en de sandboxknoppen. De delen kunnen naast elkaar.
+
+## De raven: tools/raaf_test.js
+
+`node tools/raaf_test.js regels`: blijven ze zitten als je eronderdoor rent, schrikt de hele groep na elkaar, vliegt er een naar de camera, klinkt het
+geluid een keer, en klopt de verdeling over 400 rondes. `node tools/raaf_test.js beeld raid|poort|kofara|toren map`: vijf schermbeelden, van zitten tot weg.
+Met `--cb` het Chromebook-profiel, met `--klein` op 1366 x 768. Het laden duurt een minuut of meer.
+
 ## De koereiger: tools/koereiger_test.js
 
 `node tools/koereiger_test.js gedrag` (een halve minuut): waarvan hij schrikt, de kant waar hij heen vliegt, of zijn voeten blijven staan,
@@ -189,6 +200,14 @@ wapens, elke hinderlaag van elk level, het marktplein met alle vier de handelaar
 
 `node tools/kofara_deuren_test.js` laat in Co-op per soort een vijand uit een deur op de galerij of het balkon komen en kijkt drie seconden
 of hij daar blijft staan, ook als het venster lager of hoger wordt (`--kaart ishmul` voor Ishmul, `--shots map`, `--html bestand` voor een oude versie).
+
+## De schorpioen uit de grot: tools/schorpioen_grot_test.js
+
+`node tools/schorpioen_grot_test.js`: op The Broken Tower loopt een schorpioen uit de grot naar buiten, met Amir in zicht en ver weg, en blijft hij niet in de rots omdraaien.
+
+## De dood van de schorpioen: tools/schorpioen_dood_test.js
+
+`node tools/schorpioen_dood_test.js [uitmap]`: in de sandbox lopend, dreigend en in zijn charge geraakt, een echte steek, de grondklap, een nagebootste gast in Co-op, het lijkenplafond, zonder doodbeelden en de knop **Schorpioen: dood**; met schermafdrukken.
 
 ## De maat van groot Kofara: tools/kofara_maat_test.js
 

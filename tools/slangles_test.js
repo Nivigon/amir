@@ -147,6 +147,7 @@ const srv = http.createServer((q, r) => {
   meld(await dierEr('scorp') && await p.evaluate(() => Math.abs(amWx(AM.poorten[amLesS.uit[0].poort]) - world) <= Math.min(...AM.poorten.map(q => Math.abs(amWx(q) - world))) + 1), 'ronde 4: uit de dichtstbijzijnde poort');
   await foto('d4_scorp');
   meld(await p.evaluate(() => hyenas.length === 0), 'de lijken van de hyena\'s zijn weg');
+  meld(await p.evaluate(() => scorps.length === 1 && scorps[0].doodT == null), 'het lijk van de vorige schorpioen is weg');
   meld(await tot(() => scorps[0] && scorps[0].state === 'charge', 9000), 'hij chargeert');
   await p.evaluate(() => { facing = -Math.sign(scorps[0].x - world) || 1; }); await toets('f', 300); await wacht(120);
   await p.evaluate(() => { if (am.fase === 'vecht'){ invuln = 0; lives = 1; hurtPlayer(true); } });

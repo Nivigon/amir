@@ -167,7 +167,7 @@ Op verzoek van Tom: voor de slangen eerst vier losse rondes, telkens een dier, z
   De slangen en de Challenge houden hun eigen regel (restart).
 - **In de arena**: TUT_3 heeft `hyOmkeer`, anders rende de hyena de les uit en telde dat als gewonnen. Een schorpioen stopt nu
   tegen de zijpoort (`scpBlocked`); zonder dat rende hij in `arnVijandKlem` eindeloos op zijn plek. De lijken van de hyena's
-  vervagen tijdens het gesprek (`lijkA`).
+  en de schorpioenen vervagen tijdens het gesprek (`lijkA`).
 - **Nagemeten** in dit level, afstand hart op hart (28-12-2026, headless op zo'n 20 beelden per s, twee of drie keer per afstand):
 
 | | hyena, terwijl hij rent | schorpioen |
