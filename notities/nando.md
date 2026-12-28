@@ -87,6 +87,8 @@ waarschuwing hing op het eerste beeld. Amirs tweede stokslag doet zijn zwaai in 
   op zijn borst (`flits`), hij struikelt voorover en hijgt (`hijg`: uit, in, uit). Van het loslaten tot beeld `hijgTot` (zo'n 2,3 s; een ademhaling duurt 1 s, met een korte hang onderin) ontwijkt hij niet en telt **elke klap dubbel**, met elk
   wapen; een speer die je dan gooit ook als hij later aankomt (`_openV`, `ndoWorpOpenStap`). Raak je hem, dan wankelt hij een keer en blijft hij nog `hijgRaak` s open. Na het grote zwaard
   geldt het zolang zijn handen leeg zijn; dan hoor je alleen de hijg. Dubbel met elk wapen, de tijden en de flits zijn een keuze van Claude. Test: `--deel=terug`.
+- **Geluid van de wervels:** per draai twee zwiepen, `wervel` achter hem om en `woesj` als het blad langs Amir komt (het geluid piekt na 60 ms, dus drie beelden eerder). Geen stappen, wel hun stof: een lege
+  naam in `tik` geeft alleen stof.
 - **De beelden van `hijg`** (r3xx: het begin, r4xx: de lus) komen uit de originele mp4's; het oude mes is ingevuld met de kleur ernaast en het zwaard ligt voor de jas langs, achter zijn
   vuist. Zakt hij diep, dan draait het zwaard om zijn vuist zodat de punt boven de grond blijft.
 - **Overal aanzetten** (Test 2, sandbox, Co-op): alleen `nanTempoAan` aanpassen. In Co-op moet `ndoKl` de vastgehouden aanloop dan ook bij de gast
