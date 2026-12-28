@@ -47,12 +47,26 @@ const srv = http.createServer((q, r) => {
   await p.evaluate(() => { world = amWx(am.px) + 2 * CHAR_H * nowScale(); }); await wacht(300); await foto('1b_looprand');
   await p.evaluate(() => { world = amWx(3100); }); await wacht(200);
   const naarMenu = async () => {
-    for (let i = 0; i < 20 && !await p.evaluate(() => amMenuOpen()); i++){ await p.evaluate(() => amTkAf()); await p.keyboard.press('e'); await wacht(30); }
+    for (let i = 0; i < 20 && !await p.evaluate(() => amMenuOpen() || dierKaartAan()); i++){ await p.evaluate(() => amTkAf()); await p.keyboard.press('e'); await wacht(30); }
     await wacht(500);
   };
   const kies = async i => { for (let j = 0; j < i; j++){ await p.keyboard.press('ArrowDown'); await wacht(60); } await p.keyboard.press('e'); await wacht(100); };
   await naarMenu();
-  meld(await p.evaluate(() => am.cur === 0 && amOpties().join('|') === 'Not yet|Fight!'), 'het menu: Not yet en Fight!, de cursor op Not yet');
+  // na het verhaal geen Ready? maar de kaart van het dier (DIERKAART)
+  const kaart = d => p.evaluate(d => { const el = document.getElementById('dierkaart'), K = AM_LES.kaarten[d];
+    return !!el && el.textContent.includes(K.naam) && el.querySelectorAll('li').length === 4 && el.querySelectorAll('li kbd').length >= 4 && !/\[/.test(el.textContent)
+      && el.querySelector('.dkna').getBoundingClientRect().bottom < el.querySelector('.dkonder').getBoundingClientRect().top; }, d);
+  const beweegt = async () => { const f = () => p.evaluate(() => { const c = document.querySelector('#dierkaart canvas'), d = c.getContext('2d').getImageData(0, 0, c.width / 2, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) n = (n * 31 + d[i]) % 1e9; return n; });
+    const a = await f(); await wacht(300); return a !== await f(); };
+  const start = async () => { await wacht(600); await p.keyboard.press('Enter'); await wacht(100); };
+  meld(await kaart('hyena'), 'na het verhaal de kaart van de hyena: vier manieren met hun toetsen, alles past');
+  meld(await beweegt(), 'het dier op de kaart beweegt');
+  await p.keyboard.press('e'); const w0 = await p.evaluate(() => world); await p.keyboard.down('ArrowLeft'); await wacht(300); await p.keyboard.up('ArrowLeft');
+  meld(await p.evaluate(w => dierKaartAan() && world === w && am.fase === 'vraag', w0), 'E slaat de kaart niet over, en Amir loopt niet');
+  await p.keyboard.press('Escape'); await wacht(200);
+  meld(await p.evaluate(() => !dierKaartAan() && !document.getElementById('dierkaart') && am.fase === 'idle' && am.zeg === AM_LES.tekst.nee), 'Escape op de kaart: Not yet');
+  await p.evaluate(() => { amLesOpen('terug'); }); await naarMenu();
+  meld(await kaart('hyena'), 'en daarna komt hij gewoon weer');
   await foto('2_ready');
   // ---- de vier dieren ----
   await p.evaluate(() => clearInterval(window._taai));
@@ -60,8 +74,8 @@ const srv = http.createServer((q, r) => {
   const dierEr = k => tot(k === 'hyena' ? () => hyenas.length === 1 && hyenas[0].amIn >= 1 && am.fase === 'vecht' : () => scorps.length === 1 && scorps[0].amIn >= 1 && am.fase === 'vecht', 12000);
   const binnen = () => p.evaluate(() => { const m = arnMaat(nowScale()), P = m.M.poorten; return [...hyenas, ...scorps].every(e => e.x > m.wx(P.l.binnen) && e.x < m.wx(P.r.binnen)); });
   const klap = () => p.evaluate(() => { invuln = 0; lives = 1; hurtPlayer(true); });
-  await kies(1);
-  meld(await dierEr('hyena') && await p.evaluate(() => amLesS.uit[0].poort === 1), 'ronde 1: een hyena uit de middelste poort');
+  await start();
+  meld(await dierEr('hyena') && !await p.evaluate(() => dierKaartAan()) && await p.evaluate(() => amLesS.uit[0].poort === 1), 'ronde 1: een hyena uit de middelste poort');
   await foto('d1_hyena');
   // drie keer een fatale klap
   for (let n = 1; n <= 3; n++){
@@ -72,7 +86,7 @@ const srv = http.createServer((q, r) => {
     await wacht(700); await foto('d1_val' + n);
     meld(await p.evaluate(() => amDierVast() && !!amDierKniel() && spear), 'hij knielt en heeft zijn speer terug');
     if (n === 1) meld(await p.evaluate(() => am.zeg === AM_LES.tekst.opnieuw), 'de eerste keer: alleen de roep');
-    else meld(await p.evaluate(() => am.zeg.includes(AM_LES.dieren[0].tip)), 'keer ' + n + ': met de gerichte tip');
+    else meld(await p.evaluate(n => am.zeg.includes(AM_LES.kaarten.hyena.tips[n - 2]), n), 'keer ' + n + ': met een tip van de kaart, telkens een andere');
     meld(await tot(() => hyenas.length === 0, 3000), 'de hyena is weg');
     meld(await tot(() => lives === levensStart(), 4000), 'de levens zijn weer vol');
     if (n === 3){ await tot(() => amTkKlaar(), 9000); await foto('d1_tip'); }
@@ -103,10 +117,12 @@ const srv = http.createServer((q, r) => {
   await wacht(500); await foto('d1_won');
   meld(await tot(() => am.fase === 'vraag' && amLesS.pag[0] === AM_LES.dieren[0].win, 6000), 'zijn winregel');
   await naarMenu(); await foto('d2_keuze');
-  meld(await p.evaluate(() => amOpties().join('|') === 'Not yet|Hyena: the stab|Hyena: the roll  (new)'), 'de keuze: opnieuw of de tweede hyena');
+  meld(await p.evaluate(() => amOpties().join('|') === 'Not yet|The Hyena|Hyena: another gate  (new)'), 'de keuze: opnieuw of de tweede hyena');
   meld(await p.evaluate(() => !slangLokaal().length && !localStorage.getItem(AM_LES.sleutel) && localStorage.getItem(AM_LES.dierSleutel) === '1'), 'de stand staat onder de eigen sleutel, niets in de slangen-opslag');
   // ronde 2: eronderdoor rollen, dan omdraaien en steken
-  await kies(2); await naarMenu(); await kies(1);
+  await kies(2); await naarMenu();
+  meld(await p.evaluate(() => amOpties().join('|') === 'Not yet|Fight!|How to beat it'), 'de tweede ronde van hetzelfde dier: geen kaart vanzelf, wel een rij om hem terug te zien'); await foto('d2_menu');
+  await kies(2); meld(await kaart('hyena'), 'How to beat it: de kaart'); await start();
   meld(await dierEr('hyena') && await p.evaluate(() => amLesS.uit[0].poort !== 1), 'ronde 2: een hyena uit een zijpoort');
   const rolt = p.evaluate(() => _speel('rol', 40000)); if (await tot(() => !!rol, 40000)) await foto('d2_rol');
   meld(await rolt, 'de rol (V) onder zijn bek door kost geen leven');
@@ -116,13 +132,14 @@ const srv = http.createServer((q, r) => {
   await tot(() => am.fase === 'vraag', 6000); await naarMenu();
   // ronde 3: de schorpioen op afstand
   await p.evaluate(() => { world = amWx(3100); });
-  await kies(3); await naarMenu(); await kies(1);
+  await kies(3); await naarMenu();
+  meld(await kaart('scorp'), 'de kaart van de schorpioen'); await start();
   meld(await dierEr('scorp') && await p.evaluate(() => Math.abs(amWx(AM.poorten[amLesS.uit[0].poort]) - world) >= Math.max(...AM.poorten.map(q => Math.abs(amWx(q) - world))) - 1), 'ronde 3: een schorpioen uit de verste poort');
   await wacht(300); await foto('d3_scorp');
   // naar hem toe tot hij je ziet, en van ver werpen
   meld(await p.evaluate(() => _speel('worp', 60000)) && await tot(() => am.fase === 'gewonnen', 3000), 'gespeeld: van ver werpen wint ronde 3 (' + await p.evaluate(() => amLesS.val) + ' keer gevallen)');
   await tot(() => am.fase === 'vraag', 6000); await naarMenu(); await foto('d4_keuze');
-  meld(await p.evaluate(() => amOpties().length === 5 && amOpties()[4] === 'Scorpion: make room  (new)'), 'vijf rijen in de keuze');
+  meld(await p.evaluate(() => amOpties().length === 5 && amOpties()[4] === 'Scorpion: up close  (new)'), 'vijf rijen in de keuze');
   // ronde 4: dichtbij; hij chargeert terwijl een speer nog vliegt en de klap is fataal
   await kies(4); await naarMenu(); await kies(1);
   meld(await dierEr('scorp') && await p.evaluate(() => Math.abs(amWx(AM.poorten[amLesS.uit[0].poort]) - world) <= Math.min(...AM.poorten.map(q => Math.abs(amWx(q) - world))) + 1), 'ronde 4: uit de dichtstbijzijnde poort');
