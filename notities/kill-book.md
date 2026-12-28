@@ -1,6 +1,6 @@
 # Kill Book: het boek met alle vijanden, en de knoppen in de menubalk
 
-Stand 28-12-2026. **Mag gebouwd worden (Tom), behalve de killteller.** "Voorstel" komt van Claude: zo bouwen, en aan Tom melden.
+Stand 28-12-2026. **Mag gebouwd worden (Tom), behalve de killteller en de guides van elites en bazen.** "Voorstel" komt van Claude: zo bouwen, en aan Tom melden.
 
 ## Besloten door Tom
 - Een boek met alle vijanden en hun beschrijving, zoals een pokedex. De naam is **Kill Book**, met een eigen knop (geen tab in het questlog).
@@ -8,6 +8,8 @@ Stand 28-12-2026. **Mag gebouwd worden (Tom), behalve de killteller.** "Voorstel
 - Een guide koop je met Play Points, en soms valt er een als je hem nog niet hebt.
 - Na de tutorial (The Snake Pit) krijg je alle beesten gratis. In The Back Streets verdien je na elk level een beschrijving.
 - Guides van elites en bazen zijn een extreem zeldzame drop, voorlopig alleen in Survival of de andere single player campagnes, niet in The Back Streets of het begin. Ze zijn **alleen een drop**, niet te koop met Play Points.
+- **Nog geen guides van elites en bazen zonder zijn toestemming**: geen beschrijving, geen drop en geen dropkans.
+- Het opengeslagen boek krijgt eerst een tijdelijk uiterlijk, Claude Code maakt dat zelf.
 - Het plaatje: `design/killbook/kill_book.webp` (zwart leer met schedel), zoals het is, ook op de knop. Bron: `design/killbook/bron/` (het linker boek van de plaat).
 - Het questlog krijgt ook zijn knop: het open boekje (`design/missie/questlog.webp`), toets **L**, naast de tas.
 - De toetsen moeten goed te zien zijn, misschien bij mouse-over.
@@ -24,20 +26,26 @@ Stand 28-12-2026. **Mag gebouwd worden (Tom), behalve de killteller.** "Voorstel
 ## Stap 2: het boek
 - Alle vijanden, elites en bazen uit `notities/vijanden.md` die een speler kan tegenkomen. Niet wat alleen in het Test Lab staat.
 - Nog niet gedood: zwart silhouet met ???. Gedood: beeld en naam. Met guide: beschrijving, zwakke plek en een stukje lore (`notities/lore.md`).
+- Een elite of baas die je doodt komt er alleen met beeld en naam in, zonder beschrijving en zonder te melden dat er een guide voor bestaat (voorstel).
 - Na de eerste kill van een soort een kleine melding: "New entry: ...", en de knop licht op (`nieuw`). Na een guide hetzelfde.
 - In Co-op komt een vijand in het boek van wie de laatste klap gaf (voorstel). Gasten: zie `tlogKillGast`.
 - De Engelse teksten eerst als lijst aan Tom laten zien, daarna pas mergen.
 - Bewaren per testernaam op het apparaat. Alleen "gedood: ja of nee" en "guide: ja of nee", geen aantallen.
-- Hoe het opengeslagen boek eruitziet kiest Tom nog. Bouw het zo dat het beeld later te wisselen is.
+- Tijdelijk uiterlijk: een opengeslagen boek uit wat er al is (de kleuren van het boekje, papier, zwart leer, Bree Serif uit `design/fonts/`), links de lijst, rechts de vijand.
+  Geen nieuwe Grok-plaat. Bouw het zo dat er later een geschilderd boek achter kan zonder de inhoud te veranderen.
 
 ## Stap 3: guides
 - The Snake Pit uitgespeeld: alle beesten in een keer, ook de zandslang, de hyena en de schorpioen. Wie de les al gehaald heeft krijgt ze ook.
 - The Back Streets: na elke straat de guide van de nieuwe bandiet, op het paneel met de beloningen (`wijkKado`, `wijkToon`). Straat 7 heeft geen nieuwe bandiet: Jasusi (voorstel).
   Wie een straat al gehaald heeft krijgt zijn guide ook.
-- Drops: een knikkerzak per vijand (regel 16) die blijft bestaan tussen potjes, en alleen als je de guide nog niet hebt. Voorstel: gewone vijand 1 op 40, elite 1 op 25, baas 1 op 10. Deze getallen zijn niet doorgerekend.
+- Drops, alleen van gewone vijanden: een knikkerzak per vijand (regel 16) die blijft bestaan tussen potjes, en alleen als je de guide nog niet hebt. Voorstel: 1 op 40, niet doorgerekend.
 - Kopen in de Play Points Shop: een tab Guides (`PP_TABS`), 5 punten (voorstel), zonder elites en bazen. Dit vraagt een aanpassing van het Apps Script: geef Tom de tekst en de stappen, en zet de tab pas aan als het script klaar is.
 
-## Later, NIET bouwen: de killteller
+## Later, NIET bouwen
+
+**Guides van elites en bazen**: pas na toestemming van Tom.
+
+**De killteller**:
 - Per speler hoe vaak hij elke vijand doodde, zichtbaar in zijn Kill Book.
 - Per speler hoe vaak elke vijand hem doodde: alleen loggen, de speler ziet het nog niet.
 - De aantallen staan op testernaam in de Sheet, net als de Play Points, zodat het op elk apparaat klopt (Apps Script uitbreiden).
