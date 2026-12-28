@@ -11661,7 +11661,7 @@ const NANDO_3 = {
   cliffs: [ {x: -5600} ], ends: [],
   tips: [ { x: -400,  t: "N'ondo reads you. Duck under the whirl until it is over" },
           { x: -800,  t: 'The groove in his blade fills with gold. When it is full, duck' },
-          { x: -1200, t: 'When he throws his big sword, his hands are empty. Strike then' } ]
+          { x: -1200, t: 'After he throws, he cannot dodge. Duck, then throw your spear' } ]
 };
 const NANDO_LEVELS = [NANDO_1, NANDO_2, NANDO_3];
 // ---- welke testlevels de oude ren van Mkuki houden (REN_KLEM) ----
@@ -66638,6 +66638,8 @@ const NAN_TEMPO = {
   // voren. [van beeld, tot beeld, zoveel Amir]. Daarom begint hij ook van verder weg (bij en steek, tegenover NDO.bij en NDO.steek)
   uitval: { haal1: [[3, 9, 0.5], [18, 23, 0.35]], haal4: [[3, 9, 0.65], [13, 18, 0.4]], haal2: [[5, 18, 0.6]], haal2x: [[5, 18, 0.5], [29, 42, 0.5]] },
   bij: 1.6, steek: 2.1,
+  worpOpen: { klein: 1.6, licht: 1.6 },            // s vanaf het loslaten (Tom, 28-12-2026: na een eigen worp is hij kwetsbaar voor een worp): hij blijft staan, ontwijkt niet, en een speer die
+                                                   // je dan gooit telt dubbel en laat hem wankelen. Na het grote zwaard geldt dat zolang zijn handen leeg zijn (s.leeg)
   vol: { haal1: 0.65, haal4: 0.65, haal2: 0.75, haal2x: 0.75 },   // dichter bij Amir schiet hij niet door, anders zwaait hij over je heen (tegenover NDO.vol)
   // wat er klinkt (Toms keuzes, 28-12-2026): een woesj zonder metaal, geen waarschuwing vooraf, "Too slow" pas na de landing. In plaats van NAN.tik
   tik: {
@@ -67016,7 +67018,15 @@ function ndoBegin(s){ s.slagN++; s._raakI = -1; s.tell = 0; s.houd = null; nanRe
 // ---- het geluid dat hij als vijand anders doet ----
 function ndoStil(s, k){ return (k === 'pijn' && s.anim === 'geraakt') || (k === 'tooslow' && !s.gezien); }   // de pijnkreet komt uit een zak (hitNando)
 // ---- de worpen ----
+// Test 3: een speer die je gooit terwijl hij net zelf gegooid heeft. Onthouden bij het loslaten, zodat hij ook telt als hij later aankomt
+function ndoWorpOpenStap(s, dt){
+  if (!nanTempoAan()) return;
+  if (s.worpOpen > 0) s.worpOpen = Math.max(0, s.worpOpen - dt);
+  if (!(s.worpOpen > 0) && !s.leeg) return;
+  for (const v of [jav, jav2]) if (v && v.state === 'vlucht' && !v.hit && !s._gezien.includes(v)){ s._gezien.push(v); s._openV = v; if (s._gezien.length > 10) s._gezien.shift(); }
+}
 function ndoLos(s, soort){                         // hij laat los: wat vliegt er
+  if (nanTempoAan() && !(soort === 'groot' && !s.licht)) s.worpOpen = NAN_TEMPO.worpOpen[s.licht ? 'licht' : 'klein'];
   if (soort !== 'groot') return soort;
   if (s.licht){ s.lad = 0; return 'licht'; }
   s.leeg = true; s.leegWank = false; return 'groot';
@@ -67196,7 +67206,7 @@ function ndoDenk(s, dt){                           // in een lus: kijken, komen,
   if (s.wacht > 0) s.wacht -= dt;
   ndoSpeer(s); if (s.slam) ndoSlamStap(s, dt);
   if (!NAN.lussen.includes(s.anim)) return 1;      // hij reageerde
-  if (s._ontwijk || s.slam || s.wacht > 0) return doe('stil');
+  if (s._ontwijk || s.slam || s.wacht > 0 || s.worpOpen > 0) return doe('stil');
   const doel = mpcWissel && typeof mpcWissel.p === 'string', hoog = mpCoopAan() && !doel && Math.abs(vloerBij(playerX(), ph) - (s.base || 0)) > NDO.niveau * CHAR_H;
   if (mpCoopAan() && (mpRustAan(s) || (hoog && ver < 1.5))) return doe('stil');   // net binnen, of je staat op een galerij: hij wacht eronder
   if (ndoLaadt() && s.lad >= 1 && !hoog && !doel && ver > NDO.lading.van && ver < NDO.lading.tot){   // vol: nu komt het gouden zwaard
@@ -67220,7 +67230,7 @@ function ndoKomst(s){
 function updateNando(s, dt, plats, cliff){
   reiPl = plats; reiCl = cliff; s._k = 1; ndoKomst(s);
   if (s.anim === 'salto') dt /= vsPlasTraagK(s);   // uit het vuur springen gaat op volle snelheid
-  ndoLaadStap(s, dt);
+  ndoLaadStap(s, dt); ndoWorpOpenStap(s, dt);
   for (const k of ['flash', 'inv', 'reactT', 'wankT', 'goudT', 'worpT']) if (s[k] > 0) s[k] = Math.max(0, s[k] - dt);
   reiFxStap(s, dt);
   if (!nanData || !nanImgs) return;
@@ -67254,7 +67264,8 @@ function hitNando(s, soort, schade = 1){
   if (soort === 'zwaai' && (gkVakNu || (mpcWissel && gkRaak)) && s.anim === 'springw' && s.fr >= NDO.lucht[0] && s.fr <= NDO.lucht[1]) return false;   // hij springt over de golf
   if (soort === 'steek' && vsBron === 'vuur.sprong' && ndoVuurVrij(s)) return false;   // en uit het vuur van de backjump
   hits++; hitsEl.textContent = hits;
-  const open = ndoOpen(s);
+  const terug = soort === 'worp' && !!s._openV && (s._openV === jav || s._openV === jav2), open = ndoOpen(s) || terug;   // terug: jouw speer, gegooid na zijn worp
+  if (terug) s._openV = null;
   s.hp -= (open ? 2 : 1) * schade * kovuStokK(s);
   if (s.hp > 0 && critPak()) s.hp--;
   s.flash = 0.1; s.inv = NDO.inv; s.gezien = true;
