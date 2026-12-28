@@ -5,6 +5,9 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 28-12-2026 | Joyembe (missie 2 van de Mystery Mission) staat in een nieuw testlevel onder Elite tests, nog niet in Survival en Co-op | Tom: eerst los als elite proberen; de beloning en de levens rekent hij later door | notities/joyembe.md |
+| 28-12-2026 | Joyembe heeft nog geen ketting en geen sjaal | Tom: alleen als ze in elke animatie goed zitten; voor vier sets zijn er geen ankerpunten | notities/joyembe.md |
+| 28-12-2026 | L opent het questlog, de lichtlaag aan en uit is nu Shift+L (Shift+L is een keuze van Claude) | Tom wil L voor het questlog en een andere toets voor het licht | notities/joyembe.md |
 | 28-12-2026 | N'ondo neemt in Survival 7 gewone spawns in (`MPC.nando.telt`, was 5); Reinier blijft 5. Het getal 7 is een keuze van Claude | Tom kreeg hem heel moeilijk dood met zo'n drie soorten bandieten erbij | notities/nando.md |
 | 28-12-2026 | De raven zitten in de dode boom van groot Kofara, in het bandietenkamp en op de poort van The Raid, niet in Ishmul; de witte vogel is daar weg | Tom: zwarte raven waar ze beter passen dan de witte vogel; zo horen de raven bij de bandieten en de witte vogel bij het dorp | notities/raaf.md |
 | 28-12-2026 | N'ondo krijgt dezelfde silhouetschaduw en hetzelfde licht als Amir en de bandiet, overal | Tom vroeg of hij stof, licht en schaduw al heeft net als Amir; licht en schaduw ontbraken | notities/nando.md |

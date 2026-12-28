@@ -1,12 +1,12 @@
 # Mystery Mission: questvenster, zijmelding en voorwerpen
 
 Gekozen door Tom op 28-12-2026. Volledige opdracht en alle besluiten: `notities/mystery-mission/overdracht.md`.
-**Nog niets hiervan is ingebouwd.** Eerst als elite in een testlevel (Joyembe), niet meteen in Survival.
+Ingebouwd in Joyembe: Test 1 (`MIS`, `notities/joyembe.md`), nog niet in Survival en Co-op.
 
 | bestand | wat |
 | --- | --- |
 | `venster.webp` | leeg questvenster, 1152 x 1728, in de proef op 60% |
-| `jeradi_rond.webp` | Jeradi voor in de slangenring (staat ACHTER het venster) |
+| `jeradi_rond.webp` | Jeradi voor in de slangenring (ligt OP het venster: het gat in de ring is dicht) |
 | `portret_joyembe.webp` | inkttekening op wit, met `mix-blend-mode: multiply` op het perkament |
 | `zegel.webp` | zwart zegel met de slang, stempelt na de laatste zin |
 | `mystery_bag.webp` | de beloning, valt na het zegel in de bak |
@@ -27,4 +27,4 @@ Geluid: `sounds/jeradi/missie_joyembe.mp3` (25,2 s). De tekst in beeld is gewoon
 3. Na Close schuift rechts de zijmelding in. Hij blijft tot "I understand" en vliegt dan naar het questlog-knopje, dat oplicht.
 4. Na de kill toont het questlog dat je terug moet naar Jeradi voor de zak.
 
-Bij het inbouwen: `tools/gen-klein.py` en `tools/gen-offline-manifest.py` draaien. Dat is op deze branch nog niet gedaan.
+Het spel laadt deze beelden altijd groot (niet in `tools/gen-klein.py`). Na een nieuw beeld: `tools/gen-offline-manifest.py`.

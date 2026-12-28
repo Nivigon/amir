@@ -73,7 +73,8 @@ een smal houten paneel rechts naast de tas (`.invpaneel`), met de speren of stok
   rood als hij vol is (`.vol`); een klik opent of sluit het tasscherm (`.open` zolang het open is). De balk ligt boven het
   tasscherm (z-index 7) en is weg in de pauze, een ander menu, dood of gewonnen. `invTelHud` loopt elk beeld vanuit
   `loop` maar raakt de pagina alleen als er iets veranderde. **Later komen hier de kaart, achievements en meer bij:** een
-  regel in `MENUBALK` (k, toets, img of svg, dof, tel, vol, open, nieuw, titel, klik). Op de telefoon blijft het tasje rechtsboven
+  regel in `MENUBALK` (k, toets, img of svg, dof, tel, vol, open, nieuw, titel, klik, en `zien`: een functie die zegt of de knop er
+  nu staat, zoals het questlog dat er alleen met een missie is). Op de telefoon blijft het tasje rechtsboven
   (`#invknop`) met dezelfde telling klein in de hoek (`#invteltje`); op een laptop is dat tasje weg.
 - **Nieuw in de tas** (op verzoek 21-12-2026: een gevonden amulet viel niet op; kop `// ---- nieuw in de tas`, `NIEUW`):
   wat je vindt (de bijl, het briefje, het Hunter's Pack, het amulet; niet wat je koopt) springt op vanaf de kruin van Amir, hangt even
