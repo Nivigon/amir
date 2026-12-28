@@ -2803,6 +2803,7 @@
     <div class="sbcat" data-cat="vijanden">
       <div class="row">
         <button data-spawn="scorp">Schorpioen</button>
+        <button id="sbscpdood" title="de dichtstbijzijnde schorpioen sterft (is er geen, dan komt er eerst een voor je): hij ploft neer met stof en bloed, zijn staart valt achterover en hij blijft liggen (SCP_DOOD)">Schorpioen: dood</button>
         <button data-spawn="groen">Zandslang</button>
         <button data-spawn="zwart">Zwarte slang</button>
         <button data-spawn="knock">Knockslang</button>
@@ -33901,6 +33902,18 @@ const SCP_CHARGE = { w: 699, h: 440, box: { l: 40, t: 150, r: 690, b: 433 } };
 // staart zakt: van opgekruld naar gestrekt (zelfde breedte als charge, 50px extra ruimte boven)
 const SCP_CURL   = { w: 699, h: 490, ground: 483, box: { l: 40, t: 100, r: 690, b: 483 } };
 SCP_WALK.ground = 433; SCP_CHARGE.ground = 433;
+// de dood (Tom, 28-12-2026): hij ploft neer op zijn scharen, dan valt zijn staart achterover, en het laatste beeld blijft als
+// lijk liggen. Maten en duur uit enemies/schorpioen1/dood/dood.json; anker: de kolom die op s.x staat, zo dat zijn kop op
+// dezelfde plek blijft als in de loopbeelden (die hangen op kolom 260, dit canvas 193 px verder)
+const SCP_DOOD_DIR = 'enemies/schorpioen1/dood/';     // dood_01.png .. dood_12.png
+const SCP_DOOD = { w: 780, h: 460, ground: 433, anker: 453, box: { l: 20, t: 120, r: 767, b: 448 },
+  duur: [0.05, 0.045, 0.04, 0.035, 0.05, 0.09, 0.045, 0.04, 0.04, 0.045, 0.06, 0.1],
+  glij: 0.35,                                      // zoveel van de terugstoot (420) houdt hij over, net als de slang
+  plof: 4, staart: 8,                              // op deze beelden (vanaf 0) raakt zijn lijf en dan zijn staart de grond
+  // het stof (stofWolk, stofKorrel): [kolom in het canvas, wolkjes, schop naar voren of achteren, straal] per plek
+  stof: { plof: [[600, 8, 150, 42], [280, 7, -130, 40]], staart: [[90, 5, -60, 26]] },
+  // het bloed (kleuren SNKD.kleur): druppels bij de treffer uit de wond [kolom, rij], van Amir af, en bij de plof spatjes onder hem
+  bloed: { wond: [430, 290], drup: 10, plof: [250, 400, 520, 600] } };
 // angelpunt per charge-frame, in sprite-eenheden (voor de gifgloed)
 const SCP_TIP = [[23,163],[44,144],[39,163],[12,203],[15,240],[12,208],[25,166],[41,153],[28,171],[10,216],[17,214],[15,182]];
 const SCP_H_SHARE  = 0.85;    // hoogte van de schorpioen als deel van Amir
@@ -36072,8 +36085,8 @@ function drawThrowRicht(pcx, groundY, scale, lift){
   ctx.restore();
 }
 
-// De schorpioen laadt lui: de drie reeksen blijven leeg tot een level hem gebruikt (scpLaadLevel) of de sandbox opent.
-const scp = { walk: [], charge: [], curl: [] };
+// De schorpioen laadt lui: de reeksen blijven leeg tot een level hem gebruikt (scpLaadLevel) of de sandbox opent.
+const scp = { walk: [], charge: [], curl: [], dood: [] };
 let scpGeladen = false;
 function scpLaad(){
   laadNodig('scp');
@@ -36094,6 +36107,7 @@ function scpLaad(){
             'enemies/schorpioen1/schorpioen_curl_12/curl_' + pad2(i) + '.png',
             'enemies/schorpioen1/schorpioen_curl_12/schorpioen_curl_12/curl_' + pad2(i) + '.png',
             'enemies/schorpioen1/curl/curl_' + pad2(i) + '.png' ])));
+  scp.dood.push(...n.map(i => loadAny([ SCP_DOOD_DIR + 'dood_' + pad2(i) + '.png' ])));
 }
 function scpLaadLevel(lv){ if (lv && (lv.spawns || []).some(s => (s.kind || s.k) === 'scorp')) scpLaad(); }
 // ---------- personages ----------
@@ -74878,6 +74892,7 @@ function makeScorp(x, side){
 function updateWereldStof(dt){
   updateGrains(dt);
   stofStraalStap(dt);
+  for (const s of scorps) if (s.doodT != null) scpDoodFx(s, dt);   // het stof en het bloed van een dode schorpioen, ook bij een gast in Co-op
   for (let i = wdust.length - 1; i >= 0; i--){
     const d = wdust[i];
     d.age += dt;
@@ -91542,11 +91557,13 @@ function updateScorp(s, dt, plats, cliff){
   const gap = Math.abs(world - s.x);
 
   if (s.state === 'dying'){
+    if (scpDoodStap(s, dt, plats, cliff)) return;     // de doodsanimatie, en dan blijft hij liggen
     knockStep(s, dt, plats, cliff, SCP_WALK.w * scpScale() * 0.35, 80);
     s.alpha -= dt * 1.6;
     if (s.alpha <= 0) s.state = 'gone';
     return;
   }
+  s.mirL = scpMir(s);                               // zo staat hij nu: sterft hij, dan valt hij in die richting neer
   if (s.gatesWeg){                                  // de arena gates: van de bovenpoort over het plateau de rots in (zie sbGatesLaat)
     s.dir = s.gatesWeg.dir; s.side = s.dir === 1 ? -1 : 1;
     s.x += s.dir * SCP_WALK_SPD * dt;
@@ -91615,22 +91632,97 @@ function updateScorp(s, dt, plats, cliff){
     }
   }
 }
+// ---- de dood van de schorpioen (SCP_DOOD) ----
+// Hij blijft in de staat 'dying' (net als de slang) en zijn hp gaat op nul, dus niemand telt hem nog mee; opruimen doet het
+// gewone lijkenwerk (LIJK_PLAFOND, en MPC.lijkWeg in Co-op). doodT is zijn klok en gaat in Co-op mee naar de gast; het stof en
+// het bloed (_sd) rekent ieder zelf uit die klok. Zijn de beelden nog niet geladen, dan de oude dood (doodOud: vervagen).
+function scpDoodKlaar(){ return scp.dood.length > 0 && scp.dood.every(imgReady); }
+function scpDoodAan(s){ return s.state === 'dying' && !s.doodOud && scpDoodKlaar(); }
+function scpDoodBeeld(t){
+  const D = SCP_DOOD.duur;
+  let i = 0;
+  while (i < D.length - 1 && t >= D[i]){ t -= D[i]; i++; }
+  return i;
+}
+function scpDoodStap(s, dt, plats, cliff){
+  if (s.doodT == null){
+    s.hp = 0; s.turnT = 1;
+    if (s.doodOud || !scpDoodKlaar()){ s.doodOud = true; return false; }
+    s.doodT = 0; s.alpha = 1; s.vx *= SCP_DOOD.glij;
+  }
+  knockStep(s, dt, plats, cliff, SCP_WALK.w * scpScale() * 0.35, 80);
+  const t = s.doodT + dt;
+  if (s.gkH > 0 && scpDoodBeeld(t) >= SCP_DOOD.plof) return true;   // opgewipt door de grondklap: hij ploft pas als hij landt
+  s.doodT = Math.min(t, 1);                         // na de animatie staat de klok stil (Co-op: niets meer te sturen)
+  return true;
+}
+// een kolom van het doodcanvas als plek in de wereld
+function scpDoodX(s, kolom){ return s.x + scpMir(s) * (kolom - SCP_DOOD.anker) * scpScale(); }
+// een lage zandwolk die wegschuift, met korrels: dicht en gekleurd, want puffWorld valt weg tegen het zand
+function scpStof(wx, base, n, schop, r){
+  if (inGap(wx) || waterDepthAt(wx, base) > 0.2) return;
+  for (let i = 0; i < n; i++)
+    stofWolk(wx + (Math.random() - 0.5) * 70, Math.random() * 26, base, schop * (0.3 + Math.random()), r * (0.65 + Math.random() * 0.6), 0.6 + Math.random() * 0.5, 1);
+  for (let i = 0; i < n * 2; i++) stofKorrel(wx + (Math.random() - 0.5) * 60, base, schop * (0.3 + Math.random() * 1.4), 60 + Math.random() * 130);
+}
+// het stof op de plof en als de staart valt, en het bloed: bij de treffer druppels van Amir af, die als spatjes blijven liggen
+function scpDoodFx(s, dt){
+  const D = SCP_DOOD, B = D.bloed, i = scpDoodBeeld(s.doodT), k = scpScale(), base = s.base || 0;
+  let d = s._sd;
+  if (!d){
+    d = s._sd = { i: 0, drup: [], spat: [] };
+    const weg = s.vx ? Math.sign(s.vx) : s.x < playerX() ? -1 : 1, h = (D.ground - SCP_SINK - B.wond[1]) * k + (s.gkH || 0) * nowScale();
+    for (let n = 0; n < B.drup; n++)
+      d.drup.push({ x: scpDoodX(s, B.wond[0] + Math.random() * 90 - 45), h: h * (0.7 + Math.random() * 0.4),
+                    vx: weg * (20 + Math.random() * 230), vh: 60 + Math.random() * 270, r: 0.9 + Math.random() * 1.5 });
+  }
+  const stof = L => { for (const [kol, n, schop, r] of L) scpStof(scpDoodX(s, kol), base, n, scpMir(s) * schop, r); };
+  if (d.i < D.plof && i >= D.plof){
+    stof(D.stof.plof);
+    for (const kol of B.plof){ const x = scpDoodX(s, kol + Math.random() * 40 - 20); slangDoodSpat(d, x, slangVloerDy(s, x)); }
+  }
+  if (d.i < D.staart && i >= D.staart) stof(D.stof.staart);
+  d.i = i;
+  for (const p of d.drup){                          // hoogte in schermpixels boven zijn grond, zoals bij de slang
+    p.x += p.vx * dt; p.h += p.vh * dt; p.vh -= 1400 * dt;
+    if (p.h > 0) continue;
+    if (p.bodem == null) p.bodem = -slangVloerDy(s, p.x);   // over een rand: door naar de vloer eronder
+    if (p.h > p.bodem) continue;
+    p.weg = true; slangDoodSpat(d, p.x, -p.bodem);
+  }
+  if (d.drup.length) d.drup = d.drup.filter(p => !p.weg);
+}
+// de spatjes op de grond (voor hij getekend wordt) en de druppels in de lucht (erna)
+function scpBloedGrond(s, bodyX, gy, k){
+  if (!s._sd || !s._sd.spat.length) return;
+  ctx.save(); ctx.globalAlpha = 0.85; ctx.fillStyle = SNKD.kleur.vlek;
+  for (const sp of s._sd.spat) for (const b of sp.blobs){
+    ctx.beginPath(); ctx.ellipse(bodyX + sp.x - s.x + b[0] * k * 2.4, gy + sp.dy + b[1], b[2] * k * 4, b[2] * k * 1.3, 0, 0, 7); ctx.fill();
+  }
+  ctx.restore();
+}
+function scpBloedLucht(s, bodyX, gy){
+  if (s._sd) for (const p of s._sd.drup) snkdDruppel(bodyX + p.x - s.x, gy - p.h, p.r, p.vx, -p.vh);
+}
 function scpMir(s){
+  if (s.state === 'dying' && s.mirL) return s.mirL;   // hij draait niet meer om als hij sterft
   const toPlayer = s.side === 1 ? -1 : 1;          // -1 = gespiegeld, kop naar links
   return s.state === 'walk' ? toPlayer : -toPlayer;  // aanvallen: staart naar de speler
 }
 function scpTurning(s){ return s.state === 'stance' && s.turnT < 1; }
 function scpCurling(s){ return s.state === 'stance' && !scpTurning(s) && (s.fade || 0) < 1 && curlReady(); }
 function scpSet(s){
+  if (scpDoodAan(s)) return SCP_DOOD;
   if (s.state === 'walk' || scpTurning(s)) return SCP_WALK;
   if (scpCurling(s)) return SCP_CURL;
   return SCP_CHARGE;
 }
 function scpImg(s){
+  if (scpDoodAan(s)) return scp.dood[scpDoodBeeld(s.doodT || 0)];
   if (s.state === 'walk' || scpTurning(s)) return scp.walk[s.frame % 12];
   if (scpCurling(s)) return scp.curl[Math.min(11, Math.floor((s.fade || 0) * 12))];
   if (s.state === 'charge') return scp.charge[s.frame % 12];
-  return scp.charge[0];                                   // stance, rest, dying: gestrekte pose
+  return scp.charge[0];                                   // stance, rest en de oude dood: gestrekte pose
 }
 
 // een witte flits mag alleen de slang raken, niet het halve scherm.
@@ -92312,7 +92404,7 @@ function voorhutTeken(groundY, scale){
   if (typeof pvp !== 'undefined' && pvp && pvp.anders)   // in Co-op ook de teamgenoten
     for (const p of pvpAnderen()){ const g = pvp.anders[p] && pvp.anders[p].g; if (g && !g.d && typeof g.x === 'number') wie.push(g.x); }
   for (const l of [snakes, scorps, panthers, hyenas, kooimannen, kruisbogen, bandieten, zweepmannen, schildmannen])
-    for (const m of l) if (m && m.state !== 'dood' && !m.dood && !m.dead && typeof m.x === 'number') wie.push(m.x);
+    for (const m of l) if (m && m.state !== 'dood' && m.state !== 'dying' && !m.dood && !m.dead && typeof m.x === 'number') wie.push(m.x);
   const midY = groundY - 0.5 * A;                      // half Amir hoog: daar moet hij achter het silhouet staan
   for (const q of lijst){
     const def = PROPS[q.k]; if (!def) continue;
@@ -95808,7 +95900,7 @@ function loop(now){
       const kw = set.w * kScale, kh = set.h * kScale;
       // de sprite hangt aan de grondlijn; bij de charge-set zit het lijf rechts, dus we
       // ankeren op de kop (rechterkant van het lijf) zodat hij niet verspringt bij het wisselen
-      const anchorX = (set === SCP_WALK) ? SCP_WALK.w * 0.5 : set.w * 0.62;
+      const anchorX = set.anker || (set === SCP_WALK ? SCP_WALK.w * 0.5 : set.w * 0.62);
       const bodyX = cx + (s.x - world);
       const sx = scpMir(s) === -1 ? bodyX - (set.w - anchorX) * kScale : bodyX - anchorX * kScale;
       const kBase = (s.base || 0) * scale;
@@ -95817,7 +95909,8 @@ function loop(now){
       const img = scpImg(s);
       if (!img || !img.complete || !img.naturalWidth) continue;
 
-      zonEllips(sx + kw / 2, groundY - kBase, kw * 0.30, kh * 0.05, Math.max(0, s.alpha), kh * 0.3, s.x, s.base || 0);   // ZON_ELLIPS
+      zonEllips(set === SCP_DOOD ? bodyX : sx + kw / 2, groundY - kBase, kw * 0.30, kh * 0.05, Math.max(0, s.alpha), kh * 0.3, s.x, s.base || 0);   // ZON_ELLIPS
+      if (set === SCP_DOOD) scpBloedGrond(s, bodyX, groundY - kBase, kScale);
 
       // overgang: de looppose vervaagt terwijl de gestrekte pose erdoorheen komt
       const fadeK = (s.state === 'stance' && !scpTurning(s) && !curlReady()) ? (s.fade || 0) : 1;   // alleen als de staart-frames ontbreken
@@ -95841,7 +95934,7 @@ function loop(now){
       ctx.translate(sx, sy);
       // spiegelen, en tijdens het omdraaien klapt hij om (schaal van +1 via 0 naar -1)
       let mir = scpMir(s);
-      if (s.turnT < 1) mir = s.mirFrom * Math.cos(s.turnT * Math.PI);
+      if (s.turnT < 1 && s.state !== 'dying') mir = s.mirFrom * Math.cos(s.turnT * Math.PI);
       ctx.translate(kw / 2, 0); ctx.scale(mir, 1); ctx.translate(-kw / 2, 0);
       ctx.drawImage(s.flash > 0 ? whiteCopy(img, s.flash * 4) : img, 0, 0, kw, kh);
       // gifgloed op de angel zodra hij dreigt of chargeert
@@ -95858,6 +95951,7 @@ function loop(now){
         ctx.beginPath(); ctx.arc(tip[0] * kScale, tip[1] * kScale, r, 0, Math.PI * 2); ctx.fill();
       }
       ctx.restore();
+      if (set === SCP_DOOD) scpBloedLucht(s, bodyX, groundY - kBase);
 
       const mirNow = scpMir(s) === -1;
       const bl = mirNow ? set.w - set.box.r : set.box.l;
@@ -99508,7 +99602,7 @@ function laadVrij(){
   if (!level.stad) stadStroken = [];               // de voorgetekende huizenrijen (stadRijStrookTeken), zo'n 30 MB
   const nodig = k => !!laadGebruik && laadGebruik.has(k);
   for (const k in snk) if (!nodig('slang:' + k)) delete snk[k];
-  if (scpGeladen && !nodig('scp')){ scp.walk.length = 0; scp.charge.length = 0; scp.curl.length = 0; scpGeladen = false; }
+  if (scpGeladen && !nodig('scp')){ scp.walk.length = 0; scp.charge.length = 0; scp.curl.length = 0; scp.dood.length = 0; scpGeladen = false; }
   if (hyGeladen && !nodig('hy')){ for (const k in hyImg) delete hyImg[k]; hyGeladen = false; }
   for (const s in hySkins) if (s !== 'zwart' && !nodig('hy:' + s)) delete hySkins[s];
   if (panGeladen && !nodig('pan')){ for (const k in panImg) delete panImg[k]; panGeladen = false; }
@@ -107986,6 +108080,16 @@ document.getElementById('sbbavslag').onclick = () => {
   cv.focus();
 };
 document.getElementById('sbbavdood').onclick = () => { if (!level.baviaan) sbBaviaan(); bavDoodNu(); sbBavInfo(); cv.focus(); };
+document.getElementById('sbscpdood').onclick = () => {
+  let v = scorps.filter(sbLeeft).sort((p, q) => Math.abs(p.x - world) - Math.abs(q.x - world))[0];
+  if (!v || Math.abs(v.x - world) > W * 0.45 / viewZoom()){
+    const weg = facing === 1 ? 1 : -1;              // de kijkrichting in de wereld
+    v = makeScorp(world + weg * W * 0.25 / viewZoom(), weg); v.base = vloerBij(v.x, ph); v.mirL = scpMir(v); scorps.push(v);
+  }
+  v.state = 'dying'; v.flash = 0.25; v.vx = v.x < playerX() ? -420 : 420;   // zoals een treffer
+  if (!scorps.some(o => o.state === 'charge')) document.getElementById('scatter').pause();
+  cv.focus();
+};
 document.getElementById('sbbavspeer').onclick = () => { if (!level.baviaan) sbBaviaan(); bavDoodNu(true); sbBavInfo(); cv.focus(); };
 document.getElementById('sbbavspiegel').onclick = () => { if (!level.baviaan) sbBaviaan(); level.baviaan.f = !level.baviaan.f; sbBavInfo(); cv.focus(); };
 document.getElementById('sbbavweg').onclick = () => { level.baviaan = null; sbBavInfo(); cv.focus(); };
