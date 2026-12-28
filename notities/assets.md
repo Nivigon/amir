@@ -19,6 +19,7 @@ Welk script draai je na welke wijziging:
 - **`design/grot/rots_vulling.png`** → `tools/rots_vulling.py`
 - **Speerteken** → `tools/speerteken.py`
 - **Slangen** (zand, roet, knock) → `tools/slang_kleur.py`
+- **Een portret in het Kill Book** (een vijand erbij, of een nieuw beeld) → `python3 tools/killbook_portret.py`, daarna `gen-offline-manifest.py`. Geen kleine versie nodig.
 - **Elite-garde** → `tools/bandiet_elite_kleur.js`, daarna `gen-klein.py` en `gen-offline-manifest.py`
 - **Kooi-plaat van de kooiman** → `tools/kooi_kleur.py`, daarna `gen-klein.py` en `gen-offline-manifest.py`
 - **Schildbandiet** → `tools/schildman_kleur.py`, daarna `gen-klein.py` en `gen-offline-manifest.py`. Het bandietpalet is zijn standaard: elke nieuwe export (lijf, schild, executie) zet je in de speelmap en haal je meteen door dit script, ook als er niemand om de kleuren vraagt. Het zet frames in de oude kleuren eerst in `enemies/schildbandiet/bron/` (de oude kleuren blijven bewaard), kleurt ze om en meldt FOUT als er nog een in de oude kleuren staat
