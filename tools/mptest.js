@@ -691,6 +691,11 @@ async function vuurProef(R, wie){
       if (emp) meld(await tot(H.page, () => window.__stil.o.hp < 9, null, 4000), n + 'en hij brandt'); else meld((await st()).hp === 9, n + 'zonder schade');
       meld(await tot(H.page, () => !(window.__stil.o.stokStun > 0), null, 5000), n + 'de stun gaat voorbij');
     }
+    // een elite: een gewone treffer van 1 bij de host, zonder verdoving
+    await sta(); await zet({ k: 'nando' }, 0.6, 9);
+    await A.page.evaluate(() => { keys['ArrowLeft'] = keys['ArrowDown'] = true; vsStootStart(); keys['ArrowLeft'] = keys['ArrowDown'] = false; });
+    await tot(H.page, () => window.__stil.o.hp < 9, null, 3000); await wacht(600); const el = await st();
+    meld(el.hp === 8 && !(el.stun > 0), n + 'de stoot doet een elite 1 schade, zonder stun (' + el.hp + ' van 9)');
     // 6. het schild en de kooi
     await sta(); await zet({ k: 'schildman' }, 0.8);
     const s0 = (await st()).schild; await tik(); await tot(H.page, s => window.__stil.o.schild < s, s0, 3000); const s1 = (await st()).schild;

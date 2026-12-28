@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 28-12-2026 | De schouderstoot van Torch doet 1 schade op elites en bazen, zonder verdoving of duw; Amir stopt tegen hem aan en Momentum telt mee. Gewone vijanden blijven zoals ze waren | Tom: geen stun bij elites, maar wel een normale hit. Eerst deed hij niets en was je je stoot kwijt. Niet meer dan 1 omdat Amir in de sprong onkwetsbaar is | `notities/vuurspuwer-kit.md` |
 | 28-12-2026 | N'dondo: Test 3 eenvoudiger: geen steek en door meer, de sprong in de wervel als gewone aanval op middelafstand met daarna hijgen, en een langere en diepere aanloop bij de kruishaal. De getallen zijn een keuze van Claude | Tom: hoog en laag was onduidelijk, alles komt optisch hoog langs; de steek leek hoog maar telde als laag | notities/nando.md |
 | 28-12-2026 | Reinier heet in het spel **Rainibe, War Veteran**, kort Rainibe (vervangt Re'ino, hieronder) | Tom koos hem uit vijf voorstellen: Malagassisch klinkend ("Raini-" is vader van, "be" is groot; niet opgezocht), lijkt op Reinier en is goed te onderscheiden van Reina | notities/reinier.md |
 | 28-12-2026 | Reinier heet in het spel **Re'ino, War Veteran** (vervangt: alleen War Veteran, hieronder). In zinnen, levelnamen, de kist en de vakjes in de lobby kort Re'ino | Tom: "Re'ino, War Veteran maak er maar van" | notities/reinier.md |

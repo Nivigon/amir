@@ -251,7 +251,7 @@ van 0,5.
 ## Mwenge 13: Strong shoulders (gebouwd, `VS.bash`)
 
 De kit van Mwenge 10 met drie upgrades van de schouderstoot en vuurblokjes die opgloeien bij het inademen (24-12-2026, opdracht en toestemming van Tom). Het idee: een groep van 3
-tot 5 in je vuur houden. **Backjump, duw ze in het vuur, rol erdoorheen, duw ze terug.** De schouder doet zelf nooit schade: de fakkel en de spuw doden. Zo blijft hij
+tot 5 in je vuur houden. **Backjump, duw ze in het vuur, rol erdoorheen, duw ze terug.** De schouder doet gewone vijanden zelf nooit schade: de fakkel en de spuw doden (elites en bazen wel, zie hieronder). Zo blijft hij
 een van de vier gereedschappen (slaan, spuwen, backjump, schouder), zoals Ground slam bij de stokken. Mwenge 1 tot en met 12 veranderen niet mee.
 
 | upgrade | wat |
@@ -268,6 +268,15 @@ een van de vier gereedschappen (slaan, spuwen, backjump, schouder), zoals Ground
 - Geen Mega scorched: dat vuur kost een bandiet 2 van zijn 3 levens, en Tom wil dat vuur vooral vertraagt.
 - In de code: `vsBash()` is het veld, `vsBashUp('sterk' | 'beide' | 'vaart')` of een upgrade aanstaat (`duoKeuze.vuurSterk`, `vuurBeide`, `vuurBashVaart`, standaard aan;
   in de sandbox `sbVuur13`, de vijfde stand van Vuurkit; in Multiplayer wat je kocht, `VS_13_KOOP`). `vsCharges()` geeft de charges van Mwenge 11 of 13, of null.
+
+**Op elites en bazen** (`vsStootTaai`, `vsStootBaas`, 28-12-2026, keuze van Tom): een gewone treffer van 1, geen verdoving, geen duw en geen vuur. Dubbel waar een gewone
+klap dat ook doet (een open moment). Zijn eigen antwoord blijft: Reinier wankelt en kapt terug. Amir stopt tegen hem aan (`vsStoot.stop`), Momentum telt mee, en wie vlak om een
+elite heen staat vliegt en is wel verdoofd. Alleen met `VS.bash` (Torch overal en Mwenge 13); Mwenge 9 tot en met 12 houden de stoot die langs een elite gaat.
+
+- Elites zijn `reinieren` (Reinier, Reinier v2, Reina, N'ondo). Is hij net geraakt (`inv`), dan probeert een volgend beeld van de sprong het weer. Ze tellen niet mee in `aantal`.
+- Bazen (Nyundo, Murghtaan in beide vormen, de panter) staan niet in `vsVijanden`: hun tekenlus vergelijkt `vsStootVak` met hun lijf. De panter alleen in zijn herstel, zoals bij de
+  speer. De baviaan niet: die is voor geen enkele slag raakbaar (`BAV_VECHT.raakbaar`), alleen voor de speerval.
+- Proef: `node tools/vuurstoot_elite_test.js` (zo'n 40 seconden).
 
 **Het vuur laait op** (`VS.bash.laai`, `vsLaaiZet`, `vsLaaiStap`, `vsLaaiVlam`, 25-12-2026, keuze van Tom uit drie voorstellen). Belandt een vijand door de stoot in brandende
 grond, dan krijgt hij daar meteen een tik van 0,25 bij, met een steekvlam en een zucht vuur: een keer per stoot per vijand, met of zonder Strong shoulders. Voor Torch,
