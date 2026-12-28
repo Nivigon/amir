@@ -30,8 +30,17 @@ zijn lengte (`NAN.tall`: 1,5 Amir rechtop, dus groter dan Reinier met 1,37; op 2
 diep door zijn knieen: in de vechthouding stak hij met 1,37 niet boven Amir uit, en zijn hoofd was even groot als dat van Amir). Zijn zwaard zit in de beelden zelf en is op 28-12 opnieuw gebakken: iets langer ten opzichte van zijn lijf
 (154,5 op het beeld van 640, was 148). Wat er op welk beeld klinkt staat in `NAN.tik`. Slag, stap en worp zijn bestaande geluiden; zijn stem is van hem.
 
+**Zijn voeten (28-12-2026):** in de clips schuift hij tijdens een slag naar achteren, waardoor beide voeten zweefden. `python3 tools/nando_voeten.py` zet per beeld de
+laagste voet op de looplijn (`dy` in `nando.json`); draai hem na nieuwe beelden of een nieuwe animatie. Zijn verste voet staat in rust 0,081 Amir hoger (bij 1,5 Amir)
+(perspectief, bij de anderen zo'n 0,05). Decor begint op 0,092; `rotshol` en `grotmond` hebben daarom `sink: -0.01`.
+
 **De stem** (ElevenLabs, "N'ondo", Congolees accent, `sounds/nando/`): Two blades. One grave. / Catch. / Too slow. / Bleed quiet., een
 pijnkreun en een laatste adem. Van elk de eerste versie, van de laatste adem de tweede.
+
+**Licht, schaduw en stof** (Tom, 28-12-2026). Als vijand heeft hij overal, ook in Co-op, de schaduw van Amir en de bandiet: zijn eigen beeld als silhouet, van
+de zon af (`ndoSchaduw`), en het licht van een lage zon, een fakkel of een raam op hem (`persLicht`, onderaan `nanBeeldTeken`). Is het druk (`drukAmirSober`),
+dan een platte ellips en geen licht, en als lijk ook. Ver weg houdt hij zijn schaduw, anders dan de bandiet: hij is er maar een. In Test 1 (je bestuurt hem zelf) nog de oude zachte vlek. Stof bij elke stap in de ren (`ndoRenStof`, zandkleurig),
+niet bij het lopen: net als Amir, die alleen in de sprint stof maakt (`LOOPSTOF`).
 
 ## Het gevecht (NDO, N'ondo: Test 2)
 
@@ -154,6 +163,11 @@ Tower, Ishmul en The Raid; **niet** in The Heist (de konvooien zijn vooraf gemet
 - **De kist** (`buitRol('nando')`, `k.loot.nando`): N'ondo's Chest, met dezelfde inhoud als die van Reinier maar zonder bijl en briefje, en soms
   Brother's Blade (`BUIT.speer`, 2 op 10, alleen als iemand met de speer meespeelt die het zwaard of Golden Opportunity nog niet heeft). Het team rolt erom (LROL, `w.speer`).
   Kan niemand het (meer) dragen, dan houdt het de winkel niet tegen (`buitLeeg`). Een gast meldt met `tasHeb` (`go`) of hij hem heeft. In Test 2 valt er niets.
+- **Het beeld van zijn kist** (28-12-2026, `KIST.nando`, gekozen met `kistSoort(k)` op `loot.nando`): de bouw van Reiniers kist, in rood en zand met koperen
+  lijnen, een slot in de vorm van de greep van Brother's Blade, zijn blauwe sjerp eromheen en twee werpmessen erachter. 0,56 Amir breed (Reinier 0,8; Tom vond 0,66
+  te groot). `design/kist_nondo/`, geknipt met `tools/kist_nondo_knip.py`. Grok: dicht 23f578b8-b9e7-4847-82ae-19f7d712eb7b, open
+  0a1d1b62-4282-4a20-b6d5-e4b9a06c8263 (edit van de dichte), gesprek 3c8cfd9c-7dbd-44e8-9559-e8c88a80df90. De jpg's in `bron/` zijn 1 op 1 uit de browser
+  overgenomen; de echte originelen heeft Tom in `nondo_kist_grok_origineel.zip`. Testen: `node tools/kist_nondo_test.js`.
 - **Het zwaard gaat naar Duka** (hierboven), die er Golden Opportunity van maakt. De speer is niet te koop (Tom, 27-12-2026).
 
 ### Hoe het over de lijn gaat

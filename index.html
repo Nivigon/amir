@@ -27379,9 +27379,9 @@ const PROPS = {
   kei_06:   { src: 'design/rotsdecor/kei_06.png',   h: 0.48, sink: 0.03, placeOnly: true, lui: true, r: 0.91, rots: 'kei' },
   kei_07:   { src: 'design/rotsdecor/kei_07.png',   h: 0.52, sink: 0.03, placeOnly: true, lui: true, r: 0.74, rots: 'kei' },
   kei_08:   { src: 'design/rotsdecor/kei_08.png',   h: 0.48, sink: 0.03, placeOnly: true, lui: true, r: 0.77, rots: 'kei' },
-  // de twee holen van groot Kofara (tools/kofara_links_bak.py): het gat in de rotswand en het begroeide rotshol; zet ze met schaal 1
-  grotmond: { src: 'design/rotsdecor/grotmond.webp', h: 2.00, sink: 0.01, placeOnly: true, lui: true, r: 1.10, rots: 'hol' },
-  rotshol:  { src: 'design/rotsdecor/rotshol.webp',  h: 2.35, sink: 0.01, placeOnly: true, lui: true, r: 1.874, rots: 'hol' },
+  // de twee holen van groot Kofara (tools/kofara_links_bak.py): het gat in de rotswand en het begroeide rotshol; zet ze met schaal 1. sink onder nul: hun onderrand ligt iets verder naar achter dan ander decor, anders staat de verste voet van N'ondo op de vloer van het hol
+  grotmond: { src: 'design/rotsdecor/grotmond.webp', h: 2.00, sink: -0.01, placeOnly: true, lui: true, r: 1.10, rots: 'hol' },
+  rotshol:  { src: 'design/rotsdecor/rotshol.webp',  h: 2.35, sink: -0.01, placeOnly: true, lui: true, r: 1.874, rots: 'hol' },
   // rond de toren van groot Kofara (zelfde script). zwaai: hangt aan zijn bovenkant (het veld hoog van het level) en beweegt in de wind (ZWAAI)
   kof_zijmuur:  { src: 'design/stad/kofara/zijmuur.webp',      h: 2.947, sink: 0.001, placeOnly: true, lui: true, r: 0.838 },
   kof_takel:    { src: 'design/stad/kofara/takel_arm.webp',    h: 0.997, sink: 0.001, placeOnly: true, lui: true, r: 1.287 },
@@ -54311,7 +54311,7 @@ const WINKEL = {
   // de marktman loopt heen en weer achter de toonbank (pos: zijn plek als deel van de toonbank, vanaf het rechtereind),
   // staat dan even stil en kijkt naar de klant
   man: { van: 0.2, tot: 0.55, v: 0.55, rust: [1.5, 4] },
-  // het geheim (alleen een winkel met geheim: { naar }, nu Ishmul): in Co-op zit het niet in elk bezoek (zak: [wel, van],
+  // het geheim (alleen een winkel met geheim: { naar }: Kofara, Ishmul en The Raid): in Co-op zit het niet in elk bezoek (zak: [wel, van],
   // een knikkerzak die de host per winkelbezoek trekt, mpcWinkelGeheimKans; op verzoek 20-12-2026 de helft). Af en toe (achterKans per keer dat hij verder loopt) loopt
   // hij naar achteren, voorbij het doek, en staat daar met zijn rug naar je toe (achterin). Spring dan over de toonbank en
   // sluip (gebukt) naar het doek: E brengt je naar de achterkamer met een kist met goud. Loop je rechtop achter de toonbank,
@@ -61182,15 +61182,19 @@ const KIST = {
   // bodem: de rij van de onderrand (de kwast hangt er een paar px onder), rand: de bovenrand van de open bak
   baas: { src: 'design/kist_reinier/kist_reinier.png', open: 'design/kist_reinier/kist_reinier_open.png', breed: 0.8, ref: 526,
           bodem: 426 / 436, bodemOpen: 626 / 637, rand: 386 / 637,
-          wrik: 2, wrikTik: 0.45 }      // leven er nog vijanden, dan E zo lang vasthouden om hem open te wrikken, en elke zoveel s een tik van het hout (Tom, 04-12-2026)
+          wrik: 2, wrikTik: 0.45 },     // leven er nog vijanden, dan E zo lang vasthouden om hem open te wrikken, en elke zoveel s een tik van het hout (Tom, 04-12-2026)
+  // de kist van N'ondo (loot.nando): zelfde bouw, in zijn kleuren en kleiner (Tom, 28-12-2026); maten uit tools/kist_nondo_knip.py
+  nando: { src: 'design/kist_nondo/kist_nondo.png', open: 'design/kist_nondo/kist_nondo_open.png', breed: 0.56, ref: 526,
+           bodem: 0.9976, bodemOpen: 0.9931, rand: 0.5851 }
 };
-let kistImg = null, kistBaasImg = null, kistBaasOpenImg = null;
+function kistSoort(k){ return k.loot && k.loot.nando ? KIST.nando : KIST.baas; }   // welke baaskist: die van N'ondo of die van Reinier
+let kistImg = null;
 let kisten = [];
 function kistLaad(baas){
   if (!kistImg) kistImg = zetBron(new Image(), KIST.src, () => console.warn('ontbreekt: ' + KIST.src));
-  if (baas && !kistBaasImg){
-    kistBaasImg = zetBron(new Image(), KIST.baas.src, () => console.warn('ontbreekt: ' + KIST.baas.src));
-    kistBaasOpenImg = zetBron(new Image(), KIST.baas.open, () => console.warn('ontbreekt: ' + KIST.baas.open));
+  if (baas) for (const B of [KIST.baas, KIST.nando]) if (!B.img){
+    B.img = zetBron(new Image(), B.src, () => console.warn('ontbreekt: ' + B.src));
+    B.openImg = zetBron(new Image(), B.open, () => console.warn('ontbreekt: ' + B.open));
   }
 }
 function kistLaadLevel(lv){ if (lv && lv.kisten && lv.kisten.length) kistLaad(lv.kisten.some(q => q && q.baas)); }
@@ -61263,7 +61267,7 @@ function kistWrikStap(dt){
 function kistWrikBalk(groundY, scale, cx){
   if (!kistWrik) return;
   const k = kistWrik.k, A = CHAR_H * scale, d = Math.min(1, kistWrik.t / KIST.baas.wrik);
-  const bw = KIST.baas.breed * A * 0.7, bh = Math.max(4, 0.022 * A), x = cx + (k.x - world) - bw / 2, y = groundY - k.h * scale - KIST.baas.breed * A * 1.05;
+  const br = kistSoort(k).breed, bw = br * A * 0.7, bh = Math.max(4, 0.022 * A), x = cx + (k.x - world) - bw / 2, y = groundY - k.h * scale - br * A * 1.05;
   ctx.save();
   ctx.fillStyle = 'rgba(20,12,5,0.7)'; ctx.fillRect(x - 2, y - 2, bw + 4, bh + 4);
   ctx.fillStyle = '#d9a441'; ctx.fillRect(x, y, bw * d, bh);
@@ -61300,9 +61304,9 @@ function drawKisten(groundY, scale, cx){
   kistWrikBalk(groundY, scale, cx);
   const A = CHAR_H * scale;
   for (const k of kisten){
-    const img = k.baas ? kistBaasImg : kistImg;   // de baaskist: eigen plaatje en groter (KIST.baas)
+    const B = k.baas ? kistSoort(k) : null, img = B ? B.img : kistImg;   // de baaskist: eigen plaatje en maat (KIST.baas, KIST.nando)
     if (!img || !imgReady(img)) continue;
-    const w = (k.baas ? KIST.baas.breed : KIST.breed) * A, hh = w * img.height / img.width;
+    const w = (B || KIST).breed * A, hh = w * img.height / img.width;
     const sy0 = img.height * KIST.deksel, dekH = hh * KIST.deksel;
     const bx = cx + (k.x - world);
     if (bx < -W || bx > W / viewZoom() + W) continue;
@@ -61319,8 +61323,8 @@ function drawKisten(groundY, scale, cx){
     if (k.f){ ctx.translate(bx, 0); ctx.scale(-1, 1); ctx.translate(-bx, 0); }
     const o = k.open ? Math.min(1, k.openT / KIST.open) : 0, oe = 1 - (1 - o) * (1 - o);
     let romp = voet - hh + dekH;                    // de bovenkant van de romp (de naad)
-    if (k.baas){                                    // de nomadenkist: een plaatje dicht, een open (KIST.baas)
-      const B = KIST.baas, im = o > 0 && kistBaasOpenImg && imgReady(kistBaasOpenImg) ? kistBaasOpenImg : img, isOpen = im !== img;
+    if (k.baas){                                    // de baaskist: een plaatje dicht, een open (KIST.baas, KIST.nando)
+      const im = o > 0 && imgReady(B.openImg) ? B.openImg : img, isOpen = im !== img;
       const iw = w * im.width / B.ref, ih = iw * im.height / im.width;
       const pop = isOpen ? 1 + 0.06 * Math.sin(Math.min(1, o) * Math.PI) : 1;   // een klein veertje als het deksel opengaat
       const top = voet - ih * (isOpen ? B.bodemOpen : B.bodem) * pop;
@@ -66690,11 +66694,20 @@ function nanReis(s){                               // hoe ver de slag hem gebrac
   s.off = NAN.glad.includes(s.anim) ? s.cam : -f[4] * k;
 }
 function nanVast(s){ s.t = 1e9; nanReis(s); if (s.nando) ndoSchuif(s); else s.x += s.cam; s.off = s.cam = s.offOud = 0; s.t = 0; }
+// een voet zet neer in de ren: het zandkleurige stof van de bandiet en van Amir in de sprint (banLoopStof), wat groter. nanStof is bruin en viel weg
+function ndoRenStof(s){
+  const x = s.x - s.face * 10, b = s.base || 0, A = CHAR_H / 270;
+  if (inGap(x) || waterDepthAt(x, b) > 0.2 || binnenBij(x)) return;
+  const k = stadAan() ? LOOPSTOF.stad : 1;
+  for (let i = 0; i < Math.round(2 + 3 * k); i++)
+    wdust.push({ wx: x - s.face * Math.random() * 40, y: -Math.random() * 6, base: b, vx: -s.face * (30 + Math.random() * 70), vy: -20 - Math.random() * 40,
+                 r: (15 + Math.random() * 12) * A * (0.7 + 0.5 * k), a: 0.85, zweef: 12, life: 0.5 + Math.random() * 0.35, age: 0, rot: Math.random() * 6.28 });
+}
 function nanStof(s, n){ andreStof(nanLijfX(s), n, -s.face * 40, 0.6, s.nando ? s.base : ph); }
 function nanTik(s){
   nanReis(s);
   const b = (nanTempoAan() && NAN_TEMPO.tik[s.anim] || NAN.tik[s.anim] || {})[s.fr];
-  if (b && !(s.nando && ndoStil(s, b[0]))){ nanKlink(b[0], b[1] * (s.nando ? ndoHoor(s) : 1)); if (b[2]) nanStof(s, b[2]); }
+  if (b && !(s.nando && ndoStil(s, b[0]))){ nanKlink(b[0], b[1] * (s.nando ? ndoHoor(s) : 1)); if (b[2] && s.nando && s.anim === 'ren1') ndoRenStof(s); else if (b[2]) nanStof(s, b[2]); }
   const w = NAN.los[s.anim];
   if (w && w[0] === s.fr) nanWerp(s, w[1]);
 }
@@ -66803,23 +66816,42 @@ addEventListener('keyup', nanToets, true);
 addEventListener('blur', () => { if (nanS) nanS.held = {}; });
 // een beeld van N'ondo: animatie, beeld, waar zijn anker staat, zijn voeten (schermpixels), kijkrichting en alpha.
 // zak: hoe diep hij inzakt voor een slag (0 tot 1); flits: wit na een treffer
-function nanBeeldTeken(anim, fr, nx, vloer, face, alpha, scale, zak = 0, flits = 0){
+// v: hij als vijand (ndoTeken). Dan krijgt hij de schaduw en het licht van Amir en de bandiet; zonder v (Test 1) de zachte vlek
+function nanBeeldTeken(anim, fr, nx, vloer, face, alpha, scale, zak = 0, flits = 0, v = null){
   const D = nanData, f = nanF(anim)[fr], b = D.beeld[f[0]], A = CHAR_H * scale, k = A * NAN.tall / D.fig, im = nanImgs && nanImgs[f[0]];
   if (!imgReady(im)) return false;
   const y0 = (b[1] / D.schaal + f[3] - D.ground) * k, x0 = (b[0] / D.schaal + f[2] - D.ax) * k, w = b[2] / D.schaal * k, h = b[3] / D.schaal * k;
   const lucht = Math.max(0, -(y0 + h) / A), ligt = (anim === 'dood1' && fr > 28) || (anim === 'dood2' && fr > 29);
   const sk = Math.max(0.35, 1 - lucht * 0.9), sr = (ligt ? 0.75 : 0.42) * NAN.tall * A * sk;
+  if (v){ ndoSchaduw(v, im, nx, vloer, x0, y0, w, h, lucht * A, ligt, alpha, scale); } else {
   ctx.save(); ctx.globalAlpha *= 0.55 * sk * alpha;                         // de schaduw: kleiner en lichter in de lucht
   const sg = ctx.createRadialGradient(nx, vloer, 0, nx, vloer, sr);
   sg.addColorStop(0, 'rgba(25,14,6,0.75)'); sg.addColorStop(0.55, 'rgba(25,14,6,0.4)'); sg.addColorStop(1, 'rgba(25,14,6,0)');
   ctx.fillStyle = sg; ctx.translate(nx, vloer); ctx.scale(1, 0.13); ctx.translate(-nx, -vloer);
-  ctx.beginPath(); ctx.arc(nx, vloer, sr, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  ctx.beginPath(); ctx.arc(nx, vloer, sr, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
   ctx.save(); ctx.globalAlpha *= alpha; ctx.translate(nx, vloer);
   if (face > 0) ctx.scale(-1, 1);                                           // de beelden kijken naar links
   if (zak) ctx.scale(1 + 0.035 * zak, 1 - 0.075 * zak);
   ctx.drawImage(flits > 0 ? whiteCopy(im, flits) : im, x0, y0, w, h);
   ctx.restore();
+  if (v && !ligt && !drukAmirSober()){              // het licht op hem (notities/licht-personages.md); niet als het druk is, niet als lijk
+    const b1 = w * (1 + 0.035 * zak), l1 = x0 * (1 + 0.035 * zak), ky = 1 - 0.075 * zak;
+    persLicht(im, face > 0 ? nx - l1 - b1 : nx + l1, vloer + y0 * ky, b1, h * ky, face > 0, v.x, v.base || 0, NAN.tall * A, vloer + (v.base || 0) * scale, scale, nx - (v.x - world), alpha);
+  }
   return true;
+}
+// zijn schaduw: zijn eigen beeld als silhouet, van de zon af, net als bij Amir en de bandiet (banSchaduw). Druk of liggend: de platte ellips; ver weg houdt hij hem (hij is er maar een)
+function ndoSchaduw(s, im, nx, vloer, x0, y0, w, h, los, ligt, alpha, scale){
+  if (stadAchterKanteel(s.x, s.base || 0)) return;   // op een dak achter de kartels ligt de schaduw achter de muur
+  const A = CHAR_H * scale;
+  if (ligt){ drukEllips(nx + (x0 + w / 2) * (s.face > 0 ? -1 : 1), vloer, w * 0.42, alpha, 0.1); return; }
+  if (drukAmirSober()){ drukEllips(nx, vloer, NDO.half * A * 1.3, alpha * Math.max(0.3, 1 - los / A)); return; }
+  const X = s.face > 0 ? nx - x0 - w : nx + x0;
+  if (buitenDoek(X, w, h * AMIR_SCHADUW.lang * 1.5)) return;
+  const fc = fakkelCast(s.x, s.base || 0), a0 = ctx.globalAlpha; ctx.globalAlpha = a0 * alpha;
+  drawAmirSchaduw(im, X, vloer + y0, w, h, s.face > 0, nx, vloer - los, vloer, los / scale, scale, amirZon(s.base || 0, s.x) * (1 - fc.w), 1);
+  fakkelSchaduw(fc, im, X, vloer + y0, w, h, s.face > 0, nx, vloer - los, vloer, scale, s.x);
+  ctx.globalAlpha = a0;
 }
 function nanVliegTeken(groundY, scale, cx){        // de messen en het zwaard in de lucht en in de grond
   const A = CHAR_H * scale;
@@ -67347,7 +67379,7 @@ function ndoTeken(s, x, voeten, alpha, scale){
 function ndoTekenKern(s, x, voeten, alpha, scale){
   if (!nanData) return;
   const k = s.tell > 0 && s.tellVol ? 1 - s.tell / s.tellVol : 0, zak = k ? Math.sin(Math.min(1, k * 1.15) * Math.PI / 2) : 0;
-  if (!nanBeeldTeken(s.anim, s.fr, x, voeten, s.face, alpha, scale, zak, s.flash > 0 ? s.flash * 4 : 0)) return;
+  if (!nanBeeldTeken(s.anim, s.fr, x, voeten, s.face, alpha, scale, zak, s.flash > 0 ? s.flash * 4 : 0, s)) return;
   const A = CHAR_H * scale, B = ndoBlad(s, scale), P = f => ({ x: x + B.x0 + (B.x1 - B.x0) * f, y: voeten + (B.h0 + (B.h1 - B.h0) * f) * (1 - 0.075 * zak) });
   ctx.save(); ctx.globalAlpha *= alpha; ctx.globalCompositeOperation = 'lighter';
   if (B && ndoLaadt() && s.st !== 'dood' && !(s.licht && s.anim === 'worpg' && s.fr >= NAN.los.worpg[0])) ndoLadingTeken(s, P, A);
@@ -114242,8 +114274,17 @@ const MPC = {
 // de winkelkamer van Co-op: de strook (r tot l) en de toonbank; de spelers komen binnen bij de deurkant
 // toonbank -21020 (26-11-2026, was -21250): zo staat de doorgang met het doek achter Duka helemaal in beeld
 const MPC_WINKEL_KAMER = { deur: -20130, r: -20000, l: -21700, toonbank: -21020, plek: [-20300, -20480, -20660, -20840] };   // per slot
-// de achterkamer van de winkel in Ishmul (het geheim, WINKEL.geheim): waar je uitkomt, de kist en wat erin zit
+// de achterkamer van de winkel (het geheim, WINKEL.geheim) op elke map met Duka's winkelkamer (Kofara, Ishmul, The Raid en wat
+// daarop doorbouwt): waar je uitkomt, de kist en wat erin zit
 const MPC_ACHTERKAMER = { r: -22200, l: -24400, plek: -22320, kist: -23900, goud: 30 };   // 2200 breed, zoals een gewone kamer (smaller zoomt binnenZoom in)
+// de kamer zelf: zonder deur naar buiten, met een boog terug naar de winkel, voor de toonbank
+function mpcAchterkamer(){
+  const AK = MPC_ACHTERKAMER;
+  return { gevel: null, r: AK.r, l: AK.l, ramen: [ { x: AK.l + 300, h: 420 }, { x: AK.r - 1100, h: 420 } ],
+           palen: [ { x: AK.r - 1550, h: 0 } ],
+           bogen: [ { x: AK.r - 140, naar: MPC_WINKEL_KAMER.toonbank + 150 } ],
+           planken: [ { x: AK.r - 700, h: 360, soort: 'kaal', seed: 913 }, { x: AK.r - 1350, h: 380, soort: 'touw', seed: 914 } ] };
+}
 // de weg naar de winkel: na de laatste kill van de ronde nog `wacht` seconden op straat (de host telt, fase 'naarWinkel'),
 // dan een trage fade naar zwart en weer open in de winkel (`fade`, ook terug de straat op)
 const MPC_WINKEL_WEG = { wacht: 3, fade: { uit: 1.1, glij: 0.25, in: 1.1, dim: 1 }, aftel: 3, op: 4 };   // aftel: zoveel s na het laatste Ready (Not ready houdt het tegen)
@@ -114401,7 +114442,7 @@ const MP_COOP_LEVEL = (() => {
   lv.binnen = [{ gevel: null, hof: 'duka', hofDeur: MPC_WINKEL_KAMER.deur, r: MPC_WINKEL_KAMER.r, l: MPC_WINKEL_KAMER.l,
                  ramen: [ { x: -20600, h: 420 }, { x: -20850, h: 420 } ],   // het linkerraam en de paal schoven mee met de toonbank
                  palen: [ { x: -20725, h: 0 } ],
-                 winkel: { x: MPC_WINKEL_KAMER.toonbank, seed: 523, koopman: true },
+                 winkel: { x: MPC_WINKEL_KAMER.toonbank, seed: 523, koopman: true, geheim: { naar: MPC_ACHTERKAMER.plek } },   // het geheim (WINKEL.geheim), ook op Ishmul en The Raid
                  planken: [ { x: -20450, h: 380, soort: 'touw', seed: 71 } ],
                  sierDeuren: [ { x: MPC_WINKEL_KAMER.deur, gordijn: 'indigo_streep' } ] }];   // rechts de deur naar de straat (alleen beeld; Kivuli komt erdoor)
   lv.zwevers = [{ r: MPC_WINKEL_KAMER.r, l: MPC_WINKEL_KAMER.l, h: 900, onder: 750, look: 'hout' }];
@@ -114415,6 +114456,11 @@ const MP_COOP_LEVEL = (() => {
                  { gevel: null, vhk: true, r: KX + 1600, l: KX - 1600 });
   lv.zwevers.push({ r: SK.r, l: SK.l, h: 900, onder: 750, look: 'hout' },
                   { r: KX + 1000, l: KX - 1600, h: 1500, onder: 446, look: 'geen' }, { r: KX + 1600, l: KX + 1000, h: 1500, onder: 780, look: 'geen' });   // het plafond van de kelder (vhkZet)
+  // het geheim van Duka (Tom, 28-12-2026: ook hier): achter het doek de achterkamer met de kist
+  const AK = MPC_ACHTERKAMER;
+  lv.binnen.push(mpcAchterkamer());
+  lv.kisten = [ { x: AK.kist, goud: AK.goud } ];
+  lv.zwevers.push({ r: AK.r, l: AK.l, h: 900, onder: 750, look: 'hout' });
   return lv;
 })();
 // The Broken Tower: Kofara met het linkerdeel van Stad 26 (toren, hol, grote boom, grot) als vechtmap. De stad en de hof zijn die van
@@ -114795,11 +114841,7 @@ const MP_ISHMUL_LEVEL = (() => {
   // het geheim (WINKEL.geheim): af en toe draait de marktman zich om, en achter het doek is een achterkamer met een kist
   // met goud. Een kamer zonder deur naar buiten, met een boog terug naar de winkel, voor de toonbank
   const AK = MPC_ACHTERKAMER;
-  lv.binnen[0].winkel.geheim = { naar: AK.plek };
-  lv.binnen.push({ gevel: null, r: AK.r, l: AK.l, ramen: [ { x: AK.l + 300, h: 420 }, { x: AK.r - 1100, h: 420 } ],
-                   palen: [ { x: AK.r - 1550, h: 0 } ],
-                   bogen: [ { x: AK.r - 140, naar: MPC_WINKEL_KAMER.toonbank + 150 } ],
-                   planken: [ { x: AK.r - 700, h: 360, soort: 'kaal', seed: 913 }, { x: AK.r - 1350, h: 380, soort: 'touw', seed: 914 } ] });
+  lv.binnen.push(mpcAchterkamer());
   // boven: de kamer achter de twee deuren aan de galerij van de Water Court (gevel 4 en de verdieping boven Duka, gevel 5),
   // zoals in Stad 18; daar lag hij op de plek van de achterkamer, hier verder weg (WC.boven)
   const WB = WC.boven;
@@ -115375,7 +115417,6 @@ const MP_RAID_LEVEL = (() => {
   // dezelfde winkelkamer als de andere maps, ver van de map (en de achterkamer van het geheim, zoals bij Ishmul)
   lv.binnen = JSON.parse(JSON.stringify(MP_COOP_LEVEL.binnen.slice(0, 1))); delete lv.binnen[0].hof; delete lv.binnen[0].hofDeur;
   const AK = MPC_ACHTERKAMER;
-  lv.binnen[0].winkel.geheim = { naar: AK.plek };
   // de markt (RM, 20-12-2026): de winkelkamer hoort bij de grote koepelhut; zijn deur (de sierdeur) brengt je daar terug
   lv.binnen[0].hut = RM.hutDuka; lv.binnen[0].hutDeur = MPC_WINKEL_KAMER.deur;
   // de kamer van Bibi Shani achter de hoge koepelhut: dezelfde kruidenkamer als in Ishmul (SHANI.huis.kamer), met de deur rechts
@@ -115385,10 +115426,7 @@ const MP_RAID_LEVEL = (() => {
                    planken: [ { x: SK.l + 300, h: 380, soort: 'touw', seed: 1931 }, { x: SK.l + 330, h: 250, soort: 'kaal', seed: 1932 },
                               { x: SK.l + 900, h: 380, soort: 'kaal', seed: 1933 }, { x: SK.r - 900, h: 360, soort: 'touw', seed: 1934 },
                               { x: SK.l + SHANI.huis.dx + SHANI.var.plank.dx, h: SHANI.var.plank.h, soort: SHANI.var.plank.soort, seed: SHANI.var.plank.seed } ] });
-  lv.binnen.push({ gevel: null, r: AK.r, l: AK.l, ramen: [ { x: AK.l + 300, h: 420 }, { x: AK.r - 1100, h: 420 } ],
-                   palen: [ { x: AK.r - 1550, h: 0 } ],
-                   bogen: [ { x: AK.r - 140, naar: MPC_WINKEL_KAMER.toonbank + 150 } ],
-                   planken: [ { x: AK.r - 700, h: 360, soort: 'kaal', seed: 913 }, { x: AK.r - 1350, h: 380, soort: 'touw', seed: 914 } ] });
+  lv.binnen.push(mpcAchterkamer());
   lv.kisten = [ { x: AK.kist, goud: AK.goud } ];
   lv.zwevers = JSON.parse(JSON.stringify(MP_COOP_LEVEL.zwevers.slice(0, 1))).concat([{ r: AK.r, l: AK.l, h: 900, onder: 750, look: 'hout' }]);
   return lv;
