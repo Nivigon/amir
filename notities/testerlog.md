@@ -20,6 +20,8 @@ zien welke abilities hij veel of niet gebruikt en waar, en welke kit beter is.
 - **`fToets`** (alleen Torch): de laatste 40 tussentijden onder 250 ms tussen F loslaten en weer indrukken, in ms. Onder de 50 telt de druk niet (`VS.stuiter`).
   Veel getallen net boven de 50: de toets trilt na, zet `stuiter` hoger. Vooral boven de 100: hij drukt echt twee keer.
 - **`kleurmis`**: alleen als er een frame zonder zijn outfit in beeld kwam (`KLEURMIS`): het aantal en de eerste zes namen. Hoort er niet te staan.
+- **`kb`** (28-12-2026): per vijand uit het Kill Book hoe vaak hij hem doodde (`k`) en hoe vaak die hem doodde (`d`), sinds de vorige regel. Het Apps Script telt het op in het
+  tabblad Kill Book (`notities/kill-book.md`).
 - **`perRonde`** (Survival en Co-op, `tlogRonde`): dezelfde tellers per ronde, alleen wat erbij kwam. Per rij `r` (ronde), `t` (seconden), `m` (moves),
   `g` (geraakt door), `k` (eigen kills) en `e` (effecten). De winkel en de pauze horen bij de ronde ervoor.
 - **soort `gids`** (27-12-2026, een eigen regel, geen potje): `wat` is `pijl 1`, `pijl 2` (de pijl naar How to fight gezien) of `geopend` (de gids voor het eerst open). Zie `notities/vechtgids.md`.
