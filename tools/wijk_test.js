@@ -15,6 +15,7 @@ const srv = http.createServer((q, r) => {
   fs.readFile(f, (e, d) => { if (e){ r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': TYPE[path.extname(f)] || 'application/octet-stream' }); r.end(d); });
 }).listen(0, async () => {
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1280, height: 720 } });
+  await p.addInitScript(() => { window.__auto = true; let n = 0; setInterval(() => { const b = document.getElementById('laadstart'); n = b && b.classList.contains('klaar') && !b.disabled ? n + 1 : 0; if (n >= 4 && window.__auto){ n = 0; b.click(); } }, 250); });   // Start op het laadscherm van een straat: vanzelf
   p.on('pageerror', e => { fouten++; console.log('fout:', e.message); });
   p.on('response', r => { if (r.status() === 404) { fouten++; console.log('404:', r.url()); } });
   const foto = n => p.screenshot({ path: UIT + '/' + n + '.png' });
@@ -90,8 +91,12 @@ const srv = http.createServer((q, r) => {
   await p.keyboard.press('ArrowLeft');
   meld(await p.evaluate(() => wijkLees().modus === 'easy'), 'pijl links: Easy');
   await p.keyboard.press('Enter');
-  meld(await tot(() => document.querySelector('#laadraid .wijkk') && document.getElementById('laadraid').classList.contains('on'), 20000), 'laadscherm: de kaart van de nieuwe bandiet');
-  await wacht(900); await foto('04_kaart');
+  await p.evaluate(() => { window.__auto = false; });
+  meld(await tot(() => document.querySelector('#laadraid .wijktekst') && document.querySelectorAll('#laadraid li').length === 3 && document.getElementById('laadraid').classList.contains('on'), 20000), 'laadscherm: de nieuwe bandiet met drie tips');
+  await p.keyboard.press('Enter'); meld(await p.evaluate(() => laadWacht && wijkS.poort && document.getElementById('laadstart').disabled), 'laadscherm: tijdens het laden doet Enter niets');
+  meld(await tot(() => document.getElementById('laadstart').classList.contains('klaar'), 120000), 'laadscherm: klaar met laden, dan Start');
+  await wacht(2500); await foto('04_kaart'); meld(await p.evaluate(() => laadWacht && !document.getElementById('laadstart').disabled), 'laadscherm: het level begint niet vanzelf');
+  await p.keyboard.press('Enter'); await p.evaluate(() => { window.__auto = true; });
   meld(await speelt(), 'de straat begint'); await wacht(1500); await foto('05_begin');
   meld(await p.evaluate(() => !pvp.coop.koop.rond), 'nog geen Full Circle rondom');
   const tel = () => p.evaluate(() => ['spawns', 'hppotions', 'tips'].map(v => (level[v] || []).length).join());

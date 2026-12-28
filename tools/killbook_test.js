@@ -18,12 +18,12 @@ let fout = 0; const ok = (o, t, i) => { console.log((o ? 'OK   ' : 'FOUT ') + t 
     await p.route('**/script.google.com/**', r => { const q = r.request(); let m = {}; if (q.method() === 'POST'){ try { m = JSON.parse(q.postData()); } catch (e) {} }
       if (m.soort === 'pp_koop'){ p.koop.push(m.item); st.punten -= 5; st.bezit.push(m.item); }
       r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ok: true, pin: '1234', ...st, ...(gidsen ? { gidsen: 1 } : {}) }) }); });
-    await p.addInitScript(o => { for (const k in o) if (localStorage.getItem(k) == null) localStorage.setItem(k, o[k]); }, { 'amir.tester': 'proef', 'amir.rol': 'tester', ...ls });
+    await p.addInitScript(o => { for (const k in o) if (localStorage.getItem(k) == null) localStorage.setItem(k, o[k]); }, { 'amir.tester': 'proef', 'amir.rol': 'tester', 'amir.invles': '2', ...ls });
     await p.goto('http://127.0.0.1:' + srv.address().port + '/index.html', { waitUntil: 'domcontentloaded' });
     await p.waitForFunction(() => typeof kbOpenen === 'function' && typeof ppMenuOpen === 'function' && document.readyState === 'complete'); await p.waitForTimeout(800);
     return p;
   };
-  const start = async p => { await p.evaluate(() => { wijkS = wijkNieuw(0); wijkBegin(0, true); }); await p.waitForFunction(() => running && !laadWacht && menuBalkAan, null, { timeout: 120000 }); await p.waitForTimeout(500); await p.evaluate(() => { godMode = true; }); };
+  const start = async p => { await p.evaluate(() => { wijkS = wijkNieuw(0); wijkBegin(0, true); }); await p.waitForFunction(() => { const b = document.getElementById('laadstart'); return laadWacht && b.classList.contains('klaar') && !b.disabled; }, null, { timeout: 120000 }); await p.waitForTimeout(1000); await p.evaluate(() => document.getElementById('laadstart').click()); await p.waitForFunction(() => running && !laadWacht && menuBalkAan, null, { timeout: 120000 }); await p.waitForTimeout(500); await p.evaluate(() => { godMode = true; }); };
   const zien = p => p.evaluate(() => ({ boek: kbOpen, log: misLogAan, tas: invUIAan, p: paused }));
 
   const spel = async () => {

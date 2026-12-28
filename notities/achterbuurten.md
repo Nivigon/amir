@@ -44,6 +44,30 @@ hele straat opnieuw. Het paneel herhaalt dan de tip van de nieuwe bandiet.
   Losse straten geven niets, anders was het te farmen. Punten per speerpunt kan alleen met een uitbreiding van het Apps Script.
 - Alles staat op dit apparaat (`amir.wijk`), ook de titels: het Apps Script kent ze nog niet.
 
+## The First Knot: het amulet en de les met de tas (KNOOP)
+
+`KNOOP`, `WIJK_1.knoop`, `knoopStap`, `knoopVang`, `knoopKans`, `knoopBegin`, `knoopOm`, `knoopTeken`, `invSlotKijk`, `invOpSlot`, `invSlotMeld`, `INV_DING.knoop`
+
+Tom, 28-12-2026: de tas (I) blijft dicht tot er een les is waarin je er echt iets mee doet.
+
+- **Op slot** (`invSlotKijk`, uitgerekend bij het begin van een level): in de vier tutorials (`TUT_LEVELS`, tot en met The Snake Pit) en alleen in
+  straat 1. De tasknop is dan weg en I geeft een korte melding (`invSlotMeld`, buiten `flashHint` om, want die zwijgt bij een gids). Altijd open:
+  Co-op, Survival, The Raid, samen in de straten, winkels, testlevels, de Maker, de sandbox, wie straat 1 al uit heeft en een tester met de rol designer.
+- **Op slot** staat alleen de tasknop niet in de menubalk (`zien` in `MENUBALK`); het Kill Book (K) en het questlog (L) werken gewoon.
+- **De les**: het amulet ligt op x -2200, na de eerste bandiet en voor de schorpioen. Je loopt eroverheen (geen E); erover springen telt ook. De
+  tas gaat meteen open, voorgoed op dit apparaat (`amir.invles`: 1 gevonden, 2 een keer omgedaan). Tot je hem een keer omdoet gloeit in de tas alleen
+  het amulet, en daarna de knop Equip; iets anders nieuws gloeit pas weer als de tas dicht is geweest. De melding komt als er binnen 700 px niemand leeft, hooguit drie keer.
+- **Wat hij doet**: hij houdt soms een klap tegen, 3% op Easy, 2% op Normal, 1% op Nightmare (`KNOOP.kans`, de enige plek; bewust klein naast de Gris-gris), uit een knikkerzak: 20
+  knikkers bij hele twintigsten, anders 100. Alleen in The Back Streets. Je ziet een gouden ring, het amulet boven zijn hoofd en "Blocked by your amulet!".
+  Hij werkt op alles wat door `hurtPlayer` gaat; een diepe val en de beet van de Stoneglow (straat 6) gaan daarbuiten om, net als bij de Gris-gris.
+- **De Gris-gris** (straat 5) telt erbij op in dezelfde zak: 13%, 12% en 11%, met een trekking en een melding. Ook de Beginner mode uit de lobby telt zo mee
+  (20% erbij). Draag je The First Knot niet, dan werkt de Gris-gris zoals altijd. Straat 5 geeft de Gris-gris op zijn laagste trap (10%).
+- **Bewaren**: `buit_knoop` in koop ('tas' of 'aan'), dus hij blijft na een val en een rejoin. Vanaf straat 2 heb je hem meteen om, of in de tas als je
+  hem nog nooit omdeed. In straat 1 ligt hij er elke keer weer. Hij kost geen plek in de tas en kan niet gedropt worden. Hij deelt het vak met de amuletten van Shani.
+- **Samen** vindt ieder zijn eigen amulet: het gaat niet over de lijn.
+- **Nakijken**: `?invles` achter het adres laat dit apparaat de les nog eens doen, met de tas op slot, ook als designer. Proef: `node tools/invles_test.js [uitmap]`.
+- Het plaatje is voorlopig dat van de Gris-gris (`items/winkel/amulet.png`).
+
 ## Winkels
 
 Kopen is ook een les (Tom), dus de lijst groeit: `voorraad` per level, `beurs` is het goud waarmee je begint. Goud per kill vanaf straat 3
@@ -54,9 +78,19 @@ kalebas, speer, gif, tas en een leven.
 
 - Een solo Co-op episode, reeks `w` van `MPC_EPS`, gestart met `kleiCoopStart(i, 'w')`; `pvp.wijk` staat aan. Altijd met de speer.
 - Samen kan ook, uit de lobby: `notities/multiplayer.md`, "The Back Streets samen". Hang een voorwaarde dus aan `wijkAan()`, niet aan `pvp.wijk`, en lees de modus met `wijkModus()`.
-- `nieuw`, `truc`, `kado`, `bonus`, `stukken`, `beurs`, `voorraad` en `jeradi` leest de code uit het level zelf, buiten `readLevel` om. `levelcheck.py` weet dat.
-- De kaart op het laadscherm (`wijkLaadKaart`): 8 s bij een nieuwe straat (`WIJK.laad`), geen wachttijd na een val. De plaatjes maakt
-  `python3 tools/wijk_kaarten.py` uit de sprites (`design/wijk/`), daarna `gen-offline-manifest.py`.
+- `nieuw`, `truc`, `kado`, `bonus`, `stukken`, `beurs`, `voorraad`, `jeradi` en `knoop` leest de code uit het level zelf, buiten `readLevel` om. `levelcheck.py` weet dat.
+- **Het laadscherm** (`wijkLaadKaart`, `#laad.straat`): links staat de bandiet op de brug van het schilderij, rechts wie hij is (`regels`) en hoe je
+  hem verslaat (`tips`, hooguit drie, anders `tip`; `tip` is altijd nodig, want die staat ook op het paneel na een val). `[V]` wordt een toetsje. Bij een nieuwe straat begint het level pas na **Start** (klik of
+  Enter): de laadbalk is zelf de knop (`#laadstart`) en wordt goud als alles geladen is (`wijkPoortVast`, `wijkStartKlik`). Na een val in dezelfde straat is er geen Start.
+  - Samen drukt de host, en pas als iedereen geladen is; een gast ziet "Waiting for the host...". Een nieuwe of gewijzigde tekst krijgt ook een Nederlandse regel in `TAAL_NL` (`notities/taal.md`). Op Nightmare zie je alleen de bandiet en zijn naam, geen tips.
+  - In straat 1 staat rennen voor rollen (Tom): rennen kost niets, na een rol moet je `ROL.koel` (0,5 s) wachten. De tip in het level zegt hetzelfde.
+  - Straat 1 en 3 bewegen (`strook`: de rusthouding, `python3 tools/wijk_laad.py`, op het tempo van `BAN_IDLE_TICKS.idle`), de andere staan stil (`beeld`,
+    `python3 tools/wijk_kaarten.py`). `hoog` is de hoogte in procenten van het schilderij: zo dat hij links past en de held vrij blijft. Daarna `gen-offline-manifest.py`.
+  - **Voorbeelden bij de tips** (`nieuw.slagen`, `wijkSlagen`; nu The Whip Man): per slag een vak met een strook uit het spel, een kop met de toets
+    (`'Low whip: jump [UP]'`) en waaraan je hem herkent. Ze bewegen om de beurt, de ander staat zolang stil in zijn tell. `node tools/wijk_slagen.js` speelt
+    zijn slagen af met de code van het spel, schrijft `design/wijk/slag_2_*.webp` en meldt `ms` (de duur per beeld). Een andere straat: eigen stroken van
+    440 x 363 px per beeld, de tell als eerste beeld, en `slagen` in `nieuw`. Wat erboven staat (`regels`) herhaalt de slagen dan niet.
+  - Een test die een straat start moet zelf op Start drukken: `window.__auto` in `wijk_test.js`, `invles_test.js` en `mptest.js --wijk`.
 - De karavaan van straat 2 staat stil met zijn rug naar je toe (`rit` negatief, `staat`), zie `notities/karavaan.md`.
 - Hinderlagen: de lijn van de tweede ligt op of links van de grens van de eerste (de verste spawn min `MPC_HL.ruimte`), anders schuift Amir terug.
 

@@ -13,6 +13,7 @@ Het omkleuren: kleur = gifkleur x (helderheid van het grijs / gemiddelde helderh
 blijft. De code kan dat zelf doen met het masker (zie notities/shani-items.md), of de voorbeelden gebruiken.
 """
 import os
+import sys
 import cv2
 import numpy as np
 
@@ -37,6 +38,13 @@ GIFKLEUR = {
     'zwarte_slang': (96, 86, 78),      # roetgrijs, de Nightfang (enemies/slang2_roet)
     'blauwe_slang': (104, 172, 156),   # gedempt turkoois, de Moonwind Viper (enemies/slang1_knock)
     'fosfor':       (112, 150, 52),    # mosgroen met een geelgroene zweem, de Stoneglow (enemies/slang_kop/fosfor)
+}
+
+# het keuzevak van de Serpent Ward (wardKeusOpen): dezelfde dubbele kalebas in de kleur van het licht van het amulet
+# (SHANI_AM.soort). Alleen daar; het tegengif in de winkel houdt zijn gedempte kleur
+WARDKLEUR = {
+    'knock': (90, 176, 228),          # lichtblauw, de Moonwind
+    'zwart': (64, 33, 102),            # zwart-paars, de Nightfang
 }
 
 
@@ -137,6 +145,14 @@ def kleur(rgba, masker, rgb):
     return uit
 
 
+def ward():
+    """De kalebasjes voor het keuzevak, uit de al geknipte tegengif_dubbel.png en zijn masker (python3 tools/shani_items.py --ward)."""
+    rgba = cv2.imread(os.path.join(UIT, 'tegengif_dubbel.png'), cv2.IMREAD_UNCHANGED)
+    msk = cv2.imread(os.path.join(UIT, 'tegengif_dubbel_masker.png'), cv2.IMREAD_GRAYSCALE)
+    for soort, rgb in WARDKLEUR.items():
+        cv2.imwrite(os.path.join(UIT, 'ward_' + soort + '.png'), kleur(rgba, msk, rgb))
+
+
 def main():
     os.makedirs(VB, exist_ok=True)
     for (im, m, box), naam in zip(knip(os.path.join(BRON, VEL_KALEBAS)), NAMEN_KALEBAS):
@@ -155,8 +171,9 @@ def main():
     msk = grijs_masker(rgba)
     cv2.imwrite(os.path.join(UIT, naam + '_masker.png'), msk)
     cv2.imwrite(os.path.join(VB, 'tegengif_dubbel_schorpioen.png'), kleur(rgba, msk, GIFKLEUR['schorpioen']))
+    ward()
     print('klaar:', sorted(os.listdir(UIT)))
 
 
 if __name__ == '__main__':
-    main()
+    ward() if '--ward' in sys.argv else main()

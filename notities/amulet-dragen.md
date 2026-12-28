@@ -20,6 +20,7 @@ in de tas, krachten): `notities/amulet.md`. Elk frame los bekijken: `python3 -m 
 - **De gloed** (`amuletGloed`) volgt `wardTeken`: slapend niets, gebonden brandt het oog of de staart mee met de teller, vol een pulsje,
   wakker een rustige gloed in de kleur van de soort. Geen vonkjes, geen filter. `amuletZicht` haalt het masker, de speer en
   `_boven.png` uit de gloed, zodat hij nooit over een arm of stok schijnt. Hoe fel: `uitstraal` en de kleurlaag erboven.
+  Sinds 28-12-2026 een klein wit hart met de diepe kleur eromheen (`wardDiep`) en een dun donker randje (`o.rand`), anders leest hij klein als wit.
 - **Versteend** (`amirSteenBeeld`): het hele getoonde beeld wordt steen, met amulet. Mkuki blijft daarbij nu ook Mkuki.
 - **Co-op**: `amuletZend()` zet `wa: [soort, binding, teller, wakker]` in de stand `s`, alleen als je er een draagt.
 - Proef: `node tools/amulet_dragen_test.js [map] [frames,mkuki,stokken]`, en samen `node tools/mptest.js --amuletdragen --stokken gast --spelers 2`.
