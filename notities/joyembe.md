@@ -11,7 +11,7 @@ Survival en Co-op**, zie onderaan. De bouwtekst met alle besluiten staat in `not
 | `brief` | de envelop zit in de tas (`INV_DING.missie`), met de knop Open. Je kunt hem niet laten vallen (`invVast`) |
 | `brief`, `misS.vraag` | Open in de tas geeft eerst de vraag "Break the seal?" (`misVraag`). I accept opent hem; Maybe later of Escape laat hem in de tas. E doet hier niets, zodat je niet per ongeluk aanneemt |
 | `lezen` | openen is aannemen: het venster (`misVenster`) met Jeradi's stem. Het spel loopt door |
-| `melding` | na Close (ook E of Escape; de stem stopt) de zijmelding. E of de knop "I understand" laat hem naar het boekje vliegen |
+| `melding` | na Close (ook Enter, E of Escape; de stem stopt) de zijmelding. Enter, E of de knop "I understand" laat hem naar het boekje vliegen |
 | `actief` | na `MIS.komNa` komt Joyembe (`joyKom`), nooit eerder. Wie de melding laat staan krijgt hem na `MIS.meldMax`; begint het gevecht, dan vliegt de melding vanzelf |
 | `gelukt` | Joyembe is dood (`joyDood` vanuit `banDoodTel`). Terug naar Jeradi, zijn wolkje zegt Reward |
 | `zak` | de zak zit in de tas (`INV_DING.mzak`) |
@@ -21,7 +21,7 @@ Survival en Co-op**, zie onderaan. De bouwtekst met alle besluiten staat in `not
 - Het doek (`#mislaag`, `#misdoek`) is altijd 1080 hoog en schaalt met het venster mee (`misDoekMaat`), met de maten van `design/missie/proef/`.
   Het tekent op zijn eigen klok (`misRaf`), maar staat stil in de pauze.
 - **De stem is de klok van de woorden**: loopt het geluid, dan volgt `misS.v.t` de `currentTime`. Staat het geluid uit, dan loopt de tijd gewoon door.
-  Zolang het venster open is, zegt Jeradi niets anders (`jerSpeel`) en is zijn wolkje weg.
+  Zolang het venster open is, staat dezelfde balk in beeld als bij Kovu en het amulet (Enter, Skip: `skipHintTeken`). Dan zegt Jeradi niets anders (`jerSpeel`) en is zijn wolkje weg.
 - **Het questlog** is een regel in `MENUBALK`: het boekje staat in elk level, zonder missie met "You have no missions." (`MIS.log.geen`, sinds het Kill Book). Toets **L**; hij sluit de tas en het Kill Book, en andersom. De lichtlaag zit nu op **Shift+L**.
   Het paneel staat op de plek van de zijmelding, zodat het niet over het gevecht ligt.
 
@@ -48,7 +48,7 @@ De beelden, geluiden en het opvliegen komen van de raaf uit `notities/raaf.md`. 
 
 ## De lijfwachten (`s.lw` 1 of 2, `s.heer`)
 
-- Gewone schildbandieten met eigen plaatjes: het lijf uit `wacht1/` en `wacht2/`, het schild uit `leer/`, dezelfde bestandsnamen als de gewone. Wat daar
+- Schildbandieten van het niveau `moeilijk` (het hoogste van `SCHB_NIVEAU`; `lwMaak` geeft geen niveau mee) met eigen plaatjes: het lijf uit `wacht1/` en `wacht2/`, het schild uit `leer/`, dezelfde bestandsnamen als de gewone. Wat daar
   niet staat (Amir in de executie, de speer, de wond) komt uit de gewone bank (`schbLaagImg`, `exeLaagImg`). Teken je ergens een laag van een
   schildbandiet, gebruik dan die twee functies.
 - **Zes klappen voor drie standen**: `schildAf` haalt bij een wacht een halve stand weg (`s.schildHalf`), bij een gewone een hele. Alles wat dubbel telt
@@ -83,7 +83,7 @@ Survival, `misAan()` is een van beide.
 - **In die ronde** (`mpcRonde`): hij telt als 5 gewone spawns (`MPC.joyembe.telt`), met zijn wachten erbij, en er komt geen Reinier of N'dondo. Hun knikkerzak blijft zoals hij was; wie
   die ronde zeker zou komen schuift door via `C.eliteWacht`. Op Ishmul komt er dan ook geen karavaan. Op The Heist komt hij zodra het konvooi alarm slaat.
   Hij komt aanlopen van de rand die het verst van alle spelers ligt. Staat er bij elke rand iemand (binnen `MIS.coop.ver` Amir) of is de map lang (`K.nabij`), dan uit de verste benedendeur. De ronde eindigt pas als hij dood is.
-- **Levens** (`misHp`): 5 in ronde 6, een erbij per drie rondes, hooguit 8.
+- **Levens** (`misHp`): 6 in ronde 6, een erbij per drie rondes, hooguit 9. In het testlevel en de sandbox 6 (`JOY.hp`).
 - **De laatste klap** (`misJoyDood`, host): `mkDoor`, anders wie hem het laatst raakte (`mkP`: gif, of een val na een klap). Was het de koper, dan gelukt. Was het een ander, dan
   mislukt met diens naam. Heeft niemand hem geraakt, dan telt het als gelukt. Zelf neergaan is hier geen mislukking: je kunt weer opstaan.
 - **Teamgenoten** krijgen de missie als hulp (`misS.hulp`): de zijmelding, een regel in het questlog, en als het lukt 15 goud bij Jeradi (`MIS.coop.hulp`). Ieder haalt zijn eigen deel.
