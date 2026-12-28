@@ -12125,7 +12125,7 @@ const NANDO_3 = {
   hppotions: [ {x: -1300, y: null}, {x: -3100, y: null} ],
   start: -300,
   cliffs: [ {x: -5600} ], ends: [],
-  tips: [ { x: -400,  t: "N'dondo reads you. Duck under the whirl until it is over" },
+  tips: [ { x: -400,  t: 'Arms wide or in the air: duck. Sword behind his shoulder: step back' },
           { x: -800,  t: 'The groove in his blade fills with gold. When it is full, duck' },
           { x: -1200, t: 'After a throw he is out of breath. Strike then: every hit counts double' } ]
 };
@@ -68317,7 +68317,7 @@ function nanKlink(k, vol){ if (k === 'mes') k = 'mes' + (1 + nanMesBeurt++ % 2);
 // tell zegt), de haal gaat op 16 tot 18 ms per beeld, de klap staat even stil, en dan vlot terug. ms: per animatie [aantal beelden, ms].
 // Wat hier niet in staat (lopen, geraakt, trek, salto, dood) loopt gewoon uit nando.json. Overal aan zetten: nanTempoAan.
 const NAN_TEMPO = {
-  houd: { haal1: 2, haal4: 2, haal2: 3, haal2x: 3 },
+  houd: { haal1: 2, haal4: 2, haal2: 3, haal2x: 3, springw: 3 },
   wijk: [9, 20],                                   // tussen deze beelden van haal2 gaat hij langs een speer: ruimer dan NDO.wijk, want de draai is korter
   tell: [0.3, 0.42, 0.55],                         // s; zo blijft de waarschuwing tot de klap net zo lang als in Test 2 (daar 0,2 tot 0,5 plus een trage aanloop)
   benen: { ren1: 1.88 },                           // zo veel sneller dan zijn voet over de grond gaat: twee passen in 1,16 s, het beentempo van Amir op die snelheid (was 1,88)
@@ -68326,11 +68326,16 @@ const NAN_TEMPO = {
   // voren. [van beeld, tot beeld, zoveel Amir]. Daarom begint hij ook van verder weg (bij en steek, tegenover NDO.bij en NDO.steek)
   uitval: { haal1: [[3, 9, 0.5], [18, 23, 0.35]], haal4: [[3, 9, 0.65], [13, 18, 0.4]], haal2: [[5, 18, 0.6]], haal2x: [[5, 18, 0.5], [29, 42, 0.5]] },
   bij: 1.6, steek: 2.1,
+  // eenvoudiger (Tom, 28-12-2026): de steek (haal4) doet niet mee: zijn blad komt op 0,8 Amir langs, net als de wervel, en toch moest je springen. Armen wijd of in de lucht: bukken;
+  // zwaard achter zijn schouder: achteruit; hij hijgt: slaan. sprong: op deze afstand (Amir) springt hij in de wervel, een op twee, hooguit eens in sprongT s; daarna hijgt hij
+  zak: ['haal1', 'haal1', 'haal1', 'haal2', 'haal2'], sprong: [1.9, 2.9], sprongT: 5,
+  // de aanloop van de kruishaal leek te veel op zijn vechthouding: zoveel s langer (tellBij), dieper door de knieen (keer het inzakken) en achterover (leun, per Amir hoogte)
+  tellBij: { haal1: 0.15 }, zak1: 1.5, leun: 0.16,
   // open na een eigen worp (Tom, 28-12-2026): hij hijgt uit (de animatie `hijg`). Vanaf het loslaten tot het eind van zijn tweede uitademing (hijgTot, een beeld van
   // `hijg`) ontwijkt hij niet en telt elke klap dubbel. Raak je hem dan, dan wankelt hij een keer en blijft hij nog hijgRaak s open. Na het grote zwaard: zolang zijn handen
   // leeg zijn (s.leeg). flits: zo lang (s) licht er goud op als het begint
   hijgTot: 28, hijgRaak: 0.6, flits: 0.3,
-  vol: { haal1: 0.65, haal4: 0.65, haal2: 0.75, haal2x: 0.75 },   // dichter bij Amir schiet hij niet door, anders zwaait hij over je heen (tegenover NDO.vol)
+  vol: { haal1: 0.65, haal4: 0.65, haal2: 0.75, haal2x: 0.75, springw: 0.75 },   // dichter bij Amir schiet hij niet door, anders zwaait hij over je heen (tegenover NDO.vol)
   // wat er klinkt (Toms keuzes, 28-12-2026): een woesj zonder metaal, geen waarschuwing vooraf, "Too slow" pas na de landing. In plaats van NAN.tik
   tik: {
     haal1: { 4: ['woesj', 1], 8: ['stap', 0.5, 5], 19: ['woesj', 1], 25: ['stap', 0.5, 3] },
@@ -68860,7 +68865,9 @@ function ndoBrand(s, vuur){                        // hij staat in de verkoolde 
 // ---- het eind van een animatie ----
 function ndoKlaarMet(s, a){
   if ((a === 'worpg' && !s.licht) || (a === 'geraakt' && s.leeg)){ nanZet(s, 'trek'); return; }
-  const hijg = nanTempoAan() && s.worpOpen === Infinity && (a === 'worpk' || a === 'worpg');
+  if (nanTempoAan() && (a === 'springw' || (a === 'haal2x' && s.naSprong))){ s.worpOpen = Infinity; s.openWank = false; }   // ook na zijn sprong is hij op
+  s.naSprong = false;
+  const hijg = nanTempoAan() && s.worpOpen === Infinity && a !== 'hijg' && a !== 'geraakt';
   if (a === 'worpg') s.goudT = NDO.goudT;          // de lichtworp: zijn zwaard komt uit goud terug in zijn hand
   s.licht = false; s.leeg = false;
   const Z = ndoZ();
@@ -68870,14 +68877,14 @@ function ndoKlaarMet(s, a){
 }
 // ---- wat hij gaat doen ----
 function ndoPlan(s){                               // de volgende slag dichtbij: nooit drie keer dezelfde achter elkaar
-  let k = ndoTrek(s, 'zak', () => NDO.zak.slice(), q => !(s.vorige[0] === q && s.vorige[1] === q));
+  let k = ndoTrek(s, 'zak', () => (nanTempoAan() ? NAN_TEMPO : NDO).zak.slice(), q => !(s.vorige[0] === q && s.vorige[1] === q));
   s.vorige = [k, s.vorige[0]];
   if (k === 'haal2' && ndoHelft2(s) && ndoKans(s, 'dubbelZak', 1, 2)) k = 'haal2x';   // de tweede helft: een van de twee wervels is dubbel
   return k;
 }
 function ndoSlaat(s, anim){
   nanZet(s, anim); s.zei = false;
-  const snel = nanTempoAan(), tell = ndoTrek(s, 'tellZak', () => (snel ? NAN_TEMPO : NDO).tell.slice()) * ndoZ().tell;
+  const snel = nanTempoAan(), tell = ndoTrek(s, 'tellZak', () => (snel ? NAN_TEMPO : NDO).tell.slice()) * ndoZ().tell + (snel && NAN_TEMPO.tellBij[anim] || 0);
   if (snel){ s.houd = NAN_TEMPO.houd[anim]; s.houdT = tell; }   // Test 3: hij wacht met zijn zwaard naar achteren (updateNando)
   else s.tell = s.tellVol = tell;
 }
@@ -68910,6 +68917,11 @@ function ndoDenk(s, dt){                           // in een lus: kijken, komen,
     s.licht = true; s.worpT = NDO.worpTussen; s.vorigeWorp = 'worpg'; nanZet(s, 'worpg'); return 1;
   }
   if (!hoog && !doel && (ver > NDO.worpVer || s.vastT > 0.5) && s.worpT <= 0 && ndoGooit(s)) return 1;   // doel: de poort of de wachter van The Raid
+  if (nanTempoAan()){                              // Test 3: op middelafstand soms de sprong in de wervel, een keer beslissen per keer dat je daar staat
+    const [v0, v1] = NAN_TEMPO.sprong;
+    if (ver > v1 || ver < v0) s.sprongKeus = false;
+    else if (!hoog && !doel && !s.sprongKeus && !(s.sprongT > 0)){ s.sprongKeus = true; if (ndoKans(s, 'sprongZak', 1, 2)){ s.sprongT = NAN_TEMPO.sprongT; ndoSlaat(s, 'springw'); return 1; } }
+  }
   s.plan = s.plan || ndoPlan(s);
   if (!hoog && ver <= (nanTempoAan() ? NAN_TEMPO : NDO)[s.plan === 'haal4' ? 'steek' : 'bij']){ const k = s.plan; s.plan = null; ndoSlaat(s, k); return 1; }
   const ren = ver > (s.anim === 'ren1' ? NDO.renTot : NDO.renVan), v = (ren ? Z.ren : NDO.loop) * V;
@@ -68928,7 +68940,7 @@ function updateNando(s, dt, plats, cliff){
   reiPl = plats; reiCl = cliff; s._k = 1; ndoKomst(s);
   if (s.anim === 'salto') dt /= vsPlasTraagK(s);   // uit het vuur springen gaat op volle snelheid
   ndoLaadStap(s, dt); ndoWorpOpenStap(s, dt);
-  for (const k of ['flash', 'inv', 'reactT', 'wankT', 'goudT', 'worpT']) if (s[k] > 0) s[k] = Math.max(0, s[k] - dt);
+  for (const k of ['flash', 'inv', 'reactT', 'wankT', 'goudT', 'worpT', 'sprongT']) if (s[k] > 0) s[k] = Math.max(0, s[k] - dt);
   reiFxStap(s, dt);
   if (!nanData || !nanImgs) return;
   if (s.st === 'dood'){                            // hij valt op zijn knieen en blijft even zitten (NDO.zet.dood: daar komt later de dialoog of de finisher)
@@ -68948,7 +68960,7 @@ function updateNando(s, dt, plats, cliff){
   nanKlok(s, dt * k);
   if (s.houd != null && s.fr >= s.houd){ s.fr = s.houd; s.t = 0; s.tell = s.tellVol = s.houdT; s.houd = null; }
   nanReis(s); ndoSchuif(s);
-  if (s.anim === 'springw' && s.fr >= 38 && ndoHelft2(s)){ s.anim = 'haal2x'; s.fr -= 21; nanReis(s); s.offOud = s.off; }   // zelfde beelden tot hier: door in de dubbele wervel
+  if (s.anim === 'springw' && s.fr >= 38 && ndoHelft2(s)){ s.anim = 'haal2x'; s.naSprong = true; s.fr -= 21; nanReis(s); s.offOud = s.off; }   // zelfde beelden tot hier: door in de dubbele wervel
   if (s.anim === 'haal2' && s.zei && s.fr >= ndoWijk()[1] - 2){ s.zei = 2; }
   if (s.zei === 2 && s.fr > ndoWijk()[1]){ s.zei = false; ndoRoep(s, 'tooslow', 0.95); }
   if (s.leeg && s.anim === 'trek' && s.fr >= NDO.leegTot) s.leeg = false;
@@ -69086,7 +69098,16 @@ function ndoTeken(s, x, voeten, alpha, scale){
 }
 function ndoTekenKern(s, x, voeten, alpha, scale){
   if (!nanData) return;
-  const k = s.tell > 0 && s.tellVol ? 1 - s.tell / s.tellVol : 0, zak = k ? Math.sin(Math.min(1, k * 1.15) * Math.PI / 2) : 0;
+  const k = s.tell > 0 && s.tellVol ? 1 - s.tell / s.tellVol : 0, diep = nanTempoAan() && s.anim === 'haal1';
+  let zak = k ? Math.sin(Math.min(1, k * 1.15) * Math.PI / 2) : 0;
+  if (k && diep){                                  // de kruishaal in Test 3: hij leunt achterover en zakt dieper, zodat je hem ziet komen
+    const l = NAN_TEMPO.leun * zak * s.face; zak *= NAN_TEMPO.zak1;
+    ctx.save(); ctx.transform(1, 0, l, 1, -l * voeten, 0);
+    try { return ndoTekenKern2(s, x, voeten, alpha, scale, k, zak); } finally { ctx.restore(); }
+  }
+  return ndoTekenKern2(s, x, voeten, alpha, scale, k, zak);
+}
+function ndoTekenKern2(s, x, voeten, alpha, scale, k, zak){
   if (!nanBeeldTeken(s.anim, s.fr, x, voeten, s.face, alpha, scale, zak, s.flash > 0 ? s.flash * 4 : 0, s)) return;
   const A = CHAR_H * scale, B = ndoBlad(s, scale), P = f => ({ x: x + B.x0 + (B.x1 - B.x0) * f, y: voeten + (B.h0 + (B.h1 - B.h0) * f) * (1 - 0.075 * zak) });
   ctx.save(); ctx.globalAlpha *= alpha; ctx.globalCompositeOperation = 'lighter';

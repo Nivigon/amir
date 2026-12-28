@@ -1,5 +1,5 @@
 // Proefrit voor het gevecht met N'dondo (NDO, notities/nando.md): laadt N'dondo: Test 2 en bewijst wat de overdracht vroeg.
-//   node tools/nando_gevecht_test.js [map voor de afdrukken] [--level=3] [--deel=komt,bukken,spring,speer,open,dood,worp,slam,vuur,blad,vecht,terug]
+//   node tools/nando_gevecht_test.js [map voor de afdrukken] [--level=3] [--deel=komt,bukken,spring,speer,open,dood,worp,slam,vuur,blad,vecht,terug,simpel]
 // Bukken en springen worden stap voor stap nagerekend (vast 1/60 s), de speren, de grondklap en het vuur lopen in het echte spel.
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -130,6 +130,20 @@ const srv = http.createServer((q, r) => {
       return uit; });
     for (const q of r) zeg(q[2] > 1.6 && q[2] < 2.6 && q[3] && q[4] === 2 && q[5] === 'geraakt' && q[6] === 2 && q[7] === 1, 'na ' + q[0] + ', ' + q[1] + ': ' + q[2] + ' s open; ' + q[4] + ', ' + q[6] + ' en daarna ' + q[7] + ' schade');
     for (const f of [1, 6, 13, 20]){ await page.evaluate(f => { const s = stel(1.6, 1); nanZet(s, 'hijg'); s.fr = f; s.flash = 0; s.worpOpen = Infinity; s.openFlits = f === 1 ? 0.25 : 0; paused = true; }, f); await page.waitForTimeout(250); await foto('hijg_' + f); await page.evaluate(() => { paused = false; }); }
+  }
+  if (wil('simpel') && LV === 3){                  // zonder steek; de sprong in de wervel is een gewone aanval, en daarna hijgt hij
+    await start('speer');
+    const r = await page.evaluate(() => { const D = 1 / 60, uit = { zak: {}, staand: [], buk: [], hijg: [] };
+      const s0 = stel(1, 1); s0.hp = 14; s0.maxHp = 14; for (let i = 0; i < 100; i++){ const k = ndoPlan(s0); uit.zak[k] = (uit.zak[k] || 0) + 1; }
+      for (const v of [1.9, 2.2, 2.5, 2.9]){ uit.staand.push(speel('springw', v, 1).length); duckShare = 0.68; uit.buk.push(speel('springw', v, 1).length); duckShare = 1; }
+      for (const hp of [14, 5]){ const s = stel(2.4, 1), w = world; s.maxHp = 14; s.hp = hp; s.wacht = 0; ndoSlaat(s, 'springw'); const rij = []; let open = 0, t = 0;
+        for (; t < 7; t += D){ world = w; invuln = 9; updateNando(s, D, reiPl, reiCl); if (rij[rij.length - 1] !== s.anim) rij.push(s.anim); if (s.worpOpen > 0) open += D; else if (open) break; } uit.hijg.push([hp, rij.join('>'), +open.toFixed(2)]); }
+      let n = 0, w0; for (let i = 0; i < 40; i++){ const s = stel(2.6, 1); s.hp = 14; s.maxHp = 14; w0 = world; s.gezien = true; s.wacht = 0; s.worpT = 9; s.lad = 0; s.sprongT = 0; s.sprongKeus = false; if (i) s._sprongZak = window.Z; for (let q = 0; q < 6; q++){ world = w0; invuln = 9; updateNando(s, D, reiPl, reiCl); } window.Z = s._sprongZak; if (s.anim === 'springw') n++; }
+      uit.kans = n; world = w0; lives = 99; return uit; });
+    console.log('      ', JSON.stringify(r));
+    zeg(!r.zak.haal4 && r.zak.haal1 > 40 && r.zak.haal2 > 25, 'geen steek meer in zijn zak'); zeg(r.staand.every(q => q >= 1) && r.buk.every(q => q === 0), 'de sprong raakt staand vanaf 1,9 tot 2,9 Amir, en gebukt nooit');
+    zeg(r.hijg.every(q => /hijg/.test(q[1]) && q[2] > 1.4 && q[2] < 2), 'na de sprong hijgt hij, ook na de dubbele wervel'); zeg(r.kans === 20, 'op middelafstand springt hij een op twee keer (' + r.kans + ' van 40)');
+    for (const [a, fr] of [['haal1', 2], ['springw', 3], ['springw', 12]]){ await page.evaluate(([a, fr]) => { const s = stel(1.8, 1); nanZet(s, a); s.fr = fr; s.flash = 0; s.houd = null; if (fr < 5){ s.tellVol = 1; s.tell = 0.05; } paused = true; }, [a, fr]); await page.waitForTimeout(250); await foto('aanloop_' + a + '_' + fr); await page.evaluate(() => { paused = false; }); }
   }
   if (wil('worp')){
     await start('speer');
