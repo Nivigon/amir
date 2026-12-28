@@ -53,10 +53,13 @@ en in de tips. De fakkelslag, de Blast, de backjump en het drinken zitten in all
   stokken. Het was 0,6 beide kanten op, waardoor hij een bandiet een trede hoger miste. Wie op zijn eigen hoogte staat gaat voor (`vsKlapRang`). Beide gelden
   voor de zware fakkel in alle Mwenge-levels vanaf 5; het vuur en de schouderstoot hebben hun eigen hoogte.
 - **Bereik** (25-12-2026): de tik 1,05 Amir, de klap 1,2 (`VS.ritme.klap.ver`), dus vanaf Mwenge 9 en in Survival en Co-op.
-- **Reinier** (`VS.reinier`, `vsLijfX`, `vsReinierVoor`, 25-12-2026; oud en v2, niet Reina): de fakkel meet tot de rand van zijn lijf in plaats van zijn ankerpunt,
+- **Reinier** (`VS.reinier`, `vsLijfX`, `vsReinierVoor`, 25-12-2026; oud en v2): de fakkel meet tot de rand van zijn lijf in plaats van zijn ankerpunt,
   want in zijn uithaal ligt daar bijna een Amir tussen. De stap van een slag houdt vlak voor hem op (eerst stapte Amir door hem heen), en omdat zijn uitval hem
   langs Amir draagt raakt de klap hem ook tot zo'n 1 Amir achter Amir (`achter`). Gemeten met een onkwetsbare Amir: tik en klap samen raak in 24 van de 24
   gevallen, eerst 3. Zijn snelle antwoord (`REI.gok`) kan de klap nog steeds onderbreken: dat is de gok. Proef: `node tools/vuurreinier_test.js`.
+- **N'ondo en Reina** (`VS.elite`, `vsEliteMaat`, 28-12-2026): dezelfde rem op de stap en dezelfde rand van het lijf, maar geen `achter`. Tom zag de klap N'ondo raken zonder dat hij
+  telde: Amir stapte door hem heen, en bij de treffer stond N'ondo achter zijn rug. Tijdens een echt gevecht waren 24 van de 51 klappen raak, nu 54 van de 54. Reina in haar
+  stofwolk houdt de stap niet tegen, dat zou haar verraden. Proef: `node tools/vuurslag_elite_test.js`.
 - **Geluid**: dezelfde opnames. De tik is een hogere, zachtere zwaai met een droge tik; de klap lager en harder, met een vuurstoot en een dreun van ruis (`vsKlank`).
   Klinkt dat te dun, dan een eigen dreun uit ElevenLabs.
 - **Inademen** (`adem`, `vsLaadDeel`): F 0,6 s vast, langzaam lopend, de vlam groeit. Daarna spuwt hij bij het loslaten. Te vroeg los of geraakt: geen vuur, de
@@ -73,7 +76,7 @@ en in de tips. De fakkelslag, de Blast, de backjump en het drinken zitten in all
   opzij met de rug naar de camera. Geen schade: de dichtstbijzijnde vijand en wie daar in een rij vlak achter staat (`rij`) vliegen terug en zijn 2 s gestund.
   Eigen afkoeling van 8 s (vak `vuurstoot` op de balk), ook als hij mist; in die tijd is omlaag plus F de gewone klap. In de sprong raakt niets hem, in de aanloop wel.
   Hij raakt zodra de voorste binnen `ver` komt (`vsStootRij`), dus eerder als die op hem af rent. Per soort: de bandiet zoals bij de stun van de stokken, de
-  schildbandiet rekt zijn flinch, de kruisboog en de zweep via `shoveRust`, de rest valt bijna stil (`vsStunK`). Reinier en de andere bazen doen niet mee.
+  schildbandiet rekt zijn flinch, de kruisboog en de zweep via `shoveRust`, de rest valt bijna stil (`vsStunK`). Reinier en de andere bazen doen niet mee; bij Torch en Mwenge 13 sinds 28-12-2026 wel, met een gewone treffer (notities/vuurspuwer-kit.md).
   Tom merkte op dat zijn pols eerder raakt dan zijn schouder: een houding met de arm tegen zijn borst is nog te maken.
 
 **Waarom Mwenge 7** (gemeten in de kit van 5 en 6, 23-12-2026): de korte Blast deed tot 1,2 Amir maar 0,375 schade voor een slok (zijn eigen stap zet hem
@@ -483,7 +486,7 @@ Copper Flame, Dusk Kindler, Hibiscus Flame en Sunbird. In de Mwenge-levels en de
   van het rennen een stukje bies als broek gekleurd.
 
 ## Nog niet
-- Bazen branden niet; Reinier krijgt van elke spuw een gewone treffer, de andere bazen alleen de fakkelslag.
+- Bazen branden niet; Reinier krijgt van elke spuw een gewone treffer. Nyundo, Murghtaan en de panter voelen de fakkel en het vuur nog helemaal niet (gemeten 28-12-2026): alleen de schouderstoot raakt ze.
 - Een muur of huis tussen jou en de vijand houdt de spuw nog niet tegen.
 - Eigen beelden voor een lage slag en eventueel de versterkte klap; eigen geluiden voor wat nog ruis is, en een raakgeluid voor de fakkel.
 - Ideeën voor later: **Douse** (gebukt F vasthouden: nat spugen zonder vuur, daarna met de fakkel aansteken), **Fire Eater**

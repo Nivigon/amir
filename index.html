@@ -10401,7 +10401,7 @@ const VUUR_13 = {
   ends: [ {x: -15500} ],
   tips: [ { x: -80, t: 'Version 13 of 13: version 10 with three shoulder upgrades: Strong shoulders, Both shoulders and Momentum. You switch each one on or off at the start, and again after Shift + O' },
           { x: -1000, t: 'Hold F and watch your red fire blocks light up. One glowing: a small breath. Two glowing: a big one. If the second block is not full, you only have fire for a small one. Let go to breathe' },
-          { x: -2000, t: 'Down + a direction + F: the shoulder slam. Everyone within reach flies back into one bunch, and into your fire if it lies there. The slam does no damage, but the fire flares up when they land in it' },
+          { x: -2000, t: 'Down + a direction + F: the shoulder slam. Everyone within reach flies back into one bunch, and into your fire if it lies there. The slam does no damage (only 1 to elites and bosses, who are not stunned), but the fire flares up when they land in it' },
           { x: -4300, t: 'Four from the front. Jump + F to burn the ground, slam them back into it, roll (V) through, and slam them back in from the other side' },
           { x: -7000, t: 'Three in front and a crossbow behind you. Burn the ground, roll through, then turn and hold F: after that roll a big breath costs only one bar, and it burns his bolt too' },
           { x: -10000, t: 'Two shields. The slam does not hurt them: your heavy strike breaks two pieces, and fire eats one' },
@@ -31091,6 +31091,7 @@ const VS = {
   // Reinier: de fakkel meet tot zijn lijf in plaats van zijn ankerpunt (vsLijfX), want in zijn uithaal ligt daar bijna een Amir tussen. half: zijn halve lijf;
   // achter: zoveel verder raakt de klap (slag 2) hem achter Amir; stop: zo dicht op zijn lijf houdt de stap van een slag op
   reinier: { half: 0.23, achter: 0.7, stop: 0.55 },
+  elite: { half: 0.25, achter: 0 },                // Reina en N'ondo; de stap van een slag stopt voor hen op dezelfde afstand (reinier.stop)
   eenKlap: ['snakes', 'fosforSlangen', 'scorps'],  // deze soorten zijn dood aan een klap met de fakkel, ook aan de tik (de hyena niet)
   rolSlok: 1,                                      // de andere keuze: zoveel slokken komen er per rol door vuur bij (vsRolVult)
   geladen: 2.5,                                    // zo lang na de rol blijft de versterkte klap klaarstaan
@@ -31580,13 +31581,13 @@ function vsStootStap(dt){
   let du = dt;
   if (b.duw && b.t >= 0.5 && b.t < K.tot){          // de schouderduw: tussen de klap en de landing duwt hij zelf verder door, op het tempo van de sprong; de beelden wachten zolang
     const D = VS.duw, stuk = K.tot - 0.5; du = dt * stuk / (stuk + D.sprong / D.tempo);
-    const stap = b.kant * D.sprong * A * du / stuk; if (!gatOp(world + stap, ph) && !randOp(stap)) world += stap;
+    const stap = b.kant * D.sprong * A * du / stuk; if (!b.stop && !gatOp(world + stap, ph) && !randOp(stap)) world += stap;
   }
   b.t += du; duckT = Math.max(0, duckT - dt / 0.12); facing = b.kant;
   if (t0 < K.van && b.t >= K.van){ puffWorld(playerX() - b.kant * 60, 6, -b.kant * 160, 1, ph); b.zwaai = vgZwaai(0.12, 0.8, 0.8); }
   if (b.t >= K.van && b.t < K.tot){
     invuln = Math.max(invuln, 0.12); invulnStil = Math.max(invulnStil, 0.12);   // in de sprong is hij zelf het projectiel
-    if (!b.raak){ const rij = vsStootRij(b.kant, b.duw); if (rij.length) vsStootRaak(b, rij); }
+    if (!b.raak){ const taai = vsStootTaai(b.kant), rij = vsStootRij(b.kant, b.duw, taai.length > 0); if (rij.length || taai.length) vsStootRaak(b, rij, taai); }
   }
   if (t0 < 0.68 && b.t >= 0.68){ puffWorld(playerX(), 7, b.kant * 120, 1, ph); shake = Math.max(shake, 0.1); }   // hij landt
   if (b.weer && b.t >= K.tot){                      // Mwenge 11: de andere kant op mag al na het rammen, zonder op los te wachten
@@ -31595,18 +31596,41 @@ function vsStootStap(dt){
   if (b.t >= K.los){ vsStoot = null; if (b.laatste && vsUp('harden')) vsHardStart(); }   // de rest is de weg terug naar de vechthouding: alleen beeld (vaKies)
 }
 // de voorste die zijn schouder raakt, en wie daar in een rij vlak achter staat
-function vsStootRij(kant, duw){                    // duw: de schouderduw van Mwenge 12, iedereen binnen VS.duw.bereik
+function vsStootRij(kant, duw, taai){              // duw: de schouderduw van Mwenge 12, iedereen binnen VS.duw.bereik; taai: hij ramt al een elite, dus wie vlak om die heen staat gaat ook mee
   const K = VS.ritme.stoot, A = islotA(), x = playerX();
   const L = vsVijanden().filter(([k, o]) => k !== 'reinieren' && Math.abs((o.base || 0) - ph) < CHAR_H * 0.6).map(([k, o]) => ({ k, o, d: (o.x - x) * kant / A })).filter(q => q.d > -0.2).sort((p, q) => p.d - q.d);
-  if (!L.length || L[0].d > K.ver) return [];
+  if (!L.length || L[0].d > (taai ? duw ? VS.duw.bereik : K.ver + K.rij : K.ver)) return [];
   if (duw){ const R = L.filter((q, i) => !i || q.d <= VS.duw.bereik); return vsBash() ? R.slice(0, VS.bash.sterk.aantal) : R; }   // Strong shoulders: hooguit aantal, de dichtstbijzijnde
   let n = 1; while (n < L.length && L[n].d - L[n - 1].d <= K.rij) n++;
   return L.slice(0, vsBash() ? Math.min(n, VS.bash.aantal) : n);   // Mwenge 13 en Torch: ook de gewone stoot heeft een maximum
 }
-function vsStootRaak(b, rij){
+// de elites (Reinier, Reina, N'ondo) die zijn schouder nu raakt, alleen met VS.bash (Torch en Mwenge 13). Net geraakt (inv): een volgend beeld van de sprong probeert het weer
+function vsStootTaai(kant){
+  if (!vsBash()) return [];
+  const K = VS.ritme.stoot, A = islotA(), x = playerX();
+  return reinieren.filter(o => { const d = (vsLijfX(o) - x) * kant / A;
+    return mpcLeeft(o) && !(o.inv > 0) && Math.abs((o.base || 0) - ph) < CHAR_H * 0.6 && d > -0.2 && d <= K.ver + vsEliteMaat(o).half; });
+}
+// de bazen staan niet in vsVijanden: hun eigen tekenlus vergelijkt dit vak op het scherm met hun lijf, naast de zwaai en de speer (Nyundo, Murghtaan, de panter)
+function vsStootVak(pcx, voet, scale){
+  const b = vsStoot, K = VS.ritme.stoot; if (!b || !vsBash() || b.t < K.van || b.t >= K.tot) return null;
+  const v = b.kant * K.ver * islotA(); return { l: pcx + Math.min(0, v), r: pcx + Math.max(0, v), t: voet - 0.7 * CHAR_H * scale, b: voet };
+}
+function vsStootBaas(s, hit){                      // hit: de gewone treffer van die baas, een keer per stoot. Kan hij nu niet geraakt worden, dan gebeurt er niets
+  const b = vsStoot; if (!b || b.baas === s) return;
+  const hp = s.hp, via = tlogVia; tlogVia = 'stoot';
+  try { hit(s); } finally { tlogVia = via; }
+  if (!(s.hp < hp)) return;
+  b.baas = s; b.stop = true; vsStootKlap(b, playerX() + b.kant * VS.ritme.stoot.ver * islotA(), true);
+}
+function vsStootRaak(b, rij, taai = []){
   const K = VS.ritme.stoot, x = playerX(), A = islotA();
-  b.raak = true;
-  if (b.t < K.hoog){ b.t = K.hoog; if (vaNu.id === b){ const S = va.data.sets.stoot; vaNu.r = S.b[vaFrame(S, b.t)].r; } }   // vroeg raak: meteen het beeld van de klap, zonder de rest van de sprong in een keer af te leggen
+  b.raak = true; let raak = rij.length > 0;
+  for (const o of taai){                           // een elite: een gewone treffer, zonder verdoving, duw of vuur
+    const via = tlogVia; tlogVia = 'stoot'; b.stop = true;
+    try { if (vsMet('stoot', () => vsTref('reinieren', o, { s: 1, kt: b.kant, kn: 0, dr: true }))) raak = true; } finally { tlogVia = via; }
+  }
+  if (!rij.length){ vsStootKlap(b, vsLijfX(taai[0]), raak); return; }
   const D = vsPunten() ? VS.punten.stoot : K;       // Mwenge 10: de voorste ver weg, wie erachter staat een klein stukje; na de rol door vuur vliegt en brandt de hele rij
   if (b.duw){                                      // Mwenge 12, de schouderduw: iedereen binnen het bereik even hard en even lang; na de rol door vuur verder, en ze branden
     const D = VS.duw, S = VS.bash.sterk, kluit = vsBash() ? vsBashDuw(rij, b.kant) : null;   // Mwenge 13: op een kluitje in plaats van even ver
@@ -31621,8 +31645,14 @@ function vsStootRaak(b, rij){
     rij.forEach((q, i) => vsTref(q.k, q.o, { st: true, kt: b.kant, kn: b.emp ? S.emp.duw : i ? S.rest : bowl ? S.bowling.duw : S.duw, br: b.emp ? S.emp.brandt : 0, du: i ? S.wankel : S.stun, wk: i > 0 }));
   }
   else rij.forEach((q, i) => vsTref(q.k, q.o, { st: true, kt: b.kant, kn: i && !b.emp ? D.duw * D.rest : D.duw, br: b.emp ? D.brandt : 0 }));
-  if (vsBashUp('vaart')) vsVaartZet(VS.bash.vaart);   // Momentum: ook een rake stoot zet de snelle combo klaar
-  const px = rij[0].o.x - b.kant * 0.15 * A; puffWorld(px, 10, b.kant * 260, 1.2, ph + 0.35 * CHAR_H);
+  vsStootKlap(b, rij[0].o.x, raak);
+}
+// de klap zelf, voor wie hij ook raakt: het beeld, het geluid, het stof en de hapering
+function vsStootKlap(b, wx, raak){
+  const K = VS.ritme.stoot;
+  if (b.t < K.hoog){ b.t = K.hoog; if (vaNu.id === b){ const S = va.data.sets.stoot; vaNu.r = S.b[vaFrame(S, b.t)].r; } }   // vroeg raak: meteen het beeld van de klap, zonder de rest van de sprong in een keer af te leggen
+  if (raak && vsBashUp('vaart')) vsVaartZet(VS.bash.vaart);   // Momentum: ook een rake stoot zet de snelle combo klaar
+  const px = wx - b.kant * 0.15 * islotA(); puffWorld(px, 10, b.kant * 260, 1.2, ph + 0.35 * CHAR_H);
   houtRaak(0.5, 1); setTimeout(() => houtRaak(0.38, 0.7), 60); vsKlank(0.8, 190, 0.32);
   if (mpCoopAan()) pvpZend({ t: 'vp', st: 1, x: Math.round(px), h: Math.round(ph), k: b.kant });
   hitstop = Math.max(hitstop, K.hitstop); shake = Math.max(shake, K.tril);
@@ -32151,11 +32181,13 @@ function vsKlapHoogte(k, o){
 }
 // Reinier, oud of nieuw (niet Reina of N'dondo): waar zijn lijf staat, ook midden in een uithaal; van de rest het ankerpunt
 function vsIsReinier(o){ return !o.reina && !o.nando && reinieren.includes(o); }
-function vsLijfX(o){ return !vsIsReinier(o) ? o.x : o.v2 ? rei2LijfX(o) : reiMidX(o); }
-// houdt Reinier de stap van een slag tegen? Zonder dit stapte Amir door hem heen, en dan stond hij bij de klap achter zijn rug
+function vsLijfX(o){ return o.reina ? reinaLijfX(o) : !vsIsReinier(o) ? o.x : o.v2 ? rei2LijfX(o) : reiMidX(o); }
+// de maten van een elite voor de fakkel (VS.reinier), of null: ook Reina en N'ondo, maar die raakt de klap niet achter Amir (alleen Reinier valt langs hem uit)
+function vsEliteMaat(o){ return !reinieren.includes(o) ? null : vsIsReinier(o) ? VS.reinier : VS.elite; }
+// houdt een elite de stap van een slag tegen (niet Reina in haar stofwolk: dat zou haar verraden)? Zonder dit stapte Amir door hem heen, en dan stond hij bij de klap achter zijn rug
 function vsReinierVoor(){
   const x = playerX(), kant = vsKlap.kant, A = islotA();
-  return reinieren.some(o => { if (!vsIsReinier(o) || !mpcLeeft(o) || !vsKlapHoogte('reinieren', o)) return false; const d = (vsLijfX(o) - x) * kant / A; return d > 0 && d < VS.reinier.stop; });
+  return reinieren.some(o => { if (o.st === 'stof' || !mpcLeeft(o) || !vsKlapHoogte('reinieren', o)) return false; const d = (vsLijfX(o) - x) * kant / A; return d > 0 && d < VS.reinier.stop; });
 }
 // de volgorde waarin een klap raakt: de dichtstbijzijnde eerst, en wie een trede hoger of lager staat pas na wie voor hem staat
 function vsKlapRang(o){ return Math.abs(vsLijfX(o) - playerX()) + (Math.abs((o.base || 0) - ph) > CHAR_H * 0.6 ? 10 * islotA() : 0); }
@@ -32208,7 +32240,7 @@ function vsKlapStap(dt){
     const een = vsEen() && !K.vuur && b.slag === 1, R = K.naast !== undefined;   // Mwenge 8: slag 1 raakt alleen de voorste, de doordraai iedereen voor hem. R: Mwenge 9, de klap raakt de voorste vol en hooguit naast anderen half
     if (b.t < K.uit) for (const [k, o] of vsVijanden().sort((p, q) => een || R ? vsKlapRang(p[1]) - vsKlapRang(q[1]) + (b.slag === 2 && vsPunten() ? 1e4 * ((q[1] === vsTikO) - (p[1] === vsTikO)) : 0) : 0)){
       if (b.geraakt.has(o) || een && b.geraakt.size || R && b.geraakt.size > K.naast) continue;
-      const d = (vsLijfX(o) - x) * b.kant / A, Q = vsIsReinier(o) ? VS.reinier : null;   // Reinier: tot de rand van zijn lijf, en de klap raakt hem ook achter Amir
+      const d = (vsLijfX(o) - x) * b.kant / A, Q = vsEliteMaat(o);   // een elite: tot de rand van zijn lijf, en Reinier raakt de klap ook achter Amir
       if (d > K.ver + (Q ? Q.half : 0) || d < -K.achter - 0.15 - (Q ? Q.half + (b.slag === 2 ? Q.achter : 0) : 0) || !vsKlapHoogte(k, o)) continue;
       const naast = R && b.geraakt.size > 0; b.geraakt.add(o); if (b.slag === 1) vsTikO = o;
       const raak = vsMet(K.vuur ? 'vuur.rondom' : b.slag === 1 ? 'fakkel.tik' : 'fakkel.klap', () => vsTref(k, o, { s: R ? naast ? K.naastSchade : K.schade : vsEen() && !K.vuur ? VS.een.klap : K.schade, kt: d < 0 ? -b.kant : b.kant,
@@ -33066,7 +33098,7 @@ function vaRest(S){ const N = vaNu, rest = S.b[S.b.length - 1].r - N.r; if (rest
 function vaSchuif(px){
   if (!onGround) return;
   const stap = vaNu.kant * px * nowScale();
-  if (px > 0 && stokVijandVoor((vsStoot ? VS.ritme.stoot.stop : VA.stop) * islotA()) || px > 0 && vsKlap && vsReinierVoor() || gatOp(world + stap, ph) || randOp(stap)) return;   // niet door een vijand heen, geen ravijn in
+  if (px > 0 && stokVijandVoor((vsStoot ? VS.ritme.stoot.stop : VA.stop) * islotA()) || px > 0 && (vsStoot ? vsStoot.stop : vsKlap && vsReinierVoor()) || gatOp(world + stap, ph) || randOp(stap)) return;   // niet door een vijand heen, geen ravijn in
   if (camEase === null) camEase = world;
   camVast = false;
   if (camVorig !== null) camVorig += stap;
@@ -97884,6 +97916,7 @@ function loop(now){
     const swR = SWEEP_REACH * CHAR_H * scale;
     const swbox = sweepLive ? { l: pcx - swR, r: pcx + swR,
                                 t: feetY - SWEEP_HIGH * CHAR_H * scale, b: feetY + 12 * scale } : gkVak(cx, feetY, scale);   // de golf van de grondklap raakt als een lage zwaai, maar alleen voor hem (GK)
+    const stbox = vsStootVak(pcx, feetY, scale);     // de schouderstoot van Torch, voor de bazen
     raidDoorZet(cx);                                 // The Raid: niemand slaat door de dichte poort heen (raidDoorPoort)
     const hitBy = (b, k) => b && k.r > b.l && k.l < b.r && k.b > b.t && k.t < b.b &&
       !(raidDoorSch && (k === pbox ? raidDoorPoort((b.l + b.r) / 2, pcx) : raidDoorPoort(pcx, (k.l + k.r) / 2)));
@@ -98333,6 +98366,7 @@ function loop(now){
         // lage zwaai telt alleen in zijn herstel (landing en rust na sprong of tackle)
         if (s.sweptId !== sweepId && (s.state === 'land' || s.state === 'rest')
             && hitBy(zwaaiVak(swbox, 'panter'), nbox)){ s.sweptId = sweepId; hitPanther(s); }
+        if (stbox && s.inv <= 0 && (s.state === 'land' || s.state === 'rest') && hitBy(stbox, nbox)) vsStootBaas(s, hitPanther);
       }
     }
 
@@ -99195,6 +99229,7 @@ function loop(now){
           }
           if (s.inv <= 0 && javRaakt(nbox)){ javHitEnemy(); hitBrutus(s); }
           if (s.inv <= 0 && s.sweptId !== sweepId && hitBy(zwaaiVak(swbox, 'brutus'), nbox)){ s.sweptId = sweepId; hitBrutus(s); }
+          if (stbox && s.inv <= 0 && hitBy(stbox, nbox)) vsStootBaas(s, hitBrutus);
         }
       }
     }
@@ -99238,6 +99273,7 @@ function loop(now){
           }
           if (s.inv <= 0 && javRaakt(nbox)){ javHitEnemy(); hitMurg(s); }
           if (s.inv <= 0 && s.sweptId !== sweepId && hitBy(zwaaiVak(swbox, 'hyena'), nbox)){ s.sweptId = sweepId; hitMurg(s); }
+          if (stbox && s.inv <= 0 && hitBy(stbox, nbox)) vsStootBaas(s, hitMurg);
         }
       }
     }
@@ -116789,7 +116825,7 @@ const MPC_WINKEL = [
     get uitleg(){ return 'Draws water from the air. Put it in a quick slot (1, 2 or 3): once a ' + kalPer() + ' it gives you ' + KAL.dauw.slot + ' sips. ' + (kalPer() === 'level' ? 'When it is quiet, press C at a fountain' : 'Between rounds small fountains rise nearby: press C at one') + ' for ' + KAL.dauw.water + ' sips. Dew never fills it past ' + KAL.dauw.tot + ', only Duka does'; } },
   // de schouderstoot van Torch (vuur: true: alleen voor de vuurspuwer te zien): de basis gratis, de drie upgrades samen in elke volgorde 40, 50 en 60 (VS.bash, vsBashUp)
   { k: 'stoot', cat: 'wapen',    naam: 'Shoulder slam',            prijs: 0, basis: true, vuur: true,
-    uitleg: 'Part of your kit. Hold down and a direction, then attack: the first enemy flies back, up to 3 close behind him stagger back a little, and all are stunned for 2 s. It does no damage. Ready again after 8 s' },
+    uitleg: 'Part of your kit. Hold down and a direction, then attack: the first enemy flies back, up to 3 close behind him stagger back a little, and all are stunned for 2 s. No damage, but elites and bosses take 1 and are not stunned. Ready again after 8 s' },
   { k: 'stootsterk', cat: 'wapen', naam: 'Shoulder slam: strong shoulders', prijs: 40, reeks: 'stoot', eis: 'stoot', vuur: true,
     uitleg: 'Your slam throws back up to 4 enemies within reach and drops them in one bunch, right in your fire if it lies there. They are stunned for 1.5 s' },   // VS.bash.sterk
   { k: 'stootbeide', cat: 'wapen', naam: 'Shoulder slam: both shoulders', prijs: 40, reeks: 'stoot', eis: 'stoot', vuur: true,
