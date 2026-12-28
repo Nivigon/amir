@@ -1,4 +1,4 @@
-// Speelt Re'ino: Test 2 (de 3/4-Reinier, rei2) met echte toetsen, Lives aan, met de speer of de stokken, en een paar
+// Speelt Rainibe: Test 2 (de 3/4-Reinier, rei2) met echte toetsen, Lives aan, met de speer of de stokken, en een paar
 // speelstijlen. Meldt per potje de toestanden van Reinier, de treffers (wie, wanneer, in welke toestand) en de levens.
 // node tools/rei2_speel.js [--stok] [--stijl raam|gretig|blijf|weg] [--door] [--duur 40] [--video map] [--shots map] [--taai] [--dozen] [--meet]
 //   --door: rol door hem heen in plaats van weg; --taai: Amir gaat niet dood; --dozen: de raakvakken; --meet: waar Amir hangt in de greep

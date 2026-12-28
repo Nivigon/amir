@@ -85,7 +85,7 @@ let fout = 0; const ok = (o, t, i) => { console.log((o ? 'OK   ' : 'FOUT ') + t 
     ok(await p.evaluate(() => kbOpen && !paused && kbGids('jasusi') && kbGids('bandit') && kbGids('sand') && !kbGids('whip') && !kbO().g.cage), 'uit het hoofdmenu; oude voortgang telt, een andere naam niet');
     await p.keyboard.press('Escape'); ok(await p.evaluate(() => !kbOpen && document.getElementById('menuMain').classList.contains('on')), 'Esc: terug in het hoofdmenu');
     await p.click('#btnppmenu'); await p.waitForSelector('[data-tab=gids]'); await p.click('[data-tab=gids]'); await p.waitForTimeout(800); await p.screenshot({ path: D + 'stap3_shop.png' });
-    ok(await p.evaluate(() => document.querySelectorAll('.ppkaart').length === 13 && !/Re'ino|N'dondo|Elite/.test(document.querySelector('.ppvak').textContent)), 'de tab Guides: 13, zonder elites');
+    ok(await p.evaluate(() => document.querySelectorAll('.ppkaart').length === 13 && !/Rainibe|N'dondo|Elite/.test(document.querySelector('.ppvak').textContent)), 'de tab Guides: 13, zonder elites');
     await p.click('[data-kies=whip]'); await p.click('.ppdoe .ja'); await p.waitForTimeout(500); await p.click('[data-doe=koop]'); await p.waitForTimeout(900);
     ok(p.koop.join() === 'gids_whip' && await p.evaluate(() => kbGids('whip') && pp.punten === 57), 'kopen: de guide van de Whip Man', p.koop); await p.screenshot({ path: D + 'stap3_gekocht.png' });
     const q = await nieuw({}, false); await q.evaluate(() => ppMenuOpen()); await q.waitForTimeout(2500); ok(await q.evaluate(() => pp.punten === 62 && !document.querySelector('[data-tab=gids]')), 'zonder het nieuwe script: geen tab');

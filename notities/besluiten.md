@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 28-12-2026 | Reinier heet in het spel **Rainibe, War Veteran**, kort Rainibe (vervangt Re'ino, hieronder) | Tom koos hem uit vijf voorstellen: Malagassisch klinkend ("Raini-" is vader van, "be" is groot; niet opgezocht), lijkt op Reinier en is goed te onderscheiden van Reina | notities/reinier.md |
 | 28-12-2026 | Reinier heet in het spel **Re'ino, War Veteran** (vervangt: alleen War Veteran, hieronder). In zinnen, levelnamen, de kist en de vakjes in de lobby kort Re'ino | Tom: "Re'ino, War Veteran maak er maar van" | notities/reinier.md |
 | 28-12-2026 | In het spel (menu, lobby, Kill Book, kist, tips) heet Reinier alleen nog War Veteran, en N'ondo heet N'dondo. In de code en de notities blijven `reinier`, `nando` en `nondo` de codenamen; oudere regels hieronder en het licentielog houden de oude naam | Tom vroeg erom | notities/reinier.md, notities/nando.md |
 | 28-12-2026 | De Mystery Mission zit in Survival en Co-op. De zak: 60 goud, een groot ding van Kivuli en een extra (3 van 6 Grand Gourd, 2 nog een ding, 1 Hunter's Pack). Joyembe heeft 5 levens in ronde 6, een erbij per drie rondes, hooguit 8, telt als 5 spawns en komt niet samen met Reinier of N'ondo | Tom koos het voorstel van Claude: door een Joyembe is de ronde al moeilijker, dus de beloning mag dik en de levens niet overdreven | notities/joyembe.md |

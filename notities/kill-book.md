@@ -26,7 +26,7 @@ Proef: `node tools/killbook_test.js [--deel spel|menu]`, samen `node tools/mptes
 - In het hoofdmenu staat de knop `#btnkillbook` bij de Play Points Shop.
 
 ## Het boek
-- **Wie erin staat**: `KB.soorten`, 16 stuks: 6 beesten, 7 bandieten, 3 elites (Elite Guard, Re'ino, War Veteran (codenaam Reinier), N'dondo). Niet wat alleen in het Test Lab staat: de panter, de baviaan, Nyundo, Murghtaan,
+- **Wie erin staat**: `KB.soorten`, 16 stuks: 6 beesten, 7 bandieten, 3 elites (Elite Guard, Rainibe, War Veteran (codenaam Reinier), N'dondo). Niet wat alleen in het Test Lab staat: de panter, de baviaan, Nyundo, Murghtaan,
   Reina, de caracal en Joyembe. Een vijand erbij: een regel in `KB.soorten`, een tak in `kbSoort`, een regel in `tools/killbook_portret.py` (maakt `design/killbook/portret/<id>.webp`)
   en daarna `gen-offline-manifest.py`.
 - **Drie standen** (`kbStand`): silhouet met ???, gedood (beeld en naam), guide (beschrijving, zwakke plek, lore). Een guide van een vijand die je nog niet doodde laat de bladzijde al zien, met "Not killed yet."
