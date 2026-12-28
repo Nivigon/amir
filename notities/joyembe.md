@@ -22,7 +22,7 @@ Missie 2 van de Mystery Mission, gebouwd op 28-12-2026 in **Joyembe: Test 1** (T
   Het tekent op zijn eigen klok (`misRaf`), maar staat stil in de pauze.
 - **De stem is de klok van de woorden**: loopt het geluid, dan volgt `misS.v.t` de `currentTime`. Staat het geluid uit, dan loopt de tijd gewoon door.
   Zolang het venster open is, zegt Jeradi niets anders (`jerSpeel`) en is zijn wolkje weg.
-- **Het questlog** is een regel in `MENUBALK` met `zien: misAan`: het boekje staat er alleen waar de missie bestaat. Toets **L**. De lichtlaag zit nu op **Shift+L**.
+- **Het questlog** is een regel in `MENUBALK`: het boekje staat in elk level, zonder missie met "You have no missions." (`MIS.log.geen`, sinds het Kill Book). Toets **L**; hij sluit de tas en het Kill Book, en andersom. De lichtlaag zit nu op **Shift+L**.
   Het paneel staat op de plek van de zijmelding, zodat het niet over het gevecht ligt.
 
 ## Joyembe (`JOY`, `s.joy`)

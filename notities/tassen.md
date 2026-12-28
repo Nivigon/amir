@@ -68,13 +68,14 @@ een smal houten paneel rechts naast de tas (`.invpaneel`), met de speren of stok
   (`notities/amulet.md`). Klik toont de uitleg (`invUit`, `invUitInfo`), en de knop als de regel er een heeft (`knop`, het amulet:
   Take off). Slepen kan alleen naar de itemvakjes: een gevonden tas zet je om met Equip.
 - **De menubalk** (op verzoek 21-12-2026, zoals de microbalk in WoW): rechtsonder een rij knoppen (`#menubalk`,
-  `MENUBALK`, `menuBalkMaak`, `.mbvak`), in de stijl van de actiebalk, alleen op een laptop. Nu een knop: de tas, met het
+  `MENUBALK`, `menuBalkMaak`, `.mbvak`), in de stijl van de actiebalk, alleen op een laptop. Nu drie knoppen: het Kill Book (K, `notities/kill-book.md`), het questlog (L, `notities/joyembe.md`) en de tas, met het
   plaatje van je tas (`tasNu().img`; zonder tas de Cloth Bundle grijs en donker, `.dof`, een leeg tasvak zoals in WoW), de toets I in de hoek en bezet/totaal (`3/6`),
   rood als hij vol is (`.vol`); een klik opent of sluit het tasscherm (`.open` zolang het open is). De balk ligt boven het
   tasscherm (z-index 7) en is weg in de pauze, een ander menu, dood of gewonnen. `invTelHud` loopt elk beeld vanuit
   `loop` maar raakt de pagina alleen als er iets veranderde. **Later komen hier de kaart, achievements en meer bij:** een
-  regel in `MENUBALK` (k, toets, img of svg, dof, tel, vol, open, nieuw, titel, klik, en `zien`: een functie die zegt of de knop er
-  nu staat, zoals het questlog dat er alleen met een missie is). Op de telefoon blijft het tasje rechtsboven
+  regel in `MENUBALK` (k, toets, img of svg, dof, tel, vol, open, nieuw, titel, klik, naam, zin, en `zien`: een functie die zegt of de knop er
+  nu staat, voor een knop die er niet altijd is) en zijn plek in `MB_RIJ`. Bij mouse-over staat boven de knop een kaartje (`#mbkaart`, `mbKaart`) met de naam, de toets en een korte zin; daarom heeft de knop
+  geen `title`, wel een `aria-label`. Er staat hooguit een scherm van de balk open. Op de telefoon blijft het tasje rechtsboven
   (`#invknop`) met dezelfde telling klein in de hoek (`#invteltje`); op een laptop is dat tasje weg.
 - **Nieuw in de tas** (op verzoek 21-12-2026: een gevonden amulet viel niet op; kop `// ---- nieuw in de tas`, `NIEUW`):
   wat je vindt (de bijl, het briefje, het Hunter's Pack, het amulet; niet wat je koopt) springt op vanaf de kruin van Amir, hangt even

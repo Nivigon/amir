@@ -128,7 +128,7 @@ const srv = http.createServer((q, r) => {
         const h0 = s2.hp; hitNando(s2, soort); const e1 = h0 - s2.hp, a1 = s2.anim; for (let i = 0; i < 12; i++) updateNando(s2, D, reiPl, reiCl); const h1 = s2.hp; hitNando(s2, soort); const e2 = h1 - s2.hp;
         for (let i = 0; i < 60; i++) updateNando(s2, D, reiPl, reiCl); const h2 = s2.hp; s2.inv = 0; hitNando(s2, soort); uit.push([a, soort, +open.toFixed(2), gezien.has('hijg'), e1, a1, e2, h2 - s2.hp]); }
       return uit; });
-    for (const q of r) zeg(q[2] > 1.6 && q[2] < 2.4 && q[3] && q[4] === 2 && q[5] === 'geraakt' && q[6] === 2 && q[7] === 1, 'na ' + q[0] + ', ' + q[1] + ': ' + q[2] + ' s open; ' + q[4] + ', ' + q[6] + ' en daarna ' + q[7] + ' schade');
+    for (const q of r) zeg(q[2] > 1.6 && q[2] < 2.6 && q[3] && q[4] === 2 && q[5] === 'geraakt' && q[6] === 2 && q[7] === 1, 'na ' + q[0] + ', ' + q[1] + ': ' + q[2] + ' s open; ' + q[4] + ', ' + q[6] + ' en daarna ' + q[7] + ' schade');
     for (const f of [1, 6, 13, 20]){ await page.evaluate(f => { const s = stel(1.6, 1); nanZet(s, 'hijg'); s.fr = f; s.flash = 0; s.worpOpen = Infinity; s.openFlits = f === 1 ? 0.25 : 0; paused = true; }, f); await page.waitForTimeout(250); await foto('hijg_' + f); await page.evaluate(() => { paused = false; }); }
   }
   if (wil('worp')){

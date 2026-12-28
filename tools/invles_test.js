@@ -33,8 +33,8 @@ const srv = http.createServer((q, r) => {
     await p.evaluate(n => { try { localStorage.setItem(AM_LES.sleutel, '9'); } catch (e) {} setLevel(n, TUT_LEVELS); runReset(); beginPlay('normal'); }, n);
     await tot(() => !laadWacht && running && !paused, 120000); await wacht(900);
     await p.keyboard.press('i'); await wacht(500);
-    const s = await zeg(() => ({ naam: level.name, open: invUIAan, paused, balk: document.getElementById('menubalk').classList.contains('on') }));
-    meld(!s.open && !s.paused && !s.balk && await hint() === await zeg(() => KNOOP.tekst.slotTut), s.naam + ': I doet de tas niet open, en zegt waarom');
+    const s = await zeg(() => ({ naam: level.name, open: invUIAan, paused, tas: MENUBALK.some(v => v.k === 'tas' && v.el && v.el.offsetWidth > 0), rest: MENUBALK.filter(v => v.k !== 'tas' && v.el && v.el.offsetWidth > 0).length }));
+    meld(!s.open && !s.paused && !s.tas && s.rest === 2 && await hint() === await zeg(() => KNOOP.tekst.slotTut), s.naam + ': I doet de tas niet open, en zegt waarom');
     if (n === 0 || n === 3) await foto('0' + (n + 1) + '_slot_tutorial');
   }
 

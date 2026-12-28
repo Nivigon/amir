@@ -53,6 +53,7 @@ Tom, 28-12-2026: de tas (I) blijft dicht tot er een les is waarin je er echt iet
 - **Op slot** (`invSlotKijk`, uitgerekend bij het begin van een level): in de vier tutorials (`TUT_LEVELS`, tot en met The Snake Pit) en alleen in
   straat 1. De tasknop is dan weg en I geeft een korte melding (`invSlotMeld`, buiten `flashHint` om, want die zwijgt bij een gids). Altijd open:
   Co-op, Survival, The Raid, samen in de straten, winkels, testlevels, de Maker, de sandbox, wie straat 1 al uit heeft en een tester met de rol designer.
+- **Op slot** staat alleen de tasknop niet in de menubalk (`zien` in `MENUBALK`); het Kill Book (K) en het questlog (L) werken gewoon.
 - **De les**: het amulet ligt op x -2200, na de eerste bandiet en voor de schorpioen. Je loopt eroverheen (geen E); erover springen telt ook. De
   tas gaat meteen open, voorgoed op dit apparaat (`amir.invles`: 1 gevonden, 2 een keer omgedaan). Tot je hem een keer omdoet gloeit in de tas alleen
   het amulet, en daarna de knop Equip; iets anders nieuws gloeit pas weer als de tas dicht is geweest. De melding komt als er binnen 700 px niemand leeft, hooguit drie keer.
