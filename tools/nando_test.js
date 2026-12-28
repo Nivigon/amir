@@ -1,4 +1,4 @@
-// Proefrit voor N'ondo (NAN, notities/nando.md): laadt N'ondo: Test 1, doet elke toets een keer en meldt waar hij uitkomt
+// Proefrit voor N'dondo (NAN, notities/nando.md): laadt N'dondo: Test 1, doet elke toets een keer en meldt waar hij uitkomt
 // en fouten in de console.   node tools/nando_test.js [map voor de afdrukken]
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');

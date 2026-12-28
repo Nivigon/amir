@@ -1,6 +1,6 @@
 // Het Kill Book (KB, notities/kill-book.md) en de knoppen in de menubalk: de toetsen, een scherm tegelijk, de kaartjes, silhouet, gedood en guide,
 // de guides na The Snake Pit en The Back Streets, de knikkerzak, elites zonder tekst, per testernaam, het hoofdmenu en de tab Guides in de shop.
-//   node tools/killbook_test.js [--deel spel|menu] [uitmap]   (standaard /tmp/killbook, beelden op 1920x1080). Samen: node tools/mptest.js --killbook --spelers 2
+//   node tools/killbook_test.js [--deel spel|menu|tel] [uitmap]   (standaard /tmp/killbook, beelden op 1920x1080). Samen: node tools/mptest.js --killbook --spelers 2
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..'), A = process.argv.slice(2), i0 = A.indexOf('--deel'), deel = i0 >= 0 ? A.splice(i0, 2)[1] : '';
 const D = (A[0] || '/tmp/killbook') + '/'; fs.mkdirSync(D, { recursive: true });
@@ -58,8 +58,8 @@ let fout = 0; const ok = (o, t, i) => { console.log((o ? 'OK   ' : 'FOUT ') + t 
     // de zak: precies een op KB.zak, en daarna geen meer
     const zak = await p.evaluate(() => { let n = 0; delete kbO().z.whip; while (!kbO().b.whip && n < 100){ kbGedood('whip'); n++; } return n; }); ok(zak >= 1 && zak <= 40, 'de guide valt binnen een zak van 40', zak);
     // elites: beeld en naam, geen tekst, geen zak
-    const el = await p.evaluate(() => { for (const id of ['guard', 'reinier', 'nondo']) for (let i = 0; i < 90; i++) kbGedood(id); kbOpenen(); return ['guard', 'reinier', 'nondo'].map(id => { kbKies(id); return [kbGids(id), !!kbO().z[id], document.querySelectorAll('.kbrechts p').length, document.querySelector('.kbrechts h2').textContent]; }); });
-    ok(el.every(e => !e[0] && !e[1] && e[2] === 0) && el[2][3] === "N'ondo", 'elites: alleen beeld en naam', el); await p.waitForTimeout(300); await p.screenshot({ path: D + 'stap2_elite.png' }); await T('k');
+    const el = await p.evaluate(() => { for (const id of ['guard', 'reinier', 'nondo']) for (let i = 0; i < 90; i++) kbGedood(id); kbOpenen(); return ['guard', 'reinier', 'nondo'].map(id => { kbKies(id); return [kbGids(id), !!kbO().z[id], document.querySelectorAll('.kbrechts p:not(.kbkeer)').length, document.querySelector('.kbrechts h2').textContent]; }); });
+    ok(el.every(e => !e[0] && !e[1] && e[2] === 0) && el[2][3] === "N'dondo", 'elites: alleen beeld en naam', el); await p.waitForTimeout(300); await p.screenshot({ path: D + 'stap2_elite.png' }); await T('k');
     // de soorten uit het spel
     ok(await p.evaluate(() => { const t = (l, o, w) => { l.push(o); const r = kbSoort(o); l.pop(); return r === w; };
       return t(snakes, { kind: 'groen' }, 'sand') && t(snakes, { kind: 'zwart' }, 'nightfang') && t(snakes, { kind: 'knock' }, 'moonwind') && t(fosforSlangen, {}, 'stoneglow') && t(scorps, {}, 'scorpion') && t(hyenas, {}, 'hyena')
@@ -72,10 +72,40 @@ let fout = 0; const ok = (o, t, i) => { console.log((o ? 'OK   ' : 'FOUT ') + t 
     ok(await p.evaluate(() => kbGids('bandit') && !kbGids('chaser') && /Guide: Bandit/.test(document.getElementById('wijkui').textContent)), 'straat 1 uit: de guide van de bandiet, op het paneel');
     await T('k'); ok(!(await zien(p)).boek, 'niet over het paneel'); await p.evaluate(() => wijkDicht());
     await p.evaluate(() => { kbO().g.hyena = 1; kbOpenen(); kbKies('hyena'); }); await p.mouse.move(100, 1000); await p.waitForTimeout(300); await p.screenshot({ path: D + 'stap2_guide.png' });
-    const past = await p.evaluate(() => KB.soorten.map(s => { kbKies(s.id); const r = document.querySelector('.kbrechts'), l = document.querySelector('.kblijst'); return r.scrollHeight <= r.clientHeight && l.scrollHeight <= l.clientHeight ? '' : s.id; }).filter(Boolean)); ok(!past.length, 'elke bladzijde past', past);
-    const breed = await p.evaluate(() => { KB.soorten.forEach(s => { kbO().g[s.id] = 1; }); kbToon(); const m = document.createRange(); return [...document.querySelectorAll('.kbvak')].filter(b => { m.selectNodeContents(b.children[1]); return m.getBoundingClientRect().width > b.getBoundingClientRect().width - 4; }).map(b => b.dataset.id); }); ok(!breed.length, 'elke naam past in zijn vakje', breed); await p.screenshot({ path: D + 'stap2_vol.png' });
+    const past = await p.evaluate(() => KB.soorten.map(s => { kbO().t[s.id] = 1234; kbKies(s.id); const r = document.querySelector('.kbrechts'), l = document.querySelector('.kblijst'); return r.scrollHeight <= r.clientHeight && l.scrollHeight <= l.clientHeight ? '' : s.id; }).filter(Boolean)); ok(!past.length, 'elke bladzijde past', past);
+    const breed = await p.evaluate(() => { KB.soorten.forEach(s => { kbO().g[s.id] = 1; kbO().t[s.id] = 1234; }); kbToon(); const m = document.createRange(); return [...document.querySelectorAll('.kbvak')].filter(b => { m.selectNodeContents(b.children[1]); return m.getBoundingClientRect().width > b.getBoundingClientRect().width - 4; }).map(b => b.dataset.id); }); ok(!breed.length, 'elke naam past in zijn vakje', breed); await p.screenshot({ path: D + 'stap2_vol.png' });
     await p.setViewportSize({ width: 1280, height: 600 }); await p.waitForTimeout(300); await p.screenshot({ path: D + 'klein.png' }); await p.evaluate(() => kbDicht());
     ok(!p.fouten.length, 'geen fouten en geen 404', p.fouten);
+  };
+  // de killteller: wie doodde wie, de logregel, en terug uit de Sheet. Het Apps Script komt letterlijk uit notities/kill-book.md, met een nagebootste Sheet
+  const tel = async () => {
+    const rijen = [], cache = {}, js = fs.readFileSync(path.join(ROOT, 'notities/kill-book.md'), 'utf8').match(/```js\n([\s\S]*?)```/)[1];
+    const sh = { getLastRow: () => rijen.length, appendRow: r => rijen.push(r.slice()), setFrozenRows(){},
+      getRange: (r, k, n, b) => ({ getValues: () => rijen.slice(r - 1, r - 1 + n).map(x => x.slice(k - 1, k - 1 + b)), setValues: v => v.forEach((x, i) => x.forEach((w, j) => { rijen[r - 1 + i][k - 1 + j] = w; })) }) };
+    let er = false; const S = new Function('SpreadsheetApp', 'CacheService', 'NOTITIE_SHEET', 'ppNorm', 'ppTekst', 'ppMetLock', js + '; return { kbRegel, kbLijst };')(
+      { openById: () => ({ getSheetByName: () => er ? sh : null, insertSheet: () => { er = true; return sh; } }) }, { getScriptCache: () => ({ get: k => cache[k], put: (k, v) => { cache[k] = v; } }) }, 'x',
+      n => String(n || '').toLowerCase().replace(/\s+/g, '').slice(0, 20), v => String(v), f => f());
+    const log = [], sheet = async p => { await p.unroute('**/script.google.com/**'); await p.route('**/script.google.com/**', r => { const q = r.request(), u = new URL(q.url()); let a = { ok: true, punten: 5, bezit: [], pin: '1234' };
+      if (q.method() === 'POST'){ const m = JSON.parse(q.postData()); log.push(m); S.kbRegel(m); S.kbRegel(m); } else if (u.searchParams.get('actie') === 'killbook') a = S.kbLijst({ naam: u.searchParams.get('naam') });
+      r.fulfill({ contentType: 'application/json', body: JSON.stringify(a) }); }); };
+    const p = await nieuw(); await p.setViewportSize({ width: 800, height: 450 }); await sheet(p); await start(p);   // klein beeld: het laden gaat dan veel sneller
+    await p.waitForFunction(() => tlog.potje);
+    await p.evaluate(() => { banLaad(); for (let i = 0; i < 3; i++){ const m = makeBandiet(world - 300, -1); bandieten.push(m); vijandDood(false, m); } bandieten.length = 0; });
+    const wie = await p.evaluate(() => { godMode = false; const uit = {}, klap = (l, o, f) => { l.push(o); invuln = 0; tlog.dader = null; f(o); l.splice(l.indexOf(o), 1); return tlog.dader; }; lives = 99; const raak = k => o => { tlogHint(k, o); hurtPlayer(true, 0); };
+      uit.chaser = klap(bandieten, { chaser: true }, raak('bandieten')); uit.guard = klap(bandieten, { elite: true }, raak('bandieten')); uit.moonwind = klap(snakes, { kind: 'knock' }, raak('snakes'));
+      invuln = 0; tlog.dader = 'cage'; hurtPlayer(true, 0); uit.niemand = tlog.dader; tlogHint('x', 'cage'); invuln = 1; hurtPlayer(true, 0); invuln = 0; hurtPlayer(true, 0); uit.gemist = tlog.dader; return uit; });
+    ok(wie.chaser === 'chaser' && wie.guard === 'guard' && wie.moonwind === 'moonwind' && wie.niemand === null && wie.gemist === null, 'de laatste klap hoort bij de goede vijand, een gemiste hint niet', wie);
+    await p.evaluate(() => { knoopVang = grisGrisVang = () => false; invuln = 0; lives = 1; tlogHint('kooimannen', 'cage'); hurtPlayer(true, 1); });
+    ok(await p.evaluate(() => dead && kbO().d.cage === 1 && kbO().t.bandit === 3), 'dood door de kooiman: geteld');
+    await p.waitForFunction(() => !tlogRij().length && !tlog.potje, null, { timeout: 20000 }); const kb = log.map(m => m.kb).filter(Boolean);
+    ok(kb.length === 1 && JSON.stringify(kb[0]) === '{"k":{"bandit":3},"d":{"cage":1}}', 'een keer mee in de logregel', kb);
+    ok(rijen.length === 3 && rijen[1].slice(0, 4).join() === 'proef,bandit,3,0' && rijen[2].slice(0, 4).join() === 'proef,cage,0,1', 'het tabblad: opgeteld, een dubbele regel telt niet', rijen);
+    S.kbRegel({ sleutel: 'amir-tester-2026', tester: 'Proef', rid: 'b', kb: { k: { bandit: 1234 } } });
+    const q = await nieuw(); await sheet(q); await q.evaluate(() => { showMenu('menuMain'); kbO().t.bandit = 2; kbOpenen(); }); await q.waitForFunction(() => kbO().t.bandit === 1237, null, { timeout: 5000 }).catch(() => {});
+    ok(await q.evaluate(() => { kbKies('bandit'); return kbO().t.bandit === 1237 && kbO().g.bandit === 1 && kbO().d.cage === 1 && !kbO().g.cage && document.querySelector('.kbkeer').textContent === 'Killed 1,237 times'; }), 'een ander apparaat: het totaal uit de Sheet');
+    await q.waitForTimeout(400); await q.screenshot({ path: D + 'teller.png' });
+    ok(await q.evaluate(() => { kbKies('cage'); return !document.querySelector('.kbkeer') && !/killed you/i.test(kbEl.textContent); }), 'hoe vaak hij jou doodde staat er niet');
+    const f = p.fouten.concat(q.fouten); ok(!f.length, 'teller zonder fouten', f);
   };
   const menu = async () => {
     // wie de straat en de les al had krijgt de guides ook, en het hoofdmenu opent het boek
@@ -85,13 +115,13 @@ let fout = 0; const ok = (o, t, i) => { console.log((o ? 'OK   ' : 'FOUT ') + t 
     ok(await p.evaluate(() => kbOpen && !paused && kbGids('jasusi') && kbGids('bandit') && kbGids('sand') && !kbGids('whip') && !kbO().g.cage), 'uit het hoofdmenu; oude voortgang telt, een andere naam niet');
     await p.keyboard.press('Escape'); ok(await p.evaluate(() => !kbOpen && document.getElementById('menuMain').classList.contains('on')), 'Esc: terug in het hoofdmenu');
     await p.click('#btnppmenu'); await p.waitForSelector('[data-tab=gids]'); await p.click('[data-tab=gids]'); await p.waitForTimeout(800); await p.screenshot({ path: D + 'stap3_shop.png' });
-    ok(await p.evaluate(() => document.querySelectorAll('.ppkaart').length === 13 && !/Reinier|N'ondo|Elite/.test(document.querySelector('.ppvak').textContent)), 'de tab Guides: 13, zonder elites');
+    ok(await p.evaluate(() => document.querySelectorAll('.ppkaart').length === 13 && !/Rainibe|N'dondo|Elite/.test(document.querySelector('.ppvak').textContent)), 'de tab Guides: 13, zonder elites');
     await p.click('[data-kies=whip]'); await p.click('.ppdoe .ja'); await p.waitForTimeout(500); await p.click('[data-doe=koop]'); await p.waitForTimeout(900);
     ok(p.koop.join() === 'gids_whip' && await p.evaluate(() => kbGids('whip') && pp.punten === 57), 'kopen: de guide van de Whip Man', p.koop); await p.screenshot({ path: D + 'stap3_gekocht.png' });
     const q = await nieuw({}, false); await q.evaluate(() => ppMenuOpen()); await q.waitForTimeout(2500); ok(await q.evaluate(() => pp.punten === 62 && !document.querySelector('[data-tab=gids]')), 'zonder het nieuwe script: geen tab');
     const d = await nieuw({ 'amir.rol': 'designer' }); ok(await d.evaluate(() => { kbOpenen(); return kbGids('cage') && !kbGids('reinier') && !kbLicht(); }), 'de designer: alle guides, geen elites');
     const f = p.fouten.concat(q.fouten, d.fouten); ok(!f.length, 'menu zonder fouten', f);
   };
-  await Promise.all([deel !== 'menu' && spel(), deel !== 'spel' && menu()].filter(Boolean));
+  await Promise.all([['spel', spel], ['menu', menu], ['tel', tel]].filter(d => !deel || d[0] === deel).map(d => d[1]()));
   await br.close(); srv.close(); console.log(fout ? fout + ' FOUT' : 'alles goed'); process.exit(fout ? 1 : 0);
 })().catch(e => { console.log(e); process.exit(1); });

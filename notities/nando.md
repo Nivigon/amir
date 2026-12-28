@@ -1,10 +1,10 @@
-# N'ondo (codenaam Nando), elite van de bandieten
+# N'dondo (codenaam Nando), elite van de bandieten
 
 De man met de rode jas die messen uit zijn jas trekt. Een elite, ongeveer zo zwaar als Reinier, geen baas (regel 12). In Test Lab,
-Elite tests, N'ondo: **N'ondo: Test 1** (`NANDO_1`, je bestuurt hem zelf, zonder tegenstander) en **N'ondo: Test 2** (`NANDO_2`, Amir vecht
-tegen hem), en **N'ondo: Test 3** (`NANDO_3`, letterlijk Test 2 met een andere timing, zie hieronder). Ook in de sandbox (knop N'ondo). In Co-op zit hij nog niet.
+Elite tests, N'dondo: **N'dondo: Test 1** (`NANDO_1`, je bestuurt hem zelf, zonder tegenstander) en **N'dondo: Test 2** (`NANDO_2`, Amir vecht
+tegen hem), en **N'dondo: Test 3** (`NANDO_3`, letterlijk Test 2 met een andere timing, zie hieronder). Ook in de sandbox (knop N'dondo). In Co-op zit hij nog niet.
 
-## Hem zelf besturen (NAN, N'ondo: Test 1)
+## Hem zelf besturen (NAN, N'dondo: Test 1)
 
 Op verzoek van Tom (27-12-2026), om de animaties te voelen. Zelfde opzet als Andre in Test 112: Amir staat onzichtbaar op zijn plek, de
 camera volgt, en `nanToets` vangt alle toetsen af. `level.nando: true` zet het aan. Test: `node tools/nando_test.js [map]`.
@@ -34,7 +34,7 @@ diep door zijn knieen: in de vechthouding stak hij met 1,37 niet boven Amir uit,
 laagste voet op de looplijn (`dy` in `nando.json`); draai hem na nieuwe beelden of een nieuwe animatie. Zijn verste voet staat in rust 0,081 Amir hoger (bij 1,5 Amir)
 (perspectief, bij de anderen zo'n 0,05). Decor begint op 0,092; `rotshol` en `grotmond` hebben daarom `sink: -0.01`.
 
-**De stem** (ElevenLabs, "N'ondo", Congolees accent, `sounds/nando/`): Two blades. One grave. / Catch. / Too slow. / Bleed quiet., een
+**De stem** (ElevenLabs, daar nog "N'ondo", Congolees accent, `sounds/nando/`): Two blades. One grave. / Catch. / Too slow. / Bleed quiet., een
 pijnkreun en een laatste adem. Van elk de eerste versie, van de laatste adem de tweede.
 
 **Licht, schaduw en stof** (Tom, 28-12-2026). Als vijand heeft hij overal, ook in Co-op, de schaduw van Amir en de bandiet: zijn eigen beeld als silhouet, van
@@ -42,7 +42,7 @@ de zon af (`ndoSchaduw`), en het licht van een lage zon, een fakkel of een raam 
 dan een platte ellips en geen licht, en als lijk ook. Ver weg houdt hij zijn schaduw, anders dan de bandiet: hij is er maar een. In Test 1 (je bestuurt hem zelf) nog de oude zachte vlek. Stof bij elke stap in de ren (`ndoRenStof`, zandkleurig),
 niet bij het lopen: net als Amir, die alleen in de sprint stof maakt (`LOOPSTOF`).
 
-## Het gevecht (NDO, N'ondo: Test 2)
+## Het gevecht (NDO, N'dondo: Test 2)
 
 Gebouwd op 27-12-2026 volgens `notities/nando-gevecht.md` (daar staan de wensen van Tom, de tabellen met raakbeelden en de redenen). Hij is een
 variant in `reinieren` (`s.nando`), zoals Reina: `makeNando`, `updateNando`, `hitNando`, `ndoTeken`. Alle getallen staan in `NDO`.
@@ -59,7 +59,7 @@ variant in `reinieren` (`s.nando`), zoals Reina: `makeNando`, `updateNando`, `hi
 - **Tweede helft** (7 levens): dubbele wervel, kortere pauzes, en de lichtworp (`s.licht`, soort `licht` in `NAN.worp`), een gouden zwaard door iedereen heen.
 - **Dood:** `dood1` of `dood2`, `NDO.zet.dood` s pauze in de praatlus (plek voor de dialoog of finisher), vallen, liggen, vervagen. In Test 2
   speelt dat het level uit (`level.eindElite`). Geen drop.
-- **Het paneel** N'ondo: tune (`level.nandoTune`, `NDO.schuif`): levens, rensnelheid, waarschuwing, pauze, speren (van 5), grondklap (van 3), vuur (van 3), tijd
+- **Het paneel** N'dondo: tune (`level.nandoTune`, `NDO.schuif`): levens, rensnelheid, waarschuwing, pauze, speren (van 5), grondklap (van 3), vuur (van 3), tijd
   tussen reacties, begin tweede helft, lichtworp aan of uit, pauze voor hij valt. Bewaard in de browser.
 - **Test:** `node tools/nando_gevecht_test.js [map] [--level=3] [--deel=...]`.
 
@@ -87,6 +87,13 @@ waarschuwing hing op het eerste beeld. Amirs tweede stokslag doet zijn zwaai in 
   op zijn borst (`flits`), hij struikelt voorover en hijgt (`hijg`: uit, in, uit). Van het loslaten tot beeld `hijgTot` (zo'n 2,3 s; een ademhaling duurt 1 s, met een korte hang onderin) ontwijkt hij niet en telt **elke klap dubbel**, met elk
   wapen; een speer die je dan gooit ook als hij later aankomt (`_openV`, `ndoWorpOpenStap`). Raak je hem, dan wankelt hij een keer en blijft hij nog `hijgRaak` s open. Na het grote zwaard
   geldt het zolang zijn handen leeg zijn; dan hoor je alleen de hijg. Dubbel met elk wapen, de tijden en de flits zijn een keuze van Claude. Test: `--deel=terug`.
+- **Eenvoudiger (Tom, 28-12: "we moeten hem iets versimpelen"):** alleen in Test 3. De steek en door (`haal4`) zit niet meer in zijn zak (`NAN_TEMPO.zak`): zijn blad komt op 0,8 Amir langs, net als de wervel,
+  en toch moest je springen in plaats van bukken. De beelden blijven, ook voor Test 1, Test 2 en Co-op. De **sprong in de wervel** is nu ook een gewone aanval: tussen 1,9 en 2,9 Amir, een op twee uit een
+  knikkerzak, hooguit eens in 5 s (`sprong`, `sprongT`). Na elke sprong hijgt hij uit (1,7 s, elke klap dubbel), op de tweede helft na de dubbele wervel. De **aanloop van de kruishaal** duurt 0,15 s
+  langer, en hij zakt dieper en leunt achterover (`tellBij`, `zak1`, `leun`). De regel voor de speler: armen wijd of in de lucht is bukken, zwaard achter zijn schouder is achteruit, hijgen is slaan.
+  Test: `--deel=simpel`.
+- **Geluid van de wervels:** per draai twee zwiepen, `wervel` achter hem om en `woesj` als het blad langs Amir komt (het geluid piekt na 60 ms, dus drie beelden eerder). Geen stappen, wel hun stof: een lege
+  naam in `tik` geeft alleen stof.
 - **De beelden van `hijg`** (r3xx: het begin, r4xx: de lus) komen uit de originele mp4's; het oude mes is ingevuld met de kleur ernaast en het zwaard ligt voor de jas langs, achter zijn
   vuist. Zakt hij diep, dan draait het zwaard om zijn vuist zodat de punt boven de grond blijft.
 - **Overal aanzetten** (Test 2, sandbox, Co-op): alleen `nanTempoAan` aanpassen. In Co-op moet `ndoKl` de vastgehouden aanloop dan ook bij de gast
@@ -109,7 +116,7 @@ Van dit zwaard wordt Golden Opportunity gemaakt, dus je herkent het effect later
 ### De klap en zijn komst (28-12-2026, overal)
 
 - **Hitstop:** jij raakt hem 0,05 s (open 0,09), hij raakt jou 0,07 (`NDO.stop`), met een trilling (`ndoHap`). Solo staat de wereld stil. In Co-op
-  nooit: daar hapert alleen de aanval van je eigen Amir, en blijft het beeld van N'ondo staan (`COOP_HAP`, geldt voor elke hitstop in Co-op).
+  nooit: daar hapert alleen de aanval van je eigen Amir, en blijft het beeld van N'dondo staan (`COOP_HAP`, geldt voor elke hitstop in Co-op).
 - **Komst** (`ndoKomst`): "Two blades. One grave." met de dreun en de schok van Reinier. In Co-op meteen als hij het level in komt, bij iedereen op volle
   sterkte. Eerst pas binnen 6 Amir, zachter op afstand, en nooit als je hem al eerder raakte. Reinier roept in Co-op nu ook meteen (`reiStemStap`).
 
@@ -127,14 +134,14 @@ Alle drie de ontwerpen blijven bewaard; **we beginnen met A**.
 - `enemies/nando/bron/blad/proef_<ontwerp>_zwaard.png` en `_speer.png`: los en doorzichtig, punt naar rechts bij het zwaard.
   **Proef**, geknipt uit schermbeelden. Voor het spel opnieuw knippen uit de originele Grok-bestanden (`nando_grok_origineel.zip`).
 - De schacht van de speer is in code opgerekt (kaal stuk hout); Grok tekent hem te kort. Bij B is het speerblad korter dan het zwaard.
-- Maat in de tool: het zwaard is 148 px lang op een N'ondo in een beeld van 640 breed (zijn oude mes was 90). De greep ligt in zijn vuist op
+- Maat in de tool: het zwaard is 148 px lang op een N'dondo in een beeld van 640 breed (zijn oude mes was 90). De greep ligt in zijn vuist op
   0,80 (A), 0,835 (B) en 0,825 (C) van de lengte, gemeten vanaf de punt.
 - De speer is **Golden Opportunity** (Tom, 27-12-2026; zie `notities/speer.md`): hij werkt al in Co-op en Test 114, en Duka maakt hem van
-  het zwaard dat N'ondo laat vallen (hieronder); hij is niet te koop.
+  het zwaard dat N'dondo laat vallen (hieronder); hij is niet te koop.
 
 ### Van Brother's Blade naar Golden Opportunity, bij Duka (`DZWAARD`, gebouwd 27-12-2026)
 
-Het zwaard heet **Brother's Blade**. N'ondo laat het **heel** vallen, en Duka breekt het en maakt er de speer van. Duka doet dit
+Het zwaard heet **Brother's Blade**. N'dondo laat het **heel** vallen, en Duka breekt het en maakt er de speer van. Duka doet dit
 voorlopig, tot er een smid is. Het is de reeks van Kovu (`DKOVU`, `notities/stad.md`: dezelfde clips, dezelfde rij, overslaan, wachten en
 netwerk) met andere wapens.
 
@@ -156,7 +163,7 @@ netwerk) met andere wapens.
   dan zijn andere. Het origineel `sounds/duka/bron/brothersblade_bron.mp3` begint met een nieuwe versie van zijn groet.
 - **Nakijken:** sandboxknop **Duka: Golden Opportunity**, `node tools/duka_zwaard_test.js [map]` en `node tools/mptest.js --zwaardduka --spelers 2`.
 
-## N'ondo in Co-op en Survival (gebouwd, 27-12-2026)
+## N'dondo in Co-op en Survival (gebouwd, 27-12-2026)
 
 Het voorbeeld is steeds Reinier (`notities/multiplayer.md`, "Reinier in Survival"). Hij komt in Survival solo en Co-op op Kofara, the Broken
 Tower, Ishmul en The Raid; **niet** in The Heist (de konvooien zijn vooraf gemeten) en The Arena (vaste levels), en niet in de episodes.
@@ -167,7 +174,7 @@ Tower, Ishmul en The Raid; **niet** in The Heist (de konvooien zijn vooraf gemet
   150 punten en 15 goud (`MPC.nando`). Alleen neemt hij 7 gewone spawns in (`telt`, Tom, 28-12-2026; was 5, zoals Reinier nog steeds): op Normal
   komt hij tot en met ronde 7 dus alleen. De formule van de arena (`arnRondePunten`) rekent hem nog als Reinier. Staan ze allebei aan, dan komt er hooguit een elite per ronde en
   leven er nooit twee: wie moest wachten komt de volgende ronde (`C.eliteWacht`). Dat is een keuze van Claude; `MPC.elitesSamen` op `true` laat ze samen.
-- **De kist** (`buitRol('nando')`, `k.loot.nando`): N'ondo's Chest, met dezelfde inhoud als die van Reinier maar zonder bijl en briefje, en soms
+- **De kist** (`buitRol('nando')`, `k.loot.nando`): N'dondo's Chest, met dezelfde inhoud als die van Reinier maar zonder bijl en briefje, en soms
   Brother's Blade (`BUIT.speer`, 2 op 10, alleen als iemand met de speer meespeelt die het zwaard of Golden Opportunity nog niet heeft). Het team rolt erom (LROL, `w.speer`).
   Kan niemand het (meer) dragen, dan houdt het de winkel niet tegen (`buitLeeg`). Een gast meldt met `tasHeb` (`go`) of hij hem heeft. In Test 2 valt er niets.
 - **Het beeld van zijn kist** (28-12-2026, `KIST.nando`, gekozen met `kistSoort(k)` op `loot.nando`): de bouw van Reiniers kist, in rood en zand met koperen
@@ -193,4 +200,4 @@ Tower, Ishmul en The Raid; **niet** in The Heist (de konvooien zijn vooraf gemet
 Testen: `node tools/mptest.js --nando --spelers 2 --kaart ishmul --soorten nando,slang` (met `--deel vecht`, `slaat`, `raak`, `ontwijk` of `kist` een stuk;
 met `--stokken gast` de grondklap van een gast en de kist met maar een speerspeler).
 
-**Nog aan Tom:** standaard aan of uit en mogen N'ondo en Reinier in dezelfde ronde?
+**Nog aan Tom:** standaard aan of uit en mogen N'dondo en Reinier in dezelfde ronde?

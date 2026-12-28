@@ -1,4 +1,4 @@
-# N'ondo: het gevecht (overdracht voor N'ondo: Test 2)
+# N'dondo: het gevecht (overdracht voor N'dondo: Test 2)
 
 **Gebouwd op 27-12-2026.** Hoe het nu in de code zit staat in `notities/nando.md` ("Het gevecht"). Dit blijft staan om de wensen van Tom en de
 raakbeelden. Wat anders werd dan hieronder:
@@ -12,7 +12,7 @@ raakbeelden. Wat anders werd dan hieronder:
 - **De kruishaal en de steek** stappen niet dichter bij Amir dan 0,5 (`NDO.vol`): anders stond hij na een paar slagen in hem. De wervel gaat wel door.
 - **Een rots tussen hem en Amir:** dan gooit hij ook van dichterbij dan 3 Amir.
 
-**Opdracht (Tom, 27-12-2026, uitgevoerd):** bouw **N'ondo: Test 2** (`NANDO_2` in `NANDO_LEVELS`), waarin Amir tegen hem vecht. Toestemming voor dit
+**Opdracht (Tom, 27-12-2026, uitgevoerd):** bouw **N'dondo: Test 2** (`NANDO_2` in `NANDO_LEVELS`), waarin Amir tegen hem vecht. Toestemming voor dit
 testlevel is er (regel 3); pushen, pull request openen en mergen mag zonder vragen (regel 6). Hij is een elite, geen baas (regel 12).
 Test 1 (hem zelf besturen, `NAN`) blijft precies werken. Lees eerst `notities/nando.md`, `notities/reina.md` en `notities/regels.md`.
 
@@ -90,7 +90,7 @@ tellen vanaf 0. Afstand en hoogte in Amir, voor hem is plus. `reis` komt er nog 
 Alleen als hij je aankijkt en in `stil`, lopen of rennen zit, en na de 4 s. In een slag, in `geraakt`, met lege handen of met zijn rug naar je toe
 raakt alles gewoon. Elke reactie heeft een eigen knikkerzak.
 
-| de speler | N'ondo | zak | en dan |
+| de speler | N'dondo | zak | en dan |
 | --- | --- | --- | --- |
 | gooit een speer van meer dan 2 Amir | wervelt eromheen (`haal2`), komt dichterbij | 3 ontwijken, 2 raak | de speer vliegt langs en blijft gewoon te halen (regel 9); "Too slow." |
 | ground slam, de golf komt op hem af | springt erover en landt in de wervel (`springw`) | 2 springen, 1 raak | op de tweede helft gaat de wervel door in de dubbele; een slam vlak bij hem (onder 1 Amir) raakt altijd |
@@ -107,7 +107,7 @@ raakt alles gewoon. Elke reactie heeft een eigen knikkerzak.
 - Tijdens de sprong (beeld 8 t/m 20 van `springw`) raakt de golf hem niet, tijdens `salto` beeld 4 t/m 16 het vuur niet. Verder is hij nooit onkwetsbaar.
 - In `springw` tellen dezelfde raakbeelden als bij de wervel, 21 later (28 t/m 34 achter, 36 t/m 46 voor).
 - De geest van **Golden Opportunity** ontwijkt hij nooit: dat is de beloning van die speer. Let op: `gsKlap` raakt `reinieren` nu als een gewone steek, dus voor 1 in plaats van
-  `GS.zet.schade`. Geef hem bij N'ondo die schade wel; laat Reinier en Reina met rust.
+  `GS.zet.schade`. Geef hem bij N'dondo die schade wel; laat Reinier en Reina met rust.
 - Een speer in zijn rug gooien raakt dus altijd. Dat is de les van dit gevecht: kies je moment.
 
 ## De tweede helft (vanaf 7 levens)
@@ -146,10 +146,10 @@ raakt alles gewoon. Elke reactie heeft een eigen knikkerzak.
 
 ## Het level
 
-`N'ondo: Test 2`: dezelfde dag en vlakte als Test 1 (`lagen: 'middag'`, `savGrond`, `voorgrond: false`), met `rand: true`, `vredig: true`, `onstKeuze: true` en de wapenkeuze aan
+`N'dondo: Test 2`: dezelfde dag en vlakte als Test 1 (`lagen: 'middag'`, `savGrond`, `voorgrond: false`), met `rand: true`, `vredig: true`, `onstKeuze: true` en de wapenkeuze aan
 (speer, stokken, fakkel: hij heeft op elk een antwoord). Start -300, hij staat op x -2300, alleen (`spawns: [{x: -2300, k: 'nando'}]`, dus zonder `nando: true`: dat is hem zelf spelen). Twee kalebassen onderweg en een paar grassen, geen struiken op zijn
 plek. Twee tips, in het Engels, kort: dat je onder de wervel bukt, en dat hij na zijn zwaardworp met lege handen staat. Na zijn dood is het level uit. Ook een
-sandboxknop N'ondo onder Vijanden.
+sandboxknop N'dondo onder Vijanden.
 
 ## Volgorde en klaar
 

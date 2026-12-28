@@ -1,4 +1,4 @@
-// Proefrit voor Reinier (de bijlveteraan, Elite tests): laadt Reinier: Test 1, zet Amir voor hem, volgt zijn toestanden en
+// Proefrit voor Reinier (de bijlveteraan, Elite tests): laadt Rainibe: Test 1, zet Amir voor hem, volgt zijn toestanden en
 // aanvallen, maakt schermafdrukken en raakt hem daarna tot hij dood is. node tools/reinier_test.js [map voor de afdrukken]
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');

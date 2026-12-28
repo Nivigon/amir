@@ -165,7 +165,7 @@ Daarna de drukte (`KOOI_DRUKTE`): met drie bandieten om Amir wacht hij op afstan
 
 ## Het Kill Book: tools/killbook_test.js
 
-`node tools/killbook_test.js [--deel spel|menu] [map]` (een minuut): de knoppen K, L en I met hun kaartjes, hooguit een scherm open, silhouet, kill en guide, de knikkerzak, elites
+`node tools/killbook_test.js [--deel spel|menu|tel] [map]` (een minuut): de knoppen K, L en I met hun kaartjes, hooguit een scherm open, silhouet, kill en guide, de knikkerzak, elites
 zonder tekst, elke vijand op zijn bladzijde, The Snake Pit en een straat, het hoofdmenu en de tab Guides met een nagebootst Apps Script. Hij maakt ook de schermbeelden op 1920x1080.
 Samen: `node tools/mptest.js --killbook --spelers 2`. Alles bij elkaar: `node tools/test.js killbook`.
 

@@ -39,7 +39,7 @@
 //   node tools/mptest.js --killbook --spelers 2   het Kill Book (KB): een kill staat bij wie de laatste klap gaf, het spel loopt door, K en L
 //   node tools/mptest.js --teamhud --stokken host  de portretjes van de teamgenoten linksboven: levens, dood en hun items
 //   node tools/mptest.js --reinier --spelers 2 --kaart ishmul --soorten reinier,slang   de speer in Reinier van een gast
-//   node tools/mptest.js --nando --spelers 2 --kaart ishmul --soorten nando,slang   N'ondo: beeld bij de gast, zwaard, worpen, ontwijken, kist, rol
+//   node tools/mptest.js --nando --spelers 2 --kaart ishmul --soorten nando,slang   N'dondo: beeld bij de gast, zwaard, worpen, ontwijken, kist, rol
 //   node tools/mptest.js --ontwapen --spelers 2 --stokken gast --kaart ishmul --soorten reinier,slang   ontwapenen en aggro
 //   node tools/mptest.js --baaskist --spelers 2 --stokken gast   de baaskist van Reinier (BUIT): op slot tot de vijanden dood
 //                                        zijn, de host (speer) opent, de bijl blijft liggen, dicht bij een nieuwe ronde, de winkel
@@ -997,7 +997,7 @@ async function reiProef(R){
   meld(await tot(G.page, n => losseSperen.length > n && !reiMijn.size, los0, 3000), 'zijn speer valt bij de gast op de grond');
   for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
 }
-// --nando: N'ondo in Co-op (notities/nando.md). Hij komt binnen rennend, de gast ziet hem vloeiend (ndoGastBeeld), ieder wordt door
+// --nando: N'dondo in Co-op (notities/nando.md). Hij komt binnen rennend, de gast ziet hem vloeiend (ndoGastBeeld), ieder wordt door
 // zijn eigen scherm geraakt (zwaard en worp), de worp vliegt bij allebei, hij draait om de speer van een gast en springt over zijn
 // golf, geen stilstaand beeld, en zijn kist geeft Golden Opportunity na een rol. --deel vecht, slaat, raak, ontwijk of kist. Met --stokken gast is de kist voor de host alleen.
 // node tools/mptest.js --nando --spelers 2 --kaart ishmul --soorten nando,slang [--shots map]
@@ -2921,6 +2921,10 @@ async function killbookProef(R){
   await kill(null); await wacht(600);
   meld(await boek(H) === '' && await boek(G) === '', 'een val: van niemand');
   await kill(1); meld(await tot(G.page, () => kbO().g.bandit === 1, null, 5000) && await boek(H) === '', 'de kill van de gast staat alleen bij de gast');
+  meld(await G.page.evaluate(() => kbO().t.bandit === 1) && await H.page.evaluate(() => !kbO().t.bandit), 'de killteller: een bij de gast, niets bij de host');
+  await G.page.evaluate(() => { window._d = 0; const o = tlogBron; tlogBron = function(){ o.apply(this, arguments); window._d = tlog.dader; }; godMode = false; invuln = 0; });
+  await H.page.evaluate(() => { tlogHint('kooimannen', 'cage'); mpcWissel = { p: 1 }; try { hurtPlayer(true, 0.01); } finally { mpcWissel = null; } });
+  meld(await tot(G.page, () => window._d === 'cage', null, 5000), 'een klap die de host uitrekent: de gast weet van wie'); await G.page.evaluate(() => { godMode = true; });
   await G.page.evaluate(() => { kbO().g = {}; }); await kill(0); await wacht(800);
   meld(await boek(H) === 'bandit' && await boek(G) === '', 'de kill van de host staat alleen bij de host');
   for (const r of R){
@@ -3162,7 +3166,8 @@ async function terugProef(R){
     // de eerste keer: de speer uit zijn hand ligt verderop in de grond, en een tweede ligt los nog verder
     const gStok = stokken.includes('gast');            // --stokken gast: na het terugkomen weer de stokken (de keuze van de host, niet van dit apparaat)
     const ligt = ronde.startsWith('de oude') && !gStok && !vuur.includes('gast') ? await G.page.evaluate(() => {
-      const a = Math.round(world - 260), b = Math.round(world - 520);
+      const k = world - 520 > endWall() + 220 ? -1 : 1;   // binnen de wereld: een speer voorbij de rand haalt het spel zelf terug
+      const a = Math.round(world + k * 260), b = Math.round(world + k * 520);
       spear = false; spearFound = false; spearX = a; spearH = null; speerBlauw = false;
       losseSperen.push({ x: b, h: terrainH(b), zij: 1, soort: 'eigen', blauw: false, wiebel: 0 });
       return [a, b];
@@ -3201,7 +3206,7 @@ async function terugProef(R){
     meld(g.ronde === h.ronde && g.lobby === 'coop', ronde + ': dezelfde ronde als de host (' + g.ronde + ' en ' + h.ronde + ')');
     meld(Math.abs(g.vij - h.vij) <= 1, ronde + ': dezelfde vijanden (gast ' + g.vij + ', host ' + h.vij + ')');
     for (const [w, r] of [['gast', G], ['host', H]]){ const k = await r.page.evaluate(() => ({ n: KLEURMIS.n, wat: KLEURMIS.wat, br: pvp.broek.join(), kl: outfitsNu().map(q => q.id).join() })); meld(!k.n && !!k.kl, ronde + ': bij de ' + w + ' alles op kleur na het terugkomen (' + k.kl + (k.n ? ', mis ' + k.n + ': ' + k.wat.join(', ') : '') + ')'); }
-    const neer = await G.page.evaluate(() => window.__neer); meld(!!neer && neer[1] != null && Math.abs(neer[0] - neer[1]) < 400, ronde + ': naast de host (' + neer + ')');
+    const neer = await G.page.evaluate(() => window.__neer); meld(!!neer && neer[1] != null && Math.abs(neer[0] - neer[1]) < 400, ronde + ': naast de host (' + neer + (await H.page.evaluate(() => dead) ? ', de host ligt dood' : '') + ')');
     const vroeg = await G.page.evaluate(() => { const A = pvp.anders[0], g = A.g, l = lives; A.g = null; world = -2550; pvp.herin = { st: null }; mpTerugNaLos(); A.g = g; lives = l; return [world, A.nu.x]; });
     meld(Math.abs(vroeg[0] - vroeg[1]) < 400, ronde + ': ook als er nog geen beeld van de host is (' + vroeg + ')');
     const wp = await G.page.evaluate(() => ({ w: pvp.wapen[pvp.mij], stok: STOK_AAN, hand: spear || spearFound, br: pvp.broek[pvp.mij], lijst: mpBroekLijst() === MP_VACHT }));
