@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 28-12-2026 | De amuletten stralen de kleur van hun dier uit: Stoneglow fel groen, Moonwind Viper lichtblauw, de schorpioen het diepere groen van zijn staart, de Nightfang zwart met een paarse rand. Op de grond, om Amirs hals en in de kamer van Shani wordt de kleur eerst gemengd en dan pas verlicht | Tom vond de kleuren niet passen en had moeite met de zichtbaarheid van de Nightfang; hij volgde het advies van Claude om de zwakke plekken (geel op savanne, wit op de borst) zo op te lossen | notities/amulet.md |
 | 28-12-2026 | De benen van N'ondo gaan in de ren 62% sneller (N'ondo: Test 3), en zijn voetstappen zijn harder | Tom: het ziet er suf uit, en er moeten voetstappen onder | notities/nando.md |
 | 28-12-2026 | In N'ondo: Test 3 pakt hij zijn dolk trager (0,89 s tot de worp, was 0,74) en vliegt de dolk 10% trager | Tom na het spelen: te weinig tijd om te reageren | notities/nando.md |
 | 28-12-2026 | Het zwaard van N'ondo loopt in N'ondo: Test 3 vol met goud licht, net als Golden Opportunity; is het vol, dan gooit hij een lichtversie en houdt hij zijn eigen zwaard | Tom: je moet het effect herkennen als je later zelf de speer hebt | notities/nando.md |

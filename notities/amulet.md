@@ -163,6 +163,14 @@ eroverheen trekt, opstijgende vonkjes en een wit-hete pupilspleet. De proef staa
 - **Zonder filter per beeld**: de aura is een gebakken doek per plaatje, kleur en maat (`wardAuraBak`); het licht binnen het
   silhouet komt op een eigen doekje (`wardLichtDoeken`, per plek) dat met destination-in op het plaatje wordt geknipt; de
   gloed over de rand zijn verlopen. `slow` bij filters (F9) blijft nul.
+- **De kleuren** (Tom, 28-12-2026) zijn die van het dier zelf, in `SHANI_AM.soort`: `kleur` is het licht, `diep` dezelfde kleur
+  dieper. Stoneglow het felle groen van zijn ogen, Moonwind Viper lichtblauw, de schorpioen het diepere groen van zijn staart, de
+  Nightfang zwart met een paarse rand (`donker`). Licht optellen (`lighter`) wordt op oranje savanne geel en klein wit, daarom komt
+  eerst `diep` (`wardDiep`) gewoon gemengd en dan minder licht: op de grond (`dropLicht`, `DROPLICHT.meng` en `.licht`; een tas of
+  speer op de grond heeft geen `diep` en is zoals hij was), om de hals (`amuletGloed`) en in de kamer van Shani (`shaniLichtTeken`).
+- **Zwart** kan ook niet door op te tellen: `wardDonker` geeft de kleur die er los onder komt (`wardTeken`, `wardRook` bij de grond
+  en het ritueel). De paarse rand is een scherpe die de vorm volgt (`wardAuraBak` met `rand`) en ook als licht telt, zodat hij op
+  donker opvalt. In het venster staat de Nightfang iets kleiner, anders valt zijn rand buiten het doekje.
 - **Kleine iconen**: onder 70 px hoog is de gloed bewust groter dan het plaatje zegt (`klein`), anders zie je hem niet.
 
 ## Het venster als het wakker wordt

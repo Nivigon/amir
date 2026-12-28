@@ -3401,10 +3401,10 @@
         <button data-shani="am:knock:eerst" title="het amulet, de eerste keer met de slang: wat het is, welke slang (de knop koos Moonwind), en bound to; het vliegt terug">Amulet: first (snake)</button>
         <button data-shani="am:schorpioen:eerst" title="het amulet, de eerste keer met de schorpioen: wat het is en wat het wil; het vliegt terug">Amulet: first (scorpion)</button>
         <button data-shani="am:zwart:slaapt" title="het amulet: Amir geeft haar het slangenamulet, ze praat, bestudeert hem (hmmm), zegt dat hij nog slaapt en geeft hem terug">Amulet: study</button>
-        <button data-shani="am:zwart:vol" title="het amulet vol, Nightfang: praten, bestuderen, het ritueel met de gloed (as), het amulet vliegt naar Amir">Amulet: Nightfang</button>
-        <button data-shani="am:knock:vol" title="het ritueel met de Moonwind Viper (turkoois)">Amulet: Moonwind</button>
-        <button data-shani="am:fosfor:vol" title="het ritueel met de Stoneglow (mosgroen)">Amulet: Stoneglow</button>
-        <button data-shani="am:schorpioen:vol" title="het ritueel met het schorpioenamulet (amber)">Amulet: Scorpion</button>
+        <button data-shani="am:zwart:vol" title="het amulet vol, Nightfang: praten, bestuderen, het ritueel met de gloed (zwart-paars), het amulet vliegt naar Amir">Amulet: Nightfang</button>
+        <button data-shani="am:knock:vol" title="het ritueel met de Moonwind Viper (lichtblauw)">Amulet: Moonwind</button>
+        <button data-shani="am:fosfor:vol" title="het ritueel met de Stoneglow (fel groen)">Amulet: Stoneglow</button>
+        <button data-shani="am:schorpioen:vol" title="het ritueel met het schorpioenamulet (diep groen)">Amulet: Scorpion</button>
         <button data-shani="weg">Weg</button>
       </div>
       <div class="row">
@@ -41471,7 +41471,7 @@ function amuletFrame(img, kl, am){
 }
 function amuletDoeken(wie){                              // de eigen doeken van een drager
   const D = () => document.createElement('canvas');
-  return AMU.doeken[wie] || (AMU.doeken[wie] = { cv: D(), kaal: D(), laag: D(), vast: D(), zicht: D(), straal: D(), licht: D(), stand: null, vuil: false });
+  return AMU.doeken[wie] || (AMU.doeken[wie] = { cv: D(), kaal: D(), laag: D(), vast: D(), zicht: D(), straal: D(), rand: D(), licht: D(), stand: null, vuil: false });
 }
 // hetzelfde voor een beeld van de vuurspuwer (vaDoek): het samengestelde doek zelf, in zijn outfit en met zijn fakkel
 function amuletVuurFrame(img, am){
@@ -41536,10 +41536,15 @@ function amuletZicht(A, W, H, ervoor){
   o.box = w > 0 && h > 0 ? { x, y, w, h } : null; o.vak = v;
   if (!o.box) return;
   const aura = wardAuraBak(A.hanger, [255, 255, 255], 100 / AMU.verhouding, 100), k = v.h / 100;
-  for (const c of [o.zicht, o.straal]){
+  for (const c of [o.zicht, o.straal, o.rand]){
     const q = amuletDoek(c, w, h);
     q.translate(-x, -y); q.save(); amuletZet(q, v);
     if (c === o.zicht) q.drawImage(A.hanger, -v.w / 2, -v.h / 2, v.w, v.h);
+    else if (c === o.rand){                              // een dun donker randje om de hanger (amuletGloed): zo blijft de kleur klein te lezen
+      for (let i = 0; i < 8; i++) q.drawImage(A.hanger, -v.w / 2 + Math.cos(i * Math.PI / 4) * v.u, -v.h / 2 + Math.sin(i * Math.PI / 4) * v.u, v.w, v.h);
+      q.globalCompositeOperation = 'source-in'; q.fillStyle = 'rgb(14,9,14)'; q.fillRect(-w - v.w, -h - v.h, 3 * (w + v.w), 3 * (h + v.h));
+      q.globalCompositeOperation = 'destination-out'; q.drawImage(A.hanger, -v.w / 2, -v.h / 2, v.w, v.h);
+    }
     else q.drawImage(aura.c, -v.w / 2 - aura.m * k, -v.h / 2 - aura.m * k, aura.c.width * k, aura.c.height * k);
     q.restore(); q.globalCompositeOperation = 'destination-out';
     if (A.masker) q.drawImage(A.masker, 0, 0, W, H);
@@ -41585,7 +41590,7 @@ function amuletBeeld(A, basis, img, kl, speer){
 // de gloed volgt de stand zoals in wardTeken, maar klein: ongebonden niets; gebonden brandt het oog of de staart mee met de
 // teller; vol een pulsje; wakker een rustige gloed in de kleur van de soort. Geen vonkjes
 function amuletGloed(g, A, t){
-  const o = A.o, b = o.box, v = o.vak, u = v.u, st = A.st, V = WARD_VORM[st.s], kl = wardKleur(st), vol = wardVol(st) && !st.w;
+  const o = A.o, b = o.box, v = o.vak, u = v.u, st = A.st, V = WARD_VORM[st.s], kl = wardKleur(st), diep = wardDiep(st), vol = wardVol(st) && !st.w;
   const p = st.w ? 1 : Math.min(1, st.n / wardDoel(st));
   const I = st.w ? 0.92 + 0.08 * Math.sin(t * 1.6) : vol ? 0.8 + 0.2 * (0.5 + 0.5 * Math.sin(t * 5))
     : (0.2 + 0.6 * Math.pow(p, 0.85)) * (1 + 0.10 * Math.sin(t * 2.3 + 1));
@@ -41596,30 +41601,33 @@ function amuletGloed(g, A, t){
   l.translate(-b.x, -b.y); amuletZet(l, v);
   const vlek = (x, y, r, a, wit) => {
     const gr = l.createRadialGradient(x, y, 0, x, y, r);
-    gr.addColorStop(0, wardRgba(wardWit(kl, wit), a)); gr.addColorStop(0.45, wardRgba(kl, a * 0.75)); gr.addColorStop(1, wardRgba(kl, 0));
+    gr.addColorStop(0, wardRgba(wardWit(kl, wit), a)); gr.addColorStop(0.28, wardRgba(kl, a * 0.8)); gr.addColorStop(0.6, wardRgba(diep, a * 0.7)); gr.addColorStop(1, wardRgba(diep, 0));   // een klein wit hart, daarbuiten de diepe kleur
     l.fillStyle = gr; l.beginPath(); l.arc(x, y, r, 0, 7); l.fill();
   };
-  if (st.w || vol){ l.fillStyle = wardRgba(kl, st.w ? 0.1 + 0.03 * Math.sin(t * 1.6) : 0.06 * I); l.fillRect(-v.w, -v.h, 2 * v.w, 2 * v.h); }
+  if (st.w || vol){ l.fillStyle = wardRgba(diep, st.w ? 0.46 + 0.06 * Math.sin(t * 1.6) : 0.28 * I); l.fillRect(-v.w, -v.h, 2 * v.w, 2 * v.h); }
   if (V.staart){
     const P = wardPad(V.staart, p).map(q => pt(q[0], q[1]));
     if (P.length > 1){
       l.lineCap = 'round'; l.lineJoin = 'round';
       wardLijn(l, P, 0, 0, 1); l.strokeStyle = wardRgba(kl, 0.5 * I); l.lineWidth = 3.4 * u; l.stroke();
-      wardLijn(l, P, 0, 0, 1); l.strokeStyle = wardRgba(wardWit(kl, 0.55), 0.8 * I); l.lineWidth = 1.2 * u; l.stroke();
+      wardLijn(l, P, 0, 0, 1); l.strokeStyle = wardRgba(wardWit(kl, 0.3), 0.8 * I); l.lineWidth = 1.2 * u; l.stroke();
     }
     const [x, y] = P[P.length - 1];                      // waar het gif nu is: de wortel, en vol de angel
-    vlek(x, y, (p >= 1 ? 4.2 : 2.6) * u, I, 0.7);
+    vlek(x, y, (p >= 1 ? 4.2 : 2.6) * u, I, 0.45);
   }
-  if (!V.staart || st.w || vol) for (const [ex, ey] of V.ogen){ const [x, y] = pt(ex, ey); vlek(x, y, (V.staart ? 1.6 : st.w ? 3.4 : 2.4 + 2.2 * p) * u, I, 0.3 + 0.5 * I); }
+  if (!V.staart || st.w || vol) for (const [ex, ey] of V.ogen){ const [x, y] = pt(ex, ey); vlek(x, y, (V.staart ? 1.6 : st.w ? 3.4 : 2.4 + 2.2 * p) * u, I, 0.2 + 0.3 * I); }
   l.setTransform(1, 0, 0, 1, 0, 0); l.globalCompositeOperation = 'destination-in'; l.drawImage(o.zicht, 0, 0);
   g.save(); g.globalCompositeOperation = 'lighter';
   g.drawImage(o.licht, b.x, b.y);
-  const uitstraal = st.w ? 0.24 + 0.08 * Math.sin(t * 1.6) : vol ? 0.16 + 0.12 * Math.sin(t * 5) : 0;
-  if (uitstraal > 0){                                    // de zachte rand eromheen, in de kleur van de soort
+  g.globalCompositeOperation = 'source-over';
+  const uitstraal = st.w ? 0.62 + 0.14 * Math.sin(t * 1.6) : vol ? 0.4 + 0.22 * Math.sin(t * 5) : 0;
+  if (uitstraal > 0){                                    // de zachte rand eromheen: de diepe kleur gewoon gemengd, dus nooit wit
     const q = amuletDoek(o.licht, b.w, b.h);
-    q.drawImage(o.straal, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = wardRgba(kl, 1); q.fillRect(0, 0, b.w, b.h);
+    q.drawImage(o.straal, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = wardRgba(diep, 1); q.fillRect(0, 0, b.w, b.h);
+    q.globalCompositeOperation = 'destination-out'; q.drawImage(o.zicht, 0, 0);
     g.globalAlpha = uitstraal; g.drawImage(o.licht, b.x, b.y);
   }
+  g.globalAlpha = 0.75 * I; g.drawImage(o.rand, b.x, b.y);
   g.restore();
 }
 // Amir versteend door de fosforslang, zoals hij er op dat moment uitziet: met een amulet om, of als Mkuki, kleurt het hele
@@ -57098,9 +57106,12 @@ const SHANI_AM = {
     slang:      { img: 'items/shani/amulet_slang.png', kern: 0.95, my: 0.70, naam: 'Serpent Ward' },
     schorpioen: { img: 'items/shani/amulet_schorpioen.png', kern: 0.95, my: 0.70, naam: 'Scorpion Ward' }
   },
-  // per soort welk item en de kleur van de gloed (lichter dan de gifkleur van het tegengif, anders zie je hem niet)
-  soort: { zwart: { item: 'slang', kleur: [215, 200, 185] }, knock: { item: 'slang', kleur: [120, 235, 215] },
-           fosfor: { item: 'slang', kleur: [175, 240, 70] }, schorpioen: { item: 'schorpioen', kleur: [240, 175, 80] } },
+  // per soort welk item en de kleur van de gloed, die van het dier zelf (Tom, 28-12-2026): het lichtblauw van de Moonwind Viper,
+  // het felle groen van de ogen van de Stoneglow (fosforOgen) en het diepere groen van de staart van de schorpioen.
+  // diep: dezelfde kleur dieper, om gewoon te mengen (wardDiep): alleen licht optellen wordt op oranje savanne geel en klein op zijn borst wit.
+  // donker: de Nightfang is zwart met een paarse rand; de gloed wordt opgeteld en kan zelf geen zwart geven, dus dat komt er los onder (wardDonker)
+  soort: { zwart: { item: 'slang', kleur: [176, 92, 255], diep: [132, 48, 226], donker: [17, 6, 27] }, knock: { item: 'slang', kleur: [105, 205, 250], diep: [28, 128, 245] },
+           fosfor: { item: 'slang', kleur: [158, 250, 32], diep: [74, 200, 18] }, schorpioen: { item: 'schorpioen', kleur: [40, 225, 45], diep: [8, 158, 62] } },
   maat: 1.5,          // de hanger zo breed als het groen keer dit (dekt de rand van het groen)
   skipNa: 0.5, vastMax: 60,   // Enter slaat over na zoveel s; na zoveel s laat het stilstaan los (shaniAmVast)
   xf: 0.35,           // de crossfade tussen haar rusthouding en de houding amulet (er is nog geen clip voor)
@@ -57219,12 +57230,12 @@ function shaniAmVlieg(naarShani){
 // ---- het licht in de kamer bij het ritueel ----
 // Haar kamer dimt terwijl het amulet gloeit, alleen rond het amulet blijft het licht; landt het wakker bij Amir, dan licht de
 // kamer op in zijn kleur. Een eigen stand (niet in shani.am), zodat het ook na het overslaan zacht weggaat
-const shaniLicht = { d: 0, f: 0, g: 0, X: 0, h: 0, kl: [255, 255, 255], vang: null };
+const shaniLicht = { d: 0, f: 0, g: 0, X: 0, h: 0, kl: [255, 255, 255], diep: [255, 255, 255], vang: null };
 function shaniLichtStap(dt){
   const S = shaniLicht, L = SHANI_AM.licht, M = shani.plek ? shani.am : null, kamer = M && M.rit ? binnenBij(shani.x) : null;
   let doel = 0;
   if (kamer && kamer === binnenBij(world)){
-    S.kl = SHANI_AM.soort[M.soort].kleur;
+    S.kl = SHANI_AM.soort[M.soort].kleur; S.diep = SHANI_AM.soort[M.soort].diep;
     const bezig = M.stap === 'ritueel' && shani.anim === 'amRitueel' && !M.los, P = bezig ? shaniAmPlek() : null;
     if (bezig || M.V && !M.V.naarShani) doel = 1;
     if (P){ const [a, b] = SHANI_AM.gloed; S.X = P.X; S.h = P.h; S.g = Math.max(0, Math.min(1, (shaniFrameNr() - a) / (b - a))); }
@@ -57236,19 +57247,22 @@ function shaniLichtStap(dt){
 }
 function shaniLichtTeken(groundY, scale, cx){
   const S = shaniLicht, L = SHANI_AM.licht; if (S.d <= 0 && S.f <= 0) return;
-  const A = CHAR_H * scale, x = cx + (S.X - world), y = groundY - S.h * scale, e = S.d * S.d * (3 - 2 * S.d), [r, g, b] = S.kl;
+  const A = CHAR_H * scale, x = cx + (S.X - world), y = groundY - S.h * scale, e = S.d * S.d * (3 - 2 * S.d), [r, g, b] = S.kl, diep = a => wardRgba(S.diep, a);
+  // eerst de diepe kleur gewoon gemengd en dan het licht: op de bruine muur werd groen licht alleen geel
   const vul = f => { ctx.fillStyle = f; ctx.fillRect(-2 * W, -2 * H, 5 * W, 5 * H); };
   ctx.save();
   if (e > 0){
     const G = ctx.createRadialGradient(x, y, 0, x, y, A * (1.3 + 0.7 * S.g));   // het gat in het donker groeit met de gloed
     G.addColorStop(0, 'rgba(12,7,10,' + 0.1 * e + ')'); G.addColorStop(0.35, 'rgba(12,7,10,' + 0.35 * L.dim * e + ')'); G.addColorStop(1, 'rgba(12,7,10,' + L.dim * e + ')');
     vul(G);
+    const M = ctx.createRadialGradient(x, y, 0, x, y, A * 2.2); M.addColorStop(0, diep(0.26 * S.g * e)); M.addColorStop(1, diep(0)); vul(M);
     const K = ctx.createRadialGradient(x, y, 0, x, y, A * 2.2);
-    K.addColorStop(0, `rgba(${r},${g},${b},${0.18 * S.g * e})`); K.addColorStop(1, `rgba(${r},${g},${b},0)`);
+    K.addColorStop(0, `rgba(${r},${g},${b},${0.1 * S.g * e})`); K.addColorStop(1, `rgba(${r},${g},${b},0)`);
     ctx.globalCompositeOperation = 'lighter'; vul(K);
   }
   if (S.f > 0){
-    const f = S.f * S.f * L.op, K = ctx.createRadialGradient(x, y, 0, x, y, A * (4 + 3 * (1 - S.f)));
+    const f = S.f * S.f * L.op * 0.65, R = A * (4 + 3 * (1 - S.f)), M = ctx.createRadialGradient(x, y, 0, x, y, R), K = ctx.createRadialGradient(x, y, 0, x, y, R);
+    M.addColorStop(0, diep(1.1 * f)); M.addColorStop(1, diep(0.7 * f)); ctx.globalCompositeOperation = 'source-over'; vul(M);
     K.addColorStop(0, `rgba(${r},${g},${b},${f})`); K.addColorStop(1, `rgba(${r},${g},${b},${0.45 * f})`);
     ctx.globalCompositeOperation = 'lighter'; vul(K);
   }
@@ -57322,6 +57336,13 @@ function shaniAmStap(dt){
   shani.na = 'idle';
   if (!M.V && !M.vang.length && shani.anim === 'idle'){ if (M.brom) M.brom.stop(); shani.am = null; shani.staanT = Math.max(shani.staanT, 1.5); }
 }
+// het zwart onder een gloed van de Nightfang (donker in SHANI_AM.soort): een zachte donkere vlek, voor de paarse gloed eroverheen gaat
+function wardRook(x, y, r, dk, a){
+  if (!dk || a <= 0) return;
+  const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, wardRgba(dk, 0.8 * a)); g.addColorStop(0.5, wardRgba(dk, 0.5 * a)); g.addColorStop(1, wardRgba(dk, 0));
+  ctx.fillStyle = g; ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
+}
 // tekenen (na haar figuur): het item in haar handen, de gloed van het ritueel, de vlucht en de vang-flits
 function shaniAmTeken(nx, voet, k, A, alfa){
   const M = shani.am; if (!M || M.stap === 'laad') return;
@@ -57338,7 +57359,7 @@ function shaniAmTeken(nx, voet, k, A, alfa){
     if (a <= 0.01) return;
     const [x, y] = scherm(X, h), g = ctx.createRadialGradient(x, y, 0, x, y, r);
     g.addColorStop(0, rgba(0.8 * a)); g.addColorStop(0.45, rgba(0.35 * a)); g.addColorStop(1, rgba(0));
-    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.fillRect(x - r, y - r, 2 * r, 2 * r); ctx.restore();
+    ctx.save(); wardRook(x, y, r, SHANI_AM.soort[M.soort].donker, a); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.fillRect(x - r, y - r, 2 * r, 2 * r); ctx.restore();
   };
   // in haar handen
   const P = M.inHand && !M.los ? shaniAmPlek() : null;
@@ -61696,37 +61717,48 @@ function losTasGeef(id, p){
 }
 // van ver te zien (Tom, 21-12-2026): het ding zweeft en deint, met een gloed, een lichtstraal omhoog en opstijgende vonkjes
 // in zijn kleur. Alles verlopen en een gebakken straal (geen filters). Maten in Amir; het wolkje deint niet mee
-const DROPLICHT = { zweef: 0.13, dein: 0.035, tempo: 2.1, gloed: 0.42, sterk: 0.75, straal: { h: 1.7, w: 0.4, sterk: 0.62 }, vonk: 7 };
+const DROPLICHT = { zweef: 0.13, dein: 0.035, tempo: 2.1, gloed: 0.42, sterk: 0.75, straal: { h: 1.7, w: 0.4, sterk: 0.62 }, vonk: 7, meng: 0.8, licht: 0.3 };   // meng, licht: bij een amulet (diep)
 const dropStralen = {};                               // per kleur een keer gebakken
-function dropStraalBak(kl){
-  const k = kl.join(); if (dropStralen[k]) return dropStralen[k];
+function dropStraalBak(kl, hart = 0.45){             // hart: zo wit is het midden
+  const k = kl.join() + '|' + hart; if (dropStralen[k]) return dropStralen[k];
   const c = document.createElement('canvas'); c.width = 64; c.height = 256;
   const g = c.getContext('2d'), d = g.createImageData(64, 256);
   for (let y = 0; y < 256; y++){
     const f = 1 - y / 255, br = 0.55 + 0.45 * f;       // f: 0 onder, 1 boven; naar boven iets breder
     const v = Math.pow(1 - f, 1.4) * Math.min(1, f / 0.06);
     for (let x = 0; x < 64; x++){
-      const u = Math.abs(x - 31.5) / 32 / br, r = u < 1 ? Math.pow(1 - u * u, 2) : 0, wit = 0.45 * Math.pow(r, 4), i = (y * 64 + x) * 4;
+      const u = Math.abs(x - 31.5) / 32 / br, r = u < 1 ? Math.pow(1 - u * u, 2) : 0, wit = hart * Math.pow(r, 4), i = (y * 64 + x) * 4;
       for (let n = 0; n < 3; n++) d.data[i + n] = kl[n] + (255 - kl[n]) * wit;
       d.data[i + 3] = 255 * r * v;
     }
   }
   g.putImageData(d, 0, 0); return dropStralen[k] = c;
 }
-function dropLicht(x, voet, midden, A, kl, t){
+// diep en dk: alleen bij een gebonden amulet. diep (wardDiep): eerst een laag van die kleur gewoon gemengd en dan minder licht, zodat
+// groen op oranje savanne groen blijft; dk (wardDonker): het zwart onder de gloed van de Nightfang
+function dropLicht(x, voet, midden, A, kl, t, diep, dk){
   const D = DROPLICHT, puls = 0.88 + 0.12 * Math.sin(t * 2.4), kleur = 'rgba(' + kl.join(',') + ',';
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   const sw = D.straal.w * A, sh = D.straal.h * A;
-  ctx.globalAlpha = D.straal.sterk * puls; ctx.drawImage(dropStraalBak(kl), x - sw / 2, voet - sh, sw, sh);
-  ctx.globalAlpha = D.sterk * puls;
-  const R = D.gloed * A, g = ctx.createRadialGradient(x, midden, 0, x, midden, R);
+  const R = D.gloed * A, licht = diep ? D.licht : 1;
+  if (diep){
+    const m = 'rgba(' + diep.join(',') + ',', vlek = y => { const g = ctx.createRadialGradient(x, y, 0, x, y, R); g.addColorStop(0, m + '0.9)'); g.addColorStop(0.5, m + '0.45)'); g.addColorStop(1, m + '0)'); ctx.fillStyle = g; ctx.fillRect(x - R, y - R, R * 2, R * 2); };
+    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = D.meng * puls;
+    ctx.drawImage(dropStraalBak(diep, 0), x - sw / 2, voet - sh, sw, sh); vlek(midden);
+    ctx.save(); ctx.translate(0, voet); ctx.scale(1, 0.22); vlek(0); ctx.restore();
+    ctx.globalCompositeOperation = 'lighter';
+  }
+  ctx.globalAlpha = D.straal.sterk * puls * licht; ctx.drawImage(dropStraalBak(kl, diep ? 0.15 : 0.45), x - sw / 2, voet - sh, sw, sh);
+  ctx.globalAlpha = D.sterk * puls * licht;
+  const g = ctx.createRadialGradient(x, midden, 0, x, midden, R);
+  if (dk){ ctx.globalCompositeOperation = 'source-over'; wardRook(x, midden, R * 0.9, dk, 1); ctx.globalCompositeOperation = 'lighter'; }
   g.addColorStop(0, kleur + '0.85)'); g.addColorStop(0.45, kleur + '0.3)'); g.addColorStop(1, kleur + '0)');
   ctx.fillStyle = g; ctx.fillRect(x - R, midden - R, R * 2, R * 2);
   ctx.translate(x, voet); ctx.scale(1, 0.22);          // een lichtplas op de grond
   const p = ctx.createRadialGradient(0, 0, 0, 0, 0, R);
   p.addColorStop(0, kleur + '0.6)'); p.addColorStop(1, kleur + '0)');
   ctx.fillStyle = p; ctx.fillRect(-R, -R, R * 2, R * 2);
-  ctx.restore(); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = kleur + '1)';
+  ctx.restore(); ctx.save(); if (!diep) ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = kleur + '1)';
   for (let i = 0; i < D.vonk; i++){                    // vonkjes die in de straal opstijgen
     const f = (t * 0.2 + i / D.vonk) % 1;
     ctx.globalAlpha = 0.9 * Math.sin(f * Math.PI);
@@ -61754,7 +61786,7 @@ function drawLosTassen(groundY, scale, cx){
     ctx.globalAlpha = 0.26 - 0.05 * dein; ctx.fillStyle = '#1d140f';   // de schaduw blijft op de grond
     ctx.beginPath(); ctx.ellipse(bx, voet, w * (0.4 - 0.04 * dein), h * 0.06, 0, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
-    dropLicht(bx, voet, onder - h * 0.5, A, kl, nu + t.id % 7);
+    dropLicht(bx, voet, onder - h * 0.5, A, kl, nu + t.id % 7, st && wardDiep(st), st && wardDonker(st));
     if (st) wardTeken(ctx, im, bx, onder, h, st, nu, t);   // een amulet met de gloed van zijn stand (WARD_VORM)
     else ctx.drawImage(im, bx - w / 2, onder - h, w, h);
     if (t === bij){ if (t.eT0 == null) t.eT0 = nu; praatEWolk(bx, voet - h - A * (DROPLICHT.zweef + DROPLICHT.dein) - 6, nu - t.eT0, 'Pick up'); }   // de E-knop (PRAAT, zoals "[E] Trade")
@@ -61955,6 +61987,8 @@ function wardWeg(st){ wardAlleZet(wardAlle().filter(o => o !== st)); wardHud(); 
 function wardNieuw(s){ return { s, b: null, n: 0, w: false, aan: false }; }
 function wardNaam(st){ return (st.w ? '' : 'Dormant ') + WARD.item[st.s]; }
 function wardImg(st){ return SHANI_AM.item[st.s].img; }
+function wardDonker(st){ return st.b ? SHANI_AM.soort[st.b].donker : null; }   // het zwart onder de gloed (de Nightfang), anders undefined
+function wardDiep(st){ return st.b ? SHANI_AM.soort[st.b].diep : null; }       // de diepere kleur om te mengen, voor er licht op komt
 function wardKleur(st){ return st.b ? SHANI_AM.soort[st.b].kleur : WARD.slaap; }
 function wardDoel(st){ return WARD.doel[st.s]; }
 function wardVol(st){ return !!st.b && st.n >= wardDoel(st); }
@@ -62069,17 +62103,23 @@ function wardPad(P, f){
 function wardLijn(g, P, ox, oy, k){ g.beginPath(); P.forEach(([x, y], i) => i ? g.lineTo(ox + x * k, oy + y * k) : g.moveTo(ox + x * k, oy + y * k)); }
 // de aura: het silhouet in de kleur, twee keer vervaagd, een keer gebakken per soort, kleur en maat (in stappen van 4 px)
 const wardAuraBakken = new Map();
-function wardAuraBak(im, kl, w, h){
-  const sl = im.src + '|' + kl.join(',') + '|' + Math.round(h / 4);
+// rand (deel van de hoogte): het silhouet zoveel dikker en scherp in plaats van zacht, een rand die de vorm volgt (de Nightfang)
+function wardAuraBak(im, kl, w, h, rand = 0){
+  const sl = im.src + '|' + kl.join(',') + '|' + Math.round(h / 4) + '|' + rand;
   let c = wardAuraBakken.get(sl);
   if (c) return c;
   if (wardAuraBakken.size > 24) wardAuraBakken.clear();
   const m = Math.ceil(h * 0.2) + 4, a = document.createElement('canvas'), b = document.createElement('canvas');
   a.width = b.width = Math.ceil(w) + 2 * m; a.height = b.height = Math.ceil(h) + 2 * m;
-  const ga = a.getContext('2d'); ga.drawImage(im, m, m, w, h); ga.globalCompositeOperation = 'source-in'; ga.fillStyle = wardRgba(wardWit(kl, 0.2), 1); ga.fillRect(0, 0, a.width, a.height);
+  const ga = a.getContext('2d'); ga.drawImage(im, m, m, w, h);
+  for (let i = 0; rand && i < 16; i++) ga.drawImage(im, m + Math.cos(i * Math.PI / 8) * rand * h, m + Math.sin(i * Math.PI / 8) * rand * h, w, h);
+  ga.globalCompositeOperation = 'source-in'; ga.fillStyle = wardRgba(rand ? kl : wardWit(kl, 0.2), 1); ga.fillRect(0, 0, a.width, a.height);
   const gb = b.getContext('2d');
+  if (rand){ gb.filter = 'blur(' + Math.max(1, h * 0.016).toFixed(1) + 'px)'; gb.drawImage(a, 0, 0); }
+  else {
   gb.filter = 'blur(' + Math.max(2, h * 0.035).toFixed(1) + 'px)'; gb.drawImage(a, 0, 0);
   gb.filter = 'blur(' + Math.max(4, h * 0.09).toFixed(1) + 'px)'; gb.globalAlpha = 0.7; gb.drawImage(a, 0, 0);
+  }
   c = { c: b, m }; wardAuraBakken.set(sl, c);
   return c;
 }
@@ -62097,9 +62137,18 @@ function wardTeken(g, im, cx, cy, h, st, t, plek){
   // 1. de aura achter het plaatje (wakker; vol zwak)
   const aura = st.w ? 0.55 + 0.25 * Math.sin(t * 1.6) : vol ? 0.18 + 0.12 * Math.sin(t * 5) : 0;
   if (aura > 0){
-    const A = wardAuraBak(im, kl, w, h);
-    g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = aura;
-    g.drawImage(A.c, ox - A.m - w * 0.02, oy - A.m - h * 0.02, A.c.width * 1.04, A.c.height * 1.04);
+    const A = wardAuraBak(im, kl, w, h), dk = wardDonker(st);
+    const leg = (B, z) => g.drawImage(B.c, ox + w / 2 - B.c.width * z / 2, oy + h / 2 - B.c.height * z / 2, B.c.width * z, B.c.height * z);
+    g.save();
+    if (dk){                                       // de Nightfang: een paarse rand met zwarte rook ervoor, ook te zien op licht zand
+      // (zacht paars, dan een scherpe rand die ook als licht telt zodat hij op donker helder is, dan het zwart ertussen)
+      const P = wardAuraBak(im, wardWit(kl, 0.25), w, h, 0.056);
+      g.globalAlpha = Math.min(1, aura * 1.2); leg(A, 1.12); g.globalAlpha = Math.min(1, aura * 1.35); leg(P, 1);
+      g.globalCompositeOperation = 'lighter'; g.globalAlpha = aura * 0.35; leg(P, 1); g.globalCompositeOperation = 'source-over';
+      g.globalAlpha = Math.min(1, aura * 1.7); leg(wardAuraBak(im, dk, w, h, 0.034), 1);
+    } else {                                       // eerst de kleur zelf, dan het licht: alleen optellen wordt op licht zand wit
+      g.globalAlpha = Math.min(1, aura * 0.8); leg(A, 1.06); g.globalCompositeOperation = 'lighter'; g.globalAlpha = aura * 0.45; leg(A, 1.04);
+    }
     g.restore();
   }
   // 2. het plaatje
@@ -62170,7 +62219,12 @@ function wardTeken(g, im, cx, cy, h, st, t, plek){
     for (let i = 0; i < 12; i++){
       const f = (t * 0.22 + i / 12) % 1, a = Math.sin(f * Math.PI);
       const x = cx + Math.sin(i * 12.9898) * w * 0.42 + Math.sin(t * 1.3 + i) * w * 0.04, y = cy - h * 0.1 - f * h * 1.05;
-      g.fillStyle = wardRgba(wardWit(kl, 0.5), 0.8 * a); g.beginPath(); g.arc(x, y, Math.max(1, h * 0.012) * (1 + (i % 3) * 0.4), 0, 7); g.fill();
+      const r = Math.max(1, h * 0.012) * (1 + (i % 3) * 0.4), dk = wardDonker(st);
+      if (dk && i % 2 && h > 60){                            // de Nightfang: om en om een zwart pluimpje met een paarse rand
+        g.globalCompositeOperation = 'source-over'; g.fillStyle = wardRgba(kl, 0.7 * a); g.beginPath(); g.arc(x, y, r * 1.7, 0, 7); g.fill();
+        g.fillStyle = wardRgba(dk, a); g.beginPath(); g.arc(x, y, r * 1.15, 0, 7); g.fill(); g.globalCompositeOperation = 'lighter'; continue;
+      }
+      g.fillStyle = wardRgba(wardWit(kl, 0.5), 0.8 * a); g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
     }
   }
   g.restore();
@@ -62212,7 +62266,7 @@ function wardOntwaaktOpen(){
   }
   const kl = wardKleur(st), dier = st.b === 'schorpioen' ? 'scorpions' : 'the ' + WARD.naam[st.b];
   d.style.setProperty('--k', 'rgb(' + kl.join(',') + ')'); d.style.setProperty('--kz', wardRgba(kl, 0.3));
-  const c = d.querySelector('canvas'); c.wardSt = st; c.dataset.h = Math.round(Math.min(300, innerHeight * 0.4) * 0.86);   // het doekje is min(330px, 40vh) hoog
+  const c = d.querySelector('canvas'); c.wardSt = st; c.dataset.h = Math.round(Math.min(300, innerHeight * 0.4) * (wardDonker(st) ? 0.76 : 0.86));   // het doekje is min(330px, 40vh) hoog
   document.getElementById('wardunaam').textContent = WARD.item[st.s];
   document.getElementById('wardusfeer').textContent = '\u201C' + wardSfeer(st) + '\u201D';
   document.getElementById('wardubron').textContent = 'Woken by Bibi Shani, bound to the ' + (st.b === 'schorpioen' ? 'scorpion' : WARD.naam[st.b]);
