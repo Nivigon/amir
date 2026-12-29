@@ -69293,14 +69293,17 @@ function hvValTeken(m, t, aan){
   const kx = k => S.x + ((k + 0.5) / S.n - 0.5) * S.b;
   if (aan) hvVal.kol.forEach((c, k) => { if (c.y <= S.y0) { vol = S.y0; return; } B.push([kx(k), S.y0, c.y, false, c.bak < 0 && c.y < W]); if (c.bak >= 0) rand = Math.max(rand ?? -9, c.y); vol = Math.min(vol, c.bak < 0 && c.y < W ? c.y - L : c.y); y1 = Math.max(y1, c.y); }); else vol = S.y0;
   for (const q of hvVal.los){ B.push([kx(q.k), q.a, q.b, true, q.b < W]); y1 = Math.max(y1, q.b); }
-  if (!B.length) return; ctx.save();
-  const plak = (ya, yb, x, b) => { for (let y = ya; y < yb - 0.0005;){ const u = ((y - S.y0) / hoog % 1 + 1) % 1, h = Math.min(yb - y, (1 - u) * hoog + 0.0001), p0 = Math.round(m.y(y)), p1 = Math.round(m.y(y + h)); if (p1 > p0) ctx.drawImage(im, f % 4 * cb + 0.5, (f >> 2) * ch + 1 + u * (ch - 2.5), cb - 1, Math.max(0.5, h / hoog * (ch - 2.5)), m.x(x) - b * m.A / 2, p0, b * m.A, p1 - p0 + 0.5); y += h; } };
+  if (!B.length) return;
+  // eerst op een eigen doek van hele beeldpunten: zo zie je geen naden of ribbels tussen de plakjes
+  const q = ctx.getTransform().a || 1, sc = m.A * q, x0 = S.x - 0.34, c = hvBak.val || (hvBak.val = document.createElement('canvas')), bw = Math.ceil(0.68 * sc), bh = Math.ceil((y1 - S.y0) * sc) + 1, g = c.getContext('2d');
+  if (c.width < bw || c.height < bh){ c.width = Math.max(c.width, bw); c.height = Math.max(c.height, bh, Math.ceil((W - S.y0) * sc) + 1); } g.clearRect(0, 0, c.width, c.height);
+  const plak = (ya, yb, x, b) => { for (let y = ya; y < yb - 0.0005;){ const u = ((y - S.y0) / hoog % 1 + 1) % 1, h = Math.min(yb - y, (1 - u) * hoog + 0.0001), p0 = Math.round((y - S.y0) * sc), p1 = Math.round((y + h - S.y0) * sc); if (p1 > p0) g.drawImage(im, f % 4 * cb + 0.5, (f >> 2) * ch + 1 + u * (ch - 2.5), cb - 1, Math.max(0.5, h / hoog * (ch - 2.5)), (x - x0 - b / 2) * sc, p0, b * sc, p1 - p0); y += h; } };
   if (vol > S.y0) plak(S.y0, vol, S.x, S.b);                                         // waar alle stroken vallen: de hele straal in een keer
-  const st = 2 / m.A; for (let y = Math.max(S.y0, vol); y < y1; y += st){
+  const st = 1 / sc; for (let y = S.y0 + Math.round((Math.max(S.y0, vol) - S.y0) * sc) / sc; y < y1; y += st){
     let n = 0, sx = 0; for (const [x, a, b, los, vrij] of B){ if (y < a || y > b) continue; const w = Math.min(1, los ? (y - a) / L : 1, vrij ? (b - y) / L : 1); n += w; sx += w * x; }
-    if (n < 0.15) continue; const d = n / S.n, samen = rand === null ? 1 : Math.max(0, Math.min(1, (y - rand - 0.32) / 0.55)), k = samen * samen * (3 - 2 * samen), mid = S.x + (sx / n - S.x) * 0.86;   // de plaat van de straal heeft een lege rand
+    if (n < 0.15) continue; const d = n / S.n, samen = rand === null ? 1 : Math.max(0, Math.min(1, (y - rand - 0.32) / 0.55)), k = samen * samen * (3 - 2 * samen), mid = S.x + (sx / n - S.x) * 0.82;   // de plaat van de straal heeft een lege rand
     plak(y, Math.min(y1, y + st), mid + (S.x - mid) * k + 0.016 * k * (1 - d) * Math.sin(y * 7 - t * 9), S.b * Math.min(1, d + (Math.pow(d, 0.62) - d) * k)); }
-  ctx.restore();
+  ctx.drawImage(c, 0, 0, bw, bh, m.x(x0), m.y(S.y0), bw / q, bh / q);
 }
 // een lint van water langs een pad P van [x, y, breedte] (Amir): zo loopt het om de rand van een bak heen en in een boog omlaag. Het is het
 // geschilderde water van de straal zelf, in dunne plakjes die met de boog meedraaien, met een kern eronder zodat de naden niet te zien zijn
