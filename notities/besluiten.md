@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 29-12-2026 | De les, de tip en een melding (`stofRugN`, hooguit drie keer) zeggen dat zand alleen werkt op wie naar je kijkt; het stond alleen in How to fight | Tom, bij het testen: moet er niet ergens staan dat blinden alleen werkt als ze naar je kijken? | notities/combo.md |
 | 29-12-2026 | Ilúvatar krijgt een witte steel met een zwarte klauw en een zwarte kool. Vervangt de helemaal witte fakkel met de kool van parelmoer | Tom wilde een duidelijker kleurverschil en koos deze uit twee proeven | notities/vuurspuwer-kit.md, `VA.wit` |
 | 29-12-2026 | De gids krijgt een groter hoofd (13%) en zacht licht en schaduw in al zijn animaties. De sterke versie is het niet geworden | Tom: licht, misschien zelfs een tikkeltje minder; het hoofd was te klein naast Amir | notities/tutorial.md |
 | 29-12-2026 | Jasusi wankelt achterover als zijn steek op het blok van de stokken komt (`jasWankel`), alleen in Test 117. De burger hoeft niet te reageren op de onthulling, en de doek houdt voorlopig de bestaande zwiep (eigen geluid staat op de ideeënlijst) | Tom: "wankelen mag erin" | notities/spion.md |
