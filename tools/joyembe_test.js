@@ -16,7 +16,8 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
   fs.readFile(f, (e, d) => { if (e){ r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': TYPE[path.extname(f)] || 'application/octet-stream' }); r.end(d); }); })
 .listen(0, async () => {
   const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), p = await b.newPage({ serviceWorkers: klein ? 'block' : 'allow', viewport: klein ? { width: 960, height: 540 } : { width: 1920, height: 1080 } });
-  const fouten = []; p.on('pageerror', e => fouten.push(e.message)); p.on('response', r => { if (r.status() === 404) fouten.push('404 ' + r.url()); });
+  const fouten = []; p.on('pageerror', e => fouten.push(e.message)); p.on('console', m => { if (m.type() === 'error' && /Error/.test(m.text())) fouten.push(m.text().slice(0, 200)); });   // de spellus vangt zijn eigen fouten
+  p.on('response', r => { if (r.status() === 404) fouten.push('404 ' + r.url()); });
   let goed = true; const kijk = (ok, w, x) => { if (!ok) goed = false; console.log((ok ? 'OK   ' : 'FOUT ') + w + (x !== undefined ? ' ' + JSON.stringify(x) : '')); };
   const schiet = async n => { if (shots){ fs.mkdirSync(shots, { recursive: true }); await p.screenshot({ path: path.join(shots, 'joy_' + n + '.png') }); } };
   const ev = f => p.evaluate(f), wacht = ms => p.waitForTimeout(ms), tot = (f, ms = 30000) => p.waitForFunction(f, null, { timeout: ms }).then(() => true, () => false);
@@ -142,8 +143,13 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
     await tot(() => R.fase === 'klim', 5000); let r = await ev(() => lives); kijk(r === l0 - 0.5, 'wie blijft staan verliest een half leven', [l0, r]);
     await tot(() => R.fase === 'hang', 25000); await ev(() => { invuln = 0; window.l1 = lives; }); await tot(() => R.fase === 'duik', 3000); await ev(() => { vast += 1.2; }); await tot(() => R.fase === 'klim', 5000);
     r = await ev(() => [l1, lives]); kijk(r[0] === r[1], 'wie na het hangen weg is, wordt niet geraakt', r);
+    r = await ev(async () => { const n0 = R.geraakt || 0; let sloeg = 0; const t0 = performance.now(); spear = true; spearX = null; invuln = 0;   // een echte steek, in zijn duik
+      while ((R.geraakt || 0) === n0 && performance.now() - t0 < 40000){ bandieten[0].zWacht = false; facing = R.x > playerX() ? 1 : -1; if (R.fase === 'duik' && R.t > 0.08 && atkFrame < 0){ atkCooldown = 0; startAttack(); sloeg++; } await new Promise(q => setTimeout(q, 10)); }
+      return [(R.geraakt || 0) - n0, sloeg, R.fase]; }); kijk(r[0] === 1, 'een gewone steek in zijn duik raakt hem', r); await ev(() => { R.t = 99; }); await tot(() => R.fase === 'boom' || R.fase === 'weg', 8000); await ev(() => { R.t = 99; }); await tot(() => R.fase === 'cirkel', 8000);
     await ev(() => { bandieten[0].hp = 3; }); r = await ev(() => { const l = []; for (let i = 0; i < 8; i++) l.push(joyRosaJaagKoel(bandieten[0])); return l; }); kijk(Math.max(...r) <= 5, 'met de helft van zijn levens duikt hij vaker', r);
-    await tot(() => R.fase === 'cirkel', 5000); await ev(() => { joyRosaGeraakt(bandieten[0]); R.t = JOY.rosaJaag.weg - 1; }); await wacht(300); await schiet('jaag_weg'); kijk(await tot(() => R.fase === 'cirkel', 6000), 'uit de lucht geslagen: hij is even weg en komt terug');
+    await tot(() => R.fase === 'cirkel', 5000); await ev(() => joyRosaGeraakt(bandieten[0])); await wacht(60); await schiet('jaag_raak'); kijk(await tot(() => R.fase === 'boom', 8000), 'uit de lucht geslagen: hij vliegt naar een dode boom en gaat zitten'); await wacht(300); await schiet('jaag_boom');
+    r = await ev(() => { const P = level.props.filter(p => JOY.rosaPlek[p.kind]).map(p => Math.abs(p.x - R.x) / joyA()); R.t = JOY.rosaRaak.rust - 0.3; return Math.min(...P); }); kijk(r < 1.1, 'hij zit op een plek van die boom', r); kijk(await tot(() => R.fase === 'cirkel', 8000), 'na het uitrusten komt hij terug');
+    await ev(() => { window.pr = level.props; level.props = []; joyRosaGeraakt(bandieten[0]); }); kijk(await tot(() => R.fase === 'weg', 4000), 'zonder boom in beeld vliegt hij het beeld uit'); await ev(() => { level.props = pr; R.t = JOY.rosaJaag.weg - 0.5; }); await tot(() => R.fase === 'cirkel', 6000);
     await ev(() => { const s = bandieten[0]; let n = 0; godMode = true; while (s.state !== 'dood' && n++ < 12){ s.inv = 0; hitBandiet(s); } }); kijk(await tot(() => R.fase === 'lijk', 25000), 'Joyembe dood: hij landt op hem', await ev(() => [...st])); await schiet('jaag_lijk');
     kijk(await ev(() => { clearInterval(_m); return !fout; }), 'Joyembe werpt niet terwijl zijn raaf duikt'); await ev(() => { godMode = false; });
   }

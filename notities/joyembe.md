@@ -55,8 +55,12 @@ De beelden, geluiden en het opvliegen komen van de raaf uit `notities/raaf.md`. 
   (de plek ligt vast zodra hij duikt), `klap`, `klim`, `weg`. Raak kost een half leven; wegrollen, bukken of weglopen na de kras ontwijkt hem.
 - **Om en om**: van aanloop tot klap begint Joyembe geen worp (`joyRosaDuikt`), en Rosa krast pas als niemand slaat of werpt (`joyDruk`). Gemeten ongeveer een duik per 9 s;
   onder de helft van Joyembes levens korter (`boos`).
-- **Uit de lucht slaan** (`joyRosaGeraakt`): een steek, schouderstoot of geworpen speer raakt hem, hij verliest veren en is `weg` s weg. Hij heeft geen levens. Vuur, stokken met
-  een effect en items van Kivuli raken hem nog niet.
+- **De tell**: tijdens `hang` krast hij en blinkt er een sterretje bij zijn kop, hetzelfde als aan de punt van de kruisboogbandiet (`krbBlink`); bij de duik schreeuwt hij.
+- **Uit de lucht slaan** (`joyRosaGeraakt`, `JOY.rosaRaak`): een steek, schouderstoot of geworpen speer raakt hem. Een gewone steek gaat op borsthoogte onder hem door, dus in zijn duik telt wie voor Amir omlaag komt (`joyRosaSteek`, `rosaRaak.steek`); gemeten: steken in de eerste 0,2 s van de duik raakt. Hij heeft geen levens en dus geen balk (die zou misleiden); je ziet
+  het aan een korte stop, een witte flits (`raafWitTeken`), een ster (`joyRosaSter`) en veren. Dan `schok`, `vlucht` naar een boom, `boom` (`rust` s zitten, poetsen, krassen) en `af`.
+  Al die tijd is hij niet te raken (`joyRosaUit`). Vuur, stokken met een effect en items van Kivuli raken hem nog niet.
+- **De zitplekken** (`JOY.rosaPlek`, `joyRosaBoom`): vaste plekken per prop, [dx, h] in Amir, op 1920 x 1080 vier keer ingezoomd nagekeken. Ze gelden bij `s: 1, f: 0`. De getallen van
+  `KOE.plek` kloppen hier niet (andere maat van de boom). Een nieuwe boom of een huis: zet er een plek bij en kijk ingezoomd of zijn poten op de tak staan. Geen plek in beeld: `weg`, het beeld uit.
 - Joyembe dood: Rosa maakt nog een rondje en landt op hem. Pas daarna is het level uit (`joyTestStap`).
 
 ## De lijfwachten (`s.lw` 1 of 2, `s.heer`)
