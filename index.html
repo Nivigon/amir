@@ -39408,6 +39408,7 @@ function mentorOkDeel(m, st, k){
   const laatste = k >= delen.length - 1;
   m.okT = laatste ? (m.ok ? (st.okDuur || MENTOR.okDuur) : 0.01) : (f ? 0 : Math.max(GIDS_STEM.leesMin, m.ok.split(' ').length * GIDS_STEM.lees));
   if (f){ gidsStemSpeel(f); m.okT = Math.max(m.okT, gidsStemDuur(f) + 0.25); }
+  if (m.ok){ gidsSpreekt(m.ok, f, 'open'); if (laatste) m.geb.d = Math.min(m.geb.d, m.okT); }   // klaar voor hij vertrekt
 }
 function gidsStemStop(){ if (gidsStemNu){ gidsStemNu.pause(); gidsStemNu = null; } gidsStemPauze = false; }
 function gidsStemSpeel(f){
@@ -39523,6 +39524,10 @@ function mentorUpdate(dt){
   if (m.stemDeel !== m.deel && !laadWacht && (Math.abs(world - mentorX()) < GIDS_STEM.bij || !stem[m.deel])){   // niet achter het laadscherm
     m.stemDeel = m.deel; m.stemT = 0;
     if (stem[m.deel]) gidsStemSpeel(stem[m.deel]);
+    m.gebDeel = m.deel;
+  }
+  if (m.gebDeel === m.deel && m.stemDeel === m.deel && deelTekst && Math.abs(world - mentorX()) < GIDS_STEM.bij){   // het gebaar erbij, als je het kunt zien
+    m.gebDeel = null; gidsSpreekt(deelTekst, stem[m.deel], m.deel % 2 ? 'open' : 'vinger');
   }
   if (m.stemDeel === m.deel) m.stemT += dt;
   const deelKlaar = m.stemDeel === m.deel && !gidsStemBezig()
@@ -39547,8 +39552,9 @@ function mentorNog(m, st){
   let duur = 2.6;
   const nu = performance.now() / 1000;
   if (st.nogStem && !gidsStemBezig() && nu - (m.nogStemT == null ? -1e9 : m.nogStemT) > GIDS_STEM.nogOpnieuw){
-    m.nogStemT = nu; gidsStemSpeel(st.nogStem); duur = Math.max(duur, gidsStemDuur(st.nogStem) + 0.3);
+    m.nogStemT = nu; gidsStemSpeel(st.nogStem); gidsSpreekt(st.nog, st.nogStem, 'vinger'); duur = Math.max(duur, gidsStemDuur(st.nogStem) + 0.3);
   }
+  else if (!st.nogStem && !(m.geb && m.klok < m.geb.t + GIDS_STEM.nogOpnieuw)) gidsSpreekt(st.nog, null, 'vinger');   // niet bij elke herhaling
   mentorZeg(st.nog, duur);
 }
 // ---- tutorial 2: gooien op een doel (station met `doelen`) ----
@@ -40237,6 +40243,7 @@ function mentorRaceUit(win){
   mentor.uitslag = win ? d.win : d.verlies; mentor.uitslagT = 3.6;
   const f = win ? d.winStem : d.verliesStem;
   if (f){ gidsStemSpeel(f); mentor.uitslagT = Math.max(3.6, gidsStemDuur(f) + 0.4); }
+  gidsSpreekt(mentor.uitslag, f, 'open');
   if (win && d.prijs) spawnHppotion(d.prijs.x, d.prijs.h || 0);
 }
 // een val in een gat: niet dood, maar een korte fade terug naar het begin van dit station
@@ -40263,6 +40270,7 @@ function mentorVal(){
   const f = d.valStem && d.valStem[k];
   let duur = MENTOR.val.zeg;
   if (f){ gidsStemSpeel(f); duur = Math.max(duur, gidsStemDuur(f) + 0.3); }
+  gidsSpreekt(grappen[k], f, 'open');
   mentorZeg(grappen[k], duur);
   return true;
 }
@@ -40303,15 +40311,21 @@ function mentorKleur(im){
 // De Mkuki-ranger uit Grok. Het spoor blijft dat van Amir (waar hij staat, hoe hoog, welke kant op); per beeld zegt
 // gids.json welk frame van de gids erbij hoort (ren, sprong, grote sprong, bukken, sluipen, rol). Het anker van dat frame
 // (midden en onderkant van zijn lijf) komt op het anker van het beeld van Amir. In de idle kiest het spel: zolang hij
-// wacht en iets uitlegt eerst een keer de vertel-clip (handgebaren, mond dicht), daarna de idle heen en terug.
+// praat een gebaar dat zo lang duurt als wat hij zegt (GIDS.gebaar, gidsSpreekt), en verder de idle heen en terug.
 // Stof en geluid zoals bij Amir: de renlus (amirren.mp3) zachter naarmate hij verder van je af is, stof bij de afzet
 // en de landing, en bij de rol het rolgeluid en het stof van ROL_STOF. Zonder gids.json tekent hij de omgekleurde Amir.
-const GIDS = { src: 'design/tutorial/gids/gids.json', fps: { idle: 12, verteller: 12 }, pas: 344,   // pas: een renlus in wereld-eenheden (Amir 287, de gids 1,2 keer zo groot)
+const GIDS = { src: 'design/tutorial/gids/gids.json', fps: { idle: 12 }, pas: 344,   // pas: een renlus in wereld-eenheden (Amir 287, de gids 1,2 keer zo groot)
   vMax: 30,                                                        // hoogte per spoorbeeld bij de afzet (vol omhoog)
   lucht: { sprong: [[0, 16], [0.2, 21], [0.42, 26], [0.58, 40], [0.72, 66], [1, 76]],   // strekken, kort intrekken op de top, benen omlaag
            groot: [[0, 2], [0.45, 12], [0.7, 24], [1, 36]] },                           // de sprintsprong: gestrekt, dan intrekken voor de landing
   kop: 1.02,
                geluid: { ver: 1100, ren: 0.45, rol: 0.7, sprint: 420, land: 0.35, landMin: 40 },   // land: de plof bij de landing (bavland.mp3, zacht), alleen na een sprong van minstens landMin hoog
+               // de gebaren bij het praten: frames van het vel omhoog (`op`), heen en weer zolang hij praat (`houd`, fps) en terug (`neer`).
+               // beide: eerst wijzen, dan de open hand, uitgerekt over een lange regel (vanaf `lang` s)
+               gebaar: { fps: 11, lang: 3.35, na: 0.2, opT: 0.6, neerT: 0.6,
+                 open:   { vel: 'verteller', op: [4, 6, 8, 9, 10, 11, 33, 34, 35, 36, 37, 38, 39], houd: [40, 52], neer: [53, 54, 55, 56, 57, 58, 59, 60, 61] },
+                 vinger: { vel: 'gebaar', op: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], houd: [12, 28], neer: [29, 30, 31, 32, 33] },
+                 beide:  { vel: 'verteller', van: 3, tot: 61 } },
                schaduw: { maat: 100 } };                         // het frame voor de schaduw, uit het vel geknipt op deze hoogte (amirSilhouet bakt het dan zelf)
 let gids = null;                                 // gids.json als hij binnen is, 'laden' onderweg
 function gidsLaad(){
@@ -40359,6 +40373,28 @@ function gidsLuchtFrame(anim, s, i){
 // een level met een eigen spoor (tutorial 2) heeft ook een eigen koppeling aan de gids: mentor.gids (gids_bouw.py --spoor)
 function gidsKlaar(){ return gids && gids !== 'laden' && mentor && mentor.spoor && (!mentor.def.gids || !!mentor.gidsSpoor); }
 function gidsSpoorNu(){ return mentor.gidsSpoor || gids.spoor; }
+// Hij zegt iets: een gebaar dat meeloopt met de stem, of zonder stem of geluid met de leestijd van de tekst. soort: 'open' (de
+// open hand) of 'vinger' (de vinger omhoog, dan wijzen); een lange regel krijgt ze allebei.
+function gidsSpreekt(tekst, stem, soort){
+  const G = GIDS.gebaar, d = (wantSound && gidsStemDuur(stem)) || Math.max(GIDS_STEM.leesMin, String(tekst || '').split(' ').length * GIDS_STEM.lees);
+  const v = mentor.geb, net = v && v.s === 'beide' && (mentor.klok || 0) - v.t < v.d + 1;   // niet twee keer achter elkaar hetzelfde
+  mentor.geb = { t: mentor.klok || 0, d: d + G.na, s: d > G.lang && !net ? 'beide' : soort };
+}
+function gidsGebaarNu(){
+  const b = mentor.geb, G = GIDS.gebaar, t = b ? (mentor.klok || 0) - b.t : -1;
+  if (t < 0 || t >= b.d || mentor.fase === 'demo' || mentor.fase === 'race') return null;
+  const g = G[b.s];
+  if (!gids.anims[g.vel]) return null;
+  const uit = (rij, u) => [g.vel, rij[Math.min(rij.length - 1, Math.floor(u * rij.length))]];
+  if (!g.op) return [g.vel, Math.round(g.van + (g.tot - g.van) * t / b.d)];
+  const op = Math.min(G.opT, b.d * 0.35), neer = Math.min(G.neerT, b.d * 0.35);
+  // omlaag vanaf het beeld waar hij was: het heen en weer eindigt altijd op het laatste beeld van houd
+  if (t < op) return uit(g.op, t / op);
+  if (t >= b.d - neer) return uit(g.neer, (t - b.d + neer) / neer);
+  const [a, e] = g.houd, n = e - a, h = b.d - op - neer, k = Math.max(0, Math.round((h * G.fps / n - 1) / 2)) * 2 + 1;   // k keer heen of terug, oneven
+  const v = (t - op) / h * k, r = v % 1;
+  return [g.vel, Math.round(a + n * (Math.floor(v) % 2 ? 1 - r : r))];
+}
 // het frame van de gids nu: [anim, index]
 function gidsNu(){
   const [s, i] = mentorPos();
@@ -40370,8 +40406,8 @@ function gidsNu(){
     if (lf != null) return [anim, lf];
   }
   if (anim === 'idle'){
-    const m = mentor, st = mentorStation(), V = gids.anims.verteller;
-    if (m.fase === 'wacht' && st && st.zeg && m.t * GIDS.fps.verteller < V.n) return ['verteller', Math.floor(m.t * GIDS.fps.verteller)];
+    const m = mentor, g = gidsGebaarNu();
+    if (g) return g;
     const n = gids.anims.idle.n, k = Math.floor(m.klok * GIDS.fps.idle) % (2 * n - 2);   // heen en terug
     return ['idle', k < n ? k : 2 * n - 2 - k];
   }
