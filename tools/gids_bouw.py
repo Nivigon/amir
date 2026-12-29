@@ -78,9 +78,17 @@ SPEER = {'staal': (178, 184, 190), 'staalDonker': (104, 110, 118), 'hout': (112,
 # lijf komt er weer overheen (de vuist om de schacht); wat van de Grok-speer niet onder Amirs speer valt wordt leeg, of
 # lijf als het midden in het lijf ligt. Wijst de speer naar links, dan wordt hij gespiegeld (het doek blijft boven).
 # None = de oude omgekleurde Grok-speer (SPEER).
-SPEER_AMIR = {'pad': os.path.join(ROOT, 'karakters/amir/mkuki_spel/bron/amirspeer_proj.png'),
+SPEER_AMIR = {'pad': os.path.join(BRON, 'speer.png'),
               'punt': (623, 33), 'kont': (0, 42.5)}
 SPEER_LEN = 595
+# In de rolclips heeft hij geen speer; die komt er hier in (29-12-2026, Tom: "die heeft Amir ook tijdens het rollen"). Per rolframe:
+# waar zijn hand is (px van het vel, vanaf zijn zwaartepunt en boven de grond), hoe schuin de speer ligt (graden, de punt links omhoog)
+# en of hij voor zijn lijf langs gaat (dan komt de hand er weer overheen). Ertussen lineair.
+SPEER_ROL = [(0, -112, 8, 0, 0), (2, -92, 9, 0, 0), (5, -62, 10, 0, 0), (8, -45, 11, 0, 0), (12, -38, 13, 0, 0), (15, -76, 15, 2, 0),
+             (19, -95, 32, 5, 0), (24, -82, 74, 14, 0), (28, -14, 104, 12, 1), (30, -12, 106, 12, 1), (42, -8, 116, 10, 1),
+             (44, -20, 114, 15, 1), (46, -30, 112, 18, 1), (48, -45, 110, 16, 1), (50, -70, 68, 8, 1), (52, -34, 22, 6, 0),
+             (54, -18, 14, 4, 0), (55, -14, 12, 3, 0)]
+SPEER_GREEP = 0.52                      # waar op de lengte hij hem vasthoudt (0 het stokeinde, 1 de punt)
 
 # de animaties: welke frames uit welke clip
 ANIMS = {
@@ -237,6 +245,37 @@ def verklein(im, w, h):
     return Image.fromarray((np.dstack([rgb, al[..., None]]) * 255 + 0.5).astype(np.uint8))
 
 
+def speer_rol(im, ax, zx, k):
+    """de speer in rolframe k; geeft het grotere plaatje, het anker en het zwaartepunt van het lijf (dat blijft gelijk)"""
+    T = np.array(SPEER_ROL, float)
+    hx, hy, hoek = (np.interp(k, T[:, 0], T[:, i]) for i in (1, 2, 3))
+    voor = T[T[:, 0] <= k][-1, 4] > 0
+    L, Q, M = SPEER_LEN * LENGTE / IDLE_H * PIX, 4, 320                    # M: ruimte om het frame
+    sp = Image.open(SPEER_AMIR['pad']).convert('RGBA').transpose(Image.FLIP_LEFT_RIGHT)
+    (tx, ty), (bx, by) = [(sp.width - SPEER_AMIR[n][0], SPEER_AMIR[n][1]) for n in ('punt', 'kont')]
+    z = L * Q / np.hypot(tx - bx, ty - by)
+    gx, gy = bx + (tx - bx) * SPEER_GREEP, by + (ty - by) * SPEER_GREEP     # de greep in het speerplaatje
+    r = -np.radians(hoek) * -1 - np.arctan2(ty - by, -(tx - bx)) * -1
+    W, H = im.width + 2 * M, im.height + 2 * M
+    X, Y = (M + zx + hx) * Q, (M + im.height - hy) * Q
+    c, n = np.cos(r) / z, np.sin(r) / z                                    # van doek naar speerplaatje
+    laag = sp.transform((W * Q, H * Q), Image.AFFINE, (c, n, gx - c * X - n * Y, -n, c, gy + n * X - c * Y), Image.BICUBIC)
+    laag = verklein(laag, W, H)
+    lijf = Image.new('RGBA', (W, H)); lijf.paste(im, (M, M))
+    uit = Image.new('RGBA', (W, H))
+    if voor:
+        uit.alpha_composite(lijf); uit.alpha_composite(laag)
+        p = np.asarray(lijf).copy(); hsv = np.asarray(lijf.convert('RGB').convert('HSV'))
+        yy, xx = np.mgrid[0:H, 0:W]
+        hand = (hsv[..., 0] < 18) & (hsv[..., 1] > 70) & (np.hypot(xx - X / Q, yy - Y / Q) < 15)
+        p[~ndi.binary_dilation(ndi.binary_opening(hand), iterations=1), 3] = 0
+        uit.alpha_composite(Image.fromarray(p))
+    else:
+        uit.alpha_composite(laag); uit.alpha_composite(lijf)
+    x0, y0, x1, y1 = uit.getchannel('A').point(lambda v: 255 * (v > 10)).getbbox()
+    return uit.crop((x0, y0, x1, y1)), (ax[0] + M - x0, ax[1] + M - y0), round(float(zx + M - x0), 1)
+
+
 def inpak(cellen):
     """strak inpakken in rijen (planken), de hoogste frames eerst; geeft de maat van het vel en de plek per frame"""
     volg = sorted(range(len(cellen)), key=lambda k: -cellen[k][0].height)
@@ -299,6 +338,8 @@ def bouw(alleen=None):
                 im = verklein(im, max(1, round(im.width * s)), max(1, round(im.height * s)))
                 anker = ((xs.min() + xs.max()) / 2 - x0) * s, (ys.max() + 1 - y0) * s     # midden en onderkant van het lijf
                 zx = ((wz.sum(0) * np.arange(wz.shape[1])).sum() / max(wz.sum(), 1e-6) - x0) * im.width / (x1 - x0)
+                if naam == 'rol':
+                    im, anker, zx = speer_rol(im, anker, zx, len(cellen))
                 cellen.append((im, anker, round(float(zx), 1)))
         stap = STAP.get(naam, 1); nvol[naam] = len(cellen)
         cellen = cellen[::stap]

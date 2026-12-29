@@ -1,4 +1,4 @@
-// Proefrit voor de nieuwe Reina (REINA_N, New Reina: Test 1): het menu (nieuw, en de oude achter Old Reina), en de jab:
+// Proefrit voor de nieuwe Reina (REINA_N, New Reina: Test 1): het menu (nieuw, en de oude achter Old Reina), de ren en de jab:
 // raak op 2,0 Amir, mis als Amir verder weg staat, over de stoot springen, hoeveel terrein ze wint, en op en weer terug.
 //   node tools/reina_nieuw_test.js [map voor de afdrukken]
 const { chromium } = require('playwright');
@@ -23,11 +23,11 @@ const srv = http.createServer((q, r) => {
   await page.evaluate(() => { setLevel(0, REINA_LEVELS); duoKeuzeDoor = true; beginPlay('medium'); });
   await page.waitForFunction(() => running && !laadWacht, null, { timeout: 40000 }); await page.waitForTimeout(500);
   await page.evaluate(() => { world = -1100; lives = 99; });
-  await page.waitForFunction(() => REINA_N_DATA && reinieren.length && reinaNBank.jab.every(i => imgReady(i)), null, { timeout: 30000 });
+  await page.waitForFunction(() => REINA_N_DATA && reinieren.length && reinaNBank.jab.concat(reinaNBank.ren).every(i => imgReady(i)), null, { timeout: 30000 });
   await page.evaluate(() => reinaVrij()); zeg(await page.evaluate(() => !REINA_DATA), 'de oude beelden zijn niet geladen');
   // een jab van dichtbij gevolgd, elk beeld: afstand in Amir, stap, leven
   const jab = (ver, spring) => page.evaluate(([ver, spring]) => new Promise(klaar => {
-    const s = reinieren[0], A = reinaA(); lives = 99; invuln = 0; s.st = 'klaar'; s.wacht = 0; s.t = 0; s.pasT = 0; s.gezien = true;
+    const s = reinieren[0], A = reinaA(); lives = 99; invuln = 0; s.st = 'klaar'; s.wacht = 0; s.t = 0; s.vaart = 0; s.gezien = true;
     world = s.x + (s.face = 1) * ver * A; const x0 = s.x, L = [], b = performance.now(); let was = false, max = 0;
     (function kijk(){ const v = Math.abs(playerX() - s.x) / A;
       if (s.st === 'jab'){ was = true; if (spring && s.stap === REINA_N_DATA.jab.slag - 2 && ph === 0) window.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowUp', key: 'ArrowUp' })); max = Math.max(max, ph / CHAR_H); }
@@ -50,10 +50,16 @@ const srv = http.createServer((q, r) => {
       await page.waitForTimeout(30); await foto('jab_' + String(st).padStart(2, '0') + '_' + n); await page.evaluate(() => { reinaNZet(reinieren[0], 'klaar'); reinieren[0].wacht = 1e9; }); await page.waitForTimeout(1500);
     }
   }
-  // lopen: vanaf 4 Amir komt ze zelf op hem af tot ze slaat
-  const loop = await page.evaluate(() => new Promise(k => { const s = reinieren[0], A = reinaA(); world = s.x + 4 * A; s.wacht = 0; s.t = 0; s.st = 'klaar'; const b = performance.now(); (function f(){ const v = Math.abs(playerX() - s.x) / A; if (s.st === 'jab' || performance.now() - b > 8000){ k([s.st, v, performance.now() - b]); return; } requestAnimationFrame(f); })(); }));
-  zeg(loop[0] === 'jab', `komt vanaf 4 Amir dichterbij en slaat op ${loop[1].toFixed(2)} na ${Math.round(loop[2])} ms`);
-  const dood = await page.evaluate(() => { const s = reinieren[0]; for (let k = 0; k < 40 && s.st !== 'op'; k++){ s.inv = 0; hitReinier(s, 'steek'); } return s.st + ' ' + s.hp; });
+  // de ren: van 5 Amir op hem af, uit de ren de jab in; glijden haar voeten? (standvoet: beeld 6 tot 11, in Amir per beeldweg)
+  const loop = await page.evaluate(() => new Promise(k => { const s = reinieren[0], A = reinaA(); lives = 99; invuln = 0; world = s.x + 5 * A; s.wacht = 0; s.t = 0; s.st = 'klaar'; const b = performance.now(), x0 = s.x, B = new Set(); let ren = 0, op = 0;
+    (function f(){ const v = Math.abs(playerX() - s.x) / A, t = performance.now() - b; if (s.st === 'ren'){ ren = ren || t; B.add(reinaNRenBeeld(s)); } if (s.st === 'jab' && !op) op = [v, t, Math.abs(s.x - x0) / A];
+      if (op && s.st !== 'jab' || t > 8000){ k({ op, ren, beelden: B.size, leven: 99 - lives, rest: v, eind: t }); return; } requestAnimationFrame(f); })(); }));
+  zeg(loop.op && loop.op[0] < 2.6 && loop.ren > 0 && loop.beelden > 10 && loop.leven === 1, `rent vanaf 5 Amir (${loop.beelden} beelden), begint de jab op ${loop.op && loop.op[0].toFixed(2)} na ${Math.round(loop.op && loop.op[1])} ms, raakt ${loop.leven}, eindigt op ${loop.rest.toFixed(2)}`);
+  const langs = await page.evaluate(() => new Promise(k => { const s = reinieren[0], A = reinaA(); world = s.x + 5 * A; s.wacht = 0; s.t = 0; s.st = 'klaar'; let wissel = 0; const b = performance.now();
+    (function f(){ if (s.st === 'ren' && s.vaart > 0 && !wissel){ world = s.x - 1.2 * A * s.face; wissel = s.face; } if (wissel && s.face === -wissel || performance.now() - b > 4000){ s.wacht = 1e9; s.t = 0; s.st = 'klaar'; k([wissel, s.face]); return; } requestAnimationFrame(f); })(); }));
+  zeg(langs[0] === -langs[1], 'staat Amir ineens achter haar, dan remt ze en draait ze om');
+  if (shots) for (const f of [0.05, 0.25, 0.35, 0.5, 0.75, 0.85]){ await page.evaluate(f => { const s = reinieren[0], A = reinaA(); lives = 99; world = s.x + 2.5 * A; s.face = 1; s.st = 'ren'; s.fase = f; s.vaart = 0; const u = updateReinaN; window.__u = window.__u || u; updateReinaN = () => {}; }, f); await page.waitForTimeout(120); await foto('ren_' + Math.round(f * 100)); await page.evaluate(() => { updateReinaN = window.__u; reinaNZet(reinieren[0], 'klaar'); reinieren[0].wacht = 1e9; }); }
+  const dood = await page.evaluate(() => { const s = reinieren[0]; s.wacht = 1e9; for (let k = 0; k < 40 && s.st !== 'op'; k++){ s.inv = 0; hitReinier(s, 'steek'); } return s.st + ' ' + s.hp; });
   await page.waitForTimeout(2600);
   const terug = await page.evaluate(() => { const s = reinieren[0]; return !!s && s.hp === s.maxHp && s.alpha === 1; });
   zeg(dood.startsWith('op') && terug, 'op, en daarna weer terug met vol leven: ' + dood);
