@@ -11880,11 +11880,14 @@ const STAD_27 = {
     volk: [ {x: -6500, verf: 21.3 - 9.574, k: 'dorpelinge', kleur: 'indigo', f: 1, s: 1}, {x: -4500, verf: 30.1 - 9.574, brug: true, k: 'dorpeling', kleur: 'oker', s: 1} ] },
   stadLopers: { wd: { verf: [14.6 - 9.574, 27.4 - 9.574], vrij: true, pad: {r: -5500, l: -7000} } },   // de waterdraagster op de steiger
   stadswachten: [ {x: -9800, verf: 3.75 - 9.574, houding: 'wacht', praat: false} ],
-  // het pakhuis (de deur en het laadluik op de galerij) en de molen (de deur op de kade en de deur beneden aan de steiger)
-  binnen: [ { gevel: null, hof: 'pakhuis', hofDeur: -60130, hof2: 'luik', hofDeur2: -61570, r: -60000, l: -61700, ramen: [ {x: -60640, h: 420}, {x: -61040, h: 420} ], palen: [ {x: -60850, h: 0} ],
-              planken: [ {x: -60440, h: 380, soort: 'touw', seed: 271}, {x: -61285, h: 380, soort: 'kaal', seed: 272} ] },
-            { gevel: null, hof: 'molen', hofDeur: -70130, hof2: 'kelder', hofDeur2: -71370, r: -70000, l: -71500, ramen: [ {x: -70520, h: 430}, {x: -71040, h: 430} ], palen: [ {x: -70400, h: 0}, {x: -71170, h: 0} ] } ],
-  zwevers: [ {r: -60000, l: -61700, h: 900, onder: 750, look: 'hout'}, {r: -70000, l: -71500, h: 900, onder: 750, look: 'hout'} ],
+  // het pakhuis en de molen, binnen net als buiten: twee vloeren met een ladder ertussen, en de twee deuren recht boven elkaar. In het pakhuis de straatdeur
+  // onder en het laadluik boven; in de molen de deur aan de steiger onder en die op de kade boven. De rand van de vloer: zie binnenLadder (151 voorbij de voet)
+  binnen: [ { gevel: null, hof: 'pakhuis', hofDeur: -60230, hof2: 'luik', hofDeur2: -60230, hofDeur2H: 680, r: -60000, l: -61800, ladders: [ {x: -61231, van: 0, naar: 680, f: true} ],
+              ramen: [ {x: -60760, h: 330}, {x: -61520, h: 480}, {x: -60760, h: 1080}, {x: -61400, h: 1080} ], palen: [ {x: -61010, h: 0} ], planken: [ {x: -61560, h: 860, soort: 'touw', seed: 271} ] },
+            { gevel: null, hof: 'molen', hofDeur: -71570, hofDeurH: 680, hof2: 'kelder', hofDeur2: -71570, r: -70000, l: -71800, ladders: [ {x: -70789, van: 0, naar: 680} ],
+              ramen: [ {x: -71190, h: 330}, {x: -71120, h: 1080}, {x: -70480, h: 1080} ], palen: [ {x: -71010, h: 0} ] } ],
+  zwevers: [ {r: -60000, l: -61080, h: 680, onder: 530, look: 'hout'}, {r: -60000, l: -61800, h: 1360, onder: 1210, look: 'hout'},
+             {r: -70940, l: -71800, h: 680, onder: 530, look: 'hout'}, {r: -70000, l: -71800, h: 1360, onder: 1210, look: 'hout'} ],
   rocks: [], gaps: [], ledges: [], village: [], npcs: [], water: [], thickets: [], props: [],
   voorgrond: false, spawns: [], cliffs: [], ends: [],
   tips: [ { x: -9500, t: 'The harbour of Kofara. Take the stairs down to the jetty, or climb the stall to the gallery of the warehouse. The mill has a door above and a door below: press E at the gear inside to stop the water' } ]
@@ -55095,9 +55098,9 @@ function binnenAchter(groundY, scale, cx){
   // een sierdeur: de deur naar de straat die je niet gebruikt (de winkel van Co-op: daar komt Kivuli binnen), met een doek
   // en de uitgang naar een hof of een hut (hofDeur, hutDeur), ook als er geen sierdeur op die plek is ingevuld: waar E je naar buiten brengt staat altijd een deur
   const sier = (b.sierDeuren || []).slice();
-  for (const x of [b.hofDeur, b.hofDeur2, b.hutDeur]) if (Number.isFinite(x) && !sier.some(d => Math.abs(d.x - x) < BINNEN.vang)) sier.push({ x });
+  for (const [x, h] of [[b.hofDeur, b.hofDeurH || 0], [b.hofDeur2, b.hofDeur2H || 0], [b.hutDeur, 0]]) if (Number.isFinite(x) && !sier.some(d => Math.abs(d.x - x) < BINNEN.vang && (d.h || 0) === h)) sier.push({ x, h });
   if (imgReady(I.deur)) for (const d of sier){
-    const voet = binnenVloer(d.x, 0) - 0.02 * CHAR_H, breed = BINNEN.deurAmir * A * I.deur.naturalWidth / I.deur.naturalHeight;
+    const voet = binnenVloer(d.x, d.h || 0) - 0.02 * CHAR_H, breed = BINNEN.deurAmir * A * I.deur.naturalWidth / I.deur.naturalHeight;
     binnenPlaat(I.deur, d.x, voet, breed, groundY, scale, cx);
     binnenGordijnTeken({ gevel: 900 + Math.round(d.x), gordijn: d.gordijn }, I.deur, d.x, voet, breed, groundY, scale, cx);
   }
@@ -66494,21 +66497,21 @@ function vhGrond(x){
 function vhVeld(q){ return { ...(q.verf != null ? { verf: q.verf } : {}), ...(q.huis != null ? { huis: Number(q.huis), uit: Number(q.uit) || 0 } : {}), ...(q.brug ? { brug: true } : {}) }; }
 // de deur van een kamer (VERFHOF.kamers), in wereld: { x, h }
 function vhDeur(k){ const D = VERFHOF.kamers[k]; return vhAan() && D ? { x: vhX(D.x), h: D.y != null ? (VERFHOF.straat - D.y) * CHAR_H : D.straat ? vhStraatH() : vhHofH() } : null; }
-// de deuren van een kamer: [plek buiten, x van de deur binnen]; een kamer mag er twee hebben (hof2, hofDeur2: de haven)
-function vhKamerDeuren(b){ return b.hof ? [[b.hof, b.hofDeur], ...(b.hof2 ? [[b.hof2, b.hofDeur2]] : [])] : []; }
+// de deuren van een kamer: [plek buiten, x van de deur binnen, op welke vloer]; een kamer mag er twee hebben (hof2, hofDeur2: de haven)
+function vhKamerDeuren(b){ return b.hof ? [[b.hof, b.hofDeur, b.hofDeurH || 0], ...(b.hof2 ? [[b.hof2, b.hofDeur2, b.hofDeur2H || 0]] : [])] : []; }
 function vhDeurBij(px, hh){
   if (!vhAan()) return null;
-  for (const b of binnenLijst()) for (const [hof, deur] of vhKamerDeuren(b)){
+  for (const b of binnenLijst()) for (const [hof, deur, H] of vhKamerDeuren(b)){
     const d = !(b.shani && !shaniHuisOpen()) && vhDeur(hof); if (!d) continue;
     const kant = deur < (b.l + b.r) / 2 ? 1 : -1;     // van de muur af de kamer in
-    if (Math.abs(px - d.x) < BINNEN.vang && Math.abs(hh - d.h) < 12) return { soort: 'in', x: d.x, h: d.h, doel: { x: deur + 70 * kant, h: 0, face: kant } };
+    if (Math.abs(px - d.x) < BINNEN.vang && Math.abs(hh - d.h) < 12) return { soort: 'in', x: d.x, h: d.h, doel: { x: deur + 70 * kant, h: H, face: kant } };
   }
   return null;
 }
 function vhDeurUit(b, px, hh){
-  for (const [hof, deur] of vhKamerDeuren(b)){
-    const d = vhDeur(hof); if (!d || Math.abs(px - deur) >= BINNEN.vang || Math.abs(hh) >= 12) continue;
-    return { soort: 'uit', x: deur, h: 0, doel: { x: d.x, h: d.h, face: -1 } };
+  for (const [hof, deur, H] of vhKamerDeuren(b)){
+    const d = vhDeur(hof); if (!d || Math.abs(px - deur) >= BINNEN.vang || Math.abs(hh - H) >= 12) continue;
+    return { soort: 'uit', x: deur, h: H, doel: { x: d.x, h: d.h, face: -1 } };
   }
   return null;
 }
@@ -66995,20 +66998,22 @@ const HAVEN = Object.assign({}, VERFHOF_HOF, {
   // de deuren: y is de vloer ervoor als dat niet de straat of de steiger is (het laadluik op de galerij)
   kamers: { pakhuis: { x: 8.35 - 9.574, straat: true }, luik: { x: 8.35 - 9.574, y: -1.67 }, molen: { x: 23.94 - 9.574, straat: true }, kelder: { x: 23.78 - 9.574 } },
   // waar je op kunt staan: x van, tot, en de hoogte van zijn voeten. De route naar de kade: kist, dek, balen, dak van de kajuit
-  vloeren: [ [6.32, 10.38, -1.67, 'galerij'], [13.9, 22.3, 0.98, 'galerij'], [19.95, 22.05, -0.47, 'galerij'], [19.63, 20.57, 1.33, 'tafel'], [18.4, 19.6, 0.40, 'tafel'],
-             [27.85, 28.85, 1.18, 'tafel'], [9.2, 10.3, -0.63, 'tafel'], [6.62, 7.42, -0.29, 'tafel'] ],
+  vloeren: [ [6.32, 10.38, -1.67, 'galerij'], [13.2, 22.3, 0.93, 'galerij'], [19.95, 22.05, -0.47, 'galerij'], [19.63, 20.57, 1.47, 'tafel'], [18.4, 19.6, 0.35, 'tafel'],
+             [27.85, 28.85, 1.32, 'tafel'], [9.2, 10.3, -0.63, 'tafel'], [6.62, 7.42, -0.29, 'tafel'] ],
   rad: { x: 26.35, y: 0.02, r: 1.68, v: 0.42, op: 0.5 },   // de as, de straal, de draaisnelheid (rad per s) en hoe snel hij op gang komt
   straal: { x: 26.57, b: 0.15, y0: -2.08, y1: -1.40 },     // het water uit de goot op het rad
-  gleuf: { l: 24.75, r: 28, water: 1.42, onder: 1.80 },
+  gleuf: { l: 24.75, r: 28, water: 1.42, onder: 1.92 },
+  dek: 1.807, boot: [13.2, 22.3, 0.93],              // de achterkant van de planken van de steiger (Amirs voeten zo ver van de rand als op straat), en het dek van de boot
+  golf: { n: 24, b: 11, fps: 5 },                    // het bewegende water: beelden per lus (vier vellen van zes), de breedte in Amir, beelden per tel
   verte: { ver: 0.30, oever: 0.52, mid: 18, hz: -0.28, hoog: 2.6 },   // de parallax van de twee lagen aan de overkant, en de waterlijn
-  tandrad: { x: -70790, h: 0.95, d: 1.15 },              // het rad op de as in de molen: waar, hoe hoog zijn midden, hoe groot (Amir)
+  tandrad: { x: -70380, h: 1.45, d: 2.5 },              // het rad op de as in de molen: waar, hoe hoog zijn midden, hoe groot (Amir)
   geluid: 0.34
 });
-let hvIms = null, hvDraai = 0, hvV = 1, hvStroomt = true, hvNat = 1, hvBak = {}, hvZachtBak = {};
+let hvAanDek = false, hvIms = null, hvDraai = 0, hvV = 1, hvStroomt = true, hvNat = 1, hvBak = {}, hvZachtBak = {};
 function hvAan(){ return !!(level && level.verfhof && level.verfhof.haven && !sandbox); }
 function vhMaten(lv){ VERFHOF = lv && lv.verfhof && lv.verfhof.haven ? HAVEN : VERFHOF_HOF; }
-const HV_PLATEN = ['molen', 'aanbouw', 'rad', 'goot', 'pakhuis', 'boot', 'boot_spiegel', 'boot_ver', 'steiger', 'trapvoet', 'balen', 'vuurpaal', 'meerpaal', 'amforen', 'nettenrek', 'kist',
-                   'ver', 'oever', 'water', 'golf_1', 'golf_2', 'huizen_l', 'huizen_r'];
+const HV_PLATEN = ['molen', 'aanbouw', 'rad', 'goot', 'pakhuis', 'boot', 'boot_spiegel', 'boot_ver', 'boot_voor', 'steiger', 'trapvoet', 'balen', 'vuurpaal', 'meerpaal', 'amforen', 'nettenrek', 'kist',
+                   'ver', 'oever', 'water', 'golf_1', 'golf_2', 'golf_3', 'golf_4', 'huizen_l', 'huizen_r'];
 const hvIm = s => vhIm(HAVEN.map + s);
 function hvLaad(){
   hvStroomt = true; hvV = hvNat = 1; hvBak = {};
@@ -67028,6 +67033,8 @@ function hvStap(dt){
   const R = HAVEN.rad; hvNat += Math.sign((hvStroomt ? 1 : 0) - hvNat) * Math.min(Math.abs((hvStroomt ? 1 : 0) - hvNat), dt * 1.6);
   hvV += ((hvStroomt ? 1 : 0) - hvV) * Math.min(1, dt * R.op); if (!hvStroomt && hvV < 0.02) hvV = 0;
   hvDraai = (hvDraai + R.v * hvV * dt) % (Math.PI * 2);
+  const [l, r, y] = HAVEN.boot, a = vhA(world) + HAVEN.nul, h = (HAVEN.straat - y) * CHAR_H;   // staat hij aan dek? Ook als hij er springt, tot hij ergens anders staat
+  if (onGround) hvAanDek = a >= l && a <= r && Math.abs(ph - h) < 4; else if (ph < h - 6) hvAanDek = false;
 }
 function hvRuis(){                                   // het geruis van het water op het rad: harder als je dichterbij bent
   if (!hvAan() || !running || paused || !hvNat) return 0;
@@ -67070,12 +67077,15 @@ function hvVerf(n, V, nevel, donker){                // een plaat in de kleur va
     vhaTint(c, { nevel, N: V.nevel, donker: donker * V.donker, zat: 0.8 }); }
   return c;
 }
-// het water van de overkant (hz) tot onder de steiger. Twee vellen met lichte streepjes schuiven heen en weer over elkaar: waar ze elkaar raken
-// licht het op. Een keer in de verte (hvAchter), en een keer over de grond van het spel heen waar de haven open is (hvTeken)
-function hvWater(leg, V){
-  const Q = HAVEN.verte, t = stadNu(), nacht = Math.min(1, V.nacht); leg(hvVerf('water', V, 0.12, 0.85), 0, Q.hz, 33, 3.9);
-  for (const [n, f] of [['golf_1', 0], ['golf_2', 2.1]]){ const im = hvIm(n);
-    if (imgReady(im)) leg(im, 0.10 * Math.sin(t * 0.45 + f) + 0.05 * Math.sin(t * 0.83 + f * 2), Q.hz + 0.01 + 0.006 * Math.sin(t * 0.9 + f), 33, 3.9, (0.62 + 0.38 * Math.sin(t * 0.7 + f * 1.5)) * (1 - 0.6 * nacht)); }
+// het water van de overkant (hz) tot onder de steiger, met de golven eroverheen (HAVEN.golf, tools/haven_bak.py golven): beelden die in elkaar overlopen.
+// Een keer in de verte (hvAchter, zonder golven: daar staat alles voor), en een keer over de grond van het spel heen waar de haven open is (hvTeken)
+function hvWater(leg, V, m){
+  const Q = HAVEN.verte, G = HAVEN.golf, t = stadNu(); leg(hvVerf('water', V, 0.12, 0.85), 0, Q.hz, 33, 3.9);
+  if (m){ const w = t * G.fps, i = Math.floor(w), u = w - i, s = (t * 0.035) % G.b, licht = 1 - 0.6 * Math.min(1, V.nacht);
+    for (const [k, al] of [[i % G.n, 1 - u], [(i + 1) % G.n, u]]){ const im = hvIm('golf_' + (Math.floor(k / 6) + 1)); if (!imgReady(im) || al < 0.02) continue;
+      const h = im.naturalHeight / 6; ctx.globalAlpha = licht * Math.sqrt(al);
+      for (let x = Math.floor((m.l + s) / G.b) * G.b - s; x < m.r; x += G.b) ctx.drawImage(im, 0, (k % 6) * h, im.naturalWidth, h, m.x(x), m.y(Q.hz + 0.02), G.b * m.A + 0.7, 3.9 * m.A); }
+    ctx.globalAlpha = 1; }
   // een boot vaart langzaam over
   const u = (t / 220 + 0.42) % 1, im = hvVerf('boot_ver', V, 0.4, 1);
   if (im) leg(im, 34 - 26 * u, 0.12 - 0.72 + 0.008 * Math.sin(t * 1.1), 2.12, 0.715, 0.8 * Math.min(1, u * 12, (1 - u) * 12));
@@ -67086,16 +67096,16 @@ function hvAchter(groundY, V){
   const schuif = p => (1 - p) * (cam - Q.mid);
   leg(hvVerf('ver', V, 0.45, 1), schuif(Q.ver), Q.hz - Q.hoog, 33, Q.hoog + 0.01); leg(hvVerf('oever', V, 0.32, 1), schuif(Q.oever), Q.hz - Q.hoog, 33, Q.hoog + 0.01);
   hvWater(leg, V);
-  const hl = hvVerf('huizen_l', V, 0.18, 0.9), hr = hvVerf('huizen_r', V, 0.18, 0.9); leg(hl, 0, 0.046 - 3.421, 11.4, 3.421); leg(hr, 27.9, 0.046 - 3.421, 5.4, 3.421);
+  const hl = hvVerf('huizen_l', V, 0.18, 0.9), hr = hvVerf('huizen_r', V, 0.18, 0.9); leg(hl, 0, 0.046 - 3.421, 11.22, 3.421); leg(hr, 27.9, 0.046 - 3.421, 5.4, 3.421);
 }
 function hvTeken(groundY, scale, cx){
   if (!vhImgs) return;
   if (binnenNu()){ hvKamer(groundY, scale, cx); return; }
   const m0 = vhMaat(groundY, scale, cx), m = hvMaat(m0), t = stadNu(), z = n => vhIm(n), R = HAVEN.rad, G = HAVEN.gleuf;
   // de haven zelf: water in plaats van de grond van het spel, van de linker tot de rechter trap
-  ctx.save(); ctx.beginPath(); ctx.rect(m.x(10.95), m.y(0.04), 20.7 * m.A, m.onder * m.A); ctx.rect(m.x(11.4), m.y(HAVEN.verte.hz), 16.5 * m.A, 0.34 * m.A); ctx.clip();
+  ctx.save(); ctx.beginPath(); ctx.rect(m.x(10.95), m.y(0.04), 20.7 * m.A, m.onder * m.A); ctx.rect(m.x(11.22), m.y(HAVEN.verte.hz), 16.68 * m.A, 0.34 * m.A); ctx.clip();
   const V = stadVerte(); ctx.fillStyle = V.nacht ? 'rgb(14,22,28)' : 'rgb(32,54,60)'; ctx.fillRect(m.x(10.95), m.y(HAVEN.verte.hz + 3.85), 20.7 * m.A, m.onder * m.A);
-  hvWater((c, a, b, br, ho, al) => { if (!c) return; ctx.globalAlpha = al == null ? 1 : al; ctx.drawImage(c, m.x(a), m.y(b), br * m.A, ho * m.A); ctx.globalAlpha = 1; }, V); ctx.restore();
+  hvWater((c, a, b, br, ho, al) => { if (!c) return; ctx.globalAlpha = al == null ? 1 : al; ctx.drawImage(c, m.x(a), m.y(b), br * m.A, ho * m.A); ctx.globalAlpha = 1; }, V, m); ctx.restore();
   // de straat links, en rechts voorbij de trap
   vhGrondTeken(m0, -1e4, 10.95 - HAVEN.nul, HAVEN.zijY); vhGrondTeken(m0, 31.6 - HAVEN.nul, 1e4, HAVEN.zijY);
   const st = vhImgs.straat;
@@ -67124,19 +67134,19 @@ function hvTeken(groundY, scale, cx){
   }
   // de vrachtboot achter de steiger, met zijn spiegeling en het water langs zijn romp
   hvZet(hvIm('boot_spiegel'), m, 12.5, 1.5, 10.1, 0.319); hvZet(hvIm('boot'), m, 12.5, 1.5 - 3.402, 10.1, 3.402); hvSchuim(m, 17.55, 1.51, 4.0, 0.02, 40, 9, 0.6);
-  hvProp('balen', m, 19.0, 1.02, 0.66, true); hvProp('amforen', m, 15.6, 1.0, 0.56);
+  hvProp('balen', m, 19.0, 0.97, 0.66, true); hvProp('amforen', m, 15.6, 0.95, 0.56);
   if (m.r > 22){                                      // de kade zelf, over de gleuf heen
     hvStrook([z('brug/brug_straat')], m, 22.55, 31.6, 0, 4.944, 0.4506); hvStrook([z('brug/brug_band_a'), z('brug/brug_band_b')], m, 22.55, 31.6, 0.272, 4.864, 0.3426);
     hvZacht(m, 22.6, 0.63, 8.5, 0.22, 0.05, 'rgba(20,14,10,0.42)');
-    const tw = z('hof/trapwand_links'); if (imgReady(tw)) ctx.drawImage(tw, 0, 0, 104, 560, m.x(22.36), m.y(-0.031), 104 / 324 * m.A, 560 / 324 * m.A);   // de paal op de hoek
+    const tw = z('hof/trapwand_links'); if (imgReady(tw)) ctx.drawImage(tw, 0, 0, 104, 560, m.x(22.36), m.y(-0.031), 104 / 324 * m.A, 1.88 * m.A);   // de paal op de hoek
   }
   // de steiger
-  hvZacht(m, 12.6, 2.2, 18.4, 1.1, 0.07, 'rgba(10,16,20,0.55)');
+  const D = HAVEN.dek; hvZacht(m, 12.6, D + 0.54, 18.4, 1.0, 0.07, 'rgba(10,16,20,0.55)');
   const sb = 8.671, sh = 1.343, sg = hvIm('steiger');
-  if (imgReady(sg)){ ctx.save(); ctx.beginPath(); ctx.rect(m.x(12.45), m.y(1.6), 18.15 * m.A, 1.6 * m.A); ctx.clip(); for (let i = 0; i < 3; i++) hvZet(sg, m, 12.45 + i * (sb - 0.005), 1.66, sb, sh, i % 2 === 1); ctx.restore(); }
-  hvZacht(m, 22.4, 1.68, 8.2, 0.48, 0.05, 'rgba(18,12,10,0.36)'); hvZacht(m, 13.8, 1.66, 8.5, 0.08, 0.03, 'rgba(18,12,10,0.34)');
-  hvProp('meerpaal', m, 16.6, 1.80, 0.42); hvProp('nettenrek', m, 17.75, 1.80, 0.92); hvProp('kist', m, 20.1, 1.80, 0.50); hvProp('meerpaal', m, 21.75, 1.80, 0.42, true); hvProp('balen', m, 28.35, 1.80, 0.66, true);
-  hvTouw(m, 13.3, 0.82, 16.55, 1.50, 0.16); hvTouw(m, 22.0, 1.05, 21.75, 1.50, 0.08);
+  if (imgReady(sg)){ ctx.save(); ctx.beginPath(); ctx.rect(m.x(12.45), m.y(D - 0.06), 18.15 * m.A, 1.6 * m.A); ctx.clip(); for (let i = 0; i < 3; i++) hvZet(sg, m, 12.45 + i * (sb - 0.005), D, sb, sh, i % 2 === 1); ctx.restore(); }
+  hvZacht(m, 22.4, D + 0.02, 8.2, 0.48, 0.05, 'rgba(18,12,10,0.36)'); hvZacht(m, 13.8, D, 8.5, 0.08, 0.03, 'rgba(18,12,10,0.34)');
+  hvProp('meerpaal', m, 16.6, D + 0.14, 0.42); hvProp('nettenrek', m, 17.75, D + 0.14, 0.92); hvProp('kist', m, 20.1, D + 0.14, 0.50); hvProp('meerpaal', m, 21.75, D + 0.14, 0.42, true); hvProp('balen', m, 28.35, D + 0.14, 0.66, true);
+  hvTouwen(m); for (const x of [13.7, 15.4, 17.2, 19, 20.8, 22.6, 24.4, 26.2, 28]) hvSchuim(m, x, D + 1.17, 0.22, 0.05, 4, Math.round(x * 10), 0.7);
   for (const x of [10.645, 28.575]){ hvZet(hvIm('trapvoet'), m, x, 2.3, 3.32, 0.722); }
   // boven op straat en op de kade
   hvProp('balen', m, 9.75, 0.13, 0.80); hvProp('kist', m, 7.02, 0.15, 0.50); hvProp('vuurpaal', m, 23.05, 0.12, 1.42, true); hvProp('amforen', m, 29.2, 0.12, 0.66, true);
@@ -67182,26 +67192,30 @@ function hvSchuim(m, x, y, rx, ry, n, zaad, a){      // witte streepjes die opko
     ctx.globalAlpha = 0.6 * a * Math.sin(Math.PI * u); ctx.beginPath(); ctx.ellipse(m.x(x + (vhsKans(k + 3, i + zaad) * 2 - 1) * rx), m.y(y + vhsKans(k, i + 40) * ry), b * m.A, Math.max(0.8, 0.007 * m.A), 0, 0, 7); ctx.fill(); }
   ctx.restore();
 }
+function hvTouwen(m){ hvTouw(m, 13.3, 0.82, 16.55, HAVEN.dek - 0.16, 0.16); hvTouw(m, 22.0, 1.05, 21.75, HAVEN.dek - 0.16, 0.08); }
 function hvTouw(m, x1, y1, x2, y2, zak){
   if (Math.min(x1, x2) > m.r || Math.max(x1, x2) < m.l) return;
   ctx.save(); ctx.lineCap = 'round'; ctx.beginPath(); for (let i = 0; i <= 20; i++){ const u = i / 20; ctx[i ? 'lineTo' : 'moveTo'](m.x(x1 + (x2 - x1) * u), m.y(y1 + (y2 - y1) * u + zak * 4 * u * (1 - u))); }
   ctx.strokeStyle = 'rgb(56,42,30)'; ctx.lineWidth = 0.032 * m.A; ctx.stroke(); ctx.strokeStyle = 'rgb(150,118,84)'; ctx.lineWidth = 0.018 * m.A; ctx.stroke(); ctx.restore();
 }
 // na Amir: de schuine muren van de twee trappen
-function hvVoor(m0){ const m = hvMaat(m0); hvZet(vhIm('hof/trapwand_links'), m, 10.62, -0.031, 3.3642, 2.463); hvZet(vhIm('hof/trapwand_rechts'), m, 28.55, -0.031, 3.3642, 2.463); }
+// de trapwanden, en aan dek de zijkant van de boot voor zijn voeten langs. Alleen rond Amir: wie op de steiger loopt staat ervoor
+function hvVoor(m0){ const m = hvMaat(m0), bv = hvIm('boot_voor');
+  if (hvAanDek && imgReady(bv)){ ctx.save(); ctx.beginPath(); ctx.rect(m.x(vhA(playerX()) + HAVEN.nul - 0.8), m.y(-0.1), 1.6 * m.A, 1.16 * m.A); ctx.clip(); hvZet(bv, m, 12.5, 1.5 - 3.402 + 500 / 216, 10.1, 160 / 216); hvTouwen(m); ctx.restore(); }
+  hvZet(vhIm('hof/trapwand_links'), m, 10.62, -0.031, 3.3642, 2.463); hvZet(vhIm('hof/trapwand_rechts'), m, 28.55, -0.031, 3.3642, 2.463); }
 // de kamers: lading in het pakhuis, en in de molen het tandrad op de as van het waterrad
 function hvKamer(groundY, scale, cx){
   const b = binnenBij(world); if (!b || !b.hof) return;
   const A = CHAR_H * scale, m = { A, x: a => cx + (a - world), y: h => groundY - h * A, l: -1e9, r: 1e9 };
-  const zet = (n, wx, h, f, op = 0) => { const im = hvIm(n); if (!imgReady(im)) return; const br = h / hvVh(n, im) * A, x = cx + (wx - world); if (!op) stadZachteSchaduw(x - br * 0.58, x + br * 0.58, groundY, A);
-    ctx.save(); ctx.translate(x, groundY - (h + op) * A); if (f) ctx.scale(-1, 1); ctx.drawImage(im, -br / 2, 0, br, h * A); ctx.restore(); };
-  if (b.hof === 'pakhuis'){ zet('balen', -60480, 0.8); zet('balen', -60480, 0.62, true, 0.76); zet('amforen', -61330, 0.72); zet('kist', -61010, 0.5); return; }
-  const T = HAVEN.tandrad, im = hvIm('rad'); zet('kist', -70540, 0.46); zet('balen', -71060, 0.6);
+  const zet = (n, wx, h, f, op = 0, vloer = 0) => { const im = hvIm(n); if (!imgReady(im)) return; const br = h / hvVh(n, im) * A, x = cx + (wx - world); const y = groundY - (vloer ? vloer + 0.19 * CHAR_H : 0) * scale; if (!op) stadZachteSchaduw(x - br * 0.58, x + br * 0.58, y, A);
+    ctx.save(); ctx.translate(x, y - (h + op) * A); if (f) ctx.scale(-1, 1); ctx.drawImage(im, -br / 2, 0, br, h * A); ctx.restore(); };
+  if (b.hof === 'pakhuis'){ zet('balen', -61560, 0.8); zet('balen', -61560, 0.62, true, 0.76); zet('amforen', -60790, 0.72); zet('kist', -60560, 0.5, false, 0, 680); zet('balen', -60850, 0.7, true, 0, 680); return; }
+  const T = HAVEN.tandrad, im = hvIm('rad'); zet('kist', -71240, 0.5); zet('balen', -71200, 0.66, false, 0, 680);
   if (!imgReady(im)) return;
   const x = cx + (T.x - world), y = groundY - T.h * A, d = T.d * A;
   const st = vhIm('aankleding/droogpaal'); if (imgReady(st)) ctx.drawImage(st, 0, st.naturalHeight * 0.4, st.naturalWidth, st.naturalHeight * 0.3, x - 0.055 * A, y, 0.11 * A, T.h * A);   // de stijl onder de as
-  ctx.save(); ctx.globalAlpha = 0.4; ctx.translate(x - 0.05 * A, y + 0.06 * A); ctx.rotate(-hvDraai * 1.6); if (hvBak.schim) ctx.drawImage(hvBak.schim, -d / 2, -d / 2, d, d); ctx.restore();
-  ctx.save(); ctx.translate(x, y); ctx.rotate(-hvDraai * 1.6); ctx.drawImage(im, -d / 2, -d / 2, d, d); ctx.restore();
+  ctx.save(); ctx.globalAlpha = 0.4; ctx.translate(x - 0.07 * A, y + 0.09 * A); ctx.rotate(hvDraai); if (hvBak.schim) ctx.drawImage(hvBak.schim, -d / 2, -d / 2, d, d); ctx.restore();
+  ctx.save(); ctx.translate(x, y); ctx.rotate(hvDraai); ctx.drawImage(im, -d / 2, -d / 2, d, d); ctx.restore();
 }
 // ---- de achtergrond van The Dye Court, per huis (VHA) ----
 // Geen herhaalde rijen (STAD.rijen) maar een vaste indeling uit het normbeeld (design/stad/verfhof/bron/achtergrond/): elk huis
@@ -102649,7 +102663,7 @@ function readLevel(txt){
              ...(b.vhk ? { vhk: true } : {}),                 // de kelder van de Verfhof (VKELDER)
              ...(b.kelderVoor ? { kelderVoor: true } : {}),   // de kamer achter de kelder van voren (KVOOR)
              ...(b.shani ? { shani: true } : {}),             // het huis van Bibi Shani: de deur alleen als zij thuis is (SHANI)
-             ...(b.hof ? { hof: String(b.hof), hofDeur: Number(b.hofDeur), ...(b.hof2 ? { hof2: String(b.hof2), hofDeur2: Number(b.hofDeur2) } : {}) } : {}),   // hof2: een tweede deur (de haven). De kamer hoort bij een deur van de Verfhof (VERFHOF.kamers), hofDeur de deur binnen
+             ...(b.hof ? { hof: String(b.hof), hofDeur: Number(b.hofDeur), hofDeurH: Number(b.hofDeurH) || 0, ...(b.hof2 ? { hof2: String(b.hof2), hofDeur2: Number(b.hofDeur2), hofDeur2H: Number(b.hofDeur2H) || 0 } : {}) } : {}),   // hof2: een tweede deur (de haven). De kamer hoort bij een deur van de Verfhof (VERFHOF.kamers), hofDeur de deur binnen
              ...(b.hut ? { hut: String(b.hut), hutDeur: Number(b.hutDeur) } : {}),   // The Raid: de kamer hoort bij een hut (level.props), hutDeur de deur binnen (RM)
              ladders: (b.ladders || []).map(q => ({ x: Number(q.x), van: Number(q.van) || 0, naar: Number(q.naar) || 0, f: !!q.f })),
              // de winkel en de planken (zie "de winkel"); zonder deze regels vielen ze bij setLevel weg

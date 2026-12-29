@@ -9,9 +9,11 @@ De stadspoort met een wacht, een kraam, het pakhuis met een galerij, de trap oml
 watermolen (het rad draait door een gleuf in de kade), en de trap weer omhoog.
 
 - **Hoogtes.** Drie loopvlakken: de galerij, de straat en de kade, en de steiger (net zo laag als de hofvloer van The Dye Yard). De steiger is
-  net zo diep als de gewone vloer. Onder de kade loop je door.
+  net zo diep als de gewone vloer, en Amirs voeten staan er even ver van de rand als op straat (`HAVEN.dek`). Onder de kade loop je door.
+- **De boot.** Aan dek (`hvAanDek`) komt de zijkant van de boot voor zijn voeten langs (`boot_voor`, in `hvVoor`), het meest bij de boeg en de steven.
 - **Routes.** Beide trappen; kist, dek, balen, kajuit, kade; de tafel van de kraam, het dak van de kraam, de galerij. Twee keer omlaag zakt erdoor.
-- **Deuren.** Het pakhuis: beneden en het laadluik op de galerij, dezelfde kamer. De molen: de deur op de kade en de deur aan de steiger, dezelfde kamer.
+- **Deuren.** Binnen is het net als buiten: twee vloeren met een ladder, en de twee deuren recht boven elkaar. Het pakhuis: de straatdeur onder, het laadluik boven.
+  De molen: de deur aan de steiger onder, die op de kade boven.
 - **Het water.** In de molen zet E bij het tandrad de sluis dicht of open: het water uit de goot stopt van boven af, het rad loopt langzaam uit en komt weer op gang.
 
 ## Hoe de code werkt
@@ -22,14 +24,15 @@ watermolen (het rad draait door een gleuf in de kade), en de trap weer omhoog.
   y is 0 aan de achterkant van de straat en telt omlaag.
 - Functies: `hvStap` (rad, sluis), `hvPlats` (dunne vloeren), `hvAchter` (de overkant), `hvTeken`, `hvVoor`, `hvRadTeken`, `hvKamer`, `hvWater`.
 - **Het water** tekent het spel twee keer: in de verte, en over de grond van het spel heen (`hvTeken`). Vergeet je de tweede, dan zie je aarde tussen boot en steiger.
+  De golven zijn 24 beelden die rond lopen (`golf_1` tot `golf_4`, zes per vel, `HAVEN.golf`) en in elkaar overvloeien; `haven_bak.py golven` rekent ze uit.
 - `hvVerf` kleurt een plaat een keer om per stand van het licht en bewaart hem; geen filters per beeld.
-- Een kamer met twee deuren: `hof2` en `hofDeur2` in het `binnen`-item (`vhKamerDeuren`).
+- Een kamer met twee deuren: `hof2` en `hofDeur2` in het `binnen`-item (`vhKamerDeuren`), met `hofDeurH` en `hofDeur2H` voor de vloer waar de deur staat.
 - Bomen en struiken vanzelf (`drawProps`) staan uit als `hvAan()`.
 
 ## Assets
 
 `python3 tools/haven_bak.py` maakt alles in `design/stad/haven/` uit de zes Grok-platen in `bron/` en stukken van The Dye Yard (of een deel: `gebouwen`, `boot`,
-`steiger`, `spullen`, `verte`, `water`). Daarna `tools/gen-offline-manifest.py`.
+`steiger`, `spullen`, `verte`, `water`, `golven`). Daarna `tools/gen-offline-manifest.py`.
 
 Een spelbeeld van Kofara als enige referentie gaf Grok meteen de goede stijl. Voor losse spullen werkte "flat orthographic front elevation like a stage prop cut out of board".
 
