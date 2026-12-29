@@ -45,10 +45,13 @@ Bak altijd beide sets: `bak.py [werkmap]` en `bak.py [werkmap] licht`.
 `tools/brandbandiet/bak.py` bakt de goedgekeurde film (v3, `tools/brandbandiet/film/`) om. De werkmap met de geknipte beelden staat op
 `/mnt/project-files/torch-finisher/bouw/`, de originelen van Grok in `karakters/amir/vuur/brandbandiet/bron/`. Het geluid staat in lagen in
 `tools/brandbandiet/film/geluid15.py` (in de werkmap draaien, daarna `tools/brandbandiet/geluid.py`): de klap en de inslag, de krachtkreet, het schroeien als de fakkel erin
-gaat, de steekvlam, het brandende vlees en de fakkel die uit de wond komt, elk met vier versies; `KEUS` zegt welke in het spel zit. De houten klap van een gewone slag speelt hier niet vanzelf (`vsTref` geeft
+gaat, de steekvlam, het brandende vlees, de fakkel die uit de wond komt, de stoot door zijn neus en de whoosh naar de vlam, elk met vier versies; `KEUS` zegt welke in het spel zit. De houten klap van een gewone slag speelt hier niet vanzelf (`vsTref` geeft
 bij de finisher `null` terug), daarom zit hij in de opname. Opnames in
 `karakters/amir/vuur/brandbandiet/bron/geluid/`. De kreet komt uit `amirpijn2` en `amirpijn4` op hun eigen toonhoogte: lager en trager klonk hij als een
-volwassen man (Tom, 29-12-2026). Test: `node tools/brandbandiet_test.js`.
+volwassen man (Tom, 29-12-2026).
+
+**Stil en dan bam** (Tom, 30-12-2026): net voor de stoom uit zijn neus zakt al het andere geluid weg (`STIL` in `geluid15.py`), en in het spel ook de muziek (`BRB.stil`,
+via `deurDemp`). Je hoort dan alleen de stoot door zijn neus en de whoosh; op de vlam (`TX`) is alles in een keer terug. Test: `node tools/brandbandiet_test.js`.
 
 ## Hierna
 

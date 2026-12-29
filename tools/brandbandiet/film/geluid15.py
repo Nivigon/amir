@@ -1,5 +1,6 @@
-"""Het geluid van de brandende bandiet in lagen: de basis plus zes geluiden met elk vier versies (Tom, 29-12-2026: de klap, jongere kreet, vlees dat
-brandt, en de fakkel die uit de wond komt). Schrijft lagen/<naam><versie>.wav en de mix van KEUS als geluid15.wav.
+"""Het geluid van de brandende bandiet in lagen: de basis plus acht geluiden met elk vier versies (Tom, 29-12-2026: de klap, jongere kreet, vlees dat
+brandt, de fakkel die uit de wond komt, de stoot door zijn neus en de whoosh naar de vlam). Tijdens de neusstoot zakt al het andere weg (STIL), en op
+de vlam is alles in een keer terug. Schrijft lagen/<naam><versie>.wav en de mix van KEUS als geluid15.wav.
 Opnames uit ElevenLabs: karakters/amir/vuur/brandbandiet/bron/geluid/ . Begint op T0 van de film."""
 import numpy as np,subprocess,sys,os,glob
 from scipy.signal import butter,sosfilt
@@ -7,7 +8,7 @@ from scipy.io import wavfile
 SR=44100; S=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../../sounds'))+'/'
 import sys;sys.path.insert(0,'/tmp/bouw')
 import film13 as F
-KEUS=dict(klap=1,kreet=1,schroei=4,vlam=2,vlees=2,eruit=4)      # welke versie in het spel zit
+KEUS=dict(klap=1,kreet=1,schroei=4,vlam=2,vlees=2,eruit=4,neus=3,woesj=2)      # welke versie in het spel zit
 BRON=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../../karakters/amir/vuur/brandbandiet/bron/geluid/')
 T0,TR,TW,TA,TD,TX,TU,TS,TV,EIND=[getattr(F,k) for k in('T0','TR','TW','TA','TD','TX','TU','TS','TV','EIND')]
 TB=F.TB; TR2=F.TR2
@@ -22,6 +23,7 @@ def zet(a,t,g,uit=None):
     a=a.copy()
     if uit: n=int(uit*SR); a=a[:n]; k=min(len(a),int(.12*SR)); a[-k:]*=np.linspace(1,0,k)
     i=int(t*SR); n=min(len(a),len(X)-i); X[i:i+n]+=a[:n]*g
+STIL=(TB+.24,TB+.38,TX-.02,.2)      # vanaf wanneer het wegzakt, wanneer het laag is, wanneer alles weer vol is, en hoeveel er overblijft
 R=np.random.default_rng(3)
 def bp(x,a,b): return sosfilt(butter(2,[a,b],'band',fs=SR,output='sos'),x)
 def sis(d,vorm):          # vlees op een hete plaat: ruis met grillige vetspatten
@@ -36,9 +38,7 @@ def ruis(d,lo,hi): return bp(R.standard_normal(int(d*SR)),lo,hi)
 zet(l('vuur/fakkel_zwaai'),TR-.14,.6)      # de uithaal: speelt het spel zelf al, valt voor het begin van de mp3
 zet(l('banditpijn',.8,'lowpass=f=1800'),TR+.08,.5)
 zet(l('rei_dreun',1.0,'lowpass=f=500'),TA+.30,.55,.35)      # zijn zware stap
-n=int(.55*SR); zet(ruis(.55,700,3800)*np.interp(np.arange(n)/SR,[0,.08,.55],[0,1,0])**1.5*.5,TB+.42,.16)   # hij blaast zacht door zijn neus
 hart(TB+.55,.95); hart(TB+.14,.95)          # de blik: alles valt stil, alleen zijn hart
-d=TX-TB; n=int(d*SR); zet((ruis(d,80,420)*2.4+ruis(d,900,3000)*.5)*np.linspace(0,1,n)**5,TB,.5)
 zet(l('rei_dreun',.6),TX-.01,.9,1.); zet(l('vuur/spuw_lang',.8),TX+.05,.5,1.1); zet(l('nando/pijn',.7,'lowpass=f=1900'),TX+.18,.5,.9)   # hij vat vlam
 zet(l('vuur/fakkel_zwaai',.95),TU-.01,.7); zet(l('rei_dreun',.9,'lowpass=f=600'),TU+.10,.7,.4); zet(l('vuur/spuw_kort',1.1),TU+.03,.5,.5)
 d=EIND-TX-.1; n=int(d*SR); e=np.interp(np.arange(n)/SR,[0,.3,TS-TX,TV-TX,TV-TX+.2,d],[0,.8,.8,.7,1,.3]); k=ruis(d,60,500)*e; zet(k/np.abs(k).max(),TX+.05,.28)      # het lage grommen van het vuur zelf
@@ -75,8 +75,16 @@ for v in range(1,5):
     laag(f'vlees{v}'); a=opn(f'vlees{v}'); a=a[int(.35*SR):-int(.2*SR)]; a*=.12/np.sqrt((a**2).mean())
     d=TV+1.1-TR; u=np.arange(int(d*SR))/SR+TR
     zet(lang(a,d)*np.interp(u,[TR,TR+.15,TB-.1,TB+.1,TX-.02,TX+.15,TR2,TR2+.1,TU+.1,TU+.4,TV,TV+1.1],[0,.5,.4,.12,.25,1.5,1.4,.75,.8,1.3,1.2,0]),TR,1.)
+# de stoot door zijn neus: begint net voor de stoom te zien is
+for v in range(1,5): laag(f'neus{v}'); zet(opn(f'neus{v}'),TB+.36,1.5)
+# de whoosh: omgekeerd (zuigt naar de vlam toe en breekt vlak ervoor af) en gewoon (klapt op de vlam zelf). 1 omgekeerd, 2 allebei, 3 gewoon, 4 lang omgekeerd en gewoon
+def top(a): h=int(.03*SR); return np.argmax(np.convolve(a*a,np.ones(h)/h,'same'))
+for v,(zuig,na) in enumerate([(4,None),(2,2),(None,3),(3,1)],1):
+    laag(f'woesj{v}')
+    if zuig: a=opn(f'zuig{zuig}'); a=a[:top(a)+int(.03*SR)]; a=a[-int((.85 if v==4 else .5)*SR):]; k=int(.05*SR); a[:k]*=np.linspace(0,1,k); a[-400:]*=np.linspace(1,0,400); zet(a,TX-.03-len(a)/SR,1.15)
+    if na: a=opn(f'woesj{na}'); i=top(a); a=a[max(0,i-int(.09*SR)):]; a[:300]*=np.linspace(0,1,300); zet(a,TX-.03,1.3,1.)
 os.makedirs('lagen',exist_ok=True)
 for n,x in LG.items(): x[-int(.25*SR):]*=np.linspace(1,0,int(.25*SR)); wavfile.write(f'lagen/{n}.wav',SR,(np.tanh(x*.55)*32000).astype(np.int16))
-X=LG["basis"]+sum(LG[k+str(v)] for k,v in KEUS.items()); X=np.tanh(X*1.1)*.9; wavfile.write('geluid15.wav',SR,(X*32000).astype(np.int16))
+VOOR=("neus","woesj"); X=(LG["basis"]+sum(LG[k+str(v)] for k,v in KEUS.items() if k not in VOOR))*np.interp(np.arange(len(LG["basis"]))/SR,[STIL[0],STIL[1],STIL[2],STIL[2]+.015],[1,STIL[3],STIL[3],1])+sum(LG[k+str(KEUS[k])] for k in VOOR); X=np.tanh(X*1.1)*.9; wavfile.write('geluid15.wav',SR,(X*32000).astype(np.int16))
 R_=lambda x,a,b: 20*np.log10(1e-5+np.sqrt((x[int(a*SR):int(b*SR)]**2).mean()))
 for n,x in sorted(LG.items())+[('mix',X)]: print(f'{n:9}',*['%4d'%R_(x,a,a+.3) for a in np.arange(TR-.1,TV+1.2,.3)])

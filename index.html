@@ -17581,14 +17581,14 @@ function deurVersterker(){
   return deurGain;
 }
 // de muziek even wegdrukken en daarna weer laten opkomen
-function deurDemp(lang = SFX_DEUR.duur + SFX_DEUR.uit, tot = SFX_DEUR.demp){
+function deurDemp(lang = SFX_DEUR.duur + SFX_DEUR.uit, tot = SFX_DEUR.demp, terug = SFX_DEUR.terug){
   if (!MUZIEK[muziekNu]) return;
   const vol = MUZIEK[muziekNu].vol;
   clearTimeout(bg.dempT);
   sndRamp(bg, vol * tot, 0.25, false);
   // na afloop dempT weer leeg, anders laat kivMuzStap de muziek niet meer zakken onder Kivuli; terug naar het volume
   // dat nu hoort (met Kivuli erbij zachter)
-  bg.dempT = setTimeout(() => { bg.dempT = 0; sndRamp(bg, muzDoelVol(), SFX_DEUR.terug, false); }, lang * 1000);
+  bg.dempT = setTimeout(() => { bg.dempT = 0; sndRamp(bg, muzDoelVol(), terug, false); }, lang * 1000);
 }
 // het volume van de gewone muziek zoals het nu hoort: vol, of gedempt zolang Kivuli's muziek speelt
 function muzDoelVol(){
@@ -32827,6 +32827,7 @@ const BRB_LICHT = CB_AAN || KLEIN;                 // het Chromebook-profiel of 
 const BRB = { dir: 'karakters/amir/vuur/brandbandiet/' + (BRB_LICHT ? 'licht/' : ''), schuif: 0.11, vel: { as: '_as', elite: '_elite', joyembe: '_joyembe' },
   dichtbij: 9,                                     // zoveel Amir ver: dan pakt hij het vel van deze soort bandiet vast uit
   geluid: 'sounds/vuur/brandbandiet_proef.mp3', vol: 0.55,   // tijdelijk: gemengd uit bestaande spelgeluiden, op de maat van de film (tools/brandbandiet/geluid.py)
+  stil: { na: 0.24, tot: 0.15, terug: 0.05 },      // zo lang na het begin van de blik (TB) zakt ook de muziek weg, tot dit deel; op de vlam (TX) is ze in een keer terug
   as: { na: 0.25, duur: 1.35, vlok: 1.5 },         // zoveel later dan hij ligt valt hij uiteen, zo lang duurt dat, en zo lang zweeft de laatste vlok nog
   schok: [['TA', 0.32, 0.1], ['TX', 0, 0.3], ['TU', 0, 0.2], ['TV', 0, 0.16]] };   // [moment, erna, hoe hard]
 // Licht houden (Tom, 29-12-2026: "heel vet wel laggy"). De bandiet met zijn vuur wordt niet elk beeld opnieuw opgebouwd maar hz keer per seconde,
@@ -32906,6 +32907,7 @@ function finStap(dt){
   const T = fin.J.tijd, oud = r.t; r.t += dt; hitstop = 0;
   if ((r.n = (r.n || 0) + 1) > 6 && !fin.zuinig){ r.som = (r.som || 0) + dt; if (r.n > 20 && r.som / (r.n - 6) > BRB_VAART.traag) fin.zuinig = true; }   // dit toestel haalt het niet: lichter verder
   if (shake > 0) shake = Math.max(0, shake - dt);
+  const st = T.TB + BRB.stil.na; if (oud < st && r.t >= st && wantSound) deurDemp(T.TX - r.t, BRB.stil.tot, BRB.stil.terug);   // de stoot door zijn neus: alles even zacht
   for (const [k, na, hard] of BRB.schok) if (oud < T[k] + na && r.t >= T[k] + na) shake = Math.max(shake, hard);
   const u = Math.min(1, (r.t - T.TR) / BRB.schuif), k = u * u * (3 - 2 * u); r.schuif = 1 - k;
   world = r.x0 + (finAmirX(r, r.t) - r.x0) * k;
