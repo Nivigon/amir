@@ -10,7 +10,7 @@
 //   node tools/blindstrike_test.js --tot 5       stop na dit station (met --vanaf: delen naast elkaar, zoals 0-4, 5-7 en vanaf 8)
 //   node tools/blindstrike_test.js --fc          Test 115: de versie met Full Circle (stations 2 en 3 de draai op de pop, 11 de bandiet
 //                                               die eerst moet missen; --fout steekt daar te vroeg, --over slaat hem over)
-//   node tools/blindstrike_test.js --oefen 0    Practice your skills: oefening 0 tot en met 4, drie keer goed en dan E (terug naar de lijst)
+//   node tools/blindstrike_test.js --oefen 0    Practice your skills: oefening 0 tot en met 5, drie keer goed en dan E (terug naar de lijst)
 //   node tools/blindstrike_test.js --debug       elke seconde de stand
 'use strict';
 const fs = require('fs');
@@ -128,6 +128,13 @@ function speler(opties){
     }
     if (pop && wachtend && st.eis === 'rol' && !m.eis.rol){ if (naar(pop.x + 560)) { los(); reeks = [[60, 'v', 'tik']]; } return; }
     if (pop && wachtend && spear && st.eis === 'popRol' && !m.eis.popRol){ if (naar(pop.x + 560)) rolWorp(); return; }
+    // Turn and throw: dichtbij beginnen, naar rechts wegrollen, dan links vasthouden en F; met --fout eerst zonder het pijltje terug
+    if (pop && wachtend && spear && st.eis === 'popContra' && !m.eis.popContra){
+      if (!naar(pop.x + 180)) return;
+      const mis = opties.fout && !B.contraMis; B.contraMis = true;
+      B.log.push([mis ? 'terug: zonder pijltje' : 'terug: rol en gooi', B.t.toFixed(1), Math.round(world - pop.x)]);
+      los(); reeks = [[2, 'ArrowRight', true], [20, 'v', 'tik'], [1, 'ArrowRight', false], [10, 'ArrowLeft', !mis], [1, 'f', 'tik'], [12, 'ArrowLeft', false], [70, null]]; return;
+    }
     // de perfecte worp: F op het tikje voor de landing (rolframe 21 t/m 23, dus 0,63 tot 0,72 s na V); met --fout eerst
     // een keer te vroeg en een keer goed maar niet perfect, om de antwoorden van de gids te zien
     if (pop && wachtend && spear && st.eis === 'popPerfect'){
