@@ -9,9 +9,11 @@ De stadspoort met een wacht, een kraam, het pakhuis met een galerij, de trap oml
 watermolen (het rad draait door een gleuf in de kade), en de trap weer omhoog.
 
 - **Hoogtes.** Drie loopvlakken: de galerij, de straat en de kade, en de steiger (net zo laag als de hofvloer van The Dye Yard). De steiger is
-  net zo diep als de gewone vloer, en Amirs voeten staan er even ver van de rand als op straat (`HAVEN.dek`). Onder de kade loop je door.
+  net zo diep als de gewone vloer, en Amirs voeten staan er even ver van de rand als op straat (`HAVEN.dek`). Hij is van dezelfde grond als de straat (`straat.webp`), met zijn voet in het water. Onder de kade loop je door.
 - **De boot.** Aan dek (`hvAanDek`) komt de zijkant van de boot voor zijn voeten langs (`boot_voor`, in `hvVoor`), het meest bij de boeg en de steven.
-- **Routes.** Beide trappen; kist, dek, balen, kajuit, kade; de tafel van de kraam, het dak van de kraam, de galerij. Twee keer omlaag zakt erdoor.
+  Lopend blijf je aan boord (`HAVEN.reling`, in `hvStap`). Bij de loopplank (`HAVEN.plank`, met een pijl) zak je met een keer omlaag op de steiger; de rest van het dek is dicht.
+  De plank is voorlopig: een stuk van de kajuitdeur, geen eigen Grok-plaat.
+- **Routes.** Beide trappen; kist, dek, balen, kajuit, kade; de tafel van de kraam, het dak van de kraam, de galerij. Twee keer omlaag zakt erdoor, behalve op het dek van de boot.
 - **Deuren.** Binnen is het net als buiten: twee vloeren met een ladder, en de twee deuren recht boven elkaar. Het pakhuis: de straatdeur onder, het laadluik boven.
   De molen: de deur aan de steiger onder, die op de kade boven.
 - **Het water.** In de molen zet E bij het tandrad de sluis dicht of open: het water uit de goot stopt van boven af, het rad loopt langzaam uit en komt weer op gang.
@@ -38,5 +40,5 @@ Een spelbeeld van Kofara als enige referentie gaf Grok meteen de goede stijl. Vo
 
 ## Nakijken
 
-`node tools/haven_test.js` (of een deel: `lopen`, `springen`, `deuren`), en `node tools/haven_test.js foto <map>` voor schermbeelden bij dag, avond en nacht.
+`node tools/haven_test.js` (of een deel: `lopen`, `springen`, `boot`, `deuren`), en `node tools/haven_test.js foto <map>` voor schermbeelden bij dag, avond en nacht.
 De maten van de hof zijn gedeeld: draai na een wijziging aan `vh`-functies ook `tools/verfhof_test.js`.
