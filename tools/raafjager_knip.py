@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Knipt de raaf van de Ring of Ravens in de lucht (SRAAF.jaag) uit de Grok-clips 8, 9 en 10 in design/raaf/bron/.
+"""Knipt de raaf van de Ring of Ravens in de lucht (ROSA.jaag) uit de Grok-clips 8, 9 en 10 in design/raaf/bron/.
 
 Per set een vel (design/raaf/<set>.webp) en samen jager.json, in de vorm van raaf.json (zie notities/raaf.md). Het anker is het
 midden van zijn lijf, dat rustig meeschuift met de clip; bij `land` zijn het zijn poten. Kijkt naar links; `bocht` begint naar
