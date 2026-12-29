@@ -3,12 +3,14 @@
 
     python3 tools/logkijk.py log.csv [--tester designer] [--vanaf 2026-12-25] [--kaart ishmul]
 
-log.csv: de Sheet "Amir testers log" via Bestand, Downloaden, Csv. Ook goed: json met een rij per regel. Alleen Survival en
+log.csv: de Sheet "Amir testers log" via Bestand, Downloaden, Csv. Ook goed: json met een rij per regel, of het antwoord van de Sheets API (range en values). Alleen Survival en
 Co-op. Drie tabellen:
   1. per kit (wapen): potjes, mediaan en beste ronde, kills en treffers op de speler per minuut
   2. per kit wat hij per minuut doet (moves), waarmee hij doodt, en wat hij kocht maar niet gebruikte
   3. per ronde: seconden, geraakt en de moves (veld perRonde, sinds 25-12-2026): hier zie je waar een kit vastloopt
 Dubbele regels (een regel kan twee keer aankomen) tellen een keer. Weinig potjes zegt weinig: het aantal staat er steeds bij.
+Met --lag: per regel (alle spelers en levels, --tester en --vanaf werken) de fps, de ping en de route, elke vastloper met wat er toen
+gebeurde, en per ronde de fps, de rekentijd en het geheugen (LAGM, zie notities/testerlog.md).
 Een kit vergelijken kan alleen eerlijk met hetzelfde startgoud, dezelfde drukte en op dezelfde kaart; de tabel zet ze daarom apart."""
 import argparse, csv, datetime, json, re, statistics as st
 from collections import Counter, defaultdict
@@ -18,6 +20,7 @@ GEBRUIK = {'stootsterk': ['stoot'], 'stootbeide': ['stoot'], 'iluvatar': ['iluva
 # alles wat een kit kan, om te zien wat iemand nooit gebruikt
 KAN = {'fakkel': ['tik', 'klap', 'spuwKlein', 'spuwGroot', 'vuursprong', 'rolVuur', 'slagVuur', 'stoot', 'stootVuur', 'slok', 'rol', 'drink'],
        'speer': ['steek', 'worp', 'zwaai', 'draaislag', 'stof', 'rol', 'drink'], 'stokken': ['stokslag', 'blok', 'grondklap', 'rol', 'drink']}
+KOLOMMEN = 'tijd tester nieuw apparaat soort level modus wapen tribe outfit duur_s uitgespeeld doden doodsoorzaak plek_x kills goud extra'.split()   # de Sheet via de Sheets API: {"range", "values"}
 GOUD = ('startgoud', 'winkelNa', 'drukte')   # drukte: start/erbij/groei/tempo van de lobby
 
 
@@ -35,7 +38,9 @@ def datum(v):
 
 def lees(pad):
     with open(pad, encoding='utf-8-sig', newline='') as f:
-        if pad.endswith(('.json', '.jsonl')): rijen = [json.loads(l) for l in f if l.strip()]
+        tekst = f.read() if pad.endswith(('.json', '.jsonl', '.txt')) else ''
+        if tekst.startswith('{"range"'): rijen = [dict(zip(KOLOMMEN, r)) for r in json.loads(tekst)['values'] if r and r[0] != 'tijd']
+        elif tekst: rijen = [json.loads(l) for l in tekst.splitlines() if l.strip()]
         else: rijen = list(csv.DictReader(f))
     for r in rijen:
         ex = r.pop('extra', None)                      # de velden zonder eigen kolom
@@ -55,6 +60,20 @@ def ontdubbel(rijen):
     return uit
 
 
+def lag(rijen):
+    for r in rijen:
+        if not (r.get('fps') or r.get('soort') == 'vast'): continue
+        f, p, s = r.get('fps') or {}, r.get('ping') or {}, r.get('stil') or {}
+        print(f"\n{r.get('gespeeld') or r.get('tijd')}  {r.get('tester')}  {r.get('level')}  {r.get('soort')}  {r.get('duur_s') or 0} s  "
+              f"fps {f.get('gem', '-')} (laagst {f.get('min', '-')})  ping {p.get('gem', '-')} (max {p.get('max', '-')})  {r.get('route') or ''}")
+        for q in s.get('l') or []:
+            br = q.get('br'); wat = f"browser {br[0]} ms, onze code {br[1]} ms {q.get('wie', '')}" if br else 'browser meldt geen lang beeld' if 'js' in q else ''
+            print(f"  hing {q['ms']} ms op {q['t']} s in {q['f']}, {q['v']} vijanden  {wat}" + ''.join(f'  {n} {q[k]}' for k, n in (('js', 'js ervoor'), ('mb', 'heap'), ('pl', 'plaatjes'), ('dk', 'doeken')) if k in q))
+        for q in p.get('l') or []: print(f"  pingpiek {q['ms']} ms op {q['t']} s in {q['f']}, wachtrij {q.get('bb')} KB")
+        for q in r.get('perRonde') or []:
+            if q.get('fps'): print(f"  r{q['r']:<3} {q['t']:4} s  fps {q['fps'][0]:3} (laagst {q['fps'][1]:3})  js {q.get('js', 0):3} ms  {q.get('v', 0):3} vijanden  MB heap/doeken/plaatjes {'/'.join(map(str, q.get('mb') or []))}")
+
+
 def per_min(teller, minuten, n=9):
     return '  '.join(f'{k} {v / minuten:.1f}' for k, v in teller.most_common(n)) if minuten else '-'
 
@@ -62,7 +81,10 @@ def per_min(teller, minuten, n=9):
 def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument('log'); a.add_argument('--tester'); a.add_argument('--vanaf'); a.add_argument('--kaart')
+    a.add_argument('--lag', action='store_true')
     o = a.parse_args(); vanaf = datum(o.vanaf) if o.vanaf else None
+    if o.lag:
+        return lag([r for r in ontdubbel(lees(o.log)) if (not o.tester or r.get('tester') == o.tester) and (not vanaf or (datum(r.get('tijd')) or datetime.date.min) >= vanaf)])
     R = [r for r in ontdubbel(lees(o.log)) if getal(r.get('ronde')) >= 1 and 'coop' in str(r.get('modus') or 'coop') and not r.get('epLevel')
          and (not o.tester or r.get('tester') == o.tester) and (not o.kaart or r.get('map') == o.kaart)
          and (not vanaf or (datum(r.get('tijd')) or datetime.date.min) >= vanaf)]

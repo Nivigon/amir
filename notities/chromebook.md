@@ -147,3 +147,8 @@ plaatjes niet binnen zijn krijgt de speler het oude winkelscherm (`wkkKan`, `wkk
 Vervolg (13-12, laat): het oude winkelscherm was weg, maar in de winkelkamer ontbraken plaatjes ("Er ontbreekt een
 plaatje"). De plaatjes van de kamer zelf (bordjes, labels, knoppen, de artikelen) kwamen pas bij het openen; nu laden ze
 mee met het level (`wkkVoorLaad`, zie `notities/laadpoort.md`).
+
+Vervolg (28-12, avond): twee potjes op The Broken Tower, Rosa als gast, route `lan`, elke pingpiek met lege rijen. Haar fps ging van 45
+in de eerste rondes naar 19 tot 24 vanaf ronde 14, en haar ping liep mee op (50 naar 166 ms). De lange vastlopers (5,2 s, bijna 7 s en ruim 11 s)
+vielen in de winkel, The Dye Court en bij een rondewissel, zonder vijanden; de host hing nooit en zag twee ervan als pingpiek van 5 s. Op Ishmul en The Raid
+zakte ze eerder net zo, dus het is niet deze map. Of het geheugen volloopt was niet te zien: daarom de lagmeting (`LAGM`, `notities/testerlog.md`).
