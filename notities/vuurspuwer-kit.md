@@ -340,7 +340,7 @@ ook van de andere kant. De stoot raakt na 0,3 s en is klaar na 0,9 s (Mwenge 12:
 
 - Heavy Iron Torch brandt koperoranje, Ilúvatar witgoud, de gewone fakkel zoals altijd. Het geldt voor de vlam, de spuw, de backjump, de fontein, de treffer en het vuur
   dat hij op de grond legt.
-- `VF.toon` heeft per kleur een paar mengstappen over het gewone vuur (`vfVerf`), dus er zijn geen extra beelden op schijf. Het vuur op de grond wordt per beeld bewaard (`vfToonCel`). `vfToon(fak)` kiest. Snake Oil verandert de kleur niet: dat zijn groene druppels (`OLIE`).
+- `VF.toon` heeft per kleur een paar mengstappen over het gewone vuur (`vfVerf`), dus er zijn geen extra beelden op schijf. Het vuur op de grond wordt per beeld bewaard (`vfToonCel`). `vfToon(fak)` kiest. Snake Oil verandert de kleur niet: dat zijn gifgele druppels (`OLIE`).
 - Van de Heavy Iron Torch waaien een paar zwarte asvlokken zolang hij brandt (`VA_AS`, `vaAsTeken`).
 - Met het Chromebook-profiel (`CB_AAN`) kleurt de spuw op halve maat, waaien er 4 vlokken in plaats van 9 en heeft Snake Oil ongeveer de helft van de druppels en de damp.
 - Teamgenoten zien het ook: de letter van zijn fakkel zit al in `_vaNaam`. Rood en zandgeel blijven vrij voor de robijnfakkel.
@@ -447,13 +447,13 @@ blijft de oude slok met wachttijd. **In een episode** begint elk level met een v
 Het is steeds dezelfde kalebas, die luxer wordt en alles houdt wat hij al kon. De upgrades gaan op volgorde (`na`) en zijn niet te verkopen. Undo zet terug wat er in zat (`mpcLaatste.kal`), tot je eruit dronk.
 
 **Snake Oil** (`helolie`, 27-12-2026, opdracht van Tom; heette tot 29-12-2026 Brighter Burning Oil, in de code heet het nog helder of `hel`), te koop bij Jeradi en nergens anders: 35 goud, na ronde 12 elke 3 rondes 1 goud meer. Alles wat er op dat moment in de kalebas zit wordt
-helder (`kal.b`): 4 slokken, met Big belly 6. Een heldere slok gaat als eerste op en geeft een helder, groen vuurpunt (`vsHel`). Elke spuw met een heldere punt verbruikt er een (`vsNeemHel`) en doet
+helder (`kal.b`): 4 slokken, met Big belly 6. Een heldere slok gaat als eerste op en geeft een helder, gifgeel vuurpunt (`vsHel`). Elke spuw met een heldere punt verbruikt er een (`vsNeemHel`) en doet
 0,25 meer (`KAL.hel.meer`): klein 1,25, groot 2,25 op iedereen, en de vlam van de backjump. De brandende grond blijft 0,25 per tik, want die zou anders verdubbelen. Met de gewone fakkel is een kleine
 heldere spuw plus de zware klap precies een bandiet (1,25 + 1,75 = 3), en een grote plus een tik ook (2,25 + 0,75). Wat er later bij komt is gewone drank. Kopen kan niet met een lege kalebas of als alles al
-helder is; er is geen Undo en verkopen kan niet. In een episode gaat het mee naar het volgende level (`hel` in `tas0`). Het vakje C krijgt een groene rand. Is het volgende vuur helder (`vsHelNu`), dan druipt de
-brandende fakkel gifgroen en spatten er druppels met de spuw mee, vooral aan het eind, in een boogje naar beneden (`OLIE`, `olieFakkel`, `olieSpuw`). Ze landen met de plas, de damp en het gesis van het gif op
+helder is; er is geen Undo en verkopen kan niet. In een episode gaat het mee naar het volgende level (`hel` in `tas0`). Het vakje C krijgt een gele rand. Is het volgende vuur helder (`vsHelNu`), dan druipt de
+brandende fakkel gifgeel (`OLIE.kleur`, geler dan het groene gif op de speer) en gaan er bij de spuw druppels een klein stukje met de vlam mee, in een boogje naar beneden dicht bij de fakkel (`OLIE`, `olieFakkel`, `olieSpuw`). Ze landen met de plas, de damp en het gesis van het gif op
 de speer (`gifLand`, `gifSis`), zachter. Zolang het actief is knettert de fakkel harder: een tweede, hogere lus van `fakkelvuur.mp3` (`olieKnetter`), uit met Torch fire sound. Het vuur houdt de kleur van de
-fakkel. Teamgenoten zien en horen het ook (het vierde getal van `vv`). De kalebas in zijn hand verandert niet: dat zou midden in een gevecht een nieuwe set van 300 beelden vragen. Proef: `kalebas_test.js --deel olie`.
+fakkel. Teamgenoten zien en horen het ook (het vierde getal van `vv`). De olie komt van de Amberfang, de zeldzaamste slang die er is (nog niet in het spel, zie `notities/slangen.md`). De kalebas in zijn hand verandert niet: dat zou midden in een gevecht een nieuwe set van 300 beelden vragen. Proef: `kalebas_test.js --deel olie`.
 
 **Dew Gourd**: in de tas zonder plek te kosten (`isl_dauw`), je zet hem zelf in itemvakje 1, 2 of 3. Een keer per ronde 2 slokken (`kalDauw`), en een keer per tussenronde 3 slokken met C bij
 water (`kalWaterBij`): een fontein, of de put in het dorp van The Raid (`putDeksel`). Nooit verder dan 5 (van de 6): vol krijg je hem alleen bij Duka. Kan hij niet, dan zegt hij waarom en is hij niet

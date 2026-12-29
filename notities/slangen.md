@@ -4,6 +4,9 @@ Namen voor de speler (Tom, 13-12-2026, uit The Snake Pit): de zwarte slang is de
 **Moonwind Viper** (uit het Rwenzara-gebergte, de Mountains of the Moon) en de fosforslang de **Stoneglow**. De zandslang
 heet gewoon sand snake. In de code blijven de codenamen (`zwart`, `knock`, `fosfor`).
 
+**Amberfang** (nog niet in het spel, wens van Tom, 29-12-2026): de gele, echt zeldzame slang waar de Snake Oil van Jeradi vandaan komt. Hij spuugt twee stukjes, op
+verschillende hoogte en met een andere snelheid dan de Nightfang. Eerst een omkleuring van `enemies/slang1/`, later een eigen model (Sheet, tabblad Ideeën). De naam is een voorstel van Claude.
+
 **Aankijken** (Tom, 13-12-2026, overal): het trucje van de fosforslang (gebukt stilzitten terwijl ze aanvallen) werkt
 alleen als Amir de dichtstbijzijnde aankijkt (`fosforKijkt`, in `fosforGroepStap`). Met je rug naar ze toe bijten ze gewoon.
 

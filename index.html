@@ -2243,7 +2243,7 @@
   .abvak.on{display:block}
   .abvak>img,.abvak>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
   .abvak>svg.drank,.abvak.drank>svg:not(.drank){display:none}.abvak.drank>svg.drank{display:block}   /* C van de vuurspuwer: een vlam, en in Mwenge 9 een druppel */
-  .abvak.hel{box-shadow:inset 0 0 0 2px #86dc3e,0 0 8px rgba(134,220,62,.75)}.abvak.hel>svg.drank{filter:sepia(1) hue-rotate(50deg) saturate(3.4) brightness(1.2)}   /* slokken met Snake Oil */
+  .abvak.hel{box-shadow:inset 0 0 0 2px #f0dc2a,0 0 8px rgba(240,220,42,.75)}.abvak.hel>svg.drank{filter:sepia(1) hue-rotate(18deg) saturate(3.6) brightness(1.35)}   /* slokken met Snake Oil */
   .abvak>img.klein{inset:12%;width:76%;height:76%;object-fit:contain}
   .abvak>.abgif{position:absolute;inset:10%;display:flex}.abgif svg{width:100%;height:100%}   /* het gif: het flesje uit de winkel */
   .abvak::after{content:'';position:absolute;inset:0;background:conic-gradient(transparent calc(var(--p) * 360deg),rgba(12,9,18,var(--d)) 0)}
@@ -33571,14 +33571,14 @@ function vsMuurStap(dt){
 // water. Voor dat water komen er dan fonteintjes uit de grond (kalBron). Het hele team ziet ze (kb in de stand), drinken kan alleen wie zelf de Dew Gourd heeft. In een episode begint elk level met
 // een volle kalebas (kalVol), komen er geen fonteintjes en telt een level als een ronde. In Mwenge en de sandbox blijft het de oude slok met zijn wachttijd.
 // Snake Oil (helolie, van Jeradi; heette tot 29-12-2026 Brighter Burning Oil): alles wat er bij het kopen in zit wordt helder (kal.b), in de code heet slangenolie dus "helder".
-// Een heldere slok gaat als eerste op en geeft een helder, groen vuurpunt
+// Een heldere slok gaat als eerste op en geeft een helder, gifgeel vuurpunt
 // (vsHel); het vuur dat je daarmee spuwt doet hel.meer extra op wie de vlam raakt, een keer. De brandende grond verandert niet. Wat er later bij komt is gewoon.
 // Zie "De kalebas" in notities/vuurspuwer-kit.md. ALLE GETALLEN OM BIJ TE STELLEN STAAN HIER:
 const KAL = {
   buik: 171 / 143,                                  // zoveel breder is het plaatje vanaf Big belly (BREED in tools/kalebas_icoon.py)
   slokken: 4, groot: 6,                             // zoveel gaan erin, en met kalgroot
   punt: 1,                                          // kalpunt: zoveel vuurpunten erbij
-  hel: { meer: 0.25, kleur: ['#e6ffa8', '#86dc3e', '#3f8a14'] },   // Snake Oil: zoveel extra schade per spuw en de kleur van een helder vuurpunt; de druppels en het geknetter staan bij OLIE
+  hel: { meer: 0.25, kleur: ['#fff9b0', '#f0dc2a', '#9a7d10'] },   // Snake Oil: zoveel extra schade per spuw en de kleur van een helder vuurpunt; de druppels en het geknetter staan bij OLIE
   dauw: { slot: 2, water: 3, tot: 5 },              // zoveel slokken uit de lucht (itemvakje) en bij water (C), en nooit verder dan tot
   water: { bij: 0.9, n: 2, klein: 0.42, op: 0.7, ver: 500 },   // bij: zo dichtbij (Amir), n: hooguit zoveel fonteintjes, klein: hun maat, op: s om op te komen, ver: niet binnen zoveel van ander water
   leegWacht: 1.5                                    // s tussen twee keer de hint dat hij leeg is
@@ -60609,13 +60609,13 @@ function gifUpdate(dt){
 }
 // de druppel komt op de grond: een plasje, een paar spatjes, damp en een sis. olie: een druppel Snake Oil (OLIE), zachter en uit de spuw met minder damp
 function gifLand(x, h, olie){
-  gifPlas.push({ x, h, t: 0 });
+  const geel = !!olie; gifPlas.push({ x, h, t: 0, geel });
   for (let i = 0; i < 4; i++)
     gifFx.push({ x, h: h + 1, vx: (Math.random() - 0.5) * 120, vh: 60 + Math.random() * 90, t: 0,
-      life: 0.25 + Math.random() * 0.15, r: 0.9 + Math.random() * 0.7, groen: true });
+      life: 0.25 + Math.random() * 0.15, r: 0.9 + Math.random() * 0.7, groen: true, geel });
   for (let i = 0, n = !olie ? 6 : olie.spuw ? (CB_AAN ? 1 : 2) : CB_AAN ? 2 : 4; i < n; i++)
     gifDamp.push({ x: x + (Math.random() - 0.5) * 14, h: h + 2 + i * 2, t: -i * 0.1, life: GIF_DRUP.damp * (0.75 + Math.random() * 0.5),
-      zw: Math.random() * 6.28, r: 7 + Math.random() * 5 });
+      zw: Math.random() * 6.28, r: 7 + Math.random() * 5, geel });
   if (!olie) gifSis();
   else if (olieSisNa <= 0 && olie.sis > 0.02){ gifSis(olie.sis); if (olie.spuw) olieSisNa = OLIE.spuw.pauze; }
 }
@@ -60653,11 +60653,12 @@ function gifTik(g){
   return true;
 }
 // ---- Snake Oil: de druppels en het geknetter (OLIE) ----
-// Zolang het volgende vuur slangenolie heeft (vsHelNu) druipt de fakkel gifgroen: een druppel groeit onder aan de kop, valt en sist op de grond, met de plas
+// Zolang het volgende vuur slangenolie heeft (vsHelNu) druipt de fakkel gifgeel (geler dan het gif op de speer, zoals het flesje): een druppel groeit onder aan de kop, valt en sist op de grond, met de plas
 // en de damp van het gif op de speer (gifLand). Uit de spuw vallen er meer. Het vuur houdt de kleur van de fakkel. Bij een teamgenoot hetzelfde (het vierde
 // getal van vv). Het geknetter is de opname van de fakkel, hoger en zonder laag, zacht bovenop het gewone vuur (olieKnetter). Besluit van Tom, 29-12-2026.
 const OLIE = { tussen: [0.9, 1.9], groei: 0.55, r: 4.4, onder: 9, sis: 0.4,   // de fakkel: s tussen twee druppels, zo lang groeit hij, maat, zo ver onder het midden van de kop (vuur.json), en hoe hard hij sist (keer GIF_DRUP.sis)
-  spuw: { elke: 0.05, van: 0.45, vaart: [170, 330], sis: 0.28, pauze: 0.13 },   // de spuw: s tussen twee druppels, vanaf zo ver langs de straal (de meeste aan het eind), hoe hard ze meevliegen, hoe hard ze sissen en hooguit een sis per zoveel s
+  spuw: { elke: 0.055, van: 0.02, tot: 0.15, vaart: [35, 120], sis: 0.28, pauze: 0.13 },   // de spuw: s tussen twee druppels, van en tot zo ver langs de straal (bij de fakkel), hoe hard ze meegaan, hoe hard ze sissen en hooguit een sis per zoveel s
+  kleur: { druppel: '#f0dc2a', rand: '#8a6f0e', licht: 'rgba(255,255,205,0.9)', plas: '#c4b81e', glans: '#fbf7a0', damp: '236,228,140' },
   knetter: { vol: 1.1, hoger: 1.45, hoog: 1500, spuw: 1.8 } };              // de tweede lus: gain, zoveel sneller, alles onder zoveel Hz eruit, en zoveel harder tijdens de spuw
 const olieHang = {};                                   // per speler (mij: 'ik') {t, x: links of rechts van het midden, na: s tot de volgende}
 const olieLos = [];                                    // losgelaten druppels in pixels van het doek; gifDrupTeken2 zet ze in de wereld
@@ -60678,19 +60679,19 @@ function olieFakkel(w, T){
   o.t = 0; o.na = O.tussen[0] + Math.random() * (O.tussen[1] - O.tussen[0]); o.x = (Math.random() - 0.5) * 14;
 }
 function olieDruppel(x, y, r, lang){
-  ctx.save(); ctx.fillStyle = '#86dc3e'; ctx.globalAlpha *= 0.95; ctx.beginPath(); ctx.ellipse(x, y + r * lang * 0.8, r * 0.85, r * lang, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = 'rgba(225,255,170,0.8)'; ctx.beginPath(); ctx.arc(x - r * 0.25, y + r * 0.5, r * 0.3, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  const K = OLIE.kleur; ctx.save(); ctx.globalAlpha *= 0.95; ctx.beginPath(); ctx.ellipse(x, y + r * lang * 0.8, r * 0.85, r * lang, 0, 0, Math.PI * 2); ctx.lineWidth = r * 0.5; ctx.strokeStyle = K.rand; ctx.stroke(); ctx.fillStyle = K.druppel; ctx.fill();
+  ctx.fillStyle = K.licht; ctx.beginPath(); ctx.arc(x - r * 0.25, y + r * 0.5, r * 0.3, 0, Math.PI * 2); ctx.fill(); ctx.restore();
 }
 // hoe hard ik een teamgenoot hoor, naar hoe ver hij staat: 0 tot 1
 function olieVer(p){ const g = pvp && pvp.anders[p] && pvp.anders[p].g, T = FAKKEL.geluid.torch; return g && typeof g.x === 'number' ? Math.max(0, 1 - Math.abs(g.x - playerX()) / T.bereik) : 0; }
-// de spuw (vfStap): druppels vliegen met de vlam mee en spatten er vooral aan het eind uit, in een boogje naar beneden (Tom, 29-12-2026)
+// de spuw (vfStap): druppels gaan een klein stukje met de vlam mee en vallen dicht bij de fakkel, in een boogje naar beneden (Tom, 29-12-2026)
 function olieSpuw(s, dt){
   if (s.x === undefined) return;
   s.olie = (s.olie || 0) + dt;
   const elke = OLIE.spuw.elke * (CB_AAN ? 1.8 : 1);   // Chromebook: ongeveer de helft
   while (s.olie >= elke){
     s.olie -= elke;
-    const g = Math.min(1, Math.pow(s.t / VF.straal.aan, 0.7)), S = OLIE.spuw, f = (S.van + (1 - S.van) * Math.sqrt(Math.random())) * g * s.lang, vx = s.kant * Math.cos(s.hoek) * (S.vaart[0] + (S.vaart[1] - S.vaart[0]) * Math.random()), x = s.x + s.kant * f * Math.cos(s.hoek), h = s.h - f * Math.sin(s.hoek) / nowScale();
+    const g = Math.min(1, Math.pow(s.t / VF.straal.aan, 0.7)), S = OLIE.spuw, f = (S.van + (S.tot - S.van) * Math.random()) * g * s.lang, vx = s.kant * Math.cos(s.hoek) * (S.vaart[0] + (S.vaart[1] - S.vaart[0]) * Math.random()), x = s.x + s.kant * f * Math.cos(s.hoek), h = s.h - f * Math.sin(s.hoek) / nowScale();
     olieVal(x, h, OLIE.r * (0.85 + 0.4 * Math.random()), S.sis * (s.van === undefined ? 1 : olieVer(s.van)), vx);
   }
 }
@@ -60726,14 +60727,14 @@ function gifFxTeken(groundY, scale, cx){
   for (const d of gifFx){
     if (d.val){                                        // de vallende druppel: wat uitgerekt in de val
       const sx = cx + (d.x - world), sy = groundY - d.h * scale, r = Math.max(1.3, d.r * scale);
-      ctx.globalAlpha = 1; ctx.fillStyle = '#86dc3e';
-      ctx.beginPath(); ctx.ellipse(sx, sy, r * 0.8, r * (d.vx ? 1.7 : 1.35), d.vx ? Math.atan2(d.vx, d.vh * scale) : 0, 0, Math.PI * 2); ctx.fill();   // uit de spuw: schuin, met zijn vaart mee
-      ctx.fillStyle = 'rgba(225,255,170,0.8)'; ctx.beginPath(); ctx.arc(sx - r * 0.25, sy - r * 0.4, r * 0.3, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1; ctx.fillStyle = d.olie ? OLIE.kleur.druppel : '#86dc3e';
+      ctx.beginPath(); ctx.ellipse(sx, sy, r * 0.8, r * (d.vx ? 1.7 : 1.35), d.vx ? Math.atan2(d.vx, d.vh * scale) : 0, 0, Math.PI * 2); if (d.olie){ ctx.lineWidth = r * 0.5; ctx.strokeStyle = OLIE.kleur.rand; ctx.stroke(); } ctx.fill();   // uit de spuw: schuin, met zijn vaart mee; olie met een donker randje, zodat hij afsteekt tegen het vuur
+      ctx.fillStyle = d.olie ? OLIE.kleur.licht : 'rgba(225,255,170,0.8)'; ctx.beginPath(); ctx.arc(sx - r * 0.25, sy - r * 0.4, r * 0.3, 0, Math.PI * 2); ctx.fill();
       continue;
     }
     const k = 1 - d.t / d.life;
     ctx.globalAlpha = Math.min(1, k * 1.6);
-    ctx.fillStyle = d.groen ? '#7fd43a' : '#8a1016';
+    ctx.fillStyle = d.geel ? OLIE.kleur.druppel : d.groen ? '#7fd43a' : '#8a1016';
     ctx.beginPath(); ctx.arc(cx + (d.x - world), groundY - d.h * scale, Math.max(1.2, d.r * scale), 0, Math.PI * 2); ctx.fill();
   }
   ctx.restore();
@@ -60770,8 +60771,8 @@ function gifDrupTeken2(groundY, scale, cx){
     const k = p.t / GIF_DRUP.plas, sx = cx + (p.x - world), sy = groundY - p.h * scale;
     const rx = (4 + 7 * Math.min(1, k * 5)) * scale;
     ctx.globalAlpha = 0.85 * (1 - k * k);
-    ctx.fillStyle = '#6fbf2c'; ctx.beginPath(); ctx.ellipse(sx, sy, rx, rx * 0.28, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.globalAlpha = 0.5 * (1 - k); ctx.fillStyle = '#c8f58a';
+    ctx.fillStyle = p.geel ? OLIE.kleur.plas : '#6fbf2c'; ctx.beginPath(); ctx.ellipse(sx, sy, rx, rx * 0.28, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 0.5 * (1 - k); ctx.fillStyle = p.geel ? OLIE.kleur.glans : '#c8f58a';
     ctx.beginPath(); ctx.ellipse(sx - rx * 0.2, sy - rx * 0.06, rx * 0.35, rx * 0.08, 0, 0, Math.PI * 2); ctx.fill();
   }
   for (const d of gifDamp){                           // de damp: zachte, bleekgroene plukjes die opstijgen, zwaaien en oplossen
@@ -60779,7 +60780,7 @@ function gifDrupTeken2(groundY, scale, cx){
     const k = d.t / d.life, sx = cx + (d.x - world) + Math.sin(d.zw + d.t * 3) * 4 * scale, sy = groundY - d.h * scale;
     const r = d.r * (0.6 + 1.3 * k) * scale, a = 0.6 * Math.sin(Math.PI * Math.min(1, k * 1.15));
     const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, r);
-    g.addColorStop(0, 'rgba(190,235,150,' + a.toFixed(3) + ')'); g.addColorStop(1, 'rgba(190,235,150,0)');
+    const kl = d.geel ? OLIE.kleur.damp : '190,235,150'; g.addColorStop(0, 'rgba(' + kl + ',' + a.toFixed(3) + ')'); g.addColorStop(1, 'rgba(' + kl + ',0)');
     ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, sy, r, 0, Math.PI * 2); ctx.fill();
   }
   ctx.restore();
@@ -120437,8 +120438,8 @@ const MPC_WINKEL = [
   { k: 'missie', cat: 'voorraad', nieuw: true, naam: 'Mystery Mission', prijs: MIS.prijs, jeradi: true, uitleg: 'A sealed letter. Opening it means accepting it',
     sfeer: 'It has the symbol of a snake on it. It looks eerie...', bron: 'Jeradi, who whispers' },   // MIS: alleen bij Jeradi, vanaf ronde 6
   { k: 'helolie', cat: 'voorraad', nieuw: true, naam: 'Snake Oil', prijs: 35, duurder: { na: 12, per: 3 }, vuur: true, kal: true, jeradi: true,
-    get uitleg(){ return 'A few drops in your calabash give your flames a kick: +' + KAL.hel.meer + ' damage for each of the ' + kal.n + ' sips in it now. Not for burning ground'; },
-    sfeer: 'Everyone laughs at snake oil. Until it burns.', bron: 'Jeradi, who whispers' },   // KAL.hel; alleen bij Jeradi (JER_WAAR)
+    get uitleg(){ return 'A few drops of the rare Amberfang give your flames a kick: +' + KAL.hel.meer + ' damage on your ' + kal.n + ' sips. Not on burning ground'; },
+    sfeer: 'Milked from the rarest snake there is. Everyone laughs at snake oil. Until it burns.', bron: 'Jeradi, who whispers' },   // KAL.hel; alleen bij Jeradi (JER_WAAR)
   // Full Circle is de basis van de speer (gratis, basis: true, staat altijd op Owned); de drie upgrades erop kosten samen
   // in elke volgorde 40, 50 en 60 (reeks, MPC_KIT_PRIJS), net als die van de grondklap (zie "de kit" in notities/combo.md)
   { k: 'fc', cat: 'wapen',       naam: 'Full Circle',              prijs: 0, basis: true, speer: true,
