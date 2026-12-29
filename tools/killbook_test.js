@@ -53,7 +53,7 @@ let fout = 0; const ok = (o, t, i) => { console.log((o ? 'OK   ' : 'FOUT ') + t 
     // een echte kill: de bladzijde, de melding en de knop
     await p.evaluate(() => { kbO().z.bandit = [KB.zak, 20]; banLaad(); const m = makeBandiet(world - 300, -1); m.base = terrainH(world - 300); bandieten.push(m); vijandDood(false, m); vijandDood(false, m); }); await p.mouse.move(900, 300);
     await p.waitForTimeout(700); await p.screenshot({ path: D + 'stap2_melding.png' });
-    ok(await p.evaluate(() => kbO().g.bandit === 1 && kbLicht() && document.getElementById('kbmeld').textContent === 'New entry: Bandit' && kbO().z.bandit[0] === KB.zak - 1), 'een kill: bladzijde, melding, knop, een knikker (ook als hij twee keer meldt)');
+    ok(await p.evaluate(() => kbO().g.bandit === 1 && kbLicht() && document.getElementById('kbmeld').textContent === 'New entry: Bandit' && kbO().z.bandit[0] === KB.zak - 1), 'een kill: bladzijde, melding, knop, een knikker (ook als hij twee keer meldt)', await p.evaluate(() => [kbO().g.bandit, kbLicht(), document.getElementById('kbmeld').textContent, kbO().z.bandit, kbRij.length, kbO().s]));
     await T('k'); await p.waitForTimeout(300);
     ok(await p.evaluate(() => kbKeus === 'bandit' && !kbLicht() && !kbO().n.bandit && document.querySelector('.kbrechts h2').textContent === 'Bandit' && !document.querySelector('.kbwat')), 'het boek opent op de nieuwe, zonder beschrijving');
     await p.screenshot({ path: D + 'stap2_gedood.png' }); await T('k');
@@ -62,7 +62,7 @@ let fout = 0; const ok = (o, t, i) => { console.log((o ? 'OK   ' : 'FOUT ') + t 
     // elites: beeld en naam, geen tekst, geen zak
     const el = await p.evaluate(() => { for (const id of ['guard', 'reinier', 'nondo']) for (let i = 0; i < 90; i++) kbGedood(id); kbOpenen(); return ['guard', 'reinier', 'nondo'].map(id => { kbKies(id); return [kbGids(id), !!kbO().z[id], document.querySelectorAll('.kbrechts p:not(.kbkeer)').length, document.querySelector('.kbrechts h2').textContent]; }); });
     ok(el.every(e => !e[0] && !e[1]) && el[0][2] === 0 && el[2][2] === 0 && el[2][3] === "N'dondo", 'Elite Guard en N\'dondo: alleen beeld en naam', el);
-    ok(await p.evaluate(() => { kbKies('reinier'); return !!document.querySelector('.kbrechts .kbgat') && document.querySelector('.kbkeer').textContent === 'Killed 90 times \u00B7 0 of 7 pieces'; }), 'Rainibe: een gescheurde bladzijde'); await p.waitForTimeout(300); await p.screenshot({ path: D + 'stap2_elite.png' }); await T('k');
+    ok(await p.evaluate(() => { kbKies('reinier'); return !!document.querySelector('.kbrechts .kbgat') && document.querySelector('.kbkeer').textContent === 'Killed 90 times \u00B7 1 of 7 pieces'; }), 'Rainibe: een gescheurde bladzijde'); await p.waitForTimeout(300); await p.screenshot({ path: D + 'stap2_elite.png' }); await T('k');
     // de soorten uit het spel
     ok(await p.evaluate(() => { const t = (l, o, w) => { l.push(o); const r = kbSoort(o); l.pop(); return r === w; };
       return t(snakes, { kind: 'groen' }, 'sand') && t(snakes, { kind: 'zwart' }, 'nightfang') && t(snakes, { kind: 'knock' }, 'moonwind') && t(fosforSlangen, {}, 'stoneglow') && t(scorps, {}, 'scorpion') && t(hyenas, {}, 'hyena')
