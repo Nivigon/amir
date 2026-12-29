@@ -2,7 +2,7 @@
 // balen, kajuit, kade, de kraam op naar de galerij, alle deuren (pakhuis en molen, elk met twee), het tandrad dat het water stopt, een
 // ander venster, een worp op de steiger, en aan boord (niet eraf lopen, de loopplank, overal kunnen springen). Fouten in de console en 404's tellen mee. Zie notities/haven.md.
 //
-//   node tools/haven_test.js                alles, of een deel: lopen, springen, boot, deuren (naast elkaar gaat sneller)
+//   node tools/haven_test.js                alles, of een deel: lopen, springen, boot, geluid, deuren (naast elkaar gaat sneller)
 //   node tools/haven_test.js foto <map>     schermbeelden van 1920x1080: vijf plekken bij dag, en de molen bij avond en nacht
 const fs = require('fs'), path = require('path'), http = require('http'), { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..'), deel = process.argv[2] || 'alles', map = process.argv[3] || '.';
@@ -91,6 +91,26 @@ async function boot(){
   await g.zet(21.9, 0.93); await p.waitForTimeout(250); await K.down('ArrowRight'); await K.press('ArrowUp', { delay: 80 }); await op(() => vhA(world) + HAVEN.nul > 22.9); await K.up('ArrowRight'); await op(() => onGround && !jump); zeg(Math.abs((await g.waar()).y - 0.21) < 0.03, 'van het dek op de kade springen', await g.waar());
   await g.stop();
 }
+// het geluid van het rad: de lussen volgen het water en het rad, de schuiven werken terwijl hij loopt en blijven bewaard
+async function geluid(){
+  const g = await start(1280, 720), { p, K } = g; await g.zet(25.5, 0.21); await K.press('ArrowRight', { delay: 40 });
+  const op = f => p.waitForFunction(f, null, { timeout: 9000, polling: 30 }).then(() => true, () => false), gain = k => 'hvKl.lus.g.' + k + '.gain.value';
+  zeg(await op(() => hvKl.lus && Object.keys(hvKl.buf).length === 5), 'de vijf geluiden zijn er, de lussen lopen');
+  zeg(await op(() => Math.abs(hvKl.lus.g.rad.gain.value - 35 / 80) < 0.03 && hvKl.lus.uit.gain.value > 0.95), 'gekraak op de stand van Tom, bij het rad op volle sterkte');
+  zeg(await op(() => hvKl.lus.g.bak.gain.value > 0.055 && hvVal.vast === hvVal.bak), 'water in de bak klinkt als er een bak onder hangt');
+  zeg(await op(() => hvVal.bak < 0 && hvKl.lus.g.bak.gain.value < 0.01 && hvKl.lus.g.val.gain.value > 0.07), 'geen bak: alleen water langs het rad');
+  zeg(await p.evaluate(() => new Promise(ok => { const n = {}, oud = hvKlSpeel; hvKlSpeel = k => { n[k] = (n[k] || 0) + 1; oud(k); }; setTimeout(() => { hvKlSpeel = oud; ok(n.leeg >= 2 && n.leeg <= 6 && n.piep >= 1 && n.piep <= 5); }, 12000); })), 'een bak giet leeg en een bak piept, een paar keer in 12 s');
+  await p.click('#havengeluid'); await p.locator('#havenmix input[data-k=totaal]').fill('50'); zeg(await op(() => Math.abs(hvKl.lus.g.rad.gain.value - 35 / 160) < 0.02), 'totaal op 50: alles half zo hard');
+  await p.locator('#havenmix input[data-k=rad]').click({ position: { x: 100, y: 8 } }); const v = await p.evaluate(() => [hvMix.rad, document.activeElement.type, world, JSON.parse(localStorage.amir_haven_geluid).rad]);
+  await K.down('ArrowLeft'); await p.waitForTimeout(500); await K.up('ArrowLeft'); const na = await p.evaluate(() => [hvMix.rad, world]); zeg(v[0] > 80 && v[3] === v[0] && v[1] !== 'range' && na[0] === v[0] && na[1] < v[2], 'schuif met de muis, bewaard, en de pijltjes blijven van Amir', [v, na]);
+  await p.screenshot({ path: '/tmp/mix.png' });
+  await p.click('#havenmix button:has-text("Reset")'); zeg(await p.evaluate(() => hvMix.totaal === 100 && hvMix.rad === 35), 'Reset zet de standen terug'); await p.click('#havengeluid'); zeg(await p.isHidden('#havenmix'), 'het venster gaat weer dicht');
+  await p.evaluate(() => { hvStroomt = false; hvV = 0; }); zeg(await op(() => ['bak', 'val', 'rad'].every(k => hvKl.lus.g[k].gain.value < 0.01)), 'sluis dicht en het rad stil: alles stil'); await p.evaluate(() => { hvStroomt = true; });
+  await g.zet(3, 0.21); zeg(await op(() => hvKl.lus.uit.gain.value < 0.06), 'ver weg bijna niets');
+  await p.evaluate(() => { paused = true; }); zeg(await op(() => hvKl.lus.uit.gain.value < 0.001), 'pauze: stil'); await p.evaluate(() => { paused = false; });
+  await p.evaluate(() => { setLevel(0); }); zeg(await op(() => !hvKl.lus), 'ander level: de lussen zijn weg');
+  await g.stop();
+}
 async function deuren(){
   const g = await start(800, 450), { p, K } = g, op = (f, a) => p.waitForFunction(f, a, { timeout: 6000, polling: 16 }).then(() => true, () => false);
   // de deuren: erin met E, naar de andere deur, en eruit
@@ -120,4 +140,4 @@ async function foto(){
   for (const [n, x, h] of [['13_molen_boven', -71300, 680], ['14_pakhuis_boven', -60600, 680]]){ await p.evaluate(([x, h]) => { world = x; ph = h; camFloor = h; onGround = true; camEase = null; camVast = true; }, [x, h]); await p.waitForTimeout(1500); await p.screenshot({ path: path.join(map, n + '.jpg'), type: 'jpeg', quality: 92 }); }
   await g.stop();
 }
-(async () => { if (deel === 'foto') await foto(); else for (const [n, f] of Object.entries({ lopen, springen, boot, deuren })) if (deel === 'alles' || deel === n) await f(); console.log(mis ? mis + ' fout' : 'alles goed'); process.exit(mis ? 1 : 0); })();
+(async () => { if (deel === 'foto') await foto(); else for (const [n, f] of Object.entries({ lopen, springen, boot, geluid, deuren })) if (deel === 'alles' || deel === n) await f(); console.log(mis ? mis + ' fout' : 'alles goed'); process.exit(mis ? 1 : 0); })();
