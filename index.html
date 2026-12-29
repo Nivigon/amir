@@ -3123,6 +3123,7 @@
         <button id="sbjasonthul">Reveal</button>
         <button id="sbjasraid">Saboteur</button>
         <button id="sbjaskooi">Spy cage</button>
+        <button id="sbjasbuit">Loot</button>
         <button id="sbjaspat">Patrols</button>
         <span class="hint">een klap dood. Disguised: de dadelverkoper, niet te raken, E laat hem iets zeggen. Reveal: de lach en de dolk. Saboteur: een spion met een doel in The Raid (zet eerst Raid wall onder Savannedorp neer): hij sluipt naar de binnenkant van de poort en saboteert met de gele balk. Spy cage: een kleine kooi met een hyena voor je uit en een spion die hem openmaakt; het beest loopt dan rond de kooi en valt alleen aan binnen 12 Amir. Patrols: aan of uit, de ingehuurde patrouilles van The Raid (PATROUILLE): een Saboteur rent dan weg in plaats van te saboteren, na de kooi ook</span>
       </div>
@@ -90117,12 +90118,24 @@ const JAS = {
     // vermomd: schichtig over zijn schouder. ax 238 zoals de groet (was 261: de hele clip 23 px verschoven, een sprong aan het
     // eind); de stilstaande stukken (16 tot 29, 40 tot 47, het eind) gaan sneller voorbij en ademen
     kijk:    { n: 69,  c: 464, voet: 415, ax: 238, fps: 24, tempo: [[16, 24], [30, 56], [40, 24], [48, 48], [63, 24], [69, 48]],
-               adem: [[16, 29], [40, 47]] }
+               adem: [[16, 29], [40, 47]] },
+    // friemel (29-12-2026, Tom: saboteren is "een beetje friemelen"): schouder naar de camera, met beide handen aan de grendel of het
+    // altaar, af en toe een blik opzij. ms: elk beeld een eigen duur, dus het hapert en versnelt zoals echt gepruts
+    friemel: { n: 51, c: 464, voet: 415, ax: 238, lus: true, ms: [70, 45, 55, 40, 95, 40, 40, 110, 38, 45, 90, 38, 120, 38, 42, 45, 95, 38, 42, 85, 50, 40, 100, 40, 42,
+               85, 45, 45, 45, 80, 45, 60, 70, 50, 45, 45, 140, 150, 150, 120, 60, 50, 45, 55, 40, 85, 40, 45, 85, 40, 60] },
+    // buit (29-12-2026): hij houdt zijn buit in zijn handen, lacht een keer en is weg (state 'buit'). Het voorwerp zit niet in de beelden:
+    // op plek (canvas-px, per beeld) tekent jasBuitTeken wat hij jatte (JAS_BUIT), en daaroverheen de set in hand, met alleen zijn vingers
+    buit:    { n: 32, c: 464, voet: 415, ax: 238, hand: 'buithand', ms: [170, 45, 40, 45, 70, 80, 40, 45, 95, 45, 45, 45, 70, 40, 85, 45, 50, 70, 40, 75, 45, 60, 40, 85, 45, 65, 45, 45, 40, 50, 60, 260],
+               plek: [[155, 176], [157, 176], [162, 214], [178, 235], [190, 248], [190, 252], [190, 246], [190, 233], [190, 224], [191, 231], [192, 235], [193, 240], [192, 250], [191, 239],
+                      [189, 223], [189, 225], [191, 231], [193, 238], [189, 250], [190, 248], [189, 252], [190, 256], [190, 250], [190, 245], [190, 249], [189, 253], [189, 252], [159, 216],
+                      [159, 216], [147, 198], [143, 192], [143, 191]] }
   },
+  raidSets: ['friemel', 'buit'],   // laden alleen in The Raid (en in de sandbox): alleen daar saboteert en steelt hij
   goedSets: ['groet', 'aanbied', 'onthul', 'loop', 'kijk'],   // laden pas als er een vermomde spion is
   vredeSets: ['groet', 'aanbied', 'loop', 'kijk'],            // meer speelt een vreedzame dadelverkoper (vrede) nooit: jasLaad('vrede')
   // het tempo van de aanval staat in JAS_STEEK
-  saboFps: 40, sabo: [90, 124],    // saboteren: de steek heen en weer tussen deze frames (hakken aan de grendel), zonder naad
+  saboVloei: 0.08,                 // van het sluipen naar het friemelen vloeit het beeld zo lang over
+  buitWeg: 0.25,                   // na zijn lach vervaagt hij in zoveel s (state 'buit'), met een beetje stof van het spel bij zijn voeten
   dolk: { van: 40, tot: 215, laag: 110, hoog: 320 },   // het dolkvak in px voor zijn voetpunt (naar voren) en boven de grond
   renPx: 440,                      // de ren in canvas-px/s, maal jasScale(): zo ver zet zijn voet per seconde op 26 fps, zo glijdt hij
                                    // niet, op elk scherm (was vast 210 wereld-px/s: de halve snelheid van zijn sprint). Rond 300
@@ -90149,6 +90162,7 @@ const JAS = {
 // doel; sabo: seconden tot de balk vol is (de deur van het huis is ver lopen voor het team: daar langer); steel: de kalebas
 const RAID_JAS = {
   aggro: 2.4, sabo: { wal: 8, huis: 12, kalebas: 4, kooi: 5 }, bij: 0.7,
+  bijPoort: 0.4,                   // zoveel Amir van de planken staat zijn doel bij de poort: zo zitten zijn friemelende handen eraan (was 0,7, voor de steek)
   // eerlijker in Co-op (07-12-2026): het eerste leven van een doel kost hem langer dan de weg van buiten de muur naar
   // binnen (een sprint van 495 px/s van het midden van het veld naar de gang is zo'n 5 s, plus de kar, de wal, de val
   // en het losmaken uit een gevecht: rond 9 s; van de verste tent rond 13 s), zodat wie meteen gaat het haalt. Daarna
@@ -90168,7 +90182,12 @@ const RAID_JAS = {
   vanaf: 2,                        // niet in ronde 1
   vier: { vanaf: 4, erbij: 1, vaker: 1 },   // vanaf zoveel spelers: zoveel spionnen meer (hooguit 3) en zoveel standen vaker (hooguit elke ronde)
   meer: [],                        // vanaf die ronde zoveel tegelijk (uit: er loopt er maar een)
-  vlucht: 1.4                      // de dief met de kalebas: zoveel s buiten beeld en hij is weg
+  vlucht: 1.4                      // wie zijn levens gehaald heeft en wegrent: zoveel s buiten beeld en hij is weg
+};
+// wat een spion kan jatten (s.buitK). h: de hoogte in canvas-px van zijn beeld (de kalebas is zo 0,40 Amir, net als op het altaar), ay: het
+// punt van het voorwerp dat in zijn hand ligt (0 boven, 1 onder), rot: hoe schuin hij het houdt. Een nieuw voorwerp is een regel erbij
+const JAS_BUIT = {
+  kalebas: { img: () => hppotionImg, h: 115, ay: 0.72, rot: -42 }
 };
 let jasBank = {}, jasLachSnd = null, jasStem = null, jasFx = null;
 // de geluiden en het bloed van zijn steek en zijn dood: een korte zwiep als de dolk naar voren schiet (bijl_zwaai.mp3, hoger
@@ -90231,16 +90250,18 @@ function jasHang(s){
 }
 const jasusis = [];
 function jasLaadSet(k){
-  laadNodig('jas:' + k);
+  const S = JAS.sets[k]; laadNodig('jas:' + k); if (S.hand) laadNodig('jas:' + S.hand);
   if (jasBank[k]) return;
-  const S = JAS.sets[k], speelt = jasSpeelt(k);
-  jasBank[k] = Array.from({ length: S.n }, (_, i) => speelt.has(i) ? loadQuiet([JAS_ROOT + k + '/' + k + '_' + String(i).padStart(3, '0') + '.png']) : null);
+  const speelt = jasSpeelt(k);
+  const laad = m => Array.from({ length: S.n }, (_, i) => speelt.has(i) ? loadQuiet([JAS_ROOT + m + '/' + m + '_' + String(i).padStart(3, '0') + '.png']) : null);
+  jasBank[k] = laad(k);
+  if (S.hand) jasBank[S.hand] = laad(S.hand);        // de vingers voor het voorwerp (sets.buit)
 }
 // welke frames van een set ooit in beeld komen: wat sprong en reeks overslaan hoeft niet te laden (de tweede helft van de
 // aanval, 40 van de 68 sluipframes). Het laatste frame altijd: daar blijft een eenmalige set op staan (jasAnim)
 function jasSpeelt(k){
   const S = JAS.sets[k], uit = new Set([S.n - 1]);
-  if (k === 'aanval'){ for (const [f] of JAS_STEEK.reeks) uit.add(f); for (let f = JAS.sabo[0]; f <= JAS.sabo[1]; f++) uit.add(f); return uit; }   // de steek en het saboteren
+  if (k === 'aanval'){ for (const [f] of JAS_STEEK.reeks) uit.add(f); return uit; }   // de steek
   for (let f = 0; f < S.n;){ uit.add(f); f++; if (S.sprong && S.sprong[f] != null) f = S.sprong[f]; }
   return uit;
 }
@@ -90248,7 +90269,7 @@ function jasSpeelt(k){
 // nooit onthult en nooit vecht: alleen vredeSets, 259 frames in plaats van alle 878)
 function jasLaad(goed){
   if (goed === 'vrede') for (const k of JAS.vredeSets) jasLaadSet(k);
-  else for (const k in JAS.sets) if (!JAS.goedSets.includes(k) || goed) jasLaadSet(k);
+  else for (const k in JAS.sets) if (!JAS.raidSets.includes(k) && (!JAS.goedSets.includes(k) || goed)) jasLaadSet(k);
   if (!jasLachSnd) jasLachSnd = praatStem(banStemmen('sounds/jasusi_lach.mp3', 2));
   if (!jasStem){                                     // de stem SPY DATES (ElevenLabs, zie de LEESMIJ): per regel een kleine pool
     const st = n => praatStem(banStemmen('sounds/jasusi_' + n + '.mp3', 2));
@@ -90264,7 +90285,7 @@ function jasLaadLevel(lv){
   const sp = ((lv && lv.spawns) || []).filter(s => s.kind === 'jasusi');
   if (sp.some(s => !s.vrede)) jasLaad(sp.some(s => s.goed && !s.vrede));
   if (sp.some(s => s.vrede)) jasLaad('vrede');
-  if (lv && lv.raid && lv.raid.length) jasLaad(true);   // The Raid: de spionnen in het dorp
+  if (lv && lv.raid && lv.raid.length){ jasLaad(true); JAS.raidSets.forEach(jasLaadSet); }   // The Raid: de spionnen in het dorp
   // Ishmul (lv.dadelVerkoper) niet: hij staat in de Water Court, waar je pas na een ronde komt. De tekenlus haalt zijn
   // frames zodra het spel loopt (ook bij een gast), dus het laadscherm hoeft er niet op te wachten
 }
@@ -90299,7 +90320,8 @@ function jasReisM(s){ const S = JAS.sets[s.set]; if (!S.reis) return 0; return s
 function jasAx(s){ const S = JAS.sets[s.set]; return S.ax + (S.reis ? S.reis - jasReisM(s) : 0); }
 // een set met een reeks (unieke frames met een eigen duur): de overslag (sprong) en de duur per frame klaarzetten
 for (const k in JAS.sets){
-  const S = JAS.sets[k]; if (!S.reeks) continue;
+  const S = JAS.sets[k]; if (S.ms) S.duur = S.ms.map(m => m / 1000);   // elk beeld op volgorde, met een eigen duur
+  if (!S.reeks) continue;
   S.sprong = {}; S.duur = {};
   S.reeks.forEach(([f, d], i) => { const nx = i + 1 < S.reeks.length ? S.reeks[i + 1][0] : S.n; S.duur[f] = d; if (f + 1 !== nx) S.sprong[f + 1] = nx; });
 }
@@ -90323,16 +90345,6 @@ function jasAnim(s, dt){
     if (s.frame >= S.n){ if (S.lus) s.frame = 0; else { s.frame = S.n - 1; klaar = true; s.acc = 0; break; } }
   }
   return klaar;
-}
-// saboteren: de steek heen en weer tussen JAS.sabo[0] en [1], zonder de sprong terug naar het begin
-function jasSaboAnim(s, dt){
-  const [a, b] = JAS.sabo, per = 1 / JAS.saboFps;
-  if (s.frame < a || s.frame > b){ s.frame = a; s.saboRicht = 1; }
-  s.acc += dt;
-  while (s.acc >= per){
-    s.acc -= per; s.frame += s.saboRicht || 1;
-    if (s.frame >= b){ s.frame = b; s.saboRicht = -1; } else if (s.frame <= a){ s.frame = a; s.saboRicht = 1; }
-  }
 }
 function jasMove(s, stap, plats, cliff){
   const nx = s.x + stap;
@@ -90369,7 +90381,7 @@ function jasRaidDoel(s){
     s.doelK = null;
   }
   if (!level || !level.raid || !level.raid.length) return null;
-  if (s.buit || s.klaar) return { x: jasVluchtX(), k: 'vlucht' };   // met de kalebas, of zijn levens van deze aanslag gehaald
+  if (s.klaar) return { x: jasVluchtX(), k: 'vlucht' };   // zijn levens van deze aanslag gehaald (met buit verdwijnt hij ter plekke: state 'buit')
   if (s.doelK === 'kalebas'){
     const T = level.tempels || [];
     for (let i = 0; i < T.length; i++) if (hppotions.some(p => p.tempel === i)) return { x: tempelAltaar(T[i]).x, k: 'kalebas', i };
@@ -90378,7 +90390,7 @@ function jasRaidDoel(s){
   // ingehuurde patrouilles (PATROUILLE): de poort en het huis worden bewaakt, dus hij glipt het dorp uit (ook na de kooi)
   if (patBeschermt()){ s.klaar = true; return { x: jasVluchtX(), k: 'vlucht' }; }
   const w = raidWal();
-  if (w && w.hp > 0) return { x: jasPoortBinnen(w) + (w.f ? 1 : -1) * RAID_JAS.bij * CHAR_H * nowScale(), k: 'wal', q: w };   // van binnenuit
+  if (w && w.hp > 0) return { x: jasPoortBinnen(w) + (w.f ? 1 : -1) * RAID_JAS.bijPoort * CHAR_H * nowScale(), k: 'wal', q: w };   // van binnenuit
   const h = raidHuis();
   if (h && h.hp > 0){ const px = raidPoortX(h); return { x: px + (h.f ? -1 : 1) * RAID_JAS.bij * CHAR_H * nowScale() * 0.5, k: 'huis', q: h }; }
   return null;
@@ -90390,7 +90402,7 @@ function jasPoortBinnen(w){
   const px = raidPoortX(w), t = level.terraces.find(t => t.rd && t.h > 300 && t.l <= px + 5 && t.r >= px - 5);
   return t ? (w.f ? t.r : t.l) : px;
 }
-// waar de dief met de kalebas heen rent: de kant van het dorp van de poort af (het level uit)
+// waar wie klaar is heen rent: de kant van het dorp van de poort af (het level uit)
 function jasVluchtX(){
   const w = raidWal(); const naar = w && w.f ? 1 : -1;
   return naar > 0 ? cliffAt().wall + 400 : endWall() - 400;
@@ -90399,7 +90411,7 @@ function jasVluchtX(){
 function hitJasusi(s){
   if (!jasRaakbaar(s) || s.inv > 0) return false;
   hits++; hitsEl.textContent = hits;
-  s.hp = 0; s.state = 'dood'; s.deadFace = s.face; jasSet(s, 'dood'); s.flash = 0.35; s.sabo = 0; s.ligT = 0;
+  s.hp = 0; s.state = 'dood'; s.deadFace = s.face; jasSet(s, 'dood'); s.flash = 0.35; s.sabo = 0; s.ligT = 0; s.alpha = 1;
   hitstop = Math.max(hitstop, 0.06); shake = Math.max(shake, 0.12);
   puffWorld(s.x, 6, 0, 0.9, s.base || 0);          // de sterfregel speelt het tekenblok (jasLachKijk)
   if (s.buit){ s.buit = false; jasBuitVal(s); }      // de dief laat de kalebas vallen
@@ -90457,12 +90469,18 @@ function updateJasusi(s, dt, plats, cliff){
     return;
   }
   if (s.state === 'sabo'){
-    jasSaboAnim(s, dt);                              // de steek heen en weer: hij hakt aan de grendel
+    jasAnim(s, dt);                                  // hij friemelt aan de grendel, de deur of het altaar
     const D = jasRaidDoel(s), kanVechten = jasKanVechten(s, dist, A);
     if (!D || D.k !== s.saboK || Math.abs(D.x - s.x) > A * 1.2 || kanVechten){ s.state = 'idle'; jasSet(s, 'idle'); s.sabo = 0; return; }
     if (jasPauze()) return;
     s.sabo += dt;
     if (s.sabo >= s.saboMax){ s.sabo = 0; jasSaboKlaar(s, D); }
+    return;
+  }
+  if (s.state === 'buit'){                           // hij lacht met zijn buit in zijn handen (nog te raken: dan valt de buit), en dan is hij weg
+    if (s.wegT == null){ if (jasAnim(s, dt)) s.wegT = 0; return; }
+    s.wegT += dt; s.alpha = Math.max(0, 1 - s.wegT / JAS.buitWeg);
+    if (s.alpha <= 0) jasOntsnapt(s);
     return;
   }
   // actief: idle, ren of sluip
@@ -90506,7 +90524,7 @@ function updateJasusi(s, dt, plats, cliff){
     const tel = (s.saboTel || {})[D.k] || 0;         // het eerste leven van dit doel duurt langer (RAID_JAS.eerst)
     s.saboMax = (tel === 0 && RAID_JAS.eerst[D.k]) || RAID_JAS.sabo[D.k] || 8;
     if (s.saboMeld !== D.k){ s.saboMeld = D.k; jasSaboMeld(JAS_MELD.begin[D.k], 3); }   // een keer per doel, niet na elk vechtje
-    jasSet(s, 'aanval'); s.frame = JAS.sabo[0]; s.saboRicht = 1;   // de steek heen en weer: hij hakt aan de grendel
+    jasSet(s, 'friemel', JAS.saboVloei);             // met zijn schouder naar de camera aan het friemelen
     return;
   }
   jasSet(s, 'idle');
@@ -90559,11 +90577,15 @@ function jasKanVechten(s, dist, A){
 }
 function jasPauze(){ const C = mpCoopAanJas() && pvp.coop; return !!(C && (C.fase === 'winkel' || C.fase === 'naarWinkel' || C.fase === 'uit')); }
 function jasUitBeeld(s){ return Math.abs(s.x - world) > W / viewZoom() * 0.75; }
+// hij heeft iets gejat (k uit JAS_BUIT): laten zien, een keer lachen en verdwijnen
+function jasBuitBegin(s, k){
+  s.buit = true; s.buitK = k; s.doelK = null; s.wegT = null; s.state = 'buit'; jasSet(s, 'buit', JAS.saboVloei);
+}
 // de balk is vol: een leven van de poort of de deur, of de kalebas is gestolen
 function jasSaboKlaar(s, D){
   if (D.k === 'kalebas'){
     tempelKalebasWeg(D.i); if (losKalCoop()) pvpZend({ t: 'tkalPak', i: D.i });
-    s.buit = true; s.doelK = null; s.state = 'idle'; jasSet(s, 'ren');
+    jasBuitBegin(s, 'kalebas');
     if (mpCoopAanJas()) mpcBanner('A spy stole the gourd from the altar!', 2.4); else flashHint('A spy stole the gourd from the altar!', 2400);
     return;
   }
@@ -90599,7 +90621,7 @@ function jasOntsnapt(s){
   if (mpCoopAanJas()) mpcBanner(t, 2.6); else flashHint(t, 2600);
 }
 // tekenen in de lus: het frame, de schaduw, de balk en de tekstwolk; de botsing staat in het tekenblok
-function jasFrameImg(s){ const b = jasBank[s.set]; return b && b[Math.min(s.frame, b.length - 1)]; }
+function jasFrameImg(s){ if (!jasBank[s.set]) jasLaadSet(s.set); const b = jasBank[s.set]; return b && b[Math.min(s.frame, b.length - 1)]; }
 // de grondlijn van zijn huidige beeld: een set waarin zijn voeten verschuiven (het stapje van aanbied) heeft er een per beeld
 function jasVoet(s){
   const S = JAS.sets[s.set]; let voet = S.voet;
@@ -90622,6 +90644,17 @@ function jasHangVorm(s, gs){
   const h = jasHang(s); if (!h) return;
   ctx.transform(1 + JAS_STEEK.breed * h, 0, -JAS_STEEK.terug * h / (JAS.fig * .6), 1 - JAS_STEEK.krimp * h, 0, 0);
 }
+// wat hij jatte, in zijn handen: het voorwerp op zijn plek in dit beeld, en zijn vingers eroverheen (binnen de transform van jasTeken)
+function jasBuitTeken(s, gs, voet){
+  const S = JAS.sets[s.set], B = S.hand && JAS_BUIT[s.buitK]; if (!B) return;
+  const f = Math.min(s.frame, S.n - 1), img = B.img(), hand = jasBank[S.hand] && jasBank[S.hand][f], ax = jasAx(s);
+  if (imgReady(img)){
+    const h = B.h * gs, w = h * bronW(img) / bronH(img);
+    ctx.save(); ctx.translate((S.plek[f][0] - ax) * gs, (S.plek[f][1] - voet) * gs); ctx.rotate((B.rot || 0) * Math.PI / 180);
+    ctx.drawImage(img, -w / 2, -h * B.ay, w, h); ctx.restore();
+  }
+  if (hand && imgReady(hand)) ctx.drawImage(hand, -ax * gs, -voet * gs, S.c * gs, S.c * gs);
+}
 function jasTeken(s, bodyX, voeten, gs, alpha){
   const S = JAS.sets[s.set], img = jasFrameImg(s), face = s.state === 'dood' ? s.deadFace : s.face;
   if (!img || !imgReady(img)) return;
@@ -90633,6 +90666,7 @@ function jasTeken(s, bodyX, voeten, gs, alpha){
   jasHangVorm(s, gs);
   const voet = jasVoet(s);
   ctx.drawImage(s.flash > 0 ? whiteCopy(img, s.flash * 4) : img, -jasAx(s) * gs, -voet * gs, S.c * gs, S.c * gs);
+  jasBuitTeken(s, gs, voet);
   const O = s.vloei > 0 && s.oudSet && JAS.sets[s.oudSet], oud = O && jasBank[s.oudSet] && jasBank[s.oudSet][Math.min(s.oudFrame, O.n - 1)];
   if (oud && imgReady(oud)){                          // het vorige beeld vloeit nog even over het nieuwe heen (jasSet, vloei)
     ctx.globalAlpha *= Math.max(0, Math.min(1, s.vloei / s.vloeiMax));
@@ -91717,7 +91751,7 @@ function jasSpatTeken(s, bodyX, voeten, scale, alpha){
 function jasLachKijk(s){
   if (!jasStem) return;
   const k = jasKey(s), oud = jasStemOud.get(k) || {};
-  jasStemOud.set(k, { state: s.state, set: s.set, frame: s.frame, sabo: s.state === 'sabo' ? s.saboK : oud.sabo });
+  jasStemOud.set(k, { state: s.state, set: s.set, frame: s.frame, sabo: s.state === 'sabo' ? s.saboK : oud.sabo, vaag: s.alpha < 1 });
   if (jasFx && s.state === 'aanval' && oud.state === 'aanval' && oud.frame < JAS_STEEK.zwiep && s.frame >= JAS_STEEK.zwiep){   // de zwiep van de steek
     const v = jasHoor(s, false); if (v > 0) banStemSpeel(jasFx.zwiep, JAS_FX.zwiep.vol * v);
   }
@@ -91733,6 +91767,11 @@ function jasLachKijk(s){
   }
   if (oud.state === undefined && s.state !== 'goed') return;   // net in beeld: nog geen wissel (vermomd telt het begin van het aanbieden wel)
   if (s.state === 'dood' && oud.state !== 'dood'){ jasZeg(jasStem.sterf, false, s, JAS_STEM.tekst.sterf); return; }   // "Aagh... my dates..."
+  if (s.state === 'buit'){                           // met zijn buit: de korte lach, en een beetje stof als hij verdwijnt
+    if (oud.state !== 'buit') jasZeg(jasStem.lachKort, false, s, JAS_STEM.tekst.lachKort);
+    if (s.alpha < 1 && !oud.vaag) puffWorld(s.x, 8, 0, 0.9, s.base || 0);
+    return;
+  }
   if (s.state === 'aanval' && oud.state !== 'aanval'){   // "Ya homar!" bij een deel van zijn aanvallen
     const [raak, van] = JAS_STEM.vloek;
     if (jasKnikker('vloek', () => Array.from({ length: van }, (_, i) => i < raak))) jasZeg(jasStem.vloek, false, s, JAS_STEM.tekst.vloek);
@@ -114041,6 +114080,9 @@ document.getElementById('sbjasraid').onclick = () => {
   const m = makeJasusi(x, x > world ? 1 : -1, false); m.base = vloerBij(x, 0); m.raid = true; jasusis.push(m);
 };
 // de kooi van het dorpshoofd van The Raid (open: 'spion'): een kooi voor je uit, en een spion die naar het deurtje sluipt
+document.getElementById('sbjasbuit').onclick = () => {   // een spion die net iets jatte: lachen en verdwijnen
+  const s = makeJasusi(world - 420, -1, false); s.base = vloerBij(s.x, ph); s.face = 1; jasBuitBegin(s, 'kalebas'); jasusis.push(s); cv.focus();
+};
 document.getElementById('sbjaskooi').onclick = () => {
   const A = CHAR_H * nowScale(), x = world + facing * A * 5;
   dkLaad(); hyLoad(); jasLaad(false);
