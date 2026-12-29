@@ -412,6 +412,7 @@ node tools/blindstrike_test.js --fout        bij de proef eerst een steek en een
 node tools/blindstrike_test.js --shots map   een schermafdruk bij elk station
 node tools/blindstrike_test.js --over        de perfecte worp overslaan met E
 node tools/blindstrike_test.js --debug       elke seconde de stand
+node tools/blindstrike_test.js --fc          Test 115, de versie met Full Circle (--vanaf 11: de bandiet die eerst moet missen; --fout en --over werken daar ook)
 node tools/blindstrike_test.js --vanaf 5 --tot 6   alleen deze stations; delen naast elkaar is sneller (tot 4, 5-7, vanaf 8; niet vanaf 9, dan is de gids nog niet bij de poort)
 ```
 

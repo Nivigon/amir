@@ -285,6 +285,22 @@ zie "De Challenge van The Snake Pit" in `notities/arenameester.md`. Voor de slan
 een hyena, twee keer een schorpioen), waarin je niet doodgaat, met een kaart per dier en per slang (`DIERKAART`): "De vier dieren voor de slangen" en "De kaarten van de slangen" in dezelfde notitie.
 Test: `node tools/slangles_test.js [uitmap]`.
 
+### De testversie met Full Circle (Test 115, 29-12-2026)
+
+`TEST_115` is een kopie van `TUT_4` met drie stations erbij; de echte les is niet veranderd. Goedgekeurd: zet de stations in
+`TUT_4` over (en `fcLes: true`), dan kan het testlevel weg.
+
+- **`fcLes: true`** zet de draaislag aan buiten Co-op (`fcModus` geeft dan `basis`).
+- **Na het zand, twee keer de draai op de pop**: `combo: {n: 1, venster: 10, draai: true}`. Na het stof is de pop open zolang het
+  venster loopt (`popOpen`, in `fcOpenDoel`), een steek wordt dan de draai en telt (`e.draai` in `popCombo`). De pop schuift niet.
+- **Voor de poort een bandiet die eerst moet missen**: een station met `spar: true` (`SPAR`, `sparStap`, `sparTref`,
+  `sparKnoppen`). Hij haalt traag uit; mist hij, dan staat hij `SPAR.open` seconden uit te hijgen in zijn stahouding. Alleen de
+  draai telt dan; te vroeg steken, een worp of zand ketst af en de gids zegt waarom. Na `SPAR.n` keer valt hij. E slaat hem
+  over (`over`), dan rent hij weg (`sparWeg`). Het wolkje boven zijn hoofd wisselt tussen Roll en Close: stab.
+- De ren naar de poort (`seg: 1`) hangt nu aan dit station in plaats van aan de laatste combo, dus het spoor van de gids blijft.
+
+Test: `node tools/blindstrike_test.js --fc`.
+
 ## Tutorial 3: The Blind Strike (TUT_4, 14-12-2026)
 
 Op verzoek van Tom (regel 3), de opzet met hem afgestemd: een les tussen The Spear en The Snake Pit, waarin de gids Amir
