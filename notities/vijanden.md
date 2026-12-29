@@ -44,6 +44,7 @@ De regels voor wat jij mag neerzetten staan in `notities/regels.md` (regel 7, 12
 
 - Keien, ravijnen en treden houden vijanden tegen; de uitzonderingen staan bij regel 7 in `notities/regels.md`.
 - Een open moment van een vijand beweegt altijd (regel 19).
+- Een gewone vijand met een blade of een speer is open voor Full Circle als hij mist; de rest alleen met zand in de ogen (notities/combo.md).
 - Een kans gaat met een knikkerzak (regel 16).
 - Mens-vijanden (bandiet, schildbandiet, kooiman, kruisboogbandiet, zweepman) horen je met `sneak` (notities/sneak.md).
 - Een nieuwe vijand toevoegen: "Een vijand of prop toevoegen" in `notities/levels.md`; de art-kant in `notities/art-stijl.md`.

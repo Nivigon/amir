@@ -178,7 +178,13 @@ zijn zwaard, de zes klappen op het leren schild, Mission failed en de sandboxkno
 
 ## De raaf op de schouder: tools/raafschouder_test.js
 
+`node tools/brandbandiet_test.js [map, of -] [deel 1 tot 3]`: de finisher van Mwenge in Mwenge 16: elke soort bandiet van beide kanten met toetsen rammen (1), een groep en de pauze (2), opnieuw beginnen, Joyembe en het einde (3).
+
+`python3 tools/brandbandiet/bak.py [werkmap]` bakt de film om naar de spelbeelden in `karakters/amir/vuur/brandbandiet/`, `tools/brandbandiet/geluid.py` knipt het tijdelijke geluid. Zie `notities/brandende-bandiet.md`.
+
 `node tools/aambeeld_test.js [map, of -] [deel 1 tot 5]`: de aambeeldslag in Mwenge 15: de Heavy Iron Torch in de hand, spuwen en slaan die gewoon blijven, zes soorten vijanden midden in hun aanval, en de slag zelf (deel 5).
+
+`node tools/robijn_test.js [map] [beeld]`: de robijnfakkel in Mwenge 17: laden met vuur, wisselen met 1, 2 en 3, vuurpunten die niet opraken, en het zand bij de zware klap. Met een map ook afdrukken van elk vuur; `beeld` erachter maakt alleen die.
 
 `node tools/raafschouder_test.js [map]`: Ring of Ravens in Mwenge 14 en in de sandbox: heeft elk beeld een plek, fladdert hij in de sprong, vliegt
 hij los in de rol, komt zijn lijf na het rennen tot rust, krast hij, en klopt de jacht (duik, schade per soort vijand, terug op de schouder).
@@ -422,7 +428,7 @@ node tools/blindstrike_test.js --shots map   een schermafdruk bij elk station
 node tools/blindstrike_test.js --over        de perfecte worp overslaan met E
 node tools/blindstrike_test.js --debug       elke seconde de stand
 node tools/blindstrike_test.js --oefen 0     Practice your skills, oefening 0 tot en met 4: drie keer goed, dan E terug naar de lijst
-node tools/fcproef_test.js 0                 Test 116: Full Circle op de bandiet (0), de schildbandiet (1) of de zweepman (2), drie keer raak
+node tools/fcproef_test.js 0                 Test 116: Full Circle op de bandiet (0) of de schildbandiet (1), drie keer raak
 node tools/blindstrike_test.js --fc          Test 115, de versie met Full Circle (--vanaf 11: de bandiet die eerst moet missen; --fout en --over werken daar ook)
 node tools/blindstrike_test.js --vanaf 5 --tot 6   alleen deze stations; delen naast elkaar is sneller (tot 4, 5-7, vanaf 8; niet vanaf 9, dan is de gids nog niet bij de poort)
 ```

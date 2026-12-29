@@ -24,6 +24,7 @@ en in de tips. De fakkelslag, de Blast, de backjump en het drinken zitten in all
 | Mwenge 11: Both shoulders | als 10, plus `schouders: true` | de schouderstoot als core: twee charges en drie upgrades die je bij Play en na opnieuw los aan- en uitzet (`VS.schouders`, `vsUp`: `notities/vuurspuwer-kit.md`) |
 | Mwenge 12: Scorched earth | als 10, plus `mega: true, vaart: true, duw: true` | een backjump na de rol door vuur legt mega verkoolde grond, na een rake tik en klap gaat de volgende combo 20% sneller, en de schouderduw neemt iedereen binnen 2 Amir mee; elk bij Play en na opnieuw los aan of uit, standaard aan (`VS.mega`, `VS.vaart`, `VS.duw`, `vsMega`, `vsVaartAan`, `vsDuw`: `notities/vuurspuwer-kit.md`) |
 | Mwenge 13: Strong shoulders | als 10, plus `bash: true, ademgloed: true` | drie schouderupgrades (Strong shoulders, Both shoulders, Momentum), elk los aan of uit en standaard aan, vuurblokjes die opgloeien bij het inademen, en een eigen baan met vier soorten gevechten (`VS.bash`, `vsBashUp`, `vsBashDuw`, `vsAdemDeel`: `notities/vuurspuwer-kit.md`) |
+| Mwenge 17: Ruby torch | als 13, plus `basis: true, robijn: true, oneindig: true` | de robijnfakkel met drie soorten vuur (1, 2, 3), en vuurpunten die niet opraken (`ROB`) |
 
 **Mwenge 8, een vuurlading** (`VS.een`, `vsEen`, `vsLading`, `vsVol`; idee van Tom, 23-12-2026): vuur is een moment, slaan het hoofdwerk.
 
@@ -326,6 +327,9 @@ losse lagen; de vlam op de fakkel is een lus uit Grok (`vfVlam`, zie De vlammen 
   sprong, bukken en de fontein komen op dezelfde manier uit hun grote beelden in `bron/overtrek/` (de sjaal en drie tussenbeelden van bukken bleven zoals ze waren). Niet
   opnieuw gebakken: `neer`, `flex` en `renslag`.
   Na `bak.py` op een van deze sets ook `scherp.py` draaien, anders is hij weer zacht. Het schrijft ook `bron/gids/<set>.png`, waar `zones.py` de kledingstukken uit haalt.
+- **De vuist om de steel** (29-12-2026, keuze van Tom): in `rust`, het begin van `buk`, `sprong` en `fontein`, en in `flex` waar de fakkel voor hem is, komt de hand uit de vechthouding
+  (`tools/vuuramir/vuist.py`), met de vingers en de duim voor de steel. Die beelden hebben `o: 1` in vuur.json: `vaDoek` tekent het eind onder zijn vuist achter zijn lijf en de rest ervoor.
+  De broekrand eronder is bijgetekend, want daar zat een hap uit. Na `bak.py`, `scherp.py`, `flex.py` of `zones.py` op een van die sets ook dit script draaien, en nooit twee keer op zijn eigen uitvoer.
 - **Een set erbij**: recept in `bak.py`, draaien op de bronmap, klaar. Het spel gebruikt hem zodra hij in vuur.json staat (`vuurKan`).
 - **Geleend**: de versterkte klap gebruikt de doordraai (`slag2`). Geraakt worden: de flinch (set `flinch`, zie `notities/flinch.md`).
   Gebukt F is voor hem de staande slag 1 (niet onder een laag dak), en drinken doet hij stilstaand.
