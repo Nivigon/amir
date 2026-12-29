@@ -3065,6 +3065,14 @@ async function killbookProef(R){
   await G.page.evaluate(() => { const t = losTassen.find(t => t.d && t.d.stuk); world = t.x; ph = t.h; losTasE(); }); meld(await tot(G.page, () => kbStukken('reinier') === 2, null, 5000), 'de gast raapt het op met E');
   await G.page.evaluate(() => { kbO().s.reinier = 7; }); await heb(7); await start(); await wacht(500);
   meld(await rol(H) === null && await H.page.evaluate(() => kbStukken('reinier') === 1), 'de gast heeft alle zeven: de host krijgt het zonder rol');
+  // uit de wereld: van een vijand op de grond. Missen ze hem allebei, dan rollen ze erom, ook als de gast op E drukt
+  await G.page.evaluate(() => { kbO().s.reinier = 3; }); await heb(3);
+  await H.page.evaluate(() => { kbO().z.stuk_wereld = [1, 1]; mpcKill({ mpSoort: 'bandiet', x: world, base: terrainH(world) }); });
+  meld(await tot(G.page, () => losTassen.some(t => t.d && t.d.stuk && t.d.rol), null, 5000), 'een vijand laat een stuk vallen, ook bij de gast'); await wacht(300); if (shots) await G.page.screenshot({ path: path.join(shots, 'killbook_wereld.png') });
+  await G.page.evaluate(() => { const t = losTassen.find(t => t.d && t.d.stuk); world = t.x; ph = t.h; losTasE(); });
+  meld(await tot(H.page, () => lrollen.some(q => q.w.stuk && !q.uit), null, 5000) && await rol(H) === '0,1', 'missen ze het allebei: ze rollen erom');
+  await tot(G.page, () => lrollen.some(q => q.w.stuk && !q.uit), null, 5000); await kies(G, 0); await kies(H, 1); meld(await tot(H.page, () => kbStukken('reinier') === 2, null, 5000) && await G.page.evaluate(() => kbStukken('reinier') === 3 && !losTassen.some(t => t.d && t.d.stuk)), 'de host wint het');
+  await G.page.evaluate(() => { kbO().s.reinier = 7; }); await heb(7);
   await H.page.evaluate(() => { localStorage.setItem('amir.rol', ''); }); meld(await H.page.evaluate(() => !kbStukIemand('reinier') && kbStukTrek('reinier') === null), 'niemand kan er een gebruiken: er valt er geen');
   await H.page.evaluate(() => { localStorage.setItem('amir.rol', 'tester'); });
   for (const r of R){ const f = [...r.fouten].filter(t => !/ERR_TUNNEL/.test(t)); meld(!f.length, r.wie + ': geen fouten ' + f.join(' | ')); }   // ERR_TUNNEL: het Apps Script achter een dichte proxy

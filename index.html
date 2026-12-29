@@ -63440,13 +63440,14 @@ function kbDicht(){
 function kbWissel(){ if (kbOpen){ kbDicht(); return; } if (winkelUIAan) return; if (invUIAan) invUIDicht(); kbOpenen(); }
 // ---- de gescheurde bladzijde: de guide van een elite in zeven stukken (KBS, zie notities/kill-book.md) ----
 // Een elite met `stukken` in KB.soorten heeft een guide die je bij elkaar spaart (Tom, 29-12-2026; nu alleen Rainibe). Elk stuk is een item uit zijn
-// kist: KBS.kans, een op zoveel kisten, uit een knikkerzak die blijft bestaan tussen de potjes. Je krijgt altijd het volgende stuk (KBS.rij), nooit een dubbel.
+// kist (KBS.kans, een op zoveel kisten) of heel zelden van een menselijke vijand op de grond (KBS.wereld, kbStukMens), uit een knikkerzak die blijft bestaan tussen de potjes. Je krijgt altijd het volgende stuk (KBS.rij), nooit een dubbel.
 // Samen rolt het team erom (LROL). Gevonden is meteen van jou: het telt voor je account (kbStukSync, zoals The Snake Pit), kost geen plek en valt niet weg te gooien.
 // In de tas ligt het als buit (buit_stuk, { reinier: hoeveel }); erop klikken stopt het in het boek (kbStukKlik), bij het laatste met de film (kbFilm).
 // Klikte je niet, dan zit het na het potje vanzelf in het boek: dat telt wat je hebt min wat er nog in de tas ligt (kbInBoek). Was dat het laatste, dan komt de
 // film zodra je het boek opent (o.f). In het boek: o.s hoeveel stukken je vond, o.v hoeveel je er al in het boek zag.
 const KBS = {
-  kans: 8,
+  kans: 8,                                           // een op zoveel van zijn kisten
+  wereld: 500, proef: 5,                             // een op zoveel menselijke vijanden, waar dan ook (voorstel van Claude); proef: met het vinkje van de designer
   rij: ['p2', 't3', 't0', 'p1', 't1', 'p0', 't2'],  // p0 tot p2: zijn beeld van boven naar onder; t0 en t1: hoe hij vecht, links en rechts; t2: zijn zwakke plek, als laatste; t3: zijn verhaal
   img: 'items/buit/pagina_',                         // tools/pagina_stuk.py
   uit: { p0: [-6, -4, -1.5], p1: [9, -1, 1.2], p2: [-8, 3, -0.9], k: [4, 0, 0.7], t0: [-13, -1, -2.2], t1: [13, 2, 2], t2: [-7, 3, -1], t3: [7, 3, 1.1] },   // zo ligt elk stuk los in de film: x, y (px) en graden
@@ -63471,13 +63472,8 @@ function kbStukVan(p, id){ if (!pvp || p === pvp.mij) return kbStukMeld()[id]; c
 function kbStukWil(p, id){ const n = kbStukVan(p, id); return n >= 0 && n < kbVan(id).stukken; }
 function kbStukIemand(id){ return pvp ? pvp.spelers.some(p => kbStukWil(p, id)) : kbStukWil(0, id); }
 function kbStukNee(p, id){ return kbStukVan(p, id) < 0 ? 'Only for players with a tester name.' : 'You have all ' + kbVan(id).stukken + ' pieces.'; }
-// waar ze vallen: Survival en de campaigns, dus niet in The Back Streets, The Raid en The Heist. In het testlevel van Rainibe alleen voor de designer, en daar altijd
-function kbStukMag(){
-  if (sandbox || mkTestActief || !mpCoopAan() || wijkAan()) return false;
-  const R = pvp.regels || {};
-  if (R.modus === 'ep' || pvp.klei || pvp.rei || pvp.gloed) return !kbStukProef() || ppDesigner();
-  return R.modus === 'coop' && R.kaart !== 'karavaan' && R.kaart !== 'heist';
-}
+// waar ze vallen: overal waar je in Co-op of alleen speelt (Tom, 29-12-2026), ook in The Back Streets, The Raid en The Heist. In het testlevel van Rainibe alleen voor de designer
+function kbStukMag(){ return !sandbox && !mkTestActief && mpCoopAan() && (!kbStukProef() || ppDesigner()); }
 function kbStukProef(){ return !!(pvp && (pvp.rei || (pvp.regels && pvp.regels.modus === 'ep' && mpEpReeks(pvp.regels.kaart) === 'r'))); }
 // zit er een stuk in deze kist? Bij de host: een zak van KBS.kans in zijn eigen boek, dus hij loopt door na het potje. Met het vinkje van de designer altijd (stukZeker)
 function kbStukTrek(id){
@@ -63485,6 +63481,13 @@ function kbStukTrek(id){
   if (kbStukProef() || (pvp.regels && pvp.regels.coop && pvp.regels.coop.stukZeker)) return id;
   const raak = kbZak('stuk_' + id, KBS.kans); kbBewaar();
   return raak ? id : null;
+}
+// een menselijke vijand sterft, bij de host: heel zelden laat hij een stuk vallen, KBS.wereld, een zak in het boek van de host. Op de grond met rol: het team rolt erom (LROL)
+function kbStukMens(o){
+  if (!pvp || !pvp.host || !o || MPC_DIER.has(o.mpSoort) || MPC_ELITES.includes(o.mpSoort) || !kbStukMag()) return;
+  const lijst = KB.soorten.filter(s => s.stukken && kbStukIemand(s.id) && !losTassen.some(t => t.d && t.d.stuk === s.id)); if (!lijst.length) return;
+  const zeker = !!(pvp.regels && pvp.regels.coop && pvp.regels.coop.stukZeker), raak = kbZak(zeker ? 'stuk_proef' : 'stuk_wereld', zeker ? KBS.proef : KBS.wereld); kbBewaar();
+  if (raak) losTasLeg(Math.round(o.x), Math.round(o.base || terrainH(o.x)), { stuk: lijst[Math.floor(Math.random() * lijst.length)].id, rol: 1 });
 }
 function kbStukNaam(id){ return 'Torn page of ' + kbVan(id).naam.split(',')[0]; }
 // een stuk is van mij: het telt meteen, en het ligt in de tas tot je erop klikt
@@ -63514,7 +63517,7 @@ function kbStukSync(){
 for (const s of KB.soorten) if (s.stukken) INV_DING['stuk_' + s.id] = {
   naam: kbStukNaam(s.id), knop: 'Put in Kill Book', zeld: 'rare', stuk: s.id, img: () => '<img src="' + KBS.img + s.id + '.webp" alt="">', tel: () => kbStukInTas(s.id),
   uitleg: () => 'Piece ' + (kbInBoek(s.id) + 1) + ' of ' + s.stukken + ' of his page. Click it and it flies to your Kill Book. It is yours forever and takes no room in your bag.',
-  sfeer: 'Someone wrote down how he fights.', bron: 'From the chest of ' + s.naam };
+  sfeer: 'Someone wrote down how he fights.', bron: 'About ' + s.naam };
 // klik op een stuk in de tas (el: het vakje). Niet zolang er nog vijanden leven: samen loopt het spel door
 function kbStukKlik(id, el){
   const soort = 'stuk_' + id; nieuwGezien(soort);
@@ -64686,7 +64689,7 @@ function losTasGeef(id, p){
   const t = losTassen.find(t => t.id === id);
   if (!t){ if (p !== mij) pvpZendAan(p, { t: 'ltasNee', id }); return; }
   losTasWeg(id); if (mpCoopAan()) pvpZend({ t: 'ltasPak', id });
-  if (t.d && t.d.rol && lrolStart(t.d.ward ? { ward: t.d.ward } : t.d.tas ? { tas: t.d.tas } : t.d.speer ? { speer: 1 } : { bijl: 1 }, t.x, t.h, p)) return;   // het team rolt erom (LROL)
+  if (t.d && t.d.rol && lrolStart(t.d.stuk ? { stuk: t.d.stuk } : t.d.ward ? { ward: t.d.ward } : t.d.tas ? { tas: t.d.tas } : t.d.speer ? { speer: 1 } : { bijl: 1 }, t.x, t.h, p)) return;   // het team rolt erom (LROL)
   if (p === mij) losTasKrijg(t.d); else pvpZendAan(p, { t: 'ltasJij', d: t.d || 0 });
 }
 // van ver te zien (Tom, 21-12-2026): het ding zweeft en deint, met een gloed, een lichtstraal omhoog en opstijgende vonkjes
@@ -117584,7 +117587,7 @@ function mpVijRaster(bin, c){
     bin.append(noot);
   }
   if (mpEliteAan(c.vij, 'reinier')) mpZekerVink(bin, c, 'bijlZeker', "Veteran's Axe drops for sure, once per game (designer)");      // buitBijlKans
-  if (mpEliteAan(c.vij, 'reinier')) mpZekerVink(bin, c, 'stukZeker', "Every chest of Rainibe has a piece of his page (designer)");   // kbStukTrek
+  if (mpEliteAan(c.vij, 'reinier')) mpZekerVink(bin, c, 'stukZeker', "Rainibe pages: in every chest, and from 1 in 5 bandits (designer)");   // kbStukTrek
   if (mpEliteAan(c.vij, 'nando')) mpZekerVink(bin, c, 'speerZeker', "Brother's Blade drops for sure, once per game (designer)");   // buitSpeerKans
 }
 // een vinkje dat een legendarisch wapen zeker laat vallen: alleen de designer als host ziet het (mpStart kijkt het na). Een
@@ -122873,6 +122876,7 @@ function mpcKill(o){
   if (!C.ep || mpEpWinkel()) mpcGoudIedereen(mpcKillGoud(o.mpSoort), '', { x: o.x, h: (o.base || 0) + CHAR_H * 0.9 });   // het goud van de kill, gedeeld: ieder evenveel (alleen een episode met winkels)
   if (rn >= 2){ if (van === pvp.mij) mpcReeksToon(rn); else pvpZendAan(van, { t: 'mk', n: rn }); }
   tasMensTrek(o);                                   // het Hunter's Pack (TASDROP)
+  kbStukMens(o);                                    // een stuk van een bladzijde (KBS)
   wardMensTrek(o);                                  // een amulet (WARD)
 }
 // mijn eigen multikill in Co-op: het woord bij mij, en bij de vierde "Come on, then!" (een gast krijgt 'mk' van de host)

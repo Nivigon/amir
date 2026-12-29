@@ -9,7 +9,7 @@ Proef: `node tools/killbook_test.js [--deel spel|menu|tel|stuk]`, samen `node to
 - Elke vijand die je doodt komt erin te staan. De beschrijving komt van een guide.
 - Een guide koop je met Play Points, en soms valt er een als je hem nog niet hebt.
 - Na de tutorial (The Snake Pit) krijg je alle beesten gratis. In The Back Streets verdien je na elk level een beschrijving.
-- Guides van elites en bazen zijn een extreem zeldzame drop, voorlopig alleen in Survival of de andere single player campagnes, niet in The Back Streets of het begin. Ze zijn **alleen een drop**, niet te koop met Play Points.
+- Guides van elites en bazen zijn een extreem zeldzame drop, voorlopig alleen in Survival of de andere single player campagnes, niet in The Back Streets of het begin (voor de stukken van Rainibe vervangen: die vallen overal, 29-12-2026). Ze zijn **alleen een drop**, niet te koop met Play Points.
 - **Nog geen guides van elites en bazen zonder zijn toestemming**: geen beschrijving, geen drop en geen dropkans. Voor Rainibe gaf Tom die op 29-12-2026.
 - Het opengeslagen boek is het zwarte boek van de knop, opengeslagen (voorstel A; vervangt het tijdelijke uiterlijk). Afgevallen: B, een houten trofeeenkast met vakjes.
 - Het plaatje: `design/killbook/kill_book.webp` (zwart leer met schedel), zoals het is, ook op de knop. Bron: `design/killbook/bron/` (het linker boek van de plaat).
@@ -56,12 +56,14 @@ Proef: `node tools/killbook_test.js [--deel spel|menu|tel|stuk]`, samen `node to
 ## De gescheurde bladzijde (`KBS`, 29-12-2026)
 
 De guide van een elite is een zeldzaam item dat je bij elkaar spaart (Tom). Nu alleen Rainibe; een elite erbij: `stukken: 7`, `wat`, `zwak` en `lore` in `KB.soorten`, zijn codenaam in `tools/pagina_stuk.py`
-en in `PP_STUK` van het Apps Script (`notities/play-points.md`, stap 6), en een plek waar het stuk valt (nu `buitRol`).
+en in `PP_STUK` van het Apps Script (`notities/play-points.md`, stap 6), en een plek waar het stuk valt (nu `buitRol`; uit de wereld gaat vanzelf).
 
 - **Zeven stukken** van zijn eigen bladzijde, altijd het volgende dat je mist (`KBS.rij`): benen, verhaal, linkerhelft van de uitleg, lijf, rechterhelft, hoofd met de bijl, en als laatste zijn zwakke plek.
   Naam en kills zijn altijd heel, met "3 of 7 pieces" erachter. Links blijft hij een silhouet tot zijn beeld compleet is (`kbSchim`). Wie hem al had gedood, begint ook bij 0.
-- **De kans**: 1 op 8 kisten van Rainibe (`KBS.kans`), uit een knikkerzak in het boek van de host (`z.stuk_reinier`, `kbZak`) die doorloopt tussen potjes. Alleen in Survival en de campaigns
-  (`kbStukMag`), niet in The Back Streets, The Raid en The Heist, en niet te koop. Er valt niets als niemand het kan gebruiken (`kbStukIemand`).
+- **De kans**: 1 op 8 kisten van Rainibe (`KBS.kans`), uit een knikkerzak in het boek van de host (`z.stuk_reinier`, `kbZak`) die doorloopt tussen potjes.
+- **Ook uit de wereld** (Tom, 29-12-2026: "overal eigenlijk, maar heel zeldzaam"): elke menselijke vijand, geen dier of elite, laat 1 op 500 keer een stuk op de grond vallen (`KBS.wereld`, `kbStukMens`, het getal is een voorstel van Claude).
+  Eigen zak in het boek van de host (`z.stuk_wereld`). Met E pak je het op; missen meer spelers het nog, dan rollen ze erom.
+- **Waar** (`kbStukMag`): overal, ook The Back Streets, The Raid en The Heist; niet in de sandbox, de Maker en de tutorials, en niet te koop. Er valt niets als niemand het kan gebruiken (`kbStukIemand`).
 - **Samen** rolt het team erom (`notities/rollen.md`). Wie alle zeven of geen testernaam heeft doet niet mee.
 - **Van je account**: het telt zodra je het krijgt (`kbStukKrijg`), kost geen plek, en is niet weg te gooien. `o.s` is het aantal op dit apparaat, de Sheet heeft `stuk:reinier:1` tot `7` (`kbStukSync`, bij het vinden en bij het openen
   van het boek). Zonder het nieuwe stuk Apps Script staan ze alleen op dit apparaat; daarna gaan ze vanzelf mee.
@@ -70,7 +72,7 @@ en in `PP_STUK` van het Apps Script (`notities/play-points.md`, stap 6), en een 
   Niet geklikt: dan komt de film in het boek zelf (`o.f`).
 - **Het uiterlijk** is zijn gewone bladzijde, letterlijk gescheurd (Tom: geen nieuwe kleuren). In een gat zie je hetzelfde papier in de schaduw. `kbScheur` meet de tekst en legt de scheuren daartussen, dus het klopt in elke taal.
   Heel is hij gelijk aan elke andere bladzijde. De geluiden (geritsel, een zacht akkoord) maakt de browser zelf, net als de tingel van een vondst.
-- **Uitproberen** (designer): in de lobby van Survival het vinkje "Every chest of Rainibe has a piece of his page", in "Rainibe: Test 1" en "Test 2" zit er altijd een in zijn kist, en onderaan zijn bladzijde staan knoppen voor 0, +1, 6 stukken en de film.
+- **Uitproberen** (designer): in de lobby van Survival het vinkje "Rainibe pages" (in elke kist, en van 1 op 5 bandieten), in "Rainibe: Test 1" en "Test 2" zit er altijd een in zijn kist, en onderaan zijn bladzijde staan knoppen voor 0, +1, 6 stukken en de film.
 
 ## De killteller
 
