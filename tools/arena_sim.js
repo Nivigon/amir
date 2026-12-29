@@ -41,7 +41,7 @@ const ARENA = {
   plek: { P1: [px(1050), 0], P2: [px(1995), 0], P3: [px(2950), 0], ZL: [40, 0], ZR: [px(3674.4) - 40, 0],
           BL: [40, 1], BR: [px(3674.4) - 40, 1], H: [px(2140), 1], R: [px(1100), 1], G: [px(2920), 1] }
 };
-const GROEP = { krb: 'krb', krb_h: 'krb', kooi: 'kooi', kooi_d: 'kooi', reinier: 'reinier' };
+const GROEP = { krb: 'krb', kooi: 'kooi', kooi_d: 'kooi', reinier: 'reinier' };
 const DIER = new Set(['groen', 'zwart', 'knock', 'fosfor', 'scorp', 'hyena']);
 
 function mulberry(a){ return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -67,7 +67,6 @@ function potje(O, r){
         if (i >= 0){ const q = rij.splice(i, 1)[0]; zet(q[0], q[1], q[2] || 0); volgende = t + O.tussen; }
       }
     }
-    for (const v of vij) if (v.d.hoorn && !v.dood && !v.bl && t - v.t0 > v.d.hoorn){ v.bl = true; for (let j = 0; j < 2; j++) zet('hyena', ar ? ARENA.plek.P2[0] : v.x, 0); }
     const lev = sp.filter(p => !p.dood); if (!lev.length) return 0;
     const act = vij.filter(v => !v.dood);
     if (!act.length){ if (!rij.length) return 1; continue; }
@@ -164,10 +163,10 @@ function krachtVan(O, rijM, n, zaad){
 // ---- Survival op Ishmul: mpcRonde met alle knoppen van de lobby ----
 const TREK = { rol: { slang: 'd', scorp: 'd', hyena: 'd', bandiet: 'v', chaser: 'v', zweepman: 'v', kruisboog: 's', schildman: 's', kooiman: 's' },
   aandeel: { d: 35, v: 40, s: 25 }, gewicht: { slang: 4, scorp: 2, hyena: 3, bandiet: 2, chaser: 1, zweepman: 1, kruisboog: 2, schildman: 2, kooiman: 1 },
-  punten: { slang: [0.3, 1.6], scorp: [1.6, 1.6], hyena: [1.8, 1.8], bandiet: [6.7, 10.7], chaser: [7.1, 7.1], zweepman: [4.7, 4.7], kruisboog: [4.7, 10.3], schildman: [5.8, 9], kooiman: [6, 6] },
+  punten: { slang: [0.3, 1.6], scorp: [1.6, 1.6], hyena: [1.8, 1.8], bandiet: [6.7, 10.7], chaser: [7.1, 7.1], zweepman: [4.7, 4.7], kruisboog: [4.7, 4.7], schildman: [5.8, 9], kooiman: [6, 6] },
   units: { slang: [['groen'], ['zwart', 'knock', 'fosfor']], scorp: [['scorp'], ['scorp']], hyena: [['hyena'], ['hyena']], bandiet: [['bandiet'], ['elite']], chaser: [['chaser'], ['chaser']],
-    zweepman: [['zweep'], ['zweep']], kruisboog: [['krb'], ['krb_h']], schildman: [['schb_g'], ['schb_m']], kooiman: [['kooi'], ['kooi']] } };
-const VAR = new Set(['slang', 'bandiet', 'schildman', 'kruisboog']);
+    zweepman: [['zweep'], ['zweep']], kruisboog: [['krb'], ['krb']], schildman: [['schb_g'], ['schb_m']], kooiman: [['kooi'], ['kooi']] } };
+const VAR = new Set(['slang', 'bandiet', 'schildman']);
 const alles = st => { const o = {}; for (const k in TREK.rol) o[k] = VAR.has(k) ? st : 'aan'; return o; };
 const PRESET = { Easy: { start: 1, erbij: 1, vij: alles('makkelijk') }, Normal: { start: 1, erbij: 1, vij: alles('beide') }, Hard: { start: 2, erbij: 2, vij: alles('moeilijk') } };
 function kansen(vij){

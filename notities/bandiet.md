@@ -103,7 +103,12 @@ De dunne platen van The Raid (`raidPlats`: de kar, de kisten, de put, de springd
 voor de chaser als vloer: `updateBandieten` zet `vloerDun` aan tijdens zijn update, en `vloerBij` vraagt dan ook
 `raidVloerBij`. Andere vijanden lopen er nog voorlangs, zodat de kar voor Amir geen schuilplek wordt. Op The Raid kiest de
 chaser niet de poort als doel zolang er een speler op de wal of hoger staat (`raidIemandHoog` in `raidPoortDoel`). De
-rieten kraamdaken van de stad zijn voor hem nog steeds geen trede (alleen de tussenstop omlaag).
+
+**In de straten** (stad zonder raid of arena, `banOpStad`; Tom, 29-12-2026) klimt hij ook: de tafel, het rieten dak en de doek van een kraam en de put zijn
+voor hem een vloer (`stadDunBij`, `STAD_DUN`), dus kraam, kraamdak, galerij. Hij zoekt daar verder (`BAN_OP.zoekStad`) en ook van Amir af. Een losse luifel niet
+(schuin en verend), en een dak zonder treden ernaartoe ook niet. Een tafel haalt hij met zijn zwaard ook van de grond (`BAN_HOOGTE` + 20). Ligt er een gat tussen
+hem en Amir op dezelfde hoogte, dan springt hij eraf en klimt aan de andere kant weer op (`banGjRichting`); staat Amir op het rieten dak van zijn tussenstop, dan
+blijft hij daar. Proef: `tools/chaser_klim_test.js`.
 Proef: een chaser buiten en een aan de dorpskant met Amir op de wal; hij komt in drie of vijf sprongen boven en valt aan.
 
 In **City Survival** (Co-op Survival) is hij een eigen soort `chaser` in `MP_SOORTEN` (Enemies: Chaser, standaard aan,

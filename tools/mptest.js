@@ -942,6 +942,7 @@ async function kooiProef(R){
   for (let i = 1; i <= 3; i++){
     await G.page.evaluate(id => { godMode = true; speerBlauw = false; kooiDeuk(kooimannen.find(k => k.mpId === id)); }, id);
     meld(await tot(H.page, ([id, i]) => { const k = kooimannen.find(k => k.mpId === id); return k && k.deuk === i && !!k.kooiWeg === (i === 3); }, [id, i], 3000), 'de speer van de gast op de kooi, treffer ' + i + (i === 3 ? ': de kooi breekt bij de host' : ': de kooi houdt nog'));
+    if (i < 3) meld(await tot(G.page, ([id, i]) => { const k = kooimannen.find(k => k.mpId === id); return k && kooiBalkVol(k) === 3 - i; }, [id, i], 3000), '  en de gast ziet dat aan de kooibalk');
   }
   meld(await tot(G.page, id => { const k = kooimannen.find(k => k.mpId === id); return k && k.kooiWeg; }, id, 3000), '  de gast ziet hem zonder kooi');
   for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].filter(f => !/50[34]|ERR_TUNNEL/.test(f)).join(' | ') || 'geen fouten (alleen netwerk)' : 'geen fouten');
