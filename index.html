@@ -33571,8 +33571,9 @@ let sraaf = null, sbRaaf = false;                    // { im, data }
 const srNu = { lucht: 0, dicht: 9, x: null, y: 0, kant: 0, vx: 0, vy: 0, u: 0, du: 0, q: 0, dq: 0, ox: 0, oy: 0, px: 0, py: 0, set: null };
 function sraafAan(){ return !!(sraaf && sraaf.data && imgReady(sraaf.im)) && (sandbox ? sbRaaf : !!(level && (level.ringen || []).includes('raaf'))); }
 function sraafLaad(){
+  laadNodig('koe'); raafLaad();                      // de beelden van het opvliegen, vliegen en krassen; ook de tweede keer, anders gooit koeVrij ze weg
   if (sraaf) return;
-  sraaf = { im: loadQuiet([SRAAF.dir + 'schouder.webp']), data: null, jager: {}, jagerMeta: null }; raafLaad();   // raafLaad: de beelden van het opvliegen, vliegen en krassen
+  sraaf = { im: loadQuiet([SRAAF.dir + 'schouder.webp']), data: null, jager: {}, jagerMeta: null };
   for (const n of ['duik', 'klim', 'bocht', 'land']) sraaf.jager[n] = loadQuiet([SRAAF.dir + n + '.webp']);   // de rest van de jacht (tools/raafjager_knip.py)
   koeMetaLaad(SRAAF.dir + 'jager.json', m => { sraaf.jagerMeta = m; });
   laadJsonOpen++;
@@ -44016,7 +44017,7 @@ const DOORVAL = {
   duur: 0.3,                               // zo lang (s) telt die vloer niet als landingsplek: dan is hij er al voorbij
   zak: 0.1,                                // door een doek: zo lang (s) gaat hij eerst even door de knieen, dan valt hij erdoor
   tik: 0.3,                                // twee keer omlaag binnen zoveel seconden is doorzakken (omlaag + omhoog is op een laptop onhandig)
-  soorten: { galerij: 1, balkon: 1, putbalk: 1, tafel: 1, riet: 1, kooi: 1, arena: 1, opblok: 1, verfbrug: 1, verfluifel: 1 },
+  soorten: { galerij: 1, balkon: 1, putbalk: 1, tafel: 1, riet: 1, kooi: 1, arena: 1, opblok: 1, verfbrug: 1, verfluifel: 1, scheepsdek: 1 },
   sb: false                                // de sandboxknop
 };
 let doorvalT = 0, doorvalH = null, doorvalTikT = -1;
@@ -44043,6 +44044,7 @@ function doorvalStart(tik, doek){
     if (world + sw <= p.left || world - sw >= p.right || Math.abs(p.topH - ph) > 2) continue;
     if (!doorvalbaar(p) || (doek && !p.springdoek)) return false;  // iets massiefs op dezelfde hoogte: dat draagt
     if (p.stad === 'verfbrug' && !vhBijGoot(world)) return false;  // de brug van Kofara: alleen bij de goot (VERFHOF.goot)
+    if (p.stad === 'scheepsdek' && !hvBijPlank(world)) return false;   // het dek van de boot: alleen bij de loopplank (HAVEN.plank)
     dun = true;
   }
   if (!dun) return false;
@@ -51778,8 +51780,8 @@ function koeLaad(){
   if (!CB_AAN) koeBladImg = zetBron(new Image(), KOE.dir + 'blad.png');
   if (!koeMeta) koeMetaLaad(KOE.dir + 'koereiger.json', m => { koeMeta = m; });
 }
-function koeLaadLevel(lv){ if (lv && KOE.plek[lv.koereiger]){ laadNodig('koe'); koeLaad(); if (raafHier(lv)) raafLaad(); else raafVrij(); } }
-function raafVrij(){ if (raafImgs) for (const k in raafImgs) raafImgs[k].removeAttribute('src'); raafImgs = null; }
+function koeLaadLevel(lv){ if (lv && KOE.plek[lv.koereiger]){ laadNodig('koe'); koeLaad(); if (raafHier(lv) || (lv.ringen || []).includes('raaf')) raafLaad(); else raafVrij(); } }
+function raafVrij(){ if (raafImgs) for (const k in raafImgs){ raafImgs[k].removeAttribute('src'); laadOpen.delete(raafImgs[k]); } raafImgs = null; }   // uit laadOpen: een afgebroken plaatje meldt zich nooit meer, en dan wacht de laadpoort er LAAD.max op
 function koeVrij(){ raafVrij(); if (!koeImgs) return; for (const k in koeImgs) koeImgs[k].removeAttribute('src'); koeImgs = koeBladImg = koeS = koeOverDoek = null; }
 // geluid: van de kant van de vogel, zachter met de afstand. Via de AudioContext; de bestanden pas halen als die loopt
 function koeGeluidLaad(ac){
@@ -67248,21 +67250,22 @@ const HAVEN = Object.assign({}, VERFHOF_HOF, {
   // de deuren: y is de vloer ervoor als dat niet de straat of de steiger is (het laadluik op de galerij)
   kamers: { pakhuis: { x: 8.35 - 9.574, straat: true }, luik: { x: 8.35 - 9.574, y: -1.67 }, molen: { x: 23.94 - 9.574, straat: true }, kelder: { x: 23.78 - 9.574 } },
   // waar je op kunt staan: x van, tot, en de hoogte van zijn voeten. De route naar de kade: kist, dek, balen, dak van de kajuit
-  vloeren: [ [6.32, 10.38, -1.67, 'galerij'], [13.2, 22.3, 0.93, 'galerij'], [19.95, 22.05, -0.47, 'galerij'], [19.63, 20.57, 1.47, 'tafel'], [18.4, 19.6, 0.35, 'tafel'],
+  vloeren: [ [6.32, 10.38, -1.67, 'galerij'], [13.2, 22.3, 0.93, 'scheepsdek'], [19.95, 21.7, -0.47, 'galerij'], [19.63, 20.57, 1.47, 'tafel'], [18.4, 19.6, 0.35, 'tafel'],
              [27.85, 28.85, 1.32, 'tafel'], [9.2, 10.3, -0.63, 'tafel'], [6.62, 7.42, -0.29, 'tafel'] ],
   rad: { x: 26.35, y: 0.02, r: 1.68, v: 0.42, op: 0.5 },   // de as, de straal, de draaisnelheid (rad per s) en hoe snel hij op gang komt
   straal: { x: 26.57, b: 0.15, y0: -2.08, y1: -1.40 },     // het water uit de goot op het rad
   gleuf: { l: 24.75, r: 28, water: 1.42, onder: 1.92 },
-  dek: 1.807, boot: [13.2, 22.3, 0.93],              // de achterkant van de planken van de steiger (Amirs voeten zo ver van de rand als op straat), en het dek van de boot
+  dek: 1.807, boot: [13.2, 22.3, 0.93], reling: [13.6, 22.0],   // de achterkant van de grond van de steiger (Amirs voeten zo ver van de rand als op straat), het dek van de boot, en tot hoe ver je er loopt
+  plank: { x: 21.17, vang: 0.42, b: 0.62, y0: 0.76, y1: 2.03 },   // de loopplank van de boot naar de steiger: omlaag en je zakt eraf
   golf: { n: 24, b: 11, fps: 5 },                    // het bewegende water: beelden per lus (vier vellen van zes), de breedte in Amir, beelden per tel
   verte: { ver: 0.30, oever: 0.52, mid: 18, hz: -0.28, hoog: 2.6 },   // de parallax van de twee lagen aan de overkant, en de waterlijn
   tandrad: { x: -70380, h: 1.45, d: 2.5 },              // het rad op de as in de molen: waar, hoe hoog zijn midden, hoe groot (Amir)
   geluid: 0.34
 });
-let hvAanDek = false, hvIms = null, hvDraai = 0, hvV = 1, hvStroomt = true, hvNat = 1, hvBak = {}, hvZachtBak = {};
+let hvAanDek = false, hvPlankT = 0, hvIms = null, hvDraai = 0, hvV = 1, hvStroomt = true, hvNat = 1, hvBak = {}, hvZachtBak = {};
 function hvAan(){ return !!(level && level.verfhof && level.verfhof.haven && !sandbox); }
 function vhMaten(lv){ VERFHOF = lv && lv.verfhof && lv.verfhof.haven ? HAVEN : VERFHOF_HOF; }
-const HV_PLATEN = ['molen', 'aanbouw', 'rad', 'goot', 'pakhuis', 'boot', 'boot_spiegel', 'boot_ver', 'boot_voor', 'steiger', 'trapvoet', 'balen', 'vuurpaal', 'meerpaal', 'amforen', 'nettenrek', 'kist',
+const HV_PLATEN = ['molen', 'aanbouw', 'rad', 'goot', 'pakhuis', 'boot', 'boot_spiegel', 'boot_ver', 'boot_voor', 'trapvoet', 'loopplank', 'balen', 'vuurpaal', 'meerpaal', 'amforen', 'nettenrek', 'kist',
                    'ver', 'oever', 'water', 'golf_1', 'golf_2', 'golf_3', 'golf_4', 'huizen_l', 'huizen_r'];
 const hvIm = s => vhIm(HAVEN.map + s);
 function hvLaad(){
@@ -67285,7 +67288,13 @@ function hvStap(dt){
   hvDraai = (hvDraai + R.v * hvV * dt) % (Math.PI * 2);
   const [l, r, y] = HAVEN.boot, a = vhA(world) + HAVEN.nul, h = (HAVEN.straat - y) * CHAR_H;   // staat hij aan dek? Ook als hij er springt, tot hij ergens anders staat
   if (onGround) hvAanDek = a >= l && a <= r && Math.abs(ph - h) < 4; else if (ph < h - 6) hvAanDek = false;
+  // van de boot loop je niet af: aan dek, en als je van de balen of de kajuit stapt, houdt hij je binnen de boeg en de steven. Springen mag wel
+  const K = HAVEN.reling; if ((onGround ? hvAanDek : jump && jump.step && ph > h - 6) && a > l - 0.3 && a < r + 0.3) world = vhX(Math.max(K[0], Math.min(K[1], a)) - HAVEN.nul);
+  // de loopplank: omlaag en hij zakt eraf, op de steiger
+  const bij = hvAanDek && onGround && !jump && hvBijPlank(world); hvPlankT += ((bij ? 1 : 0) - hvPlankT) * Math.min(1, dt * 6);
+  if (bij && downKey()) doorvalStart(true);
 }
+function hvBijPlank(x){ return Math.abs(vhA(x) + HAVEN.nul - HAVEN.plank.x) < HAVEN.plank.vang; }
 function hvRuis(){                                   // het geruis van het water op het rad: harder als je dichterbij bent
   if (!hvAan() || !running || paused || !hvNat) return 0;
   const T = HAVEN.tandrad, ver = binnenNu() ? (binnenBij(world).hof === 'molen' ? 1.5 : 9) : Math.abs(vhA(world) + HAVEN.nul - HAVEN.rad.x);
@@ -67390,13 +67399,16 @@ function hvTeken(groundY, scale, cx){
     hvZacht(m, 22.6, 0.63, 8.5, 0.22, 0.05, 'rgba(20,14,10,0.42)');
     const tw = z('hof/trapwand_links'); if (imgReady(tw)) ctx.drawImage(tw, 0, 0, 104, 560, m.x(22.36), m.y(-0.031), 104 / 324 * m.A, 1.88 * m.A);   // de paal op de hoek
   }
-  // de steiger
-  const D = HAVEN.dek; hvZacht(m, 12.6, D + 0.54, 18.4, 1.0, 0.07, 'rgba(10,16,20,0.55)');
-  const sb = 8.671, sh = 1.343, sg = hvIm('steiger');
-  if (imgReady(sg)){ ctx.save(); ctx.beginPath(); ctx.rect(m.x(12.45), m.y(D - 0.06), 18.15 * m.A, 1.6 * m.A); ctx.clip(); for (let i = 0; i < 3; i++) hvZet(sg, m, 12.45 + i * (sb - 0.005), D, sb, sh, i % 2 === 1); ctx.restore(); }
+  // de steiger: dezelfde grond als de straat (straat.webp, met zijn rand en het metselwerk eronder), met zijn voet in het water
+  const D = HAVEN.dek, wl = D + 0.93;
+  if (imgReady(st) && m.r > 12.4 && m.l < 30.6){ const b = 1572 / 318, h = st.naturalHeight / (st.naturalWidth / b); ctx.save(); ctx.beginPath(); ctx.rect(m.x(12.45), m.y(D), 18.15 * m.A, (wl - D) * m.A); ctx.clip();
+    const k = st.naturalWidth / 1572;                  // de grond loopt door naar achteren, tot onder de muur en de spullen: hetzelfde vlak, een stuk verschoven
+    for (let i = 2; i < 7; i++) if (i * b - 1.6 < m.r && (i + 1) * b - 1.6 > m.l) ctx.drawImage(st, 0, 52 * k, 1572 * k, 70 * k, m.x(i * b - 1.6), m.y(D), b * m.A + 0.7, 70 / 318 * m.A);
+    for (let i = 2; i < 7; i++) if (i * b + 0.9 < m.r && (i + 1) * b + 0.9 > m.l) ctx.drawImage(st, m.x(i * b + 0.9), m.y(D), b * m.A + 0.7, h * m.A);
+    const g = ctx.createLinearGradient(0, m.y(D + 0.5), 0, m.y(wl)); g.addColorStop(0, 'rgba(16,20,22,0)'); g.addColorStop(1, 'rgba(16,24,28,0.72)'); ctx.fillStyle = g; ctx.fillRect(m.x(12.45), m.y(D + 0.5), 18.15 * m.A, (wl - D - 0.5) * m.A); ctx.restore(); }
   hvZacht(m, 22.4, D + 0.02, 8.2, 0.48, 0.05, 'rgba(18,12,10,0.36)'); hvZacht(m, 13.8, D, 8.5, 0.08, 0.03, 'rgba(18,12,10,0.34)');
   hvProp('meerpaal', m, 16.6, D + 0.14, 0.42); hvProp('nettenrek', m, 17.75, D + 0.14, 0.92); hvProp('kist', m, 20.1, D + 0.14, 0.50); hvProp('meerpaal', m, 21.75, D + 0.14, 0.42, true); hvProp('balen', m, 28.35, D + 0.14, 0.66, true);
-  hvTouwen(m); for (const x of [13.7, 15.4, 17.2, 19, 20.8, 22.6, 24.4, 26.2, 28]) hvSchuim(m, x, D + 1.17, 0.22, 0.05, 4, Math.round(x * 10), 0.7);
+  hvPlank(m); hvTouwen(m); for (let x = 14.8; x < 28.5; x += 1.7) hvSchuim(m, x, wl + 0.01, 0.9, 0.025, 8, Math.round(x * 10), 0.7);
   for (const x of [10.645, 28.575]){ hvZet(hvIm('trapvoet'), m, x, 2.3, 3.32, 0.722); }
   // boven op straat en op de kade
   hvProp('balen', m, 9.75, 0.13, 0.80); hvProp('kist', m, 7.02, 0.15, 0.50); hvProp('vuurpaal', m, 23.05, 0.12, 1.42, true); hvProp('amforen', m, 29.2, 0.12, 0.66, true);
@@ -67442,6 +67454,17 @@ function hvSchuim(m, x, y, rx, ry, n, zaad, a){      // witte streepjes die opko
     ctx.globalAlpha = 0.6 * a * Math.sin(Math.PI * u); ctx.beginPath(); ctx.ellipse(m.x(x + (vhsKans(k + 3, i + zaad) * 2 - 1) * rx), m.y(y + vhsKans(k, i + 40) * ry), b * m.A, Math.max(0.8, 0.007 * m.A), 0, 0, 7); ctx.fill(); }
   ctx.restore();
 }
+// de loopplank (voorlopig van de deur van de kajuit, tools/haven_bak.py), van de rand van de boot naar de steiger, met een pijl als je erbij staat
+function hvPlank(m){
+  const P = HAVEN.plank, im = hvIm('loopplank'); if (!imgReady(im) || P.x - 1 > m.r || P.x + 1 < m.l) return;
+  hvZacht(m, P.x - 0.24, P.y1 - 0.12, 0.56, 0.12, 0.035, 'rgba(18,12,10,0.5)'); hvZet(im, m, P.x - P.b / 2, P.y0, P.b, P.y1 - P.y0);
+}
+function hvPlankPijl(m){
+  if (hvPlankT < 0.02 || !running) return;
+  const P = HAVEN.plank, x = m.x(P.x), y = m.y(P.y0 + 0.42 + 0.03 * Math.sin(stadNu() * 5)), s = 0.09 * m.A;
+  ctx.save(); ctx.globalAlpha = 0.9 * hvPlankT; ctx.lineCap = ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(x - s, y - s * 0.5); ctx.lineTo(x, y + s * 0.5); ctx.lineTo(x + s, y - s * 0.5);
+  ctx.strokeStyle = 'rgba(30,20,14,0.85)'; ctx.lineWidth = 0.055 * m.A; ctx.stroke(); ctx.strokeStyle = 'rgb(246,226,184)'; ctx.lineWidth = 0.03 * m.A; ctx.stroke(); ctx.restore();
+}
 function hvTouwen(m){ hvTouw(m, 13.3, 0.82, 16.55, HAVEN.dek - 0.16, 0.16); hvTouw(m, 22.0, 1.05, 21.75, HAVEN.dek - 0.16, 0.08); }
 function hvTouw(m, x1, y1, x2, y2, zak){
   if (Math.min(x1, x2) > m.r || Math.max(x1, x2) < m.l) return;
@@ -67451,7 +67474,8 @@ function hvTouw(m, x1, y1, x2, y2, zak){
 // na Amir: de schuine muren van de twee trappen
 // de trapwanden, en aan dek de zijkant van de boot voor zijn voeten langs. Alleen rond Amir: wie op de steiger loopt staat ervoor
 function hvVoor(m0){ const m = hvMaat(m0), bv = hvIm('boot_voor');
-  if (hvAanDek && imgReady(bv)){ ctx.save(); ctx.beginPath(); ctx.rect(m.x(vhA(playerX()) + HAVEN.nul - 0.8), m.y(-0.1), 1.6 * m.A, 1.16 * m.A); ctx.clip(); hvZet(bv, m, 12.5, 1.5 - 3.402 + 500 / 216, 10.1, 160 / 216); hvTouwen(m); ctx.restore(); }
+  if (hvAanDek && imgReady(bv)){ ctx.save(); ctx.beginPath(); ctx.rect(m.x(vhA(playerX()) + HAVEN.nul - 0.8), m.y(-0.1), 1.6 * m.A, 1.16 * m.A); ctx.clip(); hvZet(bv, m, 12.5, 1.5 - 3.402 + 500 / 216, 10.1, 160 / 216); hvPlank(m); hvTouwen(m); ctx.restore(); }
+  hvPlankPijl(m);
   hvZet(vhIm('hof/trapwand_links'), m, 10.62, -0.031, 3.3642, 2.463); hvZet(vhIm('hof/trapwand_rechts'), m, 28.55, -0.031, 3.3642, 2.463); }
 // de kamers: lading in het pakhuis, en in de molen het tandrad op de as van het waterrad
 function hvKamer(groundY, scale, cx){
@@ -74145,6 +74169,9 @@ function updateJump(dt, plats, halfW){
     return;
   }
 
+  // Staat hij, dan is hij niet meer in de lucht. Zet iets anders hem neer (de start van een level, een deur, een ladder) terwijl hij nog
+  // viel, dan bleef 'air' hangen en weigerde startJump elke sprong tot hij ergens van afviel (de haven, 29-12-2026)
+  if (jump && jump.phase === 'air' && onGround) jump = null;
   if (jump){
     jump.t += dt;
     if (jump.phase === 'crouch' && jump.t >= CROUCH_T){ jump.phase = 'push'; jump.t = 0; }
@@ -74239,7 +74266,7 @@ function updateJump(dt, plats, halfW){
     else if (jump && (jump.phase === 'crouch' || jump.phase === 'push')) takeOff();   // al aan het afzetten: gewoon springen
     else { onGround = false; pvh = 0;                    // van de rand of het gat in
            amirPlat = null;
-           if (overGap) coyote = COYOTE_T;                 // nog heel even kans om te springen
+           if (overGap || hvAan()) coyote = COYOTE_T;      // nog heel even kans om te springen (in de haven van elke rand)
            if (!jump) jump = { phase: 'air', t: 0, step: true }; }   // step: een afstapje, geen sprong (zie jumpFrame)
     // op welk bewegend plateau sta je nu? daaraan bind je je voor het volgende beeld (ook als je er net
     // vanaf de grond op bent gelopen, zonder landing-event)
@@ -76132,6 +76159,7 @@ function warmBouw(){
     if (Array.isArray(d)){ for (const x of d) warmDing(x); return; }
     if (typeof d === 'object') for (const k in d){ const v = d[k]; if (v instanceof HTMLImageElement || Array.isArray(v) || (v && typeof v === 'object')) warmDing(v); }
   };
+  if ((level.ringen || []).includes('raaf') && sraaf){ warmDing(raafImgs); warmDing(sraaf.jager); }   // Ring of Ravens (SRAAF)
   if (level.koereiger){ warmDing(koeImgs); warmDing(raafImgs); }   // de koereiger (KOE) en de raaf (RAAF)
   if (level.verfhof) warmDing(vhImgs);                      // de Verfhof: niet beginnen zonder zijn platen (VERFHOF)
   // de voorgrond: elk soort begroeiing in beide lagen, op de schaduwkleur van dit level. vgImg nu

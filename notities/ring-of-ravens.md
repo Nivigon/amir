@@ -30,6 +30,8 @@ alles behalve de tutorial en The Back Streets. Speer en stokken hebben nog geen 
 - Krassen (`kra`): een knikkerzak met 7, 11 of 16 seconden, alleen als het rustig is, en een keer na elke landing.
 - Beelden: `duik` (`raak`: het beeld van de klap), `klim`, `bocht` (van links naar rechts; andersom gespiegeld) en `land` (anker op zijn
   poten) uit `jager.json`; het gewone vliegen is `opzij` van de raven in Kofara. Geluid: `sounds/raaf/`, volumes in `SRAAF.jaag.geluid`.
+- `sraafLaad` roept `laadNodig('koe')`: anders gooit `koeVrij` de beelden van de raven tijdens het laden weg en blijft het laadscherm 40
+  seconden staan.
 - Bekend: draait Amir zich om terwijl de raaf neerstrijkt, dan springt de raaf in een beeld mee om. In Co-op is de jager nog niet gebouwd.
 
 ## Keuzes
