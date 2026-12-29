@@ -335,12 +335,14 @@ Multiplayer heeft geen slot. Bij Mchanga kom je er pas na zijn drie slangen in (
 
 ### Practice your skills (`OEF_LEVELS`, `oefLevel`, `menuOefen`)
 
-Vijf oefeningen: Push and stab, Sand in the eyes, Roll throw, Perfect throw en Blind strike. Elk is een kopie van `TUT_4` zonder poort en
+Zes oefeningen in twee groepen (`OEF_GROEP`, de indeling van How to fight): **Core kit** met Push and stab en Sand in the eyes, **Advanced** met
+Roll throw, Perfect throw, Turn and throw en Blind strike. Bij Turn and throw telt alleen de contra-worp (`popContra`, `jav.contra`): van de pop
+weg rollen en met het pijltje terug gooien; `voorZeg` als je gewoon naar hem toe rolde, `misZeg` als je van hem af gooide. Elk is een kopie van `TUT_4` zonder poort en
 bandiet, met de gids al bij de pop (`mentor.rust`: het stuk van zijn spoor waar hij aan het eind van staat). Station 0 legt uit,
 station 1 heeft `lus: true` en komt steeds terug (`mentorLus`: het zand meteen klaar, de pop schuift terug naar zijn plek). E met de speer
-in de hand stopt (`over`, `popOverE`) en gaat naar de lijst. Een oefening erbij is een regel in `OEF_LEVELS` plus de Nederlandse
+in de hand stopt (`over`, `popOverE`) en gaat naar de lijst. Een oefening erbij is een regel in `OEF_LEVELS`, de naam in `OEF_GROEP` plus de Nederlandse
 tekst in `TAAL_NL`; de knop komt vanzelf. **Full Circle** komt erbij als hij in de echte les zit (nu Test 115), de dieren niet: die
-kies je los bij Mchanga. Test: `node tools/blindstrike_test.js --oefen 0` (tot en met 4).
+kies je los bij Mchanga. Test: `node tools/blindstrike_test.js --oefen 0` (tot en met 5).
 
 ## Tutorial 3: The Snake Pit (TUT_3, 13-12-2026)
 
