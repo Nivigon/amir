@@ -15,7 +15,7 @@ srv.listen(0, async () => {
   try {
     await p.goto('http://127.0.0.1:' + srv.address().port + '/index.html');
     await p.waitForFunction(() => typeof setLevel === 'function' && typeof TEST_117 !== 'undefined'); await p.waitForTimeout(800);
-    await p.evaluate(() => { Object.assign(TEST_117, { stokken: true, geenSpeer: true, wapenKeuze: false }); setLevel(TEST_LEVELS.indexOf(TEST_117), TEST_LEVELS); duoKeuzeDoor = true; beginPlay('normal'); });
+    await p.evaluate(() => { TEST_117.tonnen = []; TEST_117.spawns = TEST_117.spawns.filter(q => !q.sloopt).map(q => ({ ...q, x: q.x + 3000 })); Object.assign(TEST_117, { stokken: true, geenSpeer: true, wapenKeuze: false }); setLevel(TEST_LEVELS.indexOf(TEST_117), TEST_LEVELS); duoKeuzeDoor = true; beginPlay('normal'); });
     await p.waitForFunction(() => running && !laadWacht && stokAan() && jasusis.length && ['ren', 'inzet', 'aanval', 'herstel2', 'wankel', 'onthul'].every(k => jasBank[k] && jasBank[k].every(q => !q || imgReady(q))));
     if (OUD) await p.evaluate(() => { window.jasWankel = () => {}; });
     const zet = blok => p.evaluate(blok => {

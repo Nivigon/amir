@@ -12174,14 +12174,18 @@ const TEST_117 = {
   lagen: 'middag', savGrond: true,
   view: 0.8, hpBalk: true, slangEenKlap: true, zicht: true, sneak: true, camera: true, dakRand: true, rand: true, speerInHand: true,
   jasRen: 640, jasFel: true,       // de snelle ren van Test 108, de afzet na de onthulling en het zwaardere herstel (JAS_FEL)
-  spawns: [ {x: -1300, k: 'jasusi', vermom: 'man', spion: true},
-            {x: -2500, k: 'jasusi', vermom: 'vrouw'}, {x: -3700, k: 'jasusi', vermom: 'man'}, {x: -4900, k: 'jasusi', vermom: 'vrouw'},
-            {x: -6100, k: 'jasusi', vermom: 'man'}, {x: -7300, k: 'jasusi', vermom: 'vrouw'} ],
-  gaps: [], ledges: [], village: [], npcs: [], water: [], thickets: [], rocks: [], terraces: [], hppotions: [ {x: -3100, y: null}, {x: -5500, y: null} ],
-  props: [ {x: -700, k: 'gras_a'}, {x: -1900, k: 'struik_b', f: 1}, {x: -3000, k: 'gras_c'}, {x: -4200, k: 'acacia', v: 1},
-           {x: -5400, k: 'gras_b', f: 1}, {x: -6700, k: 'struik_b'}, {x: -8100, k: 'acacia', v: 1} ],
-  ends: [ {x: -8500} ],
-  tips: [ { x: -80, t: 'Test level: some of these villagers are spies. Walk up to them and see who throws off his cloak. One hit is enough once he has his dagger' } ]
+  // eerst twee spionnen die opduiken en de tonnen slopen (sloopt, JAS_TON), dan de burgers
+  tonnen: [ {x: -1500, kalebas: true}, {x: -1750} ],
+  spawns: [ {x: -2050, k: 'jasusi', sloopt: true}, {x: -3000, k: 'jasusi', sloopt: true},
+            {x: -4300, k: 'jasusi', vermom: 'man', spion: true},
+            {x: -5500, k: 'jasusi', vermom: 'vrouw'}, {x: -6700, k: 'jasusi', vermom: 'man'}, {x: -7900, k: 'jasusi', vermom: 'vrouw'},
+            {x: -9100, k: 'jasusi', vermom: 'man'}, {x: -10300, k: 'jasusi', vermom: 'vrouw'} ],
+  gaps: [], ledges: [], village: [], npcs: [], water: [], thickets: [], rocks: [], terraces: [], hppotions: [ {x: -6100, y: null}, {x: -8500, y: null} ],
+  props: [ {x: -700, k: 'gras_a'}, {x: -2600, k: 'acacia', v: 1}, {x: -3700, k: 'gras_b'}, {x: -4900, k: 'struik_b', f: 1}, {x: -6000, k: 'gras_c'}, {x: -7200, k: 'acacia', v: 1},
+           {x: -8400, k: 'gras_b', f: 1}, {x: -9700, k: 'struik_b'}, {x: -11100, k: 'acacia', v: 1} ],
+  ends: [ {x: -11500} ],
+  tips: [ { x: -80, t: 'Test level: a spy sneaks to the barrels and wrecks them. Stop him, or he comes for you' },
+          { x: -3300, t: 'Some of these villagers are spies. Walk up to them and see who throws off his cloak. One hit is enough once he has his dagger' } ]
 };
 TEST_LEVELS.push(TEST_117);
 // ---- Episode Baboon tests: de baviaan, stuk voor stuk ----
@@ -78764,6 +78768,7 @@ function updateSnakes(dt, plats, halfWNow, cliff){
       if (sp.hl != null){}                       // de hinderlaag: de regie liet hem los, hij komt hoe ver het team ook staat
       else if (sp.poort || stadDeurTelt(sp)){ if (d > triggerDist(sp.kind)) continue; }
       else if (!huisSp && d > W * 2.5){ sp.used = true; continue; }   // je bent al ver voorbij: laat maar zitten
+      if (sp.sloopt && d > W * 0.5 / viewZoom()) continue;   // de tonnensloper duikt op waar je het ziet
       if (sp.kind === 'kooiman' && kooiKapotSp(sp) && kooiMetKooiLeeft()) continue;   // KOOI_EEN: pas als de ander zijn kooi kwijt is
       sp.used = true;
       if (sp.poort) poortUit(sp);
@@ -78850,11 +78855,13 @@ function updateSnakes(dt, plats, halfWNow, cliff){
         carSpawn(sp.aan, mx, mx > world ? 1 : -1, dak ? dak.h : terrainH(mx), sp); continue;
       }
       if (sp.kind === 'jasusi'){                      // Jasusi, de spion; goed: vermomd tot je dichtbij komt
-        let mx = (sp.boven || sp.dak) ? sp.x : plek(sp.x);
+        let mx = (sp.boven || sp.dak || sp.sloopt) ? sp.x : plek(sp.x);
         const dak = sp.dak ? stadDakPlek(mx, sp.dak) : null; if (dak) mx = dak.x;
         const m = makeJasusi(mx, mx > world ? 1 : -1, sp.vermom ? 'vermom' : sp.vrede ? 'vrede' : sp.goed);
         if (sp.vermom) jasBurgerZet(m, sp);           // vermomd als burger (JAS_BURGER)
-        m.base = dak ? dak.h : sp.boven ? bovenVloer(mx) : terrainH(mx); if (sp.goed && !sp.vrede) m.goedLevel = true; if (sp.vrede) m.vrede = true; zichtZet(m, sp); jasusis.push(m); continue;
+        m.base = dak ? dak.h : sp.boven ? bovenVloer(mx) : terrainH(mx); if (sp.goed && !sp.vrede) m.goedLevel = true; if (sp.vrede) m.vrede = true; zichtZet(m, sp);
+        if (sp.sloopt){ m.sloopt = true; m.opT = 0; m.alpha = 0; puffWorld(mx, 8, 0, 1, m.base); }   // hij duikt op en gaat voor de tonnen (JAS_TON)
+        jasusis.push(m); continue;
       }
       if (sp.kind === 'zweepman'){
         let mx = (sp.boven || sp.dak) ? sp.x : plek(sp.x);
@@ -91159,6 +91166,7 @@ function jasLaadLevel(lv){
   if (sp.some(s => s.vermom)) jasLaad('vermom');
   if (sp.some(s => !s.vrede && !s.vermom)) jasLaad(sp.some(s => s.goed && !s.vrede && !s.vermom));
   if (sp.some(s => s.vrede)) jasLaad('vrede');
+  if (sp.some(s => s.sloopt)){ jasLaad(false); jasLaadSet('friemel'); }
   if (lv && lv.jasFel) JAS.felSets.forEach(jasLaadSet);
   if (lv && lv.raid && lv.raid.length){ jasLaad(true); JAS.raidSets.forEach(jasLaadSet); }   // The Raid: de spionnen in het dorp
   // Ishmul (lv.dadelVerkoper) niet: hij staat in de Water Court, waar je pas na een ronde komt. De tekenlus haalt zijn
@@ -91244,6 +91252,26 @@ function jasOnthul(s){
   s.goed = false; s.state = 'onthul'; jasSet(s, 'onthul');
 }
 function jasZelfdeHoogte(s){ return Math.abs(vloerBij(playerX(), ph) - (s.base || 0)) <= BAN_HOOGTE; }
+// de spion die tonnen sloopt (spawnveld sloopt, 29-12-2026, op verzoek van Tom): hij sluipt eerst naar de dichtste ton op zijn hoogte en
+// friemelt eraan tot hij uit elkaar valt; wat erin zat is weg. Geen melding. Zijn er geen tonnen (meer), dan valt hij gewoon aan.
+// aggro: zo dichtbij (Amir) laat hij de ton los en valt hij je aan; duur: s friemelen; bij: zo ver (Amir) staat zijn voet van de rand van de ton
+const JAS_TON = { aggro: 1.4, duur: 4, bij: 0.16, wiebel: 0.8, op: 0.25 };
+function jasTonGoed(s, t){ return !!t && tonnen.includes(t) && !t.weg && !t.lig && !t.kiep && !(t.y > 0) && t !== s.tonMis && Math.abs(tonBodem(t) - (s.base || 0)) <= BAN_HOOGTE; }
+function jasTonDoel(s){
+  if (!jasTonGoed(s, s.ton)){                        // een ton per spion, en hij blijft bij zijn keuze
+    s.ton = null;
+    for (const t of tonnen) if (jasTonGoed(s, t) && !jasusis.some(o => o !== s && o.ton === t && jasLeeft(o)) && (!s.ton || Math.abs(t.x - s.x) < Math.abs(s.ton.x - s.x))) s.ton = t;
+    if (!s.ton) return null;
+    s.tonKant = s.x < s.ton.x ? -1 : 1;              // hij blijft aan de kant waar hij vandaan komt
+  }
+  return { x: s.ton.x + s.tonKant * (tonBreed(nowScale()) / 2 + JAS_TON.bij * CHAR_H * nowScale()), k: 'ton', t: s.ton, kant: s.tonKant };
+}
+function jasDoel(s){
+  if (s.raid) return jasRaidDoel(s);
+  if (!s.sloopt) return null;
+  const D = jasTonDoel(s); if (!D){ s.sloopt = false; s.zWacht = false; }   // niets te slopen: hij gaat achter je aan
+  return D;
+}
 // The Raid: staat de poort nog, en ligt hij tussen a en b?
 function jasPoortTussen(a, b){
   const q = level && level.raid && raidWal(); if (!q || !(q.hp > 0)) return false;
@@ -91320,6 +91348,7 @@ function updateJasusi(s, dt, plats, cliff){
   if (s.veeg){ for (const v of s.veeg) v.oud += dt; if (s.veeg[s.veeg.length - 1].oud > JAS_FEL.veegT) s.veeg = null; }
   if (s.doekT != null){ s.doekT += dt; if (s.doekT > JAS_BURGER.doek.weg) s.doekT = null; }   // de losse doek vliegt ook door als hij al dood is
   if (s.vermom) s.burT += dt;
+  if (s.opT != null){ s.opT += dt; s.alpha = Math.min(1, s.opT / JAS_TON.op); if (s.alpha >= 1) s.opT = null; }   // hij duikt op in een beetje stof
   if (s.state === 'dood'){
     jasAnim(s, dt);
     if (s.frame >= JAS.sets.dood.n - 1){ s.ligT += dt; if (s.ligT > JAS.lig){ s.alpha = 1 - (s.ligT - JAS.lig) / JAS.vervaag; if (s.alpha <= 0) s.state = 'weg'; } }
@@ -91369,10 +91398,11 @@ function updateJasusi(s, dt, plats, cliff){
   }
   if (s.state === 'sabo'){
     jasAnim(s, dt);                                  // hij friemelt aan de grendel, de deur of het altaar
-    const D = jasRaidDoel(s), kanVechten = jasKanVechten(s, dist, A);
-    if (!D || D.k !== s.saboK || Math.abs(D.x - s.x) > A * 1.2 || kanVechten){ s.state = 'idle'; jasSet(s, 'idle'); s.sabo = 0; return; }
+    const D = jasDoel(s), kanVechten = jasKanVechten(s, dist, A);
+    if (!D || D.k !== s.saboK || D.t !== s.saboT || Math.abs(D.x - s.x) > A * 1.2 || kanVechten){ s.state = 'idle'; jasSet(s, 'idle'); s.sabo = 0; return; }
     if (jasPauze()) return;
     s.sabo += dt;
+    if (D.t && Math.floor(s.sabo / JAS_TON.wiebel) !== Math.floor((s.sabo - dt) / JAS_TON.wiebel)){ D.t.shake = TON.shake; D.t.van = D.kant; }   // de ton wiebelt onder zijn handen
     if (s.sabo >= s.saboMax){ s.sabo = 0; jasSaboKlaar(s, D); }
     return;
   }
@@ -91386,7 +91416,7 @@ function updateJasusi(s, dt, plats, cliff){
   if (s.cool > 0) s.cool -= dt;
   if (s.gang != null){ s.gang += dt; if (s.gang > JAS_FEL.op || s.set !== 'ren') s.gang = null; }   // hij komt op gang (JAS_FEL)
   if (jasAnim(s, dt * jasGang(s) * (s.set === 'ren' && s.pasMaat || 1)) && s.set !== 'idle') jasSet(s, 'idle');
-  const D = s.raid ? jasRaidDoel(s) : null;
+  const D = jasDoel(s);
   const vecht = D ? jasKanVechten(s, dist, A) : (!dead && jasZelfdeHoogte(s) && !jasPoortTussen(s.x, px) && zichtWaak(s, dt, zichtBereik(JAS.ver), dx < 0 ? -1 : 1, 'mens'));
   if (vecht){
     s.face = dx < 0 ? -1 : 1;
@@ -91422,16 +91452,17 @@ function updateJasusi(s, dt, plats, cliff){
       if (!jasMove(s, s.face * jasRenPx() * gs * dt, plats, cliff) || Math.abs(ddx) < 60 || jasUitBeeld(s)){ s.vluchtT = (s.vluchtT || 0) + dt; if (s.vluchtT > RAID_JAS.vlucht || Math.abs(ddx) < 60) jasOntsnapt(s); }
       return;
     }
-    if (Math.abs(ddx) > RAID_JAS.bij * A * 0.4){
+    if (Math.abs(ddx) > (D.t ? 0.03 : RAID_JAS.bij * 0.4) * A){
       s.face = ddx < 0 ? -1 : 1; jasSet(s, 'sluip');
       const ging = jasMove(s, s.face * JAS.sluipPx * gs * dt, plats, cliff);
+      if (!ging && D.t){ s.tonMis = D.t; return; }   // hij kan er niet bij: een andere ton, of achter Amir aan
       if (ging || Math.abs(ddx) > A) { if (!ging) jasSet(s, 'idle'); return; }   // vlak bij zijn doel tegen iets aan: dan is hij er
     }
     // aangekomen: saboteren (of stelen). Hij kijkt naar het doel
-    const naar = D.k === 'wal' ? (D.q.f ? -1 : 1) : D.k === 'huis' ? (D.q.f ? 1 : -1) : D.k === 'kooi' ? -D.kant : s.face;
-    s.face = naar; s.state = 'sabo'; s.saboK = D.k; s.sabo = 0;
+    const naar = D.k === 'wal' ? (D.q.f ? -1 : 1) : D.k === 'huis' ? (D.q.f ? 1 : -1) : D.k === 'kooi' || D.k === 'ton' ? -D.kant : s.face;
+    s.face = naar; s.state = 'sabo'; s.saboK = D.k; s.saboT = D.t; s.sabo = 0;
     const tel = (s.saboTel || {})[D.k] || 0;         // het eerste leven van dit doel duurt langer (RAID_JAS.eerst)
-    s.saboMax = (tel === 0 && RAID_JAS.eerst[D.k]) || RAID_JAS.sabo[D.k] || 8;
+    s.saboMax = D.t ? JAS_TON.duur : (tel === 0 && RAID_JAS.eerst[D.k]) || RAID_JAS.sabo[D.k] || 8;
     if (s.saboMeld !== D.k){ s.saboMeld = D.k; jasSaboMeld(JAS_MELD.begin[D.k], 3); }   // een keer per doel, niet na elk vechtje
     jasSet(s, 'friemel', JAS.saboVloei);             // met zijn schouder naar de camera aan het friemelen
     return;
@@ -91556,7 +91587,7 @@ function jasDoekTeken(s, bodyX, voeten, gs, voor){
 }
 // in The Raid valt hij alleen een speler aan die dichtbij en bereikbaar is
 function jasKanVechten(s, dist, A){
-  return !dead && dist < RAID_JAS.aggro * A && jasZelfdeHoogte(s) && !jasPoortTussen(s.x, playerX());
+  return !dead && dist < (s.sloopt ? JAS_TON.aggro : RAID_JAS.aggro) * A && jasZelfdeHoogte(s) && !jasPoortTussen(s.x, playerX());
 }
 function jasPauze(){ const C = mpCoopAanJas() && pvp.coop; return !!(C && (C.fase === 'winkel' || C.fase === 'naarWinkel' || C.fase === 'uit')); }
 function jasUitBeeld(s){ return Math.abs(s.x - world) > W / viewZoom() * 0.75; }
@@ -91566,6 +91597,11 @@ function jasBuitBegin(s, k){
 }
 // de balk is vol: een leven van de poort of de deur, of de kalebas is gestolen
 function jasSaboKlaar(s, D){
+  if (D.k === 'ton'){                                // de ton valt uit elkaar, en wat erin zat is weg
+    D.t.kalebas = false; tonBreek(D.t, D.kant, false);
+    s.ton = null; s.state = 'idle'; jasSet(s, 'idle');
+    return;
+  }
   if (D.k === 'kalebas'){
     tempelKalebasWeg(D.i); if (losKalCoop()) pvpZend({ t: 'tkalPak', i: D.i });
     jasBuitBegin(s, 'kalebas');
@@ -91703,7 +91739,7 @@ function jasBalkTeken(s, x, top, scale){
 const JAS_WIJS = { rand: 34, r: 22, klop: 5, alleenBuiten: true };
 const jasWijsLijst = [];
 function jasWijsOnthoud(s, sx, sy){
-  if (s.state !== 'sabo' || !(s.saboMax > 0)) return;
+  if (s.state !== 'sabo' || s.saboK === 'ton' || !(s.saboMax > 0)) return;   // een ton: geen pijl en geen melding
   const p = ctx.getTransform().transformPoint(new DOMPoint(sx, sy));
   jasWijsLijst.push({ x: p.x / DPR, y: p.y / DPR, k: Math.min(1, s.sabo / s.saboMax), kal: s.saboK === 'kalebas' });
 }
@@ -103817,7 +103853,7 @@ function readLevel(txt){
                                                 over: s.over === true,
                                                 fasen: s.fasen === true,   // een zweepman met de arm eraf en een tweede ronde (ZWM2)
                                                 goed: s.goed === true,     // Jasusi vermomd als dadelverkoper, tot je dichtbij komt
-                                                ...(s.vermom === 'man' || s.vermom === 'vrouw' ? { vermom: s.vermom, ...(typeof s.spion === 'boolean' ? { spion: s.spion } : {}) } : {}),   // Jasusi vermomd als burger (JAS_BURGER)
+                                                ...(s.vermom === 'man' || s.vermom === 'vrouw' ? { vermom: s.vermom, ...(typeof s.spion === 'boolean' ? { spion: s.spion } : {}) } : {}), ...(s.sloopt ? { sloopt: true } : {}),   // Jasusi vermomd als burger (JAS_BURGER)
                                                 ...(s.vrede === true ? { vrede: true } : {}),   // Jasusi: blijft dadelverkoper, onthult nooit (Stad 18)
                                                 ...(Number.isFinite(Number(s.kv)) && s.kv !== null && s.kv !== '' ? { kv: Number(s.kv) } : {}),   // een lid van de karavaan: zijn plek in Amir naast de kar (KV)
                                                 ...(s.kvAchter === true ? { kvAchter: true } : {}),
