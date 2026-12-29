@@ -91561,6 +91561,7 @@ let jasBank = {}, jasLachSnd = null, jasStem = null, jasFx = null;
 // afgespeeld zodat het licht klinkt, een dolk en geen bijl), en bij een treffer een vlezige klap (brutus_speerraak.mp3) en een
 // klein spatje bloed uit zijn borst, vooral bij de treffer vandaan. Via het tekenblok (jasLachKijk), dus bij iedereen in Co-op
 const JAS_FX = {
+  adem: { vol: 0.5, toon: [0.94, 1, 1.06] },          // het ademstootje bij de steek (Tom koos nummer 3 van zes, 29-12-2026), in zijn eigen stem
   zwiep: { vol: 0.7, rate: 1.3 }, raak: { vol: 0.75 },
   spat: { n: 11, weg: 0.7, h: 0.5, vx: [60, 240], vh: [80, 300], r: [1.8, 3.8], val: 1500, lig: 2.5, kleur: '#7a0c0c' }
 };
@@ -91684,7 +91685,8 @@ function jasLaad(goed){
                 vloek: st('vloek'), sterf: st('sterf'), verraad: st('verraad') };
   }
   if (!jasFx){
-    jasFx = { zwiep: banStemmen('sounds/bijl_zwaai.mp3', 2), raak: banStemmen('sounds/brutus_speerraak.mp3', 2) };
+    jasStapSnd = jasStapSnd || reinaHoog(banStemmen('sounds/amirren.mp3', 4), JAS_STAP.toon);
+    jasFx = { zwiep: banStemmen('sounds/bijl_zwaai.mp3', 2), raak: banStemmen('sounds/brutus_speerraak.mp3', 2), adem: banStemmen('sounds/jasusi_adem.mp3', 2) };
     for (const a of jasFx.zwiep.pool){ a.preservesPitch = false; a.playbackRate = JAS_FX.zwiep.rate; }
   }
   if (goed === 'vermom' && !jasFx.doek){             // het ruisen van zijn doek (JAS_BURGER): dezelfde zwiep, lager en zachter
@@ -93342,6 +93344,44 @@ function jasHoor(s, goed){
   return Math.max(H.min, 1 - (1 - H.min) * (d - H.vol) / (H.ver - H.vol));
 }
 const jasStemOud = new Map();
+// zijn voetstappen (29-12-2026, Tom: "het geluid van voetstappen uit het spel"): de losse stappen uit de renlus van Amir (ANDRE.stappen, zoals bij
+// Andre), iets hoger (toon) zodat je hem van Amir onderscheidt. op: het beeld waarin zijn voet neerkomt, per set. Rennend met stof; sluipend
+// zacht en alleen dichtbij (ver, Amir), zodat hij stiekem blijft. Via het tekenblok (jasLachKijk), dus ook bij een gast in Co-op
+const JAS_STAP = {
+  vol: 0.5, toon: 1.1, zacht: 0.22, ver: 5,
+  op: { ren: [7, 19], inzet: [6, 11], aanval: [109], wankel: [20], sluip: [35, 64], loop: [4, 16] },
+  zachtSets: ['sluip', 'loop'], stof: ['ren']
+};
+let jasStapSnd = null;
+function jasStapSpeel(van, duur, vol){               // een stuk uit de lus: vanaf van, zo lang als een stap
+  if (!wantSound) return;
+  if (!jasStapSnd) jasStapSnd = reinaHoog(banStemmen('sounds/amirren.mp3', 4), JAS_STAP.toon);
+  const a = jasStapSnd.pool[jasStapSnd.beurt++ % jasStapSnd.pool.length];
+  clearTimeout(a.stopT); a.stopT = setTimeout(() => a.pause(), duur / JAS_STAP.toon * 1000);
+  try { a.currentTime = van; } catch (e) {}
+  a.volume = Math.min(1, vol); a.play().catch(() => {});
+}
+function jasStapKijk(s, oud){
+  const F = JAS_STAP.op[s.set]; if (!F || oud.set !== s.set || oud.frame === s.frame) return;
+  const om = s.frame < oud.frame;                    // de lus ging rond
+  if (!F.some(f => om ? f > oud.frame || f <= s.frame : f > oud.frame && f <= s.frame)) return;
+  const zacht = JAS_STAP.zachtSets.includes(s.set), P = ANDRE.stappen;
+  const vol = jasHoor(s, false) * (zacht ? JAS_STAP.zacht * Math.max(0, 1 - Math.abs(s.x - playerX()) / (JAS_STAP.ver * CHAR_H * nowScale())) : JAS_STAP.vol);
+  if (vol > 0.01){ const [van, piek] = P.bij[jasKnikker('stap', () => P.bij.map((_, i) => i))]; jasStapSpeel(van - 0.01, P.duur, vol * P.piek / piek); }
+  if (JAS_STAP.stof.includes(s.set)) banLoopStof(s);
+}
+// zijn schaduw: zijn eigen silhouet, zoals bij Amir en de bandiet (banSchaduw), van de zon of de fakkel af
+function jasSchaduw(s, bodyX, voeten, gs, scale, alpha){
+  const img = jasFrameImg(s); if (!img || !imgReady(img)) return false;
+  const g2 = gs * jasMaat(s), w = JAS.sets[s.set].c * g2, face = s.face, x = face === 1 ? bodyX - (w - jasAx(s) * g2) : bodyX - jasAx(s) * g2, y = voeten - jasVoet(s) * g2;
+  if (buitenDoek(x, w, w * AMIR_SCHADUW.lang * 1.5)) return true;
+  const fc = fakkelCast(s.x, s.base || 0);
+  ctx.save(); ctx.globalAlpha *= alpha;
+  drawAmirSchaduw(img, x, y, w, w, face === 1, bodyX, voeten, voeten, 0, scale, amirZon(s.base || 0, s.x) * (1 - fc.w), 1);
+  fakkelSchaduw(fc, img, x, y, w, w, face === 1, bodyX, voeten, voeten, scale, s.x);
+  ctx.restore();
+  return true;
+}
 let jasStemVrij = 0, jasZakken = {};
 function jasKnikker(naam, maak){
   if (!jasZakken[naam] || !jasZakken[naam].length){ const z = maak(); for (let i = z.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [z[i], z[j]] = [z[j], z[i]]; } jasZakken[naam] = z; }
@@ -93380,9 +93420,13 @@ function jasSpatTeken(s, bodyX, voeten, scale, alpha){
 function jasLachKijk(s){
   if (!jasStem) return;
   const k = jasKey(s), oud = jasStemOud.get(k) || {};
-  jasStemOud.set(k, { state: s.state, set: s.set, frame: s.frame, sabo: s.state === 'sabo' ? s.saboK : oud.sabo, vaag: s.alpha < 1 });
+  jasStemOud.set(k, { state: s.state, set: s.set, frame: s.frame, sabo: s.state === 'sabo' ? s.saboK : oud.sabo, vaag: s.alpha < 1, vloek: s.state === 'aanval' && oud.vloek });
+  if (!(s.vermom && s.state === 'goed')) jasStapKijk(s, oud);
   if (jasFx && s.state === 'aanval' && oud.state === 'aanval' && oud.frame < JAS_STEEK.zwiep && s.frame >= JAS_STEEK.zwiep){   // de zwiep van de steek
     const v = jasHoor(s, false); if (v > 0) banStemSpeel(jasFx.zwiep, JAS_FX.zwiep.vol * v);
+    if (v > 0 && !oud.vloek){                        // en een geperst ademstootje, niet door zijn vloek heen; elke keer een andere toon
+      reinaHoog(jasFx.adem, jasKnikker('adem', () => JAS_FX.adem.toon.slice())); banStemSpeel(jasFx.adem, JAS_FX.adem.vol * v);
+    }
   }
   if (s.state === 'dood' && oud.state !== undefined && oud.state !== 'dood'){   // geraakt: de klap en het spatje bloed
     jasSpatStart(s);
@@ -93407,7 +93451,7 @@ function jasLachKijk(s){
   }
   if (s.state === 'aanval' && oud.state !== 'aanval'){   // "Ya homar!" bij een deel van zijn aanvallen
     const [raak, van] = JAS_STEM.vloek;
-    if (jasKnikker('vloek', () => Array.from({ length: van }, (_, i) => i < raak))) jasZeg(jasStem.vloek, false, s, JAS_STEM.tekst.vloek);
+    if (jasKnikker('vloek', () => Array.from({ length: van }, (_, i) => i < raak))){ jasStemOud.get(k).vloek = true; jasZeg(jasStem.vloek, false, s, JAS_STEM.tekst.vloek); }
     return;
   }
   if (s.state === 'sabo' && s.saboK === 'wal' && oud.sabo !== 'wal'){ jasZeg(jasStem.verraad, false, s, JAS_STEM.tekst.verraad); return; }   // "Ze gate opens from inside!"
@@ -102247,7 +102291,7 @@ function loop(now){
         jasLachKijk(s);
         if (s.state === 'dood' && s.frame >= JAS.sets.dood.n - 1)
           drukEllips(bodyX - (s.deadFace || -1) * 60 * gs, voeten, 170 * gs, 0.9 * alpha, 0.12);
-        else drukEllips(bodyX, voeten, JAS.half * gs * 1.3, alpha);
+        else if (drukSober(s.x) || (s.vermom && (s.state === 'goed' || s.set === 'doek')) || !jasSchaduw(s, bodyX, voeten, gs, scale, alpha)) drukEllips(bodyX, voeten, JAS.half * gs * 1.3, alpha);   // als burger en in de drukte het ovaal
         if (s.vermom && (s.state === 'goed' || (s.set === 'doek' && s.frame < JAS.sets.doek.rand))) jasBurgerTeken(s, bodyX, voeten, gs, scale, groundY, cx, alpha);
         if (s.vermom && s.state === 'goed') continue;   // een burger: geen balk, niet te raken (JAS_BURGER)
         if (s.doekT != null) jasDoekTeken(s, cx + (s.doekX - world), voeten, gs, false);
