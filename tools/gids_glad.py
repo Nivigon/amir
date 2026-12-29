@@ -25,6 +25,8 @@ LUCHT = ('sprong', 'groot')
 
 def ankers(g):
     for naam, a in g['anims'].items():
+        if naam.startswith('draai'):
+            continue             # gids_draai.py zet zijn eigen ankers
         vel = np.array(Image.open(os.path.join(ROOT, a['src'])).convert('RGBA'))[:, :, 3].astype(float)
         voor = []
         zw = a.pop('zw', None)   # het zwaartepunt zonder speer uit gids_bouw.py (28-11-2026: de dikkere Mkuki-speer trok het anker mee)
