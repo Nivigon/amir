@@ -82,6 +82,8 @@ Door Tom goedgekeurd in een montage (26-12-2026). Maten in px op 1920 x 1080.
 
 **De overvlieger** (`KOE.over`, goedgekeurd op filmpjes): af en toe vliegt er een stil langs op middenafstand, elke 40 tot 80
 seconden, links of rechts, achter de huizen. Niet tijdens een gevecht en niet 's nachts. Mag naast een zittende vogel.
+Gaat de camera omhoog of omlaag (de trap van de Verfhof), dan schuift hij mee als de verste rij van de stad (`KOE.over.cam`), zodat hij
+op zijn eigen hoogte blijft.
 
 In de sandbox onder Beeld, **Egret**: off, tree, roof, ground of ravens. **Startle** laat hem schrikken, **Take-off** wisselt het lichte en
 het zware opvliegen, **Fly over** laat er een overvliegen.
