@@ -14,7 +14,8 @@ Nog te bouwen: de drop in Survival en Co-op (alles behalve de tutorial en The Ba
 - De drop (Tom, 29-12-2026): niet uit de Mystery Bag, maar van Joyembe zelf. Is hij dood, dan landt Rosa op hem en trekt `joyRingStap` uit een knikkerzak (`level.joyRing`,
   in Test 2 1 van de 2, ruim om te testen; de echte kans kiest Tom nog). Niets: Rosa vliegt weg (`raafGaat`). Wel: de ring ligt naast hem en Rosa wacht op zijn lijk tot je
   hem omdoet; dan vliegt ze naar je schouder (`joyRosaGeef`, `rosaKomt`) en pas daarna is het level klaar. Doe je hem af, dan vliegt ze weg.
-- Het plaatje `items/buit/ring_raven.webp` is zelf getekend, niet uit Grok.
+- Het plaatje `items/buit/ring_raven.webp` komt uit Grok (`db41c4e8-8109-48d5-b92d-829a5b59e1fc`, origineel in `items/buit/bron/`), geknipt met `tools/ring_knip.py`: de veren iets
+  lichter, want het vak is bijna zwart. De ringvakken zijn hoger dan de andere, met een felle blauwe rand en een gloed achter de ring (`.invuit.ring.zeld-rare`). Een aangeklikt vak heeft een gouden rand.
 
 ## Amir met de speer (`ROSA.speer`, `rosaSpeerVang`)
 
@@ -28,10 +29,17 @@ In teksten voor de speler heet de raaf **Waridi** (Swahili voor roos). Tom en de
 `joyRosa*`. Het is een en dezelfde vogel: eerst van Joyembe, later op jouw schouder. `RAAF` en `raaf*` zijn de gewone raven van Kofara en de gedeelde tekencode.
 De jachtbeelden (`raafJaag`, `raafVliegTeken`) gebruikt Joyembes raaf ook (`notities/joyembe.md`).
 
+## Hoe ze eruitziet (`rosaImgs`, `tools/rosa_kleur.py`)
+
+Anders dan de gewone raven (Tom, 29-12-2026, versie B): rode veerpunten, een rood oog dat heel licht gloeit en een rode snavelpunt, overal waar ze meedoet, ook bij Joyembe. Haar vellen staan in `design/raaf/rosa/`,
+in dezelfde vorm als die van `design/raaf/`; die blijven zwart, want ze zijn ook van de raven van Kofara. `python3 tools/rosa_kleur.py [set]` kleurt ze. Per beeld staan het
+oog, de snavelpunt, de poten en de schouder in `tools/rosa_punten.json`, met de hand gemeten; een beeld zonder `oog` heeft zijn oog dicht of uit beeld. De gloed is `GLOED`.
+Nieuwe beelden van de raaf: eerst de knipper, dan de punten, dan dit script.
+
 ## In de code (`ROSA`)
 
 - Aan: de ring gedragen, of `ringen: ['raaf']` in een level (`rosaAan`, `ringRaaf`), geladen in `stokLaadLevel` (`rosaLaad`).
-- `design/raaf/schouder.webp` is het vel (twee beeldpunten per spelpunt), `design/raaf/schouder.json` zegt waar elk plaatje staat (`vak`:
+- `design/raaf/schouder.webp` (in het spel `rosa/schouder.webp`) is het vel (twee beeldpunten per spelpunt), `design/raaf/schouder.json` zegt waar elk plaatje staat (`vak`:
   x, y, breed, hoog, en het punt tussen zijn poten) en per set en beeld van `VA` waar hij zit (`sets`): `[x, y, kijkhoek, draaiing,
   vleugelbeeld, laag, hoofd]`. x en y op het doek van `VA`. Vleugelbeeld 0: dicht, een min: gespiegeld. Laag 0: voor Amir, 1: achter hem,
   2: achter zijn fakkel. `hoofd`: een ovaal van Amir die voor de raaf blijft. Staat hij in een beeld verkeerd, pas dan dat getal aan.
