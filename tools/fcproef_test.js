@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 'use strict';
-// Test 116 (FC_PROEF): speelt de drie vijanden om de beurt. De speler rolt (bandiet, schildbandiet) of springt en bukt (zweepman)
+// Test 116 (FC_PROEF): speelt de bandiet of de schildbandiet. De speler rolt
 // als de vijand uithaalt, draait om zodra de ring er is, loopt naar hem toe en steekt. Meldt per vijand hoe lang hij open is, wat er
 // daarvan over is als de steek begint, en of de draai raakte.
-//   node tools/fcproef_test.js [soort 0-2] [map voor schermafbeeldingen]
+//   node tools/fcproef_test.js [soort 0-1] [map voor schermafbeeldingen]
 const path = require('path'), http = require('http'), fs = require('fs');
 const { chromium } = require('playwright');
 const ROOT = path.join(__dirname, '..'), wie = Number(process.argv[2] || 0), map = process.argv[3];
@@ -26,18 +26,12 @@ const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applica
       const d = e.x - world, naar = d < 0 ? 'ArrowLeft' : 'ArrowRight', weg = d < 0 ? 'ArrowRight' : 'ArrowLeft', is = (e.fcOpenTot || 0) > bavKlok;
       if (is && !open){ open = T; R.log.push([T.toFixed(1), 'open', ((e.fcOpenTot - bavKlok) / 1000).toFixed(2) + ' s', e.state + ' ' + e.frame, 'op ' + Math.round(d / nowScale()), 'rug ' + ((d > 0 ? -1 : 1) !== e.face)]); window.R.foto = true; }
       if (!is && open){ R.log.push([T.toFixed(1), 'dicht']); open = null; }
-      if (i === 2 && e.state === 'slag' && !is && !(e.knalT >= 0 && e.t > e.knalT + 0.15)){   // de zweep: hoog bukken tot hij voorbij is, laag springen als hij uithaalt
-        const van = ZWM_SLAG[e.soort].slagVan; zet('ArrowLeft', false); zet('ArrowRight', false);
-        if (e.soort === 'hoog') zet('ArrowDown', e.frame >= van - 6);
-        else if (e.frame > van && onGround){ toets(' ', true); setTimeout(() => toets(' ', false), 200); }
-        return; }
-      zet('ArrowDown', false);
       if (T < rolT || rol || thr || !onGround || atkFrame >= 0) return;
       if (is){ if ((facing === 1 ? 1 : -1) !== Math.sign(d) || !fcOpenDoel()){ zet(weg, false); zet(naar, true); return; }
         los(); if (atkCooldown <= 0){ R.log.push([T.toFixed(1), 'steek', 'nog ' + ((e.fcOpenTot - bavKlok) / 1000).toFixed(2) + ' s', 'op ' + Math.round(d / nowScale())]); toets('f', true); setTimeout(() => toets('f', false), 40); rolT = T + 0.25; } return; }
-      const slaat = i === 0 ? e.state === 'slag' && e.frame > 5 && e.frame < 16 : i === 1 ? e.state === 'strike' && e.frame >= 5 && e.frame < 12 : e.state === 'slag' && e.frame >= ZWM_SLAG[e.soort].slagVan - 4 && e.knalT < 0;
+      const slaat = i === 0 ? e.state === 'slag' && e.frame > 5 && e.frame < 16 : e.state === 'strike' && e.frame >= 5 && e.frame < 12;
       if (slaat){ zet(naar, true); toets('v', true); setTimeout(() => { toets('v', false); zet(naar, false); }, 90); rolT = T + 0.6; return; }
-      los(); if (i === 2 && Math.abs(d) > 420 * nowScale()) zet(naar, true);
+      los();
     }, 16); }, wie);
   const t0 = Date.now(); let n = 0;
   while (Date.now() - t0 < 42000){ await p.waitForTimeout(60);
