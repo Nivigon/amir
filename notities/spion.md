@@ -312,6 +312,20 @@ zijn buit in zijn handen, lacht een keer en verdwijnt. Twee Grok-clips in `enemi
 - De tekstwolk van een spion staat boven zijn health-balk (`jasZegTeken`); eerst dekte de lach de balk af, juist in de seconden na de onthulling.
 - Alleen solo: `vermom` en `doekT` gaan niet mee in de stand van Co-op.
 
+## Sinister Dealings (29-12-2026, `DEAL`, veld `deal`, Test 118)
+
+Tom: een extra straat in The Back Streets die om hem draait. Eerst als testlevel; zegt Tom ja, dan wordt het een straat (`WIJK_LEVELS`).
+
+- `dealStap` loopt de fases af: **vecht** (drie gewone spionnen), **ton** (sla de ton stuk), **drank** (pak de kalebas), **kaart** en **markt**.
+  Tot de kaart kom je niet voorbij `deal.stop`. Na een herstart begint het weer vooraan (`dealReset`).
+- **De kaart** (`#jaskaart`, `dealKaartToon`) zet het spel stil (`paused`), met twee bewegende plaatjes uit de beelden van het spel: een burger die
+  zijn doek afgooit (`dealBurger`) en Jasusi bij een ton (`dealTon`). Enter, spatie, Esc of de knop sluit hem. De tekst staat in `DEAL.kaart`, het Nederlands in `TAAL_NL`.
+- **De markt**: burgers (`vermom`) met `spion: true` of `false`. Anders dan in Test 117 blijft niemand staan om je aan te kijken, dus niets verraadt
+  hem. Een spion gooit zijn doek af 0 tot 1,5 s nadat je dichtbij komt (`DEAL.wacht`, knikkerzak), dus soms pas als je hem voorbij bent.
+- Bij twee tonnen staat hij al te friemelen (`bezig`: zoveel seconden, `ton`: welke). De tijd loopt pas als hij in beeld is. Te laat: ton en kalebas weg.
+- Alleen solo, want de vermomming gaat nog niet over de lijn.
+- Nakijken: `node tools/jasusi_deal_test.js [uitmap] [film]`.
+
 ## Co-op
 
 `jasusis` staat in `MPC_LIJSTEN` (de stand gaat naar de gasten), de update is gewikkeld met `mpcUpdate` (de host denkt per
