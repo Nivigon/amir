@@ -1,23 +1,17 @@
 # Dorpsdecor voor Amir: Sun and Bone
 
-Acht transparante PNG's voor het bouwen van dorpslevels. Magenta is weggekeyed met
+Transparante PNG's voor het bouwen van dorpslevels. Magenta is weggekeyed met
 een hue-gebaseerde score inclusief despill, dus geen roze randjes.
 
 ## Inhoud
 
 | bestand | wat | spiegelbaar |
 |---|---|---|
-| village/hut_round_arch.png | ronde leemhut met boogdeur (de bestaande) | ja |
-| village/hut_round_door_left.png | ronde leemhut, plankdeur links | ja |
-| village/hut_round_back.png | ronde leemhut van achteren | ja |
-| village/hut_rect_porch.png | rechthoekige hut met veranda | nee |
-| village/hut_rect_back.png | rechthoekige hut van achteren | nee |
 | village/cooking_shelter.png | open kookafdak met vuur | ja |
-| village/well.png | waterput | ja |
 | village/foreground/hut_round_back_closeup.png | grote achterkant als voorgrondlaag | ja |
 
-hut_rect_porch en hut_rect_back hebben harde slagschaduwen van links. Gespiegeld valt
-het licht de verkeerde kant op, dus die twee niet flippen.
+Van de acht platen zijn de vijf hutten en de put op 29-12-2026 weggehaald: het spel gebruikt de
+hutten en de put van het savannedorp (`notities/stijlproef.md`). Ze staan nog in de git-geschiedenis.
 
 ## Schaal
 
