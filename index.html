@@ -69736,7 +69736,7 @@ function nanTempoMaak(){                           // de lijsten uit nando.json 
   }
   return uit;
 }
-// ---- Correctie animaties 1 (Tom, 29-12-2026, alleen in N'dondo: Test 4): bovenop NAN_TEMPO, met de beelden die er al waren ----
+// ---- Correctie animaties 1 (Tom, 29-12-2026, in Survival, Co-op en N'dondo: Test 4): bovenop NAN_TEMPO, met de beelden die er al waren ----
 // De kruishaal had geen aanloop en geen boog. Nu begint hij met de houw uit de clip van de zwaardworp (u: het zwaard achter zijn schouder, k: van boven naar voren, met het
 // zwaard er weer in gebakken door tools/nando_houw.py), en gaat hij door in zijn uitval en de haal omhoog (a). Verder: hij trekt op, remt en neemt zijn vaart mee in een slag
 // (vaart), hij draait om in plaats van te spiegelen (draai), een wissel van houding vloeit over (meng), een veeg achter het blad, en een treffer duwt hem weg (duw, ruk).
@@ -69771,7 +69771,7 @@ const NAN_FIX = {
   adem: 1.6, ademA: 0.25
 };
 let nanFixT = null;
-function nanFixAan(){ return !!(!pvp && !sandbox && level && level.nandoFix); }
+function nanFixAan(){ return pvp ? !!pvp.coop : !!(!sandbox && level && level.nandoFix); }   // Survival, Co-op en Test 4 (Tom, 29-12-2026)
 function nanFixMaak(){
   const per = nanData.fig / NAN.tall, uit = {}, T = nanTempoF = nanTempoF || nanTempoMaak();
   for (const a in NAN_FIX.anims) uit[a] = NAN_FIX.anims[a].map(([van, b, ms, reis]) => {
@@ -70450,7 +70450,8 @@ function hitNando(s, soort, schade = 1){
 // zelf doorlopen (ndoGastBeeld), en gooit de messen zelf op hetzelfde beeld. Berichten: 'ndoJ' (de speer van een gast vliegt),
 // 'ndoG' (zijn grondklap), 'ndoO' (de host: deze mist hij) en 'ndoV' (dit mes raakte iemand en valt). Zie notities/nando.md.
 const NDO_THUIS = new Set(['anim', 'fr', 't', 'off', 'cam', 'offOud', 'bloed', 'slagN', 'wacht', 'worpT', 'vastT', 'reactT', 'wankT', 'inv', 'plan', 'vorige', 'vorigeWorp', 'doodPauze', 'verder', 'slam', 'leegWank',
-  'tell', 'tellVol', 'houd', 'houdT', 'worpOpen', 'openFlits', 'openWank', 'naSprong', 'sprongT', 'sprongKeus', 'lad', 'ladT']);   // blijft bij de host. Wat de gast van de tweede regel nodig heeft gaat als wind, adem en ladK
+  'tell', 'tellVol', 'houd', 'houdT', 'worpOpen', 'openFlits', 'openWank', 'naSprong', 'sprongT', 'sprongKeus', 'lad', 'ladT',
+  'mengT', 'meng', 'tek', 'rukT', 'rukR', 'ademT', 'vaart', 'vaartR', 'stofT', 'duwV', 'draaiNaar']);   // blijft bij de host. Wat de gast van de tweede regel nodig heeft gaat als wind, adem en ladK
 let ndoGastOpen = null;                            // bij de host, tijdens een treffer van een gast: zag die gast hem open (mh, od)
 let ndoGastSpeer = [], ndoDt = 0;                  // de speren van de gasten in de lucht (bij de host), en de ongeremde dt van dit beeld
 const ndoGemeld = new WeakSet();                   // van welke eigen speer de host al weet (bij een gast)
@@ -70470,7 +70471,7 @@ function ndoKl(s){
 // hoe ver komt hij in een uitval nog: tot vlak voor zijn doel (vol), of tot een rots, ravijn, poort of rand. Zonder dit schiet hij bij een gast tussen twee
 // berichten te ver door en veert hij terug. null: niets in de weg
 function ndoGrens(s){
-  const vol = NAN_TEMPO.vol[s.anim]; if (!vol || s.st === 'dood' || !reiPl) return null;
+  const vol = nanFix('vol', s.anim) || NAN_TEMPO.vol[s.anim]; if (!vol || s.st === 'dood' || !reiPl) return null;
   const A = reinaA(), voor = (playerX() - s.x) * s.face; let ruim = voor > 0 ? Math.max(0, voor - vol * A) : Infinity;
   for (let i = 1; i <= 6 && (i - 1) * 0.1 * A < ruim; i++) if (knockBlocked(s, s.x + s.face * i * 0.1 * A, reiPl, reiCl, NDO.half * A, 80)) ruim = (i - 1) * 0.1 * A;
   return ruim < 0.7 * A ? s.x + s.face * ruim : null;
@@ -70514,21 +70515,30 @@ function ndoGastLaad(s, dt, eerst){                // de lading telt hij zelf do
   if (mpcLeeft(s)) ndoLaadStap(s, dt);
   s.worpOpen = s.adem ? 1 : 0; if (s.openFlits > 0) s.openFlits = Math.max(0, s.openFlits - dt);
 }
+function ndoGastFix(s, dt){                        // NAN_FIX bij de gast: het nagloeien, de knik, het ademen en het stof van het uitglijden lopen hier zelf
+  for (const k of ['mengT', 'rukT']) if (s[k] > 0) s[k] = Math.max(0, s[k] - dt);
+  s.ademT = ((s.ademT || 0) + dt) % NAN_FIX.adem;
+  if (s._glijT > 0){ s._glijT -= dt; if ((s._glijStof = (s._glijStof || 0) - dt) <= 0){ s._glijStof = NAN_FIX.glijStof; ndoRenStof(s); } }
+}
 function ndoGastBeeld(s, dt){
-  ndoKomst(s);
+  ndoKomst(s); if (nanFixAan()) ndoGastFix(s, dt);
   const K = s.kl, nieuw = s._kl !== K, eerst = s.anim === undefined; s._kl = K;
   if (eerst || !nanData){ s.anim = K[0]; s.fr = K[1]; s.t = K[2]; s.slagN = K[3]; s._tik = K[1]; s._raakI = -1; s._hp = s.hp; s._roep = s.roep ? s.roep[0] : 0; s._houdMs = K[7] || 0; s.tell = s.openFlits = 0; if (s.lad === undefined) s.lad = s.ladT = 0; if (!nanData) return; }
   const lus = a => NAN.lussen.includes(a) || /p$/.test(a), plek = () => { nanReis(s); if (nanF(s.anim)[s.fr][4] == null) return;
-    let x = K[5] + s.off * K[6] / nowScale(); const g = K[8], h = s.mpX0 == null ? g : s.mpX0;
+    let x = s._ank + s.off * K[6] / nowScale(); const g = K[8], h = s.mpX0 == null ? g : s.mpX0;
     if (g != null && K[3] === s.slagN){            // vlak voor zijn grens (ndoGrens): niet verder dan bij de host kan, en ook niet achter hem aan
       if ((x - g) * s.face > 0) x = g;
       if ((h - x) * s.face > 0) x = h;
     }
     s.x = x; };
+  // zijn anker schuift mee als hij uitglijdt (NAN_FIX.glij): binnen een slag vloeiend erheen, niet per bericht een sprongetje
+  if (s._ank == null || s._ankN !== K[3] || !nanFixAan()) s._ank = K[5]; else s._ank += (K[5] - s._ank) * (1 - Math.exp(-dt / 0.04));
+  s._ankN = K[3];
   const tik = fr => { s.fr = fr; s.t = 0; plek(); nanTik(s); s._tik = fr; };
   if (nieuw && !eerst){
     const n = nanF(K[0]).length, W = ndoWind(s), hm = K[7] || 0; let door = K[3] === s.slagN && K[0] === s.anim; s._voor = 0;
     if (K[3] !== s.slagN){                         // een nieuwe slag: alles vanaf beeld 0, ook wat tussen twee berichten viel
+      if (nanFixAan() && s.anim === 'ren1' && (K[0] === 'haal1' || ndoWervel(K[0]))) s._glijT = NAN_FIX.glij;
       const over = K[3] - s.slagN > 1 || lus(K[0]); s.anim = K[0]; s.slagN = K[3]; s._raakI = -1; s._tik = over ? K[1] - 1 : Math.max(-1, K[1] - 6);
       s.tell = s._houdMs = 0; if (K[0] === 'hijg') s.openFlits = NAN_TEMPO.flits;
     } else if (K[0] === 'haal2x' && s.anim === 'springw'){ s.anim = K[0]; s.fr = s._tik = Math.max(0, s.fr - 21); door = true; }   // zelfde beelden: door in de dubbele wervel
@@ -70554,6 +70564,7 @@ function ndoGastBeeld(s, dt){
   s.tellVol = W ? W[2] : 0; s.tell = hangt() ? W[2] - s._houdMs / 1000 : 0;
   plek();
   if (s.hp < s._hp) bloedSpat(s, s.x, CHAR_H * NAN.tall * (0.5 + Math.random() * 0.15), 1.4, s._hp - s.hp > 1);
+  if (s.hp < s._hp && nanFixAan()){ s.rukT = NAN_FIX.ruk; s.rukR = -s.face; }   // hij knikt weg van wie voor hem staat
   s._hp = s.hp;
   if (s.roep && s.roep[0] !== s._roep){ s._roep = s.roep[0]; nanKlink(s.roep[1], s.roep[2] * Math.max(0.15, ndoHoor(s))); }
   reiFxStap(s, dt);
