@@ -338,8 +338,10 @@ ook van de andere kant. De stoot raakt na 0,3 s en is klaar na 0,9 s (Mwenge 12:
 
 ### De kleur van het vuur per fakkel (29-12-2026, besluit van Tom)
 
-- Heavy Iron Torch brandt koperoranje, Ilúvatar zacht witgoud, de gewone fakkel zoals altijd. Het geldt voor de vlam, de spuw, de fontein en de treffer. Wat op de grond brandt is gewoon vuur.
-- `VF.toon` heeft per kleur een paar mengstappen over het gewone vuur (`vfVerf`), dus er zijn geen extra beelden. `vfToon(fak, hel)` kiest: Brighter Burning Oil (`hel`) gaat voor de kleur van de fakkel.
+- Heavy Iron Torch brandt koperoranje, Ilúvatar witgoud, de gewone fakkel zoals altijd. Het geldt voor de vlam, de spuw, de backjump, de fontein, de treffer en het vuur
+  dat hij op de grond legt.
+- `VF.toon` heeft per kleur een paar mengstappen over het gewone vuur (`vfVerf`), dus er zijn geen extra beelden op schijf. Het vuur op de grond wordt per beeld bewaard (`vfToonCel`). `vfToon(fak, hel)` kiest: Brighter Burning Oil (`hel`) gaat voor de kleur van de fakkel.
+- Van de Heavy Iron Torch waaien een paar zwarte asvlokken zolang hij brandt (`VA_AS`, `vaAsTeken`).
 - Teamgenoten zien het ook: de letter van zijn fakkel zit al in `_vaNaam`. Rood en zandgeel blijven vrij voor de robijnfakkel.
 
 ### Heavy Iron Torch: de zware fakkel (25-12-2026, opdracht van Tom; tot 29-12-2026 Heavy torch)
