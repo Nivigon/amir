@@ -331,7 +331,7 @@ ook van de andere kant. De stoot raakt na 0,3 s en is klaar na 0,9 s (Mwenge 12:
 
 ### Heavy Iron Torch: de zware fakkel (25-12-2026, opdracht van Tom; tot 29-12-2026 Heavy torch)
 
-- `zwarefakkel` in `MPC_WINKEL`, 40 goud, een keer, te verkopen zoals Hardwood sticks. Op het bordje Torch naast Shoulder slam. De tik doet 1 in plaats van 0,75 en de klap 2,5 in
+- `zwarefakkel` in `MPC_WINKEL`, 40 goud, een keer, te verkopen zoals Hardwood sticks. Op het bordje Torch. De tik doet 1 in plaats van 0,75 en de klap 2,5 in
   plaats van 1,75 (`VS.punten.zwaar`): samen 3,5, dus een gewone bandiet (3 levens) valt in een combo. Op de twee ernaast doet de klap 1 in plaats van 0,5 (`naast`, sinds 25-12-2026). Het schild, het vuur
   en Reinier (telt treffers) veranderen niet. Na de rol door vuur komt `erbij` er gewoon bovenop: 1,25 en 3,75, en 1,5 op wie ernaast staat.
 - `vsZwaar()` zegt of hij hem heeft: in Multiplayer uit `kitKoop()`, in de sandbox de knop **Zware fakkel** (`sbVuurZwaar`, met de kit van Mwenge 13). In de Mwenge-levels niet.
@@ -385,7 +385,7 @@ Het winkelplaatje: `node tools/iluvatar_icoon.js`. Proef: `node tools/iluvatar_t
 ### De aambeeldslag: een upgrade van de Heavy Iron Torch (Mwenge 15, 29-12-2026, proef)
 
 Je vuur maakt vijanden gloeiend, je fakkel is de hamer: smeedwerk, geen magie (die bewaart Tom voor epische wapens). Alleen in **Mwenge 15** (`VUUR_15`, `vuur.aambeeld`), met de basiskit van Mwenge 13 en de
-Heavy Iron Torch in de hand (`vsZwaar`). De schakelaar bij Play (`VS_15_RIJ`) zet alleen de aambeeldslag uit. Nog niet in de winkel en niet in Co-op. Het plan daarvoor: een upgrade van ongeveer 50 goud onder de
+Heavy Iron Torch in de hand (`vsZwaar`). De schakelaar bij Play (`VS_15_RIJ`) zet alleen de aambeeldslag uit. Niet in de winkel en niet in Co-op: Tom bewaart hem als idee (29-12-2026, tabblad Ideeën van de Sheet "Amir testers log"). Een voorstel voor later: een upgrade van ongeveer 50 goud onder de
 zwarefakkel (`eis: 'zwarefakkel'`), zoals Marked Prey bij de Pathfinder, als Tom hem goed vindt voelen. Dan ook regelen: de gloed en de klap van een gast via de host (`vsTref`, `vsMeld`), en wat Sell doet.
 
 Hij begon als een derde fakkel (werknaam Forge torch), met sneller inademen, een langere vlam en een spuw meteen na de klap. Tom vond de slag heel vet, maar een derde fakkel niet nodig: Mwenge kan zijn kalebas al

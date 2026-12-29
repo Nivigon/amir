@@ -60,8 +60,8 @@ kiest hij bijna nooit, hij vindt het te zwak.
 
 ## Geen derde fakkel (29-12-2026)
 
-Mwenge houdt twee fakkels in de winkel, Heavy en Ilúvatar, met de kalebas en zijn drie upgrades ernaast op hetzelfde bordje. De proef met een derde (werknaam Forge torch) leverde de aambeeldslag op: die wordt een
-upgrade van de Heavy Iron Torch, zie "De aambeeldslag" in `notities/vuurspuwer-kit.md`. Speelbaar in Mwenge 15, wacht op Toms oordeel. Daarna: de winkel (ongeveer 50 goud) en Co-op.
+Mwenge houdt twee fakkels in de winkel, Heavy en Ilúvatar, met de kalebas en zijn drie upgrades ernaast op hetzelfde bordje. De proef met een derde (werknaam Forge torch) leverde de aambeeldslag op: die zit in de
+proef op de Heavy Iron Torch, zie "De aambeeldslag" in `notities/vuurspuwer-kit.md`. Speelbaar in Mwenge 15. Tom bewaart hem als idee: nu nog niet in de winkel.
 
 ## Pantserfakkel (besproken, niet gebouwd; misschien een episch wapen)
 
