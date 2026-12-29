@@ -184,8 +184,20 @@ in `mentor_spoor.json` en `gids.json`. Nog een keer draaien geeft hetzelfde; dra
 - **Stuk 0, de sprong over de steen** (goedgekeurd door Tom): omdraaien en kort inzakken, optrekken, 0,27 s diep inzakken voor de steen, de
   sprong even hoog en even lang als eerst, de landing 0,4 s vasthouden, uitlopen, afremmen en rechtop komen. Samen 3,1 s (was 2,4).
 - Een stuk mag eigen punten hebben voor de houding in de lucht: `lucht` op het stuk in `mentor_spoor.json`, anders geldt `GIDS.lucht`.
+- **Stuk 3, de rol onder de spies door** (goedgekeurd door Tom): inzakken en aanlopen, duiken, de rol zelf 0,6 s (was 0,87), laag vasthouden
+  met de speer voor zich, dan pas rechtop. Samen 2,3 s (was 1,2).
 - De andere stukken en de race zijn nog het gewone spoor. Een stuk erbij is een functie in `STUKKEN`.
 - Open: het omdraaien gaat nog in een beeld, en tussen rennen en inzakken zit geen tussenbeeld.
+
+### De gele speer (29-12-2026)
+
+De gids heeft in al zijn animaties dezelfde speer: de Mkuki-speer met een geel lint, in het geel van zijn sjaal (Tom: dat past beter bij zijn
+outfit, dit is zijn standaard). `tools/gids_speer.py` maakt hem uit Amirs speer (`design/tutorial/gids/bron/speer.png`), `gids_bouw.py` zet hem in.
+
+- Ook in de rol is hij te zien, net als bij Amir. In de clip houdt de gids daar niets vast; `SPEER_ROL` zegt per rolframe waar zijn hand is,
+  hoe schuin de speer ligt en of hij voor zijn lijf langs gaat. `SPEER_GREEP` is waar hij hem vasthoudt.
+- Let op: `gids_bouw.py` rekent de ankers (`f[4]`) nu 6 tot 10 px anders uit dan ze in `gids.json` stonden. Bij het wisselen van de speer zijn
+  daarom de oude ankers gehouden, behalve van de rol. Doe dat weer als je alleen iets aan het beeld verandert, anders verschuift hij.
 
 ## De gids beweegt glad (27-11-2026)
 

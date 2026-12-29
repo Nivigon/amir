@@ -12411,14 +12411,14 @@ const REINA_1 = {
           { x: -1300, t: 'Jab: jump or step back. Dunk: step back. When her rubies flash, get away or roll through the screech' } ]
 };
 const REINA_OUD_LEVELS = [REINA_1];      // achter de knop Old Reina
-// New Reina, Test 1 (REINA_N; op verzoek van Tom, regel 3, 29-12-2026: "ik wil A eens voelen"): alleen haar nieuwe jab, op open
-// savanne. Ze komt met korte pasjes op je af, haalt lang uit, schiet ver door en veert terug. Is ze op, dan is ze zo terug.
+// New Reina, Test 1 (REINA_N; op verzoek van Tom, regel 3, 29-12-2026: "ik wil A eens voelen"): haar nieuwe ren en jab, op open
+// savanne. Ze rent op je af, haalt uit de ren lang uit, schiet ver door en veert terug. Is ze op, dan is ze zo terug.
 const REINA_2 = {
   ...REINA_1,
   name: 'New Reina: Test 1',
   spawns: [ {x: -2000, k: 'reina', nieuw: true} ],
   hppotions: [ {x: -900, y: null}, {x: -1500, y: null}, {x: -3000, y: null} ],
-  tips: [ { x: -200,  t: 'The new Reina, only her jab. Watch the wind-up, she reaches far' } ]
+  tips: [ { x: -200,  t: 'The new Reina: she charges and jabs. Watch the wind-up, she reaches far' } ]
 };
 const REINA_LEVELS = [REINA_2];
 // N'dondo, Test 1 (NAN, notities/nando.md): op verzoek van Tom (regel 3, 27-12-2026: "bouw even een level in waarop ik hem
@@ -33420,6 +33420,8 @@ const VA = { dir: 'karakters/amir/vuur/', items: { fakkel: 'items/', kalebas: 'i
              // de ijzeren korf van de Heavy Iron Torch, per kantelstand [breed, hoog, greep x, greep y] in maten van vuur.json; beelden items/zwaar_N (brandend), _uit (de kolen smeulen) en
              // _korf (de voorste spijlen, over de vlam heen). Gemaakt met tools/vuuramir/korf.py, dat deze maten ook uitprint. De kop zit even hoog als die van de gewone fakkel
              korf: [[42.47, 135.47, 21.08, 105.87], [42.47, 134.23, 21.08, 105.56], [42.47, 121.52, 21.08, 96.26], [42.47, 95.79, 21.08, 74.87], [42.47, 68.51, 21.08, 52.86]],
+             // de gewone fakkel, de Kampvuurtak: dezelfde opzet, beelden items/tak_N (brandend) en _uit (koud), gemaakt met tools/vuuramir/tak.py. De vorige (fakkel_N) is nu alleen nog van Ilúvatar
+             tak: [[26.04, 112.84, 11.47, 92.23], [26.04, 107.88, 11.47, 87.58], [26.04, 97.34, 11.47, 79.21], [26.04, 75.64, 11.47, 60.61], [26.04, 51.77, 11.47, 40.46]],
              // de kleuren van Ilúvatar (vaWitItem): dezelfde fakkel, maar wit, met een kool van parelmoer en zilveren touwtjes. hout, kool (de bol en de nagels) en band (de touwtjes):
              // [donker, midden, licht]; kop: tot dit deel van zijn hoogte is oranje de kool
              wit: { hout: [[96, 92, 108], [226, 222, 230], [255, 255, 255]], kool: [[150, 128, 186], [232, 220, 250], [255, 255, 255]], band: [[96, 98, 118], [178, 182, 204], [240, 244, 255]], kop: 0.36 },
@@ -33466,6 +33468,7 @@ function vaLaad(){
     for (const n in J.items) va.item[n] = loadQuiet([VA.dir + VA.items[n.split('_')[0]] + n + '.png']);
     for (const n of ['kalebas_dicht', 'kalebas_open']) for (let i = 1; i <= 3; i++) va.item[n + '_' + i] = loadQuiet([VA.dir + VA.items.kalebas + n + '_' + i + '.png']);   // de drie upgrades (kalTrap)
     VA.korf.forEach((m, i) => { for (const n of ['', '_uit', '_korf']) va.item['zwaar_' + i + n] = loadQuiet([VA.dir + VA.items.fakkel + 'zwaar_' + i + n + '.webp']); });   // de Heavy Iron Torch
+    VA.tak.forEach((m, i) => { for (const n of ['', '_uit']) va.item['tak_' + i + n] = loadQuiet([VA.dir + VA.items.fakkel + 'tak_' + i + n + '.webp']); });   // de gewone fakkel
     va.data = J;
   }).catch(() => { console.warn('ontbreekt: vuur.json'); setTimeout(() => { va = null; }, 5000); }).finally(() => { laadJsonOpen--; });
 }
@@ -33544,27 +33547,29 @@ function vaWitItem(naam){
   }
   g.putImageData(d, 0, 0); return L[naam] = c;
 }
-// het plaatje van de fakkel: de gewone, de zware (z) of de witte (w), en met uit is de kop koud: de kool en de nagels grijs als as. De zware heeft eigen beelden: zijn kolen smeulen dan nog
+// het plaatje van de fakkel: de gewone (de Kampvuurtak), de zware (z) of de witte (w). De gewone en de zware hebben eigen beelden, ook met het vuur uit;
+// bij de witte wordt de kop dan hier koud gemaakt: de kool en de nagels grijs als as
 function vaFakkelItem(naam, fak, uit){
-  if (fak === 'z') return va.item[naam.replace('fakkel', 'zwaar') + (uit ? '_uit' : '')];
-  const im = fak === 'w' ? vaWitItem(naam) : va.item[naam]; if (!uit) return im;
-  const A = va.koud || (va.koud = {}), id = naam + fak; if (A[id]) return A[id];
+  if (fak !== 'w') return va.item[naam.replace('fakkel', fak === 'z' ? 'zwaar' : 'tak') + (uit ? '_uit' : '')];
+  const im = vaWitItem(naam); if (!uit) return im;
+  const A = va.koud || (va.koud = {}), id = naam; if (A[id]) return A[id];
   const w = im.naturalWidth || im.width, h = im.naturalHeight || im.height, c = document.createElement('canvas'); c.width = w; c.height = h;
   const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0);
   const d = g.getImageData(0, 0, w, h), p = d.data, kop = h * 0.5;
   for (let i = 0; i < p.length; i += 4){
     if (!p[i + 3]) continue;
     const y = (i >> 2) / w | 0; if (y > kop) break;
-    const mx = Math.max(p[i], p[i + 1], p[i + 2]), sat = mx ? (mx - Math.min(p[i], p[i + 1], p[i + 2])) / mx : 0;
-    const k = (fak === 'w' ? vlTop((mx - 150) / 60, 0, 1) * vlTop((h * 0.36 - y) / 6, 0, 1) : vlTop((sat - 0.42) / 0.14, 0, 1) * vlTop((mx - 80) / 40, 0, 1)) * vlTop((kop - y) / 8, 0, 1), as = 26 + mx * 0.22;
+    const mx = Math.max(p[i], p[i + 1], p[i + 2]);
+    const k = vlTop((mx - 150) / 60, 0, 1) * vlTop((h * 0.36 - y) / 6, 0, 1) * vlTop((kop - y) / 8, 0, 1), as = 26 + mx * 0.22;
     p[i] += (as * 1.02 - p[i]) * k; p[i + 1] += (as - p[i + 1]) * k; p[i + 2] += (as * 1.05 - p[i + 2]) * k;
   }
   g.putImageData(d, 0, 0); return A[id] = c;
 }
-// zijn maat en greep (g): die van de zware is een ander voorwerp (VA.korf). kop, waar de vlam zit, is voor allemaal gelijk
+// zijn maat en greep (g): de gewone (VA.tak) en de zware (VA.korf) zijn een ander voorwerp dan de witte. kop, waar de vlam zit, is voor allemaal gelijk
 function vaFakkelMaat(naam, fak){
-  const I = va.data.items[naam]; if (fak !== 'z') return I;
-  const M = va.korf || (va.korf = {}), [w, h, x, y] = VA.korf[+naam.slice(-1)]; return M[naam] || (M[naam] = { w, h, g: [x, y], kop: I.kop });
+  const I = va.data.items[naam]; if (fak === 'w') return I;
+  const M = va.maat || (va.maat = {}), soort = fak === 'z' ? 'korf' : 'tak', id = soort + naam, [w, h, x, y] = VA[soort][+naam.slice(-1)];
+  return M[id] || (M[id] = { w, h, g: [x, y], kop: I.kop });
 }
 // de voorste spijlen van de korf, over de vlam heen. e: het beeld (vaBeeld._va), in de ruimte van het beeld, k: de schaal
 function vaKorfTeken(e, k){
@@ -33691,7 +33696,7 @@ function vaDoek(set, f, kl = vaOutfitNu(), spul = vaSpulNu()){
   c = document.createElement('canvas'); c._u = u; c._ux = x0; c._uy = y0;
   if (uit && hand && set !== 'flex'){              // met de fakkel uit is alleen zijn kop anders: bewaar alleen dat vakje, de rest deelt hij met het gewone beeld
     const I = vaFakkelMaat('fakkel_' + e.f[3], fak), a = e.f[2] * Math.PI / 180, X = [], Y = [];
-    for (const x of [-I.g[0], I.w - I.g[0]]) for (const y of [-I.g[1], I.h * (fak === 'z' ? 0.7 : 0.52) - I.g[1]]){ X.push(e.f[0] + x * Math.cos(a) - y * Math.sin(a)); Y.push(e.f[1] + x * Math.sin(a) + y * Math.cos(a)); }
+    for (const x of [-I.g[0], I.w - I.g[0]]) for (const y of [-I.g[1], I.h * (fak === 'w' ? 0.52 : 0.7) - I.g[1]]){ X.push(e.f[0] + x * Math.cos(a) - y * Math.sin(a)); Y.push(e.f[1] + x * Math.sin(a) + y * Math.cos(a)); }
     const kx = Math.max(x0, Math.floor((Math.min(...X) - 2) * VA_K)), ky = Math.max(y0, Math.floor((Math.min(...Y) - 2) * VA_K)), n = document.createElement('canvas');
     n.width = Math.max(1, Math.min(x1, Math.ceil((Math.max(...X) + 2) * VA_K)) - kx); n.height = Math.max(1, Math.min(y1, Math.ceil((Math.max(...Y) + 2) * VA_K)) - ky);
     n.getContext('2d').drawImage(u, x0 - kx, y0 - ky); c._u = vaDoek(set, f, kl, spul.replace('u', ''))._u; c._kop = n; c._kx = kx; c._ky = ky;
@@ -34961,7 +34966,7 @@ function kovuGloed(){ return kovuGloedK > 0 ? kovuGloedK * (0.78 + 0.22 * Math.s
 // Komt Kovu voor het eerst in je hand (kovuStap), dan legt een venster uit wat hij is en hoe hij werkt (kovuUitleg),
 // een keer per sessie; in de sandbox laat de knop Kovu: uitleg hem opnieuw zien.
 const STOK_INFO = {
-  fakkel: { naam: 'Torch', img: 'karakters/amir/vuur/items/fakkel_0.png', uitleg: () => 'Tap F for a light tap, tap again for a heavy slam. Hold F to breathe fire. C drinks, and makes the next fire bigger.' },   // de vuurspuwer (mpVuur)
+  fakkel: { naam: 'Torch', img: 'karakters/amir/vuur/items/tak_0.webp', uitleg: () => 'Tap F for a light tap, tap again for a heavy slam. Hold F to breathe fire. C drinks, and makes the next fire bigger.' },   // de vuurspuwer (mpVuur)
   gewoon: { naam: 'Fighting sticks', img: 'items/winkel/hout.png', uitleg: () => 'Two plain fighting sticks. Strike, block with C, and strike during or right after a block for the counter.' },
   hout:   { naam: 'Hardwood sticks', img: 'items/winkel/hout.png' },
   klauw:  { naam: 'Lion Claw sticks', img: 'items/winkel/klauw.png' },
@@ -67665,11 +67670,11 @@ const HAVEN = Object.assign({}, VERFHOF_HOF, {
   // waar je op kunt staan: x van, tot, en de hoogte van zijn voeten. De route naar de kade: kist, dek, balen, dak van de kajuit
   vloeren: [ [6.32, 10.38, -1.67, 'galerij'], [13.2, 22.3, 0.93, 'scheepsdek'], [19.95, 21.7, -0.47, 'galerij'], [19.63, 20.57, 1.47, 'tafel'], [18.34, 19.66, 0.35, 'tafel'],
              [27.7, 28.9, 1.32, 'tafel'], [8.95, 10.5, -0.63, 'tafel'], [6.62, 7.42, -0.29, 'tafel'] ],
-  rad: { x: 26.35, y: 0.02, r: 1.68, v: 0.42, op: 0.5,     // de as, de straal, de draaisnelheid (rad per s) en hoe snel hij op gang komt
+  rad: { x: 26.35, y: 0.02, r: 1.68, v: 0.22, op: 0.4,     // de as, de straal, de draaisnelheid (rad per s) en hoe snel hij op gang komt
     // de losse bakken: hoeveel, hoe ver de pennen van de as zitten (deel van de straal), hoe hoog een bak is met zijn ring (Amir), waar op de plaat het oog en de rand zitten,
     // de hoeken waar hij kantelt en weer recht hangt (graden, 0 = rechts, met de klok mee), en hoe hij zwaait (slag en demping)
-    n: 10, pen: 0.94, bak: 0.68, oog: 0.069, mond: 0.365, kantel: [8, 34, 74, 100], slag: 5.2, rem: 0.9 },
-  straal: { x: 26.57, b: 0.30, y0: -2.13 },     // het water uit de goot op het rad
+    n: 10, pen: 0.94, bak: 0.68, oog: 0.069, mond: 0.365, kantel: [8, 34, 74, 100], slag: 4.2, rem: 0.8 },
+  straal: { x: 26.57, b: 0.30, y0: -2.13, v: 1.1, g: 2.2 },     // het water uit de goot op het rad
   gleuf: { l: 24.75, r: 28, water: 1.42, onder: 1.92 },
   dek: 1.807, boot: [13.2, 22.3, 0.93], reling: [13.6, 22.0],   // de achterkant van de grond van de steiger (Amirs voeten zo ver van de rand als op straat), het dek van de boot, en tot hoe ver je er loopt
   plank: { x: 21.17, vang: 0.42, b: 0.62, y0: 0.76, y1: 2.03 },   // de loopplank van de boot naar de steiger: omlaag en je zakt eraf
@@ -67853,38 +67858,45 @@ function hvSchim(k, im){                             // een zachte donkere vlek 
   const c = hvBak[k] = document.createElement('canvas'); c.width = 300; c.height = Math.round(300 * im.naturalHeight / im.naturalWidth); const g = c.getContext('2d');
   g.filter = 'blur(4px)'; g.drawImage(im, 8, 8, 284, c.height - 16); g.filter = 'none'; g.globalCompositeOperation = 'source-in'; g.fillStyle = 'rgb(38,24,14)'; g.fillRect(0, 0, 300, c.height); return c;
 }
-// een beeld uit een vel van zestien (4 x 4) van het vallende water. van en tot: welk deel van de hoogte van het beeld
+// een beeld uit een vel van 24 (4 breed, 6 hoog) van het vallende water. van en tot: welk deel van de hoogte van het beeld
 function hvVel(n, t, x, y, b, h, van, tot){
-  const im = hvIm(n); if (!imgReady(im) || h <= 0) return; const cb = im.naturalWidth / 4, ch = im.naturalHeight / 4, i = Math.floor(((t * 14) % 16 + 16) % 16);
+  const im = hvIm(n); if (!imgReady(im) || h <= 0) return; const cb = im.naturalWidth / 4, ch = im.naturalHeight / 6, i = Math.floor(((t * 12) % 24 + 24) % 24);
   ctx.drawImage(im, i % 4 * cb, (i >> 2) * ch + van * ch, cb, (tot - van) * ch, x, y, b, h);
 }
 // een straal van y0 tot y1 (px), midden x, breed b: het beeld loopt door tot onderaan en houdt zijn verhouding
 function hvStraal(t, x, y0, y1, b){
-  const im = hvIm('val_straal'); if (!imgReady(im)) return; const vol = b * im.naturalHeight / im.naturalWidth;
-  for (let y = y0, k = 0; y < y1 - 0.5 && k < 9; y += vol, k++){ const h = Math.min(vol, y1 - y); hvVel('val_straal', t + k * 0.31, x - b / 2, y, b, h, 0, h / vol); }
+  const im = hvIm('val_straal'); if (!imgReady(im)) return; const vol = b * im.naturalHeight / 6 / (im.naturalWidth / 4);
+  for (let y = y0, k = 0; y < y1 - 0.5 && k < 40; y += vol, k++){ const h = Math.min(vol, y1 - y); hvVel('val_straal', t, x - b / 2, y, b, h + (h === vol ? 0.4 : 0), 0, h / vol); }
 }
 // een dun straaltje dat onderweg uiteenvalt: het vervaagt naar onderen (Amir)
 function hvSliert(m, t, x, y, lang, b, a){
   const W = HAVEN.gleuf.water; ctx.save(); for (let k = 0; k < 6; k++){ const y0 = y + lang * k / 6, y1 = Math.min(W, y0 + lang / 6); if (y1 <= y0) break; ctx.globalAlpha = a * (1 - k / 6); hvVel('val_straal', t, m.x(x) - b * (1 - k * 0.09) / 2 * m.A, m.y(y0), b * (1 - k * 0.09) * m.A, (y1 - y0) * m.A + 0.5, k / 6, (k + 1) / 6); } ctx.restore();
 }
 // de losse bakken: elke bak hangt met zijn ring aan een pen, zwaait als een slinger en loopt vol onder de straal. Voorbij het midden kantelt hij en giet hij leeg
-let hvBakken = [], hvPlons = { x: 27.2, v: 0 }, hvDoel = -1.6;
+let hvInBak = 0, hvMondY = -1.2, hvBakken = [], hvPlons = { x: 27.2, v: 0 };
+// de straal uit de goot: tot waar hij nu valt, in welke bak, en de stukken die los verder vallen als een bak hem afsnijdt of de sluis dichtgaat
+let hvVal = { y: -2.13, v: 0, bak: -1, vast: -1, los: [], raak: 0 };
 function hvBakPlek(i){ const R = HAVEN.rad, a = i / R.n * Math.PI * 2 + hvDraai; return { x: R.x + Math.cos(a) * R.pen * R.r, y: R.y + Math.sin(a) * R.pen * R.r, h: ((a / Math.PI * 180 + 180) % 360 + 360) % 360 - 180 }; }
 function hvBakPunt(p, b, u, v){ const R = HAVEN.rad, dx = u * R.bak * 0.82, dy = (v - R.oog) * R.bak, c = Math.cos(b.th), s = Math.sin(b.th); return [p.x + dx * c - dy * s, p.y + dx * s + dy * c]; }   // u: -0.5 tot 0.5, v: 0 tot 1 op de plaat
 function hvBakkenStap(dt){
-  const R = HAVEN.rad, S = HAVEN.straal, K = R.kantel, t = stadNu(), d = Math.min(dt, 0.04); let giet = 0, gx = 0, doel = R.y - Math.sqrt(R.r * R.r - (S.x - R.x) ** 2) + 0.03;
+  const R = HAVEN.rad, S = HAVEN.straal, K = R.kantel, t = stadNu(), d = Math.min(dt, 0.04); let giet = 0, gx = 0; const V = hvVal, W = HAVEN.gleuf.water, aan = hvStroomt && hvNat > 0.6; V.bak = -1; let mondY = 0;
   for (let i = 0; i < R.n; i++){
     const p = hvBakPlek(i), b = hvBakken[i] || (hvBakken[i] = { th: 0, om: 0, vol: p.h > -80 && p.h < K[0] ? 1 : 0, giet: 0 });
     const kan = p.h < K[1] ? (p.h - K[0]) / (K[1] - K[0]) : (K[3] - p.h) / (K[3] - K[2]), k = Math.max(0, Math.min(1, kan)), onder = p.y + 0.3 > HAVEN.gleuf.water;
-    const mond = hvBakPunt(p, b, 0, R.mond), in1 = p.h < 0 && Math.abs(S.x - mond[0]) < 0.25 * R.bak / 0.68;
-    if (in1){ if (p.h < -45) doel = mond[1] + 0.03; if (hvNat > 0.6){ b.vol = Math.min(1, b.vol + d * 1.3); b.om += (S.x - mond[0]) * -9 * d + (Math.random() - 0.5) * 7 * d; } }
-    const wiebel = 0.05 * hvV * Math.sin(t * 3.1 + i * 1.9) + 0.035 * hvV * Math.sin(t * 4.7 + i * 4.1) + 0.012 * Math.sin(t * 1.3 + i);
+    const mond = hvBakPunt(p, b, 0, R.mond);
+    if (p.h < 0 && Math.abs(S.x - mond[0]) < 0.24){ V.bak = i; mondY = mond[1] + 0.03;
+      if (aan && V.y >= mondY - 0.02){ b.vol = Math.min(1, b.vol + d * 0.8); b.om += (S.x - mond[0]) * -7 * d + (Math.random() - 0.5) * 5 * d; } }
+    const wiebel = 0.05 * hvV * Math.sin(t * 2.1 + i * 1.9) + 0.03 * hvV * Math.sin(t * 3.3 + i * 4.1) + 0.012 * Math.sin(t * 1.3 + i);
     b.om += (-R.slag * R.slag * (b.th - 1.15 * k * k * (3 - 2 * k) - wiebel) - (onder ? 5 : R.rem) * b.om) * d; b.th += b.om * d;
-    b.giet = 0; if (b.vol > 0 && b.th > 0.42){ b.giet = Math.min(1, (b.th - 0.42) * 2.4) * Math.min(1, b.vol * 3); b.vol = Math.max(0, b.vol - b.giet * d * 1.1); }
+    b.giet = 0; if (b.vol > 0 && b.th > 0.42){ b.giet = Math.min(1, (b.th - 0.42) * 2.4) * Math.min(1, b.vol * 3); b.vol = Math.max(0, b.vol - b.giet * d * 0.6); }
     if (onder && p.h > 60 && p.h < 120) b.vol = 0;
     if (b.giet > 0.05){ giet += b.giet; gx += b.giet * hvBakPunt(p, b, 0.5, R.mond)[0]; }
   }
-  hvDoel += (doel - hvDoel) * Math.min(1, dt * 16);
+  // hangt er een bak onder, dan vangt die het water; hangt er geen, dan valt het vóór het rad langs naar het water onder de kade
+  const los = tot => { if (V.y > tot + 0.02) V.los.push({ a: tot, b: V.y, va: S.v, vb: V.v }); V.y = tot; V.v = S.v; };
+  if (!aan){ if (V.y > S.y0) los(S.y0); } else { V.v += S.g * d; V.y = Math.min(W, V.y + V.v * d); if (V.bak >= 0 && V.y > mondY){ if (V.vast === V.bak){ V.y = mondY; V.v = S.v; } else los(mondY); V.vast = V.bak; } else if (V.bak < 0) V.vast = -1; }
+  for (const q of V.los){ q.va += S.g * d; q.vb += S.g * d; q.a += q.va * d; q.b = Math.min(W, q.b + q.vb * d); } V.los = V.los.filter(q => q.a < W);
+  V.raak += ((V.y >= W || V.los.some(q => q.b >= W) ? 1 : 0) - V.raak) * Math.min(1, dt * 7);
   if (giet > 0) hvPlons.x += (gx / giet - hvPlons.x) * Math.min(1, dt * 6); hvPlons.v += (Math.min(1, giet) - hvPlons.v) * Math.min(1, dt * 4);
 }
 function hvBakTeken(m, i, im, dx, dy, al){
@@ -67907,12 +67919,15 @@ function hvRadTeken(m, t){
     ctx.clip(); ctx.translate(m.x(25.64), m.y(-2.51)); ctx.rotate(0.375 - Math.PI / 2); hvStraal(t, 0, 0, 1.15 * m.A, 0.21 * m.A); ctx.restore(); }   // hetzelfde water, plat in de goot
   { const g = ctx.createLinearGradient(m.x(25.55), 0, m.x(25.66), 0); g.addColorStop(0, 'rgba(30,20,14,0.85)'); g.addColorStop(1, 'rgba(30,20,14,0)'); hvVlak(m, [[25.550, -2.563], [25.663, -2.563], [25.663, -2.285], [25.550, -2.327]], g); }
   draai(im, 0, 0, 1);
-  // de straal: tot in de bak die eronder hangt, of op de rand van het rad. Zet je de sluis dicht, dan trekt hij van boven weg
-  if (nat > 0.01){
-    const y1 = hvDoel, y0 = hvStroomt ? S.y0 : S.y0 + (y1 - S.y0) * (1 - nat), ye = hvStroomt ? S.y0 + (y1 - S.y0) * nat : y1, a = hvStroomt ? Math.max(0, nat - 0.8) * 5 : nat;
-    hvStraal(t, m.x(S.x), m.y(y0), m.y(ye), S.b * m.A);
-    ctx.save(); ctx.globalAlpha = a; hvVel('val_plons', t, m.x(S.x) - 0.40 * m.A, m.y(y1) - 0.30 * m.A, 0.8 * m.A, 0.29 * m.A, 0, 0.78); ctx.restore();
-  }
+  // de straal valt vóór het rad langs, in hetzelfde vlak als de bakken: die hangen aan de voorkant en vangen hem op
+  // een los einde loopt uit in een punt en vervaagt; in een bak, onder de goot en in het water niet
+  const st = (a, b, za, zb) => { const n = 6, L = Math.min(0.34, (b - a) / 2), a1 = za ? a + L : a, b1 = zb ? b - L : b; hvStraal(t, m.x(S.x), m.y(a1), m.y(b1), S.b * m.A);
+    for (let k = 0; k < n; k++){ const u = (k + 0.5) / n, br = S.b * (1 - 0.45 * u) * m.A, h = L / n * m.A + 0.5, v = k / n * 0.5; ctx.save(); ctx.globalAlpha = 1 - u * u;
+      if (zb) hvVel('val_straal', t, m.x(S.x) - br / 2, m.y(b1 + L * k / n), br, h, v, v + 0.5 / n); if (za) hvVel('val_straal', t, m.x(S.x) - br / 2, m.y(a1 - L * (k + 1) / n), br, h, 0.95 - v - 0.5 / n, 0.95 - v); ctx.restore(); } };
+  if (hvStroomt && nat > 0.6) st(S.y0, hvVal.y, false, hvVal.bak < 0 && hvVal.y < HAVEN.gleuf.water); for (const q of hvVal.los) st(q.a, q.b, true, q.b < HAVEN.gleuf.water);
+  const vb = hvBakken[hvVal.bak], raakt = vb && hvStroomt && nat > 0.6 && Math.abs(hvVal.y - hvBakPunt(hvBakPlek(hvVal.bak), vb, 0, R.mond)[1]) < 0.08;
+  hvInBak += ((raakt ? 1 : 0) - hvInBak) * 0.25; if (raakt) hvMondY = hvVal.y;
+  if (hvInBak > 0.03){ ctx.save(); ctx.globalAlpha = hvInBak; hvVel('val_plons', t, m.x(S.x) - 0.36 * m.A, m.y(hvMondY) - 0.27 * m.A, 0.72 * m.A, 0.26 * m.A, 0, 0.78); ctx.restore(); }
   // de bakken, met een laagje water op de rand; wat er te veel in valt loopt over, en onderaan gieten ze leeg
   for (let i = 0; i < R.n; i++){
     const b = hvBakken[i]; if (!b) continue; const p = hvBakPlek(i), over = b.vol > 0.9 && p.h > -84 && p.h < 30 ? hvNat * (0.55 + 0.45 * Math.sin(t * 2.3 + i * 2)) * Math.max(0, 1 - Math.abs(p.h + 50) / 80) : 0;
@@ -67924,15 +67939,17 @@ function hvRadTeken(m, t){
     if (uit > 0.05) for (const u of [-0.3, 0.02, 0.31]){ const [ox, oy] = hvBakPunt(p, b, u, 0.97); if (oy < W) hvSliert(m, t + u * 3 + i * 0.3, ox, oy, 0.5 * uit, 0.05, 0.75 * uit); }
     if (b.giet > 0.05){ const [ox, oy] = hvBakPunt(p, b, 0.42, R.mond); if (oy < W){ ctx.save(); ctx.globalAlpha = Math.min(1, b.giet * 1.6); hvStraal(t + i, m.x(ox), m.y(oy), m.y(W + 0.04), (0.10 + 0.18 * b.giet) * m.A); ctx.restore(); } }
   }
-  hvNevel(m, S.x, hvDoel, 0.8, nat * hvV, t, 11);
+  hvNevel(m, S.x, hvMondY, 0.7, hvInBak * 0.8, t * 0.7, 11);
   // losse druppels van de natte kant
   ctx.save(); ctx.fillStyle = 'rgb(214,232,236)';
-  for (let i = 0; i < 30; i++){ const w = t * (0.8 + 0.5 * vhsKans(i, 2)) + vhsKans(i, 1) * 7, u = w % 1, k = Math.floor(w), h = -1.3 + 2 * vhsKans(k, i), xx = R.x + Math.cos(h) * R.r * 0.98, yy = R.y + Math.sin(h) * R.r * 0.98 + 0.3 + 1.5 * u * u;
+  for (let i = 0; i < 30; i++){ const w = t * (0.5 + 0.3 * vhsKans(i, 2)) + vhsKans(i, 1) * 7, u = w % 1, k = Math.floor(w), h = -1.3 + 2 * vhsKans(k, i), xx = R.x + Math.cos(h) * R.r * 0.98, yy = R.y + Math.sin(h) * R.r * 0.98 + 0.3 + 1.5 * u * u;
     if (yy > W || xx > m.r) continue; ctx.globalAlpha = 0.75 * (1 - u * 0.5) * Math.min(1, hvV * 1.5) * nat; ctx.fillRect(m.x(xx), m.y(yy), Math.max(1, 0.011 * m.A), (0.03 + 0.09 * u) * m.A); }
   ctx.restore();
 }
 function hvRadPlons(m, t){                           // onder de kade: de plons waar de bakken leeggieten, en de nevel erboven
-  const W = HAVEN.gleuf.water, v = hvPlons.v; if (v > 0.03){ ctx.save(); ctx.globalAlpha = Math.min(1, v * 1.3); const b = 0.9 + 0.35 * v; hvVel('val_plons', t, m.x(hvPlons.x - b / 2), m.y(W + 0.10) - b * 0.42 * m.A, b * m.A, b * 0.463 * m.A, 0, 1); ctx.restore(); }
+  const W = HAVEN.gleuf.water, v = hvPlons.v, k = hvVal.raak;
+  if (k > 0.03){ ctx.save(); ctx.globalAlpha = k; const b = 1.0; hvVel('val_plons', t + 0.7, m.x(HAVEN.straal.x - b / 2), m.y(W + 0.09) - b * 0.42 * m.A, b * m.A, b * 0.463 * m.A, 0, 1); ctx.restore(); }   // wat langs het rad valt
+  if (v > 0.03){ ctx.save(); ctx.globalAlpha = Math.min(1, v * 1.3); const b = 0.9 + 0.35 * v; hvVel('val_plons', t, m.x(hvPlons.x - b / 2), m.y(W + 0.10) - b * 0.42 * m.A, b * m.A, b * 0.463 * m.A, 0, 1); ctx.restore(); }
   // waar de bakken het water in gaan en er weer uit komen blijft het bruisen
   if (hvV > 0.05) for (const [x, b, a, s] of [[25.32, 0.62, 0.55, 5], [27.1, 0.55, 0.45, 9]]){ ctx.save(); ctx.globalAlpha = a * hvV; hvVel('val_plons', t * 0.8 + s, m.x(x - b / 2), m.y(W + 0.07) - b * 0.2 * m.A, b * m.A, b * 0.2 * m.A, 0.56, 1); ctx.restore(); }
   hvNevel(m, 26.9, W, 1.0, (0.05 + 0.3 * v) * hvNat * hvV, t, 23);
@@ -89921,18 +89938,21 @@ function reinaFlare(s, im, x0, y0, g, kol, a){
   ctx.restore();
 }
 
-// ---- de nieuwe Reina (REINA_N): alleen de jab, om te voelen (New Reina: Test 1) ----
+// ---- de nieuwe Reina (REINA_N): de ren en de jab, om te voelen (New Reina: Test 1) ----
 // Zelfde plek in `reinieren` als de oude (`s.reina`), met `s.nieuw`: dan nemen updateReinaN, hitReinaN en reinaNTeken het
 // over. Beelden en tijden komen uit enemies/reina/nieuw/ (nieuw.json: per stap van de jab het beeld, de duur in ms en tot waar
 // haar schild reikt). De uitval zit niet in de beelden maar hier (`baan`): ze schiet hooguit `uitval` Amir door en stopt
-// zodra haar schild bij Amir is. Daarna veert ze terug zonder terrein in te leveren. Nog geen loop, geraakt of dood: ze
-// schuift met korte pasjes, en is ze op dan komt ze na `terugT` terug. Geen goud en geen kill, het is een sparringpartner.
+// zodra haar schild bij Amir is. Daarna veert ze terug zonder terrein in te leveren. De ren (`ren` in nieuw.json: per beeld
+// tot waar in de cyclus het staat) loopt op de afgelegde weg, zodat haar voeten niet glijden. Nog geen geraakt of dood: is ze
+// op, dan komt ze na `terugT` terug. Geen goud en geen kill, het is een sparringpartner.
 const REINA_N = {
   hp: 16, zicht: 6, jabAf: 2.2,                  // vanaf zo ver (Amir) slaat ze
   uitval: 1.1,                                   // zo ver schiet ze hooguit door; haar arm reikt zelf 1,43
   baan: [0.03, 0.17, 0.42, 0.72, 0.93, 1],       // het deel van de uitval aan het begin van elk beeld van de slag (slag tot raak)
   hoog: 0.62, schade: 1,                         // springen over de stoot, zoals de oude jab
-  pas: { t: 0.2, rust: 0.16, ver: 0.3 },         // een pasje in s, de rust erna, en hoe ver in Amir
+  // de ren: v maal de loopsnelheid van Amir, op gang in `op` s, een cyclus (twee passen) is `pas` Amir lang, minstens `min` s;
+  // de jab begint `voor` Amir eerder dan jabAf, want ze glijdt in `rem` s uit; voorbij Amir (`langs`) remt ze en draait ze om
+  ren: { v: 1.9, op: 0.18, pas: 3.15, min: 0.2, voor: 0.25, rem: 0.16, langs: 0.35 },
   wacht: [0.35, 0.55, 0.8], terugT: 2
 };
 const reinaNBank = {};
@@ -89942,18 +89962,20 @@ function reinaNLaad(){
   if (REINA_N_DATA || reinaNBezig) return;
   reinaNBezig = true; laadJsonOpen++;
   fetch(REINA_ROOT + 'nieuw/nieuw.json').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(m => {
-    const L = reinaNBank.jab = [];
-    for (let i = 0; i < m.n; i++) L.push(loadQuiet([REINA_ROOT + 'nieuw/jab_' + String(i).padStart(2, '0') + '.webp']));
+    const rij = (naam, n) => Array.from({ length: n }, (_, i) => loadQuiet([REINA_ROOT + 'nieuw/' + naam + '_' + String(i).padStart(2, '0') + '.webp']));
+    reinaNBank.jab = rij('jab', m.n); reinaNBank.ren = rij('ren', m.ren.n);
     REINA_N_DATA = m;
   }).catch(e => meldFout('reinaNData', 'reina: nieuw.json niet geladen', e)).finally(() => { reinaNBezig = false; laadJsonOpen--; });
 }
-function reinaNVrij(){ if (REINA_N_DATA && !(laadGebruik && laadGebruik.has('reinaN'))){ delete reinaNBank.jab; REINA_N_DATA = null; } }
+function reinaNVrij(){ if (REINA_N_DATA && !(laadGebruik && laadGebruik.has('reinaN'))){ delete reinaNBank.jab; delete reinaNBank.ren; REINA_N_DATA = null; } }
 function makeReinaN(x, side){
   reinaNLaad();
   return { x, thuis: x, face: -side, st: 'klaar', t: 0, wacht: 0.6, hp: REINA_N.hp, maxHp: REINA_N.hp, hpBalk: hpBalkAan('reinier'),
-           reina: true, nieuw: true, flash: 0, inv: 0, schok: 0, alpha: 1, base: 0, vrij: false, sweptId: -1, adem: 0, stap: 0, pasT: 0 };
+           reina: true, nieuw: true, flash: 0, inv: 0, schok: 0, alpha: 1, base: 0, vrij: false, sweptId: -1, adem: 0, stap: 0, fase: 0, vaart: 0 };
 }
 function reinaNZet(s, st){ s.st = st; s.t = 0; }
+function reinaNJab(s){ reinaNZet(s, 'jab'); s.stap = 0; s.over = 0; s.uit = 0; s.raakGehad = s.zoefGehad = s.neer = false; }
+function reinaNRenBeeld(s){ const T = REINA_N_DATA.ren.tot; let i = 0; while (i < T.length - 1 && s.fase >= T[i]) i++; return i; }
 function reinaNG(){ return reinaA() * REINA.hShare / REINA_N_DATA.fig; }
 function updateReinaN(s, dt){
   s.flash = Math.max(0, s.flash - dt); s.inv = Math.max(0, s.inv - dt); s.schok = Math.max(0, s.schok - dt);
@@ -89969,24 +89991,34 @@ function updateReinaN(s, dt){
       return;
     }
     case 'klaar': {
-      if (s.pasT <= 0) s.face = naar;
+      s.face = naar; s.vaart = 0;
       if (s.vrij || dead) return;
-      if (s.pasT > 0){                                           // een kort pasje naar hem toe
-        const d = Math.min(dt, s.pasT); s.pasT -= dt;
-        reinaMove(s, s.face * N.pas.ver * A * d / N.pas.t);
-        if (s.pasT <= 0){ s.wacht = N.pas.rust; s.t = 0; reinaZeg('stap'); }
-        return;
-      }
       if (s.t < s.wacht || ver > N.zicht) return;
       if (!s.gezien){ s.gezien = true; reinaStem(s, 'aankondig'); }
-      if (ver < N.jabAf){ reinaNZet(s, 'jab'); s.stap = 0; s.over = 0; s.uit = 0; s.raakGehad = s.zoefGehad = s.neer = false; }
-      else s.pasT = N.pas.t;
+      if (ver < N.jabAf) reinaNJab(s); else { reinaNZet(s, 'ren'); s.fase = 0; }
+      return;
+    }
+    case 'ren': {                                                // de ren: op hem af, en zonder te stoppen de jab in
+      const R = N.ren, V = R.v * reinaAmirV(), voor = dx * s.face / A, was = reinaNRenBeeld(s);
+      if (s.vrij || dead || voor < -R.langs || ver > N.zicht * 1.3){ reinaNZet(s, 'klaar'); s.wacht = 0.2; return; }
+      s.vaart = Math.min(V, s.vaart + V * dt / R.op);
+      const x0 = s.x; reinaMove(s, s.face * s.vaart * dt);
+      if (s.x === x0 && dt > 0){ reinaNZet(s, 'klaar'); s.wacht = 0.4; return; }   // een muur of een rand: niet op de plek rennen
+      s.fase = (s.fase + s.vaart * dt / (R.pas * A)) % 1;
+      const nu = reinaNRenBeeld(s);
+      if (nu !== was && REINA_N_DATA.ren.stap.some(k => was < k && nu >= k)){ reinaZeg('stap');   // haar voet neer: een pluk stof
+        for (let k = 0; k < 2; k++) stofWolk(s.x, 2, s.base || 0, -s.face * (50 + Math.random() * 120), 8 + Math.random() * 8, 0.4, 0.4); }
+      if (s.t > R.min && voor > 0 && ver < N.jabAf + R.voor){ const v = s.vaart; reinaNJab(s); s.vaart = v; }
       return;
     }
     case 'jab': {
       s.over += dt * 1000;
       while (s.stap < J.ms.length && s.over >= J.ms[s.stap]){ s.over -= J.ms[s.stap]; s.stap++; }
       const i = s.stap;
+      if (s.vaart > 0){                                          // uit de ren: ze glijdt uit terwijl ze uithaalt
+        const V = N.ren.v * reinaAmirV(); if (dx * s.face > 0.9 * A) reinaMove(s, s.face * s.vaart * dt);
+        s.vaart = Math.max(0, s.vaart - V * dt / N.ren.rem);
+      }
       if (i >= J.ms.length){ reinaNZet(s, 'klaar'); s.wacht = reinaTrek(s, 'wachtZak', () => N.wacht.slice()); return; }
       if (i < J.slag) return;
       const g = reinaNG(), voor = dx * s.face, reik = J.tip[J.raak] * g;
@@ -90024,17 +90056,14 @@ function hitReinaN(s, soort){
   return true;
 }
 function reinaNTeken(s, bodyX, voeten, alpha){
-  const D = REINA_N_DATA, L = reinaNBank.jab; if (!D || !L || alpha <= 0) return;
-  const jab = s.st === 'jab' && s.stap < D.jab.b.length, im = L[jab ? D.jab.b[s.stap] : 0]; if (!im || !imgReady(im)) return;
+  const D = REINA_N_DATA, ren = s.st === 'ren', M = ren && D ? D.ren : D, L = ren ? reinaNBank.ren : reinaNBank.jab; if (!D || !L || alpha <= 0) return;
+  const jab = s.st === 'jab' && s.stap < D.jab.b.length, im = L[ren ? reinaNRenBeeld(s) : jab ? D.jab.b[s.stap] : 0]; if (!im || !imgReady(im)) return;
   const g = reinaNG();
   ctx.save(); ctx.globalAlpha = alpha; ctx.translate(bodyX, voeten);
   if (s.schok > 0) ctx.translate(s.schokRicht * 8 * s.schok / 0.2, 0);
-  if (!jab){                                                     // de vechthouding ademt; in een pasje veert ze even op
-    const a = Math.sin(s.adem * Math.PI * 2 / 1.5), p = s.pasT > 0 ? Math.sin(Math.PI * (1 - s.pasT / REINA_N.pas.t)) : 0;
-    ctx.translate(0, -p * 0.03 * reinaA()); ctx.transform(1, 0, s.face * 0.03 * p, 1 + 0.01 * a, 0, 0);
-  }
+  if (!jab && !ren) ctx.scale(1, 1 + 0.01 * Math.sin(s.adem * Math.PI * 2 / 1.5));   // de vechthouding ademt
   if (s.face === 1) ctx.scale(-1, 1);
-  ctx.drawImage(s.flash > 0 ? whiteCopy(im, s.flash * 4) : im, -D.ax * g, -D.voet * g, D.w * g, D.h * g);
+  ctx.drawImage(s.flash > 0 ? whiteCopy(im, s.flash * 4) : im, -M.ax * g, -M.voet * g, M.w * g, M.h * g);
   ctx.restore();
 }
 
