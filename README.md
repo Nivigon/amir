@@ -98,6 +98,10 @@ Onder **Single Player** staat eerst **Rites of the Hunt**: daarachter de vier tu
 
 **Nieuw: de kelder in de Water Court rammelt (Stad 21, The cellar door).** Druk je E bij de dichte kelder, dan rammelt het luik zacht en trilt het even, en zit de kelder voor jou de rest van het potje op slot, ook als het teken later komt. In **Stad 21** onder City tests probeer je het los: E bij de dichte kelder rammelt en zet hem op slot, na 10 seconden cirkelen de reigers om het paleis, en met R begin je opnieuw (wacht dan op de reigers en E brengt je erin). Daar speelt ook de designer als iedereen.
 
+**Komt er een karavaan, dan zie je waar je heen moet.** Een crème pijl wijst steeds naar je volgende opstapje, en op het dak staat een spook van Amir op de plek waar je je verstopt.
+
+**In de arena lopen de toeschouwers op de rand weg voor het gevecht begint.** Ze gaan links en rechts het beeld uit en komen terug als de Arena Master terugkomt.
+
 **Nieuw op Ishmul: karavaanrondes.** In Co-op Survival op Ishmul staat in de lobby een blok **Caravans**: **Off**, **Sometimes** (af en toe is een ronde een karavaan, nooit de eerste) of **Before every shop** (de ronde voor elke winkel is een karavaan). Zo'n ronde gaat net als in The Heist: de opstapjes naar de daken verschijnen, iedereen verstopt zich, de kar rijdt de stad in, en na het gevecht ligt er goud in de kist op de kar. De karavaan is ongeveer even zwaar als de gewone ronde op dat moment zou zijn, met jouw instellingen. Welke vijanden je onder Enemies aan- of uitzet geldt alleen voor de gewone rondes: een karavaan komt altijd zoals hij bedoeld is, dus ook een schildbandiet die je hebt uitgezet kan erin meelopen. Ook 's nachts kan er een karavaan komen.
 
 **The Caravan en The Heist lopen links nu net als Ishmul.** Aan de linkerkant van de map is het weer het korte stuk savanne van Ishmul tot de rotswand, in plaats van de lange vlakte. De karavaan komt van achter de rots en vervaagt in beeld zodra hij voorbij de wand is.

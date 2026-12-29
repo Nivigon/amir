@@ -1041,7 +1041,8 @@ looprand erboven, geen lift. Je loopt een rondje: rechts via de drie richels omh
   er ruim overheen; lopend haal je bres 1 niet en bres 2 alleen vanaf de rand. In Co-op is er geen doorval: de bres is de weg terug.
 - **Tekenen** (`arnBresTeken`, vanuit `arnTeken`): over de plaat `bresN.webp` (met puin) of `bresN_kaal.webp` (zonder). Op `achter4.webp`
   stonden twee mannen en een kind op die plek; het lapje `bres_volk.webp` (`tools/arena_bres_volk.py`) haalt ze weg, het publiek op de
-  tribune blijft. Zonder bres staan ze er gewoon, en de lege arena slaat het lapje over. De maten staan in `ARN_META` (`bressen`,
+  tribune blijft. Sinds 28-12-2026 ligt het lapje er altijd (ook zonder bres), want de mensen op de looprand zijn nu levend
+  (`ARN_VOLK`, notities/arenameester.md); de lege arena slaat het over. De maten staan in `ARN_META` (`bressen`,
   `bresVolk`), overgenomen uit `arena.json`.
 - **Het puin** is alleen decor. Los ligt het klaar (`bresN_puin.webp`, `puin` in `ARN_META`): kaal plus puin is de hele bres, voor de
   interactie die Tom later wil. Het spel laadt die laag nog niet.

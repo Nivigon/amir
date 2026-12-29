@@ -46,6 +46,16 @@ is) en uit elke poort komt een hyena die uit het donker vervaagt (`amIn`) -> `ve
 (de win-regel als ondertitel, "Round won!", de poorten zakken dicht) -> na `AM.terugNa` s `terug` door de zijpoort ->
 `idle`. Sterft Amir in het gevecht, dan de verlies-regel. `arnReset` (R, opnieuw) zet alles terug.
 
+## De toeschouwers op de looprand (`ARN_VOLK`, Tom, 28-12-2026)
+
+De zeven grote mensen op de looprand (de tweede ring) zaten in de plaat en bleven in het gevecht staan waar Amir loopt. Nu halen drie
+lapjes ze eruit (`bres_volk.webp`, `volk_l.webp`, `volk_r.webp`; `ARN_META.bresVolk` en `.volk`) en staan er levende figuren: drie
+mannen met een zak (beelden van `DRP`), drie waterdraagsters (`WD`) en een kind (`KIND`), omgekleurd in `arnVolkKleur`. Zodra Amir de
+uitdaging aanneemt (`am.fase` in `ARN_VOLK.fases`) lopen de mannen en het kind naar links en de vrouwen naar rechts, achter de zijpoorten
+weg (ongeveer 9 s, de aankondiging duurt langer; begint de ronde meteen, dan `haast`). Ze komen terug als de arenameester terugkomt.
+Met een bres staan de middelste drie ernaast (`bres`). Het publiek op de tribune blijft in de plaat; in de lege arena staat niemand.
+Ieder rekent ze zelf in Co-op, er gaat niets over de lijn.
+
 ## Het gesprek (13-12-2026)
 
 Staat Amir bij hem in `groet` of `vraag`, dan praat hij in het venster onderin (`amPaneel`, `AM_PANEEL`: zijn portret, zijn

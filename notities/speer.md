@@ -217,6 +217,7 @@ opdrachtgever (23-11-2026): de stok en de speer kozen hij uit Grok-platen, de na
 
 - **Ardhi's Grip** (`ardhi`, Sticks, 80, na Hardwood): de derde keuze naast Lion Claw en Gold King (`sluit` is nu ook een
   lijst). Slaat als Hardwood (`stokHoutNu` geeft 4), de skin is `STOK.skins.ardhi` (`karakters/amir/stokken_ardhi/`).
+- **De kont van Ardhi's Reach is kaal** (Tom, 28-12-2026): `kont_kaal` in `tools/ardhi_bak.py` haalt daar de groene ranken weg (`KONT`).
 - **Ardhi's Reach** (`ardhireach`, Spears, 40, een per speerplek): net als de Pathfinder wordt een gewone speer die je
   draagt de soort `ardhi` (`ardhiStap`). Liggend, op de rug en in de worp `javTeken` met `design/speer/ardhi/jav.png`, in
   Amirs handen `mkSpeerTeken` met `bron/ar_<hoek>.png` en `ar` in `los.json`. In de speervolgorde na de Pathfinder.

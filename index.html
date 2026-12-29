@@ -23450,6 +23450,10 @@ const KV = {
   // gaan weg zodra de kar op de brug staat (of bij alarm)
   melding: { na: 0.8, t: 'A caravan is approaching. Hide on the roofs!', duur: 5000 },
   trap: { in: 0.6, uit: 0.8 },   // infaden en uitfaden; ze gaan weg zodra de kar vertrekt (wie er nog op staat kan eraf, niet meer op)
+  // de wijzer (Tom, 28-12-2026, bij elke karavaan): de creme pijl van de poort van Ndarakwe (raidPijlVorm) staat op je volgende
+  // opstapje, en op het dak staat een spook van Amir waar je heen moet. Zie "de wijzer" bij kvWijsStap
+  wijs: { periode: 1.4, hoog: 0.3, deins: 0.07, boven: 0.1, aanV: 3, glij: 9, rand: 0.55, houd: 160,
+          spook: { a: [0.62, 0.85], kleur: 'rgba(255,232,180,0.22)', gloed: 0.2 } },
   // stap 3: op het dak verstopt (op verzoek, 13-12-2026: bukken hoeft niet). Op een dak staat de witte tekst "Stay on the
   // roof ... Wait for all team mates ..."; de kar vertrekt pas zodra iedereen (nu: Amir) klaar s op een dak staat, zonder
   // tijdslimiet, en de tekst blijft in beeld tot hij komt. Met dak: false in level.karavaan vertrekt hij na KV.wacht
@@ -24009,6 +24013,7 @@ function kvGastStap(dt){
 }
 // stap 3: de meldingen op het dak en de klok tot iedereen laag ligt (alleen zolang de kar nog niet vertrokken is)
 function kvDakStap(dt){
+  kvWijsStap(dt);
   if (!kv.opDak || kv.fase !== 'wacht' || !kv.gemeld){
     if (kv.fase !== 'wacht' && kv.tekst){ kv.tekst = null; flashHint('', 1); }   // de kar komt: de tekst weg
     if (kv.fase !== 'wacht') kv.dakStand = null;
@@ -24019,6 +24024,77 @@ function kvDakStap(dt){
   // de witte tekst blijft in beeld zolang er gewacht wordt, en zegt steeds wat er nu moet (KV.dak, op verzoek)
   const tekst = kv.dakStand === 'laag' ? KV.dak.laag + '. ' + KV.dak.wacht : KV.melding.t;
   if (tekst !== kv.tekst || (hintEl.textContent !== tekst && hintEl.textContent !== tz(tekst)) || hintEl.classList.contains('gone')){ kv.tekst = tekst; flashHint(tekst, 3600000); }
+}
+// ---- de wijzer: de pijl naar je volgende opstapje en het spook van Amir op het dak (KV.wijs) ----
+// Alleen voor jezelf, bij elke karavaan met een dak (kv.opDak), zolang de kar wacht en je nog niet op een dak staat.
+const kvWijs = { a: 0, f: 0, trap: null, h: 0, x: null, y: 0, dak: null, laatst: false, spook: null, van: null };
+// elke trap naar een dak: de plekken waar je landt, van onder naar boven (opstapjes, de galerij ertussen, het dak)
+const kvWijsBak = { lv: null, sc: 0, t: null };
+function kvWijsTrappen(){
+  const sc = nowScale(), B = kvWijsBak, uit = []; if (B.lv === level && B.sc === sc) return B.t;
+  let t = null, vorig = null;
+  for (const b of level.opblokken || []){
+    if (!b.kv) continue;
+    const m = opblokMaat(b, sc);
+    if (!t || m.top <= vorig.h) uit.push(t = []);              // weer beneden: een nieuwe trap
+    else if (b.op != null && vorig.h < b.op) t.push({ x: vorig.x, h: b.op, op: true });   // eerst de galerij op, recht omhoog
+    t.push(vorig = { x: m.x, h: m.top });
+  }
+  for (const l of uit){
+    const v = l[l.length - 1], w = world; let daken;            // stadPlats geeft alleen wat er bij world in de buurt staat
+    try { world = v.x; daken = stadPlats(sc); } finally { world = w; }
+    const d = daken.filter(p => p.stad === 'dak' && v.x >= p.left && v.x <= p.right && p.topH > v.h).sort((a, b) => a.topH - b.topH)[0];
+    if (d) l.push({ x: v.x, h: d.topH, op: true, dak: true, mid: (d.left + d.right) / 2 });   // mid: daar staat het spook
+  }
+  const klaar = uit.filter(l => l[l.length - 1].dak);
+  if (klaar.length) Object.assign(B, { lv: level, sc, t: klaar });
+  return klaar;
+}
+function kvWijsStap(dt){
+  const P = kvWijs, R = KV.wijs, aan = kv.opDak && kv.fase === 'wacht' && kv.gemeld && !kv.alarm && !dead && !kvOpDak() && kvTrapAlfa() > 0.5;
+  P.f = (P.f + dt / R.periode) % 1;
+  if (!aan){ P.a = Math.max(0, P.a - dt * R.aanV); if (!P.a) P.trap = P.x = null; return; }
+  if (onGround) P.h = ph;                                      // in een sprong blijft hij op de plek waar je heen springt
+  const T = kvWijsTrappen(); if (!T.length){ P.a = 0; return; }
+  // de volgende plek op een trap: hoger dan waar je staat; sta je ergens anders hoog (niet bij deze trap), dan het eerste opstapje
+  const volg = l => { const xs = l.map(q => q.x), bij = world > Math.min(...xs) - 400 && world < Math.max(...xs) + 400; return (bij && l.find(q => q.h > P.h + 12)) || l[0]; };
+  const ver = i => Math.abs(volg(T[i]).x - world);
+  let k = P.trap; if (k == null || !T[k]) k = 0;
+  T.forEach((_, i) => { if (ver(i) < ver(k) - (P.trap == null ? 0 : R.houd)) k = i; });
+  P.trap = k;
+  const q = volg(T[k]), g = P.x == null || P.a <= 0.01 ? 1 : 1 - Math.exp(-dt * R.glij);
+  P.x = P.x == null ? q.x : P.x + (q.x - P.x) * g; P.y += (q.h - P.y) * g;
+  P.dak = T[k][T[k].length - 1]; P.op = !!q.op && Math.abs(world - q.x) < 0.6 * CHAR_H;   // op: recht omhoog door de galerij, de pijl boven je hoofd
+  P.a = Math.min(1, P.a + dt * R.aanV);
+}
+// het spook: Amir in rust, in je eigen outfit, met een creme waas erover; een keer gebakken per karavaan
+function kvSpookBeeld(){
+  const P = kvWijs; if (P.spook && P.van === kv) return P.spook;
+  const im = kvSpookImg || (kvSpookImg = zetBron(new Image(), IDLE_SP_FRAMES[0][0], () => console.warn('ontbreekt: het spook van de karavaan')));
+  if (!imgReady(im)) return null;
+  const b = broekBeeld(im, im, undefined, document.createElement('canvas')), c = document.createElement('canvas');
+  c.width = b.naturalWidth || b.width; c.height = b.naturalHeight || b.height;
+  const g = c.getContext('2d'); g.drawImage(b, 0, 0, c.width, c.height);
+  g.globalCompositeOperation = 'source-atop'; g.fillStyle = KV.wijs.spook.kleur; g.fillRect(0, 0, c.width, c.height);
+  P.spook = c; P.van = kv; return c;
+}
+let kvSpookImg = null;
+function kvWijsTeken(groundY, scale, cx){                      // na de personages
+  const P = kvWijs, R = KV.wijs; if (!kv || P.a <= 0.01 || P.x == null) return;
+  const A = CHAR_H * scale, puls = 0.5 - 0.5 * Math.cos(P.f * 2 * Math.PI), half = W / 2 / viewZoom() - R.rand * A;
+  const c = P.dak && kvSpookBeeld(), S = R.spook;
+  if (c){                                                      // idle_sp: 594 x 301, de grond op 297, Amir 251 hoog om x 300
+    const k = A / 251, x = cx + (P.dak.mid - world), y = groundY - P.dak.h * scale, br = 594 * k, ho = 301 * k;
+    ctx.save(); ctx.globalAlpha *= P.a * (S.a[0] + (S.a[1] - S.a[0]) * puls);
+    ctx.shadowColor = 'rgba(255, 214, 130, 0.9)'; ctx.shadowBlur = S.gloed * A * DPR;
+    ctx.drawImage(c, x - 300 * k, y - 297 * k, br, ho); ctx.restore();
+  }
+  const sx = cx + (P.x - world);
+  if (Math.abs(sx - W / 2) > half){                            // buiten beeld: aan de rand, opzij
+    const naar = sx < W / 2 ? -1 : 1;
+    raidPijlVorm(W / 2 + naar * (half + (R.rand - 0.2) * A) - naar * R.deins * A * puls, groundY - (ph + 0.6 * CHAR_H) * scale, -naar * Math.PI / 2, R.hoog * A, A, P.a, puls);
+  } else if (P.op) raidPijlVorm(cx + (playerX() - world), groundY - (P.h + 1.72 * CHAR_H) * scale - R.deins * A * puls, Math.PI, R.hoog * A, A, P.a, puls);
+  else raidPijlVorm(sx, groundY - P.y * scale - (R.boven + R.deins * puls) * A, 0, R.hoog * A, A, P.a, puls);
 }
 // een weggegaan opstapje draagt nog wie er al op stond: eraf kan, erop niet meer
 function kvBlokDraagt(b, scale){
@@ -51850,7 +51926,7 @@ function stadAchter(sc, horizonY, groundY){
     else stadReigers(voeten[0], seed);
   }
   else stadVerteGieren(voeten[0], seed);           // gieren boven de stad (zie "de verte van de stad")
-  if (vhAan()) return vhAchter(groundY, V);        // de Dye Court: een eigen indeling per huis (VHA)
+  if (vhAan()) return vhAchter(groundY, V, horizonY, sc);        // de Dye Court: een eigen indeling per huis (VHA)
   if (arnAan()) return;                            // de arena (Stad 19): de plaat dekt de verte, alleen de lucht en de vogels erboven
   // onder de verste rij: de stad loopt door in de nevel tot de grond (met achterTot vanaf de rand van de verste rij)
   ctx.fillStyle = neveltekst;
@@ -66049,7 +66125,10 @@ const VERFHOF = {
   // de deuren van de hof waar een kamer achter ligt (level.binnen met hof): x van het midden, en op straat of beneden
   kamers: { shani: { x: 8.383, straat: true }, duka: { x: 8.41 } },
   // de luifel: de doek (x, y, b, h), het springvlak y, hoe ver dat vlak van de zijkanten begint, de touwen [hoek x, y, balk x] in delen van de doek
-  luifel: { x: 9.999, y: 0.856, b: 1.715, h: 0.511, vlak: 0.978, in: 0.1, balk: 0.5, kuil: 0.045, kolommen: 34,
+  luifel: { x: 9.999, y: 0.856, b: 1.715, h: 0.511, vlak: 0.978, in: 0.1, balk: 0.5, kolommen: 34,
+            // de kuil, zoals bij de springdoek (STAD_SPRINGDOEK.kuil): diep in Amir, hij staat amir x diep lager, voor en rand zijn de
+            // voorrand over zijn voeten, breed de klok (buk: gebukt breder), uit de tijd van het terugveren, strook: de halve breedte en de hoogte van de voorrand
+            kuil: { diep: 0.13, amir: 0.6, voor: 0.15, rand: 0.05, breed: 0.27, buk: 1.45, uit: 0.15, strook: [0.36, 0.24] },
             touwen: [[0.068, 0.02, -0.05], [0.004, 0.45, -0.08], [0.932, 0.02, 0.05], [0.996, 0.45, 0.08]] },
   // wat er in The Dye Yard aan de ververij doet denken: x in Amir vanaf de linkermuur van huis 0, 1 of 2
   straatStukken: [
@@ -66253,8 +66332,9 @@ function vhDeurUit(b, px, hh){
   return { soort: 'uit', x: b.hofDeur, h: 0, doel: { x: d.x, h: d.h, face: -1 } };
 }
 // de luifel in de hof als vloer (stadPlats): hij veert zoals de doek van een kraam (stadVeer), kraam 'vh' in stadDoekDip
+const vhLuifelH = () => (VERFHOF.straat - VERFHOF.luifel.vlak - VERFHOF.luifel.kuil.amir * VERFHOF.luifel.kuil.diep) * CHAR_H;   // hij staat in de kuil, niet op de rand
 function vhLuifelPlat(scale){
-  const L = VERFHOF.luifel, l = vhX(L.x + L.in, scale), r = vhX(L.x + L.b - L.in, scale), h = (VERFHOF.straat - L.vlak) * CHAR_H;
+  const L = VERFHOF.luifel, l = vhX(L.x + L.in, scale), r = vhX(L.x + L.b - L.in, scale), h = vhLuifelH();
   return { x: (l + r) / 2, left: l, right: r, topH: h, base: h, wPx: r - l, hPx: 0, thin: true, veer: true, kraam: 'vh', id: 'verfLuifel', stad: 'verfluifel', grijp: STAD.kraamGrijp * CHAR_H };
 }
 function vhPlats(scale){
@@ -66540,13 +66620,49 @@ function vhLuifelTeken(m, scale){
     ctx.stroke();
   }
   const dip = stadDoekDip.vh, t = dip ? stadNu() - dip.t : 9, amp = t < STAD.veer.duur * 2 ? STAD.veer.diep * dip.a * Math.exp(-t * 6) * Math.cos(t * 22) : 0;
-  const op = onGround && !jump && Math.abs(ph - (VERFHOF.straat - L.vlak) * CHAR_H) < 2 ? vhA(playerX(), scale) : null;   // hij staat erop: een kuil onder zijn voeten
-  if (!amp && op === null){ vhPlaat(im, m, L); return; }
+  // de kuil: staat hij erop (of er vlak boven, bij een stuit), dan zakt de doek onder hem in; daarna veert hij in kuil.uit terug
+  const K = L.kuil, a0 = vhA(playerX(), scale), dh = ph - vhLuifelH(), nu = stadNu();
+  if (!dead && a0 > L.x && a0 < L.x + L.b && dh > -2 && dh < KUIL_BIJ * CHAR_H) vhKuil = { x: a0, t: nu, amp };
+  const rust = vhKuil && nu >= vhKuil.t ? Math.max(0, 1 - (nu - vhKuil.t) / K.uit) : 0;
+  if (!amp && !rust){ vhPlaat(im, m, L); return; }
+  vhLuifelDoek(ctx, im, m, amp, rust * K.diep);
+}
+let vhKuil = null;                                   // de kuil in de luifel van de hof: waar (in Amir), en wanneer hij er voor het laatst op stond
+function vhLuifelDoek(g, im, m, amp, diep){
+  const L = VERFHOF.luifel, K = L.kuil, breed = K.breed * (1 + (K.buk - 1) * Math.max(0, Math.min(1, duckT)));
   const n = L.kolommen, sw = im.naturalWidth / n, w = L.b / n;
   for (let i = 0; i < n; i++){
-    const u = (i + 0.5) / n, a = L.x + u * L.b, dy = amp * Math.sin(Math.PI * u) + (op === null ? 0 : L.kuil * Math.exp(-(((a - op) / 0.22) ** 2)) * Math.min(1, Math.sin(Math.PI * u) * 3));
-    ctx.drawImage(im, i * sw, 0, sw, im.naturalHeight, m.x(L.x + i * w), m.y(L.y + dy), w * m.A + 0.7, L.h * m.A);
+    const u = (i + 0.5) / n, a = L.x + u * L.b, dy = amp * Math.sin(Math.PI * u) + (diep ? diep * Math.exp(-(((a - vhKuil.x) / breed) ** 2)) * Math.min(1, Math.sin(Math.PI * u) * 3) : 0);
+    g.drawImage(im, i * sw, 0, sw, im.naturalHeight, m.x(L.x + i * w), m.y(L.y + dy), w * m.A + 0.7, L.h * m.A);
   }
+}
+// na Amir: de voorrand van de kuil over zijn voeten, zoals stadLuifelVoor: een strook van de doek, minder diep ingezakt, vanaf net
+// boven zijn voeten. Op een eigen doekje, met de schaduw en de zon van de hof erop (anders is de strook lichter dan de doek) en
+// zachte randen
+let vhLuifelStrook = null;
+function vhLuifelVoor(groundY, scale, cx){
+  if (!vhAan() || !vhImgs || !vhKuil || binnenNu() || Math.abs(stadNu() - vhKuil.t) > 0.05) return;   // alleen als hij er nu op staat
+  const L = VERFHOF.luifel, K = L.kuil, im = vhIm('aankleding/luifel_doek'), m = vhMaat(groundY, scale, cx); if (!imgReady(im)) return;
+  const q = Math.abs(ctx.getTransform().a) || 1, hb = K.strook[0] * (1 + (K.buk - 1) * Math.max(0, Math.min(1, duckT))) * m.A, h = K.strook[1] * m.A;
+  const x0 = m.x(vhKuil.x) - hb, y0 = groundY - ph * scale - K.rand * m.A, c = vhLuifelStrook || (vhLuifelStrook = document.createElement('canvas'));
+  c.width = Math.max(1, Math.ceil(2 * hb * q)); c.height = Math.max(1, Math.ceil(h * q));
+  const g = c.getContext('2d'); g.setTransform(q, 0, 0, q, -x0 * q, -y0 * q);
+  vhLuifelDoek(g, im, m, vhKuil.amp, K.voor * K.diep);
+  for (const [n, v, a, op] of [['licht_schaduw', VHS.vak, VHS.schaduw[vhLicht], 'source-atop'], ['licht_zon', VHS.zonVak, VHS.zon[vhLicht], 'lighter']]){
+    const pl = vhIm('hof/' + n); if (a < 0.01 || !imgReady(pl)) continue;
+    if (op === 'lighter' && (v.x > vhKuil.x + 1 || v.x + v.b < vhKuil.x - 1)) continue;
+    g.globalAlpha = a; g.globalCompositeOperation = op; g.drawImage(pl, m.x(v.x), m.y(v.y), v.b * m.A, v.h * m.A);
+  }
+  g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in';
+  const rand = (x1, y1, stops) => { const v = g.createLinearGradient(x0, y0, x1, y1); for (const [o, a] of stops) v.addColorStop(o, 'rgba(0,0,0,' + a + ')'); g.fillStyle = v; g.fillRect(x0, y0, 2 * hb, h); };
+  rand(x0 + 2 * hb, y0, [[0, 0], [0.18, 1], [0.82, 1], [1, 0]]); rand(x0, y0 + h, [[0, 1], [0.55, 1], [1, 0]]);
+  ctx.drawImage(c, x0, y0, c.width / q, c.height / q);
+  // wie beneden voor de luifel langs loopt blijft ervoor: hem in dit vak opnieuw, anders valt de strook over zijn hoofd
+  const bij = [[drp, drpTeken], [wd, wdTeken], [kind, kindTeken]].filter(([v]) => v && Math.abs(vhA(v.x, scale) - vhKuil.x) < 0.9);
+  if (!bij.length) return;
+  ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, 2 * hb, h); ctx.clip();
+  for (const [, teken] of bij) teken(groundY, scale, cx);
+  ctx.restore();
 }
 function vhVuurTeken(m, scale, groundY){
   const n = stadNacht(), F = VERFHOF.vuur; if (!n || !fakkelImgs) return;
@@ -66844,7 +66960,7 @@ function vhaLaag(laag, La, V, A, l, r, x, y){       // alle huizen en platen van
     ctx.drawImage(c, px, y(q.y != null ? q.y : La.y) - c.height);
   });
 }
-function vhAchter(groundY, V){
+function vhAchter(groundY, V, horizonY, sc){
   if (binnenNu() || !vhImgs) return;
   const A = CHAR_H * nowScale() * viewZoom(), cam = vhA(world), rust = camY - vhKijk(), sl = Math.round(A) + '|' + V.sleutel;
   if (sl !== vhaSleutel){ vhaSleutel = sl; vhaBak = new Map(); }
@@ -66854,6 +66970,9 @@ function vhAchter(groundY, V){
     const l = Math.max(0, sx(Ve.l)), r = Math.min(W, sx(Ve.r)); if (r <= l) continue;
     ctx.save(); ctx.beginPath(); ctx.rect(l, -H, r - l, y0 + 0.4 * A + H); ctx.clip();
     const vlak = (van, tot, c0, c1) => { const g = ctx.createLinearGradient(0, van, 0, tot); g.addColorStop(0, c0); g.addColorStop(1, c1); ctx.fillStyle = g; ctx.fillRect(l, van, r - l, tot - van); };
+    // de savanne: van hoog op het balkon komen de platen los van de grond en houdt de lucht op bij de horizon. Daaronder stond een
+    // vlakke lichte balk (buglijst): nu loopt de kleur van de lucht door naar het zand
+    if (Ve.laag && horizonY < y0 + 0.4 * A) vlak(horizonY - 1, y0 + 0.4 * A, sc.sky[2], kl([205, 178, 150], 1));
     for (const laag of Ve.laag ? (level.rotslaag || level.rotsgrens && !level.rotsgrens.dicht ? [...Ve.laag, 'rotsen'] : Ve.laag) : Ve.open ? ['ver', 'overkant'] : ['ver', 'midden', 'voor']){
       const La = VHA.lagen[laag], sch = (1 - La.par) * (cam - Ve.mid) * A, dy = -rust * (1 - La.par) * 0.5, x = a => sx(a) + sch, y = b => y0 + b * A + dy;
       if (laag === 'voor') vlak(y(-0.38 - 0.05), y0 + 0.4 * A, kl([208, 192, 176], 0.4), kl([190, 158, 128], 1));   // de grond tussen de voorste huizen
@@ -67261,16 +67380,104 @@ const ARN_META = {"w":4000,"h":1144,"grond":1140,"amir":210,"poortAmir":213,"loo
   // (nog niet getekend: kaal plus puin is vol); gat: van en tot waar de looprand niet draagt. volk: het lapje dat de mensen weghaalt
   "bressen":{"1":{"gat":[1295,1530],"vol":["bres1",1185,610,475,534],"kaal":["bres1_kaal",1195,609,465,535],"puin":["bres1_puin",1185,941,475,203]},
              "2":{"gat":[1315,1502],"vol":["bres2",1185,612,475,532],"kaal":["bres2_kaal",1185,612,475,532],"puin":["bres2_puin",1185,954,475,190]}},
-  "bresVolk":["bres_volk",1320,430,340,242]};
+  "bresVolk":["bres_volk",1320,430,340,242],
+  // en de lapjes voor de vier anderen op de looprand (tools/arena_rand_volk.py): alle zeven zijn nu levende figuren (ARN_VOLK)
+  "volk":[["volk_l",700,440,250,232],["volk_r",2375,430,415,242]]};
 let arnMeta = null, arnImgs = null, arnT0 = 0;
 function arnLaad(lv){
   const leeg = !!(lv && lv.arenaPlaat && lv.arenaPlaat.leeg);   // de lege arena (TUT_3, tools/arena_leeg.py)
-  if (arnImgs){ if (leeg && !arnImgs.leeg) arnImgs.leeg = loadAny([ARN.dir + 'achter4_leeg.webp']); arnBresLaad(lv); return; }
+  if (arnImgs){ if (leeg && !arnImgs.leeg) arnImgs.leeg = loadAny([ARN.dir + 'achter4_leeg.webp']); arnVolkLaad(lv); arnBresLaad(lv); return; }
   arnImgs = { achter: loadAny([ARN.dir + 'achter4.webp']) };   // een nieuwe naam bij elke nieuwe plaat: nooit een oude plaat met nieuwe maten
   for (const k of ['l', 'r']) for (const n of ['gevel', 'hek', 'toren', 'schaduw']) arnImgs[k + n] = loadAny([ARN.dir + 'poort_' + k + '_' + n + (k === 'l' && n === 'gevel' ? '6' : '5') + '.webp']);   // links versie 6: het raam is een gat (AM.raam)   // versie 5: zon van rechts, de boog vlak naast de toren, de toren los, ronde buitenrand, een luik open
   if (leeg) arnImgs.leeg = loadAny([ARN.dir + 'achter4_leeg.webp']);
   arnMeta = ARN_META;                              // de maten staan in de code, zodat plaat en maten altijd samen live gaan
-  arnBresLaad(lv);
+  arnVolkLaad(lv); arnBresLaad(lv);
+}
+// ---- de toeschouwers op de looprand: ze lopen weg voor het gevecht (ARN_VOLK, Tom, 28-12-2026) ----
+// De zeven grote mensen op de looprand stonden in de plaat geschilderd en bleven tijdens het gevecht staan waar Amir en de
+// vijanden lopen. Nu haalt een lapje ze uit de plaat (ARN_META.bresVolk en .volk) en staan er levende figuren uit het
+// dorp (DRP, WD, KIND) op dezelfde plek. Neemt Amir de uitdaging aan (am.fase in `weg`), dan lopen ze links en rechts achter de zijpoorten
+// weg, en ze komen pas terug als de arenameester terugkomt. Het publiek op de tribune blijft in de plaat. In de lege arena
+// staat niemand. Ligt er een bres, dan staan de drie van het midden ernaast (`bres`). Ieder rekent ze zelf (Co-op): decor.
+const ARN_VOLK = {
+  fases: ['lach', 'spreek', 'weg', 'vecht', 'gewonnen'],
+  voet: 657, maat: 0.735, v: 0.72, haast: 1.35, uit: [470, 3530], vaag: 70, bak: 0.62,   // v: Amir per s, haast: zoveel keer zodra het gevecht er is; uit: daar zijn ze weg (plaatpx)
+  soort: {
+    man: { dir: 'karakters/dorpeling1/raid/', w: 283, h: 382, g: 370, ax: 137, k: 1.32 / 360, stap: 0.4 / 1.32 * 360, stil: ['stil', 12, 125], loop: ['loop', 24, 83] },
+    vrouw: { dir: 'karakters/waterdraagster/raid/', w: 394, h: 377, g: 368, ax: 175, k: 1.24 / 360, stap: 140, stil: ['idle', 25, 83], loop: ['loop', 22, 42] },
+    kind: { dir: 'karakters/kind1/', w: 331, h: 566, g: 538, ax: 165, k: 0.85 / 360, stap: 671, stil: ['kijk', 1, 1000], loop: ['ren', 16, 42] }
+  },
+  // x in plaatpx, kant waar hij heen loopt, f: kijkt naar rechts, kl: [tint, verzadiging, helderheid] van zijn hemd of haar jurk, na: zoveel s later weg
+  wie: [ { s: 'man', x: 855, naar: -1, f: 1, na: 0.5 }, { s: 'man', x: 1365, bres: 960, naar: -1, kl: [8, 0.4, 0.98], na: 0.1 },
+         { s: 'man', x: 1505, bres: 1065, naar: -1, f: 1, kl: [8, 0.4, 0.98], na: 0.8 }, { s: 'kind', x: 1615, bres: 1150, naar: -1, na: 1.1 },
+         { s: 'vrouw', x: 2455, naar: 1, kl: [72, 0.72, 0.5], na: 0.9 }, { s: 'vrouw', x: 2590, naar: 1, f: 1, kl: [16, 0.78, 0.82], na: 0.4 },
+         { s: 'vrouw', x: 2710, naar: 1, f: 1, kl: [196, 0.72, 0.46], na: 0 } ]
+};
+let arnVolk = null;                                  // { am, wie: [{ x, t, a, loopt, f }] }, de stand van de zeven
+const arnVolkImgs = {}, arnVolkBak = new Map();
+function arnVolkLaad(lv){
+  if (!lv || !lv.arenaPlaat || lv.arenaPlaat.leeg) return;
+  for (const q of [ARN_META.bresVolk, ...ARN_META.volk]) if (!arnImgs[q[0]]) arnImgs[q[0]] = loadAny([ARN.dir + q[0] + '.webp']);
+  for (const s in ARN_VOLK.soort){ const S = ARN_VOLK.soort[s]; if (!arnVolkImgs[s]) arnVolkImgs[s] = Object.fromEntries(['stil', 'loop'].map(k => [k, Array.from({ length: S[k][1] }, (_, i) => loadAny([S.dir + S[k][0] + '/' + S[k][0] + '_' + pad2(i) + '.png']))])); }
+}
+// de stof in een andere kleur: het hemd van de man (licht en grauw) en de jurk van de vrouw (fel oker); huid, haar en blauw blijven
+function arnVolkKleur(s, kl){
+  return (r, g, b) => {
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn, v = mx / 255, sat = mx ? d / mx : 0;
+    if (!d || mx !== r) return [r, g, b];
+    const h = 60 * (g - b) / d, stof = s === 'vrouw' ? h > 26 && h < 50 && sat > 0.6 && v > 0.3 : h > 18 && h < 42 && sat < 0.43 && v > 0.42;
+    if (!stof) return [r, g, b];
+    const S2 = kl[1], V2 = Math.min(1, v / (s === 'vrouw' ? 0.84 : 0.82) * kl[2]), c = V2 * S2, x = c * (1 - Math.abs((kl[0] / 60) % 2 - 1)), m = V2 - c;
+    const t = [[c, x, 0], [x, c, 0], [0, c, x], [0, x, c]][Math.floor(kl[0] / 60)];
+    return [(t[0] + m) * 255, (t[1] + m) * 255, (t[2] + m) * 255];
+  };
+}
+function arnVolkBeeld(q, set, i, bak){                   // bak false: alleen als hij al gebakken is
+  const im = arnVolkImgs[q.s][set][i]; if (!imgReady(im)) return null;
+  if (!q.kl) return im;
+  const key = q.s + q.kl + set + i; let c = arnVolkBak.get(key);
+  if (!c && bak){ const S = ARN_VOLK.soort[q.s], B = ARN_VOLK.bak; try { c = stadBak(im, Math.round(S.w * B), Math.round(S.h * B), arnVolkKleur(q.s, q.kl)); } catch (e){ c = im; } arnVolkBak.set(key, c); }
+  return c || null;
+}
+function arnVolkThuis(q){ return q.bres != null && arnBresNu ? q.bres : q.x; }
+function arnVolkStap(dt){
+  if (!arnAan() || arnLeeg() || !arnVolkImgs.man){ arnVolk = null; return; }
+  const V = ARN_VOLK, ap = CHAR_H * nowScale() / arnMeta.amir;
+  if (!arnVolk || arnVolk.am !== am || arnVolk.lv !== level || arnVolk.bres !== arnBresNu) arnVolk = { am, lv: level, bres: arnBresNu, weg: 0, wie: V.wie.map((q, i) => ({ x: arnVolkThuis(q), t: i * 0.7, a: 1, set: 'stil', f: !!q.f })) };
+  const weg = !!am && V.fases.includes(am.fase);
+  arnVolk.weg = weg ? arnVolk.weg + dt : 0;
+  V.wie.forEach((q, i) => {
+    const p = arnVolk.wie[i], S = V.soort[q.s], doel = weg ? V.uit[q.naar < 0 ? 0 : 1] : arnVolkThuis(q);
+    const loopt = Math.abs(p.x - doel) > 1 && (!weg || arnVolk.weg > q.na);
+    if (loopt !== (p.set === 'loop')){ p.set = loopt ? 'loop' : 'stil'; p.t = 0; if (!loopt) p.f = !!q.f; }
+    let tempo = 1;
+    if (loopt){
+      const v = V.v * (q.s === 'kind' ? 1.5 : 1) * (weg && am.fase !== 'lach' && am.fase !== 'spreek' ? V.haast : 1), stap = Math.min(Math.abs(doel - p.x), v * arnMeta.amir * dt);
+      p.f = doel > p.x; p.x += Math.sign(doel - p.x) * stap;
+      tempo = v / (S.stap * S.k * V.maat);             // de benen lopen zo snel als hij over de grond gaat
+    }
+    p.t += dt * tempo;
+    p.a = Math.max(0, Math.min(1, Math.abs(p.x - V.uit[q.naar < 0 ? 0 : 1]) / V.vaag));
+  });
+  // de loopbeelden vast kleuren, een per keer, zodat het weglopen niet hapert
+  for (const q of V.wie) if (q.kl) for (const k of ['stil', 'loop']) for (let i = 0; i < V.soort[q.s][k][1]; i++) if (!arnVolkBeeld(q, k, i, false) && imgReady(arnVolkImgs[q.s][k][i])){ arnVolkBeeld(q, k, i, true); return; }
+}
+function arnVolkTeken(m, top, sx0){
+  if (arnLeeg() || !arnVolk) return;
+  const lap = [m.M.bresVolk, ...m.M.volk]; if (!lap.every(q => imgReady(arnImgs[q[0]]))) return;
+  for (const q of m.M.volk) ctx.drawImage(arnImgs[q[0]], sx0 + q[1] * m.k, top + q[2] * m.k, q[3] * m.k, q[4] * m.k);
+  if (!arnBresNu) { const q = m.M.bresVolk; ctx.drawImage(arnImgs[q[0]], sx0 + q[1] * m.k, top + q[2] * m.k, q[3] * m.k, q[4] * m.k); }   // met een bres tekent arnBresTeken hem
+  const V = ARN_VOLK, A = m.M.amir * m.k;
+  V.wie.forEach((q, i) => {
+    const p = arnVolk.wie[i], S = V.soort[q.s], [, n, ms] = S[p.set]; if (p.a <= 0.01) return;
+    const im = arnVolkBeeld(q, p.set, Math.floor(p.t * 1000 / ms) % n, true); if (!im) return;
+    const ks = S.k * V.maat * A, x = sx0 + p.x * m.k, y = top + V.voet * m.k; if (x < -W || x > W / viewZoom() + W) return;
+    ctx.save(); ctx.globalAlpha *= p.a;
+    ctx.fillStyle = 'rgba(40,24,10,0.3)'; ctx.beginPath(); ctx.ellipse(x, y, 0.2 * A * (q.s === 'kind' ? 0.6 : 1), 0.022 * A, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.translate(x, y); if (p.f) ctx.scale(-1, 1);
+    ctx.drawImage(im, -S.ax * ks, -S.g * ks, S.w * ks, S.h * ks);
+    ctx.restore();
+  });
 }
 // ---- de arena met twee lagen: de bres in de looprand (ARN_BRES, Tom, 21 en 22-12-2026) ----
 // Omhoog via de richels (OPBLOK, richel), over de looprand, en door een ingestort stuk weer omlaag. Level:
@@ -67448,6 +67655,7 @@ function arnTeken(groundY, scale, cx){
     if (b > a) ctx.drawImage(ach, a, 0, b - a, M.h, sx0 + a * k, top, (b - a) * k, M.h * k);
   }
   arnBresTeken(m, top, sx0);                             // de bres in de looprand (ARN_BRES)
+  arnVolkTeken(m, top, sx0);                             // de toeschouwers op de looprand (ARN_VOLK)
   amPoortTeken(I, m, top, sx0);                          // de beestenpoorten die de arenameester opent (AM)
 }
 // de zijpoort staat in de voorgrond (Tom, 12-12-2026): de voet net achter de voorrand van de vloer, alle drie de lagen na Amir en de vijanden,
@@ -95175,6 +95383,9 @@ function drawProps(groundY, unit, near){
   if (sceneCfg().biome) return;
   // zodra je zelf decor hebt geplaatst, vervalt het automatische decor op de voorgrond
   if (near && level && ((level.props && level.props.length) || level.autoDecorUit)) return;
+  // in de stad hoort het helemaal niet: het rekent zonder de zoom van de camera, dus een kale boom schoof daar langs de huizen
+  // (Street 7, buglijst 28-12-2026)
+  if (near && stadAan()) return;
   // en het automatische decor ver weg ook, zodra er decor of gaten in je level staan:
   // dat schuift mee met de achtergrond en kwam dan boven een ravijn te hangen
   if (!near && level && ((level.props && level.props.length) || (level.gaps && level.gaps.length))) return;
@@ -97171,6 +97382,7 @@ function loop(now){
   if (dt > 0) shaniStap(dt);                      // Bibi Shani, de kruidenvrouw (SHANI)
   if (dt > 0) jerStap(dt);                        // Jeradi, die het gif verkoopt (JER)
   if (dt > 0) misStap(dt);                        // de Mystery Mission (MIS)
+  if (dt > 0) arnVolkStap(dt);                    // de toeschouwers op de looprand lopen weg voor het gevecht (ARN_VOLK)
   if (dt > 0) amStap(dt);                         // de arenameester van Stad 19 (AM)
   andreStap(dt);                                  // Andre spelen in plaats van Amir (ANDRE, Stad 19); ook bij dt 0 voor de knop
   nanStap(dt);                                    // N'dondo spelen in plaats van Amir (NAN)
@@ -98321,6 +98533,8 @@ function loop(now){
       kovuTeken(pcx, groundY, lift, scale, cx);         // Kovu: de ring bij het ontwaken en de groene flitsen (KOVU)
       gsVoorTeken(pcx, groundY, lift, scale, cx);       // de elite speer: de gloed, de vonken en de geest (GS)
       dubbelGlansTeken(pcx, groundY + lift, scale);     // en dat van de tweede speer (DUBBEL)
+      kvWijsTeken(groundY, scale, cx);                 // de karavaan: de pijl naar het dak en het spook erop (KV.wijs)
+      vhLuifelVoor(groundY, scale, cx);                // en die van de luifel in de hof van Kofara (VERFHOF.luifel)
       stadLuifelVoor(groundY, scale, cx);              // de strakke luifel: de voorrand van de kuil over Amirs voeten
       kzaalVoor(groundY, scale, cx);                   // de kelderzaal: de wang van de trap over Amirs voeten
       mtVoorTeken(groundY, scale, cx);                 // Martine als ze voor Amir langs loopt (de cirkel, MT)
