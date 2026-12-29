@@ -176,6 +176,11 @@ zijn zwaard, de zes klappen op het leren schild, Mission failed en de sandboxkno
 `muur` is de bewaking in Joyembe: Test 2.
 `survival`, `ronde` en `beloning` spelen het alleen in Survival. Samen: `node tools/mptest.js --missie --cb --leeg --spelers 2` (een helper, een gestolen klap, terug na een refresh; `--weg`).
 
+## De raaf op de schouder: tools/raafschouder_test.js
+
+`node tools/raafschouder_test.js [map]`: Ring of Ravens in Mwenge 14 en in de sandbox: heeft elk beeld een plek, fladdert hij in de sprong, vliegt
+hij los in de rol, en komt zijn lijf na het rennen tot rust.
+
 ## De raven: tools/raaf_test.js
 
 `node tools/raaf_test.js regels`: blijven ze zitten als je eronderdoor rent, schrikt de hele groep na elkaar, vliegt er een naar de camera, klinkt het
