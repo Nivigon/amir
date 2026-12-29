@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 30-12-2026 | De gids knikt met een glimlach bij "goed zo" en als je de race wint; bij een lange zin volgt daarna de open hand | Tom keurde het filmpje goed: "ok" | notities/tutorial.md |
 | 29-12-2026 | De guide van een elite spaar je in zeven stukken van zijn eigen, gescheurde Kill Book-bladzijde. Eerst Rainibe: 1 op 8 van zijn kisten per stuk, nooit een dubbel, samen rollen, gebonden aan je account. Met het laatste stuk trekt de bladzijde samen en vliegt hij naar het Kill Book | Tom: het moet echt een item zijn, zeldzaam en iets om te sparen; 1 op 20 kills voor een hele guide was veel te vaak. Het verkleinen naar 1 op 8 per stuk is een voorstel van Claude | `KBS`, notities/kill-book.md |
 | 29-12-2026 | Een stuk van de bladzijde van Rainibe kan ook overal in de wereld vallen: van elke menselijke vijand, 1 op 500 (getal van Claude), in elke modus. Vervangt "alleen in Survival en de campaigns" | Tom: "random in de wereld, overal eigenlijk, maar heel zeldzaam", en rollen als meer spelers het missen | `KBS.wereld`, notities/kill-book.md |
 | 29-12-2026 | De volgorde van de stukken van Rainibe: naam, verhaal, hoe hij vecht, zijn beeld in drie delen, en als laatste zijn zwakke plek. De eerste kill geeft altijd de naam | Tom: een speler kent hem misschien nog niet, en na een kill mag je de naam altijd wel weten | `KBS.rij`, notities/kill-book.md |
