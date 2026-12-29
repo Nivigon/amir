@@ -53,7 +53,7 @@ def main():
     kop = jav.crop((355, 0, W, H)).resize((140, 36), Image.LANCZOS).rotate(40, expand=True, resample=Image.BICUBIC)
     ic = Image.new('RGBA', (96, 96), (58, 34, 14, 255)); dx, dy = (kop.width - 96) // 2, (kop.height - 96) // 2
     ic.alpha_composite(kop.crop((dx, dy, dx + 96, dy + 96))); ic.save(os.path.join(MAP, 'icoon.png'), optimize=True)
-    # Brother's Blade, het zwaard van N'ondo waar Duka de speer van maakt (DZWAARD): voor in zijn handen, en het tasicoon
+    # Brother's Blade, het zwaard van N'dondo waar Duka de speer van maakt (DZWAARD): voor in zijn handen, en het tasicoon
     zw = Image.open(os.path.join(MAP, 'bron/zwaard.png')).convert('RGBA')
     zw.resize((640, 106), Image.LANCZOS).save(os.path.join(MAP, 'zwaard.png'), optimize=True)
     z = zw.rotate(45, expand=True, resample=Image.BICUBIC); z = z.crop(z.getbbox()); z.thumbnail((184, 184), Image.LANCZOS)

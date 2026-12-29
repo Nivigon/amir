@@ -165,15 +165,21 @@ Daarna de drukte (`KOOI_DRUKTE`): met drie bandieten om Amir wacht hij op afstan
 
 ## Het Kill Book: tools/killbook_test.js
 
-`node tools/killbook_test.js [--deel spel|menu] [map]` (een minuut): de knoppen K, L en I met hun kaartjes, hooguit een scherm open, silhouet, kill en guide, de knikkerzak, elites
+`node tools/killbook_test.js [--deel spel|menu|tel] [map]` (een minuut): de knoppen K, L en I met hun kaartjes, hooguit een scherm open, silhouet, kill en guide, de knikkerzak, elites
 zonder tekst, elke vijand op zijn bladzijde, The Snake Pit en een straat, het hoofdmenu en de tab Guides met een nagebootst Apps Script. Hij maakt ook de schermbeelden op 1920x1080.
 Samen: `node tools/mptest.js --killbook --spelers 2`. Alles bij elkaar: `node tools/test.js killbook`.
 
 ## Joyembe en de Mystery Mission: tools/joyembe_test.js
 
-`node tools/joyembe_test.js [map] [--deel missie|gevecht|wacht|mislukt|sjaal|sandbox|survival|ronde|beloning] [--klein]`: de hele missie in Joyembe: Test 1 van envelop tot zak, zijn dolken en
+`node tools/joyembe_test.js [map] [--deel missie|gevecht|wacht|mislukt|sjaal|muur|sandbox|survival|ronde|beloning] [--klein]`: de hele missie in Joyembe: Test 1 van envelop tot zak, zijn dolken en
 zijn zwaard, de zes klappen op het leren schild, Mission failed en de sandboxknoppen. De delen kunnen naast elkaar.
+`muur` is de bewaking in Joyembe: Test 2.
 `survival`, `ronde` en `beloning` spelen het alleen in Survival. Samen: `node tools/mptest.js --missie --cb --leeg --spelers 2` (een helper, een gestolen klap, terug na een refresh; `--weg`).
+
+## De raaf op de schouder: tools/raafschouder_test.js
+
+`node tools/raafschouder_test.js [map]`: Ring of Ravens in Mwenge 14 en in de sandbox: heeft elk beeld een plek, fladdert hij in de sprong, vliegt
+hij los in de rol, en komt zijn lijf na het rennen tot rust.
 
 ## De raven: tools/raaf_test.js
 
@@ -238,6 +244,11 @@ en dichtzetten terwijl hij links staat. `--breed`, `--hoog` en `--shots map` mog
 staat (geen zweven, geen schok), springt van het kistje via de luifel naar de straat (ook op een traag toestel), gaat bij Duka en Bibi Shani naar binnen, kijkt of het volk
 rondloopt, en gooit de speer vanaf de trap, de brug en de hof en haalt hem weer op. Met `foto <map>` maakt hij
 schermbeelden van 1920x1080 bij dag, avond en nacht.
+
+## De haven van Kofara: tools/haven_test.js
+
+`node tools/haven_test.js` (`lopen`, `springen` of `deuren` voor een deel) loopt Stad 27 af: de trappen, de steiger, de route over de boot en de kraam, een worp,
+de vier deuren en de sluis. Met `foto <map>` maakt hij schermbeelden van 1920x1080 bij dag, avond en nacht.
 
 ## Het schildduel: tools/schildduel.js
 
@@ -317,6 +328,8 @@ en dat het gras en de hut hun kleine versie oversloegen.
 ## De notitietest: tools/notitie_test.js
 
 `node tools/speer_terug_test.js [map]`: de designerknop Give spear back en het lichtje boven een losse speer in The Raid.
+
+`node tools/beginwapen_test.js [map]`: het vinkje van de designer in Survival solo, beginnen met Kovu of Golden Opportunity (`mpcBeginWapen`).
 
 `node tools/notitie_test.js [map]`: de notities van de designer en de testers met een schermafdruk (T, Shift+T, de knop, plakken, een volle wachtrij, tijdens de auto-run) en het Apps Script uit
 `notities/designer-notities.md`, tegen een nagemaakte Sheet en Drive. Er gaat niets naar de echte Sheet.
@@ -528,7 +541,11 @@ maakt afdrukken op dubbele scherpte. Co-op: `mptest.js --vuur host,gast --speler
 
 `node tools/kalebas_test.js` gaat de kalebas van Torch na (`KAL`): slokken, Duka, Undo, de Dew Gourd, Brighter Burning Oil (`olie`), het uiterlijk per stap en de fonteintjes per kaart. `--deel regels`, `olie`, `beeld`, `kamer`, `dye`, `ishmul` of `raid`; `--shots map`.
 
-`python3 tools/logkijk.py log.csv` vergelijkt de kits uit de tester-log: zie `notities/testerlog.md`.
+`python3 tools/logkijk.py log.csv` vergelijkt de kits uit de tester-log, met `--lag` waar het hangt en trager wordt: zie `notities/testerlog.md`.
+
+`node tools/vuurslag_elite_test.js` (een minuut) laat Torch tik en klap slaan op een vechtende N'ondo en Reina en telt wat raak is.
+
+`node tools/vuurstoot_elite_test.js` (40 seconden) geeft elke elite en baas een schouderstoot van Torch: een treffer van 1, geen verdoving of duw, en de bandiet ernaast wel.
 
 `node tools/vuurreinier_test.js` (twee minuten) slaat Reinier in City Survival met tik en klap, van drie afstanden, aan beide kanten en met elk van zijn antwoorden, en meet het
 bereik van beide slagen op een bandiet.

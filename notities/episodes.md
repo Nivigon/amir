@@ -99,6 +99,8 @@ Stad 25: The Rooftop Hunter (`STAD_25`): een vlakke straat van Ishmul bij dag me
 
 Stad 26: Kofara, The Broken Tower (`STAD_26`): groot Kofara om doorheen te lopen, zonder vijanden: Stad 24 met links een rotshol, een ruine met galerij en een rotswand met een grot; de knop Map wisselt groot en klein (zie "Groot Kofara" in `notities/verfhof.md`).
 
+Stad 27: Kofara, The Harbour (`STAD_27`): een klein haventje als verlengde van The Dye Yard, zonder vijanden: een lage steiger met een vrachtboot, een pakhuis met galerij en een watermolen waarvan je het water van binnen afzet (zie `notities/haven.md`).
+
 ## Episode Baboon tests
 
 `BAB_1` tot en met `BAB_3` en `BAB_LEVELS`: proefstukken voor de baviaan; menu `menuBab`, `cardsBab`. Baboon 1 is de wand en de kooi, Baboon 2 dezelfde vlakte met de speerbeet in plaats daarvan, Baboon 3 de speerval. Baboon 4, de arena van gouden aapjes, is op 20-12-2026 met het goudaapje uit het spel gehaald. De eerste en de derde stonden eerst tussen de Test levels
@@ -217,7 +219,7 @@ knop **Schatkist** (een op de straat, een op de galerij als er een stad staat).
 
 De baaskist (01-12-2026): een kist met `baas: true` tekent de nomadenkist van Reinier (`KIST.baas`, `design/kist_reinier/`,
 een plaatje dicht en een open, zie "De kist van Reinier" in `notities/reinier.md`) op `KIST.baas.breed` (0,8 Amir) in plaats van
-0,55. De kist van N'ondo (`loot.nando`) heeft een eigen beeld en maat, `KIST.nando` (`kistSoort`, zie `notities/nando.md`). Hij is bedoeld als loot na Reinier (en later andere elites of bazen): goud voor het gevecht, altijd een item van Kivuli (de
+0,55. De kist van N'dondo (`loot.nando`) heeft een eigen beeld en maat, `KIST.nando` (`kistSoort`, zie `notities/nando.md`). Hij is bedoeld als loot na Reinier (en later andere elites of bazen): goud voor het gevecht, altijd een item van Kivuli (de
 eerste die het pakt), soms een of twee kalebassen, een kans op Veteran's Axe (alleen voor een stokspeler, ook met een volle tas)
 en soms een briefje over de krijgers met magische bijlen. Sandboxknoppen **Boss chest** en **Boss chest: axe** naast Schatkist.
 

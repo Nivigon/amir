@@ -14,7 +14,7 @@ op straat voor de hof op. De berichten `dsr` en `dsz` sturen de plek ook in Amir
 
 
 Alles staat onder de kop "de Verfhof" in `index.html`: de maten in `VERFHOF` (overgenomen uit `plaatsing.json`, dat bestand leest
-het spel zelf niet), de functies beginnen met `vh`. Een level krijgt de hof met `verfhof: { x, deur }`: `x` is het midden, `deur` is
+het spel zelf niet), de functies beginnen met `vh`. De haven (Stad 27, `notities/haven.md`) deelt deze code met eigen maten: `vhMaten` wisselt `VERFHOF`. Een level krijgt de hof met `verfhof: { x, deur }`: `x` is het midden, `deur` is
 `zon`, `legende` of `oog`.
 
 - **Maten.** `vhX` rekent van Amir (x uit `plaatsing.json`) naar het level, `vhA` terug. Beeld en looplijn gebruiken dezelfde som, en na
@@ -26,14 +26,16 @@ het spel zelf niet), de functies beginnen met `vh`. Een level krijgt de hof met 
   dus `vhZet` rekent de wereld-x uit. `brug: true`: over de hof op straathoogte (`volkVloer`). `pad` uit `verf: [l, r]` voor wie rondloopt; `vrij: true`:
   hij begint buiten in plaats van uit een deur.
 - **De luifel.** `vhLuifelPlat` is een gewone verende doek (`stadPlats`, `veer`, `kraam: 'vh'`), getekend door `vhLuifelTeken`: een kuil onder zijn voeten en
-  naveren (`stadDoekDip`). Route: kistje, luifel, springen, straat. Twee keer omlaag zakt erdoor.
+  naveren (`stadDoekDip`). Sinds 28-12-2026 zoals de andere luifels: hij staat in de kuil (`luifel.kuil`, `vhLuifelH`), en na Amir
+  tekent `vhLuifelVoor` een strook van de doek over zijn voeten, met de schaduw van de hof erop; wie beneden langs loopt blijft ervoor. Route: kistje, luifel, springen, straat. Twee keer omlaag zakt erdoor.
 - **De kamers.** `binnen`-items met `hof: 'duka'` of `'shani'` en `hofDeur`; de deur buiten staat in `VERFHOF.kamers` (`vhDeurBij`, `vhDeurUit`). Bibi Shani is hier
   altijd thuis. Bij `hofDeur` (en bij `hutDeur` in The Raid) tekent `binnenAchter` vanzelf een deur, ook zonder `sierDeuren` op die plek (27-12-2026: in de kamers
   van Bibi Shani en Duka zag je de uitgang niet); `node tools/binnendeur_test.js` kijkt het na. `winkel.dicht`: Duka verkoopt niets, E is een praatje. In een kamer tekent de hof niets.
 - **Waslijnen, schaduwen, deur** zijn stukken met een `t` in `VERFHOF.stukken`: `lijn` (`vhLijn`), `slag` (`vhSlag`, volgt de zon), `deur`, `rek`, `luifel`.
 - **De achtergrond (`VHA`)** is een vaste indeling uit `bron/achtergrond/`: elk huis zijn soort, hoogte, kleur, ramen en plint, een keer gebakken in de nevel van
   zijn laag en het uitzicht (`vhaBeeld`, `vhaTint`). Een laag schuift trager dan de straat (`par`), en daarom hoort hij bij een venster: de opening tussen twee
-  gebouwen (`VHA.vensters`). Staat de camera op `mid`, dan klopt het met de norm. Links van het laatste huis toont een venster alleen de laag `savanne` (rotsreuzen en acacia's). `tussen` staat vast aan de straat. Geen paleis.
+  gebouwen (`VHA.vensters`). Staat de camera op `mid`, dan klopt het met de norm. Links van het laatste huis toont een venster alleen de laag `savanne` (rotsreuzen en acacia's), met onder de horizon een verloop van lucht naar zand (anders zie je van het balkon een vlakke lichte balk). `tussen` staat vast aan de straat. Geen paleis.
+  Onder de moskee staat in de laag `midden` geen huis; daar sluit een wazige `pleinwand` het gat, anders zie je de nevel als een effen blauw vlak (29-12-2026).
   Achter de huizen van `voor` loopt de pleinmuur door tot op de straat, anders zie je in een steeg een leeg vlak.
 - **De grond en de brug (26-12-2026).** De hofvloer en de tweede hof zijn het loopvlak van `design/stad/straat.png`, met dezelfde brokkelrand en
   daaronder de aardlagen (`hof/hof_onder`, laag 9,9, na de gewone ondergrond). De verfvlekken rond de putten zitten in de vloerplaten: schuif je een put,
@@ -69,14 +71,18 @@ straat, en leek het of ze alleen beneden binnenkwamen (26-12-2026). Test: `node 
 De speelbare versie is de Co-op-map The Broken Tower (`MP_TOREN_LEVEL`, zie "Kofara, the Broken Tower" in `notities/multiplayer.md`). Die
 neemt de gevel, galerij, kraam en props links over uit `STAD_26`: wat je hier verplaatst, verschuift daar mee.
 
-`STAD_26` is Stad 24 met links een deel erbij, zonder vijanden (Tom, 27-12-2026). Het idee: klein Kofara blijft zoals het is, en met het
-extra deel wordt het een grote map met dezelfde start. Later kan een potje klein beginnen en links opengaan, zoals de hof bij de winkel.
-In Co-op zit er nog niets van.
+`STAD_26` is Stad 24 met links een deel erbij, zonder vijanden (Tom, 27-12-2026). Met het extra deel is het een grote map met
+dezelfde start als klein Kofara. Later kan een potje klein beginnen en links opengaan, zoals de hof bij de winkel.
+
+**Klein is gelijk aan groot (Tom, 29-12-2026).** Klein Kofara (`PVP_LEVEL`, en daarmee `MP_COOP_LEVEL`) is links van de stad precies hetzelfde stuk
+als groot Kofara, gesneden op de rotsgrens. Het decor (rotshol, kale boom) wordt uit `STAD_26.props` gehaald: alles wat aan het linkerhuis hangt en geen
+`grens` heeft. Verplaats je daar iets, dan verschuift het op alle maps mee. Ook `propSchaduw`, `rotslaag` en de vogels (`koereiger: 'kofaraKlein'`) zijn gelijk.
+`MP_TOREN_LEVEL` is een kopie van klein en haalt de `rotsgrens` er weer af. `tools/kofara_maat_test.js` vergelijkt de twee.
 
 - **De rotsgrens** (`RGRENS`, `level.rotsgrens: {huis, uit, dicht}`): `uit` is -3,5 Amir vanaf het linkerhuis, precies `huisMarge` van klein
   Kofara. `rgX` geeft de grens of -Infinity, en `endWall`, `vhStap`, `vhSpeerRand` en `vhCamKlem` vragen hem op. `rgZet` zet hem open of
   dicht; wie links staat komt rechts van de rotsen te staan, met zijn speer. Props met `grens: 'dicht'` of `'open'` zie je alleen dan.
-- **Van rechts naar links:** het rotshol (`rotshol`, waar in Co-op nu de dieren van links komen), de grens, een kale boom, de toren met een galerij
+- **Van rechts naar links:** het rotshol (`rotshol`, waar in Co-op de dieren van links uit komen), de grens, een kale boom, de toren met een galerij
   en links een kraam als opstap, de grote kale boom met het skelet, en de rotswand met `grotmond`. Zie "Het nieuwe linkerdeel" hieronder.
 - **De ruine** had een witte waas langs zijn rechte pilaar; `tools/ruine_rand.py` haalt die weg.
 - **Nog te doen voor Co-op:** de map Small en Large in de lobby, deuren en galerij in `MPC_DEUREN`, dieren uit het hol en de grot, tonplekken,
@@ -134,8 +140,8 @@ Amir boven de grond) draait om het midden van zijn bovenkant. Met zo weinig moge
 
 - **Schaduw onder los decor** (`PROPSCH`, `propSchTeken`, alleen met `propSchaduw: true` in het level): de contactschaduw van `VOETSCH`, en een dode boom
   legt zijn hele vorm als slagschaduw op de grond, naar links want de zon staat rechtsboven. Per plaat een keer gebakken.
-- **Een rotslaag dichterbij** (`VHA.rotsen`, `par` 0,76): tafelrotsen, kopjes en acacia's tussen de rotsreuzen en de straat. Alleen als de rotsgrens open
-  is; klein Kofara, Stad 24 en Co-op zien en laden hem niet.
+- **Een rotslaag dichterbij** (`VHA.rotsen`, `par` 0,76): tafelrotsen, kopjes en acacia's tussen de rotsreuzen en de straat. Met `rotslaag` (alle maps van
+  Kofara) of een open rotsgrens; Stad 24 laadt hem niet.
 
 De witte vogel heeft hier zeven plekken (`KOE.plek.kofara`), zie `notities/koereiger.md`.
 
@@ -166,7 +172,7 @@ Iets kunnen doen met het skelet staat als idee op het tabblad Ideeën van de She
   en Jeradi (plek 'dc') in de kelder, ook samen. Ze staan daar stil en zonder klok. Is een van de twee er, dan staat het luik open (`vhkStap`).
 - **Online** heeft elk scherm een andere maat Amir. Zolang de hof open is sturen spelers hun plek in Amir (`vhNetStand`, `vhNetUit`, `vhNetIn`). Een losse speer in
   de hof kan op een ander scherm een klein stukje verschillen.
-- **De kooien** (`dierkooien` met `vul: true`, `DKOOI.vul`). `dyeSpawn` stuurt dieren even vaak links (de savanne) als rechts (een kooi), uit een knikkerzak. Fasen:
+- **De kooien** (`dierkooien` met `vul: true`, `DKOOI.vul`). `dyeSpawn` stuurt dieren even vaak links (uit het rotshol, `mpcHolX('hol')`; staat er een speler binnen 1,6 Amir voor, dan uit een kooi) als rechts (een kooi), uit een knikkerzak. Fasen:
   dicht, open, leeg, `vul` (deurtje dicht, een nieuw beest uit het donker). Zit het verkeerde beest erin, dan ruilt het in 0,7 s in het donker (`wissel`).
   Zijn beide kooien bezig, dan wacht het dier in `pvp.coop.kooiRij`; het telt al mee (`mpcLevend`). De host kiest; `rkooi` en `rvul` vertellen het de gasten.
 - **De verfkuipen** komen uit `bron/scripts/kuipen.py`: de verf ligt binnen de opening van het bekken, een stuk onder de rand (Tom, 26-12-2026).

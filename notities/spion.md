@@ -24,7 +24,7 @@ Hij was 73 MB en 80 KB per beeld, om drie redenen:
 - **Alles laden voor een dadelverkoper.** In Ishmul, The Heist en Kofara is hij `vrede`: hij onthult en vecht nooit. Dan laadt
   `jasLaad('vrede')` alleen `JAS.vredeSets` (groet, aanbied, loop, kijk: 259 van de 878 frames). Geef `makeJasusi` dan ook
   `'vrede'` mee.
-- **Frames die nooit spelen.** Wat `sprong` en `reeks` overslaan (het eind van de aanval, 40 van de 68 sluipframes) laadt niet
+- **Frames die nooit spelen.** Wat `sprong` en `reeks` overslaan (de meeste beelden van de aanval, 40 van de 68 sluipframes) laadt niet
   meer (`jasSpeelt`); in `jasBank` staat daar `null`.
 
 In Ishmul en The Heist staat hij in de Water Court, waar je pas na een ronde komt. Zijn frames laden daarom pas als het spel
@@ -47,14 +47,9 @@ loopt (de tekenlus, dus ook bij een gast), en het laadscherm wacht niet op hem.
   Daarna meteen idle, sluipen of rennen (de hurk sluit niet aan op de idle, zie de LEESMIJ).
 - **Actief**: in een gewoon level ziet hij je met het zicht (`zichtWaak`, 1100) en rent hij op je af (`ren`). Binnen
   `JAS.aanvalAfst` (175 px voor zijn voetpunt) begint de aanval.
-- **De aanval** (214 frames, `JAS.aanvalFps`, met `sets.aanval.sprong`): de stilstaande hurk (28 tot 38), de bevroren
-  gestrekte arm (131 tot 170) en de knik door de knieen op de terugweg (191 tot 203) slaat hij over. De tell (0 tot 27) op 55
-  fps, een halve seconde leesbaar; opveren op 150, de dolk naar voren halen op 120 en de steek zelf (96 tot 124) op 150, een
-  stoot van 0,19 s; daarna het herstel (hieronder). De dolk raakt na 0,97 s (06-12-2026, was 2,8 s en 1,16 s
-  met een steek van 0,73 s: de opdrachtgever vond de steek mega traag). De dolk raakt in frame 100 tot 124 (`JAS.raak`, het
-  vak `JAS.dolk`); het blok van de stokken kaatst hem terug. De arm terug en het overeind komen zijn zijn open moment, en dat
-  beweegt (regel 19). Bij het saboteren speelt de steek heen en weer tussen frame 90 en 124 op 40 fps (`JAS.sabo`,
-  `jasSaboAnim`), zonder de sprong van de gestrekte arm terug naar de hurk.
+- **De aanval** (214 frames, waarvan `JAS_STEEK` er 19 kiest, zie "De steek in vijf stukken" hieronder). Het blok van de stokken kaatst hem terug.
+  De arm terug en het overeind komen zijn zijn open moment, en dat beweegt (regel 19). Bij het saboteren speelt de steek heen en weer tussen
+  frame 90 en 124 op 40 fps (`JAS.sabo`, `jasSaboAnim`), zonder de sprong van de gestrekte arm terug naar de hurk.
 - **De inzet en het herstel** (07-12-2026, twee Grok-clips, opdracht en beelden in `enemies/jasusi/bron/grok_nieuw/`). Was:
   de terugweg (aanval 125 tot 213) was de steek en de tell achterstevoren, en uit de ren sprong hij rechtop in aanval 0 voor
   hij doorzakte. Nu:
@@ -78,6 +73,19 @@ loopt (de tekenlus, dus ook bij een gast), en het laadscherm wacht niet op hem.
   - Nakijken: `node tools/jasusi_naad_test.js` (in het spel: uit de ren de inzet, aanval vanaf 12, de reis, het herstel tot
     het eind, geen achterstevoren terugweg meer), en Test 108 (Spy strike): drie spionnen na elkaar.
   - Nog te zien: in inzet 6 en 18 lopen huid en sloffen even in elkaar over (Grok), elk een dertigste seconde in beeld.
+- **De steek in vijf stukken** (29-12-2026, `JAS_STEEK`, regel 23; eerst in Test 108, na Toms akkoord overal):
+  Tom vond de vorige steek "nog steeds meh". Gemeten: hij wachtte niet in de hurk, wisselde zichtbaar van hand (beeld 47 tot 95), stootte met 29
+  beelden die allemaal even lang duurden en hield zijn voeten op de plek; uit de ren schoot hij bovendien tot in Amir door. Nu, met dezelfde Grok-beelden:
+  1. aanloop: vlot zakken (20 ms per beeld) en laag hangen op beeld 27, 0,32, 0,4 of 0,5 s uit een knikkerzak (`houd`); hij zakt daarbij nog iets
+     dieper en leunt achterover (`jasHang`, `jasHangVorm`), dus hij staat nooit stil;
+  2. versnelling: beeld 42 en 45, 24 ms; hier klinkt de zwiep;
+  3. haal: 75, 91, 101, 105, 109, 114 op 18 ms (de wissel van hand valt weg), en hij schiet zelf 0,55 Amir naar voren (`uitval`, `jasUitval`). Hij begint
+     daarom 115 canvas-px eerder (`verder`) en stopt op 0,45 Amir (`vol`);
+  4. klap: de gestrekte arm (122) staat 0,13 s stil; raak vanaf beeld 109, met een hapering van 0,07 s (`stop`, niet in Co-op) en stof bij zijn voet;
+  5. herstel: ongewijzigd, 1 s open.
+
+  Bij een gast in Co-op komt de stand 20 keer per seconde binnen, te weinig voor een stoot van 0,15 s. Hij speelt de beelden daarom zelf af vanaf
+  het bericht waarin `steekN` verspringt (`jasGastStap`). Het saboteren is ongewijzigd. Test: `node tools/jasusi_steek_test.js [uitmap]`.
 - **De ren** (`JAS.renPx`, 440 canvas-px/s maal `jasScale()`): zo ver zet zijn voet per seconde op 26 fps, dus hij glijdt
   op geen enkel scherm (was vast 210 wereld-px/s, de halve snelheid van zijn sprint). Rond 1,5 Amir/s, onder de bandiet en
   je sprint. De zweefframes die bijna gelijk zijn (1, 2 en 13 tot 15) slaat hij over (`sets.ren.sprong`), anders bleef hij
@@ -96,7 +104,7 @@ loopt (de tekenlus, dus ook bij een gast), en het laadscherm wacht niet op hem.
   naartoe stapte, en krimpt mee met zijn stapje naar de camera (`krimp`, 7 procent van frame 31 tot 44, `jasMaat`), zodat
   hij niet in een keer kleiner wordt als hij terug in de rust staat. De stilstaande stukken (de mand vooruit, onderin de
   buiging, over zijn schouder) gaan sneller voorbij (`tempo` per set) en ademen (`adem`, `jasAdemt`).
-- **Geluid en bloed** (`JAS_FX`, 06-12-2026): als de dolk naar voren schiet (frame 96) een korte zwiep (`bijl_zwaai.mp3`,
+- **Geluid en bloed** (`JAS_FX`, 06-12-2026): als hij opveert voor de steek (`JAS_STEEK.zwiep`) een korte zwiep (`bijl_zwaai.mp3`,
   op 1,3 keer de snelheid, zodat het licht klinkt), en bij de treffer een vlezige klap (`brutus_speerraak.mp3`) en een klein
   spatje bloed uit zijn borst, vooral bij de treffer vandaan, dat op de grond valt en vervaagt (`jasSpatStart`,
   `jasSpatTeken`; uitgerekend op de klok, zonder stap). Allebei via het tekenblok (`jasLachKijk`), dus bij iedereen in

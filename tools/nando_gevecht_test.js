@@ -1,11 +1,11 @@
-// Proefrit voor het gevecht met N'ondo (NDO, notities/nando.md): laadt N'ondo: Test 2 en bewijst wat de overdracht vroeg.
-//   node tools/nando_gevecht_test.js [map voor de afdrukken] [--level=3] [--deel=komt,bukken,spring,speer,open,dood,worp,slam,vuur,blad,vecht,terug]
+// Proefrit voor het gevecht met N'dondo (NDO, notities/nando.md): laadt N'dondo: Test 2 en bewijst wat de overdracht vroeg.
+//   node tools/nando_gevecht_test.js [map voor de afdrukken] [--level=3] [--deel=komt,bukken,spring,speer,open,dood,worp,slam,vuur,blad,vecht,terug,simpel,fix,wervel,verbrandt]
 // Bukken en springen worden stap voor stap nagerekend (vast 1/60 s), de speren, de grondklap en het vuur lopen in het echte spel.
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..'), args = process.argv.slice(2);
 const shots = args.find(a => !a.startsWith('--')) || null, deel = ((args.find(a => a.startsWith('--deel=')) || '').slice(7) || '').split(',').filter(Boolean);
-const LV = +((args.find(a => a.startsWith('--level=')) || '').slice(8) || 2);   // 2 of 3 (Test 3: de snelle haal)
+const LV = +((args.find(a => a.startsWith('--level=')) || '').slice(8) || 2);   // 2, 3 of 4 (3: de snelle haal, 4: Correctie animaties 1)
 const wil = k => !deel.length || deel.includes(k);
 let mis = 0; const zeg = (ok, t) => { if (!ok) mis++; console.log((ok ? 'goed  ' : 'FOUT  ') + t); };
 const srv = http.createServer((q, r) => {
@@ -57,13 +57,66 @@ const srv = http.createServer((q, r) => {
       return uit; });
     console.log('      ', JSON.stringify(r)); zeg(r.solo === 0.05 && r.amir === 0.07 && r.hap === 'haal1' && r.coop[0] === 0 && r.coop[1] === 0.05 && r.dt[0] === 0 && r.dt[1] === 0.03 && r.rust[0] === 0 && r.rust[1] <= 0, 'de hitstop: solo de wereld, Co-op alleen de aanval');
   }
-  if (wil('lading') && LV === 3){                  // zijn zwaard loopt vol goud, en dan gooit hij de lichtworp; een klap op jou scheelt 2 s
+  if (wil('lading') && LV >= 3){                  // zijn zwaard loopt vol goud, en dan gooit hij de lichtworp; een klap op jou scheelt 2 s
     await start('speer');
     for (const [naam, lad] of [['half', 0.55], ['vol', 1]]){ await page.evaluate(l => { const s = stel(1.3, 1); s.lad = l; s.ladT = 0.3; paused = true; }, lad); await page.waitForTimeout(250); await foto('lading_' + naam); await page.evaluate(() => { paused = false; }); }
     const r = await page.evaluate(() => { const uit = {}; let s = stel(4, 1); s.lad = 0; s.hp = 14; s.maxHp = 14; let t = 0; while (s.lad < 1 && t < 30){ ndoLaadStap(s, 1 / 60); t += 1 / 60; } uit.vol = +t.toFixed(1);
       s.wacht = 0; s.worpT = 9; for (let i = 0; i < 200 && s.anim !== 'worpg'; i++) updateNando(s, 1 / 60, reiPl, reiCl); uit.a = s.anim; uit.licht = s.licht; for (let i = 0; i < 200 && s.lad >= 1; i++) updateNando(s, 1 / 60, reiPl, reiCl);
       uit.los = [s.lad, s.leeg, nanVlieg.map(v => v.soort).join()]; for (let i = 0; i < 200 && s.anim === 'worpg'; i++) updateNando(s, 1 / 60, reiPl, reiCl); uit.na = s.anim; s.lad = 0; invuln = 0; ndoRaakStop(s); uit.eraf = +(s.lad * NDO.lading.koel).toFixed(2); return uit; });
     console.log('      ', JSON.stringify(r)); zeg(Math.abs(r.vol - 13) < 0.2 && r.a === 'worpg' && r.licht && r.los[0] < 0.1 && !r.los[1] && /licht/.test(r.los[2]) && r.na === 'hijg' && r.eraf === 2, 'vol goud: hij gooit het gouden zwaard en houdt zijn eigen');
+  }
+  if (wil('fix') && LV === 4){                     // Correctie animaties 1 (NAN_FIX): de houw, de vaart, de rem, de draai en de duw
+    await start('speer');
+    const r = await page.evaluate(() => { const uit = {}, A = reinaA(), dt = 1 / 60, w0 = world; let s = stel(1.2, 1);
+      uit.dicht = speel('haal1', 1.2, 1); uit.ver = speel('haal1', 3.2, 1); uit.andersom = speel('haal1', 1.2, -1);
+      // uit de ren: hij komt van ver, en slaat zonder eerst stil te staan
+      s = stel(5, 1); s.wacht = 0; s.vastT = 0; s.worpT = 99; s.sprongT = 99; s.lad = 0; s._zak = ['haal1', 'haal1', 'haal1']; s.vorige = []; s.plan = 'haal1'; let v = 0, x = 0, top = 0;
+      for (let i = 0; i < 400 && s.anim !== 'haal1'; i++){ x = s.x; updateNando(s, dt, reiPl, reiCl); v = Math.abs(s.x - x) / dt / A; if (s.anim === 'ren1') top = Math.max(top, v); if (i === 3) uit.begin = +v.toFixed(2); }
+      uit.top = +top.toFixed(2); const x0 = s.x; let slot = 0; for (let i = 0; i < 24; i++){ x = s.x; updateNando(s, dt, reiPl, reiCl); if (i === 1) slot = Math.abs(s.x - x) / dt / A; } uit.vaart = +slot.toFixed(2); uit.glijdt = +(Math.abs(s.x - x0) / A).toFixed(2);
+      // de draai: pas halverwege kijkt hij om
+      s = stel(3, 1); s.face = 1; updateNando(s, dt, reiPl, reiCl); uit.draai = [s.anim, s.face]; let n = 0; while (s.anim === 'draai' && n < 60){ updateNando(s, dt, reiPl, reiCl); n++; } uit.om = [s.face, +(n * dt).toFixed(2)];
+      // een treffer: hij schuift weg, en de tweede (geen wankel) knikt hij alleen
+      s = stel(1.2, 1); s.wankT = 0; x = s.x; hitNando(s, 'steek'); uit.pijn = s.anim; for (let i = 0; i < 40; i++) updateNando(s, dt, reiPl, reiCl); uit.duw = +((s.x - x) / A).toFixed(2);
+      s = stel(1.2, 1); s.wankT = 9; x = s.x; hitNando(s, 'steek'); uit.ruk = [s.anim, s.rukT > 0]; for (let i = 0; i < 40; i++) updateNando(s, dt, reiPl, reiCl); uit.duw2 = +((s.x - x) / A).toFixed(2);
+      // de rem: Amir is ineens dichtbij terwijl hij rent en moet wachten
+      s = stel(4, 1); s.wacht = 0; s.worpT = s.sprongT = 99; for (let i = 0; i < 40; i++) updateNando(s, dt, reiPl, reiCl); uit.rent = s.anim; s.wacht = 1; updateNando(s, dt, reiPl, reiCl); uit.rem = s.anim; world = w0; hitstop = 0; return uit; });
+    console.log('      ', JSON.stringify(r));
+    zeg(r.dicht.length > 0 && r.andersom.length > 0 && r.dicht[0] >= 6 && r.ver.length === 0, 'de houw raakt dichtbij, van beide kanten, en van ver niet');
+    zeg(r.begin < 1 && r.top > 1.9 && r.vaart > 1 && r.glijdt > 0.15, 'hij trekt op en neemt zijn vaart mee in de slag');
+    zeg(r.draai[0] === 'draai' && r.draai[1] === 1 && r.om[0] === -1 && r.om[1] < 0.25 && r.rent === 'ren1' && r.rem === 'rem', 'hij draait om en remt');
+    zeg(r.pijn === 'geraakt' && r.duw > 0.2 && r.ruk[0] !== 'geraakt' && r.ruk[1] && r.duw2 > 0.05 && r.duw2 < r.duw, 'een treffer duwt hem weg, zonder wankelen minder');
+  }
+  if (wil('wervel') && LV === 4){                  // de dubbele en driedubbele wervel jagen je na: te laat achteruit is raak, op tijd niet, en bukken helpt altijd (NAN_FIX.reis)
+    await start('speer');
+    const r = await page.evaluate(() => { const uit = {}, A = reinaA(), V = reinaAmirV() / A, dt = 1 / 60;
+      // Amir loopt op beginT s (vanaf het eind van de waarschuwing; min is eerder) achteruit, met snelheid v (Amir per s)
+      const weg = (anim, ver, beginT, v) => { const s = stel(ver, 1), w0 = world; let t = 0, los = null; const raak = []; ndoSlaat(s, anim); s.houdT = 0.42;
+        for (let i = 0; i < 400 && s.anim === anim; i++){ const eind = los === null ? -0.42 + (s.tell > 0 ? 0.42 - s.tell : 0) : t - los; if (s.fr > s0(anim) && los === null) los = t; if (eind >= beginT) world -= v * A * dt; invuln = 0; const l = lives; updateNando(s, dt, reiPl, reiCl); if (lives < l) raak.push(s.fr); t += dt; hitstop = 0; hurt = knock = 0; }
+        world = w0; lives = 99; return raak.length; }, s0 = a => NAN_FIX.houd[a];
+      for (const a of ['haal2x', 'haal2y']) uit[a] = { laat: [1.2, 1.6, 2, 2.2].map(v => weg(a, v, 0, V)), laatRen: [1.2, 1.6, 2].map(v => weg(a, v, 0, V * 1.7)), vroegRen: [1.6, 2, 2.2].map(v => weg(a, v, -0.42, V * 1.7)), stil: weg(a, 1.6, 99, 0) };
+      let s = stel(1.5, 1); s.vorige = []; s.hp = 14; s._zak = ['haal2']; uit.eerst = ndoPlan(s); s.vorige = []; s.hp = 3; s._zak = ['haal2']; uit.dan = ndoPlan(s);
+      s = stel(1.5, 1); nanZet(s, 'haal2y'); let t = 0; while (s.anim === 'haal2y' && t < 5){ updateNando(s, dt, reiPl, reiCl); t += dt; } uit.duur = +t.toFixed(2); uit.na = [s.anim, s.worpOpen > 0]; hitstop = 0; return uit; });
+    console.log('      ', JSON.stringify(r));
+    for (const a of ['haal2x', 'haal2y']){ zeg(r[a].laat.every(n => n > 0) && r[a].laatRen[0] > 0, a + ': te laat achteruit lopen is raak'); zeg(r[a].vroegRen.every(n => !n), a + ': meteen wegrennen bij de waarschuwing werkt nog'); }
+    zeg(r.eerst === 'haal2x' && r.dan === 'haal2y' && r.na[0] === 'hijg' && r.na[1], 'eerst dubbel, in de tweede helft drie keer, en daarna hijgt hij');
+  }
+  if (wil('verbrandt') && LV >= 3){                 // de backjump van Torch verbrandt zijn dolk en slaat zijn zwaard neer; het gouden zwaard gaat erdoorheen
+    await start('vuur');
+    const r = await page.evaluate(() => { const uit = {}, k = facing === 1 ? 1 : -1; for (const soort of ['klein', 'groot', 'licht']){ stel(4, k); const A = reinaA(), v = { soort, x: world + k * 1.2 * A, y: NAN.worp[soort].hoog, dir: -k, van: world + k * 4 * A, vy: 0, rot: 0, t: 0, vast: false, base: 0, schade: 1, id: 0 }; nanVlieg = [v];
+      vsBrandWeg({ x0: world, h0: ph, kant: k }, 2, 1.6); uit[soort] = [nanVlieg.length, !!v.val]; } nanVlieg = []; return uit; });
+    console.log('      ', JSON.stringify(r)); zeg(!r.klein[0] && r.groot[0] && r.groot[1] && r.licht[0] && !r.licht[1], 'het vuur verbrandt de dolk, slaat het zwaard neer, en laat het licht door');
+    // echt: springen, F, en de dolk is op dat moment d Amir weg. Dichtbij en halverwege haalt de straal (0,3 s) hem weg; ver weg was F te vroeg
+    const rij = [];
+    for (const d of [0.8, 1.4, 2, 2.6, 5]){
+      await page.waitForFunction(() => onGround && !jump && !vsTerug);
+      await page.evaluate(() => { const s = stel(6, facing === 1 ? 1 : -1); s.wacht = s.worpT = 1e9; lives = 99; invuln = hurt = 0; nanVlieg = []; vsHeeft = () => true; nanZet(s, 'stil'); });
+      await page.keyboard.press('ArrowUp'); await page.waitForFunction(() => !onGround && ph > 0.25 * CHAR_H);
+      await page.evaluate(d => { const k = facing === 1 ? 1 : -1, A = reinaA(), x = playerX() + k * d * A; vsDruk(); window.sprong = !!vsTerug;
+        nanVlieg = [{ soort: 'klein', x, y: NAN.worp.klein.hoog, dir: -k, van: x, vy: 0, rot: 0, t: 0, vast: false, base: vloerBij(x, ph), schade: 1, id: 0 }]; }, d);
+      await page.waitForTimeout(700); rij.push([d, ...await page.evaluate(() => [sprong, lives - 99, nanVlieg.length])]);
+    }
+    console.log('      ', JSON.stringify(rij));
+    zeg(rij.every(r => r[1]) && rij.slice(0, 4).every(r => !r[2] && !r[3]), 'in het echte spel: de backjump haalt de dolk uit de lucht (0,8 tot 2,6 Amir weg)');
   }
   if (wil('komt')){
     await start('speer');
@@ -77,7 +130,7 @@ const srv = http.createServer((q, r) => {
     await start(w);
     const staand = await page.evaluate(() => ['haal2', 'haal2x', 'springw'].map(a => a + ': ' + [0.5, 0.9, 1.3].map(v => speel(a, v, 1).length).join('/')));
     await page.evaluate(() => stel(3, 1)); await page.keyboard.down('ArrowDown'); await page.waitForFunction(() => duckT >= 1);
-    const uit = await page.evaluate(() => { const r = []; for (const a of ['haal2', 'haal2x', 'springw']) for (const k of [-1, 1]) for (let v = 0.2; v < 3; v += 0.1){ const x = speel(a, v, k); if (x.length) r.push(a + ' ' + v.toFixed(1) + ' kant ' + k + ' beeld ' + x); } return { r, d: duckShare }; });
+    const uit = await page.evaluate(() => { const r = []; for (const a of ['haal2', 'haal2x', 'springw'].concat(nanFixAan() ? 'haal2y' : [])) for (const k of [-1, 1]) for (let v = 0.2; v < 3; v += 0.1){ const x = speel(a, v, k); if (x.length) r.push(a + ' ' + v.toFixed(1) + ' kant ' + k + ' beeld ' + x); } return { r, d: duckShare }; });
     if (w === 'speer'){ await page.evaluate(() => { const s = stel(0.8, 1); nanZet(s, 'haal2'); }); await page.waitForFunction(() => N().fr >= 18); await foto('bukken'); }
     await page.keyboard.up('ArrowDown');
     zeg(!uit.r.length, w + ': gebukt (' + uit.d.toFixed(2) + ') raakt geen enkele wervel, staand wel (' + staand.join(', ') + ') ' + uit.r.slice(0, 4).join('; '));
@@ -86,7 +139,7 @@ const srv = http.createServer((q, r) => {
   if (wil('spring')){
     await start('speer');
     const u = await page.evaluate(LV => { const r = {}; for (const k of [-1, 1]) for (const v of [0.6, 0.9, 1.2]){ const st = speel('haal4', v, k), ok = []; for (let t = -0.4; t < 0.4; t += 0.04) if (!speel('haal4', v, k, t).some(f => f < 12)) ok.push(t.toFixed(2)); r[k + '/' + v] = [st.length, ok]; }
-      const h = speel('haal1', 0.9, 1), ver = speel('haal1', LV === 3 ? 3 : 2.2, 1); return { r, h, ver }; }, LV);   // Test 3 heeft een uitval
+      const h = speel('haal1', 0.9, 1), ver = speel('haal1', LV >= 3 ? 3 : 2.2, 1); return { r, h, ver }; }, LV);   // Test 3 heeft een uitval
     console.log('      ', JSON.stringify(u.r));
     zeg(Object.values(u.r).every(q => q[0] >= 1 && q[1].length >= 2), 'een sprong op tijd gaat over de steek, staand raakt hij');
     zeg(u.h.length === 2 && !u.ver.length, 'de kruishaal raakt twee keer van dichtbij (' + u.h + ') en niet als je weg stapt');
@@ -118,7 +171,7 @@ const srv = http.createServer((q, r) => {
     zeg(r.gewoon === 1 && r.leeg === 2 && r.worp === 2 && r.hand === 2 && r.geest === 2, 'open telt dubbel, en Golden Opportunity geeft zijn volle schade ' + JSON.stringify(r));
     zeg(r.wankel === 'geraakt' && r.door === 'haal1', 'hij wankelt op de eerste treffer, en een slag loopt door');
   }
-  if (wil('terug') && LV === 3){                   // na een eigen worp hijgt hij: elke klap dubbel, een speer altijd raak (NAN_TEMPO.hijgTot)
+  if (wil('terug') && LV >= 3){                   // na een eigen worp hijgt hij: elke klap dubbel, een speer altijd raak (NAN_TEMPO.hijgTot)
     await start('speer');
     const r = await page.evaluate(() => { const uit = []; const D = 1 / 60;
       for (const [a, licht] of [['worpk', false], ['worpg', true]]) for (const soort of ['steek', 'stok', 'vuur', 'worp']){
@@ -130,6 +183,20 @@ const srv = http.createServer((q, r) => {
       return uit; });
     for (const q of r) zeg(q[2] > 1.6 && q[2] < 2.6 && q[3] && q[4] === 2 && q[5] === 'geraakt' && q[6] === 2 && q[7] === 1, 'na ' + q[0] + ', ' + q[1] + ': ' + q[2] + ' s open; ' + q[4] + ', ' + q[6] + ' en daarna ' + q[7] + ' schade');
     for (const f of [1, 6, 13, 20]){ await page.evaluate(f => { const s = stel(1.6, 1); nanZet(s, 'hijg'); s.fr = f; s.flash = 0; s.worpOpen = Infinity; s.openFlits = f === 1 ? 0.25 : 0; paused = true; }, f); await page.waitForTimeout(250); await foto('hijg_' + f); await page.evaluate(() => { paused = false; }); }
+  }
+  if (wil('simpel') && LV >= 3){                  // zonder steek; de sprong in de wervel is een gewone aanval, en daarna hijgt hij
+    await start('speer');
+    const r = await page.evaluate(() => { const D = 1 / 60, uit = { zak: {}, staand: [], buk: [], hijg: [] };
+      const s0 = stel(1, 1); s0.hp = 14; s0.maxHp = 14; for (let i = 0; i < 100; i++){ const k = ndoPlan(s0); uit.zak[k] = (uit.zak[k] || 0) + 1; }
+      for (const v of [1.9, 2.2, 2.5, 2.9]){ uit.staand.push(speel('springw', v, 1).length); duckShare = 0.68; uit.buk.push(speel('springw', v, 1).length); duckShare = 1; }
+      for (const hp of [14, 5]){ const s = stel(2.4, 1), w = world; s.maxHp = 14; s.hp = hp; s.wacht = 0; ndoSlaat(s, 'springw'); const rij = []; let open = 0, t = 0;
+        for (; t < 7; t += D){ world = w; invuln = 9; updateNando(s, D, reiPl, reiCl); if (rij[rij.length - 1] !== s.anim) rij.push(s.anim); if (s.worpOpen > 0) open += D; else if (open) break; } uit.hijg.push([hp, rij.join('>'), +open.toFixed(2)]); }
+      let n = 0, w0; for (let i = 0; i < 40; i++){ const s = stel(2.6, 1); s.hp = 14; s.maxHp = 14; w0 = world; s.gezien = true; s.wacht = 0; s.worpT = 9; s.lad = 0; s.sprongT = 0; s.sprongKeus = false; if (i) s._sprongZak = window.Z; for (let q = 0; q < 6; q++){ world = w0; invuln = 9; updateNando(s, D, reiPl, reiCl); } window.Z = s._sprongZak; if (s.anim === 'springw') n++; }
+      uit.kans = n; world = w0; lives = 99; return uit; });
+    console.log('      ', JSON.stringify(r));
+    zeg(!r.zak.haal4 && r.zak.haal1 > 40 && (r.zak.haal2 || r.zak.haal2x) > 25, 'geen steek meer in zijn zak'); zeg(r.staand.every(q => q >= 1) && r.buk.every(q => q === 0), 'de sprong raakt staand vanaf 1,9 tot 2,9 Amir, en gebukt nooit');
+    zeg(r.hijg.every(q => /hijg/.test(q[1]) && q[2] > 1.4 && q[2] < 2), 'na de sprong hijgt hij, ook na de dubbele wervel'); zeg(r.kans === 20, 'op middelafstand springt hij een op twee keer (' + r.kans + ' van 40)');
+    for (const [a, fr] of [['haal1', 2], ['springw', 3], ['springw', 12]]){ await page.evaluate(([a, fr]) => { const s = stel(1.8, 1); nanZet(s, a); s.fr = fr; s.flash = 0; s.houd = null; if (fr < 5){ s.tellVol = 1; s.tell = 0.05; } paused = true; }, [a, fr]); await page.waitForTimeout(250); await foto('aanloop_' + a + '_' + fr); await page.evaluate(() => { paused = false; }); }
   }
   if (wil('worp')){
     await start('speer');

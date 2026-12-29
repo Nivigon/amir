@@ -178,12 +178,13 @@ er niets voor, stel er niets voor voor, test er niet op en zet het niet als open
 wijziging iets op de telefoon, dan is dat geen reden om het te laten. Pas als de opdrachtgever er zelf weer over begint,
 komt de telefoon terug.
 
-**18. Belangrijke Grok-beelden staan in de repo, en de opdrachtgever downloadt ze zelf.** Is een Grok-afbeelding
-goedgekeurd of de bron van een asset of personage, dan downloadt de opdrachtgever het origineel in volle kwaliteit (en soms
-de clip, als mp4) en komt het in de `bron/`-map naast dat asset of personage, met de Grok-ID in de bestandsnaam
-(`plaat_grok_<id>.jpg`, `clip_grok_<id>.mp4`). Zo hoeft niemand later in Grok te zoeken en heeft hij ze zelf ook.
-Stuur hem zodra een ontwerp goedgekeurd is de link naar de Grok-pagina (`https://grok.com/imagine/post/<id>`), geen
-directe link naar het plaatje; een uitsnede die je zelf uit de browser haalde mag er tot dan staan, het origineel gaat voor.
+**18. Goedgekeurde Grok-beelden staan in de repo, en Claude zet ze er zelf in.** Op verzoek van de opdrachtgever
+(29-12-2026; eerder downloadde hij ze zelf). Is een Grok-afbeelding of clip goedgekeurd of de bron van een asset of
+personage, dan haalt Claude het originele bestand op via Toms Chrome, controleert het (SHA-256 gelijk aan wat Grok geeft)
+en zet het in de `bron/`-map naast dat asset, met de hele Grok-ID in de bestandsnaam (`plaat_grok_<id>.jpg`,
+`clip_grok_<id>.mp4`). De stappen staan in het claude.ai-project (`claude/grok_ophalen_via_browser.md`). Een schermopname
+is geen origineel: staat er toch een, zet dat dan in `notities/licentielog.md` en vervang hem zodra het kan. Alleen als het
+ophalen echt niet lukt, vraag je Tom om de download, met de link naar de Grok-pagina (`https://grok.com/imagine/post/<id>`).
 
 **19. Een kwetsbaar moment van een vijand beweegt.** Op verzoek van de opdrachtgever (03-12-2026): een strafvenster,
 uitrustmoment, wankel, vastzittend wapen of ander open moment van een vijand is nooit een stilstaand beeld. Hij hijgt,
@@ -215,4 +216,4 @@ voor een enkele modus bij. De testlevels zijn de reeks Mwenge, de levels met het
 **23. Een aanval heeft vijf stukken.** Op verzoek van de opdrachtgever (28-12-2026): elke nieuwe vijand krijgt van het begin af aan een langere
 aanloop, en de rest van de tijd goed verdeeld over versnelling, haal, klap en herstel, met een echte beweging naar voren in de haal. Neem dus nooit
 het tempo van de Grok-clip over. De tabel met richtgetallen staat in `notities/art-stijl.md` ("Een aanval bouw je in vijf stukken"), het voorbeeld
-is `NAN_TEMPO` (N'ondo). Meet het na voor je het laat zien: tijd tot het eerste raakbeeld, en hoeveel Amir hij naar voren komt.
+is `NAN_TEMPO` (N'dondo). Meet het na voor je het laat zien: tijd tot het eerste raakbeeld, en hoeveel Amir hij naar voren komt.

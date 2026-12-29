@@ -23,7 +23,7 @@ Waar die elkaar tegenspreken, geldt de nieuwste afspraak; wat verouderd is staat
 - Wapens van elk personage worden vlak groen #00FF00 getekend, zodat het wapen in code te kiezen is. Controleer de hoofdmaat.
 - Speeranimaties altijd in de Mkuki-skin (zie notities/personages.md). Controleer de outfit voor elke generatie.
 - Claude maakt Grok-voorstellen zelf in Toms Chrome; Tom de prompt geven is alleen de terugvaloptie.
-- Goedgekeurde beelden: stuur Tom de link naar de Grok-pagina; hij downloadt het origineel naar `bron/` (regel 18).
+- Goedgekeurde beelden: haal het origineel zelf op, controleer het en zet het in `bron/`; Tom hoeft niets te downloaden (regel 18).
   Zet het goedgekeurde beeld ook in `notities/licentielog.md` (regel 21).
 - Grote ontwerpresultaten één beeld per bestand tonen, niet verkleind op een contactblad.
 - Eerst laten zien, dan pas de repo in (Tom, 14-12-2026): voorstellen (beelden, contactbladen, gifjes) eerst in de chat,
@@ -56,7 +56,7 @@ werkten: "same brush as the weathered tower wall", "NOT a photo, NOT a 3D render
 ### Een aanval bouw je in vijf stukken (regel 23, Tom, 28-12-2026)
 
 Grok geeft de beweging, niet de timing: elk beeld duurt in de clip even lang (rond 40 ms), en dan voelt een aanval traag en zonder klap.
-Zet daarom bij elke nieuwe vijand de tijden zelf, meteen bij het inbouwen. Gemeten aan N'ondo (`NAN_TEMPO`, kruishaal en steek):
+Zet daarom bij elke nieuwe vijand de tijden zelf, meteen bij het inbouwen. Gemeten aan N'dondo (`NAN_TEMPO`, kruishaal en steek):
 
 | stuk | wat je ziet | tijd | richtgetal |
 | --- | --- | --- | --- |

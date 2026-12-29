@@ -23,6 +23,7 @@ De velden met een langere uitleg staan in `notities/velden.md`; hieronder kort.
 | `rugMax` | reserve-speren op de rug: 1 in de hand plus zoveel op de rug (0 tot 5; zonder dit veld 1, `RUG_STANDAARD`, overal behalve een level met `geenSpeer`; `rugMax: 0` zet hem uit) (zie `notities/velden.md`) |
 | `brekerKeuze` | `true`: op het keuzescherm (en na R) met of zonder schildbreker: de Shield Piercer, of de stokken als schildbreker. Zonder dit veld is de schildbreker er altijd: de Shield Piercer of de Gold King sticks (`brekerNu`). Met dit veld en zonder schildbreker breekt niets de kooi als hij gedekt is; met telt elke stok (Test 109, notities/kooiman-bang.md) |
 | `geestspeer` | `true`: je speer is de elite speer Golden Opportunity (GS, Test 114), met rechtsonder het paneel Spear: tune |
+| `ringen` | de ringen die Amir in dit level draagt, hooguit twee; nu alleen `['raaf']` bij de vuurspuwer (`SRAAF`, Mwenge 14, zie `notities/ring-of-ravens.md`) |
 | `wachtTune` | `true`: rechtsonder het paneel Guard: tune met de schuiven van de vechtende stadswacht (WV, Test 113) |
 | `carTune` | `true`: rechtsonder het paneel Caracal: tune met de schuiven van de caracal (Stad 25). De spawn `k: 'caracal'` kent `aan: 'paal'` of `'wacht'`, zie `notities/caracal.md` |
 | `tickets` | het aanvalsticket: `true` aan, `false` uit, of een object met eigen getallen (`voor`, `achter`, `afstand`, `pauze`, `wacht`, ...); zonder veld `TICKET.standaard` (nu uit). Met `ticketKeuze: true` kies je het aan het begin en na R (alleen Test 96, zie `notities/ticket.md`) |
@@ -35,8 +36,8 @@ De velden met een langere uitleg staan in `notities/velden.md`; hieronder kort.
 | `dakRand` | `true`: het dak van een huis houdt als vloer 0,12 Amir binnen de muur op, zodat Amir niet half naast het huis in de lucht staat (achter de kartels zie je geen dak); een trapbalkon loopt evenver de muur in. Aan in Co-op, City Survival, de Co-op episodes en de Maker; een nieuw level krijgt `dakRand: true` (zie "Achter de kartels" in `notities/stad.md`) |
 | `hoogUitzicht` | `true`: gestapelde dikke grondlagen zien er op hoogte hetzelfde uit als de basis (zie `notities/velden.md`) |
 | `camKlem` | `true`: de camera klimt precies mee met de vloer waar Amir op staat, zonder het omhoogkijken van een klimlevel (`klimLift`), zodat hij op elke hoogte even hoog in beeld staat en je op een hoog terras niet steeds meer vloer ziet (Stad 17, Stad 18 en Co-op: Ishmul) |
-| `rotsgrens` | `{huis, uit, dicht}`: een grens van rotsen die open en dicht kan, zoveel Amir vanaf de linkermuur van dat huis; nu alleen Stad 26 (`RGRENS`, `notities/verfhof.md`). Alleen in een level met `verfhof` |
-| `vasteMaat`, `huisMargeL`, `rotslaag` | de wereld rekent op elk scherm met deze hoogte en de camera zoomt het verschil weg (`schaalH`, `maatRek`); een eigen marge links van het buitenste huis; de rotslaag in de verte zonder `rotsgrens`. Nu alleen The Broken Tower (`notities/multiplayer.md`) |
+| `rotsgrens` | `{huis, uit, dicht}`: een grens van rotsen die open en dicht kan, zoveel Amir vanaf de linkermuur van dat huis; Stad 26 (met een knop) en klein Kofara (altijd dicht) (`RGRENS`, `notities/verfhof.md`). Alleen in een level met `verfhof` |
+| `vasteMaat`, `huisMargeL`, `rotslaag` | de wereld rekent op elk scherm met deze hoogte en de camera zoomt het verschil weg (`schaalH`, `maatRek`); een eigen marge links van het buitenste huis; de rotslaag in de verte zonder open `rotsgrens`. `vasteMaat` en `huisMargeL` alleen The Broken Tower, `rotslaag` ook klein Kofara (`notities/multiplayer.md`) |
 | `view` | een getal van 0,5 tot 1: uitgezoomd spelen; een nieuw level krijgt standaard `view: 0.8` (zie `notities/velden.md`) |
 | `camera` | `true` of `{voor, verken, vecht, telefoon}`: de meekijkende camera. Vooruitkijken in de looprichting, en op een laptop 0,75 onderweg en 0,8 in een gevecht; een telefoon houdt 0,8 en kijkt minder ver vooruit. Gaat boven `view`; in een arena neemt de arena-camera het over en geldt `view`. De standaard voor een nieuw level (Test 51 tot en met 55 en de Maker); in de sandbox de knop Meekijken (`CAM`, `camUpdate`) |
 | `worp` | `'schaal'` zet de schaalworp aan: de hoek loopt op zolang je vasthoudt, van vlak tot 30 graden (`THR_HOEK_MAX`); zonder dit veld de twee trappen. In de sandbox de knop Worp onder Speerworp |
@@ -57,9 +58,10 @@ De velden met een langere uitleg staan in `notities/velden.md`; hieronder kort.
 | `onstKeuze` | `true`: aan het begin en na R kies je Lives of Invulnerable (`duoKeuze.onst`); de stoklevels |
 | `vacht` | `true` (naast `broekKeuze`): bij elke start en na R kies je een van de zes outfits voor de stokken, broek en leeuwenvacht samen (`VACHT.outfits`, alleen Test 92, zie "de outfits van de stoktribe" in `notities/stokken.md`) |
 | `wapenKeuze` | `false`: dit testlevel laat niet kiezen. Standaard kies je in elk level uit een testreeks (niet de tutorial) aan het begin en na R Mkuki met de speer of Bhubesi met de stokken, behalve als het level al `stokken` of `geenSpeer` heeft (`wapenKeuzeAan`, `wapenKeuzeLevel`, in het scherm van `duoKeuze`) |
-| `nando` | `true`: je speelt N'ondo in plaats van Amir (`NAN`, alleen N'ondo: Test 1, zie `notities/nando.md`). Hem als vijand: een spawn `k: 'nando'` |
-| `nandoTempo` | N'ondo met de snelle haal (`NAN_TEMPO`, N'ondo: Test 3) |
-| `eindElite`, `nandoTune` | de dood van de elite speelt het level uit (nu alleen N'ondo), en het paneel N'ondo: tune (`NDO`) |
+| `nando` | `true`: je speelt N'dondo in plaats van Amir (`NAN`, alleen N'dondo: Test 1, zie `notities/nando.md`). Hem als vijand: een spawn `k: 'nando'` |
+| `nandoTempo` | N'dondo met de snelle haal (`NAN_TEMPO`, N'dondo: Test 3). In Survival, Co-op en de sandbox staat dat altijd aan (`nanTempoAan`) |
+| `nandoFix` | bovenop `nandoTempo`: de correcties aan zijn animaties (`NAN_FIX`, alleen N'dondo: Test 4) |
+| `eindElite`, `nandoTune` | de dood van de elite speelt het level uit (nu alleen N'dondo), en het paneel N'dondo: tune (`NDO`) |
 | `koereiger` | `'ishmul'` of `'raid'`: de witte vogel op de plekken van die map (`KOE.plek`, `notities/koereiger.md`) |
 | `vredig` | `true`: geen vijanden, en ook geen vrije slangen of kalebassen die het spel anders bij lege `spawns` stuurt (Test 67) |
 | `rocks` | keien om op te springen: `{x, s}` |

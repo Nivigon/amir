@@ -20,8 +20,21 @@ zien welke abilities hij veel of niet gebruikt en waar, en welke kit beter is.
 - **`fToets`** (alleen Torch): de laatste 40 tussentijden onder 250 ms tussen F loslaten en weer indrukken, in ms. Onder de 50 telt de druk niet (`VS.stuiter`).
   Veel getallen net boven de 50: de toets trilt na, zet `stuiter` hoger. Vooral boven de 100: hij drukt echt twee keer.
 - **`kleurmis`**: alleen als er een frame zonder zijn outfit in beeld kwam (`KLEURMIS`): het aantal en de eerste zes namen. Hoort er niet te staan.
+- **`kb`** (28-12-2026): per vijand uit het Kill Book hoe vaak hij hem doodde (`k`) en hoe vaak die hem doodde (`d`), sinds de vorige regel. Het Apps Script telt het op in het
+  tabblad Kill Book (`notities/kill-book.md`).
 - **`perRonde`** (Survival en Co-op, `tlogRonde`): dezelfde tellers per ronde, alleen wat erbij kwam. Per rij `r` (ronde), `t` (seconden), `m` (moves),
   `g` (geraakt door), `k` (eigen kills) en `e` (effecten). De winkel en de pauze horen bij de ronde ervoor.
+- **De lagmeting** (29-12-2026, `LAGM`, `lagSpoor`, `lagStilKlaar`, `lagRonde`): waardoor het spel hangt of trager wordt.
+  - Per ronde in `perRonde` erbij: `fps` [gemiddeld, slechtste seconde], `js` (onze rekentijd per beeld in ms), `v` (de meeste vijanden tegelijk)
+    en `mb`, het geheugen in MB aan het eind van de ronde: [JS-heap, losse doeken, plaatjes]. De heap alleen in Chrome. De doeken alleen met
+    `DOEK_CPU` (Chromebook-profiel of 4 GB), daarbuiten 0. De plaatjes zijn een bovengrens: alles wat geladen is, uitgepakt; de browser mag het loslaten.
+  - Per vastloper in `stil.l` erbij: `br` [hoe lang het beeld volgens de browser duurde, hoeveel daarvan onze code was] met `wie` (de functie waar
+    die code begon), `js` (onze tijd van het beeld ervoor), `mb` (de heap), `pl` (plaatjes die er vlak voor of tijdens binnenkwamen, met de eerste
+    drie) en `dk` (nieuwe doeken en hun MB).
+  - Zo lees je het: `br` bijna helemaal onze code is het spel zelf (kijk naar `dk` en `pl`); `br` lang met weinig code is de browser (opruimen,
+    plaatjes uitpakken, tekenen); in Chrome geen `br` is het toestel of de grafische kant. Loopt `mb` per ronde op terwijl `js` gelijk blijft en de
+    fps zakt, dan is het geheugen. Bij te weinig werkgeheugen duurt ook onze eigen code langer, dus kijk altijd naar het verloop.
+  - `python3 tools/logkijk.py log.csv --lag --tester rosa --vanaf 2026-12-29` zet het onder elkaar. Test: `node tools/lagmeting_test.js`.
 - **soort `gids`** (27-12-2026, een eigen regel, geen potje): `wat` is `pijl 1`, `pijl 2` (de pijl naar How to fight gezien) of `geopend` (de gids voor het eerst open). Zie `notities/vechtgids.md`.
 
 Een regel van voor 25-12-2026 heeft deze velden niet. Alles gaat mee in de kolom `extra`: aan de Sheet en het Apps Script verandert niets.

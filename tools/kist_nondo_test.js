@@ -1,4 +1,4 @@
-// De kist van N'ondo naast die van Reinier (Co-op solo op Ishmul, 1920x1080): eigen plaatjes, eigen maat, allebei op de grond,
+// De kist van N'dondo naast die van Reinier (Co-op solo op Ishmul, 1920x1080): eigen plaatjes, eigen maat, allebei op de grond,
 // open met het buitvenster, geen 404. Meldt OK of FOUT, met foto's.
 // node tools/kist_nondo_test.js [uitmap]          (standaard /tmp/kist_nondo)
 const { chromium } = require('playwright');
@@ -30,8 +30,8 @@ const srv = http.createServer((q, r) => {
   });
   await p.waitForFunction(() => imgReady(KIST.nando.img) && imgReady(KIST.nando.openImg) && imgReady(KIST.baas.img), null, { timeout: 20000 });
   await wacht(1200); await foto('1_dicht');
-  meld(await p.evaluate(() => kistSoort(kisten[0]) === KIST.nando && kistSoort(kisten[1]) === KIST.baas), 'N\'ondo en Reinier hebben elk hun eigen kist');
-  meld(await p.evaluate(() => kistBij() === kisten[0]), 'Amir staat bij de kist van N\'ondo');
+  meld(await p.evaluate(() => kistSoort(kisten[0]) === KIST.nando && kistSoort(kisten[1]) === KIST.baas), 'N\'dondo en Reinier hebben elk hun eigen kist');
+  meld(await p.evaluate(() => kistBij() === kisten[0]), 'Amir staat bij de kist van N\'dondo');
   await p.evaluate(() => kistE()); await wacht(900);
   meld(await p.evaluate(() => kisten[0].open && !!buitUI), 'hij gaat open, met het buitvenster');
   await foto('2_open');

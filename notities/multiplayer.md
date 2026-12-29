@@ -723,7 +723,9 @@ er iets veranderde (een sleutel per kaartje). Proef: `node tools/mptest.js --tea
 
 ### Reinier in Survival (gebouwd, 01-12-2026)
 
-N'ondo is de tweede elite en doet mee op dezelfde manier: `MPC_ELITES`, `mpcElites`, `MPC.nando`; zie `notities/nando.md`, "N'ondo in Co-op en Survival".
+N'dondo is de tweede elite en doet mee op dezelfde manier: `MPC_ELITES`, `mpcElites`, `MPC.nando`; zie `notities/nando.md`, "N'dondo in Co-op en Survival".
+Sinds 28-12-2026 is hij in Co-op en Survival de versie van N'dondo: Test 3 (`NAN_TEMPO`). Drie lessen voor elke vijand over de lijn: stuur nooit Infinity (`mpcWaarde` maakt er `null`
+van), laat een klok bij de gast zelf doorlopen en stuur alleen bij op een gebeurtenis (`wind`, `ladK`), en laat bij een open moment tellen wat de gast zag toen hij sloeg (`od` in `mh`).
 
 `MPC.reinier`, `mpcReiKnikker(k)`, `mpcAu2Daz`, `reiMijn`, `reiTrekCoopStap`; in de lobby `MP_SOORTEN` met `uit: true` (standaard uit, de eerste
 soort die zo begint: `mpStandaard`).
@@ -1038,7 +1040,8 @@ looprand erboven, geen lift. Je loopt een rondje: rechts via de drie richels omh
   er ruim overheen; lopend haal je bres 1 niet en bres 2 alleen vanaf de rand. In Co-op is er geen doorval: de bres is de weg terug.
 - **Tekenen** (`arnBresTeken`, vanuit `arnTeken`): over de plaat `bresN.webp` (met puin) of `bresN_kaal.webp` (zonder). Op `achter4.webp`
   stonden twee mannen en een kind op die plek; het lapje `bres_volk.webp` (`tools/arena_bres_volk.py`) haalt ze weg, het publiek op de
-  tribune blijft. Zonder bres staan ze er gewoon, en de lege arena slaat het lapje over. De maten staan in `ARN_META` (`bressen`,
+  tribune blijft. Sinds 28-12-2026 ligt het lapje er altijd (ook zonder bres), want de mensen op de looprand zijn nu levend
+  (`ARN_VOLK`, notities/arenameester.md); de lege arena slaat het over. De maten staan in `ARN_META` (`bressen`,
   `bresVolk`), overgenomen uit `arena.json`.
 - **Het puin** is alleen decor. Los ligt het klaar (`bresN_puin.webp`, `puin` in `ARN_META`): kaal plus puin is de hele bres, voor de
   interactie die Tom later wil. Het spel laadt die laag nog niet.
@@ -1684,6 +1687,7 @@ verhalen. In de code heet hij nog `phoenix`. Hij zit in dezelfde tas als het har
   - De herinnering aan het begin van de ronde staat boven de actiebalk (`zhPlantMeld`), want `flashHint` zit in The Raid achter de balk van de poort. Het vakje gloeit zolang hij niet geplant is, en als je een teamgenoot kunt wekken.
 - **Het effect** (`IMP`): 3,8 s opbouw (`opbouw`, met de hartslag van `zhSlagTijden`): het lijk brandt tot as, een smeulend spoor met vonken loopt over de grond naar het zaad, wortels van licht groeien de grond in, het wordt donker. Dan de
   bliksem, een vuurzuil en grondvuur (de vellen van `VF`), en hij verschijnt gloeiend (`zhAsAlfa`, `impBeeld`) met twee vleugels van vlammen op zijn rug, die met hem meelopen en uitdoven. Geen leeuw en geen brul.
+  Waar de vleugels op zijn rug vastzitten verschilt per wapen (`IMP.vlPlek`, gekozen met `impWapen`), want elke Amir staat anders in zijn beeld. Tom stelde ze af in het bord "Vuurvleugels plaatsen" (artifact buiten het spel, 29-12-2026); rennen heeft geen eigen plek.
   Tom stelde de getallen af in het bord "Impundulu Seed tuner" (artifact buiten het spel, stand van 27-12-2026: de standaard); de namen in `IMP` zijn dezelfde. `impAchter` tekent achter Amir (in `zhTeken`), `impVoor` over alles heen (in `zhTauNa`).
 - **Niets hangt in de lucht**: `impVloer` loopt vanaf het zaad de vloer na per 8 px, van trede tot trede (`vsTrapH`, net als het vuur op een trap), en `impWeg` doet dat van het lijk naar het zaad. Grondvuur, gloed, wortels en as volgen die vloer en stoppen
   bij een ravijn, een muur of de rand van een galerij; elke trede heeft zijn eigen strook. Over een gat ligt geen spoor, daar springen alleen de vonken over. Op planken of een brug (`impVast`) blijven de wortels in het hout (`IMP.plank`).
@@ -2378,6 +2382,12 @@ maar er gaat geen leven af en er komt geen banner. Dat beslist de host; is de de
 host (`dzo`, niet in `MP_DOOR`, per speler in `DSV.net`, opnieuw bij elke `mpCoopStart`). Testers en andere spelers zien geen
 knop en geen melding. Stond een van de twee dit potje aan (`DSV.ooit`), dan stuurt de log van de designer geen `team` mee, zodat
 het potje niet in de highscores komt; een tester in hetzelfde team logt zijn eigen regel wel gewoon.
+
+**Beginnen met een bijzonder wapen (29-12-2026).** Alleen in Survival solo ziet de designer in de lobby, blok Shop, het vinkje
+"Start with Kovu (sticks) or Golden Opportunity (spear) (designer)" (`pvp.inst.coop.beginWapen`). Met de stokken begint hij met Kovu,
+met de speer met Golden Opportunity, ook na opnieuw starten; de fakkel krijgt niets. `mpStart` zet het uit als hij geen designer is, niet solo speelt
+of een episode kiest, `mpcBeginWapen` geeft het wapen voor het level laadt. Zo'n potje telt niet voor de highscores (`DSV.ooit`).
+Test: `node tools/beginwapen_test.js`.
 
 **Reset en End the game (26-12-2026).** In het pauzemenu staat voor de designer een knop **Designer**, die een vak openklapt (`#pzds`,
 `dsvSpelersToon`) met de twee knoppen hierboven, een regel per speler (naam, alive of down, **Reset**) en **End the game for everyone**

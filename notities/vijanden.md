@@ -29,7 +29,7 @@ De regels voor wat jij mag neerzetten staan in `notities/regels.md` (regel 7, 12
 | --- | --- | --- |
 | Reinier, de bijlveteraan (en Reinier v2) | `REI`, `REI2` | notities/reinier.md |
 | Reina, de Rubywarden | `REINA` | notities/reina.md |
-| N'ondo, de lezer met de rode jas (Test 2, de sandbox, en een optie in Co-op en Survival) | `NDO`, `NAN` | notities/nando.md |
+| N'dondo, de lezer met de rode jas (Test 2, de sandbox, en een optie in Co-op en Survival) | `NDO`, `NAN` | notities/nando.md |
 
 ## Bazen
 

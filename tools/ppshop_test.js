@@ -9,10 +9,10 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
   fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'Content-Type': TYPE[path.extname(f)] || 'application/octet-stream' }); r.end(e ? '' : d); }); }).listen(0);
 let f=0;const meld=(o,t)=>{console.log((o?'OK   ':'FOUT ')+t);if(!o)f++};
 (async()=>{const b=await chromium.launch();
-const nieuw=async(ls,vp,saldo=62,bez=['mk3','titel:Lazy Lion','naam:~tomcadeau1'])=>{const c=await b.newContext({viewport:vp||{width:1366,height:768}});const p=await c.newPage();p.fouten=[];p.koop=[];
+const nieuw=async(ls,vp,saldo=62,bez=['mk3','titel:Lazy Lion','naam:~tomcadeau1'],vers=false)=>{const c=await b.newContext({viewport:vp||{width:1366,height:768}});const p=await c.newPage();p.fouten=[];p.koop=[];
  p.on('pageerror',e=>p.fouten.push(e.message));p.on('response',r=>{if(r.status()==404)p.fouten.push('404 '+r.url())});
  const st={punten:saldo,bezit:bez.slice()};
- await p.route('**/script.google.com/**',r=>{const q=r.request();if(q.method()=='POST'){let m={};try{m=JSON.parse(q.postData())}catch(e){}if(m.soort=='pp_geef')st.punten+=m.punten;if(m.soort=='pp_koop'&&/^naam/.test(m.item))return r.fulfill({contentType:'application/json',body:'{"ok":false}'});if(m.soort=='pp_koop'){p.koop.push(m.item);st.punten-=/^titel/.test(m.item)?1:50;st.bezit.push(m.item)}}r.fulfill({contentType:'application/json',body:JSON.stringify({ok:true,...st,pin:'1234'})})});
+ await p.route('**/script.google.com/**',r=>{const q=r.request();if(q.method()=='POST'){let m={};try{m=JSON.parse(q.postData())}catch(e){}if(m.soort=='pp_geef')st.punten+=m.punten;if(m.soort=='pp_koop'&&/^naam/.test(m.item))return r.fulfill({contentType:'application/json',body:'{"ok":false}'});if(m.soort=='pp_koop'){p.koop.push(m.item);st.punten-=/^titel/.test(m.item)?1:50;st.bezit.push(m.item)}}const nw=vers&&q.method()=='GET'&&/actie=pp&/.test(q.url());if(nw)vers=false;r.fulfill({contentType:'application/json',body:JSON.stringify({ok:true,...st,pin:'1234',...(nw?{nieuw:true}:{})})})});
  await p.addInitScript(o=>{for(const k in o)if(localStorage.getItem(k)==null)localStorage.setItem(k,o[k])},{'amir.tester':'proef','amir.rol':'tester',...ls});
  await p.goto('http://127.0.0.1:'+srv.address().port+'/index.html',{waitUntil:'domcontentloaded',timeout:90000});await p.waitForFunction(()=>typeof ppMenuOpen==='function'&&typeof mpSoloOpen==='function');await p.waitForTimeout(1500);return p};
 const shop=async()=>{const p=await nieuw();const w=n=>p.waitForTimeout(n);
@@ -34,11 +34,12 @@ const shop=async()=>{const p=await nieuw();const w=n=>p.waitForTimeout(n);
  await p.keyboard.press('Escape');await p.evaluate(()=>{pvp.solo=true;pvp.spelers=[0];pvp.klaarVan={};mpKnoppen()});meld(await p.evaluate(()=>pvp&&!pp.open),'Esc: terug in de lobby');
  await p.evaluate(()=>{ppWinOpen()});await w(200);await p.evaluate(()=>mpStart());await w(1500);meld(await p.evaluate(()=>!pp.open&&!startEl.inert),'start: de shop sluit');
  meld(!p.fouten.length,'geen fouten '+p.fouten.join(' | '))};
-// het welkomstcadeau: een nieuwe tester krijgt het een keer, wie het oude merkje heeft niet
-const cadeau=async()=>{const p=await nieuw({},null,20,[]);await p.evaluate(()=>ppMenuOpen());await p.waitForSelector('#ppcadeau',{timeout:20000}).catch(()=>{});
+// het welkomstcadeau: een nieuwe tester krijgt het een keer, een bestaande speler niet, met of zonder merkje
+const cadeau=async()=>{const p=await nieuw({},null,20,[],true);await p.evaluate(()=>ppMenuOpen());await p.waitForSelector('#ppcadeau',{timeout:60000}).catch(()=>{});
  meld(await p.evaluate(()=>!!document.getElementById('ppcadeau')&&pp.punten===70&&!ppTitels().length),'nieuwe tester: 50 erbij, geen titel te zien');
  await p.evaluate(()=>{document.querySelector('#ppcadeau button').click();ppWinDicht();mpSoloOpen()});await p.waitForTimeout(2500);meld(await p.evaluate(()=>pp.punten===70&&!document.getElementById('ppcadeau')),'de tweede keer niet');
- const q=await nieuw({});await q.evaluate(()=>ppMenuOpen());await q.waitForTimeout(3000);meld(await q.evaluate(()=>pp.punten===62)&&!q.koop.length,'met het oude merkje: niet nog eens');meld(!p.fouten.length&&!q.fouten.length,'cadeau zonder fouten '+p.fouten.concat(q.fouten).join())};
+ const q=await nieuw({});await q.evaluate(()=>ppMenuOpen());await q.waitForFunction(()=>pp.punten!=null&&!pp.bezig,null,{timeout:60000});await q.waitForTimeout(2500);meld(await q.evaluate(()=>pp.punten===62)&&!q.koop.length,'met het oude merkje: niet nog eens');
+ const o=await nieuw({},null,20,[]);await o.evaluate(()=>ppMenuOpen());await o.waitForFunction(()=>pp.punten!=null&&!pp.bezig,null,{timeout:60000});await o.waitForTimeout(2500);meld(await o.evaluate(()=>pp.punten===20&&!document.getElementById('ppcadeau'))&&!o.koop.length&&!o.fouten.length,'bestaande speler zonder merkje: geen cadeau');meld(!p.fouten.length&&!q.fouten.length,'cadeau zonder fouten '+p.fouten.concat(q.fouten).join())};
 // Torch: Baobab Smoke van iedereen, een oude gratis keuze valt terug, kopen, en Skin en Fun vallen terug op Mkuki
 const vuur=async()=>{const p=await nieuw({'amir.mpvuur':'1','amir.vuuroutfit':'vu10'},null,150,[]);const w=n=>p.waitForTimeout(n);p.setDefaultTimeout(60000);
  await p.evaluate(()=>mpSoloOpen());await p.evaluate(()=>mpWijzig(()=>{pvp.inst.modus='coop'}));await p.waitForFunction(()=>mpVuur()&&va&&va.data&&vaBinnen());await w(4000);

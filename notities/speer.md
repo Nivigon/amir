@@ -217,6 +217,7 @@ opdrachtgever (23-11-2026): de stok en de speer kozen hij uit Grok-platen, de na
 
 - **Ardhi's Grip** (`ardhi`, Sticks, 80, na Hardwood): de derde keuze naast Lion Claw en Gold King (`sluit` is nu ook een
   lijst). Slaat als Hardwood (`stokHoutNu` geeft 4), de skin is `STOK.skins.ardhi` (`karakters/amir/stokken_ardhi/`).
+- **De kont van Ardhi's Reach is kaal** (Tom, 28-12-2026): `kont_kaal` in `tools/ardhi_bak.py` haalt daar de groene ranken weg (`KONT`).
 - **Ardhi's Reach** (`ardhireach`, Spears, 40, een per speerplek): net als de Pathfinder wordt een gewone speer die je
   draagt de soort `ardhi` (`ardhiStap`). Liggend, op de rug en in de worp `javTeken` met `design/speer/ardhi/jav.png`, in
   Amirs handen `mkSpeerTeken` met `bron/ar_<hoek>.png` en `ar` in `los.json`. In de speervolgorde na de Pathfinder.
@@ -271,7 +272,7 @@ print de regel voor `ARDHI.speer` (de hoogte verandert met `DIKKER`).
 
 ## de elite speer: Golden Opportunity (`GS`, `gsStap`, `gsWerp`, `gsTref`, `gsTreffer`)
 
-Duka maakt hem van Brother's Blade, de drop van de elite N'ondo (`DZWAARD`, `notities/nando.md`; Co-op en Survival), voor Mkuki, zoals Kovu dat is
+Duka maakt hem van Brother's Blade, de drop van de elite N'dondo (`DZWAARD`, `notities/nando.md`; Co-op en Survival), voor Mkuki, zoals Kovu dat is
 voor de stokken. Het idee is van Tom (27-12-2026). Hij zit in Co-op (Survival, The Raid, The Heist en de Episode, zie "In Co-op"
 hieronder), in Test 114 (`geestspeer: true`) en in de sandbox (de knop Golden Opportunity). `gsAan` zegt of je hem hebt.
 
@@ -292,7 +293,7 @@ hieronder), in Test 114 (`geestspeer: true`) en in de sandbox (de knop Golden Op
   onthouden van het beeld over, net als bij de Pathfinder.
 - **Vol worden** geeft een flits, een ring, een barst vonken en een klank, en in de actiebalk springt het vak op in goud.
 - **In Co-op** (Tom, 27-12-2026).
-  - **Niet te koop** (Tom, 27-12-2026): hij komt alleen van Duka, die hem maakt van het zwaard uit de kist van N'ondo (`dukaKovuKrijg`, `buitSpeerGeef`), dus alleen op de maps waar N'ondo komt.
+  - **Niet te koop** (Tom, 27-12-2026): hij komt alleen van Duka, die hem maakt van het zwaard uit de kist van N'dondo (`dukaKovuKrijg`, `buitSpeerGeef`), dus alleen op de maps waar N'dondo komt.
     Een per speler (`mpKoop().gouden`), hij neemt een speerplek in (`mpcSpeciaalTel`).
   - **Niemand staat stil.** Tom wil in Co-op geen stilstaand beeld: `gsStop` doet daar niets, en lopen breekt de uitgestrekte houding
     na de worp meteen af (`gs.pose` in `gsStap`). In Test 114 blijft de korte stop op een treffer.

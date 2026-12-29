@@ -1,8 +1,8 @@
 # Kill Book: het boek met alle vijanden, en de knoppen in de menubalk
 
-Stand 28-12-2026: **gebouwd** (stap 1, 2 en 3), kop `// ---- het Kill Book` in `index.html`, alles onder `KB` en `kb*`. Nog niet gebouwd: de guides van elites en bazen, en
-de killteller (zie onderaan). De tab Guides in de shop wacht op het Apps Script (`notities/play-points.md`, stap 5).
-Proef: `node tools/killbook_test.js [--deel spel|menu]`, samen `node tools/mptest.js --killbook --spelers 2`, alles `node tools/test.js killbook`.
+Stand 28-12-2026: **gebouwd** (stap 1, 2 en 3), kop `// ---- het Kill Book` in `index.html`, alles onder `KB` en `kb*`. Nog niet gebouwd: de guides van elites en bazen (zie onderaan).
+De killteller zit er sinds dezelfde dag in; op testernaam telt hij pas als het Apps Script hem kent (zie "De killteller"). De tab Guides in de shop wacht op het Apps Script (`notities/play-points.md`, stap 5).
+Proef: `node tools/killbook_test.js [--deel spel|menu|tel]`, samen `node tools/mptest.js --killbook --spelers 2`, alles `node tools/test.js killbook`.
 
 ## Besloten door Tom
 - Een boek met alle vijanden en hun beschrijving, zoals een pokedex. De naam is **Kill Book**, met een eigen knop (geen tab in het questlog).
@@ -11,7 +11,7 @@ Proef: `node tools/killbook_test.js [--deel spel|menu]`, samen `node tools/mptes
 - Na de tutorial (The Snake Pit) krijg je alle beesten gratis. In The Back Streets verdien je na elk level een beschrijving.
 - Guides van elites en bazen zijn een extreem zeldzame drop, voorlopig alleen in Survival of de andere single player campagnes, niet in The Back Streets of het begin. Ze zijn **alleen een drop**, niet te koop met Play Points.
 - **Nog geen guides van elites en bazen zonder zijn toestemming**: geen beschrijving, geen drop en geen dropkans.
-- Het opengeslagen boek krijgt eerst een tijdelijk uiterlijk, Claude Code maakt dat zelf.
+- Het opengeslagen boek is het zwarte boek van de knop, opengeslagen (voorstel A; vervangt het tijdelijke uiterlijk). Afgevallen: B, een houten trofeeenkast met vakjes.
 - Het plaatje: `design/killbook/kill_book.webp` (zwart leer met schedel), zoals het is, ook op de knop. Bron: `design/killbook/bron/` (het linker boek van de plaat).
 - Het questlog krijgt ook zijn knop: het open boekje (`design/missie/questlog.webp`), toets **L**, naast de tas.
 - De toetsen moeten goed te zien zijn, misschien bij mouse-over.
@@ -26,18 +26,23 @@ Proef: `node tools/killbook_test.js [--deel spel|menu]`, samen `node tools/mptes
 - In het hoofdmenu staat de knop `#btnkillbook` bij de Play Points Shop.
 
 ## Het boek
-- **Wie erin staat**: `KB.soorten`, 16 stuks: 6 beesten, 7 bandieten, 3 elites (Elite Guard, Reinier, N'ondo). Niet wat alleen in het Test Lab staat: de panter, de baviaan, Nyundo, Murghtaan,
+- **Wie erin staat**: `KB.soorten`, 16 stuks: 6 beesten, 7 bandieten, 3 elites (Elite Guard, Rainibe, War Veteran (codenaam Reinier), N'dondo). Niet wat alleen in het Test Lab staat: de panter, de baviaan, Nyundo, Murghtaan,
   Reina, de caracal en Joyembe. Een vijand erbij: een regel in `KB.soorten`, een tak in `kbSoort`, een regel in `tools/killbook_portret.py` (maakt `design/killbook/portret/<id>.webp`)
   en daarna `gen-offline-manifest.py`.
 - **Drie standen** (`kbStand`): silhouet met ???, gedood (beeld en naam), guide (beschrijving, zwakke plek, lore). Een guide van een vijand die je nog niet doodde laat de bladzijde al zien, met "Not killed yet."
 - Een elite heeft `elite: true` en nooit tekst, zak of prijs. De bladzijde zegt ook niet dat er een guide zou kunnen zijn.
 - **De kill** komt uit `vijandDood` (`kbKill`), een keer per vijand (`kbGeteld`). Samen telt hij voor wie de laatste klap gaf (`mkDoor`, net als de multikill); een gast hoort het met `{t: 'kb', s: id}`.
   Een val of een kei telt samen voor niemand. De sandbox en de Test van de Maker tellen niet mee.
-- **Bewaard** per testernaam op het apparaat (`amir.killbook.<naam>`, `kbO`): `g` gedood, `b` guide gevonden, `z` de knikkerzakken, `n` nieuw en nog niet bekeken, `k` guides waarvan je het al weet, `l` de knop licht op.
-- **Een geschilderd boek**: het uiterlijk is alleen `.kbboek`, de inhoud staat in `.kblinks` en `.kbrechts` op de plek van `KB.vlak`. Zet het beeld in `KB.beeld`, de maat in `KB.maat` en de twee vlakken in `KB.vlak`; de rest verandert niet.
+- **Bewaard** per testernaam op het apparaat (`amir.killbook.<naam>`, `kbO`): `g` gedood, `b` guide gevonden, `z` de knikkerzakken, `n` nieuw en nog niet bekeken, `k` guides waarvan je het al weet, `l` de knop licht op, `t` hoe vaak je hem doodde, `d` hoe vaak hij jou, `w` wat nog niet in een logregel zat.
+- **Het geschilderde boek** (Tom koos voorstel A, 28-12-2026): `design/killbook/open_boek.webp` (`KB.beeld`), gemaakt door `tools/killbook_boek.py` uit twee Grok-platen in `design/killbook/bron/`.
+  De schedel op de rug komt van de tweede plaat, want Grok liet hem op het boek weg. `KB.maat` is het boek zelf, `KB.uit` hoeveel de schedel er boven en het lint er onder uitsteekt,
+  `KB.vlak` waar de twee bladzijden liggen. `kbSchaal` houdt de schedel in beeld en in het spel de menubalk vrij; het lint mag daar over de skillbalk hangen, in het hoofdmenu past het helemaal.
+- **De lijst links**: twee kolommen met beeld, naam en in rood hoe vaak je hem doodde. De lore rechts staat in Homemade Apple, het handschrift van het missievenster.
+- **Het grote beeld rechts** is hooguit 160 px hoog en 44% breed (`.kbplaat img`; Tom, 28-12-2026: de helft kleiner). Het boek schaalt tot 1,5 keer mee en een scherp scherm verdubbelt dat nog eens,
+  dus groter wordt een portret van 440 px hoog wazig.
 - **Taal**: `kbToon` en `kbMeldStap` gaan door `tz`, met regels in `TAAL_NL`; een `[V]` in de tekst wordt een toetsje. Namen blijven Engels.
   De beschrijvingen worden een voor een met Tom doorgenomen (Engels en Nederlands, in lijn met de tips van The Back Streets), te beginnen met de bandiet. Klaar sinds 29-12-2026; de elites krijgen geen tekst. Het boek is algemeen: noem geen los level of modus (Tom, 29-12-2026). **Eenvoudig Engels** (Tom): korte zinnen en gewone woorden, dus "after he hits" en niet "after the crack". Goedgekeurd: Bandit, Whip Man (rechtop is hoog, laag blijven is laag; "borst" en "rug naar je toe" las verwarrend en is ook uit straat 2), Chaser, Shield Bandit, Crossbowman, Cage Man, Jasusi, Sand Snake, Nightfang, Moonwind Viper, Stoneglow, Scorpion, Hyena. Zet een tekst er pas in na zijn akkoord; tot dan blijft die bladzijde Engels.
-- De lijst links past net zonder scrollen (zes op een rij). Komt er een rij bij, kijk dan of dat nog zo is: de test meldt het ("elke bladzijde past").
+- De lijst links past net zonder scrollen (twee op een rij). Komt er een rij bij, kijk dan of dat nog zo is: de test meldt het ("elke bladzijde past").
 
 ## De guides
 `kbGids(id)` leidt af of je hem hebt; alleen wat je vond of kocht wordt bewaard. Daardoor krijgt wie iets al eerder haalde zijn guides vanzelf.
@@ -48,13 +53,85 @@ Proef: `node tools/killbook_test.js [--deel spel|menu]`, samen `node tools/mptes
 - De designer heeft alle guides (regel `ppHeeft`), zonder dat er iets oplicht.
 - De voortgang van The Snake Pit en The Back Streets is per apparaat, het boek per testernaam.
 
+## De killteller
+
+Per speler twee getallen per vijand. **Hoe vaak jij hem doodde** staat in het boek onder zijn naam ("Killed 37 times", ook bij een elite) en in de lijst links. **Hoe vaak hij jou doodde**
+wordt alleen geteld: de speler ziet het nog niet (Tom, 28-12-2026).
+
+- **Een kill** telt in `kbGedood`, met dezelfde regels als de bladzijde (samen voor wie de laatste klap gaf, niet in de sandbox of de Test van de Maker). Er wordt geteld sinds
+  28-12-2026: wie je daarvoor doodde heeft wel een bladzijde maar nog geen aantal.
+- **Een dood** telt in `kbDood` (uit `amirSterf`) bij de vijand van de laatste klap, `tlog.dader`. Die komt uit het tweede argument van `tlogHint(naam, vijand)`, vlak voor
+  `hurtPlayer`. Een nieuwe aanval van een vijand uit het boek: geef daar de vijand mee, of het id van zijn bladzijde. Een val, een ravijn of een speler in het Duel telt bij niemand.
+  Beslist de host over een klap op een gast, dan gaat het id mee in `au2` (`kb`); een dolk draagt het zelf (`d.kb`).
+- **Versturen**: nooit een regel per kill. Wat erbij kwam gaat als `kb` mee in de volgende regel van de tester-log (`kbWegVeld`, `tlogVast`):
+  `{"k":{"bandit":3},"d":{"cage":1}}`. Het staat dus ook in de kolom `extra`, zonder iets aan het script te doen.
+- **Terughalen**: bij het openen van het boek vraagt `kbVraag` de totalen (`?actie=killbook`), hooguit eens per 30 s en alleen als er geen regel onderweg is. Een getal gaat nooit
+  omlaag. Een vijand die je op een ander apparaat doodde krijgt hier ook zijn bladzijde. De designer telt ook mee.
+- Zonder het script hieronder klopt alles op het apparaat zelf. Wat je speelt voor het script erin staat, telt niet mee in het tabblad (wel in `extra`).
+
+### Het stuk Apps Script
+
+Het hangt aan de Sheet "Amir testers log" (Extensies, Apps Script), naast dat van de Play Points (`notities/play-points.md`: `ppH`, `ppNorm`, `ppTekst` en `ppMetLock` komen daarvandaan).
+Het maakt zelf het tabblad **Kill Book**: een rij per speler en vijand, met `gedood` (hij doodde de vijand) en `doodDoor` (de vijand doodde hem). De proef voert precies dit blok uit.
+
+1. In `doPost(e)`, onder de regel `try { ppVerdien(ppH); } catch (x) {}`:
+
+```
+  try { kbRegel(ppH); } catch (x) {}
+```
+
+2. In `doGet`, naast de regel `if (p.actie === 'pp' ...`:
+
+```
+  if (p.actie === 'killbook') return notitieAntwoord(kbLijst(p));
+```
+
+3. Onderaan het script:
+
+```js
+// ---- het Kill Book: hoe vaak een speler elke vijand doodde, en elke vijand hem (KB in het spel) ----
+const KB_TAB = 'Kill Book', KB_KOP = ['naam', 'vijand', 'gedood', 'doodDoor', 'bijgewerkt'];
+function kbTab(){
+  const ss = SpreadsheetApp.openById(NOTITIE_SHEET);
+  let sh = ss.getSheetByName(KB_TAB);
+  if (!sh){ sh = ss.insertSheet(KB_TAB); sh.appendRow(KB_KOP); sh.setFrozenRows(1); }
+  return sh;
+}
+function kbRijen(sh){
+  const n = sh.getLastRow() - 1;
+  return n < 1 ? [] : sh.getRange(2, 1, n, KB_KOP.length).getValues();
+}
+function kbSchoon(v){ return String(v).replace(/^'/, ''); }
+// uit elke regel van de tester-log met een veld kb: optellen; een regel telt een keer (rid)
+function kbRegel(h){
+  if (!h || h.sleutel !== 'amir-tester-2026' || !h.kb) return;
+  const naam = ppNorm(h.tester), k = h.kb.k || {}, d = h.kb.d || {};
+  const getal = v => Math.max(0, Math.min(5000, Math.floor(Number(v)) || 0));
+  const ids = Object.keys(Object.assign({}, k, d)).filter(id => /^[a-z]{2,20}$/.test(id)).slice(0, 60);
+  if (!naam || !ids.length) return;
+  ppMetLock(() => {
+    const c = CacheService.getScriptCache();
+    if (h.rid && c.get('kb' + h.rid)) return;
+    const sh = kbTab(), rijen = kbRijen(sh), nu = new Date();
+    for (const id of ids){
+      const i = rijen.findIndex(r => kbSchoon(r[0]) === naam && r[1] === id);
+      if (i < 0) sh.appendRow([ppTekst(naam), id, getal(k[id]), getal(d[id]), nu]);
+      else sh.getRange(i + 2, 3, 1, 3).setValues([[(Number(rijen[i][2]) || 0) + getal(k[id]), (Number(rijen[i][3]) || 0) + getal(d[id]), nu]]);
+    }
+    if (h.rid) c.put('kb' + h.rid, '1', 21600);
+  });
+}
+// doGet: actie=killbook, de totalen van een speler
+function kbLijst(p){
+  const naam = ppNorm(p.naam), kb = { k: {}, d: {} };
+  if (!naam) return { ok: false };
+  for (const r of kbRijen(kbTab())) if (kbSchoon(r[0]) === naam){ kb.k[r[1]] = Number(r[2]) || 0; kb.d[r[1]] = Number(r[3]) || 0; }
+  return { ok: true, kb };
+}
+```
+
+4. Opslaan, en dan **Implementeren, Implementaties beheren**, potloodje bij de bestaande implementatie, **Versie: Nieuwe versie**, Implementeren (zo blijft de URL hetzelfde).
+
 ## Later, NIET bouwen
 
 **Guides van elites en bazen**: pas na toestemming van Tom.
-
-**De killteller**:
-- Per speler hoe vaak hij elke vijand doodde, zichtbaar in zijn Kill Book.
-- Per speler hoe vaak elke vijand hem doodde: alleen loggen, de speler ziet het nog niet.
-- De aantallen staan op testernaam in de Sheet, net als de Play Points, zodat het op elk apparaat klopt (Apps Script uitbreiden).
-- De tester-log (`TLOG`, `notities/testerlog.md`) heeft al een `doodsoorzaak` per poging, en kills als totaal en per wapen (`killsMet`), maar nog niet per soort vijand.
-  Tel tijdens het spelen alleen mee en stuur het mee in de regel die er toch al komt, nooit een regel per kill.

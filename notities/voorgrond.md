@@ -34,6 +34,8 @@ beeld: de plaatjes worden per soort, laag en tint een keer onscherp gemaakt en b
 
 `VOORGROND`, `VG_SOORT`, `VG_LAGEN`, `vgStandaard`, `drawVoorgrond`: onscherp gras, struiken, keien en een schedel vlak voor de camera, in twee lagen; schuift sneller dan de wereld, ook verticaal, en valt onder de grond weg. Elk level heeft er een (zie "de voorgrond hoort bij elk level")
 
+Op de kleigrond (`savGrond`) komen het gras, de struik en de kei uit `design/savanne/voorgrond/` (`sav`, `hSav`); zie `notities/savanne-keuring.md`.
+
 ## de stadsvoorgrond
 
 `VG_STAD`, `vgStad`, `vgStadThema`, `vgMixKies`, `vgStadKnoopVrij`, `vgLaadLevel`: met `voorgrond: 'stad'` krijgt een
