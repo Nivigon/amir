@@ -111,8 +111,7 @@ DOELEN = [
     ('design/drygrass_sneeuw.png', 400),
     ('design/boulder.png', 400),        # 2,6x
     ('design/boulder_sneeuw.png', 400),
-    ('design/villeaghut.png', 400),     # 2,3x  staat altijd als ver decor, dus op 60 procent
-    ('design/villeaghut_sneeuw.png', 400),
+    ('design/villeaghut_sneeuw.png', 400),     # 2,3x  staat altijd als ver decor, dus op 60 procent
     ('design/botten', 60),              # 6,4x  losse botten, allemaal klein
     ('design/grot', 60),                # 7,3x  de grotset: het plafond, de hoekstukken en
                                         # de wandtegels zijn met afstand de grootste bronnen

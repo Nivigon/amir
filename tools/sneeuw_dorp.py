@@ -2,7 +2,7 @@
 """Maakt de sneeuwversies van de hutten, de boom en de struik (bestandsnaam met _sneeuw erachter).
 
     python3 tools/sneeuw_dorp.py                  # alles opnieuw genereren
-    python3 tools/sneeuw_dorp.py villeaghut       # alleen die ene
+    python3 tools/sneeuw_dorp.py cooking_shelter  # alleen die ene
 
 Nodig: pillow en numpy (pip install pillow numpy).
 
@@ -229,12 +229,10 @@ def plant_snow(src, dst, cap=0.03, frost_leaves=True, ground_y=None, seed=7):
 
 
 # ---------------------------------------------------------------- de stukken
-# De vijf dorpshutten en de put zijn op 29-12-2026 weggehaald; hun sneeuwplaten in design/village/ blijven, maar zijn
+# De oude hut (villeaghut), de vijf dorpshutten en de put zijn op 29-12-2026 weggehaald; hun sneeuwplaten blijven, maar zijn
 # hiermee niet meer opnieuw te maken (de bron staat in de git-geschiedenis).
 HUTS = {
     # roof: de onderrand van het rieten dak, als lijn door (x, y)-punten
-    "villeaghut":          dict(src="design/villeaghut.png", ground_y=690, frost_y=540,
-                                roof=[(0, 400), (60, 435), (200, 440), (440, 450), (700, 445), (840, 435), (895, 400)]),
     "cooking_shelter":     dict(src="design/village/cooking_shelter.png", ground_y=480, frost_y=360,
                                 roof=[(0, 150), (60, 170), (200, 165), (500, 160), (800, 165), (950, 170), (1023, 150)]),
 }

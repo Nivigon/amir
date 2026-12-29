@@ -1807,7 +1807,7 @@ items/
   potions/                 hppotion.png (de drinkkalebas die gezondheid teruggeeft)
 
 design/
-  *.png / *.jpg            losse props en texturen: boulder, tree, struik, villeaghut, drygrass,
+  *.png / *.jpg            losse props en texturen: boulder, tree, struik, drygrass,
                            cliff, flatrock, grondrand, rotstextuur, savannesand, speer, stofwolk, stofsliert, einde
   bg/laag1/                verre bergen (parallax laag 1); *_sneeuw.png = de winterversie (tools/sneeuw_bg.py)
   bg/laag2/                savanneheuvels (parallax laag 2); *_sneeuw.png = idem, met sneeuw op de ruggen en de vlakte
