@@ -23,6 +23,7 @@ De velden met een langere uitleg staan in `notities/velden.md`; hieronder kort.
 | `rugMax` | reserve-speren op de rug: 1 in de hand plus zoveel op de rug (0 tot 5; zonder dit veld 1, `RUG_STANDAARD`, overal behalve een level met `geenSpeer`; `rugMax: 0` zet hem uit) (zie `notities/velden.md`) |
 | `brekerKeuze` | `true`: op het keuzescherm (en na R) met of zonder schildbreker: de Shield Piercer, of de stokken als schildbreker. Zonder dit veld is de schildbreker er altijd: de Shield Piercer of de Gold King sticks (`brekerNu`). Met dit veld en zonder schildbreker breekt niets de kooi als hij gedekt is; met telt elke stok (Test 109, notities/kooiman-bang.md) |
 | `geestspeer` | `true`: je speer is de elite speer Golden Opportunity (GS, Test 114), met rechtsonder het paneel Spear: tune |
+| `ringen` | de ringen die Amir in dit level draagt, hooguit twee; nu alleen `['raaf']` bij de vuurspuwer (`SRAAF`, Mwenge 14, zie `notities/ring-of-ravens.md`) |
 | `wachtTune` | `true`: rechtsonder het paneel Guard: tune met de schuiven van de vechtende stadswacht (WV, Test 113) |
 | `carTune` | `true`: rechtsonder het paneel Caracal: tune met de schuiven van de caracal (Stad 25). De spawn `k: 'caracal'` kent `aan: 'paal'` of `'wacht'`, zie `notities/caracal.md` |
 | `tickets` | het aanvalsticket: `true` aan, `false` uit, of een object met eigen getallen (`voor`, `achter`, `afstand`, `pauze`, `wacht`, ...); zonder veld `TICKET.standaard` (nu uit). Met `ticketKeuze: true` kies je het aan het begin en na R (alleen Test 96, zie `notities/ticket.md`) |
