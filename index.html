@@ -33418,6 +33418,8 @@ const VA = { dir: 'karakters/amir/vuur/', items: { fakkel: 'items/', kalebas: 'i
              // de ijzeren korf van de Heavy Iron Torch, per kantelstand [breed, hoog, greep x, greep y] in maten van vuur.json; beelden items/zwaar_N (brandend), _uit (de kolen smeulen) en
              // _korf (de voorste spijlen, over de vlam heen). Gemaakt met tools/vuuramir/korf.py, dat deze maten ook uitprint. De kop zit even hoog als die van de gewone fakkel
              korf: [[42.47, 135.47, 21.08, 105.87], [42.47, 134.23, 21.08, 105.56], [42.47, 121.52, 21.08, 96.26], [42.47, 95.79, 21.08, 74.87], [42.47, 68.51, 21.08, 52.86]],
+             // de gewone fakkel, de Kampvuurtak: dezelfde opzet, beelden items/tak_N (brandend) en _uit (koud), gemaakt met tools/vuuramir/tak.py. De vorige (fakkel_N) is nu alleen nog van Ilúvatar
+             tak: [[26.04, 112.84, 11.47, 92.23], [26.04, 107.88, 11.47, 87.58], [26.04, 97.34, 11.47, 79.21], [26.04, 75.64, 11.47, 60.61], [26.04, 51.77, 11.47, 40.46]],
              // de kleuren van Ilúvatar (vaWitItem): dezelfde fakkel, maar wit, met een kool van parelmoer en zilveren touwtjes. hout, kool (de bol en de nagels) en band (de touwtjes):
              // [donker, midden, licht]; kop: tot dit deel van zijn hoogte is oranje de kool
              wit: { hout: [[96, 92, 108], [226, 222, 230], [255, 255, 255]], kool: [[150, 128, 186], [232, 220, 250], [255, 255, 255]], band: [[96, 98, 118], [178, 182, 204], [240, 244, 255]], kop: 0.36 },
@@ -33464,6 +33466,7 @@ function vaLaad(){
     for (const n in J.items) va.item[n] = loadQuiet([VA.dir + VA.items[n.split('_')[0]] + n + '.png']);
     for (const n of ['kalebas_dicht', 'kalebas_open']) for (let i = 1; i <= 3; i++) va.item[n + '_' + i] = loadQuiet([VA.dir + VA.items.kalebas + n + '_' + i + '.png']);   // de drie upgrades (kalTrap)
     VA.korf.forEach((m, i) => { for (const n of ['', '_uit', '_korf']) va.item['zwaar_' + i + n] = loadQuiet([VA.dir + VA.items.fakkel + 'zwaar_' + i + n + '.webp']); });   // de Heavy Iron Torch
+    VA.tak.forEach((m, i) => { for (const n of ['', '_uit']) va.item['tak_' + i + n] = loadQuiet([VA.dir + VA.items.fakkel + 'tak_' + i + n + '.webp']); });   // de gewone fakkel
     va.data = J;
   }).catch(() => { console.warn('ontbreekt: vuur.json'); setTimeout(() => { va = null; }, 5000); }).finally(() => { laadJsonOpen--; });
 }
@@ -33542,27 +33545,29 @@ function vaWitItem(naam){
   }
   g.putImageData(d, 0, 0); return L[naam] = c;
 }
-// het plaatje van de fakkel: de gewone, de zware (z) of de witte (w), en met uit is de kop koud: de kool en de nagels grijs als as. De zware heeft eigen beelden: zijn kolen smeulen dan nog
+// het plaatje van de fakkel: de gewone (de Kampvuurtak), de zware (z) of de witte (w). De gewone en de zware hebben eigen beelden, ook met het vuur uit;
+// bij de witte wordt de kop dan hier koud gemaakt: de kool en de nagels grijs als as
 function vaFakkelItem(naam, fak, uit){
-  if (fak === 'z') return va.item[naam.replace('fakkel', 'zwaar') + (uit ? '_uit' : '')];
-  const im = fak === 'w' ? vaWitItem(naam) : va.item[naam]; if (!uit) return im;
-  const A = va.koud || (va.koud = {}), id = naam + fak; if (A[id]) return A[id];
+  if (fak !== 'w') return va.item[naam.replace('fakkel', fak === 'z' ? 'zwaar' : 'tak') + (uit ? '_uit' : '')];
+  const im = vaWitItem(naam); if (!uit) return im;
+  const A = va.koud || (va.koud = {}), id = naam; if (A[id]) return A[id];
   const w = im.naturalWidth || im.width, h = im.naturalHeight || im.height, c = document.createElement('canvas'); c.width = w; c.height = h;
   const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0);
   const d = g.getImageData(0, 0, w, h), p = d.data, kop = h * 0.5;
   for (let i = 0; i < p.length; i += 4){
     if (!p[i + 3]) continue;
     const y = (i >> 2) / w | 0; if (y > kop) break;
-    const mx = Math.max(p[i], p[i + 1], p[i + 2]), sat = mx ? (mx - Math.min(p[i], p[i + 1], p[i + 2])) / mx : 0;
-    const k = (fak === 'w' ? vlTop((mx - 150) / 60, 0, 1) * vlTop((h * 0.36 - y) / 6, 0, 1) : vlTop((sat - 0.42) / 0.14, 0, 1) * vlTop((mx - 80) / 40, 0, 1)) * vlTop((kop - y) / 8, 0, 1), as = 26 + mx * 0.22;
+    const mx = Math.max(p[i], p[i + 1], p[i + 2]);
+    const k = vlTop((mx - 150) / 60, 0, 1) * vlTop((h * 0.36 - y) / 6, 0, 1) * vlTop((kop - y) / 8, 0, 1), as = 26 + mx * 0.22;
     p[i] += (as * 1.02 - p[i]) * k; p[i + 1] += (as - p[i + 1]) * k; p[i + 2] += (as * 1.05 - p[i + 2]) * k;
   }
   g.putImageData(d, 0, 0); return A[id] = c;
 }
-// zijn maat en greep (g): die van de zware is een ander voorwerp (VA.korf). kop, waar de vlam zit, is voor allemaal gelijk
+// zijn maat en greep (g): de gewone (VA.tak) en de zware (VA.korf) zijn een ander voorwerp dan de witte. kop, waar de vlam zit, is voor allemaal gelijk
 function vaFakkelMaat(naam, fak){
-  const I = va.data.items[naam]; if (fak !== 'z') return I;
-  const M = va.korf || (va.korf = {}), [w, h, x, y] = VA.korf[+naam.slice(-1)]; return M[naam] || (M[naam] = { w, h, g: [x, y], kop: I.kop });
+  const I = va.data.items[naam]; if (fak === 'w') return I;
+  const M = va.maat || (va.maat = {}), soort = fak === 'z' ? 'korf' : 'tak', id = soort + naam, [w, h, x, y] = VA[soort][+naam.slice(-1)];
+  return M[id] || (M[id] = { w, h, g: [x, y], kop: I.kop });
 }
 // de voorste spijlen van de korf, over de vlam heen. e: het beeld (vaBeeld._va), in de ruimte van het beeld, k: de schaal
 function vaKorfTeken(e, k){
@@ -33689,7 +33694,7 @@ function vaDoek(set, f, kl = vaOutfitNu(), spul = vaSpulNu()){
   c = document.createElement('canvas'); c._u = u; c._ux = x0; c._uy = y0;
   if (uit && hand && set !== 'flex'){              // met de fakkel uit is alleen zijn kop anders: bewaar alleen dat vakje, de rest deelt hij met het gewone beeld
     const I = vaFakkelMaat('fakkel_' + e.f[3], fak), a = e.f[2] * Math.PI / 180, X = [], Y = [];
-    for (const x of [-I.g[0], I.w - I.g[0]]) for (const y of [-I.g[1], I.h * (fak === 'z' ? 0.7 : 0.52) - I.g[1]]){ X.push(e.f[0] + x * Math.cos(a) - y * Math.sin(a)); Y.push(e.f[1] + x * Math.sin(a) + y * Math.cos(a)); }
+    for (const x of [-I.g[0], I.w - I.g[0]]) for (const y of [-I.g[1], I.h * (fak === 'w' ? 0.52 : 0.7) - I.g[1]]){ X.push(e.f[0] + x * Math.cos(a) - y * Math.sin(a)); Y.push(e.f[1] + x * Math.sin(a) + y * Math.cos(a)); }
     const kx = Math.max(x0, Math.floor((Math.min(...X) - 2) * VA_K)), ky = Math.max(y0, Math.floor((Math.min(...Y) - 2) * VA_K)), n = document.createElement('canvas');
     n.width = Math.max(1, Math.min(x1, Math.ceil((Math.max(...X) + 2) * VA_K)) - kx); n.height = Math.max(1, Math.min(y1, Math.ceil((Math.max(...Y) + 2) * VA_K)) - ky);
     n.getContext('2d').drawImage(u, x0 - kx, y0 - ky); c._u = vaDoek(set, f, kl, spul.replace('u', ''))._u; c._kop = n; c._kx = kx; c._ky = ky;
@@ -34944,7 +34949,7 @@ function kovuGloed(){ return kovuGloedK > 0 ? kovuGloedK * (0.78 + 0.22 * Math.s
 // Komt Kovu voor het eerst in je hand (kovuStap), dan legt een venster uit wat hij is en hoe hij werkt (kovuUitleg),
 // een keer per sessie; in de sandbox laat de knop Kovu: uitleg hem opnieuw zien.
 const STOK_INFO = {
-  fakkel: { naam: 'Torch', img: 'karakters/amir/vuur/items/fakkel_0.png', uitleg: () => 'Tap F for a light tap, tap again for a heavy slam. Hold F to breathe fire. C drinks, and makes the next fire bigger.' },   // de vuurspuwer (mpVuur)
+  fakkel: { naam: 'Torch', img: 'karakters/amir/vuur/items/tak_0.webp', uitleg: () => 'Tap F for a light tap, tap again for a heavy slam. Hold F to breathe fire. C drinks, and makes the next fire bigger.' },   // de vuurspuwer (mpVuur)
   gewoon: { naam: 'Fighting sticks', img: 'items/winkel/hout.png', uitleg: () => 'Two plain fighting sticks. Strike, block with C, and strike during or right after a block for the counter.' },
   hout:   { naam: 'Hardwood sticks', img: 'items/winkel/hout.png' },
   klauw:  { naam: 'Lion Claw sticks', img: 'items/winkel/klauw.png' },

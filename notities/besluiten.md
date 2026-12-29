@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 29-12-2026 | De Kampvuurtak (startontwerp 7: een tak met een verkoolde kop) is de gewone fakkel van Mwenge. De vorige, met de wortelklauw, is er alleen nog in de kleuren van Ilúvatar | Tom vond de fakkels te veel op elkaar lijken, vooral als het vuur uit is | notities/vuurspuwer-kit.md, `VA.tak` |
 | 29-12-2026 | Het waterrad in de haven (Stad 27) heeft tien losse, dichte bakken die aan het rad hangen en zwaaien, en geschilderd bewegend water uit een Grok-clip. Vervangt het rad met open bakken van eerder vandaag | Tom: bakken mogen ook dicht zijn of los meebewegen, het water zag er nog suf uit, en het moet een pronkstuk zijn | notities/haven.md |
 | 29-12-2026 | De aambeeldslag (Mwenge 15) komt nu niet in de winkel: hij staat als idee in de Sheet. Mwenge houdt Heavy, Ilúvatar en de upgrades van zijn kalebas | Dat is voor nu genoeg (Tom) | notities/vuurspuwer-kit.md |
 | 29-12-2026 | In de winkel heet Charms nu Upgrades, met Full Circle, Ground slam of Shoulder slam erbij. In het doek rechts staat Improve in plaats van Upgrades (woord gekozen door Claude) | Tom: skills horen niet bij Torch, Supplies, Team of Charms, en een eigen bordje voor maar een skill is te veel | notities/multiplayer.md |
