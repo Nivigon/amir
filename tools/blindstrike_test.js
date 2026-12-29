@@ -149,6 +149,10 @@ function speler(opties){
     if (st.spar){
       const b = sparBan();
       if (opties.over && wachtend && b && mentor.speerT > 1){ B.log.push(['spar: overslaan', B.t.toFixed(1)]); los(); reeks = [[30, 'e', 'tik']]; return; }
+      if (mentor.sp && mentor.sp.fase === 'vraag' && mentor.sp.t > 3.2 && wachtend){   // de vraag: een keer op echte snelheid trainen, dan door
+        if (atkFrame < 0){ B.log.push([mentor.sp.echt ? 'vraag: door' : 'vraag: trainen', B.t.toFixed(1)]); B.shot++; los(); reeks = [[2, mentor.sp.echt ? 'e' : 'f', 'tik'], [30, 'x', false]]; }
+        return;
+      }
       if (!b || !wachtend || rol || !onGround){ los(); return; }
       const d = b.x - world, k = d < 0 ? 'ArrowLeft' : 'ArrowRight';
       if (sparOpen(b)){

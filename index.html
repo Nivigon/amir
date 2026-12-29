@@ -11983,16 +11983,16 @@ const TEST_115 = Object.assign({}, TUT_4, {
     const S = TUT_4.mentor.stations.slice(), i = S.findIndex(q => q.eis === 'popStof'), j = S.findIndex(q => q.proef) - 1, laatste = S[j];
     S.splice(j, 1, Object.assign({}, laatste, { seg: undefined, kijk: undefined, ok: 'That is the blind strike too.' }),
       { zeg: ['A man is also open when he swings and misses.', 'Look, a bandit comes. His sword is slow.',
-              'Roll [V] when he lifts it. He misses. Then turn around and stab [F]. Or press [E] to go on.'],
+              'Roll [V] when he lifts it. He misses, and you see the gold ring. Turn around and stab [F]. Or press [E] to go on.'],
         vrij: true, tot: -3000, spar: true, eis: 'spar', over: 'No matter. He runs home. Come.',
         nogSpeer: 'Pick up your spear first. [E]', seg: laatste.seg, kijk: false, okDuur: 2,
-        ok: ['He missed, and you were ready. Full Circle!', 'Now go to the gate. Bring your spear. Come.'] });
+        ok: ['Good. Watch for the gold ring.', 'Now go to the gate. Bring your spear. Come.'] });
     S.splice(i + 1, 0,
-      { zeg: ['A blind man is open. Watch what your spear does then.', 'Throw sand again. Then go close and stab him. [F]'], vrij: true, tot: -2300,
+      { zeg: ['A blind man is open. Then you see a gold ring around him.', 'Throw sand again. See the ring? Go close and stab. [F]'], vrij: true, tot: -2300,
         combo: { n: 1, venster: 10, draai: true }, eis: 'combo', okDuur: 3,
-        ok: ['Did you see that? You spin around, and nothing can hit you.', 'That is the Full Circle. You only stab. It comes when a man is open.'] },
+        ok: ['Did you see that? You spin around, and nothing can hit you.', 'That is the Full Circle. Gold ring? Then stab.'] },
       { zeg: 'Once more. Sand, go close, stab.', vrij: true, tot: -2300,
-        combo: { n: 1, venster: 10, draai: true }, eis: 'combo', ok: 'Good. Remember: first open, then stab.', okDuur: 2.4 });
+        combo: { n: 1, venster: 10, draai: true }, eis: 'combo', ok: 'Good. First the gold ring, then stab.', okDuur: 2.4 });
     return S;
   })() })
 });
@@ -28383,7 +28383,32 @@ function fcNaOnkw(){ return kitKoop('fc') && !fcRondNu() ? FC.naKit : FC.naOnkw;
 // en playerX zijn dan van hem, mpcTrefferVanGast)
 function fcDuwKan(s){ return !!fcSoort && atkCombo && !gifTikNu && !comboX && !(s.fcDuwT > bavKlok - FC.duwT * 1000); }
 function fcDuw(s, soort){ s.fcDuwT = bavKlok; shoveDuw({ s, soort }, Math.sign(s.x - playerX()) || 1, 0); return true; }
-function fcOpenZet(s){ s.fcOpenTot = bavKlok + (s.spar ? SPAR.open : FC.openT) * 1000; }   // hij sloeg mis: even open
+function fcOpenZet(s){                              // hij sloeg mis: even open
+  s.fcOpenDuur = (s.spar && !s.sparEcht ? SPAR.open : FC.openT) * 1000; s.fcOpenTot = bavKlok + s.fcOpenDuur;
+  if (fcRingAan()) rolLesToon(FC_RING.toon, 0.5, true);
+}
+// Het teken dat een vijand open is (Tom, 29-12-2026): een gouden ring om hem heen die leegloopt, met een tingel als hij verschijnt.
+// Nu alleen in de les (fcLes, Test 115); een misser gaf tot dan toe in het hele spel geen teken.
+const FC_RING = { r: 0.68, hoog: 0.56, dik: 0.035, in: 0.14, toon: { hz: 1180, vol: 0.14 } };   // straal, hart en dikte in delen van Amir
+function fcRingAan(){ return !sandbox && !!(level && level.fcLes); }
+// x, voet: zijn plek op het scherm; deel: hoeveel van de tijd er nog is (1 tot 0); t: s sinds hij open ging
+function fcRingTeken(x, voet, scale, deel, t){
+  const F = FC_RING, A = CHAR_H * scale, p = Math.min(1, t / F.in), R = A * F.r * (1.5 - 0.5 * p), y = voet - A * F.hoog;
+  ctx.save();
+  ctx.globalAlpha *= p; ctx.lineCap = 'round';
+  const g = ctx.createRadialGradient(x, y, R * 0.55, x, y, R * 1.15);     // een zachte gouden gloed, het sterkst bij de ring
+  g.addColorStop(0, 'rgba(255,200,70,0)'); g.addColorStop(0.8, 'rgba(255,205,80,' + (0.3 + 0.1 * Math.sin(t * 9)) + ')'); g.addColorStop(1, 'rgba(255,200,70,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R * 1.15, 0, Math.PI * 2); ctx.fill();
+  ctx.lineWidth = A * F.dik; ctx.strokeStyle = 'rgba(40,24,8,0.45)';
+  ctx.beginPath(); ctx.arc(x, y, R, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = '#ffd35a';
+  ctx.beginPath(); ctx.arc(x, y, R, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0, Math.min(1, deel))); ctx.stroke();
+  ctx.restore();
+}
+function fcRingVijand(s, x, voet, scale){
+  const over = (s.fcOpenTot || 0) - bavKlok;
+  if (over > 0 && s.fcOpenDuur && fcRingAan()) fcRingTeken(x, voet, scale, over / s.fcOpenDuur, (s.fcOpenDuur - over) / 1000);
+}
 // Van de galerij geslagen (op verzoek van de opdrachtgever): de terugslag van de draaislag stopt niet aan de rand van
 // een galerij of dak in de stad, maar slaat de vijand eraf, naar de straat eronder. Alleen als die plek veilig is:
 // gewone grond (geen ravijn, geen kraam, geen lagere galerij, geen gang), niet voorbij een wand of de levelgrens, niet
@@ -38203,7 +38228,7 @@ function mentorUpdate(dt){
   m.speerT = spear ? (m.speerT || 0) + dt : 0;             // hoe lang hij de speer al vastheeft (popOverE)
   if (st.reflex) popReflex(m, st, dt, uitgepraat);         // The Blind Strike: reageren op de roep (de eis 'reflex')
   if (st.combo) popCombo(m, st, dt, uitgepraat);           // The Blind Strike: blind en dan de rol-worp (de eis 'combo')
-  if (st.spar) sparStap(m, uitgepraat);                    // Test 115: de bandiet die eerst moet missen (de eis 'spar')
+  if (st.spar) sparStap(m, uitgepraat, dt);                    // Test 115: de bandiet die eerst moet missen (de eis 'spar')
   if (st.proef) proefStap(m, st, dt, uitgepraat);          // The Blind Strike: de proefbandiet (de eis 'proef')
   if (dicht && gedaan && uitgepraat && m.t > 1 && (st.seg != null || st.ok)){
     m.faalT = 0; m.fase = 'ok'; mentorOkDeel(m, st, 0);
@@ -38454,7 +38479,8 @@ function popOverE(){
   const st = mentorAan() && mentor.fase === 'wacht' ? mentorStation() : null;
   if (!st || !st.over || !spear || rolW || thr || !(mentor.speerT > POP_OEF.overNa)) return false;
   mentor.deel = mentorDelen(st).length - 1;                  // hij hoeft niet uit te praten
-  mentor.eis.over = 1; mentorEvent(st.eis);
+  if (!(st.spar && mentor.sp && mentor.sp.i === mentor.i && mentor.sp.fase !== 'les')) mentor.eis.over = 1;   // SPAR: na de les is E gewoon doorgaan
+  mentor.faalT = 0; mentorEvent(st.eis);
   if (st.spar) sparWeg();
   return true;
 }
@@ -38479,7 +38505,9 @@ function popTeken(d, groundY, scale, cx){
   const kop = voet - P.hoog * CHAR_H * scale;
   const cb = mentorAan() && mentor.cb && mentor.cb.fase === 'open' ? mentor.cb : null;
   if (cb || nu - (d.blindT == null ? -99 : d.blindT) < P.blindToon) stofTeken(px, kop, {}, scale);   // blind: de zandsterretjes
-  const R = mentorAan() ? popRing(d) : null;                // het venster: een ring die leegloopt, met de seconden erin
+  const draai = cb && popDraaiSt();                          // Full Circle: dezelfde gouden ring als om een open vijand
+  if (draai) fcRingTeken(px, voet, scale, 1 - cb.t / mentorStation().combo.venster, cb.t);
+  const R = mentorAan() && !draai ? popRing(d) : null;                // het venster: een ring die leegloopt, met de seconden erin
   if (R) popRingTeken(px, kop - CHAR_H * scale * 0.32, scale, R);
   const K = mentorAan() ? popKnoppen() : null;               // welke knoppen: het wolkje in de stijl van "[E] Talk"
   if (K) knopWolk(px, kop - CHAR_H * scale * (R ? 0.49 : 0.12), praatSinds('pop' + K.join(''), true), K);
@@ -38671,7 +38699,7 @@ function popCombo(m, st, dt, uitgepraat){
   const e = popEvPak(m);
   if (o.fase === 'wacht'){
     if (!stofA) stofKoel = 0;                                // ook na mis zand: meteen weer klaar
-    if (e.stof){ o.fase = 'open'; o.t = 0; return; }
+    if (e.stof){ o.fase = 'open'; o.t = 0; if (C.draai) rolLesToon(FC_RING.toon, 0.5, true); return; }
     if ((e.rol || e.worp || (C.draai && e.steek)) && m.faalT <= 0){ mentorZeg('Blind it first! [DOWN] and hold [F].', 2.4); m.faalLos = true; }
     return;
   }
@@ -38747,15 +38775,33 @@ function proefStap(m, st, dt, uitgepraat){
 // Hij komt van rechts aanrennen als de gids uitgepraat is, haalt traag uit en ligt na een misser langer open dan elders. Alleen een
 // draai van Full Circle terwijl hij miste telt; al het andere ketst af en de gids zegt waarom. Na `n` keer valt hij, en is de eis
 // 'spar' gedaan. Slaat de speler het over (E, `over`), dan rent hij weg.
+// Drie fasen (mentor.sp): 'les' (traag, met de knoppen erbij), dan 'vraag' (in het echt is hij sneller: F traint door, E gaat verder)
+// en 'echt' (het tempo en de opening van het echte spel, zonder knoppen, alleen de gouden ring), en daarna weer de vraag.
 const SPAR = { n: 2, traag: 0.6, open: 2.2, inv: 0.25, knock: 160, marge: 700,   // traag: het tempo van zijn uithaal; open: zo lang (s) ligt hij open; marge: de draai landt zoveel ms na de steek
   tint: 'sepia(0.6) saturate(1.5) brightness(1.1)', weg: 1.6,
   vroeg: 'Too soon! Let him miss first. Roll. [V]', zand: 'No sand this time. Let him miss. Roll. [V]', worp: 'No throw. Let him miss, then stab. [F]',
-  geraakt: 'He hit you! Roll when he lifts his sword. [V]', goed: 'Full Circle! Once more.' };
+  geraakt: 'He hit you! Roll when he lifts his sword. [V]', goed: 'Full Circle! Once more.',
+  prijsT: 2, naVraag: 0.6,   // zo lang (s) prijst hij je eerst, en zo lang na de vraag telt F pas (een steek die nog liep is geen antwoord)
+  prijs: 'He missed, and you were ready. Full Circle!', prijsEcht: 'Fast! That was a real fight.',
+  vraag: 'A real bandit is faster, and the ring is short. Train at real speed? [F] Go on? [E]', vraagNa: 'Train once more? [F] Go on? [E]',
+  start: 'Now at real speed. Roll [V], then stab [F].' };
 function sparBan(){ return bandieten.find(b => b.spar && b.state !== 'dood' && b.state !== 'weg' && !b.sparWegT) || null; }
-function sparStap(m, uitgepraat){
-  if (!uitgepraat || m.eis.spar || sparBan()) return;
+function sparStap(m, uitgepraat, dt){
+  if (!uitgepraat || m.eis.spar) return;
+  if (!m.sp || m.sp.i !== m.i) m.sp = { i: m.i, fase: 'les', t: 0, echt: false };
+  const o = m.sp;
+  o.t += dt;
+  if (o.fase === 'vraag'){
+    const vraagt = o.t > SPAR.prijsT;
+    mentorZeg(vraagt ? (o.echt ? SPAR.vraagNa : SPAR.vraag) : o.echt ? SPAR.prijsEcht : SPAR.prijs, 0.2); m.faalLos = true;
+    const steekt = atkFrame >= 0 || !!thr;
+    if (steekt && !o.stak && o.t > SPAR.prijsT + SPAR.naVraag){ o.fase = 'echt'; o.echt = true; o.t = 0; mentorZeg(SPAR.start, 2.6); m.faalLos = true; }
+    o.stak = steekt;
+    return;
+  }
+  if (sparBan() || o.fase === 'echt' && o.t < 1) return;
   const x = Math.min(world + W / 2 / viewZoom() + 160, cliffAt().wall - 200), b = makeBandiet(x, 1);
-  b.base = terrainH(x); b.spar = true; b.sparN = 0; b.sluipVrij = true; b.zWacht = false; b.tint = SPAR.tint;
+  b.base = terrainH(x); b.spar = true; b.sparEcht = o.fase === 'echt'; b.sparN = 0; b.sluipVrij = true; b.zWacht = false; b.tint = SPAR.tint;
   banLaadIdle(banVariant(b));
   bandieten.push(b);
 }
@@ -38766,7 +38812,7 @@ function sparTref(s){
   if (fcSoort && atkCombo && (s.fcOpenTot || 0) > bavKlok - SPAR.marge){
     s.fcOpenTot = 0; s.verblind = 0; s.sparN++;
     s.hp = s.sparN >= SPAR.n ? 1 : 9;
-    if (s.sparN >= SPAR.n) mentorEvent('spar'); else sparZeg(SPAR.goed);
+    if (s.sparN >= SPAR.n) Object.assign(mentor.sp, { fase: 'vraag', t: 0, stak: true }); else sparZeg(SPAR.goed);
     return true;
   }
   banClang(s.x); s.flash = 0.15; s.inv = SPAR.inv; s.invVan = banWie();
@@ -38785,7 +38831,7 @@ function sparWegStap(s, dt, plats, cliff){
 }
 // de knoppen boven zijn hoofd: rollen als hij uithaalt, steken als hij open ligt
 function sparKnoppen(s, x, top, scale){
-  const aan = mentorAan() && mentor.fase === 'wacht' && !s.sparWegT && spear && s.state !== 'dood';
+  const aan = mentorAan() && mentor.fase === 'wacht' && !s.sparWegT && !s.sparEcht && spear && s.state !== 'dood';
   const steek = aan && sparOpen(s), rolK = aan && !steek && s.state === 'slag' && s.frame < BAN.klap;
   const tS = praatSinds('sparsteek', !!steek), tR = praatSinds('sparrol', !!rolK);
   if (steek || rolK) knopWolk(x, top - CHAR_H * scale * 0.2, steek ? tS : tR, steek ? POP_KNOP.draai : POP_KNOP.ontwijk);
@@ -83591,7 +83637,7 @@ function updateBandiet(s, dt, plats, cliff){
   if (s.slagKlok > 0) s.slagKlok = Math.max(0, s.slagKlok - dt);   // de aanvalsklok na een shove (SHOVE.na)
   s.t += dt;
   if (s.spar && s.sparWegT){ sparWegStap(s, dt, plats, cliff); return; }
-  if (s.spar && s.state === 'slag' && s.frame < BAN.klap) dt *= SPAR.traag;   // Test 115: hij haalt traag uit
+  if (s.spar && !s.sparEcht && s.state === 'slag' && s.frame < BAN.klap) dt *= SPAR.traag;   // Test 115: hij haalt traag uit
   if (!(s.air > 0) && !s.gjOpRiet) s.base = opstapVolg(s, vloerBij(s.x, s.base), dt);   // over een opstapje glijdend (in de galerijsprong heeft hij zijn landingsvloer al)
   if (!s.dropping && !(s.air > 0) && !s.gjOpRiet) rijsDraagtMob(s, dt);   // mee omhoog en omlaag met een lift of rijzend blok
 
@@ -83717,7 +83763,7 @@ function updateBandiet(s, dt, plats, cliff){
     if (s.state !== 'idle'){ banSet(s, 'idle'); s.stokStunIdle = true; }
     banAnim(s, dt); return;
   }
-  if (s.spar && s.rust > 0 && !s.knock && (s.state === 'run' || s.state === 'idle') && banIdleKlaar(s)){   // Test 115: hij ligt lang open, dan staat hij uit te hijgen in plaats van op de plaats te rennen
+  if (s.spar && !s.sparEcht && s.rust > 0 && !s.knock && (s.state === 'run' || s.state === 'idle') && banIdleKlaar(s)){   // Test 115: hij ligt lang open, dan staat hij uit te hijgen in plaats van op de plaats te rennen
     if (s.state !== 'idle'){ banSet(s, 'idle'); s.stokStunIdle = true; }
     banAnim(s, dt); return;
   }
@@ -83799,7 +83845,7 @@ function updateBandiet(s, dt, plats, cliff){
     } else if (s.lunge !== 0){                         // de haal is voorbij: planten (geen nadrift), met een laatste wolk
       s.lunge = 0; banStofWolk(s.x, s.base || 0, 7, 0, 1.4);
     }
-    if (s.klaar){ if (!s.hitUsed) fcOpenZet(s); else if (s.spar) sparZeg(SPAR.geraakt); banSet(s, 'run'); s.rust = s.spar && !s.hitUsed ? SPAR.open : razNaSlag(s); s.rustEigen = true; }   // mis geslagen: even open (Full Circle)   // na-hijgen, dan omdraaien en weer op je af
+    if (s.klaar){ if (!s.hitUsed) fcOpenZet(s); else if (s.spar) sparZeg(SPAR.geraakt); banSet(s, 'run'); s.rust = s.spar && !s.sparEcht && !s.hitUsed ? SPAR.open : razNaSlag(s); s.rustEigen = true; }   // mis geslagen: even open (Full Circle)   // na-hijgen, dan omdraaien en weer op je af
     return;
   }
 
@@ -99932,6 +99978,7 @@ function loop(now){
         const nbox = { l: lmid - lhalf, r: lmid + lhalf, t: vH - BAN.fig * bS, b: vH };
         if (schA > 0.5) vijandHpBalk(bodyX, nbox.t, s, scale);   // het health-balkje boven zijn hoofd (met hpBalk); als schaduw niet, dat zou hem verraden
         if (s.verblind > 0 || s.stokStun > 0) stofTeken(bodyX, nbox.t, s, scale);   // blind van het stof: sterretjes om zijn hoofd
+        fcRingVijand(s, bodyX, voeten, scale);
         if (s.spar) sparKnoppen(s, bodyX, nbox.t, scale);              // Test 115
         if (s.proef) proefHulpTeken(s, bodyX, nbox.t, scale);          // The Blind Strike: de knoppen, na een mislukte poging
         let zbox = null;
