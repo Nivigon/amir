@@ -326,6 +326,9 @@ losse lagen; de vlam op de fakkel is een lus uit Grok (`vfVlam`, zie De vlammen 
   sprong, bukken en de fontein komen op dezelfde manier uit hun grote beelden in `bron/overtrek/` (de sjaal en drie tussenbeelden van bukken bleven zoals ze waren). Niet
   opnieuw gebakken: `neer`, `flex` en `renslag`.
   Na `bak.py` op een van deze sets ook `scherp.py` draaien, anders is hij weer zacht. Het schrijft ook `bron/gids/<set>.png`, waar `zones.py` de kledingstukken uit haalt.
+- **De vuist om de steel** (29-12-2026, keuze van Tom): in `rust`, het begin van `buk`, `sprong` en `fontein`, en in `flex` waar de fakkel voor hem is, komt de hand uit de vechthouding
+  (`tools/vuuramir/vuist.py`), met de vingers en de duim voor de steel. Die beelden hebben `o: 1` in vuur.json: `vaDoek` tekent het eind onder zijn vuist achter zijn lijf en de rest ervoor.
+  De broekrand eronder is bijgetekend, want daar zat een hap uit. Na `bak.py`, `scherp.py`, `flex.py` of `zones.py` op een van die sets ook dit script draaien, en nooit twee keer op zijn eigen uitvoer.
 - **Een set erbij**: recept in `bak.py`, draaien op de bronmap, klaar. Het spel gebruikt hem zodra hij in vuur.json staat (`vuurKan`).
 - **Geleend**: de versterkte klap gebruikt de doordraai (`slag2`). Geraakt worden: de flinch (set `flinch`, zie `notities/flinch.md`).
   Gebukt F is voor hem de staande slag 1 (niet onder een laag dak), en drinken doet hij stilstaand.
