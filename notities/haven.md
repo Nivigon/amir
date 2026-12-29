@@ -21,8 +21,10 @@ watermolen (het rad draait door een gleuf in de kade), en de trap weer omhoog.
 - **Routes.** Beide trappen; kist, dek, balen, kajuit, kade; de tafel van de kraam, het dak van de kraam, de galerij. Twee keer omlaag zakt erdoor, behalve op het dek van de boot.
 - **Deuren.** Binnen is het net als buiten: twee vloeren met een ladder, en de twee deuren recht boven elkaar. Het pakhuis: de straatdeur onder, het laadluik boven.
   De molen: de deur aan de steiger onder, die op de kade boven.
-- **Het rad** (`rad.webp`) is een bovenslagrad: een ring van 22 bakken tussen schoepen. `hvBakWater` vult ze onder de goot, houdt het water waterpas en laat ze onderaan leeglopen; de hoek van elke
-  schoep op de plaat staat in `HAVEN.rad.schoep`. Het eerste rad (een karrenwiel met planken) draait nu alleen nog als rad op de as binnen (`tandrad.webp`).
+- **Het rad** (`rad.webp`) is een open rad met tien losse, dichte bakken (`waterbak.webp`). Elke bak hangt met zijn ring aan een pen en is een slinger (`hvBakkenStap`): hij zwaait, loopt vol onder de straal
+  en kantelt bij `HAVEN.rad.kantel` om leeg te gieten. De straal valt in de bak die eronder hangt, of anders op de rand van het rad (`hvDoel`). Het eerste rad draait alleen nog binnen, op de as (`tandrad.webp`).
+- **Het vallende water** komt uit een Grok-clip op zwart: `val_straal.webp` en `val_plons.webp`, elk zestien beelden in een lus (`valwater` in `tools/haven_bak.py`). `hvVel` tekent een beeld, `hvStraal` een straal van elke
+  lengte, `hvSliert` een straaltje dat vervaagt. Onder de kade tekent `hvRadPlons` de plons en de nevel.
 - **Het water.** In de molen zet E bij het tandrad de sluis dicht of open: het water uit de goot stopt van boven af, het rad loopt langzaam uit en komt weer op gang.
 
 ## Hoe de code werkt
@@ -41,7 +43,7 @@ watermolen (het rad draait door een gleuf in de kade), en de trap weer omhoog.
 ## Assets
 
 `python3 tools/haven_bak.py` maakt alles in `design/stad/haven/` uit de zes Grok-platen in `bron/` en stukken van The Dye Yard (of een deel: `gebouwen`, `boot`,
-`steiger`, `grond`, `spullen`, `voorlaag`, `verte`, `water`, `golven`). Daarna `tools/gen-offline-manifest.py`.
+`steiger`, `grond`, `spullen`, `valwater`, `voorlaag`, `verte`, `water`, `golven`). Daarna `tools/gen-offline-manifest.py`.
 
 Een spelbeeld van Kofara als enige referentie gaf Grok meteen de goede stijl. Voor losse spullen werkte "flat orthographic front elevation like a stage prop cut out of board".
 
