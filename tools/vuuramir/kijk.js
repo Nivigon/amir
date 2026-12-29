@@ -27,7 +27,7 @@ const srv = http.createServer((q, r) => {
   await page.goto('http://127.0.0.1:' + srv.address().port + '/index.html');
   await page.waitForFunction(() => typeof VUUR_LEVELS !== 'undefined'); await page.waitForTimeout(1500);
   await page.evaluate(i => { showMenu('menuLab'); document.getElementById('btnVuur').click(); document.getElementById('cardsVuur').children[i].click(); document.getElementById('btnplayVuur').click(); }, LEVEL - 1);
-  await page.waitForTimeout(500); await page.evaluate(() => { if (!running) beginPlay('normal'); });
+  await page.waitForTimeout(500); await page.evaluate(() => { if (duoKeuzeOpen()) duoKeuzeStart(); if (!running) beginPlay('normal'); });
   await page.waitForFunction(() => running && !laadWacht && vuurAan(), null, { timeout: 180000 });
   await page.waitForTimeout(500); await page.evaluate(() => __vast()); await page.waitForTimeout(100);
   const K = page.keyboard; let film = 0; const meet = [];
