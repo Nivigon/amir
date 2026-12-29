@@ -1,7 +1,7 @@
 // The Back Streets (WIJK): het menu, het paneel met de drie modi, de kaart van de nieuwe bandiet op het laadscherm, de modus in
 // het level, het laatste stuk na een val, het trucje met het zand, de speerpunten, de beloning, Mchanga's keuze, elke straat van begin tot eind (--straat=3: alleen die, dus naast elkaar te draaien; --straten: Jeradi, de winkel en de titels), Jeradi, de winkel, de titels en
 // de Play Points Shop in het hoofdmenu. Maakt schermafdrukken en meldt OK of FOUT.
-//   node tools/wijk_test.js [uitmap] [--straat=1..7 | --straten]   (standaard /tmp/wijk)
+//   node tools/wijk_test.js [uitmap] [--straat=1..8 | --straten]   (standaard /tmp/wijk)
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..'), ARG = process.argv.slice(2), NR = +((ARG.find(a => a.startsWith('--straat=')) || '').slice(9)), STRATEN = ARG.includes('--straten'), UIT = ARG.find(a => !a.startsWith('--')) || '/tmp/wijk';
@@ -45,6 +45,9 @@ const srv = http.createServer((q, r) => {
           await wacht(700); if (n < 9) await foto('straat' + (i + 1) + '_' + (n++) + '_' + Math.round(-st.x));
           await p.evaluate(() => { for (const q of MPC_LIJSTEN) if (!q.los){ const l = q.l(); for (const o of l.slice()) if (mpcLeeft(o)){ mpcKill(o); l.splice(l.indexOf(o), 1); } } if (typeof fosforSlangen !== 'undefined') fosforSlangen.length = 0; });
         }
+        // straat 7 (DEAL): na de spionnen de ton stuk, de kalebas pakken en de kaart wegklikken
+        const kaart = await p.evaluate(() => { if (!level.deal || !dealS) return false; const t = tonnen.find(t => t.src === level.tonnen[level.deal.les]); if (dealS.fase === 'ton' && t && !t.weg) tonBreek(t, 0, false); return !!dealKaart; });
+        if (kaart){ await wacht(900); await foto('straat' + (i + 1) + '_kaart'); await p.keyboard.press('Enter'); meld(await tot(() => !dealKaart && !paused && dealS.fase === 'markt', 3000), 'straat 7: de kaart, en Enter gaat naar de markt'); }
         if (!st.regie) await p.evaluate(() => { ph = 0; world -= 260; });
         await wacht(180);
       }
@@ -55,7 +58,7 @@ const srv = http.createServer((q, r) => {
     }
   };
   const winkels = async () => {
-    await p.evaluate(() => { const o = wijkLees(); for (let i = 0; i < 7; i++) o.uit[i] = ['easy']; wijkBewaar(o); });
+    await p.evaluate(() => { const o = wijkLees(); for (let i = 0; i < WIJK_LEVELS.length; i++) o.uit[i] = ['easy']; wijkBewaar(o); });
     await p.evaluate(() => { mpNaarLobby(); wijkModusZet('easy'); wijkSpeel(4); document.getElementById('wijkga').click(); }); await speelt(); await wacht(600);
     meld(await p.evaluate(() => jer.plek === 'wijk' && pvp.coop.goud === 25 && pvp.coop.koop.pathfinder === 1 && pvp.coop.koop.slot === true), 'straat 5: Jeradi is er, 25 goud, en de cadeaus van de vorige straten');
     await p.evaluate(() => { window._w = setInterval(() => { if (!winkelUIAan) world = jer.x + 120; invuln = 1; for (const q of MPC_LIJSTEN) if (!q.los) q.l().length = 0; }, 50); }); await wacht(2500);
@@ -65,7 +68,16 @@ const srv = http.createServer((q, r) => {
     await p.evaluate(() => { world = -20300; }); await wacht(1500); await foto('winkel');
     // de titels: alles uit, en alles op Nightmare
     meld(await p.evaluate(() => wijkTitels().join() === 'Street Hunter' && ppTitels().includes('Street Hunter')), 'alle straten uit: de titel Street Hunter');
-    meld(await p.evaluate(() => { const o = wijkLees(); for (let i = 0; i < 7; i++) o.uit[i] = ['nightmare']; wijkBewaar(o); return wijkTitels().length === 2; }), 'alles op Nightmare: ook Nightmare of Ishmul');
+    meld(await p.evaluate(() => { const o = wijkLees(); for (let i = 0; i < WIJK_LEVELS.length; i++) o.uit[i] = ['nightmare']; wijkBewaar(o); return wijkTitels().length === 2; }), 'alles op Nightmare: ook Nightmare of Ishmul');
+    // wie The Back Streets al uit had toen er een straat 7 tussen kwam (29-12-2026): niets kwijt, en geen tweede keer Play Points
+    const oud = await p.evaluate(() => { const zeven = v => Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map(i => [i, v]));
+      localStorage.setItem(WIJK.key, JSON.stringify({ modus: 'normal', punten: { 6: ['uit', 'heel'] }, uit: zeven(['normal']) }));
+      const een = [wijkTitels().join(), wijkPunten(6).length, wijkPunten(7).length, !!wijkLees().uit[6], (wijkLees().uit[7] || []).join(), kbGids('jasusi')];
+      wijkModusZet('normal'); const twee = [wijkTitels().join(), wijkPunten(7).length, JSON.parse(localStorage.getItem(WIJK.key)).v, !!wijkLees().uit[6]];
+      wijkS = wijkNieuw(6); const g = wijkGehaald();
+      localStorage.setItem(WIJK.key, JSON.stringify({ modus: 'normal', punten: {}, uit: { 0: ['easy'] } })); const nieuw = [wijkTitels().length, kbGids('jasusi'), !!wijkLees().oud];
+      return { een, twee, gehaald: [g.kado, g.punten, g.titels.length], nieuw }; });
+    meld(JSON.stringify(oud) === JSON.stringify({ een: ['Street Hunter', 0, 2, false, 'normal', true], twee: ['Street Hunter', 2, 2, false], gehaald: [true, false, 0], nieuw: [0, false, false] }), 'oude voortgang: straat 7 werd straat 8, titel en guide blijven, geen dubbele punten ' + JSON.stringify(oud));
   };
   await p.goto('http://127.0.0.1:' + srv.address().port + '/index.html', { waitUntil: 'domcontentloaded', timeout: 300000 });
   await p.waitForFunction(() => typeof wijkSpeel === 'function' && typeof mpSoloOpen === 'function', null, { timeout: 120000 }); await wacht(1500);

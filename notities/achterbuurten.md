@@ -1,14 +1,14 @@
 # The Back Streets (WIJK): de ruige wijken van Ishmul
 
-`WIJK`, `WIJK_1` tot en met `WIJK_7`, `WIJK_LEVELS`, `wijkSpeel`, `wijkZwaar`, `wijkToon`, `wijkBegin`, `wijkStap`, `wijkKill`, `wijkGehaald`,
+`WIJK`, `WIJK_1` tot en met `WIJK_7`, `WIJK_DEAL`, `WIJK_LEVELS`, `wijkVerhuis`, `wijkSpeel`, `wijkZwaar`, `wijkToon`, `wijkBegin`, `wijkStap`, `wijkKill`, `wijkGehaald`,
 `wijkKado`, `wijkTas`, `wijkTeKoop`, `wijkJeradi`, `wijkTitels`, `wijkLaadKaart`, `menuWijk`, `#wijkui`
 
-De reeks na The Snake Pit (Tom, 26-12-2026). Zeven straten, elke straat leert een nieuwe bandiet, geen elites. Je komt er via Mfalme
+De reeks na The Snake Pit (Tom, 26-12-2026). Acht straten (straat 7 kwam er op 29-12-2026 bij), elke straat leert een nieuwe bandiet, geen elites. Je komt er via Mfalme
 Mchanga ("Into the Back Streets", zie `notities/arenameester.md`) of via Single Player, Tutorial, The Back Streets
 (sinds 29-12-2026, op slot tot The Snake Pit gehaald is, `wijkOpen`, zie `notities/tutorial.md`).
 
 **Het verborgen doel**: wie de reeks uit heeft, kan meekomen in Co-op Survival. Dat zeggen we de speler niet vooraf (Tom); voor hem zijn
-het gewoon levels. Pas na straat 7 staat het op het paneel, met de knop To Survival en de uitleg over het vat met REVIVE en de winkel.
+het gewoon levels. Pas na straat 8 staat het op het paneel, met de knop To Survival en de uitleg over het vat met REVIVE en de winkel.
 
 ## Hoe een straat leert
 
@@ -23,7 +23,15 @@ en dan het **slot** in de stijl van Survival (een of twee golven van voren en va
 | 4 The Shield Gate | schildbandiet | alles bekend | rollen onder een sprong, schild breken | hem verslaan na zijn sprong of verblind | Shield Piercer | Full Circle: opportunist |
 | 5 The Poison Seller | kruisboogbandiet | alles bekend | gif, van Jeradi (het eerste flesje is een cadeau) | een vergiftigde bandiet verslaan | Gris-gris | Open Wound |
 | 6 The Cage Yard | kooiman | Stoneglow | wie eerst in een groep | twee binnen twee seconden | Ardhi's Reach | Ardhi's Bloom |
-| 7 The Night Market | niemand | alles | drie rondes met een winkel ertussen | vijf verslaan zonder een leven te verliezen | titel Street Hunter | Lashproof |
+| 7 Sinister Dealings | Jasusi | geen | burgers die de spion blijken te zijn, tonnen redden | hem betrappen bij een ton voor die stukgaat | Ardhi's Roots | een sterkere Gris-gris (20%) |
+| 8 The Night Market | niemand | alles | drie rondes met een winkel ertussen | vijf verslaan zonder een leven te verliezen | titel Street Hunter | Lashproof |
+
+**Straat 7** (`WIJK_DEAL`) wijkt af van de vier stappen: eerst drie keer Jasusi alleen, dan de les-ton en de kaart die het spel stilzet, dan de markt (`DEAL`,
+zie `notities/spion.md`). Easy: twee spionnen minder en meer tijd bij de tonnen. Nightmare: vijf spionnen meer, minder tijd en geen kaart. Na een val voorbij
+de kaart begin je op de markt (`deal.markt`). De plaatsen van de tonnen schuiven dan mee in `wijkZwaar`.
+
+**Oude voortgang**: The Night Market was straat 7 (index 6) en is nu straat 8 (`WIJK_7`, index 7). `wijkLees` zet oude voortgang om (`v: 2`, `wijkVerhuis`): de speerpunten
+verhuizen mee, en `oud` onthoudt wie de zeven straten al uit had. Die houdt zijn titels en de guide van Jasusi, en krijgt niet nog eens Play Points voor die modus.
 
 De cadeaus en de bonussen gelden daarna in elke straat (`wijkKado` zet ze in de kit), niet buiten de reeks.
 
