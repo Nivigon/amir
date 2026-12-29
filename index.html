@@ -51101,7 +51101,7 @@ const KOE = {
   veer: { diep: 0.0395, terug: 0.78, hz: 2.9, demp: 0.14, breed: 0.494, kruin: 0.72, stroken: 48, duur: 1.3 },
   blad: { n: 6, max: 12, leven: 3 },
   geluid: { roep: 0.55, vlieg: 0.7, tak: 0.22, ver: 12 },
-  over: { wacht: [40, 80], schaal: 0.30, v: 235, slag: 3.4, hoog: [150, 215], stijg: [-9, 9], hoek: 24, par: 0.12 },   // de overvlieger, px op 1080 hoog
+  over: { wacht: [40, 80], schaal: 0.30, v: 235, slag: 3.4, hoog: [150, 215], stijg: [-9, 9], hoek: 24, par: 0.12, cam: 0.72 },   // de overvlieger, px op 1080 hoog; cam: klimt of daalt de camera, dan schuift hij mee als de verste rij van de stad (STAD.rijen)
   // de plekken. aan: waar hij op zit ('prop', 'gevel', 'kraam', 'fontein', 'rivier', 'raid', 'tempel') en x daarvan; dx, h: zijn voeten
   // ten opzichte van dat stuk; r: kijkt naar rechts; wc: alleen als de Water Court open is; loop: een stuk grond [van, tot]
   // raven: een groepje raven (RAAF), het getal is zijn knikkers; leden: hun zitplekken (zonder eigen aan: dezelfde als de groep), v: hoe hij wegvliegt (RAAF.vlucht)
@@ -51545,14 +51545,14 @@ function koeOverTeken(){
     if (!sandbox && (!S.vrede || koeNacht())) return;
     S.overT = vlmTus(O.wacht);
     const dir = koeZak('over', { l: 1, r: 1 }) === 'r' ? 1 : -1;
-    q = S.over = { t: 0, dir, x: dir > 0 ? -90 * k : W + 90 * k, y: vlmTus(O.hoog), st: vlmTus(O.stijg), w0: world };
+    q = S.over = { t: 0, dir, x: dir > 0 ? -90 * k : W + 90 * k, y: vlmTus(O.hoog), st: vlmTus(O.stijg), w0: world, c0: camY };
   }
   if (binnenNu() || koeNacht() && !sandbox){ S.over = null; return; }
   q.t += dt;
   const x = q.x + q.dir * O.v * k * q.t - (world - q.w0) * O.par;
   if (q.dir > 0 ? x > W + 120 * k : x < -120 * k || q.t > 40){ S.over = null; return; }
   const M = koeMeta.sets.vlucht, im = koeImgs && koeImgs.vlucht; if (!im || !imgReady(im)) return;
-  const y = (q.y + q.st * q.t + Math.sin(q.t * 1.5) * 7 + Math.sin(q.t * O.slag * 6.283) * 1.6) * k, s = O.schaal * k, i = koeSlag(q.t * O.slag), bak = koeOverBak(im, M, s);
+  const y = (q.y + q.st * q.t + Math.sin(q.t * 1.5) * 7 + Math.sin(q.t * O.slag * 6.283) * 1.6) * k + (camY - q.c0) * (1 - O.cam), s = O.schaal * k, i = koeSlag(q.t * O.slag), bak = koeOverBak(im, M, s);
   ctx.save(); ctx.translate(x, y); if (q.dir > 0) ctx.scale(-1, 1); ctx.rotate(-O.hoek * Math.PI / 180 + Math.cos(q.t * 1.5) * 0.04);
   ctx.globalAlpha *= 0.95;
   ctx.drawImage(bak, i * bak.bw, 0, bak.bw, bak.height, -(M.px + 85) * s, -(M.py + 40) * s, M.w * s, M.h * s);
@@ -54281,6 +54281,7 @@ function sceneMuzStop(){
 // welke scène er speelt: { wie (een nieuwe is een nieuw begin), stil (alleen zakken), begin, lus, top (de plek nu, of null) }
 function sceneMuzWil(){
   const Z = SCENE_MUZ;
+  if (misVoorlezen()) return { wie: 'missie', stil: true, begin: 0, lus: false, top: null };   // Jeradi leest de envelop voor (MIS): alleen zakken
   if (dukaKovuSfeerWil()){
     const K = dukaKovu, D = DKOVU; let top = null;
     if (K.stap === 'fade' || K.stap === 4) top = Z.kovu + (K.stap === 4 ? K.t : 0);
@@ -64171,6 +64172,8 @@ function misVenster(){
   if (misCoop()) misNeem();
 }
 function misStil(){ if (misSnd) misSnd.pause(); }
+// leest Jeradi voor? Vanaf het opengaan van het venster tot het eind van zijn stem; zo lang zakt de muziek (sceneMuzWil)
+function misVoorlezen(){ return running && misVensterAan() && misS.v.t < MIS.stemNa + MIS.duur; }
 // Close, E of Escape: de stem stopt, het venster schuift weg en de zijmelding komt
 function misMeld(titel, tekst, t){                    // de zijmelding, voor jezelf of voor een teamgenoot
   misMaak(); const ml = misEl.querySelector('#misml');

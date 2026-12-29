@@ -34,6 +34,8 @@ Shani, met hetzelfde voor en na. Ervoor zakt de andere muziek in 1 s naar 10% (`
   omhoog houdt (`kovu`), 24,5 s als Shani het wakkere amulet loslaat (`amulet`; een vol amulet begint daarom op `vol0`, 6 s).
 - Bij Shani: de eerste keer en het ritueel met het nummer, tot het amulet geland is; "het slaapt nog" zakt alleen, zonder nummer
   (dat kan elk bezoek terugkomen). Een teamgenoot hoort het als hij bij haar in de buurt is.
+- Leest Jeradi de envelop van de Mystery Mission voor (`misVoorlezen`), dan zakt de muziek ook alleen, van het opengaan van het
+  venster tot het eind van zijn stem (Tom, 29-12-2026).
 - Het gaat via de AudioContext, net als `wcMuz`. Een nieuwe scène erbij: een tak in `sceneMuzWil`.
 - Testen: `node tools/scenemuz_test.js`.
 

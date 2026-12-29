@@ -21,6 +21,7 @@ Survival en Co-op**, zie onderaan. De bouwtekst met alle besluiten staat in `not
 - Het doek (`#mislaag`, `#misdoek`) is altijd 1080 hoog en schaalt met het venster mee (`misDoekMaat`), met de maten van `design/missie/proef/`.
   Het tekent op zijn eigen klok (`misRaf`), maar staat stil in de pauze.
 - **De stem is de klok van de woorden**: loopt het geluid, dan volgt `misS.v.t` de `currentTime`. Staat het geluid uit, dan loopt de tijd gewoon door.
+  Zolang hij voorleest (`misVoorlezen`) zakt de muziek naar 10% (`sceneMuzWil`, `notities/audio.md`).
   Zolang het venster open is, staat dezelfde balk in beeld als bij Kovu en het amulet (Enter, Skip: `skipHintTeken`). Dan zegt Jeradi niets anders (`jerSpeel`) en is zijn wolkje weg.
 - **Het questlog** is een regel in `MENUBALK`: het boekje staat in elk level, zonder missie met "You have no missions." (`MIS.log.geen`, sinds het Kill Book). Toets **L**; hij sluit de tas en het Kill Book, en andersom. De lichtlaag zit nu op **Shift+L**.
   Het paneel staat op de plek van de zijmelding, zodat het niet over het gevecht ligt.
