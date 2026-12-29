@@ -33674,10 +33674,13 @@ const srJ = { fase: 'zit', t: 0, x: 0, h: 0, vx: 0, vh: 0, kant: -1, hoek: 0, ti
 function sraafJaagWeg(){ Object.assign(srJ, { fase: 'zit', t: 0, kraT: -1, kraN: 6, na: 0, stil: 0, koel: 0, bocht: 9, prooi: null, schouder: null, balk: 1, duiken: 0 }); srJ.veren.length = 0; }
 function sraafZit(){ return srJ.fase === 'zit' || srJ.fase === 'op'; }
 function sraafKop(k, o){ return (o.base || 0) * nowScale() + (['snakes', 'scorps', 'fosforSlangen', 'hyenas'].includes(k) ? SRAAF.jaag.laag : SRAAF.jaag.mens) * islotA(); }   // waar zijn klauwen heen gaan
-// wie doet er mee aan het gevecht: wie Amir gezien heeft en dichtbij is. Wie nog niets merkte laat hij met rust, anders bederft hij een sluipaanval
+// wie doet er mee aan het gevecht: wie Amir gezien heeft en in beeld is, hoe ver ook. Wie nog niets merkte laat hij met rust, anders bederft hij een
+// sluipaanval. Alleen de mensen zetten zWacht uit als ze je zien; een hyena, slang of schorpioen niet, daar telt zZag (vijandZiet)
+function sraafGemerkt(o){ return !(o.zWacht && zichtVoor(o)) || o.zZag === true || o.flash > 0 || ['dreigen', 'telegraaf', 'storm'].includes(o.state); }
 function sraafProoien(){
-  const A = islotA(); return vsVijanden().filter(([, o]) => !(o.zWacht && zichtVoor(o)) && !(o.air > 0) && Math.abs(vsLijfX(o) - playerX()) < SRAAF.jaag.bereik * A && Math.abs((o.base || 0) - ph) < CAM.hoogte);
+  const M = kijkMidden(), half = W / 2 / viewZoom(); return vsVijanden().filter(([, o]) => sraafGemerkt(o) && !(o.air > 0) && Math.abs(vsLijfX(o) - M) < half && Math.abs((o.base || 0) - ph) < CAM.hoogte);
 }
+function sraafBij(L){ const A = islotA(); return L.filter(([, o]) => Math.abs(vsLijfX(o) - playerX()) < SRAAF.jaag.bereik * A); }   // tot hier duikt hij; wie verder weg is wacht hij op, cirkelend
 function sraafKies(L){                               // de dichtstbijzijnde bij Amir, maar niet twee keer achter elkaar dezelfde als er meer zijn
   const R = [...L].sort((a, b) => Math.abs(vsLijfX(a[1]) - playerX()) - Math.abs(vsLijfX(b[1]) - playerX())); return R.length > 1 && R[0][1] === srJ.vorig ? R[1] : R[0];
 }
@@ -33720,7 +33723,7 @@ function sraafJaagStap(dt){
       const k = Math.sign(-Math.sin(R.hoek + 1.2 * J.baan[3])); if (R.t > 0.35 && k && k !== R.kant && R.bocht > J.bocht){ R.kant = k; R.bocht = 0; }   // hij begint te draaien net voor het eind van zijn rondje
       const f = facing === 1 ? 1 : -1;   // hij landt van achter Amir, in diens kijkrichting: dan hoeft hij vlak voor de schouder niet te keren
       if (R.stil > J.weg && !dead && (R.kant === f && (px - R.x) * f > 0.4 * A && R.bocht > J.bocht || R.stil > J.weg + 4) || !dead && !L.length && R.stil > 0.4 && Math.abs(px - R.x) > 6 * A) naar('land');
-      else if (L.length && R.koel <= 0 && R.t > 0.5 && R.bocht > J.bocht){ R.prooi = sraafKies(L); R.koel = J.koel; naar('aanloop'); const b = Math.sign(vsLijfX(R.prooi[1]) - R.x) || 1; if (b !== R.kant){ R.kant = b; R.bocht = 0; } koeKlink('raaf/kra', G.kra * 0.8, R.x, 1.15); }
+      else if (R.koel <= 0 && R.t > 0.5 && R.bocht > J.bocht && sraafBij(L).length){ R.prooi = sraafKies(sraafBij(L)); R.koel = J.koel; naar('aanloop'); const b = Math.sign(vsLijfX(R.prooi[1]) - R.x) || 1; if (b !== R.kant){ R.kant = b; R.bocht = 0; } koeKlink('raaf/kra', G.kra * 0.8, R.x, 1.15); }
     } else if (!o || !mpcLeeft(o) || dead){ R.prooi = null; naar('cirkel'); }
     else if (R.t >= J.aanloop && R.bocht >= J.bocht) naar('duik');
     return;
