@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 29-12-2026 | De designer kan in Survival solo met een vinkje beginnen met Kovu (stokken) of Golden Opportunity (speer). Keuzes van Claude: een vinkje voor beide, het wapen in de lobby bepaalt welke je krijgt, en zo'n potje telt niet voor de highscores | Tom wil deze wapens als designer meteen in handen hebben | notities/multiplayer.md |
 | 29-12-2026 | Het vuur van de backjump gaat ook voor een fontein langs en ligt op de grond, ook als Amir op de rand staat (vervangt voor de fonteinrand de besluiten van 25-12 en 26-12-2026) | Buglijst van Tom: het vuur lag op de fontein en moet erlangs | notities/vuurspuwer.md |
 | 29-12-2026 | De muziek zakt naar 10% zolang Jeradi de envelop van de Mystery Mission voorleest, met dezelfde demper als bij Duka en Shani | Buglijst van Tom: het geluid van de achtergrondmuziek moet daar zacht | notities/audio.md |
 | 29-12-2026 | De keuring van de savanne is overgenomen: tien oude stukken komen niet meer op de savanne, 28 zijn goed, bij 20 staat "aanpassen" en die krijgen eerst een voorstel. Op de kleigrond staan nu altijd de rustige rotswand en het nieuwe gras, ook voor de camera. De sneltoetsen uit dat artifact bouwen we niet. Keuze van Claude: oude levels zonder kleigrond blijven zoals ze waren | Tom beantwoordde alle stukken in het artifact | notities/savanne-keuring.md |
