@@ -12586,7 +12586,7 @@ const JOYEMBE_2 = {
   name: 'Joyembe: Test 2',
   lagen: 'middag',
   view: 0.8, hpBalk: true, slangEenKlap: true, hyOmkeer: true, zicht: true, sneak: true, camera: true, dakRand: true, rand: true,
-  savGrond: true, vredig: true, voorgrond: false, onstKeuze: true, geenEinde: true, joyMuur: true, joyRing: [1, 2],   // joyRing: de ring valt in 1 van de 2 (ruim, om te testen)
+  savGrond: true, vredig: true, voorgrond: false, onstKeuze: true, geenEinde: true, joyMuur: true, fcVrij: true, joyRing: [1, 2],   // joyRing: de ring valt in 1 van de 2 (ruim, om te testen)
   rocks: [], gaps: [], terraces: [], ledges: [], village: [], npcs: [], water: [], thickets: [], spawns: [],
   props: [ {x: -1000, k: 'dood_breed', s: 1, f: 0, v: 0}, {x: -2050, k: 'dood_stomp', s: 1, f: 0, v: 0}, {x: -3000, k: 'dood_hoog', s: 1, f: 0, v: 0},   // hier rust Rosa uit (JOY.rosaPlek): s 1, f 0
            {x: -4000, k: 'dood_stomp', s: 1, f: 0, v: 0}, {x: -4950, k: 'dood_breed', s: 1, f: 0, v: 0},
@@ -28631,7 +28631,7 @@ let fcSoort = null, fcSlagId = 0;   // tijdens de draaislag van Full Circle: 'ba
 function fcModus(){
   if (typeof mpCoopAan === 'function' && mpCoopAan()) return mpcFcGast !== undefined ? mpcFcGast : mpcFcModus();   // Co-op: wat je in de winkel kocht (bij de host tijdens een treffer van een gast: wat hij kocht)
   const k = sandbox ? sbComboSoort : level && level.comboKeuze ? duoKeuze.combo : null;
-  if (!sandbox && level && level.fcLes) return 'basis';                       // de les in The Blind Strike (Test 115)
+  if (!sandbox && level && (level.fcLes || level.fcVrij)) return 'basis';     // fcLes: de les in The Blind Strike (Test 115); fcVrij: gewoon erbij, zonder de gouden ring (Joyembe: Test 2)
   if (k !== null) return k === 'fc' ? 'basis' : k === 'fc_kracht' ? 'kracht' : k === 'fc_breed' ? 'breed' : null;
   if (!tribeHeeft('full_circle')) return null;
   return tribeHeeft('fc_kracht') ? 'kracht' : tribeHeeft('fc_breed') ? 'breed' : 'basis';
@@ -66168,7 +66168,7 @@ function joyRosaVeeg(x, kant, achter, ver, h){
   const A = joyA(), k = nowScale(); for (const s of bandieten){ const R = s.rosa; if (!R || !R.jaag || joyRosaUit(R) || R.fase === 'land' || s.state === 'dood') continue;
     const d = (R.x - x) * kant / A, dh = (R.h + ((s.base || 0) - h) * k) / A; if (d > -achter && d < ver && dh > -0.5 && dh < JOY.rosaRaak.steek[1]) joyRosaGeraakt(s); }
 }
-function joyRosaSteek(R){                            // een steek, slag, zwaai of duw: de speer gaat op borsthoogte en Rosa komt van boven, dus telt wie voor Amir laag genoeg is (in zijn duik, of als Amir springt)
+function joyRosaSteek(R){                            // een steek, slag of duw: de speer gaat op borsthoogte en Rosa komt van boven, dus telt wie voor Amir laag genoeg is (in zijn duik, of als Amir springt)
   const A = joyA(), d = (R.x - playerX()) * (facing === 1 ? 1 : -1), B = JOY.rosaRaak.steek; return d > -0.25 * A && d < B[0] * A && R.h - ph * nowScale() < B[1] * A;
 }
 function joyRosaGeraakt(s){                          // Amir slaat hem uit de lucht
@@ -102001,7 +102001,7 @@ function loop(now){
         if (s.rosa) joyRosaTeken(s, bodyX, voeten, cx);   // de raaf van Joyembe: op zijn schouder, in de lucht of op zijn lijk (JOY)
         if (s.rosa && s.rosa.jaag && !joyRosaUit(s.rosa) && s.state !== 'dood'){   // hij jaagt: raakt hij Amir, of slaat Amir hem uit de lucht (JOY.rosaJaag)
           const R = s.rosa, J = JOY.rosaJaag, lijf = joyRosaJaagVak(R, cx, voeten, scale, J.raak), dxv = steekDX() * scale, tipX = pcx + (facing === 1 ? -dxv : dxv);
-          if (attacking && steekLive() && steekOver(tipX, steekR() * scale, pcx, lijf) && steekOverY(y + steekY() * scale, steekR() * scale, lijf) || (attacking && steekLive() || swbox || shoveA) && joyRosaSteek(R)) joyRosaGeraakt(s);
+          if (attacking && steekLive() && steekOver(tipX, steekR() * scale, pcx, lijf) && steekOverY(y + steekY() * scale, steekR() * scale, lijf) || (attacking && steekLive() || shoveA) && joyRosaSteek(R)) joyRosaGeraakt(s);   // de lage zwaai (swbox) niet: die gaat over de grond (Tom)
           else if (stbox && hitBy(stbox, lijf)) joyRosaGeraakt(s);
           else if (javRaakt(lijf)){ javHitEnemy(); joyRosaGeraakt(s); }
           else if (!R.trof && (R.fase === 'klap' || R.fase === 'duik' && R.t > 0.6 * J.duik) && !dead && invuln <= 0 && !godMode && !woedeAan() && !islotInWolk(playerX(), ph)
@@ -104856,6 +104856,7 @@ function readLevel(txt){
            doorval: !!o.doorval,                        // omlaag + springen zakt door een houten galerij of kraam (zie DOORVAL); Test 79
            stof: !!o.stof,                              // stof in de ogen: gebukt F vasthouden verblindt een bandiet die je aankijkt (zie STOF)
            rolWorp: !!o.rolWorp,                        // de rol-worp ook in een tutorial (The Blind Strike, The Snake Pit; zie tutAan)
+           fcVrij: !!o.fcVrij,                          // Full Circle buiten Co-op zonder de les en de gouden ring (Joyembe: Test 2, fcModus)
            fcLes: !!o.fcLes,                            // de draaislag van Full Circle buiten Co-op, voor de les (Test 115, fcModus)
            fcProef: !!o.fcProef,                        // Full Circle oefenen op de bandiet, de schildbandiet en de zweepman om de beurt (Test 116, fcProefStap)
            rolLes: !!o.rolLes,                          // de timingbalk en de tingel van de rol-worp (ROL_LES, The Blind Strike)

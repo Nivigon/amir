@@ -5,6 +5,8 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 29-12-2026 | De lage zwaai raakt Rosa (Waridi) nooit; al het andere van Amir wel | Tom: zij vliegt en de zwaai gaat over de grond | notities/joyembe.md |
+| 29-12-2026 | Full Circle staat aan in Joyembe: Test 2, zonder de gouden ring | Tom verwachtte hem op de lijfwachten; hij kwam alleen uit de winkel van Co-op, dus in een los level bestond hij niet | notities/combo.md |
 | 29-12-2026 | De spion krijgt hoorbare voetstappen (de losse stappen van Amir), zijn eigen schaduw en een ademstootje bij zijn steek, in alle levels | Tom: de voetstappen moeten het geluid van voetstappen uit het spel zijn; ademstootje 3 van zes gekozen | `notities/spion.md` |
 | 29-12-2026 | Het epic wapen van Mwenge komt van Reina: een fakkel met haar robijn (ontwerp B, een zwarte klauw). Vuur laadt hem, en het vuur krijgt een eigen effect. Eerst als proef in Mwenge 17, met drie soorten vuur om te vergelijken | Tom: haar robijn blijft centraal, en "het is een epic dus" | notities/vuurspuwer-kit.md, `ROB` |
 | 29-12-2026 | Jasusi is een gewone vijand van Co-op Survival en Survival solo, standaard aan (niet op The Raid, die heeft zijn eigen spionnen). Hij komt niet uit een deur maar duikt overal op in een wolkje stof, sloopt eerst de ton van de ronde en telt als een halve vijand (10 punten) | Tom: "dit mag al live ook in co op survivor", en "hij is niet heel sterk, maar hij kan overal zomaar oppoppen" | notities/spion.md, notities/survival-trekking.md |
