@@ -33360,7 +33360,7 @@ function vsAnderStap(){
     const q = vaVan(g.im), S = vsAnder[p] || (vsAnder[p] = {}), vol = shoveKlapVol(g.x || 0) * 0.7, spuwt = Array.isArray(g.vs) && !g.d;
     if (spuwt && !S.spuwt){
       const nu = () => pvp && pvp.anders[p] && pvp.anders[p].g || {}; let doel = g.vs;
-      vfSpuit({ van: p, hel: Array.isArray(g.vv) && !!g.vv[3], eind: 2, kan: () => Array.isArray(nu().vs) && !nu().d, doel: () => (doel = Array.isArray(nu().vs) ? nu().vs : doel) });
+      vfSpuit({ van: p, fak: q ? q.zwaar[0] : '', hel: Array.isArray(g.vv) && !!g.vv[3], eind: 2, kan: () => Array.isArray(nu().vs) && !nu().d, doel: () => (doel = Array.isArray(nu().vs) ? nu().vs : doel) });
       if (vol > 0.02) vgSpeel(!q ? 'spuw_kort' : q.set === 'spuwvol' ? 'spuw_lang' : q.set === 'spuw' ? 'spuw_kort' : 'terugsprong', undefined, 1, vol);
     }
     S.spuwt = spuwt;
@@ -33371,10 +33371,11 @@ function vsAnderStap(){
 // de rake klap of de stoot van een teamgenoot: de plof of het stof, en de klank
 function vsPlofVan(m){
   const x = +m.x || 0, h = +m.h || 0, kant = m.k === 1 ? 1 : -1, vol = shoveKlapVol(x);
-  if (m.fx){ vlVonken(x, h, kant); if (vol > 0.02){ vgLaad(); vgSpeel('spuw_lang', undefined, 1, 0.8 * vol); } return; }   // hij stak zijn fakkel aan (de flex)
+  if (m.fx){ vlVonken(x, h, kant, (pvp && pvp.anders[m.p] && pvp.anders[m.p].g && vaVan(pvp.anders[m.p].g.im) || { zwaar: '' }).zwaar[0]); if (vol > 0.02){ vgLaad(); vgSpeel('spuw_lang', undefined, 1, 0.8 * vol); } return; }   // hij stak zijn fakkel aan (de flex)
   if (m.st){ puffWorld(x, 10, kant * 260, 1.2, h + 0.35 * CHAR_H); if (vol > 0.02) houtRaak(0.5, 0.7 * vol); return; }
   const q = mpcLijst(m.a), o = q && q.l().find(v => v.mpId === m.id);
-  vlPloffen.push({ x, h, kant, t: 0, z: vlPloffen.length + Math.floor(vsKlok * 60) % 997, o: m.r && o || null, laag: vlLaag(m.a), basis: o && o.base || 0 });
+  const g = pvp && pvp.anders[m.p] && pvp.anders[m.p].g, V = g && vaVan(g.im);
+  vlPloffen.push({ x, h, kant, toon: vfToon(V ? V.zwaar[0] : ''), t: 0, z: vlPloffen.length + Math.floor(vsKlok * 60) % 997, o: m.r && o || null, laag: vlLaag(m.a), basis: o && o.base || 0 });
   if (vol > 0.02){ if (m.z) vsIjzerKlank(VS_IJZER.ander, vol); else houtRaak(0.72, 0.6 * vol); }   // z: hij heeft de Heavy Iron Torch
 }
 function vsDeelStap(dt){
@@ -33590,8 +33591,8 @@ function vaSteekAan(flex){
   if (!flex){ vsKlank(0.3, 900, 0.22); return; }
   vlVonken(m.x, m.h, m.kant); if (mpCoopAan()) pvpZend({ t: 'vp', x: Math.round(m.x), h: Math.round(m.h), k: m.kant, fx: 1 });
 }
-function vlVonken(x, h, kant){                     // de plof van het aansteken: dezelfde als bij een treffer, maar achter hem
-  if (vfKan('vlam')) vlPloffen.push({ x, h, kant: -kant, t: 0, z: vlPloffen.length + Math.floor(vsKlok * 60) % 997, o: null, laag: 1, basis: 0 });
+function vlVonken(x, h, kant, fak = vaSpulNu()[0]){                     // de plof van het aansteken: dezelfde als bij een treffer, maar achter hem
+  if (vfKan('vlam')) vlPloffen.push({ toon: vfToon(fak), x, h, kant: -kant, t: 0, z: vlPloffen.length + Math.floor(vsKlok * 60) % 997, o: null, laag: 1, basis: 0 });
 }
 function vaVuurStap(dt){
   const V = vaVuur; V.t += dt; V.flits = Math.max(0, V.flits - dt / 0.7);
@@ -33848,7 +33849,7 @@ function vaVlamLos(w, achter, T){                  // de vlam zelf; geeft terug 
 // de vlam van een teamgenoot: zijn maat, hoek en lengte komen mee in zijn stand (g.vv)
 function vaVlamVan(V, g){
   const v = Array.isArray(g.vv) ? g.vv : [1, 0, 1.05];
-  return { e: V.e, leeg: V.zwaar[0] === 'x', fak: V.zwaar[0], q: vlTop(+v[0] || 0, 0, 2.5), N: { set: V.set, hk: vlTop(+v[1] || 0, -2.5, 2.5), lang: vlTop(+v[2] || 1, 0.5, 2), wit: !!v[3] } };
+  return { e: V.e, leeg: V.zwaar[0] === 'x', fak: V.zwaar[0], q: vlTop(+v[0] || 0, 0, 2.5), N: { set: V.set, hk: vlTop(+v[1] || 0, -2.5, 2.5), lang: vlTop(+v[2] || 1, 0.5, 2), toon: vfToon(V.zwaar[0], !!v[3]) } };
 }
 // wat er van mijn vuur in mijn stand meegaat (pvpVang): de vlam, en waar mijn spuw nu uitkomt
 function vaZend(){
@@ -34242,7 +34243,12 @@ const VF = { dir: 'karakters/amir/vuur/vlammen/', fps: 24,
   // brand: de eerste beelden zijn een lus, de rest is het losscheuren en doven; lang: van het punt tot de tongen; aan: zo snel schiet hij uit
   // doof: het doven loopt zoveel keer sneller dan de clip; zuil: de hoogte van de fontein
   straal: { n: 74, kol: 5, b: 754, h: 174, x: 724.5, y: 96, lang: 697, brand: 36, aan: 0.2, doof: 1.6, zuil: 2 },
-  grond: { n: 32, kol: 6, b: 440, h: 105, x: 220, y: 97, lang: 431 } };
+  grond: { n: 32, kol: 6, b: 440, h: 105, x: 220, y: 97, lang: 431 },
+  // de kleur van het vuur per fakkel (z Heavy Iron Torch, w Ilúvatar) en met Brighter Burning Oil (hel): stappen [mengstand, kleur, dekking] over het gewone vuur.
+  // Alleen de vlam, de spuw en de treffer; wat op de grond brandt is gewoon vuur
+  toon: { z: [['hue', '#e0700c', 0.85], ['multiply', '#ffb45a', 0.6]], w: [['hue', '#ffa850', 0.6], ['source-over', '#fff6e4', 0.2]], hel: [['color-dodge', KAL.hel.heet, 1], ['source-over', KAL.hel.wit, 1]] } };
+function vfToon(fak, hel){ return hel ? 'hel' : VF.toon[fak] ? fak : ''; }   // fak: de eerste letter van vaSpulNu
+function vfToonNu(){ return vfToon(vaSpulNu()[0], vsHelNu()); }              // die van mij, nu
 const vfStralen = [];
 function vfLaad(){ va.vf = {}; va.cel = {}; for (const n of ['vlam', 'straal', 'grond']) va.vf[n] = loadQuiet([VF.dir + n + '.webp']); }
 function vfKan(n){ return !!(va && va.vf && imgReady(va.vf[n])); }
@@ -34260,7 +34266,7 @@ function vfBak(n){
   }
   return va.cel[n] = L;
 }
-function vfWarm(){ return [() => { vfBak('straal'); }, () => { vfBak('grond'); }, () => { if (vlNieuw()){ const k = vlKern(); if (k && kalAan()){ vlWit(va.vf.vlam, 'vlam'); vlWit(k, 'kern'); } } }]; }   // achter het laadscherm
+function vfWarm(){ return [() => { vfBak('straal'); }, () => { vfBak('grond'); }, () => { if (vlNieuw()){ const k = vlKern(); if (k) for (const n of [vaFakkelNu(), kalAan() ? 'hel' : '']) if (VF.toon[n]){ vlToon(va.vf.vlam, 'vlam', n); vlToon(k, 'kern', n); } } }]; }   // achter het laadscherm
 function vfCel(n, i, x, y, w, h){
   if (n === 'vlam'){ const V = VF.vlam; ctx.drawImage(va.vf.vlam, i % V.kol * V.b, Math.floor(i / V.kol) * V.h, V.b, V.h, x, y, w, h); return; }   // klein, en elk beeld in gebruik
   const L = va.cel[n] || vfBak(n); if (L) ctx.drawImage(L[i], x, y, w, h);   // in de sandbox is er niet vooraf gebakken
@@ -34328,14 +34334,15 @@ function vlKern(){
   const uit = document.createElement('canvas'); uit.width = c.width; uit.height = c.height; uit.getContext('2d').drawImage(c, 0, 0);
   return vlKernDoek = uit;
 }
-// een vel of beeld van het vuur voor Brighter Burning Oil (KAL.hel): een witte kern met gouden randen, op doek c
-function vfHeet(c, b){
+// een vel of beeld van het vuur in een andere kleur (VF.toon), op doek c
+function vfVerf(c, b, toon){
   const w = b.naturalWidth || b.width, h = b.naturalHeight || b.height, g = c.getContext('2d'); if (c.width !== w || c.height !== h){ c.width = w; c.height = h; }
-  const op = (m, kl) => { g.globalCompositeOperation = m; if (kl){ g.fillStyle = kl; g.fillRect(0, 0, w, h); } else g.drawImage(b, 0, 0); };
-  op('copy'); op('color-dodge', KAL.hel.heet); op('source-over', KAL.hel.wit); op('destination-in'); return c;
+  g.globalAlpha = 1; g.globalCompositeOperation = 'copy'; g.drawImage(b, 0, 0);
+  for (const [m, kl, a] of VF.toon[toon]){ g.globalCompositeOperation = m; g.globalAlpha = a; g.fillStyle = kl; g.fillRect(0, 0, w, h); }
+  g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in'; g.drawImage(b, 0, 0); return c;
 }
-const vlWitDoek = {};                              // de twee kleine vellen van de fakkel, een keer gemaakt
-function vlWit(im, n){ return !im ? im : vlWitDoek[n] || (vlWitDoek[n] = vfHeet(document.createElement('canvas'), im)); }
+const vlToonDoek = {};                             // de twee kleine vellen van de fakkel, per kleur een keer gemaakt
+function vlToon(im, n, toon){ return !im || !toon ? im : vlToonDoek[toon + n] || (vlToonDoek[toon + n] = vfVerf(document.createElement('canvas'), im, toon)); }
 // een vlam in plakken langs een kromme; hoek 0 is recht omhoog, voet: hoe schuin zijn onderkant al staat, als deel van de hoek
 function vlVlam(g, vel, x, y, i, hoek, lang, breed, maat, voet, N = VL.plofPlak){
   const V = VF.vlam, k = V.hoog / V.lijf * maat, cx = i % V.kol * V.b, cy = Math.floor(i / V.kol) * V.h, h = V.h / N; let v = hoek * voet;
@@ -34347,21 +34354,21 @@ function vlVlam(g, vel, x, y, i, hoek, lang, breed, maat, voet, N = VL.plofPlak)
   g.restore();
 }
 // twee lagen (de vlam, dan de felle kern), elk eerst dekkend op een eigen doekje: zo zie je geen strepen waar de plakken overlappen
-function vlLagen(x, y, b, h, doe, fijn = 1, c = ctx, wit = false){   // fijn: op dit deel van de scherpte (de treffer mag grover); c: waarop (de lobby heeft een eigen doek)
+function vlLagen(x, y, b, h, doe, fijn = 1, c = ctx, toon = ''){   // fijn: op dit deel van de scherpte (de treffer mag grover); c: waarop (de lobby heeft een eigen doek); toon: de kleur (VF.toon)
   const T = c.getTransform(), s = Math.hypot(T.a, T.b) * fijn, pw = Math.ceil(b * s), phg = Math.ceil(h * s); if (!(pw > 0 && phg > 0) || pw > 4000 || phg > 4000) return;
   if (!vlDoek) vlDoek = document.createElement('canvas');
   if (vlDoek.width < pw || vlDoek.height < phg){ vlDoek.width = Math.max(vlDoek.width, pw); vlDoek.height = Math.max(vlDoek.height, phg); }
   const g = vlDoek.getContext('2d'), a0 = c.globalAlpha;
-  for (const [vel, a] of [[wit ? vlWit(va.vf.vlam, 'vlam') : va.vf.vlam, VL.dek * (1 - VL.rand)], [wit ? vlWit(vlKern(), 'kern') : vlKern(), VL.dek]]){
+  for (const [vel, a] of [[vlToon(va.vf.vlam, 'vlam', toon), VL.dek * (1 - VL.rand)], [vlToon(vlKern(), 'kern', toon), VL.dek]]){
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, pw + 1, phg + 1); g.setTransform(s, 0, 0, s, -x * s, -y * s); g.imageSmoothingQuality = 'medium'; doe(g, vel);
     c.globalAlpha = a0 * a; c.drawImage(vlDoek, 0, 0, pw, phg, x, y, pw / s, phg / s);
   }
   c.globalAlpha = a0;
 }
 // de vlam op de fakkel, in de ruimte van zijn doek; q: schermpixels per pixel van vuur.json
-function vlVlamTeken(x, y, q, N = { set: vaNu.set, hk: vl.hk, lang: vl.lang * (vsVaartToon() ? VS.vaart.staart : 1), wit: vsHelNu() }, c = ctx, klok = vsKlok){   // N: de stand van de vlam, van mij of van een teamgenoot; met Momentum klaar een langere staart; c en klok: in de lobby
+function vlVlamTeken(x, y, q, N = { set: vaNu.set, hk: vl.hk, lang: vl.lang * (vsVaartToon() ? VS.vaart.staart : 1), toon: vfToonNu() }, c = ctx, klok = vsKlok){   // N: de stand van de vlam, van mij of van een teamgenoot; met Momentum klaar een langere staart; c en klok: in de lobby
   const R = 250 * VL.maat * q * Math.max(1, N.lang / 1.55), slag = !!VL.naar[N.set], i = Math.floor(klok * VF.fps) % VF.vlam.n;
-  vlLagen(x - R, y - R, 2 * R, 2 * R, (g, vel) => { g.translate(x, y); g.scale(q, q); vlVlam(g, vel, 0, 0, i, N.hk, N.lang, vlTop(1.12 - (N.lang - 1) * 0.35, 0.85, 1.1), VL.maat, slag ? 0.92 : 0.45 + 0.5 * vlTop((VL.ren - 1) / 1.5, 0, 1), VL.plak); }, 1, c, N.wit);
+  vlLagen(x - R, y - R, 2 * R, 2 * R, (g, vel) => { g.translate(x, y); g.scale(q, q); vlVlam(g, vel, 0, 0, i, N.hk, N.lang, vlTop(1.12 - (N.lang - 1) * 0.35, 0.85, 1.1), VL.maat, slag ? 0.92 : 0.45 + 0.5 * vlTop((VL.ren - 1) / 1.5, 0, 1), VL.plak); }, 1, c, N.toon);
 }
 // een rake klap: k en o de vijand, b de klap; raak: hij verloor leven (niet op een schild), dan staan er even vlammetjes op hem
 function vlLaag(k){ return k === 'snakes' || k === 'scorps' ? 0.25 : k === 'hyenas' ? 0.55 : 1; }   // hoe hoog hij is
@@ -34369,7 +34376,7 @@ function vlPlof(k, o, b, raak){
   const m = vfKop(); if (!vlNieuw() || !m || !vfKan('vlam')) return;
   const sc = nowScale(), x = playerX(), laag = vlLaag(k), basis = o.base || 0;
   const ver = Math.min((m.x - x) * b.kant + 14 * sc, Math.max((vsLijfX(o) - x) * b.kant - 45 * sc, 100 * sc));   // op de kop van de fakkel, of eerder als de vijand dichterbij staat
-  vlPloffen.push({ x: x + b.kant * ver, h: Math.min(m.h, basis + 0.8 * laag * CHAR_H), kant: b.kant, t: 0, z: vlPloffen.length + Math.floor(vsKlok * 60) % 997, o: raak ? o : null, laag, basis });
+  vlPloffen.push({ toon: vfToon(vaSpulNu()[0]), x: x + b.kant * ver, h: Math.min(m.h, basis + 0.8 * laag * CHAR_H), kant: b.kant, t: 0, z: vlPloffen.length + Math.floor(vsKlok * 60) % 997, o: raak ? o : null, laag, basis });
   const P = vlPloffen[vlPloffen.length - 1]; if (mpCoopAan()) pvpZend({ t: 'vp', x: Math.round(P.x), h: Math.round(P.h), k: b.kant, a: k, id: o.mpId, r: raak ? 1 : 0, z: vsZwaar() ? 1 : undefined });
 }
 function vlPlofTeken(cx, scale, groundY){
@@ -34381,7 +34388,7 @@ function vlPlofTeken(cx, scale, groundY){
     if (u < VL.plof) vlLagen(-150, -120, 300, 240, (g, vel) => {   // een waaier van vlammen, terug langs de zwaai
       const op = Math.min(1, u / 0.045), uit = vlTop((VL.plof - u) / 0.14, 0, 1);
       [-2.2, -1.95, -1.7, -1.45, -1.2, -0.95].forEach((a, j) => vlVlam(g, vel, Math.sin(a) * u * 60, 8 - Math.cos(a) * u * 60, (i + j * 5) % n, a - a * 0.75 * u, (0.55 + 0.55 * op) * (0.85 + vlRuis(j + p.z) * 0.5), 0.95, mt * (0.3 + 0.62 * op) * (0.12 + 0.88 * Math.sqrt(uit)), 0.45));
-    }, 0.6);
+    }, 0.6, ctx, p.toon);
     if (u < 0.07) for (const [kl, m] of [['#faa63e', 1], ['#fff3cf', 0.68]]){   // de klap zelf: een korte ster
       const r = 46 * mt * m * (1 - u / 0.11); ctx.fillStyle = kl; ctx.beginPath();
       for (let j = 0; j < 20; j++){ const a = j / 20 * Math.PI * 2 + 0.2, q = j % 2 ? r * 0.72 : r * (0.9 + vlRuis(j) * 0.55); ctx.quadraticCurveTo(Math.cos(a - 0.12) * r * 0.75, Math.sin(a - 0.12) * r * 0.75, Math.cos(a) * q, Math.sin(a) * q); }
@@ -34394,7 +34401,7 @@ function vlPlofTeken(cx, scale, groundY){
     } }
     if (p.o && u > 0.06 && u < 0.6){               // en vlammetjes op de vijand, die met hem meegaan
       const bx = (p.o.x - p.x) / scale * -p.kant, by = p.basis - (p.o.base || 0);
-      vlLagen(bx - 90, by - 100, 180, 190, (g, vel) => { for (let j = 0; j < 4; j++){ const w = vlTop((u - 0.06 - j * 0.03) / 0.45, 0, 1); vlVlam(g, vel, bx + [14, -20, 26, -4][j], by + [52, 28, 2, -18][j] * p.laag, (i + j * 6) % n, 1.15 * (1 - w * 0.6) - j * 0.1, 1, 1, [0.5, 0.36, 0.42, 0.3][j] * mt * Math.sin(Math.PI * Math.min(1, 0.15 + w * 0.85)), 0.45); } }, 0.8);
+      vlLagen(bx - 90, by - 100, 180, 190, (g, vel) => { for (let j = 0; j < 4; j++){ const w = vlTop((u - 0.06 - j * 0.03) / 0.45, 0, 1); vlVlam(g, vel, bx + [14, -20, 26, -4][j], by + [52, 28, 2, -18][j] * p.laag, (i + j * 6) % n, 1.15 * (1 - w * 0.6) - j * 0.1, 1, 1, [0.5, 0.36, 0.42, 0.3][j] * mt * Math.sin(Math.PI * Math.min(1, 0.15 + w * 0.85)), 0.45); } }, 0.8, ctx, p.toon);
     }
     ctx.restore();
   }
@@ -34413,7 +34420,7 @@ function vfKopVan(p){
 }
 // een straal: hij volgt de fakkel (of met mond zijn mond) tot eind, of tot kan() nee zegt. Dan scheurt hij los en dooft hij op zijn plek.
 // doel(m): waar de tongen uitkomen, [x, hoogte]; hoogte null is recht vooruit
-function vfSpuit(o){ if (vfKan('straal')) vfStralen.push(Object.assign(o, { t: 0, los: -1 })); }
+function vfSpuit(o){ if (vfKan('straal')) vfStralen.push(Object.assign({ fak: vaSpulNu()[0] }, o, { t: 0, los: -1 })); }   // fak: met welke fakkel, voor de kleur
 function vfRicht(s){
   const m = s.van !== undefined ? vfKopVan(s.van) : s.mond ? vsMondPlek() : vfKop() || vsMondPlek(); if (!m) return;   // van een teamgenoot: zijn fakkel, zolang we die zien
   const [x, h] = s.doel(m), dx = (x - m.x) * m.kant, dy = h === null ? 0 : (m.h - h) * nowScale();
@@ -34430,11 +34437,11 @@ function vfStap(dt){
     if (s.los * VF.fps * V.doof >= V.n - V.brand) vfStralen.splice(i, 1);
   }
 }
-// de straal van Brighter Burning Oil: hetzelfde beeld, witter gemaakt op een eigen doekje (geen tweede set beelden in het geheugen)
-let vfWitDoek = null;
-function vfStraalWit(i, x, y, w, h){
+// de straal in een andere kleur: hetzelfde beeld, bijgekleurd op een eigen doekje (geen tweede set beelden in het geheugen)
+let vfToonDoek = null;
+function vfStraalToon(toon, i, x, y, w, h){
   const L = va.cel.straal || vfBak('straal'); if (!L) return;
-  const c = vfHeet(vfWitDoek || (vfWitDoek = document.createElement('canvas')), L[i]);
+  const c = vfToonDoek || (vfToonDoek = document.createElement('canvas')); if (c._b !== L[i] || c._t !== toon){ vfVerf(c, L[i], toon); c._b = L[i]; c._t = toon; }   // een beeld van de clip staat een paar schermbeelden
   ctx.drawImage(c, x, y, w, h);
 }
 function vfStraalTeken(cx, scale, groundY){
@@ -34445,7 +34452,7 @@ function vfStraalTeken(cx, scale, groundY){
     const i = s.los >= 0 ? Math.min(V.n - 1, V.brand + Math.floor(s.los * VF.fps * V.doof)) : Math.floor((s.t + 1.2) * VF.fps) % V.brand;
     const g = Math.max(0.16, Math.min(1, Math.pow(s.t / V.aan, 0.7))), k = s.lang / V.lang;
     ctx.save(); ctx.translate(cx + (s.x - world), groundY - s.h * scale); if (s.kant === 1) ctx.scale(-1, 1); ctx.rotate(-s.hoek);
-    ctx.scale(k * g, k * Math.min(1, 0.45 + 0.55 * g)); if (s.hel) vfStraalWit(i, -V.x, -V.y, V.b, V.h); else vfCel('straal', i, -V.x, -V.y, V.b, V.h);
+    ctx.scale(k * g, k * Math.min(1, 0.45 + 0.55 * g)); const toon = vfToon(s.fak, s.hel); if (toon) vfStraalToon(toon, i, -V.x, -V.y, V.b, V.h); else vfCel('straal', i, -V.x, -V.y, V.b, V.h);
     ctx.restore();
   }
 }
@@ -36254,7 +36261,7 @@ function ontwFakkelTeken(sx, gy, scale, rot, los, ligt, vx = 0, vh = 0){
   ctx.save(); ctx.translate(sx, gy); ctx.rotate(rot); ctx.drawImage(im, -I.w / 2 * scale, -I.h / 2 * scale, I.w * scale, I.h * scale); ctx.restore();
   if (!vfKan('vlam')) return;
   const d = I.h / 2 - I.g[1] + I.kop, x = sx + Math.sin(rot) * d * scale, y = gy - Math.cos(rot) * d * scale, q = F.vlam[ligt ? 1 : 0] * scale;
-  if (vlNieuw()) vlVlamTeken(x, y, q, { set: null, hk: ligt ? 0 : vlTop(Math.atan2(-vx / nowScale(), CHAR_H * 1.2 + vh), -1.9, 1.9), lang: ligt ? 1 : 1.25 }); else vfVlam(x, y, q);
+  if (vlNieuw()) vlVlamTeken(x, y, q, { set: null, hk: ligt ? 0 : vlTop(Math.atan2(-vx / nowScale(), CHAR_H * 1.2 + vh), -1.9, 1.9), lang: ligt ? 1 : 1.25, toon: vfToon(z) }); else vfVlam(x, y, q);
   if (z === 'z'){ ctx.save(); ctx.translate(sx, gy); ctx.rotate(rot); ctx.drawImage(va.item['zwaar_' + F.beeld.slice(-1) + '_korf'], -I.w / 2 * scale, -I.h / 2 * scale, I.w * scale, I.h * scale); ctx.restore(); }   // de spijlen voor de vlam
 }
 // een stok (vliegend of liggend): x is het midden, rot de draaiing, los de soort (ontwStokImg); de gewone stok is

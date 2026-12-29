@@ -336,6 +336,12 @@ ook van de andere kant. De stoot raakt na 0,3 s en is klaar na 0,9 s (Mwenge 12:
 - Hij geldt overal, ook in de lobby en in de Mwenge-levels. Alleen het uiterlijk is anders: schade en bereik niet.
 - De vorige fakkel (`fakkel_N.png`, een wortelklauw om een kool) blijft staan: Ilúvatar is dat beeld met een witte steel en een zwarte klauw en kool (`vaWitItem`, `VA.wit`; besluit van Tom, 29-12-2026), en `vuur.json` rekent met zijn namen en de plek van de vlam (`kop`).
 
+### De kleur van het vuur per fakkel (29-12-2026, besluit van Tom)
+
+- Heavy Iron Torch brandt koperoranje, Ilúvatar zacht witgoud, de gewone fakkel zoals altijd. Het geldt voor de vlam, de spuw, de fontein en de treffer. Wat op de grond brandt is gewoon vuur.
+- `VF.toon` heeft per kleur een paar mengstappen over het gewone vuur (`vfVerf`), dus er zijn geen extra beelden. `vfToon(fak, hel)` kiest: Brighter Burning Oil (`hel`) gaat voor de kleur van de fakkel.
+- Teamgenoten zien het ook: de letter van zijn fakkel zit al in `_vaNaam`. Rood en zandgeel blijven vrij voor de robijnfakkel.
+
 ### Heavy Iron Torch: de zware fakkel (25-12-2026, opdracht van Tom; tot 29-12-2026 Heavy torch)
 
 - `zwarefakkel` in `MPC_WINKEL`, 40 goud, een keer, te verkopen zoals Hardwood sticks. Op het bordje Torch. De tik doet 1 in plaats van 0,75 en de klap 2,5 in
@@ -429,7 +435,7 @@ helder (`kal.b`): 4 slokken, met Big belly 6. Een heldere slok gaat als eerste o
 0,25 meer (`KAL.hel.meer`): klein 1,25, groot 2,25 op iedereen, en de vlam van de backjump. De brandende grond blijft 0,25 per tik, want die zou anders verdubbelen. Met de gewone fakkel is een kleine
 heldere spuw plus de zware klap precies een bandiet (1,25 + 1,75 = 3), en een grote plus een tik ook (2,25 + 0,75). Wat er later bij komt is gewone drank. Kopen kan niet met een lege kalebas of als alles al
 helder is; er is geen Undo en verkopen kan niet. In een episode gaat het mee naar het volgende level (`hel` in `tas0`). Het vakje C krijgt een gouden rand. Is het volgende vuur helder, dan zijn de vlam op
-zijn fakkel en de spuw witter (`KAL.hel.heet` en `wit`, `vfHeet`, `vsHelNu`), ook bij teamgenoten (het vierde getal van `vv`). De kalebas in zijn hand verandert niet: dat zou midden in een gevecht een nieuwe set van 300 beelden vragen. Proef: `kalebas_test.js --deel olie`.
+zijn fakkel en de spuw witter (`KAL.hel.heet` en `wit`, `VF.toon.hel`, `vsHelNu`), ook bij teamgenoten (het vierde getal van `vv`). De kalebas in zijn hand verandert niet: dat zou midden in een gevecht een nieuwe set van 300 beelden vragen. Proef: `kalebas_test.js --deel olie`.
 
 **Dew Gourd**: in de tas zonder plek te kosten (`isl_dauw`), je zet hem zelf in itemvakje 1, 2 of 3. Een keer per ronde 2 slokken (`kalDauw`), en een keer per tussenronde 3 slokken met C bij
 water (`kalWaterBij`): een fontein, of de put in het dorp van The Raid (`putDeksel`). Nooit verder dan 5 (van de 6): vol krijg je hem alleen bij Duka. Kan hij niet, dan zegt hij waarom en is hij niet

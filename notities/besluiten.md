@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 29-12-2026 | Elke winkelfakkel van Mwenge heeft een eigen kleur vuur: Heavy Iron Torch koperoranje, Ilúvatar zacht witgoud | Tom wilde het licht maar net merkbaar, zodat je ziet dat je een ander wapen hebt. Een blauwe voet en een paarse rand vielen af |
 | 29-12-2026 | De steel van Mwenges fakkel gaat in rust achter zijn been langs, met een goede vuist eromheen, ook in de flex en aan het begin van bukken, sprong en fontein. De fakkel kantelt niet verder | Tom zag dat de onderkant over zijn been lag en dat de hand niet klopte. Hij koos uit drie versies de steel erachter, zonder extra kantelen |
 | 29-12-2026 | Ilúvatar krijgt een witte steel met een zwarte klauw en een zwarte kool. Vervangt de helemaal witte fakkel met de kool van parelmoer | Tom wilde een duidelijker kleurverschil en koos deze uit twee proeven | notities/vuurspuwer-kit.md, `VA.wit` |
 | 29-12-2026 | De gids krijgt een groter hoofd (13%) en zacht licht en schaduw in al zijn animaties. De sterke versie is het niet geworden | Tom: licht, misschien zelfs een tikkeltje minder; het hoofd was te klein naast Amir | notities/tutorial.md |
