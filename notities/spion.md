@@ -86,15 +86,12 @@ loopt (de tekenlus, dus ook bij een gast), en het laadscherm wacht niet op hem.
 
   Bij een gast in Co-op komt de stand 20 keer per seconde binnen, te weinig voor een stoot van 0,15 s. Hij speelt de beelden daarom zelf af vanaf
   het bericht waarin `steekN` verspringt (`jasGastStap`). Het saboteren is ongewijzigd. Test: `node tools/jasusi_steek_test.js [uitmap]`.
-- **De ren** (`JAS.renPx`, 440 canvas-px/s maal `jasScale()`): zo ver zet zijn voet per seconde op 26 fps, dus hij glijdt
-  op geen enkel scherm (was vast 210 wereld-px/s, de halve snelheid van zijn sprint). Rond 1,5 Amir/s, onder de bandiet en
-  je sprint. De zweefframes die bijna gelijk zijn (1, 2 en 13 tot 15) slaat hij over (`sets.ren.sprong`), anders bleef hij
+- **De ren** (`JAS.renPx`, 640 canvas-px/s maal `jasScale()`, dus even snel op elk scherm): rond 400 wereld-px/s op een laptop, onder de
+  bandiet en je sprint. Was 440; na de proef in Test 108 en 117 overal (Tom, 29-12-2026). De zweefframes die bijna gelijk zijn (1, 2 en 13 tot 15) slaat hij over (`sets.ren.sprong`), anders bleef hij
   in de lucht hangen. Het ankerpunt `ax` staat op het midden van zijn lijf (219, was 153: hij sprong 46 px bij elke wissel
   met de idle en ruim 90 px als hij omdraaide) en `voet` op zijn zolen in de contactframes (421, was 389: hij zakte 30 px
   in de grond).
-  Een level mag een eigen vaart geven: `jasRen` (canvas-px/s, `jasRenPx()`). Nu Test 108 en 117, met 640 (rond 400 wereld-px/s
-  op een laptop), als proef sinds 29-12-2026: Tom vergelijkt daar of zijn passen beter bij zijn vaart passen. Overal elders
-  blijft het 440. `tools/jasusi_steek_test.js` meet beide.
+  `tools/jasusi_steek_test.js` meet zijn vaart.
 - **Dood** (`dood`, 100 frames op 30 fps): het lijk ligt 6 s en vervaagt in 1 s. Er is geen geraakt-animatie.
 - **Het sluipen** (`JAS.sluipPx`, 148 canvas-px/s maal `jasScale()`, rond 100 wereld-px/s op een laptop; was vast 130,
   zo'n 30 procent te snel voor zijn voeten): de clip zette elke houding 1 tot 4 keer neer, onregelmatig, zodat zijn
@@ -215,13 +212,16 @@ Tempo (07-12-2026, de aanval voelde te traag): van de ren tot de treffer 0,9 s (
   (saboteren, vechten, stelen) of deze ronde nog toeslaat (`jasKlok`), is de ronde niet om en gaat niemand naar de winkel
   (`jasHoudtRonde`, op verzoek 04-12-2026: hij viel nog aan terwijl het team in de winkel stond). Hij moet dood, of ontsnapt zijn.
 
-## Afzet en herstel als proef (29-12-2026, `level.jasFel`, `JAS_FEL`, alleen Test 117)
+## Afzet, herstel en wankelen (29-12-2026, `JAS_FEL`)
 
-Tom vond in Test 117 sommige dingen raar voelen, en koos deze verbeteringen voor dat level. Zegt Tom ja, dan kunnen ze overal.
+Tom vond in Test 117 sommige dingen raar voelen, en koos deze verbeteringen eerst voor dat level. Sinds 29-12-2026 gelden ze in alle levels
+("ok zet die ook maar live"); de velden `jasFel` en `jasRen` van een level bestaan niet meer. Het oude `herstel` (74 beelden) laadt niet meer,
+maar staat nog op schijf als bron van `herstel2`.
 
 - **Afzet** (state `afzet`): na de onthulling sprong hij van de hurk rechtop (idle) en meteen op volle vaart in de ren, met de dolk ineens in
   zijn andere hand. Nu zakt hij 0,16 s diep in (`jasHangVorm`), en begint de ren op beeld 9: zijn achterste been zet af en de dolk is net als in
   de hurk voor hem. In 0,4 s komt hij op vaart (`jasGang`: benen en plek samen). Staat Amir al binnen bereik, dan steekt hij vanuit de hurk.
+  Heeft hij eerst iets te saboteren (The Raid), dan geen afzet: dan sluipt hij gewoon weg.
 - **Herstel** (set `herstel2`, 24 beelden uit `herstel`): zwaar in de gestrekte arm, een vlotte val, rustig landen; samen 1 s. Zijn muts
   verspringt niet meer van kleur. Hij stapt op beeld 22 in de
   idle in (`rust`: even laag als het eind van `herstel2`) en leunt er in 0,3 s vanaf zijn voeten naartoe (`leun`), anders staat zijn hoofd
@@ -242,7 +242,8 @@ Tom vond in Test 117 sommige dingen raar voelen, en koos deze verbeteringen voor
 - **Wankelen op je blok** (Tom: "wankelen mag erin"; set `wankel`, 24 beelden, 1,2 s, `jasWankel`): vang je zijn steek op met het blok van de
   stokken, dan klapt hij achterover, vliegt de dolk uit zijn hand, vangt hij hem met de andere en stapt hij terug. Het komt in de plaats van
   `herstel2` (state blijft `herstel`), dus hij is al die tijd te raken. De duw is de helft (`blokTerug`), anders rende hij daarna een halve pas
-  terug. Wankelen bij iets anders dan het blok: roep `jasWankel(s)` aan. De set laadt met `JAS.felSets`, dus alleen in Test 117.
+  terug. Wankelen bij iets anders dan het blok: roep `jasWankel(s)` aan. In Co-op meldt een gast zijn
+  blok (`blokG`) en laat de host hem wankelen; de gast ziet het in het volgende bericht.
 - Nakijken: `node tools/jasusi_fel_test.js` en `node tools/jasusi_wankel_test.js` (met een map erbij neemt die het op, `--oud` zonder het wankelen).
 
 ## Voetstappen en schaduw (29-12-2026)

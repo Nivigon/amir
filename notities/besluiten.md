@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 29-12-2026 | De snelle sprint (640), de afzet, het zwaardere herstel, het naeffect en het wankelen van de spion gelden in alle levels, niet meer alleen in Test 117 (en 108). Vervangt de proef met `jasFel` en `jasRen` | Tom: "ok zet die ook maar live" | `notities/spion.md` |
 | 29-12-2026 | De voorkant van de holle stam gaat ook open als de gids erdoor kruipt, en hij blijft de hele weg laag | Tom zag niets van het kruipen, en zijn knot stak door de stam | notities/tutorial.md, notities/wegwijzers.md |
 | 29-12-2026 | De spion krijgt hoorbare voetstappen (de losse stappen van Amir), zijn eigen schaduw en een ademstootje bij zijn steek, in alle levels | Tom: de voetstappen moeten het geluid van voetstappen uit het spel zijn; ademstootje 3 van zes gekozen | `notities/spion.md` |
 | 29-12-2026 | Het epic wapen van Mwenge komt van Reina: een fakkel met haar robijn (ontwerp B, een zwarte klauw). Vuur laadt hem, en het vuur krijgt een eigen effect. Eerst als proef in Mwenge 17, met drie soorten vuur om te vergelijken | Tom: haar robijn blijft centraal, en "het is een epic dus" | notities/vuurspuwer-kit.md, `ROB` |

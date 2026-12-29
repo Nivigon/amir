@@ -1,4 +1,4 @@
-// Test 117 (level.jasFel, JAS_FEL): van de hurk na de onthulling zakt hij in en schiet hij weg, zonder idle ertussen en met de dolk voor;
+// Test 117 (JAS_FEL, in alle levels hetzelfde): van de hurk na de onthulling zakt hij in en schiet hij weg, zonder idle ertussen en met de dolk voor;
 // hij komt op gang tot de snelle ren, steekt, herstelt met herstel2, blijft van Amir af en wacht dan. Stap voor stap, vaste 1/60 s.
 // node tools/jasusi_fel_test.js
 const { chromium } = require('playwright');

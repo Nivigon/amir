@@ -57,7 +57,7 @@ const srv = http.createServer((q, r) => {
     meld(Math.abs(reis - 64 * gs) < 6 + 20 * gs, `hij reist in de inzet ${reis} px (verwacht ${Math.round(64 * gs)})`);
     meld(log.some(l => l[0] === 'herstel'), 'na de steek het herstel');
     const h = log.filter(l => l[0] === 'herstel');
-    meld(h.length && h[h.length - 1][2] >= 70, 'het herstel speelt uit (tot frame ' + (h.length && h[h.length - 1][2]) + ')');
+    meld(h.length && h[h.length - 1][2] >= 22, 'het herstel speelt uit (tot frame ' + (h.length && h[h.length - 1][2]) + ')');
     meld(!log.some(l => l[0] === 'aanval' && l[2] > 124), 'de achterstevoren afgespeelde terugweg (aanval 125 tot 213) speelt niet meer');
     const hDuur = h.length ? (h[h.length - 1][5] - h[0][5]) / 1000 : 0, iDuur = inz.length ? (inz[inz.length - 1][5] - inz[0][5]) / 1000 : 0;
     console.log(`duur: inzet ${iDuur.toFixed(2)} s, herstel ${hDuur.toFixed(2)} s`);
