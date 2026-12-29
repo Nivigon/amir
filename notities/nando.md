@@ -95,6 +95,9 @@ waarschuwing hing op het eerste beeld. Amirs tweede stokslag doet zijn zwaai in 
   knikkerzak, hooguit eens in 5 s (`sprong`, `sprongT`). Na elke sprong hijgt hij uit (1,7 s, elke klap dubbel), op de tweede helft na de dubbele wervel. De **aanloop van de kruishaal** duurt 0,15 s
   langer, en hij zakt dieper en leunt achterover (`tellBij`, `zak1`, `leun`). De regel voor de speler: armen wijd of in de lucht is bukken, zwaard achter zijn schouder is achteruit, hijgen is slaan.
   Test: `--deel=simpel`.
+- **Torch en zijn worpen (29-12-2026, overal):** het vuur uit Torch zijn mond, ook van de backjump, verbrandt zijn dolk en slaat zijn zware zwaard neer (`vsBrandWeg`). Het gouden zwaard is licht en
+  gaat erdoorheen. Eerst stond `nanVlieg` niet in die lijst. In Co-op valt hij bij de anderen (`ndoV`; niet getest).
+  De straal van de backjump duurt 0,3 s: een dolk op 0,8 tot 2,6 Amir haalt hij weg, van 5 Amir was F te vroeg en raakt de dolk. Test: `--level=3 --deel=verbrandt`.
 - **Geluid van de wervels:** per draai twee zwiepen, `wervel` achter hem om en `woesj` als het blad langs Amir komt (het geluid piekt na 60 ms, dus drie beelden eerder). Geen stappen, wel hun stof: een lege
   naam in `tik` geeft alleen stof.
 - **De beelden van `hijg`** (r3xx: het begin, r4xx: de lus) komen uit de originele mp4's; het oude mes is ingevuld met de kleur ernaast en het zwaard ligt voor de jas langs, achter zijn

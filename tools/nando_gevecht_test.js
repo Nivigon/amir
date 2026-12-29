@@ -1,5 +1,5 @@
 // Proefrit voor het gevecht met N'dondo (NDO, notities/nando.md): laadt N'dondo: Test 2 en bewijst wat de overdracht vroeg.
-//   node tools/nando_gevecht_test.js [map voor de afdrukken] [--level=3] [--deel=komt,bukken,spring,speer,open,dood,worp,slam,vuur,blad,vecht,terug,simpel,fix,wervel]
+//   node tools/nando_gevecht_test.js [map voor de afdrukken] [--level=3] [--deel=komt,bukken,spring,speer,open,dood,worp,slam,vuur,blad,vecht,terug,simpel,fix,wervel,verbrandt]
 // Bukken en springen worden stap voor stap nagerekend (vast 1/60 s), de speren, de grondklap en het vuur lopen in het echte spel.
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -99,6 +99,24 @@ const srv = http.createServer((q, r) => {
     console.log('      ', JSON.stringify(r));
     for (const a of ['haal2x', 'haal2y']){ zeg(r[a].laat.every(n => n > 0) && r[a].laatRen[0] > 0, a + ': te laat achteruit lopen is raak'); zeg(r[a].vroegRen.every(n => !n), a + ': meteen wegrennen bij de waarschuwing werkt nog'); }
     zeg(r.eerst === 'haal2x' && r.dan === 'haal2y' && r.na[0] === 'hijg' && r.na[1], 'eerst dubbel, in de tweede helft drie keer, en daarna hijgt hij');
+  }
+  if (wil('verbrandt') && LV >= 3){                 // de backjump van Torch verbrandt zijn dolk en slaat zijn zwaard neer; het gouden zwaard gaat erdoorheen
+    await start('vuur');
+    const r = await page.evaluate(() => { const uit = {}, k = facing === 1 ? 1 : -1; for (const soort of ['klein', 'groot', 'licht']){ stel(4, k); const A = reinaA(), v = { soort, x: world + k * 1.2 * A, y: NAN.worp[soort].hoog, dir: -k, van: world + k * 4 * A, vy: 0, rot: 0, t: 0, vast: false, base: 0, schade: 1, id: 0 }; nanVlieg = [v];
+      vsBrandWeg({ x0: world, h0: ph, kant: k }, 2, 1.6); uit[soort] = [nanVlieg.length, !!v.val]; } nanVlieg = []; return uit; });
+    console.log('      ', JSON.stringify(r)); zeg(!r.klein[0] && r.groot[0] && r.groot[1] && r.licht[0] && !r.licht[1], 'het vuur verbrandt de dolk, slaat het zwaard neer, en laat het licht door');
+    // echt: springen, F, en de dolk is op dat moment d Amir weg. Dichtbij en halverwege haalt de straal (0,3 s) hem weg; ver weg was F te vroeg
+    const rij = [];
+    for (const d of [0.8, 1.4, 2, 2.6, 5]){
+      await page.waitForFunction(() => onGround && !jump && !vsTerug);
+      await page.evaluate(() => { const s = stel(6, facing === 1 ? 1 : -1); s.wacht = s.worpT = 1e9; lives = 99; invuln = hurt = 0; nanVlieg = []; vsHeeft = () => true; nanZet(s, 'stil'); });
+      await page.keyboard.press('ArrowUp'); await page.waitForFunction(() => !onGround && ph > 0.25 * CHAR_H);
+      await page.evaluate(d => { const k = facing === 1 ? 1 : -1, A = reinaA(), x = playerX() + k * d * A; vsDruk(); window.sprong = !!vsTerug;
+        nanVlieg = [{ soort: 'klein', x, y: NAN.worp.klein.hoog, dir: -k, van: x, vy: 0, rot: 0, t: 0, vast: false, base: vloerBij(x, ph), schade: 1, id: 0 }]; }, d);
+      await page.waitForTimeout(700); rij.push([d, ...await page.evaluate(() => [sprong, lives - 99, nanVlieg.length])]);
+    }
+    console.log('      ', JSON.stringify(rij));
+    zeg(rij.every(r => r[1]) && rij.slice(0, 4).every(r => !r[2] && !r[3]), 'in het echte spel: de backjump haalt de dolk uit de lucht (0,8 tot 2,6 Amir weg)');
   }
   if (wil('komt')){
     await start('speer');

@@ -5819,7 +5819,6 @@ const KLEIN_FAM = [
   'design/drygrass_sneeuw.png',
   'design/boulder.png',
   'design/boulder_sneeuw.png',
-  'design/villeaghut.png',
   'design/villeaghut_sneeuw.png',
   'design/botten/',
   'design/grot/',
@@ -27501,7 +27500,7 @@ function randAan(){ return !!(level && level.rand && !sandbox); }
 // de verste camera-x naar rechts: de rechterrand van het beeld valt dan precies op de grens
 function randCam(){ return cliffAt().wall + ((level && level.randZicht) || 0) - (W / 2) / viewZoom(); }   // randZicht: de camera kijkt zoveel voorbij de grens (een voorgrondstuk dat de grens is, The Raid)
 // een hut aan de voet van de klif; dekt de naad af waar het gesteente omhoog loopt
-const HUT = { src: 'design/savanne/hutten/hut_rond.png', h: 2.25, at: 0.105, sink: 0.02 };   // de hut bij de rotswand aan de start; recht van voren, zoals het savannedorp (was villeaghut.png, 3/4)
+const HUT = { src: 'design/savanne/hutten/hut_rond.png', h: 2.25, at: 0.105, sink: 0.02 };   // de hut bij de rotswand aan de start; recht van voren, zoals het savannedorp
 // droog gras dat de naad tussen hut en grond dichtzet
 const GRASS = { src: 'design/drygrass.png', sink: 0.10 };
 const grassImg = new Image();
@@ -31426,6 +31425,12 @@ function vsBrandWeg(q, front, laag){
   const op = (L, vliegt) => { for (let i = L.length - 1; i >= 0; i--){ const p = L[i]; if (!vliegt(p) || !in_(p.x, p.h)) continue;
     for (let j = 0; j < 8; j++) vsVlam(p.x, p.h, (Math.random() - 0.5) * 300, (Math.random() - 0.3) * 240 / S, 9 + Math.random() * 10, 0.2 + Math.random() * 0.2, 3);
     vsKlank(0.2, 3000, 0.16); if (p.mpId != null && mpcGast()){ pvp.coop.losWeg.add(p.mpId); pvpZendAan(0, { t: 'vbw', a: L === venom ? 'venom' : L === krbPijlen ? 'krbPijlen' : 'banDolken', id: p.mpId }); } L.splice(i, 1); } };   // een gast: de host haalt hem ook weg
+  for (let i = nanVlieg.length - 1; i >= 0; i--){   // de worpen van N'dondo: zijn dolk verbrandt, zijn zware zwaard valt op de grond; het gouden zwaard is licht en gaat door het vuur heen
+    const v = nanVlieg[i], h = v.base + v.y * CHAR_H; if (!v.schade || v.vast || v.klaar || v.val || NAN.worp[v.soort].licht || !in_(v.x, h)) continue;
+    for (let j = 0; j < 8; j++) vsVlam(v.x, h, (Math.random() - 0.5) * 300, (Math.random() - 0.3) * 240 / S, 9 + Math.random() * 10, 0.2 + Math.random() * 0.2, 3);
+    vsKlank(0.2, 3000, 0.16); if (mpCoopAan()) pvpZend({ t: 'ndoV', id: v.id });   // bij de anderen valt hij
+    if (v.soort === 'klein') nanVlieg.splice(i, 1); else v.klaar = v.dicht = v.val = true;
+  }
   op(venom, () => true); op(krbPijlen, p => p.st !== 'vast' && !p.terug); op(banDolken, p => !p.stuck);
 }
 // ---- de schouderstoot (Mwenge 9): uit de hurk een lage sprong opzij, zijn schouder in de voorste ----

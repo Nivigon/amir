@@ -2,7 +2,7 @@
 """Maakt de sneeuwversies van de hutten, de boom en de struik (bestandsnaam met _sneeuw erachter).
 
     python3 tools/sneeuw_dorp.py                  # alles opnieuw genereren
-    python3 tools/sneeuw_dorp.py hut_round_arch   # alleen die ene
+    python3 tools/sneeuw_dorp.py cooking_shelter  # alleen die ene
 
 Nodig: pillow en numpy (pip install pillow numpy).
 
@@ -229,24 +229,12 @@ def plant_snow(src, dst, cap=0.03, frost_leaves=True, ground_y=None, seed=7):
 
 
 # ---------------------------------------------------------------- de stukken
+# De oude hut (villeaghut), de vijf dorpshutten en de put zijn op 29-12-2026 weggehaald; hun sneeuwplaten blijven, maar zijn
+# hiermee niet meer opnieuw te maken (de bron staat in de git-geschiedenis).
 HUTS = {
     # roof: de onderrand van het rieten dak, als lijn door (x, y)-punten
-    "villeaghut":          dict(src="design/villeaghut.png", ground_y=690, frost_y=540,
-                                roof=[(0, 400), (60, 435), (200, 440), (440, 450), (700, 445), (840, 435), (895, 400)]),
-    "hut_round_arch":      dict(src="design/village/hut_round_arch.png", ground_y=700, frost_y=540,
-                                roof=[(0, 380), (60, 445), (250, 462), (450, 470), (650, 465), (840, 445), (905, 380)]),
-    "hut_round_door_left": dict(src="design/village/hut_round_door_left.png", ground_y=705, frost_y=540,
-                                roof=[(0, 360), (90, 415), (250, 428), (430, 438), (620, 428), (780, 415), (859, 360)]),
-    "hut_round_back":      dict(src="design/village/hut_round_back.png", ground_y=765, frost_y=590,
-                                roof=[(0, 400), (60, 470), (250, 490), (470, 498), (700, 490), (880, 470), (931, 400)]),
-    "hut_rect_porch":      dict(src="design/village/hut_rect_porch.png", ground_y=655, frost_y=500,
-                                roof=[(0, 280), (60, 315), (250, 320), (400, 285), (700, 275), (1000, 300), (1258, 350)],
-                                no_cap=[(0, 0, 1259, 40)]),
-    "hut_rect_back":       dict(src="design/village/hut_rect_back.png", ground_y=640, frost_y=500,
-                                roof=[(0, 260), (100, 315), (400, 300), (700, 285), (900, 300), (1157, 320)]),
     "cooking_shelter":     dict(src="design/village/cooking_shelter.png", ground_y=480, frost_y=360,
                                 roof=[(0, 150), (60, 170), (200, 165), (500, 160), (800, 165), (950, 170), (1023, 150)]),
-    "well":                dict(src="design/village/well.png", ground_y=680, frost_y=490, roof=None, cap=0.03),
 }
 PLANTS = {
     # de oude boom (design/tree.png) is weg sinds de nieuwe savanne vegetatie (29-11-2026); tree_sneeuw.png blijft staan
