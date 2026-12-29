@@ -11974,6 +11974,29 @@ const TEST_114 = {
           { x: -700, t: 'When the whole spear shines, throw it: a golden ghost spear goes through three men, and your own spear stays in your hand' } ]
 };
 TEST_LEVELS.push(TEST_114);
+// Test 115: The Blind Strike met Full Circle erin (Tom, 29-12-2026, regel 3). Een kopie van TUT_4 met drie stations erbij, zodat de
+// echte les blijft zoals hij is: na het zand twee keer de draai op de blinde oefenpop (combo met `draai`), en voor de poort een
+// bandiet met een trage slag die eerst moet missen (`spar`, SPAR; E slaat hem over). fcLes zet de draaislag hier aan (fcModus).
+const TEST_115 = Object.assign({}, TUT_4, {
+  name: 'Test 115: The Blind Strike, Full Circle', fcLes: true, wapenKeuze: false,
+  mentor: Object.assign({}, TUT_4.mentor, { stations: (() => {
+    const S = TUT_4.mentor.stations.slice(), i = S.findIndex(q => q.eis === 'popStof'), j = S.findIndex(q => q.proef) - 1, laatste = S[j];
+    S.splice(j, 1, Object.assign({}, laatste, { seg: undefined, kijk: undefined, ok: 'That is the blind strike too.' }),
+      { zeg: ['A man is also open when he swings and misses.', 'Look, a bandit comes. His sword is slow.',
+              'Roll [V] when he lifts it. He misses. Then turn around and stab [F]. Or press [E] to go on.'],
+        vrij: true, tot: -3000, spar: true, eis: 'spar', over: 'No matter. He runs home. Come.',
+        nogSpeer: 'Pick up your spear first. [E]', seg: laatste.seg, kijk: false, okDuur: 2,
+        ok: ['He missed, and you were ready. Full Circle!', 'Now go to the gate. Bring your spear. Come.'] });
+    S.splice(i + 1, 0,
+      { zeg: ['A blind man is open. Watch what your spear does then.', 'Throw sand again. Then go close and stab him. [F]'], vrij: true, tot: -2300,
+        combo: { n: 1, venster: 10, draai: true }, eis: 'combo', okDuur: 3,
+        ok: ['Did you see that? You spin around, and nothing can hit you.', 'That is the Full Circle. You only stab. It comes when a man is open.'] },
+      { zeg: 'Once more. Sand, go close, stab.', vrij: true, tot: -2300,
+        combo: { n: 1, venster: 10, draai: true }, eis: 'combo', ok: 'Good. Remember: first open, then stab.', okDuur: 2.4 });
+    return S;
+  })() })
+});
+TEST_LEVELS.push(TEST_115);
 // ---- Episode Baboon tests: de baviaan, stuk voor stuk ----
 // Proefstukken voor de baviaan, los van de echte episodes (regel 1 geldt niet). Bij Play kies je
 // je wapen en je levens (keuzeReeks). Ze stonden eerst tussen de Test levels; de baviaan hoort bij elkaar.
@@ -28326,6 +28349,7 @@ let fcSoort = null, fcSlagId = 0;   // tijdens de draaislag van Full Circle: 'ba
 function fcModus(){
   if (typeof mpCoopAan === 'function' && mpCoopAan()) return mpcFcGast !== undefined ? mpcFcGast : mpcFcModus();   // Co-op: wat je in de winkel kocht (bij de host tijdens een treffer van een gast: wat hij kocht)
   const k = sandbox ? sbComboSoort : level && level.comboKeuze ? duoKeuze.combo : null;
+  if (!sandbox && level && level.fcLes) return 'basis';                       // de les in The Blind Strike (Test 115)
   if (k !== null) return k === 'fc' ? 'basis' : k === 'fc_kracht' ? 'kracht' : k === 'fc_breed' ? 'breed' : null;
   if (!tribeHeeft('full_circle')) return null;
   return tribeHeeft('fc_kracht') ? 'kracht' : tribeHeeft('fc_breed') ? 'breed' : 'basis';
@@ -28346,7 +28370,7 @@ function fcOpenDoel(){
     if (opp && !wankel && fcWankelt(s)) wankel = s;
   }
   if (wankel) fcOppNu = true;
-  return wankel;
+  return wankel || popOpen(dir, ver);
 }
 // wankelt hij: gestund door de counter van de stokken, teruggeduwd door de shove, of na de golf van de grondklap (s.rust,
 // niet de rust die hij zelf neemt). Bij een gast komen die velden met de stand van de host mee
@@ -28359,7 +28383,7 @@ function fcNaOnkw(){ return kitKoop('fc') && !fcRondNu() ? FC.naKit : FC.naOnkw;
 // en playerX zijn dan van hem, mpcTrefferVanGast)
 function fcDuwKan(s){ return !!fcSoort && atkCombo && !gifTikNu && !comboX && !(s.fcDuwT > bavKlok - FC.duwT * 1000); }
 function fcDuw(s, soort){ s.fcDuwT = bavKlok; shoveDuw({ s, soort }, Math.sign(s.x - playerX()) || 1, 0); return true; }
-function fcOpenZet(s){ s.fcOpenTot = bavKlok + FC.openT * 1000; }   // hij sloeg mis: even open
+function fcOpenZet(s){ s.fcOpenTot = bavKlok + (s.spar ? SPAR.open : FC.openT) * 1000; }   // hij sloeg mis: even open
 // Van de galerij geslagen (op verzoek van de opdrachtgever): de terugslag van de draaislag stopt niet aan de rand van
 // een galerij of dak in de stad, maar slaat de vijand eraf, naar de straat eronder. Alleen als die plek veilig is:
 // gewone grond (geen ravijn, geen kraam, geen lagere galerij, geen gang), niet voorbij een wand of de levelgrens, niet
@@ -38179,6 +38203,7 @@ function mentorUpdate(dt){
   m.speerT = spear ? (m.speerT || 0) + dt : 0;             // hoe lang hij de speer al vastheeft (popOverE)
   if (st.reflex) popReflex(m, st, dt, uitgepraat);         // The Blind Strike: reageren op de roep (de eis 'reflex')
   if (st.combo) popCombo(m, st, dt, uitgepraat);           // The Blind Strike: blind en dan de rol-worp (de eis 'combo')
+  if (st.spar) sparStap(m, uitgepraat);                    // Test 115: de bandiet die eerst moet missen (de eis 'spar')
   if (st.proef) proefStap(m, st, dt, uitgepraat);          // The Blind Strike: de proefbandiet (de eis 'proef')
   if (dicht && gedaan && uitgepraat && m.t > 1 && (st.seg != null || st.ok)){
     m.faalT = 0; m.fase = 'ok'; mentorOkDeel(m, st, 0);
@@ -38372,7 +38397,7 @@ function popSteekStap(attacking, pcx, y, scale, cx){
   if (!attacking || swingUsed || !steekLive()) return;
   const dxv = steekDX() * scale, tipX = pcx + (facing === 1 ? -dxv : dxv), reach = steekR() * scale, half = popHalf();
   for (const d of rolDoelen){
-    if (!d.pop || !d.duw) continue;
+    if (!d.pop || !(d.duw || popDraaiSt())) continue;
     const x = cx + (d.x - world);
     if (tipX + reach < x - half || tipX - reach > x + half) continue;
     const nu = performance.now() / 1000;
@@ -38380,10 +38405,16 @@ function popSteekStap(attacking, pcx, y, scale, cx){
     d.flits = nu; d.wiebelT = nu; d.wiebelK = facing === 1 ? 1 : -1;
     hitstop = Math.max(hitstop, 0.07); shake = Math.max(shake, 0.1);
     popPlof(d.x); puffWorld(d.x, 3, 0, 0.7, d.base || 0);
-    popGebeurt('steek', d);
+    popGebeurt(fcSoort && atkCombo ? 'draai' : 'steek', d);
     if (d.duwT != null && nu - d.duwT < OEFENPOP.steekNa){ d.duwT = null; mentorEvent('popDuwSteek'); }
     return;
   }
+}
+// Test 115: de draai van Full Circle op de pop. Hij is open zolang het venster van de combo met `draai` loopt
+function popDraaiSt(){ const st = mentorAan() && mentor.fase === 'wacht' ? mentorStation() : null; return !!(st && st.combo && st.combo.draai); }
+function popOpen(dir, ver){
+  if (!popDraaiSt() || !mentor.cb || mentor.cb.i !== mentor.i || mentor.cb.fase !== 'open') return null;
+  return rolDoelen.find(d => d.pop && Math.sign(d.x - world) === dir && Math.abs(d.x - world) <= ver) || null;
 }
 // het stof van de blind sweep (stofWerp): een pop voor Amir en binnen STOF.bereik is blind
 function popStofWerp(dir){
@@ -38424,6 +38455,7 @@ function popOverE(){
   if (!st || !st.over || !spear || rolW || thr || !(mentor.speerT > POP_OEF.overNa)) return false;
   mentor.deel = mentorDelen(st).length - 1;                  // hij hoeft niet uit te praten
   mentor.eis.over = 1; mentorEvent(st.eis);
+  if (st.spar) sparWeg();
   return true;
 }
 function popEvPak(m){ const e = m.popEv || {}; m.popEv = {}; return e; }
@@ -38461,6 +38493,8 @@ const POP_KNOP = {
   ting: ['Perfect?', '[V]', 'then', '[F]', 'on the ting'],
   duw: ['Close: push', '[F]'],
   steek: ['Stab', '[F]'],
+  draai: ['Close: stab', '[F]'],
+  ontwijk: ['Roll', '[V]'],
   duwSteek: ['Push', '[F]', 'then stab', '[F]']
 };
 function popKnoppen(){
@@ -38469,7 +38503,7 @@ function popKnoppen(){
   if (st.reflex) return m.rf && m.rf.i === m.i && m.rf.fase === 'roep' ? (m.rf.roep === 'stof' ? POP_KNOP.stof : POP_KNOP.worp) : null;
   if (st.combo){
     if (!m.cb || m.cb.i !== m.i) return null;
-    return m.cb.fase === 'wacht' ? POP_KNOP.stof : m.cb.fase === 'open' ? POP_KNOP.worp : null;
+    return m.cb.fase === 'wacht' ? POP_KNOP.stof : m.cb.fase === 'open' ? (st.combo.draai ? POP_KNOP.draai : POP_KNOP.worp) : null;
   }
   if (m.eis[st.eis]) return null;                            // gedaan
   return { popStof: POP_KNOP.stof, rol: POP_KNOP.rol, popRol: POP_KNOP.worp, popPerfect: POP_KNOP.ting,
@@ -38638,12 +38672,14 @@ function popCombo(m, st, dt, uitgepraat){
   if (o.fase === 'wacht'){
     if (!stofA) stofKoel = 0;                                // ook na mis zand: meteen weer klaar
     if (e.stof){ o.fase = 'open'; o.t = 0; return; }
-    if ((e.rol || e.worp) && m.faalT <= 0){ mentorZeg('Blind it first! [DOWN] and hold [F].', 2.4); m.faalLos = true; }
+    if ((e.rol || e.worp || (C.draai && e.steek)) && m.faalT <= 0){ mentorZeg('Blind it first! [DOWN] and hold [F].', 2.4); m.faalLos = true; }
     return;
   }
   if (o.fase === 'open'){
-    if (e.rol){ o.n++; mentorZeg(o.n >= C.n ? 'That is it! Blind, roll, throw.' : 'Yes! Again.', POP_OEF.na + 0.4); m.faalLos = true; o.fase = 'na'; o.t = 0; return; }
-    if (e.worp){ mentorZeg('Not a plain throw. Roll, then throw!', 2.2); m.faalLos = true; }
+    if (C.draai && e.draai){ o.n++; o.fase = 'na'; o.t = 0; return; }       // Full Circle: de gids zegt het in zijn ok
+    if (C.draai && (e.rol || e.worp)){ mentorZeg('No throw now. Go close and stab. [F]', 2.2); m.faalLos = true; }
+    else if (e.rol){ o.n++; mentorZeg(o.n >= C.n ? 'That is it! Blind, roll, throw.' : 'Yes! Again.', POP_OEF.na + 0.4); m.faalLos = true; o.fase = 'na'; o.t = 0; return; }
+    else if (e.worp){ mentorZeg('Not a plain throw. Roll, then throw!', 2.2); m.faalLos = true; }
     if (o.t > C.venster){ mentorZeg('It can see again. No matter. Blind it once more. [DOWN] and hold [F].', 2.6); m.faalLos = true; o.fase = 'wacht'; o.t = 0; stofKoel = 0; }
     return;
   }
@@ -38706,6 +38742,53 @@ function proefStap(m, st, dt, uitgepraat){
   const b = bandieten.find(q => q.proef && q.state !== 'dood');
   if (m.proefWakker) m.proefT = (m.proefT || 0) + dt;
   if (b && m.proefBlindWas && !(b.verblind > 0)){ m.proefBlindWas = false; m.proefMis = true; if (st.zietZeg){ mentorZeg(st.zietZeg, 2.4); m.faalLos = true; } }
+}
+// ---- de bandiet die eerst moet missen (station met `spar`, Test 115) ----
+// Hij komt van rechts aanrennen als de gids uitgepraat is, haalt traag uit en ligt na een misser langer open dan elders. Alleen een
+// draai van Full Circle terwijl hij miste telt; al het andere ketst af en de gids zegt waarom. Na `n` keer valt hij, en is de eis
+// 'spar' gedaan. Slaat de speler het over (E, `over`), dan rent hij weg.
+const SPAR = { n: 2, traag: 0.6, open: 2.2, inv: 0.25, knock: 160, marge: 700,   // traag: het tempo van zijn uithaal; open: zo lang (s) ligt hij open; marge: de draai landt zoveel ms na de steek
+  tint: 'sepia(0.6) saturate(1.5) brightness(1.1)', weg: 1.6,
+  vroeg: 'Too soon! Let him miss first. Roll. [V]', zand: 'No sand this time. Let him miss. Roll. [V]', worp: 'No throw. Let him miss, then stab. [F]',
+  geraakt: 'He hit you! Roll when he lifts his sword. [V]', goed: 'Full Circle! Once more.' };
+function sparBan(){ return bandieten.find(b => b.spar && b.state !== 'dood' && b.state !== 'weg' && !b.sparWegT) || null; }
+function sparStap(m, uitgepraat){
+  if (!uitgepraat || m.eis.spar || sparBan()) return;
+  const x = Math.min(world + W / 2 / viewZoom() + 160, cliffAt().wall - 200), b = makeBandiet(x, 1);
+  b.base = terrainH(x); b.spar = true; b.sparN = 0; b.sluipVrij = true; b.zWacht = false; b.tint = SPAR.tint;
+  banLaadIdle(banVariant(b));
+  bandieten.push(b);
+}
+function sparOpen(s){ return (s.fcOpenTot || 0) > bavKlok; }
+function sparZeg(t){ if (mentorAan()){ mentorZeg(t, 2.6); mentor.faalLos = true; } }
+// een treffer op hem: true als hitBandiet verder mag (de draai na een misser)
+function sparTref(s){
+  if (fcSoort && atkCombo && (s.fcOpenTot || 0) > bavKlok - SPAR.marge){
+    s.fcOpenTot = 0; s.verblind = 0; s.sparN++;
+    s.hp = s.sparN >= SPAR.n ? 1 : 9;
+    if (s.sparN >= SPAR.n) mentorEvent('spar'); else sparZeg(SPAR.goed);
+    return true;
+  }
+  banClang(s.x); s.flash = 0.15; s.inv = SPAR.inv; s.invVan = banWie();
+  s.knock = (s.x < playerX() ? -1 : 1) * SPAR.knock;
+  sparZeg(jav ? SPAR.worp : s.verblind > 0 ? SPAR.zand : SPAR.vroeg);
+  return false;
+}
+function sparWeg(){ const b = sparBan(); if (b) b.sparWegT = SPAR.weg; }
+// overgeslagen: hij rent naar rechts weg en vervaagt
+function sparWegStap(s, dt, plats, cliff){
+  s.sparWegT -= dt; s.face = 1; s.inv = 1;
+  if (s.state !== 'run') banSet(s, 'run');
+  banAnim(s, dt); banMove(s, BAN_RUN_SPD * dt, plats, cliff);
+  s.alpha = Math.max(0, Math.min(1, s.sparWegT / 0.6));
+  if (s.sparWegT <= 0){ s.sparWegT = 1e-6; s.alpha = 0; s.state = 'weg'; }
+}
+// de knoppen boven zijn hoofd: rollen als hij uithaalt, steken als hij open ligt
+function sparKnoppen(s, x, top, scale){
+  const aan = mentorAan() && mentor.fase === 'wacht' && !s.sparWegT && spear && s.state !== 'dood';
+  const steek = aan && sparOpen(s), rolK = aan && !steek && s.state === 'slag' && s.frame < BAN.klap;
+  const tS = praatSinds('sparsteek', !!steek), tR = praatSinds('sparrol', !!rolK);
+  if (steek || rolK) knopWolk(x, top - CHAR_H * scale * 0.2, steek ? tS : tR, steek ? POP_KNOP.draai : POP_KNOP.ontwijk);
 }
 // ---- de toegangspoort (level.toegang: {x}): de linker zijpoort van de arena, los op de savanne ----
 // Dezelfde vier lagen als in de arena (ARN: schaduw en hek achter Amir, gevel en toren ervoor, design/arena/poort_l_*5),
@@ -83507,6 +83590,8 @@ function updateBandiet(s, dt, plats, cliff){
   else if (s.traag > 0) s.traag = Math.max(0, s.traag - dt);   // na de terugslag: eerst stil (rust), dan traag op gang
   if (s.slagKlok > 0) s.slagKlok = Math.max(0, s.slagKlok - dt);   // de aanvalsklok na een shove (SHOVE.na)
   s.t += dt;
+  if (s.spar && s.sparWegT){ sparWegStap(s, dt, plats, cliff); return; }
+  if (s.spar && s.state === 'slag' && s.frame < BAN.klap) dt *= SPAR.traag;   // Test 115: hij haalt traag uit
   if (!(s.air > 0) && !s.gjOpRiet) s.base = opstapVolg(s, vloerBij(s.x, s.base), dt);   // over een opstapje glijdend (in de galerijsprong heeft hij zijn landingsvloer al)
   if (!s.dropping && !(s.air > 0) && !s.gjOpRiet) rijsDraagtMob(s, dt);   // mee omhoog en omlaag met een lift of rijzend blok
 
@@ -83632,6 +83717,10 @@ function updateBandiet(s, dt, plats, cliff){
     if (s.state !== 'idle'){ banSet(s, 'idle'); s.stokStunIdle = true; }
     banAnim(s, dt); return;
   }
+  if (s.spar && s.rust > 0 && !s.knock && (s.state === 'run' || s.state === 'idle') && banIdleKlaar(s)){   // Test 115: hij ligt lang open, dan staat hij uit te hijgen in plaats van op de plaats te rennen
+    if (s.state !== 'idle'){ banSet(s, 'idle'); s.stokStunIdle = true; }
+    banAnim(s, dt); return;
+  }
   if (s.stokStunIdle){ s.stokStunIdle = false; if (s.state === 'idle'){ banSet(s, 'run'); s.face = naarJe; } }
   if (s.raz && razStap(s, dt, plats, cliff, naarJe)) return;   // de razernij van de aanvoerder (zie RAZ)
   if (s.joy && joyStap(s, dt, gap, naarJe, plats, cliff)) return;   // Joyembe: aanlopen, staan en werpen (JOY)
@@ -83710,7 +83799,7 @@ function updateBandiet(s, dt, plats, cliff){
     } else if (s.lunge !== 0){                         // de haal is voorbij: planten (geen nadrift), met een laatste wolk
       s.lunge = 0; banStofWolk(s.x, s.base || 0, 7, 0, 1.4);
     }
-    if (s.klaar){ if (!s.hitUsed) fcOpenZet(s); banSet(s, 'run'); s.rust = razNaSlag(s); s.rustEigen = true; }   // mis geslagen: even open (Full Circle)   // na-hijgen, dan omdraaien en weer op je af
+    if (s.klaar){ if (!s.hitUsed) fcOpenZet(s); else if (s.spar) sparZeg(SPAR.geraakt); banSet(s, 'run'); s.rust = s.spar && !s.hitUsed ? SPAR.open : razNaSlag(s); s.rustEigen = true; }   // mis geslagen: even open (Full Circle)   // na-hijgen, dan omdraaien en weer op je af
     return;
   }
 
@@ -83847,6 +83936,7 @@ function hitBandiet(s){
   const doorDekking = (atkCombo || stokDoor()) && atkFrame >= 0 && steekLive();   // de derde slag (COMBO) en de counter met de stokken slaan door zijn dekking heen
   const gjLucht = banGjLucht(s);                   // in de galerijsprong van de chaser: wel te raken (op verzoek van de opdrachtgever)
   if (s.ravijnVal || (s.inv > 0 && !doorDekking) || s.state === 'dood' || s.state === 'vault' || (s.air > 0 && !gjLucht)) return false;   // in de lucht (de vault, van boven neerkomend) is hij niet te raken
+  if (s.spar && !sparTref(s)) return true;           // Test 115 (SPAR): alleen de draai nadat hij miste
   if (s.proef && !proefMag(s)) return proefWeer(s); // de proefbandiet (PROEF): alleen een rol-worp terwijl hij blind is
   if (s.proef) s.hp = 1;                             // en die doodt hem in een keer
   if (razAan(s) && !gifTikNu) return false;          // razend (zie RAZ): niets komt erdoor, ook de derde slag en de tweede speer niet
@@ -99842,6 +99932,7 @@ function loop(now){
         const nbox = { l: lmid - lhalf, r: lmid + lhalf, t: vH - BAN.fig * bS, b: vH };
         if (schA > 0.5) vijandHpBalk(bodyX, nbox.t, s, scale);   // het health-balkje boven zijn hoofd (met hpBalk); als schaduw niet, dat zou hem verraden
         if (s.verblind > 0 || s.stokStun > 0) stofTeken(bodyX, nbox.t, s, scale);   // blind van het stof: sterretjes om zijn hoofd
+        if (s.spar) sparKnoppen(s, bodyX, nbox.t, scale);              // Test 115
         if (s.proef) proefHulpTeken(s, bodyX, nbox.t, scale);          // The Blind Strike: de knoppen, na een mislukte poging
         let zbox = null;
         if (s.state === 'slag'){                         // de kling: alleen tijdens de raakframes
@@ -102654,6 +102745,7 @@ function readLevel(txt){
            doorval: !!o.doorval,                        // omlaag + springen zakt door een houten galerij of kraam (zie DOORVAL); Test 79
            stof: !!o.stof,                              // stof in de ogen: gebukt F vasthouden verblindt een bandiet die je aankijkt (zie STOF)
            rolWorp: !!o.rolWorp,                        // de rol-worp ook in een tutorial (The Blind Strike, The Snake Pit; zie tutAan)
+           fcLes: !!o.fcLes,                            // de draaislag van Full Circle buiten Co-op, voor de les (Test 115, fcModus)
            rolLes: !!o.rolLes,                          // de timingbalk en de tingel van de rol-worp (ROL_LES, The Blind Strike)
            toegang: o.toegang && isFinite(o.toegang.x) ? { x: Number(o.toegang.x) } : undefined,   // de toegangspoort (TOEGANG)
            combo: o.combo !== false,                    // de derde slag: drie snelle steken en de derde is een draaislag (zie COMBO); standaard aan, combo: false zet hem uit
@@ -103862,6 +103954,7 @@ const SUBS = {
   'Test 108: Spy strike': 'Three spies: the run into a crouch, the strike and the recovery',
   'Test 111: The mist in the cellar': 'Martine in the green mist: what she offers, a walk around you and a dream with a ghost (designer only)',
   'Test 112: Andre in the Arena': 'Play Andre, the old mercenary, in the empty arena and try all his animations',
+  'Test 115: The Blind Strike, Full Circle': 'The Blind Strike with one more trick: a blind man, or a man who missed, is open. Stab him and you spin',
   'Test 96: Attack tickets': 'Only an enemy with a ticket attacks: one in front, one behind, the rest wait their turn',
   'Test 88: Mkuki': 'Amir in the Mkuki outfit of the spear tribe, every animation in one short walk',
   'Test 85: Roll outfit': 'V rolls in the normal outfit, C in the monk outfit, and he keeps what he rolled in',

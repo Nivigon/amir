@@ -18,6 +18,7 @@ duw zonder schade. Nu verdien je hem door een opening te maken of te lezen. Hij 
   binnen `FC.bereik` (300 sprite-eenheden) voor Amir op zijn hoogte staat en verblind is (`s.verblind`, het stof) of net
   mis sloeg: `fcOpenZet` zet `s.fcOpenTot` op `FC.openT` (0,9 s) als de slag van de bandiet afloopt zonder `hitUsed`, of
   de strike van de schildbandiet zonder `geraaktAmir`. Een verblinde vijand krijgt er de dubbele treffer van het stof bij.
+- **In de les** (Test 115, 29-12-2026): het level-veld `fcLes` zet hem aan zonder Co-op; ook een blinde oefenpop is dan open. Zie `notities/tutorial.md`.
 - **Onkwetsbaar in de draai** (op verzoek van de opdrachtgever, 4 december 2026): zolang de draaislag van Full Circle loopt
   is Amir onkwetsbaar, en nog `FC.naOnkw` (0,4 s) erna om los te komen, zonder knipperen (`invuln` en `invulnStil` in
   `comboStap`, zoals de rol). Waarom: de draai duurt 0,75 s en midden in een groep werd je erin geraakt, terwijl je juist
