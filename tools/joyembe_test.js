@@ -1,6 +1,6 @@
 // Joyembe (JOY) en de Mystery Mission (MIS) in Joyembe: Test 1: de envelop kopen en openen, het venster met de woorden en de stem, de
 // zijmelding, het aanlopen met wachten en raaf, de halve schildklappen, zijn dolken en zijn zwaard, zijn dood, het questlog, de zak en
-// het mislukken. node tools/joyembe_test.js [map voor de afdrukken] [--deel missie|gevecht|wacht|mislukt|sjaal|muur|jaag|sandbox|survival|ronde|beloning] [--klein]
+// het mislukken. node tools/joyembe_test.js [map voor de afdrukken] [--deel missie|gevecht|wacht|mislukt|sjaal|muur|jaag|ring|sandbox|survival|ronde|beloning] [--klein]
 // --klein: een venster van 960x540 en een leeg plaatje voor alle figuren die niet bij de missie horen: veel sneller op een trage machine
 // (voor survival, ronde en beloning; de afdrukken maak je zonder)
 // Alleen in Survival op Kofara: survival (de zak met enveloppen, de planning, het kistje, openen), ronde (de ronde waarin hij komt, zonder
@@ -134,6 +134,23 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
     kijk(await tot(() => won, 25000), 'alle drie dood: de raaf landt en het level is uit'); await ev(() => { godMode = false; });
   }
   // zijn raaf jaagt (JOY.rosaJaag): opvliegen, duiken, raken, uit de lucht geslagen worden, terugkomen, vaker duiken en op zijn lijk landen
+  // de Ring of Ravens als drop: niet (Rosa vliegt weg), wel (oppakken, om, naar zijn schouder), meejagen, en weer af
+  if (doe('ring')) for (const valt of [false, true]){
+    await ev(() => { if (running) toMenu(); setLevel(1, JOY_LEVELS); runReset(); beginPlay('normal'); }); await p.waitForFunction(() => running && !laadWacht && !paused, null, { timeout: 60000 });
+    await tot(() => bandieten.some(s => s.joy && s.rosa), 15000);
+    await ev(valt => { godMode = true; joyRingZak.length = 0; joyRingZak.push(valt); schildmannen.length = 0; const s = window.jb = bandieten.find(s => s.joy); s.x = playerX() - 700; let n = 0; while (s.state !== 'dood' && n++ < 12){ s.inv = 0; hitBandiet(s); } }, valt);
+    await tot(() => jb.ring, 25000); await wacht(300); await schiet(valt ? 'ring_ligt' : 'ring_niet');
+    if (!valt){ kijk(await ev(() => jb.ring === 'niet' && !losTassen.length && raafHeen.length === 1 && !jb.rosa), 'geen drop: Rosa vliegt weg'); kijk(await tot(() => won, 15000), 'en het level is klaar'); continue; }
+    kijk(await ev(() => jb.ring === 'ligt' && losTassen.length === 1 && jb.rosa && jb.rosa.fase === 'lijk'), 'wel een drop: de ring ligt er, Rosa blijft zitten');
+    await ev(() => { world += losTassen[0].x - playerX(); }); await wacht(400); await p.keyboard.press('e'); await wacht(300); kijk(await ev(() => invLijst().includes('ring_raaf') && !ringOm('raaf') && !won), 'E: de ring zit in de tas');
+    await p.keyboard.press('i'); await wacht(300); await ev(() => { invKeus = invLijst().indexOf('ring_raaf'); invUIToon(); }); await p.click('#invgebruik'); await wacht(200); await schiet('ring_om');
+    kijk(await ev(() => ringStand().aan[0] === 'raaf' && !invLijst().includes('ring_raaf') && document.querySelectorAll('#invuitrust .invuit').length === 4 && !jb.rosa), 'Equip: in het eerste van twee ringvakken'); await p.keyboard.press('i');
+    kijk(await tot(() => rosaJ.fase === 'zit' && rosaSpeerNu && rosaSpeerNu.set === 'zit', 12000), 'ze vliegt naar zijn schouder'); await schiet('ring_schouder');
+    await ev(() => { level.joyRing = null; level.joyMuur = false; const b = window.bt = makeBandiet(playerX() - 450, -1, false, false, false, false, false, null, null); b.base = 0; zichtZet(b, null); b.zWacht = false; bandieten.push(b); });
+    kijk(await tot(() => ['aanloop', 'duik'].includes(rosaJ.fase), 15000), 'ze jaagt mee'); kijk(await tot(() => rosaJ.duiken > 0, 6000), 'en haar duik raakt', await ev(() => window.bt && [bt.hp, bt.maxHp])); await ev(() => { bandieten.length = 0; }); kijk(await tot(() => rosaJ.fase === 'zit', 15000), 'daarna landt ze weer');
+    kijk(await ev(() => { const k = ringAf(0); return k === 'raaf' && raafHeen.length === 1 && !rosaAan() && invLijst().includes('ring_raaf'); }), 'Take off: terug in de tas, en ze vliegt weg');
+    await ev(() => ringOmdoen('raaf')); kijk(await tot(() => rosaJ.fase === 'zit', 12000), 'opnieuw om: ze komt aanvliegen');
+  }
   if (doe('jaag')){
     await ev(() => { if (running) toMenu(); setLevel(1, JOY_LEVELS); runReset(); beginPlay('normal'); }); await p.waitForFunction(() => running && !laadWacht && !paused, null, { timeout: 120000 });
     await tot(() => bandieten.some(s => s.joy), 15000);

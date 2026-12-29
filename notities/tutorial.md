@@ -199,6 +199,18 @@ outfit, dit is zijn standaard). `tools/gids_speer.py` maakt hem uit Amirs speer 
 - Let op: `gids_bouw.py` rekent de ankers (`f[4]`) nu 6 tot 10 px anders uit dan ze in `gids.json` stonden. Bij het wisselen van de speer zijn
   daarom de oude ankers gehouden, behalve van de rol. Doe dat weer als je alleen iets aan het beeld verandert, anders verschuift hij.
 
+### Hoofd, licht en schaduw (29-12-2026)
+
+`tools/gids_uiterlijk.py` gaat als laatste over de vellen (ook de halve set) en is goedgekeurd door Tom:
+
+- **Hoofd 13% groter** (`GROOT`), geschaald vanaf de hals. Naast Amir was het 16% te klein.
+- **Zacht licht en schaduw** (`STERK` 0,85; Tom: "misschien een tikkeltje minder" dan de zachte proef). De zon staat in het level rechts, maar
+  het spel spiegelt de gids. Daarom krijgt elke animatie licht van de kant waar hij meestal heen kijkt: idle en verteller van voren (`VOOR`),
+  de rest van achteren. Er is dus maar een vel per animatie.
+- **Schoongemaakt:** in snelle sprongbeelden had hij blauw haar, geel op zijn gezicht en een blauwe schim naast de speer. Daar staat nu het
+  hoofd van een schoon beeld op (`VAN`). Beeld 10 en 75 hadden de speer verkeerd om en gebruiken beeld 9 en 76 (`GELIJK`).
+- Een vel dat al gedaan is slaat hij over (`uiterlijk` in `gids.json`). Bouw je een animatie opnieuw met `gids_bouw.py`, draai hem dan weer.
+
 ## De gids beweegt glad (27-11-2026)
 
 De opdrachtgever vond de gids naast Amir slecht bewegen. Gemeten (niet geschat) wat er mis was, en rechtgezet:
