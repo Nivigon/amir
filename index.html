@@ -4584,7 +4584,7 @@
     <div class="dkrij">Strong shoulders<small>Down + a direction + F. On: everyone within reach flies back into one bunch, and into your fire if it lies there. Off: the one in front flies back, the row behind him a little</small><div id="dkvuursterk"></div></div>
     <div class="dkrij">Both shoulders<small>Two shoulder slams instead of one, also right after each other the other way. They come back one at a time, 8 seconds each</small><div id="dkvuurbeide"></div></div>
     <div class="dkrij">Momentum<small>A shoulder slam that lands, or a tap and heavy strike that both land, makes your next combo 20% faster. Gone if you miss or get hit</small><div id="dkvuurbashvaart"></div></div>
-    <div class="dkrij">Forge torch<small>On: you breathe in faster, your fire hits harder, the big breath burns twice as long, and whoever it hits staggers back. Off: the normal torch</small><div id="dkvuurforge"></div></div>
+    <div class="dkrij">Forge torch<small>On: whoever your fire hits glows red hot for a few seconds. Strike him while he glows: he flies back, the ones behind him fall, and a shield or cage breaks at once. You also breathe in faster. Off: the normal torch</small><div id="dkvuurforge"></div></div>
     <div class="dkrij">Fire after the slam<small>Land the heavy strike and keep F held: a small breath follows at once, without breathing in. It costs one fire bar</small><div id="dkvuurdirect"></div></div>
     <button id="dkstart" type="button">Start level</button></div>
   <div id="updates"><div id="updtitel">Updates</div><div id="updstand"></div><ul id="updlijst"></ul><button id="updsluit" type="button">Back</button></div>
@@ -10549,6 +10549,8 @@ const VUUR_15 = {
             {x: -8000, k: 'bandiet', zicht: false}, {x: -8000, k: 'bandiet', achter: 120, zicht: false}, {x: -8000, k: 'bandiet', achter: 240, zicht: false}, {x: -8000, k: 'kruisboogbandiet', vanAchter: true, zicht: false},
             // twee schilden en een bandiet
             {x: -10800, k: 'schildman', niveau: 'makkelijk', zicht: false}, {x: -10920, k: 'bandiet', zicht: false}, {x: -11040, k: 'schildman', niveau: 'makkelijk', zicht: false},
+            // een kooiman met een bandiet achter hem
+            {x: -12400, k: 'kooiman', zicht: false}, {x: -12400, k: 'bandiet', achter: 160, zicht: false},
             // alles samen: drie bandieten en een schild van voren, een bandiet en een kruisboog van achteren
             {x: -13800, k: 'bandiet', zicht: false}, {x: -13800, k: 'bandiet', achter: 120, zicht: false}, {x: -13800, k: 'schildman', niveau: 'makkelijk', achter: 240, zicht: false}, {x: -13800, k: 'bandiet', achter: 360, zicht: false},
             {x: -13800, k: 'bandiet', vanAchter: true, zicht: false}, {x: -13800, k: 'kruisboogbandiet', vanAchter: true, achter: 200, zicht: false} ],
@@ -10562,12 +10564,13 @@ const VUUR_15 = {
   rocks: [], terraces: [], ledges: [], village: [], npcs: [], gaps: [], water: [], thickets: [],
   cliffs: [ {x: -16000, s: 1.4} ],
   ends: [ {x: -15500} ],
-  tips: [ { x: -80, t: 'The Forge torch burns on a smith\'s coals. You strike as always, but you breathe in faster and your fire hits harder. Switch it off at the start, or after Shift + O, to feel the difference' },
-          { x: -1000, t: 'Tap F, then press F again and keep it held. If the heavy strike lands, a small breath follows at once: together enough for a bandit' },
-          { x: -2300, t: 'A small breath and one heavy strike also finish a bandit. So do a big breath and one tap' },
-          { x: -4300, t: 'Four from the front. Hold F until both fire bars glow, then let go: the big flame burns longer and catches whoever walks in late' },
-          { x: -7000, t: 'Three in front and a crossbow behind you. The flame only covers the side you face' },
-          { x: -10000, t: 'Two shields. Fire takes one piece, and it stops their attack unless they are already in the air' },
+  tips: [ { x: -80, t: 'The Forge torch burns on a smith\'s coals. Your fire makes them glow, and your torch is the hammer. Switch it off at the start, or after Shift + O, to feel the difference' },
+          { x: -1000, t: 'Hold F for a moment and let go: a small breath, and the first enemy glows. Now strike him with F before he cools down' },
+          { x: -2300, t: 'Two in a row. Strike the one who glows, and the one behind him goes down as well' },
+          { x: -4300, t: 'Four from the front. Hold F until both fire bars glow: the big flame makes them all glow, and then every strike is a hammer blow' },
+          { x: -7000, t: 'Three in front and a crossbow behind you. Keep F held after a heavy strike that lands, and a small breath follows at once' },
+          { x: -10000, t: 'Two shields. Make a shield glow and one strike breaks all of it' },
+          { x: -11900, t: 'His cage is iron. You know what to do' },
           { x: -13000, t: 'Everything at once, from both sides. Out of fire? Drink (C)' } ]
 };
 const VUUR_LEVELS = [VUUR_1, VUUR_2, VUUR_3, VUUR_4, VUUR_5, VUUR_6, VUUR_7, VUUR_8, VUUR_9, VUUR_10, VUUR_11, VUUR_12, VUUR_13, VUUR_14, VUUR_15];
@@ -31396,7 +31399,10 @@ const VS = {
             // Forge torch (vuur.forge, Mwenge 15, vsForge): de fakkel die beter spuwt, slaan blijft gewoon. adem, groot: zo lang F vast voor de kleine en de grote spuw.
             // wankel: wie geraakt is wankelt zo lang en slaat dan niet, ook een kooiman, zweepman of schildbandiet midden in zijn slag. D: de tijden van de grote spuw in plaats
             // van VS.blast (front: zo snel schiet het vuur uit, als altijd), beeld: waar zijn houding zolang wordt opgerekt [van, tot], rek: zoveel seconden langer klinkt het. vlam: de fakkelvlam zoveel groter
-            forge: { adem: 0.45, groot: 0.9, klein: { schade: 1.25, wankel: 0.9 }, grote: { schade: 2.25, knock: 950, wankel: 1.3 },
+            forge: { adem: 0.45, groot: 0.9, klein: { knock: 260, wankel: 1.2 }, grote: { knock: 700, wankel: 1.3 },
+                     // de aambeeldslag: gloei: zoveel seconden gloeit wie het vuur raakte; reik: zo dichtbij (Amir) is elke slag meteen de zware klap; meer: extra schade; duw en hoog: hoe hard
+                     // en hoe hoog (Amir) een bandiet wegvliegt; golf: wie achter hem staat valt om (v: Amir per seconde, ver: Amir, n: hooguit zoveel, duw en hoog zoals hierboven)
+                     gloei: 4, slag: { reik: 1.7, meer: 0.5, duw: 1500, hoog: 0.3, stop: 0.17, tril: 0.5, golf: { v: 9, ver: 2.2, n: 3, duw: 620, hoog: 0.1, wankel: 1.3 } },
                      D: { ...VS_BLAST, spuwT: 0.5, eind: 0.78, front: 0.24, straal: 0.66 }, beeld: [0.15, 0.31], rek: [0.12, 0.26], vlam: 1.15 } },
   // Mwenge 11 (vuur.schouders, bovenop punten): de schouderstoot als core, met drie losse upgrades (vsUp). De sprong zelf (van, tot, hoog, ver, rij, los) blijft
   // die van VS.ritme.stoot. charges: zoveel stoten op zak, laad: seconden per charge, een voor een; stun: de voorste, wankel: wie er direct achter staat;
@@ -31518,7 +31524,7 @@ function vsRolVer(kant){
   return ver < 0 ? 0 : Math.max(ROL.afstand, Math.min(vsEen() ? VS.een.max : D.max, ver / A + D.na) * A);
 }
 function vsReset(){
-  vsStoot = null; vsStootKoel = 0; vsStootN = VS.schouders.charges; vsHard = 0; vsHardRing = null; vsBowls.length = 0; for (const q of vsStuns) q.o.stokStun = 0; vsStuns.length = 0; vsLaaien.length = 0;
+  vsStoot = null; vsStootKoel = 0; vsStootN = VS.schouders.charges; vsHard = 0; vsHardRing = null; vsBowls.length = 0; for (const q of vsStuns) q.o.stokStun = 0; vsStuns.length = 0; vsLaaien.length = 0; for (const q of vsGloeit) q.o.gloei = 0; vsGloeit.length = vsGolven.length = vsVonken.length = 0;
   vsLading = vsPunten() ? vsPunMax() : 1; vsHel = 0; vsExtra = vsEmp = vsWil = vsWilT = 0; vsVaart = 0; vsVaartTik = vsVaartCombo = false; vsVol = false; vsTikT = vsDrinkKoel = 0; vsMond = VS.mond; vsLaad = vsBlast = vsTerug = vsKlap = vsFontein = vsRegen = null; vsKool.length = 0; vsDrinkT = vsStilT = vsEmberKoel = vsLeegT = 0;
   vsVuur.length = vsEmbers.length = vsMuren.length = vsBrandt.length = vsRook.length = vsPlassen.length = vsSporen.length = vfStralen.length = vlPloffen.length = 0; vlVers(); vsGloed = vsGloedWil = vsSpoorKoel = vsVulT = vsRolKnop = 0; vsRolWil = false; sraafJaagWeg();
 }
@@ -31641,6 +31647,124 @@ function vsBlastBeeld(b){                          // de tijd in zijn beelden: b
   if (!b.D) return b.t;
   const [v, w] = VS.punten.forge.beeld, meer = b.D.eind - VS.blast.eind;
   return b.t < v ? b.t : b.t < w + meer ? v + (b.t - v) * (w - v) / (w + meer - v) : b.t - meer;
+}
+// ---- de aambeeldslag (VS.punten.forge.slag): wie het vuur van de Forge torch raakt gloeit een paar seconden (o.gloei). Is er een gloeiende vijand in reik, dan is
+// elke slag meteen de zware klap, op hem: vonken, een metalen klank, zijn schild of kooi breekt in een keer, en wie achter hem staat valt om ----
+const vsGloeit = [], vsGolven = [], vsVonken = [];   // wie er gloeit { k, o }, de schokgolf achter een klap, en de vonken (alleen beeld)
+function vsGloeiZet(k, o){
+  if (k === 'reinieren' || !mpcLeeft(o)) return;
+  if (!(o.gloei > 0)) vsGloeit.push({ k, o });
+  o.gloei = VS.punten.forge.gloei;
+}
+function vsGloeiVoor(kant){                          // de dichtstbijzijnde gloeiende vijand binnen reik, aan die kant
+  let best = null, bd = VS.punten.forge.slag.reik * islotA();
+  for (const { k, o } of vsGloeit){ const d = (vsLijfX(o) - playerX()) * kant; if (o.gloei > 0 && mpcLeeft(o) && d > -0.15 * islotA() && d < bd && vsKlapHoogte(k, o)){ best = o; bd = d; } }
+  return best;
+}
+// de klap valt op een gloeiende vijand: true als hij raak was. In zijn sprong is de schildbandiet niet te raken, dan blijft hij gloeien
+function vsAambeeld(k, o, K, kant){
+  const S = VS.punten.forge.slag, x = o.x, base = o.base || 0;
+  if (k === 'schildmannen'){ if (schbOnaantastbaar(o)) return null; if (o.schild > 0) o.schild = 1; }   // een klap, en het hele schild is weg
+  if (k === 'kooimannen' && o.kapot && !o.kooiWeg) kooiBreek(o);
+  else if (k === 'schildmannen' && o.schild > 0) vsSchildHap(o);
+  else vsRaak(k, o, K.schade + S.meer, kant, K.knock, true);
+  o.gloei = 0;
+  if (k === 'bandieten') banSmak(o, kant, S.duw, S.hoog);
+  vsGolven.push({ x, van: x, kant, base, geraakt: new Set([o]), n: 0 });
+  vsVonkRegen(x - kant * 0.12 * islotA(), base + 0.55 * CHAR_H, kant); vsAambeeldKlank();
+  puffWorld(x, 9, kant * 200, 1.2, base); hitstop = Math.max(hitstop, S.stop); shake = Math.max(shake, S.tril);
+  return true;
+}
+function vsGloeiStap(dt){
+  for (let i = vsGloeit.length - 1; i >= 0; i--){
+    const { o } = vsGloeit[i]; o.gloei = Math.max(0, o.gloei - dt);
+    if (!(o.gloei > 0) || !mpcLeeft(o)){ o.gloei = 0; vsGloeit.splice(i, 1); continue; }
+    if (Math.random() < dt * 9) vsVonken.push({ x: o.x + (Math.random() - 0.5) * 0.35 * islotA(), h: (o.base || 0) + (0.2 + Math.random() * 0.7) * CHAR_H, vx: (Math.random() - 0.5) * 60, vh: 70 + Math.random() * 90, g: -40, t: 0, duur: 0.5 + Math.random() * 0.4, r: 2.4 });   // een vonkje dat opstijgt
+  }
+  const G = VS.punten.forge.slag.golf, A = islotA();
+  for (let i = vsGolven.length - 1; i >= 0; i--){
+    const g = vsGolven[i]; g.x += g.kant * G.v * A * dt; const ver = (g.x - g.van) * g.kant;
+    for (const [k, o] of vsVijanden()){
+      const d = (o.x - g.van) * g.kant;
+      if (g.n >= G.n || g.geraakt.has(o) || k === 'reinieren' || !mpcLeeft(o) || d < 0.02 * A || d > Math.min(ver, G.ver * A) || Math.abs((o.base || 0) - g.base) > CHAR_H * 0.5 || k === 'schildmannen' && schbOnaantastbaar(o)) continue;
+      g.geraakt.add(o); g.n++;
+      if (k === 'bandieten') banSmak(o, g.kant, G.duw, G.hoog); else vsStootStun(k, o, g.kant, G.duw, G.wankel, true, false);
+      puffWorld(o.x, 6, g.kant * 180, 0.9, o.base || 0); houtRaak(0.62, 0.5);
+    }
+    if (ver > G.ver * A) vsGolven.splice(i, 1);
+  }
+  for (let i = vsVonken.length - 1; i >= 0; i--){
+    const v = vsVonken[i]; v.t += dt; if (v.t >= v.duur){ vsVonken.splice(i, 1); continue; }
+    v.vh -= v.g * dt; v.x += v.vx * dt; v.h += v.vh * dt; if (v.vloer !== undefined && v.h < v.vloer){ v.h = v.vloer; v.vh *= -0.45; v.vx *= 0.6; }
+  }
+}
+function vsVonkRegen(x, h, kant){
+  for (let i = 0; i < 46; i++){
+    const a = (Math.random() * 1.9 - 0.55), sp = 350 + Math.random() * 950;   // een waaier omhoog en met de klap mee
+    vsVonken.push({ x, h, vx: kant * Math.cos(a) * sp * (Math.random() < 0.18 ? -0.6 : 1), vh: Math.sin(a) * sp, g: 1900, t: 0, duur: 0.3 + Math.random() * 0.5, r: 2.5 + Math.random() * 3, streep: true, vloer: ph + 2 });
+  }
+  vsVonken.push({ x, h, vx: 0, vh: 0, g: 0, t: 0, duur: 0.13, r: 0.75 * CHAR_H, flits: true });
+}
+function vsVonkTeken(cx, scale, groundY){
+  if (!vsVonken.length) return;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+  for (const v of vsVonken){
+    const px = cx + (v.x - world), py = groundY - v.h * scale, u = 1 - v.t / v.duur;
+    if (v.flits){
+      const r = v.r * scale * (1.1 - 0.3 * u), g = ctx.createRadialGradient(px, py, 0, px, py, r);
+      g.addColorStop(0, 'rgba(255,250,225,' + 0.95 * u + ')'); g.addColorStop(0.3, 'rgba(255,190,80,' + 0.6 * u + ')'); g.addColorStop(1, 'rgba(255,90,20,0)');
+      ctx.fillStyle = g; ctx.fillRect(px - r, py - r, 2 * r, 2 * r); continue;
+    }
+    ctx.globalAlpha = Math.min(1, u * 1.6); ctx.strokeStyle = u > 0.6 ? '#fff0b8' : u > 0.3 ? '#ffb03c' : '#ff6a1c'; ctx.lineWidth = v.r * scale;
+    const l = v.streep ? 0.022 : 0.004; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px - v.vx * l * scale - 0.1, py + v.vh * l * scale); ctx.stroke();
+  }
+  ctx.restore();
+}
+// een hamer op een aambeeld: een lage, lang nazingende klank over een doffe dreun (in code, zoals banClang)
+function vsAambeeldKlank(){
+  houtRaak(0.5, 1); vsKlank(0.9, 210, 0.35); vsKlank(0.35, 5200, 0.3);
+  const ac = wantSound && acLoopt(); if (!ac) return;
+  const t = ac.currentTime + 0.004, basis = 540 * (0.96 + Math.random() * 0.08);
+  [[1, 0.4, 0.9], [2.32, 0.3, 0.75], [3.85, 0.2, 0.5], [5.17, 0.14, 0.32], [7.9, 0.1, 0.12]].forEach(([r, vol, duur]) => {
+    const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = basis * r;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, t + duur);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + duur + 0.02);
+  });
+}
+// de gloed over zijn lijf (vanuit de drawImage-wrapper, prooiGloedS): van elk plaatje een keer een kopie gebakken in de kleuren van heet ijzer, donker wordt rood en
+// licht wordt geel, zodat de vormen blijven staan. En een klein silhouet dat opgerekt achter hem licht geeft: het oprekken is meteen de vervaging, zonder filter
+const GLOEI = { max: 160, maat: 256, dek: 0.84, halo: 40, rand: 5, haloDek: 0.5, kleur: [[70, 8, 4], [214, 48, 8], [255, 138, 24], [255, 226, 130]] }; let gloeiBeelden = new Map();
+function gloeiBeeld(img){
+  let b = gloeiBeelden.get(img); if (b) return b;
+  if (gloeiBeelden.size >= GLOEI.max) gloeiBeelden.delete(gloeiBeelden.keys().next().value);
+  const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height, G = GLOEI;
+  const doek = (maat, pad) => { const f = Math.min(1, maat / Math.max(iw, ih)), c = document.createElement('canvas'), w = Math.max(1, Math.round(iw * f)), h = Math.max(1, Math.round(ih * f)); c.width = w + 2 * pad; c.height = h + 2 * pad; const k = c.getContext('2d', { willReadFrequently: true }); k.drawImage(img, pad, pad, w, h); return { c, k, w, h, pad }; };
+  const lijf = doek(G.maat, 0), halo = doek(G.halo, G.rand);
+  try {
+    const d = lijf.k.getImageData(0, 0, lijf.w, lijf.h), p = d.data, K = G.kleur;
+    for (let i = 0; i < p.length; i += 4){
+      if (!p[i + 3]) continue;
+      const l = Math.min(0.999, Math.pow((p[i] * 0.4 + p[i + 1] * 0.4 + p[i + 2] * 0.2) / 255, 0.62) * 1.12) * 3, n = l | 0, u = l - n;
+      for (let c = 0; c < 3; c++) p[i + c] = K[n][c] + (K[n + 1][c] - K[n][c]) * u;
+    }
+    lijf.k.putImageData(d, 0, 0);
+  } catch (e) { lijf.k.globalCompositeOperation = 'source-atop'; lijf.k.fillStyle = 'rgba(255,130,30,0.6)'; lijf.k.fillRect(0, 0, lijf.w, lijf.h); }
+  halo.k.globalCompositeOperation = 'source-in'; halo.k.fillStyle = '#ff6a18'; halo.k.fillRect(0, 0, halo.c.width, halo.c.height);
+  const z = document.createElement('canvas'); z.width = halo.c.width; z.height = halo.c.height; const zk = z.getContext('2d');   // rondom uitgesmeerd over een paar pixels van het kleine doek
+  for (let a = 0; a < 12; a++) for (const r of [1.4, 3]){ zk.globalAlpha = r < 2 ? 0.16 : 0.09; zk.drawImage(halo.c, Math.cos(a * 0.524) * r, Math.sin(a * 0.524) * r); }
+  halo.c = z; b = { lijf, halo }; gloeiBeelden.set(img, b); return b;
+}
+function gloeiTeken(s, img, a){
+  const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height, { lijf, halo } = gloeiBeeld(img), a0 = ctx.globalAlpha;
+  const sterk = a0 * Math.min(1, s.gloei / 0.8) * (0.9 + 0.1 * Math.sin(performance.now() * 0.011)), los = a.length < 9;
+  const dx = los ? a[1] : a[5], dy = los ? a[2] : a[6], dw = a.length >= 9 ? a[7] : a.length >= 5 ? a[3] : iw, dh = a.length >= 9 ? a[8] : a.length >= 5 ? a[4] : ih;
+  if (los){                                        // het licht om hem heen; een uitsnede uit een groter vel krijgt alleen de gloed op zijn lijf
+    const px = halo.pad * dw / halo.w, py = halo.pad * dh / halo.h;
+    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = sterk * GLOEI.haloDek; prooiDrawImage(halo.c, dx - px, dy - py, dw + 2 * px, dh + 2 * py); ctx.globalCompositeOperation = 'source-over';
+  }
+  ctx.globalAlpha = a0; const r = prooiDrawImage.apply(null, a); ctx.globalAlpha = sterk * GLOEI.dek;
+  if (los) prooiDrawImage(lijf.c, dx, dy, dw, dh); else prooiDrawImage(lijf.c, a[1] * lijf.w / iw, a[2] * lijf.h / ih, a[3] * lijf.w / iw, a[4] * lijf.h / ih, dx, dy, dw, dh);
+  ctx.globalAlpha = a0; return r;
 }
 function vsDirectStap(b){                          // na de treffer van de klap; een tik op F (korter dan VS.tik) blijft de volgende slag
   if (b.slag !== 2 || !b.voor || b.t < b.K.uit || !vsF || vsFT < VS.tik || vsRolKnop > 0 || !vsHeeft(1) || !vsDirect()) return false;
@@ -32341,7 +32465,7 @@ function vsKegel(q, front, B, laag){
     q.geraakt.add(o); if (q.gloed) rolKoel = 0;    // raak in vlam: meteen weer rollen, dwars door hem heen
     const dicht = d < D.dicht;
     vsMet(q !== vsBlast ? 'vuur.sprong' : B.groot || B === VS.blast.vol ? 'vuur.groot' : 'vuur.klein', () => vsTref(k, o, { s: B.schade * (B.vlak ? 1 : dicht ? D.dichtK : d > B.ver * D.punt ? D.puntK : 1) + (q.hel || 0), kt: q.kant, kn: B.knock * (dicht && !B.wankel ? 0.7 : 1), ru: B.rust }));   // ru: hij wankelt (Mwenge 7)
-    if (B.wankel && k !== 'reinieren' && mpcLeeft(o)) vsStootStun(k, o, q.kant, B.knock, B.wankel, true, false);   // Forge torch: iedereen die het vuur raakt wankelt terug en slaat niet (een elite wel)
+    if (B.wankel && k !== 'reinieren' && mpcLeeft(o)) vsStootStun(k, o, q.kant, B.knock, B.wankel, true, false), vsGloeiZet(k, o);   // Forge torch: iedereen die het vuur raakt wankelt terug, slaat niet en gloeit (een elite niet)
     // de Blast uit de rol (Mwenge 4): hij blijft 2 s zichtbaar branden zonder schade, zodat je door hem heen kunt rollen en weer vlam vat
     if (q.gloed && !VS.brand.na && mpcLeeft(o) && !vsBrandt.some(b => b.o === o)) vsBrandt.push({ k, o, n: 1, klok: 99, over: true, in: vsKlok + 2 });
     hitstop = Math.max(hitstop, 0.05); shake = Math.max(shake, 0.16);
@@ -32612,6 +32736,7 @@ function vsKlapDraai(b, kant){ if (!kant || kant === b.kant) return; b.kant = fa
 function vsKlapStart(soort, wil){                  // wil: de kant die hij op moest toen de speler de volgende slag indrukte
   const kant = vsKant() || wil; if (kant) facing = kant;
   atkFrame = -1; atkStok = null; atkCooldown = 0; vsLaad = null; vsDrinkT = vsStilT = 0;
+  const gloeit = vsForge() && soort === 'zwaar' ? vsGloeiVoor(facing === 1 ? 1 : -1) : null; if (gloeit){ vsTikO = gloeit; vsTikT = vsKlok + 1; }   // de aambeeldslag: meteen de zware klap, op wie gloeit
   tlogMove(vsRitme() ? vsKlok < vsTikT ? 'klap' : 'tik' : 'fakkelslag');
   vsKlap = { t: 0, K: VS.klap[soort], kant: facing === 1 ? 1 : -1, geraakt: new Set(), klank: false, weer: false, slag: vsRitme() ? vsKlok < vsTikT ? 2 : 1 : vaVolg() };   // slag: 1, of 2 (de doordraai) als dit de tweede klap is
   if (vsRitme() && soort === 'zwaar'){ const n = vsKlap.slag === 2 ? 'klap' : 'tik'; vsKlap.K = { ...VS.klap.zwaar, ...VS.ritme[n], ...(vsPunten() ? VS.punten[n] : null) }; vsTikT = 0; if (vsPunten()){ if (vsZwaar()){ vsKlap.K.schade = VS.punten.zwaar[n]; if (n === 'klap') vsKlap.K.naastSchade = VS.punten.zwaar.naast; } if (n === 'tik') vsTikO = null; vsKlapEmp(vsKlap, n); vsVaartSlag(vsKlap, n); if (vsKlap.K.haal) vsKlank(...vsKlap.K.haal); } }
@@ -32657,7 +32782,7 @@ function vsKlapStap(dt){
       const d = (vsLijfX(o) - x) * b.kant / A, Q = vsEliteMaat(o);   // een elite: tot de rand van zijn lijf, en Reinier raakt de klap ook achter Amir
       if (d > K.ver + (Q ? Q.half : 0) || d < -K.achter - 0.15 - (Q ? Q.half + (b.slag === 2 ? Q.achter : 0) : 0) || !vsKlapHoogte(k, o)) continue;
       const naast = R && b.geraakt.size > 0; b.geraakt.add(o); if (b.slag === 1) vsTikO = o;
-      const raak = vsMet(K.vuur ? 'vuur.rondom' : b.slag === 1 ? 'fakkel.tik' : 'fakkel.klap', () => vsTref(k, o, { s: R ? naast ? K.naastSchade : K.schade : vsEen() && !K.vuur ? VS.een.klap : K.schade, kt: d < 0 ? -b.kant : b.kant,
+      const raak = b.slag === 2 && !naast && o.gloei > 0 && vsForge() ? vsMet('fakkel.aambeeld', () => vsAambeeld(k, o, K, d < 0 ? -b.kant : b.kant)) : vsMet(K.vuur ? 'vuur.rondom' : b.slag === 1 ? 'fakkel.tik' : 'fakkel.klap', () => vsTref(k, o, { s: R ? naast ? K.naastSchade : K.schade : vsEen() && !K.vuur ? VS.een.klap : K.schade, kt: d < 0 ? -b.kant : b.kant,
         kn: R ? naast ? K.naastDuw : K.knock : een ? VS.een.duw : K.knock, dr: !K.vuur, ru: K.rust,   // ru: hij wankelt even, tijd om te spuwen of te drinken
         ko: K.kooi && !naast ? K.kooi : 0, pt: vsPunten(), dub: !!K.dubbel && !naast, tik: b.slag === 1 }));
       if (raak === null) continue;
@@ -33027,7 +33152,7 @@ function vsStap(dt){
   vsKlok += dt; if (hurt > 0) vsTikT = 0; if (vsEmberKoel > 0) vsEmberKoel -= dt; if (vsLeegT > 0) vsLeegT -= dt;
   if (vsVulT > 0) vsVulT -= dt;
   if (vsF) vsFT += dt;
-  vsWilStap(dt); vsVaartStap(dt);
+  vsWilStap(dt); vsVaartStap(dt); if (vsGloeit.length || vsGolven.length || vsVonken.length) vsGloeiStap(dt);
   if (vsRolWil && !rol){
     if (hurt > 0 || dead) vsRolWil = false;
     else if (vsVrij() && onGround && !jump && duckT <= 0 && atkFrame < 0){ vsRolWil = false; vsLaad = { t: 0, vol: false }; }
@@ -33844,7 +33969,7 @@ function vsHoofdTeken(x, voet, scale){
 // al het vuur: per laag alle vlammen, zodat ze samen een vorm met een donkere rand worden
 function vsTeken(cx, scale, groundY){
   if (!vsMee()) return;
-  vaFlitsTeken(cx, scale, groundY); vsHardTeken(cx, scale, groundY); vfGrondTeken(cx, scale, groundY); vfStraalTeken(cx, scale, groundY); vlPlofTeken(cx, scale, groundY);
+  vaFlitsTeken(cx, scale, groundY); vsHardTeken(cx, scale, groundY); vfGrondTeken(cx, scale, groundY); vfStraalTeken(cx, scale, groundY); vlPlofTeken(cx, scale, groundY); vsVonkTeken(cx, scale, groundY);
   for (const p of vsRook){ ctx.fillStyle = p.val ? '#d98a2b' : 'rgba(70,62,56,' + (0.45 * (1 - p.t / p.leven)).toFixed(3) + ')'; ctx.beginPath(); ctx.arc(cx + (p.x - world), groundY - p.h * scale, p.r * (1 + p.t) * scale, 0, 7); ctx.fill(); }
   const zicht = vsVuur.filter(p => Math.abs(p.x - world) < W);
   for (let i = 0; i < 4; i++){
@@ -34407,7 +34532,7 @@ function kovuVijandGloed(dt){
 }
 // voor de tekenlussen: wie de drawImage-wrapper moet zien (prooiGloedS): wie gloeit, en met Kovu in de hand ook de rest,
 // zodat zijn randen en brandstof alvast gebakken worden (KOVU_SNEL.voorbak)
-function kovuGloedS(s){ return s && (s.kovuG || s.wkSteen || s._wkGroen > 0 || kovuVoorbakAan) ? s : null; }   // wkSteen: versteend door het amulet (WARDK), _wkGroen: net gestoken door de geeststaart (whiteCopy)
+function kovuGloedS(s){ return s && (s.kovuG || s.gloei > 0 || s.wkSteen || s._wkGroen > 0 || kovuVoorbakAan) ? s : null; }   // wkSteen: versteend door het amulet (WARDK), _wkGroen: net gestoken door de geeststaart (whiteCopy)
 // de maten van het vuur voor een plaatje van aw x ah Amir, met A schermpixels per Amir; los van de zoom (behalve op een heel
 // klein scherm), zodat de brandstof en de doeken bij het inzoomen niet opnieuw gebakken worden
 function kovuAuraMaat(aw, ah, A){
@@ -40969,6 +41094,7 @@ ctx.drawImage = function(img, a, b, c, d, e, f, g, h){
     if (q > 0){ ctx.globalAlpha *= q * q; arg[0] = img; prooiDrawImage.apply(null, arg); }
     ctx.restore(); return;
   }
+  if (s && s.gloei > 0 && img !== flashCv && ctx.globalAlpha >= 0.85 && ctx.globalCompositeOperation === 'source-over' && (img.naturalWidth || img.width) > 40) return gloeiTeken(s, img, arguments);   // de Forge torch
   const rood = !!(s && s.prooi && s.prooi.t > 0), groen = !rood && !!(s && s.kovuG > 0.02 && s.kovuStand !== 0) && (KOVU_AURA.rand > 0 || KOVU_AURA.sterkte > 0);   // de prooi gaat voor op Kovu; kovuStand 0: alleen het tekentje (KOVU_SNEL.randMaxN)
   if (!(rood || groen) || ctx.globalAlpha < 0.85){   // doorzichtig: zijn schaduw op de grond, geen rand
     if (s && !rood && !groen && kovuVoorbakAan && !(s.kovuG > 0.02) && ctx.globalAlpha >= 0.85 && arguments.length >= 5 && !(img instanceof HTMLImageElement && !img.complete)){   // Kovu in de hand: alvast bakken
@@ -83809,7 +83935,32 @@ function banIdleKlaar(s){
 }
 // de set die echt getekend wordt: zijn eigen stand, of de run zolang die set nog niet geladen is. De maat (banGeo,
 // banSetScale) moet van dezelfde set komen, anders tekende hij run-frames op het canvas van walk (te groot of te klein)
-function banTekenSet(s){ return banFlinchF(s) >= 0 ? 'flinch' : banVar(banVariant(s)).bank[s.state] ? s.state : 'run'; }
+// ---- omvallen en weer opstaan (de aambeeldslag van de Forge torch, vsAambeeld): hij vliegt achteruit, ligt even en komt overeind ----
+// De beelden zijn die van zijn dood: vooruit om te vallen, terug om op te staan. s.om loopt naast zijn gewone staat; stierf hij van de klap, dan neemt alleen de vlucht deel (dood)
+const BAN_OM = { van: 14, n: 62, val: 0.42, lig: 0.55, op: 0.5, lucht: 0.34, rust: 0.4 };
+function banSmak(s, kant, v, hoog){
+  if (s.ravijnVal || s.valX1 != null || s.dropping || s.air > 0 && !s.om || s.state === 'weg' || s.snk || s.hang) return;
+  const dood = s.state === 'dood';
+  s.face = -kant; s.knock = 0; if (dood){ s.deadFace = s.face; s.frame = Math.max(s.frame, BAN_OM.van); } else { banSet(s, 'run'); s.rustEigen = false; }
+  s.om = { t: 0, v: kant * v, hoog: hoog * CHAR_H, dood };
+}
+function banOmFrame(s){
+  const O = BAN_OM, t = s.om.t, u = t < O.val ? t / O.val : t < O.val + O.lig ? 1 : 1 - (t - O.val - O.lig) / O.op;
+  return Math.round(t < O.val ? O.van + (O.n - O.van) * u : O.n * Math.max(0, u));
+}
+function banOmStap(s, dt, plats, cliff){            // true: verder doet hij dit beeld niets
+  const O = BAN_OM, m = s.om, t0 = m.t; m.t += dt;
+  if (s.state === 'dood' && !m.dood){ s.frame = Math.min(O.n, banOmFrame(s)); s.air = 0; s.om = null; return false; }   // alsnog gedood terwijl hij lag
+  if (m.v && !banMove(s, m.v * dt, plats, cliff)) m.v = 0;
+  m.v *= Math.pow(m.t < O.lucht ? 0.1 : 0.0005, dt);
+  s.air = m.t < O.lucht ? 4 * m.hoog * (m.t / O.lucht) * (1 - m.t / O.lucht) : 0;
+  if (t0 < O.lucht && m.t >= O.lucht) banStofWolk(s.x, s.base || 0, 7, 0, 1.2);
+  if (m.dood){ if (m.t > 0.9) s.om = null; else banAnim(s, dt * 1.6); return false; }
+  s.rust = Math.max(s.rust, O.rust);
+  if (m.t >= O.val + O.lig + O.op){ s.om = null; banSet(s, 'run'); return false; }
+  return true;
+}
+function banTekenSet(s){ return s.om && !s.om.dood ? 'dood' : banFlinchF(s) >= 0 ? 'flinch' : banVar(banVariant(s)).bank[s.state] ? s.state : 'run'; }
 // ---- de flinch van de bandiet: ineenkrimpen na een treffer (BAN_FLINCH, notities/bandiet.md) ----
 // Alleen beeld: zijn staat, zijn rust en zijn klok veranderen niet, dus het gevecht blijft zoals het was. Het frame volgt uit wat er
 // toch al loopt: `flash` (0,3 s vanaf de treffer) en `rust` (hoelang hij stilstaat), dus ook een gast in Co-op ziet hem vanzelf.
@@ -83833,6 +83984,7 @@ function banFlinchF(s){
 }
 function banFrameImg(s){
   const bank = banVar(banVariant(s)).bank, fl = banFlinchF(s);
+  if (s.om && !s.om.dood) return bank.dood[Math.min(banOmFrame(s), bank.dood.length - 1)];
   if (fl >= 0) return bank.flinch[fl];
   const set = bank[banTekenSet(s)];
   return set && set[Math.min(s.frame, set.length - 1)];
@@ -83897,6 +84049,7 @@ function updateBandiet(s, dt, plats, cliff){
     return;
   }
 
+  if (s.om && banOmStap(s, dt, plats, cliff)) return;   // omgevallen door de aambeeldslag (BAN_OM)
   if (s.valX1 != null){                              // van de galerij geslagen (FC_VAL): hij valt in zijn pose, landt met stof
     if (fcValStap(s, dt)){ banStofWolk(s.x, s.base || 0, 8, 0, 1.4); s.rust = Math.max(s.rust, FC_VAL.rust); banSet(s, 'run'); }
     return;
@@ -104244,7 +104397,7 @@ const SUBS = {
   'Mwenge 9: Tap and slam': 'Kit 8: light tap, heavy slam, breathe in first',
   'Mwenge 11: Both shoulders': 'Kit 10: two shoulder slams, with three upgrades to try',
   'Mwenge 13: Strong shoulders': 'Kit 10 with three shoulder upgrades, and fire blocks that light up as you breathe in',
-  'Mwenge 15: Forge torch': 'A hotter torch: breathe in faster, burn harder and longer, and spit fire right after a heavy strike',
+  'Mwenge 15: Forge torch': 'Your fire makes them glow red hot, and your torch is the hammer: one strike sends him flying and drops the ones behind him',
   'Mwenge 12: Scorched earth': 'Kit 10 with Mega scorched, Momentum and a new shoulder push, each on or off',
   'Mwenge 5: Scorched ground': 'Another kit: heavy torch, scorching leap, swing all around, fountain',
   'Mwenge 4: Roll through fire': 'Contact trail, and rolling through fire sets you ablaze',
