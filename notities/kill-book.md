@@ -56,11 +56,13 @@ Proef: `node tools/killbook_test.js [--deel spel|menu|tel|stuk]`, samen `node to
 ## De gescheurde bladzijde (`KBS`, 29-12-2026)
 
 De guide van een elite is een zeldzaam item dat je bij elkaar spaart (Tom). Nu alleen Rainibe; een elite erbij: `stukken: 7`, `wat`, `zwak` en `lore` in `KB.soorten`, zijn codenaam in `tools/pagina_stuk.py`
-en in `PP_STUK` van het Apps Script (`notities/play-points.md`, stap 6), en een plek waar het stuk valt (nu `buitRol`; uit de wereld gaat vanzelf).
+en in `PP_STUK` van het Apps Script (`notities/play-points.md`, stap 6), en zijn eigen kist (`buitRol`); alle andere bronnen gaan vanzelf (`kbStukKies`).
 
-- **Zeven stukken** van zijn eigen bladzijde, altijd het volgende dat je mist (`KBS.rij`): benen, verhaal, linkerhelft van de uitleg, lijf, rechterhelft, hoofd met de bijl, en als laatste zijn zwakke plek.
-  Naam en kills zijn altijd heel, met "3 of 7 pieces" erachter. Links blijft hij een silhouet tot zijn beeld compleet is (`kbSchim`). Wie hem al had gedood, begint ook bij 0.
+- **Zeven stukken** van zijn eigen bladzijde, altijd het volgende dat je mist (`KBS.rij`), in de volgorde van Tom: zijn naam (met de kills), zijn verhaal, hoe hij vecht, dan zijn beeld in drie delen (benen, lijf, hoofd met de bijl), en als laatste zijn zwakke plek.
+  Zonder stuk staat er ??? als naam, ook als je hem al doodde (`kbNaam`), met alleen de regel "Killed 12 times, 0 of 7 pieces" leesbaar (`.kbrechts.leeg`). Het plaatje van het item toont zijn naam en krabbels, niet zijn beeld. Links blijft hij een silhouet tot zijn beeld compleet is (`kbSchim`). Wie hem al had gedood, begint ook bij 0.
 - **De kans**: 1 op 8 kisten van Rainibe (`KBS.kans`), uit een knikkerzak in het boek van de host (`z.stuk_reinier`, `kbZak`) die doorloopt tussen potjes.
+- **Ook uit andere kisten en de Mystery Bag** (Tom, 29-12-2026; de getallen van Claude): 1 op 25 van de kist van N'dondo (in het venster), een goudkist en de kist van The Heist (ernaast op de grond, `kbStukLos`), samen een zak (`KBS.kist`);
+  1 op 10 Mystery Bags (`KBS.mzak`, eigen zak per speler). Uit jouw Mystery Bag is het van jou: daar rolt niemand om.
 - **Ook uit de wereld** (Tom, 29-12-2026: "overal eigenlijk, maar heel zeldzaam"): elke menselijke vijand, geen dier of elite, laat 1 op 500 keer een stuk op de grond vallen (`KBS.wereld`, `kbStukMens`, het getal is een voorstel van Claude).
   Eigen zak in het boek van de host (`z.stuk_wereld`). Met E pak je het op; missen meer spelers het nog, dan rollen ze erom.
 - **Waar** (`kbStukMag`): overal, ook The Back Streets, The Raid en The Heist; niet in de sandbox, de Maker en de tutorials, en niet te koop. Er valt niets als niemand het kan gebruiken (`kbStukIemand`).
@@ -72,7 +74,7 @@ en in `PP_STUK` van het Apps Script (`notities/play-points.md`, stap 6), en een 
   Niet geklikt: dan komt de film in het boek zelf (`o.f`).
 - **Het uiterlijk** is zijn gewone bladzijde, letterlijk gescheurd (Tom: geen nieuwe kleuren). In een gat zie je hetzelfde papier in de schaduw. `kbScheur` meet de tekst en legt de scheuren daartussen, dus het klopt in elke taal.
   Heel is hij gelijk aan elke andere bladzijde. De geluiden (geritsel, een zacht akkoord) maakt de browser zelf, net als de tingel van een vondst.
-- **Uitproberen** (designer): in de lobby van Survival het vinkje "Rainibe pages" (in elke kist, en van 1 op 5 bandieten), in "Rainibe: Test 1" en "Test 2" zit er altijd een in zijn kist, en onderaan zijn bladzijde staan knoppen voor 0, +1, 6 stukken en de film.
+- **Uitproberen** (designer): in de lobby van Survival het vinkje "Rainibe pages" (in elke kist en Mystery Bag, en van 1 op 5 bandieten), in "Rainibe: Test 1" en "Test 2" zit er altijd een in zijn kist, en onderaan zijn bladzijde staan knoppen voor 0, +1, 6 stukken en de film.
 
 ## De killteller
 

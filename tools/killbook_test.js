@@ -153,6 +153,14 @@ let fout = 0; const ok = (o, t, i) => { console.log((o ? 'OK   ' : 'FOUT ') + t 
       const rol = tlogRol; tlogRol = () => ''; const gast = kbStukIemand('reinier'); tlogRol = rol; return uit.every(q => q) && !c && kbStukMag() && !gast; }), 'overal: Survival, The Raid, The Heist, The Back Streets en een campaign, maar niet in een testlevel of zonder testernaam');
     const wereld = await p.evaluate(() => { const n = () => losTassen.filter(t => t.d && t.d.stuk).length, kill = k => { mpcKill({ mpSoort: k, x: world, base: ph }); const m = n(); for (const t of losTassen.filter(t => t.d && t.d.stuk)) losTasWeg(t.id); return m; }; let een = 0, dier = 0; for (let i = 0; i < 1000; i++) een += kill('bandiet'); delete kbO().z.stuk_wereld; for (let i = 0; i < 20; i++) dier += kill('slang') + kill('reinier'); return { een, dier, zak: !!kbO().z.stuk_wereld }; });
     ok(wereld.een === 2 && !wereld.dier && !wereld.zak, 'een op 500 menselijke vijanden, niet van dieren en elites', wereld);
+    // andere kisten en de Mystery Bag: elk een eigen zak; de zak is alleen voor mij, dus nooit een rol
+    const elders = await p.evaluate(() => { const veeg = () => { const n = losTassen.filter(t => t.d && t.d.stuk).length; for (const t of losTassen.slice()) losTasWeg(t.id); return n; }; veeg();
+      const zet = kisten; let goud = 0, nando = 0, bag = 0, van = 0;
+      for (let i = 0; i < 50; i++){ kisten = [kistMaak({ x: world, goud: 1 })]; mpcKistOpen(0, pvp.mij); goud += veeg(); }
+      for (let i = 0; i < 50; i++) nando += buitRol('nando').stuk ? 1 : 0;
+      kisten = zet; const toon = misZakToon; misZakToon = v => { if (v.some(x => x.s === 'stuk')) bag++; }; for (let i = 0; i < 20; i++) misZakOpen(); misZakToon = toon;
+      const s = kbO().s.reinier || 0, L = lrollen.length; misZakToon([{ s: 'stuk', v: 'reinier' }], 0); buitPak(buitUI, 0); van = kbStukken('reinier') - s; const rol = lrollen.length - L; buitUIDicht(); const na = kbStukken('reinier') - s; kbO().s = {}; buitZet('stuk', null); kbO().k = {}; kbO().f = {}; pp.bezit = []; veeg(); return { samen: goud + nando, bag, van, na, rol }; });
+    ok(elders.samen === 4 && elders.bag === 2 && elders.van === 1 && elders.na === 1 && !elders.rol, 'een op 25 andere kisten, een op 10 Mystery Bags, en die is meteen van mij zonder rol', elders);
     await p.evaluate(() => { for (const t of losTassen.slice()) losTasWeg(t.id); });
     // de kist
     await p.evaluate(() => { pvp.regels.coop.stukZeker = true; const L = buitRol(''); pvp.regels.coop.stukZeker = false; Object.assign(L, { ward: null, tas: 0, bijl: false, brief: 0 }); buitKistZet({ x: Math.round(world), h: ph, loot: L, direct: true }, false); });
@@ -170,8 +178,10 @@ let fout = 0; const ok = (o, t, i) => { console.log((o ? 'OK   ' : 'FOUT ') + t 
     // de bladzijde met een tot zes stukken, in twee talen; het silhouet links
     await p.evaluate(() => { kbO().g.reinier = 1; kbO().t.reinier = 12; }); await p.keyboard.press('k'); await p.waitForTimeout(500);
     ok(await p.evaluate(() => kbKeus === 'reinier' && document.querySelector('.kbkeer').textContent === 'Killed 12 times \u00B7 1 of 7 pieces' && document.querySelector('.kbvak.kies').classList.contains('schim')), 'het boek opent op zijn bladzijde');
-    for (const [n, t] of [[1, 'en'], [4, 'en'], [6, 'en'], [4, 'nl'], [0, 'en']]){ await p.evaluate(([n, t]) => { kbO().s.reinier = n; pp.bezit = []; taalZet(t); kbToon(); }, [n, t]); await p.waitForTimeout(150); await p.screenshot({ path: D + 'stuk_' + n + t + '.png' });
+    ok(await p.evaluate(() => KBS.rij.join() === 'k,t3,t0,p2,p1,p0,t2'), 'eerst zijn naam, dan twee keer tekst, dan zijn beeld, als laatste zijn zwakke plek');
+    for (const [n, t] of [[1, 'en'], [2, 'en'], [3, 'en'], [4, 'en'], [6, 'en'], [4, 'nl'], [0, 'en']]){ await p.evaluate(([n, t]) => { kbO().s.reinier = n; pp.bezit = []; taalZet(t); kbToon(); }, [n, t]); await p.waitForTimeout(150); await p.screenshot({ path: D + 'stuk_' + n + t + '.png' });
       ok(await p.evaluate(n => { const g = document.querySelectorAll('.kbgat clipPath path').length, r = document.querySelector('.kbrechts'); return g === 7 - n && r.querySelector('.kblore').offsetTop + r.querySelector('.kblore').offsetHeight <= r.clientHeight && document.querySelector('.kbvak.kies').classList.contains('schim') === n < 6; }, n), n + ' stukken (' + t + '): ' + (7 - n) + ' gaten, en de tekst past'); }
+    ok(await p.evaluate(() => { const a = [document.querySelector('.kbrechts h2').textContent, document.querySelector('.kbvak.kies span').textContent, getComputedStyle(document.querySelector('.kbkeer')).zIndex]; kbO().s.reinier = 1; kbToon(); return a.join() === '???,???,1' && document.querySelector('.kbrechts h2').textContent === 'Rainibe, War Veteran'; }), 'zonder stuk geen naam, met een stuk wel');
     await p.evaluate(() => { taalZet('en'); kbO().s.reinier = 6; kbO().v.reinier = 6; kbO().l = 0; kbO().n = {}; kbBewaar(); kbDicht(); });
     // het laatste stuk: de film midden in beeld, en dan naar de knop
     await p.evaluate(() => { kbStukKrijg('reinier'); }); ok(await p.evaluate(() => kbStukken('reinier') === 7 && !kbStukWil(0, 'reinier') && !kbStukTrek('reinier') && !kbGids('reinier') && kbO().f.reinier === 1), 'zeven: er valt er geen meer, en het boek wacht nog op de klik');

@@ -1,25 +1,31 @@
 #!/usr/bin/env python3
 """Het plaatje van een stuk gescheurde bladzijde uit het Kill Book (KBS in index.html), voor in de tas, de kist en op de grond.
+Er staat zijn naam op en wat krabbels, niet zijn beeld: hoe hij eruitziet zijn latere stukken.
 
     python3 tools/pagina_stuk.py      schrijft items/buit/pagina_<id>.webp
 
-Het papier komt uit design/killbook/open_boek.webp, het beeld is het portret van die elite. Draai daarna python3 tools/gen-offline-manifest.py."""
-import os, random
-from PIL import Image, ImageDraw, ImageFilter
+Het papier komt uit design/killbook/open_boek.webp, de letter uit design/fonts. Draai daarna python3 tools/gen-offline-manifest.py."""
+import math, os, random
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-IDS = ['reinier']
+IDS = {'reinier': 'Rainibe'}
 B, H = 300, 320                                     # twee keer zo groot getekend als het bestand
 
 def rand(p, q, n, am, r):
     return [(p[0] + (q[0] - p[0]) * i / n + r.uniform(-am, am), p[1] + (q[1] - p[1]) * i / n + r.uniform(-am, am)) for i in range(n)]
 
-for id_ in IDS:
+for id_, naam in IDS.items():
     r = random.Random(7)
     boek = Image.open(os.path.join(R, 'design/killbook/open_boek.webp')).convert('RGBA')
     papier = boek.crop((1000, 330, 1000 + B, 330 + H))
-    pop = Image.open(os.path.join(R, 'design/killbook/portret', id_ + '.webp')).convert('RGBA')
-    s = 330 / pop.height; pop = pop.resize((round(pop.width * s), 330), Image.LANCZOS)
-    papier.alpha_composite(pop.crop((0, 0, pop.width, H - 34)), ((B - pop.width) // 2, 34))
+    d = ImageDraw.Draw(papier); f = ImageFont.truetype(os.path.join(R, 'design/fonts/bree-serif.woff2'), 66)
+    d.text((B / 2, 88), naam, font=f, fill=(74, 24, 12, 255), anchor='mm')
+    d.line([(52, 134), (252, 130)], fill=(110, 70, 34, 255), width=3)
+    for k, (a, b) in enumerate([(56, 246), (54, 238), (58, 250), (62, 190)]):   # krabbels: een golfje per regel, met gaten tussen de woorden
+        y, x = 162 + k * 29, a
+        while x < b - 14:
+            e = min(b, x + r.uniform(26, 58)); g = r.uniform(4, 7)
+            d.line([(q, y + math.sin((q - x) * 0.75) * g * r.uniform(0.6, 1)) for q in [x + i * 1.5 for i in range(int((e - x) / 1.5))]], fill=(67, 41, 15, 255), width=4, joint='curve'); x = e + 12
     hoek = [(26, 30), (262, 14), (282, 236), (150, 300), (30, 262)]
     vorm = [p for i in range(len(hoek)) for p in rand(hoek[i], hoek[(i + 1) % len(hoek)], 16, 4.5, r)]
     masker = Image.new('L', (B, H)); ImageDraw.Draw(masker).polygon(vorm, fill=255)
