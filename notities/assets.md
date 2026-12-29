@@ -274,7 +274,7 @@ de hand bij; zoek een stuk uit een bestaande sprite en kleur dat om.
 
 De slangen komen uit `tools/slang_kleur.py`: dat kleurt `enemies/slang1/` om naar de
 zandslang in `enemies/slang1_zand/`, `enemies/slang2/` naar de zwarte in `enemies/slang2_roet/`,
-en `enemies/slang1/` ook naar de knockslang in `enemies/slang1_knock/` (jade lijf, violette zadels).
+en `enemies/slang1/` ook naar de knockslang in `enemies/slang1_knock/` (jade lijf, violette zadels) en de Mfezi in `enemies/slang1_mfezi/` (amber, donkerbruine zadels).
 Die laatste set krijgt er een eigen `venom.png` bij: de zwarte druppel van `slang2/` omgekleurd naar
 jade met een violette kern, zodat de knockslang jade/violet spuugt. Het spel tekent alleen die
 omgekleurde mappen (`SNAKE_DIRS`); de originelen blijven staan als bron, en de `venom.png` van de
