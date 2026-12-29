@@ -207,6 +207,49 @@ def gat(oud, beelden):
 START = (14, 14, 12, 12, 1, 3, 3)                                  # omdraaien en kort inzakken
 
 
+def sprint(oud, beelden):
+    eind = oud['f'][-1][0]
+    s = Stuk(oud, beelden)
+    startblok(s)
+    s.ren(eind + 37, op=(12, 14, 16, 17), af=(16, 14), vaart=18)
+    for v, k in zip((11, 8, 6, 4, 3, 2, 1, 1, 1, 0, 0, 0, 0, 0), (78, 80, 82, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94)):
+        s.zet(v, 0, 'sprong', k)                                  # hij remt laag, met zijn hand aan de grond
+    for k in (3, 3, 12, 12, 13, 14, 14, 14):                      # rechtop komen
+        s.zet(0, 0, 'sprong', k)
+    return s.klaar(eind)
+
+
+def startblok(s):
+    """voor een sprint: diep inzakken als een loper in zijn startblok, even wachten, dan in een ruk weg"""
+    for _ in range(5):
+        s.zet(0, 0, 'idle', -1, 1)
+    for k in START:
+        s.zet(0, 0, 'sprong', k)
+    for k in (90, 91, 92, 93, 94, 95, 96, 97, 97, 97, 97, 97):
+        s.zet(0, 0, 'sprong', k)
+    for v, k in zip((5, 8, 11, 13), (38, 34, 30, 26)):
+        s.zet(v, 0, 'groot', k)
+
+
+def ravijn(oud, beelden):
+    vlucht = [(f[0], f[1]) for f in oud['f'][:oud['lus']] if not f[8] and f[1] > 0]
+    eind, vaart = oud['f'][-1][0], vlucht[0][0] - vlucht[1][0]
+    s = Stuk(oud, beelden)
+    startblok(s)
+    laag = (17, 17, 17)
+    s.ren(vlucht[0][0] + vaart + sum(laag), op=(14, 16, 17), vaart=17)
+    for v, k in zip(laag, (30, 24, 19)):                          # de laatste pas: even laag, dan de grote afzet
+        s.zet(v, 0, 'groot', k)
+    for x, h in vlucht:                                           # de gewone sprong, niet `groot` (Tom, 27-11-2026)
+        s.zet(s.x - x, h, 'sprong', 30, 0, 0)
+    for v, k in zip((14, 11, 9, 7, 5, 3, 2, 1, 1, 0, 0, 0, 0, 0, 0), (78, 80, 81, 82, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94)):
+        s.zet(v, 0, 'sprong', k)                                  # de landing: hij glijdt door, dan rust
+    s.ren(eind, op=(5, 8, 10, 11), af=(9, 7, 5, 3))
+    for k in (12, 12, 13, 14, 14, 14):                            # rechtop komen
+        s.zet(0, 0, 'sprong', k)
+    return s.klaar(eind, lucht={'sprong': [[0, 20], [0.2, 22], [0.42, 26], [0.58, 40], [0.72, 66], [1, 76]]})
+
+
 def op(s, h=0, stil=5):
     """hij kijkt je nog even aan, draait om en zakt kort in"""
     for _ in range(stil):
@@ -296,7 +339,7 @@ def speerval(oud, beelden):
 
 # per spoor welke stukken een eigen timing hebben; de rest blijft de opname van Amir
 SPOREN = [
-    ('mentor_spoor.json', 'gids/gids.json', {0: steen, 1: terras, 2: boom, 3: rol, 4: gat}),
+    ('mentor_spoor.json', 'gids/gids.json', {0: steen, 1: terras, 2: boom, 3: rol, 4: gat, 5: sprint, 6: ravijn}),
     ('mentor_spoor_2.json', 'gids/spoor_2.json', {0: loop, 1: kei_op, 2: kei_af, 3: loop, 4: speerval, 5: loop}),
     ('mentor_spoor_3.json', 'gids/spoor_3.json', {0: loop, 1: loop}),
 ]
