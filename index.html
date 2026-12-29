@@ -12339,6 +12339,31 @@ const TEST_118 = {
   tips: [ { x: -80, t: 'That man is Jasusi. He is quick, but one hit is enough' } ]
 };
 TEST_LEVELS.push(TEST_118);
+// Test 119: de Mfezi (MFEZI), een zeldzame spugende slang. Op verzoek van Tom (regel 3, 29-12-2026: "test level graag"). Eerst een gewone
+// Nightfang om hem mee te vergelijken, dan een Mfezi alleen, een met een kei ervoor, een met twee zandslangen, en aan het eind twee tegelijk.
+// Drie speren bij je, en in skeletten liggen er meer. Vanaf het midden is er een een Shield Piercer (veld piercer), zodat je eerst de gewone
+// worp probeert en daarna die
+const TEST_119 = {
+  name: 'Test 119: The Mfezi',
+  lagen: 'middag', savGrond: true,
+  view: 0.8, hpBalk: true, slangEenKlap: true, zicht: true, camera: true, rand: true, dakRand: true, speerInHand: true, rugMax: 2, piercer: -6100,
+  spawns: [ {x: -1700, k: 'zwart'},
+            {x: -3300, k: 'mfezi'},
+            {x: -5200, k: 'mfezi'},
+            {x: -6700, k: 'groen'}, {x: -6950, k: 'groen'}, {x: -7500, k: 'mfezi'},
+            {x: -9200, k: 'mfezi'}, {x: -9650, k: 'mfezi'} ],
+  skeletten: [ {x: -4100, f: 0}, {x: -8150, f: 0} ],
+  rocks: [ {x: -4750, s: 0.8} ],
+  terraces: [], ledges: [], village: [], npcs: [], gaps: [], water: [], thickets: [], hppotions: [ {x: -5900, y: null}, {x: -8500, y: null} ],
+  props: [ {x: -600, k: 'gras_a'}, {x: -1300, k: 'acacia', v: 1}, {x: -2400, k: 'struik_b', f: 1}, {x: -2900, k: 'gras_b'}, {x: -3900, k: 'acacia', v: 1}, {x: -5600, k: 'gras_c'},
+           {x: -6300, k: 'struik_b'}, {x: -7100, k: 'gras_a', f: 1}, {x: -7900, k: 'acacia', v: 1}, {x: -8900, k: 'gras_b'}, {x: -10000, k: 'struik_c', f: 1} ],
+  cliffs: [ {x: -10900, s: 1.4} ],
+  ends: [ {x: -10400} ],
+  tips: [ { x: -80, t: 'Test level: first a Nightfang, then the rare Mfezi. It spits twice: one low and fast, one high and slow' },
+          { x: -2500, t: 'Its scales stop your first throw, the second one kills it. Stab it and one hit is enough' },
+          { x: -6100, t: 'One of your spears is a Shield Piercer now: it goes straight through the scales. Swap spears with [Z]' } ]
+};
+TEST_LEVELS.push(TEST_119);
 // ---- Episode Baboon tests: de baviaan, stuk voor stuk ----
 // Proefstukken voor de baviaan, los van de echte episodes (regel 1 geldt niet). Bij Play kies je
 // je wapen en je levens (keuzeReeks). Ze stonden eerst tussen de Test levels; de baviaan hoort bij elkaar.
@@ -28476,7 +28501,7 @@ const SLANG_DOOD = {
            kop:   { set: 'gewoon', snee: null, t: 0.5, drup: 6 },   // de kop eraf met slag 2 (KOP): het gat en de stomp komen uit SLANG_DOOD.kop
            anders: { set: 'gewoon', snee: null, t: 0.5, drup: 3 } }
 };
-const SNAKE_DIRS = { groen: 'enemies/slang1_zand/', zwart: 'enemies/slang2_roet/', knock: 'enemies/slang1_knock/' };
+const SNAKE_DIRS = { groen: 'enemies/slang1_zand/', zwart: 'enemies/slang2_roet/', knock: 'enemies/slang1_knock/', mfezi: 'enemies/slang1_mfezi/' };
 const frameList = (dir, n) => [1,2,3,4,5,6,7,8].map(i => dir + n + '_' + i + '.png');
 const SPIT_FRAME = 3;        // op dit frame gaat de bek open en spuwt hij
 // de vluchttijd volgt uit de afstand: dichtbij een vlakke snelle klap,
@@ -28492,6 +28517,7 @@ venomImg.src = 'enemies/slang2/venom.png';
 const venomKnockImg = new Image();
 venomKnockImg.onerror = () => console.warn('ontbreekt: enemies/slang1_knock/venom.png');
 venomKnockImg.src = 'enemies/slang1_knock/venom.png';
+let venomMfeziImg = null;    // de gele goo van de Mfezi: laadt pas met hem mee (slangLaad)
 // h = height as a share of the character; sink = how deep the base settles into the ground
 const PROPS = {
   boulder: { src: 'design/boulder.png',    h: 0.62, sink: 0.06 },
@@ -36024,6 +36050,7 @@ function slangLaad(k){
   laadNodig('slang:' + k);                         // dit level gebruikt hem (zie laadVrij)
   if (snk[k] || !SNAKE_DIRS[k]) return;
   const d = SNAKE_DIRS[k];
+  if (k === 'mfezi') venomMfeziImg = load(d + 'venom.png');
   snk[k] = { idle: frameList(d,'idle').map(load),
              move: frameList(d,'move').map(load),
              atk:  frameList(d,'attack').map(load),
@@ -41328,6 +41355,10 @@ function spLaad(){ if (!spImg) spImg = loadQuiet(['design/speer/piercer/jav.png'
 function spAantal(){
   if (stokAan()) return 0;
   if (sandbox) return sbPiercer ? 1 : 0;
+  if (level && level.piercer){                        // een testlevel geeft hem je vanaf die x (Test 119), en houdt hem tot je opnieuw begint
+    if (world > -300) level.piercerNu = false; else if (world <= level.piercer) level.piercerNu = true;
+    return level.piercerNu ? 1 : 0;
+  }
   if (level && level.brekerKeuze) return duoKeuze.breker === 'aan' ? 1 : 0;   // Test 109: de schildbreker gekozen (KOOI_BANG)
   const K = mpKoop(), n = K && K.piercer;
   return n === true ? 1 : (n || 0);
@@ -51702,7 +51733,7 @@ const STAD_DEUR = {
   openKans: 0.15,                        // elk huis heeft een deur op de straat, dicht; zo vaak staat er een open (vast per huis)
   marge: 200,                            // de deur telt als in beeld als zijn midden zoveel binnen de rand van het beeld is (ruim: de hele deur)
   // wie op een verdieping uit een deur mag: de soorten die een galerij of dak als vloer kennen (dak in de spawner)
-  bovenSoorten: new Set(['bandiet', 'schildman', 'zweepman', 'kruisboogbandiet', 'groen', 'zwart', 'knock'])
+  bovenSoorten: new Set(['bandiet', 'schildman', 'zweepman', 'kruisboogbandiet', 'groen', 'zwart', 'knock', 'mfezi'])
 };
 let stadDeurStaat = {};                  // 'gevel:verdieping' -> { open, uitT }
 const stadDeurKey = d => (d.gevel | 0) + ':' + (d.verdieping | 0);
@@ -77808,7 +77839,8 @@ function warmBouw(){
     });
   }   // de draaiende valspeer alleen bij een speerval
   // de slangen (per kind), de schorpioen, de hyena en de panter; de witte huid alleen in de winter
-  for (const k of ['groen', 'zwart', 'knock']) if (heeft(k)) warmDing(snk[k]);
+  for (const k of ['groen', 'zwart', 'knock', 'mfezi']) if (heeft(k)) warmDing(snk[k]);
+  if (heeft('mfezi')) warmDing(venomMfeziImg);
   if (heeft('zwart')) warmDing(venomImg);
   if (heeft('knock')) warmDing(venomKnockImg);
   if (heeft('scorp')) warmDing(scp);
@@ -78480,6 +78512,38 @@ function resetHppotions(){
 }
 
 let snakeStopGap = 200;        // recomputed every frame from the real strike reach
+// ---- de Mfezi: een zeldzame spugende slang (Tom, 29-12-2026) ----
+// Mfezi is de Zulu-naam van de spugende cobra. Hij gedraagt zich als de Nightfang (spuwer), met twee verschillen:
+// hij spuugt twee stukjes tegelijk (een laag en snel, een hoog en traag), en door zijn sterke schubben ketst de eerste
+// geworpen speer op hem af; de tweede doodt. De Shield Piercer gaat er in een keer doorheen, en alles wat geen worp is
+// (steek, lage zwaai, stokken, vuur) doodt hem gewoon in een klap. Zijn eigen model met een cobrakap komt later.
+const MFEZI = {
+  spuug: [ { t: 0.74, min: 0.3, h: 0.28 },         // t: de vluchttijd maal die van de Nightfang; min: nooit korter (s); h: waar hij op mikt, deel van Amir
+           { t: 1.45, min: 0.75, h: 0.55 } ],
+  kets: { flits: 0.22, schubben: 9, terug: [150, 330], inv: 0.25 }   // de schubben die eraf springen, en hoe de speer terugstuit (vx, vh)
+};
+let mfeziGast = null;                              // tijdens een treffer van een gast (mpcTrefferVanGast): 'worp', 'piercer' of ''
+// een treffer op hem: dood (true), of de eerste worp die afketst (false)
+function mfeziRaak(s){
+  const worp = mfeziGast != null ? mfeziGast : worpTref && jav ? (jav.blauw === 'piercer' ? 'piercer' : 'worp') : '';
+  if (worp !== 'worp' || s.schubKapot){ s.hp = 0; return true; }
+  if (s.inv > 0) return false;                     // de tweede speer in dezelfde tel telt niet mee
+  s.schubKapot = true; s.inv = MFEZI.kets.inv; s.flash = Math.max(s.flash || 0, MFEZI.kets.flits);
+  const kant = s.x < playerX() ? 1 : -1;           // naar Amir toe
+  for (let i = 0; i < MFEZI.kets.schubben; i++)
+    splat.push({ x: s.x + kant * 30, h: (s.base || 0) + CHAR_H * 0.2, f: s.base || 0, vx: kant * (40 + Math.random() * 190), vh: 90 + Math.random() * 200,
+                 r: 2 + Math.random() * 2.5, age: 0, life: 0.7 + Math.random() * 0.4, kleur: i % 3 ? '#f2a42c' : '#5a3018', schub: Math.random() * 6 });
+  banClang(s.x);
+  if (mfeziGast == null && jav){ jav.vx = kant * MFEZI.kets.terug[0]; jav.vh = MFEZI.kets.terug[1]; }
+  return false;
+}
+// de plek waar zijn schubben af zijn, voor op zijn lijf: daar is hij in elk beeld (canvas-px van de slang)
+function mfeziPlek(k){
+  ctx.fillStyle = '#7d2a1c'; ctx.strokeStyle = '#2a120a'; ctx.lineWidth = 1.2 * k;
+  for (const [x, y, r] of [[50, 118, 6], [60, 112, 5.5], [61, 123, 5.5], [71, 117, 5]]){
+    ctx.beginPath(); ctx.moveTo((x - r) * k, y * k); ctx.lineTo(x * k, (y - r * 0.8) * k); ctx.lineTo((x + r) * k, y * k); ctx.lineTo(x * k, (y + r * 0.8) * k); ctx.closePath(); ctx.fill(); ctx.stroke();
+  }
+}
 const venom = [];            // vliegende gifballen
 const splat = [];            // spatten op de grond
 
@@ -78489,7 +78553,14 @@ function spit(s, scale, sScale, sx){
   const startH = (SNK_GROUND - SNK_HEAD.y) * (CHAR_H * 0.62 / SNK_H) + (s.base || 0);
   const targetH = ph + CHAR_H * 0.55;
   const dx = world - startW;
-  const T = Math.min(SPIT_TMAX, Math.max(SPIT_TMIN, Math.abs(dx) / SPIT_SPEED));
+  let T = Math.min(SPIT_TMAX, Math.max(SPIT_TMIN, Math.abs(dx) / SPIT_SPEED));
+  if (s.kind === 'mfezi'){                         // twee stukjes: het lage snelle en het hoge trage (MFEZI)
+    for (const q of MFEZI.spuug){
+      const t = Math.max(q.min, T * q.t), doel = ph + CHAR_H * q.h;
+      venom.push({ x: startW, h: startH, vx: dx / t, vh: (doel - startH + 0.5 * SPIT_G * t * t) / t, age: 0, trail: [], knock: false, mfezi: true, van: s });
+    }
+    return;
+  }
   venom.push({ x: startW, h: startH,
                vx: dx / T,
                vh: (targetH - startH + 0.5 * SPIT_G * T * T) / T,
@@ -78526,11 +78597,11 @@ function updateVenom(dtAlle, scale){
       const vloeren = arnAan() ? arnPlats(nowScale()).concat(arnTreden()) : stadVloeren();   // in de arena: de looprand en de richels (de bres laat het door)
       let dek = null;
       for (const p of vloeren) if (v.x > p.left && v.x < p.right && (vorigH - p.topH) * (v.h - p.topH) <= 0){ dek = p; break; }
-      if (dek){ makeSplat(v.x, dek.topH, v.knock); venom.splice(i, 1); continue; }
+      if (dek){ makeSplat(v.x, dek.topH, gifSoort(v)); venom.splice(i, 1); continue; }
     }
     // het dak van een gang: boven een gang geeft terrainH de gangvloer, dus het gif van een slang beneden vloog door het
     // oppervlak naar Amir erboven (en andersom). Buiten een ravijn (de ingang) is de grondlijn daar een dichte vloer
-    if (holteAt(v.x) && !inGap(v.x) && (vorigH + 1) * (v.h + 1) <= 0){ makeSplat(v.x, 0, v.knock); venom.splice(i, 1); continue; }
+    if (holteAt(v.x) && !inGap(v.x) && (vorigH + 1) * (v.h + 1) <= 0){ makeSplat(v.x, 0, gifSoort(v)); venom.splice(i, 1); continue; }
     const px = cxWorld() + (v.x - world);
     const hitBody = Math.abs(v.x - world) < PLAYER_HALF_W * CHAR_H * scale + 10 * scale
                  && v.h > ph && v.h < ph + CHAR_H * duckShare;
@@ -78539,7 +78610,7 @@ function updateVenom(dtAlle, scale){
       if (shaniImmuun(vs)) shaniAfkets(vs);        // een tegengif van Shani: het gif ketst af, geen schade en geen terugstoot
       else if (v.knock) knockVenomRaak(v.x < world);   // de knockslang: geen schade, wel terugstoot
       else { wardkVer = true; tlogHint('updateVenom', 'nightfang'); try { hurtPlayer(v.x < world); } finally { wardkVer = false; } }   // van ver: geen aanvaller voor het amulet (WARDK)
-      makeSplat(v.x, v.h, v.knock); venom.splice(i, 1); continue;
+      makeSplat(v.x, v.h, gifSoort(v)); venom.splice(i, 1); continue;
     }
     const floorV = terrainH(v.x);
     // een zwevende laag is massief: terrainH kent hem niet, dus het gif zou er dwars doorheen vliegen.
@@ -78548,7 +78619,7 @@ function updateVenom(dtAlle, scale){
     let slab = false;
     for (const z of zweefList()) if (!z.dun && v.x > z.l && v.x < z.r && v.h >= z.onder - 2 && v.h <= z.h){ slab = true; break; }   // een dunne richel (RAID) laat het door
     if (v.h <= floorV || slab || v.age > 4 || px < -200 || px > W + 200){
-      if (v.h <= floorV || slab) makeSplat(v.x, v.h, v.knock);  // op de grond, een terras, een zwevende laag of tegen de wand
+      if (v.h <= floorV || slab) makeSplat(v.x, v.h, gifSoort(v));  // op de grond, een terras, een zwevende laag of tegen de wand
       venom.splice(i, 1);
     }
   }
@@ -78560,10 +78631,11 @@ function updateVenom(dtAlle, scale){
     if (s.h < s.f){ s.h = s.f; s.vh = 0; s.vx *= 0.7; }
   }
 }
+function gifSoort(v){ return v.mfezi ? 'mfezi' : v.knock; }
 function makeSplat(x, h, knock){
   for (let i = 0; i < 9; i++){
     splat.push({ x, h, f: h >= terrainH(x) - 2 ? terrainH(x) : 0, vx: (Math.random() - 0.5) * 220, vh: Math.random() * 190,
-                 r: 2 + Math.random() * 4, age: 0, life: 0.5 + Math.random() * 0.3, knock: !!knock });
+                 r: 2 + Math.random() * 4, age: 0, life: 0.5 + Math.random() * 0.3, knock: !!knock, kleur: knock === 'mfezi' ? '#d9c020' : undefined });
   }
 }
 
@@ -78572,7 +78644,12 @@ function drawVenom(groundY, scale){
   for (const s of splat){
     const k = 1 - s.age / s.life;
     ctx.globalAlpha = 0.85 * k;
-    ctx.fillStyle = s.knock ? '#163a28' : '#17121c';   // jade spat voor de knockslang
+    ctx.fillStyle = s.kleur || (s.knock ? '#163a28' : '#17121c');   // jade spat voor de knockslang
+    if (s.schub != null){                          // een schub van de Mfezi: een ruitje dat tuimelt (MFEZI)
+      const r = s.r * scale * 2, x = cxWorld() + (s.x - world), y = groundY - s.h * scale, a = s.schub + s.age * 9, c = Math.cos(a) * r, d = Math.sin(a) * r;
+      ctx.beginPath(); ctx.moveTo(x + c, y + d); ctx.lineTo(x - d * 0.6, y + c * 0.6); ctx.lineTo(x - c, y - d); ctx.lineTo(x + d * 0.6, y - c * 0.6); ctx.closePath(); ctx.fill();
+      continue;
+    }
     ctx.beginPath();
     ctx.arc(cxWorld() + (s.x - world), groundY - s.h * scale, s.r * scale * 1.6, 0, Math.PI * 2);
     ctx.fill();
@@ -78580,7 +78657,7 @@ function drawVenom(groundY, scale){
   for (const v of venom){
     v.trail.forEach((t, i) => {
       ctx.globalAlpha = 0.30 * (1 - i / v.trail.length);
-      ctx.fillStyle = v.knock ? '#2f6a4e' : '#2a1f33';   // jade sliert voor de knockslang
+      ctx.fillStyle = v.mfezi ? '#c9a91a' : v.knock ? '#2f6a4e' : '#2a1f33';   // jade sliert voor de knockslang
       ctx.beginPath();
       ctx.arc(cxWorld() + (t.x - world), groundY - t.h * scale, (7 - i * 0.7) * scale, 0, Math.PI * 2);
       ctx.fill();
@@ -78590,13 +78667,13 @@ function drawVenom(groundY, scale){
     ctx.translate(cxWorld() + (v.x - world), groundY - v.h * scale);
     ctx.rotate(ang);
     ctx.globalAlpha = 1;
-    const img = v.knock ? venomKnockImg : venomImg;
+    const img = v.mfezi ? venomMfeziImg || venomImg : v.knock ? venomKnockImg : venomImg;
     if (img.complete && img.naturalWidth){
       const vh2 = 22 * scale;
       const vw2 = img.naturalWidth / img.naturalHeight * vh2;
       ctx.drawImage(img, -vw2 * 0.72, -vh2 / 2, vw2, vh2);
     } else {
-      ctx.fillStyle = v.knock ? '#2f7a56' : '#120f17';
+      ctx.fillStyle = v.mfezi ? '#f0dc2a' : v.knock ? '#2f7a56' : '#120f17';
       ctx.beginPath(); ctx.ellipse(0, 0, 16 * scale, 9 * scale, 0, 0, Math.PI * 2); ctx.fill();
     }
     ctx.restore();
@@ -78630,6 +78707,7 @@ function nextKind(){
 const HP_BALK_INV = 0.4;
 function enemyTakeHit(s){
   lawaaiPuls(s.x, s.base || 0, SNEAK.puls.treffer);   // een gevecht hoor je (zie "sneak")
+  if (s.kind === 'mfezi') return mfeziRaak(s);     // zijn schubben houden een worp tegen (MFEZI)
   if (!s.hpBalk) return true;
   if (laagDood(s)){ s.hp = 0; return true; }       // de lage slag met de stokken: klein spul is in een klap dood
   if (s.inv > 0) return false;
@@ -78649,12 +78727,12 @@ function makeSnake(kind){
            state: 'walk', frame: 0, acc: 0,
            flash: 0, alpha: 1, vx: 0, cool: 0,
            hissed: false, biteUsed: false, stuck: 0, kind, spat: false,
-           hp: metBalk ? hpBalkLevens('slang') : 1, maxHp: metBalk ? hpBalkLevens('slang') : 1, hpBalk: metBalk, inv: 0 };
+           hp: metBalk ? hpBalkLevens('slang') : 1, maxHp: metBalk ? hpBalkLevens('slang') : 1, hpBalk: metBalk && kind !== 'mfezi', inv: 0 };   // de Mfezi telt geen levens (MFEZI)
 }
 // een spuwer: de zwarte slang en de knockslang spuwen gif in plaats van te bijten, blijven op
 // afstand, draaien om bij een ravijn en volgen je ook buiten beeld. Alleen de goo verschilt
 // (zwart = schade, knock = jade/violette terugstoot), de rest van hun gedrag is gelijk.
-function spuwer(s){ return s.kind === 'zwart' || s.kind === 'knock'; }
+function spuwer(s){ return s.kind === 'zwart' || s.kind === 'knock' || s.kind === 'mfezi'; }
 
 // ---- zicht: een vijand ziet je alleen als er niets tussen zit (level.zicht) ----
 // Zonder dit veld merkt een vijand Amir op zodra die dichtbij genoeg is op x, ook als Amir boven hem
@@ -101715,6 +101793,7 @@ function loop(now){
       ctx.translate(sx, sy);
       if (s.side === 1){ ctx.translate(sw, 0); ctx.scale(-1, 1); }   // came from the right
       ctx.drawImage(s.flash > 0 ? whiteCopy(simg, s.flash * 4) : simg, 0, 0, sw, sh);
+      if (s.schubKapot) mfeziPlek(sScale);         // de kale plek waar de eerste worp op afketste (MFEZI)
       ctx.restore();
       }
 
@@ -101798,7 +101877,7 @@ function loop(now){
       if (s.state !== 'dying' && javRaakt(sbox, s)){
         javHitEnemy();
         const hp0 = s.hp, dood = enemyTakeHit(s);
-        pfDoorRaak(s, 'slang');                    // de Pathfinder vliegt door een slang heen, zonder dat het telt
+        if (dood || s.kind !== 'mfezi') pfDoorRaak(s, 'slang');                    // de Pathfinder vliegt door een slang heen, zonder dat het telt
         if (dood || s.hp < hp0) slangBloedSpeel(dood, 'worp');   // de speer zit erin: het bloedgeluid
         if (dood){
         hits++; hitsEl.textContent = hits;
@@ -104945,7 +105024,7 @@ function readLevel(txt){
            lagen: SCENES[o.lagen] ? o.lagen : '',      // welk uitzicht dit level krijgt
            muziek: MUZIEK[o.muziek] ? o.muziek : '',    // en welk deuntje eronder loopt
            spawns: (o.spawns || []).filter(s => s && s.k !== 'zwaard').map(s => ({ x: Number(s.x), ...vhVeld(s),   // de zwaardvechter is weg: een oud level verliest hem
-                                                kind: s.k === 'zwart' ? 'zwart' : s.k === 'knock' ? 'knock' : s.k === 'scorp' ? 'scorp'
+                                                kind: s.k === 'zwart' ? 'zwart' : s.k === 'knock' ? 'knock' : s.k === 'mfezi' ? 'mfezi' : s.k === 'scorp' ? 'scorp'
                                                     : s.k === 'panter' ? 'panter' : s.k === 'hyenas' ? 'hyenas'
                                                     : s.k === 'fosfor' ? 'fosfor'
                                                     : s.k === 'bandiet' ? 'bandiet' : s.k === 'kooiman' ? 'kooiman'
@@ -105368,6 +105447,7 @@ function readLevel(txt){
                                           dolk: o.bandietGolf.dolk === true,   // de bandieten gooien eerst hun dolk
                                           niveau: o.bandietGolf.niveau === true } : undefined,   // alleen op Amirs hoogte, vastzittende tellen niet (GOLF_NIVEAU)
            onsterfelijk: !!o.onsterfelijk,              // om iets te proberen: je raakt geen levens kwijt
+           ...(Number(o.piercer) < 0 ? { piercer: Number(o.piercer) } : {}),   // vanaf deze x is een van je speren een Shield Piercer (spAantal)
            rugMax: o.rugMax != null ? Math.max(0, Math.min(5, Math.round(Number(o.rugMax) || 0))) : undefined,   // reserve-speren op de rug: 1 in de hand plus zoveel op de rug (zie "reserve-speren op de rug"); 0 is uit
            hpBalk: Array.isArray(o.hpBalk) ? o.hpBalk.filter(k => typeof k === 'string') : !!o.hpBalk,   // true = elke vijand de balk, of een lijst soorten (['bandiet','kooiman']) = alleen die (zie HP_BALK)
            ...(o.deal && typeof o.deal === 'object' ? { deal: { les: Math.round(Number(o.deal.les) || 0), stop: Number(o.deal.stop) || 0, ...(o.deal.markt ? { markt: true } : {}), ...(o.deal.kaal ? { kaal: true } : {}) } } : {}),   // de straat van Jasusi: eerst vechten, dan de ton, de kaart en de markt (DEAL)
@@ -122216,6 +122296,7 @@ function mpcHitDoor(naam){
                       x2: islotDubbelNu() ? 1 : undefined,   // Ketemba Clay of de eerste slag uit Oil of Mirrors: dubbel (ISLOT)
                       pf: door && pfMerk() ? 1 : undefined,   // zijn Pathfinder ging erdoor en hij heeft Marked Prey: de host maakt hem prooi
                       wd: door && pfWond() ? 1 : undefined,   // en met Open Wound: de host laat hem bloeden (wondGast)
+                      mz: worpTref && jav && jav.blauw === 'piercer' ? 1 : undefined,   // met zijn Shield Piercer: door de schubben van de Mfezi (mfeziGast)
                       wp: worpTref ? 1 : undefined,           // zijn worp: die scheurt geen wond open (worpGast)
                       od: o.nando && ndoOpenNu(o, a[0]) ? 1 : undefined,   // hij zag N'dondo open: dubbel (ndoGastOpen)
                       kv,   // zijn Kovu gaf een speciale treffer (kovuGast)
@@ -122250,7 +122331,7 @@ function mpcTrefferVanGast(m){
   o.tlogGp = m.p; o.tlogGt = performance.now();      // de tester-logging: deze gast raakte hem, voor een kill even later (tlogKill)
   mpcWisselIn(m.p);
   const eig = [atkStok, atkFrame, atkCombo, gkRaak, fcSoort];  // de slag van de gast, niet die van de host (de stokken, Full Circle, de grondklap)
-  atkStok = m.st || null; atkFrame = m.sf ?? -1; atkCombo = !!m.co; stokHoutGast = m.hw || 0; kovuGast = !!m.kv; prooiGast = !!m.pf; wondGast = !!m.wd; worpGast = !!m.wp; doorGast = !!m.dp; ardhiGast = !!m.ar;
+  atkStok = m.st || null; atkFrame = m.sf ?? -1; atkCombo = !!m.co; stokHoutGast = m.hw || 0; kovuGast = !!m.kv; prooiGast = !!m.pf; wondGast = !!m.wd; worpGast = !!m.wp; mfeziGast = m.wp ? (m.mz ? 'piercer' : 'worp') : ''; doorGast = !!m.dp; ardhiGast = !!m.ar;
   fcSoort = m.fs || null; mpcFcGast = m.fm || null; gifGast = { p: m.p, aan: !!m.gi };   // zijn Full Circle en zijn gif
   ndoGastOpen = o.nando ? !!m.od : null;              // N'dondo: zag deze gast hem open
   brekerGast = !!m.bk;                                // zijn schildbreker op de kooi (KOOI_BANG)
@@ -122271,7 +122352,7 @@ function mpcTrefferVanGast(m){
       else MPC_ORIG.enemyTakeHit(o);
     } else if (MPC_ORIG[m.f]) raak = MPC_ORIG[m.f](o, ...(m.g || []));
     if (raak && atkStok && m.a === 'bandieten') stokTreffer(o, o.x, 0, undefined, 'gevolg');   // de reeks, het wankelen en de stun
-  } finally { [islotKleiT, islotDubbelT, critNu] = isl; islotGastX2 = false; [atkStok, atkFrame, atkCombo, gkRaak, fcSoort] = eig; stokHoutGast = null; kovuGast = null; prooiGast = null; wondGast = null; worpGast = null; doorGast = null; ardhiGast = null; mpcFcGast = undefined; gifGast = null; brekerGast = null; ndoGastOpen = null; mpcWisselUit(); }
+  } finally { [islotKleiT, islotDubbelT, critNu] = isl; islotGastX2 = false; [atkStok, atkFrame, atkCombo, gkRaak, fcSoort] = eig; stokHoutGast = null; kovuGast = null; prooiGast = null; wondGast = null; worpGast = null; mfeziGast = null; doorGast = null; ardhiGast = null; mpcFcGast = undefined; gifGast = null; brekerGast = null; ndoGastOpen = null; mpcWisselUit(); }
 }
 // de host krijgt stof van gast m.p in de ogen van een vijand: met de stand van die gast (hij wankelt van hem weg), en
 // alleen als die vijand bij de host ook te verblinden is (STOF_SOORTEN, mag). De blindheid gaat met de stand mee terug
