@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 29-12-2026 | Sinister Dealings is straat 7 van The Back Streets, The Night Market wordt straat 8. Wie de zeven straten al uit had houdt zijn titels en de guide van Jasusi. Het cadeau is Ardhi's Roots, op Nightmare een sterkere Gris-gris (keuze Claude). Op de kaart staat ook dat hij in andere levels saboteert | Tom: "goed level werkt", met een notitie dat hij dat ook elders doet | notities/achterbuurten.md, `WIJK_DEAL`, `wijkVerhuis` |
 | 29-12-2026 | De rustige timing van de gids geldt in alle drie de lessen. Een herhaling van een goedgekeurde beweging hoeft Tom niet apart te zien | Tom: "dit is toch dezelfde animatie als springen, waarom kijken we hiernaar?" en "dan is de jump voortaan ook de jump overal van hem" (ook over het ravijn, en de sprint) | notities/tutorial.md |
 | 29-12-2026 | De snelle sprint (640), de afzet, het zwaardere herstel, het naeffect en het wankelen van de spion gelden in alle levels, niet meer alleen in Test 117 (en 108). Vervangt de proef met `jasFel` en `jasRen` | Tom: "ok zet die ook maar live" | `notities/spion.md` |
 | 29-12-2026 | De lage zwaai raakt Rosa (Waridi) nooit; al het andere van Amir wel | Tom: zij vliegt en de zwaai gaat over de grond | notities/joyembe.md |

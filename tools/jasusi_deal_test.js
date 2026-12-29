@@ -47,7 +47,7 @@ const srv = http.createServer((q, r) => {
     // de markt: lopen, de spionnen na een halve seconde neerslaan
     n = 0; const gezien = await p.evaluate(() => { window.__on = 0; window.__dood = 0; return tonnen.filter(t => !t.weg).length; });
     meld(gezien === 3, 'op de markt staan nog drie tonnen');
-    let onschuldig = true, i = 0;
+    let onschuldig = true, i = 0, teZien = new Set(), kaal = 0;
     while (i++ < 1500 && await p.evaluate(() => world > -10900)){
       await p.evaluate(() => {
         const dicht = jasusis.find(s => s.vermom && !s.goed && jasLeeft(s)), sab = jasusis.find(s => s.tonDuur && jasLeeft(s) && s.state !== 'goed' && Math.abs(s.x - world) < 3 * A);
@@ -57,10 +57,13 @@ const srv = http.createServer((q, r) => {
       });
       if (i % 90 === 0) await foto('5_markt_' + String(i).padStart(4, '0'));
       await beeld('markt');
+      // elke burger wordt echt getekend, ook in een andere kleur (die waren eerst onzichtbaar, 29-12-2026)
+      if (i % 90 === 0) for (const [k, n] of await p.evaluate(() => jasusis.filter(s => s.vermom && s.state === 'goed').map(s => { const echt = ctx.drawImage; let n = 0; ctx.drawImage = () => { n++; }; try { jasBurgerTeken(s, 300, 300, jasScale(), 1, 300, 0, 1); } finally { delete ctx.drawImage; if (ctx.drawImage !== echt) ctx.drawImage = echt; } return [s.vermom + s.kl, n]; }))){ teZien.add(k); if (!n) kaal++; }
       onschuldig = onschuldig && await p.evaluate(() => jasusis.every(s => !s.vrede || s.state === 'goed'));
     }
     const eind = await p.evaluate(() => [__on, __dood, tonnen.filter(t => !t.weg).length, jasusis.filter(s => s.vrede).length, Math.round(world)]);
     meld(eind[0] === 5, 'vijf burgers bleken Jasusi (' + eind[0] + ')'); meld(eind[1] === 2 && eind[2] === 3, 'op tijd bij allebei de tonnen: die blijven heel (' + eind + ')');
+    meld(!kaal && teZien.size > 6, 'elke burger is te zien, in ' + teZien.size + ' kleuren kleding' + (kaal ? ', onzichtbaar: ' + kaal : ''));
     meld(onschuldig, 'de onschuldigen blijven gewoon wandelen');
     // opnieuw, en nu te laat
     await p.evaluate(() => { restart(); }); await p.evaluate(() => { laadWacht = false; tik(2); });
