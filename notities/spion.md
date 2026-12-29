@@ -111,7 +111,8 @@ loopt (de tekenlus, dus ook bij een gast), en het laadscherm wacht niet op hem.
   op 1,3 keer de snelheid, zodat het licht klinkt), en bij de treffer een vlezige klap (`brutus_speerraak.mp3`) en een klein
   spatje bloed uit zijn borst, vooral bij de treffer vandaan, dat op de grond valt en vervaagt (`jasSpatStart`,
   `jasSpatTeken`; uitgerekend op de klok, zonder stap). Allebei via het tekenblok (`jasLachKijk`), dus bij iedereen in
-  Co-op, en zo hard als `jasHoor` zegt.
+  Co-op, en zo hard als `jasHoor` zegt. Tegelijk met de zwiep een geperst ademstootje (`JAS_FX.adem`, `jasusi_adem.mp3`, 29-12-2026), in drie
+  toonhoogtes uit een zak; niet bij een aanval waarin hij vloekt.
 
 De stem (SPY DATES, ElevenLabs, de bestanden en teksten in `enemies/jasusi/LEESMIJ.md`) speelt het tekenblok
 (`jasLachKijk`), bij iedereen die hem in beeld heeft, op een wissel van zijn stand of set: een groet (ahlan, salaam of
@@ -244,6 +245,15 @@ Tom vond in Test 117 sommige dingen raar voelen, en koos deze verbeteringen voor
   terug. Wankelen bij iets anders dan het blok: roep `jasWankel(s)` aan. De set laadt met `JAS.felSets`, dus alleen in Test 117.
 - Nakijken: `node tools/jasusi_fel_test.js` en `node tools/jasusi_wankel_test.js` (met een map erbij neemt die het op, `--oud` zonder het wankelen).
 
+## Voetstappen en schaduw (29-12-2026)
+
+- **Voetstappen** (`JAS_STAP`, `jasStapKijk`, in alle levels): hij liep geruisloos. Nu losse stappen uit de renlus van Amir (`amirren.mp3`,
+  `ANDRE.stappen`, zoals bij Andre), 10% hoger. `op` zegt per set in welk beeld zijn voet neerkomt; verandert een set, dan die lijst ook. Rennend
+  met stof (`banLoopStof`), sluipend zacht en alleen dichtbij (`ver`). Via `jasLachKijk`, dus ook bij een gast; als burger vermomd niet.
+- **Schaduw** (`jasSchaduw`): zijn eigen silhouet van de zon of de fakkel af, zoals bij Amir en de bandiet. Het platte ovaal (`drukEllips`)
+  blijft als het druk is, als hij nog een burger is en als hij dood ligt.
+- In ren 8 tot 10 zaten oranje vlekjes op zijn kaftan en een groene zool; met de hand per vlak ingekleurd.
+
 ## Friemelen en jatten (29-12-2026)
 
 Tom: saboteren is "veel meer een beetje friemelen", met zijn schouder naar de camera, en wegrennen met een grote kalebas hoeft niet: hij heeft
@@ -300,6 +310,20 @@ zijn buit in zijn handen, lacht een keer en verdwijnt. Twee Grok-clips in `enemi
   met `man 1` of `vrouw -1` erachter alleen de onthulling, beeld voor beeld.
 - De tekstwolk van een spion staat boven zijn health-balk (`jasZegTeken`); eerst dekte de lach de balk af, juist in de seconden na de onthulling.
 - Alleen solo: `vermom` en `doekT` gaan niet mee in de stand van Co-op.
+
+## Sinister Dealings (29-12-2026, `DEAL`, veld `deal`, Test 118)
+
+Tom: een extra straat in The Back Streets die om hem draait. Eerst als testlevel; zegt Tom ja, dan wordt het een straat (`WIJK_LEVELS`).
+
+- `dealStap` loopt de fases af: **vecht** (drie gewone spionnen), **ton** (sla de ton stuk), **drank** (pak de kalebas), **kaart** en **markt**.
+  Tot de kaart kom je niet voorbij `deal.stop`. Na een herstart begint het weer vooraan (`dealReset`).
+- **De kaart** (`#jaskaart`, `dealKaartToon`) zet het spel stil (`paused`), met twee bewegende plaatjes uit de beelden van het spel: een burger die
+  zijn doek afgooit (`dealBurger`) en Jasusi bij een ton (`dealTon`). Enter, spatie, Esc of de knop sluit hem. De tekst staat in `DEAL.kaart`, het Nederlands in `TAAL_NL`.
+- **De markt**: burgers (`vermom`) met `spion: true` of `false`. Anders dan in Test 117 blijft niemand staan om je aan te kijken, dus niets verraadt
+  hem. Een spion gooit zijn doek af 0 tot 1,5 s nadat je dichtbij komt (`DEAL.wacht`, knikkerzak), dus soms pas als je hem voorbij bent.
+- Bij twee tonnen staat hij al te friemelen (`bezig`: zoveel seconden, `ton`: welke). De tijd loopt pas als hij in beeld is. Te laat: ton en kalebas weg.
+- Alleen solo, want de vermomming gaat nog niet over de lijn.
+- Nakijken: `node tools/jasusi_deal_test.js [uitmap] [film]`.
 
 ## Co-op
 

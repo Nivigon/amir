@@ -51,7 +51,7 @@ let fout = 0; const ok = (o, t, i) => { console.log((o ? 'OK   ' : 'FOUT ') + t 
     await T('i'); z = await zien(p); ok(z.tas && !z.log, 'van het questlog naar de tas', z); await T('l'); z = await zien(p); ok(!z.tas && z.log && !z.p, 'van de tas naar het questlog', z);
     await T('Escape'); z = await zien(p); ok(!z.log && !z.p, 'Esc sluit het questlog', z);
     // een echte kill: de bladzijde, de melding en de knop
-    await p.evaluate(() => { banLaad(); const m = makeBandiet(world - 300, -1); m.base = terrainH(world - 300); bandieten.push(m); vijandDood(false, m); vijandDood(false, m); }); await p.mouse.move(900, 300);
+    await p.evaluate(() => { kbO().z.bandit = [KB.zak, 20]; banLaad(); const m = makeBandiet(world - 300, -1); m.base = terrainH(world - 300); bandieten.push(m); vijandDood(false, m); vijandDood(false, m); }); await p.mouse.move(900, 300);
     await p.waitForTimeout(700); await p.screenshot({ path: D + 'stap2_melding.png' });
     ok(await p.evaluate(() => kbO().g.bandit === 1 && kbLicht() && document.getElementById('kbmeld').textContent === 'New entry: Bandit' && kbO().z.bandit[0] === KB.zak - 1), 'een kill: bladzijde, melding, knop, een knikker (ook als hij twee keer meldt)');
     await T('k'); await p.waitForTimeout(300);

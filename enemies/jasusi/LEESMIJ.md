@@ -79,6 +79,7 @@ getrimd en genormaliseerd zoals de stem van de gids:
 | `jasusi_lach_kort.mp3` (2,6 s) | sluwe lach | onthulling, als variant naast `jasusi_lach.mp3` |
 | `jasusi_vloek.mp3` (1,1 s) | "Ya homar!" (Egyptisch: jij ezel) | bij een aanval of na de onthulling |
 | `jasusi_sterf.mp3` (2,8 s) | "Aagh... my dates..." | bij `dood` |
+| `jasusi_adem.mp3` (0,3 s) | geperst ademstootje, uit `bron/adem_spydates_v2.mp3` (2,55 s) | bij de steek, als hij niet vloekt |
 | `jasusi_verraad.mp3` (1,6 s) | "Ze gate opens from inside!" (snel) | The Raid, op weg naar of bij de poort |
 
 De drie groeten en de lachen gaan uit een dubbele knikkerzak (regel 16). Gekoppeld in het spel (`jasLachKijk`, `JAS_STEM`, zie `notities/spion.md`) en in het offline-manifest.
