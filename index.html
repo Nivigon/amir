@@ -48787,7 +48787,7 @@ let waterValNat = 0;
 function waterStap(dt){
   waterWeerKleur();
   const lijst = waterenLijst();
-  if (!lijst.length){ waterDruppels.length = 0; waterRingen.length = 0; waterPlonzen.length = 0; if (hvAan()) waterKlok += dt; waterGeluid(hvRuis(), WATER.geluid.hz); return; }
+  if (!lijst.length){ waterDruppels.length = 0; waterRingen.length = 0; waterPlonzen.length = 0; if (hvAan()) waterKlok += dt; waterGeluid(0, WATER.geluid.hz); return; }
   waterKlok += dt;
   // druppels vallen
   for (let i = waterDruppels.length - 1; i >= 0; i--){
@@ -68241,7 +68241,9 @@ const HAVEN = Object.assign({}, VERFHOF_HOF, {
   golf: { n: 24, b: 11, fps: 5 },                    // het bewegende water: beelden per lus (vier vellen van zes), de breedte in Amir, beelden per tel
   verte: { ver: 0.30, oever: 0.52, mid: 18, hz: -0.28, hoog: 2.6 },   // de parallax van de twee lagen aan de overkant, en de waterlijn
   tandrad: { x: -70380, h: 1.45, d: 2.5 },              // het rad op de as in de molen: waar, hoe hoog zijn midden, hoe groot (Amir)
-  geluid: 0.34,
+  // het geluid van het rad (hvGeluid): vol = de standen van de schuiven (Tom, in de luisterproef; 80 is de volle opname), totaal = de schuif erboven;
+  // lus = de lengte van een lus in s (het bestand heeft er voor en achter 0,3 s van zichzelf bij, dan hoor je de stilte van de mp3 niet)
+  geluid: { dir: 'sounds/haven/', vol: { bak: 5, val: 25, rad: 35, leeg: 18, piep: 36 }, totaal: 100, lus: { bak: 9, val: 9, rad: 18.6 }, vol1: 80, vlak: 2, ver: 2.2, piepWacht: 2.6 },
   voor: [['voor_netten', 8.3, 0.72, 3.2, 2.9], ['voor_lading', 12.6, 2.06, 5.2, 1.7], ['voor_lading', 30.1, 2.06, 5.2, 1.7, true], ['voor_netten', 34.6, 0.72, 3.2, 2.9, true]]   // de zwarte voorlaag: plaat, midden, bovenkant, breed, hoog, gespiegeld
 });
 let hvGrond = false, hvKnop = null, hvAanDek = false, hvPlankT = 0, hvIms = null, hvDraai = 0, hvV = 1, hvStroomt = true, hvNat = 1, hvBak = {}, hvZachtBak = {};
@@ -68277,15 +68279,77 @@ function hvStap(dt){
   if (bij && downKey()) doorvalStart(true);
 }
 function hvBijPlank(x){ return Math.abs(vhA(x) + HAVEN.nul - HAVEN.plank.x) < HAVEN.plank.vang; }
-function hvRuis(){                                   // het geruis van het water op het rad: harder als je dichterbij bent
-  if (!hvAan() || !running || paused || !hvNat) return 0;
-  const T = HAVEN.tandrad, ver = binnenNu() ? (binnenBij(world).hof === 'molen' ? 1.5 : 9) : Math.abs(vhA(world) + HAVEN.nul - HAVEN.rad.x);
-  return HAVEN.geluid * hvNat / (1 + (ver / 2.2) ** 2);
+// ---- het geluid van het rad ----
+// Drie lussen (water in de bak, water langs het rad, het gekraak) en twee losse geluiden (een bak giet leeg, een bak zwaait). De stand komt
+// uit wat je ziet: hvVal zegt waar de straal valt, hvV hoe hard het rad draait. Bij het rad hoor je alles, verderop zachter; binnen in de
+// molen gedempt, met vooral het hout. De schuiven (de knop Sound, hvMixZet) staan in hvMix en blijven bewaard in deze browser.
+const hvKl = { buf: {}, laadt: false, lus: null, piepT: 0 }, HV_MIX = 'amir_haven_geluid';
+let hvMix = hvMixLees(), hvMixEl = null, hvMixKnop = null;
+function hvMixVast(){ return { totaal: HAVEN.geluid.totaal, ...HAVEN.geluid.vol }; }
+function hvMixLees(){ const M = hvMixVast(); try { const o = JSON.parse(localStorage.getItem(HV_MIX) || '{}'); for (const k in M) if (Number.isFinite(o[k])) M[k] = Math.max(0, Math.min(k === 'totaal' ? 200 : 100, o[k])); } catch (e) {} return M; }
+function hvKlVol(k){ return hvMix[k] / HAVEN.geluid.vol1 * hvMix.totaal / 100; }
+function hvKlLaad(ac){
+  if (hvKl.laadt) return; hvKl.laadt = true;
+  for (const k in HAVEN.geluid.vol){ const src = HAVEN.geluid.dir + k + '.mp3';
+    fetch(src).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+      .then(ab => new Promise((ok, nee) => { const p = ac.decodeAudioData(ab, ok, nee); if (p && p.catch) p.catch(nee); }))
+      .then(buf => { hvKl.buf[k] = buf; }).catch(() => console.warn('ontbreekt: ' + src)); }
+}
+// hoe ver weg klinkt het: vlak bij het rad 1; binnen in de molen hoor je het door de muur, in een ander gebouw bijna niets
+function hvKlVer(){
+  const G = HAVEN.geluid, b = binnenNu() ? (binnenBij(world).hof === 'molen' ? 1 : 2) : 0, ver = b ? (b === 1 ? 0 : 7) : Math.max(0, Math.abs(vhA(world) + HAVEN.nul - HAVEN.rad.x) - G.vlak);
+  return { v: 1 / (1 + (ver / G.ver) ** 2), binnen: b };
+}
+function hvKlUit(){
+  const L = hvKl.lus; if (!L) return; hvKl.lus = null; const t = L.ac.currentTime;
+  L.uit.gain.setTargetAtTime(0, t, 0.05); for (const k in L.s) L.s[k].stop(t + 0.4); L.s.rad.onended = () => L.uit.disconnect();
+}
+function hvGeluid(){                                 // elk beeld, ook in de pauze (dan is alles stil)
+  const aan = hvAan() && running && !paused && !won && wantSound;
+  if (!aan && !hvKl.lus) return; if (!hvAan()){ hvKlUit(); return; }
+  const ac = acLoopt(); if (!ac) return; hvKlLaad(ac); const G = HAVEN.geluid, B = hvKl.buf;
+  if (!hvKl.lus){ if (!B.bak || !B.val || !B.rad) return;
+    const L = hvKl.lus = { ac, uit: ac.createGain(), demp: ac.createBiquadFilter(), g: {}, s: {} }; L.uit.gain.value = 0; L.demp.type = 'lowpass'; L.demp.frequency.value = 18000; L.demp.connect(L.uit); L.uit.connect(ac.destination);
+    for (const k in G.lus){ const g = L.g[k] = ac.createGain(), s = L.s[k] = ac.createBufferSource(); g.gain.value = 0; s.buffer = B[k]; s.loop = true; s.loopStart = 0.15; s.loopEnd = 0.15 + G.lus[k]; s.connect(g); g.connect(L.demp); s.start(0, 0.15); } }
+  const L = hvKl.lus, t = ac.currentTime, V = hvVal, vol = hvStroomt && V.bak >= 0 && V.vast === V.bak && hvBakken[V.bak] ? hvBakken[V.bak].vol : -1, w = hvKlVer(), zet = (p, x, s) => p.setTargetAtTime(x, t, s);
+  zet(L.uit.gain, aan ? w.v : 0, 0.08); zet(L.demp.frequency, w.binnen ? 700 : 18000, 0.1); const nat = w.binnen ? 0.4 : 1;
+  zet(L.g.bak.gain, vol >= 0 ? hvKlVol('bak') * nat : 0, 0.08); if (vol >= 0) zet(L.s.bak.playbackRate, 0.9 + 0.28 * vol, 0.1);   // hoe voller de bak, hoe hoger de toon
+  zet(L.g.val.gain, Math.max(V.raak, hvStroomt && vol < 0 ? 0.25 : 0) * hvKlVol('val') * nat, 0.08);
+  zet(L.g.rad.gain, Math.pow(hvV, 0.7) * hvKlVol('rad'), 0.15); zet(L.s.rad.playbackRate, 0.6 + 0.4 * hvV, 0.15);   // het gekraak loopt mee uit met het rad
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) hvKlUit(); });   // tabblad weg: dan komt er geen beeld meer dat hem stil zet
+function hvKlSpeel(k){                               // een los geluid, door dezelfde demping en afstand als de lussen
+  const L = hvKl.lus; if (!L || !hvKl.buf[k] || hvKlVol(k) < 0.002) return;
+  const s = L.ac.createBufferSource(), g = L.ac.createGain(); s.buffer = hvKl.buf[k]; s.playbackRate.value = 0.96 + Math.random() * 0.08; g.gain.value = hvKlVol(k); s.connect(g); g.connect(L.demp); s.onended = () => g.disconnect(); s.start();
+}
+// de knop Sound onder die van de steiger: een schuif per geluid en een voor het totaal, terwijl je speelt
+function hvMixZet(zien){
+  if (!hvMixKnop){ if (!zien) return;
+    hvMixKnop = vhKnop.cloneNode(false); hvMixKnop.id = 'havengeluid'; hvMixKnop.style.top = '180px'; hvMixKnop.textContent = 'Wheel sound'; document.body.appendChild(hvMixKnop);
+    hvMixEl = document.createElement('div'); hvMixEl.id = 'havenmix'; hvMixEl.hidden = true;
+    hvMixEl.style.cssText = 'position:fixed;left:12px;top:216px;z-index:30;width:330px;padding:10px 12px;font:600 14px system-ui,sans-serif;color:#f4e6c8;background:rgba(40,28,18,0.92);border:1px solid #b8925a;border-radius:6px';
+    const N = { totaal: 'Total', bak: 'Water in bucket', val: 'Water past wheel', rad: 'Creaking wheel', leeg: 'Bucket empties', piep: 'Swinging bucket' }, rij = {};
+    const toon = () => { for (const k in N){ rij[k].i.value = hvMix[k]; rij[k].n.textContent = hvMix[k]; } };
+    const bewaar = () => { try { localStorage.setItem(HV_MIX, JSON.stringify(hvMix)); } catch (e) {} toon(); };
+    for (const k in N){ const r = document.createElement('label'), i = document.createElement('input'), n = document.createElement('span'), a = document.createElement('span');
+      r.style.cssText = 'display:flex;align-items:center;gap:8px;height:30px' + (k === 'totaal' ? ';border-bottom:1px solid #b8925a;margin-bottom:6px;padding-bottom:6px' : ''); a.style.cssText = 'flex:1'; n.style.cssText = 'width:28px;text-align:right'; a.textContent = N[k];
+      i.type = 'range'; i.min = 0; i.max = k === 'totaal' ? 200 : 100; i.step = 1; i.style.width = '110px'; i.dataset.k = k;
+      i.addEventListener('input', () => { hvMix[k] = +i.value; bewaar(); }); i.addEventListener('change', () => i.blur());   // meteen los, anders gaan de pijltjes naar de schuif in plaats van naar Amir
+      i.addEventListener('pointerup', () => i.blur()); r.append(a, i, n); hvMixEl.appendChild(r); rij[k] = { i, n }; }
+    const voet = document.createElement('div'); voet.style.cssText = 'display:flex;gap:8px;margin-top:8px';
+    const knop = (tekst, f) => { const b = document.createElement('button'); b.style.cssText = 'padding:5px 10px;font:inherit;color:inherit;background:#5b4128;border:1px solid #b8925a;border-radius:6px;cursor:pointer'; b.textContent = tekst; b.addEventListener('click', e => { e.preventDefault(); b.blur(); f(b); }); voet.appendChild(b); };
+    knop('Copy', b => { const uit = Object.keys(N).map(k => N[k] + ': ' + hvMix[k]).join('\n'); (navigator.clipboard ? navigator.clipboard.writeText(uit) : Promise.reject()).then(() => { b.textContent = 'Copied'; }, () => { b.textContent = 'Copy failed'; }); setTimeout(() => { b.textContent = 'Copy'; }, 1500); });
+    knop('Reset', () => { hvMix = hvMixVast(); bewaar(); });
+    hvMixEl.appendChild(voet); for (const s of ['pointerdown', 'mousedown', 'touchstart']) hvMixEl.addEventListener(s, e => e.stopPropagation()); document.body.appendChild(hvMixEl); toon();
+    hvMixKnop.addEventListener('click', e => { e.preventDefault(); hvMixKnop.blur(); hvMixEl.hidden = !hvMixEl.hidden; });
+  }
+  hvMixKnop.style.display = zien ? '' : 'none'; hvMixEl.style.display = zien && !hvMixEl.hidden ? '' : 'none';
 }
 function hvSluisBij(b, px, hh){ return hvAan() && b.hof === 'molen' && Math.abs(px - HAVEN.tandrad.x) < BINNEN.vang * 1.3 && Math.abs(hh) < 12 ? { soort: 'sluis', x: HAVEN.tandrad.x, h: 0 } : null; }
 function hvSluisE(){ hvStroomt = !hvStroomt; flashHint(hvStroomt ? 'The water runs again: the wheel starts to turn' : 'The water stops: the wheel slows down', 3000); }
 // de knop onder die van het licht: de steiger van hout of van gewone grond, om te vergelijken (tot Tom kiest)
 function hvKnopZet(zien){
+  hvMixZet(zien);
   if (!hvKnop){ if (!zien) return; hvKnop = vhKnop.cloneNode(false); hvKnop.id = 'havensteiger'; hvKnop.style.top = '144px'; hvKnop.addEventListener('click', e => { e.preventDefault(); hvKnop.blur(); hvGrond = !hvGrond; vhKnopZet(); }); document.body.appendChild(hvKnop); }
   hvKnop.style.display = zien ? '' : 'none'; const t = 'Jetty: ' + (hvGrond ? 'Ground' : 'Wood'); if (hvKnop.textContent !== t) hvKnop.textContent = t;
 }
@@ -68447,8 +68511,11 @@ function hvBakkenStap(dt){
     if (p.h < 0 && Math.abs(S.x - mond[0]) < 0.24){ V.bak = i; mondY = mond[1] + 0.03;
       if (aan && V.y >= mondY - 0.02){ b.vol = Math.min(1, b.vol + d * 0.8); b.om += (S.x - mond[0]) * -7 * d + (Math.random() - 0.5) * 5 * d; } }
     const wiebel = 0.05 * hvV * Math.sin(t * 2.1 + i * 1.9) + 0.03 * hvV * Math.sin(t * 3.3 + i * 4.1) + 0.012 * Math.sin(t * 1.3 + i);
+    const om0 = b.om, giet0 = b.giet;
     b.om += (-R.slag * R.slag * (b.th - 1.15 * k * k * (3 - 2 * k) - wiebel) - (onder ? 5 : R.rem) * b.om) * d; b.th += b.om * d;
     b.giet = 0; if (b.vol > 0 && b.th > 0.42){ b.giet = Math.min(1, (b.th - 0.42) * 2.4) * Math.min(1, b.vol * 3); b.vol = Math.max(0, b.vol - b.giet * d * 0.6); }
+    if (giet0 <= 0.25 && b.giet > 0.25) hvKlSpeel('leeg');
+    b.top = Math.max(b.top || 0, Math.abs(b.om)); if (om0 * b.om < 0){ if (b.top > 0.45 && p.h > -75 && p.h < 20 && t - hvKl.piepT > HAVEN.geluid.piepWacht){ hvKl.piepT = t; hvKlSpeel('piep'); } b.top = 0; }   // op het keerpunt van een flinke zwaai
     if (onder && p.h > 60 && p.h < 120) b.vol = 0;
     if (b.giet > 0.05){ giet += b.giet; gx += b.giet * hvBakPunt(p, b, 0.5, R.mond)[0]; }
   }
@@ -99706,6 +99773,7 @@ function loop(now){
   wkkLaatStap();                  // de oude winkel alsnog de winkelkamer als de plaatjes nu binnen zijn
   if (bruGeluid && (paused || won || !brutus || !running)) bruAdemSpeel(false);   // Brutus' ademhaling stil buiten het gevecht
   if (bruGeluid) bruSpraakStap();
+  hvGeluid();                     // het waterrad van de haven
   if (waterRuis && (paused || won || !running || !waterenLijst().length && !hvAan())) waterGeluid(0);   // het geruis van stromend water stil buiten het spel
   dt *= zwmTraagNu();             // testoptie: de wereld vertraagd zolang een zweepman slaat (Zweepman: test)
   dt *= dubbelTraagNu(realDt);    // even vertraagd na een perfecte tweede speer (DUBBEL)
