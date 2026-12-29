@@ -42,6 +42,7 @@ KLEUR = {
 RANK_CONTOUR = (38, 70, 22)     # de donkergroene lijn om de ranken
 RANK_DIK = 2                    # hoe dik die lijn is (px op de 624 lange speer)
 GREEP = (247, 309)              # waar het bandje zit, in x op de 624 lange speer
+KONT = 58                       # voor deze x (op de 624 lange speer) geen ranken: het groene sliertje onderaan ging eruit (Tom, 28-12-2026)
 DIKKER = 1.3                    # de schacht dikker (alleen in de hoogte)
 RAND_DIK = 2                    # de donkere omlijning (px)
 RAND_LIJN = (34, 26, 22); RAND_GLIM = (186, 183, 183, 78); RAND_SCHADUW = (0, 0, 0, 140)
@@ -60,6 +61,35 @@ def zones(a):
     return {'hout': hout, 'rank': rank, 'greep': greep, 'bot': bot}, lum
 
 
+def kont_kaal(a):
+    """De ranken aan de kont van de speer weg: elke groene pixel in de schacht krijgt het hout van dezelfde rij, uit een schoon stuk
+    schacht (gespiegeld, zodat er geen naad komt); wat buiten de schacht uitsteekt wordt doorzichtig."""
+    r, g, b, al = a[..., 0], a[..., 1], a[..., 2], a[..., 3]
+    groen = ndimage.binary_dilation((al > 10) & (g > r * 1.02) & (g > b * 1.08), iterations=2)
+    groen[:, KONT:] = False
+    kol = np.where(groen.any(0))[0]
+    if not len(kol): return a
+    # de schacht: boven- en onderrand per kolom, uit de kolommen zonder rank ernaast
+    boven, onder, schoon = [], [], []
+    for x in range(0, KONT + 70):
+        if x in set(kol): continue
+        ys = np.where(al[:, x] > 100)[0]
+        if len(ys): schoon.append(x); boven.append(ys[0]); onder.append(ys[-1])
+    print('kont: kolommen met rank', kol.min(), 'tot', kol.max(), 'van', KONT)
+    uit = a.copy()
+    for x in kol:
+        t, o = np.interp(x, schoon, boven), np.interp(x, schoon, onder)
+        bron = min(schoon, key=lambda s: (abs(s - x)))
+        # niet steeds dezelfde kolom: spiegel om de rand van het schone stuk
+        sp = 2 * bron - x if (2 * bron - x) in set(schoon) else bron
+        tb, ob = np.interp(sp, schoon, boven), np.interp(sp, schoon, onder)
+        for y in range(a.shape[0]):
+            v = (y - t) / max(o - t, 1)
+            yb = int(round(tb + v * (ob - tb)))
+            uit[y, x] = a[yb, sp] if 0 <= yb < a.shape[0] else 0
+    return uit
+
+
 def speer_kleur(im):
     a = np.array(im).astype(float)
     Z, lum = zones(a)
@@ -71,6 +101,7 @@ def speer_kleur(im):
     # de contour om de ranken, ook een stukje erbuiten, dekkend
     om = ndimage.binary_dilation(Z['rank'], iterations=RANK_DIK) & ~Z['rank'] & ~Z['bot']
     a[om, :3] = RANK_CONTOUR; a[om, 3] = 255
+    a = kont_kaal(a)
     return Image.fromarray(a.astype(np.uint8), 'RGBA')
 
 
@@ -213,7 +244,7 @@ def hand(jav, tip):
         im.save(os.path.join(L.B.BRON, 'ar_%s.png' % hid), optimize=True)
         uit[hid] = {'asp': round(PF.height / im.width, 4), 'ty': round(tip[1] / PF.height, 4)}
     p = os.path.join(ROOT, 'karakters', 'amir', 'mkuki_spel', 'los.json')
-    D = json.load(open(p)); D['ar'] = uit
+    D = json.load(open(p)); D['ar'] = {**D.get('ar', {}), **uit}   # wat hier niet gemaakt wordt (de ren-speer) blijft staan
     json.dump(D, open(p, 'w'), separators=(',', ':'))
     return uit
 
