@@ -26,7 +26,7 @@ watermolen (het rad draait door een gleuf in de kade), en de trap weer omhoog.
   en kantelt bij `HAVEN.rad.kantel` om leeg te gieten. Hij giet naar rechts, van het rad af; daarom staat de rechter pijler op 28,02 en loopt de gleuf tot 28,4, anders zit het gieten erachter.
 - **De straal** (`hvVal`) valt vóór het rad langs, in het vlak van de bakken. Hij bestaat uit twaalf smalle stroken (`kol`, `HAVEN.straal.n`) die elk hun eigen weg vallen: schuift een bak eronder, dan vangt de rand ze een voor een
   af en valt de rest er nog naast. Wat afgesneden is (`los`) valt verder. Het water duwt de bak scheef aan de kant waar het in valt, en de eerste klap geeft hem een zet. Is hij vol, dan loopt het over de lage kant langs de duigen (`hvOverTeken`).
-- **De plonzen vervagen niet** (Tom: zoals bij de onthulling van Jasusi, `jasRandPad`): een golvende rand loopt er in 0,36 s overheen, `hvRandStap` en `hvRandPad`, in de bak en onder de kade. `hvKroon` is de plons zonder het stukje straal uit de clip.
+- `hvKroon` is de plons zonder het stukje straal uit de clip. In een bak dekt de rand van de bak hem af (`hvSpatTeken`).
 - **Leeggieten** (`hvGietTeken`): een lint (`hvLint`) om de lip heen en in een boog omlaag; de plons komt pas als de voorkant het water raakt. Druppels: `hvDrup`, met een kringetje (`hvKring`) waar ze het water raken.
 - Het eerste rad draait alleen nog binnen, op de as (`tandrad.webp`).
 - **Het vallende water** komt uit een Grok-clip op zwart: `val_straal.webp` en `val_plons.webp`, elk 24 beelden in een lus, op halve snelheid (`valwater` in `tools/haven_bak.py`). `hvVel` tekent een beeld, `hvStraal` een straal van elke
@@ -42,6 +42,8 @@ watermolen (het rad draait door een gleuf in de kade), en de trap weer omhoog.
 - Functies: `hvStap` (rad, sluis), `hvPlats` (dunne vloeren), `hvAchter` (de overkant), `hvTeken`, `hvVoor`, `hvRadTeken`, `hvKamer`, `hvWater`.
 - **Het water** tekent het spel twee keer: in de verte, en over de grond van het spel heen (`hvTeken`). Vergeet je de tweede, dan zie je aarde tussen boot en steiger.
   De golven zijn 24 beelden die rond lopen (`golf_1` tot `golf_4`, zes per vel, `HAVEN.golf`) en in elkaar overvloeien; `haven_bak.py golven` rekent ze uit.
+- **De plons** (`hvPlonsStap`, `hvPlonsBeeld`): 36 beelden van een hele golf uit de Grok-clip (`val_plons`, in slow motion opgenomen, in `HV_GOLF` s afgespeeld).
+  De hoogte `h` veert op zolang er water valt en zakt met de zwaartekracht in als het ophoudt. `hvOpspat` gooit er losse druppels uit.
 - `hvVerf` kleurt een plaat een keer om per stand van het licht en bewaart hem; geen filters per beeld.
 - Een kamer met twee deuren: `hof2` en `hofDeur2` in het `binnen`-item (`vhKamerDeuren`), met `hofDeurH` en `hofDeur2H` voor de vloer waar de deur staat.
 - Bomen en struiken vanzelf (`drawProps`) staan uit als `hvAan()`.
@@ -52,6 +54,7 @@ watermolen (het rad draait door een gleuf in de kade), en de trap weer omhoog.
 
 - Bak 3 heeft een gouden spijker in de band (in `hvBakTeken`). Alleen in die bak kun je springen. Je bent dan uit beeld en rijdt mee; springen haalt
   je er weer uit zolang de bak boven de kade is (`hvGSprong`). Helt hij onderin verder dan `kiep` graden, dan val je in de ruimte.
+- Het spijkertje is er maar een op de `ronde` (7) rondes, in Stad 27 een op de `rondeTest` (2): `hvGNagel` wisselt het onder water. Zonder spijkertje kun je er niet in.
 - De ruimte ligt achter de muur naast de trap (`kamer`, `vloer`). `hvGTeken` tekent hem alleen op het scherm van wie erin zit; `hvVoor` maakt daar de
   muur doorzichtig (`muur`).
 - De kist staat in het level als `kisten: [{x: 0, geheim: true}]`. `hvGStap` zet hem op zijn plek, omdat die van de schaal van het scherm afhangt.
