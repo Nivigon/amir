@@ -111,7 +111,6 @@ def voorlaag():
         bewaar(n, np.dstack([c, a]))
     sil('voor_netten', 7, 3.2, 2.9, [('nettenrek', 1.75, 1.72, 1.5, -2), ('amforen', .62, 1.80, .62, 0), ('meerpaal', 2.72, 1.86, .62, 5)], [(0, 1.95), (.6, 1.7), (1.6, 1.62), (2.6, 1.7), (3.2, 1.98)])
     sil('voor_lading', 8, 5.2, 1.7, [('balen', 1.35, .86, .74, 0), ('kist', 2.55, .84, .46, 3), ('meerpaal', 3.75, .98, .6, -5)], [(0, 1.0), (.9, .8), (2.2, .72), (3.4, .82), (4.4, 1.0), (5.2, 1.4)], [((3.72, .55), (5.1, 1.15), .12)])
-    sil('voor_palen', 9, 3.4, 1.5, [('meerpaal', .7, 1.45, 1.05, -3), ('meerpaal', 2.65, 1.45, .92, 4)], None, [((.72, .62), (2.6, .75), .22)])
 def spullen():
     a = sleutel(bron('havenspullen'), 12, True); lab, n = nd.label(nd.binary_dilation(a[..., 3] > 120, iterations=9))
     v = [(s[1].start, s[0].start, s[1].stop, s[0].stop) for s in nd.find_objects(lab)]; v = [q for q in v if (q[2] - q[0]) * (q[3] - q[1]) > 9000]
