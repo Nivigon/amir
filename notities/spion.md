@@ -225,6 +225,13 @@ Tom vond in Test 117 sommige dingen raar voelen, en koos deze verbeteringen voor
   verspringt niet meer van kleur. Hij stapt op beeld 22 in de
   idle in (`rust`: even laag als het eind van `herstel2`) en leunt er in 0,3 s vanaf zijn voeten naartoe (`leun`), anders staat zijn hoofd
   kort dubbel. Daarna 0,7 s rust (was 0,25), en in zijn uitval blijft hij 0,68 Amir van je af (was 0,45).
+- **Aansluiten** (Tom, 29-12-2026: "ik heb het idee dat ik hem ergens tussendoor nog zie verspringen"; `JAS_FEL.naad`, `jasNaad`): van idle naar steek
+  stond heel zijn lijf in een beeld 20 canvas-px verder, bij ren naar inzet zijn hoofd 30. Hij begint nu op zijn oude plek en schuift erheen. Uit de
+  hurk komt hij in 0,1 s omhoog (`los`), en ook uit stilstand zet hij af. Het licht op hem (`persLicht`) krijgt dezelfde vorm (`jasVormAan`).
+- **Naeffect op de steek** (Tom: subtiel, zoals bij N'dondo; `jasVeegTeken`, `JAS_FEL.dolk`, `veegT`, `veegA`): een vlakke boog tussen waar het
+  lemmet per beeld was, weg in 0,11 s. De plek van de dolk is per beeld opgemeten; verandert de reeks van de steek, dan die tabel ook.
+- **Kleurflitsen** (in alle levels): `tools/jasusi_kaftan.py` had muts, handen en sloffen in de inzet en de steek per beeld grijs gemaakt.
+  De inzet komt nu zonder dat script uit de clip (`eenkleur` in `tools/jasusi_herstel_inzet.py`), de rest is hersteld met `tools/jasusi_huid.py`.
 - Nakijken: `node tools/jasusi_fel_test.js`.
 
 ## Friemelen en jatten (29-12-2026)

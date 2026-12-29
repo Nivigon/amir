@@ -90749,6 +90749,13 @@ const JAS_STEEK = {
 // is, en komt hij op gang. En na de steek: een zwaarder herstel (herstel2), verder van Amir af en meer rust voor de volgende
 const JAS_FEL = {
   rust: 22,                        // na herstel2 stapt hij hier in de idle in: daar is hij even laag (op beeld 0 stond zijn hoofd kort dubbel)
+  // overgangen: zo ver (canvas-px, voor en boven) staat hij in het nieuwe beeld verkeerd ten opzichte van het vorige; hij begint op zijn oude plek
+  // en schuift er in s naartoe. steek: idle naar aanval 0 (heel zijn lijf stond 20 px verder), rem: ren naar inzet, weg: idle naar ren
+  naad: { steek: [20, 0, 0.22], rem: [30, 14, 0.16], weg: [20, 12, 0.14] },
+  los: 0.1,                        // zo snel komt hij bij de afzet uit zijn diepe hurk omhoog (was in een beeld)
+  // het naeffect van de steek, zoals de veeg achter het blad van N'dondo (ndoVeeg): de greep en de punt van de dolk per beeld (canvas-px)
+  veegT: 0.11, veegA: 0.28,
+  dolk: { 75: [203, 274, 258, 291], 91: [145, 235, 158, 283], 101: [118, 192, 96, 226], 105: [113, 175, 77, 195], 109: [110, 162, 67, 164], 114: [110, 147, 66, 128], 122: [112, 137, 76, 102] },
   leun: 0.13, leunS: 0.3,          // zijn hoofd staat in de idle verder naar voren: vanaf zijn voeten leunt hij er in zoveel s naartoe
   van: 64,                         // vanaf dit beeld van onthul staat hij stil in de hurk: daar begint de afzet
   zak: 0.16, diep: 1.7,            // zo lang en zo diep (maal de hang van de steek) zakt hij in voor hij wegschiet
@@ -90763,7 +90770,7 @@ function jasGang(s){ return s.gang == null ? 1 : JAS_FEL.begin + (1 - JAS_FEL.be
 JAS_STEEK.duur = {}; JAS_STEEK.na = {};
 JAS_STEEK.reeks.forEach(([f, d], i, R) => { JAS_STEEK.duur[f] = d; JAS_STEEK.na[f] = i + 1 < R.length ? R[i + 1][0] : JAS.sets.aanval.n; });
 // begint de aanval: hoe lang hij blijft hangen
-function jasSteekBegin(s){ s.hitUsed = false; s.steekN = (s.steekN || 0) + 1; s.houd = jasKnikker('houd', () => JAS_STEEK.houd.slice()); }
+function jasSteekBegin(s){ s.hitUsed = false; s.steekN = (s.steekN || 0) + 1; s.houd = jasKnikker('houd', () => JAS_STEEK.houd.slice()); s.veeg = null; }
 // de uitval van dit beeld, en het stof als hij landt; hij stopt vlak voor Amir
 function jasUitval(s, voor, plats, cliff){
   const K = JAS_STEEK, weg = (K.uitval[s.frame] || 0) - (K.uitval[voor] || 0);
@@ -90788,6 +90795,7 @@ function jasGastStap(dt){
 // hoe diep hij in de hang zit (0 tot 1): zakt vlot in, kruipt dan door tot de stoot, en is weg zodra hij opveert
 function jasHang(s){
   if (s.state === 'afzet'){ const k = Math.min(1, s.zakT / JAS_FEL.zak); return JAS_FEL.diep * k * (2 - k); }
+  if (s.losT > 0 && s.set === 'ren'){ const k = s.losT / JAS_FEL.los; return JAS_FEL.diep * k * k; }
   if (s.state !== 'aanval') return 0;
   if (s.frame === 42) return .5;
   if (s.frame !== JAS_STEEK.hang) return 0;
@@ -90992,6 +91000,9 @@ function updateJasusi(s, dt, plats, cliff){
   if (s.inv > 0) s.inv -= dt; if (s.flash > 0) s.flash -= dt * 2;
   if (s.vloei > 0) s.vloei -= dt;
   if (s.leunT > 0) s.leunT -= dt;
+  if (s.losT > 0) s.losT -= dt;
+  if (s.naad && (s.naad.t -= dt) <= 0) s.naad = null;
+  if (s.veeg){ for (const v of s.veeg) v.oud += dt; if (s.veeg[s.veeg.length - 1].oud > JAS_FEL.veegT) s.veeg = null; }
   if (s.doekT != null){ s.doekT += dt; if (s.doekT > JAS_BURGER.doek.weg) s.doekT = null; }   // de losse doek vliegt ook door als hij al dood is
   if (s.vermom) s.burT += dt;
   if (s.state === 'dood'){
@@ -91019,13 +91030,14 @@ function updateJasusi(s, dt, plats, cliff){
     s.zakT += dt; if (s.zakT < JAS_FEL.zak) return;
     s.cool = 0; s.face = dx < 0 ? -1 : 1; s.gezien = true;
     if (!dead && dist < (JAS.aanvalAfst + JAS_STEEK.verder) * gs && jasZelfdeHoogte(s)){ s.state = 'aanval'; jasSet(s, 'aanval', JAS_FEL.vloei); jasSteekBegin(s); return; }
-    s.state = 'idle'; jasSet(s, 'ren', JAS_FEL.vloei); s.frame = JAS_FEL.ren; s.gang = 0;
+    s.state = 'idle'; jasSet(s, 'ren', JAS_FEL.vloei); s.frame = JAS_FEL.ren; s.gang = 0; s.losT = JAS_FEL.los;
     puffWorld(s.x - s.face * 40 * gs, 4, -s.face * 60, 0.7, s.base || 0);   // een beetje stof waar hij afzet
     return;
   }
   if (s.state === 'aanval'){
     const voor = s.frame, klaar = jasAnim(s, dt);
     jasUitval(s, voor, plats, cliff);
+    if (jasFel() && s.frame !== voor && JAS_FEL.dolk[s.frame] && !klaar) (s.veeg = s.veeg || []).push({ x: s.x, D: JAS_FEL.dolk[s.frame], oud: 0 });
     if (klaar){ s.state = 'herstel'; jasSet(s, jasFel() ? 'herstel2' : 'herstel'); }   // na de steek: de arm valt door, terug naar de idle
     return;
   }
@@ -91069,13 +91081,14 @@ function updateJasusi(s, dt, plats, cliff){
     const I = JAS.sets.inzet, renOk = s.frame >= I.renOk[0] || s.frame <= I.renOk[1];
     const afst = JAS.aanvalAfst + JAS_STEEK.verder;
     if (s.set === 'ren' && s.cool <= 0 && !mpRustAan(s) && dist < (afst + I.reis + (renOk ? I.renMarge : 0)) * gs){
-      s.state = 'inzet'; jasSet(s, 'inzet', I.vloei); return;
+      s.state = 'inzet'; jasSet(s, 'inzet', I.vloei); jasNaad(s, 'rem'); return;
     }
     if (dist < afst * gs){
-      if (s.cool <= 0 && !mpRustAan(s)){ s.state = 'aanval'; jasSet(s, 'aanval'); jasSteekBegin(s); }
+      if (s.cool <= 0 && !mpRustAan(s)){ s.state = 'aanval'; if (s.set === 'idle') jasNaad(s, 'steek'); jasSet(s, 'aanval'); jasSteekBegin(s); }
       else jasSet(s, 'idle');
       return;
     }
+    if (jasFel() && s.set === 'idle'){ jasSet(s, 'ren', JAS_FEL.vloei); s.frame = JAS_FEL.ren; s.gang = 0; jasNaad(s, 'weg'); if (s.leunT > 0) s.naad.x += 30 * s.leunT / JAS_FEL.leunS; }   // uit stilstand: ook afzetten
     jasSet(s, 'ren'); jasMove(s, s.face * jasRenPx() * jasGang(s) * gs * dt, plats, cliff);
     return;
   }
@@ -91287,7 +91300,12 @@ function jasAdemt(s){
   const A = JAS.sets[s.set].adem; return !!(A && A.some(([a, b]) => s.frame >= a && s.frame <= b));
 }
 // de hang van de nieuwe steek: platter, breder en naar achteren, vanaf zijn voeten (de oorsprong staat op zijn voetpunt, hij kijkt naar links)
+// een overgang die niet aansluit (JAS_FEL.naad): waar hij nu nog naast zijn plek staat
+function jasNaad(s, soort){ if (jasFel()){ const N = JAS_FEL.naad[soort]; s.naad = { x: N[0], y: N[1], t: N[2], max: N[2] }; } }
+function jasVormAan(s){ return jasHang(s) > 0 || !!s.naad || (s.leunT > 0 && s.set === 'idle'); }
 function jasHangVorm(s, gs){
+  if (s.naad){ const k = s.naad.t / s.naad.max, e = k * k * (3 - 2 * k); ctx.translate(s.naad.x * e * gs, s.naad.y * e * gs); }
+  if (s.leunT > 0 && s.set === 'idle'){ const k = s.leunT / JAS_FEL.leunS; ctx.transform(1, 0, -JAS_FEL.leun * k * k * (3 - 2 * k), 1, 0, 0); }
   const h = jasHang(s); if (!h) return;
   ctx.transform(1 + JAS_STEEK.breed * h, 0, -JAS_STEEK.terug * h / (JAS.fig * .6), 1 - JAS_STEEK.krimp * h, 0, 0);
 }
@@ -91310,7 +91328,6 @@ function jasTeken(s, bodyX, voeten, gs, alpha){
   ctx.translate(bodyX, voeten);
   if (face === 1) ctx.scale(-1, 1);
   if (jasAdemt(s)) ctx.scale(1, 1 + 0.008 * Math.sin(s.t * 2.4));   // vermomd stil: hij ademt
-  if (s.leunT > 0 && s.set === 'idle'){ const k = s.leunT / JAS_FEL.leunS; ctx.transform(1, 0, -JAS_FEL.leun * k * k * (3 - 2 * k), 1, 0, 0); }
   jasHangVorm(s, gs);
   const voet = jasVoet(s);
   ctx.drawImage(s.flash > 0 ? whiteCopy(img, s.flash * 4) : img, -jasAx(s) * gs, -voet * gs, S.c * gs, S.c * gs);
@@ -91319,6 +91336,28 @@ function jasTeken(s, bodyX, voeten, gs, alpha){
   if (oud && imgReady(oud)){                          // het vorige beeld vloeit nog even over het nieuwe heen (jasSet, vloei)
     ctx.globalAlpha *= Math.max(0, Math.min(1, s.vloei / s.vloeiMax));
     ctx.drawImage(oud, -s.oudAx * gs, -s.oudVoet * gs, O.c * gs, O.c * gs);
+  }
+  ctx.restore();
+}
+// de veeg achter zijn dolk (JAS_FEL.veegT, alleen met jasFel): vlakken tussen waar het lemmet per beeld was, die snel vervagen
+function jasVeegTeken(s, bodyX, voeten, gs, alpha){
+  const V = s.veeg; if (!V || V.length < 2 || !jasLeeft(s)) return;
+  const S = JAS.sets.aanval, pt = (v, deel) => { const [gx, gy, px, py] = v.D, x = gx + (px - gx) * deel - S.ax, y = gy + (py - gy) * deel - S.voet;
+    return [bodyX + (v.x - s.x) + (s.face === 1 ? -x : x) * gs, voeten + y * gs]; };
+  const kl = v => 'rgba(255,240,214,' + (JAS_FEL.veegA * alpha * Math.max(0, 1 - v.oud / JAS_FEL.veegT)).toFixed(3) + ')';
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (let i = 1; i < V.length; i++){
+    const a = V[i - 1], b = V[i], a0 = V[i - 2] || a, b1 = V[i + 1] || b;
+    if (a.oud >= JAS_FEL.veegT) continue;
+    // de rand loopt rond door de punten van de buren (Catmull-Rom), anders zie je hoeken
+    const boog = (deel, t) => { const p = pt(a0, deel), q = pt(a, deel), r = pt(b, deel), u = pt(b1, deel);
+      return [0, 1].map(k => 0.5 * (2 * q[k] + (r[k] - p[k]) * t + (2 * p[k] - 5 * q[k] + 4 * r[k] - u[k]) * t * t + (3 * q[k] - p[k] - 3 * r[k] + u[k]) * t * t * t)); };
+    const g = ctx.createLinearGradient(...pt(a, 0.8), ...pt(b, 0.8)); g.addColorStop(0, kl(a)); g.addColorStop(1, kl(b));
+    ctx.fillStyle = g; ctx.beginPath(); const dun = t => 0.4 + 0.55 * Math.min(1, (a.oud + (b.oud - a.oud) * t) / JAS_FEL.veegT);   // naar achteren loopt hij dun uit
+    ctx.moveTo(...boog(dun(0), 0));
+    for (let q = 0; q <= 6; q++) ctx.lineTo(...boog(1, q / 6));
+    for (let q = 6; q > 0; q--) ctx.lineTo(...boog(dun(q / 6), q / 6));
+    ctx.closePath(); ctx.fill();
   }
   ctx.restore();
 }
@@ -101253,12 +101292,13 @@ function loop(now){
         if (s.vermom && (s.state === 'goed' || (s.set === 'doek' && s.frame < JAS.sets.doek.rand))) jasBurgerTeken(s, bodyX, voeten, gs, scale, groundY, cx, alpha);
         if (s.vermom && s.state === 'goed') continue;   // een burger: geen balk, niet te raken (JAS_BURGER)
         if (s.doekT != null) jasDoekTeken(s, cx + (s.doekX - world), voeten, gs, false);
+        if (s.veeg) jasVeegTeken(s, bodyX, voeten, gs, alpha);
         jasTeken(s, bodyX, voeten, gs, alpha);
         if (s.doekT != null) jasDoekTeken(s, cx + (s.doekX - world), voeten, gs, true);
         jasSpatTeken(s, bodyX, voeten, scale, alpha);
         if (s.state !== 'dood' && !drukSober(s.x)){     // het licht op hem (zie "licht op personages"), zoals bij de bandiet
           const img = jasFrameImg(s), S = JAS.sets[s.set], face = s.face, g2 = gs * jasMaat(s), w = S.c * g2;
-          const hang = jasHang(s) > 0;
+          const hang = jasVormAan(s);
           if (hang){ ctx.save(); ctx.translate(bodyX, voeten); if (face === 1) ctx.scale(-1, 1); jasHangVorm(s, gs); if (face === 1) ctx.scale(-1, 1); ctx.translate(-bodyX, -voeten); }
           if (img && imgReady(img))
             persLicht(img, face === 1 ? bodyX - (w - jasAx(s) * g2) : bodyX - jasAx(s) * g2, voeten - jasVoet(s) * g2, w, w,

@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 29-12-2026 | De spion (Test 117) krijgt een subtiel naeffect op zijn steek zoals N'dondo, en zijn overgangen sluiten op elkaar aan (`JAS_FEL.naad`, `jasVeegTeken`). De kleurflitsen in muts en handen zijn overal weg | Tom: "ik heb het idee dat ik hem ergens tussendoor nog zie verspringen" en "subtiel een soort naeffect" |
 | 29-12-2026 | De balen en de kisten in de haven (Stad 27) krijgen een zichtbare bovenkant waar Amir op staat, zo diep als het rieten dak van een kraam. De kist erbij is een keuze van Claude | Tom: ook bovenop moet er een looplaag zijn, niet zo overdreven als de grond | notities/haven.md |
 | 29-12-2026 | In Test 117 zet Jasusi na zijn onthulling af uit de hurk, rent hij zo snel als in Test 108 en herstelt hij zwaarder en langer na zijn steek (`jasFel`). Eerst alleen daar | Tom: in het testlevel voelden sommige dingen nog raar; "bouw alle 4 maar in bij zijn test level" | notities/spion.md |
 | 29-12-2026 | Het waterrad in de haven (Stad 27) heeft tien losse, dichte bakken die aan het rad hangen en zwaaien, en geschilderd bewegend water uit een Grok-clip. Vervangt het rad met open bakken van eerder vandaag | Tom: bakken mogen ook dicht zijn of los meebewegen, het water zag er nog suf uit, en het moet een pronkstuk zijn | notities/haven.md |
