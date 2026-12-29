@@ -4921,7 +4921,7 @@ const TAAL_NL = {
   'A blue awning bounces. Jump on it, and jump again just as you land: higher every time': 'Een blauwe luifel veert. Spring erop, en spring weer zodra je landt: elke keer hoger',
   'A bandit. He lifts his blade? Run through him, turn and stab. Keep your roll [V] for later': 'Een bandiet. Tilt hij zijn zwaard op? Ren door hem heen, draai je om en steek. Bewaar je rol [V] voor later',
   'Snake and bandit together. Deal with one first, then the other': 'Een slang en een bandiet samen. Pak eerst de een, dan de ander',
-  'Sand works on bandits: get close, crouch and hold [F]. Then stab him while he rubs his eyes': 'Zand werkt tegen bandieten: ga dichtbij staan, buk en houd [F] vast. Steek hem terwijl hij in zijn ogen wrijft',
+  'Sand works on a bandit who looks at you: get close, crouch and hold [F]. Then stab him while he rubs his eyes': 'Zand werkt tegen een bandiet die naar je kijkt: ga dichtbij staan, buk en houd [F] vast. Steek hem terwijl hij in zijn ogen wrijft',
   'Beat a bandit you blinded with sand': 'Versla een bandiet met zand in zijn ogen',
   'Stab a blinded bandit and Amir spins. That spin now hits everyone around you, also behind you.': 'Steek een verblinde bandiet en Amir draait rond. Die draai raakt nu iedereen om je heen, ook achter je.',
   'One life more in every street, whatever mode you play.': 'Een leven extra in elke straat, hoe zwaar je ook speelt.',
@@ -5059,7 +5059,7 @@ const TAAL_NL = {
   'When the spear flies, roll through it. [V]': 'Als de speer vliegt, rol je erdoorheen. [V]', 'Watch me.': 'Kijk naar mij.', 'Your turn. Step on the seal.': 'Jouw beurt. Stap op het zegel.', 'When the spear flies, roll. [V]': 'Als de speer vliegt, rol je. [V]', 'Step on the seal. When it flies, roll. [V]': 'Stap op het zegel. Vliegt de speer, rol dan. [V]',
   'Low works too. But roll, little spear. [V]': 'Bukken werkt ook. Maar rol, kleine speer. [V]', 'Ow! Roll when it flies. Try again.': 'Au! Rol als hij vliegt. Probeer het nog eens.', 'Like water. It went right through you.': 'Als water. Hij ging dwars door je heen.', 'Enough for one morning. Tomorrow, we hunt. The torches are yours.': 'Genoeg voor één ochtend. Morgen gaan we jagen. De fakkels zijn van jou.',
   'Morning, little spear. Today you walk to Ishmul.': 'Goedemorgen, kleine speer. Vandaag loop je naar Ishmul.', 'But first, two tricks every Mkuki must know. Come. [LEFT]': 'Maar eerst twee trucs die elke Mkuki moet kennen. Kom. [LEFT]', 'See him? Straw and an old robe. He does not hit back.': 'Zie je hem? Stro en een oud gewaad. Hij slaat niet terug.',
-  'Trick one: sand in the eyes. Get close, crouch and hold [F]. [DOWN]': 'Truc een: zand in de ogen. Ga dichtbij staan, buk en houd [F] vast. [DOWN]', 'Closer to him. Hold [DOWN], then hold [F].': 'Dichter bij hem. Houd [DOWN] vast en houd dan [F] vast.', 'Good. A blind man cannot fight.': 'Goed. Wie niets ziet, kan niet vechten.',
+  'Trick one: sand in the eyes. Get close, crouch and hold [F]. [DOWN]': 'Truc een: zand in de ogen. Ga dichtbij staan, buk en houd [F] vast. [DOWN]', 'Closer to him. Hold [DOWN], then hold [F].': 'Dichter bij hem. Houd [DOWN] vast en houd dan [F] vast.', 'Good. A blind man cannot fight. But sand only works when he looks at you.': 'Goed. Wie niets ziet, kan niet vechten. Maar zand werkt alleen als hij naar je kijkt.', 'Sand only works when he looks at you.': 'Zand werkt alleen als hij naar je kijkt.',
   'Trick two: the roll throw. First, only the roll.': 'Truc twee: gooien uit je rol. Eerst alleen de rol.', 'Step back from him and roll toward him. [V]': 'Stap bij hem weg en rol naar hem toe. [V]', 'Good. You dive, you tumble, you come up. Remember that rhythm.': 'Goed. Je duikt, je rolt, je komt omhoog. Onthoud dat ritme.',
   'Now throw out of the roll. Watch the bar above you.': 'Gooi nu uit je rol. Kijk naar de balk boven je.', 'Dark: you are still tumbling. Yellow: you are coming up. Throw there.': 'Donker: je rolt nog. Geel: je komt omhoog. Gooi dan.', 'Roll [V], and press [F] when the line is in the yellow.': 'Rol [V] en druk op [F] als de streep in het geel staat.',
   'Too late! You had already landed. Press [F] while you roll. [V]': 'Te laat! Je was al geland. Druk op [F] terwijl je rolt. [V]', 'Pick it up. Roll, then [F] in the yellow. [E]': 'Raap hem op. Rol, en dan [F] in het geel. [E]', 'Ha! He felt that one.': 'Ha! Die voelde hij.',
@@ -6581,6 +6581,7 @@ function stofSchraap(f){                       // de punt schuift over de grond:
              stofRnd(0.6, 1.0), 0.6);
   for (let i = 0; i < (S.korrel[f] || 0); i++) stofKorrel(wx, ph, dir * stofRnd(80, 320), stofRnd(40, 200));
 }
+let stofRugN = 0;                                  // zo vaak zag de speler de melding dat zand op een rug niet werkt (hooguit drie keer per keer dat het spel open is)
 function stofWerp(){
   stofA.geworpen = true;
   stofKoel = STOF.koel;                          // vanaf het stof telt de afkoeling
@@ -6611,14 +6612,16 @@ function stofWerp(){
   if (sneeuw) snowBurst(px, ph, 0.9);
   puffWorld(px, STOF.wolk, dir * 420, 1.2, ph);
   shake = Math.max(shake, F.schok);
+  let rug = false, raak = false;
   for (const S of STOF_SOORTEN) for (const s of S.lijst()){
     if (!S.mag(s)) continue;
     const dx = s.x - world;
     if (Math.sign(dx) !== dir || Math.abs(dx) > STOF.bereik) continue;   // voor Amir en dichtbij genoeg
-    if (S.kijk(s) !== -Math.sign(dx)) continue;                           // hij moet Amir aankijken
     if (!S.hoogte(s)) continue;
-    stofRaak(s, S);
+    if (S.kijk(s) !== -Math.sign(dx)){ rug = true; continue; }            // hij moet Amir aankijken
+    stofRaak(s, S); raak = true;
   }
+  if (rug && !raak && stofRugN < 3){ stofRugN++; flashHint('Sand only works when he looks at you.', 3500); }   // alleen iemands rug geraakt: zeg waarom het niet werkte
   popStofWerp(dir);                              // de oefenpop van The Blind Strike (OEFENPOP)
   // het Duel: de ander beslist zelf of het stof hem verblindt (pvpStofIn), zoals elke treffer in PvP
   if (pvp && !pvp.coop) pvpZend({ t: 'stof', x: Math.round(px), ax: Math.round(world), d: dir, v: Math.round(vloerBij(playerX(), ph)) });
@@ -9532,7 +9535,7 @@ const TUT_4 = {
       // de oefenpop: vrij, want hij staat voorbij de gids; tot: niet ver voorbij de pop
       { zeg: ['See him? Straw and an old robe. He does not hit back.', 'Trick one: sand in the eyes. Get close, crouch and hold [F]. [DOWN]'],
         doelen: [ {x: -2000, pop: true} ], vrij: true, tot: -2300, eis: 'popStof',
-        nog: 'Closer to him. Hold [DOWN], then hold [F].', ok: 'Good. A blind man cannot fight.' },
+        nog: 'Closer to him. Hold [DOWN], then hold [F].', ok: 'Good. A blind man cannot fight. But sand only works when he looks at you.' },
       // de rol-worp in drie stappen (ROL_LES, de balk boven Amir): eerst alleen rollen, dan F in de tweede helft van de rol,
       // dan (niet verplicht) het perfecte moment vlak voor de landing. Elke druk krijgt meteen antwoord: te vroeg, te laat, goed of perfect
       { zeg: ['Trick two: the roll throw. First, only the roll.', 'Step back from him and roll toward him. [V]'], vrij: true, tot: -2300,
@@ -12735,7 +12738,7 @@ const WIJK_1 = {
           { x: -1300, t: 'A bandit. He lifts his blade? Run through him, turn and stab. Keep your roll [V] for later', tot: 'normal' },
           { x: -2850, t: 'A scorpion. Roll through its charge [V], or crouch and swing low. Throwing [F] only works from far away', tot: 'normal' },
           { x: -3550, t: 'Snake and bandit together. Deal with one first, then the other', tot: 'easy' },
-          { x: -5100, t: 'Sand works on bandits: get close, crouch and hold [F]. Then stab him while he rubs his eyes', tot: 'normal' } ]
+          { x: -5100, t: 'Sand works on a bandit who looks at you: get close, crouch and hold [F]. Then stab him while he rubs his eyes', tot: 'normal' } ]
 };
 // Straat 2: de zweepman (spring over de lage slag, buk onder de hoge) en de hyena's, die hier ook een kar trekken. De karavaan
 // staat al stil met zijn rug naar je toe: van de galerij erboven begin je zelf het gevecht (KV, `rit` negatief: de kar kijkt naar links)

@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 29-12-2026 | De les, de tip en een melding (`stofRugN`, hooguit drie keer) zeggen dat zand alleen werkt op wie naar je kijkt; het stond alleen in How to fight | Tom, bij het testen: moet er niet ergens staan dat blinden alleen werkt als ze naar je kijken? | notities/combo.md |
 | 29-12-2026 | De rustige timing van de gids geldt in alle drie de lessen. Een herhaling van een goedgekeurde beweging hoeft Tom niet apart te zien | Tom: "dit is toch dezelfde animatie als springen, waarom kijken we hiernaar?" en "dan is de jump voortaan ook de jump overal van hem" (ook over het ravijn, en de sprint) | notities/tutorial.md |
 | 29-12-2026 | De snelle sprint (640), de afzet, het zwaardere herstel, het naeffect en het wankelen van de spion gelden in alle levels, niet meer alleen in Test 117 (en 108). Vervangt de proef met `jasFel` en `jasRen` | Tom: "ok zet die ook maar live" | `notities/spion.md` |
 | 29-12-2026 | De lage zwaai raakt Rosa (Waridi) nooit; al het andere van Amir wel | Tom: zij vliegt en de zwaai gaat over de grond | notities/joyembe.md |
