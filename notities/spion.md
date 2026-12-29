@@ -258,6 +258,16 @@ zijn buit in zijn handen, lacht een keer en verdwijnt. Twee Grok-clips in `enemi
   sluip 20 een rode enkel. De beweging is dezelfde.
 - Voorwerp en maat uitproberen: het artefact "Animeer tool Jalusi". Nakijken: `node tools/jasusi_buit_test.js`.
 
+## Tonnen slopen (29-12-2026, `JAS_TON`, Test 117)
+
+- Een spawn met `sloopt: true` duikt op zijn plek op (een wolkje stof, in `op` s zichtbaar) zodra die in beeld is. Bedoeld voor gewone Co-op,
+  waar hij overal kan opduiken; daar zonder burger, want een burger midden in een gevecht is verdacht.
+- Hij sluipt in zijn sluiptempo naar de dichtste ton op zijn hoogte (`jasTonDoel`, een ton per spion, hij blijft bij zijn keuze), friemelt er
+  `duur` s aan (de gele balk **Sabotaging**, alleen boven zijn hoofd) en dan valt de ton uit elkaar. Een kalebas erin is weg. Dan de volgende.
+- Geen melding, geen trom en geen pijl aan de rand van het scherm (`jasWijsOnthoud`).
+- Komt Amir binnen `aggro` (1,4 Amir), of zijn er geen tonnen (meer), dan valt hij gewoon aan. Een ton op een ton slaat hij over.
+- Nakijken: `node tools/jasusi_ton_test.js [uitmap]`, met een uitmap ook beelden voor een filmpje.
+
 ## Uit een burger (29-12-2026, `JAS_BURGER`, Test 117)
 
 - Een spawn met `vermom: 'man'` of `'vrouw'` loopt rond als gewone burger (de beelden van `ARN_VOLK.soort`, met een paar kleuren kleding).
@@ -288,7 +298,9 @@ voor je uit en een spion die hem openmaakt) en **Loot** (een spion die net iets 
 ## Nog open
 
 - Hij staat niet in `MP_SOORTEN`: in andere maps van Co-op Survival komt hij (nog) niet uit de deuren. Een spawn
-  `{x, k: 'jasusi'}` (met `goed: true` vermomd) werkt wel in elk level.
+  `{x, k: 'jasusi'}` (met `goed: true` vermomd) werkt wel in elk level. De tonnen van Co-op breken nu nog niet door hem bij de gasten.
+- In The Raid komt hij nog niet als gewone burger; dan moeten `vermom` en `doekT` mee naar de gasten. Tom: half dadelverkoper, half burger, en
+  onthullen door vijanden pas als ze binnen zijn.
 
 ## Later
 
