@@ -175,6 +175,18 @@ payoff komt als hij de speer krijgt). Alle teksten staan in het project: `claude
 - Nieuwe regel: mp3 in `design/tutorial/stem/` (stilte eraf, genormaliseerd), `stem`/`okStem` op het station, de `zeg`
   gelijk aan wat hij zegt (zonder tags als [chuckles]), dan `tools/gen-offline-manifest.py`.
 
+## De gids neemt de tijd (29-12-2026)
+
+Het spoor is een opname van Amir, en die reageert meteen op de toetsen. Daardoor had de gids bijna geen aanzet en geen nasleep: in een
+beeld op volle vaart, en in een beeld weer stil. `tools/gids_timing.py` geeft een stuk van The First Hunt een eigen verloop en schrijft dat
+in `mentor_spoor.json` en `gids.json`. Nog een keer draaien geeft hetzelfde; draai hem altijd als laatste, na `gids_bouw.py` en `gids_glad.py`.
+
+- **Stuk 0, de sprong over de steen** (goedgekeurd door Tom): omdraaien en kort inzakken, optrekken, 0,27 s diep inzakken voor de steen, de
+  sprong even hoog en even lang als eerst, de landing 0,4 s vasthouden, uitlopen, afremmen en rechtop komen. Samen 3,1 s (was 2,4).
+- Een stuk mag eigen punten hebben voor de houding in de lucht: `lucht` op het stuk in `mentor_spoor.json`, anders geldt `GIDS.lucht`.
+- De andere stukken en de race zijn nog het gewone spoor. Een stuk erbij is een functie in `STUKKEN`.
+- Open: het omdraaien gaat nog in een beeld, en tussen rennen en inzakken zit geen tussenbeeld.
+
 ## De gids beweegt glad (27-11-2026)
 
 De opdrachtgever vond de gids naast Amir slecht bewegen. Gemeten (niet geschat) wat er mis was, en rechtgezet:
@@ -199,7 +211,7 @@ De opdrachtgever vond de gids naast Amir slecht bewegen. Gemeten (niet geschat) 
   ren, buk, sluip en groot. Lichaamshoogte zegt hier niets (een ren is lager), en een hoofd als maat ook niet (breder of
   smaller per kijkhoek). De les: meet schaal op iets ronds of iets dat in elke houding gelijk blijft.
 
-Draai `tools/gids_glad.py` na `tools/gids_bouw.py` (en dus ook na een nieuwe opname van het spoor).
+Draai `tools/gids_glad.py` na `tools/gids_bouw.py` (en dus ook na een nieuwe opname van het spoor). Daarna `tools/gids_timing.py`.
 
 ## Het spoor: opgenomen, niet nagebouwd
 
