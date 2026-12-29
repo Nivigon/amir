@@ -2080,6 +2080,8 @@
   #mispo{left:424px;top:508px;width:308px;height:262px;background:url(design/missie/portret_joyembe.webp) center/cover;mix-blend-mode:multiply}
   #miszg{left:527px;top:1046px;width:100px;filter:drop-shadow(0 5px 6px #0009)}
   #misre{left:190px;top:1262px;font-size:62px;color:#2b1608;text-shadow:0 2px 0 #f0b04a88}
+  #misrn{left:700px;top:1238px;width:290px;text-align:center;font-size:42px;line-height:48px;color:#2b1608;text-shadow:0 2px 0 #f0b04a88}
+  #misrn small{display:block;font-size:32px;line-height:40px}
   #miszs{left:478px;top:1402px;width:220px;height:26px;border-radius:50%;background:#3a1f06;filter:blur(9px)}
   #misza{left:491px;top:1152px;width:190px}
   #misdoek button{border:0;padding:0;margin:0;min-width:0;border-radius:14px;background:none;box-shadow:none;font-family:inherit;color:#f1ddb4;text-align:center;cursor:pointer;pointer-events:auto;text-shadow:0 3px 3px #000a}
@@ -62141,7 +62143,7 @@ function kistMaak(q){
 function kistReset(houBuit){
   const buit = houBuit ? kisten.filter(k => k.loot && !k.weg) : [];
   kisten = ((level && level.kisten) || []).map(kistMaak).concat(buit);
-  if (buitUI && !kisten.includes(buitUI)) buitUIDicht();
+  if (buitUI && !buitUI.zak && !kisten.includes(buitUI)) buitUIDicht();
 }
 function kistBij(){
   if (dead || won) return null;
@@ -62402,7 +62404,7 @@ function buitVijandenLeven(){
   for (const L of [...straatVijanden(), reinieren]) for (const v of L) if (kovuLevend(v)) return true;
   return false;
 }
-function buitLeeg(k){ return !!(k.gegeven && k.inhoud.every(x => x.weg || x.s === 'brief' || x.s === 'tas' || x.s === 'ward' || (x.s === 'speer' && !buitSpeerIemand()))); }   // het briefje blijft liggen: de kist gaat ermee weg; een gevonden tas ook (misschien heeft iedereen er al een, TASDROP)
+function buitLeeg(k){ return k.zak ? k.inhoud.every(x => x.weg) : !!(k.gegeven && k.inhoud.every(x => x.weg || x.s === 'brief' || x.s === 'tas' || x.s === 'ward' || (x.s === 'speer' && !buitSpeerIemand()))); }   // het briefje blijft liggen: de kist gaat ermee weg; een gevonden tas ook (misschien heeft iedereen er al een, TASDROP)
 function buitNietLeeg(){ return kisten.some(k => k.loot && !k.weg && !buitLeeg(k)); }
 // een nieuwe ronde: een open baaskist die nog niet leeg is gaat dicht (true als er een dichtging)
 function buitKistenDicht(){
@@ -62477,6 +62479,7 @@ function buitGeef(x, k){
 // pak vak j: single player meteen, in Co-op vraagt het de host (eerst wie het eerst vraagt)
 function buitPak(k, j){
   const x = k.inhoud[j]; if (!x || x.weg) return;
+  if (k.zak){ misZakPak(k, j); return; }             // de Mystery Bag (MIS): alleen van mij
   if (x.s === 'brief'){ buitBriefLees(k, x); return; }   // het briefje: alleen lezen, het blijft in de kist
   if (!buitMag(x, pvp ? pvp.mij : 0)){ buitUISchud(j, x.s === 'speer' ? buitSpeerNee(pvp ? pvp.mij : 0) : x.s === 'bijl' ? BUIT.bijlTekst.nee : x.s === 'tas' ? tasHebTekst(x.v) : ''); return; }
   if (invGebruikt() + buitPlek(x) > invMax()){ buitUISchud(j, 'Bag full'); return; }   // de tas gaat niet over zijn maat (TAS)
@@ -62506,9 +62509,9 @@ function buitUIOpen(k){
 }
 function buitUIToon(){
   const k = buitUI, el = document.getElementById('kistui'); if (!k || !el) return;
-  el.querySelector('strong').textContent = k.loot.nando ? "N'dondo's Chest" : "Rainibe's Chest";
+  el.querySelector('strong').textContent = k.zak ? 'Mystery Bag' : k.loot.nando ? "N'dondo's Chest" : "Rainibe's Chest";
   document.getElementById('kistgoud').textContent = k.loot.goud && (mpCoopAan() || goudTelt())
-    ? '+' + k.loot.goud + ' gold' + (mpCoopAan() && pvp.spelers.length > 1 ? ' for everyone' : '') : '';
+    ? '+' + k.loot.goud + ' gold' + (!k.zak && mpCoopAan() && pvp.spelers.length > 1 ? ' for everyone' : '') : '';
   const vak = document.getElementById('kistvakken'); vak.innerHTML = '';
   k.inhoud.forEach((x, j) => {
     const b = document.createElement('button'), mag = buitMag(x, pvp ? pvp.mij : 0);
@@ -62535,7 +62538,7 @@ function buitUISchud(j, tekst){
   b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
   if (tekst){ b.classList.add('nee'); b.querySelector('small').textContent = tekst; }   // in het vak zelf: Not for you.
 }
-function buitUIDicht(){ buitUI = null; const el = document.getElementById('kistui'); if (el) el.classList.remove('on'); cv.focus(); }
+function buitUIDicht(){ const k = buitUI; buitUI = null; const el = document.getElementById('kistui'); if (el) el.classList.remove('on'); cv.focus(); if (k && k.zak) misZakDicht(k); }
 // het venster sluit vanzelf als je wegloopt, of als de kist dicht of weg is
 function buitUIStap(){
   const k = buitUI; if (!k) return;
@@ -63915,6 +63918,7 @@ function misLaadLevel(lv){ if (lv && lv.missie){ joyLaad(); jerLaad(); misMaak()
 // bij restart, na de tas en het goud: alles weer van voren af aan, met Jeradi aan het begin
 function misReset(){
   misStil(); misLogDicht();
+  if (buitUI && buitUI.zak){ buitUI.inhoud = []; buitUIDicht(); }   // een nieuw begin: de open zak vervalt
   misS = misNieuw();
   if (misEl){ misEl.classList.remove('on'); misEl.querySelector('#misbanner').classList.remove('on'); }
   if (!(level && level.missie) || sandbox || pvp) return;
@@ -63959,18 +63963,35 @@ function misVraag(ja){
   misS.vraag = false; if (!ja || misS.fase !== 'brief') return;
   buitZet('missie', false); invHud(); misVenster();
 }
+// De zak gaat open in het buitvenster van de baaskist (buitUIOpen), met een vak per ding (Tom, 29-12-2026). Het goud krijg je meteen; wat je
+// niet zelf pakt krijg je bij het sluiten, met een volle tas voor je voeten. zak: true in buitUI: geen kist in de wereld en niets over de lijn
 function misZakOpen(){
-  const uit = [], ward = tasDropAan() && buitKans('misWard', MIS.zak.ward), groot = ward ? null : buitTrek('misGroot', ISLOT.dingen.filter(k => ISLOT.basis[k])), extra = buitTrek('misExtra', MIS.zak.extra);
+  const v = [], ward = tasDropAan() && buitKans('misWard', MIS.zak.ward), extra = buitTrek('misExtra', MIS.zak.extra);
   let n = MIS.zak.goud;
-  if (ward){ const st = wardNieuw(wardSoortTrek()); uit.push(wardNaam(st)); wardKrijg(st); }
-  else { misZakDing(groot); uit.push(ISLOT.info[groot].naam); }
-  if (extra === 'gourd'){ misZakDing('kalVol'); uit.push(ISLOT.info.kalVol.naam); }
-  else if (extra === 'item'){ const k = buitTrek('misKlein', ISLOT.dingen.filter(d => !ISLOT.basis[d] && !shaniDing(d))); misZakDing(k); uit.push(ISLOT.info[k].naam); }
-  else if (tasKanVinden(4)){ buitZet(TASSEN[4].ding); nieuwGevonden(TASSEN[4].ding); uit.push(TASSEN[4].naam); }
+  v.push(ward ? { s: 'ward', v: wardSoortTrek() } : { s: 'item', k: buitTrek('misGroot', ISLOT.dingen.filter(k => ISLOT.basis[k])) });
+  if (extra === 'gourd') v.push({ s: 'item', k: 'kalVol' });
+  else if (extra === 'item') v.push({ s: 'item', k: buitTrek('misKlein', ISLOT.dingen.filter(d => !ISLOT.basis[d] && !shaniDing(d))) });
+  else if (tasKanVinden(4)) v.push({ s: 'tas', v: 4 });
   else n += MIS.zak.tasGoud;
-  misGoud(n); uit.unshift(n + ' gold');
-  islotLaad(); balkHud(); invHud(); flashHint('Mystery Bag: ' + uit.join(', '), 6000);
-  misS.fase = 'klaar'; misS.klaarT = 0; misS.nieuw = false; misLogDicht();
+  misGoud(n); misS.fase = 'klaar'; misS.klaarT = 0; misS.nieuw = false; misLogDicht();
+  misZakToon(v, n);
+}
+function misZakToon(v, n){ islotLaad(); buitUIOpen({ zak: true, open: true, gegeven: true, loot: { goud: n }, inhoud: v.map(x => ({ ...x, weg: false })) }); playHppotionPickupSound(); }
+function misZakPak(k, j){                            // een vak is van mij
+  const x = k.inhoud[j];
+  if (x.s !== 'tas' && invVol()){ buitUISchud(j, 'Bag full'); return; }
+  misZakGeefDing(x); buitUIToon();
+}
+function misZakGeefDing(x){
+  x.weg = true;
+  if (x.s === 'ward') wardKrijg(x.v);
+  else if (x.s === 'tas'){ buitZet(TASSEN[x.v].ding); nieuwGevonden(TASSEN[x.v].ding); }
+  else misZakDing(x.k);
+  playHppotionPickupSound(); balkHud(); invHud();
+}
+function misZakDicht(k){                             // het venster is dicht: de rest
+  const rest = k.inhoud.filter(x => !x.weg), vol = rest.some(x => x.s !== 'tas') && invVol(); rest.forEach(misZakGeefDing);
+  if (rest.length) flashHint((vol ? 'Your bag is full. At your feet: ' : 'In your bag: ') + rest.map(buitNaam).join(', '), 4000);
 }
 // een ding in de tas, of voor je voeten als hij vol is
 function misZakDing(k){
@@ -63996,13 +64017,14 @@ function misMislukt(waarom){                         // waarom: de regel eronder
 }
 // elk beeld van het spel (loop): hij komt, de dood, het einde van het testlevel
 function misStap(dt){
+  if (buitUI && buitUI.zak && (dead || !running)) buitUIDicht();
   if (misCoop()){ if (misS.m && misS.m.t > MIS.meldMax) misMeldingWeg(); return; }   // de host laat hem komen (misRonde); dood zijn is geen mislukking zolang je teamgenoten staan
   if (!misTest()) return;
   if (dead){ misMislukt(MIS.waarom.dood); return; }
   if (won) return;
   if (misS.fase === 'actief' && !misS.gekomen && !sandbox && (misS.komT += dt) >= MIS.komNa){ misS.gekomen = true; joyKom(); }
   if (misS.fase === 'melding' && misS.m && misS.m.t > MIS.meldMax && !misS.gekomen){ misS.gekomen = true; if (!sandbox) joyKom(); }
-  if (misS.fase === 'klaar' && !sandbox && (misS.klaarT += dt) >= MIS.klaarNa) winLevel();
+  if (misS.fase === 'klaar' && !buitUI && !sandbox && (misS.klaarT += dt) >= MIS.klaarNa) winLevel();
 }
 // ---- het doek: venster, zijmelding, questlog en de regel in beeld ----
 function misMaak(){
@@ -64011,7 +64033,7 @@ function misMaak(){
   const d = MIS.dir;
   misEl.innerHTML = '<div id="misbanner"><b></b><span></span></div><div id="misdoek"><div id="misdk"></div>'
     + '<div id="misv"><img id="misvb" src="' + d + 'venster.webp" alt=""><img id="misjr" src="' + d + 'jeradi_rond.webp" alt=""><div id="misti">Mystery Mission</div><div id="mispo"></div>'
-    + '<div id="mistx"></div><img id="miszg" src="' + d + 'zegel.webp" alt=""><div id="misre">Reward</div><div id="miszs"></div><img id="misza" src="' + d + 'mystery_bag.webp" alt="">'
+    + '<div id="mistx"></div><img id="miszg" src="' + d + 'zegel.webp" alt=""><div id="misre">Reward</div><div id="misrn">Mystery Bag<small>Gold and items</small></div><div id="miszs"></div><img id="misza" src="' + d + 'mystery_bag.webp" alt="">'
     + '<button type="button" id="misdicht">Close</button></div>'
     + '<div id="misml" class="mismelding"><img src="' + d + 'melding.webp" alt=""><div class="po"></div><div class="t"></div><div class="x"></div><button type="button" class="k">I understand</button></div>'
     + '<div id="mislog" class="mismelding"><img src="' + d + 'melding.webp" alt=""><div class="po"></div><div class="t"></div><div class="x"></div></div>'
@@ -64244,12 +64266,13 @@ function misJerMoet(){ return (pvp.coop.mis || []).some(M => M.open.some(p => pv
 // de winkel gaat open: wat mislukt is gaat uit het questlog
 function misWinkel(){ if (misS.fase === 'mislukt') misS.fase = 'geen'; misS.hulp = misS.hulp.filter(H => H.st !== 'mislukt'); }
 // terug na een refresh (MP_TERUG): mijn stand (st) en wat de host intussen weet (L: [i, p, st, d, naam])
-function misBewaar(){ return { f: misS.fase, w: misS.waarom, h: misS.hulp, g: misS.gehad ? 1 : 0, b: misS.bod }; }
+function misBewaar(){ return { f: misS.fase, w: misS.waarom, h: misS.hulp, g: misS.gehad ? 1 : 0, b: misS.bod, z: buitUI && buitUI.zak ? buitUI.inhoud.filter(x => !x.weg) : undefined }; }   // z: wat er nog in de open zak zit
 function misHerstel(st, L, van){                      // van: wie de envelop kocht (C.misVan)
   if (!misCoop()) return;
   if (st && typeof st === 'object'){
     misS.fase = st.f === 'lezen' || st.f === 'melding' ? 'actief' : MIS.log[st.f] || st.f === 'mislukt' ? st.f : 'geen';
     misS.waarom = String(st.w || ''); misS.gehad = !!st.g; misS.bod = Array.isArray(st.b) ? st.b : null; misS.hulp = Array.isArray(st.h) ? st.h : [];
+    if (Array.isArray(st.z) && st.z.length) misZakToon(st.z, 0);
   }
   if (van != null){ pvp.coop.misVan = van; if (van !== pvp.mij && misS.fase === 'brief') misKwijt(); }
   for (const [i, p, s, d, naam] of Array.isArray(L) ? L : []){

@@ -72,8 +72,9 @@ tweeen `node tools/mptest.js --missie --cb --leeg --spelers 2` (met `--weg`: de 
 
 ## Nog te doen
 
-- **Raven Ring**: een epic item in een ringvak. Tom ontwerpt hem zelf; niet bouwen tot hij er is. Er is nog geen ringvak in de code.
-- **De groep sterker**: Joyembe en zijn twee wachten vechten nu elk voor zich. Tom kiest uit voorstellen, eventueel met een nieuwe animatie voor Joyembe.
+- **Raven Ring**: een rare item (blauw) in een ringvak. Tom ontwerpt hem zelf; niet bouwen tot hij er is. Er is nog geen ringvak in de code.
+- **De groep sterker**: Joyembe en zijn twee wachten vechten nu elk voor zich. Voorstellen: een bevel (de wachten springen na elkaar) en woede als zijn wachten dood zijn; Tom kiest nog.
+- **De raaf met een rol in het gevecht**: geparkeerd, Tom werkt zelf aan de raaf. Niet bouwen.
 
 ## Survival en Co-op (`misCoop`, blok "de missie in Survival en Co-op")
 
@@ -99,7 +100,9 @@ Survival, `misAan()` is een van beide.
   `jerBesluit`), zonder knikker.
 - **De zak** (`MIS.zak`, ook in het testlevel): altijd 60 goud (precies, zonder de 20% van alleen spelen), altijd een groot ding van Kivuli, en een extra uit een zak van zes: 3 Grand Gourd,
   2 een ding van Kivuli erbij, 1 Hunter's Pack (wie die al heeft: 40 goud). In 1 op 50 zakken (`MIS.zak.ward`, alleen in Survival en Co-op) een slapende Serpent of Scorpion Ward in plaats van het grote ding (`wardKrijg`).
-  De envelop, de melding en het questlog noemen de Mystery Bag met goud en items. Is je tas vol, dan ligt het voor je voeten.
+  De envelop, de melding en het questlog noemen de Mystery Bag met goud en items. De zak opent in het
+  buitvenster van de baaskist (`misZakToon`, `buitUI` met `zak: true`): een vak per ding. Het goud krijg je meteen. Klik of Enter pakt; wat je laat staan krijg je bij het sluiten,
+  met een volle tas voor je voeten (`misZakDicht`). Dood of de winkel in sluit hem ook. Bij een refresh gaat de open zak mee (`misBewaar` `z`).
 - **Over de lijn**: `s.raaf`, `s.sjaal` en `s.heer` gaan niet mee (`mpcVeld`); een gast rekent de raaf en de sjaal zelf (`joyGastStap`). Berichten: `misKoop`, `misVan`, `misNeem`, `misN`, `misUit`, `misHaal`.
   Zijn lijk blijft `JOY.lijkWeg` s liggen in plaats van `MPC.lijkWeg`, zodat de raaf erop kan landen.
 - **Terug na een refresh**: `misBewaar` zit in de stand van `mpTerugBewaar`, en de host stuurt zijn lijst mee in `herin` (`misHerstel`).
