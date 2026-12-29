@@ -301,6 +301,12 @@ Koopt een wapen en schrijft elk beeld op: tot Equipped het oude wapen, daarna in
 (beelden die niet komen), `vecht` (Kovu midden in een ronde), `torch`, `speer`, `sandbox`. Met twee spelers: `node tools/mptest.js --wapen --cb --spelers 2 --stokken gast`
 (of `--vuur gast`). Alles samen: `node tools/test.js wapen`.
 
+## offline_test.js: de offline-download zonder testlevels
+
+`node tools/offline_test.js` (ongeveer 40 s) loopt met een tester alle gewone levels, het Kill Book en de arena langs en geeft een
+FOUT als het spel iets vraagt uit `alleenTest` (`offline-assets.json`); hij kijkt ook of de telling per rol klopt. Draai hem na een
+wijziging aan `ALLEEN_TEST` of aan `voorDeel` in `sw.js`. Zie `notities/assets.md`, "Zonder de testlevels".
+
 ## De arena-download nameten: tools/arena-assets.js
 
 Speelt de Arena modus van de sandbox in Chromium (zonder service worker, zodat elk verzoek zichtbaar

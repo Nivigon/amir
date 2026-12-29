@@ -23,7 +23,9 @@ alles behalve de tutorial en The Back Streets. Speer en stokken hebben nog geen 
 ## De jager (`SRAAF.jaag`, `srJ`, `sraafJaagStap`)
 
 - `srJ.fase`: `zit` (op de schouder), `op` (schrikt op), `cirkel` (rondje boven Amir), `aanloop` (kraait en vliegt schuin boven zijn prooi),
-  `duik`, `klap` (de klauwen raken), `klim`, en `land`. Alleen vijanden die Amir gezien hebben tellen (`sraafProoien`), zodat hij geen sluipaanval bederft.
+  `duik`, `klap` (de klauwen raken), `klim`, en `land`. Hij vliegt op zodra een vijand in
+  beeld Amir ziet, hoe ver die ook staat (`sraafProoien`, `sraafGemerkt`), en duikt binnen `bereik`. Wie nog niets merkte telt niet, zodat hij geen
+  sluipaanval bederft. Let op: hyena's, slangen en schorpioenen zetten `zWacht` nooit uit; daar telt `zZag`.
 - Een duik per 6 seconden (`koel`), de eerste al na 1. Hij doet 0,35, een derde van een gewone klap van de fakkel (1), en breekt de aanval af
   (`sraafRaak`, via `vsTref`). Een Reinier (elite) of baas verliest wel leven, maar slaat door; de laatste klap is daar altijd van Amir. Een schild houdt de klap tegen.
 - Is het 1,1 s stil, dan landt hij, van achter Amir in diens kijkrichting. Lukt dat 4 seconden niet, dan landt hij hoe dan ook.
