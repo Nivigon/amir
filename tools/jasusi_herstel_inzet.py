@@ -16,7 +16,8 @@ een vaste versterking per clip (naar de gemiddelde kleur van de aansluitframes) 
 Keyen op de gemeten achtergrond (de herstelclip is donkerder magenta dan #FF00FF), losse eilandjes weg. Een schaal per
 clip, gelijk aan de aanvalsset: we zoeken de schaal en verschuiving die het aansluitframe (aanval 124 of aanval 27) het
 best bedekken. Het canvas is dat van de aanval (480, ax 270, voet 407). De omlijning van Grok wordt
-1,6 px dunner (dunner). Daarna jasusi_dolk.py en jasusi_kaftan.py met --sets herstel,inzet, en gen-offline-manifest.py
+1,6 px dunner (dunner). Daarna jasusi_dolk.py en jasusi_kaftan.py met --sets herstel (de inzet niet: eenkleur), en
+gen-offline-manifest.py
 
 Gebruik:  python3 tools/jasusi_herstel_inzet.py              schrijft de sets, groot en klein, en print de maten
           python3 tools/jasusi_herstel_inzet.py --blad map   ook een contactsheet met de aansluitframes in map
@@ -171,6 +172,38 @@ def dunner(im, px=1.6):
     return Image.fromarray(a.astype(np.uint8), 'RGBA')
 
 
+def eenkleur(rgba):
+    """inzet, na alles (29-12-2026): jasusi_kaftan.py zag de olijfgroene zweem voor kaftan aan en maakte muts, handen en sloffen per
+    beeld grijs, dus de inzet slaat jasusi_dolk.py en jasusi_kaftan.py over. Hier krijgen huid, muts en leer een tint, de kaftan een creme,
+    het lemmet staal, en het grondstreepje bij zijn achterste slof gaat weg"""
+    a = rgba.astype(np.float32); c = a[..., :3] / 255
+    vast = a[..., 3] > 128
+    dun = vast & ~ndi.binary_opening(vast, np.ones((7, 1))); ys = np.where(vast)[0]
+    dun[:ys.max() - 14] = False
+    a[..., 3] = np.where(ndi.binary_dilation(dun, iterations=2) & ~ndi.binary_opening(vast, np.ones((7, 1))) & (np.arange(a.shape[0])[:, None] > ys.max() - 16), 0, a[..., 3])
+    mx, mn = c.max(-1), c.min(-1); d = mx - mn + 1e-6; s = d / (mx + 1e-6)
+    r, g, b = c[..., 0], c[..., 1], c[..., 2]
+    h = np.where(mx == r, ((g - b) / d) % 6, np.where(mx == g, (b - r) / d + 2, (r - g) / d + 4)) * 60
+    rood = vast & (s > .25) & ((h < 13) | (h > 300)) & (mx > .12)
+    lab, n = ndi.label(ndi.binary_closing(rood, iterations=2)); vest = np.zeros(vast.shape, bool)
+    if n:
+        maat = ndi.sum(rood, lab, range(1, n + 1)); vest = np.isin(lab, np.where(maat >= maat.max() * .25)[0] + 1)
+    laag = np.arange(a.shape[0])[:, None] > ys.min() + .72 * (ys.max() - ys.min())
+    vest = ndi.binary_dilation(vest & ~laag, iterations=2)
+    def zet(m, tint, sat=None):
+        w = ndi.gaussian_filter(m.astype(np.float32), .7)[..., None] * vast[..., None]
+        S = s if sat is None else np.minimum(s, sat); lo = mx * (1 - S); q = tint / 60
+        doel = np.stack([mx, lo + (mx - lo) * q, lo], -1)
+        c[:] = c * (1 - w) + doel * w
+    warm = s >= .36
+    zet(warm & (h > 31) & (h < 170), 27)
+    zet(rood & ~vest, 24)
+    zet(~warm & (s > .06) & (h > 44) & (h < 175), 40)
+    zet((mx > .5) & (s > .05) & (h >= 175) & (h < 330), 40, .06)
+    a[..., :3] = c * 255 * np.array([.935, .935, .935])       # even licht als de ren en de aanval
+    return a.clip(0, 255).astype(np.uint8)
+
+
 def gemiddeld(rgba):
     m = rgba[..., 3] > 250
     return rgba[..., :3][m].astype(np.float64).mean(0)
@@ -195,8 +228,10 @@ def romp_x(rgba):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--blad', default='')
+    ap.add_argument('--set', default='', help='alleen deze set')
     arg = ap.parse_args()
     for naam, S in SETS.items():
+        if arg.set and naam != arg.set: continue
         clip = frames(S['clip'])
         houd = [i for a, b in S['houd'] for i in range(a, b + 1)]
         refnr = houd[0]                        # de maat komt van het beginbeeld (aanval 124, ren 22), daar is de pose gelijk
@@ -269,6 +304,7 @@ def main():
             for f in glob.glob(d + '/*.png'): os.remove(f)
         for i, b in enumerate(beelden):
             im = dunner(Image.fromarray(b)); n = im.width
+            if naam == 'inzet': im = Image.fromarray(eenkleur(np.asarray(im)))
             im.save(os.path.join(uit, f'{naam}_{i:03d}.png'))
             im.resize((n // 2, n // 2), Image.LANCZOS).save(os.path.join(kuit, f'{naam}_{i:03d}.png'))
         print(f'  {len(beelden)} frames naar enemies/jasusi/{naam}/ (clipframes {S["houd"]})')
