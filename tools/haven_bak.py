@@ -60,6 +60,10 @@ def boot():
     sp = b[:water][::-1][:round(.32 * A)].copy(); sp[..., :3] *= .55; sp[..., 3] *= np.linspace(.62, .1, len(sp))[:, None]
     bewaar('boot_spiegel', cv2.GaussianBlur(sp, (0, 0), sigmaX=5, sigmaY=2))
     b = b[:water]; b[-14:, :, :3] *= np.linspace(1, .55, 14)[:, None, None]; bewaar('boot', b); bewaar('boot_ver', schaal(b, .25))
+    # de zijkant van de boot onder de bovenrand (RAND, in pixels van boot.webp): komt voor Amirs voeten langs als hij aan dek staat
+    RAND = [(0, 500), (45, 528), (100, 545), (200, 572), (300, 590), (400, 604), (500, 613), (600, 621), (700, 626), (800, 630), (1000, 634), (1100, 637), (1291, 636), (1391, 632), (1491, 627),
+            (1591, 621), (1691, 612), (1791, 598), (1891, 582), (1991, 561), (2091, 538), (2136, 528), (2182, 500)]
+    r = np.interp(np.arange(b.shape[1]), *zip(*RAND)); v = b.copy(); v[..., 3] *= np.clip(np.arange(len(b))[:, None] - r[None], 0, 1); bewaar('boot_voor', v[500:660])
 def steiger():
     s = schaal(sleutel(bron('steiger'), 60), .88); y = np.arange(s.shape[0]) - (2.78 - 1.66) * A
     s[..., 3] *= 1 - np.clip(y / 10, 0, 1)[:, None] * .82; bewaar('steiger', s)      # onder water vagen de palen weg
@@ -82,7 +86,7 @@ def verte():
         i = schaal(waas(lees(S + 'verte/palm_0%d.webp' % p), .4), s); leg(D, i, x * A - i.shape[1] / 2, hoog - i.shape[0])
     h = round(.12 * A); D[-h:, :, :3] = np.where(D[-h:, :, 3:] > 250, D[-h:, :, :3], (172, 196, 210)); D[-h:, :, 3] = 255   # een lage zandoever
     bewaar('oever', D, q=86)
-    m = schaal(m, 1.08); bewaar('huizen_l', m[:, int(7397 * 1.08):int(7397 * 1.08) + round(11.55 * A)], q=88); bewaar('huizen_r', m[:, int(3095 * 1.08):int(3095 * 1.08) + round(5.4 * A)], q=88)
+    m = schaal(m, 1.08); bewaar('huizen_l', m[:, int(7397 * 1.08):int(7397 * 1.08) + round(11.37 * A)], q=88); bewaar('huizen_r', m[:, int(3095 * 1.08):int(3095 * 1.08) + round(5.4 * A)], q=88)
 def water():
     # het wateroppervlak van de overkant (boven) tot onder de steiger, en twee vellen met lichte streepjes die er in het spel overheen schuiven
     W, n = 33 * A, round(3.9 * A); t = np.linspace(0, 1, n)[:, None]
@@ -92,10 +96,30 @@ def water():
         r = nd.gaussian_filter(np.random.default_rng(zaad).standard_normal((900, 2400)).astype(np.float32), (fy, fx), mode='wrap'); r /= r.std()
         z = 1 / (.13 + np.linspace(0, 1, n) * .42 * 1.19); mx = (((np.arange(W) - W / 2)[None] * (z[:, None] / 2.6) * .9 + W) % 2400).astype(np.float32)
         return cv2.remap(r, mx, np.repeat(((z * 99.2) % 900)[:, None], W, 1).astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_WRAP)
-    do = np.clip((rimpel(2, 26, 1.6) - .75) * 1.3, 0, 1)[..., None]; w *= 1 - .22 * do
+    do = np.clip((rimpel(2, 26, 1.6) - .75) * 1.3, 0, 1)[..., None]; w *= 1 - .07 * do
     oever = np.exp(-(np.arange(n) / 5.) ** 2)[:, None, None] * .8; w = w * (1 - oever) + np.array((168, 196, 212), np.float32) * oever
     bewaar('water', np.dstack([w, np.full((n, W), 255, np.float32)])[..., :3], q=88)
-    for naam, zaad in (('golf_1', 1), ('golf_2', 7)):
-        li = np.clip((rimpel(zaad, 15, 1.1) - 1.05) * 1.6, 0, 1); i = np.zeros((n, W, 4), np.float32); i[..., :3] = (206, 226, 214); i[..., 3] = li * 150; bewaar(naam, i, q=80)
+def golven():
+    # het bewegende water: 24 beelden die rond lopen (HAVEN.golf). Een som van golven die elk een heel aantal keer rondgaan per lus, op een vlak dat naar
+    # de overkant wegloopt; lichte streepjes waar het water hoog staat, donkere ertussen. Elf Amir breed, de randen lopen in elkaar over
+    T, S, br, rand = 24, .5, 11, 1.0; W, n, o = round(br * A * S), round(3.9 * A * S), round(rand * A * S); rng = np.random.default_rng(5)
+    # elke golf hoort bij een diepte (d: 0 de overkant, 1 vooraan) en leeft alleen rond die hoogte: zo blijven de streepjes overal liggen, en worden ze naar voren groter
+    x = np.arange(W + o)[None]; rij = np.arange(n)[:, None]; F = {}
+    for i in range(1100):
+        d = (i + rng.random()) / 1100 * 1.16 - .08; c = max(d, 0); mid = d * n; br_ = 10 + 46 * c; px, py = 34 + 210 * c, 4.6 + 17 * c
+        kx, ky = rng.normal(0, 1) * 6.283 / px, (1 + rng.normal(0, .3)) * 6.283 / py; k = int(rng.choice([1, 1, 2, 2, 3])) * int(rng.choice([1, 1, 1, -1]))
+        r0, r1 = max(0, int(mid - 3 * br_)), min(n, int(mid + 3 * br_)); q = rij[r0:r1]
+        if k not in F: F[k] = np.zeros((n, W + o), np.complex64)
+        F[k][r0:r1] += np.exp(-((q - mid) / br_) ** 2 / 2 + 1j * (ky * q + rng.uniform(0, 6.283))) * np.exp(1j * kx * x)
+    maat_ = np.sqrt(sum((np.abs(f) ** 2).mean(1, keepdims=True) for f in F.values()) / 2)
+    vellen = []
+    for t in range(T):
+        h = sum((f * np.exp(-2j * np.pi * k * t / T)).real for k, f in F.items()) / maat_
+        u = np.linspace(0, 1, o)[None]; h = np.hstack([h[:, W:] * np.cos(u * np.pi / 2) + h[:, :o] * np.sin(u * np.pi / 2), h[:, o:W]])
+        li, do = np.clip((h - 1.1) * 1.3, 0, 1), np.clip((-h - .8), 0, 1); al = np.maximum(li * 150, do * 62); w = (li > do)[..., None]
+        vellen.append(np.dstack([np.where(w, (206, 226, 214), (62, 46, 22)), al]).astype(np.float32))
+    from PIL import Image                              # opencv bewaart de doorzichtigheid altijd zonder verlies: vier keer zo groot
+    for i in range(0, T, 6):
+        p = U + 'golf_%d.webp' % (i // 6 + 1); Image.fromarray(np.vstack(vellen[i:i + 6]).clip(0, 255).astype(np.uint8)[..., [2, 1, 0, 3]]).save(p, quality=60, alpha_quality=55, method=6); print(p, os.path.getsize(p) // 1024, 'KB')
 if __name__ == '__main__':
-    for f in [globals()[k] for k in sys.argv[1:]] or [gebouwen, boot, steiger, spullen, verte, water]: f()
+    for f in [globals()[k] for k in sys.argv[1:]] or [gebouwen, boot, steiger, spullen, verte, water, golven]: f()
