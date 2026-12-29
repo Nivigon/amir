@@ -116,6 +116,10 @@ async function geheim(){
   const g = await start(1440, 900), { p, K } = g, op = (f, a, t = 20000) => p.waitForFunction(f, a, { timeout: t, polling: 16 }).then(() => true, () => false);
   const zetBak = i => p.evaluate(i => { hvDraai = (-32 / 180 - i / HAVEN.rad.n * 2) * Math.PI; }, i), spring = async i => { await g.zet(27.4, 0.21, -1); await zetBak(i); await p.waitForTimeout(200);
     const x = await p.evaluate(i => hvBakPlek(i).x, i); await g.zet(x + 0.02, 0.21, -1); await K.press('ArrowUp', { delay: 60 }); await op(() => !onGround, null, 2000); await op(() => onGround || hvG.fase, null, 4000); };
+  // het spijkertje: om de zoveel rondes, en zonder is het een gewone bak
+  const rij = await p.evaluate(() => { const uit = [], was = hvGRonde, bij = { h: 90 }, los = { h: 0 }; for (const n of [was(), HAVEN.geheim.ronde]){ hvGRonde = () => n; hvGN = { n: 0, onder: false, aan: false }; let s = ''; for (let i = 0; i < 14; i++){ hvGNagel(bij); hvGNagel(bij); hvGNagel(los); s += +hvGN.aan; } uit.push(s); } hvGRonde = was; return uit.join(' '); });
+  zeg(rij === '01010101010101 00000010000001', 'het spijkertje: in dit level om de ronde, anders een op de zeven', rij);
+  const nagel = aan => p.evaluate(aan => { hvGN.aan = aan; }, aan); await nagel(false); await spring(3); zeg(await p.evaluate(() => !hvG.fase && onGround), 'zonder spijkertje is het een gewone bak'); await nagel(true);
   await spring(4); zeg(await p.evaluate(() => !hvG.fase && onGround && ph > -5), 'in een gewone bak kun je niet springen');
   await spring(3); zeg(await p.evaluate(() => hvG.fase === 'bak' && exeAmirWeg()), 'in de bak met de spijker wel, en je bent uit beeld');
   zeg(await op(() => hvG.fase === 'kamer'), 'onderin kiept hij je de ruimte in'); await p.waitForTimeout(700);
@@ -126,7 +130,7 @@ async function geheim(){
   await K.down('ArrowLeft'); await op(() => vhA(world) + HAVEN.nul < 29.5); await K.up('ArrowLeft'); await p.waitForTimeout(200); await K.press('e', { delay: 60 });
   zeg(await op(() => { const b = binnenBij(world); return b && b.hof === 'molen' && onGround && !hvG.fase; }, null, 5000), 'door het luik sta je in de molen');
   // en er weer uit springen zolang de bak nog boven de kade is
-  await p.waitForTimeout(700); await spring(3); const in_ = await p.evaluate(() => hvG.fase); await p.waitForTimeout(150); await K.press('ArrowUp', { delay: 60 }); await op(() => !hvG.fase, null, 2000); await op(() => onGround, null, 4000); const w = await g.waar(); zeg(in_ === 'bak' && w.og && Math.abs(w.y - 0.21) < 0.03 && await p.evaluate(() => !hvG.fase), 'je kunt er ook weer uit springen', w);
+  await p.waitForTimeout(700); await nagel(true); await spring(3); const in_ = await p.evaluate(() => hvG.fase); await p.waitForTimeout(150); await K.press('ArrowUp', { delay: 60 }); await op(() => !hvG.fase, null, 2000); await op(() => onGround, null, 4000); const w = await g.waar(); zeg(in_ === 'bak' && w.og && Math.abs(w.y - 0.21) < 0.03 && await p.evaluate(() => !hvG.fase), 'je kunt er ook weer uit springen', w);
   await g.stop();
 }
 async function deuren(){
