@@ -7,6 +7,12 @@ heet gewoon sand snake. In de code blijven de codenamen (`zwart`, `knock`, `fosf
 **Aankijken** (Tom, 13-12-2026, overal): het trucje van de fosforslang (gebukt stilzitten terwijl ze aanvallen) werkt
 alleen als Amir de dichtstbijzijnde aankijkt (`fosforKijkt`, in `fosforGroepStap`). Met je rug naar ze toe bijten ze gewoon.
 
+**De lage zwaai op de Stoneglow** (`fosforKets`, `FOSFOR_KETS`, Tom 29-12-2026): hij doodt met opzet alleen de dichtstbijzijnde (bij andere vijanden
+raakt een zwaai iedereen in zijn bereik). Op de andere in zijn bereik ketst hij zichtbaar af: een tik, vonken (niet met de stokken), steengruis en een duwtje
+van zo'n 60 px. Dichtstbijzijnd telt vanaf `playerX()`, niet vanaf `world`: in de
+tekenlus is dat het midden van de camera, en dan ging soms de verste dood. Niet bij de golf van de grondklap, die telt wie hij raakt (`gkGeraakt`). Een gast stuurt `fosforKets`, de host duwt. Test: `node
+tools/fosfor_zwaai_test.js`, met een gast `tools/mptest.js --kooiman`.
+
 ## slangen: kleur, zicht en patrouille
 
 `SNAKE_DIRS`, `slangZiet`, `startPatrouille`, `slangSchuif`. De zwarte slang (`k: 'zwart'`) en de knockslang (`k: 'knock'`) zijn spuwers: ze bijten niet maar spuwen gif (`spit`, `updateVenom`), blijven op afstand, draaien om bij een ravijn en volgen je ook buiten beeld. Of een slang een spuwer is beslist `spuwer(s)` (gebruik die, niet `=== 'zwart'`, voor nieuw spuwer-gedrag). De knockslang is jade/violet (`enemies/slang1_knock/`, een recolour van slang1) en zijn goo (`enemies/slang1_knock/venom.png`, `venomKnockImg`, `v.knock` op elke druppel) doet geen schade maar duwt Amir `KNOCK_CELLEN` level-maker cellen terug (`knockVenomRaak`, zet de bestaande `knock`-snelheid); die terugstoot duwt gewoon door, ook een ravijn in of een platform af. Test 43 is het proefstuk

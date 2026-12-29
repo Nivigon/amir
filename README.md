@@ -346,7 +346,7 @@ Amir vecht op drie manieren: met de **speer** (Spear, Mkuki), met twee **stokken
 
 Met de speer heb je in elk level **stof in de ogen** (bukken en F vasthouden, op de telefoon de joystick omlaag en de aanvalsknop vasthouden; even tikken blijft de lage zwaai): Amir schraapt zijn speerpunt over de grond en gooit een waaier zand naar voren. Een vijand die hem aankijkt en dichtbij genoeg staat schreeuwt het uit, is even blind en dwaalt heen en weer, en je volgende treffer telt dubbel. Dat werkt op de bandiet, de schildbandiet, de kruisboogbandiet, de zweepman, de kooiman en de slangen; bazen trekken zich er niets van aan. Daarna moet hij 8 seconden afkoelen: dat zie je aan zijn vak in de actiebalk (op de telefoon aan de tegel naast de lage zwaai).
 
-De lage zwaai (bukken en aanvallen) heeft iedereen met de speer. Hij raakt slangen, fosforslangen, de schorpioen, hyena's en de panter als hij na een sprong plat ligt. Na een zwaai herlaadt hij 1,4 seconde voor je hem opnieuw kunt doen; dat zie je aan zijn vak in de actiebalk, dat donker wordt en weer vrijdraait. Een misser kost de lading ook. In de sandbox stel je onder **Lage zwaai** in hoe lang het herladen duurt.
+De lage zwaai (bukken en aanvallen) heeft iedereen met de speer. Hij raakt slangen, fosforslangen, de schorpioen, hyena's en de panter als hij na een sprong plat ligt. Na een zwaai herlaadt hij 1,4 seconde voor je hem opnieuw kunt doen; dat zie je aan zijn vak in de actiebalk, dat donker wordt en weer vrijdraait. Een misser kost de lading ook. In de sandbox stel je onder **Lage zwaai** in hoe lang het herladen duurt. Van de fosforslangen (Stoneglow) doodt een zwaai alleen de dichtstbijzijnde; op de andere ketst hij af met vonken en ze schuiven een stukje weg.
 
 ## Op je telefoon zetten
 

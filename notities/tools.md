@@ -514,6 +514,8 @@ vol doek, het geheugen van zijn doeken, en geen hapering bij de Blast, ook niet 
 `node tools/vuurkooi_test.js` (een halve minuut) zet hem in City Survival tegenover de kooiman: de kooi in zijn open moment, zijn slag afbreken, het vuur, de hete kooi
 (`KOOI_HEET`) en wat de tester-log van de fakkel telt. `--deel oud` of `heet` voor een deel, `--shots map` voor beelden. Niet naast een zware test: de tijd tot zijn volgende slag is echte tijd.
 
+`node tools/fosfor_zwaai_test.js [uitmap]` (een halve minuut): de lage zwaai op drie Stoneglows doodt de dichtstbijzijnde en ketst af op de andere, ook met de stokken.
+
 `node tools/chaser_klim_test.js [uitmap]` laat de chaser in straat 3 van The Back Streets achter Amir aan klimmen en weer naar beneden springen, in vaste stapjes (een halve minuut).
 
 `node tools/chaser_lucht_test.js` duwt en verdooft de chaser midden in zijn galerijsprong en klimsprong (de schouderstoot van Torch met de echte toetsen, daarna in
