@@ -200,7 +200,12 @@ in `mentor_spoor.json` en `gids.json` (en in die van The Spear en The Blind Stri
   de grond. 3,8 s. In het oude spoor gleed hij hier 1,6 s staand door.
 - **Stuk 6, het ravijn**: dezelfde start, een lage laatste pas en dan dezelfde sprong; in de lucht altijd `sprong`, nooit `groot`. 4,2 s.
 - Alleen de race is nog het gewone spoor. Een stuk erbij is een functie in `SPOREN` (per spoor de stukken).
-- Open: het omdraaien gaat nog in een beeld, en tussen rennen en inzakken zit geen tussenbeeld.
+- **Omdraaien** (goedgekeurd door Tom, 29-12-2026): echte stappen op zijn plek, uit een eigen Grok-clip. `tools/gids_draai.py` maakt er twee
+  vellen van: `draai` (na het rennen, van links naar rechts, 0,87 s) en `draai_b` (voor hij vertrekt, 0,7 s; het spel spiegelt hem, dus het licht
+  zit aan de andere kant). In `gids_timing.py` zijn dat `vertrekken` en `aankomen`; elk stuk werd er zo'n 1,4 s langer van. Midden in de speerval
+  draait hij niet om (`rechtop`), en de race heeft geen draai. Samen 0,54 MB. Na `gids_bouw.py` zonder argumenten zijn de twee vellen uit
+  `gids.json` weg: draai dan `gids_draai.py` opnieuw, voor `gids_timing.py`.
+- Open: tussen rennen en inzakken zit geen tussenbeeld.
 
 ### De gele speer (29-12-2026)
 

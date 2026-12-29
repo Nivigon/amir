@@ -366,6 +366,9 @@ def bouw(alleen=None):
         for rij in info['spoor']['segs']:
             for k, e in enumerate(rij):
                 if e and e[1] >= 0: rij[k] = [e[0], e[1] // info['anims'][e[0]]['stap']]
+    if alleen:                                                     # de vellen van gids_draai.py blijven staan
+        for naam in oud['anims']:
+            info['anims'].setdefault(naam, oud['anims'][naam])
     # de controle: hoe hoog staat de gids in zijn vel, naast Amir
     im, (x, y) = None, info['anims']['idle']['f'][0][:2]
     w, h = info['anims']['idle']['f'][0][2:4]
