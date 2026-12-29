@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 29-12-2026 | In de les van Full Circle (Test 115) krijgt een open vijand een gouden ring die leegloopt, met een tingel, en na de trage bandiet zegt de gids dat het in het echt sneller gaat: F traint op echte snelheid, E gaat door. Keuzes van Claude: de ring als teken, twee keer raak per training, daarna weer de vraag. De ring staat nog nergens anders | Tom vroeg of er een signaal is dat hij open staat (alleen een blinde vijand had sterretjes) en wilde kunnen trainen of doorgaan | notities/tutorial.md |
 | 29-12-2026 | De laadkaarten van straat 2, 3 en 5 noemen nu ook de tips uit het Kill Book die ontbraken: gooi bij de Whip Man pas na zijn slag, vecht tegen de Chaser zoals tegen de Bandit, en gooi zelf eerst bij de Crossbowman (`nieuw.tips`; `tip` blijft de regel na een val) | Tom vroeg of de kaarten echt geven wat een beginner nodig heeft; de keuze van de regels is van Claude | notities/kill-book.md |
 | 29-12-2026 | De gewone ground slam doodt een schorpioen met een health-balk niet: hij houdt een half leven over en stormt door. Pas met Ground slam: heavier is hij in een klap dood | Tom wil dat zonder upgrade nog niet; het staat daarom ook niet in het Kill Book | notities/stokken.md |
 | 29-12-2026 | Je speer gooien naar de Stoneglow kan nu, alleen als hij duidelijk daalt (van ver); hij raakt er een en de andere twee vallen meteen aan | Tom wil dat gooien kan, maar ze zijn klein | notities/slangen.md |

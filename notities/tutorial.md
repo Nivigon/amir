@@ -297,6 +297,12 @@ Test: `node tools/slangles_test.js [uitmap]`.
   `sparKnoppen`). Hij haalt traag uit; mist hij, dan staat hij `SPAR.open` seconden uit te hijgen in zijn stahouding. Alleen de
   draai telt dan; te vroeg steken, een worp of zand ketst af en de gids zegt waarom. Na `SPAR.n` keer valt hij. E slaat hem
   over (`over`), dan rent hij weg (`sparWeg`). Het wolkje boven zijn hoofd wisselt tussen Roll en Close: stab.
+- **De gouden ring** (`FC_RING`, `fcRingTeken`, `fcRingVijand`, aan met `fcRingAan`): om wie open is, en hij loopt leeg met de tijd
+  die je nog hebt, met een tingel als hij verschijnt. Ook om de blinde pop, in plaats van de ring met seconden (`popRing`).
+  Buiten deze les heeft een vijand die mis sloeg nog geen teken; een blinde heeft de sterretjes (`stofTeken`).
+- **Trainen op echte snelheid**: na de trage bandiet (`mentor.sp.fase` van `les` naar `vraag`) zegt de gids dat het in het echt
+  sneller gaat. F: een bandiet op het gewone tempo met `FC.openT` en zonder wolkje boven zijn hoofd (`echt`, `sparEcht`), na
+  twee keer raak weer de vraag. E: door naar de poort. Gemeten: rol je weg en draai je meteen om, dan is er van de 0,9 s nog 0,3 s over.
 - De ren naar de poort (`seg: 1`) hangt nu aan dit station in plaats van aan de laatste combo, dus het spoor van de gids blijft.
 
 Test: `node tools/blindstrike_test.js --fc`.
