@@ -30,6 +30,8 @@ en dan het **slot** in de stijl van Survival (een of twee golven van voren en va
 zie `notities/spion.md`). Easy: twee spionnen minder en meer tijd bij de tonnen. Nightmare: vijf spionnen meer, minder tijd en geen kaart. Na een val voorbij
 de kaart begin je op de markt (`deal.markt`). De plaatsen van de tonnen schuiven dan mee in `wijkZwaar`.
 
+**Straat 8**: Jasusi komt een keer langs tussen ronde 1 en 2, per modus anders (zie `notities/spion.md`).
+
 **Oude voortgang**: The Night Market was straat 7 (index 6) en is nu straat 8 (`WIJK_7`, index 7). `wijkLees` zet oude voortgang om (`v: 2`, `wijkVerhuis`): de speerpunten
 verhuizen mee, en `oud` onthoudt wie de zeven straten al uit had. Die houdt zijn titels en de guide van Jasusi, en krijgt niet nog eens Play Points voor die modus.
 

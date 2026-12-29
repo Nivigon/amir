@@ -9,11 +9,11 @@ met dezelfde paden als lagen.json en executie.json, zodat het spel alleen van ma
 
 De zones worden per beeld gezocht: kleding op tint, huid op de bruine tint, en de baard als het enige dikke,
 zwarte vlak dat tegen de huid van het hoofd ligt (de inktlijnen zijn te dun en vallen eruit). De vlecht, de scheuren,
-de brandrand en het lapje komen uit tools/joyembe_uiterlijk.py. Een paar beelden: python3 tools/joyembe_wachten.py 0 87 e089
+de brandrand en het lapje komen uit tools/joyembe_uiterlijk.py, de ravenvleugel op hun speer uit tools/joyembe_speer.py. Een paar beelden: python3 tools/joyembe_wachten.py 0 87 e089
 
 Daarna: de klein-set van wacht1/ en wacht2/ (alleen die mappen, met verwerk uit tools/gen-klein.py) en python3 tools/gen-offline-manifest.py. Vereist Pillow, numpy en opencv.
 """
-import os, sys, glob
+import os, sys, glob, json
 from multiprocessing import Pool
 sys.dont_write_bytecode = True
 import numpy as np, cv2
@@ -21,6 +21,7 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kooiman_kleur import naar_hsv, hertint
 import joyembe_uiterlijk as uiterlijk
+import joyembe_speer as speer
 
 ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'enemies/schildbandiet')
 WACHT = {'wacht1': dict(huid=0.56, laag=0.50, hoog=0.96, tint=42, verz=0.07, mantel=(238, .40, .06, .22)),
@@ -59,6 +60,20 @@ def baard(op, h, s, v, huid, kwast=9):
     return m & (buiten > 2.2)                          # de inktlijn langs de rand blijft
 
 
+def snor(b, op, s, v, huid):
+    """De snor en de baardrand langs de wang liggen los van de baard: het dikke zwart ernaast, niet hoger dan de neus (de wenkbrauwen blijven donker)."""
+    if b.sum() < 150:
+        return b
+    dik = cv2.morphologyEx((op & (v < .27) & ((s < .5) | (v < .15))).astype('uint8'), cv2.MORPH_OPEN, K(5))
+    ys = np.nonzero(b)[0]; Y = np.arange(op.shape[0])[:, None]
+    mag = (dik > 0) & (cv2.dilate(huid.astype('uint8'), K(13)) > 0) & (Y > ys.min() - 9) & (Y < np.percentile(ys, 45))
+    m = b.copy()
+    for _ in range(5):
+        m |= (cv2.dilate(m.astype('uint8'), K(7)) > 0) & mag
+    buiten = cv2.distanceTransform(np.pad(op.astype('uint8'), 2), cv2.DIST_L2, 3)[2:-2, 2:-2]
+    return b | m & (buiten > 2.2)
+
+
 def maak(im, w):
     a = np.array(im.convert('RGBA')).astype(float); rgb = a[..., :3]
     h, s, v = naar_hsv(rgb); op = a[..., 3] > 128
@@ -78,6 +93,7 @@ def maak(im, w):
         n, lab, st, _ = cv2.connectedComponentsWithStats(zwart)
         if n > 1 and st[1:, 4].max() > 50:
             b = cv2.dilate((lab == 1 + st[1:, 4].argmax()).astype('uint8'), K(7)).astype(bool) & op & (v < .25) & (s < .45)
+    b = snor(b, op, s, v, huid)
     for m, t in ((blauw, (46, .36, .15, .48)), (groen, (30, .26, .12, .32)), (paars, w['mantel']), (rood, (357, .76, .16, .62))):
         rgb = hertint(rgb, m & ~b, *t)
     if w['huid'] != 1:
@@ -90,12 +106,15 @@ def maak(im, w):
 
 
 def een(f):
-    from_bron = os.path.relpath(f, ROOT + '/bron'); im0 = Image.open(f)
+    from_bron = os.path.relpath(f, ROOT + '/bron'); im0 = Image.open(f); marge = None
+    with open(speer.TABEL) as t:
+        tabel = json.load(t)
     for w, k in WACHT.items():
         im, b = maak(im0, k); im = uiterlijk.aankleden(from_bron, im, b, ROOT + '/bron', w, lambda i: maak(i, k)[0])
+        im, marge = speer.vleugel(from_bron, im, tabel)
         doel = os.path.join(ROOT, w, from_bron); os.makedirs(os.path.dirname(doel), exist_ok=True)
         im.save(doel, optimize=True)
-    return None if b.any() else from_bron
+    return from_bron, marge, b.any()
 
 
 def main():
@@ -104,8 +123,13 @@ def main():
     if len(sys.argv) > 1:                              # alleen deze nummers; met een e ervoor die van de executie
         fs = [f for f in fs if ('e' if 'executie' in f else '') + str(int('0' + ''.join(filter(str.isdigit, os.path.basename(f))))) in sys.argv[1:]]
     with Pool() as p:
-        leeg = [x for x in p.map(een, fs) if x]
-    print('zonder baard (een speer, een rug of een los stuk):', *leeg)
+        uit = p.map(een, fs)
+    print('zonder baard (een speer, een rug of een los stuk):', *[f for f, _, b in uit if not b])
+    doel = ROOT + '/wachten.json'                      # de rand om een beeld waar de vleugel buiten steekt (lwLaag in index.html)
+    marges = json.load(open(doel))['marge'] if len(sys.argv) > 1 and os.path.exists(doel) else {}
+    marges.update({f: m for f, m, _ in uit if m and any(m)})
+    with open(doel, 'w') as f:
+        f.write('{"uitleg": "links, boven, rechts, onder in bronpixels, zie tools/joyembe_speer.py",\n"marge": {\n' + ',\n'.join(f'{json.dumps(k)}: {json.dumps(marges[k])}' for k in sorted(marges)) + '\n}}\n')
 
 
 if __name__ == '__main__':
