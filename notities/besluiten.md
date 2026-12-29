@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 30-12-2026 | De speren van Mwamba en Mwiba krijgen een ravenvleugel als blad, zwart met rode veerpunten, voor allebei gelijk | Drie gewone speerpunten vond Tom te conservatief; hij wilde iets van een raaf erin en koos uit snavel, vleugel en klauw de vleugel | notities/joyembe.md |
 | 30-12-2026 | Het gouden spijkertje op de bak zit er maar een op de zeven rondes van het rad in, en zonder spijkertje is het een gewone bak. In Stad 27 om de ronde, om te testen | Tom wilde het geheim nog iets moeilijker | notities/haven.md |
 | 30-12-2026 | De plons van het waterrad komt op, krult om en valt terug, en zakt breed uit als het water ophoudt. Vervangt de schuifrand over de plonzen; in een bak dekt de rand van de bak hem nog wel af | Tom: het moet natuurlijk zijn, "met name dat het water dan naar beneden gaat en valt weer" | notities/haven.md |
 | 30-12-2026 | De deur in de geheime ruimte van de haven is een gewone deur, groter dan Amir | Tom: "dat is wel een klein deurtje niet?" | notities/haven.md |

@@ -66933,7 +66933,8 @@ function lwLaad(){
   if (lwBezig) return;
   lwBezig = true; laadJsonOpen++;
   const js = p => fetch(SCHB_ROOT + p).then(r => r.ok ? r.json() : Promise.reject(r.status));
-  Promise.all([js(SCHB_LAGEN.json), js(EXE.json)]).then(([L, X]) => {
+  Promise.all([js(SCHB_LAGEN.json), js(EXE.json), js('wachten.json')]).then(([L, X, W]) => {
+    lwMarge = W.marge;
     const lagen = new Set(), exe = new Set();
     for (const k in L.sets) for (const fr of L.sets[k].frames || []) for (const st in fr) for (const l of fr[st]) lagen.add(l.src);
     for (const k in X.bewegingen) for (const fr of X.bewegingen[k].frames || []) for (const l of fr) exe.add(l.src);
@@ -66951,6 +66952,15 @@ function lwLaad(){
 function lwVrij(){ if (!schbBank.lw1) return; for (const k of ['lw1', 'lw2', 'exe1', 'exe2']) delete schbBank[k]; lwBezig = false; }
 function schbLaagImg(s, src){ const B = s.lw && schbBank['lw' + s.lw]; return B && B[src] || schbBank.lagen && schbBank.lagen[src]; }
 function exeLaagImg(s, src){ const B = s.lw && schbBank['exe' + s.lw]; return B && B[src] || schbBank.executie && schbBank.executie[src]; }
+// de ravenvleugel op hun speer steekt buiten het plaatje van de schildbandiet: hun beeld heeft daar een rand omheen (wachten.json,
+// tools/joyembe_speer.py). lwLaag geeft de laag met die rand erbij; map is EXE.map voor de lagen van de executie
+let lwMarge = null, lwLagen = new WeakMap();
+function lwLaag(s, l, map){
+  if (!s.lw || !lwMarge) return l;
+  let u = lwLagen.get(l);
+  if (!u){ const m = lwMarge[(map || '') + l.src]; u = m ? Object.assign({}, l, { dx: l.dx - m[0], dy: l.dy - m[1], w: l.w + m[0] + m[2], h: l.h + m[1] + m[3] }) : l; lwLagen.set(l, u); }
+  return u;
+}
 // een klap op het schild: bij een gewone schildbandiet een hele stand, bij een lijfwacht een halve (zes klappen voor drie standen)
 function schildAf(s){
   if (!s.lw){ s.schild--; return; }
@@ -95176,7 +95186,8 @@ function schbLagenLijst(s){
   const set = schbLagen.sets[SCHB_LAGEN.soort[s.state] || 'loop'];
   if (!set || !set.frames.length) return null;
   const fr = set.frames[Math.min(s.frame, set.frames.length - 1)];
-  return (fr && fr[SCHB_STAAT[schbStaat(s)]]) || null;
+  const lijst = (fr && fr[SCHB_STAAT[schbStaat(s)]]) || null;
+  return lijst && s.lw ? lijst.map(l => lwLaag(s, l)) : lijst;
 }
 // de lagen van de schildbandiet en van de executie (EXE) laden als dit level hem gebruikt: achter de
 // laadpoort, niet pas bij de spawn
@@ -96247,7 +96258,7 @@ function exeEindePlof(s){
 // tekenen, binnen de translate naar zijn voeten en de spiegeling van de schildbandiet (zoals exeTeken)
 function exeEindeTeken(s, gs, laag){
   const e = s.exe, E = exeBew('einde'), T = E.tijd, ms = e.t2 * 1000;
-  const teken = (l, ox, oy) => { const im = exeLaagImg(s, l.src); if (im && imgReady(im)) ctx.drawImage(l.item === 'amir' ? broekBeeld(im, im) : im, (l.dx + ox) * gs, (l.dy + oy) * gs, l.w * gs, l.h * gs); };
+  const teken = (l0, ox, oy) => { const l = lwLaag(s, l0, EXE.map), im = exeLaagImg(s, l.src); if (im && imgReady(im)) ctx.drawImage(l.item === 'amir' ? broekBeeld(im, im) : im, (l.dx + ox) * gs, (l.dy + oy) * gs, l.w * gs, l.h * gs); };
   if (e.bew === 'snee'){
     // de spasmes: korte schokjes om zijn voet, gelijk met de stoten van de spuit
     let r = 0, px = 0;
@@ -96404,8 +96415,8 @@ function exeETeken(groundY, scale, cx){            // de E boven de wankelende s
 // tekenen, binnen de translate naar zijn voeten en de spiegeling van de schildbandiet (zie de tekenlus)
 function exeTeken(s, gs){
   const e = s.exe;
-  const laag = l => {
-    let im = exeLaagImg(s, l.src);
+  const laag = l0 => {
+    const l = lwLaag(s, l0, EXE.map); let im = exeLaagImg(s, l.src);
     if (!(im && imgReady(im))) return;
     if (l.item === 'amir') im = broekBeeld(im, im);    // Amir in de executie: ook zijn broekkleur (BROEK)
     ctx.drawImage(s.flash > 0 ? whiteCopy(im, s.flash * 4) : im, l.dx * gs, l.dy * gs, l.w * gs, l.h * gs);
@@ -96452,8 +96463,8 @@ function exeSpeerPose(l, e, gs){
 // laag), die uit elkaar schuiven en om hun voet omvallen (op de trage klok); als lijk blijven ze liggen
 function exeHelften(s, gs){
   const e = s.exe, S = EXE.splijt, p = Math.min(1, e.tS / S.duur);
-  const L = e.laatste.find(l => l.item === 'schildman'); if (!L) return;
-  const im = exeLaagImg(s, L.src); if (!im || !imgReady(im)) return;
+  const L0 = e.laatste.find(l => l.item === 'schildman'); if (!L0) return;
+  const L = lwLaag(s, L0, EXE.map), im = exeLaagImg(s, L.src); if (!im || !imgReady(im)) return;
   const sn = exeBew('executie').snijlijn, P = sn.door_wond, Q = sn.door_kruin;
   const k = (Q[0] - P[0]) / ((Q[1] - P[1]) || 1);   // x per y langs de lijn
   const top = L.dy, bot = L.dy + L.h, xT = P[0] + (top - P[1]) * k, xB = P[0] + (bot - P[1]) * k;
