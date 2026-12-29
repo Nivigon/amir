@@ -2245,7 +2245,7 @@
   .abvak.on{display:block}
   .abvak>img,.abvak>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
   .abvak>svg.drank,.abvak.drank>svg:not(.drank){display:none}.abvak.drank>svg.drank{display:block}   /* C van de vuurspuwer: een vlam, en in Mwenge 9 een druppel */
-  .abvak.hel{box-shadow:inset 0 0 0 2px #ffc22e,0 0 8px rgba(255,194,46,.75)}.abvak.hel>svg.drank{filter:sepia(1) saturate(4) brightness(1.35)}   /* heldere slokken (Brighter Burning Oil) */
+  .abvak.hel{box-shadow:inset 0 0 0 2px #f0dc2a,0 0 8px rgba(240,220,42,.75)}.abvak.hel>svg.drank{filter:sepia(1) hue-rotate(18deg) saturate(3.6) brightness(1.35)}   /* slokken met Snake Oil */
   .abvak>img.klein{inset:12%;width:76%;height:76%;object-fit:contain}
   .abvak>.abgif{position:absolute;inset:10%;display:flex}.abgif svg{width:100%;height:100%}   /* het gif: het flesje uit de winkel */
   .abvak::after{content:'';position:absolute;inset:0;background:conic-gradient(transparent calc(var(--p) * 360deg),rgba(12,9,18,var(--d)) 0)}
@@ -28431,7 +28431,7 @@ function torchVuur(){
 // decodeAudioData op de gedeelde AudioContext), niet bovenaan het bestand (zie laadpoort). De pauze dempt
 // hem uit op de wandklok en onder de grond klinkt hij gedempt, zoals voorheen de ruis.
 let fakkelVuurBuf = null, fakkelVuurLaadt = false, fakkelBron = null, fakkelBedGain = null, fakkelVol = 0, fakkelGeluidKlok = null;
-function fakkelGeluidStop(){ if (fakkelBedGain) fakkelBedGain.gain.value = 0; fakkelVol = 0; }
+function fakkelGeluidStop(){ if (fakkelBedGain) fakkelBedGain.gain.value = 0; fakkelVol = 0; if (olieGain) olieGain.gain.value = 0; olieVol = 0; }
 function fakkelVuurLaad(ac){
   if (fakkelVuurBuf || fakkelVuurLaadt) return;
   fakkelVuurLaadt = true;
@@ -28459,6 +28459,7 @@ function fakkelGeluid(dtSpel, nabij){
     fakkelBron.start(0, fakkelBron.loopStart);         // meteen voorbij de stille aanloop
   }
   fakkelBedGain.gain.value = FAKKEL.geluid.vol * fakkelVol;
+  olieKnetter(ac, dt, aan, demp);                      // Snake Oil: het knettert harder (OLIE)
 }
 function cliffAt(){
   const gY = H * 0.82;
@@ -31943,7 +31944,7 @@ function vsRolVer(kant){
 function vsReset(){
   vsStoot = null; vsStootKoel = 0; vsStootN = VS.schouders.charges; vsHard = 0; vsHardRing = null; vsBowls.length = 0; for (const q of vsStuns) q.o.stokStun = 0; vsStuns.length = 0; vsLaaien.length = 0; for (const q of vsGloeit) q.o.gloei = 0; vsGloeit.length = vsGolven.length = vsVonken.length = 0;
   robN = robFlits = 0; vsLading = vsPunten() ? vsPunMax() : 1; vsHel = 0; vsExtra = vsEmp = vsWil = vsWilT = 0; vsVaart = 0; vsVaartTik = vsVaartCombo = false; vsVol = false; vsTikT = vsDrinkKoel = 0; vsMond = VS.mond; vsLaad = vsBlast = vsTerug = vsKlap = vsFontein = vsRegen = null; vsKool.length = 0; vsDrinkT = vsStilT = vsEmberKoel = vsLeegT = 0;
-  vsVuur.length = vsEmbers.length = vsMuren.length = vsBrandt.length = vsRook.length = vsPlassen.length = vsSporen.length = vfStralen.length = vlPloffen.length = 0; vlVers(); vsGloed = vsGloedWil = vsSpoorKoel = vsVulT = vsRolKnop = 0; vsRolWil = false; rosaJaagWeg();
+  vsVuur.length = vsEmbers.length = vsMuren.length = vsBrandt.length = vsRook.length = vsPlassen.length = vsSporen.length = vfStralen.length = vlPloffen.length = 0; olieReset(); vlVers(); vsGloed = vsGloedWil = vsSpoorKoel = vsVulT = vsRolKnop = 0; vsRolWil = false; rosaJaagWeg();
 }
 function vsVrij(){ return running && !dead && hurt <= 0 && !schijnLigt() && !amirVast() && !rol && !vsVast() && !fell; }
 // Mwenge 8: een vuurlading in plaats van slokken
@@ -33371,7 +33372,7 @@ function vsBackjump(){
   const xd = playerX() + kant * Math.min(vsLand(h).raak, vsBalkon(kant, h)?.voor ?? Infinity) * islotA(), hd = vsTrapH(playerX(), xd, h) ?? h, b = vsTerug;   // de straal wijst naar een vaste plek op de grond, ook terwijl hij wegvliegt
   vfSpuit({ hel, eind: 0.3, kan: () => vsTerug === b, doel: () => [xd, hd] });
   if (vsOntwerp()) vsKoolZet(kant, h, mega ? { tot: VS.mega.tot, duur: VS.mega.duur } : groot ? VS.een.kool : vsBash() ? { duur: VS.bash.vuur } : null, mega);
-  else if (!gatOp(x, h) && Math.abs(vsVloer(x, h) - h) < 30) vsMuren.push({ x, h, t: 0, lNu: x, rNu: x });
+  else if (!gatOp(x, h) && Math.abs(vsVloer(x, h) - h) < 30) vsMuren.push({ toon: vfToon(vaSpulNu()[0]), x, h, t: 0, lNu: x, rNu: x });
   vgSpeel('terugsprong'); shake = Math.max(shake, 0.26);
   if (mega){ const M = VS.mega; for (const d of M.dreun) vsKlank(...d); shake = Math.max(shake, M.schok); hitstop = Math.max(hitstop, M.stop); }   // een zware lage dreun en een korte schok
 }
@@ -33390,7 +33391,7 @@ function vsKoolZet(kant, h, meer, mega){           // meer: een langere strook d
   K.van += G.schuif; K.tot += G.schuif;             // van hoger landt het verder voor hem, even lang
   if (B){ const lang = K.tot - K.van; K.van = Math.max(B.achter + K.breed * 0.6, Math.min(K.van, B.voor - lang)); K.tot = K.van + lang; }   // een balkon is smaller dan de strook: van rand tot rand
   if (mega) vsKoolRuim(x0 + kant * (K.van - K.breed) * A, x0 + kant * (K.tot + K.breed) * A, h, x0);
-  const n0 = vsKool.length, leg = (x, h) => vsKool.push(vsKoolRand({ x, h, R: K.breed * A * (0.95 + Math.random() * 0.25), t: vsKoolWacht(x, top, kant, G.wacht), duur: K.duur, vuur, top }));
+  const n0 = vsKool.length, toon = vfToon(vaSpulNu()[0]), leg = (x, h) => vsKool.push(vsKoolRand({ toon, x, h, R: K.breed * A * (0.95 + Math.random() * 0.25), t: vsKoolWacht(x, top, kant, G.wacht), duur: K.duur, vuur, top }));
   for (let d = K.van, i = 0, xv = x0, hv = h; d <= K.tot; d += K.stap, i++){
     const x = x0 + kant * d * A, hx = vsTrapH(xv, x, hv); if (hx === null) break;   // tot de rand van een ravijn, een muur of een hoge trede; een trap van opstapjes volgt hij
     if (i) for (let n = 0; n < 9; n++){             // op een groot scherm past er een hele trede tussen twee plekken: die krijgt er zelf een
@@ -33471,7 +33472,7 @@ function vsKoolVan(m){
   if (!Array.isArray(m.l) || m.p == null || m.p === pvp.mij || !Number.isFinite(+m.h)) return;
   const n0 = vsKool.length, vuur = { op: true, van: m.p }, duur = Math.max(0, Math.min(8, +m.d || 0));   // op: door zijn vuur rollen laadt mij niet op
   const top = Number.isFinite(m.r) ? m.r : undefined, kant = m.k === 1 ? 1 : -1, w = Math.max(0, Math.min(1, +m.w || 0));   // waar zijn straal raakte
-  m.l.slice(0, 40).forEach(([x, R, h], i) => { if (Number.isFinite(x) && Number.isFinite(R)) vsKool.push(vsKoolRand({ x, h: Number.isFinite(h) ? h : +m.h, R, t: top === undefined ? -0.04 - i * 0.022 : Math.max(-2, vsKoolWacht(x, top, kant, w)), duur, vuur, top })); });   // h: op een trap ligt een plek op zijn eigen trede
+  m.l.slice(0, 40).forEach(([x, R, h], i) => { if (Number.isFinite(x) && Number.isFinite(R)) vsKool.push(vsKoolRand({ toon: vfToonVan(m.p), x, h: Number.isFinite(h) ? h : +m.h, R, t: top === undefined ? -0.04 - i * 0.022 : Math.max(-2, vsKoolWacht(x, top, kant, w)), duur, vuur, top })); });   // h: op een trap ligt een plek op zijn eigen trede
   vsKoolStrook(n0);
   if (pvp.host){ const g = pvpAnderNu(m.p); if (g && g.x != null) ndoVuur(n0, g.x); }   // N'dondo springt ook uit het vuur van een gast
 }
@@ -33709,14 +33710,15 @@ function vsMuurStap(dt){
 // slokken (kalgroot), een derde vuurpunt (kalpunt) en de Dew Gourd (dauw): een keer per ronde met zijn itemvakje, en een keer per tussenronde met C bij
 // water. Voor dat water komen er dan fonteintjes uit de grond (kalBron). Het hele team ziet ze (kb in de stand), drinken kan alleen wie zelf de Dew Gourd heeft. In een episode begint elk level met
 // een volle kalebas (kalVol), komen er geen fonteintjes en telt een level als een ronde. In Mwenge en de sandbox blijft het de oude slok met zijn wachttijd.
-// Brighter Burning Oil (helolie, van Jeradi): alles wat er bij het kopen in zit wordt helder (kal.b). Een heldere slok gaat als eerste op en geeft een helder vuurpunt
+// Snake Oil (helolie, van Jeradi; heette tot 29-12-2026 Brighter Burning Oil): alles wat er bij het kopen in zit wordt helder (kal.b), in de code heet slangenolie dus "helder".
+// Een heldere slok gaat als eerste op en geeft een helder, gifgeel vuurpunt
 // (vsHel); het vuur dat je daarmee spuwt doet hel.meer extra op wie de vlam raakt, een keer. De brandende grond verandert niet. Wat er later bij komt is gewoon.
 // Zie "De kalebas" in notities/vuurspuwer-kit.md. ALLE GETALLEN OM BIJ TE STELLEN STAAN HIER:
 const KAL = {
   buik: 171 / 143,                                  // zoveel breder is het plaatje vanaf Big belly (BREED in tools/kalebas_icoon.py)
   slokken: 4, groot: 6,                             // zoveel gaan erin, en met kalgroot
   punt: 1,                                          // kalpunt: zoveel vuurpunten erbij
-  hel: { meer: 0.25, kleur: ['#fff3a8', '#ffc22e', '#c9780a'], heet: '#8c8c8c', wit: 'rgba(255,255,255,0.35)' },   // Brighter Burning Oil: zoveel extra schade per spuw, de kleur van een helder vuurpunt, en de vlam: heet maakt hem feller (oranje wordt goud), wit legt er wit overheen
+  hel: { meer: 0.25, kleur: ['#fff9b0', '#f0dc2a', '#9a7d10'] },   // Snake Oil: zoveel extra schade per spuw en de kleur van een helder vuurpunt; de druppels en het geknetter staan bij OLIE
   dauw: { slot: 2, water: 3, tot: 5 },              // zoveel slokken uit de lucht (itemvakje) en bij water (C), en nooit verder dan tot
   water: { bij: 0.9, n: 2, klein: 0.42, op: 0.7, ver: 500 },   // bij: zo dichtbij (Amir), n: hooguit zoveel fonteintjes, klein: hun maat, op: s om op te komen, ver: niet binnen zoveel van ander water
   leegWacht: 1.5                                    // s tussen twee keer de hint dat hij leeg is
@@ -33745,7 +33747,7 @@ function kalDauwNiet(){
   return null;
 }
 // de olie van Jeradi: waarom het nu niet kan, of null
-function kalHelNiet(){ return kal.n < 1 ? 'Your calabash is empty. Fill it first.' : kal.b >= kal.n ? 'All the brew in your calabash already burns brighter.' : null; }
+function kalHelNiet(){ return kal.n < 1 ? 'Your calabash is empty. Fill it first.' : kal.b >= kal.n ? 'There is already snake oil in every sip.' : null; }
 let vsHel = 0;                                     // zoveel van de volle vuurpunten zijn helder
 // n vuurpunten uitgeven aan een spuw: is er een heldere bij, dan is het hele vuur helder en gaat er een op. Geeft de extra schade
 function vsNeemHel(n){
@@ -33753,7 +33755,7 @@ function vsNeemHel(n){
   vsHel = Math.max(0, Math.min(vsHel - hel, Math.floor(vsLading + 1e-6)));
   if (hel) tlogEffect('helolie'); return hel ? KAL.hel.meer : 0;
 }
-function vsHelNu(){ return kalAan() && (vsHel > 0 || !!(vsBlast && vsBlast.hel) || !!(vsTerug && vsTerug.hel) || vfStralen.some(s => s.hel && s.van === undefined)); }   // is het volgende vuur helder, of spuwt hij het nu: dan is de vlam op zijn fakkel witter
+function vsHelNu(){ return kalAan() && (vsHel > 0 || !!(vsBlast && vsBlast.hel) || !!(vsTerug && vsTerug.hel) || vfStralen.some(s => s.hel && s.van === undefined)); }   // is het volgende vuur helder, of spuwt hij het nu: dan druipt zijn fakkel (OLIE)
 function kalDauwKlaar(){ return kalKoop('dauw') && kal.d !== pvp.coop.ronde; }
 function kalDauw(){
   const niet = kalDauwNiet(); if (niet){ flashHint(niet); return false; }
@@ -33874,7 +33876,7 @@ function vsPlasZet(){
   vsNeem(1 / P.per); vsEmberKoel = P.tussen;
   if (vsPlassen.length >= P.max) vsPlassen.shift();
   const smal = gatOp(x - P.breed * A, h) || gatOp(x + P.breed * A, h);   // niet over de rand van een ravijn
-  vsPlassen.push({ x, h, t: 0, R: P.breed * A * (smal ? 0.45 : 0.9 + Math.random() * 0.25), vuur: -1, lont: -1, contact: vsSoort() === 'contact' });
+  vsPlassen.push({ toon: vfToon(vaSpulNu()[0]), x, h, t: 0, R: P.breed * A * (smal ? 0.45 : 0.9 + Math.random() * 0.25), vuur: -1, lont: -1, contact: vsSoort() === 'contact' });
   const m = vsMondPlek();
   for (let i = 0; i < 6; i++) vsRook.push({ x: m.x, h: m.h, vx: kant * (180 + Math.random() * 160), vh: -40 - Math.random() * 120, val: 1500, r: 3 + Math.random() * 4, t: 0, leven: 0.3 + Math.random() * 0.1 });
   vsKlank(0.08, 700, 0.1);
@@ -34045,7 +34047,7 @@ function vsAnderStap(){
     const q = vaVan(g.im), S = vsAnder[p] || (vsAnder[p] = {}), vol = shoveKlapVol(g.x || 0) * 0.7, spuwt = Array.isArray(g.vs) && !g.d;
     if (spuwt && !S.spuwt){
       const nu = () => pvp && pvp.anders[p] && pvp.anders[p].g || {}; let doel = g.vs;
-      vfSpuit({ van: p, hel: Array.isArray(g.vv) && !!g.vv[3], eind: 2, kan: () => Array.isArray(nu().vs) && !nu().d, doel: () => (doel = Array.isArray(nu().vs) ? nu().vs : doel) });
+      vfSpuit({ van: p, fak: q ? q.zwaar[0] : '', hel: Array.isArray(g.vv) && !!g.vv[3], eind: 2, kan: () => Array.isArray(nu().vs) && !nu().d, doel: () => (doel = Array.isArray(nu().vs) ? nu().vs : doel) });
       if (vol > 0.02) vgSpeel(!q ? 'spuw_kort' : q.set === 'spuwvol' ? 'spuw_lang' : q.set === 'spuw' ? 'spuw_kort' : 'terugsprong', undefined, 1, vol);
     }
     S.spuwt = spuwt;
@@ -34056,10 +34058,10 @@ function vsAnderStap(){
 // de rake klap of de stoot van een teamgenoot: de plof of het stof, en de klank
 function vsPlofVan(m){
   const x = +m.x || 0, h = +m.h || 0, kant = m.k === 1 ? 1 : -1, vol = shoveKlapVol(x);
-  if (m.fx){ vlVonken(x, h, kant); if (vol > 0.02){ vgLaad(); vgSpeel('spuw_lang', undefined, 1, 0.8 * vol); } return; }   // hij stak zijn fakkel aan (de flex)
+  if (m.fx){ vlVonken(x, h, kant, vfFakVan(m.p)); if (vol > 0.02){ vgLaad(); vgSpeel('spuw_lang', undefined, 1, 0.8 * vol); } return; }   // hij stak zijn fakkel aan (de flex)
   if (m.st){ puffWorld(x, 10, kant * 260, 1.2, h + 0.35 * CHAR_H); if (vol > 0.02) houtRaak(0.5, 0.7 * vol); return; }
   const q = mpcLijst(m.a), o = q && q.l().find(v => v.mpId === m.id);
-  vlPloffen.push({ x, h, kant, t: 0, z: vlPloffen.length + Math.floor(vsKlok * 60) % 997, o: m.r && o || null, laag: vlLaag(m.a), basis: o && o.base || 0 });
+  vlPloffen.push({ x, h, kant, toon: vfToonVan(m.p), t: 0, z: vlPloffen.length + Math.floor(vsKlok * 60) % 997, o: m.r && o || null, laag: vlLaag(m.a), basis: o && o.base || 0 });
   if (vol > 0.02){ if (m.z) vsIjzerKlank(VS_IJZER.ander, vol); else houtRaak(0.72, 0.6 * vol); }   // z: hij heeft de Heavy Iron Torch
 }
 function vsDeelStap(dt){
@@ -34277,8 +34279,8 @@ function vaSteekAan(flex){
   if (!flex){ vsKlank(0.3, 900, 0.22); return; }
   vlVonken(m.x, m.h, m.kant); if (mpCoopAan()) pvpZend({ t: 'vp', x: Math.round(m.x), h: Math.round(m.h), k: m.kant, fx: 1 });
 }
-function vlVonken(x, h, kant){                     // de plof van het aansteken: dezelfde als bij een treffer, maar achter hem
-  if (vfKan('vlam')) vlPloffen.push({ x, h, kant: -kant, t: 0, z: vlPloffen.length + Math.floor(vsKlok * 60) % 997, o: null, laag: 1, basis: 0 });
+function vlVonken(x, h, kant, fak = vaSpulNu()[0]){                     // de plof van het aansteken: dezelfde als bij een treffer, maar achter hem
+  if (vfKan('vlam')) vlPloffen.push({ toon: vfToon(fak), x, h, kant: -kant, t: 0, z: vlPloffen.length + Math.floor(vsKlok * 60) % 997, o: null, laag: 1, basis: 0 });
 }
 function vaVuurStap(dt){
   const V = vaVuur; V.t += dt; V.flits = Math.max(0, V.flits - dt / 0.7);
@@ -34522,7 +34524,26 @@ function vaMond(){
 function vaVlamMaat(){ return robMaat() * vaVuurMaat() * vsVlamK() * (1 + VA.laad * (vsGloed > 0 ? 1 : vsLaadDeel()) + (vsLaad && vsLaad.vol ? 0.06 * Math.sin(vsKlok * 40) : 0)); }
 function vaVlamTeken(w, achter, T){
   if (!T && robAan()){ robTeken(w, achter); return; }
-  if (vaVlamLos(w, achter, T) && !achter && (T ? T.fak : vaSpulNu()[0]) === 'z') vaKorfTeken(T ? T.e : vaBeeld._va, w / va.data.W);   // de Heavy Iron Torch: de vlam brandt in de korf
+  if (!vaVlamLos(w, achter, T)) return;
+  if (T ? T.hel : vsHelNu()) olieFakkel(w, T);
+  if ((T ? T.fak : vaSpulNu()[0]) !== 'z') return;   // de Heavy Iron Torch: de vlam brandt in de korf, en er waait as af
+  const e = T ? T.e : vaBeeld._va, k = w / va.data.W;
+  if (!achter) vaKorfTeken(e, k);
+  vaAsTeken(e, k, T ? T.N.hk : vl.hk);
+}
+// een paar zwarte asvlokken die van de korf af waaien, op de vaste klok, dus zonder lijst en bij teamgenoten gelijk; hk: waar de vlam heen hangt
+const VA_AS = { n: 9, duur: 1.7, hoog: 105, breed: 26, maat: [1.3, 2.7], dek: 0.8 };   // in pixels van vuur.json (Amir is 270)
+function vaAsTeken(e, k, hk){
+  const A = VA_AS, n = CB_AAN ? 4 : A.n, [x, y] = vlKopVan(e);   // Chromebook: minder vlokken
+  ctx.save(); ctx.scale(k, k); ctx.translate(x, y); ctx.fillStyle = '#17120f'; const a0 = ctx.globalAlpha;
+  for (let i = 0; i < n; i++){
+    const v = vsKlok / A.duur + i / n + vlRuis(i) * 0.08, z = i + Math.floor(v) * n, u = v - Math.floor(v);   // z: elke ronde een nieuwe vlok
+    const op = 14 + A.hoog * (0.55 + 0.45 * vlRuis(z)) * u, zij = (vlRuis(z + 31) - 0.5) * A.breed * (1 + 1.6 * u) + Math.sin(u * 7 + z) * 5 * u, sch = Math.sin(hk * Math.min(1, u * 1.6)) * op;
+    const r = A.maat[0] + (A.maat[1] - A.maat[0]) * vlRuis(z + 57);
+    ctx.globalAlpha = a0 * A.dek * Math.min(1, u * 6) * Math.min(1, (1 - u) * 2.2);
+    ctx.save(); ctx.translate(zij + sch, -op * Math.cos(hk * 0.8)); ctx.rotate(z + u * 5); ctx.beginPath(); ctx.moveTo(-r, -r * 0.3); ctx.lineTo(r * 0.2, -r * 0.7); ctx.lineTo(r, r * 0.2); ctx.lineTo(-r * 0.2, r * 0.6); ctx.fill(); ctx.restore();
+  }
+  ctx.restore();
 }
 function vaVlamLos(w, achter, T){                  // de vlam zelf; geeft terug of hij er is
   const J = va.data, e = T ? T.e : vaBeeld._va; if (!e.f || e.u || !!e.f[4] !== achter || (T ? T.leeg : stokKwijt)) return false;   // u: de vlam is uit; ontwapend (ONTW) heeft hij geen fakkel
@@ -34536,7 +34557,7 @@ function vaVlamLos(w, achter, T){                  // de vlam zelf; geeft terug 
 // de vlam van een teamgenoot: zijn maat, hoek en lengte komen mee in zijn stand (g.vv)
 function vaVlamVan(V, g){
   const v = Array.isArray(g.vv) ? g.vv : [1, 0, 1.05];
-  return { e: V.e, leeg: V.zwaar[0] === 'x', fak: V.zwaar[0], q: vlTop(+v[0] || 0, 0, 2.5), N: { set: V.set, hk: vlTop(+v[1] || 0, -2.5, 2.5), lang: vlTop(+v[2] || 1, 0.5, 2), wit: !!v[3] } };
+  return { e: V.e, leeg: V.zwaar[0] === 'x', fak: V.zwaar[0], q: vlTop(+v[0] || 0, 0, 2.5), N: { set: V.set, hk: vlTop(+v[1] || 0, -2.5, 2.5), lang: vlTop(+v[2] || 1, 0.5, 2), toon: vfToon(V.zwaar[0]) }, hel: !!v[3] };
 }
 // wat er van mijn vuur in mijn stand meegaat (pvpVang): de vlam, en waar mijn spuw nu uitkomt
 function vaZend(){
@@ -34930,7 +34951,14 @@ const VF = { dir: 'karakters/amir/vuur/vlammen/', fps: 24,
   // brand: de eerste beelden zijn een lus, de rest is het losscheuren en doven; lang: van het punt tot de tongen; aan: zo snel schiet hij uit
   // doof: het doven loopt zoveel keer sneller dan de clip; zuil: de hoogte van de fontein
   straal: { n: 74, kol: 5, b: 754, h: 174, x: 724.5, y: 96, lang: 697, brand: 36, aan: 0.2, doof: 1.6, zuil: 2 },
-  grond: { n: 32, kol: 6, b: 440, h: 105, x: 220, y: 97, lang: 431 } };
+  grond: { n: 32, kol: 6, b: 440, h: 105, x: 220, y: 97, lang: 431 },
+  // de kleur van het vuur per fakkel (z Heavy Iron Torch, w Ilúvatar): stappen [mengstand, kleur, dekking] over het gewone vuur.
+  // De vlam, de spuw, de treffer en wat hij op de grond aansteekt. Snake Oil verandert de kleur niet, dat zijn druppels (OLIE)
+  toon: { z: [['hue', '#e0700c', 0.85], ['multiply', '#ffb45a', 0.6]], w: [['hue', '#ff9c4c', 0.6], ['color-dodge', '#262626', 1], ['source-over', '#fff4e8', 0.4]]} };
+function vfToon(fak){ return VF.toon[fak] ? fak : ''; }   // fak: de eerste letter van vaSpulNu
+function vfFakVan(p){ const g = pvp && pvp.anders[p] && pvp.anders[p].g, V = g && vaVan(g.im); return V ? V.zwaar[0] : ''; }   // de fakkel van een teamgenoot
+function vfToonVan(p){ return vfToon(vfFakVan(p)); }
+function vfToonNu(){ return vfToon(vaSpulNu()[0]); }              // die van mij, nu
 const vfStralen = [];
 function vfLaad(){ va.vf = {}; va.cel = {}; for (const n of ['vlam', 'straal', 'grond']) va.vf[n] = loadQuiet([VF.dir + n + '.webp']); }
 function vfKan(n){ return !!(va && va.vf && imgReady(va.vf[n])); }
@@ -34948,10 +34976,13 @@ function vfBak(n){
   }
   return va.cel[n] = L;
 }
-function vfWarm(){ return [() => { vfBak('straal'); }, () => { vfBak('grond'); }, ...robWarm(), () => { if (vlNieuw()){ const k = vlKern(); if (k && kalAan()){ vlWit(va.vf.vlam, 'vlam'); vlWit(k, 'kern'); } } }]; }   // achter het laadscherm
-function vfCel(n, i, x, y, w, h){
+function vfWarm(){ return [() => { vfBak('straal'); }, () => { vfBak('grond'); }, ...robWarm(), () => { const L = va.cel.grond, n = vfToon(vaFakkelNu()); if (L && n) L.forEach((_, i) => vfToonCel('grond', i, L, n)); }, () => { if (vlNieuw()){ const k = vlKern(); const n = vaFakkelNu(); if (k && VF.toon[n]){ vlToon(va.vf.vlam, 'vlam', n); vlToon(k, 'kern', n); } } }]; }   // achter het laadscherm
+function vfCel(n, i, x, y, w, h, toon = ''){
   if (n === 'vlam'){ const V = VF.vlam; ctx.drawImage(va.vf.vlam, i % V.kol * V.b, Math.floor(i / V.kol) * V.h, V.b, V.h, x, y, w, h); return; }   // klein, en elk beeld in gebruik
-  const L = va.cel[n] || vfBak(n); if (L) ctx.drawImage(robAan() ? robCel(n, i, L) : L[i], x, y, w, h);   // in de sandbox is er niet vooraf gebakken
+  const L = va.cel[n] || vfBak(n); if (L) ctx.drawImage(robAan() ? robCel(n, i, L) : toon ? vfToonCel(n, i, L, toon) : L[i], x, y, w, h);   // in de sandbox is er niet vooraf gebakken
+}
+function vfToonCel(n, i, L, toon){                 // een beeld van het vuur op de grond in de kleur van een fakkel, een keer gemaakt: er liggen er veel tegelijk
+  const R = va.toon || (va.toon = {}), id = toon + n, P = R[id] && R[id].k === L.k ? R[id] : (R[id] = Object.assign([], { k: L.k })); return P[i] || (P[i] = vfVerf(document.createElement('canvas'), L[i], toon));
 }
 // de vlam op de fakkel, in de ruimte van zijn doek; q: schermpixels per pixel van vuur.json
 function vfVlam(x, y, q){ const V = VF.vlam, k = q * V.hoog / V.lijf; vfCel('vlam', Math.floor(vsKlok * VF.fps) % V.n, x - V.x * k, y + V.zak * q - V.y * k, V.b * k, V.h * k); }
@@ -35016,14 +35047,15 @@ function vlKern(){
   const uit = document.createElement('canvas'); uit.width = c.width; uit.height = c.height; uit.getContext('2d').drawImage(c, 0, 0);
   return vlKernDoek = uit;
 }
-// een vel of beeld van het vuur voor Brighter Burning Oil (KAL.hel): een witte kern met gouden randen, op doek c
-function vfHeet(c, b){
-  const w = b.naturalWidth || b.width, h = b.naturalHeight || b.height, g = c.getContext('2d'); if (c.width !== w || c.height !== h){ c.width = w; c.height = h; }
-  const op = (m, kl) => { g.globalCompositeOperation = m; if (kl){ g.fillStyle = kl; g.fillRect(0, 0, w, h); } else g.drawImage(b, 0, 0); };
-  op('copy'); op('color-dodge', KAL.hel.heet); op('source-over', KAL.hel.wit); op('destination-in'); return c;
+// een vel of beeld van het vuur in een andere kleur (VF.toon), op doek c
+function vfVerf(c, b, toon, deel = 1){               // deel: op zoveel van de maat (Chromebook)
+  const w = Math.ceil((b.naturalWidth || b.width) * deel), h = Math.ceil((b.naturalHeight || b.height) * deel), g = c.getContext('2d'); if (c.width !== w || c.height !== h){ c.width = w; c.height = h; }
+  g.globalAlpha = 1; g.globalCompositeOperation = 'copy'; g.drawImage(b, 0, 0, w, h);
+  for (const [m, kl, a] of VF.toon[toon]){ g.globalCompositeOperation = m; g.globalAlpha = a; g.fillStyle = kl; g.fillRect(0, 0, w, h); }
+  g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in'; g.drawImage(b, 0, 0, w, h); return c;
 }
-const vlWitDoek = {};                              // de twee kleine vellen van de fakkel, een keer gemaakt
-function vlWit(im, n){ return !im ? im : vlWitDoek[n] || (vlWitDoek[n] = vfHeet(document.createElement('canvas'), im)); }
+const vlToonDoek = {};                             // de twee kleine vellen van de fakkel, per kleur een keer gemaakt
+function vlToon(im, n, toon){ return !im || !toon ? im : vlToonDoek[toon + n] || (vlToonDoek[toon + n] = vfVerf(document.createElement('canvas'), im, toon)); }
 // een vlam in plakken langs een kromme; hoek 0 is recht omhoog, voet: hoe schuin zijn onderkant al staat, als deel van de hoek
 function vlVlam(g, vel, x, y, i, hoek, lang, breed, maat, voet, N = VL.plofPlak){
   const V = VF.vlam, k = V.hoog / V.lijf * maat, cx = i % V.kol * V.b, cy = Math.floor(i / V.kol) * V.h, h = V.h / N; let v = hoek * voet;
@@ -35035,21 +35067,22 @@ function vlVlam(g, vel, x, y, i, hoek, lang, breed, maat, voet, N = VL.plofPlak)
   g.restore();
 }
 // twee lagen (de vlam, dan de felle kern), elk eerst dekkend op een eigen doekje: zo zie je geen strepen waar de plakken overlappen
-function vlLagen(x, y, b, h, doe, fijn = 1, c = ctx, wit = false){   // fijn: op dit deel van de scherpte (de treffer mag grover); c: waarop (de lobby heeft een eigen doek)
+function vlLagen(x, y, b, h, doe, fijn = 1, c = ctx, toon = ''){   // fijn: op dit deel van de scherpte (de treffer mag grover); c: waarop (de lobby heeft een eigen doek); toon: de kleur (VF.toon)
   const T = c.getTransform(), s = Math.hypot(T.a, T.b) * fijn, pw = Math.ceil(b * s), phg = Math.ceil(h * s); if (!(pw > 0 && phg > 0) || pw > 4000 || phg > 4000) return;
   if (!vlDoek) vlDoek = document.createElement('canvas');
   if (vlDoek.width < pw || vlDoek.height < phg){ vlDoek.width = Math.max(vlDoek.width, pw); vlDoek.height = Math.max(vlDoek.height, phg); }
   const g = vlDoek.getContext('2d'), a0 = c.globalAlpha;
-  for (const [vel, a] of [[wit ? vlWit(va.vf.vlam, 'vlam') : robAan() ? robVel('vlam', va.vf.vlam) : va.vf.vlam, VL.dek * (1 - VL.rand)], [wit ? vlWit(vlKern(), 'kern') : robAan() ? robVel('kern', vlKern()) : vlKern(), VL.dek]]){
+  const rob = !toon && robAan();                   // de robijnfakkel (ROB) heeft zijn eigen kleuren
+  for (const [vel, a] of [[rob ? robVel('vlam', va.vf.vlam) : vlToon(va.vf.vlam, 'vlam', toon), VL.dek * (1 - VL.rand)], [rob ? robVel('kern', vlKern()) : vlToon(vlKern(), 'kern', toon), VL.dek]]){
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, pw + 1, phg + 1); g.setTransform(s, 0, 0, s, -x * s, -y * s); g.imageSmoothingQuality = 'medium'; doe(g, vel);
     c.globalAlpha = a0 * a; c.drawImage(vlDoek, 0, 0, pw, phg, x, y, pw / s, phg / s);
   }
   c.globalAlpha = a0;
 }
 // de vlam op de fakkel, in de ruimte van zijn doek; q: schermpixels per pixel van vuur.json
-function vlVlamTeken(x, y, q, N = { set: vaNu.set, hk: vl.hk, lang: vl.lang * (vsVaartToon() ? VS.vaart.staart : 1), wit: vsHelNu() }, c = ctx, klok = vsKlok){   // N: de stand van de vlam, van mij of van een teamgenoot; met Momentum klaar een langere staart; c en klok: in de lobby
+function vlVlamTeken(x, y, q, N = { set: vaNu.set, hk: vl.hk, lang: vl.lang * (vsVaartToon() ? VS.vaart.staart : 1), toon: vfToonNu() }, c = ctx, klok = vsKlok){   // N: de stand van de vlam, van mij of van een teamgenoot; met Momentum klaar een langere staart; c en klok: in de lobby
   const R = 250 * VL.maat * q * Math.max(1, N.lang / 1.55), slag = !!VL.naar[N.set], i = Math.floor(klok * VF.fps) % VF.vlam.n;
-  vlLagen(x - R, y - R, 2 * R, 2 * R, (g, vel) => { g.translate(x, y); g.scale(q, q); vlVlam(g, vel, 0, 0, i, N.hk, N.lang, vlTop(1.12 - (N.lang - 1) * 0.35, 0.85, 1.1), VL.maat, slag ? 0.92 : 0.45 + 0.5 * vlTop((VL.ren - 1) / 1.5, 0, 1), VL.plak); }, 1, c, N.wit);
+  vlLagen(x - R, y - R, 2 * R, 2 * R, (g, vel) => { g.translate(x, y); g.scale(q, q); vlVlam(g, vel, 0, 0, i, N.hk, N.lang, vlTop(1.12 - (N.lang - 1) * 0.35, 0.85, 1.1), VL.maat, slag ? 0.92 : 0.45 + 0.5 * vlTop((VL.ren - 1) / 1.5, 0, 1), VL.plak); }, 1, c, N.toon);
 }
 // een rake klap: k en o de vijand, b de klap; raak: hij verloor leven (niet op een schild), dan staan er even vlammetjes op hem
 function vlLaag(k){ return k === 'snakes' || k === 'scorps' ? 0.25 : k === 'hyenas' ? 0.55 : 1; }   // hoe hoog hij is
@@ -35057,7 +35090,7 @@ function vlPlof(k, o, b, raak){
   const m = vfKop(); if (!vlNieuw() || !m || !vfKan('vlam')) return;
   const sc = nowScale(), x = playerX(), laag = vlLaag(k), basis = o.base || 0;
   const ver = Math.min((m.x - x) * b.kant + 14 * sc, Math.max((vsLijfX(o) - x) * b.kant - 45 * sc, 100 * sc));   // op de kop van de fakkel, of eerder als de vijand dichterbij staat
-  vlPloffen.push({ x: x + b.kant * ver, h: Math.min(m.h, basis + 0.8 * laag * CHAR_H), kant: b.kant, t: 0, z: vlPloffen.length + Math.floor(vsKlok * 60) % 997, o: raak ? o : null, laag, basis });
+  vlPloffen.push({ toon: vfToon(vaSpulNu()[0]), x: x + b.kant * ver, h: Math.min(m.h, basis + 0.8 * laag * CHAR_H), kant: b.kant, t: 0, z: vlPloffen.length + Math.floor(vsKlok * 60) % 997, o: raak ? o : null, laag, basis });
   const P = vlPloffen[vlPloffen.length - 1]; if (mpCoopAan()) pvpZend({ t: 'vp', x: Math.round(P.x), h: Math.round(P.h), k: b.kant, a: k, id: o.mpId, r: raak ? 1 : 0, z: vsZwaar() ? 1 : undefined });
 }
 function vlPlofTeken(cx, scale, groundY){
@@ -35069,7 +35102,7 @@ function vlPlofTeken(cx, scale, groundY){
     if (u < VL.plof) vlLagen(-150, -120, 300, 240, (g, vel) => {   // een waaier van vlammen, terug langs de zwaai
       const op = Math.min(1, u / 0.045), uit = vlTop((VL.plof - u) / 0.14, 0, 1);
       [-2.2, -1.95, -1.7, -1.45, -1.2, -0.95].forEach((a, j) => vlVlam(g, vel, Math.sin(a) * u * 60, 8 - Math.cos(a) * u * 60, (i + j * 5) % n, a - a * 0.75 * u, (0.55 + 0.55 * op) * (0.85 + vlRuis(j + p.z) * 0.5), 0.95, mt * (0.3 + 0.62 * op) * (0.12 + 0.88 * Math.sqrt(uit)), 0.45));
-    }, 0.6);
+    }, 0.6, ctx, p.toon);
     if (u < 0.07) for (const [kl, m] of [[robAan() ? robKleur()[2] : '#faa63e', 1], ['#fff3cf', 0.68]]){   // de klap zelf: een korte ster
       const r = 46 * mt * m * (1 - u / 0.11); ctx.fillStyle = kl; ctx.beginPath();
       for (let j = 0; j < 20; j++){ const a = j / 20 * Math.PI * 2 + 0.2, q = j % 2 ? r * 0.72 : r * (0.9 + vlRuis(j) * 0.55); ctx.quadraticCurveTo(Math.cos(a - 0.12) * r * 0.75, Math.sin(a - 0.12) * r * 0.75, Math.cos(a) * q, Math.sin(a) * q); }
@@ -35082,7 +35115,7 @@ function vlPlofTeken(cx, scale, groundY){
     } }
     if (p.o && u > 0.06 && u < 0.6){               // en vlammetjes op de vijand, die met hem meegaan
       const bx = (p.o.x - p.x) / scale * -p.kant, by = p.basis - (p.o.base || 0);
-      vlLagen(bx - 90, by - 100, 180, 190, (g, vel) => { for (let j = 0; j < 4; j++){ const w = vlTop((u - 0.06 - j * 0.03) / 0.45, 0, 1); vlVlam(g, vel, bx + [14, -20, 26, -4][j], by + [52, 28, 2, -18][j] * p.laag, (i + j * 6) % n, 1.15 * (1 - w * 0.6) - j * 0.1, 1, 1, [0.5, 0.36, 0.42, 0.3][j] * mt * Math.sin(Math.PI * Math.min(1, 0.15 + w * 0.85)), 0.45); } }, 0.8);
+      vlLagen(bx - 90, by - 100, 180, 190, (g, vel) => { for (let j = 0; j < 4; j++){ const w = vlTop((u - 0.06 - j * 0.03) / 0.45, 0, 1); vlVlam(g, vel, bx + [14, -20, 26, -4][j], by + [52, 28, 2, -18][j] * p.laag, (i + j * 6) % n, 1.15 * (1 - w * 0.6) - j * 0.1, 1, 1, [0.5, 0.36, 0.42, 0.3][j] * mt * Math.sin(Math.PI * Math.min(1, 0.15 + w * 0.85)), 0.45); } }, 0.8, ctx, p.toon);
     }
     ctx.restore();
   }
@@ -35101,7 +35134,7 @@ function vfKopVan(p){
 }
 // een straal: hij volgt de fakkel (of met mond zijn mond) tot eind, of tot kan() nee zegt. Dan scheurt hij los en dooft hij op zijn plek.
 // doel(m): waar de tongen uitkomen, [x, hoogte]; hoogte null is recht vooruit
-function vfSpuit(o){ if (vfKan('straal')) vfStralen.push(Object.assign(o, { t: 0, los: -1 })); }
+function vfSpuit(o){ if (vfKan('straal')) vfStralen.push(Object.assign({ fak: vaSpulNu()[0] }, o, { t: 0, los: -1 })); }   // fak: met welke fakkel, voor de kleur
 function vfRicht(s){
   const m = s.van !== undefined ? vfKopVan(s.van) : s.mond ? vsMondPlek() : vfKop() || vsMondPlek(); if (!m) return;   // van een teamgenoot: zijn fakkel, zolang we die zien
   const [x, h] = s.doel(m), dx = (x - m.x) * m.kant, dy = h === null ? 0 : (m.h - h) * nowScale();
@@ -35114,15 +35147,15 @@ function vfStap(dt){
     const s = vfStralen[i];
     if (s.los < 0 && (s.x !== undefined || s.van !== undefined) && (s.t >= s.eind || !s.kan())) s.los = 0;
     if (s.los < 0) vfRicht(s); else s.los += dt;
-    s.t += dt;
+    s.t += dt; if (s.hel && s.los < 0) olieSpuw(s, dt);
     if (s.los * VF.fps * V.doof >= V.n - V.brand) vfStralen.splice(i, 1);
   }
 }
-// de straal van Brighter Burning Oil: hetzelfde beeld, witter gemaakt op een eigen doekje (geen tweede set beelden in het geheugen)
-let vfWitDoek = null;
-function vfStraalWit(i, x, y, w, h){
+// de straal in een andere kleur: hetzelfde beeld, bijgekleurd op een eigen doekje (geen tweede set beelden in het geheugen)
+let vfToonDoek = null;
+function vfStraalToon(toon, i, x, y, w, h){
   const L = va.cel.straal || vfBak('straal'); if (!L) return;
-  const c = vfHeet(vfWitDoek || (vfWitDoek = document.createElement('canvas')), L[i]);
+  const c = vfToonDoek || (vfToonDoek = document.createElement('canvas')); if (c._b !== L[i] || c._t !== toon){ vfVerf(c, L[i], toon, CB_AAN ? 0.5 : 1); c._b = L[i]; c._t = toon; }   // een beeld van de clip staat een paar schermbeelden
   ctx.drawImage(c, x, y, w, h);
 }
 function vfStraalTeken(cx, scale, groundY){
@@ -35133,26 +35166,26 @@ function vfStraalTeken(cx, scale, groundY){
     const i = s.los >= 0 ? Math.min(V.n - 1, V.brand + Math.floor(s.los * VF.fps * V.doof)) : Math.floor((s.t + 1.2) * VF.fps) % V.brand;
     const g = Math.max(0.16, Math.min(1, Math.pow(s.t / V.aan, 0.7))), k = s.lang / V.lang;
     ctx.save(); ctx.translate(cx + (s.x - world), groundY - s.h * scale); if (s.kant === 1) ctx.scale(-1, 1); ctx.rotate(-s.hoek);
-    ctx.scale(k * g, k * Math.min(1, 0.45 + 0.55 * g)); if (s.hel) vfStraalWit(i, -V.x, -V.y, V.b, V.h); else vfCel('straal', i, -V.x, -V.y, V.b, V.h);
+    ctx.scale(k * g, k * Math.min(1, 0.45 + 0.55 * g)); const toon = vfToon(s.fak); if (toon) vfStraalToon(toon, i, -V.x, -V.y, V.b, V.h); else vfCel('straal', i, -V.x, -V.y, V.b, V.h);
     if (robAan() && robVuur > 1) robStraalZand(s, V);
     ctx.restore();
   }
 }
 // een strook vuur op de grond: x, h het midden, b de breedte (wereld), hoog: keer de gewone hoogte (0,15 Amir), z: waar hij in de lus begint
-function vfStrook(cx, scale, groundY, x, h, b, hoog, z, alfa){
+function vfStrook(cx, scale, groundY, x, h, b, hoog, z, alfa, toon){   // toon: de kleur van de fakkel die het aanstak
   const V = VF.grond, sx = cx + (x - world); if (alfa <= 0.02 || hoog <= 0.02 || Math.abs(x - world) > W) return;
   const kx = b / V.lang, ky = hoog * islotA() / V.lang; z = Math.abs(Math.floor(z));
   ctx.save(); ctx.globalAlpha *= alfa; ctx.translate(sx, groundY - h * scale + 3 * scale); if (z % 2) ctx.scale(-1, 1);
-  vfCel('grond', (Math.floor(vsKlok * VF.fps) + z) % V.n, -V.x * kx, -V.y * ky, V.b * kx, V.h * ky); ctx.restore();
+  vfCel('grond', (Math.floor(vsKlok * VF.fps) + z) % V.n, -V.x * kx, -V.y * ky, V.b * kx, V.h * ky, toon); ctx.restore();
 }
 function vfGrondTeken(cx, scale, groundY){
   if (!vfKan('grond')) return;
   const A = islotA(), stijg = (t, duur, uit) => Math.min(1, Math.max(0, t) / 0.18) * Math.min(1, Math.max(0, duur - t) / uit);
-  vsKool.forEach((p, i) => { if (p.strook && p.t > 0){ const g = stijg(p.t, p.duur, 0.8); vfStrook(cx, scale, groundY, p.x + p.strook.dx, p.h + (vsKoolBoog(p) ? VS.land.boog : 0), p.strook.b, (0.55 + 0.45 * g) * g * 1.25 * vsKoolHoog(p, p.x + p.strook.dx) * (p.vuur.mega ? VS.mega.hoog : 1), i * 5 + 3, 0.92 * Math.min(1, g * 1.5)); } });
-  for (const p of vsPlassen) if (p.vuur >= 0){ const g = stijg(p.vuur, VS.plas.brandt, 0.5); vfStrook(cx, scale, groundY, p.x, p.h, p.R * 2.5, g * 1.4, p.x, 0.9 * Math.min(1, g * 1.5)); }
+  vsKool.forEach((p, i) => { if (p.strook && p.t > 0){ const g = stijg(p.t, p.duur, 0.8); vfStrook(cx, scale, groundY, p.x + p.strook.dx, p.h + (vsKoolBoog(p) ? VS.land.boog : 0), p.strook.b, (0.55 + 0.45 * g) * g * 1.25 * vsKoolHoog(p, p.x + p.strook.dx) * (p.vuur.mega ? VS.mega.hoog : 1), i * 5 + 3, 0.92 * Math.min(1, g * 1.5), p.toon); } });
+  for (const p of vsPlassen) if (p.vuur >= 0){ const g = stijg(p.vuur, VS.plas.brandt, 0.5); vfStrook(cx, scale, groundY, p.x, p.h, p.R * 2.5, g * 1.4, p.x, 0.9 * Math.min(1, g * 1.5), p.toon); }
   for (const m of vsMuren){                        // de muur moet als een muur lezen: twee stroken, hoog en dicht
     const g = stijg(m.t, VS.muur.duur, 0.7), b = (m.rNu - m.lNu) * 1.1; if (b < 4) continue;
-    vfStrook(cx, scale, groundY, m.x, m.h, b, g * 3, 4, 0.75); vfStrook(cx, scale, groundY, m.x, m.h, b, g * 2.1, 17, 0.92);
+    vfStrook(cx, scale, groundY, m.x, m.h, b, g * 3, 4, 0.75, m.toon); vfStrook(cx, scale, groundY, m.x, m.h, b, g * 2.1, 17, 0.92, m.toon);
   }
 }
 // ---- van de rand geslagen: blok, stun-counter, slag ----
@@ -36944,7 +36977,7 @@ function ontwFakkelTeken(sx, gy, scale, rot, los, ligt, vx = 0, vh = 0){
   ctx.save(); ctx.translate(sx, gy); ctx.rotate(rot); ctx.drawImage(im, -I.w / 2 * scale, -I.h / 2 * scale, I.w * scale, I.h * scale); ctx.restore();
   if (!vfKan('vlam')) return;
   const d = I.h / 2 - I.g[1] + I.kop, x = sx + Math.sin(rot) * d * scale, y = gy - Math.cos(rot) * d * scale, q = F.vlam[ligt ? 1 : 0] * scale;
-  if (vlNieuw()) vlVlamTeken(x, y, q, { set: null, hk: ligt ? 0 : vlTop(Math.atan2(-vx / nowScale(), CHAR_H * 1.2 + vh), -1.9, 1.9), lang: ligt ? 1 : 1.25 }); else vfVlam(x, y, q);
+  if (vlNieuw()) vlVlamTeken(x, y, q, { set: null, hk: ligt ? 0 : vlTop(Math.atan2(-vx / nowScale(), CHAR_H * 1.2 + vh), -1.9, 1.9), lang: ligt ? 1 : 1.25, toon: vfToon(z) }); else vfVlam(x, y, q);
   if (z === 'z'){ ctx.save(); ctx.translate(sx, gy); ctx.rotate(rot); ctx.drawImage(va.item['zwaar_' + F.beeld.slice(-1) + '_korf'], -I.w / 2 * scale, -I.h / 2 * scale, I.w * scale, I.h * scale); ctx.restore(); }   // de spijlen voor de vlam
 }
 // een stok (vliegend of liggend): x is het midden, rot de draaiing, los de soort (ontwStokImg); de gewone stok is
@@ -56926,7 +56959,7 @@ function wkkZichtbaar(q){
   if (jerMarkt(q)) return true;                                              // wat Jeradi op het marktplein verkoopt (MARKT.jer)
   if (q.kivuli && !(kiv.aan && kiv.mijnUI)) return false;                   // zijn eigen spullen: alleen bij hem (ISLOT)
   if (q.k === 'gif' && jerGifHier() && !jerWaar.mijnUI) return false;        // op de maps van Jeradi verkoopt Duka geen gif (JER)
-  if (q.jeradi && !jerWaar.mijnUI) return false;                             // Brighter Burning Oil: alleen bij Jeradi
+  if (q.jeradi && !jerWaar.mijnUI) return false;                             // Snake Oil: alleen bij Jeradi
   if (q.shani && !shaniWinkelAan()) return false;                            // de spullen van Bibi Shani: alleen bij haar (SHANI_WAAR)
   if (shaniWinkelAan() && !shaniWaar.voorraad.includes(q.k)) return false;       // bij haar: alleen wat ze nog heeft, ook de kalebas
   if (MPC_REVIVE.includes(q.k) && !mpcZhZien()) return false;
@@ -60680,11 +60713,12 @@ function gifSpat(s, tik){
   if (gifFx.length > 160) gifFx.splice(0, gifFx.length - 160);
 }
 function gifUpdate(dt){
+  olieStap(dt);
   for (let i = gifFx.length - 1; i >= 0; i--){        // de druppels: een boogje en weg
     const d = gifFx[i];
     if (d.val){                                        // de druppel van de speer: vallen tot de grond, dan spatten
-      d.h += d.vh * dt; d.vh -= GIF_DRUP.val * dt;
-      if (d.h <= d.vloer){ gifFx.splice(i, 1); gifLand(d.x, d.vloer); }
+      d.h += d.vh * dt; d.vh -= GIF_DRUP.val * dt; if (d.vx) d.x += d.vx * dt;
+      if (d.h <= d.vloer){ gifFx.splice(i, 1); gifLand(d.x, d.vloer, d.olie); }
       continue;
     }
     d.t += dt; if (d.t >= d.life){ gifFx.splice(i, 1); continue; }
@@ -60723,19 +60757,20 @@ function gifUpdate(dt){
     s.gif.t = GIF.tik;
   }
 }
-// de druppel komt op de grond: een plasje, een paar spatjes, damp en een sis
-function gifLand(x, h){
-  gifPlas.push({ x, h, t: 0 });
+// de druppel komt op de grond: een plasje, een paar spatjes, damp en een sis. olie: een druppel Snake Oil (OLIE), zachter en uit de spuw met minder damp
+function gifLand(x, h, olie){
+  const geel = !!olie; gifPlas.push({ x, h, t: 0, geel });
   for (let i = 0; i < 4; i++)
     gifFx.push({ x, h: h + 1, vx: (Math.random() - 0.5) * 120, vh: 60 + Math.random() * 90, t: 0,
-      life: 0.25 + Math.random() * 0.15, r: 0.9 + Math.random() * 0.7, groen: true });
-  for (let i = 0; i < 6; i++)
+      life: 0.25 + Math.random() * 0.15, r: 0.9 + Math.random() * 0.7, groen: true, geel });
+  for (let i = 0, n = !olie ? 6 : olie.spuw ? (CB_AAN ? 1 : 2) : CB_AAN ? 2 : 4; i < n; i++)
     gifDamp.push({ x: x + (Math.random() - 0.5) * 14, h: h + 2 + i * 2, t: -i * 0.1, life: GIF_DRUP.damp * (0.75 + Math.random() * 0.5),
-      zw: Math.random() * 6.28, r: 7 + Math.random() * 5 });
-  gifSis();
+      zw: Math.random() * 6.28, r: 7 + Math.random() * 5, geel });
+  if (!olie) gifSis();
+  else if (olieSisNa <= 0 && olie.sis > 0.02){ gifSis(olie.sis); if (olie.spuw) olieSisNa = OLIE.spuw.pauze; }
 }
 // een zacht gesis: ruis door een hoog filter, kort aan en langzaam weg (de gedeelde versterker van het weer)
-function gifSis(){
+function gifSis(k = 1){                            // k: zoveel keer de gewone sterkte
   if (!wantSound || typeof weerVersterker !== 'function') return;
   const ac = weerVersterker();
   if (!ac || !weerRuis) return;
@@ -60743,8 +60778,8 @@ function gifSis(){
   const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 1.4;
   f.frequency.setValueAtTime(5200, t0); f.frequency.exponentialRampToValueAtTime(3200, t0 + 0.6);
   const g = ac.createGain();
-  g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(GIF_DRUP.sis, t0 + 0.03);
-  g.gain.exponentialRampToValueAtTime(GIF_DRUP.sis * 0.35, t0 + 0.2); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.75);
+  g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(GIF_DRUP.sis * k, t0 + 0.03);
+  g.gain.exponentialRampToValueAtTime(GIF_DRUP.sis * k * 0.35, t0 + 0.2); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.75);
   bron.connect(f); f.connect(g); g.connect(ac.destination);
   bron.start(t0, Math.random() * 0.5); bron.stop(t0 + 0.8);
 }
@@ -60767,6 +60802,73 @@ function gifTik(g){
   gifSpat(s, true);
   return true;
 }
+// ---- Snake Oil: de druppels en het geknetter (OLIE) ----
+// Zolang het volgende vuur slangenolie heeft (vsHelNu) druipt de fakkel gifgeel (geler dan het gif op de speer, zoals het flesje): een druppel groeit onder aan de kop, valt en sist op de grond, met de plas
+// en de damp van het gif op de speer (gifLand). Uit de spuw vallen er meer. Het vuur houdt de kleur van de fakkel. Bij een teamgenoot hetzelfde (het vierde
+// getal van vv). Het geknetter is de opname van de fakkel, hoger en zonder laag, zacht bovenop het gewone vuur (olieKnetter). Besluit van Tom, 29-12-2026.
+const OLIE = { tussen: [0.9, 1.9], groei: 0.55, r: 4.4, onder: 9, sis: 0.4,   // de fakkel: s tussen twee druppels, zo lang groeit hij, maat, zo ver onder het midden van de kop (vuur.json), en hoe hard hij sist (keer GIF_DRUP.sis)
+  spuw: { elke: 0.055, van: 0.02, tot: 0.15, vaart: [35, 120], sis: 0.28, pauze: 0.13 },   // de spuw: s tussen twee druppels, van en tot zo ver langs de straal (bij de fakkel), hoe hard ze meegaan, hoe hard ze sissen en hooguit een sis per zoveel s
+  kleur: { druppel: '#f0dc2a', rand: '#8a6f0e', licht: 'rgba(255,255,205,0.9)', plas: '#c4b81e', glans: '#fbf7a0', damp: '236,228,140' },
+  knetter: { vol: 1.1, hoger: 1.45, hoog: 1500, spuw: 1.8 } };              // de tweede lus: gain, zoveel sneller, alles onder zoveel Hz eruit, en zoveel harder tijdens de spuw
+const olieHang = {};                                   // per speler (mij: 'ik') {t, x: links of rechts van het midden, na: s tot de volgende}
+const olieLos = [];                                    // losgelaten druppels in pixels van het doek; gifDrupTeken2 zet ze in de wereld
+let olieSisNa = 0;
+function olieReset(){ for (const k in olieHang) delete olieHang[k]; olieLos.length = 0; }
+function olieStap(dt){
+  olieSisNa -= dt;
+  for (const k in olieHang){ const o = olieHang[k]; o.na -= dt; if (o.na <= 0) o.t += dt; if ((o.zag += dt) > 0.4) delete olieHang[k]; }   // zag: de fakkel is weg, of het vuur is op
+}
+// bij het tekenen van de fakkel, op het doek van dit beeld: de druppel die groeit, of loslaten
+function olieFakkel(w, T){
+  const wie = T ? T.wie : 'ik'; if (wie === undefined) return;   // een teamgenoot zonder slot (een voorbeeldplaatje) druipt niet
+  const O = OLIE, o = olieHang[wie] || (olieHang[wie] = { t: 0, x: 0, na: O.tussen[0] * Math.random(), zag: 0 }), e = T ? T.e : vaBeeld._va, k = w / va.data.W, [x, y] = vlKopVan(e);
+  o.zag = 0; if (o.na > 0 || o.t <= 0) return;
+  const px = (x + o.x) * k, py = (y + O.onder) * k, r = O.r * k, g = Math.min(1, o.t / O.groei);
+  if (g < 1){ olieDruppel(px, py, Math.max(0.8, r * g), 1 + 0.5 * g * g); return; }
+  olieLos.push({ p: ctx.getTransform().transformPoint(new DOMPoint(px, py)), sis: O.sis * (T ? olieVer(T.wie) : 1) });
+  o.t = 0; o.na = O.tussen[0] + Math.random() * (O.tussen[1] - O.tussen[0]); o.x = (Math.random() - 0.5) * 14;
+}
+function olieDruppel(x, y, r, lang){
+  const K = OLIE.kleur; ctx.save(); ctx.globalAlpha *= 0.95; ctx.beginPath(); ctx.ellipse(x, y + r * lang * 0.8, r * 0.85, r * lang, 0, 0, Math.PI * 2); ctx.lineWidth = r * 0.5; ctx.strokeStyle = K.rand; ctx.stroke(); ctx.fillStyle = K.druppel; ctx.fill();
+  ctx.fillStyle = K.licht; ctx.beginPath(); ctx.arc(x - r * 0.25, y + r * 0.5, r * 0.3, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+}
+// hoe hard ik een teamgenoot hoor, naar hoe ver hij staat: 0 tot 1
+function olieVer(p){ const g = pvp && pvp.anders[p] && pvp.anders[p].g, T = FAKKEL.geluid.torch; return g && typeof g.x === 'number' ? Math.max(0, 1 - Math.abs(g.x - playerX()) / T.bereik) : 0; }
+// de spuw (vfStap): druppels gaan een klein stukje met de vlam mee en vallen dicht bij de fakkel, in een boogje naar beneden (Tom, 29-12-2026)
+function olieSpuw(s, dt){
+  if (s.x === undefined) return;
+  s.olie = (s.olie || 0) + dt;
+  const elke = OLIE.spuw.elke * (CB_AAN ? 1.8 : 1);   // Chromebook: ongeveer de helft
+  while (s.olie >= elke){
+    s.olie -= elke;
+    const g = Math.min(1, Math.pow(s.t / VF.straal.aan, 0.7)), S = OLIE.spuw, f = (S.van + (S.tot - S.van) * Math.random()) * g * s.lang, vx = s.kant * Math.cos(s.hoek) * (S.vaart[0] + (S.vaart[1] - S.vaart[0]) * Math.random()), x = s.x + s.kant * f * Math.cos(s.hoek), h = s.h - f * Math.sin(s.hoek) / nowScale();
+    olieVal(x, h, OLIE.r * (0.85 + 0.4 * Math.random()), S.sis * (s.van === undefined ? 1 : olieVer(s.van)), vx);
+  }
+}
+function olieVal(x, h, r, sis, vx = 0){                // vx: uit de spuw; zonder valt hij recht van de fakkel
+  const vh = vx ? 40 - 110 * Math.random() : -20, G = GIF_DRUP.val, val = Math.max(0, h - vsVloer(x, h)), x1 = x + vx * (vh + Math.sqrt(vh * vh + 2 * G * val)) / G;   // x1: waar hij neerkomt
+  const v = Math.min(vsVloer(x1, h), h - 1); if (!Number.isFinite(v) || gatOp(x1, v)) return;   // boven een kuil landt er niets
+  gifFx.push({ val: true, x, h, vx, vh, vloer: v, r, groen: true, t: 0, life: 9, olie: { sis, spuw: !!vx } });
+}
+// het geknetter: dezelfde opname als de fakkel (fakkelVuurBuf), een tweede keer
+let olieBron = null, olieGain = null, olieVol = 0;
+function olieKnetter(ac, dt, aan, demp){
+  let doel = 0;
+  if (aan && torchGelAan && vsHelNu() && !dead && vaVuurAan()) doel = vfStralen.some(s => s.hel && s.van === undefined && s.los < 0) ? OLIE.knetter.spuw : 1;
+  if (aan && torchGelAan && mpCoopAan()) for (const p of pvpAnderen()){
+    const g = mpVuurVan(p) && pvp.anders[p] && pvp.anders[p].g;
+    if (g && !g.d && Array.isArray(g.vv) && g.vv[3] && +g.vv[0] >= 0.05) doel = Math.max(doel, 0.8 * olieVer(p));
+  }
+  olieVol += (doel * demp - olieVol) * Math.min(1, dt * 6);
+  if (olieVol < 0.003 && !olieBron) return;
+  if (!olieBron){
+    const f = ac.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = OLIE.knetter.hoog; olieGain = ac.createGain(); olieGain.gain.value = 0;
+    olieBron = ac.createBufferSource(); olieBron.buffer = fakkelVuurBuf; olieBron.loop = true; olieBron.playbackRate.value = OLIE.knetter.hoger;
+    olieBron.loopStart = Math.min(FAKKEL.geluid.lusVan, fakkelVuurBuf.duration - 1); olieBron.loopEnd = fakkelVuurBuf.duration;
+    olieBron.connect(f); f.connect(olieGain); olieGain.connect(ac.destination); olieBron.start(0, olieBron.loopStart + fakkelVuurBuf.duration * 0.4);
+  }
+  olieGain.gain.value = OLIE.knetter.vol * olieVol;
+}
 // de druppels, in de wereld (na Amir getekend, zoals de ster van een crit)
 function gifFxTeken(groundY, scale, cx){
   gifDrupTeken2(groundY, scale, cx);
@@ -60775,14 +60877,14 @@ function gifFxTeken(groundY, scale, cx){
   for (const d of gifFx){
     if (d.val){                                        // de vallende druppel: wat uitgerekt in de val
       const sx = cx + (d.x - world), sy = groundY - d.h * scale, r = Math.max(1.3, d.r * scale);
-      ctx.globalAlpha = 1; ctx.fillStyle = '#86dc3e';
-      ctx.beginPath(); ctx.ellipse(sx, sy, r * 0.8, r * 1.35, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = 'rgba(225,255,170,0.8)'; ctx.beginPath(); ctx.arc(sx - r * 0.25, sy - r * 0.4, r * 0.3, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1; ctx.fillStyle = d.olie ? OLIE.kleur.druppel : '#86dc3e';
+      ctx.beginPath(); ctx.ellipse(sx, sy, r * 0.8, r * (d.vx ? 1.7 : 1.35), d.vx ? Math.atan2(d.vx, d.vh * scale) : 0, 0, Math.PI * 2); if (d.olie){ ctx.lineWidth = r * 0.5; ctx.strokeStyle = OLIE.kleur.rand; ctx.stroke(); } ctx.fill();   // uit de spuw: schuin, met zijn vaart mee; olie met een donker randje, zodat hij afsteekt tegen het vuur
+      ctx.fillStyle = d.olie ? OLIE.kleur.licht : 'rgba(225,255,170,0.8)'; ctx.beginPath(); ctx.arc(sx - r * 0.25, sy - r * 0.4, r * 0.3, 0, Math.PI * 2); ctx.fill();
       continue;
     }
     const k = 1 - d.t / d.life;
     ctx.globalAlpha = Math.min(1, k * 1.6);
-    ctx.fillStyle = d.groen ? '#7fd43a' : '#8a1016';
+    ctx.fillStyle = d.geel ? OLIE.kleur.druppel : d.groen ? '#7fd43a' : '#8a1016';
     ctx.beginPath(); ctx.arc(cx + (d.x - world), groundY - d.h * scale, Math.max(1.2, d.r * scale), 0, Math.PI * 2); ctx.fill();
   }
   ctx.restore();
@@ -60811,6 +60913,7 @@ function gifDrupTeken2(groundY, scale, cx){
       }
     } else if (gifHang.t > 0.3) gifHang = null;       // geen speer te zien: dan deze keer niets
   }
+  for (const o of olieLos){ const w = wereld(naar(o.p)); olieVal(w.x, w.h, OLIE.r, o.sis); } olieLos.length = 0;   // Snake Oil: van het doek naar de wereld
   L.length = 0; gifBron.voet = null;
   if (!gifPlas.length && !gifDamp.length) return;
   ctx.save();
@@ -60818,8 +60921,8 @@ function gifDrupTeken2(groundY, scale, cx){
     const k = p.t / GIF_DRUP.plas, sx = cx + (p.x - world), sy = groundY - p.h * scale;
     const rx = (4 + 7 * Math.min(1, k * 5)) * scale;
     ctx.globalAlpha = 0.85 * (1 - k * k);
-    ctx.fillStyle = '#6fbf2c'; ctx.beginPath(); ctx.ellipse(sx, sy, rx, rx * 0.28, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.globalAlpha = 0.5 * (1 - k); ctx.fillStyle = '#c8f58a';
+    ctx.fillStyle = p.geel ? OLIE.kleur.plas : '#6fbf2c'; ctx.beginPath(); ctx.ellipse(sx, sy, rx, rx * 0.28, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 0.5 * (1 - k); ctx.fillStyle = p.geel ? OLIE.kleur.glans : '#c8f58a';
     ctx.beginPath(); ctx.ellipse(sx - rx * 0.2, sy - rx * 0.06, rx * 0.35, rx * 0.08, 0, 0, Math.PI * 2); ctx.fill();
   }
   for (const d of gifDamp){                           // de damp: zachte, bleekgroene plukjes die opstijgen, zwaaien en oplossen
@@ -60827,7 +60930,7 @@ function gifDrupTeken2(groundY, scale, cx){
     const k = d.t / d.life, sx = cx + (d.x - world) + Math.sin(d.zw + d.t * 3) * 4 * scale, sy = groundY - d.h * scale;
     const r = d.r * (0.6 + 1.3 * k) * scale, a = 0.6 * Math.sin(Math.PI * Math.min(1, k * 1.15));
     const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, r);
-    g.addColorStop(0, 'rgba(190,235,150,' + a.toFixed(3) + ')'); g.addColorStop(1, 'rgba(190,235,150,0)');
+    const kl = d.geel ? OLIE.kleur.damp : '190,235,150'; g.addColorStop(0, 'rgba(' + kl + ',' + a.toFixed(3) + ')'); g.addColorStop(1, 'rgba(' + kl + ',0)');
     ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, sy, r, 0, Math.PI * 2); ctx.fill();
   }
   ctx.restore();
@@ -61516,7 +61619,7 @@ const JER = {
   frames: null
 };
 // zijn winkel: het open kistje, op de manier van de mantel van Kivuli en de riem van Bibi Shani (kivMantelToon, mantelVan).
-// Het gif is voor de speer, Brighter Burning Oil (helolie) voor de fakkel: ze delen een lapje, want je ziet er maar een.
+// Het gif is voor de speer, Snake Oil (helolie) voor de fakkel: ze delen een lapje, want je ziet er maar een.
 // haken: het midden van elk leren lapje in % van de plaat. waar: wat hij verkoopt en op welk lapje; later meer soorten gif.
 // De voorraad is per speler (zoveel gif als speerplekken, mpcWinkelNiet), dus er hoeft niets over de lijn
 const JER_WAAR = { kist: 'design/gerard1/paneel.webp', waar: { gif: 1, helolie: 1, missie: 4 },
@@ -106375,7 +106478,7 @@ const BALK = [
       return { zien, klaar: vsLading >= 1, p: vsLading, sec: (1 - vsLading) * VS.een.laad, dim: vsLading < 1, aan: vsVol && vsLading >= 1 };
     } },
   { id: 'vuurslok', toets: 'C', icoon: () => BALK_SVG.vuur + BALK_SVG.drank, staat(){   // de vuurspuwer: de slokken in zijn mond (VS)
-      this.el.classList.toggle('hel', vsAan() && kalAan() && kal.b > 0);   // Brighter Burning Oil: de volgende slok is helder
+      this.el.classList.toggle('hel', vsAan() && kalAan() && kal.b > 0);   // Snake Oil: de volgende slok is helder
       this.el.classList.toggle('drank', vsAan() && vsRitme());   // Mwenge 9: een druppel, want het vuur heeft daar zijn eigen vak
       if (vsAan() && kalAan()) return { zien: true, klaar: kal.n > 0, p: 1, sec: 0, tel: kal.n, dim: kal.n < 1, aan: vsDrinkT > 0 };   // de slokken in de kalebas (KAL)
       if (vsAan() && vsRitme()){ const k = vsDrinkKoel / vsDrinkRust(); return { zien: true, klaar: k <= 0, p: 1 - k, sec: vsDrinkKoel, dim: k > 0, aan: vsVol || vsDrinkT > 0 }; }
@@ -120480,7 +120583,7 @@ function pvpTekenEen(p, g, groundY, scale, cx, pbox, hitBy){
   const sx = cx + (g.x - world), voet = groundY - g.h * scale;
   const rigS = typeof g.im === 'string' && g.im.startsWith('rig|') ? g.im.split('|') : null;   // hij mikt met de rig (rigMkBeeld)
   const rigSp = rigS ? { s: typeof g.sp === 'string' && SPEER_SOORTEN[g.sp] ? g.sp : null, w: +g.vw || 0, g: g.gi > 0 ? 1 : 0 } : null;
-  const vuur = vaVan(g.im), vlam = vuur ? vaVlamVan(vuur, g) : null;   // de vuurspuwer: zijn eigen beelden in zijn outfit, met zijn vlam (VA)
+  const vuur = vaVan(g.im), vlam = vuur ? Object.assign(vaVlamVan(vuur, g), { wie: p }) : null;   // de vuurspuwer: zijn eigen beelden in zijn outfit, met zijn vlam (VA)
   const gsEigen = gsPunt; gsVan = +g.gd || 0;       // zijn elite speer: zijn klok, en waar mijn blad is blijft van mij (GS)
   let im = rigS ? pvpRigBeeld(p, rigS, rigSp) : vuur ? vaDoek(vuur.set, vuur.f, vaOutfitVan(p), vuur.zwaar) : g.im && pvpBeeld(g.im);
   if (im && !rigS && !vuur) im = stokAnderBeeld(p, g.im, im);   // zijn gekochte stok nog niet in zijn outfit: het gewone stokframe
@@ -120659,9 +120762,9 @@ const MPC_WINKEL = [
     sfeer: 'Never let your spouse lick this spear.', bron: 'Old Nduta, keeper of spears' },
   { k: 'missie', cat: 'voorraad', nieuw: true, naam: 'Mystery Mission', prijs: MIS.prijs, jeradi: true, uitleg: 'A sealed letter. Opening it means accepting it',
     sfeer: 'It has the symbol of a snake on it. It looks eerie...', bron: 'Jeradi, who whispers' },   // MIS: alleen bij Jeradi, vanaf ronde 6
-  { k: 'helolie', cat: 'voorraad', nieuw: true, naam: 'Brighter Burning Oil', prijs: 35, duurder: { na: 12, per: 3 }, vuur: true, kal: true, jeradi: true,
-    get uitleg(){ return 'Works on the ' + kal.n + ' of ' + kalMax() + ' sips in your calabash now. Each gives one fire that hits for ' + KAL.hel.meer + ' more. Not for burning ground'; },
-    sfeer: 'They do not fear the dark. They fear what sees in it.', bron: 'Jeradi, who whispers' },   // KAL.hel; alleen bij Jeradi (JER_WAAR)
+  { k: 'helolie', cat: 'voorraad', nieuw: true, naam: 'Snake Oil', prijs: 35, duurder: { na: 12, per: 3 }, vuur: true, kal: true, jeradi: true,
+    get uitleg(){ return 'A few drops of the rare Mfezi give your flames a kick: +' + KAL.hel.meer + ' damage on your ' + kal.n + ' sips. Not on burning ground'; },
+    sfeer: 'Milked from the rarest snake there is. Everyone laughs at snake oil. Until it burns.', bron: 'Jeradi, who whispers' },   // KAL.hel; alleen bij Jeradi (JER_WAAR)
   // Full Circle is de basis van de speer (gratis, basis: true, staat altijd op Owned); de drie upgrades erop kosten samen
   // in elke volgorde 40, 50 en 60 (reeks, MPC_KIT_PRIJS), net als die van de grondklap (zie "de kit" in notities/combo.md)
   { k: 'fc', cat: 'wapen',       naam: 'Full Circle',              prijs: 0, basis: true, speer: true,
@@ -125621,7 +125724,7 @@ function mpcWinkelKoop(q, aan, vast, lading){
   }
   else if (q.vul){ kal.n = kalMax(); tlogEffect('kalVul'); balkHud && balkHud(); tekst = 'Your calabash is full: ' + kal.n + ' sips.'; }   // KAL
   else if (q.k === 'missie'){ misGekocht(); tekst = 'A sealed letter in your bag. Press I to open it.'; }   // MIS
-  else if (q.k === 'helolie'){ kal.b = kal.n; balkHud && balkHud(); tekst = 'Your next ' + kal.n + (kal.n > 1 ? ' sips burn' : ' sip burns') + ' brighter.'; }   // KAL.hel
+  else if (q.k === 'helolie'){ kal.b = kal.n; balkHud && balkHud(); tekst = 'A few drops go in. Your next ' + kal.n + (kal.n > 1 ? ' sips have' : ' sip has') + ' a kick.'; }   // KAL.hel
   else if (q.k === 'kalgroot'){ K.kalgroot = true; kal.n = kalMax(); balkHud && balkHud(); }
   else if (q.k === 'dauw'){ K.dauw = true; tekst = 'Dew Gourd in your bag. Press I and put it in a quick slot (1, 2 or 3).'; }
   else if (q.stand) wardZet(q.stand);                   // een amulet terugkopen, met zijn stand
