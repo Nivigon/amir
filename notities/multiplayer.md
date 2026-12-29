@@ -274,7 +274,7 @@ het bericht. Zie "In Survival en Co-op" in `notities/vuurspuwer.md`.
 - **Het wapenrek:** een rek midden in het level met `rek` speren. Je draagt er hooguit 2 (1 in de hand, 1 op de rug),
   3 met het extra slot uit de winkel. Een speer uit het rek komt niet terug. Na elke winkel is het rek weer vol en heeft
   ieder zijn speren terug.
-- **Punten (teamtotaal):** slang, schorpioen, hyena 10; bandiet, zweepman 15; kooiman, kruisboog 20;
+- **Punten (teamtotaal):** slang, schorpioen, hyena, Jasusi 10; bandiet, zweepman 15; kooiman, kruisboog 20;
   schildbandiet 25; Reinier 150 (zie "Reinier in Survival"). De moeilijke versie 5 extra. Een multikill 10 extra per kill in de reeks van een speler (ieder zijn eigen reeks, zie `notities/multikill.md`).
 - **Eindscherm:** alleen het team: score, de ronde waarin het eindigde, tijd. Een highscore op het apparaat, per keuze van
   vijanden, en solo apart van een team (`amir.coopBest.solo.`, in de episode `.solo` achter de sleutel). Logt de speler
