@@ -2322,6 +2322,7 @@ def lees_levels(bron):
         stop('geen *_LEVELS-reeksen gevonden')
     uit = []
     for reeks, namen in reeksen:
+        if '(' in namen: continue                          # OEF_LEVELS: gemaakt door een functie (oefLevel), geen losse level-objecten
         for naam in re.findall(r'\w+', namen):
             try:
                 d = bron.const(naam)
