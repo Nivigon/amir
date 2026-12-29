@@ -307,14 +307,16 @@ Test: `node tools/slangles_test.js [uitmap]`.
   venster loopt (`popOpen`, in `fcOpenDoel`), een steek wordt dan de draai en telt (`e.draai` in `popCombo`). De pop schuift niet.
 - **Voor de poort een bandiet die eerst moet missen**: een station met `spar: true` (`SPAR`, `sparStap`, `sparTref`,
   `sparKnoppen`). Hij haalt traag uit; mist hij, dan staat hij `SPAR.open` seconden uit te hijgen in zijn stahouding. Alleen de
-  draai telt dan; te vroeg steken, een worp of zand ketst af en de gids zegt waarom. Na `SPAR.n` keer valt hij. E slaat hem
+  draai telt dan; te vroeg steken, een worp of zand ketst af en de gids zegt waarom. Na `SPAR.n` keer rent hij naar huis (`sparNaarHuis`). E slaat hem
   over (`over`), dan rent hij weg (`sparWeg`). Het wolkje boven zijn hoofd wisselt tussen Roll en Close: stab.
+  Hij heeft een **houten zwaard** (variant `hout`, `BAN_HOUT_SETS`, `enemies/bandiet_hout/`, uit `tools/bandiet_hout.py`), en `fcLes`
+  slaat de keuze Lives of Invulnerable over: je kunt hier niet dood (`onstKeuzeAan`), net als in de echte les.
 - **De gouden ring** (`FC_RING`, `fcRingTeken`, `fcRingVijand`, aan met `fcRingAan`): om wie open is, en hij loopt leeg met de tijd
   die je nog hebt, met een tingel als hij verschijnt. Ook om de blinde pop, in plaats van de ring met seconden (`popRing`).
   Buiten deze les heeft een vijand die mis sloeg bewust geen teken (Tom: niet aan laten wennen, anders wordt hij te sterk); een blinde heeft de sterretjes (`stofTeken`).
 - **Trainen op echte snelheid**: na de trage bandiet (`mentor.sp.fase` van `les` naar `vraag`) zegt de gids dat het in het echt
   sneller gaat. F: een bandiet op het gewone tempo met `FC.openT` en zonder ring of wolkje, zoals in Co-op (`echt`, `sparEcht`), na
-  twee keer raak weer de vraag. E: door naar de poort. Gemeten: rol je weg en draai je meteen om, dan is er van de 0,9 s nog 0,3 s over.
+  twee keer raak weer de vraag. E: door naar de poort. Gemeten: rol je weg en draai je meteen om, dan is hij nog 0,2 tot 0,3 s open (met zijn rug naar je toe).
 - De ren naar de poort (`seg: 1`) hangt nu aan dit station in plaats van aan de laatste combo, dus het spoor van de gids blijft.
 
 Test: `node tools/blindstrike_test.js --fc`.

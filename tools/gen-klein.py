@@ -73,6 +73,7 @@ DOELEN = [
                                         # hoog en wordt op iets boven Amir zijn hoogte getekend
     ('enemies/bandiet_elite', 400),     # de elite-garde (omgekleurd uit bandiet), zelfde maat en canvas
     ('enemies/bandiet_duin', 400),      # de Duinwacht (omgekleurd uit bandiet), zelfde maat en canvas
+    # enemies/bandiet_hout staat hier niet: tools/bandiet_hout.py maakt zijn halve maat zelf
     ('enemies/bandiet_as', 400),        # de chaser (Asloper, omgekleurd uit bandiet plus de galerijsprong), zelfde maat
     ('enemies/bandiet_joyembe', 400),   # Joyembe (tools/joyembe_maak.py, omgekleurd uit bandiet), zelfde maat
     ('enemies/brutus/frames', 60),     # Brutus (brutus.json): bijgesneden frames, de figuur ~340 hoog; halveren voor de telefoon
