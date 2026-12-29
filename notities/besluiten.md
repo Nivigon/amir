@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 30-12-2026 | De gids doet een korte "hehe" als je valt (0,34 s, twee kleine schokjes, licht door zijn knieen). Zijn stem begint 0,45 s na de val, als het beeld weer opengaat | Tom: het is een korte lach, "echt hehe, max"; een grote schaterlach vond hij zwaar overdreven. Zijn "Ha!" viel eerst in het zwarte beeld | notities/tutorial.md |
 | 30-12-2026 | Het gouden spijkertje op de bak zit er maar een op de zeven rondes van het rad in, en zonder spijkertje is het een gewone bak. In Stad 27 om de ronde, om te testen | Tom wilde het geheim nog iets moeilijker | notities/haven.md |
 | 30-12-2026 | De plons van het waterrad komt op, krult om en valt terug, en zakt breed uit als het water ophoudt. Vervangt de schuifrand over de plonzen; in een bak dekt de rand van de bak hem nog wel af | Tom: het moet natuurlijk zijn, "met name dat het water dan naar beneden gaat en valt weer" | notities/haven.md |
 | 30-12-2026 | De deur in de geheime ruimte van de haven is een gewone deur, groter dan Amir | Tom: "dat is wel een klein deurtje niet?" | notities/haven.md |

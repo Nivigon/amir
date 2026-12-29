@@ -21,7 +21,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GIDS = os.path.join(ROOT, 'design/tutorial/gids/gids.json')
 SPOOR = os.path.join(ROOT, 'design/tutorial/mentor_spoor.json')
 LUCHT = ('sprong', 'groot')
-PRAAT = ('verteller', 'gebaar', 'knik')   # hij staat en beweegt alleen zijn arm
+PRAAT = ('verteller', 'gebaar', 'knik', 'lach')   # hij staat en beweegt alleen zijn arm
 
 
 def ankers(g):

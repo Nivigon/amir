@@ -39289,7 +39289,7 @@ const MENTOR = {
   kijkDuur: 1.3,                                 // en zo lang "Watch." aan het begin van het voordoen
   fps: 30,                                       // beelden per seconde van het spoor
   race: { tempo: 0.92, aftel: 0.8, aftelStem: 0.95 },   // aftelStem: de tel als de gids aftelt (Three, two, one, Oya liggen 0,95 s uit elkaar)             // de race: het spoor iets trager dan opgenomen, en de tellen van het aftellen
-  val: { uit: 0.25, in: 0.45, zeg: 2.4 },        // terug na een val: zwart, open, en zo lang zijn grap
+  val: { uit: 0.25, in: 0.45, zeg: 2.4, stem: 0.45 },        // terug na een val: zwart, open, zo lang zijn grap, en zo laat zijn stem (dan zie je hem lachen)
   cam: { marge: 0.3, rand: 0.08 },               // de camera houdt hem in beeld: zoveel van de halve breedte vrij aan de rand, en zoveel van H boven het hoofd
   wolk: { max: 380, font: 19, pad: 14, rand: '#e8b04f', vul: 'rgba(22,15,10,0.92)', tekst: '#fbf2df', naam: 'HUNTER' }
 };
@@ -39473,6 +39473,7 @@ function mentorUpdate(dt){
   if (fc) m.camH = fc[8] || m.camH == null ? fc[1] : Math.min(m.camH, fc[1]);
   if (m.faalT > 0) m.faalT -= dt;
   if (m.valT > 0) m.valT -= dt;
+  if (m.valStraks && (m.valStraks.t -= dt) <= 0){ const f = m.valStraks.f; m.valStraks = null; gidsStemSpeel(f); }
   if (m.uitslagT > 0) m.uitslagT -= dt;
   // sprinten telt als hij een halve seconde met Shift over de grond rent (de eis 'sprint')
   const rent = keys['Shift'] && (keys['ArrowLeft'] || keys['a'] || keys['A'] || keys['ArrowRight'] || keys['d'] || keys['D']) && onGround && duckT < 0.5;
@@ -40287,8 +40288,10 @@ function mentorVal(){
   const k = mentor.valZak.pop(); mentor.valLaatst = k;
   const f = d.valStem && d.valStem[k];
   let duur = MENTOR.val.zeg;
-  if (f){ gidsStemSpeel(f); duur = Math.max(duur, gidsStemDuur(f) + 0.3); }
-  gidsSpreekt(grappen[k], f, 'open');
+  gidsStemStop();
+  if (f) duur = Math.max(duur, MENTOR.val.stem + gidsStemDuur(f) + 0.3);
+  gidsSpreekt(grappen[k], f, 'lach');
+  mentor.valStraks = f ? { f, t: MENTOR.val.stem } : null;    // zijn stem komt als het beeld weer open is
   mentorZeg(grappen[k], duur);
   return true;
 }
@@ -40346,7 +40349,9 @@ const GIDS = { src: 'design/tutorial/gids/gids.json', fps: { idle: 12 }, pas: 34
                  beide:  { vel: 'verteller', van: 3, tot: 61 },
                  // het knikje bij "goed zo": [frame, tot s]; blijft er daarna genoeg over van de regel, dan de open hand
                  knik:   { vel: 'knik', rust: 1.3, rij: [[0, 0.06], [1, 0.12], [2, 0.18], [3, 0.25], [4, 0.34], [5, 0.38], [6, 0.42], [7, 0.46], [8, 0.5], [9, 0.54], [10, 0.58], [11, 0.63], [12, 0.7],
-                   [13, 0.8], [14, 0.92], [15, 1.04], [16, 1.14], [17, 1.2], [18, 1.24], [19, 1.28], [20, 1.32], [21, 1.36], [22, 1.41], [23, 1.47], [24, 1.54], [25, 1.62]] } },
+                   [13, 0.8], [14, 0.92], [15, 1.04], [16, 1.14], [17, 1.2], [18, 1.24], [19, 1.28], [20, 1.32], [21, 1.36], [22, 1.41], [23, 1.47], [24, 1.54], [25, 1.62]] },
+                 // de lach als je valt: hij kijkt om terwijl het beeld opengaat, een korte hehe (0,34 s) en weer terug; altijd helemaal
+                 lach:   { vel: 'lach', rust: 1.3, heel: true, rij: [[0, 0.16], [1, 0.21], [2, 0.26], [3, 0.31], [4, 0.37], [5, 0.42], [6, 0.47], [7, 0.51], [8, 0.55], [9, 0.59], [11, 0.62], [12, 0.68], [11, 0.71], [10, 0.73], [13, 0.76], [11, 0.79], [12, 0.85], [11, 0.88], [10, 0.9], [13, 0.93], [10, 0.97], [14, 1.03], [15, 1.09], [16, 1.15], [17, 1.19], [18, 1.23], [19, 1.28], [20, 1.34], [21, 1.4], [22, 1.48]] } },
                schaduw: { maat: 100 } };                         // het frame voor de schaduw, uit het vel geknipt op deze hoogte (amirSilhouet bakt het dan zelf)
 let gids = null;                                 // gids.json als hij binnen is, 'laden' onderweg
 function gidsLaad(){
@@ -40397,18 +40402,21 @@ function gidsSpoorNu(){ return mentor.gidsSpoor || gids.spoor; }
 // Hij zegt iets: een gebaar dat meeloopt met de stem, of zonder stem of geluid met de leestijd van de tekst. soort: 'open' (de
 // open hand) of 'vinger' (de vinger omhoog, dan wijzen); een lange regel krijgt ze allebei.
 function gidsSpreekt(tekst, stem, soort){
+  mentor.valStraks = null;                                  // zegt hij intussen iets anders, dan vervalt de grap
   const G = GIDS.gebaar, d = (wantSound && gidsStemDuur(stem)) || Math.max(GIDS_STEM.leesMin, String(tekst || '').split(' ').length * GIDS_STEM.lees);
   const v = mentor.geb, net = v && v.s === 'beide' && (mentor.klok || 0) - v.t < v.d + 1;   // niet twee keer achter elkaar hetzelfde
-  mentor.geb = { t: mentor.klok || 0, d: d + G.na, s: soort !== 'knik' && d > G.lang && !net ? 'beide' : soort };
+  const K = G[soort], heel = K && K.heel ? K.rij[K.rij.length - 1][1] + 0.01 : 0;
+  mentor.geb = { t: mentor.klok || 0, d: Math.max(d + G.na, heel), s: !(G[soort] && G[soort].rij) && d > G.lang && !net ? 'beide' : soort };
 }
 function gidsGebaarNu(){
   let b = mentor.geb, t = b ? (mentor.klok || 0) - b.t : -1;
   if (t < 0 || t >= b.d || mentor.fase === 'demo' || mentor.fase === 'race') return null;
   const G = GIDS.gebaar;
-  if (b.s === 'knik' && gids.anims.knik){
-    const rij = G.knik.rij, duur = rij[rij.length - 1][1];
-    for (const [f, tot] of rij) if (t < tot * Math.min(1, b.d / duur)) return ['knik', f];
-    if (b.d - duur < G.knik.rust) return null;
+  const K = G[b.s];
+  if (K && K.rij && gids.anims[K.vel]){
+    const rij = K.rij, duur = rij[rij.length - 1][1];
+    for (const [f, tot] of rij) if (t < tot * Math.min(1, b.d / duur)) return [K.vel, f];
+    if (b.d - duur < K.rust) return null;
     t -= duur; b = { d: b.d - duur, s: 'open' };
   }
   const g = G[b.s] || G.open;
