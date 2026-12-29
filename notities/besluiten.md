@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 29-12-2026 | De haven van Kofara wordt een testlevel (Stad 27) met een draaiend rad en werkende trappen. Keuzes van Claude: hij deelt de code van de hof van The Dye Yard, er zijn nog geen vijanden, en je zet het rad stil met E bij het tandrad in de molen | Tom: ja, testlevel graag, na de mockup | notities/haven.md |
 | 29-12-2026 | De steek van Jasusi in vijf stukken (`JAS_STEEK`), overal in plaats van de oude | De oude liep op een tempo en bleef op zijn plek; Tom vond hem meh, de nieuwe beter | notities/spion.md |
 | 29-12-2026 | De designer kan in Survival solo met een vinkje beginnen met Kovu (stokken) of Golden Opportunity (speer). Keuzes van Claude: een vinkje voor beide, het wapen in de lobby bepaalt welke je krijgt, en zo'n potje telt niet voor de highscores | Tom wil deze wapens als designer meteen in handen hebben | notities/multiplayer.md |
 | 29-12-2026 | De vijf oude dorpshutten, de voorgrondhut en de oude put (`design/village/`) en de oude hut (`design/villeaghut.png`) zijn van schijf gehaald. De sneeuwversies en het kookafdak blijven | Tom: ja, verwijder. Het spel gebruikte ze nergens meer, de nieuwe hutten en de stenen put staan er al | notities/stijlproef.md |
