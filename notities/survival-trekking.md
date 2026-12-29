@@ -15,7 +15,7 @@ de rol heeft elke soort een gewicht (`MPC_TREK.gewicht`). Een andere kaart reken
 | rol | soorten (gewicht) | Dye Yard | Ishmul | The Raid |
 | --- | --- | --- | --- | --- |
 | dieren | slang 4, schorpioen 2, hyena 3 | 40% | 35% | 30% |
-| voetvolk | bandiet 2, chaser 1, zweepman 1 | 35% | 40% | 45% |
+| voetvolk | bandiet 2, chaser 1, zweepman 1, jasusi 1 (niet op The Raid) | 35% | 40% | 45% |
 | specialisten | kruisboog 2, schildbandiet 2, kooiman 1 | 25% | 25% | 25% |
 
 Waarom zo per kaart: The Dye Yard is compact met galerij en balkon (chaser en kruisboog op hun best); Ishmul is breed en
@@ -50,6 +50,8 @@ Reinier staat erbuiten en neemt nog steeds de plek van `MPC.reinier.telt` vijand
   (`hard:<soort>`) en de vorm van een moeilijke slang (`slangvorm`: zwart, knock of een groep fosfor, elk een derde, in
   `mpcMaak`) gaan uit een zak.
 - **Ontgrendeling** (`MPC_TREK.vanaf`): kruisboog en schildbandiet pas vanaf ronde 3.
+- **De spion** (`MPC_TREK.jas`, 29-12-2026): hij is zwak en telt als een halve vijand (`telt`), dus er komt eerder iemand bij. Vanaf ronde 2, hooguit een
+  per ronde en vanaf ronde 6 twee. Hij komt niet uit een deur (`JAS_COOP`, `notities/spion.md`).
 - **Maxima per ronde** (`mpcTrekMag`): kooiman hooguit 1 tot ronde 8, daarna 2 (`MPC_TREK.kooi`); kruisboog en
   schildbandiet samen hooguit een kwart van de ronde (minstens 1, `specMax`).
 - Een getrokken knikker die nog niet mag gaat opzij en na de ronde terug in de zak, op een willekeurige plek. Staat er

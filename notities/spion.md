@@ -282,6 +282,19 @@ zijn buit in zijn handen, lacht een keer en verdwijnt. Twee Grok-clips in `enemi
 - Komt Amir binnen `aggro` (1,4 Amir), of zijn er geen tonnen (meer), dan valt hij gewoon aan. Een ton op een ton slaat hij over.
 - Nakijken: `node tools/jasusi_ton_test.js [uitmap]`, met een uitmap ook beelden voor een filmpje.
 
+## Co-op Survival (29-12-2026, `JAS_COOP`)
+
+- Hij staat in `MP_SOORTEN` (`jasusi`, standaard aan) en trekt mee in de rondes (`notities/survival-trekking.md`). Niet op The Raid (`niet`): daar
+  regelt `RAID_JAS` de spionnen, en staat hij ook niet in de lobby.
+- **Overal opduiken** (`jasCoopPlek`): bij een ton, op de vloer van die ton (straat, galerij of dak); zonder ton op de vloer van een speler. Nooit
+  binnen `vrij` (1,8 Amir) van een speler op dezelfde vloer, en altijd met een vrije weg naar de ton. Een ton op een kraam slaat hij over (te smal), en wie op een kraam staat bereikt hij niet.
+- Dan sloopt hij de ton (zie "Tonnen slopen"). De buit is voor niemand. De host stuurt `tonS`, zodat hij bij iedereen breekt; de gast laat hem ook
+  wiebelen en ziet het stof (`jasGastStap`). Een ton met REVIVE laat hij staan: anders kon je teamgenoot niet terugkomen.
+- Is er geen ton, dan valt hij aan. Kan hij `wacht` (2,5 s) niemand op zijn niveau vinden, of zit hij `vast`, dan verdwijnt hij in het stof
+  (state `duik`, dan niet te raken) en duikt hij bij een speler op (`jasCoopStap`).
+- 10 punten, 2 goud. Hij telt niet mee in de naam van een high score, dus de oude scores blijven staan.
+- Nakijken: `node tools/jasusi_coop_test.js [dye, ishmul of toren]` (solo, elke tonplek, met een vaste tijdstap) en `node tools/mptest.js --jasusi --spelers 2 --soorten jasusi --kaart dye` (met een gast).
+
 ## Uit een burger (29-12-2026, `JAS_BURGER`, Test 117)
 
 - Een spawn met `vermom: 'man'` of `'vrouw'` loopt rond als gewone burger (de beelden van `ARN_VOLK.soort`, met een paar kleuren kleding).
@@ -311,8 +324,6 @@ voor je uit en een spion die hem openmaakt) en **Loot** (een spion die net iets 
 
 ## Nog open
 
-- Hij staat niet in `MP_SOORTEN`: in andere maps van Co-op Survival komt hij (nog) niet uit de deuren. Een spawn
-  `{x, k: 'jasusi'}` (met `goed: true` vermomd) werkt wel in elk level. De tonnen van Co-op breken nu nog niet door hem bij de gasten.
 - In The Raid komt hij nog niet als gewone burger; dan moeten `vermom` en `doekT` mee naar de gasten. Tom: half dadelverkoper, half burger, en
   onthullen door vijanden pas als ze binnen zijn.
 
