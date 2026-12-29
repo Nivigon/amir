@@ -21,6 +21,8 @@ watermolen (het rad draait door een gleuf in de kade), en de trap weer omhoog.
 - **Routes.** Beide trappen; kist, dek, balen, kajuit, kade; de tafel van de kraam, het dak van de kraam, de galerij. Twee keer omlaag zakt erdoor, behalve op het dek van de boot.
 - **Deuren.** Binnen is het net als buiten: twee vloeren met een ladder, en de twee deuren recht boven elkaar. Het pakhuis: de straatdeur onder, het laadluik boven.
   De molen: de deur aan de steiger onder, die op de kade boven.
+- **Het rad** (`rad.webp`) is een bovenslagrad: een ring van 22 bakken tussen schoepen. `hvBakWater` vult ze onder de goot, houdt het water waterpas en laat ze onderaan leeglopen; de hoek van elke
+  schoep op de plaat staat in `HAVEN.rad.schoep`. Het eerste rad (een karrenwiel met planken) draait nu alleen nog als rad op de as binnen (`tandrad.webp`).
 - **Het water.** In de molen zet E bij het tandrad de sluis dicht of open: het water uit de goot stopt van boven af, het rad loopt langzaam uit en komt weer op gang.
 
 ## Hoe de code werkt

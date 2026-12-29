@@ -47,7 +47,7 @@ regel, lees dan die regel daar.
 1. **Levels van een echte episode blijven met rust.** Er is nu geen bevroren episode; The Clay City (`KLEI_*`) alleen
    aanpassen als de opdracht erom vraagt. Testreeksen (`TEST_`, `BAB_`, `MUR_`, `REI_`, `REINA_`, `STAD_`) mogen.
    Twijfel je, vraag het.
-2. **Nieuw werk test je in de sandbox**, met knoppen, zonder bestaande levels aan te passen.
+2. **Nieuw werk laat je Tom proberen in een testlevel**, niet in de sandbox (29-12-2026), zonder bestaande levels aan te passen.
 3. **Een nieuw testlevel alleen na toestemming**, per geval. Mag het, dan ontwerp je het zelf en leg je achteraf uit wat je koos.
 4. **Sluit aan op wat er is** (zie hierboven).
 5. **Nederlands achter de schermen, Engels in het spel, geen em-dashes.** Code, commentaar, notities, commits en pull
