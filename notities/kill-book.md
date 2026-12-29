@@ -47,7 +47,7 @@ Proef: `node tools/killbook_test.js [--deel spel|menu|tel]`, samen `node tools/m
 ## De guides
 `kbGids(id)` leidt af of je hem hebt; alleen wat je vond of kocht wordt bewaard. Daardoor krijgt wie iets al eerder haalde zijn guides vanzelf.
 - **Beesten**: The Snake Pit uitgespeeld (`slangHeeft`), alle zes in een keer.
-- **Bandieten**: het veld `gids` is de straat van The Back Streets (0 tot 6; straat 7 is Jasusi), op het paneel met de beloningen (`wijkToon`).
+- **Bandieten**: het veld `gids` is de straat van The Back Streets (0 tot 6; straat 7, Sinister Dealings, is Jasusi), op het paneel met de beloningen (`wijkToon`).
 - **Drop**: een knikkerzak per vijand van `KB.zak` (40, voorstel van Claude, niet doorgerekend), die blijft bestaan tussen potjes. Alleen als je de guide nog niet hebt.
 - **Kopen**: tab Guides in de Play Points Shop, `gids_<id>`, 5 punten (`KB.prijs` en `PP.prijs`, voorstel). De tab staat er pas als het Apps Script `gidsen: 1` meestuurt (`ppTabs`).
 - De designer heeft alle guides (regel `ppHeeft`), zonder dat er iets oplicht.
