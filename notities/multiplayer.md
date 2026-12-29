@@ -1345,11 +1345,13 @@ straat gespeeld wordt, ook uit de lobby (en in City Survival, die dezelfde lijst
 - **Het trucje** rekent de host uit met wie de kill maakte (`wijkKill`: zijn hoogte, zijn twee op rij, zijn levens). Haalt een speler het, dan
   heeft het team het. `wijkZand`, `wijkOpen` en `wijkGif` gaan niet over de lijn (`mpcVeld`): alleen de host leest ze.
 - **De beloning** (`wijkGehaald`) loopt bij iedereen een keer, op zijn eigen apparaat. Play Points gaan zoals altijd alleen naar een tester.
-- **Het wapenrek** is in de straten van ieder zelf: `rek` kent maar een rek per level, en straat 7 heeft er twee.
+- **Het wapenrek** is in de straten van ieder zelf: `rek` kent maar een rek per level, en straat 8 heeft er twee.
 - **Rejoin** (`herin`, veld `wijk`): het laatste stuk, waar deze poging begon (`van`, want daarmee bouwt `wijkZwaar` het level), hoe vaak gevallen, het
   trucje en het paneel dat er staat. Anders dan bij de andere episodes kan terugkomen ook na een val: je krijgt dan hetzelfde paneel. Of je het
   gratis flesje van Jeradi al had, staat in de bewaarde stand (`wg`).
-- **Na straat 7** gaat de knop van de host naar de lobby; daar staat Survival.
+- **Straat 7** (`DEAL`): de host rekent uit hoe ver je bent en stuurt `deal` met `f` (`vecht`, `ton`, `drank`, `kaart`, `markt`), elke 2 s opnieuw. De kaart komt bij ieder apart en het spel
+  loopt door; je loopt pas voorbij `stop` als je hem wegklikte.
+- **Na straat 8** gaat de knop van de host naar de lobby; daar staat Survival.
 - **Testen:** `node tools/mptest.js --wijk --spelers 2 --levels 3-3 --zwaar easy` (een straat van begin tot eind), `--deel val` (vallen, verder, het trucje van
   de gast; met `--zwaar nightmare` van voren af aan), `--deel extra` (de karavaan, het rek, Jeradi en elk trucje door de gast), `--rejoin` (in de straat, na de val en
   aan het eind). Alles: `node tools/test.js wijk`.
