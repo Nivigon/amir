@@ -28,12 +28,20 @@ De tijden zijn die van de film; de treffer is `TR`, 0,56 s.
 - **De bandiet is pas dood in `finEinde`** (`banDoodTel`). Een ronde, teller of eindpoort die op de laatste vijand wacht, wacht dus vanzelf op de film.
 - **Beide kanten**: de film is getekend met Amir rechts van hem; `finR.m` spiegelt. Amir glijdt in 0,11 s naar zijn plek (`BRB.schuif`).
 - **Geheugen**: de vellen zijn groot. Hooguit twee soorten bandiet tegelijk uitgepakt (`finVel`, `finWarm`), alles weg in een ander level.
+- **Vloeiend** (Tom, 29-12-2026: "heel vet wel laggy", ook op een gewone computer; `BRB_VAART`):
+  - de vellen zijn in kleine bladen van hooguit 2000x1000 geknipt, op volgorde van de film (`amirP`, `bandietP` in `regie.json`). Een vel van
+    2400x3985 kostte de videochip bijna 40 MB voor een enkel beeld;
+  - de bandiet met zijn vuur staat op twee eigen doeken (`finLagen`) en wordt 30 keer per seconde opgebouwd; schuiven en schudden gaat elk beeld;
+  - het masker van de as wordt bij het laden gemaakt en niet meer van het scherm teruggelezen; vonken gaan met drie lijnen per beeld;
+  - light mode (`BRB_LICHT`): eigen bladen op 55% in `licht/`, 20 keer per seconde, minder rook, vonken en asvlokken;
+  - haalt een ander toestel tijdens de film geen 42 beelden per seconde, dan schakelt hij vanzelf naar de lichte opbouw (`fin.zuinig`, `finStap`).
 - **As** (`finAsMaak`, `finAsKaart`, `finAsTeken`): een masker met een grillige rand vreet hem vanaf de wond naar buiten op, met een gloeiende rand.
   Waar hij verdwijnt komen vlokken los die uitdoven en wegwaaien. Ook zijn zwaard verdwijnt. Er blijft geen lijk om weg te vegen.
 - **Outfit**: Amir draagt in de film altijd Baobab Smoke. Voor de andere outfits moeten er nog kleuren bij.
 
 ## Bouwen
 
+Bak altijd beide sets: `bak.py [werkmap]` en `bak.py [werkmap] licht`.
 `tools/brandbandiet/bak.py` bakt de goedgekeurde film (v3, `tools/brandbandiet/film/`) om. De werkmap met de geknipte beelden staat op
 `/mnt/project-files/torch-finisher/bouw/`, de originelen van Grok in `karakters/amir/vuur/brandbandiet/bron/`. Het geluid is tijdelijk, met bij de ruk een
 krachtkreet uit Amirs eigen pijnkreet `amirpijn4` (lager en trager: eerst met de tanden op elkaar, dan open) en aan het eind ruisende as
