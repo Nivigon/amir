@@ -65,11 +65,22 @@ def boot():
             (1591, 621), (1691, 612), (1791, 598), (1891, 582), (1991, 561), (2091, 538), (2136, 528), (2182, 500)]
     r = np.interp(np.arange(b.shape[1]), *zip(*RAND)); v = b.copy(); v[..., 3] *= np.clip(np.arange(len(b))[:, None] - r[None], 0, 1); bewaar('boot_voor', v[500:660])
 def steiger():
-    s = schaal(sleutel(bron('steiger'), 60), .88); y = np.arange(s.shape[0]) - (2.78 - 1.66) * A
-    s[..., 3] *= 1 - np.clip(y / 10, 0, 1)[:, None] * .82; bewaar('steiger', s)      # onder water vagen de palen weg
+    # het houten dek: een bewerking van straat.webp (dezelfde breedte, 1572/318 Amir), planken in de lengte. Het dek zo hoog dat de rand op die van
+    # de straat valt (.913), de palen langer en onder water weg
+    p = cv2.imread(bron('steigerhout')).astype(np.float32); f = 1572 / 318 * A / p.shape[1]; al = np.clip((255 - p.min(2) - 14) / 46, 0, 1); al[232:548] = 1; p = np.dstack([p, al * 255])
+    dek = p[232:552]; dek[..., :3] *= np.linspace(1.16, 1.0, 320)[:, None, None] * np.array((.93, 1, 1.04), np.float32); dek = maat(dek, p.shape[1] * f, 320 * f * .913); paal = maat(p[556:640], p.shape[1] * f, .55 * A)
+    paal[..., :3] *= np.linspace(.62, .8, len(paal))[:, None, None]; paal[..., 3] *= 1 - np.clip((np.arange(len(paal)) - .40 * A) / 8, 0, 1)[:, None] * .82
+    bewaar('steiger', np.concatenate([dek, paal]))
     hm = schaal(lees(V + 'hof/hof_muur_rechts.webp'), 1.0); h = round(.72 * A); b = round(3.32 * A); v = np.tile(hm[:h], (1, 3, 1))[:, :b].copy()
     v[..., :3] *= np.linspace(.60, .22, h)[:, None, None] * np.array((.92, .93, 1), np.float32); v[..., 3] *= 1 - np.clip((np.arange(h) - .5 * A) / 6, 0, 1)[:, None] * .8
     bewaar('trapvoet', v)
+    # de loopplank van de boot: de planken en de lat van de deur van de kajuit, naar voren breder. Voorlopig, tot er een echte plaat is
+    B, H = 160, 330; d = lees('design/stad/haven/boot.webp')[..., :3]; k = d[444:584, 1684:1740]; p = np.zeros((H, B, 4), np.float32); p[..., 3] = 255
+    p[..., :3] = cv2.resize(np.concatenate([k, k[::-1]]), (B, H), interpolation=cv2.INTER_CUBIC) * 1.12; lat = cv2.resize(d[428:440, 1660:1739], (B, 15), interpolation=cv2.INTER_CUBIC) * 1.3
+    for y in range(30, H - 25, 66): p[y:y + 15, :, :3] = lat; p[y + 15:y + 21, :, :3] *= np.linspace(.45, .9, 6)[:, None, None]
+    p[:, :4, :3] *= .5; p[:, -4:, :3] *= .5; p[-9:, :, :3] *= .5
+    M = cv2.getPerspectiveTransform(np.float32([(0, 0), (B, 0), (B, H), (0, H)]), np.float32([(24, 2), (B - 24, 2), (B - 2, H - 2), (2, H - 2)]))
+    p = cv2.warpPerspective(p, M, (B, H), flags=cv2.INTER_AREA); p[..., :3] /= np.maximum(p[..., 3:] / 255, .01); bewaar('loopplank', np.clip(p, 0, 255))
 def spullen():
     a = sleutel(bron('havenspullen'), 12, True); lab, n = nd.label(nd.binary_dilation(a[..., 3] > 120, iterations=9))
     v = [(s[1].start, s[0].start, s[1].stop, s[0].stop) for s in nd.find_objects(lab)]; v = [q for q in v if (q[2] - q[0]) * (q[3] - q[1]) > 9000]

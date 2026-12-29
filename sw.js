@@ -413,7 +413,8 @@ async function networkFirst(event, cacheName) {
 /* ---- berichten vanuit het spel ------------------------------------- */
 
 // Naast de set (klein of groot) kan het spel een deel noemen: een naam uit manifest.delen (nu
-// alleen 'arena', uit gen-offline-manifest.py), dan tellen en downloaden alleen die bestanden.
+// alleen 'arena', uit gen-offline-manifest.py), of 'spel' (alles zonder de testlevels), dan tellen en
+// downloaden alleen die bestanden.
 // Zonder deel (of een onbekend deel) is het de hele lijst. Elk antwoord noemt het deel terug,
 // zodat het spel weet bij welke knop het hoort.
 self.addEventListener('message', (event) => {
@@ -452,6 +453,14 @@ function voorSet(assets, set, grootOok = []) {
 /** De bestanden van een deel uit de lijst (plus die van de genoemde soorten), of de hele lijst zonder
  *  (of met een onbekend) deel. De volgorde blijft die van manifest.assets. */
 function voorDeel(manifest, deel, soorten) {
+  // 'spel': alles behalve wat alleen in testlevels zit (manifest.alleenTest), voor wie geen designer is
+  if (deel === 'spel') {
+    const test = manifest.alleenTest || [];
+    return manifest.assets.filter((rel) => {
+      const kaal = rel.indexOf('klein/') === 0 ? rel.slice('klein/'.length) : rel;
+      return !test.some((p) => kaal.indexOf(p) === 0);
+    });
+  }
   const lijst = deel && manifest.delen && Array.isArray(manifest.delen[deel]) ? manifest.delen[deel] : null;
   if (!lijst) return manifest.assets;
   const erin = new Set(lijst);

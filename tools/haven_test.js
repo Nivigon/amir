@@ -1,8 +1,8 @@
 // De haven van Kofara (Stad 27, HAVEN): loopt alles af. De straat, beide trappen, de steiger, van de kade springen, de route kist, dek,
 // balen, kajuit, kade, de kraam op naar de galerij, alle deuren (pakhuis en molen, elk met twee), het tandrad dat het water stopt, een
-// ander venster en een worp op de steiger. Fouten in de console en 404's tellen mee. Zie notities/haven.md.
+// ander venster, een worp op de steiger, en aan boord (niet eraf lopen, de loopplank, overal kunnen springen). Fouten in de console en 404's tellen mee. Zie notities/haven.md.
 //
-//   node tools/haven_test.js                alles, of een deel: lopen, springen, deuren (naast elkaar gaat sneller)
+//   node tools/haven_test.js                alles, of een deel: lopen, springen, boot, deuren (naast elkaar gaat sneller)
 //   node tools/haven_test.js foto <map>     schermbeelden van 1920x1080: vijf plekken bij dag, en de molen bij avond en nacht
 const fs = require('fs'), path = require('path'), http = require('http'), { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..'), deel = process.argv[2] || 'alles', map = process.argv[3] || '.';
@@ -51,8 +51,8 @@ async function springen(){
   await spring('kist, op het dek van de boot', 20.1, 1.47, null, 0, 0.93);
   await spring('dek, op de balen', 18.2, 0.93, 'ArrowRight', 18.75, 0.35);
   await spring('balen, op de kajuit', 19.3, 0.35, 'ArrowRight', 20.1, -0.47);
-  await spring('kajuit, op de kade', 21.8, -0.47, 'ArrowRight', 22.9, 0.21);
-  await spring('kade, terug op de kajuit', 22.8, 0.21, 'ArrowLeft', 21.85, -0.47);
+  await spring('kajuit, op de kade', 21.55, -0.47, 'ArrowRight', 22.9, 0.21);
+  await spring('kade, terug op de kajuit', 22.8, 0.21, 'ArrowLeft', 21.6, -0.47);
   const kr = await p.evaluate(() => HAVEN.straat - stadPlats(nowScale()).find(q => q.stad === 'riet').topH / CHAR_H);
   await spring('straat, op de tafel van de kraam', 5.4, 0.21, null, 0, await p.evaluate(() => HAVEN.straat - stadPlats(nowScale()).find(q => q.stad === 'tafel').topH / CHAR_H));
   await spring('de kraam op', 5.5, await p.evaluate(() => HAVEN.straat - stadPlats(nowScale()).find(q => q.stad === 'tafel').topH / CHAR_H), null, 0, kr);
@@ -67,6 +67,25 @@ async function springen(){
     await g.zet(r.a - f * 0.8, y, f); const pijl = f > 0 ? 'ArrowRight' : 'ArrowLeft'; await K.down(pijl); await op(([x, f]) => (world - x) * f > -30, [r.x, f]); await K.up(pijl);
     await p.waitForTimeout(200); await K.press('e', { delay: 50 }); await p.waitForTimeout(500); zeg(await p.evaluate(() => spear), 'worp vanaf ' + a + ': op te halen', r);
   }
+  await g.stop();
+}
+// de boot: naar beide kanten lopen houdt hem aan dek, ook van de balen en de kajuit af; de loopplank met omlaag; en vanaf het begin kan hij springen
+async function boot(){
+  const g = await start(800, 450), { p, K } = g, op = (f, a) => p.waitForFunction(f, a, { timeout: 6000, polling: 16 }).then(() => true, () => false);
+  const spring = async (naam, toets) => { if (toets){ await K.down(toets); await p.waitForTimeout(250); } const n = await p.evaluate(() => ph); await K.down('ArrowUp'); const ok = await op(n => pvh > 0 && ph > n + 30, n); await K.up('ArrowUp'); if (toets) await K.up(toets);
+    await op(() => onGround && !jump); zeg(ok, 'springt: ' + naam); };
+  await spring('direct na de start'); await spring('direct na de start, lopend', 'ArrowRight');
+  for (const [naam, a, y, toets] of [['op straat', 8, 0.21], ['de linker trap af', 11.6, 0.6, 'ArrowRight'], ['op de steiger', 15, 2.148, 'ArrowRight'], ['aan dek', 16, 0.93, 'ArrowRight'], ['aan dek bij de steven', 21.9, 0.93, 'ArrowRight'],
+                                     ['op de kade', 27, 0.21, 'ArrowLeft'], ['op de galerij', 8, -1.67]]){ await g.zet(a, y); await p.waitForTimeout(300); await spring(naam, toets); }
+  // iets zet hem neer terwijl hij nog viel (een deur, een ladder): daarna moet hij gewoon kunnen springen
+  await g.zet(16, 2.148); await p.waitForTimeout(200); await p.evaluate(() => { jump = { phase: 'air', t: 0, step: true }; onGround = true; }); await p.waitForTimeout(60); await spring('na neergezet te zijn');
+  // net van de rand van de kist gestapt: heel even kan het nog
+  await g.zet(20.45, 1.47); await K.down('ArrowRight'); const af = await op(() => !onGround); await K.press('ArrowUp', { delay: 40 }); zeg(af && await op(() => pvh > 0), 'springt: net van de rand'); await K.up('ArrowRight'); await op(() => onGround && !jump);
+  for (const [naam, a, y, toets, ms] of [['naar rechts', 20.5, 0.93, 'ArrowRight', 2200], ['naar links', 15, 0.93, 'ArrowLeft', 2200], ['van de kajuit af', 21.2, -0.47, 'ArrowRight', 2200], ['van de balen af', 18.7, 0.35, 'ArrowLeft', 700]]){
+    await g.zet(a, y); await p.waitForTimeout(250); await K.down(toets); await p.waitForTimeout(ms); await K.up(toets); await op(() => onGround); await p.waitForTimeout(250); const w = await g.waar(); zeg(w.og && Math.abs(w.y - 0.93) < 0.03, 'blijft aan dek: ' + naam, w); }
+  await g.zet(17, 0.93); await p.waitForTimeout(250); await K.press('ArrowDown', { delay: 60 }); await K.press('ArrowDown', { delay: 60 }); await p.waitForTimeout(700); zeg(Math.abs((await g.waar()).y - 0.93) < 0.03, 'het dek is dicht buiten de loopplank', await g.waar());
+  await g.zet(21.17, 0.93); await p.waitForTimeout(250); await K.press('ArrowDown', { delay: 80 }); await p.waitForTimeout(1100); zeg(Math.abs((await g.waar()).y - 2.148) < 0.03, 'omlaag bij de loopplank: op de steiger', await g.waar());
+  await g.zet(21.9, 0.93); await p.waitForTimeout(250); await K.down('ArrowRight'); await K.press('ArrowUp', { delay: 80 }); await op(() => vhA(world) + HAVEN.nul > 22.9); await K.up('ArrowRight'); await op(() => onGround && !jump); zeg(Math.abs((await g.waar()).y - 0.21) < 0.03, 'van het dek op de kade springen', await g.waar());
   await g.stop();
 }
 async function deuren(){
@@ -90,7 +109,7 @@ async function deuren(){
 async function foto(){
   const g = await start(1920, 1080), { p } = g; fs.mkdirSync(map, { recursive: true });
   const schiet = async (n, a, y, k) => { await g.zet(a, y, k); await p.waitForTimeout(1600); await p.screenshot({ path: path.join(map, n + '.jpg'), type: 'jpeg', quality: 92 }); };
-  await schiet('1_poort', 5.0, 0.21, 1); await schiet('2_galerij', 8.0, -1.67, 1); await schiet('3_steiger', 17.2, 2.148, 1); await schiet('4_kajuit', 21, -0.47, 1); await schiet('5_molen_laag', 26, 2.148, -1); await schiet('6_molen_hoog', 25.2, 0.21, 1);
+  await schiet('1_poort', 5.0, 0.21, 1); await schiet('2_galerij', 8.0, -1.67, 1); await schiet('3_steiger', 17.2, 2.148, 1); await schiet('3_steiger_links', 14.2, 2.148, 1); await p.click('#havensteiger'); await schiet('3_grond', 17.2, 2.148, 1); await schiet('3_grond_links', 14.2, 2.148, 1); await schiet('3_grond_rechts', 27.6, 2.148, 1); await p.click('#havensteiger'); await schiet('3_steiger_rechts', 27.6, 2.148, 1); await schiet('4_kajuit', 21, -0.47, 1); await schiet('5_molen_laag', 26, 2.148, -1); await schiet('6_molen_hoog', 25.2, 0.21, 1);
   await schiet('11_boeg', 13.4, 0.93, -1); await schiet('12_steven', 22.1, 0.93, 1); for (let i = 0; i < 4; i++){ await g.zet(17.2, 2.148, 1); await p.waitForTimeout(700); await p.screenshot({ path: path.join(map, 'water_' + i + '.jpg'), type: 'jpeg', quality: 92 }); }
   for (const [i, n] of [[1, '7_avond'], [2, '8_nacht']]){ await p.evaluate(i => vhLichtZet(i), i); await schiet(n, 24.6, 0.21, 1); await schiet(n + '_steiger', 17.2, 2.148, 1); }
   await p.evaluate(() => { vhLichtZet(0); world = HAVEN.tandrad.x - 160; ph = 0; onGround = true; camEase = null; camVast = true; }); await p.waitForTimeout(1500); await p.screenshot({ path: path.join(map, '9_in_de_molen.jpg'), type: 'jpeg', quality: 92 });
@@ -98,4 +117,4 @@ async function foto(){
   for (const [n, x, h] of [['13_molen_boven', -71300, 680], ['14_pakhuis_boven', -60600, 680]]){ await p.evaluate(([x, h]) => { world = x; ph = h; camFloor = h; onGround = true; camEase = null; camVast = true; }, [x, h]); await p.waitForTimeout(1500); await p.screenshot({ path: path.join(map, n + '.jpg'), type: 'jpeg', quality: 92 }); }
   await g.stop();
 }
-(async () => { if (deel === 'foto') await foto(); else for (const [n, f] of Object.entries({ lopen, springen, deuren })) if (deel === 'alles' || deel === n) await f(); console.log(mis ? mis + ' fout' : 'alles goed'); process.exit(mis ? 1 : 0); })();
+(async () => { if (deel === 'foto') await foto(); else for (const [n, f] of Object.entries({ lopen, springen, boot, deuren })) if (deel === 'alles' || deel === n) await f(); console.log(mis ? mis + ' fout' : 'alles goed'); process.exit(mis ? 1 : 0); })();

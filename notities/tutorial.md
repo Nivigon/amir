@@ -264,17 +264,29 @@ op als de tekst wisselt. De grootte schaalt met de hoogte van het scherm. De bal
 - De klim: een laag savanneterras, dan een plateau van rots (een hoge savannelaag wordt onderin zwart) met een richel aan
   de wand.
 
-## Rites of the Hunt: de tutorials onder een knop (13-12-2026)
+## Tutorial: de lessen onder een knop (13-12-2026, omgebouwd 29-12-2026)
 
-Op verzoek van Tom staan de tutorials niet meer los onder Single Player maar achter een knop, **Rites of the Hunt**
-(`btnRites`, het scherm `menuRites`, Back gaat terug naar Single Player). De naam koos ik uit vier voorstellen (Tom liet
-het open): een inwijding past bij een jonge Amir die jager wordt. `tutKnopToon` zet de merkjes: op elke les "Start here"
-(de eerste die open is) of het vinkje, op de knop zelf "Start here" zolang er geen gehaald is, daarna `n/4`, en met alle
-vier het vinkje. Terug uit een tutorial (het menu) komt in `menuRites`. De volgorde is die van `TUT_LEVELS`: The First Hunt,
+Onder Single Player staat de knop **Tutorial** (`btnRites`, het scherm `menuRites`; tot 29-12-2026 heette hij Rites of the Hunt, die
+naam staat er nu klein onder). Erin: de vier lessen, **The Back Streets** (`btnWijk`) en **Practice your skills** (`btnOefen`).
+`tutKnopToon` zet de merkjes: op elke les "Start here" (de eerste die open is) of het vinkje, op de knop zelf "Start here", `n/4` of
+het vinkje. Terug uit een tutorial komt in `menuRites`. De volgorde is die van `TUT_LEVELS`: The First Hunt,
 The Spear, The Blind Strike (`TUT_4`, `btnTutorial4`), The Snake Pit. De vinkjes staan in dezelfde volgorde in `TUT_SLEUTELS`
 (`amir.tutGehaald`, `amir.tut2Gehaald`, `amir.tut4Gehaald`, `amir.tut3Gehaald`): The Blind Strike kwam later en kreeg tut4,
 zodat een vinkje dat al op The Snake Pit stond blijft staan. Zoek een les op met `TUT_LEVELS.indexOf(TUT_3)`, niet met een
 vast getal.
+
+**Op slot** (Tom): The Back Streets (`wijkOpen`) en Practice your skills (`oefenOpen`) zijn dicht tot The Snake Pit gehaald is. De
+designer komt er altijd in, zoals bij de Challenge; wie al een straat gehaald heeft houdt The Back Streets. Samen spelen via
+Multiplayer heeft geen slot. Bij Mchanga kom je er pas na zijn drie slangen in (`amChOpen`).
+
+### Practice your skills (`OEF_LEVELS`, `oefLevel`, `menuOefen`)
+
+Vijf oefeningen: Push and stab, Sand in the eyes, Roll throw, Perfect throw en Blind strike. Elk is een kopie van `TUT_4` zonder poort en
+bandiet, met de gids al bij de pop (`mentor.rust`: het stuk van zijn spoor waar hij aan het eind van staat). Station 0 legt uit,
+station 1 heeft `lus: true` en komt steeds terug (`mentorLus`: het zand meteen klaar, de pop schuift terug naar zijn plek). E met de speer
+in de hand stopt (`over`, `popOverE`) en gaat naar de lijst. Een oefening erbij is een regel in `OEF_LEVELS` plus de Nederlandse
+tekst in `TAAL_NL`; de knop komt vanzelf. **Full Circle** komt erbij als hij in de echte les zit (nu Test 115), de dieren niet: die
+kies je los bij Mchanga. Test: `node tools/blindstrike_test.js --oefen 0` (tot en met 4).
 
 ## Tutorial 3: The Snake Pit (TUT_3, 13-12-2026)
 
