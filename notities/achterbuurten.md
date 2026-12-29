@@ -23,7 +23,7 @@ en dan het **slot** in de stijl van Survival (een of twee golven van voren en va
 | 4 The Shield Gate | schildbandiet | alles bekend | rollen onder een sprong, schild breken | hem verslaan na zijn sprong of verblind | Shield Piercer | Full Circle: opportunist |
 | 5 The Poison Seller | kruisboogbandiet | alles bekend | gif, van Jeradi (het eerste flesje is een cadeau) | een vergiftigde bandiet verslaan | Gris-gris | Open Wound |
 | 6 The Cage Yard | kooiman | Stoneglow | wie eerst in een groep | twee binnen twee seconden | Ardhi's Reach | Ardhi's Bloom |
-| 7 The Night Market | niemand | alles | drie rondes met een winkel ertussen | vijf verslaan zonder een leven te verliezen | titel Street Hunter | Lashproof |
+| 7 The Night Market | niemand | alles | drie rondes met een winkel ertussen; tussen ronde 1 en 2 sloopt Jasusi de ton naast de kraam | vijf verslaan zonder een leven te verliezen | titel Street Hunter | Lashproof |
 
 De cadeaus en de bonussen gelden daarna in elke straat (`wijkKado` zet ze in de kit), niet buiten de reeks.
 

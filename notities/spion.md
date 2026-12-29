@@ -264,7 +264,7 @@ zijn buit in zijn handen, lacht een keer en verdwijnt. Twee Grok-clips in `enemi
 
 ## Tonnen slopen (29-12-2026, `JAS_TON`, Test 117)
 
-- Een spawn met `sloopt: true` duikt op zijn plek op (een wolkje stof, in `op` s zichtbaar) zodra die in beeld is. Bedoeld voor gewone Co-op,
+- Ook in The Back Streets, straat 7 (`WIJK_7`), staat er een. Een spawn met `sloopt: true` duikt op zijn plek op (een wolkje stof, in `op` s zichtbaar) zodra die in beeld is. Bedoeld voor gewone Co-op,
   waar hij overal kan opduiken; daar zonder burger, want een burger midden in een gevecht is verdacht.
 - Hij sluipt in zijn sluiptempo naar de dichtste ton op zijn hoogte (`jasTonDoel`, een ton per spion, hij blijft bij zijn keuze), friemelt er
   `duur` s aan (de gele balk **Sabotaging**, alleen boven zijn hoofd) en dan valt de ton uit elkaar. Een kalebas erin is weg. Dan de volgende.
