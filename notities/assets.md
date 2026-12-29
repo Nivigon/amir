@@ -14,6 +14,7 @@ Welk script draai je na welke wijziging:
 - **De kalebas of de vlam van de vuurspuwer** (`karakters/amir/vuur/items/kalebas_*.png`, `vlam_0.png`) → `python3 tools/kalebas_icoon.py` (de kalebas van de drie upgrades aan zijn riem, `kalebas_*_1` tot `_3`, en de winkelplaatjes), daarna `gen-offline-manifest.py`
 - **De gewone fakkel van de vuurspuwer** (`karakters/amir/vuur/bron/kampvuurtak/`) → `python3 tools/vuuramir/tak.py` (`items/tak_*.webp`; neem de maten die hij print over in `VA.tak`), daarna `gen-offline-manifest.py`
 - **De fakkel van Ilúvatar** (`karakters/amir/vuur/items/fakkel_*.png`, of de kleuren in `VA.wit`) → `node tools/iluvatar_icoon.js` (het plaatje van Ilúvatar torch in de winkel), daarna `gen-offline-manifest.py`
+- **De rust, flex, sprong, buk of fontein van de vuurspuwer opnieuw gebakken** → `python3 tools/vuuramir/vuist.py` (de vuist om de steel, een keer), daarna `gen-offline-manifest.py`
 - **De Heavy Iron Torch** (`karakters/amir/vuur/bron/heavy_iron_torch/`) → `python3 tools/vuuramir/korf.py` (`items/zwaar_*.webp`; neem de maten die hij print over in `VA.korf`), `node tools/zwarefakkel_icoon.js` (het winkelplaatje), daarna `gen-offline-manifest.py`
 - **De stoot van de vuurspuwer** (set `stoot`) → `node tools/stoot_icoon.js` (het plaatje in de winkel, `items/winkel/stoot.png`), daarna `gen-offline-manifest.py`
 - **Bodem of sneeuwdek** (`grondrand_rots.png`, `sneeuwlaag_25..100.png`) → `tools/sneeuwdek.py`

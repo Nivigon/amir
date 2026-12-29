@@ -33673,12 +33673,15 @@ function vaDoek(set, f, kl = vaOutfitNu(), spul = vaSpulNu()){
   const lijf = v => kl.zones ? g.drawImage(vaKleur(set, v, kl), v[4], v[5]) : g.drawImage(vel, v[0] * q, v[1] * q, v[2] * q, v[3] * q, v[4], v[5], v[2], v[3]);
   const ding = (naam, p, gx, gy) => { const I = naam.startsWith('fakkel_') ? vaFakkelMaat(naam, fak) : J.items[naam]; g.save(); g.translate(p[0], p[1]); g.rotate(p[2] * Math.PI / 180); const kb = trap && naam.startsWith('kalebas_'), b = kb ? KAL.buik : 1;
     g.drawImage(naam.startsWith('fakkel_') ? vaFakkelItem(naam, fak, uit) : va.item[kb ? naam + '_' + trap : naam], -gx - I.w * (b - 1) / 2, -gy, I.w * b, I.h); g.restore(); };
-  const fakkel = () => { const n = 'fakkel_' + e.f[3], I = vaFakkelMaat(n, fak); ding(n, e.f, I.g[0], I.g[1]); if (fak === 'z' && e.f[4] && !uit && !e.u) vaKorfGloed(g, e, I); };
+  const helft = onder => {                         // alleen het stuk onder zijn vuist, of alleen de rest
+    g.save(); g.translate(e.f[0], e.f[1]); g.rotate(e.f[2] * Math.PI / 180); g.beginPath(); g.rect(-200, onder ? 0 : -400, 400, 400); g.restore(); g.clip();
+  };
+  const fakkel = deel => { const n = 'fakkel_' + e.f[3], I = vaFakkelMaat(n, fak); g.save(); if (deel) helft(deel === 'onder'); ding(n, e.f, I.g[0], I.g[1]); g.restore(); if (deel === 'onder') return; if (fak === 'z' && e.f[4] && !uit && !e.u) vaKorfGloed(g, e, I); };
   const kalebas = () => { const n = e.k[3] ? 'kalebas_open' : 'kalebas_dicht', I = J.items[n]; ding(n, e.k, (e.k[5] - I.o[0]) * I.s, (e.k[6] - I.o[1]) * I.s); };
-  const hand = e.f && fak !== 'x';
-  if (e.k && e.k[4]) kalebas(); if (hand && e.f[4]) fakkel();
+  const hand = e.f && fak !== 'x', steekt = hand && e.o;   // o: het eind onder zijn vuist gaat achter zijn lijf langs (tools/vuuramir/vuist.py)
+  if (e.k && e.k[4]) kalebas(); if (hand && e.f[4]) fakkel(); if (steekt) fakkel('onder');
   lijf(e.l);
-  if (e.k && !e.k[4]) kalebas(); if (hand && !e.f[4]) fakkel();
+  if (e.k && !e.k[4]) kalebas(); if (hand && !e.f[4]) fakkel(steekt ? 'boven' : '');
   if (e.v) lijf(e.v);                              // de vingers over het handvat
   c = document.createElement('canvas'); c._u = u; c._ux = x0; c._uy = y0;
   if (uit && hand && set !== 'flex'){              // met de fakkel uit is alleen zijn kop anders: bewaar alleen dat vakje, de rest deelt hij met het gewone beeld
