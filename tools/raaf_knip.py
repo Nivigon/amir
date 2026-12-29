@@ -138,4 +138,5 @@ def main():
         json.dump(meta, fh, separators=(',', ':'))
 
 
-main()
+if __name__ == '__main__':
+    main()

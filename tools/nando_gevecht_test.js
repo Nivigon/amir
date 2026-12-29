@@ -1,5 +1,5 @@
 // Proefrit voor het gevecht met N'dondo (NDO, notities/nando.md): laadt N'dondo: Test 2 en bewijst wat de overdracht vroeg.
-//   node tools/nando_gevecht_test.js [map voor de afdrukken] [--level=3] [--deel=komt,bukken,spring,speer,open,dood,worp,slam,vuur,blad,vecht,terug,simpel,fix,wervel,verbrandt]
+//   node tools/nando_gevecht_test.js [map voor de afdrukken] [--level=3] [--deel=komt,bukken,spring,speer,open,dood,worp,slam,vuur,blad,vecht,terug,simpel,fix,wervel,verbrandt,geest]
 // Bukken en springen worden stap voor stap nagerekend (vast 1/60 s), de speren, de grondklap en het vuur lopen in het echte spel.
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -99,6 +99,15 @@ const srv = http.createServer((q, r) => {
     console.log('      ', JSON.stringify(r));
     for (const a of ['haal2x', 'haal2y']){ zeg(r[a].laat.every(n => n > 0) && r[a].laatRen[0] > 0, a + ': te laat achteruit lopen is raak'); zeg(r[a].vroegRen.every(n => !n), a + ': meteen wegrennen bij de waarschuwing werkt nog'); }
     zeg(r.eerst === 'haal2x' && r.dan === 'haal2y' && r.na[0] === 'hijg' && r.na[1], 'eerst dubbel, in de tweede helft drie keer, en daarna hijgt hij');
+  }
+  if (wil('geest') && LV === 4){                   // na zijn dood mag het vorige beeld (de overgang) niet blijven hangen
+    await start('speer'); const r = [];
+    for (const a of ['haal1', 'haal2x', 'stil']){
+      await page.evaluate(a => { const s = stel(1.6, 1); s.st = 'aan'; s.wacht = s.worpT = 1e9; s.hp = 14; nanZet(s, a); if (a !== 'stil') s.fr = 8; }, a); await page.waitForTimeout(120);
+      await page.evaluate(() => { const s = N(); s.hp = 1; s.inv = 0; hitNando(s, 'steek'); }); await page.waitForTimeout(700);
+      r.push([a, ...await page.evaluate(() => { const s = N(); return [s.st, s.anim, +(s.mengT || 0).toFixed(3), +(s.rukT || 0).toFixed(3)]; })]); await foto('geest_' + a);
+    }
+    console.log('      ', JSON.stringify(r)); zeg(r.every(q => q[1] === 'dood' && !q[3] && !q[4]), 'na zijn dood blijft er geen geest van zijn vorige houding staan');
   }
   if (wil('verbrandt') && LV >= 3){                 // de backjump van Torch verbrandt zijn dolk en slaat zijn zwaard neer; het gouden zwaard gaat erdoorheen
     await start('vuur');

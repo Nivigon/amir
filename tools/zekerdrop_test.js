@@ -10,7 +10,7 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
 .listen(0, async () => {
   const b = await chromium.launch(), fouten = [];
   let goed = true; const kijk = (ok, w, x) => { if (!ok) goed = false; console.log((ok ? 'OK   ' : 'FOUT ') + w + ' ' + JSON.stringify(x)); };
-  for (const rol of ['designer', 'tester']) for (const kaart of ['dye', 'heist']){
+  await Promise.all(['designer', 'tester'].map(async rol => { for (const kaart of ['dye', 'heist']){   // de twee rollen naast elkaar
     const D = rol === 'designer', H = kaart === 'heist', naam = rol + ' ' + kaart;
     const c = await b.newContext({ viewport: { width: 1280, height: 720 } }), p = await c.newPage();
     p.on('pageerror', e => fouten.push(naam + ': ' + e.message));
@@ -29,7 +29,7 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
     const r = await p.evaluate(() => ({ bijl: pvp.regels.coop.bijlZeker, speer: pvp.regels.coop.speerZeker, elite: pvp.regels.coop.vij.reinier }));
     kijk(r.bijl === D && r.speer === D && r.elite === 'aan', naam + ': de regels van het potje', r);
     await c.close();
-  }
+  } }));
   kijk(!fouten.length, 'geen fouten in de pagina', fouten);
   console.log(goed ? 'ALLES GOED' : 'NIET GOED');
   await b.close(); srv.close(); process.exit(goed ? 0 : 1);
