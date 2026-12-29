@@ -168,7 +168,7 @@ function speler(opties){
       if (!b || !wachtend || rol || !onGround){ los(); return; }
       const d = b.x - world, k = d < 0 ? 'ArrowLeft' : 'ArrowRight';
       if (sparOpen(b)){
-        if (Math.sign(d) !== (facing === 1 ? 1 : -1) || Math.abs(d) > 230){ toets(d < 0 ? 'ArrowRight' : 'ArrowLeft', false); toets(k, true); return; }
+        if (Math.sign(d) !== (facing === 1 ? 1 : -1) || Math.abs(d) > 185){ toets(d < 0 ? 'ArrowRight' : 'ArrowLeft', false); toets(k, true); return; }
         if (atkFrame < 0 && atkCooldown <= 0){ B.log.push(['spar: steek', B.t.toFixed(1), Math.round(d), 'open ' + ((b.fcOpenTot - bavKlok) / 1000).toFixed(1)]); B.shot++; steek(); }
         return;
       }
