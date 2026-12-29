@@ -12,7 +12,8 @@ Welk script draai je na welke wijziging:
   make-functie, een in `SB_ARENA_LAAD`); raakt de wijziging de arena, draai dan ook `node tools/arena-assets.js`.
 - **De Impundulu Seed** (`items/phoenix/bron/`, `sounds/impundulu/bron/`) → `tools/phoenix_item.py` (het zaad en zijn icoon, `KEUZE` wisselt) en `tools/impundulu_geluid.sh`, daarna `gen-offline-manifest.py`
 - **De kalebas of de vlam van de vuurspuwer** (`karakters/amir/vuur/items/kalebas_*.png`, `vlam_0.png`) → `python3 tools/kalebas_icoon.py` (de kalebas van de drie upgrades aan zijn riem, `kalebas_*_1` tot `_3`, en de winkelplaatjes), daarna `gen-offline-manifest.py`
-- **De fakkel van de vuurspuwer** (`karakters/amir/vuur/items/fakkel_*.png`, of de kleuren in `VA.zwaar`) → `node tools/zwarefakkel_icoon.js` (het plaatje van Heavy torch in de winkel) en `node tools/iluvatar_icoon.js` (dat van Ilúvatar torch, kleuren in `VA.wit`), daarna `gen-offline-manifest.py`
+- **De fakkel van de vuurspuwer** (`karakters/amir/vuur/items/fakkel_*.png`, of de kleuren in `VA.wit`) → `node tools/iluvatar_icoon.js` (het plaatje van Ilúvatar torch in de winkel), daarna `gen-offline-manifest.py`
+- **De Heavy Iron Torch** (`karakters/amir/vuur/bron/heavy_iron_torch/`) → `python3 tools/vuuramir/korf.py` (`items/zwaar_*.webp`; neem de maten die hij print over in `VA.korf`), `node tools/zwarefakkel_icoon.js` (het winkelplaatje), daarna `gen-offline-manifest.py`
 - **De stoot van de vuurspuwer** (set `stoot`) → `node tools/stoot_icoon.js` (het plaatje in de winkel, `items/winkel/stoot.png`), daarna `gen-offline-manifest.py`
 - **Bodem of sneeuwdek** (`grondrand_rots.png`, `sneeuwlaag_25..100.png`) → `tools/sneeuwdek.py`
 - **Run van de baviaan** → `tools/baviaan_run_fix.py`
@@ -21,6 +22,7 @@ Welk script draai je na welke wijziging:
 - **Slangen** (zand, roet, knock) → `tools/slang_kleur.py`; veranderen de kleuren, dan ook `tools/slang_kaart.py` (de grote slangen op de kaarten van The Snake Pit, `enemies/slang_kaart/`) en `gen-offline-manifest.py`
 - **Het opengeslagen Kill Book** (`design/killbook/open_boek.webp`, uit `design/killbook/bron/`) → `python3 tools/killbook_boek.py`, daarna `gen-offline-manifest.py`. Geen kleine versie nodig.
 - **Een portret in het Kill Book** (een vijand erbij, of een nieuw beeld) → `python3 tools/killbook_portret.py`, daarna `gen-offline-manifest.py`. Geen kleine versie nodig.
+- **Het houten zwaard van de sparringpartner** (`enemies/bandiet_hout/`) → `python3 tools/bandiet_hout.py` (doet `klein/` zelf mee), daarna `gen-offline-manifest.py`; ook na een nieuwe run, slag, idle of flinch van de bandiet
 - **Elite-garde** → `tools/bandiet_elite_kleur.js`, daarna `gen-klein.py` en `gen-offline-manifest.py`
 - **Kooi-plaat van de kooiman** → `tools/kooi_kleur.py`, daarna `gen-klein.py` en `gen-offline-manifest.py`
 - **Schildbandiet** → `tools/schildman_kleur.py`, daarna `gen-klein.py` en `gen-offline-manifest.py`. Het bandietpalet is zijn standaard: elke nieuwe export (lijf, schild, executie) zet je in de speelmap en haal je meteen door dit script, ook als er niemand om de kleuren vraagt. Het zet frames in de oude kleuren eerst in `enemies/schildbandiet/bron/` (de oude kleuren blijven bewaard), kleurt ze om en meldt FOUT als er nog een in de oude kleuren staat

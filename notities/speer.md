@@ -12,6 +12,13 @@
 
 de speerworp; een geworpen speer raakt maar een vijand, ook als er twee op dezelfde plek staan (`javRaakt` met `javOp` en `jav.hit`), net als de steek (`swingUsed`), alleen de lage zwaai raakt er meer tegelijk; onder de grond houdt het dak van een gang de speer tegen (`javTegenDak`, hij valt terug) en een speer boven het dak heeft de savanne als vloer (`javFloor` met de hoogte van de speer, via `vloerBij`); de rode flits als Amir geraakt wordt gaat over een eigen doekje (`amirRood`), anders kleurt de hele rechthoek van zijn plaatje mee; wachten met een gespannen speer (ademen, trillen, glimmen) en afbreken met springen, bukken of de andere kant op staan in `WORP_WACHT`, `thrAfbreken`, `thrWachtBij`, `thrWachtZet`, en er wordt nooit vanzelf gegooid; `speerNaastAmir` zet een speer waar Amir niet meer bij komt (achter of in een doornbos, boven op een terras dat hij van deze kant niet meer op komt) naast hem, nooit over een ravijn; `speerBereikbaar` rekent dat uit over de vloeren om hem heen
 
+## steken of gooien: hoe lang F ingedrukt is (`THR_TAP`, `THR_CHARGE`)
+
+Korter dan `THR_TAP` (0,25 s) is een steek, die begint bij het loslaten; langer is de vlakke worp; na `THR_CHARGE` (0,60 s) trekt hij verder uit
+en vanaf ongeveer 0,77 s is het de hoge worp. `THR_TAP` was tot 29-12-2026 0,16 s; spelers gooiden toen soms per ongeluk. Tot 0,33 s kost een
+hogere grens de worp geen tijd, want zo lang duurt het uittrekken tot `THR_DRAW1` toch al. Een korte tik gooit nog wel: in de tweede helft van
+een rol (de rol-worp) en vlak na een worp (`DUBBEL`).
+
 ## de vallende speer
 
 `JAV.valHoek`, `javValDraai`, `javDirHoek`, `jav.kantel`: een speer in de toestand `val` (een vijand geraakt, uit een wand geschoten, tegen een gangdak) draait in de val met de punt voorover, in zijn eigen richting, tot `valHoek` graden. Op de grond raakt de punt eerst, en dan valt de schacht in `JAV.kantelT` seconden om de punt heen plat (`jav.kantel` in `javSchacht`), met een kleine natril. Vroeger bleef hij in de hoek van het moment hangen en sprong hij bij de landing in een beeld plat.

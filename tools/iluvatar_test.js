@@ -50,7 +50,7 @@ const srv = http.createServer((q, r) => {
     mpcWinkelKoop(Q('zwarefakkel')); u.terug = mpcWinkelNiet(Q('iluvatar')); u.zwaar = vaFakkelNu(); mpcVerkoop(Q('zwarefakkel')); C.goud = 500; mpcWinkelKoop(Q('iluvatar')); u.wissel = g(); mpcVerkoop(Q('iluvatar')); u.verkoop = g(); C.inWinkel = false;
     u.schade = [VS.punten.tik.schade, vsZwaar()]; u.tekst = Q('iluvatar').uitleg; const v = pvp.vuur; pvp.vuur = false; u.stok = mpcWinkelVoorMij(Q('iluvatar')); u.stokAan = (C.koop.iluvatar = true, ilvAan()); C.koop.iluvatar = false; pvp.vuur = v; return u; });
   meld(JSON.stringify(W.koop) === '[460,true,"w"]' && JSON.stringify(W.undo) === '[500,false,""]' && /already/.test(W.dubbel), '40 goud, een keer, en Undo geeft hem terug', W);
-  meld(W.ander === 'You chose Ilúvatar torch.' && W.terug === 'You chose Heavy torch.' && W.zwaar === 'z' && W.wissel[2] === 'w', 'een fakkel tegelijk: wisselen kan na verkopen', W); meld(W.verkoop[0] === 476 && !W.verkoop[1], 'verkopen geeft 16 goud', W.verkoop);
+  meld(W.ander === 'You chose Ilúvatar torch.' && W.terug === 'You chose Heavy Iron Torch.' && W.zwaar === 'z' && W.wissel[2] === 'w', 'een fakkel tegelijk: wisselen kan na verkopen', W); meld(W.verkoop[0] === 476 && !W.verkoop[1], 'verkopen geeft 16 goud', W.verkoop);
   meld(W.zonder[0] === null && W.zonder[1] === 1, 'zonder deze fakkel gebeurt er niets', W.zonder); meld(!W.stok && !W.stokAan, 'de stokken zien hem niet en merken niets');
   // ---- de zak, de kills per ronde, en wat telt ----
   const Z = await page.evaluate(async () => { const u = {}, C = pvp.coop; P.leeg(); C.koop.iluvatar = true; const e0 = P.eff('iluvatarKomt'); let n = 0;
