@@ -23,9 +23,14 @@ watermolen (het rad draait door een gleuf in de kade), en de trap weer omhoog.
 - **Deuren.** Binnen is het net als buiten: twee vloeren met een ladder, en de twee deuren recht boven elkaar. Het pakhuis: de straatdeur onder, het laadluik boven.
   De molen: de deur aan de steiger onder, die op de kade boven.
 - **Het rad** (`rad.webp`) is een open rad met tien losse, dichte bakken (`waterbak.webp`). Elke bak hangt met zijn ring aan een pen en is een slinger (`hvBakkenStap`): hij zwaait, loopt vol onder de straal
-  en kantelt bij `HAVEN.rad.kantel` om leeg te gieten. De straal (`hvVal`) valt vóór het rad langs, in het vlak van de bakken, in de bak die eronder hangt; hangt er geen, dan valt hij door tot in het water onder de kade. Wat een bak afsnijdt, valt los verder. Het eerste rad draait alleen nog binnen, op de as (`tandrad.webp`).
+  en kantelt bij `HAVEN.rad.kantel` om leeg te gieten. Hij giet naar rechts, van het rad af; daarom staat de rechter pijler op 28,02 en loopt de gleuf tot 28,4, anders zit het gieten erachter.
+- **De straal** (`hvVal`) valt vóór het rad langs, in het vlak van de bakken. Hij bestaat uit twaalf smalle stroken (`kol`, `HAVEN.straal.n`) die elk hun eigen weg vallen: schuift een bak eronder, dan vangt de rand ze een voor een
+  af en valt de rest er nog naast. Wat afgesneden is (`los`) valt verder. Het water duwt de bak scheef aan de kant waar het in valt, en de eerste klap geeft hem een zet. Is hij vol, dan loopt het over de lage kant langs de duigen (`hvOverTeken`).
+- **De plonzen vervagen niet** (Tom: zoals bij de onthulling van Jasusi, `jasRandPad`): een golvende rand loopt er in 0,36 s overheen, `hvRandStap` en `hvRandPad`, in de bak en onder de kade. `hvKroon` is de plons zonder het stukje straal uit de clip.
+- **Leeggieten** (`hvGietTeken`): een lint (`hvLint`) om de lip heen en in een boog omlaag; de plons komt pas als de voorkant het water raakt. Druppels: `hvDrup`, met een kringetje (`hvKring`) waar ze het water raken.
+- Het eerste rad draait alleen nog binnen, op de as (`tandrad.webp`).
 - **Het vallende water** komt uit een Grok-clip op zwart: `val_straal.webp` en `val_plons.webp`, elk 24 beelden in een lus, op halve snelheid (`valwater` in `tools/haven_bak.py`). `hvVel` tekent een beeld, `hvStraal` een straal van elke
-  lengte, `hvSliert` een straaltje dat vervaagt. Onder de kade tekent `hvRadPlons` de plons en de nevel.
+  lengte, `hvBaan` een strook van de straal uit de goot, `hvDun` water dat naar onderen dun wordt (overlopen en druipen). Onder de kade tekent `hvRadPlons` de plons en de nevel.
 - **Het water.** In de molen zet E bij het tandrad de sluis dicht of open: het water uit de goot stopt van boven af, het rad loopt langzaam uit en komt weer op gang.
 
 ## Hoe de code werkt
