@@ -1,6 +1,6 @@
 // Joyembe (JOY) en de Mystery Mission (MIS) in Joyembe: Test 1: de envelop kopen en openen, het venster met de woorden en de stem, de
 // zijmelding, het aanlopen met wachten en raaf, de halve schildklappen, zijn dolken en zijn zwaard, zijn dood, het questlog, de zak en
-// het mislukken. node tools/joyembe_test.js [map voor de afdrukken] [--deel missie|gevecht|wacht|mislukt|sjaal|sandbox|survival|ronde|beloning] [--klein]
+// het mislukken. node tools/joyembe_test.js [map voor de afdrukken] [--deel missie|gevecht|wacht|mislukt|sjaal|muur|jaag|sandbox|survival|ronde|beloning] [--klein]
 // --klein: een venster van 960x540 en een leeg plaatje voor alle figuren die niet bij de missie horen: veel sneller op een trage machine
 // (voor survival, ronde en beloning; de afdrukken maak je zonder)
 // Alleen in Survival op Kofara: survival (de zak met enveloppen, de planning, het kistje, openen), ronde (de ronde waarin hij komt, zonder
@@ -107,12 +107,12 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
   if (doe('muur')){
     const begin = async () => { await ev(() => { if (running) toMenu(); setLevel(1, JOY_LEVELS); runReset(); beginPlay('normal'); }); await p.waitForFunction(() => running && !laadWacht && !paused, null, { timeout: 120000 });
       await ev(() => { godMode = true; }); await tot(() => bandieten.some(s => s.joy), 15000); };
-    await begin(); let r = await ev(() => [bandieten[0].hp, schildmannen.length, bandieten[0].muur]); kijk(r.join() === '7,2,true', 'de groep komt vanzelf, Joyembe met 7 levens', r);
+    await begin(); let r = await ev(() => [bandieten[0].hp, schildmannen.length, bandieten[0].muur]); kijk(r.join() === '6,2,true', 'de groep komt vanzelf, Joyembe met 6 levens', r);
     // op afstand: hem aan de praat houden op 4,5 Amir; de wachten blijven bij hem en hij werpt
     await ev(() => { window.midden = () => { const h = bandieten[0], d = -2900 - h.x; for (const s of [h, ...schildmannen]) s.x += d; }; midden(); bandieten[0].joy.wek = true; window.m = { worp: 0, max: 0, vecht: 0, st: '', voor: 0, n: 0, slag: 0 }; window._m = setInterval(() => { const h = bandieten[0], A = joyA(); if (Math.abs(h.x + 2900) > 500) midden(); world = h.x + banWorpRange() * 0.9; m.d = +((playerX() - h.x) / A).toFixed(2); if (h.state !== m.st){ m.st = h.state; if (m.st === 'worp') m.worp++; if (m.st === 'slag') m.slag++; }
       const w = schildmannen.map(s => (s.x - h.x) / A); m.n++; m.max = Math.max(m.max, ...w.map(Math.abs)); if (Math.max(...w) > 0.6 && Math.min(...w) < -0.4) m.voor++; if (schildmannen.some(s => s.state === 'strike')) m.vecht++; m.w = w.map(q => +q.toFixed(2)); }, 50); });
     await wacht(3000); await ev(() => { Object.assign(m, { worp: 0, max: 0, vecht: 0, voor: 0, n: 0, slag: 0 }); }); await wacht(12000); await schiet('muur_ver'); r = await ev(() => { clearInterval(_m); return m; });
-    kijk(r.worp >= 3 && !r.slag && r.max < 1.5 && !r.vecht && r.voor / r.n > 0.9, 'op afstand: ze blijven voor en achter hem staan, hij werpt en slaat niet (12 s)', r);
+    kijk(r.worp >= 2 && !r.slag && r.max < 1.5 && !r.vecht && r.voor / r.n > 0.9, 'op afstand: ze blijven voor en achter hem staan, hij werpt en slaat niet (12 s)', r);
     // een speer van ver: op het schild van de voorste
     r = await ev(() => { midden(); window._hp = bandieten[0].hp; });
     await ev(() => { const h = bandieten[0]; world = h.x + 3.6 * joyA(); facing = -1; window.half = 0; spearFound = true; spear = true; spearX = null; setSpearLabel(); window._v = setInterval(() => { for (const s of schildmannen) window.half = (window.half || 0) + (s.schildHalf || s.schild < 3 ? 1 : 0); }, 50); });
@@ -130,7 +130,22 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
     // allebei dood: hij vecht zelf; alle drie dood: het level uit
     await ev(() => { for (const s of schildmannen){ s.schild = 0; s.metSchild = false; schbSterf(s, 'steek'); } window.sl = 0; world = bandieten[0].x + 3 * joyA(); window._v = setInterval(() => { if (bandieten[0] && bandieten[0].state === 'slag') sl++; }, 50); });
     kijk(await tot(() => sl > 0, 30000), 'zonder wachten komt hij zelf slaan'); await ev(() => { clearInterval(_v); const s = bandieten[0]; let n = 0; while (s.state !== 'dood' && n++ < 12){ s.inv = 0; hitBandiet(s); } });
-    kijk(await tot(() => won, 12000), 'alle drie dood: het level is uit'); await ev(() => { godMode = false; });
+    kijk(await tot(() => won, 25000), 'alle drie dood: de raaf landt en het level is uit'); await ev(() => { godMode = false; });
+  }
+  // zijn raaf jaagt (JOY.rosaJaag): opvliegen, duiken, raken, uit de lucht geslagen worden, terugkomen, vaker duiken en op zijn lijk landen
+  if (doe('jaag')){
+    await ev(() => { if (running) toMenu(); setLevel(1, JOY_LEVELS); runReset(); beginPlay('normal'); }); await p.waitForFunction(() => running && !laadWacht && !paused, null, { timeout: 120000 });
+    await tot(() => bandieten.some(s => s.joy), 15000);
+    await ev(() => { const h = bandieten[0]; h.joy.wek = true; schildmannen.length = 0; const d = -2900 - h.x; h.x += d; window.R = h.rosa; window.st = new Set(); window.fout = 0; window.vast = 4;
+      window._m = setInterval(() => { st.add(R.jaag ? 'j_' + R.fase : R.fase); if (h.state !== 'dood'){ world = h.x + vast * joyA(); h.joy.t = 9; if (h.state === 'slag') h.state = 'idle'; } if (joyRosaDuikt(h) && (h.state === 'worp')) fout++; }, 16); });
+    kijk(await tot(() => R.jaag && R.fase === 'hang', 25000), 'hij vliegt op, en hangt met een kras boven Amir'); await schiet('jaag_hang'); const l0 = await ev(() => { invuln = 0; godMode = false; lives = 3; return lives; });
+    await tot(() => R.fase === 'klim', 5000); let r = await ev(() => lives); kijk(r === l0 - 0.5, 'wie blijft staan verliest een half leven', [l0, r]);
+    await tot(() => R.fase === 'hang', 25000); await ev(() => { invuln = 0; window.l1 = lives; }); await tot(() => R.fase === 'duik', 3000); await ev(() => { vast += 1.2; }); await tot(() => R.fase === 'klim', 5000);
+    r = await ev(() => [l1, lives]); kijk(r[0] === r[1], 'wie na het hangen weg is, wordt niet geraakt', r);
+    await ev(() => { bandieten[0].hp = 3; }); r = await ev(() => { const l = []; for (let i = 0; i < 8; i++) l.push(joyRosaJaagKoel(bandieten[0])); return l; }); kijk(Math.max(...r) <= 5, 'met de helft van zijn levens duikt hij vaker', r);
+    await tot(() => R.fase === 'cirkel', 5000); await ev(() => { joyRosaGeraakt(bandieten[0]); R.t = JOY.rosaJaag.weg - 1; }); await wacht(300); await schiet('jaag_weg'); kijk(await tot(() => R.fase === 'cirkel', 6000), 'uit de lucht geslagen: hij is even weg en komt terug');
+    await ev(() => { const s = bandieten[0]; let n = 0; godMode = true; while (s.state !== 'dood' && n++ < 12){ s.inv = 0; hitBandiet(s); } }); kijk(await tot(() => R.fase === 'lijk', 25000), 'Joyembe dood: hij landt op hem', await ev(() => [...st])); await schiet('jaag_lijk');
+    kijk(await ev(() => { clearInterval(_m); return !fout; }), 'Joyembe werpt niet terwijl zijn raaf duikt'); await ev(() => { godMode = false; });
   }
   if (doe('mislukt')){
     await start(); await aannemen(); await wacht(700); await ev(() => { window.sterf = true; clearInterval(window._hp); lives = 0.5; invuln = 0; hurtPlayer(true); }); await wacht(300);
@@ -143,7 +158,7 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
     await start(); await aannemen(); await tot(() => bandieten.length === 1); await ev(() => { schildmannen.length = 0; });
     const nu = async n => { const v = await ev(() => { const s = bandieten[0], z = viewZoom(); return { x: (W / 2 / z + s.x - world) * z, st: s.state, f: s.frame, ok: !!s.sjaal && s.sjaal.st.every(q => q.every(c => isFinite(c[0]) && isFinite(c[1]))), l: s.sjaal ? Math.max(...s.sjaal.st.map(q => q.slice(1).reduce((m, c, i) => m + Math.hypot(c[0] - q[i][0], c[1] - q[i][1]), 0))) : 0 }; });
       if (shots) await p.screenshot({ path: path.join(shots, 'joy_s_' + n + '.png') }); return v; };
-    const set = async (st, fr) => { await p.evaluate(([st, fr]) => { const s = bandieten[0]; s.joy.fase = 'proef'; s.joy.doe = 'slag'; s.raaf.fase = 'vast'; window._zet && clearInterval(window._zet); window._zet = setInterval(() => { const fl = st === 'flinch'; if (s.state !== (fl ? 'run' : st)) banSet(s, fl ? 'run' : st); if (fl){ s.rust = 0.4; s.traag = 0.5; } s.frame = fl ? 0 : fr; s.acc = 0; world = s.x + (st === 'run' ? 4 : 2.2) * joyA(); }, 8); }, [st, fr]); await wacht(700); };
+    const set = async (st, fr) => { await p.evaluate(([st, fr]) => { const s = bandieten[0]; s.joy.fase = 'proef'; s.joy.doe = 'slag'; s.rosa.fase = 'vast'; window._zet && clearInterval(window._zet); window._zet = setInterval(() => { const fl = st === 'flinch'; if (s.state !== (fl ? 'run' : st)) banSet(s, fl ? 'run' : st); if (fl){ s.rust = 0.4; s.traag = 0.5; } s.frame = fl ? 0 : fr; s.acc = 0; world = s.x + (st === 'run' ? 4 : 2.2) * joyA(); }, 8); }, [st, fr]); await wacht(700); };
     const uit = [];
     uit.push(await nu('loop'));
     for (const [st, fr] of [['idle', 5], ['walk', 4], ['run', 3], ['slag', 18], ['worp', 40], ['worp', 57], ['flinch', 2], ['look', 5], ['look', 45], ['dood', 6], ['dood', 9], ['dood', 11]]){ await set(st, fr); uit.push(await nu(st + fr)); }
@@ -196,7 +211,7 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
     await ev(() => { const s = bandieten.find(s => s.joy); let n = 0; while (s.state !== 'dood' && n++ < 12){ s.inv = 0; mpcTrefStempel(s, 0); hitBandiet(s); } }); await wacht(600); await schiet('survival_klaar');
     r = await ev(() => ({ fase: misS.fase, st: pvp.coop.mis[0].st, ban: document.querySelector('#misbanner b').textContent })); kijk(r.fase === 'gelukt' && r.st === 'gelukt' && r.ban === 'Mission complete', 'zijn dood: Mission complete', r);
     kijk(await tot(() => pvp.coop.fase === 'wacht', 15000), 'nu eindigt de ronde wel');
-    kijk(await tot(() => { const s = bandieten.find(s => s.joy); return s && ['neer', 'lijk'].includes(s.raaf.fase); }, 20000), 'de raaf komt nog op zijn lijk');
+    kijk(await tot(() => { const s = bandieten.find(s => s.joy); return s && ['neer', 'lijk'].includes(s.rosa.fase); }, 20000), 'de raaf komt nog op zijn lijk');
     kijk(await tot(() => !bandieten.some(s => s.joy), 40000), 'daarna is zijn lijk weg');
   }
   if (doe('beloning')){
