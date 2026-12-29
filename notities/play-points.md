@@ -328,7 +328,36 @@ function ppSlang(h){
 function ppUit(o, extra){ return Object.assign({ ok: true, gidsen: 1, punten: o.punten, bezit: o.bezit }, extra || {}); }
 ```
 
-6. Opslaan, en dan **Implementeren, Implementaties beheren**, potloodje bij de bestaande implementatie, **Versie: Nieuwe
+6. **De stukken van een bladzijde in het Kill Book** (29-12-2026, `KBS` in het spel, `notities/kill-book.md`). In `ppPost`, direct boven de regel
+   `if (h.soort !== 'pp_koop') return { ok: false };`:
+
+```js
+  if (h.soort === 'pp_stuk') return ppStuk(h);
+```
+
+   en onderaan het script:
+
+```js
+// ---- het Kill Book: de gevonden stukken van de bladzijde van een elite, gebonden aan de speler (KBS in het spel) ----
+// een nieuwe elite: zijn codenaam erbij, met een | ertussen
+const PP_STUK = /^stuk:(reinier):[1-7]$/;
+function ppStuk(h){
+  const naam = ppNorm(h.naam), item = String(h.item || '');
+  if (!naam || naam === 'designer' || !PP_STUK.test(item)) return { ok: false };
+  return ppMetLock(() => {
+    const sh = ppTab(), r = ppZoek(sh, naam);
+    if (r < 0) return { ok: false, fout: 'pin' };
+    const o = ppLees(sh, r);
+    if (!o.pin || String(h.pin || '') !== o.pin) return { ok: false, fout: 'pin' };
+    if (o.bezit.indexOf(item) < 0){ o.bezit.push(item); ppSchrijf(sh, r, o); }
+    return ppUit(o);
+  });
+}
+```
+
+   Tot dit erin staat, bewaart alleen het apparaat de stukken; daarna stuurt het spel ze vanzelf na, zodra je het Kill Book opent.
+
+7. Opslaan, en dan **Implementeren, Implementaties beheren**, potloodje bij de bestaande implementatie, **Versie: Nieuwe
    versie**, Implementeren (zo blijft de URL in `TLOG.url` hetzelfde).
 
 Nagemeten met dit script in een nagebootste Sheet en het spel in Chromium: verdienen (ook een dubbele regel die niet telt),
