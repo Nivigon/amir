@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """De plaatjes op het laadscherm van The Back Streets (WIJK in index.html): per straat de nieuwe bandiet, uit zijn eigen sprites.
 
-    python3 tools/wijk_kaarten.py      schrijft design/wijk/kaart_1.webp tot en met kaart_7.webp
+    python3 tools/wijk_kaarten.py      schrijft design/wijk/kaart_1.webp tot en met kaart_7.webp en kaart_jasusi.webp
+(kaart_7 is die van The Night Market, nu straat 8)
 
 Draai daarna python3 tools/gen-offline-manifest.py. De zweepman en de schildbandiet bestaan uit lagen, dus die worden hier gelegd."""
 import json, os
@@ -41,3 +42,5 @@ allen = naast([snij(kooi, 300), snij(zweep, 260), snij(bandiet, 400), snij(chase
 os.makedirs(os.path.join(R, 'design/wijk'), exist_ok=True)
 for n, im in enumerate([bandiet, zweep, chaser, schild, kruis, kooi, allen], 1):
     im.save(os.path.join(R, 'design/wijk/kaart_%d.webp' % n), quality=88); print(n, im.size)
+jas = snij(open_('jasusi/idle/idle_000.png'), 420)
+jas.save(os.path.join(R, 'design/wijk/kaart_jasusi.webp'), quality=88); print('jasusi', jas.size)

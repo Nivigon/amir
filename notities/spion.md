@@ -310,9 +310,12 @@ zijn buit in zijn handen, lacht een keer en verdwijnt. Twee Grok-clips in `enemi
 - Bakken: `python3 tools/jasusi_doek.py`, uit de Grok-clip in `enemies/jasusi/bron/`. Nakijken: `node tools/jasusi_vermom_test.js [uitmap]`,
   met `man 1` of `vrouw -1` erachter alleen de onthulling, beeld voor beeld.
 - De tekstwolk van een spion staat boven zijn health-balk (`jasZegTeken`); eerst dekte de lach de balk af, juist in de seconden na de onthulling.
-- Alleen solo: `vermom` en `doekT` gaan niet mee in de stand van Co-op.
+- Samen werkt het ook: `vermom`, `kl`, `gaat` en `doekT` gaan mee in de stand van Co-op (`mpcVelden`).
 
-## Sinister Dealings (29-12-2026, `DEAL`, veld `deal`, Test 118)
+## Sinister Dealings (29-12-2026, `DEAL`, veld `deal`, Test 118 en straat 7 van The Back Streets)
+
+Tom keurde Test 118 goed ("goed level werkt"), en sindsdien is het straat 7 (`WIJK_DEAL`, `notities/achterbuurten.md`). Onder de twee punten van de kaart staat nu ook dat hij in
+andere levels saboteert (`DEAL.kaart.ook`). Test 118 blijft om nieuwe soorten spionnen in te proberen.
 
 Tom: een extra straat in The Back Streets die om hem draait. Eerst als testlevel; zegt Tom ja, dan wordt het een straat (`WIJK_LEVELS`).
 
@@ -323,7 +326,9 @@ Tom: een extra straat in The Back Streets die om hem draait. Eerst als testlevel
 - **De markt**: burgers (`vermom`) met `spion: true` of `false`. Anders dan in Test 117 blijft niemand staan om je aan te kijken, dus niets verraadt
   hem. Een spion gooit zijn doek af 0 tot 1,5 s nadat je dichtbij komt (`DEAL.wacht`, knikkerzak), dus soms pas als je hem voorbij bent.
 - Bij twee tonnen staat hij al te friemelen (`bezig`: zoveel seconden, `ton`: welke). De tijd loopt pas als hij in beeld is. Te laat: ton en kalebas weg.
-- Alleen solo, want de vermomming gaat nog niet over de lijn.
+- Samen rekent de host de fase uit (bericht `deal`, `notities/multiplayer.md`) en krijgt ieder zijn eigen kaart, zonder pauze. Nakijken: `node tools/mptest.js --wijk --spelers 2 --levels 7-7 --deel markt`.
+- Een burger in een andere kleur is een canvas, geen plaatje: `imgReady` is daar altijd onwaar. Daardoor waren ze tot 29-12-2026 onzichtbaar (alleen de schaduw). `dealBak` kleurt ze
+  tijdens deel 1, een beeld per keer, zodat de markt niet hapert.
 - Nakijken: `node tools/jasusi_deal_test.js [uitmap] [film]`.
 
 ## Co-op
