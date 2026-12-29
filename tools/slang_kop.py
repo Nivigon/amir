@@ -11,6 +11,7 @@ Uit elke bron komen vijf kleuren, net als de slangen zelf (tools/slang_kleur.py)
 - enemies/slang_kop/groen/  de zandslang (de bron zoals hij is)
 - enemies/slang_kop/zwart/  de zwarte slang: bijna zwart lijf, leisteengrijze zadels
 - enemies/slang_kop/knock/  de knockslang: jade lijf, violette zadels
+- enemies/slang_kop/mfezi/  de Mfezi: amber lijf, donkerbruine zadels
 - enemies/slang_kop/fosfor/ de fosforslang: mosgroen lijf, geelgroene zadels, het oog dof (hij is dood)
 - enemies/slang_kop/fosfor_steen/ de fosforslang van steen: koud grijs met korrel zoals fosforMaak, de stomp een breukvlak
 En overal wordt de groene stomp donkerrood vlees met een lichtere kern.
@@ -34,6 +35,7 @@ SOORTEN = {
     'groen': None,
     'zwart': ((34, 31, 28), (112, 104, 98)),
     'knock': ((112, 206, 176), (84, 52, 116)),
+    'mfezi': ((250, 168, 40), (88, 46, 24)),   # amber met donkerbruin
     'fosfor': ((58, 96, 38), (210, 250, 66)),   # zoals fosforMaak in het spel: lijf mosgroen, zadels als een glimworm
     'fosfor_steen': 'steen',
 }
