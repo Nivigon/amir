@@ -246,9 +246,9 @@ Tom vond in Test 117 sommige dingen raar voelen, en koos deze verbeteringen voor
 
 ## Voetstappen en schaduw (29-12-2026)
 
-- **Voetstappen** (`JAS_STAP`, `jasStapKijk`, in alle levels): hij liep geruisloos. Nu de stap van de bandiet (`banVoetstap` met eigen getallen),
-  lichter, want hij draagt sloffen. `op` zegt per set in welk beeld zijn voet neerkomt; verandert een set, dan die lijst ook. Rennend met stof
-  (`banLoopStof`), sluipend zacht en alleen dichtbij (`ver`). Via `jasLachKijk`, dus ook bij een gast; als burger vermomd niet.
+- **Voetstappen** (`JAS_STAP`, `jasStapKijk`, in alle levels): hij liep geruisloos. Nu losse stappen uit de renlus van Amir (`amirren.mp3`,
+  `ANDRE.stappen`, zoals bij Andre), 10% hoger. `op` zegt per set in welk beeld zijn voet neerkomt; verandert een set, dan die lijst ook. Rennend
+  met stof (`banLoopStof`), sluipend zacht en alleen dichtbij (`ver`). Via `jasLachKijk`, dus ook bij een gast; als burger vermomd niet.
 - **Schaduw** (`jasSchaduw`): zijn eigen silhouet van de zon of de fakkel af, zoals bij Amir en de bandiet. Het platte ovaal (`drukEllips`)
   blijft als het druk is, als hij nog een burger is en als hij dood ligt.
 - In ren 8 tot 10 zaten oranje vlekjes op zijn kaftan en een groene zool; met de hand per vlak ingekleurd.
