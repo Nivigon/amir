@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 29-12-2026 | De vijf oude dorpshutten, de voorgrondhut en de oude put (`design/village/`) en de oude hut (`design/villeaghut.png`) zijn van schijf gehaald. De sneeuwversies en het kookafdak blijven | Tom: ja, verwijder. Het spel gebruikte ze nergens meer, de nieuwe hutten en de stenen put staan er al | notities/stijlproef.md |
 | 29-12-2026 | Het vuur van de backjump gaat ook voor een fontein langs en ligt op de grond, ook als Amir op de rand staat (vervangt voor de fonteinrand de besluiten van 25-12 en 26-12-2026) | Buglijst van Tom: het vuur lag op de fontein en moet erlangs | notities/vuurspuwer.md |
 | 29-12-2026 | De muziek zakt naar 10% zolang Jeradi de envelop van de Mystery Mission voorleest, met dezelfde demper als bij Duka en Shani | Buglijst van Tom: het geluid van de achtergrondmuziek moet daar zacht | notities/audio.md |
 | 29-12-2026 | Ring of Ravens: een ring die een raaf op Amirs schouder zet. Je draagt hooguit twee ringen, in eigen slots; hij valt in Co-op Survival en alles behalve de tutorial en The Back Streets, en kan van Joyembe komen. Eerst alleen het beeld in een testlevel, Mwenge 14. Keuzes van Claude: het level is een kopie van Clay City 1, in de rol vliegt de raaf boven Amir mee, en bij de dood blijft hij zitten | Tom wil eerst zien hoe de raaf op Amir oogt en ermee vechten | notities/ring-of-ravens.md |
