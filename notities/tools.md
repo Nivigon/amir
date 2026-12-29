@@ -422,7 +422,7 @@ node tools/blindstrike_test.js --shots map   een schermafdruk bij elk station
 node tools/blindstrike_test.js --over        de perfecte worp overslaan met E
 node tools/blindstrike_test.js --debug       elke seconde de stand
 node tools/blindstrike_test.js --oefen 0     Practice your skills, oefening 0 tot en met 4: drie keer goed, dan E terug naar de lijst
-node tools/fcproef_test.js 0                 Test 116: Full Circle op de bandiet (0), de schildbandiet (1) of de zweepman (2), drie keer raak
+node tools/fcproef_test.js 0                 Test 116: Full Circle op de bandiet (0) of de schildbandiet (1), drie keer raak
 node tools/blindstrike_test.js --fc          Test 115, de versie met Full Circle (--vanaf 11: de bandiet die eerst moet missen; --fout en --over werken daar ook)
 node tools/blindstrike_test.js --vanaf 5 --tot 6   alleen deze stations; delen naast elkaar is sneller (tot 4, 5-7, vanaf 8; niet vanaf 9, dan is de gids nog niet bij de poort)
 ```
