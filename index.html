@@ -4691,6 +4691,8 @@ const TAAL_NL = {
   'Elite enemies and bosses, each in his own folder': 'Elites en bazen, elk in een eigen map', 'The Mystery Mission': 'De Mystery Mission', 'Elite tests: Joyembe': 'Elitetests: Joyembe', 'A sealed letter, a raven and two old shields': 'Een verzegelde brief, een raaf en twee oude schilden', 'War Veteran': 'Oorlogsveteraan', 'The Rubywarden': 'De Rubywarden',
   'Baboon tests': 'Baviaantests', 'The baboon, piece by piece': 'De baviaan, stuk voor stuk', 'The hyena boss, piece by piece': 'De hyena-baas, stuk voor stuk',
   'Test levels city': 'Testlevels stad', 'The Sahel city, piece by piece': 'De Sahelstad, stuk voor stuk', 'Test levels sticks': 'Testlevels stokken',
+  'Start with Kovu (sticks) or Golden Opportunity (spear) (designer)': 'Begin met Kovu (stokken) of Golden Opportunity (speer) (ontwerper)',
+  'Designer only: you start with the special weapon of the fighter you picked. This game does not count for the high scores': 'Alleen voor de ontwerper: je begint met het bijzondere wapen van de vechter die je koos. Dit potje telt niet voor de highscores',
   "Veteran's Axe drops for sure (once per game)": "Veteran's Axe valt zeker (een keer per potje)", "Brother's Blade drops for sure (once per game)": "Brother's Blade valt zeker (een keer per potje)",
   "N'dondo's Chest": "De kist van N'dondo", "Rainibe's Chest": "De kist van Rainibe",
   'Mwenge, the fire breather': 'Mwenge, de vuurspuwer', 'Test levels rainforest': 'Testlevels regenwoud', "Elite tests: Rainibe": "Elitetests: Rainibe",
@@ -114019,7 +114021,7 @@ function mpStandaard(){
   for (const q of MP_SOORTEN) vij[q.k] = q.uit ? 'uit' : q.var ? 'beide' : 'aan';   // uit: een optie die standaard uit staat (Reinier)
   return { modus: 'coop', kaart: 'dye', zwaar: 'normal', wijk: 'normal',   // zwaar: de moeilijkheid van The Clay City (KLEI.standen); wijk: de modus van The Back Streets (WIJK.standen)
            duel: { rondes: 3, levens: 3, rolKoel: true, winkel: false, goud0: 100, winkelEerst: true, winkelNa: 1, goudErbij: 50 },
-           coop: { start: 1, erbij: 1, winkelNa: 3, pauze: 10, rek: 4, kalebas: 30, goud0: 0, winkelEerst: false, spionnen: 1, spionAantal: 1, kivuli: 4, kivVaak: 0, kivDuka: 0, jerVaak: 0, jerVanaf: 1, beginner: false, bijlZeker: false, speerZeker: false, amuletZeker: false, tegelijk: MPC_SCHAAL.tegelijk, groei: 0, plafond: MPC_SCHAAL.plafond, tempo: 0, arena: true, arenaEerst: false, arenaRitme: 2, arenaLagen: false, vij, licht: Object.assign({}, MPC_VERSIE.standaard), heistUit: {}, heistVervang: 'bandiet', heistBegin: 1, heistErbij: 1, kvRonde: 0 } };
+           coop: { start: 1, erbij: 1, winkelNa: 3, pauze: 10, rek: 4, kalebas: 30, goud0: 0, winkelEerst: false, spionnen: 1, spionAantal: 1, kivuli: 4, kivVaak: 0, kivDuka: 0, jerVaak: 0, jerVanaf: 1, beginner: false, bijlZeker: false, speerZeker: false, amuletZeker: false, beginWapen: false, tegelijk: MPC_SCHAAL.tegelijk, groei: 0, plafond: MPC_SCHAAL.plafond, tempo: 0, arena: true, arenaEerst: false, arenaRitme: 2, arenaLagen: false, vij, licht: Object.assign({}, MPC_VERSIE.standaard), heistUit: {}, heistVervang: 'bandiet', heistBegin: 1, heistErbij: 1, kvRonde: 0 } };
 }
 // de instellingen van de host, bewaard op dit apparaat; wat ontbreekt komt uit de standaard
 function mpLaadInst(sleutel){
@@ -114042,6 +114044,7 @@ function mpLaadInst(sleutel){
       if (typeof c.bijlZeker === 'boolean') st.coop.bijlZeker = c.bijlZeker;
       if (typeof c.speerZeker === 'boolean') st.coop.speerZeker = c.speerZeker;
       if (typeof c.amuletZeker === 'boolean') st.coop.amuletZeker = c.amuletZeker;
+      if (typeof c.beginWapen === 'boolean') st.coop.beginWapen = c.beginWapen;
       for (const q of MP_SOORTEN) if (c.vij && typeof c.vij[q.k] === 'string') st.coop.vij[q.k] = !q.var && c.vij[q.k] !== 'uit' ? 'aan' : c.vij[q.k];   // een oude Easy, Hard of Both bij een soort zonder versies (de kooiman) is On
       for (const v of MPC_VERSIE.soorten) if (c.licht && typeof c.licht[v] === 'boolean') st.coop.licht[v] = c.licht[v];
       for (const q of HEIST_VIJ) if (!q.vast && c.heistUit && c.heistUit[q.s] === true) st.coop.heistUit[q.s] = true;   // The Heist: wie uit staat
@@ -114241,6 +114244,13 @@ function mpCoopBlokken(coop, I){
         const av = document.createElement('input'); av.type = 'checkbox'; av.checked = !!c.amuletZeker;
         av.onchange = () => mpWijzig(() => { c.amuletZeker = av.checked; });
         al.append(av); bin.append(al);
+        if (pvp.solo && I.modus === 'coop'){             // alleen in je eentje: begin met het bijzondere wapen van je vechter (mpcBeginWapen)
+          const wl = document.createElement('label'); wl.className = 'mprij'; wl.title = 'Designer only: you start with the special weapon of the fighter you picked. This game does not count for the high scores';
+          wl.append('Start with Kovu (sticks) or Golden Opportunity (spear) (designer)');
+          const wv = document.createElement('input'); wv.type = 'checkbox'; wv.checked = !!c.beginWapen;
+          wv.onchange = () => mpWijzig(() => { c.beginWapen = wv.checked; });
+          wl.append(wv); bin.append(wl);
+        }
       }
     } else if (B.vij) mpVijRaster(bin, c);
     else if (B.heistVij) heistVijRaster(bin, c);
@@ -116420,6 +116430,7 @@ function mpStart(){
   regels.coop.goud0 = Math.min(regels.coop.goud0 || 0, mpGoudMax(500));   // de host beslist: boven 200 alleen als designer
   regels.duel.goud0 = Math.min(regels.duel.goud0 || 0, mpGoudMax(300));
   regels.coop.amuletZeker = !!regels.coop.amuletZeker && tlogRol() === 'designer';   // het vinkje van het amulet (WARD) telt alleen als de host designer is
+  regels.coop.beginWapen = !!regels.coop.beginWapen && !!pvp.solo && regels.modus === 'coop' && tlogRol() === 'designer';   // Kovu of Golden Opportunity vanaf het begin (mpcBeginWapen)
   // Random map: de host loot hier een echte map, zodat de gasten dezelfde krijgen (elke Start opnieuw)
   if (regels.modus === 'coop' && regels.kaart === 'random'){ const l = MP_KAARTEN.coop.filter(k => k.id !== 'random' && k.id !== 'karavaan' && k.id !== 'heist' && k.id !== 'arena' && (k.id !== 'toren' || pvp.spelers.length > 2)); regels.kaart = l[Math.floor(Math.random() * l.length)].id; }   // The Caravan speel je met opzet, niet per toeval
   pvpZend({ t: 'start', regels, spelers: pvp.spelers });
@@ -120243,6 +120254,14 @@ function mpCoopLaad(){
     scpLaad(); banLaad(false); banLaadVault(false); banLaad(true); banLaadVault(true); schbLagenLaad(); exeLaad(); kooiLaad(); zwmLaad(); reiLaad(); krbLaad();
   }
 }
+// het vinkje van de designer in Survival solo (pvp.regels.coop.beginWapen, door mpStart nagekeken): met de stokken begin je met
+// Kovu, met de speer met Golden Opportunity (gsStap zet hem in je hand). De fakkel heeft er geen. Telt niet voor de highscores
+function mpcBeginWapen(){
+  const K = mpKoop(); if (!K || !pvp.solo || pvp.coop.ep || !pvp.regels.coop.beginWapen || mpVuur()) return;
+  DSV.ooit = true;
+  if (mpStokken()){ K.kovu = true; kovuLaad(); stokSkinLaad(kovuSkin()); }
+  else { K.gouden = true; gsLaad(); }
+}
 function mpCoopStart(epI, markt){                     // markt: het marktplein na level epI (MARKT)
   const ep = pvp.regels.modus === 'ep', oud = pvp.coop;   // de Co-op episode: epI is het level (0, 1 of 2)
   if (pvp.host && !(oud && oud.ep && oud.ep.door)) pvp.run = Math.random().toString(36).slice(2, 10);   // welk potje: de stand van MP_TERUG hoort erbij
@@ -120262,6 +120281,7 @@ function mpCoopStart(epI, markt){                     // markt: het marktplein n
   else {                                            // Survival: het startgoud uit de lobby, en eventueel eerst naar de winkel
     pvp.coop.goud = Math.max(0, Math.min(500, pvp.regels.coop.goud0 || 0));   // de host heeft het al op 200 gezet als hij geen designer is (mpStart)
     if (pvp.regels.coop.winkelEerst && pvp.host){ pvp.coop.fase = 'naarWinkel'; pvp.coop.klok = 1; }   // de host stuurt iedereen erheen
+    mpcBeginWapen();                                // voor het laden van het level, dan komen zijn beelden mee
   }
   pvpEl('mpeind').classList.remove('on');
   runReset();

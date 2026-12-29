@@ -2383,6 +2383,12 @@ host (`dzo`, niet in `MP_DOOR`, per speler in `DSV.net`, opnieuw bij elke `mpCoo
 knop en geen melding. Stond een van de twee dit potje aan (`DSV.ooit`), dan stuurt de log van de designer geen `team` mee, zodat
 het potje niet in de highscores komt; een tester in hetzelfde team logt zijn eigen regel wel gewoon.
 
+**Beginnen met een bijzonder wapen (29-12-2026).** Alleen in Survival solo ziet de designer in de lobby, blok Shop, het vinkje
+"Start with Kovu (sticks) or Golden Opportunity (spear) (designer)" (`pvp.inst.coop.beginWapen`). Met de stokken begint hij met Kovu,
+met de speer met Golden Opportunity, ook na opnieuw starten; de fakkel krijgt niets. `mpStart` zet het uit als hij geen designer is, niet solo speelt
+of een episode kiest, `mpcBeginWapen` geeft het wapen voor het level laadt. Zo'n potje telt niet voor de highscores (`DSV.ooit`).
+Test: `node tools/beginwapen_test.js`.
+
 **Reset en End the game (26-12-2026).** In het pauzemenu staat voor de designer een knop **Designer**, die een vak openklapt (`#pzds`,
 `dsvSpelersToon`) met de twee knoppen hierboven, een regel per speler (naam, alive of down, **Reset**) en **End the game for everyone**
 (twee keer klikken binnen `DSV_RESET.zeker` s). Ook in een Co-op episode, en ook als de designer gast is.
