@@ -100,6 +100,18 @@ sprong is 208 (0,83 Amir) en de galerij en het dak zijn dun, je springt er van o
 je op de galerij en op het dak). Zodra de kar vertrekt (en bij alarm) faden ze weg: wie er nog op staat kan eraf, niet meer
 op (`kvBlokDraagt`).
 
+## De wijzer: de pijl en het spook (Tom, 28-12-2026)
+
+Bij elke karavaan met een dak (`kv.opDak`: Stad 20, The Caravan, The Heist, de karavaanrondes op Ishmul), zolang de kar wacht en
+je zelf nog niet op een dak staat (`KV.wijs`, `kvWijsStap` vanuit `kvDakStap`, `kvWijsTeken` na de personages; ieder ziet zijn eigen):
+
+- **De pijl**: de crème pijl van de poort van Ndarakwe (`raidPijlVorm`) staat op je volgende opstapje van de dichtstbijzijnde trap.
+  `kvWijsTrappen` leest de trappen uit `level.opblokken` met `kv` (opstapjes, de galerij, het dak). Moet je recht omhoog door de
+  galerij of het dak, dan wijst hij boven je hoofd omhoog; is het opstapje buiten beeld, dan wijst hij aan de rand opzij. In een
+  sprong blijft hij staan (`P.h` volgt alleen als je ergens op staat), en hij wisselt pas van trap als de andere `houd` dichterbij is.
+- **Het spook**: midden op het dak staat Amir zelf, half doorzichtig met een warme gloed, in je eigen outfit (`kvSpookBeeld`, een keer
+  gebakken per karavaan). Ook een vuurspuwer ziet Amir met de speer. Sta je op het dak, dan faden de pijl en het spook weg.
+
 ## Stap 3: verstopt op het dak
 
 Op verzoek (13-12-2026) hoeft Amir niet te bukken: op een dak (`kvOpDak`, de daken van `stadPlats`) is hij verstopt, en dat

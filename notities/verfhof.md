@@ -26,14 +26,15 @@ het spel zelf niet), de functies beginnen met `vh`. De haven (Stad 27, `notities
   dus `vhZet` rekent de wereld-x uit. `brug: true`: over de hof op straathoogte (`volkVloer`). `pad` uit `verf: [l, r]` voor wie rondloopt; `vrij: true`:
   hij begint buiten in plaats van uit een deur.
 - **De luifel.** `vhLuifelPlat` is een gewone verende doek (`stadPlats`, `veer`, `kraam: 'vh'`), getekend door `vhLuifelTeken`: een kuil onder zijn voeten en
-  naveren (`stadDoekDip`). Route: kistje, luifel, springen, straat. Twee keer omlaag zakt erdoor.
+  naveren (`stadDoekDip`). Sinds 28-12-2026 zoals de andere luifels: hij staat in de kuil (`luifel.kuil`, `vhLuifelH`), en na Amir
+  tekent `vhLuifelVoor` een strook van de doek over zijn voeten, met de schaduw van de hof erop; wie beneden langs loopt blijft ervoor. Route: kistje, luifel, springen, straat. Twee keer omlaag zakt erdoor.
 - **De kamers.** `binnen`-items met `hof: 'duka'` of `'shani'` en `hofDeur`; de deur buiten staat in `VERFHOF.kamers` (`vhDeurBij`, `vhDeurUit`). Bibi Shani is hier
   altijd thuis. Bij `hofDeur` (en bij `hutDeur` in The Raid) tekent `binnenAchter` vanzelf een deur, ook zonder `sierDeuren` op die plek (27-12-2026: in de kamers
   van Bibi Shani en Duka zag je de uitgang niet); `node tools/binnendeur_test.js` kijkt het na. `winkel.dicht`: Duka verkoopt niets, E is een praatje. In een kamer tekent de hof niets.
 - **Waslijnen, schaduwen, deur** zijn stukken met een `t` in `VERFHOF.stukken`: `lijn` (`vhLijn`), `slag` (`vhSlag`, volgt de zon), `deur`, `rek`, `luifel`.
 - **De achtergrond (`VHA`)** is een vaste indeling uit `bron/achtergrond/`: elk huis zijn soort, hoogte, kleur, ramen en plint, een keer gebakken in de nevel van
   zijn laag en het uitzicht (`vhaBeeld`, `vhaTint`). Een laag schuift trager dan de straat (`par`), en daarom hoort hij bij een venster: de opening tussen twee
-  gebouwen (`VHA.vensters`). Staat de camera op `mid`, dan klopt het met de norm. Links van het laatste huis toont een venster alleen de laag `savanne` (rotsreuzen en acacia's). `tussen` staat vast aan de straat. Geen paleis.
+  gebouwen (`VHA.vensters`). Staat de camera op `mid`, dan klopt het met de norm. Links van het laatste huis toont een venster alleen de laag `savanne` (rotsreuzen en acacia's), met onder de horizon een verloop van lucht naar zand (anders zie je van het balkon een vlakke lichte balk). `tussen` staat vast aan de straat. Geen paleis.
   Onder de moskee staat in de laag `midden` geen huis; daar sluit een wazige `pleinwand` het gat, anders zie je de nevel als een effen blauw vlak (29-12-2026).
   Achter de huizen van `voor` loopt de pleinmuur door tot op de straat, anders zie je in een steeg een leeg vlak.
 - **De grond en de brug (26-12-2026).** De hofvloer en de tweede hof zijn het loopvlak van `design/stad/straat.png`, met dezelfde brokkelrand en
