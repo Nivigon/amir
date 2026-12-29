@@ -45,7 +45,7 @@ const srv = http.createServer((q, r) => {
       for (const N of [1, 2, 4]) for (const n of [1, 5, 10, 30, 70]){ const q = arnLvKies(n, N, R, []); uit.push([N, n, +q.doel.toFixed(3), q.lv.id, q.leden.length, +(arnLvKracht(q.lv, arnLvPas(q.lv, N, q.doel), N) / q.doel).toFixed(2)]); } return uit; });
     for (const q of T) console.log('     ' + q[0] + ' spelers, ronde ' + q[1] + ': kracht ' + q[2] + ', level ' + q[3] + ' met ' + q[4] + ' leden (' + q[5] + ' keer)');
     const S = require('./arena_sim.js'), F = require('./arena_formule.json'), r = S.mulberry(3), af = [];
-    for (const q of T){ let P = 0; for (let j = 0; j < 400; j++) for (const u of S.ishRij(q[1], S.PRESET.Normal, r)) P += F.gewicht[u[0]] / 400; const k = Math.exp(F.a[q[0] - 1] + F.b[q[0] - 1] * Math.log(P)); af.push(Math.abs(q[2] / k - 1)); }
+    for (const q of T){ let P = 0; for (let j = 0; j < 4000; j++) for (const u of S.ishRij(q[1], S.PRESET.Normal, r)) P += F.gewicht[u[0]] / 4000; const k = Math.exp(F.a[q[0] - 1] + F.b[q[0] - 1] * Math.log(P)); af.push(Math.abs(q[2] / k - 1)); }
     meld(Math.max(...af) < 0.06, 'de kracht in het spel is die van de tool (hooguit ' + (100 * Math.max(...af)).toFixed(1) + '% ernaast)');
     meld(T.every(q => q[5] > 0.75 && q[5] < 1.35), 'de levels passen op hun ronde');
   }

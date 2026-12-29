@@ -86,8 +86,8 @@ Status: stap 1 tot en met 6 en stap 8 tot en met 11 zijn af, stap 7 staat nog op
    bandiet of schildbandiet op een dak, galerij of balkon, en de stad in het proefgrid.
 
 6. [x] De kruisboogbandiet in de Maker: een regel in `MK_VIJANDEN` (groep Bandieten, eigen kleur en icoon), zijn vlaggen
-   `wijk`, `rand`, `hoorn`, `rap` en `inBeeld` als vinkjes onder het kopje Gedrag in het paneel (alleen mee als ze van de
-   standaard afwijken; met de hoorn staat inBeeld vast aan), in `MK_HP_SOORTEN`, en op een dak, galerij of balkon vanzelf
+   `wijk`, `rand`, `rap` en `inBeeld` als vinkjes onder het kopje Gedrag in het paneel (alleen mee als ze van de
+   standaard afwijken), in `MK_HP_SOORTEN`, en op een dak, galerij of balkon vanzelf
    `dak` (`MK_DAK_SOORTEN` kende hem al). Hij laadt lui via `krbLaadLevel`. In `makertest.js` staat hij in het proefgrid op
    het dak van g1, en de controles `vijand-knoppen`, `stadsstukken` en `maat` kennen hem (zie "De knoppen per vijand" in
    `notities/maker.md`).

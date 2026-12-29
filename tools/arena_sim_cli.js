@@ -22,7 +22,7 @@ function stel(F, lv, N, doel){
 }
 const doe = {
   async ijk(){
-    const R = [['bandiet', 'bandiet', 'bandiet', 'hyena', 'hyena', 'hyena', 'schb_g'], ['elite', 'elite', 'elite', 'elite'], ['hyena', 'hyena', 'hyena', 'schb_g', 'schb_g', 'krb_h']];
+    const R = [['bandiet', 'bandiet', 'bandiet', 'hyena', 'hyena', 'hyena', 'schb_g'], ['elite', 'elite', 'elite', 'elite'], ['hyena', 'hyena', 'hyena', 'schb_g', 'schb_g', 'krb']];
     const W = [['speer', 'stok'], ['stok', 'stok'], ['speer', 'speer'], ['torch', 'torch']];
     const u = await S.reken(R.flatMap(rij => W.map(wapens => ({ soort: 'win', N: 2, rij, wapens, n: 1500 }))));
     R.forEach((r, i) => console.log(r.join(' ') + '\n   ' + W.map((w, j) => w.join('+') + ' ' + Math.round(100 * u[i * 4 + j]) + '%').join('   ')));
@@ -34,7 +34,7 @@ const doe = {
     q.forEach((x, i) => { if (i % RR.length === 0) process.stdout.write('\n' + x.p + ', ' + x.N + ' spelers: '); process.stdout.write('r' + x.r + ' ' + k[i].toFixed(2) + '  '); }); console.log();
   },
   async lobby(aantal, zaad, uit){
-    const r = S.mulberry(+zaad), pk = a => a[Math.floor(r() * a.length)], V = ['slang', 'bandiet', 'schildman', 'kruisboog'], q = [];
+    const r = S.mulberry(+zaad), pk = a => a[Math.floor(r() * a.length)], V = ['slang', 'bandiet', 'schildman'], q = [];
     while (q.length < +aantal){
       const C = { start: 1 + Math.floor(r() * 6), erbij: 1 + Math.floor(r() * 3), tegelijk: 4 + Math.floor(r() * 17), groei: pk([0, 0, 4, 3, 2, 1]), plafond: pk([15, 20, 25, 30]), tempo: pk([0, 0, 3, 6, 10]), vij: {} };
       for (const k in S.TREK.rol) C.vij[k] = r() < 0.25 ? 'uit' : V.includes(k) ? pk(['makkelijk', 'moeilijk', 'beide']) : 'aan';
@@ -55,7 +55,7 @@ const doe = {
     const F = lees('arena_formule.json'), r = S.mulberry(9), K = {};
     for (const p in S.PRESET){ K[p] = []; for (let n = 1; n <= 80; n++) K[p].push(krachtR(F, 2, samen(n, S.PRESET[p], r), 10, 1.5)); }
     const ronde = (p, k) => { let b = 0; K[p].forEach((x, i) => { if (Math.abs(Math.log(x / k)) < Math.abs(Math.log(K[p][b] / k))) b = i; }); return b === 79 ? '80+' : b + 1; };
-    const NM = { groen: 'zandslang', zwart: 'zwarte slang', knock: 'knockslang', fosfor: 'fosforslang', scorp: 'schorpioen', krb: 'kruisboog', krb_h: 'kruisboog met hoorn', schb_g: 'schild (licht)', schb_m: 'schild (zwaar)', zweep: 'zweepman', kooi: 'kooiman', reinier: 'Reinier' };
+    const NM = { groen: 'zandslang', zwart: 'zwarte slang', knock: 'knockslang', fosfor: 'fosforslang', scorp: 'schorpioen', krb: 'kruisboog', schb_g: 'schild (licht)', schb_m: 'schild (zwaar)', zweep: 'zweepman', kooi: 'kooiman', reinier: 'Reinier' };
     const tel = l => { const c = {}; for (const [u] of l) c[u] = (c[u] || 0) + 1; return Object.entries(c).map(([u, n]) => n + ' ' + (NM[u] || u)).join(', '); };
     let vorig = '';
     for (const l of L.LEVELS){

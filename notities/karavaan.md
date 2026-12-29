@@ -281,8 +281,7 @@ een meetlat: `tools/ronde_moeilijkheid.py`.
 - **Hetzelfde model**: het script gebruikt de gevechtslus van `tools/karavaan_puzzel_sim.py` (nu een losse functie,
   `gevecht`, met een rij die binnendruppelt; de Heist-cijfers zijn daardoor niet veranderd). Een ronde begint op straat
   op de startplekken van Ishmul, zonder dak en zonder kar; de vijanden komen zoals `mpcSpawn` ze stuurt (om de 1,5 s,
-  hooguit 10 tegelijk, dieren van links, mensen uit een huis of 35% van rechts). Nieuw in `VIJ`: `fosfor` en
-  `krb_h` (de kruisboog met hoorn, blaast na 4 s twee hyena's erbij).
+  hooguit 10 tegelijk, dieren van links, mensen uit een huis of 35% van rechts). Nieuw in `VIJ`: `fosfor`.
 - **Het cijfer** is dat van de puzzels (1 tot 10, gemiddeld over speer+stok, 2x stok en 2x speer, twee spelers).
 - **De punten**: elke unit van de simulatie (elke eenheid in `VIJ`, dus elke versie apart) heeft een vast getal
   (`PUNTEN`); een punt is een tiende cijfer. Afgeleid met `--punten`: hoeveel stijgt het cijfer als er vier van die unit
@@ -301,7 +300,6 @@ een meetlat: `tools/ronde_moeilijkheid.py`.
 | hyena | 1,8 | | bandiet | 6,7 |
 | zwarte slang | 3,1 | | chaser | 7,1 |
 | kooiman | 3,4 | | schildman (moeilijk) | 9,0 |
-| | | | kruisboog met hoorn | 10,3 |
 | | | | elite-bandiet | 10,7 |
 | | | | Reinier | 15,2 |
 

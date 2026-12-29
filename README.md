@@ -220,7 +220,7 @@ In de stand Stad staan onder **Decor** nu ook de losse stukken van de stad, op h
 
 Onder **Huizen** staan nu ook de **Galerij** en de **Trap**, die aan een huis vast zitten. Een galerij leg je door op een huis te drukken en naar het huis te slepen waar hij ophoudt (of los te laten op hetzelfde huis); hij komt op de verdieping waar je begon. In het paneel kies je het **Niveau** (de eerste verdieping op 401, de tweede op 730, enzovoort) en **Extra links** en **Extra rechts** (in Amir), zodat hij verder doorloopt, bijvoorbeeld voor een trap langs. Een trap klik je op de zijkant van een huis: de linker- of rechterhelft kiest de kant. In het paneel kies je het **Niveau** (van de straat naar de eerste verdieping, of hoger), de **Kant**, en de breedte van het **Balkon** aan de andere kant van het huis, waar je boven uitkomt (een goud streepje op het grid wijst die plek aan); met balkon 0 kom je uit op een galerij die daar al loopt. Versleep je een huis, dan gaan zijn galerijen en trappen mee, en haal je het weg, dan gaan ze ook weg. Kopiëren, spiegelen en plakken nemen ze mee als het huis meegaat. In de Test werkt de trap meteen: E bij de voet of de opening.
 
-In de Maker staat nu ook de **kruisboogbandiet**, onder Vijanden bij Bandieten. Selecteer je hem, dan zet je onder het kopje **Gedrag** wat hij anders doet: niet achteruit wijken als je dichtbij komt, eerst doorlopen tot de rand, de **hoorn** (hij ontwijkt je worp, rolt weg en blaast twee hyena's erbij), in looppas het beeld in komen, of pas schieten als hij helemaal in beeld staat (met de hoorn doet hij dat altijd). Net als de andere vijanden krijgt hij in een Maker-level een health-balk, en een treffer is genoeg.
+In de Maker staat nu ook de **kruisboogbandiet**, onder Vijanden bij Bandieten. Selecteer je hem, dan zet je onder het kopje **Gedrag** wat hij anders doet: niet achteruit wijken als je dichtbij komt, eerst doorlopen tot de rand, in looppas het beeld in komen, of pas schieten als hij helemaal in beeld staat. Net als de andere vijanden krijgt hij in een Maker-level een health-balk, en een treffer is genoeg.
 
 Zet je een **bandiet**, **schildbandiet** of **kruisboogbandiet** op een dak, een galerij of het balkon van een trap, dan staat hij in de Test ook echt daar boven, en de rand houdt hem tegen. Andere vijanden kennen geen daken en komen op de straat; dat meldt de **Controle**. Die let in de stad nu ook op twee huizen die door elkaar staan, een galerij die hoger ligt dan het dak van zijn huis, een trap die boven het dak uitkomt, een trap waar je aan de voet niet bij kunt (een ravijn, of hoger op geen galerij), en een trap zonder balkon en zonder galerij bij de uitgang: dan val je na E meteen naar beneden (FOUT). Klik op een melding en de Maker springt naar die plek.
 
@@ -1135,12 +1135,6 @@ schutter het werk doen. Na acht golven is het level uit.
 Die regel (pas schieten als hij helemaal in beeld staat) kan nu ook op een losse schutter: de hoogste schutter van
 **Stad 4** staat zo hoog op een dak dat je hem vanaf de straat nooit ziet, en die houdt zijn vuur daarom in tot je
 klimt en hem in beeld krijgt. In de sandbox zet je het aan met **Schiet in beeld** bij de kruisboogbandiet.
-
-Sommige schutters dragen een **schedelhoorn** aan hun heup, een hyenaschedel met een benen mondstuk. Gooi je je speer
-naar zo een, dan bergt hij razendsnel zijn kruisboog op zijn rug op en **rolt hij naar achteren**: je speer mist. Hij
-grijpt de hoorn en blaast, en op die stoot komen er **twee hyena's** van twee kanten het gevecht in. Daarna pakt hij
-zijn kruisboog terug en mikt meteen, want hij is al geladen. Van het opbergen tot het terugpakken is hij niet te
-raken. **Test 57: De hoorn** laat het zien; in de sandbox zet je het aan met **Hoorn** bij de kruisboogbandiet.
 
 ## De zweepman
 
