@@ -33422,9 +33422,10 @@ const VA = { dir: 'karakters/amir/vuur/', items: { fakkel: 'items/', kalebas: 'i
              korf: [[42.47, 135.47, 21.08, 105.87], [42.47, 134.23, 21.08, 105.56], [42.47, 121.52, 21.08, 96.26], [42.47, 95.79, 21.08, 74.87], [42.47, 68.51, 21.08, 52.86]],
              // de gewone fakkel, de Kampvuurtak: dezelfde opzet, beelden items/tak_N (brandend) en _uit (koud), gemaakt met tools/vuuramir/tak.py. De vorige (fakkel_N) is nu alleen nog van Ilúvatar
              tak: [[26.04, 112.84, 11.47, 92.23], [26.04, 107.88, 11.47, 87.58], [26.04, 97.34, 11.47, 79.21], [26.04, 75.64, 11.47, 60.61], [26.04, 51.77, 11.47, 40.46]],
-             // de kleuren van Ilúvatar (vaWitItem): dezelfde fakkel, maar wit, met een kool van parelmoer en zilveren touwtjes. hout, kool (de bol en de nagels) en band (de touwtjes):
-             // [donker, midden, licht]; kop: tot dit deel van zijn hoogte is oranje de kool
-             wit: { hout: [[96, 92, 108], [226, 222, 230], [255, 255, 255]], kool: [[150, 128, 186], [232, 220, 250], [255, 255, 255]], band: [[96, 98, 118], [178, 182, 204], [240, 244, 255]], kop: 0.36 },
+             // de kleuren van Ilúvatar (vaWitItem): de fakkel met de wortelklauw, met een witte steel, zilveren touwtjes en een zwarte klauw en kool. Elk [donker, midden, licht]; gloed: die kleur
+             // krijgt de kool als hij brandt; top: tot dit deel van zijn hoogte is hij zwart, per kantelstand, en daar loopt hij over in het wit
+             wit: { hout: [[96, 92, 108], [226, 222, 230], [255, 255, 255]], band: [[96, 98, 118], [178, 182, 204], [240, 244, 255]], zwart: [[8, 9, 14], [44, 47, 58], [128, 134, 150]], gloed: [214, 120, 60],
+                    top: [0.4, 0.42, 0.44, 0.52, 0.62] },
              vlamFps: 12, laad: 0.35 };            // laad: zoveel groter is de vlam als de Blast vol is
 // de outfits van de vuurspuwer, te kiezen in de lobby van Survival en Co-op (mpVuur). Per vel een zonekaart (karakters/amir/vuur/zones/), gekleurd zoals
 // mkLap: de doelkleur maal de helderheid gedeeld door vref. Zones: broek, doek, gordel met rafels, biezen, armband, steen.
@@ -33530,40 +33531,28 @@ function vaZacht(p, Z, w, h){
 }
 function vuurKan(set){ return !!va.data.sets[set]; }
 function vaReset(){ vaNu.set = vaNu.id = null; vaNu.t = vaNu.r = 0; vaBeeld = null; vaSlag = 1; vaNaRen = 0; vaKalmT = 9; vaOver = null; vaFlex = -1; Object.assign(vaVuur, { aan: false, t: 9, rust: 0, flits: 0 }); }
-// de fakkel in de kleuren van de witte (VA.wit, Ilúvatar), een keer per stand gemaakt uit hetzelfde plaatje
-function vaWitItem(naam){
-  const L = va.wit || (va.wit = {}); if (L[naam]) return L[naam];
-  const im = va.item[naam], w = im.naturalWidth, h = im.naturalHeight, c = document.createElement('canvas'), Z = VA.wit; c.width = w; c.height = h;
+// de fakkel in de kleuren van Ilúvatar (VA.wit), een keer per stand gemaakt uit hetzelfde plaatje; met uit gloeit de kool niet
+function vaWitItem(naam, uit){
+  const L = va.wit || (va.wit = {}), id = naam + (uit ? '_uit' : ''); if (L[id]) return L[id];
+  const im = va.item[naam], w = im.naturalWidth, h = im.naturalHeight, c = document.createElement('canvas'), Z = VA.wit, top = Z.top[+naam.slice(-1)]; c.width = w; c.height = h;
   const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0);
-  const d = g.getImageData(0, 0, w, h), p = d.data, kop = h * Z.kop;
+  const d = g.getImageData(0, 0, w, h), p = d.data;
   for (let i = 0; i < p.length; i += 4){
     if (!p[i + 3]) continue;
-    const mx = Math.max(p[i], p[i + 1], p[i + 2]), mn = Math.min(p[i], p[i + 1], p[i + 2]), sat = mx ? (mx - mn) / mx : 0;
-    const warm = Math.max(0, Math.min(1, (sat - 0.45) / 0.2)), y = (i >> 2) / w | 0, F = y < kop ? Z.kool : Z.band, u = mx / 255;
+    const mx = Math.max(p[i], p[i + 1], p[i + 2]), mn = Math.min(p[i], p[i + 1], p[i + 2]), u = mx / 255;
+    const warm = vlTop(((mx ? (mx - mn) / mx : 0) - 0.45) / 0.2, 0, 1), y = ((i >> 2) / w | 0) / h, zw = 1 - vlTop((y - top + 0.07) / 0.12, 0, 1);
+    const gl = uit || zw < 0.5 ? 0 : warm * vlTop((u - 0.72) / 0.23, 0, 1) * 0.45;
     for (let k = 0; k < 3; k++){
-      const kleur = K => u < 0.5 ? K[0][k] + (K[1][k] - K[0][k]) * u * 2 : K[1][k] + (K[2][k] - K[1][k]) * (u - 0.5) * 2;
-      p[i + k] = kleur(Z.hout) * (1 - warm) + kleur(F) * warm;
+      const kleur = (K, u) => u < 0.5 ? K[0][k] + (K[1][k] - K[0][k]) * u * 2 : K[1][k] + (K[2][k] - K[1][k]) * (u - 0.5) * 2;
+      const q = (kleur(Z.hout, u) * (1 - warm) + kleur(Z.band, u) * warm) * (1 - zw) + kleur(Z.zwart, u * 0.85) * zw;
+      p[i + k] = q + (Z.gloed[k] - q) * gl;
     }
   }
-  g.putImageData(d, 0, 0); return L[naam] = c;
+  g.putImageData(d, 0, 0); return L[id] = c;
 }
-// het plaatje van de fakkel: de gewone (de Kampvuurtak), de zware (z) of de witte (w). De gewone en de zware hebben eigen beelden, ook met het vuur uit;
-// bij de witte wordt de kop dan hier koud gemaakt: de kool en de nagels grijs als as
+// het plaatje van de fakkel: de gewone (de Kampvuurtak), de zware (z) of de witte (w, Ilúvatar); met uit brandt hij niet
 function vaFakkelItem(naam, fak, uit){
-  if (fak !== 'w') return va.item[naam.replace('fakkel', fak === 'z' ? 'zwaar' : 'tak') + (uit ? '_uit' : '')];
-  const im = vaWitItem(naam); if (!uit) return im;
-  const A = va.koud || (va.koud = {}), id = naam; if (A[id]) return A[id];
-  const w = im.naturalWidth || im.width, h = im.naturalHeight || im.height, c = document.createElement('canvas'); c.width = w; c.height = h;
-  const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0);
-  const d = g.getImageData(0, 0, w, h), p = d.data, kop = h * 0.5;
-  for (let i = 0; i < p.length; i += 4){
-    if (!p[i + 3]) continue;
-    const y = (i >> 2) / w | 0; if (y > kop) break;
-    const mx = Math.max(p[i], p[i + 1], p[i + 2]);
-    const k = vlTop((mx - 150) / 60, 0, 1) * vlTop((h * 0.36 - y) / 6, 0, 1) * vlTop((kop - y) / 8, 0, 1), as = 26 + mx * 0.22;
-    p[i] += (as * 1.02 - p[i]) * k; p[i + 1] += (as - p[i + 1]) * k; p[i + 2] += (as * 1.05 - p[i + 2]) * k;
-  }
-  g.putImageData(d, 0, 0); return A[id] = c;
+  return fak === 'w' ? vaWitItem(naam, uit) : va.item[naam.replace('fakkel', fak === 'z' ? 'zwaar' : 'tak') + (uit ? '_uit' : '')];
 }
 // zijn maat en greep (g): de gewone (VA.tak) en de zware (VA.korf) zijn een ander voorwerp dan de witte. kop, waar de vlam zit, is voor allemaal gelijk
 function vaFakkelMaat(naam, fak){
@@ -33696,7 +33685,7 @@ function vaDoek(set, f, kl = vaOutfitNu(), spul = vaSpulNu()){
   c = document.createElement('canvas'); c._u = u; c._ux = x0; c._uy = y0;
   if (uit && hand && set !== 'flex'){              // met de fakkel uit is alleen zijn kop anders: bewaar alleen dat vakje, de rest deelt hij met het gewone beeld
     const I = vaFakkelMaat('fakkel_' + e.f[3], fak), a = e.f[2] * Math.PI / 180, X = [], Y = [];
-    for (const x of [-I.g[0], I.w - I.g[0]]) for (const y of [-I.g[1], I.h * (fak === 'w' ? 0.52 : 0.7) - I.g[1]]){ X.push(e.f[0] + x * Math.cos(a) - y * Math.sin(a)); Y.push(e.f[1] + x * Math.sin(a) + y * Math.cos(a)); }
+    for (const x of [-I.g[0], I.w - I.g[0]]) for (const y of [-I.g[1], I.h * 0.7 - I.g[1]]){ X.push(e.f[0] + x * Math.cos(a) - y * Math.sin(a)); Y.push(e.f[1] + x * Math.sin(a) + y * Math.cos(a)); }
     const kx = Math.max(x0, Math.floor((Math.min(...X) - 2) * VA_K)), ky = Math.max(y0, Math.floor((Math.min(...Y) - 2) * VA_K)), n = document.createElement('canvas');
     n.width = Math.max(1, Math.min(x1, Math.ceil((Math.max(...X) + 2) * VA_K)) - kx); n.height = Math.max(1, Math.min(y1, Math.ceil((Math.max(...Y) + 2) * VA_K)) - ky);
     n.getContext('2d').drawImage(u, x0 - kx, y0 - ky); c._u = vaDoek(set, f, kl, spul.replace('u', ''))._u; c._kop = n; c._kx = kx; c._ky = ky;
@@ -119281,7 +119270,7 @@ const MPC_WINKEL = [
   { k: 'zwarefakkel', cat: 'wapen', nieuw: true, naam: 'Heavy Iron Torch', prijs: 40, sluit: 'iluvatar', vuur: true,
     uitleg: 'An iron cage full of glowing coals on a thick shaft. Your tap hits for 1 life instead of 0.75, your heavy strike for 2.5 instead of 1.75: together enough to drop a common bandit. The strike also hits the two next to him for 1 instead of 0.5. Your fire does not change' },   // VS.punten.zwaar, vsZwaar
   { k: 'iluvatar', cat: 'wapen', nieuw: true, naam: 'Ilúvatar torch', prijs: 40, sluit: 'zwarefakkel', vuur: true,
-    get uitleg(){ const I = ILUVATAR; return 'A white torch that hits like your own. ' + I.kans[0] + ' in ' + I.kans[1] + ' kills lends you a purple life beside your health bar. It takes the next hit for you and then it is gone, and it fades when the round ends. Make ' + I.kills + ' kills before that and it is yours: it slides into your first empty life. Only for you'; } },   // ILUVATAR, ilvKill
+    get uitleg(){ const I = ILUVATAR; return 'A white torch with a black head that hits like your own. ' + I.kans[0] + ' in ' + I.kans[1] + ' kills lends you a purple life beside your health bar. It takes the next hit for you and then it is gone, and it fades when the round ends. Make ' + I.kills + ' kills before that and it is yours: it slides into your first empty life. Only for you'; } },   // ILUVATAR, ilvKill
   // de kalebas van Torch (KAL): bijvullen, en drie upgrades na elkaar (na). kal: alleen waar de slokken op kunnen
   { k: 'vuurdrank', cat: 'wapen', nieuw: true, naam: 'Calabash', prijs: 5, vuur: true, kal: true, vul: true,
     get uitleg(){ return 'Duka fills your calabash with fire brew. You have ' + kal.n + ' of ' + kalMax() + ' sips left. One sip (C) gives you a fire point'; } },
