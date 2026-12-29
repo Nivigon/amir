@@ -17,7 +17,8 @@ De tijden zijn die van de film; de treffer is `TR`, 0,56 s.
 | `TX` | 2,36 | vroem: de bandiet staat in brand |
 | `TR2` tot `TU` | 2,78 tot 3,22 | hoofd omlaag, tweede hand erbij, de fakkel er met een ruk uit |
 | `TS`, `TV` | 4,17 en 4,97 | hij valt achterover en ligt |
-| `EIND` | 6,12 | de speler heeft Amir terug; het lijk brandt en rookt nog na (`BRB.lijk`) |
+| `TV` + 0,25 | 5,22 | de vlammen doven, hij wordt grijs en valt in 1,35 s tot as uiteen (`BRB.as`) |
+| `EIND` | 6,12 | de speler heeft Amir terug; de laatste as waait nog tot ongeveer 8 s weg, en dan is hij uit het spel |
 
 ## Hoe het werkt
 
@@ -27,12 +28,15 @@ De tijden zijn die van de film; de treffer is `TR`, 0,56 s.
 - **De bandiet is pas dood in `finEinde`** (`banDoodTel`). Een ronde, teller of eindpoort die op de laatste vijand wacht, wacht dus vanzelf op de film.
 - **Beide kanten**: de film is getekend met Amir rechts van hem; `finR.m` spiegelt. Amir glijdt in 0,11 s naar zijn plek (`BRB.schuif`).
 - **Geheugen**: de vellen zijn groot. Hooguit twee soorten bandiet tegelijk uitgepakt (`finVel`, `finWarm`), alles weg in een ander level.
+- **As** (`finAsMaak`, `finAsKaart`, `finAsTeken`): een masker met een grillige rand vreet hem vanaf de wond naar buiten op, met een gloeiende rand.
+  Waar hij verdwijnt komen vlokken los die uitdoven en wegwaaien. Ook zijn zwaard verdwijnt. Er blijft geen lijk om weg te vegen.
 - **Outfit**: Amir draagt in de film altijd Baobab Smoke. Voor de andere outfits moeten er nog kleuren bij.
 
 ## Bouwen
 
 `tools/brandbandiet/bak.py` bakt de goedgekeurde film (v3, `tools/brandbandiet/film/`) om. De werkmap met de geknipte beelden staat op
-`/mnt/project-files/torch-finisher/bouw/`, de originelen van Grok in `karakters/amir/vuur/brandbandiet/bron/`. Het geluid is tijdelijk
+`/mnt/project-files/torch-finisher/bouw/`, de originelen van Grok in `karakters/amir/vuur/brandbandiet/bron/`. Het geluid is tijdelijk, met bij de ruk een
+krachtkreet uit Amirs eigen pijnkreet `amirpijn4` (lager en trager: eerst met de tanden op elkaar, dan open) en aan het eind ruisende as
 (`tools/brandbandiet/geluid.py`, `sounds/vuur/brandbandiet_proef.mp3`). Test: `node tools/brandbandiet_test.js`.
 
 ## Hierna

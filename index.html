@@ -12639,7 +12639,7 @@ const JOYEMBE_2 = {
   name: 'Joyembe: Test 2',
   lagen: 'middag',
   view: 0.8, hpBalk: true, slangEenKlap: true, hyOmkeer: true, zicht: true, sneak: true, camera: true, dakRand: true, rand: true,
-  savGrond: true, vredig: true, voorgrond: false, onstKeuze: true, geenEinde: true, joyMuur: true, joyRing: [1, 2],   // joyRing: de ring valt in 1 van de 2 (ruim, om te testen)
+  savGrond: true, vredig: true, voorgrond: false, onstKeuze: true, geenEinde: true, joyMuur: true, fcVrij: true, joyRing: [1, 2],   // joyRing: de ring valt in 1 van de 2 (ruim, om te testen)
   rocks: [], gaps: [], terraces: [], ledges: [], village: [], npcs: [], water: [], thickets: [], spawns: [],
   props: [ {x: -1000, k: 'dood_breed', s: 1, f: 0, v: 0}, {x: -2050, k: 'dood_stomp', s: 1, f: 0, v: 0}, {x: -3000, k: 'dood_hoog', s: 1, f: 0, v: 0},   // hier rust Rosa uit (JOY.rosaPlek): s 1, f 0
            {x: -4000, k: 'dood_stomp', s: 1, f: 0, v: 0}, {x: -4950, k: 'dood_breed', s: 1, f: 0, v: 0},
@@ -28706,7 +28706,7 @@ let fcSoort = null, fcSlagId = 0;   // tijdens de draaislag van Full Circle: 'ba
 function fcModus(){
   if (typeof mpCoopAan === 'function' && mpCoopAan()) return mpcFcGast !== undefined ? mpcFcGast : mpcFcModus();   // Co-op: wat je in de winkel kocht (bij de host tijdens een treffer van een gast: wat hij kocht)
   const k = sandbox ? sbComboSoort : level && level.comboKeuze ? duoKeuze.combo : null;
-  if (!sandbox && level && level.fcLes) return 'basis';                       // de les in The Blind Strike (Test 115)
+  if (!sandbox && level && (level.fcLes || level.fcVrij)) return 'basis';     // fcLes: de les in The Blind Strike (Test 115); fcVrij: gewoon erbij, zonder de gouden ring (Joyembe: Test 2)
   if (k !== null) return k === 'fc' ? 'basis' : k === 'fc_kracht' ? 'kracht' : k === 'fc_breed' ? 'breed' : null;
   if (!tribeHeeft('full_circle')) return null;
   return tribeHeeft('fc_kracht') ? 'kracht' : tribeHeeft('fc_breed') ? 'breed' : 'basis';
@@ -32703,7 +32703,7 @@ function vgSlagStap(){                             // de snelle fakkel loopt via
 const BRB = { dir: 'karakters/amir/vuur/brandbandiet/', schuif: 0.11, vel: { as: '_as', elite: '_elite', joyembe: '_joyembe' },
   dichtbij: 9,                                     // zoveel Amir ver: dan pakt hij het vel van deze soort bandiet vast uit
   geluid: 'sounds/vuur/brandbandiet_proef.mp3', vol: 0.55,   // tijdelijk: gemengd uit bestaande spelgeluiden, op de maat van de film (tools/brandbandiet/geluid.py)
-  lijk: { vuur: 2.6, rook: 5 },                    // zo lang brandt en rookt hij nog na
+  as: { na: 0.25, duur: 1.35, vlok: 1.5 },         // zoveel later dan hij ligt valt hij uiteen, zo lang duurt dat, en zo lang zweeft de laatste vlok nog
   schok: [['TA', 0.32, 0.1], ['TX', 0, 0.3], ['TU', 0, 0.2], ['TV', 0, 0.16]] };   // [moment, erna, hoe hard]
 let fin = null;                                    // { J, beeld, soort (soort bandiet naar vel) }: de geladen film
 let finR = null;                                   // { s, soort, m, t, x0, z, ...}: de finisher die nu loopt
@@ -32781,7 +32781,7 @@ function finUit(){ if (finR){ finR.s.finVast = false; finR = null; } if (fin && 
 // klaar: nu pas is hij dood voor het spel (de ronde, de teller, de eindpoort)
 function finEinde(){
   const r = finR, s = r.s, via = tlogVia; finR = null;
-  Object.assign(s, { finVast: false, hp: 0, bloed: false, bloedWacht: false, spuit: null, deadFace: s.face, fin: { soort: r.soort, m: r.m, z: r.z, t: 0, nu: performance.now() } });
+  Object.assign(s, { finVast: false, hp: 0, bloed: false, bloedWacht: false, spuit: null, deadFace: s.face, fin: { soort: r.soort, m: r.m, z: r.z, as: r.as, t: 0, nu: performance.now() } });
   banSet(s, 'dood'); s.frame = BAN.n.dood - 1; s.klaar = true; s.lig = 0; hits++; hitsEl.textContent = hits;
   invuln = Math.max(invuln, 0.5); invulnStil = Math.max(invulnStil, 0.5); vaReset(); vaSteekAan(false);
   tlogVia = 'fakkel.finisher'; try { banDoodTel(s); } finally { tlogVia = via; }
@@ -32832,7 +32832,40 @@ function finBrand(g, t, b, dx, voor, k0 = 1){      // het vuur over zijn hele li
 // de bandiet zelf op een eigen doek: zijn beeld, de wond, het licht van binnen, het verkolen en de gloeirand; daarna alles buiten zijn omtrek weg
 let finDoek = null, finMasker = null;
 const BRB_VAK = { l: -340, t: -350, b: 580, h: 390 };
-function finBandiet(g, soort, rij, t, dx, onder, na = 0){
+// ---- tot as: zodra hij ligt vreet het vuur hem vanaf de wond op, en hij waait weg ----
+const finAsP = t => Math.max(0, Math.min(1, (t - fin.J.tijd.TV - BRB.as.na) / BRB.as.duur));      // 0: heel, 1: weg
+const finAsVuur = t => 1 - Math.max(0, Math.min(1, (t - fin.J.tijd.TV - 0.1) / 0.8));              // de vlammen doven eerst
+const FIN_AS_C = 3;                                // een vakje van het masker in filmpixels
+function finAsMaak(A, wx, wy){                     // A: hoort bij deze ene bandiet. th: wanneer elk vakje verdwijnt, vanaf de wond naar buiten, met een grillige rand
+  const F = BRB_VAK, w = Math.ceil(F.b / FIN_AS_C), h = Math.ceil(F.h / FIN_AS_C), n = w * h, th = new Float32Array(n), doek = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+  let z = 11; const q = () => (z = (z * 1103515245 + 12345) % 2147483648) / 2147483648;
+  const laag = m => { const W2 = Math.ceil(w / m) + 2, G = Float32Array.from({ length: W2 * (Math.ceil(h / m) + 2) }, q); return (x, y) => { const u = x / m, v = y / m, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, k = j * W2 + i; return (G[k] * (1 - a) + G[k + 1] * a) * (1 - b) + (G[k + W2] * (1 - a) + G[k + W2 + 1] * a) * b; }; };
+  const L = [laag(11), laag(4), laag(1.5)];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) th[y * w + x] = .6 * Math.min(1, Math.hypot(F.l + x * FIN_AS_C - wx, F.t + y * FIN_AS_C - wy) / 175) + .4 * (.45 * L[0](x, y) + .33 * L[1](x, y) + .22 * L[2](x, y));
+  const t = doek().getContext('2d', { willReadFrequently: true }); t.drawImage(finDoek, 0, 0, w, h); const D = t.getImageData(0, 0, w, h).data, vol = []; for (let i = 0; i < n; i++) if (D[i * 4 + 3] > 130) vol.push(i);
+  A.vlok = []; for (let i = 0; i < 1100 && vol.length; i++){ const k = vol[Math.floor(q() * vol.length)], neer = q() < .3; A.vlok.push({ x: F.l + (k % w + q()) * FIN_AS_C, y: F.t + (Math.floor(k / w) + q()) * FIN_AS_C, th: th[k], neer, vx: -(10 + 70 * q()), vy: neer ? 0 : -(6 + 85 * q()), g: 1.5 + 3.6 * q() * q(), l: BRB.as.vlok * (.5 + .5 * q()), f: q() * 6.3, d: Math.round(58 + 62 * q()) }); }
+  Object.assign(A, { w, h, th, mask: doek(), gloed: doek(), id: new ImageData(w, h), ig: new ImageData(w, h) });
+}
+function finAsKaart(A, p){                         // het masker en de gloeiende rand van dit moment
+  const M = A.id.data, G = A.ig.data, u = p * 1.12 - .06;
+  for (let i = 0, k = 0; i < A.th.length; i++, k += 4){ const d = A.th[i] - u; M[k + 3] = d <= 0 ? 0 : d > .03 ? 255 : d * 8500; const e = d > .085 ? 0 : 1 - Math.max(0, d) / .085; G[k] = 255; G[k + 1] = 90 + 120 * e * e; G[k + 2] = 30 + 60 * e * e; G[k + 3] = 255 * e; }
+  A.mask.getContext('2d').putImageData(A.id, 0, 0); A.gloed.getContext('2d').putImageData(A.ig, 0, 0);
+}
+function finAsTeken(g, A, t){                      // de vlokken, het stof en het hoopje dat ook wegwaait
+  const T0 = fin.J.tijd.TV + BRB.as.na, a0 = t - T0; if (!A || !A.vlok || a0 <= 0) return;
+  const hoop = Math.min(1, a0 / .9) * Math.max(0, 1 - Math.max(0, a0 - BRB.as.duur) / 1.2);
+  finVlek(g, -118, -1, 62, 4.5, '86,80,75', .85 * hoop);
+  for (let i = 0; i < 9; i++){ const a = (a0 - i * .13) / 1.25; if (a > 0 && a < 1) finVlek(g, -60 - 17 * ((i * 5) % 9) - 45 * a * a, -14 - 46 * a, 12 + 20 * a, 9 + 15 * a, '104,97,91', .42 * Math.min(1, a / .2) * (1 - a)); }
+  for (const v of A.vlok){
+    const a = a0 - (v.th + .06) / 1.12 * BRB.as.duur; if (a <= 0 || a >= v.l) continue;
+    const u = a / v.l, x = v.x + v.vx * a * (.35 + a) + 5 * Math.sin(a * 5 + v.f), y = v.neer ? Math.min(-1, v.y + 130 * a * a) : v.y + v.vy * a + 4 * Math.sin(a * 6.5 + v.f * 2), k = v.g * (1 - .55 * u), heet = Math.max(0, 1 - a / .28);
+    g.globalAlpha = Math.min(1, (1 - u) * 1.7); g.fillStyle = heet > 0 ? 'rgb(' + Math.round(v.d + (255 - v.d) * heet) + ',' + Math.round(v.d + (130 - v.d) * heet) + ',' + Math.round(v.d * (1 - .6 * heet)) + ')' : 'rgb(' + v.d + ',' + (v.d - 4) + ',' + (v.d - 8) + ')';
+    g.save(); g.translate(x, y); g.rotate(v.f + a * 3); g.fillRect(-k, -k * .5, 2 * k, k); g.restore();
+  }
+  g.globalAlpha = 1;
+}
+function finBandiet(g, soort, rij, t, dx, onder, A){
+  const p = finAsP(t), na = 1 - finAsVuur(t); if (p >= 1) return;
   const J = fin.J, T = J.tijd, bm = finVel(soort); if (!bm) return;
   const R = J.R, F = BRB_VAK, b = rij[2], c = J.bandiet[b], u = J.onder[b] >= 0 && onder ? J.bandiet[J.onder[b]] : null;
   if (!finDoek){ finDoek = document.createElement('canvas'); finMasker = document.createElement('canvas'); for (const d of [finDoek, finMasker]){ d.width = Math.ceil(F.b * R); d.height = Math.ceil(F.h * R); } }
@@ -32845,6 +32878,7 @@ function finBandiet(g, soort, rij, t, dx, onder, na = 0){
     d.globalAlpha = .8 * kr * finLerp(t, [T.TV, T.EIND], [1, .6]) * (1 - .8 * na) * (.85 + .15 * Math.sin(t * 7)); finCel(d, fin.beeld.rand, c, dx, 0, .5); d.globalAlpha = 1; d.globalCompositeOperation = 'source-over';   // de gloeiende rand
     if (J.soort[b] === 'c' && J.beeld[b] >= 60) for (const o of [11, 13]) if (t > T.TX + .2){ const ox = rij[o] - rij[3] + dx; finGloed(d, ox, rij[o + 1], 6, '255,170,60', .9 * (1 - na)); finGloed(d, ox, rij[o + 1], 2.6, '255,245,200', 1 - na); }
   }
+  if (na > 0){ d.globalCompositeOperation = 'source-atop'; d.globalAlpha = .62 * na; d.fillStyle = 'rgb(116,109,103)'; d.fillRect(F.l, F.t, F.b, F.h); d.globalAlpha = 1; d.globalCompositeOperation = 'source-over'; }   // grijs: as
   const op = Math.min(1, .35 + (t - T.TR) / .8), nag = finLerp(t, [T.TR, T.TD, T.TX, T.TX + .3, T.TS], [1, .7, 1.1, .6, .3]) * (1 - na);   // de wond
   if (t < T.TU) finVlek(d, wx + 1, wy, 5 + 5 * op, 8 + 8 * op, '26,14,12', .8 * op); else finVlek(d, wx, wy, 8, 9, '20,11,10', .95);
   finGloed(d, wx - 1, wy, 10 + 8 * op, '255,96,18', .9 * fl * nag); finGloed(d, wx, wy, 5 + 2 * op, '255,205,90', .85 * fl * nag);
@@ -32857,9 +32891,17 @@ function finBandiet(g, soort, rij, t, dx, onder, na = 0){
     d.save(); d.translate(wx - 14, wy); d.rotate(hk); for (const [hoe, a] of [['source-over', .5], ['screen', 1]]){ d.globalCompositeOperation = hoe; d.globalAlpha = Math.min(1, li) * a; d.drawImage(fin.rib, -24 * 1.6, -1.45 * ln, 24 * 3.2, 2.1 * ln); } d.restore();
   }
   d.globalCompositeOperation = 'destination-in'; d.setTransform(1, 0, 0, 1, 0, 0); d.drawImage(finMasker, 0, 0); d.globalCompositeOperation = 'source-over';
+  if (p > 0 && A){
+    if (!A.th) finAsMaak(A, wx, wy); finAsKaart(A, p); d.imageSmoothingEnabled = true;
+    d.globalCompositeOperation = 'source-atop'; d.drawImage(A.gloed, 0, 0, finDoek.width, finDoek.height); d.globalCompositeOperation = 'destination-in'; d.drawImage(A.mask, 0, 0, finDoek.width, finDoek.height); d.globalCompositeOperation = 'source-over';
+  }
   g.drawImage(finDoek, F.l, F.t, F.b, F.h);
 }
 // alles van de finisher, na de vijanden: de wereld wordt donker en daar staan ze met zijn tweeën
+function finZwaard(g, soort, ez, zh, t){            // het zwaard op de grond; het verdwijnt met de as
+  const a = finLerp(t, [fin.J.tijd.TV + BRB.as.na + .7, fin.J.tijd.TV + BRB.as.na + 1.7], [1, 0]); if (a <= 0) return;
+  g.save(); g.globalAlpha *= a; g.translate(-20 + 8 * ez, -105 + 107 * ez * ez - 6 * ez); g.transform(-Math.cos(zh), -Math.sin(zh), -Math.sin(zh), Math.cos(zh), 0, 0); g.scale(.68, .68); g.drawImage(soort === 'elite' ? fin.beeld.zwaard_elite : fin.beeld.zwaard, -85, -17); g.restore();
+}
 function finTeken(cx, scale, groundY){
   const r = finR; if (!r || !fin || !fin.J) return;
   const J = fin.J, T = J.tijd, t = r.t, s = r.s, rij = finRij(t), g = ctx, f = finMaat(), D = finLerp(t, [T.TR, T.TR + .1, T.TD, T.TX - .1, T.TX - .02, T.TX + .02, T.TX + .25, T.TS, T.TV + .3, T.EIND], [1, .66, .46, .38, .3, .72, .55, .62, .92, 1]);
@@ -32874,10 +32916,10 @@ function finTeken(cx, scale, groundY){
   finGloed(g, w[0] + 10, w[1] - 10, 175, '255,120,45', finLerp(t, [T.TR, T.TD, T.TX, T.TX + .05], [.42, .35, .35, .3]) * (.9 + .1 * Math.sin(t * 31)) * Math.max(0, Math.min(1, (T.TU + .5 - t) / .5)));
   // de schaduwen
   const lig = J.soort[b] === 'd' ? Math.min(1, Math.max(0, (J.beeld[b] - 30) / 22)) : 0;
-  finVlek(g, ax + (c[4] + c[2] / 2) / J.R, 3, 72 * .75, 6, '40,22,18', .5); finVlek(g, -23 + dx - 95 * lig, 3, (50 + 75 * lig) * .75, 6, '40,22,18', .5);
+  finVlek(g, ax + (c[4] + c[2] / 2) / J.R, 3, 72 * .75, 6, '40,22,18', .5); finVlek(g, -23 + dx - 95 * lig, 3, (50 + 75 * lig) * .75, 6, '40,22,18', .5 * (1 - finAsP(t)));
   const ez = Math.min(1, (t - T.TR) / .34), zh = 70 * Math.pow(1 - ez, 1.2) * Math.PI / 180;   // zijn zwaard valt en blijft liggen
-  g.save(); g.translate(-20 + 8 * ez, -105 + 107 * ez * ez - 6 * ez); g.transform(-Math.cos(zh), -Math.sin(zh), -Math.sin(zh), Math.cos(zh), 0, 0); g.scale(.68, .68); g.drawImage(r.soort === 'elite' ? fin.beeld.zwaard_elite : fin.beeld.zwaard, -85, -17); g.restore();
-  g.save(); g.scale(r.z, r.z); if (t > T.TX) finBrand(g, t, b, dx, 0);
+  finZwaard(g, r.soort, ez, zh, t);
+  g.save(); g.scale(r.z, r.z); if (t > T.TX) finBrand(g, t, b, dx, 0, finAsVuur(t));
   if (inb && J.onder[b] >= 0){ const bm = finVel(r.soort); if (bm) finCel(g, bm, J.bandiet[J.onder[b]], dx); } g.restore();
   // de fakkel, achter Amir; zolang hij in de bandiet zit, zie je hem tot de wond
   const M = va.data.items.fakkel_2, fak = vaSpulHand().replace(/[u\d]/g, ''), I = vaFakkelMaat('fakkel_2', fak), im = vaFakkelItem('fakkel_2', fak, false); let fx = rij[4] + ax - rij[1], fy = rij[5], h = rij[6];
@@ -32892,7 +32934,7 @@ function finTeken(cx, scale, groundY){
     }
     if (vh > 1){ finVlam(g, kx, ky + 5, vh, t); finGloed(g, kx, ky - 18, 62 * vh / 78, '255,130,40', .2 * fl); }
   };
-  g.save(); g.scale(r.z, r.z); finBandiet(g, r.soort, rij, t, dx, !inb); if (t > T.TX) finBrand(g, t, b, dx, 1); g.restore();
+  g.save(); g.scale(r.z, r.z); finBandiet(g, r.soort, rij, t, dx, !inb, r.as || (r.as = {})); if (t > T.TX) finBrand(g, t, b, dx, 1, finAsVuur(t)); finAsTeken(g, r.as, t); g.restore();
   if (!inb) { g.save(); g.translate(fx, fy); g.rotate(hr); g.scale(J.vgl, J.vgl); if (im) g.drawImage(im, -I.g[0], -I.g[1], I.w, I.h); g.restore(); }
   if (t < T.TX + .1){                              // kleine vlammen om de steel in de wond
     const k = finLerp(t, [T.TA, T.TD, T.TX - .05, T.TX + .05], [1, .55, .65, 1.2]);
@@ -32921,20 +32963,17 @@ function finLos(g, r, t, W_, rij){
   }
   for (const [t0, h, v, lv] of Q.vonk){ const b = t - t0; if (b < .05 || b >= lv) continue; const p = W_(Math.min(t0, T.TU)), P = z => [p[0] + Math.cos(h) * v * z, p[1] - Math.sin(h) * v * z + 420 * z * z]; finVonk(g, P(b), P(Math.max(0, b - .028)), 1 - b / lv, 1.4); }
 }
-// na de finisher: zijn verkoolde lijk, met vlammen die doven en rook
+// na de finisher: de laatste as waait weg terwijl de speler alweer loopt, en dan is hij er niet meer
 function finLijkTeken(s, scale, cx, voeten){
   if (!fin || !fin.J) return false;
-  const L = s.fin, J = fin.J, nu = performance.now(); if (!paused) L.t += Math.min(.05, (nu - L.nu) / 1000); L.nu = nu;
-  if (!finVel(L.soort)) return false;
-  const T = J.tijd, t = T.EIND + L.t, rij = finRij(T.EIND), na = Math.min(1, L.t / BRB.lijk.vuur), g = ctx, f = finMaat();
-  g.save(); const al = Math.max(0, s.alpha); if (al < 1) g.globalAlpha = al;
-  g.translate(cx + (s.x - world), voeten); g.scale(f * L.m * L.z, f * L.z);
-  if (al >= 1){ finVlek(g, -118 + rij[3], 3, 94, 6, '40,22,18', .5); if (na < 1) finBrand(g, t, rij[2], rij[3], 0, 1 - na); }
-  const d0 = g.globalAlpha; finBandiet(g, L.soort, rij, t, rij[3], true, na); g.globalAlpha = d0;
-  if (al >= 1){
-    if (na < 1) finBrand(g, t, rij[2], rij[3], 1, 1 - na);
-    if (L.t < BRB.lijk.rook) for (let i = 0; i < 7; i++){ const b = (L.t * .55 + i / 7) % 1; finVlek(g, rij[7] - 60 + 22 * i + 10 * Math.sin(t * 1.6 + i), rij[8] - 10 - 110 * b, 7 + 16 * b, 7 + 15 * b, '64,58,54', .22 * Math.min(1, b / .15) * (1 - b) * Math.min(1, (BRB.lijk.rook - L.t) / 1.5)); }
-  }
+  const L = s.fin, J = fin.J, T = J.tijd, nu = performance.now(); if (!paused) L.t += Math.min(.05, (nu - L.nu) / 1000); L.nu = nu;
+  const t = T.EIND + L.t, rij = finRij(T.EIND), g = ctx, f = finMaat();
+  const a = fin.snd; if (a && paused && !a.paused){ a.pause(); L.stil = true; } else if (a && !paused && L.stil){ L.stil = false; a.play().catch(() => {}); }   // het geluid van de as loopt nog
+  if (t > T.TV + BRB.as.na + BRB.as.duur + BRB.as.vlok){ s.veeg = true; s.alpha = 0; return true; }   // op: het spel ruimt hem op zoals een weggeveegd lijk
+  g.save(); g.translate(cx + (s.x - world), voeten); g.scale(f * L.m, f);
+  finZwaard(g, L.soort, 1, 0, t); g.scale(L.z, L.z);
+  finVlek(g, -118 + rij[3], 3, 94, 6, '40,22,18', .5 * (1 - finAsP(t)));
+  finBandiet(g, L.soort, rij, t, rij[3], true, L.as || (L.as = {})); finAsTeken(g, L.as, t);
   g.restore(); return true;
 }
 // Mwenge 16: Joyembe loopt het testlevel in zodra je bij zijn plek bent (vuur.finJoy), zonder zijn twee wachten en met minder levens
@@ -66243,7 +66282,7 @@ function joyRosaVeeg(x, kant, achter, ver, h){
   const A = joyA(), k = nowScale(); for (const s of bandieten){ const R = s.rosa; if (!R || !R.jaag || joyRosaUit(R) || R.fase === 'land' || s.state === 'dood') continue;
     const d = (R.x - x) * kant / A, dh = (R.h + ((s.base || 0) - h) * k) / A; if (d > -achter && d < ver && dh > -0.5 && dh < JOY.rosaRaak.steek[1]) joyRosaGeraakt(s); }
 }
-function joyRosaSteek(R){                            // een steek, slag, zwaai of duw: de speer gaat op borsthoogte en Rosa komt van boven, dus telt wie voor Amir laag genoeg is (in zijn duik, of als Amir springt)
+function joyRosaSteek(R){                            // een steek, slag of duw: de speer gaat op borsthoogte en Rosa komt van boven, dus telt wie voor Amir laag genoeg is (in zijn duik, of als Amir springt)
   const A = joyA(), d = (R.x - playerX()) * (facing === 1 ? 1 : -1), B = JOY.rosaRaak.steek; return d > -0.25 * A && d < B[0] * A && R.h - ph * nowScale() < B[1] * A;
 }
 function joyRosaGeraakt(s){                          // Amir slaat hem uit de lucht
@@ -102176,11 +102215,7 @@ function loop(now){
         const voeten = groundY - bBase;                 // hier ligt de grondlijn van zijn canvas
         const face = s.state === 'dood' ? s.deadFace : banHijgF(s) >= 0 ? s.hijg : s.face;
         if (s.finVast) continue;                        // de finisher tekent hem zelf (finTeken)
-        if (s.fin && s.state === 'dood' && finLijkTeken(s, scale, cx, voeten)){   // verkoold; de lage zwaai veegt hem weg, zoals elk lijk
-          const bx = bodyX - s.fin.m * 118 * scale / 0.854, bk = { l: bx - 160 * scale, r: bx + 160 * scale, t: voeten - 40 * scale, b: voeten + 8 * scale };
-          if (!s.veeg && !s.blijft && s.sweptId !== sweepId && hitBy(zwaaiVak(swbox, 'bandiet'), bk)){ s.sweptId = sweepId; s.veeg = true; s.lig = 0; puffWorld(bx - cx + world, 7, 0, 1.0, s.base || 0); }
-          continue;
-        }
+        if (s.fin && s.state === 'dood' && finLijkTeken(s, scale, cx, voeten)) continue;   // de as die wegwaait
         if (s.snk && (s.state === 'dood' || (s.hang && snkAmirVak))){   // de sluipdood: hangen aan de speer, de val en het bloed
           snkdTeken(s, scale, cx, voeten, groundY);
           if (s.state === 'dood' && s.snk.klaar && !s.veeg && !s.blijft && s.sweptId !== sweepId){   // het lijk: een lage zwaai veegt het weg, zoals bij de gewone dood
@@ -102244,7 +102279,7 @@ function loop(now){
         if (s.rosa) joyRosaTeken(s, bodyX, voeten, cx);   // de raaf van Joyembe: op zijn schouder, in de lucht of op zijn lijk (JOY)
         if (s.rosa && s.rosa.jaag && !joyRosaUit(s.rosa) && s.state !== 'dood'){   // hij jaagt: raakt hij Amir, of slaat Amir hem uit de lucht (JOY.rosaJaag)
           const R = s.rosa, J = JOY.rosaJaag, lijf = joyRosaJaagVak(R, cx, voeten, scale, J.raak), dxv = steekDX() * scale, tipX = pcx + (facing === 1 ? -dxv : dxv);
-          if (attacking && steekLive() && steekOver(tipX, steekR() * scale, pcx, lijf) && steekOverY(y + steekY() * scale, steekR() * scale, lijf) || (attacking && steekLive() || swbox || shoveA) && joyRosaSteek(R)) joyRosaGeraakt(s);
+          if (attacking && steekLive() && steekOver(tipX, steekR() * scale, pcx, lijf) && steekOverY(y + steekY() * scale, steekR() * scale, lijf) || (attacking && steekLive() || shoveA) && joyRosaSteek(R)) joyRosaGeraakt(s);   // de lage zwaai (swbox) niet: die gaat over de grond (Tom)
           else if (stbox && hitBy(stbox, lijf)) joyRosaGeraakt(s);
           else if (javRaakt(lijf)){ javHitEnemy(); joyRosaGeraakt(s); }
           else if (!R.trof && (R.fase === 'klap' || R.fase === 'duik' && R.t > 0.6 * J.duik) && !dead && invuln <= 0 && !godMode && !woedeAan() && !islotInWolk(playerX(), ph)
@@ -105098,6 +105133,7 @@ function readLevel(txt){
            doorval: !!o.doorval,                        // omlaag + springen zakt door een houten galerij of kraam (zie DOORVAL); Test 79
            stof: !!o.stof,                              // stof in de ogen: gebukt F vasthouden verblindt een bandiet die je aankijkt (zie STOF)
            rolWorp: !!o.rolWorp,                        // de rol-worp ook in een tutorial (The Blind Strike, The Snake Pit; zie tutAan)
+           fcVrij: !!o.fcVrij,                          // Full Circle buiten Co-op zonder de les en de gouden ring (Joyembe: Test 2, fcModus)
            fcLes: !!o.fcLes,                            // de draaislag van Full Circle buiten Co-op, voor de les (Test 115, fcModus)
            fcProef: !!o.fcProef,                        // Full Circle oefenen op de bandiet, de schildbandiet en de zweepman om de beurt (Test 116, fcProefStap)
            rolLes: !!o.rolLes,                          // de timingbalk en de tingel van de rol-worp (ROL_LES, The Blind Strike)
