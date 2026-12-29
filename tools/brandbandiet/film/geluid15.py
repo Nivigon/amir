@@ -8,12 +8,12 @@ from scipy.io import wavfile
 SR=44100; S=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../../sounds'))+'/'
 import sys;sys.path.insert(0,'/tmp/bouw')
 import film13 as F
-KEUS=dict(klap=1,kreet=1,schroei=4,vlam=3,vlees=2,eruit=4,neus=1,woesj=4)      # welke versie in het spel zit
+KEUS=dict(klap=1,kreet=1,schroei=4,vlam=3,vlees=2,eruit=4,neus=1,woesj=2)      # welke versie in het spel zit
 BRON=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../../karakters/amir/vuur/brandbandiet/bron/geluid/')
 T0,TR,TW,TA,TD,TX,TU,TS,TV,EIND=[getattr(F,k) for k in('T0','TR','TW','TA','TD','TX','TU','TS','TV','EIND')]
 TB=F.TB; TR2=F.TR2
 # de timing van het spel (regie.py), niet meer die van de film
-_J=json.load(open(os.path.join(BRON,'../../regie.json')))['tijd']; TR,TW,TA,TD,TB,TX,TR2,TU,TS,TV,EIND=[_J[k] for k in('TR','TW','TA','TD','TB','TX','TR2','TU','TS','TV','EIND')]
+_R=json.load(open(os.path.join(BRON,'../../regie.json'))); _J=_R['tijd']; TH=_J['TH']; TR,TW,TA,TD,TB,TX,TR2,TU,TS,TV,EIND=[_J[k] for k in('TR','TW','TA','TD','TB','TX','TR2','TU','TS','TV','EIND')]
 TN=TB+.44      # het eerste wolkje stoom
 def l(f,p=1.,flt=''):
     af=f'asetrate={int(SR*p)},aresample={SR}'+(','+flt if flt else ''); r=subprocess.run(['ffmpeg','-v','error','-i',S+f+'.mp3','-ar',str(SR),'-ac','1','-af',af,'-f','f32le','-'],capture_output=True).stdout
@@ -26,7 +26,7 @@ def zet(a,t,g,uit=None):
     a=a.copy()
     if uit: n=int(uit*SR); a=a[:n]; k=min(len(a),int(.12*SR)); a[-k:]*=np.linspace(1,0,k)
     i=int(t*SR); n=min(len(a),len(X)-i); X[i:i+n]+=a[:n]*g
-STIL=(1.6,2.4,TX-.02,.06)      # vanaf wanneer het wegzakt, wanneer het laag is, wanneer alles weer vol is, en hoeveel er overblijft
+STIL=(1.6,2.8,TX-.02,0.)      # vanaf wanneer het wegzakt, wanneer het laag is, wanneer alles weer vol is, en hoeveel er overblijft
 R=np.random.default_rng(3)
 def bp(x,a,b): return sosfilt(butter(2,[a,b],'band',fs=SR,output='sos'),x)
 def sis(d,vorm):          # vlees op een hete plaat: ruis met grillige vetspatten
@@ -79,16 +79,16 @@ for v in range(1,5):
     laag(f'vlees{v}'); a=opn(f'vlees{v}'); a=a[int(.35*SR):-int(.2*SR)]; a*=.12/np.sqrt((a**2).mean())
     d=TV+1.1-TR; u=np.arange(int(d*SR))/SR+TR
     zet(lang(a,d)*np.interp(u,[TR,TR+.15,TD,TB,TX-.02,TX+.12,TX+.7,TR2+.1,TU+.1,TU+.4,TV,TV+1.1],[0,.5,.4,.12,.2,1.5,1.2,.75,.8,1.25,1.2,0]),TR,1.)
-# de blik: alleen zijn hart, zacht en steeds op dezelfde afstand (Tom, 30-12-2026); de laatste slag valt voor de whoosh
+# na de uitademing een korte stilte met alleen zijn hart (Tom, 30-12-2026), en dan pas de whoosh en de vlam
 laag('hart')
-for i in range(3): hart(1.85+i*.8,.5)
+for t in _R['hart']: hart(t,.75)
 # de lange uitademing door zijn neus: begint net voor de stoom te zien is
-for v in range(1,5): laag(f'neus{v}'); zet(opn(f'adem{v}'),TN-.06,1.35,TX-TN-.02)
+for v in range(1,5): laag(f'neus{v}'); a=opn(f'adem{v}')[:int((TH-TN+.06)*SR)]; n=len(a); a*=np.interp(np.arange(n)/n,[0,.55,1],[1,1,0])**1.5; zet(a,TN-.06,1.35)
 # de whoosh: omgekeerd (zuigt naar de vlam toe en breekt vlak ervoor af) en gewoon (klapt op de vlam zelf). 1 omgekeerd, 2 allebei, 3 gewoon, 4 lang omgekeerd en gewoon
 def top(a): h=int(.03*SR); return np.argmax(np.convolve(a*a,np.ones(h)/h,'same'))
 for v,(zuig,na) in enumerate([(4,None),(2,2),(None,3),(3,1)],1):
     laag(f'woesj{v}')
-    if zuig: a=opn(f'zuig{zuig}'); a=a[:top(a)+int(.03*SR)]; a=a[-int((.8 if v==4 else .5)*SR):]; k=int(.05*SR); a[:k]*=np.linspace(0,1,k); a[-400:]*=np.linspace(1,0,400); zet(a,TX-.03-len(a)/SR,1.15)
+    if zuig: a=opn(f'zuig{zuig}'); a=a[:top(a)+int(.03*SR)]; a=a[-int((.45 if v==4 else .27)*SR):]; k=int(.05*SR); a[:k]*=np.linspace(0,1,k); a[-400:]*=np.linspace(1,0,400); zet(a,TX-.03-len(a)/SR,1.15)
     if na: a=opn(f'woesj{na}'); i=top(a); a=a[max(0,i-int(.09*SR)):]; a[:300]*=np.linspace(0,1,300); zet(a,TX-.03,1.3,1.)
 os.makedirs('lagen',exist_ok=True)
 for n,x in LG.items(): x[-int(.25*SR):]*=np.linspace(1,0,int(.25*SR)); wavfile.write(f'lagen/{n}.wav',SR,(np.tanh(x*.55)*32000).astype(np.int16))

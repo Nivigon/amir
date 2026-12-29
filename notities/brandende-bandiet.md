@@ -52,10 +52,11 @@ volwassen man (Tom, 29-12-2026).
 
 **De timing** (Tom, 30-12-2026: "kijk er eens filmisch naar") staat in `tools/brandbandiet/regie.py`. Dat script zet de houdingen uit de film (`regie_film.json`) op een
 nieuwe tijdlijn en schrijft `regie.json` (ook `licht/`). Amir en de bandiet hebben elk hun eigen lijn. Vuur, stoom en rook lopen altijd op gewone snelheid. In seconden vanaf
-de treffer (`TR` = 0,56): treffer blijft even staan (0 tot 0,16), doorduwen en zware stap (tot 1,0), langzaam overeind tot oog in oog (tot 2,0), lange uitademing (vanaf 2,3),
-stilte, vlam (3,6), Amir kijkt een halve tel toe, tweede hand erbij en schrap (4,5), ruk (5,3), de bandiet kantelt traag en slaat neer (6,8). De hele film duurt 7,9 s.
-Tijdens de blik zakt al het andere geluid weg (`STIL` in `geluid15.py`), ook de muziek (`BRB.stil`, via `deurDemp`): je hoort een zachte hartslag, de uitademing en de whoosh, en op
-de vlam (`TX`) is alles in een keer terug. `BRB.adem` en `BRB.leun` laten Amir ademen en naar hem toe buigen. Na een wijziging in `regie.py` het geluid opnieuw maken: `geluid15.py`
+de treffer (`TR` = 0,56): treffer blijft even staan (0 tot 0,16), doorduwen en zware stap (tot 1,0), langzaam overeind tot oog in oog (tot 2,0), lange uitademing (2,3 tot 3,2),
+stilte met alleen de hartslag (`TH`, 3,2), whoosh en vlam (`TX`, 4,4), Amir kijkt heel even toe, tweede hand erbij en schrap (5,1), ruk (5,6), de bandiet kantelt traag en slaat neer (6,9).
+De hele film duurt 8,0 s. Tom, 30-12-2026: eerst uitademen, dan kort stil met alleen de hartslag, en dan pas de vlam en de versnelling; die drie lopen dus nooit in elkaar over.
+In de stilte is ook het vuur in zijn buik bijna uit en klopt het licht mee met de hartslag (`finHart`). Vanaf het overeind komen zakt al het andere geluid weg (`STIL` in
+`geluid15.py`), ook de muziek (`BRB.stil`, via `deurDemp`); op de vlam is alles in een keer terug. `BRB.adem` en `BRB.leun` laten Amir ademen en naar hem toe buigen. Na een wijziging in `regie.py` het geluid opnieuw maken: `geluid15.py`
 leest de momenten uit `regie.json`. `ogen.py` maakt roze oogwit uit de clip weer wit. Test: `node tools/brandbandiet_test.js`.
 
 ## Hierna
