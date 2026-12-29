@@ -68622,10 +68622,10 @@ const hvYH = y => (HAVEN.straat - y) * CHAR_H;
 function hvGWeg(){ return hvG.fase === 'bak'; }        // Amir is niet te zien en staat vast (exeAmirWeg, amirVast)
 function hvGKamer(){ return hvG.fase === 'kamer'; }
 function hvGVloer(){ return hvYH(HAVEN.geheim.vloer); }
-function hvGSprong(){                                  // springen: uit de bak, zolang hij boven de kade hangt; in de ruimte is het te laag
+function hvGSprong(){                                  // springen: uit de bak, zolang hij boven de kade hangt (uit: val niet meteen terug); in de ruimte is het te laag
   if (hvG.fase !== 'bak') return hvGKamer();
-  const p = hvBakPlek(HAVEN.geheim.bak); if (p.y > -0.35 || stadTrapFade) return true;
-  hvG = { fase: null, y0: null }; ph = hvYH(p.y + 0.1); onGround = false; jump = null; takeOff(); return true;
+  const p = hvBakPlek(HAVEN.geheim.bak); if (p.y > 0.1 || stadTrapFade) return true;
+  hvG = { fase: null, y0: null, uit: true }; ph = hvYH(p.y + 0.1); onGround = false; jump = null; takeOff(); return true;
 }
 function hvGStap(){
   const S = HAVEN.geheim, b = hvBakken[S.bak], k = hvGKist(); if (k){ k.x = vhX(S.kist - HAVEN.nul); k.h = hvGVloer(); } if (!b) return;
@@ -68634,7 +68634,7 @@ function hvGStap(){
   if (binnenBij(world)){ hvG.fase = null; hvG.y0 = null; return; }
   const p = hvBakPlek(S.bak), y = HAVEN.straat - ph / CHAR_H, a = vhA(world) + HAVEN.nul;
   if (!hvG.fase){
-    const y0 = hvG.y0; hvG.y0 = onGround ? null : y; if (onGround || y0 == null || y <= y0 || p.y > 0 || Math.abs(b.th) > 0.6 || stadTrapFade) return;
+    const y0 = hvG.y0; hvG.y0 = onGround ? null : y; if (onGround) hvG.uit = false; if (hvG.uit || onGround || y0 == null || y <= y0 || p.y > 0 || Math.abs(b.th) > 0.6 || stadTrapFade) return;
     const l = hvBakPunt(p, b, -0.5, HAVEN.rad.mond), r = hvBakPunt(p, b, 0.5, HAVEN.rad.mond), mond = (l[1] + r[1]) / 2; if (a < l[0] - 0.05 || a > r[0] + 0.05 || y < mond - 0.02 || y0 > mond + 0.1) return;
     hvG = { fase: 'bak', y0: null }; b.om += (a - p.x) * 5 + 0.7; b.om *= 1.2; for (let i = 0; i < 14 * Math.min(1, b.vol + 0.1); i++) hvDruppel(p.x + (Math.random() - 0.5) * 0.4, mond, (Math.random() - 0.5) * 1.8, -0.6 - Math.random()); banStemSpeel(houtRaakSnd, 0.4);
   }
