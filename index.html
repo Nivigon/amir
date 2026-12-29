@@ -10597,8 +10597,8 @@ const VUUR_14 = {   // een kopie van KLEI_1 (Tom, 29-12-2026: een makkelijk leve
   hppotions: [ {x: -2600, y: null}, {x: -4800, y: null} ],
   cliffs: [ {x: -7600} ],
   ends: [ {x: -7000} ],
-  tips: [ { x: -60, t: 'Ring of Ravens: a raven rides on your shoulder. For now it only keeps you company' },
-          { x: -900, t: 'Watch it while you run, jump, roll (V), strike twice (F, F) and slam (Down + a direction + F)' } ]
+  tips: [ { x: -60, t: 'Ring of Ravens: a raven rides on your shoulder. When a fight starts it takes off and hunts with you' },
+          { x: -900, t: 'Every few seconds it dives at an enemy: a little damage, and it knocks him out of his attack. It lands again after the fight' } ]
 };
 // 15: de Forge torch (VS.punten.forge), de fakkel voor wie meer wil spuwen (Tom, 29-12-2026). De baan van 13 met de basiskit, zodat je hem met 13 kunt vergelijken; bij Play zet je de fakkel en de spuw na de klap los aan of uit
 const VUUR_15 = {
@@ -31586,7 +31586,7 @@ function vsRolVer(kant){
 function vsReset(){
   vsStoot = null; vsStootKoel = 0; vsStootN = VS.schouders.charges; vsHard = 0; vsHardRing = null; vsBowls.length = 0; for (const q of vsStuns) q.o.stokStun = 0; vsStuns.length = 0; vsLaaien.length = 0;
   vsLading = vsPunten() ? vsPunMax() : 1; vsHel = 0; vsExtra = vsEmp = vsWil = vsWilT = 0; vsVaart = 0; vsVaartTik = vsVaartCombo = false; vsVol = false; vsTikT = vsDrinkKoel = 0; vsMond = VS.mond; vsLaad = vsBlast = vsTerug = vsKlap = vsFontein = vsRegen = null; vsKool.length = 0; vsDrinkT = vsStilT = vsEmberKoel = vsLeegT = 0;
-  vsVuur.length = vsEmbers.length = vsMuren.length = vsBrandt.length = vsRook.length = vsPlassen.length = vsSporen.length = vfStralen.length = vlPloffen.length = 0; vlVers(); vsGloed = vsGloedWil = vsSpoorKoel = vsVulT = vsRolKnop = 0; vsRolWil = false;
+  vsVuur.length = vsEmbers.length = vsMuren.length = vsBrandt.length = vsRook.length = vsPlassen.length = vsSporen.length = vfStralen.length = vlPloffen.length = 0; vlVers(); vsGloed = vsGloedWil = vsSpoorKoel = vsVulT = vsRolKnop = 0; vsRolWil = false; sraafJaagWeg();
 }
 function vsVrij(){ return running && !dead && hurt <= 0 && !schijnLigt() && !amirVast() && !rol && !vsVast() && !fell; }
 // Mwenge 8: een vuurlading in plaats van slokken
@@ -33126,7 +33126,7 @@ function vsStap(dt){
   for (let i = vsEmbers.length - 1; i >= 0; i--) if (vsEmbers[i].weg) vsEmbers.splice(i, 1);
   vsGloedStap(dt); vsMuurStap(dt); vsPlasStap(dt); vsBrandStap(dt); vsDrinkStap(dt);
   vsDeelStap(dt);
-  vaStap(dt); sraafStap(dt);
+  vaStap(dt); sraafStap(dt); sraafJaagStap(dt);
   vlStap(dt);
 }
 // Co-op, zonder zelf een fakkel: het vuur van een teamgenoot loopt hier door (de grond, wie er brandt of gestund is, de vlammen)
@@ -33622,18 +33622,25 @@ function vaZend(){
 // ---- Ring of Ravens: de raaf op de schouder van de vuurspuwer (SRAAF) ----
 // Een level met ringen: ['raaf'] (nu alleen VUUR_14), of de sandboxknop Raven. design/raaf/schouder.json zegt per set en beeld van VA waar zijn poten staan:
 // [x, y, kijkhoek, draaiing, vleugelbeeld, laag, hoofd]. x, y in spelmaat op het doek van VA; vleugelbeeld 0: dicht, min: gespiegeld; laag 0 voor Amir, 1 achter
-// hem, 2 achter zijn fakkel; hoofd: de ovaal van Amirs hoofd die voor de raaf blijft. Alleen beeld: hij doet nog niets. Zie notities/ring-of-ravens.md
+// hem, 2 achter zijn fakkel; hoofd: de ovaal van Amirs hoofd die voor de raaf blijft. In een gevecht vliegt hij op en jaagt hij (jaag). Zie notities/ring-of-ravens.md
 const SRAAF = { dir: 'design/raaf/', tik: 0.042,   // een vleugelbeeld (s)
                 open: [14, 19, 26, 33, 40], slag: [40, 38, 34, 29, 24, 22, 24, 28, 33, 37], dicht: [36, 28, 22, 17, 13],   // opvliegen, slaan zolang hij in de lucht is, en weer dicht
                 glad: 0.045, opzij: [2.6, 0.42, 0.58, 12.4], zak: [3.2, 0.5, 0.5, 5], hoog: 57,   // de veer in zijn lijf: [slagen per s, demping, kracht, hooguit]; hoog: poten tot kruin
                 balk: 0.13,                          // zoveel Amir hoger staan zijn balkjes
-                los: 14, terug: 0.07 };              // verspringt zijn plek meer dan `los` uit de rol, dan fladdert hij er in `terug` naartoe
+                los: 14, terug: 0.07,                // verspringt zijn plek meer dan `los` uit de rol, dan fladdert hij er in `terug` naartoe
+  // de jager (Tom, 29-12-2026: een rare ring). Afstanden in Amir, tijden in s. eerst: na het opvliegen de eerste duik; koel: tussen twee duiken; schade: een derde van
+  // de zware klap; rust: zo lang is wie hij raakt uit zijn slag (elites en bazen niet); baan: zijn rondje om Amir [breed, hoogte, op en neer, rondjes per s]
+  jaag: { bereik: 5, eerst: 1, koel: 6, schade: 0.35, duw: 160, rust: 0.6, weg: 1.1, baan: [1.7, 1.68, 0.13, 0.15],
+          aanloop: 0.55, opzij: 1.15, duik: 0.46, klap: 0.13, klim: 0.8, land: 1, bocht: 0.7, maat: 57 / 96, mens: 0.86, laag: 0.42,
+          kra: { 7: 1, 11: 2, 16: 1 }, geluid: { kra: 0.55, op: 0.5, roep: 0.6, duik: 0.45 } } };
 let sraaf = null, sbRaaf = false;                    // { im, data }
 const srNu = { lucht: 0, dicht: 9, x: null, y: 0, kant: 0, vx: 0, vy: 0, u: 0, du: 0, q: 0, dq: 0, ox: 0, oy: 0, px: 0, py: 0, set: null };
 function sraafAan(){ return !!(sraaf && sraaf.data && imgReady(sraaf.im)) && (sandbox ? sbRaaf : !!(level && (level.ringen || []).includes('raaf'))); }
 function sraafLaad(){
   if (sraaf) return;
-  sraaf = { im: loadQuiet([SRAAF.dir + 'schouder.webp']), data: null };
+  sraaf = { im: loadQuiet([SRAAF.dir + 'schouder.webp']), data: null, jager: {}, jagerMeta: null }; raafLaad();   // raafLaad: de beelden van het opvliegen, vliegen en krassen
+  for (const n of ['duik', 'klim', 'bocht', 'land']) sraaf.jager[n] = loadQuiet([SRAAF.dir + n + '.webp']);   // de rest van de jacht (tools/raafjager_knip.py)
+  koeMetaLaad(SRAAF.dir + 'jager.json', m => { sraaf.jagerMeta = m; });
   laadJsonOpen++;
   fetch(SRAAF.dir + 'schouder.json').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(J => { sraaf.data = J; })
     .catch(() => { console.warn('ontbreekt: schouder.json'); setTimeout(() => { sraaf = null; }, 5000); }).finally(() => { laadJsonOpen--; });
@@ -33659,6 +33666,111 @@ function sraafStap(dt){                              // de vleugels, en de veer 
     R.du += (-a * a * R.u - 2 * SRAAF.opzij[1] * a * R.du) * h; R.u += R.du * h; R.dq += (-b * b * R.q - 2 * SRAAF.zak[1] * b * R.dq) * h; R.q += R.dq * h;
   }
 }
+// ---- de raaf jaagt (SRAAF.jaag) ----
+// zit (op zijn schouder), op (schrik, voeten nog op de schouder), cirkel (een rondje boven Amir), aanloop, duik, klap, klim, en land (terug naar zijn schouder).
+// x en h (hoogte boven groundY) in px van de wereld, van het midden van zijn lijf; kant: 1 is naar rechts. Een duik doet SRAAF.jaag.schade bij een vijand.
+const srJ = { fase: 'zit', t: 0, x: 0, h: 0, vx: 0, vh: 0, kant: -1, hoek: 0, tik: 0, koel: 0, stil: 0, na: 0, kra: 0, kraT: -1, kraN: 9, bocht: 9, prooi: null, lv: null, veren: [], balk: 1, schouder: null, van: null, duiken: 0 };
+function sraafJaagWeg(){ Object.assign(srJ, { fase: 'zit', t: 0, kraT: -1, kraN: 6, na: 0, stil: 0, koel: 0, bocht: 9, prooi: null, schouder: null, balk: 1, duiken: 0 }); srJ.veren.length = 0; }
+function sraafZit(){ return srJ.fase === 'zit' || srJ.fase === 'op'; }
+function sraafKop(k, o){ return (o.base || 0) * nowScale() + (['snakes', 'scorps', 'fosforSlangen', 'hyenas'].includes(k) ? SRAAF.jaag.laag : SRAAF.jaag.mens) * islotA(); }   // waar zijn klauwen heen gaan
+// wie doet er mee aan het gevecht: wie Amir gezien heeft en dichtbij is. Wie nog niets merkte laat hij met rust, anders bederft hij een sluipaanval
+function sraafProoien(){
+  const A = islotA(); return vsVijanden().filter(([, o]) => !(o.zWacht && zichtVoor(o)) && !(o.air > 0) && Math.abs(vsLijfX(o) - playerX()) < SRAAF.jaag.bereik * A && Math.abs((o.base || 0) - ph) < CAM.hoogte);
+}
+function sraafKies(L){                               // de dichtstbijzijnde bij Amir, maar niet twee keer achter elkaar dezelfde als er meer zijn
+  const R = [...L].sort((a, b) => Math.abs(vsLijfX(a[1]) - playerX()) - Math.abs(vsLijfX(b[1]) - playerX())); return R.length > 1 && R[0][1] === srJ.vorig ? R[1] : R[0];
+}
+function sraafRaak(k, o){                            // de klap van zijn klauwen
+  const J = SRAAF.jaag, kant = Math.sign(vsLijfX(o) - srJ.van[0]) || srJ.kant;
+  if (k === 'reinieren'){ if (o.hp > J.schade){ o.hp -= J.schade; o.flash = Math.max(o.flash || 0, 0.12); } }   // een elite of baas: wel pijn, maar hij slaat door (de laatste klap is van Amir)
+  else { const oud = tlogVia; vsMet('raaf', () => vsTref(k, o, { s: J.schade, kt: kant, kn: J.duw, ru: J.rust })); tlogVia = oud; }
+  for (let i = 0; i < 5; i++) srJ.veren.push({ x: srJ.x, h: srJ.h, vx: (Math.random() - 0.5) * 1.6, vh: 0.3 + Math.random() * 0.7, r: Math.random() * 6, dr: (Math.random() - 0.5) * 8, t: 0, l: 0.7 + Math.random() * 0.5 });
+  koeKlink('raaf/schrikroep', J.geluid.duik, srJ.x, 1.12); srJ.duiken++;
+}
+function sraafJaagStap(dt){
+  if (!sraafAan() || !vuurAan() || pvp){ if (srJ.fase !== 'zit') sraafJaagWeg(); return; }
+  if (srJ.lv !== level){ srJ.lv = level; sraafJaagWeg(); }
+  if (!raafImgs) raafLaad(); if (!raafMeta || !sraaf.jagerMeta || dt <= 0) return;
+  const ac = geluidAc(); if (ac && ac.state === 'running') koeGeluidLaad(ac);
+  const R = srJ, J = SRAAF.jaag, A = islotA(), D = Math.min(dt, 0.05), px = playerX(), voet = ph * nowScale(), G = J.geluid, naar = f => { R.fase = f; R.t = 0; R.van = [R.x, R.h]; };
+  const L = dead ? [] : sraafProoien(), S = raafMeta.sets.schrik; R.t += D; R.tik += D; R.bocht += D; R.koel -= D; R.stil = L.length ? 0 : R.stil + D;
+  for (let i = R.veren.length - 1; i >= 0; i--){ const v = R.veren[i]; if ((v.t += D) > v.l){ R.veren.splice(i, 1); continue; } v.vh -= 1.5 * D; v.vx *= 1 - 2 * D; v.x += v.vx * A * D; v.h += v.vh * A * D; v.r += v.dr * D; }
+  R.balk += ((sraafZit() || R.fase === 'land' ? 1 : 0) - R.balk) * Math.min(1, D * 6);
+  if (R.fase === 'zit'){
+    // krassen: af en toe als het rustig is, en een keer als hij na een gevecht weer zit
+    if (R.kraT >= 0){ if (R.kraT < RAAF.geluid.kraNa && R.kraT + D >= RAAF.geluid.kraNa) koeKlink('raaf/kra', G.kra, px); if ((R.kraT += D) * raafMeta.sets.kra.fps >= raafMeta.sets.kra.som) R.kraT = -1; }
+    else if (!dead && onGround && (R.kraN -= D) <= 0){ R.kraT = 0; R.kraN = +koeZak('sraafKra', J.kra); }
+    if (L.length && onGround && !rol && R.schouder){ naar('op'); R.kraT = -1; R.riep = false; R.kant = facing === 1 ? 1 : -1; }
+    return;
+  }
+  if (R.fase === 'op'){
+    if (!R.riep && R.t * S.fps >= S.tel[0]){ R.riep = true; koeKlink('raaf/schrikroep', G.roep, px); }
+    if (R.t < S.som / S.fps || !R.schouder) return;
+    const m = nowScale() * J.maat; koeKlink('raaf/opvliegen', G.op, px);
+    R.x = R.schouder[0]; R.h = R.schouder[1] + 60 * m; R.vx = R.kant * 1.2 * A; R.vh = 1.7 * A; R.hoek = R.kant > 0 ? -1 : Math.PI - 1; R.koel = J.eerst; naar('cirkel'); R.tik = 0; return;
+  }
+  if (R.fase === 'cirkel' || R.fase === 'aanloop'){
+    // zijn rondje: een punt loopt een platte acht om Amir en hij vliegt er met een veer achteraan. In de aanloop hangt hij stil boven zijn prooi in en stijgt
+    let dx, dh; const o = R.prooi && R.prooi[1];
+    if (R.fase === 'aanloop' && o){ dx = vsLijfX(o) - R.kant * J.opzij * A; dh = Math.max(voet, (o.base || 0) * nowScale()) + (J.baan[1] + 0.3) * A; }   // schuin boven hem, zodat hij een echte duik maakt
+    else { R.hoek += D * 6.2832 * J.baan[3] * (R.stil > J.weg ? 1.6 : 1); dx = px + Math.cos(R.hoek) * J.baan[0] * A; dh = voet + (J.baan[1] + Math.sin(2 * R.hoek) * J.baan[2]) * A; }
+    const w = 5.5; R.vx += (w * w * (dx - R.x) - 2 * w * R.vx) * D; R.vh += (w * w * (dh - R.h) - 2 * w * R.vh) * D; R.x += R.vx * D; R.h += R.vh * D;
+    if (R.fase === 'cirkel'){
+      const k = Math.sign(-Math.sin(R.hoek + 1.2 * J.baan[3])); if (R.t > 0.35 && k && k !== R.kant && R.bocht > J.bocht){ R.kant = k; R.bocht = 0; }   // hij begint te draaien net voor het eind van zijn rondje
+      const f = facing === 1 ? 1 : -1;   // hij landt van achter Amir, in diens kijkrichting: dan hoeft hij vlak voor de schouder niet te keren
+      if (R.stil > J.weg && !dead && (R.kant === f && (px - R.x) * f > 0.4 * A && R.bocht > J.bocht || R.stil > J.weg + 4) || !dead && !L.length && R.stil > 0.4 && Math.abs(px - R.x) > 6 * A) naar('land');
+      else if (L.length && R.koel <= 0 && R.t > 0.5 && R.bocht > J.bocht){ R.prooi = sraafKies(L); R.koel = J.koel; naar('aanloop'); const b = Math.sign(vsLijfX(R.prooi[1]) - R.x) || 1; if (b !== R.kant){ R.kant = b; R.bocht = 0; } koeKlink('raaf/kra', G.kra * 0.8, R.x, 1.15); }
+    } else if (!o || !mpcLeeft(o) || dead){ R.prooi = null; naar('cirkel'); }
+    else if (R.t >= J.aanloop && R.bocht >= J.bocht) naar('duik');
+    return;
+  }
+  const [k, o] = R.prooi || [];
+  if (R.fase === 'duik'){                            // steeds sneller op zijn kop af, eerst vooruit en dan steil omlaag
+    if (!o || !mpcLeeft(o)){ R.vx = R.kant * A; R.vh = 0; naar('klim'); return; }
+    const u = Math.min(1, R.t / J.duik), e = u * u * (1.6 - 0.6 * u), bx = vsLijfX(o) - R.kant * 0.24 * A, bh = sraafKop(k, o) + 0.08 * A, x0 = R.x, h0 = R.h;
+    R.x = R.van[0] + (bx - R.van[0]) * (0.35 * u + 0.65 * e); R.h = R.van[1] + (bh - R.van[1]) * e; R.vx = (R.x - x0) / D; R.vh = (R.h - h0) / D;
+    if (u >= 1){ naar('klap'); R.vorig = o; sraafRaak(k, o); }
+  } else if (R.fase === 'klap'){ if (o && mpcLeeft(o)) R.x += (vsLijfX(o) - R.kant * 0.24 * A - R.x) * Math.min(1, D * 12); if (R.t >= J.klap){ R.vx = R.kant * 0.7 * A; R.vh = 0.4 * A; naar('klim'); } }
+  else if (R.fase === 'klim'){                       // over hem heen omhoog, en zijn rondje weer in vanaf waar hij is
+    R.vx += (R.kant * 1.5 * A - R.vx) * Math.min(1, D * 5); R.vh += (1.9 * A * (1 - R.t / J.klim * 0.7) - R.vh) * Math.min(1, D * 6); R.x += R.vx * D; R.h += R.vh * D;
+    if (R.t >= J.klim || R.h > voet + (J.baan[1] + 0.2) * A){ R.prooi = null; R.hoek = Math.acos(Math.max(-1, Math.min(1, (R.x - px) / (J.baan[0] * A)))) * (R.kant > 0 ? -1 : 1); naar('cirkel'); }
+  } else if (R.fase === 'land'){                     // in een boog naar zijn schouder, waar Amir ook heen loopt
+    if (!R.schouder || dead){ naar('cirkel'); return; }
+    if (L.length && R.t < 0.4 * J.land){ R.koel = Math.max(R.koel, 0.6); naar('cirkel'); return; }
+    const T = J.land + Math.min(0.8, Math.abs(R.van[0] - px) / (8 * A)), u = Math.min(1, R.t / T), e = u * u * (3 - 2 * u), doel = R.schouder, m = nowScale() * J.maat, x0 = R.x, h0 = R.h;
+    if (R.t <= D && R.bocht > J.bocht){ const z = Math.abs(doel[0] - R.x) > 0.7 * A ? Math.sign(doel[0] - R.x) : facing === 1 ? 1 : -1; if (z !== R.kant){ R.kant = z; R.bocht = 0; } }
+    R.x = R.van[0] + (doel[0] - R.van[0]) * e; R.h = R.van[1] + (doel[1] + 100 * m - R.van[1]) * e + Math.sin(Math.PI * u) * 0.16 * A; R.vx = (R.x - x0) / D; R.vh = (R.h - h0) / D;
+    R.los = Math.max(0, (u - 0.72) / 0.28); if (R.los > 0) R.kant = facing === 1 ? 1 : -1;   // los: zo ver is hij met neerzetten
+    if (u >= 1){ naar('zit'); R.kraN = 0.7; srNu.lucht = 0; srNu.dicht = 0; }
+  }
+}
+// welk beeld: [set, beeld, draaiing]. opzij is het vliegen van de raven in Kofara (RAAF), de rest is geknipt voor de jacht (jager.json)
+function sraafBeeld(){
+  const R = srJ, J = SRAAF.jaag, O = raafMeta.sets.opzij, S = sraaf.jagerMeta.sets, n = O.lus[1] + 1 - O.lus[0], op = (n, u) => Math.max(0, Math.min(n - 1, Math.floor(u * n)));
+  if (R.fase === 'duik') return ['duik', op(S.duik.raak, R.t / J.duik), 0];
+  if (R.fase === 'klap') return ['duik', S.duik.raak + op(S.duik.n - S.duik.raak, R.t / J.klap), 0];
+  if (R.fase === 'klim') return ['klim', op(S.klim.n, R.t / J.klim), 0];
+  if (R.fase === 'land' && R.los > 0) return ['land', op(S.land.n, R.los), 0];
+  if (R.bocht < J.bocht) return ['bocht', op(S.bocht.n, R.bocht / J.bocht), 0];
+  const helling = Math.max(-0.35, Math.min(0.45, Math.atan2(R.vh, Math.abs(R.vx) + 1) * 0.5));
+  if (R.fase === 'cirkel' && R.tik * O.fps < O.lus[0]) return ['opzij', Math.floor(R.tik * O.fps), 0];
+  return ['opzij', O.lus[0] + Math.floor(R.tik * (R.fase === 'aanloop' ? 40 : R.fase === 'land' ? 34 : 28)) % n, helling];
+}
+function sraafLuchtTeken(cx, scale, groundY){        // in de lucht, voor Amir en de vijanden langs; en de veertjes van een klap
+  const R = srJ; if (!sraafAan() || !raafMeta || !raafImgs || !vuurAan()) return;
+  if (sraafSch){                                     // waar zijn poten op de schouder staan: van het scherm naar de wereld
+    const p = ctx.getTransform().invertSelf().transformPoint(sraafSch); R.schouder = [p.x - cx + world, groundY - p.y]; sraafSch = null;
+  }
+  const A = CHAR_H * scale;
+  for (const v of R.veren){ ctx.save(); ctx.translate(cx + v.x - world, groundY - v.h); ctx.rotate(v.r); ctx.globalAlpha *= Math.min(1, (v.l - v.t) / 0.25); ctx.fillStyle = '#17171c'; ctx.beginPath(); ctx.ellipse(0, 0, 0.034 * A, 0.009 * A, 0, 0, 7); ctx.fill(); ctx.restore(); }
+  if (sraafZit()) return;
+  if (!sraaf.jagerMeta) return;
+  const [set, i, draai] = sraafBeeld(), eigen = set !== 'opzij', M = (eigen ? sraaf.jagerMeta : raafMeta).sets[set], im = (eigen ? sraaf.jager : raafImgs)[set], m = scale * SRAAF.jaag.maat; if (!imgReady(im)) return;
+  const fx = im.naturalWidth / (M.kol * M.w), fy = im.naturalHeight / (Math.ceil(M.n / M.kol) * M.h), px = eigen ? M.px : M.px + 92, py = eigen ? M.py : M.py + 8;   // opzij heeft zijn anker op de snavel
+  ctx.save(); ctx.translate(cx + R.x - world, groundY - R.h + (set === 'land' ? 100 * m : 0)); if (R.kant > 0 !== (set === 'bocht')) ctx.scale(-1, 1); ctx.rotate(draai);   // de bocht begint naar links en eindigt naar rechts
+  ctx.imageSmoothingQuality = 'high'; ctx.drawImage(im, i % M.kol * M.w * fx, Math.floor(i / M.kol) * M.h * fy, M.w * fx, M.h * fy, -px * m, -py * m, M.w * m, M.h * m); ctx.restore();
+}
+let sraafSch = null;                                 // de plek van zijn poten op het scherm, uit sraafTeken
 function sraafVleugel(e){                            // het vleugelbeeld van nu, 0 is dicht
   if (e[4]) return e[4];
   if (dead || e[5] || e[2] > 45 && e[2] < 330) return 0;   // midden in de draai heeft hij zijn eigen beelden
@@ -33672,9 +33784,16 @@ function sraafTeken(w, h, laag, amir){
   const [, set, f] = vaBeeld._vaNaam.split('|'), e = sraafPlek(set, +f); if (!e || e[5] !== laag) return;
   const J = va.data, k = w / J.W, v = sraafVleugel(e), D = sraaf.data, b = D.vak[v ? 'v' + Math.abs(v) : 'r' + e[2]], R = srNu, kap = (n, m) => m * Math.tanh(n / m); if (!b) return;
   const los = v && set === 'rol' || dead, u = los ? 0 : kap(R.u, SRAAF.opzij[3]), q = los ? 0 : Math.max(-2, kap(R.q, SRAAF.zak[3]));
-  ctx.save(); ctx.scale(k, k); ctx.translate(e[0] + (dead ? 0 : R.ox), e[1] + (dead ? 0 : R.oy)); ctx.transform(1, 0, -u / SRAAF.hoog, 1 - q / SRAAF.hoog, 0, 0);
+  ctx.save(); ctx.scale(k, k); ctx.translate(e[0] + (dead ? 0 : R.ox), e[1] + (dead ? 0 : R.oy));
+  sraafSch = ctx.getTransform().transformPoint(new DOMPoint(0, 0)); if (!sraafZit()){ ctx.restore(); return; }   // hij jaagt (sraafLuchtTeken)
+  ctx.transform(1, 0, -u / SRAAF.hoog, 1 - q / SRAAF.hoog, 0, 0);
+  const jp = srJ.fase === 'op' ? 'schrik' : srJ.kraT >= 0 && !v && e[2] === 0 ? 'kra' : null;   // opvliegen en krassen: de beelden van de raaf uit Kofara (RAAF), met zijn poten op dezelfde plek
+  if (jp && raafMeta && raafImgs && imgReady(raafImgs[jp])){
+    const M = raafMeta.sets[jp]; let t = (jp === 'kra' ? srJ.kraT : srJ.t) * M.fps, i = 0; while (i < M.n - 1 && t >= M.tel[i]) t -= M.tel[i++];
+    ctx.rotate(e[3] * Math.PI / 180); ctx.imageSmoothingQuality = 'high'; koeBeeld(jp, i, 0, 0, SRAAF.jaag.maat, false, ctx, raafImgs, raafMeta); ctx.restore();
+  } else {
   if (v < 0) ctx.scale(-1, 1); else if (!v) ctx.rotate(e[3] * Math.PI / 180);
-  ctx.imageSmoothingQuality = 'high'; ctx.drawImage(sraaf.im, b[0], b[1], b[2], b[3], -b[4], -b[5], b[2] / D.dp, b[3] / D.dp); ctx.restore();
+  ctx.imageSmoothingQuality = 'high'; ctx.drawImage(sraaf.im, b[0], b[1], b[2], b[3], -b[4], -b[5], b[2] / D.dp, b[3] / D.dp); ctx.restore(); }
   if (laag === 2 && vaBeeld._va.f && !stokKwijt){    // zijn fakkel gaat voor de raaf langs
     const p = vaBeeld._va.f, n = 'fakkel_' + p[3], I = J.items[n], s = vaSpulNu();
     ctx.save(); ctx.scale(k, k); ctx.translate(p[0], p[1]); ctx.rotate(p[2] * Math.PI / 180); ctx.drawImage(vaFakkelItem(n, s.replace(/[u\d]/g, ''), s.includes('u')), -I.g[0], -I.g[1], I.w, I.h); ctx.restore();
@@ -70186,7 +70305,6 @@ function ndoKomst(s){
 // Test 4 (NAN_FIX): uitglijden na de ren, wegschuiven na een treffer, en de klokjes van het tekenen
 function ndoFixStap(s, dt){
   const A = reinaA();
-  for (const k of ['mengT', 'rukT']) if (s[k] > 0) s[k] = Math.max(0, s[k] - dt);
   s.ademT = ((s.ademT || 0) + dt) % NAN_FIX.adem;
   if (s._v > 0 && s.anim !== 'ren1' && s.anim !== 'loop'){ if (s._v > A) { s.vaart = s._v; s.vaartR = s.face; s.stofT = 0; } s._v = 0; }
   if (s.vaart > 0){                                // de vaart loopt eruit, tot vlak voor Amir
@@ -70207,7 +70325,7 @@ function updateNando(s, dt, plats, cliff){
   if (s.anim === 'salto') dt /= vsPlasTraagK(s);   // uit het vuur springen gaat op volle snelheid
   s._k = ndoDt > 0 ? dt / ndoDt : 1;
   ndoLaadStap(s, dt); ndoWorpOpenStap(s, dt);
-  for (const k of ['flash', 'inv', 'reactT', 'wankT', 'goudT', 'worpT', 'sprongT']) if (s[k] > 0) s[k] = Math.max(0, s[k] - dt);
+  for (const k of ['flash', 'inv', 'reactT', 'wankT', 'goudT', 'worpT', 'sprongT', 'mengT', 'rukT']) if (s[k] > 0) s[k] = Math.max(0, s[k] - dt);
   reiFxStap(s, dt);
   if (!nanData || !nanImgs) return;
   if (s.st === 'dood'){                            // hij valt op zijn knieen en blijft even zitten (NDO.zet.dood: daar komt later de dialoog of de finisher)
@@ -100738,6 +100856,7 @@ function loop(now){
     amirTekenNu();                                  // Amir, na alle vijanden: hij staat altijd voor hen (ook voor een lijk op een galerij)
     if (reinaWolk) reinaWolkTeken(cx, groundY, scale);   // de zandwolk van Reina over hen allebei, met haar robijnen erdoorheen (REINA_WOLK)
     vsTeken(cx, scale, groundY);                    // de vuurspuwer: al het vuur, voor Amir en de vijanden langs (VS)
+    sraafLuchtTeken(cx, scale, groundY);            // Ring of Ravens: de raaf als hij jaagt (SRAAF.jaag)
     gkStofTeken(cx, scale, groundY);                // de grondklap: stof en steentjes, voor Amir en de vijanden langs (GK)
     tonVoorTeken(groundY, scale, cx);              // de stukken ton die naar de camera vliegen
     holstamVoor(groundY, scale, cx);               // de holle stam: de schil voor Amir en de vijanden (na de vijanden, zodat een bandiet in de stam erachter staat), en de vuurvliegjes
@@ -100975,7 +101094,7 @@ function loop(now){
       ardhiHeelTeken(cx + (g.x - world), groundY - (g.h + CHAR_H) * scale, scale, groundY, cx, ardhiHeelAnder[k]);
     }
     wardkTeken(groundY, scale, cx);                // de krachten van het amulet, uit de borst van wie het draagt (WARDK)
-    if (!exeAmirWeg() && stadTrapAlfa() > 0.5) { const bt = pbox.t - (sraafAan() ? SRAAF.balk * CHAR_H * scale : 0); amirHpBalk(pcx, bt, scale); vsBalk(pcx, bt, scale); vsStatusTeken(pcx, bt, scale); }   // met de raaf iets hoger, zodat zijn vleugels vrij blijven
+    if (!exeAmirWeg() && stadTrapAlfa() > 0.5) { const bt = pbox.t - (sraafAan() ? SRAAF.balk * srJ.balk * CHAR_H * scale : 0); amirHpBalk(pcx, bt, scale); vsBalk(pcx, bt, scale); vsStatusTeken(pcx, bt, scale); }   // met de raaf iets hoger, zodat zijn vleugels vrij blijven
     if (!exeAmirWeg()) bomAmirTeken(pcx, pbox.t, scale);   // Y: de Rosa Jihad Bomber 3 s boven zijn hoofd (BOMMER)
     if (!exeAmirWeg()){ dazedTeken(pcx, pbox.t, scale); reinaBangTeken(pcx, pbox.t, scale); ontwTekstTeken(pcx, pbox.t, scale); }
     if (pvp && pvp.coop && pvp.mij != null) reiAgStreepTeken(pvp.mij, pcx, pbox.t - CHAR_H * scale * 0.2, scale);   // Reinier koos mij net (REI.aggro)   // "Dazed" boven zijn hoofd (DAZED)   // Amir zijn levens boven zijn hoofd (met hpBalk), na de vijanden zodat niets eroverheen tekent
