@@ -196,7 +196,10 @@ in `mentor_spoor.json` en `gids.json` (en in die van The Spear en The Blind Stri
 - **Stuk 4, de sprong over het gat**: dezelfde sprong, met de hurk een stukje voor de rand en een paar passen aanloop (`groot`). 3,0 s (was 1,9).
 - **The Spear en The Blind Strike** (`mentor_spoor_2.json` en `_3`): dezelfde bewegingen (`loop`, `kei_op`, `kei_af`, `speerval`). Bij de
   speerval blijft de plek waar hij begint te rollen gelijk: het spel laat de speer los op het eerste `rol`-beeld (`mentorValStap`).
-- De sprint, het ravijn en de race zijn nog het gewone spoor. Een stuk erbij is een functie in `SPOREN` (per spoor de stukken).
+- **Stuk 5, de sprint**: diep inzakken als een loper in zijn startblok (`startblok`), in een ruk weg, en laag afremmen met zijn hand aan
+  de grond. 3,8 s. In het oude spoor gleed hij hier 1,6 s staand door.
+- **Stuk 6, het ravijn**: dezelfde start, een lage laatste pas en dan dezelfde sprong; in de lucht altijd `sprong`, nooit `groot`. 4,2 s.
+- Alleen de race is nog het gewone spoor. Een stuk erbij is een functie in `SPOREN` (per spoor de stukken).
 - Open: het omdraaien gaat nog in een beeld, en tussen rennen en inzakken zit geen tussenbeeld.
 
 ### De gele speer (29-12-2026)
