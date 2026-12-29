@@ -256,6 +256,7 @@ zijn buit in zijn handen, lacht een keer en verdwijnt. Twee Grok-clips in `enemi
   zijn balk. De korte lach begint op beeld 22 van `doek`; de doek ruist twee keer (`bijl_zwaai.mp3`, lager en zachter).
 - Bakken: `python3 tools/jasusi_doek.py`, uit de Grok-clip in `enemies/jasusi/bron/`. Nakijken: `node tools/jasusi_vermom_test.js [uitmap]`,
   met `man 1` of `vrouw -1` erachter alleen de onthulling, beeld voor beeld.
+- De tekstwolk van een spion staat boven zijn health-balk (`jasZegTeken`); eerst dekte de lach de balk af, juist in de seconden na de onthulling.
 - Alleen solo: `vermom` en `doekT` gaan niet mee in de stand van Co-op.
 
 ## Co-op

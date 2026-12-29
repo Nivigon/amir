@@ -77812,6 +77812,7 @@ function sneakOogTeken(sx, topY, s, scale){
   let y = topY - ah * 0.1 - r * 1.8;
   if (s.hpBalk) y -= hpBalkHoog(ah) + r;                                            // boven de health-balk
   if (s.hpBalk && s.schild > 0) y -= hpSchildHoog(ah) + Math.max(2, ah * 0.012);     // en de schildbalk
+  if (s.wolkH > 0) y -= s.wolkH;                                                     // en de tekstwolk van de spion (jasZegTeken)
   ctx.save();
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   ctx.font = 'bold ' + Math.round(r * 3.4) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -91334,13 +91335,16 @@ function jasHpZie(s){ return !!s.hpBalk && !s.goed && s.state !== 'goed' && s.se
 const jasZegMap = new Map(), jasLachGehad = new Set();
 function jasKey(s){ return s.mpId != null ? 'm' + s.mpId : s; }
 function jasZegTeken(s, x, top, scale){
+  s.wolkH = 0;                                       // zo hoog is zijn wolk: het uitroepteken gaat erboven (sneakOogTeken)
   const k = jasKey(s), z = jasZegMap.get(k); if (!z) return;
   const over = z.tot - performance.now() / 1000;
   if (over <= 0 || (z.goed !== false && s.state !== 'goed')){ jasZegMap.delete(k); return; }   // een vermomde wolk gaat weg bij de onthulling
+  if (jasHpZie(s)) top -= hpBalkHoog(CHAR_H * scale) + CHAR_H * scale * 0.1;   // boven zijn health-balk, anders dekt de wolk die af (Tom, 29-12-2026)
   const tekst = z.txt, fs = Math.round(Math.max(13, CHAR_H * scale * 0.085));
   ctx.save(); ctx.globalAlpha = Math.min(1, over / 0.3);
   ctx.font = '600 ' + fs + 'px sans-serif';
   const tw = ctx.measureText(tekst).width, pad = fs * 0.6, bw = tw + pad * 2, bh = fs * 1.9, by = top - bh - fs * 0.8;
+  s.wolkH = bh + fs * 0.8;
   ctx.fillStyle = 'rgba(250,242,224,0.95)'; ctx.strokeStyle = 'rgba(60,40,20,0.8)'; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.roundRect(x - bw / 2, by, bw, bh, fs * 0.5); ctx.fill(); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(x - fs * 0.4, by + bh); ctx.lineTo(x, by + bh + fs * 0.6); ctx.lineTo(x + fs * 0.4, by + bh); ctx.fill();
