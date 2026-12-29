@@ -200,7 +200,12 @@ in `mentor_spoor.json` en `gids.json` (en in die van The Spear en The Blind Stri
   de grond. 3,8 s. In het oude spoor gleed hij hier 1,6 s staand door.
 - **Stuk 6, het ravijn**: dezelfde start, een lage laatste pas en dan dezelfde sprong; in de lucht altijd `sprong`, nooit `groot`. 4,2 s.
 - Alleen de race is nog het gewone spoor. Een stuk erbij is een functie in `SPOREN` (per spoor de stukken).
-- Open: het omdraaien gaat nog in een beeld, en tussen rennen en inzakken zit geen tussenbeeld.
+- **Omdraaien** (goedgekeurd door Tom, 29-12-2026): echte stappen op zijn plek, uit een eigen Grok-clip. `tools/gids_draai.py` maakt er twee
+  vellen van: `draai` (na het rennen, van links naar rechts, 0,87 s) en `draai_b` (voor hij vertrekt, 0,7 s; het spel spiegelt hem, dus het licht
+  zit aan de andere kant). In `gids_timing.py` zijn dat `vertrekken` en `aankomen`; elk stuk werd er zo'n 1,4 s langer van. Midden in de speerval
+  draait hij niet om (`rechtop`), en de race heeft geen draai. Samen 0,54 MB. Na `gids_bouw.py` zonder argumenten zijn de twee vellen uit
+  `gids.json` weg: draai dan `gids_draai.py` opnieuw, voor `gids_timing.py`.
+- Open: tussen rennen en inzakken zit geen tussenbeeld.
 
 ### De gele speer (29-12-2026)
 
@@ -330,12 +335,14 @@ Multiplayer heeft geen slot. Bij Mchanga kom je er pas na zijn drie slangen in (
 
 ### Practice your skills (`OEF_LEVELS`, `oefLevel`, `menuOefen`)
 
-Vijf oefeningen: Push and stab, Sand in the eyes, Roll throw, Perfect throw en Blind strike. Elk is een kopie van `TUT_4` zonder poort en
+Zes oefeningen in twee groepen (`OEF_GROEP`, de indeling van How to fight): **Core kit** met Push and stab en Sand in the eyes, **Advanced** met
+Roll throw, Perfect throw, Turn and throw en Blind strike. Bij Turn and throw telt alleen de contra-worp (`popContra`, `jav.contra`): van de pop
+weg rollen en met het pijltje terug gooien; `voorZeg` als je gewoon naar hem toe rolde, `misZeg` als je van hem af gooide. Elk is een kopie van `TUT_4` zonder poort en
 bandiet, met de gids al bij de pop (`mentor.rust`: het stuk van zijn spoor waar hij aan het eind van staat). Station 0 legt uit,
 station 1 heeft `lus: true` en komt steeds terug (`mentorLus`: het zand meteen klaar, de pop schuift terug naar zijn plek). E met de speer
-in de hand stopt (`over`, `popOverE`) en gaat naar de lijst. Een oefening erbij is een regel in `OEF_LEVELS` plus de Nederlandse
+in de hand stopt (`over`, `popOverE`) en gaat naar de lijst. Een oefening erbij is een regel in `OEF_LEVELS`, de naam in `OEF_GROEP` plus de Nederlandse
 tekst in `TAAL_NL`; de knop komt vanzelf. **Full Circle** komt erbij als hij in de echte les zit (nu Test 115), de dieren niet: die
-kies je los bij Mchanga. Test: `node tools/blindstrike_test.js --oefen 0` (tot en met 4).
+kies je los bij Mchanga. Test: `node tools/blindstrike_test.js --oefen 0` (tot en met 5).
 
 ## Tutorial 3: The Snake Pit (TUT_3, 13-12-2026)
 

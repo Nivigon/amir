@@ -3,14 +3,15 @@
 
 Leest enemies/schildbandiet/bron/ (de aangeleverde kleuren: blauw gewaad, groene broek, paarse cape), net als
 tools/schildman_kleur.py, en schrijft per wacht alleen de lijven naar
-    enemies/schildbandiet/wacht1/   donkere huid, witte baard
-    enemies/schildbandiet/wacht2/   middelbruine huid, grijze baard
+    enemies/schildbandiet/wacht1/   Mwamba: donkere huid, witte baard en vlecht, speerscheuren in de blauwe mantel
+    enemies/schildbandiet/wacht2/   Mwiba: middelbruine huid, grijze baard, kortere verbrande wijnrode mantel met een lapje
 met dezelfde paden als lagen.json en executie.json, zodat het spel alleen van map wisselt.
 
 De zones worden per beeld gezocht: kleding op tint, huid op de bruine tint, en de baard als het enige dikke,
-zwarte vlak dat tegen de huid van het hoofd ligt (de inktlijnen zijn te dun en vallen eruit).
+zwarte vlak dat tegen de huid van het hoofd ligt (de inktlijnen zijn te dun en vallen eruit). De vlecht, de scheuren,
+de brandrand en het lapje komen uit tools/joyembe_uiterlijk.py. Een paar beelden: python3 tools/joyembe_wachten.py 0 87 e089
 
-Daarna: python3 tools/gen-klein.py en python3 tools/gen-offline-manifest.py. Vereist Pillow, numpy en opencv.
+Daarna: de klein-set van wacht1/ en wacht2/ (alleen die mappen, met verwerk uit tools/gen-klein.py) en python3 tools/gen-offline-manifest.py. Vereist Pillow, numpy en opencv.
 """
 import os, sys, glob
 from multiprocessing import Pool
@@ -19,10 +20,11 @@ import numpy as np, cv2
 from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kooiman_kleur import naar_hsv, hertint
+import joyembe_uiterlijk as uiterlijk
 
 ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'enemies/schildbandiet')
-WACHT = {'wacht1': dict(huid=0.56, laag=0.50, hoog=0.96, tint=42, verz=0.07),
-         'wacht2': dict(huid=1.00, laag=0.24, hoog=0.62, tint=36, verz=0.05)}
+WACHT = {'wacht1': dict(huid=0.56, laag=0.50, hoog=0.96, tint=42, verz=0.07, mantel=(238, .40, .06, .22)),
+         'wacht2': dict(huid=1.00, laag=0.24, hoog=0.62, tint=36, verz=0.05, mantel=(350, .62, .08, .34))}
 K = lambda n: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (n, n))
 
 
@@ -76,7 +78,7 @@ def maak(im, w):
         n, lab, st, _ = cv2.connectedComponentsWithStats(zwart)
         if n > 1 and st[1:, 4].max() > 50:
             b = cv2.dilate((lab == 1 + st[1:, 4].argmax()).astype('uint8'), K(7)).astype(bool) & op & (v < .25) & (s < .45)
-    for m, t in ((blauw, (46, .36, .15, .48)), (groen, (30, .26, .12, .32)), (paars, (238, .40, .06, .22)), (rood, (357, .76, .16, .62))):
+    for m, t in ((blauw, (46, .36, .15, .48)), (groen, (30, .26, .12, .32)), (paars, w['mantel']), (rood, (357, .76, .16, .62))):
         rgb = hertint(rgb, m & ~b, *t)
     if w['huid'] != 1:
         rgb[bruin & ~b] *= np.array([w['huid'], w['huid'] * .96, w['huid'] * 1.02])
@@ -90,7 +92,7 @@ def maak(im, w):
 def een(f):
     from_bron = os.path.relpath(f, ROOT + '/bron'); im0 = Image.open(f)
     for w, k in WACHT.items():
-        im, b = maak(im0, k)
+        im, b = maak(im0, k); im = uiterlijk.aankleden(from_bron, im, b, ROOT + '/bron', w, lambda i: maak(i, k)[0])
         doel = os.path.join(ROOT, w, from_bron); os.makedirs(os.path.dirname(doel), exist_ok=True)
         im.save(doel, optimize=True)
     return None if b.any() else from_bron
@@ -99,6 +101,8 @@ def een(f):
 def main():
     fs = [f for f in sorted(glob.glob(ROOT + '/bron/lagen/lijf/*.png') + glob.glob(ROOT + '/bron/executie/lagen/*.png'))
           if os.path.basename(f).startswith(('lijf_', 'schildman_', 'einde_'))]
+    if len(sys.argv) > 1:                              # alleen deze nummers; met een e ervoor die van de executie
+        fs = [f for f in fs if ('e' if 'executie' in f else '') + str(int('0' + ''.join(filter(str.isdigit, os.path.basename(f))))) in sys.argv[1:]]
     with Pool() as p:
         leeg = [x for x in p.map(een, fs) if x]
     print('zonder baard (een speer, een rug of een los stuk):', *leeg)

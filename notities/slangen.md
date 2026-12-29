@@ -18,6 +18,26 @@ tekenlus is dat het midden van de camera, en dan ging soms de verste dood. Niet 
 raakt. Vanuit stand vliegt hij tot zo'n 900 px over ze heen en valt hij daarna op een van hen. Hooguit een per worp; de andere vallen meteen aan, ook
 als ze Amir nog niet zagen. Van steen en bij een vlakke worp ketst hij af. Test: ook in `tools/fosfor_zwaai_test.js`.
 
+## de Mfezi: de zeldzame spugende slang (29-12-2026, `MFEZI`, `k: 'mfezi'`, Test 119)
+
+Mfezi is de Zulu-naam van de spugende cobra (Tom wilde een Afrikaanse soortnaam). Hij is een `spuwer` en gedraagt zich als de
+Nightfang, met twee verschillen:
+
+- **Twee stukjes spuug tegelijk** (`MFEZI.spuug`, in `spit`): een laag en snel (0,74 van de vluchttijd van de Nightfang, op zijn benen
+  gemikt), een hoog en traag (1,45, op zijn borst). De goo is geel (`v.mfezi`, `gifSoort`) en doet schade zoals die van de Nightfang.
+- **Sterke schubben** (`mfeziRaak`, via `enemyTakeHit`): de eerste geworpen speer ketst af met een tik, tuimelende schubben en een witte
+  flits, en de speer stuit terug naar Amir. Daarna heeft hij een kale plek (`schubKapot`, `mfeziPlek`) en doodt de tweede worp. De Shield
+  Piercer doodt in een worp. Alles wat geen worp is (steek, lage zwaai, stokken, vuur) doodt hem in een klap. Hij telt geen levens, dus
+  hij heeft ook geen balk. De Pathfinder vliegt pas door hem heen als hij hem doodt.
+- **Co-op**: een gast meldt zijn worp (`wp`) en zijn Shield Piercer (`mz`), de host rekent (`mfeziGast`). De schubben en de tik van een
+  worp van een gast ziet nu alleen de host; nalopen als hij in Co-op komt.
+- **Beelden**: `enemies/slang1_mfezi/` en `enemies/slang_kop/mfezi/`, omgekleurd met `tools/slang_kleur.py mfezi` (doodframes uit die van
+  de knockslang) en `tools/slang_kop.py`. Zijn goo laadt pas met hem mee.
+- **Nog te doen**: hij staat niet in de Maker, het Kill Book, het amulet van Bibi Shani en Co-op. Waar hij opduikt en hoe zeldzaam beslist
+  Tom. Zijn eigen model krijgt een cobrakap: Toms ontwerp uit Grok (25-09-2026), post `c936412d-6b82-44ba-888e-e64d3d29007a`.
+- Testlevels geven een Shield Piercer mee met het veld `piercer: x` (vanaf die x, `spAantal`).
+- Test: `node tools/mfezi_test.js [uitmap] [film]`.
+
 ## slangen: kleur, zicht en patrouille
 
 `SNAKE_DIRS`, `slangZiet`, `startPatrouille`, `slangSchuif`. De zwarte slang (`k: 'zwart'`) en de knockslang (`k: 'knock'`) zijn spuwers: ze bijten niet maar spuwen gif (`spit`, `updateVenom`), blijven op afstand, draaien om bij een ravijn en volgen je ook buiten beeld. Of een slang een spuwer is beslist `spuwer(s)` (gebruik die, niet `=== 'zwart'`, voor nieuw spuwer-gedrag). De knockslang is jade/violet (`enemies/slang1_knock/`, een recolour van slang1) en zijn goo (`enemies/slang1_knock/venom.png`, `venomKnockImg`, `v.knock` op elke druppel) doet geen schade maar duwt Amir `KNOCK_CELLEN` level-maker cellen terug (`knockVenomRaak`, zet de bestaande `knock`-snelheid); die terugstoot duwt gewoon door, ook een ravijn in of een platform af. Test 43 is het proefstuk

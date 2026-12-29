@@ -115,7 +115,7 @@ Welk script draai je na welke wijziging:
 - **De iconen van Marked Prey, Open Wound en Lashproof** (`items/winkel/pfmerk.png`, `pfwond.png`, `pfzweep.png`, tijdelijk: het vaantje aan een stokje, een bloeddruppel en een zweep met een rode streep) → `tools/pf_upgrade_iconen.py`, daarna `gen-offline-manifest.py`
 - **Golden Opportunity**, de elite speer (`design/speer/gouden/jav.png` en `icoon.png`, en het zwaard `zwaard.png` en `zwaard_icoon.png`, en in Amirs hand `karakters/amir/mkuki_spel/bron/gs_<hoek>.png`, uit `bron/speer.png` en `bron/zwaard.png`) → `tools/gouden_speer.py`, daarna `gen-offline-manifest.py`
 - **Shield Piercer** (`design/speer/piercer/jav.png` en de speer in Amirs hand, `karakters/amir/mkuki_spel/bron/sp_<hoek>.png`, uit `bron/speer.png`) → `tools/piercer_speer.py`, daarna `gen-offline-manifest.py`
-- **De gids van The First Hunt** (`design/tutorial/gids/`, uit de Grok-clips in `bron/`, ook na een nieuwe opname van het spoor) → `tools/gids_speer.py` (alleen als de speer verandert), `tools/gids_bouw.py`, dan `tools/gids_glad.py` (anker op het zwaartepunt, de sprong gelijkmatig), dan `tools/gids_timing.py` (zijn eigen timing), dan `tools/gids_uiterlijk.py` (hoofd, licht, schoonmaken), daarna `gen-offline-manifest.py`
+- **De gids van The First Hunt** (`design/tutorial/gids/`, uit de Grok-clips in `bron/`, ook na een nieuwe opname van het spoor) → `tools/gids_speer.py` (alleen als de speer verandert), `tools/gids_bouw.py`, dan `tools/gids_glad.py` (anker op het zwaartepunt, de sprong gelijkmatig), dan `tools/gids_draai.py` (het omdraaien), dan `tools/gids_timing.py` (zijn eigen timing), dan `tools/gids_uiterlijk.py` (hoofd, licht, schoonmaken), daarna `gen-offline-manifest.py`
 - **De oefenpop van The Blind Strike** (`design/tutorial/oefenpop.png`, de kleren van een bandiet op een stok, uit `enemies/bandiet/idle/idle_00.png`) → `python3 tools/oefenpop_bak.py` (maakt ook de halve in `klein/`; `--blad pad.png` om na te kijken), daarna `gen-offline-manifest.py`
 - **Portretjes van de vijanden in de lobby** (`design/vijanden/`, uit de sprites; ook voor een nieuwe soort in `MP_SOORTEN`) → `tools/vijand_iconen.py` (`--blad bestand` om na te kijken), daarna `gen-offline-manifest.py`
 - **Nieuwe of vervangen frames van Amir** (`karakters/amir/`) → `python3 tools/gen-borst.py` (waar zijn borst zit per frame, `karakters/amir/borst.json`, voor de krachten van het amulet; `--kijk map` om na te kijken), daarna `gen-offline-manifest.py`.
@@ -274,7 +274,7 @@ de hand bij; zoek een stuk uit een bestaande sprite en kleur dat om.
 
 De slangen komen uit `tools/slang_kleur.py`: dat kleurt `enemies/slang1/` om naar de
 zandslang in `enemies/slang1_zand/`, `enemies/slang2/` naar de zwarte in `enemies/slang2_roet/`,
-en `enemies/slang1/` ook naar de knockslang in `enemies/slang1_knock/` (jade lijf, violette zadels).
+en `enemies/slang1/` ook naar de knockslang in `enemies/slang1_knock/` (jade lijf, violette zadels) en de Mfezi in `enemies/slang1_mfezi/` (amber, donkerbruine zadels).
 Die laatste set krijgt er een eigen `venom.png` bij: de zwarte druppel van `slang2/` omgekleurd naar
 jade met een violette kern, zodat de knockslang jade/violet spuugt. Het spel tekent alleen die
 omgekleurde mappen (`SNAKE_DIRS`); de originelen blijven staan als bron, en de `venom.png` van de
