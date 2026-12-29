@@ -49691,13 +49691,13 @@ function stadDakRand(g, m, scale){
   if (!buurR) r -= inset;
   return r > l ? [l, r] : [m.left, m.right];
 }
-function stadPlats(scale){
+function stadPlats(scale, alles){                    // alles: de hele straat, ook ver van de camera (stadDunBij)
   const out = [];
   if (!stadAan()){                                 // zonder stad: alleen de losse luifels (The Raid)
     for (const p of stadLuifelLijst()) if (Math.abs(p.wandX - world) < 2600) stadLuifelPlats(p, scale, out);
     return out;
   }
-  const S = level.stad, ver = level.vasteMaat ? 9000 : 2600, bij = x => x > world - ver && x < world + ver;   // vasteMaat (The Broken Tower): de hele straat, want een teamgenoot en zijn vijanden kunnen aan de andere kant staan
+  const S = level.stad, ver = alles ? 1e9 : level.vasteMaat ? 9000 : 2600, bij = x => x > world - ver && x < world + ver;   // vasteMaat (The Broken Tower): de hele straat, want een teamgenoot en zijn vijanden kunnen aan de andere kant staan
   for (const g of (S.gevels || [])){
     if (!bij(stadGevelX(g, scale)) || stadGeenDak(g)) continue;     // een ruine heeft geen dak om op te staan
     const m = stadGevelMaat(g, scale), top = stadVoet(m) + stadGevelH(m.hoog);   // op een hoger stuk straat staat het huis hoger
@@ -49748,7 +49748,8 @@ function stadPlats(scale){
 // het hier: wie op de hoogte van een dak staat (een kleine marge, STAD.vijandMarge) en binnen zijn rand, heeft dat
 // dak als vloer. Zo stopt de dakrand hem net als een ravijnrand (dropAhead), en vergelijken banZelfdeHoogte, de
 // kooiman en het zicht de vloer onder Amir op het dak goed. Wie eronder loopt blijft op de straat: dunne platforms
-// zijn geen muur (blocksMonster) en de marge is klein. De tafels, het rieten dak en de doek tellen niet mee.
+// zijn geen muur (blocksMonster) en de marge is klein. De tafels, het rieten dak en de doek tellen niet mee
+// (alleen voor de chaser: stadDunBij).
 let stadVloerKey = null, stadVloerLijst = [];
 function stadVloeren(){
   const sc = nowScale();
@@ -49853,6 +49854,18 @@ function stadMuurBlok(halfW){
     if (w.kant > 0 ? world > w.x + halfW || world < w.x : world < w.x - halfW || world > w.x) continue;
     world = w.x + w.kant * halfW;                                  // terug naar de kant van het lage dak
   }
+}
+// de dunne platen van de straat waar alleen de chaser op staat (vloerDun, BAN_OP): de tafel, het rieten dak en de doek van een kraam
+// en de put. Daarover klimt hij achter Amir aan naar een dak of galerij. Een losse luifel niet: die is schuin en veert
+const STAD_DUN = new Set(['tafel', 'riet', 'putrand', 'putbalk']);
+let stadDunKey = null, stadDunLijst = [];
+function stadDunBij(x, h){
+  if (!stadAan() || !level.stad.kramen && !level.stad.putten) return -Infinity;
+  const sc = nowScale();
+  if (!stadDunKey || stadDunKey.s !== sc || stadDunKey.stad !== level.stad){ stadDunKey = { s: sc, stad: level.stad }; stadDunLijst = stadPlats(sc, true).filter(p => STAD_DUN.has(p.stad) || p.kraam != null); }
+  let v = -Infinity;
+  for (const p of stadDunLijst) if (x > p.left && x < p.right && h >= p.topH - STAD.vijandMarge && p.topH > v) v = p.topH;
+  return v;
 }
 let stadAlleenDak = false;                         // even aan: alleen de daken van huizen, geen galerij, balkon, takel of dierenkooi (het vuur van de backjump, vsVloer)
 function stadVloerBij(x, h){
@@ -73087,7 +73100,7 @@ function vloerBij(x, h){
   // de chaser (vloerDun, zie BAN_OP): de dunne platen van The Raid (de kar, de kisten, de kap van de achtermuur, de treden
   // van de spawnrots) dragen hem ook, zodat hij erover naar boven kan springen; andere vijanden lopen er voorlangs
   if (vloerDun){
-    const rv = Math.max(raidVloerBij(x, h), arnVloerDun(x, h));   // en de looprand van de arena in Co-op (ARN_COOP)
+    const rv = Math.max(raidVloerBij(x, h), arnVloerDun(x, h), stadDunBij(x, h));   // en de looprand van de arena in Co-op (ARN_COOP)
     if (rv > -Infinity){ vloerDun = false; const rest = vloerBij(x, h); vloerDun = true; return Math.max(rv, rest); }
   }
   // staat wie dit vraagt op de hoogte van een zwevende savannelaag, dan is die laag zijn vloer
@@ -81848,7 +81861,8 @@ function banReik(){ return BAN_ZWAARD.to * banScale(); }          // hoe ver zij
 // Hij haalt niet uit naar een Amir die duidelijk hoger of lager staat (een terras, een gang): daar
 // kan zijn kling niet bij. De vloer onder Amir vergelijken met zijn eigen vloer.
 const BAN_HOOGTE = 90;
-function banZelfdeHoogte(s){ return Math.abs(vloerBij(playerX(), ph) - (s.base || 0)) <= BAN_HOOGTE; }
+// de chaser telt een kraamtafel als vloer (stadDunBij, tot 94 hoog): daar slaat hij gewoon naar toe, dus iets ruimer
+function banZelfdeHoogte(s){ return Math.abs(vloerBij(playerX(), ph) - (s.base || 0)) <= BAN_HOOGTE + (s.chaser ? 20 : 0); }
 // Uitzondering voor zijn slag: staat Amir op een springdoek, een rieten kraamdak of de doek van een kraam (die tellen
 // niet als vloer, zie stadVloeren), dan haalt hij toch uit als zijn kling er in de animatie echt bij kan: genoeg van
 // Amirs lijf binnen de hoogte die het zwaard bestrijkt (BAN_ZWAARD.low tot .high boven zijn voeten). De raakcheck
@@ -82006,8 +82020,14 @@ function banGjLanding(s, dir, plats, cliff, verder){
 function banGjRichting(s, naarJe){
   if (!s.chaser || s.rust > 0 || (s.air || 0) > 0) return 0;
   const amirVloer = vloerBij(playerX(), ph);
-  if (amirVloer > (s.base || 0) - BAN_GJ.min) return 0;          // Amir staat niet lager
   const halfL = BAN_LIJF.half * banScale();
+  if (amirVloer > (s.base || 0) - BAN_GJ.min){                    // Amir staat niet (veel) lager
+    // in de straten: ligt er een gat tussen hem en Amir (een andere kraam, een andere galerij, of Amir naast de tafel), dan
+    // springt hij eraf en zoekt beneden verder (BAN_OP), anders bleef hij aan de rand staan
+    if (!banOpStad() || amirVloer > (s.base || 0) + BAN_OP.min) return 0;
+    const rand = (s.base || 0) > terrainH(s.x) + BAN_OP.stap ? banGjRand(s, naarJe, halfL) : null;
+    return rand != null && Math.abs(rand - s.x) < Math.abs(playerX() - s.x) - halfL ? naarJe : 0;
+  }
   if (banGjRand(s, naarJe, halfL) != null) return naarJe;         // de rand aan Amirs kant
   if (Math.abs(playerX() - s.x) < BAN_GJ.zoek * 0.5 && banGjRand(s, -naarJe, halfL) != null) return -naarJe;   // Amir onder hem: de andere rand
   return 0;
@@ -82020,12 +82040,14 @@ function banGjStart(s, dir){
 // Op verzoek van de opdrachtgever: staat zijn doel hoger (op de wal van The Raid, een terras, een plateau), dan zoekt de
 // chaser naar die kant een trede die hij kan halen (hooguit max hoger, niet hoger dan zijn doel) en springt erop, trede na
 // trede: de kar, de kisten, de wal. Dezelfde sets als de galerijsprong (afzet, zweef, landing), maar een kortere tell en een
-// vlotte landing. De dunne platen van The Raid tellen voor hem als vloer (vloerDun, raidVloerBij); voor andere vijanden niet.
+// vlotte landing. De dunne platen van The Raid tellen voor hem als vloer (vloerDun, raidVloerBij), en in de straten de kramen en
+// de put (stadDunBij, Tom, 29-12-2026); voor andere vijanden niet.
 const BAN_OP = {
   min: 40,              // zoveel hoger moet de vloer van zijn doel liggen voor hij omhoog wil
   stap: 30,             // een trede is minstens zoveel hoger dan hij staat
   max: 215,             // en hooguit zoveel (de kar is 174, kar naar kisten 167, kisten naar de wal 184)
   zoek: 900,            // zo ver zoekt hij een trede (wereld-px)
+  zoekStad: 1600,       // en in de straten: een galerij is langer dan een scherm, en de kraam staat aan het eind
   diep: 4,              // zoveel treden kijkt hij vooruit (banOpVerder)
   elke: 0.2,            // zo vaak (s) zoekt hij opnieuw
   aanloop: 50,          // zo dicht bij de rand (bovenop zijn halve lijf) zet hij af
@@ -82036,8 +82058,11 @@ const BAN_OP = {
   landFps: 30,          // de landing loopt vlot uit
   houd: 0.12            // en zo kort blijft hij laag zitten
 };
+function banOpStad(){ return stadAan() && !level.raid && !arnAan(); }    // de straten: hij klimt over de kramen en de put (stadDunBij)
+function banOpZoekVer(){ return banOpStad() ? BAN_OP.zoekStad : BAN_OP.zoek; }
+function banOpTerug(){ return banOpStad() ? BAN_OP.zoekStad : BAN_OP.zoek * 0.5; }   // is Amir dichterbij dan dit, dan mag de trede ook de andere kant op liggen
 // wil de chaser omhoog: zijn doel staat hoger dan hij
-function banOpWil(s){ return !!s.chaser && banOpDoelH(s) > (s.base || 0) + BAN_OP.min; }
+function banOpWil(s){ return !!s.chaser && banOpDoelH(s) > (s.base || 0) + (banOpStad() ? BAN_HOOGTE + 20 : BAN_OP.min); }   // in de straten: een tafel haalt zijn zwaard ook van de grond
 // hoe hoog de chaser moet komen: de vloer van zijn doel, of de top van een wand die tussen hem en zijn doel staat (de wal
 // van The Raid met de poort dicht, een huis): dan klimt hij erover en springt aan de andere kant af (BAN_GJ). Even bewaard
 function banOpDoelH(s){
@@ -82059,7 +82084,7 @@ function banOpDoelH(s){
 function banOpZoekKant(s, d, doelH, halfL, diepte){
   const b0 = s.base || 0;
   let laag = null;                                                // waar zijn vloer wegviel (een naad tussen twee platen telt niet)
-  for (let dd = 0; dd <= BAN_OP.zoek; dd += 16){
+  for (let dd = 0, ver = banOpZoekVer(); dd <= ver; dd += 16){
     const x = s.x + d * dd;
     const f = vloerBij(x, b0 + BAN_OP.max);
     if (f > b0 + BAN_OP.stap && f <= b0 + BAN_OP.max && f <= doelH + 30){
@@ -82089,9 +82114,9 @@ function banOpVerder(x, f, doelH, halfL, diepte){
   if (diepte > BAN_OP.diep) return false;
   const px = playerX(), d = px < x ? -1 : 1, p = { x, base: f };
   if (banOpZoekKant(p, d, doelH, halfL, diepte)) return true;
-  if (Math.abs(px - x) < BAN_OP.zoek * 0.5 && banOpZoekKant(p, -d, doelH, halfL, diepte)) return true;
-  if (Math.abs(px - x) <= BAN_OP.zoek) return false;
-  for (let dd = 16; dd <= BAN_OP.zoek; dd += 16){                 // ver weg: loopt de weg op deze hoogte door?
+  if (Math.abs(px - x) < banOpTerug() && banOpZoekKant(p, -d, doelH, halfL, diepte)) return true;
+  if (Math.abs(px - x) <= banOpZoekVer()) return false;
+  for (let dd = 16, ver = banOpZoekVer(); dd <= ver; dd += 16){    // ver weg: loopt de weg op deze hoogte door?
     const xx = x + d * dd, hier = vloerBij(xx, f);
     if (hier > f + BAN_OP.stap && !opstapBij(xx, f, hier)) return false;
     if (gatOp(xx, f) || dropAhead(xx, f, undefined, undefined, x)) return false;
@@ -82107,7 +82132,7 @@ function banOpDoel(s, naarJe, dt){
   s.opZoekT = BAN_OP.elke;
   const doelH = banOpDoelH(s), halfL = BAN_LIJF.half * banScale();
   let z = banOpZoekKant(s, naarJe, doelH, halfL);
-  if (!z && Math.abs(playerX() - s.x) < BAN_OP.zoek * 0.5) z = banOpZoekKant(s, -naarJe, doelH, halfL);   // zijn doel boven hem: de andere kant
+  if (!z && Math.abs(playerX() - s.x) < banOpTerug()) z = banOpZoekKant(s, -naarJe, doelH, halfL);   // zijn doel boven hem: de andere kant
   s.opZoek = z;
   return z;
 }
@@ -82232,7 +82257,7 @@ function banGjStap(s, dt, plats, cliff){
   if (s.gjOpL) return banOpStap(s, dt);                          // de klimsprong omhoog (BAN_OP)
   const st = s.state;
   if (st === 'afzet' && !(s.air > 0)){                            // aan de rand: hurken, de tell, afzetten
-    if (banZelfdeHoogte(s) || !s.chaser){ banSet(s, 'run'); return false; }   // Amir kwam naar boven: niet meer springen
+    if (!s.chaser || banZelfdeHoogte(s) && !banGjRichting(s, s.gjDir)){ banSet(s, 'run'); return false; }   // Amir kwam naar boven: niet meer springen
     s.face = s.gjDir;
     if (s.frame === BAN_GJ.diep && s.gjT < BAN_GJ.tell){ s.gjT += dt; return true; }   // de diepe hurk vasthouden
     s.acc += dt * BAN_GJ.afzetFps;
@@ -82266,7 +82291,10 @@ function banGjStap(s, dt, plats, cliff){
   if (st === 'landing' && s.gjOpRiet){                            // op het rieten dak: kort door de knieen en meteen door
     s.acc += dt * BAN_GJ.riet.fps;
     while (s.acc >= 1 && s.frame < BAN_GJ.riet.tot){ s.acc -= 1; s.frame++; }
-    if (s.frame >= BAN_GJ.riet.tot) banGjDoor(s, plats, cliff);
+    if (s.frame >= BAN_GJ.riet.tot){
+      if (Math.abs(vloerBij(playerX(), ph) - (s.base || 0)) <= BAN_OP.min && !banGjRichting(s, playerX() >= s.x ? 1 : -1)){ s.gjOpRiet = false; s.gjRiet = null; return true; }   // Amir staat hier ook: hij blijft, met het gewone strafvenster
+      banGjDoor(s, plats, cliff);
+    }
     return true;
   }
   if (st === 'landing'){                                          // de klap uitspelen, dan laag blijven zitten (het strafvenster)
