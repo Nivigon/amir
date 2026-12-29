@@ -1,5 +1,5 @@
 // De Forge torch in Mwenge 15 (VS.punten.forge): inademen, schade, de lange vlam en zijn geluid, wie geraakt is slaat niet, en de spuw na een rake klap.
-// node tools/forge_test.js [map voor de afdrukken, of -] [deel 1 tot 5]
+// node tools/forge_test.js [map voor de afdrukken, of -] [deel 1 tot 6]
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..'), shots = process.argv[2] && process.argv[2] !== '-' ? process.argv[2] : null;
@@ -44,9 +44,9 @@ const srv = http.createServer((q, r) => {
     });
     console.log(JSON.stringify(u, null, 1)); const a = u['aan klein'], b = u['aan groot'], c = u['uit klein'], e = u['uit groot'], bij = (x, y) => Math.abs(x - y) < 0.06;
     meld(bij(a.adem, 0.45) && bij(b.adem, 0.9) && bij(c.adem, 0.6) && bij(e.adem, 1.2), 'inademen 0,45 en 0,9 s; uit 0,6 en 1,2 s');
-    meld(a.schade.join() === '1.25,0,0' && b.schade.join() === '2.25,2.25,2.25' && c.schade.join() === '1,0,0' && e.schade.join() === '2,2,2', 'schade 1,25 en 2,25; uit 1 en 2');
+    meld(a.schade.join() === '1,0,0' && b.schade.join() === '2,2,2' && c.schade.join() === '1,0,0' && e.schade.join() === '2,2,2', 'schade 1 en 2, net als de gewone fakkel');
     meld(bij(b.blast, 0.78) && bij(e.blast, 0.52) && bij(a.blast, 0.52), 'alleen de grote vlam is langer'); meld(b.geluid - e.geluid > 0.2, 'en zijn geluid ook', [b.geluid, e.geluid]);
-    meld(u['laat aan'] === 2.25, 'wie laat in de lange vlam loopt is ook raak', [u['laat aan'], u['laat uit']]);
+    meld(u['laat aan'] === 2, 'wie laat in de lange vlam loopt is ook raak', [u['laat aan'], u['laat uit']]);
   }, ...[['bandiet', 'schildman'], ['hyena1', 'kooiman'], ['zweepman', 'kruisboogbandiet']].map(soorten => async () => {   // midden in zijn aanval geraakt: geen klap op Amir zolang de spuw duurt. Voor 0,08 s is het vuur nog niet uit zijn mond: die klap was hem voor
     const page = await open(), u = await page.evaluate(async soorten => {
       const { A, zet, klaar, tot, raf } = FT, uit = [];
@@ -74,6 +74,24 @@ const srv = http.createServer((q, r) => {
     r = await reeks(true, () => { o.x -= 5 * FT.A; }); meld(!r.spuwt, 'een klap die mist: geen spuw', r);
     r = await reeks(true, () => { duoKeuze.vuurDirect = 'uit'; }); meld(!r.spuwt, 'met de schakelaar uit: geen spuw', r); await page.evaluate(() => { duoKeuze.vuurDirect = 'aan'; });
     if (shots) for (const [n, t] of [['vlam_vroeg', 0.2], ['vlam_laat', 0.52], ['vlam_na', 0.72]]){ await page.evaluate(async t => { await FT.klaar(); invuln = 99; for (const v of [0.6, 1.5, 2.4]) FT.zet('bandiet', v); vsPuntBlast({ groot: true }); await FT.tot(() => vsBlast.t > t); }, t); await page.screenshot({ path: path.join(shots, n + '.png') }); }
+  }, async () => {                                 // de aambeeldslag: gloeien, meteen de zware klap, omvallen, schild en kooi
+    const page = await open(), foto = async n => { if (shots) await page.screenshot({ path: path.join(shots, n + '.png') }); };
+    const zet = (rij, groot, uit) => page.evaluate(async ([rij, groot, uit]) => {
+      duoKeuze.vuurForge = uit ? 'uit' : 'aan'; await FT.klaar(); invuln = 99; window.L = rij.map(([k, v, hp]) => FT.zet(k, v, hp)); vsPuntBlast({ groot }); await FT.tot(() => !vsBlast); return L.map(o => +(o.gloei || 0).toFixed(1));
+    }, [rij, groot, uit]);
+    const slag = () => page.evaluate(async () => { invuln = 99; const g = vsGloeiVoor(-1), x = L.map(o => o.x); await FT.tik(); await FT.tot(() => vsKlap); const slag = vsKlap && vsKlap.slag; await FT.tot(() => vsKlap && vsKlap.geraakt.size || !vsKlap); const raak = !!vsKlap; window.X0 = x; return { doel: L.indexOf(g), slag, raak }; });
+    let g = await zet([['bandiet', 0.9, 3], ['bandiet', 1.7, 9], ['bandiet', 2.4, 9]], false); meld(g[0] > 3 && !g[1] && !g[2], 'kleine spuw: alleen de voorste gloeit', g); await foto('gloeit_klein');
+    let r = await slag(); await foto('klap_0'); await page.evaluate(() => FT.wacht(0.12)); await foto('klap_1'); await page.evaluate(() => FT.wacht(0.2)); await foto('klap_2');
+    let e = await page.evaluate(async () => { const om = L.map(o => !!o.om); await FT.wacht(0.3); return { om, dood: L.map(o => !mpcLeeft(o)), weg: L.map((o, i) => +((X0[i] - o.x) / FT.A).toFixed(2)), hp: L.map(o => o.hp) }; }); await foto('klap_3');
+    meld(r.slag === 2 && r.raak && e.dood[0] && e.weg[0] > 0.8, 'een tik op F is meteen de zware klap: hij vliegt weg en is dood', { ...r, ...e }); meld(e.om[1] && e.om[2] && !e.dood[1], 'wie achter hem staat valt om en leeft nog', e.om);
+    await page.evaluate(() => FT.wacht(0.62)); await foto('klap_op'); e = await page.evaluate(async () => { await FT.wacht(0.8); return L.map(o => [!!o.om, o.state, o.air || 0]); }); meld(!e[1][0] && !e[2][0] && e[1][2] === 0, 'en staat daarna weer op', e);
+    g = await zet([['bandiet', 0.7, 9], ['bandiet', 1.0, 9], ['bandiet', 1.3, 9]], true); meld(g.every(v => v > 3), 'grote spuw: iedereen gloeit', g); await foto('gloeit_groot');
+    r = []; for (let i = 0; i < 3; i++){ r.push(await slag()); await page.evaluate(async () => { await FT.tot(() => !vsVast()); await FT.wacht(0.1); for (const o of L) if (o.gloei > 0) o.x = playerX() - 0.9 * FT.A; }); }
+    meld(r.every(q => q.slag === 2 && q.raak) && new Set(r.map(q => q.doel)).size === 3, 'drie keer F: drie aambeeldslagen op drie vijanden', r);
+    for (const groot of [false, true]){ g = await zet([['schildman', 0.8, 9]], groot); await foto('gloeit_schild'); const s0 = await page.evaluate(() => L[0].schild); await page.evaluate(() => { L[0].x = playerX() - 0.9 * FT.A; }); r = await slag(); await foto('klap_schild'); e = await page.evaluate(() => L[0].schild); meld(g[0] > 3 && s0 > 0 && e === 0, 'een gloeiend schild breekt in een klap', [s0, e, r]); }
+    await page.evaluate(async () => { kooiBangLaad(); const oud = FT.zet; FT.zet = (k, ...r) => { const o = oud(k, ...r); if (k === 'kooiman') kooiKapotZet(o); return o; }; await FT.wacht(1.5); }); g = await zet([['kooiman', 1.0, 9], ['bandiet', 1.8, 9]], false); await page.evaluate(() => FT.wacht(0.45)); await foto('gloeit_kooi'); await page.evaluate(() => { L[0].x = playerX() - 0.9 * FT.A; }); r = await slag(); await foto('klap_kooi'); e = await page.evaluate(() => [L[0].kapot, L[0].kooiWeg]); meld(g[0] > 3 && e[1], 'een gloeiende kooi ook', [e, r]);
+    g = await zet([['bandiet', 0.9, 9]], false); e = await page.evaluate(async () => { await FT.wacht(4.2); return [L[0].gloei, vsGloeit.length]; }); meld(!e[0] && !e[1], 'na vier seconden koelt hij af', e);
+    g = await zet([['bandiet', 0.9, 9]], false, true); r = await slag(); meld(!g[0] && r.slag === 1, 'met de schakelaar uit: geen gloed, gewoon de tik', [g, r]);
   }];
   const deel = +process.argv[3] || 0, rij = deel ? [rit[deel - 1]] : rit.slice();   // drie vensters tegelijk: met vijf haalt een kleine machine het laden niet op tijd
   await Promise.all([0, 1, 2].map(async () => { while (rij.length) await rij.shift()().catch(e => meld(false, 'de rit brak af: ' + e.message)); }));

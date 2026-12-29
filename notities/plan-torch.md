@@ -60,7 +60,7 @@ kiest hij bijna nooit, hij vindt het te zwak.
 
 ## Derde fakkel: Forge torch (proef in Mwenge 15, 29-12-2026)
 
-De fakkel voor wie meer wil spuwen, zie "Forge torch" in `notities/vuurspuwer-kit.md`. Nog niet door Tom gespeeld. Daarna te beslissen: de winkel (40 goud), Co-op, de naam en het uiterlijk.
+De fakkel voor wie meer wil spuwen, zie "Forge torch" in `notities/vuurspuwer-kit.md`. Tom speelde de eerste versie en vond hem suf; nu met de aambeeldslag, die wacht op zijn oordeel. Daarna te beslissen: de winkel (40 goud), Co-op, de naam en het uiterlijk.
 
 ## Pantserfakkel (besproken, niet gebouwd; misschien een episch wapen)
 
