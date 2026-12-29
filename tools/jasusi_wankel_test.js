@@ -1,4 +1,4 @@
-// Test 117 met de stokken (level.jasFel): zijn steek op jouw blok, dan wankelt hij achterover (set wankel, jasWankel) en staat hij open; zonder
+// Test 117 met de stokken (JAS_FEL): zijn steek op jouw blok, dan wankelt hij achterover (set wankel, jasWankel) en staat hij open; zonder
 // blok raakt hij gewoon. Stap voor stap, vaste 1/60 s. Met een map erbij komen er beelden: node tools/jasusi_wankel_test.js [map] [--oud]
 // node tools/jasusi_wankel_test.js
 const { chromium } = require('playwright');

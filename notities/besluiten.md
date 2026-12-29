@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 29-12-2026 | De snelle sprint (640), de afzet, het zwaardere herstel, het naeffect en het wankelen van de spion gelden in alle levels, niet meer alleen in Test 117 (en 108). Vervangt de proef met `jasFel` en `jasRen` | Tom: "ok zet die ook maar live" | `notities/spion.md` |
 | 29-12-2026 | De lage zwaai raakt Rosa (Waridi) nooit; al het andere van Amir wel | Tom: zij vliegt en de zwaai gaat over de grond | notities/joyembe.md |
 | 29-12-2026 | Full Circle staat aan in Joyembe: Test 2, zonder de gouden ring | Tom verwachtte hem op de lijfwachten; hij kwam alleen uit de winkel van Co-op, dus in een los level bestond hij niet | notities/combo.md |
 | 29-12-2026 | De rustige timing van de gids geldt in alle drie de lessen. Een herhaling van een goedgekeurde beweging hoeft Tom niet apart te zien | Tom: "dit is toch dezelfde animatie als springen, waarom kijken we hiernaar?" | notities/tutorial.md |
