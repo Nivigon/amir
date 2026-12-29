@@ -197,8 +197,8 @@ netwerk) met andere wapens.
 Het voorbeeld is steeds Reinier (`notities/multiplayer.md`, "Reinier in Survival"). Hij komt in Survival solo en Co-op op Kofara, the Broken
 Tower, Ishmul en The Raid; **niet** in The Heist (de konvooien zijn vooraf gemeten) en The Arena (vaste levels), en niet in de episodes.
 
-- **De lobby:** `MP_SOORTEN` met `uit: true`, dus standaard uit zoals Reinier (keuze van Claude). Staat hij aan, dan is er het vinkje "Brother's
-  Blade drops for sure (once per game)" (`speerZeker`, `buitSpeerKans`, `C.speerGegeven`). Beide elites staan in `MPC_ELITES`.
+- **De lobby:** `MP_SOORTEN` met `uit: true`, dus standaard uit zoals Reinier (keuze van Claude). Staat hij aan, dan ziet alleen de designer als host het vinkje "Brother's
+  Blade drops for sure, once per game (designer)" (`mpZekerVink`, nagekeken in `mpStart`; `speerZeker`, `buitSpeerKans`, `C.speerGegeven`). Beide elites staan in `MPC_ELITES`.
 - **De trekking** (`mpcElites`, `mpcReiKnikker(k)`): als Reinier: in ronde 6 altijd, daarna 2 op 6 uit zijn eigen zak,
   150 punten en 15 goud (`MPC.nando`). Alleen neemt hij 7 gewone spawns in (`telt`, Tom, 28-12-2026; was 5, zoals Reinier nog steeds): op Normal
   komt hij tot en met ronde 7 dus alleen. De formule van de arena (`arnRondePunten`) rekent hem nog als Reinier. Staan ze allebei aan, dan komt er hooguit een elite per ronde en

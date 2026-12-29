@@ -332,6 +332,7 @@ en dat het gras en de hut hun kleine versie oversloegen.
 `node tools/speer_terug_test.js [map]`: de designerknop Give spear back en het lichtje boven een losse speer in The Raid.
 
 `node tools/beginwapen_test.js [map]`: het vinkje van de designer in Survival solo, beginnen met Kovu of Golden Opportunity (`mpcBeginWapen`).
+`node tools/zekerdrop_test.js`: de vinkjes dat Veteran's Axe en Brother's Blade zeker vallen, alleen voor de designer (`mpZekerVink`).
 
 `node tools/notitie_test.js [map]`: de notities van de designer en de testers met een schermafdruk (T, Shift+T, de knop, plakken, een volle wachtrij, tijdens de auto-run) en het Apps Script uit
 `notities/designer-notities.md`, tegen een nagemaakte Sheet en Drive. Er gaat niets naar de echte Sheet.

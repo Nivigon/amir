@@ -4695,7 +4695,7 @@ const TAAL_NL = {
   'Test levels city': 'Testlevels stad', 'The Sahel city, piece by piece': 'De Sahelstad, stuk voor stuk', 'Test levels sticks': 'Testlevels stokken',
   'Start with Kovu (sticks) or Golden Opportunity (spear) (designer)': 'Begin met Kovu (stokken) of Golden Opportunity (speer) (ontwerper)',
   'Designer only: you start with the special weapon of the fighter you picked. This game does not count for the high scores': 'Alleen voor de ontwerper: je begint met het bijzondere wapen van de vechter die je koos. Dit potje telt niet voor de highscores',
-  "Veteran's Axe drops for sure (once per game)": "Veteran's Axe valt zeker (een keer per potje)", "Brother's Blade drops for sure (once per game)": "Brother's Blade valt zeker (een keer per potje)",
+  "Veteran's Axe drops for sure, once per game (designer)": "Veteran's Axe valt zeker, een keer per potje (ontwerper)", "Brother's Blade drops for sure, once per game (designer)": "Brother's Blade valt zeker, een keer per potje (ontwerper)",
   "N'dondo's Chest": "De kist van N'dondo", "Rainibe's Chest": "De kist van Rainibe",
   'Mwenge, the fire breather': 'Mwenge, de vuurspuwer', 'Test levels rainforest': 'Testlevels regenwoud', "Elite tests: Rainibe": "Elitetests: Rainibe",
   'War Veteran, piece by piece': 'Oorlogsveteraan, stuk voor stuk', 'Elite tests: Reina': 'Elitetests: Reina', 'The Rubywarden, piece by piece': 'De Rubywarden, stuk voor stuk',
@@ -62945,7 +62945,7 @@ function buitRol(wie){                                // wie: 'nando' (N'dondo: 
            tas: tasTrek('tasBaas', 'baas'),                // een tas (TASDROP): zijn plek in TASSEN, of 0; een per ronde
            ward };
 }
-// zit de bijl in deze kist? Met het vinkje van de host (pvp.regels.coop.bijlZeker, Co-op en Survival solo) zeker, maar
+// zit de bijl in deze kist? Met het vinkje van de designer als host (pvp.regels.coop.bijlZeker, Co-op en Survival solo) zeker, maar
 // een keer per potje (pvp.coop.bijlGegeven): de volgende Reiniers laten hem niet meer vallen. Anders de knikkerzak.
 function buitBijlKans(){
   const R = mpCoopAan() && pvp.regels && pvp.regels.coop, C = mpCoopAan() && pvp.coop;
@@ -115123,14 +115123,18 @@ function mpVijRaster(bin, c){
       : 'Round 10: about ' + nu + ' enemies' + (nu === oud ? '.' : ' (' + oud + ' with every enemy on: lighter enemies come in larger numbers, heavier ones in fewer).');
     bin.append(noot);
   }
-  // de vinkjes van de host: Veteran's Axe zeker uit de eerste kist van Reinier (buitBijlKans), Brother's Blade uit die van N'dondo (buitSpeerKans)
-  for (const [k, z, naam] of [['reinier', 'bijlZeker', "Veteran's Axe drops for sure (once per game)"], ['nando', 'speerZeker', "Brother's Blade drops for sure (once per game)"]]){
-    if (!mpEliteAan(c.vij, k)) continue;
-    const bl = document.createElement('label'); bl.className = 'mprij'; bl.append(naam);
-    const bv = document.createElement('input'); bv.type = 'checkbox'; bv.checked = !!c[z];
-    bv.onchange = () => mpWijzig(() => { c[z] = bv.checked; });
-    bl.append(bv); bin.append(bl);
-  }
+  if (mpEliteAan(c.vij, 'reinier')) mpZekerVink(bin, c, 'bijlZeker', "Veteran's Axe drops for sure, once per game (designer)");      // buitBijlKans
+  if (mpEliteAan(c.vij, 'nando')) mpZekerVink(bin, c, 'speerZeker', "Brother's Blade drops for sure, once per game (designer)");   // buitSpeerKans
+}
+// een vinkje dat een legendarisch wapen zeker laat vallen: alleen de designer als host ziet het (mpStart kijkt het na). Een
+// speler kiest wel of de elite meedoet, maar niet of zijn wapen valt: dat doet de knikkerzak
+function mpZekerVink(bin, c, z, naam){
+  if (!pvp.host || tlogRol() !== 'designer') return;
+  const bl = document.createElement('label'); bl.className = 'mprij'; bl.title = 'Designer only, the others do not see it';
+  bl.append(naam);
+  const bv = document.createElement('input'); bv.type = 'checkbox'; bv.checked = !!c[z];
+  bv.onchange = () => mpWijzig(() => { c[z] = bv.checked; });
+  bl.append(bv); bin.append(bl);
 }
 // The Heist: de soorten uit de konvooien (HEIST.soort) aan of uit. Wie uit staat wordt in elk konvooi een bandiet of een
 // chaser (c.heistVervang), op dezelfde plek; de hyena's trekken de kar en blijven altijd (op verzoek, 13-12-2026).
@@ -115192,12 +115196,7 @@ function heistVijRaster(bin, c){
   kz.value = c.heistVervang;
   kz.onchange = () => mpWijzig(() => { c.heistVervang = kz.value; heistVijKlopt(c); });
   lab.append(kz); bin.append(lab);
-  if (!c.heistUit.reinier){                         // net als in Survival: de Veteran's Axe zeker uit de eerste baaskist (buitBijlKans)
-    const bl = document.createElement('label'); bl.className = 'mprij'; bl.append("Veteran's Axe drops for sure (once per game)");
-    const bv = document.createElement('input'); bv.type = 'checkbox'; bv.checked = !!c.bijlZeker;
-    bv.onchange = () => mpWijzig(() => { c.bijlZeker = bv.checked; });
-    bl.append(bv); bin.append(bl);
-  }
+  if (!c.heistUit.reinier) mpZekerVink(bin, c, 'bijlZeker', "Veteran's Axe drops for sure, once per game (designer)");   // net als in Survival
 }
 // de lobby opnieuw opbouwen uit pvp.inst (bij de host na elke wijziging, bij de gast na elk lobbybericht)
 function mpLobbyToon(){
@@ -117248,6 +117247,7 @@ function mpStart(){
   const regels = JSON.parse(JSON.stringify({ modus: pvp.inst.modus, kaart: pvp.inst.kaart, zwaar: pvp.inst.zwaar, wijk: pvp.inst.wijk, duel: pvp.inst.duel, coop: pvp.inst.coop }));
   regels.coop.goud0 = Math.min(regels.coop.goud0 || 0, mpGoudMax(500));   // de host beslist: boven 200 alleen als designer
   regels.duel.goud0 = Math.min(regels.duel.goud0 || 0, mpGoudMax(300));
+  for (const z of ['bijlZeker', 'speerZeker']) regels.coop[z] = !!regels.coop[z] && tlogRol() === 'designer';   // een oud bewaard vinkje van een speler telt niet meer (mpZekerVink)
   regels.coop.amuletZeker = !!regels.coop.amuletZeker && tlogRol() === 'designer';   // het vinkje van het amulet (WARD) telt alleen als de host designer is
   regels.coop.beginWapen = !!regels.coop.beginWapen && !!pvp.solo && regels.modus === 'coop' && tlogRol() === 'designer';   // Kovu of Golden Opportunity vanaf het begin (mpcBeginWapen)
   // Random map: de host loot hier een echte map, zodat de gasten dezelfde krijgen (elke Start opnieuw)
