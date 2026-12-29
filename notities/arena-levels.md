@@ -40,7 +40,7 @@ vanuit Ishmul; de rest van de code is al gedeeld.
 - **De chaser** klimt over de drie richels naar wie boven is (`arnKlimDoel`), springt over de bres (`arnBresOver`; een keuze van Claude, anders is links boven een
   veilige plek) en van de looprand omlaag (`arnChaserAf`).
 - **De schutter boven** met Amir beneden loopt naar de rand van de bres op zijn kant, mikt schuin omlaag en wacht tot er iemand in zijn strook staat
-  (`arnKrbRand`, `arnKrbStap`). Een tweede staat er iets achter. De hoorn haalt zijn hyena's uit de beestenpoorten (`arnHoorn`).
+  (`arnKrbRand`, `arnKrbStap`). Een tweede staat er iets achter.
 - **De schildbandiet** springt hier niet omlaag (`schbAfDoel`).
 - **Soorten die in de lobby uit staan** kunnen in een level toch komen, ook Reinier. De lobby bepaalt de zwaarte, niet de soorten (keuze van Claude, zoals bij de karavaan).
 - **De bres** kiest de host per bezoek; op deze kaart gaat hij ook met de stand mee (`ab` in `cs`).
@@ -96,7 +96,7 @@ Geteld voor 2 spelers. Elke: zoveel seconden tussen twee vijanden. Easy, Normal 
 |---|---|---|---|---|---|---|---|---|---|---|
 | 1a | Open Gate | alleen dieren, alleen beneden | 2 hyena, 1 zandslang | - | 3 | 1,6 s | 0,35 / 0,23 / 0,18 / 0,15 | 1 | 1 | 1 |
 | 1b | Broken Grate | het roostertje leert je naar boven kijken | 1 schorpioen, 1 hyena | 2 zandslang | 4 | 1,6 s | 0,43 / 0,25 / 0,18 / 0,14 | 1 | 1 | 1 |
-| 1c | Man in the Window | een bandiet uit het huisje: je moet omhoog | 1 hyena | 1 bandiet, 1 zandslang | 3 | 1,6 s | 0,55 / 0,29 / 0,20 / 0,15 | 2 | 1 | 1 |
+| 1c | Man in the Window | een bandiet uit het huisje: je moet omhoog | 1 hyena | 1 bandiet, 1 zandslang | 3 | 1,6 s | 0,55 / 0,29 / 0,20 / 0,15 | 2 | 2 | 1 |
 
 ### Niveau 2
 
@@ -111,15 +111,15 @@ Geteld voor 2 spelers. Elke: zoveel seconden tussen twee vijanden. Easy, Normal 
 | | naam | idee | beneden | boven | aantal | elke | kracht 1 / 2 / 3 / 4 spelers | Easy | Normal | Hard |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 3a | Snake Basket | alle slangen, op twee verdiepingen | 1 fosforslang, 1 zwarte slang, 1 hyena | 2 zwarte slang, 1 knockslang | 6 | 1,2 s | 0,65 / 0,39 / 0,29 / 0,23 | 3 | 2 | 1 |
-| 3b | Two Doors | bandieten van beide zijkanten boven, de bres ertussen | 2 hyena | 2 bandiet, 1 schorpioen, 1 zandslang | 6 | 1,5 s | 0,82 / 0,49 / 0,34 / 0,25 | 4 | 3 | 1 |
-| 3c | Shield Walk | een schild houdt de looprand, de chaser komt je halen | 1 hyena | 1 schild (licht), 1 chaser, 1 schorpioen | 4 | 1,5 s | 0,94 / 0,49 / 0,32 / 0,26 | 4 | 3 | 1 |
+| 3b | Two Doors | bandieten van beide zijkanten boven, de bres ertussen | 2 hyena | 2 bandiet, 1 schorpioen, 1 zandslang | 6 | 1,5 s | 0,82 / 0,49 / 0,34 / 0,25 | 4 | 3 | 2 |
+| 3c | Shield Walk | een schild houdt de looprand, de chaser komt je halen | 1 hyena | 1 schild (licht), 1 chaser, 1 schorpioen | 4 | 1,5 s | 0,94 / 0,49 / 0,32 / 0,26 | 4 | 3 | 2 |
 
 ### Niveau 4
 
 | | naam | idee | beneden | boven | aantal | elke | kracht 1 / 2 / 3 / 4 spelers | Easy | Normal | Hard |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 4a | Stampede | een snelle meute beneden en een zweep boven | 5 hyena, 1 schorpioen | 1 zweepman, 1 zwarte slang | 8 | 0,8 s | 0,90 / 0,55 / 0,40 / 0,36 | 4 | 4 | 2 |
-| 4b | Chase | twee chasers wisselen steeds van verdieping | 2 hyena | 2 chaser, 2 zwarte slang, 2 schorpioen | 8 | 1,5 s | 1,27 / 0,62 / 0,42 / 0,33 | 5 | 4 | 2 |
+| 4b | Chase | twee chasers wisselen steeds van verdieping | 2 hyena | 2 chaser, 2 zwarte slang, 2 schorpioen | 8 | 1,5 s | 1,27 / 0,62 / 0,42 / 0,33 | 5 | 5 | 2 |
 | 4c | Whip and Bow | boven een zweep voor een schutter | 3 hyena, 1 schorpioen | 1 zweepman, 1 kruisboog, 1 bandiet | 7 | 1,5 s | 1,31 / 0,68 / 0,48 / 0,37 | 6 | 5 | 2 |
 
 ### Niveau 5
@@ -127,8 +127,8 @@ Geteld voor 2 spelers. Elke: zoveel seconden tussen twee vijanden. Easy, Normal 
 | | naam | idee | beneden | boven | aantal | elke | kracht 1 / 2 / 3 / 4 spelers | Easy | Normal | Hard |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 5a | The Cage | de kooiman komt beneden, door de zijpoort | 1 kooiman, 4 hyena | 1 chaser, 1 bandiet, 1 zwarte slang | 8 | 1,5 s | 1,17 / 0,70 / 0,50 / 0,43 | 6 | 5 | 2 |
-| 5b | Horn Call | de schutter blaast hyena's naar beneden: haal hem eerst | 3 hyena | 1 kruisboog met hoorn, 1 schild (licht), 1 schorpioen, 1 bandiet | 7 | 1,5 s | 1,35 / 0,81 / 0,59 / 0,45 | 7 | 6 | 3 |
-| 5c | Elite Post | een elite in het huisje, dieren houden je beneden | 3 hyena, 2 schorpioen | 1 elite, 1 bandiet, 1 zwarte slang | 8 | 1,4 s | 1,66 / 0,93 / 0,61 / 0,46 | 9 | 7 | 3 |
+| 5b | Bow and Shield | boven een schutter naast een schild, hyena's beneden: haal hem eerst | 4 hyena | 1 kruisboog, 1 schild (licht), 3 schorpioen, 2 bandiet | 11 | 1,5 s | 1,51 / 0,87 / 0,57 / 0,45 | 8 | 7 | 3 |
+| 5c | Elite Post | een elite in het huisje, dieren houden je beneden | 3 hyena, 2 schorpioen | 1 elite, 1 bandiet, 1 zwarte slang | 8 | 1,4 s | 1,66 / 0,93 / 0,61 / 0,46 | 9 | 8 | 3 |
 
 ### Niveau 6
 
@@ -136,49 +136,49 @@ Geteld voor 2 spelers. Elke: zoveel seconden tussen twee vijanden. Easy, Normal 
 |---|---|---|---|---|---|---|---|---|---|---|
 | 6a | Pincer | twee paren van buiten naar binnen, boven | 3 hyena | 2 bandiet, 2 schild (licht), 3 chaser, 2 schorpioen | 12 | 1,4 s | 2,14 / 1,12 / 0,77 / 0,59 | 12 | 10 | 4 |
 | 6b | Venom Rain | gif op beide verdiepingen met chasers ertussen | 2 zwarte slang, 2 fosforslang, 1 hyena | 4 zwarte slang, 3 chaser | 12 | 1,1 s | 1,84 / 1,12 / 0,80 / 0,61 | 12 | 10 | 4 |
-| 6c | Crossfire | twee schutters, een aan elke kant van de bres | 5 hyena | 2 kruisboog, 1 zweepman, 2 chaser, 2 schild (licht) | 12 | 1,4 s | 2,63 / 1,24 / 0,82 / 0,68 | 14 | 11 | 5 |
+| 6c | Crossfire | twee schutters, een aan elke kant van de bres | 5 hyena | 2 kruisboog, 1 zweepman, 2 chaser, 2 schild (licht) | 12 | 1,4 s | 2,63 / 1,24 / 0,82 / 0,68 | 14 | 12 | 5 |
 
 ### Niveau 7
 
 | | naam | idee | beneden | boven | aantal | elke | kracht 1 / 2 / 3 / 4 spelers | Easy | Normal | Hard |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 7a | Hunting Party | drie chasers met een meute | 4 hyena | 5 chaser, 2 elite | 11 | 1 s | 2,38 / 1,21 / 0,82 / 0,66 | 13 | 11 | 5 |
-| 7b | Iron Loge | zware schilden rond het huisje, een kooi eronder | 1 kooiman, 4 hyena | 5 schild (zwaar), 4 zweepman, 3 elite | 17 | 1,3 s | 2,99 / 1,52 / 1,03 / 0,83 | 18 | 15 | 6 |
-| 7c | Guard Change | elites van drie kanten, een voor een | 3 hyena | 6 elite, 3 chaser, 3 bandiet | 15 | 1,6 s | 2,95 / 1,60 / 1,15 / 0,84 | 20 | 17 | 7 |
+| 7a | Hunting Party | drie chasers met een meute | 4 hyena | 5 chaser, 2 elite | 11 | 1 s | 2,38 / 1,21 / 0,82 / 0,66 | 14 | 11 | 5 |
+| 7b | Iron Loge | zware schilden rond het huisje, een kooi eronder | 1 kooiman, 4 hyena | 5 schild (zwaar), 4 zweepman, 3 elite | 17 | 1,3 s | 2,99 / 1,52 / 1,03 / 0,83 | 19 | 16 | 7 |
+| 7c | Guard Change | elites van drie kanten, een voor een | 3 hyena | 6 elite, 3 chaser, 3 bandiet | 15 | 1,6 s | 2,95 / 1,60 / 1,15 / 0,84 | 21 | 17 | 7 |
 
 ### Niveau 8
 
 | | naam | idee | beneden | boven | aantal | elke | kracht 1 / 2 / 3 / 4 spelers | Easy | Normal | Hard |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 8a | Both Floors | even zwaar boven als beneden, de chasers verbinden ze | 4 hyena, 1 kooiman | 3 elite, 3 schild (zwaar), 3 chaser | 14 | 1,1 s | 3,32 / 1,74 / 1,23 / 0,93 | 23 | 18 | 8 |
-| 8b | Archer Loge | hoorn en boog achter een schild | 2 hyena | 3 schild (zwaar), 3 kruisboog met hoorn, 1 kruisboog, 4 elite | 13 | 1,3 s | 4,04 / 1,93 / 1,41 / 1,06 | 27 | 22 | 9 |
-| 8c | No Floor Safe | alles tegelijk, op een hoog tempo | 7 hyena | 7 chaser, 10 elite, 1 zwarte slang, 4 schorpioen | 29 | 0,8 s | 4,48 / 2,14 / 1,60 / 1,27 | 31 | 25 | 11 |
+| 8a | Both Floors | even zwaar boven als beneden, de chasers verbinden ze | 4 hyena, 1 kooiman | 3 elite, 3 schild (zwaar), 3 chaser | 14 | 1,1 s | 3,32 / 1,74 / 1,23 / 0,93 | 23 | 20 | 8 |
+| 8b | Archer Loge | twee bogen achter een schild | 3 hyena | 3 schild (zwaar), 5 kruisboog, 4 elite | 15 | 1,3 s | 3,81 / 1,93 / 1,38 / 1,06 | 27 | 23 | 10 |
+| 8c | No Floor Safe | alles tegelijk, op een hoog tempo | 7 hyena | 7 chaser, 10 elite, 1 zwarte slang, 4 schorpioen | 29 | 0,8 s | 4,48 / 2,14 / 1,60 / 1,27 | 31 | 27 | 11 |
 
 ### Niveau 9
 
 | | naam | idee | beneden | boven | aantal | elke | kracht 1 / 2 / 3 / 4 spelers | Easy | Normal | Hard |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 9a | The Veteran | Reinier uit de zijpoort, chasers eromheen | 7 hyena, 1 Reinier | 8 chaser, 11 elite | 27 | 1,3 s | 4,82 / 2,44 / 1,60 / 1,23 | 37 | 30 | 13 |
-| 9b | Steel Rain | zware schilden, elites en schutters boven | - | 6 schild (zwaar), 5 kruisboog met hoorn, 11 elite | 22 | 1,1 s | 4,95 / 2,78 / 1,83 / 1,39 | 46 | 38 | 16 |
-| 9c | Beast King | een meute met een kooiman beneden, de jagers boven | 12 hyena, 1 kooiman | 2 zwarte slang, 6 chaser, 11 elite, 4 schild (zwaar) | 36 | 0,6 s | 5,06 / 3,07 / 2,30 / 1,78 | 54 | 44 | 18 |
+| 9a | The Veteran | Reinier uit de zijpoort, chasers eromheen | 7 hyena, 1 Reinier | 8 chaser, 11 elite | 27 | 1,3 s | 4,82 / 2,44 / 1,60 / 1,23 | 38 | 32 | 14 |
+| 9b | Steel Rain | zware schilden, elites en schutters boven | - | 6 schild (zwaar), 6 kruisboog, 11 elite | 23 | 1,1 s | 4,82 / 2,73 / 1,82 / 1,31 | 45 | 37 | 16 |
+| 9c | Beast King | een meute met een kooiman beneden, de jagers boven | 12 hyena, 1 kooiman | 2 zwarte slang, 6 chaser, 11 elite, 4 schild (zwaar) | 36 | 0,6 s | 5,06 / 3,07 / 2,30 / 1,78 | 53 | 45 | 19 |
 
 ### Niveau 10
 
 | | naam | idee | beneden | boven | aantal | elke | kracht 1 / 2 / 3 / 4 spelers | Easy | Normal | Hard |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 10a | War of Two Floors | een leger boven, een leger beneden | 1 kooiman, 2 hyena | 10 elite, 5 schild (zwaar), 4 kruisboog met hoorn, 3 chaser | 25 | 0,8 s | 6,94 / 3,26 / 2,14 / 1,60 | 59 | 47 | 20 |
-| 10b | Last Champion | Reinier komt vroeg, de elites blijven komen | 2 hyena, 1 Reinier | 21 elite, 8 chaser, 1 schild (zwaar), 6 kruisboog met hoorn | 39 | 0,8 s | 7,46 / 3,62 / 2,38 / 1,79 | 68 | 54 | 23 |
-| 10c | The Sand Wins | niet bedoeld om te winnen | 1 Reinier, 1 kooiman | 20 elite, 2 chaser, 7 kruisboog met hoorn, 5 schild (zwaar) | 36 | 0,5 s | 7,51 / 4,15 / 2,69 / 2,12 | 80+ | 69 | 28 |
+| 10a | War of Two Floors | een leger boven, een leger beneden | 1 kooiman, 2 hyena | 10 elite, 5 schild (zwaar), 4 kruisboog, 3 chaser | 25 | 0,8 s | 6,90 / 3,26 / 2,20 / 1,59 | 58 | 48 | 21 |
+| 10b | Last Champion | Reinier komt vroeg, de elites blijven komen | 2 hyena, 1 Reinier | 21 elite, 8 chaser, 1 schild (zwaar), 6 kruisboog | 39 | 0,8 s | 7,32 / 3,62 / 2,38 / 1,79 | 67 | 55 | 24 |
+| 10c | The Sand Wins | niet bedoeld om te winnen | 1 Reinier, 1 kooiman | 20 elite, 2 chaser, 7 kruisboog, 5 schild (zwaar) | 36 | 0,5 s | 7,32 / 4,01 / 2,63 / 2,09 | 79 | 66 | 28 |
 
 ## Na niveau 10
 
-The Sand Wins heeft kracht 4,1 met twee spelers. De winstkans (`--eind`), voor een team van kracht 2 en 3:
+The Sand Wins heeft kracht 4,0 met twee spelers. De winstkans (`--eind`), voor een team van kracht 2 en 3:
 
 | leden in 10c | 1 speler | 2 spelers | 3 spelers | 4 spelers |
 | --- | --- | --- | --- | --- |
-| 36 (zoals in de lijst) | 0% en 2% | 2% en 18% | 14% en 58% | 42% en 92% |
-| 66 | 0% en 0% | 0% en 3% | 0% en 11% | 2% en 22% |
-| 116 | 0% en 0% | 0% en 1% | 0% en 1% | 0% en 6% |
+| 36 (zoals in de lijst) | 0% en 2% | 3% en 17% | 15% en 62% | 41% en 93% |
+| 66 | 0% en 1% | 0% en 4% | 0% en 9% | 2% en 24% |
+| 116 | 0% en 0% | 0% en 1% | 0% en 2% | 0% en 5% |
 
 Een gemiddeld team (kracht 1) wint 10c nooit, ook niet met vier.
 

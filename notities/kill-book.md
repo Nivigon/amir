@@ -40,6 +40,8 @@ Proef: `node tools/killbook_test.js [--deel spel|menu|tel]`, samen `node tools/m
 - **De lijst links**: twee kolommen met beeld, naam en in rood hoe vaak je hem doodde. De lore rechts staat in Homemade Apple, het handschrift van het missievenster.
 - **Het grote beeld rechts** is hooguit 160 px hoog en 44% breed (`.kbplaat img`; Tom, 28-12-2026: de helft kleiner). Het boek schaalt tot 1,5 keer mee en een scherp scherm verdubbelt dat nog eens,
   dus groter wordt een portret van 440 px hoog wazig.
+- **Taal**: `kbToon` en `kbMeldStap` gaan door `tz`, met regels in `TAAL_NL`; een `[V]` in de tekst wordt een toetsje. Namen blijven Engels.
+  De beschrijvingen worden een voor een met Tom doorgenomen (Engels en Nederlands, in lijn met de tips van The Back Streets), te beginnen met de bandiet. Klaar sinds 29-12-2026; de elites krijgen geen tekst. Het boek is algemeen: noem geen los level of modus (Tom, 29-12-2026). **Eenvoudig Engels** (Tom): korte zinnen en gewone woorden, dus "after he hits" en niet "after the crack". Goedgekeurd: Bandit, Whip Man (rechtop is hoog, laag blijven is laag; "borst" en "rug naar je toe" las verwarrend en is ook uit straat 2), Chaser, Shield Bandit, Crossbowman, Cage Man, Jasusi, Sand Snake, Nightfang, Moonwind Viper, Stoneglow, Scorpion, Hyena. Zet een tekst er pas in na zijn akkoord; tot dan blijft die bladzijde Engels.
 - De lijst links past net zonder scrollen (twee op een rij). Komt er een rij bij, kijk dan of dat nog zo is: de test meldt het ("elke bladzijde past").
 
 ## De guides

@@ -63,6 +63,9 @@ def is_source_material(rel: str) -> bool:
     # proef-mappen: proefbeelden van een asset in een schermbeeld (design/stad/kelder_voor/proef/), alleen om te kijken
     if '/proef/' in rel:
         return True
+    # de kruisboogbandiet met de hoorn is uit het spel (29-12-2026): zijn frames blijven op schijf, niemand laadt ze
+    if kaal.startswith(('enemies/kruisboog/opbergen/', 'enemies/kruisboog/rol_hoorn/')):
+        return True
     # voorbeelden-mappen: mock-ups van een ontwerp (design/tas_ui/voorbeelden/), alleen om te kijken
     if '/voorbeelden/' in rel:
         return True

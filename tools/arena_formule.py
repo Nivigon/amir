@@ -7,11 +7,11 @@ Schrijft tools/arena_formule.json. Een kwart van de lobby's blijft eerst buiten 
 """
 import json, os, sys
 import numpy as np
-D=json.load(open(sys.argv[1]));U=['hyena','groen','zwart','knock','bandiet','elite','chaser','schb_m','schb_g','krb','zweep','kooi','fosfor','krb_h','scorp']
+D=json.load(open(sys.argv[1]));U=['hyena','groen','zwart','knock','bandiet','elite','chaser','schb_m','schb_g','krb','zweep','kooi','fosfor','scorp']
 D=[d for d in D if 0.08<d['k']<30]
 X=np.array([[d['c'].get(u,0) for u in U] for d in D]);N=np.array([d['N'] for d in D]);y=np.log([d['k'] for d in D])
 te=np.log(np.array([d['teg'] for d in D])/10);tu=np.log(np.array([d['tus'] for d in D])/1.5)
-nu=len(U);p=np.concatenate([np.log([1.8,.3,3.1,.5,6.7,10.7,7.1,9,5.8,4.7,4.7,3.4,.5,10.3,1.6]),[-2.5]*4,[.6]*4,[0,0]])
+nu=len(U);p=np.concatenate([np.log([1.8,.3,3.1,.5,6.7,10.7,7.1,9,5.8,4.7,4.7,3.4,.5,1.6]),[-2.5]*4,[.6]*4,[0,0]])
 prior=p.copy()
 def f(p,X=X,N=N,te=te,tu=tu):
     P=X@np.exp(p[:nu]);b=p[nu+4:nu+8][N-1];return p[nu:nu+4][N-1]+b*np.log(P)+p[nu+8]*te+p[nu+9]*tu
