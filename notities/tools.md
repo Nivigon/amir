@@ -184,6 +184,8 @@ zijn zwaard, de zes klappen op het leren schild, Mission failed en de sandboxkno
 
 `node tools/aambeeld_test.js [map, of -] [deel 1 tot 5]`: de aambeeldslag in Mwenge 15: de Heavy Iron Torch in de hand, spuwen en slaan die gewoon blijven, zes soorten vijanden midden in hun aanval, en de slag zelf (deel 5).
 
+`node tools/robijn_test.js [map] [beeld]`: de robijnfakkel in Mwenge 17: laden met vuur, wisselen met 1, 2 en 3, vuurpunten die niet opraken, en het zand bij de zware klap. Met een map ook afdrukken van elk vuur; `beeld` erachter maakt alleen die.
+
 `node tools/raafschouder_test.js [map]`: Ring of Ravens in Mwenge 14 en in de sandbox: heeft elk beeld een plek, fladdert hij in de sprong, vliegt
 hij los in de rol, komt zijn lijf na het rennen tot rust, krast hij, en klopt de jacht (duik, schade per soort vijand, terug op de schouder).
 
