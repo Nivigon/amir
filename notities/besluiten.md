@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 29-12-2026 | Een testversie van The Blind Strike met Full Circle erin (Test 115): twee keer de draai op de blinde oefenpop en een bandiet die eerst moet missen. De echte les verandert pas als Tom hem goed vindt. Keuzes van Claude: twee keer raak, 2,2 s open, zijn uithaal op 0,6 van het tempo, E slaat de bandiet over | Tom: Full Circle hoort in een tutorial met de gids erbij, het werd nergens uitgelegd | notities/tutorial.md |
 | 29-12-2026 | De steek van Jasusi in vijf stukken (`JAS_STEEK`), overal in plaats van de oude | De oude liep op een tempo en bleef op zijn plek; Tom vond hem meh, de nieuwe beter | notities/spion.md |
 | 29-12-2026 | De designer kan in Survival solo met een vinkje beginnen met Kovu (stokken) of Golden Opportunity (speer). Keuzes van Claude: een vinkje voor beide, het wapen in de lobby bepaalt welke je krijgt, en zo'n potje telt niet voor de highscores | Tom wil deze wapens als designer meteen in handen hebben | notities/multiplayer.md |
 | 29-12-2026 | De vijf oude dorpshutten, de voorgrondhut en de oude put (`design/village/`) en de oude hut (`design/villeaghut.png`) zijn van schijf gehaald. De sneeuwversies en het kookafdak blijven | Tom: ja, verwijder. Het spel gebruikte ze nergens meer, de nieuwe hutten en de stenen put staan er al | notities/stijlproef.md |
