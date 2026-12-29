@@ -67582,9 +67582,10 @@ const HAVEN = Object.assign({}, VERFHOF_HOF, {
   vloeren: [ [6.32, 10.38, -1.67, 'galerij'], [13.2, 22.3, 0.93, 'scheepsdek'], [19.95, 21.7, -0.47, 'galerij'], [19.63, 20.57, 1.47, 'tafel'], [18.4, 19.6, 0.35, 'tafel'],
              [27.85, 28.85, 1.32, 'tafel'], [9.2, 10.3, -0.63, 'tafel'], [6.62, 7.42, -0.29, 'tafel'] ],
   rad: { x: 26.35, y: 0.02, r: 1.68, v: 0.42, op: 0.5,     // de as, de straal, de draaisnelheid (rad per s) en hoe snel hij op gang komt
-    // de bakken tussen de schoepen: de hoek van elke schoep op de plaat (graden, 0 = rechts, met de klok mee), de ring waarin het water ligt (deel van de straal), en van waar tot waar ze leeglopen
-    schoep: [-91, -73.6, -56.3, -38.5, -21.6, -5.1, 11.1, 27, 42.2, 57.6, 73.1, 90.4, 107, 121.5, 137.5, 153.2, 168.8, 184.6, 200.9, 218.2, 234.8, 252], bak: [0.718, 0.868], vol: -78, leeg: [5, 62] },
-  straal: { x: 26.57, b: 0.15, y0: -2.08, y1: -1.40 },     // het water uit de goot op het rad
+    // de losse bakken: hoeveel, hoe ver de pennen van de as zitten (deel van de straal), hoe hoog een bak is met zijn ring (Amir), waar op de plaat het oog en de rand zitten,
+    // de hoeken waar hij kantelt en weer recht hangt (graden, 0 = rechts, met de klok mee), en hoe hij zwaait (slag en demping)
+    n: 10, pen: 0.94, bak: 0.68, oog: 0.069, mond: 0.365, kantel: [8, 34, 74, 100], slag: 5.2, rem: 0.9 },
+  straal: { x: 26.57, b: 0.30, y0: -2.13 },     // het water uit de goot op het rad
   gleuf: { l: 24.75, r: 28, water: 1.42, onder: 1.92 },
   dek: 1.807, boot: [13.2, 22.3, 0.93], reling: [13.6, 22.0],   // de achterkant van de grond van de steiger (Amirs voeten zo ver van de rand als op straat), het dek van de boot, en tot hoe ver je er loopt
   plank: { x: 21.17, vang: 0.42, b: 0.62, y0: 0.76, y1: 2.03 },   // de loopplank van de boot naar de steiger: omlaag en je zakt eraf
@@ -67597,7 +67598,7 @@ const HAVEN = Object.assign({}, VERFHOF_HOF, {
 let hvGrond = false, hvKnop = null, hvAanDek = false, hvPlankT = 0, hvIms = null, hvDraai = 0, hvV = 1, hvStroomt = true, hvNat = 1, hvBak = {}, hvZachtBak = {};
 function hvAan(){ return !!(level && level.verfhof && level.verfhof.haven && !sandbox); }
 function vhMaten(lv){ VERFHOF = lv && lv.verfhof && lv.verfhof.haven ? HAVEN : VERFHOF_HOF; }
-const HV_PLATEN = ['molen', 'aanbouw', 'rad', 'tandrad', 'goot', 'pakhuis', 'boot', 'boot_spiegel', 'boot_ver', 'boot_voor', 'steiger', 'steiger_onder', 'grondvoet', 'voor_netten', 'voor_lading', 'loopplank', 'balen', 'vuurpaal', 'meerpaal', 'amforen', 'nettenrek', 'kist',
+const HV_PLATEN = ['molen', 'aanbouw', 'rad', 'waterbak', 'val_straal', 'val_plons', 'tandrad', 'goot', 'pakhuis', 'boot', 'boot_spiegel', 'boot_ver', 'boot_voor', 'steiger', 'steiger_onder', 'grondvoet', 'voor_netten', 'voor_lading', 'loopplank', 'balen', 'vuurpaal', 'meerpaal', 'amforen', 'nettenrek', 'kist',
                    'ver', 'oever', 'water', 'golf_1', 'golf_2', 'golf_3', 'golf_4', 'huizen_l', 'huizen_r'];
 const hvIm = s => vhIm(HAVEN.map + s);
 function hvLaad(){
@@ -67617,7 +67618,7 @@ function hvStap(dt){
   if (!hvAan()) return;
   const R = HAVEN.rad; hvNat += Math.sign((hvStroomt ? 1 : 0) - hvNat) * Math.min(Math.abs((hvStroomt ? 1 : 0) - hvNat), dt * 1.6);
   hvV += ((hvStroomt ? 1 : 0) - hvV) * Math.min(1, dt * R.op); if (!hvStroomt && hvV < 0.02) hvV = 0;
-  hvDraai = (hvDraai + R.v * hvV * dt) % (Math.PI * 2);
+  hvDraai = (hvDraai + R.v * hvV * dt) % (Math.PI * 2); hvBakkenStap(dt);
   const [l, r, y] = HAVEN.boot, a = vhA(world) + HAVEN.nul, h = (HAVEN.straat - y) * CHAR_H;   // staat hij aan dek? Ook als hij er springt, tot hij ergens anders staat
   if (onGround) hvAanDek = a >= l && a <= r && Math.abs(ph - h) < 4; else if (ph < h - 6) hvAanDek = false;
   // van de boot loop je niet af: aan dek, en als je van de balen of de kajuit stapt, houdt hij je binnen de boeg en de steven. Springen mag wel
@@ -67726,7 +67727,7 @@ function hvTeken(groundY, scale, cx){
     hvZacht(m, 25.95, -2.15, 0.35, 2.1, 0.1, 'rgba(24,16,12,0.42)'); hvZet(hvIm('molen'), m, 24.68 - 1.392, 0.07 - 4.85, 2.784, 4.85);
     hvRadTeken(m, t);
     // het deel van het rad dat in het water steekt, en de deur en de pilaren ervoor
-    hvGleufWater(m, G.water, G.onder, 0.72, t); hvSchuim(m, 26.5, G.water + 0.03, 1.2, 0.05, 26, 3, 0.25 + 0.75 * hvV);
+    hvGleufWater(m, G.water, G.onder, 0.72, t); hvSchuim(m, 26.5, G.water + 0.03, 1.2, 0.05, 26, 3, 0.25 + 0.75 * hvV); hvRadPlons(m, t);
     hvZet(z('hof/hof_deurblok'), m, 22.45, 0.398, 2.673, 1.519); hvZet(z('hof/hof_deur_dicht'), m, 23.24, 0.531, 1.068, 1.302);
     for (const x of [24.55, 27.6]) hvZet(z('hof/pilaar_a1'), m, x, 0.42, 0.914, 1.509);
   }
@@ -67762,52 +67763,95 @@ function hvTeken(groundY, scale, cx){
   vhLijn(m, { x1: 25.95, y1: -3.84, x2: 29.9, y2: -3.02, w: [3, 1, 5, 4], schaal: 1 });
   vhVuurTeken(m0, scale, groundY);
 }
-// het rad: eerst zijn schaduw op de muur, dan de goot, het rad zelf (gedraaid) en het water
+// het rad: eerst zijn schaduw op de muur, dan de goot, het rad zelf (gedraaid), het water en de losse bakken
+function hvSchim(k, im){                             // een zachte donkere vlek in de vorm van een plaat, voor de schaduw op de muur
+  if (hvBak[k] || !imgReady(im)) return hvBak[k];
+  const c = hvBak[k] = document.createElement('canvas'); c.width = 300; c.height = Math.round(300 * im.naturalHeight / im.naturalWidth); const g = c.getContext('2d');
+  g.filter = 'blur(4px)'; g.drawImage(im, 8, 8, 284, c.height - 16); g.filter = 'none'; g.globalCompositeOperation = 'source-in'; g.fillStyle = 'rgb(38,24,14)'; g.fillRect(0, 0, 300, c.height); return c;
+}
+// een beeld uit een vel van zestien (4 x 4) van het vallende water. van en tot: welk deel van de hoogte van het beeld
+function hvVel(n, t, x, y, b, h, van, tot){
+  const im = hvIm(n); if (!imgReady(im) || h <= 0) return; const cb = im.naturalWidth / 4, ch = im.naturalHeight / 4, i = Math.floor(((t * 14) % 16 + 16) % 16);
+  ctx.drawImage(im, i % 4 * cb, (i >> 2) * ch + van * ch, cb, (tot - van) * ch, x, y, b, h);
+}
+// een straal van y0 tot y1 (px), midden x, breed b: het beeld loopt door tot onderaan en houdt zijn verhouding
+function hvStraal(t, x, y0, y1, b){
+  const im = hvIm('val_straal'); if (!imgReady(im)) return; const vol = b * im.naturalHeight / im.naturalWidth;
+  for (let y = y0, k = 0; y < y1 - 0.5 && k < 9; y += vol, k++){ const h = Math.min(vol, y1 - y); hvVel('val_straal', t + k * 0.31, x - b / 2, y, b, h, 0, h / vol); }
+}
+// een dun straaltje dat onderweg uiteenvalt: het vervaagt naar onderen (Amir)
+function hvSliert(m, t, x, y, lang, b, a){
+  const W = HAVEN.gleuf.water; ctx.save(); for (let k = 0; k < 6; k++){ const y0 = y + lang * k / 6, y1 = Math.min(W, y0 + lang / 6); if (y1 <= y0) break; ctx.globalAlpha = a * (1 - k / 6); hvVel('val_straal', t, m.x(x) - b * (1 - k * 0.09) / 2 * m.A, m.y(y0), b * (1 - k * 0.09) * m.A, (y1 - y0) * m.A + 0.5, k / 6, (k + 1) / 6); } ctx.restore();
+}
+// de losse bakken: elke bak hangt met zijn ring aan een pen, zwaait als een slinger en loopt vol onder de straal. Voorbij het midden kantelt hij en giet hij leeg
+let hvBakken = [], hvPlons = { x: 27.2, v: 0 }, hvDoel = -1.6;
+function hvBakPlek(i){ const R = HAVEN.rad, a = i / R.n * Math.PI * 2 + hvDraai; return { x: R.x + Math.cos(a) * R.pen * R.r, y: R.y + Math.sin(a) * R.pen * R.r, h: ((a / Math.PI * 180 + 180) % 360 + 360) % 360 - 180 }; }
+function hvBakPunt(p, b, u, v){ const R = HAVEN.rad, dx = u * R.bak * 0.82, dy = (v - R.oog) * R.bak, c = Math.cos(b.th), s = Math.sin(b.th); return [p.x + dx * c - dy * s, p.y + dx * s + dy * c]; }   // u: -0.5 tot 0.5, v: 0 tot 1 op de plaat
+function hvBakkenStap(dt){
+  const R = HAVEN.rad, S = HAVEN.straal, K = R.kantel, t = stadNu(), d = Math.min(dt, 0.04); let giet = 0, gx = 0, doel = R.y - Math.sqrt(R.r * R.r - (S.x - R.x) ** 2) + 0.03;
+  for (let i = 0; i < R.n; i++){
+    const p = hvBakPlek(i), b = hvBakken[i] || (hvBakken[i] = { th: 0, om: 0, vol: p.h > -80 && p.h < K[0] ? 1 : 0, giet: 0 });
+    const kan = p.h < K[1] ? (p.h - K[0]) / (K[1] - K[0]) : (K[3] - p.h) / (K[3] - K[2]), k = Math.max(0, Math.min(1, kan)), onder = p.y + 0.3 > HAVEN.gleuf.water;
+    const mond = hvBakPunt(p, b, 0, R.mond), in1 = p.h < 0 && Math.abs(S.x - mond[0]) < 0.25 * R.bak / 0.68;
+    if (in1){ if (p.h < -45) doel = mond[1] + 0.03; if (hvNat > 0.6){ b.vol = Math.min(1, b.vol + d * 1.3); b.om += (S.x - mond[0]) * -9 * d + (Math.random() - 0.5) * 7 * d; } }
+    const wiebel = 0.05 * hvV * Math.sin(t * 3.1 + i * 1.9) + 0.035 * hvV * Math.sin(t * 4.7 + i * 4.1) + 0.012 * Math.sin(t * 1.3 + i);
+    b.om += (-R.slag * R.slag * (b.th - 1.15 * k * k * (3 - 2 * k) - wiebel) - (onder ? 5 : R.rem) * b.om) * d; b.th += b.om * d;
+    b.giet = 0; if (b.vol > 0 && b.th > 0.42){ b.giet = Math.min(1, (b.th - 0.42) * 2.4) * Math.min(1, b.vol * 3); b.vol = Math.max(0, b.vol - b.giet * d * 1.1); }
+    if (onder && p.h > 60 && p.h < 120) b.vol = 0;
+    if (b.giet > 0.05){ giet += b.giet; gx += b.giet * hvBakPunt(p, b, 0.5, R.mond)[0]; }
+  }
+  hvDoel += (doel - hvDoel) * Math.min(1, dt * 16);
+  if (giet > 0) hvPlons.x += (gx / giet - hvPlons.x) * Math.min(1, dt * 6); hvPlons.v += (Math.min(1, giet) - hvPlons.v) * Math.min(1, dt * 4);
+}
+function hvBakTeken(m, i, im, dx, dy, al){
+  const R = HAVEN.rad, p = hvBakPlek(i), b = hvBakken[i]; if (!b || !im) return; const h = R.bak * m.A, w = h * 0.822;
+  ctx.save(); ctx.globalAlpha = al; ctx.translate(m.x(p.x + dx), m.y(p.y + dy)); ctx.rotate(b.th); ctx.drawImage(im, -w / 2, -R.oog * h, w, h); ctx.restore();
+}
+function hvNevel(m, x, y, b, a, t, zaad){             // een zachte wolk van fijne druppels
+  if (a < 0.02) return; ctx.save(); for (let i = 0; i < 6; i++){ const u = (t * (0.12 + 0.05 * vhsKans(i, zaad)) + vhsKans(i, zaad + 1)) % 1, xx = m.x(x + (vhsKans(i, zaad + 2) - 0.5) * b + 0.12 * Math.sin(t * 0.7 + i)), yy = m.y(y - 0.4 * u * b), rr = (0.22 + 0.3 * u) * b * m.A;
+    const g = ctx.createRadialGradient(xx, yy, 0, xx, yy, rr); g.addColorStop(0, 'rgba(226,238,238,' + (0.26 * a * Math.sin(Math.PI * u)).toFixed(3) + ')'); g.addColorStop(1, 'rgba(226,238,238,0)'); ctx.fillStyle = g; ctx.fillRect(xx - rr, yy - rr, 2 * rr, 2 * rr); } ctx.restore();
+}
 function hvRadTeken(m, t){
-  const R = HAVEN.rad, S = HAVEN.straal, im = hvIm('rad'); if (!imgReady(im) || R.x - R.r > m.r) return;
-  const d = 2 * R.r * m.A, x = m.x(R.x), y = m.y(R.y);
-  if (!hvBak.schim){ const c = hvBak.schim = document.createElement('canvas'); c.width = c.height = 300; const g = c.getContext('2d'); g.filter = 'blur(4px)'; g.drawImage(im, 8, 8, 284, 284); g.filter = 'none'; g.globalCompositeOperation = 'source-in'; g.fillStyle = 'rgb(38,24,14)'; g.fillRect(0, 0, 300, 300); }
-  const draai = (b, dx, dy, a) => { ctx.save(); ctx.globalAlpha = a; ctx.translate(x + dx * m.A, y + dy * m.A); ctx.rotate(hvDraai); ctx.drawImage(b, -d / 2, -d / 2, d, d); ctx.restore(); };
-  draai(hvBak.schim, -0.075, 0.095, 0.5);
+  const R = HAVEN.rad, S = HAVEN.straal, im = hvIm('rad'), bi = hvIm('waterbak'); if (!imgReady(im) || R.x - R.r - 0.5 > m.r || R.x + R.r + 0.5 < m.l) return;
+  const d = 2 * R.r * m.A, x = m.x(R.x), y = m.y(R.y), W = HAVEN.gleuf.water, nat = hvNat;
+  const draai = (b, dx, dy, a) => { if (!b) return; ctx.save(); ctx.globalAlpha = a; ctx.translate(x + dx * m.A, y + dy * m.A); ctx.rotate(hvDraai); ctx.drawImage(b, -d / 2, -d / 2, d, d); ctx.restore(); };
+  draai(hvSchim('schim', im), -0.075, 0.095, 0.5); for (let i = 0; i < R.n; i++) hvBakTeken(m, i, hvSchim('bakschim', bi), -0.09, 0.11, 0.42);
   // de goot komt uit een gat in de muur van de molen, en er loopt water door zolang de sluis open is
   hvVlak(m, [[25.508, -2.620], [25.569, -2.653], [25.644, -2.639], [25.682, -2.582], [25.682, -2.337], [25.616, -2.261], [25.531, -2.280], [25.493, -2.384]], 'rgb(38,26,18)');
   hvZet(hvIm('goot'), m, 25.55, -2.62, 1.284, 1.015);
-  if (hvNat > 0.05){ ctx.save(); ctx.globalAlpha = 0.85 * hvNat; hvVlak(m, [[25.659, -2.516], [26.022, -2.393], [26.494, -2.205], [26.654, -2.157], [26.645, -2.106], [26.588, -2.063], [26.522, -2.058], [26.475, -2.091], [26.447, -2.190], [26.400, -2.209], [26.022, -2.337], [25.668, -2.478]], 'rgb(120,170,178)');
-    ctx.fillStyle = 'rgb(214,234,236)'; for (let i = 0; i < 7; i++){ const u = (t * 0.55 + i / 7) % 1; ctx.globalAlpha = 0.7 * hvNat * Math.sin(Math.PI * u); hvVlak(m, [0, 1, 2, 3].map(k => { const v = 25.70 + 0.72 * u + (k === 1 || k === 2 ? 0.08 : 0); return [v, -2.475 + (v - 25.70) * 0.375 + (k > 1 ? 0.012 : 0)]; }), 'rgb(214,234,236)'); } ctx.restore(); }
+  if (nat > 0.05){ ctx.save(); ctx.globalAlpha = 0.92 * nat; hvVlak(m, [[25.659, -2.516], [26.022, -2.393], [26.494, -2.205], [26.654, -2.157], [26.645, -2.106], [26.588, -2.063], [26.522, -2.058], [26.475, -2.091], [26.447, -2.190], [26.400, -2.209], [26.022, -2.337], [25.668, -2.478]], 'rgb(96,146,156)');
+    ctx.clip(); ctx.translate(m.x(25.64), m.y(-2.51)); ctx.rotate(0.375 - Math.PI / 2); hvStraal(t, 0, 0, 1.15 * m.A, 0.21 * m.A); ctx.restore(); }   // hetzelfde water, plat in de goot
   { const g = ctx.createLinearGradient(m.x(25.55), 0, m.x(25.66), 0); g.addColorStop(0, 'rgba(30,20,14,0.85)'); g.addColorStop(1, 'rgba(30,20,14,0)'); hvVlak(m, [[25.550, -2.563], [25.663, -2.563], [25.663, -2.285], [25.550, -2.327]], g); }
-  draai(im, 0, 0, 1); hvBakWater(m, t);
-  if (hvNat > 0.01){                                  // het water valt, en trekt van boven weg als je het afzet
-    const y0 = hvStroomt ? S.y0 : S.y0 + (S.y1 - S.y0) * (1 - hvNat), y1 = hvStroomt ? S.y0 + (S.y1 - S.y0) * hvNat : S.y1;
-    ctx.save(); ctx.globalAlpha = 0.9; waterValGordijn(m.x(S.x - S.b / 2), m.x(S.x + S.b / 2), m.y(y0), m.y(y1), WATER.soort.fontein.v * 0.8, 17, false, 0); ctx.restore();
-    if (hvNat > 0.9 || !hvStroomt) hvSchuim(m, S.x, S.y1, 0.12, 0.05, 12, 17, hvNat);
+  draai(im, 0, 0, 1);
+  // de straal: tot in de bak die eronder hangt, of op de rand van het rad. Zet je de sluis dicht, dan trekt hij van boven weg
+  if (nat > 0.01){
+    const y1 = hvDoel, y0 = hvStroomt ? S.y0 : S.y0 + (y1 - S.y0) * (1 - nat), ye = hvStroomt ? S.y0 + (y1 - S.y0) * nat : y1, a = hvStroomt ? Math.max(0, nat - 0.8) * 5 : nat;
+    hvStraal(t, m.x(S.x), m.y(y0), m.y(ye), S.b * m.A);
+    ctx.save(); ctx.globalAlpha = a; hvVel('val_plons', t, m.x(S.x) - 0.40 * m.A, m.y(y1) - 0.30 * m.A, 0.8 * m.A, 0.29 * m.A, 0, 0.78); ctx.restore();
   }
-  // druppels van de schoepen: ze vallen van de natte kant (rechts) naar het water onder de kade
+  // de bakken, met een laagje water op de rand; wat er te veel in valt loopt over, en onderaan gieten ze leeg
+  for (let i = 0; i < R.n; i++){
+    const b = hvBakken[i]; if (!b) continue; const p = hvBakPlek(i), over = b.vol > 0.9 && p.h > -84 && p.h < 30 ? hvNat * (0.55 + 0.45 * Math.sin(t * 2.3 + i * 2)) * Math.max(0, 1 - Math.abs(p.h + 50) / 80) : 0;
+    if (b.vol > 0.05 && b.th < 0.4){ const [lx, ly] = hvBakPunt(p, b, -0.47, R.mond + 0.02), [rx, ry] = hvBakPunt(p, b, 0.47, R.mond + 0.02), bol = 0.05 * b.vol; ctx.save(); ctx.fillStyle = 'rgb(104,152,160)'; ctx.strokeStyle = 'rgb(222,238,238)'; ctx.lineWidth = Math.max(1, 0.012 * m.A); ctx.beginPath(); ctx.moveTo(m.x(lx), m.y(ly));
+      ctx.bezierCurveTo(m.x(lx + 0.15), m.y(ly - bol * (1.2 + 0.7 * Math.sin(t * 5 + i))), m.x(rx - 0.15), m.y(ry - bol * (1.2 - 0.7 * Math.sin(t * 5 + i))), m.x(rx), m.y(ry)); ctx.stroke(); ctx.fill(); ctx.restore(); }
+    hvBakTeken(m, i, imgReady(bi) && bi, 0, 0, 1);
+    if (over > 0.05) for (const u of [-0.44, 0.44]){ const [ox, oy] = hvBakPunt(p, b, u, R.mond + 0.01); if (oy < W) hvSliert(m, t + u + i * 0.3, ox, oy, 0.5 + 0.35 * over * (u > 0 ? 1 : 0.7), 0.07 + 0.05 * over, 0.9 * over); }
+    const uit = hvV * Math.max(0, 1 - Math.abs(Math.abs(p.h) - 150) / 48);              // net uit het water: hij druipt nog
+    if (uit > 0.05) for (const u of [-0.3, 0.02, 0.31]){ const [ox, oy] = hvBakPunt(p, b, u, 0.97); if (oy < W) hvSliert(m, t + u * 3 + i * 0.3, ox, oy, 0.5 * uit, 0.05, 0.75 * uit); }
+    if (b.giet > 0.05){ const [ox, oy] = hvBakPunt(p, b, 0.42, R.mond); if (oy < W){ ctx.save(); ctx.globalAlpha = Math.min(1, b.giet * 1.6); hvStraal(t + i, m.x(ox), m.y(oy), m.y(W + 0.04), (0.10 + 0.18 * b.giet) * m.A); ctx.restore(); } }
+  }
+  hvNevel(m, S.x, hvDoel, 0.8, nat * hvV, t, 11);
+  // losse druppels van de natte kant
   ctx.save(); ctx.fillStyle = 'rgb(214,232,236)';
-  for (let i = 0; i < 26; i++){ const w = t * (0.8 + 0.5 * vhsKans(i, 2)) + vhsKans(i, 1) * 7, u = w % 1, k = Math.floor(w), h = -0.9 + 1.7 * vhsKans(k, i), xx = R.x + Math.cos(h) * R.r * 0.95, y0 = R.y + Math.sin(h) * R.r * 0.95, yy = y0 + 1.5 * u * u;
-    if (yy > HAVEN.gleuf.water || xx > m.r) continue; ctx.globalAlpha = 0.75 * (1 - u * 0.5) * Math.min(1, hvV * 1.5) * hvNat; ctx.fillRect(m.x(xx), m.y(yy), Math.max(1, 0.011 * m.A), (0.03 + 0.09 * u) * m.A); }
+  for (let i = 0; i < 30; i++){ const w = t * (0.8 + 0.5 * vhsKans(i, 2)) + vhsKans(i, 1) * 7, u = w % 1, k = Math.floor(w), h = -1.3 + 2 * vhsKans(k, i), xx = R.x + Math.cos(h) * R.r * 0.98, yy = R.y + Math.sin(h) * R.r * 0.98 + 0.3 + 1.5 * u * u;
+    if (yy > W || xx > m.r) continue; ctx.globalAlpha = 0.75 * (1 - u * 0.5) * Math.min(1, hvV * 1.5) * nat; ctx.fillRect(m.x(xx), m.y(yy), Math.max(1, 0.011 * m.A), (0.03 + 0.09 * u) * m.A); }
   ctx.restore();
 }
-// het water in de bakken van het rad: onder de goot lopen ze vol, het gewicht trekt het rad rond, en onderaan lopen ze leeg. Het water blijft waterpas terwijl de bak draait
-let hvVol = [];
-function hvBakWater(m, t){
-  const R = HAVEN.rad, S = R.schoep, n = S.length, G = Math.PI / 180, x = m.x(R.x), y = m.y(R.y), [r0, r1] = R.bak.map(v => v * R.r * m.A);
-  for (let i = 0; i < n; i++){
-    const a = S[i] * G + hvDraai + 0.10, b = (S[(i + 1) % n] + (i === n - 1 ? 360 : 0)) * G + hvDraai - 0.045, h = (((a + b) / 2 / G + 180) % 360 + 360) % 360 - 180;   // h: waar de bak nu is
-    if (h < R.vol - 14 || h > R.leeg[1]){ hvVol[i] = 0; continue; }
-    if (h < R.vol + 10 && hvNat > 0.5) hvVol[i] = Math.max(hvVol[i] || 0, Math.min(1, (h - R.vol + 14) / 24));   // onder de straal
-    else if (hvVol[i] === undefined) hvVol[i] = 1;
-    const f = Math.min(hvVol[i] || 0, 1 - (h - R.leeg[0]) / (R.leeg[1] - R.leeg[0])) * 0.66; if (f < 0.1) continue;
-    const H = [[a, r0], [a, r1], [b, r0], [b, r1]].map(([q, r]) => y + Math.sin(q) * r), laag = Math.max(...H), top = laag - (laag - Math.min(...H)) * f, l = x - r1, d = 2 * r1;
-    ctx.save(); ctx.beginPath(); ctx.arc(x, y, r1, a, b); ctx.arc(x, y, r0, b, a, true); ctx.closePath(); ctx.clip();
-    const w = ctx.createLinearGradient(0, top, 0, top + 0.17 * m.A); w.addColorStop(0, 'rgba(96,146,156,0.85)'); w.addColorStop(0.35, 'rgba(48,88,102,0.8)'); w.addColorStop(1, 'rgba(18,34,44,0.75)');
-    const gx = x + Math.cos((a + b) / 2) * (r0 + r1) / 2, gb = (r1 - r0) * 0.9, ty = u => top + Math.sin(t * 4.5 + i * 2 + u * 5) * 0.007 * m.A;   // een golvend oppervlak
-    ctx.fillStyle = w; ctx.beginPath(); ctx.moveTo(l, laag + 2); ctx.lineTo(l, top); for (let j = 0; j <= 8; j++) ctx.lineTo(gx + (j / 4 - 1) * gb, ty(j / 8)); ctx.lineTo(l + d, top); ctx.lineTo(l + d, laag + 2); ctx.fill();
-    ctx.globalAlpha = 0.6; ctx.strokeStyle = 'rgb(196,222,226)'; ctx.lineWidth = Math.max(0.8, 0.007 * m.A); ctx.beginPath(); for (let j = 0; j <= 8; j++) ctx[j ? 'lineTo' : 'moveTo'](gx + (j / 4 - 1) * gb, ty(j / 8)); ctx.stroke(); ctx.restore();
-    if (h > R.leeg[0] && hvV > 0.02){                                // leeglopen: een straaltje over de rand van de bak, naar het water onder de kade
-      const sx = x + Math.cos(b) * r1 * 1.06, sy = y + Math.sin(b) * r1 * 1.06, tot = m.y(HAVEN.gleuf.water) - sy, br = (0.007 + 0.016 * f) * m.A; if (tot <= 0) continue;
-      const g = ctx.createLinearGradient(0, sy, 0, sy + tot); g.addColorStop(0, 'rgba(190,216,222,0.1)'); g.addColorStop(0.12, 'rgba(190,216,222,0.6)'); g.addColorStop(1, 'rgba(190,216,222,0.18)'); ctx.save(); ctx.globalAlpha = Math.min(1, hvV * 2); ctx.fillStyle = g;
-      for (let j = 0; j < 3; j++) ctx.fillRect(sx + (j - 1) * br * 1.3 + Math.sin(t * 9 + i + j * 2) * 0.006 * m.A, sy + j * 0.02 * m.A, br * (j === 1 ? 1 : 0.5), tot); ctx.restore(); }
-  }
+function hvRadPlons(m, t){                           // onder de kade: de plons waar de bakken leeggieten, en de nevel erboven
+  const W = HAVEN.gleuf.water, v = hvPlons.v; if (v > 0.03){ ctx.save(); ctx.globalAlpha = Math.min(1, v * 1.3); const b = 0.9 + 0.35 * v; hvVel('val_plons', t, m.x(hvPlons.x - b / 2), m.y(W + 0.10) - b * 0.42 * m.A, b * m.A, b * 0.463 * m.A, 0, 1); ctx.restore(); }
+  // waar de bakken het water in gaan en er weer uit komen blijft het bruisen
+  if (hvV > 0.05) for (const [x, b, a, s] of [[25.32, 0.62, 0.55, 5], [27.1, 0.55, 0.45, 9]]){ ctx.save(); ctx.globalAlpha = a * hvV; hvVel('val_plons', t * 0.8 + s, m.x(x - b / 2), m.y(W + 0.07) - b * 0.2 * m.A, b * m.A, b * 0.2 * m.A, 0.56, 1); ctx.restore(); }
+  hvNevel(m, 26.9, W, 1.0, (0.05 + 0.3 * v) * hvNat * hvV, t, 23);
 }
 function hvVlak(m, P, kleur){ ctx.fillStyle = kleur; ctx.beginPath(); P.forEach(([a, b], i) => ctx[i ? 'lineTo' : 'moveTo'](m.x(a), m.y(b))); ctx.closePath(); ctx.fill(); }
 function hvGleufWater(m, y0, y1, a, t){
@@ -67857,7 +67901,7 @@ function hvKamer(groundY, scale, cx){
   if (!imgReady(im)) return;
   const x = cx + (T.x - world), y = groundY - T.h * A, d = T.d * A;
   const st = vhIm('aankleding/droogpaal'); if (imgReady(st)) ctx.drawImage(st, 0, st.naturalHeight * 0.4, st.naturalWidth, st.naturalHeight * 0.3, x - 0.055 * A, y, 0.11 * A, T.h * A);   // de stijl onder de as
-  ctx.save(); ctx.globalAlpha = 0.4; ctx.translate(x - 0.07 * A, y + 0.09 * A); ctx.rotate(hvDraai); if (hvBak.schim) ctx.drawImage(hvBak.schim, -d / 2, -d / 2, d, d); ctx.restore();
+  ctx.save(); ctx.globalAlpha = 0.4; ctx.translate(x - 0.07 * A, y + 0.09 * A); ctx.rotate(hvDraai); if (hvSchim('tandschim', im)) ctx.drawImage(hvBak.tandschim, -d / 2, -d / 2, d, d); ctx.restore();
   ctx.save(); ctx.translate(x, y); ctx.rotate(hvDraai); ctx.drawImage(im, -d / 2, -d / 2, d, d); ctx.restore();
 }
 // ---- de achtergrond van The Dye Court, per huis (VHA) ----

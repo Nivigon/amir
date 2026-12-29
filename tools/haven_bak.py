@@ -53,15 +53,14 @@ def gebouwen():
     g = lees(S + 'gevel.webp')[:1000]; g[..., :3] *= np.array((.90, .87, .85), np.float32); bewaar('aanbouw', g, 1000 * .60 / A)
     bewaar('pakhuis', sleutel(bron('pakhuis'), 10 ** 9), 3.62)
     bewaar('tandrad', sleutel(bron('tandrad'), 60, True), 1.45 * 2)                  # het rad op de as binnen in de molen
-    # het waterrad: de as precies in het midden, en de kieren naast de bakken dicht met donker nat hout (Grok liet ze wit)
-    a = cv2.imread(bron('waterrad')); cx, cy, r0 = 708, 683, 668; yy, xx = np.mgrid[:a.shape[0], :a.shape[1]]; ra, ho = np.hypot(xx - cx, yy - cy), np.arctan2(yy - cy, xx - cx)
-    band = (ra > 455) & (ra < 545); lab, k = nd.label((a.min(2) > 225) & band); wit = (np.r_[0, nd.sum(band, lab, range(1, k + 1))] > 300)[lab]
-    wit = nd.binary_dilation(wit, iterations=4) & band & (nd.binary_dilation(wit) | (a.min(2) > 50))
-    nerf = nd.gaussian_filter(np.random.default_rng(3).standard_normal((90, 2200)), (1.2, 14), mode='wrap'); nerf /= nerf.std(); n = nerf[np.clip(ra - 455, 0, 89).astype(int), ((ho + np.pi) / (2 * np.pi) * 2199).astype(int)]
-    a[wit] = (np.array((13, 20, 30), np.float32) * (1 + .22 * n[..., None])).clip(0, 255)[wit]
-    p = '/tmp/_waterrad.png'; cv2.imwrite(p, a); s = sleutel(p, 60, True); os.remove(p); ys, xs = np.where(255 - a.min(2) >= 14)
-    d = 255 - a.min(2); lab, k = nd.label(d < 14); vol = lab != lab[0, 0]; ys, xs = np.where(nd.binary_opening(vol, iterations=2)); x1, y1 = xs.min(), ys.min()
-    D = np.zeros((2 * r0, 2 * r0, 4), np.float32); leg(D, s, x1 - (cx - r0), y1 - (cy - r0)); bewaar('rad', D, 3.36)
+    # het waterrad: de as precies in het midden (een cirkel door de buitenrand), en de losse bak die eraan hangt (het midden van de ring is het draaipunt, HAVEN.rad.oog)
+    warm = np.array((.80, .92, 1.03), np.float32)                                    # Grok maakte het hout koel grijs: warmer, zoals de deuren van de molen
+    s = sleutel(bron('pronkrad'), 60, True); s[..., :3] *= warm; ho = np.radians(np.arange(0, 360, 2)); h, w = s.shape[:2]; P = []
+    for q in ho:
+        r = np.arange(0, max(h, w) * .52); x, y = np.clip(w / 2 + r * np.cos(q), 0, w - 1).astype(int), np.clip(h / 2 + r * np.sin(q), 0, h - 1).astype(int); k = np.where((s[y, x, 3] > 128) & (np.abs(r * np.cos(q)) < w / 2 - 1) & (np.abs(r * np.sin(q)) < h / 2 - 1))[0][-1]; P.append((x[k], y[k]))
+    P = np.array(P, float); c = np.linalg.lstsq(np.c_[2 * P, np.ones(len(P))], (P ** 2).sum(1), rcond=None)[0]; cx, cy = c[:2]; r0 = int(max(cx, cy, w - cx, h - cy)) + 1
+    D = np.zeros((2 * r0, 2 * r0, 4), np.float32); leg(D, s, r0 - cx, r0 - cy); print('rad: as', cx, cy, 'straal', np.sqrt(c[2] + cx * cx + cy * cy) / r0); bewaar('rad', D, 3.36)
+    s = sleutel(bron('waterbak'), 60, True, 24, 70); s[..., :3] *= warm; bewaar('waterbak', s, .85)
     s = lees(V + 'aankleding/spuwer.webp')[:215, :272][:, ::-1].copy(); s[..., 3] *= np.clip((s[..., :3].max(2) - 52) / 25, 0, 1) * (s[..., 3] > 235)
     yy, xx = np.mgrid[:215, :272]; s[..., 3] *= 1 - np.clip(yy - (62 + .385 * xx), 0, 1) * (xx < 185); s[131:, 200:214, 3] = 0; bewaar('goot', s)      # de schaduw van de oude steun eronder weg
 def boot():
@@ -91,6 +90,25 @@ def steiger():
     p[:, :4, :3] *= .5; p[:, -4:, :3] *= .5; p[-9:, :, :3] *= .5
     M = cv2.getPerspectiveTransform(np.float32([(0, 0), (B, 0), (B, H), (0, H)]), np.float32([(24, 2), (B - 24, 2), (B - 2, H - 2), (2, H - 2)]))
     p = cv2.warpPerspective(p, M, (B, H), flags=cv2.INTER_AREA); p[..., :3] /= np.maximum(p[..., 3:] / 255, .01); bewaar('loopplank', np.clip(p, 0, 255))
+def valwater():
+    """het vallende water: twee vellen van zestien beelden (4 x 4) uit een clip op zwart, de straal en de plons. Zwart wordt doorzichtig, de kleur gaat naar het water van de haven"""
+    c = cv2.VideoCapture(glob.glob(B + 'valwater_clip_grok_*.mp4')[0]); F = []
+    while True:
+        ok, f = c.read()
+        if not ok: break
+        F.append(f.astype(np.float32))
+    N, M, stap, van = 16, 6, 2, 30; g = [F[van + i * stap] for i in range(N + M)]
+    lus = [g[i] * min(1, (i + .5) / M) + g[N + i] * (1 - (i + .5) / M) if i < M else g[i] for i in range(N)]       # de laatste zes lopen over in de eerste
+    def vel(n, x0, x1, y0, y1, b, zacht):
+        h = round(b * (y1 - y0) / (x1 - x0)); V = np.zeros((4 * h, 4 * b, 4), np.float32); yy, xx = np.mgrid[:h, :b]
+        for i, f in enumerate(lus):
+            f = cv2.resize(f[y0:y1, x0:x1], (b, h), interpolation=cv2.INTER_AREA); a = f.max(2, keepdims=True) / 255; k = f / np.maximum(a, .02); a = np.clip((a - .05) / .62, 0, 1); L = k.mean(2, keepdims=True)
+            k = (L + (k - L) * .38) * np.array((.90, .92, .90), np.float32)
+            a[..., 0] *= zacht(xx / b, yy / h); V[i // 4 * h:(i // 4 + 1) * h, i % 4 * b:(i % 4 + 1) * b] = np.dstack([k, a * 255])
+        bewaar(n, V, q=86); print(n, 'cel', b, h)
+    rnd = lambda u, z: np.clip(np.minimum(u, 1 - u) / z, 0, 1)
+    vel('val_straal', 318, 610, 0, 560, 132, lambda u, v: rnd(u, .06))
+    vel('val_plons', 20, 908, 500, 912, 380, lambda u, v: rnd(u, .08) * np.clip(v / .3, 0, 1) * np.clip((1 - v) / .12, 0, 1))
 def grond():
     """de voet van een trap: de grond van de stad onder de muur, met de zandstenen zijkant van een terras (kop_C) naar het water, en naar onderen donker"""
     b, h = round(3.84 * A), round(1.75 * A); s = maat(lees(S + 'straat_onder.webp'), 1075 / 324 * A, 334 / 324 * A); s = np.tile(s, (3, 3, 1))[60:60 + h, 100:100 + b].copy()
@@ -172,4 +190,4 @@ def golven():
     for i in range(0, T, 6):
         p = U + 'golf_%d.webp' % (i // 6 + 1); Image.fromarray(np.vstack(vellen[i:i + 6]).clip(0, 255).astype(np.uint8)[..., [2, 1, 0, 3]]).save(p, quality=60, alpha_quality=55, method=6); print(p, os.path.getsize(p) // 1024, 'KB')
 if __name__ == '__main__':
-    for f in [globals()[k] for k in sys.argv[1:]] or [gebouwen, boot, steiger, grond, spullen, voorlaag, verte, water, golven]: f()
+    for f in [globals()[k] for k in sys.argv[1:]] or [gebouwen, boot, steiger, grond, spullen, valwater, voorlaag, verte, water, golven]: f()
