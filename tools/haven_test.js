@@ -39,6 +39,9 @@ async function lopen(){
   await g.zet(31.8, 0.21); await K.press('ArrowDown', { delay: 60 }); await loop('omlaag bij de rechter paal: de trap af', 'ArrowLeft', 27, 2.148);
   await loop('terug naar links over de steiger', 'ArrowLeft', 18, 2.148); await loop('de linker trap op', 'ArrowLeft', 10, 0.21);
   await g.zet(12.2, 1.2); await p.waitForTimeout(400); const v0 = await g.waar(); await p.setViewportSize({ width: 1280, height: 720 }); await p.waitForTimeout(800); const v1 = await g.waar(); zeg(Math.abs(v0.a - v1.a) < 0.02 && Math.abs(v0.y - v1.y) < 0.03, 'een ander venster: zelfde plek op de trap', { v0, v1 });
+  // op een groot scherm ligt alles verder uit elkaar: ook dan mag de rand van het level (rand) hem niet onder de rechter trap tegenhouden
+  await p.setViewportSize({ width: 1920, height: 1080 }); await p.waitForTimeout(800); await g.zet(28.2, 2.148); await K.down('ArrowRight'); const trap = await p.waitForFunction(() => vhA(world) + HAVEN.nul > 30.5, null, { timeout: 15000 }).then(() => true, () => false); await K.up('ArrowRight'); zeg(trap, 'op 1920 breed de rechter trap op', await g.waar());
+  await p.setViewportSize({ width: 1280, height: 720 }); await p.waitForTimeout(800);
   const f0 = await p.evaluate(() => filterTraagTot); await p.waitForTimeout(1500); zeg(await p.evaluate(() => filterTraagTot) === f0, 'geen dure filters (slow in F9)');
   await g.stop();
 }

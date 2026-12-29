@@ -11,6 +11,10 @@ watermolen (het rad draait door een gleuf in de kade), en de trap weer omhoog.
 - **Hoogtes.** Drie loopvlakken: de galerij, de straat en de kade, en de steiger (net zo laag als de hofvloer van The Dye Yard). De steiger is
   net zo diep als de gewone vloer, en Amirs voeten staan er even ver van de rand als op straat (`HAVEN.dek`). Twee varianten, met de knop `Jetty` linksboven (`hvGrond`), tot Tom kiest: `Wood` (standaard,
   `steiger.webp`: planken in de lengte, en `steiger_onder.webp`: de balk, schoren en palen van de eerste steiger) en `Ground` (`straat.webp`, en eronder loopt de aarde door tot onderin beeld, zonder water). Onder de kade loop je door.
+- **Onder de trappen** ligt gewone stadsgrond met een zandstenen zijkant naar het water (`grondvoet.webp`: `straat_onder` plus `kop_C` van een kleiterras, in de kleur van de stad),
+  naar onderen donker. Naast de trappen de begraven poort en voorraadkamer van de hof (`aarde_links`, `aarde_rechts`).
+- **Zwarte voorlaag** (`HAVEN.voor`, aan het eind van `hvVoor`): silhouetten van de spullen van de haven, met de schuif van `VHV.par`. Alleen bij de trappen: losse palen midden voor de steiger lazen als zwarte stompen.
+- **De rand van het level** (`rand`) telt in pixels, de haven in Amir: op een groot scherm hield `rand: 2000` hem onder de rechter trap tegen. Nu 6000; `loop` is de echte grens.
 - **De boot.** Aan dek (`hvAanDek`) komt de zijkant van de boot voor zijn voeten langs (`boot_voor`, in `hvVoor`), het meest bij de boeg en de steven.
   Lopend blijf je aan boord (`HAVEN.reling`, in `hvStap`). Bij de loopplank (`HAVEN.plank`, met een pijl) zak je met een keer omlaag op de steiger; de rest van het dek is dicht.
   De plank is voorlopig: een stuk van de kajuitdeur, geen eigen Grok-plaat.
@@ -35,7 +39,7 @@ watermolen (het rad draait door een gleuf in de kade), en de trap weer omhoog.
 ## Assets
 
 `python3 tools/haven_bak.py` maakt alles in `design/stad/haven/` uit de zes Grok-platen in `bron/` en stukken van The Dye Yard (of een deel: `gebouwen`, `boot`,
-`steiger`, `spullen`, `verte`, `water`, `golven`). Daarna `tools/gen-offline-manifest.py`.
+`steiger`, `grond`, `spullen`, `voorlaag`, `verte`, `water`, `golven`). Daarna `tools/gen-offline-manifest.py`.
 
 Een spelbeeld van Kofara als enige referentie gaf Grok meteen de goede stijl. Voor losse spullen werkte "flat orthographic front elevation like a stage prop cut out of board".
 

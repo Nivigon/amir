@@ -11994,7 +11994,7 @@ const STAD_27 = {
   lagen: 'stad_dag',
   start: -6000,                                     // vhStap zet hem op verfhof.start, op straat voor de poort
   verfhof: { x: -6000, haven: true, start: 4.6 - 9.574, loop: [0.45 - 9.574, 32.6 - 9.574], zicht: [0 - 9.574, 33 - 9.574] },
-  view: 0.8, hpBalk: true, zicht: true, sneak: true, camera: true, rand: 2000, speerInHand: true, combo: true, camKlem: true,
+  view: 0.8, hpBalk: true, zicht: true, sneak: true, camera: true, rand: 6000, speerInHand: true, combo: true, camKlem: true,
   vredig: true, geenEinde: true, dakRand: true, doorval: true,
   stad: { seed: 27, moskee: false, lucht: { vogels: 'wit' },
     gevels: [], galerijen: [], trappen: [], voet: [],
@@ -67603,18 +67603,19 @@ const HAVEN = Object.assign({}, VERFHOF_HOF, {
   golf: { n: 24, b: 11, fps: 5 },                    // het bewegende water: beelden per lus (vier vellen van zes), de breedte in Amir, beelden per tel
   verte: { ver: 0.30, oever: 0.52, mid: 18, hz: -0.28, hoog: 2.6 },   // de parallax van de twee lagen aan de overkant, en de waterlijn
   tandrad: { x: -70380, h: 1.45, d: 2.5 },              // het rad op de as in de molen: waar, hoe hoog zijn midden, hoe groot (Amir)
-  geluid: 0.34
+  geluid: 0.34,
+  voor: [['voor_netten', 8.3, 0.72, 3.2, 2.9], ['voor_lading', 12.6, 2.06, 5.2, 1.7], ['voor_lading', 30.1, 2.06, 5.2, 1.7, true], ['voor_netten', 34.6, 0.72, 3.2, 2.9, true]]   // de zwarte voorlaag: plaat, midden, bovenkant, breed, hoog, gespiegeld
 });
 let hvGrond = false, hvKnop = null, hvAanDek = false, hvPlankT = 0, hvIms = null, hvDraai = 0, hvV = 1, hvStroomt = true, hvNat = 1, hvBak = {}, hvZachtBak = {};
 function hvAan(){ return !!(level && level.verfhof && level.verfhof.haven && !sandbox); }
 function vhMaten(lv){ VERFHOF = lv && lv.verfhof && lv.verfhof.haven ? HAVEN : VERFHOF_HOF; }
-const HV_PLATEN = ['molen', 'aanbouw', 'rad', 'goot', 'pakhuis', 'boot', 'boot_spiegel', 'boot_ver', 'boot_voor', 'steiger', 'steiger_onder', 'trapvoet', 'loopplank', 'balen', 'vuurpaal', 'meerpaal', 'amforen', 'nettenrek', 'kist',
+const HV_PLATEN = ['molen', 'aanbouw', 'rad', 'goot', 'pakhuis', 'boot', 'boot_spiegel', 'boot_ver', 'boot_voor', 'steiger', 'steiger_onder', 'grondvoet', 'voor_netten', 'voor_lading', 'loopplank', 'balen', 'vuurpaal', 'meerpaal', 'amforen', 'nettenrek', 'kist',
                    'ver', 'oever', 'water', 'golf_1', 'golf_2', 'golf_3', 'golf_4', 'huizen_l', 'huizen_r'];
 const hvIm = s => vhIm(HAVEN.map + s);
 function hvLaad(){
   hvStroomt = true; hvV = hvNat = 1; hvBak = {};
   HV_PLATEN.forEach(hvIm); [1, 3, 4, 5].forEach(vhDoekIm);
-  ['hof/hof_muur_rechts', 'hof/hof_deurblok', 'hof/hof_deur_dicht', 'hof/pilaar_a1', 'hof/trapwand_links', 'hof/trapwand_rechts', 'brug/brug_straat', 'brug/brug_band_a', 'brug/brug_band_b',
+  ['hof/hof_muur_rechts', 'hof/hof_deurblok', 'hof/hof_deur_dicht', 'hof/pilaar_a1', 'hof/trapwand_links', 'hof/trapwand_rechts', 'hof/aarde_links', 'hof/aarde_rechts', 'brug/brug_straat', 'brug/brug_band_a', 'brug/brug_band_b',
    'aankleding/droogpaal', 'design/stad/galerij', 'design/stad/verte/palm_01'].forEach(vhIm);
   if (!vhImgs.straat){ vhImgs.straat = loadAny(['design/stad/straat.webp']); vhImgs.onder = loadAny(['design/stad/straat_onder.webp']); }
   deurLaad(); fakkelLaad();
@@ -67715,6 +67716,8 @@ function hvTeken(groundY, scale, cx){
   hvWater((c, a, b, br, ho, al) => { if (!c) return; ctx.globalAlpha = al == null ? 1 : al; ctx.drawImage(c, m.x(a), m.y(b), br * m.A, ho * m.A); ctx.globalAlpha = 1; }, V, m); ctx.restore();
   // de straat links, en rechts voorbij de trap
   vhGrondTeken(m0, -1e4, 10.95 - HAVEN.nul, HAVEN.zijY); vhGrondTeken(m0, 31.6 - HAVEN.nul, 1e4, HAVEN.zijY);
+  // de oude poort en de voorraadkamer in de aarde naast de trappen, zoals in de hof van The Dye Yard
+  hvZet(vhIm('hof/aarde_links'), m, 4.37, 0.5556, 6.5021, 3); hvZet(vhIm('hof/aarde_rechts'), m, 31.6, 0.5556, 6.7984, 3);
   const st = vhImgs.straat;
   if (imgReady(st)){ const k = st.naturalWidth / 1572, b = 1572 / 318, h = 266 / 318;
     for (const [l, r] of [[m.l, 10.95], [31.1, m.r]]){ if (r <= l || l > m.r || r < m.l) continue;
@@ -67761,7 +67764,9 @@ function hvTeken(groundY, scale, cx){
   hvZacht(m, 22.4, D + 0.02, 8.2, 0.48, 0.05, 'rgba(18,12,10,0.36)'); hvZacht(m, 13.8, D, 8.5, 0.08, 0.03, 'rgba(18,12,10,0.34)');
   hvProp('meerpaal', m, 16.6, D + 0.14, 0.42); hvProp('nettenrek', m, 17.75, D + 0.14, 0.92); hvProp('kist', m, 20.1, D + 0.14, 0.50); hvProp('meerpaal', m, 21.75, D + 0.14, 0.42, true); hvProp('balen', m, 28.35, D + 0.14, 0.66, true);
   hvPlank(m); hvTouwen(m); if (!hvGrond) for (let x = 13.4; x < 29; x += 0.92) hvSchuim(m, x, D + 1.13, 0.2, 0.04, 3, Math.round(x * 10), 0.7);
-  for (const x of [10.645, 28.575]){ hvZet(hvIm('trapvoet'), m, x, 2.3, 3.32, 0.722); }
+  // onder de trappen de grond van de stad, met een zijkant van zandsteen naar het water; bij Ground loopt hij door en wordt hij alleen donker
+  if (hvGrond){ const g = ctx.createLinearGradient(0, m.y(D + 0.55), 0, m.y(D + 1.55)); g.addColorStop(0, 'rgba(20,17,20,0)'); g.addColorStop(1, 'rgb(20,17,20)'); ctx.fillStyle = g; ctx.fillRect(m.x(10.95), m.y(D + 0.55), 20.65 * m.A, (m.onder - D - 0.55) * m.A); }
+  else { hvZet(hvIm('grondvoet'), m, 10.62, 2.40, 3.84, 1.75); hvZet(hvIm('grondvoet'), m, 28.07, 2.40, 3.84, 1.75, true); }
   // boven op straat en op de kade
   hvProp('balen', m, 9.75, 0.13, 0.80); hvProp('kist', m, 7.02, 0.15, 0.50); hvProp('vuurpaal', m, 23.05, 0.12, 1.42, true); hvProp('amforen', m, 29.2, 0.12, 0.66, true);
   hvZet(z('design/stad/verte/palm_01'), m, 30.5 - 0.771, 0.10 - 3.236, 1.543, 3.236);
@@ -67828,7 +67833,9 @@ function hvTouw(m, x1, y1, x2, y2, zak){
 function hvVoor(m0){ const m = hvMaat(m0), bv = hvIm('boot_voor');
   if (hvAanDek && imgReady(bv)){ ctx.save(); ctx.beginPath(); ctx.rect(m.x(vhA(playerX()) + HAVEN.nul - 0.8), m.y(-0.1), 1.6 * m.A, 1.16 * m.A); ctx.clip(); hvZet(bv, m, 12.5, 1.5 - 3.402 + 500 / 216, 10.1, 160 / 216); hvPlank(m); hvTouwen(m); ctx.restore(); }
   hvPlankPijl(m);
-  hvZet(vhIm('hof/trapwand_links'), m, 10.62, -0.031, 3.3642, 2.463); hvZet(vhIm('hof/trapwand_rechts'), m, 28.55, -0.031, 3.3642, 2.463); }
+  hvZet(vhIm('hof/trapwand_links'), m, 10.62, -0.031, 3.3642, 2.463); hvZet(vhIm('hof/trapwand_rechts'), m, 28.55, -0.031, 3.3642, 2.463);
+  // de zwarte voorlaag, vlak voor de camera (HAVEN.voor), alleen bij de trappen
+  const cam = vhA(world) + HAVEN.nul; for (const [n, mid, y, b, h, f] of HAVEN.voor) hvZet(hvIm(n), m, mid - b / 2 + (mid - cam) * VHV.par, y, b, h, f); }
 // de kamers: lading in het pakhuis, en in de molen het tandrad op de as van het waterrad
 function hvKamer(groundY, scale, cx){
   const b = binnenBij(world); if (!b || !b.hof) return;
