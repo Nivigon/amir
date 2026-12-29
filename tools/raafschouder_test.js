@@ -1,0 +1,46 @@
+// Ring of Ravens: de raaf op de schouder van de vuurspuwer (SRAAF), in het testlevel Mwenge 14 en met de sandboxknop. Met de echte toetsen.
+// node tools/raafschouder_test.js [map voor de afdrukken]
+const { chromium } = require('playwright');
+const http = require('http'), fs = require('fs'), path = require('path');
+const ROOT = path.resolve(__dirname, '..'), shots = process.argv[2] || null;
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.json': 'application/json', '.mp3': 'audio/mpeg', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.woff2': 'font/woff2' };
+const srv = http.createServer((q, r) => {
+  const p = decodeURIComponent(q.url.split('?')[0]);
+  fs.readFile(path.join(ROOT, p), (e, d) => { if (e){ r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': TYPES[path.extname(p)] || 'application/octet-stream' }); r.end(d); });
+}).listen(0, async () => {
+  if (shots) fs.mkdirSync(shots, { recursive: true });
+  const browser = await chromium.launch(), fouten = new Set(); let mis = 0;
+  const meld = (ok, wat) => { console.log((ok ? 'ok   ' : 'MIS  ') + wat); if (!ok) mis++; };
+  const page = await (await browser.newContext({ viewport: { width: 1280, height: 720 } })).newPage(), K = page.keyboard;
+  page.on('pageerror', e => fouten.add('fout: ' + e.message)); page.on('response', r => { if (r.status() >= 400) fouten.add(r.status() + ' ' + r.url()); });
+  await page.goto('http://127.0.0.1:' + srv.address().port + '/index.html');
+  await page.waitForFunction(() => typeof VUUR_LEVELS !== 'undefined'); await page.waitForTimeout(1500);
+  const speel = async i => {
+    await page.evaluate(i => { showMenu('menuLab'); document.getElementById('btnVuur').click(); document.getElementById('cardsVuur').children[i].click(); document.getElementById('btnplayVuur').click(); }, i);
+    await page.waitForTimeout(500); await page.evaluate(() => { if (duoKeuzeOpen()) duoKeuzeStart(); if (!running) beginPlay('normal'); });
+    await page.waitForFunction(() => running && !laadWacht && vuurAan(), null, { timeout: 90000 }); await page.waitForTimeout(500);
+  };
+  await speel(13);
+  meld(await page.evaluate(() => level.name === 'Mwenge 14: Ring of Ravens' && sraafAan() && vsBash() && !vsBashKeuze()), 'Mwenge 14 start met de raaf en de basiskit');
+  meld(await page.evaluate(() => { const D = sraaf.data; return Object.keys(va.data.sets).filter(n => n !== 'renslag').every(n => D.sets[n] && D.sets[n].length === va.data.sets[n].b.length && D.sets[n].every(e => D.vak[e[4] ? 'v' + Math.abs(e[4]) : 'r' + e[2]])); }), 'elk beeld van elke set heeft een plek en een plaatje');
+  meld(await page.evaluate(() => SRAAF.open.concat(SRAAF.slag, SRAAF.dicht).every(n => sraaf.data.vak['v' + n])), 'elk vleugelbeeld bestaat');
+  await page.evaluate(() => { for (const [, o] of islotVijanden()) o.x -= 90000; });
+  if (shots) await page.screenshot({ path: path.join(shots, 'staan.png') });
+  meld(await page.evaluate(() => sraafVleugel(sraafPlek(vaNu.set, vaNu.f)) === 0), 'staand zijn zijn vleugels dicht');
+  await K.down('ArrowUp'); await page.waitForTimeout(260);
+  meld(await page.evaluate(() => !onGround && sraafVleugel(sraafPlek(vaNu.set, vaNu.f)) < 0), 'in de sprong fladdert hij'); await K.up('ArrowUp');
+  await page.waitForFunction(() => onGround && srNu.dicht > 0.4); meld(await page.evaluate(() => sraafVleugel(sraafPlek(vaNu.set, vaNu.f)) === 0), 'na de landing gaan ze weer dicht');
+  await K.press('v'); await page.waitForFunction(() => vaNu.set === 'rol' && vaNu.f > 8, null, { timeout: 5000 });
+  if (shots) await page.screenshot({ path: path.join(shots, 'rol.png') });
+  meld(await page.evaluate(() => sraafPlek('rol', vaNu.f)[4] !== 0), 'in de rol vliegt hij los'); await page.waitForFunction(() => !rol);
+  await K.down('ArrowLeft'); await page.waitForTimeout(500); await K.up('ArrowLeft'); await page.waitForTimeout(900);
+  meld(await page.evaluate(() => [srNu.u, srNu.q, srNu.ox, srNu.oy].every(n => Number.isFinite(n) && Math.abs(n) < 2)), 'na het rennen komt zijn lijf weer tot rust');
+  await page.evaluate(() => amirSterf()); await page.waitForTimeout(700); meld(await page.evaluate(() => dead && vaBeeld && vaBeeld._vaNaam.startsWith('vuur|neer|')), 'hij valt mee als Amir doodgaat');
+  await speel(12); meld(await page.evaluate(() => !sraafAan()), 'Mwenge 13 heeft geen raaf');
+  await page.evaluate(() => { startSandbox(); }); await page.waitForTimeout(1500); await page.evaluate(() => document.getElementById('sbraaf').click());
+  await page.waitForFunction(() => vuurAan() && sraafAan(), null, { timeout: 60000 }).then(() => meld(true, 'de sandboxknop Raven zet hem aan'), () => meld(false, 'de sandboxknop Raven zet hem aan'));
+  await page.waitForTimeout(600); if (shots) await page.screenshot({ path: path.join(shots, 'sandbox.png') });
+  await page.evaluate(() => document.getElementById('sbraaf').click()); meld(await page.evaluate(() => !sraafAan()), 'en weer uit');
+  meld(!fouten.size, 'geen fouten in de console ' + [...fouten].join(' | '));
+  await browser.close(); srv.close(); process.exit(mis ? 1 : 0);
+});
