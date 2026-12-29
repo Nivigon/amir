@@ -8,10 +8,9 @@ heet gewoon sand snake. In de code blijven de codenamen (`zwart`, `knock`, `fosf
 alleen als Amir de dichtstbijzijnde aankijkt (`fosforKijkt`, in `fosforGroepStap`). Met je rug naar ze toe bijten ze gewoon.
 
 **De lage zwaai op de Stoneglow** (`fosforKets`, `FOSFOR_KETS`, Tom 29-12-2026): hij doodt met opzet alleen de dichtstbijzijnde (bij andere vijanden
-raakt een zwaai iedereen in zijn bereik). Op de andere in zijn bereik ketst hij zichtbaar af: een tik, vonken (niet met de stokken), steengruis en een duwtje
-van zo'n 60 px. Dichtstbijzijnd telt vanaf `playerX()`, niet vanaf `world`: in de
-tekenlus is dat het midden van de camera, en dan ging soms de verste dood. Niet bij de golf van de grondklap, die telt wie hij raakt (`gkGeraakt`). Een gast stuurt `fosforKets`, de host duwt. Test: `node
-tools/fosfor_zwaai_test.js`, met een gast `tools/mptest.js --kooiman`.
+raakt een zwaai iedereen in zijn bereik). Op de andere in zijn bereik ketst hij zichtbaar af: een tik, vonken (niet met de stokken) en steengruis. Alleen beeld en geluid, geen
+duw: Tom wil dat de andere je na een zwaai nog bijten, dus wie in hun aanval zwaait krijgt er meestal een beet voor terug. Dichtstbijzijnd telt vanaf `playerX()`, niet vanaf `world`: in de
+tekenlus is dat het midden van de camera, en dan ging soms de verste dood. Niet bij de golf van de grondklap, die telt wie hij raakt (`gkGeraakt`). Test: `node tools/fosfor_zwaai_test.js`.
 
 ## slangen: kleur, zicht en patrouille
 

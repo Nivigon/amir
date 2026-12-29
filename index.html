@@ -93499,19 +93499,13 @@ function fosforRaak(s, van){
 }
 
 // de lage zwaai doodt er een; op de andere ketst hij zichtbaar af (Tom, 29-12-2026: anders ging de speer door ze heen zonder dat er
-// iets gebeurde): een tik, vonken en steengruis, en ze schuiven een klein stukje weg. duw: beginsnelheid in wereld-px per seconde
-const FOSFOR_KETS = { duw: 360, gruis: 6, kracht: 0.6 };
+// iets gebeurde): een tik, vonken en steengruis. Alleen beeld en geluid: geen duw, want de andere horen je na een zwaai te bijten
+const FOSFOR_KETS = { gruis: 6, kracht: 0.6 };
 function fosforKets(s, wx, sy){
   s.sweptId = sweepId;
-  const kant = s.x >= playerX() ? 1 : -1;
   fosforBrokken(s, FOSFOR_KETS.gruis, FOSFOR_KETS.kracht);
   banClang(s.x); if (!stokAan()) banVonk(wx, sy);   // hout op steen geeft geen vonk
-  if (mpcGast() && s.mpId != null) pvpZendAan(0, { t: 'fosforKets', id: s.mpId, w: kant });
-  else fosforKetsDuw(s, kant);
 }
-function fosforKetsDuw(s, kant){ if (fosforLeeft(s)) s.vx = kant * FOSFOR_KETS.duw; }
-// Co-op, bij de host: de zwaai van een gast ketste op deze slang af
-function mpcFosforKetsVanGast(m){ const s = fosforSlangen.find(v => v.mpId === m.id); if (s) fosforKetsDuw(s, m.w === 1 ? 1 : -1); }
 
 // tekenen, en meteen de treffers in beide richtingen, net als bij de slangen
 let fosforZwaai = -1;                            // de zwaai die al een fosforslang raakte
@@ -119449,7 +119443,6 @@ function mpCoopOntvang(m){
   if (m.t === 'te'){ if (!pvp.host && typeof m.k === 'string') tlogEffect(m.k); return true; }   // de host: een effect van mijn treffer (tlogEffectVan)
   if (m.t === 'tk'){ if (!pvp.host){ tlogKillGast(m); if (m.ws) wardTel(m.ws, m.x, m.h, (mpcLijst(m.a) || { l: () => [] }).l().find(o => o.mpId === m.id)); } return true; }   // de host: mijn treffer doodde hem (TLOG; de teller van mijn amulet, WARD)
   if (m.t === 'stofR'){ if (pvp.host) mpcStofVanGast(m); return true; }
-  if (m.t === 'fosforKets'){ if (pvp.host) mpcFosforKetsVanGast(m); return true; }   // de lage zwaai van een gast ketste af op een Stoneglow (FOSFOR_KETS)
   if (m.t === 'kooiDeuk'){ if (pvp.host) mpcKooiDeukVanGast(m); return true; }   // de speer van een gast op de kooi (KOOI_DEUK)
   if (m.t === 'kooiRol'){ if (pvp.host) mpcKooiRolVanGast(m); return true; }   // een gast rolde tegen een kooiman (kooiRolTegen)
   if (m.t === 'blokH'){ const o = !pvp.host && bandieten.find(v => v.mpId === m.id);   // de host ving zijn klap al op mijn blok

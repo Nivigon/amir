@@ -1,5 +1,5 @@
-// De lage zwaai op de Stoneglow (fosforKets): hij doodt alleen de dichtstbijzijnde en ketst zichtbaar af op de andere (vonken, een
-// stukje weg), een keer per zwaai, ook met de stokken (zonder vonken).   node tools/fosfor_zwaai_test.js [uitmap]
+// De lage zwaai op de Stoneglow (fosforKets): hij doodt alleen de dichtstbijzijnde en ketst zichtbaar af op de andere (vonken,
+// geen duw), een keer per zwaai, ook met de stokken (zonder vonken).   node tools/fosfor_zwaai_test.js [uitmap]
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..'), UIT = process.argv[2];
 const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.json': 'application/json', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.mp3': 'audio/mpeg' };
@@ -18,8 +18,8 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
 
   const zet = (ds, stok) => p.evaluate(([ds, stok]) => { for (const l of [bandieten, scorps, snakes, hyenas, zweepmannen, schildmannen, kruisbogen, kooimannen, fosforSlangen]) l.length = 0;
     world = -3000; ph = 0; dead = false; godMode = true; spear = true; facing = -1; banVonken.length = 0;
-    if (!window.oud){ window.oud = fosforKets; fosforKets = function(s){ T.kets.push(fosforSlangen.indexOf(s)); const r = oud.apply(this, arguments); T.vonk = Math.max(T.vonk, banVonken.length); return r; }; const u = updateFosfor; updateFosfor = function(s, dt, a, b){ if (fosforLeeft(s) && s.state !== 'steen') fosforVersteen(s, 60); if (s.state === 'steen') s.t = 60; return u(s, dt, a, b); }; }
-    window.T = { kets: [], vonk: 0 }; fosforGroep(world - 200, -1, 0); fosforSlangen.forEach((s, i) => { s.x = world - ds[i]; s.base = 0; s.side = ds[i] > 0 ? -1 : 1; s.vx = 0; fosforVersteen(s, 60); }); window.X = fosforSlangen.map(s => s.x); window.L = fosforSlangen.slice();
+    if (!window.oud){ window.oud = fosforKets; fosforKets = function(s){ T.kets.push(fosforSlangen.indexOf(s)); const r = oud.apply(this, arguments); T.vonk = Math.max(T.vonk, banVonken.length); return r; }; const u = updateFosfor; updateFosfor = function(s, dt, a, b){ if (VAST && fosforLeeft(s) && s.state !== 'steen') fosforVersteen(s, 60); if (VAST && s.state === 'steen') s.t = 60; return u(s, dt, a, b); }; }
+    window.T = { kets: [], vonk: 0 }; window.VAST = true; fosforGroep(world - 200, -1, 0); fosforSlangen.forEach((s, i) => { s.x = world - ds[i]; s.base = 0; s.side = ds[i] > 0 ? -1 : 1; s.vx = 0; fosforVersteen(s, 60); }); window.X = fosforSlangen.map(s => s.x); window.L = fosforSlangen.slice();
     if (stok){ STOK_AAN = true; stokLaad(); } }, [ds, stok]);
   const zwaai = async foto => { await p.waitForTimeout(250); await p.evaluate(() => { swLading = 3; startSweep(); });
     if (foto && UIT){ await p.waitForFunction(() => T.kets.length, null, { timeout: 2000, polling: 'raf' }).catch(() => {}); await p.screenshot({ path: path.join(UIT, 'fosfor_zwaai.png') }); }
@@ -28,10 +28,21 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
   await zet([130, 180, 230]); let r = await zwaai(true);
   meld(r.dood.join() === 'true,false,false', 'alleen de dichtstbijzijnde gaat dood', r);
   meld(r.kets.join() === '1,2' && r.vonk > 0, 'op de andere twee ketst hij een keer af, met vonken');
-  meld(r.weg[1] > 20 && r.weg[1] < 250 && r.weg[2] > 20 && r.weg[2] < 250, 'en ze schuiven een stukje weg (60 px op 60 beelden per seconde, hier meer: knockStep remt per beeld)');
+  meld(r.weg.every(w => !w), 'en ze blijven staan waar ze stonden: het gevecht verandert niet');
   await zet([130, -170, 900]); r = await zwaai();
-  meld(r.dood.join() === 'true,false,false' && r.kets.join() === '1' && r.weg[1] < -20 && Math.abs(r.weg[2]) < 5, 'achter hem schuift de slang de andere kant op, buiten bereik gebeurt er niets', r);
+  meld(r.dood.join() === 'true,false,false' && r.kets.join() === '1' && !r.weg[1], 'ook achter hem, en buiten bereik gebeurt er niets', r);
   await zet([130, 180, 900], true); await p.waitForTimeout(1500); r = await zwaai();
   meld(await p.evaluate(() => stokAan()) && r.dood.join() === 'true,false,false' && r.kets.join() === '1' && r.vonk === 0, 'met de stokken ook, zonder vonken', r);
+  // een echt gevecht: hij zwaait zodra de eerste aanvalt; de andere horen hem dan te bijten
+  let beet = 0; const N = 4;
+  for (let i = 0; i < N; i++){
+    await p.evaluate(() => { window.VAST = false; STOK_AAN = false; fosforSlangen.length = 0; godMode = false; lives = 3; invuln = 0; hurt = 0; knock = 0; dead = false; world = -3000; ph = 0; facing = -1; T.kets = [];
+      if (!window.oudB){ window.oudB = fosforBijt; fosforBijt = function(s){ T.beet++; return oudB(s); }; } T.beet = 0; T.zw = false;
+      const g = fosforGroep(world - 450, -1, 0); g.fase = 'zie'; g.t = 9; g.staar = 0; for (const s of g.leden){ s.base = 0; s.side = -1; fosforSet(s, 'zie'); } });
+    await p.waitForFunction(() => fosforSlangen.some(s => fosforLeeft(s) && s.state !== 'zie' && Math.abs(s.x - playerX()) < 260), null, { timeout: 8000, polling: 'raf' }).catch(() => {});
+    await p.evaluate(() => { swLading = 3; startSweep(); }); await p.waitForTimeout(3000);
+    const u = await p.evaluate(() => ({ beet: T.beet, dood: 3 - fosforSlangen.filter(fosforLeeft).length, kets: T.kets.length })); console.log('  zwaai in de aanval', JSON.stringify(u)); if (u.beet) beet++;
+  }
+  meld(beet >= N - 1, 'zwaaien in hun aanval kost je nog steeds een beet (' + beet + ' van ' + N + ')');
   console.log(mis ? mis + ' FOUT' : 'alles OK'); await b.close(); srv.close(); process.exit(mis ? 1 : 0);
 });

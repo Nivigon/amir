@@ -940,11 +940,6 @@ async function kooiProef(R){
     if (i < 3) meld(await tot(G.page, ([id, i]) => { const k = kooimannen.find(k => k.mpId === id); return k && kooiBalkVol(k) === 3 - i; }, [id, i], 3000), '  en de gast ziet dat aan de kooibalk');
   }
   meld(await tot(G.page, id => { const k = kooimannen.find(k => k.mpId === id); return k && k.kooiWeg; }, id, 3000), '  de gast ziet hem zonder kooi');
-  // 5. de lage zwaai van de gast ketst af op een Stoneglow (fosforKets): bij de host schuift hij weg
-  id = await H.page.evaluate(() => { fosforSlangen.length = 0; fosforGroep(playerX() - 500, -1, ph); for (const s of fosforSlangen){ s.base = ph; fosforVersteen(s, 60); } const s = fosforSlangen[0]; if (s.mpId == null) s.mpId = ++pvp.coop.id; window.__fx = s.x; return s.mpId; });
-  meld(await tot(G.page, id => fosforSlangen.some(s => s.mpId === id), id, 3000), 'de gast ziet de Stoneglow');
-  await G.page.evaluate(id => { const s = fosforSlangen.find(s => s.mpId === id); fosforKets(s, s.x, 300); }, id);
-  meld(await tot(H.page, id => { const s = fosforSlangen.find(s => s.mpId === id); return s && Math.abs(s.x - window.__fx) > 30; }, id, 3000), 'de zwaai van de gast ketst af: bij de host schuift de Stoneglow weg');
   for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].filter(f => !/50[34]|ERR_TUNNEL/.test(f)).join(' | ') || 'geen fouten (alleen netwerk)' : 'geen fouten');
 }
 // --reinier: de speer in het lijf van Reinier in Co-op (reiSpeerVast met van, reiVast, reiTrek, reiUit). De gast gooit in
