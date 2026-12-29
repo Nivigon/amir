@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 29-12-2026 | De tester-log meet per ronde fps, rekentijd en geheugen, en per vastloper wat er toen gebeurde (`LAGM`) | Rosa's Chromebook werd in lange potjes steeds trager en hing tot 11 s; de log zei wanneer, niet waardoor. Tom koos eerst meten | notities/testerlog.md |
 | 29-12-2026 | De vuurvleugels van de Impundulu Seed zitten op de schouderbladen, met een eigen plek per wapen (speer, stokken, fakkel). Rennen krijgt geen eigen plek | Tom: de plaatsing klopte niet, ze zaten op de heup; bij rennen doven ze al uit | notities/multiplayer.md |
 | 29-12-2026 | N'dondo: Test 4, "Correctie animaties 1": Test 3 met een houw van boven, vaart in zijn slag, remmen, omdraaien, overgangen en een duw bij een treffer. Alleen in Test 4, met de beelden die er al waren; de getallen zijn een keuze van Claude | Tom miste iets in de feel en wil het eerst daar voelen, voor het ergens anders komt | notities/nando.md |
 | 29-12-2026 | Claude zet de originele Grok-bestanden zelf in `bron/`, Tom downloadt ze niet meer (regel 18; vervangt het besluit van 03-12-2026) | Als het origineel in de repo staat, kan Tom het daar altijd ophalen | notities/regels.md |

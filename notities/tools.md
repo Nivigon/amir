@@ -524,7 +524,7 @@ maakt afdrukken op dubbele scherpte. Co-op: `mptest.js --vuur host,gast --speler
 
 `node tools/kalebas_test.js` gaat de kalebas van Torch na (`KAL`): slokken, Duka, Undo, de Dew Gourd, Brighter Burning Oil (`olie`), het uiterlijk per stap en de fonteintjes per kaart. `--deel regels`, `olie`, `beeld`, `kamer`, `dye`, `ishmul` of `raid`; `--shots map`.
 
-`python3 tools/logkijk.py log.csv` vergelijkt de kits uit de tester-log: zie `notities/testerlog.md`.
+`python3 tools/logkijk.py log.csv` vergelijkt de kits uit de tester-log, met `--lag` waar het hangt en trager wordt: zie `notities/testerlog.md`.
 
 `node tools/vuurslag_elite_test.js` (een minuut) laat Torch tik en klap slaan op een vechtende N'ondo en Reina en telt wat raak is.
 
