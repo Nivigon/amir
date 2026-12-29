@@ -2311,8 +2311,8 @@ async function dcProef(R){
     meld(await H.page.evaluate(() => mpcLevend().n === 4), 'vier in de rij tellen alle vier mee (' + await H.page.evaluate(() => mpcLevend().n) + ')');
     meld(await tot(H.page, () => !pvp.coop.kooiRij.length && hyenas.length + snakes.length + scorps.length === 4, null, 15000), 'vier dieren achter elkaar uit de twee kooien');
     await H.page.evaluate(() => { for (const q of MPC_LIJSTEN) mpcZet(q, []); });
-    const kant = await H.page.evaluate(() => { const oud = pvp.coop.kooiRij; let l = 0, r = 0, bij = true; for (let i = 0; i < 40; i++){ pvp.coop.kooiRij = []; const f = dyeKooiRij; dyeKooiRij = () => {}; const p = dyeSpawn({ k: 'hyena' }); dyeKooiRij = f; if (p.kooi) r++; else { l++; bij = bij && vhA(p.x) < -20; } } pvp.coop.kooiRij = oud; return [l, r, bij]; });
-    meld(Math.abs(kant[0] - kant[1]) <= 2 && kant[2], 'even vaak links (uit de savanne) als rechts (uit een kooi): ' + kant);
+    const kant = await H.page.evaluate(() => { const oud = pvp.coop.kooiRij; let l = 0, r = 0, bij = true; for (let i = 0; i < 40; i++){ pvp.coop.kooiRij = []; const f = dyeKooiRij; dyeKooiRij = () => {}; const p = dyeSpawn({ k: 'hyena' }); dyeKooiRij = f; if (p.kooi) r++; else { l++; bij = bij && vhA(p.x) < -19 && !!p.na; } } pvp.coop.kooiRij = oud; return [l, r, bij]; });
+    meld(Math.abs(kant[0] - kant[1]) <= 2 && kant[2], 'even vaak links (uit het rotshol) als rechts (uit een kooi): ' + kant);
     meld(await H.page.evaluate(() => dyeSpawn({ k: 'bandiet' }) === null), 'een mens komt uit de deuren');
   }
   if (doe('hof')){

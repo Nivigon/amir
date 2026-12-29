@@ -27573,7 +27573,7 @@ function endWall(){
 // ---- de rotsgrens van Kofara (RGRENS): het level klein of groot ----
 // level.rotsgrens: { huis, uit, dicht }. Dicht liggen er rotsen (props met grens: 'dicht') en houdt de map daar op, precies waar
 // klein Kofara ophoudt; open zijn ze weg en loopt hij door tot de echte rotswand. Het deel rechts ervan is in beide gelijk.
-// Nu alleen in Stad 26, met een knop linksboven (rgKnopZet). Zie notities/verfhof.md.
+// In Stad 26 met een knop linksboven (rgKnopZet), in klein Kofara (PVP_LEVEL) altijd dicht. Zie notities/verfhof.md.
 const RGRENS = { zicht: -0.1, naam: ['Map: Large', 'Map: Small'] };   // zicht: dicht kijkt de camera nog zoveel Amir voorbij de rotsen (Tom: het beeld houdt op 3,4 Amir links van de stad op, 0,1 ervoor)
 let rgKnop = null;
 function rgX(){                                      // de wereld-x van de grens, of -Infinity als hij open is (of er niet is)
@@ -51142,6 +51142,8 @@ const KOE = {
       { huis: 2, van: -5.6, tot: -4.9 } ]
   }
 };
+// klein Kofara: dezelfde plekken, maar alleen wat rechts van de snijlijn ligt (de raven zitten in de grote boom, die is er niet)
+KOE.plek.kofaraKlein = KOE.plek.kofara.filter(P => P.uit != null);
 // ---- de raaf: drie of vier zwarte vogels bij elkaar (RAAF) ----
 // Het zwarte broertje van de koereiger, op dezelfde motor (notities/raaf.md): een plek in KOE.plek met leden is een groepje. Schrikt er een,
 // dan gaan ze allemaal, vlak na elkaar en elk zijn eigen kant op; hooguit een vliegt op de camera af (niet op een Chromebook).
@@ -51337,6 +51339,7 @@ function koePlan(S){
   return uit;
 }
 // groot Kofara schaalt mee met het scherm: de plekken van huis en decor naar de wereld-x van nu
+const kofVogels = k => k === 'kofara' || k === 'kofaraKlein';
 function koeKofara(scale){
   const A = CHAR_H * scale, G = (level.stad || {}).gevels || [];
   for (const P of KOE.plek.kofara){
@@ -51349,7 +51352,7 @@ function koeKofara(scale){
 const koeMid = P => P.loop ? (P.loop[0] + P.loop[1]) / 2 : P.x;
 function koeStap(world, scale, dt){
   if (!koeS || koeS.lv !== level) koeS = { lv: level, vogels: [], plan: [], ronde: null, wc: false, blad: [], veer: [], over: null, overT: 12, vijandT: 0, vredeT: 0, vrede: true, begin: true, anders: {}, grond: true, klap: false };
-  if (level.koereiger === 'kofara' && !sandbox) koeKofara(scale);
+  if (kofVogels(level.koereiger) && !sandbox) koeKofara(scale);
   const S = koeS, A = CHAR_H * scale, half = W / 2 / Math.max(0.3, viewZoom()) + 0.6 * A, inBeeld = x => Math.abs(x - world) < half;
   S.klap = atkFrame >= 0 || swFrame >= 0 || !!thr || !!vsKlap || (onGround && !S.grond); S.grond = onGround;
   S.vijandT -= dt; S.kijk = S.vijandT <= 0; if (S.kijk) S.vijandT = KOE.schrik.elk;   // tien keer per seconde om zich heen
@@ -112920,21 +112923,20 @@ const PVP_LEVEL = {
   tonnen: [ {x: -1450, kalebas: true} ],
   spawns: [], rocks: [], gaps: [], ledges: [], village: [], npcs: [], water: [], thickets: [],
   // links en rechts evenveel vrije straat naast de huizen, op elk scherm: huisMargeStap zet de rots en de rechtergrens
-  // (en de rotsval, met aanRots) opnieuw als de huizen meeschalen. De x hieronder zijn die op de laptop
+  // opnieuw als de huizen meeschalen. De x hieronder zijn die op de laptop
   huisMarge: 3.5,
-  // de rotsval: brokken en keien uit het rotsdecor tegen de voet van de rots, zodat Amir ergens tegenaan loopt
-  props: [ {x: -3000, huis: 2, uit: -1.435, k: 'acacia_jong', s: 1, f: 1}, {x: -2950, huis: 2, uit: -0.96, k: 'gras_c', s: 1.1},   // de natuur links van het dorp
-           {x: -3100, huis: 2, uit: -2.235, k: 'struik_c', s: 1}, {x: -3200, huis: 2, uit: -2.66, k: 'gras_a', s: 0.9, f: 1},
-           {x: -3280, k: 'plaat_02', s: 1.21, f: 1, aanRots: 0.11},
-           {x: -3135, k: 'laag_02', s: 1.18, aanRots: 0.92},
-           {x: -3042, k: 'brok_05', s: 0.98, f: 1, aanRots: 1.43},
-           {x: -2950, k: 'kei_05', s: 1.08, aanRots: 1.94},
-           {x: -2898, k: 'brok_07', s: 0.65, aanRots: 2.23} ],
-  // de rots links: groot genoeg dat zijn top buiten beeld valt, en voor: de grens ligt tegen de rotsval, niet in de rots
+  // links van de stad is klein Kofara precies hetzelfde stuk als in groot Kofara (Tom, 29-12-2026): het decor komt uit STAD_26, dus wat
+  // daar verandert verandert hier mee. Gesneden op de rotsgrens: Amir stopt op 3,5 Amir, het beeld op 3,4, en wat hem tegenhoudt zie je niet
+  rotsgrens: { huis: 2, uit: -3.5, dicht: true },
+  props: [],                                        // komt hieronder uit STAD_26
+  propSchaduw: true, rotslaag: true, koereiger: 'kofaraKlein',
+  // de rotswand staat buiten beeld; voor: de grens ligt 2,2 Amir ervoor, op de rotsgrens
   cliffs: [ {x: -3300, s: 1.6, voor: 2.2} ],
   ends: [],
   tips: []
 };
+// los van het level, want tools/levelcheck.py leest alleen vaste waarden
+PVP_LEVEL.props = STAD_26.props.filter(q => q.huis === PVP_LEVEL.rotsgrens.huis && !q.grens).map(q => ({ ...q }));
 const PVP_LEVELS = [PVP_LEVEL];
 // ---- multiplayer: de Co-op episode, drie levels die je samen uitspeelt ----
 // Drie savannelevels voor Co-op (de lobby, modus 'ep'), van makkelijk naar moeilijk. Een level is pas uit als iedereen
@@ -117304,7 +117306,7 @@ const MP_TOREN_LEVEL = (() => {
   lv.name = 'Co-op: Kofara, the Broken Tower';
   lv.stad.gevels.push(T.stad.gevels[3]); lv.stad.galerijen.push(T.stad.galerijen[1]); lv.stad.kramen.push(T.stad.kramen[2]);
   lv.verfhof.loop = [T.verfhof.loop[0], lv.verfhof.loop[1]]; lv.verfhof.zicht = [T.verfhof.zicht[0], lv.verfhof.zicht[1]];
-  lv.props = T.props.filter(q => !q.grens); lv.propSchaduw = true; lv.rotslaag = true; lv.koereiger = T.koereiger;
+  lv.props = T.props.filter(q => !q.grens); lv.koereiger = T.koereiger; delete lv.rotsgrens;   // hier loopt de map links door
   lv.cliffs = [ { x: -9000, s: 1.6, voor: 0.1 } ]; lv.huisMargeL = 6.7;
   lv.vasteMaat = 700;                                 // zo hoog als een laptopvenster: lopen, vechten en de winkelkamers (vast in px) zijn dan als in klein Kofara. Met 900 liep hij 22% trager en waren de kamers zoveel krapper
   return lv;
@@ -118284,8 +118286,7 @@ const MPC_VERSIE = {
   elke: 3,
   fakkels: [ [[0.08, 0.55], [0.83, 2.05]],                                  // 0: rechts, laag
              [[0.06, 0.55], [0.94, 0.55], [0.18, 3.35], [0.87, 3.35]],      // 1: het hoge middenhuis
-             [[0.64, 0.55], [0.21, 2.05]] ],                                // 2: links, laag
-  rots: [ [0.95, 1.25, 1], [0.05, 3.0, 0.85] ]          // in de rots boven de rotsval: [Amir vanaf de wand, hoogte in Amir, schaal]
+             [[0.64, 0.55], [0.21, 2.05]] ]                                 // 2: links, laag
 };
 let mpcVersieNu = 'avond', mpcFakSc = 0;
 // de wacht op de galerij (WACHT.galerij) slaapt niet elke nacht: bij elke wissel naar een versie uit WACHT.galerij.slaap
@@ -118350,7 +118351,7 @@ function mpcFakkelsStap(){
     const m = stadGevelMaat(g, sc);
     for (const [a, y] of rij) l.push({ x: Math.round(m.left + a * (m.right - m.left)), y, s: 1, f: a < 0.5 });
   });
-  // en twee in de rots boven de rotsval (MPC_VERSIE.rots: [Amir vanaf de wand, hoogte in Amir, schaal]); de wand
+  // en die in de rots, als de map ze heeft (rots: [Amir vanaf de wand, hoogte in Amir, schaal]); de wand
   // staat per scherm ergens anders (huisMargeStap), dus eerst die
   const k = (level.cliffs || [])[0];
   if (k){ huisMargeStap(); const A = CHAR_H * sc; for (const [a, y, s] of mpcKaart().rots) l.push({ x: Math.round(k.x + a * A), y, s, f: false }); }
@@ -118383,7 +118384,7 @@ function mpcTonPlekken(){
   return mpcKaart().tonplek.map(p => p.kraam != null && kr[p.kraam] ? { x: Math.round(kr[p.kraam].x), dak: p.dak } : p);
 }
 // ---- Co-op: de dierkooien van The Dye Yard ----
-// Wilde dieren komen van links uit de savanne en van rechts uit de twee kooien op de grens (level.dierkooien met vul, DKOOI). De
+// Wilde dieren komen van links uit het rotshol en van rechts uit de twee kooien op de grens (level.dierkooien met vul, DKOOI). De
 // kant komt uit een knikkerzak (even vaak links als rechts), het tempo blijft dat van de ronde. Zit het dier al in een dichte
 // kooi, dan gaat die open; anders ruilt het beest in het donker. Zijn ze allebei bezig, dan wacht het dier in de rij
 // (pvp.coop.kooiRij) tot er een vol is; het telt al mee voor de ronde (mpcLevend)
@@ -118396,7 +118397,10 @@ function dyeSpawn(sp){
   if (!MPC_DIER.has(sp.k)) return null;              // mensen komen uit de deuren
   const L = dkLijst.filter(k => k.vul);
   if (!L.length) return null;
-  if (mpcZak('dierkant', [-1, -1, 1, 1]) < 0){ const x = endWall() + 220; return { x, base: terrainH(x) }; }
+  // links uit het rotshol, zoals in groot Kofara; staat er een speler vlak voor, dan uit een kooi
+  const X = mpcHolX('hol'), dicht = MPC_HOLEN.hol.vrij * CHAR_H * nowScale();
+  const bezet = pvp.spelers.some(p => (p === 0 ? !dead : mpcGastDoel(p)) && Math.abs((p === 0 ? world : pvpAnderNu(p).x) - X) < dicht);
+  if (!bezet && mpcZak('dierkant', [-1, -1, 1, 1]) < 0) return { x: X, base: 0, na: () => mpcHolOpen('hol') };
   const C = pvp.coop; (C.kooiRij || (C.kooiRij = [])).push(sp); dyeKooiRij();
   return { kooi: true };
 }
@@ -118468,7 +118472,7 @@ function dyeKooiVolgend(k){
 // -1 links, 1 rechts. De Dye Yard houdt precies wat hij had. mpcKaart() geeft de map die nu speelt
 const MPC_KAARTEN = {
   dye: { level: () => MP_COOP_LEVEL, deuren: MPC_DEUREN, tonplek: MPC_TONPLEK, starts: PVP.starts, midden: -1500, dauw: [-660, -1290, -2010, -2560],   // dauw: waar tussen de rondes een fonteintje kan komen (KAL)
-         balkon: { gevel: 1, verdieping: 2 }, fakkels: MPC_VERSIE.fakkels, rots: MPC_VERSIE.rots, dierKant: 0, mensKant: 0, spawn: dyeSpawn },   // spawn: de dieren van rechts uit de kooien
+         balkon: { gevel: 1, verdieping: 2 }, fakkels: MPC_VERSIE.fakkels, rots: [], dierKant: 0, mensKant: 0, spawn: dyeSpawn },   // spawn: de dieren van rechts uit de kooien
   toren: { level: () => MP_TOREN_LEVEL, deuren: MPC_DEUREN.concat([ { gevel: 3, verdieping: 0 }, { gevel: 3, verdieping: 1 } ]), nabij: 15,
            tonplek: MPC_TOREN_TON,
            starts: [-250, -2400, -1150, -1750], midden: -2400, dauw: [-660, -1290, -2010], balkon: { gevel: 1, verdieping: 2 },
