@@ -5,6 +5,23 @@ schilden met een robijn, een op elke onderarm. Codenaam Reina. Ontwerp, kleuren 
 project (claude/rubywarden_overdracht.md, claude/rubywarden_nachtrun.md, claude/rubywarden_dunk.md,
 claude/rubywarden_naar_repo.md).
 
+## De nieuwe Reina (REINA_N, 29-12-2026)
+
+Tom maakt haar opnieuw als derde elite op het niveau van N'dondo (donkergroene jurk, lichte hoofddoek). Er is nu een stuk om
+te voelen: **New Reina: Test 1** (Test Lab, Elite tests, Reina), alleen de jab. De oude tests staan achter **Old Reina** in
+hetzelfde menu (`REINA_OUD_LEVELS`). Alles hieronder deze kop gaat over de oude Reina.
+
+- **Code**: `s.reina` met `s.nieuw`, dus dezelfde plek in `reinieren`; `REINA_N`, `makeReinaN`, `updateReinaN`, `hitReinaN`,
+  `reinaNTeken`, `reinaNLaad`. Spawn `{x, k: 'reina', nieuw: true}`. Geluid en stem zijn van de oude.
+- **Beelden**: `enemies/reina/nieuw/`: 20 webp (schilden ingebakken, figuur 420 px) en `nieuw.json` met per stap van de jab het
+  beeld (`b`), de duur in ms (`ms`), tot waar haar schild reikt vanaf het midden van haar lijf (`tip`, spritepixels), en het begin van de slag en de raak.
+- **De jab**: uithaal 0,73 s (de waarschuwing), slag 0,21 s, dan terugveren (de slag achterstevoren). Ze begint vanaf `jabAf` 2,2
+  Amir. De uitval zit in de code (`uitval` 1,1 Amir, verdeeld met `baan`): ze stopt zodra haar schild bij Amir is, en levert bij
+  het terugveren geen terrein in. Na een misser staat ze dus 1,1 Amir verder. Eroverheen springen kan (`hoog`), wegstappen ook.
+- **Nog niet**: lopen (ze schuift met korte pasjes), geraakt en dood (een flits en een duwtje; op is ze na 2 s weer terug, zonder goud of
+  kill), de andere aanvallen. Die komen pas als Tom de jab goedkeurt; dan ook de Grok-originelen in `bron/`.
+- **Test**: `node tools/reina_nieuw_test.js`.
+
 ## Stand (06-12-2026)
 
 Eerste proef in code: **Reina: Test 1** (Test Lab, Elite tests, Reina; met toestemming van de opdrachtgever), een rij
