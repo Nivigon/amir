@@ -12512,7 +12512,7 @@ const JOYEMBE_2 = {
   name: 'Joyembe: Test 2',
   lagen: 'middag',
   view: 0.8, hpBalk: true, slangEenKlap: true, hyOmkeer: true, zicht: true, sneak: true, camera: true, dakRand: true, rand: true,
-  savGrond: true, vredig: true, voorgrond: false, onstKeuze: true, geenEinde: true, joyMuur: true,
+  savGrond: true, vredig: true, voorgrond: false, onstKeuze: true, geenEinde: true, joyMuur: true, joyRing: [1, 2],   // joyRing: de ring valt in 1 van de 2 (ruim, om te testen)
   rocks: [], gaps: [], terraces: [], ledges: [], village: [], npcs: [], water: [], thickets: [], spawns: [],
   props: [ {x: -1000, k: 'dood_breed', s: 1, f: 0, v: 0}, {x: -2050, k: 'dood_stomp', s: 1, f: 0, v: 0}, {x: -3000, k: 'dood_hoog', s: 1, f: 0, v: 0},   // hier rust Rosa uit (JOY.rosaPlek): s 1, f 0
            {x: -4000, k: 'dood_stomp', s: 1, f: 0, v: 0}, {x: -4950, k: 'dood_breed', s: 1, f: 0, v: 0},
@@ -29238,7 +29238,7 @@ function stokSlipNu(){
 }
 function stokLaadLevel(lv){
   if (lv && (lv.vuur || mpCoopAan() && mpVuurIemand())) vaLaad();   // de vuurspuwer: zijn eigen beelden (VA), ook als een teamgenoot hem speelt
-  if (lv && lv.vuur && (lv.ringen || []).includes('raaf')) rosaLaad();   // Ring of Ravens (ROSA)
+  if (lv && (lv.vuur || ringOm('raaf')) && ringRaafIn(lv)) rosaLaad();   // Ring of Ravens (ROSA)
   if (lv && lv.stokken) stokLaad(); if (lv && lv.grondklap) gkLaad(); straalLaadLevel(lv);
   // de stun-counter zet een rover in zijn staande idle (stokTreffer, banLaadIdle). Alleen een level met zicht laadde
   // die sets vooraf; in de oudere episodes kwamen ze bij de eerste counter binnen, midden in het gevecht.
@@ -33346,7 +33346,7 @@ function vsStap(dt){
   for (let i = vsEmbers.length - 1; i >= 0; i--) if (vsEmbers[i].weg) vsEmbers.splice(i, 1);
   vsGloedStap(dt); vsMuurStap(dt); vsPlasStap(dt); vsBrandStap(dt); vsDrinkStap(dt);
   vsDeelStap(dt);
-  vaStap(dt); rosaStap(dt); rosaJaagStap(dt);
+  vaStap(dt);
   vlStap(dt);
 }
 // Co-op, zonder zelf een fakkel: het vuur van een teamgenoot loopt hier door (de grond, wie er brandt of gestund is, de vlammen)
@@ -33879,6 +33879,7 @@ const ROSA = { dir: 'design/raaf/', tik: 0.042,   // een vleugelbeeld (s)
                 open: [14, 19, 26, 33, 40], slag: [40, 38, 34, 29, 24, 22, 24, 28, 33, 37], dicht: [36, 28, 22, 17, 13],   // opvliegen, slaan zolang hij in de lucht is, en weer dicht
                 glad: 0.045, opzij: [2.6, 0.42, 0.58, 12.4], zak: [3.2, 0.5, 0.5, 5], hoog: 57,   // de veer in zijn lijf: [slagen per s, demping, kracht, hooguit]; hoog: poten tot kruin
                 balk: 0.13,                          // zoveel Amir hoger staan zijn balkjes
+                speer: { dy: 2, los: [20, 262] },   // Amir met de speer, in spelmaat: zo diep staan zijn poten in de schouder, en los: boven zijn voeten
                 los: 14, terug: 0.07,                // verspringt zijn plek meer dan `los` uit de rol, dan fladdert hij er in `terug` naartoe
   // de jager (Tom, 29-12-2026: een rare ring). Afstanden in Amir, tijden in s. eerst: na het opvliegen de eerste duik; koel: tussen twee duiken; schade: een derde van
   // de zware klap; rust: zo lang is wie hij raakt uit zijn slag (elites en bazen niet); baan: zijn rondje om Amir [breed, hoogte, op en neer, rondjes per s]
@@ -33887,7 +33888,9 @@ const ROSA = { dir: 'design/raaf/', tik: 0.042,   // een vleugelbeeld (s)
           kra: { 7: 1, 11: 2, 16: 1 }, geluid: { kra: 0.55, op: 0.5, roep: 0.6, duik: 0.45 } } };
 let rosa = null, sbRaaf = false;                    // { im, data }
 const rosaNu = { lucht: 0, dicht: 9, x: null, y: 0, kant: 0, vx: 0, vy: 0, u: 0, du: 0, q: 0, dq: 0, ox: 0, oy: 0, px: 0, py: 0, set: null };
-function rosaAan(){ return !!(rosa && rosa.data && imgReady(rosa.im)) && (sandbox ? sbRaaf : !!(level && (level.ringen || []).includes('raaf'))); }
+function rosaAan(){ return !!(rosa && rosa.data && imgReady(rosa.im)) && (sandbox ? sbRaaf : ringRaaf()); }
+function ringRaafIn(lv){ return ringOm('raaf') || (lv.ringen || []).includes('raaf'); }
+function ringRaaf(){ return ringOm('raaf') || !!(level && (level.ringen || []).includes('raaf')); }   // gedragen (RING), of het level geeft hem
 const raafJaag = { im: null, meta: null };           // de beelden van de jacht (tools/raafjager_knip.py): voor de ring en voor de raaf van Joyembe
 function raafJaagLaad(){
   if (raafJaag.im) return; raafJaag.im = {};
@@ -33900,18 +33903,29 @@ function rosaLaad(){
   rosa = { im: loadQuiet([ROSA.dir + 'schouder.webp']), data: null };
   raafJaagLaad();
   laadJsonOpen++;
+  fetch(ROSA.dir + 'schouder_speer.json').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(J => { rosaSpeerPlek = J; }).catch(() => console.warn('ontbreekt: schouder_speer.json'));
   fetch(ROSA.dir + 'schouder.json').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(J => { rosa.data = J; })
     .catch(() => { console.warn('ontbreekt: schouder.json'); setTimeout(() => { rosa = null; }, 5000); }).finally(() => { laadJsonOpen--; });
 }
+// Amir met de speer: per beeld van zijn sets zijn schouder, vlak achter zijn schuine band (design/raaf/schouder_speer.json, tools/raaf_schouder_speer.py). In een aanval,
+// een rol of een worp heeft hij geen plek; dan vliegt hij los boven hem mee, net als in de rol van de vuurspuwer. Onthouden bij het tekenen, voor rosaStap
+let rosaSpeerPlek = null, rosaSpeerNu = null;       // { set: 'zit' of 'rol', b: het punt tussen zijn voeten op zijn canvas, e: zoals in schouder.json, maar vanaf b (elk beeld heeft een ander canvas) }
+function rosaSpeerVang(img, x, y, w, h, fl, pcx, voet, scale){
+  rosaSpeerNu = null; if (!rosaSpeerPlek || !rosaAan() || vaBeeld) return;
+  const m = /karakters\/amir\/(?:mkuki_spel\/|tau1_spel\/)?(.+)\/([^/]+?)(?:_sm)?\.png/.exec(pvpBron(img) || ''), q = m && rosaSpeerPlek[m[1]] && rosaSpeerPlek[m[1]][m[2]], S = ROSA.speer, b = [(fl ? w - (pcx - x) : pcx - x) / scale, (voet - y) / scale];
+  if (q && !dead) rosaSpeerNu = { set: 'zit', b, e: [q[0] * w / scale - b[0], q[1] * h / scale + S.dy - b[1], 0, 0, 0, 0, 0] };
+  else { const n = ROSA.slag, i = Math.floor(performance.now() / 1000 / ROSA.tik) % n.length; rosaSpeerNu = { set: 'rol', b, e: [S.los[0], -S.los[1], 0, 0, -n[i], 0, 0] }; }
+}
+function rosaPlekNu(){ if (vuurAan()) return vaNu.set ? { set: vaNu.set, e: rosaPlek(vaNu.set, vaNu.f) } : null; return rosaSpeerNu; }
 function rosaPlek(set, f){ const S = rosa.data.sets[set]; return S && S[Math.min(f, S.length - 1)]; }
 function rosaStap(dt){                              // de vleugels, en de veer waarmee zijn lijf achter zijn poten aan komt
-  if (!rosaAan() || !vuurAan() || !vaNu.set || dt <= 0) return;
-  const R = rosaNu, e = rosaPlek(vaNu.set, vaNu.f); if (!e) return;
+  if (!rosaAan() || dt <= 0) return;
+  const R = rosaNu, nu = rosaPlekNu(), e = nu && nu.e; if (!e) return;
   const kant = facing === 1 ? -1 : 1, s = nowScale(), D = Math.min(dt, 0.05);
   // de plek in de rol is los in de lucht: breekt de rol af, dan vliegt hij in een paar beelden naar zijn schouder
-  if (R.set !== vaNu.set && (R.set === 'rol' || vaNu.set === 'rol') && R.kant === kant && Math.hypot(R.px - e[0], R.py - e[1]) > ROSA.los){ R.ox = R.px - e[0]; R.oy = R.py - e[1]; }
+  if (R.set !== nu.set && (R.set === 'rol' || nu.set === 'rol') && R.kant === kant && Math.hypot(R.px - e[0], R.py - e[1]) > ROSA.los){ R.ox = R.px - e[0]; R.oy = R.py - e[1]; if (!vuurAan()) R.lucht = ROSA.open.length * ROSA.tik; }
   if (R.kant !== kant) R.ox = R.oy = 0;
-  const w = Math.exp(-D / ROSA.terug); R.ox *= w; R.oy *= w; R.px = e[0] + R.ox; R.py = e[1] + R.oy; R.set = vaNu.set;
+  const w = Math.exp(-D / ROSA.terug); R.ox *= w; R.oy *= w; R.px = e[0] + R.ox; R.py = e[1] + R.oy; R.set = nu.set;
   if (!onGround || Math.hypot(R.ox, R.oy) > 5){ R.lucht += D; R.dicht = 0; }
   else { if (R.lucht > 0 && R.lucht < 3 * ROSA.tik) R.dicht = 2 * ROSA.tik; R.lucht = 0; R.dicht += D; }
   // de veer: u opzij en q omlaag, van zijn kruin ten opzichte van zijn poten, op het doek van Amir
@@ -33929,6 +33943,18 @@ function rosaStap(dt){                              // de vleugels, en de veer w
 // x en h (hoogte boven groundY) in px van de wereld, van het midden van zijn lijf; kant: 1 is naar rechts. Een duik doet ROSA.jaag.schade bij een vijand.
 const rosaJ = { fase: 'zit', t: 0, x: 0, h: 0, vx: 0, vh: 0, kant: -1, hoek: 0, tik: 0, koel: 0, stil: 0, na: 0, kra: 0, kraT: -1, kraN: 9, bocht: 9, prooi: null, lv: null, veren: [], balk: 1, schouder: null, van: null, duiken: 0 };
 function rosaJaagWeg(){ Object.assign(rosaJ, { fase: 'zit', t: 0, kraT: -1, kraN: 6, na: 0, stil: 0, koel: 0, bocht: 9, prooi: null, schouder: null, balk: 1, duiken: 0 }); rosaJ.veren.length = 0; }
+// hij komt eraan (de ring gaat om): vanaf [x, h, kant], of van opzij het beeld in; hij vliegt een rondje en landt op zijn schouder
+function rosaKomt(van){
+  rosaLaad(); rosaJaagWeg(); const A = islotA(), z = facing === 1 ? -1 : 1, P = van || [kijkMidden() + z * (W / 2 / viewZoom() + 0.6 * A), ph * nowScale() + 1.7 * A, -z];
+  Object.assign(rosaJ, { lv: level, fase: 'cirkel', t: 0, tik: 0, x: P[0], h: P[1], kant: P[2], vx: P[2] * 1.2 * A, vh: van ? 1.7 * A : 0, hoek: P[2] > 0 ? -1 : Math.PI - 1, balk: 0, koel: ROSA.jaag.eerst, zacht: 1.4 });
+}
+const raafHeen = [];                                // raven die wegvliegen, het beeld uit
+function raafGaat(x, h, kant, maat){ const A = islotA(); raafHeen.push({ fase: 'cirkel', t: 0, tik: 0, bocht: 9, x, h, kant, vx: kant * A, vh: 1.5 * A, maat, veren: [] }); koeKlink('raaf/opvliegen', 0.6, x); koeKlink('raaf/schrikroep', 0.5, x); }
+function raafHeenStap(dt){
+  const A = islotA(), D = Math.min(dt, 0.05);
+  for (let i = raafHeen.length - 1; i >= 0; i--){ const R = raafHeen[i]; R.t += D; R.tik += D; R.vx += (R.kant * 3 * A - R.vx) * Math.min(1, D * 1.6); R.vh += (0.9 * A - R.vh) * Math.min(1, D * 2); R.x += R.vx * D; R.h += R.vh * D; if (R.t > 5) raafHeen.splice(i, 1); }
+}
+function raafHeenTeken(cx, scale, groundY){ for (const R of raafHeen) raafVliegTeken(R, ROSA.jaag, cx, scale, groundY, R.maat); }
 function rosaZit(){ return rosaJ.fase === 'zit' || rosaJ.fase === 'op'; }
 function rosaKop(k, o){ return (o.base || 0) * nowScale() + (['snakes', 'scorps', 'fosforSlangen', 'hyenas'].includes(k) ? ROSA.jaag.laag : ROSA.jaag.mens) * islotA(); }   // waar zijn klauwen heen gaan
 // wie doet er mee aan het gevecht: wie Amir gezien heeft en in beeld is, hoe ver ook. Wie nog niets merkte laat hij met rust, anders bederft hij een
@@ -33953,7 +33979,7 @@ function rosaRaak(k, o){                            // de klap van zijn klauwen
   koeKlink('raaf/schrikroep', J.geluid.duik, rosaJ.x, 1.12); rosaJ.duiken++;
 }
 function rosaJaagStap(dt){
-  if (!rosaAan() || !vuurAan() || pvp){ if (rosaJ.fase !== 'zit') rosaJaagWeg(); return; }
+  if (!rosaAan() || pvp){ if (rosaJ.fase !== 'zit') rosaJaagWeg(); return; }
   if (rosaJ.lv !== level){ rosaJ.lv = level; rosaJaagWeg(); }
   if (!raafImgs) raafLaad(); if (!raafMeta || !raafJaag.meta || dt <= 0) return;
   const ac = geluidAc(); if (ac && ac.state === 'running') koeGeluidLaad(ac);
@@ -33978,8 +34004,8 @@ function rosaJaagStap(dt){
     // zijn rondje: een punt loopt een platte acht om Amir en hij vliegt er met een veer achteraan. In de aanloop hangt hij stil boven zijn prooi in en stijgt
     let dx, dh; const o = R.prooi && R.prooi[1];
     if (R.fase === 'aanloop' && o){ dx = vsLijfX(o) - R.kant * J.opzij * A; dh = Math.max(voet, (o.base || 0) * nowScale()) + (J.baan[1] + 0.3) * A; }   // schuin boven hem, zodat hij een echte duik maakt
-    else { R.hoek += D * 6.2832 * J.baan[3] * (R.stil > J.weg ? 1.6 : 1); dx = px + Math.cos(R.hoek) * J.baan[0] * A; dh = voet + (J.baan[1] + Math.sin(2 * R.hoek) * J.baan[2]) * A; }
-    const w = 5.5; R.vx += (w * w * (dx - R.x) - 2 * w * R.vx) * D; R.vh += (w * w * (dh - R.h) - 2 * w * R.vh) * D; R.x += R.vx * D; R.h += R.vh * D;
+    else { R.hoek += D * 6.2832 * J.baan[3] * (R.stil > J.weg ? 1.6 : 1); R.zacht = Math.max(0, (R.zacht || 0) - D); dx = px + Math.cos(R.hoek) * J.baan[0] * A; dh = voet + (J.baan[1] + Math.sin(2 * R.hoek) * J.baan[2]) * A; }
+    const w = 5.5 - 3.3 * Math.min(1, (R.zacht || 0) / 1.4); R.vx += (w * w * (dx - R.x) - 2 * w * R.vx) * D; R.vh += (w * w * (dh - R.h) - 2 * w * R.vh) * D; R.x += R.vx * D; R.h += R.vh * D;
     if (R.fase === 'cirkel'){
       const k = Math.sign(-Math.sin(R.hoek + 1.2 * J.baan[3])); if (R.t > 0.35 && k && k !== R.kant && R.bocht > J.bocht){ R.kant = k; R.bocht = 0; }   // hij begint te draaien net voor het eind van zijn rondje
       const f = facing === 1 ? 1 : -1;   // hij landt van achter Amir, in diens kijkrichting: dan hoeft hij vlak voor de schouder niet te keren
@@ -34022,7 +34048,7 @@ function rosaBeeld(R, J){
   return ['opzij', O.lus[0] + Math.floor(R.tik * (R.fase === 'aanloop' || R.fase === 'hang' ? 40 : R.fase === 'land' ? 34 : 28)) % n, helling];
 }
 function rosaLuchtTeken(cx, scale, groundY){        // in de lucht, voor Amir en de vijanden langs; en de veertjes van een klap
-  const R = rosaJ; if (!rosaAan() || !raafMeta || !raafImgs || !vuurAan()) return;
+  const R = rosaJ; raafHeenTeken(cx, scale, groundY); if (!rosaAan() || !raafMeta || !raafImgs) return;
   if (rosaSch){                                     // waar zijn poten op de schouder staan: van het scherm naar de wereld
     const p = ctx.getTransform().invertSelf().transformPoint(rosaSch); R.schouder = [p.x - cx + world, groundY - p.y]; rosaSch = null;
   }
@@ -34061,12 +34087,12 @@ function rosaVleugel(e){                            // het vleugelbeeld van nu, 
   i = Math.floor(R.dicht / S.tik); return i < S.dicht.length ? -S.dicht[i] : 0;
 }
 // in de ruimte van zijn beeld (gespiegeld als hij naar rechts kijkt); laag: welke beurt dit is, amir: zijn beeld, om zijn hoofd er weer overheen te leggen
-function rosaTeken(w, h, laag, amir){
-  if (!rosaAan() || !vaBeeld || !vaBeeld._vaNaam || amirSteen > 0 && laag) return;
-  const [, set, f] = vaBeeld._vaNaam.split('|'), e = rosaPlek(set, +f); if (!e || e[5] !== laag) return;
-  const J = va.data, k = w / J.W, v = rosaVleugel(e), D = rosa.data, b = D.vak[v ? 'v' + Math.abs(v) : 'r' + e[2]], R = rosaNu, kap = (n, m) => m * Math.tanh(n / m); if (!b) return;
+function rosaTeken(w, h, laag, amir, schaal){   // schaal: alleen bij Amir met de speer (rosaSpeerNu)
+  if (!rosaAan() || (vaBeeld ? !vaBeeld._vaNaam : !rosaSpeerNu) || amirSteen > 0 && laag) return;
+  const [, set, f] = vaBeeld ? vaBeeld._vaNaam.split('|') : [0, rosaSpeerNu.set], e = vaBeeld ? rosaPlek(set, +f) : rosaSpeerNu.e; if (!e || e[5] !== laag) return;
+  const k = vaBeeld ? w / va.data.W : schaal, v = rosaVleugel(e), D = rosa.data, b = D.vak[v ? 'v' + Math.abs(v) : 'r' + e[2]], R = rosaNu, kap = (n, m) => m * Math.tanh(n / m); if (!b) return;
   const los = v && set === 'rol' || dead, u = los ? 0 : kap(R.u, ROSA.opzij[3]), q = los ? 0 : Math.max(-2, kap(R.q, ROSA.zak[3]));
-  ctx.save(); ctx.scale(k, k); ctx.translate(e[0] + (dead ? 0 : R.ox), e[1] + (dead ? 0 : R.oy));
+  ctx.save(); ctx.scale(k, k); if (!vaBeeld) ctx.translate(...rosaSpeerNu.b); ctx.translate(e[0] + (dead ? 0 : R.ox), e[1] + (dead ? 0 : R.oy));
   rosaSch = ctx.getTransform().transformPoint(new DOMPoint(0, 0)); if (!rosaZit()){ ctx.restore(); return; }   // hij jaagt (rosaLuchtTeken)
   ctx.transform(1, 0, -u / ROSA.hoog, 1 - q / ROSA.hoog, 0, 0);
   const jp = rosaJ.fase === 'op' ? 'schrik' : rosaJ.kraT >= 0 && !v && e[2] === 0 ? 'kra' : null;   // opvliegen en krassen: de beelden van de raaf uit Kofara (RAAF), met zijn poten op dezelfde plek
@@ -34076,7 +34102,7 @@ function rosaTeken(w, h, laag, amir){
   } else {
   if (v < 0) ctx.scale(-1, 1); else if (!v) ctx.rotate(e[3] * Math.PI / 180);
   ctx.imageSmoothingQuality = 'high'; ctx.drawImage(rosa.im, b[0], b[1], b[2], b[3], -b[4], -b[5], b[2] / D.dp, b[3] / D.dp); ctx.restore(); }
-  if (laag === 2 && vaBeeld._va.f && !stokKwijt){    // zijn fakkel gaat voor de raaf langs
+  if (laag === 2 && vaBeeld && vaBeeld._va.f && !stokKwijt){    // zijn fakkel gaat voor de raaf langs
     const p = vaBeeld._va.f, n = 'fakkel_' + p[3], s = vaSpulNu(), I = vaFakkelMaat(n, s.replace(/[u\d]/g, ''));
     ctx.save(); ctx.scale(k, k); ctx.translate(p[0], p[1]); ctx.rotate(p[2] * Math.PI / 180); ctx.drawImage(vaFakkelItem(n, s.replace(/[u\d]/g, ''), s.includes('u')), -I.g[0], -I.g[1], I.w, I.h); ctx.restore();
   }
@@ -59914,7 +59940,7 @@ const gifPlas = [], gifDamp = [];                      // op de grond: de plasje
 // Co-op, bij de host: tijdens een treffer van een gast (mpcTrefferVanGast) zijn gif, niet dat van de host: {p, aan}.
 // Het verbruik gaat als 'gifOp' terug naar die gast, die zijn eigen speren telt
 let gifGast = null;
-function invGebruikt(){ return hppotionCarry + gifCarry + islotLijst().length + wardTas().length; }   // een amulet in de tas kost een plek, dat je draagt niet (WARD)
+function invGebruikt(){ return hppotionCarry + gifCarry + islotLijst().length + wardTas().length + ringStand().tas.length; }   // een amulet in de tas kost een plek, dat je draagt niet (WARD)
 function invVol(){ return invGebruikt() >= invMax(); }
 // welke soorten het gif vatten, en hoe een tik bij die soort aankomt (zijn eigen hit-functie)
 const GIF_SOORTEN = {
@@ -62372,7 +62398,12 @@ const INV_UITRUST = [
     naam() { if (knoopAan()) return KNOOP.naam; const st = this.aan(); return st ? wardNaam(st) : 'Amulet'; },
     sfeer() { if (knoopAan()) return KNOOP.sfeer; const st = this.aan(); return st ? wardSfeer(st) : ''; },
     uitleg() { if (knoopAan()) return knoopUitleg(); const st = this.aan(); return st ? wardUitleg(st) : 'No amulet yet. An amulet you wear goes here.'; },
-    knop: () => knoopAan() || wardNu() ? 'Take off' : null }
+    knop: () => knoopAan() || wardNu() ? 'Take off' : null },
+  // de ringen (RING): twee vakken
+  ...[0, 1].map(v => ({ k: 'ring' + v, ring: v, nu: () => RING.soort[ringStand().aan[v]],
+    label(){ return this.nu() ? 'Ring' : 'Ring ' + (v + 1); }, img(){ const q = this.nu(); return q ? q.img : null; }, get zeld(){ const q = this.nu(); return q ? q.zeld : null; },
+    naam(){ const q = this.nu(); return q ? q.naam : 'Ring ' + (v + 1); }, sfeer(){ const q = this.nu(); return q ? q.sfeer : ''; },
+    uitleg(){ const q = this.nu(); return q ? q.uitleg : 'No ring here yet. You can wear two rings.'; }, knop(){ return this.nu() ? 'Take off' : null; } }))
 ];
 function invUitrustToon(){
   const el = document.getElementById('invuitrust'); if (!el) return;
@@ -62446,6 +62477,7 @@ function invDingWeg(soort){
   else if (INV_DING[soort] && INV_DING[soort].islot){
     const n = islotEenWeg(INV_DING[soort].islot); if (n > 0) losTasNeer({ ding: soort, n });   // met de charges die er nog in zitten
   }
+  else if (INV_DING[soort] && INV_DING[soort].ring) ringNeer(INV_DING[soort].ring);
   else if (soort === 'bijl'){ buitZet('bijl', false); losTasNeer({ bijl: 1 }); }
   else if (soort === 'zwaard'){ buitZet('zwaard', false); losTasNeer({ speer: 1 }); }
   else if (soort === 'brief'){ const n = buitWaarde('brief'); buitZet('brief', false); losTasNeer({ ding: soort, n }); }
@@ -62513,6 +62545,12 @@ document.getElementById('invgebruik').onclick = () => {
     }
     return;
   }
+  if (invKeus < 0 && /^ring\d$/.test(invUit || '')){    // een ringvak: Take off, terug in de tas (RING)
+    const v = +invUit.slice(4), was = ringStand().aan[v], af = ringAf(v);
+    if (af){ invKeus = invLijst().indexOf('ring_' + af); invUit = null; invUIToon(); document.getElementById('invuitleg').textContent = 'You took off the ' + RING.soort[af].naam + '. It is in your bag.'; }
+    else if (was){ const kn = document.getElementById('invgebruik'); kn.classList.remove('shake'); void kn.offsetWidth; kn.classList.add('shake'); document.getElementById('invuitleg').textContent = 'Your bag is full: make room first.'; }
+    return;
+  }
   if (invKeus < 0 && invSpeer >= 0){                   // een speer: zijn soort bovenaan de volgorde
     const sp = invSperenLijst()[invSpeer];
     if (sp){
@@ -62539,12 +62577,13 @@ document.getElementById('invgebruik').onclick = () => {
     document.getElementById('invuitleg').textContent = 'Used: ' + naam + '.';
     return;
   }
-  let ok = false;
+  let ok = false, ringV = -1;
   if (soort === 'kalebas'){ const voor = hppotionCarry; drinkHppotion(true); ok = hppotionCarry < voor; }
   else if (soort === 'gif') ok = gifSmeer();
   else if (soort === 'knoop') ok = knoopOm();                     // The First Knot in het amuletvak (KNOOP)
   else if (tasVanDing(soort)) ok = tasEquip(tasVanDing(soort));   // een gevonden tas (TASDROP)
   else if (INV_DING[soort] && INV_DING[soort].ward) ok = wardEquip(INV_DING[soort].ward);       // het amulet in het amuletvak (WARD)
+  else if (INV_DING[soort] && INV_DING[soort].ring){ ringV = ringOmdoen(INV_DING[soort].ring); ok = ringV >= 0; }   // een ring in een ringvak (RING)
   if (!ok){
     knop.classList.remove('shake'); void knop.offsetWidth; knop.classList.add('shake');
     if (soort === 'kalebas') document.getElementById('invuitleg').textContent = 'Your lives are already full.';
@@ -62555,6 +62594,7 @@ document.getElementById('invgebruik').onclick = () => {
   if (soort === 'gif') document.getElementById('invuitleg').textContent = 'Your spears are green with poison: the next ' + GIF.hits + ' hits poison.';
   if (tasVanDing(soort)){ invUit = 'tas'; invUIToon(); document.getElementById('invuitleg').textContent = 'You wear the ' + tasNu().naam + ' now: ' + invMax() + ' slots.'; }
   if (soort === 'knoop'){ invUit = 'amulet'; invUIToon(); document.getElementById('invuitleg').textContent = KNOOP.tekst.om; }
+  if (ringV >= 0){ invUit = 'ring' + ringV; invUIToon(); document.getElementById('invuitleg').textContent = 'You wear the ' + INV_DING[soort].naam + ' now. ' + INV_DING[soort].uitleg(); }
   if (INV_DING[soort] && INV_DING[soort].ward){ invUit = 'amulet'; invUIToon(); document.getElementById('invuitleg').textContent = 'You wear the ' + wardNaam(wardNu()) + ' now. ' + wardUitleg(wardNu()); }
 };
 document.getElementById('invdicht').onclick = invUIDicht;
@@ -63493,7 +63533,26 @@ function buitBriefTrek(){ return 1 + buitTrek('briefTekst', BUIT.brieven.map((_,
 function buitWaarde(n){ const K = mpCoopAan() ? mpKoop() : null; return K ? K['buit_' + n] : buitBezit[n]; }
 function buitHeb(n){ return !!buitWaarde(n); }
 function buitZet(n, v = true){ const K = mpCoopAan() ? mpKoop() : null; if (K) K['buit_' + n] = v; else buitBezit[n] = v; }
-function buitLijst(){ return (knoopStand() === 'tas' ? ['knoop'] : []).concat(['bijl', 'zwaard', 'brief', 'missie', 'mzak', 'tas', 'tas5'].filter(buitHeb)).concat(wardTas().map(wardDing)); }   // tas en tas5: een gevonden Hunter's Pack of Caravan Pack (TASDROP); de amuletten die je niet draagt (WARD)
+// ---- ringen (RING) ----
+// Je kunt er RING.max dragen (de ringvakken in INV_UITRUST). buit_ringen: { tas: [soort], aan: [soort of null per vak] }, dus in Co-op van jezelf en buiten Co-op voor
+// deze run. Een ring in de tas kost een plek, een gedragen ring niet, net als een amulet. Van elke soort heb je er hooguit een. Zie notities/ring-of-ravens.md
+const RING = { max: 2, grond: 0.3, kleur: [95, 165, 255],
+  soort: { raaf: { naam: 'Ring of Ravens', zeld: 'rare', img: 'items/buit/ring_raven.webp', sfeer: 'Roses have thorns. She has claws.', bron: 'Joyembe, before he lost her',
+    uitleg: 'Waridi the raven sits on your shoulder while you wear it. When a fight starts she flies up and dives on your enemies.', aan: () => rosaKomt(joyRosaGeef()), af: rosaGaat } } };
+for (const k in RING.soort){ const q = RING.soort[k]; INV_DING['ring_' + k] = { naam: q.naam, knop: 'Equip', zeld: q.zeld, ring: k, img: () => '<img src="' + q.img + '" alt="">', uitleg: () => q.uitleg, sfeer: q.sfeer, bron: q.bron }; }
+function ringStand(){ const R = buitWaarde('ringen') || {}; return { tas: R.tas || [], aan: Array.from({ length: RING.max }, (_, i) => (R.aan || [])[i] || null) }; }
+function ringOm(k){ const R = buitBezit && buitWaarde('ringen'); return !!(R && R.aan && R.aan.includes(k)); }
+function ringHeb(k){ return ringOm(k) || ringStand().tas.includes(k); }
+function ringKrijg(k){ const R = ringStand(); if (ringHeb(k)) return; R.tas.push(k); buitZet('ringen', R); nieuwGevonden('ring_' + k); playHppotionPickupSound(); flashHint(RING.soort[k].naam + '! Press I and Equip it.', 4200); }
+// om: in het eerste vrije vak, of in vak 1 als ze allebei vol zijn (die ring gaat dan terug in de tas, op dezelfde plek)
+function ringOmdoen(k){
+  const R = ringStand(), i = R.tas.indexOf(k); if (i < 0) return -1;
+  const v = Math.max(0, R.aan.indexOf(null)), oud = R.aan[v]; R.tas.splice(i, 1); R.aan[v] = k; if (oud) R.tas.push(oud);
+  buitZet('ringen', R); if (oud && RING.soort[oud].af) RING.soort[oud].af(); if (RING.soort[k].aan) RING.soort[k].aan(); return v;
+}
+function ringAf(v){ const R = ringStand(), k = R.aan[v]; if (!k || invVol()) return null; if (RING.soort[k].af) RING.soort[k].af(); R.aan[v] = null; R.tas.push(k); buitZet('ringen', R); return k; }
+function ringNeer(k){ const R = ringStand(), i = R.tas.indexOf(k); if (i < 0) return; R.tas.splice(i, 1); buitZet('ringen', R); losTasNeer({ ring: k }); }
+function buitLijst(){ return (knoopStand() === 'tas' ? ['knoop'] : []).concat(['bijl', 'zwaard', 'brief', 'missie', 'mzak', 'tas', 'tas5'].filter(buitHeb)).concat(wardTas().map(wardDing)).concat(ringStand().tas.map(k => 'ring_' + k)); }   // tas en tas5: een gevonden Hunter's Pack of Caravan Pack (TASDROP); de amuletten die je niet draagt (WARD)
 // Reinier sterft: de host (of single player) zet de kist neer en kiest de buit
 function buitNaDood(s){
   if (!s || s.buitGedaan) return;
@@ -63786,6 +63845,7 @@ function losTasNiet(t){
   if (d.speer) return !mpSpeerVechter(pvp && pvp.mij) ? 'Only a spear fighter can carry it.' : lrolHeb('speer') ? "You already have Brother's Blade or Golden Opportunity." : null;
   if (d.gouden) return !mpSpeerVechter(pvp && pvp.mij) ? 'Only a spear fighter can carry it.' : lrolHeb('speer') ? 'You already carry Golden Opportunity.' : mpcSpeciaalTel() >= 1 + RUG_MAX ? 'All your spear slots already hold a special spear.' : null;
   if (d.ding) return losDingPast(d) ? null : 'Your bag is full.';
+  if (d.ring) return ringHeb(d.ring) ? 'You already have the ' + RING.soort[d.ring].naam + '.' : invVol() ? 'Your bag is full.' : null;
   if (d.ward) return d.ward.w && wardAnderWakker(null) ? 'This ward is awake, and so is one of yours. You can only have one.' : invVol() ? 'Your bag is full.' : null;
   return tasKanVinden(d.tas) ? null : (tasHoogste() > d.tas ? 'You carry a bigger bag' : 'You already carry a ' + TASSEN[d.tas].naam) + '. Leave it for a teammate.';
 }
@@ -63798,7 +63858,7 @@ function losTasBij(kan){
     && (!best || Math.abs(world - t.x) < Math.abs(world - best.x)) && (!kan || losTasKan(t))) best = t;
   return best;
 }
-function losTasKrijg(d){ if (d && d.ding) losDingKrijg(d); else if (d && d.ward) wardKrijg(d.ward, ''); else if (d && d.speer) buitZwaardGeef(); else if (d && d.gouden) buitSpeerGeef(); else if (d && d.bijl) buitBijlGeef(); else if (d && d.tas) tasGevonden('', d.tas); }
+function losTasKrijg(d){ if (d && d.ding) losDingKrijg(d); else if (d && d.ring) ringKrijg(d.ring); else if (d && d.ward) wardKrijg(d.ward, ''); else if (d && d.speer) buitZwaardGeef(); else if (d && d.gouden) buitSpeerGeef(); else if (d && d.bijl) buitBijlGeef(); else if (d && d.tas) tasGevonden('', d.tas); }
 // E bij wat er op de grond ligt. kan: alleen als ik het kan pakken; zo houdt iets dat ik niet kan dragen geen E tegen bij een
 // winkel of een gesprek (eDruk vraagt het eerst zo, en pas als niets anders E wil zegt losTasE() waarom het niet kan)
 function losTasE(kan){
@@ -63876,11 +63936,11 @@ function drawLosTassen(groundY, scale, cx){
   const bij = !dead ? losTasBij(true) : null;   // "[E] Pick up" alleen als jij het kunt pakken
   world = cam;
   for (const t of losTassen){
-    const st = t.d && t.d.ward, bijl = t.d && t.d.bijl, ding = t.d && t.d.ding, kn = t.d && t.d.knoop, src = kn ? KNOOP.img : st ? wardImg(st) : bijl ? BUIT.bijlIcoon : t.d.speer ? BUIT.zwaardIcoon : t.d.gouden ? BUIT.speerIcoon : ding ? losDingBeeld(ding) : TASSEN[t.d.tas].img;   // het pack, een amulet (WARD), Veteran's Axe of iets anders uit de tas
+    const st = t.d && t.d.ward, bijl = t.d && t.d.bijl, ding = t.d && t.d.ding, kn = t.d && t.d.knoop, ring = t.d && t.d.ring, src = kn ? KNOOP.img : ring ? RING.soort[ring].img : st ? wardImg(st) : bijl ? BUIT.bijlIcoon : t.d.speer ? BUIT.zwaardIcoon : t.d.gouden ? BUIT.speerIcoon : ding ? losDingBeeld(ding) : TASSEN[t.d.tas].img;   // het pack, een amulet (WARD), Veteran's Axe of iets anders uit de tas
     const im = losTasImg[src] || (losTasImg[src] = loadQuiet([src]));
     if (!imgReady(im)) continue;
-    const h = A * (kn ? KNOOP.grond : st ? WARD.grond : ding ? (ding === 'brief' ? LOS_DING.brief : LOS_DING.h) * (ISLOT.basis[INV_DING[ding].islot] ? ISLOT.groot : 1) : TASDROP.h), w = h * im.naturalWidth / im.naturalHeight;
-    const kl = kn ? KNOOP.kleur : st ? wardKleur(st) : bijl ? [120, 230, 130] : t.d.speer || t.d.gouden ? [255, 210, 110] : ding ? LOS_DING.kleur[ding] || LOS_DING.gewoon : TASDROP[t.d.tas].kleur;   // de gloed: de kleur van de tas (goud of blauw) of van het amulet
+    const h = A * (kn ? KNOOP.grond : ring ? RING.grond : st ? WARD.grond : ding ? (ding === 'brief' ? LOS_DING.brief : LOS_DING.h) * (ISLOT.basis[INV_DING[ding].islot] ? ISLOT.groot : 1) : TASDROP.h), w = h * im.naturalWidth / im.naturalHeight;
+    const kl = kn ? KNOOP.kleur : ring ? RING.kleur : st ? wardKleur(st) : bijl ? [120, 230, 130] : t.d.speer || t.d.gouden ? [255, 210, 110] : ding ? LOS_DING.kleur[ding] || LOS_DING.gewoon : TASDROP[t.d.tas].kleur;   // de gloed: de kleur van de tas (goud of blauw) of van het amulet
     const bx = cx + (t.x - world), voet = groundY - t.h * scale;
     if (bx + w < -W || bx - w > W / viewZoom() + W) continue;
     const dein = Math.sin(nu * DROPLICHT.tempo + t.id % 7), onder = voet - A * (DROPLICHT.zweef + DROPLICHT.dein * dein);   // de onderkant van het zwevende ding
@@ -64990,7 +65050,7 @@ function misCoop(){ return !!(running && typeof pvp !== 'undefined' && pvp && pv
 function misAan(){ return misTest() || misCoop(); }
 function misVensterAan(){ return !!(misS.v && misS.v.uit == null); }
 function misMeldingAan(){ return !!(misS.m && misS.m.t > 0 && misS.m.weg == null); }
-function misLaadLevel(lv){ if (lv && lv.missie){ joyLaad(); jerLaad(); misMaak(); } else if (lv && lv.joyMuur){ joyLaad(); raafJaagLaad(); } }
+function misLaadLevel(lv){ if (lv && lv.missie){ joyLaad(); jerLaad(); misMaak(); } else if (lv && lv.joyMuur){ joyLaad(); raafJaagLaad(); if (lv.joyRing) rosaLaad(); } }
 // bij restart, na de tas en het goud: alles weer van voren af aan, met Jeradi aan het begin
 function misReset(){
   misStil(); misLogDicht();
@@ -65418,6 +65478,7 @@ const JOY = {
           duik: 0.5, klap: 0.13, klim: 0.8, bocht: 0.7, vak: [0.17, 0.13], raak: [0.36, 0.32], hp: 0, worpT: [1.6, 2.8], muurT: [1.3, 2.4] },
   // geraakt: schok (flits, ster, veren), vlucht naar een dode boom of stomp in beeld, en daar uitrusten. [dx, h] in Amir, zoals de plekken van KOE.plek; f: kijkt naar rechts
   rosaPlek: { dood_breed: [[-0.588, 2.385, 0], [0.94, 1.765, 1]], dood_stomp: [[-0.492, 1.69, 0], [0.475, 1.285, 1]], dood_hoog: [[-0.82, 2.2, 0]] },
+  ring: { na: 1.1, opzij: 1.1, hint: 9 },          // de ringdrop: zoveel s nadat Rosa op hem zit, zoveel Amir naast hem, en om de zoveel s de tip om hem om te doen
   rosaRaak: { stop: 0.07, schok: 0.32, wit: 0.14, ster: 0.24, v: 3.2, minT: 0.7, blink: 0.17, steek: [1.4, 1.5] },
   halfLeer: '#4b2b1c',                               // de splinters van het leren schild
   rosa: { maat: 0.56, dx: 7, dy: 5.5,                // van raafpixel naar bandietpixel, en zijn poten naast het punt achter in de nek
@@ -65460,8 +65521,29 @@ function joyWek(s){
   s.joy.fase = 'vecht'; joyKies(s); joyRosaOp(s); if (misTest()) misMeldingWeg();
 }
 // Joyembe: Test 2: de groep komt vanzelf, en als ze alle drie dood zijn is het level uit
+// Joyembe is dood en Rosa zit op hem. De ring is een zeldzame drop van hem (Tom, 29-12-2026): valt hij niet, dan vliegt ze weg; valt hij wel, dan blijft ze
+// zitten tot je de ring omdoet, en dan vliegt ze naar je schouder (rosaKomt). level.joyRing: [raak, van], een knikkerzak die een nieuwe poging overleeft
+const joyRingZak = [];
+function joyRingStap(s, dt){
+  const R = s.rosa, zit = R && R.fase === 'lijk'; s.ringT = (s.ringT || 0) + (zit ? dt : 0);
+  if (!s.ring){
+    if (!zit || s.ringT < JOY.ring.na) return;
+    if (!joyRingZak.length){ const [n, van] = level.joyRing; for (let i = 0; i < van; i++) joyRingZak.push(i < n); for (let i = van - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [joyRingZak[i], joyRingZak[j]] = [joyRingZak[j], joyRingZak[i]]; } }
+    if (joyRingZak.pop() && !ringHeb('raaf')){ s.ring = 'ligt'; const z = Math.sign(playerX() - s.x) || 1; losTasLeg(Math.round(s.x + z * JOY.ring.opzij * joyA()), Math.round(s.base || 0), { ring: 'raaf' }); koeKlink('raaf/kra', RAAF.geluid.kra, s.x); }
+    else { s.ring = 'niet'; const P = joyRosaGeef(); raafGaat(P[0], P[1], Math.sign(s.x - playerX()) || P[2], P[3]); }   // van Amir af
+  } else if (s.ring === 'ligt' && ringStand().tas.includes('raaf') && (s.ringHint = (s.ringHint || 0) + dt) > JOY.ring.hint){ s.ringHint = 0; flashHint('Press I, click the ring and Equip it. Waridi is waiting.', 4200); }
+}
+function joyRingKlaar(s){ return s.ring === 'niet' ? !raafHeen.length || raafHeen[0].t > 1.5 : s.ring === 'ligt' && ringOm('raaf') && rosaJ.fase === 'zit'; }
+// Rosa gaat van Joyembe over op wie de ring draagt, of weg: [x, h, kant, maat] van haar lijf, of null als ze er niet zit
+function joyRosaGeef(){
+  const s = typeof bandieten === 'undefined' ? null : bandieten.find(s => s.joy && s.state === 'dood' && s.rosa && !s.rosa.jaag && ['lijk', 'neer'].includes(s.rosa.fase)); if (!s) return null;
+  banMaat = s.maat || 1; let P; try { P = joyRosaPunt(s); } finally { banMaat = 1; } s.rosa = null; const m = P[2] / nowScale();
+  return [s.x + P[0], (s.base || 0) * nowScale() + P[1] + 60 * P[2], -P[3], m];
+}
+function rosaGaat(){ if (!raafMeta || rosaJ.fase !== 'zit' && !(rosaJ.x > -1e9)) return; const zit = rosaZit() || rosaJ.fase === 'land', A = islotA(); raafGaat(zit ? playerX() : rosaJ.x, zit ? ph * nowScale() + 1.1 * A : rosaJ.h, facing === 1 ? 1 : -1, ROSA.jaag.maat); rosaJaagWeg(); }
 function joyTestStap(dt){
   if (dead || won) return;
+  const J = level.joyRing && bandieten.find(s => s.joy && s.state === 'dood'); if (J){ joyRingStap(J, dt); if (!joyRingKlaar(J)){ misS.klaarT = 0; return; } }
   if (!misS.gekomen){ if ((misS.komT += dt) >= MIS.komNa){ misS.gekomen = true; joyKom(undefined, JOY.hp, true, true); } return; }
   if (bandieten.some(s => joyLeeft(s) || s.joy && s.rosa && (s.rosa.jaag || ['land', 'neer'].includes(s.rosa.fase))) || schildmannen.some(s => s.lw && s.state !== 'weg' && !s.exe)) misS.klaarT = 0;
   else if ((misS.klaarT += dt) >= MIS.klaarNa) winLevel();
@@ -77533,7 +77615,7 @@ function stadKalebasPlek(d){
   return stadDakPlek(d.x, Number(d.y));
 }
 function resetHppotions(){
-  hppotions.length = 0; hppotionFx.length = 0; losTassen.length = 0;   // ook het Hunter's Pack op de grond (TASDROP)
+  hppotions.length = 0; hppotionFx.length = 0; losTassen.length = 0; raafHeen.length = 0;   // ook het Hunter's Pack op de grond (TASDROP)
   hppotionCarry = 0; hppotionDrinkT = 0;
   islotReset();                                     // de spullen van Kivuli en de itemslots (ISLOT)
   gifCarry = 0; gifHits = 0; gifVijanden.length = 0; gifHang = null; gifPlas.length = 0; gifDamp.length = 0;   // het gif: niets in de inventory, schone speren (goudReset haalt de bank terug)
@@ -99346,6 +99428,7 @@ function loop(now){
   worpTref = false;
   if (!fell && !bruFinale()) world += dir * 330 * walkK() * (reinaBangNu() ? REINA.bangV / loopFactor : 1) * houdTempo * schildTempo() * loopFactor * (1 - (1 - POOL.slow) * wetNow) * murKeverTraag() * straalLoopK() * islotLoopK() * vsLoopK() * dt;
   vaLoop = dir; vaKruip = crawling;
+  rosaStap(dt); rosaJaagStap(dt); raafHeenStap(dt);   // de raaf op zijn schouder (ROSA), en een raaf die wegvliegt
   vsStap(dt);                                    // de vuurspuwer: laden, de Blast, embers, de vuurmuur, drinken en branden (VS)
   sgStap(dt);                                    // de sprintgreep: een E vooraf, en de duik (SPRINTGREEP)
   if (glij !== 0) glijUpdate(dt, halfWNow);      // de renstoot: remmend doorglijden
@@ -100305,6 +100388,7 @@ function loop(now){
       // geraakt: rood over hem heen. Op een eigen doekje (amirRood), want source-atop op het beeld zelf
       // kleurde de hele rechthoek van zijn plaatje, met de achtergrond erin
       wardkVang(img, x, y, w, h, useThrow ? thrFlip() : (autoFlip && facing === 1), pcx, groundY + lift, scale);   // waar zijn borst nu zit (WARDK)
+      rosaSpeerVang(img, x, y, w, h, useThrow ? thrFlip() : (autoFlip && facing === 1), pcx, groundY + lift, scale);   // waar Rosa staat (ROSA.speer)
       if (pvp) pvpVang(img, x, y, w, h, useThrow ? thrFlip() : (autoFlip && facing === 1), pcx, groundY + lift, scale);   // PvP: dit beeld gaat naar de ander
       if (!moving && !attacking && onGround && !useDuck && !useCrawl && !dead && zhEigenK >= 1 && !bnActief()) zhVang(img, x, y, w, h, false, pcx, groundY + lift, scale);   // Test 91: zo staat de oefenteamgenoot
       if (mentorOpname) mentorOpname(img, x, y, w, h, useThrow ? thrFlip() : (autoFlip && facing === 1), pcx, groundY + lift, scale);   // de opname van de mentor (tools/mentor_opname.js)
@@ -100325,7 +100409,7 @@ function loop(now){
       }
       if (vaBeeld && useStok && !useNeer) rosaTeken(w, h, 2);
       if (useStok && !useNeer){ if (vaBeeld) vaVlamTeken(w, false); else vsFakkelTeken(w); }   // de vlam op de fakkel (VS, VA)
-      const raafT = vaBeeld && useStok && !useNeer && rosaAan() ? ctx.getTransform() : null, raafA = ctx.globalAlpha;   // de raaf komt na het licht op Amir (persLicht), anders loopt de lichtrand van zijn hoofd over de raaf
+      const raafT = (vaBeeld ? useStok && !useNeer : rosaSpeerNu) && rosaAan() ? ctx.getTransform() : null, raafA = ctx.globalAlpha;   // de raaf komt na het licht op Amir (persLicht), anders loopt de lichtrand van zijn hoofd over de raaf
       if (useStok && !useNeer && !vaBeeld) stokSlipTeken(false, w, h, autoFlip && facing === 1);   // en die van een stok ervoor
       if (gloed > 0){ ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; }
       if (mesHand) mesTeken(mesHand, scale);            // het mes, over zijn hand heen (gespiegeld mee)
@@ -100335,7 +100419,7 @@ function loop(now){
         shaniLichtOp(amirVormBeeld(img), x, y, w, h, useThrow ? thrFlip() : (autoFlip && facing === 1), groundY, scale, cx, trapAlfa);
       if (!amirWeg && !blink && amirSteen <= 0 && trapAlfa > 0.01 && !bnActief() && !drukAmirSober())   // het licht op hem (druk: niet, DRUKTE): zon, fakkel en het raam binnen (zie "licht op personages")
         persLicht(amirVormBeeld(img), x, y, w, h, useThrow ? thrFlip() : (autoFlip && facing === 1), playerX(), ph, CHAR_H * scale, groundY, scale, cx, trapAlfa);   // binnen: het licht van een raam valt op hem
-      if (raafT){ ctx.save(); ctx.setTransform(raafT); ctx.globalAlpha = raafA; rosaTeken(w, h, 0, amirNu); ctx.restore(); }   // Ring of Ravens (ROSA)
+      if (raafT){ ctx.save(); ctx.setTransform(raafT); ctx.globalAlpha = raafA; rosaTeken(w, h, 0, amirNu, scale); ctx.restore(); }   // Ring of Ravens (ROSA)
       rolGlansTeken(pcx, groundY + lift, scale);
       rolLesTeken(pcx, groundY + lift, scale);          // The Blind Strike: de timingbalk boven Amir (ROL_LES)        // het perfecte venster van de rol-worp: een korte ster
       straalAmirTeken(pcx, groundY + lift, scale);         // de zonnestraal: stofjes naar hem toe en de ring met de tijd (STRAAL)
@@ -104207,6 +104291,7 @@ function readLevel(txt){
            rigMik: !!o.rigMik,                          // de mik-rig: vrij mikken met losse delen (RIG, Test 72)
            speerOneindig: !!o.speerOneindig,            // na elke worp meteen een nieuwe speer in de hand (Test 72)
            joyMuur: !!o.joyMuur,   // Joyembe met wachten die hem bewaken, zonder missie (JOY.muur)
+           joyRing: Array.isArray(o.joyRing) ? o.joyRing : null,   // de Ring of Ravens als drop van Joyembe: [raak, van] (joyRingStap)
            missie: !!o.missie, missieJeradi: Number(o.missieJeradi) || -900,   // de Mystery Mission van Joyembe, en waar Jeradi staat (MIS)
            nandoTempo: !!o.nandoTempo,                  // N'dondo met de snelle haal (NAN_TEMPO, N'dondo: Test 3)
            nandoFix: !!o.nandoFix,                      // de correcties aan zijn animaties (NAN_FIX, N'dondo: Test 4)
