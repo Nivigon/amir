@@ -159,8 +159,8 @@ De velden met een langere uitleg staan in `notities/velden.md`; hieronder kort.
 | `toegang` | de toegangspoort: `{x}`, de linker zijpoort van de arena los op de grond, x het midden van de opening; dicht tot de proefbandiet (een spawn met `proef: true`) dood is, dan speelt hij onder de boog het level uit in plaats van `ends` (alleen The Blind Strike, zie `notities/tutorial.md`) |
 | `rolWorp` | `true`: de rol-worp ook in een tutorial (in `TUT_LEVELS` staat hij anders uit, `tutAan`); hoort bij `stof: true` (The Blind Strike, The Snake Pit) |
 | `rolLes` | `true`: de rol-worp leren: een timingbalk boven Amir tijdens de rol, een tikje en een tingel, en een grotere ster bij het perfecte venster (`ROL_LES`, The Blind Strike) |
-| `fcLes` | `true`: de draaislag van Full Circle staat aan buiten Co-op, voor de les (`fcModus`, Test 115 en 116), met de gouden ring en de nieuwe momenten (`fcNieuw`) |
-| `fcProef` | `true`: de bandiet, de schildbandiet en de zweepman komen om de beurt om Full Circle op te oefenen (`FC_PROEF`, Test 116) |
+| `fcLes` | `true`: de draaislag van Full Circle staat aan buiten Co-op, voor de les (`fcModus`, Test 115 en 116), met de gouden ring |
+| `fcProef` | `true`: de bandiet en de schildbandiet komen om de beurt om Full Circle op te oefenen (`FC_PROEF`, Test 116) |
 | `hinderlagen` | de hinderlaag van Co-op: `[{x, vecht, shots: [{x, h, t, poort, deur, kelder}]}]`, een lijn op `x` tot het hele team er levend is, dan de regie langs de shots en het gevecht; een spawn met `hl` en `shot` komt binnen op zijn shot (alleen de Co-op episode The Smugglers' Cellar, zie `notities/multiplayer.md`) |
 | `banSheet` | `true`: de gewone bandiet uit sprite sheets in plaats van losse frames (`BAN_SHEET`, alleen Test 107, zie `notities/sprite-sheets.md`) |
 | `pijlen` | rode pijlen in de lucht die iets aanwijzen: `{x, t}`, alleen voor testlevels (Test 47) |

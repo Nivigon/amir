@@ -334,7 +334,7 @@ ook van de andere kant. De stoot raakt na 0,3 s en is klaar na 0,9 s (Mwenge 12:
 - Een tak met een verkoolde kop, uit het Grok-beeld in `karakters/amir/vuur/bron/kampvuurtak/`. `python3 tools/vuuramir/tak.py` bakt per kantelstand twee plaatjes in `items/`: `tak_N` (brandend, de naden
   van de houtskool gloeien) en `tak_N_uit` (koud). De maten staan in `VA.tak`; `vaFakkelMaat` geeft ze en `vaFakkelItem` het beeld. Hij is even lang als de vorige en de vlam zit even hoog.
 - Hij geldt overal, ook in de lobby en in de Mwenge-levels. Alleen het uiterlijk is anders: schade en bereik niet.
-- De vorige fakkel (`fakkel_N.png`, een wortelklauw om een kool) blijft staan: Ilúvatar is dat beeld in het wit (`vaWitItem`), en `vuur.json` rekent met zijn namen en de plek van de vlam (`kop`).
+- De vorige fakkel (`fakkel_N.png`, een wortelklauw om een kool) blijft staan: Ilúvatar is dat beeld met een witte steel en een zwarte klauw en kool (`vaWitItem`, `VA.wit`; besluit van Tom, 29-12-2026), en `vuur.json` rekent met zijn namen en de plek van de vlam (`kop`).
 
 ### Heavy Iron Torch: de zware fakkel (25-12-2026, opdracht van Tom; tot 29-12-2026 Heavy torch)
 
