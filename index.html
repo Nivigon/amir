@@ -4873,7 +4873,7 @@ const TAAL_NL = {
   'Continue': 'Verder', 'Close': 'Sluiten', 'Coming soon': 'Komt nog',
   // de winkel en de tas
   'Buy': 'Kopen', 'Sell': 'Verkopen', 'Buy back': 'Terugkopen', 'Give': 'Geven', 'Owned': 'In bezit', 'Sold out': 'Uitverkocht', 'All sold': 'Alles verkocht', 'Empty': 'Leeg', 'No': 'Nee', 'Leave': 'Weggaan',
-  'Done': 'Klaar', 'Not done': 'Niet klaar', 'Spears': 'Speren', 'Supplies': 'Voorraad', 'Charms & life': 'Amuletten & leven', 'Double-click to buy': 'Dubbelklik om te kopen', 'Improve': 'Verbeteren',
+  'Done': 'Klaar', 'Not done': 'Niet klaar', 'Spears': 'Speren', 'Supplies': 'Voorraad', 'Charms & life': 'Amuletten & leven', 'Double-click to buy': 'Dubbelklik om te kopen', 'Enhance': 'Verbeteren',
   'Pick an item': 'Kies iets', 'Click an item to see what it does.': 'Klik iets aan om te zien wat het doet.', 'Click an item to see what it does. Double click buys it.': 'Klik iets aan om te zien wat het doet. Dubbelklik koopt het.',
   'Buy both': 'Beide kopen', 'Worn': 'Uitrusting', 'Use': 'Gebruiken', 'Drink': 'Drinken', 'Equip': 'Aandoen', 'Take off': 'Afdoen', 'Smear on spears': 'Op speren smeren', 'Put in quick slot': 'In snelvak zetten',
   'Hold first': 'Eerst vasthouden', 'Priority off': 'Voorrang uit', 'Drop': 'Weggooien', 'Click again to drop': 'Klik nog eens', 'Hover or hold Shift for details': 'Muis erop of houd Shift vast voor uitleg',
@@ -28638,7 +28638,7 @@ const FC_PROEF = { n: 3, wacht: 1.4, ver: 560, wie: [
 let fcProef = { i: 0, n: 0, t: 0, b: null, slag: 0, weg: false };
 function fcProefAan(){ return !!(level && level.fcProef && !sandbox); }
 function fcProefReset(){ fcProef = { i: 0, n: 0, t: 0, b: null, slag: 0, weg: false }; }
-function fcProefZeg(){ flashHint(FC_PROEF.wie[fcProef.i].naam + ': Full Circle ' + fcProef.n + ' of ' + FC_PROEF.n + '. Let him miss. Gold ring? Turn and stab (F). Next one: T', 6000); }
+function fcProefZeg(){ flashHint(FC_PROEF.wie[fcProef.i].naam + ': Full Circle ' + fcProef.n + ' of ' + FC_PROEF.n + '. Let him miss. Gold ring? Turn and stab (F). Next one: T' + (fcProef.i ? '' : '. Other end of his slide: Y (' + BAN_NA[banNaI].naam[0] + ')'), 6000); }
 function fcProefVolgende(){
   const P = fcProef, b = P.b;
   if (b){ const L = FC_PROEF.wie[P.i].lijst(), k = L.indexOf(b); puffWorld(b.x, 8, 0, 1, b.base || 0); if (k >= 0) L.splice(k, 1); }
@@ -44267,6 +44267,7 @@ addEventListener('keydown', e => {
     thrPress();                                  // vasthouden = spannen, een tik = de oude stoot
     return;
   }
+  if ((e.key === 'y' || e.key === 'Y') && fcProefAan() && !e.repeat && !typing(e) && running && !paused){ banNaI = (banNaI + 1) % BAN_NA.length; flashHint('Bandit after a miss: ' + BAN_NA[banNaI].naam + '. Next version: Y', 4000); return; }   // Test 116: zo komt de bandiet uit zijn slag (BAN_NA)
   if ((e.key === 't' || e.key === 'T') && fcProefAan() && !e.repeat && !typing(e) && running && !paused){ fcProefVolgende(); return; }   // Test 116: de volgende vijand
   if (e.key === 'NumLock' || e.key === 'Clear' || e.key === 'n' || e.key === 'N'){ if (!e.repeat && !typing(e)) autoRenDruk(e.shiftKey); return; }   // auto-run aan of uit, met Shift sprintend (AUTOREN); N voor een toetsenbord zonder Num Lock, Clear op een Mac
   if (e.key === 'e' || e.key === 'E'){
@@ -56309,7 +56310,7 @@ function wkkUpTeken(e, x, y, A){
     ctx.fillRect(bx - r * 0.3, by + a * 0.1, r * 0.36, a * 0.85);
     wkkTekst(String(st.open), bx + r * 0.52, by + r * 0.05, 0.1 * A, k);
   } else wkkTekst('\u2713', bx, by, 0.11 * A, '#b8d99a');   // alles al gekocht
-  if (st.klaar) wkkTekst('Improve', bx, by - r - 0.07 * A, 0.09 * A, '#ffe6a6');
+  if (st.klaar || st.open) wkkTekst('Enhance', bx, by - r - (st.klaar ? 0.07 : 0.055) * A, (st.klaar ? 0.09 : 0.07) * A, st.klaar ? '#ffe6a6' : '#b89c6c');   // kun je er nu nog geen kopen, dan klein en gedempt
   ctx.restore();
 }
 function wkkPlank(){
@@ -83853,7 +83854,7 @@ function makeBandiet(x, side, dolk, hurk, vault, takelaar, passagier, rol, varia
 }
 function banSet(s, state){
   s.state = state; s.frame = 0; s.acc = 0; s.t = 0; s.klaar = false; s.hitUsed = false;
-  s.lunge = 0; s.lungeOn = false; s.drive = false; s.counter = false; s.fcMis = false;
+  s.lunge = 0; s.lungeOn = false; s.drive = false; s.counter = false; s.fcMis = false; s.naLangs = false; s.houdT = null;
 }
 // van boven de arena in: hij verschijnt hoog boven zijn vloer en valt in de run-pose naar beneden, landt met
 // stof en rent dan op Amir af. Zolang hij valt (s.air > 0) is hij niet raakbaar en doet hij geen schade.
@@ -84353,6 +84354,45 @@ function banStofWolk(wx, base, n, kick, grootte){
 // het stof van de doorschuif onderweg: een dichte zandsliert bij zijn voeten, tegen zijn vaart in
 function banGlijStof(s){ banStofWolk(s.x - s.face * 28, s.base || 0, 4, -s.lunge * 0.12, 1.3); }
 // de staande idle van deze rover is binnen (alle frames geladen), zodat een wissel ernaar nooit een leeg beeld geeft
+// Na een misser is hij open met zijn rug naar Amir (s.rugT, alleen met fcNieuw). Niet in de ren op zijn plek, dan lijkt het of hij de
+// verkeerde kant op rent (Tom, 29-12-2026). Vier variaties, in Test 116 met Y te wisselen; ze duren alle even lang (tot fcOpenTot):
+//   traag: zijn haal en zijn glijden vertraagd zodra hij langs je is (0 tot 1, hoeveel van het venster dat vult)
+//   houd: de rest van de tijd blijft hij in de eindpose van zijn slag, ademend (frames heen en weer: regel 19)
+//   anders komt hij overeind (idle_in) en kijkt hij over zijn schouder (schouder_sta)
+const BAN_RUG = { schouder: 0.42, van: 1, snelIn: 1.7, snelSch: 1.9,   // schouder: s voor het eind kijkt hij om, vanaf dit frame; de snelheden van de twee sets
+  adem: [32, 31, 30, 29, 30, 31], ademFps: 9 };
+const BAN_NA = [
+  { naam: 'A slow slide', traag: 0.95, houd: true },
+  { naam: 'B longer end pose', traag: 0, houd: true },
+  { naam: 'C half slow slide, half end pose', traag: 0.5, houd: true },
+  { naam: 'D stand up, look over shoulder', traag: 0, houd: false } ];
+let banNaI = 2;
+function banNa(s){ return BAN_NA[s && s.spar && !s.sparEcht ? 3 : banNaI]; }
+// het tempo van zijn haal zodra hij langs Amir is: zo traag dat het restant van zijn slag N.traag van het venster vult
+function banNaTempo(s){
+  if (!fcNieuw() || !s.fcMis || !s.naLangs) return 1;
+  return s.naK || 1;
+}
+function banRugStap(s, dt, naarJe){
+  const bezig = s.state === 'idle_in' || s.state === 'schouder_sta';
+  if (!(s.rugT > 0) || !fcNieuw()) return false;
+  s.rugT -= dt;
+  const set = k => { const b = banVar(banVariant(s)).bank[k]; return !!b && b.every(im => im && im.complete && im.naturalWidth > 0); };
+  const N = banNa(s), los = !s.knock && !(s.verblind > 0) && !(s.stokStun > 0);
+  if (N.houd && s.rust > 0 && s.rugT > 0 && s.rustEigen && los && (s.state === 'run' || s.houdT != null)){   // de eindpose, ademend
+    if (s.houdT == null){ banSet(s, 'slag'); s.houdT = 0; s.hitUsed = true; s.fcMis = true; }
+    s.houdT += dt; s.frame = BAN_RUG.adem[Math.floor(s.houdT * BAN_RUG.ademFps) % BAN_RUG.adem.length];
+    return true;
+  }
+  if (s.houdT != null){ banSet(s, 'run'); s.face = naarJe; s.rugT = 0; return false; }
+  if (s.rust > 0 && s.rugT > 0 && s.rustEigen && los && (bezig || s.state === 'run') && set('idle_in') && set('schouder_sta')){
+    if (s.rugT <= BAN_RUG.schouder){ if (s.state !== 'schouder_sta'){ banSet(s, 'schouder_sta'); s.frame = BAN_RUG.van; } banAnim(s, dt * BAN_RUG.snelSch); }
+    else { if (s.state !== 'idle_in') banSet(s, 'idle_in'); banAnim(s, dt * (s.spar && !s.sparEcht ? 1 : BAN_RUG.snelIn)); }
+    return true;
+  }
+  if (bezig){ banSet(s, 'run'); s.face = naarJe; s.rugT = 0; }
+  return false;
+}
 function banIdleKlaar(s){
   const set = banVar(banVariant(s)).bank.idle;
   return !!set && set.every(im => im && im.complete && im.naturalWidth > 0);
@@ -84576,6 +84616,7 @@ function updateBandiet(s, dt, plats, cliff){
     if (s.state !== 'idle'){ banSet(s, 'idle'); s.stokStunIdle = true; }
     banAnim(s, dt); return;
   }
+  if (banRugStap(s, dt, naarJe)) return;            // mis geslagen en langs je geschoten: met zijn rug naar je toe uithijgen (Full Circle)
   if (s.spar && !s.sparEcht && s.rust > 0 && !s.knock && (s.state === 'run' || s.state === 'idle') && banIdleKlaar(s)){   // Test 115: hij ligt lang open, dan staat hij uit te hijgen in plaats van op de plaats te rennen
     if (s.state !== 'idle'){ banSet(s, 'idle'); s.stokStunIdle = true; }
     banAnim(s, dt); return;
@@ -84630,6 +84671,7 @@ function updateBandiet(s, dt, plats, cliff){
   }
 
   if (s.state === 'slag'){                           // de doorschuif in twee fasen (zie boven): inglijden, dan door de haal
+    dt *= banNaTempo(s);                             // langs je geschoten: vertraagd uitglijden (BAN_NA)
     banAnim(s, dt);
     s.dustT += dt;
     if (s.frame < BAN.klap){                          // opzwaai: glijd in op de aanlooprest, tot net voor Amir
@@ -84659,8 +84701,8 @@ function updateBandiet(s, dt, plats, cliff){
       s.lunge = 0; banStofWolk(s.x, s.base || 0, 7, 0, 1.4);
     }
     const langs = !s.hitUsed && s.frame > BAN.klap && naarJe !== s.face;   // hij schoot langs Amir en staat met zijn rug naar hem toe
-    if (!s.fcMis && !s.hitUsed && (fcNieuw() ? langs || s.frame > BAN.raak[1] : s.klaar)){ s.fcMis = true; fcOpenZet(s, banSlagRest(s.frame)); }   // mis geslagen: open (Full Circle) zodra hij langs je is, tot FC.openT na zijn slag
-    if (s.klaar){ const mis = !s.hitUsed; if (!mis && s.spar) sparZeg(SPAR.geraakt); banSet(s, 'run'); s.rust = mis && (s.spar || langs && !razAan(s) && fcNieuw()) ? fcOpenT(s) : razNaSlag(s); s.rustEigen = true; s.rugT = langs && fcNieuw() ? s.rust : 0; }   // na-hijgen, dan omdraaien en weer op je af
+    if (!s.fcMis && !s.hitUsed && (fcNieuw() ? langs || s.frame > BAN.raak[1] : s.klaar)){ s.fcMis = true; const rest = banSlagRest(s.frame); fcOpenZet(s, rest); s.naLangs = langs; s.naK = rest / Math.max(rest, (rest + fcOpenT(s)) * banNa(s).traag); }   // mis geslagen: open (Full Circle) zodra hij langs je is, tot FC.openT na zijn slag
+    if (s.klaar){ const mis = !s.hitUsed; if (!mis && s.spar) sparZeg(SPAR.geraakt); banSet(s, 'run'); s.rust = mis && (s.spar || langs && !razAan(s) && fcNieuw()) ? Math.max(0.02, ((s.fcOpenTot || 0) - bavKlok) / 1000) : razNaSlag(s); s.rustEigen = true; s.rugT = langs && fcNieuw() ? s.rust : 0; if (s.rugT) banRugStap(s, 0, naarJe); }   // na-hijgen, dan omdraaien en weer op je af
     return;
   }
 
@@ -84681,7 +84723,6 @@ function updateBandiet(s, dt, plats, cliff){
     return;
   }
 
-  if (s.rugT > 0) s.rugT -= dt;
   if (!(s.rugT > 0 && s.rust > 0 && s.rustEigen)) s.face = naarJe;   // buiten de slag en de worp draait hij altijd naar je toe, behalve als hij na een misser uithijgt: dan blijft hij van je af staan
 
   if (s.state === 'look'){                           // taunt als hij op een kei of ravijn stuit (BAN_STUCK_T)
@@ -124553,9 +124594,9 @@ function wkkToon(){
   if (wkk.verkoop){ wkkVerkoopToon(e.q, zet); return; }
   const q = e.q, trap = Array.isArray(q.prijs) ? (C.koop[q.k] || 0) : 0, heb = mpcWinkelHeb(q), niet = mpcWinkelNiet(q);
   const ouder = wkkOuder(q) ? MPC_WINKEL.find(w => w.k === q.eis) : null;
-  zet('wkkupg', WKK.speerBeeld[q.k] !== undefined && q.k !== 'speer' ? 'Improves your plain spear'
-              : ouder ? 'Improves ' + ouder.naam
-              : q.eis ? 'Improves ' + (MPC_WINKEL.find(w => w.k === q.eis) || {}).naam : '');
+  zet('wkkupg', WKK.speerBeeld[q.k] !== undefined && q.k !== 'speer' ? 'Enhances your plain spear'
+              : ouder ? 'Enhances ' + ouder.naam
+              : q.eis ? 'Enhances ' + (MPC_WINKEL.find(w => w.k === q.eis) || {}).naam : '');
   zet('wkknaam', q.naam + (trap && Array.isArray(q.prijs) ? ' (' + trap + ' of ' + q.prijs.length + ')' : ''));
   zet('wkkuitleg', (e.aan != null ? 'To ' + mpSpelerNoem(e.aan, true) + '. ' : '')
     + (speerKrachtTekst(q.k, true) || mpcUitleg(q, trap)));
@@ -124565,7 +124606,7 @@ function wkkToon(){
   const basis = wkk.upg ? MPC_WINKEL.find(w => w.k === wkkOuder(wkk.upg)) || null : q;
   const lijstUps = basis ? wkkUpgrades(basis) : [];
   if (lijstUps.length){
-    const kop = document.createElement('span'); kop.className = 'wkk-upkop'; kop.textContent = 'Improve';   // niet Upgrades: zo heet al een bordje
+    const kop = document.createElement('span'); kop.className = 'wkk-upkop'; kop.textContent = 'Enhance';   // niet Upgrades: zo heet al een bordje
     ups.append(kop);
     const hint = document.createElement('small'); hint.className = 'wkk-uphint'; hint.textContent = 'Double-click to buy'; ups.append(hint);
     const regel = (u, isBasis) => {
