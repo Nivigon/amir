@@ -83671,12 +83671,13 @@ function banLandPlof(wx, riet){
 // hij start pas als de gedeelde context loopt (op een telefoon na de eerste tik), net als de baviaan.
 const BAN_STAP = { vol: 0.3, hz: 150, zak: 0.5, duur: 0.075, ruis: 0.7, filter: [2400, 600], ver: 1.0, min: 0.3 };
 let banRuis = null;
-function banVoetstap(wx){
+function banVoetstap(wx, P = BAN_STAP){                  // P: andere voeten (JAS_STAP)
   if (!wantSound) return;
   const ac = acLoopt();
   if (!ac) return;
-  const P = BAN_STAP, t = ac.currentTime + 0.005;
+  const t = ac.currentTime + 0.005;
   const af = Math.max(P.min, 1 - Math.abs(wx - playerX()) / (P.ver * W));
+  if (af <= 0.02) return;                            // te ver weg om te horen (min: 0)
   const v = P.vol * af * (0.8 + Math.random() * 0.4), f0 = P.hz * (0.88 + Math.random() * 0.24);
   const o = ac.createOscillator(), og = ac.createGain();
   o.type = 'sine';
@@ -92763,6 +92764,34 @@ function jasHoor(s, goed){
   return Math.max(H.min, 1 - (1 - H.min) * (d - H.vol) / (H.ver - H.vol));
 }
 const jasStemOud = new Map();
+// zijn voetstappen (29-12-2026, Tom vroeg ernaar: hij liep geruisloos): de stap van de bandiet (banVoetstap), lichter en doffer, want hij draagt
+// sloffen. op: het beeld waarin zijn voet neerkomt, per set. Rennend met stof; sluipend zacht en alleen dichtbij (ver, min), zodat hij stiekem
+// blijft. Via het tekenblok (jasLachKijk), dus ook bij een gast in Co-op
+const JAS_STAP = {
+  hard:  { ...BAN_STAP, vol: 0.26, hz: 175, duur: 0.065, ruis: 1.0, filter: [2900, 700] },
+  zacht: { ...BAN_STAP, vol: 0.13, hz: 190, duur: 0.055, ruis: 1.3, filter: [2200, 700], ver: 0.7, min: 0 },
+  op: { ren: [7, 19], inzet: [6, 11], aanval: [109], wankel: [20], sluip: [35, 64], loop: [4, 16] },
+  zachtSets: ['sluip', 'loop'], stof: ['ren']
+};
+function jasStapKijk(s, oud){
+  const F = JAS_STAP.op[s.set]; if (!F || oud.set !== s.set || oud.frame === s.frame) return;
+  const om = s.frame < oud.frame;                    // de lus ging rond
+  if (!F.some(f => om ? f > oud.frame || f <= s.frame : f > oud.frame && f <= s.frame)) return;
+  banVoetstap(s.x, JAS_STAP.zachtSets.includes(s.set) ? JAS_STAP.zacht : JAS_STAP.hard);
+  if (JAS_STAP.stof.includes(s.set)) banLoopStof(s);
+}
+// zijn schaduw: zijn eigen silhouet, zoals bij Amir en de bandiet (banSchaduw), van de zon of de fakkel af
+function jasSchaduw(s, bodyX, voeten, gs, scale, alpha){
+  const img = jasFrameImg(s); if (!img || !imgReady(img)) return false;
+  const g2 = gs * jasMaat(s), w = JAS.sets[s.set].c * g2, face = s.face, x = face === 1 ? bodyX - (w - jasAx(s) * g2) : bodyX - jasAx(s) * g2, y = voeten - jasVoet(s) * g2;
+  if (buitenDoek(x, w, w * AMIR_SCHADUW.lang * 1.5)) return true;
+  const fc = fakkelCast(s.x, s.base || 0);
+  ctx.save(); ctx.globalAlpha *= alpha;
+  drawAmirSchaduw(img, x, y, w, w, face === 1, bodyX, voeten, voeten, 0, scale, amirZon(s.base || 0, s.x) * (1 - fc.w), 1);
+  fakkelSchaduw(fc, img, x, y, w, w, face === 1, bodyX, voeten, voeten, scale, s.x);
+  ctx.restore();
+  return true;
+}
 let jasStemVrij = 0, jasZakken = {};
 function jasKnikker(naam, maak){
   if (!jasZakken[naam] || !jasZakken[naam].length){ const z = maak(); for (let i = z.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [z[i], z[j]] = [z[j], z[i]]; } jasZakken[naam] = z; }
@@ -92802,6 +92831,7 @@ function jasLachKijk(s){
   if (!jasStem) return;
   const k = jasKey(s), oud = jasStemOud.get(k) || {};
   jasStemOud.set(k, { state: s.state, set: s.set, frame: s.frame, sabo: s.state === 'sabo' ? s.saboK : oud.sabo, vaag: s.alpha < 1 });
+  if (!(s.vermom && s.state === 'goed')) jasStapKijk(s, oud);
   if (jasFx && s.state === 'aanval' && oud.state === 'aanval' && oud.frame < JAS_STEEK.zwiep && s.frame >= JAS_STEEK.zwiep){   // de zwiep van de steek
     const v = jasHoor(s, false); if (v > 0) banStemSpeel(jasFx.zwiep, JAS_FX.zwiep.vol * v);
   }
@@ -101660,7 +101690,7 @@ function loop(now){
         jasLachKijk(s);
         if (s.state === 'dood' && s.frame >= JAS.sets.dood.n - 1)
           drukEllips(bodyX - (s.deadFace || -1) * 60 * gs, voeten, 170 * gs, 0.9 * alpha, 0.12);
-        else drukEllips(bodyX, voeten, JAS.half * gs * 1.3, alpha);
+        else if (drukSober(s.x) || (s.vermom && (s.state === 'goed' || s.set === 'doek')) || !jasSchaduw(s, bodyX, voeten, gs, scale, alpha)) drukEllips(bodyX, voeten, JAS.half * gs * 1.3, alpha);   // als burger en in de drukte het ovaal
         if (s.vermom && (s.state === 'goed' || (s.set === 'doek' && s.frame < JAS.sets.doek.rand))) jasBurgerTeken(s, bodyX, voeten, gs, scale, groundY, cx, alpha);
         if (s.vermom && s.state === 'goed') continue;   // een burger: geen balk, niet te raken (JAS_BURGER)
         if (s.doekT != null) jasDoekTeken(s, cx + (s.doekX - world), voeten, gs, false);

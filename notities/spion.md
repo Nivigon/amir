@@ -244,6 +244,15 @@ Tom vond in Test 117 sommige dingen raar voelen, en koos deze verbeteringen voor
   terug. Wankelen bij iets anders dan het blok: roep `jasWankel(s)` aan. De set laadt met `JAS.felSets`, dus alleen in Test 117.
 - Nakijken: `node tools/jasusi_fel_test.js` en `node tools/jasusi_wankel_test.js` (met een map erbij neemt die het op, `--oud` zonder het wankelen).
 
+## Voetstappen en schaduw (29-12-2026)
+
+- **Voetstappen** (`JAS_STAP`, `jasStapKijk`, in alle levels): hij liep geruisloos. Nu de stap van de bandiet (`banVoetstap` met eigen getallen),
+  lichter, want hij draagt sloffen. `op` zegt per set in welk beeld zijn voet neerkomt; verandert een set, dan die lijst ook. Rennend met stof
+  (`banLoopStof`), sluipend zacht en alleen dichtbij (`ver`). Via `jasLachKijk`, dus ook bij een gast; als burger vermomd niet.
+- **Schaduw** (`jasSchaduw`): zijn eigen silhouet van de zon of de fakkel af, zoals bij Amir en de bandiet. Het platte ovaal (`drukEllips`)
+  blijft als het druk is, als hij nog een burger is en als hij dood ligt.
+- In ren 8 tot 10 zaten oranje vlekjes op zijn kaftan en een groene zool; met de hand per vlak ingekleurd.
+
 ## Friemelen en jatten (29-12-2026)
 
 Tom: saboteren is "veel meer een beetje friemelen", met zijn schouder naar de camera, en wegrennen met een grote kalebas hoeft niet: hij heeft
