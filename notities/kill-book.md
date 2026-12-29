@@ -59,12 +59,12 @@ De guide van een elite is een zeldzaam item dat je bij elkaar spaart (Tom). Nu a
 en in `PP_STUK` van het Apps Script (`notities/play-points.md`, stap 6), en zijn eigen kist (`buitRol`); alle andere bronnen gaan vanzelf (`kbStukKies`).
 
 - **Zeven stukken** van zijn eigen bladzijde, altijd het volgende dat je mist (`KBS.rij`), in de volgorde van Tom: zijn naam (met de kills), zijn verhaal, hoe hij vecht, dan zijn beeld in drie delen (benen, lijf, hoofd met de bijl), en als laatste zijn zwakke plek.
-  Zonder stuk staat er ??? als naam, ook als je hem al doodde (`kbNaam`), met alleen de regel "Killed 12 times, 0 of 7 pieces" leesbaar (`.kbrechts.leeg`). Het plaatje van het item toont zijn naam en krabbels, niet zijn beeld. Links blijft hij een silhouet tot zijn beeld compleet is (`kbSchim`). Wie hem al had gedood, begint ook bij 0.
+  **De eerste kill geeft altijd zijn naam** (Tom, 29-12-2026): `kbStukken` telt een kill als het eerste stuk, ook van voor deze regel, dus je spaart er dan nog zes. Links blijft hij een silhouet tot zijn beeld er is. Het plaatje van het item toont zijn naam en krabbels, niet zijn beeld. Links blijft hij een silhouet tot zijn beeld compleet is (`kbSchim`). Wie hem al had gedood, begint bij 1.
 - **De kans**: 1 op 8 kisten van Rainibe (`KBS.kans`), uit een knikkerzak in het boek van de host (`z.stuk_reinier`, `kbZak`) die doorloopt tussen potjes.
 - **Ook uit andere kisten en de Mystery Bag** (Tom, 29-12-2026; de getallen van Claude): 1 op 25 van de kist van N'dondo (in het venster), een goudkist en de kist van The Heist (ernaast op de grond, `kbStukLos`), samen een zak (`KBS.kist`);
   1 op 10 Mystery Bags (`KBS.mzak`, eigen zak per speler). Uit jouw Mystery Bag is het van jou: daar rolt niemand om.
 - **Ook uit de wereld** (Tom, 29-12-2026: "overal eigenlijk, maar heel zeldzaam"): elke menselijke vijand, geen dier of elite, laat 1 op 500 keer een stuk op de grond vallen (`KBS.wereld`, `kbStukMens`, het getal is een voorstel van Claude).
-  Eigen zak in het boek van de host (`z.stuk_wereld`). Met E pak je het op; missen meer spelers het nog, dan rollen ze erom.
+  Eigen zak in het boek van de host (`z.wereld_reinier`). Met E pak je het op; missen meer spelers het nog, dan rollen ze erom.
 - **Waar** (`kbStukMag`): overal, ook The Back Streets, The Raid en The Heist; niet in de sandbox, de Maker en de tutorials, en niet te koop. Er valt niets als niemand het kan gebruiken (`kbStukIemand`).
 - **Samen** rolt het team erom (`notities/rollen.md`). Wie alle zeven of geen testernaam heeft doet niet mee.
 - **Van je account**: het telt zodra je het krijgt (`kbStukKrijg`), kost geen plek, en is niet weg te gooien. `o.s` is het aantal op dit apparaat, de Sheet heeft `stuk:reinier:1` tot `7` (`kbStukSync`, bij het vinden en bij het openen
@@ -74,7 +74,7 @@ en in `PP_STUK` van het Apps Script (`notities/play-points.md`, stap 6), en zijn
   Niet geklikt: dan komt de film in het boek zelf (`o.f`).
 - **Het uiterlijk** is zijn gewone bladzijde, letterlijk gescheurd (Tom: geen nieuwe kleuren). In een gat zie je hetzelfde papier in de schaduw. `kbScheur` meet de tekst en legt de scheuren daartussen, dus het klopt in elke taal.
   Heel is hij gelijk aan elke andere bladzijde. De geluiden (geritsel, een zacht akkoord) maakt de browser zelf, net als de tingel van een vondst.
-- **Uitproberen** (designer): in de lobby van Survival het vinkje "Rainibe pages" (in elke kist en Mystery Bag, en van 1 op 5 bandieten), in "Rainibe: Test 1" en "Test 2" zit er altijd een in zijn kist, en onderaan zijn bladzijde staan knoppen voor 0, +1, 6 stukken en de film.
+- **Uitproberen** (designer): in de lobby van Survival het vinkje "Rainibe pages" (in elke kist en Mystery Bag, en van 1 op 5 bandieten), in "Rainibe: Test 1" en "Test 2" zit er altijd een in zijn kist, en onderaan zijn bladzijde staan knoppen voor 1, +1, 6 stukken en de film.
 
 ## De killteller
 
@@ -158,5 +158,7 @@ function kbLijst(p){
 ## Later, NIET bouwen
 
 **Guides van N'dondo, de Elite Guard en de bazen**: eerst moet die van Rainibe bevallen, en elke tekst gaat langs Tom. Besproken voor de Elite Guard, die geen kist heeft: 1 op 40 kills per stuk, op de grond met "[E] Pick up".
+
+**Heel zeldzame wezens**: Tom werkt eraan (29-12-2026). Ze horen niet bij de bekende vijanden, maar hun bladzijde werkt als die van een elite: zeven stukken, met een iets grotere kans in de wereld. De code kan dat al: een soort met `stukken: 7` in `KB.soorten` heeft per bron een eigen zak, en met `vaker: { wereld: 350 }` een eigen kans. Het getal en of je ze vooraf als ??? in de lijst ziet, zijn nog aan Tom.
 
 **Gewone vijanden**: Tom wil dat je hun guide gewoon bij de eerste kill krijgt (29-12-2026). Nog niet gebouwd; dan vervallen de drop van 1 op 40, de tab Guides in de shop en de guides als beloning van een straat.

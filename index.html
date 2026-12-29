@@ -2201,7 +2201,6 @@
   .kbrechts .kbzwak b{display:block;font-weight:400;font-size:18px;color:#7d1a14}
   .kbrechts .kblore{margin-top:16px;padding-top:12px;border-top:1.5px solid rgba(74,46,20,.45);font:400 17.5px/1.75 'Homemade Apple',cursive;color:#43290f}
   /* de gescheurde bladzijde (KBS): de gaten over de bladzijde, en de laag van de film en van een vliegend stuk */
-  .kbrechts.leeg .kbkeer,.kbrechts.leeg .kbnog{position:relative;z-index:1}
   .kbvak.schim img{filter:brightness(0) sepia(1);opacity:.62}
   .kbgat{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
   .kbfilm{position:absolute;z-index:9;pointer-events:none;font-family:'Bree Serif',Georgia,serif;color:#2c1a0e}
@@ -5209,7 +5208,7 @@ const TAAL_PATROON = [
   [/^Buy another, (\d+) gold$/, 'Nog een kopen, $1 goud'], [/^Buy, (\d+) gold$/, 'Kopen, $1 goud'],
   [/^Give (\d+) gold(?: to (.+))?$/, (m, n, wie) => 'Geef ' + n + ' goud' + (wie ? ' aan ' + wie : '')],
   [/^Buy both \((\d+)\)$/, 'Beide kopen ($1)'], [/^Buy all three \((\d+)\)$/, 'Alle drie kopen ($1)'], [/^Buy all (\d+) \((\d+)\)$/, 'Alle $1 kopen ($2)'],
-  [/^(\d+) of (\d+) killed$/, '$1 van $2 verslagen'], [/^Killed once$/, '1 keer verslagen'], [/^New entry: a torn page$/, 'Nieuwe bladzijde: een gescheurde bladzijde'], [/^Killed ([\d,]+) times$/, '$1 keer verslagen'], [/^New entry: (.+)$/, 'Nieuwe bladzijde: $1'], [/^(\d+) of (\d+) pieces$/, '$1 van $2 stukken'], [/^You have all (\d+) pieces\.$/, 'Je hebt alle $1 stukken.'], [/^(Torn page of .+): piece (\d+) of (\d+)! Press I and click it\.$/, '$1: stuk $2 van $3! Druk op I en klik erop.'], [/^Piece (\d+) of (\d+) of his page\. Click it and it flies to your Kill Book\. It is yours forever and takes no room in your bag\.$/, 'Stuk $1 van $2 van zijn bladzijde. Klik erop en het vliegt naar je Kill Book. Het is voor altijd van jou en neemt geen plek in je tas in.'], [/^New guide: (.+)$/, 'Nieuwe gids: $1'], [/^Guide found: (.+)$/, 'Gids gevonden: $1'], [/^(\d+) new guides in your Kill Book$/, '$1 nieuwe gidsen in je Kill Book'],
+  [/^(\d+) of (\d+) killed$/, '$1 van $2 verslagen'], [/^Killed once$/, '1 keer verslagen'], [/^Killed ([\d,]+) times$/, '$1 keer verslagen'], [/^New entry: (.+)$/, 'Nieuwe bladzijde: $1'], [/^(\d+) of (\d+) pieces$/, '$1 van $2 stukken'], [/^You have all (\d+) pieces\.$/, 'Je hebt alle $1 stukken.'], [/^(Torn page of .+): piece (\d+) of (\d+)! Press I and click it\.$/, '$1: stuk $2 van $3! Druk op I en klik erop.'], [/^Piece (\d+) of (\d+) of his page\. Click it and it flies to your Kill Book\. It is yours forever and takes no room in your bag\.$/, 'Stuk $1 van $2 van zijn bladzijde. Klik erop en het vliegt naar je Kill Book. Het is voor altijd van jou en neemt geen plek in je tas in.'], [/^New guide: (.+)$/, 'Nieuwe gids: $1'], [/^Guide found: (.+)$/, 'Gids gevonden: $1'], [/^(\d+) new guides in your Kill Book$/, '$1 nieuwe gidsen in je Kill Book'],
   [/^(\d+) gold$/, '$1 goud'], [/^On your back (\d+)$/, 'Op je rug $1'], [/^(\d+) rounds$/, '$1 rondes'], [/^\+1 every (\d+) rounds$/, '+1 elke $1 rondes'], [/^\+(\d+) guards$/, '+$1 wachters'],
   [/^After every (\d+) rounds$/, 'Na elke $1 rondes'], [/^Level (\d+)( \((easiest|hardest)\))?$/, (m, n, b, w) => 'Niveau ' + n + (w ? w === 'easiest' ? ' (makkelijkst)' : ' (moeilijkst)' : '')],
   [/^Longer roll cooldown \((.+)\)$/, 'Langere afkoeling van de rol ($1)'],
@@ -63367,7 +63366,7 @@ function kbGedood(id){
   const s = kbVan(id); if (!s) return;
   const o = kbO();
   o.t[id] = (o.t[id] || 0) + 1; o.w.k[id] = (o.w.k[id] || 0) + 1;
-  if (!o.g[id]){ o.g[id] = 1; kbNieuw(id); kbMeld('New entry: ' + (kbNaam(s, 'dood') === '???' ? 'a torn page' : s.naam), id); }
+  if (!o.g[id]){ o.g[id] = 1; kbNieuw(id); kbMeld('New entry: ' + s.naam, id); if (s.stukken) kbStukSync(); }
   if (!s.elite && !kbGids(id)){
     if (kbZak(id, KB.zak)){ delete o.z[id]; o.b[id] = o.k[id] = 1; kbNieuw(id); kbMeld('Guide found: ' + s.naam, id); }
   }
@@ -63445,7 +63444,6 @@ function kbSchaal(){
 addEventListener('resize', () => { if (kbOpen) kbSchaal(); });
 // de stand van een bladzijde: '' (nog niet gedood, geen guide), 'dood' (beeld en naam) of 'gids' (alles; een guide toont hem ook als je hem nog niet versloeg)
 function kbStand(s){ return kbGids(s.id) ? 'gids' : kbO().g[s.id] || (s.stukken && kbInBoek(s.id)) ? 'dood' : ''; }
-function kbNaam(s, st){ return st && !(s.stukken && !kbInBoek(s.id)) ? s.naam : '???'; }   // de naam van een elite met stukken is het eerste stuk
 function kbSchim(s){ return !!s.stukken && kbInBoek(s.id) < Math.max(...['p0', 'p1', 'p2'].map(k => KBS.rij.indexOf(k))) + 1; }   // links een silhouet tot zijn beeld compleet is
 function kbToon(){
   const o = kbO(), L = kbEl.querySelector('.kblijst'), top = L.scrollTop;
@@ -63457,7 +63455,7 @@ function kbToon(){
     for (const s of KB.soorten.filter(q => q.groep === g)){
       const b = document.createElement('button'), st = kbStand(s);
       b.type = 'button'; b.dataset.id = s.id; b.className = 'kbvak' + (st ? kbSchim(s) ? ' schim' : '' : ' dicht') + (s.id === kbKeus ? ' kies' : '') + (o.n[s.id] ? ' nieuw' : '');
-      b.innerHTML = '<img alt=""><span></span><b class="nieuwi">!</b>'; b.firstChild.src = KB.portret + s.id + '.webp'; b.children[1].textContent = kbNaam(s, st);
+      b.innerHTML = '<img alt=""><span></span><b class="nieuwi">!</b>'; b.firstChild.src = KB.portret + s.id + '.webp'; b.children[1].textContent = st ? s.naam : '???';
       if (o.t[s.id]){ const e = document.createElement('em'); e.textContent = o.t[s.id].toLocaleString('en-US'); b.append(e); }
       b.onclick = () => kbKies(s.id);
       r.append(b);
@@ -63477,8 +63475,8 @@ let kbLetter = false;
 // de rechterbladzijde vullen, met de stand st (kbStand). Een elite met stukken krijgt altijd zijn hele tekst: de gaten komen eroverheen (kbGaten)
 function kbBlad(R, s, st){
   const o = kbO(), half = st === 'dood' && !!s.stukken;
-  R.innerHTML = '<div class="kbplaat"><img alt=""></div><h2></h2>'; R.classList.toggle('dicht', !st); R.classList.toggle('leeg', half && !kbInBoek(s.id));   // leeg: nog geen stuk, dan blijft alleen de regel met de telling leesbaar
-  R.querySelector('img').src = KB.portret + s.id + '.webp'; R.querySelector('h2').textContent = kbNaam(s, st);
+  R.innerHTML = '<div class="kbplaat"><img alt=""></div><h2></h2>'; R.classList.toggle('dicht', !st);
+  R.querySelector('img').src = KB.portret + s.id + '.webp'; R.querySelector('h2').textContent = st ? s.naam : '???';
   const p = (t, k, kop) => { const e = document.createElement('p'); e.className = k; if (kop){ const b = document.createElement('b'); b.textContent = tz(kop); e.append(b); }
     tz(t).split(/\[(\w+)\]/).forEach((d, i) => { if (i % 2){ const q = document.createElement('kbd'); q.textContent = MENTOR_TOETS[d] || d; e.append(q); } else e.append(d); }); R.append(e); };   // [V] wordt een toetsje, zoals in wijkLaadKaart
   if (o.t[s.id]) p(o.t[s.id] === 1 ? 'Killed once' : 'Killed ' + o.t[s.id].toLocaleString('en-US') + ' times', 'kbkeer');
@@ -63497,7 +63495,7 @@ function kbProefRij(R, s){
   const d = document.createElement('div'); d.className = 'kbproef'; d.append('Designer:');
   const knop = (t, f) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = f; d.append(b); };
   const zet = n => { const o = kbO(); o.s[s.id] = o.v[s.id] = n; delete o.f[s.id]; delete o.k[s.id]; if (running) buitZet('stuk', null); kbBewaar(); kbToon(); };
-  knop('0 pieces', () => zet(0)); knop('+1', () => zet(Math.min(s.stukken, kbInBoek(s.id) + 1))); knop(s.stukken - 1 + ' pieces', () => zet(s.stukken - 1)); knop('Play film', () => { zet(s.stukken); kbFilm(s.id, true); });
+  knop('1 piece', () => zet(1)); knop('+1', () => zet(Math.min(s.stukken, kbInBoek(s.id) + 1))); knop(s.stukken - 1 + ' pieces', () => zet(s.stukken - 1)); knop('Play film', () => { zet(s.stukken); kbFilm(s.id, true); });
   R.append(d);
 }
 function kbKies(id){
@@ -63559,12 +63557,12 @@ function kbAccount(){ return ppDesigner() || !!ppNaam(); }
 // hoeveel stukken ik heb: op dit apparaat, of volgens de Sheet (stuk:reinier:3)
 function kbStukken(id){
   const s = kbVan(id); if (!s || !s.stukken) return 0;
-  let n = kbO().s[id] || 0;
+  let n = Math.max(kbO().s[id] || 0, kbO().g[id] ? 1 : 0);   // je eerste kill geeft altijd het eerste stuk, zijn naam (Tom, 29-12-2026)
   if (ppNaam() && pp.van === ppNaam()) for (const b of pp.bezit){ const m = /^stuk:(\w+):(\d)$/.exec(b); if (m && m[1] === id) n = Math.max(n, +m[2]); }
   return Math.min(n, s.stukken);
 }
 function kbStukInTas(id){ const B = running && !dead && buitWaarde('stuk'); return B && B[id] ? Math.min(B[id], kbStukken(id)) : 0; }
-function kbInBoek(id){ return kbStukken(id) - kbStukInTas(id); }
+function kbInBoek(id){ return Math.max(kbO().g[id] ? 1 : 0, kbStukken(id) - kbStukInTas(id)); }
 function kbStukTas(){ const B = buitWaarde('stuk'); return B ? Object.keys(B).filter(id => kbStukInTas(id) > 0).map(id => 'stuk_' + id) : []; }
 // wat ik de host meld (tasHebStap): per elite het aantal, of -1 zonder testernaam (geen account: dan is er niets om het aan te binden)
 function kbStukMeld(){ const uit = {}; for (const s of KB.soorten) if (s.stukken) uit[s.id] = kbAccount() ? kbStukken(s.id) : -1; return uit; }
@@ -63582,20 +63580,21 @@ function kbStukTrek(id){
   const raak = kbZak('stuk_' + id, KBS.kans); kbBewaar();
   return raak ? id : null;
 }
-// een stuk uit een andere bron dan zijn eigen kist: van wie, of null. naam en van: de zak in mijn boek; ik: alleen voor mij (de Mystery Bag); proef: de kans met het vinkje van de designer
-function kbStukKies(naam, van, ik, proef = 1){
+// een stuk uit een andere bron dan zijn eigen kist: van wie, of null. naam: wereld, kist of mzak; elke soort heeft per bron een eigen zak in mijn boek, met de kans uit KBS of een eigen kans (vaker: { wereld: 350 } in KB.soorten); ik: alleen voor mij (de Mystery Bag); proef: de kans met het vinkje van de designer
+function kbStukKies(naam, ik, proef = 1){
   if (!kbStukMag()) return null;
   const lijst = KB.soorten.filter(s => s.stukken && (ik ? kbStukWil(pvp.mij, s.id) : kbStukIemand(s.id))); if (!lijst.length) return null;
-  const zeker = !!(pvp.regels && pvp.regels.coop && pvp.regels.coop.stukZeker), raak = kbZak(zeker ? naam + '_proef' : naam, zeker ? proef : van); kbBewaar();
-  return raak ? lijst[Math.floor(Math.random() * lijst.length)].id : null;
+  const zeker = !!(pvp.regels && pvp.regels.coop && pvp.regels.coop.stukZeker);
+  const raak = lijst.filter(s => zeker ? kbZak(naam + '_' + s.id + '_proef', proef) : kbZak(naam + '_' + s.id, (s.vaker && s.vaker[naam]) || KBS[naam])); kbBewaar();
+  return raak.length ? raak[Math.floor(Math.random() * raak.length)].id : null;   // twee tegelijk raak: een van de twee
 }
 // op de grond, bij de host: ligt er al een, dan geen tweede. Met rol: het team rolt erom (LROL)
-function kbStukLos(naam, van, x, h, proef){
+function kbStukLos(naam, x, h, proef){
   if (!pvp || !pvp.host || losTassen.some(t => t.d && t.d.stuk)) return;
-  const id = kbStukKies(naam, van, false, proef); if (id) losTasLeg(Math.round(x), Math.round(Number.isFinite(h) ? h : terrainH(x)), { stuk: id, rol: 1 });
+  const id = kbStukKies(naam, false, proef); if (id) losTasLeg(Math.round(x), Math.round(Number.isFinite(h) ? h : terrainH(x)), { stuk: id, rol: 1 });
 }
 // een menselijke vijand sterft: heel zelden laat hij een stuk vallen (KBS.wereld)
-function kbStukMens(o){ if (o && !MPC_DIER.has(o.mpSoort) && !MPC_ELITES.includes(o.mpSoort)) kbStukLos('stuk_wereld', KBS.wereld, o.x, o.base, KBS.proef); }
+function kbStukMens(o){ if (o && !MPC_DIER.has(o.mpSoort) && !MPC_ELITES.includes(o.mpSoort)) kbStukLos('wereld', o.x, o.base, KBS.proef); }
 function kbStukNaam(id){ return 'Torn page of ' + kbVan(id).naam.split(',')[0]; }
 // een stuk is van mij: het telt meteen, en het ligt in de tas tot je erop klikt
 function kbStukKrijg(id){
@@ -63616,8 +63615,8 @@ function kbStukSync(){
   ppVraag(true).then(() => {
     if (pp.fout || !pp.pin || pp.van !== naam) return;
     if (kbOpen && !kbFilmNu) kbToon();
-    const mist = [], o = kbO(true);
-    for (const id in o.s) for (let i = 1; i <= o.s[id]; i++) if (!pp.bezit.includes('stuk:' + id + ':' + i)) mist.push('stuk:' + id + ':' + i);
+    const mist = []; kbO(true);
+    for (const { id, stukken } of KB.soorten) if (stukken) for (let i = 1; i <= kbStukken(id); i++) if (!pp.bezit.includes('stuk:' + id + ':' + i)) mist.push('stuk:' + id + ':' + i);
     return mist.reduce((q, item) => q.then(() => ppPost({ soort: 'pp_stuk', naam, pin: pp.pin, item }).then(a => { if (a && a.ok) ppAntwoord(a); })), Promise.resolve());
   }).catch(() => {}).then(() => { kbStukBezig = false; });
 }
@@ -64389,7 +64388,7 @@ function buitRol(wie){                                // wie: 'nando' (N'dondo: 
            bijl: !nd && buitBijlKans(), brief: !nd && buitKans('brief', BUIT.brief) ? buitBriefTrek() : 0,
            nando: nd ? 1 : 0, speer: nd && buitSpeerKans(),
            tas: tasTrek('tasBaas', 'baas'),                // een tas (TASDROP): zijn plek in TASSEN, of 0; een per ronde
-           ward, stuk: nd ? kbStukKies('stuk_kist', KBS.kist) : kbStukTrek('reinier') };   // een stuk van zijn bladzijde in het Kill Book (KBS)
+           ward, stuk: nd ? kbStukKies('kist') : kbStukTrek('reinier') };   // een stuk van zijn bladzijde in het Kill Book (KBS)
 }
 // zit de bijl in deze kist? Met het vinkje van de designer als host (pvp.regels.coop.bijlZeker, Co-op en Survival solo) zeker, maar
 // een keer per potje (pvp.coop.bijlGegeven): de volgende Reiniers laten hem niet meer vallen. Anders de knikkerzak.
@@ -66030,7 +66029,7 @@ function misZakOpen(){
   else if (extra === 'item') v.push({ s: 'item', k: buitTrek('misKlein', ISLOT.dingen.filter(d => !ISLOT.basis[d] && !shaniDing(d))) });
   else if (tasKanVinden(4)) v.push({ s: 'tas', v: 4 });
   else n += MIS.zak.tasGoud;
-  const stuk = kbStukKies('stuk_mzak', KBS.mzak, true); if (stuk) v.push({ s: 'stuk', v: stuk });   // een stuk van een bladzijde (KBS)
+  const stuk = kbStukKies('mzak', true); if (stuk) v.push({ s: 'stuk', v: stuk });   // een stuk van een bladzijde (KBS)
   misGoud(n); misS.fase = 'klaar'; misS.klaarT = 0; misS.nieuw = false; misLogDicht();
   misZakToon(v, n);
 }
@@ -121613,7 +121612,7 @@ function heistKistLeeg(wie){
   pvpZend({ t: 'hk', s: 'leeg', n: heistKist.goud });
   mpcGoudIedereen(heistKist.goud, 'the chest on the cart', kv ? { x: kv.x, h: terrainH(kv.x) + CHAR_H * 1.1 } : null);
   tasKarTrek();                                     // het Hunter's Pack (TASDROP)
-  if (kv) kbStukLos('stuk_kist', KBS.kist, kv.x + CHAR_H * 0.8);   // een stuk van een bladzijde naast de kar (KBS)
+  if (kv) kbStukLos('kist', kv.x + CHAR_H * 0.8);   // een stuk van een bladzijde naast de kar (KBS)
 }
 function heistKistVan(m){
   if (m.s === 'open'){ heistKist = { st: 'open', goud: m.n }; flashHint('The chest on the cart is open: press E at the cart (+' + m.n + ' gold each)', 3500); }
@@ -123023,7 +123022,7 @@ function mpcKistOpen(i, p){
     else if (eerst && Math.abs(world - k.x) < W) flashHint((pvp.spelers.length > 2 ? mpSpelerNoem(p, true) : 'Your teammate') + ' opened ' + buitKistNaam(k), 2500);
     return;
   }
-  kbStukLos('stuk_kist', KBS.kist, k.x, k.h);          // een stuk van een bladzijde ernaast (KBS)
+  kbStukLos('kist', k.x, k.h);          // een stuk van een bladzijde ernaast (KBS)
   if (p === pvp.mij){
     playHppotionPickupSound();
     mpcGoudErbij(k.goud, 'a treasure chest, all yours', Number.isFinite(k.h) ? { x: k.x, h: k.h + CHAR_H * 0.4 } : null);

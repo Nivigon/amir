@@ -3067,7 +3067,7 @@ async function killbookProef(R){
   meld(await rol(H) === null && await H.page.evaluate(() => kbStukken('reinier') === 1), 'de gast heeft alle zeven: de host krijgt het zonder rol');
   // uit de wereld: van een vijand op de grond. Missen ze hem allebei, dan rollen ze erom, ook als de gast op E drukt
   await G.page.evaluate(() => { kbO().s.reinier = 3; }); await heb(3);
-  await H.page.evaluate(() => { kbO().z.stuk_wereld = [1, 1]; mpcKill({ mpSoort: 'bandiet', x: world, base: terrainH(world) }); });
+  await H.page.evaluate(() => { kbO().z.wereld_reinier = [1, 1]; mpcKill({ mpSoort: 'bandiet', x: world, base: terrainH(world) }); });
   meld(await tot(G.page, () => losTassen.some(t => t.d && t.d.stuk && t.d.rol), null, 5000), 'een vijand laat een stuk vallen, ook bij de gast'); await wacht(300); if (shots) await G.page.screenshot({ path: path.join(shots, 'killbook_wereld.png') });
   await G.page.evaluate(() => { const t = losTassen.find(t => t.d && t.d.stuk); world = t.x; ph = t.h; losTasE(); });
   meld(await tot(H.page, () => lrollen.some(q => q.w.stuk && !q.uit), null, 5000) && await rol(H) === '0,1', 'missen ze het allebei: ze rollen erom');
