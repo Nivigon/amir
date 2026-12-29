@@ -11,6 +11,7 @@ Welk script draai je na welke wijziging:
   Een nieuwe soort in `SB_ARENA_SOORTEN` krijgt een regel in `ARENA_SOORTEN` (en, laadt hij niet in zijn
   make-functie, een in `SB_ARENA_LAAD`); raakt de wijziging de arena, draai dan ook `node tools/arena-assets.js`.
 - **De Impundulu Seed** (`items/phoenix/bron/`, `sounds/impundulu/bron/`) → `tools/phoenix_item.py` (het zaad en zijn icoon, `KEUZE` wisselt) en `tools/impundulu_geluid.sh`, daarna `gen-offline-manifest.py`
+- **Een ring (`items/buit/bron/ring_*`)** → `python3 tools/ring_knip.py` (knipt hem van het wit en maakt de veren iets lichter).
 - **De kalebas of de vlam van de vuurspuwer** (`karakters/amir/vuur/items/kalebas_*.png`, `vlam_0.png`) → `python3 tools/kalebas_icoon.py` (de kalebas van de drie upgrades aan zijn riem, `kalebas_*_1` tot `_3`, en de winkelplaatjes), daarna `gen-offline-manifest.py`
 - **De gewone fakkel van de vuurspuwer** (`karakters/amir/vuur/bron/kampvuurtak/`) → `python3 tools/vuuramir/tak.py` (`items/tak_*.webp`; neem de maten die hij print over in `VA.tak`), daarna `gen-offline-manifest.py`
 - **De fakkel van Ilúvatar** (`karakters/amir/vuur/items/fakkel_*.png`, of de kleuren in `VA.wit`) → `node tools/iluvatar_icoon.js` (het plaatje van Ilúvatar torch in de winkel), daarna `gen-offline-manifest.py`

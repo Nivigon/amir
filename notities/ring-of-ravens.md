@@ -14,7 +14,8 @@ Nog te bouwen: de drop in Survival en Co-op (alles behalve de tutorial en The Ba
 - De drop (Tom, 29-12-2026): niet uit de Mystery Bag, maar van Joyembe zelf. Is hij dood, dan landt Rosa op hem en trekt `joyRingStap` uit een knikkerzak (`level.joyRing`,
   in Test 2 1 van de 2, ruim om te testen; de echte kans kiest Tom nog). Niets: Rosa vliegt weg (`raafGaat`). Wel: de ring ligt naast hem en Rosa wacht op zijn lijk tot je
   hem omdoet; dan vliegt ze naar je schouder (`joyRosaGeef`, `rosaKomt`) en pas daarna is het level klaar. Doe je hem af, dan vliegt ze weg.
-- Het plaatje `items/buit/ring_raven.webp` is zelf getekend, niet uit Grok.
+- Het plaatje `items/buit/ring_raven.webp` komt uit Grok (`db41c4e8-8109-48d5-b92d-829a5b59e1fc`, origineel in `items/buit/bron/`), geknipt met `tools/ring_knip.py`: de veren iets
+  lichter, want het vak is bijna zwart. De ringvakken zijn hoger dan de andere, met een felle blauwe rand en een gloed achter de ring (`.invuit.ring.zeld-rare`). Een aangeklikt vak heeft een gouden rand.
 
 ## Amir met de speer (`ROSA.speer`, `rosaSpeerVang`)
 
