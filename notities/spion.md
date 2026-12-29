@@ -111,7 +111,8 @@ loopt (de tekenlus, dus ook bij een gast), en het laadscherm wacht niet op hem.
   op 1,3 keer de snelheid, zodat het licht klinkt), en bij de treffer een vlezige klap (`brutus_speerraak.mp3`) en een klein
   spatje bloed uit zijn borst, vooral bij de treffer vandaan, dat op de grond valt en vervaagt (`jasSpatStart`,
   `jasSpatTeken`; uitgerekend op de klok, zonder stap). Allebei via het tekenblok (`jasLachKijk`), dus bij iedereen in
-  Co-op, en zo hard als `jasHoor` zegt.
+  Co-op, en zo hard als `jasHoor` zegt. Tegelijk met de zwiep een geperst ademstootje (`JAS_FX.adem`, `jasusi_adem.mp3`, 29-12-2026), in drie
+  toonhoogtes uit een zak; niet bij een aanval waarin hij vloekt.
 
 De stem (SPY DATES, ElevenLabs, de bestanden en teksten in `enemies/jasusi/LEESMIJ.md`) speelt het tekenblok
 (`jasLachKijk`), bij iedereen die hem in beeld heeft, op een wissel van zijn stand of set: een groet (ahlan, salaam of

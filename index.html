@@ -91033,6 +91033,7 @@ let jasBank = {}, jasLachSnd = null, jasStem = null, jasFx = null;
 // afgespeeld zodat het licht klinkt, een dolk en geen bijl), en bij een treffer een vlezige klap (brutus_speerraak.mp3) en een
 // klein spatje bloed uit zijn borst, vooral bij de treffer vandaan. Via het tekenblok (jasLachKijk), dus bij iedereen in Co-op
 const JAS_FX = {
+  adem: { vol: 0.5, toon: [0.94, 1, 1.06] },          // het ademstootje bij de steek (Tom koos nummer 3 van zes, 29-12-2026), in zijn eigen stem
   zwiep: { vol: 0.7, rate: 1.3 }, raak: { vol: 0.75 },
   spat: { n: 11, weg: 0.7, h: 0.5, vx: [60, 240], vh: [80, 300], r: [1.8, 3.8], val: 1500, lig: 2.5, kleur: '#7a0c0c' }
 };
@@ -91154,7 +91155,7 @@ function jasLaad(goed){
   }
   if (!jasFx){
     jasStapSnd = jasStapSnd || reinaHoog(banStemmen('sounds/amirren.mp3', 4), JAS_STAP.toon);
-    jasFx = { zwiep: banStemmen('sounds/bijl_zwaai.mp3', 2), raak: banStemmen('sounds/brutus_speerraak.mp3', 2) };
+    jasFx = { zwiep: banStemmen('sounds/bijl_zwaai.mp3', 2), raak: banStemmen('sounds/brutus_speerraak.mp3', 2), adem: banStemmen('sounds/jasusi_adem.mp3', 2) };
     for (const a of jasFx.zwiep.pool){ a.preservesPitch = false; a.playbackRate = JAS_FX.zwiep.rate; }
   }
   if (goed === 'vermom' && !jasFx.doek){             // het ruisen van zijn doek (JAS_BURGER): dezelfde zwiep, lager en zachter
@@ -92840,10 +92841,13 @@ function jasSpatTeken(s, bodyX, voeten, scale, alpha){
 function jasLachKijk(s){
   if (!jasStem) return;
   const k = jasKey(s), oud = jasStemOud.get(k) || {};
-  jasStemOud.set(k, { state: s.state, set: s.set, frame: s.frame, sabo: s.state === 'sabo' ? s.saboK : oud.sabo, vaag: s.alpha < 1 });
+  jasStemOud.set(k, { state: s.state, set: s.set, frame: s.frame, sabo: s.state === 'sabo' ? s.saboK : oud.sabo, vaag: s.alpha < 1, vloek: s.state === 'aanval' && oud.vloek });
   if (!(s.vermom && s.state === 'goed')) jasStapKijk(s, oud);
   if (jasFx && s.state === 'aanval' && oud.state === 'aanval' && oud.frame < JAS_STEEK.zwiep && s.frame >= JAS_STEEK.zwiep){   // de zwiep van de steek
     const v = jasHoor(s, false); if (v > 0) banStemSpeel(jasFx.zwiep, JAS_FX.zwiep.vol * v);
+    if (v > 0 && !oud.vloek){                        // en een geperst ademstootje, niet door zijn vloek heen; elke keer een andere toon
+      reinaHoog(jasFx.adem, jasKnikker('adem', () => JAS_FX.adem.toon.slice())); banStemSpeel(jasFx.adem, JAS_FX.adem.vol * v);
+    }
   }
   if (s.state === 'dood' && oud.state !== undefined && oud.state !== 'dood'){   // geraakt: de klap en het spatje bloed
     jasSpatStart(s);
@@ -92868,7 +92872,7 @@ function jasLachKijk(s){
   }
   if (s.state === 'aanval' && oud.state !== 'aanval'){   // "Ya homar!" bij een deel van zijn aanvallen
     const [raak, van] = JAS_STEM.vloek;
-    if (jasKnikker('vloek', () => Array.from({ length: van }, (_, i) => i < raak))) jasZeg(jasStem.vloek, false, s, JAS_STEM.tekst.vloek);
+    if (jasKnikker('vloek', () => Array.from({ length: van }, (_, i) => i < raak))){ jasStemOud.get(k).vloek = true; jasZeg(jasStem.vloek, false, s, JAS_STEM.tekst.vloek); }
     return;
   }
   if (s.state === 'sabo' && s.saboK === 'wal' && oud.sabo !== 'wal'){ jasZeg(jasStem.verraad, false, s, JAS_STEM.tekst.verraad); return; }   // "Ze gate opens from inside!"
