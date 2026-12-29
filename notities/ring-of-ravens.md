@@ -1,10 +1,11 @@
 # Ring of Ravens
 
-Een nieuw item (Tom, 29-12-2026): een ring die een raaf op Amirs schouder zet. **Stand:** alleen het beeld, bij de vuurspuwer, in het
-testlevel **Mwenge 14: Ring of Ravens** (`VUUR_14`) en met de sandboxknop **Raven** (`#sbraaf`, `sbRaaf`). De ring doet nog niets.
+Een nieuw **rare** item (blauw, geen epic; Tom, 29-12-2026): een ring die een raaf op Amirs schouder zet. Hij krast af en toe, en in een
+gevecht jaagt hij met je mee. **Stand:** bij de vuurspuwer, in het testlevel **Mwenge 14: Ring of Ravens** (`VUUR_14`) en met de
+sandboxknop **Raven** (`#sbraaf`, `sbRaaf`). Meer dan de jager doet de ring niet: rare krijgt geen extra bonus.
 
 Nog te bouwen: twee ringslots in de UI (je draagt er hooguit twee), de drop van Joyembe, en waar hij verder valt: Co-op Survival en
-alles behalve de tutorial en The Back Streets. Wat de ring doet is nog niet afgesproken. Speer en stokken hebben nog geen raaf.
+alles behalve de tutorial en The Back Streets. Speer en stokken hebben nog geen raaf.
 
 ## In de code (`SRAAF`)
 
@@ -19,6 +20,18 @@ alles behalve de tutorial en The Back Streets. Wat de ring doet is nog niet afge
 - `sraafTeken(w, h, laag)`: laag 0 komt na `persLicht`, anders loopt de lichtrand van Amirs hoofd over de raaf.
 - Met de raaf staan de balkjes `SRAAF.balk` Amir hoger, zodat zijn vleugels vrij zijn.
 
+## De jager (`SRAAF.jaag`, `srJ`, `sraafJaagStap`)
+
+- `srJ.fase`: `zit` (op de schouder), `op` (schrikt op), `cirkel` (rondje boven Amir), `aanloop` (kraait en vliegt schuin boven zijn prooi),
+  `duik`, `klap` (de klauwen raken), `klim`, en `land`. Alleen vijanden die Amir gezien hebben tellen (`sraafProoien`), zodat hij geen sluipaanval bederft.
+- Een duik per 6 seconden (`koel`), de eerste al na 1. Hij doet 0,35, een derde van een gewone klap van de fakkel (1), en breekt de aanval af
+  (`sraafRaak`, via `vsTref`). Een Reinier (elite) of baas verliest wel leven, maar slaat door; de laatste klap is daar altijd van Amir. Een schild houdt de klap tegen.
+- Is het 1,1 s stil, dan landt hij, van achter Amir in diens kijkrichting. Lukt dat 4 seconden niet, dan landt hij hoe dan ook.
+- Krassen (`kra`): een knikkerzak met 7, 11 of 16 seconden, alleen als het rustig is, en een keer na elke landing.
+- Beelden: `duik` (`raak`: het beeld van de klap), `klim`, `bocht` (van links naar rechts; andersom gespiegeld) en `land` (anker op zijn
+  poten) uit `jager.json`; het gewone vliegen is `opzij` van de raven in Kofara. Geluid: `sounds/raaf/`, volumes in `SRAAF.jaag.geluid`.
+- Bekend: draait Amir zich om terwijl de raaf neerstrijkt, dan springt de raaf in een beeld mee om. In Co-op is de jager nog niet gebouwd.
+
 ## Keuzes
 
 - In de rol kan hij niet blijven zitten: hij vliegt op, fladdert boven Amir mee en landt weer.
@@ -31,6 +44,7 @@ alles behalve de tutorial en The Back Streets. Wat de ring doet is nog niet afge
 Draai via de rug 5a757ba1-3305-4dc8-b29c-bf7ff2c6e952, draai via voren f690b7ec-cb6d-4074-9c48-a03404446f8d, fladderen
 2941d308-5d32-4889-b851-c7d2a7f430ea, in `design/raaf/bron/`. De plekken zijn eerst in de Animeer tool Amir vuurspuwer gezet
 (https://claude.ai/artifact/KK7c8ZAgN7xXazsfGMxXjk) en daarna op de spelbeelden overgezet; de bouwscripts staan in de projectbestanden
-(`ring-of-ravens/bouw/`). Kijk een nieuwe plek altijd vier keer vergroot na: de poten horen op de schouderband te staan.
+(`ring-of-ravens/bouw/`). De jacht: duik bf23e8b8-5613-4240-85bf-2a16348edc63, opstijgen e7910164-0793-4266-bbb7-f2ae64b3b0d4,
+omdraaien in de lucht 4d44d7d3-cfdf-40be-a79b-bfb8fa9e565e, begonnen vanaf de klauwpose 85909e92-9d69-41de-96b0-d1dfe88caaec. Kijk een nieuwe plek altijd vier keer vergroot na: de poten horen op de schouderband te staan.
 
 `node tools/raafschouder_test.js [map]`, en per beweging `node tools/vuuramir/kijk.js <map> [actie ...] --level=14`.
