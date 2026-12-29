@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 29-12-2026 | De rustige timing van de gids geldt in alle drie de lessen. Een herhaling van een goedgekeurde beweging hoeft Tom niet apart te zien | Tom: "dit is toch dezelfde animatie als springen, waarom kijken we hiernaar?" | notities/tutorial.md |
 | 29-12-2026 | Er komt een extra straat van The Back Streets rond Jasusi: Sinister Dealings. Eerst een paar keer gewoon vechten, dan een ton slopen voor een kalebas, dan een kaart die het spel stilzet (hij kan iedereen zijn, en hij sloopt je tonnen), en dan een drukke markt waar sommige burgers hem blijken te zijn. Eerst als Test 118 (`DEAL`) | Tom: "een extra level dat om hem draait" | notities/spion.md, `TEST_118` |
 | 29-12-2026 | De voorkant van de holle stam gaat ook open als de gids erdoor kruipt, en hij blijft de hele weg laag | Tom zag niets van het kruipen, en zijn knot stak door de stam | notities/tutorial.md, notities/wegwijzers.md |
 | 29-12-2026 | De spion krijgt hoorbare voetstappen (de losse stappen van Amir), zijn eigen schaduw en een ademstootje bij zijn steek, in alle levels | Tom: de voetstappen moeten het geluid van voetstappen uit het spel zijn; ademstootje 3 van zes gekozen | `notities/spion.md` |
