@@ -113,7 +113,7 @@ zegt `design/tutorial/gids/gids.json` welk frame van de gids erbij hoort. Kop in
   maakt ook de halve set in `klein/design/tutorial/gids/` (Beeld: Licht); `gen-klein.py` laat die staan (`EIGEN`).
   Uitgepakt: 134,5 MiB voor de verkleining, nu 103,4 MiB, en 25,9 MiB met Licht. Moet het nog lichter, dan houdt `STAP`
   per animatie alleen elk zoveelste frame (bijvoorbeeld `{'idle': 2, 'verteller': 2, 'sprong': 2}`, rond 70 MiB).
-- Animaties: idle (heen en terug), verteller en gebaar (als hij praat, zie "De gebaren lopen mee met zijn stem"; alleen handgebaren, mond dicht,
+- Animaties: idle (heen en terug), verteller, gebaar en knik (als hij praat, zie "De gebaren lopen mee met zijn stem"; alleen handgebaren, mond dicht,
   kijkt niet naar de camera), ren (lus van 24 op afstand, sprinten gaat sneller door de lus), sprong (de hoge korte sprong;
   uit de ren zonder het rechtop staan; sinds 27-11-2026 ook bij het ravijn en in de race, op verzoek van de
   opdrachtgever, omdat die het meest op Amirs sprong lijkt: `SPRINT` in `gids_bouw.py` staat uit), groot (de
@@ -183,10 +183,12 @@ stem, of zonder stem of geluid de leestijd), `gidsGebaarNu()` kiest het frame. D
 weer zolang hij praat) en `neer`.
 
 - `vinger` (vel `gebaar.png`: de vinger omhoog, dan wijzen) bij de uitleg en bij `nog`; `open` (vel `verteller.png`: de open hand) bij het tweede deel van een
-  uitleg, bij de ok, na een val en bij de uitslag van de race; `beide` bij een regel langer dan `lang`, maar niet twee keer achter elkaar.
+  uitleg, na een val en als hij de race wint; `beide` bij een regel langer dan `lang`, maar niet twee keer achter elkaar.
+- `knik` (vel `knik.png`, 30-12-2026): bij de ok en als jij de race wint knikt hij eerst een keer, 1,6 s, met een glimlach (`GIDS.gebaar.knik.rij`: per frame tot welke
+  seconde). Blijft er daarna minstens `rust` s van de regel over, dan komt de open hand erachteraan. De ok voor de race is geen compliment en houdt de open hand.
 - Bij de uitleg pas als de speler binnen `GIDS_STEM.bij` is. Tijdens het voordoen en in de race niet.
-- Zijn voeten staan bij het praten stil: `python3 tools/gids_glad.py praat` zet de ankers van die twee vellen op zijn achterste hiel. Het vel opnieuw maken:
-  `gids_bouw.py gebaar`, `gids_uiterlijk.py gebaar`, `gids_glad.py praat`.
+- Zijn voeten staan bij het praten stil: `python3 tools/gids_glad.py praat` zet de ankers van die drie vellen op zijn achterste hiel. Een vel opnieuw maken:
+  `gids_bouw.py gebaar`, `gids_uiterlijk.py gebaar`, `gids_glad.py praat` (of `knik`).
 
 ## De gids neemt de tijd (29-12-2026)
 
@@ -236,7 +238,7 @@ outfit, dit is zijn standaard). `tools/gids_speer.py` maakt hem uit Amirs speer 
 
 - **Hoofd 13% groter** (`GROOT`), geschaald vanaf de hals. Naast Amir was het 16% te klein.
 - **Zacht licht en schaduw** (`STERK` 0,85; Tom: "misschien een tikkeltje minder" dan de zachte proef). De zon staat in het level rechts, maar
-  het spel spiegelt de gids. Daarom krijgt elke animatie licht van de kant waar hij meestal heen kijkt: idle, verteller en gebaar van voren (`VOOR`),
+  het spel spiegelt de gids. Daarom krijgt elke animatie licht van de kant waar hij meestal heen kijkt: idle, verteller, gebaar en knik van voren (`VOOR`),
   de rest van achteren. Er is dus maar een vel per animatie.
 - **Schoongemaakt:** in snelle sprongbeelden had hij blauw haar, geel op zijn gezicht en een blauwe schim naast de speer. Daar staat nu het
   hoofd van een schoon beeld op (`VAN`). Beeld 10 en 75 hadden de speer verkeerd om en gebruiken beeld 9 en 76 (`GELIJK`).

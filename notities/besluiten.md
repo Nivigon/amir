@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 30-12-2026 | De gids knikt met een glimlach bij "goed zo" en als je de race wint; bij een lange zin volgt daarna de open hand | Tom keurde het filmpje goed: "ok" | notities/tutorial.md |
 | 29-12-2026 | De haven krijgt een geheim: een bak van het waterrad heeft een gouden spijker. Spring erin en hij kiept je onderin in een ruimte achter de muur naast de trap, met een kist van 35 goud (een keer per potje). Teamgenoten zien je niet, jij kijkt door de muur heen. Een luik brengt je naar de molen, zodat je gewoon de deur uit loopt | Tom: "in die bak kun je erin springen"; hij twijfelde over de terugweg en dacht aan een deur, het luik naar de molen is een voorstel van Claude | notities/haven.md |
 | 29-12-2026 | De plons in een bak van het waterrad wordt bedekt en onthuld door de rand van de bak zelf. Leeggieten is geschilderd water langs een boog, en de goot loopt open het gat in de muur in | Tom: de timing van de schuif paste niet bij wat je ziet, het water onder uit de bakken was niet natuurlijk en de goot had een dicht einde | notities/haven.md |
 | 29-12-2026 | De gids maakt een gebaar bij elke regel die hij zegt, zo lang als hij praat, ook bij "goed zo". Een tweede gebaar komt uit een clip van Tom die nog niet gebruikt werd | Tom keurde het filmpje goed: "ja bouw in". Het gebaar begon bij zijn aankomst en niet bij zijn stem | notities/tutorial.md |
