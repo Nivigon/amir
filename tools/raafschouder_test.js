@@ -35,6 +35,17 @@ const srv = http.createServer((q, r) => {
   meld(await page.evaluate(() => sraafPlek('rol', vaNu.f)[4] !== 0), 'in de rol vliegt hij los'); await page.waitForFunction(() => !rol);
   await K.down('ArrowLeft'); await page.waitForTimeout(500); await K.up('ArrowLeft'); await page.waitForTimeout(900);
   meld(await page.evaluate(() => [srNu.u, srNu.q, srNu.ox, srNu.oy].every(n => Number.isFinite(n) && Math.abs(n) < 2)), 'na het rennen komt zijn lijf weer tot rust');
+  // de jager: opvliegen, duiken op een vijand, en terug
+  await page.waitForFunction(() => onGround && srJ.fase === 'zit'); await page.evaluate(() => { srJ.kraN = 0; });
+  await page.waitForFunction(() => srJ.kraT > 0.05, null, { timeout: 4000 }).then(() => meld(true, 'op zijn schouder krast hij'), () => meld(false, 'op zijn schouder krast hij'));
+  const soorten = await page.evaluate(() => { const uit = [], gehad = {}; for (const k of ['schildman_makkelijk', 'hyena1', 'reinier2', 'bandiet']) sbSpawn(k, 1, world + 3 * islotA()); for (const [k, o] of vsVijanden()){ if (gehad[k]) continue; gehad[k] = 1; const hp = o.hp; srJ.van = [vsLijfX(o) - 100, 300]; srJ.x = vsLijfX(o); srJ.h = 200; sraafRaak(k, o); uit.push([k, +(hp - o.hp).toFixed(2)]); } return uit; });
+  meld(soorten.length > 1 && soorten.every(([, d]) => d >= 0 && d <= 0.35) && soorten.filter(([, d]) => d === 0.35).length > 2, 'zijn klap doet hooguit 0,35 bij elke soort: ' + soorten.map(q => q.join(' ')).join(', '));
+  await page.evaluate(() => { for (const q of MPC_LIJSTEN) q.l().length = 0; level.spawns = []; invuln = 9999; invulnStil = 9999; srJ.duiken = 0; for (const [k, d] of [[-1, 3], [1, 3]]) sbSpawn('bandiet', k, world + k * d * islotA()); for (const o of bandieten) o.hp = o.maxHp = 9; window.__f = new Set(); window.__i = setInterval(() => __f.add(srJ.fase), 5); });
+  await page.waitForFunction(() => srJ.duiken >= 1, null, { timeout: 30000 }).catch(() => {}); if (shots) await page.screenshot({ path: path.join(shots, 'duik.png') });
+  meld(await page.evaluate(() => srJ.duiken >= 1 && bandieten.some(o => Math.abs(o.hp - 8.65) < 0.01)), 'in een gevecht duikt hij op een bandiet: 0,35 eraf');
+  await page.evaluate(() => { bandieten.length = 0; });
+  await page.waitForFunction(() => srJ.fase === 'zit', null, { timeout: 40000 }).catch(() => {});
+  meld(await page.evaluate(() => { clearInterval(__i); return srJ.fase === 'zit' && ['op', 'cirkel', 'aanloop', 'duik', 'klap', 'klim', 'land'].every(f => __f.has(f)); }), 'na het gevecht zit hij weer op de schouder');
   await page.evaluate(() => amirSterf()); await page.waitForTimeout(700); meld(await page.evaluate(() => dead && vaBeeld && vaBeeld._vaNaam.startsWith('vuur|neer|')), 'hij valt mee als Amir doodgaat');
   await speel(12); meld(await page.evaluate(() => !sraafAan()), 'Mwenge 13 heeft geen raaf');
   await page.evaluate(() => { startSandbox(); }); await page.waitForTimeout(1500); await page.evaluate(() => document.getElementById('sbraaf').click());

@@ -181,7 +181,7 @@ zijn zwaard, de zes klappen op het leren schild, Mission failed en de sandboxkno
 `node tools/forge_test.js [map, of -] [deel 1 tot 5]`: de Forge torch in Mwenge 15: inademen, schade, de lange vlam en zijn geluid, zes soorten vijanden midden in hun aanval, en de spuw na de klap.
 
 `node tools/raafschouder_test.js [map]`: Ring of Ravens in Mwenge 14 en in de sandbox: heeft elk beeld een plek, fladdert hij in de sprong, vliegt
-hij los in de rol, en komt zijn lijf na het rennen tot rust.
+hij los in de rol, komt zijn lijf na het rennen tot rust, krast hij, en klopt de jacht (duik, schade per soort vijand, terug op de schouder).
 
 ## De raven: tools/raaf_test.js
 

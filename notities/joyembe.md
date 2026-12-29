@@ -84,7 +84,7 @@ Nog niet in Survival, Co-op, Test 1 en de sandbox: Tom probeert het eerst. Akkoo
 
 ## Nog te doen
 
-- **Raven Ring**: een rare item (blauw) in een ringvak. Tom ontwerpt hem zelf; niet bouwen tot hij er is. Er is nog geen ringvak in de code.
+- **Raven Ring**: een rare item (blauw) in een ringvak. dit is de Ring of Ravens (`notities/ring-of-ravens.md`). Hij werkt in testlevel Mwenge 14; het ringvak en deze drop zijn er nog niet.
 - **De bewaking overal**: na akkoord van Tom op Test 2 ook in Survival en Co-op. Woede als zijn wachten dood zijn hoeft niet (Tom).
 - **De raaf met een rol in het gevecht**: geparkeerd, Tom werkt zelf aan de raaf. Niet bouwen.
 
