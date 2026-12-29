@@ -6,7 +6,7 @@ doet geen schade en in Co-op ziet ieder zijn eigen vogel, zoals `VLM` (notities/
 
 In de code: `KOE` (alle maten, tijden en plekken), `koeStap` (de regels), `koeTeken` (in `loop`, achter de personages),
 `koeBoomTeken` (de tak, in de props-lus) en `koeOverTeken` (in `scene`, tussen de lucht en de grond). Een level zet hem aan met
-`koereiger: 'ishmul'`, `'raid'` of `'kofara'`, een sleutel van `KOE.plek`.
+`koereiger: 'ishmul'`, `'raid'`, `'kofara'` of `'kofaraKlein'`, een sleutel van `KOE.plek`.
 
 ## De plekken (`KOE.plek`)
 
@@ -19,6 +19,7 @@ want decor schaalt met het scherm en de wereld-x niet; verschuift het stuk, dan 
 | Water Court | de boom bij de ingang, de stenen brug, de tuinmuur | voor de tuin |
 | The Raid | platte rots, koepelhut, tempeldak, baobab | bij de baobab |
 | groot Kofara (Stad 26 en de Co-op-map The Broken Tower, `'kofara'`) | brede kale boom, bovenop het rotshol, dakrand bij de verfhof | bij het puin naast de toren |
+| klein Kofara (Co-op en het Duel, `'kofaraKlein'`: de plekken van groot die binnen de map vallen) | bovenop het rotshol, dakrand bij de verfhof | nergens |
 
 Groot Kofara schaalt mee met het scherm, dus daar staan de plekken als `huis` en `uit` (Amir vanaf de linkermuur van dat huis) en rekent `koeKofara` de x
 uit. `kaal: true` is een boom zonder blad: hij veert, maar er vallen geen blaadjes en er ritselt niets. Een level zonder rondes krijgt na `KOE.terug`

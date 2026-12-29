@@ -28,6 +28,8 @@ Onder **Single Player** staat eerst **Rites of the Hunt**: daarachter de vier tu
 
 **De schorpioen gaat nu echt neer.** Versla je hem, dan ploft hij in een wolk stof op zijn scharen, valt zijn staart achterover en blijft hij liggen, met wat bloed om hem heen. Voorheen gleed hij weg en vervaagde hij.
 
+**Kofara, the Dye City: dezelfde straat als in the Broken Tower.** Links van de stad ligt nu ook hier het begroeide rotshol, met een dode boom aan de rand en af en toe een witte vogel. In Co-op komen de wilde dieren van links uit dat hol. Ook in het Duel ziet de straat er zo uit.
+
 **Nieuw in Kofara en The Raid: de raven.** In de dode boom met het skelet, in het bandietenkamp en op de staken boven de poort zitten soms drie of vier zwarte raven bij elkaar. Loop je er rustig langs, dan blijven ze. Vecht je vlakbij, klim je naar ze toe of komt er een vijand aan, dan schieten ze allemaal tegelijk weg. Ze doen niets en je kunt ze niet raken.
 
 **Nieuw op Ishmul en The Raid: de koereiger.** Overdag zit er af en toe een witte vogel op een tak, een dakrand of de fontein, of hij loopt pikkend over de grond. Loop je er rustig langs, dan blijft hij. Ren je op hem af, vecht je vlakbij of komt er een vijand aan, dan strekt hij zijn nek, roept en vliegt weg; uit een boom veert de tak na en dwarrelen er blaadjes. Elke ronde zit hij ergens anders, of nergens. Soms vliegt er een stil over de stad of de savanne. Hij doet niets en je kunt hem niet raken.
@@ -687,7 +689,7 @@ trekken zich terug, Duka zit in de grote ronde hut vlak na de poort en Bibi Shan
 door het dorp), en Ready zeg je bij de wacht in het rood achter de poort. Wie het dorp in is kan er niet uit tot iedereen
 Ready is; daarna begint de volgende ronde na 10 seconden.
 
-Aan beide kanten van de huizen ligt even veel straat, op elk scherm: links eindigt die bij een rotsval tegen de rots (je loopt tegen de stenen aan in plaats van tegen een onzichtbare muur), rechts bij de rand van het beeld. 's Nachts branden er ook twee fakkels in de rots. Dat geldt ook voor het Duel.
+Aan beide kanten van de huizen ligt even veel straat, op elk scherm: links eindigt die bij het begroeide rotshol, rechts bij de rand van het beeld. Dat geldt ook voor het Duel.
 
 Je hebt de gewone kit plus stof in de ogen (gebukt F vasthouden), 3 levens met een balk. In het midden staat een wapenrek met speren; je draagt er hooguit twee, een in de hand en een op je rug, en een speer uit het rek komt niet terug. Elke ronde komt er een ton bij op een plek die je kunt halen (de straat, de galerij, een dak of een kraam). Breek hem met drie treffers: er zit een kalebas of 3 goud in, voor wie hem breekt. Hoe vaak het een kalebas is stelt de host in, en dat komt ook echt zo uit, zonder lange reeksen zonder.
 
