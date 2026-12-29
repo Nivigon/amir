@@ -12173,6 +12173,7 @@ const TEST_117 = {
   name: 'Test 117: Spy in disguise',
   lagen: 'middag', savGrond: true,
   view: 0.8, hpBalk: true, slangEenKlap: true, zicht: true, sneak: true, camera: true, dakRand: true, rand: true, speerInHand: true,
+  jasRen: 640, jasFel: true,       // de snelle ren van Test 108, de afzet na de onthulling en het zwaardere herstel (JAS_FEL)
   spawns: [ {x: -1300, k: 'jasusi', vermom: 'man', spion: true},
             {x: -2500, k: 'jasusi', vermom: 'vrouw'}, {x: -3700, k: 'jasusi', vermom: 'man'}, {x: -4900, k: 'jasusi', vermom: 'vrouw'},
             {x: -6100, k: 'jasusi', vermom: 'man'}, {x: -7300, k: 'jasusi', vermom: 'vrouw'} ],
@@ -90614,6 +90615,9 @@ const JAS = {
     // de arm valt door, de dolk gaat voor zijn borst over naar de andere hand en dan naar zijn heup, de vrije hand komt naar
     // voren. Dat is zijn open moment, en het beweegt (regel 19). Hij eindigt iets lager dan idle 0: vloei, een korte overvloeier
     herstel: { n: 74, c: 480, voet: 407, ax: 270, tempo: [[31, 90], [74, 66]], vloei: 0.16 },   // 1 s open (was 1,2)
+    // herstel2 (29-12-2026, alleen met jasFel, JAS_FEL): 24 beelden van herstel met een eigen duur: zwaar in de gestrekte arm, een vlotte val,
+    // rustig landen; samen even lang (1 s), en zijn muts verspringt niet meer van kleur
+    herstel2: { n: 24, c: 480, voet: 407, ax: 270, vloei: 0.16, ms: [150, 48, 42, 34, 28, 24, 22, 20, 20, 20, 22, 24, 28, 36, 32, 28, 28, 30, 34, 40, 48, 60, 70, 112] },
     // inzet (07-12-2026): vanuit de ren afremmen en doorzakken in de hurk, een eigen Grok-clip, in plaats van rechtop in aanval 0
     // te springen. Begint op de maat en plek van ren 22, en gaat de aanval in op frame naar (12: even diep, daarna zakt hij verder
     // door in de tell). reis: zo ver (canvas-px) komt hij naar voren, reisF hoe ver per frame (zijn romp gemeten); ax is de plek
@@ -90655,6 +90659,7 @@ const JAS = {
   },
   vermomSets: ['doek', 'doekweg'], // laden alleen als er een spion vermomd als burger is (vermom)
   raidSets: ['friemel', 'buit'],   // laden alleen in The Raid (en in de sandbox): alleen daar saboteert en steelt hij
+  felSets: ['herstel2'],           // alleen in een level met jasFel (Test 117)
   goedSets: ['groet', 'aanbied', 'onthul', 'loop', 'kijk'],   // laden pas als er een vermomde spion is
   vredeSets: ['groet', 'aanbied', 'loop', 'kijk'],            // meer speelt een vreedzame dadelverkoper (vrede) nooit: jasLaad('vrede')
   // het tempo van de aanval staat in JAS_STEEK
@@ -90739,6 +90744,20 @@ const JAS_STEEK = {
   stop: .07,                       // hitstop als hij raakt (nooit in Co-op)
   krimp: .06, breed: .03, terug: 14, in: .16   // in de hang zakt hij nog dieper en leunt hij naar achteren (canvas-px), zo beweegt hij door
 };
+// proef in Test 117 (level.jasFel, Tom, 29-12-2026: "bouw alle 4 maar in bij zijn test level"). Na de onthulling sprong hij van de hurk rechtop en
+// meteen op volle vaart in de ren, met de dolk in zijn andere hand. Nu zakt hij in, zet hij af in het renbeeld waarin de dolk net zo voor hem
+// is, en komt hij op gang. En na de steek: een zwaarder herstel (herstel2), verder van Amir af en meer rust voor de volgende
+const JAS_FEL = {
+  van: 64,                         // vanaf dit beeld van onthul staat hij stil in de hurk: daar begint de afzet
+  zak: 0.16, diep: 1.7,            // zo lang en zo diep (maal de hang van de steek) zakt hij in voor hij wegschiet
+  ren: 9, vloei: 0.06,             // de afzet: het renbeeld met zijn achterste been gestrekt en de dolk voor
+  op: 0.4, begin: 0.45,            // in zoveel s van dit deel naar zijn volle vaart (benen en plek samen, dus hij glijdt niet)
+  vol: 0.68,                       // zo ver (Amir) blijft hij in zijn uitval van Amir af (anders JAS_STEEK.vol)
+  cool: 0.7                        // zo lang staat hij na zijn herstel klaar voor hij weer steekt (anders JAS.cool)
+};
+function jasFel(){ return !!(level && level.jasFel); }
+// hij komt op gang (s.gang, s sinds de afzet): deel van zijn vaart
+function jasGang(s){ return s.gang == null ? 1 : JAS_FEL.begin + (1 - JAS_FEL.begin) * Math.min(1, s.gang / JAS_FEL.op); }
 JAS_STEEK.duur = {}; JAS_STEEK.na = {};
 JAS_STEEK.reeks.forEach(([f, d], i, R) => { JAS_STEEK.duur[f] = d; JAS_STEEK.na[f] = i + 1 < R.length ? R[i + 1][0] : JAS.sets.aanval.n; });
 // begint de aanval: hoe lang hij blijft hangen
@@ -90747,8 +90766,8 @@ function jasSteekBegin(s){ s.hitUsed = false; s.steekN = (s.steekN || 0) + 1; s.
 function jasUitval(s, voor, plats, cliff){
   const K = JAS_STEEK, weg = (K.uitval[s.frame] || 0) - (K.uitval[voor] || 0);
   if (s.frame === voor || !(weg > 0)) return;
-  const A = JAS.fig / JAS.hShare * jasScale(), ruim = (playerX() - s.x) * s.face - K.vol * A;
-  const d = ruim > -K.vol * A ? Math.max(0, Math.min(weg * A, ruim)) : weg * A;   // is Amir al achter hem, dan schiet hij gewoon door
+  const A = JAS.fig / JAS.hShare * jasScale(), vol = jasFel() ? JAS_FEL.vol : K.vol, ruim = (playerX() - s.x) * s.face - vol * A;
+  const d = ruim > -vol * A ? Math.max(0, Math.min(weg * A, ruim)) : weg * A;   // is Amir al achter hem, dan schiet hij gewoon door
   if (d > 0) jasMove(s, s.face * d, plats, cliff);
   if (voor < K.stof && s.frame >= K.stof) ndoRenStof(s);
 }
@@ -90766,6 +90785,7 @@ function jasGastStap(dt){
 }
 // hoe diep hij in de hang zit (0 tot 1): zakt vlot in, kruipt dan door tot de stoot, en is weg zodra hij opveert
 function jasHang(s){
+  if (s.state === 'afzet'){ const k = Math.min(1, s.zakT / JAS_FEL.zak); return JAS_FEL.diep * k * (2 - k); }
   if (s.state !== 'aanval') return 0;
   if (s.frame === 42) return .5;
   if (s.frame !== JAS_STEEK.hang) return 0;
@@ -90793,7 +90813,7 @@ function jasSpeelt(k){
 // nooit onthult en nooit vecht: alleen vredeSets, 259 frames in plaats van alle 878), of 'vermom' (als burger, JAS_BURGER)
 function jasLaad(goed){
   if (goed === 'vrede') for (const k of JAS.vredeSets) jasLaadSet(k);
-  else for (const k in JAS.sets) if (!JAS.raidSets.includes(k) && (goed === 'vermom' ? k === 'onthul' || !JAS.goedSets.includes(k) : !JAS.vermomSets.includes(k) && (!JAS.goedSets.includes(k) || goed))) jasLaadSet(k);
+  else for (const k in JAS.sets) if (!JAS.raidSets.includes(k) && !JAS.felSets.includes(k) && (goed === 'vermom' ? k === 'onthul' || !JAS.goedSets.includes(k) : !JAS.vermomSets.includes(k) && (!JAS.goedSets.includes(k) || goed))) jasLaadSet(k);
   if (goed === 'vermom') arnVolkSoortLaad(['man', 'vrouw']);   // en de burgers waar hij zich als vermomt (JAS_BURGER)
   if (!jasLachSnd) jasLachSnd = praatStem(banStemmen('sounds/jasusi_lach.mp3', 2));
   if (!jasStem){                                     // de stem SPY DATES (ElevenLabs, zie de LEESMIJ): per regel een kleine pool
@@ -90815,6 +90835,7 @@ function jasLaadLevel(lv){
   if (sp.some(s => s.vermom)) jasLaad('vermom');
   if (sp.some(s => !s.vrede && !s.vermom)) jasLaad(sp.some(s => s.goed && !s.vrede && !s.vermom));
   if (sp.some(s => s.vrede)) jasLaad('vrede');
+  if (lv && lv.jasFel) JAS.felSets.forEach(jasLaadSet);
   if (lv && lv.raid && lv.raid.length){ jasLaad(true); JAS.raidSets.forEach(jasLaadSet); }   // The Raid: de spionnen in het dorp
   // Ishmul (lv.dadelVerkoper) niet: hij staat in de Water Court, waar je pas na een ronde komt. De tekenlus haalt zijn
   // frames zodra het spel loopt (ook bij een gast), dus het laadscherm hoeft er niet op te wachten
@@ -90882,7 +90903,7 @@ function jasMove(s, stap, plats, cliff){
   if (jasPoortTussen(s.x, nx)) return false;       // The Raid: de dichte poort houdt hem tegen, van binnen en van buiten
   s.x = nx; return true;
 }
-// hoe hard de spion rent (canvas-px/s): een level mag een eigen vaart geven (jasRen, nu alleen Test 108), anders JAS.renPx
+// hoe hard de spion rent (canvas-px/s): een level mag een eigen vaart geven (jasRen, nu Test 108 en 117), anders JAS.renPx
 function jasRenPx(){ return (level && level.jasRen) || JAS.renPx; }
 function jasLeeft(s){ return s.state !== 'dood' && s.state !== 'weg'; }
 // houdt een spion de ronde van Co-op open? Een onthulde spion die nog leeft (aan het saboteren, vechten of stelen), of een
@@ -90986,17 +91007,27 @@ function updateJasusi(s, dt, plats, cliff){
       if (jasAnim(s, dt)){ s.set = 'onthul'; s.frame = JAS.sets.doek.naar; s.acc = -JAS_BURGER.doek.stil; s.doekT = 0; s.doekX = s.x; s.doekF = s.face; }
       return;
     }
-    if (jasAnim(s, dt)){ s.state = 'idle'; jasSet(s, 'idle'); s.cool = 0; }   // de LEESMIJ: meteen sluipen of rennen, dan valt de sprong weg
+    const klaar = jasAnim(s, dt);
+    if (jasFel() && s.frame >= JAS_FEL.van){ s.state = 'afzet'; s.zakT = 0; return; }
+    if (klaar){ s.state = 'idle'; jasSet(s, 'idle'); s.cool = 0; }   // de LEESMIJ: meteen sluipen of rennen, dan valt de sprong weg
+    return;
+  }
+  if (s.state === 'afzet'){                          // JAS_FEL: diep inzakken in de hurk, en dan wegschieten (of meteen steken als Amir al binnen bereik is)
+    s.zakT += dt; if (s.zakT < JAS_FEL.zak) return;
+    s.cool = 0; s.face = dx < 0 ? -1 : 1; s.gezien = true;
+    if (!dead && dist < (JAS.aanvalAfst + JAS_STEEK.verder) * gs && jasZelfdeHoogte(s)){ s.state = 'aanval'; jasSet(s, 'aanval', JAS_FEL.vloei); jasSteekBegin(s); return; }
+    s.state = 'idle'; jasSet(s, 'ren', JAS_FEL.vloei); s.frame = JAS_FEL.ren; s.gang = 0;
+    puffWorld(s.x - s.face * 40 * gs, 4, -s.face * 60, 0.7, s.base || 0);   // een beetje stof waar hij afzet
     return;
   }
   if (s.state === 'aanval'){
     const voor = s.frame, klaar = jasAnim(s, dt);
     jasUitval(s, voor, plats, cliff);
-    if (klaar){ s.state = 'herstel'; jasSet(s, 'herstel'); }   // na de steek: de arm valt door, terug naar de idle
+    if (klaar){ s.state = 'herstel'; jasSet(s, jasFel() ? 'herstel2' : 'herstel'); }   // na de steek: de arm valt door, terug naar de idle
     return;
   }
   if (s.state === 'herstel'){
-    if (jasAnim(s, dt)){ s.state = 'idle'; jasSet(s, 'idle', JAS.sets.herstel.vloei); s.cool = JAS.cool; }
+    if (jasAnim(s, dt)){ s.state = 'idle'; jasSet(s, 'idle', JAS.sets.herstel.vloei); s.cool = jasFel() ? JAS_FEL.cool : JAS.cool; }
     return;
   }
   if (s.state === 'inzet'){                          // afremmen uit de ren: s.x schuift mee met de reis in het beeld
@@ -91022,7 +91053,8 @@ function updateJasusi(s, dt, plats, cliff){
   }
   // actief: idle, ren of sluip
   if (s.cool > 0) s.cool -= dt;
-  if (jasAnim(s, dt) && s.set !== 'idle') jasSet(s, 'idle');
+  if (s.gang != null){ s.gang += dt; if (s.gang > JAS_FEL.op || s.set !== 'ren') s.gang = null; }   // hij komt op gang (JAS_FEL)
+  if (jasAnim(s, dt * jasGang(s)) && s.set !== 'idle') jasSet(s, 'idle');
   const D = s.raid ? jasRaidDoel(s) : null;
   const vecht = D ? jasKanVechten(s, dist, A) : (!dead && jasZelfdeHoogte(s) && !jasPoortTussen(s.x, px) && zichtWaak(s, dt, zichtBereik(JAS.ver), dx < 0 ? -1 : 1, 'mens'));
   if (vecht){
@@ -91040,7 +91072,7 @@ function updateJasusi(s, dt, plats, cliff){
       else jasSet(s, 'idle');
       return;
     }
-    jasSet(s, 'ren'); jasMove(s, s.face * jasRenPx() * gs * dt, plats, cliff);
+    jasSet(s, 'ren'); jasMove(s, s.face * jasRenPx() * jasGang(s) * gs * dt, plats, cliff);
     return;
   }
   if (D){
@@ -103816,6 +103848,7 @@ function readLevel(txt){
            onsterfelijk: !!o.onsterfelijk,              // om iets te proberen: je raakt geen levens kwijt
            rugMax: o.rugMax != null ? Math.max(0, Math.min(5, Math.round(Number(o.rugMax) || 0))) : undefined,   // reserve-speren op de rug: 1 in de hand plus zoveel op de rug (zie "reserve-speren op de rug"); 0 is uit
            hpBalk: Array.isArray(o.hpBalk) ? o.hpBalk.filter(k => typeof k === 'string') : !!o.hpBalk,   // true = elke vijand de balk, of een lijst soorten (['bandiet','kooiman']) = alleen die (zie HP_BALK)
+           jasFel: !!o.jasFel,                          // de spion zet af na zijn onthulling en herstelt zwaarder na zijn steek (JAS_FEL)
            jasRen: o.jasRen || 0,                       // zo hard rent de spion hier (canvas-px/s, zie jasRenPx); 0: gewoon
            slangEenKlap: !!o.slangEenKlap,              // slangen in een klap dood, ook met de health-balk (zie SLANG_EEN_KLAP)
            ...(TINT && TINT[o.tint] ? { tint: o.tint } : {}),   // de stad in een andere kleur (zie "de tint van een level")
