@@ -82,8 +82,8 @@ const srv = http.createServer((q, r) => {
   await p.evaluate(() => document.querySelector('#ppwin .ppdicht').click()); await wacht(400);
   meld(await p.evaluate(() => !pvp && !pp.open && document.getElementById('menuMain').classList.contains('on')), 'sluiten: terug in het hoofdmenu');
   // het menu en het paneel
-  await p.evaluate(() => { showMenu('menuChoose'); document.getElementById('btnWijk').click(); }); await wacht(600);
-  meld(await p.evaluate(() => document.getElementById('menuWijk').classList.contains('on')), 'Single Player: The Back Streets heeft een eigen menu');
+  await p.evaluate(() => { tutGehaald(TUT_LEVELS.indexOf(TUT_3)); showMenu('menuRites'); document.getElementById('btnWijk').click(); }); await wacht(600);
+  meld(await p.evaluate(() => document.getElementById('menuWijk').classList.contains('on')), 'Tutorial: The Back Streets heeft een eigen menu');
   await foto('02_menu');
   await p.evaluate(() => document.getElementById('btnplayWijk').click()); await wacht(300);
   meld(await p.evaluate(() => wijkS.soort === 'start' && document.querySelectorAll('#wijkui .wmodi button').length === 3), 'Play: het paneel met drie modi');
