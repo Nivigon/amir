@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 29-12-2026 | De steek van Jasusi in vijf stukken (`JAS_STEEK`), overal in plaats van de oude | De oude liep op een tempo en bleef op zijn plek; Tom vond hem meh, de nieuwe beter | notities/spion.md |
 | 29-12-2026 | De designer kan in Survival solo met een vinkje beginnen met Kovu (stokken) of Golden Opportunity (speer). Keuzes van Claude: een vinkje voor beide, het wapen in de lobby bepaalt welke je krijgt, en zo'n potje telt niet voor de highscores | Tom wil deze wapens als designer meteen in handen hebben | notities/multiplayer.md |
 | 29-12-2026 | De vijf oude dorpshutten, de voorgrondhut en de oude put (`design/village/`) en de oude hut (`design/villeaghut.png`) zijn van schijf gehaald. De sneeuwversies en het kookafdak blijven | Tom: ja, verwijder. Het spel gebruikte ze nergens meer, de nieuwe hutten en de stenen put staan er al | notities/stijlproef.md |
 | 29-12-2026 | Het vuur van de backjump gaat ook voor een fontein langs en ligt op de grond, ook als Amir op de rand staat (vervangt voor de fonteinrand de besluiten van 25-12 en 26-12-2026) | Buglijst van Tom: het vuur lag op de fontein en moet erlangs | notities/vuurspuwer.md |
