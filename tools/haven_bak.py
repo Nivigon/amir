@@ -99,8 +99,8 @@ def valwater():
         F.append(f.astype(np.float32))
     N, M, stap, van = 24, 8, 1, 30; g = [F[van + i * stap] for i in range(N + M)]
     lus = [g[i] * min(1, (i + .5) / M) + g[N + i] * (1 - (i + .5) / M) if i < M else g[i] for i in range(N)]       # de laatste acht lopen over in de eerste
-    def vel(n, x0, x1, y0, y1, b, zacht, naad=0):
-        h = round(b * (y1 - y0) / (x1 - x0)); V = np.zeros((6 * h, 4 * b, 4), np.float32); yy, xx = np.mgrid[:h, :b]
+    def vel(n, x0, x1, y0, y1, b, zacht, naad=0, lus=lus):
+        h = round(b * (y1 - y0) / (x1 - x0)); V = np.zeros((len(lus) // 4 * h, 4 * b, 4), np.float32); yy, xx = np.mgrid[:h, :b]
         for i, f in enumerate(lus):
             if naad:                                                                 # de onderkant past op de bovenkant: zo kan de straal zo lang worden als nodig is
                 f = f.copy(); w = np.linspace(0, 1, naad)[:, None, None]; f[y0:y0 + naad] = f[y0:y0 + naad] * w + f[y1:y1 + naad] * (1 - w)
@@ -110,7 +110,9 @@ def valwater():
         bewaar(n, V, q=86); print(n, 'cel', b, h)
     rnd = lambda u, z: np.clip(np.minimum(u, 1 - u) / z, 0, 1)
     vel('val_straal', 318, 610, 0, 470, 132, lambda u, v: rnd(u, .06), 90)
-    vel('val_plons', 20, 908, 500, 912, 380, lambda u, v: rnd(u, .08) * np.clip(v / .3, 0, 1) * np.clip((1 - v) / .12, 0, 1))
+    # de plons is een hele golf: hij komt op, krult om en valt terug (beeld 24 tot 144; de laatste lijkt op de eerste). De clip is in slow motion, het spel speelt hem op echte snelheid (HV_GOLF)
+    N, M = 36, 5; stap = (len(F) - 1 - 24) / (N + M); g = [F[24 + round(i * stap)] for i in range(N + M)]; golf = [g[i] * min(1, (i + .5) / M) + g[N + i] * (1 - (i + .5) / M) if i < M else g[i] for i in range(N)]
+    vel('val_plons', 20, 908, 500, 912, 380, lambda u, v: rnd(u, .08) * np.clip(v / .3, 0, 1) * np.clip((1 - v) / .12, 0, 1), lus=golf)
 def grond():
     """de voet van een trap: de grond van de stad onder de muur, met de zandstenen zijkant van een terras (kop_C) naar het water, en naar onderen donker"""
     b, h = round(3.84 * A), round(1.75 * A); s = maat(lees(S + 'straat_onder.webp'), 1075 / 324 * A, 334 / 324 * A); s = np.tile(s, (3, 3, 1))[60:60 + h, 100:100 + b].copy()
