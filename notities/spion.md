@@ -111,7 +111,8 @@ loopt (de tekenlus, dus ook bij een gast), en het laadscherm wacht niet op hem.
   op 1,3 keer de snelheid, zodat het licht klinkt), en bij de treffer een vlezige klap (`brutus_speerraak.mp3`) en een klein
   spatje bloed uit zijn borst, vooral bij de treffer vandaan, dat op de grond valt en vervaagt (`jasSpatStart`,
   `jasSpatTeken`; uitgerekend op de klok, zonder stap). Allebei via het tekenblok (`jasLachKijk`), dus bij iedereen in
-  Co-op, en zo hard als `jasHoor` zegt.
+  Co-op, en zo hard als `jasHoor` zegt. Tegelijk met de zwiep een geperst ademstootje (`JAS_FX.adem`, `jasusi_adem.mp3`, 29-12-2026), in drie
+  toonhoogtes uit een zak; niet bij een aanval waarin hij vloekt.
 
 De stem (SPY DATES, ElevenLabs, de bestanden en teksten in `enemies/jasusi/LEESMIJ.md`) speelt het tekenblok
 (`jasLachKijk`), bij iedereen die hem in beeld heeft, op een wissel van zijn stand of set: een groet (ahlan, salaam of
@@ -243,6 +244,15 @@ Tom vond in Test 117 sommige dingen raar voelen, en koos deze verbeteringen voor
   `herstel2` (state blijft `herstel`), dus hij is al die tijd te raken. De duw is de helft (`blokTerug`), anders rende hij daarna een halve pas
   terug. Wankelen bij iets anders dan het blok: roep `jasWankel(s)` aan. De set laadt met `JAS.felSets`, dus alleen in Test 117.
 - Nakijken: `node tools/jasusi_fel_test.js` en `node tools/jasusi_wankel_test.js` (met een map erbij neemt die het op, `--oud` zonder het wankelen).
+
+## Voetstappen en schaduw (29-12-2026)
+
+- **Voetstappen** (`JAS_STAP`, `jasStapKijk`, in alle levels): hij liep geruisloos. Nu losse stappen uit de renlus van Amir (`amirren.mp3`,
+  `ANDRE.stappen`, zoals bij Andre), 10% hoger. `op` zegt per set in welk beeld zijn voet neerkomt; verandert een set, dan die lijst ook. Rennend
+  met stof (`banLoopStof`), sluipend zacht en alleen dichtbij (`ver`). Via `jasLachKijk`, dus ook bij een gast; als burger vermomd niet.
+- **Schaduw** (`jasSchaduw`): zijn eigen silhouet van de zon of de fakkel af, zoals bij Amir en de bandiet. Het platte ovaal (`drukEllips`)
+  blijft als het druk is, als hij nog een burger is en als hij dood ligt.
+- In ren 8 tot 10 zaten oranje vlekjes op zijn kaftan en een groene zool; met de hand per vlak ingekleurd.
 
 ## Friemelen en jatten (29-12-2026)
 
