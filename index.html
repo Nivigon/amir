@@ -3461,7 +3461,7 @@
         <button id="sbvuur13sterk" title="Vuurkit Mwenge 13: Strong shoulders. Iedereen binnen 2 Amir vliegt terug en komt op een kluitje neer, in het vuur als dat er ligt. Kiest meteen die kit">Sterk: aan</button>
         <button id="sbvuur13beide" title="Vuurkit Mwenge 13: Both shoulders. Twee stoten op zak, 8 s per stoot, een voor een. Kiest meteen die kit">Beide: aan</button>
         <button id="sbvuur13vaart" title="Vuurkit Mwenge 13: Momentum. Een rake stoot, of een rake tik en klap, maakt de volgende combo 20% sneller. Kiest meteen die kit">Momentum 13: aan</button>
-        <button id="sbvuurzwaar" title="Vuurkit Mwenge 13 met de zware fakkel uit de winkel: de tik doet 1, de klap 2,5 en 1 op de twee ernaast, en de fakkel is van donker hout met een rode kool. Kiest meteen die kit">Zware fakkel: uit</button>
+        <button id="sbvuurzwaar" title="Vuurkit Mwenge 13 met de zware fakkel uit de winkel: de tik doet 1, de klap 2,5 en 1 op de twee ernaast, en zijn fakkel is de Heavy Iron Torch, een ijzeren korf met kolen. Kiest meteen die kit">Zware fakkel: uit</button>
         <button id="sbvuurilu" title="Vuurkit Mwenge 13 met Ilúvatar uit de winkel: de witte fakkel. 1 op 3 kills (in het spel 1 op 12) geeft een paars tijdelijk leven; 5 kills zonder klap en het is echt. Je levensbalk staat aan en treffers tellen, maar dood ga je niet. Kiest meteen die kit">Ilúvatar: uit</button>
         <button id="sbraaf" title="Ring of Ravens (SRAAF): de raaf op de schouder van de vuurspuwer. Zet de vuurspuwer meteen aan">Raven: uit</button>
         <button id="sbschildamir" title="Amir krijgt een schild: houd C vast (op een telefoon de schildknop) en het gaat omhoog. Het vangt alles van voren: bouten blijven erin steken, de speer van de schildbandiet duwt je terug. Til je het net voor de klap op, dan is het de parade: een bout kaatst terug en de schildbandiet wankelt">Schild: uit</button>
@@ -31983,7 +31983,7 @@ function vsBashUp(n){
   if (level && level.vuur && level.vuur.basis) return false;   // gekozen in het keuzescherm (wapenKeuzeLevel): de basiskit
   return duoKeuze[VS_13[n]] !== 'uit';
 }
-// de zware fakkel (MPC_WINKEL, zwarefakkel): harder slaan, en zijn fakkel in andere kleuren (VA.zwaar). In Multiplayer wat je kocht, in de sandbox de knop Zware fakkel (sbVuurZwaar, met de kit van Mwenge 13); in de Mwenge-levels niet
+// de zware fakkel (MPC_WINKEL, zwarefakkel): harder slaan, met een eigen fakkel: de Heavy Iron Torch, een ijzeren korf met kolen (VA.korf), en een ijzeren klap (vsRaakKlank). In Multiplayer wat je kocht, in de sandbox de knop Zware fakkel (sbVuurZwaar, met de kit van Mwenge 13); in de Mwenge-levels niet
 let sbVuurZwaar = false;
 function vsZwaar(){
   if (sandbox) return sbVuurZwaar && vsBash();
@@ -32823,6 +32823,22 @@ function vsKlapRang(o){ return Math.abs(vsLijfX(o) - playerX()) + (Math.abs((o.b
 function vsKant(){ const l = keys['ArrowLeft'] || keys['a'] || keys['A'], r = keys['ArrowRight'] || keys['d'] || keys['D']; return l && !r ? -1 : r && !l ? 1 : 0; }
 // omdraaien voor of tijdens de aanloop van een klap, zoals het met de stokken ook kan
 function vsKlapDraai(b, kant){ if (!kant || kant === b.kant) return; b.kant = facing = kant; if (vaNu.id === b) vaNu.kant = kant; }
+// de klank van een rake tik (licht) of klap (zwaar): hout op een lijf. De Heavy Iron Torch is van ijzer: de bijl van Reinier over een zachtere houtklap.
+// Tijdelijk (Tom, 29-12-2026): een eigen geluid staat op zijn ideeënlijst. ijzer en hout: [toon, volume]; start: de aanloop in het bestand, die sla je over
+const VS_IJZER = { start: 0.033, tik: { ijzer: [1.15, 0.5], hout: [1, 0.25] }, klap: { ijzer: [0.8, 1], hout: [0.55, 0.8] }, ander: { ijzer: [0.95, 0.5], hout: [0.72, 0.4] }, zwaai: 0.88 };
+const vsIjzerSnd = banStemmen('sounds/bijl_raak.mp3', 3);
+function vsRaakKlank(zwaar){
+  if (!vsZwaar()){ houtRaak(zwaar ? 0.55 : 1.15, zwaar ? 1 : 0.55); return; }
+  vsIjzerKlank(zwaar ? VS_IJZER.klap : VS_IJZER.tik);
+}
+function vsIjzerKlank(N, vol = 1){
+  if (!wantSound) return;
+  const a = vsIjzerSnd.pool[vsIjzerSnd.beurt++ % vsIjzerSnd.pool.length];
+  try { a.currentTime = VS_IJZER.start; } catch (e) {}
+  a.volume = N.ijzer[1] * vol; a.playbackRate = N.ijzer[0] * (1 + (Math.random() * 2 - 1) * HOUT.wiebel);
+  a.preservesPitch = a.mozPreservesPitch = a.webkitPreservesPitch = false; a.play().catch(() => {});
+  houtRaak(N.hout[0], N.hout[1] * vol);
+}
 function vsKlapStart(soort, wil){                  // wil: de kant die hij op moest toen de speler de volgende slag indrukte
   const kant = vsKant() || wil; if (kant) facing = kant;
   atkFrame = -1; atkStok = null; atkCooldown = 0; vsLaad = null; vsDrinkT = vsStilT = 0;
@@ -32855,7 +32871,7 @@ function vsKlapStap(dt){
   b.w = (b.w || 0) + dt; b.t = K.tijd ? vsKlapTijd(K.tijd, b.w) : b.t + dt / (K.traag || 1); vsStilT = 0;
   if (K.stap && !vuurAan() && b.t < K.raak && !stokVijandVoor(0.45 * A)){   // met eigen beelden zit de stap in de animatie (vaStap)
     const d = b.kant * K.stap * A * dt / vsKlapDuur(K, K.raak); if (!gatOp(world + d, ph) && !randOp(d)) world += d; }
-  if (!K.vuur && !b.zwaai) b.zwaai = vgZwaai(vsKlapDuur(K, K.raak) - b.w, K.toon, K.vol);   // de zware fakkel, in echte tijd tot de treffer; de versterkte klap houdt zijn ruis
+  if (!K.vuur && !b.zwaai) b.zwaai = vgZwaai(vsKlapDuur(K, K.raak) - b.w, (K.toon || 1) * (vsZwaar() ? VS_IJZER.zwaai : 1), K.vol);   // de zware fakkel, in echte tijd tot de treffer; de versterkte klap houdt zijn ruis
   if (b.t >= K.raak){
     if (!b.ton && b.t < K.uit) for (const t of tonnen){   // de fakkel breekt ook een ton, een treffer per zwaai (TON)
       const d = (t.x - x) * b.kant, half = (t.lig ? tonHoog() * nowScale() : tonBreed(nowScale())) / 2;
@@ -32882,7 +32898,7 @@ function vsKlapStap(dt){
       if (!K.vuur) vlPlof(k, o, b, raak);
       if (vsEen() && !vsPunten() && !b.laadt && raak){ b.laadt = true; vsLaadBij(VS.een.slag / VS.een.laad); }   // raak: het vuur komt eerder terug, een keer per zwaai
       if (R){                                      // de tik droog en licht, de klap laag met een dreun en een korte hapering
-        if (!naast){ houtRaak(K.dreun ? 0.55 : 1.15, K.dreun ? 1 : 0.55); if (K.dreun) vsKlank(0.75, 240, 0.3); }
+        if (!naast){ vsRaakKlank(!!K.dreun); if (K.dreun) vsKlank(0.75, 240, 0.3); }
         hitstop = Math.max(hitstop, K.stop); shake = Math.max(shake, K.tril); continue;
       }
       houtRaak(0.72, 1); hitstop = Math.max(hitstop, K.vuur ? 0.1 : 0.08); shake = Math.max(shake, 0.28);
@@ -33310,7 +33326,7 @@ function vsPlofVan(m){
   if (m.st){ puffWorld(x, 10, kant * 260, 1.2, h + 0.35 * CHAR_H); if (vol > 0.02) houtRaak(0.5, 0.7 * vol); return; }
   const q = mpcLijst(m.a), o = q && q.l().find(v => v.mpId === m.id);
   vlPloffen.push({ x, h, kant, t: 0, z: vlPloffen.length + Math.floor(vsKlok * 60) % 997, o: m.r && o || null, laag: vlLaag(m.a), basis: o && o.base || 0 });
-  if (vol > 0.02) houtRaak(0.72, 0.6 * vol);
+  if (vol > 0.02){ if (m.z) vsIjzerKlank(VS_IJZER.ander, vol); else houtRaak(0.72, 0.6 * vol); }   // z: hij heeft de Heavy Iron Torch
 }
 function vsDeelStap(dt){
   for (const L of [vsVuur, vsRook]) for (let i = L.length - 1; i >= 0; i--){
@@ -33350,9 +33366,11 @@ const VA = { dir: 'karakters/amir/vuur/', items: { fakkel: 'items/', kalebas: 'i
              ren: 0.72,                            // de ren bij gewoon lopen, tegenover sprinten
              doof: 12, ontsteek: 0.35,             // de fakkel is uit tot er gevecht is of hij flext (vaVuur); doof: zoveel s zonder gevecht en hij gaat weer uit; ontsteek: zo lang laait hij op
              kalm: 2.5, dreig: 5,                  // na zoveel s zonder gevecht, en zonder vijand binnen dreig Amir, staat hij ontspannen (rust)
-             // de kleuren van de zware fakkel (vaZwaarItem): hout, kool (de bol en de nagels) en band (de touwtjes). [donker, midden, licht]; kop: tot dit deel van zijn hoogte is oranje de kool
-             zwaar: { hout: [[14, 9, 10], [66, 46, 44], [128, 98, 88]], kool: [[40, 4, 8], [186, 24, 26], [255, 120, 84]], band: [[70, 40, 10], [214, 160, 52], [255, 226, 130]], kop: 0.36 },
-             // en die van Ilúvatar: dezelfde fakkel, maar wit, met een kool van parelmoer en zilveren touwtjes
+             // de ijzeren korf van de Heavy Iron Torch, per kantelstand [breed, hoog, greep x, greep y] in maten van vuur.json; beelden items/zwaar_N (brandend), _uit (de kolen smeulen) en
+             // _korf (de voorste spijlen, over de vlam heen). Gemaakt met tools/vuuramir/korf.py, dat deze maten ook uitprint. De kop zit even hoog als die van de gewone fakkel
+             korf: [[42.47, 135.47, 21.08, 105.87], [42.47, 134.23, 21.08, 105.56], [42.47, 121.52, 21.08, 96.26], [42.47, 95.79, 21.08, 74.87], [42.47, 68.51, 21.08, 52.86]],
+             // de kleuren van Ilúvatar (vaWitItem): dezelfde fakkel, maar wit, met een kool van parelmoer en zilveren touwtjes. hout, kool (de bol en de nagels) en band (de touwtjes):
+             // [donker, midden, licht]; kop: tot dit deel van zijn hoogte is oranje de kool
              wit: { hout: [[96, 92, 108], [226, 222, 230], [255, 255, 255]], kool: [[150, 128, 186], [232, 220, 250], [255, 255, 255]], band: [[96, 98, 118], [178, 182, 204], [240, 244, 255]], kop: 0.36 },
              vlamFps: 12, laad: 0.35 };            // laad: zoveel groter is de vlam als de Blast vol is
 // de outfits van de vuurspuwer, te kiezen in de lobby van Survival en Co-op (mpVuur). Per vel een zonekaart (karakters/amir/vuur/zones/), gekleurd zoals
@@ -33396,6 +33414,7 @@ function vaLaad(){
     for (const n in J.sets){ va.vel[n] = loadQuiet([VA.dir + n + '.png']); va.zone[n] = loadQuiet([VA.dir + 'zones/' + n + '.png']); }
     for (const n in J.items) va.item[n] = loadQuiet([VA.dir + VA.items[n.split('_')[0]] + n + '.png']);
     for (const n of ['kalebas_dicht', 'kalebas_open']) for (let i = 1; i <= 3; i++) va.item[n + '_' + i] = loadQuiet([VA.dir + VA.items.kalebas + n + '_' + i + '.png']);   // de drie upgrades (kalTrap)
+    VA.korf.forEach((m, i) => { for (const n of ['', '_uit', '_korf']) va.item['zwaar_' + i + n] = loadQuiet([VA.dir + VA.items.fakkel + 'zwaar_' + i + n + '.webp']); });   // de Heavy Iron Torch
     va.data = J;
   }).catch(() => { console.warn('ontbreekt: vuur.json'); setTimeout(() => { va = null; }, 5000); }).finally(() => { laadJsonOpen--; });
 }
@@ -33457,10 +33476,10 @@ function vaZacht(p, Z, w, h){
 }
 function vuurKan(set){ return !!va.data.sets[set]; }
 function vaReset(){ vaNu.set = vaNu.id = null; vaNu.t = vaNu.r = 0; vaBeeld = null; vaSlag = 1; vaNaRen = 0; vaKalmT = 9; vaOver = null; vaFlex = -1; Object.assign(vaVuur, { aan: false, t: 9, rust: 0, flits: 0 }); }
-// de fakkel in de kleuren van de zware (VA.zwaar) of de witte (VA.wit, Ilúvatar), een keer per stand gemaakt uit hetzelfde plaatje
-function vaZwaarItem(naam, soort = 'zwaar'){
-  const A = va.omgekleurd || (va.omgekleurd = {}), L = A[soort] || (A[soort] = {}); if (L[naam]) return L[naam];
-  const im = va.item[naam], w = im.naturalWidth, h = im.naturalHeight, c = document.createElement('canvas'), Z = VA[soort]; c.width = w; c.height = h;
+// de fakkel in de kleuren van de witte (VA.wit, Ilúvatar), een keer per stand gemaakt uit hetzelfde plaatje
+function vaWitItem(naam){
+  const L = va.wit || (va.wit = {}); if (L[naam]) return L[naam];
+  const im = va.item[naam], w = im.naturalWidth, h = im.naturalHeight, c = document.createElement('canvas'), Z = VA.wit; c.width = w; c.height = h;
   const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0);
   const d = g.getImageData(0, 0, w, h), p = d.data, kop = h * Z.kop;
   for (let i = 0; i < p.length; i += 4){
@@ -33474,9 +33493,10 @@ function vaZwaarItem(naam, soort = 'zwaar'){
   }
   g.putImageData(d, 0, 0); return L[naam] = c;
 }
-// het plaatje van de fakkel: de gewone, de zware (z) of de witte (w), en met uit is de kop koud: de kool en de nagels grijs als as
+// het plaatje van de fakkel: de gewone, de zware (z) of de witte (w), en met uit is de kop koud: de kool en de nagels grijs als as. De zware heeft eigen beelden: zijn kolen smeulen dan nog
 function vaFakkelItem(naam, fak, uit){
-  const im = fak === 'z' || fak === 'w' ? vaZwaarItem(naam, fak === 'w' ? 'wit' : 'zwaar') : va.item[naam]; if (!uit) return im;
+  if (fak === 'z') return va.item[naam.replace('fakkel', 'zwaar') + (uit ? '_uit' : '')];
+  const im = fak === 'w' ? vaWitItem(naam) : va.item[naam]; if (!uit) return im;
   const A = va.koud || (va.koud = {}), id = naam + fak; if (A[id]) return A[id];
   const w = im.naturalWidth || im.width, h = im.naturalHeight || im.height, c = document.createElement('canvas'); c.width = w; c.height = h;
   const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0);
@@ -33489,6 +33509,23 @@ function vaFakkelItem(naam, fak, uit){
     p[i] += (as * 1.02 - p[i]) * k; p[i + 1] += (as - p[i + 1]) * k; p[i + 2] += (as * 1.05 - p[i + 2]) * k;
   }
   g.putImageData(d, 0, 0); return A[id] = c;
+}
+// zijn maat en greep (g): die van de zware is een ander voorwerp (VA.korf). kop, waar de vlam zit, is voor allemaal gelijk
+function vaFakkelMaat(naam, fak){
+  const I = va.data.items[naam]; if (fak !== 'z') return I;
+  const M = va.korf || (va.korf = {}), [w, h, x, y] = VA.korf[+naam.slice(-1)]; return M[naam] || (M[naam] = { w, h, g: [x, y], kop: I.kop });
+}
+// de voorste spijlen van de korf, over de vlam heen. e: het beeld (vaBeeld._va), in de ruimte van het beeld, k: de schaal
+function vaKorfTeken(e, k){
+  const n = 'fakkel_' + e.f[3], I = vaFakkelMaat(n, 'z');
+  ctx.save(); ctx.scale(k, k); ctx.translate(e.f[0], e.f[1]); ctx.rotate(e.f[2] * Math.PI / 180); ctx.drawImage(va.item['zwaar_' + e.f[3] + '_korf'], -I.g[0], -I.g[1], I.w, I.h); ctx.restore();
+}
+// is de fakkel achter zijn lijf, dan ligt de vlam achter het hele beeld. Daarom gloeit het vuur dan in de korf zelf: een gloed over de kolen, en de voorste spijlen er weer overheen
+function vaKorfGloed(g, e, I){
+  g.save(); g.translate(e.f[0], e.f[1]); g.rotate(e.f[2] * Math.PI / 180);
+  const v = g.createRadialGradient(0, -I.kop, 0, 0, -I.kop, 17); v.addColorStop(0, 'rgba(255,232,150,0.95)'); v.addColorStop(0.45, 'rgba(252,176,60,0.85)'); v.addColorStop(1, 'rgba(240,120,30,0)');
+  g.fillStyle = v; g.beginPath(); g.arc(0, -I.kop, 17, 0, 7); g.fill();
+  g.drawImage(va.item['zwaar_' + e.f[3] + '_korf'], -I.g[0], -I.g[1], I.w, I.h); g.restore();
 }
 // ---- aan en uit, en de flex (vaVuur, vaFlex) ----
 // In een gevecht (vaKalmStap) laait hij vanzelf op, na VA.doof seconden rust dooft hij. Met Y steekt hij hem zelf aan: fakkel omhoog, een
@@ -33556,14 +33593,14 @@ function vaVul(c){
   if (va.vol.size > VA_VOL){ const oud = va.vol.values().next().value; va.vol.delete(oud); oud.width = oud.height = 1; }
   return c;
 }
-function vaKader(e){                               // het vak waar de lagen van een beeld in vallen: [links, boven, rechts, onder]
+function vaKader(e, fak){                            // het vak waar de lagen van een beeld in vallen: [links, boven, rechts, onder]
   const J = va.data, X = [], Y = [];
   for (const v of [e.l, e.v]) if (v){ X.push(v[4], v[4] + v[2]); Y.push(v[5], v[5] + v[3]); }
   const ding = (p, I, gx, gy) => {
     const a = p[2] * Math.PI / 180, co = Math.cos(a), si = Math.sin(a);
     for (const x of [-gx, I.w - gx]) for (const y of [-gy, I.h - gy]){ X.push(p[0] + x * co - y * si); Y.push(p[1] + x * si + y * co); }
   };
-  if (e.f){ const I = J.items['fakkel_' + e.f[3]]; ding(e.f, I, I.g[0], I.g[1]); }
+  if (e.f){ const I = vaFakkelMaat('fakkel_' + e.f[3], fak); ding(e.f, I, I.g[0], I.g[1]); }
   if (e.k){ const I = J.items[e.k[3] ? 'kalebas_open' : 'kalebas_dicht'], b = I.w * (KAL.buik - 1) / 2, gx = (e.k[5] - I.o[0]) * I.s, gy = (e.k[6] - I.o[1]) * I.s; ding(e.k, I, gx + b, gy); ding(e.k, I, gx - b, gy); }   // b: de dikkere buik (kalTrap)
   return [Math.max(0, Math.min(...X) - 2), Math.max(0, Math.min(...Y) - 2), Math.min(J.W, Math.max(...X) + 2), Math.min(J.H, Math.max(...Y) + 2)];
 }
@@ -33587,13 +33624,13 @@ function vaDoek(set, f, kl = vaOutfitNu(), spul = vaSpulNu()){
   va.soort.set(soort, vsKlok);
   if (c) return vaVul(c);
   const J = va.data, S = J.sets[set], e = S.b[f], vel = va.vel[set], q = vel.naturalWidth / S.w;
-  const [x0, y0, x1, y1] = vaKader(e).map((n, i) => i < 2 ? Math.floor(n * VA_K) : Math.ceil(n * VA_K)), u = document.createElement('canvas');
+  const [x0, y0, x1, y1] = vaKader(e, fak).map((n, i) => i < 2 ? Math.floor(n * VA_K) : Math.ceil(n * VA_K)), u = document.createElement('canvas');
   u.width = x1 - x0; u.height = y1 - y0;
   const g = u.getContext('2d'); g.imageSmoothingQuality = 'high'; g.setTransform(VA_K, 0, 0, VA_K, -x0, -y0);
   const lijf = v => kl.zones ? g.drawImage(vaKleur(set, v, kl), v[4], v[5]) : g.drawImage(vel, v[0] * q, v[1] * q, v[2] * q, v[3] * q, v[4], v[5], v[2], v[3]);
-  const ding = (naam, p, gx, gy) => { const I = J.items[naam]; g.save(); g.translate(p[0], p[1]); g.rotate(p[2] * Math.PI / 180); const kb = trap && naam.startsWith('kalebas_'), b = kb ? KAL.buik : 1;
+  const ding = (naam, p, gx, gy) => { const I = naam.startsWith('fakkel_') ? vaFakkelMaat(naam, fak) : J.items[naam]; g.save(); g.translate(p[0], p[1]); g.rotate(p[2] * Math.PI / 180); const kb = trap && naam.startsWith('kalebas_'), b = kb ? KAL.buik : 1;
     g.drawImage(naam.startsWith('fakkel_') ? vaFakkelItem(naam, fak, uit) : va.item[kb ? naam + '_' + trap : naam], -gx - I.w * (b - 1) / 2, -gy, I.w * b, I.h); g.restore(); };
-  const fakkel = () => { const n = 'fakkel_' + e.f[3], I = J.items[n]; ding(n, e.f, I.g[0], I.g[1]); };
+  const fakkel = () => { const n = 'fakkel_' + e.f[3], I = vaFakkelMaat(n, fak); ding(n, e.f, I.g[0], I.g[1]); if (fak === 'z' && e.f[4] && !uit && !e.u) vaKorfGloed(g, e, I); };
   const kalebas = () => { const n = e.k[3] ? 'kalebas_open' : 'kalebas_dicht', I = J.items[n]; ding(n, e.k, (e.k[5] - I.o[0]) * I.s, (e.k[6] - I.o[1]) * I.s); };
   const hand = e.f && fak !== 'x';
   if (e.k && e.k[4]) kalebas(); if (hand && e.f[4]) fakkel();
@@ -33602,8 +33639,8 @@ function vaDoek(set, f, kl = vaOutfitNu(), spul = vaSpulNu()){
   if (e.v) lijf(e.v);                              // de vingers over het handvat
   c = document.createElement('canvas'); c._u = u; c._ux = x0; c._uy = y0;
   if (uit && hand && set !== 'flex'){              // met de fakkel uit is alleen zijn kop anders: bewaar alleen dat vakje, de rest deelt hij met het gewone beeld
-    const I = J.items['fakkel_' + e.f[3]], a = e.f[2] * Math.PI / 180, X = [], Y = [];
-    for (const x of [-I.g[0], I.w - I.g[0]]) for (const y of [-I.g[1], I.h * 0.52 - I.g[1]]){ X.push(e.f[0] + x * Math.cos(a) - y * Math.sin(a)); Y.push(e.f[1] + x * Math.sin(a) + y * Math.cos(a)); }
+    const I = vaFakkelMaat('fakkel_' + e.f[3], fak), a = e.f[2] * Math.PI / 180, X = [], Y = [];
+    for (const x of [-I.g[0], I.w - I.g[0]]) for (const y of [-I.g[1], I.h * (fak === 'z' ? 0.7 : 0.52) - I.g[1]]){ X.push(e.f[0] + x * Math.cos(a) - y * Math.sin(a)); Y.push(e.f[1] + x * Math.sin(a) + y * Math.cos(a)); }
     const kx = Math.max(x0, Math.floor((Math.min(...X) - 2) * VA_K)), ky = Math.max(y0, Math.floor((Math.min(...Y) - 2) * VA_K)), n = document.createElement('canvas');
     n.width = Math.max(1, Math.min(x1, Math.ceil((Math.max(...X) + 2) * VA_K)) - kx); n.height = Math.max(1, Math.min(y1, Math.ceil((Math.max(...Y) + 2) * VA_K)) - ky);
     n.getContext('2d').drawImage(u, x0 - kx, y0 - ky); c._u = vaDoek(set, f, kl, spul.replace('u', ''))._u; c._kop = n; c._kx = kx; c._ky = ky;
@@ -33751,17 +33788,21 @@ function vaMond(){
 // T: die van een teamgenoot, { e, q, N } (vaVlamVan)
 function vaVlamMaat(){ return vaVuurMaat() * vsVlamK() * (1 + VA.laad * (vsGloed > 0 ? 1 : vsLaadDeel()) + (vsLaad && vsLaad.vol ? 0.06 * Math.sin(vsKlok * 40) : 0)); }
 function vaVlamTeken(w, achter, T){
-  const J = va.data, e = T ? T.e : vaBeeld._va; if (!e.f || e.u || !!e.f[4] !== achter || (T ? T.leeg : stokKwijt)) return;   // u: de vlam is uit; ontwapend (ONTW) heeft hij geen fakkel
+  if (vaVlamLos(w, achter, T) && !achter && (T ? T.fak : vaSpulNu()[0]) === 'z') vaKorfTeken(T ? T.e : vaBeeld._va, w / va.data.W);   // de Heavy Iron Torch: de vlam brandt in de korf
+}
+function vaVlamLos(w, achter, T){                  // de vlam zelf; geeft terug of hij er is
+  const J = va.data, e = T ? T.e : vaBeeld._va; if (!e.f || e.u || !!e.f[4] !== achter || (T ? T.leeg : stokKwijt)) return false;   // u: de vlam is uit; ontwapend (ONTW) heeft hij geen fakkel
   const k = w / J.W, a = e.f[2] * Math.PI / 180, kop = J.items['fakkel_' + e.f[3]].kop, n = 'vlam_' + Math.floor(vsKlok * VA.vlamFps) % 4, I = J.items[n];
-  const q = k * (T ? T.q : vaVlamMaat()); if (q < 0.03 * k) return;   // uit
-  if (vlNieuw() && vfKan('vlam')){ vlVlamTeken((e.f[0] + Math.sin(a) * kop) * k, (e.f[1] - Math.cos(a) * kop) * k, q, T && T.N); return; }
-  if (vfKan('vlam')){ vfVlam((e.f[0] + Math.sin(a) * kop) * k, (e.f[1] - Math.cos(a) * kop) * k, q); return; }
+  const q = k * (T ? T.q : vaVlamMaat()); if (q < 0.03 * k) return false;   // uit
+  if (vlNieuw() && vfKan('vlam')){ vlVlamTeken((e.f[0] + Math.sin(a) * kop) * k, (e.f[1] - Math.cos(a) * kop) * k, q, T && T.N); return true; }
+  if (vfKan('vlam')){ vfVlam((e.f[0] + Math.sin(a) * kop) * k, (e.f[1] - Math.cos(a) * kop) * k, q); return true; }
   ctx.drawImage(va.item[n], (e.f[0] + Math.sin(a) * kop) * k - I.g[0] * q, (e.f[1] - Math.cos(a) * kop - 4) * k - I.g[1] * q, I.w * q, I.h * q);
+  return true;
 }
 // de vlam van een teamgenoot: zijn maat, hoek en lengte komen mee in zijn stand (g.vv)
 function vaVlamVan(V, g){
   const v = Array.isArray(g.vv) ? g.vv : [1, 0, 1.05];
-  return { e: V.e, leeg: V.zwaar[0] === 'x', q: vlTop(+v[0] || 0, 0, 2.5), N: { set: V.set, hk: vlTop(+v[1] || 0, -2.5, 2.5), lang: vlTop(+v[2] || 1, 0.5, 2), wit: !!v[3] } };
+  return { e: V.e, leeg: V.zwaar[0] === 'x', fak: V.zwaar[0], q: vlTop(+v[0] || 0, 0, 2.5), N: { set: V.set, hk: vlTop(+v[1] || 0, -2.5, 2.5), lang: vlTop(+v[2] || 1, 0.5, 2), wit: !!v[3] } };
 }
 // wat er van mijn vuur in mijn stand meegaat (pvpVang): de vlam, en waar mijn spuw nu uitkomt
 function vaZend(){
@@ -33948,7 +33989,7 @@ function sraafTeken(w, h, laag, amir){
   if (v < 0) ctx.scale(-1, 1); else if (!v) ctx.rotate(e[3] * Math.PI / 180);
   ctx.imageSmoothingQuality = 'high'; ctx.drawImage(sraaf.im, b[0], b[1], b[2], b[3], -b[4], -b[5], b[2] / D.dp, b[3] / D.dp); ctx.restore(); }
   if (laag === 2 && vaBeeld._va.f && !stokKwijt){    // zijn fakkel gaat voor de raaf langs
-    const p = vaBeeld._va.f, n = 'fakkel_' + p[3], I = J.items[n], s = vaSpulNu();
+    const p = vaBeeld._va.f, n = 'fakkel_' + p[3], s = vaSpulNu(), I = vaFakkelMaat(n, s.replace(/[u\d]/g, ''));
     ctx.save(); ctx.scale(k, k); ctx.translate(p[0], p[1]); ctx.rotate(p[2] * Math.PI / 180); ctx.drawImage(vaFakkelItem(n, s.replace(/[u\d]/g, ''), s.includes('u')), -I.g[0], -I.g[1], I.w, I.h); ctx.restore();
   }
   if (e[6] && amir){ const o = e[6]; ctx.save(); ctx.beginPath(); ctx.ellipse(o[0] * k, o[1] * k, o[2] * k, o[3] * k, 0, 0, 7); ctx.clip(); ctx.drawImage(amir, 0, 0, w, h); ctx.restore(); }
@@ -34229,7 +34270,7 @@ function vlPlof(k, o, b, raak){
   const sc = nowScale(), x = playerX(), laag = vlLaag(k), basis = o.base || 0;
   const ver = Math.min((m.x - x) * b.kant + 14 * sc, Math.max((vsLijfX(o) - x) * b.kant - 45 * sc, 100 * sc));   // op de kop van de fakkel, of eerder als de vijand dichterbij staat
   vlPloffen.push({ x: x + b.kant * ver, h: Math.min(m.h, basis + 0.8 * laag * CHAR_H), kant: b.kant, t: 0, z: vlPloffen.length + Math.floor(vsKlok * 60) % 997, o: raak ? o : null, laag, basis });
-  const P = vlPloffen[vlPloffen.length - 1]; if (mpCoopAan()) pvpZend({ t: 'vp', x: Math.round(P.x), h: Math.round(P.h), k: b.kant, a: k, id: o.mpId, r: raak ? 1 : 0 });
+  const P = vlPloffen[vlPloffen.length - 1]; if (mpCoopAan()) pvpZend({ t: 'vp', x: Math.round(P.x), h: Math.round(P.h), k: b.kant, a: k, id: o.mpId, r: raak ? 1 : 0, z: vsZwaar() ? 1 : undefined });
 }
 function vlPlofTeken(cx, scale, groundY){
   if (!vlPloffen.length || !vfKan('vlam')) return;
@@ -35354,7 +35395,7 @@ const THR_CHARGE = 0.60;                 // zo lang vasthouden en hij gaat door 
 const THR_LOOSE = 10;                    // op dit frame verlaat de speer zijn hand
 const THR_TIP = { x: 968, y: 246 };      // en daar staat de speerpunt dan, op het worpcanvas
 const THR_HEAD = { x: 445, y: 280 };     // de speerpunt in de tweede trap: daar glinstert het even
-const THR_TAP = 0.16;                    // korter ingedrukt is geen worp maar de gewone stoot
+const THR_TAP = 0.25;                    // korter ingedrukt is geen worp maar de gewone stoot
 const THR_GRACE = 0.10;                  // losgelaten vlak voor een klap: de speer gaat alsnog weg
 const thrImgs = Array.from({ length: THR_N }, (_, i) =>
   loadQuiet(THR_DIRS.map(d => d + 'speerworp_' + pad2(i) + '.png')));
@@ -36097,7 +36138,7 @@ function stokOpraap(){
 function ontwIsFakkel(los){ return typeof los === 'string' && /^fakkel[zw]?$/.test(los); }
 function ontwFakkelNu(){ return vuurAan() ? 'fakkel' + vaSpulHand().replace(/[^zw]/g, '') : ''; }
 function ontwFakkelVlieg(los, dir){                // vanaf de plek en de hoek waarin hij hem vasthield; de draai komt precies uit op hoe hij ligt
-  const sc = nowScale(), J = va.data, I = J.items[ONTW.fakkel.beeld], e = vaNu.set && J.sets[vaNu.set].b[vaNu.f].f, kant = facing === 1 ? 1 : -1;
+  const sc = nowScale(), J = va.data, I = vaFakkelMaat(ONTW.fakkel.beeld, ontwFakkelSoort(los)), e = vaNu.set && J.sets[vaNu.set].b[vaNu.f].f, kant = facing === 1 ? 1 : -1;
   let x = playerX(), h = ph + CHAR_H * ONTW.hand, rot = 0;
   if (e){ const a = e[2] * Math.PI / 180, m = I.g[1] - I.h / 2; rot = -kant * a; x += kant * (J.ANKER - e[0] - Math.sin(a) * m) * sc; h = ph + J.GROUND - e[1] + Math.cos(a) * m; }
   const g = CHAR_H * ONTW.g, vh = CHAR_H * ONTW.vh, T = (vh + Math.sqrt(vh * vh + 2 * g * Math.max(0, h - ph))) / g;
@@ -36105,14 +36146,16 @@ function ontwFakkelVlieg(los, dir){                // vanaf de plek en de hoek w
   ontwVlucht.push({ soort: 'stok', los, x, h, vx: dir * CHAR_H * sc * ONTW.vx, vh, rot, vr: (rond * 2 * Math.PI + dir * ONTW.fakkel.lig - rot) / T, dir });
 }
 // sx, gy: het midden in de lucht, of op de grond (ligt) de grond onder hem; vx, vh: zijn vaart, dan blijft de vlam achter
+function ontwFakkelSoort(los){ return los.slice(6); }   // '' de gewone, z de zware, w de witte
 function ontwFakkelTeken(sx, gy, scale, rot, los, ligt, vx = 0, vh = 0){
   if (!va || !va.data || !vaBinnen() || sx < -300 || sx > W / viewZoom() + 300) return;
-  const F = ONTW.fakkel, I = va.data.items[F.beeld], z = los.slice(6), im = z ? vaZwaarItem(F.beeld, z === 'w' ? 'wit' : 'zwaar') : va.item[F.beeld];
+  const F = ONTW.fakkel, z = ontwFakkelSoort(los), I = vaFakkelMaat(F.beeld, z), im = vaFakkelItem(F.beeld, z);
   if (ligt) gy -= F.hoog * scale;
   ctx.save(); ctx.translate(sx, gy); ctx.rotate(rot); ctx.drawImage(im, -I.w / 2 * scale, -I.h / 2 * scale, I.w * scale, I.h * scale); ctx.restore();
   if (!vfKan('vlam')) return;
   const d = I.h / 2 - I.g[1] + I.kop, x = sx + Math.sin(rot) * d * scale, y = gy - Math.cos(rot) * d * scale, q = F.vlam[ligt ? 1 : 0] * scale;
   if (vlNieuw()) vlVlamTeken(x, y, q, { set: null, hk: ligt ? 0 : vlTop(Math.atan2(-vx / nowScale(), CHAR_H * 1.2 + vh), -1.9, 1.9), lang: ligt ? 1 : 1.25 }); else vfVlam(x, y, q);
+  if (z === 'z'){ ctx.save(); ctx.translate(sx, gy); ctx.rotate(rot); ctx.drawImage(va.item['zwaar_' + F.beeld.slice(-1) + '_korf'], -I.w / 2 * scale, -I.h / 2 * scale, I.w * scale, I.h * scale); ctx.restore(); }   // de spijlen voor de vlam
 }
 // een stok (vliegend of liggend): x is het midden, rot de draaiing, los de soort (ontwStokImg); de gewone stok is
 // 360 px breed en ONTW.len lang, een andere even groot naar verhouding (een kop maakt hem langer)
@@ -118777,8 +118820,8 @@ const MPC_WINKEL = [
     uitleg: 'Your ground slam hits every enemy the wave reaches' },   // GK.rang
   { k: 'schok', cat: 'wapen',    naam: 'Ground slam: shockwave',   prijs: 40, reeks: 'gk', eis: 'gk', stok: true,
     uitleg: 'Your ground slam throws enemies much further back' },   // GK.zwaar.knock
-  { k: 'zwarefakkel', cat: 'wapen', nieuw: true, naam: 'Heavy torch', prijs: 40, sluit: 'iluvatar', vuur: true,
-    uitleg: 'Dark ebony around a deep red coal. Your tap hits for 1 life instead of 0.75, your heavy strike for 2.5 instead of 1.75: together enough to drop a common bandit. The strike also hits the two next to him for 1 instead of 0.5. Your fire does not change' },   // VS.punten.zwaar, vsZwaar
+  { k: 'zwarefakkel', cat: 'wapen', nieuw: true, naam: 'Heavy Iron Torch', prijs: 40, sluit: 'iluvatar', vuur: true,
+    uitleg: 'An iron cage full of glowing coals on a thick shaft. Your tap hits for 1 life instead of 0.75, your heavy strike for 2.5 instead of 1.75: together enough to drop a common bandit. The strike also hits the two next to him for 1 instead of 0.5. Your fire does not change' },   // VS.punten.zwaar, vsZwaar
   { k: 'iluvatar', cat: 'wapen', nieuw: true, naam: 'Ilúvatar torch', prijs: 40, sluit: 'zwarefakkel', vuur: true,
     get uitleg(){ const I = ILUVATAR; return 'A white torch that hits like your own. ' + I.kans[0] + ' in ' + I.kans[1] + ' kills lends you a purple life beside your health bar. It takes the next hit for you and then it is gone, and it fades when the round ends. Make ' + I.kills + ' kills before that and it is yours: it slides into your first empty life. Only for you'; } },   // ILUVATAR, ilvKill
   // de kalebas van Torch (KAL): bijvullen, en drie upgrades na elkaar (na). kal: alleen waar de slokken op kunnen
