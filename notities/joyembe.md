@@ -55,8 +55,14 @@ De beelden, geluiden en het opvliegen komen van de raaf uit `notities/raaf.md`. 
   (de plek ligt vast zodra hij duikt), `klap`, `klim`, `weg`. Raak kost een half leven; wegrollen, bukken of weglopen na de kras ontwijkt hem.
 - **Om en om**: van aanloop tot klap begint Joyembe geen worp (`joyRosaDuikt`), en Rosa krast pas als niemand slaat of werpt (`joyDruk`). Gemeten ongeveer een duik per 9 s;
   onder de helft van Joyembes levens korter (`boos`).
-- **Uit de lucht slaan** (`joyRosaGeraakt`): een steek, schouderstoot of geworpen speer raakt hem, hij verliest veren en is `weg` s weg. Hij heeft geen levens. Vuur, stokken met
-  een effect en items van Kivuli raken hem nog niet.
+- **De tell**: tijdens `hang` krast hij en blinkt er een sterretje bij zijn kop, hetzelfde als aan de punt van de kruisboogbandiet (`krbBlink`); bij de duik schreeuwt hij.
+- **Raken** (`joyRosaGeraakt`, `JOY.rosaRaak`): alles van Amir raakt hem, vijanden nooit (Tom). Steek, slag, zwaai, duw en schouderstoot: in de tekenlus van de bandieten
+  (`joyRosaSteek`: wie voor Amir laag genoeg is, want de speer gaat op borsthoogte onder hem door; gemeten: steken in de eerste 0,2 s van de duik raakt). Een worp raakt hem
+  overal. De fakkel en het vuur van Torch: `joyRosaVeeg` in `vsKegel` en de klap. De slangen, mieren en zak van Kivuli liggen op de grond en komen niet bij hem.
+- **Geen levensbalk** (die zou misleiden): een korte stop, een witte flits (`raafWitTeken`), een ster (`joyRosaSter`) en veren. Een treffer is genoeg: `schok`, `vlucht` naar een boom en
+  dan `boom`, de rest van het gevecht (`joyRosaUit`). Is Joyembe dood, dan `af`, een rondje en hij landt op hem.
+- **De zitplekken** (`JOY.rosaPlek`, `joyRosaBoom`): vaste plekken per prop, [dx, h] in Amir, op 1920 x 1080 vier keer ingezoomd nagekeken. Ze gelden bij `s: 1, f: 0`. De getallen van
+  `KOE.plek` kloppen hier niet (andere maat van de boom). Een nieuwe boom of een huis: zet er een plek bij en kijk ingezoomd of zijn poten op de tak staan. Geen plek in beeld: `weg`, het beeld uit.
 - Joyembe dood: Rosa maakt nog een rondje en landt op hem. Pas daarna is het level uit (`joyTestStap`).
 
 ## De lijfwachten (`s.lw` 1 of 2, `s.heer`)
@@ -96,7 +102,7 @@ Nog niet in Survival, Co-op, Test 1 en de sandbox: Tom probeert het eerst. Akkoo
 
 ## Nog te doen
 
-- **Raven Ring**: een rare item (blauw) in een ringvak. dit is de Ring of Ravens (`notities/ring-of-ravens.md`). Hij werkt in testlevel Mwenge 14; het ringvak en deze drop zijn er nog niet.
+- **De Ring of Ravens**: in Test 2 een zeldzame drop van Joyembe (`joyRingStap`, `notities/ring-of-ravens.md`), niet uit de zak. Nog te doen in Survival en Co-op, met de echte kans.
 - **De bewaking overal**: na akkoord van Tom op Test 2 ook in Survival en Co-op. Woede als zijn wachten dood zijn hoeft niet (Tom).
 - **De jagende Rosa overal**: na akkoord van Tom op Test 2 ook in Survival en Co-op (dan moet `s.jaagt` van de host komen en moet de gast de duik zien).
 

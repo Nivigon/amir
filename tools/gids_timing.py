@@ -9,7 +9,7 @@ spoor zelf, dus nog een keer draaien geeft hetzelfde.
 Stuk 0, de sprong over de steen: omdraaien en kort inzakken, optrekken, diep inzakken voor de steen (0,27 s), de sprong
 (even hoog en even lang), de landing vasthouden (0,4 s), uitlopen, afremmen en rechtop komen voor hij zich omdraait.
 """
-import json, os
+import json, os, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GIDS = os.path.join(ROOT, 'design/tutorial/gids/gids.json')
@@ -18,7 +18,8 @@ SPOOR = os.path.join(ROOT, 'design/tutorial/mentor_spoor.json')
 
 class Stuk:
     """bouwt een stuk beeld voor beeld (30 per seconde): zet(vooruit, hoogte, animatie, frame, naar rechts, op de grond)"""
-    def __init__(self, oud):
+    def __init__(self, oud, beelden):
+        self.beelden = beelden
         self.oud, self.x, self.f, self.an = oud, float(oud['f'][0][0]), [], []
         self.mal = next(f for f in oud['f'] if not f[7])          # een beeld van Amir naar links, voor wie de gids niet kan laden
 
@@ -28,6 +29,18 @@ class Stuk:
         r[0], r[1], r[7], r[8] = round(self.x, 1), h, rechts, grond
         self.f.append(r)
         self.an.append([anim, k])
+
+    def rol(self, frames, stappen):
+        """rollen: het beeld van Amir loopt mee (gidsFx haalt er het stof van ROL_STOF uit, en wie de gids niet laadt ziet hem rollen)"""
+        rij = {}
+        for f in self.oud['f']:
+            m = re.search(r'/rol_(\d+)\.png$', self.beelden[f[2]])
+            if m:
+                rij[int(m[1])] = f[2:7]
+        nrs = sorted(rij)
+        for i, (k, v) in enumerate(zip(frames, stappen)):
+            self.zet(v, 0, 'rol', k)
+            self.f[-1][2:7] = rij[nrs[round(i * (len(nrs) - 1) / (len(frames) - 1))]]
 
     def ren(self, tot, op=(), af=(), vaart=11):
         """rennen tot die x, met optrekken (op) en afremmen (af) in eenheden per beeld"""
@@ -45,10 +58,31 @@ class Stuk:
         return {'lus': lus, **extra, 'f': self.f}, self.an
 
 
-def steen(oud):
+def rol(oud, beelden):
+    eind = oud['f'][-1][0]
+    s = Stuk(oud, beelden)
+    for _ in range(9):                                            # "Watch.": hij kijkt je nog even aan
+        s.zet(0, 0, 'idle', -1, 1)
+    for k in (14, 14, 12, 12, 1, 3, 3):                           # omdraaien en kort inzakken
+        s.zet(0, 0, 'sprong', k)
+    rem, weg = (9, 5, 3, 2, 1, 1, 0, 0), (14, 24, 28, 30, 30, 29, 28, 27, 25, 22, 19, 16, 14, 12, 9, 6, 4, 3)
+    s.ren(eind + sum(weg) + sum(rem), op=(4, 7, 9, 11, 12), vaart=12)
+    for v, k in zip(rem, (85, 87, 88, 89, 90, 91, 92, 92)):       # inzakken, met zijn hand al aan de grond
+        s.zet(v, 0, 'sprong', k)
+    # de rol: snel erin, dan uitlopen. Frame 31 tot 41 (hij rolt daar weer een stuk terug) valt weg
+    s.rol((0, 2, 5, 8, 12, 15, 19, 24, 28, 30, 42, 44, 46, 48, 50, 52, 54, 55), weg)
+    for k in (55,) * 7:                                           # even laag blijven
+        s.zet(0, 0, 'rol', k)
+        s.f[-1][2:7] = s.f[-2][2:7]
+    for k in (3, 3, 12, 12, 14, 14, 14, 14):                      # rechtop komen
+        s.zet(0, 0, 'sprong', k)
+    return s.klaar(eind)
+
+
+def steen(oud, beelden):
     hoog = [f[1] for f in oud['f'] if f[1] > 0]                   # de sprong van het spoor zelf
     eind = oud['f'][-1][0]
-    s = Stuk(oud)
+    s = Stuk(oud, beelden)
     s.zet(0, 0, 'idle', -1, 1)
     for k in (14, 14, 12, 12, 1, 3, 3):                           # omdraaien en kort inzakken
         s.zet(0, 0, 'sprong', k)
@@ -68,13 +102,13 @@ def steen(oud):
     return s.klaar(eind, lucht={'sprong': [[0, 20], [0.2, 22], [0.42, 26], [0.58, 40], [0.72, 66], [1, 76]]})
 
 
-STUKKEN = {0: steen}
+STUKKEN = {0: steen, 3: rol}
 
 
 def main():
     sp, g = json.load(open(SPOOR)), json.load(open(GIDS))
     for i, maak in STUKKEN.items():
-        sp['segs'][i], g['spoor']['segs'][i + 1] = maak(sp['segs'][i])
+        sp['segs'][i], g['spoor']['segs'][i + 1] = maak(sp['segs'][i], sp['beelden'])
         print(f"stuk {i}: {sp['segs'][i]['lus'] / sp['fps']:.2f} s tot hij stilstaat")
     rij = lambda r: '[' + ','.join(json.dumps(v) for v in r) + ']'
     segs = [json.dumps({k: v for k, v in s.items() if k != 'f'})[:-1] + ', "f": [\n' + ',\n'.join(map(rij, s['f'])) + ']}' for s in sp['segs']]

@@ -89,6 +89,7 @@ De velden met een langere uitleg staan in `notities/velden.md`; hieronder kort.
 | `duel` | per kooiman-spawn `{x, k: 'kooiman', duel}`; telt alleen met `kapot: false` (de oude kooiman): dan is standaard aan het 1-op-1 duel, `duel: false` de gewone kooiman (zie `notities/velden.md`) |
 | `kapot` | per kooiman-spawn; zonder veld is hij de standaard-kooiman van Test 109 (zijn kooi breekt), `kapot: false` de oude (zie `notities/velden.md`) |
 | `vermom` | per jasusi-spawn: `'man'` of `'vrouw'`, de spion loopt rond als gewone burger tot je dichtbij komt; `spion: true` is er zeker een, `false` een onschuldige, weglaten laat de knikkerzak kiezen (`JAS_BURGER`, Test 117) |
+| `sloopt` | per jasusi-spawn: `true`, de spion duikt op zijn plek op (niet net buiten beeld), sloopt eerst de tonnen van het level en valt dan pas aan (`JAS_TON`, Test 117) |
 | `props` | decor: `{x, k, s, f, v}`, `k` uit `PROPS`, `f` spiegelen, `v` verre laag |
 | `tussenErbij` | extra stukken in de tussenlaag bovenop `tussen: true`, in dezelfde vorm: de tweede rij van het dorp, `hut_rond_achter`, `hut_koepel_achter`, `erf_muur`; `d: 'mid'` de middenrij, en per stuk `fakkel`, `rook` of `vuur` (Test 106 en The Raid, zie "diepte in het savannedorp" in `notities/wegwijzers.md`) |
 | `dorpLicht` | `true`: brandende ramen in de hoge koepel, een lichtplas onder elke fakkel, een slagschaduw van elke hut over de grond en een lichtrand van de zon op de hutten (`DORP`, Test 106 en The Raid) |
