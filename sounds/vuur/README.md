@@ -12,7 +12,7 @@ ruis van `vsKlank` bij de vier hoofdaanvallen en bij het drinken.
 | `flex.mp3` | 3,6 s | de klap op 2,03 s | de flex (Y): optillen, de zwaai en de ontsteking in een opname | `vaFlexStap`; altijd dezelfde toon (`vast`), anders loopt hij uit de pas | 0,8, 1 |
 | `slok.mp3` | 0,22 s | meteen | drinken met C: de eerste na 0,2 s (de kalebas is dan aan zijn mond), daarna gelijk verdeeld over de 2 s dat hij drinkt, vijf in totaal, hoeveel er ook bij komt. Niet bij vanzelf bijvullen en niet bij het HP-drankje | `vsDrinkStap` (`vsSlokN`) | 0,6, 1 |
 
-`brandbandiet_proef.mp3` (tijdelijk) hoort bij de finisher in Mwenge 16 (`BRB.geluid`, volume 0,55): bestaande spelgeluiden, Amirs eigen kreten op zijn eigen toonhoogte, en schroeiend en brandend vlees het losscheuren van de fakkel, de stoot door zijn neus en de whoosh uit ElevenLabs, gemengd op de maat van de film (`tools/brandbandiet/film/geluid15.py`, dan `geluid.py`).
+`brandbandiet_proef.mp3` (tijdelijk) hoort bij de finisher in Mwenge 16 (`BRB.geluid`, volume 0,55): bestaande spelgeluiden, Amirs eigen kreten op zijn eigen toonhoogte, en schroeiend en brandend vlees het losscheuren van de fakkel, de uitademing door zijn neus en de whoosh uit ElevenLabs, gemengd op de maat van de film (`tools/brandbandiet/film/geluid15.py`, dan `geluid.py`).
 
 ## Hoe het werkt
 
