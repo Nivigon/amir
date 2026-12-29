@@ -79511,7 +79511,8 @@ function kooiBreek(s, heel){
 // lage zwaai of worp) breken zijn kooi ook zonder schildbreker, zodat je in een groep niet op zijn herstel hoeft te
 // wachten. De tel (s.deuk) blijft staan. Alleen de speer: de stokken ketsen af zoals altijd, en een mes telt niet. Elke
 // treffer klinkt zwaarder en schudt de kooi harder. In Co-op telt de host, voor het hele team samen (mpcKooiDeukVanGast).
-const KOOI_DEUK = { n: 3, schudT: 0.35, schud: 9, hz: 11, vol: 0.4 };   // schud: canvas-px per treffer; vol: de grondklap erbij, per treffer
+const KOOI_DEUK = { n: 3, schudT: 0.45, schud: 16, hz: 11, vol: 0.4,   // schud: canvas-px per treffer; vol: de grondklap erbij, per treffer
+                    flitsT: 0.14, flits: 0.75, scheef: 0.075 };   // flits: de kooi licht even wit op; scheef: na elke treffer blijft hij zoveel (radialen) schever staan bij het duwen
 function kooiDeukKan(s){ return s.kapot && !s.kooiWeg && !s.kooiLos && s.state !== 'dood' && !(s.inv > 0) && !stokAan() && !atkMes; }
 function kooiDeuk(s){
   if (!kooiDeukKan(s)) return;
@@ -79525,6 +79526,11 @@ function kooiDeukTel(s){
   s.deuk = (s.deuk || 0) + 1;
   if (s.deuk >= KOOI_DEUK.n) kooiBreek(s);
 }
+function kooiFlits(s){                                  // hoe wit de kooi nu oplicht na een treffer (0 tot 1)
+  const t = KOOI_DEUK.schudT - ((s._deukTot || 0) - performance.now()) / 1000;
+  return s.kooiWeg || t < 0 || t > KOOI_DEUK.flitsT ? 0 : KOOI_DEUK.flits * (1 - t / KOOI_DEUK.flitsT);
+}
+function kooiScheef(s){ return s.kooiWeg ? 0 : Math.min(KOOI_DEUK.n - 1, Math.max(s.deuk || 0, s._deukNr || 0)) * KOOI_DEUK.scheef; }
 function kooiSchud(s, kS){                               // hoeveel de kooi nu opzij staat (scherm-px)
   const rest = ((s._deukTot || 0) - performance.now()) / 1000;
   if (rest <= 0 || s.kooiWeg) return 0;
@@ -98321,7 +98327,7 @@ function loop(now){
         if (s.face === 1) ctx.scale(-1, 1);             // de frames kijken naar links, dus naar rechts = gespiegeld
         const img = kooiFrameImg(s);
         if (img && imgReady(img))
-          ctx.drawImage(s.flash > 0 ? whiteCopy(img, s.flash * 4) : img,
+          ctx.drawImage(s.flash > 0 ? whiteCopy(img, s.flash * 4) : s.state !== 'duw' && kooiFlits(s) > 0 ? whiteCopy(img, kooiFlits(s) * 0.6) : img,   // buiten het duwen zit de kooi in het beeld gebakken
                         -g.anker * kS, -g.ground * kS, kw, kh);
         ctx.restore();
         // de losse kooilaag: alleen bij het duwen (de andere sets hebben de kooi ingebakken). Over de man, zodat
@@ -98333,7 +98339,9 @@ function loop(now){
           ctx.globalAlpha = Math.max(0, s.alpha) * (kBlink ? 0.5 : 1) * kvA;
           ctx.translate(bodyX + kSchud, voeten); if (s.hang) hangDraai(s);   // aan Amirs speer: gekanteld (de sluipaanval)
           if (s.face === 1) ctx.scale(-1, 1);
-          ctx.drawImage(kooiKooiImg,
+          const kx = (KOOI_DUW_KOOI.rechtsX - kg.anker) * kS, ky = (KOOI_DUW_KOOI.onderY - kg.ground) * kS, kf = kooiFlits(s);   // na een treffer leunt hij tegen de man aan (KOOI_DEUK.scheef)
+          ctx.translate(kx, ky); ctx.rotate(kooiScheef(s)); ctx.translate(-kx, -ky);
+          ctx.drawImage(kf > 0 ? whiteCopy(kooiKooiImg, kf) : kooiKooiImg,
                         (KOOI_DUW_KOOI.rechtsX - KOOI_DUW_KOOI.w - kg.anker) * kS,
                         (KOOI_DUW_KOOI.onderY - KOOI_DUW_KOOI.h - kg.ground) * kS,
                         KOOI_DUW_KOOI.w * kS, KOOI_DUW_KOOI.h * kS);
@@ -98350,7 +98358,7 @@ function loop(now){
         const breekbaar = s.kapot && !s.kooiWeg && !s.kooiLos;         // KOOI_BANG: een schildbreker op de kooi breekt hem meteen
         const kbox = breekbaar ? kooiKooiVak(s, bodyX, voeten, kS) : null;   // de kooi zelf: een slag erop klinkt af op het ijzer
         const kVak = KOOI_BANG.vak[s.state === 'duw' ? 'duw' : 'slag'];
-        const kVonkX = () => s.x + s.face * kVak.van * kS, kVonkY = () => voeten - kVak.hoog * kS * 0.55;   // de vonk op de kant van de kooi naar Amir
+        const kVonkX = () => s.x + s.face * (kVak.tot - 25) * kS, kVonkY = () => voeten - kVak.hoog * kS * 0.55;   // de vonk op de kant van de kooi naar Amir
         const kTik = () => kooiAfweerTik(s, kVonkX(), kVonkY());
         if (breekbaar && rol) kooiRolTegen(s, kooiKooiVak(s, bodyX, voeten, kS, true), nbox, pbox, kTik);   // door hem heen rollen kan niet: de snelle slag (Tom, 20-12-2026)
         if (s.verblind > 0 || s.stokStun > 0) stofTeken(bodyX, nbox.t, s, scale);   // blind van het stof: sterretjes om zijn hoofd
@@ -98361,6 +98369,7 @@ function loop(now){
         // dus dan niet: dat blijft je raam om langs te glippen of hem te raken.
         if (s.state === 'smash' && !kooiOpen(s) && !s.hitUsed && invuln <= 0 && !dead && hitBy(nbox, pbox)){
           s.hitUsed = true; tlogHint('kooimannen'); hurtPlayer(s.x < playerX(), s.duel ? KOOI_DUEL.schade : (s.snel ? 0.5 : 1));
+          if (s.duel) knock = (playerX() >= s.x ? 1 : -1) * KOOI_DUEL.schok;   // ook hier de volle schok: anders liep je onkwetsbaar van deze klap zo door hem heen (29-12-2026)
         }
         // de kooi hoog in de swing: spring je er tijdens de slag overheen, dan raakt hij je toch (alleen
         // in de lucht, zodat een speler op de grond ernaast vrij blijft; de grond-klap doet de rest)
@@ -98368,7 +98377,7 @@ function loop(now){
           const back = bodyX - s.face * lhalf * 1.1, front = bodyX + s.face * KOOI_SWING.voor * kS;
           const hbox = { l: Math.min(back, front), r: Math.max(back, front),
                          t: voeten - KOOI_SWING.hoog * kS, b: voeten - KOOI_SWING.laag * kS };
-          if (invuln <= 0 && !dead && hitBy(hbox, pbox)){ s.hitUsed = true; tlogHint('kooimannen'); hurtPlayer(s.x < playerX(), s.duel ? KOOI_DUEL.schade : (s.snel ? 0.5 : 1)); }
+          if (invuln <= 0 && !dead && hitBy(hbox, pbox)){ s.hitUsed = true; tlogHint('kooimannen'); hurtPlayer(s.x < playerX(), s.duel ? KOOI_DUEL.schade : (s.snel ? 0.5 : 1)); if (s.duel) knock = (playerX() >= s.x ? 1 : -1) * KOOI_DUEL.schok; }
           if (showBoxes){ ctx.save(); ctx.globalAlpha = 0.5; ctx.lineWidth = 2; ctx.strokeStyle = '#ffb347';
                           ctx.strokeRect(hbox.l, hbox.t, hbox.r - hbox.l, hbox.b - hbox.t); ctx.restore(); }
         }

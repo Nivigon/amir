@@ -24,6 +24,8 @@ Co-op Episode). De stamp en de vogel verdwijnen voorlopig, "maar houden we in de
   (`s.snel`, `s.rolRaak`). De klap reikt dan `KOOI_ROL.extra` verder, raakt je en zet je terug met `KOOI_DUEL.schok`.
   Alleen daar het terugzetten (Tom: geen duwtje bij een gemiste klap). In zijn herstel en als je van hem wegrolt
   gebeurt er niets: daar mag je langs hem. De slag zelf zet `kooiRolSlag` in.
+  Liep je tijdens zijn zwaai in zijn lijf, dan kostte dat een leven maar duwde hij je amper weg; daarna was je 1,3 s onkwetsbaar en liep je zo door hem
+  heen. Sinds 29-12-2026 geven zijn lijf en de zwaai door de lucht dezelfde volle schok als de klap (`KOOI_DUEL.schok`).
 - **Een zoner, hij drukt je niet de hoek in** (`KOOI_RAND`, `kooiHoekExtra`, `kooiAmirRuimte`, 20-12-2026). Normaal
   ontwijk je zijn klap met een stap terug: hij slaat op `KOOI_DUEL.slagBereik` (440), zijn klap reikt tot
   `KOOI_SMASH.far` (400) plus jouw lijf, dus op 440 raakt hij je nog. Met je rug tegen de rand kon dat niet, en
@@ -75,6 +77,8 @@ Co-op Episode). De stamp en de vogel verdwijnen voorlopig, "maar houden we in de
   een aanval telt een keer. Elke treffer klinkt zwaarder en schudt de kooi harder (`kooiSchud`, alleen beeld). De stokken
   en het mes tellen niet. Een geworpen speer ketst nog steeds af. In Co-op telt de host voor het hele team samen: een gast
   stuurt `kooiDeuk` (`mpcKooiDeukVanGast`), niet via `mpcHitDoor`, anders gaf een Ardhi-speer er een leven voor.
+  Sinds 29-12-2026 zie je elke treffer ook goed: de kooi licht wit op (`kooiFlits`), schudt harder, de vonken spatten aan Amirs kant (ze kwamen aan de
+  achterkant) en bij het duwen blijft hij na elke treffer schever staan (`kooiScheef`, `KOOI_DEUK.scheef`).
   Proef: `node tools/kooi_deuk_test.js`, met een gast `tools/mptest.js --kooiman`.
 - **De fakkel van de vuurspuwer** (`vsRaak`, `vsKooiStop`, Tom 24-12-2026): in zijn open moment breekt hij de kooi zoals elk wapen, gedekt gaat de schade door
   de kooi heen en breekt de zware klap zijn slag af. Zie "De kooiman" bij Mwenge 9 in `notities/vuurspuwer.md`.
