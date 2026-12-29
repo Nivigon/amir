@@ -198,7 +198,7 @@ niet (`niet: ['heist']` in `MP_BLOKKEN`), Shop wel. Op verzoek (13-12-2026) heef
   de vogel-intro: `vogelGedaan`) en `reinier`. Ze lopen mee in formatie (`kvLid` met `'kooi'`: de sleep-set `drag`, stil
   beeld 0; met `'rei'`: `st` loop of rust, `KV.natuur.kooi` en `.rei`). Bij alarm gaat Reinier op je af (`nader`, zoals in
   Co-op). Reinier zit alleen in vooraf gemeten konvooien vanaf niveau 6; met de chip uit trekt `heistTrek` die niet.
-  Zijn baaskist valt zoals in Survival (`buitNaDood`), met het vinkje Veteran's Axe (`bijlZeker`) ook in The Heist.
+  Zijn baaskist valt zoals in Survival (`buitNaDood`), met het vinkje Veteran's Axe (`bijlZeker`, alleen voor de designer) ook in The Heist.
 - **Kooitjes met schorpioenen** (`kooitjes` in een puzzel: per kooitje het aantal; `KV.kooitje`, `kv.kooitjes`): de kooi
   laag van de stad (`design/stad/kooi/voor_laag.png`) heel klein op het deksel van de kist. Bij alarm rammelt hij, dan
   valt er een schorpioen na de ander uit, een beetje uit elkaar, recht naar de grond (`kvKooiStap`), groeit in de val

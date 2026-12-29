@@ -301,6 +301,12 @@ Koopt een wapen en schrijft elk beeld op: tot Equipped het oude wapen, daarna in
 (beelden die niet komen), `vecht` (Kovu midden in een ronde), `torch`, `speer`, `sandbox`. Met twee spelers: `node tools/mptest.js --wapen --cb --spelers 2 --stokken gast`
 (of `--vuur gast`). Alles samen: `node tools/test.js wapen`.
 
+## offline_test.js: de offline-download zonder testlevels
+
+`node tools/offline_test.js` (ongeveer 40 s) loopt met een tester alle gewone levels, het Kill Book en de arena langs en geeft een
+FOUT als het spel iets vraagt uit `alleenTest` (`offline-assets.json`); hij kijkt ook of de telling per rol klopt. Draai hem na een
+wijziging aan `ALLEEN_TEST` of aan `voorDeel` in `sw.js`. Zie `notities/assets.md`, "Zonder de testlevels".
+
 ## De arena-download nameten: tools/arena-assets.js
 
 Speelt de Arena modus van de sandbox in Chromium (zonder service worker, zodat elk verzoek zichtbaar
@@ -332,6 +338,7 @@ en dat het gras en de hut hun kleine versie oversloegen.
 `node tools/speer_terug_test.js [map]`: de designerknop Give spear back en het lichtje boven een losse speer in The Raid.
 
 `node tools/beginwapen_test.js [map]`: het vinkje van de designer in Survival solo, beginnen met Kovu of Golden Opportunity (`mpcBeginWapen`).
+`node tools/zekerdrop_test.js`: de vinkjes dat Veteran's Axe en Brother's Blade zeker vallen, alleen voor de designer (`mpZekerVink`).
 
 `node tools/notitie_test.js [map]`: de notities van de designer en de testers met een schermafdruk (T, Shift+T, de knop, plakken, een volle wachtrij, tijdens de auto-run) en het Apps Script uit
 `notities/designer-notities.md`, tegen een nagemaakte Sheet en Drive. Er gaat niets naar de echte Sheet.
