@@ -162,7 +162,7 @@ kuipen, het vaandel, de waslijnen, de zon op de tempeldeur, de teerpot). De luif
 4. **Beantwoord (26-12-2026):** de beesten van rechts komen uit de kooien, met hetzelfde spawntempo, en je mag op de kooien springen.
    Elk wild dier moet eruit kunnen komen (nu hyena, slang en schorpioen; `DKOOI.beest` kent alleen hyena en slang, dus de schorpioen
    komt erbij). Een lege kooi wordt binnen de ronde weer vol (in The Raid pas de volgende ronde, `raidKooienVol`). Is de hof open, dan
-   blijven de deurtjes dicht. Links lopen de beesten vanuit de savanne het dorp in. Het Duel (`PVP_LEVEL`) krijgt hetzelfde beeld,
+   blijven de deurtjes dicht. Links lopen de beesten het dorp in (sinds 29-12-2026 uit het rotshol). Het Duel (`PVP_LEVEL`) krijgt hetzelfde beeld,
    met dichte kooien. Nog te maken: hoe het vullen eruitziet (voorstel van Claude: een nieuw beest komt uit het donker achterin).
 5. De rieten kramen: het normbeeld toont ze zoals op een scherm van 1080 hoog. Mogen ze vast aan het huis, zodat elk scherm dat laat zien? Voorstel: ja.
 6. Wat opent de tempeldeur, en wat zit erachter? Mag eerst dicht blijven.

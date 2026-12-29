@@ -209,9 +209,9 @@ scherm: de huizen groeien mee met het scherm (en schuiven door `aan`), de grenze
 (aangeroepen uit `endWall` en `cliffAt`) zet bij elke nieuwe schaal de rechtergrens (`rechtsWall`) en de linker rotswand
 opnieuw. Vroeger lag de rots vast op -2950: op de laptop links twee keer zoveel straat als rechts, en op 1920x1080 stond
 het linkerhuis half in de rots. De rots is kleiner (`s: 1.6`, de inktlijn is dan dunner en de top valt nog buiten beeld) en
-heeft `voor: 2.2`: de grens ligt 2,2 Amir voor de wand, tegen een rotsval van rotsdecor (`props` met `aanRots`, x in Amir
-vanaf de wand, schuift mee) met een zachte schaduw eronder. In Co-op branden 's nachts twee fakkels in de rots
-(`MPC_VERSIE.rots`, in `mpcFakkelsStap`). Let op: elke speler rekent met zijn eigen scherm, dus de grenzen liggen per
+heeft `voor: 2.2`: de grens ligt 2,2 Amir voor de wand, en valt samen met de
+`rotsgrens` (dicht), die ook de camera op 3,4 Amir laat stoppen: de rots zelf zie je niet. Het decor links van de stad is dat van groot Kofara, zie
+"Klein is gelijk aan groot" in `notities/verfhof.md`. Let op: elke speler rekent met zijn eigen scherm, dus de grenzen liggen per
 laptop op een andere wereld-x (net als de huizen zelf al deden).
 
 ## Wat nog kan
