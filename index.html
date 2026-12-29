@@ -13145,7 +13145,7 @@ const WIJK_7 = {
                  {x: -6200, vecht: 'ROUND 2', shots: [ {x: -6900, h: 401, t: 'Round two!'}, {x: -5300, t: 'Behind you!'} ]},
                  {x: -7700, vecht: 'LAST ROUND', shots: [ {x: -8700, t: 'The last round!'}, {x: -6800, t: 'Behind you!'} ]} ],
   wapenrekken: [ {x: -1100, n: 3}, {x: -4600, n: 3} ],
-  tonnen: [ {kraam: 0, a: 1.1, kalebas: true, tot: 'normal'}, {kraam: 2, a: 1.1, kalebas: true, tot: 'easy'} ],
+  tonnen: [ {kraam: 0, a: 1.1, kalebas: true, tot: 'normal'}, {kraam: 2, a: 1.1, kalebas: true, tot: 'normal'} ],
   spawns: [ {x: -3300, k: 'bandiet', hl: 0, shot: 0}, {x: -3100, k: 'zweepman', hl: 0, shot: 0}, {x: -3200, k: 'bandiet', chaser: true, dak: 401, hl: 0, shot: 0, van: 'nightmare'},
             {x: -1600, k: 'groen', hl: 0, shot: 1}, {x: -1550, k: 'hyenas', n: 1, hl: 0, shot: 1, van: 'normal'},
             {x: -6700, k: 'kruisboogbandiet', dak: 401, wijk: false, hl: 1, shot: 0}, {x: -6900, k: 'schildman', niveau: 'makkelijk', hl: 1, shot: 0},
@@ -13153,7 +13153,12 @@ const WIJK_7 = {
             {x: -5300, k: 'scorp', hl: 1, shot: 1}, {x: -5250, k: 'zwart', hl: 1, shot: 1, van: 'normal'},
             {x: -8700, k: 'kooiman', hl: 2, shot: 0}, {x: -8500, k: 'bandiet', hl: 2, shot: 0}, {x: -8600, k: 'schildman', niveau: 'makkelijk', hl: 2, shot: 0, van: 'normal'},
             {x: -8650, k: 'kruisboogbandiet', wijk: false, hl: 2, shot: 0, van: 'nightmare'},
-            {x: -6800, k: 'bandiet', chaser: true, hl: 2, shot: 1}, {x: -6700, k: 'hyenas', n: 1, hl: 2, shot: 1, van: 'normal'}, {x: -6650, k: 'hyenas', n: 1, hl: 2, shot: 1, van: 'nightmare'} ],
+            {x: -6800, k: 'bandiet', chaser: true, hl: 2, shot: 1}, {x: -6700, k: 'hyenas', n: 1, hl: 2, shot: 1, van: 'normal'}, {x: -6650, k: 'hyenas', n: 1, hl: 2, shot: 1, van: 'nightmare'},
+            // Jasusi tussen ronde 1 en 2 (Tom, 29-12-2026). Easy: hij sloopt een keer een ton. Normal: dat, en een burger die de spion blijkt. Nightmare: hij duikt gewoon op
+            {ton: 1, k: 'jasusi', sloopt: true, bezig: 9, naHl: 0, tot: 'easy'}, {ton: 1, k: 'jasusi', sloopt: true, bezig: 8, naHl: 0, van: 'normal', tot: 'normal'},
+            {x: -3950, k: 'jasusi', vermom: 'vrouw', spion: false, van: 'normal', tot: 'normal'}, {x: -4200, k: 'jasusi', vermom: 'man', spion: true, van: 'normal', tot: 'normal'},
+            {x: -5250, k: 'jasusi', vermom: 'man', spion: false, van: 'normal', tot: 'normal'},
+            {x: -4000, k: 'jasusi', sloopt: true, naHl: 0, van: 'nightmare'}, {x: -5000, k: 'jasusi', sloopt: true, naHl: 0, van: 'nightmare'} ],
   hppotions: [ {x: -3900, y: null}, {x: -5900, y: null, tot: 'normal'}, {x: -7300, y: null, tot: 'easy'} ],
   cliffs: [ {x: -11400} ],
   ends: [ {x: -10800} ],
@@ -66933,7 +66938,8 @@ function lwLaad(){
   if (lwBezig) return;
   lwBezig = true; laadJsonOpen++;
   const js = p => fetch(SCHB_ROOT + p).then(r => r.ok ? r.json() : Promise.reject(r.status));
-  Promise.all([js(SCHB_LAGEN.json), js(EXE.json)]).then(([L, X]) => {
+  Promise.all([js(SCHB_LAGEN.json), js(EXE.json), js('wachten.json')]).then(([L, X, W]) => {
+    lwMarge = W.marge;
     const lagen = new Set(), exe = new Set();
     for (const k in L.sets) for (const fr of L.sets[k].frames || []) for (const st in fr) for (const l of fr[st]) lagen.add(l.src);
     for (const k in X.bewegingen) for (const fr of X.bewegingen[k].frames || []) for (const l of fr) exe.add(l.src);
@@ -66951,6 +66957,15 @@ function lwLaad(){
 function lwVrij(){ if (!schbBank.lw1) return; for (const k of ['lw1', 'lw2', 'exe1', 'exe2']) delete schbBank[k]; lwBezig = false; }
 function schbLaagImg(s, src){ const B = s.lw && schbBank['lw' + s.lw]; return B && B[src] || schbBank.lagen && schbBank.lagen[src]; }
 function exeLaagImg(s, src){ const B = s.lw && schbBank['exe' + s.lw]; return B && B[src] || schbBank.executie && schbBank.executie[src]; }
+// de ravenvleugel op hun speer steekt buiten het plaatje van de schildbandiet: hun beeld heeft daar een rand omheen (wachten.json,
+// tools/joyembe_speer.py). lwLaag geeft de laag met die rand erbij; map is EXE.map voor de lagen van de executie
+let lwMarge = null, lwLagen = new WeakMap();
+function lwLaag(s, l, map){
+  if (!s.lw || !lwMarge) return l;
+  let u = lwLagen.get(l);
+  if (!u){ const m = lwMarge[(map || '') + l.src]; u = m ? Object.assign({}, l, { dx: l.dx - m[0], dy: l.dy - m[1], w: l.w + m[0] + m[2], h: l.h + m[1] + m[3] }) : l; lwLagen.set(l, u); }
+  return u;
+}
 // een klap op het schild: bij een gewone schildbandiet een hele stand, bij een lijfwacht een halve (zes klappen voor drie standen)
 function schildAf(s){
   if (!s.lw){ s.schild--; return; }
@@ -80065,6 +80080,7 @@ function updateSnakes(dt, plats, halfWNow, cliff){
       if (sp.used) continue;
       if (sp.kv != null) continue;               // een lid van de karavaan: kvStart zet hem neer (KV)
       if (sp.hl != null && !sp.hlVrij) continue;  // een vijand van een hinderlaag komt pas als de regie hem toont (zie "de hinderlaag")
+      if (sp.naHl != null && hinder && hinder.stand[sp.naHl] && hinder.stand[sp.naHl] !== 'vrij') continue;   // pas na die hinderlaag (Jasusi in straat 8)
       if (straatAan() && !straatIn(straatHier(), sp.x)) continue;   // alleen de vijanden van de straat waar je bent
       if (!poortKlaar(sp)) continue;             // een vijand achter een poort komt pas als die open is (zie "poort")
       if (!stadDeurKlaar(sp)) continue;          // en een vijand in een deur pas als die in beeld is (zie "deuren")
@@ -80097,7 +80113,7 @@ function updateSnakes(dt, plats, halfWNow, cliff){
       // van de poort liggen). Eerst werd hij dan als 'ver voorbij' afgeschreven en kwam hij nooit, terwijl de hint hem beloofde
       if (sp.hl != null){}                       // de hinderlaag: de regie liet hem los, hij komt hoe ver het team ook staat
       else if (sp.poort || stadDeurTelt(sp)){ if (d > triggerDist(sp.kind)) continue; }
-      else if (!huisSp && d > W * 2.5){ sp.used = true; continue; }   // je bent al ver voorbij: laat maar zitten
+      else if (!huisSp && d > W * 2.5){ if (!sp.sloopt) sp.used = true; continue; }   // je bent al ver voorbij: laat maar zitten (de tonnensloper wacht op wie hem ziet: samen streepte een maat ver achter hem af)
       if (sp.sloopt && d > W * 0.5 / viewZoom() + (sp.bezig ? 250 : 0)) continue;   // de tonnensloper duikt op waar je het ziet
       if (sp.kind === 'kooiman' && kooiKapotSp(sp) && kooiMetKooiLeeft()) continue;   // KOOI_EEN: pas als de ander zijn kooi kwijt is
       sp.used = true;
@@ -80186,6 +80202,7 @@ function updateSnakes(dt, plats, halfWNow, cliff){
       }
       if (sp.kind === 'jasusi'){                      // Jasusi, de spion; goed: vermomd tot je dichtbij komt
         let mx = (sp.boven || sp.dak || sp.sloopt || (sp.vermom && level.deal)) ? sp.x : plek(sp.x);
+        if (sp.naHl != null && !sp.bezig && Math.abs(mx - world) < 2.2 * CHAR_H * nowScale()){ const P = jasCoopPlek(true); if (P) mx = P.x; }   // niet boven op Amir opduiken
         const dak = sp.dak ? stadDakPlek(mx, sp.dak) : null; if (dak) mx = dak.x;
         const m = makeJasusi(mx, mx > world ? 1 : -1, sp.vermom ? 'vermom' : sp.vrede ? 'vrede' : sp.goed);
         if (sp.vermom) jasBurgerZet(m, sp);           // vermomd als burger (JAS_BURGER)
@@ -92947,7 +92964,7 @@ function jasBurgerStap(s, dt, plats, cliff, A, dx, dist){
     }
   } else if (!dead && dist < B.bij * A){
     s.face = dx < 0 ? -1 : 1;
-    if (dist < B.onthul * A && jasZelfdeHoogte(s)) jasOnthul(s);
+    if (dist < B.onthul * A && jasZelfdeHoogte(s) && !hinderVecht()) jasOnthul(s);   // midden in een ronde (straat 8) blijft hij burger
     return;
   }
   s.goedT -= dt;
@@ -95186,7 +95203,8 @@ function schbLagenLijst(s){
   const set = schbLagen.sets[SCHB_LAGEN.soort[s.state] || 'loop'];
   if (!set || !set.frames.length) return null;
   const fr = set.frames[Math.min(s.frame, set.frames.length - 1)];
-  return (fr && fr[SCHB_STAAT[schbStaat(s)]]) || null;
+  const lijst = (fr && fr[SCHB_STAAT[schbStaat(s)]]) || null;
+  return lijst && s.lw ? lijst.map(l => lwLaag(s, l)) : lijst;
 }
 // de lagen van de schildbandiet en van de executie (EXE) laden als dit level hem gebruikt: achter de
 // laadpoort, niet pas bij de spawn
@@ -96257,7 +96275,7 @@ function exeEindePlof(s){
 // tekenen, binnen de translate naar zijn voeten en de spiegeling van de schildbandiet (zoals exeTeken)
 function exeEindeTeken(s, gs, laag){
   const e = s.exe, E = exeBew('einde'), T = E.tijd, ms = e.t2 * 1000;
-  const teken = (l, ox, oy) => { const im = exeLaagImg(s, l.src); if (im && imgReady(im)) ctx.drawImage(l.item === 'amir' ? broekBeeld(im, im) : im, (l.dx + ox) * gs, (l.dy + oy) * gs, l.w * gs, l.h * gs); };
+  const teken = (l0, ox, oy) => { const l = lwLaag(s, l0, EXE.map), im = exeLaagImg(s, l.src); if (im && imgReady(im)) ctx.drawImage(l.item === 'amir' ? broekBeeld(im, im) : im, (l.dx + ox) * gs, (l.dy + oy) * gs, l.w * gs, l.h * gs); };
   if (e.bew === 'snee'){
     // de spasmes: korte schokjes om zijn voet, gelijk met de stoten van de spuit
     let r = 0, px = 0;
@@ -96414,8 +96432,8 @@ function exeETeken(groundY, scale, cx){            // de E boven de wankelende s
 // tekenen, binnen de translate naar zijn voeten en de spiegeling van de schildbandiet (zie de tekenlus)
 function exeTeken(s, gs){
   const e = s.exe;
-  const laag = l => {
-    let im = exeLaagImg(s, l.src);
+  const laag = l0 => {
+    const l = lwLaag(s, l0, EXE.map); let im = exeLaagImg(s, l.src);
     if (!(im && imgReady(im))) return;
     if (l.item === 'amir') im = broekBeeld(im, im);    // Amir in de executie: ook zijn broekkleur (BROEK)
     ctx.drawImage(s.flash > 0 ? whiteCopy(im, s.flash * 4) : im, l.dx * gs, l.dy * gs, l.w * gs, l.h * gs);
@@ -96462,8 +96480,8 @@ function exeSpeerPose(l, e, gs){
 // laag), die uit elkaar schuiven en om hun voet omvallen (op de trage klok); als lijk blijven ze liggen
 function exeHelften(s, gs){
   const e = s.exe, S = EXE.splijt, p = Math.min(1, e.tS / S.duur);
-  const L = e.laatste.find(l => l.item === 'schildman'); if (!L) return;
-  const im = exeLaagImg(s, L.src); if (!im || !imgReady(im)) return;
+  const L0 = e.laatste.find(l => l.item === 'schildman'); if (!L0) return;
+  const L = lwLaag(s, L0, EXE.map), im = exeLaagImg(s, L.src); if (!im || !imgReady(im)) return;
   const sn = exeBew('executie').snijlijn, P = sn.door_wond, Q = sn.door_kruin;
   const k = (Q[0] - P[0]) / ((Q[1] - P[1]) || 1);   // x per y langs de lijn
   const top = L.dy, bot = L.dy + L.h, xT = P[0] + (top - P[1]) * k, xB = P[0] + (bot - P[1]) * k;
@@ -105523,6 +105541,7 @@ function readLevel(txt){
                                                 kgat: Number.isInteger(s.kgat) ? s.kgat : undefined,     // de kelderzaal: achter traliedeur kgat (zie KZAAL)
                                                 // de hinderlaag van Co-op (zie "de hinderlaag"): welke hinderlaag en in welk shot hij binnenkomt
                                                 hl: Number.isInteger(s.hl) && s.hl >= 0 ? s.hl : undefined,
+                                                naHl: Number.isInteger(s.naHl) && s.naHl >= 0 ? s.naHl : undefined,   // pas na die hinderlaag
                                                 shot: Number.isInteger(s.shot) && s.shot >= 0 ? s.shot : undefined,
                                                  // deur: stapt uit het deurgat van een gevel van de stad zodra die in beeld is (zie "deuren")
                                                  deur: (s.deur && typeof s.deur === 'object') ? { gevel: Math.max(0, Math.round(Number(s.deur.gevel) || 0)), verdieping: Math.max(0, Math.round(Number(s.deur.verdieping) || 0)) } : undefined })),
@@ -106205,8 +106224,10 @@ function wijkZwaar(def, los){
   const mag = o => (!o.van || nu >= WIJK.standen.indexOf(o.van)) && (!o.tot || nu <= WIJK.standen.indexOf(o.tot)) && (cp == null || o.x == null || o.x < cp - 60 || o.hl != null);
   const tn = lv.tonnen || [], tonOk = sp => { const t = tn[sp.ton], x = t && (t.x != null ? t.x : lv.stad.kramen[t.kraam].x); return x != null && (cp == null || x < cp - 60); };
   for (const veld of ['spawns', 'hppotions', 'tonnen', 'tips']) if (Array.isArray(lv[veld])) lv[veld] = lv[veld].filter(mag);
-  if (lv.deal){                                      // straat 7: wie bij een ton hoort wijst hem aan met zijn plek in de lijst, en die schuift mee
+  if (lv.tonnen){                                    // straat 7 en 8: wie bij een ton hoort wijst hem aan met zijn plek in de lijst, en die schuift mee
     lv.spawns = lv.spawns.filter(sp => sp.ton == null || tonOk(sp)); for (const sp of lv.spawns) if (sp.ton != null) sp.ton = lv.tonnen.indexOf(tn[sp.ton]);
+  }
+  if (lv.deal){
     lv.deal.les = lv.tonnen.indexOf(tn[lv.deal.les]); lv.deal.markt = cp != null && cp < lv.deal.stop; lv.deal.kaal = !los && nu === 2;
   }
   if (cp != null) lv.start = cp;
@@ -124599,7 +124620,7 @@ function hinderVechtKlaar(i, x){
   const links = Math.min(x - MPC_HL.rond, hinderGrens(i) - MPC_HL.ruimte);
   for (const q of MPC_LIJSTEN){
     if (q.los) continue;
-    for (const o of q.l()) if (mpcLeeft(o) && o.x > links && o.x < x + MPC_HL.rond) return false;
+    for (const o of q.l()) if (mpcLeeft(o) && o.x > links && o.x < x + MPC_HL.rond && !(q.k === 'jasusis' && (o.state === 'goed' || o.tonDuur && o.state === 'sabo'))) return false;   // een burger, of een spion die nog bij een ton staat, houdt de ronde niet tegen
   }
   return true;
 }
