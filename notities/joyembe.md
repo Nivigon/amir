@@ -42,10 +42,22 @@ Survival en Co-op**, zie onderaan. De bouwtekst met alle besluiten staat in `not
   verspringen. De plek van de knoop per beeld staat in `enemies/bandiet_joyembe/anker.json`, uit hetzelfde script. Gebruik `joyBeeld` voor het beeld dat
   echt getekend wordt: de flinch zit in de staat `run`. Kijkt hij om of valt hij, dan gaat de stof achter zijn lijf langs; ligt hij, dan ligt ze onder hem.
 
-## De raaf (`s.raaf`)
+## De raaf: Rosa in de code, Waridi in het spel (`s.rosa`)
+
+De speler kent hem als **Waridi** (Swahili voor roos); Tom, de code en de notities zeggen **Rosa**. Het is dezelfde vogel als die van de Ring of Ravens (`ROSA`).
 
 De beelden, geluiden en het opvliegen komen van de raaf uit `notities/raaf.md`. Zijn standen: `zit` (schouder), `op` (schrik en wegvliegen), `weg`, `land`,
-`neer`, `lijk`. De plek op zijn schouder staat per beeld in `JOY.raaf.nek` (alleen walk en idle, verder is hij al weg). Hij landt zodra Joyembe stil ligt.
+`neer`, `lijk`. De plek op zijn schouder staat per beeld in `JOY.rosa.nek` (alleen walk en idle, verder is hij al weg). Hij landt zodra Joyembe stil ligt.
+
+### Rosa jaagt (`JOY.rosaJaag`, `joyRosaJaagStap`): nu alleen in Joyembe: Test 2 (`s.jaagt`)
+
+- Beelden van de jager van de ring (`raafJaag`, `raafVliegTeken`). `R.fase`: `cirkel` (boven Joyembe), `aanloop` (schuin boven Amir), `hang` (kras, 0,5 s: de waarschuwing), `duik`
+  (de plek ligt vast zodra hij duikt), `klap`, `klim`, `weg`. Raak kost een half leven; wegrollen, bukken of weglopen na de kras ontwijkt hem.
+- **Om en om**: van aanloop tot klap begint Joyembe geen worp (`joyRosaDuikt`), en Rosa krast pas als niemand slaat of werpt (`joyDruk`). Gemeten ongeveer een duik per 9 s;
+  onder de helft van Joyembes levens korter (`boos`).
+- **Uit de lucht slaan** (`joyRosaGeraakt`): een steek, schouderstoot of geworpen speer raakt hem, hij verliest veren en is `weg` s weg. Hij heeft geen levens. Vuur, stokken met
+  een effect en items van Kivuli raken hem nog niet.
+- Joyembe dood: Rosa maakt nog een rondje en landt op hem. Pas daarna is het level uit (`joyTestStap`).
 
 ## De lijfwachten (`s.lw` 1 of 2, `s.heer`)
 
@@ -80,13 +92,13 @@ Nog niet in Survival, Co-op, Test 1 en de sandbox: Tom probeert het eerst. Akkoo
   aan; binnen `bijAchter` ook de achterste. Verder dan `grens` van hem gaan ze niet, dan lopen ze (achteruit) terug. Kom je aan de andere kant, dan is de achterste vanzelf de voorste.
 - **Klappen opvangen** gaat vanzelf: de voorste staat in de weg, dus een speer van ver komt op zijn schild.
 - **Joyembe** (`joyMuurStap`): zolang er een wacht leeft loopt hij langzaam op (`opruk`) tot `houd` Amir en werpt hij dolken, gemeten ongeveer een per 3 s. Zijn zwaard alleen als
-  je binnen `JOY.dichtbij` staat. Zijn beide wachten dood, dan vecht hij zoals in Test 1. Een leven meer (`hp`): 7.
+  je binnen `JOY.dichtbij` staat. Zijn beide wachten dood, dan vecht hij zoals in Test 1. Zes levens (`JOY.hp`), en meer rust tussen de dolken (`rosaJaag.worpT`, `muurT`), omdat Rosa nu meevecht.
 
 ## Nog te doen
 
 - **Raven Ring**: een rare item (blauw) in een ringvak. dit is de Ring of Ravens (`notities/ring-of-ravens.md`). Hij werkt in testlevel Mwenge 14; het ringvak en deze drop zijn er nog niet.
 - **De bewaking overal**: na akkoord van Tom op Test 2 ook in Survival en Co-op. Woede als zijn wachten dood zijn hoeft niet (Tom).
-- **De raaf met een rol in het gevecht**: geparkeerd, Tom werkt zelf aan de raaf. Niet bouwen.
+- **De jagende Rosa overal**: na akkoord van Tom op Test 2 ook in Survival en Co-op (dan moet `s.jaagt` van de host komen en moet de gast de duik zien).
 
 ## Survival en Co-op (`misCoop`, blok "de missie in Survival en Co-op")
 
@@ -115,7 +127,7 @@ Survival, `misAan()` is een van beide.
   De envelop, de melding en het questlog noemen de Mystery Bag met goud en items. De zak opent in het
   buitvenster van de baaskist (`misZakToon`, `buitUI` met `zak: true`): een vak per ding. Het goud krijg je meteen. Klik of Enter pakt; wat je laat staan krijg je bij het sluiten,
   met een volle tas voor je voeten (`misZakDicht`). Dood of de winkel in sluit hem ook. Bij een refresh gaat de open zak mee (`misBewaar` `z`).
-- **Over de lijn**: `s.raaf`, `s.sjaal` en `s.heer` gaan niet mee (`mpcVeld`); een gast rekent de raaf en de sjaal zelf (`joyGastStap`). Berichten: `misKoop`, `misVan`, `misNeem`, `misN`, `misUit`, `misHaal`.
+- **Over de lijn**: `s.rosa`, `s.sjaal` en `s.heer` gaan niet mee (`mpcVeld`); een gast rekent de raaf en de sjaal zelf (`joyGastStap`). Berichten: `misKoop`, `misVan`, `misNeem`, `misN`, `misUit`, `misHaal`.
   Zijn lijk blijft `JOY.lijkWeg` s liggen in plaats van `MPC.lijkWeg`, zodat de raaf erop kan landen.
 - **Terug na een refresh**: `misBewaar` zit in de stand van `mpTerugBewaar`, en de host stuurt zijn lijst mee in `herin` (`misHerstel`).
 

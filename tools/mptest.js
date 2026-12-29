@@ -1826,9 +1826,9 @@ async function missieProef(R){
   };
   await komt();
   await ev(H, () => { for (const q of MPC_LIJSTEN) if (!q.los) mpcZet(q, q.l().filter(o => o.joy || o.lw)); });
-  meld(await tot(G.page, () => { const s = bandieten.find(s => s.joy); return s.raaf && s.raaf.fase === 'zit' && s.sjaal && s.maat > 1 && s.naam === JOY.naam; }, null, 8000), 'gast: raaf op de schouder, sjaal, maat en naam', await ev(G, () => { const s = bandieten.find(s => s.joy); return { raaf: s.raaf && s.raaf.fase, sjaal: !!s.sjaal, maat: s.maat, naam: s.naam, hp: s.hp, max: s.maxHp }; }));
+  meld(await tot(G.page, () => { const s = bandieten.find(s => s.joy); return s.rosa && s.rosa.fase === 'zit' && s.sjaal && s.maat > 1 && s.naam === JOY.naam; }, null, 8000), 'gast: raaf op de schouder, sjaal, maat en naam', await ev(G, () => { const s = bandieten.find(s => s.joy); return { raaf: s.rosa && s.rosa.fase, sjaal: !!s.sjaal, maat: s.maat, naam: s.naam, hp: s.hp, max: s.maxHp }; }));
   await ev(H, () => { const s = bandieten.find(s => s.joy); s.joy.wek = true; });
-  meld(await tot(G.page, () => { const s = bandieten.find(s => s.joy); return s && s.raaf.fase !== 'zit' && s.joy.fase === 'vecht'; }, null, 10000), 'gast: het gevecht begint, de raaf vliegt op');
+  meld(await tot(G.page, () => { const s = bandieten.find(s => s.joy); return s && s.rosa.fase !== 'zit' && s.joy.fase === 'vecht'; }, null, 10000), 'gast: het gevecht begint, de raaf vliegt op');
   await ev(G, () => { const s = bandieten.find(s => s.joy); world = s.x + 1.7 * joyA(); ph = terrainH(world); }); await schiet(G, 'gevecht');
   const half = await ev(G, () => { const s = schildmannen.find(s => s.lw), o = schbSterf; return [s.schild, s.schildHalf, s.lw]; }); meld(half[0] === 3, 'gast: de stand van het leren schild komt mee', half);
   const dood = p => ev(H, p => { schildmannen.length = 0; const s = bandieten.find(s => s.joy); let n = 0; while (s.state !== 'dood' && n++ < 12){ s.inv = 0; mpcTrefStempel(s, p); hitBandiet(s); } if (s.state === 'dood') return [s.mkDoor, s.mkP]; }, p);
@@ -1837,7 +1837,7 @@ async function missieProef(R){
   meld(await tot(H.page, () => misS.hulp[0].st === 'gelukt', null, 3000), 'host: gelukt, 15 goud te halen', await ev(H, () => document.querySelector('#misbanner').textContent));
   await ev(H, () => { if (!misLogAan) misLogWissel(); }); await wacht(500); await schiet(H, 'log'); await ev(H, () => misLogDicht());
   meld(await ev(H, () => misJerMoet()), 'Jeradi komt zeker');
-  meld(await tot(G.page, () => { const s = bandieten.find(s => s.joy); return s && ['neer', 'lijk'].includes(s.raaf.fase); }, null, 20000), 'gast: de raaf landt op zijn lijk');
+  meld(await tot(G.page, () => { const s = bandieten.find(s => s.joy); return s && ['neer', 'lijk'].includes(s.rosa.fase); }, null, 20000), 'gast: de raaf landt op zijn lijk');
   let r = await ev(H, () => { const g = pvp.coop.goud; misHaal(); return [pvp.coop.goud - g, misHaalKan(), misJerMoet()]; }); meld(r[0] === 15 && !r[1] && r[2], 'host haalt precies 15 goud, voor de gast ligt er nog iets', r);
   await ev(G, () => misHaal()); meld(await ev(G, () => misS.fase === 'zak' && invLijst().includes('mzak')) && await tot(H.page, () => !misJerMoet(), null, 5000), 'gast haalt de zak, nu ligt er niets meer');
   // een nieuw potje nagedaan: allebei kopen ze tegelijk, de host was eerst en de gast krijgt zijn goud terug

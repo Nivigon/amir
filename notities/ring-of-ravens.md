@@ -7,32 +7,38 @@ sandboxknop **Raven** (`#sbraaf`, `sbRaaf`). Meer dan de jager doet de ring niet
 Nog te bouwen: twee ringslots in de UI (je draagt er hooguit twee), de drop van Joyembe, en waar hij verder valt: Co-op Survival en
 alles behalve de tutorial en The Back Streets. Speer en stokken hebben nog geen raaf.
 
-## In de code (`SRAAF`)
+## De naam: Waridi en Rosa
 
-- Aan: `ringen: ['raaf']` in een level met `vuur` (`sraafAan`), geladen in `stokLaadLevel` (`sraafLaad`).
+In teksten voor de speler heet de raaf **Waridi** (Swahili voor roos). Tom en de code noemen hem **Rosa**: `ROSA`, `rosa*`, en bij Joyembe `s.rosa`, `JOY.rosa`,
+`joyRosa*`. Het is een en dezelfde vogel: eerst van Joyembe, later op jouw schouder. `RAAF` en `raaf*` zijn de gewone raven van Kofara en de gedeelde tekencode.
+De jachtbeelden (`raafJaag`, `raafVliegTeken`) gebruikt Joyembes raaf ook (`notities/joyembe.md`).
+
+## In de code (`ROSA`)
+
+- Aan: `ringen: ['raaf']` in een level met `vuur` (`rosaAan`), geladen in `stokLaadLevel` (`rosaLaad`).
 - `design/raaf/schouder.webp` is het vel (twee beeldpunten per spelpunt), `design/raaf/schouder.json` zegt waar elk plaatje staat (`vak`:
   x, y, breed, hoog, en het punt tussen zijn poten) en per set en beeld van `VA` waar hij zit (`sets`): `[x, y, kijkhoek, draaiing,
   vleugelbeeld, laag, hoofd]`. x en y op het doek van `VA`. Vleugelbeeld 0: dicht, een min: gespiegeld. Laag 0: voor Amir, 1: achter hem,
   2: achter zijn fakkel. `hoofd`: een ovaal van Amir die voor de raaf blijft. Staat hij in een beeld verkeerd, pas dan dat getal aan.
-- `sraafVleugel`: in de lucht slaat hij met zijn vleugels, na de landing gaan ze dicht. In de draai van `slag2`, in `stoot`, `rol` en
+- `rosaVleugel`: in de lucht slaat hij met zijn vleugels, na de landing gaan ze dicht. In de draai van `slag2`, in `stoot`, `rol` en
   `neer` staan de vleugels vast in de json.
-- `sraafStap`: een veer laat zijn lijf achter zijn poten aan komen; de poten blijven staan. Breekt de rol af, dan vliegt hij terug.
-- `sraafTeken(w, h, laag)`: laag 0 komt na `persLicht`, anders loopt de lichtrand van Amirs hoofd over de raaf.
-- Met de raaf staan de balkjes `SRAAF.balk` Amir hoger, zodat zijn vleugels vrij zijn.
+- `rosaStap`: een veer laat zijn lijf achter zijn poten aan komen; de poten blijven staan. Breekt de rol af, dan vliegt hij terug.
+- `rosaTeken(w, h, laag)`: laag 0 komt na `persLicht`, anders loopt de lichtrand van Amirs hoofd over de raaf.
+- Met de raaf staan de balkjes `ROSA.balk` Amir hoger, zodat zijn vleugels vrij zijn.
 
-## De jager (`SRAAF.jaag`, `srJ`, `sraafJaagStap`)
+## De jager (`ROSA.jaag`, `rosaJ`, `rosaJaagStap`)
 
-- `srJ.fase`: `zit` (op de schouder), `op` (schrikt op), `cirkel` (rondje boven Amir), `aanloop` (kraait en vliegt schuin boven zijn prooi),
+- `rosaJ.fase`: `zit` (op de schouder), `op` (schrikt op), `cirkel` (rondje boven Amir), `aanloop` (kraait en vliegt schuin boven zijn prooi),
   `duik`, `klap` (de klauwen raken), `klim`, en `land`. Hij vliegt op zodra een vijand in
-  beeld Amir ziet, hoe ver die ook staat (`sraafProoien`, `sraafGemerkt`), en duikt binnen `bereik`. Wie nog niets merkte telt niet, zodat hij geen
+  beeld Amir ziet, hoe ver die ook staat (`rosaProoien`, `rosaGemerkt`), en duikt binnen `bereik`. Wie nog niets merkte telt niet, zodat hij geen
   sluipaanval bederft. Let op: hyena's, slangen en schorpioenen zetten `zWacht` nooit uit; daar telt `zZag`.
 - Een duik per 6 seconden (`koel`), de eerste al na 1. Hij doet 0,35, een derde van een gewone klap van de fakkel (1), en breekt de aanval af
-  (`sraafRaak`, via `vsTref`). Een Reinier (elite) of baas verliest wel leven, maar slaat door; de laatste klap is daar altijd van Amir. Een schild houdt de klap tegen.
+  (`rosaRaak`, via `vsTref`). Een Reinier (elite) of baas verliest wel leven, maar slaat door; de laatste klap is daar altijd van Amir. Een schild houdt de klap tegen.
 - Is het 1,1 s stil, dan landt hij, van achter Amir in diens kijkrichting. Lukt dat 4 seconden niet, dan landt hij hoe dan ook.
 - Krassen (`kra`): een knikkerzak met 7, 11 of 16 seconden, alleen als het rustig is, en een keer na elke landing.
 - Beelden: `duik` (`raak`: het beeld van de klap), `klim`, `bocht` (van links naar rechts; andersom gespiegeld) en `land` (anker op zijn
-  poten) uit `jager.json`; het gewone vliegen is `opzij` van de raven in Kofara. Geluid: `sounds/raaf/`, volumes in `SRAAF.jaag.geluid`.
-- `sraafLaad` roept `laadNodig('koe')`: anders gooit `koeVrij` de beelden van de raven tijdens het laden weg en blijft het laadscherm 40
+  poten) uit `jager.json`; het gewone vliegen is `opzij` van de raven in Kofara. Geluid: `sounds/raaf/`, volumes in `ROSA.jaag.geluid`.
+- `rosaLaad` roept `laadNodig('koe')`: anders gooit `koeVrij` de beelden van de raven tijdens het laden weg en blijft het laadscherm 40
   seconden staan.
 - Bekend: draait Amir zich om terwijl de raaf neerstrijkt, dan springt de raaf in een beeld mee om. In Co-op is de jager nog niet gebouwd.
 
