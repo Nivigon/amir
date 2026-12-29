@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 29-12-2026 | Jasusi is een gewone vijand van Co-op Survival en Survival solo, standaard aan (niet op The Raid, die heeft zijn eigen spionnen). Hij komt niet uit een deur maar duikt overal op in een wolkje stof, sloopt eerst de ton van de ronde en telt als een halve vijand (10 punten) | Tom: "dit mag al live ook in co op survivor", en "hij is niet heel sterk, maar hij kan overal zomaar oppoppen" | notities/spion.md, notities/survival-trekking.md |
 | 29-12-2026 | De steel van Mwenges fakkel gaat in rust achter zijn been langs, met een goede vuist eromheen, ook in de flex en aan het begin van bukken, sprong en fontein. De fakkel kantelt niet verder | Tom zag dat de onderkant over zijn been lag en dat de hand niet klopte. Hij koos uit drie versies de steel erachter, zonder extra kantelen |
 | 29-12-2026 | Ilúvatar krijgt een witte steel met een zwarte klauw en een zwarte kool. Vervangt de helemaal witte fakkel met de kool van parelmoer | Tom wilde een duidelijker kleurverschil en koos deze uit twee proeven | notities/vuurspuwer-kit.md, `VA.wit` |
 | 29-12-2026 | De gids krijgt een groter hoofd (13%) en zacht licht en schaduw in al zijn animaties. De sterke versie is het niet geworden | Tom: licht, misschien zelfs een tikkeltje minder; het hoofd was te klein naast Amir | notities/tutorial.md |
