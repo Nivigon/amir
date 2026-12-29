@@ -138,6 +138,24 @@ GROOT_OOK = ('karakters/amir/idle/idle_sp/', 'karakters/amir/mkuki_spel/idle/idl
              'karakters/amir/mikrig/')
 
 
+# Wat alleen in testlevels en de vrije sandbox zit: een speler die geen designer is kan daar niet komen (het Test Lab
+# is alleen voor de designer), dus zijn "Download for offline" slaat het over (deel 'spel', voorDeel in sw.js); de
+# designer haalt alles. Per map (zonder klein/) het patroon waarmee een level hem gebruikt. tools/docscheck.py geeft een
+# FOUT als een gewoon level zo'n patroon krijgt: haal de map dan hier weg en draai dit script opnieuw.
+# design/regenwoud/ hoort hier niet bij: The First Hunt heeft een holle stam uit die map.
+ALLEEN_TEST = {
+    'enemies/baviaan/': r'^\s*baviaan:\s*\{',
+    'enemies/reina/': r"\b(k|kind):\s*'reina'",
+    'enemies/hyena_baas/': r'^\s*murg:\s*\{',
+    'enemies/brutus/': r'^\s*brutus:\s*\{',
+    'enemies/hyena_wit/': r'^\s*winter:\s*true',
+    'enemies/panter_wit/': r'^\s*winter:\s*true',
+    'enemies/reinier2/': r"k:\s*'reinier'.*\bv2:\s*true",
+    'karakters/andre/': r"^\s*andre:\s*(true|'vast')",
+    'karakters/martine/': r'^\s*martine:\s*\{',
+}
+
+
 def kaal_pad(rel: str) -> str:
     return rel[len('klein/'):] if rel.startswith('klein/') else rel
 
@@ -231,6 +249,8 @@ def main():
         'soorten': soorten,
         # begin van het pad: de grote versie hoort ook bij de kleine set (voorSet in sw.js)
         'grootOok': list(GROOT_OOK),
+        # begin van het pad (zonder klein/): alleen voor testlevels, dus niet in het deel 'spel' (voorDeel in sw.js)
+        'alleenTest': list(ALLEEN_TEST),
         'assets': [rel for rel, _ in assets],
         # de grootte per bestand, in dezelfde volgorde als 'assets', zodat de service worker voor elke
         # keuze (set, deel, soorten) kan uitrekenen hoeveel er te halen is
@@ -250,6 +270,8 @@ def main():
     print(f"  download per set: klein {b['klein'] / 1048576:.1f} MB, groot {b['groot'] / 1048576:.1f} MB")
     def mb(lijst, naam):
         return sum(size for rel, size in lijst if in_set(rel, naam)) / 1048576
+    spel = [(rel, size) for rel, size in assets if not kaal_pad(rel).startswith(tuple(ALLEEN_TEST))]
+    print(f"  zonder de testlevels (geen designer): {len(spel)} bestanden, klein {mb(spel, 'klein'):.1f} MB, groot {mb(spel, 'groot'):.1f} MB")
     print(f"  alleen de arena, de basis: {len(arena)} bestanden, klein {mb(arena, 'klein'):.1f} MB, groot {mb(arena, 'groot'):.1f} MB")
     for k, paden in soorten.items():
         lijst = [(rel, size) for rel, size in assets if rel in set(paden)]
