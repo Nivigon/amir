@@ -106,11 +106,8 @@ hetzelfde voor beelden die in het spel komen. Begonnen op 19-12-2026 (besluit va
 | 29-12-2026 | Grok Imagine (afbeelding en video) | Jasusi gooit een doek van zich af, voor de onthulling uit een burger; goedgekeurd door Tom | `enemies/jasusi/doek/`, `doekweg/`, originelen in `enemies/jasusi/bron/` (`onthul_doek_*`) | 6f043293-2f2a-48b4-9ccf-4918158283d9 (clip), 077f033c-adab-4663-a4a4-109c1e4db66f en 91e9bf35-89ed-4469-ac41-d5f189961c93 (beelden) | Claude in Toms Grok |
 | 29-12-2026 | Grok Imagine (afbeelding) | het nieuwe houten dek van de steiger in de haven van Kofara, een bewerking van `design/stad/straat.webp`; nog niet gekozen, staat als variant in het testlevel | `design/stad/haven/steiger.webp`, origineel in `design/stad/haven/bron/` | 1e997aec-0d66-40f2-929e-9cb939e4119f | Claude |
 | 29-12-2026 | Grok Imagine (beeld en video) | de nieuwe Reina, proef van de jab en de ren: basis, laadpose, stoot, renhouding, ren en haar schild; Tom moet ze in het spel nog goedkeuren | `enemies/reina/nieuw/` (geknipt en gebakken; originelen komen in `bron/` na akkoord) | 6477236b-8a9d-43df-b0eb-321d9b4c3971 (basis), 58532143-ebe3-40d1-91c4-8e5c8401a1ee (laadpose), ea5dc515-297f-498f-b1f6-cfd0f633a7d3 (clip van de stoot), 1f31d7d6-1f84-4c44-86ba-f375ec741059 en 9020d295-9b35-4da0-8517-c05dea9f8d88 (schild voor en achter), 3c3b627f-5bfe-40ff-b71f-270c5de94c24 (renhouding), b665fc26-cd33-445c-bead-f0c21b7c428d (clip van de ren) | Claude in Toms Grok |
-<<<<<<< HEAD
 | 29-12-2026 | Grok Imagine (video) | de brandende bandiet, de finisher van Mwenge: Amir die dichterbij komt, die overeind komt en hem aankijkt, die de fakkel losrukt, en de bandiet die stijf staat | `karakters/amir/vuur/brandbandiet/`, originelen in `bron/` daar | 9e4fe708-d824-4312-a16c-3847b8e54d13 (door), 85b80c0b-09cb-4607-abc4-3776f4e72fd7 (blik), ded3c040-7212-4ddc-b8bc-3695f4aa1e67 (ruk), 003a8aa2-fa2e-4ab7-b02a-c5de47476974 (bandiet) | Claude in Toms Grok |
-=======
 | 29-12-2026 | Grok Imagine | de Ring of Ravens, het plaatje voor de tas en het ringvak (goedgekeurd: ring A) | `items/buit/bron/ring_raven_grok_db41c4e8-8109-48d5-b92d-829a5b59e1fc.jpg`, `items/buit/ring_raven.webp` | `db41c4e8-8109-48d5-b92d-829a5b59e1fc` | Claude |
->>>>>>> 285ed4f1 (De Ring of Ravens staat groot en met een blauwe gloed in zijn vak)
 
 ## Van voor 19-12-2026 (na te lopen)
 
