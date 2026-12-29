@@ -3818,7 +3818,7 @@ async function wijkProef(R, zwaar, van, totM){
     const open = await H.page.evaluate(() => level.spawns.filter(q => !q.used && q.kv == null).map(q => q.kind + q.x).join());
     meld(!open, 'straat ' + (i + 1) + ': iedereen kwam' + (open ? ', niet: ' + open : ''));
     meld(await paneel('klaar') === null, 'straat ' + (i + 1) + ' uit: het paneel bij allebei'); await wacht(1200);
-    const P = await punten(i), wil = val ? (zwaar === 'nightmare' ? 'heel,uit' : i === 0 ? 'truc,uit' : 'uit') : null;
+    const P = await punten(i), wil = val ? (zwaar === 'nightmare' ? 'heel,uit' : i === 0 || i === 6 ? 'truc,uit' : 'uit') : null;
     meld(P.every(q => q.u === zwaar && q.p.includes('uit') && (val ? q.p === wil : q.p.includes('heel')) && q.p === P[0].p && q.nieuw === q.p.split(',').length), 'de beloning een keer, op beide apparaten ' + JSON.stringify(P));
     if (i === van || i === LAATST) await foto('klaar' + (i + 1));
     if (rejoin){
