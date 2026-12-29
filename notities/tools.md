@@ -178,6 +178,10 @@ zijn zwaard, de zes klappen op het leren schild, Mission failed en de sandboxkno
 
 ## De raaf op de schouder: tools/raafschouder_test.js
 
+`node tools/brandbandiet_test.js [map, of -] [deel 1 tot 3]`: de finisher van Mwenge in Mwenge 16: elke soort bandiet van beide kanten met toetsen rammen (1), een groep en de pauze (2), opnieuw beginnen, Joyembe en het einde (3).
+
+`python3 tools/brandbandiet/bak.py [werkmap]` bakt de film om naar de spelbeelden in `karakters/amir/vuur/brandbandiet/`, `tools/brandbandiet/geluid.py` knipt het tijdelijke geluid. Zie `notities/brandende-bandiet.md`.
+
 `node tools/aambeeld_test.js [map, of -] [deel 1 tot 5]`: de aambeeldslag in Mwenge 15: de Heavy Iron Torch in de hand, spuwen en slaan die gewoon blijven, zes soorten vijanden midden in hun aanval, en de slag zelf (deel 5).
 
 `node tools/robijn_test.js [map] [beeld]`: de robijnfakkel in Mwenge 17: laden met vuur, wisselen met 1, 2 en 3, vuurpunten die niet opraken, en het zand bij de zware klap. Met een map ook afdrukken van elk vuur; `beeld` erachter maakt alleen die.
