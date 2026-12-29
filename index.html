@@ -32151,14 +32151,14 @@ function vsKoolWacht(x, top, kant, wacht){ const d = (x - top) * kant / islotA()
 // zo hoog zijn de vlammen van een strook met zijn midden op x: het hoogst bij de inslag
 function vsKoolHoog(p, x){ const L = VS.land; return p.top === undefined ? 1 : L.hoog - (L.hoog - L.laag) * Math.min(1, Math.abs(x - p.top) / (L.over * islotA())); }
 // De vloer voor vuur op x, voor wie op hoogte h staat: die van vloerBij, en ook wat Amir zelf draagt (platsNear) en vloerBij niet kent: de stenen boogbrug
-// (BOOG) en de rand van een fontein. Een smal blokje (VS.land.plat, behalve een balkon) en wat beweegt telt niet. Wat aan of voor een gevel hangt (VS_DOOR: het rieten dak, de
-// doek en de tafel van een kraam, een luifel, een put, een opstapje, een dierenkooi, de kar en de kap in The Raid) ook niet, ook niet als hij erop staat: het vuur gaat ervoorlangs naar de grond (Tom)
+// (BOOG). Een smal blokje (VS.land.plat, behalve een balkon) en wat beweegt telt niet. Wat aan of voor een gevel hangt (VS_DOOR: het rieten dak, de
+// doek en de tafel van een kraam, een luifel, een put, een fontein, een opstapje, een dierenkooi, de kar en de kap in The Raid) ook niet, ook niet als hij erop staat: het vuur gaat ervoorlangs naar de grond (Tom)
 // Een galerij en het balkon van een trap wel: staat hij erop, dan blijft het vuur op de planken liggen, tot de rand (Tom). Vanaf de straat eronder of ernaast ligt het op de straat
 const VS_DOOR = new Set(['riet', 'tafel', 'luifel', 'verfluifel', 'takel', 'putbalk', 'putrand', 'opblok', 'kooi']);
 let vsPlatten = null, vsPlattenVan = '';
 function vsVloer(x, h){
   stadAlleenDak = true; let v = vloerBij(x, h); stadAlleenDak = false; const van = vsKlok + '|' + Math.round(world);
-  if (!vsPlatten || vsPlattenVan !== van){ vsPlattenVan = van; vsPlatten = platsNear(nowScale()).filter(p => p.boog || !p.veer && !p.raidPlaat && !VS_DOOR.has(p.stad) && !p.rijs && !p.stijg && (p.stad === 'balkon' || p.right - p.left >= VS.land.plat * islotA())); }
+  if (!vsPlatten || vsPlattenVan !== van){ vsPlattenVan = van; vsPlatten = platsNear(nowScale()).filter(p => p.boog || !p.veer && !p.raidPlaat && p.water !== 'fontein' && !VS_DOOR.has(p.stad) && !p.rijs && !p.stijg && (p.stad === 'balkon' || p.right - p.left >= VS.land.plat * islotA())); }
   for (const p of vsPlatten) if (x >= p.left && x <= p.right && p.topH <= h + (p.boog ? OPSTAP.max + 1 : 1) && p.topH > v && !vhNegeer(p)) v = p.topH;
   return v;
 }
@@ -66615,6 +66615,7 @@ const VHA = {
     ...[[-22.55, 1], [-15.65, 3], [-11.05, 2], [-5.95, 1], [-2.3, 4], [5.85, 3], [11.85, 1], [17.35, 2]].map(([x, n]) => ({ s: 'verte/palm_0' + n, x, k: 0.62, n: 0.5, y: -1.115 }))
   ],
   midden: [
+    { s: 'pleinwand', x: -5.5, k: 0.5, n: 0.5, d: 0.95, z: 0.9, y: -0.3 },   // onder de moskee: hier staat geen huis, en dan zag je de nevel als een effen blauw vlak
     [-23.15, 'relief', 2, 'ok'], [-21.25, 'plain', 1, 'ter', ['spitsboog', null]], [-19.65, 'toren', 1, 'ok'], [-17.7, 'plain', 2, 'grijs', ['luiken', 'doek']], [-15.35, 'koopman', 2, 'ok'],
     [-13.8, 'plain', 1, 'geel', ['pot', 'tralie']], [-11.6, 'pilaren', 2, 'ok'], [-10, 'plain', 2, 'zand', ['spitsboog', null]], [-8.2, 'winkel', 2, 'ter', ['pot', 'tralie']], [-6.5, 'plain', 1, 'ok', ['luiken', 'doek']],
     [-3.05, 'relief', 2, 'ok'], [8.35, 'koopman', 2, 'ok'], [9.35, 'plain', 1, 'zand', ['luiken', 'doek']], [10.95, 'pilaren', 2, 'ok'], [12.65, 'plain', 1, 'ter', ['pot', 'tralie']],
