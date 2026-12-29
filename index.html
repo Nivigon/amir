@@ -34394,10 +34394,10 @@ function vaVlamTeken(w, achter, T){
 // een paar zwarte asvlokken die van de korf af waaien, op de vaste klok, dus zonder lijst en bij teamgenoten gelijk; hk: waar de vlam heen hangt
 const VA_AS = { n: 9, duur: 1.7, hoog: 105, breed: 26, maat: [1.3, 2.7], dek: 0.8 };   // in pixels van vuur.json (Amir is 270)
 function vaAsTeken(e, k, hk){
-  const A = VA_AS, [x, y] = vlKopVan(e);
+  const A = VA_AS, n = CB_AAN ? 4 : A.n, [x, y] = vlKopVan(e);   // Chromebook: minder vlokken
   ctx.save(); ctx.scale(k, k); ctx.translate(x, y); ctx.fillStyle = '#17120f'; const a0 = ctx.globalAlpha;
-  for (let i = 0; i < A.n; i++){
-    const v = vsKlok / A.duur + i / A.n + vlRuis(i) * 0.08, z = i + Math.floor(v) * A.n, u = v - Math.floor(v);   // z: elke ronde een nieuwe vlok
+  for (let i = 0; i < n; i++){
+    const v = vsKlok / A.duur + i / n + vlRuis(i) * 0.08, z = i + Math.floor(v) * n, u = v - Math.floor(v);   // z: elke ronde een nieuwe vlok
     const op = 14 + A.hoog * (0.55 + 0.45 * vlRuis(z)) * u, zij = (vlRuis(z + 31) - 0.5) * A.breed * (1 + 1.6 * u) + Math.sin(u * 7 + z) * 5 * u, sch = Math.sin(hk * Math.min(1, u * 1.6)) * op;
     const r = A.maat[0] + (A.maat[1] - A.maat[0]) * vlRuis(z + 57);
     ctx.globalAlpha = a0 * A.dek * Math.min(1, u * 6) * Math.min(1, (1 - u) * 2.2);
@@ -34908,11 +34908,11 @@ function vlKern(){
   return vlKernDoek = uit;
 }
 // een vel of beeld van het vuur in een andere kleur (VF.toon), op doek c
-function vfVerf(c, b, toon){
-  const w = b.naturalWidth || b.width, h = b.naturalHeight || b.height, g = c.getContext('2d'); if (c.width !== w || c.height !== h){ c.width = w; c.height = h; }
-  g.globalAlpha = 1; g.globalCompositeOperation = 'copy'; g.drawImage(b, 0, 0);
+function vfVerf(c, b, toon, deel = 1){               // deel: op zoveel van de maat (Chromebook)
+  const w = Math.ceil((b.naturalWidth || b.width) * deel), h = Math.ceil((b.naturalHeight || b.height) * deel), g = c.getContext('2d'); if (c.width !== w || c.height !== h){ c.width = w; c.height = h; }
+  g.globalAlpha = 1; g.globalCompositeOperation = 'copy'; g.drawImage(b, 0, 0, w, h);
   for (const [m, kl, a] of VF.toon[toon]){ g.globalCompositeOperation = m; g.globalAlpha = a; g.fillStyle = kl; g.fillRect(0, 0, w, h); }
-  g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in'; g.drawImage(b, 0, 0); return c;
+  g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in'; g.drawImage(b, 0, 0, w, h); return c;
 }
 const vlToonDoek = {};                             // de twee kleine vellen van de fakkel, per kleur een keer gemaakt
 function vlToon(im, n, toon){ return !im || !toon ? im : vlToonDoek[toon + n] || (vlToonDoek[toon + n] = vfVerf(document.createElement('canvas'), im, toon)); }
@@ -35015,7 +35015,7 @@ function vfStap(dt){
 let vfToonDoek = null;
 function vfStraalToon(toon, i, x, y, w, h){
   const L = va.cel.straal || vfBak('straal'); if (!L) return;
-  const c = vfToonDoek || (vfToonDoek = document.createElement('canvas')); if (c._b !== L[i] || c._t !== toon){ vfVerf(c, L[i], toon); c._b = L[i]; c._t = toon; }   // een beeld van de clip staat een paar schermbeelden
+  const c = vfToonDoek || (vfToonDoek = document.createElement('canvas')); if (c._b !== L[i] || c._t !== toon){ vfVerf(c, L[i], toon, CB_AAN ? 0.5 : 1); c._b = L[i]; c._t = toon; }   // een beeld van de clip staat een paar schermbeelden
   ctx.drawImage(c, x, y, w, h);
 }
 function vfStraalTeken(cx, scale, groundY){
@@ -60613,7 +60613,7 @@ function gifLand(x, h, olie){
   for (let i = 0; i < 4; i++)
     gifFx.push({ x, h: h + 1, vx: (Math.random() - 0.5) * 120, vh: 60 + Math.random() * 90, t: 0,
       life: 0.25 + Math.random() * 0.15, r: 0.9 + Math.random() * 0.7, groen: true });
-  for (let i = 0, n = !olie ? 6 : olie.spuw ? 2 : 4; i < n; i++)
+  for (let i = 0, n = !olie ? 6 : olie.spuw ? (CB_AAN ? 1 : 2) : CB_AAN ? 2 : 4; i < n; i++)
     gifDamp.push({ x: x + (Math.random() - 0.5) * 14, h: h + 2 + i * 2, t: -i * 0.1, life: GIF_DRUP.damp * (0.75 + Math.random() * 0.5),
       zw: Math.random() * 6.28, r: 7 + Math.random() * 5 });
   if (!olie) gifSis();
@@ -60687,8 +60687,9 @@ function olieVer(p){ const g = pvp && pvp.anders[p] && pvp.anders[p].g, T = FAKK
 function olieSpuw(s, dt){
   if (s.x === undefined) return;
   s.olie = (s.olie || 0) + dt;
-  while (s.olie >= OLIE.spuw.elke){
-    s.olie -= OLIE.spuw.elke;
+  const elke = OLIE.spuw.elke * (CB_AAN ? 1.8 : 1);   // Chromebook: ongeveer de helft
+  while (s.olie >= elke){
+    s.olie -= elke;
     const g = Math.min(1, Math.pow(s.t / VF.straal.aan, 0.7)), S = OLIE.spuw, f = (S.van + (1 - S.van) * Math.sqrt(Math.random())) * g * s.lang, vx = s.kant * Math.cos(s.hoek) * (S.vaart[0] + (S.vaart[1] - S.vaart[0]) * Math.random()), x = s.x + s.kant * f * Math.cos(s.hoek), h = s.h - f * Math.sin(s.hoek) / nowScale();
     olieVal(x, h, OLIE.r * (0.85 + 0.4 * Math.random()), S.sis * (s.van === undefined ? 1 : olieVer(s.van)), vx);
   }
