@@ -12057,7 +12057,7 @@ const TEST_115 = Object.assign({}, TUT_4, {
               'Roll [V] when he lifts it. He misses, and you see the gold ring. Turn around and stab [F]. Or press [E] to go on.'],
         vrij: true, tot: -3000, spar: true, eis: 'spar', over: 'No matter. He runs home. Come.',
         nogSpeer: 'Pick up your spear first. [E]', seg: laatste.seg, kijk: false, okDuur: 2,
-        ok: ['Good. Watch for the gold ring.', 'Now go to the gate. Bring your spear. Come.'] });
+        ok: ['Good. When a man misses, he is open.', 'Now go to the gate. Bring your spear. Come.'] });
     S.splice(i + 1, 0,
       { zeg: ['A blind man is open. Then you see a gold ring around him.', 'Throw sand again. See the ring? Go close and stab. [F]'], vrij: true, tot: -2300,
         combo: { n: 1, venster: 10, draai: true }, eis: 'combo', okDuur: 3,
@@ -28464,10 +28464,11 @@ function fcDuwKan(s){ return !!fcSoort && atkCombo && !gifTikNu && !comboX && !(
 function fcDuw(s, soort){ s.fcDuwT = bavKlok; shoveDuw({ s, soort }, Math.sign(s.x - playerX()) || 1, 0); return true; }
 function fcOpenZet(s){                              // hij sloeg mis: even open
   s.fcOpenDuur = (s.spar && !s.sparEcht ? SPAR.open : FC.openT) * 1000; s.fcOpenTot = bavKlok + s.fcOpenDuur;
-  if (fcRingAan()) rolLesToon(FC_RING.toon, 0.5, true);
+  if (fcRingAan() && !s.sparEcht) rolLesToon(FC_RING.toon, 0.5, true);
 }
 // Het teken dat een vijand open is (Tom, 29-12-2026): een gouden ring om hem heen die leegloopt, met een tingel als hij verschijnt.
-// Nu alleen in de les (fcLes, Test 115); een misser gaf tot dan toe in het hele spel geen teken.
+// Alleen in de les (fcLes, Test 115), en daar niet bij het trainen op echte snelheid (sparEcht): in Co-op komt hij bewust niet,
+// want dan wordt Full Circle vanzelf de standaardaanval (Tom, 29-12-2026).
 const FC_RING = { r: 0.68, hoog: 0.56, dik: 0.035, in: 0.14, toon: { hz: 1180, vol: 0.14 } };   // straal, hart en dikte in delen van Amir
 function fcRingAan(){ return !sandbox && !!(level && level.fcLes); }
 // x, voet: zijn plek op het scherm; deel: hoeveel van de tijd er nog is (1 tot 0); t: s sinds hij open ging
@@ -28486,7 +28487,7 @@ function fcRingTeken(x, voet, scale, deel, t){
 }
 function fcRingVijand(s, x, voet, scale){
   const over = (s.fcOpenTot || 0) - bavKlok;
-  if (over > 0 && s.fcOpenDuur && fcRingAan()) fcRingTeken(x, voet, scale, over / s.fcOpenDuur, (s.fcOpenDuur - over) / 1000);
+  if (over > 0 && s.fcOpenDuur && fcRingAan() && !s.sparEcht) fcRingTeken(x, voet, scale, over / s.fcOpenDuur, (s.fcOpenDuur - over) / 1000);
 }
 // Van de galerij geslagen (op verzoek van de opdrachtgever): de terugslag van de draaislag stopt niet aan de rand van
 // een galerij of dak in de stad, maar slaat de vijand eraf, naar de straat eronder. Alleen als die plek veilig is:
@@ -38899,15 +38900,15 @@ function proefStap(m, st, dt, uitgepraat){
 // draai van Full Circle terwijl hij miste telt; al het andere ketst af en de gids zegt waarom. Na `n` keer valt hij, en is de eis
 // 'spar' gedaan. Slaat de speler het over (E, `over`), dan rent hij weg.
 // Drie fasen (mentor.sp): 'les' (traag, met de knoppen erbij), dan 'vraag' (in het echt is hij sneller: F traint door, E gaat verder)
-// en 'echt' (het tempo en de opening van het echte spel, zonder knoppen, alleen de gouden ring), en daarna weer de vraag.
+// en 'echt' (het tempo en de opening van het echte spel, zonder knoppen en zonder ring), en daarna weer de vraag.
 const SPAR = { n: 2, traag: 0.6, open: 2.2, inv: 0.25, knock: 160, marge: 700,   // traag: het tempo van zijn uithaal; open: zo lang (s) ligt hij open; marge: de draai landt zoveel ms na de steek
   tint: 'sepia(0.6) saturate(1.5) brightness(1.1)', weg: 1.6,
   vroeg: 'Too soon! Let him miss first. Roll. [V]', zand: 'No sand this time. Let him miss. Roll. [V]', worp: 'No throw. Let him miss, then stab. [F]',
   geraakt: 'He hit you! Roll when he lifts his sword. [V]', goed: 'Full Circle! Once more.',
   prijsT: 2, naVraag: 0.6,   // zo lang (s) prijst hij je eerst, en zo lang na de vraag telt F pas (een steek die nog liep is geen antwoord)
   prijs: 'He missed, and you were ready. Full Circle!', prijsEcht: 'Fast! That was a real fight.',
-  vraag: 'A real bandit is faster, and the ring is short. Train at real speed? [F] Go on? [E]', vraagNa: 'Train once more? [F] Go on? [E]',
-  start: 'Now at real speed. Roll [V], then stab [F].' };
+  vraag: 'You do not have to use it, but it is good to know. A real bandit is faster, and has no ring. Train? [F] Go on? [E]', vraagNa: 'Train once more? [F] Go on? [E]',
+  start: 'No ring now. Watch his sword. When he misses, stab.' };
 function sparBan(){ return bandieten.find(b => b.spar && b.state !== 'dood' && b.state !== 'weg' && !b.sparWegT) || null; }
 function sparStap(m, uitgepraat, dt){
   if (!uitgepraat || m.eis.spar) return;

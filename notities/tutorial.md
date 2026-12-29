@@ -299,9 +299,9 @@ Test: `node tools/slangles_test.js [uitmap]`.
   over (`over`), dan rent hij weg (`sparWeg`). Het wolkje boven zijn hoofd wisselt tussen Roll en Close: stab.
 - **De gouden ring** (`FC_RING`, `fcRingTeken`, `fcRingVijand`, aan met `fcRingAan`): om wie open is, en hij loopt leeg met de tijd
   die je nog hebt, met een tingel als hij verschijnt. Ook om de blinde pop, in plaats van de ring met seconden (`popRing`).
-  Buiten deze les heeft een vijand die mis sloeg nog geen teken; een blinde heeft de sterretjes (`stofTeken`).
+  Buiten deze les heeft een vijand die mis sloeg bewust geen teken (Tom: niet aan laten wennen, anders wordt hij te sterk); een blinde heeft de sterretjes (`stofTeken`).
 - **Trainen op echte snelheid**: na de trage bandiet (`mentor.sp.fase` van `les` naar `vraag`) zegt de gids dat het in het echt
-  sneller gaat. F: een bandiet op het gewone tempo met `FC.openT` en zonder wolkje boven zijn hoofd (`echt`, `sparEcht`), na
+  sneller gaat. F: een bandiet op het gewone tempo met `FC.openT` en zonder ring of wolkje, zoals in Co-op (`echt`, `sparEcht`), na
   twee keer raak weer de vraag. E: door naar de poort. Gemeten: rol je weg en draai je meteen om, dan is er van de 0,9 s nog 0,3 s over.
 - De ren naar de poort (`seg: 1`) hangt nu aan dit station in plaats van aan de laatste combo, dus het spoor van de gids blijft.
 
