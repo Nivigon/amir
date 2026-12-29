@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 29-12-2026 | N'dondo: Test 4, "Correctie animaties 1": Test 3 met een houw van boven, vaart in zijn slag, remmen, omdraaien, overgangen en een duw bij een treffer. Alleen in Test 4, met de beelden die er al waren; de getallen zijn een keuze van Claude | Tom miste iets in de feel en wil het eerst daar voelen, voor het ergens anders komt | notities/nando.md |
 | 29-12-2026 | Claude zet de originele Grok-bestanden zelf in `bron/`, Tom downloadt ze niet meer (regel 18; vervangt het besluit van 03-12-2026) | Als het origineel in de repo staat, kan Tom het daar altijd ophalen | notities/regels.md |
 | 28-12-2026 | De versie van N'dondo uit Test 3 (`NAN_TEMPO`) geldt nu ook in Survival, Co-op en de sandbox; Test 2 blijft de oude, als vergelijking. Keuze van Claude: in Co-op telt een klap of speer dubbel als de gast hem open zág toen hij sloeg of gooide. Levens, schade en buit zijn gelijk gebleven | Tom gaf akkoord op Test 3; de kijk van de gast telt, anders is dubbel door de vertraging een gok | notities/nando.md |
 | 28-12-2026 | Het Kill Book krijgt zijn definitieve uiterlijk: het zwarte boek met de schedel, opengeslagen, in de lobby en in het spel hetzelfde (vervangt het tijdelijke uiterlijk) | Tom koos A uit twee voorstellen; B was een houten trofeeenkast met vakjes | notities/kill-book.md |

@@ -12126,7 +12126,24 @@ const NANDO_3 = {
           { x: -800,  t: 'The groove in his blade fills with gold. When it is full, duck' },
           { x: -1200, t: 'After a throw he is out of breath. Strike then: every hit counts double' } ]
 };
-const NANDO_LEVELS = [NANDO_1, NANDO_2, NANDO_3];
+// N'dondo, Test 4 (op verzoek van Tom, 29-12-2026, en zijn naam ervoor): letterlijk Test 3, met de eerste ronde correcties aan zijn animaties (NAN_FIX)
+const NANDO_4 = {
+  name: "N'dondo: Test 4, Correctie animaties 1",
+  lagen: 'middag',
+  view: 0.8, hpBalk: true, slangEenKlap: true, hyOmkeer: true, zicht: true, sneak: true, camera: true, dakRand: true, rand: true,
+  savGrond: true, vredig: true, voorgrond: false, onstKeuze: true, geenEinde: true, eindElite: true, nandoTune: true, nandoTempo: true, nandoFix: true,
+  rocks: [], gaps: [], terraces: [], ledges: [], village: [], npcs: [], water: [], thickets: [],
+  spawns: [ {x: -2300, k: 'nando'} ],
+  props: [ {x: -800, k: 'gras_a', s: 1.1, f: 0, v: 0}, {x: -1700, k: 'gras_b', s: 1.0, f: 1, v: 0},
+           {x: -3500, k: 'gras_a', s: 1.0, f: 1, v: 0}, {x: -4500, k: 'gras_b', s: 1.0, f: 0, v: 0} ],
+  hppotions: [ {x: -1300, y: null}, {x: -3100, y: null} ],
+  start: -300,
+  cliffs: [ {x: -5600} ], ends: [],
+  tips: [ { x: -400,  t: 'Arms wide or in the air: duck. Sword behind his shoulder: step back' },
+          { x: -800,  t: 'The groove in his blade fills with gold. When it is full, duck' },
+          { x: -1200, t: 'After a throw he is out of breath. Strike then: every hit counts double' } ]
+};
+const NANDO_LEVELS = [NANDO_1, NANDO_2, NANDO_3, NANDO_4];
 // Joyembe, Test 1 (MIS en JOY, notities/joyembe.md): de Mystery Mission van begin tot eind, op verzoek van Tom (28-12-2026).
 // Jeradi staat bij het begin en verkoopt de envelop; Joyembe en zijn wachten komen pas na "I understand" (joyKom). Je begint
 // met genoeg goud voor de envelop (MIS.begin). Het level is uit als je de zak geopend hebt.
@@ -68415,7 +68432,47 @@ function nanTempoMaak(){                           // de lijsten uit nando.json 
   }
   return uit;
 }
-function nanF(a){ return (nanTempoAan() && (nanTempoF = nanTempoF || nanTempoMaak())[a]) || nanData.anims[a]; }
+// ---- Correctie animaties 1 (Tom, 29-12-2026, alleen in N'dondo: Test 4): bovenop NAN_TEMPO, met de beelden die er al waren ----
+// De kruishaal had geen aanloop en geen boog. Nu begint hij met de houw uit de clip van de zwaardworp (u: het zwaard achter zijn schouder, k: van boven naar voren, met het
+// zwaard er weer in gebakken door tools/nando_houw.py), en gaat hij door in zijn uitval en de haal omhoog (a). Verder: hij trekt op, remt en neemt zijn vaart mee in een slag
+// (vaart), hij draait om in plaats van te spiegelen (draai), een wissel van houding vloeit over (meng), een veeg achter het blad, en een treffer duwt hem weg (duw, ruk).
+const NAN_FIX = {
+  // [animatie waar het beeld vandaan komt, beeld, ms, hoeveel Amir hij dan vooruit is]
+  anims: {
+    haal1: [['worpg', 'u12', 40, 0], ['worpg', 'u18', 45, 0], ['worpg', 'u21', 60, 0], ['worpg', 'u86', 36, 0], ['worpg', 'u88', 40, 0], ['worpg', 'u90', 24, 0.08], ['worpg', 'k92', 18, 0.28],
+            ['worpg', 'k93', 16, 0.5], ['worpg', 'k94', 18, 0.68], ['haal1', 'a84', 140, 0.78], ['haal1', 'a46', 40, 0.79], ['haal1', 'a82', 40, 0.8], ['haal1', 'a86', 60, 0.83],
+            ['haal1', 'a88', 16, 0.93], ['haal1', 'a90', 16, 1.02], ['haal1', 'a92', 16, 1.12], ['haal1', 'a94', 16, 1.2], ['haal1', 'a96', 16, 1.27], ['haal1', 'a98', 24, 1.31],
+            ['haal1', 'a100', 90, 1.34], ['haal1', 'a102', 40, 1.37], ['haal1', 'a104', 40, 1.39], ['haal1', 'a108', 40, 1.4], ['haal1', 'a112', 40, 1.41], ['haal1', 'a116', 60, 1.42]],
+    draai: [['haal4', 'e114', 45], ['haal4', 'e108', 45], ['haal4', 'e108', 45], ['haal4', 'e114', 50]],   // op beeld draaiOp kijkt hij de andere kant op
+    rem: [['springw', 'q18', 45], ['springw', 'q21', 90], ['springw', 'q18', 50], ['springw', 'q15', 45], ['springw', 'q12', 45]]
+  },
+  bron: { k92: 'u92', k93: 'u93', k94: 'u94' },    // waar deze beelden op liggen
+  ms: { haal2: { 2: 30, 3: 30 }, haal2x: { 2: 30, 3: 30 } },   // de wervel: hij wacht nu met twee voeten op de grond (houd) en stapt daarna in
+  pijn: { van: 3, ms: { 3: 20, 4: 24, 5: 24, 6: 110, 7: 150 } },   // geraakt: de eerste drie beelden waren nog zijn vechthouding, dus die gaan eraf
+  draaiOp: 2,
+  houd: { haal1: 4, haal2: 1, haal2x: 1 }, vol: { haal1: 0.75 },
+  slag: { haal1: [[6, 9], [13, 17]] },
+  tik: { haal1: { 5: ['woesj', 1], 8: ['stap', 0.55, 6], 13: ['woesj', 1], 19: ['stap', 0.5, 3] }, geraakt: { 0: ['raak', 0.6, 2] }, draai: { 2: ['stap', 0.35, 2] }, rem: { 0: ['stap', 0.4, 3] } },
+  zak1: 0.8, leun: 0.07,                           // tijdens het wachten zakt en leunt hij de hele tijd door, zodat het geen stilstaand beeld is
+  bijRen: 2, optrek: 9, glij: 0.16, glijStof: 0.05,   // uit de ren slaat hij vanaf hier; Amir per s per s; zo lang (s) glijdt hij uit; stof elke zoveel s
+  meng: 0.11, mengA: 0.5,                          // een wissel van houding: het vorige beeld vervaagt zo lang (s) achter het nieuwe
+  veegT: 90, veeg: { haal1: [5, 19] },         // de boog achter het blad: zo lang (ms) zichtbaar, op deze beelden
+  sleep: { haal2: [6, 19], haal2x: [6, 43], springw: [27, 40] }, sleepA: 0.3,   // de wervels draaien om hem heen, daar klopt een platte boog niet: het vorige beeld vaag erachter, zoals bij Reinier (reiVeeg)
+  duw: { wankel: 0.35, open: 0.45, los: 0.12, slag: 0.05, t: 0.08 }, ruk: 0.14, rukA: 0.1,   // een treffer: zoveel Amir achteruit, en hij knikt even weg
+  adem: 1.6, ademA: 0.25
+};
+let nanFixT = null;
+function nanFixAan(){ return !!(!pvp && !sandbox && level && level.nandoFix); }
+function nanFixMaak(){
+  const per = nanData.fig / NAN.tall, uit = {}, T = nanTempoF = nanTempoF || nanTempoMaak();
+  for (const a in NAN_FIX.anims) uit[a] = NAN_FIX.anims[a].map(([van, b, ms, reis]) => {
+    const f = nanData.anims[van].find(q => q[0] === (NAN_FIX.bron[b] || b)); return [b, ms, f[2], f[3]].concat(reis == null ? [] : [-reis * per]); });
+  for (const a in NAN_FIX.ms) uit[a] = T[a].map((f, i) => { const g = f.slice(); g[1] = NAN_FIX.ms[a][i] || g[1]; return g; });
+  uit.geraakt = nanData.anims.geraakt.map((f, i) => { const g = f.slice(); g[1] = NAN_FIX.pijn.ms[i] || g[1]; return g; }).slice(NAN_FIX.pijn.van);
+  return uit;
+}
+function nanFix(k, a){ return nanFixAan() ? NAN_FIX[k][a] : undefined; }   // een waarde die in Test 4 anders is
+function nanF(a){ if (nanFixAan()){ const F = (nanFixT = nanFixT || nanFixMaak())[a]; if (F) return F; } return (nanTempoAan() && (nanTempoF = nanTempoF || nanTempoMaak())[a]) || nanData.anims[a]; }
 function nanKlaar(){ if (!nanImgs) return false; for (const k in nanImgs) if (!imgReady(nanImgs[k]) && !(nanImgs[k].complete && !nanImgs[k].naturalWidth)) return false; return true; }
 function nanBouw(){
   jump = null; fell = false; nanVlieg = [];
@@ -68446,7 +68503,7 @@ function ndoRenStof(s){
 function nanStof(s, n){ andreStof(nanLijfX(s), n, -s.face * 40, 0.6, s.nando ? s.base : ph); }
 function nanTik(s){
   nanReis(s);
-  const b = (nanTempoAan() && NAN_TEMPO.tik[s.anim] || NAN.tik[s.anim] || {})[s.fr];
+  const b = (nanFix('tik', s.anim) || nanTempoAan() && NAN_TEMPO.tik[s.anim] || NAN.tik[s.anim] || {})[s.fr];
   if (b && !(s.nando && ndoStil(s, b[0]))){ nanKlink(b[0], b[1] * (s.nando ? ndoHoor(s) : 1)); if (b[2] && s.nando && s.anim === 'ren1') ndoRenStof(s); else if (b[2]) nanStof(s, b[2]); }
   const w = NAN.los[s.anim];
   if (w && w[0] === s.fr) nanWerp(s, w[1]);
@@ -68723,7 +68780,7 @@ function ndoStapX(s, d){
 }
 function ndoSchuif(s){
   let d = s.off - s.offOud; s.offOud = s.off;
-  const vol = nanTempoAan() ? NAN_TEMPO.vol[s.anim] : s.anim === 'haal1' || s.anim === 'haal4' ? NDO.vol : 0;
+  const vol = nanFix('vol', s.anim) || (nanTempoAan() ? NAN_TEMPO.vol[s.anim] : s.anim === 'haal1' || s.anim === 'haal4' ? NDO.vol : 0);
   if (d * s.face > 0 && vol){                      // niet in Amir gaan staan
     const ruim = (playerX() - s.x) * s.face - vol * reinaA(); if (ruim > -vol * reinaA()) d = s.face * Math.max(0, Math.min(Math.abs(d), ruim));
   }
@@ -68821,7 +68878,7 @@ function ndoLijnVak(x0, y0, x1, y1, l, r, b, t){   // snijdt een lijnstuk een va
   }
   return true;
 }
-function ndoSlagNr(s){ const W = NDO.slag[s.anim]; return W ? W.findIndex(w => s.fr >= w[0] && s.fr <= w[1]) : -1; }
+function ndoSlagNr(s){ const W = nanFix('slag', s.anim) || NDO.slag[s.anim]; return W ? W.findIndex(w => s.fr >= w[0] && s.fr <= w[1]) : -1; }
 function ndoSlagRaak(s){
   const i = ndoSlagNr(s); if (i < 0 || s._raakI === i || dead) return;
   const B = ndoBlad(s); if (!B) return;
@@ -68915,6 +68972,7 @@ function ndoBrand(s, vuur){                        // hij staat in de verkoolde 
 }
 // ---- het eind van een animatie ----
 function ndoKlaarMet(s, a){
+  if (a === 'rem' || a === 'draai'){ nanZet(s, 'stil'); return; }   // NAN_FIX: alleen een overgang, geen pauze
   if ((a === 'worpg' && !s.licht) || (a === 'geraakt' && s.leeg)){ nanZet(s, 'trek'); return; }
   if (nanTempoAan() && (a === 'springw' || (a === 'haal2x' && s.naSprong))){ s.worpOpen = Infinity; s.openWank = false; }   // ook na zijn sprong is hij op
   s.naSprong = false;
@@ -68936,7 +68994,7 @@ function ndoPlan(s){                               // de volgende slag dichtbij:
 function ndoSlaat(s, anim){
   nanZet(s, anim); s.zei = false;
   const snel = nanTempoAan(), tell = ndoTrek(s, 'tellZak', () => (snel ? NAN_TEMPO : NDO).tell.slice()) * ndoZ().tell + (snel && NAN_TEMPO.tellBij[anim] || 0);
-  if (snel){ s.houd = NAN_TEMPO.houd[anim]; s.houdT = tell; s.wind = [s.slagN, s.houd, tell]; }   // wind: voor de gasten (ndoGastBeeld). Hij wacht met zijn zwaard naar achteren (updateNando)
+  if (snel){ s.houd = nanFix('houd', anim) != null ? nanFix('houd', anim) : NAN_TEMPO.houd[anim]; s.houdT = tell; s.wind = [s.slagN, s.houd, tell]; }   // wind: voor de gasten (ndoGastBeeld). Hij wacht met zijn zwaard naar achteren (updateNando)
   else s.tell = s.tellVol = tell;
 }
 function ndoGooit(s){
@@ -68948,7 +69006,9 @@ function ndoGooit(s){
 function ndoBenen(a){ return nanTempoAan() && NAN_TEMPO.benen[a] || 1; }
 function ndoDenk(s, dt){                           // in een lus: kijken, komen, gooien of slaan
   const A = reinaA(), V = reinaAmirV(), Z = ndoZ(), dx = playerX() - s.x, ver = Math.abs(dx) / A;
-  const doe = a => { if (s.anim !== a) nanZet(s, a); return 1; };
+  const fix = nanFixAan(), doe = a => {
+    if (fix && s.anim === 'ren1' && a !== 'ren1' && !s._ontwijk && !s.slam) a = 'rem';   // uit de ren: hij remt
+    if (s.anim !== a) nanZet(s, a); return 1; };
   if (s.vrij || dead) return doe('stil');
   if (!s.gezien){
     if (ver < NDO.zicht && Math.abs(ph - (s.base || 0)) < 3 * CHAR_H){ s.gezien = true; s.wacht = 0.7; return doe('stil'); }
@@ -68957,7 +69017,9 @@ function ndoDenk(s, dt){                           // in een lus: kijken, komen,
     if (!ndoStapX(s, s.face * Z.ren * V * dt)) return doe('stil');
     doe('ren1'); return Z.ren * V / (NAN.v.ren1 * A) * ndoBenen('ren1');
   }
-  s.face = dx >= 0 ? 1 : -1;
+  const naar = dx >= 0 ? 1 : -1;
+  if (fix && naar !== s.face){ s.draaiNaar = naar; nanZet(s, 'draai'); return 1; }   // hij draait om, niet in een beeld gespiegeld
+  s.face = naar;
   if (s.wacht > 0) s.wacht -= dt;
   ndoSpeer(s); if (s.slam) ndoSlamStap(s, dt);
   if (!NAN.lussen.includes(s.anim)) return 1;      // hij reageerde
@@ -68974,8 +69036,9 @@ function ndoDenk(s, dt){                           // in een lus: kijken, komen,
     else if (!hoog && !doel && !s.sprongKeus && !(s.sprongT > 0)){ s.sprongKeus = true; if (ndoKans(s, 'sprongZak', 1, 2)){ s.sprongT = NAN_TEMPO.sprongT; ndoSlaat(s, 'springw'); return 1; } }
   }
   s.plan = s.plan || ndoPlan(s);
-  if (!hoog && ver <= (nanTempoAan() ? NAN_TEMPO : NDO)[s.plan === 'haal4' ? 'steek' : 'bij']){ const k = s.plan; s.plan = null; ndoSlaat(s, k); return 1; }
-  const ren = ver > (s.anim === 'ren1' ? NDO.renTot : NDO.renVan), v = (ren ? Z.ren : NDO.loop) * V;
+  if (!hoog && ver <= (fix && s.anim === 'ren1' ? NAN_FIX.bijRen : (nanTempoAan() ? NAN_TEMPO : NDO)[s.plan === 'haal4' ? 'steek' : 'bij'])){ const k = s.plan; s.plan = null; ndoSlaat(s, k); return 1; }
+  const ren = ver > (s.anim === 'ren1' ? NDO.renTot : NDO.renVan), w = (ren ? Z.ren : NDO.loop) * V;
+  const v = fix ? s._v = Math.min(w, (s._v || 0) + NAN_FIX.optrek * A * dt) : w;   // hij trekt op
   if (!ndoStapX(s, s.face * v * dt)){ s.vastT += dt; return doe('stil'); }   // een rots of een ravijn: hij wacht, en gooit
   s.vastT = 0; doe(ren ? 'ren1' : 'loop');
   return v / (NAN.v[s.anim] * A) * ndoBenen(s.anim);                  // de lus loopt mee met zijn snelheid: de voet glijdt niet
@@ -68986,6 +69049,25 @@ function ndoDenk(s, dt){                           // in een lus: kijken, komen,
 function ndoKomst(s){
   if (s._komst || s.st === 'dood' || !(s.gezien || mpCoopAan())) return;
   s._komst = true; reiGeluidLaad(); nanSndLaad(); nanKlink('aankondig', 1); reiZeg('dreun'); shake = Math.max(shake, REI_STEM.schok);
+}
+// Test 4 (NAN_FIX): uitglijden na de ren, wegschuiven na een treffer, en de klokjes van het tekenen
+function ndoFixStap(s, dt){
+  const A = reinaA();
+  for (const k of ['mengT', 'rukT']) if (s[k] > 0) s[k] = Math.max(0, s[k] - dt);
+  s.ademT = ((s.ademT || 0) + dt) % NAN_FIX.adem;
+  if (s._v > 0 && s.anim !== 'ren1' && s.anim !== 'loop'){ if (s._v > A) { s.vaart = s._v; s.vaartR = s.face; s.stofT = 0; } s._v = 0; }
+  if (s.vaart > 0){                                // de vaart loopt eruit, tot vlak voor Amir
+    const ruim = (playerX() - s.x) * s.vaartR - NAN_FIX.vol.haal1 * A, d = s.vaart * dt;
+    if (!(ruim > -NAN_FIX.vol.haal1 * A && ruim < d) && ndoStapX(s, s.vaartR * d)) s.vaart *= Math.exp(-dt / NAN_FIX.glij); else s.vaart = 0;
+    if ((s.stofT -= dt) <= 0 && s.vaart > 0.5 * A){ s.stofT = NAN_FIX.glijStof; ndoRenStof(s); }
+    if (s.vaart < 0.1 * A) s.vaart = 0;
+  }
+  if (s.duwV){ if (!ndoStapX(s, s.duwV * dt)) s.duwV = 0; s.duwV *= Math.exp(-dt / NAN_FIX.duw.t); if (Math.abs(s.duwV) < 0.05 * A) s.duwV = 0; }
+}
+function ndoFixRaak(s, soort, wankel, open){       // een treffer: hij schuift weg van Amir en knikt; in zijn slag maar een beetje, die loopt door
+  const D = NAN_FIX.duw, r = s.x >= playerX() ? 1 : -1;
+  s.rukT = NAN_FIX.ruk; s.rukR = r; if (wankel) s.vaart = 0;
+  if (soort !== 'vuur') s.duwV = r * reinaA() / D.t * (wankel ? (open ? D.open : D.wankel) : NAN.lussen.includes(s.anim) || s.anim === 'geraakt' ? D.los : D.slag);
 }
 function updateNando(s, dt, plats, cliff){
   reiPl = plats; reiCl = cliff; s._k = 1; ndoKomst(s);
@@ -69005,12 +69087,14 @@ function updateNando(s, dt, plats, cliff){
     return;
   }
   s.base = opstapVolg(s, vloerBij(s.x, s.base), dt);
+  if (nanFixAan()) ndoFixStap(s, dt);
   if (s.tell > 0){ s.tell -= dt; s._houdMs += dt * 1000; return; }         // de waarschuwing: hij zakt in, een glans over het blad (ndoTeken)
   const k = NAN.lussen.includes(s.anim) ? ndoDenk(s, dt) : 1;
   s._k = k * (ndoDt > 0 ? dt / ndoDt : 1);                           // hoe snel zijn klok loopt, voor de gasten (ndoKl)
   if (s.tell > 0) return;
   nanKlok(s, dt * k);
   if (s.houd != null && s.fr >= s.houd){ s.fr = s.houd; s.t = 0; s.tell = s.tellVol = s.houdT; s.houd = null; }
+  if (s.anim === 'draai' && s.draaiNaar && s.fr >= NAN_FIX.draaiOp){ s.face = s.draaiNaar; s.draaiNaar = 0; }
   nanReis(s); ndoSchuif(s);
   if (s.anim === 'springw' && s.fr >= 38 && ndoHelft2(s)){ s.anim = 'haal2x'; s.naSprong = true; s.fr -= 21; nanReis(s); s.offOud = s.off; }   // zelfde beelden tot hier: door in de dubbele wervel
   if (s.anim === 'haal2' && s.zei && s.fr >= ndoWijk()[1] - 2){ s.zei = 2; }
@@ -69042,6 +69126,7 @@ function hitNando(s, soort, schade = 1){
   if (ndoKans(s, 'pijnZak', 1, 2)) ndoRoep(s, 'pijn', 0.9);
   // wankelen: op de eerste treffer na NDO.wankel s, of als hij open is. In een slag loopt die gewoon door
   const uit = !s.leeg && s.worpOpen > 0, wankel = s.leeg ? !s.leegWank : uit ? !s.openWank : open || (ndoVrij(s) && s.wankT <= 0);
+  if (nanFixAan()) ndoFixRaak(s, soort, wankel, open);
   if (wankel){ if (s.leeg) s.leegWank = true; if (uit){ s.openWank = true; s.worpOpen = NAN_TEMPO.hijgRaak; } s.wankT = NDO.wankel; s._ontwijk = null; s.slam = false; nanZet(s, 'geraakt'); }
   else ndoRoep(s, 'raak', 0.5);
   return true;
@@ -69186,12 +69271,55 @@ function ndoTekenKern(s, x, voeten, alpha, scale){
   if (!nanData) return;
   const k = s.tell > 0 && s.tellVol ? 1 - s.tell / s.tellVol : 0, diep = nanTempoAan() && s.anim === 'haal1';
   let zak = k ? Math.sin(Math.min(1, k * 1.15) * Math.PI / 2) : 0;
+  if (nanFixAan()){ ndoFixTeken(s, x, voeten, alpha, scale, k); return; }
   if (k && diep){                                  // de kruishaal: hij leunt achterover en zakt dieper, zodat je hem ziet komen
     const l = NAN_TEMPO.leun * zak * s.face; zak *= NAN_TEMPO.zak1;
     ctx.save(); ctx.transform(1, 0, l, 1, -l * voeten, 0);
     try { return ndoTekenKern2(s, x, voeten, alpha, scale, k, zak); } finally { ctx.restore(); }
   }
   return ndoTekenKern2(s, x, voeten, alpha, scale, k, zak);
+}
+// Test 4 (NAN_FIX): hetzelfde beeld, met de overgang en de veeg erachter, en hij knikt, ademt en leunt door
+function ndoFixTeken(s, x, voeten, alpha, scale, k){
+  const X = NAN_FIX, t = s.tek, door = t && s.anim === 'haal2x' && (t.anim === 'springw' || t.anim === 'haal2');
+  if (t && (t.anim !== s.anim || t.face !== s.face) && !door){ s.meng = t; s.mengT = X.meng; }
+  s.tek = { anim: s.anim, f: nanF(s.anim)[s.fr], x: s.x, face: s.face };
+  let zak = k * k * (3 - 2 * k), l = 0;
+  if (k && s.anim === 'haal1'){ l = X.leun * zak * s.face; zak *= X.zak1; }
+  if (s.anim === 'stil') zak = X.ademA * (1 - Math.cos(s.ademT / X.adem * Math.PI * 2)) / 2;
+  if (s.rukT > 0) l -= s.rukR * X.rukA * Math.sin((1 - s.rukT / X.ruk) * Math.PI);
+  if (s.mengT > 0 && s.meng) ndoSchim(s.meng, x + s.meng.x - s.x, voeten, alpha * X.mengA * s.mengT / X.meng, scale);
+  ndoVeeg(s, x, voeten, alpha, scale);
+  const sl = X.sleep[s.anim];
+  if (sl && s.fr >= sl[0] && s.fr <= sl[1]){ const F = nanF(s.anim), f = F[s.fr], v = F[s.fr - 1]; ndoSchim({ f: v, face: s.face }, x + ((f[4] || 0) - (v[4] || 0)) * s.face * NAN.tall / nanData.fig * CHAR_H * scale, voeten, alpha * X.sleepA, scale); }
+  if (!l){ ndoTekenKern2(s, x, voeten, alpha, scale, k, zak); return; }
+  ctx.save(); ctx.transform(1, 0, l, 1, -l * voeten, 0);
+  try { ndoTekenKern2(s, x, voeten, alpha, scale, k, zak); } finally { ctx.restore(); }
+}
+function ndoSchim(m, nx, vloer, alpha, scale){     // een vorig beeld van hem, vaag
+  const D = nanData, f = m.f, b = f && D.beeld[f[0]], im = f && nanImgs && nanImgs[f[0]]; if (!b || !imgReady(im)) return;
+  const k = CHAR_H * scale * NAN.tall / D.fig;
+  ctx.save(); ctx.globalAlpha *= alpha; ctx.translate(nx, vloer); if (m.face > 0) ctx.scale(-1, 1);
+  ctx.drawImage(im, (b[0] / D.schaal + f[2] - D.ax) * k, (b[1] / D.schaal + f[3] - D.ground) * k, b[2] / D.schaal * k, b[3] / D.schaal * k); ctx.restore();
+}
+function ndoVeeg(s, x, voeten, alpha, scale){      // de boog die de punt van zijn blad net maakte, uit de beelden zelf
+  const W = NAN_FIX.veeg[s.anim]; if (!W || s.st === 'dood' || s.fr <= W[0] || s.fr > W[1] + 3) return;
+  const F = nanF(s.anim), u = NAN.tall / nanData.fig * CHAR_H * scale, fr0 = s.fr;
+  const blad = i => { s.fr = i; const B = ndoBlad(s, scale); s.fr = fr0; if (!B) return null; const d = ((F[fr0][4] || 0) - (F[i][4] || 0)) * u * s.face;   // toen stond zijn lijf nog verder terug
+    return { x: x + B.x0 + d, y: voeten + B.h0, h: Math.atan2(B.h1 - B.h0, B.x1 - B.x0), n: Math.hypot(B.x1 - B.x0, B.h1 - B.h0) }; };
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (let i = fr0, oud = s.t; i > W[0] && oud < NAN_FIX.veegT; i--, oud += F[i][1]){
+    const b = blad(i), a = blad(i - 1); if (i > W[1] || !a || !b) continue;
+    let dh = b.h - a.h; dh -= Math.round(dh / (2 * Math.PI)) * 2 * Math.PI;
+    const P = (e, deel) => { const h = a.h + dh * e, n = (a.n + (b.n - a.n) * e) * deel; return [a.x + (b.x - a.x) * e + Math.cos(h) * n, a.y + (b.y - a.y) * e + Math.sin(h) * n]; };
+    const kl = o => 'rgba(255,240,214,' + (0.5 * alpha * Math.max(0, 1 - o / NAN_FIX.veegT)).toFixed(3) + ')';
+    const g = ctx.createLinearGradient(...P(0, 0.8), ...P(1, 0.8)); g.addColorStop(0, kl(oud + F[i][1])); g.addColorStop(1, kl(oud));   // een vlak per beeld, zonder naden
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(...P(0, 0.45));
+    for (let q = 0; q <= 8; q++) ctx.lineTo(...P(q / 8, 1));
+    for (let q = 8; q > 0; q--) ctx.lineTo(...P(q / 8, 0.45));
+    ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
 }
 function ndoTekenKern2(s, x, voeten, alpha, scale, k, zak){
   if (!nanBeeldTeken(s.anim, s.fr, x, voeten, s.face, alpha, scale, zak, s.flash > 0 ? s.flash * 4 : 0, s)) return;
@@ -101721,6 +101849,7 @@ function readLevel(txt){
            speerOneindig: !!o.speerOneindig,            // na elke worp meteen een nieuwe speer in de hand (Test 72)
            missie: !!o.missie, missieJeradi: Number(o.missieJeradi) || -900,   // de Mystery Mission van Joyembe, en waar Jeradi staat (MIS)
            nandoTempo: !!o.nandoTempo,                  // N'dondo met de snelle haal (NAN_TEMPO, N'dondo: Test 3)
+           nandoFix: !!o.nandoFix,                      // de correcties aan zijn animaties (NAN_FIX, N'dondo: Test 4)
            nandoTune: !!o.nandoTune, eindElite: !!o.eindElite,   // het paneel N'dondo: tune, en: de dood van de elite speelt het level uit (NDO)
            geenEinde: !!o.geenEinde,                    // een proefveld zonder einde: eruit via het menu (Test 72)
            zweepKeuze: !!o.zweepKeuze,                  // aan het begin de oude of de nieuwe zweepman (Test 58 en 59)
@@ -102925,6 +103054,7 @@ const SUBS = {
   'Test 13: Het weer': 'Na elk ravijn slaat het weer om: regen, onweer, zandstorm, sneeuw en sneeuwstorm',
   "Rainibe: Test 1": 'Alone on the plain: learn to read the axe',
   "N'dondo: Test 2": 'Fight him: he reads what you do',
+  "N'dondo: Test 4, Correctie animaties 1": 'Test 3 with a real overhead cut, momentum and smoother moves',
   'Joyembe: Test 1': 'Buy the letter, end Joyembe, and return to Jeradi',
   'Reina: Test 1': 'The Rubywarden: jab, dunk and the screech',
   "Rainibe: Test 2": "The new Rainibe: his axe gets stuck, his grip does not",
