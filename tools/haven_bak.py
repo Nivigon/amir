@@ -52,7 +52,16 @@ def gebouwen():
     m[..., :3] = m[..., :3] * (1 - k) + np.roll(m, 235, 0)[..., :3] * k; bewaar('molen', m, 4.85)
     g = lees(S + 'gevel.webp')[:1000]; g[..., :3] *= np.array((.90, .87, .85), np.float32); bewaar('aanbouw', g, 1000 * .60 / A)
     bewaar('pakhuis', sleutel(bron('pakhuis'), 10 ** 9), 3.62)
-    bewaar('rad', sleutel(bron('waterrad'), 60, True), 3.36)
+    bewaar('tandrad', sleutel(bron('tandrad'), 60, True), 1.45 * 2)                  # het rad op de as binnen in de molen
+    # het waterrad: de as precies in het midden, en de kieren naast de bakken dicht met donker nat hout (Grok liet ze wit)
+    a = cv2.imread(bron('waterrad')); cx, cy, r0 = 708, 683, 668; yy, xx = np.mgrid[:a.shape[0], :a.shape[1]]; ra, ho = np.hypot(xx - cx, yy - cy), np.arctan2(yy - cy, xx - cx)
+    band = (ra > 455) & (ra < 545); lab, k = nd.label((a.min(2) > 225) & band); wit = (np.r_[0, nd.sum(band, lab, range(1, k + 1))] > 300)[lab]
+    wit = nd.binary_dilation(wit, iterations=4) & band & (nd.binary_dilation(wit) | (a.min(2) > 50))
+    nerf = nd.gaussian_filter(np.random.default_rng(3).standard_normal((90, 2200)), (1.2, 14), mode='wrap'); nerf /= nerf.std(); n = nerf[np.clip(ra - 455, 0, 89).astype(int), ((ho + np.pi) / (2 * np.pi) * 2199).astype(int)]
+    a[wit] = (np.array((13, 20, 30), np.float32) * (1 + .22 * n[..., None])).clip(0, 255)[wit]
+    p = '/tmp/_waterrad.png'; cv2.imwrite(p, a); s = sleutel(p, 60, True); os.remove(p); ys, xs = np.where(255 - a.min(2) >= 14)
+    d = 255 - a.min(2); lab, k = nd.label(d < 14); vol = lab != lab[0, 0]; ys, xs = np.where(nd.binary_opening(vol, iterations=2)); x1, y1 = xs.min(), ys.min()
+    D = np.zeros((2 * r0, 2 * r0, 4), np.float32); leg(D, s, x1 - (cx - r0), y1 - (cy - r0)); bewaar('rad', D, 3.36)
     s = lees(V + 'aankleding/spuwer.webp')[:215, :272][:, ::-1].copy(); s[..., 3] *= np.clip((s[..., :3].max(2) - 52) / 25, 0, 1) * (s[..., 3] > 235)
     yy, xx = np.mgrid[:215, :272]; s[..., 3] *= 1 - np.clip(yy - (62 + .385 * xx), 0, 1) * (xx < 185); s[131:, 200:214, 3] = 0; bewaar('goot', s)      # de schaduw van de oude steun eronder weg
 def boot():
