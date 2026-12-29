@@ -3051,6 +3051,30 @@ async function killbookProef(R){
     await r.page.keyboard.press('l'); await wacht(300); const b = await r.page.evaluate(() => [kbOpen, misLogAan]); await r.page.keyboard.press('l');
     meld(a[0] && !a[1] && !b[0] && b[1] && await r.page.evaluate(() => !misLogAan), r.wie + ': het boek zet samen niets stil, en L gaat naar het questlog ' + JSON.stringify([a, b]));
   }
+  // een stuk van de bladzijde van Rainibe (KBS): ze rollen erom, wie alles heeft of geen testernaam heeft doet niet mee, en iedereen past: op de grond
+  for (const [i, r] of R.entries()) await r.page.evaluate(i => { localStorage.setItem('amir.rol', 'tester'); localStorage.setItem('amir.tester', 'proef' + i); kbO(true); kbO().s = {}; }, i);
+  const rol = r => r.page.evaluate(() => { const L = lrollen.find(q => q.w.stuk && !q.uit); return L ? L.r.join() : null; }), kies = (r, k) => r.page.evaluate(k => lrolKies(lrollen.find(q => q.w.stuk && !q.uit).id, k), k);
+  const start = () => H.page.evaluate(() => { const L = Object.assign(buitRol(''), { stuk: 'reinier', ward: null, tas: 0, bijl: false, brief: 0 }), n = kisten.length; buitKistZet({ x: Math.round(world), h: ph, loot: L, direct: true }, true); const j = kisten[n].inhoud.findIndex(x => x.s === 'stuk'); mpcKistPak(n, j, pvp.mij); });
+  const heb = n => tot(H.page, n => kbStukVan(1, 'reinier') === n, n, 9000);
+  meld(await heb(0), 'de host weet dat de gast nog geen stuk heeft');
+  await start(); meld(await tot(G.page, () => lrollen.some(q => q.w.stuk), null, 5000) && await rol(H) === '0,1', 'een stuk uit de kist: het team rolt'); await wacht(300); if (shots) await G.page.screenshot({ path: path.join(shots, 'killbook_rol.png') });
+  await kies(G, 1); await kies(H, 0);
+  meld(await tot(G.page, () => kbStukken('reinier') === 1 && invLijst().includes('stuk_reinier'), null, 5000) && await H.page.evaluate(() => kbStukken('reinier') === 0), 'de gast wint en heeft het, de host niet');
+  await start(); await tot(G.page, () => lrollen.some(q => q.w.stuk && !q.uit), null, 5000); await kies(G, 0); await kies(H, 0);
+  meld(await tot(G.page, () => losTassen.some(t => t.d && t.d.stuk), null, 5000), 'iedereen past: het ligt op de grond'); await wacht(300); if (shots) await G.page.screenshot({ path: path.join(shots, 'killbook_grond.png') });
+  await G.page.evaluate(() => { const t = losTassen.find(t => t.d && t.d.stuk); world = t.x; ph = t.h; losTasE(); }); meld(await tot(G.page, () => kbStukken('reinier') === 2, null, 5000), 'de gast raapt het op met E');
+  await G.page.evaluate(() => { kbO().s.reinier = 7; }); await heb(7); await start(); await wacht(500);
+  meld(await rol(H) === null && await H.page.evaluate(() => kbStukken('reinier') === 1), 'de gast heeft alle zeven: de host krijgt het zonder rol');
+  // uit de wereld: van een vijand op de grond. Missen ze hem allebei, dan rollen ze erom, ook als de gast op E drukt
+  await G.page.evaluate(() => { kbO().s.reinier = 3; }); await heb(3);
+  await H.page.evaluate(() => { kbO().z.wereld_reinier = [1, 1]; mpcKill({ mpSoort: 'bandiet', x: world, base: terrainH(world) }); });
+  meld(await tot(G.page, () => losTassen.some(t => t.d && t.d.stuk && t.d.rol), null, 5000), 'een vijand laat een stuk vallen, ook bij de gast'); await wacht(300); if (shots) await G.page.screenshot({ path: path.join(shots, 'killbook_wereld.png') });
+  await G.page.evaluate(() => { const t = losTassen.find(t => t.d && t.d.stuk); world = t.x; ph = t.h; losTasE(); });
+  meld(await tot(H.page, () => lrollen.some(q => q.w.stuk && !q.uit), null, 5000) && await rol(H) === '0,1', 'missen ze het allebei: ze rollen erom');
+  await tot(G.page, () => lrollen.some(q => q.w.stuk && !q.uit), null, 5000); await kies(G, 0); await kies(H, 1); meld(await tot(H.page, () => kbStukken('reinier') === 2, null, 5000) && await G.page.evaluate(() => kbStukken('reinier') === 3 && !losTassen.some(t => t.d && t.d.stuk)), 'de host wint het');
+  await G.page.evaluate(() => { kbO().s.reinier = 7; }); await heb(7);
+  await H.page.evaluate(() => { localStorage.setItem('amir.rol', ''); }); meld(await H.page.evaluate(() => !kbStukIemand('reinier') && kbStukTrek('reinier') === null), 'niemand kan er een gebruiken: er valt er geen');
+  await H.page.evaluate(() => { localStorage.setItem('amir.rol', 'tester'); });
   for (const r of R){ const f = [...r.fouten].filter(t => !/ERR_TUNNEL/.test(t)); meld(!f.length, r.wie + ': geen fouten ' + f.join(' | ')); }   // ERR_TUNNEL: het Apps Script achter een dichte proxy
 }
 async function tassenProef(R){
