@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 29-12-2026 | De gewone ground slam doodt een schorpioen met een health-balk niet: hij houdt een half leven over en stormt door. Pas met Ground slam: heavier is hij in een klap dood | Tom wil dat zonder upgrade nog niet; het staat daarom ook niet in het Kill Book | notities/stokken.md |
 | 29-12-2026 | Je speer gooien naar de Stoneglow kan nu, alleen als hij duidelijk daalt (van ver); hij raakt er een en de andere twee vallen meteen aan | Tom wil dat gooien kan, maar ze zijn klein | notities/slangen.md |
 | 29-12-2026 | De lage zwaai doodt bij de Stoneglow nog steeds alleen de dichtstbijzijnde, maar ketst zichtbaar af op de andere: een tik, vonken en steengruis. Geen duwtje: wie in hun aanval zwaait moet nog steeds door de andere gebeten worden | Tom vond het onlogisch dat de zwaai er maar een raakte, maar het gevecht moet even gevaarlijk blijven | notities/slangen.md |
 | 29-12-2026 | De kooiman heeft onder zijn health-balk drie balkjes voor de kooi, een per speertreffer die hij nog houdt, en een zware metalen klank als je de kooi raakt. In het vuur laat hij zijn kooi een halve seconde langer los (2,2 naar 2,7 s) | Tom wil dat je ziet dat je hem drie keer moet raken, of zijn slag moet uitlokken en een keer raken, of een schildbreker of vuur gebruikt | notities/kooiman-bang.md |
