@@ -37,4 +37,16 @@ Zonder antwoord: de kar met kist en de hangers. Die blijven zoals ze zijn.
 | bergen, heuvels | daglichtkleuren; de acacia's op de heuvels hebben nog de oude vorm | kleur, heuvels opnieuw tekenen |
 | oude poel | niets: het spel tekent zijn eigen water (`notities/water.md`) | geen |
 
+### Stand op 29-12-2026: klaargezet, nog niets van in het spel
+Tom heeft de kleuren nog niet goedgekeurd. Ga zo verder:
+1. **Kleuren.** Het voorstel staat in `design/savanne/bron/kleurvoorstel_29-12.png`. Na zijn ja maakt `tools/savanne_kleur.py`
+   de platen. De putten worden een eigen savanneversie naast de witte (Ishmul houdt de witte); de andere vervangen hun plaat.
+   Daarna gen-klein, decor_webp en gen-offline-manifest. Op het ravijn komt het nieuwe gras (`ravijn_rand.png` heeft het oude
+   gras in de plaat zitten, dat moet eruit; `ravijnGrasTeken` gebruikt het oude gras ook).
+2. **Bergen en heuvels** (`design/bg/`): nog geen voorstel. Eerst een kleurproef in daglicht.
+3. **Opnieuw tekenen in Grok**, met de skill grok-environment-asset en telkens het huidige stuk als basis: eerst de schilden
+   (voor en na naast elkaar aan Tom laten zien), dan botten en schedels, keien, brokken, grotkeien en rolkei, doornbos en boma.
+   Elk stuk eerst als beeld laten keuren. De grootte en de looplijn blijven gelijk.
+4. **Skelet**: Tom twijfelt nog, vraag het hem voor je er iets aan doet.
+
 De sneltoetsen uit hetzelfde artifact (T1 tot T8) bouwen we nu niet.

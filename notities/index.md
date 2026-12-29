@@ -378,7 +378,7 @@ Notities die niet bij één kop in de tabel horen.
 | een gang onder de grond en hoogteverschil | notities/gang.md |
 | runes op elke rots, op elke hoogte | notities/runes.md |
 | bodem en sneeuwdek | notities/sneeuw.md |
-| de keuring van de savanne: welke stukken goed zijn, weg moeten of nog veranderen (`klifRustigOp`, `sav` in `VG_SOORT`) | notities/savanne-keuring.md |
+| de keuring van de savanne: welke stukken goed zijn, weg moeten of nog veranderen (`klifRustigOp`, `sav` in `VG_SOORT`, `tools/savanne_kleur.py`) | notities/savanne-keuring.md |
 | wat mag waar: vast, los, plant en ver (de soorten decor) | notities/wat-mag-waar.md |
 | het weer | notities/weer.md |
 | zegeltekens: wat elk teken doet | notities/zegeltekens.md |
