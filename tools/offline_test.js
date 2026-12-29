@@ -45,7 +45,7 @@ async function levels(browser, beeld){
   const fout = () => [...gevraagd].filter(isTest);
   const n = await p.evaluate(async () => {
     const wacht = ms => new Promise(k => setTimeout(k, ms));
-    const reeksen = [TUT_LEVELS, WIJK_LEVELS, KLEI_LEVELS, GLOED_LEVELS, COOPEP_LEVELS, PVP_LEVELS,
+    const reeksen = [TUT_LEVELS, OEF_LEVELS, WIJK_LEVELS, KLEI_LEVELS, GLOED_LEVELS, COOPEP_LEVELS, PVP_LEVELS,
       [MP_COOP_LEVEL], [MP_TOREN_LEVEL], [MP_ISHMUL_LEVEL], [MP_KARAVAAN_LEVEL], [MP_HEIST_LEVEL], [MP_ISHMUL_KV_LEVEL], [MP_ARENA_LEVEL], [MP_RAID_LEVEL]];
     let n = 0;
     for (const r of reeksen) for (let i = 0; i < r.length; i++){ setLevel(i, r); n++; await wacht(120); }

@@ -4,7 +4,8 @@
 `wijkKado`, `wijkTas`, `wijkTeKoop`, `wijkJeradi`, `wijkTitels`, `wijkLaadKaart`, `menuWijk`, `#wijkui`
 
 De reeks na The Snake Pit (Tom, 26-12-2026). Zeven straten, elke straat leert een nieuwe bandiet, geen elites. Je komt er via Mfalme
-Mchanga ("Into the Back Streets", zie `notities/arenameester.md`) of via Single Player, The Back Streets.
+Mchanga ("Into the Back Streets", zie `notities/arenameester.md`) of via Single Player, Tutorial, The Back Streets
+(sinds 29-12-2026, op slot tot The Snake Pit gehaald is, `wijkOpen`, zie `notities/tutorial.md`).
 
 **Het verborgen doel**: wie de reeks uit heeft, kan meekomen in Co-op Survival. Dat zeggen we de speler niet vooraf (Tom); voor hem zijn
 het gewoon levels. Pas na straat 7 staat het op het paneel, met de knop To Survival en de uitleg over het vat met REVIVE en de winkel.
