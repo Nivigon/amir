@@ -17,8 +17,7 @@ ruis van `vsKlank` bij de vier hoofdaanvallen en bij het drinken.
 - **De zwaai begint voor de treffer.** `vgZwaai` krijgt de speltijd tot het raakmoment en plant het begin zo dat de piek
   (`VG.piek`) op de treffer valt, ook als de toon iets afwijkt. Er is nog geen eigen raakgeluid.
 - **Geen oude zwiep**: `stokBegin` speelt `#thrust` niet voor de vuurspuwer. De counter en de lage slag van de stokken wel.
-- **De volle Blast** klinkt zwaarder: 2,7 dB harder en een toon van 0,9. Het vuur duurt bij beide 0,24 s (`VS.blast.spuwT`); wordt de
-  volle Blast langer (de Forge torch, 0,5 s), dan maakt `vgRek` de opname in code langer: een stuk uit het vuur heen, terug en weer heen.
+- **De volle Blast** klinkt zwaarder: 2,7 dB harder en een toon van 0,9. Het vuur duurt bij beide 0,24 s (`VS.blast.spuwT`).
 - **Afbreken**: geraakt of dood, dan is het in 0,08 s stil (`VG.demp`, `vgStap`).
 - **Afwisseling**: de toon wijkt elke keer tot 4% af (`VG.wissel`).
 - **Pas geladen** bij een level met `vuur` of de sandboxknop (`vgLaad`, vanuit `vaLaad`). Zolang een opname nog niet binnen is, speelt de ruis.

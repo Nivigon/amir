@@ -58,9 +58,10 @@ kiest hij bijna nooit, hij vindt het te zwak.
   stonden 2 tot 3 keer zo druk, dus dat hij minder ver komt is niet aangetoond. Een paar potjes op Normal zeggen het meest.
 - Onzeker: de simulatie waardeert levens misschien te hoog en schade te laag.
 
-## Derde fakkel: Forge torch (proef in Mwenge 15, 29-12-2026)
+## Geen derde fakkel (29-12-2026)
 
-De fakkel voor wie meer wil spuwen, zie "Forge torch" in `notities/vuurspuwer-kit.md`. Tom speelde de eerste versie en vond hem suf; nu met de aambeeldslag, die wacht op zijn oordeel. Daarna te beslissen: de winkel (40 goud), Co-op, de naam en het uiterlijk.
+Mwenge houdt twee fakkels in de winkel, Heavy en Ilúvatar, met de kalebas en zijn drie upgrades ernaast op hetzelfde bordje. De proef met een derde (werknaam Forge torch) leverde de aambeeldslag op: die wordt een
+upgrade van de Heavy Iron Torch, zie "De aambeeldslag" in `notities/vuurspuwer-kit.md`. Speelbaar in Mwenge 15, wacht op Toms oordeel. Daarna: de winkel (ongeveer 50 goud) en Co-op.
 
 ## Pantserfakkel (besproken, niet gebouwd; misschien een episch wapen)
 

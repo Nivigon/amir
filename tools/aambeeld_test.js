@@ -1,5 +1,5 @@
-// De Forge torch in Mwenge 15 (VS.punten.forge): inademen, schade, de lange vlam en zijn geluid, wie geraakt is slaat niet, en de spuw na een rake klap.
-// node tools/forge_test.js [map voor de afdrukken, of -] [deel 1 tot 6]
+// De aambeeldslag in Mwenge 15 (VS.punten.aambeeld), een upgrade van de Heavy Iron Torch: spuwen en slaan blijven gewoon, wie het vuur raakt slaat niet en gloeit, en de klap op wie gloeit.
+// node tools/aambeeld_test.js [map voor de afdrukken, of -] [deel 1 tot 5]
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..'), shots = process.argv[2] && process.argv[2] !== '-' ? process.argv[2] : null;
@@ -16,7 +16,7 @@ const srv = http.createServer((q, r) => {
     page.on('pageerror', e => fouten.add('fout: ' + e.message)); page.on('response', r => { if (r.status() >= 400) fouten.add(r.status() + ' ' + r.url()); });
     await page.goto('http://127.0.0.1:' + srv.address().port + '/index.html', { timeout: 90000 }); await page.waitForFunction(() => typeof VUUR_LEVELS !== 'undefined', null, { timeout: 90000 }); await page.waitForTimeout(1500);
     await page.evaluate(() => { showMenu('menuLab'); document.getElementById('btnVuur').click(); document.getElementById('cardsVuur').children[VUUR_LEVELS.indexOf(VUUR_15)].click(); document.getElementById('btnplayVuur').click(); });
-    await page.waitForTimeout(500); page.keuze = await page.evaluate(() => { const o = duoKeuzeOpen(), z = ['dkvuurforge', 'dkvuurdirect', 'dkvuursterk'].map(i => document.getElementById(i).offsetParent !== null); if (o) duoKeuzeStart(); if (!running) beginPlay('normal'); return [o, ...z]; });
+    await page.waitForTimeout(500); page.keuze = await page.evaluate(() => { const o = duoKeuzeOpen(), z = ['dkvuuraambeeld', 'dkvuursterk'].map(i => document.getElementById(i).offsetParent !== null); if (o) duoKeuzeStart(); if (!running) beginPlay('normal'); return [o, ...z]; });
     await page.waitForFunction(() => running && !laadWacht && vuurAan() && Object.keys(VG.k).every(n => vgBuf[n] && vgBuf[n] !== 'laadt'), null, { timeout: 90000 });
     await page.evaluate(() => {
       window.FT = { A: islotA(), raf: () => new Promise(requestAnimationFrame), d: (t, key) => window.dispatchEvent(new KeyboardEvent(t, { key, bubbles: true })) };
@@ -28,25 +28,28 @@ const srv = http.createServer((q, r) => {
     });
     return page;
   };
-  const rit = [async () => {                       // de getallen, het geluid en de keuze
-    const page = await open(); meld(page.keuze.join() === 'true,true,true,false', 'het keuzescherm toont alleen zijn eigen twee schakelaars', page.keuze);
+  const rit = [async () => {                       // de keuze, de fakkel, en de spuw en het slaan die gewoon blijven
+    const page = await open(); meld(page.keuze.join() === 'true,true,false', 'het keuzescherm toont alleen zijn eigen schakelaar', page.keuze);
     const u = await page.evaluate(async () => {
-      const uit = {}, { zet, klaar, tot, raf, d, tik, wacht } = FT, start = AudioBufferSourceNode.prototype.start; let duur = 0;
-      AudioBufferSourceNode.prototype.start = function(){ if (this.buffer.duration > 0.7 && this.buffer.duration < 3) duur = this.buffer.duration / this.playbackRate.value; return start.apply(this, arguments); };
-      for (const forge of ['aan', 'uit']) for (const groot of [false, true]){
-        duoKeuze.vuurForge = forge; await klaar(); invuln = 99; const L = [zet('bandiet', 0.6), zet('bandiet', 1.5), zet('bandiet', 2.6)]; duur = 0; d('keydown', 'f'); await tot(() => vsLaad); const t = vsKlok;
-        await tot(() => vsLaad && (groot ? vsLaad.groot : vsLaad.vol)); const adem = +(vsKlok - t).toFixed(2), p = vsPuntenNu(); d('keyup', 'f'); await tot(() => vsBlast); const t1 = vsKlok; await tot(() => !vsBlast); 
-        uit[forge + (groot ? ' groot' : ' klein')] = { adem, punten: +(p - vsPuntenNu()).toFixed(1), schade: L.map(o => 9 - o.hp), blast: +(vsKlok - t1).toFixed(2), geluid: +duur.toFixed(2) };
+      const uit = {}, { zet, klaar, tot, d, tik } = FT;
+      for (const aan of ['aan', 'uit']){
+        duoKeuze.vuurAambeeld = aan; uit['fakkel ' + aan] = [vaFakkelNu(), vsZwaar()];
+        for (const groot of [false, true]){
+          await klaar(); invuln = 99; const L = [zet('bandiet', 0.6), zet('bandiet', 1.5), zet('bandiet', 2.6)]; d('keydown', 'f'); await tot(() => vsLaad); const t = vsKlok;
+          await tot(() => vsLaad && (groot ? vsLaad.groot : vsLaad.vol)); const adem = +(vsKlok - t).toFixed(2), p = vsPuntenNu(); d('keyup', 'f'); await tot(() => vsBlast); await tot(() => !vsBlast);
+          uit[aan + (groot ? ' groot' : ' klein')] = { adem, punten: +(p - vsPuntenNu()).toFixed(1), schade: L.map(o => 9 - o.hp) };
+        }
+        await klaar(); invuln = 99; const o = zet('bandiet', 0.8, 9); await tik(); await tot(() => vsKlap && vsKlap.geraakt.size); const h = o.hp; await tik(); await tot(() => o.hp < h || !vsKlap); uit['slaan ' + aan] = [9 - h, h - o.hp];
+        // na het vuur: de slag op wie gloeit doet de gewone zware klap, niet meer
+        await klaar(); invuln = 99; const q = zet('bandiet', 0.9, 9); vsPuntBlast({ groot: false }); await tot(() => !vsBlast); const h2 = q.hp; q.x = playerX() - 0.9 * FT.A; await tik(); await tot(() => q.hp < h2); uit['na vuur ' + aan] = h2 - q.hp;
       }
-      // wie er pas laat in loopt: 0,4 s na het begin van de vlam. De vlam van de gewone fakkel is dan weg
-      for (const forge of ['aan', 'uit']){ duoKeuze.vuurForge = forge; await klaar(); invuln = 99; vsPuntBlast({ groot: true }); await tot(() => vsBlast.t > 0.44); const o = zet('bandiet', 1.5); await tot(() => !vsBlast); uit['laat ' + forge] = 9 - o.hp; }
-      duoKeuze.vuurForge = duoKeuze.vuurDirect = 'aan'; return uit;
+      duoKeuze.vuurAambeeld = 'aan'; return uit;
     });
-    console.log(JSON.stringify(u, null, 1)); const a = u['aan klein'], b = u['aan groot'], c = u['uit klein'], e = u['uit groot'], bij = (x, y) => Math.abs(x - y) < 0.06;
-    meld(bij(a.adem, 0.45) && bij(b.adem, 0.9) && bij(c.adem, 0.6) && bij(e.adem, 1.2), 'inademen 0,45 en 0,9 s; uit 0,6 en 1,2 s');
-    meld(a.schade.join() === '1,0,0' && b.schade.join() === '2,2,2' && c.schade.join() === '1,0,0' && e.schade.join() === '2,2,2', 'schade 1 en 2, net als de gewone fakkel');
-    meld(bij(b.blast, 0.78) && bij(e.blast, 0.52) && bij(a.blast, 0.52), 'alleen de grote vlam is langer'); meld(b.geluid - e.geluid > 0.2, 'en zijn geluid ook', [b.geluid, e.geluid]);
-    meld(u['laat aan'] === 2, 'wie laat in de lange vlam loopt is ook raak', [u['laat aan'], u['laat uit']]);
+    console.log(JSON.stringify(u)); const bij = (x, y) => Math.abs(x - y) < 0.06;
+    meld(['aan', 'uit'].every(a => u['fakkel ' + a].join() === 'z,true'), 'hij draagt de Heavy Iron Torch, ook met de schakelaar uit');
+    meld(['aan', 'uit'].every(a => bij(u[a + ' klein'].adem, 0.6) && bij(u[a + ' groot'].adem, 1.2)), 'inademen blijft gewoon: 0,6 en 1,2 s');
+    meld(['aan', 'uit'].every(a => u[a + ' klein'].schade.join() === '1,0,0' && u[a + ' groot'].schade.join() === '2,2,2'), 'schade van de spuw 1 en 2');
+    meld(['aan', 'uit'].every(a => u['slaan ' + a].join() === '1,2.5'), 'tik 1, klap 2,5'); meld(u['na vuur aan'] === 2.5 && u['na vuur uit'] === 1, 'op wie gloeit is de eerste slag de klap van 2,5, zonder extra', [u['na vuur aan'], u['na vuur uit']]);
   }, ...[['bandiet', 'schildman'], ['hyena1', 'kooiman'], ['zweepman', 'kruisboogbandiet']].map(soorten => async () => {   // midden in zijn aanval geraakt: geen klap op Amir zolang de spuw duurt. Voor 0,08 s is het vuur nog niet uit zijn mond: die klap was hem voor
     const page = await open(), u = await page.evaluate(async soorten => {
       const { A, zet, klaar, tot, raf } = FT, uit = [];
@@ -58,26 +61,11 @@ const srv = http.createServer((q, r) => {
       }
       return uit;
     }, soorten);
-    for (const q of u) meld(q.au === null || q.au < 0.08 || q.au > (q.groot ? 0.78 : 0.52), `${q.k} ${q.groot ? 'groot' : 'klein'} op ${q.ver}`, q);
-  }), async () => {                                // de spuw na de klap, met de echte toets
-    const page = await open(), K = page.keyboard;
-    const reeks = async (vast, meer = () => {}, hp = 3) => {
-      await page.evaluate(async hp => { await FT.klaar(); invuln = 99; window.o = FT.zet('bandiet', 0.8, hp); }, hp); await page.evaluate(meer);
-      await K.press('f', { delay: 40 }); await page.waitForFunction(() => vsKlap && vsKlap.t > 0.2); await K.down('f'); if (!vast){ await page.waitForTimeout(60); await K.up('f'); }
-      const r = await page.evaluate(async () => { await FT.tot(() => vsKlap && vsKlap.slag === 2); const t = vsKlok, p = vsPuntenNu(); const spuwt = await FT.tot(() => vsBlast, 1.3), t1 = vsKlok; if (window.foto) await FT.tot(() => vsBlast.t > 0.14); return { spuwt, na: +(t1 - t).toFixed(2), punten: +(p - vsPuntenNu()).toFixed(1) }; });
-      if (vast === 'foto' && shots) await page.screenshot({ path: path.join(shots, 'na_de_klap.png') });
-      Object.assign(r, await page.evaluate(async () => { await FT.tot(() => !vsVast()); return { dood: !mpcLeeft(o), hp: o.hp }; })); await K.up('f'); return r;
-    };
-    let r = await reeks('foto'); meld(r.spuwt && r.dood && r.punten > 0.9, 'tik, klap, F vast: de spuw komt erachteraan en de bandiet is dood', r);
-    r = await reeks(false); meld(!r.spuwt && !r.dood, 'F los: geen spuw', r);
-    r = await reeks(true, () => { vsLading = 0; }); meld(!r.spuwt, 'zonder vuurpunt: geen spuw', r);
-    r = await reeks(true, () => { o.x -= 5 * FT.A; }); meld(!r.spuwt, 'een klap die mist: geen spuw', r);
-    r = await reeks(true, () => { duoKeuze.vuurDirect = 'uit'; }); meld(!r.spuwt, 'met de schakelaar uit: geen spuw', r); await page.evaluate(() => { duoKeuze.vuurDirect = 'aan'; });
-    if (shots) for (const [n, t] of [['vlam_vroeg', 0.2], ['vlam_laat', 0.52], ['vlam_na', 0.72]]){ await page.evaluate(async t => { await FT.klaar(); invuln = 99; for (const v of [0.6, 1.5, 2.4]) FT.zet('bandiet', v); vsPuntBlast({ groot: true }); await FT.tot(() => vsBlast.t > t); }, t); await page.screenshot({ path: path.join(shots, n + '.png') }); }
-  }, async () => {                                 // de aambeeldslag: gloeien, meteen de zware klap, omvallen, schild en kooi
+    for (const q of u) meld(q.au === null || q.au < 0.08 || q.au > 0.52, `${q.k} ${q.groot ? 'groot' : 'klein'} op ${q.ver}`, q);
+  }), async () => {                                 // de aambeeldslag: gloeien, meteen de zware klap, omvallen, schild en kooi
     const page = await open(), foto = async n => { if (shots) await page.screenshot({ path: path.join(shots, n + '.png') }); };
     const zet = (rij, groot, uit) => page.evaluate(async ([rij, groot, uit]) => {
-      duoKeuze.vuurForge = uit ? 'uit' : 'aan'; await FT.klaar(); invuln = 99; window.L = rij.map(([k, v, hp]) => FT.zet(k, v, hp)); vsPuntBlast({ groot }); await FT.tot(() => !vsBlast); return L.map(o => +(o.gloei || 0).toFixed(1));
+      duoKeuze.vuurAambeeld = uit ? 'uit' : 'aan'; await FT.klaar(); invuln = 99; window.L = rij.map(([k, v, hp]) => FT.zet(k, v, hp)); vsPuntBlast({ groot }); await FT.tot(() => !vsBlast); return L.map(o => +(o.gloei || 0).toFixed(1));
     }, [rij, groot, uit]);
     const slag = () => page.evaluate(async () => { invuln = 99; const g = vsGloeiVoor(-1), x = L.map(o => o.x); await FT.tik(); await FT.tot(() => vsKlap); const slag = vsKlap && vsKlap.slag; await FT.tot(() => vsKlap && vsKlap.geraakt.size || !vsKlap); const raak = !!vsKlap; window.X0 = x; return { doel: L.indexOf(g), slag, raak }; });
     let g = await zet([['bandiet', 0.9, 3], ['bandiet', 1.7, 9], ['bandiet', 2.4, 9]], false); meld(g[0] > 3 && !g[1] && !g[2], 'kleine spuw: alleen de voorste gloeit', g); await foto('gloeit_klein');
