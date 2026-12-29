@@ -8,7 +8,8 @@
 FOUT     stuk: een verwijzing naar een notitie die niet bestaat, een em-dash, een te lange CLAUDE.md,
          of iets om op te rapen dat achter decor kan verdwijnen (de laag van de vondsten, vondstenTeken), of een
          veranderd plaatje of geluid waarvan offline-assets.json nog de oude hash heeft, of een decorplaat (png)
-         die nieuwer is dan zijn webp (tools/decor_webp.py)
+         die nieuwer is dan zijn webp (tools/decor_webp.py), of een gewoon level met een vijand die de
+         offline-download van spelers overslaat (ALLEEN_TEST in tools/gen-offline-manifest.py)
 LET OP   waarschijnlijk verouderd: een codenaam uit de index die niet meer in de code staat, een
          notitie waar niets naar verwijst, of code die veranderde zonder dat de documentatie meeging
 
@@ -16,7 +17,11 @@ Het script verandert niets, het meldt alleen. Exitcode 1 bij een FOUT.
 """
 import hashlib, json, os, re, subprocess, sys
 
+import importlib
+
 import decor_webp, figuur_palet
+
+gen_offline = importlib.import_module('gen-offline-manifest')
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
@@ -143,6 +148,40 @@ def check_lijst(tegen):
         fout.append(f'{n}: offline-assets.json heeft nog de oude versie, draai python3 tools/gen-offline-manifest.py')
 
 
+# levels die alleen de designer ziet (het Test Lab)
+TESTREEKS = r'(?:TEST|BAB|MUR|REI|REINA|STAD|NANDO|JOYEMBE|VUUR)_\d+'
+
+
+def check_alleen_test(html=None):
+    """Wat de offline-download voor spelers overslaat (ALLEEN_TEST in gen-offline-manifest.py) mag alleen in een testlevel
+    staan. Een testlevel dat een gewoon level kopieert (stringify(STAD_24)) telt als gewoon level."""
+    J = json.loads(lees('offline-assets.json'))
+    if J.get('alleenTest') != list(gen_offline.ALLEEN_TEST):
+        fout.append('offline-assets.json: alleenTest is anders dan ALLEEN_TEST, draai python3 tools/gen-offline-manifest.py')
+    regels = (html if html is not None else lees('index.html')).split('\n')
+    van, naam = [], None                   # per regel: in welk testlevel hij staat, of None
+    for r in regels:
+        m = re.match(r'const (' + TESTREEKS + r')\s*=', r)
+        if m:
+            naam = m.group(1)
+        van.append(naam)
+        if naam and re.search(r'^\}|\};?\s*(//.*)?$', r) and (r.startswith('}') or m):
+            naam = None
+    gewoon = {k for r, n in zip(regels, van) if n is None
+              for k in re.findall(r'stringify\((' + TESTREEKS + r')(?:\.spawns)?\)', r)}
+    for pad, patroon in gen_offline.ALLEEN_TEST.items():
+        p, raak = re.compile(patroon), 0
+        for i, (r, n) in enumerate(zip(regels, van), 1):
+            if r.lstrip().startswith('//') or not p.search(r):
+                continue
+            raak += 1
+            if n is None or n in gewoon:
+                fout.append(f'index.html:{i}: {pad} zit nu ook in een gewoon level, maar de offline-download van spelers slaat '
+                            'hem over: haal hem uit ALLEEN_TEST in tools/gen-offline-manifest.py en draai dat script')
+        if not raak:
+            let.append(f'ALLEEN_TEST: geen testlevel gebruikt {pad} nog volgens zijn patroon')
+
+
 def check_meegegaan(tegen):
     namen = gewijzigd(tegen)
     if namen is None:
@@ -176,6 +215,7 @@ def main():
         let.append(f'{len(vol)} frames in volle kleur, bijvoorbeeld {vol[0]} (python3 tools/figuur_palet.py)')
     tegen = args[args.index('--tegen') + 1] if '--tegen' in args else None
     check_lijst(tegen or 'origin/main')
+    check_alleen_test()
     if tegen:
         check_meegegaan(tegen)
     for r in fout:

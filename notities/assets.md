@@ -165,6 +165,19 @@ na een pauze en vanuit de waakhond) slaan het over: eerst begon elke ronde weer 
 balk rond 20100 van de 20885 staan. Zijn de andere bestanden gedaan, dan volgt het klaarbericht met wat ontbreekt; een
 nieuwe klik (Probeer opnieuw) begint met een lege `mislukt` en probeert die bestanden weer.
 
+## Zonder de testlevels (deel 'spel')
+
+Het Test Lab is alleen voor de designer, dus **Download for offline** slaat voor ieder ander over wat alleen in testlevels
+en de vrije sandbox zit: het spel stuurt `deel: 'spel'` mee (`bericht` in `index.html`), de designer geen deel (alles).
+De mappen staan in `ALLEEN_TEST` in `tools/gen-offline-manifest.py` en komen als `alleenTest` in `offline-assets.json`;
+`voorDeel` in `sw.js` laat ze weg, met hun versie in `klein/`. Op 29-12-2026: van 1702 naar 1342 MB (scherp) en van 1183
+naar 925 MB (licht). `design/regenwoud/` hoort er niet bij: The First Hunt heeft een holle stam uit die map.
+
+**Komt zo'n vijand in een gewoon level, Survival of Co-op, haal zijn map dan uit `ALLEEN_TEST`** en draai het script;
+anders ontbreekt hij offline. Bij elke map staat het patroon waarmee een level hem gebruikt: `tools/docscheck.py` geeft een
+FOUT als dat patroon in een gewoon level staat. Een vijand die code laat opkomen (de rondes van Survival) ziet die
+controle niet, dus denk er daar zelf aan. `node tools/offline_test.js` loopt alle gewone levels langs en telt de lijst per rol.
+
 ## De arena-set van de offline-download
 
 `offline-assets.json` heeft naast de hele lijst (`assets`) een deel `delen.arena` en een lijst
