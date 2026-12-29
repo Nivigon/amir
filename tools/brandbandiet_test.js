@@ -49,9 +49,9 @@ const srv = http.createServer((q, r) => {
     const page = await open(), u = await page.evaluate(async () => {
       const { d, ms, slag, tot } = BT, L = await slag('gewoon', 1, [1.5, -1.2]), o = { start: !!finR }, x = L.slice(1).map(m => m.x); await ms(1000); o.schuif = L.slice(1).map((m, i) => Math.round(m.x - x[i]));
       d('keydown', 'Escape'); d('keyup', 'Escape'); await ms(100); const t = finR.t; await ms(600); o.pauze = paused && finR.t === t; d('keydown', 'Escape'); d('keyup', 'Escape'); await ms(500); o.verder = finR.t > t;
-      await tot(() => !finR); o.levens = lives; await ms(900); o.na = L.map(m => m.state === 'dood'); return o;
+      await tot(() => !finR); o.levens = lives; await ms(900); o.na = L.map(m => m.state === 'dood'); await tot(() => !bandieten.includes(L[0]), 200); o.as = !bandieten.includes(L[0]) && L.slice(1).every(m => bandieten.includes(m)); return o;
     });
-    meld(u.start && u.schuif.join() === '0,0' && u.levens === 5, 'een groep: de anderen wachten en Amir blijft heel', u); meld(u.pauze && u.verder, 'de pauze houdt de film vast'); meld(u.na.join() === 'true,false,false', 'daarna gaat het gevecht verder', u.na);
+    meld(u.start && u.schuif.join() === '0,0' && u.levens === 5, 'een groep: de anderen wachten en Amir blijft heel', u); meld(u.pauze && u.verder, 'de pauze houdt de film vast'); meld(u.na.join() === 'true,false,false', 'daarna gaat het gevecht verder', u.na); meld(u.as, 'hij valt tot as uiteen en is dan weg, de anderen niet');
   }, async () => {                                 // opnieuw beginnen tijdens de film, Joyembe die komt, en het einde
     const page = await open(), u = await page.evaluate(async () => {
       const { ms, slag, tot } = BT, o = {}; await slag('gewoon', -1); o.start = !!finR; await ms(500); restart(); await ms(600); o.her = [!!finR, running, !!vsKlap];
