@@ -1,11 +1,26 @@
 # Ring of Ravens
 
 Een nieuw **rare** item (blauw, geen epic; Tom, 29-12-2026): een ring die een raaf op Amirs schouder zet. Hij krast af en toe, en in een
-gevecht jaagt hij met je mee. **Stand:** bij de vuurspuwer, in het testlevel **Mwenge 14: Ring of Ravens** (`VUUR_14`) en met de
-sandboxknop **Raven** (`#sbraaf`, `sbRaaf`). Meer dan de jager doet de ring niet: rare krijgt geen extra bonus.
+gevecht jaagt hij met je mee. **Stand:** een zeldzame drop van Joyembe in
+**Joyembe: Test 2** (speer), en bij de vuurspuwer standaard aan in **Mwenge 14: Ring of Ravens** (`VUUR_14`) en met de sandboxknop **Raven** (`#sbraaf`, `sbRaaf`). Meer dan de jager doet de ring niet: rare krijgt geen extra bonus.
 
-Nog te bouwen: twee ringslots in de UI (je draagt er hooguit twee), de drop van Joyembe, en waar hij verder valt: Co-op Survival en
-alles behalve de tutorial en The Back Streets. Speer en stokken hebben nog geen raaf.
+Nog te bouwen: de drop in Survival en Co-op (alles behalve de tutorial en The Back Streets), en de raaf bij de stokken.
+
+## De ring en de drop (`RING`, `joyRingStap`)
+
+- `RING.soort.raaf` is het ding; `buit_ringen` (`ringStand`) is `{ tas, aan }`: hooguit `RING.max` (2) om. In de tas kost een ring een plek, gedragen niet. De vakken `ring0` en
+  `ring1` staan in `INV_UITRUST`, onder Worn. Om: `ringOmdoen`, af: `ringAf`, oppakken: `ringKrijg` (op de grond `losTassen` met `d.ring`), laten vallen: `ringNeer`.
+- Een nieuwe ring: een regel in `RING.soort`, met `aan` en `af` voor wat er bij het omdoen gebeurt.
+- De drop (Tom, 29-12-2026): niet uit de Mystery Bag, maar van Joyembe zelf. Is hij dood, dan landt Rosa op hem en trekt `joyRingStap` uit een knikkerzak (`level.joyRing`,
+  in Test 2 1 van de 2, ruim om te testen; de echte kans kiest Tom nog). Niets: Rosa vliegt weg (`raafGaat`). Wel: de ring ligt naast hem en Rosa wacht op zijn lijk tot je
+  hem omdoet; dan vliegt ze naar je schouder (`joyRosaGeef`, `rosaKomt`) en pas daarna is het level klaar. Doe je hem af, dan vliegt ze weg.
+- Het plaatje `items/buit/ring_raven.webp` is zelf getekend, niet uit Grok.
+
+## Amir met de speer (`ROSA.speer`, `rosaSpeerVang`)
+
+`design/raaf/schouder_speer.json` (`python3 tools/raaf_schouder_speer.py`, uit de zonekaarten van Mkuki) zegt per beeld waar zijn schouder is, vlak achter de schuine band: staan, rennen,
+sluipen, bukken, springen en de flinch. In een aanval, een rol of een worp is er geen plek en vliegt ze los boven hem. De plek is gerekend vanaf zijn voeten (`b`), want elk
+beeld heeft een ander canvas. Zijn er nieuwe beelden van Amir met de speer, draai het script dan opnieuw.
 
 ## De naam: Waridi en Rosa
 
@@ -15,7 +30,7 @@ De jachtbeelden (`raafJaag`, `raafVliegTeken`) gebruikt Joyembes raaf ook (`noti
 
 ## In de code (`ROSA`)
 
-- Aan: `ringen: ['raaf']` in een level met `vuur` (`rosaAan`), geladen in `stokLaadLevel` (`rosaLaad`).
+- Aan: de ring gedragen, of `ringen: ['raaf']` in een level (`rosaAan`, `ringRaaf`), geladen in `stokLaadLevel` (`rosaLaad`).
 - `design/raaf/schouder.webp` is het vel (twee beeldpunten per spelpunt), `design/raaf/schouder.json` zegt waar elk plaatje staat (`vak`:
   x, y, breed, hoog, en het punt tussen zijn poten) en per set en beeld van `VA` waar hij zit (`sets`): `[x, y, kijkhoek, draaiing,
   vleugelbeeld, laag, hoofd]`. x en y op het doek van `VA`. Vleugelbeeld 0: dicht, een min: gespiegeld. Laag 0: voor Amir, 1: achter hem,
