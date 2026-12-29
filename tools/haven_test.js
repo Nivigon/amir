@@ -123,7 +123,7 @@ async function geheim(){
   await K.press('e', { delay: 60 }); zeg(await op(() => goud === 35, null, 3000), 'de kist geeft 35 goud', await p.evaluate(() => goud)); await K.press('e', { delay: 60 }); await p.waitForTimeout(400); zeg(await p.evaluate(() => goud === 35), 'en maar een keer');
   // een teamgenoot: buiten zie je hem niet in de bak of de ruimte, samen in de ruimte wel; en zelf zie je hem buiten altijd
   zeg(await p.evaluate(() => { const f = hvG.fase, uit = [0, 1, 2].map(vb => hvGAnderWeg({ vb })); hvG.fase = null; const buiten = [0, 1, 2].map(vb => hvGAnderWeg({ vb })); hvG.fase = f; return uit.join() + ' ' + buiten.join(); }) === 'false,true,false false,true,true', 'wie ziet wie');
-  await K.down('ArrowLeft'); await op(() => vhA(world) + HAVEN.nul < 29.25); await K.up('ArrowLeft'); await p.waitForTimeout(200); await K.press('e', { delay: 60 });
+  await K.down('ArrowLeft'); await op(() => vhA(world) + HAVEN.nul < 29.5); await K.up('ArrowLeft'); await p.waitForTimeout(200); await K.press('e', { delay: 60 });
   zeg(await op(() => { const b = binnenBij(world); return b && b.hof === 'molen' && onGround && !hvG.fase; }, null, 5000), 'door het luik sta je in de molen');
   // en er weer uit springen zolang de bak nog boven de kade is
   await p.waitForTimeout(700); await spring(3); const in_ = await p.evaluate(() => hvG.fase); await p.waitForTimeout(150); await K.press('ArrowUp', { delay: 60 }); await op(() => !hvG.fase, null, 2000); await op(() => onGround, null, 4000); const w = await g.waar(); zeg(in_ === 'bak' && w.og && Math.abs(w.y - 0.21) < 0.03 && await p.evaluate(() => !hvG.fase), 'je kunt er ook weer uit springen', w);
