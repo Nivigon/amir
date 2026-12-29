@@ -7,7 +7,7 @@ een vlak zonder oranje (kaftan, sjaal, lemmet) blijft zoals het is. Overschrijft
 
 Gebruik:  python3 tools/jasusi_huid.py aanval 42 45 91 101      de set en de beelden (zonder nummers: alle)
           python3 tools/jasusi_huid.py herstel2 --licht=0.935    en even licht als de aanval (een keer draaien)
-Daarna:   python3 tools/gen-offline-manifest.py
+Daarna:   python3 tools/figuur_palet.py enemies/jasusi (en gen-offline-manifest.py)
 """
 import glob, os, sys
 import numpy as np
@@ -51,8 +51,8 @@ def main():
         uit, n = huid(np.asarray(Image.open(f).convert('RGBA')))
         uit = uit.copy(); uit[..., :3] = (uit[..., :3] * licht).clip(0, 255)
         im = Image.fromarray(uit)
-        im.quantize(256, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE).save(f, optimize=True)
-        im.resize((im.width // 2, im.height // 2), Image.LANCZOS).save(os.path.join(k, os.path.basename(f)), optimize=True)
+        im.save(f)
+        im.resize((im.width // 2, im.height // 2), Image.LANCZOS).save(os.path.join(k, os.path.basename(f)))
         print(os.path.basename(f), n)
 
 

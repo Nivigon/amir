@@ -305,7 +305,7 @@ def main():
         for i, b in enumerate(beelden):
             im = dunner(Image.fromarray(b)); n = im.width
             if naam == 'inzet': im = Image.fromarray(eenkleur(np.asarray(im)))
-            im.quantize(256, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE).save(os.path.join(uit, f'{naam}_{i:03d}.png'), optimize=True)
+            im.save(os.path.join(uit, f'{naam}_{i:03d}.png'))
             im.resize((n // 2, n // 2), Image.LANCZOS).save(os.path.join(kuit, f'{naam}_{i:03d}.png'))
         print(f'  {len(beelden)} frames naar enemies/jasusi/{naam}/ (clipframes {S["houd"]})')
 
