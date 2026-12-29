@@ -10,6 +10,7 @@
 //   node tools/blindstrike_test.js --tot 5       stop na dit station (met --vanaf: delen naast elkaar, zoals 0-4, 5-7 en vanaf 8)
 //   node tools/blindstrike_test.js --fc          Test 115: de versie met Full Circle (stations 2 en 3 de draai op de pop, 11 de bandiet
 //                                               die eerst moet missen; --fout steekt daar te vroeg, --over slaat hem over)
+//   node tools/blindstrike_test.js --oefen 0    Practice your skills: oefening 0 tot en met 4, drie keer goed en dan E (terug naar de lijst)
 //   node tools/blindstrike_test.js --debug       elke seconde de stand
 'use strict';
 const fs = require('fs');
@@ -66,6 +67,7 @@ function speler(opties){
   };
   const st0proef = () => { const st = mentorStation(); return st && st.proef; };
   window.__ttStap = () => {
+    if (opties.oefen && B.stop && !running && document.getElementById('menuOefen').classList.contains('on')){ B.klaar = true; return; }
     if (B.klaar || laadWacht || !running) return;
     B.t += 1 / 60;
     if (won){ B.log.push(['gewonnen', B.t.toFixed(1)]); B.klaar = true; return; }
@@ -100,6 +102,12 @@ function speler(opties){
     if (wacht > 0){ wacht--; return; }
     const st = mentorStation();
     if (!st) return;
+    // Practice your skills: na drie keer goed stoppen met E
+    if (opties.oefen && (m.lusN || 0) >= 2 && spear && m.fase === 'wacht'){
+      if (B.lusZ !== m.lusN){ B.lusZ = m.lusN; B.sindsT = B.t; }
+      if (m.speerT > 1.2){ B.stop = true; B.log.push(['stop: E', B.t.toFixed(1)]); los(); reeks = [[60, 'e', 'tik']]; }
+      return;
+    }
     // de speer oprapen
     // ligt de speer achter de bandiet en staat hij dichtbij: rol langs hem heen (een rol gaat door hem heen)
     if (!spear && spearX != null && st.proef && ban && ban.state !== 'dood' && Math.sign(spearX - world) === Math.sign(ban.x - world)
@@ -114,6 +122,10 @@ function speler(opties){
     const pop = rolDoelen.find(d => d.pop);
     const wachtend = m.fase === 'wacht' && m.deel >= mentorDelen(st).length - 1;
     if (pop && wachtend && spear && stofKoel <= 0 && st.eis === 'popStof'){ if (naar(pop.x + 330)) stof(); return; }
+    if (pop && wachtend && spear && st.eis === 'popDuwSteek'){   // vlak bij hem: duwen, en op afstand steken
+      if (atkFrame < 0 && atkCooldown <= 0 && Math.abs(pop.duwV || 0) < 60 && naar(Math.max(pop.x + 75, world > pop.x + 75 && world < pop.x + 260 && B.geduwd ? world : 0) || pop.x + 75, 25)){ B.geduwd = !B.geduwd; steek(); }
+      return;
+    }
     if (pop && wachtend && st.eis === 'rol' && !m.eis.rol){ if (naar(pop.x + 560)) { los(); reeks = [[60, 'v', 'tik']]; } return; }
     if (pop && wachtend && spear && st.eis === 'popRol' && !m.eis.popRol){ if (naar(pop.x + 560)) rolWorp(); return; }
     // de perfecte worp: F op het tikje voor de landing (rolframe 21 t/m 23, dus 0,63 tot 0,72 s na V); met --fout eerst
@@ -217,9 +229,9 @@ function speler(opties){
   await page.goto(url);
   await page.waitForFunction(() => typeof setLevel === 'function' && typeof TUT_LEVELS !== 'undefined');
   await page.waitForTimeout(1500);
-  await page.evaluate(fc => { if (fc) setLevel(TEST_LEVELS.indexOf(TEST_115), TEST_LEVELS); else setLevel(TUT_LEVELS.indexOf(TUT_4), TUT_LEVELS); runReset(); beginPlay('normal'); }, args.includes('--fc'));
+  await page.evaluate(([fc, oef]) => { if (oef != null) setLevel(oef, OEF_LEVELS); else if (fc) setLevel(TEST_LEVELS.indexOf(TEST_115), TEST_LEVELS); else setLevel(TUT_LEVELS.indexOf(TUT_4), TUT_LEVELS); runReset(); beginPlay('normal'); }, [args.includes('--fc'), args.includes('--oefen') ? Number(args[args.indexOf('--oefen') + 1]) : null]);
   await page.waitForTimeout(800);
-  await page.evaluate(speler, { debug: args.includes('--debug'), fout: args.includes('--fout'), over: args.includes('--over'),
+  await page.evaluate(speler, { debug: args.includes('--debug'), fout: args.includes('--fout'), oefen: args.includes('--oefen'), over: args.includes('--over'),
     tot: args.includes('--tot') ? Number(args[args.indexOf('--tot') + 1]) : null,
     vanaf: args.includes('--vanaf') ? Number(args[args.indexOf('--vanaf') + 1]) : 0 });
   if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });

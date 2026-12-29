@@ -31,11 +31,11 @@ const srv = http.createServer((q, r) => {
   // het menu: een knop onder Single Player met de drie lessen erachter
   await p.evaluate(() => { tutKnopToon(); showMenu('menuChoose'); });
   meld(await p.evaluate(() => !document.getElementById('menuChoose').contains(document.getElementById('btnTutorial'))
-    && !!document.getElementById('btnRites')), 'onder Single Player staat Rites of the Hunt, niet meer de losse lessen');
+    && !!document.getElementById('btnRites')), 'onder Single Player staat Tutorial, niet meer de losse lessen');
   await p.evaluate(() => document.getElementById('btnRites').click()); await wacht(300);
   meld(await p.evaluate(() => document.getElementById('menuRites').classList.contains('on')
     && ['btnTutorial', 'btnTutorial2', 'btnTutorial3'].every(id => document.getElementById('menuRites').contains(document.getElementById(id)))),
-    'Rites of the Hunt: The First Hunt, The Spear en The Snake Pit');
+    'Tutorial: The First Hunt, The Spear en The Snake Pit');
   await foto('0_menu');
   await p.evaluate(() => { setLevel(TUT_LEVELS.indexOf(TUT_3), TUT_LEVELS); runReset(); beginPlay('normal'); });
   await p.waitForFunction(() => !laadWacht && running && am, null, { timeout: 120000 });
