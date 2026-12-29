@@ -16,7 +16,7 @@ kiest hij bijna nooit, hij vindt het te zwak.
 
 | wat | status |
 | --- | --- |
-| Heavy torch (40 goud, tik 1, klap 2,5) | live |
+| Heavy Iron Torch (40 goud, tik 1, klap 2,5) | live |
 | Heavy: de klap doet 1 in plaats van 0,5 op de twee ernaast | live |
 | De kooiman laat zijn hete kooi even los | live |
 | De tester-log per aanval en per ronde, `tools/logkijk.py` | live |
@@ -35,7 +35,7 @@ kiest hij bijna nooit, hij vindt het te zwak.
 - De bestaande fakkel, maar wit. De naam is Ilúvatar, niet Ardhi (zo heette hij in het oude voorstel).
 - Hij geeft een tijdelijk leven. Dat staat als paars vakje naast de levensbalk, erbuiten; de balk hoeft er niet voor te wijken.
 - Wordt het een echt leven en is er een leeg vakje, dan glijdt het paarse vakje daarheen.
-- Laat doorrekenen hoe Ilúvatar en de Heavy torch moeten staan. Neem een tussenversie mee, zoals Hardwood sticks bij de stokken; dat hoeft niet.
+- Laat doorrekenen hoe Ilúvatar en de Heavy Iron Torch moeten staan. Neem een tussenversie mee, zoals Hardwood sticks bij de stokken; dat hoeft niet.
 
 **Besproken**
 

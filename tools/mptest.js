@@ -740,11 +740,11 @@ async function vuurProef(R, wie){
       if (sterk) meld(h.piek.filter(p => p > 0).length === 4 && !h.piek[4] && !h.piek[5] && h.piek[0] > 1.3 && h.piek[0] <= 1.5 && h.kluit < 0.6 && h.vuur.every(Boolean), n + naam + ': bij de host precies 4 van de 6, op een kluitje in het vuur, 1,5 s verdoofd');
       else meld(h.piek[0] > 1.6 && h.ver[0] > h.ver[1] + 0.3 && h.piek.filter(p => p > 0).length === 4 && !h.piek[4] && !h.piek[5], n + naam + ': bij de host geen kluitje, en 4 van de 6');
     }
-    // Heavy torch: de klap van 2,5 komt bij de host aan, en de anderen zien de donkere fakkel
+    // Heavy Iron Torch: de klap van 2,5 komt bij de host aan, en de anderen zien de ijzeren korf
     await sta(); await A.page.evaluate(() => { const C = pvp.coop; C.goud = 200; delete C.koop.zwarefakkel; mpcWinkelKoop(MPC_WINKEL.find(q => q.k === 'zwarefakkel')); });
     for (const r of rest) meld(await tot(r.page, p => { const g = pvp.anders[p] && pvp.anders[p].g, v = g && vaVan(g.im); return !!v && v.zwaar && vaDoek(v.set, v.f, vaOutfitVan(p), v.zwaar)._vaNaam.endsWith('|z'); }, slot, 5000), n + r.wie + ' ziet de zware fakkel van ' + A.wie);
-    await zet({ k: 'bandiet' }, 0.75, 9); await tik(); meld(await tot(H.page, () => window.__stil.o.hp === 8, null, 3000), n + 'Heavy torch: de tik doet 1 bij de host (' + (await st()).hp + ')');
-    await wacht(350); await tik(); meld(await tot(H.page, () => window.__stil.o.hp === 5.5, null, 3000), n + 'Heavy torch: de klap doet 2,5 bij de host (' + (await st()).hp + ')');
+    await zet({ k: 'bandiet' }, 0.75, 9); await tik(); meld(await tot(H.page, () => window.__stil.o.hp === 8, null, 3000), n + 'Heavy Iron Torch: de tik doet 1 bij de host (' + (await st()).hp + ')');
+    await wacht(350); await tik(); meld(await tot(H.page, () => window.__stil.o.hp === 5.5, null, 3000), n + 'Heavy Iron Torch: de klap doet 2,5 bij de host (' + (await st()).hp + ')');
     await A.page.evaluate(() => { delete pvp.coop.koop.zwarefakkel; });
     // Ilúvatar torch: de witte fakkel bij de anderen, een kill bij de host telt bij wie hem maakte en bij niemand anders, en het echte leven komt over de lijn
     await sta(); await H.page.evaluate(() => { pvp.coop.fase = 'golf'; pvp.coop.rij = []; pvp.coop.spawnKlok = 1e9; });

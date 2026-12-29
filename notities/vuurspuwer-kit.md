@@ -329,22 +329,28 @@ ook van de andere kant. De stoot raakt na 0,3 s en is klaar na 0,9 s (Mwenge 12:
 
 **Daarna** (nog niet gebouwd): een keuze voor het vuur, Long Burn of Dragon's Reach (zie het voorstel hieronder). Het langere vuur van Long Burn zit hier al half in.
 
-### Heavy torch: de zware fakkel (25-12-2026, opdracht van Tom)
+### Heavy Iron Torch: de zware fakkel (25-12-2026, opdracht van Tom; tot 29-12-2026 Heavy torch)
 
 - `zwarefakkel` in `MPC_WINKEL`, 40 goud, een keer, te verkopen zoals Hardwood sticks. Op het bordje Torch naast Shoulder slam. De tik doet 1 in plaats van 0,75 en de klap 2,5 in
   plaats van 1,75 (`VS.punten.zwaar`): samen 3,5, dus een gewone bandiet (3 levens) valt in een combo. Op de twee ernaast doet de klap 1 in plaats van 0,5 (`naast`, sinds 25-12-2026). Het schild, het vuur
   en Reinier (telt treffers) veranderen niet. Na de rol door vuur komt `erbij` er gewoon bovenop: 1,25 en 3,75, en 1,5 op wie ernaast staat.
 - `vsZwaar()` zegt of hij hem heeft: in Multiplayer uit `kitKoop()`, in de sandbox de knop **Zware fakkel** (`sbVuurZwaar`, met de kit van Mwenge 13). In de Mwenge-levels niet.
-- **Het beeld**: geen nieuwe plaatjes. `vaZwaarItem` kleurt `fakkel_0` tot `fakkel_4` een keer om met `VA.zwaar` (hout, kool, band); `vaDoek` bewaart die beelden apart (`|z` achter de
+- **Het beeld** (29-12-2026): een ijzeren korf met kolen, uit het Grok-beeld in `karakters/amir/vuur/bron/heavy_iron_torch/`. `python3 tools/vuuramir/korf.py` bakt per kantelstand drie plaatjes in
+  `items/`: `zwaar_N` (brandend), `zwaar_N_uit` (de kolen smeulen na) en `zwaar_N_korf` (de voorste spijlen). De maten staan in `VA.korf`, want hij is dikker en langer dan de gewone; `vaFakkelMaat` geeft ze.
+  De vlam zit even hoog als bij de gewone fakkel en brandt in de korf: `vaKorfTeken` legt de spijlen eroverheen. Is de fakkel achter zijn lijf (rennen, de rol), dan ligt de vlam achter het hele beeld en
+  gloeit het vuur in de korf zelf (`vaKorfGloed`).
+- **Het geluid** (`vsRaakKlank`, `VS_IJZER`): de tik en de klap klinken als ijzer, met `sounds/bijl_raak.mp3` over een zachtere houtklap, en de zwaai is 12% lager. Tijdelijk, tot er een eigen geluid is.
+  Teamgenoten horen het ook (`z` in het bericht `vp`).
+- `vaDoek` bewaart de beelden met deze fakkel apart (`|z` achter de
   sleutel, `|w` voor Ilúvatar: `vaFakkelNu`). Teamgenoten zien het aan `|z` in `_vaNaam` (`vaVan`). Na de koop zet het hele team alle beelden klaar, en dan pas wisselt hij (Preparing weapons, `WAPK`, notities/wapens.md). In de lobby altijd de gewone fakkel.
-- Het winkelplaatje: `node tools/zwarefakkel_icoon.js`, opnieuw na een andere kleur.
+- Het winkelplaatje: `node tools/zwarefakkel_icoon.js`, opnieuw na `korf.py`.
 - **Waar Torch op achterloopt** (testlog, solo-potjes van Tom tot 25-12-2026): in de potjes die uiterlijk in ronde 6 eindigden doodde hij sneller dan speer en stokken (8,5 tegen 5,5 per minuut), maar werd hij ook
   vaker geraakt (2,4 tegen 1,7 per minuut), vooral door bandieten en schorpioenen. Meer schade alleen lost dat dus niet zeker op. Later nagerekend: hij stond in die potjes ook 2 tot 3 keer zo druk, en per kill
   wordt hij even vaak geraakt als de speer. Zie "Balans" in `notities/plan-torch.md`.
 
 ### Ilúvatar torch: levens winnen (25-12-2026, opdracht van Tom)
 
-- `iluvatar` in `MPC_WINKEL`, 40 goud, op het bordje Torch. Een fakkel tegelijk: hij en Heavy torch sluiten elkaar uit (`sluit`, zoals Lion Claw en Gold King sticks). Wisselen is
+- `iluvatar` in `MPC_WINKEL`, 40 goud, op het bordje Torch. Een fakkel tegelijk: hij en Heavy Iron Torch sluiten elkaar uit (`sluit`, zoals Lion Claw en Gold King sticks). Wisselen is
   de ene verkopen (16 goud) en de andere kopen. Schade, spuw en stoot zijn die van de gewone fakkel.
 - **Hoe het werkt**: 1 op 12 kills (tot en met 25-12-2026 was het 1 op 15) (knikkerzak) brengt een **tijdelijk leven**, een paars vakje naast de levensbalk. Een klap eet het op, en aan het eind van de
   ronde verdwijnt het (Tom, 25-12-2026; eerst een klok van 20 s). Haal eerst 5 kills zonder klap en het is van jou: is er een leeg
