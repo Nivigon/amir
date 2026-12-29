@@ -76,9 +76,12 @@ Overal waar de spelregels van Survival gelden, ook alleen. Niet in een Co-op Epi
 Survival, `misAan()` is een van beide.
 
 - **De envelop** is een artikel in het kistje van Jeradi (`MPC_WINKEL` `missie`, lapje 4, `jeradi: true`), 20 goud. Vanaf de winkel voor ronde 6 (`MIS.coop.vanaf`), per
-  speler en per bezoek een knikker (`misTeKoop`, 3 van 6 raak, met de stokken 4), en een envelop per potje (`misS.gehad`). Niet te verkopen (`MPC_VERKOOP_NOOIT`), niet te
+  speler en per bezoek een knikker (`misTeKoop`, 3 van 6 raak, met de stokken 4), en maar een missie per potje voor het hele team (Tom, 29-12-2026). Niet te verkopen (`MPC_VERKOOP_NOOIT`), niet te
   laten vallen. Staat Jeradi in de lobby op Off, dan is er geen missie.
-- **De ronde**: openen meldt het de host (`misNeem`). Die houdt de lijst `C.mis` bij en trekt een ronde voor de volgende winkel (`misPlan`), een Joyembe per ronde. Open je hem pas
+- **Een per potje**: wie de envelop koopt meldt dat (`misKoop`), de host beslist (`misClaim`, `C.misVan`) en zegt het iedereen (`misVan`). Daarna ligt hij bij niemand meer
+  (`misVrij`). Kopen er twee tegelijk, dan krijgt de tweede zijn 20 goud terug (`misKwijt`). Gaat de koper weg met een dichte envelop, dan is de missie weer vrij; is hij
+  geopend (`C.misVast`), dan niet meer. Ook mislukt is op.
+- **De ronde**: openen meldt het de host (`misNeem`). Die houdt de lijst `C.mis` bij en trekt een ronde voor de volgende winkel (`misPlan`). Open je hem pas
   in de laatste ronde voor een winkel, dan wordt het een van de rondes na die winkel. Is de koper even weg, dan wacht zijn missie (`misRonde`).
 - **In die ronde** (`mpcRonde`): hij telt als 5 gewone spawns (`MPC.joyembe.telt`), met zijn wachten erbij, en er komt geen Reinier of N'dondo. Hun knikkerzak blijft zoals hij was; wie
   die ronde zeker zou komen schuift door via `C.eliteWacht`. Op Ishmul komt er dan ook geen karavaan. Op The Heist komt hij zodra het konvooi alarm slaat.
@@ -91,9 +94,9 @@ Survival, `misAan()` is een van beide.
   `jerBesluit`), zonder knikker.
 - **De zak** (`MIS.zak`, ook in het testlevel): altijd 60 goud (precies, zonder de 20% van alleen spelen), altijd een groot ding van Kivuli, en een extra uit een zak van zes: 3 Grand Gourd,
   2 een ding van Kivuli erbij, 1 Hunter's Pack (wie die al heeft: 40 goud). Is je tas vol, dan ligt het voor je voeten.
-- **Over de lijn**: `s.raaf`, `s.sjaal` en `s.heer` gaan niet mee (`mpcVeld`); een gast rekent de raaf en de sjaal zelf (`joyGastStap`). Berichten: `misNeem`, `misN`, `misUit`, `misHaal`.
+- **Over de lijn**: `s.raaf`, `s.sjaal` en `s.heer` gaan niet mee (`mpcVeld`); een gast rekent de raaf en de sjaal zelf (`joyGastStap`). Berichten: `misKoop`, `misVan`, `misNeem`, `misN`, `misUit`, `misHaal`.
   Zijn lijk blijft `JOY.lijkWeg` s liggen in plaats van `MPC.lijkWeg`, zodat de raaf erop kan landen.
 - **Terug na een refresh**: `misBewaar` zit in de stand van `mpTerugBewaar`, en de host stuurt zijn lijst mee in `herin` (`misHerstel`).
 
-Keuzes van Claude, aan Tom gemeld: 3 en 4 van de 6 knikkers, een envelop per potje, 45 punten in de score voor Joyembe, geen mislukking als je neergaat, en de teksten
+Keuzes van Claude, aan Tom gemeld: 3 en 4 van de 6 knikkers, 45 punten in de score voor Joyembe, geen mislukking als je neergaat, en de teksten
 bij `MIS.hulp` en `MIS.kort`.

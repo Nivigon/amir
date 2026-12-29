@@ -1802,6 +1802,7 @@ async function missieProef(R){
   meld(await tot(H.page, () => pvp.coop.mis && pvp.coop.mis.length === 1, null, 8000), 'host: hij weet dat de gast opende', await ev(H, () => pvp.coop.mis));
   meld(await ev(H, () => misS.hulp.length === 1 && misMeldingAan() && /Help/.test(document.querySelector('#misml .x').textContent) && /killing blow/.test(document.querySelector('#misml .x').textContent)), 'host: de zijmelding om te helpen', await ev(H, () => document.querySelector('#misml .x').textContent));
   await schiet(H, 'hulp');
+  meld(await ev(H, () => { misS.bod = [pvp.coop.ronde, true]; return !misTeKoop() && /already has/.test(mpcWinkelNiet(MPC_WINKEL.find(q => q.k === 'missie'))); }), 'host: geen tweede missie in dit potje');
   meld(await ev(G, () => misS.hulp.length === 0 && misS.fase === 'lezen'), 'gast: leest, en krijgt zichzelf niet als hulp');
   await ev(G, () => { misVensterSluit(); misMeldingWeg(); }); await ev(H, () => misMeldingWeg());
   // de ronde waarin hij komt; de rest van de rij eruit
@@ -1827,18 +1828,25 @@ async function missieProef(R){
   meld(await tot(G.page, () => { const s = bandieten.find(s => s.joy); return s && ['neer', 'lijk'].includes(s.raaf.fase); }, null, 20000), 'gast: de raaf landt op zijn lijk');
   let r = await ev(H, () => { const g = pvp.coop.goud; misHaal(); return [pvp.coop.goud - g, misHaalKan(), misJerMoet()]; }); meld(r[0] === 15 && !r[1] && r[2], 'host haalt precies 15 goud, voor de gast ligt er nog iets', r);
   await ev(G, () => misHaal()); meld(await ev(G, () => misS.fase === 'zak' && invLijst().includes('mzak')) && await tot(H.page, () => !misJerMoet(), null, 5000), 'gast haalt de zak, nu ligt er niets meer');
+  // een nieuw potje nagedaan: allebei kopen ze tegelijk, de host was eerst en de gast krijgt zijn goud terug
+  for (const r of R) await ev(r, () => { const C = pvp.coop; C.mis = []; delete C.misVan; delete C.misVast; misS = misNieuw(); buitZet('mzak', false); });
+  const goudG = await ev(G, () => pvp.coop.goud);
+  await ev(H, () => { pvp.coop.misVan = 0; }); await ev(G, () => { misGekocht(); misOpen('missie'); misVraag(true); });
+  meld(await tot(G.page, () => misS.fase === 'geen' && !invLijst().includes('missie') && !misVensterAan() && pvp.coop.misVan === 0, null, 8000), 'gast: te laat, de envelop is weg'); await wacht(500);
+  meld(await ev(G, g => pvp.coop.goud - g, goudG) === 20 && await ev(H, () => !pvp.coop.mis.length), 'gast: 20 goud terug, en de host telt geen missie');
+  meld(await ev(H, () => { const C = pvp.coop; C.misVan = 9; const r = misVrij(); C.misVan = 0; return r && !misVrij(); }), 'koper weg met een dichte envelop: de missie is weer vrij');
   // de tweede missie: de host koopt, de gast geeft de laatste klap
   await ev(H, () => { const C = pvp.coop; C.fase = 'proef'; C.rij = []; for (const q of MPC_LIJSTEN) mpcZet(q, []); });
-  await open(H); await ev(H, () => misVensterSluit()); meld(await tot(G.page, () => misS.hulp.length === 1, null, 8000), 'gast: nu helpt hij de host');
+  await open(H); await ev(H, () => misVensterSluit()); meld(await tot(G.page, () => misS.hulp.length === 1, null, 8000), 'gast: nu helpt hij de host'); 
   if (args.includes('--weg')){
-    await ev(H, () => pvpGastWeg(1, 'A player left.')); await wacht(800); meld(await ev(H, () => !!pvp && running && pvp.coop.mis[1].st === 'wacht'), 'de gast is weg: de missie van de host blijft');
+    await ev(H, () => pvpGastWeg(1, 'A player left.')); await wacht(800); meld(await ev(H, () => !!pvp && running && pvp.coop.mis[0].st === 'wacht'), 'de gast is weg: de missie van de host blijft');
   } else {
     await komt(); await dood(1);
     meld(await tot(H.page, () => misS.fase === 'mislukt', null, 5000), 'de gast gaf de laatste klap: Mission failed bij de host', await ev(H, () => misS.waarom)); await schiet(H, 'mislukt');
     meld(await tot(G.page, () => misS.hulp[0].st === 'mislukt', null, 5000), 'gast: ook mislukt', await ev(G, () => misS.hulp[0].waarom));
     meld(await ev(H, () => !misJerMoet() && !misHaalKan()), 'niemand krijgt iets');
     // terug na een refresh: de stand gaat mee, en wat er intussen gebeurde ook
-    const st = await ev(G, () => { misS.fase = 'zak'; misS.hulp[0].st = 'actief'; const b = JSON.parse(JSON.stringify(misBewaar())); misS = misNieuw(); return b; });
+    const st = await ev(G, () => { misS.fase = 'zak'; misS.gehad = true; misS.hulp[0].st = 'actief'; const b = JSON.parse(JSON.stringify(misBewaar())); misS = misNieuw(); return b; });
     r = await ev(G, ([st, L]) => { misHerstel(st, L); return { f: misS.fase, h: misS.hulp.map(q => q.st), g: misS.gehad }; }, [st, await ev(H, () => pvp.coop.mis.map(M => [M.i, M.p, M.st, M.d, M.d != null ? mpSpelerNoem(M.d) : '']))]);
     meld(r.f === 'zak' && r.h.join() === 'mislukt' && r.g, 'terug na een refresh: de zak is er nog, en de missie van de host is intussen mislukt', r);
   }

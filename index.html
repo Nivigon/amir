@@ -63904,7 +63904,7 @@ const MIS = {
 var misS = misNieuw();
 let misEl = null, misWoorden = [], misSnd = null, misRafId = 0, misLogAan = false, misBannerT = 0;
 function misNieuw(){ return { fase: 'geen', v: null, m: null, vraag: false, waarom: '', komT: 0, gekomen: false, klaarT: 0, nieuw: false, sb: false,
-  hulp: [], gehad: false, bod: null }; }             // hulp: de missies van teamgenoten {i, p, naam, st, waarom}; gehad: een envelop per potje; bod: [ronde, heeft Jeradi er een?]
+  hulp: [], gehad: false, bod: null }; }             // hulp: de missie van een teamgenoot {i, p, naam, st, waarom}; gehad: ik had de missie van dit potje; bod: [ronde, heeft Jeradi er een?]
 function misTest(){ return !!(running && !(typeof pvp !== 'undefined' && pvp) && (sandbox ? misS.sb : level && level.missie)); }   // Joyembe: Test 1 en de sandbox
 function misCoop(){ return !!(running && typeof pvp !== 'undefined' && pvp && pvp.coop && !pvp.coop.ep && !pvp.dw); }             // Survival, samen of alleen
 function misAan(){ return misTest() || misCoop(); }
@@ -64158,28 +64158,41 @@ MENUBALK.unshift({ k: 'quest', toets: 'L', img: () => MIS.dir + 'questlog.webp',
 // het iedereen ('misN'): de anderen krijgen hem als hulp in hun questlog. Sterft hij, dan kijkt de host van wie de laatste klap was
 // ('misUit'). Bij Jeradi haalt ieder zijn eigen beloning (misHaal, 'misHaal'); zolang er nog iets ligt komt Jeradi elk bezoek (misJerMoet).
 function misKan(){ return misCoop() && !mpcKaart().arena && !mpcKaart().karavaan; }
-// heeft Jeradi dit bezoek een envelop voor mij? Een knikker per bezoek, en een envelop per potje
+// Een missie per potje voor het hele team (Tom, 29-12-2026). C.misVan: wie de envelop kocht, C.misVast: hij is geopend. De host beslist
+// (misClaim), dus kopen er twee tegelijk, dan krijgt de tweede zijn goud terug (misKwijt). Is de koper weg met een dichte envelop, dan
+// is de missie weer vrij.
+function misVrij(){ const C = pvp.coop; return !C.misVast && (C.misVan == null || !pvp.spelers.includes(C.misVan)); }
+function misClaim(p){                                // de host: speler p kocht de envelop; false: een ander was eerst
+  const C = pvp.coop, mag = C.misVan === p || misVrij();
+  if (mag) C.misVan = p;
+  pvpZend({ t: 'misVan', w: C.misVan });
+  return mag;
+}
+function misKwijt(){                                 // een ander was eerst: de envelop weg en het goud terug
+  if (!['brief', 'lezen', 'melding', 'actief'].includes(misS.fase)) return;
+  misS.vraag = false; misVensterSluit(true); misMeldingWeg(); misLogDicht();
+  buitZet('missie', false); invHud(); misS.fase = 'geen'; misS.nieuw = false; misS.gehad = false; misGoud(MIS.prijs);
+  flashHint('A teammate already has this mission: ' + MIS.prijs + ' gold back', 4000);
+}
+// heeft Jeradi dit bezoek een envelop voor mij? Een knikker per bezoek, zolang niemand in dit potje de missie heeft
 function misTeKoop(){
-  const C = pvp.coop, K = MIS.coop; if (!misKan() || C.ronde + 1 < K.vanaf || misS.gehad || misS.fase !== 'geen') return false;
+  const C = pvp.coop, K = MIS.coop; if (!misKan() || C.ronde + 1 < K.vanaf || !misVrij() || misS.gehad || misS.fase !== 'geen') return false;
   if (!misS.bod || misS.bod[0] !== C.ronde){ const raak = stokAan() ? K.raakStok : K.raak; misS.bod = [C.ronde, mpcZak('misEnvelop', Array.from({ length: K.knikkers }, (_, i) => i < raak))]; }
   return misS.bod[1];
 }
-function misGekocht(){ misS.fase = 'brief'; misS.nieuw = true; misS.gehad = true; buitZet('missie'); nieuwGevonden('missie'); invHud(); misMaak(); }
+function misGekocht(){ misS.fase = 'brief'; misS.nieuw = true; misS.gehad = true; buitZet('missie'); nieuwGevonden('missie'); invHud(); misMaak();
+  if (pvp.host) misClaim(pvp.mij); else { pvp.coop.misVan = pvp.mij; pvpZendAan(0, { t: 'misKoop' }); } }
 function misNeem(){ if (pvp.host) misNeemVan(pvp.mij); else pvpZendAan(0, { t: 'misNeem' }); }
 // de host: speler p opende zijn envelop
 function misNeemVan(p){
-  const C = pvp.coop, L = C.mis || (C.mis = []); if (L.some(M => M.p === p)) return;
-  const M = { i: L.length, p, n: 0, st: 'wacht', open: [] }; M.n = misPlan(C, L); L.push(M);
+  const C = pvp.coop, L = C.mis || (C.mis = []); if (L.length || !misClaim(p)) return;
+  const M = { i: L.length, p, n: 0, st: 'wacht', open: [] }; M.n = misPlan(C); L.push(M); C.misVast = true;
   pvpZend({ t: 'misN', i: M.i, w: p }); misNieuwVan(M.i, p);
 }
-// in welke ronde: een van de rondes voor de volgende winkel, een per ronde; zijn die op, dan die van het rondje daarna
-function misPlan(C, L){
-  const na = pvp.regels.coop.winkelNa || 3, eerst = Math.max(MIS.coop.vanaf, C.ronde + (C.fase === 'wacht' && C.klok < MIS.coop.laatst ? 2 : 1));
-  for (let n = eerst; ; ){
-    const eind = Math.ceil(n / na) * na, vrij = [];
-    for (; n <= eind; n++) if (!L.some(M => M.st === 'wacht' && M.n === n)) vrij.push(n);
-    if (vrij.length) return vrij[Math.floor(Math.random() * vrij.length)];
-  }
+// in welke ronde: een van de rondes voor de volgende winkel
+function misPlan(C){
+  const na = pvp.regels.coop.winkelNa || 3, eerst = Math.max(MIS.coop.vanaf, C.ronde + (C.fase === 'wacht' && C.klok < MIS.coop.laatst ? 2 : 1)), eind = Math.ceil(eerst / na) * na;
+  return eerst + Math.floor(Math.random() * (eind - eerst + 1));
 }
 // de host, bij het begin van ronde n: komt hij? Is de koper even weg, dan wacht zijn missie een ronde
 function misRonde(n){
@@ -64190,6 +64203,7 @@ function misRonde(n){
 function misHp(n){ const [b, per, max] = MIS.coop.hp; return Math.min(max, b + Math.max(0, Math.floor((n - MIS.coop.vanaf) / per))); }
 // bij iedereen: speler p heeft een missie. Joyembe en zijn wachten laden alvast
 function misNieuwVan(i, p, stil){
+  pvp.coop.misVan = p; pvp.coop.misVast = true;
   joyLaad(); if (p === pvp.mij || misS.hulp.some(H => H.i === i)) return;
   const naam = mpSpelerNoem(p) || 'your teammate';
   misS.hulp.push({ i, p, naam, st: 'actief', waarom: '' });
@@ -64229,21 +64243,25 @@ function misJerMoet(){ return (pvp.coop.mis || []).some(M => M.open.some(p => pv
 function misWinkel(){ if (misS.fase === 'mislukt') misS.fase = 'geen'; misS.hulp = misS.hulp.filter(H => H.st !== 'mislukt'); }
 // terug na een refresh (MP_TERUG): mijn stand (st) en wat de host intussen weet (L: [i, p, st, d, naam])
 function misBewaar(){ return { f: misS.fase, w: misS.waarom, h: misS.hulp, g: misS.gehad ? 1 : 0, b: misS.bod }; }
-function misHerstel(st, L){
+function misHerstel(st, L, van){                      // van: wie de envelop kocht (C.misVan)
   if (!misCoop()) return;
   if (st && typeof st === 'object'){
     misS.fase = st.f === 'lezen' || st.f === 'melding' ? 'actief' : MIS.log[st.f] || st.f === 'mislukt' ? st.f : 'geen';
     misS.waarom = String(st.w || ''); misS.gehad = !!st.g; misS.bod = Array.isArray(st.b) ? st.b : null; misS.hulp = Array.isArray(st.h) ? st.h : [];
   }
+  if (van != null){ pvp.coop.misVan = van; if (van !== pvp.mij && misS.fase === 'brief') misKwijt(); }
   for (const [i, p, s, d, naam] of Array.isArray(L) ? L : []){
+    pvp.coop.misVast = true;
     if (p === pvp.mij && s !== 'gelukt' && s !== 'mislukt'){ misS.fase = 'actief'; misS.gehad = true; }
     if (s === 'wacht' || s === 'er') misNieuwVan(i, p, true); else misUitVan(i, p, d, String(naam || 'Someone else'));
   }
 }
 function misOntvang(m){                              // de berichten van de missie
   if (m.t === 'misNeem'){ if (pvp.host) misNeemVan(m.p); }
+  else if (m.t === 'misKoop'){ if (pvp.host) misClaim(m.p); }
   else if (m.t === 'misHaal'){ if (pvp.host) misHaalVan(m.p); }
   else if (pvp.host || pvp.herin) return;
+  else if (m.t === 'misVan'){ pvp.coop.misVan = m.w; if (m.w !== pvp.mij) misKwijt(); }
   else if (m.t === 'misN') misNieuwVan(m.i, m.w);
   else if (m.t === 'misUit') misUitVan(m.i, m.w, m.d, String(m.naam || 'Someone else'));
 }
@@ -115867,7 +115885,7 @@ function mpTerugAan(conn, tok){
   if (mk) delete C.wkKlaar[p];                        // op het marktplein is hij weer niet Ready
   pvpStuur(pe, { t: 'herin', p: 0, regels: pvp.regels, spelers: pvp.spelers, run: pvp.run || null, i: C.ep ? C.ep.i : undefined,
                  w: pvp.wapen[p] || null, vu: oud.vu ? 1 : undefined, br: pvp.broek[p] || null,   // zijn wapen en outfit uit de lobby: zonder speelde een stokspeler na een refresh met de speer
-                 mis: C.mis ? C.mis.map(M => [M.i, M.p, M.st, M.d, M.d != null ? mpSpelerNoem(M.d) : '']) : undefined,   // de Mystery Missions (MIS)
+                 mis: C.mis ? C.mis.map(M => [M.i, M.p, M.st, M.d, M.d != null ? mpSpelerNoem(M.d) : '']) : undefined, mv: C.misVan,   // de Mystery Mission (MIS), en wie hem kocht
                  r: C.ronde, s: C.score, k: C.kills, f: C.fase, v: mpcVersieNu, ws: mpcWachtWakker ? 1 : 0, kvEp: C.kivEp || null, pat: C.patTot ? [C.patVan, C.patTot] : null,
                  wk: C.inWinkel && !mk ? { g: !!C.winkelGeheim, kv: C.winkelKiv || null } : null,
                  wijk: wijkAan() ? { cp: wijkS.cp, van: wijkS.van, g: wijkS.gevallen, tr: wijkS.truc ? 1 : 0, s: wijkS.soort } : undefined,   // The Back Streets: het laatste stuk, het trucje en het paneel dat er staat
@@ -115914,7 +115932,7 @@ function mpTerugStart(m){
   if (Array.isArray(m.pat)){ C.patVan = m.pat[0] | 0; C.patTot = m.pat[1] | 0; }   // de ingehuurde patrouilles (PATROUILLE)
   if (m.wk){ C.winkelGeheim = !!m.wk.g; C.winkelKiv = m.wk.kv || null; C.winkelStraks = true; }   // de anderen zijn in de winkel
   const R = mpTerugLees();
-  pvp.herin = { st: R && R.st && R.run && R.run === pvp.run ? R.st : null, mis: m.mis };
+  pvp.herin = { st: R && R.st && R.run && R.run === pvp.run ? R.st : null, mis: m.mis, mv: m.mv };
   mpCoopHud();
 }
 // geladen: mijn spullen terug, naast een levende teamgenoot, en weer neer als ik dood was
@@ -115953,7 +115971,7 @@ function mpTerugNaLos(){
     if (st.ilv && !st.dood && ['los', 'vast', 'glij'].includes(st.ilv.st)) ilv = { st: st.ilv.st, t: +st.ilv.t || 0, n: st.ilv.n | 0, doel: ILUVATAR.kills, r: st.ilv.r | 0, op: 1 };   // het paarse leven (ILUVATAR)
     speerOrdeVuil = true; speerSorteer(); setSpearLabel(); hppotionHud(); invHud(); balkHud();
   }
-  misHerstel(st && st.mis, H && H.mis);               // de Mystery Mission, met wat er gebeurde terwijl ik weg was (MIS)
+  misHerstel(st && st.mis, H && H.mis, H && H.mv);               // de Mystery Mission, met wat er gebeurde terwijl ik weg was (MIS)
   // naast een levende teamgenoot (de host eerst), op zijn hoogte; anders blijft de startplek
   // niet met pvpAnderen: die wacht op het eerste beeld (g), en 'los' kan daarvoor al komen. Dan bleef je op de startplek staan
   const wie = pvp.spelers.find(q => q !== pvp.mij && pvp.anders[q] && pvp.anders[q].nu && !pvp.anders[q].nu.d);
@@ -121717,6 +121735,7 @@ function mpcWinkelNiet(q, vast){
   else if (q.stand && q.stand.w && wardAnderWakker(q.stand)) r = 'Only one ward can be awake.';
   else if (q.k === 'kalebas' && (mpcKalebasTas() || vast != null) && invVol()) r = 'Your bag is full.';   // het Duel (en terugkopen): de kalebas gaat in je tas
   else if (q.k === 'kalebas' && !mpcKalebasTas() && vast == null && lives >= levensStart()) r = 'Your lives are full.';
+  else if (q.k === 'missie' && misCoop() && !misVrij()) r = 'A teammate already has this mission.';   // hij kocht hem terwijl jouw kistje open stond (MIS)
   else if (MPC_REVIVE.includes(q.k) && !mpcZhZien()) r = 'Only with a teammate.';
   else if (q.k === 'zilverhart' && zhCarry >= ZH.max) r = 'You already carry a Silver Pride.';
   else if (q.k === 'phoenix' && zhCarry >= ZH.max) r = 'You already carry an Impundulu Seed.';

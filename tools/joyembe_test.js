@@ -141,9 +141,9 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
     let r = await ev(() => { const C = pvp.coop, tel = (ronde, stok) => { const o = stokAan; if (stok) stokAan = () => true; C.zakken = {}; let n = 0; for (let i = 0; i < 6; i++){ misS.bod = null; C.ronde = ronde; n += misTeKoop() ? 1 : 0; } stokAan = o; misS.bod = null; return n; };
       return [tel(3), tel(5), tel(6), tel(6, true)]; });
     kijk(r.join() === '0,3,3,4', 'de zak: niet voor de winkel van ronde 6, dan 3 van 6, met de stokken 4', r);
-    r = await ev(() => { const C = pvp.coop, uit = {}; for (const [ronde, fase, klok] of [[6, 'winkel', 0], [7, 'golf', 0], [8, 'wacht', 3], [9, 'winkel', 0], [2, 'winkel', 0]]){ C.ronde = ronde; C.fase = fase; C.klok = klok; const S = new Set(); for (let i = 0; i < 60; i++) S.add(misPlan(C, [])); uit[ronde + fase] = [...S].sort((a, b) => a - b).join(); }
-      C.ronde = 6; C.fase = 'winkel'; uit.bezet = misPlan(C, [{ st: 'wacht', n: 7 }, { st: 'wacht', n: 8 }]); uit.vol = [...new Set(Array.from({ length: 60 }, () => misPlan(C, [7, 8, 9].map(n => ({ st: 'wacht', n })))))].sort((a, b) => a - b).join(); return uit; });
-    kijk(r['6winkel'] === '7,8,9' && r['7golf'] === '8,9' && r['8wacht'] === '10,11,12' && r['9winkel'] === '10,11,12' && r['2winkel'] === '6' && r.bezet === 9 && r.vol === '10,11,12', 'hij komt voor de volgende winkel, een per ronde', r);
+    r = await ev(() => { const C = pvp.coop, uit = {}; for (const [ronde, fase, klok] of [[6, 'winkel', 0], [7, 'golf', 0], [8, 'wacht', 3], [9, 'winkel', 0], [2, 'winkel', 0]]){ C.ronde = ronde; C.fase = fase; C.klok = klok; const S = new Set(); for (let i = 0; i < 60; i++) S.add(misPlan(C)); uit[ronde + fase] = [...S].sort((a, b) => a - b).join(); }
+      return uit; });
+    kijk(r['6winkel'] === '7,8,9' && r['7golf'] === '8,9' && r['8wacht'] === '10,11,12' && r['9winkel'] === '10,11,12' && r['2winkel'] === '6', 'hij komt voor de volgende winkel', r);
     kijk(await ev(() => [6, 8, 9, 12, 15, 30].map(misHp).join()) === '6,6,7,8,9,9', 'zijn levens groeien mee, hooguit 9');
     await ev(() => { pvp.coop.zakken = { misEnvelop: [true] }; pvp.coop.jerZak = [true]; misS.bod = null; }); await winkel(6); await bijJer();
     await ev(() => eDruk()); await tot(() => jerWaar.mijnUI && winkelUIAan, 9000); await wacht(500); await ev(() => kivSel(4)); await wacht(300); await schiet('kistje');
