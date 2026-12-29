@@ -73,6 +73,10 @@ let fout = 0; const ok = (o, t, i) => { console.log((o ? 'OK   ' : 'FOUT ') + t 
     await T('k'); ok(!(await zien(p)).boek, 'niet over het paneel'); await p.evaluate(() => wijkDicht());
     await p.evaluate(() => { kbO().g.hyena = 1; kbOpenen(); kbKies('hyena'); }); await p.mouse.move(100, 1000); await p.waitForTimeout(300); await p.screenshot({ path: D + 'stap2_guide.png' });
     const past = await p.evaluate(() => KB.soorten.map(s => { kbKies(s.id); const r = document.querySelector('.kbrechts'), l = document.querySelector('.kblijst'); return r.scrollHeight <= r.clientHeight && l.scrollHeight <= l.clientHeight ? '' : s.id; }).filter(Boolean)); ok(!past.length, 'elke bladzijde past', past);
+    // de volste bladzijde: de guide wel, maar nog nooit gedood (een regel erbij), in beide talen
+    const krap = await p.evaluate(() => { const o = kbO(), g = o.g, b = o.b, uit = []; o.g = {}; o.b = {}; KB.soorten.forEach(s => { o.b[s.id] = 1; });
+      for (const t of ['en', 'nl']){ taalZet(t); for (const s of KB.soorten){ kbKies(s.id); const r = document.querySelector('.kbrechts'); if (r.scrollHeight > r.clientHeight) uit.push(t + ' ' + s.id + ' ' + (r.scrollHeight - r.clientHeight)); } }
+      o.g = g; o.b = b; taalZet('en'); kbToon(); return uit; }); ok(!krap.length, 'elke bladzijde past ook als je hem nog niet doodde', krap);
     // op Nederlands: de koppen en de telling vertaald, elke bladzijde past nog, en [V] is een toetsje
     const nl = await p.evaluate(() => { const b = kbVan('bandit'), oud = b.zwak; taalZet('nl'); b.zwak = 'Roll [V].'; kbKies('bandit'); const r = document.querySelector('.kbrechts'), l = document.querySelector('.kblijst');
       const uit = { kop: r.querySelector('.kbzwak b').textContent, toets: r.querySelector('.kbzwak kbd').textContent, tel: / van \d+ verslagen$/.test(document.querySelector('.kbtel').textContent) }; b.zwak = oud;
