@@ -29671,7 +29671,8 @@ const IMP = {
   donk: 0.6, donkVoor: 1.5, donkIn: 1, donkUit: 0.9,
   blVoor: 0.42, blNa: 0.22, blKern: 0.8, blGloed: 0.5, blGrillig: 1, blTak: 4, blBol: 0.35, blVorm: 1, flits: 0.3,
   zuilStart: 0.02, zuilDuur: 1.3, zuilHoog: 1.6, zuilBreed: 1, zuilDek: 0.85, gvBreed: 2.6, gvHoog: 0.36, gvDuur: 2.4,
-  vlStart: 0.3, vlDuur: 2.3, vlOpen: 0.4, vlBlijf: 0.3, vlGroot: 0.7, vlDek: 0.6, vlStand: 0, vlSlag: 1, vlX: -0.03, vlY: 0.56,
+  vlStart: 0.3, vlDuur: 2.3, vlOpen: 0.4, vlBlijf: 0.3, vlGroot: 0.7, vlDek: 0.6, vlStand: 0, vlSlag: 1,
+  vlPlek: { speer: [0.011, 0.794, 0.123, 0.793], stok: [-0.009, 0.788, 0.088, 0.779], vuur: [-0.036, 0.747, 0.073, 0.745] },   // per wapen waar ze op zijn rug vastzitten: x en y van de voorste, dan van de achterste (kijkend naar links; Tom, 29-12-2026)
   amStart: 0.35, amDuur: 1.2, amGroei: 0.9, amGloed: 0.9, asStart: 0.5, asDuur: 3.2, asAantal: 55, asBreed: 3.6,
   vleugel: 'items/phoenix/vleugel.webp',
   plank: 0.12             // op een galerij, brug of richel groeien de wortels hooguit zo ver (keer hun diepte): eronder is lucht
@@ -29814,16 +29815,17 @@ function impWie(z){
   if (pvp && z.voor === pvp.mij) return dead ? null : { x: playerX(), h: ph, f: facing };
   const g = pvp && pvp.anders[z.voor] && pvp.anders[z.voor].g; return g && !g.d ? { x: g.x, h: g.h || 0, f: g.f } : null;
 }
-function impVleugelsTeken(sx, y, A, te, f){          // op zijn rug: ze vouwen open terwijl hij verschijnt, en doven weer (12 stappen in het vel)
+function impWapen(p){ return mpVuurVan(p) ? 'vuur' : pvp && pvp.wapen[p] === 'stok' ? 'stok' : 'speer'; }
+function impVleugelsTeken(sx, y, A, te, f, wapen){          // op zijn rug: ze vouwen open terwijl hij verschijnt, en doven weer (12 stappen in het vel)
   const S = IMP, u = (te - S.vlStart) / S.vlDuur; if (u <= 0 || u >= 1 || !impVleugel || !imgReady(impVleugel)) return;
-  const s = te - S.vlStart, o = impZacht(0, S.vlOpen, u), weg = impZacht(S.vlOpen + (1 - S.vlOpen) * S.vlBlijf, 1, u), i = Math.min(11, Math.floor(weg * 11.99)), D = impDoeken(), g = D.v.getContext('2d'), e = D.e.getContext('2d'), k = A * S.vlGroot / 260;
+  const s = te - S.vlStart, o = impZacht(0, S.vlOpen, u), weg = impZacht(S.vlOpen + (1 - S.vlOpen) * S.vlBlijf, 1, u), i = Math.min(11, Math.floor(weg * 11.99)), D = impDoeken(), g = D.v.getContext('2d'), e = D.e.getContext('2d'), k = A * S.vlGroot / 260, P = S.vlPlek[wapen] || S.vlPlek.speer;
   ctx.save(); ctx.translate(sx, y); if (f === 1) ctx.scale(-1, 1);
   for (const kant of [1, -1]){                       // 1: de verre vleugel (iets kleiner), -1: de voorste
     const fa = kant > 0 ? 1.9 : 0, open = impKlem(o * 1.04 - (kant > 0 ? 0.04 : 0)), slag = Math.sin(s * 4.6 + fa * 0.25) * 0.1 * S.vlSlag * o;
     g.clearRect(0, 0, 260, 340); for (let v = 0; v < 340; v += 4) g.drawImage(impVleugel, i % 4 * 260, Math.floor(i / 4) * 340 + v, 260, 4, Math.sin(v * 0.035 + s * 12 + fa) * 3.4 + Math.sin(v * 0.08 + s * 19 + fa) * 1.8, v, 260, 4);
     e.clearRect(0, 0, 420, 560);                     // de schouder zit op (380, 300)
     for (let x = 0; x < 260; x += 2){ const d = Math.max(0, (246 - x) / 246), nx = -d * 246 * (0.22 + 0.78 * open), ny = d * d * (1 - open) * 190 + slag * d * 300 + Math.sin(d * 8 - s * 10 + fa) * 4 * d; e.drawImage(D.v, x, 0, 2, 340, 380 + nx - 1, 55 + ny, 3, 340); }
-    ctx.save(); ctx.globalAlpha *= impKlem(S.vlDek * impZacht(0, S.vlOpen * 0.7, u) * (1 - weg * 0.5)); ctx.translate(A * (S.vlX + 0.05 * kant), -A * S.vlY - A * 0.12 * weg); ctx.scale(kant > 0 ? -0.9 : 1, kant > 0 ? 0.94 : 1); ctx.rotate((S.vlStand + (1 - o) * -28) * Math.PI / 180); ctx.scale(k, k); ctx.drawImage(D.e, -380, -300); ctx.restore();
+    ctx.save(); ctx.globalAlpha *= impKlem(S.vlDek * impZacht(0, S.vlOpen * 0.7, u) * (1 - weg * 0.5)); ctx.translate(A * P[kant > 0 ? 2 : 0], -A * P[kant > 0 ? 3 : 1] - A * 0.12 * weg); ctx.scale(kant > 0 ? -0.9 : 1, kant > 0 ? 0.94 : 1); ctx.rotate((S.vlStand + (1 - o) * -28) * Math.PI / 180); ctx.scale(k, k); ctx.drawImage(D.e, -380, -300); ctx.restore();
   }
   ctx.restore();
 }
@@ -29885,7 +29887,7 @@ function impAchter(z, sx, groundY, scale, cx){
   impRitueel(z, sx, gy, A, scale, cx, false);
   impGrondTeken(z, sx, gy, A, t, te); impVonkenTeken(z, sx, gy, A, t, te);
   if (te < 0.12 && zhZaadImg && imgReady(zhZaadImg)){ const s = te < 0 ? zhSlagNu(t, S.opbouw) * S.hart : 0, h = A * ZH.hartH * (1 + 0.12 * s), w = h * zhZaadImg.naturalWidth / zhZaadImg.naturalHeight; ctx.save(); ctx.globalAlpha *= 1 - impKlem(te / 0.12); ctx.translate(sx, gy(z.h) + 3); ctx.rotate(-0.12); ctx.drawImage(zhZaadImg, -w / 2, -h, w, h); ctx.restore(); }
-  const P = te > S.vlStart ? impWie(z) : null; if (P) impVleugelsTeken(cx + (P.x - world), gy(P.h), A, te, P.f);
+  const P = te > S.vlStart ? impWie(z) : null; if (P) impVleugelsTeken(cx + (P.x - world), gy(P.h), A, te, P.f, impWapen(z.voor));
 }
 function impVoor(){
   for (const z of zhLijst){ if (!z.vuur || !z.scherm) continue;
