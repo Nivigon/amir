@@ -3,7 +3,7 @@
 De man met de rode jas die messen uit zijn jas trekt. Een elite, ongeveer zo zwaar als Reinier, geen baas (regel 12). In Test Lab,
 Elite tests, N'dondo: **N'dondo: Test 1** (`NANDO_1`, je bestuurt hem zelf, zonder tegenstander) en **N'dondo: Test 2** (`NANDO_2`, Amir vecht
 tegen hem), en **N'dondo: Test 3** (`NANDO_3`, letterlijk Test 2 met een andere timing, zie hieronder). Ook in de sandbox (knop N'dondo), en als optie in
-Survival en Co-op. **Overal geldt de versie van Test 3** (`nanTempoAan`), behalve in Test 1 en 2: Test 2 blijft de oude versie, als vergelijking (28-12-2026).
+Survival en Co-op. **N'dondo: Test 4, Correctie animaties 1** (`NANDO_4`) is een proef bovenop Test 3 (`NAN_FIX`, zie hieronder). **Overal geldt de versie van Test 3** (`nanTempoAan`), behalve in Test 1 en 2: Test 2 blijft de oude versie, als vergelijking (28-12-2026).
 
 ## Hem zelf besturen (NAN, N'dondo: Test 1)
 
@@ -64,7 +64,7 @@ variant in `reinieren` (`s.nando`), zoals Reina: `makeNando`, `updateNando`, `hi
   speelt dat het level uit (`level.eindElite`). Geen drop.
 - **Het paneel** N'dondo: tune (`level.nandoTune`, `NDO.schuif`): levens, rensnelheid, waarschuwing, pauze, speren (van 5), grondklap (van 3), vuur (van 3), tijd
   tussen reacties, begin tweede helft, lichtworp aan of uit, pauze voor hij valt. Bewaard in de browser.
-- **Test:** `node tools/nando_gevecht_test.js [map] [--level=3] [--deel=...]`.
+- **Test:** `node tools/nando_gevecht_test.js [map] [--level=3 of 4] [--deel=...]`.
 
 ### De timing van Test 3 (`NAN_TEMPO`, Tom, 28-12-2026; ook in Survival, Co-op en de sandbox)
 
@@ -104,6 +104,25 @@ waarschuwing hing op het eerste beeld. Amirs tweede stokslag doet zijn zwaai in 
 
 **De les voor elke nieuwe vijand:** Grok geeft de beweging, niet de timing. Zet na het knippen altijd zelf drie stukken: aanloop die hangt op
 het verste punt, haal van 16 tot 25 ms per beeld, klap even stil, vlot herstel. Reina's stoot en dash hebben hetzelfde probleem (ideeënlijst van Tom).
+
+### Correctie animaties 1 (`NAN_FIX`, N'dondo: Test 4, Tom, 29-12-2026)
+
+Tom miste iets in de feel. De analyse: geen aanloop en geen boog in de kruishaal, hij viel stil voor een slag, harde knippen tussen houdingen, en een treffer op hem
+voelde licht. Test 4 is letterlijk Test 3 met `nandoFix: true` (`nanFixAan`); **alle andere plekken zijn niet veranderd**, tot Tom gekeurd heeft. Alleen bestaande beelden.
+
+- **De kruishaal** begint met de houw uit de clip van de zwaardworp: het zwaard hangt achter zijn schouder (u88, `houd` 4), en gaat van boven naar voren (k92 tot k94). In die
+  drie beelden liet hij het zwaard los; `python3 tools/nando_houw.py` bakt het terug in zijn vuist en zet ze in `nando.json`. Daarna de oude uitval en de haal omhoog.
+- **De wervel** wacht op beeld 1, met twee voeten op de grond (was beeld 3, bevroren op een been). Tijdens elk wachten zakt hij de hele tijd door.
+- **Vaart** (`ndoFixStap`): hij trekt op, slaat uit de ren vanaf 2 Amir, en glijdt met stof zo'n 0,3 Amir door in zijn aanloop. Hoeft hij niet te slaan, dan remt hij (`rem`, uit de sprongclip).
+- **Omdraaien** (`draai`, uit haal4) duurt 0,18 s; pas halverwege wisselt `s.face`.
+- **Overgang en veeg** (`ndoFixTeken`): bij een andere houding vervaagt het vorige beeld in 0,11 s, zoals bij Reinier. Achter de kruishaal een boog uit de lijnen van het blad
+  (`ndoVeeg`); achter de wervels het vorige beeld vaag, want daar draait het blad om hem heen en klopt een platte boog niet.
+- **Een treffer** (`ndoFixRaak`): `geraakt` begint meteen bij de klap (de eerste drie beelden zijn eraf), en hij schuift 0,35 Amir weg (open 0,45). Wankelt hij niet, dan knikt hij en
+  schuift hij 0,12, in een slag 0,05. In rust ademt hij zichtbaar.
+- Levens, schade, de zakken en de wachttijden zijn gelijk. De haal komt vanaf het begin iets later: 0,83 s tot het eerste raakbeeld bij een middelste wachttijd.
+- **Nog niet:** de ren (9 beelden, zo'n 8 per seconde) en de vechthouding hebben nieuwe Grok-clips nodig. Werkt alleen solo; gaat het naar Co-op, dan moeten `draai`, `rem`, de vaart en
+  de duw ook over de lijn (`ndoKl`, `ndoGastBeeld`).
+- Test: `node tools/nando_gevecht_test.js --level=4 --deel=fix`.
 
 ### Zijn zwaard laadt op (`NDO.lading`, Tom, 28-12-2026, overal behalve Test 1 en 2)
 

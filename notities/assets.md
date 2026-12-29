@@ -45,6 +45,7 @@ Welk script draai je na welke wijziging:
 - **De Waterhof** (`design/stad/waterhof/`: de leeuwenfontein en de drie stukken aquaduct, uit de Grok-platen in `bron/`) → `tools/waterhof_knip.py` (de maten die het print in `AQUADUCT` en `WATER.soort.fontein.vormen.leeuw`), daarna `gen-offline-manifest.py`
 - **De stenen boogbrug** (`design/stad/waterhof/brug_boog.png`, uit `bron/brug_boog_uitsnede.jpg`) → `tools/brug_boog_knip.py`, daarna `gen-offline-manifest.py`; een andere plaat vraagt nieuwe maten in `BOOG`
 - **Het nieuwe tasscherm** (`design/tas_ui/`: `tas_basis.png`, `basis_caravan_pack.png`, `laag_*.png`, `vak.png`, `vak_goud.png`, `uitlegbord.png`, uit de Grok-bronnen in `bron/`) → `tools/tas_ui_bak.py` (pip: opencv-python-headless), daarna `gen-offline-manifest.py` zodra het spel ze gebruikt
+- **De houw van N'dondo** (`enemies/nando/beeld/k92` tot `k94`, uit u92 tot u94 en `zwaard.png`) → `tools/nando_houw.py`, daarna `gen-offline-manifest.py`
 - **De kist van N'dondo** (`design/kist_nondo/`, uit de Grok-beelden in `bron/`) → `tools/kist_nondo_knip.py` (het print de maten voor `KIST.nando`), daarna `gen-offline-manifest.py`
 - **Fontein** (`design/stad/fontein.png`, uit de Grok-plaat in `design/stad/bron/fontein.webp`) → `tools/fontein_knip.py`, daarna `gen-offline-manifest.py`; een nieuwe plaat vraagt nieuwe maten in `WATER.soort.fontein`
 - **Winkelspullen, het derde vel** (`design/stad/binnen/spul_*.png`, uit `bron/spullen_vel3.png`) → `tools/spul_knip.py`, daarna `gen-offline-manifest.py`
