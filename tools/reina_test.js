@@ -23,7 +23,7 @@ const srv = http.createServer((q, r) => {
   await page.goto('http://127.0.0.1:' + srv.address().port + '/index.html');
   await page.waitForFunction(() => typeof setLevel === 'function' && typeof REINA_LEVELS !== 'undefined');
   await page.waitForTimeout(1500);
-  await page.evaluate(() => { setLevel(0, REINA_LEVELS); duoKeuzeDoor = true; beginPlay('medium'); });
+  await page.evaluate(() => { setLevel(0, REINA_OUD_LEVELS); duoKeuzeDoor = true; beginPlay('medium'); });
   await page.waitForTimeout(2000);
   await page.evaluate(() => { world = -1300; lives = 99; });   // dichtbij: dan spawnt ze (zoals elke vijand)
   await page.waitForFunction(() => REINA_DATA && reinieren.length, null, { timeout: 30000 });
