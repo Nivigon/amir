@@ -1,4 +1,4 @@
-"""Het geluid van de brandende bandiet in lagen: de basis plus vijf geluiden met elk vier versies (Tom, 29-12-2026: jongere kreet, vlees dat
+"""Het geluid van de brandende bandiet in lagen: de basis plus zes geluiden met elk vier versies (Tom, 29-12-2026: de klap, jongere kreet, vlees dat
 brandt, en de fakkel die uit de wond komt). Schrijft lagen/<naam><versie>.wav en de mix van KEUS als geluid15.wav.
 Opnames uit ElevenLabs: karakters/amir/vuur/brandbandiet/bron/geluid/ . Begint op T0 van de film."""
 import numpy as np,subprocess,sys,os,glob
@@ -7,7 +7,7 @@ from scipy.io import wavfile
 SR=44100; S=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../../sounds'))+'/'
 import sys;sys.path.insert(0,'/tmp/bouw')
 import film13 as F
-KEUS=dict(kreet=1,schroei=4,vlam=2,vlees=2,eruit=4)      # welke versie in het spel zit
+KEUS=dict(klap=1,kreet=1,schroei=4,vlam=2,vlees=2,eruit=4)      # welke versie in het spel zit
 BRON=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../../karakters/amir/vuur/brandbandiet/bron/geluid/')
 T0,TR,TW,TA,TD,TX,TU,TS,TV,EIND=[getattr(F,k) for k in('T0','TR','TW','TA','TD','TX','TU','TS','TV','EIND')]
 TB=F.TB; TR2=F.TR2
@@ -33,8 +33,8 @@ def hart(t,g):
     n=int(.22*SR); u=np.arange(n)/SR; b=np.sin(2*np.pi*(62*u-60*u*u))*np.exp(-u*17); zet(b,t,g); zet(b*.7,t+.17,g)
 v=l('fakkelvuur')
 def ruis(d,lo,hi): return bp(R.standard_normal(int(d*SR)),lo,hi)
-zet(l('vuur/fakkel_zwaai',1.05),T0+.02,.6)
-zet(l('rei_dreun',.8),TR-.01,.85,.5); zet(l('banditpijn',.8,'lowpass=f=1800'),TR+.08,.5)
+zet(l('vuur/fakkel_zwaai'),TR-.14,.6)      # de uithaal: speelt het spel zelf al, valt voor het begin van de mp3
+zet(l('banditpijn',.8,'lowpass=f=1800'),TR+.08,.5)
 zet(l('rei_dreun',1.0,'lowpass=f=500'),TA+.30,.55,.35)      # zijn zware stap
 n=int(.55*SR); zet(ruis(.55,700,3800)*np.interp(np.arange(n)/SR,[0,.08,.55],[0,1,0])**1.5*.5,TB+.42,.16)   # hij blaast zacht door zijn neus
 hart(TB+.55,.95); hart(TB+.14,.95)          # de blik: alles valt stil, alleen zijn hart
@@ -57,6 +57,11 @@ def lang(a,d):            # een aanhoudend geluid doorlussen met een overvloeier
     n=int(d*SR); x=int(.25*SR); u=np.sqrt(np.linspace(0,1,x)); uit=a.copy()
     while len(uit)<n: b=a.copy(); b[:x]*=u; uit=np.concatenate([uit[:-x],uit[-x:]*u[::-1]+b[:x],b[x:]])
     return uit[:n]
+# de klap en de inslag: de houten klap die je van elke fakkelslag kent, met steeds een ander lijf eronder
+for v,K in enumerate([[('houtraak',1.,'',1.1),('rei_dreun',.8,'',.85)],[('houtraak',.82,'',1.2),('brutus_raak',.9,'',1.1),('rei_dreun',1.15,'lowpass=f=300',.75)],[('houtraak',1.,'',.8),('zilverhart_klap',.85,'',.95)],[('houtraak',.9,'',.8),('bijl_raak',.8,'lowpass=f=2600',.8),('rei_dreun',.65,'lowpass=f=420',.9)]],1):
+    laag(f'klap{v}')
+    for f,p,flt,g in K:
+        a=l(f,p,flt); i=np.argmax(np.abs(a)>.25); zet(a[max(0,i-150):],TR-.004,g,.7)      # elk op zijn eigen aanslag gelijkgelegd
 # Amirs krachtkreet, uit zijn eigen kreten en op zijn eigen toonhoogte (was lager en trager, en klonk volwassen). [persen terwijl hij trekt, open als hij loskomt]
 rb=lambda t,p=1.: f'rubberband=tempo={t}:pitch={p}'
 for v,(pers,open_) in enumerate([(('amirpijn2',rb(.72)),('amirpijn4',rb(.9))),(('amirpijn3',rb(.72)),('amirpijn5',rb(.9))),(('amirpijn5',rb(.72,1.06)),('amirpijn2',rb(.85,1.06))),(None,('amirpijn3',rb(.8)))],1):
