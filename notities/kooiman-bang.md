@@ -79,13 +79,17 @@ Co-op Episode). De stamp en de vogel verdwijnen voorlopig, "maar houden we in de
   stuurt `kooiDeuk` (`mpcKooiDeukVanGast`), niet via `mpcHitDoor`, anders gaf een Ardhi-speer er een leven voor.
   Sinds 29-12-2026 zie je elke treffer ook goed: de kooi licht wit op (`kooiFlits`), schudt harder, de vonken spatten aan Amirs kant (ze kwamen aan de
   achterkant) en bij het duwen blijft hij na elke treffer schever staan (`kooiScheef`, `KOOI_DEUK.scheef`).
+  **De kooibalk** (`kooiBalk`, `kooiBalkVol`, `kooiBalkAan`, Tom 29-12-2026): onder zijn health-balk staan drie ijzeren vakjes, een per treffer die de kooi
+  nog houdt. Alleen met `hpBalk`, en niet zolang hij de kooi kwijt is of losliet. Een gast ziet hetzelfde (`s.deuk` gaat met de stand mee).
+  **De klank** (`kooiKlank`, `KOOI_KLANK`, Web Audio, geen bestand): een zware metalen klank over de `banClang` heen. Een treffer die telt klinkt vol
+  en elke keer lager, een die niet telt (stokken, mes) dof en kort.
   Proef: `node tools/kooi_deuk_test.js`, met een gast `tools/mptest.js --kooiman`.
 - **De fakkel van de vuurspuwer** (`vsRaak`, `vsKooiStop`, Tom 24-12-2026): in zijn open moment breekt hij de kooi zoals elk wapen, gedekt gaat de schade door
   de kooi heen en breekt de zware klap zijn slag af. Zie "De kooiman" bij Mwenge 9 in `notities/vuurspuwer.md`.
 - **De hete kooi** (`KOOI_HEET`, `kooiHeetStap`, `kooiLaatLos`, `kooiLosStap`, `kooiLosTeken`, `kooiGloed`, Tom 25-12-2026). Een uitweg voor Torch,
   geen kill. Staat hij `na` (0,8 s, echte tijd) in verkoolde grond (`vsKoolStap` zet `_vuurIn` en `_vuurVan`), dan gloeit zijn kooi op
   (`s.heet`, 0 tot 1; buiten het vuur dooft hij in `koel`) en laat hij hem los, ook in de aanloop van zijn slag. De kooi blijft staan
-  (`s.kooiLos`: `x`, `base`, `face`), hij doet een stap terug (`stap`) en na `los` (2,2 s) loopt hij terug, pakt hem op en duwt weer; samen zo'n 3 s.
+  (`s.kooiLos`: `x`, `base`, `face`), hij doet een stap terug (`stap`) en na `los` (2,7 s, was 2,2 tot 29-12-2026) loopt hij terug, pakt hem op en duwt weer; samen zo'n 3,5 s.
   Zolang rol je erlangs. Een treffer kost hem dan zijn kooi, niet zijn leven (`kooiRaakbaar`, `hitKooiman`), en brandt hij dood, dan valt de
   losse kooi om. Een keer per vuur (`_heetVuur`): in een nieuw vuur weer. In zijn slag gloeit de kooi niet zichtbaar: die zit in dat beeld gebakken.
   Alleen met de kit van Mwenge 13 (`kooiHeetAan`: Survival, Co-op, Mwenge 13), niet in de oudere Mwenge-levels; in de sandbox de knop **Hete kooi**

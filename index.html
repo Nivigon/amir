@@ -79258,7 +79258,7 @@ function kovuIcoTeken(sx, topY, s, scale){
   if (!s || !(s.kovuG > 0.02) || s.hp <= 0 || s.state === 'dood') return;
   if ((kovuWakker || kovuAnderen.length) && kovuTraagK(s) >= 1) return;   // wakker maar buiten bereik: niet trager, geen teken
   const ah = CHAR_H * scale, h = hpBalkHoog(ah), w = ah * HP_BALK_MAAT.breed;
-  const r = Math.max(5, ah * 0.034), x = sx - w / 2 + r, y = topY - ah * 0.1 + r + Math.max(1.5, ah * 0.008);
+  const r = Math.max(5, ah * 0.034), x = sx - w / 2 + r, y = topY - ah * 0.1 + r + Math.max(1.5, ah * 0.008) + (kooiBalkAan(s) ? hpSchildHoog(ah) + kooiBalkGap(ah) : 0);   // de kooiman: onder zijn kooibalk
   ctx.save();
   ctx.globalAlpha = Math.min(1, s.kovuG) * (0.85 + 0.15 * Math.sin(performance.now() / 1000 * 4.2));
   ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
@@ -79530,7 +79530,46 @@ function kooiFlits(s){                                  // hoe wit de kooi nu op
   const t = KOOI_DEUK.schudT - ((s._deukTot || 0) - performance.now()) / 1000;
   return s.kooiWeg || t < 0 || t > KOOI_DEUK.flitsT ? 0 : KOOI_DEUK.flits * (1 - t / KOOI_DEUK.flitsT);
 }
-function kooiScheef(s){ return s.kooiWeg ? 0 : Math.min(KOOI_DEUK.n - 1, Math.max(s.deuk || 0, s._deukNr || 0)) * KOOI_DEUK.scheef; }
+function kooiScheef(s){ return s.kooiWeg ? 0 : Math.min(KOOI_DEUK.n - 1, s.deuk || 0) * KOOI_DEUK.scheef; }
+// de kooibalk (Tom, 29-12-2026): onder de health-balk een ijzeren vakje per treffer die de kooi nog houdt, zoals de schildbalk van
+// de schildbandiet (schildHpBalk). Alleen met hpBalk, en niet zolang hij de kooi niet vast heeft (kapot, of los in het vuur).
+function kooiBalkAan(s){ return !!s.hpBalk && s.hp > 0 && s.state !== 'dood' && !!s.kapot && !s.kooiWeg && !s.kooiLos; }
+function kooiBalkVol(s){ return Math.max(0, KOOI_DEUK.n - (s.deuk || 0)); }
+function kooiBalkGap(ah){ return Math.max(2, ah * 0.012); }
+function kooiBalk(sx, topY, s, scale){
+  if (!kooiBalkAan(s) || kvAlfa(s.x, s) < 1) return;
+  const ah = CHAR_H * scale, w = ah * HP_BALK_MAAT.breed, h = hpSchildHoog(ah), gap = kooiBalkGap(ah);
+  const n = KOOI_DEUK.n, seg = (w - gap * (n - 1)) / n, x0 = sx - w / 2, y0 = topY - ah * 0.1 + gap, vol = kooiBalkVol(s), wit = kooiFlits(s);
+  ctx.save();
+  for (let i = 0; i < n; i++){
+    const x = x0 + i * (seg + gap);
+    ctx.fillStyle = 'rgba(16,10,14,0.6)'; ctx.fillRect(x, y0, seg, h);       // het lege vak
+    if (i < vol){
+      ctx.fillStyle = '#8f98a3'; ctx.fillRect(x, y0, seg, h);               // ijzer
+      ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(x, y0, seg, h * 0.35);   // de glans
+    } else if (i === vol && wit > 0){ ctx.fillStyle = 'rgba(255,255,255,' + wit.toFixed(2) + ')'; ctx.fillRect(x, y0, seg, h); }   // het vakje dat er net af ging
+    ctx.strokeStyle = 'rgba(8,5,7,0.85)'; ctx.lineWidth = Math.max(1, ah * 0.006);
+    ctx.strokeRect(x, y0, seg, h);
+  }
+  ctx.restore();
+}
+// de klank van de kooi (Tom, 29-12-2026): een zware metalen klank van holle tralies, lager en langer dan de tik van staal op staal
+// (banClang, die eroverheen klinkt). Een treffer die telt klinkt vol en elke keer lager, een die niet telt (stokken, mes) dof en kort.
+const KOOI_KLANK = { basis: 540, lager: 0.86, delen: [1, 1.52, 2.31, 3.17, 4.43], vol: 0.3, duur: 0.95, dof: { vol: 0.5, duur: 0.35 } };
+function kooiKlank(s){
+  if (!wantSound) return;
+  const ac = acLoopt(); if (!ac) return;
+  const K = KOOI_KLANK, telt = kooiDeukKan(s), t = ac.currentTime + 0.004;
+  const af = Math.max(0.4, 1 - Math.abs(s.x - playerX()) / (1.4 * W));
+  const f = K.basis * Math.pow(K.lager, telt ? s.deuk || 0 : 0) * (0.98 + Math.random() * 0.04), v = K.vol * af * (telt ? 1 : K.dof.vol);
+  K.delen.forEach((d, i) => {
+    const o = ac.createOscillator(), g = ac.createGain(), duur = K.duur * (telt ? 1 : K.dof.duur) / (1 + i * 0.45);
+    o.type = i ? 'sine' : 'triangle'; o.frequency.value = f * d;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v / (1 + i * 0.5), t + 0.002);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + duur);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + duur + 0.02);
+  });
+}
 function kooiSchud(s, kS){                               // hoeveel de kooi nu opzij staat (scherm-px)
   const rest = ((s._deukTot || 0) - performance.now()) / 1000;
   if (rest <= 0 || s.kooiWeg) return 0;
@@ -79747,7 +79786,7 @@ const KOOI_ROEPLIJN = [
 // van de backjump), zodat hij in een lang vuur een dreiging blijft. Zonder kooi is hij open: een treffer kost hem dan zijn
 // kooi, zoals in zijn herstel (hitKooiman). Alleen met de kit van Mwenge 13 (Survival, Co-op), in de sandbox de knop Hete kooi.
 // Bij de host en solo; een gast krijgt heet en kooiLos met de stand mee.
-const KOOI_HEET = { na: 0.8, koel: 0.6, los: 2.2, stap: 80, tempo: 1.6, rust: 0.6, plek: { duw: 343, slag: 230 },
+const KOOI_HEET = { na: 0.8, koel: 0.6, los: 2.7, stap: 80, tempo: 1.6, rust: 0.6, plek: { duw: 343, slag: 230 },
                     kleur: ['#ff9d3c', '#d8320e'], dek: 0.78 };   // koel: zo snel dooft de gloed; stap: canvas-px terug; tempo: zijn pas; rust: na het oppakken slaat hij zo lang niet; plek: waar de kooi voor hem staat
 let sbKooiHeet = true, kooiHeetImg = null;
 function kooiHeetAan(){ return sandbox ? sbKooiHeet : !(level && level.vuur && !level.vuur.bash); }
@@ -80361,10 +80400,10 @@ function kooiRaakbaar(s){
 // de kooi hem, en het enige raam om hem te raken is zijn herstel. `wx`/`sy` zijn het snijpunt (wereld-x, scherm-y).
 const KOOI_KAATS_VOOR   = 110;   // de neergeslagen speer belandt zoveel canvas-px voor de kooiman (een klein stukje)
 const KOOI_KAATS_WIEBEL = 0.5;   // en stuitert licht uit als hij neerkomt
-function kooiAfweerTik(s, wx, sy){ banClang(s.x); banVonk(wx, sy); }   // de kooi vangt het af: alleen de clang en de vonk
+function kooiAfweerTik(s, wx, sy){ banClang(s.x); kooiKlank(s); banVonk(wx, sy); }   // de kooi vangt het af: de clang, de klank van de tralies en de vonk
 function kooiKaatsSpeer(s, voor){
   if (s.state === 'smash' && s.frame < KOOI.impact) s.snel = true;     // midden in de slag: versnel, hij mept de speer neer
-  banClang(s.x);
+  banClang(s.x); kooiKlank(s);
   const naarJe = Math.sign(playerX() - s.x) || s.face;                 // Amir is aan de naarJe-kant; 'voor hem' = die kant op
   const kx = s.x + naarJe * (voor || KOOI_KAATS_VOOR) * kooiScale();   // een klein stukje voor de kooiman (of voor zijn kooi)
   losseSperen.push({ x: kx, h: terrainH(kx), zij: 1, soort: 'eigen', blauw: speerBlauw, wiebel: KOOI_KAATS_WIEBEL });
@@ -98354,6 +98393,7 @@ function loop(now){
         const lhalf = KOOI_LIJF.half * kS;
         const nbox = { l: bodyX - lhalf, r: bodyX + lhalf, t: voeten - KOOI_LIJF.hoog * kS, b: voeten };
         vijandHpBalk(bodyX, nbox.t, s, scale);           // het health-balkje boven zijn hoofd (met hpBalk)
+        kooiBalk(bodyX, nbox.t, s, scale);               // eronder: hoeveel treffers de kooi nog houdt (KOOI_DEUK)
         kooiRoepTekst(bodyX, nbox.t, s, scale);          // "Get him!" terwijl hij wijst (KOOI_BANG)
         const breekbaar = s.kapot && !s.kooiWeg && !s.kooiLos;         // KOOI_BANG: een schildbreker op de kooi breekt hem meteen
         const kbox = breekbaar ? kooiKooiVak(s, bodyX, voeten, kS) : null;   // de kooi zelf: een slag erop klinkt af op het ijzer
