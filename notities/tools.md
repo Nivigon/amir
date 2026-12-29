@@ -178,7 +178,7 @@ zijn zwaard, de zes klappen op het leren schild, Mission failed en de sandboxkno
 
 ## De raaf op de schouder: tools/raafschouder_test.js
 
-`node tools/forge_test.js [map, of -] [deel 1 tot 6]`: de Forge torch in Mwenge 15: inademen, schade, de lange vlam en zijn geluid, zes soorten vijanden midden in hun aanval, de spuw na de klap, en de aambeeldslag (deel 6).
+`node tools/aambeeld_test.js [map, of -] [deel 1 tot 5]`: de aambeeldslag in Mwenge 15: de Heavy Iron Torch in de hand, spuwen en slaan die gewoon blijven, zes soorten vijanden midden in hun aanval, en de slag zelf (deel 5).
 
 `node tools/raafschouder_test.js [map]`: Ring of Ravens in Mwenge 14 en in de sandbox: heeft elk beeld een plek, fladdert hij in de sprong, vliegt
 hij los in de rol, komt zijn lijf na het rennen tot rust, krast hij, en klopt de jacht (duik, schade per soort vijand, terug op de schouder).

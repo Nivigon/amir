@@ -382,22 +382,24 @@ Het winkelplaatje: `node tools/iluvatar_icoon.js`. Proef: `node tools/iluvatar_t
 
 **Te voelen**: komt het vaak genoeg, zijn 5 kills zonder klap te halen voor de ronde om is, en lees je de streepjes tijdens het slaan.
 
-### Forge torch: je vuur maakt ze gloeiend, je fakkel is de hamer (Mwenge 15, 29-12-2026, proef)
+### De aambeeldslag: een upgrade van de Heavy Iron Torch (Mwenge 15, 29-12-2026, proef)
 
-Heavy slaat harder, Ilúvatar wint levens, deze laat vuur en fakkel samenwerken. In de kop liggen kolen van een smid: smeedwerk, geen magie (die bewaart Tom voor epische wapens). Alleen in **Mwenge 15**
-(`VUUR_15`, `vuur.forge`), met de basiskit van Mwenge 13. Nog niet in de winkel, geen eigen uiterlijk, niet in Co-op. De naam is een werknaam. De eerste versie had alleen betere getallen (schade 1,25 en 2,25);
-Tom vond die suf naast de wapens van Mkuki, omdat er niets nieuws gebeurde.
+Je vuur maakt vijanden gloeiend, je fakkel is de hamer: smeedwerk, geen magie (die bewaart Tom voor epische wapens). Alleen in **Mwenge 15** (`VUUR_15`, `vuur.aambeeld`), met de basiskit van Mwenge 13 en de
+Heavy Iron Torch in de hand (`vsZwaar`). De schakelaar bij Play (`VS_15_RIJ`) zet alleen de aambeeldslag uit. Nog niet in de winkel en niet in Co-op. Het plan daarvoor: een upgrade van ongeveer 50 goud onder de
+zwarefakkel (`eis: 'zwarefakkel'`), zoals Marked Prey bij de Pathfinder, als Tom hem goed vindt voelen. Dan ook regelen: de gloed en de klap van een gast via de host (`vsTref`, `vsMeld`), en wat Sell doet.
+
+Hij begon als een derde fakkel (werknaam Forge torch), met sneller inademen, een langere vlam en een spuw meteen na de klap. Tom vond de slag heel vet, maar een derde fakkel niet nodig: Mwenge kan zijn kalebas al
+upgraden. Die andere drie dingen zijn eruit.
 
 - **Gloeien** (`o.gloei`, `vsGloeiZet`): wie het vuur raakt gloeit `gloei` (4) seconden. De kleine spuw raakt de voorste, de grote iedereen. Elites en bazen gloeien niet.
-- **De aambeeldslag** (`vsAambeeld`, `VS.punten.forge.slag`): staat er een gloeiende vijand binnen `reik` (1,7 Amir), dan is elke tik op F meteen de zware klap, op hem (`vsGloeiVoor`). Hij doet 0,5 extra, dooft
-  de gloed en geeft vonken (`vsVonkRegen`) en een metalen klank (`vsAambeeldKlank`, in code). Een schild of een kooi breekt in een keer, in welke staat ook; alleen een schildbandiet in zijn sprong is niet te raken.
+- **De aambeeldslag** (`vsAambeeld`, `VS.punten.aambeeld.slag`): staat er een gloeiende vijand binnen `reik` (1,7 Amir), dan is elke tik op F meteen de zware klap, op hem (`vsGloeiVoor`). De schade is die van de
+  zware fakkel (2,5), zonder extra: na een kleine spuw (1) is dat al genoeg voor een gewone bandiet. Hij dooft de gloed en geeft vonken (`vsVonkRegen`) en een metalen klank (`vsAambeeldKlank`, in code). Een schild of
+  een kooi breekt in een keer, in welke staat ook; alleen een schildbandiet in zijn sprong is niet te raken.
 - **Omvallen** (`banSmak`, `BAN_OM`): een bandiet vliegt achteruit, ligt even en staat op, met de beelden van zijn dood vooruit en terug. Een golf (`golf`) laat tot 3 vijanden achter hem ook vallen, zonder
   schade. Andere soorten hebben geen beelden om te vallen: die wankelen terug (`vsStootStun`).
-- **Spuwen**: inademen 0,45 en 0,9 s (gewoon 0,6 en 1,2), de grote vlam 0,5 s (gewoon 0,24) met een langer geluid (`vgRek`: een stuk heen, terug en weer heen) en een opgerekte houding (`vsBlastBeeld`).
-  De schade is gewoon, 1 en 2. Wie geraakt is wankelt 1,2 of 1,3 s, ook midden in zijn slag. De kleine duwt zacht (260), zodat hij in reik blijft.
-- **De spuw na de klap** (`vsDirectStap`): is F nog vast als de zware klap raakt, dan volgt meteen een kleine spuw, voor een vuurpunt. Hij en de fakkel hebben elk een schakelaar bij Play (`VS_15_RIJ`).
+- **Spuwen**: inademen, schade en vlam zijn gewoon. Wie geraakt is wankelt 1,2 of 1,3 s, ook midden in zijn slag. De kleine duwt zacht (260), zodat hij in reik blijft.
 - **De gloed tekenen** (`gloeiTeken`, vanuit de drawImage-wrapper van `prooiGloedS`): per plaatje een keer een kopie gebakken in de kleuren van heet ijzer, en een klein opgerekt silhouet als licht. Geen filters.
-- **Gemeten** (`node tools/forge_test.js`): zes soorten vijanden midden in hun aanval, op 0,6, 1,2 en 2,2 Amir: wie het vuur raakt slaat niet zolang de spuw duurt. Een klap die al valt voor het vuur uit zijn
+- **Gemeten** (`node tools/aambeeld_test.js`): zes soorten vijanden midden in hun aanval, op 0,6, 1,2 en 2,2 Amir: wie het vuur raakt slaat niet zolang de spuw duurt. Een klap die al valt voor het vuur uit zijn
   mond is (0,08 s) telt wel, en tijdens het inademen ben je kwetsbaar.
 
 ## De kalebas (KAL)
