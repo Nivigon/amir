@@ -21502,6 +21502,7 @@ const HOLSTAM = {
   hoog: 2.25,               // de hoogte van de hele plaat bij s 1, in Amir (binnen dan ruim boven Amir, bovenop op 1,5 Amir)
   vaag: 1,                  // zoveel vervaagt de voorkant als Amir erin staat: helemaal, alleen de rand boven en de lip over zijn voeten blijven
   vaagV: 5,                 // hoe snel (per s)
+  gids: 0.45,               // voor de gids gaat de voorkant al open vanaf zoveel Amir buiten de opening
   kop: 0.07,                // pas zoveel van de lengte voorbij een opening telt als binnen
   open: 390,                // bronpixels vanaf elk eind: de opening (binnenwand en rand) ligt achter de personages, pas daarna de zijwand ervoor
   licht: 0.22,              // het daglicht bij de openingen, over de binnenkant
@@ -21737,6 +21738,9 @@ function holstamLipBak(bw){
   holstamMosKleur(c);
   g.globalCompositeOperation = 'source-atop'; const gv = g.createLinearGradient(0, top, 0, top + h);
   gv.addColorStop(0, 'rgba(10,8,14,0)'); gv.addColorStop(1, 'rgba(10,8,14,0.45)'); g.fillStyle = gv; g.fillRect(0, 0, bw, B.h);
+  // de rand ligt alleen voor de zijwand (holstamKlem, 'romp'): zijn einden lopen zacht uit, anders is het een los blok hout
+  g.globalCompositeOperation = 'destination-in'; const o = Math.min(bw / 2, HOLSTAM.open), ge = g.createLinearGradient(o, 0, bw - o, 0), z = Math.min(0.4, 130 / Math.max(1, bw - 2 * o));
+  ge.addColorStop(0, 'rgba(0,0,0,0)'); ge.addColorStop(z, '#000'); ge.addColorStop(1 - z, '#000'); ge.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = ge; g.fillRect(0, 0, bw, B.h);
   return c;
 }
 // de voet: wortels uit de koppen de grond in, en een paar paddenstoeltjes en varens (uit zijn x)
@@ -21846,9 +21850,18 @@ function holstamGloedBeeld(){
 }
 // ---- per beeld: vervagen als Amir erin staat, de slag die de vliegjes laat schrikken ----
 function holstamBinnen(q, M){
-  const x = playerX(), g = terrainH(q.x), kop = HOLSTAM.kop * M.w, in_ = M.plafond < CHAR_H ? 0.16 * CHAR_H * nowScale() : 0;   // een kleine stam vervaagt pas als je erin kruipt
-  if (x < M.l + in_ || x > M.r - in_ || ph - g > M.plafond - 10) return 0;
-  return Math.max(0, Math.min(1, Math.min(x - M.l - in_, M.r - in_ - x) / kop));
+  const in_ = M.plafond < CHAR_H ? 0.16 * CHAR_H * nowScale() : 0;   // een kleine stam vervaagt pas als je erin kruipt
+  return Math.max(holstamIn(q, M, playerX(), ph - terrainH(q.x), in_), q.gids = holstamGids(q, M));
+}
+function holstamIn(q, M, x, h, in_){
+  if (x < M.l + in_ || x > M.r - in_ || h > M.plafond - 10) return 0;
+  return Math.max(0, Math.min(1, Math.min(x - M.l - in_, M.r - in_ - x) / (HOLSTAM.kop * M.w)));
+}
+// kruipt de gids voor, dan gaat de voorkant ook open: anders zie je niets van wat hij voordoet. Al vlak voor de opening
+// (HOLSTAM.gids), want zijn hoofd en speer steken ver voor hem uit en verdwenen anders achter een rechte snede
+function holstamGids(q, M){
+  const f = mentorAan() && mentorFrame(); if (!f) return 0;
+  return holstamIn(q, M, f[0], f[1], -HOLSTAM.gids * CHAR_H * nowScale());
 }
 function holstamBoven(q, M){ const x = playerX(); return x >= M.l && x <= M.r && ph - terrainH(q.x) > M.plafond - 10; }
 function holstamUpdate(dt){
@@ -21950,6 +21963,14 @@ function holstamAchter(groundY, scale, cx){
     holstamSchil(q, b, S, q._achter ? null : 'kop');
   }
 }
+// de gids is langer dan Amir: zijn knot stak bij de openingen voor de bovenrand langs. Kruipt hij erdoor, dan ligt die rand
+// over de hele lengte voor hem (de helft onder de rand blijft achter hem, zo loopt hij wel voor de opening langs)
+function holstamGidsRand(q, b, S){
+  const a = Math.min(q.vaag || 0, q.gids || 0); if (a <= 0.001 || q._achter) return;
+  const o = Math.min(S.w / 2, HOLSTAM.open * S.w / holstamBronB(q)), h = HOLSTAM.bron.h * S.kk, e = o * 0.42;   // de rafelige punt aan het eind (e) blijft achter hem, anders ligt die over zijn gezicht
+  ctx.save(); ctx.beginPath(); ctx.rect(S.x + e, S.y, o - e, h * 0.5); ctx.rect(S.x + S.w - o, S.y, o - e, h * 0.5); ctx.clip();
+  holstamPlaat(b.rand, S, a); ctx.restore();
+}
 // voor de personages: de schil (vervaagd als Amir erin staat) en de vuurvliegjes
 function holstamVoor(groundY, scale, cx){
   for (const q of holstamLijst()){
@@ -21959,6 +21980,7 @@ function holstamVoor(groundY, scale, cx){
       holstamSchil(q, b, S, 'romp');
       if (b.lip && q.vaag > 0.001){ ctx.save(); holstamKlem(q, S, 'romp'); ctx.globalAlpha *= Math.min(1, q.vaag / HOLSTAM.vaag); ctx.drawImage(b.lip, S.x, S.y, S.w, HOLSTAM.bron.h * S.kk); ctx.restore(); }   // de bastrand over Amirs voeten
     }
+    holstamGidsRand(q, b, S);
     holstamVoetTeken(q, M, S, scale);
     holstamKruisTeken(q, M, S, scale);
     holstamSchervenTeken(q, groundY, scale, cx);

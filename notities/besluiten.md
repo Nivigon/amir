@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 29-12-2026 | De voorkant van de holle stam gaat ook open als de gids erdoor kruipt, en hij blijft de hele weg laag | Tom zag niets van het kruipen, en zijn knot stak door de stam | notities/tutorial.md, notities/wegwijzers.md |
 | 29-12-2026 | De gids krijgt een groter hoofd (13%) en zacht licht en schaduw in al zijn animaties. De sterke versie is het niet geworden | Tom: licht, misschien zelfs een tikkeltje minder; het hoofd was te klein naast Amir | notities/tutorial.md |
 | 29-12-2026 | Jasusi wankelt achterover als zijn steek op het blok van de stokken komt (`jasWankel`), alleen in Test 117. De burger hoeft niet te reageren op de onthulling, en de doek houdt voorlopig de bestaande zwiep (eigen geluid staat op de ideeënlijst) | Tom: "wankelen mag erin" | notities/spion.md |
 | 29-12-2026 | De spion kan tonnen slopen (`sloopt`, `JAS_TON`): hij duikt op, sluipt naar de dichtste ton, friemelt eraan tot hij uit elkaar valt, en valt pas aan als er geen ton meer is. Geen melding, en hij neemt niets mee. Eerst in Test 117, daarna gewone Co-op. In The Raid onthullen vermomde spionnen zich pas als de vijanden binnen zijn, zoals het was | Tom: "Niet jatten saboteren, als die er niet zijn valt hij je gewoon aan als anderen", en geen melding | notities/spion.md |

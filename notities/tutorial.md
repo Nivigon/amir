@@ -186,6 +186,10 @@ in `mentor_spoor.json` en `gids.json`. Nog een keer draaien geeft hetzelfde; dra
 - Een stuk mag eigen punten hebben voor de houding in de lucht: `lucht` op het stuk in `mentor_spoor.json`, anders geldt `GIDS.lucht`.
 - **Stuk 3, de rol onder de spies door** (goedgekeurd door Tom): inzakken en aanlopen, duiken, de rol zelf 0,6 s (was 0,87), laag vasthouden
   met de speer voor zich, dan pas rechtop. Samen 2,3 s (was 1,2).
+- **Stuk 2, het kruipen onder de boomstam** (goedgekeurd door Tom): nog even kijken en omdraaien, vallen met zijn benen omlaag, een diepe
+  landing, dan rustig op gang en de hele weg laag. Alleen sluipframe 13 tot 55: in 56 tot 12 komt hij hoger en stak zijn knot midden in de
+  stam boven de rand uit. Eruit: laag blijven en uit de hurk weg met `groot` (de hurk van `sprong` 1 tot 3 heeft de speer rechtop, dan klapte
+  die heen en weer). Samen 7,0 s (was 6,3). De voorkant van de stam gaat voor hem open (`holstamGids`, zie `notities/wegwijzers.md`).
 - De andere stukken en de race zijn nog het gewone spoor. Een stuk erbij is een functie in `STUKKEN`.
 - Open: het omdraaien gaat nog in een beeld, en tussen rennen en inzakken zit geen tussenbeeld.
 

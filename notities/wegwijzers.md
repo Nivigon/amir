@@ -293,6 +293,10 @@ lessen en alle afgekeurde versies staan in de projectnotitie `claude/holle_stam_
 - **Bastrand**: sta je in de stam (q.vaag), dan loopt de gebroken onderrand van de bast voor je voeten langs
   (`holstamLipBak`, `schorsrand`: 0,48 Amir hoog, 0,78 daarvan boven de looplijn), zodat je echt in de stam staat. Tom
   wilde geen houten vloer: die las niet vanaf de zijkant.
+  De bastrand loopt aan zijn twee einden zacht uit (hij was recht afgesneden, een los blok hout).
+- **De gids** (29-12-2026): kruipt hij voor in The First Hunt, dan gaat de voorkant ook open (`holstamGids`, al vanaf `HOLSTAM.gids` Amir
+  buiten de opening), anders zie je niets van wat hij voordoet. Hij is langer dan Amir, dus de bovenrand ligt dan ook bij de openingen
+  voor zijn knot langs (`holstamGidsRand`).
 - **Grootte**: `HOLSTAM.hoog` (2,25 Amir) maal `s`. Bij s 1 ligt het plafond binnen op 357 en de bovenkant op 373
   (sprite-eenheden), dus bovenop kom je alleen vanaf iets hogers (de sprong haalt ruim 200). Bij s 0,45 is het plafond
   160: alleen gebukt erdoor.
