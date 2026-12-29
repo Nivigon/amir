@@ -113,6 +113,10 @@ voelde licht. Test 4 is letterlijk Test 3 met `nandoFix: true` (`nanFixAan`); **
 - **De kruishaal** begint met de houw uit de clip van de zwaardworp: het zwaard hangt achter zijn schouder (u88, `houd` 4), en gaat van boven naar voren (k92 tot k94). In die
   drie beelden liet hij het zwaard los; `python3 tools/nando_houw.py` bakt het terug in zijn vuist en zet ze in `nando.json`. Daarna de oude uitval en de haal omhoog.
 - **De wervel** wacht op beeld 1, met twee voeten op de grond (was beeld 3, bevroren op een been). Tijdens elk wachten zakt hij de hele tijd door.
+- **De wervel jaagt je na** (Tom, 29-12-2026: "feller en verder", te laat achteruit hoort raak te zijn, bukken of rollen is het antwoord): hij draait nu altijd **dubbel** (`haal2x`), en in de
+  tweede helft **drie keer** (`haal2y`: `haal2x` met de beelden 20 tot en met 43 er nog eens in). De draaien volgen sneller op elkaar, hij komt tot 3,2 en 4,6 Amir vooruit (was 1,2 en 2;
+  `NAN_FIX.reis`) en begint vanaf 2,2 Amir. Vlak voor Amir stopt hij nog steeds (`vol`). Na de drie draaien hijgt hij uit: elke klap dubbel. Meteen wegrennen bij de waarschuwing werkt nog. De losse
+  `haal2` is alleen nog om een speer heen. Test: `--level=4 --deel=wervel`.
 - **Vaart** (`ndoFixStap`): hij trekt op, slaat uit de ren vanaf 2 Amir, en glijdt met stof zo'n 0,3 Amir door in zijn aanloop. Hoeft hij niet te slaan, dan remt hij (`rem`, uit de sprongclip).
 - **Omdraaien** (`draai`, uit haal4) duurt 0,18 s; pas halverwege wisselt `s.face`.
 - **Overgang en veeg** (`ndoFixTeken`): bij een andere houding vervaagt het vorige beeld in 0,11 s, zoals bij Reinier. Achter de kruishaal een boog uit de lijnen van het blad
