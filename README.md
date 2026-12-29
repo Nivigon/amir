@@ -518,7 +518,7 @@ animatie vertelt zelf welke je krijgt, want hij trekt in twee trappen uit:
 
 | vasthouden | wat er gebeurt |
 |---|---|
-| tot 0,16 s | de oude stoot, ongewijzigd |
+| tot 0,25 s | de steek, zodra je loslaat |
 | tot ongeveer 0,77 s | eerste trap: hij trekt uit tot frame 4 en wacht daar. Loslaten geeft de vlakke worp |
 | langer | tweede trap: frames 5 en 6 lopen alsnog door en daar wacht hij. Loslaten geeft de boog |
 
