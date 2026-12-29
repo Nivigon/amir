@@ -24,7 +24,7 @@ en in de tips. De fakkelslag, de Blast, de backjump en het drinken zitten in all
 | Mwenge 11: Both shoulders | als 10, plus `schouders: true` | de schouderstoot als core: twee charges en drie upgrades die je bij Play en na opnieuw los aan- en uitzet (`VS.schouders`, `vsUp`: `notities/vuurspuwer-kit.md`) |
 | Mwenge 12: Scorched earth | als 10, plus `mega: true, vaart: true, duw: true` | een backjump na de rol door vuur legt mega verkoolde grond, na een rake tik en klap gaat de volgende combo 20% sneller, en de schouderduw neemt iedereen binnen 2 Amir mee; elk bij Play en na opnieuw los aan of uit, standaard aan (`VS.mega`, `VS.vaart`, `VS.duw`, `vsMega`, `vsVaartAan`, `vsDuw`: `notities/vuurspuwer-kit.md`) |
 | Mwenge 13: Strong shoulders | als 10, plus `bash: true, ademgloed: true` | drie schouderupgrades (Strong shoulders, Both shoulders, Momentum), elk los aan of uit en standaard aan, vuurblokjes die opgloeien bij het inademen, en een eigen baan met vier soorten gevechten (`VS.bash`, `vsBashUp`, `vsBashDuw`, `vsAdemDeel`: `notities/vuurspuwer-kit.md`) |
-| Mwenge 16: Ruby torch | als 13, plus `basis: true, robijn: true, oneindig: true` | de robijnfakkel met drie soorten vuur (1, 2, 3), en vuurpunten die niet opraken (`ROB`) |
+| Mwenge 17: Ruby torch | als 13, plus `basis: true, robijn: true, oneindig: true` | de robijnfakkel met drie soorten vuur (1, 2, 3), en vuurpunten die niet opraken (`ROB`) |
 
 **Mwenge 8, een vuurlading** (`VS.een`, `vsEen`, `vsLading`, `vsVol`; idee van Tom, 23-12-2026): vuur is een moment, slaan het hoofdwerk.
 

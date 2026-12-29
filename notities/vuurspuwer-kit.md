@@ -409,7 +409,7 @@ upgraden. Die andere drie dingen zijn eruit.
 - **Gemeten** (`node tools/aambeeld_test.js`): zes soorten vijanden midden in hun aanval, op 0,6, 1,2 en 2,2 Amir: wie het vuur raakt slaat niet zolang de spuw duurt. Een klap die al valt voor het vuur uit zijn
   mond is (0,08 s) telt wel, en tijdens het inademen ben je kwetsbaar.
 
-### De robijnfakkel (Mwenge 16, 29-12-2026, proef)
+### De robijnfakkel (Mwenge 17, 29-12-2026, proef)
 
 Het epic wapen van Mwenge, uit de robijn van Reina's schild (`ROB`, `robAan`: het veld `vuur.robijn`). Ontwerp B: een zwarte klauw om de robijn, het vuur in een kommetje erboven. Nu alleen een proef van het vuur.
 

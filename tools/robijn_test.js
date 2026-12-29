@@ -1,4 +1,4 @@
-// De robijnfakkel in Mwenge 16 (ROB): laden met vuur, wisselen met 1, 2, 3, vuurpunten die niet opraken, en het zand dat er bij de zware klap afvliegt.
+// De robijnfakkel in Mwenge 17 (ROB): laden met vuur, wisselen met 1, 2, 3, vuurpunten die niet opraken, en het zand dat er bij de zware klap afvliegt.
 // node tools/robijn_test.js [map voor de afdrukken]
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -14,7 +14,7 @@ const srv = http.createServer((q, r) => {
   const page = await (await browser.newContext({ viewport: { width: 1280, height: 720 } })).newPage(), weg = new Set();
   page.on('pageerror', e => fouten.add('fout: ' + e.message)); page.on('response', r => { if (r.status() >= 400) weg.add(r.url()); });
   await page.goto('http://127.0.0.1:' + srv.address().port + '/index.html', { timeout: 90000 }); await page.waitForFunction(() => typeof VUUR_LEVELS !== 'undefined', null, { timeout: 90000 }); await page.waitForTimeout(1000);
-  await page.evaluate(() => { showMenu('menuLab'); document.getElementById('btnVuur').click(); document.getElementById('cardsVuur').children[VUUR_LEVELS.indexOf(VUUR_16)].click(); document.getElementById('btnplayVuur').click(); });
+  await page.evaluate(() => { showMenu('menuLab'); document.getElementById('btnVuur').click(); document.getElementById('cardsVuur').children[VUUR_LEVELS.indexOf(VUUR_17)].click(); document.getElementById('btnplayVuur').click(); });
   await page.waitForTimeout(400); await page.evaluate(() => { if (duoKeuzeOpen()) duoKeuzeStart(); if (!running) beginPlay('normal'); });
   await page.waitForFunction(() => running && !laadWacht && vuurAan(), null, { timeout: 90000 });
   await page.evaluate(() => {
