@@ -1771,6 +1771,12 @@
   .invspeer.prio small{color:#f2c75a}
   .invspeer.kies{border-color:#f2c75a;box-shadow:0 0 0 2px rgba(242,199,90,.35)}
   .invspeer.invuit img{width:auto;max-width:70px;max-height:32px}
+  /* de ringvakken (RING): hoger, met een grote ring; een rare ring krijgt een felle blauwe rand en een gloed erachter (Tom, 29-12-2026) */
+  .invspeer.invuit.ring{height:74px;gap:2px}
+  .invspeer.invuit.ring img{max-width:80px;max-height:50px}
+  .invspeer.invuit.ring.zeld-rare{background-image:radial-gradient(ellipse 60% 70% at 50% 40%,rgba(105,175,255,.55),rgba(60,120,200,.18) 60%,transparent 80%)}
+  .invspeer.invuit.ring.zeld-rare:not(.kies){border-color:rgba(95,165,245,.95);box-shadow:0 0 0 1px rgba(77,163,255,.35)}
+  .invvak img[src*="/ring_"]{max-width:40px;max-height:40px}
   .invspeer.invuit.leeg{border-style:dashed;color:#9b7a4c}
   .invspeer.invuit.leeg small{color:#9b7a4c}
   .invspeer.invuit i{width:30px;height:30px}
@@ -5926,6 +5932,7 @@ const KLEIN_FAM = [
   'design/koereiger/idle.webp', 'design/koereiger/poetsen.webp', 'design/koereiger/eten.webp', 'design/koereiger/schrik.webp',
   'design/koereiger/vlucht.webp',
   'design/raaf/idle.webp', 'design/raaf/poetsen.webp', 'design/raaf/kra.webp', 'design/raaf/schrik.webp', 'design/raaf/opzij.webp', 'design/raaf/camera.webp',
+  'design/raaf/rosa/idle.webp', 'design/raaf/rosa/poetsen.webp', 'design/raaf/rosa/kra.webp', 'design/raaf/rosa/schrik.webp', 'design/raaf/rosa/opzij.webp',
   'design/stad/gevel.webp',
   'design/stad/gevel_relief.webp', 'design/stad/gevel_koopman.webp', 'design/stad/gevel_pilaren.webp',
   'design/stad/gevel_vervallen.webp', 'design/stad/gevel_toren.webp', 'design/stad/gevel_ruine.webp', 'design/stad/gevel_ruine2.webp',
@@ -34307,13 +34314,13 @@ function ringRaaf(){ return ringOm('raaf') || !!(level && (level.ringen || []).i
 const raafJaag = { im: null, meta: null };           // de beelden van de jacht (tools/raafjager_knip.py): voor de ring en voor de raaf van Joyembe
 function raafJaagLaad(){
   if (raafJaag.im) return; raafJaag.im = {};
-  for (const n of ['duik', 'klim', 'bocht', 'land']) raafJaag.im[n] = loadQuiet([ROSA.dir + n + '.webp']);
+  for (const n of ['duik', 'klim', 'bocht', 'land']) raafJaag.im[n] = loadQuiet([ROSA.dir + 'rosa/' + n + '.webp']);
   koeMetaLaad(ROSA.dir + 'jager.json', m => { raafJaag.meta = m; });
 }
 function rosaLaad(){
-  laadNodig('koe'); raafLaad();                      // de beelden van het opvliegen, vliegen en krassen; ook de tweede keer, anders gooit koeVrij ze weg
+  laadNodig('koe'); rosaBeeldLaad();                 // de beelden van het opvliegen, vliegen en krassen; ook de tweede keer, anders gooit koeVrij ze weg
   if (rosa) return;
-  rosa = { im: loadQuiet([ROSA.dir + 'schouder.webp']), data: null };
+  rosa = { im: loadQuiet([ROSA.dir + 'rosa/schouder.webp']), data: null };
   raafJaagLaad();
   laadJsonOpen++;
   fetch(ROSA.dir + 'schouder_speer.json').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(J => { rosaSpeerPlek = J; }).catch(() => console.warn('ontbreekt: schouder_speer.json'));
@@ -34394,7 +34401,7 @@ function rosaRaak(k, o){                            // de klap van zijn klauwen
 function rosaJaagStap(dt){
   if (!rosaAan() || pvp){ if (rosaJ.fase !== 'zit') rosaJaagWeg(); return; }
   if (rosaJ.lv !== level){ rosaJ.lv = level; rosaJaagWeg(); }
-  if (!raafImgs) raafLaad(); if (!raafMeta || !raafJaag.meta || dt <= 0) return;
+  if (!rosaImgs) rosaBeeldLaad(); if (!raafMeta || !raafJaag.meta || dt <= 0) return;
   const ac = geluidAc(); if (ac && ac.state === 'running') koeGeluidLaad(ac);
   const R = rosaJ, J = ROSA.jaag, A = islotA(), D = Math.min(dt, 0.05), px = playerX(), voet = ph * nowScale(), G = J.geluid, naar = f => { R.fase = f; R.t = 0; R.van = [R.x, R.h]; };
   const L = dead ? [] : rosaProoien(), S = raafMeta.sets.schrik; R.t += D; R.tik += D; R.bocht += D; R.koel -= D; R.stil = L.length ? 0 : R.stil + D;
@@ -34461,7 +34468,7 @@ function rosaBeeld(R, J){
   return ['opzij', O.lus[0] + Math.floor(R.tik * (R.fase === 'aanloop' || R.fase === 'hang' ? 40 : R.fase === 'land' ? 34 : 28)) % n, helling];
 }
 function rosaLuchtTeken(cx, scale, groundY){        // in de lucht, voor Amir en de vijanden langs; en de veertjes van een klap
-  const R = rosaJ; raafHeenTeken(cx, scale, groundY); if (!rosaAan() || !raafMeta || !raafImgs) return;
+  const R = rosaJ; raafHeenTeken(cx, scale, groundY); if (!rosaAan() || !raafMeta || !rosaImgs) return;
   if (rosaSch){                                     // waar zijn poten op de schouder staan: van het scherm naar de wereld
     const p = ctx.getTransform().invertSelf().transformPoint(rosaSch); R.schouder = [p.x - cx + world, groundY - p.y]; rosaSch = null;
   }
@@ -34472,9 +34479,9 @@ function raafVerenTeken(R, cx, scale, groundY){
   for (const v of R.veren){ ctx.save(); ctx.translate(cx + v.x - world, groundY - v.h); ctx.rotate(v.r); ctx.globalAlpha *= Math.min(1, (v.l - v.t) / 0.25); ctx.fillStyle = '#17171c'; ctx.beginPath(); ctx.ellipse(0, 0, 0.034 * A, 0.009 * A, 0, 0, 7); ctx.fill(); ctx.restore(); }
 }
 function raafVliegTeken(R, J, cx, scale, groundY, maat, dc = ctx){   // R: x, h, kant, fase en zijn klokken (rosaJ, of de raaf van Joyembe); J: de tijden
-  if (!raafJaag.meta || !raafMeta || !raafImgs) return;
+  if (!raafJaag.meta || !raafMeta || !rosaImgs) return;
   if (R.wit > 0 && dc === ctx){ raafWitTeken(R, J, cx, scale, groundY, maat); return; }
-  const [set, i, draai] = rosaBeeld(R, J), eigen = set !== 'opzij', M = (eigen ? raafJaag.meta : raafMeta).sets[set], im = (eigen ? raafJaag.im : raafImgs)[set], m = scale * maat; if (!imgReady(im)) return;
+  const [set, i, draai] = rosaBeeld(R, J), eigen = set !== 'opzij', M = (eigen ? raafJaag.meta : raafMeta).sets[set], im = (eigen ? raafJaag.im : rosaImgs)[set], m = scale * maat; if (!imgReady(im)) return;
   const fx = im.naturalWidth / (M.kol * M.w), fy = im.naturalHeight / (Math.ceil(M.n / M.kol) * M.h), px = eigen ? M.px : M.px + 92, py = eigen ? M.py : M.py + 8;   // opzij heeft zijn anker op de snavel
   dc.save(); dc.translate(cx + R.x - world, groundY - R.h + (set === 'land' ? 100 * m : 0)); if (R.kant > 0 !== (set === 'bocht')) dc.scale(-1, 1); dc.rotate(draai);   // de bocht begint naar links en eindigt naar rechts
   dc.imageSmoothingQuality = 'high'; dc.drawImage(im, i % M.kol * M.w * fx, Math.floor(i / M.kol) * M.h * fy, M.w * fx, M.h * fy, -px * m, -py * m, M.w * m, M.h * m); dc.restore();
@@ -34509,9 +34516,9 @@ function rosaTeken(w, h, laag, amir, schaal){   // schaal: alleen bij Amir met d
   rosaSch = ctx.getTransform().transformPoint(new DOMPoint(0, 0)); if (!rosaZit()){ ctx.restore(); return; }   // hij jaagt (rosaLuchtTeken)
   ctx.transform(1, 0, -u / ROSA.hoog, 1 - q / ROSA.hoog, 0, 0);
   const jp = rosaJ.fase === 'op' ? 'schrik' : rosaJ.kraT >= 0 && !v && e[2] === 0 ? 'kra' : null;   // opvliegen en krassen: de beelden van de raaf uit Kofara (RAAF), met zijn poten op dezelfde plek
-  if (jp && raafMeta && raafImgs && imgReady(raafImgs[jp])){
+  if (jp && raafMeta && rosaImgs && imgReady(rosaImgs[jp])){
     const M = raafMeta.sets[jp]; let t = (jp === 'kra' ? rosaJ.kraT : rosaJ.t) * M.fps, i = 0; while (i < M.n - 1 && t >= M.tel[i]) t -= M.tel[i++];
-    ctx.rotate(e[3] * Math.PI / 180); ctx.imageSmoothingQuality = 'high'; koeBeeld(jp, i, 0, 0, ROSA.jaag.maat, false, ctx, raafImgs, raafMeta); ctx.restore();
+    ctx.rotate(e[3] * Math.PI / 180); ctx.imageSmoothingQuality = 'high'; koeBeeld(jp, i, 0, 0, ROSA.jaag.maat, false, ctx, rosaImgs, raafMeta); ctx.restore();
   } else {
   if (v < 0) ctx.scale(-1, 1); else if (!v) ctx.rotate(e[3] * Math.PI / 180);
   ctx.imageSmoothingQuality = 'high'; ctx.drawImage(rosa.im, b[0], b[1], b[2], b[3], -b[4], -b[5], b[2] / D.dp, b[3] / D.dp); ctx.restore(); }
@@ -52577,8 +52584,16 @@ function raafLaad(){
   if (raafImgs) return;
   raafImgs = {};
   for (const k of RAAF.sets) raafImgs[k] = zetBron(new Image(), RAAF.dir + k + '.webp');
-  if (!raafMeta) koeMetaLaad(RAAF.dir + 'raaf.json', m => { raafMeta = m; });
+  raafMetaLaad();
 }
+function raafMetaLaad(){ if (!raafMeta) koeMetaLaad(RAAF.dir + 'raaf.json', m => { raafMeta = m; }); }
+// Rosa heeft eigen vellen in dezelfde vorm (tools/rosa_kleur.py): rode veerpunten, een rood oog dat heel licht gloeit en een rode snavelpunt. De gewone raven blijven zwart
+let rosaImgs = null;
+function rosaBeeldLaad(){
+  raafMetaLaad(); if (rosaImgs) return;
+  rosaImgs = {}; for (const k of ['idle', 'poetsen', 'kra', 'schrik', 'opzij']) rosaImgs[k] = zetBron(new Image(), ROSA.dir + 'rosa/' + k + '.webp');
+}
+function beeldenVrij(L){ if (L) for (const k in L){ L[k].removeAttribute('src'); laadOpen.delete(L[k]); } }   // uit laadOpen: een afgebroken plaatje meldt zich nooit meer, en dan wacht de laadpoort er LAAD.max op
 function koeLaad(){
   if (koeImgs) return;
   koeImgs = {};
@@ -52586,9 +52601,9 @@ function koeLaad(){
   if (!CB_AAN) koeBladImg = zetBron(new Image(), KOE.dir + 'blad.png');
   if (!koeMeta) koeMetaLaad(KOE.dir + 'koereiger.json', m => { koeMeta = m; });
 }
-function koeLaadLevel(lv){ if (lv && KOE.plek[lv.koereiger]){ laadNodig('koe'); koeLaad(); if (raafHier(lv) || (lv.ringen || []).includes('raaf')) raafLaad(); else raafVrij(); } }
-function raafVrij(){ if (raafImgs) for (const k in raafImgs){ raafImgs[k].removeAttribute('src'); laadOpen.delete(raafImgs[k]); } raafImgs = null; }   // uit laadOpen: een afgebroken plaatje meldt zich nooit meer, en dan wacht de laadpoort er LAAD.max op
-function koeVrij(){ raafVrij(); if (!koeImgs) return; for (const k in koeImgs) koeImgs[k].removeAttribute('src'); koeImgs = koeBladImg = koeS = koeOverDoek = null; }
+function koeLaadLevel(lv){ if (lv && KOE.plek[lv.koereiger]){ laadNodig('koe'); koeLaad(); if (raafHier(lv)) raafLaad(); else raafVrij(); } }
+function raafVrij(){ beeldenVrij(raafImgs); raafImgs = null; }
+function koeVrij(){ raafVrij(); beeldenVrij(rosaImgs); rosaImgs = null; if (!koeImgs) return; for (const k in koeImgs) koeImgs[k].removeAttribute('src'); koeImgs = koeBladImg = koeS = koeOverDoek = null; }
 // geluid: van de kant van de vogel, zachter met de afstand. Via de AudioContext; de bestanden pas halen als die loopt
 function koeGeluidLaad(ac){
   if (koeAc === ac) return; koeAc = ac;
@@ -62822,7 +62837,7 @@ function invUitrustToon(){
   el.innerHTML = '';
   for (const u of INV_UITRUST){
     const b = document.createElement('button'), src = u.img();
-    b.className = 'invspeer invuit' + (src ? '' : ' leeg') + (src && u.zeld ? ' zeld-' + u.zeld : '') + (invUit === u.k ? ' kies' : '');
+    b.className = 'invspeer invuit' + (u.ring != null ? ' ring' : '') + (src ? '' : ' leeg') + (src && u.zeld ? ' zeld-' + u.zeld : '') + (invUit === u.k ? ' kies' : '');
     b.title = u.naam();
     b.innerHTML = (src ? (u.doek ? '<canvas class="wardc" data-h="' + u.doek + '"></canvas>' : '<img src="' + src + '" alt="">') : '<i></i>') + '<small></small>';
     b.querySelector('small').textContent = u.label();
@@ -65905,7 +65920,7 @@ const banBankJoy = {};
 let banMaat = 1;                                     // de maat van de bandiet die nu aan de beurt is (banScale): 1, of s.maat
 function joyLaad(){
   banLaad('joyembe'); banLaadIdle('joyembe'); schbLagenLaad(); exeLaad(); lwLaad();
-  laadNodig('koe'); raafLaad(); joyAnkerLaad();
+  laadNodig('koe'); rosaBeeldLaad(); joyAnkerLaad();
 }
 const joyA = () => CHAR_H * nowScale();              // een Amir in wereld-x
 const joyRnd = b => b[0] + Math.random() * (b[1] - b[0]);
@@ -66169,16 +66184,16 @@ function joyRosaSter(R, cx, scale, groundY){         // de ster van de klap
 function joyLuchtTeken(cx, scale, groundY){          // na Amir en al het vuur, net als rosaLuchtTeken
   for (const s of bandieten){ const R = s.rosa; if (!R || !R.jaag) continue;
     const v = groundY - (s.base || 0) * scale; joyRosaSter(R, cx, scale, v); raafVerenTeken(R, cx, scale, v);
-    if (R.fase === 'boom' || R.fase === 'af'){ if (raafMeta && raafImgs) koeBeeld(R.set, R.i, cx + R.x - world, v - R.h, scale * R.maat, R.kant > 0, ctx, raafImgs, raafMeta); }
+    if (R.fase === 'boom' || R.fase === 'af'){ if (raafMeta && rosaImgs) koeBeeld(R.set, R.i, cx + R.x - world, v - R.h, scale * R.maat, R.kant > 0, ctx, rosaImgs, raafMeta); }
     else if (R.fase !== 'weg' || R.t < 3) raafVliegTeken(R, JOY.rosaJaag, cx, scale, v, R.maat);
     if (R.fase === 'hang'){ const m = scale * R.maat; krbBlink(cx + R.x - world + R.kant * 62 * m, v - R.h - 12 * m, CHAR_H * scale * JOY.rosaRaak.blink * Math.min(1, R.t / 0.1), R.t); } }   // de tell: hetzelfde blinken als de punt van de kruisboogbandiet, bij zijn kop
 }
 // in de tekenlus van de bandieten, na zijn eigen beeld (banMaat staat dan op zijn maat)
 function joyRosaTeken(s, bodyX, voeten, cx){
-  const R = s.rosa; if (!R || R.jaag || R.fase === 'weg' || !raafMeta || !raafImgs) return;   // jaag: joyLuchtTeken
+  const R = s.rosa; if (!R || R.jaag || R.fase === 'weg' || !raafMeta || !rosaImgs) return;   // jaag: joyLuchtTeken
   const P = joyRosaPunt(s), lucht = R.set === 'opzij' && (R.fase === 'op' || R.fase === 'land');
   if (lucht && R.x == null) return;
-  koeBeeld(R.set, R.i, lucht ? cx + R.x - world : bodyX + P[0], voeten - (lucht ? R.h : P[1]), P[2], (lucht ? R.f : P[3]) === -1, ctx, raafImgs, raafMeta);
+  koeBeeld(R.set, R.i, lucht ? cx + R.x - world : bodyX + P[0], voeten - (lucht ? R.h : P[1]), P[2], (lucht ? R.f : P[3]) === -1, ctx, rosaImgs, raafMeta);
 }
 // zijn naam boven de balk: als bij de aanvoerder een streepje per leven, maar beenwit en zonder kroontje
 function joyBalkTeken(sx, x0, y0, w, h, max, s, ah){
@@ -77248,7 +77263,7 @@ function warmBouw(){
     if (Array.isArray(d)){ for (const x of d) warmDing(x); return; }
     if (typeof d === 'object') for (const k in d){ const v = d[k]; if (v instanceof HTMLImageElement || Array.isArray(v) || (v && typeof v === 'object')) warmDing(v); }
   };
-  if ((level.ringen || []).includes('raaf') && rosa){ warmDing(raafImgs); warmDing(raafJaag.im); }   // Ring of Ravens (ROSA)
+  if ((level.ringen || []).includes('raaf') && rosa){ warmDing(rosaImgs); warmDing(raafJaag.im); }   // Ring of Ravens (ROSA)
   if (level.koereiger){ warmDing(koeImgs); warmDing(raafImgs); }   // de koereiger (KOE) en de raaf (RAAF)
   if (level.verfhof) warmDing(vhImgs);                      // de Verfhof: niet beginnen zonder zijn platen (VERFHOF)
   // de voorgrond: elk soort begroeiing in beide lagen, op de schaduwkleur van dit level. vgImg nu
@@ -77383,7 +77398,7 @@ function warmBouw(){
   // de bandiet (met zijn elite- en duin-varianten en zijn dolk) en de kooiman met zijn kooi: de
   // banken staan er al (setLevel laadde ze), dus we warmen alle geladen sets
   if (heeft('bandiet') || level.bandietGolf || level.bandArena){ warmDing(banBank); warmDing(banBankElite); warmDing(banBankDuin); warmDing(banBankAs); warmDing(banDolkRecht); }
-  if (level.missie || level.joyMuur){ warmDing(banBankJoy); warmDing(banDolkRecht); warmDing(schbBank); warmDing(raafImgs); if (level.joyMuur) warmDing(raafJaag.im); }   // Joyembe en zijn wachten (JOY)
+  if (level.missie || level.joyMuur){ warmDing(banBankJoy); warmDing(banDolkRecht); warmDing(schbBank); warmDing(rosaImgs); if (level.joyMuur) warmDing(raafJaag.im); }   // Joyembe en zijn wachten (JOY)
   if (heeft('kooiman')){
     warmDing(kooiBank); warmDing(kooiKooiImg); if (kooiWrakImg) warmDing(kooiWrakImg);
     // de duel-kooiman heeft altijd een vogel, maar vogelLaadLevel laadt hem alleen bij s.vogel: forceer hem
