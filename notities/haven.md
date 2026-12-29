@@ -46,6 +46,21 @@ watermolen (het rad draait door een gleuf in de kade), en de trap weer omhoog.
 - Een kamer met twee deuren: `hof2` en `hofDeur2` in het `binnen`-item (`vhKamerDeuren`), met `hofDeurH` en `hofDeur2H` voor de vloer waar de deur staat.
 - Bomen en struiken vanzelf (`drawProps`) staan uit als `hvAan()`.
 
+## Het geheim
+
+`HAVEN.geheim`, `hvG` (de stand: `null`, `'bak'` of `'kamer'`) en de functies `hvG...`.
+
+- Bak 3 heeft een gouden spijker in de band (in `hvBakTeken`). Alleen in die bak kun je springen. Je bent dan uit beeld en rijdt mee; springen haalt
+  je er weer uit zolang de bak boven de kade is (`hvGSprong`). Helt hij onderin verder dan `kiep` graden, dan val je in de ruimte.
+- De ruimte ligt achter de muur naast de trap (`kamer`, `vloer`). `hvGTeken` tekent hem alleen op het scherm van wie erin zit; `hvVoor` maakt daar de
+  muur doorzichtig (`muur`).
+- De kist staat in het level als `kisten: [{x: 0, geheim: true}]`. `hvGStap` zet hem op zijn plek, omdat die van de schaal van het scherm afhangt.
+  Alleen wie in de ruimte is kan hem zien en openen.
+- Het luik (`hvGLuik`, E) komt uit in de molen, beneden (`uit`).
+- Samen: het veld `vb` in de spelerstand (1 in de bak, 2 in de ruimte). `hvGAnderWeg` laat hem en zijn schaduw weg, behalve als je er zelf ook zit.
+  Stad 27 hangt nog niet aan een Co-op map, dus dit is met losse standen getest, niet in een echt potje. De hoek van het rad loopt nog niet gelijk
+  tussen spelers.
+
 ## Assets
 
 `python3 tools/haven_bak.py` maakt alles in `design/stad/haven/` uit de zes Grok-platen in `bron/` en stukken van The Dye Yard (of een deel: `gebouwen`, `boot`,
@@ -55,7 +70,7 @@ Een spelbeeld van Kofara als enige referentie gaf Grok meteen de goede stijl. Vo
 
 ## Nakijken
 
-`node tools/haven_test.js` (of een deel: `lopen`, `springen`, `boot`, `deuren`), en `node tools/haven_test.js foto <map>` voor schermbeelden bij dag, avond en nacht.
+`node tools/haven_test.js` (of een deel: `lopen`, `springen`, `boot`, `geluid`, `deuren`, `geheim`), en `node tools/haven_test.js foto <map>` voor schermbeelden bij dag, avond en nacht.
 De maten van de hof zijn gedeeld: draai na een wijziging aan `vh`-functies ook `tools/verfhof_test.js`.
 
 ## Het geluid van het rad

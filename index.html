@@ -12107,6 +12107,7 @@ const STAD_27 = {
   start: -6000,                                     // vhStap zet hem op verfhof.start, op straat voor de poort
   verfhof: { x: -6000, haven: true, start: 4.6 - 9.574, loop: [0.45 - 9.574, 32.6 - 9.574], zicht: [0 - 9.574, 33 - 9.574] },
   view: 0.8, hpBalk: true, zicht: true, sneak: true, camera: true, rand: 6000, speerInHand: true, combo: true, camKlem: true,
+  goud: true, kisten: [ {x: 0, geheim: true} ],   // de kist van 35 goud achter de muur (HAVEN.geheim)
   vredig: true, geenEinde: true, dakRand: true, doorval: true,
   stad: { seed: 27, moskee: false, lucht: { vogels: 'wit' },
     gevels: [], galerijen: [], trappen: [], voet: [],
@@ -27047,7 +27048,7 @@ function bavFocusX(p){
 }
 // de entree van de bandiet-arena: Amir staat vast en kijkt toe terwijl de garde hem opmerken, tot het gevecht vrij is
 const arenaIntroVast = () => { const A = arenaAap; return !!(A && A.ban && A.fase === 'intro'); };
-const amirVast = () => !!rol || !!rolW || beetVast || bavDramaNu() || arenaIntroVast() || bruIntroVast() || !!exeVries || !!bruVries || !!poortRegie || !!sneakRegie || !!finR || murFinaleVast() || murcPinBezet() || !!murcVries || straalVast() || hinderVast() || bnVast() || rei2Vast() || dazedVast() || reinaBangNu() || wachtGalVast() || mtVast() || shaniAmVast() || !!zhBid || amDierVast();   // de speerbeet, het drama, de arena-entree of de executie: Amir staat vast
+const amirVast = () => !!rol || !!rolW || beetVast || bavDramaNu() || arenaIntroVast() || bruIntroVast() || !!exeVries || !!bruVries || !!poortRegie || !!sneakRegie || !!finR || murFinaleVast() || murcPinBezet() || !!murcVries || straalVast() || hinderVast() || bnVast() || rei2Vast() || dazedVast() || reinaBangNu() || wachtGalVast() || mtVast() || shaniAmVast() || !!zhBid || amDierVast() || hvGWeg();   // de speerbeet, het drama, de arena-entree of de executie: Amir staat vast
 // het gevecht in de tekenlus, na de andere vijanden: raakt zijn bek Amir, en raakt Amir hem
 function bavGevecht({ cx, groundY, scale, pbox, pcx, y, swbox, javRaakt, valRaakt, attacking, hitBy }){
   const b = level && level.baviaan, r = b && bavRust.get(b), g = b && bavGeo.get(b);
@@ -45070,6 +45071,7 @@ function takeOff(){
 }
 function startJump(){
   if (islotKleiAan()) return;                       // Ketemba Clay: niet springen (ISLOT)
+  if (hvG.fase && hvGSprong()) return;               // in de bak van het waterrad, of in de ruimte erachter (hvG)
   if (amirVast()) return;                            // de baviaan heeft je speer vast
   if (arenaGeenSprong()) return;                     // in de bandiet-arena-aankomst en tijdens het takelen springt Amir niet van het plateau af
   if (typeof tutEvent === 'function') tutEvent('jump');
@@ -55102,6 +55104,7 @@ function binnenEBij(px = world){
   const sc = nowScale(), hier = binnenBij(px), V = BINNEN.vang, world = px;   // tijdens het tekenen is world de camera: geef dan playerX() mee
   if (hier && hier.vhk) return vhkE(px, ph);            // de kelder van de Verfhof (VKELDER)
   if (hier && hier.kamer) return kamerEBij(hier, px);   // een kamer met diepte (KAMER) heeft zijn eigen deuren
+  if (hvGKamer()) return hvGLuik(px, ph);               // de geheime ruimte van de haven: alleen het luik
   if (!hier){ const k = kamerEBij(null, px); if (k) return k; }
   if (!hier){
     for (const b of binnenLijst()) for (const d of binnenDeuren(b)){   // een kamer zonder deur naar buiten heeft er geen
@@ -63942,9 +63945,10 @@ function kistLaad(baas){
 }
 function kistLaadLevel(lv){ if (lv && lv.kisten && lv.kisten.length) kistLaad(lv.kisten.some(q => q && q.baas)); }
 function kistMaak(q){
+  if (q.geheim) q = { ...q, vast: true, y: 0, goud: HAVEN.geheim.goud };   // de haven: achter de muur, hvGStap zet hem op zijn plek
   const p = q.vast ? null : stadKalebasPlek(q);
   const h = p ? p.h : (q.y == null ? terrainH(q.x) : Number(q.y));
-  return { x: p ? p.x : Number(q.x), h, goud: q.goud || KIST.goud, f: !!q.f, baas: !!q.baas, open: false, t: Math.random() * 3, openT: 0, munten: [], gezien: false };
+  return { x: p ? p.x : Number(q.x), h, goud: q.goud || KIST.goud, f: !!q.f, baas: !!q.baas, geheim: !!q.geheim, open: false, t: Math.random() * 3, openT: 0, munten: [], gezien: false };
 }
 // houBuit: de baaskisten van Reinier (BUIT) blijven staan, bij een geheim winkelbezoek; een open buitvenster van een
 // kist die er niet meer is gaat dicht, anders bleef het in beeld (kistStap kijkt alleen naar de kisten in de lijst)
@@ -63956,6 +63960,7 @@ function kistReset(houBuit){
 function kistBij(){
   if (dead || won) return null;
   for (const k of kisten){
+    if (k.geheim && !hvGKamer()) continue;                    // de kist in de geheime ruimte van de haven (hvG): alleen wie erin zit
     if ((k.open && !k.loot) || k.mpWacht || Math.abs(world - k.x) > KIST.bij) continue;   // een open baaskist: het buitvenster (BUIT)
     if (k.verschijn != null && k.verschijn < 0.5) continue;   // de baaskist komt nog tevoorschijn (BUIT)
     if (k.weg || (k.loot && buitLeeg(k))) continue;          // leeg: hij vervaagt (BUIT)
@@ -64047,6 +64052,7 @@ function drawKisten(groundY, scale, cx){
   kistWrikBalk(groundY, scale, cx);
   const A = CHAR_H * scale;
   for (const k of kisten){
+    if (k.geheim && !hvGKamer()) continue;
     const B = k.baas ? kistSoort(k) : null, img = B ? B.img : kistImg;   // de baaskist: eigen plaatje en maat (KIST.baas, KIST.nando)
     if (!img || !imgReady(img)) continue;
     const w = (B || KIST).breed * A, hh = w * img.height / img.width;
@@ -68005,6 +68011,7 @@ function vhHofH(){ return -VERFHOF.hoogte * CHAR_H; }
 // de grond onder x: de straat naast de hof (0), de helling van een trap, of de hofvloer. De brug telt hier niet mee
 function vhGrond(x){
   if (vhkNu(x)) return vhkGrond(x);
+  if (hvGKamer()) return hvGVloer();                   // de geheime ruimte van de haven: zijn eigen vloer, niet de trap ervoor
   const V = VERFHOF, T = V.trap, a0 = vhA(x), a = Math.min(a0, V.breed - a0);
   if (a <= T[0][0]) return vhStraatH();
   for (let i = 1; i < T.length; i++) if (a <= T[i][0]){
@@ -68526,6 +68533,8 @@ const HAVEN = Object.assign({}, VERFHOF_HOF, {
     n: 10, pen: 0.94, bak: 0.68, oog: 0.069, mond: 0.365, kantel: [8, 34, 74, 100], slag: 4.2, rem: 0.8, kant: 1 },   // kant: naar welke kant hij kiept (1: naar rechts, van het rad af)
   straal: { x: 26.57, b: 0.30, y0: -2.13, v: 1.1, g: 2.2, n: 12 },     // het water uit de goot op het rad, in n smalle stroken die elk hun eigen weg vallen (hvVal)
   gleuf: { l: 24.75, r: 28.4, water: 1.42, onder: 1.92 },
+  // het geheim (hvG): de bak met het gouden nageltje, de ruimte achter de muur naast de trap (van, tot, zijn vloer en zijn plafond), waar je erin valt, de kist en het luik
+  geheim: { bak: 3, kamer: [28.98, 30.95], vloer: 1.84, top: 0.44, val: 29.75, kist: 30.45, luik: 29.22, uit: -71190, kiep: 44, goud: 35, muur: 0.2 },
   dek: 1.807, boot: [13.2, 22.3, 0.93], reling: [13.6, 22.0],   // de achterkant van de grond van de steiger (Amirs voeten zo ver van de rand als op straat), het dek van de boot, en tot hoe ver je er loopt
   plank: { x: 21.17, vang: 0.42, b: 0.62, y0: 0.76, y1: 2.03 },   // de loopplank van de boot naar de steiger: omlaag en je zakt eraf
   golf: { n: 24, b: 11, fps: 5 },                    // het bewegende water: beelden per lus (vier vellen van zes), de breedte in Amir, beelden per tel
@@ -68543,7 +68552,7 @@ const HV_PLATEN = ['molen', 'aanbouw', 'rad', 'waterbak', 'val_straal', 'val_plo
                    'ver', 'oever', 'water', 'golf_1', 'golf_2', 'golf_3', 'golf_4', 'huizen_l', 'huizen_r'];
 const hvIm = s => vhIm(HAVEN.map + s);
 function hvLaad(){
-  hvStroomt = true; hvV = hvNat = 1; hvBak = {};
+  hvStroomt = true; hvV = hvNat = 1; hvBak = {}; hvG = { fase: null, y0: null };
   HV_PLATEN.forEach(hvIm); [1, 3, 4, 5].forEach(vhDoekIm);
   ['hof/hof_muur_rechts', 'hof/hof_deurblok', 'hof/hof_deur_dicht', 'hof/pilaar_a1', 'hof/trapwand_links', 'hof/trapwand_rechts', 'hof/aarde_links', 'hof/aarde_rechts', 'brug/brug_straat', 'brug/brug_band_a', 'brug/brug_band_b',
    'aankleding/droogpaal', 'design/stad/galerij', 'design/stad/verte/palm_01'].forEach(vhIm);
@@ -68559,7 +68568,7 @@ function hvStap(dt){
   if (!hvAan()) return;
   const R = HAVEN.rad; hvNat += Math.sign((hvStroomt ? 1 : 0) - hvNat) * Math.min(Math.abs((hvStroomt ? 1 : 0) - hvNat), dt * 1.6);
   hvV += ((hvStroomt ? 1 : 0) - hvV) * Math.min(1, dt * R.op); if (!hvStroomt && hvV < 0.02) hvV = 0;
-  hvDraai = (hvDraai + R.v * hvV * dt) % (Math.PI * 2); hvBakkenStap(dt);
+  hvDraai = (hvDraai + R.v * hvV * dt) % (Math.PI * 2); hvBakkenStap(dt); hvGStap();
   const [l, r, y] = HAVEN.boot, a = vhA(world) + HAVEN.nul, h = (HAVEN.straat - y) * CHAR_H;   // staat hij aan dek? Ook als hij er springt, tot hij ergens anders staat
   if (onGround) hvAanDek = a >= l && a <= r && Math.abs(ph - h) < 4; else if (ph < h - 6) hvAanDek = false;
   // van de boot loop je niet af: aan dek, en als je van de balen of de kajuit stapt, houdt hij je binnen de boeg en de steven. Springen mag wel
@@ -68567,6 +68576,46 @@ function hvStap(dt){
   // de loopplank: omlaag en hij zakt eraf, op de steiger
   const bij = hvAanDek && onGround && !jump && hvBijPlank(world); hvPlankT += ((bij ? 1 : 0) - hvPlankT) * Math.min(1, dt * 6);
   if (bij && downKey()) doorvalStart(true);
+}
+// ---- het geheim van het waterrad ----
+// Aan een van de bakken zit een nageltje van goud. Spring je van boven in die bak, dan duikt Amir erin weg (fase 'bak'): niemand ziet hem nog, en hij
+// draait mee tot de bak onderin kiept. Dan ligt hij in een ruimte achter de muur naast de trap (fase 'kamer'), met een kist. Op zijn eigen scherm is
+// die muur doorzichtig, een teamgenoot ziet een gewone muur (vb in de stand van de speler, pvpTekenEen). Een luik brengt hem in de kelder van de molen
+let hvG = { fase: null, y0: null };
+const hvYH = y => (HAVEN.straat - y) * CHAR_H;
+function hvGWeg(){ return hvG.fase === 'bak'; }        // Amir is niet te zien en staat vast (exeAmirWeg, amirVast)
+function hvGKamer(){ return hvG.fase === 'kamer'; }
+function hvGVloer(){ return hvYH(HAVEN.geheim.vloer); }
+function hvGSprong(){                                  // springen: uit de bak, zolang hij boven de kade hangt; in de ruimte is het te laag
+  if (hvG.fase !== 'bak') return hvGKamer();
+  const p = hvBakPlek(HAVEN.geheim.bak); if (p.y > -0.35 || stadTrapFade) return true;
+  hvG = { fase: null, y0: null }; ph = hvYH(p.y + 0.1); onGround = false; jump = null; takeOff(); return true;
+}
+function hvGStap(){
+  const S = HAVEN.geheim, b = hvBakken[S.bak], k = hvGKist(); if (k){ k.x = vhX(S.kist - HAVEN.nul); k.h = hvGVloer(); } if (!b) return;
+  if (dead){ hvG.fase = null; return; }
+  if (hvG.fase === 'kamer'){ if (binnenBij(world)){ hvG.fase = null; return; } world = Math.max(vhX(S.kamer[0] + 0.14 - HAVEN.nul), Math.min(vhX(S.kamer[1] - 0.14 - HAVEN.nul), world)); return; }
+  if (binnenBij(world)){ hvG.fase = null; hvG.y0 = null; return; }
+  const p = hvBakPlek(S.bak), y = HAVEN.straat - ph / CHAR_H, a = vhA(world) + HAVEN.nul;
+  if (!hvG.fase){
+    const y0 = hvG.y0; hvG.y0 = onGround ? null : y; if (onGround || y0 == null || y <= y0 || p.y > 0 || Math.abs(b.th) > 0.6 || stadTrapFade) return;
+    const l = hvBakPunt(p, b, -0.5, HAVEN.rad.mond), r = hvBakPunt(p, b, 0.5, HAVEN.rad.mond), mond = (l[1] + r[1]) / 2; if (a < l[0] - 0.05 || a > r[0] + 0.05 || y < mond - 0.02 || y0 > mond + 0.1) return;
+    hvG = { fase: 'bak', y0: null }; b.om += (a - p.x) * 5 + 0.7; b.om *= 1.2; for (let i = 0; i < 14 * Math.min(1, b.vol + 0.1); i++) hvDruppel(p.x + (Math.random() - 0.5) * 0.4, mond, (Math.random() - 0.5) * 1.8, -0.6 - Math.random()); banStemSpeel(houtRaakSnd, 0.4);
+  }
+  jump = null; pvh = 0; onGround = true; knock = 0; world = vhX(p.x - HAVEN.nul); ph = hvYH(p.y + 0.55);
+  if (p.h > S.kiep && p.h < 120 && !stadTrapFade){ banStemSpeel(houtRaakSnd, 0.5); stadTrapFade = { t: 0, gewisseld: false, binnen: true, T: BINNEN.fade, doel: { x: vhX(S.val - HAVEN.nul), h: hvGVloer(), face: 1 }, na: () => { hvG.fase = 'kamer'; shake = Math.max(shake, 0.1); } }; }
+}
+function hvGLuik(px, hh){ const S = HAVEN.geheim, x = vhX(S.luik - HAVEN.nul); return hvGKamer() && Math.abs(px - x) < BINNEN.vang && Math.abs(hh - hvGVloer()) < 12 ? { soort: 'in', x, h: hvGVloer() - 0.35 * CHAR_H, doel: { x: S.uit, h: 0, face: 1 } } : null; }
+function hvGKist(){ return kisten.find(k => k.geheim); }
+// de ruimte zelf, over de muur heen: alleen op het scherm van wie erin zit. Een holte van leem en balken, met het licht van een spleet
+function hvGTeken(m, vloer){              // vloer: alleen de vloerbalk nog eens, over het uiteinde van de steiger heen
+  if (!hvGKamer()) return; const S = HAVEN.geheim, [a, b] = S.kamer, x = m.x(a), br = (b - a) * m.A, y0 = m.y(S.top), y1 = m.y(S.vloer + 0.12), hm = vhIm('hof/hof_muur_rechts');
+  const c0 = vloer ? m.y(S.vloer - 0.07) : y0; ctx.save(); ctx.beginPath(); ctx.rect(x, c0, br, y1 - c0); ctx.clip(); ctx.fillStyle = 'rgb(38,27,20)'; ctx.fillRect(x, y0, br, y1 - y0); ctx.globalAlpha = 0.30; hvZet(hm, m, a - 0.6, 0.36, 3.417, 1.5, true); ctx.globalAlpha = 1;
+  for (const u of [0.06, 0.52, 0.95]) hvVlak(m, [[a + (b - a) * u - 0.05, S.top], [a + (b - a) * u + 0.05, S.top], [a + (b - a) * u + 0.05, S.vloer], [a + (b - a) * u - 0.05, S.vloer]], 'rgb(52,36,25)');
+  hvVlak(m, [[a, S.top], [b, S.top], [b, S.top + 0.09], [a, S.top + 0.09]], 'rgb(58,41,28)'); hvVlak(m, [[a, S.vloer - 0.07], [b, S.vloer - 0.07], [b, S.vloer + 0.12], [a, S.vloer + 0.12]], 'rgb(74,53,36)'); hvVlak(m, [[a, S.vloer - 0.07], [b, S.vloer - 0.07], [b, S.vloer - 0.055], [a, S.vloer - 0.055]], 'rgb(104,77,52)');
+  { const g = ctx.createRadialGradient(m.x(S.kist), m.y(S.vloer - 0.3), 0, m.x(S.kist), m.y(S.vloer - 0.3), 0.95 * m.A); g.addColorStop(0, 'rgba(255,190,96,0.34)'); g.addColorStop(1, 'rgba(255,170,80,0)'); ctx.fillStyle = g; ctx.fillRect(x, y0, br, y1 - y0); }
+  hvZet(vhIm('hof/hof_deur_dicht'), m, S.luik - 0.24, S.vloer - 0.62, 0.48, 0.585); ctx.restore();
+  ctx.save(); if (vloer){ ctx.beginPath(); ctx.rect(x - m.A, c0, br + 2 * m.A, m.A); ctx.clip(); } ctx.strokeStyle = 'rgba(20,13,9,0.8)'; ctx.lineWidth = 0.02 * m.A; ctx.strokeRect(x, y0, br, y1 - y0); ctx.restore();
 }
 function hvBijPlank(x){ return Math.abs(vhA(x) + HAVEN.nul - HAVEN.plank.x) < HAVEN.plank.vang; }
 // ---- het geluid van het rad ----
@@ -68734,6 +68783,7 @@ function hvTeken(groundY, scale, cx){
     hvZet(z('hof/hof_deurblok'), m, 22.45, 0.398, 2.673, 1.519); hvZet(z('hof/hof_deur_dicht'), m, 23.24, 0.531, 1.068, 1.302);
     for (const x of [24.55, 28.02]) hvZet(z('hof/pilaar_a1'), m, x, 0.42, 0.914, 1.509);
   }
+  hvGTeken(m);
   // de vrachtboot achter de steiger, met zijn spiegeling en het water langs zijn romp
   hvZet(hvIm('boot_spiegel'), m, 12.5, 1.5, 10.1, 0.319); hvZet(hvIm('boot'), m, 12.5, 1.5 - 3.402, 10.1, 3.402); hvSchuim(m, 17.55, 1.51, 4.0, 0.02, 40, 9, 0.6);
   hvProp('balen', m, 19.0, 0.97, 0.74, true); hvProp('amforen', m, 15.6, 0.95, 0.56);
@@ -68763,7 +68813,7 @@ function hvTeken(groundY, scale, cx){
   hvProp('balen', m, 9.75, 0.13, 0.88); hvProp('kist', m, 7.02, 0.15, 0.56); hvProp('vuurpaal', m, 23.05, 0.12, 1.42, true); hvProp('amforen', m, 29.2, 0.12, 0.66, true);
   hvZet(z('design/stad/verte/palm_01'), m, 30.5 - 0.771, 0.10 - 3.236, 1.543, 3.236);
   hvZet(z('aankleding/droogpaal'), m, 29.86, 0.10 - 3.15, 0.106, 3.15);
-  vhLijn(m, { x1: 25.95, y1: -3.84, x2: 29.9, y2: -3.02, w: [3, 1, 5, 4], schaal: 1 });
+  vhLijn(m, { x1: 25.95, y1: -3.84, x2: 29.9, y2: -3.02, w: [3, 1, 5, 4], schaal: 1 }); hvGTeken(m, true);
   vhVuurTeken(m0, scale, groundY);
 }
 // het rad: eerst zijn schaduw op de muur, dan de goot, het rad zelf (gedraaid), het water en de losse bakken
@@ -68848,7 +68898,9 @@ const HV_GIET = [0.32, 0.12];                         // de snelheid waarmee het
 function hvGietT(y){ const g = HAVEN.straal.g, h = Math.max(0, HAVEN.gleuf.water - y), v = HV_GIET[1]; return (-v + Math.sqrt(v * v + 2 * g * h)) / g; }   // hoe lang het valt tot het water
 function hvBakTeken(m, i, im, dx, dy, al){
   const R = HAVEN.rad, p = hvBakPlek(i), b = hvBakken[i]; if (!b || !im) return; const h = R.bak * m.A, w = h * 0.822;
-  ctx.save(); ctx.globalAlpha = al; ctx.translate(m.x(p.x + dx), m.y(p.y + dy)); ctx.rotate(b.th); ctx.drawImage(im, -w / 2, -R.oog * h, w, h); ctx.restore();
+  ctx.save(); ctx.globalAlpha = al; ctx.translate(m.x(p.x + dx), m.y(p.y + dy)); ctx.rotate(b.th); ctx.drawImage(im, -w / 2, -R.oog * h, w, h);
+  if (i === HAVEN.geheim.bak && al === 1){ const x = w * 0.2537, y = h * 0.441, r = Math.max(0.8, 0.0105 * m.A); ctx.fillStyle = 'rgb(168,122,44)'; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.fillStyle = 'rgb(238,204,120)'; ctx.beginPath(); ctx.arc(x - r * 0.3, y - r * 0.35, r * 0.42, 0, 7); ctx.fill(); }   // het nageltje van goud (hvG)
+  ctx.restore();
 }
 function hvNevel(m, x, y, b, a, t, zaad){             // een zachte wolk van fijne druppels
   if (a < 0.02) return; ctx.save(); for (let i = 0; i < 6; i++){ const u = (t * (0.12 + 0.05 * vhsKans(i, zaad)) + vhsKans(i, zaad + 1)) % 1, xx = m.x(x + (vhsKans(i, zaad + 2) - 0.5) * b + 0.12 * Math.sin(t * 0.7 + i)), yy = m.y(y - 0.4 * u * b), rr = (0.22 + 0.3 * u) * b * m.A;
@@ -68980,7 +69032,8 @@ function hvTouw(m, x1, y1, x2, y2, zak){
 function hvVoor(m0){ const m = hvMaat(m0), bv = hvIm('boot_voor');
   if (hvAanDek && imgReady(bv)){ ctx.save(); ctx.beginPath(); ctx.rect(m.x(vhA(playerX()) + HAVEN.nul - 0.8), m.y(-0.1), 1.6 * m.A, 1.16 * m.A); ctx.clip(); hvZet(bv, m, 12.5, 1.5 - 3.402 + 500 / 216, 10.1, 160 / 216); hvPlank(m); hvTouwen(m); ctx.restore(); }
   hvPlankPijl(m);
-  hvZet(vhIm('hof/trapwand_links'), m, 10.62, -0.031, 3.3642, 2.463); hvZet(vhIm('hof/trapwand_rechts'), m, 28.55, -0.031, 3.3642, 2.463);
+  hvZet(vhIm('hof/trapwand_links'), m, 10.62, -0.031, 3.3642, 2.463); const muur = () => hvZet(vhIm('hof/trapwand_rechts'), m, 28.55, -0.031, 3.3642, 2.463);
+  if (!hvGKamer()) muur(); else for (const buiten of [true, false]){ const [a, b] = HAVEN.geheim.kamer, y0 = m.y(HAVEN.geheim.top), y1 = m.y(HAVEN.geheim.vloer + 0.12); ctx.save(); ctx.beginPath(); if (buiten) ctx.rect(m.x(28), m.y(-1), 5 * m.A, 5 * m.A); ctx.rect(m.x(a), y0, (b - a) * m.A, y1 - y0); ctx.clip('evenodd'); if (!buiten) ctx.globalAlpha = HAVEN.geheim.muur; muur(); ctx.restore(); }   // zit je in de geheime ruimte, dan kijk je door de muur heen
   // de zwarte voorlaag, vlak voor de camera (HAVEN.voor), alleen bij de trappen
   const cam = vhA(world) + HAVEN.nul; for (const [n, mid, y, b, h, f] of HAVEN.voor) hvZet(hvIm(n), m, mid - b / 2 + (mid - cam) * VHV.par, y, b, h, f); }
 // de kamers: lading in het pakhuis, en in de molen het tandrad op de as van het waterrad
@@ -95429,7 +95482,7 @@ function exeZet(s, bew){
 }
 // tijdens de freeze is de echte Amir weg (de lagen tekenen hem); bij de steek is hij tijdens het knielen
 // nog te zien, maar zonder speer (die zit in de schildbandiet)
-function exeAmirWeg(){ return !!finR || !!(exeVries && exeVries.exe && (exeVries.exe.bew !== 'knielen' || exeVries.exe.stok)) || murcPinBezet() || dukaAmirWeg() || rei2AmirWeg() || andreAanNu() || nanAanNu(); }   // de stokexecutie: Amir komt uit exeStokAmirTeken   // ook onder de pin van Murghtaan
+function exeAmirWeg(){ return !!finR || !!(exeVries && exeVries.exe && (exeVries.exe.bew !== 'knielen' || exeVries.exe.stok)) || murcPinBezet() || dukaAmirWeg() || rei2AmirWeg() || andreAanNu() || nanAanNu() || hvGWeg(); }   // de stokexecutie: Amir komt uit exeStokAmirTeken   // ook onder de pin van Murghtaan
 function exeSpeerWeg(){ return !!(exeVries && exeVries.exe && exeVries.exe.bew === 'knielen' && !exeVries.exe.stop); }   // in de hitstop op de steek staat hij nog in zijn stootpose, met speer
 // een stap: de beweging die speelt (per frame zijn duur uit de json), en de overgangen
 function exeTick(s, dt){
@@ -105428,7 +105481,7 @@ function readLevel(txt){
            multikill: o.multikill === false ? false : undefined,   // kills kort na elkaar als reeks (MKILL); standaard aan, false zet hem uit
            rapport: o.rapport === false ? false : undefined,       // het levelrapport in het winscherm (mkillRapport); standaard aan, false zet het uit
            schildKleur: !!o.schildKleur,                // de makkelijke schildbandiet in een eigen kleur (SCHB_TINT)
-           kisten: (o.kisten || []).map(q => ({ x: Number(q.x), y: q.y == null ? null : Number(q.y), vast: !!q.vast,
+           kisten: (o.kisten || []).map(q => ({ ...(q.geheim ? { geheim: true } : {}), x: Number(q.x), y: q.y == null ? null : Number(q.y), vast: !!q.vast,
                                                 goud: Math.max(1, Math.round(Number(q.goud) || KIST.goud)), f: !!q.f })),   // schatkisten (zie "de schatkist")
            munt: o.munt ? { x: Number(o.munt.x), y: o.munt.y == null ? null : Number(o.munt.y), vast: !!o.munt.vast } : undefined,   // de munt van de koning (zie "goud")
            kelder: o.kelder ? { x: Number(o.kelder.x) } : undefined,   // het kelderluik (zie "het kelderluik")
@@ -120308,7 +120361,7 @@ function pvpStap(rdt){
   if (pvp.zendT <= 0 && pvp.mijn){
     pvp.zendT = Math.max(0, pvp.zendT + 1 / (pvpRelay() ? PVP_RELAY.hz : PVP.hz));   // doorlopen, niet terugzetten: zo haalt een host op 25 fps toch 20 Hz (anders eens per twee beelden)
     const j = jav && jav.state !== 'weg' ? { x: Math.round(jav.x), h: Math.round(jav.h), sa: +jav.sa.toFixed(3), dir: jav.dir, st: jav.state, t: +(jav.t || 0).toFixed(2), b: jav.blauw || 0, n: pvp.jn } : null;
-    pvpZendSnel(Object.assign({ t: 's', q: ++pvp.qs, tm: +pvpNu().toFixed(3), ak: pvp.coop && !pvp.host && pvp.nets[0] ? pvp.nets[0].v.q : undefined, x: Math.round(playerX()), ...vhNetStand(playerX()), h: Math.round(ph), f: facing, hu: +hurt.toFixed(2),
+    pvpZendSnel(Object.assign({ t: 's', q: ++pvp.qs, tm: +pvpNu().toFixed(3), ak: pvp.coop && !pvp.host && pvp.nets[0] ? pvp.nets[0].v.q : undefined, x: Math.round(playerX()), ...vhNetStand(playerX()), h: Math.round(ph), f: facing, vb: hvG.fase ? hvGKamer() ? 2 : 1 : undefined, hu: +hurt.toFixed(2),
       sf: atkFrame, ss: atkStok || undefined, sl: steekLive() && !atkMes ? 1 : 0, sn: pvp.sn, sw: swFrame, wn: pvp.wn, j, l: lives, d: dead ? 1 : 0, rz: pvp.coop && reviveZelfKan() ? 1 : undefined, zc: pvp.coop && zhCarry > 0 ? zhCarry : undefined, zp: pvp.coop && zhPlant ? [zhPlant.x, zhPlant.h] : undefined, kb: pvp.coop && kalEigen.length ? kalEigen : undefined, bc: pvp.coop && bnCarry > 0 ? bnCarry : undefined,
       iv: invuln > 0 ? 1 : 0, bk: pvp.coop && stokBlokOp() ? 1 : undefined, du: +duckT.toFixed(2), ds: +duckShare.toFixed(2), ...mkSpeerZend(), ...amuletZend(),
       bl: pvpBlindT > 0 ? 1 : undefined, kw: pvp.coop && kovuWakker ? 1 : undefined, kv: pvp.coop && kovuWakker ? Math.round(kovuVloer) : undefined, lm: pvp.levens || undefined, lk: losseStokken.length ? losseStokken.map(k => [Math.round(k.x), Math.round(k.h), k.f, +k.rot.toFixed(2), k.los || '']) : undefined, ow: ontwNu() ? 1 : undefined, ...pvpSperenZend() }, pvp.mijn));   // lk: mijn stokken op de grond, ow: ik ben ontwapend (ONTW)   // het Duel: blind van het stof; lm: mijn maximum aan levens (Extra life uit de winkel), ook in Co-op, anders tekent de ander mij met zijn eigen maximum   // iv, du en ds: de stand voor de vijanden van Co-op (mpcGastStand)
@@ -120440,7 +120493,7 @@ function pvpSchaduwen(groundY, scale, cx){
   if (!pvp) return;
   for (const p of pvpAnderen()){
     const g = pvp.anders[p] && pvp.anders[p].g;
-    if (!g || g.d || !g.im || g.x == null) continue;
+    if (!g || g.d || !g.im || g.x == null || hvGAnderWeg(g)) continue;
     if (pvp.coop && zhLijst.some(z => z.voor === p && z.op)) continue;   // Silver Pride: hij komt nog uit het hart
     if (bnTekentAnder(p)) continue;                                      // Feathers of the Bennu: zijn ritueel tekent hem
     const sx = cx + (g.x - world);
@@ -120478,7 +120531,9 @@ function pvpRigBeeld(p, rigS, speer){
   return imgReady(oud) ? broekBeeld(oud, oud, kl, cv, speer) : null;
 }
 // een andere Amir, zijn speer, en (in het Duel) of zijn steek, zwaai of worp mijn Amir raakt
+function hvGAnderWeg(g){ return g.vb === 1 || g.vb === 2 && !hvGKamer(); }   // hij zit in de bak of achter de muur (hvG): alleen wie er ook zit ziet hem
 function pvpTekenEen(p, g, groundY, scale, cx, pbox, hitBy){
+  if (hvGAnderWeg(g)) return;
   const sx = cx + (g.x - world), voet = groundY - g.h * scale;
   const rigS = typeof g.im === 'string' && g.im.startsWith('rig|') ? g.im.split('|') : null;   // hij mikt met de rig (rigMkBeeld)
   const rigSp = rigS ? { s: typeof g.sp === 'string' && SPEER_SOORTEN[g.sp] ? g.sp : null, w: +g.vw || 0, g: g.gi > 0 ? 1 : 0 } : null;
@@ -122920,7 +122975,7 @@ function mpcKistOpen(i, p){
   k.mpWacht = false;
   if (k.open){ if (k.loot && p === pvp.mij) buitUIOpen(k); return; }
   kistOpenBeeld(k);
-  banStemSpeel(houtRaakSnd, 0.5);
+  if (!k.geheim || p === pvp.mij) banStemSpeel(houtRaakSnd, 0.5);   // de geheime kist van de haven verraadt niets aan de anderen
   if (k.loot){                                      // de baaskist (BUIT): het goud voor iedereen, het venster voor wie hem opende
     const eerst = !k.gegeven;
     if (eerst){ buitGoud(k); k.gegeven = true; }
@@ -122931,7 +122986,7 @@ function mpcKistOpen(i, p){
   if (p === pvp.mij){
     playHppotionPickupSound();
     mpcGoudErbij(k.goud, 'a treasure chest, all yours', Number.isFinite(k.h) ? { x: k.x, h: k.h + CHAR_H * 0.4 } : null);
-  } else if (Math.abs(world - k.x) < W){
+  } else if (!k.geheim && Math.abs(world - k.x) < W){
     flashHint((pvp.spelers.length > 2 ? mpSpelerNoem(p, true) : 'Your teammate') + ' opened the chest', 2500);
     mpcMuntAnder(p, k.goud, Number.isFinite(k.h) ? { x: k.x, h: k.h + CHAR_H * 0.4 } : null);   // zijn munt zie je ook
   }
