@@ -90748,6 +90748,8 @@ const JAS_STEEK = {
 // meteen op volle vaart in de ren, met de dolk in zijn andere hand. Nu zakt hij in, zet hij af in het renbeeld waarin de dolk net zo voor hem
 // is, en komt hij op gang. En na de steek: een zwaarder herstel (herstel2), verder van Amir af en meer rust voor de volgende
 const JAS_FEL = {
+  rust: 22,                        // na herstel2 stapt hij hier in de idle in: daar is hij even laag (op beeld 0 stond zijn hoofd kort dubbel)
+  leun: 0.13, leunS: 0.3,          // zijn hoofd staat in de idle verder naar voren: vanaf zijn voeten leunt hij er in zoveel s naartoe
   van: 64,                         // vanaf dit beeld van onthul staat hij stil in de hurk: daar begint de afzet
   zak: 0.16, diep: 1.7,            // zo lang en zo diep (maal de hang van de steek) zakt hij in voor hij wegschiet
   ren: 9, vloei: 0.06,             // de afzet: het renbeeld met zijn achterste been gestrekt en de dolk voor
@@ -90989,6 +90991,7 @@ function updateJasusi(s, dt, plats, cliff){
   s.t += dt;
   if (s.inv > 0) s.inv -= dt; if (s.flash > 0) s.flash -= dt * 2;
   if (s.vloei > 0) s.vloei -= dt;
+  if (s.leunT > 0) s.leunT -= dt;
   if (s.doekT != null){ s.doekT += dt; if (s.doekT > JAS_BURGER.doek.weg) s.doekT = null; }   // de losse doek vliegt ook door als hij al dood is
   if (s.vermom) s.burT += dt;
   if (s.state === 'dood'){
@@ -91027,7 +91030,8 @@ function updateJasusi(s, dt, plats, cliff){
     return;
   }
   if (s.state === 'herstel'){
-    if (jasAnim(s, dt)){ s.state = 'idle'; jasSet(s, 'idle', JAS.sets.herstel.vloei); s.cool = jasFel() ? JAS_FEL.cool : JAS.cool; }
+    if (jasAnim(s, dt)){ s.state = 'idle'; jasSet(s, 'idle', jasFel() ? JAS_FEL.vloei : JAS.sets.herstel.vloei); if (jasFel()){ s.frame = JAS_FEL.rust; s.leunT = JAS_FEL.leunS; }
+                          s.cool = jasFel() ? JAS_FEL.cool : JAS.cool; }
     return;
   }
   if (s.state === 'inzet'){                          // afremmen uit de ren: s.x schuift mee met de reis in het beeld
@@ -91306,6 +91310,7 @@ function jasTeken(s, bodyX, voeten, gs, alpha){
   ctx.translate(bodyX, voeten);
   if (face === 1) ctx.scale(-1, 1);
   if (jasAdemt(s)) ctx.scale(1, 1 + 0.008 * Math.sin(s.t * 2.4));   // vermomd stil: hij ademt
+  if (s.leunT > 0 && s.set === 'idle'){ const k = s.leunT / JAS_FEL.leunS; ctx.transform(1, 0, -JAS_FEL.leun * k * k * (3 - 2 * k), 1, 0, 0); }
   jasHangVorm(s, gs);
   const voet = jasVoet(s);
   ctx.drawImage(s.flash > 0 ? whiteCopy(img, s.flash * 4) : img, -jasAx(s) * gs, -voet * gs, S.c * gs, S.c * gs);

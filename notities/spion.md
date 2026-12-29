@@ -222,7 +222,9 @@ Tom vond in Test 117 sommige dingen raar voelen, en koos deze verbeteringen voor
   zijn andere hand. Nu zakt hij 0,16 s diep in (`jasHangVorm`), en begint de ren op beeld 9: zijn achterste been zet af en de dolk is net als in
   de hurk voor hem. In 0,4 s komt hij op vaart (`jasGang`: benen en plek samen). Staat Amir al binnen bereik, dan steekt hij vanuit de hurk.
 - **Herstel** (set `herstel2`, 24 beelden uit `herstel`): zwaar in de gestrekte arm, een vlotte val, rustig landen; samen 1 s. Zijn muts
-  verspringt niet meer van kleur. Daarna 0,7 s rust (was 0,25), en in zijn uitval blijft hij 0,68 Amir van je af (was 0,45).
+  verspringt niet meer van kleur. Hij stapt op beeld 22 in de
+  idle in (`rust`: even laag als het eind van `herstel2`) en leunt er in 0,3 s vanaf zijn voeten naartoe (`leun`), anders staat zijn hoofd
+  kort dubbel. Daarna 0,7 s rust (was 0,25), en in zijn uitval blijft hij 0,68 Amir van je af (was 0,45).
 - Nakijken: `node tools/jasusi_fel_test.js`.
 
 ## Friemelen en jatten (29-12-2026)
