@@ -67892,7 +67892,7 @@ function hvBakkenStap(dt){
     if (onder && p.h > 60 && p.h < 120) b.vol = 0;
     if (b.giet > 0.05){ giet += b.giet; gx += b.giet * hvBakPunt(p, b, 0.5, R.mond)[0]; }
   }
-  // hangt er een bak onder, dan vangt die het water; hangt er geen, dan valt het tussen de spaken door naar het water onder de kade
+  // hangt er een bak onder, dan vangt die het water; hangt er geen, dan valt het vóór het rad langs naar het water onder de kade
   const los = tot => { if (V.y > tot + 0.02) V.los.push({ a: tot, b: V.y, va: S.v, vb: V.v }); V.y = tot; V.v = S.v; };
   if (!aan){ if (V.y > S.y0) los(S.y0); } else { V.v += S.g * d; V.y = Math.min(W, V.y + V.v * d); if (V.bak >= 0 && V.y > mondY){ if (V.vast === V.bak){ V.y = mondY; V.v = S.v; } else los(mondY); V.vast = V.bak; } else if (V.bak < 0) V.vast = -1; }
   for (const q of V.los){ q.va += S.g * d; q.vb += S.g * d; q.a += q.va * d; q.b = Math.min(W, q.b + q.vb * d); } V.los = V.los.filter(q => q.a < W);
@@ -67918,13 +67918,13 @@ function hvRadTeken(m, t){
   if (nat > 0.05){ ctx.save(); ctx.globalAlpha = 0.92 * nat; hvVlak(m, [[25.659, -2.516], [26.022, -2.393], [26.494, -2.205], [26.654, -2.157], [26.645, -2.106], [26.588, -2.063], [26.522, -2.058], [26.475, -2.091], [26.447, -2.190], [26.400, -2.209], [26.022, -2.337], [25.668, -2.478]], 'rgb(96,146,156)');
     ctx.clip(); ctx.translate(m.x(25.64), m.y(-2.51)); ctx.rotate(0.375 - Math.PI / 2); hvStraal(t, 0, 0, 1.15 * m.A, 0.21 * m.A); ctx.restore(); }   // hetzelfde water, plat in de goot
   { const g = ctx.createLinearGradient(m.x(25.55), 0, m.x(25.66), 0); g.addColorStop(0, 'rgba(30,20,14,0.85)'); g.addColorStop(1, 'rgba(30,20,14,0)'); hvVlak(m, [[25.550, -2.563], [25.663, -2.563], [25.663, -2.285], [25.550, -2.327]], g); }
-  // de straal valt achter de rand en de spaken langs
+  draai(im, 0, 0, 1);
+  // de straal valt vóór het rad langs, in hetzelfde vlak als de bakken: die hangen aan de voorkant en vangen hem op
   // een los einde loopt uit in een punt en vervaagt; in een bak, onder de goot en in het water niet
   const st = (a, b, za, zb) => { const n = 6, L = Math.min(0.34, (b - a) / 2), a1 = za ? a + L : a, b1 = zb ? b - L : b; hvStraal(t, m.x(S.x), m.y(a1), m.y(b1), S.b * m.A);
     for (let k = 0; k < n; k++){ const u = (k + 0.5) / n, br = S.b * (1 - 0.45 * u) * m.A, h = L / n * m.A + 0.5, v = k / n * 0.5; ctx.save(); ctx.globalAlpha = 1 - u * u;
       if (zb) hvVel('val_straal', t, m.x(S.x) - br / 2, m.y(b1 + L * k / n), br, h, v, v + 0.5 / n); if (za) hvVel('val_straal', t, m.x(S.x) - br / 2, m.y(a1 - L * (k + 1) / n), br, h, 0.95 - v - 0.5 / n, 0.95 - v); ctx.restore(); } };
   if (hvStroomt && nat > 0.6) st(S.y0, hvVal.y, false, hvVal.bak < 0 && hvVal.y < HAVEN.gleuf.water); for (const q of hvVal.los) st(q.a, q.b, true, q.b < HAVEN.gleuf.water);
-  draai(im, 0, 0, 1);
   const vb = hvBakken[hvVal.bak], raakt = vb && hvStroomt && nat > 0.6 && Math.abs(hvVal.y - hvBakPunt(hvBakPlek(hvVal.bak), vb, 0, R.mond)[1]) < 0.08;
   hvInBak += ((raakt ? 1 : 0) - hvInBak) * 0.25; if (raakt) hvMondY = hvVal.y;
   if (hvInBak > 0.03){ ctx.save(); ctx.globalAlpha = hvInBak; hvVel('val_plons', t, m.x(S.x) - 0.36 * m.A, m.y(hvMondY) - 0.27 * m.A, 0.72 * m.A, 0.26 * m.A, 0, 0.78); ctx.restore(); }
@@ -67948,7 +67948,7 @@ function hvRadTeken(m, t){
 }
 function hvRadPlons(m, t){                           // onder de kade: de plons waar de bakken leeggieten, en de nevel erboven
   const W = HAVEN.gleuf.water, v = hvPlons.v, k = hvVal.raak;
-  if (k > 0.03){ ctx.save(); ctx.globalAlpha = k; const b = 1.0; hvVel('val_plons', t + 0.7, m.x(HAVEN.straal.x - b / 2), m.y(W + 0.09) - b * 0.42 * m.A, b * m.A, b * 0.463 * m.A, 0, 1); ctx.restore(); }   // wat door het rad heen valt
+  if (k > 0.03){ ctx.save(); ctx.globalAlpha = k; const b = 1.0; hvVel('val_plons', t + 0.7, m.x(HAVEN.straal.x - b / 2), m.y(W + 0.09) - b * 0.42 * m.A, b * m.A, b * 0.463 * m.A, 0, 1); ctx.restore(); }   // wat langs het rad valt
   if (v > 0.03){ ctx.save(); ctx.globalAlpha = Math.min(1, v * 1.3); const b = 0.9 + 0.35 * v; hvVel('val_plons', t, m.x(hvPlons.x - b / 2), m.y(W + 0.10) - b * 0.42 * m.A, b * m.A, b * 0.463 * m.A, 0, 1); ctx.restore(); }
   // waar de bakken het water in gaan en er weer uit komen blijft het bruisen
   if (hvV > 0.05) for (const [x, b, a, s] of [[25.32, 0.62, 0.55, 5], [27.1, 0.55, 0.45, 9]]){ ctx.save(); ctx.globalAlpha = a * hvV; hvVel('val_plons', t * 0.8 + s, m.x(x - b / 2), m.y(W + 0.07) - b * 0.2 * m.A, b * m.A, b * 0.2 * m.A, 0.56, 1); ctx.restore(); }
