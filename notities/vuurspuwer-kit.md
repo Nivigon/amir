@@ -329,22 +329,28 @@ ook van de andere kant. De stoot raakt na 0,3 s en is klaar na 0,9 s (Mwenge 12:
 
 **Daarna** (nog niet gebouwd): een keuze voor het vuur, Long Burn of Dragon's Reach (zie het voorstel hieronder). Het langere vuur van Long Burn zit hier al half in.
 
-### Heavy torch: de zware fakkel (25-12-2026, opdracht van Tom)
+### Heavy Iron Torch: de zware fakkel (25-12-2026, opdracht van Tom; tot 29-12-2026 Heavy torch)
 
 - `zwarefakkel` in `MPC_WINKEL`, 40 goud, een keer, te verkopen zoals Hardwood sticks. Op het bordje Torch naast Shoulder slam. De tik doet 1 in plaats van 0,75 en de klap 2,5 in
   plaats van 1,75 (`VS.punten.zwaar`): samen 3,5, dus een gewone bandiet (3 levens) valt in een combo. Op de twee ernaast doet de klap 1 in plaats van 0,5 (`naast`, sinds 25-12-2026). Het schild, het vuur
   en Reinier (telt treffers) veranderen niet. Na de rol door vuur komt `erbij` er gewoon bovenop: 1,25 en 3,75, en 1,5 op wie ernaast staat.
 - `vsZwaar()` zegt of hij hem heeft: in Multiplayer uit `kitKoop()`, in de sandbox de knop **Zware fakkel** (`sbVuurZwaar`, met de kit van Mwenge 13). In de Mwenge-levels niet.
-- **Het beeld**: geen nieuwe plaatjes. `vaZwaarItem` kleurt `fakkel_0` tot `fakkel_4` een keer om met `VA.zwaar` (hout, kool, band); `vaDoek` bewaart die beelden apart (`|z` achter de
+- **Het beeld** (29-12-2026): een ijzeren korf met kolen, uit het Grok-beeld in `karakters/amir/vuur/bron/heavy_iron_torch/`. `python3 tools/vuuramir/korf.py` bakt per kantelstand drie plaatjes in
+  `items/`: `zwaar_N` (brandend), `zwaar_N_uit` (de kolen smeulen na) en `zwaar_N_korf` (de voorste spijlen). De maten staan in `VA.korf`, want hij is dikker en langer dan de gewone; `vaFakkelMaat` geeft ze.
+  De vlam zit even hoog als bij de gewone fakkel en brandt in de korf: `vaKorfTeken` legt de spijlen eroverheen. Is de fakkel achter zijn lijf (rennen, de rol), dan ligt de vlam achter het hele beeld en
+  gloeit het vuur in de korf zelf (`vaKorfGloed`).
+- **Het geluid** (`vsRaakKlank`, `VS_IJZER`): de tik en de klap klinken als ijzer, met `sounds/bijl_raak.mp3` over een zachtere houtklap, en de zwaai is 12% lager. Tijdelijk, tot er een eigen geluid is.
+  Teamgenoten horen het ook (`z` in het bericht `vp`).
+- `vaDoek` bewaart de beelden met deze fakkel apart (`|z` achter de
   sleutel, `|w` voor Ilúvatar: `vaFakkelNu`). Teamgenoten zien het aan `|z` in `_vaNaam` (`vaVan`). Na de koop zet het hele team alle beelden klaar, en dan pas wisselt hij (Preparing weapons, `WAPK`, notities/wapens.md). In de lobby altijd de gewone fakkel.
-- Het winkelplaatje: `node tools/zwarefakkel_icoon.js`, opnieuw na een andere kleur.
+- Het winkelplaatje: `node tools/zwarefakkel_icoon.js`, opnieuw na `korf.py`.
 - **Waar Torch op achterloopt** (testlog, solo-potjes van Tom tot 25-12-2026): in de potjes die uiterlijk in ronde 6 eindigden doodde hij sneller dan speer en stokken (8,5 tegen 5,5 per minuut), maar werd hij ook
   vaker geraakt (2,4 tegen 1,7 per minuut), vooral door bandieten en schorpioenen. Meer schade alleen lost dat dus niet zeker op. Later nagerekend: hij stond in die potjes ook 2 tot 3 keer zo druk, en per kill
   wordt hij even vaak geraakt als de speer. Zie "Balans" in `notities/plan-torch.md`.
 
 ### Ilúvatar torch: levens winnen (25-12-2026, opdracht van Tom)
 
-- `iluvatar` in `MPC_WINKEL`, 40 goud, op het bordje Torch. Een fakkel tegelijk: hij en Heavy torch sluiten elkaar uit (`sluit`, zoals Lion Claw en Gold King sticks). Wisselen is
+- `iluvatar` in `MPC_WINKEL`, 40 goud, op het bordje Torch. Een fakkel tegelijk: hij en Heavy Iron Torch sluiten elkaar uit (`sluit`, zoals Lion Claw en Gold King sticks). Wisselen is
   de ene verkopen (16 goud) en de andere kopen. Schade, spuw en stoot zijn die van de gewone fakkel.
 - **Hoe het werkt**: 1 op 12 kills (tot en met 25-12-2026 was het 1 op 15) (knikkerzak) brengt een **tijdelijk leven**, een paars vakje naast de levensbalk. Een klap eet het op, en aan het eind van de
   ronde verdwijnt het (Tom, 25-12-2026; eerst een klok van 20 s). Haal eerst 5 kills zonder klap en het is van jou: is er een leeg
@@ -376,28 +382,23 @@ Het winkelplaatje: `node tools/iluvatar_icoon.js`. Proef: `node tools/iluvatar_t
 
 **Te voelen**: komt het vaak genoeg, zijn 5 kills zonder klap te halen voor de ronde om is, en lees je de streepjes tijdens het slaan.
 
-### Forge torch: de fakkel die beter spuwt (Mwenge 15, 29-12-2026, idee van Tom, proef)
+### Forge torch: je vuur maakt ze gloeiend, je fakkel is de hamer (Mwenge 15, 29-12-2026, proef)
 
-Heavy slaat harder, Ilúvatar wint levens, deze spuwt. In de kop liggen kolen van een smid: heter dan hout, geen magie (magie bewaart Tom voor epische wapens). Alleen in **Mwenge 15**
-(`VUUR_15`, `vuur.forge`), de baan van Mwenge 13 met de basiskit. Nog niet in de winkel, geen eigen uiterlijk, en nog niet in Co-op. De naam is een werknaam.
+Heavy slaat harder, Ilúvatar wint levens, deze laat vuur en fakkel samenwerken. In de kop liggen kolen van een smid: smeedwerk, geen magie (die bewaart Tom voor epische wapens). Alleen in **Mwenge 15**
+(`VUUR_15`, `vuur.forge`), met de basiskit van Mwenge 13. Nog niet in de winkel, geen eigen uiterlijk, niet in Co-op. De naam is een werknaam. De eerste versie had alleen betere getallen (schade 1,25 en 2,25);
+Tom vond die suf naast de wapens van Mkuki, omdat er niets nieuws gebeurde.
 
-| | gewoon | Forge torch (`VS.punten.forge`) |
-| --- | --- | --- |
-| Inademen klein, groot | 0,6 en 1,2 s | **0,45 en 0,9 s** (`adem`, `groot`) |
-| Schade klein, groot | 1 en 2 | **1,25 en 2,25** |
-| De grote vlam | 0,24 s, klaar na 0,52 s | **0,5 s, klaar na 0,78 s** (`D`); het vuur schiet even snel uit, en wie er later in loopt is ook raak, een keer per spuw |
-| Wie geraakt is | wankelt 0,8 s, maar een schildbandiet laat in zijn aanloop slaat toch door | **wankelt 0,9 (klein) of 1,3 s (groot)** (`wankel`, via `vsStootStun`), ook midden in zijn slag, en vliegt van dichtbij even ver |
-
-- **De spuw na de klap** (`vsDirectStap`): raakt de zware klap de voorste en is F nog vast (langer dan `VS.tik`), dan komt de kleine spuw er meteen achteraan, voor een vuurpunt. Een tik op F blijft de
-  volgende slag. Hij staat los van de fakkel: allebei hebben ze een schakelaar bij Play en na opnieuw (`VS_15_RIJ`, `duoKeuze.vuurForge` en `vuurDirect`, standaard aan).
-- **Waarom een kwart meer**: een bandiet heeft 3 levens. Kleine spuw plus klap is nu precies 3, en grote spuw plus tik ook.
-- **Het geluid** (`vgRek`): de opname van de grote spuw wordt in code langer. Het stuk van 0,12 tot 0,26 s speelt heen, achterstevoren en weer heen, dus zonder naad. Samen 0,28 s langer, net als de vlam.
-- **Zijn houding** (`vsBlastBeeld`): de spuwhouding wordt 0,26 s opgerekt, geen nieuwe beelden.
-- **Gemeten** (`node tools/forge_test.js`): bandiet, schildbandiet, hyena, kooiman, zweepman en kruisboogbandiet op 0,6, 1,2 en 2,2 Amir, midden in hun aanval: wie het vuur raakt slaat niet zolang de spuw
-  duurt. Een klap die al valt voor het vuur uit zijn mond is (0,08 s) telt wel. Ook met de gewone fakkel sloeg een bandiet je niet tijdens de vlam; tijdens het inademen ben je wel kwetsbaar, met allebei.
-- **Beschermt niet**: tegen elites en bazen, tegen wie achter je staat, tegen een schildbandiet die al springt, en bij de kleine spuw tegen de tweede man (die raakt er een).
-
-**Te voelen**: komt de spuw na de klap niet per ongeluk, is 0,45 s vlot genoeg, en is hij de 40 goud waard naast Heavy.
+- **Gloeien** (`o.gloei`, `vsGloeiZet`): wie het vuur raakt gloeit `gloei` (4) seconden. De kleine spuw raakt de voorste, de grote iedereen. Elites en bazen gloeien niet.
+- **De aambeeldslag** (`vsAambeeld`, `VS.punten.forge.slag`): staat er een gloeiende vijand binnen `reik` (1,7 Amir), dan is elke tik op F meteen de zware klap, op hem (`vsGloeiVoor`). Hij doet 0,5 extra, dooft
+  de gloed en geeft vonken (`vsVonkRegen`) en een metalen klank (`vsAambeeldKlank`, in code). Een schild of een kooi breekt in een keer, in welke staat ook; alleen een schildbandiet in zijn sprong is niet te raken.
+- **Omvallen** (`banSmak`, `BAN_OM`): een bandiet vliegt achteruit, ligt even en staat op, met de beelden van zijn dood vooruit en terug. Een golf (`golf`) laat tot 3 vijanden achter hem ook vallen, zonder
+  schade. Andere soorten hebben geen beelden om te vallen: die wankelen terug (`vsStootStun`).
+- **Spuwen**: inademen 0,45 en 0,9 s (gewoon 0,6 en 1,2), de grote vlam 0,5 s (gewoon 0,24) met een langer geluid (`vgRek`: een stuk heen, terug en weer heen) en een opgerekte houding (`vsBlastBeeld`).
+  De schade is gewoon, 1 en 2. Wie geraakt is wankelt 1,2 of 1,3 s, ook midden in zijn slag. De kleine duwt zacht (260), zodat hij in reik blijft.
+- **De spuw na de klap** (`vsDirectStap`): is F nog vast als de zware klap raakt, dan volgt meteen een kleine spuw, voor een vuurpunt. Hij en de fakkel hebben elk een schakelaar bij Play (`VS_15_RIJ`).
+- **De gloed tekenen** (`gloeiTeken`, vanuit de drawImage-wrapper van `prooiGloedS`): per plaatje een keer een kopie gebakken in de kleuren van heet ijzer, en een klein opgerekt silhouet als licht. Geen filters.
+- **Gemeten** (`node tools/forge_test.js`): zes soorten vijanden midden in hun aanval, op 0,6, 1,2 en 2,2 Amir: wie het vuur raakt slaat niet zolang de spuw duurt. Een klap die al valt voor het vuur uit zijn
+  mond is (0,08 s) telt wel, en tijdens het inademen ben je kwetsbaar.
 
 ## De kalebas (KAL)
 

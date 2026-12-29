@@ -27,6 +27,9 @@ De frames staan op 256 kleuren per frame (`tools/figuur_palet.py`, 26-12-2026); 
 | `idle` | 47 | lus | vechthouding, laag, dolk in de achterste hand |
 | `ren` | 24 | lus | renlus (voor een gevecht, op weg naar een speler) |
 | `sluip` | 68 | lus | sluiplus (op weg naar de poort of het hoofdgebouw) |
+| `friemel` | 51 | lus | saboteren: stiekem friemelen, schouder naar de camera (duur per beeld in `JAS.sets.friemel.ms`) |
+| `buit` | 32 | eenmalig | met zijn buit in zijn handen lachen; het voorwerp zit er niet in (`JAS_BUIT`) |
+| `buithand` | 32 | hoort bij `buit` | alleen de vingers die voor het voorwerp zitten, zelfde nummers |
 | `aanval` | 214 | eenmalig | zie hieronder |
 | `dood` | 100 | eenmalig | komt overeind, hand op de borst in ongeloof, zakt door de knieen en valt opzij; laatste frame blijft liggen |
 | `onthul` | 70 | eenmalig | dadelverkoper lacht vriendelijk, lach wordt kil, gooit de mand weg, dolk verschijnt plots in zijn hand, zakt in een hurk |
@@ -80,3 +83,4 @@ De drie groeten en de lachen gaan uit een dubbele knikkerzak (regel 16). Gekoppe
 
 `bron/` bevat de Grok-clips met de Grok-ID in de naam (regel 18) en de reeksen waaruit de sets zijn geknipt.
 Ontwerp: dadelverkoper `ebfbf00d-63e9-4226-80d3-c223a412ce8e`, vechthouding `c824de4f-a8f6-4cef-b224-c330f38adcb9`.
+Startbeelden van 29-12-2026: friemelen `e62c9c9e-4242-4b6f-9518-8e99dd07974f`, buit `27a05299-2e21-49c0-8af6-eafe922a5506`.

@@ -1,6 +1,6 @@
 // Jasusi, de spion: de sandbox (actief, vermomd, E, de onthulling, de aanval, een klap dood) en The Raid in Co-op solo
 // (vermomd in het dorp, toeslaan met de melding, sluipen naar de binnenkant van de poort, saboteren met de gele balk,
-// de deur van het huis als de poort kapot is, de kalebas van het altaar stelen). Maakt schermafdrukken en meldt OK of FOUT.
+// de deur van het huis als de poort kapot is; de kalebas stelen zit in jasusi_buit_test.js). Maakt schermafdrukken en meldt OK of FOUT.
 // node tools/jasusi_test.js [uitmap]          (standaard /tmp/jasusi)
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');

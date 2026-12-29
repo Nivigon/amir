@@ -13,7 +13,7 @@ const srv = http.createServer((q, r) => fs.readFile(path.join(ROOT, decodeURICom
   const data = await page.evaluate(() => {
     const I = va.data.items.fakkel_0, c = document.createElement('canvas'); c.width = c.height = 900;
     const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.translate(450, 560); g.scale(3.2, 3.2); g.rotate(0.5);
-    vlVlamTeken(0, -I.h / 2 + 14, 1.1, { set: 'rust', hk: 0, lang: 1.05 }, g, 1.3); g.drawImage(vaZwaarItem('fakkel_0', 'wit'), -I.w / 2, -I.h / 2, I.w, I.h);
+    vlVlamTeken(0, -I.h / 2 + 14, 1.1, { set: 'rust', hk: 0, lang: 1.05 }, g, 1.3); g.drawImage(vaWitItem('fakkel_0'), -I.w / 2, -I.h / 2, I.w, I.h);
     const p = g.getImageData(0, 0, 900, 900).data; let x0 = 1e9, y0 = 1e9, x1 = 0, y1 = 0;
     for (let j = 0; j < 900; j++) for (let i = 0; i < 900; i++) if (p[(j * 900 + i) * 4 + 3] > 12){ x0 = Math.min(x0, i); x1 = Math.max(x1, i); y0 = Math.min(y0, j); y1 = Math.max(y1, j); }
     const w = x1 - x0 + 1, h = y1 - y0 + 1, s = 256 / Math.max(w, h), u = document.createElement('canvas'); u.width = Math.round(w * s); u.height = Math.round(h * s);

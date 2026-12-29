@@ -740,11 +740,11 @@ async function vuurProef(R, wie){
       if (sterk) meld(h.piek.filter(p => p > 0).length === 4 && !h.piek[4] && !h.piek[5] && h.piek[0] > 1.3 && h.piek[0] <= 1.5 && h.kluit < 0.6 && h.vuur.every(Boolean), n + naam + ': bij de host precies 4 van de 6, op een kluitje in het vuur, 1,5 s verdoofd');
       else meld(h.piek[0] > 1.6 && h.ver[0] > h.ver[1] + 0.3 && h.piek.filter(p => p > 0).length === 4 && !h.piek[4] && !h.piek[5], n + naam + ': bij de host geen kluitje, en 4 van de 6');
     }
-    // Heavy torch: de klap van 2,5 komt bij de host aan, en de anderen zien de donkere fakkel
+    // Heavy Iron Torch: de klap van 2,5 komt bij de host aan, en de anderen zien de ijzeren korf
     await sta(); await A.page.evaluate(() => { const C = pvp.coop; C.goud = 200; delete C.koop.zwarefakkel; mpcWinkelKoop(MPC_WINKEL.find(q => q.k === 'zwarefakkel')); });
     for (const r of rest) meld(await tot(r.page, p => { const g = pvp.anders[p] && pvp.anders[p].g, v = g && vaVan(g.im); return !!v && v.zwaar && vaDoek(v.set, v.f, vaOutfitVan(p), v.zwaar)._vaNaam.endsWith('|z'); }, slot, 5000), n + r.wie + ' ziet de zware fakkel van ' + A.wie);
-    await zet({ k: 'bandiet' }, 0.75, 9); await tik(); meld(await tot(H.page, () => window.__stil.o.hp === 8, null, 3000), n + 'Heavy torch: de tik doet 1 bij de host (' + (await st()).hp + ')');
-    await wacht(350); await tik(); meld(await tot(H.page, () => window.__stil.o.hp === 5.5, null, 3000), n + 'Heavy torch: de klap doet 2,5 bij de host (' + (await st()).hp + ')');
+    await zet({ k: 'bandiet' }, 0.75, 9); await tik(); meld(await tot(H.page, () => window.__stil.o.hp === 8, null, 3000), n + 'Heavy Iron Torch: de tik doet 1 bij de host (' + (await st()).hp + ')');
+    await wacht(350); await tik(); meld(await tot(H.page, () => window.__stil.o.hp === 5.5, null, 3000), n + 'Heavy Iron Torch: de klap doet 2,5 bij de host (' + (await st()).hp + ')');
     await A.page.evaluate(() => { delete pvp.coop.koop.zwarefakkel; });
     // Ilúvatar torch: de witte fakkel bij de anderen, een kill bij de host telt bij wie hem maakte en bij niemand anders, en het echte leven komt over de lijn
     await sta(); await H.page.evaluate(() => { pvp.coop.fase = 'golf'; pvp.coop.rij = []; pvp.coop.spawnKlok = 1e9; });
@@ -1065,7 +1065,7 @@ async function nandoProef(R){
   await wacht(1500); await stel(); await G.page.evaluate(() => { gsKlap('reinieren', N(), 2, 1); });
   meld(await tot(H.page, () => N().hp === 97, null, 3000), 'Golden Opportunity van de gast geeft zijn volle schade');
   }
-  if (['alles', 'aanloop', 'hijg', 'lading', 'buk', 'meet'].includes(deel)) await nandoTempoProef(R, { stel, zet, foto, wil, stok });
+  if (['aanloop', 'hijg', 'lading', 'buk', 'meet', 'geest', 'alles'].includes(deel)) await nandoTempoProef(R, { stel, zet, foto, wil, stok });
   if (!wil('ontwijk')); else if (!stok){ // de speer van de gast: vijf worpen, drie ervan ontwijkt hij
     let raak = 0;
     for (let i = 0; i < 5; i++){
@@ -1129,7 +1129,7 @@ async function nandoTempoProef(R, { stel, zet, foto, wil, stok }){
   const neem = () => alle(() => { window.__log = []; window.__neem = true; const f = () => { const s = N(); if (s && s.anim) __log.push([performance.now(), s.anim, s.fr, s.tell || 0, s.x * s.face / reinaA(), s.lad, s.worpOpen > 0 || !!s.leeg, s.slagN, s.openFlits || 0]); if (window.__neem) requestAnimationFrame(f); }; f(); });
   const klaar = () => alle(() => { window.__neem = false; return __log; });
   if (wil('aanloop')){
-    for (const [slag, hp, ver] of [['haal1', 99, 1.6], ['haal1', 99, 0.9], ['haal2', 99, 1.5], ['haal2x', 99, 1.5], ['springw', 99, 2.7], ['springw', 5, 2.7]]){
+    for (const [slag, hp, ver] of [['haal1', 99, 1.6], ['haal1', 99, 0.9], ['haal2', 99, 1.5], ['haal2x', 99, 1.5], ['haal2y', 99, 1.5], ['springw', 99, 2.7], ['springw', 5, 2.7]]){
       await stel(); await H.page.evaluate(hp => { N().hp = hp; }, hp); await zet(shots ? ver + 1.6 : 9, ver); await wacht(500); await neem();
       await H.page.evaluate(([a, T]) => { const s = N(); s._tellZak = [T]; ndoSlaat(s, a); }, [slag, shots ? 2.5 : 0.42]);   // voor de afdruk wacht hij langer
       if (shots){ await tot(G.page, () => N().tell > 0 && N().tell < 2, null, 4000); await foto('aanloop_' + slag); }
@@ -1137,10 +1137,21 @@ async function nandoTempoProef(R, { stel, zet, foto, wil, stok }){
       const m = l.map(L => { const q = L.filter(b => !/^(stil|loop|ren1|hijg)$/.test(b[1])), h = q.filter(b => b[3] > 0); let terug = 0, veer = 0, stap = 0;
         for (let i = 1; i < q.length; i++){ const [a, b] = [q[i - 1], q[i]]; if (a[7] !== b[7]) continue; if (a[1] === b[1] && b[2] < a[2]) terug++; veer = Math.max(veer, a[4] - b[4]); if (b[0] - a[0] < 60) stap = Math.max(stap, b[4] - a[4]); }
         return { hangt: h.length ? +((h[h.length - 1][0] - h[0][0]) / 1000).toFixed(2) : 0, beeld: [...new Set(h.map(b => b[2]))].join(), terug, veer: +veer.toFixed(2), stap: +stap.toFixed(2), ver: +Math.max(...q.map(b => b[4])).toFixed(2), anims: [...new Set(L.map(b => b[1]))].join('>') }; });
-      const bl = slag === 'haal1' ? '2' : '3', g = m[1];
+      const bl = slag === 'haal1' ? '4' : slag === 'springw' ? '3' : '1', g = m[1];
       meld(g.hangt > 0.25 && Math.abs(g.hangt - m[0].hangt) < 0.15 && g.beeld === bl && g.terug === 0 && g.veer <= m[0].veer + 0.06 && Math.abs(g.ver - m[0].ver) < 0.12 && (slag !== 'springw' || /hijg/.test(g.anims)) && (hp > 7 || /haal2x/.test(g.anims)),
         slag + ' vanaf ' + ver + ' Amir (' + hp + ' levens): de gast ziet hem wachten en vooruit schieten zoals de host ' + JSON.stringify(m));
     }
+  }
+  if (opt('--deel', 'alles') === 'geest'){                               // de correcties (NAN_FIX) bij de gast: een treffer duwt hem weg en hij knikt, en zijn vorige houding blijft niet hangen, ook niet als hij dood is
+    await stel(); await zet(9, 1.2); await wacht(500); await H.page.evaluate(() => { N().wankT = 0; });
+    const x0 = await alle(() => N().x), klok = () => alle(() => [N().st, N().anim, +(N().mengT || 0).toFixed(3), +(N().rukT || 0).toFixed(3)]);
+    await alle(() => { window.__ruk = 0; const t = setInterval(() => { if (N()) __ruk = Math.max(__ruk, N().rukT || 0); }, 10); setTimeout(() => clearInterval(t), 900); });
+    await G.page.evaluate(() => { N().mpGemeld = 0; hitReinier(N(), 'steek'); }); await wacht(1500); const x1 = await alle(() => N().x), A = await G.page.evaluate(() => reinaA()), ruk = await alle(() => __ruk), k1 = await klok();
+    const d = x1.map((x, i) => +(Math.abs(x - x0[i]) / A).toFixed(2));
+    meld(await alle(() => nanFixAan()).then(q => q.every(Boolean)) && d[0] > 0.25 && Math.abs(d[0] - d[1]) < 0.08 && ruk.every(q => q > 0) && k1.every(q => !q[2] && !q[3]), 'een klap van de gast duwt hem bij allebei even ver weg, hij knikt, en er blijft niets hangen ' + JSON.stringify([d, ruk, k1]));
+    await H.page.evaluate(() => { const s = N(); nanZet(s, 'haal2x'); }); await wacht(400); await H.page.evaluate(() => { const s = N(); s.hp = 1; s.inv = 0; hitNando(s, 'steek'); });
+    await tot(G.page, () => N() && N().st === 'dood', null, 3000); await wacht(700); const k2 = await klok(); await foto('dood');
+    meld(k2.every(q => q[0] === 'dood' && !q[2] && !q[3]), 'na zijn dood staat er bij niemand een geest van zijn vorige houding ' + JSON.stringify(k2)); return;
   }
   if (wil('hijg')){
     const open = async a => { await stel(); await zet(shots ? 2.6 : 9, 1.2); await wacht(500); await H.page.evaluate(a => nanZet(N(), a), a); return tot(G.page, () => N().anim === 'hijg' && N().worpOpen > 0 && N().fr > 3, null, 4000); };
@@ -1181,13 +1192,13 @@ async function nandoTempoProef(R, { stel, zet, foto, wil, stok }){
   }
   if (wil('buk')){
     await alle(() => { godMode = false; }); await G.page.evaluate(() => cv.focus());
-    for (const [a, hp] of [['haal2', 99], ['haal2x', 99], ['springw', 99], ['springw', 5]]){
+    for (const [a, hp] of [['haal2', 99], ['haal2x', 99], ['haal2y', 99], ['springw', 99], ['springw', 5]]){
       const uit = [];
       for (const [buk, ver] of [[false, 1.2], [true, 0.7], [true, 1.5]]){
         await stel(); await H.page.evaluate(hp => { N().hp = hp; }, hp); await zet(9, a === 'springw' ? ver + 0.9 : ver);
         if (buk){ await G.page.keyboard.down('ArrowDown'); await tot(G.page, () => duckT >= 1, null, 2000); } else await wacht(300);
         await G.page.evaluate(() => { lives = 9; invuln = 0; knock = 0; }); await H.page.evaluate(a => ndoSlaat(N(), a), a);
-        await wacht(hp < 9 || a === 'haal2x' ? 3200 : 2300); uit.push(await G.page.evaluate(() => 9 - lives)); if (buk) await G.page.keyboard.up('ArrowDown');
+        await wacht(hp < 9 || a !== 'springw' && a !== 'haal2' ? 3400 : 2300); uit.push(await G.page.evaluate(() => 9 - lives)); if (buk) await G.page.keyboard.up('ArrowDown');
       }
       meld(uit[0] > 0 && !uit[1] && !uit[2], a + (hp < 9 ? ' op de tweede helft' : '') + ': de gast staand geraakt, gebukt niet (' + uit + ')');
     }

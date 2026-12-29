@@ -62,6 +62,6 @@ Een gekocht wapen laadt en kleurt pas na de koop. Vroeger wisselde Amir beweging
 
 - Welke wapens een kaartje krijgen: `WAPK.lijst`. Een nieuw wapen met eigen beelden: zet het daarin, en in `wapSoort` en `wapKlaar` als het een nieuwe soort is.
 - Undo, verkopen en een nieuwe kalebas wisselen zonder kaartje, maar ook pas als de beelden klaarstaan (meestal een paar beelden later). Een test die
-  na de verkoop naar zijn wapen kijkt wacht daar dus op (`tools/vuurcity_test.js`, Heavy torch).
+  na de verkoop naar zijn wapen kijkt wacht daar dus op (`tools/vuurcity_test.js`, Heavy Iron Torch).
 - Sandbox: Lion Claw, Gold King, Ardhi en Kovu bij de speer en spullen, en de zware fakkel en Ilúvatar bij de vuurspuwer.
 - De arena van Co-op: elke ronde wacht er ook op (`arnWapWacht`, in `arnHostStap`), na Ready bij Mfalme Mchanga en tussen de rondes.

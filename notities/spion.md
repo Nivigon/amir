@@ -48,8 +48,8 @@ loopt (de tekenlus, dus ook bij een gast), en het laadscherm wacht niet op hem.
 - **Actief**: in een gewoon level ziet hij je met het zicht (`zichtWaak`, 1100) en rent hij op je af (`ren`). Binnen
   `JAS.aanvalAfst` (175 px voor zijn voetpunt) begint de aanval.
 - **De aanval** (214 frames, waarvan `JAS_STEEK` er 19 kiest, zie "De steek in vijf stukken" hieronder). Het blok van de stokken kaatst hem terug.
-  De arm terug en het overeind komen zijn zijn open moment, en dat beweegt (regel 19). Bij het saboteren speelt de steek heen en weer tussen
-  frame 90 en 124 op 40 fps (`JAS.sabo`, `jasSaboAnim`), zonder de sprong van de gestrekte arm terug naar de hurk.
+  De arm terug en het overeind komen zijn zijn open moment, en dat beweegt (regel 19). Bij het saboteren steekt hij niet meer maar
+  friemelt hij, zie "Friemelen en jatten".
 - **De inzet en het herstel** (07-12-2026, twee Grok-clips, opdracht en beelden in `enemies/jasusi/bron/grok_nieuw/`). Was:
   de terugweg (aanval 125 tot 213) was de steek en de tell achterstevoren, en uit de ren sprong hij rechtop in aanval 0 voor
   hij doorzakte. Nu:
@@ -179,9 +179,9 @@ Tempo (07-12-2026, de aanval voelde te traag): van de ren tot de treffer 0,9 s (
   vanaf dan is de gang voor iedereen zichtbaar, `gangGezien`), en als de poort
   kapot is de deur van het huis. Voor het huis nemen we de spionnen die het verst van het huis staan, en de balk loopt
   daar trager (12 s in plaats van 8): het is een flinke loop voor het team. Ligt er een kalebas op het altaar, dan gaat een
-  op de drie (knikkerzak) die stelen (4 s, **Stealing**) en rent hij het dorp uit; ontsnapt hij, dan is de kalebas weg
-  (**The spies escaped with your valuables!**), raak je hem, dan valt de kalebas als losse kalebas (`LOS_KAL`).
-- Bij zijn doel saboteert hij: de steek als lus en de gele balk **Sabotaging** boven zijn hoofd (`jasBalkTeken`). Vol is een
+  op de drie (knikkerzak) die stelen (4 s, **Stealing**); daarna lacht hij een keer met de kalebas in zijn handen en
+  verdwijnt hij ter plekke (**The spies escaped with your valuables!**). Raak je hem in die 2 s, dan valt de kalebas als losse kalebas (`LOS_KAL`).
+- Bij zijn doel saboteert hij: hij friemelt (set `friemel`) en de gele balk **Sabotaging** boven zijn hoofd (`jasBalkTeken`). Vol is een
   leven van de poort of de deur (`raidPoortRaak`), en hij begint opnieuw. In de winkel staat alles stil.
 - Eerlijker in Co-op (07-12-2026, op verzoek; wie buiten de muur vecht werd dubbel gestraft: terug naar binnen laat de
   poort buiten open voor de rovers). Twee dingen, zodat het een keuze is met een prijs en geen verloren potje:
@@ -190,7 +190,7 @@ Tempo (07-12-2026, de aanval voelde te traag): van de ren tot de treffer 0,9 s (
     de gang zo'n 5 s, met de kar, de wal, de val en het losmaken uit een gevecht rond 9 s, van de verste tent rond 13 s.
     Wie meteen gaat haalt het; wie twijfelt is een leven kwijt.
   - **Een plafond per aanslag** (`RAID_JAS.max`: poort 2, deur 1). Heeft een spion zoveel levens van een doel gepakt, dan
-    zet hij `s.klaar` en rent hij net als de dief met de kalebas het dorp uit (`jasRaidDoel` geeft `vlucht`); een speler
+    zet hij `s.klaar` en rent hij het dorp uit (`jasRaidDoel` geeft `vlucht`); een speler
     dichtbij valt hij nog wel aan. Ontsnapt hij, dan meldt het spel **The spy slipped away.** (`jasOntsnapt`, zonder buit), en
     telt hij niet meer mee voor de ronde. Raak je hem onderweg, dan is hij gewoon dood.
   - `tools/jasusi_test.js` kijkt beide na (met korte tijden).
@@ -214,6 +214,24 @@ Tempo (07-12-2026, de aanval voelde te traag): van de ren tot de treffer 0,9 s (
   (saboteren, vechten, stelen) of deze ronde nog toeslaat (`jasKlok`), is de ronde niet om en gaat niemand naar de winkel
   (`jasHoudtRonde`, op verzoek 04-12-2026: hij viel nog aan terwijl het team in de winkel stond). Hij moet dood, of ontsnapt zijn.
 
+## Friemelen en jatten (29-12-2026)
+
+Tom: saboteren is "veel meer een beetje friemelen", met zijn schouder naar de camera, en wegrennen met een grote kalebas hoeft niet: hij heeft
+zijn buit in zijn handen, lacht een keer en verdwijnt. Twee Grok-clips in `enemies/jasusi/bron/` (`friemel_clip_*`, `buit_clip_*`).
+
+- **friemel** (51 beelden, lus van 3,3 s, `sets.friemel.ms`: elk beeld een eigen duur): bij de poort, de deur, de kooi en het altaar, state
+  `sabo`. Bij de poort staat hij dichter op de planken (`RAID_JAS.bijPoort`), anders friemelt hij in de lucht.
+- **buit** (32 beelden, 2 s, state `buit`, `jasBuitBegin`): laten zien, lachen (`lachKort`, een keer), tegen zich aan trekken, en dan in
+  `JAS.buitWeg` s vervagen met wat stof van het spel zelf (`puffWorld`, in `jasLachKijk`, dus ook bij een gast). Een getekende stofwolk hoort
+  er niet: Tom vond die niet bij de stijl passen. Tot hij weg is kun je hem raken.
+- **Wat hij jat is los**: `JAS_BUIT` (nu alleen de kalebas) met een plaatje, hoogte, het punt in zijn hand en de hoek. `jasBuitTeken` tekent
+  het op `sets.buit.plek[beeld]` en daaroverheen zijn vingers (`buithand/`, dezelfde nummers). Een ander voorwerp is een regel in `JAS_BUIT` en
+  `jasBuitBegin(s, 'naam')`; wat er valt als je hem raakt staat in `jasBuitVal` (nu altijd de kalebas).
+- Beide sets laden alleen in The Raid (`JAS.raidSets`); elders haalt `jasFrameImg` ze pas als ze nodig zijn. Sandbox: de knop **Loot**.
+- De ren en dood 70 tot 87 zijn opnieuw schoongemaakt uit hun eigen clip (grijze vegen op de kaftan, van `tools/jasusi_kaftan.py`), en in
+  sluip 20 een rode enkel. De beweging is dezelfde.
+- Voorwerp en maat uitproberen: het artefact "Animeer tool Jalusi". Nakijken: `node tools/jasusi_buit_test.js`.
+
 ## Co-op
 
 `jasusis` staat in `MPC_LIJSTEN` (de stand gaat naar de gasten), de update is gewikkeld met `mpcUpdate` (de host denkt per
@@ -222,8 +240,8 @@ doelspeler) en `hitJasusi` met `mpcHitDoor`. De dolk raakt in het tekenblok, dus
 ## Sandbox
 
 Onder Vijanden, de rij **Jasusi (spy)**: **Spy** (meteen actief), **Disguised** (vermomd; E laat hem praten), **Reveal**
-(alle vermomde onthullen), **Saboteur** (een spion met een doel in The Raid: zet eerst Raid wall neer onder Savannedorp) en **Spy cage** (een kleine kooi
-voor je uit en een spion die hem openmaakt).
+(alle vermomde onthullen), **Saboteur** (een spion met een doel in The Raid: zet eerst Raid wall neer onder Savannedorp) **Spy cage** (een kleine kooi
+voor je uit en een spion die hem openmaakt) en **Loot** (een spion die net iets jatte).
 
 ## Nog open
 

@@ -308,8 +308,8 @@ het bericht. Zie "In Survival en Co-op" in `notities/vuurspuwer.md`.
 | Full Circle: opportunist (een wankelende vijand telt als open, dan alleen hij, eens per 3 s) | 40, 50 of 60 | 1 keer |
 | Ground slam (de basis van de stokken: 0,5 op hooguit 2) | gratis | altijd |
 | Ground slam: heavier (1, tot 3) / wide quake (iedereen) / shockwave (1,6 keer terug) | 40, 50 of 60 | elk 1 keer |
-| Heavy torch (alleen Torch: tik 1, klap 2,5, ernaast 1) | 40 | 1 keer, niet samen met Ilúvatar torch |
-| Ilúvatar torch (alleen Torch: kills winnen levens, `ILUVATAR`) | 40 | 1 keer, niet samen met Heavy torch |
+| Heavy Iron Torch (alleen Torch: tik 1, klap 2,5, ernaast 1) | 40 | 1 keer, niet samen met Ilúvatar torch |
+| Ilúvatar torch (alleen Torch: kills winnen levens, `ILUVATAR`) | 40 | 1 keer, niet samen met Heavy Iron Torch |
 | Shoulder slam (de basis van de fakkel) | gratis | altijd |
 | Shoulder slam: strong shoulders (4 op een kluitje) / both shoulders (twee charges) / momentum | 40, 50 of 60 | elk 1 keer |
 | Extra speerslot (een 2e reserve) | 45 | 1 keer |
@@ -724,7 +724,7 @@ er iets veranderde (een sleutel per kaartje). Proef: `node tools/mptest.js --tea
 ### Reinier in Survival (gebouwd, 01-12-2026)
 
 N'dondo is de tweede elite en doet mee op dezelfde manier: `MPC_ELITES`, `mpcElites`, `MPC.nando`; zie `notities/nando.md`, "N'dondo in Co-op en Survival".
-Sinds 28-12-2026 is hij in Co-op en Survival de versie van N'dondo: Test 3 (`NAN_TEMPO`). Drie lessen voor elke vijand over de lijn: stuur nooit Infinity (`mpcWaarde` maakt er `null`
+Sinds 29-12-2026 is hij in Co-op en Survival de versie van N'dondo: Test 4 (`NAN_FIX` bovenop `NAN_TEMPO`). Drie lessen voor elke vijand over de lijn: stuur nooit Infinity (`mpcWaarde` maakt er `null`
 van), laat een klok bij de gast zelf doorlopen en stuur alleen bij op een gebeurtenis (`wind`, `ladK`), en laat bij een open moment tellen wat de gast zag toen hij sloeg (`od` in `mh`).
 
 `MPC.reinier`, `mpcReiKnikker(k)`, `mpcAu2Daz`, `reiMijn`, `reiTrekCoopStap`; in de lobby `MP_SOORTEN` met `uit: true` (standaard uit, de eerste
