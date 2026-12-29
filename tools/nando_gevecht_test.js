@@ -1,5 +1,5 @@
 // Proefrit voor het gevecht met N'dondo (NDO, notities/nando.md): laadt N'dondo: Test 2 en bewijst wat de overdracht vroeg.
-//   node tools/nando_gevecht_test.js [map voor de afdrukken] [--level=3] [--deel=komt,bukken,spring,speer,open,dood,worp,slam,vuur,blad,vecht,terug,simpel,fix]
+//   node tools/nando_gevecht_test.js [map voor de afdrukken] [--level=3] [--deel=komt,bukken,spring,speer,open,dood,worp,slam,vuur,blad,vecht,terug,simpel,fix,wervel]
 // Bukken en springen worden stap voor stap nagerekend (vast 1/60 s), de speren, de grondklap en het vuur lopen in het echte spel.
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -86,6 +86,20 @@ const srv = http.createServer((q, r) => {
     zeg(r.draai[0] === 'draai' && r.draai[1] === 1 && r.om[0] === -1 && r.om[1] < 0.25 && r.rent === 'ren1' && r.rem === 'rem', 'hij draait om en remt');
     zeg(r.pijn === 'geraakt' && r.duw > 0.2 && r.ruk[0] !== 'geraakt' && r.ruk[1] && r.duw2 > 0.05 && r.duw2 < r.duw, 'een treffer duwt hem weg, zonder wankelen minder');
   }
+  if (wil('wervel') && LV === 4){                  // de dubbele en driedubbele wervel jagen je na: te laat achteruit is raak, op tijd niet, en bukken helpt altijd (NAN_FIX.reis)
+    await start('speer');
+    const r = await page.evaluate(() => { const uit = {}, A = reinaA(), V = reinaAmirV() / A, dt = 1 / 60;
+      // Amir loopt op beginT s (vanaf het eind van de waarschuwing; min is eerder) achteruit, met snelheid v (Amir per s)
+      const weg = (anim, ver, beginT, v) => { const s = stel(ver, 1), w0 = world; let t = 0, los = null; const raak = []; ndoSlaat(s, anim); s.houdT = 0.42;
+        for (let i = 0; i < 400 && s.anim === anim; i++){ const eind = los === null ? -0.42 + (s.tell > 0 ? 0.42 - s.tell : 0) : t - los; if (s.fr > s0(anim) && los === null) los = t; if (eind >= beginT) world -= v * A * dt; invuln = 0; const l = lives; updateNando(s, dt, reiPl, reiCl); if (lives < l) raak.push(s.fr); t += dt; hitstop = 0; hurt = knock = 0; }
+        world = w0; lives = 99; return raak.length; }, s0 = a => NAN_FIX.houd[a];
+      for (const a of ['haal2x', 'haal2y']) uit[a] = { laat: [1.2, 1.6, 2, 2.2].map(v => weg(a, v, 0, V)), laatRen: [1.2, 1.6, 2].map(v => weg(a, v, 0, V * 1.7)), vroegRen: [1.6, 2, 2.2].map(v => weg(a, v, -0.42, V * 1.7)), stil: weg(a, 1.6, 99, 0) };
+      let s = stel(1.5, 1); s.vorige = []; s.hp = 14; s._zak = ['haal2']; uit.eerst = ndoPlan(s); s.vorige = []; s.hp = 3; s._zak = ['haal2']; uit.dan = ndoPlan(s);
+      s = stel(1.5, 1); nanZet(s, 'haal2y'); let t = 0; while (s.anim === 'haal2y' && t < 5){ updateNando(s, dt, reiPl, reiCl); t += dt; } uit.duur = +t.toFixed(2); uit.na = [s.anim, s.worpOpen > 0]; hitstop = 0; return uit; });
+    console.log('      ', JSON.stringify(r));
+    for (const a of ['haal2x', 'haal2y']){ zeg(r[a].laat.every(n => n > 0) && r[a].laatRen[0] > 0, a + ': te laat achteruit lopen is raak'); zeg(r[a].vroegRen.every(n => !n), a + ': meteen wegrennen bij de waarschuwing werkt nog'); }
+    zeg(r.eerst === 'haal2x' && r.dan === 'haal2y' && r.na[0] === 'hijg' && r.na[1], 'eerst dubbel, in de tweede helft drie keer, en daarna hijgt hij');
+  }
   if (wil('komt')){
     await start('speer');
     await page.evaluate(() => { world = N().x + 5.5 * reinaA(); });
@@ -98,7 +112,7 @@ const srv = http.createServer((q, r) => {
     await start(w);
     const staand = await page.evaluate(() => ['haal2', 'haal2x', 'springw'].map(a => a + ': ' + [0.5, 0.9, 1.3].map(v => speel(a, v, 1).length).join('/')));
     await page.evaluate(() => stel(3, 1)); await page.keyboard.down('ArrowDown'); await page.waitForFunction(() => duckT >= 1);
-    const uit = await page.evaluate(() => { const r = []; for (const a of ['haal2', 'haal2x', 'springw']) for (const k of [-1, 1]) for (let v = 0.2; v < 3; v += 0.1){ const x = speel(a, v, k); if (x.length) r.push(a + ' ' + v.toFixed(1) + ' kant ' + k + ' beeld ' + x); } return { r, d: duckShare }; });
+    const uit = await page.evaluate(() => { const r = []; for (const a of ['haal2', 'haal2x', 'springw'].concat(nanFixAan() ? 'haal2y' : [])) for (const k of [-1, 1]) for (let v = 0.2; v < 3; v += 0.1){ const x = speel(a, v, k); if (x.length) r.push(a + ' ' + v.toFixed(1) + ' kant ' + k + ' beeld ' + x); } return { r, d: duckShare }; });
     if (w === 'speer'){ await page.evaluate(() => { const s = stel(0.8, 1); nanZet(s, 'haal2'); }); await page.waitForFunction(() => N().fr >= 18); await foto('bukken'); }
     await page.keyboard.up('ArrowDown');
     zeg(!uit.r.length, w + ': gebukt (' + uit.d.toFixed(2) + ') raakt geen enkele wervel, staand wel (' + staand.join(', ') + ') ' + uit.r.slice(0, 4).join('; '));
@@ -162,7 +176,7 @@ const srv = http.createServer((q, r) => {
       let n = 0, w0; for (let i = 0; i < 40; i++){ const s = stel(2.6, 1); s.hp = 14; s.maxHp = 14; w0 = world; s.gezien = true; s.wacht = 0; s.worpT = 9; s.lad = 0; s.sprongT = 0; s.sprongKeus = false; if (i) s._sprongZak = window.Z; for (let q = 0; q < 6; q++){ world = w0; invuln = 9; updateNando(s, D, reiPl, reiCl); } window.Z = s._sprongZak; if (s.anim === 'springw') n++; }
       uit.kans = n; world = w0; lives = 99; return uit; });
     console.log('      ', JSON.stringify(r));
-    zeg(!r.zak.haal4 && r.zak.haal1 > 40 && r.zak.haal2 > 25, 'geen steek meer in zijn zak'); zeg(r.staand.every(q => q >= 1) && r.buk.every(q => q === 0), 'de sprong raakt staand vanaf 1,9 tot 2,9 Amir, en gebukt nooit');
+    zeg(!r.zak.haal4 && r.zak.haal1 > 40 && (r.zak.haal2 || r.zak.haal2x) > 25, 'geen steek meer in zijn zak'); zeg(r.staand.every(q => q >= 1) && r.buk.every(q => q === 0), 'de sprong raakt staand vanaf 1,9 tot 2,9 Amir, en gebukt nooit');
     zeg(r.hijg.every(q => /hijg/.test(q[1]) && q[2] > 1.4 && q[2] < 2), 'na de sprong hijgt hij, ook na de dubbele wervel'); zeg(r.kans === 20, 'op middelafstand springt hij een op twee keer (' + r.kans + ' van 40)');
     for (const [a, fr] of [['haal1', 2], ['springw', 3], ['springw', 12]]){ await page.evaluate(([a, fr]) => { const s = stel(1.8, 1); nanZet(s, a); s.fr = fr; s.flash = 0; s.houd = null; if (fr < 5){ s.tellVol = 1; s.tell = 0.05; } paused = true; }, [a, fr]); await page.waitForTimeout(250); await foto('aanloop_' + a + '_' + fr); await page.evaluate(() => { paused = false; }); }
   }
