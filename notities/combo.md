@@ -16,27 +16,26 @@ duw zonder schade. Nu verdien je hem door een opening te maken of te lezen. Hij 
   de kleine terugslag `FC.terug` (bandiet 750 px/s, 0,6 s rust en 0,6 s traag; schildbandiet 1,6 keer zijn flinch-duw).
 - **Open** is een vijand uit `STOF_SOORTEN` (bandiet, schildbandiet, kruisboogbandiet, zweepman, kooiman, slang) die
   binnen `FC.bereik` (300 sprite-eenheden) voor Amir op zijn hoogte staat en verblind is (`s.verblind`, het stof) of net
-  mis sloeg: `fcOpenZet` zet `s.fcOpenTot` op `FC.openT` (0,9 s) als de slag van de bandiet afloopt zonder `hitUsed`, of
+  mis sloeg: `fcOpenZet` zet `s.fcOpenTot` op `FC.openT` (0,9 s) als de bandiet mist, of
   de strike van de schildbandiet zonder `geraaktAmir`. Een verblinde vijand krijgt er de dubbele treffer van het stof bij.
-- **De nieuwe momenten** (29-12-2026, alleen waar `fcNieuw()` waar is: Test 115 en 116, tot Tom ze goedkeurt; laat die functie dan
-  altijd waar zijn en haal de oude weg op). Tot die tijd geldt elders: de bandiet open aan het eind van zijn slag, de schildbandiet
-  na zijn hele strike, de zweepman alleen blind.
-  - **Bandiet**: open zodra hij in zijn haal langs Amir is (`langs`), of na zijn laatste raakframe als hij voor Amir blijft, tot
-    `FC.openT` na het eind van zijn slag (`banSlagRest`), en zolang blijft hij met zijn rug naar Amir uithijgen (`s.rugT`). Laat het
-    niet eerder sluiten: een rol duurt langer dan 0,9 s vanaf het passeren, dan haal je hem nooit (gemeten).
-    Hij stond eerst in de ren op zijn plek, en dat leek alsof hij de verkeerde kant op rende. Nu vier variaties (`BAN_NA`, `banRugStap`,
-    `banNaTempo`), alle even lang: A traag uitglijden, B langer in de eindpose, C half om half, D overeind en over zijn schouder kijken.
-    In Test 116 wisselt Y ze; Tom kiest nog. De oefenbandiet met het houten zwaard doet altijd D.
+- **De regel** (Tom, 29-12-2026): wie met een blade of een speer van dichtbij slaat en mist, is open. De rest alleen met zand in de ogen.
+  Elites (Reinier, Reina, N'dondo) en bazen tellen niet mee. Geldt waar Full Circle er is (`fcNieuw`: Co-op, Survival, de les, de sandbox
+  met Combo aan). Een nieuwe gewone vijand met een blade of speer krijgt dus ook een zichtbaar open moment (beweegt: regel 19).
+  - **Bandiet** (ook de chaser en de elite-garde): open zodra hij in zijn haal langs Amir is (`langs`), of na zijn laatste raakframe als
+    hij voor Amir blijft, tot `FC.openT` na het eind van zijn slag (`banSlagRest`). Zolang blijft hij met zijn rug naar Amir (`s.rugT`).
+    Laat het niet eerder sluiten: een rol duurt langer dan 0,9 s vanaf het passeren, dan haal je hem nooit (gemeten).
+  - **Zo komt hij uit zijn slag** (`BAN_NA`, `banRugStap`, `banNaTempo`): C, half traag uitglijden en half ademend in de eindpose. Eerst
+    rende hij op zijn plek, en dat leek de verkeerde kant op. In Test 116 wisselt Y naar A (traag), B (eindpose) en D (over zijn
+    schouder); de oefenbandiet met het houten zwaard doet altijd D. Hij glijdt korter door (`BAN_RUG.glij`): anders was na een rol nog
+    maar 0,14 s over als je bij hem was, nu 0,26 s, bijna zoals met de oude timing (0,31 s). Gemeten in Survival met een speelrobot.
   - **Schildbandiet**: open zodra zijn speer mis in de grond zit (na `SCHB.hitTot`), `FC.openT` lang.
-  - **Zweepman**: open zodra zijn zweep mis sloeg en niet meer raakt (`zwmMis`, `fcZweepOpen`), `FC.openT` lang. Sta je net op uit het
-    bukken, dan wordt de steek toch de draai in plaats van een lage zwaai (`startAttack`).
-    Nog niet beslist of hij dit in Co-op krijgt. Gemeten met een speelrobot (29-12-2026, 4 keer 24 s per kant): zonder 9 kills, gemiddeld
-    5,3 s (mediaan 3,9), met 12 kills, gemiddeld 3,9 s (mediaan 3,75), en beide 6 keer geraakt. De draai doet net als een steek 1 schade en
-    hij is buiten zijn slag toch al te raken (`zwmF1Kwetsbaar`); de winst is de onkwetsbaarheid (0,75 s, met all around 0,4 s erbij).
+  - **Jasusi** heeft een dolk en hoort er volgens de regel bij, maar heeft het moment nog niet (en zand werkt ook niet op hem).
+  - **Zweepman: niet**, wel met zand. Geprobeerd en gemeten (4 keer 24 s per kant): zonder 9 kills van gemiddeld 5,3 s, met 12 van 3,9 s,
+    beide 6 keer geraakt. Weinig extra schade, vooral extra onkwetsbaarheid, en hij heeft geen blade of speer.
   - **Bereik** `FC.bereikNieuw` (330 in plaats van 300: na een rol sta je net buiten 300), en verder weg dan `FC.raakTot` stapt Amir in
     de draai verder door (`fcStapVoor`), anders begint hij wel maar raakt hij niets.
-- **Test 116** (`fcProef`, `FC_PROEF`, `fcProefStap`): de bandiet, de schildbandiet en de zweepman om de beurt, met de gouden ring zolang ze
-  open zijn (ook blind). Na drie keer Full Circle, of met T, komt de volgende. Je kunt niet dood. Test: `node tools/fcproef_test.js 0` (tot en met 2).
+- **Test 116** (`fcProef`, `FC_PROEF`, `fcProefStap`): de bandiet en de schildbandiet om de beurt, met de gouden ring zolang ze open zijn
+  (ook blind). Na drie keer Full Circle, of met T, komt de volgende. Je kunt niet dood. Test: `node tools/fcproef_test.js 0` (of 1).
 - **In de les** (Test 115, 29-12-2026): het level-veld `fcLes` zet hem aan zonder Co-op; ook een blinde oefenpop is dan open. Zie `notities/tutorial.md`.
 - **Onkwetsbaar in de draai** (op verzoek van de opdrachtgever, 4 december 2026): zolang de draaislag van Full Circle loopt
   is Amir onkwetsbaar, en nog `FC.naOnkw` (0,4 s) erna om los te komen, zonder knipperen (`invuln` en `invulnStil` in

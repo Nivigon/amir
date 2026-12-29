@@ -12154,7 +12154,7 @@ const TEST_115 = Object.assign({}, TUT_4, {
 });
 TEST_LEVELS.push(TEST_115);
 // Test 116: de nieuwe momenten van Full Circle. Op verzoek van Tom (regel 3, 29-12-2026): zelf voelen wanneer de bandiet, de
-// schildbandiet en de zweepman open zijn, met de gouden ring eromheen. Een voor een op een vlakke strook, en je kunt niet dood.
+// schildbandiet open zijn, met de gouden ring eromheen. Een voor een op een vlakke strook, en je kunt niet dood.
 const TEST_116 = {
   name: 'Test 116: Full Circle, when are they open?', fcLes: true, fcProef: true, wapenKeuze: false, onsterfelijk: true,
   lagen: 'middag', savGrond: true, start: -900,      // niet tegen de rand, zodat wie langs je schiet in beeld blijft
@@ -28565,14 +28565,13 @@ function fcModus(){
 // de open vijand voor Amir waar de steek de draaislag van maakt (null: een gewone steek). Met opportunist (de kit, FC.opp)
 // telt een wankelende vijand ook, als er geen echte opening is: fcOppNu zegt dat de draai zo begon
 let fcOppNu = false, fcOppKlok = -1e9;
-function fcZweepOpen(s){ return (s.fcOpenTot || 0) > bavKlok && (s.state === 'slag' || s.state === 'herstel' || s.state === 'terug'); }   // na zijn misser, dus buiten idle en loop
 function fcOpenDoel(){
   const dir = facing === 1 ? 1 : -1, ver = fcBereik() * COMBO.schaal * nowScale();
   const K = kitKoop('fc'), opp = !!(K && K.opp) && bavKlok - fcOppKlok >= FC.opp * 1000;
   let wankel = null;
   fcOppNu = false;
   for (const S of STOF_SOORTEN) for (const s of S.lijst()){
-    if (!S.mag(s) && !(S.soort === 'zweepman' && fcZweepOpen(s)) || !S.hoogte(s)) continue;
+    if (!S.mag(s) || !S.hoogte(s)) continue;
     const dx = s.x - world;
     if (Math.sign(dx) !== dir || Math.abs(dx) > ver) continue;
     if (s.verblind > 0 || (s.fcOpenTot || 0) > bavKlok) return s;
@@ -28592,9 +28591,9 @@ function fcNaOnkw(){ return kitKoop('fc') && !fcRondNu() ? FC.naKit : FC.naOnkw;
 // en playerX zijn dan van hem, mpcTrefferVanGast)
 function fcDuwKan(s){ return !!fcSoort && atkCombo && !gifTikNu && !comboX && !(s.fcDuwT > bavKlok - FC.duwT * 1000); }
 function fcDuw(s, soort){ s.fcDuwT = bavKlok; shoveDuw({ s, soort }, Math.sign(s.x - playerX()) || 1, 0); return true; }
-// De nieuwe momenten (29-12-2026) gelden voorlopig alleen in de testlevels (fcLes: Test 115 en 116); keurt Tom ze goed, laat deze dan altijd
-// waar zijn. Zonder: de bandiet gaat pas open aan het eind van zijn slag, de schildbandiet na zijn herstel en de zweepman nooit
-function fcNieuw(){ return !sandbox && !!(level && level.fcLes); }
+// Na een misser open: wie met een blade of een speer van dichtbij slaat (Tom, 29-12-2026). Nu de bandiet (met chaser en elite-garde) zodra hij
+// langs je is, en de schildbandiet zodra zijn speer in de grond zit. De rest alleen blind. Elites (Reinier, Reina, N'dondo) en bazen niet
+function fcNieuw(){ return fcModus() !== null; }   // overal waar Full Circle er is (Co-op, Survival, de les, de sandbox met Combo aan)
 function fcBereik(){ return fcNieuw() ? FC.bereikNieuw : FC.bereik; }
 // begint de draai aan het eind van zijn bereik (FC.bereik), dan stapt Amir zoveel verder door (sprite-eenheden) dat hij ook raakt
 let fcStapX = 0;
@@ -28633,8 +28632,7 @@ function fcRingVijand(s, x, voet, scale){
 // Na FC_PROEF.n keer Full Circle, of met T, komt de volgende. Gaat hij eerder dood, dan komt dezelfde opnieuw.
 const FC_PROEF = { n: 3, wacht: 1.4, ver: 560, wie: [
   { naam: 'Bandit', lijst: () => bandieten, maak: x => makeBandiet(x, 1) },
-  { naam: 'Shield man', lijst: () => schildmannen, maak: x => makeSchildman(x, 1) },
-  { naam: 'Whip man', lijst: () => zweepmannen, maak: x => makeZweepman(x, 1, false) } ] };
+  { naam: 'Shield man', lijst: () => schildmannen, maak: x => makeSchildman(x, 1) } ] };
 let fcProef = { i: 0, n: 0, t: 0, b: null, slag: 0, weg: false };
 function fcProefAan(){ return !!(level && level.fcProef && !sandbox); }
 function fcProefReset(){ fcProef = { i: 0, n: 0, t: 0, b: null, slag: 0, weg: false }; }
@@ -44118,7 +44116,6 @@ function startAttack(){
   }
   if (swRecover > 0) return;                     // nog aan het herstellen van de zwaai
   if (sneakStart()) return;                      // de sluipaanval: een nietsvermoedende vijand met zijn rug naar je, binnen bereik (zie "de sluipaanval van Amir")
-  if (duckT > 0 && fcNieuw() && !downKey() && onGround && !jump && spear && COMBO.aan && comboKlaar() && fcModus() && fcOpenDoel()) duckT = 0;   // net gebukt voor de zweep en omlaag al los: een open vijand krijgt meteen de draai (Full Circle)
   if (duckT > 0){                                // gebukt: lage zwaai in plaats van een stoot
     if (!spear && mesInHand()){ flashHint('Met het mes kun je niet laag uithalen: daar is je speer voor'); return; }
     if (!spear){ flashHint(spearFound ? 'Zet eerst de speer aan met E' : 'Pak eerst je speer op: ga erbij staan en druk op E'); return; }
@@ -65558,7 +65555,7 @@ function joyRosaStap(s, dt){
 // cirkel (boven Joyembe), aanloop (naar schuin boven Amir), hang (de kras: nu weet je het), duik, klap, klim, en weg (jij sloeg hem uit de lucht).
 // x in de wereld, h in px boven de voeten van Joyembe, van het midden van zijn lijf; kant: 1 is naar rechts. Hij tekent met raafVliegTeken, zoals de raaf van de ring
 function joyRosaDuikt(s){ const R = s.rosa; return !!(R && R.jaag && ['aanloop', 'hang', 'duik', 'klap'].includes(R.fase)); }   // dan houdt Joyembe zijn dolk in
-function joyDruk(s){ return s.state === 'slag' || s.state === 'worp' || banDolken.some(d => !d.stuck) || schildmannen.some(m => m.heer === s && m.state === 'strike'); }   // een ander slaat of werpt al: dan wacht hij met zijn kras en zijn duik
+function joyDruk(s){ return s.state === 'slag' && s.houdT == null || s.state === 'worp' || banDolken.some(d => !d.stuck) || schildmannen.some(m => m.heer === s && m.state === 'strike'); }   // een ander slaat of werpt al: dan wacht hij met zijn kras en zijn duik
 function joyRosaJaagBegin(s, P){
   const R = s.rosa, A = joyA(), kant = -P[3];
   Object.assign(R, { jaag: true, fase: 'cirkel', t: 0, tik: 0, maat: P[2] / nowScale(), x: s.x + P[0], h: P[1] + 60 * P[2], vx: kant * 1.1 * A, vh: 1.6 * A, kant, bocht: 9, hoek: kant > 0 ? -1 : Math.PI - 1, koel: JOY.rosaJaag.eerst, veren: [], duiken: 0, wacht: 0 });
@@ -84365,6 +84362,7 @@ function banGlijStof(s){ banStofWolk(s.x - s.face * 28, s.base || 0, 4, -s.lunge
 //   houd: de rest van de tijd blijft hij in de eindpose van zijn slag, ademend (frames heen en weer: regel 19)
 //   anders komt hij overeind (idle_in) en kijkt hij over zijn schouder (schouder_sta)
 const BAN_RUG = { schouder: 0.42, van: 1, snelIn: 1.7, snelSch: 1.9,   // schouder: s voor het eind kijkt hij om, vanaf dit frame; de snelheden van de twee sets
+  glij: 0.6,                  // zo ver glijdt hij nog door als hij langs Amir is: verder weg haal je hem na een rol niet meer (gemeten in Survival)
   adem: [32, 31, 30, 29, 30, 31], ademFps: 9 };
 const BAN_NA = [
   { naam: 'A slow slide', traag: 0.95, houd: true },
@@ -84372,7 +84370,7 @@ const BAN_NA = [
   { naam: 'C half slow slide, half end pose', traag: 0.5, houd: true },
   { naam: 'D stand up, look over shoulder', traag: 0, houd: false } ];
 let banNaI = 2;
-function banNa(s){ return BAN_NA[s && s.spar && !s.sparEcht ? 3 : banNaI]; }
+function banNa(s){ return BAN_NA[s && s.spar && !s.sparEcht ? 3 : fcProefAan() ? banNaI : 2]; }   // in het spel altijd C (Tom, 29-12-2026)
 // het tempo van zijn haal zodra hij langs Amir is: zo traag dat het restant van zijn slag N.traag van het venster vult
 function banNaTempo(s){
   if (!fcNieuw() || !s.fcMis || !s.naLangs) return 1;
@@ -84706,7 +84704,7 @@ function updateBandiet(s, dt, plats, cliff){
       s.lunge = 0; banStofWolk(s.x, s.base || 0, 7, 0, 1.4);
     }
     const langs = !s.hitUsed && s.frame > BAN.klap && naarJe !== s.face;   // hij schoot langs Amir en staat met zijn rug naar hem toe
-    if (!s.fcMis && !s.hitUsed && (fcNieuw() ? langs || s.frame > BAN.raak[1] : s.klaar)){ s.fcMis = true; const rest = banSlagRest(s.frame); fcOpenZet(s, rest); s.naLangs = langs; s.naK = rest / Math.max(rest, (rest + fcOpenT(s)) * banNa(s).traag); }   // mis geslagen: open (Full Circle) zodra hij langs je is, tot FC.openT na zijn slag
+    if (!s.fcMis && !s.hitUsed && (fcNieuw() ? langs || s.frame > BAN.raak[1] : s.klaar)){ s.fcMis = true; const rest = banSlagRest(s.frame); fcOpenZet(s, rest); s.naLangs = langs && !razAan(s); if (s.naLangs) s.lunge *= BAN_RUG.glij; s.naK = rest / Math.max(rest, (rest + fcOpenT(s)) * banNa(s).traag); }   // mis geslagen: open (Full Circle) zodra hij langs je is, tot FC.openT na zijn slag
     if (s.klaar){ const mis = !s.hitUsed; if (!mis && s.spar) sparZeg(SPAR.geraakt); banSet(s, 'run'); s.rust = mis && (s.spar || langs && !razAan(s) && fcNieuw()) ? Math.max(0.02, ((s.fcOpenTot || 0) - bavKlok) / 1000) : razNaSlag(s); s.rustEigen = true; s.rugT = langs && fcNieuw() ? s.rust : 0; if (s.rugT) banRugStap(s, 0, naarJe); }   // na-hijgen, dan omdraaien en weer op je af
     return;
   }
@@ -90615,11 +90613,6 @@ function zwmSpeerNeer(s){                                                 // de 
   s.mepSpeer = false; shake = Math.max(shake, 0.08);
   zwmZeg('lach', ZWM_NIEUW.mepSpeer.kans);
 }
-// zijn zweep sloeg mis en raakt niet meer: open voor Full Circle (alleen met fcNieuw)
-function zwmMis(s){
-  if (!fcNieuw() || s.fcMis || s.geraaktAmir || s.mepSpeer || !(s.knalT >= 0) || s.t <= s.knalT + ZWM.gevaarNa || !zwmF1Kwetsbaar(s)) return;
-  s.fcMis = true; fcOpenZet(s);
-}
 function updateZweepman(s, dt, plats, cliff){
   if (achterMasker(s.x, s.base) || s.sneakVast) return;
   if (ravijnValt(s, dt, 'weg')) return;
@@ -90675,12 +90668,10 @@ function updateZweepman(s, dt, plats, cliff){
       else s.mepSpeer = false;
     }
     zwmSpoorStap(s, dt);
-    zwmMis(s);
     if (s.frame >= N - 1 && s.acc >= zwmDur(C, N - 1)){ s.state = 'herstel'; s.herstelT = 0; }
     return;
   }
   if (s.state === 'herstel'){
-    zwmMis(s);
     s.herstelT += dt;
     const a = zwmHand(s);
     if (a && s.touw){ s.touw.acc += dt; const h = 1 / 240; let k = 0; while (s.touw.acc >= h && k < 30){ zwmTouwStap(s, h, a, 1); s.touw.acc -= h; k++; } }
@@ -117036,7 +117027,7 @@ const VECHTGIDS = {
       { naam: 'Blinding Sweep', films: [['blinding_sweep', 'Blinding Sweep']], toets: ['↓', ['hold', 'houd'], 'F', ['', 'vast']],
         t: ['Sand in their eyes: everyone in front who looks at you is blind for 4 seconds.', 'Zand in de ogen: wie voor je staat en je aankijkt, is 4 seconden blind.'] },
       { naam: 'Full Circle', films: [['full_circle', 'Full Circle'], ['full_circle_miss', 'After a miss']], toets: ['F'],
-        t: ['Strike an enemy who is blind or just missed you: a full spin. Blind counts double.', 'Steek wie blind is, of wie net missloeg, en je speer zwaait rond. Blind telt dubbel.'] },
+        t: ['Blades and spears: if he misses you, he is open. Stab him and you spin. Sand in his eyes? Open too, and it counts double.', 'Zwaarden en speren: slaat hij mis, dan is hij open. Steek hem en je draait rond. Zand in zijn ogen? Ook open, en dat telt dubbel.'] },
     ],
     diep: [
       { naam: 'Roll throw', film: 'roll_throw', toets: ['V', VG_DAN, 'F'],
@@ -119232,7 +119223,7 @@ const MPC_WINKEL = [
   // Full Circle is de basis van de speer (gratis, basis: true, staat altijd op Owned); de drie upgrades erop kosten samen
   // in elke volgorde 40, 50 en 60 (reeks, MPC_KIT_PRIJS), net als die van de grondklap (zie "de kit" in notities/combo.md)
   { k: 'fc', cat: 'wapen',       naam: 'Full Circle',              prijs: 0, basis: true, speer: true,
-    uitleg: 'Part of your kit. A stab at an open enemy (blinded by dust, or one that just missed) becomes a spinning strike. You cannot be hit while you spin' },
+    uitleg: 'Part of your kit. Blades and spears: if he misses you, he is open. Sand in his eyes? Open too. Stab him and you spin. You cannot be hit while you spin' },
   { k: 'kracht', cat: 'wapen',   naam: 'Full Circle: more damage', prijs: 40, reeks: 'fc', uitleg: '1.5 damage and a big knockback', eis: 'fc', speer: true },
   { k: 'rond', cat: 'wapen',     naam: 'Full Circle: all around',  prijs: 40, reeks: 'fc', uitleg: 'The spin hits everyone around you, also behind you, and you stay safe a moment after it', eis: 'fc', speer: true },
   { k: 'opp', cat: 'wapen',      naam: 'Full Circle: opportunist', prijs: 40, reeks: 'fc', eis: 'fc', speer: true,
