@@ -113,8 +113,8 @@ zegt `design/tutorial/gids/gids.json` welk frame van de gids erbij hoort. Kop in
   maakt ook de halve set in `klein/design/tutorial/gids/` (Beeld: Licht); `gen-klein.py` laat die staan (`EIGEN`).
   Uitgepakt: 134,5 MiB voor de verkleining, nu 103,4 MiB, en 25,9 MiB met Licht. Moet het nog lichter, dan houdt `STAP`
   per animatie alleen elk zoveelste frame (bijvoorbeeld `{'idle': 2, 'verteller': 2, 'sprong': 2}`, rond 70 MiB).
-- Animaties: idle (heen en terug), verteller (een keer als hij wacht en iets uitlegt: alleen handgebaren, mond dicht, kijkt
-  niet naar de camera), ren (lus van 24 op afstand, sprinten gaat sneller door de lus), sprong (de hoge korte sprong;
+- Animaties: idle (heen en terug), verteller en gebaar (als hij praat, zie "De gebaren lopen mee met zijn stem"; alleen handgebaren, mond dicht,
+  kijkt niet naar de camera), ren (lus van 24 op afstand, sprinten gaat sneller door de lus), sprong (de hoge korte sprong;
   uit de ren zonder het rechtop staan; sinds 27-11-2026 ook bij het ravijn en in de race, op verzoek van de
   opdrachtgever, omdat die het meest op Amirs sprong lijkt: `SPRINT` in `gids_bouw.py` staat uit), groot (de
   sprintsprong, zit nog in de vellen maar het spoor gebruikt hem niet meer; terug met `SPRINT = 380`), buk, sluip (lus van 58), rol (roll1, roll2 en roll3 achter elkaar).
@@ -143,7 +143,7 @@ zegt `design/tutorial/gids/gids.json` welk frame van de gids erbij hoort. Kop in
   https://claude.ai/artifact/SpQZiaU7nnS4NmwNtANnzQ
 - **Rennend weer groter (28-11-2026).** Tom: rennend werd hij te veel kleiner dan in de idle. `GROOTTE['ren']` op 1,1
   (eerder 1,135 voelde te groot); alleen `k` verandert, het blad is opnieuw gebouwd met `gids_bouw.py ren`.
-- Nog niet gebruikt: `gahurk`, `hurk_en_omkijk`, `hurkenwenk` (voor de panter-sluiples) en `deelsbruikbaar_vertellen`.
+- Nog niet gebruikt: `gahurk`, `hurk_en_omkijk`, `hurkenwenk` (voor de panter-sluiples). Van `deelsbruikbaar_vertellen` zit het eerste deel in `gebaar`.
 - Open: de speer los (nu omgekleurd in de frames), een klim voor de richel (hij springt nu), een rustig loopje.
 
 ## De stem van de gids (27-11-2026)
@@ -175,6 +175,19 @@ payoff komt als hij de speer krijgt). Alle teksten staan in het project: `claude
 - Nieuwe regel: mp3 in `design/tutorial/stem/` (stilte eraf, genormaliseerd), `stem`/`okStem` op het station, de `zeg`
   gelijk aan wat hij zegt (zonder tags als [chuckles]), dan `tools/gen-offline-manifest.py`.
 
+## De gebaren lopen mee met zijn stem (29-12-2026)
+
+Eerst deed hij een keer de vertel-clip zodra hij aankwam, ook als de speler er nog niet was, en stond hij daarna stil, ook bij "goed zo".
+Nu maakt hij een gebaar bij elke regel die hij zegt, zo lang als de regel duurt: `gidsSpreekt(tekst, stem, soort)` onthoudt de start en de duur (de
+stem, of zonder stem of geluid de leestijd), `gidsGebaarNu()` kiest het frame. De frames staan in `GIDS.gebaar`: `op` (de arm omhoog), `houd` (heen en
+weer zolang hij praat) en `neer`.
+
+- `vinger` (vel `gebaar.png`: de vinger omhoog, dan wijzen) bij de uitleg en bij `nog`; `open` (vel `verteller.png`: de open hand) bij het tweede deel van een
+  uitleg, bij de ok, na een val en bij de uitslag van de race; `beide` bij een regel langer dan `lang`, maar niet twee keer achter elkaar.
+- Bij de uitleg pas als de speler binnen `GIDS_STEM.bij` is. Tijdens het voordoen en in de race niet.
+- Zijn voeten staan bij het praten stil: `python3 tools/gids_glad.py praat` zet de ankers van die twee vellen op zijn achterste hiel. Het vel opnieuw maken:
+  `gids_bouw.py gebaar`, `gids_uiterlijk.py gebaar`, `gids_glad.py praat`.
+
 ## De gids neemt de tijd (29-12-2026)
 
 Het spoor is een opname van Amir, en die reageert meteen op de toetsen. Daardoor had de gids bijna geen aanzet en geen nasleep: in een
@@ -200,7 +213,12 @@ in `mentor_spoor.json` en `gids.json` (en in die van The Spear en The Blind Stri
   de grond. 3,8 s. In het oude spoor gleed hij hier 1,6 s staand door.
 - **Stuk 6, het ravijn**: dezelfde start, een lage laatste pas en dan dezelfde sprong; in de lucht altijd `sprong`, nooit `groot`. 4,2 s.
 - Alleen de race is nog het gewone spoor. Een stuk erbij is een functie in `SPOREN` (per spoor de stukken).
-- Open: het omdraaien gaat nog in een beeld, en tussen rennen en inzakken zit geen tussenbeeld.
+- **Omdraaien** (goedgekeurd door Tom, 29-12-2026): echte stappen op zijn plek, uit een eigen Grok-clip. `tools/gids_draai.py` maakt er twee
+  vellen van: `draai` (na het rennen, van links naar rechts, 0,87 s) en `draai_b` (voor hij vertrekt, 0,7 s; het spel spiegelt hem, dus het licht
+  zit aan de andere kant). In `gids_timing.py` zijn dat `vertrekken` en `aankomen`; elk stuk werd er zo'n 1,4 s langer van. Midden in de speerval
+  draait hij niet om (`rechtop`), en de race heeft geen draai. Samen 0,54 MB. Na `gids_bouw.py` zonder argumenten zijn de twee vellen uit
+  `gids.json` weg: draai dan `gids_draai.py` opnieuw, voor `gids_timing.py`.
+- Open: tussen rennen en inzakken zit geen tussenbeeld.
 
 ### De gele speer (29-12-2026)
 
@@ -218,7 +236,7 @@ outfit, dit is zijn standaard). `tools/gids_speer.py` maakt hem uit Amirs speer 
 
 - **Hoofd 13% groter** (`GROOT`), geschaald vanaf de hals. Naast Amir was het 16% te klein.
 - **Zacht licht en schaduw** (`STERK` 0,85; Tom: "misschien een tikkeltje minder" dan de zachte proef). De zon staat in het level rechts, maar
-  het spel spiegelt de gids. Daarom krijgt elke animatie licht van de kant waar hij meestal heen kijkt: idle en verteller van voren (`VOOR`),
+  het spel spiegelt de gids. Daarom krijgt elke animatie licht van de kant waar hij meestal heen kijkt: idle, verteller en gebaar van voren (`VOOR`),
   de rest van achteren. Er is dus maar een vel per animatie.
 - **Schoongemaakt:** in snelle sprongbeelden had hij blauw haar, geel op zijn gezicht en een blauwe schim naast de speer. Daar staat nu het
   hoofd van een schoon beeld op (`VAN`). Beeld 10 en 75 hadden de speer verkeerd om en gebruiken beeld 9 en 76 (`GELIJK`).
@@ -330,12 +348,14 @@ Multiplayer heeft geen slot. Bij Mchanga kom je er pas na zijn drie slangen in (
 
 ### Practice your skills (`OEF_LEVELS`, `oefLevel`, `menuOefen`)
 
-Vijf oefeningen: Push and stab, Sand in the eyes, Roll throw, Perfect throw en Blind strike. Elk is een kopie van `TUT_4` zonder poort en
+Zes oefeningen in twee groepen (`OEF_GROEP`, de indeling van How to fight): **Core kit** met Push and stab en Sand in the eyes, **Advanced** met
+Roll throw, Perfect throw, Turn and throw en Blind strike. Bij Turn and throw telt alleen de contra-worp (`popContra`, `jav.contra`): van de pop
+weg rollen en met het pijltje terug gooien; `voorZeg` als je gewoon naar hem toe rolde, `misZeg` als je van hem af gooide. Elk is een kopie van `TUT_4` zonder poort en
 bandiet, met de gids al bij de pop (`mentor.rust`: het stuk van zijn spoor waar hij aan het eind van staat). Station 0 legt uit,
 station 1 heeft `lus: true` en komt steeds terug (`mentorLus`: het zand meteen klaar, de pop schuift terug naar zijn plek). E met de speer
-in de hand stopt (`over`, `popOverE`) en gaat naar de lijst. Een oefening erbij is een regel in `OEF_LEVELS` plus de Nederlandse
+in de hand stopt (`over`, `popOverE`) en gaat naar de lijst. Een oefening erbij is een regel in `OEF_LEVELS`, de naam in `OEF_GROEP` plus de Nederlandse
 tekst in `TAAL_NL`; de knop komt vanzelf. **Full Circle** komt erbij als hij in de echte les zit (nu Test 115), de dieren niet: die
-kies je los bij Mchanga. Test: `node tools/blindstrike_test.js --oefen 0` (tot en met 4).
+kies je los bij Mchanga. Test: `node tools/blindstrike_test.js --oefen 0` (tot en met 5).
 
 ## Tutorial 3: The Snake Pit (TUT_3, 13-12-2026)
 

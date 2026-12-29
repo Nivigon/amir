@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""De eigen timing van de gids (The First Hunt, The Spear, The Blind Strike): aanzet en nasleep. Draai dit na tools/gids_bouw.py en tools/gids_glad.py
+"""De eigen timing van de gids (The First Hunt, The Spear, The Blind Strike): aanzet en nasleep. Draai dit na tools/gids_bouw.py, tools/gids_glad.py en tools/gids_draai.py
 (en dus ook na een nieuwe opname van het spoor).
 
 Het spoor is een opname van Amir, en die reageert meteen op de toetsen: de gids stond in een beeld op volle vaart en stopte ook
@@ -13,6 +13,7 @@ import json, os, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MAP = os.path.join(ROOT, 'design/tutorial')
+DRAAI = {a: v['n'] for a, v in json.load(open(os.path.join(MAP, 'gids/gids.json')))['anims'].items() if a.startswith('draai')}   # hoeveel beelden
 
 # de rol: snel erin, dan uitlopen. Frame 31 tot 41 (hij rolt daar weer een stuk terug) valt weg
 ROL_BEELD = (0, 2, 5, 8, 12, 15, 19, 24, 28, 30, 42, 44, 46, 48, 50, 52, 54, 55)
@@ -64,10 +65,7 @@ class Stuk:
 def rol(oud, beelden):
     eind = oud['f'][-1][0]
     s = Stuk(oud, beelden)
-    for _ in range(9):                                            # "Watch.": hij kijkt je nog even aan
-        s.zet(0, 0, 'idle', -1, 1)
-    for k in (14, 14, 12, 12, 1, 3, 3):                           # omdraaien en kort inzakken
-        s.zet(0, 0, 'sprong', k)
+    vertrekken(s, 0, stil=9)
     rem, weg = (9, 5, 3, 2, 1, 1, 0, 0), ROL_WEG
     s.ren(eind + sum(weg) + sum(rem), op=(4, 7, 9, 11, 12), vaart=12)
     for v, k in zip(rem, (85, 87, 88, 89, 90, 91, 92, 92)):       # inzakken, met zijn hand al aan de grond
@@ -76,8 +74,9 @@ def rol(oud, beelden):
     for k in (55,) * 7:                                           # even laag blijven
         s.zet(0, 0, 'rol', k)
         s.f[-1][2:7] = s.f[-2][2:7]
-    for k in (3, 3, 12, 12, 14, 14, 14, 14):                      # rechtop komen
+    for k in (3, 3):                                              # rechtop komen
         s.zet(0, 0, 'sprong', k)
+    aankomen(s)
     return s.klaar(eind)
 
 
@@ -85,9 +84,7 @@ def steen(oud, beelden):
     hoog = [f[1] for f in oud['f'] if f[1] > 0]                   # de sprong van het spoor zelf
     eind = oud['f'][-1][0]
     s = Stuk(oud, beelden)
-    s.zet(0, 0, 'idle', -1, 1)
-    for k in (14, 14, 12, 12, 1, 3, 3):                           # omdraaien en kort inzakken
-        s.zet(0, 0, 'sprong', k)
+    vertrekken(s, stil=1)
     rem = (9, 5, 3, 2, 1, 1, 0, 0)
     s.ren(-655 + sum(rem), op=(4, 7, 9, 11, 12, 12), vaart=12)
     for v, k in zip(rem, (85, 87, 88, 89, 90, 91, 92, 92)):       # diep inzakken en even hangen
@@ -98,8 +95,7 @@ def steen(oud, beelden):
     for v, k in zip((9, 7, 5, 4, 2, 1, 1, 0, 0, 0, 0, 0), (78, 80, 82, 84, 85, 86, 88, 89, 90, 91, 92, 93)):
         s.zet(v, 0, 'sprong', k)                                  # de landing: snel erin, dan rust
     s.ren(eind, op=(5, 8, 10, 11, 11), af=(9, 7, 5))
-    for k in (12, 12, 13, 14, 14, 14):                            # rechtop komen
-        s.zet(0, 0, 'sprong', k)
+    aankomen(s)
     # lucht: de eerste beelden na de afzet zonder de rechtop zwevende houding (16 tot 19)
     return s.klaar(eind, lucht={'sprong': [[0, 20], [0.2, 22], [0.42, 26], [0.58, 40], [0.72, 66], [1, 76]]})
 
@@ -108,10 +104,7 @@ def boom(oud, beelden):
     val = [f for f in oud['f'] if f[1] > 0 and not f[8]]          # de val van het terras uit het spoor zelf
     top, eind = oud['f'][0][1], oud['f'][-1][0]
     s = Stuk(oud, beelden)
-    for _ in range(6):                                            # hij kijkt je nog even aan
-        s.zet(0, top, 'idle', -1, 1)
-    for k in (14, 14, 12, 12, 1, 3, 3):                           # omdraaien en kort inzakken
-        s.zet(0, top, 'sprong', k)
+    vertrekken(s, top, stil=6)
     s.ren(val[0][0] + 11, op=(4, 7, 9, 11), h=top)                # over het terras, de rand af
     for f in val:
         s.zet(s.x - f[0], f[1], 'sprong', 66, 0, 0)
@@ -134,8 +127,7 @@ def boom(oud, beelden):
     for v, k in ((2, 39), (4, 38), (6, 36), (8, 33), (10, 30), (11, 27)):
         s.zet(v, 0, 'groot', k)
     s.ren(eind, op=(11,), af=(9, 7, 5, 3))
-    for k in (12, 12, 13, 14, 14, 14):                            # rechtop komen
-        s.zet(0, 0, 'sprong', k)
+    aankomen(s)
     return s.klaar(eind)
 
 
@@ -159,9 +151,7 @@ def terras(oud, beelden):
         for v, k in stappen:
             s.zet(v, h, 'sprong', k)
 
-    for _ in range(5):                                            # hij kijkt je nog even aan
-        s.zet(0, 0, 'idle', -1, 1)
-    zak(0, [(0, k) for k in (14, 14, 12, 12, 1, 3, 3)])           # omdraaien en kort inzakken
+    vertrekken(s)
     s.ren(sprong[0][0][0] + 21, op=(4, 7, 9, 11, 12), vaart=12)
     zak(0, zip((9, 5, 3, 2, 1, 1, 0, 0), (85, 87, 88, 89, 90, 91, 92, 92)))   # diep inzakken voor de wand
     s.zet(0, 0, 'sprong', 18)
@@ -176,7 +166,7 @@ def terras(oud, beelden):
     lucht(sprong[2])
     zak(420, zip((9, 7, 5, 4, 2, 1, 1, 0, 0, 0, 0, 0), (78, 80, 82, 84, 85, 86, 88, 89, 90, 91, 92, 93)))
     s.ren(eind, op=(5, 8, 10, 11), af=(9, 7, 5, 3), h=420)
-    zak(420, [(0, k) for k in (12, 12, 13, 14, 14, 14)])          # rechtop komen
+    aankomen(s, 420)
     return s.klaar(eind, h=420, lucht={'sprong': [[0, 20], [0.2, 22], [0.42, 26], [0.58, 40], [0.72, 66], [1, 76]]})
 
 
@@ -184,10 +174,7 @@ def gat(oud, beelden):
     vlucht = [(f[0], f[1]) for f in oud['f'][:oud['lus']] if not f[8] and f[1] > 0]   # de sprong van het spoor zelf
     eind, rand = oud['f'][-1][0], vlucht[0][0] + 11                      # rand: zijn laatste plek op de grond
     s = Stuk(oud, beelden)
-    for _ in range(5):                                            # hij kijkt je nog even aan
-        s.zet(0, 0, 'idle', -1, 1)
-    for k in (14, 14, 12, 12, 1, 3, 3):                           # omdraaien en kort inzakken
-        s.zet(0, 0, 'sprong', k)
+    vertrekken(s)
     aanloop, rem = (6, 10, 13, 15, 16, 16), (9, 5, 3, 2, 1, 1, 0, 0, 0)
     s.ren(rand + sum(aanloop) + sum(rem), op=(4, 7, 9, 11))
     for v, k in zip(rem, (85, 87, 88, 89, 90, 91, 92, 92, 92)):   # diep inzakken, een stap voor de rand
@@ -199,12 +186,8 @@ def gat(oud, beelden):
     for v, k in zip((9, 7, 5, 4, 2, 1, 1, 0, 0, 0, 0, 0), (78, 80, 82, 84, 85, 86, 88, 89, 90, 91, 92, 93)):
         s.zet(v, 0, 'sprong', k)                                  # de landing: snel erin, dan rust
     s.ren(eind, op=(5, 8, 10), af=(9, 7, 5, 3))
-    for k in (12, 12, 13, 14, 14, 14):                            # rechtop komen
-        s.zet(0, 0, 'sprong', k)
+    aankomen(s)
     return s.klaar(eind, lucht={'sprong': [[0, 20], [0.2, 22], [0.42, 26], [0.58, 40], [0.72, 66], [1, 76]]})
-
-
-START = (14, 14, 12, 12, 1, 3, 3)                                  # omdraaien en kort inzakken
 
 
 def sprint(oud, beelden):
@@ -214,17 +197,15 @@ def sprint(oud, beelden):
     s.ren(eind + 37, op=(12, 14, 16, 17), af=(16, 14), vaart=18)
     for v, k in zip((11, 8, 6, 4, 3, 2, 1, 1, 1, 0, 0, 0, 0, 0), (78, 80, 82, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94)):
         s.zet(v, 0, 'sprong', k)                                  # hij remt laag, met zijn hand aan de grond
-    for k in (3, 3, 12, 12, 13, 14, 14, 14):                      # rechtop komen
+    for k in (3, 3):                                              # rechtop komen
         s.zet(0, 0, 'sprong', k)
+    aankomen(s)
     return s.klaar(eind)
 
 
 def startblok(s):
     """voor een sprint: diep inzakken als een loper in zijn startblok, even wachten, dan in een ruk weg"""
-    for _ in range(5):
-        s.zet(0, 0, 'idle', -1, 1)
-    for k in START:
-        s.zet(0, 0, 'sprong', k)
+    vertrekken(s)
     for k in (90, 91, 92, 93, 94, 95, 96, 97, 97, 97, 97, 97):
         s.zet(0, 0, 'sprong', k)
     for v, k in zip((5, 8, 11, 13), (38, 34, 30, 26)):
@@ -245,20 +226,30 @@ def ravijn(oud, beelden):
     for v, k in zip((14, 11, 9, 7, 5, 3, 2, 1, 1, 0, 0, 0, 0, 0, 0), (78, 80, 81, 82, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94)):
         s.zet(v, 0, 'sprong', k)                                  # de landing: hij glijdt door, dan rust
     s.ren(eind, op=(5, 8, 10, 11), af=(9, 7, 5, 3))
-    for k in (12, 12, 13, 14, 14, 14):                            # rechtop komen
-        s.zet(0, 0, 'sprong', k)
+    aankomen(s)
     return s.klaar(eind, lucht={'sprong': [[0, 20], [0.2, 22], [0.42, 26], [0.58, 40], [0.72, 66], [1, 76]]})
 
 
-def op(s, h=0, stil=5):
-    """hij kijkt je nog even aan, draait om en zakt kort in"""
+def vertrekken(s, h=0, stil=5):
+    """hij kijkt je nog even aan, stapt om (de draai van gids_draai.py, gespiegeld) en zakt kort in"""
     for _ in range(stil):
         s.zet(0, h, 'idle', -1, 1)
-    for k in START:
+    for k in range(DRAAI['draai_b']):
+        s.zet(0, h, 'draai_b', k, 1)
+    for k in (14, 13, 12, 1, 3, 3):
         s.zet(0, h, 'sprong', k)
 
 
+def aankomen(s, h=0):
+    """rechtop komen uit het rennen en naar je omdraaien, met echte stappen"""
+    for k in (12, 12, 13):
+        s.zet(0, h, 'sprong', k)
+    for k in range(DRAAI['draai']):
+        s.zet(0, h, 'draai', k)
+
+
 def rechtop(s, h=0):
+    """rechtop komen zonder om te draaien (hij wacht op de speer)"""
     for k in (12, 12, 13, 14, 14, 14):
         s.zet(0, h, 'sprong', k)
 
@@ -272,9 +263,9 @@ def loop(oud, beelden):
     """gewoon rennen naar de volgende plek"""
     eind = oud['f'][-1][0]
     s = Stuk(oud, beelden)
-    op(s)
+    vertrekken(s)
     s.ren(eind, op=(4, 7, 9, 11), af=(9, 7, 5, 3))
-    rechtop(s)
+    aankomen(s)
     return s.klaar(eind)
 
 
@@ -283,7 +274,7 @@ def kei_op(oud, beelden):
     vlucht = [(f[0], f[1]) for f in oud['f'][:oud['lus']] if not f[8]]
     eind, h = oud['f'][-1][:2]
     s = Stuk(oud, beelden)
-    op(s)
+    vertrekken(s)
     s.ren(vlucht[0][0] + 11 + sum(v for v, _ in ZAK), op=(4, 7, 9, 11))
     for v, k in ZAK:
         s.zet(v, 0, 'sprong', k)
@@ -293,7 +284,7 @@ def kei_op(oud, beelden):
     s.x = float(eind)
     for _, k in LAND:
         s.zet(0, h, 'sprong', k)
-    rechtop(s, h)
+    aankomen(s, h)
     return s.klaar(eind, h=h, lucht=LUCHT)
 
 
@@ -302,14 +293,14 @@ def kei_af(oud, beelden):
     vlucht = [(f[0], f[1]) for f in oud['f'][:oud['lus']] if not f[8] and f[1] > 0]
     eind, h = oud['f'][-1][0], oud['f'][0][1]
     s = Stuk(oud, beelden)
-    op(s, h)
+    vertrekken(s, h)
     s.ren(vlucht[0][0] + 11, op=(4, 7, 9, 11), h=h)
     for x, y in vlucht:
         s.zet(s.x - x, y, 'sprong', 66, 0, 0)
     for v, k in LAND:
         s.zet(v, 0, 'sprong', k)
     s.ren(eind, op=(5, 8, 10), af=(9, 7, 5, 3))
-    rechtop(s)
+    aankomen(s)
     return s.klaar(eind, lucht=LUCHT)
 
 
@@ -319,7 +310,7 @@ def speerval(oud, beelden):
     eind = oud['f'][-1][0]
     plek = next(f[0] for f in oud['f'] if re.search(r'/rol_\d+\.png$', beelden[f[2]])) + ROL_WEG[0]
     s = Stuk(oud, beelden)
-    op(s)
+    vertrekken(s)
     s.ren(plek, op=(4, 7, 9), af=(9, 7, 5, 3))
     rechtop(s)
     for _ in range(8):                                            # hij wacht tot de speer komt
@@ -333,7 +324,7 @@ def speerval(oud, beelden):
     for v, k in zip((4, 7, 9, 11), (38, 34, 30, 26)):             # uit de hurk weer weg
         s.zet(v, 0, 'groot', k)
     s.ren(eind, af=(9, 7, 5, 3))
-    rechtop(s)
+    aankomen(s)
     return s.klaar(eind)
 
 

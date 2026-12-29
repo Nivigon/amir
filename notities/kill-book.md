@@ -55,11 +55,11 @@ Proef: `node tools/killbook_test.js [--deel spel|menu|tel|stuk]`, samen `node to
 
 ## De gescheurde bladzijde (`KBS`, 29-12-2026)
 
-De guide van een elite is een zeldzaam item dat je bij elkaar spaart (Tom). Nu alleen Rainibe; een elite erbij: `stukken: 7`, `wat`, `zwak` en `lore` in `KB.soorten`, zijn codenaam in `tools/pagina_stuk.py`
-en in `PP_STUK` van het Apps Script (`notities/play-points.md`, stap 6), en zijn eigen kist (`buitRol`); alle andere bronnen gaan vanzelf (`kbStukKies`).
+De guide van een elite is een zeldzaam item dat je bij elkaar spaart (Tom). Nu alleen Rainibe; een elite erbij: `stukken: 7`, `wat`, `zwak` en `lore` in `KB.soorten`, zijn id in `tools/pagina_stuk.py`
+en zijn eigen kist (`buitRol`); alle andere bronnen gaan vanzelf (`kbStukKies`).
 
 - **Zeven stukken** van zijn eigen bladzijde, altijd het volgende dat je mist (`KBS.rij`), in de volgorde van Tom: zijn naam (met de kills), zijn verhaal, hoe hij vecht, dan zijn beeld in drie delen (benen, lijf, hoofd met de bijl), en als laatste zijn zwakke plek.
-  **De eerste kill geeft altijd zijn naam** (Tom, 29-12-2026): `kbStukken` telt een kill als het eerste stuk, ook van voor deze regel, dus je spaart er dan nog zes. Links blijft hij een silhouet tot zijn beeld er is. Het plaatje van het item toont zijn naam en krabbels, niet zijn beeld. Links blijft hij een silhouet tot zijn beeld compleet is (`kbSchim`). Wie hem al had gedood, begint bij 1.
+  **De eerste kill geeft altijd zijn naam** (Tom, 29-12-2026): `kbStukken` telt een kill als het eerste stuk, ook van voor deze regel, dus je spaart er dan nog zes. Het plaatje van het item toont zijn naam en krabbels, niet zijn beeld. Links blijft hij een silhouet tot zijn beeld compleet is (`kbSchim`). Wie hem al had gedood, begint bij 1.
 - **De kans**: 1 op 8 kisten van Rainibe (`KBS.kans`), uit een knikkerzak in het boek van de host (`z.stuk_reinier`, `kbZak`) die doorloopt tussen potjes.
 - **Ook uit andere kisten en de Mystery Bag** (Tom, 29-12-2026; de getallen van Claude): 1 op 25 van de kist van N'dondo (in het venster), een goudkist en de kist van The Heist (ernaast op de grond, `kbStukLos`), samen een zak (`KBS.kist`);
   1 op 10 Mystery Bags (`KBS.mzak`, eigen zak per speler). Uit jouw Mystery Bag is het van jou: daar rolt niemand om.
@@ -157,8 +157,10 @@ function kbLijst(p){
 
 ## Later, NIET bouwen
 
+Hoe we de volgende bedenken en bouwen: `notities/killbook-overdracht.md`.
+
 **Guides van N'dondo, de Elite Guard en de bazen**: eerst moet die van Rainibe bevallen, en elke tekst gaat langs Tom. Besproken voor de Elite Guard, die geen kist heeft: 1 op 40 kills per stuk, op de grond met "[E] Pick up".
 
-**Heel zeldzame wezens**: Tom werkt eraan (29-12-2026). Ze horen niet bij de bekende vijanden, maar hun bladzijde werkt als die van een elite: zeven stukken, met een iets grotere kans in de wereld. De code kan dat al: een soort met `stukken: 7` in `KB.soorten` heeft per bron een eigen zak, en met `vaker: { wereld: 350 }` een eigen kans. Het getal en of je ze vooraf als ??? in de lijst ziet, zijn nog aan Tom.
+**Heel zeldzame wezens**: Tom werkt eraan (29-12-2026). Ze horen niet bij de bekende vijanden, maar hun bladzijde werkt als die van een elite: zeven stukken, met een iets grotere kans in de wereld. De code kan dat al: een soort met `stukken: 7` in `KB.soorten` heeft per bron een eigen zak, en met `vaker: { wereld: 350 }` een eigen kans. Ze staan vooraf in het boek als schaduw met ???, zoals elke andere vijand (Tom, 29-12-2026). Het getal is een voorstel. De eerste is de Mfezi (`notities/slangen.md`).
 
 **Gewone vijanden**: Tom wil dat je hun guide gewoon bij de eerste kill krijgt (29-12-2026). Nog niet gebouwd; dan vervallen de drop van 1 op 40, de tab Guides in de shop en de guides als beloning van een straat.

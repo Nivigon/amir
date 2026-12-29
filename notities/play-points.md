@@ -339,8 +339,8 @@ function ppUit(o, extra){ return Object.assign({ ok: true, gidsen: 1, punten: o.
 
 ```js
 // ---- het Kill Book: de gevonden stukken van de bladzijde van een elite, gebonden aan de speler (KBS in het spel) ----
-// een nieuwe elite: zijn codenaam erbij, met een | ertussen
-const PP_STUK = /^stuk:(reinier):[1-7]$/;
+// elke id van kleine letters: een nieuwe elite of een zeldzaam wezen vraagt hier niets meer
+const PP_STUK = /^stuk:[a-z]{2,20}:[1-7]$/;
 function ppStuk(h){
   const naam = ppNorm(h.naam), item = String(h.item || '');
   if (!naam || naam === 'designer' || !PP_STUK.test(item)) return { ok: false };

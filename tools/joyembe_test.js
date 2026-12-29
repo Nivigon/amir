@@ -128,8 +128,8 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
     // aan de andere kant: de achterste is de voorste
     await ev(() => { clearInterval(_m); midden(); window._w = schildmannen.map(s => s.x > bandieten[0].x); window._m = setInterval(() => { world = bandieten[0].x - 4.5 * joyA(); }, 50); }); await wacht(2500); await schiet('muur_andere');
     r = await ev(() => { clearInterval(_m); return [_w.join(), schildmannen.map(s => s.x > bandieten[0].x).join(), schildmannen.every(s => s.face === -1)]; }); kijk(r[0] === r[1] && r[2], 'aan de andere kant: ieder houdt zijn plek, schilden naar je toe', r);
-    // allebei dood: hij vecht zelf; alle drie dood: het level uit
-    await ev(() => { for (const s of schildmannen){ s.schild = 0; s.metSchild = false; schbSterf(s, 'steek'); } window.sl = 0; world = bandieten[0].x + 3 * joyA(); window._v = setInterval(() => { if (bandieten[0] && bandieten[0].state === 'slag') sl++; }, 50); });
+    // allebei dood: hij vecht zelf; alle drie dood: het level uit (hier zonder ring: valt die wel, dan wacht het level tot je hem omdoet, zie deel ring)
+    await ev(() => { joyRingZak.length = 0; joyRingZak.push(false); for (const s of schildmannen){ s.schild = 0; s.metSchild = false; schbSterf(s, 'steek'); } window.sl = 0; world = bandieten[0].x + 3 * joyA(); window._v = setInterval(() => { if (bandieten[0] && bandieten[0].state === 'slag') sl++; }, 50); });
     kijk(await tot(() => sl > 0, 30000), 'zonder wachten komt hij zelf slaan'); await ev(() => { clearInterval(_v); const s = bandieten[0]; let n = 0; while (s.state !== 'dood' && n++ < 12){ s.inv = 0; hitBandiet(s); } });
     kijk(await tot(() => won, 25000), 'alle drie dood: de raaf landt en het level is uit'); await ev(() => { godMode = false; });
   }

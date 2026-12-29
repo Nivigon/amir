@@ -56,7 +56,7 @@ RAND = 2                               # lege pixels om elk frame in het vel, oo
 BLAD_B = 4096                          # breedte van een vel (hooguit 4096 hoog en breed: de grens van zwakke videokaarten)
 KLEIN = os.path.join(ROOT, 'klein/design/tutorial/gids')
 STAP = {}                              # reserve: alleen elk zoveelste frame houden, bv. {'idle': 2} (nu niet nodig)
-SCHAAL = {'idle': 1, 'verteller': 1, 'rc': 0.8, 'jump_and_land': 1.72, 'grote_sprong': 0.85,
+SCHAAL = {'idle': 1, 'verteller': 1, 'deelsbruikbaar_vertellen': 1, 'rc': 0.8, 'jump_and_land': 1.72, 'grote_sprong': 0.85,
           'slowcrouch': 0.66, 'lowcrouch': 0.66, 'roll1': 0.68, 'roll2': 0.68, 'roll3': 0.69}
 # Clips waarin Grok langzaam inzoomt (27-11-2026): in de idle werd de gids over de clip 5 tot 6% groter (frame 0 641 px,
 # het eind 672 px; de hele figuur, niet rechter op staan). Omdat de idle heen en weer speelt zwol hij in het spel op en
@@ -70,7 +70,7 @@ ZOOM_VAST = ('idle',)
 # zijn hoofd in ren, buk, sluip en sprong even groot als in de idle, net als bij Amir (diens hoofd is in zijn ren ook even
 # groot als in zijn idle). Dat hij rennend lager is komt door de houding. Het krimpen dat Tom eerst zag kwam vooral van de
 # idle-clip die 6% inzoomde (rechtgezet met ZOOM_VAST). Alleen de sprintsprong had een iets kleiner hoofd: 1,05.
-GROOTTE = {'idle': 1, 'verteller': 1, 'ren': 1.1, 'sprong': 1, 'groot': 1.05, 'buk': 1.15, 'sluip': 1.15, 'rol': 1}   # sluip en buk 1,15 (28-11-2026, Tom: sluipend leek hij veel kleiner dan staand)
+GROOTTE = {'idle': 1, 'verteller': 1, 'gebaar': 1, 'ren': 1.1, 'sprong': 1, 'groot': 1.05, 'buk': 1.15, 'sluip': 1.15, 'rol': 1}   # sluip en buk 1,15 (28-11-2026, Tom: sluipend leek hij veel kleiner dan staand)
 SPEER = {'staal': (178, 184, 190), 'staalDonker': (104, 110, 118), 'hout': (112, 72, 42), 'houtDonker': (70, 44, 26)}
 # 28-11-2026 (Tom): de gids draagt de Mkuki-basisspeer van Amir (met het rode doek) in plaats van de omgekleurde Grok-speer.
 # Per frame: de lengteas en de punt van de groene speer (zoals hieronder in speer()), dan Amirs speer erlangs, de punt op de
@@ -94,6 +94,7 @@ SPEER_GREEP = 0.52                      # waar op de lengte hij hem vasthoudt (0
 ANIMS = {
     'idle':      [('idle', range(0, 145, 2))],                       # 12 fps, heen en terug in het spel
     'verteller': [('verteller', range(0, 145, 2))],                  # 12 fps, een keer, dan de idle
+    'gebaar':    [('deelsbruikbaar_vertellen', range(0, 69, 2))],    # de vinger omhoog, dan wijzen (12 fps); daarna draait hij naar de camera
     'ren':       [('rc', range(10, 34))],                            # lus van 24 (24 fps)
     'sprong':    [('jump_and_land', range(14, 112))],
     'groot':     [('grote_sprong', range(0, 40))],
@@ -304,6 +305,7 @@ def bouw(alleen=None):
     cache = {}; nvol = {}
     for naam, delen in ANIMS.items():
         if alleen and naam not in alleen:
+            if naam not in oud['anims']: continue
             info['anims'][naam] = dict(oud['anims'][naam], k=GROOTTE.get(naam, 1))
             continue
         cellen = []
@@ -357,7 +359,7 @@ def bouw(alleen=None):
         print(naam, len(cellen), 'blad', blad.size, round(bw * bh * 4 / 1048576, 1), 'MiB')
     if alleen:
         for naam in alleen:
-            if info['anims'][naam]['n'] != oud['anims'][naam]['n']:
+            if naam in oud['anims'] and info['anims'][naam]['n'] != oud['anims'][naam]['n']:
                 raise SystemExit(f'{naam}: aantal frames veranderd, bouw alles opnieuw (zonder argumenten)')
         info['spoor'] = oud['spoor']
     else:
@@ -366,6 +368,9 @@ def bouw(alleen=None):
         for rij in info['spoor']['segs']:
             for k, e in enumerate(rij):
                 if e and e[1] >= 0: rij[k] = [e[0], e[1] // info['anims'][e[0]]['stap']]
+    if alleen:                                                     # de vellen van gids_draai.py blijven staan
+        for naam in oud['anims']:
+            info['anims'].setdefault(naam, oud['anims'][naam])
     # de controle: hoe hoog staat de gids in zijn vel, naast Amir
     im, (x, y) = None, info['anims']['idle']['f'][0][:2]
     w, h = info['anims']['idle']['f'][0][2:4]

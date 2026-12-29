@@ -13,6 +13,10 @@ violette zadels. Die set krijgt er een eigen goo bij (venom.png), de zwarte drup
 van slang2 omgekleurd naar jade met een violette kern, zodat zijn spuug jade/violet is
 in plaats van zwart.
 
+Uit enemies/slang1/ komt ook enemies/slang1_mfezi/: de Mfezi, amber lijf met donkerbruine
+zadels, met gifgele goo. Zijn doodframes komen uit die van de knockslang (dezelfde tekening,
+en jade en violet zijn makkelijk uit elkaar te houden).
+
 De tekening zelf blijft staan. Per kleurvlak wordt alleen de tint en de
 verzadiging vervangen en de helderheid over een nieuw bereik uitgesmeerd, dus
 de schubben, de schaduwen en de contour blijven precies zoals ze getekend zijn.
@@ -230,10 +234,66 @@ def knockvenom(beeld):
     return Image.fromarray(arr.astype(np.uint8))
 
 
+# ---------------------------------------------------------------- de Mfezi
+# Amber lijf, donkerbruine zadels. Dezelfde vlakken als de knockslang; het oog blijft geel. Het
+# opgezochte oog loopt bij deze felle kleur zichtbaar door in de schub erboven, dus dat stuk eraf.
+MFEZI_LIJF = dict(tint=38, verz=0.85, laag=0.50, hoog=1.0)
+MFEZI_ZADEL = dict(tint=22, verz=0.70, laag=0.14, hoog=0.38)
+
+
+def mfezi(beeld):
+    arr = np.array(beeld.convert("RGBA")).astype(float)
+    rgb = arr[..., :3]
+    h, s, v = naar_hsv(rgb)
+    zichtbaar = arr[..., 3] > 128
+    geel = zichtbaar & (s > 0.25) & (h >= 25) & (h < 72)
+    groen = zichtbaar & (s > 0.25) & (h >= 72) & (h < 150)
+    oog = iris(rgb, zichtbaar, geel)
+    pupil = oog & (v < 0.22)
+    for y in np.where(oog.any(axis=1))[0]:               # per rij alleen wat binnen de zwarte oogrand ligt
+        xs = np.where(pupil[y])[0]
+        if len(xs):
+            oog[y, :xs[0]] = oog[y, xs[-1] + 1:] = False
+        else:
+            oog[y] = False
+    rgb = hertint(rgb, geel & ~oog, gamma=0.95, **MFEZI_LIJF)
+    rgb = hertint(rgb, groen, **MFEZI_ZADEL)
+    arr[..., :3] = rgb
+    return Image.fromarray(arr.astype(np.uint8))
+
+
+# een doodframe van de knockslang: jade wordt amber, violet wordt donkerbruin
+def mfezi_dood(beeld):
+    arr = np.array(beeld.convert("RGBA")).astype(float)
+    rgb = arr[..., :3]
+    h, s, _ = naar_hsv(rgb)
+    zichtbaar = arr[..., 3] > 0
+    jade = zichtbaar & (s > 0.15) & (h >= 120) & (h < 215)
+    violet = zichtbaar & (s > 0.15) & (h >= 215) & (h < 330)
+    rgb = hertint(rgb, jade, gamma=0.95, **MFEZI_LIJF)
+    rgb = hertint(rgb, violet, **MFEZI_ZADEL)
+    arr[..., :3] = rgb
+    return Image.fromarray(arr.astype(np.uint8))
+
+
+# de goo van de Mfezi: gifgeel met een lichte kern
+def mfezivenom(beeld):
+    arr = np.array(beeld.convert("RGBA")).astype(float)
+    rgb = arr[..., :3]
+    h, s, _ = naar_hsv(rgb)
+    zichtbaar = arr[..., 3] > 128
+    spot = zichtbaar & (s > 0.28) & (h >= 230) & (h < 320)
+    rgb = hertint(rgb, zichtbaar & ~spot, tint=51, verz=0.95, laag=0.70, hoog=1.0)
+    rgb = hertint(rgb, spot, tint=56, verz=0.55, laag=0.95, hoog=1.0)
+    arr[..., :3] = rgb
+    return Image.fromarray(arr.astype(np.uint8))
+
+
 SETS = {
     "zand": ("enemies/slang1", "enemies/slang1_zand", zandslang),
     "roet": ("enemies/slang2", "enemies/slang2_roet", roetslang),
     "knock": ("enemies/slang1", "enemies/slang1_knock", knockslang),
+    "mfezi": ("enemies/slang1", "enemies/slang1_mfezi", mfezi),
 }
 
 
@@ -259,6 +319,11 @@ def main():
                 extra = " + venom.png"
             else:
                 print("ontbreekt: enemies/slang2/venom.png")
+        if naam == "mfezi":
+            mfezivenom(Image.open(os.path.join(ROOT, "enemies/slang2/venom.png"))).save(os.path.join(ROOT, doel, "venom.png"))
+            for i in range(17):
+                mfezi_dood(Image.open(os.path.join(ROOT, f"enemies/slang1_knock/dood_{i:02d}.png"))).save(os.path.join(ROOT, doel, f"dood_{i:02d}.png"))
+            extra = " + venom.png + 17 doodframes"
         print(f"{doel}/: {len(FRAMES)} frames{extra}")
 
 

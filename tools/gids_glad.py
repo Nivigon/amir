@@ -21,10 +21,13 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GIDS = os.path.join(ROOT, 'design/tutorial/gids/gids.json')
 SPOOR = os.path.join(ROOT, 'design/tutorial/mentor_spoor.json')
 LUCHT = ('sprong', 'groot')
+PRAAT = ('verteller', 'gebaar')   # hij staat en beweegt alleen zijn arm
 
 
 def ankers(g):
     for naam, a in g['anims'].items():
+        if naam.startswith('draai') or naam in PRAAT:
+            continue             # gids_draai.py zet zijn eigen ankers, en bij het praten staan zijn voeten stil (voeten)
         vel = np.array(Image.open(os.path.join(ROOT, a['src'])).convert('RGBA'))[:, :, 3].astype(float)
         voor = []
         zw = a.pop('zw', None)   # het zwaartepunt zonder speer uit gids_bouw.py (28-11-2026: de dikkere Mkuki-speer trok het anker mee)
@@ -38,6 +41,19 @@ def ankers(g):
             voor.append(round(gx - mx, 1))
             f[4] = round(float(mx), 1)
         print(f'{naam:9s} anker verschoven {min(voor):6.1f} .. {max(voor):6.1f} px')
+
+
+def voeten(g):
+    """Bij het praten schoof hij een paar px mee met zijn arm (het zwaartepunt). Nu staat zijn achterste hiel waar hij in de idle staat."""
+    def hiel(a):
+        vel = np.array(Image.open(os.path.join(ROOT, a['src'])).convert('RGBA'))[:, :, 3] > 128
+        return [int(np.where(vel[y + int(gy) - 25:y + int(gy), x:x + w].any(0))[0].max()) for x, y, w, h, gx, gy in a['f']]
+    idle = g['anims']['idle']; maat = hiel(idle)[0] - idle['f'][0][4]
+    for naam in PRAAT:
+        a = g['anims'][naam]; a.pop('zw', None)
+        for f, h in zip(a['f'], hiel(a)):
+            f[4] = round(h - maat, 1)
+        print(f'{naam:9s} hiel op {maat:.1f} px van het anker')
 
 
 def lucht(g, sp):
@@ -66,6 +82,10 @@ def lucht(g, sp):
 
 def main():
     g = json.load(open(GIDS))
+    voeten(g)
+    if sys.argv[1:] == ['praat']:   # alleen de ankers van het praten, de rest blijft staan
+        json.dump(g, open(GIDS, 'w'), separators=(',', ':'))
+        return
     sp = json.load(open(SPOOR))
     ankers(g)
     lucht(g, sp)
