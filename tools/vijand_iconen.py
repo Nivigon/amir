@@ -27,6 +27,7 @@ BRON = {
     'kooiman':   (E('kooiman', 'parry', 'parry_00.png'), 0.62),
     'zweepman':  (E('zweepman', 'lagen', 'loop_064.png'), 0.75),
     'kruisboog': (E('kruisboog', 'mik', 'mik_00.png'), 0.7),
+    'jasusi':    (E('jasusi', 'idle', 'idle_000.png'), 0.7),
     'reinier':   (E('reinier', 'f1.webp'), 0.8),
     'nando':     ('nando', 1),
 }

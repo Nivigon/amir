@@ -334,7 +334,7 @@ ook van de andere kant. De stoot raakt na 0,3 s en is klaar na 0,9 s (Mwenge 12:
 - Een tak met een verkoolde kop, uit het Grok-beeld in `karakters/amir/vuur/bron/kampvuurtak/`. `python3 tools/vuuramir/tak.py` bakt per kantelstand twee plaatjes in `items/`: `tak_N` (brandend, de naden
   van de houtskool gloeien) en `tak_N_uit` (koud). De maten staan in `VA.tak`; `vaFakkelMaat` geeft ze en `vaFakkelItem` het beeld. Hij is even lang als de vorige en de vlam zit even hoog.
 - Hij geldt overal, ook in de lobby en in de Mwenge-levels. Alleen het uiterlijk is anders: schade en bereik niet.
-- De vorige fakkel (`fakkel_N.png`, een wortelklauw om een kool) blijft staan: Ilúvatar is dat beeld in het wit (`vaWitItem`), en `vuur.json` rekent met zijn namen en de plek van de vlam (`kop`).
+- De vorige fakkel (`fakkel_N.png`, een wortelklauw om een kool) blijft staan: Ilúvatar is dat beeld met een witte steel en een zwarte klauw en kool (`vaWitItem`, `VA.wit`; besluit van Tom, 29-12-2026), en `vuur.json` rekent met zijn namen en de plek van de vlam (`kop`).
 
 ### Heavy Iron Torch: de zware fakkel (25-12-2026, opdracht van Tom; tot 29-12-2026 Heavy torch)
 
@@ -408,6 +408,19 @@ upgraden. Die andere drie dingen zijn eruit.
 - **De gloed tekenen** (`gloeiTeken`, vanuit de drawImage-wrapper van `prooiGloedS`): per plaatje een keer een kopie gebakken in de kleuren van heet ijzer, en een klein opgerekt silhouet als licht. Geen filters.
 - **Gemeten** (`node tools/aambeeld_test.js`): zes soorten vijanden midden in hun aanval, op 0,6, 1,2 en 2,2 Amir: wie het vuur raakt slaat niet zolang de spuw duurt. Een klap die al valt voor het vuur uit zijn
   mond is (0,08 s) telt wel, en tijdens het inademen ben je kwetsbaar.
+
+### De robijnfakkel (Mwenge 17, 29-12-2026, proef)
+
+Het epic wapen van Mwenge, uit de robijn van Reina's schild (`ROB`, `robAan`: het veld `vuur.robijn`). Ontwerp B: een zwarte klauw om de robijn, het vuur in een kommetje erboven. Nu alleen een proef van het vuur.
+
+- **Drie soorten vuur** (`robVuur`, toets 1, 2 en 3, ook midden in een gevecht): 1 robijnrood, 2 zandgeel met zand eromheen, 3 rood met zand. Tom kiest er een. Het zijn de gewone vlam, straal en grond, in code omgekleurd
+  (`robVerf`, `robVel`, `robCel`; gebakken achter het laadscherm in `robWarm`), met korrels erbij (`robZand` om de vlam, `robStraalZand` in de spuw).
+- **Laden** (`robN`, vol bij 8): een kleine spuw die raakt 2, een grote 4, een keer per spuw hoeveel hij er ook raakt. Een backjump altijd 1. Hoe voller, hoe groter de vlam, hoe meer zand en hoe feller de robijn.
+- **Vol**: de volgende zware klap smijt het zand eraf (`robSmijt`) en de robijn is leeg. Nu alleen beeld. Het plan: daar komt een zandwolk zoals die van Reina (`REINA_WOLK`). Vijanden missen erin, projectielen van buiten raken
+  nog wel, en alleen teamgenoten zien bij elke slag de robijn flitsen (besluiten van Tom).
+- **Nagloeien**: wie het vuur raakt gloeit 4 s rood (`o.gloei`, `ROB.gloed`, met het tekenwerk van de aambeeldslag). Voorstel: zo zie je hem straks ook in de wolk. Geen extra schade.
+- **Onbeperkt vuur** (`vuur.oneindig`, `vsNeem`): alleen in dit testlevel.
+- De vlam zit 1,3 keer zo ver van zijn hand als bij de andere fakkels (`ROB.kop`), anders bedekt hij de robijn. Niet in de winkel, niet in Co-op.
 
 ## De kalebas (KAL)
 
