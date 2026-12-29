@@ -65,12 +65,16 @@ def boot():
             (1591, 621), (1691, 612), (1791, 598), (1891, 582), (1991, 561), (2091, 538), (2136, 528), (2182, 500)]
     r = np.interp(np.arange(b.shape[1]), *zip(*RAND)); v = b.copy(); v[..., 3] *= np.clip(np.arange(len(b))[:, None] - r[None], 0, 1); bewaar('boot_voor', v[500:660])
 def steiger():
-    # het houten dek: een bewerking van straat.webp (dezelfde breedte, 1572/318 Amir), planken in de lengte. Het dek zo hoog dat de rand op die van
-    # de straat valt (.913), de palen langer en onder water weg
-    p = cv2.imread(bron('steigerhout')).astype(np.float32); f = 1572 / 318 * A / p.shape[1]; al = np.clip((255 - p.min(2) - 14) / 46, 0, 1); al[232:548] = 1; p = np.dstack([p, al * 255])
-    dek = p[232:552]; dek[..., :3] *= np.linspace(1.16, 1.0, 320)[:, None, None] * np.array((.93, 1, 1.04), np.float32); dek = maat(dek, p.shape[1] * f, 320 * f * .913); paal = maat(p[556:640], p.shape[1] * f, .55 * A)
-    paal[..., :3] *= np.linspace(.62, .8, len(paal))[:, None, None]; paal[..., 3] *= 1 - np.clip((np.arange(len(paal)) - .40 * A) / 8, 0, 1)[:, None] * .82
-    bewaar('steiger', np.concatenate([dek, paal]))
+    # het houten dek: een bewerking van straat.webp (dezelfde schaal, 1572/318 Amir breed), planken in de lengte. Het dek zo hoog dat de rand op
+    # die van de straat valt (.913). Links gaat een stuk eraf: daar zat een gat in de rand dat gespiegeld een paar werd
+    p = cv2.imread(bron('steigerhout')).astype(np.float32); f = 1572 / 318 * A / p.shape[1]; p = p[232:487, 250:]
+    dek = p * (np.linspace(1.16, 1.0, 255)[:, None, None] * np.array((.93, 1, 1.04), np.float32)); bewaar('steiger', maat(np.dstack([dek, np.full(dek.shape[:2], 255, np.float32)]), dek.shape[1] * f, 255 * f * .913))
+    # eronder de balk, de schoren en de palen van de eerste steiger, in de warme kleur van het dek; onder water vagen de palen weg
+    s = schaal(sleutel(bron('steiger'), 60), .88)[104:]; y = np.arange(s.shape[0]) - (2.78 - 1.66) * A + 104
+    s[..., 3] *= 1 - np.clip(y / 10, 0, 1)[:, None] * .82; s[..., :3] = s[..., :3] * np.array((.84, .97, 1.08), np.float32) * np.linspace(.8, 1, len(s))[:, None, None]
+    s[:9, :, :3] *= np.linspace(.5, 1, 9)[:, None, None]
+    lab, n = nd.label(s[120, :, 3] > 200); m = [round(c[0]) for c in nd.center_of_mass(lab > 0, lab, range(1, n + 1))]    # van het midden van een paal tot het midden van een paal: gespiegeld sluit dat aan
+    bewaar('steiger_onder', s[:, m[0]:m[-1]])
     hm = schaal(lees(V + 'hof/hof_muur_rechts.webp'), 1.0); h = round(.72 * A); b = round(3.32 * A); v = np.tile(hm[:h], (1, 3, 1))[:, :b].copy()
     v[..., :3] *= np.linspace(.60, .22, h)[:, None, None] * np.array((.92, .93, 1), np.float32); v[..., 3] *= 1 - np.clip((np.arange(h) - .5 * A) / 6, 0, 1)[:, None] * .8
     bewaar('trapvoet', v)
