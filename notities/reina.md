@@ -8,17 +8,21 @@ claude/rubywarden_naar_repo.md).
 ## De nieuwe Reina (REINA_N, 29-12-2026)
 
 Tom maakt haar opnieuw als derde elite op het niveau van N'dondo (donkergroene jurk, lichte hoofddoek). Er is nu een stuk om
-te voelen: **New Reina: Test 1** (Test Lab, Elite tests, Reina), alleen de jab. De oude tests staan achter **Old Reina** in
+te voelen: **New Reina: Test 1** (Test Lab, Elite tests, Reina), de ren en de jab. De oude tests staan achter **Old Reina** in
 hetzelfde menu (`REINA_OUD_LEVELS`). Alles hieronder deze kop gaat over de oude Reina.
 
 - **Code**: `s.reina` met `s.nieuw`, dus dezelfde plek in `reinieren`; `REINA_N`, `makeReinaN`, `updateReinaN`, `hitReinaN`,
   `reinaNTeken`, `reinaNLaad`. Spawn `{x, k: 'reina', nieuw: true}`. Geluid en stem zijn van de oude.
-- **Beelden**: `enemies/reina/nieuw/`: 20 webp (schilden ingebakken, figuur 420 px) en `nieuw.json` met per stap van de jab het
+- **Beelden**: `enemies/reina/nieuw/`: 20 webp voor de jab en 24 voor de ren (schilden ingebakken, figuur 420 px) en `nieuw.json` met per stap van de jab het
   beeld (`b`), de duur in ms (`ms`), tot waar haar schild reikt vanaf het midden van haar lijf (`tip`, spritepixels), en het begin van de slag en de raak.
 - **De jab**: uithaal 0,73 s (de waarschuwing), slag 0,21 s, dan terugveren (de slag achterstevoren). Ze begint vanaf `jabAf` 2,2
   Amir. De uitval zit in de code (`uitval` 1,1 Amir, verdeeld met `baan`): ze stopt zodra haar schild bij Amir is, en levert bij
   het terugveren geen terrein in. Na een misser staat ze dus 1,1 Amir verder. Eroverheen springen kan (`hoog`), wegstappen ook.
-- **Nog niet**: lopen (ze schuift met korte pasjes), geraakt en dood (een flits en een duwtje; op is ze na 2 s weer terug, zonder goud of
+- **De ren** (`REINA_N.ren`): 24 beelden, twee passen. Ze rent 1,9 maal de loopsnelheid van Amir (de oude 1,15), want met zulke
+  lange passen glijden haar voeten anders. Het beeld volgt de afgelegde weg (`pas`: een cyclus is 3,15 Amir; `tot` in
+  `nieuw.json` zegt tot waar in de cyclus elk beeld staat). Uit de ren begint ze zonder stoppen de jab en glijdt ze kort uit;
+  is ze Amir voorbij, dan remt ze en draait ze om.
+- **Nog niet**: geraakt en dood (een flits en een duwtje; op is ze na 2 s weer terug, zonder goud of
   kill), de andere aanvallen. Die komen pas als Tom de jab goedkeurt; dan ook de Grok-originelen in `bron/`.
 - **Test**: `node tools/reina_nieuw_test.js`.
 

@@ -12411,14 +12411,14 @@ const REINA_1 = {
           { x: -1300, t: 'Jab: jump or step back. Dunk: step back. When her rubies flash, get away or roll through the screech' } ]
 };
 const REINA_OUD_LEVELS = [REINA_1];      // achter de knop Old Reina
-// New Reina, Test 1 (REINA_N; op verzoek van Tom, regel 3, 29-12-2026: "ik wil A eens voelen"): alleen haar nieuwe jab, op open
-// savanne. Ze komt met korte pasjes op je af, haalt lang uit, schiet ver door en veert terug. Is ze op, dan is ze zo terug.
+// New Reina, Test 1 (REINA_N; op verzoek van Tom, regel 3, 29-12-2026: "ik wil A eens voelen"): haar nieuwe ren en jab, op open
+// savanne. Ze rent op je af, haalt uit de ren lang uit, schiet ver door en veert terug. Is ze op, dan is ze zo terug.
 const REINA_2 = {
   ...REINA_1,
   name: 'New Reina: Test 1',
   spawns: [ {x: -2000, k: 'reina', nieuw: true} ],
   hppotions: [ {x: -900, y: null}, {x: -1500, y: null}, {x: -3000, y: null} ],
-  tips: [ { x: -200,  t: 'The new Reina, only her jab. Watch the wind-up, she reaches far' } ]
+  tips: [ { x: -200,  t: 'The new Reina: she charges and jabs. Watch the wind-up, she reaches far' } ]
 };
 const REINA_LEVELS = [REINA_2];
 // N'dondo, Test 1 (NAN, notities/nando.md): op verzoek van Tom (regel 3, 27-12-2026: "bouw even een level in waarop ik hem
@@ -89926,18 +89926,21 @@ function reinaFlare(s, im, x0, y0, g, kol, a){
   ctx.restore();
 }
 
-// ---- de nieuwe Reina (REINA_N): alleen de jab, om te voelen (New Reina: Test 1) ----
+// ---- de nieuwe Reina (REINA_N): de ren en de jab, om te voelen (New Reina: Test 1) ----
 // Zelfde plek in `reinieren` als de oude (`s.reina`), met `s.nieuw`: dan nemen updateReinaN, hitReinaN en reinaNTeken het
 // over. Beelden en tijden komen uit enemies/reina/nieuw/ (nieuw.json: per stap van de jab het beeld, de duur in ms en tot waar
 // haar schild reikt). De uitval zit niet in de beelden maar hier (`baan`): ze schiet hooguit `uitval` Amir door en stopt
-// zodra haar schild bij Amir is. Daarna veert ze terug zonder terrein in te leveren. Nog geen loop, geraakt of dood: ze
-// schuift met korte pasjes, en is ze op dan komt ze na `terugT` terug. Geen goud en geen kill, het is een sparringpartner.
+// zodra haar schild bij Amir is. Daarna veert ze terug zonder terrein in te leveren. De ren (`ren` in nieuw.json: per beeld
+// tot waar in de cyclus het staat) loopt op de afgelegde weg, zodat haar voeten niet glijden. Nog geen geraakt of dood: is ze
+// op, dan komt ze na `terugT` terug. Geen goud en geen kill, het is een sparringpartner.
 const REINA_N = {
   hp: 16, zicht: 6, jabAf: 2.2,                  // vanaf zo ver (Amir) slaat ze
   uitval: 1.1,                                   // zo ver schiet ze hooguit door; haar arm reikt zelf 1,43
   baan: [0.03, 0.17, 0.42, 0.72, 0.93, 1],       // het deel van de uitval aan het begin van elk beeld van de slag (slag tot raak)
   hoog: 0.62, schade: 1,                         // springen over de stoot, zoals de oude jab
-  pas: { t: 0.2, rust: 0.16, ver: 0.3 },         // een pasje in s, de rust erna, en hoe ver in Amir
+  // de ren: v maal de loopsnelheid van Amir, op gang in `op` s, een cyclus (twee passen) is `pas` Amir lang, minstens `min` s;
+  // de jab begint `voor` Amir eerder dan jabAf, want ze glijdt in `rem` s uit; voorbij Amir (`langs`) remt ze en draait ze om
+  ren: { v: 1.9, op: 0.18, pas: 3.15, min: 0.2, voor: 0.25, rem: 0.16, langs: 0.35 },
   wacht: [0.35, 0.55, 0.8], terugT: 2
 };
 const reinaNBank = {};
@@ -89947,18 +89950,20 @@ function reinaNLaad(){
   if (REINA_N_DATA || reinaNBezig) return;
   reinaNBezig = true; laadJsonOpen++;
   fetch(REINA_ROOT + 'nieuw/nieuw.json').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(m => {
-    const L = reinaNBank.jab = [];
-    for (let i = 0; i < m.n; i++) L.push(loadQuiet([REINA_ROOT + 'nieuw/jab_' + String(i).padStart(2, '0') + '.webp']));
+    const rij = (naam, n) => Array.from({ length: n }, (_, i) => loadQuiet([REINA_ROOT + 'nieuw/' + naam + '_' + String(i).padStart(2, '0') + '.webp']));
+    reinaNBank.jab = rij('jab', m.n); reinaNBank.ren = rij('ren', m.ren.n);
     REINA_N_DATA = m;
   }).catch(e => meldFout('reinaNData', 'reina: nieuw.json niet geladen', e)).finally(() => { reinaNBezig = false; laadJsonOpen--; });
 }
-function reinaNVrij(){ if (REINA_N_DATA && !(laadGebruik && laadGebruik.has('reinaN'))){ delete reinaNBank.jab; REINA_N_DATA = null; } }
+function reinaNVrij(){ if (REINA_N_DATA && !(laadGebruik && laadGebruik.has('reinaN'))){ delete reinaNBank.jab; delete reinaNBank.ren; REINA_N_DATA = null; } }
 function makeReinaN(x, side){
   reinaNLaad();
   return { x, thuis: x, face: -side, st: 'klaar', t: 0, wacht: 0.6, hp: REINA_N.hp, maxHp: REINA_N.hp, hpBalk: hpBalkAan('reinier'),
-           reina: true, nieuw: true, flash: 0, inv: 0, schok: 0, alpha: 1, base: 0, vrij: false, sweptId: -1, adem: 0, stap: 0, pasT: 0 };
+           reina: true, nieuw: true, flash: 0, inv: 0, schok: 0, alpha: 1, base: 0, vrij: false, sweptId: -1, adem: 0, stap: 0, fase: 0, vaart: 0 };
 }
 function reinaNZet(s, st){ s.st = st; s.t = 0; }
+function reinaNJab(s){ reinaNZet(s, 'jab'); s.stap = 0; s.over = 0; s.uit = 0; s.raakGehad = s.zoefGehad = s.neer = false; }
+function reinaNRenBeeld(s){ const T = REINA_N_DATA.ren.tot; let i = 0; while (i < T.length - 1 && s.fase >= T[i]) i++; return i; }
 function reinaNG(){ return reinaA() * REINA.hShare / REINA_N_DATA.fig; }
 function updateReinaN(s, dt){
   s.flash = Math.max(0, s.flash - dt); s.inv = Math.max(0, s.inv - dt); s.schok = Math.max(0, s.schok - dt);
@@ -89974,24 +89979,34 @@ function updateReinaN(s, dt){
       return;
     }
     case 'klaar': {
-      if (s.pasT <= 0) s.face = naar;
+      s.face = naar; s.vaart = 0;
       if (s.vrij || dead) return;
-      if (s.pasT > 0){                                           // een kort pasje naar hem toe
-        const d = Math.min(dt, s.pasT); s.pasT -= dt;
-        reinaMove(s, s.face * N.pas.ver * A * d / N.pas.t);
-        if (s.pasT <= 0){ s.wacht = N.pas.rust; s.t = 0; reinaZeg('stap'); }
-        return;
-      }
       if (s.t < s.wacht || ver > N.zicht) return;
       if (!s.gezien){ s.gezien = true; reinaStem(s, 'aankondig'); }
-      if (ver < N.jabAf){ reinaNZet(s, 'jab'); s.stap = 0; s.over = 0; s.uit = 0; s.raakGehad = s.zoefGehad = s.neer = false; }
-      else s.pasT = N.pas.t;
+      if (ver < N.jabAf) reinaNJab(s); else { reinaNZet(s, 'ren'); s.fase = 0; }
+      return;
+    }
+    case 'ren': {                                                // de ren: op hem af, en zonder te stoppen de jab in
+      const R = N.ren, V = R.v * reinaAmirV(), voor = dx * s.face / A, was = reinaNRenBeeld(s);
+      if (s.vrij || dead || voor < -R.langs || ver > N.zicht * 1.3){ reinaNZet(s, 'klaar'); s.wacht = 0.2; return; }
+      s.vaart = Math.min(V, s.vaart + V * dt / R.op);
+      const x0 = s.x; reinaMove(s, s.face * s.vaart * dt);
+      if (s.x === x0 && dt > 0){ reinaNZet(s, 'klaar'); s.wacht = 0.4; return; }   // een muur of een rand: niet op de plek rennen
+      s.fase = (s.fase + s.vaart * dt / (R.pas * A)) % 1;
+      const nu = reinaNRenBeeld(s);
+      if (nu !== was && REINA_N_DATA.ren.stap.some(k => was < k && nu >= k)){ reinaZeg('stap');   // haar voet neer: een pluk stof
+        for (let k = 0; k < 2; k++) stofWolk(s.x, 2, s.base || 0, -s.face * (50 + Math.random() * 120), 8 + Math.random() * 8, 0.4, 0.4); }
+      if (s.t > R.min && voor > 0 && ver < N.jabAf + R.voor){ const v = s.vaart; reinaNJab(s); s.vaart = v; }
       return;
     }
     case 'jab': {
       s.over += dt * 1000;
       while (s.stap < J.ms.length && s.over >= J.ms[s.stap]){ s.over -= J.ms[s.stap]; s.stap++; }
       const i = s.stap;
+      if (s.vaart > 0){                                          // uit de ren: ze glijdt uit terwijl ze uithaalt
+        const V = N.ren.v * reinaAmirV(); if (dx * s.face > 0.9 * A) reinaMove(s, s.face * s.vaart * dt);
+        s.vaart = Math.max(0, s.vaart - V * dt / N.ren.rem);
+      }
       if (i >= J.ms.length){ reinaNZet(s, 'klaar'); s.wacht = reinaTrek(s, 'wachtZak', () => N.wacht.slice()); return; }
       if (i < J.slag) return;
       const g = reinaNG(), voor = dx * s.face, reik = J.tip[J.raak] * g;
@@ -90029,17 +90044,14 @@ function hitReinaN(s, soort){
   return true;
 }
 function reinaNTeken(s, bodyX, voeten, alpha){
-  const D = REINA_N_DATA, L = reinaNBank.jab; if (!D || !L || alpha <= 0) return;
-  const jab = s.st === 'jab' && s.stap < D.jab.b.length, im = L[jab ? D.jab.b[s.stap] : 0]; if (!im || !imgReady(im)) return;
+  const D = REINA_N_DATA, ren = s.st === 'ren', M = ren && D ? D.ren : D, L = ren ? reinaNBank.ren : reinaNBank.jab; if (!D || !L || alpha <= 0) return;
+  const jab = s.st === 'jab' && s.stap < D.jab.b.length, im = L[ren ? reinaNRenBeeld(s) : jab ? D.jab.b[s.stap] : 0]; if (!im || !imgReady(im)) return;
   const g = reinaNG();
   ctx.save(); ctx.globalAlpha = alpha; ctx.translate(bodyX, voeten);
   if (s.schok > 0) ctx.translate(s.schokRicht * 8 * s.schok / 0.2, 0);
-  if (!jab){                                                     // de vechthouding ademt; in een pasje veert ze even op
-    const a = Math.sin(s.adem * Math.PI * 2 / 1.5), p = s.pasT > 0 ? Math.sin(Math.PI * (1 - s.pasT / REINA_N.pas.t)) : 0;
-    ctx.translate(0, -p * 0.03 * reinaA()); ctx.transform(1, 0, s.face * 0.03 * p, 1 + 0.01 * a, 0, 0);
-  }
+  if (!jab && !ren) ctx.scale(1, 1 + 0.01 * Math.sin(s.adem * Math.PI * 2 / 1.5));   // de vechthouding ademt
   if (s.face === 1) ctx.scale(-1, 1);
-  ctx.drawImage(s.flash > 0 ? whiteCopy(im, s.flash * 4) : im, -D.ax * g, -D.voet * g, D.w * g, D.h * g);
+  ctx.drawImage(s.flash > 0 ? whiteCopy(im, s.flash * 4) : im, -M.ax * g, -M.voet * g, M.w * g, M.h * g);
   ctx.restore();
 }
 
