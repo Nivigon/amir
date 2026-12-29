@@ -5301,6 +5301,67 @@ function laadMist(src){
   console.warn('laadpoort: plaatje ontbreekt: ' + naam);
   meldFout('plaatje', 'Er ontbreekt een plaatje: ' + naam);
 }
+// ---- lagmeting in de tester-logging (LAGM) ----
+// Een vastloper in de log zei wanneer en hoe lang, niet waardoor. Hier houdt het spel licht bij wat er binnenkwam (plaatjes) en
+// wat het bakte (losse doeken), en wat de browser zelf over een lang beeld meldt. Dat gaat mee per vastloper (stil.l) en per
+// ronde (perRonde). Alleen zwakke verwijzingen: de meting houdt geen plaatje of doek vast. Uitleg: notities/testerlog.md.
+const LAGM = { ring: 60, voor: 1500,              // zoveel laatste plaatjes en doeken; zoveel ms voor een vastloper telt nog mee
+  lang: 400, langMax: 40,                         // lange beelden van de browser vanaf zoveel ms, en hoeveel er blijven staan
+  platen: [], doeken: [], plaatNu: [], doekNu: [], beelden: [], js: 0, kijkt: false };
+function lagErbij(lijst, nu, o, naam){
+  if (typeof WeakRef !== 'function') return;
+  const w = new WeakRef(o);
+  if (!o._lagm){ o._lagm = true; lijst.push(w); if (lijst.length % 5000 === 0) lagSom(lijst); }
+  nu.push({ t: performance.now(), w, naam }); if (nu.length > LAGM.ring) nu.shift();
+}
+function lagMaat(o){ return o ? (o.naturalWidth || o.width || 0) * (o.naturalHeight || o.height || 0) * 4 / 1048576 : 0; }
+function lagSom(lijst){                           // MB als alles uitgepakt is; wat weg is gaat van de lijst
+  let mb = 0, n = 0;
+  for (const w of lijst){ const o = w.deref(); if (o){ mb += lagMaat(o); lijst[n++] = w; } }
+  lijst.length = n; return Math.round(mb);
+}
+function lagHeap(){ try { return performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : 0; } catch (e) { return 0; } }
+// het geheugen in MB: [de JS-heap, de losse doeken (alleen gemeten met DOEK_CPU), alle geladen plaatjes (hooguit: de browser
+// mag een uitgepakt plaatje weer loslaten)]
+function lagGeheugen(){ return [lagHeap(), lagSom(LAGM.doeken), lagSom(LAGM.platen)]; }
+// een lang beeld volgens de browser (Chrome): hoe lang, en hoeveel daarvan onze code was
+function lagKijk(){
+  if (LAGM.kijkt) return; LAGM.kijkt = true;
+  try {
+    new PerformanceObserver(l => { for (const e of l.getEntries()) if (e.duration >= LAGM.lang){
+      let js = 0, top = null;
+      for (const q of e.scripts || []){ js += q.duration; if (!top || q.duration > top.duration) top = q; }
+      LAGM.beelden.push({ a: e.startTime, b: e.startTime + e.duration, js, wie: top ? top.sourceFunctionName || top.invoker || '' : '' });
+      if (LAGM.beelden.length > LAGM.langMax) LAGM.beelden.shift();
+    } }).observe({ type: 'long-animation-frame' });
+  } catch (e) {}                                  // Safari en Firefox kennen het niet: dan alleen de eigen tijd (js)
+}
+// wat er rond een vastloper van ms tot nu gebeurde: js de eigen tijd van het beeld ervoor, mb de heap, pl hoeveel plaatjes er
+// binnenkwamen en de eerste drie, dk hoeveel doeken er nieuw waren met hun MB
+function lagSpoor(nu, ms){
+  const van = nu - ms - LAGM.voor, uit = { js: Math.round(LAGM.js) }, mb = lagHeap(); if (mb) uit.mb = mb;
+  const P = LAGM.plaatNu.filter(q => q.t >= van), D = LAGM.doekNu.filter(q => q.t >= van);
+  if (P.length) uit.pl = P.length + ': ' + P.slice(0, 3).map(q => q.naam).join(', ');
+  if (D.length) uit.dk = D.length + ' / ' + Math.round(D.reduce((a, q) => a + lagMaat(q.w.deref()), 0)) + ' MB';
+  return uit;
+}
+// bij het versturen: de lange beelden van de browser erbij zoeken. br: [hoe lang volgens de browser, daarvan onze code]; geen
+// br terwijl de browser het wel kan meten: het beeld was er, maar het toestel of de grafische kant kwam niet vooruit
+function lagStilKlaar(l){
+  return l.map(({ op, ...q }) => {
+    const B = LAGM.beelden.filter(b => b.b > op - q.ms && b.a < op);
+    if (B.length){
+      q.br = [Math.round(B.reduce((a, b) => a + b.b - b.a, 0)), Math.round(B.reduce((a, b) => a + b.js, 0))];
+      const w = B.reduce((a, b) => b.js > a.js ? b : a).wie; if (w) q.wie = String(w).slice(0, 40);
+    }
+    return q;
+  });
+}
+// elk beeld, na de lus: de eigen rekentijd, ook opgeteld per ronde
+function lagStap(jsMs){
+  LAGM.js = jsMs;
+  const S = tlog.potje && tlog.potje.ro; if (S && S.f && running && !paused){ S.f.js += jsMs; S.f.jn++; }
+}
 (function(){
   const d = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
   if (!d || !d.set) return;
@@ -5333,6 +5394,7 @@ function laadMist(src){
   }, 0); }
   function klaar(){ const img = this; setTimeout(() => {
     if (!img.complete || !laadOpen.has(img)) return;
+    if (img.naturalWidth) lagErbij(LAGM.platen, LAGM.plaatNu, img, img.src.split('?')[0].split('/').slice(-2).join('/').slice(-50));
     const af = () => { if (laadOpen.delete(img)){ laadGedaan++; if (img.naturalWidth) KLEURMOET.goed++; } };
     if (typeof img.decode === 'function') img.decode().then(af, af); else af();
   }, 0); }
@@ -5684,7 +5746,10 @@ const DOEK_CPU = CB_AAN || !!(navigator.deviceMemory && navigator.deviceMemory <
   if (!DOEK_CPU || typeof HTMLCanvasElement === 'undefined') return;
   const gc = HTMLCanvasElement.prototype.getContext;
   HTMLCanvasElement.prototype.getContext = function(soort, opt){
-    if (soort === '2d' && !this.isConnected) opt = Object.assign({}, opt, { willReadFrequently: true });
+    if (soort === '2d' && !this.isConnected){
+      opt = Object.assign({}, opt, { willReadFrequently: true });
+      if (!this._lagm) lagErbij(LAGM.doeken, LAGM.doekNu, this);   // voor de lagmeting (LAGM)
+    }
     return gc.call(this, soort, opt);
   };
 })();
@@ -100265,6 +100330,7 @@ function safeLoop(now){
   const jsMs = performance.now() - meterT0;
   if (meterAan) try { meterStap(now, jsMs); } catch (err) {}
   try { klogStap(now, jsMs); } catch (err) {}
+  try { lagStap(jsMs); } catch (err) {}
 }
 // de lus hangt op een fout: in beeld laten staan (Engels, de speler leest het) met de plek, voor een schermafdruk
 function lusFoutBlijft(err, sl){
@@ -103496,12 +103562,17 @@ function tlogStap(){
     if (ruw >= 0.5 && !(tlogZicht > nu - ruw * 1000)){
       P.stil.n++; if (ruw > P.stil.max) P.stil.max = ruw;
       // wanneer en waar: de tijd in de poging, de fase en het aantal vijanden (hooguit 6, de langste blijven)
-      P.stil.l.push({ t: Math.round(P.tijd), ms: Math.round(ruw * 1000), f: tlogFase(), v: meterVijanden() });
+      P.stil.l.push({ t: Math.round(P.tijd), ms: Math.round(ruw * 1000), f: tlogFase(), v: meterVijanden(), op: nu, ...lagSpoor(nu, ruw * 1000) });
       if (P.stil.l.length > 6){ P.stil.l.sort((a, b) => b.ms - a.ms); P.stil.l.length = 6; }
     }
     if (ruw > 0 && ruw < 1){
       P.fps.n++; P.fps.t += ruw; P.fps.sn++; P.fps.st += ruw;
-      if (P.fps.st >= 1){ P.fps.min = Math.min(P.fps.min, P.fps.sn / P.fps.st); P.fps.sn = 0; P.fps.st = 0; }
+      const F = P.ro && P.ro.f; if (F){ F.n++; F.t += ruw; }   // en per ronde (LAGM)
+      if (P.fps.st >= 1){
+        const sec = P.fps.sn / P.fps.st;
+        P.fps.min = Math.min(P.fps.min, sec); P.fps.sn = 0; P.fps.st = 0;
+        if (F){ F.min = Math.min(F.min, sec); F.v = Math.max(F.v, meterVijanden()); }
+      }
     }
     tlogMoves(P); tlogRonde(P);
   }
@@ -103516,7 +103587,7 @@ function tlogStap(){
     // Co-op: weer op na een dood is een revive; hoe lang hij lag en waardoor hij terugkwam gaat mee in de regel van deze poging
     if (tlog.doodT0 && mpCoopAan()) tlog.potje.terug = { na: Math.round((nu - tlog.doodT0) / 1000), hoe: tlog.terugHoe || '?' };
     tlog.doodT0 = 0; tlog.terugHoe = null;
-    tlog.st = {}; tlogMoves(tlog.potje, true);
+    tlog.st = {}; tlogMoves(tlog.potje, true); lagKijk();
     tlog.bron = null;
     return;
   }
@@ -103549,9 +103620,12 @@ function tlogMove(k){ const P = tlog.potje; if (P) P.moves[k] = (P.moves[k] || 0
 // Survival en Co-op: dezelfde tellers per ronde, zodat te zien is waar een kit vastloopt en wat de speler daar wel en niet
 // gebruikt. Per ronde alleen wat er bijkwam: { r ronde, t seconden, m moves, g geraakt, k kills, e effecten }; de winkel
 // en de pauze voor een ronde tellen bij de ronde ervoor
+// Voor de lagmeting (LAGM) ook: fps [gemiddeld, slechtste seconde], js onze rekentijd per beeld in ms, v de meeste vijanden
+// tegelijk, mb het geheugen aan het eind van de ronde (lagGeheugen)
+function lagRonde(){ return { n: 0, t: 0, min: Infinity, js: 0, jn: 0, v: 0 }; }
 function tlogRonde(P, dicht){
   if (!mpCoopAan()) return;
-  const r = pvp.coop.ronde | 0, S = P.ro || (P.ro = { r, t: 0, v: {}, l: [] });
+  const r = pvp.coop.ronde | 0, S = P.ro || (P.ro = { r, t: 0, v: {}, l: [], f: lagRonde() });
   if (!dicht && S.r === r) return;
   const rij = { r: S.r, t: Math.round(P.tijd - S.t) };
   for (const [kort, lang] of [['m', 'moves'], ['g', 'geraakt'], ['k', 'kills'], ['e', 'effect']]){
@@ -103560,6 +103634,13 @@ function tlogRonde(P, dicht){
     if (Object.keys(d).length) rij[kort] = d;
     S.v[lang] = { ...nu };
   }
+  const F = S.f;
+  if (F.t > 1){
+    const gem = Math.round(F.n / F.t);
+    rij.fps = [gem, F.min < Infinity ? Math.round(F.min) : gem]; if (F.jn) rij.js = Math.round(F.js / F.jn);
+    if (F.v) rij.v = F.v; rij.mb = lagGeheugen();
+  }
+  S.f = lagRonde();
   if (rij.t > 0 || Object.keys(rij).length > 2) S.l.push(rij);
   S.r = r; S.t = P.tijd;
 }
@@ -103661,7 +103742,7 @@ function tlogVast(velden){
     if (Object.keys(P.moves).length) velden.moves = P.moves;
     if (Object.keys(P.geraakt).length) velden.geraakt = P.geraakt;
     if (P.fps.t > 1) velden.fps = { gem: Math.round(P.fps.n / P.fps.t), min: P.fps.min < Infinity ? Math.round(P.fps.min) : Math.round(P.fps.n / P.fps.t) };
-    if (P.stil && P.stil.n) velden.stil = { n: P.stil.n, max: Math.round(P.stil.max * 1000), l: P.stil.l.sort((a, b) => a.t - b.t) };   // vastlopers: hoe vaak, en de langste in ms
+    if (P.stil && P.stil.n) velden.stil = { n: P.stil.n, max: Math.round(P.stil.max * 1000), l: lagStilKlaar(P.stil.l.sort((a, b) => a.t - b.t)) };   // vastlopers: hoe vaak, en de langste in ms
     if (P.fps.t > 1 && filterTraagTot > P.filter0) velden.filterTraag = Math.round((filterTraagTot - P.filter0) / P.fps.t);   // tekenbeurten per seconde met een filter dat niet te bakken was (filterbak)
     if (P.ping && P.ping.n) velden.ping = { gem: Math.round(P.ping.t / P.ping.n), max: Math.round(P.ping.max), ...(P.ping.l ? { l: P.ping.l } : {}) };   // de ping in ms (Multiplayer)
     const rt = tlogRoute(); if (rt) velden.route = rt;             // welke weg de lijn nam
