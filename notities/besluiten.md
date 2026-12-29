@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 29-12-2026 | In Test 117 zet Jasusi na zijn onthulling af uit de hurk, rent hij zo snel als in Test 108 en herstelt hij zwaarder en langer na zijn steek (`jasFel`). Eerst alleen daar | Tom: in het testlevel voelden sommige dingen nog raar; "bouw alle 4 maar in bij zijn test level" | notities/spion.md |
 | 29-12-2026 | De gids van The First Hunt krijgt een eigen timing met aanzet en nasleep, te beginnen met de sprong over de steen (inzakken, sprong, landing vasthouden, rustig uitlopen). Hij doet iets voor en hoeft niet zo direct te reageren als Amir | Tom vergeleek hem met de nieuwe aanvallen en keurde de sprong goed (oud naast nieuw) | notities/tutorial.md, tools/gids_timing.py |
 | 29-12-2026 | De spion kan zich als gewone burger vermommen (man of vrouw): dichtbij trekt een schuifrand over hem heen terwijl hij zijn doek al van zich af gooit. Nu alleen in Test 117; The Raid en de andere levels houden de dadelverkoper | Tom wil een chique onthulling uit elke willekeurige burger; de film met de schuifrand vond hij "wel goed genoeg zo" | `JAS_BURGER`, `vermom` per spawn, notities/spion.md |
 | 29-12-2026 | Proeven zet Claude voortaan in een testlevel, niet meer in de sandbox (vervangt het eerste deel van regel 2) | Tom: "geen sandboxes meer, ik wil testen in test levels" | CLAUDE.md regel 2, notities/regels.md |
