@@ -33571,8 +33571,9 @@ let sraaf = null, sbRaaf = false;                    // { im, data }
 const srNu = { lucht: 0, dicht: 9, x: null, y: 0, kant: 0, vx: 0, vy: 0, u: 0, du: 0, q: 0, dq: 0, ox: 0, oy: 0, px: 0, py: 0, set: null };
 function sraafAan(){ return !!(sraaf && sraaf.data && imgReady(sraaf.im)) && (sandbox ? sbRaaf : !!(level && (level.ringen || []).includes('raaf'))); }
 function sraafLaad(){
+  laadNodig('koe'); raafLaad();                      // de beelden van het opvliegen, vliegen en krassen; ook de tweede keer, anders gooit koeVrij ze weg
   if (sraaf) return;
-  sraaf = { im: loadQuiet([SRAAF.dir + 'schouder.webp']), data: null, jager: {}, jagerMeta: null }; raafLaad();   // raafLaad: de beelden van het opvliegen, vliegen en krassen
+  sraaf = { im: loadQuiet([SRAAF.dir + 'schouder.webp']), data: null, jager: {}, jagerMeta: null };
   for (const n of ['duik', 'klim', 'bocht', 'land']) sraaf.jager[n] = loadQuiet([SRAAF.dir + n + '.webp']);   // de rest van de jacht (tools/raafjager_knip.py)
   koeMetaLaad(SRAAF.dir + 'jager.json', m => { sraaf.jagerMeta = m; });
   laadJsonOpen++;
@@ -51779,8 +51780,8 @@ function koeLaad(){
   if (!CB_AAN) koeBladImg = zetBron(new Image(), KOE.dir + 'blad.png');
   if (!koeMeta) koeMetaLaad(KOE.dir + 'koereiger.json', m => { koeMeta = m; });
 }
-function koeLaadLevel(lv){ if (lv && KOE.plek[lv.koereiger]){ laadNodig('koe'); koeLaad(); if (raafHier(lv)) raafLaad(); else raafVrij(); } }
-function raafVrij(){ if (raafImgs) for (const k in raafImgs) raafImgs[k].removeAttribute('src'); raafImgs = null; }
+function koeLaadLevel(lv){ if (lv && KOE.plek[lv.koereiger]){ laadNodig('koe'); koeLaad(); if (raafHier(lv) || (lv.ringen || []).includes('raaf')) raafLaad(); else raafVrij(); } }
+function raafVrij(){ if (raafImgs) for (const k in raafImgs){ raafImgs[k].removeAttribute('src'); laadOpen.delete(raafImgs[k]); } raafImgs = null; }   // uit laadOpen: een afgebroken plaatje meldt zich nooit meer, en dan wacht de laadpoort er LAAD.max op
 function koeVrij(){ raafVrij(); if (!koeImgs) return; for (const k in koeImgs) koeImgs[k].removeAttribute('src'); koeImgs = koeBladImg = koeS = koeOverDoek = null; }
 // geluid: van de kant van de vogel, zachter met de afstand. Via de AudioContext; de bestanden pas halen als die loopt
 function koeGeluidLaad(ac){
@@ -76158,6 +76159,7 @@ function warmBouw(){
     if (Array.isArray(d)){ for (const x of d) warmDing(x); return; }
     if (typeof d === 'object') for (const k in d){ const v = d[k]; if (v instanceof HTMLImageElement || Array.isArray(v) || (v && typeof v === 'object')) warmDing(v); }
   };
+  if ((level.ringen || []).includes('raaf') && sraaf){ warmDing(raafImgs); warmDing(sraaf.jager); }   // Ring of Ravens (SRAAF)
   if (level.koereiger){ warmDing(koeImgs); warmDing(raafImgs); }   // de koereiger (KOE) en de raaf (RAAF)
   if (level.verfhof) warmDing(vhImgs);                      // de Verfhof: niet beginnen zonder zijn platen (VERFHOF)
   // de voorgrond: elk soort begroeiing in beide lagen, op de schaduwkleur van dit level. vgImg nu
