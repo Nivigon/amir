@@ -238,7 +238,11 @@ Tom vond in Test 117 sommige dingen raar voelen, en koos deze verbeteringen voor
 - **Afremmen in de pas** (`JAS_FEL.pas`, `tussen`, `over`): de inzet begint in het beeld met dezelfde pas als de ren, dus zonder overvloeier; de ren
   loopt daar iets sneller of trager naartoe (`s.pasMaat`). Komt het niet uit, dan vloeit hij nog kort over. Uit de hurk ook geen overvloeier meer.
 - **Ren**: beeld 8 en 18 staan langer (`renDuur`), want het standbeen slaat daarna in de clip een stap over; de grijze hand in beeld 9 is ingekleurd.
-- Nakijken: `node tools/jasusi_fel_test.js`.
+- **Wankelen op je blok** (Tom: "wankelen mag erin"; set `wankel`, 24 beelden, 1,2 s, `jasWankel`): vang je zijn steek op met het blok van de
+  stokken, dan klapt hij achterover, vliegt de dolk uit zijn hand, vangt hij hem met de andere en stapt hij terug. Het komt in de plaats van
+  `herstel2` (state blijft `herstel`), dus hij is al die tijd te raken. De duw is de helft (`blokTerug`), anders rende hij daarna een halve pas
+  terug. Wankelen bij iets anders dan het blok: roep `jasWankel(s)` aan. De set laadt met `JAS.felSets`, dus alleen in Test 117.
+- Nakijken: `node tools/jasusi_fel_test.js` en `node tools/jasusi_wankel_test.js` (met een map erbij neemt die het op, `--oud` zonder het wankelen).
 
 ## Friemelen en jatten (29-12-2026)
 
@@ -257,6 +261,16 @@ zijn buit in zijn handen, lacht een keer en verdwijnt. Twee Grok-clips in `enemi
 - De ren en dood 70 tot 87 zijn opnieuw schoongemaakt uit hun eigen clip (grijze vegen op de kaftan, van `tools/jasusi_kaftan.py`), en in
   sluip 20 een rode enkel. De beweging is dezelfde.
 - Voorwerp en maat uitproberen: het artefact "Animeer tool Jalusi". Nakijken: `node tools/jasusi_buit_test.js`.
+
+## Tonnen slopen (29-12-2026, `JAS_TON`, Test 117)
+
+- Een spawn met `sloopt: true` duikt op zijn plek op (een wolkje stof, in `op` s zichtbaar) zodra die in beeld is. Bedoeld voor gewone Co-op,
+  waar hij overal kan opduiken; daar zonder burger, want een burger midden in een gevecht is verdacht.
+- Hij sluipt in zijn sluiptempo naar de dichtste ton op zijn hoogte (`jasTonDoel`, een ton per spion, hij blijft bij zijn keuze), friemelt er
+  `duur` s aan (de gele balk **Sabotaging**, alleen boven zijn hoofd) en dan valt de ton uit elkaar. Een kalebas erin is weg. Dan de volgende.
+- Geen melding, geen trom en geen pijl aan de rand van het scherm (`jasWijsOnthoud`).
+- Komt Amir binnen `aggro` (1,4 Amir), of zijn er geen tonnen (meer), dan valt hij gewoon aan. Een ton op een ton slaat hij over.
+- Nakijken: `node tools/jasusi_ton_test.js [uitmap]`, met een uitmap ook beelden voor een filmpje.
 
 ## Uit een burger (29-12-2026, `JAS_BURGER`, Test 117)
 
@@ -288,7 +302,9 @@ voor je uit en een spion die hem openmaakt) en **Loot** (een spion die net iets 
 ## Nog open
 
 - Hij staat niet in `MP_SOORTEN`: in andere maps van Co-op Survival komt hij (nog) niet uit de deuren. Een spawn
-  `{x, k: 'jasusi'}` (met `goed: true` vermomd) werkt wel in elk level.
+  `{x, k: 'jasusi'}` (met `goed: true` vermomd) werkt wel in elk level. De tonnen van Co-op breken nu nog niet door hem bij de gasten.
+- In The Raid komt hij nog niet als gewone burger; dan moeten `vermom` en `doekT` mee naar de gasten. Tom: half dadelverkoper, half burger, en
+  onthullen door vijanden pas als ze binnen zijn.
 
 ## Later
 

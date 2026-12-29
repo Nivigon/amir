@@ -19,7 +19,7 @@ const srv = http.createServer((q, r) => {
   try {
     await p.goto('http://127.0.0.1:' + srv.address().port + '/index.html');
     await p.waitForFunction(() => typeof setLevel === 'function' && typeof TEST_117 !== 'undefined'); await p.waitForTimeout(800);
-    await p.evaluate(() => { setLevel(TEST_LEVELS.indexOf(TEST_117), TEST_LEVELS); duoKeuzeDoor = true; beginPlay('normal'); });
+    await p.evaluate(() => { TEST_117.tonnen = []; TEST_117.spawns = TEST_117.spawns.filter(q => !q.sloopt).map(q => ({ ...q, x: q.x + 3000 })); setLevel(TEST_LEVELS.indexOf(TEST_117), TEST_LEVELS); duoKeuzeDoor = true; beginPlay('normal'); });
     await p.waitForFunction(() => running && !laadWacht && jasusis.length > 0, null, { timeout: 60000 });
     if (!process.argv[3]){
       await p.evaluate(() => { godMode = true; });
