@@ -91,23 +91,25 @@ def steiger():
     M = cv2.getPerspectiveTransform(np.float32([(0, 0), (B, 0), (B, H), (0, H)]), np.float32([(24, 2), (B - 24, 2), (B - 2, H - 2), (2, H - 2)]))
     p = cv2.warpPerspective(p, M, (B, H), flags=cv2.INTER_AREA); p[..., :3] /= np.maximum(p[..., 3:] / 255, .01); bewaar('loopplank', np.clip(p, 0, 255))
 def valwater():
-    """het vallende water: twee vellen van zestien beelden (4 x 4) uit een clip op zwart, de straal en de plons. Zwart wordt doorzichtig, de kleur gaat naar het water van de haven"""
+    """het vallende water: twee vellen van 24 beelden (4 breed, 6 hoog) uit een clip op zwart, de straal en de plons. Zwart wordt doorzichtig, de kleur gaat naar het water van de haven"""
     c = cv2.VideoCapture(glob.glob(B + 'valwater_clip_grok_*.mp4')[0]); F = []
     while True:
         ok, f = c.read()
         if not ok: break
         F.append(f.astype(np.float32))
-    N, M, stap, van = 16, 6, 2, 30; g = [F[van + i * stap] for i in range(N + M)]
-    lus = [g[i] * min(1, (i + .5) / M) + g[N + i] * (1 - (i + .5) / M) if i < M else g[i] for i in range(N)]       # de laatste zes lopen over in de eerste
-    def vel(n, x0, x1, y0, y1, b, zacht):
-        h = round(b * (y1 - y0) / (x1 - x0)); V = np.zeros((4 * h, 4 * b, 4), np.float32); yy, xx = np.mgrid[:h, :b]
+    N, M, stap, van = 24, 8, 1, 30; g = [F[van + i * stap] for i in range(N + M)]
+    lus = [g[i] * min(1, (i + .5) / M) + g[N + i] * (1 - (i + .5) / M) if i < M else g[i] for i in range(N)]       # de laatste acht lopen over in de eerste
+    def vel(n, x0, x1, y0, y1, b, zacht, naad=0):
+        h = round(b * (y1 - y0) / (x1 - x0)); V = np.zeros((6 * h, 4 * b, 4), np.float32); yy, xx = np.mgrid[:h, :b]
         for i, f in enumerate(lus):
+            if naad:                                                                 # de onderkant past op de bovenkant: zo kan de straal zo lang worden als nodig is
+                f = f.copy(); w = np.linspace(0, 1, naad)[:, None, None]; f[y0:y0 + naad] = f[y0:y0 + naad] * w + f[y1:y1 + naad] * (1 - w)
             f = cv2.resize(f[y0:y1, x0:x1], (b, h), interpolation=cv2.INTER_AREA); a = f.max(2, keepdims=True) / 255; k = f / np.maximum(a, .02); a = np.clip((a - .05) / .62, 0, 1); L = k.mean(2, keepdims=True)
             k = (L + (k - L) * .38) * np.array((.90, .92, .90), np.float32)
             a[..., 0] *= zacht(xx / b, yy / h); V[i // 4 * h:(i // 4 + 1) * h, i % 4 * b:(i % 4 + 1) * b] = np.dstack([k, a * 255])
         bewaar(n, V, q=86); print(n, 'cel', b, h)
     rnd = lambda u, z: np.clip(np.minimum(u, 1 - u) / z, 0, 1)
-    vel('val_straal', 318, 610, 0, 560, 132, lambda u, v: rnd(u, .06))
+    vel('val_straal', 318, 610, 0, 470, 132, lambda u, v: rnd(u, .06), 90)
     vel('val_plons', 20, 908, 500, 912, 380, lambda u, v: rnd(u, .08) * np.clip(v / .3, 0, 1) * np.clip((1 - v) / .12, 0, 1))
 def grond():
     """de voet van een trap: de grond van de stad onder de muur, met de zandstenen zijkant van een terras (kop_C) naar het water, en naar onderen donker"""
@@ -150,14 +152,20 @@ def spullen():
     for s, (naam, h) in zip(v, [('balen', .88), ('kist', .58)]):
         c = a[s]; ys, xs = np.where(c[..., 3] > 120); bewaar(naam, c[ys.min():ys.max() + 1, xs.min():xs.max() + 1], h)
 def verte():
-    # twee lagen met een eigen parallax, 33 Amir breed: de verste stad (HAVEN.verte.ver) en de overkant met palmen (oever). De onderrand is de waterlijn
+    # twee lagen met een eigen parallax, 33 Amir breed: de verste stad (HAVEN.verte.ver) en de overkant met palmen (oever). De onderrand is de waterlijn;
+    # de lichte strook onder de verste stad (22 px) zakt eronder weg
     W = 33 * A; hoog = round(2.6 * A); w = lees(V + 'bron/achtergrond/1_ver.webp')[600:1072, :10100]; w = schaal(waas(w, .12), .74)[:, 900:900 + W]
-    D = np.zeros((hoog, W, 4), np.float32); leg(D, w, 0, hoog - w.shape[0]); bewaar('ver', D, q=86)
+    D = np.zeros((hoog, W, 4), np.float32); leg(D, w, 0, hoog - w.shape[0] + 22); bewaar('ver', D, q=86)
     m = lees(V + 'bron/achtergrond/3_voor.webp')[600:1284, :10100]; o = schaal(waas(m, .42), .42)[:, 2000:]
+    # de rechte strook straat tussen de huizen eruit (die las als een balkje boven het water), en de halve boom aan het begin
+    b = 34; leeg = nd.binary_dilation(o[-b - 4:-b, :, 3].max(0) < 235); o[-b:, leeg, 3] = 0; o[:, :64, 3] = 0
     D = np.zeros((hoog, W, 4), np.float32); leg(D, o, 9 * A, hoog - o.shape[0] + 2)
     for x, p, s in [(14.2, 1, .42), (14.7, 3, .4), (20, 1, .46), (23, 3, .36), (12.6, 3, .36)]:
         i = schaal(waas(lees(S + 'verte/palm_0%d.webp' % p), .4), s); leg(D, i, x * A - i.shape[1] / 2, hoog - i.shape[0])
-    h = round(.12 * A); D[-h:, :, :3] = np.where(D[-h:, :, 3:] > 250, D[-h:, :, :3], (172, 196, 210)); D[-h:, :, 3] = 255   # een lage zandoever
+    # een lage zandoever met een glooiende bovenkant, achter de huizen langs: hij zakt weg in de nevel en in het water
+    rg = np.random.default_rng(12); x = lambda s: (lambda q: q / q.std())(nd.gaussian_filter1d(rg.standard_normal(W), s)); top = np.clip(.055 + .022 * x(150) + .010 * x(38) + .003 * x(7), .018, .125) * A
+    y = hoog - np.arange(hoog)[:, None]; al = np.clip((top[None] - y) / 2.5 + .5, 0, 1); kl = np.array((168, 188, 198), np.float32) * (1 - .10 * np.clip(1 - y / 14, 0, 1))[..., None]
+    kl = kl * (1 + .025 * nd.gaussian_filter(rg.standard_normal((hoog, W)), (1.2, 9))[..., None] * 9); Z = np.dstack([np.broadcast_to(kl, (hoog, W, 3)), al * 255]).astype(np.float32); leg(Z, D, 0, 0); D = Z
     bewaar('oever', D, q=86)
     m = schaal(m, 1.08); bewaar('huizen_l', m[:, int(7397 * 1.08):int(7397 * 1.08) + round(11.37 * A)], q=88); bewaar('huizen_r', m[:, int(3095 * 1.08):int(3095 * 1.08) + round(5.4 * A)], q=88)
 def water():

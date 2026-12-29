@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 29-12-2026 | Het waterrad van de haven (Stad 27) draait bijna half zo snel, het water valt langzamer, en waar geen bak hangt valt het vóór het rad langs in plaats van op de rand. De rechte strook onder de huizen aan de overkant is een lage glooiende zandoever geworden | Tom: trager, het water raakte de buitenkant van het rad, en er lag een raar balkje net boven het water | notities/haven.md |
 | 29-12-2026 | De gids heeft standaard een speer met een geel lint, in al zijn animaties en ook tijdens de rol, en zijn rol in The First Hunt heeft een aanloop en een landing | Tom: geel past beter bij zijn outfit, en Amir heeft zijn speer ook tijdens het rollen | notities/tutorial.md |
 | 29-12-2026 | De Kampvuurtak (startontwerp 7: een tak met een verkoolde kop) is de gewone fakkel van Mwenge. De vorige, met de wortelklauw, is er alleen nog in de kleuren van Ilúvatar | Tom vond de fakkels te veel op elkaar lijken, vooral als het vuur uit is | notities/vuurspuwer-kit.md, `VA.tak` |
 | 29-12-2026 | De balen en de kisten in de haven (Stad 27) krijgen een zichtbare bovenkant waar Amir op staat, zo diep als het rieten dak van een kraam. De kist erbij is een keuze van Claude | Tom: ook bovenop moet er een looplaag zijn, niet zo overdreven als de grond | notities/haven.md |
