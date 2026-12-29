@@ -238,7 +238,11 @@ Tom vond in Test 117 sommige dingen raar voelen, en koos deze verbeteringen voor
 - **Afremmen in de pas** (`JAS_FEL.pas`, `tussen`, `over`): de inzet begint in het beeld met dezelfde pas als de ren, dus zonder overvloeier; de ren
   loopt daar iets sneller of trager naartoe (`s.pasMaat`). Komt het niet uit, dan vloeit hij nog kort over. Uit de hurk ook geen overvloeier meer.
 - **Ren**: beeld 8 en 18 staan langer (`renDuur`), want het standbeen slaat daarna in de clip een stap over; de grijze hand in beeld 9 is ingekleurd.
-- Nakijken: `node tools/jasusi_fel_test.js`.
+- **Wankelen op je blok** (Tom: "wankelen mag erin"; set `wankel`, 24 beelden, 1,2 s, `jasWankel`): vang je zijn steek op met het blok van de
+  stokken, dan klapt hij achterover, vliegt de dolk uit zijn hand, vangt hij hem met de andere en stapt hij terug. Het komt in de plaats van
+  `herstel2` (state blijft `herstel`), dus hij is al die tijd te raken. De duw is de helft (`blokTerug`), anders rende hij daarna een halve pas
+  terug. Wankelen bij iets anders dan het blok: roep `jasWankel(s)` aan. De set laadt met `JAS.felSets`, dus alleen in Test 117.
+- Nakijken: `node tools/jasusi_fel_test.js` en `node tools/jasusi_wankel_test.js` (met een map erbij neemt die het op, `--oud` zonder het wankelen).
 
 ## Friemelen en jatten (29-12-2026)
 
