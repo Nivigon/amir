@@ -160,6 +160,7 @@ DOELEN = [
     *[('design/koereiger/%s.webp' % k, 60) for k in ('idle', 'poetsen', 'eten', 'schrik', 'vlucht')],
     # de raaf (RAAF): zelfde motor, zelfde vorm
     *[('design/raaf/%s.webp' % k, 60) for k in ('idle', 'poetsen', 'kra', 'schrik', 'opzij', 'camera', 'duik', 'klim', 'bocht', 'land')],
+    *[('design/raaf/rosa/%s.webp' % k, 60) for k in ('idle', 'poetsen', 'kra', 'schrik', 'opzij')],   # Rosa, rood gekleurd (tools/rosa_kleur.py)
     # het plein: de put en de pleinwand (de tekencode rekt ze naar vaste maten); plein.png niet, net als straat.png
     ('design/stad/put.png', 60),
     ('design/stad/pleinwand.png', 60),
