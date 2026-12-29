@@ -111,6 +111,24 @@ async function geluid(){
   await p.evaluate(() => { setLevel(0); }); zeg(await op(() => !hvKl.lus), 'ander level: de lussen zijn weg');
   await g.stop();
 }
+// het geheim (HAVEN.geheim): in de bak met de spijker springen, meerijden, onderin de ruimte in, de kist, en door het luik naar de molen
+async function geheim(){
+  const g = await start(1440, 900), { p, K } = g, op = (f, a, t = 20000) => p.waitForFunction(f, a, { timeout: t, polling: 16 }).then(() => true, () => false);
+  const zetBak = i => p.evaluate(i => { hvDraai = (-32 / 180 - i / HAVEN.rad.n * 2) * Math.PI; }, i), spring = async i => { await g.zet(27.4, 0.21, -1); await zetBak(i); await p.waitForTimeout(200);
+    const x = await p.evaluate(i => hvBakPlek(i).x, i); await g.zet(x + 0.02, 0.21, -1); await K.press('ArrowUp', { delay: 60 }); await op(() => !onGround, null, 2000); await op(() => onGround || hvG.fase, null, 4000); };
+  await spring(4); zeg(await p.evaluate(() => !hvG.fase && onGround && ph > -5), 'in een gewone bak kun je niet springen');
+  await spring(3); zeg(await p.evaluate(() => hvG.fase === 'bak' && exeAmirWeg()), 'in de bak met de spijker wel, en je bent uit beeld');
+  zeg(await op(() => hvG.fase === 'kamer'), 'onderin kiept hij je de ruimte in'); await p.waitForTimeout(700);
+  await K.down('ArrowRight'); await p.waitForTimeout(1500); await K.up('ArrowRight'); const r = await g.waar(); zeg(r.a < 30.95 && Math.abs(r.y - 1.84) < 0.03, 'je kunt niet door de muur lopen', r);
+  await K.press('e', { delay: 60 }); zeg(await op(() => goud === 35, null, 3000), 'de kist geeft 35 goud', await p.evaluate(() => goud)); await K.press('e', { delay: 60 }); await p.waitForTimeout(400); zeg(await p.evaluate(() => goud === 35), 'en maar een keer');
+  // een teamgenoot: buiten zie je hem niet in de bak of de ruimte, samen in de ruimte wel; en zelf zie je hem buiten altijd
+  zeg(await p.evaluate(() => { const f = hvG.fase, uit = [0, 1, 2].map(vb => hvGAnderWeg({ vb })); hvG.fase = null; const buiten = [0, 1, 2].map(vb => hvGAnderWeg({ vb })); hvG.fase = f; return uit.join() + ' ' + buiten.join(); }) === 'false,true,false false,true,true', 'wie ziet wie');
+  await K.down('ArrowLeft'); await op(() => vhA(world) + HAVEN.nul < 29.25); await K.up('ArrowLeft'); await p.waitForTimeout(200); await K.press('e', { delay: 60 });
+  zeg(await op(() => { const b = binnenBij(world); return b && b.hof === 'molen' && onGround && !hvG.fase; }, null, 5000), 'door het luik sta je in de molen');
+  // en er weer uit springen zolang de bak nog boven de kade is
+  await p.waitForTimeout(700); await spring(3); const in_ = await p.evaluate(() => hvG.fase); await p.waitForTimeout(150); await K.press('ArrowUp', { delay: 60 }); await op(() => !hvG.fase, null, 2000); await op(() => onGround, null, 4000); const w = await g.waar(); zeg(in_ === 'bak' && w.og && Math.abs(w.y - 0.21) < 0.03 && await p.evaluate(() => !hvG.fase), 'je kunt er ook weer uit springen', w);
+  await g.stop();
+}
 async function deuren(){
   const g = await start(800, 450), { p, K } = g, op = (f, a) => p.waitForFunction(f, a, { timeout: 6000, polling: 16 }).then(() => true, () => false);
   // de deuren: erin met E, naar de andere deur, en eruit
@@ -140,4 +158,4 @@ async function foto(){
   for (const [n, x, h] of [['13_molen_boven', -71300, 680], ['14_pakhuis_boven', -60600, 680]]){ await p.evaluate(([x, h]) => { world = x; ph = h; camFloor = h; onGround = true; camEase = null; camVast = true; }, [x, h]); await p.waitForTimeout(1500); await p.screenshot({ path: path.join(map, n + '.jpg'), type: 'jpeg', quality: 92 }); }
   await g.stop();
 }
-(async () => { if (deel === 'foto') await foto(); else for (const [n, f] of Object.entries({ lopen, springen, boot, geluid, deuren })) if (deel === 'alles' || deel === n) await f(); console.log(mis ? mis + ' fout' : 'alles goed'); process.exit(mis ? 1 : 0); })();
+(async () => { if (deel === 'foto') await foto(); else for (const [n, f] of Object.entries({ lopen, springen, boot, geluid, deuren, geheim })) if (deel === 'alles' || deel === n) await f(); console.log(mis ? mis + ' fout' : 'alles goed'); process.exit(mis ? 1 : 0); })();
