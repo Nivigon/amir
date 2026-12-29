@@ -6,6 +6,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
 | 29-12-2026 | De steel van Mwenges fakkel gaat in rust achter zijn been langs, met een goede vuist eromheen, ook in de flex en aan het begin van bukken, sprong en fontein. De fakkel kantelt niet verder | Tom zag dat de onderkant over zijn been lag en dat de hand niet klopte. Hij koos uit drie versies de steel erachter, zonder extra kantelen |
+| 29-12-2026 | Rosa (Waridi) heeft rode veerpunten, een rood oog dat heel licht gloeit en een rode snavelpunt; de gewone raven blijven zwart | Tom: ze moet anders lijken dan een normale kraai (versie B) |
 | 29-12-2026 | Ilúvatar krijgt een witte steel met een zwarte klauw en een zwarte kool. Vervangt de helemaal witte fakkel met de kool van parelmoer | Tom wilde een duidelijker kleurverschil en koos deze uit twee proeven | notities/vuurspuwer-kit.md, `VA.wit` |
 | 29-12-2026 | Het plaatje van de Ring of Ravens (ring A uit Grok) staat groot in zijn vak, met een felle blauwe rand en een blauwe gloed erachter | Tom: hij moest groter en het blauw van rare miste; een zwarte raaf viel weg tegen het donkere hout |
 | 29-12-2026 | De gids krijgt een groter hoofd (13%) en zacht licht en schaduw in al zijn animaties. De sterke versie is het niet geworden | Tom: licht, misschien zelfs een tikkeltje minder; het hoofd was te klein naast Amir | notities/tutorial.md |

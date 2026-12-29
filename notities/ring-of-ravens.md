@@ -29,10 +29,17 @@ In teksten voor de speler heet de raaf **Waridi** (Swahili voor roos). Tom en de
 `joyRosa*`. Het is een en dezelfde vogel: eerst van Joyembe, later op jouw schouder. `RAAF` en `raaf*` zijn de gewone raven van Kofara en de gedeelde tekencode.
 De jachtbeelden (`raafJaag`, `raafVliegTeken`) gebruikt Joyembes raaf ook (`notities/joyembe.md`).
 
+## Hoe ze eruitziet (`rosaImgs`, `tools/rosa_kleur.py`)
+
+Anders dan de gewone raven (Tom, 29-12-2026, versie B): rode veerpunten, een rood oog dat heel licht gloeit en een rode snavelpunt, overal waar ze meedoet, ook bij Joyembe. Haar vellen staan in `design/raaf/rosa/`,
+in dezelfde vorm als die van `design/raaf/`; die blijven zwart, want ze zijn ook van de raven van Kofara. `python3 tools/rosa_kleur.py [set]` kleurt ze. Per beeld staan het
+oog, de snavelpunt, de poten en de schouder in `tools/rosa_punten.json`, met de hand gemeten; een beeld zonder `oog` heeft zijn oog dicht of uit beeld. De gloed is `GLOED`.
+Nieuwe beelden van de raaf: eerst de knipper, dan de punten, dan dit script.
+
 ## In de code (`ROSA`)
 
 - Aan: de ring gedragen, of `ringen: ['raaf']` in een level (`rosaAan`, `ringRaaf`), geladen in `stokLaadLevel` (`rosaLaad`).
-- `design/raaf/schouder.webp` is het vel (twee beeldpunten per spelpunt), `design/raaf/schouder.json` zegt waar elk plaatje staat (`vak`:
+- `design/raaf/schouder.webp` (in het spel `rosa/schouder.webp`) is het vel (twee beeldpunten per spelpunt), `design/raaf/schouder.json` zegt waar elk plaatje staat (`vak`:
   x, y, breed, hoog, en het punt tussen zijn poten) en per set en beeld van `VA` waar hij zit (`sets`): `[x, y, kijkhoek, draaiing,
   vleugelbeeld, laag, hoofd]`. x en y op het doek van `VA`. Vleugelbeeld 0: dicht, een min: gespiegeld. Laag 0: voor Amir, 1: achter hem,
   2: achter zijn fakkel. `hoofd`: een ovaal van Amir die voor de raaf blijft. Staat hij in een beeld verkeerd, pas dan dat getal aan.
