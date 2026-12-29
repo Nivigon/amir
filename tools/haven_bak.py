@@ -64,7 +64,13 @@ def boot():
     RAND = [(0, 500), (45, 528), (100, 545), (200, 572), (300, 590), (400, 604), (500, 613), (600, 621), (700, 626), (800, 630), (1000, 634), (1100, 637), (1291, 636), (1391, 632), (1491, 627),
             (1591, 621), (1691, 612), (1791, 598), (1891, 582), (1991, 561), (2091, 538), (2136, 528), (2182, 500)]
     r = np.interp(np.arange(b.shape[1]), *zip(*RAND)); v = b.copy(); v[..., 3] *= np.clip(np.arange(len(b))[:, None] - r[None], 0, 1); bewaar('boot_voor', v[500:660])
-def steiger():                                                    # de grond zelf is straat.webp van het spel; bron/steiger (het houten dek) is sinds 29-12-2026 niet meer in gebruik
+def steiger():
+    # het houten dek: een bewerking van straat.webp (dezelfde breedte, 1572/318 Amir), planken in de lengte. Het dek zo hoog dat de rand op die van
+    # de straat valt (.913), de palen langer en onder water weg
+    p = cv2.imread(bron('steigerhout')).astype(np.float32); f = 1572 / 318 * A / p.shape[1]; al = np.clip((255 - p.min(2) - 14) / 46, 0, 1); al[232:548] = 1; p = np.dstack([p, al * 255])
+    dek = p[232:552]; dek[..., :3] *= np.linspace(1.16, 1.0, 320)[:, None, None] * np.array((.93, 1, 1.04), np.float32); dek = maat(dek, p.shape[1] * f, 320 * f * .913); paal = maat(p[556:640], p.shape[1] * f, .55 * A)
+    paal[..., :3] *= np.linspace(.62, .8, len(paal))[:, None, None]; paal[..., 3] *= 1 - np.clip((np.arange(len(paal)) - .40 * A) / 8, 0, 1)[:, None] * .82
+    bewaar('steiger', np.concatenate([dek, paal]))
     hm = schaal(lees(V + 'hof/hof_muur_rechts.webp'), 1.0); h = round(.72 * A); b = round(3.32 * A); v = np.tile(hm[:h], (1, 3, 1))[:, :b].copy()
     v[..., :3] *= np.linspace(.60, .22, h)[:, None, None] * np.array((.92, .93, 1), np.float32); v[..., 3] *= 1 - np.clip((np.arange(h) - .5 * A) / 6, 0, 1)[:, None] * .8
     bewaar('trapvoet', v)
