@@ -409,6 +409,19 @@ upgraden. Die andere drie dingen zijn eruit.
 - **Gemeten** (`node tools/aambeeld_test.js`): zes soorten vijanden midden in hun aanval, op 0,6, 1,2 en 2,2 Amir: wie het vuur raakt slaat niet zolang de spuw duurt. Een klap die al valt voor het vuur uit zijn
   mond is (0,08 s) telt wel, en tijdens het inademen ben je kwetsbaar.
 
+### De robijnfakkel (Mwenge 17, 29-12-2026, proef)
+
+Het epic wapen van Mwenge, uit de robijn van Reina's schild (`ROB`, `robAan`: het veld `vuur.robijn`). Ontwerp B: een zwarte klauw om de robijn, het vuur in een kommetje erboven. Nu alleen een proef van het vuur.
+
+- **Drie soorten vuur** (`robVuur`, toets 1, 2 en 3, ook midden in een gevecht): 1 robijnrood, 2 zandgeel met zand eromheen, 3 rood met zand. Tom kiest er een. Het zijn de gewone vlam, straal en grond, in code omgekleurd
+  (`robVerf`, `robVel`, `robCel`; gebakken achter het laadscherm in `robWarm`), met korrels erbij (`robZand` om de vlam, `robStraalZand` in de spuw).
+- **Laden** (`robN`, vol bij 8): een kleine spuw die raakt 2, een grote 4, een keer per spuw hoeveel hij er ook raakt. Een backjump altijd 1. Hoe voller, hoe groter de vlam, hoe meer zand en hoe feller de robijn.
+- **Vol**: de volgende zware klap smijt het zand eraf (`robSmijt`) en de robijn is leeg. Nu alleen beeld. Het plan: daar komt een zandwolk zoals die van Reina (`REINA_WOLK`). Vijanden missen erin, projectielen van buiten raken
+  nog wel, en alleen teamgenoten zien bij elke slag de robijn flitsen (besluiten van Tom).
+- **Nagloeien**: wie het vuur raakt gloeit 4 s rood (`o.gloei`, `ROB.gloed`, met het tekenwerk van de aambeeldslag). Voorstel: zo zie je hem straks ook in de wolk. Geen extra schade.
+- **Onbeperkt vuur** (`vuur.oneindig`, `vsNeem`): alleen in dit testlevel.
+- De vlam zit 1,3 keer zo ver van zijn hand als bij de andere fakkels (`ROB.kop`), anders bedekt hij de robijn. Niet in de winkel, niet in Co-op.
+
 ## De kalebas (KAL)
 
 In Survival met een winkel en in elke episode, solo en samen (`kalAan`, regel 22), zitten er 4 slokken in de kalebas (`kal.n`). Een slok geeft een vuurpunt en is dan op; de wachttijd van 20 s (`VS.punten.drinkKoel`) geldt daar
