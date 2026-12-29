@@ -73,14 +73,23 @@ De beelden, geluiden en het opvliegen komen van de raaf uit `notities/raaf.md`. 
 - **Zes klappen voor drie standen**: `schildAf` haalt bij een wacht een halve stand weg (`s.schildHalf`), bij een gewone een hele. Alles wat dubbel telt
   (True Flight, een slag van de Gold King, Kovu, stof in de ogen) haalt er dus twee helften af. De Shield Piercer, de sluipaanval en de counter van de Gold King
   breken het schild nog steeds in een keer.
+- **Namen** (`JOY.namen`, `lwNaamTeken`): `s.lw` 1 is **Mwamba** (rots), 2 is **Mwiba** (doorn). Klein en gedempt boven de balken, ook als het schild stuk is.
+- **Uiterlijk**: Mwamba heeft een donkere huid, een witte baard en vlecht en speerscheuren in zijn blauwe mantel. Mwiba is lichter, met een grijze baard en een kortere,
+  verbrande wijnrode mantel met een gestikt lapje. De beelden zijn gedeeld, dus ze zien er overal zo uit waar Joyembe met wachten komt (ook in de Mystery Mission).
 - De balk (`lwSchildBalk`): drie balken in #7d1111, elk twee helften.
 - Ze lopen aan weerszijden met hem mee en vechten pas als hij wakker is. In het gevecht keren ze terug als ze meer dan `JOY.lijn` Amir van hem weg zijn
   (`lwStap`). Sterft hij eerst, dan vechten ze door.
 
 ## Beelden maken
 
-`tools/joyembe_maak.py` (Joyembe), `tools/joyembe_wachten.py` (de lijven) en `tools/joyembe_schild.py` (het leren schild). Daarna de kleine set met `verwerk`
+`tools/joyembe_maak.py` (Joyembe), `tools/joyembe_wachten.py` (de lijven, met `tools/joyembe_uiterlijk.py` voor wat van elke wacht alleen is) en
+`tools/joyembe_schild.py` (het leren schild). Daarna de kleine set met `verwerk`
 uit `tools/gen-klein.py` voor alleen die mappen, en `tools/gen-offline-manifest.py`.
+
+De vlecht, het lapje en de scheuren zijn door Grok op de man zelf getekend en daaruit geknipt (`tools/joyembe_wachten_knip.py`, originelen in
+`enemies/schildbandiet/bron/wachten/`). Los getekende of opgeplakte stukken keurde Tom af als nep. `joyembe_uiterlijk.py` zoekt per beeld de schedel en een pad over de
+mantel van de nek naar de zoom en legt de stukken daarlangs; welke kant een beeld laat zien staat in `stand`. Een paar beelden: `python3 tools/joyembe_wachten.py 0 87 e89`
+(e = executie).
 
 ## Nakijken
 
