@@ -30,7 +30,7 @@ watermolen (het rad draait door een gleuf in de kade), en de trap weer omhoog.
 - **Leeggieten** (`hvGietTeken`): een lint (`hvLint`) om de lip heen en in een boog omlaag; de plons komt pas als de voorkant het water raakt. Druppels: `hvDrup`, met een kringetje (`hvKring`) waar ze het water raken.
 - Het eerste rad draait alleen nog binnen, op de as (`tandrad.webp`).
 - **Het vallende water** komt uit een Grok-clip op zwart: `val_straal.webp` en `val_plons.webp`, elk 24 beelden in een lus, op halve snelheid (`valwater` in `tools/haven_bak.py`). `hvVel` tekent een beeld, `hvStraal` een straal van elke
-  lengte, `hvBaan` een strook van de straal uit de goot, `hvDun` water dat naar onderen dun wordt (overlopen en druipen). Onder de kade tekent `hvRadPlons` de plons en de nevel.
+  lengte, `hvValTeken` de straal uit de goot (plakje voor plakje: hoeveel stroken van `hvVal` er op een hoogte vallen is de breedte, een los einde loopt uit in een punt; eerst op een eigen doek, anders zie je ribbels), `hvDun` water dat naar onderen dun wordt (overlopen en druipen). Onder de kade tekent `hvRadPlons` de plons en de nevel.
 - **Het water.** In de molen zet E bij het tandrad de sluis dicht of open: het water uit de goot stopt van boven af, het rad loopt langzaam uit en komt weer op gang.
 
 ## Hoe de code werkt
