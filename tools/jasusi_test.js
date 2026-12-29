@@ -41,10 +41,10 @@ const srv = http.createServer((q, r) => {
     meld(await p.evaluate(() => jasLachGehad.size === 1), 'de lach bij de onthulling');
     await wacht(1500); await foto('sb_actief');
     const st = await p.evaluate(() => jasusis[0] && jasusis[0].state);
-    meld(['idle', 'aanval', 'ren'].includes(st), 'na de onthulling is hij actief (' + st + ')');
+    meld(['idle', 'aanval', 'ren', 'inzet', 'herstel'].includes(st), 'na de onthulling is hij actief (' + st + ')');
     // de aanval: wachten tot hij steekt
     let raakt = false;
-    for (let i = 0; i < 40 && !raakt; i++){ await wacht(150); raakt = await p.evaluate(() => jasusis[0] && jasusis[0].state === 'aanval' && jasusis[0].frame >= JAS.raak[0]); }
+    for (let i = 0; i < 40 && !raakt; i++){ await wacht(150); raakt = await p.evaluate(() => jasusis[0] && jasusis[0].state === 'aanval' && jasusis[0].frame >= JAS_STEEK.raak); }
     await foto('sb_steek');
     meld(raakt, 'hij steekt');
     meld(await p.evaluate(() => hitJasusi(jasusis[0]) && jasusis[0].state === 'dood'), 'een klap dood');
