@@ -1,5 +1,5 @@
 # De haven van Kofara (Stad 27, HAVEN): knipt de zes Grok-bronnen uit design/stad/haven/bron/ los van het wit en bakt alle platen van
-# de haven als webp in design/stad/haven/. Ook de verte, het water en de voet onder de trappen komen hieruit. Zie notities/haven.md.
+# de haven als webp in design/stad/haven/. Ook de verte, het water, de grond onder de trappen en de zwarte voorlaag komen hieruit. Zie notities/haven.md.
 #
 #   python3 tools/haven_bak.py            (numpy, scipy en opencv; ongeveer een halve minuut)
 #
@@ -75,9 +75,6 @@ def steiger():
     s[:9, :, :3] *= np.linspace(.5, 1, 9)[:, None, None]
     lab, n = nd.label(s[120, :, 3] > 200); m = [round(c[0]) for c in nd.center_of_mass(lab > 0, lab, range(1, n + 1))]    # van het midden van een paal tot het midden van een paal: gespiegeld sluit dat aan
     bewaar('steiger_onder', s[:, m[0]:m[-1]])
-    hm = schaal(lees(V + 'hof/hof_muur_rechts.webp'), 1.0); h = round(.72 * A); b = round(3.32 * A); v = np.tile(hm[:h], (1, 3, 1))[:, :b].copy()
-    v[..., :3] *= np.linspace(.60, .22, h)[:, None, None] * np.array((.92, .93, 1), np.float32); v[..., 3] *= 1 - np.clip((np.arange(h) - .5 * A) / 6, 0, 1)[:, None] * .8
-    bewaar('trapvoet', v)
     # de loopplank van de boot: de planken en de lat van de deur van de kajuit, naar voren breder. Voorlopig, tot er een echte plaat is
     B, H = 160, 330; d = lees('design/stad/haven/boot.webp')[..., :3]; k = d[444:584, 1684:1740]; p = np.zeros((H, B, 4), np.float32); p[..., 3] = 255
     p[..., :3] = cv2.resize(np.concatenate([k, k[::-1]]), (B, H), interpolation=cv2.INTER_CUBIC) * 1.12; lat = cv2.resize(d[428:440, 1660:1739], (B, 15), interpolation=cv2.INTER_CUBIC) * 1.3
@@ -85,6 +82,36 @@ def steiger():
     p[:, :4, :3] *= .5; p[:, -4:, :3] *= .5; p[-9:, :, :3] *= .5
     M = cv2.getPerspectiveTransform(np.float32([(0, 0), (B, 0), (B, H), (0, H)]), np.float32([(24, 2), (B - 24, 2), (B - 2, H - 2), (2, H - 2)]))
     p = cv2.warpPerspective(p, M, (B, H), flags=cv2.INTER_AREA); p[..., :3] /= np.maximum(p[..., 3:] / 255, .01); bewaar('loopplank', np.clip(p, 0, 255))
+def grond():
+    """de voet van een trap: de grond van de stad onder de muur, met de zandstenen zijkant van een terras (kop_C) naar het water, en naar onderen donker"""
+    b, h = round(3.84 * A), round(1.75 * A); s = maat(lees(S + 'straat_onder.webp'), 1075 / 324 * A, 334 / 324 * A); s = np.tile(s, (3, 3, 1))[60:60 + h, 100:100 + b].copy()
+    k = lees(R + 'design/savanne/grond/kop/kop_C.png')[126:392, 60:300]; k = schaal(k, .92); hk = len(k); k = np.concatenate([k, k[::-1]])[:h]
+    # de kleur van de grond van de stad: de helderheid van de steen, met de tint van straat_onder
+    vol = k[..., 3] > 200; g = s[..., :3].reshape(-1, 3).mean(0); L = k[..., :3].mean(2, keepdims=True); k[..., :3] = L / L[vol].mean() * g * 1.12
+    kb = k.shape[1]; a = k[..., 3:] / 255; x0 = b - kb
+    s[..., 3] = 255; r = np.where(a[..., 0] > .5, np.arange(kb)[None], 0).max(1)         # rechts van de zandsteen is er niets meer
+    s[:, x0:, :3] = s[:, x0:, :3] * (1 - a) + k[..., :3] * a; s[:, x0:, 3] = np.where(np.arange(kb)[None] <= r[:, None], np.maximum(k[..., 3], 255 * (np.arange(kb)[None] < kb * .55)), k[..., 3])
+    y = np.arange(h) / A; f = np.interp(y, [0, .06, .35, 1.0], [.45, .8, .62, .0])[:, None, None]; s[..., :3] = s[..., :3] * f + np.array((20, 17, 20), np.float32) * (1 - np.interp(y, [0, .3, 1.0], [1, 1, 0]))[:, None, None]
+    bewaar('grondvoet', s)
+def voorlaag():
+    """de zwarte voorlaag (HAVEN.voor): silhouetten van de spullen van de haven op een rug van puin, met een dun warm randje, zoals de voorgrond van de hof"""
+    U_ = lambda n: lees(U + n + '.webp'); D = {n: U_(n) for n in ('meerpaal', 'amforen', 'nettenrek', 'kist', 'balen')}
+    def sil(n, zaad, b, h, dingen, rug=None, touw=None):
+        P = 243; W, H = round(b * P), round(h * P); a = np.zeros((H, W), np.float32)
+        for q, x, voet, hoog, hoek in dingen:
+            i = D[q][..., 3]; bw = round(hoog * P * i.shape[1] / i.shape[0]); i = cv2.resize(i, (bw, round(hoog * P)), interpolation=cv2.INTER_AREA)
+            M = cv2.getRotationMatrix2D((bw / 2, i.shape[0]), hoek, 1); M[:, 2] += (x * P - bw / 2, voet * P - i.shape[0]); a = np.maximum(a, cv2.warpAffine(i, M, (W, H)))
+        if touw:
+            for (x1, y1), (x2, y2), zak in touw:
+                u = np.linspace(0, 1, 60); p = np.stack([(x1 + (x2 - x1) * u) * P, (y1 + (y2 - y1) * u + zak * 4 * u * (1 - u)) * P], 1); cv2.polylines(a, [np.round(p * 8).astype(np.int32)], False, 255, 7, cv2.LINE_AA, 3)
+        if rug:
+            r = np.interp(np.arange(W) / P, *zip(*rug)) * P + nd.gaussian_filter1d(np.random.default_rng(zaad).standard_normal(W), 5) * 16
+            a = np.maximum(a, np.clip(np.arange(H)[:, None] - r[None], 0, 1) * 255); a *= np.clip(np.minimum(np.arange(W), np.arange(W)[::-1]) / 26, 0, 1)[None]
+        a = cv2.GaussianBlur(a, (0, 0), 1.6); m = a / 255; rand = np.clip(m - np.roll(m, 5, 0), 0, 1)[..., None]; c = np.array((14, 10, 14), np.float32) * (1 - rand) + np.array((56, 80, 112), np.float32) * rand
+        bewaar(n, np.dstack([c, a]))
+    sil('voor_netten', 7, 3.2, 2.9, [('nettenrek', 1.75, 1.72, 1.5, -2), ('amforen', .62, 1.80, .62, 0), ('meerpaal', 2.72, 1.86, .62, 5)], [(0, 1.95), (.6, 1.7), (1.6, 1.62), (2.6, 1.7), (3.2, 1.98)])
+    sil('voor_lading', 8, 5.2, 1.7, [('balen', 1.35, .86, .74, 0), ('kist', 2.55, .84, .46, 3), ('meerpaal', 3.75, .98, .6, -5)], [(0, 1.0), (.9, .8), (2.2, .72), (3.4, .82), (4.4, 1.0), (5.2, 1.4)], [((3.72, .55), (5.1, 1.15), .12)])
+    sil('voor_palen', 9, 3.4, 1.5, [('meerpaal', .7, 1.45, 1.05, -3), ('meerpaal', 2.65, 1.45, .92, 4)], None, [((.72, .62), (2.6, .75), .22)])
 def spullen():
     a = sleutel(bron('havenspullen'), 12, True); lab, n = nd.label(nd.binary_dilation(a[..., 3] > 120, iterations=9))
     v = [(s[1].start, s[0].start, s[1].stop, s[0].stop) for s in nd.find_objects(lab)]; v = [q for q in v if (q[2] - q[0]) * (q[3] - q[1]) > 9000]
@@ -137,4 +164,4 @@ def golven():
     for i in range(0, T, 6):
         p = U + 'golf_%d.webp' % (i // 6 + 1); Image.fromarray(np.vstack(vellen[i:i + 6]).clip(0, 255).astype(np.uint8)[..., [2, 1, 0, 3]]).save(p, quality=60, alpha_quality=55, method=6); print(p, os.path.getsize(p) // 1024, 'KB')
 if __name__ == '__main__':
-    for f in [globals()[k] for k in sys.argv[1:]] or [gebouwen, boot, steiger, spullen, verte, water, golven]: f()
+    for f in [globals()[k] for k in sys.argv[1:]] or [gebouwen, boot, steiger, grond, spullen, voorlaag, verte, water, golven]: f()
