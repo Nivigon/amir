@@ -245,6 +245,11 @@ staat (geen zweven, geen schok), springt van het kistje via de luifel naar de st
 rondloopt, en gooit de speer vanaf de trap, de brug en de hof en haalt hem weer op. Met `foto <map>` maakt hij
 schermbeelden van 1920x1080 bij dag, avond en nacht.
 
+## De haven van Kofara: tools/haven_test.js
+
+`node tools/haven_test.js` (`lopen`, `springen` of `deuren` voor een deel) loopt Stad 27 af: de trappen, de steiger, de route over de boot en de kraam, een worp,
+de vier deuren en de sluis. Met `foto <map>` maakt hij schermbeelden van 1920x1080 bij dag, avond en nacht.
+
 ## Het schildduel: tools/schildduel.js
 
 Speelt het gevecht tegen de schildbandiet in het echte spel met een paar speelstijlen (stilstaan, blind
