@@ -59,6 +59,20 @@ def baard(op, h, s, v, huid, kwast=9):
     return m & (buiten > 2.2)                          # de inktlijn langs de rand blijft
 
 
+def snor(b, op, s, v, huid):
+    """De snor en de baardrand langs de wang liggen los van de baard: het dikke zwart ernaast, niet hoger dan de neus (de wenkbrauwen blijven donker)."""
+    if b.sum() < 150:
+        return b
+    dik = cv2.morphologyEx((op & (v < .27) & ((s < .5) | (v < .15))).astype('uint8'), cv2.MORPH_OPEN, K(5))
+    ys = np.nonzero(b)[0]; Y = np.arange(op.shape[0])[:, None]
+    mag = (dik > 0) & (cv2.dilate(huid.astype('uint8'), K(13)) > 0) & (Y > ys.min() - 9) & (Y < np.percentile(ys, 45))
+    m = b.copy()
+    for _ in range(5):
+        m |= (cv2.dilate(m.astype('uint8'), K(7)) > 0) & mag
+    buiten = cv2.distanceTransform(np.pad(op.astype('uint8'), 2), cv2.DIST_L2, 3)[2:-2, 2:-2]
+    return b | m & (buiten > 2.2)
+
+
 def maak(im, w):
     a = np.array(im.convert('RGBA')).astype(float); rgb = a[..., :3]
     h, s, v = naar_hsv(rgb); op = a[..., 3] > 128
@@ -78,6 +92,7 @@ def maak(im, w):
         n, lab, st, _ = cv2.connectedComponentsWithStats(zwart)
         if n > 1 and st[1:, 4].max() > 50:
             b = cv2.dilate((lab == 1 + st[1:, 4].argmax()).astype('uint8'), K(7)).astype(bool) & op & (v < .25) & (s < .45)
+    b = snor(b, op, s, v, huid)
     for m, t in ((blauw, (46, .36, .15, .48)), (groen, (30, .26, .12, .32)), (paars, w['mantel']), (rood, (357, .76, .16, .62))):
         rgb = hertint(rgb, m & ~b, *t)
     if w['huid'] != 1:

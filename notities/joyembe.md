@@ -87,7 +87,8 @@ De beelden, geluiden en het opvliegen komen van de raaf uit `notities/raaf.md`. 
 uit `tools/gen-klein.py` voor alleen die mappen, en `tools/gen-offline-manifest.py`.
 
 De vlecht, het lapje en de scheuren zijn door Grok op de man zelf getekend en daaruit geknipt (`tools/joyembe_wachten_knip.py`, originelen in
-`enemies/schildbandiet/bron/wachten/`). Los getekende of opgeplakte stukken keurde Tom af als nep. `joyembe_uiterlijk.py` zoekt per beeld de schedel en een pad over de
+`enemies/schildbandiet/bron/wachten/`). Los getekende of opgeplakte stukken keurde Tom af als nep. De snor en de baardrand langs de wang
+zoekt `snor` in `joyembe_wachten.py` apart (eerst bleven die zwart); de wenkbrauwen blijven donker. `joyembe_uiterlijk.py` zoekt per beeld de schedel en een pad over de
 mantel van de nek naar de zoom en legt de stukken daarlangs; welke kant een beeld laat zien staat in `stand`. Een paar beelden: `python3 tools/joyembe_wachten.py 0 87 e89`
 (e = executie).
 
