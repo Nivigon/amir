@@ -78,6 +78,19 @@ loopt (de tekenlus, dus ook bij een gast), en het laadscherm wacht niet op hem.
   - Nakijken: `node tools/jasusi_naad_test.js` (in het spel: uit de ren de inzet, aanval vanaf 12, de reis, het herstel tot
     het eind, geen achterstevoren terugweg meer), en Test 108 (Spy strike): drie spionnen na elkaar.
   - Nog te zien: in inzet 6 en 18 lopen huid en sloffen even in elkaar over (Grok), elk een dertigste seconde in beeld.
+- **De steek in vijf stukken** (29-12-2026, `JAS_STEEK`, regel 23; alleen met `level.spionSteek`, dus in Test 108, tot Tom gekozen heeft):
+  Tom vond de steek "nog steeds meh". Gemeten: de oude wacht niet in de hurk, wisselt zichtbaar van hand (beeld 47 tot 95), stoot met 29
+  beelden die allemaal even lang duren en houdt zijn voeten op de plek; uit de ren schiet hij bovendien tot in Amir door. Nu, met dezelfde Grok-beelden:
+  1. aanloop: vlot zakken (20 ms per beeld) en laag hangen op beeld 27, 0,32, 0,4 of 0,5 s uit een knikkerzak (`houd`); hij zakt daarbij nog iets
+     dieper en leunt achterover (`jasHang`, `jasHangVorm`), dus hij staat nooit stil;
+  2. versnelling: beeld 42 en 45, 24 ms; hier klinkt de zwiep;
+  3. haal: 75, 91, 101, 105, 109, 114 op 18 ms (de wissel van hand valt weg), en hij schiet zelf 0,55 Amir naar voren (`uitval`, `jasUitval`). Hij begint
+     daarom 115 canvas-px eerder (`verder`) en stopt op 0,45 Amir (`vol`);
+  4. klap: de gestrekte arm (122) staat 0,13 s stil; raak vanaf beeld 109, met een hapering van 0,07 s (`stop`, niet in Co-op) en stof bij zijn voet;
+  5. herstel: ongewijzigd, 1 s open.
+
+  Het saboteren is ongewijzigd. Test: `node tools/jasusi_steek_test.js [uitmap]` (met een uitmap ook beelden van oud en nieuw).
+  Voor hij overal aangaat: in Co-op nakijken wat een gast ziet, want het hangen (`houd`) loopt alleen bij de host.
 - **De ren** (`JAS.renPx`, 440 canvas-px/s maal `jasScale()`): zo ver zet zijn voet per seconde op 26 fps, dus hij glijdt
   op geen enkel scherm (was vast 210 wereld-px/s, de halve snelheid van zijn sprint). Rond 1,5 Amir/s, onder de bandiet en
   je sprint. De zweefframes die bijna gelijk zijn (1, 2 en 13 tot 15) slaat hij over (`sets.ren.sprong`), anders bleef hij
