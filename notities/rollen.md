@@ -19,6 +19,7 @@ Alleen met twee of meer spelers (`lrolAan`); alleen pak je het gewoon.
 3. Wie er al een heeft mag niet rollen, tenzij iedereen die het kan dragen er al een heeft (`lrolWie`). Een amulet: elk amulet telt,
    welke soort ook. De bijl: wie hem of Kovu heeft, en alleen de stokken rollen.
    Brother's Blade (`{ speer: 1 }`, uit de kist van N'dondo, waar Duka Golden Opportunity van maakt): alleen wie met de speer speelt en het zwaard of die speer nog niet heeft; een tweede kan niet.
+   Een stuk van de bladzijde van Rainibe (`{ stuk: 'reinier' }`, `KBS`, `notities/kill-book.md`): wie alle zeven heeft of geen testernaam heeft rolt nooit. Een gast meldt zijn aantal in `tasHeb` (`st`).
    Een tas: wie hem of een grotere tas heeft (`tasHoogste`) rolt nooit en kan hem ook niet oprapen, want aan een tweede heb je niets.
 4. Heeft iedereen gekozen of is de tijd om, dan gooit de host voor wie rolt 1 tot 100, altijd verschillend (gelijkspel bestaat dus
    niet). Een gewone worp, geen kans, dus geen knikkerzak. De hoogste wint; de uitslag blijft `LROL.uitslag` s staan.
@@ -34,5 +35,5 @@ De host beslist. `lrolS` (start: het ding, wie mag, wie er een heeft), `lrolK` (
 (de winnaar en de worpen). Wat een gast al heeft meldt hij met `tasHeb` (`w` en `b`, `tasHebStap`; de host bewaart `C.lrolHeb`). De
 klok is een `setInterval`, geen beeldlus, zodat het doorloopt als de host zijn tabblad niet ziet. Wie weggaat telt als Pass.
 
-Iets nieuws laten rollen: een vorm in `w` erbij (nu `{ ward }`, `{ tas }`, `{ speer }` en `{ bijl }`), `lrolHeeft` (met `lrolSoort` en `lrolHeb`), wat de winnaar krijgt in `lrolUit`, en
+Iets nieuws laten rollen: een vorm in `w` erbij (nu `{ ward }`, `{ tas }`, `{ speer }`, `{ stuk }` en `{ bijl }`), `lrolHeeft` (met `lrolSoort` en `lrolHeb`), wat de winnaar krijgt in `lrolUit`, en
 hoe het op de grond ligt (`losTasNiet`, `losTasKrijg`, `drawLosTassen`).
