@@ -39407,7 +39407,7 @@ function mentorOkDeel(m, st, k){
   const laatste = k >= delen.length - 1;
   m.okT = laatste ? (m.ok ? (st.okDuur || MENTOR.okDuur) : 0.01) : (f ? 0 : Math.max(GIDS_STEM.leesMin, m.ok.split(' ').length * GIDS_STEM.lees));
   if (f){ gidsStemSpeel(f); m.okT = Math.max(m.okT, gidsStemDuur(f) + 0.25); }
-  if (m.ok){ gidsSpreekt(m.ok, f, 'open'); if (laatste) m.geb.d = Math.min(m.geb.d, m.okT); }   // klaar voor hij vertrekt
+  if (m.ok){ gidsSpreekt(m.ok, f, st.race || k ? 'open' : 'knik'); if (laatste) m.geb.d = Math.min(m.geb.d, m.okT); }   // klaar voor hij vertrekt
 }
 function gidsStemStop(){ if (gidsStemNu){ gidsStemNu.pause(); gidsStemNu = null; } gidsStemPauze = false; }
 function gidsStemSpeel(f){
@@ -40242,7 +40242,7 @@ function mentorRaceUit(win){
   mentor.uitslag = win ? d.win : d.verlies; mentor.uitslagT = 3.6;
   const f = win ? d.winStem : d.verliesStem;
   if (f){ gidsStemSpeel(f); mentor.uitslagT = Math.max(3.6, gidsStemDuur(f) + 0.4); }
-  gidsSpreekt(mentor.uitslag, f, 'open');
+  gidsSpreekt(mentor.uitslag, f, win ? 'knik' : 'open');
   if (win && d.prijs) spawnHppotion(d.prijs.x, d.prijs.h || 0);
 }
 // een val in een gat: niet dood, maar een korte fade terug naar het begin van dit station
@@ -40324,7 +40324,10 @@ const GIDS = { src: 'design/tutorial/gids/gids.json', fps: { idle: 12 }, pas: 34
                gebaar: { fps: 11, lang: 3.35, na: 0.2, opT: 0.6, neerT: 0.6,
                  open:   { vel: 'verteller', op: [4, 6, 8, 9, 10, 11, 33, 34, 35, 36, 37, 38, 39], houd: [40, 52], neer: [53, 54, 55, 56, 57, 58, 59, 60, 61] },
                  vinger: { vel: 'gebaar', op: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], houd: [12, 28], neer: [29, 30, 31, 32, 33] },
-                 beide:  { vel: 'verteller', van: 3, tot: 61 } },
+                 beide:  { vel: 'verteller', van: 3, tot: 61 },
+                 // het knikje bij "goed zo": [frame, tot s]; blijft er daarna genoeg over van de regel, dan de open hand
+                 knik:   { vel: 'knik', rust: 1.3, rij: [[0, 0.06], [1, 0.12], [2, 0.18], [3, 0.25], [4, 0.34], [5, 0.38], [6, 0.42], [7, 0.46], [8, 0.5], [9, 0.54], [10, 0.58], [11, 0.63], [12, 0.7],
+                   [13, 0.8], [14, 0.92], [15, 1.04], [16, 1.14], [17, 1.2], [18, 1.24], [19, 1.28], [20, 1.32], [21, 1.36], [22, 1.41], [23, 1.47], [24, 1.54], [25, 1.62]] } },
                schaduw: { maat: 100 } };                         // het frame voor de schaduw, uit het vel geknipt op deze hoogte (amirSilhouet bakt het dan zelf)
 let gids = null;                                 // gids.json als hij binnen is, 'laden' onderweg
 function gidsLaad(){
@@ -40377,12 +40380,19 @@ function gidsSpoorNu(){ return mentor.gidsSpoor || gids.spoor; }
 function gidsSpreekt(tekst, stem, soort){
   const G = GIDS.gebaar, d = (wantSound && gidsStemDuur(stem)) || Math.max(GIDS_STEM.leesMin, String(tekst || '').split(' ').length * GIDS_STEM.lees);
   const v = mentor.geb, net = v && v.s === 'beide' && (mentor.klok || 0) - v.t < v.d + 1;   // niet twee keer achter elkaar hetzelfde
-  mentor.geb = { t: mentor.klok || 0, d: d + G.na, s: d > G.lang && !net ? 'beide' : soort };
+  mentor.geb = { t: mentor.klok || 0, d: d + G.na, s: soort !== 'knik' && d > G.lang && !net ? 'beide' : soort };
 }
 function gidsGebaarNu(){
-  const b = mentor.geb, G = GIDS.gebaar, t = b ? (mentor.klok || 0) - b.t : -1;
+  let b = mentor.geb, t = b ? (mentor.klok || 0) - b.t : -1;
   if (t < 0 || t >= b.d || mentor.fase === 'demo' || mentor.fase === 'race') return null;
-  const g = G[b.s];
+  const G = GIDS.gebaar;
+  if (b.s === 'knik' && gids.anims.knik){
+    const rij = G.knik.rij, duur = rij[rij.length - 1][1];
+    for (const [f, tot] of rij) if (t < tot * Math.min(1, b.d / duur)) return ['knik', f];
+    if (b.d - duur < G.knik.rust) return null;
+    t -= duur; b = { d: b.d - duur, s: 'open' };
+  }
+  const g = G[b.s] || G.open;
   if (!gids.anims[g.vel]) return null;
   const uit = (rij, u) => [g.vel, rij[Math.min(rij.length - 1, Math.floor(u * rij.length))]];
   if (!g.op) return [g.vel, Math.round(g.van + (g.tot - g.van) * t / b.d)];

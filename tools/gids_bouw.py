@@ -56,7 +56,7 @@ RAND = 2                               # lege pixels om elk frame in het vel, oo
 BLAD_B = 4096                          # breedte van een vel (hooguit 4096 hoog en breed: de grens van zwakke videokaarten)
 KLEIN = os.path.join(ROOT, 'klein/design/tutorial/gids')
 STAP = {}                              # reserve: alleen elk zoveelste frame houden, bv. {'idle': 2} (nu niet nodig)
-SCHAAL = {'idle': 1, 'verteller': 1, 'deelsbruikbaar_vertellen': 1, 'rc': 0.8, 'jump_and_land': 1.72, 'grote_sprong': 0.85,
+SCHAAL = {'idle': 1, 'verteller': 1, 'deelsbruikbaar_vertellen': 1, 'knik_grok_0934de6f-16f3-4287-aa97-da3b2afd915c': 1, 'rc': 0.8, 'jump_and_land': 1.72, 'grote_sprong': 0.85,
           'slowcrouch': 0.66, 'lowcrouch': 0.66, 'roll1': 0.68, 'roll2': 0.68, 'roll3': 0.69}
 # Clips waarin Grok langzaam inzoomt (27-11-2026): in de idle werd de gids over de clip 5 tot 6% groter (frame 0 641 px,
 # het eind 672 px; de hele figuur, niet rechter op staan). Omdat de idle heen en weer speelt zwol hij in het spel op en
@@ -70,7 +70,7 @@ ZOOM_VAST = ('idle',)
 # zijn hoofd in ren, buk, sluip en sprong even groot als in de idle, net als bij Amir (diens hoofd is in zijn ren ook even
 # groot als in zijn idle). Dat hij rennend lager is komt door de houding. Het krimpen dat Tom eerst zag kwam vooral van de
 # idle-clip die 6% inzoomde (rechtgezet met ZOOM_VAST). Alleen de sprintsprong had een iets kleiner hoofd: 1,05.
-GROOTTE = {'idle': 1, 'verteller': 1, 'gebaar': 1, 'ren': 1.1, 'sprong': 1, 'groot': 1.05, 'buk': 1.15, 'sluip': 1.15, 'rol': 1}   # sluip en buk 1,15 (28-11-2026, Tom: sluipend leek hij veel kleiner dan staand)
+GROOTTE = {'idle': 1, 'verteller': 1, 'gebaar': 1, 'knik': 1, 'ren': 1.1, 'sprong': 1, 'groot': 1.05, 'buk': 1.15, 'sluip': 1.15, 'rol': 1}   # sluip en buk 1,15 (28-11-2026, Tom: sluipend leek hij veel kleiner dan staand)
 SPEER = {'staal': (178, 184, 190), 'staalDonker': (104, 110, 118), 'hout': (112, 72, 42), 'houtDonker': (70, 44, 26)}
 # 28-11-2026 (Tom): de gids draagt de Mkuki-basisspeer van Amir (met het rode doek) in plaats van de omgekleurde Grok-speer.
 # Per frame: de lengteas en de punt van de groene speer (zoals hieronder in speer()), dan Amirs speer erlangs, de punt op de
@@ -95,6 +95,8 @@ ANIMS = {
     'idle':      [('idle', range(0, 145, 2))],                       # 12 fps, heen en terug in het spel
     'verteller': [('verteller', range(0, 145, 2))],                  # 12 fps, een keer, dan de idle
     'gebaar':    [('deelsbruikbaar_vertellen', range(0, 69, 2))],    # de vinger omhoog, dan wijzen (12 fps); daarna draait hij naar de camera
+    'knik':      [('knik_grok_0934de6f-16f3-4287-aa97-da3b2afd915c',   # het knikje bij "goed zo": kin iets omhoog, omlaag, een glimlach, terug
+                   [4, 7, 10, 12, 14, 31, 32, 33, 34, 35, 36, 38, 40, 46, 54, 64, 78, 88, 90, 91, 92, 93, 94, 96, 98, 102])],
     'ren':       [('rc', range(10, 34))],                            # lus van 24 (24 fps)
     'sprong':    [('jump_and_land', range(14, 112))],
     'groot':     [('grote_sprong', range(0, 40))],
