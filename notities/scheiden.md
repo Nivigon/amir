@@ -60,7 +60,7 @@ staan zodra hij Amir ziet (`KRB.see`), dus een maat die buiten zicht geduwd werd
 teruggeduwd en schoot nooit. Daarom (december 2026, Tom: zichtbaar meer, maar allemaal in bereik en allemaal schieten):
 
 - **Wie loopt, loopt erdoor** (houding 2), net als wie zoekt naar een vrije baan (`s.zoek`), blind is, aan de speer
-  hangt, met de hoorn ontwijkt of dood is. Zo houdt niemand een ander buiten bereik.
+  hangt of dood is. Zo houdt niemand een ander buiten bereik.
 - **Alleen het blinken (`slot`) staat vast**: dan liggen de richting en de punt vast. Herladen, de terugslag en
   achteruit wijken mogen schuiven (op houding 1 stonden ze bijna altijd vast en ging er niets uit elkaar).
 - **De voorste staat vast** (`krbScheidHouding`): wie het dichtst bij Amir staat, binnen de afstand, op houding 1; bij

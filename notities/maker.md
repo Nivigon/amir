@@ -203,21 +203,19 @@ Alleen velden die het spel echt leest:
 | panter | Komt over keien en ravijnen (standaard uit) | `over: true` als aan |
 | kruisboogbandiet, onder het kopje Gedrag | Wijkt achteruit als je dichtbij komt (standaard aan) | `wijk: false` als uit |
 | | Loopt eerst door tot de rand (standaard uit) | `rand: true` |
-| | Hoorn: ontwijkt je worp, blaast twee hyena's erbij (standaard uit) | `hoorn: true` (de hyena's laden dan mee, `krbLaadLevel`) |
 | | Komt in looppas het beeld in (standaard uit) | `rap: true` |
-| | Schiet pas als hij helemaal in beeld staat (standaard uit; met de hoorn vast aan) | `inBeeld: true` |
+| | Schiet pas als hij helemaal in beeld staat (standaard uit) | `inBeeld: true` |
 | elke vijand | Ziet je alleen met vrij zicht (standaard aan) | `zicht: false` als uit |
 
 Het vinkje voor de panter en het uitzetten van de vault zijn de uitzondering op regel 7, als
 bewuste keuze van wie het level maakt. Een knop erbij is een regel in `MK_VIJ_KNOP` (schuifje:
 `min`, `max`, `step`; vinkje: `vink: true`) plus het veld in `readLevel`. Met `klap: 'Naam'` komt de knop onder een
 inklapbaar kopje (`mkVulVijKnoppen`; open als een van zijn knoppen van de standaard afwijkt), zodat het paneel binnen
-`MK_PALET_MAX` blijft; met `vast: {key, waarde}` staat een vinkje vast aan zolang een andere knop die waarde heeft
-(`inBeeld` bij de hoorn, want het spel zet dat dan zelf aan).
+`MK_PALET_MAX` blijft.
 
 De kruisboogbandiet (stap 6 van `notities/plan-stad-maker.md`) is een soort zonder varianten (`soort: 'kruisboogbandiet'`,
-groep Bandieten, olijfgroen met een kruisboog als icoon en een hoorntje als badge). Zijn vlaggen zijn vinkjes en geen
-varianten, omdat ze los van elkaar te combineren zijn (de bestaande levels doen hoorn met rap, en wijk uit met inBeeld);
+groep Bandieten, olijfgroen met een kruisboog als icoon). Zijn vlaggen zijn vinkjes en geen
+varianten, omdat ze los van elkaar te combineren zijn (bijvoorbeeld wijk uit met inBeeld);
 als varianten zou dat een lange lijst worden. Hij staat in `MK_HP_SOORTEN` (een balk met een leven, `HP_BALK_SOORT`), kan
 uit een poort komen, en laadt lui via `krbLaadLevel` in `laadLevel`. `salvo` en `achter` zitten niet in de Maker: `salvo`
 leest de spawn niet (alleen de sandbox en de duo-arena) en `achter` heeft zin bij een vast level, niet in een grid.
@@ -558,7 +556,7 @@ het plaatje, `stad.galerijen` en `stad.trappen`, de JSON, een rij erboven, kopi√
 een gebied met maar een van de twee gevels, een gevel weg met ongedaan maken, en laden met een gevel die er niet is; en de
 meldingen van stap 5 met hun cel, `dak` op de spawn, en de stad in het proefgrid), de deuren (controle `deuren`), en of
 het proefgrid als spel-level door `levelcheck.py` komt. De controle `vijand-knoppen` kijkt ook de vlaggen van de
-kruisboogbandiet na (alleen wat afwijkt, `readLevel`, het kopje Gedrag en `inBeeld` vast met de hoorn), en `maat` meet het
+kruisboogbandiet na (alleen wat afwijkt, `readLevel` en het kopje Gedrag), en `maat` meet het
 paneel van elke vijandsoort met al zijn knoppen van de standaard af, en ook de panelen van de ton, het stadsvolk en de stukken van
 de binnenkant. De controle `binnen` kijkt de kamers, de tonnen en het stadsvolk na (zie hierboven). Draai hem na elke wijziging aan de Maker.
 

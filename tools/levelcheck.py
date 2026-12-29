@@ -1053,7 +1053,7 @@ def schutter_buiten_beeld(lv, sp):
     """Een kruisboogbandiet hoog op een dak of galerij (het veld dak van de stad) kan boven de
     beeldrand staan: hij ziet en beschiet Amir op straat, terwijl Amir hem nooit in beeld krijgt.
     De spawnvlag inBeeld: true laat hem pas zien en schieten als hij zelf helemaal in beeld staat
-    (krbInBeeld, dezelfde regel als de duo-arena); hoorn zet die vlag al zelf. Het beeld: de grond
+    (krbInBeeld, dezelfde regel als de duo-arena). Het beeld: de grond
     ligt op 0,82 van de schermhoogte, en in een gevecht zoomt de meekijkende camera naar 0,8 (het
     veld camera; zonder camera geldt view). Daken en galerijen tekenen op schermschaal (sp.scale),
     net als de schutter zelf."""
@@ -1063,7 +1063,7 @@ def schutter_buiten_beeld(lv, sp):
     for o in lv.d.get('spawns') or []:
         if o.get('k') != 'kruisboogbandiet' or not isinstance(o.get('dak'), (int, float)):
             continue
-        if o.get('inBeeld') is True or o.get('hoorn') is True:
+        if o.get('inBeeld') is True:
             continue
         voet = o['dak'] * sp.scale                      # zijn voeten boven de straat, op dit scherm
         if voet >= rand:

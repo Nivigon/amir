@@ -28,8 +28,9 @@ const srv = http.createServer((q, r) => {
     const iv = setInterval(() => { if (k && vast && !k.kooiWeg){ if (k.state !== 'duw') kooiSet(k, 'duw'); k.x = world + 400 * kooiScale() + 120; k.mpRustTot = performance.now() + 500; facing = 1; } }, 8);
     const vers = () => { kooimannen.length = 0; bandieten.length = 0; sbSpawn('kooiman_kapot', 1, world + 330); k = kooimannen[0]; k.wakker = true; };
     const stand = () => (k.deuk || 0) + (k.kooiWeg ? '/weg' : '');
+    const balk = []; { const q = kooiBalk; kooiBalk = function(sx, y, s){ const n = kooiBalkAan(s) ? kooiBalkVol(s) : 'geen'; if (s === k && balk[balk.length - 1] !== n) balk.push(n); return q.apply(this, arguments); }; }
     const uit = { steek: [], zwaai: [], worp: [], stok: [] };
-    vers(); await rust(300);
+    vers(); k.hpBalk = true; await rust(300);
     uit.info = [];
     for (let i = 0; i < 3; i++){
       await tot(() => atkFrame < 0, 3000); await rust(600);
@@ -37,6 +38,7 @@ const srv = http.createServer((q, r) => {
       let raak = 0, combo = 0, gap = 0; await tot(() => { if (atkFrame >= 0){ gap = Math.round(k.x - playerX()); if (atkCombo) combo = 1; if (swingUsed) raak = 1; } return atkFrame < 0; }, 4000);
       uit.steek.push(stand()); uit.info.push([raak, combo, gap].join('/'));
     }
+    await rust(100); uit.balk = balk.join();
     vers(); await rust(300);
     for (let i = 0; i < 3; i++){ swLading = 3; startSweep(); await rust(1300); uit.zwaai.push(stand()); }
     vers(); await rust(300);
@@ -62,6 +64,7 @@ const srv = http.createServer((q, r) => {
   });
   console.log(JSON.stringify(r));
   for (const w of ['steek', 'zwaai', 'worp']) meld(r[w].join() === '1,2,3/weg', w + ': een treffer telt een keer, de derde breekt de kooi (' + r[w].join(' ') + ')');
+  meld(r.balk === '3,2,1,geen', 'de kooibalk telt mee af (' + r.balk + ')');
   meld(r.stokAan && r.stok[0] === '0', 'de stokken tellen niet');
   meld(r.open > 1.3 && r.open < 1.6, 'zijn open moment duurt ' + r.open.toFixed(2) + ' s');
   meld(!r.druk3.slag && Math.abs(r.druk3.eind - r.houd) < 40, 'drie vijanden om je heen: hij wacht op ' + r.druk3.eind + ' px en slaat niet');

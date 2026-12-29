@@ -1048,7 +1048,7 @@ function verschil(a, b, pad = ''){
       { c: 8, r: 6, k: 'vijand', soort: 'panter', params: { over: 1, zicht: 0 }, note: '' },
       { c: 12, r: 6, k: 'vijand', soort: 'hyenas', params: { n: 2 }, note: '' },
       { c: 14, r: 6, k: 'vijand', soort: 'scorp', params: { zicht: 1 }, note: '' },
-      { c: 16, r: 6, k: 'vijand', soort: 'kruisboogbandiet', params: { wijk: 0, rand: 1, hoorn: 1, rap: 1, inBeeld: 0 }, note: '' },
+      { c: 16, r: 6, k: 'vijand', soort: 'kruisboogbandiet', params: { wijk: 0, rand: 1, rap: 1, inBeeld: 0 }, note: '' },
       { c: 17, r: 6, k: 'vijand', soort: 'kruisboogbandiet', params: { wijk: 1, rand: 0, inBeeld: 1 }, note: '' },
     ];
     await laad(g);
@@ -1061,11 +1061,11 @@ function verschil(a, b, pad = ''){
     if (!sc || 'zicht' in sc) uit.push('schorpioen met de standaard zicht hoort geen zicht-veld te krijgen: ' + JSON.stringify(sc));
     // de kruisboogbandiet: alleen wat van de standaard afwijkt gaat mee (wijk staat standaard aan, de rest uit)
     const kb = sp.filter(x => x.k === 'kruisboogbandiet');
-    const kv = x => JSON.stringify(['wijk', 'rand', 'hoorn', 'rap', 'inBeeld'].map(k => k in x ? k + ':' + x[k] : '-'));
+    const kv = x => JSON.stringify(['wijk', 'rand', 'rap', 'inBeeld'].map(k => k in x ? k + ':' + x[k] : '-'));
     if (kb.length !== 2) uit.push('geen twee kruisboogbandieten: ' + JSON.stringify(kb));
     else {
-      if (kv(kb[0]) !== JSON.stringify(['wijk:false', 'rand:true', 'hoorn:true', 'rap:true', '-'])) uit.push('kruisboogbandiet 1 (wijk uit, rand, hoorn, rap): ' + JSON.stringify(kb[0]));
-      if (kv(kb[1]) !== JSON.stringify(['-', '-', '-', '-', 'inBeeld:true'])) uit.push('kruisboogbandiet 2 (alleen inBeeld): ' + JSON.stringify(kb[1]));
+      if (kv(kb[0]) !== JSON.stringify(['wijk:false', 'rand:true', 'rap:true', '-'])) uit.push('kruisboogbandiet 1 (wijk uit, rand, rap): ' + JSON.stringify(kb[0]));
+      if (kv(kb[1]) !== JSON.stringify(['-', '-', '-', 'inBeeld:true'])) uit.push('kruisboogbandiet 2 (alleen inBeeld): ' + JSON.stringify(kb[1]));
     }
     // en in het spel: readLevel leest ze zo
     const lv = await page.evaluate(() => { const l = readLevel(JSON.stringify(mkNaarLevel())); return l.spawns.map(x => ({ kind: x.kind, vault: x.vault, over: x.over, zicht: x.zicht, n: x.n })); });
@@ -1073,25 +1073,18 @@ function verschil(a, b, pad = ''){
     if (!lb || lb.vault !== false) uit.push('readLevel: bandiet vault ' + JSON.stringify(lb));
     if (!lp || lp.over !== true || lp.zicht !== false) uit.push('readLevel: panter ' + JSON.stringify(lp));
     if (!lh || lh.n !== 2) uit.push('readLevel: hyenas ' + JSON.stringify(lh));
-    const lk = await page.evaluate(() => readLevel(JSON.stringify(mkNaarLevel())).spawns.filter(x => x.kind === 'kruisboogbandiet').map(x => ({ wijk: x.wijk, rand: x.rand, hoorn: x.hoorn, rap: x.rap, inBeeld: x.inBeeld })));
-    if (lk.length !== 2 || lk[0].wijk !== false || !lk[0].rand || !lk[0].hoorn || !lk[0].rap || lk[1].inBeeld !== true || lk[1].wijk === false)
+    const lk = await page.evaluate(() => readLevel(JSON.stringify(mkNaarLevel())).spawns.filter(x => x.kind === 'kruisboogbandiet').map(x => ({ wijk: x.wijk, rand: x.rand, rap: x.rap, inBeeld: x.inBeeld })));
+    if (lk.length !== 2 || lk[0].wijk !== false || !lk[0].rand || !lk[0].rap || lk[1].inBeeld !== true || lk[1].wijk === false)
       uit.push('readLevel: kruisboogbandieten ' + JSON.stringify(lk));
-    // het paneel van de kruisboogbandiet: een kopje Gedrag met zijn vijf vinkjes, open omdat er een afwijkt, en met de hoorn
-    // staat inBeeld vast aan; zet je de hoorn uit, dan komt inBeeld los
+    // het paneel van de kruisboogbandiet: een kopje Gedrag met zijn vier vinkjes, open omdat er een afwijkt
     const pk = await page.evaluate(() => {
       MK.tool = 'select'; MK.sel = MK.objects.find(o => o.soort === 'kruisboogbandiet'); MK.inspectDicht = false; mkNotePaneel();
       const d = document.querySelector('#mkvijknop details.mkklap'), vk = d ? [...d.querySelectorAll('input[type=checkbox]')] : [];
-      const uit = { kopje: d && d.querySelector('summary').textContent, open: d && d.open, n: vk.length, los: document.querySelectorAll('#mkvijknop > .mkveld').length,
-                    inBeeld: vk[4] && { aan: vk[4].checked, vast: vk[4].disabled }, klacht: mkPaneelKlachten() };
-      vk[2].checked = false; vk[2].dispatchEvent(new Event('change'));
-      const vk2 = [...document.querySelectorAll('#mkvijknop details.mkklap input[type=checkbox]')];
-      uit.na = { hoorn: MK.sel.params.hoorn, inBeeld: vk2[4] && { aan: vk2[4].checked, vast: vk2[4].disabled } };
+      const uit = { kopje: d && d.querySelector('summary').textContent, open: d && d.open, n: vk.length, los: document.querySelectorAll('#mkvijknop > .mkveld').length, klacht: mkPaneelKlachten() };
       return uit;
     });
-    if (pk.kopje !== 'Gedrag' || !pk.open || pk.n !== 5 || pk.los !== 1) uit.push('het paneel van de kruisboogbandiet: ' + JSON.stringify(pk));
-    if (!pk.inBeeld || !pk.inBeeld.aan || !pk.inBeeld.vast) uit.push('met de hoorn staat inBeeld niet vast aan: ' + JSON.stringify(pk.inBeeld));
+    if (pk.kopje !== 'Gedrag' || !pk.open || pk.n !== 4 || pk.los !== 1) uit.push('het paneel van de kruisboogbandiet: ' + JSON.stringify(pk));
     if (pk.klacht.length) uit.push('het paneel van de kruisboogbandiet is te lang: ' + JSON.stringify(pk.klacht));
-    if (pk.na.hoorn !== 0 || !pk.na.inBeeld || pk.na.inBeeld.aan || pk.na.inBeeld.vast) uit.push('de hoorn uit maakt inBeeld niet los: ' + JSON.stringify(pk.na));
     // het paneel toont een vinkje voor de bandiet
     await page.evaluate(() => { MK.tool = 'select'; MK.sel = MK.objects[0]; MK.inspectDicht = false; mkNotePaneel(); });
     const vink = await page.evaluate(() => document.querySelectorAll('#mkvijknop input[type=checkbox]').length);

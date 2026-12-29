@@ -230,4 +230,4 @@ voor je uit en een spion die hem openmaakt).
 ## Later
 
 Wat hij nog meer kan: een fakkel uitblazen (een stuk dorp donker), de poort van binnen openzetten (een golf extra van
-buiten), een hoorn blazen als je hem mist (zoals de kruisboogbandiet).
+buiten), een hoorn blazen als je hem mist.
