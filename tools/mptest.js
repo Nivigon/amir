@@ -4436,9 +4436,11 @@ async function jasusiProef(H, G){
   // een echte sloop, gezien door de gast; de spelers staan ver weg
   await H.page.evaluate(() => { window.__zet = mpcSpawn; mpcSpawn = () => {}; window.__leeg = setInterval(() => { pvp.coop.rij = []; for (const q of MPC_LIJSTEN) if (!q.los && q.k !== 'jasusis') q.l().length = 0; }, 50); jasusis.length = 0;
     const P = mpcTonPlekken().filter(d => !d.dak); let d = P[0]; for (const q of P) if (Math.min(...jasCoopSpelers().map(s => Math.abs(s.x - q.x))) > Math.min(...jasCoopSpelers().map(s => Math.abs(s.x - d.x)))) d = q;
-    window.__t = mpcTonZet({ id: ++pvp.coop.tonId, ...d }); __zet({ k: 'jasusi', hard: false }); window.__s = jasusis[0]; });
-  await tot(G.page, () => jasusis.length && jasusis[0].state === 'sabo' && jasusis[0].set === 'friemel', null, 25000).catch(() => {});
-  meld(await G.page.evaluate(() => jasusis.length === 1 && jasusis[0].set === 'friemel'), 'de gast ziet hem aan de ton friemelen');
+    window.__t = mpcTonZet({ id: ++pvp.coop.tonId, ...d }); __zet({ k: 'jasusi', hard: false }); window.__s = jasusis.find(s => s.duikt); });
+  for (const r of [H, G]) await r.page.evaluate(() => { window.__reeks = []; setInterval(() => { const q = jasusis.find(s => s.duikt), t = q ? q.state + ':' + q.set : 'geen'; if (__reeks[__reeks.length - 1] !== t) __reeks.push(t); }, 30); });
+  await tot(G.page, () => jasusis.some(s => s.duikt && s.state === 'sabo' && s.set === 'friemel'), null, 25000).catch(() => {});
+  const [hr, gr] = await Promise.all([H, G].map(r => r.page.evaluate(() => __reeks.join(' ')))); console.log('host: ' + hr + '\ngast: ' + gr);
+  meld(/sabo:friemel/.test(gr), 'de gast ziet hem aan de ton friemelen');
   if (map) for (const r of [H, G]) await r.page.screenshot({ path: path.join(map, r.wie + '_sabo.png') });
   await tot(H.page, () => __t.weg, null, 15000).catch(() => {}); await wacht(500);
   const id = await H.page.evaluate(() => __t.mpId);
@@ -4446,7 +4448,7 @@ async function jasusiProef(H, G){
   // de host op een ander niveau en de gast dood: hij verdwijnt en duikt bij de host op
   const dak = await H.page.evaluate(() => { const d = mpcTonPlekken().find(d => d.dak && d.x != null); if (!d) return null; const o = tonOp(d); return { x: o.x, h: vloerBij(o.x, o.vloer.h + 60) }; });
   if (dak){
-    await H.page.evaluate(d => { window.__v = setInterval(() => { world = d.x; ph = d.h; tonnen.forEach(t => t.weg = true); jasusis.length > 1 && jasusis.splice(1); if (window.__s && __s.state === 'aanval') window.__steek = true; }, 15); window.__gd = mpcGastDoel; mpcGastDoel = () => false; }, dak);
+    await H.page.evaluate(d => { window.__v = setInterval(() => { world = d.x; ph = d.h; tonnen.forEach(t => t.weg = true); if (window.__s && __s.state === 'aanval') window.__steek = true; }, 15); window.__gd = mpcGastDoel; mpcGastDoel = () => false; }, dak);
     await tot(H.page, h => Math.abs(__s.base - h) < 30 && __s.alpha >= 1, dak.h, 15000).catch(() => {});
     const w = await H.page.evaluate(h => ({ b: __s.base, h, st: __s.state, a: Math.abs(__s.x - world) / (CHAR_H * nowScale()) }), dak.h); console.log(JSON.stringify(w));
     meld(Math.abs(w.b - w.h) < 30, 'staat iedereen boven, dan duikt hij boven op');

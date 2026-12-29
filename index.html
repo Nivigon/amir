@@ -91649,7 +91649,7 @@ function jasBuitBegin(s, k){
 function jasSaboKlaar(s, D){
   if (D.k === 'ton'){                                // de ton valt uit elkaar, en wat erin zat is weg
     D.t.kalebas = false; tonBreek(D.t, D.kant, false);
-    if (mpCoopAanJas() && D.t.mpId != null) pvpZend({ t: 'tonS', id: D.t.mpId, from: D.kant });   // bij de anderen ook; de buit krijgt niemand
+    if (mpCoopAanJas()) pvpZend({ t: 'tonS', id: D.t.mpId, i: D.t.mpId == null && level.tonnen ? level.tonnen.indexOf(D.t.src) : -1, from: D.kant });   // bij de anderen ook; de buit krijgt niemand
     s.mpTon = null; s.state = 'idle'; jasSet(s, 'idle');
     return;
   }
@@ -122412,7 +122412,7 @@ function mpCoopOntvang(m){
   if (m.t === 'lrolG'){ if (!pvp.host) lrolGekozen(m.id, m.wie, m.k); return true; }
   if (m.t === 'lrolU'){ if (!pvp.host) lrolUit(m.id, m.win, m.n); return true; }   // de uitslag
   if (m.t === 'tasvond'){ if (!pvp.host && TASDROP[m.n]) tasKarKrijg(m.n); return true; }      // de host trok een tas (m.n) voor mij uit de kar
-  if (m.t === 'tonS'){ const t = tonnen.find(o => o.mpId === m.id); if (!pvp.host && t) tonBreek(t, m.from, false); return true; }   // een spion sloopte hem (JAS_TON)
+  if (m.t === 'tonS'){ const t = tonnen.find(o => m.id != null ? o.mpId === m.id : m.i >= 0 && level.tonnen && o.src === level.tonnen[m.i]); if (!pvp.host && t && !t.weg){ t.kalebas = false; tonBreek(t, m.from, false); } return true; }   // een spion sloopte hem (JAS_TON)
   if (m.t === 'tonWeg'){ const t = tonnen.find(o => o.mpId === m.id); if (t) t.weg = true; return true; }
   if (m.t === 'rek'){ const r = wapenrekken[0]; if (r && r.n !== m.n){ r.uit = { i: Math.max(0, m.n), t: WAPENREK.uit }; r.n = m.n; } return true; }
   if (m.t === 'sym'){ if (!C.symbolen.some(S => S.id === m.id)) C.symbolen.push({ id: m.id, x: m.x, h: m.h, voor: m.voor }); return true; }
