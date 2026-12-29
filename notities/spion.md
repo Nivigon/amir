@@ -86,15 +86,12 @@ loopt (de tekenlus, dus ook bij een gast), en het laadscherm wacht niet op hem.
 
   Bij een gast in Co-op komt de stand 20 keer per seconde binnen, te weinig voor een stoot van 0,15 s. Hij speelt de beelden daarom zelf af vanaf
   het bericht waarin `steekN` verspringt (`jasGastStap`). Het saboteren is ongewijzigd. Test: `node tools/jasusi_steek_test.js [uitmap]`.
-- **De ren** (`JAS.renPx`, 440 canvas-px/s maal `jasScale()`): zo ver zet zijn voet per seconde op 26 fps, dus hij glijdt
-  op geen enkel scherm (was vast 210 wereld-px/s, de halve snelheid van zijn sprint). Rond 1,5 Amir/s, onder de bandiet en
-  je sprint. De zweefframes die bijna gelijk zijn (1, 2 en 13 tot 15) slaat hij over (`sets.ren.sprong`), anders bleef hij
+- **De ren** (`JAS.renPx`, 640 canvas-px/s maal `jasScale()`, dus even snel op elk scherm): rond 400 wereld-px/s op een laptop, onder de
+  bandiet en je sprint. Was 440; na de proef in Test 108 en 117 overal (Tom, 29-12-2026). De zweefframes die bijna gelijk zijn (1, 2 en 13 tot 15) slaat hij over (`sets.ren.sprong`), anders bleef hij
   in de lucht hangen. Het ankerpunt `ax` staat op het midden van zijn lijf (219, was 153: hij sprong 46 px bij elke wissel
   met de idle en ruim 90 px als hij omdraaide) en `voet` op zijn zolen in de contactframes (421, was 389: hij zakte 30 px
   in de grond).
-  Een level mag een eigen vaart geven: `jasRen` (canvas-px/s, `jasRenPx()`). Nu Test 108 en 117, met 640 (rond 400 wereld-px/s
-  op een laptop), als proef sinds 29-12-2026: Tom vergelijkt daar of zijn passen beter bij zijn vaart passen. Overal elders
-  blijft het 440. `tools/jasusi_steek_test.js` meet beide.
+  `tools/jasusi_steek_test.js` meet zijn vaart.
 - **Dood** (`dood`, 100 frames op 30 fps): het lijk ligt 6 s en vervaagt in 1 s. Er is geen geraakt-animatie.
 - **Het sluipen** (`JAS.sluipPx`, 148 canvas-px/s maal `jasScale()`, rond 100 wereld-px/s op een laptop; was vast 130,
   zo'n 30 procent te snel voor zijn voeten): de clip zette elke houding 1 tot 4 keer neer, onregelmatig, zodat zijn
@@ -111,7 +108,8 @@ loopt (de tekenlus, dus ook bij een gast), en het laadscherm wacht niet op hem.
   op 1,3 keer de snelheid, zodat het licht klinkt), en bij de treffer een vlezige klap (`brutus_speerraak.mp3`) en een klein
   spatje bloed uit zijn borst, vooral bij de treffer vandaan, dat op de grond valt en vervaagt (`jasSpatStart`,
   `jasSpatTeken`; uitgerekend op de klok, zonder stap). Allebei via het tekenblok (`jasLachKijk`), dus bij iedereen in
-  Co-op, en zo hard als `jasHoor` zegt.
+  Co-op, en zo hard als `jasHoor` zegt. Tegelijk met de zwiep een geperst ademstootje (`JAS_FX.adem`, `jasusi_adem.mp3`, 29-12-2026), in drie
+  toonhoogtes uit een zak; niet bij een aanval waarin hij vloekt.
 
 De stem (SPY DATES, ElevenLabs, de bestanden en teksten in `enemies/jasusi/LEESMIJ.md`) speelt het tekenblok
 (`jasLachKijk`), bij iedereen die hem in beeld heeft, op een wissel van zijn stand of set: een groet (ahlan, salaam of
@@ -214,13 +212,16 @@ Tempo (07-12-2026, de aanval voelde te traag): van de ren tot de treffer 0,9 s (
   (saboteren, vechten, stelen) of deze ronde nog toeslaat (`jasKlok`), is de ronde niet om en gaat niemand naar de winkel
   (`jasHoudtRonde`, op verzoek 04-12-2026: hij viel nog aan terwijl het team in de winkel stond). Hij moet dood, of ontsnapt zijn.
 
-## Afzet en herstel als proef (29-12-2026, `level.jasFel`, `JAS_FEL`, alleen Test 117)
+## Afzet, herstel en wankelen (29-12-2026, `JAS_FEL`)
 
-Tom vond in Test 117 sommige dingen raar voelen, en koos deze verbeteringen voor dat level. Zegt Tom ja, dan kunnen ze overal.
+Tom vond in Test 117 sommige dingen raar voelen, en koos deze verbeteringen eerst voor dat level. Sinds 29-12-2026 gelden ze in alle levels
+("ok zet die ook maar live"); de velden `jasFel` en `jasRen` van een level bestaan niet meer. Het oude `herstel` (74 beelden) laadt niet meer,
+maar staat nog op schijf als bron van `herstel2`.
 
 - **Afzet** (state `afzet`): na de onthulling sprong hij van de hurk rechtop (idle) en meteen op volle vaart in de ren, met de dolk ineens in
   zijn andere hand. Nu zakt hij 0,16 s diep in (`jasHangVorm`), en begint de ren op beeld 9: zijn achterste been zet af en de dolk is net als in
   de hurk voor hem. In 0,4 s komt hij op vaart (`jasGang`: benen en plek samen). Staat Amir al binnen bereik, dan steekt hij vanuit de hurk.
+  Heeft hij eerst iets te saboteren (The Raid), dan geen afzet: dan sluipt hij gewoon weg.
 - **Herstel** (set `herstel2`, 24 beelden uit `herstel`): zwaar in de gestrekte arm, een vlotte val, rustig landen; samen 1 s. Zijn muts
   verspringt niet meer van kleur. Hij stapt op beeld 22 in de
   idle in (`rust`: even laag als het eind van `herstel2`) en leunt er in 0,3 s vanaf zijn voeten naartoe (`leun`), anders staat zijn hoofd
@@ -241,8 +242,18 @@ Tom vond in Test 117 sommige dingen raar voelen, en koos deze verbeteringen voor
 - **Wankelen op je blok** (Tom: "wankelen mag erin"; set `wankel`, 24 beelden, 1,2 s, `jasWankel`): vang je zijn steek op met het blok van de
   stokken, dan klapt hij achterover, vliegt de dolk uit zijn hand, vangt hij hem met de andere en stapt hij terug. Het komt in de plaats van
   `herstel2` (state blijft `herstel`), dus hij is al die tijd te raken. De duw is de helft (`blokTerug`), anders rende hij daarna een halve pas
-  terug. Wankelen bij iets anders dan het blok: roep `jasWankel(s)` aan. De set laadt met `JAS.felSets`, dus alleen in Test 117.
+  terug. Wankelen bij iets anders dan het blok: roep `jasWankel(s)` aan. In Co-op meldt een gast zijn
+  blok (`blokG`) en laat de host hem wankelen; de gast ziet het in het volgende bericht.
 - Nakijken: `node tools/jasusi_fel_test.js` en `node tools/jasusi_wankel_test.js` (met een map erbij neemt die het op, `--oud` zonder het wankelen).
+
+## Voetstappen en schaduw (29-12-2026)
+
+- **Voetstappen** (`JAS_STAP`, `jasStapKijk`, in alle levels): hij liep geruisloos. Nu losse stappen uit de renlus van Amir (`amirren.mp3`,
+  `ANDRE.stappen`, zoals bij Andre), 10% hoger. `op` zegt per set in welk beeld zijn voet neerkomt; verandert een set, dan die lijst ook. Rennend
+  met stof (`banLoopStof`), sluipend zacht en alleen dichtbij (`ver`). Via `jasLachKijk`, dus ook bij een gast; als burger vermomd niet.
+- **Schaduw** (`jasSchaduw`): zijn eigen silhouet van de zon of de fakkel af, zoals bij Amir en de bandiet. Het platte ovaal (`drukEllips`)
+  blijft als het druk is, als hij nog een burger is en als hij dood ligt.
+- In ren 8 tot 10 zaten oranje vlekjes op zijn kaftan en een groene zool; met de hand per vlak ingekleurd.
 
 ## Friemelen en jatten (29-12-2026)
 
@@ -272,6 +283,19 @@ zijn buit in zijn handen, lacht een keer en verdwijnt. Twee Grok-clips in `enemi
 - Komt Amir binnen `aggro` (1,4 Amir), of zijn er geen tonnen (meer), dan valt hij gewoon aan. Een ton op een ton slaat hij over.
 - Nakijken: `node tools/jasusi_ton_test.js [uitmap]`, met een uitmap ook beelden voor een filmpje.
 
+## Co-op Survival (29-12-2026, `JAS_COOP`)
+
+- Hij staat in `MP_SOORTEN` (`jasusi`, standaard aan) en trekt mee in de rondes (`notities/survival-trekking.md`). Niet op The Raid (`niet`): daar
+  regelt `RAID_JAS` de spionnen, en staat hij ook niet in de lobby.
+- **Overal opduiken** (`jasCoopPlek`): bij een ton, op de vloer van die ton (straat, galerij of dak); zonder ton op de vloer van een speler. Nooit
+  binnen `vrij` (1,8 Amir) van een speler op dezelfde vloer, en altijd met een vrije weg naar de ton. Een ton op een kraam slaat hij over (te smal), en wie op een kraam staat bereikt hij niet.
+- Dan sloopt hij de ton (zie "Tonnen slopen"). De buit is voor niemand. De host stuurt `tonS`, zodat hij bij iedereen breekt; de gast laat hem ook
+  wiebelen en ziet het stof (`jasGastStap`). Een ton met REVIVE laat hij staan: anders kon je teamgenoot niet terugkomen.
+- Is er geen ton, dan valt hij aan. Kan hij `wacht` (2,5 s) niemand op zijn niveau vinden, of zit hij `vast`, dan verdwijnt hij in het stof
+  (state `duik`, dan niet te raken) en duikt hij bij een speler op (`jasCoopStap`).
+- 10 punten, 2 goud. Hij telt niet mee in de naam van een high score, dus de oude scores blijven staan.
+- Nakijken: `node tools/jasusi_coop_test.js [dye, ishmul of toren]` (solo, elke tonplek, met een vaste tijdstap) en `node tools/mptest.js --jasusi --spelers 2 --soorten jasusi --kaart dye` (met een gast).
+
 ## Uit een burger (29-12-2026, `JAS_BURGER`, Test 117)
 
 - Een spawn met `vermom: 'man'` of `'vrouw'` loopt rond als gewone burger (de beelden van `ARN_VOLK.soort`, met een paar kleuren kleding).
@@ -288,6 +312,20 @@ zijn buit in zijn handen, lacht een keer en verdwijnt. Twee Grok-clips in `enemi
 - De tekstwolk van een spion staat boven zijn health-balk (`jasZegTeken`); eerst dekte de lach de balk af, juist in de seconden na de onthulling.
 - Alleen solo: `vermom` en `doekT` gaan niet mee in de stand van Co-op.
 
+## Sinister Dealings (29-12-2026, `DEAL`, veld `deal`, Test 118)
+
+Tom: een extra straat in The Back Streets die om hem draait. Eerst als testlevel; zegt Tom ja, dan wordt het een straat (`WIJK_LEVELS`).
+
+- `dealStap` loopt de fases af: **vecht** (drie gewone spionnen), **ton** (sla de ton stuk), **drank** (pak de kalebas), **kaart** en **markt**.
+  Tot de kaart kom je niet voorbij `deal.stop`. Na een herstart begint het weer vooraan (`dealReset`).
+- **De kaart** (`#jaskaart`, `dealKaartToon`) zet het spel stil (`paused`), met twee bewegende plaatjes uit de beelden van het spel: een burger die
+  zijn doek afgooit (`dealBurger`) en Jasusi bij een ton (`dealTon`). Enter, spatie, Esc of de knop sluit hem. De tekst staat in `DEAL.kaart`, het Nederlands in `TAAL_NL`.
+- **De markt**: burgers (`vermom`) met `spion: true` of `false`. Anders dan in Test 117 blijft niemand staan om je aan te kijken, dus niets verraadt
+  hem. Een spion gooit zijn doek af 0 tot 1,5 s nadat je dichtbij komt (`DEAL.wacht`, knikkerzak), dus soms pas als je hem voorbij bent.
+- Bij twee tonnen staat hij al te friemelen (`bezig`: zoveel seconden, `ton`: welke). De tijd loopt pas als hij in beeld is. Te laat: ton en kalebas weg.
+- Alleen solo, want de vermomming gaat nog niet over de lijn.
+- Nakijken: `node tools/jasusi_deal_test.js [uitmap] [film]`.
+
 ## Co-op
 
 `jasusis` staat in `MPC_LIJSTEN` (de stand gaat naar de gasten), de update is gewikkeld met `mpcUpdate` (de host denkt per
@@ -301,8 +339,6 @@ voor je uit en een spion die hem openmaakt) en **Loot** (een spion die net iets 
 
 ## Nog open
 
-- Hij staat niet in `MP_SOORTEN`: in andere maps van Co-op Survival komt hij (nog) niet uit de deuren. Een spawn
-  `{x, k: 'jasusi'}` (met `goed: true` vermomd) werkt wel in elk level. De tonnen van Co-op breken nu nog niet door hem bij de gasten.
 - In The Raid komt hij nog niet als gewone burger; dan moeten `vermom` en `doekT` mee naar de gasten. Tom: half dadelverkoper, half burger, en
   onthullen door vijanden pas als ze binnen zijn.
 

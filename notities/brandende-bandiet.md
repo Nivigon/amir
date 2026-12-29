@@ -1,0 +1,47 @@
+# De brandende bandiet: de finishing move van Mwenge
+
+De klap die een bandiet zou doden, wordt een korte film in het spel. Code: de sectie "de brandende bandiet" (`BRB`, `fin...`).
+
+**Stand (29-12-2026):** alleen in het testlevel **Mwenge 16: Burning bandit** (`VUUR_16`, `vuur.finisher: 'altijd'`), daar elke keer.
+Tom keurt eerst hoe het voelt en klinkt. Nog niet in Survival, Co-op of een gewoon level.
+
+## Wat je ziet (5,6 seconden, `regie.json`, `tijd`)
+
+De tijden zijn die van de film; de treffer is `TR`, 0,56 s.
+
+| moment | tijd | wat |
+| --- | --- | --- |
+| `TR` tot `TW` | 0,56 tot 0,68 | de klap raakt, alles staat even stil |
+| `TA`, `TD` | 1,08 en 1,42 | zware stap, de fakkel zit in zijn buik |
+| `TB` | 1,44 | Amir komt overeind en kijkt hem aan, stoom uit zijn neus, het vuur kruipt langs de ribben omhoog |
+| `TX` | 2,36 | vroem: de bandiet staat in brand |
+| `TR2` tot `TU` | 2,78 tot 3,22 | hoofd omlaag, tweede hand erbij, de fakkel er met een ruk uit |
+| `TS`, `TV` | 4,17 en 4,97 | hij valt achterover en ligt |
+| `TV` + 0,25 | 5,22 | de vlammen doven, hij wordt grijs en valt in 1,35 s tot as uiteen (`BRB.as`) |
+| `EIND` | 6,12 | de speler heeft Amir terug; de laatste as waait nog tot ongeveer 8 s weg, en dan is hij uit het spel |
+
+## Hoe het werkt
+
+- **Wanneer** (`finKan`, vanuit `vsTref`): de klap zou hem doden, Amir staat op de grond op dezelfde vloer, en het is een gewone bandiet,
+  chaser, zwarte bandiet of Joyembe. De Duinwacht en de sparringpartner hebben er geen beelden voor.
+- **Het spel staat stil** (`finR`: `dt = 0` in de hoofdlus). Niemand kan Amir raken, toetsen doen niets, de pauze houdt ook het geluid vast.
+- **De bandiet is pas dood in `finEinde`** (`banDoodTel`). Een ronde, teller of eindpoort die op de laatste vijand wacht, wacht dus vanzelf op de film.
+- **Beide kanten**: de film is getekend met Amir rechts van hem; `finR.m` spiegelt. Amir glijdt in 0,11 s naar zijn plek (`BRB.schuif`).
+- **Geheugen**: de vellen zijn groot. Hooguit twee soorten bandiet tegelijk uitgepakt (`finVel`, `finWarm`), alles weg in een ander level.
+- **As** (`finAsMaak`, `finAsKaart`, `finAsTeken`): een masker met een grillige rand vreet hem vanaf de wond naar buiten op, met een gloeiende rand.
+  Waar hij verdwijnt komen vlokken los die uitdoven en wegwaaien. Ook zijn zwaard verdwijnt. Er blijft geen lijk om weg te vegen.
+- **Outfit**: Amir draagt in de film altijd Baobab Smoke. Voor de andere outfits moeten er nog kleuren bij.
+
+## Bouwen
+
+`tools/brandbandiet/bak.py` bakt de goedgekeurde film (v3, `tools/brandbandiet/film/`) om. De werkmap met de geknipte beelden staat op
+`/mnt/project-files/torch-finisher/bouw/`, de originelen van Grok in `karakters/amir/vuur/brandbandiet/bron/`. Het geluid is tijdelijk, met bij de ruk een
+krachtkreet uit Amirs eigen pijnkreet `amirpijn4` (lager en trager: eerst met de tanden op elkaar, dan open) en aan het eind ruisende as
+(`tools/brandbandiet/geluid.py`, `sounds/vuur/brandbandiet_proef.mp3`). Test: `node tools/brandbandiet_test.js`.
+
+## Hierna
+
+- In rondes: alleen als hij de laatste vijand is. Alleen in je eentje soms vaker, met een knikkerzak en nooit een losse kans.
+- Co-op: de andere speler moet de film ook zien.
+- Na de ruk staat de bandiet ongeveer een seconde vrij stijf te branden. Een Grok-clip waarin hij wankelt kan dat verbeteren.
+- Een eigen geluid; de teksten voor ElevenLabs eerst met Tom afstemmen.

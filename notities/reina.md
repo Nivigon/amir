@@ -13,15 +13,23 @@ hetzelfde menu (`REINA_OUD_LEVELS`). Alles hieronder deze kop gaat over de oude 
 
 - **Code**: `s.reina` met `s.nieuw`, dus dezelfde plek in `reinieren`; `REINA_N`, `makeReinaN`, `updateReinaN`, `hitReinaN`,
   `reinaNTeken`, `reinaNLaad`. Spawn `{x, k: 'reina', nieuw: true}`. Geluid en stem zijn van de oude.
-- **Beelden**: `enemies/reina/nieuw/`: 20 webp voor de jab en 24 voor de ren (schilden ingebakken, figuur 420 px) en `nieuw.json` met per stap van de jab het
+- **Beelden**: `enemies/reina/nieuw/`: 20 webp voor de jab, 24 voor de ren, 56 voor de dunk en 60 voor het oude vrouwtje (schilden ingebakken, figuur 420 px) en `nieuw.json` met per stap van de jab het
   beeld (`b`), de duur in ms (`ms`), tot waar haar schild reikt vanaf het midden van haar lijf (`tip`, spritepixels), en het begin van de slag en de raak.
 - **De jab**: uithaal 0,73 s (de waarschuwing), slag 0,21 s, dan terugveren (de slag achterstevoren). Ze begint vanaf `jabAf` 2,2
   Amir. De uitval zit in de code (`uitval` 1,1 Amir, verdeeld met `baan`): ze stopt zodra haar schild bij Amir is, en levert bij
   het terugveren geen terrein in. Na een misser staat ze dus 1,1 Amir verder. Eroverheen springen kan (`hoog`), wegstappen ook.
-- **De ren** (`REINA_N.ren`): 24 beelden, twee passen. Ze rent 1,9 maal de loopsnelheid van Amir (de oude 1,15), want met zulke
-  lange passen glijden haar voeten anders. Het beeld volgt de afgelegde weg (`pas`: een cyclus is 3,15 Amir; `tot` in
+- **De ren** (`REINA_N.ren`): 24 beelden, twee passen. Ze rent 1,75 maal de loopsnelheid van Amir (de oude 1,15), want met zulke
+  lange passen glijden haar voeten anders. Het beeld volgt de afgelegde weg (`pas`: een cyclus is 2,79 Amir; `tot` in
   `nieuw.json` zegt tot waar in de cyclus elk beeld staat). Uit de ren begint ze zonder stoppen de jab en glijdt ze kort uit;
   is ze Amir voorbij, dan remt ze en draait ze om.
+- **Maat**: `REINA_N.hShare` 1,15 Amir (de oude 1,3): ze is een oude vrouw en hoort kleiner te zijn dan N'dondo en Reinier.
+- **De dunk** (`REINA_N.dunk`, `reinaNDunk`, `reinaNDunkStap`): haar aanval van afstand, van 2,9 tot 4,7 Amir, twee van de drie
+  keer (knikkerzak), anders rent ze en jabt ze. Bij de afzet (beeld `af`) ligt vast waar ze landt, dus wegstappen helpt. Ze
+  buigt door tot de schilden op de grond staan (raak vanaf beeld `raak`), dus bukken helpt niet. Kost 2.
+  De beelden hebben elk een eigen maat en plek: `k` in `nieuw.json` is `[x, y, breed, hoog]` vanaf haar voeten. `hg` is de
+  sprong die al in de clip zat, daar komt `boog` bij. Haar lijf schuift in de beelden naar voren: `schuif` zet dat aan het eind om.
+- **Het oude vrouwtje** (`REINA_N.oud`, standen `oud`, `wek`, `zak`): zo wacht ze, laag en gebogen. Binnen `wek` 4,2 Amir, of als
+  je haar slaat, laadt ze op en barst ze los. Na twee of drie aanvallen (zak `na`) zakt ze terug en is ze even open (`open`).
 - **Nog niet**: geraakt en dood (een flits en een duwtje; op is ze na 2 s weer terug, zonder goud of
   kill), de andere aanvallen. Die komen pas als Tom de jab goedkeurt; dan ook de Grok-originelen in `bron/`.
 - **Test**: `node tools/reina_nieuw_test.js`.

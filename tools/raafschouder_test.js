@@ -21,7 +21,7 @@ const srv = http.createServer((q, r) => {
     await page.waitForFunction(() => running && !laadWacht && vuurAan(), null, { timeout: 90000 }); await page.waitForTimeout(500);
   };
   await speel(13);
-  meld(await page.evaluate(() => !!raafImgs && Object.values(raafImgs).every(imgReady)), 'de beelden van de raaf zijn binnen als het level begint');
+  meld(await page.evaluate(() => !!rosaImgs && Object.values(rosaImgs).every(imgReady)), 'de beelden van de raaf zijn binnen als het level begint');
   meld(await page.evaluate(() => level.name === 'Mwenge 14: Ring of Ravens' && rosaAan() && vsBash() && !vsBashKeuze()), 'Mwenge 14 start met de raaf en de basiskit');
   meld(await page.evaluate(() => { const D = rosa.data; return Object.keys(va.data.sets).filter(n => n !== 'renslag').every(n => D.sets[n] && D.sets[n].length === va.data.sets[n].b.length && D.sets[n].every(e => D.vak[e[4] ? 'v' + Math.abs(e[4]) : 'r' + e[2]])); }), 'elk beeld van elke set heeft een plek en een plaatje');
   meld(await page.evaluate(() => ROSA.open.concat(ROSA.slag, ROSA.dicht).every(n => rosa.data.vak['v' + n])), 'elk vleugelbeeld bestaat');

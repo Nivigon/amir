@@ -56,7 +56,7 @@ De beelden, geluiden en het opvliegen komen van de raaf uit `notities/raaf.md`. 
 - **Om en om**: van aanloop tot klap begint Joyembe geen worp (`joyRosaDuikt`), en Rosa krast pas als niemand slaat of werpt (`joyDruk`). Gemeten ongeveer een duik per 9 s;
   onder de helft van Joyembes levens korter (`boos`).
 - **De tell**: tijdens `hang` krast hij en blinkt er een sterretje bij zijn kop, hetzelfde als aan de punt van de kruisboogbandiet (`krbBlink`); bij de duik schreeuwt hij.
-- **Raken** (`joyRosaGeraakt`, `JOY.rosaRaak`): alles van Amir raakt hem, vijanden nooit (Tom). Steek, slag, zwaai, duw en schouderstoot: in de tekenlus van de bandieten
+- **Raken** (`joyRosaGeraakt`, `JOY.rosaRaak`): alles van Amir raakt hem, behalve de lage zwaai (die gaat over de grond, Tom), vijanden nooit. Steek, slag, duw en schouderstoot: in de tekenlus van de bandieten
   (`joyRosaSteek`: wie voor Amir laag genoeg is, want de speer gaat op borsthoogte onder hem door; gemeten: steken in de eerste 0,2 s van de duik raakt). Een worp raakt hem
   overal. De fakkel en het vuur van Torch: `joyRosaVeeg` in `vsKegel` en de klap. De slangen, mieren en zak van Kivuli liggen op de grond en komen niet bij hem.
 - **Geen levensbalk** (die zou misleiden): een korte stop, een witte flits (`raafWitTeken`), een ster (`joyRosaSter`) en veren. Een treffer is genoeg: `schok`, `vlucht` naar een boom en
@@ -84,7 +84,7 @@ uit `tools/gen-klein.py` voor alleen die mappen, en `tools/gen-offline-manifest.
 
 ## Nakijken
 
-`node tools/joyembe_test.js [map] [--deel missie|gevecht|wacht|mislukt|sjaal|muur|sandbox|survival|ronde|beloning] [--klein]`. `python3 tools/joyembe_maak.py vel.png` maakt een vel van al zijn beelden. In de sandbox staan de knoppen onder Joyembe (`sbJoyembe`).
+`node tools/joyembe_test.js [map] [--deel missie|gevecht|wacht|mislukt|sjaal|muur|fc|jaag|ring|sandbox|survival|ronde|beloning] [--klein]`. `python3 tools/joyembe_maak.py vel.png` maakt een vel van al zijn beelden. In de sandbox staan de knoppen onder Joyembe (`sbJoyembe`).
 
 Survival en Co-op: `--deel survival`, `ronde` en `beloning` (alleen spelen, elk een eigen potje, ze kunnen naast elkaar; `--klein` is veel sneller), en met zijn
 tweeen `node tools/mptest.js --missie --cb --leeg --spelers 2` (met `--weg`: de helper stapt uit).
@@ -97,6 +97,7 @@ Nog niet in Survival, Co-op, Test 1 en de sandbox: Tom probeert het eerst. Akkoo
 - **De wachten** (`lwMuurStap`): een staat voor Joyembe aan jouw kant, de ander erachter, allebei met het schild naar je toe. Kom je binnen `bij` Amir van Joyembe, dan valt de voorste
   aan; binnen `bijAchter` ook de achterste. Verder dan `grens` van hem gaan ze niet, dan lopen ze (achteruit) terug. Kom je aan de andere kant, dan is de achterste vanzelf de voorste.
 - **Klappen opvangen** gaat vanzelf: de voorste staat in de weg, dus een speer van ver komt op zijn schild.
+- **Full Circle** werkt hier ook zonder Co-op (`fcVrij` in het level, `fcModus`): slaat een wacht mis, dan is je steek de draai. Op zijn schild telt die als een gewone klap (een halve stand).
 - **Joyembe** (`joyMuurStap`): zolang er een wacht leeft loopt hij langzaam op (`opruk`) tot `houd` Amir en werpt hij dolken, gemeten ongeveer een per 3 s. Zijn zwaard alleen als
   je binnen `JOY.dichtbij` staat. Zijn beide wachten dood, dan vecht hij zoals in Test 1. Zes levens (`JOY.hp`), en meer rust tussen de dolken (`rosaJaag.worpT`, `muurT`), omdat Rosa nu meevecht.
 
