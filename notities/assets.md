@@ -21,6 +21,7 @@ Welk script draai je na welke wijziging:
 - **Slangen** (zand, roet, knock) → `tools/slang_kleur.py`; veranderen de kleuren, dan ook `tools/slang_kaart.py` (de grote slangen op de kaarten van The Snake Pit, `enemies/slang_kaart/`) en `gen-offline-manifest.py`
 - **Het opengeslagen Kill Book** (`design/killbook/open_boek.webp`, uit `design/killbook/bron/`) → `python3 tools/killbook_boek.py`, daarna `gen-offline-manifest.py`. Geen kleine versie nodig.
 - **Een portret in het Kill Book** (een vijand erbij, of een nieuw beeld) → `python3 tools/killbook_portret.py`, daarna `gen-offline-manifest.py`. Geen kleine versie nodig.
+- **Het houten zwaard van de sparringpartner** (`enemies/bandiet_hout/`) → `python3 tools/bandiet_hout.py` (doet `klein/` zelf mee), daarna `gen-offline-manifest.py`; ook na een nieuwe run, slag, idle of flinch van de bandiet
 - **Elite-garde** → `tools/bandiet_elite_kleur.js`, daarna `gen-klein.py` en `gen-offline-manifest.py`
 - **Kooi-plaat van de kooiman** → `tools/kooi_kleur.py`, daarna `gen-klein.py` en `gen-offline-manifest.py`
 - **Schildbandiet** → `tools/schildman_kleur.py`, daarna `gen-klein.py` en `gen-offline-manifest.py`. Het bandietpalet is zijn standaard: elke nieuwe export (lijf, schild, executie) zet je in de speelmap en haal je meteen door dit script, ook als er niemand om de kleuren vraagt. Het zet frames in de oude kleuren eerst in `enemies/schildbandiet/bron/` (de oude kleuren blijven bewaard), kleurt ze om en meldt FOUT als er nog een in de oude kleuren staat

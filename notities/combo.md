@@ -15,9 +15,14 @@ duw zonder schade. Nu verdien je hem door een opening te maken of te lezen. Hij 
   je, dan wordt die steek de draaislag (`startAttack`: `fcModus`, `fcOpenDoel`, `comboStart`, `fcSoort`). 1 schade en
   de kleine terugslag `FC.terug` (bandiet 750 px/s, 0,6 s rust en 0,6 s traag; schildbandiet 1,6 keer zijn flinch-duw).
 - **Open** is een vijand uit `STOF_SOORTEN` (bandiet, schildbandiet, kruisboogbandiet, zweepman, kooiman, slang) die
-  binnen `FC.bereik` (300 sprite-eenheden) voor Amir op zijn hoogte staat en verblind is (`s.verblind`, het stof) of net
-  mis sloeg: `fcOpenZet` zet `s.fcOpenTot` op `FC.openT` (0,9 s) als de slag van de bandiet afloopt zonder `hitUsed`, of
+  binnen `FC.bereik` (330 sprite-eenheden, tot 29-12-2026 300: na een rol sta je net buiten 300) voor Amir op zijn hoogte staat en verblind is (`s.verblind`, het stof) of net
+  mis sloeg: `fcOpenZet` zet `s.fcOpenTot` op `FC.openT` (0,9 s) als de bandiet mist, of
   de strike van de schildbandiet zonder `geraaktAmir`. Een verblinde vijand krijgt er de dubbele treffer van het stof bij.
+- **Het moment bij de bandiet** (Tom, 29-12-2026): open zodra hij in zijn haal langs Amir is (`langs`, zijn rug naar hem toe), of
+  na zijn laatste raakframe (`BAN.raak`) als hij voor Amir blijft, tot `FC.openT` na het eind van zijn slag (`banSlagRest`). Zolang
+  blijft hij met zijn rug naar Amir uithijgen (`s.rugT`; waar Full Circle er is 0,9 s, elders `BAN_NA_SLAG`). Laat het venster niet
+  eerder sluiten: een rol door hem heen duurt langer dan 0,9 s vanaf het passeren, dan haal je hem nooit (gemeten).
+- **Aan het eind van zijn bereik** stapt Amir in de draai iets verder door (`fcStapVoor`, `FC.raakTot`), anders begon hij wel maar raakte hij niets.
 - **In de les** (Test 115, 29-12-2026): het level-veld `fcLes` zet hem aan zonder Co-op; ook een blinde oefenpop is dan open. Zie `notities/tutorial.md`.
 - **Onkwetsbaar in de draai** (op verzoek van de opdrachtgever, 4 december 2026): zolang de draaislag van Full Circle loopt
   is Amir onkwetsbaar, en nog `FC.naOnkw` (0,4 s) erna om los te komen, zonder knipperen (`invuln` en `invulnStil` in
