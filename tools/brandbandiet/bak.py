@@ -13,11 +13,15 @@ karakters/amir/vuur/brandbandiet/:
   ribben.webp             het licht van binnen
   zwaard*.webp            zijn zwaard dat op de grond valt
 
-  python3 tools/brandbandiet/bak.py [werkmap]        standaard /tmp/bouw
+  python3 tools/brandbandiet/bak.py [werkmap]          standaard /tmp/bouw
+  python3 tools/brandbandiet/bak.py [werkmap] licht    dezelfde set op 55% in de map licht/, voor light mode (het Chromebook-profiel)
+
+De vellen staan in bladen op volgorde van de film (amir_0.webp, amir_1.webp, ...): zo heeft de videochip per moment een of twee kleine
+bladen nodig in plaats van twee vellen van 36 MB. De plek van een cel is [x, y, b, h, dx, dy], zijn blad staat in amirP en bandietP.
 """
 import sys, os, json, math
 W = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else '/tmp/bouw'); HIER = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.dirname(os.path.dirname(HIER))
-UIT = os.path.join(REPO, 'karakters/amir/vuur/brandbandiet/')
+LICHT = 'licht' in sys.argv[2:]; UIT = os.path.join(REPO, 'karakters/amir/vuur/brandbandiet/' + ('licht/' if LICHT else ''))
 sys.path[:0] = [W, os.path.join(REPO, 'tools')]
 os.chdir(W); sys.argv = sys.argv[:1]
 import film13 as F, numpy as np, cv2
@@ -26,7 +30,7 @@ from functools import lru_cache
 from kooiman_kleur import naar_hsv, hertint
 from bandiet_as_kleur import recolor as asK
 import joyembe_maak as J
-R = 1.1                        # pixels in het vel per filmpixel (op 1920x1080 is een filmpixel een schermpixel)
+R = .6 if LICHT else 1.1       # pixels in het vel per filmpixel (op 1920x1080 is een filmpixel een schermpixel)
 FS = 60; ENT, GR = F.ENT, F.GR
 r2 = lambda v, n=1: round(float(v), n)
 
@@ -46,18 +50,23 @@ def warp(S, M, vak=None):                # S bgra, M: bron -> film (ten opzichte
     return np.clip(U, 0, 255).astype(np.uint8), int(x0 + xs[0]), int(y0 + ys[0])
 
 
-def pak(cellen, breed=2400):   # rijen van gelijke hoogte achter elkaar; geeft het vel en per cel [x, y, b, h, dx, dy]
-    orde = sorted(range(len(cellen)), key=lambda i: -cellen[i][0].shape[0]); x = y = rij = 0; plek = {}
-    for i in orde:
+def pak(cellen, volg=None, breed=1200 if LICHT else 2000, hoog=500 if LICHT else 1000):   # bladen op volgorde van de film; geeft de bladen, per cel [x, y, b, h, dx, dy] en zijn blad
+    x = y = rij = blad = 0; plek = {}; maat = {}
+    for i in volg or range(len(cellen)):
         h, b = cellen[i][0].shape[:2]
         if x + b > breed: x = 0; y += rij + 2; rij = 0
-        plek[i] = (x, y); x += b + 2; rij = max(rij, h)
-    V = np.zeros((y + rij, breed, 4), np.uint8)
-    for i, (px, py) in plek.items(): c = cellen[i][0]; V[py:py + c.shape[0], px:px + c.shape[1]] = c
-    return V, [[*plek[i], c[0].shape[1], c[0].shape[0], c[1], c[2]] for i, c in enumerate(cellen)]
+        if y + h > hoog: blad += 1; x = y = rij = 0
+        plek[i] = (x, y, blad); x += b + 2; rij = max(rij, h); maat[blad] = max(maat.get(blad, 0), y + h)
+    V = [np.zeros((maat[k] + maat[k] % 2, breed, 4), np.uint8) for k in range(blad + 1)]
+    for i, (px, py, k) in plek.items(): c = cellen[i][0]; V[k][py:py + c.shape[0], px:px + c.shape[1]] = c
+    return V, [[*plek[i][:2], c[0].shape[1], c[0].shape[0], c[1], c[2]] for i, c in enumerate(cellen)], [plek[i][2] for i in range(len(cellen))]
 
 
 def bewaar(V, naam, q=88): Image.fromarray(cv2.cvtColor(V, cv2.COLOR_BGRA2RGBA)).save(UIT + naam, quality=q, method=6, alpha_quality=95); print(naam, V.shape, os.path.getsize(UIT + naam) // 1024, 'kB')
+
+
+def bladen(V, naam, q=88):
+    for k, v in enumerate(V): bewaar(v, f'{naam}_{k}.webp', q)
 
 
 KOPX = np.array([8., -4.])     # van zijn oog naar het midden van zijn hoofd, als hij achterover leunt
@@ -137,7 +146,7 @@ def main():
         P = lambda p: [r2(p[0] - ENT), r2(p[1] - GR)] if p else [0, 0]
         rijen.append([a, r2(x0 - ENT), b, r2(K[2]), r2(fx - ENT), r2(fy - GR), r2(h % 360), *P(w), *P(as_ if K[0] == 'c' else None), *P(o1), *P(o2)])
     # de cellen van Amir: de kalebas gaat apart, op zijn plek per beeld
-    cel = [warp(F.lees(f'a{m}/{f:03d}.png'), [[F.SG, 0, 0], [0, F.SG, -F.GG[m][f] * F.SG]]) for m, f in ak]; V, A = pak(cel); bewaar(V, 'amir.webp')
+    cel = [warp(F.lees(f'a{m}/{f:03d}.png'), [[F.SG, 0, 0], [0, F.SG, -F.GG[m][f] * F.SG]]) for m, f in ak]; V, A, AP = pak(cel); bladen(V, 'amir')
     for q, (m, f) in zip(A, ak): q += [r2((F.GJ[m][0][f] + 22) * F.SG), r2((-F.GG[m][f] + F.GJ[m][1][f] + 22) * F.SG)]
     # de bandiet: de gewone laag, en de achterkant van het gat als eigen cellen erachter
     sl = list(bk); onder = [('u', f) if s == 'c' else None for s, f in sl]; cel = []; plekU = []
@@ -145,24 +154,24 @@ def main():
     for s in onder:
         c = warp(*bandiet_cel(*s)) if s else None; plekU.append(-1 if c is None else len(cel))
         if c is not None: cel.append(c)
-    V, B = pak(cel); bewaar(V, 'bandiet.webp')
+    V, B, BP = pak(cel, [k for i, p in enumerate(plekU) for k in (i, p) if k >= 0]); bladen(V, 'bandiet')
     for var in ('as', 'elite', 'joyembe'):         # dezelfde cellen, dus een lijst plekken voor alle vier
-        X = np.zeros_like(V)
-        for q, s in zip(B, sl + [o for o, p in zip(onder, plekU) if p >= 0]):
-            S, M = bandiet_cel(*s, var); c = warp(S, M, q); X[q[1]:q[1] + q[3], q[0]:q[0] + q[2]] = c
-        bewaar(X, f'bandiet_{var}.webp')
+        X = [np.zeros_like(v) for v in V]
+        for q, k, s in zip(B, BP, sl + [o for o, p in zip(onder, plekU) if p >= 0]):
+            S, M = bandiet_cel(*s, var); c = warp(S, M, q); X[k][q[1]:q[1] + q[3], q[0]:q[0] + q[2]] = c
+        bladen(X, f'bandiet_{var}')
     Z = [zaden([s] + ([o] if o else [])) for s, o in zip(sl, onder)]
     # de gloeiende binnenrand, op halve maat
-    rd = np.zeros_like(V)
-    for q in B[:len(sl)]:
-        m = V[q[1]:q[1] + q[3], q[0]:q[0] + q[2], 3] / 255.; p = np.pad(m, 8); ra = np.clip(p - np.clip(cv2.GaussianBlur(p, (0, 0), 1.6) * 2 - 1, 0, 1), 0, 1) * p; ra = ra[8:-8, 8:-8]
-        rd[q[1]:q[1] + q[3], q[0]:q[0] + q[2]] = np.dstack([np.full(m.shape, 20), np.full(m.shape, 105), np.full(m.shape, 235), ra * 255]).astype(np.uint8)
-    bewaar(cv2.resize(rd, None, fx=.5, fy=.5, interpolation=cv2.INTER_AREA), 'rand.webp', 70)
+    rd = [np.zeros_like(v) for v in V]
+    for q, k in zip(B[:len(sl)], BP):
+        m = V[k][q[1]:q[1] + q[3], q[0]:q[0] + q[2], 3] / 255.; p = np.pad(m, 8); ra = np.clip(p - np.clip(cv2.GaussianBlur(p, (0, 0), 1.6) * 2 - 1, 0, 1), 0, 1) * p; ra = ra[8:-8, 8:-8]
+        rd[k][q[1]:q[1] + q[3], q[0]:q[0] + q[2]] = np.dstack([np.full(m.shape, 20), np.full(m.shape, 105), np.full(m.shape, 235), ra * 255]).astype(np.uint8)
+    bladen([cv2.resize(v, None, fx=.5, fy=.5, interpolation=cv2.INTER_AREA) for v in rd], 'rand', 70)
     # de vlam: 22 beelden, voet op (vx, vy) in de cel; hoogte h in de film is h/700 maal het bronbeeld
-    sv = 230 / 700; vs = [cv2.resize(S, None, fx=sv, fy=sv, interpolation=cv2.INTER_AREA) for S in F.VL]; al = np.max([v[..., 3] for v in vs], 0) > 8; ys, xs = np.where(al); x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
+    VH = 115 if LICHT else 230; sv = VH / 700; vs = [cv2.resize(S, None, fx=sv, fy=sv, interpolation=cv2.INTER_AREA) for S in F.VL]; al = np.max([v[..., 3] for v in vs], 0) > 8; ys, xs = np.where(al); x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
     b, h = int(x1 - x0), int(y1 - y0); V = np.zeros((h * 3, b * 8, 4), np.uint8)
     for i, v in enumerate(vs): V[i // 8 * h:(i // 8 + 1) * h, i % 8 * b:(i % 8 + 1) * b] = np.clip(v[y0:y1, x0:x1], 0, 255)
-    bewaar(V, 'vlam.webp'); vl = dict(n=22, kol=8, b=b, h=h, x=r2(465 * sv - x0), y=r2(770 * sv - y0), hoog=230, zacht=[r2(570 * sv - y0), r2(800 * sv - y0)])
+    bewaar(V, 'vlam.webp'); vl = dict(n=22, kol=8, b=b, h=h, x=r2(465 * sv - x0), y=r2(770 * sv - y0), hoog=VH, zacht=[r2(570 * sv - y0), r2(800 * sv - y0)])
     # het licht van binnen: u langs zijn romp (van de wond omhoog), v dwars
     H_, B_ = 240, 120; u = 1.45 - np.arange(H_)[:, None] / H_ * 2.1; v = (np.arange(B_)[None] - B_ / 2) / (B_ / 2) * 1.6
     g = np.exp(-(np.maximum(0, u - 1.25) / .10) ** 2 - (np.maximum(0, -u) / .30) ** 2 - (v / 1.05) ** 4); rb = .5 + .5 * np.cos(2 * np.pi * (u + .16 * v * v) / .17)
@@ -175,7 +184,7 @@ def main():
     for n in range(16):
         t0 = F.TB + .44 + n * .022; m, f, x = F.gbeeld(min(t0, F.TX)); nx = x + float(np.interp(f, [25, 27], [638, 652])) * F.SG; ny = GR - (F.GG[m][f] - float(np.interp(f, [25, 27], [118, 110]))) * F.SG
         neus.append([r2(nx - ENT), r2(ny - GR), r2(np.random.default_rng(900 + n).uniform(0, 5))])
-    j = dict(fps=FS, R=R, t0=r2(T[0], 4), tijd={k: r2(getattr(F, k), 4) for k in 'TR HS TW TA TD TB TX TR2 TU TS TV EIND'.split()}, vgl=r2(F.U, 4), rij=rijen, amir=A, bandiet=B, nb=len(sl), soort=[s for s, _ in sl], beeld=[f for _, f in sl], onder=plekU,
+    j = dict(fps=FS, R=R, t0=r2(T[0], 4), tijd={k: r2(getattr(F, k), 4) for k in 'TR HS TW TA TD TB TX TR2 TU TS TV EIND'.split()}, vgl=r2(F.U, 4), rij=rijen, amir=A, amirP=AP, bandiet=B, bandietP=BP, bladen=[max(AP) + 1, max(BP) + 1], nb=len(sl), soort=[s for s, _ in sl], beeld=[f for _, f in sl], onder=plekU,
              lig=[z[0] for z in Z], zaad=[z[1] for z in Z], brand=[[round(q, 3) if not isinstance(q, bool) else int(q) for q in b] for b in F.BR], vlam=vl, boog=boog, boogT=[r2(bt[0], 4), .005], neus=neus)
     json.dump(j, open(UIT + 'regie.json', 'w'), separators=(',', ':')); print('regie', os.path.getsize(UIT + 'regie.json') // 1024, 'kB', len(ak), 'beelden Amir', len(sl), 'bandiet', len(rijen), 'rijen')
 
