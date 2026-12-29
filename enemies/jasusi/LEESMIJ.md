@@ -28,6 +28,7 @@ De frames staan op 256 kleuren per frame (`tools/figuur_palet.py`, 26-12-2026); 
 | `ren` | 24 | lus | renlus (voor een gevecht, op weg naar een speler) |
 | `sluip` | 68 | lus | sluiplus (op weg naar de poort of het hoofdgebouw) |
 | `herstel2` | 24 | eenmalig | keuze uit `herstel` met een eigen duur per beeld en een rustige muts (`JAS_FEL`, alleen Test 117) |
+| `wankel` | 24 | eenmalig | zijn steek ketst af op je blok: achterover, de dolk los en weer gevangen, een stap terug (`jasWankel`, alleen Test 117) |
 | `friemel` | 51 | lus | saboteren: stiekem friemelen, schouder naar de camera (duur per beeld in `JAS.sets.friemel.ms`) |
 | `buit` | 32 | eenmalig | met zijn buit in zijn handen lachen; het voorwerp zit er niet in (`JAS_BUIT`) |
 | `buithand` | 32 | hoort bij `buit` | alleen de vingers die voor het voorwerp zitten, zelfde nummers |

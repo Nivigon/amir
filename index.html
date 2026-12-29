@@ -90925,6 +90925,9 @@ const JAS = {
     // herstel2 (29-12-2026, alleen met jasFel, JAS_FEL): 24 beelden van herstel met een eigen duur: zwaar in de gestrekte arm, een vlotte val,
     // rustig landen; samen even lang (1 s), en zijn muts verspringt niet meer van kleur
     herstel2: { n: 24, c: 480, voet: 407, ax: 270, vloei: 0.16, ms: [150, 48, 42, 34, 28, 24, 22, 20, 20, 20, 22, 24, 28, 36, 32, 28, 28, 30, 34, 40, 48, 60, 70, 112] },
+    // wankel (29-12-2026, alleen met jasFel): zijn steek ketst af op het blok van de stokken: hij klapt achterover, de dolk vliegt uit zijn hand,
+    // hij vangt hem met zijn andere hand en stapt terug. In plaats van herstel2, 1,2 s open. Sluit aan op aanval 109 tot 122 (jasWankel)
+    wankel:  { n: 24, c: 480, voet: 407, ax: 270, vloei: 0.16, ms: [34, 40, 40, 80, 34, 46, 38, 34, 40, 45, 45, 45, 45, 45, 45, 45, 45, 45, 45, 45, 50, 60, 70, 120] },
     // inzet (07-12-2026): vanuit de ren afremmen en doorzakken in de hurk, een eigen Grok-clip, in plaats van rechtop in aanval 0
     // te springen. Begint op de maat en plek van ren 22, en gaat de aanval in op frame naar (12: even diep, daarna zakt hij verder
     // door in de tell). reis: zo ver (canvas-px) komt hij naar voren, reisF hoe ver per frame (zijn romp gemeten); ax is de plek
@@ -90966,7 +90969,7 @@ const JAS = {
   },
   vermomSets: ['doek', 'doekweg'], // laden alleen als er een spion vermomd als burger is (vermom)
   raidSets: ['friemel', 'buit'],   // laden alleen in The Raid (en in de sandbox): alleen daar saboteert en steelt hij
-  felSets: ['herstel2'],           // alleen in een level met jasFel (Test 117)
+  felSets: ['herstel2', 'wankel'], // alleen in een level met jasFel (Test 117)
   goedSets: ['groet', 'aanbied', 'onthul', 'loop', 'kijk'],   // laden pas als er een vermomde spion is
   vredeSets: ['groet', 'aanbied', 'loop', 'kijk'],            // meer speelt een vreedzame dadelverkoper (vrede) nooit: jasLaad('vrede')
   // het tempo van de aanval staat in JAS_STEEK
@@ -91077,6 +91080,7 @@ const JAS_FEL = {
   ren: 9, vloei: 0.06,             // de afzet: het renbeeld met zijn achterste been gestrekt en de dolk voor
   op: 0.4, begin: 0.45,            // in zoveel s van dit deel naar zijn volle vaart (benen en plek samen, dus hij glijdt niet)
   vol: 0.68,                       // zo ver (Amir) blijft hij in zijn uitval van Amir af (anders JAS_STEEK.vol)
+  blokTerug: 0.5,                  // zo veel van de gewone duw van het blok (STOK.blokTerug): meer, en hij rende na het wankelen een halve pas naar je terug
   cool: 0.7                        // zo lang staat hij na zijn herstel klaar voor hij weer steekt (anders JAS.cool)
 };
 function jasFel(){ return !!(level && level.jasFel); }
@@ -91084,6 +91088,8 @@ function jasFel(){ return !!(level && level.jasFel); }
 function jasGang(s){ return s.gang == null ? 1 : JAS_FEL.begin + (1 - JAS_FEL.begin) * Math.min(1, s.gang / JAS_FEL.op); }
 JAS_STEEK.duur = {}; JAS_STEEK.na = {};
 JAS_STEEK.reeks.forEach(([f, d], i, R) => { JAS_STEEK.duur[f] = d; JAS_STEEK.na[f] = i + 1 < R.length ? R[i + 1][0] : JAS.sets.aanval.n; });
+// zijn steek ketst af op het blok van de stokken (stokBlokGestuit): achterover wankelen, en daarna de gewone rust (state herstel)
+function jasWankel(s){ s.state = 'herstel'; jasSet(s, 'wankel'); s.veeg = null; s.naad = null; s.knock *= JAS_FEL.blokTerug; }
 // begint de aanval: hoe lang hij blijft hangen
 function jasSteekBegin(s){ s.hitUsed = false; s.steekN = (s.steekN || 0) + 1; s.houd = jasKnikker('houd', () => JAS_STEEK.houd.slice()); s.veeg = null; }
 // de uitval van dit beeld, en het stof als hij landt; hij stopt vlak voor Amir
@@ -101686,7 +101692,7 @@ function loop(now){
           if (!s.hitUsed && invuln <= 0 && !dead && hitBy(zbox, pbox)){
             s.hitUsed = true; const vang = stokBlok.vang; tlogHint('jasusis', s); hurtPlayer(s.x < playerX());
             if (!pvp) hitstop = Math.max(hitstop, JAS_STEEK.stop);   // raak: het beeld hapert even
-            if (stokBlok.vang !== vang) stokBlokGestuit(s);
+            if (stokBlok.vang !== vang){ stokBlokGestuit(s); if (jasFel()) jasWankel(s); }
           }
         }
         if (showBoxes){
