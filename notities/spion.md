@@ -92,7 +92,7 @@ loopt (de tekenlus, dus ook bij een gast), en het laadscherm wacht niet op hem.
   in de lucht hangen. Het ankerpunt `ax` staat op het midden van zijn lijf (219, was 153: hij sprong 46 px bij elke wissel
   met de idle en ruim 90 px als hij omdraaide) en `voet` op zijn zolen in de contactframes (421, was 389: hij zakte 30 px
   in de grond).
-  Een level mag een eigen vaart geven: `jasRen` (canvas-px/s, `jasRenPx()`). Nu alleen Test 108, met 640 (rond 400 wereld-px/s
+  Een level mag een eigen vaart geven: `jasRen` (canvas-px/s, `jasRenPx()`). Nu Test 108 en 117, met 640 (rond 400 wereld-px/s
   op een laptop), als proef sinds 29-12-2026: Tom vergelijkt daar of zijn passen beter bij zijn vaart passen. Overal elders
   blijft het 440. `tools/jasusi_steek_test.js` meet beide.
 - **Dood** (`dood`, 100 frames op 30 fps): het lijk ligt 6 s en vervaagt in 1 s. Er is geen geraakt-animatie.
@@ -213,6 +213,19 @@ Tempo (07-12-2026, de aanval voelde te traag): van de ren tot de treffer 0,9 s (
 - Een vermomde spion telt niet mee voor het einde van een ronde (geen `mpSoort`). Een onthulde spion wel: zolang hij leeft
   (saboteren, vechten, stelen) of deze ronde nog toeslaat (`jasKlok`), is de ronde niet om en gaat niemand naar de winkel
   (`jasHoudtRonde`, op verzoek 04-12-2026: hij viel nog aan terwijl het team in de winkel stond). Hij moet dood, of ontsnapt zijn.
+
+## Afzet en herstel als proef (29-12-2026, `level.jasFel`, `JAS_FEL`, alleen Test 117)
+
+Tom vond in Test 117 sommige dingen raar voelen, en koos deze verbeteringen voor dat level. Zegt Tom ja, dan kunnen ze overal.
+
+- **Afzet** (state `afzet`): na de onthulling sprong hij van de hurk rechtop (idle) en meteen op volle vaart in de ren, met de dolk ineens in
+  zijn andere hand. Nu zakt hij 0,16 s diep in (`jasHangVorm`), en begint de ren op beeld 9: zijn achterste been zet af en de dolk is net als in
+  de hurk voor hem. In 0,4 s komt hij op vaart (`jasGang`: benen en plek samen). Staat Amir al binnen bereik, dan steekt hij vanuit de hurk.
+- **Herstel** (set `herstel2`, 24 beelden uit `herstel`): zwaar in de gestrekte arm, een vlotte val, rustig landen; samen 1 s. Zijn muts
+  verspringt niet meer van kleur. Hij stapt op beeld 22 in de
+  idle in (`rust`: even laag als het eind van `herstel2`) en leunt er in 0,3 s vanaf zijn voeten naartoe (`leun`), anders staat zijn hoofd
+  kort dubbel. Daarna 0,7 s rust (was 0,25), en in zijn uitval blijft hij 0,68 Amir van je af (was 0,45).
+- Nakijken: `node tools/jasusi_fel_test.js`.
 
 ## Friemelen en jatten (29-12-2026)
 
