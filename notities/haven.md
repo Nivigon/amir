@@ -52,3 +52,21 @@ Een spelbeeld van Kofara als enige referentie gaf Grok meteen de goede stijl. Vo
 
 `node tools/haven_test.js` (of een deel: `lopen`, `springen`, `boot`, `deuren`), en `node tools/haven_test.js foto <map>` voor schermbeelden bij dag, avond en nacht.
 De maten van de hof zijn gedeeld: draai na een wijziging aan `vh`-functies ook `tools/verfhof_test.js`.
+
+## Het geluid van het rad
+
+`HAVEN.geluid`, `hvGeluid` (elk beeld), `hvKlSpeel` (losse geluiden), in `sounds/haven/`. Tom koos ze uit vier versies per geluid (29-12-2026).
+
+| bestand | wanneer |
+| --- | --- |
+| `bak` (lus) | zolang een bak de straal opvangt; de toon loopt op met hoe vol hij is |
+| `val` (lus) | als de straal onder de kade in het water valt; zacht zolang hij nog onderweg is |
+| `rad` (lus) | zolang het rad draait; trager en zachter als het uitloopt (sluis dicht) |
+| `leeg` | een keer per bak die begint te gieten |
+| `piep` | op het keerpunt van een flinke zwaai, hooguit eens per 2,6 s |
+
+- Bij het rad (tot 2 Amir) op volle sterkte, daarna zachter. Binnen in de molen gedempt, met vooral het hout; in het pakhuis bijna niets.
+- De knop `Wheel sound` linksboven opent de schuiven (`hvMixZet`): een per geluid en `Total`. De standen blijven bewaard in de browser
+  (`amir_haven_geluid`); `Copy` zet ze op het klembord, `Reset` zet ze terug op `HAVEN.geluid.vol`. Heeft Tom de standen vast, zet ze dan daar neer en haal de knop weg.
+- De lussen hebben 0,3 s van zichzelf voor en achter, zodat je de stilte van een mp3 niet hoort: `tools/haven_geluid.py` maakt ze uit `sounds/haven/bron/`.
+- Test: `node tools/haven_test.js geluid`.

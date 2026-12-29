@@ -178,8 +178,8 @@ payoff komt als hij de speer krijgt). Alle teksten staan in het project: `claude
 ## De gids neemt de tijd (29-12-2026)
 
 Het spoor is een opname van Amir, en die reageert meteen op de toetsen. Daardoor had de gids bijna geen aanzet en geen nasleep: in een
-beeld op volle vaart, en in een beeld weer stil. `tools/gids_timing.py` geeft een stuk van The First Hunt een eigen verloop en schrijft dat
-in `mentor_spoor.json` en `gids.json`. Nog een keer draaien geeft hetzelfde; draai hem altijd als laatste, na `gids_bouw.py` en `gids_glad.py`.
+beeld op volle vaart, en in een beeld weer stil. `tools/gids_timing.py` geeft de stukken een eigen verloop en schrijft dat
+in `mentor_spoor.json` en `gids.json` (en in die van The Spear en The Blind Strike: `mentor_spoor_2.json`, `spoor_2.json` en zo verder). Nog een keer draaien geeft hetzelfde; draai hem altijd als laatste, na `gids_bouw.py` en `gids_glad.py`.
 
 - **Stuk 0, de sprong over de steen** (goedgekeurd door Tom): omdraaien en kort inzakken, optrekken, 0,27 s diep inzakken voor de steen, de
   sprong even hoog en even lang als eerst, de landing 0,4 s vasthouden, uitlopen, afremmen en rechtop komen. Samen 3,1 s (was 2,4).
@@ -193,7 +193,13 @@ in `mentor_spoor.json` en `gids.json`. Nog een keer draaien geeft hetzelfde; dra
   landing, dan rustig op gang en de hele weg laag. Alleen sluipframe 13 tot 55: in 56 tot 12 komt hij hoger en stak zijn knot midden in de
   stam boven de rand uit. Eruit: laag blijven en uit de hurk weg met `groot` (de hurk van `sprong` 1 tot 3 heeft de speer rechtop, dan klapte
   die heen en weer). Samen 7,0 s (was 6,3). De voorkant van de stam gaat voor hem open (`holstamGids`, zie `notities/wegwijzers.md`).
-- De andere stukken en de race zijn nog het gewone spoor. Een stuk erbij is een functie in `STUKKEN`.
+- **Stuk 4, de sprong over het gat**: dezelfde sprong, met de hurk een stukje voor de rand en een paar passen aanloop (`groot`). 3,0 s (was 1,9).
+- **The Spear en The Blind Strike** (`mentor_spoor_2.json` en `_3`): dezelfde bewegingen (`loop`, `kei_op`, `kei_af`, `speerval`). Bij de
+  speerval blijft de plek waar hij begint te rollen gelijk: het spel laat de speer los op het eerste `rol`-beeld (`mentorValStap`).
+- **Stuk 5, de sprint**: diep inzakken als een loper in zijn startblok (`startblok`), in een ruk weg, en laag afremmen met zijn hand aan
+  de grond. 3,8 s. In het oude spoor gleed hij hier 1,6 s staand door.
+- **Stuk 6, het ravijn**: dezelfde start, een lage laatste pas en dan dezelfde sprong; in de lucht altijd `sprong`, nooit `groot`. 4,2 s.
+- Alleen de race is nog het gewone spoor. Een stuk erbij is een functie in `SPOREN` (per spoor de stukken).
 - Open: het omdraaien gaat nog in een beeld, en tussen rennen en inzakken zit geen tussenbeeld.
 
 ### De gele speer (29-12-2026)
