@@ -14,7 +14,7 @@ op straat voor de hof op. De berichten `dsr` en `dsz` sturen de plek ook in Amir
 
 
 Alles staat onder de kop "de Verfhof" in `index.html`: de maten in `VERFHOF` (overgenomen uit `plaatsing.json`, dat bestand leest
-het spel zelf niet), de functies beginnen met `vh`. Een level krijgt de hof met `verfhof: { x, deur }`: `x` is het midden, `deur` is
+het spel zelf niet), de functies beginnen met `vh`. De haven (Stad 27, `notities/haven.md`) deelt deze code met eigen maten: `vhMaten` wisselt `VERFHOF`. Een level krijgt de hof met `verfhof: { x, deur }`: `x` is het midden, `deur` is
 `zon`, `legende` of `oog`.
 
 - **Maten.** `vhX` rekent van Amir (x uit `plaatsing.json`) naar het level, `vhA` terug. Beeld en looplijn gebruiken dezelfde som, en na
