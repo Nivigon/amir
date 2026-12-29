@@ -21,6 +21,7 @@ const srv = http.createServer((q, r) => {
     await page.waitForFunction(() => running && !laadWacht && vuurAan(), null, { timeout: 90000 }); await page.waitForTimeout(500);
   };
   await speel(13);
+  meld(await page.evaluate(() => !!raafImgs && Object.values(raafImgs).every(imgReady)), 'de beelden van de raaf zijn binnen als het level begint');
   meld(await page.evaluate(() => level.name === 'Mwenge 14: Ring of Ravens' && sraafAan() && vsBash() && !vsBashKeuze()), 'Mwenge 14 start met de raaf en de basiskit');
   meld(await page.evaluate(() => { const D = sraaf.data; return Object.keys(va.data.sets).filter(n => n !== 'renslag').every(n => D.sets[n] && D.sets[n].length === va.data.sets[n].b.length && D.sets[n].every(e => D.vak[e[4] ? 'v' + Math.abs(e[4]) : 'r' + e[2]])); }), 'elk beeld van elke set heeft een plek en een plaatje');
   meld(await page.evaluate(() => SRAAF.open.concat(SRAAF.slag, SRAAF.dicht).every(n => sraaf.data.vak['v' + n])), 'elk vleugelbeeld bestaat');
@@ -46,7 +47,17 @@ const srv = http.createServer((q, r) => {
   await page.evaluate(() => { bandieten.length = 0; });
   await page.waitForFunction(() => srJ.fase === 'zit', null, { timeout: 40000 }).catch(() => {});
   meld(await page.evaluate(() => { clearInterval(__i); return srJ.fase === 'zit' && ['op', 'cirkel', 'aanloop', 'duik', 'klap', 'klim', 'land'].every(f => __f.has(f)); }), 'na het gevecht zit hij weer op de schouder');
-  await page.evaluate(() => amirSterf()); await page.waitForTimeout(700); meld(await page.evaluate(() => dead && vaBeeld && vaBeeld._vaNaam.startsWith('vuur|neer|')), 'hij valt mee als Amir doodgaat');
+  // hij vliegt al op als een vijand hem ziet: elke soort uit een level (met zicht), een eind weg
+  for (const k of ['hyena', 'slang', 'schorpioen', 'bandiet']){
+    await page.evaluate(k => { for (const q of MPC_LIJSTEN) q.l().length = 0; sraafJaagWeg(); srJ.schouder = null; const A = islotA(), x = world - (k === 'slang' || k === 'schorpioen' ? 3 : 6) * A;
+      const o = k === 'hyena' ? makeHyena(x, -1, { laughed: false, lachT: Infinity }) : k === 'slang' ? makeSnake('groen') : k === 'schorpioen' ? makeScorp(x, -1) : makeBandiet(x, -1);
+      o.x = x; o.base = terrainH(x); if (k === 'slang') o.side = -1; zichtZet(o, null); (k === 'hyena' ? hyenas : k === 'slang' ? snakes : k === 'schorpioen' ? scorps : bandieten).push(o); }, k);
+    const op = await page.waitForFunction(() => srJ.fase !== 'zit', null, { timeout: 6000 }).then(() => true, () => false);
+    meld(op, 'hij vliegt op als dit dier of deze mens Amir ziet: ' + k);
+  }
+  await page.evaluate(() => { for (const q of MPC_LIJSTEN) q.l().length = 0; const x = world - 3 * islotA(), o = makeBandiet(x, -1); o.base = terrainH(x); zichtZet(o, { rug: true }); o.sDraai = 0; bandieten.push(o); sraafJaagWeg(); });
+  await page.waitForTimeout(1500); meld(await page.evaluate(() => !bandieten[0].zWacht || srJ.fase === 'zit'), 'een bandiet die niets merkte laat hij met rust');
+  await page.evaluate(() => { bandieten.length = 0; amirSterf(); }); await page.waitForTimeout(700); meld(await page.evaluate(() => dead && vaBeeld && vaBeeld._vaNaam.startsWith('vuur|neer|')), 'hij valt mee als Amir doodgaat');
   await speel(12); meld(await page.evaluate(() => !sraafAan()), 'Mwenge 13 heeft geen raaf');
   await page.evaluate(() => { startSandbox(); }); await page.waitForTimeout(1500); await page.evaluate(() => document.getElementById('sbraaf').click());
   await page.waitForFunction(() => vuurAan() && sraafAan(), null, { timeout: 60000 }).then(() => meld(true, 'de sandboxknop Raven zet hem aan'), () => meld(false, 'de sandboxknop Raven zet hem aan'));

@@ -23,13 +23,17 @@ alles behalve de tutorial en The Back Streets. Speer en stokken hebben nog geen 
 ## De jager (`SRAAF.jaag`, `srJ`, `sraafJaagStap`)
 
 - `srJ.fase`: `zit` (op de schouder), `op` (schrikt op), `cirkel` (rondje boven Amir), `aanloop` (kraait en vliegt schuin boven zijn prooi),
-  `duik`, `klap` (de klauwen raken), `klim`, en `land`. Alleen vijanden die Amir gezien hebben tellen (`sraafProoien`), zodat hij geen sluipaanval bederft.
+  `duik`, `klap` (de klauwen raken), `klim`, en `land`. Hij vliegt op zodra een vijand in
+  beeld Amir ziet, hoe ver die ook staat (`sraafProoien`, `sraafGemerkt`), en duikt binnen `bereik`. Wie nog niets merkte telt niet, zodat hij geen
+  sluipaanval bederft. Let op: hyena's, slangen en schorpioenen zetten `zWacht` nooit uit; daar telt `zZag`.
 - Een duik per 6 seconden (`koel`), de eerste al na 1. Hij doet 0,35, een derde van een gewone klap van de fakkel (1), en breekt de aanval af
   (`sraafRaak`, via `vsTref`). Een Reinier (elite) of baas verliest wel leven, maar slaat door; de laatste klap is daar altijd van Amir. Een schild houdt de klap tegen.
 - Is het 1,1 s stil, dan landt hij, van achter Amir in diens kijkrichting. Lukt dat 4 seconden niet, dan landt hij hoe dan ook.
 - Krassen (`kra`): een knikkerzak met 7, 11 of 16 seconden, alleen als het rustig is, en een keer na elke landing.
 - Beelden: `duik` (`raak`: het beeld van de klap), `klim`, `bocht` (van links naar rechts; andersom gespiegeld) en `land` (anker op zijn
   poten) uit `jager.json`; het gewone vliegen is `opzij` van de raven in Kofara. Geluid: `sounds/raaf/`, volumes in `SRAAF.jaag.geluid`.
+- `sraafLaad` roept `laadNodig('koe')`: anders gooit `koeVrij` de beelden van de raven tijdens het laden weg en blijft het laadscherm 40
+  seconden staan.
 - Bekend: draait Amir zich om terwijl de raaf neerstrijkt, dan springt de raaf in een beeld mee om. In Co-op is de jager nog niet gebouwd.
 
 ## Keuzes

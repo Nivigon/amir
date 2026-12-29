@@ -61,7 +61,7 @@ De velden met een langere uitleg staan in `notities/velden.md`; hieronder kort.
 | `wapenKeuze` | `false`: dit testlevel laat niet kiezen. Standaard kies je in elk level uit een testreeks (niet de tutorial) aan het begin en na R Mkuki met de speer of Bhubesi met de stokken, behalve als het level al `stokken` of `geenSpeer` heeft (`wapenKeuzeAan`, `wapenKeuzeLevel`, in het scherm van `duoKeuze`) |
 | `nando` | `true`: je speelt N'dondo in plaats van Amir (`NAN`, alleen N'dondo: Test 1, zie `notities/nando.md`). Hem als vijand: een spawn `k: 'nando'` |
 | `nandoTempo` | N'dondo met de snelle haal (`NAN_TEMPO`, N'dondo: Test 3). In Survival, Co-op en de sandbox staat dat altijd aan (`nanTempoAan`) |
-| `nandoFix` | bovenop `nandoTempo`: de correcties aan zijn animaties (`NAN_FIX`, alleen N'dondo: Test 4) |
+| `nandoFix` | bovenop `nandoTempo`: de correcties aan zijn animaties (`NAN_FIX`, N'dondo: Test 4; in Survival en Co-op staan ze altijd aan) |
 | `eindElite`, `nandoTune` | de dood van de elite speelt het level uit (nu alleen N'dondo), en het paneel N'dondo: tune (`NDO`) |
 | `koereiger` | `'ishmul'` of `'raid'`: de witte vogel op de plekken van die map (`KOE.plek`, `notities/koereiger.md`) |
 | `vredig` | `true`: geen vijanden, en ook geen vrije slangen of kalebassen die het spel anders bij lege `spawns` stuurt (Test 67) |
@@ -183,7 +183,7 @@ De velden met een langere uitleg staan in `notities/velden.md`; hieronder kort.
    Hutten en de stukken van The Raid krijgen daar vanzelf voetdecor (graspollen op sommige hoeken van de voet en los gras
    over de grond, `VOETDECOR`): zet dus niet zelf een rand gras of stenen langs de voet van een gebouw, dat maakt van de
    rechte naad een nieuwe lijn (op verzoek, 04-12-2026; zie "het voetdecor" in `notities/wegwijzers.md`).
-2. De naam in de array van die reeks (`KLEI_LEVELS`, `WIJK_LEVELS`, `TEST_LEVELS`, `STOK_LEVELS`, `VUUR_LEVELS`, `RW_LEVELS`, `TUT_LEVELS`, `BAB_LEVELS`, `MUR_LEVELS`, `REI_LEVELS`, `REINA_LEVELS` of `STAD_LEVELS`).
+2. De naam in de array van die reeks (`KLEI_LEVELS`, `WIJK_LEVELS`, `TEST_LEVELS`, `STOK_LEVELS`, `VUUR_LEVELS`, `RW_LEVELS`, `TUT_LEVELS`, `BAB_LEVELS`, `MUR_LEVELS`, `REI_LEVELS`, `REINA_LEVELS`, `REINA_OUD_LEVELS` of `STAD_LEVELS`).
 3. Een ondertitel in `SUBS`, op de naam van het level.
 4. Een eigen uitzicht in `SCENES` als het level er anders uit moet zien.
    De voorgrond komt er vanzelf bij (zie hierboven); zet alleen een eigen `voorgrond` als het level

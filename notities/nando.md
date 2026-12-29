@@ -3,7 +3,7 @@
 De man met de rode jas die messen uit zijn jas trekt. Een elite, ongeveer zo zwaar als Reinier, geen baas (regel 12). In Test Lab,
 Elite tests, N'dondo: **N'dondo: Test 1** (`NANDO_1`, je bestuurt hem zelf, zonder tegenstander) en **N'dondo: Test 2** (`NANDO_2`, Amir vecht
 tegen hem), en **N'dondo: Test 3** (`NANDO_3`, letterlijk Test 2 met een andere timing, zie hieronder). Ook in de sandbox (knop N'dondo), en als optie in
-Survival en Co-op. **N'dondo: Test 4, Correctie animaties 1** (`NANDO_4`) is een proef bovenop Test 3 (`NAN_FIX`, zie hieronder). **Overal geldt de versie van Test 3** (`nanTempoAan`), behalve in Test 1 en 2: Test 2 blijft de oude versie, als vergelijking (28-12-2026).
+Survival en Co-op. **N'dondo: Test 4, Correctie animaties 1** (`NANDO_4`) is Test 3 met betere animaties (`NAN_FIX`, zie hieronder). **In Survival en Co-op geldt de versie van Test 4** (`nanFixAan`, Tom, 29-12-2026); de sandbox en Test 3 hebben de timing van Test 3 (`nanTempoAan`), en Test 2 blijft de oude versie, als vergelijking.
 
 ## Hem zelf besturen (NAN, N'dondo: Test 1)
 
@@ -108,10 +108,10 @@ waarschuwing hing op het eerste beeld. Amirs tweede stokslag doet zijn zwaai in 
 **De les voor elke nieuwe vijand:** Grok geeft de beweging, niet de timing. Zet na het knippen altijd zelf drie stukken: aanloop die hangt op
 het verste punt, haal van 16 tot 25 ms per beeld, klap even stil, vlot herstel. Reina's stoot en dash hebben hetzelfde probleem (ideeënlijst van Tom).
 
-### Correctie animaties 1 (`NAN_FIX`, N'dondo: Test 4, Tom, 29-12-2026)
+### Correctie animaties 1 (`NAN_FIX`, Tom, 29-12-2026; Survival, Co-op en N'dondo: Test 4)
 
 Tom miste iets in de feel. De analyse: geen aanloop en geen boog in de kruishaal, hij viel stil voor een slag, harde knippen tussen houdingen, en een treffer op hem
-voelde licht. Test 4 is letterlijk Test 3 met `nandoFix: true` (`nanFixAan`); **alle andere plekken zijn niet veranderd**, tot Tom gekeurd heeft. Alleen bestaande beelden.
+voelde licht. Test 4 is letterlijk Test 3 met `nandoFix: true` (`nanFixAan`); na de keuring van Tom staat hij ook in Survival en Co-op (`pvp.coop`). De sandbox en Test 1 tot en met 3 niet. Alleen bestaande beelden.
 
 - **De kruishaal** begint met de houw uit de clip van de zwaardworp: het zwaard hangt achter zijn schouder (u88, `houd` 4), en gaat van boven naar voren (k92 tot k94). In die
   drie beelden liet hij het zwaard los; `python3 tools/nando_houw.py` bakt het terug in zijn vuist en zet ze in `nando.json`. Daarna de oude uitval en de haal omhoog.
@@ -129,8 +129,10 @@ voelde licht. Test 4 is letterlijk Test 3 met `nandoFix: true` (`nanFixAan`); **
 - **Een treffer** (`ndoFixRaak`): `geraakt` begint meteen bij de klap (de eerste drie beelden zijn eraf), en hij schuift 0,35 Amir weg (open 0,45). Wankelt hij niet, dan knikt hij en
   schuift hij 0,12, in een slag 0,05. In rust ademt hij zichtbaar.
 - Levens, schade, de zakken en de wachttijden zijn gelijk. De haal komt vanaf het begin iets later: 0,83 s tot het eerste raakbeeld bij een middelste wachttijd.
-- **Nog niet:** de ren (9 beelden, zo'n 8 per seconde) en de vechthouding hebben nieuwe Grok-clips nodig. Werkt alleen solo; gaat het naar Co-op, dan moeten `draai`, `rem`, de vaart en
-  de duw ook over de lijn (`ndoKl`, `ndoGastBeeld`).
+- **Bij een gast** (`ndoGastFix`, `ndoGastBeeld`): `updateNando` draait daar niet, dus het nagloeien, de knik, het ademen en het stof loopt hij zelf af. Zonder dat bleef bij de gast
+  zijn vorige houding staan. De velden van `NAN_FIX` staan in `NDO_THUIS` en gaan niet over de lijn. Het anker schuift binnen een slag vloeiend mee (`_ank`), want hij glijdt uit terwijl hij al slaat.
+  Test: `mptest.js --nando --deel geest`.
+- **Nog niet:** de ren (9 beelden, zo'n 8 per seconde) en de vechthouding hebben nieuwe Grok-clips nodig. Tom bouwt later misschien verder aan hem.
 - Test: `node tools/nando_gevecht_test.js --level=4 --deel=fix`.
 
 ### Zijn zwaard laadt op (`NDO.lading`, Tom, 28-12-2026, overal behalve Test 1 en 2)
@@ -199,8 +201,8 @@ netwerk) met andere wapens.
 Het voorbeeld is steeds Reinier (`notities/multiplayer.md`, "Reinier in Survival"). Hij komt in Survival solo en Co-op op Kofara, the Broken
 Tower, Ishmul en The Raid; **niet** in The Heist (de konvooien zijn vooraf gemeten) en The Arena (vaste levels), en niet in de episodes.
 
-- **De lobby:** `MP_SOORTEN` met `uit: true`, dus standaard uit zoals Reinier (keuze van Claude). Staat hij aan, dan is er het vinkje "Brother's
-  Blade drops for sure (once per game)" (`speerZeker`, `buitSpeerKans`, `C.speerGegeven`). Beide elites staan in `MPC_ELITES`.
+- **De lobby:** `MP_SOORTEN` met `uit: true`, dus standaard uit zoals Reinier (keuze van Claude). Staat hij aan, dan ziet alleen de designer als host het vinkje "Brother's
+  Blade drops for sure, once per game (designer)" (`mpZekerVink`, nagekeken in `mpStart`; `speerZeker`, `buitSpeerKans`, `C.speerGegeven`). Beide elites staan in `MPC_ELITES`.
 - **De trekking** (`mpcElites`, `mpcReiKnikker(k)`): als Reinier: in ronde 6 altijd, daarna 2 op 6 uit zijn eigen zak,
   150 punten en 15 goud (`MPC.nando`). Alleen neemt hij 7 gewone spawns in (`telt`, Tom, 28-12-2026; was 5, zoals Reinier nog steeds): op Normal
   komt hij tot en met ronde 7 dus alleen. De formule van de arena (`arnRondePunten`) rekent hem nog als Reinier. Staan ze allebei aan, dan komt er hooguit een elite per ronde en

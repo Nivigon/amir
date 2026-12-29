@@ -119,7 +119,7 @@ Welk script draai je na welke wijziging:
 - **De grote spullen van Kivuli** (`items/kivuli/*_xl.png`, uit de Grok-vellen in `items/kivuli/bron/`, het rechtse ding) → `tools/kivuli_xl_knip.py` (`--blad bestand` om na te kijken), daarna `gen-offline-manifest.py`
 - **De witte stad** (een stadsplaat die een level met `tint` omkleurt, en na een wijziging aan `TINT`) → `tools/tint_bak.py` (de witte versies in `tint_wit/` naast het origineel, groot en klein; een nieuwe plaat in de lijst van het script), daarna `decor_webp.py` en `gen-offline-manifest.py`
 - **Decor van Ishmul** (de stad, de kleigrond, de winkelkamer: de mappen in `PLATEN` van het script) → `tools/decor_webp.py`, daarna `gen-offline-manifest.py`; zie "Decor als webp"
-- **Jasusi** (`enemies/jasusi/`) → `gen-klein.py`, dan `tools/figuur_palet.py` (256 kleuren per frame, groot en klein), daarna `gen-offline-manifest.py`
+- **Jasusi** (`enemies/jasusi/`) → `gen-klein.py`, dan `tools/figuur_palet.py` (256 kleuren per frame, groot en klein), daarna `gen-offline-manifest.py`. Let op: `gen-klein.py` schrijft alle families opnieuw; zet terug wat niet van jou is (`git restore klein`, je eigen map erbuiten houden) voor je het manifest maakt
 - **De dood van de gewone hyena** (`enemies/hyena/dood/`, uit de Grok-clip in `dood/bron/`) → `tools/hyena_dood_knip.py`, de kleine versie met `verwerk` uit `gen-klein.py` (alleen die map, het hele script schrijft andere kleine plaatjes opnieuw), het tuig erop (`enemies/hyena_tuig/dood/`) met `tools/hyena_tuig/dood_tuig.py`, daarna `gen-offline-manifest.py`; nakijken met `node tools/hyena_dood_test.js`
 - **De dood van de schorpioen** (`enemies/schorpioen1/dood/`, uit de Grok-clip in `enemies/schorpioen1/bron/`) → `tools/schorpioen_dood_knip.py` (pip: opencv-python-headless, pillow; een andere maat of duur ook in `SCP_DOOD`), de kleine versie met `verwerk` uit `gen-klein.py` (alleen die map), daarna `gen-offline-manifest.py`; nakijken met `node tools/schorpioen_dood_test.js`
 - **Tribe-logo's** → `tools/tribe_logos.py`
@@ -164,6 +164,19 @@ onthoudt de service worker in `mislukt`, en de volgende rondes van dezelfde down
 na een pauze en vanuit de waakhond) slaan het over: eerst begon elke ronde weer met dezelfde trage bestanden en bleef de
 balk rond 20100 van de 20885 staan. Zijn de andere bestanden gedaan, dan volgt het klaarbericht met wat ontbreekt; een
 nieuwe klik (Probeer opnieuw) begint met een lege `mislukt` en probeert die bestanden weer.
+
+## Zonder de testlevels (deel 'spel')
+
+Het Test Lab is alleen voor de designer, dus **Download for offline** slaat voor ieder ander over wat alleen in testlevels
+en de vrije sandbox zit: het spel stuurt `deel: 'spel'` mee (`bericht` in `index.html`), de designer geen deel (alles).
+De mappen staan in `ALLEEN_TEST` in `tools/gen-offline-manifest.py` en komen als `alleenTest` in `offline-assets.json`;
+`voorDeel` in `sw.js` laat ze weg, met hun versie in `klein/`. Op 29-12-2026: van 1702 naar 1342 MB (scherp) en van 1183
+naar 925 MB (licht). `design/regenwoud/` hoort er niet bij: The First Hunt heeft een holle stam uit die map.
+
+**Komt zo'n vijand in een gewoon level, Survival of Co-op, haal zijn map dan uit `ALLEEN_TEST`** en draai het script;
+anders ontbreekt hij offline. Bij elke map staat het patroon waarmee een level hem gebruikt: `tools/docscheck.py` geeft een
+FOUT als dat patroon in een gewoon level staat. Een vijand die code laat opkomen (de rondes van Survival) ziet die
+controle niet, dus denk er daar zelf aan. `node tools/offline_test.js` loopt alle gewone levels langs en telt de lijst per rol.
 
 ## De arena-set van de offline-download
 

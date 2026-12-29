@@ -121,7 +121,7 @@ Alles is ook in het Nederlands (`tz`). Een nieuwe regel erbij: ook de zin in `TA
 
 Op verzoek van Tom (regel 3: toestemming gegeven, de opzet en de teksten met hem afgestemd). `AM_LES`, `amLesS`, `amLesLv`,
 `amLes`, `amHoog`, `amLesBouw`, `amLesOpen`, `amLesPraat`, `amLesKies`, `amLesE`, `amLesNee`, `amLesSpawn`, `amLesStap`.
-Het level: `arenaMeester: {arena, les: 'slangen'}` (TUT_3, onder Rites of the Hunt).
+Het level: `arenaMeester: {arena, les: 'slangen'}` (TUT_3, onder Tutorial).
 
 - **Waar hij staat**: boven op de looprand, helemaal links (`arena: 700`), getekend op de hoogte van de looprand (`amHoog`).
   Geen rug en geen omdraai: hij begint in `idle` en houdt Amir in het oog. Geen raam, geen wandeling, geen publiek.
