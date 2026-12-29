@@ -18,6 +18,7 @@ watermolen (het rad draait door een gleuf in de kade), en de trap weer omhoog.
 - **De boot.** Aan dek (`hvAanDek`) komt de zijkant van de boot voor zijn voeten langs (`boot_voor`, in `hvVoor`), het meest bij de boeg en de steven.
   Lopend blijf je aan boord (`HAVEN.reling`, in `hvStap`). Bij de loopplank (`HAVEN.plank`, met een pijl) zak je met een keer omlaag op de steiger; de rest van het dek is dicht.
   De plank is voorlopig: een stuk van de kajuitdeur, geen eigen Grok-plaat.
+- **Balen en kisten** (`balen.webp`, `kist.webp`, bron `balenkist`) hebben een zichtbaar bovenvlak, zoals het rieten dak van een kraam. Zijn voeten staan ongeveer 0,11 Amir onder de achterrand; verander je de hoogte bij `hvProp`, pas dan de vloer in `HAVEN.vloeren` mee aan.
 - **Routes.** Beide trappen; kist, dek, balen, kajuit, kade; de tafel van de kraam, het dak van de kraam, de galerij. Twee keer omlaag zakt erdoor, behalve op het dek van de boot.
 - **Deuren.** Binnen is het net als buiten: twee vloeren met een ladder, en de twee deuren recht boven elkaar. Het pakhuis: de straatdeur onder, het laadluik boven.
   De molen: de deur aan de steiger onder, die op de kade boven.
