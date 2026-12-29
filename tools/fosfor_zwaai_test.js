@@ -1,5 +1,5 @@
 // De lage zwaai op de Stoneglow (fosforKets): hij doodt alleen de dichtstbijzijnde en ketst zichtbaar af op de andere (vonken,
-// geen duw), een keer per zwaai, ook met de stokken (zonder vonken).   node tools/fosfor_zwaai_test.js [uitmap]
+// geen duw), een keer per zwaai, ook met de stokken (zonder vonken). En de worp: alleen dalend.   node tools/fosfor_zwaai_test.js [uitmap]
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..'), UIT = process.argv[2];
 const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.json': 'application/json', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.mp3': 'audio/mpeg' };
@@ -33,6 +33,15 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
   meld(r.dood.join() === 'true,false,false' && r.kets.join() === '1' && !r.weg[1], 'ook achter hem, en buiten bereik gebeurt er niets', r);
   await zet([130, 180, 900], true); await p.waitForTimeout(1500); r = await zwaai();
   meld(await p.evaluate(() => stokAan()) && r.dood.join() === 'true,false,false' && r.kets.join() === '1' && r.vonk === 0, 'met de stokken ook, zonder vonken', r);
+  // de worp: vanuit stand vliegt hij dichtbij over ze heen; van ver valt hij op een van hen en vallen de andere twee meteen aan
+  for (const [d, raak] of [[600, false], [1100, true]]){
+    await zet([900, 1e4, 1e4]); await p.evaluate(d => { VAST = false; STOK_AAN = false; const g = L[0].groep; g.fase = 'zie'; g.t = -9; L.forEach((s, i) => { s.x = playerX() - d - 60 * i; fosforSet(s, 'zie'); s.side = -1; }); jav = null; javLost = 0; losseSperen.length = 0; spear = true; spearX = null; }, d);
+    await p.waitForTimeout(500); await p.keyboard.down('f'); await p.waitForTimeout(700); await p.keyboard.up('f'); await p.waitForTimeout(1000);
+    const u = await p.evaluate(() => ({ dood: L.filter(s => !fosforLeeft(s)).length, fase: L[0].groep.fase }));
+    meld(raak ? u.dood === 1 && u.fase === 'aanval' : u.dood === 0, 'worp van ' + d + ' px: ' + (raak ? 'hij valt op een van hen, de andere vallen aan' : 'hij vliegt over ze heen'), u);
+  }
+  // van steen ketst hij af, en een vlakke worp ook
+  meld(await p.evaluate(() => fosforDaalt({ vx: -800, vh: -200 }) && !fosforDaalt({ vx: -800, vh: -80 })), 'alleen een duidelijk dalende speer telt');
   // een echt gevecht: hij zwaait zodra de eerste aanvalt; de andere horen hem dan te bijten
   let beet = 0; const N = 4;
   for (let i = 0; i < N; i++){

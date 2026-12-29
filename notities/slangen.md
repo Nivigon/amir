@@ -12,6 +12,10 @@ raakt een zwaai iedereen in zijn bereik). Op de andere in zijn bereik ketst hij 
 duw: Tom wil dat de andere je na een zwaai nog bijten, dus wie in hun aanval zwaait krijgt er meestal een beet voor terug. Dichtstbijzijnd telt vanaf `playerX()`, niet vanaf `world`: in de
 tekenlus is dat het midden van de camera, en dan ging soms de verste dood. Niet bij de golf van de grondklap, die telt wie hij raakt (`gkGeraakt`). Test: `node tools/fosfor_zwaai_test.js`.
 
+**De worp op de Stoneglow** (`FOSFOR.daling`, `fosforDaalt`, `fosforWek`, Tom 29-12-2026): ze zijn klein, dus alleen een speer die duidelijk daalt
+raakt. Vanuit stand vliegt hij tot zo'n 900 px over ze heen en valt hij daarna op een van hen. Hooguit een per worp; de andere vallen meteen aan, ook
+als ze Amir nog niet zagen. Van steen en bij een vlakke worp ketst hij af. Test: ook in `tools/fosfor_zwaai_test.js`.
+
 ## slangen: kleur, zicht en patrouille
 
 `SNAKE_DIRS`, `slangZiet`, `startPatrouille`, `slangSchuif`. De zwarte slang (`k: 'zwart'`) en de knockslang (`k: 'knock'`) zijn spuwers: ze bijten niet maar spuwen gif (`spit`, `updateVenom`), blijven op afstand, draaien om bij een ravijn en volgen je ook buiten beeld. Of een slang een spuwer is beslist `spuwer(s)` (gebruik die, niet `=== 'zwart'`, voor nieuw spuwer-gedrag). De knockslang is jade/violet (`enemies/slang1_knock/`, een recolour van slang1) en zijn goo (`enemies/slang1_knock/venom.png`, `venomKnockImg`, `v.knock` op elke druppel) doet geen schade maar duwt Amir `KNOCK_CELLEN` level-maker cellen terug (`knockVenomRaak`, zet de bestaande `knock`-snelheid); die terugstoot duwt gewoon door, ook een ravijn in of een platform af. Test 43 is het proefstuk
