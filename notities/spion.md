@@ -232,6 +232,21 @@ zijn buit in zijn handen, lacht een keer en verdwijnt. Twee Grok-clips in `enemi
   sluip 20 een rode enkel. De beweging is dezelfde.
 - Voorwerp en maat uitproberen: het artefact "Animeer tool Jalusi". Nakijken: `node tools/jasusi_buit_test.js`.
 
+## Uit een burger (29-12-2026, `JAS_BURGER`, Test 117)
+
+- Een spawn met `vermom: 'man'` of `'vrouw'` loopt rond als gewone burger (de beelden van `ARN_VOLK.soort`, met een paar kleuren kleding).
+  `spion: true` is altijd een spion, `false` nooit; zonder dat veld kiest de knikkerzak (`zak`, 3 van de 5).
+- Spion en onschuldige doen precies hetzelfde: wandelen, stilstaan, en je aankijken binnen `bij` (3,4 Amir). E doet niets, er is geen
+  balk en je speer gaat erdoorheen. Binnen `onthul` (2,4 Amir) gooit een spion zijn doek af.
+- **De schuifrand** (set `doek`, 32 beelden op 30 per s): in 12 beelden loopt een rand van achter hem naar voren (kijkt hij naar links, dan
+  van rechts naar links). Voor de rand staat de burger nog (`jasRandPad`), erachter gooit Jasusi zijn doek al af. Tom koos dit na een
+  mock-up: het afgooien begint 0,13 s na de rand. De rand zit aan zijn kant in de beelden, met dezelfde formule als in de code.
+- Dan gaat hij door in `onthul` op beeld 42, en waait de doek los weg (`doekweg`, `jasDoekTeken`). Vanaf daar is hij te raken en zie je
+  zijn balk. De korte lach begint op beeld 22 van `doek`; de doek ruist twee keer (`bijl_zwaai.mp3`, lager en zachter).
+- Bakken: `python3 tools/jasusi_doek.py`, uit de Grok-clip in `enemies/jasusi/bron/`. Nakijken: `node tools/jasusi_vermom_test.js [uitmap]`,
+  met `man 1` of `vrouw -1` erachter alleen de onthulling, beeld voor beeld.
+- Alleen solo: `vermom` en `doekT` gaan niet mee in de stand van Co-op.
+
 ## Co-op
 
 `jasusis` staat in `MPC_LIJSTEN` (de stand gaat naar de gasten), de update is gewikkeld met `mpcUpdate` (de host denkt per

@@ -33,6 +33,8 @@ De frames staan op 256 kleuren per frame (`tools/figuur_palet.py`, 26-12-2026); 
 | `aanval` | 214 | eenmalig | zie hieronder |
 | `dood` | 100 | eenmalig | komt overeind, hand op de borst in ongeloof, zakt door de knieen en valt opzij; laatste frame blijft liggen |
 | `onthul` | 70 | eenmalig | dadelverkoper lacht vriendelijk, lach wordt kil, gooit de mand weg, dolk verschijnt plots in zijn hand, zakt in een hurk |
+| `doek` | 32 | eenmalig | vermomd als burger: gooit een oude blauwe doek van zich af; in de eerste 12 beelden zit de schuifrand (`tools/jasusi_doek.py`), daarna `onthul` 42 |
+| `doekweg` | 14 | eenmalig | de losse doek die wegwaait, zonder hem |
 | `groet` | 76 | eenmalig | goedzak: buigt beleefd zijn hoofd naar iemand en komt weer glimlachend overeind |
 | `aanbied` | 90 | eenmalig | goedzak: stapje naar voren, houdt de mand met dadels uit naar links, trekt hem terug |
 | `loop` | 24 | lus | goedzak: loopt vriendelijk met de mand op zijn plek (1 s, twee stappen); verplaats hem in code |
@@ -83,4 +85,5 @@ De drie groeten en de lachen gaan uit een dubbele knikkerzak (regel 16). Gekoppe
 
 `bron/` bevat de Grok-clips met de Grok-ID in de naam (regel 18) en de reeksen waaruit de sets zijn geknipt.
 Ontwerp: dadelverkoper `ebfbf00d-63e9-4226-80d3-c223a412ce8e`, vechthouding `c824de4f-a8f6-4cef-b224-c330f38adcb9`.
+De doek (29-12-2026): clip `6f043293-2f2a-48b4-9ccf-4918158283d9`, beelden `077f033c-adab-4663-a4a4-109c1e4db66f` en `91e9bf35-89ed-4469-ac41-d5f189961c93`.
 Startbeelden van 29-12-2026: friemelen `e62c9c9e-4242-4b6f-9518-8e99dd07974f`, buit `27a05299-2e21-49c0-8af6-eafe922a5506`.

@@ -13,7 +13,9 @@ getal in, ook niet even om iets te laten zien. Alleen als de opdracht een level 
 ("zet dit in level 6") mag dat ene level veranderen. Twijfel je of iets eronder valt, dan valt
 het eronder: vraag het.
 
-**2. Nieuw werk test je in de sandbox.** Een nieuwe vijand, prop of mechaniek krijgt
+**2. Nieuw werk laat je Tom proberen in een testlevel, niet meer in de sandbox** (29-12-2026, zijn
+woorden: "geen sandboxes meer, ik wil testen in test levels"). Hieronder hoe het tot dan toe ging; de
+bestaande knoppen mogen blijven. Een nieuwe vijand, prop of mechaniek kreeg
 knoppen in de sandbox, zodat het zonder level uit te proberen is. Dat is ook hoe de
 speerworp erin kwam: knoppen onder "Speerworp", geen enkel bestaand level aangepast.
 
