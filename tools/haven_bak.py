@@ -143,7 +143,12 @@ def spullen():
     v = [(s[1].start, s[0].start, s[1].stop, s[0].stop) for s in nd.find_objects(lab)]; v = [q for q in v if (q[2] - q[0]) * (q[3] - q[1]) > 9000]
     v.sort(key=lambda q: (q[1] > 550, q[0])); assert len(v) == 6, v
     for q, (naam, h) in zip(v, [('balen', .8), ('nettenrek', .92), ('vuurpaal', 1.42), ('meerpaal', .42), ('amforen', .66), ('kist', .5)]):
+        if naam in ('balen', 'kist'): continue                                      # die hebben een eigen plaat, met een bovenkant om op te staan
         c = a[q[1]:q[3], q[0]:q[2]]; ys, xs = np.where(c[..., 3] > 120); bewaar(naam, c[ys.min():ys.max() + 1, xs.min():xs.max() + 1], h)
+    a = sleutel(bron('balenkist'), 40, True); lab, n = nd.label(nd.binary_dilation(a[..., 3] > 120, iterations=5)); sz = nd.sum(lab > 0, lab, range(1, n + 1)); o = nd.find_objects(lab)
+    v = sorted((o[i] for i in np.argsort(-sz)[:2]), key=lambda s: s[1].start)
+    for s, (naam, h) in zip(v, [('balen', .88), ('kist', .58)]):
+        c = a[s]; ys, xs = np.where(c[..., 3] > 120); bewaar(naam, c[ys.min():ys.max() + 1, xs.min():xs.max() + 1], h)
 def verte():
     # twee lagen met een eigen parallax, 33 Amir breed: de verste stad (HAVEN.verte.ver) en de overkant met palmen (oever). De onderrand is de waterlijn
     W = 33 * A; hoog = round(2.6 * A); w = lees(V + 'bron/achtergrond/1_ver.webp')[600:1072, :10100]; w = schaal(waas(w, .12), .74)[:, 900:900 + W]
