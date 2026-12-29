@@ -39,7 +39,7 @@ const srv = http.createServer((q, r) => fs.readFile(path.join(ROOT, decodeURICom
       const A = CHAR_H * nowScale(), zet = () => { jasusis.length = 0; tonnen.forEach(t => { t.weg = false; t.stand = 0; }); const s = makeJasusi(-2050, -1, false); s.sloopt = true; jasusis.push(s); return s; }, uit = {};
       let s = zet(); __w = -600; for (let i = 0; i < 600 && s.state !== 'sabo'; i++) tik(); uit.sabo = s.state;
       __w = s.x + 1.2 * A; for (let i = 0; i < 12; i++) tik(); uit.bij = s.state + ':' + s.set;
-      s = zet(); __w = -600; for (let i = 0; i < 600 && s.state !== 'sabo'; i++) tik(); const t = s.ton; tonBreek(t, 1, false); for (let i = 0; i < 6; i++) tik(); uit.volgende = s.ton && s.ton !== t && s.set;
+      s = zet(); __w = -600; for (let i = 0; i < 600 && s.state !== 'sabo'; i++) tik(); const t = s.mpTon; tonBreek(t, 1, false); for (let i = 0; i < 6; i++) tik(); uit.volgende = s.mpTon && s.mpTon !== t && s.set;
       s = zet(); tonnen.forEach(t => t.weg = true); __w = s.x + 3 * A; for (let i = 0; i < 6; i++) tik(); uit.geen = s.set;
       return uit; });
     console.log(JSON.stringify(los));
