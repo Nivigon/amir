@@ -70,6 +70,11 @@ uit `tools/gen-klein.py` voor alleen die mappen, en `tools/gen-offline-manifest.
 Survival en Co-op: `--deel survival`, `ronde` en `beloning` (alleen spelen, elk een eigen potje, ze kunnen naast elkaar; `--klein` is veel sneller), en met zijn
 tweeen `node tools/mptest.js --missie --cb --leeg --spelers 2` (met `--weg`: de helper stapt uit).
 
+## Nog te doen
+
+- **Raven Ring**: een epic item in een ringvak. Tom ontwerpt hem zelf; niet bouwen tot hij er is. Er is nog geen ringvak in de code.
+- **De groep sterker**: Joyembe en zijn twee wachten vechten nu elk voor zich. Tom kiest uit voorstellen, eventueel met een nieuwe animatie voor Joyembe.
+
 ## Survival en Co-op (`misCoop`, blok "de missie in Survival en Co-op")
 
 Overal waar de spelregels van Survival gelden, ook alleen. Niet in een Co-op Episode en niet in het Duel. `misTest()` is het testlevel en de sandbox, `misCoop()` is
@@ -93,7 +98,8 @@ Survival, `misAan()` is een van beide.
 - **Ophalen** (`misHaal`): E bij Jeradi geeft eerst de beloning (wolkje Reward), de volgende E opent zijn kistje. Zolang er voor iemand iets ligt komt hij elk bezoek (`misJerMoet` in
   `jerBesluit`), zonder knikker.
 - **De zak** (`MIS.zak`, ook in het testlevel): altijd 60 goud (precies, zonder de 20% van alleen spelen), altijd een groot ding van Kivuli, en een extra uit een zak van zes: 3 Grand Gourd,
-  2 een ding van Kivuli erbij, 1 Hunter's Pack (wie die al heeft: 40 goud). Is je tas vol, dan ligt het voor je voeten.
+  2 een ding van Kivuli erbij, 1 Hunter's Pack (wie die al heeft: 40 goud). In 1 op 50 zakken (`MIS.zak.ward`, alleen in Survival en Co-op) een slapende Serpent of Scorpion Ward in plaats van het grote ding (`wardKrijg`).
+  De envelop, de melding en het questlog noemen de Mystery Bag met goud en items. Is je tas vol, dan ligt het voor je voeten.
 - **Over de lijn**: `s.raaf`, `s.sjaal` en `s.heer` gaan niet mee (`mpcVeld`); een gast rekent de raaf en de sjaal zelf (`joyGastStap`). Berichten: `misKoop`, `misVan`, `misNeem`, `misN`, `misUit`, `misHaal`.
   Zijn lijk blijft `JOY.lijkWeg` s liggen in plaats van `MPC.lijkWeg`, zodat de raaf erop kan landen.
 - **Terug na een refresh**: `misBewaar` zit in de stand van `mpTerugBewaar`, en de host stuurt zijn lijst mee in `herin` (`misHerstel`).

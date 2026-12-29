@@ -183,6 +183,9 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
     r = await ev(() => { hppotionCarry = 99; islotTas = {}; buitZet('tas', true); buitZakken.misExtra = ['tas']; const g = pvp.coop.goud, n = losTassen.length; misZakOpen(); hppotionCarry = 0; return [pvp.coop.goud - g, losTassen.length - n, losTassen[losTassen.length - 1].d.ding]; });
     kijk(r[0] === 100 && r[1] === 1 && r[2].startsWith('isl_'), 'tas vol en al een Pack: 40 goud erbij, het ding ligt op de grond', r);
     kijk(await ev(() => { misS.bod = null; pvp.coop.zakken = { misEnvelop: [true] }; return !misTeKoop(); }), 'geen tweede envelop in hetzelfde potje');
+    r = await ev(() => { islotTas = {}; wardZet(null); buitZakken.misWard = [true]; buitZakken.misExtra = ['gourd']; const g = pvp.coop.goud; misZakOpen(); const w = wardAlle(); const uit = [pvp.coop.goud - g, w.length, w[0] && !w[0].b, Object.keys(islotTas).filter(k => islotTas[k]).join(), document.getElementById('hint') && document.getElementById('hint').textContent]; wardZet(null); return uit; });
+    kijk(r[0] === 60 && r[1] === 1 && r[2] && r[3] === 'kalVol', 'heel soms een slapend amulet in plaats van het grote ding', r);
+    r = await ev(() => { buitZakken.misWard = []; let n = 0; for (let i = 0; i < 50; i++) n += buitKans('misWard', MIS.zak.ward) ? 1 : 0; return n; }); kijk(r === 1, 'het amulet: 1 op 50', r);
     // een andere kaart: The Heist, daar komt hij bij het alarm
     r = await ev(() => { const lv = heistHostStap.toString(); return lv.includes('misRonde') && lv.includes('mpcSpawn(C.rij.shift())'); }); kijk(r, 'The Heist: de haak staat erin');
     await ev(() => { mpCoopOpnieuw(); }); await wacht(500); await tot(() => running && !laadWacht); kijk(await ev(() => misS.fase === 'geen' && !misS.gehad && !pvp.coop.mis), 'opnieuw: de missie is weg');

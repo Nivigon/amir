@@ -63868,7 +63868,8 @@ const MIS = {
   komNa: 2.5, meldMax: 25,                           // zoveel s na "I understand" komt hij; lees je de melding niet, dan toch na zoveel s
   klaarNa: 3.5,                                      // zoveel s na het openen van de zak is het testlevel uitgespeeld
   // de beloning (Tom, 28-12-2026): altijd goud en een groot ding van Kivuli, en een extra uit een zak van zes; tasGoud: wie het Hunter's Pack al heeft
-  zak: { goud: 60, extra: ['gourd', 'gourd', 'gourd', 'item', 'item', 'tas'], tasGoud: 40 },
+  zak: { goud: 60, extra: ['gourd', 'gourd', 'gourd', 'item', 'item', 'tas'], tasGoud: 40,
+    ward: [1, 50] },                                 // heel soms een slapend amulet (WARD) in plaats van het grote ding (Tom, 29-12-2026); niet in het testlevel
   // Survival en Co-op: vanaf de winkel voor ronde vanaf; per bezoek een knikker, een stokkenspeler heeft er meer die raak zijn (raak van knikkers);
   // hulp: het goud voor een teamgenoot; hp: [levens in ronde vanaf, een erbij per zoveel rondes, hooguit]; laatst: zoveel s voor een ronde kan hij er nog bij;
   // ver: zoveel Amir van elke speler komt hij binnen, als het kan
@@ -63880,15 +63881,15 @@ const MIS = {
     ['', [['The last blow must be yours.', 13.93, 16.54]]], ['', [['Do NOT disappoint.', 17.51, 19.25]]],
     ['', [['End him,', 20.36, 20.87], ['for our', 21.7, 22.23], ['"noble"', 22.45, 22.5], ['cause.', 24.24, 24.9]]]],
   meldTitel: 'Joyembe is coming',
-  meldTekst: '<i>Personal mission</i>He will join the battle in the coming rounds. <b>You must strike the killing blow yourself.</b> Then return to Jeradi.',
+  meldTekst: '<i>Personal mission</i>He will join the battle in the coming rounds. <b>You must strike the killing blow yourself.</b> Then get your <b>Mystery Bag</b> from Jeradi: gold and items.',
   // openen is aannemen: eerst deze vraag (misVraag), met I accept en Maybe later
-  vraag: ['Break the seal?', '<i>Personal mission</i>Open this letter and the mission is yours. A dangerous target will come for this place. <b>You must strike the killing blow yourself.</b> There is no way back.'],
+  vraag: ['Break the seal?', '<i>Personal mission</i>Open this letter and the mission is yours. A dangerous target will come. <b>You must strike the killing blow yourself.</b> Reward: a <b>Mystery Bag</b> with gold and items.'],
   // voor een teamgenoot: de zijmelding (titel, tekst) en een regel in het questlog; wie: de naam van de koper
   hulp: { titel: 'Joyembe is coming', melding: (wie, n) => '<i>Help ' + wie + '</i>It is a personal mission. <b>Do not strike the killing blow.</b> Reward: ' + n + ' gold from Jeradi.',
     gelukt: n => 'Jeradi has ' + n + ' gold for your help.',
     ander: (dader, wie) => dader + ' struck the killing blow. It had to be ' + wie + '.' },
   // het questlog met meer dan een missie: een korte regel per missie
-  kort: { brief: 'A sealed letter waits in your bag.', actief: '<b>You must strike the killing blow yourself.</b>', gelukt: 'Return to Jeradi for your mystery bag.', zak: 'Your mystery bag is in your bag. Open it.' },
+  kort: { brief: 'A sealed letter waits in your bag.', actief: '<b>You must strike the killing blow yourself.</b>', gelukt: 'Return to Jeradi for your Mystery Bag.', zak: 'Your Mystery Bag is in your bag. Open it.' },
   waarom: {                                          // bij Mission failed: waarom
     dood: 'You died before the job was done.',
     ander: wie => (wie || 'Someone else') + ' struck the killing blow. It had to be you.'
@@ -63896,9 +63897,9 @@ const MIS = {
   log: {                                             // het questlog per fase: [titel, tekst]
     geen: ['Questlog', 'You have no missions.'],
     brief: ['Mystery Mission', '<i>Personal mission</i>A sealed letter waits in your bag. Opening it means accepting it.'],
-    actief: ['Joyembe', '<i>Personal mission</i><b>You must strike the killing blow yourself.</b> If anyone else does, the mission fails. Then return to Jeradi for your reward.'],
-    gelukt: ['Joyembe is dead', 'Return to Jeradi for your mystery bag.'],
-    zak: ['Mystery Bag', 'Your reward is in your bag. Open it.']
+    actief: ['Joyembe', '<i>Personal mission</i><b>You must strike the killing blow yourself.</b> If anyone else does, the mission fails. Then get your <b>Mystery Bag</b> from Jeradi: gold and items.'],
+    gelukt: ['Joyembe is dead', 'Return to Jeradi for your Mystery Bag: gold and items.'],
+    zak: ['Mystery Bag', 'Your reward is in your bag. Open it: there is gold in it, and items.']
   }
 };
 var misS = misNieuw();
@@ -63959,9 +63960,10 @@ function misVraag(ja){
   buitZet('missie', false); invHud(); misVenster();
 }
 function misZakOpen(){
-  const uit = [], groot = buitTrek('misGroot', ISLOT.dingen.filter(k => ISLOT.basis[k])), extra = buitTrek('misExtra', MIS.zak.extra);
+  const uit = [], ward = tasDropAan() && buitKans('misWard', MIS.zak.ward), groot = ward ? null : buitTrek('misGroot', ISLOT.dingen.filter(k => ISLOT.basis[k])), extra = buitTrek('misExtra', MIS.zak.extra);
   let n = MIS.zak.goud;
-  misZakDing(groot); uit.push(ISLOT.info[groot].naam);
+  if (ward){ const st = wardNieuw(wardSoortTrek()); uit.push(wardNaam(st)); wardKrijg(st); }
+  else { misZakDing(groot); uit.push(ISLOT.info[groot].naam); }
   if (extra === 'gourd'){ misZakDing('kalVol'); uit.push(ISLOT.info.kalVol.naam); }
   else if (extra === 'item'){ const k = buitTrek('misKlein', ISLOT.dingen.filter(d => !ISLOT.basis[d] && !shaniDing(d))); misZakDing(k); uit.push(ISLOT.info[k].naam); }
   else if (tasKanVinden(4)){ buitZet(TASSEN[4].ding); nieuwGevonden(TASSEN[4].ding); uit.push(TASSEN[4].naam); }
@@ -63984,7 +63986,7 @@ function misGoud(n){
 function misGelukt(){
   if (!['lezen', 'melding', 'actief'].includes(misS.fase)) return;
   misVensterSluit(true); misMeldingWeg();
-  misS.fase = 'gelukt'; misS.nieuw = true; misBanner('Mission complete', 'Return to Jeradi');
+  misS.fase = 'gelukt'; misS.nieuw = true; misBanner('Mission complete', 'Return to Jeradi for your Mystery Bag');
 }
 function misMislukt(waarom){                         // waarom: de regel eronder, die blijft ook in het questlog staan
   misS.vraag = false;
@@ -64284,7 +64286,7 @@ function misToets(e){
 Object.assign(INV_DING, {
   missie: { naam: 'Mystery Mission', knop: 'Open', img: () => '<img src="' + MIS.dir + 'envelop.webp" alt="">',
     uitleg: () => 'A sealed letter. It has the symbol of a snake on it. It looks eerie...' },
-  mzak: { naam: 'Mystery Bag', knop: 'Open', img: () => '<img src="' + MIS.dir + 'mystery_bag.webp" alt="">', uitleg: () => 'Your reward from Jeradi.' }
+  mzak: { naam: 'Mystery Bag', knop: 'Open', img: () => '<img src="' + MIS.dir + 'mystery_bag.webp" alt="">', uitleg: () => 'Your reward from Jeradi. Gold and items. Open it to see what you got.' }
 });
 
 // ---- Joyembe (JOY): de bandiet van de Mystery Mission, zijn raaf en zijn twee lijfwachten (notities/joyembe.md) ----
