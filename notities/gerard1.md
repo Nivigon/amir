@@ -96,7 +96,7 @@ Alleen in Co-op Survival en alleen tussen de rondes. Klappen en speren gaan door
   Off, dan wel. In de levels, de Co-op episodes en op The Caravan verkoopt Duka het gewoon. Zie `notities/gif.md`.
 - Zijn scherm loopt mee met de mantel van Kivuli en de riem van Shani (`kivMantel`, `mantelVan`, `kivMantelToon`): `JER_WAAR.kist`,
   `JER_WAAR.haken` en per ding het lapje in `JER_WAAR.waar`. Meer soorten gif: daar een regel bij. Stijl: `#winkelui.jem`.
-- **De vuurspuwer ziet Brighter Burning Oil** (`helolie`, 35 goud, sinds 27-12-2026), op het lapje waar een speerspeler het gif ziet: zie "De kalebas" in
+- **De vuurspuwer ziet Snake Oil** (`helolie`, 35 goud, sinds 27-12-2026), op het lapje waar een speerspeler het gif ziet: zie "De kalebas" in
   `notities/vuurspuwer-kit.md`. Staat Jeradi op Off, dan is de olie nergens te koop.
 - **De Mystery Mission** (`missie`, 20 goud): soms een envelop op lapje 4, vanaf de winkel voor ronde 6, voor elk wapen. Heeft hij een beloning voor iemand klaarliggen, dan komt hij zeker en
   geeft E eerst die (`misHaal`). Zie `notities/joyembe.md`.

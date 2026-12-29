@@ -17,8 +17,8 @@ STAP = [
 ]
 
 
-# Brighter Burning Oil van Jeradi (helolie): dezelfde kalebas in amber, met slanggroene ringen en een gele steen. Alleen een winkelplaatje, niet in zijn hand
-OLIE = dict(huid=((74, 30, 4), (204, 112, 14), (255, 214, 96)), lijn=(255, 250, 196), gloed=1, metaal=((14, 40, 22), (52, 112, 58), (170, 220, 130)), steen=((255, 246, 150), (206, 120, 10)))
+# Snake Oil van Jeradi (helolie): dezelfde kalebas in amber, met slanggroene ringen, een groene steen en gifgroene druppels. Alleen een winkelplaatje, niet in zijn hand
+OLIE = dict(huid=((74, 30, 4), (204, 112, 14), (255, 214, 96)), lijn=(196, 240, 110), gloed=1, metaal=((14, 40, 22), (52, 112, 58), (170, 220, 130)), steen=((196, 255, 120), (52, 120, 20)))
 
 
 def tint(k, u):
@@ -89,7 +89,7 @@ def icoon(naam, kal, druppels=(), kleur=None):
     c.save(os.path.join(R, 'items/winkel', naam + '.png'), optimize=True); print(naam, c.size)
 
 
-HELDER = ((255, 214, 60, 255), (150, 74, 6, 255))
+HELDER = ((134, 220, 62, 255), (34, 84, 12, 255))
 AMBER, WATER = ((233, 150, 40, 255), (92, 44, 10, 255)), ((150, 214, 240, 255), (38, 84, 116, 255))
 VUL = [(200, 62, 22), (238, 118, 15)]
 dicht, open_ = lees('kalebas_dicht'), lees('kalebas_open')

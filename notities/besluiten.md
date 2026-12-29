@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 29-12-2026 | Brighter Burning Oil van Jeradi heet nu Snake Oil. Het vuur houdt de kleur van de fakkel; de olie zie je aan gifgroene druppels van de fakkel en uit de spuw (ze vliegen mee en spatten aan het eind naar beneden), en je hoort hem aan zacht gesis en geknetter. De schade blijft 0,25 | Tom: wit met goud leek op Ilúvatar, druppels zijn duidelijker, en Jeradi is een gifman: een paar druppels in je kalebas geven je vlammen een kick. De naam is een voorstel van Claude | notities/vuurspuwer-kit.md |
 | 29-12-2026 | Elke winkelfakkel van Mwenge heeft een eigen kleur vuur: Heavy Iron Torch koperoranje met een beetje zwarte as, Ilúvatar witgoud. Ook in de backjump en op de grond | Tom wilde het licht maar net merkbaar, zodat je ziet dat je een ander wapen hebt. Een blauwe voet en een paarse rand vielen af, en een nog zachter witgoud was te weinig |
 | 29-12-2026 | De voorkant van de holle stam gaat ook open als de gids erdoor kruipt, en hij blijft de hele weg laag | Tom zag niets van het kruipen, en zijn knot stak door de stam | notities/tutorial.md, notities/wegwijzers.md |
 | 29-12-2026 | De spion krijgt hoorbare voetstappen (de losse stappen van Amir), zijn eigen schaduw en een ademstootje bij zijn steek, in alle levels | Tom: de voetstappen moeten het geluid van voetstappen uit het spel zijn; ademstootje 3 van zes gekozen | `notities/spion.md` |

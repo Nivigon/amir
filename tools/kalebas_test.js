@@ -61,7 +61,7 @@ const srv = http.createServer((q, r) => {
     const ep = C.ep, krt = pvp.regels.kaart; C.ep = true; pvp.regels.kaart = 'r0'; u.ep = [kalAan(), Q('vuurdrank') && mpcWinkelVoorMij(Q('vuurdrank'))]; vsLading = 0; vsDrinkKoel = 0; await P.slok(); u.oud = vsDrinkKoel > 18; C.ep = ep; pvp.regels.kaart = krt; return u; });
   meld(E.kivuli === 4 && E.duka === 1, 'was alleen Kivuli er, dan vult hij de kalebas', E); meld(E.potje === 4 && E.stok === 0 && !E.ep[0] && !E.ep[1] && E.oud, 'een nieuw potje begint met 4, een ander wapen ziet niets, en bij Reinier (Elite test) geldt de oude wachttijd', E);
   }
-  // ---- Brighter Burning Oil van Jeradi: alleen in zijn kistje, voor wat er nu in zit, en een heldere spuw doet 0,25 meer ----
+  // ---- Snake Oil van Jeradi: alleen in zijn kistje, voor wat er nu in zit, en een heldere spuw doet 0,25 meer ----
   if (doe('olie')){
     await lobby('dye');
     const O = await page.evaluate(async () => { const u = {}, C = pvp.coop, q = Q('helolie'); P.leeg(); C.ronde = 1; kal.n = 3; u.duka = wkkZichtbaar(q); jerKistOpen(); await P.raf(); u.kist = [jerWaar.slots.filter(Boolean).join(), wkkZichtbaar(q), mpcWinkelPrijs(q)]; return u; });
@@ -71,7 +71,13 @@ const srv = http.createServer((q, r) => {
     meld(/empty/.test(K.leeg) && K.koop.join() === '465,3,3,,0' && /already/.test(K.weer), 'leeg kan niet, een koop maakt alle 3 de slokken helder, en niet twee keer', K);
     meld(K.vul.join() === '4,3' && K.slok.join() === '2,1,2', 'bijvullen is gewone drank, en de heldere slokken gaan eerst', [K.vul, K.slok]); await page.waitForTimeout(400); await foto('olie_balk');
     if (shots) for (const hel of [0, 2]){ await page.evaluate(async hel => { P.fase('golf', 2); vsReset(); hurt = 0; await P.klok(0.3); vsHel = hel; vsPuntBlast({ t: 2, groot: true }); for (let i = 0; i < 200 && !vfStralen.length; i++) await P.raf(); await P.klok(0.15); }, hel); await foto('olie_spuw_' + hel); if (hel){ await page.evaluate(async () => { for (let i = 0; i < 300 && (vsBlast || vfStralen.length); i++) await P.raf(); vsLading = 2; vsHel = 2; await P.klok(0.3); }); await foto('olie_fakkel'); } await page.evaluate(async () => { for (let i = 0; i < 200 && vsBlast; i++) await P.raf(); }); }
-    meld(await page.evaluate(async () => { vsReset(); const a = vaZend().vv.length; vsHel = 1; return a === 3 && vaZend().vv[3] === 1 && vsHelNu(); }), 'de vlam is witter zolang het volgende vuur helder is, en dat gaat mee naar teamgenoten');
+    meld(await page.evaluate(async () => { vsReset(); const a = vaZend().vv.length; vsHel = 1; return a === 3 && vaZend().vv[3] === 1 && vsHelNu(); }), 'met slangenolie druipt de fakkel (OLIE), en dat gaat mee naar teamgenoten');
+    const D = await page.evaluate(async () => { const u = {}, tel = async hel => { P.fase('golf', 2); vsReset(); gifFx.length = 0; hurt = 0; vsLading = 2; vsHel = hel; await P.klok(0.2); const L = new Set(), n = gifPlas.length; let plas = 0;
+        vsPuntBlast({ t: 2, groot: true }); for (let i = 0; i < 400 && (vsBlast || vfStralen.length); i++){ for (const d of gifFx) if (d.olie && d.olie.spuw) L.add(d); await P.raf(); } const kant = [...L].every(d => Math.sign(d.vx) === facing); await P.klok(1); plas = gifPlas.length; return [L.size, kant, plas]; };
+      u.met = await tel(2); u.zonder = await tel(0); u.kleur = vfToonNu() === vfToon(vaSpulNu()[0]);
+      vsReset(); gifFx.length = 0; vsHel = 2; vsLading = 2; const F = new Set(); const t = vsKlok; while (vsKlok - t < 6){ await P.raf(); vsLading = 2; vsHel = 2; for (const d of gifFx) if (d.olie && !d.olie.spuw) F.add(d); } u.fakkel = F.size; return u; });
+    meld(D.met[0] >= 3 && D.met[1] && D.met[2] > 0 && D.zonder[0] === 0 && D.kleur, 'uit de spuw spatten groene druppels met de vlam mee, zonder olie niet, en het vuur houdt zijn kleur', D);
+    meld(D.fakkel >= 2, 'en van de fakkel vallen er af en toe een paar', D.fakkel);
     const V = await page.evaluate(async () => { const u = {}, schade = async (hel, groot) => { P.fase('golf', 2); for (const q of MPC_LIJSTEN) q.l().length = 0; const o = [].concat(mpcMaak({ k: 'bandiet' }, playerX() + (facing === 1 ? 1 : -1) * 1.3 * islotA()))[0]; o.base = ph;
         const echt = vsTref; let s = null; vsTref = (k, x, q) => { if (s === null) s = q.s; return echt(k, x, q); }; vsLading = 2; vsHel = hel; vsGloed = 0; vsPuntBlast({ t: 2, groot }); for (let i = 0; i < 60 && s === null; i++) await P.raf(); const n = [s, vsHel, vsLading]; while (vsBlast) await P.raf(); vsTref = echt; return n; };
       u.klein = await schade(2, false); u.groot = await schade(2, true); u.een = await schade(1, true); u.gewoon = await schade(0, false);

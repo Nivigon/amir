@@ -557,7 +557,7 @@ maakt afdrukken op dubbele scherpte. Co-op: `mptest.js --vuur host,gast --speler
 
 `node tools/vuurbasis_test.js [map]` legt Torch in The Clay City en The Ember Road naast die in Survival (regel 22): kit, kalebas, winkel, outfit en Momentum.
 
-`node tools/kalebas_test.js` gaat de kalebas van Torch na (`KAL`): slokken, Duka, Undo, de Dew Gourd, Brighter Burning Oil (`olie`), het uiterlijk per stap en de fonteintjes per kaart. `--deel regels`, `olie`, `beeld`, `kamer`, `dye`, `ishmul` of `raid`; `--shots map`.
+`node tools/kalebas_test.js` gaat de kalebas van Torch na (`KAL`): slokken, Duka, Undo, de Dew Gourd, Snake Oil (`olie`), het uiterlijk per stap en de fonteintjes per kaart. `--deel regels`, `olie`, `beeld`, `kamer`, `dye`, `ishmul` of `raid`; `--shots map`.
 
 `python3 tools/logkijk.py log.csv` vergelijkt de kits uit de tester-log, met `--lag` waar het hangt en trager wordt: zie `notities/testerlog.md`.
 
