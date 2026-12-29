@@ -103,6 +103,35 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
     await ev(() => { const s = schildmannen[1]; s.schild = 0; s.metSchild = false; schbSterf(s, 'steek'); }); await wacht(2600); await schiet('wacht_dood');
     await ev(() => { const s = schildmannen[0]; if (!s.exe){ s.schild = 0; s.metSchild = false; exeStart(s, 'steek'); } }); await wacht(1500); await schiet('wacht_exe');
   }
+  // Joyembe: Test 2 (JOY.muur): Amir staat stil op een vaste afstand, dichtbij, erachter, en gooit; wat doen de drie
+  if (doe('muur')){
+    const begin = async () => { await ev(() => { if (running) toMenu(); setLevel(1, JOY_LEVELS); runReset(); beginPlay('normal'); }); await p.waitForFunction(() => running && !laadWacht && !paused, null, { timeout: 120000 });
+      await ev(() => { godMode = true; }); await tot(() => bandieten.some(s => s.joy), 15000); };
+    await begin(); let r = await ev(() => [bandieten[0].hp, schildmannen.length, bandieten[0].muur]); kijk(r.join() === '7,2,true', 'de groep komt vanzelf, Joyembe met 7 levens', r);
+    // op afstand: hem aan de praat houden op 4,5 Amir; de wachten blijven bij hem en hij werpt
+    await ev(() => { window.midden = () => { const h = bandieten[0], d = -2900 - h.x; for (const s of [h, ...schildmannen]) s.x += d; }; midden(); bandieten[0].joy.wek = true; window.m = { worp: 0, max: 0, vecht: 0, st: '', voor: 0, n: 0, slag: 0 }; window._m = setInterval(() => { const h = bandieten[0], A = joyA(); if (Math.abs(h.x + 2900) > 500) midden(); world = h.x + banWorpRange() * 0.9; m.d = +((playerX() - h.x) / A).toFixed(2); if (h.state !== m.st){ m.st = h.state; if (m.st === 'worp') m.worp++; if (m.st === 'slag') m.slag++; }
+      const w = schildmannen.map(s => (s.x - h.x) / A); m.n++; m.max = Math.max(m.max, ...w.map(Math.abs)); if (Math.max(...w) > 0.6 && Math.min(...w) < -0.4) m.voor++; if (schildmannen.some(s => s.state === 'strike')) m.vecht++; m.w = w.map(q => +q.toFixed(2)); }, 50); });
+    await wacht(3000); await ev(() => { Object.assign(m, { worp: 0, max: 0, vecht: 0, voor: 0, n: 0, slag: 0 }); }); await wacht(12000); await schiet('muur_ver'); r = await ev(() => { clearInterval(_m); return m; });
+    kijk(r.worp >= 3 && !r.slag && r.max < 1.5 && !r.vecht && r.voor / r.n > 0.9, 'op afstand: ze blijven voor en achter hem staan, hij werpt en slaat niet (12 s)', r);
+    // een speer van ver: op het schild van de voorste
+    r = await ev(() => { midden(); window._hp = bandieten[0].hp; });
+    await ev(() => { const h = bandieten[0]; world = h.x + 3.6 * joyA(); facing = -1; window.half = 0; spearFound = true; spear = true; spearX = null; setSpearLabel(); window._v = setInterval(() => { for (const s of schildmannen) window.half = (window.half || 0) + (s.schildHalf || s.schild < 3 ? 1 : 0); }, 50); });
+    await ev(() => thrPress()); await wacht(500); await ev(() => thrRelease()); await wacht(1500); await schiet('muur_worp');
+    r = await ev(() => { clearInterval(_v); return { half: window.half, hp: bandieten[0].hp, was: _hp, w: schildmannen.map(s => [s.schild, s.schildHalf]), jav: !!jav, spear, spearX }; }); kijk(r.half > 0 && r.hp === r.was, 'een speer van ver komt op het schild, niet op Joyembe', r);
+    // dichtbij: de voorste valt aan; weg: hij gaat terug
+    await ev(() => { midden(); const h = bandieten[0]; world = h.x + 2.2 * joyA(); window.a = 0; window._v = setInterval(() => { if (schildmannen.some(s => s.state === 'strike')) a++; }, 50); }); await wacht(3500); await schiet('muur_dichtbij');
+    kijk(await ev(() => { clearInterval(_v); return a; }) > 0, 'dichtbij: een wacht valt aan');
+    await ev(() => { window._t0 = performance.now(); window._m = setInterval(() => { world = bandieten[0].x + 3.5 * joyA(); }, 50); });
+    await tot(() => performance.now() - _t0 > 500 && schildmannen.every(s => s.state === 'loop' && Math.abs(s.x - bandieten[0].x) < 1.2 * joyA()), 8000);
+    r = await ev(() => schildmannen.map(s => +((s.x - bandieten[0].x) / joyA()).toFixed(2)).sort((a, b) => a - b)); kijk(r[1] > 0.6 && r[1] < 1.3 && r[0] < -0.4 && r[0] > -1.2, 'weg: ze lopen terug naar hun plek', r);
+    // aan de andere kant: de achterste is de voorste
+    await ev(() => { clearInterval(_m); midden(); window._w = schildmannen.map(s => s.x > bandieten[0].x); window._m = setInterval(() => { world = bandieten[0].x - 4.5 * joyA(); }, 50); }); await wacht(2500); await schiet('muur_andere');
+    r = await ev(() => { clearInterval(_m); return [_w.join(), schildmannen.map(s => s.x > bandieten[0].x).join(), schildmannen.every(s => s.face === -1)]; }); kijk(r[0] === r[1] && r[2], 'aan de andere kant: ieder houdt zijn plek, schilden naar je toe', r);
+    // allebei dood: hij vecht zelf; alle drie dood: het level uit
+    await ev(() => { for (const s of schildmannen){ s.schild = 0; s.metSchild = false; schbSterf(s, 'steek'); } window.sl = 0; world = bandieten[0].x + 3 * joyA(); window._v = setInterval(() => { if (bandieten[0] && bandieten[0].state === 'slag') sl++; }, 50); });
+    kijk(await tot(() => sl > 0, 30000), 'zonder wachten komt hij zelf slaan'); await ev(() => { clearInterval(_v); const s = bandieten[0]; let n = 0; while (s.state !== 'dood' && n++ < 12){ s.inv = 0; hitBandiet(s); } });
+    kijk(await tot(() => won, 12000), 'alle drie dood: het level is uit'); await ev(() => { godMode = false; });
+  }
   if (doe('mislukt')){
     await start(); await aannemen(); await wacht(700); await ev(() => { window.sterf = true; clearInterval(window._hp); lives = 0.5; invuln = 0; hurtPlayer(true); }); await wacht(300);
     if (!await ev(() => dead)) await ev(() => { lives = 0; invuln = 0; hurt = 0; hurtPlayer(true); });

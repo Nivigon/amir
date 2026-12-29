@@ -12147,7 +12147,23 @@ const JOYEMBE_1 = {
   tips: [ { x: -400,  t: 'Talk to Jeradi. He sells a sealed letter' },
           { x: -1100, t: 'Open the letter in your bag (I). Your mission is in the questlog (L)' } ]
 };
-const JOY_LEVELS = [JOYEMBE_1];
+// Joyembe, Test 2 (JOY.muur, op verzoek van Tom, 29-12-2026): alleen het gevecht. Zijn wachten blijven bij hem en vangen je klappen op, hij werpt
+// van achter hun schild en heeft een leven meer. Geen envelop en geen zak: de groep komt vanzelf, en als ze alle drie dood zijn is het level uit.
+const JOYEMBE_2 = {
+  name: 'Joyembe: Test 2',
+  lagen: 'middag',
+  view: 0.8, hpBalk: true, slangEenKlap: true, hyOmkeer: true, zicht: true, sneak: true, camera: true, dakRand: true, rand: true,
+  savGrond: true, vredig: true, voorgrond: false, onstKeuze: true, geenEinde: true, joyMuur: true,
+  rocks: [], gaps: [], terraces: [], ledges: [], village: [], npcs: [], water: [], thickets: [], spawns: [],
+  props: [ {x: -640, k: 'gras_a', s: 1.1, f: 0, v: 0}, {x: -1700, k: 'gras_b', s: 1.0, f: 1, v: 0}, {x: -2600, k: 'struik_b', s: 1.0, f: 0, v: 0},
+           {x: -3500, k: 'gras_a', s: 1.0, f: 1, v: 0}, {x: -4500, k: 'gras_b', s: 1.0, f: 0, v: 0} ],
+  hppotions: [ {x: -1500, y: null}, {x: -3100, y: null} ],
+  start: -300,
+  cliffs: [ {x: -5600} ], ends: [],
+  tips: [ { x: -400,  t: 'His guards stay close to him and block your spear' },
+          { x: -1100, t: 'Come close and a guard leaves his place. That is your chance' } ]
+};
+const JOY_LEVELS = [JOYEMBE_1, JOYEMBE_2];
 // ---- welke testlevels de oude ren van Mkuki houden (REN_KLEM) ----
 // Besluit van Tom (27-12-2026): de klem-ren is overal de ren met speer, behalve in de testlevels van voor die dag en in de
 // sandbox. Een nieuw testlevel krijgt hem dus vanzelf: zet het hier NIET bij. Op naam, want readLevel maakt een kopie.
@@ -63914,7 +63930,7 @@ function misCoop(){ return !!(running && typeof pvp !== 'undefined' && pvp && pv
 function misAan(){ return misTest() || misCoop(); }
 function misVensterAan(){ return !!(misS.v && misS.v.uit == null); }
 function misMeldingAan(){ return !!(misS.m && misS.m.t > 0 && misS.m.weg == null); }
-function misLaadLevel(lv){ if (lv && lv.missie){ joyLaad(); jerLaad(); misMaak(); } }
+function misLaadLevel(lv){ if (lv && lv.missie){ joyLaad(); jerLaad(); misMaak(); } else if (lv && lv.joyMuur) joyLaad(); }
 // bij restart, na de tas en het goud: alles weer van voren af aan, met Jeradi aan het begin
 function misReset(){
   misStil(); misLogDicht();
@@ -64019,6 +64035,7 @@ function misMislukt(waarom){                         // waarom: de regel eronder
 function misStap(dt){
   if (buitUI && buitUI.zak && (dead || !running)) buitUIDicht();
   if (misCoop()){ if (misS.m && misS.m.t > MIS.meldMax) misMeldingWeg(); return; }   // de host laat hem komen (misRonde); dood zijn is geen mislukking zolang je teamgenoten staan
+  if (level && level.joyMuur && !sandbox && !pvp){ joyTestStap(dt); return; }
   if (!misTest()) return;
   if (dead){ misMislukt(MIS.waarom.dood); return; }
   if (won) return;
@@ -64326,6 +64343,10 @@ const JOY = {
   doe: { worp: 2, slag: 1 }, worpT: [0.9, 2.1],      // de knikkers, en hoe lang (s) hij staat voor hij werpt
   naast: 0.95,                                       // zo ver (Amir) loopt een wacht naast hem
   lijn: 4,                                           // verder dan dit van hem weg keert een wacht terug, zolang hij leeft
+  // zijn wachten bewaken hem (s.muur, nu alleen in Joyembe: Test 2). In Amir vanaf Joyembe: voor en achter: waar ze staan; bij: zo dichtbij valt de
+  // voorste aan, bijAchter: de achterste; grens: verder gaan ze niet. houd: tot zo ver van jou loopt de groep op, met opruk px/s; worpT: de rust
+  // tussen twee dolken; hp: zoveel levens meer
+  muur: { voor: 0.95, achter: 0.75, bij: 2.5, bijAchter: 1.6, grens: 3, houd: 2.2, opruk: 95, worpT: [0.5, 1.3], hp: 1 },
   sjaal: { hoog: 240, n: 8, stuk: 8.6, lang: [1, 0.78], kleur: [['#766d4c', '#5c553b', '#3d3827'], ['#5a5239', '#46402c', '#2e2a1d']] },   // per baan: de stof, de schaduwkant, de plooi
   halfLeer: '#4b2b1c',                               // de splinters van het leren schild
   raaf: { maat: 0.56, dx: 7, dy: 5.5,                // van raafpixel naar bandietpixel, en zijn poten naast het punt achter in de nek
@@ -64345,12 +64366,13 @@ const joyA = () => CHAR_H * nowScale();              // een Amir in wereld-x
 const joyRnd = b => b[0] + Math.random() * (b[1] - b[0]);
 function joyLeeft(s){ return !!s && s.state !== 'dood' && s.state !== 'weg' && !s.ravijnVal && bandieten.includes(s); }
 // hij komt met zijn wachten van buiten beeld, van links als daar plek is; op: een vaste plek (de sandbox)
-function joyKom(op, hp = JOY.hp){                     // hp: in Survival en Co-op groeien zijn levens mee (misHp)
+function joyKom(op, hp = JOY.hp, muur = false){       // hp: in Survival en Co-op groeien zijn levens mee (misHp); muur: zijn wachten bewaken hem (JOY.muur)
+  if (muur) hp += JOY.muur.hp;
   joyLaad();
   const A = joyA(), half = W / 2 / viewZoom() + 1.6 * A;
   let x = op != null ? op : world - half; if (op == null && x < endWall() + 2 * A) x = world + half;
   const kant = x > playerX() ? 1 : -1, s = makeBandiet(x, kant, false, false, false, false, false, null, 'joyembe');
-  Object.assign(s, { joy: { fase: 'loop', doe: null, t: 0 }, maat: JOY.maat, naam: JOY.naam, hp, maxHp: hp, hpBalk: true, sluipVrij: true, blijft: true,
+  Object.assign(s, { joy: { fase: 'loop', doe: null, t: 0 }, maat: JOY.maat, naam: JOY.naam, hp, maxHp: hp, hpBalk: true, sluipVrij: true, blijft: true, muur,
     zicht: false, zWacht: false, base: terrainH(x), raaf: { fase: 'zit', set: 'idle', i: 0, tik: 0, t: 0 } });
   banSet(s, 'walk'); bandieten.push(s);
   for (const nr of [1, 2]) lwMaak(s, nr);
@@ -64365,6 +64387,28 @@ function lwMaak(heer, nr){
 function joyWek(s){
   if (s.joy.fase !== 'loop') return;
   s.joy.fase = 'vecht'; joyKies(s); joyRaafOp(s); if (misTest()) misMeldingWeg();
+}
+// Joyembe: Test 2: de groep komt vanzelf, en als ze alle drie dood zijn is het level uit
+function joyTestStap(dt){
+  if (dead || won) return;
+  if (!misS.gekomen){ if ((misS.komT += dt) >= MIS.komNa){ misS.gekomen = true; joyKom(undefined, JOY.hp, true); } return; }
+  if (bandieten.some(joyLeeft) || schildmannen.some(s => s.lw && s.state !== 'weg' && !s.exe)) misS.klaarT = 0;
+  else if ((misS.klaarT += dt) >= MIS.klaarNa) winLevel();
+}
+const lwLeeft = (s, h) => s.heer === h && !s.exe && s.state !== 'weg';
+function joyBewaakt(s){ return !!s.muur && schildmannen.some(m => lwLeeft(m, s)); }
+// zolang er een wacht leeft: achter hun schild langzaam op je af, en werpen. Zijn zwaard alleen als je vlak bij hem staat
+function joyMuurStap(s, dt, gap, naarJe, plats, cliff){
+  const J = s.joy, M = JOY.muur, ver = gap > banWorpRange();
+  s.face = naarJe; J.t -= dt;
+  if (!ver && J.t <= 0 && !mpRustAan(s)){ s.gegooid = true; s.dolkUit = false; banSet(s, 'worp'); return true; }
+  const v = ver ? KV.natuur.ban : gap > M.houd * joyA() ? M.opruk : 0;
+  if (v && banMove(s, naarJe * v * dt, plats, cliff)){
+    if (s.state !== 'walk') banSet(s, 'walk');
+    banAnim(s, dt * v / KV.natuur.ban); return true;
+  }
+  if (s.state !== 'idle') banSet(s, 'idle');
+  banAnim(s, dt); return true;
 }
 function joyKies(s){ s.joy.doe = koeZak('joyDoe', JOY.doe); s.joy.t = joyRnd(JOY.worpT); s.joy.sloeg = s.joy.wierp = false; }
 // in updateBandiet, na de stun en voor het zicht: true als hij dit beeld verder niets doet
@@ -64383,8 +64427,9 @@ function joyStap(s, dt, gap, naarJe, plats, cliff){
   if (s.state === 'slag'){ J.sloeg = true; return false; }
   if (s.state === 'worp'){ J.wierp = true; return false; }
   if (!['run', 'look', 'idle', 'walk'].includes(s.state)) return false;
-  if (J.sloeg || J.wierp) joyKies(s);
+  if (J.sloeg || J.wierp){ joyKies(s); if (joyBewaakt(s)) J.t = joyRnd(JOY.muur.worpT); }
   if (s.rust > 0 || s.traag > 0){ if (s.state !== 'run') banSet(s, 'run'); return false; }
+  if (gap >= JOY.dichtbij * A && banZelfdeHoogte(s) && joyBewaakt(s)) return joyMuurStap(s, dt, gap, naarJe, plats, cliff);
   if (J.doe === 'slag' || gap < JOY.dichtbij * A || !banZelfdeHoogte(s)){
     if (s.state === 'idle' || s.state === 'walk') banSet(s, 'run');
     return false;                                    // de gewone bandiet: op je af en slaan
@@ -64586,6 +64631,22 @@ function schildAf(s){
   if (!s.lw){ s.schild--; return; }
   if (s.schildHalf){ s.schildHalf = 0; s.schild--; } else s.schildHalf = 1;
 }
+// hij bewaakt Joyembe (JOY.muur): een staat aan jouw kant voor hem, de ander erachter, allebei met hun schild naar je toe. Kom je dichtbij, dan
+// vecht hij als een gewone schildbandiet (false); ga je weg, dan loopt hij achteruit terug naar zijn plek. Spring je over ze heen, dan is de
+// achterste vanzelf de voorste. Alleen over: dan staat hij voor.
+function lwMuurStap(s, h, dt, plats, cliff){
+  const A = joyA(), M = JOY.muur, px = playerX(), kant = px >= h.x ? 1 : -1, ver = Math.abs(px - h.x) / A;
+  const ander = schildmannen.find(m => m !== s && lwLeeft(m, h)), eigen = (s.x - h.x) * kant, voor = !ander || eigen > (ander.x - h.x) * kant || (eigen === (ander.x - h.x) * kant && s.lw === 1);
+  if (s.stil > 0) return false;
+  s.lwVecht = ver < (s.lwVecht ? M.grens : voor ? M.bij : M.bijAchter) && Math.abs(s.x - h.x) < M.grens * A;
+  if (s.lwVecht) return false;
+  s.face = px >= s.x ? 1 : -1;
+  const d = h.x + kant * (voor ? M.voor : -M.achter) * A - s.x, v = Math.min(Math.abs(d) * 4, SCHB.loopSpd);
+  if (v < 25 || !schbMove(s, Math.sign(d) * v * dt, plats, cliff)){ s.frame = 0; s.acc = 0; return true; }
+  const f0 = s.frame; schbAnim(s, dt * v / KV.natuur.schb);
+  if (Math.sign(d) !== s.face && s.frame !== f0) s.frame = (f0 - 1 + SCHB.loopN) % SCHB.loopN;   // achteruit: de loop terug
+  return true;
+}
 // in updateSchildman, voor het zicht: naast Joyembe lopen, en in het gevecht bij hem blijven. true: verder niets dit beeld
 function lwStap(s, dt, plats, cliff){
   const h = s.heer; if (!joyLeeft(h)) return false;
@@ -64598,6 +64659,7 @@ function lwStap(s, dt, plats, cliff){
     else { s.frame = 0; s.acc = 0; }
     return true;
   }
+  if (h.muur) return lwMuurStap(s, h, dt, plats, cliff);
   const weg = h.x - s.x;
   if (Math.abs(weg) > JOY.lijn * A && Math.sign(playerX() - s.x) !== Math.sign(weg)) s.terug = true;
   if (s.terug && Math.abs(weg) < JOY.lijn * 0.5 * A) s.terug = false;
@@ -75018,7 +75080,7 @@ function warmBouw(){
   // de bandiet (met zijn elite- en duin-varianten en zijn dolk) en de kooiman met zijn kooi: de
   // banken staan er al (setLevel laadde ze), dus we warmen alle geladen sets
   if (heeft('bandiet') || level.bandietGolf || level.bandArena){ warmDing(banBank); warmDing(banBankElite); warmDing(banBankDuin); warmDing(banBankAs); warmDing(banDolkRecht); }
-  if (level.missie){ warmDing(banBankJoy); warmDing(banDolkRecht); warmDing(schbBank); warmDing(raafImgs); }   // Joyembe en zijn wachten (JOY)
+  if (level.missie || level.joyMuur){ warmDing(banBankJoy); warmDing(banDolkRecht); warmDing(schbBank); warmDing(raafImgs); }   // Joyembe en zijn wachten (JOY)
   if (heeft('kooiman')){
     warmDing(kooiBank); warmDing(kooiKooiImg); if (kooiWrakImg) warmDing(kooiWrakImg);
     // de duel-kooiman heeft altijd een vogel, maar vogelLaadLevel laadt hem alleen bij s.vogel: forceer hem
@@ -101762,6 +101824,7 @@ function readLevel(txt){
            mikKeuze: !!o.mikKeuze,                      // aan het begin en na R hoe het mikken omlaag werkt (MIK, Test 71)
            rigMik: !!o.rigMik,                          // de mik-rig: vrij mikken met losse delen (RIG, Test 72)
            speerOneindig: !!o.speerOneindig,            // na elke worp meteen een nieuwe speer in de hand (Test 72)
+           joyMuur: !!o.joyMuur,   // Joyembe met wachten die hem bewaken, zonder missie (JOY.muur)
            missie: !!o.missie, missieJeradi: Number(o.missieJeradi) || -900,   // de Mystery Mission van Joyembe, en waar Jeradi staat (MIS)
            nandoTempo: !!o.nandoTempo,                  // N'dondo met de snelle haal (NAN_TEMPO, N'dondo: Test 3)
            nandoTune: !!o.nandoTune, eindElite: !!o.eindElite,   // het paneel N'dondo: tune, en: de dood van de elite speelt het level uit (NDO)
@@ -102969,6 +103032,7 @@ const SUBS = {
   "Rainibe: Test 1": 'Alone on the plain: learn to read the axe',
   "N'dondo: Test 2": 'Fight him: he reads what you do',
   'Joyembe: Test 1': 'Buy the letter, end Joyembe, and return to Jeradi',
+  'Joyembe: Test 2': 'His guards protect him, he throws from behind them',
   'Reina: Test 1': 'The Rubywarden: jab, dunk and the screech',
   "Rainibe: Test 2": "The new Rainibe: his axe gets stuck, his grip does not",
   'Murghtaan 1: De roedel': 'Eerst de roedel, dan de alfa, en dan wat er in hem zit',

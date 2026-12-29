@@ -65,15 +65,26 @@ uit `tools/gen-klein.py` voor alleen die mappen, en `tools/gen-offline-manifest.
 
 ## Nakijken
 
-`node tools/joyembe_test.js [map] [--deel missie|gevecht|wacht|mislukt|sjaal|sandbox|survival|ronde|beloning] [--klein]`. `python3 tools/joyembe_maak.py vel.png` maakt een vel van al zijn beelden. In de sandbox staan de knoppen onder Joyembe (`sbJoyembe`).
+`node tools/joyembe_test.js [map] [--deel missie|gevecht|wacht|mislukt|sjaal|muur|sandbox|survival|ronde|beloning] [--klein]`. `python3 tools/joyembe_maak.py vel.png` maakt een vel van al zijn beelden. In de sandbox staan de knoppen onder Joyembe (`sbJoyembe`).
 
 Survival en Co-op: `--deel survival`, `ronde` en `beloning` (alleen spelen, elk een eigen potje, ze kunnen naast elkaar; `--klein` is veel sneller), en met zijn
 tweeen `node tools/mptest.js --missie --cb --leeg --spelers 2` (met `--weg`: de helper stapt uit).
 
+## De bewaking (`JOY.muur`, `s.muur`): Joyembe: Test 2
+
+Alleen het gevecht, zonder envelop of zak (`joyMuur: true` in het level, `joyTestStap`): de groep komt na `MIS.komNa` vanzelf, en als alle drie dood zijn is het level uit.
+Nog niet in Survival, Co-op, Test 1 en de sandbox: Tom probeert het eerst. Akkoord, geef dan `muur` mee aan `joyKom` waar de host hem laat komen.
+
+- **De wachten** (`lwMuurStap`): een staat voor Joyembe aan jouw kant, de ander erachter, allebei met het schild naar je toe. Kom je binnen `bij` Amir van Joyembe, dan valt de voorste
+  aan; binnen `bijAchter` ook de achterste. Verder dan `grens` van hem gaan ze niet, dan lopen ze (achteruit) terug. Kom je aan de andere kant, dan is de achterste vanzelf de voorste.
+- **Klappen opvangen** gaat vanzelf: de voorste staat in de weg, dus een speer van ver komt op zijn schild.
+- **Joyembe** (`joyMuurStap`): zolang er een wacht leeft loopt hij langzaam op (`opruk`) tot `houd` Amir en werpt hij dolken, gemeten ongeveer een per 3 s. Zijn zwaard alleen als
+  je binnen `JOY.dichtbij` staat. Zijn beide wachten dood, dan vecht hij zoals in Test 1. Een leven meer (`hp`): 7.
+
 ## Nog te doen
 
 - **Raven Ring**: een rare item (blauw) in een ringvak. Tom ontwerpt hem zelf; niet bouwen tot hij er is. Er is nog geen ringvak in de code.
-- **De groep sterker**: Joyembe en zijn twee wachten vechten nu elk voor zich. Voorstellen: een bevel (de wachten springen na elkaar) en woede als zijn wachten dood zijn; Tom kiest nog.
+- **De bewaking overal**: na akkoord van Tom op Test 2 ook in Survival en Co-op. Woede als zijn wachten dood zijn hoeft niet (Tom).
 - **De raaf met een rol in het gevecht**: geparkeerd, Tom werkt zelf aan de raaf. Niet bouwen.
 
 ## Survival en Co-op (`misCoop`, blok "de missie in Survival en Co-op")
