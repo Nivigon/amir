@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 29-12-2026 | De lijfwachten van Joyembe heten Mwamba en Mwiba en zien er elk anders uit: vlecht en speerscheuren tegenover een verbrande wijnrode mantel met een lapje | Tom wilde ze een subtiele naam geven en licht uit elkaar kunnen houden; de vlecht moest door Grok op de man zelf getekend worden, opgeplakt oogde nep | notities/joyembe.md |
 | 29-12-2026 | De gids draait zich om met echte stappen, in alle drie de lessen (nieuwe Grok-clip). Elk stuk duurt daardoor zo'n 1,4 s langer | Tom keurde het filmpje goed, met alleen de beelden die het spel gebruikt (0,54 MB erbij) | notities/tutorial.md |
 | 29-12-2026 | Practice your skills krijgt de oefening Turn and throw, en de lijst is verdeeld in Core kit en Advanced, zoals How to fight | Tom: ja, turn and throw daar; en misschien een scheiding tussen advanced en base kit | notities/tutorial.md |
 | 29-12-2026 | Sinister Dealings is straat 7 van The Back Streets, The Night Market wordt straat 8. Wie de zeven straten al uit had houdt zijn titels en de guide van Jasusi. Het cadeau is Ardhi's Roots, op Nightmare een sterkere Gris-gris (keuze Claude). Op de kaart staat ook dat hij in andere levels saboteert | Tom: "goed level werkt", met een notitie dat hij dat ook elders doet | notities/achterbuurten.md, `WIJK_DEAL`, `wijkVerhuis` |
