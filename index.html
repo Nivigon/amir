@@ -12189,7 +12189,7 @@ const TEST_115 = Object.assign({}, TUT_4, {
 });
 TEST_LEVELS.push(TEST_115);
 // Test 116: de nieuwe momenten van Full Circle. Op verzoek van Tom (regel 3, 29-12-2026): zelf voelen wanneer de bandiet, de
-// schildbandiet en de zweepman open zijn, met de gouden ring eromheen. Een voor een op een vlakke strook, en je kunt niet dood.
+// schildbandiet open zijn, met de gouden ring eromheen. Een voor een op een vlakke strook, en je kunt niet dood.
 const TEST_116 = {
   name: 'Test 116: Full Circle, when are they open?', fcLes: true, fcProef: true, wapenKeuze: false, onsterfelijk: true,
   lagen: 'middag', savGrond: true, start: -900,      // niet tegen de rand, zodat wie langs je schiet in beeld blijft
@@ -28581,9 +28581,7 @@ let sbComboSoort = 'terugslag';   // de sandbox: welke derde slag de knop Combo 
 // 1,5 schade van met de grote terugslag (COMBO.terug), Wide Circle (fc_breed) raakt elke vijand in een brede zone voor
 // Amir (FC.breed), met de kleine terugslag. Wat het verblinden zelf geeft (de dubbele treffer) krijgt alleen de open vijand.
 const FC = {
-  bereikNieuw: 330,           // idem met de nieuwe momenten (fcNieuw)
   bereik: 300,                // tot zo ver voor Amir (sprite-eenheden, zoals COMBO.stap) moet de open vijand staan
-  raakTot: 180,               // tot zo ver raakt de draai met de gewone stap; verder weg stapt hij zoveel extra (fcStapVoor)
   openT: 0.9,                 // zo lang (s) is een vijand open na een slag die mis ging
   terug: { v: 750, rust: 0.6, traag: 0.6, schb: 1.6, schbRust: 0.5 },   // de kleine terugslag (de grote is COMBO.terug)
   naOnkw: 0.4,                // Amir is onkwetsbaar tijdens de draai en nog zo lang (s) erna, om los te komen (zonder knipperen)
@@ -28607,14 +28605,13 @@ function fcModus(){
 // de open vijand voor Amir waar de steek de draaislag van maakt (null: een gewone steek). Met opportunist (de kit, FC.opp)
 // telt een wankelende vijand ook, als er geen echte opening is: fcOppNu zegt dat de draai zo begon
 let fcOppNu = false, fcOppKlok = -1e9;
-function fcZweepOpen(s){ return (s.fcOpenTot || 0) > bavKlok && (s.state === 'slag' || s.state === 'herstel' || s.state === 'terug'); }   // na zijn misser, dus buiten idle en loop
 function fcOpenDoel(){
-  const dir = facing === 1 ? 1 : -1, ver = fcBereik() * COMBO.schaal * nowScale();
+  const dir = facing === 1 ? 1 : -1, ver = FC.bereik * COMBO.schaal * nowScale();
   const K = kitKoop('fc'), opp = !!(K && K.opp) && bavKlok - fcOppKlok >= FC.opp * 1000;
   let wankel = null;
   fcOppNu = false;
   for (const S of STOF_SOORTEN) for (const s of S.lijst()){
-    if (!S.mag(s) && !(S.soort === 'zweepman' && fcZweepOpen(s)) || !S.hoogte(s)) continue;
+    if (!S.mag(s) || !S.hoogte(s)) continue;
     const dx = s.x - world;
     if (Math.sign(dx) !== dir || Math.abs(dx) > ver) continue;
     if (s.verblind > 0 || (s.fcOpenTot || 0) > bavKlok) return s;
@@ -28634,16 +28631,10 @@ function fcNaOnkw(){ return kitKoop('fc') && !fcRondNu() ? FC.naKit : FC.naOnkw;
 // en playerX zijn dan van hem, mpcTrefferVanGast)
 function fcDuwKan(s){ return !!fcSoort && atkCombo && !gifTikNu && !comboX && !(s.fcDuwT > bavKlok - FC.duwT * 1000); }
 function fcDuw(s, soort){ s.fcDuwT = bavKlok; shoveDuw({ s, soort }, Math.sign(s.x - playerX()) || 1, 0); return true; }
-// De nieuwe momenten (29-12-2026) gelden voorlopig alleen in de testlevels (fcLes: Test 115 en 116); keurt Tom ze goed, laat deze dan altijd
-// waar zijn. Zonder: de bandiet gaat pas open aan het eind van zijn slag, de schildbandiet na zijn herstel en de zweepman nooit
-function fcNieuw(){ return !sandbox && !!(level && level.fcLes); }
-function fcBereik(){ return fcNieuw() ? FC.bereikNieuw : FC.bereik; }
-// begint de draai aan het eind van zijn bereik (FC.bereik), dan stapt Amir zoveel verder door (sprite-eenheden) dat hij ook raakt
-let fcStapX = 0;
-function fcStapVoor(s){ return !fcNieuw() ? 0 : Math.max(0, Math.min(fcBereik(), Math.abs(s.x - world) / (COMBO.schaal * nowScale())) - FC.raakTot); }
-function fcOpenT(s){ return s.spar && !s.sparEcht ? SPAR.open : FC.openT; }
-function fcOpenZet(s, rest = 0){                    // hij sloeg mis: even open; rest: zoveel s duurt zijn slag nog
-  s.fcOpenDuur = (fcOpenT(s) + rest) * 1000; s.fcOpenTot = bavKlok + s.fcOpenDuur;
+// Na een misser open: wie met een blade of een speer van dichtbij slaat (Tom, 29-12-2026). Nu de bandiet (met chaser en elite-garde) aan het
+// eind van zijn slag en de schildbandiet na zijn herstel. De rest alleen blind; elites (Reinier, Reina, N'dondo) en bazen niet
+function fcOpenZet(s){                              // hij sloeg mis: even open
+  s.fcOpenDuur = (s.spar && !s.sparEcht ? SPAR.open : FC.openT) * 1000; s.fcOpenTot = bavKlok + s.fcOpenDuur;
   if (fcRingAan() && !s.sparEcht) rolLesToon(FC_RING.toon, 0.5, true);
 }
 // Het teken dat een vijand open is (Tom, 29-12-2026): een gouden ring om hem heen die leegloopt, met een tingel als hij verschijnt.
@@ -28675,12 +28666,11 @@ function fcRingVijand(s, x, voet, scale){
 // Na FC_PROEF.n keer Full Circle, of met T, komt de volgende. Gaat hij eerder dood, dan komt dezelfde opnieuw.
 const FC_PROEF = { n: 3, wacht: 1.4, ver: 560, wie: [
   { naam: 'Bandit', lijst: () => bandieten, maak: x => makeBandiet(x, 1) },
-  { naam: 'Shield man', lijst: () => schildmannen, maak: x => makeSchildman(x, 1) },
-  { naam: 'Whip man', lijst: () => zweepmannen, maak: x => makeZweepman(x, 1, false) } ] };
+  { naam: 'Shield man', lijst: () => schildmannen, maak: x => makeSchildman(x, 1) } ] };
 let fcProef = { i: 0, n: 0, t: 0, b: null, slag: 0, weg: false };
 function fcProefAan(){ return !!(level && level.fcProef && !sandbox); }
 function fcProefReset(){ fcProef = { i: 0, n: 0, t: 0, b: null, slag: 0, weg: false }; }
-function fcProefZeg(){ flashHint(FC_PROEF.wie[fcProef.i].naam + ': Full Circle ' + fcProef.n + ' of ' + FC_PROEF.n + '. Let him miss. Gold ring? Turn and stab (F). Next one: T' + (fcProef.i ? '' : '. Other end of his slide: Y (' + BAN_NA[banNaI].naam[0] + ')'), 6000); }
+function fcProefZeg(){ flashHint(FC_PROEF.wie[fcProef.i].naam + ': Full Circle ' + fcProef.n + ' of ' + FC_PROEF.n + '. Let him miss. Gold ring? Turn and stab (F). Next one: T', 6000); }
 function fcProefVolgende(){
   const P = fcProef, b = P.b;
   if (b){ const L = FC_PROEF.wie[P.i].lijst(), k = L.indexOf(b); puffWorld(b.x, 8, 0, 1, b.base || 0); if (k >= 0) L.splice(k, 1); }
@@ -28844,7 +28834,7 @@ function comboKlaar(){ return !!comboBank && comboBank.every(i => i.complete && 
 function comboKan(){ return COMBO.aan && !atkMes && !!spear && comboKlaar(); }
 function comboStart(){
   atkCombo = true; atkFrame = 0; atkAcc = 0; swingUsed = false; oudSteekGeteld = false;
-  comboBuf = false; comboRaak = false; comboTel = 0; fcSoort = null; fcStapX = 0; fcSlagId++; duwRaak = false;
+  comboBuf = false; comboRaak = false; comboTel = 0; fcSoort = null; fcSlagId++; duwRaak = false;
   if (wantSound){ const t = document.getElementById('thrust'); t.currentTime = 0; t.volume = 1; t.playbackRate = 0.8; t.play().catch(() => {}); }
 }
 // een stukje naar voren onder het draaien, net als het eind van de stofveeg: niet over de rand van een ravijn
@@ -28861,7 +28851,7 @@ function comboStap(dt){
   atkAcc += dt * 24;
   while (atkFrame >= 0 && atkAcc >= COMBO.ticks[atkFrame]){
     atkAcc -= COMBO.ticks[atkFrame];
-    if (atkFrame < COMBO.stapTot) comboSchuif((COMBO.stap + fcStapX) / COMBO.stapTot);
+    if (atkFrame < COMBO.stapTot) comboSchuif(COMBO.stap / COMBO.stapTot);
     atkFrame++;
     if (atkFrame >= COMBO.ticks.length){ atkFrame = -1; atkAcc = 0; atkCombo = false; comboX = false; fcSoort = null; atkCooldown = ATK_COOLDOWN; comboSinds = 99; }
   }
@@ -33575,9 +33565,10 @@ const VA = { dir: 'karakters/amir/vuur/', items: { fakkel: 'items/', kalebas: 'i
              tak: [[26.04, 112.84, 11.47, 92.23], [26.04, 107.88, 11.47, 87.58], [26.04, 97.34, 11.47, 79.21], [26.04, 75.64, 11.47, 60.61], [26.04, 51.77, 11.47, 40.46]],
              // de robijnfakkel (ROB, Mwenge 16): beelden items/robijn_N, gemaakt met tools/vuuramir/robijn.py. Zijn vlam zit hoger dan bij de andere (ROB.kop), anders bedekt hij de robijn
              robijn: [[37.51, 124.93, 18.91, 102.07], [37.51, 118.73, 18.91, 96.49], [37.51, 102.61, 18.91, 82.54], [37.51, 73.16, 18.91, 56.81], [37.51, 43.71, 18.91, 31.39]],
-             // de kleuren van Ilúvatar (vaWitItem): dezelfde fakkel, maar wit, met een kool van parelmoer en zilveren touwtjes. hout, kool (de bol en de nagels) en band (de touwtjes):
-             // [donker, midden, licht]; kop: tot dit deel van zijn hoogte is oranje de kool
-             wit: { hout: [[96, 92, 108], [226, 222, 230], [255, 255, 255]], kool: [[150, 128, 186], [232, 220, 250], [255, 255, 255]], band: [[96, 98, 118], [178, 182, 204], [240, 244, 255]], kop: 0.36 },
+             // de kleuren van Ilúvatar (vaWitItem): de fakkel met de wortelklauw, met een witte steel, zilveren touwtjes en een zwarte klauw en kool. Elk [donker, midden, licht]; gloed: die kleur
+             // krijgt de kool als hij brandt; top: tot dit deel van zijn hoogte is hij zwart, per kantelstand, en daar loopt hij over in het wit
+             wit: { hout: [[96, 92, 108], [226, 222, 230], [255, 255, 255]], band: [[96, 98, 118], [178, 182, 204], [240, 244, 255]], zwart: [[8, 9, 14], [44, 47, 58], [128, 134, 150]], gloed: [214, 120, 60],
+                    top: [0.4, 0.42, 0.44, 0.52, 0.62] },
              vlamFps: 12, laad: 0.35 };            // laad: zoveel groter is de vlam als de Blast vol is
 // de outfits van de vuurspuwer, te kiezen in de lobby van Survival en Co-op (mpVuur). Per vel een zonekaart (karakters/amir/vuur/zones/), gekleurd zoals
 // mkLap: de doelkleur maal de helderheid gedeeld door vref. Zones: broek, doek, gordel met rafels, biezen, armband, steen.
@@ -33683,40 +33674,28 @@ function vaZacht(p, Z, w, h){
 }
 function vuurKan(set){ return !!va.data.sets[set]; }
 function vaReset(){ vaNu.set = vaNu.id = null; vaNu.t = vaNu.r = 0; vaBeeld = null; vaSlag = 1; vaNaRen = 0; vaKalmT = 9; vaOver = null; vaFlex = -1; Object.assign(vaVuur, { aan: false, t: 9, rust: 0, flits: 0 }); }
-// de fakkel in de kleuren van de witte (VA.wit, Ilúvatar), een keer per stand gemaakt uit hetzelfde plaatje
-function vaWitItem(naam){
-  const L = va.wit || (va.wit = {}); if (L[naam]) return L[naam];
-  const im = va.item[naam], w = im.naturalWidth, h = im.naturalHeight, c = document.createElement('canvas'), Z = VA.wit; c.width = w; c.height = h;
+// de fakkel in de kleuren van Ilúvatar (VA.wit), een keer per stand gemaakt uit hetzelfde plaatje; met uit gloeit de kool niet
+function vaWitItem(naam, uit){
+  const L = va.wit || (va.wit = {}), id = naam + (uit ? '_uit' : ''); if (L[id]) return L[id];
+  const im = va.item[naam], w = im.naturalWidth, h = im.naturalHeight, c = document.createElement('canvas'), Z = VA.wit, top = Z.top[+naam.slice(-1)]; c.width = w; c.height = h;
   const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0);
-  const d = g.getImageData(0, 0, w, h), p = d.data, kop = h * Z.kop;
+  const d = g.getImageData(0, 0, w, h), p = d.data;
   for (let i = 0; i < p.length; i += 4){
     if (!p[i + 3]) continue;
-    const mx = Math.max(p[i], p[i + 1], p[i + 2]), mn = Math.min(p[i], p[i + 1], p[i + 2]), sat = mx ? (mx - mn) / mx : 0;
-    const warm = Math.max(0, Math.min(1, (sat - 0.45) / 0.2)), y = (i >> 2) / w | 0, F = y < kop ? Z.kool : Z.band, u = mx / 255;
+    const mx = Math.max(p[i], p[i + 1], p[i + 2]), mn = Math.min(p[i], p[i + 1], p[i + 2]), u = mx / 255;
+    const warm = vlTop(((mx ? (mx - mn) / mx : 0) - 0.45) / 0.2, 0, 1), y = ((i >> 2) / w | 0) / h, zw = 1 - vlTop((y - top + 0.07) / 0.12, 0, 1);
+    const gl = uit || zw < 0.5 ? 0 : warm * vlTop((u - 0.72) / 0.23, 0, 1) * 0.45;
     for (let k = 0; k < 3; k++){
-      const kleur = K => u < 0.5 ? K[0][k] + (K[1][k] - K[0][k]) * u * 2 : K[1][k] + (K[2][k] - K[1][k]) * (u - 0.5) * 2;
-      p[i + k] = kleur(Z.hout) * (1 - warm) + kleur(F) * warm;
+      const kleur = (K, u) => u < 0.5 ? K[0][k] + (K[1][k] - K[0][k]) * u * 2 : K[1][k] + (K[2][k] - K[1][k]) * (u - 0.5) * 2;
+      const q = (kleur(Z.hout, u) * (1 - warm) + kleur(Z.band, u) * warm) * (1 - zw) + kleur(Z.zwart, u * 0.85) * zw;
+      p[i + k] = q + (Z.gloed[k] - q) * gl;
     }
   }
-  g.putImageData(d, 0, 0); return L[naam] = c;
+  g.putImageData(d, 0, 0); return L[id] = c;
 }
-// het plaatje van de fakkel: de gewone (de Kampvuurtak), de zware (z) of de witte (w). De gewone en de zware hebben eigen beelden, ook met het vuur uit;
-// bij de witte wordt de kop dan hier koud gemaakt: de kool en de nagels grijs als as
+// het plaatje van de fakkel: de gewone (de Kampvuurtak), de zware (z) of de witte (w, Ilúvatar); met uit brandt hij niet
 function vaFakkelItem(naam, fak, uit){
-  if (fak !== 'w') return va.item[naam.replace('fakkel', fak === 'z' ? 'zwaar' : fak === 'r' ? 'robijn' : 'tak') + (uit ? '_uit' : '')];
-  const im = vaWitItem(naam); if (!uit) return im;
-  const A = va.koud || (va.koud = {}), id = naam; if (A[id]) return A[id];
-  const w = im.naturalWidth || im.width, h = im.naturalHeight || im.height, c = document.createElement('canvas'); c.width = w; c.height = h;
-  const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0);
-  const d = g.getImageData(0, 0, w, h), p = d.data, kop = h * 0.5;
-  for (let i = 0; i < p.length; i += 4){
-    if (!p[i + 3]) continue;
-    const y = (i >> 2) / w | 0; if (y > kop) break;
-    const mx = Math.max(p[i], p[i + 1], p[i + 2]);
-    const k = vlTop((mx - 150) / 60, 0, 1) * vlTop((h * 0.36 - y) / 6, 0, 1) * vlTop((kop - y) / 8, 0, 1), as = 26 + mx * 0.22;
-    p[i] += (as * 1.02 - p[i]) * k; p[i + 1] += (as - p[i + 1]) * k; p[i + 2] += (as * 1.05 - p[i + 2]) * k;
-  }
-  g.putImageData(d, 0, 0); return A[id] = c;
+  return fak === 'w' ? vaWitItem(naam, uit) : va.item[naam.replace('fakkel', fak === 'z' ? 'zwaar' : fak === 'r' ? 'robijn' : 'tak') + (uit ? '_uit' : '')];
 }
 // zijn maat en greep (g): de gewone (VA.tak) en de zware (VA.korf) zijn een ander voorwerp dan de witte. kop, waar de vlam zit, is voor allemaal gelijk
 function vaFakkelMaat(naam, fak){
@@ -33849,7 +33828,7 @@ function vaDoek(set, f, kl = vaOutfitNu(), spul = vaSpulNu()){
   c = document.createElement('canvas'); c._u = u; c._ux = x0; c._uy = y0;
   if (uit && hand && set !== 'flex'){              // met de fakkel uit is alleen zijn kop anders: bewaar alleen dat vakje, de rest deelt hij met het gewone beeld
     const I = vaFakkelMaat('fakkel_' + e.f[3], fak), a = e.f[2] * Math.PI / 180, X = [], Y = [];
-    for (const x of [-I.g[0], I.w - I.g[0]]) for (const y of [-I.g[1], I.h * (fak === 'w' ? 0.52 : 0.7) - I.g[1]]){ X.push(e.f[0] + x * Math.cos(a) - y * Math.sin(a)); Y.push(e.f[1] + x * Math.sin(a) + y * Math.cos(a)); }
+    for (const x of [-I.g[0], I.w - I.g[0]]) for (const y of [-I.g[1], I.h * 0.7 - I.g[1]]){ X.push(e.f[0] + x * Math.cos(a) - y * Math.sin(a)); Y.push(e.f[1] + x * Math.sin(a) + y * Math.cos(a)); }
     const kx = Math.max(x0, Math.floor((Math.min(...X) - 2) * VA_K)), ky = Math.max(y0, Math.floor((Math.min(...Y) - 2) * VA_K)), n = document.createElement('canvas');
     n.width = Math.max(1, Math.min(x1, Math.ceil((Math.max(...X) + 2) * VA_K)) - kx); n.height = Math.max(1, Math.min(y1, Math.ceil((Math.max(...Y) + 2) * VA_K)) - ky);
     n.getContext('2d').drawImage(u, x0 - kx, y0 - ky); c._u = vaDoek(set, f, kl, spul.replace('u', ''))._u; c._kop = n; c._kx = kx; c._ky = ky;
@@ -44312,7 +44291,6 @@ function startAttack(){
   }
   if (swRecover > 0) return;                     // nog aan het herstellen van de zwaai
   if (sneakStart()) return;                      // de sluipaanval: een nietsvermoedende vijand met zijn rug naar je, binnen bereik (zie "de sluipaanval van Amir")
-  if (duckT > 0 && fcNieuw() && !downKey() && onGround && !jump && spear && COMBO.aan && comboKlaar() && fcModus() && fcOpenDoel()) duckT = 0;   // net gebukt voor de zweep en omlaag al los: een open vijand krijgt meteen de draai (Full Circle)
   if (duckT > 0){                                // gebukt: lage zwaai in plaats van een stoot
     if (!spear && mesInHand()){ flashHint('Met het mes kun je niet laag uithalen: daar is je speer voor'); return; }
     if (!spear){ flashHint(spearFound ? 'Zet eerst de speer aan met E' : 'Pak eerst je speer op: ga erbij staan en druk op E'); return; }
@@ -44323,9 +44301,9 @@ function startAttack(){
   if (atkCooldown > 0){ if (COMBO.aan && comboTel > 0) comboBuf = true; return; }   // still recovering (de derde slag onthoudt de druk)
   if (!spear && !mesInHand()){ flashHint(spearFound ? 'Zet eerst de speer aan met E' : 'Pak eerst je speer op: ga erbij staan en druk op E'); return; }
   if (spear && COMBO.aan && comboKlaar()){         // Full Circle: een steek naar een open vijand wordt de draaislag
-    const m = fcModus(), doel = m && fcOpenDoel();
-    if (doel){
-      comboStart(); fcSoort = m; fcStapX = fcStapVoor(doel);
+    const m = fcModus();
+    if (m && fcOpenDoel()){
+      comboStart(); fcSoort = m;
       if (fcOppNu){ fcSoort = 'basis'; fcOppKlok = bavKlok; }   // opportunist: alleen hij, 1 schade, de kleine terugslag
       return;
     }
@@ -44466,7 +44444,6 @@ addEventListener('keydown', e => {
     thrPress();                                  // vasthouden = spannen, een tik = de oude stoot
     return;
   }
-  if ((e.key === 'y' || e.key === 'Y') && fcProefAan() && !e.repeat && !typing(e) && running && !paused){ banNaI = (banNaI + 1) % BAN_NA.length; flashHint('Bandit after a miss: ' + BAN_NA[banNaI].naam + '. Next version: Y', 4000); return; }   // Test 116: zo komt de bandiet uit zijn slag (BAN_NA)
   if ((e.key === 't' || e.key === 'T') && fcProefAan() && !e.repeat && !typing(e) && running && !paused){ fcProefVolgende(); return; }   // Test 116: de volgende vijand
   if (e.key === 'NumLock' || e.key === 'Clear' || e.key === 'n' || e.key === 'N'){ if (!e.repeat && !typing(e)) autoRenDruk(e.shiftKey); return; }   // auto-run aan of uit, met Shift sprintend (AUTOREN); N voor een toetsenbord zonder Num Lock, Clear op een Mac
   if (e.key === 'e' || e.key === 'E'){
@@ -83757,8 +83734,6 @@ function banSlagFps(frame, counter){
   for (const seg of tbl) if (frame < seg.tot) return seg.fps;
   return counter ? 50 : 33;
 }
-// zo lang (s) duurt de gewone slag nog vanaf dit frame
-function banSlagRest(frame){ let t = 0; for (let f = frame; f < BAN.n.slag; f++) t += 1 / banSlagFps(f, false); return t; }
 // de kling als raakzone tijdens de raakframes: canvaspixels vanaf het anker in de kijkrichting, boven
 // de grond. Korter dan het langzwaard van de zwaardvechter (een kromzwaard), zodat jouw speer verder
 // reikt dan zijn haal en er altijd een stuk is waarin jij wel kunt en hij nog niet. De haal zwiept
@@ -84173,7 +84148,7 @@ function makeBandiet(x, side, dolk, hurk, vault, takelaar, passagier, rol, varia
 }
 function banSet(s, state){
   s.state = state; s.frame = 0; s.acc = 0; s.t = 0; s.klaar = false; s.hitUsed = false;
-  s.lunge = 0; s.lungeOn = false; s.drive = false; s.counter = false; s.fcMis = false; s.naLangs = false; s.houdT = null;
+  s.lunge = 0; s.lungeOn = false; s.drive = false; s.counter = false; if (state !== 'idle') s.hijg = 0;
 }
 // van boven de arena in: hij verschijnt hoog boven zijn vloer en valt in de run-pose naar beneden, landt met
 // stof en rent dan op Amir af. Zolang hij valt (s.air > 0) is hij niet raakbaar en doet hij geen schade.
@@ -84673,45 +84648,6 @@ function banStofWolk(wx, base, n, kick, grootte){
 // het stof van de doorschuif onderweg: een dichte zandsliert bij zijn voeten, tegen zijn vaart in
 function banGlijStof(s){ banStofWolk(s.x - s.face * 28, s.base || 0, 4, -s.lunge * 0.12, 1.3); }
 // de staande idle van deze rover is binnen (alle frames geladen), zodat een wissel ernaar nooit een leeg beeld geeft
-// Na een misser is hij open met zijn rug naar Amir (s.rugT, alleen met fcNieuw). Niet in de ren op zijn plek, dan lijkt het of hij de
-// verkeerde kant op rent (Tom, 29-12-2026). Vier variaties, in Test 116 met Y te wisselen; ze duren alle even lang (tot fcOpenTot):
-//   traag: zijn haal en zijn glijden vertraagd zodra hij langs je is (0 tot 1, hoeveel van het venster dat vult)
-//   houd: de rest van de tijd blijft hij in de eindpose van zijn slag, ademend (frames heen en weer: regel 19)
-//   anders komt hij overeind (idle_in) en kijkt hij over zijn schouder (schouder_sta)
-const BAN_RUG = { schouder: 0.42, van: 1, snelIn: 1.7, snelSch: 1.9,   // schouder: s voor het eind kijkt hij om, vanaf dit frame; de snelheden van de twee sets
-  adem: [32, 31, 30, 29, 30, 31], ademFps: 9 };
-const BAN_NA = [
-  { naam: 'A slow slide', traag: 0.95, houd: true },
-  { naam: 'B longer end pose', traag: 0, houd: true },
-  { naam: 'C half slow slide, half end pose', traag: 0.5, houd: true },
-  { naam: 'D stand up, look over shoulder', traag: 0, houd: false } ];
-let banNaI = 2;
-function banNa(s){ return BAN_NA[s && s.spar && !s.sparEcht ? 3 : banNaI]; }
-// het tempo van zijn haal zodra hij langs Amir is: zo traag dat het restant van zijn slag N.traag van het venster vult
-function banNaTempo(s){
-  if (!fcNieuw() || !s.fcMis || !s.naLangs) return 1;
-  return s.naK || 1;
-}
-function banRugStap(s, dt, naarJe){
-  const bezig = s.state === 'idle_in' || s.state === 'schouder_sta';
-  if (!(s.rugT > 0) || !fcNieuw()) return false;
-  s.rugT -= dt;
-  const set = k => { const b = banVar(banVariant(s)).bank[k]; return !!b && b.every(im => im && im.complete && im.naturalWidth > 0); };
-  const N = banNa(s), los = !s.knock && !(s.verblind > 0) && !(s.stokStun > 0);
-  if (N.houd && s.rust > 0 && s.rugT > 0 && s.rustEigen && los && (s.state === 'run' || s.houdT != null)){   // de eindpose, ademend
-    if (s.houdT == null){ banSet(s, 'slag'); s.houdT = 0; s.hitUsed = true; s.fcMis = true; }
-    s.houdT += dt; s.frame = BAN_RUG.adem[Math.floor(s.houdT * BAN_RUG.ademFps) % BAN_RUG.adem.length];
-    return true;
-  }
-  if (s.houdT != null){ banSet(s, 'run'); s.face = naarJe; s.rugT = 0; return false; }
-  if (s.rust > 0 && s.rugT > 0 && s.rustEigen && los && (bezig || s.state === 'run') && set('idle_in') && set('schouder_sta')){
-    if (s.rugT <= BAN_RUG.schouder){ if (s.state !== 'schouder_sta'){ banSet(s, 'schouder_sta'); s.frame = BAN_RUG.van; } banAnim(s, dt * BAN_RUG.snelSch); }
-    else { if (s.state !== 'idle_in') banSet(s, 'idle_in'); banAnim(s, dt * (s.spar && !s.sparEcht ? 1 : BAN_RUG.snelIn)); }
-    return true;
-  }
-  if (bezig){ banSet(s, 'run'); s.face = naarJe; s.rugT = 0; }
-  return false;
-}
 function banIdleKlaar(s){
   const set = banVar(banVariant(s)).bank.idle;
   return !!set && set.every(im => im && im.complete && im.naturalWidth > 0);
@@ -84743,7 +84679,7 @@ function banOmStap(s, dt, plats, cliff){            // true: verder doet hij dit
   if (m.t >= O.val + O.lig + O.op){ s.om = null; banSet(s, 'run'); return false; }
   return true;
 }
-function banTekenSet(s){ return s.om && !s.om.dood ? 'dood' : banFlinchF(s) >= 0 ? 'flinch' : banVar(banVariant(s)).bank[s.state] ? s.state : 'run'; }
+function banTekenSet(s){ return s.om && !s.om.dood ? 'dood' : banFlinchF(s) >= 0 ? 'flinch' : banHijgF(s) >= 0 ? 'slag' : banVar(banVariant(s)).bank[s.state] ? s.state : 'run'; }
 // ---- de flinch van de bandiet: ineenkrimpen na een treffer (BAN_FLINCH, notities/bandiet.md) ----
 // Alleen beeld: zijn staat, zijn rust en zijn klok veranderen niet, dus het gevecht blijft zoals het was. Het frame volgt uit wat er
 // toch al loopt: `flash` (0,3 s vanaf de treffer) en `rust` (hoelang hij stilstaat), dus ook een gast in Co-op ziet hem vanzelf.
@@ -84765,12 +84701,21 @@ function banFlinchF(s){
   if (lang && t > 0.12) for (const [over, nr] of BAN_FLINCH.op) if (s.rust <= over) f = nr;
   return f;
 }
+// ---- het na-hijgen: na zijn slag blijft hij in zijn eindpose staan, zoals hij uitkwam (BAN_HIJG, notities/bandiet.md) ----
+// Alleen beeld, zoals de flinch: zijn staat, rust, kijkrichting en open moment veranderen niet (Tom, 29-12-2026: de power spike moet
+// precies blijven wat hij was). Eerst rende hij in die tijd op zijn plek naar Amir toe, en dat leek de verkeerde kant op.
+const BAN_HIJG = { adem: [32, 31, 30, 29, 30, 31], fps: 9 };   // de laatste beelden van de slag heen en weer: hij beweegt (regel 19)
+function banHijgF(s){                               // s.hijg: de kant waarheen hij sloeg (0: niet)
+  if (!s.hijg || s.joy || s.state !== 'run' && s.state !== 'idle' || !(s.rust > 0) || !s.rustEigen || s.knock || s.verblind > 0 || s.stokStun > 0 || s.air > 0 || s.dropping || s.hang || s.takelaar || !(s.hp > 0) || razAan(s)) return -1;
+  const t = Math.max(0, (s.spar && !s.sparEcht ? SPAR.open : BAN_NA_SLAG) - s.rust);
+  return BAN_HIJG.adem[Math.floor(t * BAN_HIJG.fps) % BAN_HIJG.adem.length];
+}
 function banFrameImg(s){
   const bank = banVar(banVariant(s)).bank, fl = banFlinchF(s);
   if (s.om && !s.om.dood) return bank.dood[Math.min(banOmFrame(s), bank.dood.length - 1)];
   if (fl >= 0) return bank.flinch[fl];
-  const set = bank[banTekenSet(s)];
-  return set && set[Math.min(s.frame, set.length - 1)];
+  const set = bank[banTekenSet(s)], hj = banHijgF(s);
+  return set && set[Math.min(hj >= 0 ? hj : s.frame, set.length - 1)];
 }
 function updateBandieten(dt, plats, cliff){
   if (!running || (dead && !sandbox)) return;
@@ -84935,7 +84880,6 @@ function updateBandiet(s, dt, plats, cliff){
     if (s.state !== 'idle'){ banSet(s, 'idle'); s.stokStunIdle = true; }
     banAnim(s, dt); return;
   }
-  if (banRugStap(s, dt, naarJe)) return;            // mis geslagen en langs je geschoten: met zijn rug naar je toe uithijgen (Full Circle)
   if (s.spar && !s.sparEcht && s.rust > 0 && !s.knock && (s.state === 'run' || s.state === 'idle') && banIdleKlaar(s)){   // Test 115: hij ligt lang open, dan staat hij uit te hijgen in plaats van op de plaats te rennen
     if (s.state !== 'idle'){ banSet(s, 'idle'); s.stokStunIdle = true; }
     banAnim(s, dt); return;
@@ -84990,7 +84934,6 @@ function updateBandiet(s, dt, plats, cliff){
   }
 
   if (s.state === 'slag'){                           // de doorschuif in twee fasen (zie boven): inglijden, dan door de haal
-    dt *= banNaTempo(s);                             // langs je geschoten: vertraagd uitglijden (BAN_NA)
     banAnim(s, dt);
     s.dustT += dt;
     if (s.frame < BAN.klap){                          // opzwaai: glijd in op de aanlooprest, tot net voor Amir
@@ -85019,9 +84962,7 @@ function updateBandiet(s, dt, plats, cliff){
     } else if (s.lunge !== 0){                         // de haal is voorbij: planten (geen nadrift), met een laatste wolk
       s.lunge = 0; banStofWolk(s.x, s.base || 0, 7, 0, 1.4);
     }
-    const langs = !s.hitUsed && s.frame > BAN.klap && naarJe !== s.face;   // hij schoot langs Amir en staat met zijn rug naar hem toe
-    if (!s.fcMis && !s.hitUsed && (fcNieuw() ? langs || s.frame > BAN.raak[1] : s.klaar)){ s.fcMis = true; const rest = banSlagRest(s.frame); fcOpenZet(s, rest); s.naLangs = langs; s.naK = rest / Math.max(rest, (rest + fcOpenT(s)) * banNa(s).traag); }   // mis geslagen: open (Full Circle) zodra hij langs je is, tot FC.openT na zijn slag
-    if (s.klaar){ const mis = !s.hitUsed; if (!mis && s.spar) sparZeg(SPAR.geraakt); banSet(s, 'run'); s.rust = mis && (s.spar || langs && !razAan(s) && fcNieuw()) ? Math.max(0.02, ((s.fcOpenTot || 0) - bavKlok) / 1000) : razNaSlag(s); s.rustEigen = true; s.rugT = langs && fcNieuw() ? s.rust : 0; if (s.rugT) banRugStap(s, 0, naarJe); }   // na-hijgen, dan omdraaien en weer op je af
+    if (s.klaar){ if (!s.hitUsed) fcOpenZet(s); else if (s.spar) sparZeg(SPAR.geraakt); banSet(s, 'run'); s.rust = s.spar && !s.sparEcht && !s.hitUsed ? SPAR.open : razNaSlag(s); s.rustEigen = true; s.hijg = s.face; }   // mis geslagen: even open (Full Circle)   // na-hijgen (banHijgF tekent dat), dan omdraaien en weer op je af
     return;
   }
 
@@ -85042,7 +84983,7 @@ function updateBandiet(s, dt, plats, cliff){
     return;
   }
 
-  if (!(s.rugT > 0 && s.rust > 0 && s.rustEigen)) s.face = naarJe;   // buiten de slag en de worp draait hij altijd naar je toe, behalve als hij na een misser uithijgt: dan blijft hij van je af staan
+  s.face = naarJe;                                   // buiten de slag en de worp draait hij altijd naar je toe
 
   if (s.state === 'look'){                           // taunt als hij op een kei of ravijn stuit (BAN_STUCK_T)
     banAnim(s, dt);
@@ -91009,11 +90950,6 @@ function zwmSpeerNeer(s){                                                 // de 
   s.mepSpeer = false; shake = Math.max(shake, 0.08);
   zwmZeg('lach', ZWM_NIEUW.mepSpeer.kans);
 }
-// zijn zweep sloeg mis en raakt niet meer: open voor Full Circle (alleen met fcNieuw)
-function zwmMis(s){
-  if (!fcNieuw() || s.fcMis || s.geraaktAmir || s.mepSpeer || !(s.knalT >= 0) || s.t <= s.knalT + ZWM.gevaarNa || !zwmF1Kwetsbaar(s)) return;
-  s.fcMis = true; fcOpenZet(s);
-}
 function updateZweepman(s, dt, plats, cliff){
   if (achterMasker(s.x, s.base) || s.sneakVast) return;
   if (ravijnValt(s, dt, 'weg')) return;
@@ -91069,12 +91005,10 @@ function updateZweepman(s, dt, plats, cliff){
       else s.mepSpeer = false;
     }
     zwmSpoorStap(s, dt);
-    zwmMis(s);
     if (s.frame >= N - 1 && s.acc >= zwmDur(C, N - 1)){ s.state = 'herstel'; s.herstelT = 0; }
     return;
   }
   if (s.state === 'herstel'){
-    zwmMis(s);
     s.herstelT += dt;
     const a = zwmHand(s);
     if (a && s.touw){ s.touw.acc += dt; const h = 1 / 240; let k = 0; while (s.touw.acc >= h && k < 30){ zwmTouwStap(s, h, a, 1); s.touw.acc -= h; k++; } }
@@ -91098,7 +91032,7 @@ function updateZweepman(s, dt, plats, cliff){
   const nw = zwmNieuw(), aanval = nw ? ZWM_NIEUW.aanval : ZWM.aanval, houd = nw ? ZWM_NIEUW.houd : ZWM.houd;
   if (s.cool <= 0 && !mpRustAan(s) && zwmKanBij(s) && gap < aanval * zS && (nw || gap > ZWM.min * zS)){   // nieuw: ook tegen hem aan
     s.soort = s.slagVast || ZWM_TEST.slag || (Math.random() < ZWM.hoogKans ? 'hoog' : 'laag');   // slagVast: de sandbox, ZWM_TEST.slag: de pauze
-    zwmSet(s, 'slag'); s.frame = ZWM_SLAG[s.soort].tellVan; s.geraaktAmir = false; s.fcMis = false; s.knalT = -1; s.touw = null;
+    zwmSet(s, 'slag'); s.frame = ZWM_SLAG[s.soort].tellVan; s.geraaktAmir = false; s.knalT = -1; s.touw = null;
     s.inzetT = 0; s.inzetP = null; s.inzetC = null; s.inzetGevaar = false;
     s.spoor = null; s.stof = null; s.stofKnal = false; s.knalRicht = 0;
     zwmZeg('voel', ZWM_STEM.tellVoel);
@@ -94144,9 +94078,8 @@ function updateSchildman(s, dt, plats, cliff){
       }
     }
     if (!s.landed && f >= SCHB.landFrame){ s.landed = true; schbLand(s, scale); }   // de klap op de grond
-    if (f > SCHB.hitTot && !s.geraaktAmir && !s.fcMis && fcNieuw()){ s.fcMis = true; fcOpenZet(s); }   // zijn speer zit mis in de grond: meteen open (Full Circle)
     if (f >= SCHB.strikeN - 1 && s.acc >= schbDur(s, SCHB.strikeN - 1)){
-      if (!s.geraaktAmir && !fcNieuw()) fcOpenZet(s);     // mis geslagen: even open (Full Circle)
+      if (!s.geraaktAmir) fcOpenZet(s);                   // mis geslagen: even open (Full Circle)
       schbSet(s, 'loop'); s.cool = schbN(s, 'cool');
     }
     return;
@@ -94191,7 +94124,7 @@ function updateSchildman(s, dt, plats, cliff){
     if (af){
       schbSet(s, 'strike');
       if (s.wraak > 0){ s.frame = schbN(s, 'pantserVan'); s.wraak = 0; }
-      s.geraaktAmir = false; s.fcMis = false; s.landed = false;
+      s.geraaktAmir = false; s.landed = false;
       s.leapVan = s.x; s.af = af; s.leapDoel = af.doel; s.face = naarJe;
       return;
     }
@@ -94200,7 +94133,7 @@ function updateSchildman(s, dt, plats, cliff){
   if (s.cool <= 0 && schbBinnen && !mpRustAan(s) && ticketMag(s, 'slag')){   // met het aanvalsticket alleen wie er een heeft (of de wachttijd is om)
     schbSet(s, 'strike');
     if (s.wraak > 0){ s.frame = schbN(s, 'pantserVan'); s.wraak = 0; }   // het antwoord op een treffer: meteen de gepantserde tell
-    s.geraaktAmir = false; s.fcMis = false; s.landed = false;
+    s.geraaktAmir = false; s.landed = false;
     s.leapVan = s.x;
     schbMik(s, plats, cliff, scale);
     return;
@@ -101602,7 +101535,7 @@ function loop(now){
         if (bodyX < -BAN.w * bS - W || bodyX > W / viewZoom() + W + BAN.w * bS) continue;
         const bBase = (s.base || 0) * scale;
         const voeten = groundY - bBase;                 // hier ligt de grondlijn van zijn canvas
-        const face = s.state === 'dood' ? s.deadFace : s.face;
+        const face = s.state === 'dood' ? s.deadFace : banHijgF(s) >= 0 ? s.hijg : s.face;
         if (s.snk && (s.state === 'dood' || (s.hang && snkAmirVak))){   // de sluipdood: hangen aan de speer, de val en het bloed
           snkdTeken(s, scale, cx, voeten, groundY);
           if (s.state === 'dood' && s.snk.klaar && !s.veeg && !s.blijft && s.sweptId !== sweepId){   // het lijk: een lage zwaai veegt het weg, zoals bij de gewone dood
@@ -117526,7 +117459,7 @@ const VECHTGIDS = {
       { naam: 'Blinding Sweep', films: [['blinding_sweep', 'Blinding Sweep']], toets: ['↓', ['hold', 'houd'], 'F', ['', 'vast']],
         t: ['Sand in their eyes: everyone in front who looks at you is blind for 4 seconds.', 'Zand in de ogen: wie voor je staat en je aankijkt, is 4 seconden blind.'] },
       { naam: 'Full Circle', films: [['full_circle', 'Full Circle'], ['full_circle_miss', 'After a miss']], toets: ['F'],
-        t: ['Strike an enemy who is blind or just missed you: a full spin. Blind counts double.', 'Steek wie blind is, of wie net missloeg, en je speer zwaait rond. Blind telt dubbel.'] },
+        t: ['Blades and spears: if he misses you, he is open. Stab him and you spin. Sand in his eyes? Open too, and it counts double.', 'Zwaarden en speren: slaat hij mis, dan is hij open. Steek hem en je draait rond. Zand in zijn ogen? Ook open, en dat telt dubbel.'] },
     ],
     diep: [
       { naam: 'Roll throw', film: 'roll_throw', toets: ['V', VG_DAN, 'F'],
@@ -119722,7 +119655,7 @@ const MPC_WINKEL = [
   // Full Circle is de basis van de speer (gratis, basis: true, staat altijd op Owned); de drie upgrades erop kosten samen
   // in elke volgorde 40, 50 en 60 (reeks, MPC_KIT_PRIJS), net als die van de grondklap (zie "de kit" in notities/combo.md)
   { k: 'fc', cat: 'wapen',       naam: 'Full Circle',              prijs: 0, basis: true, speer: true,
-    uitleg: 'Part of your kit. A stab at an open enemy (blinded by dust, or one that just missed) becomes a spinning strike. You cannot be hit while you spin' },
+    uitleg: 'Part of your kit. Blades and spears: if he misses you, he is open. Sand in his eyes? Open too. Stab him and you spin. You cannot be hit while you spin' },
   { k: 'kracht', cat: 'wapen',   naam: 'Full Circle: more damage', prijs: 40, reeks: 'fc', uitleg: '1.5 damage and a big knockback', eis: 'fc', speer: true },
   { k: 'rond', cat: 'wapen',     naam: 'Full Circle: all around',  prijs: 40, reeks: 'fc', uitleg: 'The spin hits everyone around you, also behind you, and you stay safe a moment after it', eis: 'fc', speer: true },
   { k: 'opp', cat: 'wapen',      naam: 'Full Circle: opportunist', prijs: 40, reeks: 'fc', eis: 'fc', speer: true,
@@ -119759,7 +119692,7 @@ const MPC_WINKEL = [
   { k: 'zwarefakkel', cat: 'wapen', nieuw: true, naam: 'Heavy Iron Torch', prijs: 40, sluit: 'iluvatar', vuur: true,
     uitleg: 'An iron cage full of glowing coals on a thick shaft. Your tap hits for 1 life instead of 0.75, your heavy strike for 2.5 instead of 1.75: together enough to drop a common bandit. The strike also hits the two next to him for 1 instead of 0.5. Your fire does not change' },   // VS.punten.zwaar, vsZwaar
   { k: 'iluvatar', cat: 'wapen', nieuw: true, naam: 'Ilúvatar torch', prijs: 40, sluit: 'zwarefakkel', vuur: true,
-    get uitleg(){ const I = ILUVATAR; return 'A white torch that hits like your own. ' + I.kans[0] + ' in ' + I.kans[1] + ' kills lends you a purple life beside your health bar. It takes the next hit for you and then it is gone, and it fades when the round ends. Make ' + I.kills + ' kills before that and it is yours: it slides into your first empty life. Only for you'; } },   // ILUVATAR, ilvKill
+    get uitleg(){ const I = ILUVATAR; return 'A white torch with a black head that hits like your own. ' + I.kans[0] + ' in ' + I.kans[1] + ' kills lends you a purple life beside your health bar. It takes the next hit for you and then it is gone, and it fades when the round ends. Make ' + I.kills + ' kills before that and it is yours: it slides into your first empty life. Only for you'; } },   // ILUVATAR, ilvKill
   // de kalebas van Torch (KAL): bijvullen, en drie upgrades na elkaar (na). kal: alleen waar de slokken op kunnen
   { k: 'vuurdrank', cat: 'wapen', nieuw: true, naam: 'Calabash', prijs: 5, vuur: true, kal: true, vul: true,
     get uitleg(){ return 'Duka fills your calabash with fire brew. You have ' + kal.n + ' of ' + kalMax() + ' sips left. One sip (C) gives you a fire point'; } },
