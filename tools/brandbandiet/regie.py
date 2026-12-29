@@ -11,13 +11,15 @@ D = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../karakters/am
 SAMEN = [(.56, .56, 1), (.72, .62, 1),             # de treffer blijft even staan
          (1.28, 1.13, 1), (1.55, 1.38, 1),         # hij duwt door en zet zijn zware stap
          (2.60, 1.82, .75)]                        # hij komt overeind, steeds langzamer, tot oog in oog
-AMIR = SAMEN + [(4.15, 2.30, 1), (4.70, 2.37, 1),  # de uitademing, de vlam, en hij kijkt nog een halve tel toe
-         (5.10, 2.80, 1.2), (5.85, 3.22, 1.3),     # tweede hand erbij, schrap, trekken
-         (6.23, 3.60, 1), (6.45, 3.76, .8), (8.50, 6.12, 1)]     # los, op volle snelheid
-BANDIET = SAMEN + [(4.15, 2.30, 1), (4.45, 2.62, .7), (5.85, 3.22, 1),   # hij schokt op de vlam en staat dan te branden
-         (6.35, 3.72, .8), (6.60, 4.17, 1),
-         (7.35, 4.97, 1.45), (8.50, 6.12, 1)]      # hij kantelt eerst traag en slaat dan neer
-TIJD = dict(TR=.56, HS=.12, TW=.80, TA=1.23, TD=1.57, TB=2.41, TX=4.15, TR2=5.10, TU=5.85, TS=6.60, TV=7.35, EIND=8.50)   # TB: oog in oog, de stoom begint 0,44 s later
+AMIR = SAMEN + [(5.00, 2.30, 1), (5.35, 2.37, 1),  # de uitademing, de stilte, de vlam, en hij kijkt nog heel even toe
+         (5.70, 2.80, 1.2), (6.20, 3.22, 1.3),     # tweede hand erbij, schrap, trekken
+         (6.58, 3.60, 1), (6.80, 3.76, .8), (8.60, 6.12, 1)]     # los, op volle snelheid
+BANDIET = SAMEN + [(5.00, 2.30, 1), (5.25, 2.62, .7), (6.20, 3.22, 1),   # hij schokt op de vlam en staat dan te branden
+         (6.65, 3.72, .8), (6.85, 4.17, 1),
+         (7.50, 4.97, 1.45), (8.60, 6.12, 1)]      # hij kantelt eerst traag en slaat dan neer
+# TB: oog in oog, de stoom begint 0,44 s later. TH: de stilte begint, met alleen nog de hartslag (HART). TX: de vlam
+TIJD = dict(TR=.56, HS=.12, TW=.80, TA=1.23, TD=1.57, TB=2.41, TH=3.80, TX=5.00, TR2=5.70, TU=6.20, TS=6.85, TV=7.50, EIND=8.60)
+HART = [3.95, 4.50]
 
 def om(K, t):
     for (a, x, _), (b, y, m) in zip(K, K[1:]):
@@ -33,5 +35,5 @@ if __name__ == '__main__':
             t = t0 + i / f; a = rij(AMIR, t); b = list(rij(BANDIET, t))
             for k in (0, 1, 4, 5, 6): b[k] = a[k]      # Amir en zijn fakkel
             uit.append(b)
-        J['rij'] = uit; J['tijd'] = TIJD; J['boogT'] = [round(O['boogT'][0] + TIJD['TU'] - O['tijd']['TU'], 4), O['boogT'][1]]
+        J['rij'] = uit; J['tijd'] = TIJD; J['hart'] = HART; J['boogT'] = [round(O['boogT'][0] + TIJD['TU'] - O['tijd']['TU'], 4), O['boogT'][1]]
         json.dump(J, open(D + p, 'w'), separators=(',', ':')); print(p, len(uit), 'rijen', os.path.getsize(D + p) // 1024, 'kB')
