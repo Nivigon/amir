@@ -8,6 +8,8 @@
 //   node tools/blindstrike_test.js --over        de perfecte worp overslaan met E in plaats van hem te gooien
 //   node tools/blindstrike_test.js --vanaf 6     begin bij dit station (6: reageren, 7 en 8: de combo)
 //   node tools/blindstrike_test.js --tot 5       stop na dit station (met --vanaf: delen naast elkaar, zoals 0-4, 5-7 en vanaf 8)
+//   node tools/blindstrike_test.js --fc          Test 115: de versie met Full Circle (stations 2 en 3 de draai op de pop, 11 de bandiet
+//                                               die eerst moet missen; --fout steekt daar te vroeg, --over slaat hem over)
 //   node tools/blindstrike_test.js --debug       elke seconde de stand
 'use strict';
 const fs = require('fs');
@@ -130,6 +132,10 @@ function speler(opties){
     }
     if (pop && st.combo && m.cb && spear && m.deel >= mentorDelen(st).length - 1){
       if (m.cb.fase === 'wacht' && stofKoel <= 0){ if (naar((pop.x0 != null ? pop.x0 : pop.x) + 380, 25) && (!pop.heen || Math.abs(pop.x - world) < 410)) stof(); return; }
+      if (m.cb.fase === 'open' && st.combo.draai){     // Full Circle: naar hem toe en steken
+        if (atkFrame < 0 && atkCooldown <= 0 && naar(pop.x + 170, 25)){ B.log.push(['draai: steek', B.t.toFixed(1), Math.round(world - pop.x)]); steek(); }
+        return;
+      }
       if (m.cb.fase === 'open'){                       // meteen rollen vanaf de plek, zoals een mens het doet
         const d = world - pop.x;                         // eerst een paar stappen terug: de rol neemt je 340 px mee
         if (d < 470){ toets('ArrowLeft', false); toets('ArrowRight', true); return; }
@@ -138,6 +144,22 @@ function speler(opties){
         los(); reeks = [[2, 'ArrowLeft', true], [30, 'v', 'tik'], [1, 'f', 'tik'], [1, 'ArrowLeft', false], [70, null]]; return;
       }
       naar((pop.x0 != null ? pop.x0 : pop.x) + 380); return;
+    }
+    // Test 115: de bandiet die eerst moet missen. Rol door hem heen als hij uithaalt, draai om en steek
+    if (st.spar){
+      const b = sparBan();
+      if (opties.over && wachtend && b && mentor.speerT > 1){ B.log.push(['spar: overslaan', B.t.toFixed(1)]); los(); reeks = [[30, 'e', 'tik']]; return; }
+      if (!b || !wachtend || rol || !onGround){ los(); return; }
+      const d = b.x - world, k = d < 0 ? 'ArrowLeft' : 'ArrowRight';
+      if (sparOpen(b)){
+        if (Math.sign(d) !== (facing === 1 ? 1 : -1) || Math.abs(d) > 200){ toets(d < 0 ? 'ArrowRight' : 'ArrowLeft', false); toets(k, true); return; }
+        if (atkFrame < 0 && atkCooldown <= 0){ B.log.push(['spar: steek', B.t.toFixed(1), Math.round(d), 'open ' + ((b.fcOpenTot - bavKlok) / 1000).toFixed(1)]); B.shot++; steek(); }
+        return;
+      }
+      if (opties.fout && !B.sparFout && Math.abs(d) < 330 && Math.sign(d) === (facing === 1 ? 1 : -1)){ B.sparFout = true; B.log.push(['spar: te vroeg', B.t.toFixed(1)]); steek(); return; }
+      if (b.state === 'slag' && b.frame < BAN.klap && b.frame > 5){ B.log.push(['spar: rol', B.t.toFixed(1), Math.round(d), 'frame ' + b.frame]); los(); reeks = [[2, k, true], [3, 'v', 'tik'], [40, k, false]]; return; }
+      los(); if (Math.sign(d) !== (facing === 1 ? 1 : -1)) reeks = [[2, k, true], [1, k, false]];
+      return;
     }
     // de proef: de bandiet komt; stof zodra hij dichtbij is en je aankijkt, dan de rol-worp terwijl hij blind is
     if (st.proef && ban && ban.state !== 'dood' && m.proefWakker){
@@ -191,7 +213,7 @@ function speler(opties){
   await page.goto(url);
   await page.waitForFunction(() => typeof setLevel === 'function' && typeof TUT_LEVELS !== 'undefined');
   await page.waitForTimeout(1500);
-  await page.evaluate(() => { setLevel(TUT_LEVELS.indexOf(TUT_4), TUT_LEVELS); runReset(); beginPlay('normal'); });
+  await page.evaluate(fc => { if (fc) setLevel(TEST_LEVELS.indexOf(TEST_115), TEST_LEVELS); else setLevel(TUT_LEVELS.indexOf(TUT_4), TUT_LEVELS); runReset(); beginPlay('normal'); }, args.includes('--fc'));
   await page.waitForTimeout(800);
   await page.evaluate(speler, { debug: args.includes('--debug'), fout: args.includes('--fout'), over: args.includes('--over'),
     tot: args.includes('--tot') ? Number(args[args.indexOf('--tot') + 1]) : null,
