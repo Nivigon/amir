@@ -37,6 +37,7 @@ met winkels). Elke kans uit een knikkerzak (`buitKans`, regel 16), en per ronde 
 | --- | --- | --- |
 | de baaskist van een elite (Reinier) | 1 op 40 (`WARD.baas`, zak `wardBaas`) | `buitRol` → `ward: 'slang'/'schorpioen'`; `buitInhoud` zet het vak in plaats van het ding van Kivuli |
 | Kivuli, elke keer dat hij er is | 1 op 20 (`WARD.kiv`, `kivZak('ward')`), te koop voor 120 goud (`WARD.prijs`) | `kivBesluit` → `wardKivTrek`: `ward_slang` of `ward_schorpioen` (`MPC_WINKEL`, `q.ward`) in plaats van een van zijn gewone spullen |
+| de Mystery Bag van Jeradi (Survival en Co-op) | 1 op 50 (`MIS.zak.ward`, zak `misWard`), los van de limiet van een per ronde | `misZakOpen` → `wardKrijg`, in plaats van het grote ding van Kivuli |
 | elke menselijke vijand | 1 op 1000 voor het team (`WARD.mens`, zak `wardMens`) | `mpcKill` → `wardMensTrek`, op de grond (`losTasLeg` met `{ ward }`) |
 
 In The Ember Road zijn deze kansen ruimer (`MPC_EPS.e.drops`, via `wardKans`), zie `notities/episodes.md`.
