@@ -12167,6 +12167,22 @@ const TEST_116 = {
   ends: [ {x: -5700} ]
 };
 TEST_LEVELS.push(TEST_116);
+// Test 117: de spion uit een burger (JAS_BURGER). Op verzoek van Tom (regel 3, 29-12-2026: "ik wil testen in test levels"). Zes burgers
+// wandelen op een vlakke savanne; de eerste is altijd een spion, van de andere vijf zijn het er drie, elke keer andere (de knikkerzak)
+const TEST_117 = {
+  name: 'Test 117: Spy in disguise',
+  lagen: 'middag', savGrond: true,
+  view: 0.8, hpBalk: true, slangEenKlap: true, zicht: true, sneak: true, camera: true, dakRand: true, rand: true, speerInHand: true,
+  spawns: [ {x: -1300, k: 'jasusi', vermom: 'man', spion: true},
+            {x: -2500, k: 'jasusi', vermom: 'vrouw'}, {x: -3700, k: 'jasusi', vermom: 'man'}, {x: -4900, k: 'jasusi', vermom: 'vrouw'},
+            {x: -6100, k: 'jasusi', vermom: 'man'}, {x: -7300, k: 'jasusi', vermom: 'vrouw'} ],
+  gaps: [], ledges: [], village: [], npcs: [], water: [], thickets: [], rocks: [], terraces: [], hppotions: [ {x: -3100, y: null}, {x: -5500, y: null} ],
+  props: [ {x: -700, k: 'gras_a'}, {x: -1900, k: 'struik_b', f: 1}, {x: -3000, k: 'gras_c'}, {x: -4200, k: 'acacia', v: 1},
+           {x: -5400, k: 'gras_b', f: 1}, {x: -6700, k: 'struik_b'}, {x: -8100, k: 'acacia', v: 1} ],
+  ends: [ {x: -8500} ],
+  tips: [ { x: -80, t: 'Test level: some of these villagers are spies. Walk up to them and see who throws off his cloak. One hit is enough once he has his dagger' } ]
+};
+TEST_LEVELS.push(TEST_117);
 // ---- Episode Baboon tests: de baviaan, stuk voor stuk ----
 // Proefstukken voor de baviaan, los van de echte episodes (regel 1 geldt niet). Bij Play kies je
 // je wapen en je levens (keuzeReeks). Ze stonden eerst tussen de Test levels; de baviaan hoort bij elkaar.
@@ -61027,7 +61043,7 @@ function jasJerStap(s, dt, gs){
 function jerDoe(act, wil, flip){ jer.act = act; jer.wil = wil; jer.wacht = null; if (flip != null) jer.wilFlip = flip; if (wil !== 'loop' && jer.loop) jer.loop.af = true; jerZend(); }
 // wie toegefluisterd wordt: { k, x(), er(): is hij er nog en staat hij stil genoeg }
 const JER_KLANT = {
-  jas: { q: () => jasusis.find(s => s.vrede && jasLeeft(s) && s.state === 'goed') || null, x: q => q.x, er: () => true, stil: q => !(q.jerBij && Math.abs(q.x - q.jerDoel) > 4) },
+  jas: { q: () => jasusis.find(s => s.vrede && !s.vermom && jasLeeft(s) && s.state === 'goed') || null, x: q => q.x, er: () => true, stil: q => !(q.jerBij && Math.abs(q.x - q.jerDoel) > 4) },
   drp: { q: () => drp && drp.mode === 'rust' && drp.a > 0.9 && (drp.act === 'stil' || drp.act === 'loop') ? drp : null, x: q => q.x, er: q => q.mode === 'rust', stil: q => q.act === 'stil' },
   wd:  { q: () => wd && wd.mode === 'rust' && wd.a > 0.9 && (wd.act === 'stil' || wd.act === 'loop') ? wd : null, x: q => q.x, er: q => q.mode === 'rust', stil: q => q.act === 'stil' },
   sb:  { q: () => jer.sbKlant || null, x: q => q.x, er: () => true, stil: () => true }
@@ -68470,7 +68486,10 @@ const arnVolkImgs = {}, arnVolkBak = new Map();
 function arnVolkLaad(lv){
   if (!lv || !lv.arenaPlaat || lv.arenaPlaat.leeg) return;
   for (const q of [ARN_META.bresVolk, ...ARN_META.volk]) if (!arnImgs[q[0]]) arnImgs[q[0]] = loadAny([ARN.dir + q[0] + '.webp']);
-  for (const s in ARN_VOLK.soort){ const S = ARN_VOLK.soort[s]; if (!arnVolkImgs[s]) arnVolkImgs[s] = Object.fromEntries(['stil', 'loop'].map(k => [k, Array.from({ length: S[k][1] }, (_, i) => loadAny([S.dir + S[k][0] + '/' + S[k][0] + '_' + pad2(i) + '.png']))])); }
+  arnVolkSoortLaad(Object.keys(ARN_VOLK.soort));
+}
+function arnVolkSoortLaad(soorten){                  // ook voor de vermomming van de spion (JAS_BURGER)
+  for (const s of soorten){ const S = ARN_VOLK.soort[s]; if (!arnVolkImgs[s]) arnVolkImgs[s] = Object.fromEntries(['stil', 'loop'].map(k => [k, Array.from({ length: S[k][1] }, (_, i) => loadAny([S.dir + S[k][0] + '/' + S[k][0] + '_' + pad2(i) + '.png']))])); }
 }
 // de stof in een andere kleur: het hemd van de man (licht en grauw) en de jurk van de vrouw (fel oker); huid, haar en blauw blijven
 function arnVolkKleur(s, kl){
@@ -68487,8 +68506,8 @@ function arnVolkKleur(s, kl){
 function arnVolkBeeld(q, set, i, bak){                   // bak false: alleen als hij al gebakken is
   const im = arnVolkImgs[q.s][set][i]; if (!imgReady(im)) return null;
   if (!q.kl) return im;
-  const key = q.s + q.kl + set + i; let c = arnVolkBak.get(key);
-  if (!c && bak){ const S = ARN_VOLK.soort[q.s], B = ARN_VOLK.bak; try { c = stadBak(im, Math.round(S.w * B), Math.round(S.h * B), arnVolkKleur(q.s, q.kl)); } catch (e){ c = im; } arnVolkBak.set(key, c); }
+  const B = q.bak || ARN_VOLK.bak, key = q.s + q.kl + set + i + (q.bak || ''); let c = arnVolkBak.get(key);
+  if (!c && bak){ const S = ARN_VOLK.soort[q.s]; try { c = stadBak(im, Math.round(S.w * B), Math.round(S.h * B), arnVolkKleur(q.s, q.kl)); } catch (e){ c = im; } arnVolkBak.set(key, c); }
   return c || null;
 }
 function arnVolkThuis(q){ return q.bres != null && arnBresNu ? q.bres : q.x; }
@@ -76670,7 +76689,7 @@ function warmBouw(){
   if (heeft('reina')){ warmDing(reinaBank); warmDing(reinaNBank); }
   if (heeft('nando')) warmDing(nanImgs);
   if (heeft('caracal')){ warmDing(carBank); warmDing(kwBank); if (spawns.some(sp => sp.aan === 'wacht')) warmDing(wvBank); }
-  if (heeft('jasusi') || (level.raid && level.raid.length)) warmDing(jasBank);
+  if (heeft('jasusi') || (level.raid && level.raid.length)) { warmDing(jasBank); if (spawns.some(sp => sp.vermom)) warmDing(arnVolkImgs); }
   // het decor met eigen animaties of grote platen: het skelet, het speerteken, de fakkel, de deur en het takelwiel
   if (level.skeletten && level.skeletten.length){
     try { skeletLaad(); } catch (e) {} warmDing(skImg);
@@ -78539,7 +78558,8 @@ function updateSnakes(dt, plats, halfWNow, cliff){
       if (sp.kind === 'jasusi'){                      // Jasusi, de spion; goed: vermomd tot je dichtbij komt
         let mx = (sp.boven || sp.dak) ? sp.x : plek(sp.x);
         const dak = sp.dak ? stadDakPlek(mx, sp.dak) : null; if (dak) mx = dak.x;
-        const m = makeJasusi(mx, mx > world ? 1 : -1, sp.vrede ? 'vrede' : sp.goed);
+        const m = makeJasusi(mx, mx > world ? 1 : -1, sp.vermom ? 'vermom' : sp.vrede ? 'vrede' : sp.goed);
+        if (sp.vermom) jasBurgerZet(m, sp);           // vermomd als burger (JAS_BURGER)
         m.base = dak ? dak.h : sp.boven ? bovenVloer(mx) : terrainH(mx); if (sp.goed && !sp.vrede) m.goedLevel = true; if (sp.vrede) m.vrede = true; zichtZet(m, sp); jasusis.push(m); continue;
       }
       if (sp.kind === 'zweepman'){
@@ -90576,6 +90596,11 @@ const JAS = {
     // altaar, af en toe een blik opzij. ms: elk beeld een eigen duur, dus het hapert en versnelt zoals echt gepruts
     friemel: { n: 51, c: 464, voet: 415, ax: 238, lus: true, ms: [70, 45, 55, 40, 95, 40, 40, 110, 38, 45, 90, 38, 120, 38, 42, 45, 95, 38, 42, 85, 50, 40, 100, 40, 42,
                85, 45, 45, 45, 80, 45, 60, 70, 50, 45, 45, 140, 150, 150, 120, 60, 50, 45, 55, 40, 85, 40, 45, 85, 40, 60] },
+    // doek (29-12-2026, tools/jasusi_doek.py): de onthulling uit een burger. In de eerste rand beelden loopt een schuifrand van rechts
+    // naar links: links ervan de burger (jasRandPad), rechts Jasusi die onder zijn doek vandaan al bezig is hem van zich af te gooien.
+    // doekweg: de doek los in de lucht (jasDoekTeken). Allebei op de maat en plek van onthul, want daar gaat hij in beeld naar verder
+    doek:    { n: 32, c: 480, voet: 430, ax: 65, fps: 30, rand: 12, naar: 42 },
+    doekweg: { n: 14, c: 336, voet: 332, ax: -97, fps: 30 },
     // buit (29-12-2026): hij houdt zijn buit in zijn handen, lacht een keer en is weg (state 'buit'). Het voorwerp zit niet in de beelden:
     // op plek (canvas-px, per beeld) tekent jasBuitTeken wat hij jatte (JAS_BUIT), en daaroverheen de set in hand, met alleen zijn vingers
     buit:    { n: 32, c: 464, voet: 415, ax: 238, hand: 'buithand', ms: [170, 45, 40, 45, 70, 80, 40, 45, 95, 45, 45, 45, 70, 40, 85, 45, 50, 70, 40, 75, 45, 60, 40, 85, 45, 65, 45, 45, 40, 50, 60, 260],
@@ -90583,6 +90608,7 @@ const JAS = {
                       [189, 223], [189, 225], [191, 231], [193, 238], [189, 250], [190, 248], [189, 252], [190, 256], [190, 250], [190, 245], [190, 249], [189, 253], [189, 252], [159, 216],
                       [159, 216], [147, 198], [143, 192], [143, 191]] }
   },
+  vermomSets: ['doek', 'doekweg'], // laden alleen als er een spion vermomd als burger is (vermom)
   raidSets: ['friemel', 'buit'],   // laden alleen in The Raid (en in de sandbox): alleen daar saboteert en steelt hij
   goedSets: ['groet', 'aanbied', 'onthul', 'loop', 'kijk'],   // laden pas als er een vermomde spion is
   vredeSets: ['groet', 'aanbied', 'loop', 'kijk'],            // meer speelt een vreedzame dadelverkoper (vrede) nooit: jasLaad('vrede')
@@ -90719,10 +90745,11 @@ function jasSpeelt(k){
   return uit;
 }
 // goed: false (hij vecht), true (ook vermomd, met de onthulling) of 'vrede' (de dadelverkoper van Ishmul en Kofara, die
-// nooit onthult en nooit vecht: alleen vredeSets, 259 frames in plaats van alle 878)
+// nooit onthult en nooit vecht: alleen vredeSets, 259 frames in plaats van alle 878), of 'vermom' (als burger, JAS_BURGER)
 function jasLaad(goed){
   if (goed === 'vrede') for (const k of JAS.vredeSets) jasLaadSet(k);
-  else for (const k in JAS.sets) if (!JAS.raidSets.includes(k) && (!JAS.goedSets.includes(k) || goed)) jasLaadSet(k);
+  else for (const k in JAS.sets) if (!JAS.raidSets.includes(k) && (goed === 'vermom' ? k === 'onthul' || !JAS.goedSets.includes(k) : !JAS.vermomSets.includes(k) && (!JAS.goedSets.includes(k) || goed))) jasLaadSet(k);
+  if (goed === 'vermom') arnVolkSoortLaad(['man', 'vrouw']);   // en de burgers waar hij zich als vermomt (JAS_BURGER)
   if (!jasLachSnd) jasLachSnd = praatStem(banStemmen('sounds/jasusi_lach.mp3', 2));
   if (!jasStem){                                     // de stem SPY DATES (ElevenLabs, zie de LEESMIJ): per regel een kleine pool
     const st = n => praatStem(banStemmen('sounds/jasusi_' + n + '.mp3', 2));
@@ -90733,10 +90760,15 @@ function jasLaad(goed){
     jasFx = { zwiep: banStemmen('sounds/bijl_zwaai.mp3', 2), raak: banStemmen('sounds/brutus_speerraak.mp3', 2) };
     for (const a of jasFx.zwiep.pool){ a.preservesPitch = false; a.playbackRate = JAS_FX.zwiep.rate; }
   }
+  if (goed === 'vermom' && !jasFx.doek){             // het ruisen van zijn doek (JAS_BURGER): dezelfde zwiep, lager en zachter
+    jasFx.doek = banStemmen('sounds/bijl_zwaai.mp3', 2);
+    for (const a of jasFx.doek.pool){ a.preservesPitch = false; a.playbackRate = JAS_BURGER.doek.rate; }
+  }
 }
 function jasLaadLevel(lv){
   const sp = ((lv && lv.spawns) || []).filter(s => s.kind === 'jasusi');
-  if (sp.some(s => !s.vrede)) jasLaad(sp.some(s => s.goed && !s.vrede));
+  if (sp.some(s => s.vermom)) jasLaad('vermom');
+  if (sp.some(s => !s.vrede && !s.vermom)) jasLaad(sp.some(s => s.goed && !s.vrede && !s.vermom));
   if (sp.some(s => s.vrede)) jasLaad('vrede');
   if (lv && lv.raid && lv.raid.length){ jasLaad(true); JAS.raidSets.forEach(jasLaadSet); }   // The Raid: de spionnen in het dorp
   // Ishmul (lv.dadelVerkoper) niet: hij staat in de Water Court, waar je pas na een ronde komt. De tekenlus haalt zijn
@@ -90755,7 +90787,7 @@ function jasVredeStap(){
 function jasScale(){ const scale = (schaalH() * (Number(sizeEl.value) / 100)) / CHAR_H; return (CHAR_H * scale * JAS.hShare) / JAS.fig; }
 function makeJasusi(x, side, goed){
   jasLaad(goed);
-  return { x, face: -side, state: goed ? 'goed' : 'idle', set: goed ? 'groet' : 'idle', frame: 0, acc: 0, t: 0,
+  return { x, face: -side, state: goed ? 'goed' : 'idle', set: goed === 'vermom' ? 'doek' : goed ? 'groet' : 'idle', frame: 0, acc: 0, t: 0,
            inv: 0, flash: 0, base: 0, alpha: 1, hp: 1, maxHp: 1, hpBalk: hpBalkAan('jasusi'), cool: 0.3, knock: 0, vrij: false,
            sweptId: -1, goed: !!goed, goedT: JAS.goed.rust[0] + Math.random() * 2, biedT: 0, hitUsed: false,
            sabo: 0, saboMax: 0, saboK: null, buit: false, ligT: 0 };
@@ -90812,10 +90844,11 @@ function jasLeeft(s){ return s.state !== 'dood' && s.state !== 'weg'; }
 // die deze ronde nog toeslaat (jasKlok loopt): de ronde is pas om als hij dood of ontsnapt is (op verzoek, 04-12-2026: hij
 // viel nog aan terwijl het team in de winkel stond). Een vermomde dadelverkoper telt niet mee.
 function jasHoudtRonde(C){ return (C && C.jasKlok > 0) || jasusis.some(s => jasLeeft(s) && s.state !== 'goed'); }
-function jasRaakbaar(s){ return jasLeeft(s) && s.state !== 'goed' && !(s.state === 'onthul' && s.frame < JAS.dolkVanaf); }
+function jasRaakbaar(s){ return jasLeeft(s) && s.state !== 'goed' && !(s.state === 'onthul' && (s.set === 'doek' || s.frame < JAS.dolkVanaf)); }
 // de onthulling: de lach wordt kil, de mand gaat weg, de dolk verschijnt (LEESMIJ). Ook bij een gast via de stand
 function jasOnthul(s){
   if (!s || s.state !== 'goed' || s.vrede) return;      // vrede (Stad 18): gewoon een dadelverkoper, die onthult nooit
+  if (s.vermom){ s.goed = false; s.state = 'onthul'; s.set = 'doek'; s.frame = 0; s.acc = 0; return; }   // uit een burger (JAS_BURGER)
   jasLaad(true);
   s.goed = false; s.state = 'onthul'; jasSet(s, 'onthul');
 }
@@ -90890,6 +90923,8 @@ function updateJasusi(s, dt, plats, cliff){
   s.t += dt;
   if (s.inv > 0) s.inv -= dt; if (s.flash > 0) s.flash -= dt * 2;
   if (s.vloei > 0) s.vloei -= dt;
+  if (s.doekT != null){ s.doekT += dt; if (s.doekT > JAS_BURGER.doek.weg) s.doekT = null; }   // de losse doek vliegt ook door als hij al dood is
+  if (s.vermom) s.burT += dt;
   if (s.state === 'dood'){
     jasAnim(s, dt);
     if (s.frame >= JAS.sets.dood.n - 1){ s.ligT += dt; if (s.ligT > JAS.lig){ s.alpha = 1 - (s.ligT - JAS.lig) / JAS.vervaag; if (s.alpha <= 0) s.state = 'weg'; } }
@@ -90900,8 +90935,12 @@ function updateJasusi(s, dt, plats, cliff){
   if (s.vrij){ jasAnim(s, dt); return; }             // de sandbox: bevroren op zijn plek, wel ademend
   const A = CHAR_H * nowScale(), gs = jasScale(), px = playerX(), dx = px - s.x, dist = Math.abs(dx);
   // vermomd: wandelen met de mand, stilstaan, groeten, omkijken en dadels aanbieden
-  if (s.state === 'goed'){ jasGoedStap(s, dt, plats, cliff, A, gs, dx, dist); return; }
+  if (s.state === 'goed'){ if (s.vermom) jasBurgerStap(s, dt, plats, cliff, A, dx, dist); else jasGoedStap(s, dt, plats, cliff, A, gs, dx, dist); return; }
   if (s.state === 'onthul'){
+    if (s.set === 'doek'){                           // de doek is weg: door in de gewone onthulling, die daar precies op aansluit
+      if (jasAnim(s, dt)){ s.set = 'onthul'; s.frame = JAS.sets.doek.naar; s.acc = -JAS_BURGER.doek.stil; s.doekT = 0; s.doekX = s.x; s.doekF = s.face; }
+      return;
+    }
     if (jasAnim(s, dt)){ s.state = 'idle'; jasSet(s, 'idle'); s.cool = 0; }   // de LEESMIJ: meteen sluipen of rennen, dan valt de sprong weg
     return;
   }
@@ -91023,6 +91062,80 @@ function jasGoedStap(s, dt, plats, cliff, A, gs, dx, dist){
     if (Math.random() < 0.5) s.face = -s.face;
     if (Math.random() < G.groetKans){ jasSet(s, 'groet'); s.acc = 1e-6; }   // eerst een beleefde groet
   }
+}
+// ---- de spion uit een burger (JAS_BURGER, vermom per spawn; Tom, 29-12-2026) ----
+// Hij loopt rond als een gewone burger (de beelden van ARN_VOLK.soort) en doet precies wat een onschuldige burger doet: wandelen,
+// stilstaan, naar je kijken als je dichtbij komt. Kom je nog dichter, dan trekt een schuifrand van rechts naar links over hem heen, en
+// daaronder gooit Jasusi al zijn doek van zich af (set doek, tegelijk met de rand). De doek waait weg (doekweg), en hij lacht en trekt
+// zijn dolk (set onthul vanaf doek.naar). Een onschuldige (spion: false) is vrede en onthult nooit; zonder veld kiest de knikkerzak.
+// Nu alleen in Test 117 en solo: de velden gaan niet mee in de stand van Co-op
+const JAS_BURGER = {
+  bij: 3.4, onthul: 2.4,           // binnen bij (Amir) blijft hij staan en kijkt hij je aan, binnen onthul gooit hij zijn doek af
+  loop: [2.5, 6], stil: [1.5, 4], gebied: 1.6, v: 0.5,   // zo lang wandelen en stilstaan (s), zo ver om zijn plek (Amir), en Amir per s
+  zak: [1, 1, 1, 0, 0],            // zoveel van de zoveel burgers zonder veld spion zijn er een
+  kl: { man: [null, [8, 0.4, 0.98]], vrouw: [null, [72, 0.72, 0.5], [196, 0.72, 0.46]] },   // de kleur van zijn hemd of haar jurk, om de beurt
+  // de losse doek, in beeldpunten van de goedgekeurde film (30 beelden per s, Amir 202,5): v en a naar achteren, op omhoog; voor: vanaf dit
+  // beeld vliegt hij voor hem langs. stil: zo lang houdt hij zijn eerste beeld van onthul vast. weg: na zoveel s is de doek buiten beeld
+  doek: { v: 26, a: 3.4, op: 70, voor: 3, stil: 0.09, weg: 0.87, zwaai: 22, vol: 0.5, rate: 0.85 },
+  lach: 22                         // de korte lach begint op dit beeld van doek
+};
+function jasBurgerZet(m, sp){                        // bij het neerzetten: sp uit de spawns van het level
+  m.vermom = sp.vermom; m.kl = jasKnikker('stof_' + sp.vermom, () => JAS_BURGER.kl[sp.vermom].slice());
+  m.burT = Math.random() * 3; m.thuis = m.x; m.loopt = true; m.goedT = 2 + Math.random() * 2;   // hij komt aanlopen
+  if (!(typeof sp.spion === 'boolean' ? sp.spion : jasKnikker('burger', () => JAS_BURGER.zak.slice()))) m.vrede = true;
+}
+function jasBurgerStap(s, dt, plats, cliff, A, dx, dist){
+  const B = JAS_BURGER, tussen = a => a[0] + Math.random() * (a[1] - a[0]);
+  s.gaat = false;
+  if (!dead && dist < B.bij * A){
+    s.face = dx < 0 ? -1 : 1;
+    if (dist < B.onthul * A && jasZelfdeHoogte(s)) jasOnthul(s);
+    return;
+  }
+  s.goedT -= dt;
+  if (s.goedT <= 0){ s.loopt = !s.loopt; s.goedT = tussen(s.loopt ? B.loop : B.stil); if (s.loopt && Math.random() < 0.5) s.face = -s.face; }
+  if (!s.loopt) return;
+  if ((s.x - s.thuis) * s.face > B.gebied * A) s.face = -s.face;
+  s.gaat = jasMove(s, s.face * B.v * A * dt, plats, cliff);
+  if (!s.gaat) s.face = -s.face;
+}
+// het beeld van de burger en waar het staat (de beelden kijken naar links, net als die van Jasusi)
+function jasBurgerBeeld(s, bodyX, voeten, scale){
+  const S = ARN_VOLK.soort[s.vermom], set = s.gaat ? 'loop' : 'stil', A = CHAR_H * scale;
+  if (!arnVolkImgs[s.vermom]) arnVolkSoortLaad([s.vermom]);
+  // de benen lopen zo snel als hij over de grond gaat (zoals in arnVolkStap)
+  const n = S[set][1], i = Math.floor(s.burT * (s.gaat ? JAS_BURGER.v / (S.stap * S.k) : 1) * 1000 / S[set][2]) % n;
+  const img = arnVolkBeeld({ s: s.vermom, kl: s.kl, bak: 1 }, set, i, true) || arnVolkImgs[s.vermom][set][i], k = S.k * A;
+  return { img, x: -S.ax * k, y: -S.g * k, w: S.w * k, h: S.h * k };
+}
+// de schuifrand van beeld i: het vak links ervan, waar de burger nog staat. Zelfde formule als rand() in tools/jasusi_doek.py, waar de
+// rechterkant (met de donkere zoom) al in de beelden zit; 1 px ruimer, zodat er geen kier tussen zit
+function jasRandPad(i, gs){
+  const K = JAS.hShare * 202.5 / JAS.fig, R = JAS.sets.doek.rand;
+  ctx.beginPath(); ctx.moveTo(-600 * gs, 60 * gs);
+  for (let y = 60; y >= -460; y -= 10) ctx.lineTo((152 - (i + .5) * 230 / R + 5 * Math.sin(y * K / 34 + i * .8)) / K * gs + 1, y * gs);
+  ctx.lineTo(-600 * gs, -460 * gs); ctx.closePath();
+}
+// de burger, helemaal of (tijdens de schuifrand) alleen links ervan
+function jasBurgerTeken(s, bodyX, voeten, gs, scale, groundY, cx, alpha){
+  const B = jasBurgerBeeld(s, bodyX, voeten, scale); if (!B.img || !imgReady(B.img)) return;
+  const f = s.face === 1;
+  ctx.save(); ctx.translate(bodyX, voeten); if (f) ctx.scale(-1, 1);
+  if (s.state === 'onthul'){ jasRandPad(s.frame, gs); ctx.clip(); }
+  ctx.globalAlpha *= alpha; ctx.drawImage(B.img, B.x, B.y, B.w, B.h); ctx.globalAlpha /= alpha || 1;
+  if (f) ctx.scale(-1, 1); ctx.translate(-bodyX, -voeten);
+  if (!drukSober(s.x)) persLicht(B.img, f ? bodyX - B.x - B.w : bodyX + B.x, voeten + B.y, B.w, B.h, f, s.x, s.base || 0, JAS.fig * gs, groundY, scale, cx, alpha);
+  ctx.restore();
+}
+// de losse doek; voor: de beurt voor of achter Jasusi
+function jasDoekTeken(s, bodyX, voeten, gs, voor){
+  if (s.doekT == null) return;
+  const D = JAS_BURGER.doek, S = JAS.sets.doekweg, t = s.doekT * 30 + 0.6;
+  if ((t >= D.voor) !== voor) return;
+  const img = jasBank.doekweg && jasBank.doekweg[Math.min(S.n - 1, Math.floor(t))]; if (!img || !imgReady(img)) return;
+  const k = gs * JAS.fig / (JAS.hShare * 202.5), dx = (D.v * t + D.a * t * t) * k, dy = -D.op * Math.sin(Math.min(1, t / 11) * 1.6) * k;
+  ctx.save(); ctx.translate(bodyX, voeten); if (s.doekF === 1) ctx.scale(-1, 1);
+  ctx.drawImage(img, dx - S.ax * gs, dy - S.voet * gs, S.c * gs, S.c * gs); ctx.restore();
 }
 // in The Raid valt hij alleen een speler aan die dichtbij en bereikbaar is
 function jasKanVechten(s, dist, A){
@@ -91183,7 +91296,7 @@ function jasWijsTeken(){
   }
 }
 // de health-balk van de spion: pas als hij niet meer vermomd is (een klap is dood, maar je ziet zo dat hij een vijand is)
-function jasHpZie(s){ return !!s.hpBalk && !s.goed && s.state !== 'goed' && jasLeeft(s); }
+function jasHpZie(s){ return !!s.hpBalk && !s.goed && s.state !== 'goed' && s.set !== 'doek' && jasLeeft(s); }   // onder zijn doek nog niet: dat verraadt hem
 // de tekstwolk na E (alleen bij wie E drukte)
 // de wolk en de lach houden we bij op zijn mpId (in Co-op vervangt de stand van de host zijn velden bij de gast)
 const jasZegMap = new Map(), jasLachGehad = new Set();
@@ -91209,7 +91322,7 @@ function jasE(){
   if (stadTrapBij() || binnenEBij()) return false;   // staat Amir bij een trap of deur, dan gaat die voor (Stad 18: de dadelverkoper bij de trapvoet)
   const A = CHAR_H * nowScale();
   let best = null, bd = 1.7 * A;
-  for (const s of jasusis) if (s.state === 'goed'){ const d = Math.abs(s.x - world); if (d < bd && Math.abs((s.base || 0) - ph) < A * 0.5){ bd = d; best = s; } }
+  for (const s of jasusis) if (s.state === 'goed' && !s.vermom){ const d = Math.abs(s.x - world); if (d < bd && Math.abs((s.base || 0) - ph) < A * 0.5){ bd = d; best = s; } }
   if (!best) return false;
   if (!jasZegZak.length){ jasZegZak = JAS.zeg.map((_, i) => i); for (let i = jasZegZak.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [jasZegZak[i], jasZegZak[j]] = [jasZegZak[j], jasZegZak[i]]; } }
   jasZegMap.set(jasKey(best), { txt: JAS.zeg[jasZegZak.pop()], tot: performance.now() / 1000 + JAS.zegDuur });
@@ -92212,9 +92325,13 @@ function jasLachKijk(s){
     jasSpatStart(s);
     const v = jasHoor(s, false); if (jasFx && v > 0) banStemSpeel(jasFx.raak, JAS_FX.raak.vol * v);
   }
-  if (s.state === 'onthul' && s.frame >= JAS.lachFrame && !jasLachGehad.has(k)){   // de lach: de lange of de korte (een dubbele zak)
+  if (s.set === 'doek' && s.state === 'onthul'){      // uit een burger: de stof ruist als de rand begint en als hij de doek wegzwaait
+    const v = jasHoor(s, false), Z = JAS_BURGER.doek;
+    if (jasFx && v > 0 && (oud.state !== 'onthul' || (oud.frame < Z.zwaai && s.frame >= Z.zwaai))) banStemSpeel(jasFx.doek, Z.vol * v);
+  }
+  if (s.state === 'onthul' && (s.set === 'doek' ? s.frame >= JAS_BURGER.lach : s.frame >= JAS.lachFrame) && !jasLachGehad.has(k)){   // de lach: de lange of de korte (een dubbele zak)
     jasLachGehad.add(k);
-    const kort = jasKnikker('lach', () => [0, 0, 1, 1]);
+    const kort = s.vermom ? 1 : jasKnikker('lach', () => [0, 0, 1, 1]);
     jasZeg(kort ? jasStem.lachKort : jasLachSnd, false, s, kort ? JAS_STEM.tekst.lachKort : JAS_STEM.tekst.lach);
     return;
   }
@@ -101048,7 +101165,11 @@ function loop(now){
         if (s.state === 'dood' && s.frame >= JAS.sets.dood.n - 1)
           drukEllips(bodyX - (s.deadFace || -1) * 60 * gs, voeten, 170 * gs, 0.9 * alpha, 0.12);
         else drukEllips(bodyX, voeten, JAS.half * gs * 1.3, alpha);
+        if (s.vermom && (s.state === 'goed' || (s.set === 'doek' && s.frame < JAS.sets.doek.rand))) jasBurgerTeken(s, bodyX, voeten, gs, scale, groundY, cx, alpha);
+        if (s.vermom && s.state === 'goed') continue;   // een burger: geen balk, niet te raken (JAS_BURGER)
+        if (s.doekT != null) jasDoekTeken(s, cx + (s.doekX - world), voeten, gs, false);
         jasTeken(s, bodyX, voeten, gs, alpha);
+        if (s.doekT != null) jasDoekTeken(s, cx + (s.doekX - world), voeten, gs, true);
         jasSpatTeken(s, bodyX, voeten, scale, alpha);
         if (s.state !== 'dood' && !drukSober(s.x)){     // het licht op hem (zie "licht op personages"), zoals bij de bandiet
           const img = jasFrameImg(s), S = JAS.sets[s.set], face = s.face, g2 = gs * jasMaat(s), w = S.c * g2;
@@ -103234,6 +103355,7 @@ function readLevel(txt){
                                                 over: s.over === true,
                                                 fasen: s.fasen === true,   // een zweepman met de arm eraf en een tweede ronde (ZWM2)
                                                 goed: s.goed === true,     // Jasusi vermomd als dadelverkoper, tot je dichtbij komt
+                                                ...(s.vermom === 'man' || s.vermom === 'vrouw' ? { vermom: s.vermom, ...(typeof s.spion === 'boolean' ? { spion: s.spion } : {}) } : {}),   // Jasusi vermomd als burger (JAS_BURGER)
                                                 ...(s.vrede === true ? { vrede: true } : {}),   // Jasusi: blijft dadelverkoper, onthult nooit (Stad 18)
                                                 ...(Number.isFinite(Number(s.kv)) && s.kv !== null && s.kv !== '' ? { kv: Number(s.kv) } : {}),   // een lid van de karavaan: zijn plek in Amir naast de kar (KV)
                                                 ...(s.kvAchter === true ? { kvAchter: true } : {}),
@@ -104882,6 +105004,7 @@ const SUBS = {
   'Test 108: Spy strike': 'Three spies: the run into a crouch, the strike and the recovery',
   'Test 111: The mist in the cellar': 'Martine in the green mist: what she offers, a walk around you and a dream with a ghost (designer only)',
   'Test 112: Andre in the Arena': 'Play Andre, the old mercenary, in the empty arena and try all his animations',
+  'Test 117: Spy in disguise': 'Six villagers, and some of them are spies who throw off their cloak when you come close',
   'Test 115: The Blind Strike, Full Circle': 'The Blind Strike with one more trick: a blind man, or a man who missed, is open. Stab him and you spin',
   'Test 96: Attack tickets': 'Only an enemy with a ticket attacks: one in front, one behind, the rest wait their turn',
   'Test 88: Mkuki': 'Amir in the Mkuki outfit of the spear tribe, every animation in one short walk',
