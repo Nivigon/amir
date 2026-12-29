@@ -1,16 +1,16 @@
 # Kill Book: het boek met alle vijanden, en de knoppen in de menubalk
 
-Stand 28-12-2026: **gebouwd** (stap 1, 2 en 3), kop `// ---- het Kill Book` in `index.html`, alles onder `KB` en `kb*`. Nog niet gebouwd: de guides van elites en bazen (zie onderaan).
+Stand 28-12-2026: **gebouwd** (stap 1, 2 en 3), kop `// ---- het Kill Book` in `index.html`, alles onder `KB` en `kb*`. Sinds 29-12-2026 ook de guide van Rainibe in zeven stukken (`KBS`, zie "De gescheurde bladzijde"); de andere elites en de bazen nog niet (zie onderaan).
 De killteller zit er sinds dezelfde dag in; op testernaam telt hij pas als het Apps Script hem kent (zie "De killteller"). De tab Guides in de shop wacht op het Apps Script (`notities/play-points.md`, stap 5).
-Proef: `node tools/killbook_test.js [--deel spel|menu|tel]`, samen `node tools/mptest.js --killbook --spelers 2`, alles `node tools/test.js killbook`.
+Proef: `node tools/killbook_test.js [--deel spel|menu|tel|stuk]`, samen `node tools/mptest.js --killbook --spelers 2`, alles `node tools/test.js killbook`.
 
 ## Besloten door Tom
 - Een boek met alle vijanden en hun beschrijving, zoals een pokedex. De naam is **Kill Book**, met een eigen knop (geen tab in het questlog).
 - Elke vijand die je doodt komt erin te staan. De beschrijving komt van een guide.
 - Een guide koop je met Play Points, en soms valt er een als je hem nog niet hebt.
 - Na de tutorial (The Snake Pit) krijg je alle beesten gratis. In The Back Streets verdien je na elk level een beschrijving.
-- Guides van elites en bazen zijn een extreem zeldzame drop, voorlopig alleen in Survival of de andere single player campagnes, niet in The Back Streets of het begin. Ze zijn **alleen een drop**, niet te koop met Play Points.
-- **Nog geen guides van elites en bazen zonder zijn toestemming**: geen beschrijving, geen drop en geen dropkans.
+- Guides van elites en bazen zijn een extreem zeldzame drop, voorlopig alleen in Survival of de andere single player campagnes, niet in The Back Streets of het begin (voor de stukken van Rainibe vervangen: die vallen overal, 29-12-2026). Ze zijn **alleen een drop**, niet te koop met Play Points.
+- **Nog geen guides van elites en bazen zonder zijn toestemming**: geen beschrijving, geen drop en geen dropkans. Voor Rainibe gaf Tom die op 29-12-2026.
 - Het opengeslagen boek is het zwarte boek van de knop, opengeslagen (voorstel A; vervangt het tijdelijke uiterlijk). Afgevallen: B, een houten trofeeenkast met vakjes.
 - Het plaatje: `design/killbook/kill_book.webp` (zwart leer met schedel), zoals het is, ook op de knop. Bron: `design/killbook/bron/` (het linker boek van de plaat).
 - Het questlog krijgt ook zijn knop: het open boekje (`design/missie/questlog.webp`), toets **L**, naast de tas.
@@ -30,7 +30,7 @@ Proef: `node tools/killbook_test.js [--deel spel|menu|tel]`, samen `node tools/m
   Reina, de caracal en Joyembe. Een vijand erbij: een regel in `KB.soorten`, een tak in `kbSoort`, een regel in `tools/killbook_portret.py` (maakt `design/killbook/portret/<id>.webp`)
   en daarna `gen-offline-manifest.py`.
 - **Drie standen** (`kbStand`): silhouet met ???, gedood (beeld en naam), guide (beschrijving, zwakke plek, lore). Een guide van een vijand die je nog niet doodde laat de bladzijde al zien, met "Not killed yet."
-- Een elite heeft `elite: true` en nooit tekst, zak of prijs. De bladzijde zegt ook niet dat er een guide zou kunnen zijn.
+- Een elite heeft `elite: true` en geen tekst, zak of prijs, en de bladzijde zegt niet dat er een guide zou kunnen zijn. Uitzondering: een elite met `stukken` (nu Rainibe), zie "De gescheurde bladzijde".
 - **De kill** komt uit `vijandDood` (`kbKill`), een keer per vijand (`kbGeteld`). Samen telt hij voor wie de laatste klap gaf (`mkDoor`, net als de multikill); een gast hoort het met `{t: 'kb', s: id}`.
   Een val of een kei telt samen voor niemand. De sandbox en de Test van de Maker tellen niet mee.
 - **Bewaard** per testernaam op het apparaat (`amir.killbook.<naam>`, `kbO`): `g` gedood, `b` guide gevonden, `z` de knikkerzakken, `n` nieuw en nog niet bekeken, `k` guides waarvan je het al weet, `l` de knop licht op, `t` hoe vaak je hem doodde, `d` hoe vaak hij jou, `w` wat nog niet in een logregel zat.
@@ -41,7 +41,7 @@ Proef: `node tools/killbook_test.js [--deel spel|menu|tel]`, samen `node tools/m
 - **Het grote beeld rechts** is hooguit 160 px hoog en 44% breed (`.kbplaat img`; Tom, 28-12-2026: de helft kleiner). Het boek schaalt tot 1,5 keer mee en een scherp scherm verdubbelt dat nog eens,
   dus groter wordt een portret van 440 px hoog wazig.
 - **Taal**: `kbToon` en `kbMeldStap` gaan door `tz`, met regels in `TAAL_NL`; een `[V]` in de tekst wordt een toetsje. Namen blijven Engels.
-  De beschrijvingen worden een voor een met Tom doorgenomen (Engels en Nederlands, in lijn met de tips van The Back Streets), te beginnen met de bandiet. Klaar sinds 29-12-2026; de elites krijgen geen tekst. Het boek is algemeen: noem geen los level of modus (Tom, 29-12-2026). **Eenvoudig Engels** (Tom): korte zinnen en gewone woorden, dus "after he hits" en niet "after the crack". Goedgekeurd: Bandit, Whip Man (rechtop is hoog, laag blijven is laag; "borst" en "rug naar je toe" las verwarrend en is ook uit straat 2), Chaser, Shield Bandit, Crossbowman, Cage Man, Jasusi, Sand Snake, Nightfang, Moonwind Viper, Stoneglow, Scorpion, Hyena. Zet een tekst er pas in na zijn akkoord; tot dan blijft die bladzijde Engels.
+  De beschrijvingen worden een voor een met Tom doorgenomen (Engels en Nederlands, in lijn met de tips van The Back Streets), te beginnen met de bandiet. Klaar sinds 29-12-2026; van de elites heeft alleen Rainibe een tekst (eerste versie, Tom zag hem en had geen opmerkingen). Het boek is algemeen: noem geen los level of modus (Tom, 29-12-2026). **Eenvoudig Engels** (Tom): korte zinnen en gewone woorden, dus "after he hits" en niet "after the crack". Goedgekeurd: Bandit, Whip Man (rechtop is hoog, laag blijven is laag; "borst" en "rug naar je toe" las verwarrend en is ook uit straat 2), Chaser, Shield Bandit, Crossbowman, Cage Man, Jasusi, Sand Snake, Nightfang, Moonwind Viper, Stoneglow, Scorpion, Hyena. Zet een tekst er pas in na zijn akkoord; tot dan blijft die bladzijde Engels.
 - De lijst links past net zonder scrollen (twee op een rij). Komt er een rij bij, kijk dan of dat nog zo is: de test meldt het ("elke bladzijde past").
 
 ## De guides
@@ -52,6 +52,29 @@ Proef: `node tools/killbook_test.js [--deel spel|menu|tel]`, samen `node tools/m
 - **Kopen**: tab Guides in de Play Points Shop, `gids_<id>`, 5 punten (`KB.prijs` en `PP.prijs`, voorstel). De tab staat er pas als het Apps Script `gidsen: 1` meestuurt (`ppTabs`).
 - De designer heeft alle guides (regel `ppHeeft`), zonder dat er iets oplicht.
 - De voortgang van The Snake Pit en The Back Streets is per apparaat, het boek per testernaam.
+
+## De gescheurde bladzijde (`KBS`, 29-12-2026)
+
+De guide van een elite is een zeldzaam item dat je bij elkaar spaart (Tom). Nu alleen Rainibe; een elite erbij: `stukken: 7`, `wat`, `zwak` en `lore` in `KB.soorten`, zijn id in `tools/pagina_stuk.py`
+en zijn eigen kist (`buitRol`); alle andere bronnen gaan vanzelf (`kbStukKies`).
+
+- **Zeven stukken** van zijn eigen bladzijde, altijd het volgende dat je mist (`KBS.rij`), in de volgorde van Tom: zijn naam (met de kills), zijn verhaal, hoe hij vecht, dan zijn beeld in drie delen (benen, lijf, hoofd met de bijl), en als laatste zijn zwakke plek.
+  **De eerste kill geeft altijd zijn naam** (Tom, 29-12-2026): `kbStukken` telt een kill als het eerste stuk, ook van voor deze regel, dus je spaart er dan nog zes. Het plaatje van het item toont zijn naam en krabbels, niet zijn beeld. Links blijft hij een silhouet tot zijn beeld compleet is (`kbSchim`). Wie hem al had gedood, begint bij 1.
+- **De kans**: 1 op 8 kisten van Rainibe (`KBS.kans`), uit een knikkerzak in het boek van de host (`z.stuk_reinier`, `kbZak`) die doorloopt tussen potjes.
+- **Ook uit andere kisten en de Mystery Bag** (Tom, 29-12-2026; de getallen van Claude): 1 op 25 van de kist van N'dondo (in het venster), een goudkist en de kist van The Heist (ernaast op de grond, `kbStukLos`), samen een zak (`KBS.kist`);
+  1 op 10 Mystery Bags (`KBS.mzak`, eigen zak per speler). Uit jouw Mystery Bag is het van jou: daar rolt niemand om.
+- **Ook uit de wereld** (Tom, 29-12-2026: "overal eigenlijk, maar heel zeldzaam"): elke menselijke vijand, geen dier of elite, laat 1 op 500 keer een stuk op de grond vallen (`KBS.wereld`, `kbStukMens`, het getal is een voorstel van Claude).
+  Eigen zak in het boek van de host (`z.wereld_reinier`). Met E pak je het op; missen meer spelers het nog, dan rollen ze erom.
+- **Waar** (`kbStukMag`): overal, ook The Back Streets, The Raid en The Heist; niet in de sandbox, de Maker en de tutorials, en niet te koop. Er valt niets als niemand het kan gebruiken (`kbStukIemand`).
+- **Samen** rolt het team erom (`notities/rollen.md`). Wie alle zeven of geen testernaam heeft doet niet mee.
+- **Van je account**: het telt zodra je het krijgt (`kbStukKrijg`), kost geen plek, en is niet weg te gooien. `o.s` is het aantal op dit apparaat, de Sheet heeft `stuk:reinier:1` tot `7` (`kbStukSync`, bij het vinden en bij het openen
+  van het boek). Zonder het nieuwe stuk Apps Script staan ze alleen op dit apparaat; daarna gaan ze vanzelf mee.
+- **In de tas** (`buit_stuk`) klik je erop (`kbStukKlik`): het vliegt naar de knop van het Kill Book. Leven er nog vijanden, dan moet je wachten. Klikte je niet, dan zit het na het potje vanzelf in het boek (`kbInBoek`).
+- **Het laatste stuk** geeft de film (`kbFilm`, tijden in `KBS.film`): los, de randen gloeien, ze trillen licht, trekken samen, de scheuren doven, en de bladzijde vliegt naar de knop. Escape, Enter of (alleen solo) spatie slaat over.
+  Niet geklikt: dan komt de film in het boek zelf (`o.f`).
+- **Het uiterlijk** is zijn gewone bladzijde, letterlijk gescheurd (Tom: geen nieuwe kleuren). In een gat zie je hetzelfde papier in de schaduw. `kbScheur` meet de tekst en legt de scheuren daartussen, dus het klopt in elke taal.
+  Heel is hij gelijk aan elke andere bladzijde. De geluiden (geritsel, een zacht akkoord) maakt de browser zelf, net als de tingel van een vondst.
+- **Uitproberen** (designer): in de lobby van Survival het vinkje "Rainibe pages" (in elke kist en Mystery Bag, en van 1 op 5 bandieten), in "Rainibe: Test 1" en "Test 2" zit er altijd een in zijn kist, en onderaan zijn bladzijde staan knoppen voor 1, +1, 6 stukken en de film.
 
 ## De killteller
 
@@ -134,4 +157,10 @@ function kbLijst(p){
 
 ## Later, NIET bouwen
 
-**Guides van elites en bazen**: pas na toestemming van Tom.
+Hoe we de volgende bedenken en bouwen: `notities/killbook-overdracht.md`.
+
+**Guides van N'dondo, de Elite Guard en de bazen**: eerst moet die van Rainibe bevallen, en elke tekst gaat langs Tom. Besproken voor de Elite Guard, die geen kist heeft: 1 op 40 kills per stuk, op de grond met "[E] Pick up".
+
+**Heel zeldzame wezens**: Tom werkt eraan (29-12-2026). Ze horen niet bij de bekende vijanden, maar hun bladzijde werkt als die van een elite: zeven stukken, met een iets grotere kans in de wereld. De code kan dat al: een soort met `stukken: 7` in `KB.soorten` heeft per bron een eigen zak, en met `vaker: { wereld: 350 }` een eigen kans. Ze staan vooraf in het boek als schaduw met ???, zoals elke andere vijand (Tom, 29-12-2026). Het getal is een voorstel. De eerste is de Mfezi (`notities/slangen.md`).
+
+**Gewone vijanden**: Tom wil dat je hun guide gewoon bij de eerste kill krijgt (29-12-2026). Nog niet gebouwd; dan vervallen de drop van 1 op 40, de tab Guides in de shop en de guides als beloning van een straat.
