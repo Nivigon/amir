@@ -17581,11 +17581,11 @@ function deurVersterker(){
   return deurGain;
 }
 // de muziek even wegdrukken en daarna weer laten opkomen
-function deurDemp(lang = SFX_DEUR.duur + SFX_DEUR.uit, tot = SFX_DEUR.demp, terug = SFX_DEUR.terug){
+function deurDemp(lang = SFX_DEUR.duur + SFX_DEUR.uit, tot = SFX_DEUR.demp, terug = SFX_DEUR.terug, weg = 0.25){
   if (!MUZIEK[muziekNu]) return;
   const vol = MUZIEK[muziekNu].vol;
   clearTimeout(bg.dempT);
-  sndRamp(bg, vol * tot, 0.25, false);
+  sndRamp(bg, vol * tot, weg, false);
   // na afloop dempT weer leeg, anders laat kivMuzStap de muziek niet meer zakken onder Kivuli; terug naar het volume
   // dat nu hoort (met Kivuli erbij zachter)
   bg.dempT = setTimeout(() => { bg.dempT = 0; sndRamp(bg, muzDoelVol(), terug, false); }, lang * 1000);
@@ -32827,11 +32827,10 @@ const BRB_LICHT = CB_AAN || KLEIN;                 // het Chromebook-profiel of 
 const BRB = { dir: 'karakters/amir/vuur/brandbandiet/' + (BRB_LICHT ? 'licht/' : ''), schuif: 0.11, vel: { as: '_as', elite: '_elite', joyembe: '_joyembe' },
   dichtbij: 9,                                     // zoveel Amir ver: dan pakt hij het vel van deze soort bandiet vast uit
   geluid: 'sounds/vuur/brandbandiet_proef.mp3', vol: 0.55,   // tijdelijk: gemengd uit bestaande spelgeluiden, op de maat van de film (tools/brandbandiet/geluid.py)
-  // de blik loopt vertraagd en schiet daarna los (Tom, 30-12-2026: "mag even duren"): [filmseconde, hoe snel de film dan loopt], ertussen vloeiend.
-  // tools/brandbandiet/film/geluid15.py leest deze regel ook, zodat het geluid gelijkloopt: na een wijziging het geluid opnieuw maken
-  tempo: [[1.46, 1], [1.62, 0.3], [2.24, 0.3], [2.36, 1.3], [2.8, 1.2], [3.0, 1]],
-  stil: { na: 0.06, tot: 0.08, terug: 0.05 },      // zo lang na het begin van de blik (TB) zakt ook de muziek weg, tot dit deel; op de vlam (TX) is ze in een keer terug
-  adem: [[1.5, 0], [1.84, 1], [2.2, -0.4], [2.36, 0]], ademMaat: 0.016,   // Amir haalt adem en blaast uit: zoveel van zijn lengte omhoog en omlaag
+  // de timing staat in regie.json (tools/brandbandiet/regie.py); hier in dezelfde seconden: vanaf wanneer de muziek wegzakt, in hoeveel tijd, tot welk deel, en
+  // hoe snel ze op de vlam (TX) terug is. adem: hij ademt in en lang uit (deel van zijn lengte omhoog); leun: hij buigt daarbij naar de bandiet toe (graden)
+  stil: { van: 1.6, in: 0.8, tot: 0.08, terug: 0.05 },
+  adem: [[2.2, 2.8, 3.75, 4.15, 4.7], [0, 0.016, -0.011, -0.006, 0]], leun: [[2.7, 3.6, 4.7, 5], [0, -1.8, -1.8, 0]],
   as: { na: 0.25, duur: 1.35, vlok: 1.5 },         // zoveel later dan hij ligt valt hij uiteen, zo lang duurt dat, en zo lang zweeft de laatste vlok nog
   schok: [['TA', 0.32, 0.1], ['TX', 0, 0.3], ['TU', 0, 0.2], ['TV', 0, 0.16]] };   // [moment, erna, hoe hard]
 // Licht houden (Tom, 29-12-2026: "heel vet wel laggy"). De bandiet met zijn vuur wordt niet elk beeld opnieuw opgebouwd maar hz keer per seconde,
@@ -32902,24 +32901,16 @@ function finAmirX(r, t){
   const T = fin.J.tijd, a = r.m * finLerp(t, [T.TR, T.EIND], fin.midden || (fin.midden = [T.TR, T.EIND].map(q => { const R = finRij(q), c = fin.J.amir[R[0]]; return R[1] + (c[4] + c[2] / 2) / fin.J.R; }))) / fin.J.vgl;
   return r.s.x + a;
 }
-// van echte tijd sinds de klap naar de tijd in de film, en terug (BRB.tempo)
-let finTempo = null;                               // de filmtijd per 1/240 s
-function finFilmT(e){
-  const T = fin.J.tijd, H = BRB.tempo.map(q => q[0]), V = BRB.tempo.map(q => q[1]);
-  if (!finTempo){ finTempo = [T.TR]; for (let t = T.TR; t < T.EIND + .1;) finTempo.push(t += finLerp(t, H, V) / 240); }
-  const i = Math.min(finTempo.length - 2, Math.floor(e * 240)); return finTempo[i] + (finTempo[i + 1] - finTempo[i]) * Math.min(1, e * 240 - i);
-}
-function finEchtT(t){ finFilmT(0); return finTempo.findIndex(q => q >= t) / 240; }
 // de klok, op echte tijd; in de pauze staat hij stil, met zijn geluid
 function finStap(dt){
   const r = finR, s = r.s, a = fin && fin.snd;
   if (dead || !fin || !bandieten.includes(s)){ finUit(); return; }   // vangnet: herstart, sandbox leeg
   if (paused || !running || won){ if (a && !a.paused){ a.pause(); r.stil = true; } return; }
   if (r.stil && a){ r.stil = false; a.play().catch(() => {}); }
-  const T = fin.J.tijd, oud = r.t; r.echt = (r.echt || 0) + dt; r.t = finFilmT(r.echt); hitstop = 0;
+  const T = fin.J.tijd, oud = r.t; r.t += dt; hitstop = 0;
   if ((r.n = (r.n || 0) + 1) > 6 && !fin.zuinig){ r.som = (r.som || 0) + dt; if (r.n > 20 && r.som / (r.n - 6) > BRB_VAART.traag) fin.zuinig = true; }   // dit toestel haalt het niet: lichter verder
   if (shake > 0) shake = Math.max(0, shake - dt);
-  const st = T.TB + BRB.stil.na; if (oud < st && r.t >= st && wantSound) deurDemp(finEchtT(T.TX) - r.echt, BRB.stil.tot, BRB.stil.terug);   // de blik: alles even weg
+  const Q = BRB.stil; if (oud < Q.van && r.t >= Q.van && wantSound) deurDemp(T.TX - r.t, Q.tot, Q.terug, Q.in);   // de blik: alles even weg
   for (const [k, na, hard] of BRB.schok) if (oud < T[k] + na && r.t >= T[k] + na) shake = Math.max(shake, hard);
   const u = Math.min(1, (r.t - T.TR) / BRB.schuif), k = u * u * (3 - 2 * u); r.schuif = 1 - k;
   world = r.x0 + (finAmirX(r, r.t) - r.x0) * k;
@@ -33077,7 +33068,7 @@ function finZwaard(g, soort, ez, zh, t){            // het zwaard op de grond; h
 }
 function finTeken(cx, scale, groundY){
   const r = finR; if (!r || !fin || !fin.J) return;
-  const J = fin.J, T = J.tijd, t = r.t, s = r.s, rij = finRij(t), g = ctx, f = finMaat(), D = finLerp(t, [T.TR, T.TR + .1, T.TD, T.TX - .1, T.TX - .02, T.TX + .02, T.TX + .25, T.TS, T.TV + .3, T.EIND], [1, .66, .46, .38, .3, .72, .55, .62, .92, 1]);
+  const J = fin.J, T = J.tijd, t = r.t, s = r.s, rij = finRij(t), g = ctx, f = finMaat(), D = finLerp(t, [T.TR, T.TR + .1, T.TD, T.TX - .1, T.TX - .02, T.TX + .02, T.TX + .25, T.TS, T.TV + .3, T.EIND], [1, .66, .46, .28, .24, .72, .55, .62, .92, 1]);
   const W_ = q => { const R = finRij(q); return [R[7] * r.z, R[8] * r.z]; }, fl = .82 + .18 * Math.sin(t * 47), inb = t < T.TU + .035, rnd = () => Math.random() * 2 - 1;
   g.save();
   g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1 - D; g.fillStyle = '#000'; g.fillRect(0, 0, g.canvas.width, g.canvas.height); g.restore();
@@ -33114,7 +33105,7 @@ function finTeken(cx, scale, groundY){
     [[13, 8, 40, 0, 20], [3, 10, 30, .31, -16], [24, 9, 26, .57, 40]].forEach(([ox, oy, hh, ph_, hk], i) => finVlam(g, w[0] + ox, w[1] + oy, hh * k * (1 + .16 * Math.sin(t * 37 + i * 2)), t * 1.4 + ph_, .95 * k, hk)); finGloed(g, w[0] + 8, w[1], 58, '255,120,35', .42 * fl * k);
   }
   achter();
-  const ad = 1 + BRB.ademMaat * finLerp(t, BRB.adem.map(q => q[0]), BRB.adem.map(q => q[1])); g.save(); g.scale(1, ad);   // vanaf zijn voeten
+  const vx = ax + (c[4] + c[2] / 2) / J.R; g.save(); g.translate(vx, 0); g.rotate(finLerp(t, ...BRB.leun) * Math.PI / 180); g.scale(1, 1 + finLerp(t, ...BRB.adem)); g.translate(-vx, 0);   // vanaf zijn voeten
   finCel(g, fin.amir[J.amirP[rij[0]]], c, ax);                // Amir, en de kalebas aan zijn gordel
   { const trap = kalTrap(), K = va.data.items.kalebas_dicht, ki = va.item['kalebas_dicht' + (trap ? '_' + trap : '')], bk = trap ? KAL.buik : 1; g.save(); g.translate(ax + c[6], c[7]); g.rotate(.07); g.scale(J.vgl, J.vgl); if (imgReady(ki)) g.drawImage(ki, -71 * K.s - K.w * (bk - 1) / 2, -70 * K.s, K.w * bk, K.h); g.restore(); }
   g.restore();

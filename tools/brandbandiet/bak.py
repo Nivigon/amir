@@ -5,6 +5,7 @@ Leest film13.py en de uitgeknipte beelden (amirg.py, ban2.py) uit de werkmap van
 /mnt/project-files/torch-finisher/bouw/ en als kopie van de scripts in film/ hiernaast. Schrijft naar
 karakters/amir/vuur/brandbandiet/:
 
+  (daarna regie.py voor de timing en ogen.py voor het oogwit; verandert de film zelf, zet rij, tijd en boogT dan eerst in regie_film.json)
   regie.json              per 1/60 s waar alles staat (in filmpixels, ten opzichte van de voeten van de bandiet), en per cel zijn plek
   amir.webp               Amir (Baobab Smoke), per beeld een cel
   bandiet.webp            de gewone bandiet, plus _as (chaser), _elite (zwart) en _joyembe
