@@ -376,6 +376,29 @@ Het winkelplaatje: `node tools/iluvatar_icoon.js`. Proef: `node tools/iluvatar_t
 
 **Te voelen**: komt het vaak genoeg, zijn 5 kills zonder klap te halen voor de ronde om is, en lees je de streepjes tijdens het slaan.
 
+### Forge torch: de fakkel die beter spuwt (Mwenge 15, 29-12-2026, idee van Tom, proef)
+
+Heavy slaat harder, Ilúvatar wint levens, deze spuwt. In de kop liggen kolen van een smid: heter dan hout, geen magie (magie bewaart Tom voor epische wapens). Alleen in **Mwenge 15**
+(`VUUR_15`, `vuur.forge`), de baan van Mwenge 13 met de basiskit. Nog niet in de winkel, geen eigen uiterlijk, en nog niet in Co-op. De naam is een werknaam.
+
+| | gewoon | Forge torch (`VS.punten.forge`) |
+| --- | --- | --- |
+| Inademen klein, groot | 0,6 en 1,2 s | **0,45 en 0,9 s** (`adem`, `groot`) |
+| Schade klein, groot | 1 en 2 | **1,25 en 2,25** |
+| De grote vlam | 0,24 s, klaar na 0,52 s | **0,5 s, klaar na 0,78 s** (`D`); het vuur schiet even snel uit, en wie er later in loopt is ook raak, een keer per spuw |
+| Wie geraakt is | wankelt 0,8 s, maar een schildbandiet laat in zijn aanloop slaat toch door | **wankelt 0,9 (klein) of 1,3 s (groot)** (`wankel`, via `vsStootStun`), ook midden in zijn slag, en vliegt van dichtbij even ver |
+
+- **De spuw na de klap** (`vsDirectStap`): raakt de zware klap de voorste en is F nog vast (langer dan `VS.tik`), dan komt de kleine spuw er meteen achteraan, voor een vuurpunt. Een tik op F blijft de
+  volgende slag. Hij staat los van de fakkel: allebei hebben ze een schakelaar bij Play en na opnieuw (`VS_15_RIJ`, `duoKeuze.vuurForge` en `vuurDirect`, standaard aan).
+- **Waarom een kwart meer**: een bandiet heeft 3 levens. Kleine spuw plus klap is nu precies 3, en grote spuw plus tik ook.
+- **Het geluid** (`vgRek`): de opname van de grote spuw wordt in code langer. Het stuk van 0,12 tot 0,26 s speelt heen, achterstevoren en weer heen, dus zonder naad. Samen 0,28 s langer, net als de vlam.
+- **Zijn houding** (`vsBlastBeeld`): de spuwhouding wordt 0,26 s opgerekt, geen nieuwe beelden.
+- **Gemeten** (`node tools/forge_test.js`): bandiet, schildbandiet, hyena, kooiman, zweepman en kruisboogbandiet op 0,6, 1,2 en 2,2 Amir, midden in hun aanval: wie het vuur raakt slaat niet zolang de spuw
+  duurt. Een klap die al valt voor het vuur uit zijn mond is (0,08 s) telt wel. Ook met de gewone fakkel sloeg een bandiet je niet tijdens de vlam; tijdens het inademen ben je wel kwetsbaar, met allebei.
+- **Beschermt niet**: tegen elites en bazen, tegen wie achter je staat, tegen een schildbandiet die al springt, en bij de kleine spuw tegen de tweede man (die raakt er een).
+
+**Te voelen**: komt de spuw na de klap niet per ongeluk, is 0,45 s vlot genoeg, en is hij de 40 goud waard naast Heavy.
+
 ## De kalebas (KAL)
 
 In Survival met een winkel en in elke episode, solo en samen (`kalAan`, regel 22), zitten er 4 slokken in de kalebas (`kal.n`). Een slok geeft een vuurpunt en is dan op; de wachttijd van 20 s (`VS.punten.drinkKoel`) geldt daar

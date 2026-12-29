@@ -58,7 +58,11 @@ kiest hij bijna nooit, hij vindt het te zwak.
   stonden 2 tot 3 keer zo druk, dus dat hij minder ver komt is niet aangetoond. Een paar potjes op Normal zeggen het meest.
 - Onzeker: de simulatie waardeert levens misschien te hoog en schade te laag.
 
-## Derde fakkel: pantser (besproken, niet gebouwd)
+## Derde fakkel: Forge torch (proef in Mwenge 15, 29-12-2026)
+
+De fakkel voor wie meer wil spuwen, zie "Forge torch" in `notities/vuurspuwer-kit.md`. Nog niet door Tom gespeeld. Daarna te beslissen: de winkel (40 goud), Co-op, de naam en het uiterlijk.
+
+## Pantserfakkel (besproken, niet gebouwd; misschien een episch wapen)
 
 - Met momentum bouw je pantser op, zodat je minder schade krijgt (genoemd: tot een kwart, misschien meer). Een treffer haalt er een deel af.
 - **Gevraagd (het beeld)**: geen oranje rand om hem heen, maar een echte korst op zijn lijf, een beetje als lava. Voorstel: meer pantser is meer korst, en
@@ -82,5 +86,5 @@ en de kruisboogschutter en zweepman. Wat Tom vroeg:
 
 - De hete kooi en de log live zetten.
 - De getallen van Ilúvatar, na de berekening en na het spelen.
-- Of de pantserfakkel er komt.
+- Of de pantserfakkel er komt, en dan als episch wapen (Tom opperde dat op 29-12-2026).
 - Het inademen voor de kleine spuw (nu 0,6 s) voelde lang; 0,4 s is genoemd, niet veranderd.
