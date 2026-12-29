@@ -47,7 +47,7 @@ def kop(p,a='',vorig=None):
     return m,hx,hy,cx,cy,los,geel,A
 
 Z, GROOT, STERK, M = 4, 1.13, .85, 28
-VOOR = {'idle', 'verteller', 'gebaar', 'knik'}                              # licht van voren; de rest van achteren
+VOOR = {'idle', 'verteller', 'gebaar', 'knik', 'lach'}                              # licht van voren; de rest van achteren
 def sm(x,a,b): t=np.clip((x-a)/(b-a),0,1); return t*t*(3-2*t)
 def hoofd_groter(im, r):
     m,hx,hy,cx,cy,los,geel,A=r; yy,xx=np.mgrid[0:A.shape[0],0:A.shape[1]]
@@ -151,7 +151,7 @@ def spikkels(c):
 def doe(t):
     a, k, c = t
     r = kop(np.asarray(c), a)
-    if a in ('sprong', 'idle', 'verteller', 'gebaar', 'knik', 'ren', 'groot'):
+    if a in ('sprong', 'idle', 'verteller', 'gebaar', 'knik', 'lach', 'ren', 'groot'):
         c, _ = spikkels(c)
         if a == 'sprong': c = spook(c, r)
     if r is not None: c, _ = hoofd_groter(c, r)
