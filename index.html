@@ -10080,7 +10080,6 @@ const TEST_108 = {
   savGrond: true,
   view: 0.8, hpBalk: true, slangEenKlap: true, hyOmkeer: true, zicht: true, sneak: true, camera: true, dakRand: true,
   rand: true, speerInHand: true,
-  jasRen: 640,                     // hij rent hier 400 wereld-px/s op een laptop (elders 440, dus 275): eerst hier proberen, 29-12-2026
   spawns: [ {x: -1400, k: 'jasusi'},
             {x: -2900, k: 'jasusi'},
             {x: -4300, k: 'jasusi', goed: true} ],
@@ -12275,7 +12274,6 @@ const TEST_117 = {
   name: 'Test 117: Spy in disguise',
   lagen: 'middag', savGrond: true,
   view: 0.8, hpBalk: true, slangEenKlap: true, zicht: true, sneak: true, camera: true, dakRand: true, rand: true, speerInHand: true,
-  jasRen: 640, jasFel: true,       // de snelle ren van Test 108, de afzet na de onthulling en het zwaardere herstel (JAS_FEL)
   // eerst twee spionnen die opduiken en de tonnen slopen (sloopt, JAS_TON), dan de burgers
   tonnen: [ {x: -1500, kalebas: true}, {x: -1750} ],
   spawns: [ {x: -2050, k: 'jasusi', sloopt: true}, {x: -3000, k: 'jasusi', sloopt: true},
@@ -12299,7 +12297,6 @@ const TEST_118 = {
   lagen: 'stad_avond', voorgrond: false, tint: 'wit',
   stof: true, rugMax: 1, speerInHand: true, rolWorp: true,
   view: 0.8, hpBalk: true, slangEenKlap: true, zicht: true, camera: true, rand: true, dakRand: true,
-  jasRen: 640, jasFel: true,
   deal: { les: 0, stop: -4550 },
   rocks: [], gaps: [], ledges: [], village: [], npcs: [], water: [], thickets: [], props: [],
   stad: {
@@ -12660,7 +12657,7 @@ const JOYEMBE_2 = {
   name: 'Joyembe: Test 2',
   lagen: 'middag',
   view: 0.8, hpBalk: true, slangEenKlap: true, hyOmkeer: true, zicht: true, sneak: true, camera: true, dakRand: true, rand: true,
-  savGrond: true, vredig: true, voorgrond: false, onstKeuze: true, geenEinde: true, joyMuur: true, joyRing: [1, 2],   // joyRing: de ring valt in 1 van de 2 (ruim, om te testen)
+  savGrond: true, vredig: true, voorgrond: false, onstKeuze: true, geenEinde: true, joyMuur: true, fcVrij: true, joyRing: [1, 2],   // joyRing: de ring valt in 1 van de 2 (ruim, om te testen)
   rocks: [], gaps: [], terraces: [], ledges: [], village: [], npcs: [], water: [], thickets: [], spawns: [],
   props: [ {x: -1000, k: 'dood_breed', s: 1, f: 0, v: 0}, {x: -2050, k: 'dood_stomp', s: 1, f: 0, v: 0}, {x: -3000, k: 'dood_hoog', s: 1, f: 0, v: 0},   // hier rust Rosa uit (JOY.rosaPlek): s 1, f 0
            {x: -4000, k: 'dood_stomp', s: 1, f: 0, v: 0}, {x: -4950, k: 'dood_breed', s: 1, f: 0, v: 0},
@@ -28727,7 +28724,7 @@ let fcSoort = null, fcSlagId = 0;   // tijdens de draaislag van Full Circle: 'ba
 function fcModus(){
   if (typeof mpCoopAan === 'function' && mpCoopAan()) return mpcFcGast !== undefined ? mpcFcGast : mpcFcModus();   // Co-op: wat je in de winkel kocht (bij de host tijdens een treffer van een gast: wat hij kocht)
   const k = sandbox ? sbComboSoort : level && level.comboKeuze ? duoKeuze.combo : null;
-  if (!sandbox && level && level.fcLes) return 'basis';                       // de les in The Blind Strike (Test 115)
+  if (!sandbox && level && (level.fcLes || level.fcVrij)) return 'basis';     // fcLes: de les in The Blind Strike (Test 115); fcVrij: gewoon erbij, zonder de gouden ring (Joyembe: Test 2)
   if (k !== null) return k === 'fc' ? 'basis' : k === 'fc_kracht' ? 'kracht' : k === 'fc_breed' ? 'breed' : null;
   if (!tribeHeeft('full_circle')) return null;
   return tribeHeeft('fc_kracht') ? 'kracht' : tribeHeeft('fc_breed') ? 'breed' : 'basis';
@@ -32724,7 +32721,7 @@ function vgSlagStap(){                             // de snelle fakkel loopt via
 const BRB = { dir: 'karakters/amir/vuur/brandbandiet/', schuif: 0.11, vel: { as: '_as', elite: '_elite', joyembe: '_joyembe' },
   dichtbij: 9,                                     // zoveel Amir ver: dan pakt hij het vel van deze soort bandiet vast uit
   geluid: 'sounds/vuur/brandbandiet_proef.mp3', vol: 0.55,   // tijdelijk: gemengd uit bestaande spelgeluiden, op de maat van de film (tools/brandbandiet/geluid.py)
-  lijk: { vuur: 2.6, rook: 5 },                    // zo lang brandt en rookt hij nog na
+  as: { na: 0.25, duur: 1.35, vlok: 1.5 },         // zoveel later dan hij ligt valt hij uiteen, zo lang duurt dat, en zo lang zweeft de laatste vlok nog
   schok: [['TA', 0.32, 0.1], ['TX', 0, 0.3], ['TU', 0, 0.2], ['TV', 0, 0.16]] };   // [moment, erna, hoe hard]
 let fin = null;                                    // { J, beeld, soort (soort bandiet naar vel) }: de geladen film
 let finR = null;                                   // { s, soort, m, t, x0, z, ...}: de finisher die nu loopt
@@ -32802,7 +32799,7 @@ function finUit(){ if (finR){ finR.s.finVast = false; finR = null; } if (fin && 
 // klaar: nu pas is hij dood voor het spel (de ronde, de teller, de eindpoort)
 function finEinde(){
   const r = finR, s = r.s, via = tlogVia; finR = null;
-  Object.assign(s, { finVast: false, hp: 0, bloed: false, bloedWacht: false, spuit: null, deadFace: s.face, fin: { soort: r.soort, m: r.m, z: r.z, t: 0, nu: performance.now() } });
+  Object.assign(s, { finVast: false, hp: 0, bloed: false, bloedWacht: false, spuit: null, deadFace: s.face, fin: { soort: r.soort, m: r.m, z: r.z, as: r.as, t: 0, nu: performance.now() } });
   banSet(s, 'dood'); s.frame = BAN.n.dood - 1; s.klaar = true; s.lig = 0; hits++; hitsEl.textContent = hits;
   invuln = Math.max(invuln, 0.5); invulnStil = Math.max(invulnStil, 0.5); vaReset(); vaSteekAan(false);
   tlogVia = 'fakkel.finisher'; try { banDoodTel(s); } finally { tlogVia = via; }
@@ -32853,7 +32850,40 @@ function finBrand(g, t, b, dx, voor, k0 = 1){      // het vuur over zijn hele li
 // de bandiet zelf op een eigen doek: zijn beeld, de wond, het licht van binnen, het verkolen en de gloeirand; daarna alles buiten zijn omtrek weg
 let finDoek = null, finMasker = null;
 const BRB_VAK = { l: -340, t: -350, b: 580, h: 390 };
-function finBandiet(g, soort, rij, t, dx, onder, na = 0){
+// ---- tot as: zodra hij ligt vreet het vuur hem vanaf de wond op, en hij waait weg ----
+const finAsP = t => Math.max(0, Math.min(1, (t - fin.J.tijd.TV - BRB.as.na) / BRB.as.duur));      // 0: heel, 1: weg
+const finAsVuur = t => 1 - Math.max(0, Math.min(1, (t - fin.J.tijd.TV - 0.1) / 0.8));              // de vlammen doven eerst
+const FIN_AS_C = 3;                                // een vakje van het masker in filmpixels
+function finAsMaak(A, wx, wy){                     // A: hoort bij deze ene bandiet. th: wanneer elk vakje verdwijnt, vanaf de wond naar buiten, met een grillige rand
+  const F = BRB_VAK, w = Math.ceil(F.b / FIN_AS_C), h = Math.ceil(F.h / FIN_AS_C), n = w * h, th = new Float32Array(n), doek = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+  let z = 11; const q = () => (z = (z * 1103515245 + 12345) % 2147483648) / 2147483648;
+  const laag = m => { const W2 = Math.ceil(w / m) + 2, G = Float32Array.from({ length: W2 * (Math.ceil(h / m) + 2) }, q); return (x, y) => { const u = x / m, v = y / m, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, k = j * W2 + i; return (G[k] * (1 - a) + G[k + 1] * a) * (1 - b) + (G[k + W2] * (1 - a) + G[k + W2 + 1] * a) * b; }; };
+  const L = [laag(11), laag(4), laag(1.5)];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) th[y * w + x] = .6 * Math.min(1, Math.hypot(F.l + x * FIN_AS_C - wx, F.t + y * FIN_AS_C - wy) / 175) + .4 * (.45 * L[0](x, y) + .33 * L[1](x, y) + .22 * L[2](x, y));
+  const t = doek().getContext('2d', { willReadFrequently: true }); t.drawImage(finDoek, 0, 0, w, h); const D = t.getImageData(0, 0, w, h).data, vol = []; for (let i = 0; i < n; i++) if (D[i * 4 + 3] > 130) vol.push(i);
+  A.vlok = []; for (let i = 0; i < 1100 && vol.length; i++){ const k = vol[Math.floor(q() * vol.length)], neer = q() < .3; A.vlok.push({ x: F.l + (k % w + q()) * FIN_AS_C, y: F.t + (Math.floor(k / w) + q()) * FIN_AS_C, th: th[k], neer, vx: -(10 + 70 * q()), vy: neer ? 0 : -(6 + 85 * q()), g: 1.5 + 3.6 * q() * q(), l: BRB.as.vlok * (.5 + .5 * q()), f: q() * 6.3, d: Math.round(58 + 62 * q()) }); }
+  Object.assign(A, { w, h, th, mask: doek(), gloed: doek(), id: new ImageData(w, h), ig: new ImageData(w, h) });
+}
+function finAsKaart(A, p){                         // het masker en de gloeiende rand van dit moment
+  const M = A.id.data, G = A.ig.data, u = p * 1.12 - .06;
+  for (let i = 0, k = 0; i < A.th.length; i++, k += 4){ const d = A.th[i] - u; M[k + 3] = d <= 0 ? 0 : d > .03 ? 255 : d * 8500; const e = d > .085 ? 0 : 1 - Math.max(0, d) / .085; G[k] = 255; G[k + 1] = 90 + 120 * e * e; G[k + 2] = 30 + 60 * e * e; G[k + 3] = 255 * e; }
+  A.mask.getContext('2d').putImageData(A.id, 0, 0); A.gloed.getContext('2d').putImageData(A.ig, 0, 0);
+}
+function finAsTeken(g, A, t){                      // de vlokken, het stof en het hoopje dat ook wegwaait
+  const T0 = fin.J.tijd.TV + BRB.as.na, a0 = t - T0; if (!A || !A.vlok || a0 <= 0) return;
+  const hoop = Math.min(1, a0 / .9) * Math.max(0, 1 - Math.max(0, a0 - BRB.as.duur) / 1.2);
+  finVlek(g, -118, -1, 62, 4.5, '86,80,75', .85 * hoop);
+  for (let i = 0; i < 9; i++){ const a = (a0 - i * .13) / 1.25; if (a > 0 && a < 1) finVlek(g, -60 - 17 * ((i * 5) % 9) - 45 * a * a, -14 - 46 * a, 12 + 20 * a, 9 + 15 * a, '104,97,91', .42 * Math.min(1, a / .2) * (1 - a)); }
+  for (const v of A.vlok){
+    const a = a0 - (v.th + .06) / 1.12 * BRB.as.duur; if (a <= 0 || a >= v.l) continue;
+    const u = a / v.l, x = v.x + v.vx * a * (.35 + a) + 5 * Math.sin(a * 5 + v.f), y = v.neer ? Math.min(-1, v.y + 130 * a * a) : v.y + v.vy * a + 4 * Math.sin(a * 6.5 + v.f * 2), k = v.g * (1 - .55 * u), heet = Math.max(0, 1 - a / .28);
+    g.globalAlpha = Math.min(1, (1 - u) * 1.7); g.fillStyle = heet > 0 ? 'rgb(' + Math.round(v.d + (255 - v.d) * heet) + ',' + Math.round(v.d + (130 - v.d) * heet) + ',' + Math.round(v.d * (1 - .6 * heet)) + ')' : 'rgb(' + v.d + ',' + (v.d - 4) + ',' + (v.d - 8) + ')';
+    g.save(); g.translate(x, y); g.rotate(v.f + a * 3); g.fillRect(-k, -k * .5, 2 * k, k); g.restore();
+  }
+  g.globalAlpha = 1;
+}
+function finBandiet(g, soort, rij, t, dx, onder, A){
+  const p = finAsP(t), na = 1 - finAsVuur(t); if (p >= 1) return;
   const J = fin.J, T = J.tijd, bm = finVel(soort); if (!bm) return;
   const R = J.R, F = BRB_VAK, b = rij[2], c = J.bandiet[b], u = J.onder[b] >= 0 && onder ? J.bandiet[J.onder[b]] : null;
   if (!finDoek){ finDoek = document.createElement('canvas'); finMasker = document.createElement('canvas'); for (const d of [finDoek, finMasker]){ d.width = Math.ceil(F.b * R); d.height = Math.ceil(F.h * R); } }
@@ -32866,6 +32896,7 @@ function finBandiet(g, soort, rij, t, dx, onder, na = 0){
     d.globalAlpha = .8 * kr * finLerp(t, [T.TV, T.EIND], [1, .6]) * (1 - .8 * na) * (.85 + .15 * Math.sin(t * 7)); finCel(d, fin.beeld.rand, c, dx, 0, .5); d.globalAlpha = 1; d.globalCompositeOperation = 'source-over';   // de gloeiende rand
     if (J.soort[b] === 'c' && J.beeld[b] >= 60) for (const o of [11, 13]) if (t > T.TX + .2){ const ox = rij[o] - rij[3] + dx; finGloed(d, ox, rij[o + 1], 6, '255,170,60', .9 * (1 - na)); finGloed(d, ox, rij[o + 1], 2.6, '255,245,200', 1 - na); }
   }
+  if (na > 0){ d.globalCompositeOperation = 'source-atop'; d.globalAlpha = .62 * na; d.fillStyle = 'rgb(116,109,103)'; d.fillRect(F.l, F.t, F.b, F.h); d.globalAlpha = 1; d.globalCompositeOperation = 'source-over'; }   // grijs: as
   const op = Math.min(1, .35 + (t - T.TR) / .8), nag = finLerp(t, [T.TR, T.TD, T.TX, T.TX + .3, T.TS], [1, .7, 1.1, .6, .3]) * (1 - na);   // de wond
   if (t < T.TU) finVlek(d, wx + 1, wy, 5 + 5 * op, 8 + 8 * op, '26,14,12', .8 * op); else finVlek(d, wx, wy, 8, 9, '20,11,10', .95);
   finGloed(d, wx - 1, wy, 10 + 8 * op, '255,96,18', .9 * fl * nag); finGloed(d, wx, wy, 5 + 2 * op, '255,205,90', .85 * fl * nag);
@@ -32878,9 +32909,17 @@ function finBandiet(g, soort, rij, t, dx, onder, na = 0){
     d.save(); d.translate(wx - 14, wy); d.rotate(hk); for (const [hoe, a] of [['source-over', .5], ['screen', 1]]){ d.globalCompositeOperation = hoe; d.globalAlpha = Math.min(1, li) * a; d.drawImage(fin.rib, -24 * 1.6, -1.45 * ln, 24 * 3.2, 2.1 * ln); } d.restore();
   }
   d.globalCompositeOperation = 'destination-in'; d.setTransform(1, 0, 0, 1, 0, 0); d.drawImage(finMasker, 0, 0); d.globalCompositeOperation = 'source-over';
+  if (p > 0 && A){
+    if (!A.th) finAsMaak(A, wx, wy); finAsKaart(A, p); d.imageSmoothingEnabled = true;
+    d.globalCompositeOperation = 'source-atop'; d.drawImage(A.gloed, 0, 0, finDoek.width, finDoek.height); d.globalCompositeOperation = 'destination-in'; d.drawImage(A.mask, 0, 0, finDoek.width, finDoek.height); d.globalCompositeOperation = 'source-over';
+  }
   g.drawImage(finDoek, F.l, F.t, F.b, F.h);
 }
 // alles van de finisher, na de vijanden: de wereld wordt donker en daar staan ze met zijn tweeën
+function finZwaard(g, soort, ez, zh, t){            // het zwaard op de grond; het verdwijnt met de as
+  const a = finLerp(t, [fin.J.tijd.TV + BRB.as.na + .7, fin.J.tijd.TV + BRB.as.na + 1.7], [1, 0]); if (a <= 0) return;
+  g.save(); g.globalAlpha *= a; g.translate(-20 + 8 * ez, -105 + 107 * ez * ez - 6 * ez); g.transform(-Math.cos(zh), -Math.sin(zh), -Math.sin(zh), Math.cos(zh), 0, 0); g.scale(.68, .68); g.drawImage(soort === 'elite' ? fin.beeld.zwaard_elite : fin.beeld.zwaard, -85, -17); g.restore();
+}
 function finTeken(cx, scale, groundY){
   const r = finR; if (!r || !fin || !fin.J) return;
   const J = fin.J, T = J.tijd, t = r.t, s = r.s, rij = finRij(t), g = ctx, f = finMaat(), D = finLerp(t, [T.TR, T.TR + .1, T.TD, T.TX - .1, T.TX - .02, T.TX + .02, T.TX + .25, T.TS, T.TV + .3, T.EIND], [1, .66, .46, .38, .3, .72, .55, .62, .92, 1]);
@@ -32895,10 +32934,10 @@ function finTeken(cx, scale, groundY){
   finGloed(g, w[0] + 10, w[1] - 10, 175, '255,120,45', finLerp(t, [T.TR, T.TD, T.TX, T.TX + .05], [.42, .35, .35, .3]) * (.9 + .1 * Math.sin(t * 31)) * Math.max(0, Math.min(1, (T.TU + .5 - t) / .5)));
   // de schaduwen
   const lig = J.soort[b] === 'd' ? Math.min(1, Math.max(0, (J.beeld[b] - 30) / 22)) : 0;
-  finVlek(g, ax + (c[4] + c[2] / 2) / J.R, 3, 72 * .75, 6, '40,22,18', .5); finVlek(g, -23 + dx - 95 * lig, 3, (50 + 75 * lig) * .75, 6, '40,22,18', .5);
+  finVlek(g, ax + (c[4] + c[2] / 2) / J.R, 3, 72 * .75, 6, '40,22,18', .5); finVlek(g, -23 + dx - 95 * lig, 3, (50 + 75 * lig) * .75, 6, '40,22,18', .5 * (1 - finAsP(t)));
   const ez = Math.min(1, (t - T.TR) / .34), zh = 70 * Math.pow(1 - ez, 1.2) * Math.PI / 180;   // zijn zwaard valt en blijft liggen
-  g.save(); g.translate(-20 + 8 * ez, -105 + 107 * ez * ez - 6 * ez); g.transform(-Math.cos(zh), -Math.sin(zh), -Math.sin(zh), Math.cos(zh), 0, 0); g.scale(.68, .68); g.drawImage(r.soort === 'elite' ? fin.beeld.zwaard_elite : fin.beeld.zwaard, -85, -17); g.restore();
-  g.save(); g.scale(r.z, r.z); if (t > T.TX) finBrand(g, t, b, dx, 0);
+  finZwaard(g, r.soort, ez, zh, t);
+  g.save(); g.scale(r.z, r.z); if (t > T.TX) finBrand(g, t, b, dx, 0, finAsVuur(t));
   if (inb && J.onder[b] >= 0){ const bm = finVel(r.soort); if (bm) finCel(g, bm, J.bandiet[J.onder[b]], dx); } g.restore();
   // de fakkel, achter Amir; zolang hij in de bandiet zit, zie je hem tot de wond
   const M = va.data.items.fakkel_2, fak = vaSpulHand().replace(/[u\d]/g, ''), I = vaFakkelMaat('fakkel_2', fak), im = vaFakkelItem('fakkel_2', fak, false); let fx = rij[4] + ax - rij[1], fy = rij[5], h = rij[6];
@@ -32913,7 +32952,7 @@ function finTeken(cx, scale, groundY){
     }
     if (vh > 1){ finVlam(g, kx, ky + 5, vh, t); finGloed(g, kx, ky - 18, 62 * vh / 78, '255,130,40', .2 * fl); }
   };
-  g.save(); g.scale(r.z, r.z); finBandiet(g, r.soort, rij, t, dx, !inb); if (t > T.TX) finBrand(g, t, b, dx, 1); g.restore();
+  g.save(); g.scale(r.z, r.z); finBandiet(g, r.soort, rij, t, dx, !inb, r.as || (r.as = {})); if (t > T.TX) finBrand(g, t, b, dx, 1, finAsVuur(t)); finAsTeken(g, r.as, t); g.restore();
   if (!inb) { g.save(); g.translate(fx, fy); g.rotate(hr); g.scale(J.vgl, J.vgl); if (im) g.drawImage(im, -I.g[0], -I.g[1], I.w, I.h); g.restore(); }
   if (t < T.TX + .1){                              // kleine vlammen om de steel in de wond
     const k = finLerp(t, [T.TA, T.TD, T.TX - .05, T.TX + .05], [1, .55, .65, 1.2]);
@@ -32942,20 +32981,17 @@ function finLos(g, r, t, W_, rij){
   }
   for (const [t0, h, v, lv] of Q.vonk){ const b = t - t0; if (b < .05 || b >= lv) continue; const p = W_(Math.min(t0, T.TU)), P = z => [p[0] + Math.cos(h) * v * z, p[1] - Math.sin(h) * v * z + 420 * z * z]; finVonk(g, P(b), P(Math.max(0, b - .028)), 1 - b / lv, 1.4); }
 }
-// na de finisher: zijn verkoolde lijk, met vlammen die doven en rook
+// na de finisher: de laatste as waait weg terwijl de speler alweer loopt, en dan is hij er niet meer
 function finLijkTeken(s, scale, cx, voeten){
   if (!fin || !fin.J) return false;
-  const L = s.fin, J = fin.J, nu = performance.now(); if (!paused) L.t += Math.min(.05, (nu - L.nu) / 1000); L.nu = nu;
-  if (!finVel(L.soort)) return false;
-  const T = J.tijd, t = T.EIND + L.t, rij = finRij(T.EIND), na = Math.min(1, L.t / BRB.lijk.vuur), g = ctx, f = finMaat();
-  g.save(); const al = Math.max(0, s.alpha); if (al < 1) g.globalAlpha = al;
-  g.translate(cx + (s.x - world), voeten); g.scale(f * L.m * L.z, f * L.z);
-  if (al >= 1){ finVlek(g, -118 + rij[3], 3, 94, 6, '40,22,18', .5); if (na < 1) finBrand(g, t, rij[2], rij[3], 0, 1 - na); }
-  const d0 = g.globalAlpha; finBandiet(g, L.soort, rij, t, rij[3], true, na); g.globalAlpha = d0;
-  if (al >= 1){
-    if (na < 1) finBrand(g, t, rij[2], rij[3], 1, 1 - na);
-    if (L.t < BRB.lijk.rook) for (let i = 0; i < 7; i++){ const b = (L.t * .55 + i / 7) % 1; finVlek(g, rij[7] - 60 + 22 * i + 10 * Math.sin(t * 1.6 + i), rij[8] - 10 - 110 * b, 7 + 16 * b, 7 + 15 * b, '64,58,54', .22 * Math.min(1, b / .15) * (1 - b) * Math.min(1, (BRB.lijk.rook - L.t) / 1.5)); }
-  }
+  const L = s.fin, J = fin.J, T = J.tijd, nu = performance.now(); if (!paused) L.t += Math.min(.05, (nu - L.nu) / 1000); L.nu = nu;
+  const t = T.EIND + L.t, rij = finRij(T.EIND), g = ctx, f = finMaat();
+  const a = fin.snd; if (a && paused && !a.paused){ a.pause(); L.stil = true; } else if (a && !paused && L.stil){ L.stil = false; a.play().catch(() => {}); }   // het geluid van de as loopt nog
+  if (t > T.TV + BRB.as.na + BRB.as.duur + BRB.as.vlok){ s.veeg = true; s.alpha = 0; return true; }   // op: het spel ruimt hem op zoals een weggeveegd lijk
+  g.save(); g.translate(cx + (s.x - world), voeten); g.scale(f * L.m, f);
+  finZwaard(g, L.soort, 1, 0, t); g.scale(L.z, L.z);
+  finVlek(g, -118 + rij[3], 3, 94, 6, '40,22,18', .5 * (1 - finAsP(t)));
+  finBandiet(g, L.soort, rij, t, rij[3], true, L.as || (L.as = {})); finAsTeken(g, L.as, t);
   g.restore(); return true;
 }
 // Mwenge 16: Joyembe loopt het testlevel in zodra je bij zijn plek bent (vuur.finJoy), zonder zijn twee wachten en met minder levens
@@ -48890,7 +48926,7 @@ let waterValNat = 0;
 function waterStap(dt){
   waterWeerKleur();
   const lijst = waterenLijst();
-  if (!lijst.length){ waterDruppels.length = 0; waterRingen.length = 0; waterPlonzen.length = 0; if (hvAan()) waterKlok += dt; waterGeluid(hvRuis(), WATER.geluid.hz); return; }
+  if (!lijst.length){ waterDruppels.length = 0; waterRingen.length = 0; waterPlonzen.length = 0; if (hvAan()) waterKlok += dt; waterGeluid(0, WATER.geluid.hz); return; }
   waterKlok += dt;
   // druppels vallen
   for (let i = waterDruppels.length - 1; i >= 0; i--){
@@ -66558,7 +66594,7 @@ function joyRosaVeeg(x, kant, achter, ver, h){
   const A = joyA(), k = nowScale(); for (const s of bandieten){ const R = s.rosa; if (!R || !R.jaag || joyRosaUit(R) || R.fase === 'land' || s.state === 'dood') continue;
     const d = (R.x - x) * kant / A, dh = (R.h + ((s.base || 0) - h) * k) / A; if (d > -achter && d < ver && dh > -0.5 && dh < JOY.rosaRaak.steek[1]) joyRosaGeraakt(s); }
 }
-function joyRosaSteek(R){                            // een steek, slag, zwaai of duw: de speer gaat op borsthoogte en Rosa komt van boven, dus telt wie voor Amir laag genoeg is (in zijn duik, of als Amir springt)
+function joyRosaSteek(R){                            // een steek, slag of duw: de speer gaat op borsthoogte en Rosa komt van boven, dus telt wie voor Amir laag genoeg is (in zijn duik, of als Amir springt)
   const A = joyA(), d = (R.x - playerX()) * (facing === 1 ? 1 : -1), B = JOY.rosaRaak.steek; return d > -0.25 * A && d < B[0] * A && R.h - ph * nowScale() < B[1] * A;
 }
 function joyRosaGeraakt(s){                          // Amir slaat hem uit de lucht
@@ -68646,7 +68682,9 @@ const HAVEN = Object.assign({}, VERFHOF_HOF, {
   golf: { n: 24, b: 11, fps: 5 },                    // het bewegende water: beelden per lus (vier vellen van zes), de breedte in Amir, beelden per tel
   verte: { ver: 0.30, oever: 0.52, mid: 18, hz: -0.28, hoog: 2.6 },   // de parallax van de twee lagen aan de overkant, en de waterlijn
   tandrad: { x: -70380, h: 1.45, d: 2.5 },              // het rad op de as in de molen: waar, hoe hoog zijn midden, hoe groot (Amir)
-  geluid: 0.34,
+  // het geluid van het rad (hvGeluid): vol = de standen van de schuiven (Tom, in de luisterproef; 80 is de volle opname), totaal = de schuif erboven;
+  // lus = de lengte van een lus in s (het bestand heeft er voor en achter 0,3 s van zichzelf bij, dan hoor je de stilte van de mp3 niet)
+  geluid: { dir: 'sounds/haven/', vol: { bak: 5, val: 25, rad: 35, leeg: 18, piep: 36 }, totaal: 100, lus: { bak: 9, val: 9, rad: 18.6 }, vol1: 80, vlak: 2, ver: 2.2, piepWacht: 2.6 },
   voor: [['voor_netten', 8.3, 0.72, 3.2, 2.9], ['voor_lading', 12.6, 2.06, 5.2, 1.7], ['voor_lading', 30.1, 2.06, 5.2, 1.7, true], ['voor_netten', 34.6, 0.72, 3.2, 2.9, true]]   // de zwarte voorlaag: plaat, midden, bovenkant, breed, hoog, gespiegeld
 });
 let hvGrond = false, hvKnop = null, hvAanDek = false, hvPlankT = 0, hvIms = null, hvDraai = 0, hvV = 1, hvStroomt = true, hvNat = 1, hvBak = {}, hvZachtBak = {};
@@ -68682,15 +68720,77 @@ function hvStap(dt){
   if (bij && downKey()) doorvalStart(true);
 }
 function hvBijPlank(x){ return Math.abs(vhA(x) + HAVEN.nul - HAVEN.plank.x) < HAVEN.plank.vang; }
-function hvRuis(){                                   // het geruis van het water op het rad: harder als je dichterbij bent
-  if (!hvAan() || !running || paused || !hvNat) return 0;
-  const T = HAVEN.tandrad, ver = binnenNu() ? (binnenBij(world).hof === 'molen' ? 1.5 : 9) : Math.abs(vhA(world) + HAVEN.nul - HAVEN.rad.x);
-  return HAVEN.geluid * hvNat / (1 + (ver / 2.2) ** 2);
+// ---- het geluid van het rad ----
+// Drie lussen (water in de bak, water langs het rad, het gekraak) en twee losse geluiden (een bak giet leeg, een bak zwaait). De stand komt
+// uit wat je ziet: hvVal zegt waar de straal valt, hvV hoe hard het rad draait. Bij het rad hoor je alles, verderop zachter; binnen in de
+// molen gedempt, met vooral het hout. De schuiven (de knop Sound, hvMixZet) staan in hvMix en blijven bewaard in deze browser.
+const hvKl = { buf: {}, laadt: false, lus: null, piepT: 0 }, HV_MIX = 'amir_haven_geluid';
+let hvMix = hvMixLees(), hvMixEl = null, hvMixKnop = null;
+function hvMixVast(){ return { totaal: HAVEN.geluid.totaal, ...HAVEN.geluid.vol }; }
+function hvMixLees(){ const M = hvMixVast(); try { const o = JSON.parse(localStorage.getItem(HV_MIX) || '{}'); for (const k in M) if (Number.isFinite(o[k])) M[k] = Math.max(0, Math.min(k === 'totaal' ? 200 : 100, o[k])); } catch (e) {} return M; }
+function hvKlVol(k){ return hvMix[k] / HAVEN.geluid.vol1 * hvMix.totaal / 100; }
+function hvKlLaad(ac){
+  if (hvKl.laadt) return; hvKl.laadt = true;
+  for (const k in HAVEN.geluid.vol){ const src = HAVEN.geluid.dir + k + '.mp3';
+    fetch(src).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+      .then(ab => new Promise((ok, nee) => { const p = ac.decodeAudioData(ab, ok, nee); if (p && p.catch) p.catch(nee); }))
+      .then(buf => { hvKl.buf[k] = buf; }).catch(() => console.warn('ontbreekt: ' + src)); }
+}
+// hoe ver weg klinkt het: vlak bij het rad 1; binnen in de molen hoor je het door de muur, in een ander gebouw bijna niets
+function hvKlVer(){
+  const G = HAVEN.geluid, b = binnenNu() ? (binnenBij(world).hof === 'molen' ? 1 : 2) : 0, ver = b ? (b === 1 ? 0 : 7) : Math.max(0, Math.abs(vhA(world) + HAVEN.nul - HAVEN.rad.x) - G.vlak);
+  return { v: 1 / (1 + (ver / G.ver) ** 2), binnen: b };
+}
+function hvKlUit(){
+  const L = hvKl.lus; if (!L) return; hvKl.lus = null; const t = L.ac.currentTime;
+  L.uit.gain.setTargetAtTime(0, t, 0.05); for (const k in L.s) L.s[k].stop(t + 0.4); L.s.rad.onended = () => L.uit.disconnect();
+}
+function hvGeluid(){                                 // elk beeld, ook in de pauze (dan is alles stil)
+  const aan = hvAan() && running && !paused && !won && wantSound;
+  if (!aan && !hvKl.lus) return; if (!hvAan()){ hvKlUit(); return; }
+  const ac = acLoopt(); if (!ac) return; hvKlLaad(ac); const G = HAVEN.geluid, B = hvKl.buf;
+  if (!hvKl.lus){ if (!B.bak || !B.val || !B.rad) return;
+    const L = hvKl.lus = { ac, uit: ac.createGain(), demp: ac.createBiquadFilter(), g: {}, s: {} }; L.uit.gain.value = 0; L.demp.type = 'lowpass'; L.demp.frequency.value = 18000; L.demp.connect(L.uit); L.uit.connect(ac.destination);
+    for (const k in G.lus){ const g = L.g[k] = ac.createGain(), s = L.s[k] = ac.createBufferSource(); g.gain.value = 0; s.buffer = B[k]; s.loop = true; s.loopStart = 0.15; s.loopEnd = 0.15 + G.lus[k]; s.connect(g); g.connect(L.demp); s.start(0, 0.15); } }
+  const L = hvKl.lus, t = ac.currentTime, V = hvVal, vol = hvStroomt && V.bak >= 0 && V.vast === V.bak && hvBakken[V.bak] ? hvBakken[V.bak].vol : -1, w = hvKlVer(), zet = (p, x, s) => p.setTargetAtTime(x, t, s);
+  zet(L.uit.gain, aan ? w.v : 0, 0.08); zet(L.demp.frequency, w.binnen ? 700 : 18000, 0.1); const nat = w.binnen ? 0.4 : 1;
+  zet(L.g.bak.gain, vol >= 0 ? hvKlVol('bak') * nat : 0, 0.08); if (vol >= 0) zet(L.s.bak.playbackRate, 0.9 + 0.28 * vol, 0.1);   // hoe voller de bak, hoe hoger de toon
+  zet(L.g.val.gain, Math.max(V.raak, hvStroomt && vol < 0 ? 0.25 : 0) * hvKlVol('val') * nat, 0.08);
+  zet(L.g.rad.gain, Math.pow(hvV, 0.7) * hvKlVol('rad'), 0.15); zet(L.s.rad.playbackRate, 0.6 + 0.4 * hvV, 0.15);   // het gekraak loopt mee uit met het rad
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) hvKlUit(); });   // tabblad weg: dan komt er geen beeld meer dat hem stil zet
+function hvKlSpeel(k){                               // een los geluid, door dezelfde demping en afstand als de lussen
+  const L = hvKl.lus; if (!L || !hvKl.buf[k] || hvKlVol(k) < 0.002) return;
+  const s = L.ac.createBufferSource(), g = L.ac.createGain(); s.buffer = hvKl.buf[k]; s.playbackRate.value = 0.96 + Math.random() * 0.08; g.gain.value = hvKlVol(k); s.connect(g); g.connect(L.demp); s.onended = () => g.disconnect(); s.start();
+}
+// de knop Sound onder die van de steiger: een schuif per geluid en een voor het totaal, terwijl je speelt
+function hvMixZet(zien){
+  if (!hvMixKnop){ if (!zien) return;
+    hvMixKnop = vhKnop.cloneNode(false); hvMixKnop.id = 'havengeluid'; hvMixKnop.style.top = '180px'; hvMixKnop.textContent = 'Wheel sound'; document.body.appendChild(hvMixKnop);
+    hvMixEl = document.createElement('div'); hvMixEl.id = 'havenmix'; hvMixEl.hidden = true;
+    hvMixEl.style.cssText = 'position:fixed;left:12px;top:216px;z-index:30;width:330px;padding:10px 12px;font:600 14px system-ui,sans-serif;color:#f4e6c8;background:rgba(40,28,18,0.92);border:1px solid #b8925a;border-radius:6px';
+    const N = { totaal: 'Total', bak: 'Water in bucket', val: 'Water past wheel', rad: 'Creaking wheel', leeg: 'Bucket empties', piep: 'Swinging bucket' }, rij = {};
+    const toon = () => { for (const k in N){ rij[k].i.value = hvMix[k]; rij[k].n.textContent = hvMix[k]; } };
+    const bewaar = () => { try { localStorage.setItem(HV_MIX, JSON.stringify(hvMix)); } catch (e) {} toon(); };
+    for (const k in N){ const r = document.createElement('label'), i = document.createElement('input'), n = document.createElement('span'), a = document.createElement('span');
+      r.style.cssText = 'display:flex;align-items:center;gap:8px;height:30px' + (k === 'totaal' ? ';border-bottom:1px solid #b8925a;margin-bottom:6px;padding-bottom:6px' : ''); a.style.cssText = 'flex:1'; n.style.cssText = 'width:28px;text-align:right'; a.textContent = N[k];
+      i.type = 'range'; i.min = 0; i.max = k === 'totaal' ? 200 : 100; i.step = 1; i.style.width = '110px'; i.dataset.k = k;
+      i.addEventListener('input', () => { hvMix[k] = +i.value; bewaar(); }); i.addEventListener('change', () => i.blur());   // meteen los, anders gaan de pijltjes naar de schuif in plaats van naar Amir
+      i.addEventListener('pointerup', () => i.blur()); r.append(a, i, n); hvMixEl.appendChild(r); rij[k] = { i, n }; }
+    const voet = document.createElement('div'); voet.style.cssText = 'display:flex;gap:8px;margin-top:8px';
+    const knop = (tekst, f) => { const b = document.createElement('button'); b.style.cssText = 'padding:5px 10px;font:inherit;color:inherit;background:#5b4128;border:1px solid #b8925a;border-radius:6px;cursor:pointer'; b.textContent = tekst; b.addEventListener('click', e => { e.preventDefault(); b.blur(); f(b); }); voet.appendChild(b); };
+    knop('Copy', b => { const uit = Object.keys(N).map(k => N[k] + ': ' + hvMix[k]).join('\n'); (navigator.clipboard ? navigator.clipboard.writeText(uit) : Promise.reject()).then(() => { b.textContent = 'Copied'; }, () => { b.textContent = 'Copy failed'; }); setTimeout(() => { b.textContent = 'Copy'; }, 1500); });
+    knop('Reset', () => { hvMix = hvMixVast(); bewaar(); });
+    hvMixEl.appendChild(voet); for (const s of ['pointerdown', 'mousedown', 'touchstart']) hvMixEl.addEventListener(s, e => e.stopPropagation()); document.body.appendChild(hvMixEl); toon();
+    hvMixKnop.addEventListener('click', e => { e.preventDefault(); hvMixKnop.blur(); hvMixEl.hidden = !hvMixEl.hidden; });
+  }
+  hvMixKnop.style.display = zien ? '' : 'none'; hvMixEl.style.display = zien && !hvMixEl.hidden ? '' : 'none';
 }
 function hvSluisBij(b, px, hh){ return hvAan() && b.hof === 'molen' && Math.abs(px - HAVEN.tandrad.x) < BINNEN.vang * 1.3 && Math.abs(hh) < 12 ? { soort: 'sluis', x: HAVEN.tandrad.x, h: 0 } : null; }
 function hvSluisE(){ hvStroomt = !hvStroomt; flashHint(hvStroomt ? 'The water runs again: the wheel starts to turn' : 'The water stops: the wheel slows down', 3000); }
 // de knop onder die van het licht: de steiger van hout of van gewone grond, om te vergelijken (tot Tom kiest)
 function hvKnopZet(zien){
+  hvMixZet(zien);
   if (!hvKnop){ if (!zien) return; hvKnop = vhKnop.cloneNode(false); hvKnop.id = 'havensteiger'; hvKnop.style.top = '144px'; hvKnop.addEventListener('click', e => { e.preventDefault(); hvKnop.blur(); hvGrond = !hvGrond; vhKnopZet(); }); document.body.appendChild(hvKnop); }
   hvKnop.style.display = zien ? '' : 'none'; const t = 'Jetty: ' + (hvGrond ? 'Ground' : 'Wood'); if (hvKnop.textContent !== t) hvKnop.textContent = t;
 }
@@ -68852,8 +68952,11 @@ function hvBakkenStap(dt){
     if (p.h < 0 && Math.abs(S.x - mond[0]) < 0.24){ V.bak = i; mondY = mond[1] + 0.03;
       if (aan && V.y >= mondY - 0.02){ b.vol = Math.min(1, b.vol + d * 0.8); b.om += (S.x - mond[0]) * -7 * d + (Math.random() - 0.5) * 5 * d; } }
     const wiebel = 0.05 * hvV * Math.sin(t * 2.1 + i * 1.9) + 0.03 * hvV * Math.sin(t * 3.3 + i * 4.1) + 0.012 * Math.sin(t * 1.3 + i);
+    const om0 = b.om, giet0 = b.giet;
     b.om += (-R.slag * R.slag * (b.th - 1.15 * k * k * (3 - 2 * k) - wiebel) - (onder ? 5 : R.rem) * b.om) * d; b.th += b.om * d;
     b.giet = 0; if (b.vol > 0 && b.th > 0.42){ b.giet = Math.min(1, (b.th - 0.42) * 2.4) * Math.min(1, b.vol * 3); b.vol = Math.max(0, b.vol - b.giet * d * 0.6); }
+    if (giet0 <= 0.25 && b.giet > 0.25) hvKlSpeel('leeg');
+    b.top = Math.max(b.top || 0, Math.abs(b.om)); if (om0 * b.om < 0){ if (b.top > 0.45 && p.h > -75 && p.h < 20 && t - hvKl.piepT > HAVEN.geluid.piepWacht){ hvKl.piepT = t; hvKlSpeel('piep'); } b.top = 0; }   // op het keerpunt van een flinke zwaai
     if (onder && p.h > 60 && p.h < 120) b.vol = 0;
     if (b.giet > 0.05){ giet += b.giet; gx += b.giet * hvBakPunt(p, b, 0.5, R.mond)[0]; }
   }
@@ -91773,22 +91876,18 @@ const JAS = {
                        [66, .067]] },
     // aanval: welke beelden en hoe lang staat in JAS_STEEK; daarna gaat hij door in herstel
     aanval:  { n: 214, c: 480, voet: 407, ax: 270 },
-    // herstel (07-12-2026): van de gestrekte arm (aanval 124) terug naar de idle, een eigen Grok-clip (tools/jasusi_herstel_inzet.py):
-    // de arm valt door, de dolk gaat voor zijn borst over naar de andere hand en dan naar zijn heup, de vrije hand komt naar
-    // voren. Dat is zijn open moment, en het beweegt (regel 19). Hij eindigt iets lager dan idle 0: vloei, een korte overvloeier
-    herstel: { n: 74, c: 480, voet: 407, ax: 270, tempo: [[31, 90], [74, 66]], vloei: 0.16 },   // 1 s open (was 1,2)
-    // herstel2 (29-12-2026, alleen met jasFel, JAS_FEL): 24 beelden van herstel met een eigen duur: zwaar in de gestrekte arm, een vlotte val,
+    // herstel2 (29-12-2026, JAS_FEL): zijn open moment na de steek (regel 19), 24 beelden uit herstel/ (74 op schijf, eigen Grok-clip) met een eigen duur: zwaar in de gestrekte arm, een vlotte val,
     // rustig landen; samen even lang (1 s), en zijn muts verspringt niet meer van kleur
     herstel2: { n: 24, c: 480, voet: 407, ax: 270, vloei: 0.16, ms: [150, 48, 42, 34, 28, 24, 22, 20, 20, 20, 22, 24, 28, 36, 32, 28, 28, 30, 34, 40, 48, 60, 70, 112] },
-    // wankel (29-12-2026, alleen met jasFel): zijn steek ketst af op het blok van de stokken: hij klapt achterover, de dolk vliegt uit zijn hand,
+    // wankel (29-12-2026): zijn steek ketst af op het blok van de stokken: hij klapt achterover, de dolk vliegt uit zijn hand,
     // hij vangt hem met zijn andere hand en stapt terug. In plaats van herstel2, 1,2 s open. Sluit aan op aanval 109 tot 122 (jasWankel)
     wankel:  { n: 24, c: 480, voet: 407, ax: 270, vloei: 0.16, ms: [34, 40, 40, 80, 34, 46, 38, 34, 40, 45, 45, 45, 45, 45, 45, 45, 45, 45, 45, 45, 50, 60, 70, 120] },
     // inzet (07-12-2026): vanuit de ren afremmen en doorzakken in de hurk, een eigen Grok-clip, in plaats van rechtop in aanval 0
     // te springen. Begint op de maat en plek van ren 22, en gaat de aanval in op frame naar (12: even diep, daarna zakt hij verder
     // door in de tell). reis: zo ver (canvas-px) komt hij naar voren, reisF hoe ver per frame (zijn romp gemeten); ax is de plek
-    // aan het eind, jasAx rekent het per frame terug. renOk: in deze renframes zit de dolk in zijn achterste hand, zoals in de inzet
+    // aan het eind, jasAx rekent het per frame terug.
     inzet:   { n: 22, c: 640, voet: 487, ax: 286, reis: 64, reisF: [0, 20, 38, 55], tempo: [[8, 44], [21, 58], [22, 30]], vloei: 0.1,
-               naar: 12, renOk: [20, 5], renMarge: 30 },
+               naar: 12, renMarge: 30 },
     dood:    { n: 100, c: 464, voet: 401, ax: 239, fps: 30 },
     onthul:  { n: 70,  c: 464, voet: 415, ax: 238, fps: 24 },
     groet:   { n: 76,  c: 464, voet: 415, ax: 238, fps: 24, tempo: [[30, 24], [42, 48], [76, 24]], adem: [[30, 41]] },   // de stilstand onderin de buiging sneller
@@ -91824,20 +91923,17 @@ const JAS = {
   },
   vermomSets: ['doek', 'doekweg'], // laden alleen als er een spion vermomd als burger is (vermom)
   raidSets: ['friemel', 'buit'],   // laden alleen in The Raid (en in de sandbox): alleen daar saboteert en steelt hij
-  felSets: ['herstel2', 'wankel'], // alleen in een level met jasFel (Test 117)
   goedSets: ['groet', 'aanbied', 'onthul', 'loop', 'kijk'],   // laden pas als er een vermomde spion is
   vredeSets: ['groet', 'aanbied', 'loop', 'kijk'],            // meer speelt een vreedzame dadelverkoper (vrede) nooit: jasLaad('vrede')
   // het tempo van de aanval staat in JAS_STEEK
   saboVloei: 0.08,                 // van het sluipen naar het friemelen vloeit het beeld zo lang over
   buitWeg: 0.25,                   // na zijn lach vervaagt hij in zoveel s (state 'buit'), met een beetje stof van het spel bij zijn voeten
   dolk: { van: 40, tot: 215, laag: 110, hoog: 320 },   // het dolkvak in px voor zijn voetpunt (naar voren) en boven de grond
-  renPx: 440,                      // de ren in canvas-px/s, maal jasScale(): zo ver zet zijn voet per seconde op 26 fps, zo glijdt hij
-                                   // niet, op elk scherm (was vast 210 wereld-px/s: de halve snelheid van zijn sprint). Rond 300
-                                   // wereld-px/s op een laptop: onder de bandiet (480) en je sprint (495)
+  renPx: 640,                      // de ren in canvas-px/s, maal jasScale(): rond 400 wereld-px/s op een laptop, onder de bandiet (480) en je sprint
+                                   // (495). Was 440; na de proef in Test 108 en 117 overal (Tom, 29-12-2026)
   sluipPx: 148,                    // het sluipen in canvas-px/s, maal jasScale(): zo snel schuift zijn steunvoet (gemeten), zo glijdt
                                    // hij niet (was vast 130 wereld-px/s: zo'n 30 procent te snel op een laptop). Rond 100 wereld-px/s
   aanvalAfst: 175,                 // px voor zijn voetpunt: binnen deze afstand begint hij zijn aanval
-  cool: 0.25,                      // s stil na een aanval (was 0,8; nu staat hij na de steek al ruim 1,2 s in zijn herstel)
   ver: 1100,                       // zo ver ziet hij je in een gewoon level (zichtBereik)
   lig: 6, vervaag: 1,              // zo lang ligt het lijk, en zo lang vervaagt het
   lachFrame: 13,                   // de lach (sounds/jasusi_lach.mp3) begint op dit frame van de onthulling
@@ -91895,7 +91991,7 @@ const JAS_FX = {
 // De steek in vijf stukken (regel 23, Tom, 29-12-2026: "die steek voelt nog steeds meh"). De oude steek zakt door, wacht niet, wisselt
 // zichtbaar van hand en stoot met 29 beelden die allemaal even lang duren, met zijn voeten vast op de grond. Hier zelf gekozen beelden
 // [beeld, s]: 1 vlot doorzakken en laag blijven hangen (houd, uit een knikkerzak), 2 opveren, 3 de haal waarin hij zelf naar voren schiet,
-// 4 de gestrekte arm staat even stil, 5 het herstel (sets.herstel, 1 s open). Overal, goedgekeurd door Tom op 29-12-2026
+// 4 de gestrekte arm staat even stil, 5 het herstel (sets.herstel2, 1 s open). Overal, goedgekeurd door Tom op 29-12-2026
 const JAS_STEEK = {
   reeks: [[0, .02], [3, .02], [6, .02], [9, .02], [12, .02], [15, .02], [18, .02], [21, .02], [24, .02], [27, .4],   // 1 (de tijd van 27 komt uit houd)
           [42, .024], [45, .024],                                                       // 2
@@ -91903,14 +91999,14 @@ const JAS_STEEK = {
           [122, .13]],                                                                  // 4; sluit aan op herstel 0
   hang: 27, houd: [.32, .4, .5],
   uitval: { 42: .04, 45: .1, 75: .22, 91: .34, 101: .44, 105: .5, 109: .54, 114: .55 },   // zo ver (Amir) is hij in dat beeld naar voren
-  vol: .45,                        // dichter bij Amir (in Amir) schiet hij niet door
+  vol: .68,                        // dichter bij Amir schiet hij in zijn uitval niet door
   verder: 115,                     // zoveel canvas-px eerder begint hij, want de uitval overbrugt dat
   raak: 109,                       // pas raak als zijn arm gestrekt is (de oude steek al op 100, met de dolk nog omlaag)
   zwiep: 42, stof: 109,            // de zwiep hoort bij het opveren; stof waar zijn voet landt
   stop: .07,                       // hitstop als hij raakt (nooit in Co-op)
   krimp: .06, breed: .03, terug: 14, in: .16   // in de hang zakt hij nog dieper en leunt hij naar achteren (canvas-px), zo beweegt hij door
 };
-// proef in Test 117 (level.jasFel, Tom, 29-12-2026: "bouw alle 4 maar in bij zijn test level"). Na de onthulling sprong hij van de hurk rechtop en
+// de sprint, het herstel en de overgangen: eerst een proef in Test 117, sinds 29-12-2026 in alle levels (Tom: "zet die ook maar live"). Na de onthulling sprong hij van de hurk rechtop en
 // meteen op volle vaart in de ren, met de dolk in zijn andere hand. Nu zakt hij in, zet hij af in het renbeeld waarin de dolk net zo voor hem
 // is, en komt hij op gang. En na de steek: een zwaarder herstel (herstel2), verder van Amir af en meer rust voor de volgende
 const JAS_FEL = {
@@ -91935,11 +92031,9 @@ const JAS_FEL = {
   zak: 0.16, diep: 1.7,            // zo lang en zo diep (maal de hang van de steek) zakt hij in voor hij wegschiet
   ren: 9, vloei: 0.06,             // de afzet: het renbeeld met zijn achterste been gestrekt en de dolk voor
   op: 0.4, begin: 0.45,            // in zoveel s van dit deel naar zijn volle vaart (benen en plek samen, dus hij glijdt niet)
-  vol: 0.68,                       // zo ver (Amir) blijft hij in zijn uitval van Amir af (anders JAS_STEEK.vol)
   blokTerug: 0.5,                  // zo veel van de gewone duw van het blok (STOK.blokTerug): meer, en hij rende na het wankelen een halve pas naar je terug
-  cool: 0.7                        // zo lang staat hij na zijn herstel klaar voor hij weer steekt (anders JAS.cool)
+  cool: 0.7                        // zo lang staat hij na zijn herstel klaar voor hij weer steekt 
 };
-function jasFel(){ return !!(level && level.jasFel); }
 // hij komt op gang (s.gang, s sinds de afzet): deel van zijn vaart
 function jasGang(s){ return s.gang == null ? 1 : JAS_FEL.begin + (1 - JAS_FEL.begin) * Math.min(1, s.gang / JAS_FEL.op); }
 JAS_STEEK.duur = {}; JAS_STEEK.na = {};
@@ -91952,7 +92046,7 @@ function jasSteekBegin(s){ s.hitUsed = false; s.steekN = (s.steekN || 0) + 1; s.
 function jasUitval(s, voor, plats, cliff){
   const K = JAS_STEEK, weg = (K.uitval[s.frame] || 0) - (K.uitval[voor] || 0);
   if (s.frame === voor || !(weg > 0)) return;
-  const A = JAS.fig / JAS.hShare * jasScale(), vol = jasFel() ? JAS_FEL.vol : K.vol, ruim = (playerX() - s.x) * s.face - vol * A;
+  const A = JAS.fig / JAS.hShare * jasScale(), vol = K.vol, ruim = (playerX() - s.x) * s.face - vol * A;
   const d = ruim > -vol * A ? Math.max(0, Math.min(weg * A, ruim)) : weg * A;   // is Amir al achter hem, dan schiet hij gewoon door
   if (d > 0) jasMove(s, s.face * d, plats, cliff);
   if (voor < K.stof && s.frame >= K.stof) ndoRenStof(s);
@@ -92003,7 +92097,7 @@ function jasSpeelt(k){
 // nooit onthult en nooit vecht: alleen vredeSets, 259 frames in plaats van alle 878), of 'vermom' (als burger, JAS_BURGER)
 function jasLaad(goed){
   if (goed === 'vrede') for (const k of JAS.vredeSets) jasLaadSet(k);
-  else for (const k in JAS.sets) if (!JAS.raidSets.includes(k) && !JAS.felSets.includes(k) && (goed === 'vermom' ? k === 'onthul' || !JAS.goedSets.includes(k) : !JAS.vermomSets.includes(k) && (!JAS.goedSets.includes(k) || goed))) jasLaadSet(k);
+  else for (const k in JAS.sets) if (!JAS.raidSets.includes(k) && (goed === 'vermom' ? k === 'onthul' || !JAS.goedSets.includes(k) : !JAS.vermomSets.includes(k) && (!JAS.goedSets.includes(k) || goed))) jasLaadSet(k);
   if (goed === 'vermom') arnVolkSoortLaad(['man', 'vrouw']);   // en de burgers waar hij zich als vermomt (JAS_BURGER)
   if (!jasLachSnd) jasLachSnd = praatStem(banStemmen('sounds/jasusi_lach.mp3', 2));
   if (!jasStem){                                     // de stem SPY DATES (ElevenLabs, zie de LEESMIJ): per regel een kleine pool
@@ -92027,7 +92121,6 @@ function jasLaadLevel(lv){
   if (sp.some(s => !s.vrede && !s.vermom)) jasLaad(sp.some(s => s.goed && !s.vrede && !s.vermom));
   if (sp.some(s => s.vrede)) jasLaad('vrede');
   if (sp.some(s => s.sloopt)){ jasLaad(false); jasLaadSet('friemel'); }
-  if (lv && lv.jasFel) JAS.felSets.forEach(jasLaadSet);
   if (lv && lv.raid && lv.raid.length){ jasLaad(true); JAS.raidSets.forEach(jasLaadSet); }   // The Raid: de spionnen in het dorp
   // Ishmul (lv.dadelVerkoper) niet: hij staat in de Water Court, waar je pas na een ronde komt. De tekenlus haalt zijn
   // frames zodra het spel loopt (ook bij een gast), dus het laadscherm hoeft er niet op te wachten
@@ -92070,7 +92163,7 @@ for (const k in JAS.sets){
 }
 function jasFps(s){
   if (s.set === 'aanval') return 1 / (s.frame === JAS_STEEK.hang && s.houd || JAS_STEEK.duur[s.frame] || .02);
-  if (s.set === 'ren' && jasFel() && JAS_FEL.renDuur[s.frame]) return 1 / JAS_FEL.renDuur[s.frame];
+  if (s.set === 'ren' && JAS_FEL.renDuur[s.frame]) return 1 / JAS_FEL.renDuur[s.frame];
   const D = JAS.sets[s.set].duur; if (D && D[s.frame] != null) return 1 / D[s.frame];
   const T = JAS.sets[s.set].tempo; if (T) for (const [tot, f] of T) if (s.frame < tot) return f;   // per stuk een eigen tempo
   return JAS.sets[s.set].fps;
@@ -92096,8 +92189,6 @@ function jasMove(s, stap, plats, cliff){
   if (jasPoortTussen(s.x, nx)) return false;       // The Raid: de dichte poort houdt hem tegen, van binnen en van buiten
   s.x = nx; return true;
 }
-// hoe hard de spion rent (canvas-px/s): een level mag een eigen vaart geven (jasRen, nu Test 108 en 117), anders JAS.renPx
-function jasRenPx(){ return (level && level.jasRen) || JAS.renPx; }
 function jasLeeft(s){ return s.state !== 'dood' && s.state !== 'weg'; }
 // houdt een spion de ronde van Co-op open? Een onthulde spion die nog leeft (aan het saboteren, vechten of stelen), of een
 // die deze ronde nog toeslaat (jasKlok loopt): de ronde is pas om als hij dood of ontsnapt is (op verzoek, 04-12-2026: hij
@@ -92264,7 +92355,7 @@ function updateJasusi(s, dt, plats, cliff){
       return;
     }
     const klaar = jasAnim(s, dt);
-    if (jasFel() && s.frame >= JAS_FEL.van){ s.state = 'afzet'; s.zakT = 0; return; }
+    if (s.frame >= JAS_FEL.van && (!jasDoel(s) || jasKanVechten(s, dist, A))){ s.state = 'afzet'; s.zakT = 0; return; }
     if (klaar){ s.state = 'idle'; jasSet(s, 'idle'); s.cool = 0; }   // de LEESMIJ: meteen sluipen of rennen, dan valt de sprong weg
     return;
   }
@@ -92286,13 +92377,12 @@ function updateJasusi(s, dt, plats, cliff){
   if (s.state === 'aanval'){
     const voor = s.frame, klaar = jasAnim(s, dt);
     jasUitval(s, voor, plats, cliff);
-    if (jasFel() && s.frame !== voor && JAS_FEL.dolk[s.frame] && !klaar) (s.veeg = s.veeg || []).push({ x: s.x, D: JAS_FEL.dolk[s.frame], m: jasMaat(s), oud: 0 });
-    if (klaar){ s.state = 'herstel'; jasSet(s, jasFel() ? 'herstel2' : 'herstel'); }   // na de steek: de arm valt door, terug naar de idle
+    if (s.frame !== voor && JAS_FEL.dolk[s.frame] && !klaar) (s.veeg = s.veeg || []).push({ x: s.x, D: JAS_FEL.dolk[s.frame], m: jasMaat(s), oud: 0 });
+    if (klaar){ s.state = 'herstel'; jasSet(s, 'herstel2'); }   // na de steek: de arm valt door, terug naar de idle
     return;
   }
   if (s.state === 'herstel'){
-    if (jasAnim(s, dt)){ s.state = 'idle'; jasSet(s, 'idle', jasFel() ? JAS_FEL.vloei : JAS.sets.herstel.vloei); if (jasFel()){ s.frame = JAS_FEL.rust; s.leunT = JAS_FEL.leunS; }
-                          s.cool = jasFel() ? JAS_FEL.cool : JAS.cool; }
+    if (jasAnim(s, dt)){ s.state = 'idle'; jasSet(s, 'idle', JAS_FEL.vloei); s.frame = JAS_FEL.rust; s.leunT = JAS_FEL.leunS; s.cool = JAS_FEL.cool; }
     return;
   }
   if (s.state === 'inzet'){                          // afremmen uit de ren: s.x schuift mee met de reis in het beeld
@@ -92326,29 +92416,25 @@ function updateJasusi(s, dt, plats, cliff){
   const vecht = D ? jasKanVechten(s, dist, A) : (!dead && jasZelfdeHoogte(s) && !jasPoortTussen(s.x, px) && zichtWaak(s, dt, zichtBereik(JAS.ver), dx < 0 ? -1 : 1, 'mens'));
   if (vecht){
     s.face = dx < 0 ? -1 : 1;
-    // uit de ren: afremmen in de inzet, zodat hij in de aanval komt zonder eerst rechtop te staan. Liefst in een renframe met
-    // de dolk in zijn achterste hand (renOk): dan mag het tot renMarge eerder (na de inzet staat hij dan nog binnen het bereik
-    // van zijn dolk, JAS.dolk.tot); anders pas op de gewone afstand, en de overvloeier vangt de wissel van hand op
-    const I = JAS.sets.inzet, renOk = s.frame >= I.renOk[0] || s.frame <= I.renOk[1];
+    // uit de ren: afremmen in de inzet, zodat hij in de aanval komt zonder eerst rechtop te staan, in het beeld met dezelfde pas (JAS_FEL.pas)
+    const I = JAS.sets.inzet;
     const afst = JAS.aanvalAfst + JAS_STEEK.verder;
     s.pasMaat = 1;
-    if (jasFel() && s.set === 'ren' && s.cool <= 0 && !mpRustAan(s)){
+    if (s.set === 'ren' && s.cool <= 0 && !mpRustAan(s)){
       const P = JAS_FEL.pas, van = P[s.frame], rest = dist / gs - afst - I.reis;   // canvas-px tot het afremmen
       const begin = f => { s.state = 'inzet'; jasSet(s, 'inzet', f == null ? JAS_FEL.vloei : 0); if (f) s.frame = f; if (f == null || f === 0) jasNaad(s, 'rem'); };
       if (van != null ? rest < I.renMarge - (I.reisF[van] != null ? I.reisF[van] : I.reis) : rest < -JAS_FEL.over){ begin(van); return; }
-      const v = jasRenPx() * jasGang(s); let f = s.frame, duur = 0;               // hoe lang tot de eerste goede pas, en hoe lang tot hij er is
+      const v = JAS.renPx * jasGang(s); let f = s.frame, duur = 0;               // hoe lang tot de eerste goede pas, en hoe lang tot hij er is
       if (rest > 0 && van == null){ for (let i = 0; i < 24 && P[f] == null; i++){ duur += JAS_FEL.renDuur[f] || 1 / JAS.sets.ren.fps; f = (f + 1) % 24; if (JAS.sets.ren.sprong[f] != null) f = JAS.sets.ren.sprong[f]; }
         s.pasMaat = Math.max(JAS_FEL.tussen[0], Math.min(JAS_FEL.tussen[1], duur / Math.max(0.02, rest / v))); if (rest / v > 0.6) s.pasMaat = 1; }
-    } else if (s.set === 'ren' && s.cool <= 0 && !mpRustAan(s) && dist < (afst + I.reis + (renOk ? I.renMarge : 0)) * gs){
-      s.state = 'inzet'; jasSet(s, 'inzet', I.vloei); jasNaad(s, 'rem'); return;
     }
-    if (dist < afst * gs && !(jasFel() && s.set === 'ren' && s.cool <= 0 && !mpRustAan(s))){
+    if (dist < afst * gs && !(s.set === 'ren' && s.cool <= 0 && !mpRustAan(s))){
       if (s.cool <= 0 && !mpRustAan(s)){ s.state = 'aanval'; if (s.set === 'idle') jasNaad(s, 'steek'); jasSet(s, 'aanval'); jasSteekBegin(s); }
       else jasSet(s, 'idle');
       return;
     }
-    if (jasFel() && s.set === 'idle'){ jasSet(s, 'ren'); s.frame = JAS_FEL.ren; s.gang = 0; jasNaad(s, 'weg'); if (s.leunT > 0) s.naad.x += 30 * s.leunT / JAS_FEL.leunS; }   // uit stilstand: ook afzetten
-    jasSet(s, 'ren'); const ging = jasMove(s, s.face * jasRenPx() * jasGang(s) * gs * dt, plats, cliff);
+    if (s.set === 'idle'){ jasSet(s, 'ren'); s.frame = JAS_FEL.ren; s.gang = 0; jasNaad(s, 'weg'); if (s.leunT > 0) s.naad.x += 30 * s.leunT / JAS_FEL.leunS; }   // uit stilstand: ook afzetten
+    jasSet(s, 'ren'); const ging = jasMove(s, s.face * JAS.renPx * jasGang(s) * gs * dt, plats, cliff);
     if (s.duikt) s.mpVastT = ging ? 0 : (s.mpVastT || 0) + dt;
     return;
   }
@@ -92356,7 +92442,7 @@ function updateJasusi(s, dt, plats, cliff){
     const ddx = D.x - s.x;
     if (D.k === 'vlucht'){
       s.face = ddx < 0 ? -1 : 1; jasSet(s, 'ren');
-      if (!jasMove(s, s.face * jasRenPx() * gs * dt, plats, cliff) || Math.abs(ddx) < 60 || jasUitBeeld(s)){ s.vluchtT = (s.vluchtT || 0) + dt; if (s.vluchtT > RAID_JAS.vlucht || Math.abs(ddx) < 60) jasOntsnapt(s); }
+      if (!jasMove(s, s.face * JAS.renPx * gs * dt, plats, cliff) || Math.abs(ddx) < 60 || jasUitBeeld(s)){ s.vluchtT = (s.vluchtT || 0) + dt; if (s.vluchtT > RAID_JAS.vlucht || Math.abs(ddx) < 60) jasOntsnapt(s); }
       return;
     }
     if (Math.abs(ddx) > (D.t ? 0.03 : RAID_JAS.bij * 0.4) * A){
@@ -92669,7 +92755,7 @@ function jasVoet(s){
 }
 // de maat van het beeld: het aanbieden krimpt mee met zijn stapje naar de camera (sets.aanbied.krimp)
 function jasMaat(s){
-  const F = jasFel() && JAS_FEL.maat[s.set]; if (F) return typeof F === 'number' ? F : F[s.frame] || 1;
+  const F = JAS_FEL.maat[s.set]; if (F) return typeof F === 'number' ? F : F[s.frame] || 1;
   const K = JAS.sets[s.set].krimp; if (!K) return 1;
   return 1 - K.k * Math.max(0, Math.min(1, (s.frame - K.van) / (K.tot - K.van)));
 }
@@ -92681,7 +92767,7 @@ function jasAdemt(s){
 }
 // de hang van de nieuwe steek: platter, breder en naar achteren, vanaf zijn voeten (de oorsprong staat op zijn voetpunt, hij kijkt naar links)
 // een overgang die niet aansluit (JAS_FEL.naad): waar hij nu nog naast zijn plek staat
-function jasNaad(s, soort){ if (jasFel()){ const N = JAS_FEL.naad[soort]; s.naad = { x: N[0], y: N[1], t: N[2], max: N[2] }; } }
+function jasNaad(s, soort){ const N = JAS_FEL.naad[soort]; s.naad = { x: N[0], y: N[1], t: N[2], max: N[2] }; }
 function jasVormAan(s){ return jasHang(s) > 0 || !!s.naad || (s.leunT > 0 && s.set === 'idle'); }
 function jasHangVorm(s, gs){
   if (s.naad){ const k = s.naad.t / s.naad.max, e = k * k * (3 - 2 * k); ctx.translate(s.naad.x * e * gs, s.naad.y * e * gs); }
@@ -92719,7 +92805,7 @@ function jasTeken(s, bodyX, voeten, gs, alpha){
   }
   ctx.restore();
 }
-// de veeg achter zijn dolk (JAS_FEL.veegT, alleen met jasFel): vlakken tussen waar het lemmet per beeld was, die snel vervagen
+// de veeg achter zijn dolk (JAS_FEL.veegT): vlakken tussen waar het lemmet per beeld was, die snel vervagen
 function jasVeegTeken(s, bodyX, voeten, gs, alpha){
   const V = s.veeg; if (!V || V.length < 2 || !jasLeeft(s)) return;
   const S = JAS.sets.aanval, pt = (v, deel) => { const [gx, gy, px, py] = v.D, x = (gx + (px - gx) * deel - S.ax) * v.m, y = (gy + (py - gy) * deel - S.voet) * v.m;
@@ -100271,6 +100357,7 @@ function loop(now){
   wkkLaatStap();                  // de oude winkel alsnog de winkelkamer als de plaatjes nu binnen zijn
   if (bruGeluid && (paused || won || !brutus || !running)) bruAdemSpeel(false);   // Brutus' ademhaling stil buiten het gevecht
   if (bruGeluid) bruSpraakStap();
+  hvGeluid();                     // het waterrad van de haven
   if (waterRuis && (paused || won || !running || !waterenLijst().length && !hvAan())) waterGeluid(0);   // het geruis van stromend water stil buiten het spel
   dt *= zwmTraagNu();             // testoptie: de wereld vertraagd zolang een zweepman slaat (Zweepman: test)
   dt *= dubbelTraagNu(realDt);    // even vertraagd na een perfecte tweede speer (DUBBEL)
@@ -102440,11 +102527,7 @@ function loop(now){
         const voeten = groundY - bBase;                 // hier ligt de grondlijn van zijn canvas
         const face = s.state === 'dood' ? s.deadFace : banHijgF(s) >= 0 ? s.hijg : s.face;
         if (s.finVast) continue;                        // de finisher tekent hem zelf (finTeken)
-        if (s.fin && s.state === 'dood' && finLijkTeken(s, scale, cx, voeten)){   // verkoold; de lage zwaai veegt hem weg, zoals elk lijk
-          const bx = bodyX - s.fin.m * 118 * scale / 0.854, bk = { l: bx - 160 * scale, r: bx + 160 * scale, t: voeten - 40 * scale, b: voeten + 8 * scale };
-          if (!s.veeg && !s.blijft && s.sweptId !== sweepId && hitBy(zwaaiVak(swbox, 'bandiet'), bk)){ s.sweptId = sweepId; s.veeg = true; s.lig = 0; puffWorld(bx - cx + world, 7, 0, 1.0, s.base || 0); }
-          continue;
-        }
+        if (s.fin && s.state === 'dood' && finLijkTeken(s, scale, cx, voeten)) continue;   // de as die wegwaait
         if (s.snk && (s.state === 'dood' || (s.hang && snkAmirVak))){   // de sluipdood: hangen aan de speer, de val en het bloed
           snkdTeken(s, scale, cx, voeten, groundY);
           if (s.state === 'dood' && s.snk.klaar && !s.veeg && !s.blijft && s.sweptId !== sweepId){   // het lijk: een lage zwaai veegt het weg, zoals bij de gewone dood
@@ -102508,7 +102591,7 @@ function loop(now){
         if (s.rosa) joyRosaTeken(s, bodyX, voeten, cx);   // de raaf van Joyembe: op zijn schouder, in de lucht of op zijn lijk (JOY)
         if (s.rosa && s.rosa.jaag && !joyRosaUit(s.rosa) && s.state !== 'dood'){   // hij jaagt: raakt hij Amir, of slaat Amir hem uit de lucht (JOY.rosaJaag)
           const R = s.rosa, J = JOY.rosaJaag, lijf = joyRosaJaagVak(R, cx, voeten, scale, J.raak), dxv = steekDX() * scale, tipX = pcx + (facing === 1 ? -dxv : dxv);
-          if (attacking && steekLive() && steekOver(tipX, steekR() * scale, pcx, lijf) && steekOverY(y + steekY() * scale, steekR() * scale, lijf) || (attacking && steekLive() || swbox || shoveA) && joyRosaSteek(R)) joyRosaGeraakt(s);
+          if (attacking && steekLive() && steekOver(tipX, steekR() * scale, pcx, lijf) && steekOverY(y + steekY() * scale, steekR() * scale, lijf) || (attacking && steekLive() || shoveA) && joyRosaSteek(R)) joyRosaGeraakt(s);   // de lage zwaai (swbox) niet: die gaat over de grond (Tom)
           else if (stbox && hitBy(stbox, lijf)) joyRosaGeraakt(s);
           else if (javRaakt(lijf)){ javHitEnemy(); joyRosaGeraakt(s); }
           else if (!R.trof && (R.fase === 'klap' || R.fase === 'duik' && R.t > 0.6 * J.duik) && !dead && invuln <= 0 && !godMode && !woedeAan() && !islotInWolk(playerX(), ph)
@@ -102762,7 +102845,7 @@ function loop(now){
           if (!s.hitUsed && invuln <= 0 && !dead && hitBy(zbox, pbox)){
             s.hitUsed = true; const vang = stokBlok.vang; tlogHint('jasusis', s); hurtPlayer(s.x < playerX());
             if (!pvp) hitstop = Math.max(hitstop, JAS_STEEK.stop);   // raak: het beeld hapert even
-            if (stokBlok.vang !== vang){ stokBlokGestuit(s); if (jasFel()) jasWankel(s); }
+            if (stokBlok.vang !== vang){ stokBlokGestuit(s); if (!mpcGast()) jasWankel(s); }   // bij een gast wankelt hij als de host het meldt (blokG)
           }
         }
         if (showBoxes){
@@ -105338,8 +105421,6 @@ function readLevel(txt){
            rugMax: o.rugMax != null ? Math.max(0, Math.min(5, Math.round(Number(o.rugMax) || 0))) : undefined,   // reserve-speren op de rug: 1 in de hand plus zoveel op de rug (zie "reserve-speren op de rug"); 0 is uit
            hpBalk: Array.isArray(o.hpBalk) ? o.hpBalk.filter(k => typeof k === 'string') : !!o.hpBalk,   // true = elke vijand de balk, of een lijst soorten (['bandiet','kooiman']) = alleen die (zie HP_BALK)
            ...(o.deal && typeof o.deal === 'object' ? { deal: { les: Math.max(0, Math.round(Number(o.deal.les) || 0)), stop: Number(o.deal.stop) || 0 } } : {}),   // de straat van Jasusi: eerst vechten, dan de ton, de kaart en de markt (DEAL)
-           jasFel: !!o.jasFel,                          // de spion zet af na zijn onthulling en herstelt zwaarder na zijn steek (JAS_FEL)
-           jasRen: o.jasRen || 0,                       // zo hard rent de spion hier (canvas-px/s, zie jasRenPx); 0: gewoon
            slangEenKlap: !!o.slangEenKlap,              // slangen in een klap dood, ook met de health-balk (zie SLANG_EEN_KLAP)
            ...(TINT && TINT[o.tint] ? { tint: o.tint } : {}),   // de stad in een andere kleur (zie "de tint van een level")
            dakRand: !!o.dakRand,                        // het dak houdt binnen de muur op, niemand staat half naast het huis (stadDakRand)
@@ -105364,6 +105445,7 @@ function readLevel(txt){
            doorval: !!o.doorval,                        // omlaag + springen zakt door een houten galerij of kraam (zie DOORVAL); Test 79
            stof: !!o.stof,                              // stof in de ogen: gebukt F vasthouden verblindt een bandiet die je aankijkt (zie STOF)
            rolWorp: !!o.rolWorp,                        // de rol-worp ook in een tutorial (The Blind Strike, The Snake Pit; zie tutAan)
+           fcVrij: !!o.fcVrij,                          // Full Circle buiten Co-op zonder de les en de gouden ring (Joyembe: Test 2, fcModus)
            fcLes: !!o.fcLes,                            // de draaislag van Full Circle buiten Co-op, voor de les (Test 115, fcModus)
            fcProef: !!o.fcProef,                        // Full Circle oefenen op de bandiet, de schildbandiet en de zweepman om de beurt (Test 116, fcProefStap)
            rolLes: !!o.rolLes,                          // de timingbalk en de tingel van de rol-worp (ROL_LES, The Blind Strike)
@@ -123377,8 +123459,8 @@ function mpCoopOntvang(m){
       pvpZend({ t: 'blokK', x: Math.round(playerX()), h: Math.round(ph) });
     }
     return true; }
-  if (m.t === 'blokG'){ const o = pvp.host && bandieten.find(v => v.mpId === m.id);   // een gast ving zijn klap op het stokblok
-    if (o && mpcLeeft(o) && pvpAnderNu(m.p)){ mpcWisselIn(m.p); try { stokBlokGestuit(o); } finally { mpcWisselUit(); } } return true; }
+  if (m.t === 'blokG'){ const j = pvp.host && jasusis.find(v => v.mpId === m.id && (v.state === 'aanval' || v.set === 'herstel2')), o = j || (pvp.host && bandieten.find(v => v.mpId === m.id));   // een gast ving zijn klap op het stokblok
+    if (o && mpcLeeft(o) && pvpAnderNu(m.p)){ mpcWisselIn(m.p); try { stokBlokGestuit(o); if (j) jasWankel(j); } finally { mpcWisselUit(); } } return true; }
   if (m.t === 'banP'){ if (pvp.host) mpcPareerVanGast(m); return true; }   // een bandiet pareerde de steek van een gast
   if (m.t === 'shvR'){ if (pvp.host) mpcShoveVanGast(m); return true; }
   if (m.t === 'shvK'){ if (!laadWacht && m.p !== pvp.mij) shoveKlap(+m.x || 0, +m.b || 0, m.k === 1 ? 1 : -1, +m.ax || 0, +m.ah || 0, shoveKlapVol(+m.x || 0), m.z === 1); return true; }   // de duw van een teamgenoot: geluid en stof (SHOVE)   // de shove van een gast duwt een vijand (SHOVE)

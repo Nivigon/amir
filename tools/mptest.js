@@ -4480,6 +4480,10 @@ async function jasusiProef(H, G){
     await tot(H.page, () => window.__steek, null, 12000).catch(() => {}); meld(await H.page.evaluate(() => !!window.__steek), 'en daar steekt hij');
     await H.page.evaluate(() => { mpcGastDoel = window.__gd; });
   }
+  // de gast vangt zijn steek op met het stokblok (blokG): de host laat hem wankelen, en de gast ziet dat
+  await H.page.evaluate(() => { __s.state = 'aanval'; jasSet(__s, 'aanval'); jasSteekBegin(__s); __s.houd = 3; }); await wacht(400);
+  await G.page.evaluate(() => stokBlokGestuit(jasusis.find(s => s.duikt)));
+  meld(await tot(G.page, () => jasusis.some(s => s.state === 'herstel' && s.set === 'wankel'), null, 4000), 'gast: zijn steek op mijn blok, dan zie ik hem wankelen');
   const sc = await H.page.evaluate(() => { __s.state = 'idle'; __s.alpha = 1; const v = pvp.coop.score; hitJasusi(__s); return v; }); await wacht(700);
   const na = await H.page.evaluate(() => pvp.coop.score); meld(na - sc === 10, 'een klap dood, 10 punten (' + (na - sc) + ')');
   for (const r of [H, G]){ const f = [...r.fouten].filter(f => !/ERR_TUNNEL|ERR_NAME/.test(f)); meld(!f.length, r.wie + ': geen fouten ' + f.join(' | ')); }   // zonder internet: niet zijn schuld

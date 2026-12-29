@@ -1,6 +1,6 @@
 // Joyembe (JOY) en de Mystery Mission (MIS) in Joyembe: Test 1: de envelop kopen en openen, het venster met de woorden en de stem, de
 // zijmelding, het aanlopen met wachten en raaf, de halve schildklappen, zijn dolken en zijn zwaard, zijn dood, het questlog, de zak en
-// het mislukken. node tools/joyembe_test.js [map voor de afdrukken] [--deel missie|gevecht|wacht|mislukt|sjaal|muur|jaag|ring|sandbox|survival|ronde|beloning] [--klein]
+// het mislukken. node tools/joyembe_test.js [map voor de afdrukken] [--deel missie|gevecht|wacht|mislukt|sjaal|muur|fc|jaag|ring|sandbox|survival|ronde|beloning] [--klein]
 // --klein: een venster van 960x540 en een leeg plaatje voor alle figuren die niet bij de missie horen: veel sneller op een trage machine
 // (voor survival, ronde en beloning; de afdrukken maak je zonder)
 // Alleen in Survival op Kofara: survival (de zak met enveloppen, de planning, het kistje, openen), ronde (de ronde waarin hij komt, zonder
@@ -151,6 +151,19 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
     kijk(await ev(() => { const k = ringAf(0); return k === 'raaf' && raafHeen.length === 1 && !rosaAan() && invLijst().includes('ring_raaf'); }), 'Take off: terug in de tas, en ze vliegt weg');
     await ev(() => ringOmdoen('raaf')); kijk(await tot(() => rosaJ.fase === 'zit', 12000), 'opnieuw om: ze komt aanvliegen');
   }
+  if (doe('fc')){                                     // Full Circle op een wacht: hij slaat mis, Amir steekt en dat wordt de draai
+    await ev(() => { if (running) toMenu(); setLevel(1, JOY_LEVELS); runReset(); beginPlay('normal'); }); await p.waitForFunction(() => running && !laadWacht && !paused, null, { timeout: 120000 });
+    await tot(() => schildmannen.length === 2, 15000); kijk(await ev(() => fcModus() === 'basis' && COMBO.aan && !fcRingAan()), 'Full Circle staat aan, zonder de gouden ring');
+    await ev(() => { const h = bandieten[0], d = -2900 - h.x; for (const s of [h, ...schildmannen]) s.x += d; h.joy.wek = true; h.rosa.koel = 1e9; godMode = true; spearFound = true; spear = true; spearX = null; world = h.x + 2.2 * joyA(); window.F = { open: 0, draai: 0, raak: 0, ver: [], weg: 0 }; window.wie = null;
+      window._m = setInterval(() => { const h = bandieten[0]; h.joy.t = 9; h.rosa.koel = 9; const o = schildmannen.find(s => (s.fcOpenTot || 0) > bavKlok);
+        if (o && wie !== o){ wie = o; F.open++; F.ver.push(+((o.x - world) / joyA()).toFixed(2)); F.was = [o.schild, !!o.schildHalf]; F.klaar = false; }
+        if (o && !F.klaar && !rol && onGround && atkFrame < 0){ facing = o.x > world ? 1 : -1; if (fcOpenDoel()){ atkCooldown = 0; startAttack(); F.klaar = true; F.over = Math.round(o.fcOpenTot - bavKlok); if (atkCombo) F.draai++; } }
+        const t = schildmannen.find(s => s.state === 'strike' && s.frame >= 5 && s.frame < 12); if (t && !rol && performance.now() - (F.rolT || 0) > 900){ F.rolT = performance.now(); const n = t.x < world ? 'ArrowLeft' : 'ArrowRight', toets = (x, d) => dispatchEvent(new KeyboardEvent(d ? 'keydown' : 'keyup', { key: x, code: x.length === 1 ? 'Key' + x.toUpperCase() : x, bubbles: true })); toets(n, true); toets('v', true); setTimeout(() => { toets('v', false); toets(n, false); }, 90); F.rol = (F.rol || 0) + 1; }
+        if (wie && (wie.schild !== F.was[0] || !!wie.schildHalf !== F.was[1])){ F.raak++; F.nu = [wie.schild, !!wie.schildHalf]; wie = null; }
+        if (!o && !rol && atkFrame < 0 && !schildmannen.some(s => s.state === 'strike' || s.state === 'flinch')) world = h.x + 2.2 * joyA(); }, 16); });
+    await tot(() => F.raak >= 2, 45000); let r = await ev(() => { clearInterval(_m); return F; }); kijk(r.draai >= 2 && r.raak >= 2, 'een wacht die mis slaat staat open: de steek wordt de draai en raakt', r);
+    await ev(() => { godMode = false; });
+  }
   if (doe('jaag')){
     await ev(() => { if (running) toMenu(); setLevel(1, JOY_LEVELS); runReset(); beginPlay('normal'); }); await p.waitForFunction(() => running && !laadWacht && !paused, null, { timeout: 120000 });
     await tot(() => bandieten.some(s => s.joy), 15000);
@@ -164,6 +177,9 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
     r = await ev(async () => { const n0 = R.geraakt || 0; let sloeg = 0; const t0 = performance.now(); spear = true; spearX = null; invuln = 0;   // een echte steek, in zijn duik
       while ((R.geraakt || 0) === n0 && performance.now() - t0 < 40000){ bandieten[0].zWacht = false; facing = R.x > playerX() ? 1 : -1; if (R.fase === 'duik' && R.t > 0.08 && atkFrame < 0){ atkCooldown = 0; startAttack(); sloeg++; } await new Promise(q => setTimeout(q, 10)); }
       return [(R.geraakt || 0) - n0, sloeg, R.fase]; }); kijk(r[0] === 1, 'een gewone steek in zijn duik raakt hem', r); await tot(() => R.fase === 'boom' || R.fase === 'weg', 8000); await terug();
+    r = await ev(async () => { const n = R.geraakt || 0; let live = 0, naast = 0; const t0 = performance.now(); swFrame = -1; atkCooldown = 0; startSweep();   // de lage zwaai, met Rosa vlak voor hem
+      while (performance.now() - t0 < 1500){ R.fase = 'duik'; R.t = 0; R.x = playerX() + (facing === 1 ? 0.5 : -0.5) * joyA(); R.h = 0.6 * joyA(); if (swFrame >= SWEEP_FROM && swFrame <= SWEEP_TO) live++; await new Promise(q => setTimeout(q, 10)); }
+      return [(R.geraakt || 0) - n, live]; }); kijk(r[0] === 0 && r[1] > 3, 'de lage zwaai raakt hem niet, ook niet vlak voor Amir', r); await terug();
     for (const [naam, doe] of [['het vuur', 'vsKegel({ x0: playerX(), kant: 1, h0: ph, geraakt: new Set() }, 2, VS.blast.vol || VS.blast, 1)'], ['de fakkel', 'joyRosaVeeg(playerX(), 1, 0.3, 1.2, ph)']]){
       r = await ev(doe => { const n = R.geraakt || 0; R.fase = 'cirkel'; R.x = playerX() + 0.6 * joyA(); R.h = 1.1 * joyA(); (0, eval)(doe); return [(R.geraakt || 0) - n, R.fase]; }, doe); kijk(r[0] === 1, naam + ' raakt hem', r); await terug(); }
     await ev(() => { bandieten[0].hp = 3; }); r = await ev(() => { const l = []; for (let i = 0; i < 8; i++) l.push(joyRosaJaagKoel(bandieten[0])); return l; }); kijk(Math.max(...r) <= 5, 'met de helft van zijn levens duikt hij vaker', r);
