@@ -5,12 +5,10 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
-<<<<<<< HEAD
+| 29-12-2026 | De gids van The First Hunt krijgt een eigen timing met aanzet en nasleep, te beginnen met de sprong over de steen (inzakken, sprong, landing vasthouden, rustig uitlopen). Hij doet iets voor en hoeft niet zo direct te reageren als Amir | Tom vergeleek hem met de nieuwe aanvallen en keurde de sprong goed (oud naast nieuw) | notities/tutorial.md, tools/gids_timing.py |
 | 29-12-2026 | De spion kan zich als gewone burger vermommen (man of vrouw): dichtbij trekt een schuifrand over hem heen terwijl hij zijn doek al van zich af gooit. Nu alleen in Test 117; The Raid en de andere levels houden de dadelverkoper | Tom wil een chique onthulling uit elke willekeurige burger; de film met de schuifrand vond hij "wel goed genoeg zo" | `JAS_BURGER`, `vermom` per spawn, notities/spion.md |
 | 29-12-2026 | Proeven zet Claude voortaan in een testlevel, niet meer in de sandbox (vervangt het eerste deel van regel 2) | Tom: "geen sandboxes meer, ik wil testen in test levels" | CLAUDE.md regel 2, notities/regels.md |
-=======
 | 29-12-2026 | Het rad van de molen in de haven (Stad 27) is een echt waterrad met bakken die vollopen onder de goot en onderaan leeglopen. Het oude rad blijft alleen binnen, als rad op de as | Tom: het is nog niet echt een waterrad, het lijkt een vergroot gewoon wiel | notities/haven.md |
->>>>>>> origin/main
 | 29-12-2026 | Er komt geen derde fakkel voor Torch. De aambeeldslag wordt een upgrade van de Heavy Iron Torch, eerst als proef in Mwenge 15 (nu Anvil strike), daarna pas in de winkel. Sneller inademen, de langere vlam, de spuw na de klap en de halve extra schade zijn eruit. De kalebas blijft met zijn upgrades naast de twee fakkels op het bordje Torch liggen | Tom vond de slag heel vet, maar Mwenge heeft met zijn kalebas al genoeg om te upgraden | notities/vuurspuwer-kit.md |
 | 29-12-2026 | De vraag "Play in fullscreen?" staat in het hoofdmenu linksonder over de foto, boven Switch player, niet meer onderaan in het paneel met de knoppen | Tom zag Updates niet: op een laag scherm lag het kaartje over Updates, Settings en Open notes heen | `#fsvraag`, `fsVraagStap` |
 | 29-12-2026 | De haven (Stad 27): onder de trappen gewone grond met de zandstenen zijkant die we al hadden, en een zwarte voorlaag zoals in de hof. Keuzes van Claude: de silhouetten zijn de spullen van de haven zelf (netten, balen, kist, meerpalen), en de begraven poort van de hof zit ook hier in de aarde | Tom: het stuk onder de trapmuur liep niet door, het hing boven het water | notities/haven.md |
