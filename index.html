@@ -9953,6 +9953,7 @@ const TEST_107 = {
 // tussen hen, zodat je elke aanval los ziet, en blijf je staan dan steekt hij nog een keer.
 const TEST_108 = {
   name: 'Test 108: Spy strike',
+  spionSteek: true,                // de steek in vijf stukken (JAS_STEEK, 29-12-2026); elders nog de oude
   lagen: 'middag',
   savGrond: true,
   view: 0.8, hpBalk: true, slangEenKlap: true, hyOmkeer: true, zicht: true, sneak: true, camera: true, dakRand: true,
@@ -89436,6 +89437,46 @@ const JAS_FX = {
   zwiepFrame: 96, zwiep: { vol: 0.7, rate: 1.3 }, raak: { vol: 0.75 },
   spat: { n: 11, weg: 0.7, h: 0.5, vx: [60, 240], vh: [80, 300], r: [1.8, 3.8], val: 1500, lig: 2.5, kleur: '#7a0c0c' }
 };
+// De steek in vijf stukken (regel 23, Tom, 29-12-2026: "die steek voelt nog steeds meh"). De oude steek zakt door, wacht niet, wisselt
+// zichtbaar van hand en stoot met 29 beelden die allemaal even lang duren, met zijn voeten vast op de grond. Hier zelf gekozen beelden
+// [beeld, s]: 1 vlot doorzakken en laag blijven hangen (houd, uit een knikkerzak), 2 opveren, 3 de haal waarin hij zelf naar voren schiet,
+// 4 de gestrekte arm staat even stil, 5 het herstel (sets.herstel, 1 s open). Alleen met level.spionSteek (Test 108) tot Tom gekozen heeft
+const JAS_STEEK = {
+  reeks: [[0, .02], [3, .02], [6, .02], [9, .02], [12, .02], [15, .02], [18, .02], [21, .02], [24, .02], [27, .4],   // 1 (de tijd van 27 komt uit houd)
+          [42, .024], [45, .024],                                                       // 2
+          [75, .018], [91, .018], [101, .018], [105, .018], [109, .018], [114, .018],   // 3; de dolk wisselt tussen 45 en 75 van hand, dat valt weg in de vaart
+          [122, .13]],                                                                  // 4; sluit aan op herstel 0
+  hang: 27, houd: [.32, .4, .5],
+  uitval: { 42: .04, 45: .1, 75: .22, 91: .34, 101: .44, 105: .5, 109: .54, 114: .55 },   // zo ver (Amir) is hij in dat beeld naar voren
+  vol: .45,                        // dichter bij Amir (in Amir) schiet hij niet door
+  verder: 115,                     // zoveel canvas-px eerder begint hij, want de uitval overbrugt dat
+  raak: 109,                       // pas raak als zijn arm gestrekt is (de oude steek al op 100, met de dolk nog omlaag)
+  zwiep: 42, stof: 109,            // de zwiep hoort bij het opveren; stof waar zijn voet landt
+  stop: .07,                       // hitstop als hij raakt (nooit in Co-op)
+  krimp: .06, breed: .03, terug: 14, in: .16   // in de hang zakt hij nog dieper en leunt hij naar achteren (canvas-px), zo beweegt hij door
+};
+JAS_STEEK.duur = {}; JAS_STEEK.na = {};
+JAS_STEEK.reeks.forEach(([f, d], i, R) => { JAS_STEEK.duur[f] = d; JAS_STEEK.na[f] = i + 1 < R.length ? R[i + 1][0] : JAS.sets.aanval.n; });
+function jasSteekNieuw(s){ return !!(level && level.spionSteek) && (!s || s.state === 'aanval'); }
+// begint de aanval: hoe lang hij blijft hangen
+function jasSteekBegin(s){ s.hitUsed = false; if (jasSteekNieuw()) s.houd = jasKnikker('houd', () => JAS_STEEK.houd.slice()); }
+// de uitval van dit beeld, en het stof als hij landt; hij stopt vlak voor Amir
+function jasUitval(s, voor, plats, cliff){
+  const K = JAS_STEEK, weg = (K.uitval[s.frame] || 0) - (K.uitval[voor] || 0);
+  if (s.frame === voor || !(weg > 0)) return;
+  const A = JAS.fig / JAS.hShare * jasScale(), ruim = (playerX() - s.x) * s.face - K.vol * A;
+  const d = ruim > -K.vol * A ? Math.max(0, Math.min(weg * A, ruim)) : weg * A;   // is Amir al achter hem, dan schiet hij gewoon door
+  if (d > 0) jasMove(s, s.face * d, plats, cliff);
+  if (voor < K.stof && s.frame >= K.stof) ndoRenStof(s);
+}
+// hoe diep hij in de hang zit (0 tot 1): zakt vlot in, kruipt dan door tot de stoot, en is weg zodra hij opveert
+function jasHang(s){
+  if (!jasSteekNieuw(s)) return 0;
+  if (s.frame === 42) return .5;
+  if (s.frame !== JAS_STEEK.hang) return 0;
+  const t = s.acc, k = Math.min(1, t / JAS_STEEK.in);
+  return .75 * k * (2 - k) + .25 * Math.min(1, t / (s.houd || .4));
+}
 const jasusis = [];
 function jasLaadSet(k){
   laadNodig('jas:' + k);
@@ -89510,6 +89551,7 @@ for (const k in JAS.sets){
   S.reeks.forEach(([f, d], i) => { const nx = i + 1 < S.reeks.length ? S.reeks[i + 1][0] : S.n; S.duur[f] = d; if (f + 1 !== nx) S.sprong[f + 1] = nx; });
 }
 function jasFps(s){
+  if (s.set === 'aanval' && jasSteekNieuw(s)) return 1 / (s.frame === JAS_STEEK.hang && s.houd || JAS_STEEK.duur[s.frame] || .02);
   const D = JAS.sets[s.set].duur; if (D && D[s.frame] != null) return 1 / D[s.frame];
   const T = JAS.sets[s.set].tempo; if (T) for (const [tot, f] of T) if (s.frame < tot) return f;   // per stuk een eigen tempo
   if (s.set === 'aanval'){ for (const [tot, f] of JAS.aanvalFps) if (s.frame < tot) return f; return 40; }
@@ -89522,7 +89564,9 @@ function jasAnim(s, dt){
   for (;;){
     const per = 1 / jasFps(s);
     if (s.acc < per) break;
-    s.acc -= per; s.frame++;
+    s.acc -= per;
+    if (s.set === 'aanval' && jasSteekNieuw(s) && JAS_STEEK.na[s.frame]) s.frame = JAS_STEEK.na[s.frame];
+    else s.frame++;
     if (S.sprong && S.sprong[s.frame] != null) s.frame = S.sprong[s.frame];   // stilstand en hangframes overslaan
     if (s.frame >= S.n){ if (S.lus) s.frame = 0; else { s.frame = S.n - 1; klaar = true; s.acc = 0; break; } }
   }
@@ -89643,7 +89687,9 @@ function updateJasusi(s, dt, plats, cliff){
     return;
   }
   if (s.state === 'aanval'){
-    if (jasAnim(s, dt)){ s.state = 'herstel'; jasSet(s, 'herstel'); }   // na de steek: de arm valt door, terug naar de idle
+    const voor = s.frame, klaar = jasAnim(s, dt);
+    if (jasSteekNieuw(s)) jasUitval(s, voor, plats, cliff);
+    if (klaar){ s.state = 'herstel'; jasSet(s, 'herstel'); }   // na de steek: de arm valt door, terug naar de idle
     return;
   }
   if (s.state === 'herstel'){
@@ -89653,7 +89699,7 @@ function updateJasusi(s, dt, plats, cliff){
   if (s.state === 'inzet'){                          // afremmen uit de ren: s.x schuift mee met de reis in het beeld
     const I = JAS.sets.inzet, voor = jasReisM(s), klaar = jasAnim(s, dt), na = klaar ? I.reis : jasReisM(s);
     if (na > voor) jasMove(s, s.face * (na - voor) * gs, plats, cliff);
-    if (klaar){ s.state = 'aanval'; jasSet(s, 'aanval'); s.frame = I.naar; s.hitUsed = false; }
+    if (klaar){ s.state = 'aanval'; jasSet(s, 'aanval'); s.frame = I.naar; jasSteekBegin(s); }
     return;
   }
   if (s.state === 'sabo'){
@@ -89676,11 +89722,12 @@ function updateJasusi(s, dt, plats, cliff){
     // de dolk in zijn achterste hand (renOk): dan mag het tot renMarge eerder (na de inzet staat hij dan nog binnen het bereik
     // van zijn dolk, JAS.dolk.tot); anders pas op de gewone afstand, en de overvloeier vangt de wissel van hand op
     const I = JAS.sets.inzet, renOk = s.frame >= I.renOk[0] || s.frame <= I.renOk[1];
-    if (s.set === 'ren' && s.cool <= 0 && !mpRustAan(s) && dist < (JAS.aanvalAfst + I.reis + (renOk ? I.renMarge : 0)) * gs){
+    const afst = JAS.aanvalAfst + (jasSteekNieuw() ? JAS_STEEK.verder : 0);
+    if (s.set === 'ren' && s.cool <= 0 && !mpRustAan(s) && dist < (afst + I.reis + (renOk ? I.renMarge : 0)) * gs){
       s.state = 'inzet'; jasSet(s, 'inzet', I.vloei); return;
     }
-    if (dist < JAS.aanvalAfst * gs){
-      if (s.cool <= 0 && !mpRustAan(s)){ s.state = 'aanval'; jasSet(s, 'aanval'); s.hitUsed = false; }
+    if (dist < afst * gs){
+      if (s.cool <= 0 && !mpRustAan(s)){ s.state = 'aanval'; jasSet(s, 'aanval'); jasSteekBegin(s); }
       else jasSet(s, 'idle');
       return;
     }
@@ -89816,6 +89863,11 @@ function jasAdemt(s){
   if (s.set === 'groet' && s.frame === 0) return true;
   const A = JAS.sets[s.set].adem; return !!(A && A.some(([a, b]) => s.frame >= a && s.frame <= b));
 }
+// de hang van de nieuwe steek: platter, breder en naar achteren, vanaf zijn voeten (de oorsprong staat op zijn voetpunt, hij kijkt naar links)
+function jasHangVorm(s, gs){
+  const h = jasHang(s); if (!h) return;
+  ctx.transform(1 + JAS_STEEK.breed * h, 0, -JAS_STEEK.terug * h / (JAS.fig * .6), 1 - JAS_STEEK.krimp * h, 0, 0);
+}
 function jasTeken(s, bodyX, voeten, gs, alpha){
   const S = JAS.sets[s.set], img = jasFrameImg(s), face = s.state === 'dood' ? s.deadFace : s.face;
   if (!img || !imgReady(img)) return;
@@ -89824,6 +89876,7 @@ function jasTeken(s, bodyX, voeten, gs, alpha){
   ctx.translate(bodyX, voeten);
   if (face === 1) ctx.scale(-1, 1);
   if (jasAdemt(s)) ctx.scale(1, 1 + 0.008 * Math.sin(s.t * 2.4));   // vermomd stil: hij ademt
+  jasHangVorm(s, gs);
   const voet = jasVoet(s);
   ctx.drawImage(s.flash > 0 ? whiteCopy(img, s.flash * 4) : img, -jasAx(s) * gs, -voet * gs, S.c * gs, S.c * gs);
   const O = s.vloei > 0 && s.oudSet && JAS.sets[s.oudSet], oud = O && jasBank[s.oudSet] && jasBank[s.oudSet][Math.min(s.oudFrame, O.n - 1)];
@@ -90907,11 +90960,12 @@ function jasSpatTeken(s, bodyX, voeten, scale, alpha){
   }
   ctx.restore();
 }
+function jasZwiep(){ return jasSteekNieuw() ? JAS_STEEK.zwiep : JAS_FX.zwiepFrame; }
 function jasLachKijk(s){
   if (!jasStem) return;
   const k = jasKey(s), oud = jasStemOud.get(k) || {};
   jasStemOud.set(k, { state: s.state, set: s.set, frame: s.frame, sabo: s.state === 'sabo' ? s.saboK : oud.sabo });
-  if (jasFx && s.state === 'aanval' && oud.state === 'aanval' && oud.frame < JAS_FX.zwiepFrame && s.frame >= JAS_FX.zwiepFrame){   // de zwiep van de steek
+  if (jasFx && s.state === 'aanval' && oud.state === 'aanval' && oud.frame < jasZwiep() && s.frame >= jasZwiep()){   // de zwiep van de steek
     const v = jasHoor(s, false); if (v > 0) banStemSpeel(jasFx.zwiep, JAS_FX.zwiep.vol * v);
   }
   if (s.state === 'dood' && oud.state !== undefined && oud.state !== 'dood'){   // geraakt: de klap en het spatje bloed
@@ -99711,9 +99765,12 @@ function loop(now){
         jasSpatTeken(s, bodyX, voeten, scale, alpha);
         if (s.state !== 'dood' && !drukSober(s.x)){     // het licht op hem (zie "licht op personages"), zoals bij de bandiet
           const img = jasFrameImg(s), S = JAS.sets[s.set], face = s.face, g2 = gs * jasMaat(s), w = S.c * g2;
+          const hang = jasHang(s) > 0;
+          if (hang){ ctx.save(); ctx.translate(bodyX, voeten); if (face === 1) ctx.scale(-1, 1); jasHangVorm(s, gs); if (face === 1) ctx.scale(-1, 1); ctx.translate(-bodyX, -voeten); }
           if (img && imgReady(img))
             persLicht(img, face === 1 ? bodyX - (w - jasAx(s) * g2) : bodyX - jasAx(s) * g2, voeten - jasVoet(s) * g2, w, w,
                       face === 1, s.x, s.base || 0, JAS.fig * gs, groundY, scale, cx, alpha);
+          if (hang) ctx.restore();
         }
         if (s.state === 'dood'){ jasZegTeken(s, bodyX, voeten - JAS.fig * gs * 0.45, scale); continue; }   // de sterfregel boven het lijk
         if (s.state === 'weg') continue;
@@ -99724,11 +99781,12 @@ function loop(now){
         jasZegTeken(s, bodyX, top, scale);
         if (s.verblind > 0 || s.stokStun > 0) stofTeken(bodyX, nbox.t, s, scale);
         let zbox = null;
-        if (s.state === 'aanval' && s.frame >= JAS.raak[0] && s.frame <= JAS.raak[1]){   // de dolk: alleen in de raakframes
+        if (s.state === 'aanval' && s.frame >= (jasSteekNieuw(s) ? JAS_STEEK.raak : JAS.raak[0]) && s.frame <= JAS.raak[1]){   // de dolk: alleen in de raakframes
           const a1 = bodyX + s.face * JAS.dolk.van * gs, a2 = bodyX + s.face * JAS.dolk.tot * gs;
           zbox = { l: Math.min(a1, a2), r: Math.max(a1, a2), t: voeten - JAS.dolk.hoog * gs, b: voeten - JAS.dolk.laag * gs };
           if (!s.hitUsed && invuln <= 0 && !dead && hitBy(zbox, pbox)){
             s.hitUsed = true; const vang = stokBlok.vang; tlogHint('jasusis', s); hurtPlayer(s.x < playerX());
+            if (jasSteekNieuw(s) && !pvp) hitstop = Math.max(hitstop, JAS_STEEK.stop);   // raak: het beeld hapert even
             if (stokBlok.vang !== vang) stokBlokGestuit(s);
           }
         }
@@ -102364,6 +102422,7 @@ function readLevel(txt){
            joyMuur: !!o.joyMuur,   // Joyembe met wachten die hem bewaken, zonder missie (JOY.muur)
            missie: !!o.missie, missieJeradi: Number(o.missieJeradi) || -900,   // de Mystery Mission van Joyembe, en waar Jeradi staat (MIS)
            nandoTempo: !!o.nandoTempo,                  // N'dondo met de snelle haal (NAN_TEMPO, N'dondo: Test 3)
+           spionSteek: !!o.spionSteek,                  // Jasusi steekt in vijf stukken (JAS_STEEK, Test 108)
            nandoFix: !!o.nandoFix,                      // de correcties aan zijn animaties (NAN_FIX, N'dondo: Test 4)
            nandoTune: !!o.nandoTune, eindElite: !!o.eindElite,   // het paneel N'dondo: tune, en: de dood van de elite speelt het level uit (NDO)
            geenEinde: !!o.geenEinde,                    // een proefveld zonder einde: eruit via het menu (Test 72)
