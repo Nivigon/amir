@@ -91099,6 +91099,9 @@ function jasUitval(s, voor, plats, cliff){
 // vanaf het bericht waarin steekN verspringt, met de houd van de host. Zijn plek (de uitval) schuift mpcVolgStap al vloeiend tussen de berichten
 function jasGastStap(dt){
   for (const s of jasusis){
+    const st = s.state === 'duik' ? 1 : s.opT != null ? 2 : 0;   // het stof waar hij weggaat of opduikt, en de ton die wiebelt
+    if (st && st !== s._stof) puffWorld(s.x, 8, 0, 1, s.base || 0); s._stof = st;
+    if (s.state === 'sabo' && s.saboK === 'ton'){ const n = Math.floor(s.sabo / JAS_TON.wiebel); if (n !== s._wieb){ s._wieb = n; const t = tonnen.find(t => !t.weg && Math.abs(t.x - s.x) < CHAR_H * nowScale()); if (t && n){ t.shake = TON.shake; t.van = -s.face; } } }
     if (s.state !== 'aanval' || s.set !== 'aanval'){ s._kN = null; continue; }
     if (s._kN !== s.steekN){ s._kN = s.steekN; s._kF = s.frame; s._kA = s.acc || 0; s.hitUsed = false; }
     else { const voor = s._kF; s.frame = voor; s.acc = s._kA;
@@ -91237,7 +91240,7 @@ function jasLeeft(s){ return s.state !== 'dood' && s.state !== 'weg'; }
 // die deze ronde nog toeslaat (jasKlok loopt): de ronde is pas om als hij dood of ontsnapt is (op verzoek, 04-12-2026: hij
 // viel nog aan terwijl het team in de winkel stond). Een vermomde dadelverkoper telt niet mee.
 function jasHoudtRonde(C){ return (C && C.jasKlok > 0) || jasusis.some(s => jasLeeft(s) && s.state !== 'goed'); }
-function jasRaakbaar(s){ return jasLeeft(s) && s.state !== 'goed' && !(s.state === 'onthul' && (s.set === 'doek' || s.frame < JAS.dolkVanaf)); }
+function jasRaakbaar(s){ return jasLeeft(s) && s.state !== 'goed' && s.state !== 'duik' && !(s.state === 'onthul' && (s.set === 'doek' || s.frame < JAS.dolkVanaf)); }
 // de onthulling: de lach wordt kil, de mand gaat weg, de dolk verschijnt (LEESMIJ). Ook bij een gast via de stand
 function jasOnthul(s){
   if (!s || s.state !== 'goed' || s.vrede) return;      // vrede (Stad 18): gewoon een dadelverkoper, die onthult nooit
@@ -91250,15 +91253,53 @@ function jasZelfdeHoogte(s){ return Math.abs(vloerBij(playerX(), ph) - (s.base |
 // friemelt eraan tot hij uit elkaar valt; wat erin zat is weg. Geen melding. Zijn er geen tonnen (meer), dan valt hij gewoon aan.
 // aggro: zo dichtbij (Amir) laat hij de ton los en valt hij je aan; duur: s friemelen; bij: zo ver (Amir) staat zijn voet van de rand van de ton
 const JAS_TON = { aggro: 1.4, duur: 4, bij: 0.16, wiebel: 0.8, op: 0.25 };
-function jasTonGoed(s, t){ return !!t && tonnen.includes(t) && !t.weg && !t.lig && !t.kiep && !(t.y > 0) && t !== s.tonMis && Math.abs(tonBodem(t) - (s.base || 0)) <= BAN_HOOGTE; }
+function jasTonGoed(s, t){ return !!t && tonnen.includes(t) && !t.weg && !t.lig && !t.kiep && !(t.y > 0) && !t.revive && t !== s.mpTonMis && Math.abs(tonBodem(t) - (s.base || 0)) <= BAN_HOOGTE; }
+function jasTonBezet(t, s){ return jasusis.some(o => o !== s && o.mpTon === t && jasLeeft(o)); }
 function jasTonDoel(s){
-  if (!jasTonGoed(s, s.ton)){                        // een ton per spion, en hij blijft bij zijn keuze
-    s.ton = null;
-    for (const t of tonnen) if (jasTonGoed(s, t) && !jasusis.some(o => o !== s && o.ton === t && jasLeeft(o)) && (!s.ton || Math.abs(t.x - s.x) < Math.abs(s.ton.x - s.x))) s.ton = t;
-    if (!s.ton) return null;
-    s.tonKant = s.x < s.ton.x ? -1 : 1;              // hij blijft aan de kant waar hij vandaan komt
+  if (!jasTonGoed(s, s.mpTon)){                      // mpTon: dat gaat niet over de lijn. Een ton per spion, en hij blijft bij zijn keuze
+    s.mpTon = null;
+    for (const t of tonnen) if (jasTonGoed(s, t) && !jasTonBezet(t, s) && (!s.mpTon || Math.abs(t.x - s.x) < Math.abs(s.mpTon.x - s.x))) s.mpTon = t;
+    if (!s.mpTon) return null;
+    s.tonKant = s.x < s.mpTon.x ? -1 : 1;              // hij blijft aan de kant waar hij vandaan komt
   }
-  return { x: s.ton.x + s.tonKant * (tonBreed(nowScale()) / 2 + JAS_TON.bij * CHAR_H * nowScale()), k: 'ton', t: s.ton, kant: s.tonKant };
+  return { x: s.mpTon.x + s.tonKant * (tonBreed(nowScale()) / 2 + JAS_TON.bij * CHAR_H * nowScale()), k: 'ton', t: s.mpTon, kant: s.tonKant };
+}
+// Co-op Survival (29-12-2026, op verzoek van Tom: "hij kan overal zomaar oppoppen"): hij komt niet uit een deur, maar duikt op in een wolkje
+// stof, bij een ton op de vloer van die ton (straat, galerij, dak), of zonder ton op de vloer van een speler. Kan hij wacht s lang niemand
+// bereiken (een ander niveau, of hij zit vast), dan verdwijnt hij in het stof en duikt hij bij een speler op. ton en ver: hoe ver (Amir)
+// van de ton of de speler, vrij: nooit dichter bij een speler op dezelfde vloer (krap: alleen op een klein dak)
+const JAS_COOP = { ton: [0.9, 3], ver: [2.4, 4.2], krap: [1.1, 2.4], vrij: 1.8, wacht: 2.5, vast: 1, weg: 0.25 };
+function jasCoopSpelers(){                           // de levende spelers, ook als de host net met de stand van een gast rekent (mpcWisselIn)
+  const H = mpcWissel ? mpcWissel.oud : [world, ph, dead], uit = [];
+  for (const p of pvp.spelers) if (p === 0 ? !H[2] : mpcGastDoel(p)){ const g = p === 0 ? null : pvpAnderNu(p); uit.push(g ? { x: g.x, h: g.h } : { x: H[0], h: H[1] }); }
+  return uit;
+}
+function jasCoopPlek(alleenSpeler){
+  const J = JAS_COOP, A = CHAR_H * nowScale(), S = jasCoopSpelers(), l = endWall() + 220, r = cliffAt().wall - 220;
+  const rond = (x0, h, [van, tot], vrij = J.vrij) => {              // een vrije plek op dezelfde vloer, met de hele weg ertussen op die vloer
+    const goed = [];
+    for (const k of [-1, 1]) for (let a = 0.3; a <= tot; a += 0.15){
+      const x = x0 + k * a * A;
+      if (x < l || x > r || !spawnOK(x, h) || !zichtLijnVrij(x0, h + CHAR_H * 0.3, x, h + CHAR_H * 0.3)) break;
+      if (a >= van && !S.some(q => Math.abs(vloerBij(q.x, q.h) - h) <= BAN_HOOGTE && Math.abs(q.x - x) < vrij * A)) goed.push(x);
+    }
+    return goed.length ? { x: goed[Math.floor(Math.random() * goed.length)], base: h } : null;
+  };
+  const schud = q => q.map(o => [Math.random(), o]).sort((a, b) => a[0] - b[0]).map(o => o[1]);
+  if (!alleenSpeler) for (const t of schud(tonnen.filter(t => jasTonGoed({ base: tonBodem(t) }, t) && !jasTonBezet(t)))){
+    const p = rond(t.x, vloerBij(t.x, tonBodem(t) + 40), J.ton); if (p) return p;
+  }
+  for (const q of schud(S)){ const p = rond(q.x, vloerBij(q.x, q.h), J.ver); if (p) return p; }
+  for (const q of schud(S)){ const p = rond(q.x, vloerBij(q.x, q.h), J.krap, J.krap[0]); if (p) return p; }   // een klein dak: dichterbij, anders komt hij er nooit
+  return null;
+}
+function jasCoopStap(s, dt, bereik){                 // true: hij verdwijnt om ergens anders op te duiken
+  s.mpNietT = bereik ? 0 : (s.mpNietT || 0) + dt;
+  if (s.mpNietT < JAS_COOP.wacht && !(s.mpVastT > JAS_COOP.vast)) return false;
+  s.mpNietT = s.mpVastT = 0;
+  if (!jasCoopPlek(true)) return false;
+  s.state = 'duik'; s.duikT = 0; jasSet(s, 'idle'); puffWorld(s.x, 8, 0, 1, s.base || 0);
+  return true;
 }
 function jasDoel(s){
   if (s.raid) return jasRaidDoel(s);
@@ -91372,6 +91413,13 @@ function updateJasusi(s, dt, plats, cliff){
     puffWorld(s.x - s.face * 40 * gs, 4, -s.face * 60, 0.7, s.base || 0);   // een beetje stof waar hij afzet
     return;
   }
+  if (s.state === 'duik'){                           // Co-op (JAS_COOP): weg in het stof, en ergens anders weer op
+    s.duikT += dt; s.alpha = Math.max(0, 1 - s.duikT / JAS_COOP.weg);
+    if (s.alpha > 0) return;
+    const p = jasCoopPlek(true); if (p){ s.x = p.x; s.base = p.base; }
+    s.state = 'idle'; s.opT = 0; s.sloopt = true; s.cool = 0.4; puffWorld(s.x, 8, 0, 1, s.base);
+    return;
+  }
   if (s.state === 'aanval'){
     const voor = s.frame, klaar = jasAnim(s, dt);
     jasUitval(s, voor, plats, cliff);
@@ -91393,7 +91441,7 @@ function updateJasusi(s, dt, plats, cliff){
   if (s.state === 'sabo'){
     jasAnim(s, dt);                                  // hij friemelt aan de grendel, de deur of het altaar
     const D = jasDoel(s), kanVechten = jasKanVechten(s, dist, A);
-    if (!D || D.k !== s.saboK || D.t !== s.saboT || Math.abs(D.x - s.x) > A * 1.2 || kanVechten){ s.state = 'idle'; jasSet(s, 'idle'); s.sabo = 0; return; }
+    if (!D || D.k !== s.saboK || D.t !== s.mpSaboT || Math.abs(D.x - s.x) > A * 1.2 || kanVechten){ s.state = 'idle'; jasSet(s, 'idle'); s.sabo = 0; return; }
     if (jasPauze()) return;
     s.sabo += dt;
     if (D.t && Math.floor(s.sabo / JAS_TON.wiebel) !== Math.floor((s.sabo - dt) / JAS_TON.wiebel)){ D.t.shake = TON.shake; D.t.van = D.kant; }   // de ton wiebelt onder zijn handen
@@ -91411,6 +91459,7 @@ function updateJasusi(s, dt, plats, cliff){
   if (s.gang != null){ s.gang += dt; if (s.gang > JAS_FEL.op || s.set !== 'ren') s.gang = null; }   // hij komt op gang (JAS_FEL)
   if (jasAnim(s, dt * jasGang(s) * (s.set === 'ren' && s.pasMaat || 1)) && s.set !== 'idle') jasSet(s, 'idle');
   const D = jasDoel(s);
+  if (s.duikt && jasCoopStap(s, dt, D || dead || jasZelfdeHoogte(s))) return;
   const vecht = D ? jasKanVechten(s, dist, A) : (!dead && jasZelfdeHoogte(s) && !jasPoortTussen(s.x, px) && zichtWaak(s, dt, zichtBereik(JAS.ver), dx < 0 ? -1 : 1, 'mens'));
   if (vecht){
     s.face = dx < 0 ? -1 : 1;
@@ -91436,7 +91485,8 @@ function updateJasusi(s, dt, plats, cliff){
       return;
     }
     if (jasFel() && s.set === 'idle'){ jasSet(s, 'ren'); s.frame = JAS_FEL.ren; s.gang = 0; jasNaad(s, 'weg'); if (s.leunT > 0) s.naad.x += 30 * s.leunT / JAS_FEL.leunS; }   // uit stilstand: ook afzetten
-    jasSet(s, 'ren'); jasMove(s, s.face * jasRenPx() * jasGang(s) * gs * dt, plats, cliff);
+    jasSet(s, 'ren'); const ging = jasMove(s, s.face * jasRenPx() * jasGang(s) * gs * dt, plats, cliff);
+    if (s.duikt) s.mpVastT = ging ? 0 : (s.mpVastT || 0) + dt;
     return;
   }
   if (D){
@@ -91449,12 +91499,12 @@ function updateJasusi(s, dt, plats, cliff){
     if (Math.abs(ddx) > (D.t ? 0.03 : RAID_JAS.bij * 0.4) * A){
       s.face = ddx < 0 ? -1 : 1; jasSet(s, 'sluip');
       const ging = jasMove(s, s.face * JAS.sluipPx * gs * dt, plats, cliff);
-      if (!ging && D.t){ s.tonMis = D.t; return; }   // hij kan er niet bij: een andere ton, of achter Amir aan
+      if (!ging && D.t){ s.mpTonMis = D.t; return; }   // hij kan er niet bij: een andere ton, of achter Amir aan
       if (ging || Math.abs(ddx) > A) { if (!ging) jasSet(s, 'idle'); return; }   // vlak bij zijn doel tegen iets aan: dan is hij er
     }
     // aangekomen: saboteren (of stelen). Hij kijkt naar het doel
     const naar = D.k === 'wal' ? (D.q.f ? -1 : 1) : D.k === 'huis' ? (D.q.f ? 1 : -1) : D.k === 'kooi' || D.k === 'ton' ? -D.kant : s.face;
-    s.face = naar; s.state = 'sabo'; s.saboK = D.k; s.saboT = D.t; s.sabo = 0;
+    s.face = naar; s.state = 'sabo'; s.saboK = D.k; s.mpSaboT = D.t; s.sabo = 0;
     const tel = (s.saboTel || {})[D.k] || 0;         // het eerste leven van dit doel duurt langer (RAID_JAS.eerst)
     s.saboMax = D.t ? JAS_TON.duur : (tel === 0 && RAID_JAS.eerst[D.k]) || RAID_JAS.sabo[D.k] || 8;
     if (s.saboMeld !== D.k){ s.saboMeld = D.k; jasSaboMeld(JAS_MELD.begin[D.k], 3); }   // een keer per doel, niet na elk vechtje
@@ -91593,7 +91643,8 @@ function jasBuitBegin(s, k){
 function jasSaboKlaar(s, D){
   if (D.k === 'ton'){                                // de ton valt uit elkaar, en wat erin zat is weg
     D.t.kalebas = false; tonBreek(D.t, D.kant, false);
-    s.ton = null; s.state = 'idle'; jasSet(s, 'idle');
+    if (mpCoopAanJas() && D.t.mpId != null) pvpZend({ t: 'tonS', id: D.t.mpId, from: D.kant });   // bij de anderen ook; de buit krijgt niemand
+    s.mpTon = null; s.state = 'idle'; jasSet(s, 'idle');
     return;
   }
   if (D.k === 'kalebas'){
@@ -116204,6 +116255,7 @@ const MP_SOORTEN = [
   { k: 'kooiman',   naam: 'Cage man' },       // een versie: de standaard-kooiman, zijn kooi breekt (KOOI_BANG, sinds 20-12-2026)
   { k: 'zweepman',  naam: 'Whip man' },
   { k: 'kruisboog', naam: 'Crossbow bandit' },
+  { k: 'jasusi',    naam: 'Jasusi', niet: ['raid'] },   // de spion (JAS_COOP): sloopt de ton van de ronde. The Raid heeft zijn eigen spionnen (RAID_JAS)
   { k: 'reinier',   naam: "Rainibe, War Veteran", uit: true },   // de elites (MPC.reinier, MPC.nando): standaard uit, een optie
   { k: 'nando',     naam: "N'dondo (blade thrower)", uit: true }
 ];
@@ -116469,8 +116521,9 @@ function mpCoopBlokken(coop, I){
   }
 }
 // de samenvatting van de vijanden: een portretje per vijand die aan staat (met een rode gloed als hij er moeilijk bij is)
+function mpSoortenHier(){ const k = (pvp.inst && pvp.inst.kaart) || (pvp.regels && pvp.regels.kaart); return MP_SOORTEN.filter(q => !(q.niet && q.niet.includes(k))); }
 function mpVijSamenvat(sam, c){
-  const aan = MP_SOORTEN.filter(q => c.vij[q.k] && c.vij[q.k] !== 'uit');
+  const hier = mpSoortenHier(), aan = hier.filter(q => c.vij[q.k] && c.vij[q.k] !== 'uit');
   if (!aan.length){ sam.textContent = 'None: switch on at least one'; return; }
   for (const q of aan){
     const im = document.createElement('img'); im.src = MP_VIJ_ICOON(q.k); im.alt = q.naam;
@@ -116478,11 +116531,11 @@ function mpVijSamenvat(sam, c){
     if (c.vij[q.k] === 'moeilijk' || c.vij[q.k] === 'beide') im.className = 'zwaar';
     sam.append(im);
   }
-  const t = document.createElement('span'); t.textContent = '  ' + aan.length + ' of ' + MP_SOORTEN.length; sam.append(t);
+  const t = document.createElement('span'); t.textContent = '  ' + aan.length + ' of ' + hier.length; sam.append(t);
 }
 function mpVijRaster(bin, c){
   const ras = document.createElement('div'); ras.className = 'mpvijk';
-  for (const q of MP_SOORTEN){
+  for (const q of mpSoortenHier()){
     const v = c.vij[q.k] || 'uit';
     const b = document.createElement('button'); b.type = 'button'; b.className = 'mpvchip'; b.dataset.v = v;
     b.title = (q.var ? 'Easy: ' + q.var[0] + '. Hard: ' + q.var[1] + '. Click: Off, Easy, Hard, Both.' : 'Click to switch on or off.')
@@ -116682,7 +116735,7 @@ function mpKnoppen(){
   if (!pvp) return;
   const versie = mpVersieToon(); pvpEl('mpready').disabled = !pvp.host && versie === 'anders';
   const I = pvp.inst, start = pvpEl('mpstart'), uitleg = pvpEl('mpstartuitleg');
-  const vijanden = MP_SOORTEN.some(q => !MPC_ELITES.includes(q.k) && I.coop.vij[q.k] && I.coop.vij[q.k] !== 'uit');   // een elite alleen telt niet: hij komt pas in ronde 6
+  const vijanden = mpSoortenHier().some(q => !MPC_ELITES.includes(q.k) && I.coop.vij[q.k] && I.coop.vij[q.k] !== 'uit');   // een elite alleen telt niet: hij komt pas in ronde 6
   const gasten = pvpGasten(), klaar = gasten.filter(p => pvp.klaarVan[p]).length;
   pvpEl('mpready').classList.toggle('on', pvp.klaar);
   pvpEl('mpready').firstChild.textContent = pvp.klaar ? 'Ready!' : 'Ready';
@@ -119418,7 +119471,7 @@ const MPC = {
   spawnRust: 0.5,           // zo lang begint een verse vijand geen aanval: hij mag naast je opduiken, maar niet meteen uithalen (mpRustAan)
   lijkWeg: 5,               // een dode vijand is na zoveel seconden weg, met een wolkje stof (mpcLijkStap); de gast volgt de lijst van de host
   dubbel: 0.25,             // de gast meldt een treffer op dezelfde vijand hooguit zo vaak
-  punten: { slang: 10, scorp: 10, hyena: 10, bandiet: 15, chaser: 20, zweepman: 15, kooiman: 20, kruisboog: 20, schildman: 25, joyembe: 45, reinier: 150, nando: 150 },
+  punten: { slang: 10, scorp: 10, hyena: 10, jasusi: 10, bandiet: 15, chaser: 20, zweepman: 15, kooiman: 20, kruisboog: 20, schildman: 25, joyembe: 45, reinier: 150, nando: 150 },
   moeilijk: 5,              // de moeilijke versie: zoveel punten extra
   reeks: 10, reeksT: 3,     // een multikill: zoveel punten extra per kill in de reeks, kills binnen zoveel seconden
   knikkers: 20, goud: 3,    // de knikkerzak van de tonnen (20 knikkers, het deel kalebas uit de lobby), en zoveel goud voor wie een ton met goud breekt
@@ -121381,7 +121434,7 @@ function mpcTussen(n){
 // oude aantal (start + erbij per ronde), met alleen zware soorten minder, met alleen dieren meer (tussen budget[0] en
 // budget[1] keer). Trekken gaat met een knikkerzak per potje (regel 16), ook de versie bij Both.
 const MPC_TREK = {
-  rol: { slang: 'dier', scorp: 'dier', hyena: 'dier', bandiet: 'voet', chaser: 'voet', zweepman: 'voet',
+  rol: { slang: 'dier', scorp: 'dier', hyena: 'dier', bandiet: 'voet', chaser: 'voet', zweepman: 'voet', jasusi: 'voet',
          kruisboog: 'spec', schildman: 'spec', kooiman: 'spec' },
   // het aandeel per rol in procenten, per kaart (MPC_KAARTEN); een andere kaart rekent als The Dye Yard
   aandeel: { dye:    { dier: 40, voet: 35, spec: 25 },     // compact; chaser (galerij) en kruisboog (balkon) op hun best
@@ -121389,24 +121442,26 @@ const MPC_TREK = {
              ishmul: { dier: 35, voet: 40, spec: 25 },     // breed, dieren alleen van links: iets meer mensen
              raid:   { dier: 30, voet: 45, spec: 25 } },   // de druk op de poort komt van de mensen
   // twee slangen op een schorpioen, de hyena een derde van de dieren (Tom, 24-12-2026: was alle drie even vaak)
-  gewicht: { slang: 4, scorp: 2, hyena: 3, bandiet: 2, chaser: 1, zweepman: 1, kruisboog: 2, schildman: 2, kooiman: 1 },
+  gewicht: { slang: 4, scorp: 2, hyena: 3, bandiet: 2, chaser: 1, zweepman: 1, jasusi: 1, kruisboog: 2, schildman: 2, kooiman: 1 },
   // [makkelijk, moeilijk] uit PUNTEN van tools/ronde_moeilijkheid.py; de slang moeilijk is het gemiddelde van zwart, knock
   // en een groep fosfor. De kooiman meet daar 3,4, maar alleen: zijn zwaarte zit in de combinatie (kooi plus mensen
   // eromheen), dus hier 6, anders gaf alleen kooimannen aan het dubbele aantal
   punten: { slang: [0.3, 1.6], scorp: [1.6, 1.6], hyena: [1.8, 1.8], bandiet: [6.7, 10.7], chaser: [7.1, 7.1],
-            zweepman: [4.7, 4.7], kruisboog: [4.7, 4.7], schildman: [5.8, 9.0], kooiman: [6, 6] },
+            zweepman: [4.7, 4.7], jasusi: [2, 2], kruisboog: [4.7, 4.7], schildman: [5.8, 9.0], kooiman: [6, 6] },
   budget: [0.5, 2],          // het aantal vijanden hooguit zo ver van het oude aantal
   knikkers: 90,              // zoveel knikkers in een volle zak van de soorten (90: dan komt 4 op 2 op 3 goed uit)
   amulet: 2,                 // zo vaak per ronde komt de soort van een amulet dat laadt minstens (de amuletknikker)
-  vanaf: { kruisboog: 3, schildman: 3 },   // eerder komen ze niet (tenzij er niets anders aan staat)
+  vanaf: { kruisboog: 3, schildman: 3, jasusi: 2 },   // eerder komen ze niet (tenzij er niets anders aan staat)
   specMax: 0.25,             // kruisboog en schildbandiet samen hooguit zo'n deel van een ronde (minstens 1)
+  jas: { telt: 0.5, totRonde: 6, voor: 1, na: 2 },   // de spion is zwak: hij telt als een halve vijand (er komt dus iemand bij), en hooguit zoveel per ronde
   kooi: { totRonde: 8, voor: 1, na: 2 }    // kooimannen per ronde: tot ronde totRonde hooguit voor, daarna na
 };
 function mpcTrekKaart(kaart){ const k0 = kaart || (pvp && pvp.regels && pvp.regels.kaart), k = k0 === 'arena' ? 'ishmul' : k0; return MPC_TREK.aandeel[k] ? k : 'dye'; }
 function mpcSoortAan(vij, k){ return !!(vij[k] && vij[k] !== 'uit'); }
 // de kans per soort die aan staat (samen 1): het aandeel van zijn rol maal zijn deel van het gewicht binnen de rol
 function mpcTrekKansen(vij, kaart){
-  const A = MPC_TREK.aandeel[mpcTrekKaart(kaart)], aan = Object.keys(MPC_TREK.rol).filter(k => mpcSoortAan(vij, k));
+  const A = MPC_TREK.aandeel[mpcTrekKaart(kaart)], kt = mpcTrekKaart(kaart);
+  const aan = Object.keys(MPC_TREK.rol).filter(k => mpcSoortAan(vij, k) && !(MP_SOORTEN.find(q => q.k === k).niet || []).includes(kt));
   const rolSom = {};
   for (const k of aan){ const r = MPC_TREK.rol[k]; rolSom[r] = (rolSom[r] || 0) + MPC_TREK.gewicht[k]; }
   const rolTot = Object.keys(rolSom).reduce((s, r) => s + A[r], 0), uit = {};
@@ -121445,6 +121500,7 @@ function mpcTrekVul(kans){
 function mpcTrekMag(k, tel, n, tal){
   const T = MPC_TREK;
   if (n < (T.vanaf[k] || 1)) return false;
+  if (k === 'jasusi' && (tel.jasusi || 0) >= (n < T.jas.totRonde ? T.jas.voor : T.jas.na)) return false;
   if (k === 'kooiman' && (tel.kooiman || 0) >= (n < T.kooi.totRonde ? T.kooi.voor : T.kooi.na)) return false;
   if ((k === 'kruisboog' || k === 'schildman') && (tel.kruisboog || 0) + (tel.schildman || 0) >= Math.max(1, Math.floor(tal * T.specMax))) return false;
   return true;
@@ -121469,7 +121525,7 @@ function mpcRonde(n){
   const elites = joy ? [] : mpcElites(n, C.vij); for (const k of elites) tal -= MPC[k].telt;
   if (soorten.length && tal > 0){
     const naam = 'soort:' + kaart + ':' + soorten.sort().join(','), vol = mpcTrekVul(kans), tel = {}, opzij = [];
-    for (let i = 0; i < tal; i++){
+    for (let i = 0; i < tal; ){
       // een soort die nog niet mag (vanaf) of zijn maximum heeft (kooi, specMax) gaat opzij en na de ronde terug in de zak;
       // staat er niets anders aan, dan komt hij toch (KOOI_EEN houdt een tweede kooiman dan nog in de rij)
       let k = null, laatst = null;
@@ -121478,7 +121534,7 @@ function mpcRonde(n){
         if (mpcTrekMag(laatst, tel, n, tal)) k = laatst; else opzij.push(laatst);
       }
       if (k == null){ k = laatst; opzij.splice(opzij.lastIndexOf(laatst), 1); }
-      tel[k] = (tel[k] || 0) + 1;
+      tel[k] = (tel[k] || 0) + 1; i += k === 'jasusi' ? MPC_TREK.jas.telt : 1;
       const v = C.vij[k];
       rij.push({ k, hard: v === 'moeilijk' || (v === 'beide' && mpcZak('hard:' + k, [true, false])) });
     }
@@ -121567,7 +121623,7 @@ function mpcSpawn(sp){
   const rechts = cliffAt().wall - 220, links = endWall() + 220;
   let x = kant > 0 ? rechts : links, base = null, deur = null;
   // een map met eigen plekken (The Raid: tenten, de rots, kooien); een kooi gaat open en de vijand komt pas als hij buiten is
-  const plek = K.spawn ? K.spawn(sp, lev) : null;
+  const plek = sp.k === 'jasusi' ? jasCoopPlek() : K.spawn ? K.spawn(sp, lev) : null;   // de spion duikt overal op (JAS_COOP); is er nergens plek, dan uit een deur
   if (plek && plek.kooi) return;
   // Joyembe (MIS): van de rand die het verst van alle spelers ligt, zodat je hem ziet aankomen (waar alles van een kant komt: die kant).
   // Staat er bij elke rand iemand (joyDicht), of is de map lang (nabij), dan uit een benedendeur: de verste, op een lange map een bij jou in de buurt
@@ -121645,6 +121701,7 @@ function mpcMaak(sp, x, side, base){
   if (sp.k === 'schildman'){ const m = makeSchildman(x, side, h ? 'moeilijk' : 'makkelijk'); m.base = base; if (!h) m.tint = SCHB_TINT.makkelijk; schildmannen.push(m); return m; }
   if (sp.k === 'kooiman'){ const k = makeKooiman(x, side, false, true); k.base = base; k.vogelGedaan = true; kooiKapotZet(k); kooimannen.push(k); return k; }   // Co-op: de standaard-kooiman, zijn kooi breekt (KOOI_BANG)
   if (sp.k === 'zweepman'){ const m = makeZweepman(x, side, false); m.base = base; zweepmannen.push(m); return m; }
+  if (sp.k === 'jasusi'){ const m = makeJasusi(x, side, false); Object.assign(m, { base, sloopt: true, duikt: true, opT: 0, alpha: 0 }); puffWorld(x, 8, 0, 1, base); jasusis.push(m); return m; }
   if (sp.k === 'kruisboog'){ const m = makeKruisboog(x, side); m.base = base; kruisbogen.push(m); return m; }
   return null;
 }
@@ -121987,7 +122044,7 @@ function mpcEinde(){
 function mpcEindSleutel(){
   const v = pvp.regels.coop.vij;
   // de chaser kwam later: met hem uit is de sleutel dezelfde als van voor hem, zodat de oude records blijven gelden
-  return 'amir.coopBest.' + (pvp.solo ? 'solo.' : '') + MP_SOORTEN.filter(q => (q.k !== 'chaser' && !MPC_ELITES.includes(q.k)) || (v[q.k] && v[q.k] !== 'uit')).map(q => q.k + '=' + v[q.k]).join(',');
+  return 'amir.coopBest.' + (pvp.solo ? 'solo.' : '') + MP_SOORTEN.filter(q => q.k !== 'jasusi').filter(q => (q.k !== 'chaser' && !MPC_ELITES.includes(q.k)) || (v[q.k] && v[q.k] !== 'uit')).map(q => q.k + '=' + v[q.k]).join(',');
 }
 function mpcEindToon(e){
   const C = pvp.coop;
@@ -122349,6 +122406,7 @@ function mpCoopOntvang(m){
   if (m.t === 'lrolG'){ if (!pvp.host) lrolGekozen(m.id, m.wie, m.k); return true; }
   if (m.t === 'lrolU'){ if (!pvp.host) lrolUit(m.id, m.win, m.n); return true; }   // de uitslag
   if (m.t === 'tasvond'){ if (!pvp.host && TASDROP[m.n]) tasKarKrijg(m.n); return true; }      // de host trok een tas (m.n) voor mij uit de kar
+  if (m.t === 'tonS'){ const t = tonnen.find(o => o.mpId === m.id); if (!pvp.host && t) tonBreek(t, m.from, false); return true; }   // een spion sloopte hem (JAS_TON)
   if (m.t === 'tonWeg'){ const t = tonnen.find(o => o.mpId === m.id); if (t) t.weg = true; return true; }
   if (m.t === 'rek'){ const r = wapenrekken[0]; if (r && r.n !== m.n){ r.uit = { i: Math.max(0, m.n), t: WAPENREK.uit }; r.n = m.n; } return true; }
   if (m.t === 'sym'){ if (!C.symbolen.some(S => S.id === m.id)) C.symbolen.push({ id: m.id, x: m.x, h: m.h, voor: m.voor }); return true; }
@@ -122440,6 +122498,7 @@ function mpCoopLaad(){
   if (aan('schildman')){ schbLagenLaad(); exeLaad(); }
   if (aan('kooiman')){ kooiLaad(); if (hard('kooiman')) vogelLaad(); }
   if (aan('zweepman')) zwmLaad();
+  if (aan('jasusi') && pvp.regels.kaart !== 'raid'){ jasLaad(false); jasLaadSet('friemel'); }
   if (aan('reinier')) reiLaad();
   if (aan('nando')){ nanLaadAlles(); gsLaad(); }
   nanVlieg = []; ndoGastSpeer = [];

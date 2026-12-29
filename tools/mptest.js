@@ -22,6 +22,8 @@
 //   node tools/mptest.js --proef         de vaste proef: de lobby met Ready van iedereen, een ton breken als gast, een treffer
 //                                        van de gast, een vijand achter de tweede gast aan, de winkel met Ready van iedereen,
 //                                        de revive per dode, game over pas als iedereen dood is, R, Escape
+//   node tools/mptest.js --jasusi --spelers 2 --soorten jasusi --kaart dye   de spion (JAS_COOP): op elke tonplek van de map
+//                                        opduiken op de goede vloer, de ton slopen bij allebei, en naar een speler op een ander niveau
 //   node tools/mptest.js --elk           elke soort makkelijk en moeilijk neerzetten, de gast raakt ze: fouten in het tekenen
 //   node tools/mptest.js --debug         elke 4 s de stand van allebei: plek, levens en de vijanden
 //   node tools/mptest.js --net 60,25,0.05   een echte lijn nabootsen: 60 ms vertraging, tot 25 ms jitter, 5% verlies op het
@@ -4413,6 +4415,50 @@ async function proef(R, L){
 }
 
 // elke soort, makkelijk en moeilijk, bij de host neergezet; de gast tekent ze en raakt ze. Meldt de fouten van allebei
+// node tools/mptest.js --jasusi --spelers 2 --soorten jasusi --kaart dye (of ishmul, toren) [--shots map]
+async function jasusiProef(H, G){
+  let mis = 0; const meld = (ok, t) => { if (!ok) mis++; console.log((ok ? 'OK   ' : 'FOUT ') + t); }, map = opt('--shots', null);
+  if (map) fs.mkdirSync(map, { recursive: true });
+  await tot(H.page, () => pvp.coop && pvp.coop.ronde >= 1 && jasBank.friemel, null, 60000);
+  for (const r of [H, G]) await r.page.evaluate(() => { godMode = true; });
+  // de rondes: hooguit een (later twee) per ronde, niet in ronde 1 naast een ander, en niet op The Raid
+  const t = await H.page.evaluate(() => {
+    const V = pvp.regels.coop.vij, oud = { ...V }, C = pvp.coop, z = C.zakken; C.zakken = {}; for (const q of MP_SOORTEN) V[q.k] = q.uit ? 'uit' : q.var ? 'beide' : 'aan';
+    const R = Array.from({ length: 13 }, () => [0, 0, 0]);          // 200 potjes van 12 rondes, elk met verse zakken
+    for (let i = 0; i < 200; i++){ C.zakken = {}; for (let n = 1; n <= 12; n++){ const r = mpcRonde(n), x = r.filter(q => q.k === 'jasusi').length; R[n][0] += x / 200; R[n][1] = Math.max(R[n][1], x); R[n][2] += r.length / 200; } }
+    const tel = n => R[n].map(v => +v.toFixed(2)), uit = { r1: tel(1), r4: tel(4), r7: tel(7), r10: tel(10), raid: 'jasusi' in mpcTrekKansen(V, 'raid') }; Object.assign(V, oud); C.zakken = z; return uit; });
+  console.log('per ronde [gemiddeld, meest, vijanden]: ' + JSON.stringify(t));
+  meld(t.r1[1] === 0 && t.r4[1] === 1 && t.r10[1] <= 2 && t.r10[0] > 0.3 && !t.raid, 'in de rondes: niet in ronde 1, hooguit een en vanaf ronde 6 twee, en niet op The Raid');
+  // elke tonplek: duikt hij op de vloer van die ton op?
+  const p = await H.page.evaluate(() => mpcTonPlekken().map(d => { tonnen.length = 0; const t = tonMaak(d); tonnen.push(t); let goed = 0, A = CHAR_H * nowScale(), ver = 0;
+    for (let i = 0; i < 20; i++){ const q = jasCoopPlek(); if (q && jasTonGoed({ base: q.base }, t) && spawnOK(q.x, q.base)){ goed++; ver = Math.max(ver, Math.abs(q.x - t.x) / A); } } tonnen.length = 0; return [d.x != null ? d.x : 'kraam ' + d.kraam, d.dak || 0, goed, +ver.toFixed(1)]; }));
+  console.log(p.map(q => q.join(' ')).join(' | ')); meld(p.filter(q => q[2] >= 18).length >= p.length * 0.8, 'bij ' + p.filter(q => q[2] >= 18).length + ' van de ' + p.length + ' tonplekken duikt hij op de vloer van de ton op');
+  // een echte sloop, gezien door de gast; de spelers staan ver weg
+  await H.page.evaluate(() => { window.__zet = mpcSpawn; mpcSpawn = () => {}; window.__leeg = setInterval(() => { pvp.coop.rij = []; for (const q of MPC_LIJSTEN) if (!q.los && q.k !== 'jasusis') q.l().length = 0; }, 50); jasusis.length = 0;
+    const P = mpcTonPlekken().filter(d => !d.dak); let d = P[0]; for (const q of P) if (Math.min(...jasCoopSpelers().map(s => Math.abs(s.x - q.x))) > Math.min(...jasCoopSpelers().map(s => Math.abs(s.x - d.x)))) d = q;
+    window.__t = mpcTonZet({ id: ++pvp.coop.tonId, ...d }); __zet({ k: 'jasusi', hard: false }); window.__s = jasusis[0]; });
+  await tot(G.page, () => jasusis.length && jasusis[0].state === 'sabo' && jasusis[0].set === 'friemel', null, 25000).catch(() => {});
+  meld(await G.page.evaluate(() => jasusis.length === 1 && jasusis[0].set === 'friemel'), 'de gast ziet hem aan de ton friemelen');
+  if (map) for (const r of [H, G]) await r.page.screenshot({ path: path.join(map, r.wie + '_sabo.png') });
+  await tot(H.page, () => __t.weg, null, 15000).catch(() => {}); await wacht(500);
+  const id = await H.page.evaluate(() => __t.mpId);
+  meld(await H.page.evaluate(() => __t.weg) && await G.page.evaluate(id => { const t = tonnen.find(t => t.mpId === id); return !t || t.weg; }, id), 'de ton is bij allebei uit elkaar');
+  // de host op een ander niveau en de gast dood: hij verdwijnt en duikt bij de host op
+  const dak = await H.page.evaluate(() => { const d = mpcTonPlekken().find(d => d.dak && d.x != null); if (!d) return null; const o = tonOp(d); return { x: o.x, h: vloerBij(o.x, o.vloer.h + 60) }; });
+  if (dak){
+    await H.page.evaluate(d => { window.__v = setInterval(() => { world = d.x; ph = d.h; tonnen.forEach(t => t.weg = true); jasusis.length > 1 && jasusis.splice(1); if (window.__s && __s.state === 'aanval') window.__steek = true; }, 15); window.__gd = mpcGastDoel; mpcGastDoel = () => false; }, dak);
+    await tot(H.page, h => Math.abs(__s.base - h) < 30 && __s.alpha >= 1, dak.h, 15000).catch(() => {});
+    const w = await H.page.evaluate(h => ({ b: __s.base, h, st: __s.state, a: Math.abs(__s.x - world) / (CHAR_H * nowScale()) }), dak.h); console.log(JSON.stringify(w));
+    meld(Math.abs(w.b - w.h) < 30, 'staat iedereen boven, dan duikt hij boven op');
+    if (map) await H.page.screenshot({ path: path.join(map, 'host_boven.png') });
+    await tot(H.page, () => window.__steek, null, 12000).catch(() => {}); meld(await H.page.evaluate(() => !!window.__steek), 'en daar steekt hij');
+    await H.page.evaluate(() => { mpcGastDoel = window.__gd; });
+  }
+  const sc = await H.page.evaluate(() => { __s.state = 'idle'; __s.alpha = 1; const v = pvp.coop.score; hitJasusi(__s); return v; }); await wacht(700);
+  const na = await H.page.evaluate(() => pvp.coop.score); meld(na - sc === 10, 'een klap dood, 10 punten (' + (na - sc) + ')');
+  for (const r of [H, G]){ const f = [...r.fouten].filter(f => !/ERR_TUNNEL|ERR_NAME/.test(f)); meld(!f.length, r.wie + ': geen fouten ' + f.join(' | ')); }   // zonder internet: niet zijn schuld
+  console.log(mis ? mis + ' FOUT' : 'alles OK'); process.exitCode = mis ? 1 : 0;
+}
 async function elk(H, G){
   await tot(H.page, () => pvp.coop && pvp.coop.ronde >= 1, null, 60000);
   for (const r of [H, G]) await r.page.evaluate(() => { godMode = true; });
@@ -5156,6 +5202,7 @@ async function elk(H, G){
   if (args.includes('--zilverhart')){ await zhProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--klei')){ const [van, totM] = opt('--levels', '1-7').split('-').map(n => n - 1); await kleiProef(ramen, opt('--zwaar', 'hard'), van, totM); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--ep')){ await epProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
+  if (args.includes('--jasusi')){ await jasusiProef(H, G); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); process.exit(process.exitCode || 0); }
   if (args.includes('--elk')){ await elk(H, G); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--proef')){ await proef(ramen, lobby); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   const profiel = args.includes('--profiel');
