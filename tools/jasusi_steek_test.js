@@ -28,6 +28,9 @@ async function kant(b){
       if (s.state === 'idle' && tA !== null) break; }
     world = w0; return { log, raakT, raak: lives < v, ver: Math.abs(w0 - s.x) / reinaA() }; }, achteruit);
   const r = { stil: [], weg: [], fout }; for (let i = 0; i < 3; i++) r.stil.push(await speel(null)); for (let i = 0; i < 3; i++) r.weg.push(await speel(0.25));
+  // de vaart van zijn ren: in Test 108 een eigen (level.jasRen), zonder dat veld de gewone (JAS.renPx)
+  r.ren = await p.evaluate(() => { const meet = () => { const s = stel(6, 'ren'), w0 = world, x0 = s.x; for (let i = 0; i < 30; i++){ world = w0; tik(); } return Math.abs(s.x - x0) / 0.5; };
+    const hier = meet(), v = level.jasRen; level.jasRen = 0; const gewoon = meet(); level.jasRen = v; return { hier, gewoon }; });
   // de gast: elke 3 beelden (20 Hz) komt de stand van de host binnen, zoals mpcStandLees; daartussen loopt jasGastStap
   r.gast = await p.evaluate(() => { const H = stel(3, 'ren'), w0 = world, G = {}, zag = []; let verschil = 0;
     for (let i = 0; i < 400; i++){ world = w0; lives = 99; tik(); hitstop = 0;
@@ -54,6 +57,7 @@ srv.listen(0, async () => {
     meld(n.weg.every(q => !q.raak), 'loop je een kwart seconde na het begin achteruit, dan mist hij');
     meld(n.stil.every(q => +duur(q.log, f => f <= 27) >= 0.38), 'de aanloop duurt lang genoeg om te lezen');
     meld(n.stil.every(q => q.ver > 0.3), 'hij gaat niet in Amir staan');
+    meld(Math.abs(n.ren.hier - 400) < 15 && Math.abs(n.ren.gewoon - 275) < 12, `hij rent hier ${n.ren.hier.toFixed(0)} px/s, elders ${n.ren.gewoon.toFixed(0)}`);
     const stoot = n.gast.zag.filter(f => f > 27);
     meld(stoot.length >= 7, 'gast: hij ziet de stoot beeld voor beeld (' + stoot.join(' ') + ')');
     meld(n.gast.verschil <= 2, 'gast: hooguit twee beelden verschil met de host (' + n.gast.verschil + ')');

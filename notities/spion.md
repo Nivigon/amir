@@ -92,6 +92,9 @@ loopt (de tekenlus, dus ook bij een gast), en het laadscherm wacht niet op hem.
   in de lucht hangen. Het ankerpunt `ax` staat op het midden van zijn lijf (219, was 153: hij sprong 46 px bij elke wissel
   met de idle en ruim 90 px als hij omdraaide) en `voet` op zijn zolen in de contactframes (421, was 389: hij zakte 30 px
   in de grond).
+  Een level mag een eigen vaart geven: `jasRen` (canvas-px/s, `jasRenPx()`). Nu alleen Test 108, met 640 (rond 400 wereld-px/s
+  op een laptop), als proef sinds 29-12-2026: Tom vergelijkt daar of zijn passen beter bij zijn vaart passen. Overal elders
+  blijft het 440. `tools/jasusi_steek_test.js` meet beide.
 - **Dood** (`dood`, 100 frames op 30 fps): het lijk ligt 6 s en vervaagt in 1 s. Er is geen geraakt-animatie.
 - **Het sluipen** (`JAS.sluipPx`, 148 canvas-px/s maal `jasScale()`, rond 100 wereld-px/s op een laptop; was vast 130,
   zo'n 30 procent te snel voor zijn voeten): de clip zette elke houding 1 tot 4 keer neer, onregelmatig, zodat zijn

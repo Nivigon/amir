@@ -9989,6 +9989,7 @@ const TEST_108 = {
   savGrond: true,
   view: 0.8, hpBalk: true, slangEenKlap: true, hyOmkeer: true, zicht: true, sneak: true, camera: true, dakRand: true,
   rand: true, speerInHand: true,
+  jasRen: 640,                     // hij rent hier 400 wereld-px/s op een laptop (elders 440, dus 275): eerst hier proberen, 29-12-2026
   spawns: [ {x: -1400, k: 'jasusi'},
             {x: -2900, k: 'jasusi'},
             {x: -4300, k: 'jasusi', goed: true} ],
@@ -9996,7 +9997,7 @@ const TEST_108 = {
   props: [ {x: -700, k: 'gras_a'}, {x: -2100, k: 'struik_b', f: 1}, {x: -3400, k: 'gras_c'}, {x: -4900, k: 'acacia', v: 1},
            {x: -5300, k: 'gras_b', f: 1} ],
   ends: [ {x: -5800} ],
-  tips: [ { x: -80, t: 'Test level: the spy. Watch him brake out of his run into a low crouch, strike, and recover with his dagger. Stand still to let him strike again' } ]
+  tips: [ { x: -80, t: 'Test level: the spy. He runs faster here than anywhere else. Watch him brake out of his run into a low crouch, strike, and recover with his dagger. Stand still to let him strike again' } ]
 };
 // Test 109 (op verzoek, 14-12-2026): de kooi breekt (KOOI_BANG). Een simpele 1-op-1 op een vlakke savanne: een kooiman
 // zonder intro duwt zijn kooi voor zich uit, komt op je af en slaat; springen of doorlopen kan niet, dan slaat hij je meteen.
@@ -90112,6 +90113,8 @@ function jasMove(s, stap, plats, cliff){
   if (jasPoortTussen(s.x, nx)) return false;       // The Raid: de dichte poort houdt hem tegen, van binnen en van buiten
   s.x = nx; return true;
 }
+// hoe hard de spion rent (canvas-px/s): een level mag een eigen vaart geven (jasRen, nu alleen Test 108), anders JAS.renPx
+function jasRenPx(){ return (level && level.jasRen) || JAS.renPx; }
 function jasLeeft(s){ return s.state !== 'dood' && s.state !== 'weg'; }
 // houdt een spion de ronde van Co-op open? Een onthulde spion die nog leeft (aan het saboteren, vechten of stelen), of een
 // die deze ronde nog toeslaat (jasKlok loopt): de ronde is pas om als hij dood of ontsnapt is (op verzoek, 04-12-2026: hij
@@ -90255,14 +90258,14 @@ function updateJasusi(s, dt, plats, cliff){
       else jasSet(s, 'idle');
       return;
     }
-    jasSet(s, 'ren'); jasMove(s, s.face * JAS.renPx * gs * dt, plats, cliff);
+    jasSet(s, 'ren'); jasMove(s, s.face * jasRenPx() * gs * dt, plats, cliff);
     return;
   }
   if (D){
     const ddx = D.x - s.x;
     if (D.k === 'vlucht'){
       s.face = ddx < 0 ? -1 : 1; jasSet(s, 'ren');
-      if (!jasMove(s, s.face * JAS.renPx * gs * dt, plats, cliff) || Math.abs(ddx) < 60 || jasUitBeeld(s)){ s.vluchtT = (s.vluchtT || 0) + dt; if (s.vluchtT > RAID_JAS.vlucht || Math.abs(ddx) < 60) jasOntsnapt(s); }
+      if (!jasMove(s, s.face * jasRenPx() * gs * dt, plats, cliff) || Math.abs(ddx) < 60 || jasUitBeeld(s)){ s.vluchtT = (s.vluchtT || 0) + dt; if (s.vluchtT > RAID_JAS.vlucht || Math.abs(ddx) < 60) jasOntsnapt(s); }
       return;
     }
     if (Math.abs(ddx) > RAID_JAS.bij * A * 0.4){
@@ -102917,6 +102920,7 @@ function readLevel(txt){
            onsterfelijk: !!o.onsterfelijk,              // om iets te proberen: je raakt geen levens kwijt
            rugMax: o.rugMax != null ? Math.max(0, Math.min(5, Math.round(Number(o.rugMax) || 0))) : undefined,   // reserve-speren op de rug: 1 in de hand plus zoveel op de rug (zie "reserve-speren op de rug"); 0 is uit
            hpBalk: Array.isArray(o.hpBalk) ? o.hpBalk.filter(k => typeof k === 'string') : !!o.hpBalk,   // true = elke vijand de balk, of een lijst soorten (['bandiet','kooiman']) = alleen die (zie HP_BALK)
+           jasRen: o.jasRen || 0,                       // zo hard rent de spion hier (canvas-px/s, zie jasRenPx); 0: gewoon
            slangEenKlap: !!o.slangEenKlap,              // slangen in een klap dood, ook met de health-balk (zie SLANG_EEN_KLAP)
            ...(TINT && TINT[o.tint] ? { tint: o.tint } : {}),   // de stad in een andere kleur (zie "de tint van een level")
            dakRand: !!o.dakRand,                        // het dak houdt binnen de muur op, niemand staat half naast het huis (stadDakRand)
