@@ -65,8 +65,9 @@ const srv = http.createServer((q, r) => {
     return uit;
   }, wat);
   const scherm = async (naam, wat) => { const u = await lees(wat); u.forEach(t => console.log('     ' + t)); meld(!u.length, naam); };
-  for (let i = 0; i < 7; i++){
-    const w = 'straat ' + (i + 1), m = i === 6 ? 'nightmare' : 'normal';
+  const WIJK_N = await p.evaluate(() => WIJK_LEVELS.length);
+  for (let i = 0; i < WIJK_N; i++){
+    const w = 'straat ' + (i + 1), m = i === WIJK_N - 1 ? 'nightmare' : 'normal';
     await p.evaluate(([i, m]) => { if (pvp) mpNaarLobby(); wijkModusZet(m); wijkSpeel(i); }, [i, m]); await wacht(400);
     await scherm(w + ': het startpaneel', ['#wijkui']); if (!i) await foto('paneel_start');
     await p.evaluate(() => document.getElementById('wijkga').click()); await wacht(900);
@@ -93,7 +94,7 @@ const srv = http.createServer((q, r) => {
       meld(s.a === s.b && s.a !== s.e && /^See the gourd|^[A-Z].*Behind you!/.test(s.e), 'wisselen tijdens het spel: ' + s.e.slice(0, 60) + ' <> ' + s.a.slice(0, 60));
     }
     await p.evaluate(() => wijkToon('dood')); await wacht(400); await scherm(w + ': het paneel na een val', ['#wijkui']); if (!i) await foto('paneel_val');
-    await p.evaluate(() => wijkToon('klaar')); await wacht(400); await scherm(w + ': het paneel als hij gehaald is', ['#wijkui']); if (!i || i === 6) await foto('paneel_klaar' + (i + 1));
+    await p.evaluate(() => wijkToon('klaar')); await wacht(400); await scherm(w + ': het paneel als hij gehaald is', ['#wijkui']); if (!i || i === WIJK_N - 1) await foto('paneel_klaar' + (i + 1));
   }
   // 3. de les met The First Knot: de tas, het kaartje, de buff
   await p.evaluate(() => { if (pvp) mpNaarLobby(); localStorage.removeItem(WIJK.key); wijkModusZet('easy'); wijkSpeel(0); document.getElementById('wijkga').click(); });
