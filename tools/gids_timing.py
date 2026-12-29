@@ -49,12 +49,12 @@ class Stuk:
         for v in [*op, *[rest / n] * n, *af]:
             self.zet(v, h, 'ren', 0)
 
-    def klaar(self, eind, **extra):
+    def klaar(self, eind, h=0, **extra):
         """omgedraaid staan: vanaf lus wacht hij hier"""
         lus = len(self.f)
         self.x = float(eind)
         for _ in self.oud['f'][self.oud['lus']:]:
-            self.zet(0, 0, 'idle', -1, 1)
+            self.zet(0, h, 'idle', -1, 1)
         return {'lus': lus, **extra, 'f': self.f}, self.an
 
 
@@ -137,7 +137,48 @@ def boom(oud, beelden):
     return s.klaar(eind)
 
 
-STUKKEN = {0: steen, 2: boom, 3: rol}
+def terras(oud, beelden):
+    # de drie sprongen van het spoor zelf (hoe hoog en waarheen), elk een rij (x, h) in de lucht
+    sprong, vorig = [], True
+    for f in oud['f'][:oud['lus']]:
+        if not f[8]:
+            if vorig:
+                sprong.append([])
+            sprong[-1].append((f[0], f[1]))
+        vorig = f[8]
+    eind = oud['f'][-1][0]
+    s = Stuk(oud, beelden)
+
+    def lucht(rij):
+        for x, h in rij:                                          # het frame kiest het spel (gidsLuchtFrame)
+            s.zet(s.x - x, h, 'sprong', 30, 0, 0)
+
+    def zak(h, stappen):
+        for v, k in stappen:
+            s.zet(v, h, 'sprong', k)
+
+    for _ in range(5):                                            # hij kijkt je nog even aan
+        s.zet(0, 0, 'idle', -1, 1)
+    zak(0, [(0, k) for k in (14, 14, 12, 12, 1, 3, 3)])           # omdraaien en kort inzakken
+    s.ren(sprong[0][0][0] + 21, op=(4, 7, 9, 11, 12), vaart=12)
+    zak(0, zip((9, 5, 3, 2, 1, 1, 0, 0), (85, 87, 88, 89, 90, 91, 92, 92)))   # diep inzakken voor de wand
+    s.zet(0, 0, 'sprong', 18)
+    lucht(sprong[0])
+    zak(110, zip((9, 7, 5, 4, 2, 1, 1, 0, 0, 0), (78, 80, 82, 84, 85, 86, 88, 90, 91, 92)))   # de landing: snel erin, dan rust
+    s.ren(sprong[1][0][0] + 21, op=(5, 8, 10), h=110)
+    zak(110, zip((9, 5, 3, 2, 1, 1, 0, 0, 0), (85, 87, 88, 89, 90, 91, 92, 92, 92)))
+    s.zet(0, 110, 'sprong', 18)
+    lucht(sprong[1])
+    zak(265, [(0, k) for k in (80, 83, 85, 87, 89, 91, 92, 92, 92, 92, 92)])   # op de richel: opvangen en meteen laden voor de volgende
+    s.zet(0, 265, 'sprong', 18)
+    lucht(sprong[2])
+    zak(420, zip((9, 7, 5, 4, 2, 1, 1, 0, 0, 0, 0, 0), (78, 80, 82, 84, 85, 86, 88, 89, 90, 91, 92, 93)))
+    s.ren(eind, op=(5, 8, 10, 11), af=(9, 7, 5, 3), h=420)
+    zak(420, [(0, k) for k in (12, 12, 13, 14, 14, 14)])          # rechtop komen
+    return s.klaar(eind, h=420, lucht={'sprong': [[0, 20], [0.2, 22], [0.42, 26], [0.58, 40], [0.72, 66], [1, 76]]})
+
+
+STUKKEN = {0: steen, 1: terras, 2: boom, 3: rol}
 
 
 def main():
