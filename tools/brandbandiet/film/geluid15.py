@@ -8,7 +8,7 @@ from scipy.io import wavfile
 SR=44100; S=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../../sounds'))+'/'
 import sys;sys.path.insert(0,'/tmp/bouw')
 import film13 as F
-KEUS=dict(klap=1,kreet=1,schroei=4,vlam=3,vlees=2,eruit=4,neus=1,woesj=2,gloei=1,zin=1)      # welke versie in het spel zit: Toms keuze (30-12-2026)
+KEUS=dict(klap=1,kreet=1,schroei=4,vlam=3,vlees=2,eruit=4,neus=1,woesj=2,gloei=1,zin=4)      # welke versie in het spel zit: Toms keuze (30-12-2026)
 VOL=dict(neus=8,hart=54,gloei=40)      # zijn volumes in de luisterproef; de rest staat op 80, en dat is 1
 BRON=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../../karakters/amir/vuur/brandbandiet/bron/geluid/')
 T0,TR,TW,TA,TD,TX,TU,TS,TV,EIND=[getattr(F,k) for k in('T0','TR','TW','TA','TD','TX','TU','TS','TV','EIND')]
