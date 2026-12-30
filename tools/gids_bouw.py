@@ -56,7 +56,7 @@ RAND = 2                               # lege pixels om elk frame in het vel, oo
 BLAD_B = 4096                          # breedte van een vel (hooguit 4096 hoog en breed: de grens van zwakke videokaarten)
 KLEIN = os.path.join(ROOT, 'klein/design/tutorial/gids')
 STAP = {}                              # reserve: alleen elk zoveelste frame houden, bv. {'idle': 2} (nu niet nodig)
-SCHAAL = {'idle': 1, 'verteller': 1, 'deelsbruikbaar_vertellen': 1, 'knik_grok_0934de6f-16f3-4287-aa97-da3b2afd915c': 1, 'rc': 0.8, 'jump_and_land': 1.72, 'grote_sprong': 0.85,
+SCHAAL = {'idle': 1, 'verteller': 1, 'deelsbruikbaar_vertellen': 1, 'knik_grok_0934de6f-16f3-4287-aa97-da3b2afd915c': 1, 'lach_grok_f93f0b26-b6d3-40aa-a05e-24b18f28feca': 1, 'rc': 0.8, 'jump_and_land': 1.72, 'grote_sprong': 0.85,
           'slowcrouch': 0.66, 'lowcrouch': 0.66, 'roll1': 0.68, 'roll2': 0.68, 'roll3': 0.69}
 # Clips waarin Grok langzaam inzoomt (27-11-2026): in de idle werd de gids over de clip 5 tot 6% groter (frame 0 641 px,
 # het eind 672 px; de hele figuur, niet rechter op staan). Omdat de idle heen en weer speelt zwol hij in het spel op en
@@ -70,7 +70,7 @@ ZOOM_VAST = ('idle',)
 # zijn hoofd in ren, buk, sluip en sprong even groot als in de idle, net als bij Amir (diens hoofd is in zijn ren ook even
 # groot als in zijn idle). Dat hij rennend lager is komt door de houding. Het krimpen dat Tom eerst zag kwam vooral van de
 # idle-clip die 6% inzoomde (rechtgezet met ZOOM_VAST). Alleen de sprintsprong had een iets kleiner hoofd: 1,05.
-GROOTTE = {'idle': 1, 'verteller': 1, 'gebaar': 1, 'knik': 1, 'ren': 1.1, 'sprong': 1, 'groot': 1.05, 'buk': 1.15, 'sluip': 1.15, 'rol': 1}   # sluip en buk 1,15 (28-11-2026, Tom: sluipend leek hij veel kleiner dan staand)
+GROOTTE = {'idle': 1, 'verteller': 1, 'gebaar': 1, 'knik': 1, 'lach': 1, 'ren': 1.1, 'sprong': 1, 'groot': 1.05, 'buk': 1.15, 'sluip': 1.15, 'rol': 1}   # sluip en buk 1,15 (28-11-2026, Tom: sluipend leek hij veel kleiner dan staand)
 SPEER = {'staal': (178, 184, 190), 'staalDonker': (104, 110, 118), 'hout': (112, 72, 42), 'houtDonker': (70, 44, 26)}
 # 28-11-2026 (Tom): de gids draagt de Mkuki-basisspeer van Amir (met het rode doek) in plaats van de omgekleurde Grok-speer.
 # Per frame: de lengteas en de punt van de groene speer (zoals hieronder in speer()), dan Amirs speer erlangs, de punt op de
@@ -97,6 +97,8 @@ ANIMS = {
     'gebaar':    [('deelsbruikbaar_vertellen', range(0, 69, 2))],    # de vinger omhoog, dan wijzen (12 fps); daarna draait hij naar de camera
     'knik':      [('knik_grok_0934de6f-16f3-4287-aa97-da3b2afd915c',   # het knikje bij "goed zo": kin iets omhoog, omlaag, een glimlach, terug
                    [4, 7, 10, 12, 14, 31, 32, 33, 34, 35, 36, 38, 40, 46, 54, 64, 78, 88, 90, 91, 92, 93, 94, 96, 98, 102])],
+    'lach':      [('lach_grok_f93f0b26-b6d3-40aa-a05e-24b18f28feca',   # als de speler valt: hij kijkt om, lacht kort (hehe) en kijkt weer voor zich (1000 en hoger: HIK)
+                   [20, 22, 24, 26, 30, 34, 36, 38, 40, 43, 50, 1000, 1001, 1002, 70, 72, 74, 76, 77, 78, 80, 82, 84])],
     'ren':       [('rc', range(10, 34))],                            # lus van 24 (24 fps)
     'sprong':    [('jump_and_land', range(14, 112))],
     'groot':     [('grote_sprong', range(0, 40))],
@@ -112,6 +114,25 @@ GROOT = {1: (36, 36), 2: (33, 22), 3: (20, 6), 4: (3, 0), 5: (2, 22), 6: (24, 39
 SPRINT = 10**9                                                     # px/s: daarboven de grote sprong; uit (27-11-2026, Tom): ook bij het ravijn en in de race jump_and_land, dat lijkt op Amirs sprong (was 380)
 REN = {'start': 0, 'n': 24, 'px': 330}
 SLUIP_FPS = 24
+
+
+# De lach-clip van Grok staat stil tijdens de grijns. HIK laat het hele lijf licht meeveren
+# (Tom: zijn onderlichaam bewoog te weinig mee): (beeld van de clip, zoveel px door de knieen, de heupen opzij, de zoom van zijn kleed
+# opzij). De voeten en de speer blijven staan.
+HIK = {'lach_grok_f93f0b26-b6d3-40aa-a05e-24b18f28feca': {
+    1000: (50, 4, 0, 2),
+    1001: (50, 10, -1, 5),
+    1002: (50, -3, 1, -3),
+}}
+
+
+def hik(a, dy, heup, zoom):
+    yy, xx = np.mgrid[0:a.shape[0], 0:a.shape[1]].astype(np.float32)
+    glad = lambda v: np.clip(v, 0, 1) ** 2 * (3 - 2 * np.clip(v, 0, 1))
+    los = np.maximum(glad((xx - 590) / 60), glad((yy - 380) / 80))           # links boven: de speer en de vuist blijven staan
+    w = np.clip((675 - yy) / 260, 0, 1) * los
+    op = heup * glad((675 - yy) / 300) * (0.35 + 0.65 * glad((yy - 90) / 240)) * los + zoom * glad((yy - 400) / 170) * glad((675 - yy) / 60)
+    return np.dstack([ndi.map_coordinates(a[..., k].astype(np.float32), [yy - dy * w, xx - op], order=1, mode='nearest') for k in range(3)]).round().astype(np.uint8)
 
 
 def frames(clip, nodig):
@@ -314,6 +335,7 @@ def bouw(alleen=None):
         for clip, rng in delen:
             if clip not in cache:
                 cache[clip] = frames(clip, range(145))
+                for i, (van, *hoe) in HIK.get(clip, {}).items(): cache[clip][i] = hik(cache[clip][van], *hoe)
             s = f0 * SCHAAL[clip] * PIX
             zoom = {i: 1.0 for i in rng}
             if clip in ZOOM_VAST:
