@@ -118,7 +118,7 @@ bij de onthulling (dubbele zak), "Ya homar!" bij 2 op 6 aanvallen, "Ze gate open
 begint, en "Aagh... my dates..." als hij sterft. Vermomd praten (de groet en de dadels) hoort een speler hooguit een keer per 45 s, van alle spionnen samen
 (`JAS_STEM.goedRust`; elke client houdt zijn eigen klok, dus het is per speler); na een andere regel is het nog 4 s stil
 (`JAS_STEM.rust`). De onthulling, de vloek, het verraad en de sterfregel gaan voor. Elke regel die je hoort staat ook in een
-tekstwolk boven zijn hoofd, zo lang als de regel duurt (`JAS_STEM.tekst`, in `jasZegMap`; de sterfregel boven het lijk). Een
+tekstwolk boven zijn hoofd, zo lang als de regel duurt (`JAS_STEM.tekst`, in `jasZegMap`; de sterfregel volgt zijn hoofd terwijl hij valt: `jasDoodHoofd`, `JAS_HOOFD`). Een
 vermomde wolk verdwijnt bij de onthulling, de andere blijven tot hun tijd om is.
 Je hoort en leest hem alleen in de buurt van je eigen Amir (`jasHoor`, `JAS_STEM.hoor`): vermomd binnen 4 Amir, de rest
 (lach, vloek, verraad, sterfregel) binnen 8 Amir, vol tot 2,5 en daarna zachter. Staat de dichte poort van The Raid
