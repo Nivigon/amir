@@ -23,7 +23,7 @@ Welk script draai je na welke wijziging:
 - **Run van de baviaan** → `tools/baviaan_run_fix.py`
 - **`design/grot/rots_vulling.png`** → `tools/rots_vulling.py`
 - **Speerteken** → `tools/speerteken.py`
-- **Slangen** (zand, roet, knock) → `tools/slang_kleur.py`; veranderen de kleuren, dan ook `tools/slang_kaart.py` (de grote slangen op de kaarten van The Snake Pit, `enemies/slang_kaart/`) en `gen-offline-manifest.py`
+- **Slangen** (zand, roet, knock, mfezi, brinta) → `tools/slang_kleur.py`; veranderen de kleuren, dan ook `tools/slang_kaart.py` (de grote slangen op de kaarten van The Snake Pit, `enemies/slang_kaart/`) en `gen-offline-manifest.py`
 - **Het opengeslagen Kill Book** (`design/killbook/open_boek.webp`, uit `design/killbook/bron/`) → `python3 tools/killbook_boek.py`, daarna `gen-offline-manifest.py`. Geen kleine versie nodig.
 - **Het stuk gescheurde bladzijde** (`items/buit/pagina_<id>.webp`, KBS) → `python3 tools/pagina_stuk.py`, daarna `gen-offline-manifest.py`. Geen kleine versie nodig.
 - **Een portret in het Kill Book** (een vijand erbij, of een nieuw beeld) → `python3 tools/killbook_portret.py`, daarna `gen-offline-manifest.py`. Geen kleine versie nodig.
