@@ -11,15 +11,16 @@ D = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../karakters/am
 SAMEN = [(.56, .56, 1), (.72, .62, 1),             # de treffer blijft even staan
          (1.28, 1.13, 1), (1.55, 1.38, 1),         # hij duwt door en zet zijn zware stap
          (2.60, 1.82, .75)]                        # hij komt overeind, steeds langzamer, tot oog in oog
-AMIR = SAMEN + [(4.98, 2.30, 1), (5.00, 2.42, 1),  # de uitademing en de stilte; op 2,42 komt hij in beweging, precies op de vlam (Tom, 30-12-2026)
-         (5.34, 2.82, 1.15), (5.46, 3.22, 1),      # tweede hand erbij en meteen door in de ruk: een vloeiende beweging, zonder stil te staan (Tom)
-         (5.84, 3.60, 1), (6.06, 3.76, .8), (7.86, 6.12, 1)]     # los, op volle snelheid
-BANDIET = SAMEN + [(5.00, 2.30, 1), (5.25, 2.62, .7), (5.46, 3.22, 1),   # hij schokt op de vlam en staat dan te branden
-         (5.91, 3.72, .8), (6.11, 4.17, 1),
-         (6.76, 4.97, 1.45), (7.86, 6.12, 1)]      # hij kantelt eerst traag en slaat dan neer
+AMIR = SAMEN + [(7.28, 2.30, 1), (7.30, 2.42, 1),  # de uitademing, de stilte en "Moto husema" (ZIN); op 2,42 komt hij in beweging, precies op de vlam (Tom, 30-12-2026)
+         (7.64, 2.82, 1.15), (7.76, 3.22, 1),      # tweede hand erbij en meteen door in de ruk: een vloeiende beweging, zonder stil te staan (Tom)
+         (8.14, 3.60, 1), (8.36, 3.76, .8), (10.16, 6.12, 1)]     # los, op volle snelheid
+BANDIET = SAMEN + [(7.30, 2.30, 1), (7.55, 2.62, .7), (7.76, 3.22, 1),   # hij schokt op de vlam en staat dan te branden
+         (8.21, 3.72, .8), (8.41, 4.17, 1),
+         (9.06, 4.97, 1.45), (10.16, 6.12, 1)]      # hij kantelt eerst traag en slaat dan neer
 # TB: oog in oog, de stoom begint 0,44 s later. TH: de stilte begint, met alleen nog de hartslag (HART). TX: de vlam
-TIJD = dict(TR=.56, HS=.12, TW=.80, TA=1.23, TD=1.57, TB=2.41, TH=3.80, TX=5.00, TR2=5.20, TU=5.46, TS=6.11, TV=6.76, EIND=7.86)
-HART = [3.95, 4.50]
+TIJD = dict(TR=.56, HS=.12, TW=.80, TA=1.23, TD=1.57, TB=2.41, TH=3.80, TX=7.30, TR2=7.50, TU=7.76, TS=8.41, TV=9.06, EIND=10.16)
+HART = [3.95, 4.68, 5.41, 6.14, 6.87]
+ZIN = 6.55      # hier is zijn zin uit; driekwart seconde later komt de vlam (TX). Hij begint direct na de uitademing: "Moto huse-MA!", het vuur spreekt, de spreuk van de Mwenge, met een uitbarsting op het eind. Het vuur antwoordt met de vlam (Tom, 30-12-2026)
 
 def om(K, t):
     for (a, x, _), (b, y, m) in zip(K, K[1:]):
@@ -35,5 +36,5 @@ if __name__ == '__main__':
             t = t0 + i / f; a = rij(AMIR, t); b = list(rij(BANDIET, t))
             for k in (0, 1, 4, 5, 6): b[k] = a[k]      # Amir en zijn fakkel
             uit.append(b)
-        J['rij'] = uit; J['tijd'] = TIJD; J['hart'] = HART; J['boogT'] = [round(O['boogT'][0] + TIJD['TU'] - O['tijd']['TU'], 4), O['boogT'][1]]
+        J['rij'] = uit; J['tijd'] = TIJD; J['hart'] = HART; J['zin'] = ZIN; J['boogT'] = [round(O['boogT'][0] + TIJD['TU'] - O['tijd']['TU'], 4), O['boogT'][1]]
         json.dump(J, open(D + p, 'w'), separators=(',', ':')); print(p, len(uit), 'rijen', os.path.getsize(D + p) // 1024, 'kB')
