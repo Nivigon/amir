@@ -70167,7 +70167,7 @@ function hvGoot(x){                                  // de goot van The Dye Yard
 }
 const HAVEN = Object.assign({}, VERFHOF_HOF, {
   map: 'design/stad/haven/', nul: 9.574, breed: 23.386, grens: -10,
-  brugL: 22.6 - 9.574,                               // hier begint de kade als brug over de steiger
+  brugL: 22.38 - 9.574,                              // hier begint de kade als brug over de steiger
   // links geen trap maar een rechte muur (hvWal): de straat houdt op bij rand, op de steiger staat hij hooguit bij voet (daar begint de muur), en onder de
   // luifel (y: zijn vloer) mag hij dus niet verder. deur: waar iemand de deur in de zijkant in loopt, tot waar, hoe ver hij dan naar voren komt, en achter welke x hij weg is
   wal: { rand: 11.06, voet: 11.32, spiegel: 42.42, luifel: 0.83, deur: { van: 11.5, tot: 10.6, weg: 11.03, boven: 1.02 } },
@@ -70202,10 +70202,11 @@ let hvGrond = false, hvKnop = null, hvAanDek = false, hvIms = null, hvDraai = 0,
 let hvDeur = [0, 1].map(() => ({ open: false, wil: false, u: 0 }));   // de deuren in de muur links en rechts: wat jij koos, of hij nu open hoort te zijn, en hoe ver hij open is
 function hvAan(){ return !!(level && level.verfhof && level.verfhof.haven && !sandbox); }
 function vhMaten(lv){ VERFHOF = lv && lv.verfhof && lv.verfhof.haven ? HAVEN : VERFHOF_HOF; }
-const HV_PLATEN = ['wal', 'deur', 'kist_rood', 'schuilplek', 'molen', 'aanbouw', 'rad', 'waterbak', 'val_straal', 'val_kop', 'val_staart', 'val_plons', 'tandrad', 'goot', 'pakhuis', 'boot', 'boot_spiegel', 'boot_ver', 'boot_voor', 'steiger', 'steiger_onder', 'grondvoet', 'voor_netten', 'voor_lading', 'balen', 'vuurpaal', 'meerpaal', 'amforen', 'nettenrek', 'kist',
+const HV_PLATEN = ['wal', 'deur', 'kist_rood', 'schuilplek', 'molen', 'aanbouw', 'rad', 'waterbak', 'val_straal', 'val_kop', 'val_staart', 'val_plons', 'tandrad', 'goot', 'pakhuis', 'boot', 'boot_spiegel', 'boot_ver', 'boot_voor', 'steiger', 'steiger_onder', 'voor_netten', 'voor_lading', 'balen', 'vuurpaal', 'meerpaal', 'amforen', 'nettenrek', 'kist',
                    'ver', 'oever', 'water', 'golf_1', 'golf_2', 'golf_3', 'golf_4', 'huizen_l', 'huizen_r'];
 const hvIm = s => vhIm(HAVEN.map + s);
 function hvLaad(){
+  hvVecht = false;
   hvDeur.forEach(d => { d.open = d.wil = false; d.u = 0; }); hvStroomt = true; hvV = hvNat = 1; hvBak = {}; hvG = { fase: null, y0: null }; hvGZ = 0; hvGDk = { t: 0, z: 0, n: 0 };
   HV_PLATEN.forEach(hvIm); [1, 3, 4, 5].forEach(vhDoekIm);
   ['hof/hof_muur_rechts', 'hof/hof_deurblok', 'hof/hof_deur_dicht', 'hof/pilaar_a1', 'hof/trapwand_links', 'hof/trapwand_rechts', 'hof/aarde_links', 'hof/aarde_rechts', 'kelder/kelder_achterwand_a_kaal', 'kelder/kelder_vloer_a', 'kelder/kelder_plafond', 'kelder/kelder_eindmuur', 'brug/brug_straat', 'brug/brug_band_a', 'brug/brug_band_b',
@@ -70230,10 +70231,14 @@ function hvMuur(x){ const a = vhA(x) + HAVEN.nul, U = HAVEN.wal; return Math.min
 // een vijand loopt achter Amir aan naar beneden: van de kade de boot in, en rechts van de boot op de steiger (Tom, 30-12-2026). Geeft de kant waar hij heen moet, of 0
 function hvAfKant(s){
   if (!hvAan() || s.chaser || (s.air || 0) > 0 || vloerBij(playerX(), ph) > (s.base || 0) - 100) return 0;   // de chaser springt zelf (BAN_GJ)
-  const b = s.base || 0, a = vhA(s.x) + HAVEN.nul, naar = playerX() < s.x ? -1 : 1;
-  if (Math.abs(b - vhStraatH()) < 4) return a > HAVEN.rand.l && naar < 0 ? -1 : 0;
+  const b = s.base || 0, a = vhA(s.x) + HAVEN.nul;
+  if (Math.abs(b - vhStraatH()) < 4) return a > HAVEN.wal.spiegel / 2 ? -1 : 1;
   return Math.abs(b - hvYH(HAVEN.boot[2])) < 4 ? 1 : 0;
 }
+// brengt een trede op x de chaser bij Amir? De kist en de luifel links gaan alleen naar de straat links, de rest naar de boot en de kade: ertussen is de boeg dicht
+function hvTrede(x){ if (!hvAan()) return true; const links = q => vhA(q) + HAVEN.nul < HAVEN.boot[0] + 0.3; return links(x) === links(playerX()); }
+// Amir staat hoger en bijna recht boven hem, en hij kan er niet bij: dan blijft hij onder hem staan kijken
+function hvWachtOnder(s){ return hvAan() && !s.chaser && Math.abs(playerX() - s.x) < 0.7 * CHAR_H && vloerBij(playerX(), ph) > (s.base || 0) + 100; }
 // het rad loopt op het water: zet je het af, dan loopt het langzaam uit, en weer aan komt het langzaam op gang
 function hvStap(dt){
   if (!hvAan()) return;
@@ -70508,7 +70513,24 @@ function hvMixZet(zien){
 function hvSluisBij(b, px, hh){ return hvAan() && b.hof === 'molen' && Math.abs(px - HAVEN.tandrad.x) < BINNEN.vang * 1.3 && Math.abs(hh) < 12 ? { soort: 'sluis', x: HAVEN.tandrad.x, h: 0 } : null; }
 function hvSluisE(){ hvStroomt = !hvStroomt; flashHint(hvStroomt ? 'The water runs again: the wheel starts to turn' : 'The water stops: the wheel slows down', 3000); }
 // de knop onder die van het licht: de steiger van hout of van gewone grond, om te vergelijken (tot Tom kiest)
+// een proefgevecht (de knop Fight, alleen in Stad 27): vijanden op alle drie de lagen, die Amir meteen zoeken. Nog een keer drukken haalt ze weg
+const HV_VECHT = [['bandiet', 27.4, 0.21], ['bandiet', 16.2, 2.148], ['chaser', 25.6, 2.148], ['kruisboogbandiet', 30.6, 0.21], ['bandiet', 5.2, 0.21]];
+let hvVechtKnop = null, hvVecht = false;
+function hvVechtZet(aan){
+  hvVecht = aan; bandieten.length = 0; kruisbogen.length = 0; krbPijlen.length = 0; if (!aan) return;
+  banLaad(); banLaadIdle(false); banLaadIdle('as'); banLaadChaser();
+  for (const [k, a, y] of HV_VECHT){
+    const x = vhX(a - HAVEN.nul), side = x < playerX() ? -1 : 1, s = k === 'kruisboogbandiet' ? makeKruisboog(x, side) : makeBandiet(x, side, false, false, false, false, false, null, null);
+    s.base = hvYH(y); s.vrij = false; s.zicht = false; if (k === 'chaser') s.chaser = true;
+    (k === 'kruisboogbandiet' ? kruisbogen : bandieten).push(s);
+  }
+}
+function hvVechtKnopZet(zien){
+  if (!hvVechtKnop){ if (!zien) return; hvVechtKnop = vhKnop.cloneNode(false); hvVechtKnop.id = 'havenvecht'; hvVechtKnop.style.top = '216px'; hvVechtKnop.addEventListener('click', e => { e.preventDefault(); hvVechtKnop.blur(); hvVechtZet(!hvVecht); vhKnopZet(); }); document.body.appendChild(hvVechtKnop); }
+  hvVechtKnop.style.display = zien ? '' : 'none'; const t = 'Fight: ' + (hvVecht ? 'on' : 'off'); if (hvVechtKnop.textContent !== t) hvVechtKnop.textContent = t;
+}
 function hvKnopZet(zien){
+  hvVechtKnopZet(zien);
   hvMixZet(zien);
   if (!hvKnop){ if (!zien) return; hvKnop = vhKnop.cloneNode(false); hvKnop.id = 'havensteiger'; hvKnop.style.top = '144px'; hvKnop.addEventListener('click', e => { e.preventDefault(); hvKnop.blur(); hvGrond = !hvGrond; vhKnopZet(); }); document.body.appendChild(hvKnop); }
   hvKnop.style.display = zien ? '' : 'none'; const t = 'Jetty: ' + (hvGrond ? 'Ground' : 'Wood'); if (hvKnop.textContent !== t) hvKnop.textContent = t;
@@ -70909,7 +70931,10 @@ function hvDeurStap(dt){
     d.u = Math.max(0, Math.min(1, d.u + (wil ? dt / 0.40 : -dt / 0.30))); });
 }
 function hvVoor(m0){ const m = hvMaat(m0), bv = hvIm('boot_voor');
-  if (hvAanDek && imgReady(bv)){ ctx.save(); ctx.beginPath(); ctx.rect(m.x(vhA(playerX()) + HAVEN.nul - 0.5), m.y(-0.1), 1.0 * m.A, 1.16 * m.A); ctx.clip(); hvZet(bv, m, 12.5, 1.5 - 3.402 + 500 / 216, 10.1, 160 / 216); hvTouwen(m); ctx.restore(); }
+  // de zijkant van de boot voor de voeten langs van wie aan dek staat: Amir, en elke vijand
+  const dekH = hvYH(HAVEN.boot[2]), dek = hvAanDek ? [vhA(playerX()) + HAVEN.nul] : [];
+  for (const L of [bandieten, kruisbogen]) for (const v of L) if (Math.abs((v.base || 0) - dekH) < 4) dek.push(vhA(v.x) + HAVEN.nul);
+  if (dek.length && imgReady(bv)){ ctx.save(); ctx.beginPath(); for (const a of dek) ctx.rect(m.x(a - 0.5), m.y(-0.1), 1.0 * m.A, 1.16 * m.A); ctx.clip(); hvZet(bv, m, 12.5, 1.5 - 3.402 + 500 / 216, 10.1, 160 / 216); hvTouwen(m); ctx.restore(); }
   if (vhGootA > 0) vhGootPijl(m0);
   // de zwarte voorlaag, vlak voor de camera (HAVEN.voor), alleen bij de trappen
   const cam = vhA(world) + HAVEN.nul; for (const [n, mid, y, b, h, f] of HAVEN.voor){ ctx.save(); if (mid > 28) ctx.globalAlpha *= 1 - hvGZ; hvZet(hvIm(n), m, mid - b / 2 + (mid - cam) * VHV.par, y, b, h, f); ctx.restore(); } }
@@ -87306,7 +87331,7 @@ function banOpZoekKant(s, d, doelH, halfL, diepte){
   for (let dd = 0, ver = banOpZoekVer(); dd <= ver; dd += 16){
     const x = s.x + d * dd;
     const f = vloerBij(x, b0 + BAN_OP.max);
-    if (f > b0 + BAN_OP.stap && f <= b0 + BAN_OP.max && f <= doelH + 30){
+    if (f > b0 + BAN_OP.stap && f <= b0 + BAN_OP.max && f <= doelH + 30 && hvTrede(x)){
       // de landingsplek: een stukje voorbij de rand, maar op de trede zelf (een smalle trede: het midden ervan)
       let eind = x;
       for (let e = 16; e <= halfL * 2 + BAN_OP.voor + 80; e += 16){ const xe = x + d * e; if (Math.abs(vloerBij(xe, f) - f) > 2 || gatOp(xe, f)) break; eind = xe; }
@@ -87350,6 +87375,11 @@ function banOpDoel(s, naarJe, dt){
   if (s.opZoekT > 0 && s.opZoek !== undefined) return s.opZoek;
   s.opZoekT = BAN_OP.elke;
   const doelH = banOpDoelH(s), halfL = BAN_LIJF.half * banScale();
+  if (hvAan()){                                      // de haven heeft naar beide kanten treden: de dichtstbijzijnde, en daar blijft hij bij (anders draait hij onder Amir heen en weer)
+    const zoek = d => banOpZoekKant(s, d, doelH, halfL), l = s.opKant ? null : zoek(-1), r = s.opKant ? null : zoek(1);
+    const h = s.opKant ? zoek(s.opKant) : l && (!r || Math.abs(l.rand - s.x) < Math.abs(r.rand - s.x)) ? l : r;
+    s.opKant = h ? h.d : 0; return (s.opZoek = h);
+  }
   let z = banOpZoekKant(s, naarJe, doelH, halfL);
   if (!z && Math.abs(playerX() - s.x) < banOpTerug()) z = banOpZoekKant(s, -naarJe, doelH, halfL);   // zijn doel boven hem: de andere kant
   s.opZoek = z;
@@ -87358,7 +87388,7 @@ function banOpDoel(s, naarJe, dt){
 // de klimsprong beginnen: kort hurken aan de voet
 function banOpStart(s, z){
   banSet(s, 'afzet'); s.frame = BAN_GJ.afzetVan; s.face = z.d; s.gjDir = z.d; s.gjT = 0; s.knock = 0;
-  s.gjOpL = { x: z.x1, base: z.f }; s.gjOp = 0; s.opZoek = null; s.opZoekT = 0; s.arnOver = !!z.over;   // over: over de bres (arnBresOver)
+  s.gjOpL = { x: z.x1, base: z.f }; s.gjOp = 0; s.opKant = 0; s.opZoek = null; s.opZoekT = 0; s.arnOver = !!z.over;   // over: over de bres (arnBresOver)
 }
 // los: de boog naar de trede (zijn vloer blijft de oude tot hij erop neerkomt; s.gjOp is hoeveel hoger hij landt)
 function banOpLos(s){
@@ -88034,10 +88064,10 @@ function updateBandiet(s, dt, plats, cliff){
     }
     loop = gd; s.face = gd;
   }
-  const hvAf = hvAfKant(s);
+  const hvAf = hvAfKant(s); if (hvWachtOnder(s)){ banSet(s, 'look'); return; }
   if (hvAf){                                         // de haven: gewoon over de rand lopen, en dan valt hij (BAN_DROP)
     loop = hvAf; s.face = hvAf;
-    if (dropAhead(s.x + hvAf * halfL, s.base || 0)){
+    if (dropAhead(s.x + hvAf * (halfL + 15), s.base || 0)){
       s.x += hvAf * BAN_RUN_SPD * tempo * dt; const f = vloerBij(s.x, s.base || 0);
       if (f < (s.base || 0) - 30){ s.dropping = true; s.air = s.base - f; s.airV = 0; s.base = f; }
       return;
