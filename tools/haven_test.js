@@ -2,14 +2,14 @@
 // balen, kajuit, kade, de kraam op naar de galerij, alle deuren (pakhuis en molen, elk met twee), het tandrad dat het water stopt, een
 // ander venster, een worp op de steiger, en aan boord (niet eraf lopen, de loopplank, overal kunnen springen). Fouten in de console en 404's tellen mee. Zie notities/haven.md.
 //
-//   node tools/haven_test.js                alles, of een deel: lopen, springen, boot, geluid, deuren (naast elkaar gaat sneller)
+//   node tools/haven_test.js                alles, of een deel: lopen, springen, boot, geluid, deuren, geheim, mwenge (naast elkaar gaat sneller)
 //   node tools/haven_test.js foto <map>     schermbeelden van 1920x1080: vijf plekken bij dag, en de molen bij avond en nacht
 const fs = require('fs'), path = require('path'), http = require('http'), { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..'), deel = process.argv[2] || 'alles', map = process.argv[3] || '.';
 const T = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.mp3': 'audio/mpeg' };
 let mis = 0;
 const zeg = (ok, naam, uit) => { if (!ok) mis++; console.log((ok ? 'OK    ' : 'FOUT  ') + naam + (uit ? '  ' + JSON.stringify(uit) : '')); };
-async function start(w, h){
+async function start(w, h, wapen){
   const s = http.createServer((q, r) => { const p = path.join(ROOT, decodeURIComponent(q.url.split('?')[0]));
     if (!p.startsWith(ROOT)){ r.writeHead(403); return r.end(); }
     fs.readFile(p, (e, d) => { if (e){ r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': T[path.extname(p)] || 'application/octet-stream' }); r.end(d); }); });
@@ -19,7 +19,7 @@ async function start(w, h){
   p.on('response', r => { if (r.status() >= 400 && r.url().startsWith(eigen)) fout.push(r.status() + ' ' + r.url().slice(eigen.length)); });
   await p.goto(eigen + '/index.html');
   await p.waitForFunction(() => typeof setLevel === 'function' && typeof STAD_LEVELS !== 'undefined', null, { timeout: 120000 }); await p.waitForTimeout(1500);
-  await p.evaluate(() => { setLevel(STAD_LEVELS.indexOf(STAD_27), STAD_LEVELS); beginPlay('medium'); });
+  await p.evaluate(w => { setLevel(STAD_LEVELS.indexOf(STAD_27), STAD_LEVELS); if (w){ duoKeuze.wapen = w; wapenKeuzeLevel(STAD_27); } beginPlay('medium'); }, wapen);
   await p.waitForFunction(() => running && !laadWacht && vhStartLv === level, null, { timeout: 90000 }); await p.waitForTimeout(600);
   return { p, K: p.keyboard, fout, stop: async () => { zeg(!fout.length, 'geen fouten of 404', fout.slice(0, 5)); await b.close(); s.close(); },
     // op plek a (Amir van het ontwerp, 0 tot 33), met zijn voeten op y (0,21 is de straat, 2,148 de steiger)
@@ -125,12 +125,13 @@ async function geheim(){
   await p.evaluate(() => { window.__weg = []; const o = hvGPlek; hvGPlek = (x, y, h) => { if (hvG.fase === 'bak' && hvG.k == null) window.__balk = hvGZ; window.__weg.push([x, y, !!stadTrapFade, hvG.fase, hvG.deel, performance.now()]); o(x, y, h); }; });
   // te vroeg springen doet niets, en springen zonder naar rechts ook niet; pas in het raam, naar rechts, gaat hij door de muur
   const hoek = h => op(h => hvBakPlek(HAVEN.geheim.bak).h > h, h), druk = async () => { await K.down('ArrowRight'); await p.waitForTimeout(40); await K.press('ArrowUp', { delay: 60 }); await K.up('ArrowRight'); };
-  await hoek(5); await druk(); await hoek(20); const vroeg = await p.evaluate(() => hvG.fase === 'bak' && hvG.k == null && hvGZ === 0 && hvKring.some(q => q.k)); await K.press('ArrowUp', { delay: 60 }); await p.waitForTimeout(200);
+  await hoek(5); await druk(); await hoek(21); const vroeg = await p.evaluate(() => hvG.fase === 'bak' && hvG.k == null && hvGZ === 0 && hvKring.some(q => q.k)); await K.press('ArrowUp', { delay: 60 }); await p.waitForTimeout(200);
   zeg(vroeg && await p.evaluate(() => hvG.fase === 'bak' && hvG.k == null), 'te vroeg of zonder naar rechts gebeurt er niets, en er is een rimpel'); await druk();
   zeg(await op(() => hvG.fase === 'kamer', null, 6000), 'op tijd naar rechts springen brengt je in de ruimte');
   const weg = await p.evaluate(() => { const L = window.__weg, S = HAVEN.geheim; let d = 0, bij = null; for (let i = 1; i < L.length; i++){ const e = Math.hypot(L[i][0] - L[i - 1][0], L[i][1] - L[i - 1][1]); if (e > d){ d = e; bij = [i, L.length, L[i][3], L[i][4], Math.round(L[i][5] - L[i - 1][5])]; } } const r = L.find(q => q[3] === 'val' && q[4] === 1); return { d: +d.toFixed(2), bij, zwart: L.some(q => q[2]), balen: !!r && Math.abs(r[0] - S.balen[0]) < 0.3 && Math.abs(r[1] + S.zit - S.balen[1]) < 0.02, balk: window.__balk }; });
   zeg(weg.d < 0.35 && !weg.zwart && weg.balen && weg.balk === 0, 'hij valt er in een lijn heen, op de balen, zonder zwart beeld, en de muur is dicht tot je springt', weg); await p.waitForTimeout(700);
   await K.down('ArrowRight'); await p.waitForTimeout(1500); await K.up('ArrowRight'); const r = await g.waar(); zeg(r.a < 31.72 && Math.abs(r.y - 2.62) < 0.03, 'je kunt niet door de muur lopen', r);
+  await springKamer(g);
   await K.press('e', { delay: 60 }); zeg(await op(() => goud === 35, null, 3000), 'de kist geeft 35 goud', await p.evaluate(() => goud)); await K.press('e', { delay: 60 }); await p.waitForTimeout(400); zeg(await p.evaluate(() => goud === 35), 'en maar een keer');
   // een teamgenoot: buiten zie je hem niet in de bak of de ruimte, samen in de ruimte wel; en zelf zie je hem buiten altijd
   zeg(await p.evaluate(() => { const f = hvG.fase, uit = [0, 1, 2].map(vb => hvGAnderWeg({ vb })); hvG.fase = null; const buiten = [0, 1, 2].map(vb => hvGAnderWeg({ vb })); hvG.fase = f; return uit.join() + ' ' + buiten.join(); }) === 'false,true,false false,true,true', 'wie ziet wie');
@@ -145,6 +146,23 @@ async function geheim(){
   await p.evaluate(() => { hvDraai += 60 / 180 * Math.PI; }); await op(() => !hvG.fase, null, 15000); await op(() => onGround && !rol, null, 4000); await p.waitForTimeout(300);
   const l = await g.waar(); zeg(laat && l.og && Math.abs(l.y - 0.21) < 0.03 && l.a < 24.6 && await p.evaluate(() => window.__dicht === 0 && !hvG.fase), 'niet gesprongen: de bak laat je links op straat weer los', l); zeg(await p.evaluate(v => lives === v, na), 'en maar een keer per rit');
   zeg(await p.evaluate(() => { const w = lives, g = hvG; lives = 0.5; hvG = { fase: 'bak', adem: 9.9, x: 26 }; for (let i = 0; i < 20; i++) hvGLucht(0.1, { x: 26, y: 1.6 }, hvBakken[3]); const u = lives, o = hvG.op; hvG = g; lives = w; drawLives(); return o != null && u === 0.5; }), 'het laatste halve leven neemt het nooit');
+  await g.stop();
+}
+// in de ruimte: springen kan, hij komt niet door het plafond, en wie op de steiger loopt blijft op de steiger
+async function springKamer({ p, K }){
+  await p.evaluate(() => { window.__h = []; window.__klok = setInterval(() => __h.push([ph - hvGVloer(), onGround]), 16); }); await K.press('ArrowUp', { delay: 60 }); await p.waitForTimeout(1300);
+  const s = await p.evaluate(() => { clearInterval(__klok); return { hoog: +(Math.max(...__h.map(q => q[0])) / CHAR_H).toFixed(2), neer: onGround && Math.abs(ph - hvGVloer()) < 2, fase: hvG.fase, steiger: +(HAVEN.straat - terrainH(vhX(17 - HAVEN.nul)) / CHAR_H).toFixed(3) }; });
+  zeg(s.hoog > 0.5 && s.hoog < 0.85 && s.neer && s.fase === 'kamer', 'in de ruimte kun je springen', s); zeg(s.steiger === 2.148, 'en de mensen op de steiger blijven op hun eigen vloer', s.steiger);
+}
+// hetzelfde met Mwenge: door het gat en over de balen in de beelden van zijn eigen koprol, en ook links op straat rolt hij door
+async function mwenge(){
+  const g = await start(1440, 900, 'vuur'), { p, K } = g, op = (f, a, t = 20000) => p.waitForFunction(f, a, { timeout: t, polling: 16 }).then(() => true, () => false); zeg(await op(() => vuurAan()), 'met de fakkel is hij Mwenge');
+  const erin = async h => { await g.zet(27.4, 0.21, -1); await p.evaluate(() => { hvGN.aan = true; hvDraai = (-32 / 180 - 3 / HAVEN.rad.n * 2) * Math.PI; }); await p.waitForTimeout(200); const x = await p.evaluate(() => hvBakPlek(3).x); await g.zet(x + 0.02, 0.21, -1); await K.press('ArrowUp', { delay: 60 });
+    const in_ = await op(() => hvG.fase === 'bak' && hvG.t > 0.3, null, 4000); await p.evaluate(h => { hvDraai += (h - hvBakPlek(3).h) / 180 * Math.PI; window.__b = []; const o = window.__o || (window.__o = vaToon); vaToon = () => { const b = o(); if (hvGWeg() && hvG.rf >= 0) __b.push(b && b._va === va.data.sets.rol.b[HV_VUUR.beeld[hvG.rf]] ? HV_VUUR.beeld[hvG.rf] : -1); return b; }; }, h); return in_; };
+  const beelden = () => p.evaluate(() => ({ n: new Set(__b).size, mis: __b.filter(q => q < 0).length }));
+  const in_ = await erin(23); await K.down('ArrowRight'); await p.waitForTimeout(40); await K.press('ArrowUp', { delay: 60 }); await K.up('ArrowRight'); const k = await op(() => hvG.fase === 'kamer', null, 6000), b = await beelden(); zeg(in_ && k && b.n >= 5 && !b.mis, 'Mwenge rolt in zijn eigen beelden de ruimte in', b);
+  await p.waitForTimeout(700); await springKamer(g); await p.evaluate(() => { hvG = { fase: null, y0: null }; });
+  await p.waitForTimeout(1500); const in2 = await erin(196), uit = await op(() => !hvG.fase, null, 8000), c = await beelden(); await op(() => onGround && !rol, null, 4000); const w = await g.waar(); zeg(in2 && uit && c.n >= 4 && !c.mis && Math.abs(w.y - 0.21) < 0.03, 'en links op straat ook', { in2, ...c, ...w });
   await g.stop();
 }
 async function deuren(){
@@ -176,4 +194,4 @@ async function foto(){
   for (const [n, x, h] of [['13_molen_boven', -71300, 680], ['14_pakhuis_boven', -60600, 680]]){ await p.evaluate(([x, h]) => { world = x; ph = h; camFloor = h; onGround = true; camEase = null; camVast = true; }, [x, h]); await p.waitForTimeout(1500); await p.screenshot({ path: path.join(map, n + '.jpg'), type: 'jpeg', quality: 92 }); }
   await g.stop();
 }
-(async () => { if (deel === 'foto') await foto(); else for (const [n, f] of Object.entries({ lopen, springen, boot, geluid, deuren, geheim })) if (deel === 'alles' || deel === n) await f(); console.log(mis ? mis + ' fout' : 'alles goed'); process.exit(mis ? 1 : 0); })();
+(async () => { if (deel === 'foto') await foto(); else for (const [n, f] of Object.entries({ lopen, springen, boot, geluid, deuren, geheim, mwenge })) if (deel === 'alles' || deel === n) await f(); console.log(mis ? mis + ' fout' : 'alles goed'); process.exit(mis ? 1 : 0); })();
