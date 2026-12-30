@@ -80,7 +80,7 @@ def bron(soort, f, var=''):    # het beeld in de kleuren van een variant (chaser
         S = F.lees(f'bk/{"u" if soort == "u" else ""}{f:03d}.png').copy(); S[..., :3] *= S[..., 3:] / 255; S = cv2.resize(S, None, fx=KV, fy=KV, interpolation=cv2.INTER_AREA); S[..., :3] *= 255 / np.maximum(S[..., 3:], 1); S = np.clip(S, 0, 255)
         if not var: return S
         im = Image.fromarray(cv2.cvtColor(S.astype(np.uint8), cv2.COLOR_BGRA2RGBA))
-        im = joyembe(im, 40 if f >= 200 else f) if var == 'joyembe' and soort == 'c' else im if var == 'joyembe' else asK(im) if var == 'as' else elite(im, True)
+        im = joyembe(im, 40 if f >= 200 else f, f >= 270) if var == 'joyembe' and soort == 'c' else im if var == 'joyembe' else asK(im) if var == 'as' else elite(im, True)
         return cv2.cvtColor(np.array(im), cv2.COLOR_RGBA2BGRA).astype(np.float32)
     S = F.lees(f'bk/d{f:02d}.png')
     if not var: return S
@@ -99,13 +99,14 @@ def elite(im, clip=False):                 # tools/bandiet_elite_kleur.js, in Py
     uit = np.where(((v < .12) | huid)[..., None], p, np.where(met[..., None], G, D)); return Image.fromarray(np.dstack([uit, a[..., 3]]).clip(0, 255).astype(np.uint8))
 
 
-def joyembe(im, f):               # de kaki hoofddoek en de ketting, zoals tools/joyembe_maak.py bij zijn stand in idle_in
+def joyembe(im, f, op=False):               # de kaki hoofddoek en de ketting, zoals tools/joyembe_maak.py bij zijn stand in idle_in
     a = np.array(im).astype(float); h, sa, v = naar_hsv(a[..., :3]); bl = (a[..., 3] > 40) & (h > 195) & (h < 290) & (sa > .12); C = J.kop(bl) if f < 58 else F.OOG[max(f, 62)] * KV + KOPX
     yy, xx = np.mgrid[:bl.shape[0], :bl.shape[1]]
     P = np.array([(-13, 68), (37, 43), (34, -4)], float) + C; P[:2] += [-float(np.interp(f, [58, 64, 85], [0, 12, 26])), 0]; M = (P[0] + P[1]) / 2; t = np.linspace(0, 6.28, 40); bol = lambda r: [C + r * np.array([math.cos(q), math.sin(q)]) for q in t]
     def vlak(pt): z = np.zeros(bl.shape, 'uint8'); cv2.fillConvexPoly(z, cv2.convexHull(np.array(pt).astype('int32')), 1); return z
     ax = (M - C) / np.hypot(*(M - C)); m = bl & (vlak(bol(40) + [P[0], P[1], M + ax * 12, P[2] + (26, -12), P[2] + (24, 26)]) > 0)
     m |= bl & (yy < C[1] + 5 - .55 * np.maximum(0, xx - C[0] - 20)) & (np.abs(xx - C[0]) < 80)     # zijn hoofd en de knoop
+    if op: m |= bl & (yy < C[1] + 62) & (xx < C[0] - 4) & (xx > C[0] - 90)     # tilt hij zijn hoofd op, dan steekt de punt van zijn masker verder naar voren
     m = (cv2.morphologyEx(m.astype('uint8'), cv2.MORPH_CLOSE, np.ones((5, 5))) > 0) & bl; a[..., :3] = hertint(a[..., :3], m, **J.KAKI); b = Image.fromarray(a.clip(0, 255).astype('uint8'))
     return J.ketting(b, 'brand', 0, P, J.sjerp_hoek(np.array(b).astype(int), M) or 1.45, np.zeros(2), m)
 
