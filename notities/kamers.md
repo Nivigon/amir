@@ -3,7 +3,8 @@
 `KAMER`, `KAMER_SPUL`, `kamerAchter`, `kamerVoor`, `kamerStap`, `kamerEBij`, `kamerMaten`, `kmDak`, `kmLicht`, `kmSpul`; testlevel `STAD_23`
 
 Een binnenruimte met lagen op verschillende diepte, zoals de straat van Ishmul en de savanne, alleen minder ver. Tom miste binnen het
-gevoel van diepte (22-12-2026). **Stand: een proef.** De winkel, de kelder en de kamers van Co-op tekenen nog als vanouds.
+gevoel van diepte (22-12-2026). **Stand: een proef.** De winkelkamers van Duka en Bibi Shani staan alleen in
+Stad 23; de winkels, de kelder en de kamers van Co-op tekenen nog als vanouds.
 
 ## In een level
 
@@ -49,6 +50,30 @@ en onder de vloer zie je de stamkoppen van de verdieping; het licht uit de raamp
 **De vorm van de savannehutten.** De koepel zie je aan de lemen ringen rond het rookgat, de lichtbundel daaruit en de ronde rand van de
 doorgesneden muur vlak voor de camera. De ronde hut heeft een lage ronde muur met een rieten kegeldak op gebogen daksparren.
 
+## Winkels met diepte
+
+`KW`, `kwOpbouw`, `kwLinks`, `kwStap`, `kwShani`, `kwEBij`, `kwAmirIn`, `kwAmirUit`, `kmDuka`, `kmMat`, `kmRook`
+
+In Stad 23 staan voorbij de drie hutten twee huizen en twee koepelhutten, elk met een winkel van Duka of Bibi Shani. Het is dezelfde winkel
+als de gewone (`winkelMan`, `winkelGeheim`, `dukaBetrap`, het scherm `WKK`), alleen getekend als kamer. In het level, alles in X:
+
+- **winkel** `{ l, r, deur, duka, rug, spring, naar }`: de toonbank loopt van `l` tot `r`, het doek naar de achterkamer `naar` hangt op `deur`.
+- **shani** `{ X, flip }`: de plek van Bibi Shani. Elk bezoek heeft ze een nieuwe voorraad.
+- **terug** `{ X, naar, in }`: het doek in de achterkamer. **vol**: in een hut loop je tot in beide bogen.
+- **hutNr** bij `hut`: de hoeveelste hut van die soort in `props` (vanaf 0), als er meer staan.
+- `kisten: [{ kamer, X, goud }]` zet een kist in een kamer; `kamerKisten` rekent de plek uit.
+- Bij een ding: `toon` maakt plaats voor de open winkel, `balie` hoort bij de toonbank, `vlak` heeft geen schaduw, `hh` is een eigen hoogte.
+
+**De geheime kamer.** Amir loopt gewoon voor de toonbank langs. Springt hij tussen `spring` en `r` omhoog terwijl Duka met zijn rug naar hem toe
+staat, dan komt hij een laag dieper neer, achter de toonbank (`KW.achter`), die dan doorzichtig wordt. Bij het doek brengt E hem naar de
+achterkamer met de kist. Nog een sprong en hij staat weer aan de klantkant. Ziet Duka hem, dan gooit hij hem eruit.
+
+**Een wereld met Ishmul** (Tom, 30-12-2026). De muren krijgen de warme leemkleur van de stad (`KW.muur`) en plekken blote baksteen uit
+`gevel.png` (`steen1` tot `steen5`). Een nieuw stuk kies je uit wat er al is, en je legt de kamer naast Ishmul voor hij af is.
+
+De spullen staan in een eigen atlas (`v: 'winkel'` in `KAMER_SPUL`), die alleen laadt in een level met een winkelkamer (`kamerHeeftWinkel`).
+`python3 tools/kamer_winkel_bak.py` bakt hem uit bestaande plaatjes en drukt de rijen af; daarna `gen-offline-manifest.py`.
+
 ## De platen
 
 `python3 tools/kamer_bak.py <map met bronnen>` bakt `design/kamer/*.webp` en drukt `KAMER_SPUL` af. De bronnen zijn nu schermopnames van
@@ -75,6 +100,7 @@ De meubels en spullen komen uit `design/stad/binnen/`, `design/stad/gordijn/` en
 
 ## Nog niet
 
-- Een winkel met Duka, verdiepingen in een stadskamer. (Een bandiet werkt er wel, geprobeerd in de Maker.)
+- De winkels met diepte in Co-op, op Ishmul, Kofara en The Raid; ze staan alleen in Stad 23.
+- Verdiepingen in een stadskamer. Tom wil naar boven zonder E, met een trap opzij die zijn treden verbergt; het ontwerp ligt bij hem. (Een bandiet werkt er wel, geprobeerd in de Maker.)
 - De hoge koepelhut in de Maker.
 - De sandbox kent `kamer` niet. De Maker wel: zie "Kamers met diepte" in `notities/maker.md`.
