@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Het tijdelijke geluid van de brandende bandiet: de mix van film/geluid15.py (draai die eerst in de werkmap: bestaande spelgeluiden, Amirs eigen
-kreten en opnames uit ElevenLabs, met per laag de versie in KEUS), afgeknipt op de treffer. Schrijft sounds/vuur/brandbandiet_proef.mp3. Tom kiest nog de versies.
+"""Het geluid van de brandende bandiet: de mix van film/geluid15.py (draai die eerst in de werkmap: bestaande spelgeluiden, Amirs eigen
+kreten en opnames uit ElevenLabs, met per laag de versie in KEUS), afgeknipt op de treffer. Schrijft sounds/vuur/brandbandiet_proef.mp3. Versies en volumes zijn Toms keuze (30-12-2026).
 
   python3 tools/brandbandiet/geluid.py [werkmap]
 """
