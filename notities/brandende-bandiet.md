@@ -41,7 +41,7 @@ De tijden zijn die van de film; de treffer is `TR`, 0,56 s.
 
 ## Bouwen
 
-Bak altijd beide sets: `bak.py [werkmap]` en `bak.py [werkmap] licht`.
+Bak altijd beide sets: `bak.py [werkmap]` en `bak.py [werkmap] licht`. Daarna `stil.py [werkmap]` en `stil.py [werkmap] licht`, dan `regie.py` en `ogen.py`.
 `tools/brandbandiet/bak.py` bakt de goedgekeurde film (v3, `tools/brandbandiet/film/`) om. De werkmap met de geknipte beelden staat op
 `/mnt/project-files/torch-finisher/bouw/`, de originelen van Grok in `karakters/amir/vuur/brandbandiet/bron/`. Het geluid staat in lagen in
 `tools/brandbandiet/film/geluid15.py` (in de werkmap draaien, daarna `tools/brandbandiet/geluid.py`): de klap en de inslag, de krachtkreet, het schroeien als de fakkel erin
@@ -58,7 +58,7 @@ beeld komt Amir in beweging: tweede hand erbij en in een vloeiende beweging door
 De hele film duurt 8,4 s. Amir perst kort als hij versnelt en schreeuwt als de fakkel loskomt. "Moto husema" is Swahili voor "het vuur spreekt", de spreuk van de Mwenge (`notities/lore.md`).
 Tom, 30-12-2026: eerst uitademen, dan kort stil met alleen de hartslag, en dan pas de vlam en de versnelling; die drie lopen dus nooit in elkaar over.
 In de stilte is ook het vuur in zijn buik bijna uit en klopt het licht mee met de hartslag (`finHart`). Vanaf het overeind komen zakt al het andere geluid weg (`STIL` in
-`geluid15.py`), ook de muziek (`BRB.stil`, via `deurDemp`); op de vlam is alles in een keer terug. `BRB.adem` en `BRB.leun` laten Amir ademen en naar hem toe buigen. De stoom spuit in twee stralen uit zijn neus schuin naar beneden: hij blaast met kracht, dus de stoom stijgt niet (Tom, 30-12-2026). Na een wijziging in `regie.py` het geluid opnieuw maken: `geluid15.py`
+`geluid15.py`), ook de muziek (`BRB.stil`, via `deurDemp`); op de vlam is alles in een keer terug. `BRB.adem` laat Amir inademen; uitademen, buigen en "Moto husema" zeggen zijn eigen beelden (`tools/brandbandiet/stil.py`, `STIL_AMIR` en `STIL_BAN` in `regie.py`), net als de bandiet die trilt en zijn hoofd optilt. Na de vlam blijft het donker en verlicht het vuur zelf de grond (`BRB.vuurlicht`, `finDonker`); het daglicht komt pas terug als hij ligt. De stoom spuit in twee stralen uit zijn neus schuin naar beneden: hij blaast met kracht, dus de stoom stijgt niet (Tom, 30-12-2026). Na een wijziging in `regie.py` het geluid opnieuw maken: `geluid15.py`
 leest de momenten uit `regie.json`. `ogen.py` maakt roze oogwit uit de clip weer wit. Test: `node tools/brandbandiet_test.js`.
 
 ## Hierna

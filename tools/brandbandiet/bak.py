@@ -5,7 +5,7 @@ Leest film13.py en de uitgeknipte beelden (amirg.py, ban2.py) uit de werkmap van
 /mnt/project-files/torch-finisher/bouw/ en als kopie van de scripts in film/ hiernaast. Schrijft naar
 karakters/amir/vuur/brandbandiet/:
 
-  (daarna regie.py voor de timing en ogen.py voor het oogwit; verandert de film zelf, zet rij, tijd en boogT dan eerst in regie_film.json)
+  (daarna stil.py voor de beelden van de stilte, regie.py voor de timing en ogen.py voor het oogwit; verandert de film zelf, zet rij, tijd en boogT dan eerst in regie_film.json)
   regie.json              per 1/60 s waar alles staat (in filmpixels, ten opzichte van de voeten van de bandiet), en per cel zijn plek
   amir.webp               Amir (Baobab Smoke), per beeld een cel
   bandiet.webp            de gewone bandiet, plus _as (chaser), _elite (zwart) en _joyembe
@@ -80,7 +80,7 @@ def bron(soort, f, var=''):    # het beeld in de kleuren van een variant (chaser
         S = F.lees(f'bk/{"u" if soort == "u" else ""}{f:03d}.png').copy(); S[..., :3] *= S[..., 3:] / 255; S = cv2.resize(S, None, fx=KV, fy=KV, interpolation=cv2.INTER_AREA); S[..., :3] *= 255 / np.maximum(S[..., 3:], 1); S = np.clip(S, 0, 255)
         if not var: return S
         im = Image.fromarray(cv2.cvtColor(S.astype(np.uint8), cv2.COLOR_BGRA2RGBA))
-        im = joyembe(im, f) if var == 'joyembe' and soort == 'c' else im if var == 'joyembe' else asK(im) if var == 'as' else elite(im, True)
+        im = joyembe(im, 40 if f >= 200 else f) if var == 'joyembe' and soort == 'c' else im if var == 'joyembe' else asK(im) if var == 'as' else elite(im, True)
         return cv2.cvtColor(np.array(im), cv2.COLOR_RGBA2BGRA).astype(np.float32)
     S = F.lees(f'bk/d{f:02d}.png')
     if not var: return S
