@@ -34,7 +34,7 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
     await tas('ward_'); r = await bord(); meld(r.knop === 'Swap' && r.zin === 'ReplacesDormant Serpent Ward4 / 7' && await past() === 'amulet', 'Scorpion Ward gekozen: het vak licht op, en wat hij vervangt', r); await foto('ruil');
     await klik('#invgebruik'); meld(await p.evaluate(() => wardNu().s === 'schorpioen' && wardImmuun('schorpioen') && invUit === 'amulet' && invLijst().filter(k => k.startsWith('ward_')).length === 1), 'geruild, en schorpioenen doen je niets'); await foto('geruild', 900);
     r = await bord(); meld(r.knop === 'Take off', 'het vak heeft Take off', r);
-    await klik('#inveq [data-k=ring0]'); await klik('#invgebruik'); r = await bord(); meld(await p.evaluate(() => !ringOm('raaf') && ringStand().aan[0] === null) && r.naam === 'Empty ring slot' && r.kort === 'Something in your bag fits here.', 'de raaf af: een leeg vak, en de tas wijst aan wat past', r); await foto('ring_af', 350);
+    await klik('#inveq [data-k=ring0]'); await klik('#invgebruik'); r = await bord(); meld(await p.evaluate(() => !ringOm('raaf') && ringStand().aan[0] === null) && r.naam === 'Ring of Ravens' && r.knop === 'Equip', 'de raaf af: het vak leeg, en hij blijft gekozen in de tas', r); await foto('ring_af', 350);
     await klik('#inveq [data-k=ring1]'); await klik('#invgebruik'); await tas('ring_raaf'); r = await bord(); meld(await past() === 'ring0,ring1' && r.knop === 'Equip', 'twee lege ringvakken', r);
     await klik('#inveq [data-k=ring1]'); meld(await p.evaluate(() => ringStand().aan[1] === 'raaf' && !ringStand().aan[0]), 'klik op een vak dat oplicht: de ring zit daar'); await foto('rosa_landt', 500);
     await tas('ring_ijzer'); await klik('#invgebruik');
