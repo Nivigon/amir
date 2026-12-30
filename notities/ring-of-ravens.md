@@ -4,7 +4,7 @@ Een nieuw **rare** item (blauw, geen epic; Tom, 29-12-2026): een ring die een ra
 gevecht jaagt hij met je mee. **Stand:** een zeldzame drop van Joyembe in
 **Joyembe: Test 2** (speer), en bij de vuurspuwer standaard aan in **Mwenge 14: Ring of Ravens** (`VUUR_14`) en met de sandboxknop **Raven** (`#sbraaf`, `sbRaaf`). Meer dan de jager doet de ring niet: rare krijgt geen extra bonus.
 
-Nog te bouwen: de drop in Survival en Co-op (alles behalve de tutorial en The Back Streets), en de raaf bij de stokken.
+Nog te bouwen: de drop in Survival en Co-op (alles behalve de tutorial en The Back Streets).
 
 ## De ring en de drop (`RING`, `joyRingStap`)
 
@@ -22,6 +22,8 @@ Nog te bouwen: de drop in Survival en Co-op (alles behalve de tutorial en The Ba
 `design/raaf/schouder_speer.json` (`python3 tools/raaf_schouder_speer.py`, uit de zonekaarten van Mkuki) zegt per beeld waar zijn schouder is, vlak achter de schuine band: staan, rennen,
 sluipen, bukken, springen en de flinch. In een aanval, een rol of een worp is er geen plek en vliegt ze los boven hem. De plek is gerekend vanaf zijn voeten (`b`), want elk
 beeld heeft een ander canvas. Zijn er nieuwe beelden van Amir met de speer, draai het script dan opnieuw.
+
+Met de **stokken** (`ROSA.stok`, sinds Test 121) is haar plek een vaste afstand vanaf het amulet op zijn borst (`amulet.json`): staan, idle, rennen, sluipen en springen.
 
 ## De naam: Waridi en Rosa
 
