@@ -123,9 +123,13 @@ async function geheim(){
   await spring(4); zeg(await p.evaluate(() => !hvG.fase && onGround && ph > -5), 'in een gewone bak kun je niet springen');
   await spring(3); zeg(await p.evaluate(() => hvG.fase === 'bak' && exeAmirWeg() && !!hvGBeeld && hvG.x > 26), 'in de bak met de spijker wel, en de haven tekent je erin');
   await p.evaluate(() => { window.__weg = []; const o = hvGPlek; hvGPlek = (x, y, h) => { if (hvG.fase === 'bak' && hvG.k == null) window.__balk = hvGZ; window.__weg.push([x, y, !!stadTrapFade, hvG.fase, hvG.deel, performance.now()]); o(x, y, h); }; });
-  zeg(await op(() => hvG.fase === 'kamer'), 'onderin kiept hij je de ruimte in');
+  // te vroeg springen doet niets, en springen zonder naar rechts ook niet; pas in het raam, naar rechts, gaat hij door de muur
+  const hoek = h => op(h => hvBakPlek(HAVEN.geheim.bak).h > h, h), druk = async () => { await K.down('ArrowRight'); await p.waitForTimeout(40); await K.press('ArrowUp', { delay: 60 }); await K.up('ArrowRight'); };
+  await hoek(5); await druk(); await hoek(20); const vroeg = await p.evaluate(() => hvG.fase === 'bak' && hvG.k == null && hvGZ === 0 && hvKring.some(q => q.k)); await K.press('ArrowUp', { delay: 60 }); await p.waitForTimeout(200);
+  zeg(vroeg && await p.evaluate(() => hvG.fase === 'bak' && hvG.k == null), 'te vroeg of zonder naar rechts gebeurt er niets, en er is een rimpel'); await druk();
+  zeg(await op(() => hvG.fase === 'kamer', null, 6000), 'op tijd naar rechts springen brengt je in de ruimte');
   const weg = await p.evaluate(() => { const L = window.__weg, S = HAVEN.geheim; let d = 0, bij = null; for (let i = 1; i < L.length; i++){ const e = Math.hypot(L[i][0] - L[i - 1][0], L[i][1] - L[i - 1][1]); if (e > d){ d = e; bij = [i, L.length, L[i][3], L[i][4], Math.round(L[i][5] - L[i - 1][5])]; } } const r = L.find(q => q[3] === 'val' && q[4] === 1); return { d: +d.toFixed(2), bij, zwart: L.some(q => q[2]), balen: !!r && Math.abs(r[0] - S.balen[0]) < 0.3 && Math.abs(r[1] + S.zit - S.balen[1]) < 0.02, balk: window.__balk }; });
-  zeg(weg.d < 0.35 && !weg.zwart && weg.balen && weg.balk === 0, 'hij valt er in een lijn heen, op de balen, zonder zwart beeld, en de muur is dicht tot de bak de balk raakt', weg); await p.waitForTimeout(700);
+  zeg(weg.d < 0.35 && !weg.zwart && weg.balen && weg.balk === 0, 'hij valt er in een lijn heen, op de balen, zonder zwart beeld, en de muur is dicht tot je springt', weg); await p.waitForTimeout(700);
   await K.down('ArrowRight'); await p.waitForTimeout(1500); await K.up('ArrowRight'); const r = await g.waar(); zeg(r.a < 31.72 && Math.abs(r.y - 2.62) < 0.03, 'je kunt niet door de muur lopen', r);
   await K.press('e', { delay: 60 }); zeg(await op(() => goud === 35, null, 3000), 'de kist geeft 35 goud', await p.evaluate(() => goud)); await K.press('e', { delay: 60 }); await p.waitForTimeout(400); zeg(await p.evaluate(() => goud === 35), 'en maar een keer');
   // een teamgenoot: buiten zie je hem niet in de bak of de ruimte, samen in de ruimte wel; en zelf zie je hem buiten altijd
@@ -134,6 +138,10 @@ async function geheim(){
   zeg(await op(() => { const b = binnenBij(world); return b && b.hof === 'molen' && onGround && !hvG.fase; }, null, 5000), 'door het luik sta je in de molen');
   // en er weer uit springen zolang de bak nog boven de kade is
   await p.waitForTimeout(700); await nagel(true); await spring(3); const in_ = await p.evaluate(() => hvG.fase); await p.waitForTimeout(150); await K.press('ArrowUp', { delay: 60 }); await op(() => !hvG.fase, null, 2000); await op(() => onGround, null, 4000); const w = await g.waar(); zeg(in_ === 'bak' && w.og && Math.abs(w.y - 0.21) < 0.03 && await p.evaluate(() => !hvG.fase), 'je kunt er ook weer uit springen', w);
+  // de rit uitzitten: te laat springen doet niets, de muur blijft dicht en links boven de kade rolt hij de straat op
+  await p.waitForTimeout(500); await nagel(true); await spring(3); await p.evaluate(() => { window.__dicht = 0; const o = hvGStap; hvGStap = d => { o(d); window.__dicht = Math.max(window.__dicht, hvGZ); }; hvDraai += 45 / 180 * Math.PI; }); await hoek(42); await druk(); await p.waitForTimeout(300);
+  const laat = await p.evaluate(() => hvG.fase === 'bak' && hvG.k == null); await p.evaluate(() => { hvDraai += 80 / 180 * Math.PI; }); await p.evaluate(() => { hvDraai += 40 / 180 * Math.PI; }); await op(() => !hvG.fase, null, 15000); await op(() => onGround && !rol, null, 4000); await p.waitForTimeout(300);
+  const l = await g.waar(); zeg(laat && l.og && Math.abs(l.y - 0.21) < 0.03 && l.a < 24.6 && await p.evaluate(() => window.__dicht === 0 && !hvG.fase), 'niet gesprongen: de bak laat je links op straat weer los', l);
   await g.stop();
 }
 async function deuren(){
