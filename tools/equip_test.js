@@ -1,15 +1,17 @@
-// Het draagscherm (EQ, Test 121).   node tools/equip_test.js [speer|stok|vuur] [uitmap] [breed hoog]
+// Het draagscherm (EQ, Test 121).   node tools/equip_test.js [speer|stok|vuur] [uitmap] [breed hoog] [klein]
+// klein: met de kleine spriteset, en dan moet Amir op het doek toch de grote frames krijgen (eqGroot).
 // Zonder wapen: alle drie na elkaar. Met een uitmap ook beelden van het scherm in elke stand.
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
-const ROOT = path.resolve(__dirname, '..'), [WAPEN, UIT, BR, HO] = process.argv.slice(2);
+const ROOT = path.resolve(__dirname, '..'), [WAPEN, UIT, BR, HO, SET] = process.argv.slice(2);
 const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.json': 'application/json', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2' };
 let mis = 0; const meld = (ok, t, i) => { if (!ok) mis++; console.log((ok ? 'OK   ' : 'FOUT ') + t + (i === undefined ? '' : '  ' + JSON.stringify(i))); };
 if (UIT) fs.mkdirSync(UIT, { recursive: true });
 const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0]));
   fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'Content-Type': TYPE[path.extname(f)] || 'application/octet-stream' }); r.end(e ? '' : d); }); }).listen(0, async () => {
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: +BR || 1280, height: +HO || 720 } });
-  p.on('pageerror', e => meld(false, 'fout in de pagina: ' + e.message)); p.on('response', r => { if (r.status() === 404) meld(false, '404 ' + r.url()); });
+  p.on('pageerror', e => meld(false, 'fout in de pagina: ' + e.message)); p.on('response', r => { if (r.status() === 404 && !(SET && r.url().includes('/klein/'))) meld(false, '404 ' + r.url()); });
   await p.route('**/script.google.com/**', r => r.abort());
+  if (SET) await p.addInitScript(s => localStorage.setItem('amir.beeld', s), SET);
   await p.goto('http://127.0.0.1:' + srv.address().port + '/index.html', { waitUntil: 'domcontentloaded' });
   await p.waitForFunction(() => typeof setLevel === 'function' && typeof TEST_121 !== 'undefined' && document.readyState === 'complete');
   const klik = sel => p.evaluate(s => { const e = document.querySelector(s); if (!e) throw new Error('niet gevonden: ' + s); e.click(); }, sel);
@@ -27,6 +29,7 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
     meld(await p.evaluate(() => ringOm('raaf') && ringOm('ijzer') && trkOm('grisgris') && wardNu().s === 'slang' && tasNiveau() === 4 && grisGrisKans() === 0.1), 'je begint met alles om');
     await p.evaluate(() => invUIOpen());
     await p.waitForFunction(() => { const c = document.getElementById('eqcv'); if (!c || !c.width) return false; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for (let i = 3; i < d.length; i += 400) if (d[i]) return true; return false; }, null, { timeout: 20000 }).then(() => meld(true, 'Amir staat op het doek'), () => meld(false, 'Amir staat niet op het doek'));
+    meld(await p.waitForFunction(() => { const F = eqAmir(eqCv.t); return F && (F.im.naturalWidth || F.im.width) === F.B.W; }, null, { timeout: 15000 }).then(() => true, () => false), 'Amir staat er in zijn grote frames');
     let r = await bord(); meld({ speer: 'Plainswalker', stok: 'Homefinder', vuur: 'Baobab Smoke' }[wapen] === r.naam && r.soort.startsWith('Blessing'), 'de Blessing heet naar de outfit', r); await foto('zegen', 1500);
     await tas('ward_'); r = await bord(); meld(r.knop === 'Swap' && r.zin === 'ReplacesDormant Serpent Ward4 / 7' && await past() === 'amulet', 'Scorpion Ward gekozen: het vak licht op, en wat hij vervangt', r); await foto('ruil');
     await klik('#invgebruik'); meld(await p.evaluate(() => wardNu().s === 'schorpioen' && wardImmuun('schorpioen') && invUit === 'amulet' && invLijst().filter(k => k.startsWith('ward_')).length === 1), 'geruild, en schorpioenen doen je niets'); await foto('geruild', 900);

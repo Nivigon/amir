@@ -57,7 +57,7 @@ watermolen (het rad draait door een gleuf in de kade), en de trap weer omhoog.
 - Bak 3 heeft een gouden spijker in de band (in `hvBakTeken`). Alleen in die bak kun je springen, met een plons (`plons.mp3`, druppels en een kroon). Je zit er dan
   gehurkt in en steekt er met je hoofd bovenuit; springen haalt je er weer uit zolang de bak boven de kade is (`hvGSprong`).
 - In `'bak'` en `'val'` tekent de haven Amir zelf (`hvGAmir`, met het beeld uit `hvGBeeld`): achter de bak, de kade en de pilaar. De gewone Amir is dan weg (`exeAmirWeg`).
-- In de ruimte loopt en springt hij gewoon; `kop` houdt zijn hoofd onder het plafond. De lage vloer geldt alleen binnen de ruimte (`hvGBinnen` in `vhGrond`), anders zakken de mensen op de steiger mee.
+- In de ruimte loopt en springt hij gewoon; `kop` houdt zijn hoofd onder het plafond. `muur` houdt hem een halve lijfbreedte voor de rechter muur. De lage vloer geldt alleen binnen de ruimte (`hvGBinnen` in `vhGrond`), anders zakken de mensen op de steiger mee.
 - Met Amir erin kantelt de bak onderin niet vanzelf. Tussen de hoeken van `raam` (ongeveer 1 s, Tom 30-12-2026) kan hij eruit: naar rechts en springen tegelijk (`hvGSprong`, `hvGRechts`).
   Mwenge rolt in zijn eigen koprol: `HV_VUUR` zegt bij elk beeld van Amirs rol welk beeld van hem dezelfde houding heeft, en hoe ver hij daarin voorover hangt.
   Test iets nieuws hier altijd met allebei. Zijn vlam is uit zodra hij onder water is geweest.

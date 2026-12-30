@@ -34603,16 +34603,16 @@ function vaRuim(){
 function vaSpulVol(){ return vaFakkelNu() + (kalTrap() || ''); }   // wat hij heeft
 function vaSpulHand(){ const h = wapHand('vuur'); return h === null ? vaSpulVol() : h; }   // na een koop nog even het oude (WAPK)
 function vaSpulNu(){ const s = vaSpulHand(); return stokKwijt ? 'x' + s.replace(/\D/g, '') : vaVuurAan() ? s : s.replace(/\d|$/, 'u$&'); }   // wat hij in handen heeft; ontwapend (ONTW) is dat geen fakkel: 'x'
-function vaDoek(set, f, kl = vaOutfitNu(), spul = vaSpulNu()){
+function vaDoek(set, f, kl = vaOutfitNu(), spul = vaSpulNu(), K = VA_K){   // K: op welke maat (het draagscherm vraagt altijd 1, eqAmir)
   const zwaar = va.data.sets[set].b[f].k ? spul : spul.replace(/\d/, ''), trap = +zwaar.slice(-1) || 0, uit = zwaar.includes('u'), fak = zwaar.replace(/[u\d]/g, '');   // zonder kalebas in beeld maakt zijn stap niet uit
-  const id = kl.id + '|' + set + f + (zwaar ? '|' + zwaar : ''), soort = kl.id + '|' + zwaar.replace('u', ''); let c = va.doek.get(id);
+  const id = kl.id + '|' + set + f + (K !== VA_K ? '|' + zwaar + '|' + K : zwaar ? '|' + zwaar : ''), soort = kl.id + '|' + zwaar.replace('u', ''); let c = va.doek.get(id);
   if (!va.soort.has(soort)) vaRuim();              // een nieuwe upgrade: de beelden van een vorige weg
   va.soort.set(soort, vsKlok);
   if (c) return vaVul(c);
   const J = va.data, S = J.sets[set], e = S.b[f], vel = va.vel[set], q = vel.naturalWidth / S.w;
-  const [x0, y0, x1, y1] = vaKader(e, fak).map((n, i) => i < 2 ? Math.floor(n * VA_K) : Math.ceil(n * VA_K)), u = document.createElement('canvas');
+  const [x0, y0, x1, y1] = vaKader(e, fak).map((n, i) => i < 2 ? Math.floor(n * K) : Math.ceil(n * K)), u = document.createElement('canvas');
   u.width = x1 - x0; u.height = y1 - y0;
-  const g = u.getContext('2d'); g.imageSmoothingQuality = 'high'; g.setTransform(VA_K, 0, 0, VA_K, -x0, -y0);
+  const g = u.getContext('2d'); g.imageSmoothingQuality = 'high'; g.setTransform(K, 0, 0, K, -x0, -y0);
   const lijf = v => kl.zones ? g.drawImage(vaKleur(set, v, kl), v[4], v[5]) : g.drawImage(vel, v[0] * q, v[1] * q, v[2] * q, v[3] * q, v[4], v[5], v[2], v[3]);
   const ding = (naam, p, gx, gy) => { const I = naam.startsWith('fakkel_') ? vaFakkelMaat(naam, fak) : J.items[naam]; g.save(); g.translate(p[0], p[1]); g.rotate(p[2] * Math.PI / 180); const kb = trap && naam.startsWith('kalebas_'), b = kb ? KAL.buik : 1;
     g.drawImage(naam.startsWith('fakkel_') ? vaFakkelItem(naam, fak, uit) : va.item[kb ? naam + '_' + trap : naam], -gx - I.w * (b - 1) / 2, -gy, I.w * b, I.h); g.restore(); };
@@ -34630,12 +34630,12 @@ function vaDoek(set, f, kl = vaOutfitNu(), spul = vaSpulNu()){
   if (uit && hand && set !== 'flex'){              // met de fakkel uit is alleen zijn kop anders: bewaar alleen dat vakje, de rest deelt hij met het gewone beeld
     const I = vaFakkelMaat('fakkel_' + e.f[3], fak), a = e.f[2] * Math.PI / 180, X = [], Y = [];
     for (const x of [-I.g[0], I.w - I.g[0]]) for (const y of [-I.g[1], I.h * 0.7 - I.g[1]]){ X.push(e.f[0] + x * Math.cos(a) - y * Math.sin(a)); Y.push(e.f[1] + x * Math.sin(a) + y * Math.cos(a)); }
-    const kx = Math.max(x0, Math.floor((Math.min(...X) - 2) * VA_K)), ky = Math.max(y0, Math.floor((Math.min(...Y) - 2) * VA_K)), n = document.createElement('canvas');
-    n.width = Math.max(1, Math.min(x1, Math.ceil((Math.max(...X) + 2) * VA_K)) - kx); n.height = Math.max(1, Math.min(y1, Math.ceil((Math.max(...Y) + 2) * VA_K)) - ky);
-    n.getContext('2d').drawImage(u, x0 - kx, y0 - ky); c._u = vaDoek(set, f, kl, spul.replace('u', ''))._u; c._kop = n; c._kx = kx; c._ky = ky;
+    const kx = Math.max(x0, Math.floor((Math.min(...X) - 2) * K)), ky = Math.max(y0, Math.floor((Math.min(...Y) - 2) * K)), n = document.createElement('canvas');
+    n.width = Math.max(1, Math.min(x1, Math.ceil((Math.max(...X) + 2) * K)) - kx); n.height = Math.max(1, Math.min(y1, Math.ceil((Math.max(...Y) + 2) * K)) - ky);
+    n.getContext('2d').drawImage(u, x0 - kx, y0 - ky); c._u = vaDoek(set, f, kl, spul.replace('u', ''), K)._u; c._kop = n; c._kx = kx; c._ky = ky;
   }
-  c.complete = true; c.naturalWidth = Math.round(J.W * VA_K); c.naturalHeight = Math.round(J.H * VA_K); c._va = e; c._vaNaam = 'vuur|' + set + '|' + f + (zwaar ? '|' + zwaar : '');   // voor wie er een plaatje in ziet (imgReady, de schaduw)
-  va.doek.set(id, c); const vk = set + f + (fak === 'x' ? 'x' : ''); if (!va.vorm.has(vk)) va.vorm.set(vk, c);
+  c.complete = true; c.naturalWidth = Math.round(J.W * K); c.naturalHeight = Math.round(J.H * K); c._va = e; c._vaNaam = 'vuur|' + set + '|' + f + (zwaar ? '|' + zwaar : '');   // voor wie er een plaatje in ziet (imgReady, de schaduw)
+  va.doek.set(id, c); const vk = set + f + (fak === 'x' ? 'x' : ''); if (K === VA_K && !va.vorm.has(vk)) va.vorm.set(vk, c);
   return vaVul(c);
 }
 // achter het laadscherm: elk beeld in mijn outfit samenstellen en zijn schaduw bakken, zestien per taak (een per taak duurde het laden seconden langer)
@@ -34643,7 +34643,7 @@ function vaAlle(kleur, O){
   const blijft = [vaOutfitNu().id], L = [];
   if (mpCoopAan()) for (const p of pvp.spelers) if (p !== pvp.mij && mpVuurVan(p)) blijft.push(vaOutfitVan(p).id);
   for (const id of va.doek.keys()) if (!blijft.includes(id.split('|')[0])) va.doek.delete(id);   // van een outfit die niemand meer draagt
-  va.vorm.clear(); for (const [id, c] of va.doek){ const [, b, z] = id.split('|'), vk = b + (z && z[0] === 'x' ? 'x' : ''); if (!va.vorm.has(vk)) va.vorm.set(vk, c); }
+  va.vorm.clear(); for (const [id, c] of va.doek){ const [, b, z, maat] = id.split('|'), vk = b + (z && z[0] === 'x' ? 'x' : ''); if (!maat && !va.vorm.has(vk)) va.vorm.set(vk, c); }
   // met de fakkel aan, en wat hij buiten een gevecht doet ook met de fakkel uit; van de flex alleen wat je ziet
   const A = [], vol = vaSpulVol(), koud = vol.replace(/\d|$/, 'u$&'), stil = vlNieuw() ? ['rust', 'ren', 'buk', 'laag', 'sluip', 'sprong', 'rol'] : [];
   for (const n in va.data.sets) va.data.sets[n].b.forEach((e, f) => { const flex = n === 'flex' && e.t < va.data.sets.flex.raak; if (!flex) A.push([n, f, vol]); if (flex || stil.includes(n)) A.push([n, f, koud]); });
@@ -44002,7 +44002,8 @@ function broekLap(img, kl){
   if (!C){ C = { w: new WeakMap(), n: new Map() }; broekLapCache.set(kl.id, C); }
   // een outfit: op de framenaam (VACHT_BAK), behalve als een skin dit frame vervangt (SKIN: dan is het plaatje een ander)
   const rel = (kl.vacht || kl.huid) && img._skinRel && !skinPad(img._skinOrig, img._skinRel) ? img._skinRel : null;
-  let lap = rel ? C.n.get(rel) : C.w.get(img);
+  const perNaam = rel && !img._eigenLap;                // _eigenLap: een groot frame naast de kleine set (eqGroot) krijgt een lapje op zijn eigen maat
+  let lap = perNaam ? C.n.get(rel) : C.w.get(img);
   if (lap !== undefined) return lap;
   let mi = null, vak = null;
   if (rel){
@@ -44045,7 +44046,7 @@ function broekLap(img, kl){
       lap = { cv, x: ox + r.x0, y: oy + r.y0, w: W };
     }
   } catch (e){ lap = null; }
-  if (rel) C.n.set(rel, lap); else C.w.set(img, lap);
+  if (perNaam) C.n.set(rel, lap); else C.w.set(img, lap);
   return lap;
 }
 // basis: wat er getekend zou worden (vaanBlauw en zo), img: het originele frame waar de broek uit komt
@@ -44190,7 +44191,7 @@ function amuletFrame(img, kl, am){
   const d = AMU.data[sl];
   if (!d || !AMU.klaar[stok ? 'stok' : 'mk']) return null;
   if (!stok && !neerMk(img) && !(kl && kl.skin && mkSkinVan(img, kl.skin))) return null;
-  const hanger = AMU.hanger[am.st.s], masker = d.m ? AMU.masker.get(sl) : null, gesp = d.z ? AMU.gesp.get(sl) : null;
+  const hanger = AMU.hanger[am.st.s], masker = d.m ? AMU.masker.get(sl) : null, gesp = d.z ? img._eigenLap ? mkSkinLaad(SKIN.soorten.mkuki + sl + '_gesp.png') : AMU.gesp.get(sl) : null;
   if (!imgReady(hanger) || (masker && !imgReady(masker))) return null;
   const o = amuletDoeken(am.wie);
   return { d, hanger, masker, gesp: imgReady(gesp) ? gesp : null, st: am.st, o, sleutel: sl + '|' + am.st.s, zonderGloed: !!am.zonderGloed };
@@ -63853,7 +63854,7 @@ function eqBouw(){                                   // het vel, een keer per cl
     + '<img class="plek eqdoek" src="' + D + 'doek_' + c + '.webp" alt=""><div class="plek eqteken"><img src="' + D + 'teken_' + C.teken + '_diep.webp" alt="" style="filter:drop-shadow(0 0 14px ' + C.kl + ') drop-shadow(0 0 30px ' + C.kl + ')"></div>'
     + '<div class="plek eqschaduw"></div><img class="plek eqbrand" src="' + D + 'teken_' + C.teken + '.webp" alt="">'
     + (c === 'bhubesi' ? rek('wapen', 80, 640, 640) : rek('wapen', 80, 490, 490) + rek(c === 'mkuki' ? 'rug' : 'kalebas', 580, 140, 140)) + rek('tas', 740, 140, 140)
-    + EQ_VAK.filter(v => v.plek).map(slot).join('') + '<svg width="0" height="0" style="position:absolute"><filter id="eqscherp" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="1.7" result="b"/><feComposite in="SourceGraphic" in2="b" operator="arithmetic" k2="1.75" k3="-0.75"/></filter></svg><canvas id="eqcv"' + (KLEIN ? '' : ' style="filter:url(#eqscherp)"') + '></canvas><div class="plek eqlicht"></div></div>';
+    + EQ_VAK.filter(v => v.plek).map(slot).join('') + '<svg width="0" height="0" style="position:absolute"><filter id="eqscherp" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="1.7" result="b"/><feComposite in="SourceGraphic" in2="b" operator="arithmetic" k2="1.75" k3="-0.75"/></filter></svg><canvas id="eqcv" style="filter:url(#eqscherp)"></canvas><div class="plek eqlicht"></div></div>';
   for (const b of eqEl.querySelectorAll('[data-k]')){
     const k = b.dataset.k, v = EQ_VAK.find(q => q.k === k);
     b.onclick = () => eqKlik(k);
@@ -63970,7 +63971,30 @@ function eqToon(){
   const rij = document.getElementById('invknoppen'); rij.classList.toggle('vol', [...rij.children].filter(b => b.offsetParent).length > 3);
 }
 // ---- Amir op het doek ----
-let eqCv = { sleutel: '', t: 0, fx: '', fxT: 0, wacht: 0 };
+let eqCv = { sleutel: '', t: 0, fx: '', fxT: 0, wacht: 0, groot: new Map() };
+// Op het doek staat hij ruim anderhalf keer zo groot als zijn frames, en met de kleine spriteset (KLEIN) ruim drie keer: dan was hij wazig naast de
+// scherpe raaf (Tom, 30-12-2026). Daarom krijgt hij hier altijd de grote frames: deze rij vraagt ze op en kleurt ze een paar per beeld in zijn outfit.
+// Tot ze er allemaal zijn (of als er een ontbreekt) staat hij er met de kleine.
+function eqGroot(L, kl, ms = 8){
+  if (!KLEIN || L.some(im => !im || !im._skinRel)) return L;
+  const sl = (kl ? kl.id : '') + '|' + L[0]._skinRel + '|' + L.length; let G = eqCv.groot.get(sl);
+  if (!G){
+    const rels = L.map(im => im._skinRel);
+    G = { n: 0, q: [], L: rels.map(r => { const im = new Image(); im._eigenLap = true; im.decoding = 'async'; im.src = AMIR_GROOT + r; return im; }) };
+    for (const im of G.L) G.q.push(() => imgReady(im) && (!kl || kl.skin || broekLap(im, kl) !== null || broekLapCache.get(kl.id).w.has(im)));
+    if (kl && kl.skin){
+      const D = MK_LOS.data; if (D === undefined || D === null){ mkLosLaad(); return L; }
+      const basis = SKIN.soorten[kl.skin], lagen = mkWarmPaden('', rels).concat(rels.map(r => basis + r), rels.filter(r => D.frames[r] && D.frames[r].m).map(r => basis + r.replace(/\.png$/, '_sm.png')));
+      for (const pad of lagen){ const im = mkSkinLaad(pad), kleur = mkKleurt(kl) && !pad.endsWith('_sm.png') && (!D.frames[pad.slice(basis.length)]); G.q.push(() => imgReady(im) && (!kleur || mkLap(im, kl) !== null || mkZonen(im) !== undefined)); }
+    }
+    eqCv.groot.set(sl, G);
+  }
+  const tot = performance.now() + ms;
+  while (G.n < G.q.length && performance.now() < tot){ if (!G.q[G.n]()) return L; G.n++; }
+  if (G.n < G.q.length) return L;
+  if (!G.klaar){ G.klaar = true; eqCv.sleutel = ''; }
+  return G.L;
+}
 function eqFx(fx){
   Object.assign(eqCv, { fx, fxT: 0, sleutel: '' });
   if (fx === 'om'){ eqCv.fx = ''; const l = eqEl.querySelector('.eqlicht'); if (l){ l.classList.remove('aan'); void l.offsetWidth; l.classList.add('aan'); } }
@@ -63984,17 +64008,20 @@ function eqKlank(w){                                 // omdoen klinkt naar wat h
 }
 function eqSpeerRust(){ return spearFound ? { L: sets.sp.idleAnim, sp: true } : { L: [sets.ns.idle], sp: false }; }
 // zijn beeld van nu: { im, B: EQ.beeld, f, rosa: [x, y, maat, draaiing, kijkkant], op: zoveel zijn bovenlijf omhoog is }, of null als er nog iets laadt
+function eqStokRij(){ const set = kovuAan() ? 'staan' : 'idle'; return Array.from({ length: kovuAan() ? 1 : stokBank.idle.length }, (_, i) => stokUitBank(set, i)); }
+function eqVoorlaad(){ const c = eqClan(); if (c !== 'mwenge') eqGroot(c === 'mkuki' ? eqSpeerRust().L : eqStokRij(), broekNu(), 2); }   // al tijdens het spelen, dan staat hij er meteen scherp als je de tas opent
 function eqAmir(t){
+  const kleur = broekNu();
   const st = wardNu(), am = st ? { st, wie: 'eq' } : null, c = eqClan();
   if (c === 'mwenge'){
-    if (!vuurAan()) return null; const S = va.data.sets.rust.b, f = Math.floor(t * 5) % S.length, im = vaDoek('rust', f, vaOutfitNu(), vaSpulVol()), e = rosa && rosa.data && rosa.data.sets.rust[f];
+    if (!vuurAan()) return null; const S = va.data.sets.rust.b, f = Math.floor(t * 5) % S.length, im = vaDoek('rust', f, vaOutfitNu(), vaSpulVol(), 1), e = rosa && rosa.data && rosa.data.sets.rust[f];
     return { im: broekBeeld(im, im, null, null, null, am), B: EQ.beeld.mwenge, f, rosa: e && [e[0], e[1], 1, e[3], e[2]] };
   }
   if (c === 'mkuki'){
-    const R = eqSpeerRust(), f = Math.floor(t * 10) % R.L.length, img = R.L[f]; if (!imgReady(img)) return null; const B = EQ.beeld.mkuki, q = R.sp && rosaSpeerPlek && rosaSpeerPlek['idle/idle_sp'] && rosaSpeerPlek['idle/idle_sp']['idle_sp_' + String(f).padStart(2, '0')];
+    const R = eqSpeerRust(), f = Math.floor(t * 10) % R.L.length, img = eqGroot(R.L, kleur)[f]; if (!imgReady(img)) return null; const B = EQ.beeld.mkuki, q = R.sp && rosaSpeerPlek && rosaSpeerPlek['idle/idle_sp'] && rosaSpeerPlek['idle/idle_sp']['idle_sp_' + String(f).padStart(2, '0')];
     return { im: broekBeeld(amirBasis(img), img, undefined, eqCv.lijf || (eqCv.lijf = document.createElement('canvas')), mkSpeerNu(), am), B, f, vrij: !R.sp, rosa: q && [q[0] * B.W, q[1] * B.H + B.rosa[1], B.rosa[2], B.rosa[3], 15] };
   }
-  const kovu = kovuAan(), n = kovu ? 1 : stokBank.idle.length, f = kovu ? 0 : Math.floor(t * 8) % n, im = stokUitBank(kovu ? 'staan' : 'idle', f); if (!imgReady(im)) return null;
+  const kovu = kovuAan(), L = eqGroot(eqStokRij(), kleur), f = Math.floor(t * 8) % L.length, im = L[f]; if (!imgReady(im)) return null;
   const B = kovu ? EQ.beeld.kovu : EQ.beeld.stok, A = AMU.data, d0 = A && A['stokken/idle/idle_00'], d = A && A['stokken/idle/idle_' + String(f).padStart(2, '0')], r = B.rosa.slice(), op = kovu ? EQ.adem.amp * (1 - Math.cos(6.2832 * t / EQ.adem.duur)) / 2 : 0;
   if (!A) amuletVraag(); if (!kovu && d && d0){ r[0] += (d.x - d0.x) * B.W; r[1] += (d.y - d0.y) * B.H; }
   return { im: broekBeeld(im, im, undefined, eqCv.lijf || (eqCv.lijf = document.createElement('canvas')), null, am), B, f, op, rosa: [r[0], r[1] - op, r[2], r[3], 15] };
@@ -64013,7 +64040,8 @@ function eqVlucht(g, u, x, y, m){                    // u: 0 komt van rechtsbove
   else eqRosaVak(g, 'v' + V.vouw[i - V.klim - V.land.length], x, y, m, 0, true);
 }
 function eqStap(dt){                                 // elk beeld, vanuit loop, ook als het spel stil staat
-  if (!invUIAan || !eqAan()) return;
+  if (!eqAan()) return;
+  if (!invUIAan){ if (KLEIN && running && (eqCv.wacht -= dt) < 0){ eqCv.wacht = 0.1; eqVoorlaad(); } return; }
   const c = document.getElementById('eqcv'), E = eqCv; if (!c || !c.offsetParent) return;
   E.t += dt; E.wacht -= dt; if (E.fx){ E.fxT += dt; if (E.fxT > (E.fx === 'land' ? EQ.vlucht.duur : EQ.vlucht.weg)){ E.fx = ''; E.sleutel = ''; } }
   const st = wardNu(); if (!E.fx && E.wacht > 0) return; E.wacht = 0.045;
@@ -69806,7 +69834,7 @@ const HAVEN = Object.assign({}, VERFHOF_HOF, {
   straal: { x: 26.57, b: 0.30, y0: -2.13, v: 1.1, g: 2.2, val: 4.6, om: 14, kop: 0.40, staart: 0.62 },   // het water uit de goot op het rad (hvVal): zijn snelheid uit de goot, de zwaartekracht van het gieten (g) en van de straal (val), hoe snel hij van de bak naar ernaast omslaat, en hoe lang zijn begin en zijn einde zijn
   gleuf: { l: 24.75, r: 28.4, water: 1.42, onder: 1.92 },
   // het geheim (hvG): de bak met het gouden nageltje, de ruimte achter de muur naast de trap (van, tot, zijn vloer en zijn plafond), waar je erin valt, de kist en het luik
-  geheim: { bak: 3, kamer: [28.30, 31.72], vloer: 2.62, top: 0.60, kop: 1.22, balen: [29.02, 2.18], val: 29.78, kist: 31.02, luik: 30.30, uit: -71190, raam: [20.5, 33.1], rimpel: 28.10, uitstap: -160, lucht: { bel: 4, tik: 0.55, schade: 0.5, toon: 1.5 }, goud: 35, zit: 0.30, ronde: 7, rondeTest: 2 },   // balen: midden en bovenkant van de balen waar hij op landt; zit: van zijn voeten tot waar hij om draait
+  geheim: { bak: 3, kamer: [28.30, 31.72], vloer: 2.62, top: 0.60, kop: 1.22, muur: 0.62, balen: [29.02, 2.18], val: 29.78, kist: 30.98, luik: 30.30, uit: -71190, raam: [20.5, 33.1], rimpel: 28.10, uitstap: -160, lucht: { bel: 4, tik: 0.55, schade: 0.5, toon: 1.5 }, goud: 35, zit: 0.30, ronde: 7, rondeTest: 2 },   // balen: midden en bovenkant van de balen waar hij op landt; zit: van zijn voeten tot waar hij om draait
   dek: 1.807, boot: [13.2, 22.3, 0.93], reling: [13.6, 22.0],   // de achterkant van de grond van de steiger (Amirs voeten zo ver van de rand als op straat), het dek van de boot, en tot hoe ver je er loopt
   plank: { x: 21.17, vang: 0.42, b: 0.62, y0: 0.76, y1: 2.03 },   // de loopplank van de boot naar de steiger: omlaag en je zakt eraf
   golf: { n: 24, b: 11, fps: 5 },                    // het bewegende water: beelden per lus (vier vellen van zes), de breedte in Amir, beelden per tel
@@ -69870,7 +69898,7 @@ function hvGStap(dt){
   const S = HAVEN.geheim, b = hvBakken[S.bak], k = hvGKist(); if (k){ k.x = vhX(S.kist - HAVEN.nul); k.h = hvGVloer(); } if (!b) return; const p = hvBakPlek(S.bak); hvGNagel(p);
   const zien = hvG.fase === 'val' && hvG.kant > 0 || hvGKamer() || hvG.fase === 'bak' && hvG.k != null && hvG.kant > 0; hvGZ = binnenBij(world) ? 0 : Math.max(0, Math.min(1, hvGZ + (zien ? 1 / 0.28 : -1 / 0.45) * dt));
   if (dead){ hvG.fase = null; return; }
-  if (hvG.fase === 'kamer'){ if (binnenBij(world)){ hvG.fase = null; return; } world = Math.max(vhX(S.val - 0.02 - HAVEN.nul), Math.min(vhX(S.kamer[1] - 0.2 - HAVEN.nul), world)); const top = hvYH(S.top + S.kop); if (ph > top){ ph = top; if (pvh > 0) pvh = 0; } return; }
+  if (hvG.fase === 'kamer'){ if (binnenBij(world)){ hvG.fase = null; return; } world = Math.max(vhX(S.val - 0.02 - HAVEN.nul), Math.min(vhX(S.kamer[1] - S.muur - HAVEN.nul), world)); const top = hvYH(S.top + S.kop); if (ph > top){ ph = top; if (pvh > 0) pvh = 0; } return; }
   if (binnenBij(world)){ hvG.fase = null; hvG.y0 = null; return; }
   if (hvG.fase === 'val'){ hvGVal(dt); return; }
   const y = HAVEN.straat - ph / CHAR_H, a = vhA(world) + HAVEN.nul;
