@@ -62,6 +62,10 @@ Onder **Single Player** staat eerst **Tutorial** (Rites of the Hunt): daarachter
 
 **Nieuw op The Raid: de markt in het dorp.** Na een winkelronde ga je niet meer met een zwart scherm naar de winkelkamer. De rovers trekken zich terug en buiten het dorp staat groot **The raiders fall back**, met een pijl naar het dorp. De poort gaat meteen open (als hij niet al kapot is): volg de pijl en loop er gewoon onderdoor naar binnen, je hoeft niet over de muur. In het dorp zit **Duka** in de grote ronde hut vlak na de poort en **Bibi Shani** in de hoge hut verderop; boven hun deur staat hun naam en met **E** ga je naar binnen. Bibi Shani is niet altijd thuis: soms wandelt ze door het dorp, en ze wisselt af. Ben je het dorp in, dan kun je niet meer terug naar buiten tot iedereen klaar is. Ready zeg je bij de wacht in het rood vlak achter de poort (E opent zijn menu, en nog een E is Ready; daar kun je ook meer patrouilles inhuren). Is iedereen Ready, dan begint de volgende ronde na 10 seconden. De poort staat zolang nog open: loop er onderdoor weer naar buiten, tot de eerste vijand komt. Knippert de pijl snel, dan gaat hij bijna dicht. Tijdens de markt rent het kind met de vlinder door het dorp en komen de dorpelingen naar buiten, ook als de poort kapot is. Kivuli komt nog steeds zoals vroeger bij de tempel.
 
+**Nieuw om te proberen: zie wat je draagt (Test 121, What you wear).** Druk op **I**: naast je tas staat Amir nu op een doek, met zijn ringen,
+amulet, trinkets, wapen en tas om zich heen, en de Blessing van zijn clan. Klik op iets in je tas en je ziet waar het past en wat het vervangt. Doe de
+ring met de raaf om en Waridi landt op zijn schouder. Kies aan het begin Spear, Sticks of Torch voor het scherm van die clan.
+
 **Nieuw om te proberen: 30 health en een ijzeren ring (Test 120, The Iron Ring).** Je drie hartjes tellen nu als 30 health, met het getal ernaast.
 Een gewone klap kost 10. De Iron Ring om je vinger maakt daar 9 van. Druk **I** om hem af te doen en het verschil te voelen.
 

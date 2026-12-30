@@ -1,0 +1,39 @@
+# Het draagscherm (`EQ`, Test 121)
+
+Naast de tas (I) een tweede leren tas met alles wat Amir draagt. Ontwerp in acht rondes met Tom, goedgekeurd op 30-12-2026. **Stand:** een proef in **Test 121: What you wear**
+(het levelveld `equip`); overal anders is het tasscherm nog het oude, met het houten paneel (`notities/tassen.md`).
+
+## Wat je ziet
+
+- Boven: het clanschild, de naam van de clan en de **Blessing**. Die heet voorlopig naar de outfit die je draagt (`eqOutfit`: Homefinder, Plainswalker, Baobab Smoke; Tom, 30-12-2026)
+  en staat voor je basiskit. Echte blessings om te vinden komen later op die plek.
+- Midden: Amir op een doek met het teken van zijn clan, zoals hij er nu bij loopt: outfit, wapen, amulet en Rosa op zijn schouder. Zijn idle loopt door (`eqAmir`, `eqStap`).
+  Kovu heeft alleen een staand beeld, dus daar gaat zijn bovenlijf in code zacht op en neer (`EQ.adem`).
+- Links Necklace (het amulet) en een ring, rechts twee trinkets boven de tweede ring. Een vak draagt de kleur van de zeldzaamheid met een, twee of drie kralen, en het amulet zijn stand (4 / 7, Awake).
+- Onder: het wapen groot en liggend. Bhubesi heeft een breed rek (Kovu met de andere stok), Mkuki een vak voor de speer op zijn rug, Mwenge een vak voor de kalebas. De tas zelf heeft ook een vak.
+- Linksboven in het paneel staat het clanteken in het leer gebrand. Daar komt de headpiece, zodra er een eerste is (Tom: het vak pas laten zien als je er een hebt).
+
+## Omdoen, ruilen, afdoen
+
+- Kies iets in de tas: de vakken waar het past lichten op, en het bord zegt wat het vervangt (Swap). Klik op een vak dat oplicht en het zit daar. Zijn twee ringvakken vol, dan kies je er zelf een.
+- Kies een vak: wat er in de tas bij past licht op, de rest dooft. Take off legt het terug in de tas; is die vol, dan zegt het bord dat.
+- Een wapenrek met meer erin (Kovu en de stok, twee speren op de rug): nog een klik toont de volgende.
+- Omdoen voelt: het vak veert op, er loopt goud licht over Amir, en Rosa vliegt aan en landt, of vliegt weg (`eqVlucht`). Het geluid is gemaakt in code (`eqKlank`: kralen, metaal, leer) en nog niet door een mens beoordeeld.
+
+## De code
+
+| wat | waar |
+|---|---|
+| maten, clans, houdingen, vlucht | `EQ` |
+| de vakken (de tas, het amulet en de ringen zijn die van `INV_UITRUST`) | `EQ_VAK`, wat waar past: `eqSoort`, `eqVakken` |
+| het paneel, een keer per clan, op de maten van 1920 x 1080 en tot twee derde verkleind | `eqBouw`, `eqToon`, CSS vanaf `#inveq` |
+| trinkets: `buit_trinkets` `{ tas, aan }`, nu alleen de Gris-gris, die hier werkt zolang je hem draagt | `TRINKET`, `trkOmdoen`, `trkAf`, `grisGrisKans` |
+| wat het level je geeft: `{ tas, wards, trinkets, spul, kalebas }` | `level.equip`, `eqStart` |
+| beelden | `design/worn_ui/` (leer, doeken, schilden en tekens, gemaakt uit bestaande beelden van het spel) |
+| test, met beelden van elke stand | `node tools/equip_test.js [speer, stok of vuur] [uitmap] [breed hoog]` |
+
+De drie clans: kies aan het begin Spear, Sticks of Torch. In dit level telt een Nightfang voor de Serpent Ward en doet een schorpioen je niets met de Scorpion Ward om.
+
+## Later
+
+Rosa die af en toe beweegt in dit scherm (Tom vindt dat super cool), gevonden blessings, de headpiece, en het scherm in het hele spel.

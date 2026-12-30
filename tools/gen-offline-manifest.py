@@ -153,6 +153,7 @@ ALLEEN_TEST = {
     'enemies/reinier2/': r"k:\s*'reinier'.*\bv2:\s*true",
     'karakters/andre/': r"^\s*andre:\s*(true|'vast')",
     'karakters/martine/': r'^\s*martine:\s*\{',
+    'design/worn_ui/': r'^\s*equip:\s*\{',
 }
 
 
