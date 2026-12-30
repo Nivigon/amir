@@ -100,6 +100,24 @@ speerrek, de luifel en alles van Kofara zitten in `winkel2.webp` en `kofara_*.we
 **Nakijken:** `node tools/kamerwinkel_test.js --deel deuren` (of `uit`, `ritme`, `sluip`, `betrapt`, `trap`, `licht`), met `--shots map` voor beelden `--mwenge` met de fakkel en `--rij` in Stad 28. De delen
 kunnen naast elkaar en duren elk ongeveer een minuut; `node tools/test.js kamers` doet dat.
 
+## Een gesloten ruimte houdt alles binnen
+
+`RUIMTE`, `ruimteDicht`, `ruimteOpen`, `ruimteDeur`, `ruimteMuren`
+
+Tom (30-12-2026): een vlam, speer, grondklap of voet mag nooit door de muur van een gesloten kamer te zien zijn. In de hoofdlus staan Amir, zijn wapen, de
+vijanden en alle effecten daarom tussen `ruimteDicht` en `ruimteOpen`: alles daartussen wordt afgeknipt op de muur ter hoogte van de looplijn. Een nieuw
+effect hoeft dus niets te weten van kamers, zolang het daartussen getekend wordt. Alleen de balkjes en teksten boven zijn hoofd komen erna.
+
+- **Stadskamer**: de eindmuren. Door een doorgang, of een deur die open staat (`kwNu.deur`), gaat het verder tot aan de latei; valt de deur dicht, dan stopt het bij de deur.
+- **Hut**: niets nodig, de doorgesneden voorrand (`kmSnede`) staat voor alles.
+- **Kelder van de Verfhof** (`VKELDER.l`, `r`) en **geheime ruimte van de haven** (`HAVEN.geheim.kamer`). Daar begint het knippen pas na de mensen buiten, en een
+  teamgenoot valt erbuiten, want die zie je vanuit die ruimte nog. Een nieuwe gesloten ruimte komt als extra tak in `ruimteDicht`.
+- **Een geworpen speer** (`ruimteMuren`, in `javUpdate`) stopt bij dezelfde muur. Bij een doorgang of tegen de toonbank van Duka valt hij ervoor op de vloer. Eerst vloog hij achter
+  de toonbank, waar je niet bij kunt.
+
+**Nakijken:** `node tools/ruimte_test.js` (delen `kamers`, `speer`, `geheim`, `kelder`; `--shots map`). Hij vult de effectenlaag met magenta: wat er dan voorbij de muur nog
+magenta is, kan een effect daar laten zien.
+
 ## De platen
 
 `python3 tools/kamer_bak.py <map met bronnen>` bakt `design/kamer/*.webp` en drukt `KAMER_SPUL` af. De bronnen zijn nu schermopnames van
