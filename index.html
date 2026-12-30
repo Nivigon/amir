@@ -91815,6 +91815,25 @@ function reinaNBeeld(s, D){                        // [de set, het beeld, breed 
   return ['jab', s.st === 'jab' && s.stap < D.jab.b.length ? D.jab.b[s.stap] : 0, D.w, D.h, -D.ax, -D.voet];
 }
 function reinaNHoog(s){ return (s.st === 'veeg' && s.stap > 6 && s.stap < REINA_N_DATA.veeg.los + 8 || s.st === 'oud' || s.st === 'zak' || s.st === 'wek' && s.stap < REINA_N_DATA.oud.los) ? 330 : s.st === 'dunk' && s.stap > REINA_N_DATA.dunk.raak && s.stap < REINA_N_DATA.dunk.n - 14 ? 300 : 400; }   // hoe hoog haar lijf nu is, in maten van nieuw.json: voor de treffers en haar balk
+// haar robijnen geven altijd een beetje licht (Tom, 30-12-2026): een zachte rode gloed die langzaam ademt, feller als ze oplaadt. De plek per beeld staat in
+// nieuw.json (`rob`: x, y vanaf haar voeten, grootte), en de gloed is een keer gebakken: licht genoeg voor een Chromebook
+const REINA_GLOED = { r: 95, rust: 0.5, adem: 0.1, tempo: 2.1, laad: 1, kern: 0.5 };
+let reinaGloedBeeld = null;
+function reinaNGloed(s, D, n, i, g, laad){
+  const P = (n === 'jab' ? D.jab : D[n]).rob; if (!P || !P[i]) return;
+  if (!reinaGloedBeeld){
+    const c = reinaGloedBeeld = document.createElement('canvas'); c.width = c.height = 128;
+    const x = c.getContext('2d'), v = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+    v.addColorStop(0, 'rgba(255,96,64,0.85)'); v.addColorStop(0.18, 'rgba(255,58,40,0.5)'); v.addColorStop(0.5, 'rgba(220,24,20,0.16)'); v.addColorStop(1, 'rgba(180,0,0,0)');
+    x.fillStyle = v; x.fillRect(0, 0, 128, 128);
+  }
+  const G = REINA_GLOED, basis = ctx.globalAlpha, was = ctx.globalCompositeOperation; ctx.globalCompositeOperation = 'lighter';
+  P[i].forEach((p, k) => {
+    const a = Math.min(1, p[2] * 1.6) * (laad ? G.laad : G.rust + G.adem * Math.sin(s.adem * G.tempo + k * 0.9)), f = 0.45 + 0.55 * p[2];
+    for (const [R, m] of [[G.r * f, 1], [G.r * f * 0.42, G.kern]]){ ctx.globalAlpha = basis * a * m; ctx.drawImage(reinaGloedBeeld, (p[0] - R) * g, (p[1] - R) * g, R * 2 * g, R * 2 * g); }
+  });
+  ctx.globalAlpha = basis; ctx.globalCompositeOperation = was;
+}
 // alleenGlans: alleen haar robijnen, na de wolk getekend, zodat ze door het stof heen gloeien (zoals bij de oude, reinaTeken)
 function reinaNTeken(s, bodyX, voeten, alpha, alleenGlans){
   const D = REINA_N_DATA; if (!D || !reinaNBank.jab || alpha <= 0) return;
@@ -91836,7 +91855,7 @@ function reinaNTeken(s, bodyX, voeten, alpha, alleenGlans){
       ctx.filter = 'none'; ctx.globalAlpha = a * 0.8; ctx.drawImage(gl, x * g, y * g, w * g, h * g);
       reinaFlare(s, im, x * g, y * g, g, -x, a);
     }
-  } else ctx.drawImage(s.flash > 0 ? whiteCopy(im, s.flash * 4) : im, x * g, y * g, w * g, h * g);
+  } else { ctx.drawImage(s.flash > 0 ? whiteCopy(im, s.flash * 4) : im, x * g, y * g, w * g, h * g); reinaNGloed(s, D, n, i, g, laad); }
   ctx.restore();
 }
 
