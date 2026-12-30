@@ -95,7 +95,7 @@ async function boot(){
 async function geluid(){
   const g = await start(1280, 720), { p, K } = g; await g.zet(25.5, 0.21); await K.press('ArrowRight', { delay: 40 });
   const op = f => p.waitForFunction(f, null, { timeout: 9000, polling: 30 }).then(() => true, () => false), gain = k => 'hvKl.lus.g.' + k + '.gain.value';
-  zeg(await op(() => hvKl.lus && Object.keys(hvKl.buf).length === 5), 'de vijf geluiden zijn er, de lussen lopen');
+  zeg(await op(() => hvKl.lus && Object.keys(hvKl.buf).length === 6), 'de zes geluiden zijn er, de lussen lopen');
   zeg(await op(() => Math.abs(hvKl.lus.g.rad.gain.value - 35 / 80) < 0.03 && hvKl.lus.uit.gain.value > 0.95), 'gekraak op de stand van Tom, bij het rad op volle sterkte');
   zeg(await op(() => hvKl.lus.g.bak.gain.value > 0.055 && hvVal.vast === hvVal.bak), 'water in de bak klinkt als er een bak onder hangt');
   zeg(await op(() => hvVal.bak < 0 && hvKl.lus.g.bak.gain.value < 0.01 && hvKl.lus.g.val.gain.value > 0.07), 'geen bak: alleen water langs het rad');
@@ -121,9 +121,12 @@ async function geheim(){
   zeg(rij === '01010101010101 00000010000001', 'het spijkertje: in dit level om de ronde, anders een op de zeven', rij);
   const nagel = aan => p.evaluate(aan => { hvGN.aan = aan; }, aan); await nagel(false); await spring(3); zeg(await p.evaluate(() => !hvG.fase && onGround), 'zonder spijkertje is het een gewone bak'); await nagel(true);
   await spring(4); zeg(await p.evaluate(() => !hvG.fase && onGround && ph > -5), 'in een gewone bak kun je niet springen');
-  await spring(3); zeg(await p.evaluate(() => hvG.fase === 'bak' && exeAmirWeg()), 'in de bak met de spijker wel, en je bent uit beeld');
-  zeg(await op(() => hvG.fase === 'kamer'), 'onderin kiept hij je de ruimte in'); await p.waitForTimeout(700);
-  await K.down('ArrowRight'); await p.waitForTimeout(1500); await K.up('ArrowRight'); const r = await g.waar(); zeg(r.a < 30.95 && Math.abs(r.y - 1.84) < 0.03, 'je kunt niet door de muur lopen', r);
+  await spring(3); zeg(await p.evaluate(() => hvG.fase === 'bak' && exeAmirWeg() && !!hvGBeeld && hvG.x > 26), 'in de bak met de spijker wel, en de haven tekent je erin');
+  await p.evaluate(() => { window.__weg = []; const o = hvGPlek; hvGPlek = (x, y, h) => { window.__weg.push([x, y, !!stadTrapFade, hvG.fase, hvG.deel]); o(x, y, h); }; });
+  zeg(await op(() => hvG.fase === 'kamer'), 'onderin kiept hij je de ruimte in');
+  const weg = await p.evaluate(() => { const L = window.__weg, S = HAVEN.geheim; let d = 0; for (let i = 1; i < L.length; i++) d = Math.max(d, Math.hypot(L[i][0] - L[i - 1][0], L[i][1] - L[i - 1][1])); const r = L.find(q => q[3] === 'val' && q[4] === 1); return { d: +d.toFixed(2), zwart: L.some(q => q[2]), rand: !!r && r[0] > S.rand[0] && r[0] < S.rand[1] && Math.abs(r[1] + S.zit - S.rand[2]) < 0.01 }; });
+  zeg(weg.d < 0.35 && !weg.zwart && weg.rand, 'hij valt er in een lijn heen, op het muurtje, zonder zwart beeld', weg); await p.waitForTimeout(700);
+  await K.down('ArrowRight'); await p.waitForTimeout(1500); await K.up('ArrowRight'); const r = await g.waar(); zeg(r.a < 30.95 && Math.abs(r.y - 1.70) < 0.03, 'je kunt niet door de muur lopen', r);
   await K.press('e', { delay: 60 }); zeg(await op(() => goud === 35, null, 3000), 'de kist geeft 35 goud', await p.evaluate(() => goud)); await K.press('e', { delay: 60 }); await p.waitForTimeout(400); zeg(await p.evaluate(() => goud === 35), 'en maar een keer');
   // een teamgenoot: buiten zie je hem niet in de bak of de ruimte, samen in de ruimte wel; en zelf zie je hem buiten altijd
   zeg(await p.evaluate(() => { const f = hvG.fase, uit = [0, 1, 2].map(vb => hvGAnderWeg({ vb })); hvG.fase = null; const buiten = [0, 1, 2].map(vb => hvGAnderWeg({ vb })); hvG.fase = f; return uit.join() + ' ' + buiten.join(); }) === 'false,true,false false,true,true', 'wie ziet wie');
