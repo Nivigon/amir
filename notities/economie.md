@@ -25,7 +25,7 @@ Ieder krijgt per kill 1 (dier), 2 (mens) of 3 (zwaar), voor Reinier 15 (`MPC.kil
 | wat | was | nu | waarom |
 | --- | --- | --- | --- |
 | kist van Reinier, goud (`BUIT.goud`) | 30 | 15 voor ieder | hij gaf ieder 45 en neemt de plek in van vijanden van samen zo'n 9 |
-| kist van Reinier, ding van Kivuli (`BUIT.item`) | altijd | 1 op 3, anders een kalebas extra (`BUIT.extra`) | Kivuli is de plek waar je ze haalt |
+| kist van Reinier, ding van Kivuli (`BUIT.item`) | altijd | 1 op 3, anders een kalebas extra (`BUIT.extra`). Van 22 tot 30-12-2026 was het door een fout ruim 4 op 10 (de kans en de dingen deelden een zak), dus metingen uit die week vallen te hoog uit; test: `tools/buit_kans_test.js` | Kivuli is de plek waar je ze haalt |
 | kist op de kar (`HEIST.kist`) | 4 plus 2 per niveau | hetzelfde, hooguit 24 | hij groeide zonder einde |
 | ritueel van Bibi Shani (`WARD.wek`) | gratis | 25 goud, binden gratis | een blijvende immuniteit; zie `notities/amulet.md` |
 | tegengif en Better Gourd (`shaniPrijs`) | 8 en 12 | plus 1 per ronde na ronde 6 | laat in het potje waren ze bijna gratis |
