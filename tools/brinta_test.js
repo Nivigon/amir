@@ -1,10 +1,11 @@
 // Proefrit voor Brinta (BRI, notities/brinta.md): laadt Brinta: Test 1 en rekent de afspraken van Tom na.
 //   node tools/brinta_test.js [map voor de afdrukken] [--deel=uitval,slang,zak,vecht,beeld]
+//   node tools/brinta_test.js [map] --twee [--deel=brand,gooi,storm,vecht,beeld]      hetzelfde voor Brinta: Test 2
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..'), args = process.argv.slice(2);
 const shots = args.find(a => !a.startsWith('--')) || null, deel = ((args.find(a => a.startsWith('--deel=')) || '').slice(7) || '').split(',').filter(Boolean);
-const wil = k => !deel.length || deel.includes(k);
+const twee = args.includes('--twee'), wilZelf = k => !deel.length || deel.includes(k), wil = k => !twee && wilZelf(k), wil2 = k => twee && wilZelf(k);
 let mis = 0; const zeg = (ok, t) => { if (!ok) mis++; console.log((ok ? 'goed  ' : 'FOUT  ') + t); };
 const srv = http.createServer((q, r) => {
   fs.readFile(path.join(ROOT, decodeURIComponent(q.url.split('?')[0])), (e, d) => { if (e){ r.writeHead(404); r.end(); return; }
@@ -19,15 +20,15 @@ const srv = http.createServer((q, r) => {
   page.on('response', r => { if (r.status() >= 400) fouten.add(r.status() + ' ' + r.url()); });
   await page.goto('http://127.0.0.1:' + srv.address().port + '/index.html');
   await page.waitForFunction(() => typeof setLevel === 'function' && typeof BRINTA_LEVELS !== 'undefined'); await page.waitForTimeout(800);
-  await page.evaluate(() => { duoKeuze.wapen = 'speer'; setLevel(0, BRINTA_LEVELS); duoKeuzeDoor = true; beginPlay('normal'); });
+  await page.evaluate(nr => { duoKeuze.wapen = 'speer'; setLevel(nr, BRINTA_LEVELS); duoKeuzeDoor = true; beginPlay('normal'); }, twee ? 1 : 0);
   await page.waitForFunction(() => running && !laadWacht); await page.waitForTimeout(300);
   await page.evaluate(() => { world = -1100; lives = 99; });
-  await page.waitForFunction(() => reinieren.length && briData && briImgs && Object.values(briImgs).every(imgReady));
+  await page.waitForFunction(() => reinieren.length && briData && briImgs && Object.values(briImgs).every(imgReady) && (!briTwee() || briImgs2 && Object.values(briImgs2).every(imgReady) && imgReady(briZak2Img)));
   await page.evaluate(() => {
     window.B = () => reinieren.find(s => s.br === 'baas');
     // zet haar stil op zoveel Amir, aan kant k; de slang weg, alles klaar voor een proef. dt loopt met de hand (vast 1/60 s)
     window.stel = (ver, k = 1) => { const s = B(); for (let i = reinieren.length - 1; i >= 0; i--) if (reinieren[i] !== s) reinieren.splice(i, 1);
-      Object.assign(s, { x: world + k * ver * reinaA(), face: -k, hp: 99, maxHp: 99, inv: 0, gezien: true, wacht: 0, wankT: 0, bukRust: 0, duwV: 0, zak: 'riem', zakT: 0, zakVol: false, slang: null, slagT: -9, klok: 0, vrij: false, _pauzeZak: null, _hangZak: null }); briZet(s, 'stil');
+      Object.assign(s, { x: world + k * ver * reinaA(), face: -k, hp: 99, maxHp: 99, inv: 0, gezien: true, wacht: 0, wankT: 0, bukRust: 0, duwV: 0, zak: 'riem', zakT: 0, zakVol: false, slang: null, slagT: -9, klok: 0, vrij: false, _pauzeZak: null, _hangZak: null, _planZak: null, _schijnZak: null, plan: 'uitval', jaag: false, jaagt: false, schijn: false, mis: false, gegooid: false, rek: 1 }); briBrand = null; briZet(s, 'stil');
       lives = 99; invuln = hurt = knock = 0; briTraagT = 0; return s; };
     window.tik = (n = 1) => { running = true; for (let i = 0; i < n; i++){ for (let j = reinieren.length - 1; j >= 0; j--){ updateBri(reinieren[j], 1 / 60, reiPl, reiCl); if (reinieren[j].st === 'weg') reinieren.splice(j, 1); } if (briTraagT > 0) briTraagT -= 1 / 60; } running = false; };
     running = false;     // de echte lus staat stil: wij rekenen zelf
@@ -96,6 +97,68 @@ const srv = http.createServer((q, r) => {
     await foto('10_plat', () => { const q = B().slang; q.st = 'plat'; q.t = 0.5; q.h = 0; q.x = world - 1 * reinaA(); });
     await foto('11_buk', () => { const s = stel(1.6); s.zak = 'grond'; s.zakX = s.x - 0.15 * reinaA(); s.zakVol = true; briZet(s, 'buk'); s.t = 0.5; });
     await foto('12_dood', () => { const s = stel(1.6); s.st = 'dood'; s.anim = 'dood'; s.dood = 0.9; });
+  }
+  if (wil2('brand')){
+    const r = await page.evaluate(() => { const uit = {}, A = reinaA(), w0 = world;
+      for (const [naam, druk] of [['niets', 0], ['rammen', 6]]){
+        const s = stel(1.9); s.zakT = 99; onGround = true; jump = null; briSlaat(s, playerX() - s.x); s.hang = 0; let t = 0, n = 0; while (s.anim !== 'brand' && t < 3){ world = w0; tik(); t += 1 / 60; }
+        const begin = 99 - lives; t = 0; let gat = 0; while (s.anim === 'brand' && t < 4){ if (++n % 6 === 0 && n / 6 <= druk) startAttack(); tik(); t += 1 / 60; if (t > 0.2) gat = Math.max(gat, Math.abs((s.x - world) / A)); if (!amirVast() && s.anim === 'brand') uit.fout = 'niet vast'; }
+        uit[naam] = { begin, eraf: +(99 - lives).toFixed(2), duur: +t.toFixed(2), gat: +gat.toFixed(2), daarna: s.anim, los: !briBrandVast() }; world = w0; }
+      const s = stel(1.9); s.zakT = 99; const h0 = ph; onGround = false; ph = h0 + 0.2 * CHAR_H; briSlaat(s, playerX() - s.x); s.hang = 0; for (let i = 0; i < 100; i++){ world = w0; tik(); } uit.inDeLucht = [99 - lives, briBrandVast()]; ph = h0; onGround = true; knock = 0; return uit; });
+    console.log('      ', JSON.stringify(r));
+    zeg(r.niets.begin === 0.25 && r.niets.eraf === 1 && Math.abs(r.niets.duur - 1.2) < 0.06, 'vastbranden: 1,2 s en samen een leven'); zeg(r.rammen.duur < 0.8 && r.rammen.eraf < 0.8 && r.rammen.los, 'rammen: eerder los en minder schade');
+    zeg(!r.fout && r.niets.gat < 1.5 && r.niets.daarna === 'los', 'hij staat vast bij het merk en komt daarna los'); zeg(r.inDeLucht[0] === 1 && !r.inDeLucht[1], 'in de lucht geraakt: een gewone klap');
+  }
+  if (wil2('gooi')){
+    const r = await page.evaluate(() => { const uit = {}, A = reinaA(), h0 = ph, w0 = world;
+      for (const [naam, ver, doe] of [['staan', 3, () => {}], ['ver', 5, () => {}], ['spring', 3, s => { ph = s.zak === 'vlucht' ? h0 + 0.7 * CHAR_H : h0; }], ['weg', 3, s => { if (s.zak === 'vlucht') world -= 5.5 * A / 60 * 1.5; }]]){
+        const s = stel(ver); s.gegooid = false; let t = 0, los = null; while (s.zak !== 'grond' && t < 6){ world = naam === 'weg' ? world : w0; doe(s); tik(); t += 1 / 60; if (s.zak === 'vlucht' && los === null) los = t; }
+        uit[naam] = { los: los && +los.toFixed(2), vlucht: +(t - los).toFixed(2), eraf: 99 - lives, slang: !!s.slang, ligt: +((world - s.zakX) / A).toFixed(2) }; ph = h0; world = w0; knock = 0; }
+      const s = stel(3); while (s.anim !== 'worp') tik(); tik(20); s.inv = 0; const hp = s.hp; briRaak(s, 'steek'); uit.onderbroken = [hp - s.hp, s.zak]; tik(60); uit.naast = +(Math.abs(s.zakX - s.x) / A).toFixed(2);
+      // oprapen
+      const b = stel(4); b.zak = 'grond'; b.zakX = b.x - 2 * A; b.zakVol = true; world = w0 - 6 * A; let t = 0; while (b.anim !== 'buk' && t < 6){ tik(); t += 1 / 60; } uit.buk = [b.anim, +(Math.abs(b.x - b.zakX) / A).toFixed(2), briOpen(b)]; t = 0; while (b.zak !== 'riem' && t < 5){ tik(); t += 1 / 60; } uit.opgeraapt = [b.zak, +t.toFixed(2)]; world = w0; return uit; });
+    console.log('      ', JSON.stringify(r));
+    zeg(r.staan.eraf === 1 && r.ver.eraf === 1 && r.staan.los > 0.9, 'de zak raakt wie blijft staan, na ruim een seconde waarschuwing'); zeg(!r.spring.eraf && !r.weg.eraf, 'eroverheen springen of weglopen helpt'); zeg(r.staan.slang && r.spring.slang, 'altijd komt de slang eruit');
+    zeg(r.onderbroken[0] === 2 && r.naast < 0.7, 'een klap tijdens het uithalen telt dubbel en de zak valt bij haar'); zeg(r.buk[0] === 'buk' && r.buk[2] && Math.abs(r.buk[1] - 0.6) < 0.05 && Math.abs(r.opgeraapt[1] - 1.2) < 0.1, 'ze raapt hem op in 1,2 s en is dan open');
+  }
+  if (wil2('storm')){
+    const r = await page.evaluate(() => { const uit = {}, A = reinaA(), h0 = ph, w0 = world;
+      for (const [naam, rol0] of [['staan', 0], ['rol', 1]]){
+        const s = stel(4); s.zakT = 99; s.plan = 'storm'; let t = 0, begin = null, open = 0; while (t < 8){ world = w0; if (rol0) invuln = s.anim === 'stormStoot' ? 0.1 : 0; const v = s.anim; tik(); t += 1 / 60; if (s.anim === 'stormLoop' && begin === null) begin = t; if (briOpen(s)) open += 1 / 60; if (v === 'stormNa' && s.anim !== v) break; }
+        uit[naam] = { tell: +begin.toFixed(2), eraf: 99 - lives, voorbij: +((world - s.x) / A).toFixed(2), open: +open.toFixed(2), duur: +t.toFixed(2) }; }
+      const s = stel(4); s.zakT = 99; s.zak = 'grond'; s.zakX = world; const q = makeBriSlang(s, world + 1.8 * A, -1); q.st = 'kruip'; q.koel = 99; s.slang = q; reinieren.push(q); s.plan = 'storm'; let t = 0, plat = 0; while (t < 5){ world = w0; tik(); t += 1 / 60; if (q.st === 'plat') plat += 1 / 60; } uit.eigenSlang = +plat.toFixed(2);
+      const b = stel(2); b.zakT = 99; b.plan = 'storm'; b.wijkT = 1.3; t = 0; let ver = 0; while (b.anim !== 'stormTell' && t < 4){ world = w0; tik(); t += 1 / 60; ver = Math.max(ver, Math.abs(b.x - world) / A); } uit.afstand = [b.anim, +ver.toFixed(2), +t.toFixed(2)];
+      const c = stel(1.9); c.zakT = 99; briSlaat(c, playerX() - c.x); c.schijn = true; c.hang = 0; t = 0; let raak = null; while (c.anim === 'uitval' && t < 4){ world = w0; tik(); t += 1 / 60; } uit.schijn = +t.toFixed(2);
+      const j = stel(2.8); j.zakT = 99; j.jaag = true; t = 0; while (!(99 - lives) && t < 3){ world = w0; tik(); t += 1 / 60; } uit.landplek = [99 - lives, +t.toFixed(2)]; world = w0; briBrand = null; return uit; });
+    console.log('      ', JSON.stringify(r));
+    zeg(r.staan.eraf === 2 && r.staan.tell > 0.6, 'de storm raakt wie blijft staan: 2 levens, na een waarschuwing'); zeg(!r.rol.eraf && r.rol.open > 1.3, 'ontwijk je hem, dan hijgt ze en is ze open'); zeg(r.eigenSlang > 1.8, 'ze loopt haar eigen slang omver');
+    zeg(r.afstand[0] === 'stormTell' && r.afstand[1] > 2.9, 'van dichtbij neemt ze eerst afstand'); zeg(r.schijn > 1.0, 'de schijnaanval duurt langer dan een gewone'); zeg(r.landplek[0] > 0, 'de stoot naar je landplek haalt 2,8 Amir');
+  }
+  if (wil2('vecht')){
+    const r = await page.evaluate(() => { const A = reinaA(), w0 = world; const s = stel(5); s.hp = s.maxHp = 99; let samen = 0, n = {}, oud = '', T = 0, lang = 0, maxLang = 0, wie = '';
+      for (let i = 0; i < 10800; i++){ T += 1 / 60; if (!briBrandVast()) world = w0 + Math.sin(T * 0.35) * 2.2 * A; lives = 99; if (!briBrandVast()){ invuln = 0; hurt = 0; } knock = 0; tik(); const q = s.slang;
+        if (q && (q.st === 'span' || q.st === 'sprong') && BRI_SLAAT.has(s.anim)) samen++;
+        if (s.anim !== oud){ n[s.anim] = (n[s.anim] || 0) + 1; lang = 0; } lang++; if (lang > maxLang){ maxLang = lang; wie = s.anim; } oud = s.anim;
+        if (i === 5400) s.hp = 40;
+        if (q && i % 240 === 0 && q.st !== 'terug'){ q.inv = 0; briRaak(q, 'steek'); } }
+      world = w0; return { samen, n, langst: [wie, +(maxLang / 60).toFixed(1)] }; });
+    console.log('      ', JSON.stringify(r));
+    zeg(r.samen === 0, 'zij en haar slang slaan nooit samen'); zeg(['uitval', 'brand', 'stormLoop', 'worp', 'buk'].every(k => r.n[k] >= 2) && r.langst[1] < 7, 'ze blijft alles afwisselen en loopt niet vast');
+  }
+  if (wil2('beeld') && shots){
+    fs.mkdirSync(shots, { recursive: true });
+    const foto = async (naam, zet) => { await page.evaluate(zet); await page.waitForTimeout(140); await page.screenshot({ path: path.join(shots, naam + '.png') }); };
+    await page.evaluate(() => { running = true; const u = updateBri; updateBri = (s, dt, p, c) => { if (window.vast) { reiPl = p; reiCl = c; return; } u(s, dt, p, c); }; window.vast = true; world = -1100; godMode = true;
+      window.op = (s, a, k) => { briStart(s, a); s.fr = Math.max(0, briData2.anims[a].findIndex(f => f[0] === k)); }; });
+    await foto('1_worp_uithalen', () => { op(stel(2.6), 'worp', 'w_78'); });
+    await foto('2_zak_vliegt', () => { const s = stel(2.6); op(s, 'worp', 'w_105'); briGooi2(s); s.zakVl.t = 0.2; });
+    await foto('3_vastbranden', () => { const s = stel(1.09); op(s, 'brand', 'n_45'); briBrand = { s, t: 0.8, eraf: 0, tik: 4 }; });
+    await foto('4_oprapen', () => { const s = stel(1.7); s.zak = 'grond'; s.zakVol = true; s.zakX = s.x - 0.6 * reinaA(); op(s, 'buk', 'p_36'); });
+    await foto('5_zak_ligt', () => { const s = stel(2.2); s.zak = 'grond'; s.zakVol = true; s.zakX = s.x - 0.6 * reinaA(); });
+    await foto('6_storm_teken', () => { op(stel(3), 'stormTell', 'r_74'); });
+    await foto('7_storm', () => { op(stel(2), 'stormLoop', 'b_35'); });
+    await foto('8_storm_stoot', () => { op(stel(1.1), 'stormStoot', 'r_95'); });
+    await foto('9_hijgt', () => { const s = stel(1.6); op(s, 'stormNa', 's_12'); s.mis = true; });
   }
   zeg(!fouten.size, 'geen fouten in de console, geen 404' + (fouten.size ? ': ' + [...fouten].slice(0, 6).join(' | ') : ''));
   await browser.close(); srv.close(); console.log(mis ? mis + ' keer FOUT' : 'alles goed'); process.exit(mis ? 1 : 0);
