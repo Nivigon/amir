@@ -1809,11 +1809,11 @@
      het ontwerp (1920 x 1080) en in .eqvel tot twee derde verkleind; de rest van #invui is 720 hoog. Zie notities/equip-slots.md */
   #inveq,#eqsoort,#eqzin,#eqspeer{display:none}
   #invui.eq .invpaneel,#invui.eq #invhint{display:none}
-  #invui.eq .invscherm{gap:80px}
+  #invui.eq .invscherm{gap:60px}
   #invui.eq .invlinks{margin-top:18px}
   #invui.eq.loop{align-items:flex-start}
-  #invui.eq #inveq{display:block;position:relative;flex:0 0 640px;width:640px;height:680px}
-  .eqvel{position:absolute;left:0;top:0;width:960px;height:1020px;transform:scale(.66667);transform-origin:0 0;color:#f3dfb4;line-height:1.1}
+  #invui.eq #inveq{display:block;position:relative;flex:none;width:calc(960px * var(--ez,.48));height:calc(1020px * var(--ez,.48))}   /* --ez: de maat van het paneel (EQ.paneel, invSchaal) */
+  .eqvel{position:absolute;left:0;top:0;width:960px;height:1020px;transform:scale(var(--ez,.48));transform-origin:0 0;color:#f3dfb4;line-height:1.1}
   .eqvel img{display:block}
   .eqvel .plek{position:absolute}
   .eqlaag{left:26px;top:0;width:908px;height:480px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.45))}
@@ -63521,7 +63521,9 @@ const INV_TAS = { basis: 538 / 725, rij: 62, rand: 0.33, zoom: [0.7, 1.6] };   /
 let invKort = '', invLangVorig = '', invKiezen = false, invShift = false, invHover = null;
 function invSchaal(){
   const z = Math.max(INV_TAS.zoom[0], Math.min(INV_TAS.zoom[1], innerHeight / 720, innerWidth / (eqAan() ? 1250 : 1060)));
-  invUIEl.style.setProperty('--z', (eqAan() ? Math.max(z * EQ.maat[0], Math.min(z, EQ.maat[1])) : z).toFixed(3));
+  const eq = eqAan(), s = eq ? Math.max(z * EQ.maat[0], Math.min(z, EQ.maat[1])) : z;
+  invUIEl.style.setProperty('--z', s.toFixed(3));
+  if (eq) invUIEl.style.setProperty('--ez', Math.min(2 / 3, Math.max(EQ.paneel, 0.5 / s)).toFixed(4));   // op een klein beeld krimpt het paneel minder: de namen bij de vakken blijven 11,5 px
 }
 addEventListener('resize', () => { if (invUIAan) invSchaal(); });
 // de tas: zijn breedte, de laag erachter, en hoger als er meer rijen vakjes zijn dan er in de basistas passen
@@ -63784,6 +63786,7 @@ const EQ = { dir: 'design/worn_ui/',
   // Amir op het doek, per houding: de maat van zijn beeld, waar zijn kruin en zijn voeten zitten en het midden van zijn lijf; rosa: [x, y, maat, draaiing] van haar poten op zijn schouder
   beeld: { kovu: { W: 511, H: 384, y: [101, 383], mid: 284, rosa: [322, 170, 1.02, 6] }, stok: { W: 511, H: 384, y: [99, 381], mid: 306, rosa: [333, 166, 1.02, 6] },
            mkuki: { W: 594, H: 301, y: [11, 298], mid: 310, rosa: [0, 2, 1.08, 9] }, mwenge: { W: 440, H: 360, y: [77, 360], mid: 196.5 } },
+  paneel: 0.48,                                             // het paneel met Amir: 28% kleiner dan het ontwerp (2 / 3), de tas niet (Tom koos B, 30-12-2026): op ware grootte is Amir niet fijn genoeg getekend
   maat: [0.84, 0.9],                                        // het hele scherm iets kleiner dan past (Tom, 30-12-2026), maar op een klein beeld niet onder 0,9: dan blijft de tekst leesbaar
   hoog: 400, voet: 770, mid: 480, doek: [30, 222, 900, 560],   // zo hoog staat hij, zijn voeten en zijn midden (in de maten van .eqvel), en de plek van het doek (#eqcv)
   adem: { duur: 2.5, amp: 1.7, schouder: 140, heup: 230 },     // Kovu heeft alleen een staand beeld: zijn bovenlijf gaat in code zacht op en neer
