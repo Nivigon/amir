@@ -4,8 +4,9 @@
 De plek is de rand van zijn schouder vlak achter de top van zijn schuine leren band: in de zonekaart (karakters/amir/mkuki_spel/*_zones.png) de
 groene zone. Per map en beeld [x, y] als deel van de breedte en hoogte van het canvas, net als karakters/amir/borst.json. Een beeld dat er
 niet in staat (aanvallen, rollen, werpen, liggen): dan vliegt ze los mee. Zie notities/ring-of-ravens.md
+In het rennen zit de band in een paar beelden achter zijn arm. Daar komt de plek van zijn hoofd (vul), anders springt ze elke pas omhoog.
 """
-import json, os, sys
+import json, os, re, sys
 from multiprocessing import Pool
 import numpy as np
 from PIL import Image
@@ -54,6 +55,44 @@ def plek(rel):
     return rel, ((cx + DX / k) / w, float(np.median(kol)) / h, boven)
 
 
+def hoofd(rel):
+    """de kruin van zijn hoofd als deel van het canvas: [midden, bovenkant] van het bovenste stuk huid"""
+    im = np.array(Image.open(BASIS + rel + '_zones.png').convert('RGBA')).astype(int)
+    h, w = im.shape[:2]
+    huid = (im[..., 3] > 128) & (im[..., 0] > 200) & (im[..., 2] > 200) & (im[..., 1] < 80)
+    lab, n = ndimage.label(huid)
+    maat = ndimage.sum(huid, lab, range(1, n + 1))
+    top = min((np.where(lab == i + 1)[0].min(), i + 1) for i in range(n) if maat[i] >= 150)
+    y, x = np.where(lab == top[1])
+    x = x[y <= top[0] + 0.08 * h]
+    return (x.min() + x.max()) / 2 / w, top[0] / h
+
+
+def vul(uit, weg):
+    """een beeld zonder band in een lus van het rennen: het hoofd van dit beeld, plus de afstand van hoofd naar schouder uit de buren in de lus"""
+    for rel in list(weg):
+        m, n = rel[:-4].rsplit('/', 1)
+        if not m.startswith('beweging/run/'): continue
+        soort, nr = re.match(r'(.+_)(\d+)$', n).groups()
+        lus = {int(k[len(soort):]): k for k in uit[m] if re.fullmatch(re.escape(soort) + r'\d+', k) and m + '/' + k + '.png' not in weg}
+        N = max(list(lus) + [int(re.search(r'(\d+)\.png$', r)[1]) for r in weg if r.startswith(m + '/' + soort)])
+        a = next(d for d in range(1, N) if (int(nr) - 1 - d) % N + 1 in lus)
+        b = next(d for d in range(1, N) if (int(nr) - 1 + d) % N + 1 in lus)
+        los = []
+        for d in (-a, b):
+            k = lus[(int(nr) - 1 + d) % N + 1]
+            H = hoofd(m + '/' + k)
+            los.append((uit[m][k][0] - H[0], uit[m][k][1] - H[1]))
+        H, u = hoofd(rel[:-4]), a / (a + b)
+        x, y = [H[i] + los[0][i] * (1 - u) + los[1][i] * u for i in (0, 1)]
+        # en dan de rand van zijn lijf daar, want zijn schouder draait mee met zijn arm
+        lijf = np.array(Image.open(BASIS + rel).convert('RGBA'))[..., 3] > 128
+        h, w = lijf.shape
+        van = max(0, round(y * h) - 8)
+        y = float(np.median([van + np.argmax(lijf[van:, k]) for k in range(round(x * w) - 3, round(x * w) + 4)])) / h
+        uit[m][n] = [round(x, 4), round(y, 4)]
+
+
 def main():
     lijst = [r for r in json.load(open(BASIS + 'lijst.json')) if r.endswith('.png')]
     uit, weg = {}, []
@@ -64,6 +103,7 @@ def main():
             if not p or p[2] > 0.95:
                 weg.append(rel); continue
             uit.setdefault(m, {})[n] = [round(p[0], 4), round(p[1], 4)]
+    vul(uit, weg)
     if '--toon' in sys.argv:
         for m in sorted(uit): print(f'{m:40} {len(uit[m])} raak, {sum(r.startswith(m + "/") for r in weg)} zonder')
         print('helemaal zonder:', sorted({r.rsplit('/', 1)[0] for r in weg} - set(uit)))

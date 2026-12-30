@@ -23,6 +23,9 @@ Nog te bouwen: de drop in Survival en Co-op (alles behalve de tutorial en The Ba
 sluipen, bukken, springen en de flinch. In een aanval, een rol of een worp is er geen plek en vliegt ze los boven hem. De plek is gerekend vanaf zijn voeten (`b`), want elk
 beeld heeft een ander canvas. Zijn er nieuwe beelden van Amir met de speer, draai het script dan opnieuw.
 
+In vier beelden van het rennen zonder speer en vier van het rennen met speer zit de band achter zijn arm of vindt het script hem niet. Tot 30-12-2026 had ze daar geen plek en sprong ze
+elke pas even omhoog. Nu rekent het script (`vul`) die plek uit zijn hoofd en de buurbeelden. Kijk na nieuwe beelden of elk renbeeld een plek heeft: `node tools/joyembe_test.js --deel ring`.
+
 Met de **stokken** (`ROSA.stok`, sinds Test 121) is haar plek een vaste afstand vanaf het amulet op zijn borst (`amulet.json`): staan, idle, rennen, sluipen en springen.
 
 ## De naam: Waridi en Rosa

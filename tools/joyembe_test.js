@@ -147,6 +147,12 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
     await p.keyboard.press('i'); await wacht(300); await ev(() => { invKeus = invLijst().indexOf('ring_raaf'); invUIToon(); }); await p.click('#invgebruik'); await wacht(200); await schiet('ring_om');
     kijk(await ev(() => ringStand().aan[0] === 'raaf' && !invLijst().includes('ring_raaf') && document.querySelectorAll('#invuitrust .invuit').length === 4 && !jb.rosa), 'Equip: in het eerste van twee ringvakken'); await p.keyboard.press('i');
     kijk(await tot(() => rosaJ.fase === 'zit' && rosaSpeerNu && rosaSpeerNu.set === 'zit', 12000), 'ze vliegt naar zijn schouder'); await schiet('ring_schouder');
+    for (const metSpeer of [true, false]){             // rennen: in elk beeld een plek op zijn schouder, anders springt ze elke pas omhoog
+      await ev(m => { level.joyRing = null; level.joyMuur = false; spear = m; window.RN = { n: 0, los: [] }; const oud = window._vang || (window._vang = rosaSpeerVang); rosaSpeerVang = function(img){ oud.apply(this, arguments); const b = /run\/.+\/([^/]+)\.png/.exec(pvpBron(img) || ''); if (b && rosaSpeerNu){ RN.n++; RN[b[1]] = 1; if (rosaSpeerNu.set !== 'zit' && !RN.los.includes(b[1])) RN.los.push(b[1]); } }; }, metSpeer);
+      await p.keyboard.down('ArrowRight'); await wacht(3500); await schiet('ring_rennen_' + (metSpeer ? 'met' : 'zonder')); await p.keyboard.up('ArrowRight');
+      const r = await ev(() => { rosaSpeerVang = window._vang; return { n: RN.n, beelden: Object.keys(RN).length - 2, los: RN.los }; }); kijk(r.beelden > 5 && !r.los.length, 'rennen ' + (metSpeer ? 'met' : 'zonder') + ' speer: ze blijft in elk beeld zitten', r);
+    }
+    await ev(() => { spear = true; });
     await ev(() => { level.joyRing = null; level.joyMuur = false; const b = window.bt = makeBandiet(playerX() - 450, -1, false, false, false, false, false, null, null); b.base = 0; zichtZet(b, null); b.zWacht = false; bandieten.push(b); });
     kijk(await tot(() => ['aanloop', 'duik'].includes(rosaJ.fase), 15000), 'ze jaagt mee'); kijk(await tot(() => rosaJ.duiken > 0, 6000), 'en haar duik raakt', await ev(() => window.bt && [bt.hp, bt.maxHp])); await ev(() => { bandieten.length = 0; }); kijk(await tot(() => rosaJ.fase === 'zit', 15000), 'daarna landt ze weer');
     kijk(await ev(() => { const k = ringAf(0); return k === 'raaf' && raafHeen.length === 1 && !rosaAan() && invLijst().includes('ring_raaf'); }), 'Take off: terug in de tas, en ze vliegt weg');
