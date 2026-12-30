@@ -8,8 +8,8 @@ from scipy.io import wavfile
 SR=44100; S=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../../sounds'))+'/'
 import sys;sys.path.insert(0,'/tmp/bouw')
 import film13 as F
-KEUS=dict(klap=1,kreet=1,schroei=4,vlam=3,vlees=2,eruit=4,neus=1,woesj=2)      # welke versie in het spel zit: Toms keuze (30-12-2026)
-VOL=dict(neus=8,hart=54)      # zijn volumes in de luisterproef; de rest staat op 80, en dat is 1
+KEUS=dict(klap=1,kreet=1,schroei=4,vlam=3,vlees=2,eruit=4,neus=1,woesj=2,gloei=1)      # welke versie in het spel zit: Toms keuze (30-12-2026)
+VOL=dict(neus=8,hart=54,gloei=40)      # zijn volumes in de luisterproef; de rest staat op 80, en dat is 1
 BRON=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../../karakters/amir/vuur/brandbandiet/bron/geluid/')
 T0,TR,TW,TA,TD,TX,TU,TS,TV,EIND=[getattr(F,k) for k in('T0','TR','TW','TA','TD','TX','TU','TS','TV','EIND')]
 TB=F.TB; TR2=F.TR2
@@ -83,6 +83,12 @@ for v in range(1,5):
     laag(f'vlees{v}'); a=opn(f'vlees{v}'); a=a[int(.35*SR):-int(.2*SR)]; a*=.12/np.sqrt((a**2).mean())
     d=TV+1.1-TR; u=np.arange(int(d*SR))/SR+TR
     zet(lang(a,d)*np.interp(u,[TR,TR+.15,TD,TB,TX-.02,TX+.12,TX+.2,TR2+.1,TU+.1,TU+.4,TV,TV+1.1],[0,.5,.4,.12,.2,1.5,1.2,.75,.8,1.25,1.2,0]),TR,1.)
+# het branden dat in de stilte zacht doorgaat (Tom, 30-12-2026). Komt op terwijl de rest wegzakt en gaat over in de vlam. 1 het vlees, 2 het vlees dof, 3 de fakkel, 4 vlees en fakkel
+def norm(a): return a*.12/np.sqrt((a**2).mean())
+def vl(n): a=opn(f'vlees{n}'); return norm(a[int(.35*SR):-int(.2*SR)])
+_d=TX+.06-STIL[0]; _k=np.interp(np.arange(int(_d*SR))/SR+STIL[0],[STIL[0],STIL[1],TX-.25,TX,TX+.06],[0,1,1,1.3,0])
+_vuur=norm(l('fakkelvuur')); _v2=lang(vl(2),_d); _dof=norm(sosfilt(butter(2,900,'low',fs=SR,output='sos'),_v2)); _f=lang(_vuur,_d)
+for v,a in enumerate([_v2,_dof,_f,norm(_v2+_f)],1): laag(f'gloei{v}'); zet(a[:len(_k)]*_k[:len(a)],STIL[0],1.)
 # na de uitademing een korte stilte met alleen zijn hart (Tom, 30-12-2026), en dan pas de whoosh en de vlam
 laag('hart')
 for t in _R['hart']: hart(t,.75)
@@ -96,7 +102,7 @@ for v,(zuig,na) in enumerate([(4,None),(2,2),(None,3),(3,1)],1):
     if na: a=opn(f'woesj{na}'); i=top(a); a=a[max(0,i-int(.09*SR)):]; a[:300]*=np.linspace(0,1,300); zet(a,TX-.03,1.3,1.)
 os.makedirs('lagen',exist_ok=True)
 for n,x in LG.items(): x[-int(.25*SR):]*=np.linspace(1,0,int(.25*SR)); wavfile.write(f'lagen/{n}.wav',SR,(np.tanh(x*.55)*32000).astype(np.int16))
-VOOR=("neus","woesj"); X=LG["hart"]*VOL["hart"]/80+(LG["basis"]+sum(LG[k+str(v)] for k,v in KEUS.items() if k not in VOOR))*np.interp(np.arange(len(LG["basis"]))/SR,[STIL[0],STIL[1],STIL[2],STIL[2]+.015],[1,STIL[3],STIL[3],1])+sum(LG[k+str(KEUS[k])]*VOL.get(k,80)/80 for k in VOOR); X=np.tanh(X*1.1)*.9; wavfile.write('geluid15.wav',SR,(X*32000).astype(np.int16))
+VOOR=("neus","woesj","gloei"); X=LG["hart"]*VOL["hart"]/80+(LG["basis"]+sum(LG[k+str(v)] for k,v in KEUS.items() if k not in VOOR))*np.interp(np.arange(len(LG["basis"]))/SR,[STIL[0],STIL[1],STIL[2],STIL[2]+.015],[1,STIL[3],STIL[3],1])+sum(LG[k+str(KEUS[k])]*VOL.get(k,80)/80 for k in VOOR); X=np.tanh(X*1.1)*.9; wavfile.write('geluid15.wav',SR,(X*32000).astype(np.int16))
 R_=lambda x,a,b: 20*np.log10(1e-5+np.sqrt((x[int(a*SR):int(b*SR)]**2).mean()))
 for n,x in sorted(LG.items())+[('mix',X)]: print(f'{n:9}',*['%4d'%R_(x,a,a+.3) for a in np.arange(TR-.1,TV+1.2,.3)])
 print(dict(TB=TB,TN=TN,TX=TX,TR2=TR2,TU=TU,TV=TV,AS=AS,UIT=UIT))
