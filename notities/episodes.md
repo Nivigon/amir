@@ -103,6 +103,8 @@ Stad 27: Kofara, The Harbour (`STAD_27`): een klein haventje als verlengde van T
 
 Stad 28: All the shops in a row (`STAD_28`): alle winkels van Duka en Bibi Shani naast elkaar, deur na deur: Ishmul, The Raid en Kofara. De kamers komen uit `STAD_23`, dus een wijziging daar geldt ook hier (zie `notities/kamers.md`).
 
+Stad 29: The cellar of Kofara (`STAD_29`): de hof van Stad 24, maar je begint onder aan de trap van de kelder, en die heeft het nieuwe beeld met de gesprekken en de rat (zie "De nieuwe kelder" in `notities/verfhof.md`). Stad 24 houdt de oude.
+
 ## Episode Baboon tests
 
 `BAB_1` tot en met `BAB_3` en `BAB_LEVELS`: proefstukken voor de baviaan; menu `menuBab`, `cardsBab`. Baboon 1 is de wand en de kooi, Baboon 2 dezelfde vlakte met de speerbeet in plaats daarvan, Baboon 3 de speerval. Baboon 4, de arena van gouden aapjes, is op 20-12-2026 met het goudaapje uit het spel gehaald. De eerste en de derde stonden eerst tussen de Test levels
