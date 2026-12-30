@@ -23,7 +23,16 @@ B=im[880:1056,330:578]; B=np.concatenate([B,B[::-1]],0)[:O]; bx=L+614; rgb[H:H+O
 rng=np.random.default_rng(4); n=sum(nd.gaussian_filter(rng.standard_normal((h,w)),s)*s*k for s,k in((60,1),(22,.8),(7,.45),(2.5,.25))); n/=n.std()
 X=np.arange(w)[None]/S; m=np.clip(((X-0.62)*2.6+n*.33)*14,0,1); rand=np.clip(((X-0.62)*2.6+n*.33)*3.2,0,1)
 al=al*m; rgb=rgb*(0.62+0.38*rand)[...,None]
+# de zijmuur onder de luifel gaat OP px omhoog (de bovenkant van de deur verdwijnt achter de luifel): zo ligt de drempel op de looplijn van Amir en niet op de
+# voorste rand van de steiger. De luifel, het doek en de voorkant van de muur blijven staan
+OP,T0=60,527; x0=L+615; R=np.zeros((h,w),np.float32); R[T0:,x0:]=1; R[:H]*=1-np.concatenate([np.zeros((H,L)),vorm([(941,515),(1130,515),(1130,640),(1100,640),(941,600)],0)],1); R=nd.gaussian_filter(R,.7)[...,None]
+op=lambda q: np.concatenate([q[OP:],q[-OP:][::-1]],0)
+sch=np.ones((h,w,1),np.float32); sch[T0:T0+70,x0:]=1-.38*np.linspace(1,0,70)[:,None,None]*np.clip((np.arange(w-x0)-22)/14,0,1)[None,:,None]
+rgb=rgb*(1-R)+op(rgb)*sch*R; al=al*(1-R[...,0])+op(al)*R[...,0]
 Y=np.arange(h)[:,None]/S-0.65; rgb*=(1-0.80*np.clip((Y-1.75)/1.35,0,1)**1.25*np.clip(1-(X-(L+560)/S)/0.9,0.35,1))[...,None]
 def bewaar(rgb,al,n): Image.fromarray(np.dstack([rgb,al*255]).clip(0,255).astype(np.uint8)).save(n,quality=90,method=6)
 y0=int(.50*S); bewaar(rgb[y0:,:L+1240],al[y0:,:L+1240],uit+'/wal.webp'); print('wal: x',8.7-L/S,'y',-0.65+y0/S,'b',(L+1240)/S,'h',(h-y0)/S)
-st=vorm([(1209,692),(1240,656),(1419,658),(1419,868),(1389,914),(1209,914)]); bewaar(im[645:925,1200:1430],st[645:925,1200:1430],uit+'/opstap.webp'); print('opstap: x',8.7+1200/S,'y',-0.65+645/S,'b',230/S,'h',280/S)
+st=vorm([(1209,692),(1240,656),(1419,658),(1419,868),(1389,914),(1209,914)]); # hij staat achteraan op de steiger, zoals de kisten: je loopt er voorlangs. Daarom is hij lager: KORT px uit het gladde stuk van de voorkant
+KORT=100; q=im[645:925,1200:1430]; sa=st[645:925,1200:1430]; n=30; t=np.linspace(0,1,n)[:,None]
+kort=lambda v: np.concatenate([v[:60],v[60:60+n]*(1-(t[...,None] if v.ndim==3 else t))+v[60+KORT:60+KORT+n]*(t[...,None] if v.ndim==3 else t),v[60+KORT+n:]],0)
+q,sa=kort(q),kort(sa); bewaar(q,sa,uit+'/opstap.webp'); print('opstap: b',230/S,'h',q.shape[0]/S)

@@ -58971,9 +58971,8 @@ function wdTeken(groundY, scale, cx){
   const nx = cx + (wd.x - world), voet = groundY - wd.h * scale + 0.02 * A - diep * 0.07 * A, ks = k * (1 - 0.06 * diep);
   if (nx < -W || nx > W / viewZoom() + W) return;
   ctx.save(); ctx.globalAlpha *= wd.a;
-  if (wd.act === 'zijin' || wd.act === 'zijuit'){      // achter de deurpost en onder de luifel is ze weg
-    const D = HAVEN.wal.deur, X = a => cx + (vhX(a - HAVEN.nul) - world); ctx.beginPath(); ctx.rect(X(D.weg), groundY - (HAVEN.straat - D.boven) * A, 9 * A, 3 * A); ctx.rect(X(D.van - 0.25), groundY - 3 * A, 9 * A, 9 * A); ctx.clip();
-    ctx.translate(0, D.voor * Math.min(1, wd.diep * 1.7) * A); }
+  if (wdGang() && !wd.boven && wd.a > 0){               // achter de deurpost en achter de voorste plank van de luifel is ze weg
+    const D = HAVEN.wal.deur, X = a => cx + (vhX(a - HAVEN.nul) - world); ctx.beginPath(); ctx.rect(X(D.weg), groundY - (HAVEN.straat - D.boven) * A, 1.42 * A, 3 * A); ctx.rect(X(D.weg + 1.42), groundY - 3 * A, 40 * A, 9 * A); ctx.clip(); }
   ctx.fillStyle = 'rgba(15,8,3,0.32)'; ctx.beginPath(); ctx.ellipse(nx, voet, 0.22 * A * (1 - 0.06 * diep), 0.026 * A, 0, 0, Math.PI * 2); ctx.fill();
   ctx.translate(nx, voet);
   const teken = (im, f, al) => { ctx.save(); if (f) ctx.scale(-1, 1); ctx.globalAlpha *= al; ctx.drawImage(im, -WD.ax * ks, -WD.ground * ks, WD.w * ks, WD.h * ks); hvGLijf(im, -WD.ax * ks, -WD.ground * ks, WD.w * ks, WD.h * ks); ctx.restore(); };
@@ -70109,7 +70108,7 @@ const HAVEN = Object.assign({}, VERFHOF_HOF, {
   brugL: 22.6 - 9.574,                               // hier begint de kade als brug over de steiger
   // links geen trap maar een rechte muur (hvWal): de straat houdt op bij rand, op de steiger staat hij hooguit bij voet (daar begint de muur), en onder de
   // luifel (y: zijn vloer) mag hij dus niet verder. deur: waar iemand de deur in de zijkant in loopt, tot waar, hoe ver hij dan naar voren komt, en achter welke x hij weg is
-  wal: { rand: 11.06, voet: 11.56, luifel: 0.83, deur: { van: 11.62, tot: 10.62, voor: 0.13, weg: 11.03, boven: 1.02 } },
+  wal: { rand: 11.06, voet: 11.32, luifel: 0.83, deur: { van: 11.5, tot: 10.6, weg: 11.03, boven: 1.02 } },
   luifel: null, goot: { x: -99, vang: 0, pijl: { bij: 0, aanV: 4 } },   // twee keer omlaag springt hier niet door de kade: je loopt van de rand
   vuur: { x: [22.87 - 9.574], y: -0.40, h: 0.42, uit: [6, 12, 124, 216], vaag: 26, halo: 1.35, op: 0.62 },   // de vuurmand op de kade
   // de deuren: y is de vloer ervoor als dat niet de straat of de steiger is (het laadluik op de galerij)
@@ -70806,8 +70805,8 @@ function hvTouw(m, x1, y1, x2, y2, zak){
 // de trapwanden, en aan dek de zijkant van de boot voor zijn voeten langs. Alleen rond Amir: wie op de steiger loopt staat ervoor
 // het eind van de straat: een rechte lemen muur met een deur in de zijkant, een luifel erboven waar je op kunt staan, en een opstapje op de steiger (HAVEN.wal)
 function hvWal(m){
-  hvZacht(m, 11.05, HAVEN.dek + 0.10, 1.65, 0.30, 0.07, 'rgba(18,12,10,0.40)'); hvZacht(m, 12.5, HAVEN.dek + 0.30, 0.86, 0.12, 0.035, 'rgba(18,12,10,0.55)');
-  hvZet(hvIm('wal'), m, 6.9523, -0.1511, 5.688, 3.6066); hvZet(hvIm('opstap'), m, 12.5132, 1.3996, 0.7309, 0.8897);
+  hvZacht(m, 11.05, HAVEN.dek + 0.10, 1.65, 0.30, 0.07, 'rgba(18,12,10,0.40)'); hvZacht(m, 12.48, HAVEN.dek + 0.07, 0.86, 0.12, 0.035, 'rgba(18,12,10,0.55)');
+  hvZet(hvIm('wal'), m, 6.9523, -0.1511, 5.688, 3.6066); hvZet(hvIm('opstap'), m, 12.5132, 1.415, 0.7309, 0.572);   // de steen staat achteraan, zoals de kist: je loopt er voorlangs
 }
 function hvVoor(m0){ const m = hvMaat(m0), bv = hvIm('boot_voor');
   if (hvAanDek && imgReady(bv)){ ctx.save(); ctx.beginPath(); ctx.rect(m.x(vhA(playerX()) + HAVEN.nul - 0.8), m.y(-0.1), 1.6 * m.A, 1.16 * m.A); ctx.clip(); hvZet(bv, m, 12.5, 1.5 - 3.402 + 500 / 216, 10.1, 160 / 216); hvPlank(m); hvTouwen(m); ctx.restore(); }
