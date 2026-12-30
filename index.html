@@ -152,6 +152,9 @@
     box-shadow:0 0 0 2px rgba(20,16,30,.45);transition:background .2s ease,transform .2s ease}
   #lives span.spent{background:transparent;transform:scale(.7)}
   #lives span.half{background:linear-gradient(90deg,#e2774a 50%,rgba(226,119,74,.18) 50%)}
+  #lives.tien span{transition:none}
+  #lives.tien span.half{background:linear-gradient(90deg,#e2774a var(--vul),rgba(226,119,74,.18) var(--vul))}   /* levens in tienden (TIEN): het hartje loopt vloeiend leeg */
+  #lives.tien::before{content:attr(data-tel);font:700 17px/20px system-ui,sans-serif;color:#f4ead0;text-shadow:0 1px 3px rgba(0,0,0,.85);white-space:nowrap}
   #lives.heal span:not(.spent){animation:hppheal .5s ease}
   @keyframes hppheal{0%{transform:scale(1)}35%{transform:scale(1.45);background:#ffcf7a}100%{transform:scale(1)}}
   /* onder de levens een rij met wat je zelf inzet: de lage zwaai (#zwaai) en de kalebassen */
@@ -12394,6 +12397,30 @@ const TEST_119 = {
           { x: -6100, t: 'One of your spears is a Shield Piercer now: it goes straight through the scales. Swap spears with [Z]' } ]
 };
 TEST_LEVELS.push(TEST_119);
+// Test 120: health in tienden en de Iron Ring (TIEN, RING.soort.ijzer; Tom, 30-12-2026, regel 3: "maak maar test level"). 30 health, een
+// gewone klap is 10 en met de ring om 9. Eerst losse bandieten om klappen van op te vangen, dan een schorpioen, twee hyena's en een
+// kruisboogbandiet, en aan het eind een groep. Genoeg kalebassen, zodat je de proef met en zonder ring (af in de tas) kunt herhalen
+const TEST_120 = {
+  name: 'Test 120: The Iron Ring',
+  lagen: 'middag', savGrond: true, tienden: true, ringAan: ['ijzer'],
+  view: 0.8, hpBalk: true, slangEenKlap: true, hyOmkeer: true, zicht: true, camera: true, rand: true, dakRand: true, speerInHand: true, nieuweRen: true,
+  spawns: [ {x: -1700, k: 'bandiet'},
+            {x: -3000, k: 'bandiet'}, {x: -3350, k: 'bandiet'},
+            {x: -4500, k: 'scorp'},
+            {x: -5700, k: 'hyenas', n: 2},
+            {x: -7900, k: 'kruisboogbandiet'},
+            {x: -9300, k: 'bandiet'}, {x: -9600, k: 'schildman', niveau: 'makkelijk'}, {x: -9950, k: 'bandiet'} ],
+  rocks: [], terraces: [], ledges: [], village: [], npcs: [], gaps: [], water: [], thickets: [],
+  hppotions: [ {x: -2400, y: null}, {x: -4000, y: null}, {x: -5200, y: null}, {x: -6500, y: null}, {x: -8600, y: null} ],
+  props: [ {x: -500, k: 'gras_a'}, {x: -1200, k: 'acacia', v: 1}, {x: -2200, k: 'struik_b', f: 1}, {x: -3700, k: 'gras_b'}, {x: -4900, k: 'acacia', v: 1}, {x: -6200, k: 'gras_c'},
+           {x: -6800, k: 'struik_b'}, {x: -7600, k: 'acacia', v: 1}, {x: -8200, k: 'gras_a', f: 1}, {x: -9000, k: 'acacia_hoog', v: 1}, {x: -10300, k: 'struik_c', f: 1} ],
+  cliffs: [ {x: -11300, s: 1.4} ],
+  ends: [ {x: -10800} ],
+  tips: [ { x: -80, t: 'Test level: you have 30 health now. A normal hit takes 10. Your Iron Ring makes that 9' },
+          { x: -2000, t: 'Want to feel the difference? Press [I] and take the ring off' },
+          { x: -5000, t: 'Two hyenas ahead. A gourd gives back 10 health' } ]
+};
+TEST_LEVELS.push(TEST_120);
 // ---- Episode Baboon tests: de baviaan, stuk voor stuk ----
 // Proefstukken voor de baviaan, los van de echte episodes (regel 1 geldt niet). Bij Play kies je
 // je wapen en je levens (keuzeReeks). Ze stonden eerst tussen de Test levels; de baviaan hoort bij elkaar.
@@ -62188,6 +62215,7 @@ function islotIets(){ return ISLOT.dingen.some(k => islotTas[k] > 0) || islot.so
 function islotReset(){
   islotTas = {}; islot = ISLOT_TOETS.map(() => null); islotKivKoop = false;
   buitBezit = {};                                  // de buit van de baaskist buiten Co-op (BUIT)
+  if (level && level.ringAan && level.ringAan.length && !sandbox && !pvp) buitZet('ringen', { tas: [], aan: level.ringAan.slice() });   // een testlevel geeft je de ring al om (Test 120)
   islotFx.length = 0; islotKlonten.length = 0;
   for (const p in islotMir) delete islotMir[p];
   for (const p in islotKleiAnder) delete islotKleiAnder[p];
@@ -64629,10 +64657,14 @@ function buitZet(n, v = true){ const K = mpCoopAan() ? mpKoop() : null; if (K) K
 // deze run. Een ring in de tas kost een plek, een gedragen ring niet, net als een amulet. Van elke soort heb je er hooguit een. Zie notities/ring-of-ravens.md
 const RING = { max: 2, grond: 0.3, kleur: [95, 165, 255],
   soort: { raaf: { naam: 'Ring of Ravens', zeld: 'rare', img: 'items/buit/ring_raven.webp', sfeer: 'Roses have thorns. She has claws.', bron: 'Joyembe, before he lost her',
-    uitleg: 'Waridi the raven sits on your shoulder while you wear it. When a fight starts she flies up and dives on your enemies.', aan: () => rosaKomt(joyRosaGeef()), af: rosaGaat } } };
+    uitleg: 'Waridi the raven sits on your shoulder while you wear it. When a fight starts she flies up and dives on your enemies.', aan: () => rosaKomt(joyRosaGeef()), af: rosaGaat },
+    // de Iron Ring (Test 120): elke klap kost `pantser` leven minder, maar nooit minder dan `minst` van de klap (ringPantser)
+    ijzer: { naam: 'Iron Ring', zeld: 'uncommon', img: 'items/buit/ring_ijzer.webp', sfeer: 'Heavy, plain, and older than its owner.', bron: 'the test level',
+      pantser: 0.1, minst: 0.5, uitleg: 'Every hit does 1 less damage to you.' } } };
 for (const k in RING.soort){ const q = RING.soort[k]; INV_DING['ring_' + k] = { naam: q.naam, knop: 'Equip', zeld: q.zeld, ring: k, img: () => '<img src="' + q.img + '" alt="">', uitleg: () => q.uitleg, sfeer: q.sfeer, bron: q.bron }; }
 function ringStand(){ const R = buitWaarde('ringen') || {}; return { tas: R.tas || [], aan: Array.from({ length: RING.max }, (_, i) => (R.aan || [])[i] || null) }; }
 function ringOm(k){ const R = buitBezit && buitWaarde('ringen'); return !!(R && R.aan && R.aan.includes(k)); }
+function ringPantser(schade){ const q = RING.soort.ijzer; return schade > 0 && ringOm('ijzer') ? Math.max(schade * q.minst, schade - q.pantser) : schade; }
 function ringHeb(k){ return ringOm(k) || ringStand().tas.includes(k); }
 function ringKrijg(k){ const R = ringStand(); if (ringHeb(k)) return; R.tas.push(k); buitZet('ringen', R); nieuwGevonden('ring_' + k); playHppotionPickupSound(); flashHint(RING.soort[k].naam + '! Press I and Equip it.', 4200); }
 // om: in het eerste vrije vak, of in vak 1 als ze allebei vol zijn (die ring gaat dan terug in de tas, op dezelfde plek)
@@ -76382,8 +76414,17 @@ function drawLives(){                            // een half leven is een half h
   liveEls.forEach((e, i) => {
     e.classList.toggle('weg', i >= max);
     e.classList.toggle('spent', i >= lives); e.classList.toggle('half', lives > i && lives < i + 1);
+    if (tienAan()) e.style.setProperty('--vul', Math.round(Math.max(TIEN.min, Math.min(1, lives - i)) * 100) + '%');
   });
+  const el = document.getElementById('lives');
+  el.classList.toggle('tien', tienAan()); el.dataset.tel = tienTal(lives) + ' / ' + tienTal(max);
 }
+// ---- levens in tienden (TIEN) ----
+// Een proef (Test 120, het veld `tienden`): de speler leest een leven als 10 health, met een getal naast de hartjes. Alleen de weergave;
+// de code rekent overal in hele levens, dus een klap van 1 is voor de speler 10. Zie notities/levens-tienden.md
+const TIEN = { maal: 10, min: 0.14 };              // min: zo vol blijft een bijna leeg hartje minstens, anders zie je het niet
+function tienAan(){ return !!(level && level.tienden && !sandbox); }
+function tienTal(n){ return n > 0 ? Math.max(1, Math.round(n * TIEN.maal)) : 0; }   // wie nog leeft leest nooit 0
 // Zoveel levens bij de start van een level: drie, plus wat Fourth Life erbij gaf (KIT_SLAAPT).
 function levensStart(){ if (pvp && pvp.levens) return pvp.levens; if (level && level.levens && !sandbox) return level.levens; return 3 + abilityWaarde('fourth_life', 'extraLevens', 0); }   // Multiplayer: de levens uit de lobby
 // (geen drawLives hier bij het laden: KIT_SLAAPT en sandbox staan verderop. Het vierde
@@ -78159,6 +78200,7 @@ function hurtPlayer(fromLeft, schade = 1){           // schade: hoeveel levens d
   const trance = straalTrance;                     // in de trance van de zonnestraal: minder schade en niet weggeduwd (STRAAL)
   schade *= straalTranceSchadeK();
   schade *= kovuTaaiK();                           // Kovu: omsingeld is hij taaier (KOVU)
+  schade = ringPantser(schade);                    // de Iron Ring haalt er een vast stukje af (RING)
   if (sandbox && !sbArena){                        // sandbox: je ziet de klap, maar dood ga je nooit (de arena-modus wel, daar tel je hoe lang je het volhoudt)
     invuln = 1.3; hurt = 0.38; shake = 0.28; knock = trance ? 0 : fromLeft ? 260 : -260;
     if (trance) straalTranceSchade += schade;
@@ -78170,7 +78212,7 @@ function hurtPlayer(fromLeft, schade = 1){           // schade: hoeveel levens d
   if (knoopAan() ? knoopVang() : grisGrisVang()) return;   // The First Knot (KNOOP, met de Gris-gris erbij geteld), anders het amulet uit de co-op winkel: de klap kost geen leven (GRISGRIS)
   if (!onsterfelijk()) schade = ilvVang(schade);     // het paarse leven van Ilúvatar gaat eerst (ILUVATAR)
   if (!onsterfelijk() && schijnDoodVang(schade)){ hurt = 0.38; shake = 0.28; return; }   // Feign Death
-  if (!onsterfelijk()){ lives = Math.max(0, lives - schade); drawLives(); if (trance) straalTranceSchade += schade; }   // een level kan je onsterfelijk maken om iets te proberen
+  if (!onsterfelijk()){ lives = Math.max(0, Math.round((lives - schade) * 1000) / 1000); drawLives(); if (trance) straalTranceSchade += schade; }   // een level kan je onsterfelijk maken om iets te proberen
   invuln = 1.3; hurt = 0.38; shake = 0.28;
   if (lives <= 0) amirSterf();                   // de val (NEER), daarna het doodscherm
 }
@@ -106088,6 +106130,8 @@ function readLevel(txt){
            wachtTune: !!o.wachtTune,                    // het paneel Guard: tune (WV, Test 113)
            carTune: !!o.carTune,                        // het paneel Caracal: tune (CAR, Stad 25)
            ringen: Array.isArray(o.ringen) ? o.ringen.slice(0, 2).map(String) : [],   // de ringen die Amir in dit level draagt; nu alleen 'raaf' (ROSA)
+           ringAan: Array.isArray(o.ringAan) ? o.ringAan.slice(0, 2).map(String).filter(k => RING.soort[k]) : [],   // ringen uit RING.soort die je bij de start om hebt en af kunt doen (Test 120)
+           tienden: !!o.tienden,                        // een leven leest als 10 health (TIEN, Test 120)
            geestspeer: !!o.geestspeer,                  // de elite speer Golden Opportunity in je hand (GS, Test 114)
            brekerKeuze: !!o.brekerKeuze,                // aan het begin en na R: met of zonder schildbreker (KOOI_BANG, Test 109)
            zonnestralen: (o.zonnestralen || []).map(q => ({ x: Number(q.x), h: Number(q.h) || 0 })),   // de zonnestralen: mediteren met de stokken (STRAAL, Test 77)
@@ -107289,6 +107333,7 @@ const SUBS = {
   'Test 108: Spy strike': 'Three spies: the run into a crouch, the strike and the recovery',
   'Test 111: The mist in the cellar': 'Martine in the green mist: what she offers, a walk around you and a dream with a ghost (designer only)',
   'Test 112: Andre in the Arena': 'Play Andre, the old mercenary, in the empty arena and try all his animations',
+  'Test 120: The Iron Ring': 'Health counts to 30 now, and an iron ring makes every hit a little softer',
   'Test 117: Spy in disguise': 'Six villagers, and some of them are spies who throw off their cloak when you come close',
   'Test 115: The Blind Strike, Full Circle': 'The Blind Strike with one more trick: a blind man, or a man who missed, is open. Stab him and you spin',
   'Test 96: Attack tickets': 'Only an enemy with a ticket attacks: one in front, one behind, the rest wait their turn',

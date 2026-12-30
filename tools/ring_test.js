@@ -1,0 +1,33 @@
+// Health in tienden en de Iron Ring (TIEN, RING.soort.ijzer, Test 120).   node tools/ring_test.js [uitmap]
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
+const ROOT = path.resolve(__dirname, '..'), UIT = process.argv[2];
+const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.json': 'application/json', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.mp3': 'audio/mpeg' };
+let mis = 0; const meld = (ok, t, i) => { if (!ok) mis++; console.log((ok ? 'OK   ' : 'FOUT ') + t + (i === undefined ? '' : '  ' + JSON.stringify(i))); };
+if (UIT) fs.mkdirSync(UIT, { recursive: true });
+const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0]));
+  fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'Content-Type': TYPE[path.extname(f)] || 'application/octet-stream' }); r.end(e ? '' : d); }); }).listen(0, async () => {
+  const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1280, height: 720 } });
+  p.on('pageerror', e => meld(false, 'fout in de pagina: ' + e.message)); p.on('response', r => { if (r.status() === 404) meld(false, '404 ' + r.url()); });
+  await p.route('**/script.google.com/**', r => r.abort());
+  await p.goto('http://127.0.0.1:' + srv.address().port + '/index.html', { waitUntil: 'domcontentloaded' });
+  await p.waitForFunction(() => typeof setLevel === 'function' && typeof TEST_120 !== 'undefined' && document.readyState === 'complete');
+  const start = async t => { await p.evaluate(t => { setLevel(TEST_LEVELS.indexOf(t === 120 ? TEST_120 : TEST_119), TEST_LEVELS); duoKeuzeDoor = true; beginPlay('normal'); }, t); await p.waitForFunction(() => running && !laadWacht, null, { timeout: 60000 }); };
+  const klap = (n, s = 1) => p.evaluate(([n, s]) => { for (let i = 0; i < n; i++){ invuln = 0; hurtPlayer(true, s); } const e = document.getElementById('lives'); return { lives, dead, tel: getComputedStyle(e, '::before').content, tien: e.classList.contains('tien') }; }, [n, s]);
+  const foto = async n => { if (UIT){ await p.waitForTimeout(500); await p.screenshot({ path: path.join(UIT, n + '.png') }); } };
+  await start(120);
+  meld(await p.evaluate(() => ringOm('ijzer') && !ringOm('raaf')), 'je begint met de Iron Ring om');
+  let r = await klap(1); meld(r.lives === 2.1 && r.tel.includes('21 / 30'), 'een klap kost 9', r); await foto('een_klap');
+  r = await klap(2); meld(r.lives === 0.3 && !r.dead && r.tel.includes('3 / 30'), 'na drie klappen 3 over', r); await foto('drie_klappen');
+  r = await klap(1); meld(r.lives === 0, 'de vierde klap is dodelijk', r);
+  await p.waitForFunction(() => dead, null, { timeout: 15000 }); await p.waitForTimeout(2500); await p.evaluate(() => { duoKeuzeDoor = true; restart(); });
+  await p.waitForFunction(() => !dead && lives === 3, null, { timeout: 8000 });
+  await p.waitForFunction(() => running && !laadWacht, null, { timeout: 60000 });
+  meld(await p.evaluate(() => ringOm('ijzer')), 'na opnieuw beginnen weer om');
+  r = await klap(1, 0.1); meld(r.lives === 2.95, 'nooit minder dan de helft van de klap', r);
+  await p.evaluate(() => { lives = 3; drawLives(); duoKeuzeDoor = true; invUIOpen(); invUit = 'ring0'; invUIToon(); }); await foto('tas');
+  await p.evaluate(() => { ringAf(0); invUIToon(); invUIDicht(); });
+  r = await klap(2); meld(r.lives === 1 && r.tel.includes('10 / 30'), 'ring af: een klap kost 10', r);
+  await p.evaluate(() => { ringOmdoen('ijzer'); }); r = await klap(1); meld(r.lives === 0.1 && r.tel.includes('1 / 30'), 'weer om: 9', r); await foto('bijna_dood');
+  await start(119); r = await klap(1); meld(r.lives === 2 && !r.tien && await p.evaluate(() => !ringOm('ijzer')), 'een ander level: geen ring en geen getal', r);
+  console.log(mis ? mis + ' FOUT' : 'alles goed'); await b.close(); srv.close(); process.exit(mis ? 1 : 0);
+});
