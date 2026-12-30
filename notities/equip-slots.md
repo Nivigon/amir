@@ -13,7 +13,10 @@ Naast de tas (I) een tweede leren tas met alles wat Amir draagt. Ontwerp in acht
 - Onder: het wapen groot en liggend. Bhubesi heeft een breed rek (Kovu met de andere stok), Mkuki een vak voor de speer op zijn rug, Mwenge een vak voor de kalebas. De tas zelf heeft ook een vak.
 - Linksboven in het paneel staat het clanteken in het leer gebrand. Daar komt de headpiece, zodra er een eerste is (Tom: het vak pas laten zien als je er een hebt).
 
-**Scherp.** Op het doek staat hij ruim anderhalf keer zo groot als zijn frames. Met de kleine spriteset (`KLEIN`: Chromebook-profiel, weinig geheugen of zo gekozen) was dat ruim drie keer, en
+**De maat** (Tom, uit drie beelden, 30-12-2026): het hele scherm 16% kleiner dan wat past (`EQ.maat`, op een klein beeld minder), en Amir daarin nog 15% kleiner (`EQ.hoog`), zodat hij
+met Rosa binnen de rand van het doek blijft.
+
+**Scherp.** Op het doek staat hij groter dan zijn frames. Met de kleine spriteset (`KLEIN`: Chromebook-profiel, weinig geheugen of zo gekozen) was dat eerst ruim drie keer, en
 dus wazig naast de scherpe raaf (Tom, 30-12-2026). Daarom krijgt hij hier altijd de grote frames: `eqGroot` haalt ze al tijdens het spelen op en kleurt ze in zijn outfit, en `vaDoek` maakt de
 vuurspuwer op maat 1. Alleen in levels met `equip`, en alleen de frames van zijn idle; in het spel zelf blijft alles klein. Offline zijn ze er niet altijd, dan zie je de kleine.
 
