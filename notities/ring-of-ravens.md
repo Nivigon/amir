@@ -17,13 +17,26 @@ Nog te bouwen: de drop in Survival en Co-op (alles behalve de tutorial en The Ba
 - Het plaatje `items/buit/ring_raven.webp` komt uit Grok (`db41c4e8-8109-48d5-b92d-829a5b59e1fc`, origineel in `items/buit/bron/`), geknipt met `tools/ring_knip.py`: de veren iets
   lichter, want het vak is bijna zwart. De ringvakken zijn hoger dan de andere, met een felle blauwe rand en een gloed achter de ring (`.invuit.ring.zeld-rare`). Een aangeklikt vak heeft een gouden rand.
 
+## Rosa kiest jou: de ring gaat om (`RKIES`, `rosaKiest`)
+
+Voorstel van 30-12-2026 op verzoek van Tom, wacht op zijn oordeel; nu alleen in Joyembe: Test 2. Zit Rosa op het lijk en doe je de ring om, dan gaat de tas vanzelf dicht en speelt `rkies`:
+
+- `kijk`: ze krast op het lijk, Amir draait naar haar toe, de wereld zakt weg in het donker met een kring van licht om hen heen (`rosaKiesAchter`) en de camera kruipt naar ze toe (`viewZoom`).
+- `boog`: laag langs de grond om Amir heen en omhoog (`RKIES.pad`), met zwarte en rode veren achter zich aan (`rkVeren`). `rosaJ.fase` is dan `wacht` en daarna `boog`.
+- `land`: de gewone landing. Net daarvoor gaan de schaduwvleugels open: het vel `camera.webp` van de raaf, een keer klaargezet door `rkBak` (donker, rode veerpunten, zachte rode rand, het midden open zodat
+  Amir en Rosa vrij blijven, zonder filter). Ze vouwen om hem heen en lossen op in veren. Boven hem staat "Waridi" (`rosaKiesNaam`).
+- Niets knippert (Tom noemde dat bij het amulet discolicht). Zonder lijk, en in Co-op en Survival, komt ze gewoon aanvliegen (`rosaKomt`).
+
 ## Amir met de speer (`ROSA.speer`, `rosaSpeerVang`)
 
 `design/raaf/schouder_speer.json` (`python3 tools/raaf_schouder_speer.py`, uit de zonekaarten van Mkuki) zegt per beeld waar zijn schouder is, vlak achter de schuine band: staan, rennen,
 sluipen, bukken, springen en de flinch. In een aanval, een rol of een worp is er geen plek en vliegt ze los boven hem. De plek is gerekend vanaf zijn voeten (`b`), want elk
 beeld heeft een ander canvas. Zijn er nieuwe beelden van Amir met de speer, draai het script dan opnieuw.
 
-Met de **stokken** (`ROSA.stok`, sinds Test 121) is haar plek een vaste afstand vanaf het amulet op zijn borst (`amulet.json`): staan, idle, rennen, sluipen en springen.
+In een paar renbeelden zit de band achter zijn arm, en in de flex (`idle/flex`) onder een doek. Tot 30-12-2026 had ze daar geen plek en sprong ze omhoog, bij het rennen elke pas.
+Het script (`vul`) rekent die plek nu uit zijn hoofd. Nakijken, per wapen elke beweging: `node tools/joyembe_test.js --deel zit [--wapen speer|stok|vuur]`.
+
+Met de **stokken** (`ROSA.stok`, sinds Test 121) is haar plek een vaste afstand vanaf het amulet op zijn borst (`amulet.json`): staan, idle, rennen, sluipen, springen, bukken en de flinch.
 
 ## De naam: Waridi en Rosa
 

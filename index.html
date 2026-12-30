@@ -1809,11 +1809,11 @@
      het ontwerp (1920 x 1080) en in .eqvel tot twee derde verkleind; de rest van #invui is 720 hoog. Zie notities/equip-slots.md */
   #inveq,#eqsoort,#eqzin,#eqspeer{display:none}
   #invui.eq .invpaneel,#invui.eq #invhint{display:none}
-  #invui.eq .invscherm{gap:80px}
+  #invui.eq .invscherm{gap:60px}
   #invui.eq .invlinks{margin-top:18px}
   #invui.eq.loop{align-items:flex-start}
-  #invui.eq #inveq{display:block;position:relative;flex:0 0 640px;width:640px;height:680px}
-  .eqvel{position:absolute;left:0;top:0;width:960px;height:1020px;transform:scale(.66667);transform-origin:0 0;color:#f3dfb4;line-height:1.1}
+  #invui.eq #inveq{display:block;position:relative;flex:none;width:calc(960px * var(--ez,.48));height:calc(1020px * var(--ez,.48))}   /* --ez: de maat van het paneel (EQ.paneel, invSchaal) */
+  .eqvel{position:absolute;left:0;top:0;width:960px;height:1020px;transform:scale(var(--ez,.48));transform-origin:0 0;color:#f3dfb4;line-height:1.1}
   .eqvel img{display:block}
   .eqvel .plek{position:absolute}
   .eqlaag{left:26px;top:0;width:908px;height:480px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.45))}
@@ -34813,7 +34813,7 @@ const ROSA = { dir: 'design/raaf/', tik: 0.042,   // een vleugelbeeld (s)
                 balk: 0.13,                          // zoveel Amir hoger staan zijn balkjes
                 speer: { dy: 2, los: [20, 262] },   // Amir met de speer, in spelmaat: zo diep staan zijn poten in de schouder, en los: boven zijn voeten
                 los: 14, terug: 0.07,                // verspringt zijn plek meer dan `los` uit de rol, dan fladdert hij er in `terug` naartoe
-  stok: { staan: [34, -8], ...Object.fromEntries(['idle', 'idle_in', 'idle_draai', 'rennen', 'sluipen', 'springen'].map(n => [n, [45, -11]])) },   // met de stokken: haar poten vanaf het amulet, in pixels van een beeld van 511 breed
+  stok: { staan: [34, -8], ...Object.fromEntries(['idle', 'idle_in', 'idle_draai', 'rennen', 'sluipen', 'springen'].map(n => [n, [45, -11]])), bukken: [36, -24], flinch: [36, -29] },   // met de stokken: haar poten vanaf het amulet, in pixels van een beeld van 511 breed
   // de jager (Tom, 29-12-2026: een rare ring). Afstanden in Amir, tijden in s. eerst: na het opvliegen de eerste duik; koel: tussen twee duiken; schade: een derde van
   // de zware klap; rust: zo lang is wie hij raakt uit zijn slag (elites en bazen niet); baan: zijn rondje om Amir [breed, hoogte, op en neer, rondjes per s]
   jaag: { bereik: 5, eerst: 1, koel: 6, schade: 0.35, duw: 160, rust: 0.6, weg: 1.1, baan: [1.7, 1.68, 0.13, 0.15],
@@ -34884,6 +34884,95 @@ function rosaKomt(van){
   rosaLaad(); rosaJaagWeg(); const A = islotA(), z = facing === 1 ? -1 : 1, P = van || [kijkMidden() + z * (W / 2 / viewZoom() + 0.6 * A), ph * nowScale() + 1.7 * A, -z];
   Object.assign(rosaJ, { lv: level, fase: 'cirkel', t: 0, tik: 0, x: P[0], h: P[1], kant: P[2], vx: P[2] * 1.2 * A, vh: van ? 1.7 * A : 0, hoek: P[2] > 0 ? -1 : Math.PI - 1, balk: 0, koel: ROSA.jaag.eerst, zacht: 1.4, groei: 1, los: 0 });
 }
+// ---- Rosa kiest jou (RKIES): de ring gaat om (voorstel, 30-12-2026) ----
+// Ze zit op het lijk van Joyembe, krast, en vliegt laag langs Amir in een grote bocht om hem heen naar zijn schouder. De wereld achter hem zakt weg in het
+// donker, en als ze landt gaan er schaduwvleugels achter hem open (het vel 'camera' van de raaf, van voren, met een rode rand), die om hem heen vouwen en
+// oplossen in veren. Niets knippert. Zonder lijk (de ring gaat later weer om) komt ze gewoon aanvliegen (rosaKomt), zonder scene.
+// kijk: zo lang krast ze eerst; vlucht: de bocht in s; pad: punten in Amir naast hem (naar het lijk toe is plus) en hoog; donker: hoe diep de wereld wegzakt;
+// licht: zo ver om hen heen (Amir) blijft het licht; vleugel: [breed in Amir, hoogte van het midden in Amir]; zoom: zo ver kruipt de camera naar ze toe;
+// open, vol, dicht en uit (oplossen): s; beeld: de beelden van 'camera' bij het openen en het dichtvouwen
+const RKIES = { kijk: 1, vlucht: 2.5, pad: [[2.3, 0.75], [1.3, 0.42], [-0.6, 0.5], [-2.1, 1.05], [-1.7, 2.05], [-0.1, 2.35], [1.2, 1.95]], donker: 0.8, licht: 3.1, vleugel: [4.1, 0.6], voor: 0.35, zoom: 1.32,
+  open: 0.62, vol: 0.95, dicht: 0.75, uit: 0.7, beelden: { open: [21, 11, 22, 12, 23, 13, 24, 14, 25, 15, 16], dicht: [16, 17, 7, 18, 8, 19, 9, 20, 10, 21] }, naam: 3 };
+let rkies = null, rkVel = null, rkBeeld = null;
+function rosaKiest(){
+  const s = typeof bandieten === 'undefined' ? null : bandieten.find(s => s.joy && s.state === 'dood' && s.rosa && !s.rosa.jaag && ['lijk', 'neer'].includes(s.rosa.fase));
+  if (!s || pvp){ rosaKomt(joyRosaGeef()); return; }
+  rosaLaad(); rosaJaagWeg(); rosaJ.lv = level; rosaJ.fase = 'wacht'; rosaJ.balk = 0; Object.assign(s.rosa, { set: 'kra', i: 0, tik: 0, riep: false });
+  rkies = { s, t: 0, fase: 'kijk', land: -1, donker: 0, zoom: 0, zoomV: 0, lv: level }; if (onGround && !rol) facing = s.x > playerX() ? 1 : -1;   // hij kijkt naar haar
+  if (!rkVel){ rkVel = new Image(); rkVel.src = RAAF.dir + 'camera.webp'; }
+  setTimeout(() => { if (rkies && invUIAan) invUIDicht(); }, 500);   // de tas gaat vanzelf dicht: je moet haar zien
+}
+// de vleugels per beeld een keer klaarzetten: donker, met de rode rand eronder
+function rkBak(){
+  if (rkBeeld || !rkVel || !imgReady(rkVel) || !raafMeta) return;
+  const M = raafMeta.sets.camera, fx = rkVel.naturalWidth / (M.kol * M.w), P = 24, w = M.w + 2 * P, h = M.h + 2 * P; rkBeeld = {};
+  const doek = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+  const verf = (i, kleur) => { const c = doek(), g = c.getContext('2d'); g.drawImage(rkVel, i % M.kol * M.w * fx, Math.floor(i / M.kol) * M.h * fx, M.w * fx, M.h * fx, P, P, M.w, M.h); g.globalCompositeOperation = 'source-in'; g.fillStyle = kleur; g.fillRect(0, 0, w, h); return c; };
+  for (const i of new Set([...RKIES.beelden.open, ...RKIES.beelden.dicht])){
+    const rood = verf(i, '#b3181a'), zwart = verf(i, '#0b070f'), c = doek(), g = c.getContext('2d'), z = zwart.getContext('2d');
+    const G = z.createRadialGradient(P + 225, P + 190, 95, P + 225, P + 190, 235); G.addColorStop(0, 'rgba(120,18,22,0)'); G.addColorStop(1, 'rgba(120,18,22,.75)'); z.globalCompositeOperation = 'source-atop'; z.fillStyle = G; z.fillRect(0, 0, w, h);   // haar rode veerpunten
+    for (const [d, a] of [[20, 0.014], [14, 0.018], [9, 0.024], [5, 0.03]]){ g.globalAlpha = a; for (let k = 0; k < 16; k++) g.drawImage(rood, Math.cos(k * 0.3927) * d, Math.sin(k * 0.3927) * d); }
+    g.globalAlpha = 1; g.drawImage(zwart, 0, 0);
+    g.globalCompositeOperation = 'destination-out';     // het midden zacht open: Rosa op zijn schouder blijft vrij, en geen kop of staart van een vogel
+    for (const [y, rx, ry, a, vol = 0.5] of [[150, 46, 78, 0.92], [9, 10, 11, 19, 20, 21].includes(i) ? [272, 84, 62, 1] : [282, 100, 66, 1, 0.84]]){   // vol: tot hier helemaal weg (de staart, als de vleugels hoog staan)
+       g.save(); g.translate(P + 225, P + y); g.scale(rx / 100, ry / 100); const m = g.createRadialGradient(0, 0, 0, 0, 0, 100); m.addColorStop(0, 'rgba(0,0,0,' + a + ')'); m.addColorStop(vol, 'rgba(0,0,0,' + a * (vol > 0.5 ? 1 : 0.9) + ')'); m.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = m; g.fillRect(-100, -100, 200, 200); g.restore(); }
+    rkBeeld[i] = c;
+  }
+}
+function rkPad(K, u){                               // een vloeiende lijn door de punten (Catmull-Rom), vanaf het lijk
+  const L = K.punten, n = L.length - 1, q = Math.min(n - 1e-6, u * n), i = Math.floor(q), f = q - i, P = j => L[Math.max(0, Math.min(n, j))], [a, b, c, d] = [P(i - 1), P(i), P(i + 1), P(i + 2)];
+  return [0, 1].map(k => 0.5 * (2 * b[k] + (c[k] - a[k]) * f + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * f * f + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * f * f * f));
+}
+function rosaKiesStap(dt){
+  const K = rkies; if (!K) return; if (K.lv !== level || dead || !rosaAan()){ rkies = null; if (rosaJ.fase === 'wacht' || rosaJ.fase === 'boog') rosaJaagWeg(); return; }
+  rkBak(); if (invUIAan) return;
+  const R = rosaJ, A = islotA(), D = Math.min(dt, 0.05), voet = ph * nowScale(), px = playerX(); K.t += D;
+  const vl = K.land >= 0 ? K.t - K.land : -1, eind = RKIES.open + RKIES.vol + RKIES.dicht + RKIES.uit;
+  K.donker += ((vl > RKIES.open + RKIES.vol + RKIES.dicht ? 0 : 1) - K.donker) * Math.min(1, D * (vl > 0 ? 2.6 : 2.2));
+  { const w = 2.6, doel = vl > RKIES.open + RKIES.vol + RKIES.dicht ? 0 : 1; K.zoomV += (w * w * (doel - K.zoom) - 2 * w * K.zoomV) * D; K.zoom += K.zoomV * D; }   // een veer zonder doorschieten: vloeiend erheen en terug
+  if (K.fase === 'kijk'){
+    if (K.t < RKIES.kijk) return;
+    const P = joyRosaGeef(); if (!P){ rkies = null; rosaKomt(); return; }
+    const z = Math.sign(P[0] - px) || 1; K.z = z; K.t = 0; K.fase = 'boog'; K.punten = [[(P[0] - px) / A * z, (P[1] - voet) / A], ...RKIES.pad];
+    Object.assign(R, { fase: 'boog', t: 0, tik: 0, x: P[0], h: P[1], kant: P[2], bocht: 9, groei: 0, zacht: 0, los: 0, koel: ROSA.jaag.eerst }); koeKlink('raaf/schrikroep', 0.55, R.x); koeKlink('raaf/opvliegen', 0.6, R.x);
+  } else if (K.fase === 'boog'){
+    const u = Math.min(1, K.t / RKIES.vlucht), e = u < 0.18 ? u * u / 0.36 : 0.09 + (u - 0.18) * (0.91 / 0.82), [a, b] = rkPad(K, e), x0 = R.x, h0 = R.h;
+    R.x = px + a * K.z * A; R.h = voet + b * A; R.vx = (R.x - x0) / D; R.vh = (R.h - h0) / D;
+    const k = Math.sign(R.vx); if (k && k !== R.kant && Math.abs(R.vx) > 0.25 * A && R.bocht > ROSA.jaag.bocht){ R.kant = k; R.bocht = 0; }
+    K.veer = (K.veer || 0) + D; if (K.veer > 0.045){ K.veer = 0; rkVeren(1, R.x, R.h, 0.25); }
+    if (u >= 1){ K.fase = 'land'; R.fase = 'land'; R.t = 0; R.van = [R.x, R.h]; }
+  } else if (K.land < 0){
+    if (R.fase === 'zit' || R.los > RKIES.voor){ K.land = K.t; koeKlink('raaf/opvliegen', 0.75, px, 0.62); }
+  } else {
+    if (!K.riep && R.fase === 'zit'){ K.riep = true; R.kraT = 0; rosaNu.dq += 150; }
+    if (!K.los && vl > RKIES.open + RKIES.vol + RKIES.dicht){ K.los = true; for (let i = 0; i < 34; i++) rkVeren(1, px + (Math.random() - 0.5) * 1.5 * A, voet + (0.35 + Math.random() * 1.1) * A, 0.6); }
+    if (vl > eind && K.donker < 0.01 && K.zoom < 0.004) rkies = null;
+  }
+}
+function rkVeren(n, x, h, v){ for (let i = 0; i < n; i++) rosaJ.veren.push({ x, h, vx: (Math.random() - 0.5) * 1.6 * v, vh: 0.15 + Math.random() * 0.6 * v, r: Math.random() * 6, dr: (Math.random() - 0.5) * 6, t: 0, l: 0.9 + Math.random() * 0.9, rood: Math.random() < 0.4, s: 1 + Math.random() * 0.9 }); }
+const rkZacht = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); };
+function rosaKiesAchter(cx, scale, groundY){        // vlak voor Amir getekend wordt: het donker, en de vleugels achter hem
+  const K = rkies; if (!K || K.lv !== level) return;
+  const A = CHAR_H * scale, x = cx + playerX() - world, y = groundY - ph * scale - 0.55 * A;
+  if (K.donker > 0.004){                            // een kring van licht om Amir en haar, met zachte randen
+    const T = ctx.getTransform(), k = Math.hypot(T.a, T.b), p = T.transformPoint(new DOMPoint(x, y - 0.35 * A)), R = RKIES.licht * A * k, d = RKIES.donker * K.donker, g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, R);
+    for (const [q, a] of [[0, 0.1], [0.3, 0.16], [0.6, 0.5], [0.85, 0.88], [1, 1]]) g.addColorStop(q, 'rgba(13,8,20,' + a * d + ')');
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = g; ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height); ctx.restore();
+  }
+  const vl = K.land >= 0 ? K.t - K.land : -1; if (vl < 0 || !rkBeeld) return;
+  const B = RKIES.beelden, dT = vl - RKIES.open - RKIES.vol, uitT = dT - RKIES.dicht; if (uitT >= RKIES.uit) return;
+  const L = dT <= 0 ? B.open : B.dicht, u = dT <= 0 ? 1 - Math.pow(1 - Math.min(1, vl / RKIES.open), 1.7) : rkZacht(dT / RKIES.dicht), n = L[Math.min(L.length - 1, Math.floor(u * L.length))], im = rkBeeld[n];
+  const alfa = Math.min(1, vl / 0.18) * (1 - rkZacht(uitT / RKIES.uit)) * 0.9;
+  const m = RKIES.vleugel[0] * A / 440 * (dT <= 0 ? 0.8 + 0.2 * u + 0.012 * Math.sin(vl * 3.4) : 1 - 0.1 * u);
+  ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.translate(x, groundY - ph * scale - RKIES.vleugel[1] * A);
+  ctx.globalAlpha = alfa; ctx.drawImage(im, (-225 - 24) * m, (-188 - 24) * m, im.width * m, im.height * m); ctx.restore();
+}
+function rosaKiesNaam(cx, scale, groundY){          // haar naam, als de vleugels open staan
+  const K = rkies; if (!K || K.land < 0) return; const t = K.t - K.land - RKIES.open * 0.7, a = rkZacht(t / 0.5) * (1 - rkZacht((t - RKIES.naam + 0.8) / 0.8)); if (a < 0.01) return;
+  const A = CHAR_H * scale, x = cx + playerX() - world, y = groundY - ph * scale - 1.62 * A - 0.06 * A * rkZacht(t / RKIES.naam);
+  ctx.save(); ctx.globalAlpha = a; ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.font = '700 ' + Math.round(0.23 * A) + 'px ' + getComputedStyle(document.body).fontFamily;
+  ctx.lineWidth = 0.035 * A; ctx.strokeStyle = 'rgba(14,8,18,.9)'; ctx.strokeText('Waridi', x, y); ctx.fillStyle = '#c98bff'; ctx.fillText('Waridi', x, y); ctx.restore();
+}
 const raafHeen = [];                                // raven die wegvliegen, het beeld uit
 function raafGaat(x, h, kant, maat){ const A = islotA(); raafHeen.push({ fase: 'cirkel', t: 0, tik: 0, bocht: 9, x, h, kant, vx: kant * A, vh: 1.5 * A, maat, veren: [] }); koeKlink('raaf/opvliegen', 0.6, x); koeKlink('raaf/schrikroep', 0.5, x); }
 function raafHeenStap(dt){
@@ -34918,12 +35007,14 @@ function rosaRaak(k, o){                            // de klap van zijn klauwen
 function rosaJaagStap(dt){
   if (!rosaAan() || pvp){ if (rosaJ.fase !== 'zit') rosaJaagWeg(); return; }
   if (rosaJ.lv !== level){ rosaJ.lv = level; rosaJaagWeg(); }
+  rosaKiesStap(dt);
   if (!rosaImgs) rosaBeeldLaad(); if (!raafMeta || !raafJaag.meta || dt <= 0) return;
   const ac = geluidAc(); if (ac && ac.state === 'running') koeGeluidLaad(ac);
   const R = rosaJ, J = ROSA.jaag, A = islotA(), D = Math.min(dt, 0.05), px = playerX(), voet = ph * nowScale(), G = J.geluid, naar = f => { R.fase = f; R.t = 0; R.van = [R.x, R.h]; };
   const L = dead ? [] : rosaProoien(), S = raafMeta.sets.schrik; R.t += D; R.tik += D; R.bocht += D; R.koel -= D; R.stil = L.length ? 0 : R.stil + D;
   raafVerenStap(R, D, A); { const g = rosaZit() || R.fase === 'land' && R.los > 0 ? 0 : 1; R.groei = Math.max(0, Math.min(1, (R.groei || 0) + (g ? D / JOY.rosaLeven.groei : -D / 0.25))); }
   R.balk += ((rosaZit() || R.fase === 'land' ? 1 : 0) - R.balk) * Math.min(1, D * 6);
+  if (R.fase === 'wacht' || R.fase === 'boog') return;   // Rosa kiest jou (RKIES)
   if (R.fase === 'zit'){
     // krassen: af en toe als het rustig is, en een keer als hij na een gevecht weer zit
     if (R.kraT >= 0){ if (R.kraT < RAAF.geluid.kraNa && R.kraT + D >= RAAF.geluid.kraNa) koeKlink('raaf/kra', G.kra, px); if ((R.kraT += D) * raafMeta.sets.kra.fps >= raafMeta.sets.kra.som) R.kraT = -1; }
@@ -34989,11 +35080,11 @@ function rosaLuchtTeken(cx, scale, groundY){        // in de lucht, voor Amir en
   if (rosaSch){                                     // waar zijn poten op de schouder staan: van het scherm naar de wereld
     const p = ctx.getTransform().invertSelf().transformPoint(rosaSch); R.schouder = [p.x - cx + world, groundY - p.y]; rosaSch = null;
   }
-  raafVerenTeken(R, cx, scale, groundY); if (!rosaZit()) raafVliegTeken(R, ROSA.jaag, cx, scale, groundY, rosaMaat());
+  raafVerenTeken(R, cx, scale, groundY); if (!rosaZit() && R.fase !== 'wacht') raafVliegTeken(R, ROSA.jaag, cx, scale, groundY, rosaMaat()); rosaKiesNaam(cx, scale, groundY);
 }
 function raafVerenTeken(R, cx, scale, groundY){
   const A = CHAR_H * scale;
-  for (const v of R.veren){ ctx.save(); ctx.translate(cx + v.x - world, groundY - v.h); ctx.rotate(v.r); ctx.globalAlpha *= Math.min(1, (v.l - v.t) / 0.25); ctx.fillStyle = '#17171c'; ctx.beginPath(); ctx.ellipse(0, 0, 0.034 * A, 0.009 * A, 0, 0, 7); ctx.fill(); ctx.restore(); }
+  for (const v of R.veren){ ctx.save(); ctx.translate(cx + v.x - world, groundY - v.h); ctx.rotate(v.r); ctx.globalAlpha *= Math.min(1, (v.l - v.t) / 0.25); ctx.fillStyle = v.rood ? '#8d1a1c' : '#17171c'; ctx.beginPath(); ctx.ellipse(0, 0, 0.034 * A * (v.s || 1), 0.009 * A * (v.s || 1), 0, 0, 7); ctx.fill(); ctx.restore(); }
 }
 function raafVliegTeken(R, J, cx, scale, groundY, maat, dc = ctx){   // R: x, h, kant, fase en zijn klokken (rosaJ, of de raaf van Joyembe); J: de tijden
   if (!raafJaag.meta || !raafMeta || !rosaImgs) return;
@@ -45552,6 +45643,7 @@ function doorvalStart(tik, doek){
   let dun = false;
   for (const p of platsNear(sc)){
     if (world + sw <= p.left || world - sw >= p.right || Math.abs(p.topH - ph) > 2) continue;
+    if (p.berg) return false;                                        // de balen in de geheime ruimte van de haven
     if (!doorvalbaar(p) || (doek && !p.springdoek)) return false;  // iets massiefs op dezelfde hoogte: dat draagt
     if (p.stad === 'verfbrug' && !vhBijGoot(world)) return false;  // de brug van Kofara: alleen bij de goot (VERFHOF.goot)
     if (p.stad === 'scheepsdek' && !hvBijPlank(world)) return false;   // het dek van de boot: alleen bij de loopplank (HAVEN.plank)
@@ -58503,7 +58595,7 @@ function drpTeken(groundY, scale, cx){
   ctx.fillStyle = 'rgba(15,8,3,0.32)'; ctx.beginPath(); ctx.ellipse(nx, voet, 0.24 * A, 0.028 * A, 0, 0, Math.PI * 2); ctx.fill();
   ctx.translate(nx, voet); if (drp.flip) ctx.scale(-1, 1);
   const C = DRP.sets[drp.anim].c || DRP;             // schrikken en rennen staan op hun eigen doek
-  ctx.drawImage(fr, -C.ax * k, -C.ground * k, C.w * k, C.h * k);
+  ctx.drawImage(fr, -C.ax * k, -C.ground * k, C.w * k, C.h * k); hvGLijf(fr, -C.ax * k, -C.ground * k, C.w * k, C.h * k);
   ctx.restore();
 }
 // ---- de waterdraagster van The Raid: een vrouw met een kruik die voorin het dorp loopt (Tom, 06-12-2026) ----
@@ -58715,7 +58807,7 @@ function wdTeken(groundY, scale, cx){
   ctx.save(); ctx.globalAlpha *= wd.a;
   ctx.fillStyle = 'rgba(15,8,3,0.32)'; ctx.beginPath(); ctx.ellipse(nx, voet, 0.22 * A * (1 - 0.06 * diep), 0.026 * A, 0, 0, Math.PI * 2); ctx.fill();
   ctx.translate(nx, voet);
-  const teken = (im, f, al) => { ctx.save(); if (f) ctx.scale(-1, 1); ctx.globalAlpha *= al; ctx.drawImage(im, -WD.ax * ks, -WD.ground * ks, WD.w * ks, WD.h * ks); ctx.restore(); };
+  const teken = (im, f, al) => { ctx.save(); if (f) ctx.scale(-1, 1); ctx.globalAlpha *= al; ctx.drawImage(im, -WD.ax * ks, -WD.ground * ks, WD.w * ks, WD.h * ks); hvGLijf(im, -WD.ax * ks, -WD.ground * ks, WD.w * ks, WD.h * ks); ctx.restore(); };
   teken(fr, wd.flip, 1);
   if (wd.xfT > 0 && wd.xfImg) teken(wd.xfImg, wd.xfFlip, wd.xfT / WD.xf);   // de crossfade van de vorige set
   ctx.restore();
@@ -63521,7 +63613,9 @@ const INV_TAS = { basis: 538 / 725, rij: 62, rand: 0.33, zoom: [0.7, 1.6] };   /
 let invKort = '', invLangVorig = '', invKiezen = false, invShift = false, invHover = null;
 function invSchaal(){
   const z = Math.max(INV_TAS.zoom[0], Math.min(INV_TAS.zoom[1], innerHeight / 720, innerWidth / (eqAan() ? 1250 : 1060)));
-  invUIEl.style.setProperty('--z', z.toFixed(3));
+  const eq = eqAan(), s = eq ? Math.max(z * EQ.maat[0], Math.min(z, EQ.maat[1])) : z;
+  invUIEl.style.setProperty('--z', s.toFixed(3));
+  if (eq) invUIEl.style.setProperty('--ez', Math.min(2 / 3, Math.max(EQ.paneel, 0.5 / s)).toFixed(4));   // op een klein beeld krimpt het paneel minder: de namen bij de vakken blijven 11,5 px
 }
 addEventListener('resize', () => { if (invUIAan) invSchaal(); });
 // de tas: zijn breedte, de laag erachter, en hoger als er meer rijen vakjes zijn dan er in de basistas passen
@@ -63784,7 +63878,9 @@ const EQ = { dir: 'design/worn_ui/',
   // Amir op het doek, per houding: de maat van zijn beeld, waar zijn kruin en zijn voeten zitten en het midden van zijn lijf; rosa: [x, y, maat, draaiing] van haar poten op zijn schouder
   beeld: { kovu: { W: 511, H: 384, y: [101, 383], mid: 284, rosa: [322, 170, 1.02, 6] }, stok: { W: 511, H: 384, y: [99, 381], mid: 306, rosa: [333, 166, 1.02, 6] },
            mkuki: { W: 594, H: 301, y: [11, 298], mid: 310, rosa: [0, 2, 1.08, 9] }, mwenge: { W: 440, H: 360, y: [77, 360], mid: 196.5 } },
-  hoog: 470, voet: 770, mid: 480, doek: [30, 222, 900, 560],   // zo hoog staat hij, zijn voeten en zijn midden (in de maten van .eqvel), en de plek van het doek (#eqcv)
+  paneel: 0.48,                                             // het paneel met Amir: 28% kleiner dan het ontwerp (2 / 3), de tas niet (Tom koos B, 30-12-2026): op ware grootte is Amir niet fijn genoeg getekend
+  maat: [0.84, 0.9],                                        // het hele scherm iets kleiner dan past (Tom, 30-12-2026), maar op een klein beeld niet onder 0,9: dan blijft de tekst leesbaar
+  hoog: 400, voet: 770, mid: 480, doek: [30, 222, 900, 560],   // zo hoog staat hij, zijn voeten en zijn midden (in de maten van .eqvel), en de plek van het doek (#eqcv)
   adem: { duur: 2.5, amp: 1.7, schouder: 140, heup: 230 },     // Kovu heeft alleen een staand beeld: zijn bovenlijf gaat in code zacht op en neer
   vlucht: { duur: 1.35, weg: 1, klim: 10, land: [[4, 30], [3, 14], [2, 3]], vouw: [36, 28, 22, 17, 13] } };   // Rosa komt aan of gaat weg: beelden van klim, van land [beeld, hoogte], en het dichtvouwen
 function eqAan(){ return !!(level && level.equip && !sandbox && !pvp); }
@@ -65475,7 +65571,7 @@ function buitZet(n, v = true){ const K = mpCoopAan() ? mpKoop() : null; if (K) K
 // deze run. Een ring in de tas kost een plek, een gedragen ring niet, net als een amulet. Van elke soort heb je er hooguit een. Zie notities/ring-of-ravens.md
 const RING = { max: 2, grond: 0.3, kleur: [95, 165, 255],
   soort: { raaf: { naam: 'Ring of Ravens', zeld: 'rare', img: 'items/buit/ring_raven.webp', sfeer: 'Roses have thorns. She has claws.', bron: 'Joyembe, before he lost her',
-    uitleg: 'Waridi the raven sits on your shoulder while you wear it. When a fight starts she flies up and dives on your enemies.', aan: () => { if (eqAan()){ rosaLaad(); rosaJaagWeg(); } else rosaKomt(joyRosaGeef()); }, af: rosaGaat },   // EQ: in het draagscherm zag je haar al landen
+    uitleg: 'Waridi the raven sits on your shoulder while you wear it. When a fight starts she flies up and dives on your enemies.', aan: () => { if (eqAan()){ rosaLaad(); rosaJaagWeg(); } else rosaKiest(); }, af: rosaGaat },   // EQ: in het draagscherm zag je haar al landen
     // de Iron Ring (Test 120): elke klap kost `pantser` leven minder, maar nooit minder dan `minst` van de klap (ringPantser)
     ijzer: { naam: 'Iron Ring', zeld: 'uncommon', img: 'items/buit/ring_ijzer.webp', sfeer: 'Heavy, plain, and older than its owner.', bron: 'the test level',
       pantser: 0.1, minst: 0.5, uitleg: 'Every hit does 1 less damage to you.' } } };
@@ -67487,7 +67583,7 @@ function joyRingStap(s, dt){
     else { s.ring = 'niet'; const P = joyRosaGeef(); raafGaat(P[0], P[1], Math.sign(s.x - playerX()) || P[2], P[3]); }   // van Amir af
   } else if (s.ring === 'ligt' && ringStand().tas.includes('raaf') && (s.ringHint = (s.ringHint || 0) + dt) > JOY.ring.hint){ s.ringHint = 0; flashHint('Press I, click the ring and Equip it. Waridi is waiting.', 4200); }
 }
-function joyRingKlaar(s){ return s.ring === 'niet' ? !raafHeen.length || raafHeen[0].t > 1.5 : s.ring === 'ligt' && ringOm('raaf') && rosaJ.fase === 'zit'; }
+function joyRingKlaar(s){ return s.ring === 'niet' ? !raafHeen.length || raafHeen[0].t > 1.5 : s.ring === 'ligt' && ringOm('raaf') && rosaJ.fase === 'zit' && !rkies; }
 // Rosa gaat van Joyembe over op wie de ring draagt, of weg: [x, h, kant, maat] van haar lijf, of null als ze er niet zit
 function joyRosaGeef(){
   const s = typeof bandieten === 'undefined' ? null : bandieten.find(s => s.joy && s.state === 'dood' && s.rosa && !s.rosa.jaag && ['lijk', 'neer'].includes(s.rosa.fase)); if (!s) return null;
@@ -68722,7 +68818,7 @@ function volkTeken(groundY, scale, cx, hoog){
     ctx.globalAlpha = st.a;
     ctx.translate(nx, voet - ns.ground);
     if (q.f){ ctx.translate(ns.w, 0); ctx.scale(-1, 1); }
-    ctx.drawImage(volkBeeld(fr, q.kleur || 'blauw'), 0, 0, ns.w, ns.h);
+    ctx.drawImage(volkBeeld(fr, q.kleur || 'blauw'), 0, 0, ns.w, ns.h); hvGLijf(fr, 0, 0, ns.w, ns.h);
     ctx.restore();
   }
 }
@@ -69834,7 +69930,7 @@ const HAVEN = Object.assign({}, VERFHOF_HOF, {
   straal: { x: 26.57, b: 0.30, y0: -2.13, v: 1.1, g: 2.2, val: 4.6, om: 14, kop: 0.40, staart: 0.62 },   // het water uit de goot op het rad (hvVal): zijn snelheid uit de goot, de zwaartekracht van het gieten (g) en van de straal (val), hoe snel hij van de bak naar ernaast omslaat, en hoe lang zijn begin en zijn einde zijn
   gleuf: { l: 24.75, r: 28.4, water: 1.42, onder: 1.92 },
   // het geheim (hvG): de bak met het gouden nageltje, de ruimte achter de muur naast de trap (van, tot, zijn vloer en zijn plafond), waar je erin valt, de kist en het luik
-  geheim: { bak: 3, kamer: [28.30, 31.72], vloer: 2.62, top: 0.60, kop: 1.22, muur: 0.62, balen: [29.02, 2.18], val: 29.78, kist: 30.98, luik: 30.30, uit: -71190, raam: [20.5, 33.1], rimpel: 28.10, uitstap: -160, lucht: { bel: 4, tik: 0.55, schade: 0.5, toon: 1.5 }, goud: 35, zit: 0.30, ronde: 7, rondeTest: 2 },   // balen: midden en bovenkant van de balen waar hij op landt; zit: van zijn voeten tot waar hij om draait
+  geheim: { bak: 3, kamer: [28.30, 31.72], vloer: 2.62, top: 0.60, kop: 1.10, muur: 0.36, balen: [29.02, 2.18], berg: [28.52, 29.60, 28.86], val: 29.78, kist: 31.14, luik: 30.48, lamp: [31.14, 1.86], donker: { stil: 2.0, op: 1.6, rest: 0.80, mens: 0.62 }, uit: -71190, raam: [20.5, 33.1], rimpel: 28.10, uitstap: -160, lucht: { bel: 4, tik: 0.55, schade: 0.5, toon: 1.5 }, goud: 35, zit: 0.30, ronde: 7, rondeTest: 2 },   // balen: midden en bovenkant van de balen waar hij op landt; berg: van en tot waar je op de balen staat, en zijn linker grens daar; zit: van zijn voeten tot waar hij om draait; donker: zo lang is buiten zwart, in zoveel s komt het terug, hoe donker het blijft en hoe licht de mensen erin zijn
   dek: 1.807, boot: [13.2, 22.3, 0.93], reling: [13.6, 22.0],   // de achterkant van de grond van de steiger (Amirs voeten zo ver van de rand als op straat), het dek van de boot, en tot hoe ver je er loopt
   plank: { x: 21.17, vang: 0.42, b: 0.62, y0: 0.76, y1: 2.03 },   // de loopplank van de boot naar de steiger: omlaag en je zakt eraf
   golf: { n: 24, b: 11, fps: 5 },                    // het bewegende water: beelden per lus (vier vellen van zes), de breedte in Amir, beelden per tel
@@ -69848,11 +69944,11 @@ const HAVEN = Object.assign({}, VERFHOF_HOF, {
 let hvGrond = false, hvKnop = null, hvAanDek = false, hvPlankT = 0, hvIms = null, hvDraai = 0, hvV = 1, hvStroomt = true, hvNat = 1, hvBak = {}, hvZachtBak = {};
 function hvAan(){ return !!(level && level.verfhof && level.verfhof.haven && !sandbox); }
 function vhMaten(lv){ VERFHOF = lv && lv.verfhof && lv.verfhof.haven ? HAVEN : VERFHOF_HOF; }
-const HV_PLATEN = ['molen', 'aanbouw', 'rad', 'waterbak', 'val_straal', 'val_kop', 'val_staart', 'val_plons', 'tandrad', 'goot', 'pakhuis', 'boot', 'boot_spiegel', 'boot_ver', 'boot_voor', 'steiger', 'steiger_onder', 'grondvoet', 'voor_netten', 'voor_lading', 'loopplank', 'balen', 'vuurpaal', 'meerpaal', 'amforen', 'nettenrek', 'kist',
+const HV_PLATEN = ['schuilplek', 'molen', 'aanbouw', 'rad', 'waterbak', 'val_straal', 'val_kop', 'val_staart', 'val_plons', 'tandrad', 'goot', 'pakhuis', 'boot', 'boot_spiegel', 'boot_ver', 'boot_voor', 'steiger', 'steiger_onder', 'grondvoet', 'voor_netten', 'voor_lading', 'loopplank', 'balen', 'vuurpaal', 'meerpaal', 'amforen', 'nettenrek', 'kist',
                    'ver', 'oever', 'water', 'golf_1', 'golf_2', 'golf_3', 'golf_4', 'huizen_l', 'huizen_r'];
 const hvIm = s => vhIm(HAVEN.map + s);
 function hvLaad(){
-  hvStroomt = true; hvV = hvNat = 1; hvBak = {}; hvG = { fase: null, y0: null }; hvGZ = 0;
+  hvStroomt = true; hvV = hvNat = 1; hvBak = {}; hvG = { fase: null, y0: null }; hvGZ = 0; hvGDk = { t: 0, z: 0, n: 0 };
   HV_PLATEN.forEach(hvIm); [1, 3, 4, 5].forEach(vhDoekIm);
   ['hof/hof_muur_rechts', 'hof/hof_deurblok', 'hof/hof_deur_dicht', 'hof/pilaar_a1', 'hof/trapwand_links', 'hof/trapwand_rechts', 'hof/aarde_links', 'hof/aarde_rechts', 'kelder/kelder_achterwand_a_kaal', 'kelder/kelder_vloer_a', 'kelder/kelder_plafond', 'kelder/kelder_eindmuur', 'brug/brug_straat', 'brug/brug_band_a', 'brug/brug_band_b',
    'aankleding/droogpaal', 'design/stad/galerij', 'design/stad/verte/palm_01'].forEach(vhIm);
@@ -69860,15 +69956,16 @@ function hvLaad(){
   deurLaad(); fakkelLaad();
 }
 function hvPlats(scale){
-  return HAVEN.vloeren.map(([a, b, y, stad]) => { const l = vhX(a - HAVEN.nul, scale), r = vhX(b - HAVEN.nul, scale), h = (HAVEN.straat - y) * CHAR_H;
-    return { x: (l + r) / 2, left: l, right: r, topH: h, base: h, wPx: r - l, hPx: 0, thin: true, stad, grijp: STAD.kraamGrijp * CHAR_H }; });
+  const B = HAVEN.geheim, berg = hvGKamer() ? [[B.berg[0], B.berg[1], B.balen[1], 'tafel', true]] : [];   // de balen in de geheime ruimte, alleen voor wie erin zit
+  return HAVEN.vloeren.concat(berg).map(([a, b, y, stad, berg]) => { const l = vhX(a - HAVEN.nul, scale), r = vhX(b - HAVEN.nul, scale), h = (HAVEN.straat - y) * CHAR_H;
+    return { x: (l + r) / 2, left: l, right: r, topH: h, base: h, wPx: r - l, hPx: 0, thin: true, stad, berg, grijp: STAD.kraamGrijp * CHAR_H }; });
 }
 // het rad loopt op het water: zet je het af, dan loopt het langzaam uit, en weer aan komt het langzaam op gang
 function hvStap(dt){
   if (!hvAan()) return;
   const R = HAVEN.rad; hvNat += Math.sign((hvStroomt ? 1 : 0) - hvNat) * Math.min(Math.abs((hvStroomt ? 1 : 0) - hvNat), dt * 1.6);
   hvV += ((hvStroomt ? 1 : 0) - hvV) * Math.min(1, dt * R.op); if (!hvStroomt && hvV < 0.02) hvV = 0;
-  hvDraai = (hvDraai + R.v * hvV * dt) % (Math.PI * 2); hvBakkenStap(dt); hvGStap(dt); if (hvGD.length) hvGDStap(Math.min(dt, 0.04));
+  hvDraai = (hvDraai + R.v * hvV * dt) % (Math.PI * 2); hvBakkenStap(dt); hvGStap(dt); hvGDonkerStap(dt); if (hvGD.length) hvGDStap(Math.min(dt, 0.04));
   const [l, r, y] = HAVEN.boot, a = vhA(world) + HAVEN.nul, h = (HAVEN.straat - y) * CHAR_H;   // staat hij aan dek? Ook als hij er springt, tot hij ergens anders staat
   if (onGround) hvAanDek = a >= l && a <= r && Math.abs(ph - h) < 4; else if (ph < h - 6) hvAanDek = false;
   // van de boot loop je niet af: aan dek, en als je van de balen of de kajuit stapt, houdt hij je binnen de boeg en de steven. Springen mag wel
@@ -69882,7 +69979,7 @@ function hvStap(dt){
 // draait hij mee. Onder de kade heeft hij een tel of twee om naar rechts te springen: dan gaat hij door een gat in de muur (fase 'val'), over een stapel balen de ruimte in
 // (fase 'kamer'), waar een kist staat. Op zijn eigen scherm wordt alles ervoor doorzichtig (hvGZ), een teamgenoot ziet een gewone muur en hem niet
 // (vb in de stand van de speler, pvpTekenEen). Een deur brengt hem in de kelder van de molen
-let hvG = { fase: null, y0: null }, hvGZ = 0, hvGBeeld = null;
+let hvG = { fase: null, y0: null }, hvGZ = 0, hvGBeeld = null, hvGB = 3;   // hvGB: in welke bak hij zit
 const hvYH = y => (HAVEN.straat - y) * CHAR_H;
 function hvGWeg(){ return hvG.fase === 'bak' || hvG.fase === 'val'; }        // de haven tekent Amir zelf, achter de bak en de kade (hvGAmir), en hij staat vast (exeAmirWeg, amirVast)
 function hvGKamer(){ return hvG.fase === 'kamer'; }
@@ -69890,25 +69987,28 @@ function hvGVloer(){ return hvYH(HAVEN.geheim.vloer); }
 function hvGBinnen(x){ const a = vhA(x) + HAVEN.nul, K = HAVEN.geheim.kamer; return a > K[0] && a < K[1]; }
 function hvGSprong(){                                  // springen: uit de bak, zolang hij boven de kade hangt (uit: val niet meteen terug); in de ruimte springt hij gewoon, tot zijn hoofd bij het plafond is (hvGStap)
   if (hvG.fase !== 'bak') return hvGWeg();
-  const p = hvBakPlek(HAVEN.geheim.bak); hvG.sprong = 0.25; if (p.y > 0.1 || stadTrapFade || hvG.k != null) return true;
+  const p = hvBakPlek(hvGB); hvG.sprong = 0.25; if (p.y > 0.1 || stadTrapFade || hvG.k != null) return true;
   hvG = { fase: null, y0: null, uit: true }; ph = hvYH(p.y + 0.1); onGround = false; jump = null; takeOff(); return true;
 }
 function hvGPlek(x, y, h){ hvG.x = x; hvG.y = y; hvG.r = h; world = vhX(x - HAVEN.nul); ph = hvYH(y + HAVEN.geheim.zit); jump = null; pvh = 0; onGround = true; knock = 0; }   // x, y: het punt waar hij om draait
 function hvGStap(dt){
-  const S = HAVEN.geheim, b = hvBakken[S.bak], k = hvGKist(); if (k){ k.x = vhX(S.kist - HAVEN.nul); k.h = hvGVloer(); } if (!b) return; const p = hvBakPlek(S.bak); hvGNagel(p);
+  const S = HAVEN.geheim, k = hvGKist(); if (k){ k.x = vhX(S.kist - HAVEN.nul); k.h = hvGVloer(); } if (!hvBakken[S.bak]) return; hvGNagel(hvBakPlek(S.bak));
   const zien = hvG.fase === 'val' && hvG.kant > 0 || hvGKamer() || hvG.fase === 'bak' && hvG.k != null && hvG.kant > 0; hvGZ = binnenBij(world) ? 0 : Math.max(0, Math.min(1, hvGZ + (zien ? 1 / 0.28 : -1 / 0.45) * dt));
   if (dead){ hvG.fase = null; return; }
-  if (hvG.fase === 'kamer'){ if (binnenBij(world)){ hvG.fase = null; return; } world = Math.max(vhX(S.val - 0.02 - HAVEN.nul), Math.min(vhX(S.kamer[1] - S.muur - HAVEN.nul), world)); const top = hvYH(S.top + S.kop); if (ph > top){ ph = top; if (pvh > 0) pvh = 0; } return; }
+  if (hvG.fase === 'kamer'){ if (binnenBij(world)){ hvG.fase = null; return; } const op = Math.max(0, Math.min(1, (ph - hvGVloer()) / ((S.vloer - S.balen[1]) * CHAR_H))), links = op > 0.98 ? S.berg[2] : S.val - 0.02 + (S.berg[1] - S.val + 0.02) * op;   // op de balen kan hij naar links, op de vloer staan ze in de weg
+    world = Math.max(vhX(links - HAVEN.nul), Math.min(vhX(S.kamer[1] - S.muur - HAVEN.nul), world)); const top = hvYH(S.top + S.kop); if (ph > top){ ph = top; if (pvh > 0) pvh = 0; } return; }
   if (binnenBij(world)){ hvG.fase = null; hvG.y0 = null; return; }
   if (hvG.fase === 'val'){ hvGVal(dt); return; }
   const y = HAVEN.straat - ph / CHAR_H, a = vhA(world) + HAVEN.nul;
   if (!hvG.fase){
-    const y0 = hvG.y0; hvG.y0 = onGround ? null : y; if (onGround) hvG.uit = false; if (!hvGN.aan || hvG.uit || onGround || y0 == null || y <= y0 || p.y > 0 || Math.abs(b.th) > 0.6 || stadTrapFade) return;
-    const l = hvBakPunt(p, b, -0.5, HAVEN.rad.mond), r = hvBakPunt(p, b, 0.5, HAVEN.rad.mond), mond = (l[1] + r[1]) / 2; if (a < l[0] - 0.05 || a > r[0] + 0.05 || y < mond - 0.02 || y0 > mond + 0.1) return;
+    const y0 = hvG.y0; hvG.y0 = onGround ? null : y; if (onGround) hvG.uit = false; if (hvG.uit || onGround || y0 == null || y <= y0 || stadTrapFade) return;
+    const i = hvGOpen().find(i => { const p = hvBakPlek(i), b = hvBakken[i]; if (!b || p.y > 0 || Math.abs(b.th) > 0.6) return false;
+      const l = hvBakPunt(p, b, -0.5, HAVEN.rad.mond), r = hvBakPunt(p, b, 0.5, HAVEN.rad.mond), mond = (l[1] + r[1]) / 2; return a >= l[0] - 0.05 && a <= r[0] + 0.05 && y >= mond - 0.02 && y0 <= mond + 0.1; });
+    if (i == null) return; hvGB = i; const p = hvBakPlek(i), b = hvBakken[i], mond = (hvBakPunt(p, b, -0.5, HAVEN.rad.mond)[1] + hvBakPunt(p, b, 0.5, HAVEN.rad.mond)[1]) / 2;
     hvG = { fase: 'bak', y0: null, t: 0, x0: a, y1: y - S.zit, plons: hvPlonsNieuw() }; b.om += (a - p.x) * 5 + 0.7; b.om *= 1.2; b.vol *= 0.6; hvGPlons(p.x, mond, 26); hvKlSpeel('plons'); banStemSpeel(houtRaakSnd, 0.25);
   }
   // in de bak: gehurkt op de bodem, scheef als de bak scheef hangt. De eerste tel zakt hij vanaf waar hij de rand raakte
-  hvG.t += dt; const c = hvBakPunt(p, b, 0, 0.84), z = S.zit, q = Math.min(1, hvG.t / 0.16), th = b.th * q; hvPlonsStap(hvG.plons, hvG.t < 0.22, Math.min(dt, 0.04)); duckT = 1;
+  const p = hvBakPlek(hvGB), b = hvBakken[hvGB]; hvG.t += dt; const c = hvBakPunt(p, b, 0, 0.84), z = S.zit, q = Math.min(1, hvG.t / 0.16), th = b.th * q; hvPlonsStap(hvG.plons, hvG.t < 0.22, Math.min(dt, 0.04)); duckT = 1;
   if (hvG.k == null) hvGPlek(hvG.x0 + (c[0] + Math.sin(b.th) * z - hvG.x0) * q, hvG.y1 + (c[1] - Math.cos(b.th) * z - hvG.y1) * q, th);
   if (hvG.k == null){
     const W = HAVEN.gleuf.water, open = p.h > S.raam[0] && p.h < S.raam[1], nat = hvG.y > W; hvG.sprong = Math.max(0, (hvG.sprong || 0) - dt);
@@ -69932,7 +70032,7 @@ function hvGLucht(dt, p, b){
   if (dead || godMode || onsterfelijk() || woedeAan() || lives <= L.schade) return; tlogBron('hvGLucht'); const n = Math.min(ilvVang(L.schade), lives - L.schade); if (n > 0){ lives -= n; drawLives(); }
 }
 function hvGLuchtTeken(m){                             // de bellen boven het water waar hij zit, en daarna de tekst
-  const G = hvG, L = HAVEN.geheim.lucht, p = hvBakPlek(HAVEN.geheim.bak), x = p.x, y = HAVEN.gleuf.water - 0.30; if (G.fase !== 'bak') return;
+  const G = hvG, L = HAVEN.geheim.lucht, p = hvBakPlek(hvGB), x = p.x, y = HAVEN.gleuf.water - 0.30; if (G.fase !== 'bak') return;
   if (G.adem > 0 && G.op == null){ const u0 = Math.min(1, G.adem / 0.15); ctx.save(); for (let i = 0; i < L.bel; i++){
     const over = G.adem - (L.bel - i) * L.tik, X = m.x(x + (i - (L.bel - 1) / 2) * 0.15), Y = m.y(y + 0.012 * Math.sin(G.adem * 5 + i * 1.3)), r = 0.055 * m.A * u0;
     if (over < 0){ const bang = over > -0.18 ? 1 + 0.12 * Math.sin(G.adem * 60) : 1, g = ctx.createRadialGradient(X - r * 0.3, Y - r * 0.3, 0, X, Y, r * bang); g.addColorStop(0, 'rgba(235,250,252,0.75)'); g.addColorStop(0.55, 'rgba(130,196,212,0.45)'); g.addColorStop(1, 'rgba(170,224,234,0.85)');
@@ -69972,6 +70072,7 @@ function hvGVal(dt){                                   // door het gat naar de b
   hvGPlek(S.val + 0.012 * Math.sin(G.t * 62) * Math.max(0, 1 - Math.abs(G.t - 0.16) / 0.14), S.vloer - z, 0); if (G.t > 0.04 && G.t < 0.28) for (let i = 0; i < 2; i++){ const h = Math.random() * Math.PI * 2; hvGD.push({ x: G.x + Math.cos(h) * 0.12, y: G.y - 0.18 + Math.sin(h) * 0.16, u: Math.cos(h) * 1.5, v: Math.sin(h) * 1.3 - 0.4, r: 0.005 + 0.006 * Math.random(), k: 0 }); }
   if (G.t > 0.42){ hvG = { fase: 'kamer', y0: null, golf: G.golf }; camFloor = ph; }
 }
+function hvGPlons(x, y, n){ for (let i = 0; i < n; i++) hvDruppel(x + (Math.random() - 0.5) * 0.4, y, (Math.random() - 0.5) * 1.9, -0.7 - 1.1 * Math.random(), 0.9 + Math.random()); }
 // druppels en stof in de ruimte zelf (hvDrup valt in het water van het rad)
 let hvGD = [];
 function hvGNat(x, y, n, k){ for (let i = 0; i < n; i++) hvGD.push({ x: x + (Math.random() - 0.5) * 0.4, y, u: (Math.random() - 0.4) * 1.5 * k, v: -(0.4 + 1.1 * Math.random()) * k, r: 0.005 + 0.008 * Math.random() ** 2, k: 0 }); }
@@ -69999,50 +70100,66 @@ function hvGLuik(px, hh){ const S = HAVEN.geheim, x = vhX(S.luik - HAVEN.nul); r
 // onder water, waar je het niet ziet. Zonder spijkertje is het een gewone bak
 let hvGN = { n: 0, onder: false, aan: false };
 function hvGRonde(){ return level && level.name === STAD_27.name ? HAVEN.geheim.rondeTest : HAVEN.geheim.ronde; }
+// in welke bakken je kunt springen: die met het spijkertje, en in Stad 27 allemaal, zodat Tom niet hoeft te wachten
+function hvGOpen(){ return level && level.name === STAD_27.name ? [...hvBakken.keys()] : hvGN.aan ? [HAVEN.geheim.bak] : []; }
 function hvGNagel(p){
   const onder = Math.abs(p.h - 90) < 20; if (onder && !hvGN.onder && hvG.fase !== 'bak'){ hvGN.n++; hvGN.aan = hvGN.n % hvGRonde() === 0; } hvGN.onder = onder;
 }
 function hvGKist(){ return kisten.find(k => k.geheim); }
-// de ruimte zelf, alleen op het scherm van wie erin zit: een kelder van dezelfde stenen als die onder The Dye Yard, met een gat in de muur naar het water.
-// Een keer gebakken, met zachte randen: daar loopt hij de aarde in. hvGMasker is dezelfde vorm, daarmee wordt de trapmuur ervoor doorzichtig (hvVoor)
-function hvGBak(m){
-  const S = HAVEN.geheim, [a, b] = S.kamer, sc = 240, W_ = Math.ceil((b - a) * sc), H_ = Math.ceil((S.vloer + 0.34 - S.top) * sc), I = ['achterwand_a_kaal', 'vloer_a', 'plafond', 'eindmuur'].map(n => vhIm('kelder/kelder_' + n)), dr = vhIm('hof/hof_deur_dicht'), L = ['balen', 'amforen'].map(hvIm); if (hvBak.kamer) return hvBak.kamer; if (![...I, ...L, dr].every(imgReady)) return null;
-  const nieuw = () => { const c = document.createElement('canvas'); c.width = W_; c.height = H_; return c; }, c = nieuw(), M = hvBak.masker = nieuw(), g = c.getContext('2d'), k = M.getContext('2d'), X = x => (x - a) * sc, Y = y => (y - S.top) * sc, zet = (im, x, y, br, h, f) => { g.save(); g.translate(X(x) + (f ? br * sc : 0), Y(y)); if (f) g.scale(-1, 1); g.drawImage(im, 0, 0, br * sc, h * sc); g.restore(); };
-  const [wand, vl, pl, eind] = I, v0 = S.vloer - 0.22, veeg = (x0, y0, x1, y1, L) => { const q = g.createLinearGradient(X(x0), Y(y0), X(x1), Y(y1)); L.forEach(([u, kl]) => q.addColorStop(u, kl)); g.fillStyle = q; g.fillRect(0, 0, W_, H_); };
-  // de achterwand, twee rijen stenen hoog
-  for (const y of [v0 - 1.42, v0 - 2.84]) { const f = y < v0 - 2, t = document.createElement('canvas'), h = t.getContext('2d'); t.width = 2.55 * sc; t.height = 1.44 * sc; if (f){ h.translate(t.width, 0); h.scale(-1, 1); } h.drawImage(wand, 0, 0, t.width, t.height); h.setTransform(1, 0, 0, 1, 0, 0); h.globalCompositeOperation = 'destination-in'; const q = h.createLinearGradient(0, 0, 0.9 * sc, 0); q.addColorStop(0, 'rgba(0,0,0,0)'); q.addColorStop(1, '#000'); h.fillStyle = q; h.fillRect(0, 0, t.width, t.height); zet(wand, a - 0.1, y, 2.55, 1.44, f); zet(t, a + 1.45, y, 2.55, 1.44); }   // de tweede loopt zacht over in de eerste
-  veeg(a, S.top, a, v0, [[0, 'rgba(14,10,12,0.86)'], [0.45, 'rgba(16,12,13,0.55)'], [1, 'rgba(16,12,12,0.58)']]);
-  zet(dr, S.luik - 0.45, S.vloer - 0.15 - 1.08, 0.90, 1.10); g.fillStyle = 'rgba(16,12,12,0.28)'; g.fillRect(X(S.luik - 0.45), Y(S.vloer - 1.23), 0.90 * sc, 1.10 * sc);
-  // de vloer: donkere stenen, met de schaduw van de muur erop
-  g.save(); g.beginPath(); g.rect(0, Y(v0), W_, H_); g.clip(); for (let i = 0; i < 2; i++) zet(vl, a - 0.05 + i * 2.17, v0, 2.18, 0.56, i === 1); g.fillStyle = 'rgba(34,32,40,0.50)'; g.fillRect(0, 0, W_, H_); veeg(a, v0, a, v0 + 0.10, [[0, 'rgba(10,8,8,0.7)'], [1, 'rgba(10,8,8,0)']]); g.restore();
-  // de zijmuren; in de linker, naar het rad toe, zit het gat waar hij door naar binnen valt
-  zet(eind, b - 0.36, S.top - 0.3, 0.36, S.vloer + 0.42 - S.top, true); g.fillStyle = 'rgba(12,9,10,0.45)'; g.fillRect(X(b - 0.36), 0, 0.36 * sc, H_); zet(eind, a, S.top - 0.3, 0.40, S.vloer + 0.42 - S.top); g.fillStyle = 'rgba(12,10,12,0.30)'; g.fillRect(0, 0, 0.40 * sc, H_);
-  zet(pl, a - 0.4, S.top - 0.04, 2.9, 0.36); zet(pl, a + 2.5, S.top - 0.04, 2.9, 0.36); veeg(a, S.top, a, S.top + 0.5, [[0, 'rgba(8,6,7,0.60)'], [1, 'rgba(8,6,7,0)']]);
-  // de balen waar hij op valt, en kruiken in de hoek
-  const los = (im, xc, y, h, f) => { const br = h * im.naturalWidth / im.naturalHeight; g.save(); g.filter = `blur(${0.03 * sc}px)`; g.fillStyle = 'rgba(6,5,6,0.55)'; g.beginPath(); g.ellipse(X(xc), Y(y - 0.015), br * 0.52 * sc, 0.05 * sc, 0, 0, 7); g.fill(); g.filter = 'brightness(0.72) saturate(0.85)'; zet(im, xc - br / 2, y - h, br, h, f); g.restore(); };
-  los(L[0], S.balen[0], S.vloer + 0.02, S.vloer + 0.02 - S.balen[1] + 0.07, true);
-  // het licht: warm bij de kist, koel van het water links
-  g.globalCompositeOperation = 'soft-light'; for (const [x, y, r, kl] of [[S.kist, S.vloer - 0.3, 1.3, '255,196,110'], [a, 1.1, 1.2, '150,206,220']]){ const q = g.createRadialGradient(X(x), Y(y), 0, X(x), Y(y), r * sc); q.addColorStop(0, `rgba(${kl},0.70)`); q.addColorStop(1, `rgba(${kl},0)`); g.fillStyle = q; g.fillRect(0, 0, W_, H_); } g.globalCompositeOperation = 'source-over';
-  { const G = [[-0.05, 0.50], [0.30, 0.52], [0.345, 0.70], [0.31, 0.84], [0.36, 0.98], [0.325, 1.12], [0.35, 1.25], [0.26, 1.36], [0.21, 1.33], [0.12, 1.43], [-0.05, 1.41]], pad = () => { g.beginPath(); G.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](X(a + x), Y(y))); };
-    g.lineJoin = 'round'; pad(); g.fillStyle = 'rgb(28,22,18)'; g.fill(); g.strokeStyle = 'rgba(8,6,7,0.85)'; g.lineWidth = 0.035 * sc; g.stroke(); g.save(); g.translate(0.014 * sc, 0.012 * sc); pad(); g.strokeStyle = 'rgba(186,142,96,0.55)'; g.lineWidth = 0.012 * sc; g.stroke(); g.restore();
-    // het water dat over de rand van het gat meekomt: natte stenen eronder, en een plasje op de vloer
-    const q = g.createLinearGradient(0, Y(1.38), 0, Y(S.vloer)); q.addColorStop(0, 'rgba(20,34,40,0.62)'); q.addColorStop(1, 'rgba(20,34,40,0.30)'); g.fillStyle = q; g.beginPath(); g.moveTo(X(a + 0.03), Y(1.42)); g.lineTo(X(a + 0.26), Y(1.36)); g.quadraticCurveTo(X(a + 0.24), Y(2), X(a + 0.33), Y(S.vloer - 0.10)); g.lineTo(X(a + 0.0), Y(S.vloer)); g.fill();
-    g.fillStyle = 'rgba(70,110,124,0.42)'; g.beginPath(); g.ellipse(X(a + 0.40), Y(S.vloer + 0.085), 0.42 * sc, 0.055 * sc, 0, 0, 7); g.fill(); g.strokeStyle = 'rgba(190,222,226,0.35)'; g.lineWidth = 0.008 * sc; g.beginPath(); g.ellipse(X(a + 0.42), Y(S.vloer + 0.083), 0.34 * sc, 0.036 * sc, 0, 3.4, 5.6); g.stroke();
-    // een smal randje van losse steentjes op de drempel, waar het water overheen loopt
-    [[-0.02, 1.395, 0.085, -0.05], [0.066, 1.40, 0.075, 0.03], [0.142, 1.375, 0.062, -0.30], [0.205, 1.325, 0.065, -0.12], [0.268, 1.335, 0.055, -0.5]].forEach(([x, y, br, h], i) => { g.save(); g.translate(X(a + x + br / 2), Y(y + 0.018)); g.rotate(h); g.beginPath(); g.roundRect(-br * sc / 2, -0.021 * sc, br * sc, 0.042 * sc, 0.012 * sc); g.clip(); g.drawImage(wand, wand.naturalWidth * (0.12 + 0.13 * i), wand.naturalHeight * 0.36, wand.naturalWidth * 0.05, wand.naturalHeight * 0.05, -br * sc / 2, -0.021 * sc, br * sc, 0.042 * sc);
-      g.fillStyle = 'rgba(255,232,196,0.30)'; g.fillRect(-br * sc / 2, -0.021 * sc, br * sc, 0.010 * sc); g.strokeStyle = 'rgba(18,12,10,0.8)'; g.lineWidth = 0.009 * sc; g.beginPath(); g.roundRect(-br * sc / 2, -0.021 * sc, br * sc, 0.042 * sc, 0.012 * sc); g.stroke(); g.restore(); }); }
-  // de omtrek: grillig, alsof de aarde eromheen is afgebroken, met een donkere rand
-  const P = [], golf = (i, z) => 0.045 * (vhsKans(i, z) - 0.5) + 0.03 * Math.sin(i * 0.37 + z) + 0.018 * Math.sin(i * 0.91 + z * 2), n = 34; P.push([a - 0.2, S.top - 0.2], [b - 0.10, S.top - 0.2]); for (let i = 0; i <= n; i++) P.push([b - 0.12 + golf(i, 11), S.top + (S.vloer + 0.17 - S.top) * i / n]); for (let i = 1; i < 56; i++) P.push([b - 0.12 - (b - a - 0.18) * i / 56, S.vloer + 0.20 + golf(i, 12)]);
-  for (let i = 0; i <= 14; i++) P.push([a + 0.055 + golf(i, 13) * 0.7, S.vloer + 0.16 - (S.vloer + 0.16 - 1.86) * i / 14]); P.push([a - 0.2, 1.80]);
-  const om = q => { q.beginPath(); P.forEach(([x, y], i) => q[i ? 'lineTo' : 'moveTo'](X(x), Y(y))); q.closePath(); }; g.save(); g.filter = `blur(${0.010 * sc}px)`; g.lineJoin = 'round'; om(g); g.strokeStyle = 'rgba(20,13,10,0.95)'; g.lineWidth = 0.075 * sc; g.stroke(); g.restore();
-  k.filter = `blur(${0.012 * sc}px)`; om(k); k.fill(); g.globalCompositeOperation = 'destination-in'; g.drawImage(M, 0, 0); return hvBak.kamer = c;
+// de ruimte zelf, alleen op het scherm van wie erin zit: een geschilderde schuilplaats met diepte (schuilplek), met een gat in de muur naar het water.
+// Een keer gebakken, met zachte randen: daar loopt hij de aarde in. hvBak.masker is dezelfde vorm, daarmee wordt de trapmuur ervoor doorzichtig (hvVoor)
+function hvGBak(){
+  if (hvBak.kamer) return hvBak.kamer; const im = hvIm('schuilplek'); if (!imgReady(im)) return null;
+  const S = HAVEN.geheim, [a, b] = S.kamer, sc = 240, W_ = Math.ceil((b - a) * sc), H_ = Math.ceil((S.vloer + 0.34 - S.top) * sc), nieuw = () => { const c = document.createElement('canvas'); c.width = W_; c.height = H_; return c; };
+  const c = nieuw(), M = hvBak.masker = nieuw(), g = c.getContext('2d'), k = M.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, W_, H_);
+  const veeg = (x0, y0, x1, y1, L) => { const q = g.createLinearGradient(x0 * sc, y0 * sc, x1 * sc, y1 * sc); L.forEach(([u, kl]) => q.addColorStop(u, kl)); g.fillStyle = q; }, br = b - a, hg = H_ / sc;
+  // het gat loopt links over in het donker van het waterrad
+  veeg(0, 0, 0.30, 0, [[0, 'rgb(28,22,18)'], [0.22, 'rgba(28,22,18,0.96)'], [0.6, 'rgba(28,22,18,0.55)'], [1, 'rgba(24,21,20,0)']]); g.beginPath(); [[0, 0], [0.20, 0.10], [0.255, 0.16], [0.25, 0.65], [0.10, 0.72], [0, 0.72]].forEach(([x, y]) => g.lineTo(x * sc, y * sc)); g.fill();
+  // de rand: een schaduw naar binnen, geen lijn
+  for (const [x0, y0, x1, y1, z] of [[br, 0, br - 0.16, 0, 0.9], [0, hg, 0, hg - 0.20, 0.85], [0, 0, 0, 0.22, 0.75]]){ veeg(x0, y0, x1, y1, [[0, `rgba(14,10,8,${z})`], [1, 'rgba(14,10,8,0)']]); g.fillRect(0, 0, W_, H_); }
+  // de omtrek, een beetje grillig
+  const P = [[-0.2, -0.2], [br - 0.09, -0.2]], v = S.vloer - S.top, golf = (i, z) => 0.05 * (vhsKans(i, z) - 0.5) + 0.02 * Math.sin(i * 0.37 + z);
+  for (let i = 0; i <= 16; i++) P.push([br - 0.07 + golf(i, 11) * 0.7, (v + 0.24) * i / 16]); for (let i = 1; i < 26; i++) P.push([br - 0.09 - (br - 0.14) * i / 26, v + 0.27 + golf(i, 12) * 0.5]);
+  for (let i = 0; i <= 7; i++) P.push([0.03 + golf(i, 13) * 0.5, v + 0.24 - (v + 0.24 - 1.40) * i / 7]); P.push([-0.05, 1.30], [-0.2, 0.76]);
+  k.filter = `blur(${0.02 * sc}px)`; k.beginPath(); P.forEach(([x, y]) => k.lineTo(x * sc, y * sc)); k.closePath(); k.fill(); g.globalCompositeOperation = 'destination-in'; g.drawImage(M, 0, 0); return hvBak.kamer = c;
+}
+// het licht dat beweegt: het olielampje boven de kist flakkert, en bij het gat speelt het water van het rad over het plafond en de muur
+function hvGLicht(m){
+  const S = HAVEN.geheim, t = stadNu(), fl = 1 + 0.05 * Math.sin(t * 11) + 0.04 * Math.sin(t * 23 + 1), R = 1.15 * m.A * fl, x = m.x(S.lamp[0]), y = m.y(S.lamp[1]), l = S.kamer[0] + 0.15, p = S.top + 0.12;
+  ctx.save(); ctx.globalAlpha = hvGZ; ctx.fillStyle = 'rgb(30,24,20)'; ctx.fillRect(m.x(S.kamer[0] - 0.045), m.y(1.36), 0.05 * m.A, 0.75 * m.A);   // de kier naast het gat, tot aan het rad
+  ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(x, y, 0, x, y, R); g.addColorStop(0, `rgba(255,170,80,${(0.26 * fl).toFixed(3)})`); g.addColorStop(0.35, 'rgba(200,110,40,0.10)'); g.addColorStop(1, 'rgba(120,60,20,0)'); ctx.fillStyle = g; ctx.fillRect(x - R, y - R, 2 * R, 2 * R);
+  ctx.beginPath(); ctx.rect(m.x(l - 0.03), m.y(S.top + 0.02), 1.7 * m.A, 1.5 * m.A); ctx.clip(); ctx.lineWidth = 0.022 * m.A; ctx.lineCap = 'round';
+  for (let i = 0; i < 9; i++){ const u = (i / 9 * 3.7 + 0.05 * t) % 1, X = l + 1.5 * u, Y = p + 0.10 * (i % 4) + 0.03 * Math.sin(t * 1.7 + i), br = 0.16 + 0.08 * Math.sin(t * 1.3 + i * 2);
+    ctx.strokeStyle = `rgba(150,210,225,${(0.085 * (0.5 + 0.5 * Math.sin(t * 2.1 + i * 1.7)) * (1 - u)).toFixed(3)})`; ctx.beginPath(); ctx.moveTo(m.x(X - br), m.y(Y)); ctx.quadraticCurveTo(m.x(X), m.y(Y + 0.05 * Math.sin(t * 1.9 + i)), m.x(X + br), m.y(Y + 0.01)); ctx.stroke(); }
+  ctx.restore();
+}
+// Buiten valt weg zodra hij binnen is: eerst een paar tellen helemaal zwart, dan komt alles langzaam terug als een donkere schaduw, met de mensen
+// lichter (Tom, 30-12-2026: "ik zie jullie"). hvGDk: t de tijd binnen, z hoe donker (0 tot 1), n hoe ver buiten terug is. Wie buiten getekend wordt geeft zijn
+// beeld en zijn plek door aan hvGLijf, en dat wordt uit het donker geknipt. Op een half doek, zonder filter: dat was veel te traag
+let hvGDk = { t: 0, z: 0, n: 0 }, hvGLijven = [], hvGDoek = null, hvGM = null;   // hvGM: waar alles staat in dit beeld
+function hvGDonkerStap(dt){
+  const D = hvGDk, V = HAVEN.geheim.donker, S = HAVEN.geheim, in_ = hvGKamer() || hvG.fase === 'val' && hvG.kant > 0 && hvG.x > S.kamer[0] + 0.15; if (in_) D.t += dt; else D.t = 0;
+  D.z += ((in_ ? 1 : 0) - D.z) * Math.min(1, dt * 9); if (!in_ && D.z < 0.01) D.z = 0; if (in_ || !D.z){ const k = Math.max(0, Math.min(1, (D.t - V.stil) / V.op)); D.n = k * k * (3 - 2 * k); }   // ga je weg, dan blijft het zoals het was tot het licht is
+}
+function hvGLijf(im, x, y, b, h){ if (hvGDk.n > 0 && hvAan()) hvGLijven.push([im, ctx.getTransform(), ctx.globalAlpha, x, y, b, h]); }
+function hvGDonkerTeken(){
+  const L = hvGLijven, D = hvGDk; if (L.length) hvGLijven = []; if (!hvAan() || D.z <= 0.01 || !hvGM || binnenBij(world)) return;
+  const S = HAVEN.geheim, V = S.donker, m = hvGM, T = ctx.getTransform(), f = 0.5, c = hvGDoek || (hvGDoek = document.createElement('canvas')), w = Math.ceil(ctx.canvas.width * f), h = Math.ceil(ctx.canvas.height * f), M = hvBak.masker; if (c.width !== w || c.height !== h){ c.width = w; c.height = h; }
+  const q = c.getContext('2d'), zet = T => q.setTransform(T.a * f, T.b * f, T.c * f, T.d * f, T.e * f, T.f * f); q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'copy'; q.globalAlpha = 1; q.fillStyle = `rgba(9,11,20,${((1 - (1 - V.rest) * D.n) * D.z).toFixed(3)})`; q.fillRect(0, 0, w, h);
+  q.globalCompositeOperation = 'destination-out'; for (const [im, T, a, x, y, b, h] of L){ zet(T); q.globalAlpha = a * V.mens * D.n; q.drawImage(im, x, y, b, h); }
+  zet(T); q.globalAlpha = 1; if (M) q.drawImage(M, m.x(S.kamer[0]), m.y(S.top), M.width / 240 * m.A, M.height / 240 * m.A);
+  // door het gat zie je het rad en het water nog
+  q.translate(m.x(27.95), m.y(1.05)); q.scale(0.8 * m.A, 0.7 * m.A); const g = q.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, 'rgba(0,0,0,0.55)'); g.addColorStop(0.5, 'rgba(0,0,0,0.47)'); g.addColorStop(1, 'rgba(0,0,0,0)'); q.fillStyle = g; q.beginPath(); q.arc(0, 0, 1, 0, 7); q.fill();
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(c, 0, 0, w / f, h / f); ctx.restore();
 }
 function hvGTeken(m){
+  hvGM = m; if (hvG.fase === 'bak') hvGBak();          // alvast bakken terwijl hij meerijdt, anders hapert het bij het binnenvallen
   hvGLuchtTeken(m);
   if (hvG.fase === 'val' && hvG.kant < 0) hvGAmir(m);   // de rit uitgezeten: over de kade heen
   if (hvGZ <= 0) return; const S = HAVEN.geheim, c = hvGBak(m); if (!c) return;
   ctx.save(); ctx.globalAlpha = hvGZ; ctx.fillStyle = 'rgb(28,22,18)'; ctx.fillRect(m.x(S.kamer[0]) - 1, m.y(S.top), 0.03 * m.A, 0.78 * m.A); ctx.drawImage(c, m.x(S.kamer[0]), m.y(S.top), c.width / 240 * m.A, c.height / 240 * m.A);
   if (hvStroomt && hvNat > 0.3) for (const [x, b, a] of [[0.075, 0.075, 0.7], [0.165, 0.05, 0.6]]) hvDun(stadNu() + x * 9, m.x(S.kamer[0] + x), m.y(1.39 - x * 0.2), b * m.A, 1.15 * m.A, a * hvGZ, 0.36, 0.62);   // een dun straaltje over de rand van het gat
+  hvGLicht(m);
   if (hvG.golf || hvG.fase === 'val' && hvG.kant > 0){ ctx.globalAlpha = 1; ctx.beginPath(); ctx.rect(m.x(24), m.y(0.60), 9 * m.A, 5 * m.A); ctx.clip(); hvGGolf(m); if (hvG.fase === 'val' && hvG.kant > 0) hvGAmir(m); }
   if (hvG.fase === 'bak' && hvG.k != null && hvG.kant > 0){ ctx.beginPath(); ctx.rect(m.x(S.kamer[0]), m.y(S.top), 3 * m.A, 3 * m.A); ctx.clip(); hvGAmir(m); }   // wat van hem al door het gat steekt
   ctx.restore(); hvGDTeken(m);
@@ -70067,7 +70184,7 @@ function hvKlLaad(ac){
 // hoe ver weg klinkt het: vlak bij het rad 1; binnen in de molen hoor je het door de muur, in een ander gebouw bijna niets
 function hvKlVer(){
   const G = HAVEN.geluid, b = binnenNu() ? (binnenBij(world).hof === 'molen' ? 1 : 2) : 0, ver = b ? (b === 1 ? 0 : 7) : Math.max(0, Math.abs(vhA(world) + HAVEN.nul - HAVEN.rad.x) - G.vlak);
-  return { v: 1 / (1 + (ver / G.ver) ** 2), binnen: b };
+  return { v: 1 / (1 + (ver / G.ver) ** 2), binnen: b || (hvGKamer() ? 3 : 0) };   // 3: in de geheime ruimte, achter de muur van het rad
 }
 function hvKlUit(){
   const L = hvKl.lus; if (!L) return; hvKl.lus = null; const t = L.ac.currentTime;
@@ -70282,7 +70399,7 @@ function hvBakkenStap(dt){
     if (b.n){ const deel = b.n, uit = b.mx - p.x; if (b.raak < 0.05) b.om += (uit >= 0 ? 0.35 : -0.35); b.vol = Math.min(1, b.vol + d * 0.85 * deel); b.om += (uit * 6 * deel + (Math.random() - 0.5) * 5) * d; }
     b.raak += (b.n - b.raak) * Math.min(1, d * 9); { const l = hvBakPunt(p, b, -0.46, R.mond)[0], rr = hvBakPunt(p, b, 0.46, R.mond)[0]; hvPlonsStap(b.spat, b.n > 0, d); if (l > S.x + HV_SPAT * 0.7 || rr < S.x - HV_SPAT * 0.7) b.spat = hvPlonsNieuw(); } b.over += ((b.vol >= 1 ? b.n : 0) - b.over) * Math.min(1, d * 3);
     const wiebel = 0.05 * hvV * Math.sin(t * 2.1 + i * 1.9) + 0.03 * hvV * Math.sin(t * 3.3 + i * 4.1) + 0.012 * Math.sin(t * 1.3 + i), om0 = b.om, giet0 = b.giet;
-    b.om += (-R.slag * R.slag * (b.th - (hvG.fase === 'bak' && i === HAVEN.geheim.bak ? 0 : R.kant * 1.15 * k * k * (3 - 2 * k)) - wiebel) - (onder ? 5 : R.rem) * b.om) * d; b.th += b.om * d;
+    b.om += (-R.slag * R.slag * (b.th - (hvG.fase === 'bak' && i === hvGB ? 0 : R.kant * 1.15 * k * k * (3 - 2 * k)) - wiebel) - (onder ? 5 : R.rem) * b.om) * d; b.th += b.om * d;
     const kip = b.th * R.kant; b.giet = 0; if (b.vol > 0 && kip > 0.42){ b.giet = Math.min(1, (kip - 0.42) * 2.4) * Math.min(1, b.vol * 3); b.vol = Math.max(0, b.vol - b.giet * d * 0.6); }
     if (giet0 <= 0.25 && b.giet > 0.25) hvKlSpeel('leeg');
     b.top = Math.max(b.top || 0, Math.abs(b.om)); if (om0 * b.om < 0){ if (b.top > 0.45 && p.h > -75 && p.h < 20 && t - hvKl.piepT > HAVEN.geluid.piepWacht){ hvKl.piepT = t; hvKlSpeel('piep'); } b.top = 0; }   // op het keerpunt van een flinke zwaai
@@ -70445,7 +70562,7 @@ function hvRadTeken(m, t){
     const b = hvBakken[i]; if (!b) continue; const p = hvBakPlek(i); hvSpatTeken(m, t + i * 0.4, p, b);
     if (b.vol > 0.7 && Math.abs(b.th) < 0.35){ const l = hvBakPunt(p, b, -0.47, R.mond + 0.02), r = hvBakPunt(p, b, 0.47, R.mond + 0.02), z = (b.vol - 0.7) / 0.3 * 0.03, g = 0.35 * Math.sin(t * 4 + i) * Math.min(1, 0.3 + Math.abs(b.om)); ctx.save(); ctx.fillStyle = 'rgb(112,170,180)'; ctx.strokeStyle = 'rgb(222,240,240)'; ctx.lineWidth = Math.max(1, 0.01 * m.A); ctx.beginPath(); ctx.moveTo(m.x(l[0]), m.y(l[1]));
       ctx.bezierCurveTo(m.x(l[0] + 0.12), m.y(l[1] - z * (1.5 + g - b.th * 3)), m.x(r[0] - 0.12), m.y(r[1] - z * (1.5 - g + b.th * 3)), m.x(r[0]), m.y(r[1])); ctx.fill(); ctx.stroke(); ctx.restore(); }   // vol: het water staat bol op de rand en klotst mee
-    hvGietTeken(m, t + i, p, b); if (i === HAVEN.geheim.bak && hvG.fase === 'bak'){ ctx.save(); hvGBakKnip(m, p, b); hvGAmir(m); ctx.restore(); const q = hvBakPunt(p, b, 0, R.mond + 0.05); hvPlonsBeeld(hvG.plons, 0, m.x(q[0]), m.y(q[1]), 0.62 * m.A, 0.40 * m.A, 0.05, 0.9, 0.9); } hvBakTeken(m, i, imgReady(bi) && bi, 0, 0, 1); hvOverTeken(m, t, p, b, i);
+    hvGietTeken(m, t + i, p, b); if (i === hvGB && hvG.fase === 'bak'){ ctx.save(); hvGBakKnip(m, p, b); hvGAmir(m); ctx.restore(); const q = hvBakPunt(p, b, 0, R.mond + 0.05); hvPlonsBeeld(hvG.plons, 0, m.x(q[0]), m.y(q[1]), 0.62 * m.A, 0.40 * m.A, 0.05, 0.9, 0.9); } hvBakTeken(m, i, imgReady(bi) && bi, 0, 0, 1); hvOverTeken(m, t, p, b, i);
   }
   hvDrupTeken(m);
 }
@@ -104834,6 +104951,7 @@ function loop(now){
 
     // ---- de fosforslang ----------------------------------------------------
     drawFosforSlangen({ cx, groundY, scale, pbox, pcx, y, swbox, javRaakt, attacking, hitBy });
+    rosaKiesAchter(cx, scale, groundY);             // Rosa kiest jou: het donker en de schaduwvleugels achter hem (RKIES)
     amirTekenNu();                                  // Amir, na alle vijanden: hij staat altijd voor hen (ook voor een lijk op een galerij)
     if (reinaWolk) reinaWolkTeken(cx, groundY, scale);   // de zandwolk van Reina over hen allebei, met haar robijnen erdoorheen (REINA_WOLK)
     if (finR) finTeken(cx, scale, groundY); else    // de brandende bandiet (BRB)
@@ -105079,7 +105197,7 @@ function loop(now){
       ardhiHeelTeken(cx + (g.x - world), groundY - (g.h + CHAR_H) * scale, scale, groundY, cx, ardhiHeelAnder[k]);
     }
     wardkTeken(groundY, scale, cx);                // de krachten van het amulet, uit de borst van wie het draagt (WARDK)
-    if (!exeAmirWeg() && stadTrapAlfa() > 0.5) { const bt = pbox.t - (rosaAan() ? ROSA.balk * rosaJ.balk * CHAR_H * scale : 0); amirHpBalk(pcx, bt, scale); vsBalk(pcx, bt, scale); vsStatusTeken(pcx, bt, scale); robHud(); }   // met de raaf iets hoger, zodat zijn vleugels vrij blijven
+    if (!exeAmirWeg() && stadTrapAlfa() > 0.5 && !(rkies && rkies.donker > 0.3)) { const bt = pbox.t - (rosaAan() ? ROSA.balk * rosaJ.balk * CHAR_H * scale : 0); amirHpBalk(pcx, bt, scale); vsBalk(pcx, bt, scale); vsStatusTeken(pcx, bt, scale); robHud(); }   // met de raaf iets hoger, zodat zijn vleugels vrij blijven
     if (!exeAmirWeg()) bomAmirTeken(pcx, pbox.t, scale);   // Y: de Rosa Jihad Bomber 3 s boven zijn hoofd (BOMMER)
     if (!exeAmirWeg()){ dazedTeken(pcx, pbox.t, scale); reinaBangTeken(pcx, pbox.t, scale); ontwTekstTeken(pcx, pbox.t, scale); }
     if (pvp && pvp.coop && pvp.mij != null) reiAgStreepTeken(pvp.mij, pcx, pbox.t - CHAR_H * scale * 0.2, scale);   // Reinier koos mij net (REI.aggro)   // "Dazed" boven zijn hoofd (DAZED)   // Amir zijn levens boven zijn hoofd (met hpBalk), na de vijanden zodat niets eroverheen tekent
@@ -105090,6 +105208,7 @@ function loop(now){
     waterVoorTeken(groundY, scale, cx);           // het gordijn van een waterval, de straal van een bron en de druppels: voor Amir langs
     }
     if (kamerNu()) kamerVoor(groundY, scaleNow);    // een kamer met diepte: de balk of de voorrand en het licht, voor de personages (KAMER)
+    hvGDonkerTeken();                               // in de geheime ruimte van de haven: buiten is donker (hvGDk)
     maskerTeken(groundY, scaleNow, W / 2);           // het masker over alles heen (ook Amir en de vijanden), binnen de zoom
     vormenTeken(groundY, scaleNow);                  // de vrije zwarte voorgrond-vormen uit de Maker: bovenste laag
     ctx.restore();                                  // zoom weer los
@@ -106448,7 +106567,7 @@ function toMenu(){
 // `zoom !== 1`), dus kleiner tekenen laat je meer wereld vooruit zien. De sandbox zet hetzelfde
 // met `sbView`. De voorgrond staat in schermruimte en zetten die levels daarom uit (voorgrond: false).
 // de uitzoom tijdens het spelen
-function viewZoom(){ return binnenZoom(viewBasis()) * exeZoomNu; }   // de executie zoomt even in (exeZoomNu, 1 buiten de executie)
+function viewZoom(){ return binnenZoom(viewBasis()) * exeZoomNu * (rkies ? 1 + (RKIES.zoom - 1) * rkies.zoom : 1); }   // de executie zoomt even in (exeZoomNu, 1 buiten de executie)
 function viewBasis(){
   if (camZoomNu && camCfg()) return camZoomNu;     // de meekijkende camera kiest zijn eigen zoom (zie "camera")
   if (sandbox) return sbView || 1;
@@ -122323,6 +122442,7 @@ function pvpTekenEen(p, g, groundY, scale, cx, pbox, hitBy){
     if (vlam) vaVlamTeken(w, true, vlam);
     islotMirTeken(p, g.hu > 0 ? amirRood(kb, Math.min(0.75, g.hu * 2)) : impBeeld(kb, p), w, h);
     if (vlam) vaVlamTeken(w, false, vlam);
+    hvGLijf(kb, 0, 0, w, h);                         // in de geheime ruimte van de haven zie je hem licht in het donker
     ctx.restore();
   }
   // boven zijn hoofd: een rood pijltje en zijn levens, zodat je hem van jezelf onderscheidt

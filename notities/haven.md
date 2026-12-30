@@ -54,7 +54,7 @@ watermolen (het rad draait door een gleuf in de kade), en de trap weer omhoog.
 
 `HAVEN.geheim`, `hvG` (de stand: `null`, `'bak'`, `'val'` of `'kamer'`), `hvGZ` (hoe doorzichtig alles ervoor is, 0 tot 1) en de functies `hvG...`.
 
-- Bak 3 heeft een gouden spijker in de band (in `hvBakTeken`). Alleen in die bak kun je springen, met een plons (`plons.mp3`, druppels en een kroon). Je zit er dan
+- Bak 3 heeft een gouden spijker in de band (in `hvBakTeken`). Alleen in die bak kun je springen (`hvGOpen`; in Stad 27 in alle tien, zodat Tom niet hoeft te wachten; `hvGB` is de bak waar hij in zit), met een plons (`plons.mp3`, druppels en een kroon). Je zit er dan
   gehurkt in en steekt er met je hoofd bovenuit; springen haalt je er weer uit zolang de bak boven de kade is (`hvGSprong`).
 - In `'bak'` en `'val'` tekent de haven Amir zelf (`hvGAmir`, met het beeld uit `hvGBeeld`): achter de bak, de kade en de pilaar. De gewone Amir is dan weg (`exeAmirWeg`).
 - In de ruimte loopt en springt hij gewoon; `kop` houdt zijn hoofd onder het plafond. `muur` houdt hem een halve lijfbreedte voor de rechter muur. De lage vloer geldt alleen binnen de ruimte (`hvGBinnen` in `vhGrond`), anders zakken de mensen op de steiger mee.
@@ -66,9 +66,15 @@ watermolen (het rad draait door een gleuf in de kade), en de trap weer omhoog.
 - Kopje onder (`hvGLucht`, maten in `lucht`): boven het water knappen vier luchtbellen een voor een, dan staat er "No air!" en kost het hem een half leven. Een keer per rit, en nooit zijn laatste.
 - `hvGVal`: door het gat naar de balen (`balen`), met de beelden van zijn gewone koprol (`hvG.rf`, `ROL`) eroverheen tot op de vloer, en het water van zich af schudden.
   De druppels en het stof in de ruimte zelf zijn `hvGD`. De camera (`updateCamera`) is er iets eerder dan hij.
-- Het spijkertje is er maar een op de `ronde` (7) rondes, in Stad 27 een op de `rondeTest` (2): `hvGNagel` wisselt het onder water. Zonder spijkertje kun je er niet in.
-- De ruimte (`kamer`, `vloer`, `top`) ligt rechts van het water, achter de pilaar en de trapmuur. `hvGBak` bakt hem een keer uit de stenen van de kelder onder
-  The Dye Yard (wand, vloer donkerder, balken). In de linkermuur zit een grillig gat, met een paar kleine steentjes op de rand. `hvGZ` laat hem pas opkomen als hij springt; de pilaar en de trapmuur (`hvVoor`, met hetzelfde masker) worden dan doorzichtig.
+- Het spijkertje is er maar een op de `ronde` (7) rondes, in Stad 27 een op de `rondeTest` (2): `hvGNagel` wisselt het onder water. Zonder spijkertje kun je er niet in, behalve in Stad 27.
+- De ruimte (`kamer`, `vloer`, `top`) ligt rechts van het water, achter de pilaar en de trapmuur. `hvGBak` bakt hem een keer uit een geschilderde plaat met diepte
+  (`schuilplek.webp`, Grok; een smokkelaarsplek met balen, een deur en een olielampje). `hvGLicht` laat het lampje flakkeren en het water over het plafond spelen.
+  `hvGZ` laat hem pas opkomen als hij springt; de pilaar en de trapmuur (`hvVoor`, met hetzelfde masker) worden dan doorzichtig.
+- Buiten valt weg als hij binnen is (`hvGDk`, maten in `donker`; Tom koos dit op 30-12-2026): `stil` (2) seconden is alles buiten de ruimte zwart, dan komt het in `op` (1,6) seconden
+  terug als donkere schaduw. De mensen en teamgenoten blijven licht: wie ze tekent geeft beeld en plek door aan `hvGLijf`, en `hvGDonkerTeken` knipt ze uit het donker.
+  Zet je hier nieuwe mensen neer die een eigen tekenfunctie hebben, roep dan ook daar `hvGLijf` aan. Geen `ctx.filter` gebruiken, dat was veel te traag.
+  Het geluid van het rad is er gedempt, net als in de molen (`hvKlVer`, `binnen: 3`).
+- Op de balen kun je staan (`berg`: van, tot en de linker grens): een vloer in `hvPlats` die er alleen is voor wie in de ruimte zit. Op de vloer houden ze hem tegen.
 - De kist staat in het level als `kisten: [{x: 0, geheim: true}]`. `hvGStap` zet hem op zijn plek, omdat die van de schaal van het scherm afhangt.
   Alleen wie in de ruimte is kan hem openen; je ziet hem samen met de ruimte opkomen.
 - De deur (`hvGLuik`, E) komt uit in de molen, beneden (`uit`).
