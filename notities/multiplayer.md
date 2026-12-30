@@ -2426,6 +2426,26 @@ de pagina ververst (`kijkVink`).
 - De knoppen van het vak Designer werken voor hem ook. Zijn potje komt niet in de highscores; de spelers loggen hun eigen potje.
 - Testen: `node tools/test.js kijker` (of los `node tools/mptest.js --kijker gast|host --cb`, met `--epkaart c0` voor een episode).
 
+## Play with designer (MEE, 30-12-2026)
+
+`MEE`, `meeDeel`, `meeStroom`, `meeErbij`, `meeDeelStap`, `meeToon`, `meeKijkIn`, `meeKijkUit`, `#btnMee`, `#meeik`, `#meekijk`
+
+De designer kijkt live mee met een speler die **alleen** speelt: de lessen, The Back Streets, alles. (De toeschouwer hierboven is voor Co-op.)
+
+- **De speler** drukt onder Single Player op **Play with designer**, zegt ja tegen het delen van dit tabblad en krijgt een code van 4 letters.
+  Linksonder staat een lampje met de code, en rood "The designer is watching" zolang er iemand kijkt, met Stop.
+- **De designer** typt de code bij Multiplayer, **Join**. Hij ziet en hoort het spel over het hele scherm, met de naam, het level en de beelden per s van de speler.
+  Alleen wie op zijn apparaat designer is komt erin. Hij mag midden in een level komen, weggaan en met dezelfde code terugkomen.
+- **Alleen beeld en geluid.** Er is geen lobby en geen gedeeld spel, dus voortgang, beloningen, Play Points en de log zijn die van gewoon alleen spelen.
+- **Los van `pvp`.** The Back Streets alleen maakt zelf een `pvp`, dus de lijn staat in `MEE.deel` (speler) en `MEE.kijk` (designer). Bij Join denkt `pvpJoin`
+  dat het een potje is; het eerste bericht `mee` zet de verbinding over (`meeKijkIn`, vooraan in `pvpOntvang`).
+- **Het beeld** gaat over een eigen WebRTC-lijn, hooguit 720 hoog en 30 beelden per s. Speelt het spel van de speler `MEE.zuinig.na` seconden onder 40
+  beelden per s, dan wordt het beeld lichter (`MEE.zuinig`). Is het te druk, dan gaan er beelden af en blijft het scherp (`maintain-resolution`): de tekst moet leesbaar zijn.
+- **Chrome en Edge** delen het hele tabblad (`getDisplayMedia`), dus ook menu's, panelen en geluid. Safari en Firefox kunnen dat niet: dan gaat alleen het
+  speeldoek mee, zonder menu's, levens en geluid.
+- **Geen relais.** Komen de netwerken niet bij elkaar (ook niet via de gratis TURN in `PVP_ICE`), dan is er geen beeld. Ververst de speler, dan moet hij opnieuw op de knop.
+- **Testen:** `node tools/test.js mee` (of los `node tools/mee_test.js`, met `--doek` alleen het speeldoek). PeerJS is daarin nagemaakt, het beeld is echt.
+
 ## Jeradi in Co-op (24-12-2026)
 
 Verkoopt het gif op Ishmul, The Heist, The Raid en The Dye Yard, tussen de rondes. De host beslist (`jerHostStap`, `jerBaasStap`) en
