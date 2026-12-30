@@ -38522,7 +38522,8 @@ function javUpdate(dt, plats, scale){
   // Staat Amir vlak bij de muur, dan begint de punt al aan de andere kant: dan telt het huis van Amir
   let huis = level && level.binnen ? binnenBij(jav.x) : null;
   if (!huis && level && level.binnen){ const a = binnenBij(world); if (a && jav.x > a.l - 400 && jav.x < a.r + 400) huis = a; }
-  const muurR = huis ? huis.r : cliffAt().wall, muurL = huis ? binnenLinks(huis) : endWall();
+  const dicht = ruimteMuren(huis);                   // een kamer met diepte en de geheime ruimte van de haven (RUIMTE)
+  const muurR = dicht ? dicht.r : huis ? huis.r : cliffAt().wall, muurL = dicht ? Math.max(dicht.l, huis ? binnenLinks(huis) : -Infinity) : huis ? binnenLinks(huis) : endWall();
   for (let k = 0; k < stap; k++){
     vhSpeerRand(jav);                                // de Verfhof: niet voorbij de rand, daar kom je niet bij (VERFHOF)
     arnSpeerRand(jav);                               // de arena: niet voorbij de zijpoorten (ARN)
@@ -38542,6 +38543,9 @@ function javUpdate(dt, plats, scale){
     const nx = jav.x + jav.vx * sdt;
     if (nx > muurR || nx < muurL){                                   // de rotswand aan de rand
       jav.x = Math.min(muurR, Math.max(muurL, nx));
+      if (dicht && jav.h < (nx > muurR ? dicht.hr : dicht.hl)){   // een doorgang of de toonbank: ervoor op de vloer
+        jav.x += nx > muurR ? -30 : 30; jav.state = 'val'; jav.hit = true; jav.vx = 0; jav.vh = 0; spearX = null; spearH = null; return;
+      }
       javStick(jav.x, jav.h, 'muur', scale); return;
     }
     const runeE = jav.state !== 'vlucht' ? null : ravijnRuneRaak(nx, jav.h + jav.vh * sdt, scale);   // de rune op een rots; een vallende speer telt niet
@@ -55789,6 +55793,39 @@ function kamerAchter(b, groundY, scale){
     const f = KW.stand / M.SA, A = CHAR_H * scale * f, gy = groundY - (M.SA - KW.stand) * M.VLOER * G.k;
     wkkTeken(b, gy, scale * f, W / 2, A); wkkNaTeken();
   }
+}
+// ---- een gesloten ruimte houdt alles binnen (Tom, 30-12-2026) ----
+// Amir, zijn wapen en elk effect (vuur, stof, vonken, een speer) worden getekend tussen ruimteDicht en ruimteOpen, en stoppen daar bij de muur op zijn
+// looplijn. Een stadskamer: de eindmuren. Alleen door een open deur of doorgang gaat het verder, tot aan de latei. Een hut heeft niets nodig: de
+// doorgesneden voorrand (kmSnede) staat voor alles. Ook de kelder van de Verfhof (VKELDER) en de geheime ruimte van de haven (HAVEN.geheim). Een nieuw effect
+// hoort tussen de twee aanroepen in de hoofdlus; de balkjes en teksten boven zijn hoofd komen erna. Nakijken: tools/ruimte_test.js
+const RUIMTE = { latei: 135, marge: 0.12 };        // latei: de hoogte van een doorgang (kmEindAchter, H0); marge: zoveel Amir onder de vloer mag nog (schaduw en stof)
+let ruimteAan = false;
+const ruimteDeur = (K, k) => { const q = k < 0 ? K.links : K.rechts; return !!q && (!q.deur || kwNu.deur > 0.02); };
+function ruimteDicht(groundY, scale, cx){
+  const b = kamerNu(), stad = b && b.kamer.soort === 'stad' && kamerImgs, kelder = !b && vhkNu(), geheim = !b && hvAan() && hvGKamer(); if (ruimteAan || !stad && !kelder && !geheim) return;
+  ctx.save(); ruimteAan = true; const T = ctx.getTransform(); ctx.beginPath();
+  if (stad){
+    const G = kamerZet(b, groundY, scale), M = KAMER, rw = kamerRW(G.K), x0 = kmX(-rw, M.SA), x1 = kmX(rw, M.SA), y = kmVoet(M.SA) - RUIMTE.latei * M.SA, top = G.top - 400, h = G.onder - top + 400;
+    ctx.rect(x0, top, x1 - x0, h); if (ruimteDeur(G.K, -1)) ctx.rect(x0 - 4000, y, 4001, h); if (ruimteDeur(G.K, 1)) ctx.rect(x1 - 1, y, 4001, h);
+  } else if (kelder){
+    const m = vhMaat(groundY + (VERFHOF.straat - VKELDER.vloer) * CHAR_H * scale, scale, cx, level.verfhof.kelder); ctx.rect(m.x(VKELDER.l), -9000, m.x(VKELDER.r) - m.x(VKELDER.l), 18000);
+  } else {
+    const m = hvMaat(vhMaat(groundY, scale, cx)), S = HAVEN.geheim; ctx.rect(m.x(S.kamer[0]), m.y(S.top), m.x(S.kamer[1]) - m.x(S.kamer[0]), (S.vloer + RUIMTE.marge - S.top) * m.A);
+  }
+  ctx.clip(); ctx.setTransform(T);
+}
+function ruimteOpen(){ if (ruimteAan){ ruimteAan = false; ctx.restore(); } }
+// de muren voor een geworpen speer: { l, r, hl, hr }. Lager dan hl of hr is er niets om in te steken (een doorgang tot de latei, of de toonbank van
+// Duka, waar je niet achter komt): daar valt hij ervoor op de vloer
+function ruimteMuren(huis){
+  if (huis && huis.kamer){
+    // in een hut loop je op KAMER.uit de boog in: daar blijft de speer net voor
+    const K = huis.kamer, stad = K.soort === 'stad', h = RUIMTE.latei / KAMER.EEN * CHAR_H, bank = K.winkel && !winkelGeheim.achter, kant = (k, q) => stad ? kamerX(huis, k * kamerRW(K)) : q ? kamerX(huis, k * (KAMER.uit[K.soort] - 8)) : k < 0 ? huis.l : huis.r;
+    return { l: bank ? kamerX(huis, K.winkel.r) : kant(-1, K.links), r: kant(1, K.rechts), hl: bank ? Infinity : K.links ? h : 0, hr: K.rechts ? h : 0 };
+  }
+  if (!huis && hvAan() && hvGKamer()){ const S = HAVEN.geheim.kamer; return { l: vhX(S[0] - HAVEN.nul), r: vhX(S[1] - HAVEN.nul), hl: 0, hr: 0 }; }
+  return null;
 }
 // deel twee, voor de personages: de balk of de voorrand van de hut, wat voor Amir hangt of staat, stof, en het licht
 function kamerVoor(groundY, scale){
@@ -104024,6 +104061,7 @@ function loop(now){
     waterFonteinTeken(groundY, scale, cx, true);   // een fontein die op een terras staat, over de rand van dat terras
     waterTerrasTeken(groundY, scale, cx);          // het beekje op een terras naar zijn waterval (zie "water")
     stadVoorTeken(groundY, scale, cx, true);       // kramen en voetdecor op een hoger stuk straat: op het terras, niet erachter
+    ruimteAan = false;                             // (een fout halverwege het vorige beeld)
     binnenNa(groundY, scale, cx);                 // binnen: het schemer, het licht van de ramen en de stofjes (zie "binnen")
 
     // decor dat jij zelf hebt neergezet: staat op de grondlijn, geen parallax
@@ -104176,6 +104214,7 @@ function loop(now){
     vhkVolkTeken(groundY, scale, cx);              // Kivuli en Jeradi in de kelder van de Verfhof (VKELDER)
     winkelVoor(groundY, scale, cx); kivTeken(groundY, scale, cx); dukaZegTeken(groundY, scale, cx);   // binnen: de marktman en de toonbank, voor de personages en achter Amir (zie "de winkel")
     const shaniVoor = kwShaniHier(); if (shaniVoor) shaniTeken(groundY, scale, cx);   // in een winkelkamer staat ze op de vloer, los van Amir op de trap
+    if (kamerNu()) ruimteDicht(groundY, scale, cx);   // Amir en alle effecten blijven binnen de muren van een gesloten ruimte (RUIMTE), tot ruimteOpen
     if (kwAmirIn(groundY, scale, cx)) kwOpen = true;   // Amir een laag dieper: achter de toonbank of in de boog van een hut (KW)
     shaniWerkTeken(groundY, scale, cx);            // de werkplek van Bibi Shani (SHANI_WERK): op de vloer en voor de raamplank, achter haar en Amir
     drpTeken(groundY, scale, cx);                  // de dorpeling met de zak (The Raid, DRP): met de dorpsfiguren, achter de personages
@@ -104271,6 +104310,7 @@ function loop(now){
     zichtTeken(groundY, scale, cx);               // sandbox: het zicht van de vijanden (Toon zicht)
     sneakTeken(groundY, scale, cx);               // sandbox: hoe ver Amir te horen is (Toon gehoor, zie "sneak")
 
+    ruimteDicht(groundY, scale, cx);                  // en in de kelder en de geheime ruimte pas na de mensen buiten
     javDraw(groundY, scale, cx, 'rust');              // een speer in de grond of in een wand: achter Amir
     drawSweepDust(true, cx, groundY, lift, scale);    // stof achter Amir langs
     gkStofAchter(cx, scale, groundY);                 // de grondklap: het stof achter de looplijn (kroon en ring, GK)
@@ -104498,7 +104538,9 @@ function loop(now){
       ctx.strokeRect(pbox.l, pbox.t, pbox.r - pbox.l, pbox.b - pbox.t);
       ctx.restore();
     }
+    if (hvAan()) ruimteOpen();                      // vanuit de geheime ruimte zie je een teamgenoot buiten nog (hvGDk)
     if (pvp) pvpTeken(groundY, scale, cx, pbox, hitBy);   // PvP: de andere Amir, en of hij mij raakt
+    if (hvAan()) ruimteDicht(groundY, scale, cx);
 
     kopWereldTeken(cx, groundY, scale);              // de kleine versie van de slangenkop (KOP): voor op de grond
     for (const s of snakes){
@@ -106152,6 +106194,7 @@ function loop(now){
       ardhiHeelTeken(cx + (g.x - world), groundY - (g.h + CHAR_H) * scale, scale, groundY, cx, ardhiHeelAnder[k]);
     }
     wardkTeken(groundY, scale, cx);                // de krachten van het amulet, uit de borst van wie het draagt (WARDK)
+    ruimteOpen();                                  // de balkjes en teksten mogen wel over de muur
     if (!exeAmirWeg() && stadTrapAlfa() > 0.5 && !kwOpTrap()) { const bt = pbox.t - (rosaAan() ? ROSA.balk * rosaJ.balk * CHAR_H * scale : 0); amirHpBalk(pcx, bt, scale); vsBalk(pcx, bt, scale); vsStatusTeken(pcx, bt, scale); robHud(); }   // met de raaf iets hoger, zodat zijn vleugels vrij blijven
     if (!exeAmirWeg()) bomAmirTeken(pcx, pbox.t, scale);   // Y: de Rosa Jihad Bomber 3 s boven zijn hoofd (BOMMER)
     if (!exeAmirWeg()){ dazedTeken(pcx, pbox.t, scale); reinaBangTeken(pcx, pbox.t, scale); ontwTekstTeken(pcx, pbox.t, scale); }
