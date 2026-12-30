@@ -57,13 +57,14 @@ watermolen (het rad draait door een gleuf in de kade), en de trap weer omhoog.
 - Bak 3 heeft een gouden spijker in de band (in `hvBakTeken`). Alleen in die bak kun je springen, met een plons (`plons.mp3`, druppels en een kroon). Je zit er dan
   gehurkt in en steekt er met je hoofd bovenuit; springen haalt je er weer uit zolang de bak boven de kade is (`hvGSprong`).
 - In `'bak'` en `'val'` tekent de haven Amir zelf (`hvGAmir`, met het beeld uit `hvGBeeld`): achter de bak, de kade en de pilaar. De gewone Amir is dan weg (`exeAmirWeg`).
-- Met Amir erin kantelt de bak onderin niet vanzelf: hij hangt te zwaar en stoot met zijn onderkant op de oude balk in de muur (`balk`, `hvGBalk`; bij de hoek `kiep`).
-  `hvGKiep` (maten in `HV_KIEP`): het rad hapert (`hvV`), de bak trilt, slaat om en Amir glijdt eruit, met een plens water (`hvGGolf`).
+- Met Amir erin kantelt de bak onderin niet vanzelf. Tussen de hoeken van `raam` (ongeveer 2 s) kan hij eruit: naar rechts en springen tegelijk (`hvGSprong`, `hvGRechts`).
+  Het enige teken is een rimpel in het water vlak voor de muur (`rimpel`, in `hvKring`). Dan pas slaat de bak om (`hvGKiep`, maten in `HV_KIEP`), gaat er een plens water mee (`hvGGolf`) en verschijnt de opening.
+- Springt hij niet, dan draait hij onder water door, met de muur gewoon dicht, en vanaf de hoek `uitstap` kiept de bak hem links boven de kade weer op straat (`hvG.kant` -1). Daar rolt hij verder met de gewone rol.
 - `hvGVal`: door het gat naar de balen (`balen`), met de beelden van zijn gewone koprol (`hvG.rf`, `ROL`) eroverheen tot op de vloer, en het water van zich af schudden.
   De druppels en het stof in de ruimte zelf zijn `hvGD`. De camera (`updateCamera`) is er iets eerder dan hij.
 - Het spijkertje is er maar een op de `ronde` (7) rondes, in Stad 27 een op de `rondeTest` (2): `hvGNagel` wisselt het onder water. Zonder spijkertje kun je er niet in.
 - De ruimte (`kamer`, `vloer`, `top`) ligt rechts van het water, achter de pilaar en de trapmuur. `hvGBak` bakt hem een keer uit de stenen van de kelder onder
-  The Dye Yard (wand, vloer donkerder, balken). In de linkermuur zit een grillig gat, met een paar kleine steentjes op de rand. `hvGZ` laat hem pas opkomen als de bak de balk raakt; de pilaar en de trapmuur (`hvVoor`, met hetzelfde masker) worden dan doorzichtig.
+  The Dye Yard (wand, vloer donkerder, balken). In de linkermuur zit een grillig gat, met een paar kleine steentjes op de rand. `hvGZ` laat hem pas opkomen als hij springt; de pilaar en de trapmuur (`hvVoor`, met hetzelfde masker) worden dan doorzichtig.
 - De kist staat in het level als `kisten: [{x: 0, geheim: true}]`. `hvGStap` zet hem op zijn plek, omdat die van de schaal van het scherm afhangt.
   Alleen wie in de ruimte is kan hem openen; je ziet hem samen met de ruimte opkomen.
 - De deur (`hvGLuik`, E) komt uit in de molen, beneden (`uit`).
