@@ -1,6 +1,6 @@
 // Joyembe (JOY) en de Mystery Mission (MIS) in Joyembe: Test 1: de envelop kopen en openen, het venster met de woorden en de stem, de
 // zijmelding, het aanlopen met wachten en raaf, de halve schildklappen, zijn dolken en zijn zwaard, zijn dood, het questlog, de zak en
-// het mislukken. node tools/joyembe_test.js [map voor de afdrukken] [--deel missie|gevecht|wacht|mislukt|sjaal|muur|fc|jaag|ring|sandbox|survival|ronde|beloning] [--klein]
+// het mislukken. node tools/joyembe_test.js [map voor de afdrukken] [--deel missie|gevecht|wacht|mislukt|sjaal|muur|fc|jaag|ring|keuze|sandbox|survival|ronde|beloning] [--klein]
 // --klein: een venster van 960x540 en een leeg plaatje voor alle figuren die niet bij de missie horen: veel sneller op een trage machine
 // (voor survival, ronde en beloning; de afdrukken maak je zonder)
 // Alleen in Survival op Kofara: survival (de zak met enveloppen, de planning, het kistje, openen), ronde (de ronde waarin hij komt, zonder
@@ -8,6 +8,7 @@
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const args = process.argv.slice(2), ki = args.indexOf('--klein'), klein = ki >= 0 && !!args.splice(ki, 1), di = args.indexOf('--deel'), deel = di >= 0 ? args.splice(di, 2)[1] : null;
+const wi = args.indexOf('--wapen'), wapen = wi >= 0 ? args.splice(wi, 2)[1] : null;   // --wapen speer|stok|vuur: bij deel keuze alleen dat wapen
 const ROOT = path.resolve(__dirname, '..'), shots = args[0] || null;
 const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.json': 'application/json', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2' };
 const LEEG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAQAAABpN6lAAAAAN0lEQVR42u3BMQEAAADCoPVPbQwfoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAtwGAgAABfY2TzQAAAABJRU5ErkJggg==', 'base64');   // 128x128, leeg. Alleen voor figuren: een achtergrond van de verkeerde maat laat drawLayer eindeloos tegelen
@@ -163,6 +164,25 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
         if (!o && !rol && atkFrame < 0 && !schildmannen.some(s => s.state === 'strike' || s.state === 'flinch')) world = h.x + 2.2 * joyA(); }, 16); });
     await tot(() => F.raak >= 2, 45000); let r = await ev(() => { clearInterval(_m); return F; }); kijk(r.draai >= 2 && r.raak >= 2, 'een wacht die mis slaat staat open: de steek wordt de draai en raakt', r);
     await ev(() => { godMode = false; });
+  }
+  // het keuzescherm (kitKeuze): elk wapen in de hand vanaf het begin, met en zonder Upgrades. Alles met echte klikken en toetsen
+  if (doe('keuze')) for (const [w, kit] of [['speer', 1], ['speer', 0], ['stok', 1], ['stok', 0], ['vuur', 1], ['vuur', 0]].filter(k => !wapen || k[0] === wapen)){
+    await ev(() => { if (running) toMenu(); setLevel(1, JOY_LEVELS); runReset(); startKeuze(() => beginPlay('normal')); });
+    await p.click('#dkwapen button[data-w=' + w + ']'); await p.click('#dkkit button[data-w=' + (kit ? 'aan' : 'uit') + ']'); if (w === 'speer' && kit) await schiet('keuze_scherm'); await p.click('#dkstart');
+    await p.waitForFunction(() => running && !laadWacht && !paused, null, { timeout: 120000 }); await wacht(300); const naam = w + (kit ? ' met' : ' zonder') + ' upgrades: ';
+    let r = await ev(() => { godMode = true; return { speer: spear && spearFound, stok: stokAan(), vuur: vuurAan(), fc: fcModus(), gk: gkAan(), stoot: vsStootMag() }; });
+    kijk(r.speer === (w === 'speer') && r.vuur === (w === 'vuur') && r.stok === (w !== 'speer') && (r.fc === 'basis') === !!kit && r.gk === (w === 'stok' && !!kit) && r.stoot === (w === 'vuur' && !!kit), naam + 'het wapen en de skill', r);
+    if (w === 'stok'){ await ev(() => { window.g = 0; window._g = setInterval(() => { if (gkFase) g++; }, 8); }); await p.keyboard.down('ArrowUp'); await wacht(180); await p.keyboard.down('ArrowDown'); await wacht(40); await p.keyboard.press('f', { delay: 60 }); await wacht(500); await p.keyboard.up('ArrowDown'); await p.keyboard.up('ArrowUp');
+      r = await ev(() => { clearInterval(_g); return g; }); kijk((r > 0) === !!kit, naam + 'springen, omlaag en F', r); }
+    if (w === 'vuur'){ await ev(() => { window.g = 0; window._g = setInterval(() => { if (vsStoot) g++; }, 8); }); await p.keyboard.down('ArrowDown'); await p.keyboard.down('ArrowLeft'); await wacht(60); await p.keyboard.press('f', { delay: 60 }); await wacht(400); await p.keyboard.up('ArrowLeft'); await p.keyboard.up('ArrowDown');
+      r = await ev(() => { clearInterval(_g); return g; }); kijk((r > 0) === !!kit, naam + 'omlaag, een kant op en F', r); }
+    if (!kit) continue;                               // het gevecht zelf: hem slaan met echte toetsen tot hij dood is, de ring oppakken, en Rosa op de schouder
+    await tot(() => bandieten.some(s => s.joy && s.rosa), 15000);
+    await ev(() => { joyRingZak.length = 0; joyRingZak.push(true); schildmannen.length = 0; const s = window.jb = bandieten.find(s => s.joy); s.joy.wek = true; s.x = -2900; window.jb0 = s.hp; window._m = setInterval(() => { if (s.state === 'dood') return; world = s.x + 0.85 * joyA(); facing = -1; }, 16); });
+    for (let i = 0; i < 90 && await ev(() => jb.state !== 'dood'); i++){ await p.keyboard.press('f', { delay: 40 }); await wacht(350); }
+    kijk(await ev(() => { clearInterval(_m); return jb.state === 'dood'; }), naam + 'Joyembe gaat dood van gewone slagen', await ev(() => [jb0, jb.hp]));
+    kijk(await tot(() => jb.ring === 'ligt' && losTassen.length === 1, 25000), naam + 'de ring valt'); await ev(() => { world += losTassen[0].x - playerX(); }); await wacht(400); await p.keyboard.press('e'); await wacht(300);
+    await ev(() => ringOmdoen('raaf')); kijk(await tot(() => rosaJ.fase === 'zit', 12000), naam + 'de ring om: Rosa komt op zijn schouder'); await wacht(300); await schiet('keuze_' + w); await ev(() => { godMode = false; });
   }
   if (doe('jaag')){
     await ev(() => { if (running) toMenu(); setLevel(1, JOY_LEVELS); runReset(); beginPlay('normal'); }); await p.waitForFunction(() => running && !laadWacht && !paused, null, { timeout: 120000 });

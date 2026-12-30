@@ -4629,6 +4629,7 @@
     <div class="dkrij">Difficulty<small>Young Whelp: fewer enemies, more calabashes, and the shield bandit is slower. Lion: the city as it is meant. Hunter XL: more enemies, fewer calabashes</small><div id="dkzwaar"></div></div>
     <div class="dkrij">Weapon<small>Spear: thrust, throw and the low sweep. Sticks: strikes, block on C, the counter and the ground slam. Torch: the fire breather, tap F to strike, hold F to breathe fire, C drinks</small><div id="dkwapen"></div></div>
     <div class="dkrij">Weapon<small>Spear: thrust, throw and the low sweep. Sticks: strikes, block on C, the counter and the ground slam. Torch: the fire breather, tap F to strike, hold F to breathe fire, C drinks</small><div id="dkwapengloed"></div></div>
+    <div class="dkrij">Upgrades<small>On: you have Full Circle with the spear, Ground Slam with the sticks and Shoulder Slam with the torch. Off: you fight without them</small><div id="dkkit"></div></div>
     <div class="dkrij">Shield breaker<small>With: the spear is a Shield Piercer, the sticks break shields. Hit the cage of the cage man and it breaks at once, also while he is covered by it</small><div id="dkbreker"></div></div>
     <div class="dkrij">Amir<small>Lives: hits cost lives as usual. Invulnerable: you take the hits but never lose a life</small><div id="dkonst"></div></div>
     <div class="dkrij">Next to Kovu<small>You carry Kovu, War Veteran's Scar, in one hand. Choose the stick in your other hand: its effect stays and Kovu comes on top. Surrounded by three enemies, Kovu wakes up: nearby enemies slow down, you take less damage, and one in four hits is a green special hit</small><div id="dkkovu"></div></div>
@@ -4937,6 +4938,8 @@ const TAAL_NL = {
     'Pijltjes om te rennen, pijl omhoog om te springen, Shift sprint, E speer, spatie stoot, spatie vasthouden werpt, langer vasthouden in een boog, pijl omlaag bukken, gebukt links of rechts om te kruipen, V rollen, gebukt F vasthouden stof in de ogen, Q drinken, 1, 2 en 3 de itemslots, Shift+O opnieuw',
   'Turn your phone': 'Draai je telefoon', 'Amir plays sideways, with the screen in landscape.': 'Amir speelt liggend, met het scherm in de breedte.', 'Task': 'Opdracht',
   // het keuzescherm voor een level
+  'Choose your weapon and upgrades': 'Kies je wapen en upgrades',
+  'On: you have Full Circle with the spear, Ground Slam with the sticks and Shoulder Slam with the torch. Off: you fight without them': 'Aan: je hebt Full Circle met de speer, Ground Slam met de stokken en Shoulder Slam met de fakkel. Uit: je vecht zonder',
   'Choose your weapon and difficulty': 'Kies je wapen en moeilijkheid', 'Choose your weapon and lives': 'Kies je wapen en levens', 'Lives or invulnerable': 'Levens of onsterfelijk', 'Choose your outfit': 'Kies je outfit', 'Choose your trousers': 'Kies je broek',
   'Choose': 'Kiezen', 'Start level': 'Start level', 'Weapon': 'Wapen',
   'Continue': 'Verder', 'Close': 'Sluiten', 'Coming soon': 'Komt nog',
@@ -12750,7 +12753,7 @@ const JOYEMBE_2 = {
   name: 'Joyembe: Test 2',
   lagen: 'middag',
   view: 0.8, hpBalk: true, slangEenKlap: true, hyOmkeer: true, zicht: true, sneak: true, camera: true, dakRand: true, rand: true,
-  savGrond: true, vredig: true, voorgrond: false, onstKeuze: true, geenEinde: true, joyMuur: true, fcVrij: true, joyRing: [1, 2],   // joyRing: de ring valt in 1 van de 2 (ruim, om te testen)
+  savGrond: true, vredig: true, voorgrond: false, onstKeuze: true, geenEinde: true, joyMuur: true, fcVrij: true, joyRing: [1, 2], kitKeuze: true, speerInHand: true,   // kitKeuze: Upgrades aan of uit op het keuzescherm (Tom, 30-12-2026); joyRing: de ring valt in 1 van de 2 (ruim, om te testen)
   rocks: [], gaps: [], terraces: [], ledges: [], village: [], npcs: [], water: [], thickets: [], spawns: [],
   props: [ {x: -1000, k: 'dood_breed', s: 1, f: 0, v: 0}, {x: -2050, k: 'dood_stomp', s: 1, f: 0, v: 0}, {x: -3000, k: 'dood_hoog', s: 1, f: 0, v: 0},   // hier rust Rosa uit (JOY.rosaPlek): s 1, f 0
            {x: -4000, k: 'dood_stomp', s: 1, f: 0, v: 0}, {x: -4950, k: 'dood_breed', s: 1, f: 0, v: 0},
@@ -28872,7 +28875,7 @@ let fcSoort = null, fcSlagId = 0;   // tijdens de draaislag van Full Circle: 'ba
 function fcModus(){
   if (typeof mpCoopAan === 'function' && mpCoopAan()) return mpcFcGast !== undefined ? mpcFcGast : mpcFcModus();   // Co-op: wat je in de winkel kocht (bij de host tijdens een treffer van een gast: wat hij kocht)
   const k = sandbox ? sbComboSoort : level && level.comboKeuze ? duoKeuze.combo : null;
-  if (!sandbox && level && (level.fcLes || level.fcVrij)) return 'basis';     // fcLes: de les in The Blind Strike (Test 115); fcVrij: gewoon erbij, zonder de gouden ring (Joyembe: Test 2)
+  if (!sandbox && level && (level.fcLes || level.fcVrij && kitAan())) return 'basis';     // fcLes: de les in The Blind Strike (Test 115); fcVrij: gewoon erbij, zonder de gouden ring (Joyembe: Test 2)
   if (k !== null) return k === 'fc' ? 'basis' : k === 'fc_kracht' ? 'kracht' : k === 'fc_breed' ? 'breed' : null;
   if (!tribeHeeft('full_circle')) return null;
   return tribeHeeft('fc_kracht') ? 'kracht' : tribeHeeft('fc_breed') ? 'breed' : 'basis';
@@ -97427,6 +97430,7 @@ const duoKeuze = (() => {
            gkSchade: ['licht', 'middel', 'zwaar'].includes(k.gkSchade) ? k.gkSchade : 'licht',
            gkStof: ['nu', 'kam', 'kroon'].includes(k.gkStof) ? k.gkStof : 'kam',
            wapen: ['speer', 'stok', 'vuur'].includes(k.wapen) ? k.wapen : 'speer',   // de testreeksen: de speer, de stokken of de fakkel (wapenKeuzeAan)
+           kit: k.kit === 'uit' ? 'uit' : 'aan',   // Upgrades: met of zonder Full Circle, Ground Slam en de schouderstoot (kitAan)
            wapenGloed: ['speer', 'stok', 'vuur'].includes(k.wapenGloed) ? k.wapenGloed : 'speer',   // The Ember Road: ook de vuurspuwer (GLOED)
            vuurRol: k.vuurRol === 'slok' ? 'slok' : 'klap',   // Mwenge 6: wat de rol door vuur geeft (vsRolVult)
            ...Object.fromEntries(['vuurMomentum', 'vuurBowling', 'vuurHarden'].map(n => [n, k[n] === 'aan' ? 'aan' : 'uit'])),   // Mwenge 11: de upgrades van de schouderstoot (vsUp)
@@ -97470,10 +97474,14 @@ function wapenKeuzeLevel(lv){
   const w = wapenKeuzeAan() ? duoKeuze.wapen : 'speer';
   Object.assign(lv, lv._wapenOud); lv._wapenAnder = w !== 'speer';   // _wapenAnder: geen speren oppakken (stokGeenSperen)
   if (w === 'speer') return;
-  lv.stokken = true; lv.geenSpeer = true; lv.rugMax = 0; lv.grondklap = w === 'stok';   // de vuurspuwer: F in de lucht is zijn terugsprong
-  if (w === 'vuur') lv.vuur = { ...VUUR_13.vuur, basis: true };       // basis: zonder de drie schouderupgrades, zoals het begin van Survival
+  lv.stokken = true; lv.geenSpeer = true; lv.rugMax = 0; lv.grondklap = w === 'stok' && kitAan();   // de vuurspuwer: F in de lucht is zijn terugsprong
+  if (w === 'vuur') lv.vuur = { ...VUUR_13.vuur, basis: true, stoot: kitAan() };       // basis: zonder de drie schouderupgrades, zoals het begin van Survival
   stokLaadLevel(lv);
 }
+// Upgrades (level.kitKeuze, Joyembe: Test 2): een knop voor de skill van alle drie de wapens: Full Circle (fcVrij), de Ground Slam en de
+// schouderstoot. Zonder het veld heeft elk wapen gewoon zijn skill
+function kitKeuzeAan(){ return !!(level && level.kitKeuze && !sandbox && !pvp && !mkTestActief); }
+function kitAan(){ return !kitKeuzeAan() || duoKeuze.kit !== 'uit'; }
 function duoKeuzeDuo(){ return !!(level && level.duoArena && level.duoArena.keuze); }
 function duoKeuzeNodig(){
   if (telLichtNu) return false;                    // alleen rondlopen op een telefoon (TEL_LICHT): meteen beginnen
@@ -97507,6 +97515,7 @@ function duoKeuzeBouw(){
   for (const [id, veld] of [...VS_12_RIJ, ...VS_13_RIJ, ...VS_15_RIJ]) rij(id, [['aan', 'On'], ['uit', 'Off']], veld);
   rij('dkwapen', [['speer', 'Spear'], ['stok', 'Sticks'], ['vuur', 'Torch']], 'wapen');
   rij('dkwapengloed', [['speer', 'Spear'], ['stok', 'Sticks'], ['vuur', 'Torch']], 'wapenGloed');
+  rij('dkkit', [['aan', 'On'], ['uit', 'Off']], 'kit');
   rij('dkbreker', [['uit', 'Without'], ['aan', 'With']], 'breker');
   rij('dkgreep', [['aan', 'On'], ['uit', 'Off']], 'greepZone');
   rij('dkgloed', [['1', 'On'], ['0.5', '50%'], ['0', 'Off']], 'gloed');
@@ -97531,12 +97540,12 @@ function duoKeuzeBouw(){
   toon('dkvuurrol', vsRolKeuze()); toon('dksalvo', duoKeuzeDuo()); toon('dkniveau', duoKeuzeDuo()); toon('dkzweep', !!(level && level.zweepKeuze));
   toon('dkcombo', !!(level && level.comboKeuze)); toon('dkmik', !!(level && level.mikKeuze));
   toon('dkmurchy', !!(level && level.murcKeuze));
-  toon('dkstokcounter', !!(level && level.stokKeuze)); toon('dkkovu', !!(level && level.kovu)); toon('dkonst', onstKeuzeAan() || reiKies); toon('dkwapen', (wapenKeuzeAan() || reiKies) && !gloedKies); toon('dkwapengloed', gloedKies); toon('dkbreker', !!(level && level.brekerKeuze)); toon('dkgreep', rei2ZoneKeuze()); toon('dkgloed', reiGloedKeuze()); toon('dkfluister', reiGloedKeuze()); toon('dkfluistijl', reiGloedKeuze()); toon('dkzwaar', levelList === KLEI_LEVELS);
+  toon('dkstokcounter', !!(level && level.stokKeuze)); toon('dkkovu', !!(level && level.kovu)); toon('dkonst', onstKeuzeAan() || reiKies); toon('dkwapen', (wapenKeuzeAan() || reiKies) && !gloedKies); toon('dkwapengloed', gloedKies); toon('dkkit', kitKeuzeAan()); toon('dkbreker', !!(level && level.brekerKeuze)); toon('dkgreep', rei2ZoneKeuze()); toon('dkgloed', reiGloedKeuze()); toon('dkfluister', reiGloedKeuze()); toon('dkfluistijl', reiGloedKeuze()); toon('dkzwaar', levelList === KLEI_LEVELS);
   toon('dkgkbereik', !!(level && level.gkKeuze)); toon('dkgkschade', !!(level && level.gkKeuze)); toon('dkgkstof', !!(level && level.gkKeuze));
   for (const id of ['dktkaan', 'dktkper', 'dktkpauze', 'dktkgratis', 'dktkscheid', 'dktktoon']) toon(id, ticketKeuzeNu());
   const broek = !!(level && level.broekKeuze);
   document.getElementById('dkbroekrij').style.display = broek ? '' : 'none';
-  document.getElementById('dktitel').textContent = broek ? (level.vacht ? 'Choose your outfit' : 'Choose your trousers') : levelList === KLEI_LEVELS ? 'Choose your weapon and difficulty' : gloedKies ? 'Choose your weapon' : reiKies || wapenKeuzeAan() ? 'Choose your weapon and lives' : vsRolKeuze() ? 'Roll through fire' : vsUpKeuze() || vsBashKeuze() ? 'Choose your upgrades' : vsTwaalfKeuze() ? 'Scorched earth: what is on' : vsAambKeuze() ? 'Anvil strike: on or off' : onstKeuzeAan() ? 'Lives or invulnerable' : 'Settings';
+  document.getElementById('dktitel').textContent = broek ? (level.vacht ? 'Choose your outfit' : 'Choose your trousers') : levelList === KLEI_LEVELS ? 'Choose your weapon and difficulty' : gloedKies ? 'Choose your weapon' : kitKeuzeAan() ? 'Choose your weapon and upgrades' : reiKies || wapenKeuzeAan() ? 'Choose your weapon and lives' : vsRolKeuze() ? 'Roll through fire' : vsUpKeuze() || vsBashKeuze() ? 'Choose your upgrades' : vsTwaalfKeuze() ? 'Scorched earth: what is on' : vsAambKeuze() ? 'Anvil strike: on or off' : onstKeuzeAan() ? 'Lives or invulnerable' : 'Settings';
   document.getElementById('dkstart').textContent = broek ? 'Choose' : 'Start level';
   duoKeuzeStand();
 }
@@ -97554,6 +97563,7 @@ function duoKeuzeStand(){
   for (const [id, veld] of [...VS_UP_RIJ, ...VS_12_RIJ, ...VS_13_RIJ, ...VS_15_RIJ]) for (const b of duoKeuzeEl.querySelectorAll('#' + id + ' button')) b.classList.toggle('on', b.dataset.w === duoKeuze[veld]);
   for (const b of duoKeuzeEl.querySelectorAll('#dkwapen button')) b.classList.toggle('on', b.dataset.w === duoKeuze.wapen);
   for (const b of duoKeuzeEl.querySelectorAll('#dkwapengloed button')) b.classList.toggle('on', b.dataset.w === duoKeuze.wapenGloed);
+  for (const b of duoKeuzeEl.querySelectorAll('#dkkit button')) b.classList.toggle('on', b.dataset.w === duoKeuze.kit);
   for (const b of duoKeuzeEl.querySelectorAll('#dkbreker button')) b.classList.toggle('on', b.dataset.w === duoKeuze.breker);   // Test 109: de schildbreker (KOOI_BANG)
   for (const b of duoKeuzeEl.querySelectorAll('#dkgreep button')) b.classList.toggle('on', b.dataset.w === duoKeuze.greepZone);
   for (const b of duoKeuzeEl.querySelectorAll('#dkgloed button')) b.classList.toggle('on', b.dataset.w === duoKeuze.gloed);
@@ -104821,7 +104831,7 @@ function pauseGame(){
   sk.textContent = kan ? 'Skip level: ' + levelList[levelIdx + 1].name : 'Skip level';
   const pzDuo = document.getElementById('pzduo');
   pzDuo.style.display = (vsRolKeuze() || vsUpKeuze() || vsTwaalfKeuze() || vsBashKeuze() || vsAambKeuze() || duoKeuzeDuo() || wapenKeuzeAan() || onstKeuzeAan() || (level && (level.zweepKeuze || level.comboKeuze || level.mikKeuze || level.murcKeuze || level.broekKeuze || level.stokKeuze || level.onstKeuze || level.gkKeuze || level.ticketKeuze))) && !sandbox ? '' : 'none';
-  pzDuo.textContent = vsRolKeuze() ? 'Roll through fire: choose' : vsUpKeuze() || vsBashKeuze() ? 'Shoulder slam: upgrades' : vsTwaalfKeuze() ? 'Scorched earth: switches' : vsAambKeuze() ? 'Anvil strike: switch' : duoKeuzeDuo() ? 'Set up the arena' : level && level.ticketKeuze ? 'Attack tickets: settings' : wapenKeuzeAan() && !(level.zweepKeuze || level.comboKeuze || level.mikKeuze || level.murcKeuze || level.broekKeuze) ? 'Choose your weapon and lives' : level && level.mikKeuze ? 'Aiming: choose a version' : level && level.broekKeuze ? 'Choose your trousers' : level && level.murcKeuze ? 'Murghtaan: lives and hyenas' : level && level.stokKeuze ? 'Sticks: the counter' : level && (level.onstKeuze && level.stokken || level.gkKeuze) ? 'Sticks: settings' : level && level.zweepKeuze ? 'Whip man: which version' : 'Lives or invulnerable';
+  pzDuo.textContent = kitKeuzeAan() ? 'Choose your weapon and upgrades' : vsRolKeuze() ? 'Roll through fire: choose' : vsUpKeuze() || vsBashKeuze() ? 'Shoulder slam: upgrades' : vsTwaalfKeuze() ? 'Scorched earth: switches' : vsAambKeuze() ? 'Anvil strike: switch' : duoKeuzeDuo() ? 'Set up the arena' : level && level.ticketKeuze ? 'Attack tickets: settings' : wapenKeuzeAan() && !(level.zweepKeuze || level.comboKeuze || level.mikKeuze || level.murcKeuze || level.broekKeuze) ? 'Choose your weapon and lives' : level && level.mikKeuze ? 'Aiming: choose a version' : level && level.broekKeuze ? 'Choose your trousers' : level && level.murcKeuze ? 'Murghtaan: lives and hyenas' : level && level.stokKeuze ? 'Sticks: the counter' : level && (level.onstKeuze && level.stokken || level.gkKeuze) ? 'Sticks: settings' : level && level.zweepKeuze ? 'Whip man: which version' : 'Lives or invulnerable';
   document.getElementById('pzmesbtn').style.display = tribeHeeft('jackal_fang') ? '' : 'none';   // alleen met het mes
   if (!tribeHeeft('jackal_fang')) document.getElementById('pzmes').classList.remove('on');
   mesAfstelToon();
@@ -106173,6 +106183,7 @@ function readLevel(txt){
            stof: !!o.stof,                              // stof in de ogen: gebukt F vasthouden verblindt een bandiet die je aankijkt (zie STOF)
            rolWorp: !!o.rolWorp,                        // de rol-worp ook in een tutorial (The Blind Strike, The Snake Pit; zie tutAan)
            fcVrij: !!o.fcVrij,                          // Full Circle buiten Co-op zonder de les en de gouden ring (Joyembe: Test 2, fcModus)
+           kitKeuze: !!o.kitKeuze,                      // Upgrades aan of uit op het keuzescherm (Joyembe: Test 2, kitAan)
            fcLes: !!o.fcLes,                            // de draaislag van Full Circle buiten Co-op, voor de les (Test 115, fcModus)
            fcProef: !!o.fcProef,                        // Full Circle oefenen op de bandiet, de schildbandiet en de zweepman om de beurt (Test 116, fcProefStap)
            rolLes: !!o.rolLes,                          // de timingbalk en de tingel van de rol-worp (ROL_LES, The Blind Strike)
