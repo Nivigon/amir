@@ -8,7 +8,7 @@ from scipy.io import wavfile
 SR=44100; S=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../../sounds'))+'/'
 import sys;sys.path.insert(0,'/tmp/bouw')
 import film13 as F
-KEUS=dict(klap=1,kreet=1,schroei=4,vlam=3,vlees=2,eruit=4,neus=1,woesj=2,gloei=1,zin=4)      # welke versie in het spel zit: Toms keuze (30-12-2026)
+KEUS=dict(klap=1,kreet=1,schroei=4,vlam=3,vlees=2,eruit=4,neus=1,woesj=2,gloei=1,zin=2)      # welke versie in het spel zit: Toms keuze (30-12-2026)
 VOL=dict(neus=8,hart=54,gloei=40)      # zijn volumes in de luisterproef; de rest staat op 80, en dat is 1
 BRON=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../../karakters/amir/vuur/brandbandiet/bron/geluid/')
 T0,TR,TW,TA,TD,TX,TU,TS,TV,EIND=[getattr(F,k) for k in('T0','TR','TW','TA','TD','TX','TU','TS','TV','EIND')]
@@ -92,11 +92,12 @@ for v,a in enumerate([_v2,_dof,_f,norm(_v2+_f)],1): laag(f'gloei{v}'); zet(a[:le
 # na de uitademing een korte stilte met alleen zijn hart (Tom, 30-12-2026), en dan pas de whoosh en de vlam
 laag('hart')
 for t in _R['hart']: hart(t,.75)
-# "Moto husema" (het vuur spreekt), met Amirs eigen stem. De pauze tussen de woorden is ingekort; van versie 4 alleen de eerste keer. [begin, einde, waar de pauze begint en eindigt]
-for v,(a0,a1,p0,p1) in enumerate([(.2,1.6,0,0),(.2,1.65,0,0),(.12,2.12,.8,1.27),(.18,2.2,.9,1.25)],1):
-    laag(f'zin{v}'); r=subprocess.run(['ffmpeg','-v','error','-i',glob.glob(BRON+f'husema{v}_*')[0],'-ar',str(SR),'-ac','1','-f','f32le','-'],capture_output=True).stdout; a=np.frombuffer(r,np.float32).copy()
-    s=lambda b,c: (lambda x: x*np.minimum(1,np.minimum(np.arange(len(x)),np.arange(len(x))[::-1])/(.02*SR)))(a[int(b*SR):int(c*SR)].copy())
-    a=np.concatenate([s(a0,p0),s(p1,a1)]) if p1 else s(a0,a1); a*=.16/np.sqrt((a[np.abs(a)>.02]**2).mean()); print('zin',v,round(len(a)/SR,2)); zet(a,min(_R['zin'],TX-.06-len(a)/SR),1.)      # altijd klaar voor de vlam
+# "Moto huse-MA!" (het vuur spreekt), met Amirs eigen stem: oplopend, en de laatste lettergreep is een schreeuw. ElevenLabs maakt alles even hard, dus de aanloop
+# groeit hier van zacht naar voller en de MA is ruim twee keer zo hard. De stilte voor de MA is ingekort. Alle versies eindigen op ZIN. [begin, einde, waar de stilte begint en eindigt]
+for v,(a0,a1,p0,p1) in enumerate([(.13,3.1,1.98,2.24),(.1,2.92,1.84,2.04),(.08,3.12,1.9,2.17),(.15,3.2,2.1,2.32)],1):
+    laag(f'zin{v}'); r=subprocess.run(['ffmpeg','-v','error','-i',glob.glob(BRON+f'husema{v+4}_*')[0],'-ar',str(SR),'-ac','1','-f','f32le','-'],capture_output=True).stdout; a=np.frombuffer(r,np.float32).copy()
+    s=lambda b,c,h: (lambda x: x*h/np.sqrt((x[np.abs(x)>.02]**2).mean())*np.minimum(1,np.minimum(np.arange(len(x)),np.arange(len(x))[::-1])/(.02*SR)))(a[int(b*SR):int(c*SR)].copy())
+    m=s(a0,p0,.11); a=np.concatenate([m*np.linspace(.75,1.2,len(m)),np.zeros(int(.06*SR)),s(p1,a1,.24)]); print('zin',v,round(len(a)/SR,2),'van',round(_R['zin']-len(a)/SR,2),'piek',round(float(np.abs(a).max()),2)); zet(a,_R['zin']-len(a)/SR,1.)
 # de lange uitademing door zijn neus: begint net voor de stoom te zien is
 for v in range(1,5): laag(f'neus{v}'); a=opn(f'adem{v}')[:int((TH-TN+.06)*SR)]; n=len(a); a*=np.interp(np.arange(n)/n,[0,.55,1],[1,1,0])**1.5; zet(a,TN-.06,1.35)
 # de whoosh: omgekeerd (zuigt naar de vlam toe en breekt vlak ervoor af) en gewoon (klapt op de vlam zelf). 1 omgekeerd, 2 allebei, 3 gewoon, 4 lang omgekeerd en gewoon
