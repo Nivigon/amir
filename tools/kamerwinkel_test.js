@@ -1,6 +1,6 @@
 // Proefrit door de winkels met diepte in Stad 23 (KW in index.html, "Winkels met diepte" in notities/kamers.md): elke deur in en uit,
 // de toonbank, achter de toonbank sluipen naar de geheime kamer, de trap in Kofara, het winkelscherm, en dag, avond en nacht.
-//   node tools/kamerwinkel_test.js [--deel deuren|sluip|betrapt|trap|licht] [--mwenge] [--shots map]      Exitcode 1 bij een misser
+//   node tools/kamerwinkel_test.js [--deel deuren|sluip|betrapt|trap|licht] [--mwenge] [--rij: in Stad 28, alle winkels naast elkaar] [--shots map]      Exitcode 1 bij een misser
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..'), args = process.argv.slice(2), opt = n => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : null; };
 const deel = opt('--deel'), shots = opt('--shots'), doe = d => !deel || deel === d;
@@ -18,7 +18,7 @@ srv.listen(0, '127.0.0.1', async () => {
   const e = async () => { await K.press('e', { delay: 60 }); };
   const kamer = (id, t) => op(id => { const b = binnenBij(world); return !stadTrapFade && (b && b.kamer ? b.kamer.id : null) === id; }, id, t);
   await p.goto('http://127.0.0.1:' + srv.address().port + '/index.html'); await p.waitForFunction(() => typeof setLevel === 'function' && typeof STAD_LEVELS !== 'undefined', null, { timeout: 120000 }); await wacht(600);
-  await p.evaluate(mw => { setLevel(STAD_LEVELS.indexOf(STAD_23), STAD_LEVELS); if (mw){ duoKeuze.wapen = 'vuur'; wapenKeuzeLevel(STAD_23); } beginPlay('medium'); }, args.includes('--mwenge')); await p.waitForFunction(() => running && !laadWacht && winkelKlaar(), null, { timeout: 90000 }); await wacht(800);
+  await p.evaluate(([mw, rij]) => { setLevel(STAD_LEVELS.indexOf(rij ? STAD_28 : STAD_23), STAD_LEVELS); if (mw){ duoKeuze.wapen = 'vuur'; wapenKeuzeLevel(rij ? STAD_28 : STAD_23); } beginPlay('medium'); }, [args.includes('--mwenge'), args.includes('--rij')]); await p.waitForFunction(() => running && !laadWacht && winkelKlaar(), null, { timeout: 90000 }); await wacht(800);
   if (doe('deuren')) for (const id of ['duka_huis', 'shani_huis', 'duka_hut', 'shani_hut', 'duka_kofara', 'shani_kofara']){
     const b = await p.evaluate(id => { const q = kamerId(id).kamer.rechts, d = kamerBuiten(q); world = d.x; ph = d.h; onGround = true; jump = null; return d; }, id); await wacht(500);
     await e(); zeg(await kamer(id), id + ': E bij de deur buiten brengt je binnen', b);
