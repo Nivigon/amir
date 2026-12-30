@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 30-12-2026 | De designer kan Survival solo beginnen met de Iron Ring en 30 health, met een vinkje in de lobby (blok Shop); telt niet voor de highscores | Tom wil de ring ook daar testen | notities/levens-tienden.md |
 | 30-12-2026 | Als proef in Test 120 leest een leven als 10 health (alleen de weergave, met een getal naast de hartjes), en is er een Iron Ring: elke klap doet 1 minder. Voorlopig hooguit een zo'n ring; in de logs kijken wat te sterk is. Keuzes van Claude: het level, de naam, en minstens de helft van de klap blijft | Tom wil simpele ringen met armor, maar 0,25 was te sterk en 0,1 leest niet lekker | notities/levens-tienden.md |
 | 30-12-2026 | De designer kan in Co-op meekijken zonder personage, met een vinkje Spectator; de camera volgt de spelers. Alleen de designer ziet het vinkje, ook als host, en hooguit twee toeschouwers naast de vier spelers (die drie zijn een keuze van Claude) | Tom wil als designer kunnen meekijken bij een co-op potje | notities/multiplayer.md |
 | 30-12-2026 | De zandveeg van de nieuwe Reina wordt variant B: 3,1 s, lang de andere kant op kijken, plots terug en dan in een haal rond; de wolk ligt om haar heen | 1,96 s was veel te snel, de eerste versie te langzaam; je moet zien dat er iets komt | notities/reina.md |

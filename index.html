@@ -4806,6 +4806,8 @@ const TAAL_NL = {
   'Baboon tests': 'Baviaantests', 'The baboon, piece by piece': 'De baviaan, stuk voor stuk', 'The hyena boss, piece by piece': 'De hyena-baas, stuk voor stuk',
   'Test levels city': 'Testlevels stad', 'The Sahel city, piece by piece': 'De Sahelstad, stuk voor stuk', 'Test levels sticks': 'Testlevels stokken',
   'Start with Kovu (sticks) or Golden Opportunity (spear) (designer)': 'Begin met Kovu (stokken) of Golden Opportunity (speer) (ontwerper)',
+  'Start with the Iron Ring and 30 health (designer)': 'Begin met de Iron Ring en 30 health (ontwerper)',
+  'Designer only: one life counts as 10 health, and you wear a ring that makes every hit 1 softer. This game does not count for the high scores': 'Alleen voor de ontwerper: een leven telt als 10 health, en je draagt een ring die elke klap 1 zachter maakt. Dit potje telt niet voor de highscores',
   'Designer only: you start with the special weapon of the fighter you picked. This game does not count for the high scores': 'Alleen voor de ontwerper: je begint met het bijzondere wapen van de vechter die je koos. Dit potje telt niet voor de highscores',
   "Veteran's Axe drops for sure, once per game (designer)": "Veteran's Axe valt zeker, een keer per potje (ontwerper)", "Brother's Blade drops for sure, once per game (designer)": "Brother's Blade valt zeker, een keer per potje (ontwerper)",
   "N'dondo's Chest": "De kist van N'dondo", "Rainibe's Chest": "De kist van Rainibe",
@@ -64664,7 +64666,11 @@ const RING = { max: 2, grond: 0.3, kleur: [95, 165, 255],
 for (const k in RING.soort){ const q = RING.soort[k]; INV_DING['ring_' + k] = { naam: q.naam, knop: 'Equip', zeld: q.zeld, ring: k, img: () => '<img src="' + q.img + '" alt="">', uitleg: () => q.uitleg, sfeer: q.sfeer, bron: q.bron }; }
 function ringStand(){ const R = buitWaarde('ringen') || {}; return { tas: R.tas || [], aan: Array.from({ length: RING.max }, (_, i) => (R.aan || [])[i] || null) }; }
 function ringOm(k){ const R = buitBezit && buitWaarde('ringen'); return !!(R && R.aan && R.aan.includes(k)); }
-function ringPantser(schade){ const q = RING.soort.ijzer; return schade > 0 && ringOm('ijzer') ? Math.max(schade * q.minst, schade - q.pantser) : schade; }
+function ringPantser(schade){
+  if (!(schade > 0) || !ringOm('ijzer')) return schade;
+  const q = RING.soort.ijzer; tlogEffect('ijzerRing');     // TLOG: hoeveel klappen de ring zachter maakte
+  return Math.max(schade * q.minst, schade - q.pantser);
+}
 function ringHeb(k){ return ringOm(k) || ringStand().tas.includes(k); }
 function ringKrijg(k){ const R = ringStand(); if (ringHeb(k)) return; R.tas.push(k); buitZet('ringen', R); nieuwGevonden('ring_' + k); playHppotionPickupSound(); flashHint(RING.soort[k].naam + '! Press I and Equip it.', 4200); }
 // om: in het eerste vrije vak, of in vak 1 als ze allebei vol zijn (die ring gaat dan terug in de tas, op dezelfde plek)
@@ -76423,7 +76429,7 @@ function drawLives(){                            // een half leven is een half h
 // Een proef (Test 120, het veld `tienden`): de speler leest een leven als 10 health, met een getal naast de hartjes. Alleen de weergave;
 // de code rekent overal in hele levens, dus een klap van 1 is voor de speler 10. Zie notities/levens-tienden.md
 const TIEN = { maal: 10, min: 0.14 };              // min: zo vol blijft een bijna leeg hartje minstens, anders zie je het niet
-function tienAan(){ return !!(level && level.tienden && !sandbox); }
+function tienAan(){ return !!(level && level.tienden && !sandbox) || !!(pvp && pvp.solo && pvp.coop && !pvp.coop.ep && pvp.regels && pvp.regels.coop.beginRing); }   // of het vinkje in Survival solo (mpcBeginRing)
 function tienTal(n){ return n > 0 ? Math.max(1, Math.round(n * TIEN.maal)) : 0; }   // wie nog leeft leest nooit 0
 // Zoveel levens bij de start van een level: drie, plus wat Fourth Life erbij gaf (KIT_SLAAPT).
 function levensStart(){ if (pvp && pvp.levens) return pvp.levens; if (level && level.levens && !sandbox) return level.levens; return 3 + abilityWaarde('fourth_life', 'extraLevens', 0); }   // Multiplayer: de levens uit de lobby
@@ -118062,7 +118068,7 @@ function mpStandaard(){
   for (const q of MP_SOORTEN) vij[q.k] = q.uit ? 'uit' : q.var ? 'beide' : 'aan';   // uit: een optie die standaard uit staat (Reinier)
   return { modus: 'coop', kaart: 'dye', zwaar: 'normal', wijk: 'normal',   // zwaar: de moeilijkheid van The Clay City (KLEI.standen); wijk: de modus van The Back Streets (WIJK.standen)
            duel: { rondes: 3, levens: 3, rolKoel: true, winkel: false, goud0: 100, winkelEerst: true, winkelNa: 1, goudErbij: 50 },
-           coop: { start: 1, erbij: 1, winkelNa: 3, pauze: 10, rek: 4, kalebas: 30, goud0: 0, winkelEerst: false, spionnen: 1, spionAantal: 1, kivuli: 4, kivVaak: 0, kivDuka: 0, jerVaak: 0, jerVanaf: 1, beginner: false, bijlZeker: false, speerZeker: false, stukZeker: false, amuletZeker: false, beginWapen: false, tegelijk: MPC_SCHAAL.tegelijk, groei: 0, plafond: MPC_SCHAAL.plafond, tempo: 0, arena: true, arenaEerst: false, arenaRitme: 2, arenaLagen: false, vij, licht: Object.assign({}, MPC_VERSIE.standaard), heistUit: {}, heistVervang: 'bandiet', heistBegin: 1, heistErbij: 1, kvRonde: 0 } };
+           coop: { start: 1, erbij: 1, winkelNa: 3, pauze: 10, rek: 4, kalebas: 30, goud0: 0, winkelEerst: false, spionnen: 1, spionAantal: 1, kivuli: 4, kivVaak: 0, kivDuka: 0, jerVaak: 0, jerVanaf: 1, beginner: false, bijlZeker: false, speerZeker: false, stukZeker: false, amuletZeker: false, beginWapen: false, beginRing: false, tegelijk: MPC_SCHAAL.tegelijk, groei: 0, plafond: MPC_SCHAAL.plafond, tempo: 0, arena: true, arenaEerst: false, arenaRitme: 2, arenaLagen: false, vij, licht: Object.assign({}, MPC_VERSIE.standaard), heistUit: {}, heistVervang: 'bandiet', heistBegin: 1, heistErbij: 1, kvRonde: 0 } };
 }
 // de instellingen van de host, bewaard op dit apparaat; wat ontbreekt komt uit de standaard
 function mpLaadInst(sleutel){
@@ -118087,6 +118093,7 @@ function mpLaadInst(sleutel){
       if (typeof c.stukZeker === 'boolean') st.coop.stukZeker = c.stukZeker;
       if (typeof c.amuletZeker === 'boolean') st.coop.amuletZeker = c.amuletZeker;
       if (typeof c.beginWapen === 'boolean') st.coop.beginWapen = c.beginWapen;
+      if (typeof c.beginRing === 'boolean') st.coop.beginRing = c.beginRing;
       for (const q of MP_SOORTEN) if (c.vij && typeof c.vij[q.k] === 'string') st.coop.vij[q.k] = !q.var && c.vij[q.k] !== 'uit' ? 'aan' : c.vij[q.k];   // een oude Easy, Hard of Both bij een soort zonder versies (de kooiman) is On
       for (const v of MPC_VERSIE.soorten) if (c.licht && typeof c.licht[v] === 'boolean') st.coop.licht[v] = c.licht[v];
       for (const q of HEIST_VIJ) if (!q.vast && c.heistUit && c.heistUit[q.s] === true) st.coop.heistUit[q.s] = true;   // The Heist: wie uit staat
@@ -118292,6 +118299,11 @@ function mpCoopBlokken(coop, I){
           const wv = document.createElement('input'); wv.type = 'checkbox'; wv.checked = !!c.beginWapen;
           wv.onchange = () => mpWijzig(() => { c.beginWapen = wv.checked; });
           wl.append(wv); bin.append(wl);
+          const rl = document.createElement('label'); rl.className = 'mprij'; rl.title = 'Designer only: one life counts as 10 health, and you wear a ring that makes every hit 1 softer. This game does not count for the high scores';
+          rl.append('Start with the Iron Ring and 30 health (designer)');   // de proef van Test 120 (mpcBeginRing)
+          const rv = document.createElement('input'); rv.type = 'checkbox'; rv.checked = !!c.beginRing;
+          rv.onchange = () => mpWijzig(() => { c.beginRing = rv.checked; });
+          rl.append(rv); bin.append(rl);
         }
       }
     } else if (B.vij) mpVijRaster(bin, c);
@@ -120571,6 +120583,7 @@ function mpStart(){
   for (const z of ['bijlZeker', 'speerZeker', 'stukZeker']) regels.coop[z] = !!regels.coop[z] && tlogRol() === 'designer';   // een oud bewaard vinkje van een speler telt niet meer (mpZekerVink)
   regels.coop.amuletZeker = !!regels.coop.amuletZeker && tlogRol() === 'designer';   // het vinkje van het amulet (WARD) telt alleen als de host designer is
   regels.coop.beginWapen = !!regels.coop.beginWapen && !!pvp.solo && regels.modus === 'coop' && tlogRol() === 'designer';   // Kovu of Golden Opportunity vanaf het begin (mpcBeginWapen)
+  regels.coop.beginRing = !!regels.coop.beginRing && !!pvp.solo && regels.modus === 'coop' && tlogRol() === 'designer';   // de Iron Ring en health in tienden (mpcBeginRing)
   // Random map: de host loot hier een echte map, zodat de gasten dezelfde krijgen (elke Start opnieuw)
   if (regels.modus === 'coop' && regels.kaart === 'random'){ const l = MP_KAARTEN.coop.filter(k => k.id !== 'random' && k.id !== 'karavaan' && k.id !== 'heist' && k.id !== 'arena' && (k.id !== 'toren' || pvp.spelers.length > 2)); regels.kaart = l[Math.floor(Math.random() * l.length)].id; }   // The Caravan speel je met opzet, niet per toeval
   pvpZend({ t: 'start', regels, spelers: pvp.spelers, kijkers: kijkers() });
@@ -124426,6 +124439,12 @@ function mpcBeginWapen(){
   if (mpStokken()){ K.kovu = true; kovuLaad(); stokSkinLaad(kovuSkin()); }
   else { K.gouden = true; gsLaad(); }
 }
+// nog een vinkje van de designer in Survival solo (beginRing): de proef van Test 120, met de Iron Ring om (af en om in de tas) en
+// health in tienden (tienAan), het hele potje, met elk wapen. Telt niet voor de highscores
+function mpcBeginRing(){
+  if (!mpKoop() || !pvp.solo || pvp.coop.ep || !pvp.regels.coop.beginRing) return;
+  DSV.ooit = true; buitZet('ringen', { tas: [], aan: ['ijzer', null] }); drawLives();
+}
 function mpCoopStart(epI, markt){                     // markt: het marktplein na level epI (MARKT)
   const ep = pvp.regels.modus === 'ep', oud = pvp.coop;   // de Co-op episode: epI is het level (0, 1 of 2)
   if (pvp.host && !(oud && oud.ep && oud.ep.door)) pvp.run = Math.random().toString(36).slice(2, 10);   // welk potje: de stand van MP_TERUG hoort erbij
@@ -124445,6 +124464,7 @@ function mpCoopStart(epI, markt){                     // markt: het marktplein n
   else {                                            // Survival: het startgoud uit de lobby, en eventueel eerst naar de winkel
     pvp.coop.goud = Math.max(0, Math.min(500, pvp.regels.coop.goud0 || 0));   // de host heeft het al op 200 gezet als hij geen designer is (mpStart)
     if (pvp.regels.coop.winkelEerst && pvp.host){ pvp.coop.fase = 'naarWinkel'; pvp.coop.klok = 1; }   // de host stuurt iedereen erheen
+    mpcBeginRing();
     mpcBeginWapen();                                // voor het laden van het level, dan komen zijn beelden mee
   }
   pvpEl('mpeind').classList.remove('on');
@@ -126377,7 +126397,7 @@ function mpcWinkelKoop(q, aan, vast, lading){
   let tekst = (vast != null ? 'Bought back: ' : 'Bought: ') + q.naam + '.';
   const kalWas = kal.n;                               // wat er in de kalebas zat, voor Undo (KAL)
   if (q.k === 'kalebas' && (mpcKalebasTas() || vast != null)){ hppotionCarry++; hppotionHud(); tekst = 'A gourd in your bag. Press Q in a fight for one life back.'; }   // het Duel: tussen de rondes zijn je levens toch vol
-  else if (q.k === 'kalebas'){ lives++; drawLives(); }
+  else if (q.k === 'kalebas'){ kalDeel = Math.min(1, levensStart() - lives); lives += kalDeel; drawLives(); }   // niet boven vol (met 2,1 van de 3 komt er 0,9 bij)
   else if (islotWinkelDing(q)){ islotTas[q.k] = (islotTas[q.k] || 0) + (lading || islotLading(q.k)); if (vast == null && q.kivuli && !jerMarkt(q)) islotKivKoop = true; islotLaad(); balkHud && balkHud();
     tekst = q.naam + ' in your bag. Press I and put it in a quick slot (1, 2 or 3).'; }   // ISLOT: zelf klaarzetten
   else if (q.ward && !q.stand){ islotKivKoop = true; wardGevonden(q.ward, ''); tekst = q.naam + ' in your bag. Press I and Equip it. Bibi Shani may know what it is.'; }   // het amulet van Kivuli (WARD)
@@ -126487,6 +126507,7 @@ function mpcAfgeef(q, gewoon){
   else if (k === 'slot'){ K.slot = false; RUG_MAX--; while (rugSperen.length > RUG_MAX) rugSperen.pop(); setSpearLabel(); }
   else K[k] = false;
 }
+let kalDeel = 1;                                   // zoveel gaf de laatste gekochte kalebas (Undo haalt precies dat weer af)
 function mpcUndo(){
   const C = mpcWs(), L = mpcLaatste;
   if (!C || !L) return;
@@ -126495,7 +126516,7 @@ function mpcUndo(){
   if (L.verkocht){ mpcLaatste = null; mpcWinkelKoop(L.q, null, L.prijs, L.lading); return; }   // na een verkoop: terugkopen voor wat je kreeg
   tlogKoop(k, L.prijs != null ? L.prijs : '', true);   // de tester-logging: teruggebracht (TLOG)
   if (k === 'kalebas' && (mpcKalebasTas() || L.tas)){ hppotionCarry--; hppotionHud(); }
-  else if (k === 'kalebas'){ lives--; drawLives(); }
+  else if (k === 'kalebas'){ lives = Math.round((lives - kalDeel) * 1000) / 1000; drawLives(); }
   else {
     if (!L.q.vul) mpcAfgeef(L.q);
     if (L.q.kal){ if (k !== 'dauw' && k !== 'kalpunt') kal.n = L.kal; if (k === 'dauw') islot = islot.map(x => x === 'dauw' ? null : x); vsLading = Math.min(vsLading, vsPunMax()); }   // de kalebas zoals hij was (KAL)

@@ -2389,7 +2389,7 @@ het potje niet in de highscores komt; een tester in hetzelfde team logt zijn eig
 "Start with Kovu (sticks) or Golden Opportunity (spear) (designer)" (`pvp.inst.coop.beginWapen`). Met de stokken begint hij met Kovu,
 met de speer met Golden Opportunity, ook na opnieuw starten; de fakkel krijgt niets. `mpStart` zet het uit als hij geen designer is, niet solo speelt
 of een episode kiest, `mpcBeginWapen` geeft het wapen voor het level laadt. Zo'n potje telt niet voor de highscores (`DSV.ooit`).
-Test: `node tools/beginwapen_test.js`.
+Test: `node tools/beginwapen_test.js`. Ernaast staat een vinkje voor de Iron Ring en 30 health (`beginRing`, `notities/levens-tienden.md`).
 
 **Reset en End the game (26-12-2026).** In het pauzemenu staat voor de designer een knop **Designer**, die een vak openklapt (`#pzds`,
 `dsvSpelersToon`) met de twee knoppen hierboven, een regel per speler (naam, alive of down, **Reset**) en **End the game for everyone**
