@@ -5,6 +5,8 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 30-12-2026 | De winkels met diepte van Duka en Bibi Shani staan eerst alleen in Stad 23. Voor de toonbank van Duka loop je langs, erachter kom je met een sprong als hij zijn rug toont (die sprong is een keuze van Claude) | Tom: de geheime kamer moet blijven werken, en ervoorlangs lopen mag zolang je er ook achter kunt springen en naar de deur kunt sluipen | notities/kamers.md |
+| 30-12-2026 | Winkelkamers blijven qua stijl bij Ishmul: warme leem en blote baksteen uit de gevel | Tom: het moet allemaal een wereld voelen; inhoudelijk mag het verschillen | notities/kamers.md |
 | 30-12-2026 | Het geheim van de haven: het moment om naar rechts te springen duurt ongeveer 1 s. Vervangt de 2 s van eerder vandaag | Tom: de rimpel is duidelijk, dan mag het best een seconde zijn | notities/haven.md |
 | 30-12-2026 | Naast de tas komt een draagscherm: Amir op een doek met zijn idle, een vak voor necklace, twee ringen, twee trinkets (de Gris-gris wordt een trinket), wapen en tas, en een Blessing per clan. Eerst in Test 121. De Blessing heet voorlopig naar de outfit, en het vak voor een headpiece komt pas als er een is | Tom keurde ontwerp 8 goed ("ja bouw blessing maar"); het moet passen bij de Hunter's Pack en wat je draagt moet je zien | notities/equip-slots.md |
 | 30-12-2026 | Groot Kofara: naast de kraam bij de toren ligt een kapot, half weggezakt karrenwiel met vergane planken, geen ton en geen kooi | Tom: het moet vervallen zijn, en bij een ton of kooi denkt een speler dat hij er iets mee kan | notities/verfhof.md |
