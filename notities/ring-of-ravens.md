@@ -19,13 +19,16 @@ Nog te bouwen: de drop in Survival en Co-op (alles behalve de tutorial en The Ba
 
 ## Rosa kiest jou: de ring gaat om (`RKIES`, `rosaKiest`)
 
-Voorstel van 30-12-2026 op verzoek van Tom, wacht op zijn oordeel; nu alleen in Joyembe: Test 2. Zit Rosa op het lijk en doe je de ring om, dan gaat de tas vanzelf dicht en speelt `rkies`:
+Voorstel van 30-12-2026, wacht op het oordeel van Tom; nu alleen in Joyembe: Test 2. De eerste versie (schaduwvleugels achter Amir) vond hij heel matig: suf, niet episch.
+Zijn idee: het weer slaat om, donder, tekst in beeld, en een flits die een kale boom laat zien die er niet staat. Zit Rosa op het lijk en doe je de ring om, dan gaat de tas dicht en speelt `rkies`:
 
-- `kijk`: ze krast op het lijk, Amir draait naar haar toe, de wereld zakt weg in het donker met een kring van licht om hen heen (`rosaKiesAchter`) en de camera kruipt naar ze toe (`viewZoom`).
-- `boog`: laag langs de grond om Amir heen en omhoog (`RKIES.pad`), met zwarte en rode veren achter zich aan (`rkVeren`). `rosaJ.fase` is dan `wacht` en daarna `boog`.
-- `land`: de gewone landing. Net daarvoor gaan de schaduwvleugels open: het vel `camera.webp` van de raaf, een keer klaargezet door `rkBak` (donker, rode veerpunten, zachte rode rand, het midden open zodat
-  Amir en Rosa vrij blijven, zonder filter). Ze vouwen om hem heen en lossen op in veren. Boven hem staat "Waridi" (`rosaKiesNaam`).
-- Niets knippert (Tom noemde dat bij het amulet discolicht). Zonder lijk, en in Co-op en Survival, komt ze gewoon aanvliegen (`rosaKomt`).
+- `kijk` en `weg`: wolken zakken voor de zon, regen en wind (`rkWeer` legt de bui over het weer van het level), Rosa krast en verdwijnt omhoog in het donker.
+- Eerste klap (`RKIES.flits[0]`): achter Amir staat een reuzenboom vol raven (`dood_breed` als silhouet, takken in `RKIES.zit`). De flits dooft rustig uit, alleen hun rode ogen blijven
+  (`rkOog`). Tekst: "A raven flutters into sight."
+- Tweede klap (`flits[1]`): de zwerm barst los (`rkZwerm`, een paar vlak langs de camera) en Rosa vliegt met een rood spoor om Amir heen (`RKIES.pad`, `rosaJ.fase` is `boog`).
+- `land`: de gewone landing, de camera kruipt dichterbij, het licht breekt achter hem door de wolken, veren. Tekst: "It is bound to you." Daarna trekt de bui weg.
+- Twee flitsen en geen geknipper (Tom noemde dat bij het amulet discolicht). `rosaKiesAchter` tekent voor Amir, `rosaKiesVoor` erna, `rosaKiesTekst` over de regen heen; `rkKlaar` bakt boom en wolken een keer.
+- Zonder lijk, en in Co-op en Survival, komt ze gewoon aanvliegen (`rosaKomt`). Open vraag: de ring alleen kunnen binden bij een echte kale boom (Tree of Ravens); Tom twijfelt daarover.
 
 ## Amir met de speer (`ROSA.speer`, `rosaSpeerVang`)
 
