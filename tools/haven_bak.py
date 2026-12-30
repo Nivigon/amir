@@ -113,6 +113,34 @@ def valwater():
     # de plons is een hele golf: hij komt op, krult om en valt terug (beeld 24 tot 144; de laatste lijkt op de eerste). De clip is in slow motion, het spel speelt hem op echte snelheid (HV_GOLF)
     N, M = 36, 5; stap = (len(F) - 1 - 24) / (N + M); g = [F[24 + round(i * stap)] for i in range(N + M)]; golf = [g[i] * min(1, (i + .5) / M) + g[N + i] * (1 - (i + .5) / M) if i < M else g[i] for i in range(N)]
     vel('val_plons', 20, 908, 500, 912, 380, lambda u, v: rnd(u, .08) * np.clip(v / .3, 0, 1) * np.clip((1 - v) / .12, 0, 1), lus=golf)
+def valeind():
+    """de twee einden van het vallende water, uit een clip op zwart waarin de kraan dicht en weer open gaat: val_kop (het gescheurde begin, met slierten vooruit; de punt onderaan)
+    en val_staart (het einde: losse druppels bovenaan, kralen, een draad, en onderaan de volle straal). Elk acht beelden, 4 breed en 2 hoog, op de schaal van val_straal"""
+    c = cv2.VideoCapture(glob.glob(B + 'valkop_clip_grok_*.mp4')[0]); F = []
+    while True:
+        ok, f = c.read()
+        if not ok: break
+        F.append(f.astype(np.float32))
+    S_, X, BR = 132 / 292, 464, 400; vel = lambda D: np.vstack([np.hstack(D[:4]), np.hstack(D[4:])])
+    def kleur(f):
+        f = cv2.resize(f, None, fx=S_, fy=S_, interpolation=cv2.INTER_AREA); a = f.max(2, keepdims=True) / 255; k = f / np.maximum(a, .02); a = np.clip((a - .05) / .62, 0, 1); L = k.mean(2, keepdims=True)
+        return np.dstack([(L + (k - L) * .38) * np.array((.90, .92, .90), np.float32), a * 255])
+    rnd = lambda n, z: np.clip(np.minimum(np.arange(n) + .5, n - np.arange(n) - .5) / z, 0, 1)
+    D = []
+    for i in range(113, 121):                                  # de tong wordt langer; de punt ligt steeds op de onderkant van het beeld
+        g = F[i][:, X - BR // 2:X + BR // 2]; y = np.where((g[:706].max(2) > 90).sum(1) > 3)[0].max() + 6; H = 420; v = np.zeros((H, BR, 3), np.float32); k = min(H, y); v[H - k:] = g[y - k:y]
+        q = kleur(v); q[..., 3] *= rnd(q.shape[1], 8)[None]; D.append(q)
+    bewaar('val_kop', vel(D), q=86); print('cel', D[0].shape)
+    D = []; H, K, over = 660, 270, 90                          # boven K: de echte kralen en druppels. Daaronder de volle straal, per regel smaller naar boven toe, tot de draad waar de kralen aan hangen
+    vol = [F[k][:, X - BR // 2:X + BR // 2] for k in range(4)]
+    for i in range(8):
+        v = np.zeros((H, BR, 3), np.float32); xx = np.arange(BR, dtype=np.float32)
+        for y in range(K - over, H):
+            u = np.clip((y - (K - over)) / (H - K + over), 0, 1); b = .13 + .87 * u ** 1.5 + .035 * np.sin(y * .043 + i * .8) * (1 - u); mid = 200 + 9 * (1 - u) * np.sin(y * .031 - i * .8)
+            v[y] = cv2.remap(vol[i % 4], ((xx - mid) / b + 200)[None].astype(np.float32), np.full((1, BR), y * .8 + i * 6, np.float32), cv2.INTER_LINEAR, borderValue=0)[0] * np.clip((146 - np.abs(xx - mid) / b) / 14, 0, 1)[:, None]
+        g = (np.clip((np.arange(H) - (K - over)) / over, 0, 1))[:, None, None]; w = np.zeros_like(v); f = F[44 + i][:, X - BR // 2:X + BR // 2]; w[:K + 20] = f[20 + 8 * i // 2:K + 40 + 8 * i // 2]
+        q = kleur(v * g + w * (1 - g)); q[..., 3] *= rnd(q.shape[1], 8)[None]; q[..., 3] *= np.clip(np.arange(q.shape[0]) / 8, 0, 1)[:, None]; D.append(q)
+    bewaar('val_staart', vel(D), q=86); print('cel', D[0].shape)
 def grond():
     """de voet van een trap: de grond van de stad onder de muur, met de zandstenen zijkant van een terras (kop_C) naar het water, en naar onderen donker"""
     b, h = round(3.84 * A), round(1.75 * A); s = maat(lees(S + 'straat_onder.webp'), 1075 / 324 * A, 334 / 324 * A); s = np.tile(s, (3, 3, 1))[60:60 + h, 100:100 + b].copy()
@@ -205,4 +233,4 @@ def golven():
     for i in range(0, T, 6):
         p = U + 'golf_%d.webp' % (i // 6 + 1); Image.fromarray(np.vstack(vellen[i:i + 6]).clip(0, 255).astype(np.uint8)[..., [2, 1, 0, 3]]).save(p, quality=60, alpha_quality=55, method=6); print(p, os.path.getsize(p) // 1024, 'KB')
 if __name__ == '__main__':
-    for f in [globals()[k] for k in sys.argv[1:]] or [gebouwen, boot, steiger, grond, spullen, valwater, voorlaag, verte, water, golven]: f()
+    for f in [globals()[k] for k in sys.argv[1:]] or [gebouwen, boot, steiger, grond, spullen, valwater, valeind, voorlaag, verte, water, golven]: f()
