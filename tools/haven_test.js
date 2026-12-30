@@ -1,4 +1,4 @@
-// De haven van Kofara (Stad 27, HAVEN): loopt alles af. De straat, beide trappen, de steiger, van de kade springen, de route kist, dek,
+// De haven van Kofara (Stad 27, HAVEN): loopt alles af. De straat, de luifel met het opstapje, de deur in de muur, de rechter trap, de steiger, van de kade springen, de route kist, dek,
 // balen, kajuit, kade, de kraam op naar de galerij, alle deuren (pakhuis en molen, elk met twee), het tandrad dat het water stopt, een
 // ander venster, een worp op de steiger, en aan boord (niet eraf lopen, de loopplank, overal kunnen springen). Fouten in de console en 404's tellen mee. Zie notities/haven.md.
 //
@@ -31,14 +31,22 @@ async function lopen(){
   const g = await start(800, 450), { p, K } = g, op = (f, a) => p.waitForFunction(f, a, { timeout: 6000, polling: 16 }).then(() => true, () => false);
   const loop = async (naam, toets, tot, y) => { await K.down(toets); const ok = await op(([t, r]) => r ? vhA(world) + HAVEN.nul > t : vhA(world) + HAVEN.nul < t, [tot, toets === 'ArrowRight']);
     await K.up(toets); await p.waitForTimeout(500); const w = await g.waar(); zeg(ok && w.og && Math.abs(w.y - y) < 0.03, naam, w); };
-  await loop('van de poort de linker trap af, de steiger op', 'ArrowRight', 15.5, 2.148);
+  await loop('van de poort over de luifel en het opstapje, de steiger op', 'ArrowRight', 15.5, 2.148);
   await loop('de steiger over, onder de kade door', 'ArrowRight', 27, 2.148);
   await loop('de rechter trap op', 'ArrowRight', 32, 0.21);
   await loop('over de kade naar links', 'ArrowLeft', 23.6, 0.21);
   await loop('van de rand van de kade', 'ArrowLeft', 22.0, 0.93);
   await g.zet(31.8, 0.21); await K.press('ArrowDown', { delay: 60 }); await loop('omlaag bij de rechter paal: de trap af', 'ArrowLeft', 27, 2.148);
-  await loop('terug naar links over de steiger', 'ArrowLeft', 18, 2.148); await loop('de linker trap op', 'ArrowLeft', 10, 0.21);
-  await g.zet(12.2, 1.2); await p.waitForTimeout(400); const v0 = await g.waar(); await p.setViewportSize({ width: 1280, height: 720 }); await p.waitForTimeout(800); const v1 = await g.waar(); zeg(Math.abs(v0.a - v1.a) < 0.02 && Math.abs(v0.y - v1.y) < 0.03, 'een ander venster: zelfde plek op de trap', { v0, v1 });
+  await loop('terug naar links over de steiger', 'ArrowLeft', 18, 2.148); 
+  // de muur links houdt hem tegen, en over het opstapje en de luifel springt hij naar boven
+  const hoog = async (naam, a, y, doel, tot) => { await g.zet(a, y, -1); await p.waitForTimeout(250); await K.down('ArrowLeft'); await K.press('ArrowUp', { delay: 80 }); await op(t => vhA(world) + HAVEN.nul < t, tot); await K.up('ArrowLeft'); await op(() => onGround && !jump); await p.waitForTimeout(250); const w = await g.waar(); zeg(w.og && Math.abs(w.y - doel) < 0.03, naam, w); };
+  await g.zet(12.2, 2.148, -1); await p.waitForTimeout(250); await K.down('ArrowLeft'); await p.waitForTimeout(1500); await K.press('ArrowUp', { delay: 80 }); await p.waitForTimeout(900); await K.up('ArrowLeft'); await op(() => onGround && !jump); { const w = await g.waar(); zeg(Math.abs(w.y - 2.148) < 0.03 && Math.abs(w.a - 11.56) < 0.04, 'onder de luifel: tot de muur en niet verder', w); }
+  await hoog('van de steiger het opstapje op', 13.5, 2.148, 1.5, 12.95); await hoog('van het opstapje de luifel op', 12.88, 1.5, 0.83, 12.0); await hoog('van de luifel de straat op', 11.8, 0.83, 0.21, 10.6);
+  await g.zet(11.8, 0.83); await p.waitForTimeout(250); await K.press('ArrowDown', { delay: 60 }); await K.press('ArrowDown', { delay: 60 }); await p.waitForTimeout(900); zeg(Math.abs((await g.waar()).y - 2.148) < 0.03, 'twee keer omlaag: van de luifel af');
+  // de waterdraagster gaat beneden de deur in de muur in, en komt boven uit het pakhuis; daarna andersom
+  await p.evaluate(() => { wd.boven = false; wd.x = vhX(12 - HAVEN.nul); wd.beurt = 9; wdVolgende(); }); zeg(await op(() => wd.act === 'zijin') && await op(() => wd.act === 'binnen') && await op(() => wd.boven && wd.act === 'uit' && Math.abs(wd.h) < 5), 'waterdraagster: beneden erin, boven eruit');
+  await p.evaluate(() => { wd.naarDeur = true; wdVolgende(); }); zeg(await op(() => wd.act === 'binnen') && await op(() => wd.act === 'zijuit') && await op(() => !wd.boven && wd.act !== 'zijuit' && Math.abs(wd.h - vhHofH()) < 5), 'waterdraagster: boven erin, beneden eruit');
+  await g.zet(30.33, 1.2); await p.waitForTimeout(400); const v0 = await g.waar(); await p.setViewportSize({ width: 1280, height: 720 }); await p.waitForTimeout(800); const v1 = await g.waar(); zeg(Math.abs(v0.a - v1.a) < 0.02 && Math.abs(v0.y - v1.y) < 0.03, 'een ander venster: zelfde plek op de trap', { v0, v1 });
   // op een groot scherm ligt alles verder uit elkaar: ook dan mag de rand van het level (rand) hem niet onder de rechter trap tegenhouden
   await p.setViewportSize({ width: 1920, height: 1080 }); await p.waitForTimeout(800); await g.zet(28.2, 2.148); await K.down('ArrowRight'); const trap = await p.waitForFunction(() => vhA(world) + HAVEN.nul > 30.5, null, { timeout: 15000 }).then(() => true, () => false); await K.up('ArrowRight'); zeg(trap, 'op 1920 breed de rechter trap op', await g.waar());
   await p.setViewportSize({ width: 1280, height: 720 }); await p.waitForTimeout(800);
@@ -61,7 +69,7 @@ async function springen(){
   await spring('de kraam op', 5.5, await p.evaluate(() => HAVEN.straat - stadPlats(nowScale()).find(q => q.stad === 'tafel').topH / CHAR_H), null, 0, kr);
   await spring('kraam, op de galerij', 5.95, kr, 'ArrowRight', 6.6, -1.67);
   // een worp op de steiger en vanaf de kade: hij blijft binnen de haven liggen, en is op te halen
-  for (const [a, y, f] of [[16, 2.148, 1], [28, 0.21, -1], [27, 2.148, -1]]){
+  for (const [a, y, f] of [[14.4, 2.148, -1], [16, 2.148, 1], [28, 0.21, -1], [27, 2.148, -1]]){
     await p.evaluate(() => { jav = null; jav2 = null; javLost = 0; spear = true; spearFound = true; spearX = null; spearH = null; rugSperen.length = 0; });
     await g.zet(a, y, f); await p.waitForTimeout(300); await K.down('f'); await p.waitForTimeout(900); await K.up('f');
     await op(() => jav && !['vlucht', 'val'].includes(jav.state)); await p.waitForTimeout(400);
@@ -78,7 +86,7 @@ async function boot(){
   const spring = async (naam, toets) => { if (toets){ await K.down(toets); await p.waitForTimeout(250); } const n = await p.evaluate(() => ph); await K.down('ArrowUp'); const ok = await op(n => pvh > 0 && ph > n + 30, n); await K.up('ArrowUp'); if (toets) await K.up(toets);
     await op(() => onGround && !jump); zeg(ok, 'springt: ' + naam); };
   await spring('direct na de start'); await spring('direct na de start, lopend', 'ArrowRight');
-  for (const [naam, a, y, toets] of [['op straat', 8, 0.21], ['de linker trap af', 11.6, 0.6, 'ArrowRight'], ['op de steiger', 15, 2.148, 'ArrowRight'], ['aan dek', 16, 0.93, 'ArrowRight'], ['aan dek bij de steven', 21.9, 0.93, 'ArrowRight'],
+  for (const [naam, a, y, toets] of [['op straat', 8, 0.21], ['op de luifel', 11.6, 0.83, 'ArrowRight'], ['op het opstapje', 12.8, 1.5], ['op de steiger', 15, 2.148, 'ArrowRight'], ['aan dek', 16, 0.93, 'ArrowRight'], ['aan dek bij de steven', 21.9, 0.93, 'ArrowRight'],
                                      ['op de kade', 27, 0.21, 'ArrowLeft'], ['op de galerij', 8, -1.67]]){ await g.zet(a, y); await p.waitForTimeout(300); await spring(naam, toets); }
   // iets zet hem neer terwijl hij nog viel (een deur, een ladder): daarna moet hij gewoon kunnen springen
   await g.zet(16, 2.148); await p.waitForTimeout(200); await p.evaluate(() => { jump = { phase: 'air', t: 0, step: true }; onGround = true; }); await p.waitForTimeout(60); await spring('na neergezet te zijn');

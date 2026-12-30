@@ -5,13 +5,18 @@ The Dye Yard (de hof van Kofara), om vrij in rond te lopen. Geen vijanden, geen 
 
 ## Wat er staat, van links naar rechts
 
-De stadspoort met een wacht, een kraam, het pakhuis met een galerij, de trap omlaag, de lage steiger met de vrachtboot erachter, de kade met de
+De stadspoort met een wacht, een kraam, het pakhuis met een galerij, een rechte muur met een luifel en een opstapje omlaag, de lage steiger met de vrachtboot erachter, de kade met de
 watermolen (het rad draait door een gleuf in de kade), en de trap weer omhoog.
 
 - **Hoogtes.** Drie loopvlakken: de galerij, de straat en de kade, en de steiger (net zo laag als de hofvloer van The Dye Yard). De steiger is
   net zo diep als de gewone vloer, en Amirs voeten staan er even ver van de rand als op straat (`HAVEN.dek`). Twee varianten, met de knop `Jetty` linksboven (`hvGrond`), tot Tom kiest: `Wood` (standaard,
   `steiger.webp`: planken in de lengte, en `steiger_onder.webp`: de balk, schoren en palen van de eerste steiger) en `Ground` (`straat.webp`, en eronder loopt de aarde door tot onderin beeld, zonder water). Onder de kade loop je door.
-- **Onder de trappen** ligt gewone stadsgrond met een zandstenen zijkant naar het water (`grondvoet.webp`: `straat_onder` plus `kop_C` van een kleiterras, in de kleur van de stad),
+- **De muur links** (`hvWal`, platen `wal.webp` en `opstap.webp`, `HAVEN.wal`; in plaats van de linker trap): de straat houdt recht op (`rand`), met in de zijkant een deur onder een luifel.
+  Omhoog: opstapje, luifel, straat; omlaag: van de rand lopen, of twee keer omlaag. `vhGrond` maakt er links een sprong van, en `hvStap` houdt hem voor de muur (`voet`).
+  De straat loopt door tot 11,35, zodat het gebouw aan de overkant (`huizen_l`) erop staat. De plaat komt uit `tools/haven_wal_bak.py`.
+- **De deur in de muur** hoort bij het pakhuis erboven: de waterdraagster gaat er beneden in en komt boven door de pakhuisdeur uit, en andersom (`stadLopers.wd.gang`, `wdGang`, acts `zijin` en `zijuit`).
+  Amir kan er nog niet in; er is plaats voor een kamer erachter (idee van Tom, voor Survival of een deelmissie).
+- **Onder de rechter trap** ligt gewone stadsgrond met een zandstenen zijkant naar het water (`grondvoet.webp`: `straat_onder` plus `kop_C` van een kleiterras, in de kleur van de stad),
   naar onderen donker. Naast de trappen de begraven poort en voorraadkamer van de hof (`aarde_links`, `aarde_rechts`).
 - **Zwarte voorlaag** (`HAVEN.voor`, aan het eind van `hvVoor`): silhouetten van de spullen van de haven, met de schuif van `VHV.par`. Alleen bij de trappen: losse palen midden voor de steiger lazen als zwarte stompen.
 - **De rand van het level** (`rand`) telt in pixels, de haven in Amir: op een groot scherm hield `rand: 2000` hem onder de rechter trap tegen. Nu 6000; `loop` is de echte grens.
@@ -19,7 +24,7 @@ watermolen (het rad draait door een gleuf in de kade), en de trap weer omhoog.
   Lopend blijf je aan boord (`HAVEN.reling`, in `hvStap`). Bij de loopplank (`HAVEN.plank`, met een pijl) zak je met een keer omlaag op de steiger; de rest van het dek is dicht.
   De plank is voorlopig: een stuk van de kajuitdeur, geen eigen Grok-plaat.
 - **Balen en kisten** (`balen.webp`, `kist.webp`, bron `balenkist`) hebben een zichtbaar bovenvlak, zoals het rieten dak van een kraam. Zijn voeten staan ongeveer 0,11 Amir onder de achterrand; verander je de hoogte bij `hvProp`, pas dan de vloer in `HAVEN.vloeren` mee aan.
-- **Routes.** Beide trappen; kist, dek, balen, kajuit, kade; de tafel van de kraam, het dak van de kraam, de galerij. Twee keer omlaag zakt erdoor, behalve op het dek van de boot.
+- **Routes.** De luifel links, de trap rechts; kist, dek, balen, kajuit, kade; de tafel van de kraam, het dak van de kraam, de galerij. Twee keer omlaag zakt erdoor, behalve op het dek van de boot.
 - **Deuren.** Binnen is het net als buiten: twee vloeren met een ladder, en de twee deuren recht boven elkaar. Het pakhuis: de straatdeur onder, het laadluik boven.
   De molen: de deur aan de steiger onder, die op de kade boven.
 - **Het rad** (`rad.webp`) is een open rad met tien losse, dichte bakken (`waterbak.webp`). Elke bak hangt met zijn ring aan een pen en is een slinger (`hvBakkenStap`): hij zwaait, loopt vol onder de straal
