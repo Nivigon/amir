@@ -74,6 +74,8 @@ kamer. In het level, alles in X:
   `hh` is een eigen hoogte.
 - Op het level: `lichtKnop: true` toont de knop dag, avond en nacht. Een gevel met `oker: true` is een huis van Kofara (`stadGevelOker`).
 
+**Alle winkels op een rij** staan in `STAD_28`: dezelfde kamers uit `STAD_23`, alleen met andere deuren buiten (`plek`). Pas een kamer aan in `STAD_23`.
+
 **De geheime kamer.** De toonbank staat vlak voor de looplaag en houdt Amir tegen (`kwLinks`). Springt hij er vlak naast omhoog terwijl Duka met
 zijn rug naar hem toe staat, dan komt hij erachter neer en wordt de toonbank doorzichtig. Bij het doek brengt E hem naar de achterkamer met de
 kist. Ziet Duka hem, dan gooit hij hem eruit.
@@ -89,7 +91,7 @@ De spullen staan in een eigen atlas (`v: 'winkel'` in `KAMER_SPUL`), die alleen 
 `python3 tools/kamer_winkel_bak.py` bakt hem uit bestaande plaatjes en drukt de rijen af; daarna `gen-offline-manifest.py`. De trap, de deur, het
 speerrek, de luifel en alles van Kofara zitten in `winkel2.webp` en `kofara_*.webp`, met `tools/kamer_winkel2_bak.py`.
 
-**Nakijken:** `node tools/kamerwinkel_test.js --deel deuren` (of `sluip`, `betrapt`, `trap`, `licht`), met `--shots map` voor beelden en `--mwenge` met de fakkel. De vijf delen
+**Nakijken:** `node tools/kamerwinkel_test.js --deel deuren` (of `sluip`, `betrapt`, `trap`, `licht`), met `--shots map` voor beelden `--mwenge` met de fakkel en `--rij` in Stad 28. De vijf delen
 kunnen naast elkaar en duren elk ongeveer een minuut; `node tools/test.js kamers` doet dat.
 
 ## De platen
