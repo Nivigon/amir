@@ -178,7 +178,7 @@ anders zijn.
 - **Het pratende vuur** (22-12-2026, idee van Tom, hoort bij de vuurspuwer). Een soort god van het vuur zonder identiteit: hij
   praat tegen je, maar je weet niet wie, wat of hoe hij is. Heeft bewust geen naam (voorstel van Claude, Tom voorlopig akkoord).
   Let op het contrast: de zonnegod zwijgt juist.
-  De spreuk van de Mwenge is **"Moto husema"**, Swahili voor "het vuur spreekt" (Tom, 30-12-2026). Amir zegt hem in de finisher, met een uitbarsting op de laatste lettergreep, en het vuur antwoordt met de vlam.
+  De spreuk van de Mwenge is **"Moto husema"**, Swahili voor "het vuur spreekt" (Tom, 30-12-2026). Amir zegt hem in de finisher, gefluisterd en met een schreeuw op de laatste lettergreep, en het vuur antwoordt met de vlam.
 
 ## Open punten voor later
 
