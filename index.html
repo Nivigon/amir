@@ -4882,7 +4882,7 @@ const TAAL_NL = {
   'A random title you do not have yet.': 'Een willekeurige titel die je nog niet hebt.', 'You start with 20 points. Playing gives you more:': 'Je begint met 20 punten. Met spelen krijg je er meer:',
   '+5 for a finished episode or campaign': '+5 voor een uitgespeelde episode of campaign', '+1 for every 3 rounds you clear in Survival': '+1 voor elke 3 rondes die je haalt in Survival',
   'A finished episode gives 5, every 3 rounds of Survival give 1.': 'Een uitgespeelde episode geeft er 5, elke 3 rondes Survival geven er 1.',
-  'No connection: your Play Points could not be loaded.': 'Geen verbinding: je Play Points konden niet geladen worden.', 'Not enough Play Points': 'Niet genoeg Play Points', 'No connection, try again': 'Geen verbinding, probeer het nog eens',
+  'No connection: your Play Points could not be loaded.': 'Geen verbinding: je Play Points konden niet geladen worden.', 'Not enough Play Points': 'Niet genoeg Play Points', 'No air!': 'Geen lucht!', 'No connection, try again': 'Geen verbinding, probeer het nog eens',
   'Switch it on to wear it above your head in the lobby. In the game it is emote 2: press Y, then 2.': 'Zet hem aan en hij hangt in de lobby boven je hoofd. In het spel is het emote 2: druk op Y en dan op 2.', 'Torch': 'Fakkel',
   'Waiting for the other players': 'Wachten op de andere spelers', 'Waiting for another player': 'Wachten op nog een speler', 'Waiting for a player': 'Wachten op een speler',
   'more spies with 4 players': 'meer spionnen met 4 spelers',
@@ -69028,7 +69028,7 @@ const HAVEN = Object.assign({}, VERFHOF_HOF, {
   straal: { x: 26.57, b: 0.30, y0: -2.13, v: 1.1, g: 2.2, val: 4.6, om: 14, kop: 0.40, staart: 0.62 },   // het water uit de goot op het rad (hvVal): zijn snelheid uit de goot, de zwaartekracht van het gieten (g) en van de straal (val), hoe snel hij van de bak naar ernaast omslaat, en hoe lang zijn begin en zijn einde zijn
   gleuf: { l: 24.75, r: 28.4, water: 1.42, onder: 1.92 },
   // het geheim (hvG): de bak met het gouden nageltje, de ruimte achter de muur naast de trap (van, tot, zijn vloer en zijn plafond), waar je erin valt, de kist en het luik
-  geheim: { bak: 3, kamer: [28.30, 31.72], vloer: 2.62, top: 0.60, balen: [29.02, 2.18], val: 29.78, kist: 31.02, luik: 30.30, uit: -71190, raam: [14, 39.2], rimpel: 28.10, uitstap: -160, goud: 35, zit: 0.30, ronde: 7, rondeTest: 2 },   // balen: midden en bovenkant van de balen waar hij op landt; zit: van zijn voeten tot waar hij om draait
+  geheim: { bak: 3, kamer: [28.30, 31.72], vloer: 2.62, top: 0.60, balen: [29.02, 2.18], val: 29.78, kist: 31.02, luik: 30.30, uit: -71190, raam: [14, 39.2], rimpel: 28.10, uitstap: -160, lucht: { bel: 4, tik: 0.55, schade: 0.5, toon: 1.5 }, goud: 35, zit: 0.30, ronde: 7, rondeTest: 2 },   // balen: midden en bovenkant van de balen waar hij op landt; zit: van zijn voeten tot waar hij om draait
   dek: 1.807, boot: [13.2, 22.3, 0.93], reling: [13.6, 22.0],   // de achterkant van de grond van de steiger (Amirs voeten zo ver van de rand als op straat), het dek van de boot, en tot hoe ver je er loopt
   plank: { x: 21.17, vang: 0.42, b: 0.62, y0: 0.76, y1: 2.03 },   // de loopplank van de boot naar de steiger: omlaag en je zakt eraf
   golf: { n: 24, b: 11, fps: 5 },                    // het bewegende water: beelden per lus (vier vellen van zes), de breedte in Amir, beelden per tel
@@ -69109,10 +69109,30 @@ function hvGStap(dt){
     if (open){ hvG.rim = (hvG.rim || 0) - dt; if (hvG.rim <= 0){ hvG.rim = 0.62; hvKring.push({ x: S.rimpel, t: 0, k: 2.1, v: 1.1 }, { x: S.rimpel, t: -0.22, k: 2.1, v: 1.1 }); } }
     if (nat !== !!hvG.nat){ hvG.nat = nat; hvGPlons(hvG.x, W - 0.04, 16); hvKring.push({ x: hvG.x, t: 0, k: 3, v: 1 }); }   // kopje onder, en weer boven
     if (nat && Math.random() < 5 * dt) hvKring.push({ x: hvG.x + (Math.random() - 0.5) * 0.3, t: 0 });
+    hvGLucht(dt, p, b);
     if (open && hvG.sprong > 0 && hvGRechts()){ Object.assign(hvG, { k: 0, kant: 1, ...HV_KIEP }); b.vol = 0; facing = 1; banStemSpeel(houtRaakSnd, 0.35); hvKlSpeel('piep'); hvGPlons(p.x, p.y + 0.2, 14); }
     else if (p.h > S.uitstap && p.h < -90){ Object.assign(hvG, { k: 0, kant: -1, ...HV_KIEP, slag: 0.5, glij: 0.34 }); facing = -1; hvKlSpeel('piep'); }   // de rit uitgezeten: boven de kade laat de bak hem eruit, terug op straat
   }
   if (hvG.k != null) hvGKiep(dt, p, b);
+}
+// kopje onder: zijn luchtbellen knappen een voor een, en is de laatste weg, dan staat er "No air!" en kost het hem een half leven. Een keer per rit, en nooit zijn laatste
+function hvGLucht(dt, p, b){
+  const L = HAVEN.geheim.lucht, G = hvG, W = HAVEN.gleuf.water; if (G.op != null) G.op += dt;
+  if (p.y < W - 0.02){ if (G.adem > 0){ G.adem = 0; if (G.op != null) hvGPlons(p.x, W - 0.05, 22); } return; }   // hij komt weer boven
+  const was = Math.floor((G.adem || 0) / L.tik); G.adem = (G.adem || 0) + dt; const nu = Math.floor(G.adem / L.tik); if (G.op != null || nu === was) return;
+  if (nu < L.bel){ hvKring.push({ x: p.x, t: 0, k: 1.4 }); return; }
+  G.op = 0; b.om += 2.2; shake = Math.max(shake, 0.2); playRaak(); for (let i = 0; i < 5; i++) hvKring.push({ x: p.x + (Math.random() - 0.5) * 0.5, t: -0.1 * i, k: 1.6 });
+  if (dead || godMode || onsterfelijk() || woedeAan() || lives <= L.schade) return; tlogBron('hvGLucht'); const n = Math.min(ilvVang(L.schade), lives - L.schade); if (n > 0){ lives -= n; drawLives(); }
+}
+function hvGLuchtTeken(m){                             // de bellen boven het water waar hij zit, en daarna de tekst
+  const G = hvG, L = HAVEN.geheim.lucht, p = hvBakPlek(HAVEN.geheim.bak), x = p.x, y = HAVEN.gleuf.water - 0.30; if (G.fase !== 'bak') return;
+  if (G.adem > 0 && G.op == null){ const u0 = Math.min(1, G.adem / 0.15); ctx.save(); for (let i = 0; i < L.bel; i++){
+    const over = G.adem - (L.bel - i) * L.tik, X = m.x(x + (i - (L.bel - 1) / 2) * 0.15), Y = m.y(y + 0.012 * Math.sin(G.adem * 5 + i * 1.3)), r = 0.055 * m.A * u0;
+    if (over < 0){ const bang = over > -0.18 ? 1 + 0.12 * Math.sin(G.adem * 60) : 1, g = ctx.createRadialGradient(X - r * 0.3, Y - r * 0.3, 0, X, Y, r * bang); g.addColorStop(0, 'rgba(235,250,252,0.75)'); g.addColorStop(0.55, 'rgba(130,196,212,0.45)'); g.addColorStop(1, 'rgba(170,224,234,0.85)');
+      ctx.globalAlpha = u0; ctx.fillStyle = g; ctx.strokeStyle = 'rgb(214,240,244)'; ctx.lineWidth = Math.max(1, 0.008 * m.A); ctx.beginPath(); ctx.arc(X, Y, r * bang, 0, 7); ctx.fill(); ctx.stroke(); }
+    else if (over < 0.2){ const u = over / 0.2; ctx.globalAlpha = 1 - u; ctx.strokeStyle = 'rgb(226,246,248)'; ctx.lineWidth = Math.max(1, 0.012 * m.A * (1 - u)); for (let k = 0; k < 7; k++){ const h = k / 7 * Math.PI * 2 + i; ctx.beginPath(); ctx.moveTo(X + Math.cos(h) * r * (1 + 0.5 * u), Y + Math.sin(h) * r * (1 + 0.5 * u)); ctx.lineTo(X + Math.cos(h) * r * (1.25 + 0.9 * u), Y + Math.sin(h) * r * (1.25 + 0.9 * u)); ctx.stroke(); } } } ctx.restore(); }
+  if (G.op != null && G.op < L.toon){ const u = Math.min(1, G.op / 0.14), k = u < 1 ? 0.5 + 0.7 * u : 1 + 0.2 * Math.max(0, 1 - (G.op - 0.14) / 0.12); ctx.save(); ctx.globalAlpha = Math.min(1, (L.toon - G.op) / 0.3); ctx.lineJoin = 'round';
+    wkkTekst('No air!', m.x(x) + Math.sin(G.op * 55) * 0.012 * m.A * Math.max(0, 1 - G.op / 0.5), m.y(y - 0.02), 0.20 * m.A * k, '#ff6a52'); ctx.restore(); }
 }
 // Met Amir erin hangt de bak te zwaar om onderin vanzelf te kantelen. Springt hij op het goede moment (raam) naar rechts, dan slaat de bak onder hem om en gaat hij met
 // het water mee, met zijn hoofd vooruit, door de muur. Doet hij niets, dan draait hij onder water door en kiept de bak hem links boven de kade weer op straat
@@ -69205,6 +69225,7 @@ function hvGBak(m){
   k.filter = `blur(${0.012 * sc}px)`; om(k); k.fill(); g.globalCompositeOperation = 'destination-in'; g.drawImage(M, 0, 0); return hvBak.kamer = c;
 }
 function hvGTeken(m){
+  hvGLuchtTeken(m);
   if (hvG.fase === 'val' && hvG.kant < 0) hvGAmir(m);   // de rit uitgezeten: over de kade heen
   if (hvGZ <= 0) return; const S = HAVEN.geheim, c = hvGBak(m); if (!c) return;
   ctx.save(); ctx.globalAlpha = hvGZ; ctx.fillStyle = 'rgb(28,22,18)'; ctx.fillRect(m.x(S.kamer[0]) - 1, m.y(S.top), 0.03 * m.A, 0.78 * m.A); ctx.drawImage(c, m.x(S.kamer[0]), m.y(S.top), c.width / 240 * m.A, c.height / 240 * m.A);

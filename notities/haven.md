@@ -60,6 +60,7 @@ watermolen (het rad draait door een gleuf in de kade), en de trap weer omhoog.
 - Met Amir erin kantelt de bak onderin niet vanzelf. Tussen de hoeken van `raam` (ongeveer 2 s) kan hij eruit: naar rechts en springen tegelijk (`hvGSprong`, `hvGRechts`).
   Het enige teken is een rimpel in het water vlak voor de muur (`rimpel`, in `hvKring`). Dan pas slaat de bak om (`hvGKiep`, maten in `HV_KIEP`), gaat er een plens water mee (`hvGGolf`) en verschijnt de opening.
 - Springt hij niet, dan draait hij onder water door, met de muur gewoon dicht, en vanaf de hoek `uitstap` kiept de bak hem links boven de kade weer op straat (`hvG.kant` -1). Daar rolt hij verder met de gewone rol.
+- Kopje onder (`hvGLucht`, maten in `lucht`): boven het water knappen vier luchtbellen een voor een, dan staat er "No air!" en kost het hem een half leven. Een keer per rit, en nooit zijn laatste.
 - `hvGVal`: door het gat naar de balen (`balen`), met de beelden van zijn gewone koprol (`hvG.rf`, `ROL`) eroverheen tot op de vloer, en het water van zich af schudden.
   De druppels en het stof in de ruimte zelf zijn `hvGD`. De camera (`updateCamera`) is er iets eerder dan hij.
 - Het spijkertje is er maar een op de `ronde` (7) rondes, in Stad 27 een op de `rondeTest` (2): `hvGNagel` wisselt het onder water. Zonder spijkertje kun je er niet in.

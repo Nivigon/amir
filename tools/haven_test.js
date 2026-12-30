@@ -140,8 +140,11 @@ async function geheim(){
   await p.waitForTimeout(700); await nagel(true); await spring(3); const in_ = await p.evaluate(() => hvG.fase); await p.waitForTimeout(150); await K.press('ArrowUp', { delay: 60 }); await op(() => !hvG.fase, null, 2000); await op(() => onGround, null, 4000); const w = await g.waar(); zeg(in_ === 'bak' && w.og && Math.abs(w.y - 0.21) < 0.03 && await p.evaluate(() => !hvG.fase), 'je kunt er ook weer uit springen', w);
   // de rit uitzitten: te laat springen doet niets, de muur blijft dicht en links boven de kade rolt hij de straat op
   await p.waitForTimeout(500); await nagel(true); await spring(3); await p.evaluate(() => { window.__dicht = 0; const o = hvGStap; hvGStap = d => { o(d); window.__dicht = Math.max(window.__dicht, hvGZ); }; hvDraai += 45 / 180 * Math.PI; }); await hoek(42); await druk(); await p.waitForTimeout(300);
-  const laat = await p.evaluate(() => hvG.fase === 'bak' && hvG.k == null); await p.evaluate(() => { hvDraai += 80 / 180 * Math.PI; }); await p.evaluate(() => { hvDraai += 40 / 180 * Math.PI; }); await op(() => !hvG.fase, null, 15000); await op(() => onGround && !rol, null, 4000); await p.waitForTimeout(300);
-  const l = await g.waar(); zeg(laat && l.og && Math.abs(l.y - 0.21) < 0.03 && l.a < 24.6 && await p.evaluate(() => window.__dicht === 0 && !hvG.fase), 'niet gesprongen: de bak laat je links op straat weer los', l);
+  const laat = await p.evaluate(() => hvG.fase === 'bak' && hvG.k == null); const voor = await p.evaluate(() => { hvDraai += 20 / 180 * Math.PI; return lives; });
+  zeg(await op(() => hvG.op != null, null, 8000), 'onder water raakt zijn lucht op'); const na = await p.evaluate(() => lives); zeg(voor - na === 0.5 && await p.evaluate(() => hvG.fase === 'bak'), 'dat kost een half leven', [voor, na]);
+  await p.evaluate(() => { hvDraai += 60 / 180 * Math.PI; }); await op(() => !hvG.fase, null, 15000); await op(() => onGround && !rol, null, 4000); await p.waitForTimeout(300);
+  const l = await g.waar(); zeg(laat && l.og && Math.abs(l.y - 0.21) < 0.03 && l.a < 24.6 && await p.evaluate(() => window.__dicht === 0 && !hvG.fase), 'niet gesprongen: de bak laat je links op straat weer los', l); zeg(await p.evaluate(v => lives === v, na), 'en maar een keer per rit');
+  zeg(await p.evaluate(() => { const w = lives, g = hvG; lives = 0.5; hvG = { fase: 'bak', adem: 9.9, x: 26 }; for (let i = 0; i < 20; i++) hvGLucht(0.1, { x: 26, y: 1.6 }, hvBakken[3]); const u = lives, o = hvG.op; hvG = g; lives = w; drawLives(); return o != null && u === 0.5; }), 'het laatste halve leven neemt het nooit');
   await g.stop();
 }
 async function deuren(){
