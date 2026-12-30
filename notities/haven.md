@@ -11,12 +11,13 @@ watermolen (het rad draait door een gleuf in de kade), en de trap weer omhoog.
 - **Hoogtes.** Drie loopvlakken: de galerij, de straat en de kade, en de steiger (net zo laag als de hofvloer van The Dye Yard). De steiger is
   net zo diep als de gewone vloer, en Amirs voeten staan er even ver van de rand als op straat (`HAVEN.dek`). Twee varianten, met de knop `Jetty` linksboven (`hvGrond`), tot Tom kiest: `Wood` (standaard,
   `steiger.webp`: planken in de lengte, en `steiger_onder.webp`: de balk, schoren en palen van de eerste steiger) en `Ground` (`straat.webp`, en eronder loopt de aarde door tot onderin beeld, zonder water). Onder de kade loop je door.
-- **De muur links** (`hvWal`, platen `wal.webp` en `opstap.webp`, `HAVEN.wal`; in plaats van de linker trap): de straat houdt recht op (`rand`), met in de zijkant een deur onder een luifel.
-  Omhoog: opstapje, luifel, straat; omlaag: van de rand lopen, of twee keer omlaag. `vhGrond` maakt er links een sprong van, en `hvStap` houdt hem voor de muur (`voet`).
-  De drempel ligt op de looplijn (voeten 2,148) en de steen staat achteraan, zoals de kisten: je loopt er voorlangs. Een ding op de steiger hoort nooit op de looplijn zelf.
-  De straat loopt door tot 11,35, zodat het gebouw aan de overkant (`huizen_l`) erop staat. De plaat komt uit `tools/haven_wal_bak.py`.
-- **De deur in de muur** hoort bij het pakhuis erboven: de waterdraagster gaat er beneden in en komt boven door de pakhuisdeur uit, en andersom (`stadLopers.wd.gang`, `wdGang`, acts `zijin` en `zijuit`).
-  Amir kan er nog niet in; er is plaats voor een kamer erachter (idee van Tom, voor Survival of een deelmissie).
+- **De muur links** (`hvWal`, plaat `wal.webp`, `HAVEN.wal`; in plaats van de linker trap): de straat houdt recht op (`rand`), met in de zijkant een deur onder een luifel.
+  Omhoog: de rode kist (`kist_rood.webp`), luifel, straat; omlaag: van de rand lopen, of twee keer omlaag. `vhGrond` maakt er links een sprong van, en `hvStap` houdt hem voor de muur (`voet`).
+  De drempel ligt op de looplijn (voeten 2,148) en de kist staat achteraan: je loopt er voorlangs. Een ding op de steiger hoort nooit op de looplijn zelf.
+  De straat loopt door tot 11,35, zodat het gebouw aan de overkant (`huizen_l`) erop staat. De platen komen uit `tools/haven_wal_bak.py`.
+- **De deur in de muur** staat dicht; met E gaat hij open en weer dicht (`hvDeurBij`, `hvDeurE`, `hvDeurStap`). In `wal.webp` zit de open stand, het blad is `deur.webp` en draait om zijn scharnier links.
+  Je kunt er nog niet in: Tom houdt open wat erachter komt. De deur hoort bij het pakhuis erboven: de waterdraagster gaat er beneden in en komt boven door de pakhuisdeur uit, en andersom
+  (`stadLopers.wd.gang`, `wdGang`, acts `zijin` en `zijuit`). Zij doet hem zelf open en achter zich weer dicht.
 - **Onder de rechter trap** ligt gewone stadsgrond met een zandstenen zijkant naar het water (`grondvoet.webp`: `straat_onder` plus `kop_C` van een kleiterras, in de kleur van de stad),
   naar onderen donker. Naast de trappen de begraven poort en voorraadkamer van de hof (`aarde_links`, `aarde_rechts`).
 - **Zwarte voorlaag** (`HAVEN.voor`, aan het eind van `hvVoor`): silhouetten van de spullen van de haven, met de schuif van `VHV.par`. Alleen bij de trappen: losse palen midden voor de steiger lazen als zwarte stompen.
