@@ -104,7 +104,7 @@ op bij de maten uit `lagen.json` en `executie.json`. Het bereik van de aanval is
 
 ## Nakijken
 
-`node tools/joyembe_test.js [map] [--deel missie|gevecht|wacht|mislukt|sjaal|muur|fc|jaag|ring|sandbox|survival|ronde|beloning] [--klein]`. `python3 tools/joyembe_maak.py vel.png` maakt een vel van al zijn beelden. In de sandbox staan de knoppen onder Joyembe (`sbJoyembe`).
+`node tools/joyembe_test.js [map] [--deel missie|gevecht|wacht|mislukt|sjaal|muur|fc|jaag|ring|zit|sandbox|survival|ronde|beloning] [--klein]`. `python3 tools/joyembe_maak.py vel.png` maakt een vel van al zijn beelden. In de sandbox staan de knoppen onder Joyembe (`sbJoyembe`).
 
 Survival en Co-op: `--deel survival`, `ronde` en `beloning` (alleen spelen, elk een eigen potje, ze kunnen naast elkaar; `--klein` is veel sneller), en met zijn
 tweeen `node tools/mptest.js --missie --cb --leeg --spelers 2` (met `--weg`: de helper stapt uit).
