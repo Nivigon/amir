@@ -16147,7 +16147,8 @@ function updateCamera(dt, scale){
   // Sta je op een vloer onder de grondlijn (de bodem van een rotskloof), dan zakt de
   // camera mee, anders loop je onder uit beeld. Alleen terwijl je erop staat: een val
   // in een ravijn moet de camera niet meenemen, die blijft boven kijken.
-  if (onGround) camDiep = Math.min(0, ph);
+  if (hvG.fase === 'val' || hvG.golf && hvG.fase === 'bak') camFloor = camDiep = hvGVloer();   // uit de bak van het waterrad: de camera is er eerder dan hij
+  else if (onGround) camDiep = Math.min(0, ph);
   // In een gang onder de grond gaat hij wel mee naar beneden, anders val je onder uit beeld
   // en zie je pas na de landing waar je bent. Alleen omlaag: springen laat hem met rust.
   else if (ph < 0 && holteAt(world)) camDiep = Math.min(camDiep, Math.max(ph, -holteAt(world).diep));
@@ -64473,7 +64474,7 @@ function drawKisten(groundY, scale, cx){
   kistWrikBalk(groundY, scale, cx);
   const A = CHAR_H * scale;
   for (const k of kisten){
-    if (k.geheim && !hvGKamer()) continue;
+    if (k.geheim && hvGZ < 0.05) continue;
     const B = k.baas ? kistSoort(k) : null, img = B ? B.img : kistImg;   // de baaskist: eigen plaatje en maat (KIST.baas, KIST.nando)
     if (!img || !imgReady(img)) continue;
     const w = (B || KIST).breed * A, hh = w * img.height / img.width;
@@ -64486,7 +64487,7 @@ function drawKisten(groundY, scale, cx){
              * (k.leegT ? Math.max(0, Math.min(1, 1 - (k.leegT - BUIT.leegWeg) / BUIT.vaag)) : 1);   // en vervaagt als hij leeg is
     if (va <= 0) continue;
     ctx.save();
-    ctx.globalAlpha = va;
+    ctx.globalAlpha = k.geheim ? va * hvGZ : va;
     ctx.fillStyle = 'rgba(25,14,6,0.35)';           // schaduw
     ctx.beginPath(); ctx.ellipse(bx, voet, w * 0.56, w * 0.07, 0, 0, Math.PI * 2); ctx.fill();
     if (kistWrik && kistWrik.k === k){ const d = kistWrik.t / KIST.baas.wrik; ctx.translate(Math.sin(kistWrik.t * 55) * (0.004 + 0.012 * d) * A, -Math.abs(Math.sin(kistWrik.t * 31)) * 0.006 * d * A); }   // open wrikken: hij schudt steeds harder
@@ -69016,7 +69017,7 @@ const HAVEN = Object.assign({}, VERFHOF_HOF, {
   straal: { x: 26.57, b: 0.30, y0: -2.13, v: 1.1, g: 2.2, val: 4.6, om: 14, kop: 0.40, staart: 0.62 },   // het water uit de goot op het rad (hvVal): zijn snelheid uit de goot, de zwaartekracht van het gieten (g) en van de straal (val), hoe snel hij van de bak naar ernaast omslaat, en hoe lang zijn begin en zijn einde zijn
   gleuf: { l: 24.75, r: 28.4, water: 1.42, onder: 1.92 },
   // het geheim (hvG): de bak met het gouden nageltje, de ruimte achter de muur naast de trap (van, tot, zijn vloer en zijn plafond), waar je erin valt, de kist en het luik
-  geheim: { bak: 3, kamer: [28.30, 31.72], vloer: 2.62, top: 0.60, balen: [29.02, 2.18], val: 29.42, kist: 31.02, luik: 30.10, uit: -71190, kiep: 12, goud: 35, zit: 0.30, ronde: 7, rondeTest: 2 },   // balen: midden en bovenkant van de balen waar hij op landt; zit: van zijn voeten tot waar hij om draait
+  geheim: { bak: 3, kamer: [28.30, 31.72], vloer: 2.62, top: 0.60, balen: [29.02, 2.18], val: 29.78, kist: 31.02, luik: 30.30, uit: -71190, kiep: 25, balk: [27.93, 1.325], goud: 35, zit: 0.30, ronde: 7, rondeTest: 2 },   // balen: midden en bovenkant van de balen waar hij op landt; zit: van zijn voeten tot waar hij om draait
   dek: 1.807, boot: [13.2, 22.3, 0.93], reling: [13.6, 22.0],   // de achterkant van de grond van de steiger (Amirs voeten zo ver van de rand als op straat), het dek van de boot, en tot hoe ver je er loopt
   plank: { x: 21.17, vang: 0.42, b: 0.62, y0: 0.76, y1: 2.03 },   // de loopplank van de boot naar de steiger: omlaag en je zakt eraf
   golf: { n: 24, b: 11, fps: 5 },                    // het bewegende water: beelden per lus (vier vellen van zes), de breedte in Amir, beelden per tel
@@ -69050,7 +69051,7 @@ function hvStap(dt){
   if (!hvAan()) return;
   const R = HAVEN.rad; hvNat += Math.sign((hvStroomt ? 1 : 0) - hvNat) * Math.min(Math.abs((hvStroomt ? 1 : 0) - hvNat), dt * 1.6);
   hvV += ((hvStroomt ? 1 : 0) - hvV) * Math.min(1, dt * R.op); if (!hvStroomt && hvV < 0.02) hvV = 0;
-  hvDraai = (hvDraai + R.v * hvV * dt) % (Math.PI * 2); hvBakkenStap(dt); hvGStap(dt);
+  hvDraai = (hvDraai + R.v * hvV * dt) % (Math.PI * 2); hvBakkenStap(dt); hvGStap(dt); if (hvGD.length) hvGDStap(Math.min(dt, 0.04));
   const [l, r, y] = HAVEN.boot, a = vhA(world) + HAVEN.nul, h = (HAVEN.straat - y) * CHAR_H;   // staat hij aan dek? Ook als hij er springt, tot hij ergens anders staat
   if (onGround) hvAanDek = a >= l && a <= r && Math.abs(ph - h) < 4; else if (ph < h - 6) hvAanDek = false;
   // van de boot loop je niet af: aan dek, en als je van de balen of de kajuit stapt, houdt hij je binnen de boeg en de steven. Springen mag wel
@@ -69071,13 +69072,13 @@ function hvGKamer(){ return hvG.fase === 'kamer'; }
 function hvGVloer(){ return hvYH(HAVEN.geheim.vloer); }
 function hvGSprong(){                                  // springen: uit de bak, zolang hij boven de kade hangt (uit: val niet meteen terug); in de ruimte is het te laag
   if (hvG.fase !== 'bak') return hvGWeg() || hvGKamer();
-  const p = hvBakPlek(HAVEN.geheim.bak); if (p.y > 0.1 || stadTrapFade) return true;
+  const p = hvBakPlek(HAVEN.geheim.bak); if (p.y > 0.1 || stadTrapFade || hvG.k != null) return true;
   hvG = { fase: null, y0: null, uit: true }; ph = hvYH(p.y + 0.1); onGround = false; jump = null; takeOff(); return true;
 }
 function hvGPlek(x, y, h){ hvG.x = x; hvG.y = y; hvG.r = h; world = vhX(x - HAVEN.nul); ph = hvYH(y + HAVEN.geheim.zit); jump = null; pvh = 0; onGround = true; knock = 0; }   // x, y: het punt waar hij om draait
 function hvGStap(dt){
   const S = HAVEN.geheim, b = hvBakken[S.bak], k = hvGKist(); if (k){ k.x = vhX(S.kist - HAVEN.nul); k.h = hvGVloer(); } if (!b) return; const p = hvBakPlek(S.bak); hvGNagel(p);
-  const zien = hvG.fase === 'val' || hvGKamer() || hvG.fase === 'bak' && p.h > -14 && p.h < 90; hvGZ = binnenBij(world) ? 0 : Math.max(0, Math.min(1, hvGZ + (zien ? 1 : -1) * dt / 0.45));
+  const zien = hvG.fase === 'val' || hvGKamer() || hvG.fase === 'bak' && hvG.k != null; hvGZ = binnenBij(world) ? 0 : Math.max(0, Math.min(1, hvGZ + (zien ? 1 : -1) * dt / 0.45));
   if (dead){ hvG.fase = null; return; }
   if (hvG.fase === 'kamer'){ if (binnenBij(world)){ hvG.fase = null; return; } world = Math.max(vhX(S.val - 0.02 - HAVEN.nul), Math.min(vhX(S.kamer[1] - 0.2 - HAVEN.nul), world)); return; }
   if (binnenBij(world)){ hvG.fase = null; hvG.y0 = null; return; }
@@ -69091,16 +69092,52 @@ function hvGStap(dt){
   // in de bak: gehurkt op de bodem, scheef als de bak scheef hangt. De eerste tel zakt hij vanaf waar hij de rand raakte
   hvG.t += dt; const c = hvBakPunt(p, b, 0, 0.84), z = S.zit, q = Math.min(1, hvG.t / 0.16), th = b.th * q; hvPlonsStap(hvG.plons, hvG.t < 0.22, Math.min(dt, 0.04)); duckT = 1;
   hvGPlek(hvG.x0 + (c[0] + Math.sin(b.th) * z - hvG.x0) * q, hvG.y1 + (c[1] - Math.cos(b.th) * z - hvG.y1) * q, th);
-  if (p.h > S.kiep && b.th > 0.62){ const T = 0.52, D = S.balen[0], g = 5.6; hvG = { ...hvG, fase: 'val', deel: 0, t: 0, T, u: (D - hvG.x) / T, v: (S.balen[1] - z - hvG.y) / T - g * T / 2, g, d: (Math.PI * 2 - hvG.r) / T }; facing = 1; hvGPlons(p.x + 0.2, p.y + 0.2, 12); }
+  if (hvG.k == null && p.h > S.kiep){ hvG.k = 0; b.om = 0; b.vol = 0; banStemSpeel(houtRaakSnd, 0.5); hvKlSpeel('piep'); shake = Math.max(shake, 0.12); facing = 1; hvGPlons(p.x, p.y + 0.2, 10); }
+  if (hvG.k != null) hvGKiep(dt, p, b);
+}
+// Onderin, met Amir erin, hangt de bak te zwaar om vanzelf te kantelen: zijn onderkant stoot op de oude balk in de muur. Het rad blijft er even op hangen (de bak
+// trilt en kraakt), dan slaat hij om en glijdt Amir met het water mee naar buiten, met zijn hoofd vooruit
+const HV_KIEP = { hik: 0.42, slag: 0.42, eind: 1.92, glij: 0.62, glijT: 0.44, ver: 0.74 }, HV_LEUN = [0, 15, 32, 45, 58, 72, 86, 95, 100, 112, 140, 180];   // HV_LEUN: hoe ver hij in de beelden van zijn koprol voorover hangt (graden)
+function hvGBeeldrol(f, hoek){ hvG.rf = Math.floor(f); const k = Math.min(HV_LEUN.length - 1.001, f), l = HV_LEUN[Math.floor(k)], n = HV_LEUN[Math.floor(k) + 1]; return hoek - (l + (n - l) * (k % 1)) / 180 * Math.PI; }
+function hvGKiep(dt, p, b){
+  const S = HAVEN.geheim, K = HV_KIEP, G = hvG; G.k += dt; const t = G.k, u = Math.max(0, Math.min(1, (t - K.hik) / K.slag));
+  hvV = Math.min(hvV, u < 1 ? 0.06 + 0.3 * u : 1); b.om = 0; b.th = 0.26 * Math.min(1, t / K.hik) ** 2 + 0.025 * Math.sin(t * 46) * (1 - u) * Math.min(1, t * 6) + (K.eind - 0.26) * u * u * (3 - 2 * u) * (0.35 + 0.65 * u);
+  if (u > 0.45 && !G.golf){ const l = hvBakPunt(p, b, 0.3, HAVEN.rad.mond); G.golf = { t: 0, x: l[0], y: l[1] }; hvKlSpeel('leeg'); hvGPlons(l[0], l[1], 18); }
+  if (G.golf){ const l = hvBakPunt(p, b, 0.1, HAVEN.rad.mond); G.golf.t += dt; G.golf.x = l[0]; G.golf.y = l[1]; }
+  const g = Math.max(0, t - K.glij), w = Math.min(1, g / K.glijT), uit = K.ver * w * w, c = hvBakPunt(p, b, 0, 0.84), z = S.zit + uit, f = 1 + 6 * w;
+  hvGPlek(c[0] + Math.sin(b.th) * z, c[1] - Math.cos(b.th) * z, w > 0.1 ? hvGBeeldrol(f, b.th) : b.th); if (w <= 0.1) G.rf = -1;
+  if (w >= 1){ const T = 0.46, vy = -Math.cos(b.th) * 1.2, x1 = S.balen[0] - 0.12, y1 = S.balen[1] - S.zit;   // los van de bak, die leeg terugzwaait; het rad schiet weer op gang
+    hvG = { ...G, fase: 'val', deel: 0, t: 0, T, f, h0: b.th, u: (x1 - G.x) / T, v: vy, g: 2 * (y1 - G.y - vy * T) / (T * T), x1, y1 }; b.om = -2.5; hvV = 1.1; banStemSpeel(houtRaakSnd, 0.3); hvGPlons(p.x + 0.1, p.y + 0.3, 14); }
 }
 function hvGPlons(x, y, n){ for (let i = 0; i < n; i++) hvDruppel(x + (Math.random() - 0.5) * 0.4, y, (Math.random() - 0.5) * 1.9, -0.7 - 1.1 * Math.random(), 0.9 + Math.random()); }
-function hvGVal(dt){                                   // uit de bak over de kop op de balen (deel 0), even door de knieen (1), en met een stap de ruimte in (2)
-  const S = HAVEN.geheim, z = S.zit, G = hvG; G.t += dt; duckT = 1;
-  if (G.deel === 0){ if (G.t >= G.T){ G.deel = 1; G.t = 0; hvGPlek(S.balen[0], S.balen[1] - z, 0); banStemSpeel(houtRaakSnd, 0.35); hvGPlons(G.x, S.balen[1], 8); shake = Math.max(shake, 0.08); } else { G.v += G.g * dt; hvGPlek(G.x + G.u * dt, G.y + G.v * dt, G.r + G.d * dt); } return; }
-  if (G.deel === 1){ hvGPlek(G.x, G.y, 0); if (G.t > 0.26){ G.deel = 2; G.t = 0; G.x0 = G.x; G.y1 = G.y; } return; }
-  const u = Math.min(1, G.t / 0.30); hvGPlek(G.x0 + (S.val - G.x0) * u, G.y1 + (S.vloer - z - G.y1) * u * u - 0.10 * Math.sin(Math.PI * u), 0); if (u >= 1){ hvG = { fase: 'kamer', y0: null }; camFloor = ph; puffDust(3); }
+function hvGVal(dt){                                   // door het gat naar de balen (deel 0), met zijn koprol eroverheen tot op de vloer (1), en het water van zich af schudden (2)
+  const S = HAVEN.geheim, z = S.zit, G = hvG; G.t += dt; duckT = 1; if (G.golf) G.golf.t += dt;
+  if (G.deel === 0){ const u = Math.min(1, G.t / G.T); G.v += G.g * dt; hvGPlek(G.x + G.u * dt, G.y + G.v * dt, hvGBeeldrol(G.f + (11 - G.f) * u, G.h0 + (140 / 180 * Math.PI - G.h0) * u));
+    if (u >= 1){ G.deel = 1; G.t = 0; G.v = 0; hvGPlek(G.x1, G.y1, 0); banStemSpeel(houtRaakSnd, 0.35); shake = Math.max(shake, 0.1); hvGNat(G.x + 0.1, S.balen[1] - 0.03, 26, 1.5); hvGStof(G.x, S.balen[1], 5); } return; }
+  if (G.deel === 1){ const f = 11 + G.t * 1000 / 34, u = Math.min(1, (f - 11) / 13), x = G.x1 + (S.val - G.x1) * (1 - (1 - u) ** 1.6), op = x < S.balen[0] + 0.5 ? S.balen[1] - z : S.vloer - z; let y = G.y; if (y < op){ G.v += 7 * dt; y = Math.min(op, y + G.v * dt); if (y === op && op > S.balen[1]){ hvGStof(x, S.vloer, 6); hvGNat(x, S.vloer - 0.03, 10, 0.9); shake = Math.max(shake, 0.06); banStemSpeel(houtRaakSnd, 0.18); } }
+    G.rf = Math.min(ROL.n - 1, Math.floor(f)); hvGPlek(x, y, 0); if (f >= ROL.n + 5){ G.deel = 2; G.t = 0; } return; }
+  hvGPlek(S.val + 0.012 * Math.sin(G.t * 62) * Math.max(0, 1 - Math.abs(G.t - 0.16) / 0.14), S.vloer - z, 0); if (G.t > 0.04 && G.t < 0.28) for (let i = 0; i < 2; i++){ const h = Math.random() * Math.PI * 2; hvGD.push({ x: G.x + Math.cos(h) * 0.12, y: G.y - 0.18 + Math.sin(h) * 0.16, u: Math.cos(h) * 1.5, v: Math.sin(h) * 1.3 - 0.4, r: 0.005 + 0.006 * Math.random(), k: 0 }); }
+  if (G.t > 0.42){ hvG = { fase: 'kamer', y0: null, golf: G.golf }; camFloor = ph; }
+}
+// druppels en stof in de ruimte zelf (hvDrup valt in het water van het rad)
+let hvGD = [];
+function hvGNat(x, y, n, k){ for (let i = 0; i < n; i++) hvGD.push({ x: x + (Math.random() - 0.5) * 0.4, y, u: (Math.random() - 0.4) * 1.5 * k, v: -(0.4 + 1.1 * Math.random()) * k, r: 0.005 + 0.008 * Math.random() ** 2, k: 0 }); }
+function hvGStof(x, y, n){ for (let i = 0; i < n; i++) hvGD.push({ x: x + (Math.random() - 0.5) * 0.5, y: y - 0.02, u: (Math.random() - 0.5) * 0.7, v: -0.12 * Math.random(), r: 0.05 + 0.05 * Math.random(), k: 1, t: 0 }); }
+function hvGDStap(d){ const V = HAVEN.geheim.vloer; for (const q of hvGD){ if (q.k){ q.t += d; q.u *= 1 - 3 * d; if (q.t > 0.6) q.weg = true; } else { q.v += 5 * d; if (q.y > V + 0.02) q.weg = true; } q.x += q.u * d; q.y += q.v * d; } hvGD = hvGD.filter(q => !q.weg); }
+function hvGDTeken(m){
+  ctx.save(); for (const q of hvGD){ const X = m.x(q.x), Y = m.y(q.y); if (q.k){ const u = q.t / 0.6, R = q.r * (1 + 1.4 * u) * m.A, g = ctx.createRadialGradient(X, Y, 0, X, Y, R); g.addColorStop(0, `rgba(176,150,118,${(0.34 * (1 - u)).toFixed(3)})`); g.addColorStop(1, 'rgba(176,150,118,0)'); ctx.fillStyle = g; ctx.fillRect(X - R, Y - R, 2 * R, 2 * R); continue; }
+    const s = Math.hypot(q.u, q.v), r = q.r * m.A; ctx.save(); ctx.translate(X, Y); ctx.rotate(Math.atan2(q.v, q.u)); ctx.fillStyle = 'rgb(150,206,214)'; ctx.beginPath(); ctx.ellipse(0, 0, r * (1.1 + 0.8 * s), r, 0, 0, 7); ctx.fill(); ctx.restore(); } ctx.restore();
+}
+function hvGGolf(m){                                   // de plens water die uit de bak met hem mee door het gat gaat, tot op de balen
+  const G = hvG.golf; if (!G) return; const T = 0.60, S = HAVEN.geheim, van = Math.max(0, G.t - 0.62), tot = Math.min(T, G.t); if (van >= T){ hvG.golf = null; return; }
+  const ux = (S.balen[0] - 0.30 - G.x) / T, vy = 0.3, g = 2 * (S.balen[1] - G.y - vy * T) / (T * T), P = [], N = 14; if (tot - van < 0.03) return;
+  for (let i = 0; i <= N; i++){ const q = van + (tot - van) * i / N, br = 0.30 * (1 - 0.35 * q / T) * Math.min(1, 0.5 + q / 0.12) * Math.min(1, (tot - q) / 0.12 + (tot < T ? 0.05 : 1)) * Math.min(1, van > 0 ? (q - van) / 0.16 + 0.04 : 1); P.push([G.x + ux * q, G.y + vy * q + g * q * q / 2, br]); }
+  hvLint(m, stadNu(), P, tot < T); if (tot >= T && Math.random() < 0.8) hvGNat(S.balen[0] - 0.30, S.balen[1] - 0.05, 2, 1);
 }
 // Amir zoals hij er nu uitziet (hvGBeeld, uit het tekenen van het spel zelf), om zijn midden gedraaid
+function hvGBakKnip(m, p, b){                          // in de bak: onder de rand zie je hem alleen binnen de duigen (zijn voeten steken er niet doorheen)
+  const L = [[-4, -4], [-4, 0.40], [-0.46, 0.40], [-0.38, 0.97], [0.38, 0.97], [0.46, 0.40], [4, 0.40], [4, -4]]; ctx.beginPath(); L.forEach(([u, v], i) => { const q = hvBakPunt(p, b, u, v); ctx[i ? 'lineTo' : 'moveTo'](m.x(q[0]), m.y(q[1])); }); ctx.closePath(); ctx.clip();
+}
 function hvGAmir(m){
   const B = hvGBeeld, G = hvG; if (!B || G.x == null) return; const s = m.A / B.A; ctx.save(); ctx.translate(m.x(G.x), m.y(G.y)); ctx.rotate(G.r); ctx.translate(0, HAVEN.geheim.zit * m.A); ctx.scale(s, s); ctx.translate(B.x, B.y); if (B.flip){ ctx.translate(B.w, 0); ctx.scale(-1, 1); } ctx.drawImage(B.im, 0, 0, B.w, B.h); ctx.restore();
 }
@@ -69147,11 +69184,18 @@ function hvGBak(m){
   const om = q => { q.beginPath(); P.forEach(([x, y], i) => q[i ? 'lineTo' : 'moveTo'](X(x), Y(y))); q.closePath(); }; g.save(); g.filter = `blur(${0.010 * sc}px)`; g.lineJoin = 'round'; om(g); g.strokeStyle = 'rgba(20,13,10,0.95)'; g.lineWidth = 0.075 * sc; g.stroke(); g.restore();
   k.filter = `blur(${0.012 * sc}px)`; om(k); k.fill(); g.globalCompositeOperation = 'destination-in'; g.drawImage(M, 0, 0); return hvBak.kamer = c;
 }
+function hvGBalk(m){                                   // de oude balk die onder het gat uit de muur steekt: daar stoot de zware bak op
+  const im = vhIm('kelder/kelder_plafond'), [x, y] = HAVEN.geheim.balk, b = 0.44, h = 0.075; if (!imgReady(im)) return;
+  ctx.save(); ctx.beginPath(); ctx.roundRect(m.x(x), m.y(y), b * m.A, h * m.A, 0.014 * m.A); ctx.clip(); ctx.drawImage(im, im.naturalWidth * 0.1, im.naturalHeight * 0.18, im.naturalWidth * 0.14, im.naturalHeight * 0.26, m.x(x), m.y(y), b * m.A, h * m.A);
+  ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = 'rgba(255,214,160,0.9)'; ctx.fillRect(m.x(x), m.y(y), b * m.A, h * m.A); ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = 'rgba(236,200,150,0.4)'; ctx.fillRect(m.x(x), m.y(y), b * m.A, 0.016 * m.A); const g = ctx.createLinearGradient(m.x(x), 0, m.x(x + b), 0); g.addColorStop(0, 'rgba(12,8,6,0.1)'); g.addColorStop(1, 'rgba(12,8,6,0.75)'); ctx.fillStyle = g; ctx.fillRect(m.x(x), m.y(y), b * m.A, h * m.A); ctx.strokeStyle = 'rgba(14,9,7,0.9)'; ctx.lineWidth = 0.014 * m.A; ctx.beginPath(); ctx.roundRect(m.x(x), m.y(y), b * m.A, h * m.A, 0.014 * m.A); ctx.stroke(); ctx.restore();
+}
 function hvGTeken(m){
   if (hvGZ <= 0) return; const S = HAVEN.geheim, c = hvGBak(m); if (!c) return;
-  ctx.save(); ctx.globalAlpha = hvGZ; ctx.drawImage(c, m.x(S.kamer[0]), m.y(S.top), c.width / 240 * m.A, c.height / 240 * m.A);
+  ctx.save(); ctx.globalAlpha = hvGZ; ctx.fillStyle = 'rgb(28,22,18)'; ctx.fillRect(m.x(S.kamer[0]) - 1, m.y(S.top), 0.03 * m.A, 0.78 * m.A); ctx.drawImage(c, m.x(S.kamer[0]), m.y(S.top), c.width / 240 * m.A, c.height / 240 * m.A);
   if (hvStroomt && hvNat > 0.3) for (const [x, b, a] of [[0.075, 0.075, 0.7], [0.165, 0.05, 0.6]]) hvDun(stadNu() + x * 9, m.x(S.kamer[0] + x), m.y(1.39 - x * 0.2), b * m.A, 1.15 * m.A, a * hvGZ, 0.36, 0.62);   // een dun straaltje over de rand van het gat
-  if (hvG.fase === 'val'){ ctx.globalAlpha = 1; ctx.beginPath(); ctx.rect(m.x(24), m.y(0.60), 9 * m.A, 5 * m.A); ctx.clip(); hvGAmir(m); } ctx.restore();
+  if (hvG.golf || hvG.fase === 'val'){ ctx.globalAlpha = 1; ctx.beginPath(); ctx.rect(m.x(24), m.y(0.60), 9 * m.A, 5 * m.A); ctx.clip(); hvGGolf(m); if (hvG.fase === 'val') hvGAmir(m); }
+  if (hvG.fase === 'bak' && hvG.k != null){ ctx.beginPath(); ctx.rect(m.x(S.kamer[0]), m.y(S.top), 3 * m.A, 3 * m.A); ctx.clip(); hvGAmir(m); }   // wat van hem al door het gat steekt
+  ctx.restore(); hvGDTeken(m);
 }
 function hvBijPlank(x){ return Math.abs(vhA(x) + HAVEN.nul - HAVEN.plank.x) < HAVEN.plank.vang; }
 // ---- het geluid van het rad ----
@@ -69388,7 +69432,7 @@ function hvBakkenStap(dt){
     if (b.n){ const deel = b.n, uit = b.mx - p.x; if (b.raak < 0.05) b.om += (uit >= 0 ? 0.35 : -0.35); b.vol = Math.min(1, b.vol + d * 0.85 * deel); b.om += (uit * 6 * deel + (Math.random() - 0.5) * 5) * d; }
     b.raak += (b.n - b.raak) * Math.min(1, d * 9); { const l = hvBakPunt(p, b, -0.46, R.mond)[0], rr = hvBakPunt(p, b, 0.46, R.mond)[0]; hvPlonsStap(b.spat, b.n > 0, d); if (l > S.x + HV_SPAT * 0.7 || rr < S.x - HV_SPAT * 0.7) b.spat = hvPlonsNieuw(); } b.over += ((b.vol >= 1 ? b.n : 0) - b.over) * Math.min(1, d * 3);
     const wiebel = 0.05 * hvV * Math.sin(t * 2.1 + i * 1.9) + 0.03 * hvV * Math.sin(t * 3.3 + i * 4.1) + 0.012 * Math.sin(t * 1.3 + i), om0 = b.om, giet0 = b.giet;
-    b.om += (-R.slag * R.slag * (b.th - R.kant * 1.15 * k * k * (3 - 2 * k) - wiebel) - (onder ? 5 : R.rem) * b.om) * d; b.th += b.om * d;
+    b.om += (-R.slag * R.slag * (b.th - (hvG.fase === 'bak' && i === HAVEN.geheim.bak ? 0 : R.kant * 1.15 * k * k * (3 - 2 * k)) - wiebel) - (onder ? 5 : R.rem) * b.om) * d; b.th += b.om * d;
     const kip = b.th * R.kant; b.giet = 0; if (b.vol > 0 && kip > 0.42){ b.giet = Math.min(1, (kip - 0.42) * 2.4) * Math.min(1, b.vol * 3); b.vol = Math.max(0, b.vol - b.giet * d * 0.6); }
     if (giet0 <= 0.25 && b.giet > 0.25) hvKlSpeel('leeg');
     b.top = Math.max(b.top || 0, Math.abs(b.om)); if (om0 * b.om < 0){ if (b.top > 0.45 && p.h > -75 && p.h < 20 && t - hvKl.piepT > HAVEN.geluid.piepWacht){ hvKl.piepT = t; hvKlSpeel('piep'); } b.top = 0; }   // op het keerpunt van een flinke zwaai
@@ -69546,12 +69590,13 @@ function hvRadTeken(m, t){
   draai(im, 0, 0, 1);
   // de straal valt vóór het rad langs, in hetzelfde vlak als de bakken: die hangen aan de voorkant en vangen hem op
   hvValTeken(m, t, hvStroomt && nat > 0.6);
+  hvGBalk(m);
   // de bakken, met een laagje water op de rand; wat er te veel in valt loopt over, en onderaan gieten ze leeg
   for (let i = 0; i < R.n; i++){
     const b = hvBakken[i]; if (!b) continue; const p = hvBakPlek(i); hvSpatTeken(m, t + i * 0.4, p, b);
     if (b.vol > 0.7 && Math.abs(b.th) < 0.35){ const l = hvBakPunt(p, b, -0.47, R.mond + 0.02), r = hvBakPunt(p, b, 0.47, R.mond + 0.02), z = (b.vol - 0.7) / 0.3 * 0.03, g = 0.35 * Math.sin(t * 4 + i) * Math.min(1, 0.3 + Math.abs(b.om)); ctx.save(); ctx.fillStyle = 'rgb(112,170,180)'; ctx.strokeStyle = 'rgb(222,240,240)'; ctx.lineWidth = Math.max(1, 0.01 * m.A); ctx.beginPath(); ctx.moveTo(m.x(l[0]), m.y(l[1]));
       ctx.bezierCurveTo(m.x(l[0] + 0.12), m.y(l[1] - z * (1.5 + g - b.th * 3)), m.x(r[0] - 0.12), m.y(r[1] - z * (1.5 - g + b.th * 3)), m.x(r[0]), m.y(r[1])); ctx.fill(); ctx.stroke(); ctx.restore(); }   // vol: het water staat bol op de rand en klotst mee
-    hvGietTeken(m, t + i, p, b); if (i === HAVEN.geheim.bak && hvG.fase === 'bak'){ hvGAmir(m); const q = hvBakPunt(p, b, 0, R.mond + 0.05); hvPlonsBeeld(hvG.plons, 0, m.x(q[0]), m.y(q[1]), 0.62 * m.A, 0.40 * m.A, 0.05, 0.9, 0.9); } hvBakTeken(m, i, imgReady(bi) && bi, 0, 0, 1); hvOverTeken(m, t, p, b, i);
+    hvGietTeken(m, t + i, p, b); if (i === HAVEN.geheim.bak && hvG.fase === 'bak'){ ctx.save(); hvGBakKnip(m, p, b); hvGAmir(m); ctx.restore(); const q = hvBakPunt(p, b, 0, R.mond + 0.05); hvPlonsBeeld(hvG.plons, 0, m.x(q[0]), m.y(q[1]), 0.62 * m.A, 0.40 * m.A, 0.05, 0.9, 0.9); } hvBakTeken(m, i, imgReady(bi) && bi, 0, 0, 1); hvOverTeken(m, t, p, b, i);
   }
   hvDrupTeken(m);
 }
@@ -101659,8 +101704,8 @@ function loop(now){
       ctx.translate(-W / 2, -groundY);
     }
     vaBeeld = vaToon();                              // de vuurspuwer in zijn eigen beelden, of null (VA)
-    const rolF = vaBeeld ? -1 : rolFrame();
-    const rolImg = rolF >= 0 ? (rol.tenue && rolTenueImgs[rol.tenue] ? rolTenueImgs[rol.tenue].rol
+    const rolF = vaBeeld ? -1 : hvGWeg() && hvG.rf >= 0 ? hvG.rf : rolFrame();   // hvG: hij rolt uit de bak van het waterrad
+    const rolImg = rolF >= 0 ? (!rol ? spear ? rolImgs.met : rolImgs.zonder : rol.tenue && rolTenueImgs[rol.tenue] ? rolTenueImgs[rol.tenue].rol
                                : rol.met ? rolImgs.met : rolImgs.zonder)[rolF] : null;
     const useRol0 = !!(rolImg && rolImg.complete && rolImg.naturalWidth);
     const rwF = rolW ? Math.min(ROL_WORP.n - 1, rolWorpFrame()) : -1;
