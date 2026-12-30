@@ -17,8 +17,8 @@ De tijden zijn die van de film; de treffer is `TR`, 0,56 s.
 | `TX` | 2,36 | vroem: de bandiet staat in brand |
 | `TR2` tot `TU` | 2,78 tot 3,22 | hoofd omlaag, tweede hand erbij, de fakkel er met een ruk uit |
 | `TS`, `TV` | 4,17 en 4,97 | hij valt achterover en ligt |
-| `TV` + 0,25 | 5,22 | de vlammen doven, hij wordt grijs en valt in 1,35 s tot as uiteen (`BRB.as`) |
-| `EIND` | 6,12 | de speler heeft Amir terug; de laatste as waait nog tot ongeveer 8 s weg, en dan is hij uit het spel |
+| `TV` + 0,5 | 5,47 | de vlammen zijn bijna uit, hij is grijs en verwaait in 2,1 s tot as (`BRB.as`) |
+| `EIND` | 6,12 | de speler heeft Amir terug; de laatste as waait nog tot ongeveer 10 s weg, en dan is hij uit het spel |
 
 ## Hoe het werkt
 
@@ -35,8 +35,8 @@ De tijden zijn die van de film; de treffer is `TR`, 0,56 s.
   - het masker van de as wordt bij het laden gemaakt en niet meer van het scherm teruggelezen; vonken gaan met drie lijnen per beeld;
   - light mode (`BRB_LICHT`): eigen bladen op 55% in `licht/`, 20 keer per seconde, minder rook, vonken en asvlokken;
   - haalt een ander toestel tijdens de film geen 42 beelden per seconde, dan schakelt hij vanzelf naar de lichte opbouw (`fin.zuinig`, `finStap`).
-- **As** (`finAsMaak`, `finAsKaart`, `finAsTeken`): een masker met een grillige rand vreet hem vanaf de wond naar buiten op, met een gloeiende rand.
-  Waar hij verdwijnt komen vlokken los die uitdoven en wegwaaien. Ook zijn zwaard verdwijnt. Er blijft geen lijk om weg te vegen.
+- **As** (`finAsMaak`, `finAsKaart`, `finAsTeken`): hij laat van zijn voeten naar zijn hoofd los in schilfers en gruis, die met de wind over hem heen omhoog trekken
+  (Tom, 30-12-2026: "bijna zoals bij Avengers"). De vlokken worden per kleur in een keer getekend, dus 2100 stuks kosten maar een paar tekenopdrachten. Ook zijn zwaard verdwijnt. Er blijft geen lijk om weg te vegen.
 - **Outfit**: Amir draagt in de film altijd Baobab Smoke. Voor de andere outfits moeten er nog kleuren bij.
 
 ## Bouwen
