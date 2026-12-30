@@ -120,6 +120,8 @@ Piercer gaat er in een keer doorheen, en een steek van dichtbij is ook genoeg.
 
 **Nieuw: alle winkels naast elkaar (Stad 28, All the shops in a row).** De winkels van Duka en Bibi Shani in Ishmul, The Raid en Kofara, deur na deur. Je vindt hem onder City tests.
 
+**Nieuw: de kelder van Kofara (Stad 29, The cellar of Kofara).** Een donkere kelder met een lamp en een fakkel, waar Jalusi zaken doet: hij loopt van zijn tafel naar Kivuli en daarna naar Jeradi, met stemmen. En er zit een rat. Je vindt hem onder City tests.
+
 **Nieuw: de winkels van Duka en Bibi Shani met diepte (Stad 23).** Loop in Stad 23 voorbij de drie hutten: daar hebben Duka en Bibi Shani elk een stadshuis en een koepelhut, en daarachter samen een huis uit Kofara, met Duka beneden en Bibi Shani boven. Spring bij de onderste tree om de trap op te gaan. Druk op E bij de deur, en binnen op E bij Duka of Bibi Shani om te kopen; je begint met 60 goud. Staat Duka met zijn rug naar je toe, dan kun je achter zijn toonbank springen en naar het doek sluipen. Met de knop linksboven maak je het dag, avond of nacht. Een proef: in Co-op zijn de winkels nog hetzelfde. Je vindt hem onder City tests.
 
 **Nieuw: kamers met diepte (Stad 23, Rooms with depth).** Een proef met binnenruimtes die net als buiten uit lagen bestaan. Druk op E bij de deur van het eerste huis, of loop door naar de drie hutten op de savanne: een koepelhut met een rookgat, een ronde hut met een rieten dak en een hoge koepelhut met twee verdiepingen (druk op E bij de ladder). Binnen loop je aan het eind van een kamer zo de volgende in, en bij een houten deur druk je op E. Je vindt hem onder City tests.

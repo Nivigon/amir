@@ -1,0 +1,67 @@
+// De nieuwe kelder van Kofara (Stad 29, VHN): begint hij onder aan de trap, klinken de acht stemregels op hun tijd en op volgorde, komt de
+// rat langs alle routes, kun je praten (en niet midden in een gesprek), kom je de trap op en weer naar binnen, en houdt Stad 24 de oude kelder?
+//
+//   node tools/kelder_kofara_test.js               alles (ongeveer een halve minuut)
+//   node tools/kelder_kofara_test.js foto <map>    schermbeelden van 1920x1080 van alle momenten in <map>
+const fs = require('fs'), path = require('path'), http = require('http'), { chromium } = require('playwright');
+const ROOT = path.resolve(__dirname, '..'), deel = process.argv[2] || 'alles', map = process.argv[3] || '.';
+const T = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.mp3': 'audio/mpeg' };
+let mis = 0;
+const zeg = (ok, naam, uit) => { if (!ok) mis++; console.log((ok ? 'OK    ' : 'FOUT  ') + naam + (uit !== undefined ? '  ' + JSON.stringify(uit) : '')); };
+async function start(b, eigen, level, w, h){
+  const p = await b.newPage({ viewport: { width: w, height: h } }), fout = [];
+  p.on('pageerror', e => fout.push(e.message)); p.on('response', r => { if (r.status() >= 400 && r.url().startsWith(eigen)) fout.push(r.status() + ' ' + r.url().slice(eigen.length)); });
+  await p.goto(eigen + '/index.html');
+  await p.waitForFunction(() => typeof setLevel === 'function' && typeof STAD_LEVELS !== 'undefined', null, { timeout: 60000 }); await p.waitForTimeout(1000);
+  await p.evaluate(l => { setLevel(STAD_LEVELS.findIndex(q => q.name.startsWith(l + ':')), STAD_LEVELS); beginPlay('medium'); }, level);
+  await p.waitForFunction(() => running && !laadWacht && vhStartLv === level, null, { timeout: 90000 }); await p.waitForTimeout(500);
+  return { p, fout };
+}
+(async () => {
+  const s = http.createServer((q, r) => { const p = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (!p.startsWith(ROOT)){ r.writeHead(403); return r.end(); }
+    fs.readFile(p, (e, d) => { if (e){ r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': T[path.extname(p)] || 'application/octet-stream' }); r.end(d); }); });
+  await new Promise(o => s.listen(0, '127.0.0.1', o));
+  const b = await chromium.launch(), eigen = 'http://127.0.0.1:' + s.address().port;
+  if (deel === 'foto'){
+    fs.mkdirSync(map, { recursive: true }); const { p, fout } = await start(b, eigen, 'Stad 29', 1920, 1080);
+    // naam, plek van Amir (Amir), tijd in de ronde, route en tijd van de rat
+    for (const [n, a, t, r, rt] of [['start', null, -1], ['kivuli', 7.6, 9.5], ['munt', 7.6, 10.6], ['wuift', 7.6, 20], ['loopt', 7.6, 24.5, 5, 2], ['jeradi', 7.4, 34], ['bang', 7.4, 39.5], ['aren_t', 7.4, 44, 4, 1.4], ['oogjes', 7.6, 53, 6, 0.6]]){
+      await p.evaluate(([a, t, r, rt]) => { if (a != null){ world = vhkX(a); ph = camFloor = vhkGrond(world); camEase = null; camVast = true; } if (t >= 0) vhnS.t = t; if (r != null) vhnS.rat = { r, t: rt, duur: 9 }; }, [a, t, r, rt]);
+      await p.waitForTimeout(250); await p.screenshot({ path: path.join(map, n + '.png') });
+    }
+    zeg(!fout.length, 'geen fouten of 404', fout.slice(0, 5));
+  } else {
+    const nieuw = async () => {
+      const { p, fout } = await start(b, eigen, 'Stad 29', 800, 450), K = p.keyboard;
+      zeg(await p.evaluate(() => vhkNu() && Math.abs(vhkA(world) - VKELDER.aankomst) < 0.05 && Math.abs(ph - vhkGrond(world)) < 1), 'begint in de kelder, op de trap', await p.evaluate(() => ({ kelder: vhkNu(), a: +vhkA(world).toFixed(2), h: Math.round(ph), grond: Math.round(vhkGrond(world)) })));
+      zeg(await p.evaluate(() => vhKnop == null || vhKnop.style.display === 'none'), 'geen knop voor dag en nacht');
+      // de klok vier keer zo snel: een hele ronde
+      await p.evaluate(() => { window.G = []; window.RR = new Set(); const o = vhnSpeel; vhnSpeel = (n, a, v) => { G.push([n, +vhnS.t.toFixed(1)]); return o(n, a, v); }; const st = vhnStap; vhnStap = dt => { for (let i = 0; i < 4; i++) st(dt); if (vhnS.rat) RR.add(vhnS.rat.r); }; vhnS.wacht = 0; world = vhkX(7.6); ph = camFloor = 0; });
+      await p.waitForFunction(() => vhnS.t > 9 && vhnS.t < 20, null, { timeout: 20000 });
+      zeg(await p.evaluate(() => { world = vhkX(8.9); return vhkE(world, 0) === null; }), 'geen E bij Kivuli zolang Jalusi met hem praat');
+      zeg(await p.evaluate(() => { world = vhkX(5.3); const e = vhkE(world, 0); return e && e.wie === 'jeradi'; }), 'wel E bij Jeradi');
+      const f0 = await p.evaluate(() => filterTraagTot);
+      await p.waitForFunction(() => vhnS.t < 0 && G.filter(g => g[0] !== 'rat').length >= 8, null, { timeout: 40000 });
+      const g = await p.evaluate(() => G.filter(g => g[0] !== 'rat').map(g => g[0])), ver = ['jalusi_voor_jou', 'kivuli_geen_vriend', 'jalusi_favoriet', 'kivuli_vertrekt', 'jalusi_havenmeester', 'jeradi_leugens', 'jalusi_vrienden', 'jalusi_toch'];
+      zeg(JSON.stringify(g) === JSON.stringify(ver), 'acht regels, op volgorde, elk een keer', g.length);
+      zeg(await p.evaluate(() => filterTraagTot) === f0, 'geen dure filters (slow in F9)');
+      await p.evaluate(() => { vhnS.wacht = 99; }); await p.waitForFunction(() => RR.size >= 7, null, { timeout: 40000 }).catch(() => {});
+      zeg(await p.evaluate(() => RR.size) === 7, 'de rat loopt al zijn routes', await p.evaluate(() => [...RR].sort()));
+      zeg(await p.evaluate(() => { world = vhkX(8.9); const e = vhkE(world, 0); if (!e || e.wie !== 'kivuli') return false; vhkPraat('kivuli'); return vhkZeg.t > 0; }), 'na het gesprek kun je met Kivuli praten');
+      await p.evaluate(() => { world = vhkX(11.5); ph = camFloor = 0; onGround = true; }); await K.down('ArrowRight'); await p.waitForFunction(() => vhkA(world) > VKELDER.uit + 0.1, null, { timeout: 9000 }); await K.up('ArrowRight');
+      zeg(await p.evaluate(() => Math.abs(ph - vhkGrond(world)) < 3 && vhkE(world, ph).soort === 'uit'), 'de trap op, en bovenaan kun je eruit');
+      await K.press('e'); await p.waitForFunction(() => !vhkNu(), null, { timeout: 6000 }).catch(() => {}); await p.waitForTimeout(800);
+      zeg(await p.evaluate(() => !vhkNu() && !vhnS.in), 'E brengt hem naar de hof, en beneden is het stil');
+      await K.press('e'); await p.waitForFunction(() => vhkNu() && vhnS.in, null, { timeout: 6000 }).catch(() => {});
+      zeg(await p.evaluate(() => vhkNu() && vhnS.in), 'en met E weer naar binnen');
+      zeg(!fout.length, 'geen fouten of 404', fout.slice(0, 5));
+    }, oud = async () => {
+      const { p, fout } = await start(b, eigen, 'Stad 24', 800, 450);
+      await p.evaluate(() => { vhkWie = ['kivuli']; world = vhkX(7.6); ph = camFloor = 0; }); await p.waitForTimeout(700);
+      zeg(await p.evaluate(() => !vhnLv() && vhkNu() && !!vhkBaks && !vhnIms && level.fakkels.filter(f => f.vhk).length === 7), 'Stad 24 houdt de oude kelder, met zeven fakkels');
+      zeg(!fout.length, 'Stad 24: geen fouten of 404', fout.slice(0, 5));
+    };
+    await Promise.all([nieuw(), oud()]);
+  }
+  await b.close(); s.close(); console.log(mis ? mis + ' fout' : 'alles goed'); process.exit(mis ? 1 : 0);
+})();

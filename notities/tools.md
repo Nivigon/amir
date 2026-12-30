@@ -246,6 +246,11 @@ Op een telefoon: `node tools/kofara_tel_test.js` tikt door het menu, telt de gel
 `node tools/kofara_groot_test.js` loopt Stad 26 af: de knop Map, de grens van klein Kofara, door tot de rotswand, via de kraam de galerij op,
 en dichtzetten terwijl hij links staat. `--breed`, `--hoog` en `--shots map` mogen erbij.
 
+## De nieuwe kelder van Kofara: tools/kelder_kofara_test.js
+
+`node tools/kelder_kofara_test.js` (ongeveer een halve minuut): begint Stad 29 onder aan de trap, klinken de acht stemregels een keer en op volgorde, loopt de rat al zijn
+routes, kun je praten (niet midden in een gesprek), kom je de trap op en weer naar binnen, en houdt Stad 24 de oude kelder? Met `foto <map>` schermbeelden van 1920x1080.
+
 ## The Dye Court: tools/verfhof_test.js
 
 `node tools/verfhof_test.js` (ruim een minuut; `lopen`, `links`, `luifel`, `kamers`, `kelder` of `speer` voor een deel): loopt Stad 24 af en meet elk beeld of Amir op de looplijn

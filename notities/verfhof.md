@@ -113,6 +113,22 @@ Controleren: `node tools/verfhof_test.js` (ruim een minuut), en `foto <map>` era
   slaat de kelder over: hij heeft zijn eigen licht. 's Nachts is de bundel zwak en blauw.
 - **Camera.** Het beeld staat stil in de hoogte (`VKELDER.kijk`) en stopt links en rechts bij de buitenkant van de muren (`binnenCamKlem`).
 
+### De nieuwe kelder (Stad 29, `VHN`, namen met `vhn`; proef, 30-12-2026)
+
+- **Alleen met `verfhof.nieuweKelder`** (`vhnLv`). De kamer, de trap, de plekken en de camera zijn die van `VKELDER`; het beeld, het licht en de mensen zijn van `VHN`. Zonder die
+  vlag verandert er niets: Stad 24 en Co-op houden de oude kelder.
+- **Het beeld** bestaat uit gebakken lagen in `design/stad/verfhof/kelder/nieuw/` (achterwand, vloer, achter, voor, zij, tafel, lamp). Schaduw en licht van de kamer zitten in de
+  plaat; de zijkanten van de nissen (`zij`) schuiven mee met de camera. Verfstralen, druppels, vlam en lamp bewegen in de code. Geen wind (`drawWind`).
+- **Licht op personen** (`vhnTint`, `vhnBronnen`, `vhnSchaduw`): elk beeld opnieuw per plek, uit de fakkel, de lamp en het daglicht op de trap. Wie lichte kleren draagt (Jalusi)
+  heeft een lagere ondergrens, anders licht hij op in het donker. De schaduw valt van het licht af.
+- **De ronde** (`vhnPlan` legt hem een keer vast, `vhnStap` speelt hem af): Jalusi telt aan tafel, pakt zijn mand, koopt iets van Kivuli (die gooit de munt op en wuift hem weg),
+  probeert het bij Jeradi en loopt terug. Daarna 22 tot 40 s rust (`VHN.rust`). Zolang iemand in gesprek is (`vhnBezig`) kan Amir niet met hem praten.
+- **De rat** (`vhnRat`): zeven routes, ook vooraan langs en door het valhek; achter het hek zie je alleen oogjes.
+- **Stemmen** staan in `sounds/kelder/`, de volle opnames in `bron/` daarnaast. Het laatste wolkje van Jalusi ("...aren't we?") is klein en trilt.
+- **Schoen.** In `enemies/jasusi/loop` is de achterste schoen in zeven beelden grijsgroen; `loop_kelder/` heeft die beelden hersteld en wordt alleen hier gebruikt.
+- **Bouwen.** Scripts in `design/stad/verfhof/kelder/nieuw/bron/scripts/`: `pas5`, `negen_knip2`, `beeldje`, `bouw_spel` (LG=laag_s1 HEK=.68 NEGEN=1 PLUS=1 TACHTER=1), `bouw_zicht` (LG=laag_s1
+  UIT=laag_spel). De paden erin zijn die van de werkplek van toen. Test: `node tools/kelder_kofara_test.js`.
+
 ### Het nieuwe linkerdeel (gebouwd op 27-12-2026)
 
 Gekozen in mockups en op de proefpagina "Indeling Kofara". Maten in Amir; ze staan in de props van `STAD_26` als `huis` en `uit`.
