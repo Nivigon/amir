@@ -118,7 +118,7 @@ Controleren: `node tools/verfhof_test.js` (ruim een minuut), en `foto <map>` era
 Gekozen in mockups en op de proefpagina "Indeling Kofara". Maten in Amir; ze staan in de props van `STAD_26` als `huis` en `uit`.
 Alle platen: `python3 tools/kofara_links_bak.py` (de holen en `design/stad/kofara/`, `PROPS` met `kof_`).
 
-- **De toren** is een eenzame, verlaten plek: vier hoog, rechts een afgebroken zijmuur met het puin tegen zijn voet (niet voor de kale boom), links een takel met mand boven de kraam, puin, een takkenbos,
+- **De toren** is een eenzame, verlaten plek: vier hoog, rechts een afgebroken zijmuur met laag, uitgezakt puin in de leemkleur van de muur tegen zijn voet (`kof_puin_muur`, `tools/puin_muur.py`; niet voor de kale boom), links een takel met mand boven de kraam, puin, een takkenbos,
   een kruik en droog gras. Geen tweede ruine op de achtergrond en geen groene boom ernaast.
 - **Links van het linkerhuis:** rotshol 2,65; rotsen waar Amir stopt 3,5; beeldgrens van klein Kofara 3,4; kale boom 4,56; toren 6,8.
   De beeldgrens is `RGRENS.zicht` (-0,1). De rotsversperring zelf valt daardoor buiten beeld en Amir staat bij de grens tegen de beeldrand.
