@@ -1,6 +1,6 @@
 // Joyembe (JOY) en de Mystery Mission (MIS) in Joyembe: Test 1: de envelop kopen en openen, het venster met de woorden en de stem, de
 // zijmelding, het aanlopen met wachten en raaf, de halve schildklappen, zijn dolken en zijn zwaard, zijn dood, het questlog, de zak en
-// het mislukken. node tools/joyembe_test.js [map voor de afdrukken] [--deel missie|gevecht|wacht|mislukt|sjaal|muur|fc|jaag|ring|keuze|sandbox|survival|ronde|beloning] [--klein]
+// het mislukken. node tools/joyembe_test.js [map voor de afdrukken] [--deel missie|gevecht|wacht|mislukt|sjaal|muur|fc|jaag|ring|zit|keuze|sandbox|survival|ronde|beloning] [--klein]
 // --klein: een venster van 960x540 en een leeg plaatje voor alle figuren die niet bij de missie horen: veel sneller op een trage machine
 // (voor survival, ronde en beloning; de afdrukken maak je zonder)
 // Alleen in Survival op Kofara: survival (de zak met enveloppen, de planning, het kistje, openen), ronde (de ronde waarin hij komt, zonder
@@ -157,6 +157,21 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
     kijk(await tot(() => ['aanloop', 'duik'].includes(rosaJ.fase), 15000), 'ze jaagt mee'); kijk(await tot(() => rosaJ.duiken > 0, 6000), 'en haar duik raakt', await ev(() => window.bt && [bt.hp, bt.maxHp])); await ev(() => { bandieten.length = 0; }); kijk(await tot(() => rosaJ.fase === 'zit', 15000), 'daarna landt ze weer');
     kijk(await ev(() => { const k = ringAf(0); return k === 'raaf' && raafHeen.length === 1 && !rosaAan() && invLijst().includes('ring_raaf'); }), 'Take off: terug in de tas, en ze vliegt weg');
     await ev(() => ringOmdoen('raaf')); kijk(await tot(() => rosaJ.fase === 'zit', 12000), 'opnieuw om: ze komt aanvliegen');
+  }
+  // Rosa op zijn schouder in elke beweging, per wapen: in een aanval, rol of worp mag ze los boven hem vliegen, verder zit ze in elk beeld
+  if (doe('zit')) for (const w of ['speer', 'stok', 'vuur'].filter(k => !wapen || k === wapen)){
+    await ev(() => { if (running) toMenu(); duoKeuze.kit = {}; setLevel(1, JOY_LEVELS); runReset(); startKeuze(() => beginPlay('normal')); }); await p.click('#dkwapen button[data-w=' + w + ']'); await p.click('#dkstart');
+    await p.waitForFunction(() => running && !laadWacht && !paused, null, { timeout: 120000 });
+    await ev(() => { level.joyMuur = false; level.joyRing = null; rosaLaad(); ringKrijg('raaf'); ringOmdoen('raaf'); });
+    await tot(() => rosaJ.fase === 'zit' && rosaPlekNu(), 30000);
+    await ev(() => { window.RZ = {}; const oud = rosaStap; rosaStap = function(dt){ const N = rosaPlekNu(), m = vuurAan() ? vaNu.set : /karakters\/amir\/(?:mkuki_spel\/)?(.+)\/([^/]+?)\.png/.exec(window.RZb || ''), k = vuurAan() ? m : m && m[1]; if (k){ const q = RZ[k] || (RZ[k] = { zit: 0, los: [] }); if (N && N.e && (vuurAan() || N.set === 'zit')) q.zit++; else { const n = vuurAan() ? vaNu.f : m[2]; if (!q.los.includes(n)) q.los.push(n); } } oud(dt); };
+      const vang = rosaSpeerVang; rosaSpeerVang = function(img){ window.RZb = pvpBron(img) || ''; vang.apply(this, arguments); }; });
+    const houd = async (k, ms) => { for (const q of [].concat(k)) await p.keyboard.down(q); await wacht(ms); for (const q of [].concat(k)) await p.keyboard.up(q); await wacht(250); };
+    await wacht(1500); await houd('ArrowLeft', 1500); await houd('ArrowRight', 1500); await houd('ArrowDown', 900); await houd(['ArrowDown', 'ArrowLeft'], 1800); await houd('ArrowUp', 900); await houd(['ArrowUp', 'ArrowRight'], 900);
+    await ev(() => { hurtPlayer(true, 0.5); }); await wacht(1200);
+    if (w === 'speer'){ await ev(() => mkFlex()); await wacht(2600); await schiet('zit_flex'); await wacht(4500); await ev(() => { spear = false; }); await houd('ArrowLeft', 1500); await houd('ArrowDown', 700); await ev(() => { spear = true; }); }
+    const r = await ev(() => RZ), MAG = /aanval|rol|worp|slag|draai(slag|terug)|laag|blok|grondklap/, mis = Object.keys(r).filter(k => r[k].los.length && !MAG.test(k));
+    kijk(!mis.length && Object.keys(r).length > 4, w + ': Rosa zit in elk beeld buiten een aanval, rol of worp', mis.length ? mis.map(k => [k, r[k].los]) : Object.keys(r).map(k => k + ' ' + r[k].zit).join(', '));
   }
   if (doe('fc')){                                     // Full Circle op een wacht: hij slaat mis, Amir steekt en dat wordt de draai
     await ev(() => { if (running) toMenu(); setLevel(1, JOY_LEVELS); runReset(); beginPlay('normal'); }); await p.waitForFunction(() => running && !laadWacht && !paused, null, { timeout: 120000 });
