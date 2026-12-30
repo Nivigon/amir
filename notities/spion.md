@@ -331,6 +331,16 @@ Tom: een extra straat in The Back Streets die om hem draait. Eerst als testlevel
   tijdens deel 1, een beeld per keer, zodat de markt niet hapert.
 - Nakijken: `node tools/jasusi_deal_test.js [uitmap] [film]`.
 
+## Straat 8 (The Night Market)
+
+Tussen ronde 1 en 2 (`naHl: 0`: een spawn die pas komt als die hinderlaag vrij is). **Easy**: hij staat bij de ton (9 s). **Normal**: dezelfde ton (8 s), plus drie
+burgers van wie er een de spion is. **Nightmare**: geen ton en geen burgers, hij duikt twee keer op in een wolkje stof en valt aan, nooit binnen 2,2 Amir van je.
+
+- Een burger, of een spion bij een ton, houdt een hinderlaag niet tegen (`hinderVechtKlaar`), en midden in een ronde onthult een burger zich niet.
+- Een spawn met `sloopt` wordt niet afgestreept als een speler er ver vandaan is: samen deed een maat die achterbleef dat, en dan kwam hij nooit.
+- `ton` in een spawn wijst naar de plek in `tonnen`; `wijkZwaar` schuift dat mee als een modus tonnen weglaat.
+- Nakijken: `node tools/jasusi_straat8_test.js [uitmap] [modi]`, samen `node tools/mptest.js --wijk --spelers 2 --levels 8-8 --deel markt --zwaar normal`.
+
 ## Co-op
 
 `jasusis` staat in `MPC_LIJSTEN` (de stand gaat naar de gasten), de update is gewikkeld met `mpcUpdate` (de host denkt per

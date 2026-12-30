@@ -3921,6 +3921,22 @@ async function wijkProef(R, zwaar, van, totM){
         await foto('truc');
       }
     }
+    if (opt('--deel', '') === 'markt' && i === 7){       // straat 8: Jasusi na ronde 1, op het scherm van de gast
+      await veilig(true); for (const p of allen) await p.evaluate(() => hinderVrijLokaal(0));
+      await naar(H.page, -3400); await naar(G.page, -3500);
+      if (zwaar === 'nightmare') meld(await tot(G.page, () => jasusis.some(s => !s.vermom && jasLeeft(s)), null, 12000), 'hij duikt op, ook bij de gast');
+      else {
+        if (zwaar === 'normal'){
+          meld(await tot(G.page, () => jasusis.filter(s => s.vermom && s.state === 'goed').length > 1, null, 12000), 'de gast ziet de burgers');
+          const waar = await H.page.evaluate(() => { const s = jasusis.find(s => s.vermom && !s.vrede && s.state === 'goed'); return s && s.x; });
+          if (waar != null) await naar(G.page, waar + 150);   // hij wandelt: loop naar hem toe
+          meld(await tot(G.page, () => jasusis.some(s => s.vermom && s.state !== 'goed'), null, 15000), 'een burger onthult zich bij de gast'); await foto('straat8_doek');
+        }
+        await naar(G.page, -4330); meld(await tot(G.page, () => jasusis.some(s => s.state === 'sabo'), null, 12000), 'hij saboteert de ton bij de gast'); await wacht(900); await foto('straat8_ton');
+        meld(await tot(G.page, () => { const t = tonnen.find(t => t.src === level.tonnen[level.tonnen.length - 1]); return !t || t.weg; }, null, 20000), 'te laat: de ton is ook bij de gast stuk');
+      }
+      einde(); return;
+    }
     if (opt('--deel', '') === 'markt'){                  // straat 7: de gast loopt alleen de markt op, en een burger bij hem blijkt de spion
       await veilig(true); for (const p of allen) await p.evaluate(() => { if (dealS) dealS.fase = 'markt'; });
       await naar(H.page, -4700); await naar(G.page, -5300); await wacht(900);

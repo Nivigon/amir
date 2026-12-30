@@ -59,8 +59,12 @@ De beelden, geluiden en het opvliegen komen van de raaf uit `notities/raaf.md`. 
 - **Raken** (`joyRosaGeraakt`, `JOY.rosaRaak`): alles van Amir raakt hem, behalve de lage zwaai (die gaat over de grond, Tom), vijanden nooit. Steek, slag, duw en schouderstoot: in de tekenlus van de bandieten
   (`joyRosaSteek`: wie voor Amir laag genoeg is, want de speer gaat op borsthoogte onder hem door; gemeten: steken in de eerste 0,2 s van de duik raakt). Een worp raakt hem
   overal. De fakkel en het vuur van Torch: `joyRosaVeeg` in `vsKegel` en de klap. De slangen, mieren en zak van Kivuli liggen op de grond en komen niet bij hem.
-- **Geen levensbalk** (die zou misleiden): een korte stop, een witte flits (`raafWitTeken`), een ster (`joyRosaSter`) en veren. Een treffer is genoeg: `schok`, `vlucht` naar een boom en
-  dan `boom`, de rest van het gevecht (`joyRosaUit`). Is Joyembe dood, dan `af`, een rondje en hij landt op hem.
+- **Drie levens** (`JOY.rosaLeven`, `R.hp`, Tom 30-12-2026), met een klein balkje boven haar (`joyRosaBalk`). Een klap: een korte stop, een witte flits (`raafWitTeken`), een ster (`joyRosaSter`),
+  veren en een leven eraf; daarna `inv` s niet nog eens. Heeft ze er dan nog twee, dan vecht ze door (`schok`, `klim`, `cirkel`).
+- **Op haar laatste, rode leven is ze veilig**: ze duikt niet meer, is niet meer te raken en gaat hoog in een boom zitten (`vlucht`, `boom`). Vliegt er een speer op haar af (`joyRosaDreigt`),
+  dan wipt ze op en landt ze op dezelfde tak (`hop`). Komt Amir binnen `schuw`, dan schiet ze naar een andere tak (`joyRosaSchiet`), of het beeld uit tot er weer een veilige tak in beeld is (`weg`).
+- **Joyembe dood**: ze is geen vijand meer. Het balkje is weg en niets raakt haar. `af`, een rondje en ze landt op hem.
+- **Een tiende groter in de lucht** (`rosaLeven.groot`) dan op een schouder, ook op zijn lijk en ook als raaf van de ring (`rosaMaat`); ze groeit in `groei` s.
 - **De zitplekken** (`JOY.rosaPlek`, `joyRosaBoom`): vaste plekken per prop, [dx, h] in Amir, op 1920 x 1080 vier keer ingezoomd nagekeken. Ze gelden bij `s: 1, f: 0`. De getallen van
   `KOE.plek` kloppen hier niet (andere maat van de boom). Een nieuwe boom of een huis: zet er een plek bij en kijk ingezoomd of zijn poten op de tak staan. Geen plek in beeld: `weg`, het beeld uit.
 - Joyembe dood: Rosa maakt nog een rondje en landt op hem. Pas daarna is het level uit (`joyTestStap`).
@@ -75,7 +79,7 @@ De beelden, geluiden en het opvliegen komen van de raaf uit `notities/raaf.md`. 
   breken het schild nog steeds in een keer.
 - **Namen** (`JOY.namen`, `lwNaamTeken`): `s.lw` 1 is **Mwamba** (rots), 2 is **Mwiba** (doorn). Klein en gedempt boven de balken, ook als het schild stuk is.
 - **Uiterlijk**: Mwamba heeft een donkere huid, een witte baard en vlecht en speerscheuren in zijn blauwe mantel. Mwiba is lichter, met een grijze baard en een kortere,
-  verbrande wijnrode mantel met een gestikt lapje. De beelden zijn gedeeld, dus ze zien er overal zo uit waar Joyembe met wachten komt (ook in de Mystery Mission).
+  verbrande wijnrode mantel met een gestikt lapje. Allebei hebben ze een speer met een ravenvleugel, zwart met rode veerpunten. De beelden zijn gedeeld, dus ze zien er overal zo uit waar Joyembe met wachten komt (ook in de Mystery Mission).
 - De balk (`lwSchildBalk`): drie balken in #7d1111, elk twee helften.
 - Ze lopen aan weerszijden met hem mee en vechten pas als hij wakker is. In het gevecht keren ze terug als ze meer dan `JOY.lijn` Amir van hem weg zijn
   (`lwStap`). Sterft hij eerst, dan vechten ze door.
@@ -87,9 +91,16 @@ De beelden, geluiden en het opvliegen komen van de raaf uit `notities/raaf.md`. 
 uit `tools/gen-klein.py` voor alleen die mappen, en `tools/gen-offline-manifest.py`.
 
 De vlecht, het lapje en de scheuren zijn door Grok op de man zelf getekend en daaruit geknipt (`tools/joyembe_wachten_knip.py`, originelen in
-`enemies/schildbandiet/bron/wachten/`). Los getekende of opgeplakte stukken keurde Tom af als nep. `joyembe_uiterlijk.py` zoekt per beeld de schedel en een pad over de
+`enemies/schildbandiet/bron/wachten/`). Los getekende of opgeplakte stukken keurde Tom af als nep. De snor en de baardrand langs de wang
+zoekt `snor` in `joyembe_wachten.py` apart (eerst bleven die zwart); de wenkbrauwen blijven donker. `joyembe_uiterlijk.py` zoekt per beeld de schedel en een pad over de
 mantel van de nek naar de zoom en legt de stukken daarlangs; welke kant een beeld laat zien staat in `stand`. Een paar beelden: `python3 tools/joyembe_wachten.py 0 87 e89`
 (e = executie).
+
+**De ravenvleugel** (`tools/joyembe_speer.py`, aangeroepen door `joyembe_wachten.py`): de punt van de speer zit in het lijfbeeld gebakken. Het script haalt hem
+weg en zet de kop uit Grok op dezelfde steel. Waar de punt per beeld zit staat in `tools/joyembe_speer.json` (tip en voet); `python3 tools/joyembe_speer.py zoek`
+maakt die tabel opnieuw. De veren zijn de snijkant: ze hangen naar onder als hij naar links wijst en draaien stijf mee met de speer. Ligt de speer op de grond, dan
+staan ze omhoog. De vleugel steekt vaak buiten het plaatje, dus dat krijgt een rand erbij; die staat in `enemies/schildbandiet/wachten.json` en `lwLaag` telt hem
+op bij de maten uit `lagen.json` en `executie.json`. Het bereik van de aanval is niet veranderd (`SCHB`).
 
 ## Nakijken
 
@@ -108,7 +119,7 @@ Nog niet in Survival, Co-op, Test 1 en de sandbox: Tom probeert het eerst. Akkoo
 - **Klappen opvangen** gaat vanzelf: de voorste staat in de weg, dus een speer van ver komt op zijn schild.
 - **Full Circle** werkt hier ook zonder Co-op (`fcVrij` in het level, `fcModus`): slaat een wacht mis, dan is je steek de draai. Op zijn schild telt die als een gewone klap (een halve stand).
 - **Joyembe** (`joyMuurStap`): zolang er een wacht leeft loopt hij langzaam op (`opruk`) tot `houd` Amir en werpt hij dolken, gemeten ongeveer een per 3 s. Zijn zwaard alleen als
-  je binnen `JOY.dichtbij` staat. Zijn beide wachten dood, dan vecht hij zoals in Test 1. Zes levens (`JOY.hp`), en meer rust tussen de dolken (`rosaJaag.worpT`, `muurT`), omdat Rosa nu meevecht.
+  je binnen `JOY.dichtbij` staat. Zijn beide wachten dood, dan vecht hij zoals in Test 1. Zeven levens (`JOY.hp` plus `rosaJaag.hp`), en meer rust tussen de dolken (`rosaJaag.worpT`, `muurT`), omdat Rosa nu meevecht.
 
 ## Nog te doen
 
