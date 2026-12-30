@@ -1805,7 +1805,7 @@
   .invspeer.invuit.leeg small{color:#9b7a4c}
   .invspeer.invuit i{width:30px;height:30px}
   #invruimte{align-self:stretch;height:36px;font-size:13px}
-  /* ---- het draagscherm (EQ, Test 121): naast de tas een tweede leren tas met Amir op een doek, zijn vakken eromheen en zijn wapen eronder. Gebouwd op de maten van
+  /* ---- het draagscherm (EQ): naast de tas een tweede leren tas met Amir op een doek, zijn vakken eromheen en zijn wapen eronder. Gebouwd op de maten van
      het ontwerp (1920 x 1080) en in .eqvel tot twee derde verkleind; de rest van #invui is 720 hoog. Zie notities/equip-slots.md */
   #inveq,#eqsoort,#eqzin,#eqspeer{display:none}
   #invui.eq .invpaneel,#invui.eq #invhint{display:none}
@@ -35969,7 +35969,7 @@ function kovuWerkt(){
     + KOVU.zak[0] + ' in ' + KOVU.zak[1] + ' hits is a green special hit that lands ' + KOVU.extra + ' times as hard. When they are gone, the glow fades.';
 }
 function stokInfoLijst(){
-  if (mpVuur() || eqAan() && vsAan()) return [{ stok: 'fakkel', plek: 'Front hand' }];
+  if (mpVuur() || vsAan()) return [{ stok: 'fakkel', plek: 'Front hand' }];
   const ander = kovuAan() ? STOK_SOORT[KOVU.naast[kovuNaast()].hout] : STOK_SOORT[stokHoutNu()] || 'gewoon';
   return kovuAan() ? [{ stok: 'kovu', plek: 'Front hand' }, { stok: ander, plek: 'Other hand' }] : [{ stok: ander, plek: 'Both hands' }];
 }
@@ -63773,8 +63773,8 @@ function invUitInfo(){
   invInfoZet(invTekst({ k: 'uit', u }));
   return true;
 }
-// ---- het draagscherm (EQ, Test 121; zie notities/equip-slots.md) ----
-// In een level met `equip` staat naast de tas geen houten paneel maar een tweede leren tas (#inveq): het clanschild, de Blessing, Amir zelf met wat hij draagt
+// ---- het draagscherm (EQ; zie notities/equip-slots.md) ----
+// Naast de tas staat een tweede leren tas (#inveq): het clanschild, de Blessing, Amir zelf met wat hij draagt
 // (zijn idle loopt door), een vak voor de Necklace, twee ringen en twee trinkets, en onderaan zijn wapen en de tas. Kies je iets in de tas, dan lichten de vakken
 // op waar het past; kies je een vak, dan licht op wat er in de tas bij past. De Blessing heet voorlopig naar de outfit die hij draagt (Tom, 30-12-2026).
 const EQ = { dir: 'design/worn_ui/',
@@ -63791,15 +63791,23 @@ const EQ = { dir: 'design/worn_ui/',
   hoog: 400, voet: 770, mid: 480, doek: [30, 222, 900, 560],   // zo hoog staat hij, zijn voeten en zijn midden (in de maten van .eqvel), en de plek van het doek (#eqcv)
   adem: { duur: 2.5, amp: 1.7, schouder: 140, heup: 230 },     // Kovu heeft alleen een staand beeld: zijn bovenlijf gaat in code zacht op en neer
   vlucht: { duur: 1.35, weg: 1, klim: 10, land: [[4, 30], [3, 14], [2, 3]], vouw: [36, 28, 22, 17, 13] } };   // Rosa komt aan of gaat weg: beelden van klim, van land [beeld, hoogte], en het dichtvouwen
-function eqAan(){ return !!(level && level.equip && !sandbox && !pvp); }
+function eqAan(){ return !!level; }                  // het scherm: overal (Tom, 30-12-2026: "in het hele spel mag het zo")
+function eqLevel(){ return !!(level && level.equip && !sandbox && !pvp); }   // een testlevel dat je je spullen al geeft (Test 121)
 function eqClan(){ return vsAan() ? 'mwenge' : STOK_AAN ? 'bhubesi' : 'mkuki'; }
 function eqOutfit(){
   if (vsAan()) return vaOutfitNu().naam;
-  const id = outfitEigen(STOK_AAN), L = STOK_AAN ? VACHT.outfits : MK_OUTFIT.lijst; return (L.find(o => o.id === id) || L[0]).naam;
+  const id = (pvp && pvp.broek && !sandbox && String(mpBroekId(pvp.mij) || '').split('~')[0]) || outfitEigen(STOK_AAN), L = STOK_AAN ? VACHT.outfits : MK_OUTFIT.lijst; return (L.find(o => o.id === id) || L[0]).naam;
+}
+// de beelden van het paneel alvast binnenhalen, zodat het er heel staat als je de tas voor het eerst opent
+let eqGeladen = '';
+function eqBeeldLaad(){
+  const c = eqClan(); if (eqGeladen.includes(c)) return; const t = EQ.clan[c].teken;
+  const L = ['laag_' + c, 'schild_' + c, 'doek_' + c, 'teken_' + t, 'teken_' + t + '_diep'].concat(eqGeladen ? [] : ['paneel', 'uitleg', 'knop', 'rond', 'rek_140', 'rek_490', 'rek_640', 'leeg', 'leeg_ring', 'w_speer', 'w_rug', 'w_stok', 'w_kovu']);
+  eqGeladen += c + ' '; for (const n of L) new Image().src = EQ.dir + n + '.webp';
 }
 // wat een level met `equip` je bij het begin geeft: { tas, wards, trinkets, spul: { soort: aantal }, kalebas }
 function eqStart(){
-  wardLos = []; if (!eqAan()) return;
+  eqBeeldLaad(); if (!sandbox) wardLos = []; if (!eqLevel()) return;
   const E = level.equip, nieuw = {};
   if (E.tas){ const K = mpKoop(); if (K) K.tas = E.tas; else tasLos = E.tas; }
   if (E.trinkets) buitZet('trinkets', { tas: [], aan: E.trinkets.slice(0, TRINKET.max) });
@@ -63809,10 +63817,19 @@ function eqStart(){
   hppotionCarry = E.kalebas | 0; wardHud(); invHud(); balkHud && balkHud();
 }
 // ---- trinkets ----
-// Twee vakken. Nu alleen de Gris-gris uit de winkel, die in een level met `equip` werkt zolang je hem draagt (grisGrisKans). buit_trinkets: { tas, aan }, zoals de ringen
-const TRINKET = { max: 2, soort: { grisgris: { naam: 'Gris-gris', img: 'items/winkel/amulet.png', sfeer: 'A few words, sewn in leather.', uitleg: () => Math.round(GRISGRIS.kans[1] * 100) + '% chance that a hit costs you no life.' } } };
+// Twee vakken. Nu alleen de Gris-gris: hij werkt zolang je hem draagt (grisGrisKans). buit_trinkets: { tas, aan }, zoals de ringen. Of je hem hebt en op welke
+// trap staat in de winkel (K.amulet): een net gekochte (of gekregen) Gris-gris zit dus vanzelf om, en gaat hij terug (Undo), dan is het vak weer leeg (trkStand)
+function trkTrap(){ const K = eqLevel() ? null : mpKoop(); return eqLevel() ? 1 : K ? Math.min(K.amulet || 0, GRISGRIS.kans.length - 1) : 0; }
+const TRINKET = { max: 2, soort: { grisgris: { naam: 'Gris-gris', img: 'items/winkel/amulet.png', sfeer: 'A few words, sewn in leather.', uitleg: () => Math.round(GRISGRIS.kans[trkTrap()] * 100) + '% chance that a hit costs you no life.' } } };
 for (const k in TRINKET.soort){ const q = TRINKET.soort[k]; INV_DING['trk_' + k] = { naam: q.naam, knop: 'Equip', trk: k, img: () => '<img src="' + q.img + '" alt="">', uitleg: q.uitleg, sfeer: q.sfeer }; }
-function trkStand(){ const T = buitBezit && buitWaarde('trinkets') || {}; return { tas: T.tas || [], aan: Array.from({ length: TRINKET.max }, (_, i) => (T.aan || [])[i] || null) }; }
+function trkStand(){
+  const T = buitBezit && buitWaarde('trinkets') || {}, uit = { tas: (T.tas || []).slice(), aan: Array.from({ length: TRINKET.max }, (_, i) => (T.aan || [])[i] || null) };
+  if (eqLevel()) return uit;
+  const heb = trkTrap() > 0, er = uit.tas.includes('grisgris') || uit.aan.includes('grisgris');
+  if (heb && !er) uit.aan[Math.max(0, uit.aan.indexOf(null))] = 'grisgris';
+  if (!heb && er){ uit.tas = uit.tas.filter(k => k !== 'grisgris'); uit.aan = uit.aan.map(k => k === 'grisgris' ? null : k); }
+  return uit;
+}
 function trkOm(k){ return trkStand().aan.includes(k); }
 function trkOmdoen(k, v){
   const T = trkStand(), i = T.tas.indexOf(k); if (i < 0) return -1;
@@ -63887,12 +63904,14 @@ function eqOm(s, v){                                 // iets uit de tas in dit v
   if (!ok){ eqSchud('Your bag is full: make room first.'); return; }
   const rosaNa = ringOm('raaf'); eqFx(rosaNa && !rosaWas ? 'land' : rosaWas && !rosaNa ? 'weg' : 'om'); eqKlank(v.soort === 'ring' ? 'metaal' : v.soort === 'amulet' ? 'kraal' : 'leer');
   invKeus = -1; invUit = v.k; eqPlof = v.k; nieuwGezien(s); invUIToon();
+  if (s === 'knoop') document.getElementById('invuitleg').textContent = KNOOP.tekst.om;   // de les in The Back Streets (KNOOP)
 }
 function eqAf(v){
-  const n = +v.k.slice(-1), rosaWas = ringOm('raaf');
+  const n = +v.k.slice(-1), rosaWas = ringOm('raaf'), had = invLijst();
   const ok = v.soort === 'amulet' ? knoopAan() ? (knoopZet('tas'), true) : wardAf() : v.soort === 'ring' ? ringAf(n) : v.soort === 'trk' ? trkAf(n) : false;
   if (!ok){ eqSchud('Your bag is full: make room first.'); return; }
   if (rosaWas && !ringOm('raaf')) eqFx('weg');
+  const i = invLijst().findIndex(k => !had.includes(k)); if (i >= 0){ invKeus = i; invUit = null; }   // wat je afdeed blijft gekozen, nog een klik doet het weer om
   eqKlank('af'); invUIToon();
 }
 // de knop links onder het bord. true: hij is afgehandeld
@@ -63979,7 +63998,7 @@ let eqCv = { sleutel: '', t: 0, fx: '', fxT: 0, wacht: 0, groot: new Map() };
 // Op het doek staat hij ruim anderhalf keer zo groot als zijn frames, en met de kleine spriteset (KLEIN) ruim drie keer: dan was hij wazig naast de
 // scherpe raaf (Tom, 30-12-2026). Daarom krijgt hij hier altijd de grote frames: deze rij vraagt ze op en kleurt ze een paar per beeld in zijn outfit.
 // Tot ze er allemaal zijn (of als er een ontbreekt) staat hij er met de kleine.
-function eqGroot(L, kl, ms = 8){
+function eqGroot(L, kl, haal){                       // haal: alleen vast opvragen. Kleuren kost rekentijd en gebeurt pas met de tas open
   if (!KLEIN || L.some(im => !im || !im._skinRel)) return L;
   const sl = (kl ? kl.id : '') + '|' + L[0]._skinRel + '|' + L.length; let G = eqCv.groot.get(sl);
   if (!G){
@@ -63993,7 +64012,8 @@ function eqGroot(L, kl, ms = 8){
     }
     eqCv.groot.set(sl, G);
   }
-  const tot = performance.now() + ms;
+  if (haal) return L;
+  const tot = performance.now() + 8;
   while (G.n < G.q.length && performance.now() < tot){ if (!G.q[G.n]()) return L; G.n++; }
   if (G.n < G.q.length) return L;
   if (!G.klaar){ G.klaar = true; eqCv.sleutel = ''; }
@@ -64013,7 +64033,7 @@ function eqKlank(w){                                 // omdoen klinkt naar wat h
 function eqSpeerRust(){ return spearFound ? { L: sets.sp.idleAnim, sp: true } : { L: [sets.ns.idle], sp: false }; }
 // zijn beeld van nu: { im, B: EQ.beeld, f, rosa: [x, y, maat, draaiing, kijkkant], op: zoveel zijn bovenlijf omhoog is }, of null als er nog iets laadt
 function eqStokRij(){ const set = kovuAan() ? 'staan' : 'idle'; return Array.from({ length: kovuAan() ? 1 : stokBank.idle.length }, (_, i) => stokUitBank(set, i)); }
-function eqVoorlaad(){ const c = eqClan(); if (c !== 'mwenge') eqGroot(c === 'mkuki' ? eqSpeerRust().L : eqStokRij(), broekNu(), 2); }   // al tijdens het spelen, dan staat hij er meteen scherp als je de tas opent
+function eqVoorlaad(){ const c = eqClan(); if (c !== 'mwenge' && (c === 'mkuki' || stokBank && stokBank.idle)) eqGroot(c === 'mkuki' ? eqSpeerRust().L : eqStokRij(), broekNu(), true); }   // al tijdens het spelen, dan staat hij er snel scherp als je de tas opent
 function eqAmir(t){
   const kleur = broekNu();
   const st = wardNu(), am = st ? { st, wie: 'eq' } : null, c = eqClan();
@@ -64045,7 +64065,7 @@ function eqVlucht(g, u, x, y, m){                    // u: 0 komt van rechtsbove
 }
 function eqStap(dt){                                 // elk beeld, vanuit loop, ook als het spel stil staat
   if (!eqAan()) return;
-  if (!invUIAan){ if (KLEIN && running && (eqCv.wacht -= dt) < 0){ eqCv.wacht = 0.1; eqVoorlaad(); } return; }
+  if (!invUIAan){ if (KLEIN && running && (eqCv.wacht -= dt) < 0){ eqCv.wacht = 1; eqVoorlaad(); } return; }
   const c = document.getElementById('eqcv'), E = eqCv; if (!c || !c.offsetParent) return;
   E.t += dt; E.wacht -= dt; if (E.fx){ E.fxT += dt; if (E.fxT > (E.fx === 'land' ? EQ.vlucht.duur : EQ.vlucht.weg)){ E.fx = ''; E.sleutel = ''; } }
   const st = wardNu(); if (!E.fx && E.wacht > 0) return; E.wacht = 0.045;
@@ -64155,7 +64175,7 @@ function invUIOpen(){
   for (const k in keys) keys[k] = false;          // geen toets blijft 'ingedrukt' hangen
   if (loopt){ keys[autoRenToets()] = true; keys['Shift'] = sprint; }
   atkKeyHeld = false;
-  if (eqAan()) invUit = 'zegen';                   // het draagscherm begint met de Blessing (EQ)
+  if (eqAan() && !knoopLesNu()) invUit = 'zegen';                   // het draagscherm begint met de Blessing (EQ)
   invUIToon(); invUIEl.classList.add('on');
 }
 function invUIDicht(){
@@ -65479,7 +65499,7 @@ function buitZet(n, v = true){ const K = mpCoopAan() ? mpKoop() : null; if (K) K
 // deze run. Een ring in de tas kost een plek, een gedragen ring niet, net als een amulet. Van elke soort heb je er hooguit een. Zie notities/ring-of-ravens.md
 const RING = { max: 2, grond: 0.3, kleur: [95, 165, 255],
   soort: { raaf: { naam: 'Ring of Ravens', zeld: 'rare', img: 'items/buit/ring_raven.webp', sfeer: 'Roses have thorns. She has claws.', bron: 'Joyembe, before he lost her',
-    uitleg: 'Waridi the raven sits on your shoulder while you wear it. When a fight starts she flies up and dives on your enemies.', aan: () => { if (eqAan()){ rosaLaad(); rosaJaagWeg(); } else rosaKomt(joyRosaGeef()); }, af: rosaGaat },   // EQ: in het draagscherm zag je haar al landen
+    uitleg: 'Waridi the raven sits on your shoulder while you wear it. When a fight starts she flies up and dives on your enemies.', aan: () => { const van = joyRosaGeef(); if (van) rosaKomt(van); else { rosaLaad(); rosaJaagWeg(); } }, af: rosaGaat },   // van Joyembe vliegt ze zelf naar je toe; anders zag je haar al landen in het draagscherm (EQ)
     // de Iron Ring (Test 120): elke klap kost `pantser` leven minder, maar nooit minder dan `minst` van de klap (ringPantser)
     ijzer: { naam: 'Iron Ring', zeld: 'uncommon', img: 'items/buit/ring_ijzer.webp', sfeer: 'Heavy, plain, and older than its owner.', bron: 'the test level',
       pantser: 0.1, minst: 0.5, uitleg: 'Every hit does 1 less damage to you.' } } };
@@ -66074,7 +66094,7 @@ let wardLos = [];                       // buiten Co-op (de sandbox) de amulette
 const wardDrupen = [];                  // de sapdruppels die nu lopen (ardhiHeelTeken)
 // al mijn amuletten (gedragen en in de tas); wardLos alleen in de sandbox, zoals tasLos
 function wardAlle(){
-  if (!mpCoopAan()) return sandbox || eqAan() ? wardLos : [];
+  if (!mpCoopAan()) return sandbox || eqLevel() ? wardLos : [];
   const K = mpKoop(); if (!K) return [];
   if (K.ward){ const oud = K.ward; K.ward = null; if (!oud.id) oud.id = wardId(); K.wards = (K.wards || []).concat(oud); }   // een stand van voor de lijst (mpTerugNaLos)
   return K.wards || [];
@@ -66148,7 +66168,7 @@ function wardDing(st){
   INV_DING[k] = { knop: 'Equip', zeld: 'rare', ward: st.id,   // blauw in de tas (ZELD)
     img: () => '<canvas class="wardc" data-h="50" data-ward="' + st.id + '" data-src="' + wardImg(st) + '"></canvas>',   // getekend met zijn gloed (wardDoekStap); data-src: het plaatje voor de vlucht (NIEUW)
     get naam(){ return wardNaam(nu()); }, get sfeer(){ return wardSfeer(nu()); },
-    uitleg: () => wardUitleg(nu()) + (eqAan() ? '' : ' It goes in your amulet slot.'),
+    uitleg: () => wardUitleg(nu()),
     verkoop: { k, ward: st.id, prijs: WARD.verkoop, get naam(){ return wardNaam(nu()); }, get uitleg(){ return wardUitleg(nu()); }, get stand(){ return nu(); } } };
   return k;
 }
@@ -66385,7 +66405,7 @@ function wardOntwaaktOpen(){
   document.getElementById('wardusfeer').textContent = '\u201C' + wardSfeer(st) + '\u201D';
   document.getElementById('wardubron').textContent = 'Woken by Bibi Shani, bound to the ' + (st.b === 'schorpioen' ? 'scorpion' : WARD.naam[st.b]);
   document.getElementById('warduwat').textContent = 'The ward is awake. While you wear it, ' + dier + ' cannot harm you: ' + WARD_IMMUUN[st.b] + '. And something of the beast is yours now.';
-  document.getElementById('warduhoe').textContent = 'Keep it in your amulet slot (I). It needs no rounds or charges. Take it off and the protection is gone until you put it on again. Only one ward can be awake: wake another and this one falls asleep.';
+  document.getElementById('warduhoe').textContent = 'Keep it in your necklace slot (I). It needs no rounds or charges. Take it off and the protection is gone until you put it on again. Only one ward can be awake: wake another and this one falls asleep.';
   wardOntwaaktAan = true;
   if (!pvp) paused = true;                          // alleen: het spel wacht; in Co-op loopt het door
   for (const k in keys) keys[k] = false;
@@ -79140,7 +79160,7 @@ INV_DING.knoop = { naam: KNOOP.naam, knop: 'Equip', img: () => '<img src="' + KN
 // onkwetsbaar, zodat dezelfde aanval niet elk beeld opnieuw gooit), maar zonder rode flits; een klokje en "Warded" in de banner
 // zeggen dat het amulet hem redde. De kans gooit ieder voor zichzelf: in co-op beslist elke speler zijn eigen hurtPlayer (au2).
 const GRISGRIS = { kans: [0, 0.10, 0.20, 0.30] };      // per trap (0 = niet gekocht)
-function grisGrisKans(){ const K = mpKoop(); if (eqAan()) return trkOm('grisgris') ? GRISGRIS.kans[1] : 0; return K ? GRISGRIS.kans[Math.min(K.amulet || 0, GRISGRIS.kans.length - 1)] : 0; }
+function grisGrisKans(){ return trkOm('grisgris') ? GRISGRIS.kans[trkTrap()] : 0; }
 function grisGrisVang(){
   const k = grisGrisKans();
   if (!(k > 0) || Math.random() >= k) return false;
@@ -98406,7 +98426,7 @@ function wapenKeuzeLevel(lv){
 let kitNu = {};
 const KIT_NIET = ['speer', 'dolkbreker', 'kalgroot', 'dauw'], KIT_SPEER = ['pathfinder', 'piercer', 'ardhireach'];
 function kitKeuzeAan(){ return !!(level && level.kitKeuze && !sandbox && !pvp && !mkTestActief); }
-function kitWaren(w){ return MPC_WINKEL.filter(q => (q.cat === 'wapen' || q.cat === 'charm') && !q.basis && !q.vul && !KIT_NIET.includes(q.k) && !(eqAan() && (q.k === 'amulet' || q.k === 'tas' || q.stok && level.kovu)) && (w === 'speer' ? !q.stok && !q.vuur : w === 'stok' ? !q.speer && !q.vuur : !q.speer && !q.stok)); }
+function kitWaren(w){ return MPC_WINKEL.filter(q => (q.cat === 'wapen' || q.cat === 'charm') && !q.basis && !q.vul && !KIT_NIET.includes(q.k) && !(eqLevel() && (q.k === 'amulet' || q.k === 'tas' || q.stok && level.kovu)) && (w === 'speer' ? !q.stok && !q.vuur : w === 'stok' ? !q.speer && !q.vuur : !q.speer && !q.stok)); }
 function kitBouw(){
   kitNu = {}; if (!kitKeuzeAan()) return;
   for (const q of kitWaren(duoKeuze.wapen)){ const n = duoKeuze.kit[q.k] | 0; if (n > 0) kitNu[q.k] = Array.isArray(q.prijs) ? Math.min(n, q.prijs.length) : KIT_SPEER.includes(q.k) ? 1 : true; }
@@ -98514,7 +98534,7 @@ function duoKeuzeStand(){
   for (const [id, veld] of [...VS_UP_RIJ, ...VS_12_RIJ, ...VS_13_RIJ, ...VS_15_RIJ]) for (const b of duoKeuzeEl.querySelectorAll('#' + id + ' button')) b.classList.toggle('on', b.dataset.w === duoKeuze[veld]);
   for (const b of duoKeuzeEl.querySelectorAll('#dkwapen button')) b.classList.toggle('on', b.dataset.w === duoKeuze.wapen);
   for (const b of duoKeuzeEl.querySelectorAll('#dkwapengloed button')) b.classList.toggle('on', b.dataset.w === duoKeuze.wapenGloed);
-  if (eqAan() && level.kovu) document.getElementById('dkkovu').parentElement.style.display = duoKeuze.wapen === 'stok' ? '' : 'none';   // Test 121: Kovu alleen met de stokken
+  if (eqLevel() && level.kovu) document.getElementById('dkkovu').parentElement.style.display = duoKeuze.wapen === 'stok' ? '' : 'none';   // Test 121: Kovu alleen met de stokken
   if (kitKeuzeAan()) kitTeken();
   for (const b of duoKeuzeEl.querySelectorAll('#dkbreker button')) b.classList.toggle('on', b.dataset.w === duoKeuze.breker);   // Test 109: de schildbreker (KOOI_BANG)
   for (const b of duoKeuzeEl.querySelectorAll('#dkgreep button')) b.classList.toggle('on', b.dataset.w === duoKeuze.greepZone);

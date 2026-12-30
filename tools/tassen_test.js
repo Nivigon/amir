@@ -119,13 +119,13 @@ const srv = http.createServer((q, r) => {
     const knop = document.getElementById('invgebruik').textContent;
     document.getElementById('invgebruik').click();
     const na = { max: invMax(), heb: buitHeb('tas'), kan: tasKanVinden(4), groter: tasKanVinden(5), uit: document.getElementById('invuitleg').textContent };
-    const vakken = [...document.querySelectorAll('#invuitrust .invuit')].map(b => b.textContent);
+    const vakken = [...document.querySelectorAll('#inveq [data-k]')].map(b => b.dataset.k);
     invUIDicht();
     return { voor, knop, na, vakken };
   });
-  ok('gevonden: in de tas zonder plek, knop Equip', eq.voor.lijst === 'tas' && eq.voor.gebruikt === 0 && eq.knop === 'Equip', eq);
+  ok('gevonden: in de tas zonder plek, knop Swap (je draagt al een kleinere)', eq.voor.lijst === 'tas' && eq.voor.gebruikt === 0 && eq.knop === 'Swap', eq);
   ok("Equip: Hunter's Pack, 10 plekken, alleen het Caravan Pack nog te vinden", eq.na.max === 10 && !eq.na.heb && !eq.na.kan && eq.na.groter, eq.na);
-  ok('uitrusting: de tas en het amuletvak', eq.vakken.length === 2 && eq.vakken[1] === 'Amulet', eq.vakken);
+  ok('het draagscherm: de tas, de Necklace, twee ringen en twee trinkets', ['tas', 'amulet', 'ring0', 'ring1', 'trk0', 'trk1'].every(k => eq.vakken.includes(k)), eq.vakken);
 
   // 4b. met het Hunter's Pack om het Caravan Pack: 12 plekken, het Hunter's Pack ligt op de grond en is niet terug te pakken
   const cp = await page.evaluate(() => {
@@ -141,7 +141,7 @@ const srv = http.createServer((q, r) => {
     losTassen.length = 0; return { l: l.join(), zeld, naam, na, niet, nog, knop, equip, drop, heb: buitHeb('tas') };
   });
   ok("Equip Caravan Pack: 12 plekken, het Hunter's Pack op de grond", cp.l === 'tas5' && cp.naam === 'Caravan Pack' && cp.zeld === 'zeld-rare' && cp.na.max === 12 && !cp.na.heb
-     && cp.na.grond.length === 1 && cp.na.grond[0].tas === 4 && /Caravan Pack now: 12/.test(cp.na.uit), cp);
+     && cp.na.grond.length === 1 && cp.na.grond[0].tas === 4 && /holds 12 things/.test(cp.na.uit), cp);
   ok('met de grotere om: de kleinere blijft liggen, geen Equip, wel Drop', /bigger bag/.test(cp.niet) && !cp.nog && !cp.knop && !cp.equip && cp.drop === 2 && !cp.heb, cp);
 
   // 5. op de grond: E pakt het, wie het al heeft laat het liggen

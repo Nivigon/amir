@@ -53,6 +53,6 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
   if (UIT){                                          // hetzelfde scherm in het Nederlands
     await p.evaluate(() => { taalZet('nl'); invUIOpen(); }); await p.waitForTimeout(900); await p.screenshot({ path: path.join(UIT, 'nl.png') }); await p.evaluate(() => { invUIDicht(); taalZet('en'); }); }
   await p.evaluate(() => { setLevel(TEST_LEVELS.indexOf(TEST_120), TEST_LEVELS); duoKeuze.wapen = 'speer'; duoKeuzeDoor = true; beginPlay('normal'); }); await p.waitForFunction(() => running && !laadWacht, null, { timeout: 100000 });
-  meld(await p.evaluate(() => { invUIOpen(); const o = !invUIEl.classList.contains('eq') && getComputedStyle(eqEl).display === 'none' && document.querySelectorAll('#invuitrust button').length === 4 && !wardNu(); invUIDicht(); return o; }), 'een ander level: het oude tasscherm');
+  meld(await p.evaluate(() => { invUIOpen(); const o = invUIEl.classList.contains('eq') && !wardNu() && !trkOm('grisgris'); invUIDicht(); return o; }), 'een ander level: hetzelfde scherm, en niets van dit level neemt hij mee');
   console.log(mis ? mis + ' FOUT' : 'alles goed'); await b.close(); srv.close(); process.exit(mis ? 1 : 0);
 });
