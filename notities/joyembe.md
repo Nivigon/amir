@@ -59,8 +59,12 @@ De beelden, geluiden en het opvliegen komen van de raaf uit `notities/raaf.md`. 
 - **Raken** (`joyRosaGeraakt`, `JOY.rosaRaak`): alles van Amir raakt hem, behalve de lage zwaai (die gaat over de grond, Tom), vijanden nooit. Steek, slag, duw en schouderstoot: in de tekenlus van de bandieten
   (`joyRosaSteek`: wie voor Amir laag genoeg is, want de speer gaat op borsthoogte onder hem door; gemeten: steken in de eerste 0,2 s van de duik raakt). Een worp raakt hem
   overal. De fakkel en het vuur van Torch: `joyRosaVeeg` in `vsKegel` en de klap. De slangen, mieren en zak van Kivuli liggen op de grond en komen niet bij hem.
-- **Geen levensbalk** (die zou misleiden): een korte stop, een witte flits (`raafWitTeken`), een ster (`joyRosaSter`) en veren. Een treffer is genoeg: `schok`, `vlucht` naar een boom en
-  dan `boom`, de rest van het gevecht (`joyRosaUit`). Is Joyembe dood, dan `af`, een rondje en hij landt op hem.
+- **Drie levens** (`JOY.rosaLeven`, `R.hp`, Tom 30-12-2026), met een klein balkje boven haar (`joyRosaBalk`). Een klap: een korte stop, een witte flits (`raafWitTeken`), een ster (`joyRosaSter`),
+  veren en een leven eraf; daarna `inv` s niet nog eens. Heeft ze er dan nog twee, dan vecht ze door (`schok`, `klim`, `cirkel`).
+- **Op haar laatste, rode leven is ze veilig**: ze duikt niet meer, is niet meer te raken en gaat hoog in een boom zitten (`vlucht`, `boom`). Vliegt er een speer op haar af (`joyRosaDreigt`),
+  dan wipt ze op en landt ze op dezelfde tak (`hop`). Komt Amir binnen `schuw`, dan schiet ze naar een andere tak (`joyRosaSchiet`), of het beeld uit tot er weer een veilige tak in beeld is (`weg`).
+- **Joyembe dood**: ze is geen vijand meer. Het balkje is weg en niets raakt haar. `af`, een rondje en ze landt op hem.
+- **Een tiende groter in de lucht** (`rosaLeven.groot`) dan op een schouder, ook op zijn lijk en ook als raaf van de ring (`rosaMaat`); ze groeit in `groei` s.
 - **De zitplekken** (`JOY.rosaPlek`, `joyRosaBoom`): vaste plekken per prop, [dx, h] in Amir, op 1920 x 1080 vier keer ingezoomd nagekeken. Ze gelden bij `s: 1, f: 0`. De getallen van
   `KOE.plek` kloppen hier niet (andere maat van de boom). Een nieuwe boom of een huis: zet er een plek bij en kijk ingezoomd of zijn poten op de tak staan. Geen plek in beeld: `weg`, het beeld uit.
 - Joyembe dood: Rosa maakt nog een rondje en landt op hem. Pas daarna is het level uit (`joyTestStap`).
@@ -115,7 +119,7 @@ Nog niet in Survival, Co-op, Test 1 en de sandbox: Tom probeert het eerst. Akkoo
 - **Klappen opvangen** gaat vanzelf: de voorste staat in de weg, dus een speer van ver komt op zijn schild.
 - **Full Circle** werkt hier ook zonder Co-op (`fcVrij` in het level, `fcModus`): slaat een wacht mis, dan is je steek de draai. Op zijn schild telt die als een gewone klap (een halve stand).
 - **Joyembe** (`joyMuurStap`): zolang er een wacht leeft loopt hij langzaam op (`opruk`) tot `houd` Amir en werpt hij dolken, gemeten ongeveer een per 3 s. Zijn zwaard alleen als
-  je binnen `JOY.dichtbij` staat. Zijn beide wachten dood, dan vecht hij zoals in Test 1. Zes levens (`JOY.hp`), en meer rust tussen de dolken (`rosaJaag.worpT`, `muurT`), omdat Rosa nu meevecht.
+  je binnen `JOY.dichtbij` staat. Zijn beide wachten dood, dan vecht hij zoals in Test 1. Zeven levens (`JOY.hp` plus `rosaJaag.hp`), en meer rust tussen de dolken (`rosaJaag.worpT`, `muurT`), omdat Rosa nu meevecht.
 
 ## Nog te doen
 
