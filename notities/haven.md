@@ -24,13 +24,15 @@ watermolen (het rad draait door een gleuf in de kade), en de trap weer omhoog.
   De molen: de deur aan de steiger onder, die op de kade boven.
 - **Het rad** (`rad.webp`) is een open rad met tien losse, dichte bakken (`waterbak.webp`). Elke bak hangt met zijn ring aan een pen en is een slinger (`hvBakkenStap`): hij zwaait, loopt vol onder de straal
   en kantelt bij `HAVEN.rad.kantel` om leeg te gieten. Hij giet naar rechts, van het rad af; daarom staat de rechter pijler op 28,02 en loopt de gleuf tot 28,4, anders zit het gieten erachter.
-- **De straal** (`hvVal`) valt vóór het rad langs, in het vlak van de bakken. Hij bestaat uit twaalf smalle stroken (`kol`, `HAVEN.straal.n`) die elk hun eigen weg vallen: schuift een bak eronder, dan vangt de rand ze een voor een
-  af en valt de rest er nog naast. Wat afgesneden is (`los`) valt verder. Het water duwt de bak scheef aan de kant waar het in valt, en de eerste klap geeft hem een zet. Is hij vol, dan loopt het over de lage kant langs de duigen (`hvOverTeken`).
+- **De straal** (`hvVal`) valt vóór het rad langs, in het vlak van de bakken, en gaat in zijn geheel in een bak of er in zijn geheel langs. Hangt een bak onder meer dan de
+  helft van de straal, dan vangt hij alles (`vast`); de onderkant buigt in ongeveer 0,2 s naar de bak toe of ervan weg (`mx`, `mb`, `HAVEN.straal.om`) en het spat van de rand. Wat er al onder
+  viel gaat als los stuk verder (`los`). Kop en staart vallen met de zwaartekracht (`HAVEN.straal.val`), dus steeds sneller; de plons komt pas als de kop het water raakt.
+- Het begin en het einde zijn eigen platen uit een tweede clip (kraan dicht, kraan open): `val_kop.webp` en `val_staart.webp`, acht beelden elk (`valeind` in `tools/haven_bak.py`).
 - `hvKroon` is de plons zonder het stukje straal uit de clip. In een bak dekt de rand van de bak hem af (`hvSpatTeken`).
 - **Leeggieten** (`hvGietTeken`): een lint (`hvLint`) om de lip heen en in een boog omlaag; de plons komt pas als de voorkant het water raakt. Druppels: `hvDrup`, met een kringetje (`hvKring`) waar ze het water raken.
 - Het eerste rad draait alleen nog binnen, op de as (`tandrad.webp`).
 - **Het vallende water** komt uit een Grok-clip op zwart: `val_straal.webp` en `val_plons.webp`, elk 24 beelden in een lus, op halve snelheid (`valwater` in `tools/haven_bak.py`). `hvVel` tekent een beeld, `hvStraal` een straal van elke
-  lengte, `hvValTeken` de straal uit de goot (plakje voor plakje: hoeveel stroken van `hvVal` er op een hoogte vallen is de breedte, een los einde loopt uit in een punt; eerst op een eigen doek, anders zie je ribbels), `hvDun` water dat naar onderen dun wordt (overlopen en druipen). Onder de kade tekent `hvRadPlons` de plons en de nevel.
+  lengte, `hvValTeken` de straal uit de goot (plakje voor plakje, eerst op een eigen doek, anders zie je ribbels; het lijf loopt onder de kop smal uit), `hvDun` water dat naar onderen dun wordt (overlopen en druipen). Onder de kade tekent `hvRadPlons` de plons en de nevel.
 - **Het water.** In de molen zet E bij het tandrad de sluis dicht of open: het water uit de goot stopt van boven af, het rad loopt langzaam uit en komt weer op gang.
 
 ## Hoe de code werkt
@@ -70,7 +72,7 @@ watermolen (het rad draait door een gleuf in de kade), en de trap weer omhoog.
 ## Assets
 
 `python3 tools/haven_bak.py` maakt alles in `design/stad/haven/` uit de zes Grok-platen in `bron/` en stukken van The Dye Yard (of een deel: `gebouwen`, `boot`,
-`steiger`, `grond`, `spullen`, `valwater`, `voorlaag`, `verte`, `water`, `golven`). Daarna `tools/gen-offline-manifest.py`.
+`steiger`, `grond`, `spullen`, `valwater`, `valeind`, `voorlaag`, `verte`, `water`, `golven`). Daarna `tools/gen-offline-manifest.py`.
 
 Een spelbeeld van Kofara als enige referentie gaf Grok meteen de goede stijl. Voor losse spullen werkte "flat orthographic front elevation like a stage prop cut out of board".
 
