@@ -45,7 +45,7 @@ Bak altijd beide sets: `bak.py [werkmap]` en `bak.py [werkmap] licht`.
 `tools/brandbandiet/bak.py` bakt de goedgekeurde film (v3, `tools/brandbandiet/film/`) om. De werkmap met de geknipte beelden staat op
 `/mnt/project-files/torch-finisher/bouw/`, de originelen van Grok in `karakters/amir/vuur/brandbandiet/bron/`. Het geluid staat in lagen in
 `tools/brandbandiet/film/geluid15.py` (in de werkmap draaien, daarna `tools/brandbandiet/geluid.py`): de klap en de inslag, de krachtkreet, het schroeien als de fakkel erin
-gaat, de steekvlam, het brandende vlees, de fakkel die uit de wond komt, de uitademing door zijn neus en de whoosh naar de vlam, elk met vier versies; `KEUS` zegt welke in het spel zit. De houten klap van een gewone slag speelt hier niet vanzelf (`vsTref` geeft
+gaat, de steekvlam, het brandende vlees, de fakkel die uit de wond komt, de uitademing door zijn neus en de whoosh naar de vlam, elk met vier versies; `KEUS` en `VOL` zijn de versies en volumes die Tom koos in de luisterproef (30-12-2026; 80 is gewoon, zijn neus staat op 8 en de hartslag op 54). De houten klap van een gewone slag speelt hier niet vanzelf (`vsTref` geeft
 bij de finisher `null` terug), daarom zit hij in de opname. Opnames in
 `karakters/amir/vuur/brandbandiet/bron/geluid/`. De kreet komt uit `amirpijn2` en `amirpijn4` op hun eigen toonhoogte: lager en trager klonk hij als een
 volwassen man (Tom, 29-12-2026).
@@ -56,7 +56,7 @@ de treffer (`TR` = 0,56): treffer blijft even staan (0 tot 0,16), doorduwen en z
 stilte met alleen de hartslag (`TH`, 3,2), whoosh en vlam (`TX`, 4,4), Amir kijkt heel even toe, tweede hand erbij en schrap (5,1), ruk (5,6), de bandiet kantelt traag en slaat neer (6,9).
 De hele film duurt 8,0 s. Tom, 30-12-2026: eerst uitademen, dan kort stil met alleen de hartslag, en dan pas de vlam en de versnelling; die drie lopen dus nooit in elkaar over.
 In de stilte is ook het vuur in zijn buik bijna uit en klopt het licht mee met de hartslag (`finHart`). Vanaf het overeind komen zakt al het andere geluid weg (`STIL` in
-`geluid15.py`), ook de muziek (`BRB.stil`, via `deurDemp`); op de vlam is alles in een keer terug. `BRB.adem` en `BRB.leun` laten Amir ademen en naar hem toe buigen. Na een wijziging in `regie.py` het geluid opnieuw maken: `geluid15.py`
+`geluid15.py`), ook de muziek (`BRB.stil`, via `deurDemp`); op de vlam is alles in een keer terug. `BRB.adem` en `BRB.leun` laten Amir ademen en naar hem toe buigen. De stoom spuit in twee stralen uit zijn neus schuin naar beneden: hij blaast met kracht, dus de stoom stijgt niet (Tom, 30-12-2026). Na een wijziging in `regie.py` het geluid opnieuw maken: `geluid15.py`
 leest de momenten uit `regie.json`. `ogen.py` maakt roze oogwit uit de clip weer wit. Test: `node tools/brandbandiet_test.js`.
 
 ## Hierna
