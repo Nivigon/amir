@@ -50,17 +50,20 @@ watermolen (het rad draait door een gleuf in de kade), en de trap weer omhoog.
 
 ## Het geheim
 
-`HAVEN.geheim`, `hvG` (de stand: `null`, `'bak'` of `'kamer'`) en de functies `hvG...`.
+`HAVEN.geheim`, `hvG` (de stand: `null`, `'bak'`, `'val'` of `'kamer'`), `hvGZ` (hoe doorzichtig alles ervoor is, 0 tot 1) en de functies `hvG...`.
 
-- Bak 3 heeft een gouden spijker in de band (in `hvBakTeken`). Alleen in die bak kun je springen. Je bent dan uit beeld en rijdt mee; springen haalt
-  je er weer uit zolang de bak boven de kade is (`hvGSprong`). Helt hij onderin verder dan `kiep` graden, dan val je in de ruimte.
+- Bak 3 heeft een gouden spijker in de band (in `hvBakTeken`). Alleen in die bak kun je springen, met een plons (`plons.mp3`, druppels en een kroon). Je zit er dan
+  gehurkt in en steekt er met je hoofd bovenuit; springen haalt je er weer uit zolang de bak boven de kade is (`hvGSprong`).
+- In `'bak'` en `'val'` tekent de haven Amir zelf (`hvGAmir`, met het beeld uit `hvGBeeld`): achter de bak, de kade en de pilaar. De gewone Amir is dan weg (`exeAmirWeg`).
+- Onder de kade kiept de bak hem eruit zodra hij ver genoeg helt (`hvGStap`). `hvGVal`: over de kop op het muurtje aan het water (`rand`), even door de knieen,
+  en met een stap de ruimte in. Alles in beeld, zonder zwart scherm.
 - Het spijkertje is er maar een op de `ronde` (7) rondes, in Stad 27 een op de `rondeTest` (2): `hvGNagel` wisselt het onder water. Zonder spijkertje kun je er niet in.
-- De ruimte ligt achter de muur naast de trap (`kamer`, `vloer`). `hvGTeken` tekent hem alleen op het scherm van wie erin zit; `hvVoor` maakt daar de
-  muur doorzichtig (`muur`).
+- De ruimte (`kamer`, `vloer`, `top`) ligt rechts van het water, achter de pilaar en de trapmuur. `hvGBak` bakt hem een keer uit de stenen van de kelder onder
+  The Dye Yard (wand, vloer donkerder, balken). `hvGZ` laat hem opkomen als je met de bak onder de kade komt; de pilaar en de trapmuur (`hvVoor`, met hetzelfde masker) worden dan doorzichtig.
 - De kist staat in het level als `kisten: [{x: 0, geheim: true}]`. `hvGStap` zet hem op zijn plek, omdat die van de schaal van het scherm afhangt.
   Alleen wie in de ruimte is kan hem zien en openen.
-- Het luik (`hvGLuik`, E) komt uit in de molen, beneden (`uit`).
-- Samen: het veld `vb` in de spelerstand (1 in de bak, 2 in de ruimte). `hvGAnderWeg` laat hem en zijn schaduw weg, behalve als je er zelf ook zit.
+- De deur (`hvGLuik`, E) komt uit in de molen, beneden (`uit`).
+- Samen: het veld `vb` in de spelerstand (1 in de bak en tijdens het vallen, 2 in de ruimte). `hvGAnderWeg` laat hem en zijn schaduw weg, behalve als je er zelf ook zit.
   Stad 27 hangt nog niet aan een Co-op map, dus dit is met losse standen getest, niet in een echt potje. De hoek van het rad loopt nog niet gelijk
   tussen spelers.
 
@@ -87,6 +90,7 @@ De maten van de hof zijn gedeeld: draai na een wijziging aan `vh`-functies ook `
 | `rad` (lus) | zolang het rad draait; trager en zachter als het uitloopt (sluis dicht) |
 | `leeg` | een keer per bak die begint te gieten |
 | `piep` | op het keerpunt van een flinke zwaai, hooguit eens per 2,6 s |
+| `plons` | als je in de bak met het spijkertje springt (versie 4 van vier, gekozen door Claude) |
 
 - Bij het rad (tot 2 Amir) op volle sterkte, daarna zachter. Binnen in de molen gedempt, met vooral het hout; in het pakhuis bijna niets.
 - De knop `Wheel sound` linksboven opent de schuiven (`hvMixZet`): een per geluid en `Total`. De standen blijven bewaard in de browser
