@@ -38,7 +38,7 @@ uitleg (leeg betekent: de wegwijzer hiernaast is alles wat er is).
 | de schaduw van Amir, en van de andere Amir in Co-op en het Duel; de zonnige ellips van wie geen silhouet heeft (meeschuivend van de zon af, een sterkte voor iedereen) | `AMIR_SCHADUW`, `amirSilhouet`, `amirSilLeg`, `pvpSchaduwen`, `ZON_ELLIPS`, `zonEllips` | notities/schaduw-amir.md |
 | licht op personages: zon, fakkel en raam leggen een rand van licht op Amir en de vijanden | `PLICHT`, `persLicht`, `plichtBronnen` | notities/licht-personages.md |
 | geen talents en geen tribekeuze meer: wat er weg is, waar de art staat en de slapende kunstjes | `KIT_SLAAPT`, `tribeHeeft`, `WOEDE`, `RUN` | notities/tribes.md |
-| het keuzescherm van de testlevels: Spear, Sticks of Torch, en Lives of Invulnerable | `startKeuze`, `keuzeReeks`, `wapenKeuzeLevel`, `onstKeuzeAan`, `kitKeuzeAan`, `duoKeuze` | notities/levels.md |
+| het keuzescherm van de testlevels: Spear, Sticks of Torch, en Lives of Invulnerable | `startKeuze`, `keuzeReeks`, `wapenKeuzeLevel`, `onstKeuzeAan`, `kitKeuzeAan`, `kitWaren`, `kitNu`, `duoKeuze` | notities/levels.md |
 | volume onder Settings in het hoofdmenu en in de pauze: Volume (alles), Music en Sounds; de setter van `volume` op elk audio-element rekent het mee, de AudioContext gaat door een gedeelde gain | `VOLUME`, `volToepas`, `volMaster`, `volAlles`, `volProef`, `#pzvol` | notities/audio.md |
 | muziek per level | `MUZIEK`, `MUZIEK_BASIS`, `muziek` | notities/wegwijzers.md |
 | beeld: de grote of de kleine spriteset | `KLEIN_FAM`, `zetBron` | notities/wegwijzers.md |

@@ -111,7 +111,7 @@ tweeen `node tools/mptest.js --missie --cb --leeg --spelers 2` (met `--weg`: de 
 
 ## De bewaking (`JOY.muur`, `s.muur`): Joyembe: Test 2
 
-Het keuzescherm vraagt hier ook Upgrades aan of uit (`kitKeuze`, `kitAan`, zie `notities/levels.md`). Test: `node tools/joyembe_test.js --klein --deel keuze` (met `--wapen speer|stok|vuur` een wapen tegelijk).
+Op het keuzescherm kies je hier ook welke spullen van Duka je al hebt (`kitKeuze`, `kitNu`, zie `notities/levels.md`). Test: `node tools/joyembe_test.js --klein --deel keuze` (met `--wapen speer|stok|vuur` een wapen tegelijk).
 
 Alleen het gevecht, zonder envelop of zak (`joyMuur: true` in het level, `joyTestStap`): de groep komt na `MIS.komNa` vanzelf, en als alle drie dood zijn is het level uit.
 Nog niet in Survival, Co-op, Test 1 en de sandbox: Tom probeert het eerst. Akkoord, geef dan `muur` mee aan `joyKom` waar de host hem laat komen.
@@ -119,7 +119,7 @@ Nog niet in Survival, Co-op, Test 1 en de sandbox: Tom probeert het eerst. Akkoo
 - **De wachten** (`lwMuurStap`): een staat voor Joyembe aan jouw kant, de ander erachter, allebei met het schild naar je toe. Kom je binnen `bij` Amir van Joyembe, dan valt de voorste
   aan; binnen `bijAchter` ook de achterste. Verder dan `grens` van hem gaan ze niet, dan lopen ze (achteruit) terug. Kom je aan de andere kant, dan is de achterste vanzelf de voorste.
 - **Klappen opvangen** gaat vanzelf: de voorste staat in de weg, dus een speer van ver komt op zijn schild.
-- **Full Circle** werkt hier ook zonder Co-op (`fcVrij` in het level, `fcModus`): slaat een wacht mis, dan is je steek de draai. Op zijn schild telt die als een gewone klap (een halve stand).
+- **Full Circle** werkt hier ook zonder Co-op (`kitKeuzeAan`, `fcModus`; met de upgrades die je koos): slaat een wacht mis, dan is je steek de draai. Op zijn schild telt die als een gewone klap (een halve stand).
 - **Joyembe** (`joyMuurStap`): zolang er een wacht leeft loopt hij langzaam op (`opruk`) tot `houd` Amir en werpt hij dolken, gemeten ongeveer een per 3 s. Zijn zwaard alleen als
   je binnen `JOY.dichtbij` staat. Zijn beide wachten dood, dan vecht hij zoals in Test 1. Zeven levens (`JOY.hp` plus `rosaJaag.hp`), en meer rust tussen de dolken (`rosaJaag.worpT`, `muurT`), omdat Rosa nu meevecht.
 
