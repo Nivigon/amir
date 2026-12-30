@@ -13,7 +13,7 @@ hetzelfde menu (`REINA_OUD_LEVELS`). Alles hieronder deze kop gaat over de oude 
 
 - **Code**: `s.reina` met `s.nieuw`, dus dezelfde plek in `reinieren`; `REINA_N`, `makeReinaN`, `updateReinaN`, `hitReinaN`,
   `reinaNTeken`, `reinaNLaad`. Spawn `{x, k: 'reina', nieuw: true}`. Geluid en stem zijn van de oude.
-- **Beelden**: `enemies/reina/nieuw/`: 20 webp voor de jab, 24 voor de ren, 56 voor de dunk en 60 voor het oude vrouwtje (schilden ingebakken, figuur 420 px) en `nieuw.json` met per stap van de jab het
+- **Beelden**: `enemies/reina/nieuw/`: 20 webp voor de jab, 24 voor de ren, 56 voor de dunk, 60 voor het oude vrouwtje en 69 voor de zandveeg (schilden ingebakken, figuur 420 px) en `nieuw.json` met per stap van de jab het
   beeld (`b`), de duur in ms (`ms`), tot waar haar schild reikt vanaf het midden van haar lijf (`tip`, spritepixels), en het begin van de slag en de raak.
 - **De jab**: uithaal 0,73 s (de waarschuwing), slag 0,21 s, dan terugveren (de slag achterstevoren). Ze begint vanaf `jabAf` 2,2
   Amir. De uitval zit in de code (`uitval` 1,1 Amir, verdeeld met `baan`): ze stopt zodra haar schild bij Amir is, en levert bij
@@ -30,9 +30,18 @@ hetzelfde menu (`REINA_OUD_LEVELS`). Alles hieronder deze kop gaat over de oude 
   sprong die al in de clip zat, daar komt `boog` bij. Haar lijf schuift in de beelden naar voren: `schuif` zet dat aan het eind om.
 - **Het oude vrouwtje** (`REINA_N.oud`, standen `oud`, `wek`, `zak`): zo wacht ze, laag en gebogen. Binnen `wek` 4,2 Amir, of als
   je haar slaat, laadt ze op en barst ze los. Na twee of drie aanvallen (zak `na`) zakt ze terug en is ze even open (`open`).
+- **De zandveeg** (`REINA_N.veeg`, stand `veeg`, `reinaNVeeg`, `reinaNVeegStap`; Tom koos variant B, 30-12-2026): 3,1 s. Schild neer
+  0,6 s (klap op de grond), langzaam de andere kant op kijken en plots terug 1,3 s, dan in een haal rond 1,2 s. Vanaf 2,6 tot 4,7
+  Amir: de eerste keer altijd, daarna een op de drie (zak), en als antwoord op een worp. `hang` maakt het wegkijken soms iets korter
+  of langer. Ze komt 1,8 Amir naar voren; `x` in `nieuw.json` zegt per beeld hoever, zodat je haar raakt waar je haar ziet, en ze
+  stopt `houd` Amir voor hem. `tip` is waar haar schild de grond raakt (daar stuift het). De veeg zelf doet geen schade.
+- **Haar wolk** (stand `stof`, `reinaNStofStap`): de wolk en de plannen van `REINA_WOLK` hieronder, maar hij ligt om haar heen
+  (`rond`): 1 Amir jouw kant op en 1,7 achter haar. Tijdens de draai liggen zeven van de tien pluimen achter haar (`reinaWolkVoor`), zodat
+  je haar rug ziet draaien; daarna sluit hij. Twee flitsen: de dunk. Een flits: de jab (staat Amir ver, dan sprint ze eerst).
+  Raak je haar erin, dan telt het dubbel en zakt ze open in tot het oude vrouwtje; dunt de wolk uit, dan ook.
 - **Nog niet**: geraakt en dood (een flits en een duwtje; op is ze na 2 s weer terug, zonder goud of
   kill), de andere aanvallen. Die komen pas als Tom de jab goedkeurt; dan ook de Grok-originelen in `bron/`.
-- **Test**: `node tools/reina_nieuw_test.js`.
+- **Test**: `node tools/reina_nieuw_test.js [map] [kort | veeg]`.
 
 ## Stand (06-12-2026)
 
