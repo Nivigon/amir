@@ -5,7 +5,18 @@ De klap die een bandiet zou doden, wordt een korte film in het spel. Code: de se
 **Stand (29-12-2026):** alleen in het testlevel **Mwenge 16: Burning bandit** (`VUUR_16`, `vuur.finisher: 'altijd'`), daar elke keer.
 Tom keurt eerst hoe het voelt en klinkt. Nog niet in Survival, Co-op of een gewoon level.
 
-## Wat je ziet (5,6 seconden, `regie.json`, `tijd`)
+## Twee versies: snel en lang (`BRB_VERSIE`)
+
+Tom, 30-12-2026: "een versnelde versie voor iedereen, zonder de spreuk, erin, pauze en eruit met geluiden". Beide staan in Mwenge 16: toets **1** is de snelle (standaard), **2** de lange.
+
+- **Snel** (`snel.json`, 3,4 s vanaf de treffer): de fakkel erin, een korte pauze met een hartslag (`TB` 1,34 tot `TX` 1,70), de vlam en meteen de ruk (`TU` 2,12); hij ligt op 3,30.
+  Geen uitademing, geen stoom, geen "Moto husema". De as is in 1,6 s weg.
+- **Lang** (`regie.json`, 8,4 s): alles hieronder.
+- `snel.json` heeft alleen wat anders is; de bladen zijn dezelfde, dus het kost geen extra geheugen. `finKies` zet tijdlijn, vonken, geluid en muziekdemping klaar. Een lijk houdt de versie
+  waarin hij stierf (`s.fin.v`). Getallen: `SNEL` in `tools/brandbandiet/regie.py`.
+- **Zijn schreeuw** als hij vlam vat zit in beide: opname "Paniek 4" (Tom koos hem uit acht), laag `gil` in `geluid15.py`. Vuur, vlees en Amirs kreet gaan er even voor opzij.
+
+## Wat je ziet (de lange, 5,6 seconden, `regie.json`, `tijd`)
 
 De tijden zijn die van de film; de treffer is `TR`, 0,56 s.
 
@@ -44,7 +55,7 @@ De tijden zijn die van de film; de treffer is `TR`, 0,56 s.
 Bak altijd beide sets: `bak.py [werkmap]` en `bak.py [werkmap] licht`. Daarna `stil.py [werkmap]` en `stil.py [werkmap] licht`, dan `regie.py` en `ogen.py`.
 `tools/brandbandiet/bak.py` bakt de goedgekeurde film (v3, `tools/brandbandiet/film/`) om. De werkmap met de geknipte beelden staat op
 `/mnt/project-files/torch-finisher/bouw/`, de originelen van Grok in `karakters/amir/vuur/brandbandiet/bron/`. Het geluid staat in lagen in
-`tools/brandbandiet/film/geluid15.py` (in de werkmap draaien, daarna `tools/brandbandiet/geluid.py`): de klap en de inslag, de krachtkreet, het schroeien als de fakkel erin
+`tools/brandbandiet/film/geluid15.py` (in de werkmap draaien, een keer gewoon en een keer met `snel`, daarna `tools/brandbandiet/geluid.py`): de klap en de inslag, de krachtkreet, het schroeien als de fakkel erin
 gaat, de steekvlam, het brandende vlees, de fakkel die uit de wond komt, de uitademing door zijn neus en de whoosh naar de vlam, elk met vier versies; `KEUS` en `VOL` zijn de versies en volumes die Tom koos in de luisterproef (30-12-2026; 80 is gewoon, zijn neus staat op 8, de hartslag op 54 en het branden in de stilte, `gloei`, voorlopig op 40). De houten klap van een gewone slag speelt hier niet vanzelf (`vsTref` geeft
 bij de finisher `null` terug), daarom zit hij in de opname. Opnames in
 `karakters/amir/vuur/brandbandiet/bron/geluid/`. De kreet komt uit `amirpijn2` en `amirpijn4` op hun eigen toonhoogte: lager en trager klonk hij als een

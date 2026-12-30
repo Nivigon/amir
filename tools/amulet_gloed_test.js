@@ -42,18 +42,18 @@ const srv = http.createServer((q, r) => {
   const halfLicht = {};
   for (const b of ['zwart', 'knock', 'fosfor', 'schorpioen']){
     await page.evaluate(b => { const s = b === 'schorpioen' ? 'schorpioen' : 'slang', st = Object.assign(wardNieuw(s), { b, aan: true }); st.n = Math.floor(wardDoel(st) / 2); wardZet(st); }, b);
-    await page.waitForTimeout(250);
+    await page.waitForTimeout(900);
     halfLicht[b] = await licht('#buffrij canvas.wardc');
     await schiet('buffrij_half_' + b, '#buffrij');
   }
   ok('half vol: in elke soort brandt het (en het doekje is er)', Object.values(halfLicht).every(v => v > 0), halfLicht);
   // vol tegen 0: feller
-  const helder = async n => { await page.evaluate(n => { const st = wardNu(); st.n = n; wardZet(st); }, n); await page.waitForTimeout(250); return licht('#buffrij canvas.wardc'); };
+  const helder = async n => { await page.evaluate(n => { const st = wardNu(); st.n = n; wardZet(st); }, n); await page.waitForTimeout(900); return licht('#buffrij canvas.wardc'); };
   const l0 = await helder(0), lv = await helder(15);
   ok('vol brandt feller dan 0 (de schorpioen)', lv > l0, { l0, lv });
   // het tasscherm: het vak met het doekje
   await page.evaluate(() => invUIOpen()); await page.waitForTimeout(300);
-  const vak = await licht('#invuitrust canvas.wardc');
+  const vak = await licht('#inveq [data-k="amulet"] canvas.wardc');
   ok('tasscherm: het amuletvak tekent het doekje', vak > 0, vak);
   await schiet('tasscherm');
   await page.evaluate(() => invUIDicht());

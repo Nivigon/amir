@@ -107,7 +107,7 @@ ARENA_MAPPEN = (
     # later erbij gekomen (nagemeten 24-12-2026): de savannegrond, de losse slangenkoppen, de avondwolken, en wat de
     # pagina zelf vraagt (de tas, de knoppen, de mantel van Kivuli)
     'design/savanne/grond/', 'design/savanne/hutten/hut_rond.png', 'design/stad/verte/avondwolk_', 'enemies/slang_kop/',
-    'design/tas_ui/tas_basis.png', 'design/tas_ui/vak', 'design/winkel_ui/', 'design/kivuli/mantel.png',
+    'design/tas_ui/tas_basis.png', 'design/tas_ui/vak', 'design/winkel_ui/', 'design/worn_ui/', 'design/kivuli/mantel.png',
 )
 # per soort (de sleutel uit SB_ARENA_SOORTEN in de HTML) de mappen met zijn frames; de bandiet met
 # zijn elite en de Duinwacht (knoppen in de wizard), de kooiman met zijn vogel, de fosfor tekent
@@ -153,7 +153,6 @@ ALLEEN_TEST = {
     'enemies/reinier2/': r"k:\s*'reinier'.*\bv2:\s*true",
     'karakters/andre/': r"^\s*andre:\s*(true|'vast')",
     'karakters/martine/': r'^\s*martine:\s*\{',
-    'design/worn_ui/': r'^\s*equip:\s*\{',
 }
 
 

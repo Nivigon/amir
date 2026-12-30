@@ -27,6 +27,7 @@ const ONDERWERP = {
   revive: [online('silver pride', '--zilverhart --stokken host'), T('silver pride solo', 'node tools/zilverhart_test.js @shots', { snel: true }), city('winkel')],
   flinch: [T('flinch', 'node tools/flinch_test.js @shots', { snel: true }), online('flinch', '--flinch --stokken host')],
   kijker: [online('kijker gast', '--kijker gast --cb'), online('kijker host', '--kijker host --cb', { snel: true }), online('kijker episode', '--kijker gast --cb --epkaart c0')],
+  mee: [T('mee', 'node tools/mee_test.js', { snel: true }), T('mee doek', 'node tools/mee_test.js --doek')],
   tlog: [T('lagmeting', 'node tools/lagmeting_test.js', { snel: true }), online('tlog', '--tlog --cb')],
   winkel: [T('winkel solo', 'node tools/winkel_solo_test.js', { snel: true }), city('winkel')],
   geluid: [T('volume', 'node tools/volume_test.js', { snel: true }), T('scenemuz', 'node tools/scenemuz_test.js'), T('wcmuz', 'node tools/wcmuz_test.js'), T('karavaan geluid', 'node tools/karavaan_geluid_test.js'), T('vuurgeluid', 'node tools/vuurgeluid_test.js')],
@@ -37,6 +38,7 @@ const ONDERWERP = {
           ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(i => online('gloed ' + i, '--gloed --levels ' + i + '-' + i)), online('gloed markt', '--gloed --deel markt --levels 1-1'), online('gloed rejoin', '--gloed --rejoin --levels 4-4'), online('gloed vuur', '--gloed --deel markt --vuur gast --levels 1-1')],
   shop: [...['shop', 'solo'].map(d => T('ppshop ' + d, 'node tools/ppshop_test.js --deel ' + d, { snel: d === 'shop' })), T('kleur speer', 'node tools/kleur_test.js --deel speer'), online('shop', '--shop')],
   killbook: [...['spel', 'menu', 'tel', 'stuk'].map(d => T('killbook ' + d, 'node tools/killbook_test.js --deel ' + d, { snel: true })), online('killbook', '--killbook'), T('tassen', 'node tools/tassen_test.js @shots'), T('joyembe missie', 'node tools/joyembe_test.js @shots --deel missie')],
+  kamers: ['deuren', 'sluip', 'betrapt', 'trap', 'licht'].map(d => T('kamerwinkel ' + d, 'node tools/kamerwinkel_test.js --deel ' + d, { gb: 2, snel: d === 'trap' })),
   maker: [T('maker', 'node tools/makertest.js', { snel: true })],
   rook: [1, 2, 3].map(i => T('rook ' + i, 'node tools/rooktest.js --deel ' + i + '/3', { max: 15 })),
 };

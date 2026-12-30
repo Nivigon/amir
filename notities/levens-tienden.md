@@ -9,7 +9,11 @@ Een proef van Tom (30-12-2026): simpele ringen met een kleine bonus, zonder komm
   Hij telt na Kovu. Een val en de beet van de Stoneglow lopen niet via `hurtPlayer`, daar helpt hij niet tegen.
 - **Let op de balans**: met 30 health en klappen van 10 overleef je drie klappen in plaats van twee. Kleiner maken helpt niet, want elke korting laat iets over.
 - `ringAan: ['ijzer']` geeft de ring bij de start al om (`islotReset`); in de tas ([I]) doe je hem af en weer om.
+- **In Survival solo** (Tom, 30-12-2026): de designer ziet in de lobby, blok Shop, het vinkje "Start with the Iron Ring and 30 health (designer)"
+  (`pvp.inst.coop.beginRing`, `mpcBeginRing`, nagekeken door `mpStart`). Met elk wapen, ook na opnieuw starten, niet voor de highscores (`DSV.ooit`). De teksten in de winkel
+  spreken nog van levens. De log telt per potje hoeveel klappen de ring zachter maakte (`tlogEffect('ijzerRing')`).
+- Een kalebas uit de winkel vult nooit boven vol (`kalDeel`); Undo haalt er precies af wat hij gaf.
 - Het plaatje `items/buit/ring_ijzer.webp` is een tijdelijke tekening uit code (geen Grok), tot Tom een echt ontwerp kiest.
-- Nakijken: `node tools/ring_test.js [uitmap]`.
+- Nakijken: `node tools/ring_test.js [uitmap]` (Test 120) en `node tools/ring_survival_test.js [uitmap]`.
 
 Nog te kiezen door Tom: of dit overal komt, en waar je de ring vindt. Pas dan gaan de teksten in de winkel en de tas ook in tienden.

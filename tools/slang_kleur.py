@@ -13,6 +13,9 @@ violette zadels. Die set krijgt er een eigen goo bij (venom.png), de zwarte drup
 van slang2 omgekleurd naar jade met een violette kern, zodat zijn spuug jade/violet is
 in plaats van zwart.
 
+Uit enemies/slang1/ komt ook enemies/slang1_brinta/: de slang van Brinta, roestrood met zwart
+(zonder doodframes, want hij gaat niet dood).
+
 Uit enemies/slang1/ komt ook enemies/slang1_mfezi/: de Mfezi, amber lijf met donkerbruine
 zadels, met gifgele goo. Zijn doodframes komen uit die van de knockslang (dezelfde tekening,
 en jade en violet zijn makkelijk uit elkaar te houden).
@@ -289,11 +292,50 @@ def mfezivenom(beeld):
     return Image.fromarray(arr.astype(np.uint8))
 
 
+# ---------------------------------------------------------------- de slang van Brinta
+# Voorlopig (30-12-2026): de zandslang in de kleuren van haar eigen ontwerp, de stekeladder: roestrood lijf,
+# bijna zwarte zadels, zandkleurige buik en een robijnrood oog. De buik zijn de lichtste stukken van het lijf.
+BRINTA_LIJF = dict(tint=11, verz=0.80, laag=0.26, hoog=0.72)
+BRINTA_ZADEL = dict(tint=10, verz=0.45, laag=0.06, hoog=0.20)
+BRINTA_BUIK = dict(tint=31, verz=0.46, laag=0.55, hoog=0.90)
+
+
+def brinta_buik(lijf):
+    """de onderkant van het lijf: per kolom de onderste strook van elk stuk lijf"""
+    uit = np.zeros(lijf.shape, bool)
+    for x in range(lijf.shape[1]):
+        ys = np.where(lijf[:, x])[0]
+        if len(ys) < 6:
+            continue
+        for stuk in np.split(ys, np.where(np.diff(ys) > 5)[0] + 1):
+            if len(stuk) >= 10:
+                uit[stuk[-max(3, int(len(stuk) * 0.24)):], x] = True
+    return uit & lijf
+
+
+def brinta(beeld):
+    arr = np.array(beeld.convert("RGBA")).astype(float)
+    rgb = arr[..., :3]
+    h, s, v = naar_hsv(rgb)
+    zichtbaar = arr[..., 3] > 128
+    geel = zichtbaar & (s > 0.25) & (h >= 25) & (h < 72)
+    groen = zichtbaar & (s > 0.25) & (h >= 72) & (h < 150)
+    oog = iris(rgb, zichtbaar, geel)
+    buik = brinta_buik(geel | groen) & geel & ~oog
+    rgb = hertint(rgb, geel & ~oog & ~buik, gamma=0.95, **BRINTA_LIJF)
+    rgb = hertint(rgb, buik, **BRINTA_BUIK)
+    rgb = hertint(rgb, groen, **BRINTA_ZADEL)
+    rgb = hertint(rgb, oog & (v > 0.35), tint=352, verz=0.90, laag=0.80, hoog=1.0)
+    arr[..., :3] = rgb
+    return Image.fromarray(arr.astype(np.uint8))
+
+
 SETS = {
     "zand": ("enemies/slang1", "enemies/slang1_zand", zandslang),
     "roet": ("enemies/slang2", "enemies/slang2_roet", roetslang),
     "knock": ("enemies/slang1", "enemies/slang1_knock", knockslang),
     "mfezi": ("enemies/slang1", "enemies/slang1_mfezi", mfezi),
+    "brinta": ("enemies/slang1", "enemies/slang1_brinta", brinta),
 }
 
 

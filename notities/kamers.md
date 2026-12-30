@@ -52,27 +52,47 @@ doorgesneden muur vlak voor de camera. De ronde hut heeft een lage ronde muur me
 
 ## Winkels met diepte
 
-`KW`, `kwOpbouw`, `kwLinks`, `kwStap`, `kwShani`, `kwEBij`, `kwAmirIn`, `kwAmirUit`, `kmDuka`, `kmMat`, `kmRook`
+`KW`, `kwNu`, `kwOpbouw`, `kwLinks`, `kwStap`, `kwTrapStap`, `kmDeur`, `kmBuiten`, `kwShani`, `kwEBij`, `kwAmirIn`, `kwAmirUit`, `kmDuka`, `kmMat`, `kmRook`
 
-In Stad 23 staan voorbij de drie hutten twee huizen en twee koepelhutten, elk met een winkel van Duka of Bibi Shani. Het is dezelfde winkel
-als de gewone (`winkelMan`, `winkelGeheim`, `dukaBetrap`, het scherm `WKK`), alleen getekend als kamer. In het level, alles in X:
+In Stad 23 staan voorbij de drie hutten twee huizen (Ishmul), twee koepelhutten (The Raid) en een okerkleurig huis (Kofara), met de winkels
+van Duka en Bibi Shani. Het is dezelfde winkel als de gewone (`winkelMan`, `winkelGeheim`, `dukaBetrap`, het scherm `WKK`), alleen getekend als
+kamer. In het level, alles in X:
 
-- **winkel** `{ l, r, deur, duka, rug, spring, naar }`: de toonbank loopt van `l` tot `r`, het doek naar de achterkamer `naar` hangt op `deur`.
+- **winkel** `{ l, r, deur, duka, rug, naar }`: de toonbank loopt van `l` tot `r`, het doek naar de achterkamer `naar` hangt op `deur`.
 - **shani** `{ X, flip }`: de plek van Bibi Shani. Elk bezoek heeft ze een nieuwe voorraad.
-- **terug** `{ X, naar, in }`: het doek in de achterkamer. **vol**: in een hut loop je tot in beide bogen.
+- **terug** `{ X, naar, in }`: het doek in de achterkamer. **vol**: in een hut loop je tot in beide bogen. **dichtLinks**: de linkerboog van een
+  ronde hut is dicht; de achterkamer van Duka heeft zo maar een deur (Tom, 30-12-2026).
 - **hutNr** bij `hut`: de hoeveelste hut van die soort in `props` (vanaf 0), als er meer staan.
+- **stijl** `'kofara'`: oker leem, eigen platen (`kofara_*.webp`) en de `_o`-versie van een ding als die er is (`kmKof`, `kmPlaat`, `kmSoort`).
+- **plat** (0,34): hoe plat de zijmuur ligt (`kmXvol`, `kmZij`), zodat je naast het kozijn alleen een randje deur ziet. **vloer** `'balk'` of `'leem'`.
+- **licht** `'straat'` of `'hof'`: het licht van buiten (`KM_BUITEN`). Dag, avond of nacht volgt uit `SCENES[level.lagen].nacht` (`kmBuiten`).
+- **rechts.deur** `'hout'` of `'doek'`: dezelfde deur als buiten. Hij is dicht, gaat vanzelf open als Amir er vlak bij is (`KW.deurBij`) en valt
+  achter hem dicht (`kwNu.deur`). In de opening een onscherpe gevel en licht (`kmDoorkijk`), geen herkenbaar plaatje. **rechts.v**: de verdieping buiten.
+- **trap** `{ X0, X1, d, naar }` omhoog, `{ neer: true, X0, X1, uit, d, naar }` omlaag, met een ding `trap: true` als wang ervoor. Zie hieronder.
 - `kisten: [{ kamer, X, goud }]` zet een kist in een kamer; `kamerKisten` rekent de plek uit.
-- Bij een ding: `toon` maakt plaats voor de open winkel, `balie` hoort bij de toonbank, `vlak` heeft geen schaduw, `hh` is een eigen hoogte.
+- Bij een ding: `toon` maakt plaats voor de open winkel, `balie` hoort bij de toonbank, `vlak` heeft geen schaduw, `kort` geen lange schaduw,
+  `hh` is een eigen hoogte.
+- Op het level: `lichtKnop: true` toont de knop dag, avond en nacht. Een gevel met `oker: true` is een huis van Kofara (`stadGevelOker`).
 
-**De geheime kamer.** Amir loopt gewoon voor de toonbank langs. Springt hij tussen `spring` en `r` omhoog terwijl Duka met zijn rug naar hem toe
-staat, dan komt hij een laag dieper neer, achter de toonbank (`KW.achter`), die dan doorzichtig wordt. Bij het doek brengt E hem naar de
-achterkamer met de kist. Nog een sprong en hij staat weer aan de klantkant. Ziet Duka hem, dan gooit hij hem eruit.
+**Alle winkels op een rij** staan in `STAD_28`: dezelfde kamers uit `STAD_23`, alleen met andere deuren buiten (`plek`). Pas een kamer aan in `STAD_23`.
+
+**De geheime kamer.** De toonbank staat vlak voor de looplaag en houdt Amir tegen (`kwLinks`). Springt hij er vlak naast omhoog terwijl Duka met
+zijn rug naar hem toe staat, dan komt hij erachter neer en wordt de toonbank doorzichtig. Bij het doek brengt E hem naar de achterkamer met de
+kist. Ziet Duka hem, dan gooit hij hem eruit.
+
+**De trap in Kofara** (`kwTrapStap`, `kwTrapZet`, `kwNu.trap`, `kwNu.rise`). Lopen gaat er voorlangs. Een sprong bij de onderste tree (boven: bij
+het muurtje) zet Amir erop, daarna loopt hij gewoon door naar de andere kamer; een E is niet nodig. Hij komt daar in beeld aan
+(`KW.trapAan`) en blijft op zijn tree staan zolang de pijl nog ingedrukt is (`kwNu.vers`), anders ging hij meteen weer terug.
 
 **Een wereld met Ishmul** (Tom, 30-12-2026). De muren krijgen de warme leemkleur van de stad (`KW.muur`) en plekken blote baksteen uit
 `gevel.png` (`steen1` tot `steen5`). Een nieuw stuk kies je uit wat er al is, en je legt de kamer naast Ishmul voor hij af is.
 
 De spullen staan in een eigen atlas (`v: 'winkel'` in `KAMER_SPUL`), die alleen laadt in een level met een winkelkamer (`kamerHeeftWinkel`).
-`python3 tools/kamer_winkel_bak.py` bakt hem uit bestaande plaatjes en drukt de rijen af; daarna `gen-offline-manifest.py`.
+`python3 tools/kamer_winkel_bak.py` bakt hem uit bestaande plaatjes en drukt de rijen af; daarna `gen-offline-manifest.py`. De trap, de deur, het
+speerrek, de luifel en alles van Kofara zitten in `winkel2.webp` en `kofara_*.webp`, met `tools/kamer_winkel2_bak.py`.
+
+**Nakijken:** `node tools/kamerwinkel_test.js --deel deuren` (of `sluip`, `betrapt`, `trap`, `licht`), met `--shots map` voor beelden `--mwenge` met de fakkel en `--rij` in Stad 28. De vijf delen
+kunnen naast elkaar en duren elk ongeveer een minuut; `node tools/test.js kamers` doet dat.
 
 ## De platen
 
@@ -101,6 +121,6 @@ De meubels en spullen komen uit `design/stad/binnen/`, `design/stad/gordijn/` en
 ## Nog niet
 
 - De winkels met diepte in Co-op, op Ishmul, Kofara en The Raid; ze staan alleen in Stad 23.
-- Verdiepingen in een stadskamer. Tom wil naar boven zonder E, met een trap opzij die zijn treden verbergt; het ontwerp ligt bij hem. (Een bandiet werkt er wel, geprobeerd in de Maker.)
+- De trap in Ishmul en The Raid: die winkels hebben een verdieping. Alleen Kofara heeft er twee.
 - De hoge koepelhut in de Maker.
 - De sandbox kent `kamer` niet. De Maker wel: zie "Kamers met diepte" in `notities/maker.md`.

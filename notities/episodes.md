@@ -91,7 +91,7 @@ Stad 21: The cellar door (`STAD_21`): de kelder van voren klein en los, om een f
 
 Stad 22: The walled garden (`STAD_22`): het winkelhof van Stad 18 met een 1400 langere Water Court en een ommuurde tuin tussen de castellum en de stadspoort, de proef voor Ishmul (zie "Stad 22: de ommuurde tuin" in `notities/stad.md`).
 
-Stad 23: Rooms with depth (`STAD_23`): een stadshuis met drie kamers, twee savannehutten die binnen aan elkaar zitten en een hoge koepelhut met twee verdiepingen, en daarachter twee huizen en twee koepelhutten met de winkels van Duka en Bibi Shani, om de kamers met diepte te bekijken (zie `notities/kamers.md`).
+Stad 23: Rooms with depth (`STAD_23`): een stadshuis met drie kamers, twee savannehutten die binnen aan elkaar zitten en een hoge koepelhut met twee verdiepingen, en daarachter twee huizen, twee koepelhutten en een huis van Kofara met de winkels van Duka en Bibi Shani, om de kamers met diepte te bekijken (zie `notities/kamers.md`).
 
 Stad 24: The Dye Court (`STAD_24`): de Verfhof om vrij in rond te lopen, met de brug, twee trappen en de hof met putten, links de straat van The Dye Yard tot in de savanne, een kelder achter het luik, zonder vijanden en zonder einde; dag, avond en nacht met een knop (zie `notities/verfhof.md`).
 
@@ -100,6 +100,8 @@ Stad 25: The Rooftop Hunter (`STAD_25`): een vlakke straat van Ishmul bij dag me
 Stad 26: Kofara, The Broken Tower (`STAD_26`): groot Kofara om doorheen te lopen, zonder vijanden: Stad 24 met links een rotshol, een ruine met galerij en een rotswand met een grot; de knop Map wisselt groot en klein (zie "Groot Kofara" in `notities/verfhof.md`).
 
 Stad 27: Kofara, The Harbour (`STAD_27`): een klein haventje als verlengde van The Dye Yard, zonder vijanden: een lage steiger met een vrachtboot, een pakhuis met galerij en een watermolen waarvan je het water van binnen afzet (zie `notities/haven.md`).
+
+Stad 28: All the shops in a row (`STAD_28`): alle winkels van Duka en Bibi Shani naast elkaar, deur na deur: Ishmul, The Raid en Kofara. De kamers komen uit `STAD_23`, dus een wijziging daar geldt ook hier (zie `notities/kamers.md`).
 
 ## Episode Baboon tests
 
