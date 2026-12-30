@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """De timing van de brandende bandiet (Tom, 30-12-2026: "kijk er eens filmisch naar"). Zet de rijen van regie.json, zoals bak.py ze uit de film haalt, op een
-nieuwe tijdlijn: elk moment krijgt zijn eigen tempo, en Amir en de bandiet lopen los van elkaar (hij kijkt nog toe terwijl de bandiet al brandt). Vuur, stoom en
+nieuwe tijdlijn: elk moment krijgt zijn eigen tempo, en Amir en de bandiet lopen los van elkaar. Vuur, stoom en
 rook tekent het spel op echte snelheid, dus alleen de houdingen worden trager of sneller.
 
   python3 tools/brandbandiet/regie.py        de rijen uit de film staan in regie_film.json (rij, tijd en boogT zoals bak.py ze schrijft)
@@ -11,14 +11,14 @@ D = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../karakters/am
 SAMEN = [(.56, .56, 1), (.72, .62, 1),             # de treffer blijft even staan
          (1.28, 1.13, 1), (1.55, 1.38, 1),         # hij duwt door en zet zijn zware stap
          (2.60, 1.82, .75)]                        # hij komt overeind, steeds langzamer, tot oog in oog
-AMIR = SAMEN + [(5.00, 2.30, 1), (5.35, 2.37, 1),  # de uitademing, de stilte, de vlam, en hij kijkt nog heel even toe
-         (5.70, 2.80, 1.2), (6.20, 3.22, 1.3),     # tweede hand erbij, schrap, trekken
-         (6.58, 3.60, 1), (6.80, 3.76, .8), (8.60, 6.12, 1)]     # los, op volle snelheid
-BANDIET = SAMEN + [(5.00, 2.30, 1), (5.25, 2.62, .7), (6.20, 3.22, 1),   # hij schokt op de vlam en staat dan te branden
-         (6.65, 3.72, .8), (6.85, 4.17, 1),
-         (7.50, 4.97, 1.45), (8.60, 6.12, 1)]      # hij kantelt eerst traag en slaat dan neer
+AMIR = SAMEN + [(4.98, 2.30, 1), (5.00, 2.42, 1),  # de uitademing en de stilte; op 2,42 komt hij in beweging, precies op de vlam (Tom, 30-12-2026)
+         (5.34, 2.82, 1.15), (5.46, 3.22, 1),      # tweede hand erbij en meteen door in de ruk: een vloeiende beweging, zonder stil te staan (Tom)
+         (5.84, 3.60, 1), (6.06, 3.76, .8), (7.86, 6.12, 1)]     # los, op volle snelheid
+BANDIET = SAMEN + [(5.00, 2.30, 1), (5.25, 2.62, .7), (5.46, 3.22, 1),   # hij schokt op de vlam en staat dan te branden
+         (5.91, 3.72, .8), (6.11, 4.17, 1),
+         (6.76, 4.97, 1.45), (7.86, 6.12, 1)]      # hij kantelt eerst traag en slaat dan neer
 # TB: oog in oog, de stoom begint 0,44 s later. TH: de stilte begint, met alleen nog de hartslag (HART). TX: de vlam
-TIJD = dict(TR=.56, HS=.12, TW=.80, TA=1.23, TD=1.57, TB=2.41, TH=3.80, TX=5.00, TR2=5.70, TU=6.20, TS=6.85, TV=7.50, EIND=8.60)
+TIJD = dict(TR=.56, HS=.12, TW=.80, TA=1.23, TD=1.57, TB=2.41, TH=3.80, TX=5.00, TR2=5.20, TU=5.46, TS=6.11, TV=6.76, EIND=7.86)
 HART = [3.95, 4.50]
 
 def om(K, t):
