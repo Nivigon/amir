@@ -1,12 +1,12 @@
 # De haven van Kofara (Stad 27)
 
 **Status (29-12-2026): testlevel, wacht op Toms oordeel.** `STAD_27`, "Stad 27: Kofara, The Harbour": een klein haventje als verlengde van
-The Dye Yard (de hof van Kofara), om vrij in rond te lopen. Geen vijanden, geen einde, nog niet aan een map van Co-op vast.
+The Dye Yard (de hof van Kofara), om vrij in rond te lopen. Vijanden alleen met de knop `Fight`, geen einde, nog niet aan een map van Co-op vast.
 
 ## Wat er staat, van links naar rechts
 
 De stadspoort met een wacht, een kraam, het pakhuis met een galerij, een rechte muur met een luifel en een opstapje omlaag, de lage steiger met de vrachtboot erachter, de kade met de
-watermolen (het rad draait door een gleuf in de kade), en de trap weer omhoog.
+watermolen (het rad draait door een gleuf in de kade), en rechts weer een rechte muur met een luifel, met een watergleuf in de kade.
 
 - **Hoogtes.** Drie loopvlakken: de galerij, de straat en de kade, en de steiger (net zo laag als de hofvloer van The Dye Yard). De steiger is
   net zo diep als de gewone vloer, en Amirs voeten staan er even ver van de rand als op straat (`HAVEN.dek`). Twee varianten, met de knop `Jetty` linksboven (`hvGrond`), tot Tom kiest: `Wood` (standaard,
@@ -18,15 +18,20 @@ watermolen (het rad draait door een gleuf in de kade), en de trap weer omhoog.
 - **De deur in de muur** staat dicht; met E gaat hij open en weer dicht (`hvDeurBij`, die eerst kijkt of het level een haven heeft, want hij wordt in elke stad gevraagd; `hvDeurE`, `hvDeurStap`). In `wal.webp` zit de open stand, het blad is `deur.webp` en draait om zijn scharnier links.
   Je kunt er nog niet in: Tom houdt open wat erachter komt. De deur hoort bij het pakhuis erboven: de waterdraagster gaat er beneden in en komt boven door de pakhuisdeur uit, en andersom
   (`stadLopers.wd.gang`, `wdGang`, acts `zijin` en `zijuit`). Zij doet hem zelf open en achter zich weer dicht.
-- **Onder de rechter trap** ligt gewone stadsgrond met een zandstenen zijkant naar het water (`grondvoet.webp`: `straat_onder` plus `kop_C` van een kleiterras, in de kleur van de stad),
-  naar onderen donker. Naast de trappen de begraven poort en voorraadkamer van de hof (`aarde_links`, `aarde_rechts`).
-- **Zwarte voorlaag** (`HAVEN.voor`, aan het eind van `hvVoor`): silhouetten van de spullen van de haven, met de schuif van `VHV.par`. Alleen bij de trappen: losse palen midden voor de steiger lazen als zwarte stompen.
-- **De rand van het level** (`rand`) telt in pixels, de haven in Amir: op een groot scherm hield `rand: 2000` hem onder de rechter trap tegen. Nu 6000; `loop` is de echte grens.
+- **De muur rechts** (`hvWalRechts`) is dezelfde muur, gespiegeld om `HAVEN.wal.spiegel`, met zijn eigen rode kist, luifel en deur (`hvDeur[1]`). De kade loopt er tot de hoek overheen, en je springt er van de luifel doorheen omhoog.
+  De geheime ruimte ligt achter de muur van de kade en is gelijk gebleven.
+- **De watergleuf** (`HAVEN.goot`, `hvGoot`) is de goot van The Dye Yard op x 28,62. Alleen daar ga je met twee keer omlaag door de kade.
+- **De kaderand** (`HAVEN.rand`, `hvKadeRand`): links buigt de kade af naar de boot, zodat je ziet dat je er daar af loopt.
+- **Zwarte voorlaag** (`HAVEN.voor`, aan het eind van `hvVoor`): silhouetten van de spullen van de haven, met de schuif van `VHV.par`. Alleen bij de twee muren: losse palen midden voor de steiger lazen als zwarte stompen.
+- **De rand van het level** (`rand`) telt in pixels, de haven in Amir: op een groot scherm hield `rand: 2000` hem rechts tegen. Nu 6000; `loop` is de echte grens.
 - **De boot.** Aan dek (`hvAanDek`) komt de zijkant van de boot voor zijn voeten langs (`boot_voor`, in `hvVoor`), het meest bij de boeg en de steven.
-  Lopend blijf je aan boord (`HAVEN.reling`, in `hvStap`). Bij de loopplank (`HAVEN.plank`, met een pijl) zak je met een keer omlaag op de steiger; de rest van het dek is dicht.
-  De plank is voorlopig: een stuk van de kajuitdeur, geen eigen Grok-plaat.
+  Erop: van de kade naar links loop je van de rand en val je in de boot, of via de blauwe kist op de steiger. Eraf: rechts loop je door en stap je via de balen op de steiger, of je springt van de kajuit op de kade.
+  Links is dicht, ook in een sprong (`HAVEN.reling`). Twee keer omlaag doet op het dek niets: Tom wil dat niet in een gevecht.
+- **Vijanden** (knop `Fight`, `HV_VECHT`, `hvVechtZet`). `hvVloerBij` geeft ze het dek en de kajuit als vloer, en de chaser ook de kisten, balen en luifels. Een gewone bandiet loopt naar beneden achter Amir aan
+  (`hvAfKant`: van de kade de boot in, rechts van de boot op de steiger), maar klimt niet: staat Amir recht boven hem, dan wacht hij daar (`hvWachtOnder`). De chaser klimt wel (`BAN_OP`): hij kiest de dichtstbijzijnde trede die bij Amir uitkomt
+  (`hvTrede`) en blijft bij die kant (`opKant`). De kruisboogschutter raakt je aan boord. Recht onder de boot kan een schutter aan dek je niet raken.
 - **Balen en kisten** (`balen.webp`, `kist.webp`, bron `balenkist`) hebben een zichtbaar bovenvlak, zoals het rieten dak van een kraam. Zijn voeten staan ongeveer 0,11 Amir onder de achterrand; verander je de hoogte bij `hvProp`, pas dan de vloer in `HAVEN.vloeren` mee aan.
-- **Routes.** De luifel links, de trap rechts; kist, dek, balen, kajuit, kade; de tafel van de kraam, het dak van de kraam, de galerij. Twee keer omlaag zakt erdoor, behalve op het dek van de boot.
+- **Routes.** De luifels links en rechts; kist, dek, balen, kajuit, kade; de tafel van de kraam, het dak van de kraam, de galerij. Twee keer omlaag zakt erdoor, behalve op het dek van de boot en naast de watergleuf.
 - **Deuren.** Binnen is het net als buiten: twee vloeren met een ladder, en de twee deuren recht boven elkaar. Het pakhuis: de straatdeur onder, het laadluik boven.
   De molen: de deur aan de steiger onder, die op de kade boven.
 - **Het rad** (`rad.webp`) is een open rad met tien losse, dichte bakken (`waterbak.webp`). Elke bak hangt met zijn ring aan een pen en is een slinger (`hvBakkenStap`): hij zwaait, loopt vol onder de straal
@@ -74,9 +79,9 @@ watermolen (het rad draait door een gleuf in de kade), en de trap weer omhoog.
 - `hvGVal`: door het gat naar de balen (`balen`), met de beelden van zijn gewone koprol (`hvG.rf`, `ROL`) eroverheen tot op de vloer, en het water van zich af schudden.
   De druppels en het stof in de ruimte zelf zijn `hvGD`. De camera (`updateCamera`) is er iets eerder dan hij.
 - Het spijkertje is er maar een op de `ronde` (7) rondes, in Stad 27 een op de `rondeTest` (2): `hvGNagel` wisselt het onder water. Zonder spijkertje kun je er niet in, behalve in Stad 27.
-- De ruimte (`kamer`, `vloer`, `top`) ligt rechts van het water, achter de pilaar en de trapmuur. `hvGBak` bakt hem een keer uit een geschilderde plaat met diepte
+- De ruimte (`kamer`, `vloer`, `top`) ligt rechts van het water, achter de pilaar en de muur van de kade. `hvGBak` bakt hem een keer uit een geschilderde plaat met diepte
   (`schuilplek.webp`, Grok; een smokkelaarsplek met balen, een deur en een olielampje). `hvGLicht` laat het lampje flakkeren en het water over het plafond spelen.
-  `hvGZ` laat hem pas opkomen als hij springt; de pilaar en de trapmuur (`hvVoor`, met hetzelfde masker) worden dan doorzichtig.
+  `hvGZ` laat hem pas opkomen als hij springt; de pilaar wordt dan doorzichtig en de ruimte komt over de muur heen.
 - Buiten valt weg als hij binnen is (`hvGDk`, maten in `donker`; Tom koos dit op 30-12-2026): `stil` (2) seconden is alles buiten de ruimte zwart, dan komt het in `op` (1,6) seconden
   terug als donkere schaduw. De mensen en teamgenoten blijven licht: wie ze tekent geeft beeld en plek door aan `hvGLijf`, en `hvGDonkerTeken` knipt ze uit het donker.
   Zet je hier nieuwe mensen neer die een eigen tekenfunctie hebben, roep dan ook daar `hvGLijf` aan. Geen `ctx.filter` gebruiken, dat was veel te traag.

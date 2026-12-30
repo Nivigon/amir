@@ -1,5 +1,5 @@
 # De haven van Kofara (Stad 27, HAVEN): knipt de zes Grok-bronnen uit design/stad/haven/bron/ los van het wit en bakt alle platen van
-# de haven als webp in design/stad/haven/. Ook de verte, het water, de grond onder de trappen en de zwarte voorlaag komen hieruit. Zie notities/haven.md.
+# de haven als webp in design/stad/haven/. Ook de verte, het water en de zwarte voorlaag komen hieruit. Zie notities/haven.md.
 #
 #   python3 tools/haven_bak.py            (numpy, scipy en opencv; ongeveer een halve minuut)
 #
@@ -83,13 +83,6 @@ def steiger():
     s[:9, :, :3] *= np.linspace(.5, 1, 9)[:, None, None]
     lab, n = nd.label(s[120, :, 3] > 200); m = [round(c[0]) for c in nd.center_of_mass(lab > 0, lab, range(1, n + 1))]    # van het midden van een paal tot het midden van een paal: gespiegeld sluit dat aan
     bewaar('steiger_onder', s[:, m[0]:m[-1]])
-    # de loopplank van de boot: de planken en de lat van de deur van de kajuit, naar voren breder. Voorlopig, tot er een echte plaat is
-    B, H = 160, 330; d = lees('design/stad/haven/boot.webp')[..., :3]; k = d[444:584, 1684:1740]; p = np.zeros((H, B, 4), np.float32); p[..., 3] = 255
-    p[..., :3] = cv2.resize(np.concatenate([k, k[::-1]]), (B, H), interpolation=cv2.INTER_CUBIC) * 1.12; lat = cv2.resize(d[428:440, 1660:1739], (B, 15), interpolation=cv2.INTER_CUBIC) * 1.3
-    for y in range(30, H - 25, 66): p[y:y + 15, :, :3] = lat; p[y + 15:y + 21, :, :3] *= np.linspace(.45, .9, 6)[:, None, None]
-    p[:, :4, :3] *= .5; p[:, -4:, :3] *= .5; p[-9:, :, :3] *= .5
-    M = cv2.getPerspectiveTransform(np.float32([(0, 0), (B, 0), (B, H), (0, H)]), np.float32([(24, 2), (B - 24, 2), (B - 2, H - 2), (2, H - 2)]))
-    p = cv2.warpPerspective(p, M, (B, H), flags=cv2.INTER_AREA); p[..., :3] /= np.maximum(p[..., 3:] / 255, .01); bewaar('loopplank', np.clip(p, 0, 255))
 def valwater():
     """het vallende water: twee vellen van 24 beelden (4 breed, 6 hoog) uit een clip op zwart, de straal en de plons. Zwart wordt doorzichtig, de kleur gaat naar het water van de haven"""
     c = cv2.VideoCapture(glob.glob(B + 'valwater_clip_grok_*.mp4')[0]); F = []
@@ -141,17 +134,6 @@ def valeind():
         g = (np.clip((np.arange(H) - (K - over)) / over, 0, 1))[:, None, None]; w = np.zeros_like(v); f = F[44 + i][:, X - BR // 2:X + BR // 2]; w[:K + 20] = f[20 + 8 * i // 2:K + 40 + 8 * i // 2]
         q = kleur(v * g + w * (1 - g)); q[..., 3] *= rnd(q.shape[1], 8)[None]; q[..., 3] *= np.clip(np.arange(q.shape[0]) / 8, 0, 1)[:, None]; D.append(q)
     bewaar('val_staart', vel(D), q=86); print('cel', D[0].shape)
-def grond():
-    """de voet van een trap: de grond van de stad onder de muur, met de zandstenen zijkant van een terras (kop_C) naar het water, en naar onderen donker"""
-    b, h = round(3.84 * A), round(1.75 * A); s = maat(lees(S + 'straat_onder.webp'), 1075 / 324 * A, 334 / 324 * A); s = np.tile(s, (3, 3, 1))[60:60 + h, 100:100 + b].copy()
-    k = lees(R + 'design/savanne/grond/kop/kop_C.png')[126:392, 60:300]; k = schaal(k, .92); hk = len(k); k = np.concatenate([k, k[::-1]])[:h]
-    # de kleur van de grond van de stad: de helderheid van de steen, met de tint van straat_onder
-    vol = k[..., 3] > 200; g = s[..., :3].reshape(-1, 3).mean(0); L = k[..., :3].mean(2, keepdims=True); k[..., :3] = L / L[vol].mean() * g * 1.12
-    kb = k.shape[1]; a = k[..., 3:] / 255; x0 = b - kb
-    s[..., 3] = 255; r = np.where(a[..., 0] > .5, np.arange(kb)[None], 0).max(1)         # rechts van de zandsteen is er niets meer
-    s[:, x0:, :3] = s[:, x0:, :3] * (1 - a) + k[..., :3] * a; s[:, x0:, 3] = np.where(np.arange(kb)[None] <= r[:, None], np.maximum(k[..., 3], 255 * (np.arange(kb)[None] < kb * .55)), k[..., 3])
-    y = np.arange(h) / A; f = np.interp(y, [0, .06, .35, 1.0], [.45, .8, .62, .0])[:, None, None]; s[..., :3] = s[..., :3] * f + np.array((20, 17, 20), np.float32) * (1 - np.interp(y, [0, .3, 1.0], [1, 1, 0]))[:, None, None]
-    bewaar('grondvoet', s)
 def voorlaag():
     """de zwarte voorlaag (HAVEN.voor): silhouetten van de spullen van de haven op een rug van puin, met een dun warm randje, zoals de voorgrond van de hof"""
     U_ = lambda n: lees(U + n + '.webp'); D = {n: U_(n) for n in ('meerpaal', 'amforen', 'nettenrek', 'kist', 'balen')}
@@ -233,4 +215,4 @@ def golven():
     for i in range(0, T, 6):
         p = U + 'golf_%d.webp' % (i // 6 + 1); Image.fromarray(np.vstack(vellen[i:i + 6]).clip(0, 255).astype(np.uint8)[..., [2, 1, 0, 3]]).save(p, quality=60, alpha_quality=55, method=6); print(p, os.path.getsize(p) // 1024, 'KB')
 if __name__ == '__main__':
-    for f in [globals()[k] for k in sys.argv[1:]] or [gebouwen, boot, steiger, grond, spullen, valwater, valeind, voorlaag, verte, water, golven]: f()
+    for f in [globals()[k] for k in sys.argv[1:]] or [gebouwen, boot, steiger, spullen, valwater, valeind, voorlaag, verte, water, golven]: f()
