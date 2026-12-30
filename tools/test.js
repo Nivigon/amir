@@ -37,6 +37,7 @@ const ONDERWERP = {
           ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(i => online('gloed ' + i, '--gloed --levels ' + i + '-' + i)), online('gloed markt', '--gloed --deel markt --levels 1-1'), online('gloed rejoin', '--gloed --rejoin --levels 4-4'), online('gloed vuur', '--gloed --deel markt --vuur gast --levels 1-1')],
   shop: [...['shop', 'solo'].map(d => T('ppshop ' + d, 'node tools/ppshop_test.js --deel ' + d, { snel: d === 'shop' })), T('kleur speer', 'node tools/kleur_test.js --deel speer'), online('shop', '--shop')],
   killbook: [...['spel', 'menu', 'tel', 'stuk'].map(d => T('killbook ' + d, 'node tools/killbook_test.js --deel ' + d, { snel: true })), online('killbook', '--killbook'), T('tassen', 'node tools/tassen_test.js @shots'), T('joyembe missie', 'node tools/joyembe_test.js @shots --deel missie')],
+  kamers: ['deuren', 'sluip', 'betrapt', 'trap', 'licht'].map(d => T('kamerwinkel ' + d, 'node tools/kamerwinkel_test.js --deel ' + d, { gb: 2, snel: d === 'trap' })),
   maker: [T('maker', 'node tools/makertest.js', { snel: true })],
   rook: [1, 2, 3].map(i => T('rook ' + i, 'node tools/rooktest.js --deel ' + i + '/3', { max: 15 })),
 };

@@ -91,7 +91,7 @@ Stad 21: The cellar door (`STAD_21`): de kelder van voren klein en los, om een f
 
 Stad 22: The walled garden (`STAD_22`): het winkelhof van Stad 18 met een 1400 langere Water Court en een ommuurde tuin tussen de castellum en de stadspoort, de proef voor Ishmul (zie "Stad 22: de ommuurde tuin" in `notities/stad.md`).
 
-Stad 23: Rooms with depth (`STAD_23`): een stadshuis met drie kamers, twee savannehutten die binnen aan elkaar zitten en een hoge koepelhut met twee verdiepingen, en daarachter twee huizen en twee koepelhutten met de winkels van Duka en Bibi Shani, om de kamers met diepte te bekijken (zie `notities/kamers.md`).
+Stad 23: Rooms with depth (`STAD_23`): een stadshuis met drie kamers, twee savannehutten die binnen aan elkaar zitten en een hoge koepelhut met twee verdiepingen, en daarachter twee huizen, twee koepelhutten en een huis van Kofara met de winkels van Duka en Bibi Shani, om de kamers met diepte te bekijken (zie `notities/kamers.md`).
 
 Stad 24: The Dye Court (`STAD_24`): de Verfhof om vrij in rond te lopen, met de brug, twee trappen en de hof met putten, links de straat van The Dye Yard tot in de savanne, een kelder achter het luik, zonder vijanden en zonder einde; dag, avond en nacht met een knop (zie `notities/verfhof.md`).
 
