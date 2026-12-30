@@ -1,5 +1,5 @@
 # De haven van Kofara (Stad 27, HAVEN): knipt de zes Grok-bronnen uit design/stad/haven/bron/ los van het wit en bakt alle platen van
-# de haven als webp in design/stad/haven/. Ook de verte, het water, de grond onder de trappen en de zwarte voorlaag komen hieruit. Zie notities/haven.md.
+# de haven als webp in design/stad/haven/. Ook de verte, het water en de zwarte voorlaag komen hieruit. Zie notities/haven.md.
 #
 #   python3 tools/haven_bak.py            (numpy, scipy en opencv; ongeveer een halve minuut)
 #
@@ -215,4 +215,4 @@ def golven():
     for i in range(0, T, 6):
         p = U + 'golf_%d.webp' % (i // 6 + 1); Image.fromarray(np.vstack(vellen[i:i + 6]).clip(0, 255).astype(np.uint8)[..., [2, 1, 0, 3]]).save(p, quality=60, alpha_quality=55, method=6); print(p, os.path.getsize(p) // 1024, 'KB')
 if __name__ == '__main__':
-    for f in [globals()[k] for k in sys.argv[1:]] or [gebouwen, boot, steiger, grond, spullen, valwater, valeind, voorlaag, verte, water, golven]: f()
+    for f in [globals()[k] for k in sys.argv[1:]] or [gebouwen, boot, steiger, spullen, valwater, valeind, voorlaag, verte, water, golven]: f()
