@@ -2408,6 +2408,24 @@ Test: `node tools/beginwapen_test.js`.
 - Een potje met een Reset of Give spear back telt niet voor de highscores (`DSV.ooit`).
 - Testen: `node tools/mptest.js --dsreset --spelers 2`.
 
+## De toeschouwer (KIJKER, 30-12-2026)
+
+De designer kan in Co-op meekijken zonder personage: het vinkje **Spectator: only watch, no character** (`.mpkijkvink`, `alleenDesigner`)
+staat bij Host en Join en in de lobby. Als gast en als host, in Survival en in een Co-op episode, niet in een Duel. Het vinkje geldt tot
+de pagina ververst (`kijkVink`).
+
+- **Hij is geen speler.** Hij staat in `pvp.kijkers` en niet in `pvp.spelers`. Alles wat over `pvp.spelers` loopt (doelen van vijanden, Ready,
+  revive, buit, het eind van een level, game over) slaat hem zo vanzelf over. Nieuwe code die iedereen moet bereiken (laden, berichten)
+  gaat langs `pvp.peers`; nieuwe code die spelers telt langs `pvp.spelers`.
+- **Bij hemzelf** staat Amir op `dead` zonder lijf (`kijkerIk`, `amirWeg`), en `kijkerStap` zet `world` en `ph` elk beeld op de speler naar wie
+  hij kijkt (`kijkerNaar`). De camera is die van een dode speler (`mpCoopCam`): links en rechts wisselt. `body.kijker` verbergt levens, tas,
+  wapens en de besturingstip.
+- **Plek**: naast de 4 spelers kunnen er `KIJKER.max` gasten meekijken, op een slot vanaf `PVP.max`. Een toeschouwer mag ook midden in een
+  potje binnenkomen: dan gaat hij de weg van Rejoin (`mpHerinStuur`). Gaat hij weg (**Stop watching**), dan speelt de rest door.
+- **De host als toeschouwer** rekent gewoon de vijanden. Zijn er geen spelers meer, dan staat `mpcHostStap` stil tot er weer iemand is.
+- De knoppen van het vak Designer werken voor hem ook. Zijn potje komt niet in de highscores; de spelers loggen hun eigen potje.
+- Testen: `node tools/test.js kijker` (of los `node tools/mptest.js --kijker gast|host --cb`, met `--epkaart c0` voor een episode).
+
 ## Jeradi in Co-op (24-12-2026)
 
 Verkoopt het gif op Ishmul, The Heist, The Raid en The Dye Yard, tussen de rondes. De host beslist (`jerHostStap`, `jerBaasStap`) en

@@ -55,6 +55,8 @@
 //   node tools/mptest.js --dc --spelers 2  The Dye Yard: de dierkooien op de grens (--deel kooien) en The Dye Court na de
 //                                        winkelronde (--deel hof): Duka, Bibi Shani, de kelder, Ready bij de wacht, terug
 //   node tools/mptest.js --dsreset --spelers 2   de designer: Reset per speler (straat, galerij, vast, Water Court) en End the game (DSV)
+//   node tools/mptest.js --kijker gast --spelers 3 --cb   de designer kijkt mee zonder personage (KIJKER): vinkje, camera, winkel,
+//                                        weg en terug, game over (--kijker host --spelers 2: de host kijkt mee; --epkaart c0: een Co-op episode)
 //   node tools/mptest.js --patrouille --spelers 2   de wacht van de markt inhuren (PATROUILLE): het menu, de prijzen, de huur,
 //                                        de spionnen kiezen de kooi of slaan niet toe, de poort kapot
 //   node tools/mptest.js --markt --spelers 2   de markt van The Raid (RM): het bord, Duka en Bibi Shani in hun hut, de wacht,
@@ -1528,6 +1530,99 @@ async function dsResetProef(R){
   await G.page.click('#pzdseind');
   for (const r of R) meld(await tot(r.page, () => pvp && pvp.fase === 'lobby' && !running, null, 8000), r.wie + ': de designer-gast stopte het, terug in de lobby');
   for (const r of R){ const f = [...r.fouten].filter(t => !/ERR_(TUNNEL|INTERNET|NAME|CONNECTION)/.test(t)); meld(!f.length, r.wie + ': ' + (f.length ? f.slice(0, 6).join(' | ') : 'geen fouten in de console')); }   // zonder internet: de lettertypes en de log
+}
+// --kijker gast|host: de designer kijkt mee zonder personage (KIJKER). gast: de laatste gast, uit de lobby, en daarna weg en midden
+// in het potje opnieuw erbij. host: de host zelf. node tools/mptest.js --kijker gast --spelers 3 --cb [--kaart ishmul] [--shots map]
+async function kijkerProef(R, wie){
+  const H = R[0], K = wie === 'host' ? H : R[R.length - 1], S = R.filter(r => r !== K), ks = R.indexOf(K), zou = S.map(r => R.indexOf(r)).join();
+  const foto = async (r, n) => { if (shots){ fs.mkdirSync(shots, { recursive: true }); await r.page.screenshot({ path: path.join(shots, 'kijker_' + wie + '_' + n + '.png') }); } };
+  const elk = async (f, arg, max) => { for (const r of R) if (!await tot(r.page, f, arg, max)) return r.wie; return null; };
+  meld(await S[0].page.evaluate(() => { localStorage.setItem('amir.rol', 'tester'); localStorage.setItem('amir.tester', 'proef'); tlogWieToon(); return getComputedStyle(document.querySelector('#mpamir .mpkijklab')).display === 'none'; }), 'een tester ziet het vinkje niet');
+  await K.page.evaluate(() => { localStorage.setItem('amir.rol', 'designer'); tlogWieToon(); });
+  await K.page.click('#mpamir .mpkijkvink');
+  let mis = await elk(([z, k]) => pvp.spelers.join() === z && kijkers().join() === k, [zou, String(ks)], 5000);
+  meld(!mis, 'na het vinkje weet iedereen: spelers ' + zou + ', toeschouwer ' + ks + (mis ? ' (niet bij ' + mis + ')' : ''));
+  await K.page.click('#mpamir .mpkijkvink');
+  meld(!await elk(n => pvp.spelers.length === n && !kijkers().length, R.length, 5000), 'vinkje uit: hij speelt weer mee');
+  await K.page.click('#mpamir .mpkijkvink'); await elk(z => pvp.spelers.join() === z, zou, 5000);
+  const alleen = K !== H && S.length === 1;            // de host speelt alleen en de ander kijkt: dan mag Start meteen
+  meld(await H.page.evaluate(() => pvpEl('mpstart').disabled) === !alleen, alleen ? 'de host speelt alleen: Start mag meteen' : 'Start wacht nog op de spelers');
+  for (const r of S) if (r !== H) await r.page.evaluate(() => pvpEl('mpready').click());
+  meld(await tot(H.page, () => !pvpEl('mpstart').disabled, null, 5000), 'iedereen die speelt is Ready: Start mag, zonder Ready van de toeschouwer');
+  await wacht(1500); await foto(K, 'lobby');
+  console.log('     lobby links: ' + await K.page.evaluate(() => { const m = document.getElementById('mpamir'), l = [...document.querySelectorAll('.mpkijklab')], r = () => { const b = m.getBoundingClientRect(); return [b.left, b.top, b.width, b.height].map(Math.round).join(); }, met = r(); l.forEach(e => e.style.display = 'none'); const zonder = r(); l.forEach(e => e.style.display = ''); return 'met vinkje ' + met + ', zonder ' + zonder; }));
+  await H.page.evaluate(() => mpStart());
+  mis = await elk(() => running && !laadWacht && pvp.los, null, 240000); meld(!mis, 'iedereen geladen' + (mis ? ' (niet: ' + mis + ')' : ''));
+  const rust = () => H.page.evaluate(() => { const C = pvp.coop; C.rij = []; C.fase = 'wacht'; C.klok = 9999; for (const q of MPC_LIJSTEN) mpcZet(q, []); });
+  const zet = (r, x) => r.page.evaluate(x => { world = x; ph = terrainH(x); pvh = 0; onGround = true; jump = null; }, x);
+  const kijk = async wat => {
+    const ok = await tot(K.page, () => { const p = kijkerNaar(), g = p != null && pvp.anders[p].g; return kijkerIk() && dead && g && Math.abs(world - g.x) < 60 && Math.abs(camEase - g.x) < 700; }, null, 15000);
+    meld(ok, wat + ' ' + await K.page.evaluate(() => { const p = kijkerNaar(), g = p != null && pvp.anders[p].g; return JSON.stringify({ volgt: p, wereld: Math.round(world), cam: Math.round(camEase), speler: g && Math.round(g.x), dood: dead }); }));
+  };
+  if (opt('--epkaart', null)){                         // een Co-op episode: het level eindigt zonder hem, en hij gaat mee naar het volgende
+    const lv = () => K.page.evaluate(() => pvp.coop.ep.i + ' ' + level.name), eerst = await lv();
+    for (const r of S) await r.page.evaluate(() => { godMode = true; MPC_LEIBAND.max = 1e9; });
+    await H.page.evaluate(() => { MPC_LEIBAND.max = 1e9; for (const sp of level.spawns) sp.used = true; if (level.hinder) level.hinder.length = 0; });
+    await zet(S[0], -900); await wacht(1500); await kijk('episode: de camera volgt een speler'); await foto(K, 'episode');
+    const eind = await H.page.evaluate(() => levelEndX());
+    for (const r of S) await zet(r, eind);
+    mis = await elk(i => pvp.coop.ep.i === i && running && !laadWacht && pvp.los && pvp.coop.fase === 'ep', 1, 120000);
+    meld(!mis, 'het level is gehaald zonder de toeschouwer: iedereen in het volgende (' + eerst + ' naar ' + await lv() + ')' + (mis ? ' niet: ' + mis : ''));
+    await wacht(1500); await kijk('en daar kijkt hij verder');
+    for (const r of S) await r.page.evaluate(() => { godMode = false; invuln = 0; amirSterf(); });
+    mis = await elk(() => pvp.coop.fase === 'uit', null, 25000); meld(!mis, 'alle spelers dood: game over' + (mis ? ' niet: ' + mis : '')); await wacht(2500); await foto(K, 'episode_eind');
+    for (const r of S) await r.page.evaluate(() => mpCoopOpnieuw());
+    mis = await elk(() => running && !laadWacht && pvp.los && pvp.coop.fase === 'ep', null, 90000); meld(!mis, 'opnieuw, zonder de toeschouwer' + (mis ? ' niet: ' + mis : '')); await wacht(1500); await kijk('en hij kijkt weer mee');
+    for (const r of R){ const f = [...r.fouten].filter(t => /pageerror|TypeError|ReferenceError|404/.test(t)); meld(!f.length, r.wie + ': ' + (f.length ? f.slice(0, 5).join(' | ') : 'geen fouten')); }
+    return;
+  }
+  await rust(); await zet(S[0], -900); await zet(S[S.length - 1], S.length > 1 ? -2600 : -900); await wacht(1500);
+  await kijk('de camera volgt een speler');
+  const geen = await Promise.all(S.map(r => r.page.evaluate(k => !pvpAnderen().includes(k) && !document.querySelectorAll('#mptk .mptk')[pvp.spelers.length - 1], ks)));
+  meld(geen.every(Boolean), 'de spelers zien geen Amir en geen kaartje van de toeschouwer');
+  meld(await K.page.evaluate(() => getComputedStyle(document.getElementById('lives')).display === 'none' && /^Spectating /.test(pvpEl('mpkijk').textContent)), 'zijn scherm: geen levens, wel naar wie hij kijkt');
+  await foto(K, 'volgt');
+  if (S.length > 1){
+    const a = await K.page.evaluate(() => kijkerNaar()); await K.page.keyboard.press('ArrowRight', { delay: 150 }); await wacht(1500);
+    meld(await K.page.evaluate(() => kijkerNaar()) !== a, 'pijl rechts: de andere speler'); await kijk('en de camera gaat mee');
+    await foto(K, 'wissel');
+  }
+  // vijanden: hij ziet ze, en ze gaan nooit op hem af
+  await H.page.evaluate(() => { const C = pvp.coop; C.ronde = 2; C.klok = 0; });   // ronde 3 begint via de gewone weg, dus ook wapHoud mag niet op hem wachten
+  for (const r of S) await r.page.evaluate(() => { godMode = true; });
+  meld(await tot(H.page, () => mpcLevend().n > 0, null, 20000), 'er komen vijanden');
+  const n = await tot(K.page, () => MPC_LIJSTEN.some(q => !q.los && q.l().length), null, 8000); await wacht(4000);
+  meld(n && await H.page.evaluate(k => !MPC_LIJSTEN.some(q => q.l().some(o => o.mpDoel === k)), ks), 'de toeschouwer ziet ze, en geen vijand kiest hem');
+  await foto(K, 'gevecht');
+  // de winkel: de spelers erheen, de toeschouwer blijft kijken; Ready van de spelers is genoeg
+  await rust();
+  await H.page.evaluate(() => { pvpZend({ t: 'winkel', g: false }); mpcWinkelIn(false, null); }); await wacht(6500);
+  await kijk('in de winkel volgt hij nog steeds'); await foto(K, 'winkel');
+  meld(await K.page.evaluate(() => dead && !winkelUIAan), 'en hij staat er zelf niet op');
+  await H.page.evaluate(() => { pvpZend({ t: 'winkelUit' }); mpcWinkelUit(); }); await wacht(2500); await rust();
+  // weg en midden in het potje er weer bij
+  if (K !== H){
+    await K.page.evaluate(() => toMenu());
+    mis = null; for (const r of S) if (!await tot(r.page, z => pvp && pvp.fase === 'coop' && running && !kijkers().length && pvp.spelers.join() === z, zou, 6000)) mis = r.wie;
+    meld(!mis && await K.page.evaluate(() => !pvp && !document.body.classList.contains('kijker')), 'hij stopt: de spelers spelen door' + (mis ? ' (niet: ' + mis + ')' : ''));
+    await K.page.evaluate(() => { showMenu('menuPvp'); pvpVerbonden(window.__maakConn('h'), false); });
+    await H.page.evaluate(i => { const c = window.__maakConn('g' + i); c.metadata = { kijker: 1 }; pvpNieuweGast(c); }, ks);
+    meld(await tot(K.page, () => pvp && pvp.coop && running && !laadWacht && pvp.los && pvp.mij >= PVP.max, null, 240000), 'midden in het potje er weer bij (slot ' + await K.page.evaluate(() => pvp && pvp.mij) + ')');
+    await wacht(1500); await kijk('en hij kijkt weer mee'); await foto(K, 'erbij');
+  }
+  // alle spelers dood: game over, ook al is de toeschouwer er nog
+  for (const r of S) await r.page.evaluate(() => { godMode = false; invuln = 0; amirSterf(); });
+  mis = await elk(() => pvp.coop.fase === 'uit' && pvpEl('mpeind').classList.contains('on'), null, 25000); meld(!mis, 'alle spelers dood: game over bij iedereen' + (mis ? ' (niet: ' + mis + ')' : ''));
+  await foto(K, 'eind');
+  for (const r of S) await r.page.evaluate(() => mpCoopOpnieuw());
+  mis = await elk(() => running && !laadWacht && pvp.los && pvp.coop.fase !== 'uit', null, 120000); meld(!mis, 'de spelers drukken Shift+O: opnieuw, zonder de toeschouwer' + (mis ? ' (niet: ' + mis + ')' : ''));
+  await wacht(1500); await kijk('na opnieuw starten kijkt hij weer mee');
+  // een Reset uit het vak Designer, en terug naar de lobby
+  await S[0].page.evaluate(() => { godMode = false; invuln = 0; amirSterf(); }); await tot(K.page, p => pvpAnderNu(p).d, R.indexOf(S[0]), 5000);
+  await K.page.evaluate(p => dsvReset(p), R.indexOf(S[0])); meld(await tot(S[0].page, () => !dead && lives === levensStart(), null, 6000), 'de toeschouwer zet een dode speler weer op zijn voeten');
+  await H.page.evaluate(() => toMenu()); mis = await elk(() => pvp && pvp.fase === 'lobby' && !document.body.classList.contains('kijker'), null, 10000);
+  meld(!mis && await K.page.evaluate(() => kijkerIk() && document.querySelector('#mpamir .mpkijkvink').checked), 'terug in de lobby, met het vinkje nog aan');
+  for (const r of R){ const f = [...r.fouten].filter(t => !/ERR_(TUNNEL|INTERNET|NAME|CONNECTION)|^40\d|^50[34]/.test(t) && !/Failed to load resource/.test(t)); meld(!f.length, r.wie + ': ' + (f.length ? f.slice(0, 5).join(' | ') : 'geen fouten in de console')); }
 }
 // --doodzicht: de gast ligt dood en kijkt mee met de host, die vlak voor de rand van Ishmul staat: de camera van de gast
 // komt niet voorbij de rand (de Water Court blijft onzichtbaar). node tools/mptest.js --doodzicht --spelers 2
@@ -4809,6 +4904,7 @@ async function elk(H, G){
   await H.page.waitForTimeout(400);
   if (args.includes('--wijk')) await wijkLobby(H, G, opt('--zwaar', 'normal'), 'w' + (opt('--levels', '1-8').split('-')[0] - 1), lobby);
   if (args.includes('--shop')){ const goed = await shopLobby(H, G); await browser.close(); srv.close(); process.exit(goed ? 0 : 1); }
+  if (args.includes('--kijker')){ await kijkerProef(ramen, opt('--kijker', 'gast')); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (N_SPELERS === 4){
     lobby.push([await H.page.evaluate(() => pvp.spelers.join() === '0,1,2,3'), 'de host heeft vier spelers in de lobby']);
     if (opt('--kaart', null) === 'raid') lobby.push([await H.page.evaluate(() => /spies: often x2/.test(MP_BLOKKEN[0].sam(pvp.inst.coop)) || MP_BLOKKEN[0].sam(pvp.inst.coop)), 'de lobby zegt spies: often x2']);
