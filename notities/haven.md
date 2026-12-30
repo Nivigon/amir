@@ -57,7 +57,10 @@ watermolen (het rad draait door een gleuf in de kade), en de trap weer omhoog.
 - Bak 3 heeft een gouden spijker in de band (in `hvBakTeken`). Alleen in die bak kun je springen, met een plons (`plons.mp3`, druppels en een kroon). Je zit er dan
   gehurkt in en steekt er met je hoofd bovenuit; springen haalt je er weer uit zolang de bak boven de kade is (`hvGSprong`).
 - In `'bak'` en `'val'` tekent de haven Amir zelf (`hvGAmir`, met het beeld uit `hvGBeeld`): achter de bak, de kade en de pilaar. De gewone Amir is dan weg (`exeAmirWeg`).
-- Met Amir erin kantelt de bak onderin niet vanzelf. Tussen de hoeken van `raam` (ongeveer 2 s) kan hij eruit: naar rechts en springen tegelijk (`hvGSprong`, `hvGRechts`).
+- In de ruimte loopt en springt hij gewoon; `kop` houdt zijn hoofd onder het plafond. De lage vloer geldt alleen binnen de ruimte (`hvGBinnen` in `vhGrond`), anders zakken de mensen op de steiger mee.
+- Met Amir erin kantelt de bak onderin niet vanzelf. Tussen de hoeken van `raam` (ongeveer 1 s, Tom 30-12-2026) kan hij eruit: naar rechts en springen tegelijk (`hvGSprong`, `hvGRechts`).
+  Mwenge rolt in zijn eigen koprol: `HV_VUUR` zegt bij elk beeld van Amirs rol welk beeld van hem dezelfde houding heeft, en hoe ver hij daarin voorover hangt.
+  Test iets nieuws hier altijd met allebei. Zijn vlam is uit zodra hij onder water is geweest.
   Het enige teken is een rimpel in het water vlak voor de muur (`rimpel`, in `hvKring`). Dan pas slaat de bak om (`hvGKiep`, maten in `HV_KIEP`), gaat er een plens water mee (`hvGGolf`) en verschijnt de opening.
 - Springt hij niet, dan draait hij onder water door, met de muur gewoon dicht, en vanaf de hoek `uitstap` kiept de bak hem links boven de kade weer op straat (`hvG.kant` -1). Daar rolt hij verder met de gewone rol.
 - Kopje onder (`hvGLucht`, maten in `lucht`): boven het water knappen vier luchtbellen een voor een, dan staat er "No air!" en kost het hem een half leven. Een keer per rit, en nooit zijn laatste.
@@ -82,7 +85,7 @@ Een spelbeeld van Kofara als enige referentie gaf Grok meteen de goede stijl. Vo
 
 ## Nakijken
 
-`node tools/haven_test.js` (of een deel: `lopen`, `springen`, `boot`, `geluid`, `deuren`, `geheim`), en `node tools/haven_test.js foto <map>` voor schermbeelden bij dag, avond en nacht.
+`node tools/haven_test.js` (of een deel: `lopen`, `springen`, `boot`, `geluid`, `deuren`, `geheim`, `mwenge`), en `node tools/haven_test.js foto <map>` voor schermbeelden bij dag, avond en nacht.
 De maten van de hof zijn gedeeld: draai na een wijziging aan `vh`-functies ook `tools/verfhof_test.js`.
 
 ## Het geluid van het rad

@@ -34502,6 +34502,7 @@ let vaHurt = 0, vaKlap = false;                    // vaKlap: `hurt` ging in dit
 function vaKies(dt){
   vaKlap = hurt > vaHurt + 0.01; vaHurt = hurt;
   const N = vaNu, D = va.data.sets, verder = set => N.set === set ? N.t + dt : 0;
+  if (hvGVuurbeeld() >= 0) return ['rol', D.rol.b[hvGVuurbeeld()].t, 'hvrol', true];   // uit de bak van het waterrad (HV_VUUR)
   if (rol) return vuurKan('rol') ? ['rol', rol.t / rolDuur() * D.rol.eind, rol, true] : null;
   if (rolW || atkStok === 'laag' || atkStok === 'grondklap') return null;
   if (zhBid) return ['bid', zhBid.t, 'bid'];        // hij bidt voor een teamgenoot (ZHR); het zakken van de fakkel erna loopt vanzelf af (los) en mag afgebroken worden
@@ -34596,6 +34597,7 @@ function vaSchuif(px){
 function vaToon(){
   if (!vuurAan()) return null;
   if (dead) return neer && neer.set === 'vuur' ? vaDoek('neer', neer.i) : null;   // zijn eigen val (NEER)
+  const hr = hvGVuurbeeld(); if (hr >= 0) return vaDoek('rol', hr);
   return vaNu.set ? vaDoek(vaNu.set, vaNu.f) : null;
 }
 function vaMond(){
@@ -68508,7 +68510,7 @@ function vhHofH(){ return -VERFHOF.hoogte * CHAR_H; }
 // de grond onder x: de straat naast de hof (0), de helling van een trap, of de hofvloer. De brug telt hier niet mee
 function vhGrond(x){
   if (vhkNu(x)) return vhkGrond(x);
-  if (hvGKamer()) return hvGVloer();                   // de geheime ruimte van de haven: zijn eigen vloer, niet de trap ervoor
+  if (hvGKamer() && hvGBinnen(x)) return hvGVloer();   // de geheime ruimte van de haven: zijn eigen vloer, niet de trap ervoor. Alleen daar: wie op de steiger loopt, blijft op de steiger
   const V = VERFHOF, T = V.trap, a0 = vhA(x), a = Math.min(a0, V.breed - a0);
   if (a <= T[0][0]) return vhStraatH();
   for (let i = 1; i < T.length; i++) if (a <= T[i][0]){
@@ -69031,7 +69033,7 @@ const HAVEN = Object.assign({}, VERFHOF_HOF, {
   straal: { x: 26.57, b: 0.30, y0: -2.13, v: 1.1, g: 2.2, val: 4.6, om: 14, kop: 0.40, staart: 0.62 },   // het water uit de goot op het rad (hvVal): zijn snelheid uit de goot, de zwaartekracht van het gieten (g) en van de straal (val), hoe snel hij van de bak naar ernaast omslaat, en hoe lang zijn begin en zijn einde zijn
   gleuf: { l: 24.75, r: 28.4, water: 1.42, onder: 1.92 },
   // het geheim (hvG): de bak met het gouden nageltje, de ruimte achter de muur naast de trap (van, tot, zijn vloer en zijn plafond), waar je erin valt, de kist en het luik
-  geheim: { bak: 3, kamer: [28.30, 31.72], vloer: 2.62, top: 0.60, balen: [29.02, 2.18], val: 29.78, kist: 31.02, luik: 30.30, uit: -71190, raam: [14, 39.2], rimpel: 28.10, uitstap: -160, lucht: { bel: 4, tik: 0.55, schade: 0.5, toon: 1.5 }, goud: 35, zit: 0.30, ronde: 7, rondeTest: 2 },   // balen: midden en bovenkant van de balen waar hij op landt; zit: van zijn voeten tot waar hij om draait
+  geheim: { bak: 3, kamer: [28.30, 31.72], vloer: 2.62, top: 0.60, kop: 1.22, balen: [29.02, 2.18], val: 29.78, kist: 31.02, luik: 30.30, uit: -71190, raam: [20.5, 33.1], rimpel: 28.10, uitstap: -160, lucht: { bel: 4, tik: 0.55, schade: 0.5, toon: 1.5 }, goud: 35, zit: 0.30, ronde: 7, rondeTest: 2 },   // balen: midden en bovenkant van de balen waar hij op landt; zit: van zijn voeten tot waar hij om draait
   dek: 1.807, boot: [13.2, 22.3, 0.93], reling: [13.6, 22.0],   // de achterkant van de grond van de steiger (Amirs voeten zo ver van de rand als op straat), het dek van de boot, en tot hoe ver je er loopt
   plank: { x: 21.17, vang: 0.42, b: 0.62, y0: 0.76, y1: 2.03 },   // de loopplank van de boot naar de steiger: omlaag en je zakt eraf
   golf: { n: 24, b: 11, fps: 5 },                    // het bewegende water: beelden per lus (vier vellen van zes), de breedte in Amir, beelden per tel
@@ -69084,8 +69086,9 @@ const hvYH = y => (HAVEN.straat - y) * CHAR_H;
 function hvGWeg(){ return hvG.fase === 'bak' || hvG.fase === 'val'; }        // de haven tekent Amir zelf, achter de bak en de kade (hvGAmir), en hij staat vast (exeAmirWeg, amirVast)
 function hvGKamer(){ return hvG.fase === 'kamer'; }
 function hvGVloer(){ return hvYH(HAVEN.geheim.vloer); }
-function hvGSprong(){                                  // springen: uit de bak, zolang hij boven de kade hangt (uit: val niet meteen terug); in de ruimte is het te laag
-  if (hvG.fase !== 'bak') return hvGWeg() || hvGKamer();
+function hvGBinnen(x){ const a = vhA(x) + HAVEN.nul, K = HAVEN.geheim.kamer; return a > K[0] && a < K[1]; }
+function hvGSprong(){                                  // springen: uit de bak, zolang hij boven de kade hangt (uit: val niet meteen terug); in de ruimte springt hij gewoon, tot zijn hoofd bij het plafond is (hvGStap)
+  if (hvG.fase !== 'bak') return hvGWeg();
   const p = hvBakPlek(HAVEN.geheim.bak); hvG.sprong = 0.25; if (p.y > 0.1 || stadTrapFade || hvG.k != null) return true;
   hvG = { fase: null, y0: null, uit: true }; ph = hvYH(p.y + 0.1); onGround = false; jump = null; takeOff(); return true;
 }
@@ -69094,7 +69097,7 @@ function hvGStap(dt){
   const S = HAVEN.geheim, b = hvBakken[S.bak], k = hvGKist(); if (k){ k.x = vhX(S.kist - HAVEN.nul); k.h = hvGVloer(); } if (!b) return; const p = hvBakPlek(S.bak); hvGNagel(p);
   const zien = hvG.fase === 'val' && hvG.kant > 0 || hvGKamer() || hvG.fase === 'bak' && hvG.k != null && hvG.kant > 0; hvGZ = binnenBij(world) ? 0 : Math.max(0, Math.min(1, hvGZ + (zien ? 1 / 0.28 : -1 / 0.45) * dt));
   if (dead){ hvG.fase = null; return; }
-  if (hvG.fase === 'kamer'){ if (binnenBij(world)){ hvG.fase = null; return; } world = Math.max(vhX(S.val - 0.02 - HAVEN.nul), Math.min(vhX(S.kamer[1] - 0.2 - HAVEN.nul), world)); return; }
+  if (hvG.fase === 'kamer'){ if (binnenBij(world)){ hvG.fase = null; return; } world = Math.max(vhX(S.val - 0.02 - HAVEN.nul), Math.min(vhX(S.kamer[1] - 0.2 - HAVEN.nul), world)); const top = hvYH(S.top + S.kop); if (ph > top){ ph = top; if (pvh > 0) pvh = 0; } return; }
   if (binnenBij(world)){ hvG.fase = null; hvG.y0 = null; return; }
   if (hvG.fase === 'val'){ hvGVal(dt); return; }
   const y = HAVEN.straat - ph / CHAR_H, a = vhA(world) + HAVEN.nul;
@@ -69140,8 +69143,14 @@ function hvGLuchtTeken(m){                             // de bellen boven het wa
 // Met Amir erin hangt de bak te zwaar om onderin vanzelf te kantelen. Springt hij op het goede moment (raam) naar rechts, dan slaat de bak onder hem om en gaat hij met
 // het water mee, met zijn hoofd vooruit, door de muur. Doet hij niets, dan draait hij onder water door en kiept de bak hem links boven de kade weer op straat
 const HV_KIEP = { hik: 0.05, slag: 0.36, eind: 1.85, glij: 0.20, glijT: 0.36, ver: 0.74 }, HV_LEUN = [0, 15, 32, 45, 58, 72, 86, 95, 100, 112, 140, 180];   // HV_LEUN: hoe ver hij in de beelden van zijn koprol voorover hangt (graden)
+// Mwenge heeft zijn eigen koprol: bij elk beeld van de rol van Amir het beeld met dezelfde houding, en hoe ver hij daarin voorover hangt
+const HV_VUUR = { beeld: [0, 0, 0, 1, 1, 1, 2, 2, 3, 3, 5, 7, 8, 9, 11, 13, 14, 15, 16, 18, 19, 20, 21, 22, 23, 25, 26, 27], leun: [22, 68, 92, 112, 128, 148, 160, 176, 192] };
+function hvGVuurbeeld(){ return hvGWeg() && hvG.rf >= 0 && vuurKan('rol') ? HV_VUUR.beeld[hvG.rf] : -1; }
 function hvGRechts(){ return !!(keys['ArrowRight'] || keys['d'] || keys['D']); }
-function hvGBeeldrol(f, hoek){ hvG.rf = Math.floor(f); const k = Math.min(HV_LEUN.length - 1.001, f), l = HV_LEUN[Math.floor(k)], n = HV_LEUN[Math.floor(k) + 1], s = hvG.kant; return s * (s * hoek - (l + (n - l) * (k % 1)) / 180 * Math.PI); }
+function hvGBeeldrol(f, hoek){
+  hvG.rf = Math.floor(f); if (vuurAan() && vuurKan('rol')) return hoek - hvG.kant * HV_VUUR.leun[Math.min(HV_VUUR.leun.length - 1, HV_VUUR.beeld[hvG.rf])] / 180 * Math.PI;
+  const k = Math.min(HV_LEUN.length - 1.001, f), l = HV_LEUN[Math.floor(k)], n = HV_LEUN[Math.floor(k) + 1], s = hvG.kant; return s * (s * hoek - (l + (n - l) * (k % 1)) / 180 * Math.PI);
+}
 function hvGKiep(dt, p, b){
   const S = HAVEN.geheim, G = hvG, s = G.kant; G.k += dt; const t = G.k, u = Math.max(0, Math.min(1, (t - G.hik) / G.slag));
   if (s > 0) hvV = Math.min(hvV, 0.45); b.om = 0; b.th = s * G.eind * u * u * (3 - 2 * u);
@@ -69155,7 +69164,7 @@ function hvGKiep(dt, p, b){
 function hvGVal(dt){                                   // door het gat naar de balen (deel 0), met zijn koprol eroverheen tot op de vloer (1), en het water van zich af schudden (2)
   const S = HAVEN.geheim, z = S.zit, G = hvG; G.t += dt; duckT = 1; if (G.golf) G.golf.t += dt;
   if (G.deel === 0){ const u = Math.min(1, G.t / G.T); G.v += G.g * dt; hvGPlek(G.x + G.u * dt, G.y + G.v * dt, hvGBeeldrol(G.f + (11 - G.f) * u, G.h0 + (G.kant * 140 / 180 * Math.PI - G.h0) * u));
-    if (u >= 1 && G.kant < 0){ hvGPlek(G.x1, G.y1, 0); hvG = { fase: null, y0: null, uit: true }; camFloor = ph; duckT = 0; rol = { t: 11 * ROL.ms / 1000, kant: -1, met: !!spear && !STOK_AAN, gat: false, stofF: -1 }; puffDust(4); banStemSpeel(houtRaakSnd, 0.25); return; }   // op straat rolt hij gewoon verder
+    if (u >= 1 && G.kant < 0){ hvGPlek(G.x1, G.y1, 0); hvG = { fase: null, y0: null, uit: true }; camFloor = ph; duckT = 0; rol = { t: (vuurAan() ? 8 : 11) * ROL.ms / 1000, kant: -1, met: !!spear && !STOK_AAN, gat: false, stofF: -1 }; puffDust(4); banStemSpeel(houtRaakSnd, 0.25); return; }   // op straat rolt hij gewoon verder
     if (u >= 1){ G.deel = 1; G.t = 0; G.v = 0; hvGPlek(G.x1, G.y1, 0); banStemSpeel(houtRaakSnd, 0.35); shake = Math.max(shake, 0.1); hvGNat(G.x + 0.1, S.balen[1] - 0.03, 26, 1.5); hvGStof(G.x, S.balen[1], 5); } return; }
   if (G.deel === 1){ const f = 11 + G.t * 1000 / 34, u = Math.min(1, (f - 11) / 13), x = G.x1 + (S.val - G.x1) * (1 - (1 - u) ** 1.6), op = x < S.balen[0] + 0.5 ? S.balen[1] - z : S.vloer - z; let y = G.y; if (y < op){ G.v += 7 * dt; y = Math.min(op, y + G.v * dt); if (y === op && op > S.balen[1]){ hvGStof(x, S.vloer, 6); hvGNat(x, S.vloer - 0.03, 10, 0.9); shake = Math.max(shake, 0.06); banStemSpeel(houtRaakSnd, 0.18); } }
     G.rf = Math.min(ROL.n - 1, Math.floor(f)); hvGPlek(x, y, 0); if (f >= ROL.n + 5){ G.deel = 2; G.t = 0; } return; }
@@ -69182,7 +69191,7 @@ function hvGBakKnip(m, p, b){                          // in de bak: onder de ra
   const L = [[-4, -4], [-4, 0.40], [-0.46, 0.40], [-0.38, 0.97], [0.38, 0.97], [0.46, 0.40], [4, 0.40], [4, -4]]; ctx.beginPath(); L.forEach(([u, v], i) => { const q = hvBakPunt(p, b, u, v); ctx[i ? 'lineTo' : 'moveTo'](m.x(q[0]), m.y(q[1])); }); ctx.closePath(); ctx.clip();
 }
 function hvGAmir(m){
-  const B = hvGBeeld, G = hvG; if (!B || G.x == null) return; const s = m.A / B.A; ctx.save(); ctx.translate(m.x(G.x), m.y(G.y)); ctx.rotate(G.r); ctx.translate(0, HAVEN.geheim.zit * m.A); ctx.scale(s, s); ctx.translate(B.x, B.y); if (B.flip){ ctx.translate(B.w, 0); ctx.scale(-1, 1); } ctx.drawImage(B.im, 0, 0, B.w, B.h); ctx.restore();
+  const B = hvGBeeld, G = hvG; if (!B || G.x == null) return; const s = m.A / B.A; ctx.save(); ctx.translate(m.x(G.x), m.y(G.y)); ctx.rotate(G.r); ctx.translate(0, HAVEN.geheim.zit * m.A); ctx.scale(s, s); ctx.translate(B.x, B.y); if (B.flip){ ctx.translate(B.w, 0); ctx.scale(-1, 1); } const vlam = vaBeeld && B.im && !G.nat; if (vlam) vaVlamTeken(B.w, true); ctx.drawImage(B.im, 0, 0, B.w, B.h); if (vlam) vaVlamTeken(B.w, false); ctx.restore();   // de vlam van Mwenge is uit zodra hij onder water is geweest
 }
 function hvGLuik(px, hh){ const S = HAVEN.geheim, x = vhX(S.luik - HAVEN.nul); return hvGKamer() && Math.abs(px - x) < Math.max(BINNEN.vang, 0.45 * CHAR_H) && Math.abs(hh - hvGVloer()) < 12 ? { soort: 'in', x, h: hvGVloer() - 0.35 * CHAR_H, doel: { x: S.uit, h: 0, face: 1 } } : null; }
 // het spijkertje zit er maar een op de zoveel rondes in (ronde; in Stad 27 rondeTest, zodat Tom niet lang hoeft te wachten). Wisselen doet hij
