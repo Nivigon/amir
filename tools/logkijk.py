@@ -11,12 +11,13 @@ Co-op. Drie tabellen:
 Dubbele regels (een regel kan twee keer aankomen) tellen een keer. Weinig potjes zegt weinig: het aantal staat er steeds bij.
 Met --lag: per regel (alle spelers en levels, --tester en --vanaf werken) de fps, de ping en de route, elke vastloper met wat er toen
 gebeurde, en per ronde de fps, de rekentijd en het geheugen (LAGM, zie notities/testerlog.md).
-Een kit vergelijken kan alleen eerlijk met hetzelfde startgoud, dezelfde drukte en op dezelfde kaart; de tabel zet ze daarom apart."""
+Een kit vergelijken kan alleen eerlijk met hetzelfde startgoud, dezelfde drukte en op dezelfde kaart; de tabel zet ze daarom apart.
+Met --dolkbreker: de speer met en zonder Dagger Breaker (DOLKB), per groep rondes: kills, worpen, treffers en wat hij brak."""
 import argparse, csv, datetime, json, re, statistics as st
 from collections import Counter, defaultdict
 
 # wat je koopt, en de move of het effect waaraan je ziet dat je het gebruikt
-GEBRUIK = {'stootsterk': ['stoot'], 'stootbeide': ['stoot'], 'iluvatar': ['iluvatarKomt'], 'kalgroot': ['slok'], 'dauw': ['kalDauw', 'kalWater']}
+GEBRUIK = {'stootsterk': ['stoot'], 'stootbeide': ['stoot'], 'iluvatar': ['iluvatarKomt'], 'kalgroot': ['slok'], 'dauw': ['kalDauw', 'kalWater'], 'dolkbreker': ['dolkbreker']}
 # alles wat een kit kan, om te zien wat iemand nooit gebruikt
 KAN = {'fakkel': ['tik', 'klap', 'spuwKlein', 'spuwGroot', 'vuursprong', 'rolVuur', 'slagVuur', 'stoot', 'stootVuur', 'slok', 'rol', 'drink'],
        'speer': ['steek', 'worp', 'zwaai', 'draaislag', 'stof', 'rol', 'drink'], 'stokken': ['stokslag', 'blok', 'grondklap', 'rol', 'drink']}
@@ -78,10 +79,36 @@ def per_min(teller, minuten, n=9):
     return '  '.join(f'{k} {v / minuten:.1f}' for k, v in teller.most_common(n)) if minuten else '-'
 
 
+def dolkbreker(R):
+    """Dezelfde kit (speer) met en zonder Dagger Breaker. Een ronde telt als 'met' vanaf de ronde na de aankoop (koop: dolkbreker:25@r4)."""
+    L = [r for r in R if r.get('wapen') == 'speer' and r.get('soort') != 'eind' and r.get('perRonde')]
+    PROJ = ('bandietdolk', 'kruisboogpijl', 'updateVenom', 'nandoWorp')
+    G = defaultdict(lambda: [0, 0, 0, 0, 0, 0, 0]); ef = Counter(); koop = Counter(); levens = 0
+    for r in L:
+        heeft = 'dolkbreker' in {b.split(':')[0] for b in str(r.get('bezit') or '').split()}; levens += heeft
+        kocht = [int(m) for m in re.findall(r'(?:^| )dolkbreker:\d+@r(\d+)', str(r.get('koop') or ''))]
+        if heeft and kocht: koop[kocht[-1]] += 1
+        ef.update({k: v for k, v in (r.get('effect') or {}).items() if k.startswith('dolkb') or k == 'zweepNeer'})
+        for q in r['perRonde']:
+            ro = q['r']; met = heeft and (not kocht or ro > kocht[-1]); g = q.get('g') or {}
+            d = G[('1-5' if ro <= 5 else '6-10' if ro <= 10 else '11-20' if ro <= 20 else '21+', met)]
+            for i, v in enumerate((1, q.get('t', 0) / 60, sum((q.get('k') or {}).values()), (q.get('m') or {}).get('worp', 0), sum(g.values()), sum(g.get(k, 0) for k in PROJ), sum(v for k, v in (q.get('k') or {}).items() if k.endswith('.worp')))): d[i] += v
+    print(f'DAGGER BREAKER: in {levens} van de {len(L)} speerlevens gekozen; gekocht in ronde ' + (', '.join(f'{k} ({v}x)' for k, v in sorted(koop.items())) or '-'))
+    print(f'  {"rondes":7} {"":7} {"aantal":>6} {"kills/min":>10} {"worpen/min":>11} {"worpkills":>10} {"geraakt/100 kills":>18} {"door projectiel":>16}')
+    for gr in ('1-5', '6-10', '11-20', '21+'):
+        for met in (False, True):
+            if (gr, met) not in G: continue
+            n, t, k, w, g, p, wk = G[(gr, met)]; t = t or 1e-9; h = 100 / k if k else 0
+            print(f'  {gr:7} {"met" if met else "zonder":7} {n:6} {k / t:10.1f} {w / t:11.1f} {wk * h:9.0f}% {g * h:18.1f} {p * h:16.1f}')
+    w = ef['dolkbWorp']
+    if w: print(f'  {w} worpen: {ef["dolkbreker"]} gebroken (dolk {ef["dolkbreker.dolk"]}, bout {ef["dolkbreker.bout"]}, gif {ef["dolkbreker.gif"]}, N\'dondo {ef["dolkbreker.ndo"]}), {ef["dolkbRaak"]}x daarna nog raak, {ef["dolkbElite"]}x op een elite-garde')
+    print(f'  speren neergeslagen door de zweepman: {ef["zweepNeer"]}')
+
+
 def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument('log'); a.add_argument('--tester'); a.add_argument('--vanaf'); a.add_argument('--kaart')
-    a.add_argument('--lag', action='store_true')
+    a.add_argument('--lag', action='store_true'); a.add_argument('--dolkbreker', action='store_true')
     o = a.parse_args(); vanaf = datum(o.vanaf) if o.vanaf else None
     if o.lag:
         return lag([r for r in ontdubbel(lees(o.log)) if (not o.tester or r.get('tester') == o.tester) and (not vanaf or (datum(r.get('tijd')) or datetime.date.min) >= vanaf)])
@@ -90,6 +117,7 @@ def main():
          and (not vanaf or (datum(r.get('tijd')) or datetime.date.min) >= vanaf)]
     E = [r for r in R if r.get('soort') == 'eind']; P = [r for r in R if r.get('soort') != 'eind']
     if not R: raise SystemExit('geen regels van Survival of Co-op gevonden')
+    if o.dolkbreker: return dolkbreker(R)
 
     print('1. HOE VER KOMT ELKE KIT')
     G = defaultdict(list)
