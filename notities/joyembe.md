@@ -111,6 +111,8 @@ tweeen `node tools/mptest.js --missie --cb --leeg --spelers 2` (met `--weg`: de 
 
 ## De bewaking (`JOY.muur`, `s.muur`): Joyembe: Test 2
 
+Het keuzescherm vraagt hier ook Upgrades aan of uit (`kitKeuze`, `kitAan`, zie `notities/levels.md`). Test: `node tools/joyembe_test.js --klein --deel keuze` (met `--wapen speer|stok|vuur` een wapen tegelijk).
+
 Alleen het gevecht, zonder envelop of zak (`joyMuur: true` in het level, `joyTestStap`): de groep komt na `MIS.komNa` vanzelf, en als alle drie dood zijn is het level uit.
 Nog niet in Survival, Co-op, Test 1 en de sandbox: Tom probeert het eerst. Akkoord, geef dan `muur` mee aan `joyKom` waar de host hem laat komen.
 

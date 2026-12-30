@@ -161,6 +161,7 @@ De velden met een langere uitleg staan in `notities/velden.md`; hieronder kort.
 | `rolWorp` | `true`: de rol-worp ook in een tutorial (in `TUT_LEVELS` staat hij anders uit, `tutAan`); hoort bij `stof: true` (The Blind Strike, The Snake Pit) |
 | `rolLes` | `true`: de rol-worp leren: een timingbalk boven Amir tijdens de rol, een tikje en een tingel, en een grotere ster bij het perfecte venster (`ROL_LES`, The Blind Strike) |
 | `fcLes` | `true`: de draaislag van Full Circle staat aan buiten Co-op, voor de les (`fcModus`, Test 115 en 116), met de gouden ring |
+| `kitKeuze` | `true`: op het keuzescherm een rij Upgrades, aan of uit, voor de skill van alle drie de wapens: Full Circle (samen met `fcVrij`), Ground Slam en de schouderstoot (`kitKeuzeAan`, `kitAan`, `duoKeuze.kit`; Joyembe: Test 2). Zonder dit veld heeft elk wapen gewoon zijn skill |
 | `fcProef` | `true`: de bandiet en de schildbandiet komen om de beurt om Full Circle op te oefenen (`FC_PROEF`, Test 116) |
 | `hinderlagen` | de hinderlaag van Co-op: `[{x, vecht, shots: [{x, h, t, poort, deur, kelder}]}]`, een lijn op `x` tot het hele team er levend is, dan de regie langs de shots en het gevecht; een spawn met `hl` en `shot` komt binnen op zijn shot (alleen de Co-op episode The Smugglers' Cellar, zie `notities/multiplayer.md`) |
 | `banSheet` | `true`: de gewone bandiet uit sprite sheets in plaats van losse frames (`BAN_SHEET`, alleen Test 107, zie `notities/sprite-sheets.md`) |
@@ -254,6 +255,7 @@ bij het volgende level twee dingen in `#duokeuze`, en Reinier ook (`reiKies`):
   komen terug uit `_wapenOud`. De fakkel krijgt het vuur van Mwenge 13 met `basis: true`: zonder de drie schouderupgrades,
   zoals aan het begin van Survival. Speren oprapen kan alleen met de speer (`stokGeenSperen`).
 - **Amir:** Lives of Invulnerable (`duoKeuze.onst`, `onstKeuzeAan`). Dit gaat voor `onsterfelijk: true` in het level.
+- **Upgrades** (alleen met `kitKeuze`, Joyembe: Test 2): On of Off voor Full Circle, Ground Slam en de schouderstoot.
 
 Een level dat zelf een wapen heeft (`stokken` of `vuur`) of `wapenKeuze: false` vraagt geen wapen: een Mwenge-level geeft dus
 vanzelf de vuurspuwer en een stoklevel de stokken. De rest van de rijen (de instellingen van een los level) staat eronder. De
