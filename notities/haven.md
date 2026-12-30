@@ -15,7 +15,7 @@ watermolen (het rad draait door een gleuf in de kade), en de trap weer omhoog.
   Omhoog: de rode kist (`kist_rood.webp`), luifel, straat; omlaag: van de rand lopen, of twee keer omlaag. `vhGrond` maakt er links een sprong van, en `hvStap` houdt hem voor de muur (`voet`).
   De drempel ligt op de looplijn (voeten 2,148) en de kist staat achteraan: je loopt er voorlangs. Een ding op de steiger hoort nooit op de looplijn zelf.
   De straat loopt door tot 11,35, zodat het gebouw aan de overkant (`huizen_l`) erop staat. De platen komen uit `tools/haven_wal_bak.py`.
-- **De deur in de muur** staat dicht; met E gaat hij open en weer dicht (`hvDeurBij`, `hvDeurE`, `hvDeurStap`). In `wal.webp` zit de open stand, het blad is `deur.webp` en draait om zijn scharnier links.
+- **De deur in de muur** staat dicht; met E gaat hij open en weer dicht (`hvDeurBij`, die eerst kijkt of het level een haven heeft, want hij wordt in elke stad gevraagd; `hvDeurE`, `hvDeurStap`). In `wal.webp` zit de open stand, het blad is `deur.webp` en draait om zijn scharnier links.
   Je kunt er nog niet in: Tom houdt open wat erachter komt. De deur hoort bij het pakhuis erboven: de waterdraagster gaat er beneden in en komt boven door de pakhuisdeur uit, en andersom
   (`stadLopers.wd.gang`, `wdGang`, acts `zijin` en `zijuit`). Zij doet hem zelf open en achter zich weer dicht.
 - **Onder de rechter trap** ligt gewone stadsgrond met een zandstenen zijkant naar het water (`grondvoet.webp`: `straat_onder` plus `kop_C` van een kleiterras, in de kleur van de stad),

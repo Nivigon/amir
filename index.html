@@ -70225,6 +70225,15 @@ function hvVloerBij(x, h){
   for (const [l, r, y, stad] of HAVEN.vloeren){ const t = hvYH(y); if (a > l && a < r && (stad !== 'tafel' || vloerDun) && h >= t - STAD.vijandMarge && t > v) v = t; }
   return v;
 }
+// staat x onder de straat al in een van de twee muren?
+function hvMuur(x){ const a = vhA(x) + HAVEN.nul, U = HAVEN.wal; return Math.min(a, U.spiegel - a) < U.voet; }
+// een vijand loopt achter Amir aan naar beneden: van de kade de boot in, en rechts van de boot op de steiger (Tom, 30-12-2026). Geeft de kant waar hij heen moet, of 0
+function hvAfKant(s){
+  if (!hvAan() || s.chaser || (s.air || 0) > 0 || vloerBij(playerX(), ph) > (s.base || 0) - 100) return 0;   // de chaser springt zelf (BAN_GJ)
+  const b = s.base || 0, a = vhA(s.x) + HAVEN.nul, naar = playerX() < s.x ? -1 : 1;
+  if (Math.abs(b - vhStraatH()) < 4) return a > HAVEN.rand.l && naar < 0 ? -1 : 0;
+  return Math.abs(b - hvYH(HAVEN.boot[2])) < 4 ? 1 : 0;
+}
 // het rad loopt op het water: zet je het af, dan loopt het langzaam uit, en weer aan komt het langzaam op gang
 function hvStap(dt){
   if (!hvAan()) return;
@@ -81799,7 +81808,7 @@ function blocksMonster(p, base, klim, geenOpstap){
 // ziet hij op x al twee opstapjes lager; met x0 loopt opstapTrap de treden ertussen na, en is het een trap van
 // opstapjes, dan is dat geen rand (Ishmul: de duel-kooiman bleef bovenaan het plein staan)
 function dropAhead(x, base, klim, geenOpstap, x0){
-  if (base < -1 && !holteAt(x)) return true;                   // de eindwand van een gang: altijd
+  if (base < -1 && (hvAan() ? hvMuur(x) : !holteAt(x))) return true;   // de eindwand van een gang: altijd (in de haven de twee muren van de steiger)
   const vf = vloerBij(x, base);
   if (geenOpstap && vf < base - 1 && tempelTrede(x)) geenOpstap = false;   // de treden van de tempel loopt iedereen af
   if (vf < base - 1 && !geenOpstap && base - vf <= OPSTAP.max + 1 && opstapBij(x, base, vf)) return false;   // een opstapje af
@@ -88024,6 +88033,15 @@ function updateBandiet(s, dt, plats, cliff){
       banGjStart(s, gd); return;
     }
     loop = gd; s.face = gd;
+  }
+  const hvAf = hvAfKant(s);
+  if (hvAf){                                         // de haven: gewoon over de rand lopen, en dan valt hij (BAN_DROP)
+    loop = hvAf; s.face = hvAf;
+    if (dropAhead(s.x + hvAf * halfL, s.base || 0)){
+      s.x += hvAf * BAN_RUN_SPD * tempo * dt; const f = vloerBij(s.x, s.base || 0);
+      if (f < (s.base || 0) - 30){ s.dropping = true; s.air = s.base - f; s.airV = 0; s.base = f; }
+      return;
+    }
   }
   if (op){
     if (Math.abs(op.rand - s.x) <= halfL + BAN_OP.aanloop){ banOpStart(s, op); return; }
