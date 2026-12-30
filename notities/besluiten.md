@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 30-12-2026 | De deur in de muur van de haven heeft twee standen, dicht en open, met E. Naar binnen kan nog niet. Het stenen opstapje is een houten kist geworden, en de muur heeft een tralievenster in plaats van gespiegelde baksteen (kist en venster zijn keuzes van Claude) | Tom: zo kan het met de ruimte erachter nog alle kanten op | notities/haven.md |
 | 30-12-2026 | Brinta (werknaam), een nieuwe elite: een oude dierenhandelaar met een brandijzer. Haar slang is een huisdier dat ze in een zak gooit: 4 levens, gaat niet dood maar kruipt terug in de zak, en zij moet die eerst oprapen (dan is ze open; die oplossing is een keuze van Claude). Eerst de kleinste versie in Brinta: Test 1, met voorlopige beelden | Tom: hij wil zo snel mogelijk naar een test, en haar slang mag niet te snel kapot | notities/brinta.md |
 | 30-12-2026 | Het eigen ontwerp van de slang van Brinta (de stekeladder) ligt stil; tot die tijd is het de zandslang in dezelfde kleuren | Tom: het ontwerp laten we even zitten, een recolor is genoeg voor de test | notities/brinta.md |
 | 30-12-2026 | De designer kan Survival solo beginnen met de Iron Ring en 30 health, met een vinkje in de lobby (blok Shop); telt niet voor de highscores | Tom wil de ring ook daar testen | notities/levens-tienden.md |
