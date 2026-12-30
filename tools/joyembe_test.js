@@ -165,24 +165,30 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
     await tot(() => F.raak >= 2, 45000); let r = await ev(() => { clearInterval(_m); return F; }); kijk(r.draai >= 2 && r.raak >= 2, 'een wacht die mis slaat staat open: de steek wordt de draai en raakt', r);
     await ev(() => { godMode = false; });
   }
-  // het keuzescherm (kitKeuze): elk wapen in de hand vanaf het begin, met en zonder Upgrades. Alles met echte klikken en toetsen
-  if (doe('keuze')) for (const [w, kit] of [['speer', 1], ['speer', 0], ['stok', 1], ['stok', 0], ['vuur', 1], ['vuur', 0]].filter(k => !wapen || k[0] === wapen)){
-    await ev(() => { if (running) toMenu(); setLevel(1, JOY_LEVELS); runReset(); startKeuze(() => beginPlay('normal')); });
-    await p.click('#dkwapen button[data-w=' + w + ']'); await p.click('#dkkit button[data-w=' + (kit ? 'aan' : 'uit') + ']'); if (w === 'speer' && kit) await schiet('keuze_scherm'); await p.click('#dkstart');
-    await p.waitForFunction(() => running && !laadWacht && !paused, null, { timeout: 120000 }); await wacht(300); const naam = w + (kit ? ' met' : ' zonder') + ' upgrades: ';
-    let r = await ev(() => { godMode = true; return { speer: spear && spearFound, stok: stokAan(), vuur: vuurAan(), fc: fcModus(), gk: gkAan(), stoot: vsStootMag() }; });
-    kijk(r.speer === (w === 'speer') && r.vuur === (w === 'vuur') && r.stok === (w !== 'speer') && (r.fc === 'basis') === !!kit && r.gk === (w === 'stok' && !!kit) && r.stoot === (w === 'vuur' && !!kit), naam + 'het wapen en de skill', r);
-    if (w === 'stok'){ await ev(() => { window.g = 0; window._g = setInterval(() => { if (gkFase) g++; }, 8); }); await p.keyboard.down('ArrowUp'); await wacht(180); await p.keyboard.down('ArrowDown'); await wacht(40); await p.keyboard.press('f', { delay: 60 }); await wacht(500); await p.keyboard.up('ArrowDown'); await p.keyboard.up('ArrowUp');
-      r = await ev(() => { clearInterval(_g); return g; }); kijk((r > 0) === !!kit, naam + 'springen, omlaag en F', r); }
-    if (w === 'vuur'){ await ev(() => { window.g = 0; window._g = setInterval(() => { if (vsStoot) g++; }, 8); }); await p.keyboard.down('ArrowDown'); await p.keyboard.down('ArrowLeft'); await wacht(60); await p.keyboard.press('f', { delay: 60 }); await wacht(400); await p.keyboard.up('ArrowLeft'); await p.keyboard.up('ArrowDown');
-      r = await ev(() => { clearInterval(_g); return g; }); kijk((r > 0) === !!kit, naam + 'omlaag, een kant op en F', r); }
-    if (!kit) continue;                               // het gevecht zelf: hem slaan met echte toetsen tot hij dood is, de ring oppakken, en Rosa op de schouder
-    await tot(() => bandieten.some(s => s.joy && s.rosa), 15000);
-    await ev(() => { joyRingZak.length = 0; joyRingZak.push(true); schildmannen.length = 0; const s = window.jb = bandieten.find(s => s.joy); s.joy.wek = true; s.x = -2900; window.jb0 = s.hp; window._m = setInterval(() => { if (s.state === 'dood') return; world = s.x + 0.85 * joyA(); facing = -1; }, 16); });
-    for (let i = 0; i < 90 && await ev(() => jb.state !== 'dood'); i++){ await p.keyboard.press('f', { delay: 40 }); await wacht(350); }
-    kijk(await ev(() => { clearInterval(_m); return jb.state === 'dood'; }), naam + 'Joyembe gaat dood van gewone slagen', await ev(() => [jb0, jb.hp]));
-    kijk(await tot(() => jb.ring === 'ligt' && losTassen.length === 1, 25000), naam + 'de ring valt'); await ev(() => { world += losTassen[0].x - playerX(); }); await wacht(400); await p.keyboard.press('e'); await wacht(300);
-    await ev(() => ringOmdoen('raaf')); kijk(await tot(() => rosaJ.fase === 'zit', 12000), naam + 'de ring om: Rosa komt op zijn schouder'); await wacht(300); await schiet('keuze_' + w); await ev(() => { godMode = false; });
+  // het keuzescherm (kitKeuze): elk wapen met de spullen van Duka, met echte klikken en toetsen. kies: wat je aanklikt; heb: wat er dan aan staat
+  if (doe('keuze')) for (const [w, kies, heb] of [
+    ['speer', '', ''], ['speer', 'pfmerk piercer ardhiroots ardhibloom kracht rond opp amulet amulet leven', 'amulet ardhibloom ardhireach ardhiroots kracht leven opp pathfinder pfmerk piercer rond slot'],
+    ['stok', 'klauw', 'hout klauw'], ['stok', 'klauw goud slam', 'goud hout slam'], ['stok', 'ardhi wijd schok', 'ardhi hout schok wijd'],
+    ['vuur', 'zwarefakkel', 'zwarefakkel'], ['vuur', 'zwarefakkel iluvatar kalpunt stootsterk stootbeide stootvaart', 'iluvatar kalpunt stootbeide stootsterk stootvaart']].filter(k => !wapen || k[0] === wapen)){
+    await ev(() => { if (running) toMenu(); duoKeuze.kit = {}; setLevel(1, JOY_LEVELS); runReset(); startKeuze(() => beginPlay('normal')); });
+    await p.click('#dkwapen button[data-w=' + w + ']'); for (const k of kies.split(' ').filter(Boolean)) await p.click('#dkkit button[data-w=' + k + ']');
+    const naam = w + ' met ' + (kies || 'niets') + ': '; if (heb.length > 20) await schiet('keuze_scherm_' + w); await p.click('#dkstart');
+    await p.waitForFunction(() => running && !laadWacht && !paused, null, { timeout: 120000 }); await wacht(500);
+    let r = await ev(() => Object.keys(mpKoop()).sort().join(' ')); kijk(r === heb, naam + 'dat heb je, met wat ervoor nodig is en zonder wat niet samen kan', r === heb ? undefined : r);
+    r = await ev(() => { godMode = true; return { speer: spear && spearFound, stok: stokAan(), vuur: vuurAan(), fc: fcModus(), gk: gkAan(), stoot: vsStootMag(), hout: stokHoutNu(), skin: stokSkinVol(), sp: [speerBlauw, ...rugSperen.map(q => q.blauw)].map(String).sort().join(), breker: brekerNu(), levens: lives, gris: grisGrisKans(), slam: [gkZwaarNu(), gkSchokNu(), gkMaxNu()].join(), zwaar: vsZwaar(), ilu: ilvAan(), punt: vuurAan() ? vsPunMax() : 0, stoten: vsStootN, op: vuurAan() && ['sterk', 'beide', 'vaart'].map(vsBashUp).join() }; });
+    const wil = { speer: w === 'speer', stok: w !== 'speer', vuur: w === 'vuur', gk: w === 'stok', stoot: w === 'vuur' }, W = kies.split(' ');
+    Object.assign(wil, w === 'speer' ? kies ? { fc: 'kracht_rond', sp: 'ardhi,pathfinder,piercer', levens: 4, gris: 0.2 } : { fc: 'basis', sp: 'false,false', levens: 3, gris: 0 }
+      : w === 'stok' ? W.includes('goud') ? { hout: 3, skin: 'goud', breker: true, slam: 'true,false,3' } : W.includes('ardhi') ? { hout: 4, skin: 'ardhi', slam: 'false,true,Infinity' } : { hout: 2, skin: 'klauw', slam: 'false,false,2' }
+      : W.includes('iluvatar') ? { zwaar: false, ilu: true, punt: 3, op: 'true,true,true', stoten: 2 } : { zwaar: true, ilu: false, punt: 2, op: 'false,false,false' });
+    const mis = Object.keys(wil).filter(k => wil[k] !== r[k]); kijk(!mis.length, naam + 'het werkt in het spel', mis.map(k => [k, r[k], 'moet', wil[k]]));
+    await tot(() => bandieten.some(s => s.joy && s.rosa), 15000);   // hem slaan met echte toetsen tot hij dood is
+    await ev(() => { joyRingZak.length = 0; joyRingZak.push(true); schildmannen.length = 0; const s = window.jb = bandieten.find(s => s.joy); s.joy.wek = true; s.x = -2900; window.stap = new Set(); window._m = setInterval(() => { if (s.state === 'dood') return; if (window.hpv !== s.hp && window.hpv > s.hp) stap.add(+(hpv - s.hp).toFixed(2)); window.hpv = s.hp; world = s.x + 0.85 * joyA(); facing = -1; }, 16); });
+    let n = 0; for (; n < 60 && await ev(() => jb.state !== 'dood'); n++){ await p.keyboard.press('f', { delay: 40 }); await wacht(300); if (n === 3) await schiet('keuze_' + w + '_' + (W[W.length - 1] || 'niets')); }
+    kijk(await ev(() => { clearInterval(_m); return jb.state === 'dood'; }), naam + 'Joyembe gaat dood van gewone slagen', await ev(n => [n, [...stap]], n));
+    if (/kalpunt|wijd|leven/.test(kies)){                 // de ring en Rosa, een keer per wapen
+      kijk(await tot(() => jb.ring === 'ligt' && losTassen.length === 1, 25000), naam + 'de ring valt'); await ev(() => { world += losTassen[0].x - playerX(); }); await wacht(400); await p.keyboard.press('e'); await wacht(300);
+      await ev(() => ringOmdoen('raaf')); kijk(await tot(() => rosaJ.fase === 'zit', 12000), naam + 'de ring om: Rosa komt op zijn schouder'); await wacht(300); await schiet('keuze_ring_' + w); }
+    await ev(() => { godMode = false; });
   }
   if (doe('jaag')){
     await ev(() => { if (running) toMenu(); setLevel(1, JOY_LEVELS); runReset(); beginPlay('normal'); }); await p.waitForFunction(() => running && !laadWacht && !paused, null, { timeout: 120000 });
