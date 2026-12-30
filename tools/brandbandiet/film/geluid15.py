@@ -8,7 +8,7 @@ from scipy.io import wavfile
 SR=44100; S=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../../sounds'))+'/'
 import sys;sys.path.insert(0,'/tmp/bouw')
 import film13 as F
-KEUS=dict(klap=1,kreet=1,schroei=4,vlam=3,vlees=2,eruit=4,neus=1,woesj=2,gloei=1,zin=4)      # welke versie in het spel zit: Toms keuze (30-12-2026)
+KEUS=dict(klap=1,kreet=1,schroei=4,vlam=3,vlees=2,eruit=1,neus=1,woesj=2,gloei=1,zin=4)      # welke versie in het spel zit: Toms keuze (30-12-2026)
 VOL=dict(neus=8,hart=54,gloei=40)      # zijn volumes in de luisterproef; de rest staat op 80, en dat is 1
 BRON=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../../karakters/amir/vuur/brandbandiet/bron/geluid/')
 T0,TR,TW,TA,TD,TX,TU,TS,TV,EIND=[getattr(F,k) for k in('T0','TR','TW','TA','TD','TX','TU','TS','TV','EIND')]
@@ -82,14 +82,15 @@ for v in range(1,5):
     laag(f'vlees{v}'); a=opn(f'vlees{v}'); a=a[int(.35*SR):-int(.2*SR)]; a*=.12/np.sqrt((a**2).mean())
     d=TV+1.1-TR; u=np.arange(int(d*SR))/SR+TR
     zet(lang(a,d)*np.interp(u,[TR,TR+.15,TD,TB,TX-.02,TX+.12,TX+.2,TR2+.1,TU+.1,TU+.4,TV,TV+1.1],[0,.5,.4,.12,.2,1.5,1.2,.75,.8,1.25,1.2,0]),TR,1.)
-# de fakkel die uit de wond komt (Tom, 30-12-2026: "ik mis nog een beetje een vleesgeluid bij uittrekken"). Het oude geluid was 0,15 s sis, precies onder zijn kreet. Nu
-# hoor je het vlees al meegeven terwijl hij trekt (scheur), het laat met een natte plop los op TU, en eronder een zware, lagere natte ruk (lijf). Versie 4 heeft de oude sis erbij
-def top_(a,h=.03): h=int(h*SR); return np.argmax(np.convolve(a*a,np.ones(h)/h,'same'))
-def lager(n,p): r=subprocess.run(['ffmpeg','-nostdin','-v','error','-i',glob.glob(BRON+f'ruk{n}_*.ogg')[0],'-ar',str(SR),'-ac','1','-af',f'asetrate={int(48000*p)},aresample={SR}','-f','f32le','-'],capture_output=True).stdout; a=np.frombuffer(r,np.float32).copy(); return a/np.abs(a).max()
-for v,(scheur,ps,lijf,pl) in enumerate([(2,.9,5,.72),(3,.9,8,.72),(1,.85,6,.7),(1,.9,7,.72)],1):
-    laag(f'eruit{v}'); a=lager(scheur,ps); i=top_(a); a=a[max(0,i-int(.34*SR)):i+int(.55*SR)]; m=min(i,int(.34*SR)); u=(np.arange(len(a))-m)/SR
-    voor=np.tanh(a*3.2)*np.interp(u,[-.34,-.28,-.06,-.03],[0,.55,.9,0]); plop=np.tanh(a*1.6)*np.interp(u,[-.03,-.015,.4,.55],[0,1,1,0]); zet(voor+plop*1.25,TU+.01-m/SR,1.1)
-    b=lager(lijf,pl); i=np.argmax(np.abs(b)>.3); b=b[max(0,i-300):]; b=np.tanh(b*2.2)*np.interp(np.arange(len(b))/SR,[0,.004,.3,.62],[0,1,.8,0]); zet(b,TU+.005,1.05,.62)
+# de fakkel die uit de wond komt: het vleesgeluid van de executie van de schildbandiet (Tom, 30-12-2026; de nieuwe opnames ruk1 tot ruk8 klonken hem niet goed).
+# 1 de snee (sounds/beheaded.mp3, alleen het eerste geluid, zijn klap op 0,15 s valt precies op TU), 2 snee en bloed, 3 alleen het bloed (sounds/bloedspuit.mp3, begint op 0,3 s),
+# 4 de snee met de oude sis van de fakkel erbij
+def spel_(f,van,tot,g,uit): a=l(f)[int(van*SR):int(tot*SR)].copy(); a=np.tanh(a/np.abs(a).max()*g); return a*np.interp(np.arange(len(a))/SR,[0,.006,tot-van-uit,tot-van],[0,1,1,0])
+snee=spel_('beheaded',.05,1.5,1.6,.5); bloed=spel_('bloedspuit',.27,1.45,1.5,.3)
+for v in range(1,5):
+    laag(f'eruit{v}')
+    if v!=3: zet(snee,TU-.1,1.25)
+    if v in(2,3): zet(bloed,TU-.02,.7 if v==2 else 1.3)
     if v==4: zet(raak(opn('eruit4')),TU-.02,1.1)
 # het branden dat in de stilte zacht doorgaat (Tom, 30-12-2026). Komt op terwijl de rest wegzakt en gaat over in de vlam. 1 het vlees, 2 het vlees dof, 3 de fakkel, 4 vlees en fakkel
 def norm(a): return a*.12/np.sqrt((a**2).mean())
