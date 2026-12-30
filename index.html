@@ -69016,7 +69016,7 @@ const HAVEN = Object.assign({}, VERFHOF_HOF, {
   straal: { x: 26.57, b: 0.30, y0: -2.13, v: 1.1, g: 2.2, val: 4.6, om: 14, kop: 0.40, staart: 0.62 },   // het water uit de goot op het rad (hvVal): zijn snelheid uit de goot, de zwaartekracht van het gieten (g) en van de straal (val), hoe snel hij van de bak naar ernaast omslaat, en hoe lang zijn begin en zijn einde zijn
   gleuf: { l: 24.75, r: 28.4, water: 1.42, onder: 1.92 },
   // het geheim (hvG): de bak met het gouden nageltje, de ruimte achter de muur naast de trap (van, tot, zijn vloer en zijn plafond), waar je erin valt, de kist en het luik
-  geheim: { bak: 3, kamer: [28.32, 31.02], vloer: 1.70, top: 0.56, rand: [28.32, 28.66, 1.36], val: 28.98, kist: 30.52, luik: 29.52, uit: -71190, kiep: 12, goud: 35, zit: 0.30, ronde: 7, rondeTest: 2 },   // rand: het muurtje naar het water (van, tot, bovenkant), daar land je; zit: van zijn voeten tot waar hij om draait
+  geheim: { bak: 3, kamer: [28.30, 31.72], vloer: 2.62, top: 0.60, balen: [29.02, 2.18], val: 29.42, kist: 31.02, luik: 30.10, uit: -71190, kiep: 12, goud: 35, zit: 0.30, ronde: 7, rondeTest: 2 },   // balen: midden en bovenkant van de balen waar hij op landt; zit: van zijn voeten tot waar hij om draait
   dek: 1.807, boot: [13.2, 22.3, 0.93], reling: [13.6, 22.0],   // de achterkant van de grond van de steiger (Amirs voeten zo ver van de rand als op straat), het dek van de boot, en tot hoe ver je er loopt
   plank: { x: 21.17, vang: 0.42, b: 0.62, y0: 0.76, y1: 2.03 },   // de loopplank van de boot naar de steiger: omlaag en je zakt eraf
   golf: { n: 24, b: 11, fps: 5 },                    // het bewegende water: beelden per lus (vier vellen van zes), de breedte in Amir, beelden per tel
@@ -69061,7 +69061,7 @@ function hvStap(dt){
 }
 // ---- het geheim van het waterrad ----
 // Aan een van de bakken zit een nageltje van goud. Spring je van boven in die bak, dan zit Amir erin gehurkt (fase 'bak'), met zijn hoofd erbovenuit, en
-// draait hij mee. Onder de kade kiept de bak hem eruit (fase 'val'): hij rolt over de kop op het muurtje aan het water en stapt van daar de ruimte in
+// draait hij mee. Onder de kade kiept de bak hem eruit (fase 'val'): hij tuimelt door een gat in de muur, landt op een stapel balen en stapt van daar de ruimte in
 // (fase 'kamer'), waar een kist staat. Op zijn eigen scherm wordt alles ervoor doorzichtig (hvGZ), een teamgenoot ziet een gewone muur en hem niet
 // (vb in de stand van de speler, pvpTekenEen). Een deur brengt hem in de kelder van de molen
 let hvG = { fase: null, y0: null }, hvGZ = 0, hvGBeeld = null;
@@ -69091,12 +69091,12 @@ function hvGStap(dt){
   // in de bak: gehurkt op de bodem, scheef als de bak scheef hangt. De eerste tel zakt hij vanaf waar hij de rand raakte
   hvG.t += dt; const c = hvBakPunt(p, b, 0, 0.84), z = S.zit, q = Math.min(1, hvG.t / 0.16), th = b.th * q; hvPlonsStap(hvG.plons, hvG.t < 0.22, Math.min(dt, 0.04)); duckT = 1;
   hvGPlek(hvG.x0 + (c[0] + Math.sin(b.th) * z - hvG.x0) * q, hvG.y1 + (c[1] - Math.cos(b.th) * z - hvG.y1) * q, th);
-  if (p.h > S.kiep && b.th > 0.62){ const T = 0.42, D = S.rand[0] + 0.24, g = 5.2; hvG = { ...hvG, fase: 'val', deel: 0, t: 0, T, u: (D - hvG.x) / T, v: (S.rand[2] - z - hvG.y) / T - g * T / 2, g, d: (Math.PI * 2 - hvG.r) / T }; facing = 1; hvGPlons(p.x + 0.2, p.y + 0.2, 12); }
+  if (p.h > S.kiep && b.th > 0.62){ const T = 0.52, D = S.balen[0], g = 5.6; hvG = { ...hvG, fase: 'val', deel: 0, t: 0, T, u: (D - hvG.x) / T, v: (S.balen[1] - z - hvG.y) / T - g * T / 2, g, d: (Math.PI * 2 - hvG.r) / T }; facing = 1; hvGPlons(p.x + 0.2, p.y + 0.2, 12); }
 }
 function hvGPlons(x, y, n){ for (let i = 0; i < n; i++) hvDruppel(x + (Math.random() - 0.5) * 0.4, y, (Math.random() - 0.5) * 1.9, -0.7 - 1.1 * Math.random(), 0.9 + Math.random()); }
-function hvGVal(dt){                                   // uit de bak over de kop op het muurtje (deel 0), even door de knieen (1), en met een stap de ruimte in (2)
+function hvGVal(dt){                                   // uit de bak over de kop op de balen (deel 0), even door de knieen (1), en met een stap de ruimte in (2)
   const S = HAVEN.geheim, z = S.zit, G = hvG; G.t += dt; duckT = 1;
-  if (G.deel === 0){ if (G.t >= G.T){ G.deel = 1; G.t = 0; hvGPlek(S.rand[0] + 0.24, S.rand[2] - z, 0); banStemSpeel(houtRaakSnd, 0.35); hvGPlons(G.x, S.rand[2], 8); shake = Math.max(shake, 0.08); } else { G.v += G.g * dt; hvGPlek(G.x + G.u * dt, G.y + G.v * dt, G.r + G.d * dt); } return; }
+  if (G.deel === 0){ if (G.t >= G.T){ G.deel = 1; G.t = 0; hvGPlek(S.balen[0], S.balen[1] - z, 0); banStemSpeel(houtRaakSnd, 0.35); hvGPlons(G.x, S.balen[1], 8); shake = Math.max(shake, 0.08); } else { G.v += G.g * dt; hvGPlek(G.x + G.u * dt, G.y + G.v * dt, G.r + G.d * dt); } return; }
   if (G.deel === 1){ hvGPlek(G.x, G.y, 0); if (G.t > 0.26){ G.deel = 2; G.t = 0; G.x0 = G.x; G.y1 = G.y; } return; }
   const u = Math.min(1, G.t / 0.30); hvGPlek(G.x0 + (S.val - G.x0) * u, G.y1 + (S.vloer - z - G.y1) * u * u - 0.10 * Math.sin(Math.PI * u), 0); if (u >= 1){ hvG = { fase: 'kamer', y0: null }; camFloor = ph; puffDust(3); }
 }
@@ -69116,24 +69116,42 @@ function hvGKist(){ return kisten.find(k => k.geheim); }
 // de ruimte zelf, alleen op het scherm van wie erin zit: een kelder van dezelfde stenen als die onder The Dye Yard, open naar het water, achter een laag muurtje.
 // Een keer gebakken, met zachte randen: daar loopt hij de aarde in. hvGMasker is dezelfde vorm, daarmee wordt de trapmuur ervoor doorzichtig (hvVoor)
 function hvGBak(m){
-  const S = HAVEN.geheim, [a, b] = S.kamer, sc = 240, W_ = Math.ceil((b - a) * sc), H_ = Math.ceil((S.vloer + 0.22 - S.top) * sc), I = ['achterwand_a_kaal', 'vloer_a', 'plafond', 'eindmuur'].map(n => vhIm('kelder/kelder_' + n)), dr = vhIm('hof/hof_deur_dicht'); if (hvBak.kamer) return hvBak.kamer; if (![...I, dr].every(imgReady)) return null;
+  const S = HAVEN.geheim, [a, b] = S.kamer, sc = 240, W_ = Math.ceil((b - a) * sc), H_ = Math.ceil((S.vloer + 0.34 - S.top) * sc), I = ['achterwand_a_kaal', 'vloer_a', 'plafond', 'eindmuur'].map(n => vhIm('kelder/kelder_' + n)), dr = vhIm('hof/hof_deur_dicht'), L = ['balen', 'amforen'].map(hvIm); if (hvBak.kamer) return hvBak.kamer; if (![...I, ...L, dr].every(imgReady)) return null;
   const nieuw = () => { const c = document.createElement('canvas'); c.width = W_; c.height = H_; return c; }, c = nieuw(), M = hvBak.masker = nieuw(), g = c.getContext('2d'), k = M.getContext('2d'), X = x => (x - a) * sc, Y = y => (y - S.top) * sc, zet = (im, x, y, br, h, f) => { g.save(); g.translate(X(x) + (f ? br * sc : 0), Y(y)); if (f) g.scale(-1, 1); g.drawImage(im, 0, 0, br * sc, h * sc); g.restore(); };
-  const [wand, vl, pl, eind] = I, v0 = S.vloer - 0.20;
-  zet(wand, a - 0.1, v0 - 1.40, 2.55, 1.44); zet(wand, a + 2.45, v0 - 1.40, 2.55, 1.44, true); { const q = g.createLinearGradient(0, 0, 0, Y(v0)); q.addColorStop(0, 'rgba(14,10,12,0.82)'); q.addColorStop(0.5, 'rgba(16,12,13,0.52)'); q.addColorStop(1, 'rgba(16,12,12,0.62)'); g.fillStyle = q; g.fillRect(0, 0, W_, H_); }
-  zet(dr, S.luik - 0.43, S.vloer - 0.13 - 1.02, 0.86, 1.05); g.fillStyle = 'rgba(16,12,12,0.28)'; g.fillRect(X(S.luik - 0.43), 0, 0.86 * sc, Y(v0));
-  // de vloer: donkere stenen, met de schaduw van de muur erop en zijn voorkant naar ons toe
-  for (let i = 0; i < 2; i++) zet(vl, a - 0.05 + i * 1.978, v0, 1.98, 0.50, i === 1); g.fillStyle = 'rgba(34,32,40,0.50)'; g.fillRect(0, Y(v0), W_, H_); { const q = g.createLinearGradient(0, Y(v0), 0, Y(v0 + 0.09)); q.addColorStop(0, 'rgba(10,8,8,0.7)'); q.addColorStop(1, 'rgba(10,8,8,0)'); g.fillStyle = q; g.fillRect(0, Y(v0), W_, 0.09 * sc); }
-  zet(eind, b - 0.24, S.top - 0.1, 0.24, S.vloer + 0.26 - S.top, true); g.fillStyle = 'rgba(12,9,10,0.45)'; g.fillRect(X(b - 0.24), 0, 0.24 * sc, H_); zet(pl, a - 0.4, S.top - 0.02, 2.9, 0.36); zet(pl, a + 2.5, S.top - 0.02, 2.9, 0.36);
+  const [wand, vl, pl, eind] = I, v0 = S.vloer - 0.22, veeg = (x0, y0, x1, y1, L) => { const q = g.createLinearGradient(X(x0), Y(y0), X(x1), Y(y1)); L.forEach(([u, kl]) => q.addColorStop(u, kl)); g.fillStyle = q; g.fillRect(0, 0, W_, H_); };
+  // de achterwand, twee rijen stenen hoog
+  for (const y of [v0 - 1.42, v0 - 2.84]) { const f = y < v0 - 2, t = document.createElement('canvas'), h = t.getContext('2d'); t.width = 2.55 * sc; t.height = 1.44 * sc; if (f){ h.translate(t.width, 0); h.scale(-1, 1); } h.drawImage(wand, 0, 0, t.width, t.height); h.setTransform(1, 0, 0, 1, 0, 0); h.globalCompositeOperation = 'destination-in'; const q = h.createLinearGradient(0, 0, 0.9 * sc, 0); q.addColorStop(0, 'rgba(0,0,0,0)'); q.addColorStop(1, '#000'); h.fillStyle = q; h.fillRect(0, 0, t.width, t.height); zet(wand, a - 0.1, y, 2.55, 1.44, f); zet(t, a + 1.45, y, 2.55, 1.44); }   // de tweede loopt zacht over in de eerste
+  veeg(a, S.top, a, v0, [[0, 'rgba(14,10,12,0.86)'], [0.45, 'rgba(16,12,13,0.55)'], [1, 'rgba(16,12,12,0.58)']]);
+  zet(dr, S.luik - 0.45, S.vloer - 0.15 - 1.08, 0.90, 1.10); g.fillStyle = 'rgba(16,12,12,0.28)'; g.fillRect(X(S.luik - 0.45), Y(S.vloer - 1.23), 0.90 * sc, 1.10 * sc);
+  // de vloer: donkere stenen, met de schaduw van de muur erop
+  g.save(); g.beginPath(); g.rect(0, Y(v0), W_, H_); g.clip(); for (let i = 0; i < 2; i++) zet(vl, a - 0.05 + i * 2.17, v0, 2.18, 0.56, i === 1); g.fillStyle = 'rgba(34,32,40,0.50)'; g.fillRect(0, 0, W_, H_); veeg(a, v0, a, v0 + 0.10, [[0, 'rgba(10,8,8,0.7)'], [1, 'rgba(10,8,8,0)']]); g.restore();
+  // de zijmuren; in de linker, naar het rad toe, zit het gat waar hij door naar binnen valt
+  zet(eind, b - 0.36, S.top - 0.3, 0.36, S.vloer + 0.42 - S.top, true); g.fillStyle = 'rgba(12,9,10,0.45)'; g.fillRect(X(b - 0.36), 0, 0.36 * sc, H_); zet(eind, a, S.top - 0.3, 0.40, S.vloer + 0.42 - S.top); g.fillStyle = 'rgba(12,10,12,0.30)'; g.fillRect(0, 0, 0.40 * sc, H_);
+  zet(pl, a - 0.4, S.top - 0.04, 2.9, 0.36); zet(pl, a + 2.5, S.top - 0.04, 2.9, 0.36); veeg(a, S.top, a, S.top + 0.5, [[0, 'rgba(8,6,7,0.60)'], [1, 'rgba(8,6,7,0)']]);
+  // de balen waar hij op valt, en kruiken in de hoek
+  const los = (im, xc, y, h, f) => { const br = h * im.naturalWidth / im.naturalHeight; g.save(); g.filter = `blur(${0.03 * sc}px)`; g.fillStyle = 'rgba(6,5,6,0.55)'; g.beginPath(); g.ellipse(X(xc), Y(y - 0.015), br * 0.52 * sc, 0.05 * sc, 0, 0, 7); g.fill(); g.filter = 'brightness(0.72) saturate(0.85)'; zet(im, xc - br / 2, y - h, br, h, f); g.restore(); };
+  los(L[0], S.balen[0], S.vloer + 0.02, S.vloer + 0.02 - S.balen[1] + 0.07, true);
   // het licht: warm bij de kist, koel van het water links
-  g.globalCompositeOperation = 'soft-light'; for (const [x, y, r, kl] of [[S.kist, S.vloer - 0.2, 1.0, '255,196,110'], [a, 1.3, 0.8, '150,206,220']]){ const q = g.createRadialGradient(X(x), Y(y), 0, X(x), Y(y), r * sc); q.addColorStop(0, `rgba(${kl},0.62)`); q.addColorStop(1, `rgba(${kl},0)`); g.fillStyle = q; g.fillRect(0, 0, W_, H_); } g.globalCompositeOperation = 'source-over';
-  // het muurtje aan het water: een bovenkant waar je op landt, en de voorkant
-  { const [l, r, t] = S.rand, br = r - l; g.save(); g.beginPath(); g.rect(X(l), Y(t), br * sc, H_); g.clip(); g.drawImage(vl, 0, vl.naturalHeight * 0.05, vl.naturalWidth * 0.16, vl.naturalHeight * 0.26, X(l), Y(t - 0.02), br * sc, 0.13 * sc); g.drawImage(wand, wand.naturalWidth * 0.1, wand.naturalHeight * 0.30, wand.naturalWidth * 0.17, wand.naturalHeight * 0.42, X(l), Y(t + 0.11), br * sc, 0.55 * sc);
-    g.fillStyle = 'rgba(24,20,24,0.34)'; g.fillRect(X(l), Y(t + 0.11), br * sc, H_); g.fillStyle = 'rgba(255,238,206,0.20)'; g.fillRect(X(l), Y(t), br * sc, 0.018 * sc); g.fillStyle = 'rgba(12,9,10,0.55)'; g.fillRect(X(l), Y(t + 0.108), br * sc, 0.014 * sc); g.restore(); const q = g.createLinearGradient(X(r), 0, X(r + 0.12), 0); q.addColorStop(0, 'rgba(8,6,8,0.55)'); q.addColorStop(1, 'rgba(8,6,8,0)'); g.fillStyle = q; g.fillRect(X(r), Y(t + 0.05), 0.12 * sc, H_); }
-  k.filter = `blur(${0.035 * sc}px)`; k.fillRect(-60, -60, W_ + 60 - 0.09 * sc, H_ + 60 - 0.09 * sc); g.globalCompositeOperation = 'destination-in'; g.drawImage(M, 0, 0); return hvBak.kamer = c;
+  g.globalCompositeOperation = 'soft-light'; for (const [x, y, r, kl] of [[S.kist, S.vloer - 0.3, 1.3, '255,196,110'], [a, 1.1, 1.2, '150,206,220']]){ const q = g.createRadialGradient(X(x), Y(y), 0, X(x), Y(y), r * sc); q.addColorStop(0, `rgba(${kl},0.70)`); q.addColorStop(1, `rgba(${kl},0)`); g.fillStyle = q; g.fillRect(0, 0, W_, H_); } g.globalCompositeOperation = 'source-over';
+  { const G = [[-0.05, 0.50], [0.30, 0.52], [0.345, 0.70], [0.31, 0.84], [0.36, 0.98], [0.325, 1.12], [0.35, 1.25], [0.26, 1.36], [0.21, 1.33], [0.12, 1.43], [-0.05, 1.41]], pad = () => { g.beginPath(); G.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](X(a + x), Y(y))); };
+    g.lineJoin = 'round'; pad(); g.fillStyle = 'rgb(28,22,18)'; g.fill(); g.strokeStyle = 'rgba(8,6,7,0.85)'; g.lineWidth = 0.035 * sc; g.stroke(); g.save(); g.translate(0.014 * sc, 0.012 * sc); pad(); g.strokeStyle = 'rgba(186,142,96,0.55)'; g.lineWidth = 0.012 * sc; g.stroke(); g.restore();
+    // het water dat over de rand van het gat meekomt: natte stenen eronder, en een plasje op de vloer
+    const q = g.createLinearGradient(0, Y(1.38), 0, Y(S.vloer)); q.addColorStop(0, 'rgba(20,34,40,0.62)'); q.addColorStop(1, 'rgba(20,34,40,0.30)'); g.fillStyle = q; g.beginPath(); g.moveTo(X(a + 0.03), Y(1.42)); g.lineTo(X(a + 0.26), Y(1.36)); g.quadraticCurveTo(X(a + 0.24), Y(2), X(a + 0.33), Y(S.vloer - 0.10)); g.lineTo(X(a + 0.0), Y(S.vloer)); g.fill();
+    g.fillStyle = 'rgba(70,110,124,0.42)'; g.beginPath(); g.ellipse(X(a + 0.40), Y(S.vloer + 0.085), 0.42 * sc, 0.055 * sc, 0, 0, 7); g.fill(); g.strokeStyle = 'rgba(190,222,226,0.35)'; g.lineWidth = 0.008 * sc; g.beginPath(); g.ellipse(X(a + 0.42), Y(S.vloer + 0.083), 0.34 * sc, 0.036 * sc, 0, 3.4, 5.6); g.stroke();
+    // een smal randje van losse steentjes op de drempel, waar het water overheen loopt
+    [[-0.02, 1.395, 0.085, -0.05], [0.066, 1.40, 0.075, 0.03], [0.142, 1.375, 0.062, -0.30], [0.205, 1.325, 0.065, -0.12], [0.268, 1.335, 0.055, -0.5]].forEach(([x, y, br, h], i) => { g.save(); g.translate(X(a + x + br / 2), Y(y + 0.018)); g.rotate(h); g.beginPath(); g.roundRect(-br * sc / 2, -0.021 * sc, br * sc, 0.042 * sc, 0.012 * sc); g.clip(); g.drawImage(wand, wand.naturalWidth * (0.12 + 0.13 * i), wand.naturalHeight * 0.36, wand.naturalWidth * 0.05, wand.naturalHeight * 0.05, -br * sc / 2, -0.021 * sc, br * sc, 0.042 * sc);
+      g.fillStyle = 'rgba(255,232,196,0.30)'; g.fillRect(-br * sc / 2, -0.021 * sc, br * sc, 0.010 * sc); g.strokeStyle = 'rgba(18,12,10,0.8)'; g.lineWidth = 0.009 * sc; g.beginPath(); g.roundRect(-br * sc / 2, -0.021 * sc, br * sc, 0.042 * sc, 0.012 * sc); g.stroke(); g.restore(); }); }
+  // de omtrek: grillig, alsof de aarde eromheen is afgebroken, met een donkere rand
+  const P = [], golf = (i, z) => 0.045 * (vhsKans(i, z) - 0.5) + 0.03 * Math.sin(i * 0.37 + z) + 0.018 * Math.sin(i * 0.91 + z * 2), n = 34; P.push([a - 0.2, S.top - 0.2], [b - 0.10, S.top - 0.2]); for (let i = 0; i <= n; i++) P.push([b - 0.12 + golf(i, 11), S.top + (S.vloer + 0.17 - S.top) * i / n]); for (let i = 1; i < 56; i++) P.push([b - 0.12 - (b - a - 0.18) * i / 56, S.vloer + 0.20 + golf(i, 12)]);
+  for (let i = 0; i <= 14; i++) P.push([a + 0.055 + golf(i, 13) * 0.7, S.vloer + 0.16 - (S.vloer + 0.16 - 1.86) * i / 14]); P.push([a - 0.2, 1.80]);
+  const om = q => { q.beginPath(); P.forEach(([x, y], i) => q[i ? 'lineTo' : 'moveTo'](X(x), Y(y))); q.closePath(); }; g.save(); g.filter = `blur(${0.010 * sc}px)`; g.lineJoin = 'round'; om(g); g.strokeStyle = 'rgba(20,13,10,0.95)'; g.lineWidth = 0.075 * sc; g.stroke(); g.restore();
+  k.filter = `blur(${0.012 * sc}px)`; om(k); k.fill(); g.globalCompositeOperation = 'destination-in'; g.drawImage(M, 0, 0); return hvBak.kamer = c;
 }
 function hvGTeken(m){
   if (hvGZ <= 0) return; const S = HAVEN.geheim, c = hvGBak(m); if (!c) return;
-  ctx.save(); ctx.globalAlpha = hvGZ; ctx.drawImage(c, m.x(S.kamer[0]), m.y(S.top), c.width / 240 * m.A, c.height / 240 * m.A); ctx.restore();
+  ctx.save(); ctx.globalAlpha = hvGZ; ctx.drawImage(c, m.x(S.kamer[0]), m.y(S.top), c.width / 240 * m.A, c.height / 240 * m.A);
+  if (hvStroomt && hvNat > 0.3) for (const [x, b, a] of [[0.075, 0.075, 0.7], [0.165, 0.05, 0.6]]) hvDun(stadNu() + x * 9, m.x(S.kamer[0] + x), m.y(1.39 - x * 0.2), b * m.A, 1.15 * m.A, a * hvGZ, 0.36, 0.62);   // een dun straaltje over de rand van het gat
+  if (hvG.fase === 'val'){ ctx.globalAlpha = 1; ctx.beginPath(); ctx.rect(m.x(24), m.y(0.60), 9 * m.A, 5 * m.A); ctx.clip(); hvGAmir(m); } ctx.restore();
 }
 function hvBijPlank(x){ return Math.abs(vhA(x) + HAVEN.nul - HAVEN.plank.x) < HAVEN.plank.vang; }
 // ---- het geluid van het rad ----
@@ -69300,9 +69318,8 @@ function hvTeken(groundY, scale, cx){
     hvGleufWater(m, G.water, G.onder, 0.72, t); hvSchuim(m, 26.5, G.water + 0.03, 1.2, 0.05, 26, 3, 0.25 + 0.75 * hvV); hvRadPlons(m, t);
     hvZet(z('hof/hof_deurblok'), m, 22.45, 0.398, 2.673, 1.519); hvZet(z('hof/hof_deur_dicht'), m, 23.24, 0.531, 1.068, 1.302);
     hvZet(z('hof/pilaar_a1'), m, 24.55, 0.42, 0.914, 1.509);
-    // rechts van het rad de geheime ruimte (hvG). Hij valt erin achter de pilaar langs; wie erin zit kijkt door die pilaar heen
-    hvGTeken(m); if (hvG.fase === 'val') hvGAmir(m);
-    ctx.save(); ctx.globalAlpha *= 1 - 0.80 * hvGZ; hvZet(z('hof/pilaar_a1'), m, 28.02, 0.42, 0.914, 1.509); ctx.restore();
+    // rechts van het rad ligt de geheime ruimte (hvGTeken, verderop): wie erin zit kijkt door deze pilaar heen
+    ctx.save(); ctx.globalAlpha *= 1 - hvGZ; hvZet(z('hof/pilaar_a1'), m, 28.02, 0.42, 0.914, 1.509); ctx.restore();
   }
   // de vrachtboot achter de steiger, met zijn spiegeling en het water langs zijn romp
   hvZet(hvIm('boot_spiegel'), m, 12.5, 1.5, 10.1, 0.319); hvZet(hvIm('boot'), m, 12.5, 1.5 - 3.402, 10.1, 3.402); hvSchuim(m, 17.55, 1.51, 4.0, 0.02, 40, 9, 0.6);
@@ -69334,6 +69351,7 @@ function hvTeken(groundY, scale, cx){
   hvZet(z('design/stad/verte/palm_01'), m, 30.5 - 0.771, 0.10 - 3.236, 1.543, 3.236);
   hvZet(z('aankleding/droogpaal'), m, 29.86, 0.10 - 3.15, 0.106, 3.15);
   vhLijn(m, { x1: 25.95, y1: -3.84, x2: 29.9, y2: -3.02, w: [3, 1, 5, 4], schaal: 1 });
+  hvGTeken(m);                                       // de geheime ruimte, over de steiger en de aarde heen
   vhVuurTeken(m0, scale, groundY);
 }
 // het rad: eerst zijn schaduw op de muur, dan de goot, het rad zelf (gedraaid), het water en de losse bakken
@@ -69583,9 +69601,9 @@ function hvVoor(m0){ const m = hvMaat(m0), bv = hvIm('boot_voor');
   if (hvGZ <= 0 || !hvBak.masker) muur(); else {         // zit je in de geheime ruimte, dan kijk je door de trapmuur heen: op een eigen doek wordt hij daar doorzichtig
     const q = ctx.getTransform().a || 1, c = hvBak.trap || (hvBak.trap = document.createElement('canvas')), im = vhIm('hof/trapwand_rechts'), g = c.getContext('2d'), M = hvBak.masker, S = HAVEN.geheim; if (!imgReady(im)) return;
     const bw = Math.ceil(3.3642 * m.A * q), bh = Math.ceil(2.463 * m.A * q), sc = m.A * q; if (c.width < bw || c.height < bh){ c.width = Math.max(c.width, bw); c.height = Math.max(c.height, bh); } g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, c.width, c.height);
-    g.drawImage(im, 0, 0, bw, bh); g.globalCompositeOperation = 'destination-out'; g.globalAlpha = 0.88 * hvGZ; g.drawImage(M, (S.kamer[0] - 28.55) * sc, (S.top + 0.031) * sc, M.width / 240 * sc, M.height / 240 * sc); ctx.drawImage(c, 0, 0, bw, bh, m.x(28.55), m.y(-0.031), bw / q, bh / q); }
+    g.drawImage(im, 0, 0, bw, bh); g.globalCompositeOperation = 'destination-out'; g.globalAlpha = hvGZ; g.drawImage(M, (S.kamer[0] - 28.55) * sc, (S.top + 0.031) * sc, M.width / 240 * sc, M.height / 240 * sc); ctx.drawImage(c, 0, 0, bw, bh, m.x(28.55), m.y(-0.031), bw / q, bh / q); }
   // de zwarte voorlaag, vlak voor de camera (HAVEN.voor), alleen bij de trappen
-  const cam = vhA(world) + HAVEN.nul; for (const [n, mid, y, b, h, f] of HAVEN.voor) hvZet(hvIm(n), m, mid - b / 2 + (mid - cam) * VHV.par, y, b, h, f); }
+  const cam = vhA(world) + HAVEN.nul; for (const [n, mid, y, b, h, f] of HAVEN.voor){ ctx.save(); if (mid > 28) ctx.globalAlpha *= 1 - hvGZ; hvZet(hvIm(n), m, mid - b / 2 + (mid - cam) * VHV.par, y, b, h, f); ctx.restore(); } }
 // de kamers: lading in het pakhuis, en in de molen het tandrad op de as van het waterrad
 function hvKamer(groundY, scale, cx){
   const b = binnenBij(world); if (!b || !b.hof) return;
