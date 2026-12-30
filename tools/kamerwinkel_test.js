@@ -1,6 +1,8 @@
 // Proefrit door de winkels met diepte in Stad 23 (KW in index.html, "Winkels met diepte" in notities/kamers.md): elke deur in en uit,
 // de toonbank, achter de toonbank sluipen naar de geheime kamer, de trap in Kofara, het winkelscherm, en dag, avond en nacht.
-//   node tools/kamerwinkel_test.js [--deel deuren|sluip|betrapt|trap|licht] [--mwenge] [--rij: in Stad 28, alle winkels naast elkaar] [--shots map]      Exitcode 1 bij een misser
+// `uit`: met E naar buiten, met en zonder speer, en Bibi Shani staat er meteen. `ritme`: Duka loopt zelf naar achteren (niets geforceerd), dan is er
+// tijd genoeg om te sluipen, en bij zijn schijnbeweging (het schap) betrapt hij je voor het doek; zijn hand komt bij iets op het schap.
+//   node tools/kamerwinkel_test.js [--deel deuren|uit|ritme|sluip|betrapt|trap|licht] [--winkel duka_hut: alleen bij ritme] [--mwenge] [--rij: in Stad 28, alle winkels naast elkaar] [--shots map]      Exitcode 1 bij een misser
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..'), args = process.argv.slice(2), opt = n => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : null; };
 const deel = opt('--deel'), shots = opt('--shots'), doe = d => !deel || deel === d;
@@ -26,6 +28,31 @@ srv.listen(0, '127.0.0.1', async () => {
     await K.down('ArrowLeft'); await op(() => { const b = binnenBij(world); return b && (world - b.X0) / b._u < kamerRW(b.kamer) - KW.deurBij - 40; }, null, 4000); await K.up('ArrowLeft'); await wacht(500); s = await nu(); zeg(s.deur < 0.02, id + ': de deur valt achter je dicht', s); await foto('deur_dicht_' + id);
     await K.down('ArrowRight'); const open = await op(() => kwNu.deur > 0.6, null, 4000); await foto('deur_open_' + id); const uit = await kamer(null, 5000); await K.up('ArrowRight'); zeg(open && uit, id + ': de deur gaat open en je loopt naar buiten', await nu());
     zeg(await p.evaluate(b => Math.abs(world - b.x) < 260 && Math.abs(ph - b.h) < 14, b), id + ': je staat weer bij dezelfde deur', await p.evaluate(() => [world, ph]));
+  }
+  if (doe('uit')) for (const id of ['duka_huis', 'shani_huis', 'duka_hut', 'shani_hut', 'duka_kofara', 'shani_kofara']) for (const zonder of [0, 1]){
+    const b = await p.evaluate(id => { const d = kamerBuiten(kamerId(id).kamer.rechts); stadTrapFade = null; world = d.x; ph = d.h; onGround = true; jump = null; return d; }, id); await wacht(300);
+    if (zonder) await p.evaluate(() => { spear = false; });
+    if (/shani/.test(id) && !zonder) zeg(await p.evaluate(() => SHANI.frames && SHANI.frames[SHANI.anims.idle.map].filter(Boolean).every(imgReady)), id + ': haar beelden zijn er al voor je binnen bent');
+    await e(); await kamer(id); await wacht(120); if (/shani/.test(id)) zeg(await p.evaluate(() => kwShaniHier() && shani.a === 1 && !!shaniBeeld(shani.anim, shaniFrameNr())), id + ': ze staat er zodra het beeld er is');
+    zeg(await p.evaluate(() => (binnenEBij() || {}).soort === 'uit'), id + ': bij de deur kan E'); if (!zonder) await foto('e_deur_' + id);
+    await e(); zeg(await kamer(null), id + ': E brengt je naar buiten' + (zonder ? ', ook zonder speer' : ''), await nu()); zeg(await p.evaluate(b => Math.abs(world - b.x) < 60 && Math.abs(ph - b.h) < 14, b), id + ': voor dezelfde deur');
+    await p.evaluate(() => { spear = true; });
+  }
+  if (doe('ritme')) for (const id of ['duka_huis', 'duka_hut', 'duka_kofara'].filter(i => !opt('--winkel') || i === opt('--winkel'))){
+    const Q = await p.evaluate(id => kamerId(id).kamer.winkel, id), X = () => p.evaluate(() => (world - binnenBij(world).X0) / binnenBij(world)._u);
+    zeg(await p.evaluate(id => !kamerId(id).kamer.spul.some(o => o.toon), id), id + ': niets verdwijnt als de winkel opengaat');
+    await zet(id, Q.r + 40); const t0 = Date.now(), komt = await op(() => winkelMan.fase === 'draai', null, 60000); zeg(komt, id + ': Duka loopt zelf naar achteren, na ' + Math.round((Date.now() - t0) / 100) / 10 + ' s');
+    if (args.includes('--rij')) zeg(await p.evaluate(() => Array.isArray(level.dukaOefen) && Array.isArray(kivZakken.dukaOefen)), id + ': in Stad 28 komt dat uit de knikkerzak om te oefenen');
+    await op(() => winkelGeheimOm(), null, 4000); zeg(await p.evaluate(() => { const Q = binnenBij(world).kamer.winkel; return Q.r - winkelMan.pos * (Q.r - Q.l) < Q.deur && winkelMan.anim !== 'schap'; }), id + ': hij staat voorbij het doek met zijn rug naar je toe'); await foto('achterin_' + id);
+    await K.down('ArrowLeft'); await K.press('ArrowUp', { delay: 90 }); await op(() => winkelGeheim.achter, null, 2500); await K.up('ArrowLeft'); await op(() => onGround, null, 2500); await K.down('ArrowDown'); await wacht(150); await K.down('ArrowLeft'); await op(d => (world - binnenBij(world).X0) / binnenBij(world)._u < d + 26, Q.deur, 7000); await foto('bij_doek_' + id);
+    await K.up('ArrowLeft'); await K.up('ArrowDown'); await wacht(60); const over = await p.evaluate(() => winkelMan.fase + ' ' + winkelMan.klok.toFixed(1)); await e(); zeg(await kamer(Q.naar), id + ': met zijn eigen ritme haal je de geheime kamer (nog over: ' + over + ')', await nu());
+    await zet(id, Q.r + 40); await p.evaluate(() => { dukaRegie = null; winkelMan.klok = 99; winkelMan.fase = 'rust'; dukaZet(winkelMan, 'idle'); }); await wacht(200); await p.evaluate(() => dukaSchap(winkelMan, binnenBij(world).winkel));
+    const pakt = await op(() => winkelMan.anim === 'schap' && dukaNr(winkelMan) >= 28 && dukaNr(winkelMan) <= 38, null, 15000); await foto('schap_' + id);
+    const hand = await p.evaluate(() => { kamerG.b = binnenBij(world); const D = DUKA, k = kmA(2.56) * D.tall / D.fig, Q = kamerG.K.winkel, X = Q.r - winkelMan.pos * (Q.r - Q.l), x = kmX(X, 2.56) + 85 * k, y = kmVoet(2.56) - 330 * k; return Math.min(...kamerG.K.spul.filter(o => o.op === 2).map(o => { const q = kmPlek(o); return Math.hypot(Math.max(0, Math.abs(q.x - x) - q.w / 2), Math.max(0, q.y - q.u - y, y - q.y)); })); }); zeg(pakt && hand < 14, id + ': zijn hand komt bij iets op het schap', hand);
+    await p.evaluate(() => { winkelMan.t = 20 / 12; }); await K.down('ArrowLeft'); await K.press('ArrowUp', { delay: 90 }); await op(() => winkelGeheim.achter && onGround, null, 1500); await K.down('ArrowDown'); let laagst = 9e9, kon = false;
+    for (let i = 0; i < 90 && !(await p.evaluate(() => !!dukaRegie)); i++){ laagst = Math.min(laagst, await X()); kon = kon || await p.evaluate(() => { const E = binnenEBij(); return !!E && E.soort === 'boog'; }); await wacht(50); }
+    await K.up('ArrowLeft'); await K.up('ArrowDown'); zeg(await p.evaluate(() => !!dukaRegie) && !kon, id + ': bij de schijnbeweging betrapt hij je voor het doek', { laagst: Math.round(laagst), deur: Q.deur, kon });
+    await op(() => !dukaRegie && onGround, null, 14000);
   }
   if (doe('sluip')) for (const id of ['duka_huis', 'duka_hut', 'duka_kofara']){
     const Q = await p.evaluate(id => kamerId(id).kamer.winkel, id), rug = () => p.evaluate(() => { dukaRegie = null; winkelGeheim.kans = 0; const M = winkelMan, b = binnenBij(world); M.pos = M.doel = kwPos(b.kamer, b.kamer.winkel.rug); M.fase = 'achterin'; M.klok = 60; dukaZet(M, 'rug'); });
