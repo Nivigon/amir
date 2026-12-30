@@ -79,7 +79,7 @@ for v in range(1,5):
     laag(f'eruit{v}'); zet(raak(opn(f'eruit{v}')),TU-.02,1.35)
     laag(f'vlees{v}'); a=opn(f'vlees{v}'); a=a[int(.35*SR):-int(.2*SR)]; a*=.12/np.sqrt((a**2).mean())
     d=TV+1.1-TR; u=np.arange(int(d*SR))/SR+TR
-    zet(lang(a,d)*np.interp(u,[TR,TR+.15,TD,TB,TX-.02,TX+.12,TX+.7,TR2+.1,TU+.1,TU+.4,TV,TV+1.1],[0,.5,.4,.12,.2,1.5,1.2,.75,.8,1.25,1.2,0]),TR,1.)
+    zet(lang(a,d)*np.interp(u,[TR,TR+.15,TD,TB,TX-.02,TX+.12,TX+.3,TR2+.1,TU+.1,TU+.4,TV,TV+1.1],[0,.5,.4,.12,.2,1.5,1.2,.75,.8,1.25,1.2,0]),TR,1.)
 # na de uitademing een korte stilte met alleen zijn hart (Tom, 30-12-2026), en dan pas de whoosh en de vlam
 laag('hart')
 for t in _R['hart']: hart(t,.75)
