@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 30-12-2026 | De zandveeg van de nieuwe Reina wordt variant B: 3,1 s, lang de andere kant op kijken, plots terug en dan in een haal rond; de wolk ligt om haar heen | 1,96 s was veel te snel, de eerste versie te langzaam; je moet zien dat er iets komt | notities/reina.md |
 | 30-12-2026 | De gids doet een korte "hehe" als je valt (0,34 s, twee kleine schokjes, licht door zijn knieen). Zijn stem begint 0,45 s na de val, als het beeld weer opengaat | Tom: het is een korte lach, "echt hehe, max"; een grote schaterlach vond hij zwaar overdreven. Zijn "Ha!" viel eerst in het zwarte beeld | notities/tutorial.md |
 | 30-12-2026 | Het vallende water van het waterrad loopt aan een los begin of einde uit in een punt, en trekt onder de rand van een bak naar het midden toe. Vervangt het strook voor strook opzij openschuiven | Tom: "moet het niet met een punt naar beneden vallen?" | notities/haven.md |
 | 29-12-2026 | Jasusi zit ook in straat 8 (The Night Market), tussen ronde 1 en 2: Easy sloopt hij een keer een ton, Normal dat en een burger die de spion blijkt, Nightmare duikt hij twee keer gewoon op, niet vermomd | Tom wilde hem daar vermomd, zonder de moeilijkheid veel te veranderen | `WIJK_7`, `notities/spion.md` |
