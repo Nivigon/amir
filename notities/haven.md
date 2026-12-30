@@ -13,6 +13,7 @@ watermolen (het rad draait door een gleuf in de kade), en de trap weer omhoog.
   `steiger.webp`: planken in de lengte, en `steiger_onder.webp`: de balk, schoren en palen van de eerste steiger) en `Ground` (`straat.webp`, en eronder loopt de aarde door tot onderin beeld, zonder water). Onder de kade loop je door.
 - **De muur links** (`hvWal`, platen `wal.webp` en `opstap.webp`, `HAVEN.wal`; in plaats van de linker trap): de straat houdt recht op (`rand`), met in de zijkant een deur onder een luifel.
   Omhoog: opstapje, luifel, straat; omlaag: van de rand lopen, of twee keer omlaag. `vhGrond` maakt er links een sprong van, en `hvStap` houdt hem voor de muur (`voet`).
+  De drempel ligt op de looplijn (voeten 2,148) en de steen staat achteraan, zoals de kisten: je loopt er voorlangs. Een ding op de steiger hoort nooit op de looplijn zelf.
   De straat loopt door tot 11,35, zodat het gebouw aan de overkant (`huizen_l`) erop staat. De plaat komt uit `tools/haven_wal_bak.py`.
 - **De deur in de muur** hoort bij het pakhuis erboven: de waterdraagster gaat er beneden in en komt boven door de pakhuisdeur uit, en andersom (`stadLopers.wd.gang`, `wdGang`, acts `zijin` en `zijuit`).
   Amir kan er nog niet in; er is plaats voor een kamer erachter (idee van Tom, voor Survival of een deelmissie).
