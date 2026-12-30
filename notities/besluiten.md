@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 30-12-2026 | De nieuwe Reina krijgt keuze C: as met een dofrode doek en een zwarte kraag, en haar robijnen gloeien altijd zacht | Ze is een hekserige krijger; in het groen leek ze bij een gilde te horen, en felle egale kleuren waren te duidelijk | notities/reina.md |
 | 30-12-2026 | De designer kan in Co-op meekijken zonder personage, met een vinkje Spectator; de camera volgt de spelers. Alleen de designer ziet het vinkje, ook als host, en hooguit twee toeschouwers naast de vier spelers (die drie zijn een keuze van Claude) | Tom wil als designer kunnen meekijken bij een co-op potje | notities/multiplayer.md |
 | 30-12-2026 | De zandveeg van de nieuwe Reina wordt variant B: 3,1 s, lang de andere kant op kijken, plots terug en dan in een haal rond; de wolk ligt om haar heen | 1,96 s was veel te snel, de eerste versie te langzaam; je moet zien dat er iets komt | notities/reina.md |
 | 30-12-2026 | Rosa heeft in Joyembe: Test 2 drie levens. Op haar laatste, rode leven is ze veilig: ze zit hoog, wipt weg voor een speer en vlucht als je komt. Na de dood van Joyembe is ze niet meer te raken. In de lucht is ze een tiende groter dan op een schouder. Joyembe heeft een leven meer (zeven) | Tom, na het spelen: ze mag langer meevechten, maar nooit doodgaan, want ze is de raaf van de ring | notities/joyembe.md |
