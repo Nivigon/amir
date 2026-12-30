@@ -27,6 +27,7 @@ const ONDERWERP = {
   revive: [online('silver pride', '--zilverhart --stokken host'), T('silver pride solo', 'node tools/zilverhart_test.js @shots', { snel: true }), city('winkel')],
   flinch: [T('flinch', 'node tools/flinch_test.js @shots', { snel: true }), online('flinch', '--flinch --stokken host')],
   kijker: [online('kijker gast', '--kijker gast --cb'), online('kijker host', '--kijker host --cb', { snel: true }), online('kijker episode', '--kijker gast --cb --epkaart c0')],
+  mee: [T('mee', 'node tools/mee_test.js', { snel: true }), T('mee doek', 'node tools/mee_test.js --doek')],
   tlog: [T('lagmeting', 'node tools/lagmeting_test.js', { snel: true }), online('tlog', '--tlog --cb')],
   winkel: [T('winkel solo', 'node tools/winkel_solo_test.js', { snel: true }), city('winkel')],
   geluid: [T('volume', 'node tools/volume_test.js', { snel: true }), T('scenemuz', 'node tools/scenemuz_test.js'), T('wcmuz', 'node tools/wcmuz_test.js'), T('karavaan geluid', 'node tools/karavaan_geluid_test.js'), T('vuurgeluid', 'node tools/vuurgeluid_test.js')],

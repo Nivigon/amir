@@ -400,6 +400,19 @@
   #mpbomlab.on{display:flex}
   .mpkijklab{display:flex;align-items:center;justify-content:center;gap:6px;color:#f3e2bf;font-size:13px;cursor:pointer}   /* de toeschouwer (KIJKER), alleen voor de designer */
   #start.mpsolo .mpkijklab{display:none}
+  /* Play with designer (MEE): het lampje bij de speler die zijn spel laat zien, en het scherm waarop de designer meekijkt */
+  #meeuitleg{margin:4px auto 0;max-width:34em;font-size:13px;color:rgba(242,232,213,.8);text-align:center}
+  #meeik{display:none;position:fixed;left:calc(8px + env(safe-area-inset-left,0px));bottom:8px;z-index:85;align-items:center;gap:8px;padding:3px 5px 3px 10px;border:1px solid #6b5a3a;border-radius:14px;
+    background:rgba(20,14,8,.82);color:#f3e6c8;font:13px/1.3 sans-serif;white-space:nowrap}
+  #meeik.on{display:flex}
+  #meeik i{width:8px;height:8px;border-radius:50%;background:#c9a24a} #meeik.kijkt i{background:#e0483a}
+  #meeik button,#meekijk .balk button{background:#2a2016;color:#e8d3a0;border:1px solid #6b5a3a;border-radius:10px;padding:2px 9px;font:12px sans-serif;cursor:pointer}
+  #meekijk{display:none;position:fixed;inset:0;z-index:88;flex-direction:column;background:#0b0805;color:#f3e6c8;font:14px/1.3 sans-serif}
+  #meekijk.on{display:flex}
+  #meekijk .balk{display:flex;align-items:center;gap:10px;padding:6px 40px 6px 12px} #meekijk .balk span{flex:1;color:#cdb98f}
+  #meekijk .balk button{padding:5px 12px;font-size:13px}
+  #meekijk video{flex:1;min-height:0;width:100%;object-fit:contain}
+  #meekijk p{position:absolute;left:0;right:0;top:46%;margin:0;text-align:center;font-size:18px;pointer-events:none}
   #mpamir.kijkt canvas,#mpamir.kijkt #mpwapen{opacity:.35}
   #mplobby.kijkt #mpready{display:none}
   #mpkijkers{margin:0;color:#cdb98f;font-size:.85em;text-align:center} #mpkijkers:empty{display:none}
@@ -2447,6 +2460,8 @@
   <div id="versie"></div>
   <div id="nieuweversie" title="A newer version is live. Reloading only downloads what changed.">New version available, click to update</div>
   <div id="beeldweg"></div>
+  <div id="meeik"><i></i><span></span><button type="button"></button></div>
+  <div id="meekijk"><div class="balk"><b></b><span></span><button type="button" id="meevol"></button><button type="button" id="meeuit"></button></div><video playsinline></video><p></p></div>
   <div id="start">
     <!-- Multiplayer: naast de lobby je eigen Amir, met de kleur van zijn broek (mpBroek) -->
     <div id="mplinks">
@@ -2646,6 +2661,8 @@
         <button id="btnEpisodes" class="bigbtn">Campaign<small>The Clay City, and the ten hard levels of The Ember Road</small></button>
         <button id="btnSurvival" class="bigbtn">Survival<small>Waves of enemies, as long as you can last</small></button>
       </div>
+      <div class="row"><button id="btnMee" type="button">Play with designer</button></div>
+      <p id="meeuitleg">The designer watches your game live. You play alone and keep everything you earn.</p>
       <div class="row"><button class="menumain">Back</button></div>
     </div>
 
@@ -4942,6 +4959,7 @@ const TAAL_NL = {
   'One against one': 'Een tegen een', 'Map': 'Map', 'Beginner mode: everyone starts with the Gris-gris at rank 2': 'Beginnersmodus: iedereen begint met de Gris-gris op rang 2',
   'Ready': 'Klaar', 'Ready!': 'Klaar!', 'Not ready': 'Niet klaar', 'The host starts when you are ready': 'De host start als je klaar bent', 'Leave the lobby': 'Lobby verlaten',
   'Previous title': 'Vorige titel', 'Next title': 'Volgende titel', 'Buy in shop': 'Koop in de winkel', 'Type or roll a name': 'Typ of dobbel een naam', 'Random warrior name': 'Willekeurige krijgersnaam',
+  'Stop playing with designer': 'Stoppen met de designer', 'Play with designer': 'Spelen met de designer', 'The designer watches your game live. You play alone and keep everything you earn.': 'De designer kijkt live mee met je spel. Je speelt alleen en houdt alles wat je verdient.',
   'Spectator: only watch, no character': 'Toeschouwer: alleen kijken, geen personage', 'The players are in the shop': 'De spelers zijn in de winkel', 'Waiting for a player': 'Wachten op een speler', 'Stop watching': 'Stoppen met kijken',
   'Show names above heads': 'Namen boven hoofden', 'Rosa Jihad Bomber above my head': 'Rosa Jihad Bomber boven mijn hoofd', 'Your look': 'Je uiterlijk', 'Your weapon': 'Je wapen',
   'Previous colour': 'Vorige kleur', 'Next colour': 'Volgende kleur', 'Skin tone': 'Huidtint', 'Skin': 'Huid', 'F throws, tap to stab.': 'F gooit, tikken steekt.',
@@ -121661,6 +121679,174 @@ function mpSpelerWeg(p, naam){
   flashHint(naam + ' left the game' + (pvp.host && pvpHostCode ? '. They can rejoin with code ' + pvpHostCode : ''), 5000);
   if (pvp.host) mpcSpelersKijk();                   // Ready in de winkel, R na game over: wie er nog is telt
 }
+// ---- Play with designer: de designer kijkt live mee met wie alleen speelt (MEE) ----
+// Onder Single Player drukt de speler op Play with designer: zijn browser vraagt of dit tabblad gedeeld mag worden, en hij krijgt een
+// code. De designer typt die bij Join. De speler speelt gewoon alleen (de lessen, The Back Streets, alles) en stuurt alleen beeld en
+// geluid: aan het spel zelf verandert niets, dus zijn voortgang en beloningen ook niet. Los van pvp: The Back Streets alleen maakt zelf
+// een pvp, en die mag deze lijn niet raken. Het beeld gaat over een eigen WebRTC-lijn; de afspraken daarvoor lopen over de
+// verbinding van PeerJS. Kan de browser geen tabblad delen (Safari, Firefox), dan gaat alleen het speeldoek mee: zonder menu's en geluid.
+const MEE = {
+  hoog: 720, fps: 30, bits: 4e6,                     // het beeld: hooguit zo hoog, zoveel beelden per s en zoveel bits per s
+  zuinig: { onder: 40, na: 5, hoog: 540, fps: 20, bits: 2e6 },   // speelt het spel zelf zoveel s onder zoveel beelden per s, dan een lichter beeld
+  st: 1, stil: 15,                                   // om de zoveel s een bericht, en na zoveel s stilte is de ander weg
+  deel: null, kijk: null                             // de speler: { stroom, peer, code, conn, pc }; de designer: { conn, peer, pc }
+};
+const meeStuur = (S, o) => { try { if (S.conn && S.conn.open) S.conn.send(o); } catch (e){} };
+const meePc = S => {
+  const pc = S.pc = new RTCPeerConnection(PVP_ICE.config);
+  S.ijs = [];                                        // ijs dat voor de beschrijving binnenkomt wacht even
+  pc.onicecandidate = e => { if (e.candidate && S.pc === pc) meeStuur(S, { t: 'ijs', c: JSON.stringify(e.candidate) }); };
+  return pc;
+};
+async function meeIjs(S, c){
+  const pc = S.pc; if (!pc || typeof c !== 'string') return;
+  if (!pc.remoteDescription){ S.ijs.push(c); return; }
+  try { await pc.addIceCandidate(JSON.parse(c)); } catch (e){}
+}
+async function meeBeschrijf(S, type, sdp){ const pc = S.pc; await pc.setRemoteDescription({ type, sdp }); for (const c of S.ijs.splice(0)) await meeIjs(S, c); }
+// ---- de speler ----
+async function meeStroom(){
+  const md = navigator.mediaDevices;
+  if (typeof CropTarget !== 'undefined' && md && md.getDisplayMedia)   // Chrome en Edge: dit tabblad, met geluid
+    try { return await md.getDisplayMedia({ video: { frameRate: MEE.fps }, audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }, preferCurrentTab: true, selfBrowserSurface: 'include', surfaceSwitching: 'exclude' }); }
+    catch (e){ if (e.name === 'NotAllowedError') throw e; }   // nee is nee; elke andere fout: dan het speeldoek
+  return cv.captureStream(MEE.fps);
+}
+async function meeDeel(){
+  if (MEE.deel){ meeDeelUit(); return; }
+  const D = MEE.deel = { stroom: null, peer: null, code: null, conn: null, pc: null, laag: 0, licht: false, n: 0 };
+  meeToon(tn('Say yes to sharing this tab.', 'Zeg ja tegen het delen van dit tabblad.'));
+  let stroom;
+  try { stroom = await meeStroom(); }
+  catch (e){ if (MEE.deel === D) meeDeelUit(tn('This tab is not shared, so the designer cannot watch. Press the button to try again.', 'Dit tabblad wordt niet gedeeld, dus de designer kan niet meekijken. Druk op de knop om het opnieuw te proberen.')); return; }
+  if (MEE.deel !== D){ stroom.getTracks().forEach(t => t.stop()); return; }
+  D.stroom = stroom;
+  for (const t of stroom.getVideoTracks()){ t.addEventListener('ended', () => { if (MEE.deel === D) meeDeelUit(); }); }   // Stop sharing in de balk van de browser
+  meeToon(tn('Loading...', 'Laden...'));
+  try { await pvpLib(); } catch (e){ if (MEE.deel === D) meeDeelUit(tn('Could not load the connection library. Check your internet.', 'De verbinding laadt niet. Kijk je internet na.')); return; }
+  if (MEE.deel === D) meePeer(D);
+  const tel = () => { if (MEE.deel !== D) return; D.n++; requestAnimationFrame(tel); };   // de beelden per s van het spel, voor de designer en voor MEE.zuinig
+  requestAnimationFrame(tel);
+  D.klok = setInterval(() => meeDeelStap(D), MEE.st * 1000);
+}
+function meePeer(D){
+  const code = pvpCode(), peer = D.peer = new Peer(PVP.pre + code, PVP_ICE);
+  peer.on('open', () => { if (MEE.deel === D){ D.code = code; meeToon(); } });
+  peer.on('disconnected', () => { if (MEE.deel === D && D.peer === peer && !peer.destroyed) setTimeout(() => { try { if (MEE.deel === D && peer.disconnected) peer.reconnect(); } catch (e){} }, 3000); });
+  peer.on('connection', c => c.on('open', () => { if (MEE.deel === D) meeErbij(D, c); else c.close(); }));
+  peer.on('error', e => {
+    if (MEE.deel !== D || D.peer !== peer) return;
+    if (e.type === 'unavailable-id' && !D.code){ peer.destroy(); meePeer(D); }   // die code is net bezet: een nieuwe
+    else if (!D.code) meeDeelUit(tn('Connection error: ', 'Fout in de verbinding: ') + e.type);
+  });
+}
+// er belt iemand met de code. Pas als hij zegt dat hij de designer is gaat het beeld mee; belt hij opnieuw (een refresh), dan telt de laatste
+function meeErbij(D, c){
+  c.on('data', m => {
+    if (MEE.deel !== D || !m || typeof m !== 'object') return;
+    if (m.t === 'kijk'){ if (D.conn && D.conn !== c) try { D.conn.close(); } catch (e){} meeKijkerWeg(D); D.conn = c; D.gehoord = performance.now(); meeBied(D); meeToon(); return; }
+    if (D.conn !== c) return;
+    D.gehoord = performance.now();
+    if (m.t === 'antw') meeBeschrijf(D, 'answer', m.sdp).then(() => meeMaat(D)).catch(() => {});
+    else if (m.t === 'ijs') meeIjs(D, m.c);
+    else if (m.t === 'bye'){ meeKijkerWeg(D); meeToon(); }
+  });
+  c.on('close', () => { if (MEE.deel === D && D.conn === c){ meeKijkerWeg(D); meeToon(); } });
+  try { c.send({ t: 'mee', naam: ppNaam().slice(0, 24) }); } catch (e){}
+}
+async function meeBied(D){
+  const pc = meePc(D);
+  for (const t of D.stroom.getTracks()) pc.addTrack(t, D.stroom);
+  try { await pc.setLocalDescription(await pc.createOffer()); if (D.pc === pc) meeStuur(D, { t: 'aanbod', sdp: pc.localDescription.sdp }); } catch (e){}
+}
+// hoe groot en hoe vaak het beeld gaat; de browser zelf gaat nog lager als de lijn het niet haalt
+function meeMaat(D){
+  const M = D.licht ? MEE.zuinig : MEE, z = D.pc && D.pc.getSenders().find(q => q.track && q.track.kind === 'video'); if (!z) return;
+  const P = z.getParameters(), h = z.track.getSettings().height || innerHeight; if (!P.encodings || !P.encodings.length) return;
+  Object.assign(P.encodings[0], { maxBitrate: M.bits, maxFramerate: M.fps, scaleResolutionDownBy: Math.max(1, h / M.hoog) });
+  P.degradationPreference = 'maintain-resolution';   // is het te druk, dan liever minder beelden dan een wazig beeld: de designer moet de tekst kunnen lezen
+  z.setParameters(P).catch(() => {});
+}
+function meeDeelStap(D){
+  const nu = performance.now(), fps = D.t0 ? Math.round(D.n * 1000 / (nu - D.t0)) : null; D.n = 0; D.t0 = nu;
+  if (!D.conn) return;
+  if (nu - D.gehoord > MEE.stil * 1000){ meeKijkerWeg(D); meeToon(); return; }
+  if (!D.licht && !document.hidden && !laadWacht){ D.laag = running && fps != null && fps < MEE.zuinig.onder ? D.laag + 1 : 0; if (D.laag >= MEE.zuinig.na){ D.licht = true; meeMaat(D); } }
+  meeStuur(D, { t: 'st', l: running && level ? String(level.name || '').replace(MPC_EP.naamKop, '') : '', fps, weg: document.hidden ? 1 : 0 });
+}
+function meeKijkerWeg(D){ if (D.pc) try { D.pc.close(); } catch (e){} D.pc = null; D.conn = null; }
+function meeDeelUit(tekst){
+  const D = MEE.deel; if (!D) return;
+  MEE.deel = null; clearInterval(D.klok);
+  meeStuur(D, { t: 'bye' }); meeKijkerWeg(D);
+  if (D.stroom) D.stroom.getTracks().forEach(t => t.stop());
+  if (D.peer){ const p = D.peer; setTimeout(() => { try { p.destroy(); } catch (e){} }, 300); }   // het afscheid mag nog weg
+  meeToon(tekst);
+}
+// het lampje linksonder en de regel onder de knop. tekst: wat er nu gebeurt; zonder tekst zegt de stand het
+function meeToon(tekst){
+  const D = MEE.deel, el = pvpEl('meeik'), kijkt = !!(D && D.conn);
+  el.classList.toggle('on', !!(D && D.code)); el.classList.toggle('kijkt', kijkt);
+  el.querySelector('span').textContent = kijkt ? tn('The designer is watching', 'De designer kijkt mee') : D && D.code ? tn('Code for the designer: ', 'Code voor de designer: ') + D.code : '';
+  el.querySelector('button').textContent = tn('Stop', 'Stop');
+  pvpEl('btnMee').textContent = D ? 'Stop playing with designer' : 'Play with designer';
+  pvpEl('meeuitleg').textContent = tekst || (kijkt ? tn('The designer is watching. Choose what you want to play.', 'De designer kijkt mee. Kies wat je wilt spelen.')
+    : D && D.code ? tn('Give this code to the designer: ', 'Geef deze code aan de designer: ') + D.code + tn('. You can start playing now.', '. Je kunt nu al gaan spelen.') : 'The designer watches your game live. You play alone and keep everything you earn.');
+}
+pvpEl('btnMee').onclick = meeDeel;
+pvpEl('meeik').querySelector('button').onclick = () => { meeDeelUit(); if (running) cv.focus(); };
+addEventListener('amir-taal', () => meeToon());
+addEventListener('pagehide', () => { for (const S of [MEE.deel, MEE.kijk]) if (S) meeStuur(S, { t: 'bye' }); });
+// ---- de designer: Join met de code van zo'n speler ----
+// pvpJoin denkt dat het een potje is; zegt de ander 'mee', dan gaat de verbinding van pvp over naar MEE.kijk en ruimt pvp op
+function meeKijkIn(m){
+  if (tlogRol() !== 'designer'){ pvpStop(); pvpTerug = false; pvpStatus(tn('Only the designer can watch this player.', 'Alleen de designer kan bij deze speler meekijken.')); return; }
+  const K = MEE.kijk = { conn: pvp.peers[0].conn, peer: pvpPeer, pc: null, naam: typeof m.naam === 'string' && m.naam.trim() ? m.naam.trim().slice(0, 24) : tn('Player', 'Speler'), gehoord: performance.now(), st: null };
+  pvpPeer = null; pvp.peers = {}; pvpStop(); pvpTerug = false; pvpStatus('');
+  K.conn.on('data', q => { if (MEE.kijk === K && q && typeof q === 'object') meeKijkBericht(K, q); });
+  K.conn.on('close', () => { if (MEE.kijk === K) meeKijkUit(tn('The player stopped sharing.', 'De speler deelt zijn spel niet meer.')); });
+  K.klok = setInterval(() => {
+    if (performance.now() - K.gehoord > MEE.stil * 1000){ meeKijkUit(tn('Lost the connection with the player.', 'De verbinding met de speler is weg.')); return; }
+    meeStuur(K, { t: 'hier' });
+  }, MEE.st * 1000);
+  pvpEl('meekijk').classList.add('on'); bg.pause();   // je eigen muziek van het menu zwijgt
+  meeKijkToon(K);
+  meeStuur(K, { t: 'kijk' });
+}
+function meeKijkBericht(K, m){
+  K.gehoord = performance.now();
+  if (m.t === 'aanbod' && typeof m.sdp === 'string') meeAntwoord(K, m.sdp);
+  else if (m.t === 'ijs') meeIjs(K, m.c);
+  else if (m.t === 'st'){ K.st = m; meeKijkToon(K); }
+  else if (m.t === 'bye') meeKijkUit(tn('The player stopped sharing.', 'De speler deelt zijn spel niet meer.'));
+}
+async function meeAntwoord(K, sdp){
+  const pc = meePc(K), v = pvpEl('meekijk').querySelector('video');
+  pc.ontrack = e => { if (v.srcObject !== e.streams[0]) v.srcObject = e.streams[0]; v.play().catch(() => { v.muted = true; v.play().catch(() => {}); }); };   // mag het geluid niet vanzelf, dan eerst stil; een klik op het beeld zet het aan
+  pc.onconnectionstatechange = () => { if (MEE.kijk === K && K.pc === pc) meeKijkToon(K); };
+  try { await meeBeschrijf(K, 'offer', sdp); await pc.setLocalDescription(await pc.createAnswer()); if (K.pc === pc) meeStuur(K, { t: 'antw', sdp: pc.localDescription.sdp }); } catch (e){}
+}
+function meeKijkToon(K){
+  const el = pvpEl('meekijk'), st = K.st, s = K.pc ? K.pc.connectionState : 'new';
+  el.querySelector('b').textContent = K.naam;
+  el.querySelector('.balk span').textContent = !st ? '' : (st.weg ? tn('Looks at another tab', 'Kijkt naar een ander tabblad') : st.l ? String(st.l).slice(0, 80) : tn('In the menu', 'In het menu')) + (Number.isFinite(st.fps) && !st.weg ? '  (' + st.fps + ' fps)' : '');
+  el.querySelector('p').textContent = s === 'connected' ? '' : s === 'failed' ? tn('No picture: your networks do not reach each other. Try another wifi.', 'Geen beeld: jullie netwerken bereiken elkaar niet. Probeer een andere wifi.') : tn('Waiting for the picture...', 'Wachten op het beeld...');
+  pvpEl('meevol').textContent = tn('Full screen', 'Volledig scherm'); pvpEl('meeuit').textContent = tn('Stop watching', 'Stoppen met kijken');
+}
+function meeKijkUit(tekst){
+  const K = MEE.kijk; if (!K) return;
+  MEE.kijk = null; clearInterval(K.klok); meeStuur(K, { t: 'bye' });
+  if (K.pc) try { K.pc.close(); } catch (e){}
+  setTimeout(() => { try { K.conn.close(); if (K.peer) K.peer.destroy(); } catch (e){} }, 300);
+  const v = pvpEl('meekijk').querySelector('video'); v.pause(); v.srcObject = null; v.muted = false;
+  if (document.fullscreenElement === v) document.exitFullscreen().catch(() => {});
+  pvpEl('meekijk').classList.remove('on'); pvpStatus(tekst || '');
+  if (wantSound && started && !MUZIEK[muziekNu]?.stil) bg.play().catch(() => {});
+}
+pvpEl('meeuit').onclick = () => meeKijkUit();
+pvpEl('meevol').onclick = () => { const v = pvpEl('meekijk').querySelector('video'); if (v.requestFullscreen) v.requestFullscreen().catch(() => {}); };
+pvpEl('meekijk').querySelector('video').onclick = e => { e.target.muted = false; };
+meeToon();
 // ---- multiplayer: de toeschouwer (KIJKER) ----
 // De designer kan met het vinkje Spectator (naast Host en Join, en in de lobby) meekijken met Co-op zonder personage, als gast of
 // als host. Een toeschouwer staat in pvp.kijkers en NIET in pvp.spelers. Alles wat per speler telt (vijanden, Ready, de revive,
@@ -122080,6 +122266,7 @@ function pvpHud(){
 }
 function pvpOntvang(m){
   if (!pvp || !m || typeof m !== 'object') return;
+  if (m.t === 'mee' && !pvp.host && pvp.mij == null){ meeKijkIn(m); return; }   // dit is geen potje maar een speler die alleen speelt (MEE)
   if (pvpPingIn(m)) return;                         // de ping (zie "de netcode")
   if (m.t === 'welkom'){                            // de host geeft mij mijn slot: nu pas de lobby
     if (pvp.host || pvp.mij != null) return;
