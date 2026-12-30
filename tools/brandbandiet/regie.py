@@ -11,16 +11,16 @@ D = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../karakters/am
 SAMEN = [(.56, .56, 1), (.72, .62, 1),             # de treffer blijft even staan
          (1.28, 1.13, 1), (1.55, 1.38, 1),         # hij duwt door en zet zijn zware stap
          (2.60, 1.82, .75)]                        # hij komt overeind, steeds langzamer, tot oog in oog
-AMIR = SAMEN + [(5.58, 2.30, 1), (5.60, 2.42, 1),  # de uitademing, de stilte en "Moto husema" (ZIN); op 2,42 komt hij in beweging, precies op de vlam (Tom, 30-12-2026)
-         (5.94, 2.82, 1.15), (6.06, 3.22, 1),      # tweede hand erbij en meteen door in de ruk: een vloeiende beweging, zonder stil te staan (Tom)
-         (6.44, 3.60, 1), (6.66, 3.76, .8), (8.46, 6.12, 1)]     # los, op volle snelheid
-BANDIET = SAMEN + [(5.60, 2.30, 1), (5.85, 2.62, .7), (6.06, 3.22, 1),   # hij schokt op de vlam en staat dan te branden
-         (6.51, 3.72, .8), (6.71, 4.17, 1),
-         (7.36, 4.97, 1.45), (8.46, 6.12, 1)]      # hij kantelt eerst traag en slaat dan neer
+AMIR = SAMEN + [(7.28, 2.30, 1), (7.30, 2.42, 1),  # de uitademing, de stilte en "Moto husema" (ZIN); op 2,42 komt hij in beweging, precies op de vlam (Tom, 30-12-2026)
+         (7.64, 2.82, 1.15), (7.76, 3.22, 1),      # tweede hand erbij en meteen door in de ruk: een vloeiende beweging, zonder stil te staan (Tom)
+         (8.14, 3.60, 1), (8.36, 3.76, .8), (10.16, 6.12, 1)]     # los, op volle snelheid
+BANDIET = SAMEN + [(7.30, 2.30, 1), (7.55, 2.62, .7), (7.76, 3.22, 1),   # hij schokt op de vlam en staat dan te branden
+         (8.21, 3.72, .8), (8.41, 4.17, 1),
+         (9.06, 4.97, 1.45), (10.16, 6.12, 1)]      # hij kantelt eerst traag en slaat dan neer
 # TB: oog in oog, de stoom begint 0,44 s later. TH: de stilte begint, met alleen nog de hartslag (HART). TX: de vlam
-TIJD = dict(TR=.56, HS=.12, TW=.80, TA=1.23, TD=1.57, TB=2.41, TH=3.80, TX=5.60, TR2=5.80, TU=6.06, TS=6.71, TV=7.36, EIND=8.46)
-HART = [3.95, 4.68, 5.41]
-ZIN = 3.78      # direct na de uitademing, en een kwart seconde na zijn laatste woord (5,35) komt de vlam: hier zegt hij "Moto husema", het vuur spreekt: de spreuk van de Mwenge. Het vuur antwoordt met de vlam (Tom, 30-12-2026)
+TIJD = dict(TR=.56, HS=.12, TW=.80, TA=1.23, TD=1.57, TB=2.41, TH=3.80, TX=7.30, TR2=7.50, TU=7.76, TS=8.41, TV=9.06, EIND=10.16)
+HART = [3.95, 4.68, 5.41, 6.14, 6.87]
+ZIN = 6.55      # hier is zijn zin uit; driekwart seconde later komt de vlam (TX). Hij begint direct na de uitademing: "Moto huse-MA!", het vuur spreekt, de spreuk van de Mwenge, met een uitbarsting op het eind. Het vuur antwoordt met de vlam (Tom, 30-12-2026)
 
 def om(K, t):
     for (a, x, _), (b, y, m) in zip(K, K[1:]):
