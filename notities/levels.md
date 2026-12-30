@@ -24,6 +24,7 @@ De velden met een langere uitleg staan in `notities/velden.md`; hieronder kort.
 | `brekerKeuze` | `true`: op het keuzescherm (en na R) met of zonder schildbreker: de Shield Piercer, of de stokken als schildbreker. Zonder dit veld is de schildbreker er altijd: de Shield Piercer of de Gold King sticks (`brekerNu`). Met dit veld en zonder schildbreker breekt niets de kooi als hij gedekt is; met telt elke stok (Test 109, notities/kooiman-bang.md) |
 | `geestspeer` | `true`: je speer is de elite speer Golden Opportunity (GS, Test 114), met rechtsonder het paneel Spear: tune |
 | `ringen` | de ringen die Amir in dit level draagt, hooguit twee; nu alleen `['raaf']` bij de vuurspuwer (`ROSA`, Mwenge 14, zie `notities/ring-of-ravens.md`) |
+| `equip` | het draagscherm naast de tas, en wat je bij de start hebt: `{ tas: 4, wards: [...], trinkets: ['grisgris'], spul: { bones: 1 }, kalebas: 1 }` (Test 121, `notities/equip-slots.md`) |
 | `ringAan` | ringen uit `RING.soort` die je bij de start om hebt en in de tas af kunt doen, zoals `['ijzer']` (Test 120, `notities/levens-tienden.md`) |
 | `tienden` | `true`: een leven leest als 10 health, met een getal naast de hartjes (`TIEN`, Test 120) |
 | `wachtTune` | `true`: rechtsonder het paneel Guard: tune met de schuiven van de vechtende stadswacht (WV, Test 113) |
