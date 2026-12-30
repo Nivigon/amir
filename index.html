@@ -91660,7 +91660,7 @@ function reinaNDunkStap(s, dt, dx, A){
     const v = (playerX() - s.x) * s.face, half = PLAYER_HALF_W * A;
     if (!dead && v > -0.15 * A && v - half <= -D.k[i][0] * g && ph - (s.base || 0) <= N.hoog * CHAR_H){
       s.raakGehad = true; const v0 = invuln, b0 = stokBlok.vang; hurtPlayer(s.x < playerX(), N.schade);
-      if (invuln > v0 && stokBlok.vang === b0) hitstop = Math.max(hitstop, 0.11);
+      if (invuln > v0 && stokBlok.vang === b0){ hitstop = Math.max(hitstop, 0.11); reinaTaunt(s, true); }
     }
   }
 }
@@ -91714,6 +91714,7 @@ function updateReinaN(s, dt){
   s.adem += dt; s.t += dt; if (s.stemT > 0) s.stemT -= dt; if (s.uitT > 0) s.uitT -= dt;
   reiFxStap(s, dt);
   if (!REINA_N_DATA) return;
+  if (s.tauntK && (s.tauntT -= dt) <= 0){ if (!dead && s.st !== 'op') reinaStem(s, s.tauntK); s.tauntK = null; }   // haar taunt, een tel na een rake klap (reinaTaunt)
   s.base = opstapVolg(s, vloerBij(s.x, s.base), dt);
   const N = REINA_N, J = REINA_N_DATA.jab, A = reinaA(), dx = playerX() - s.x, ver = Math.abs(dx) / A, naar = dx >= 0 ? 1 : -1;
   switch (s.st){
@@ -91794,7 +91795,7 @@ function updateReinaN(s, dt){
         if (!dead && v > -0.1 * A && v - half <= J.tip[i] * g && ph - (s.base || 0) <= N.hoog * CHAR_H){
           s.raakGehad = true;
           const v0 = invuln, b0 = stokBlok.vang; hurtPlayer(s.x < playerX(), N.schade);
-          if (invuln > v0 && stokBlok.vang === b0){ reinaZeg('hout'); reinaZeg('inslag'); shake = Math.max(shake, 0.22); hitstop = Math.max(hitstop, 0.09); }
+          if (invuln > v0 && stokBlok.vang === b0){ reinaZeg('hout'); reinaZeg('inslag'); shake = Math.max(shake, 0.22); hitstop = Math.max(hitstop, 0.09); reinaTaunt(s, false); }
         }
       }
       if (!s.neer && i >= J.raak){ s.neer = true; reinaZeg('land');   // haar voorste voet slaat neer
@@ -91813,7 +91814,7 @@ function hitReinaN(s, soort){
   bloedSpat(s, s.x, CHAR_H * REINA_N.hShare * (0.5 + Math.random() * 0.15) + s.lucht / nowScale(), reinaG() * 2.6 / 1.5, false); reinaZeg('raak');
   hitstop = Math.max(hitstop, 0.05); shake = Math.max(shake, 0.1);
   if (s.hp <= 0){ reinaStem(s, 'dood', true); reinaNZet(s, 'op'); s.lucht = 0; return true; }
-  if (inStof){ s.face = playerX() >= s.x ? 1 : -1; reinaNOpen(s); reinaStem(s, 'pijn', true); return true; }
+  if (inStof){ s.face = playerX() >= s.x ? 1 : -1; reinaNOpen(s); reinaStem(s, reinaTrek(s, 'zwaarZak', () => ['vloek', 'pijn', 'vloek', 'pijn']), true); return true; }   // hard geraakt: om de beurt de vloek of de pijnkreet
   if (s.st === 'oud'){ s.gezien = true; reinaNWek(s); }   // wie haar slaat wekt haar
   reinaStem(s, 'hit', true);
   return true;

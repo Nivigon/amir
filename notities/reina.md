@@ -42,6 +42,8 @@ hetzelfde menu (`REINA_OUD_LEVELS`). Alles hieronder deze kop gaat over de oude 
   (`rond`): 1 Amir jouw kant op en 1,7 achter haar. Tijdens de draai liggen zeven van de tien pluimen achter haar (`reinaWolkVoor`), zodat
   je haar rug ziet draaien; daarna sluit hij. Twee flitsen: de dunk. Een flits: de jab (staat Amir ver, dan sprint ze eerst).
   Raak je haar erin, dan telt het dubbel en zakt ze open in tot het oude vrouwtje; dunt de wolk uit, dan ook.
+- **Haar stem**: aankondiging, kreten, kreunen en dood zoals de oude. Raakt ze Amir, dan soms "Stay down" (dunk) of "Your knees are shaking"
+  (zijn laatste leven), via `reinaTaunt`. In de wolk geraakt vloekt ze of schreeuwt ze van de pijn, om de beurt. Nog ongebruikt: `brul` en `karfi`.
 - **Nog niet**: geraakt en dood (een flits en een duwtje; op is ze na 2 s weer terug, zonder goud of
   kill), de andere aanvallen. Die komen pas als Tom de jab goedkeurt; dan ook de Grok-originelen in `bron/`.
 - **Test**: `node tools/reina_nieuw_test.js [map] [kort | veeg]`.

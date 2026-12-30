@@ -41,6 +41,12 @@ const srv = http.createServer((q, r) => {
     }
     const klap = await page.evaluate(() => { const s = reinieren[0], A = reinaA(); reinaWolk = null; s.x = s.thuis; s.face = 1; world = s.x + 4 * A; reinaNVeeg(s); for (let k = 0; k < 2000 && s.st === 'veeg'; k++){ updateReinaN(s, 0.004); reinaWolkStap(0.004); } const st = s.st, hp = s.hp; s.inv = 0; hitReinier(s, 'worp'); return [st, hp - s.hp, s.st]; });
     zeg(klap[0] === 'stof' && klap[1] >= 2 && klap[2] === 'zak', 'geraakt in de wolk: dubbel en open: ' + klap.join(', '));
+    // haar stem: de taunts nadat ze raakt, en de vloek als je haar in de wolk raakt
+    const stem = await page.evaluate(() => { const oud = reinaStem, G = []; reinaStem = (s, k, v) => { G.push(k); return oud(s, k, v); }; const s = reinieren[0], A = reinaA();
+      const klap = (aanval, ver, leven) => { reinaWolk = null; s.tauntK = null; s.stemT = 0; s.knieZak = [1]; s.stayZak = [1]; s.beurt = 99; s.x = s.thuis; s.face = 1; world = s.x + ver * A; lives = leven; invuln = 0; godMode = false; aanval(s); for (let k = 0; k < 1500 && !(s.raakGehad && !s.tauntK && k > 1200); k++) updateReinaN(s, 0.004); lives = 99; };
+      klap(reinaNDunk, 4, 99); const a = G.includes('staydown'); G.length = 0; klap(reinaNJab, 1.8, 2); const b = G.includes('knieen'); G.length = 0;
+      reinaNZet(s, 'stof'); s.inv = 0; s.zwaarZak = ['vloek']; s.hp = 16; hitReinier(s, 'steek'); const c = G.includes('vloek'); reinaStem = oud; return [a, b, c]; });
+    zeg(stem.every(Boolean), 'stem: Stay down na de dunk, knees op het laatste leven, vloek in de wolk: ' + stem.join(', '));
     if (shots) for (const [n, i, extra] of [['begin', 4], ['neer', 11], ['kijkt', 24], ['strak', 29], ['sleept', 40], ['draait', 52], ['rond', 60], ['wolk', 99, 0.6], ['flits', 99, 1.9]]){
       await page.evaluate(([i, extra]) => { const s = reinieren[0], A = reinaA(), u = window.__u = window.__u || updateReinaN; updateReinaN = () => {}; s.hp = s.maxHp; s.flash = s.schok = 0; reinaWolk = null; s.x = s.thuis; s.face = 1; world = s.x + 3.6 * A; s.planZak = ['uitval']; s.planTZak = [0.6]; reinaNVeeg(s);
         for (let k = 0; k < 2000 && s.st === 'veeg' && s.stap < i; k++){ u(s, 0.004); reinaWolkStap(0.004); } for (let t = 0; t < (extra || 0); t += 0.004){ u(s, 0.004); reinaWolkStap(0.004); } }, [i, extra]);
