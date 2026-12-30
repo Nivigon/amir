@@ -1,6 +1,7 @@
 // Proefrit voor de nieuwe Reina (REINA_N, New Reina: Test 1): het menu (nieuw, en de oude achter Old Reina), de ren en de jab:
 // raak op 2,0 Amir, mis als Amir verder weg staat, over de stoot springen, hoeveel terrein ze wint, en op en weer terug.
-//   node tools/reina_nieuw_test.js [map voor de afdrukken]
+// En de zandveeg: tempo, hoe ver ze naar voren komt, de wolk om haar heen, en hoe ze eruit komt.
+//   node tools/reina_nieuw_test.js [map voor de afdrukken] [kort | veeg]      kort: tot en met de dunk, veeg: alleen de zandveeg
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..'), shots = process.argv[2] || null, mist = new Set();
@@ -23,8 +24,30 @@ const srv = http.createServer((q, r) => {
   await page.evaluate(() => { setLevel(0, REINA_LEVELS); duoKeuzeDoor = true; beginPlay('medium'); });
   await page.waitForFunction(() => running && !laadWacht, null, { timeout: 40000 }); await page.waitForTimeout(500);
   await page.evaluate(() => { world = -1100; lives = 99; });
-  await page.waitForFunction(() => REINA_N_DATA && reinieren.length && reinaNBank.jab.concat(reinaNBank.ren, reinaNBank.dunk, reinaNBank.oud).every(i => imgReady(i)), null, { timeout: 30000 });
+  await page.waitForFunction(() => REINA_N_DATA && reinieren.length && reinaNBank.jab.concat(reinaNBank.ren, reinaNBank.dunk, reinaNBank.oud, reinaNBank.veeg).every(i => imgReady(i)), null, { timeout: 30000 });
   await page.evaluate(() => reinaVrij()); zeg(await page.evaluate(() => !REINA_DATA), 'de oude beelden zijn niet geladen');
+  const klaarMet = async () => { zeg(!fouten.size, 'geen fouten in de console' + (fouten.size ? ': ' + [...fouten].join(' | ') : '')); console.log(slecht ? slecht + ' FOUT' : 'alles goed'); await browser.close(); srv.close(); process.exit(slecht || fouten.size ? 1 : 0); };
+  if (process.argv[3] === 'veeg'){
+    // een veeg op echte snelheid vanuit de vechthouding: plan ligt vast, Amir blijft staan (of is weg)
+    const veeg = (ver, plan, blijf) => page.evaluate(([ver, plan, blijf]) => new Promise(k => { const s = reinieren[0], A = reinaA(); lives = 99; invuln = 0; reinaWolk = null; s.x = s.thuis; world = s.x + ver * A; s.face = 1; s.gezien = true; s.beurt = 99; s.hangZak = [0]; s.planZak = [plan]; s.planTZak = [0.6]; s.veegNu = true; reinaNZet(s, 'klaar'); s.wacht = 0;
+      const x0 = s.x, b = performance.now(), L = []; let v0 = 0, eind = 0, won = 0, wolk = 0, vorm = 0, links = 0, rechts = 0, flits = 0, rest = 0;
+      (function f(){ if (L.at(-1) !== s.st){ L.push(s.st); if (s.st === 'veeg') v0 = performance.now(); if (s.st === 'stof'){ eind = performance.now() - v0; won = (s.x - x0) / A; vorm = reinaWolkVorm(); links = (reinaWolk.c + reinaWolk.hw - s.x) / A; rechts = (s.x - reinaWolk.c + reinaWolk.hw) / A; rest = Math.abs(playerX() - s.x) / A; if (!blijf) world += 9 * A; } }
+        if (reinaWolk && !wolk) wolk = performance.now() - v0; if (s.tellT > 0) flits = 1;
+        if (L.length > 3 && !['stof', 'dunk', 'ren', 'jab'].includes(s.st) || performance.now() - b > 14000){ s.wacht = 1e9; s.t = 0; k({ rij: L.join('>'), eind, won, wolk, vorm, links, rechts, flits, rest, leven: 99 - lives }); return; } requestAnimationFrame(f); })(); }), [ver, plan, blijf]);
+    for (const [ver, plan, wil, blijf] of [[4, 'uitval', 'klaar>veeg>stof>dunk>klaar', true], [4.65, 'jab', 'klaar>veeg>stof>ren>jab>klaar', true], [4, 'wacht', 'klaar>veeg>stof>zak', false], [2.7, 'jab', 'klaar>veeg>stof>jab>klaar', true]]){
+      const v = await veeg(ver, plan, blijf);
+      zeg(v.rij.startsWith(wil) && Math.abs(v.eind - 3130) < 120 && v.vorm > 0.95 && v.rest > 0.55 && (ver < 3 || Math.abs(v.won - 1.8) < 0.08) && (blijf ? v.leven > 0 : v.leven === 0),
+        `zandveeg vanaf ${ver}, plan ${plan}: ${v.rij}; ${Math.round(v.eind)} ms, komt ${v.won.toFixed(2)} naar voren, eindigt op ${v.rest.toFixed(2)}, wolk vanaf ${Math.round(v.wolk)} ms (${v.links.toFixed(2)} naar Amir, ${v.rechts.toFixed(2)} achter haar), kost ${v.leven}`);
+    }
+    const klap = await page.evaluate(() => { const s = reinieren[0], A = reinaA(); reinaWolk = null; s.x = s.thuis; s.face = 1; world = s.x + 4 * A; reinaNVeeg(s); for (let k = 0; k < 2000 && s.st === 'veeg'; k++){ updateReinaN(s, 0.004); reinaWolkStap(0.004); } const st = s.st, hp = s.hp; s.inv = 0; hitReinier(s, 'worp'); return [st, hp - s.hp, s.st]; });
+    zeg(klap[0] === 'stof' && klap[1] >= 2 && klap[2] === 'zak', 'geraakt in de wolk: dubbel en open: ' + klap.join(', '));
+    if (shots) for (const [n, i, extra] of [['begin', 4], ['neer', 11], ['kijkt', 24], ['strak', 29], ['sleept', 40], ['draait', 52], ['rond', 60], ['wolk', 99, 0.6], ['flits', 99, 1.9]]){
+      await page.evaluate(([i, extra]) => { const s = reinieren[0], A = reinaA(), u = window.__u = window.__u || updateReinaN; updateReinaN = () => {}; s.hp = s.maxHp; s.flash = s.schok = 0; reinaWolk = null; s.x = s.thuis; s.face = 1; world = s.x + 3.6 * A; s.planZak = ['uitval']; s.planTZak = [0.6]; reinaNVeeg(s);
+        for (let k = 0; k < 2000 && s.st === 'veeg' && s.stap < i; k++){ u(s, 0.004); reinaWolkStap(0.004); } for (let t = 0; t < (extra || 0); t += 0.004){ u(s, 0.004); reinaWolkStap(0.004); } }, [i, extra]);
+      await page.waitForTimeout(60); await foto('veeg_' + n); await page.evaluate(() => { updateReinaN = window.__u; });
+    }
+    await klaarMet();
+  }
   // het oude vrouwtje: ze wacht, laadt op en barst los als Amir dichtbij komt; en na haar aanvallen zakt ze terug
   const volg = (st, tot, m = 9000) => page.evaluate(([st, tot, m]) => new Promise(k => { const s = reinieren[0], L = [], b = performance.now(); (function f(){ if (L.at(-1) !== s.st) L.push(s.st); if (s.st === tot && L.length > 1 || performance.now() - b > m){ k(L); return; } requestAnimationFrame(f); })(); }), [st, tot, m]);
   const start = await page.evaluate(() => { const s = reinieren[0]; lives = 99; world = s.x + 5.5 * reinaA(); reinaNOud(s, 0.3); return s.st; }); await page.waitForTimeout(1500);
@@ -40,6 +63,7 @@ const srv = http.createServer((q, r) => {
   for (const v of [3, 4, 4.6]){ const d = await dunk(v, 0); zeg(d.leven === 2, 'dunk vanaf ' + v + ': ' + D(d)); await page.waitForTimeout(1800); }
   for (const w of [0.9, -1.6]){ const d = await dunk(4, w); zeg(d.leven === 0, 'dunk ontweken, stap ' + w + ' na de afzet: ' + D(d)); await page.waitForTimeout(300); }
   if (shots) for (const i of [8, 15, 23, 29, 31, 34, 44]){ await page.evaluate(i => { const s = reinieren[0], A = reinaA(); lives = 99; invuln = 9; s.face = 1; s.x = s.thuis; world = s.x + 3.8 * A; reinaNDunk(s); for (let k = 0; k < 900 && s.stap < i; k++) updateReinaN(s, 0.004); }, i); await page.waitForTimeout(20); await foto('dunk_' + i); }
+  await page.evaluate(() => { REINA_N.veeg.van = 99; });
   if (process.argv[3] === 'kort'){ console.log(slecht ? slecht + ' FOUT' : 'alles goed', [...fouten].join(' | ')); await browser.close(); srv.close(); process.exit(slecht || fouten.size ? 1 : 0); }
   await page.evaluate(() => { REINA_N.dunk.van = 99; REINA_N.oud.na = [99]; const s = reinieren[0]; s.naZak = null; reinaNZet(s, 'klaar'); s.beurt = 1e9; s.wacht = 1e9; s.x = s.thuis; }); await page.waitForTimeout(1500);
   // een jab van dichtbij gevolgd, elk beeld: afstand in Amir, stap, leven
