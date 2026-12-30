@@ -38223,12 +38223,13 @@ function javHitEnemy(){                      // hij raakt een vijand: schade, en
   if (jav.blauw === 'pathfinder') jav.pfV = { vx: jav.vx, vh: jav.vh };   // de Pathfinder: de vaart, voor als hij erdoor gaat (pfDoorHervat)
   jav.hit = true; jav.state = 'val'; jav.vx = 0; jav.vh = 0;
   worpTref = true;                           // deze treffer is een worp: geen sluipaanval (amirSluipt)
+  if (jav.brak && !jav.dbRaak){ jav.dbRaak = true; tlogEffect('dolkbRaak'); }   // TLOG: brak iets en raakte daarna nog iemand (DOLKB)
   critNu = !!jav.crit;                       // True Flight: de hitX van de vijand haalt hem op (critPak)
   if (jav.rol && tribeHeeft('the_pounce'))   // The Pounce: een rake rol-worp voedt de woede
     woedeVul(jav.perfect ? abilityWaarde('the_pounce', 'vulPerfect', 0) : abilityWaarde('the_pounce', 'vul', 0));
 }
 // ---- Dagger Breaker (DOLKB): de geworpen speer breekt wat hij onderweg tegenkomt ----
-// Een proef voor de designer (Tom, 30-12-2026): alleen in solo Survival te koop, met de speer (dolkbMag). Vliegt er een dolk, een bout,
+// Te koop in Survival, alleen en samen, met de speer (dolkbMag; Tom, 30-12-2026). Vliegt er een dolk, een bout,
 // gif of de kleine dolk van N'dondo binnen DOLKB.marge van de speer, dan breekt die en vliegt de speer door. Raakt hij daarna een
 // elite-garde, dan telt de worp DOLKB.extra zwaarder en staat hij DOLKB.open s open voor Full Circle (dolkbTref). Niet voor N'dondo,
 // Reinier en Reina: die bufft hij niet mee. De geest van Golden Opportunity is geen speer in de lucht (jav) en breekt dus niets.
@@ -38236,24 +38237,37 @@ const DOLKB = { marge: 0.5, extra: 1, open: 1.5, stop: 0.05, duur: 0.75,   // ma
   staal: '150,205,255', licht: '240,250,255', gif: '150,230,90', spoor: 0.2 };
 const dolkbFx = [], dolkbLijn = [];                // fx: {s: 'ring' | 'vonk' | 'half', ...}; lijn: het lichtspoor van een speer die iets brak
 let dolkbSnd = null;
-function dolkbMag(){ return ppDesigner() && !!(pvp && pvp.solo && pvp.inst && pvp.inst.modus === 'coop'); }
+// Samen breekt ieder met zijn eigen speer: een gast meldt het projectiel aan de host (vbw), het beeld gaat naar iedereen (bericht 'db').
+function dolkbMag(){ const R = pvp && (pvp.regels || pvp.inst); return !!(R && R.modus === 'coop'); }
 function dolkbAan(){ if (!dolkbMag() || !mpCoopAan() || stokAan() || mpVuur()) return false; const K = mpKoop(); return !!(K && K.dolkbreker); }
 // elk beeld van de vlucht: het stuk van de staart tot waar de punt dit beeld komt, tegen alles wat er vliegt
 function dolkbVlucht(dt, scale){
   if (!dolkbAan() || !jav || jav.state !== 'vlucht') return;
+  if (!jav.dbWorp){ jav.dbWorp = true; tlogEffect('dolkbWorp'); }   // TLOG: elke worp terwijl hij hem heeft
   const A = CHAR_H * scale, vy = jav.vh * scale, n = Math.hypot(jav.vx, vy) || 1, ux = jav.vx / n, uy = vy / n, L = javLen(scale);
   const x0 = jav.x - ux * L, y0 = jav.h * scale - uy * L, lang = L + n * dt;
   const raakt = (x, h) => { const dx = x - x0, dy = h * scale - y0, t = Math.max(0, Math.min(lang, dx * ux + dy * uy)); return Math.hypot(dx - ux * t, dy - uy * t) < DOLKB.marge * A; };
-  const langs = (lijst, vliegt, soort) => { for (let i = lijst.length - 1; i >= 0; i--){ const p = lijst[i]; if (vliegt(p) && raakt(p.x, p.h)){ lijst.splice(i, 1); dolkbBreek(p.x, p.h, Math.sign(p.vx) || -jav.dir, soort); } } };
+  const langs = (lijst, vliegt, soort) => { for (let i = lijst.length - 1; i >= 0; i--){ const p = lijst[i]; if (vliegt(p) && raakt(p.x, p.h)){
+    if (p.mpId != null && mpcGast()){ pvp.coop.losWeg.add(p.mpId); pvpZendAan(0, { t: 'vbw', a: lijst === venom ? 'venom' : lijst === krbPijlen ? 'krbPijlen' : 'banDolken', id: p.mpId }); }   // een gast: de host haalt hem ook weg
+    lijst.splice(i, 1); dolkbBreek(p.x, p.h, Math.sign(p.vx) || -jav.dir, soort); } } };
   langs(banDolken, p => !p.stuck, 'dolk'); langs(krbPijlen, p => p.st !== 'vast' && !p.terug, 'bout'); langs(venom, () => true, 'gif');
   for (let i = nanVlieg.length - 1; i >= 0; i--){   // N'dondo: alleen zijn kleine dolk, zijn zwaarden zijn te zwaar of van licht
     const q = nanVlieg[i], h = q.base + q.y * CHAR_H;
-    if (q.soort === 'klein' && q.schade && !q.vast && !q.klaar && !q.val && raakt(q.x, h)){ nanVlieg.splice(i, 1); dolkbBreek(q.x, h, q.dir, 'dolk'); }
+    if (q.soort === 'klein' && q.schade && !q.vast && !q.klaar && !q.val && raakt(q.x, h)){ if (mpCoopAan()) pvpZend({ t: 'ndoV', id: q.id }); nanVlieg.splice(i, 1); dolkbBreek(q.x, h, q.dir, 'ndo'); }
   }
 }
 function dolkbBreek(x, h, kant, soort){            // kant: de richting waarin het ding vloog
-  const d = jav.dir; jav.brak = (jav.brak || 0) + 1;
-  hitstop = Math.max(hitstop, DOLKB.stop); shake = Math.max(shake, 0.12); tlogEffect('dolkbreker');
+  jav.brak = (jav.brak || 0) + 1; hitstop = Math.max(hitstop, DOLKB.stop); shake = Math.max(shake, 0.12);
+  tlogEffect('dolkbreker'); tlogEffect('dolkbreker.' + soort);   // TLOG: hoeveel hij er brak, en wat (dolk, bout, gif, ndo)
+  if (soort === 'ndo') soort = 'dolk';
+  dolkbBreekFx(x, h, jav.dir, kant, soort);
+  if (mpCoopAan()) pvpZend({ t: 'db', x: Math.round(x), h: Math.round(h), d: jav.dir, kt: kant, s: soort });
+}
+function dolkbVanNet(m){                           // de speer van een teamgenoot brak iets: alleen het beeld en de klank
+  if (laadWacht || m.p === pvp.mij || !['dolk', 'bout', 'gif'].includes(m.s) || dolkbFx.length > 150) return;
+  dolkbBreekFx(+m.x || 0, +m.h || 0, m.d === 1 ? 1 : -1, m.kt === 1 ? 1 : -1, m.s);
+}
+function dolkbBreekFx(x, h, d, kant, soort){
   dolkbFx.push({ s: 'ring', x, h, d, t: 0, duur: 0.38, r: 0.62, gif: soort === 'gif' });
   for (let i = 0; i < 20; i++) dolkbFx.push({ s: 'vonk', x, h, vx: d * (80 + Math.random() * 520), vh: (Math.random() - 0.4) * 460, t: 0, duur: 0.25 + Math.random() * 0.35, gif: soort === 'gif' });
   if (soort !== 'gif') for (const k of [0, 1])     // de twee helften tollen weg, een omhoog en een omlaag
@@ -38263,12 +38277,14 @@ function dolkbBreek(x, h, kant, soort){            // kant: de richting waarin h
 }
 // een elite-garde geraakt met een speer die net iets brak: extra schade en even open. Een blinde krijgt zijn dubbele al van het stof
 function dolkbTref(s){
-  if (!worpTref || gifTikNu || !jav || !jav.brak || !s.elite || !dolkbAan()) return false;
+  if (gifTikNu || !s.elite || !(dolkbGast != null ? dolkbGast : dolkbTelt())) return false;
   if (!(s.verblind > 0)) s.hp -= DOLKB.extra;
-  critFx(s.x, (s.base || 0) + CHAR_H * 0.6);
-  dolkbFx.push({ s: 'ring', x: s.x, h: (s.base || 0) + CHAR_H * 0.6, d: jav.dir, t: 0, duur: 0.5, r: 1 });
+  critFx(s.x, (s.base || 0) + CHAR_H * 0.6); dolkbRing(s); tlogEffectVan('dolkbElite');
   return true;
 }
+let dolkbGast = null;                               // de host rekent de treffer van een gast uit: was het zijn speer die iets brak ('db' in mh)
+function dolkbTelt(){ return worpTref && !!jav && !!jav.brak && dolkbAan(); }
+function dolkbRing(s){ dolkbFx.push({ s: 'ring', x: s.x, h: (s.base || 0) + CHAR_H * 0.6, d: Math.sign(s.x - playerX()) || 1, t: 0, duur: 0.5, r: 1 }); }
 function dolkbStap(dt){
   for (let i = dolkbFx.length - 1; i >= 0; i--){
     const q = dolkbFx[i]; q.t += dt; if (q.t >= q.duur){ dolkbFx.splice(i, 1); continue; }
@@ -93306,7 +93322,7 @@ function zwmSpeerNeer(s){                                                 // de 
   puffWorld(x, 4, 0, 0.6, s.base || 0);
   eigenSpeerLos(x, jav.dir, jav.blauw, jav.h);
   jav = null; javLost = 0; spearX = null; spearH = null;
-  s.mepSpeer = false; shake = Math.max(shake, 0.08);
+  s.mepSpeer = false; shake = Math.max(shake, 0.08); tlogEffect('zweepNeer');   // TLOG: hoe vaak hij je speer neerslaat
   zwmZeg('lach', ZWM_NIEUW.mepSpeer.kans);
 }
 function updateZweepman(s, dt, plats, cliff){
@@ -118756,7 +118772,7 @@ const pvpNu = () => performance.now() / 1000;
 // de vijandstand bevestigd heeft (vAk). Een gast heeft er een, naar de host (slot 0). Elk bericht draagt het slot van wie
 // het maakte (`p`); de host zet het zelf op wat binnenkomt (een gast kan niet voor een ander spreken) en stuurt wat de
 // andere gasten ook moeten weten door (MP_DOOR), en een bericht voor een gast (`naar`) alleen naar die. Zie notities/pvp.md.
-const MP_DOOR = new Set(['s', 'ls', 'broek', 'huid', 'wapen', 'wapkit', 'wapok', 'naam', 'titel', 'bom', 'bomy', 'rek', 'symPak', 'zh', 'bn', 'wkklaar', 'rematch', 'gk', 'blokK', 'kivpraat', 'kivweg', 'shaniweg', 'shanivoorraad', 'isl', 'islm', 'isls', 'ah', 'gs', 'wk', 'kivklaar', 'shvK', 'vk', 'vp', 'tkalPak', 'lkal', 'lkalPak', 'ltas', 'ltasPak', 'sham', 'shamKeus', 'shamStop', 'shamSkip']);
+const MP_DOOR = new Set(['s', 'ls', 'broek', 'huid', 'wapen', 'wapkit', 'wapok', 'naam', 'titel', 'bom', 'bomy', 'rek', 'symPak', 'zh', 'bn', 'wkklaar', 'rematch', 'gk', 'blokK', 'kivpraat', 'kivweg', 'shaniweg', 'shanivoorraad', 'isl', 'islm', 'isls', 'ah', 'gs', 'db', 'wk', 'kivklaar', 'shvK', 'vk', 'vp', 'tkalPak', 'lkal', 'lkalPak', 'ltas', 'ltasPak', 'sham', 'shamKeus', 'shamStop', 'shamSkip']);
 function pvpGasten(){ return pvp ? Object.keys(pvp.peers).map(Number).filter(p => p !== 0) : []; }
 function pvpRelay(){ return !!pvp && Object.values(pvp.peers).some(pe => pe.conn.relay); }
 function pvpPeerNieuw(conn, p){
@@ -122425,7 +122441,7 @@ const MPC_WINKEL = [
       return v ? v.plekken + ' slots' + (tasNiveau() ? ', replaces your ' + nu.naam : ' (you have ' + nu.plekken + ')') + '. ' + v.tekst
                : nu.plekken + ' slots. ' + nu.tekst; } },
   { k: 'speer', cat: 'wapen',    naam: 'New spear',                prijs: 10, uitleg: 'Until your hand and back are full', speer: true },
-  { k: 'dolkbreker', cat: 'wapen', nieuw: true, naam: 'Dagger Breaker', prijs: 40, uitleg: 'Your thrown spear breaks daggers, bolts and venom in the air, and flies on. If it then hits an elite guard, it hits twice as hard and leaves him open', speer: true, proef: dolkbMag },   // DOLKB: alleen de designer, solo
+  { k: 'dolkbreker', cat: 'wapen', nieuw: true, naam: 'Dagger Breaker', prijs: 25, uitleg: 'Your thrown spear breaks daggers, bolts and venom in the air, and flies on. If it then hits an elite guard, it hits twice as hard and leaves him open', speer: true, mag: dolkbMag },   // DOLKB: alleen in Survival
   { k: 'gif', cat: 'voorraad',      naam: 'Poison',                   prijs: 25, duurder: { na: 12, per: 3 }, uitleg: 'One per spear slot. Press I to smear it on', speer: true,
     sfeer: 'Never let your spouse lick this spear.', bron: 'Old Nduta, keeper of spears' },
   { k: 'missie', cat: 'voorraad', nieuw: true, naam: 'Mystery Mission', prijs: MIS.prijs, jeradi: true, uitleg: 'A sealed letter. Opening it means accepting it',
@@ -124022,6 +124038,7 @@ function mpcHitDoor(naam){
       const dp = schb && o.schild > 0 && piercerDoor() ? 1 : undefined;   // een keer trekken (een knikkerzak): voor het beeld hier en voor de host
       const door = pfDoorRaak(o, schb ? 'schildman' : k, schb && o.schild > 0 && !dp);   // zijn Pathfinder gaat erdoorheen: dat ziet hij meteen, zijn speer vliegt verder
       if (schb) schbRaakLokaal(o, dp); else pvpRaakLokaal(o);   // de gast voelt het meteen; de host stuurt de schade terug
+      if (o.elite && dolkbTelt()) dolkbRing(o);
       gsTreffer(o);                                     // zijn elite speer: de klok springt vooruit, bij hem (GS)
       ardhiTreffer(o);                                  // zijn Ardhi-wapen: het leven krijgt hij zelf, bij zich (ARDHI)
       const kv = stokAan() && atkStok && steekLive() && kovuAan() && kovuTreffer(o) > 1 ? 1 : undefined;   // zijn Kovu: hij trekt zelf, ziet de flits meteen, en de host rekent ermee (KOVU)
@@ -124035,6 +124052,7 @@ function mpcHitDoor(naam){
                       wd: door && pfWond() ? 1 : undefined,   // en met Open Wound: de host laat hem bloeden (wondGast)
                       mz: worpTref && jav && jav.blauw === 'piercer' ? 1 : undefined,   // met zijn Shield Piercer: door de schubben van de Mfezi (mfeziGast)
                       wp: worpTref ? 1 : undefined,           // zijn worp: die scheurt geen wond open (worpGast)
+                      db: o.elite && dolkbTelt() ? 1 : undefined,   // zijn speer brak eerst een dolk (DOLKB)
                       od: o.nando && ndoOpenNu(o, a[0]) ? 1 : undefined,   // hij zag N'dondo open: dubbel (ndoGastOpen)
                       kv,   // zijn Kovu gaf een speciale treffer (kovuGast)
                       dp,   // zijn Shield Piercer gaat door het schild (doorGast)
@@ -124068,7 +124086,7 @@ function mpcTrefferVanGast(m){
   o.tlogGp = m.p; o.tlogGt = performance.now();      // de tester-logging: deze gast raakte hem, voor een kill even later (tlogKill)
   mpcWisselIn(m.p);
   const eig = [atkStok, atkFrame, atkCombo, gkRaak, fcSoort];  // de slag van de gast, niet die van de host (de stokken, Full Circle, de grondklap)
-  atkStok = m.st || null; atkFrame = m.sf ?? -1; atkCombo = !!m.co; stokHoutGast = m.hw || 0; kovuGast = !!m.kv; prooiGast = !!m.pf; wondGast = !!m.wd; worpGast = !!m.wp; mfeziGast = m.wp ? (m.mz ? 'piercer' : 'worp') : ''; doorGast = !!m.dp; ardhiGast = !!m.ar;
+  atkStok = m.st || null; atkFrame = m.sf ?? -1; atkCombo = !!m.co; stokHoutGast = m.hw || 0; kovuGast = !!m.kv; prooiGast = !!m.pf; wondGast = !!m.wd; worpGast = !!m.wp; dolkbGast = !!m.db; mfeziGast = m.wp ? (m.mz ? 'piercer' : 'worp') : ''; doorGast = !!m.dp; ardhiGast = !!m.ar;
   fcSoort = m.fs || null; mpcFcGast = m.fm || null; gifGast = { p: m.p, aan: !!m.gi };   // zijn Full Circle en zijn gif
   ndoGastOpen = o.nando ? !!m.od : null;              // N'dondo: zag deze gast hem open
   brekerGast = !!m.bk;                                // zijn schildbreker op de kooi (KOOI_BANG)
@@ -124089,7 +124107,7 @@ function mpcTrefferVanGast(m){
       else MPC_ORIG.enemyTakeHit(o);
     } else if (MPC_ORIG[m.f]) raak = MPC_ORIG[m.f](o, ...(m.g || []));
     if (raak && atkStok && m.a === 'bandieten') stokTreffer(o, o.x, 0, undefined, 'gevolg');   // de reeks, het wankelen en de stun
-  } finally { [islotKleiT, islotDubbelT, critNu] = isl; islotGastX2 = false; [atkStok, atkFrame, atkCombo, gkRaak, fcSoort] = eig; stokHoutGast = null; kovuGast = null; prooiGast = null; wondGast = null; worpGast = null; mfeziGast = null; doorGast = null; ardhiGast = null; mpcFcGast = undefined; gifGast = null; brekerGast = null; ndoGastOpen = null; mpcWisselUit(); }
+  } finally { [islotKleiT, islotDubbelT, critNu] = isl; islotGastX2 = false; [atkStok, atkFrame, atkCombo, gkRaak, fcSoort] = eig; stokHoutGast = null; kovuGast = null; prooiGast = null; wondGast = null; worpGast = null; dolkbGast = null; mfeziGast = null; doorGast = null; ardhiGast = null; mpcFcGast = undefined; gifGast = null; brekerGast = null; ndoGastOpen = null; mpcWisselUit(); }
 }
 // de host krijgt stof van gast m.p in de ogen van een vijand: met de stand van die gast (hij wankelt van hem weg), en
 // alleen als die vijand bij de host ook te verblinden is (STOF_SOORTEN, mag). De blindheid gaat met de stand mee terug
@@ -125261,6 +125279,7 @@ function mpCoopOntvang(m){
   if (m.t === 'gifSpat'){ const q = mpcLijst(m.a), o = q && q.l().find(v => v.mpId === m.id); if (o && !pvp.host) gifSpat(o, !!m.tik); return true; }   // een gast gooide stof in de ogen van een vijand
   if (m.t === 'wk'){ if (!laadWacht && m.p != null && m.p !== pvp.mij) wardkNet(m); return true; }   // de kracht van het amulet van een teamgenoot (WARDK)
   if (m.t && m.t.startsWith('ndo')) return ndoOntvang(m);   // N'dondo (NDO)
+  if (m.t === 'db'){ dolkbVanNet(m); return true; }  // de speer van een teamgenoot brak een projectiel (DOLKB)
   if (m.t === 'gs'){ gsVanNet(m); return true; }     // de geestspeer van een teamgenoot (GS)
   if (m.t === 'ah'){ if (!laadWacht && m.p != null && m.p !== pvp.mij){ ardhiLaad(); ardhiHeelAnder[m.p] = { t: 0, vx: +m.x || 0, vh: +m.h || 0 }; } return true; }   // de druppel van een teamgenoot (ARDHI)
   if (m.t === 'wortel'){ const q = mpcLijst(m.a), o = q && q.l().find(v => v.mpId === m.id); if (o && !pvp.host) ardhiWortelZet(o); return true; }   // de host zette wortels (ARDHI)
@@ -127332,7 +127351,7 @@ function mpcWinkelHeb(q){
   const K = mpcWs().koop; return Array.isArray(q.prijs) ? (K[q.k] || 0) >= q.prijs.length : (q.k in K) && !!K[q.k]; }
 // de speerspullen (speer: true) ziet een stokspeler niet, en Hardwood sticks (stok: true) alleen hij; vuur: true ziet alleen Torch
 const MPC_REVIVE = ['zilverhart', 'bennu', 'phoenix'];   // de revive-items: alleen met een teamgenoot, of solo voor jezelf (mpcZhZien)
-function mpcWinkelVoorMij(q){ if (q.proef && !q.proef()) return false; if (wijkAan() && !wijkTeKoop(q.k)) return false; if (pvp && pvp.dw && !q.duel) return false; if (q.kal && !kalAan()) return false; if (q.vuur) return mpVuur(); if (mpVuur()) return !q.speer && !q.stok; return stokAan() ? !q.speer : !q.stok; }   // het Duel: alleen wat duel: true heeft   // Silver Pride is van de stokken, de veren van de speer (ook solo)
+function mpcWinkelVoorMij(q){ if (q.mag && !q.mag()) return false; if (wijkAan() && !wijkTeKoop(q.k)) return false; if (pvp && pvp.dw && !q.duel) return false; if (q.kal && !kalAan()) return false; if (q.vuur) return mpVuur(); if (mpVuur()) return !q.speer && !q.stok; return stokAan() ? !q.speer : !q.stok; }   // het Duel: alleen wat duel: true heeft   // Silver Pride is van de stokken, de veren van de speer (ook solo)
 function mpcWinkelNiet(q, vast){
   const C = mpcWs(), K = C.koop, handVol = spear || spearFound || rugTrekT > 0;
   let r = null;

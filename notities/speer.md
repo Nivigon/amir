@@ -316,9 +316,9 @@ hieronder), in Test 114 (`geestspeer: true`) en in de sandbox (de knop Golden Op
 
 ## Dagger Breaker: de worp breekt wat er vliegt (`DOLKB`, `dolkbAan`, `dolkbVlucht`, `dolkbTref`)
 
-Een proef van Tom (30-12-2026), **alleen voor de designer en alleen in solo Survival** (`dolkbMag`: de rol designer, `pvp.solo` en modus
-`coop`). Te koop bij Duka met de speer (`dolkbreker`, Supplies naast Extra spear slot, 40 goud, het veld `proef` op het artikel), niet in
-de kit van het keuzescherm en niet te verkopen.
+Van Tom (30-12-2026), voor iedereen **in Survival, alleen en samen** (`dolkbMag`: modus `coop`, dus niet in een episode of het Duel). Te koop
+bij Duka met de speer (`dolkbreker`, Supplies naast Extra spear slot, 25 goud, het veld `mag` op het artikel), niet in de kit van het
+keuzescherm en niet te verkopen.
 
 - **Breken.** Een dolk (`banDolken`), een bout (`krbPijlen`), gif (`venom`) en de kleine dolk van N'dondo (`nanVlieg`, `klein`) binnen
   `DOLKB.marge` (een halve Amir) van de schacht of het stuk dat de speer dit beeld aflegt. De speer vliegt gewoon door. De zwaarden van
@@ -327,9 +327,12 @@ de kit van het keuzescherm en niet te verkopen.
   voor Full Circle. Een blinde krijgt zijn dubbele al van het stof, dat stapelt niet. Niet voor N'dondo, Reinier en Reina.
 - **Niet de geest van Golden Opportunity**: die is geen speer in de lucht (`jav`) en breekt dus niets.
 - **Het beeld** (`dolkbTeken`): een flits met een ster en een ring, de twee helften die witheet wegtollen, vonken, en een koel lichtspoor
-  achter de speer die doorvliegt. Klank: de houten tik en `ardhi_glim`, allebei hoger afgespeeld. Tester-logging: `effect.dolkbreker`.
-- Wordt hij voor iedereen: haal `proef` weg, en maak eerst het netwerk (nu breekt alleen het eigen beeld, een gast meldt niets).
-- **Nakijken.** `node tools/dolkbreker_test.js [map]`, met een map ook afdrukken, beeld voor beeld.
+  achter de speer die doorvliegt. Klank: de houten tik en `ardhi_glim`, allebei hoger afgespeeld.
+- **Samen.** Een gast meldt het gebroken projectiel aan de host (`vbw`, net als het vuur), het beeld gaat naar iedereen (bericht `db`,
+  `dolkbVanNet`), en zijn treffer op een elite-garde draagt `db` mee in `mh` (`dolkbGast`): de host rekent de 2 schade.
+- **Tester-logging**: zie "Dagger Breaker" in `notities/testerlog.md`. Uitlezen: `python3 tools/logkijk.py log.csv --dolkbreker`.
+- **Nakijken.** `node tools/dolkbreker_test.js [map]`, met een map ook afdrukken, beeld voor beeld. Samen:
+  `node tools/mptest.js --dolkbreker --tlog --spelers 2`.
 
 ## de Shield Piercer: door het schild heen (`SPEER_KANS`, `spStap`, `piercerDoor`, `piercerFx`, `sbPiercer`)
 

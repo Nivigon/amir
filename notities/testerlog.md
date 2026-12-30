@@ -17,6 +17,11 @@ zien welke abilities hij veel of niet gebruikt en waar, en welke kit beter is.
   `iluvatarKwijt` (doodgegaan of de fakkel verkocht). `iluvatarKomt` is dus samen `Verdiend`, `Op`, `Uit` en `Kwijt`, op een lopend leven na; `Kwijt`
   kan ook een verdiend leven zijn. `tools/logkijk.py` zet ze per kit op een regel.
 - Ook in `effect`: `kalVul` (bijgevuld bij Duka), `kalDauw` (de Dew Gourd met zijn itemvakje), `kalWater` (gevuld bij water) en `kalKivuli` (gratis vol, Duka was er niet). `kalSlokken` in het bezit: wat er nog in zat.
+- **Dagger Breaker** (30-12-2026, `DOLKB`), ook in `effect`: `dolkbWorp` (elke worp terwijl hij hem heeft), `dolkbreker` (wat hij brak, met `dolkbreker.dolk`,
+  `.bout`, `.gif` en `.ndo` voor N'dondo's dolk apart), `dolkbRaak` (een worp die iets brak en daarna nog iemand raakte) en `dolkbElite` (de 2 schade op een
+  elite-garde). In welke ronde hij gekocht is staat in `koop` (`dolkbreker:25@r4`), of hij hem had in `bezit`. `python3 tools/logkijk.py log.csv --dolkbreker` zet de
+  speer met en zonder naast elkaar, per groep rondes. Voor het tabblad Gebruik: code `dolkbreker`, Meet `e:dolkbreker`.
+- `zweepNeer` in `effect` (30-12-2026): zo vaak sloeg de zweepman je geworpen speer uit de lucht. Bij solo en de host; de speer van een gast telt niet.
 - **`fToets`** (alleen Torch): de laatste 40 tussentijden onder 250 ms tussen F loslaten en weer indrukken, in ms. Onder de 50 telt de druk niet (`VS.stuiter`).
   Veel getallen net boven de 50: de toets trilt na, zet `stuiter` hoger. Vooral boven de 100: hij drukt echt twee keer.
 - **`kleurmis`**: alleen als er een frame zonder zijn outfit in beeld kwam (`KLEURMIS`): het aantal en de eerste zes namen. Hoort er niet te staan.

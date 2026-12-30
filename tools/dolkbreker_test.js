@@ -1,4 +1,4 @@
-// Proefrit voor Dagger Breaker (DOLKB): alleen de designer in solo Survival ziet hem bij Duka; de geworpen speer breekt een dolk, een
+// Proefrit voor Dagger Breaker (DOLKB): in Survival (alleen en samen, elke speler) ligt hij bij Duka, niet in een episode; de geworpen speer breekt een dolk, een
 // bout, gif en de kleine dolk van N'dondo en vliegt door, niet zijn zwaard; een elite-garde krijgt daarna 2 schade en staat open, zonder
 // gebroken dolk 1; zonder de aankoop breekt er niets. Er gaat niets naar buiten: elk verzoek naar een andere host wordt geweigerd.
 // node tools/dolkbreker_test.js [map voor de afdrukken]
@@ -28,9 +28,9 @@ const srv = http.createServer((q, r) => fs.readFile(path.join(ROOT, decodeURICom
   ok('solo Survival start', await tot(() => pvp && pvp.coop && running && !laadWacht, null, 150000)); await page.waitForTimeout(800);
   const q = "MPC_WINKEL.find(w => w.k === 'dolkbreker')";
   const zicht = await page.evaluate(q => { const w = eval(q), n = () => mpcWinkelVoorMij(w), uit = { ds: n() };
-    pvp.solo = false; uit.samen = n(); pvp.solo = true; pvp.inst.modus = 'ep'; uit.ep = n(); pvp.inst.modus = 'coop';
+    const R = pvp.regels || pvp.inst; pvp.solo = false; uit.samen = n(); pvp.solo = true; R.modus = 'ep'; uit.ep = n(); R.modus = 'coop';
     localStorage.setItem(TLOG.rolKey, 'tester'); uit.tester = n(); pvp.coop.koop.dolkbreker = true; uit.testerAan = dolkbAan(); pvp.coop.koop.dolkbreker = false; localStorage.setItem(TLOG.rolKey, 'designer'); uit.kit = kitWaren('speer').includes(w); return uit; }, q);
-  ok('alleen de designer, solo, in Survival', zicht.ds && !zicht.samen && !zicht.ep && !zicht.tester && !zicht.testerAan && !zicht.kit, zicht);
+  ok('iedereen, alleen en samen, alleen in Survival', zicht.ds && zicht.samen && !zicht.ep && zicht.tester && zicht.testerAan && !zicht.kit, zicht);
   // een worp vanaf een vaste plek; wat er vliegt hangt op 2 Amir voor hem, op de hoogte van de speer
   const worp = (ding, elite, koop) => page.waitForTimeout(700).then(() => page.evaluate(([ding, elite, koop]) => {   // eerst de vorige worp uit
     const C = pvp.coop, A = islotA(); C.fase = 'wacht'; C.klok = 9999; godMode = true; for (const l of MPC_LIJSTEN) l.l().length = 0; banDolken.length = krbPijlen.length = venom.length = nanVlieg.length = 0;
@@ -61,8 +61,10 @@ const srv = http.createServer((q, r) => fs.readFile(path.join(ROOT, decodeURICom
   const na = async () => { await page.evaluate(() => window.__los()); await tot(() => window.__b.hp < window.__hp, null, 3000); return page.evaluate(() => ({ voor: window.__hp, na: window.__b.hp, open: (window.__b.fcOpenTot || 0) - bavKlok })); };
   r = await worp('dolk', true, true); let e = await na(); await schiet('elite'); ok('door een dolk op een elite: 2 schade en open', r.vloog && r.brak && e.voor - e.na === 2 && e.open > 0, { ...r, ...e });
   r = await worp('niets', true, true); e = await na(); ok('een gewone worp op een elite: 1 schade, niet open', e.voor - e.na === 1 && !(e.open > 0), e);
-  // de winkel: hij ligt er, je koopt hem voor 40
-  const koop = await page.evaluate(q => { const C = pvp.coop, w = eval(q); C.koop.dolkbreker = false; C.goud = 100; mpcWinkelIn(); return [mpcWinkelNiet(w), wkkLijst('supplies').map(x => x.q.k)]; }, q);
+  const log = await page.evaluate(() => { const e = (tlog.potje || { effect: {} }).effect; return Object.fromEntries(Object.entries(e).filter(([k]) => k.startsWith('dolkb'))); });
+  ok('de log telt worpen, wat er brak, raak daarna en de elite', log.dolkbWorp === 7 && log.dolkbreker === 5 && log['dolkbreker.dolk'] === 2 && log['dolkbreker.bout'] === 1 && log['dolkbreker.gif'] === 1 && log['dolkbreker.ndo'] === 1 && log.dolkbRaak === 1 && log.dolkbElite === 1, log);
+  // de winkel: hij ligt er, en hij kost 25
+  const koop = await page.evaluate(q => { const C = pvp.coop, w = eval(q); C.koop.dolkbreker = false; C.goud = 25; mpcWinkelIn(); return [mpcWinkelNiet(w), wkkLijst('supplies').map(x => x.q.k)]; }, q);
   ok('hij ligt bij Supplies en is te koop', koop[0] === null && koop[1].includes('dolkbreker'), koop);
   await page.waitForTimeout(2500); await page.evaluate(() => { if (typeof winkelUIOpen === 'function' && !winkelUIAan) winkelUIOpen(); wkk.cat = wkkCats().findIndex(c => c.k === 'supplies'); wkk.i = wkkLijst('supplies').findIndex(x => x.q.k === 'dolkbreker'); }); await page.waitForTimeout(1200); await schiet('winkel');
   ok('geen fouten of 404', !fouten.size, [...fouten].slice(0, 6));
