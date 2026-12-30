@@ -48,7 +48,8 @@ Bak altijd beide sets: `bak.py [werkmap]` en `bak.py [werkmap] licht`. Daarna `s
 gaat, de steekvlam, het brandende vlees, de fakkel die uit de wond komt, de uitademing door zijn neus en de whoosh naar de vlam, elk met vier versies; `KEUS` en `VOL` zijn de versies en volumes die Tom koos in de luisterproef (30-12-2026; 80 is gewoon, zijn neus staat op 8, de hartslag op 54 en het branden in de stilte, `gloei`, voorlopig op 40). De houten klap van een gewone slag speelt hier niet vanzelf (`vsTref` geeft
 bij de finisher `null` terug), daarom zit hij in de opname. Opnames in
 `karakters/amir/vuur/brandbandiet/bron/geluid/`. De kreet komt uit `amirpijn2` en `amirpijn4` op hun eigen toonhoogte: lager en trager klonk hij als een
-volwassen man (Tom, 29-12-2026).
+volwassen man (Tom, 29-12-2026). De fakkel die uit de wond komt (`eruit`) bestaat sinds 30-12-2026 uit drie lagen van de opnames `ruk1` tot `ruk8`: scheuren tijdens de ruk, een natte plop op
+`TU` en een lage, zware ruk eronder; vuur, vlees en kreet zakken daar even, anders hoor je hem niet.
 
 **De timing** (Tom, 30-12-2026: "kijk er eens filmisch naar") staat in `tools/brandbandiet/regie.py`. Dat script zet de houdingen uit de film (`regie_film.json`) op een
 nieuwe tijdlijn en schrijft `regie.json` (ook `licht/`). Amir en de bandiet hebben elk hun eigen lijn. Vuur, stoom en rook lopen altijd op gewone snelheid. In seconden vanaf

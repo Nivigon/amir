@@ -79,10 +79,18 @@ def raak(a,voor=.05):     # laat een opname vallen op zijn klap: weg met de aanl
 for v in range(1,5):
     laag(f'schroei{v}'); zet(opn(f'schroei{v}'),TR-.01,1.)
     laag(f'vlam{v}'); zet(raak(opn(f'brand{v}')),TX-.03,1.25)
-    laag(f'eruit{v}'); zet(raak(opn(f'eruit{v}')),TU-.02,1.35)
     laag(f'vlees{v}'); a=opn(f'vlees{v}'); a=a[int(.35*SR):-int(.2*SR)]; a*=.12/np.sqrt((a**2).mean())
     d=TV+1.1-TR; u=np.arange(int(d*SR))/SR+TR
     zet(lang(a,d)*np.interp(u,[TR,TR+.15,TD,TB,TX-.02,TX+.12,TX+.2,TR2+.1,TU+.1,TU+.4,TV,TV+1.1],[0,.5,.4,.12,.2,1.5,1.2,.75,.8,1.25,1.2,0]),TR,1.)
+# de fakkel die uit de wond komt (Tom, 30-12-2026: "ik mis nog een beetje een vleesgeluid bij uittrekken"). Het oude geluid was 0,15 s sis, precies onder zijn kreet. Nu
+# hoor je het vlees al meegeven terwijl hij trekt (scheur), het laat met een natte plop los op TU, en eronder een zware, lagere natte ruk (lijf). Versie 4 heeft de oude sis erbij
+def top_(a,h=.03): h=int(h*SR); return np.argmax(np.convolve(a*a,np.ones(h)/h,'same'))
+def lager(n,p): r=subprocess.run(['ffmpeg','-nostdin','-v','error','-i',glob.glob(BRON+f'ruk{n}_*.ogg')[0],'-ar',str(SR),'-ac','1','-af',f'asetrate={int(48000*p)},aresample={SR}','-f','f32le','-'],capture_output=True).stdout; a=np.frombuffer(r,np.float32).copy(); return a/np.abs(a).max()
+for v,(scheur,ps,lijf,pl) in enumerate([(2,.9,5,.72),(3,.9,8,.72),(1,.85,6,.7),(1,.9,7,.72)],1):
+    laag(f'eruit{v}'); a=lager(scheur,ps); i=top_(a); a=a[max(0,i-int(.34*SR)):i+int(.55*SR)]; m=min(i,int(.34*SR)); u=(np.arange(len(a))-m)/SR
+    voor=np.tanh(a*3.2)*np.interp(u,[-.34,-.28,-.06,-.03],[0,.55,.9,0]); plop=np.tanh(a*1.6)*np.interp(u,[-.03,-.015,.4,.55],[0,1,1,0]); zet(voor+plop*1.25,TU+.01-m/SR,1.1)
+    b=lager(lijf,pl); i=np.argmax(np.abs(b)>.3); b=b[max(0,i-300):]; b=np.tanh(b*2.2)*np.interp(np.arange(len(b))/SR,[0,.004,.3,.62],[0,1,.8,0]); zet(b,TU+.005,1.05,.62)
+    if v==4: zet(raak(opn('eruit4')),TU-.02,1.1)
 # het branden dat in de stilte zacht doorgaat (Tom, 30-12-2026). Komt op terwijl de rest wegzakt en gaat over in de vlam. 1 het vlees, 2 het vlees dof, 3 de fakkel, 4 vlees en fakkel
 def norm(a): return a*.12/np.sqrt((a**2).mean())
 def vl(n): a=opn(f'vlees{n}'); return norm(a[int(.35*SR):-int(.2*SR)])
@@ -105,6 +113,11 @@ for v,(zuig,na) in enumerate([(4,None),(2,2),(None,3),(3,1)],1):
     laag(f'woesj{v}')
     if zuig: a=opn(f'zuig{zuig}'); a=a[:top(a)+int(.03*SR)]; a=a[-int((.45 if v==4 else .27)*SR):]; k=int(.05*SR); a[:k]*=np.linspace(0,1,k); a[-400:]*=np.linspace(1,0,400); zet(a,TX-.03-len(a)/SR,1.15)
     if na: a=opn(f'woesj{na}'); i=top(a); a=a[max(0,i-int(.09*SR)):]; a[:300]*=np.linspace(0,1,300); zet(a,TX-.03,1.3,1.)
+# heel even ruimte voor het lostrekken: vuur, vlees en de rest zakken, zijn kreet een beetje
+_t=np.arange(int(UIT*SR))/SR
+for n,x in LG.items():
+    k=.45 if n[:-1] in('vlam','vlees') or n=='basis' else .75 if n[:-1]=='kreet' else 1
+    if k<1: x*=np.interp(_t,[TU-.3,TU-.2,TU+.3,TU+.5],[1,(1+k)/2 if n!='basis' else k,k,1])
 os.makedirs('lagen',exist_ok=True)
 for n,x in LG.items(): x[-int(.25*SR):]*=np.linspace(1,0,int(.25*SR)); wavfile.write(f'lagen/{n}.wav',SR,(np.tanh(x*.55)*32000).astype(np.int16))
 VOOR=("neus","woesj","gloei","zin"); X=LG["hart"]*VOL["hart"]/80+(LG["basis"]+sum(LG[k+str(v)] for k,v in KEUS.items() if k not in VOOR))*np.interp(np.arange(len(LG["basis"]))/SR,[STIL[0],STIL[1],STIL[2],STIL[2]+.015],[1,STIL[3],STIL[3],1])+sum(LG[k+str(KEUS[k])]*VOL.get(k,80)/80 for k in VOOR); X=np.tanh(X*1.1)*.9; wavfile.write('geluid15.wav',SR,(X*32000).astype(np.int16))
