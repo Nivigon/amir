@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 30-12-2026 | Een proef voor de speer, Dagger Breaker (40): de geworpen speer breekt een dolk, bout of gif en vliegt door. Alleen voor de designer en alleen in solo Survival. Raakt hij daarna een elite-garde, dan 2 schade en even open; bij N'dondo breekt alleen zijn kleine dolk en is er geen extra schade (prijs, marge en de grens bij N'dondo zijn keuzes van Claude) | Tom: de speer mag sterker tegen elites, en de worp moet meetellen; N'dondo moet er niet te makkelijk van worden | notities/speer.md |
 | 30-12-2026 | De winkels met diepte van Duka en Bibi Shani staan eerst alleen in Stad 23. Voor de toonbank van Duka loop je langs, erachter kom je met een sprong als hij zijn rug toont (die sprong is een keuze van Claude) | Tom: de geheime kamer moet blijven werken, en ervoorlangs lopen mag zolang je er ook achter kunt springen en naar de deur kunt sluipen | notities/kamers.md |
 | 30-12-2026 | Winkelkamers blijven qua stijl bij Ishmul: warme leem en blote baksteen uit de gevel | Tom: het moet allemaal een wereld voelen; inhoudelijk mag het verschillen | notities/kamers.md |
 | 30-12-2026 | Het geheim van de haven: het moment om naar rechts te springen duurt ongeveer 1 s. Vervangt de 2 s van eerder vandaag | Tom: de rimpel is duidelijk, dan mag het best een seconde zijn | notities/haven.md |

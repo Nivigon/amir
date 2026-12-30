@@ -314,6 +314,23 @@ hieronder), in Test 114 (`geestspeer: true`) en in de sandbox (de knop Golden Op
   is gedeeld met de stadswacht (`tunePaneel`). Bewaard in de browser (`amir_gs_zet`).
 - **Nakijken.** `node tools/gouden_test.js [map]`, met een map ook afdrukken.
 
+## Dagger Breaker: de worp breekt wat er vliegt (`DOLKB`, `dolkbAan`, `dolkbVlucht`, `dolkbTref`)
+
+Een proef van Tom (30-12-2026), **alleen voor de designer en alleen in solo Survival** (`dolkbMag`: de rol designer, `pvp.solo` en modus
+`coop`). Te koop bij Duka met de speer (`dolkbreker`, Supplies naast Extra spear slot, 40 goud, het veld `proef` op het artikel), niet in
+de kit van het keuzescherm en niet te verkopen.
+
+- **Breken.** Een dolk (`banDolken`), een bout (`krbPijlen`), gif (`venom`) en de kleine dolk van N'dondo (`nanVlieg`, `klein`) binnen
+  `DOLKB.marge` (een halve Amir) van de schacht of het stuk dat de speer dit beeld aflegt. De speer vliegt gewoon door. De zwaarden van
+  N'dondo breken niet: die moeten gevaarlijk blijven.
+- **De elite-garde.** Raakt een speer die iets brak daarna een elite-garde, dan 2 schade in plaats van 1 (`extra`) en `DOLKB.open` s open
+  voor Full Circle. Een blinde krijgt zijn dubbele al van het stof, dat stapelt niet. Niet voor N'dondo, Reinier en Reina.
+- **Niet de geest van Golden Opportunity**: die is geen speer in de lucht (`jav`) en breekt dus niets.
+- **Het beeld** (`dolkbTeken`): een flits met een ster en een ring, de twee helften die witheet wegtollen, vonken, en een koel lichtspoor
+  achter de speer die doorvliegt. Klank: de houten tik en `ardhi_glim`, allebei hoger afgespeeld. Tester-logging: `effect.dolkbreker`.
+- Wordt hij voor iedereen: haal `proef` weg, en maak eerst het netwerk (nu breekt alleen het eigen beeld, een gast meldt niets).
+- **Nakijken.** `node tools/dolkbreker_test.js [map]`, met een map ook afdrukken, beeld voor beeld.
+
 ## de Shield Piercer: door het schild heen (`SPEER_KANS`, `spStap`, `piercerDoor`, `piercerFx`, `sbPiercer`)
 
 Gevraagd (23-11-2026): nog een speer voor de winkel van Co-op, die door een schild gaat, en er uniek uitziet. Uit een Grok-plaat

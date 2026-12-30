@@ -38227,6 +38227,103 @@ function javHitEnemy(){                      // hij raakt een vijand: schade, en
   if (jav.rol && tribeHeeft('the_pounce'))   // The Pounce: een rake rol-worp voedt de woede
     woedeVul(jav.perfect ? abilityWaarde('the_pounce', 'vulPerfect', 0) : abilityWaarde('the_pounce', 'vul', 0));
 }
+// ---- Dagger Breaker (DOLKB): de geworpen speer breekt wat hij onderweg tegenkomt ----
+// Een proef voor de designer (Tom, 30-12-2026): alleen in solo Survival te koop, met de speer (dolkbMag). Vliegt er een dolk, een bout,
+// gif of de kleine dolk van N'dondo binnen DOLKB.marge van de speer, dan breekt die en vliegt de speer door. Raakt hij daarna een
+// elite-garde, dan telt de worp DOLKB.extra zwaarder en staat hij DOLKB.open s open voor Full Circle (dolkbTref). Niet voor N'dondo,
+// Reinier en Reina: die bufft hij niet mee. De geest van Golden Opportunity is geen speer in de lucht (jav) en breekt dus niets.
+const DOLKB = { marge: 0.5, extra: 1, open: 1.5, stop: 0.05, duur: 0.75,   // marge in Amir om de schacht; duur: zo lang tollen de helften
+  staal: '150,205,255', licht: '240,250,255', gif: '150,230,90', spoor: 0.2 };
+const dolkbFx = [], dolkbLijn = [];                // fx: {s: 'ring' | 'vonk' | 'half', ...}; lijn: het lichtspoor van een speer die iets brak
+let dolkbSnd = null;
+function dolkbMag(){ return ppDesigner() && !!(pvp && pvp.solo && pvp.inst && pvp.inst.modus === 'coop'); }
+function dolkbAan(){ if (!dolkbMag() || !mpCoopAan() || stokAan() || mpVuur()) return false; const K = mpKoop(); return !!(K && K.dolkbreker); }
+// elk beeld van de vlucht: het stuk van de staart tot waar de punt dit beeld komt, tegen alles wat er vliegt
+function dolkbVlucht(dt, scale){
+  if (!dolkbAan() || !jav || jav.state !== 'vlucht') return;
+  const A = CHAR_H * scale, vy = jav.vh * scale, n = Math.hypot(jav.vx, vy) || 1, ux = jav.vx / n, uy = vy / n, L = javLen(scale);
+  const x0 = jav.x - ux * L, y0 = jav.h * scale - uy * L, lang = L + n * dt;
+  const raakt = (x, h) => { const dx = x - x0, dy = h * scale - y0, t = Math.max(0, Math.min(lang, dx * ux + dy * uy)); return Math.hypot(dx - ux * t, dy - uy * t) < DOLKB.marge * A; };
+  const langs = (lijst, vliegt, soort) => { for (let i = lijst.length - 1; i >= 0; i--){ const p = lijst[i]; if (vliegt(p) && raakt(p.x, p.h)){ lijst.splice(i, 1); dolkbBreek(p.x, p.h, Math.sign(p.vx) || -jav.dir, soort); } } };
+  langs(banDolken, p => !p.stuck, 'dolk'); langs(krbPijlen, p => p.st !== 'vast' && !p.terug, 'bout'); langs(venom, () => true, 'gif');
+  for (let i = nanVlieg.length - 1; i >= 0; i--){   // N'dondo: alleen zijn kleine dolk, zijn zwaarden zijn te zwaar of van licht
+    const q = nanVlieg[i], h = q.base + q.y * CHAR_H;
+    if (q.soort === 'klein' && q.schade && !q.vast && !q.klaar && !q.val && raakt(q.x, h)){ nanVlieg.splice(i, 1); dolkbBreek(q.x, h, q.dir, 'dolk'); }
+  }
+}
+function dolkbBreek(x, h, kant, soort){            // kant: de richting waarin het ding vloog
+  const d = jav.dir; jav.brak = (jav.brak || 0) + 1;
+  hitstop = Math.max(hitstop, DOLKB.stop); shake = Math.max(shake, 0.12); tlogEffect('dolkbreker');
+  dolkbFx.push({ s: 'ring', x, h, d, t: 0, duur: 0.38, r: 0.62, gif: soort === 'gif' });
+  for (let i = 0; i < 20; i++) dolkbFx.push({ s: 'vonk', x, h, vx: d * (80 + Math.random() * 520), vh: (Math.random() - 0.4) * 460, t: 0, duur: 0.25 + Math.random() * 0.35, gif: soort === 'gif' });
+  if (soort !== 'gif') for (const k of [0, 1])     // de twee helften tollen weg, een omhoog en een omlaag
+    dolkbFx.push({ s: 'half', k, soort, kant, x, h, vx: d * (k ? 170 : 60), vh: k ? 420 : 250, rot: 0, draai: (k ? 15 : -11) * d, t: 0, duur: DOLKB.duur });
+  if (!dolkbSnd) dolkbSnd = banStemmen('sounds/ardhi_glim.mp3', 2);
+  houtRaak(1.45, 0.55); for (const q of dolkbSnd.pool){ q.preservesPitch = false; q.playbackRate = 1.5; } banStemSpeel(dolkbSnd, 0.75);
+}
+// een elite-garde geraakt met een speer die net iets brak: extra schade en even open. Een blinde krijgt zijn dubbele al van het stof
+function dolkbTref(s){
+  if (!worpTref || gifTikNu || !jav || !jav.brak || !s.elite || !dolkbAan()) return false;
+  if (!(s.verblind > 0)) s.hp -= DOLKB.extra;
+  critFx(s.x, (s.base || 0) + CHAR_H * 0.6);
+  dolkbFx.push({ s: 'ring', x: s.x, h: (s.base || 0) + CHAR_H * 0.6, d: jav.dir, t: 0, duur: 0.5, r: 1 });
+  return true;
+}
+function dolkbStap(dt){
+  for (let i = dolkbFx.length - 1; i >= 0; i--){
+    const q = dolkbFx[i]; q.t += dt; if (q.t >= q.duur){ dolkbFx.splice(i, 1); continue; }
+    if (q.s !== 'ring'){ q.x += q.vx * dt; q.h += q.vh * dt; q.vh -= (q.s === 'half' ? 1050 : 700) * dt; if (q.s === 'half') q.rot += q.draai * dt; }
+  }
+  for (const p of dolkbLijn) p.t += dt;
+  while (dolkbLijn.length && dolkbLijn[0].t > DOLKB.spoor) dolkbLijn.shift();
+  const j = [jav, jav2].find(q => q && q.brak && q.state === 'vlucht');   // ook de tweede van een dubbele worp
+  if (j) dolkbLijn.push({ x: j.x, h: j.h, t: 0, j });
+}
+// een getekende helft, voor de bout en voor een dolk waarvan het plaatje nog laadt: k 0 is het heft of de veren, k 1 de punt
+function dolkbHelft(q, B){
+  const d = q.soort === 'dolk', p = q.k ? (d ? [-0.25, -0.05, -0.18, 0, -0.25, 0.055, 0.02, 0.05, 0.25, 0, 0.02, -0.05] : [-0.25, -0.014, 0.12, -0.014, 0.12, -0.05, 0.25, 0, 0.12, 0.05, 0.12, 0.014, -0.25, 0.014])
+    : (d ? [0.25, -0.055, 0.18, 0, 0.25, 0.05, 0, 0.055, 0, 0.12, -0.05, 0.12, -0.05, 0.035, -0.25, 0.035, -0.25, -0.035, -0.05, -0.035, -0.05, -0.12, 0, -0.12, 0, -0.055] : [0.25, -0.014, -0.12, -0.014, -0.16, -0.06, -0.25, -0.06, -0.2, 0, -0.25, 0.06, -0.16, 0.06, -0.12, 0.014, 0.25, 0.014]);
+  ctx.beginPath(); for (let i = 0; i < p.length; i += 2) ctx.lineTo(p[i] * B, p[i + 1] * B); ctx.closePath();
+  ctx.fillStyle = q.k ? '#c9d3dc' : d ? '#8f6a3c' : '#7a5530'; ctx.fill(); ctx.lineWidth = Math.max(1, B * 0.02); ctx.strokeStyle = '#1c1210'; ctx.stroke();
+}
+function dolkbTeken(groundY, scale, cx){
+  if (!dolkbFx.length && !dolkbLijn.length) return;
+  const A = CHAR_H * scale, X = x => cx + (x - world), Y = h => groundY - h * scale;
+  ctx.save();
+  for (const q of dolkbFx) if (q.s === 'half'){      // de helften zelf, gewoon in het licht van de wereld
+    const im = q.soort === 'dolk' && imgReady(banDolkRecht) ? banDolkRecht : null, B = A * 0.5;
+    ctx.save(); ctx.globalAlpha = Math.min(1, (q.duur - q.t) * 5); ctx.translate(X(q.x), Y(q.h)); ctx.rotate(q.rot); ctx.scale(q.kant < 0 ? -1 : 1, 1);
+    if (im){                                         // zijn eigen dolk doormidden, eerst nog witheet van de klap
+      const w = im.naturalWidth, h = im.naturalHeight, H = B * h / w, deel = () => ctx.drawImage(im, q.k * w / 2, 0, w / 2, h, -B / 4, -H / 2, B / 2, H);
+      deel(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha *= 1 - q.t / q.duur; deel(); deel();
+    }
+    else dolkbHelft(q, B);
+    ctx.restore();
+  }
+  ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+  for (let i = 1; i < dolkbLijn.length; i++){        // het koele lichtspoor achter de speer die doorvliegt
+    const a = dolkbLijn[i - 1], b = dolkbLijn[i], f = 1 - b.t / DOLKB.spoor; if (a.j !== b.j) continue;
+    for (const [kl, w, al] of [[DOLKB.staal, 0.1, 0.4], [DOLKB.licht, 0.03, 0.9]]){ ctx.strokeStyle = 'rgba(' + kl + ',' + al * f + ')'; ctx.lineWidth = A * w * f; ctx.beginPath(); ctx.moveTo(X(a.x), Y(a.h)); ctx.lineTo(X(b.x), Y(b.h)); ctx.stroke(); }
+  }
+  for (const q of dolkbFx){
+    const f = q.t / q.duur, x = X(q.x), y = Y(q.h), kl = q.gif ? DOLKB.gif : DOLKB.staal;
+    if (q.s === 'vonk'){                             // streepjes in hun eigen richting
+      const k = 0.035 * (1 - f); ctx.strokeStyle = 'rgba(' + (f < 0.4 && !q.gif ? DOLKB.licht : kl) + ',' + (1 - f) + ')'; ctx.lineWidth = A * 0.018 * (1 - f) + 0.5;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - q.vx * k, y + q.vh * scale * k); ctx.stroke();
+    } else if (q.s === 'ring'){                      // een flits, een ring en een ster
+      const e = 1 - (1 - f) * (1 - f), r = A * q.r * e, al = 1 - f;
+      gsStip(ctx, DOLKB.licht, x, y, A * 0.4 * al, al); gsStip(ctx, kl, x, y, A * 0.85 * (0.5 + 0.5 * e), 0.35 * al, A * 0.09 * al);
+      ctx.strokeStyle = 'rgba(' + kl + ',' + 0.8 * al + ')'; ctx.lineWidth = A * 0.03 * al + 0.5; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.stroke();
+      ctx.fillStyle = 'rgba(' + DOLKB.licht + ',' + al + ')';   // een ster van smalle punten, lang in de vliegrichting, ongelijk zodat het een breuk is
+      for (let i = 0; i < 9; i++){
+        const a = i * 0.698 + 0.25 * Math.sin(q.x + i * 2.4), l = r * (0.75 + 0.5 * Math.abs(Math.sin(q.x * 0.7 + i * 1.9))) * (1 + 0.7 * Math.abs(Math.cos(a))), w = A * 0.028 * al, i0 = r * 0.3;
+        const co = Math.cos(a), si = Math.sin(a) * 0.8;
+        ctx.beginPath(); ctx.moveTo(x + co * i0 - si * w, y + si * i0 + co * w); ctx.lineTo(x + co * l, y + si * l); ctx.lineTo(x + co * i0 + si * w, y + si * i0 - co * w); ctx.closePath(); ctx.fill();
+      }
+    }
+  }
+  ctx.restore();
+}
 function javUpdate(dt, plats, scale){
   if (javLost > 0){
     javLost -= dt;
@@ -38282,6 +38379,7 @@ function javUpdate(dt, plats, scale){
     return;
   }
   jav.t += dt;
+  dolkbVlucht(dt, scale);                          // Dagger Breaker (DOLKB)
   if (jav.t > JAV.maxT){ javLose(null); return; }   // nergens grond onder: ook buiten de wereld
   if (jav.state === 'val') javValDraai(dt);
   const g = GRAVITY * JAV.gDeel * (jav.zwaar || 1);   // de rol-worp: een perfecte vliegt vlakker
@@ -57424,7 +57522,7 @@ const WKK = {
           { k: 'supplies', naam: 'Supplies', stand: 'plank' },
           { k: 'upgrades', naam: 'Upgrades', stand: 'plank' }, { k: 'team', naam: 'Team', stand: 'plank' } ],   // upgrades: wat Amir zelf sterker maakt: zijn skill (Full Circle, Ground slam of Shoulder slam), Extra life en Gris-gris
   waar: { speer: 'spears', pathfinder: 'spears', piercer: 'spears', ardhireach: 'spears', hout: 'spears', klauw: 'spears', goud: 'spears', ardhi: 'spears',
-          kalebas: 'supplies', gif: 'supplies', helolie: 'supplies', missie: 'supplies', slot: 'supplies', tas: 'supplies', bones: 'supplies', bonesXL: 'supplies', fangs: 'supplies', fangsXL: 'supplies', ants: 'supplies', antsXL: 'supplies', mirrors: 'supplies', klei: 'supplies',
+          kalebas: 'supplies', gif: 'supplies', helolie: 'supplies', missie: 'supplies', slot: 'supplies', dolkbreker: 'supplies', tas: 'supplies', bones: 'supplies', bonesXL: 'supplies', fangs: 'supplies', fangsXL: 'supplies', ants: 'supplies', antsXL: 'supplies', mirrors: 'supplies', klei: 'supplies',
           fc: 'upgrades', gk: 'upgrades', stoot: 'upgrades', leven: 'upgrades', amulet: 'upgrades', zwarefakkel: 'torch', iluvatar: 'torch', vuurdrank: 'torch',
           zilverhart: 'team', phoenix: 'team', bennu: 'team', geef: 'team' },
   speerBeeld: { speer: null, pathfinder: 'design/speer/pathfinder/jav.png', piercer: 'design/speer/piercer/jav.png', ardhireach: 'design/speer/ardhi/jav.png' }
@@ -87269,6 +87367,7 @@ function hitBandiet(s){
   const sneak = !s.sluipVrij && sneakKan(s);       // de sluipaanval: van achteren op wie je niet opmerkte, in een klap dood (zie "sneak")
   if (sneak){ sneakDoe(s); s.hp = 1; } else lawaaiPuls(s.x, s.base || 0, SNEAK.puls.treffer);
   s.hp--; if (!sneak) stokSchade(s); if (critPak()) s.hp--; fcHalf(s);   // de stokken: de slag een halve (STOK.schade). True Flight: een crit telt als twee treffers; Crushing Circle een halve erbij
+  const brak = dolkbTref(s);                       // Dagger Breaker: door zijn dolk heen (DOLKB)
   if (s.verblind > 0){ s.hp--; s.verblind = 0; critFx(s.x, (s.base || 0) + CHAR_H * 0.6); }   // blind van het stof (STOF): deze treffer telt dubbel
   hits++; hitsEl.textContent = hits; gifRaak(s, 'bandiet');   // een gifspeer vergiftigt hem (zie "het gif")
   const terug = comboTerugNu();                    // de derde slag als terugslag: ver weg en even stil (COMBO.terug)
@@ -87278,7 +87377,7 @@ function hitBandiet(s){
   } else {
   s.knock = (s.x < playerX() ? -1 : 1) * (terug ? T.v : BAN_KNOCK);   // altijd bij jou vandaan
   s.fcVal = false;                                 // alleen de schouderstoot en de stunslag van de stokken slaan hem van een galerij (Tom, 25-12-2026), de draaislag niet meer (FC_VAL)
-  if (s.hp > 0){ if (s.bloed) bloedSnedeZet(s); s.flash = 0.3; s.inv = BAN_INV_T; s.invVan = banWie(); banSet(s, 'run'); s.rust = terug ? T.rust : BAN_NA_HIT; s.rustEigen = false; s.traag = terug ? T.traag : 0; s.traagMax = s.traag; s.traagK = 1; return true; }
+  if (s.hp > 0){ if (s.bloed) bloedSnedeZet(s); s.flash = 0.3; s.inv = BAN_INV_T; s.invVan = banWie(); banSet(s, 'run'); s.rust = terug ? T.rust : BAN_NA_HIT; s.rustEigen = false; s.traag = terug ? T.traag : 0; s.traagMax = s.traag; s.traagK = 1; if (brak){ fcOpenZet(s); s.fcOpenDuur = DOLKB.open * 1000; s.fcOpenTot = bavKlok + s.fcOpenDuur; s.rust = Math.max(s.rust, DOLKB.open); } return true; }
   }
   if (gjLucht) s.gjVal = true;                       // in de lucht gedood: hij valt zijn baan uit en sterft onderweg (banGjVal)
   s.deadFace = s.face;                                // de kant waar hij op keek: zo valt hij
@@ -98257,7 +98356,7 @@ function wapenKeuzeLevel(lv){
 // kitNu, en mpKoop geeft dat aan de rest van het spel alsof het in Co-op gekocht is. Ook zonder keuze heb je de kit van Survival (de basisskills).
 // Niet erbij: wat Co-op nodig heeft (revive, de slokken van de kalebas) en wat op raakt (kalebas, gif, de tas van Kivuli)
 let kitNu = {};
-const KIT_NIET = ['speer', 'kalgroot', 'dauw'], KIT_SPEER = ['pathfinder', 'piercer', 'ardhireach'];
+const KIT_NIET = ['speer', 'dolkbreker', 'kalgroot', 'dauw'], KIT_SPEER = ['pathfinder', 'piercer', 'ardhireach'];
 function kitKeuzeAan(){ return !!(level && level.kitKeuze && !sandbox && !pvp && !mkTestActief); }
 function kitWaren(w){ return MPC_WINKEL.filter(q => (q.cat === 'wapen' || q.cat === 'charm') && !q.basis && !q.vul && !KIT_NIET.includes(q.k) && !(eqAan() && (q.k === 'amulet' || q.k === 'tas' || q.stok && level.kovu)) && (w === 'speer' ? !q.stok && !q.vuur : w === 'stok' ? !q.speer && !q.vuur : !q.speer && !q.stok)); }
 function kitBouw(){
@@ -102051,6 +102150,7 @@ function loop(now){
   gifUpdate(dt);                                 // het gif: wie er vergiftigd is tikt af, en de druppels vallen
   pfStap(dt);                                    // de Pathfinder Spear: de soort van je speren, het vaantje en de prooi
   spStap();                                      // de Shield Piercer: de soort van je speren
+  dolkbStap(dt);                                 // Dagger Breaker: de scherven en het spoor (DOLKB)
   gsStap(dt);                                    // de elite speer: de klok, de vonken en de ringen (GS)
   ardhiStap(dt);                                 // de Ardhi-wapens: de soort van je speren, de druppel en de wortels (ARDHI)
   wardkStap(dt);                                 // de krachten van het wakkere amulet (WARDK)
@@ -104849,6 +104949,7 @@ function loop(now){
     kwAmirUit(groundY, scale);                       // en daarna de toonbank voor hem langs (KW)
     winkelKruikVoor(groundY, scale, cx);             // binnen: Amir loopt achter de kruik met speren langs (zie "de winkel")
     javDraw(groundY, scale, cx);                     // de geworpen speer, voor de dieren langs
+    dolkbTeken(groundY, scale, cx);                  // Dagger Breaker (DOLKB)
     jav2Draw(groundY, scale, cx);                    // en de tweede (DUBBEL)
     vhVoorTeken(groundY, scale, cx);                 // de trapwanden van de Verfhof: voor Amir, zijn schaduw en zijn speer (VERFHOF)
     skETeken(groundY, scale, cx);                    // de E bij een skelet of een losse speer
@@ -122324,6 +122425,7 @@ const MPC_WINKEL = [
       return v ? v.plekken + ' slots' + (tasNiveau() ? ', replaces your ' + nu.naam : ' (you have ' + nu.plekken + ')') + '. ' + v.tekst
                : nu.plekken + ' slots. ' + nu.tekst; } },
   { k: 'speer', cat: 'wapen',    naam: 'New spear',                prijs: 10, uitleg: 'Until your hand and back are full', speer: true },
+  { k: 'dolkbreker', cat: 'wapen', nieuw: true, naam: 'Dagger Breaker', prijs: 40, uitleg: 'Your thrown spear breaks daggers, bolts and venom in the air, and flies on. If it then hits an elite guard, it hits twice as hard and leaves him open', speer: true, proef: dolkbMag },   // DOLKB: alleen de designer, solo
   { k: 'gif', cat: 'voorraad',      naam: 'Poison',                   prijs: 25, duurder: { na: 12, per: 3 }, uitleg: 'One per spear slot. Press I to smear it on', speer: true,
     sfeer: 'Never let your spouse lick this spear.', bron: 'Old Nduta, keeper of spears' },
   { k: 'missie', cat: 'voorraad', nieuw: true, naam: 'Mystery Mission', prijs: MIS.prijs, jeradi: true, uitleg: 'A sealed letter. Opening it means accepting it',
@@ -127230,7 +127332,7 @@ function mpcWinkelHeb(q){
   const K = mpcWs().koop; return Array.isArray(q.prijs) ? (K[q.k] || 0) >= q.prijs.length : (q.k in K) && !!K[q.k]; }
 // de speerspullen (speer: true) ziet een stokspeler niet, en Hardwood sticks (stok: true) alleen hij; vuur: true ziet alleen Torch
 const MPC_REVIVE = ['zilverhart', 'bennu', 'phoenix'];   // de revive-items: alleen met een teamgenoot, of solo voor jezelf (mpcZhZien)
-function mpcWinkelVoorMij(q){ if (wijkAan() && !wijkTeKoop(q.k)) return false; if (pvp && pvp.dw && !q.duel) return false; if (q.kal && !kalAan()) return false; if (q.vuur) return mpVuur(); if (mpVuur()) return !q.speer && !q.stok; return stokAan() ? !q.speer : !q.stok; }   // het Duel: alleen wat duel: true heeft   // Silver Pride is van de stokken, de veren van de speer (ook solo)
+function mpcWinkelVoorMij(q){ if (q.proef && !q.proef()) return false; if (wijkAan() && !wijkTeKoop(q.k)) return false; if (pvp && pvp.dw && !q.duel) return false; if (q.kal && !kalAan()) return false; if (q.vuur) return mpVuur(); if (mpVuur()) return !q.speer && !q.stok; return stokAan() ? !q.speer : !q.stok; }   // het Duel: alleen wat duel: true heeft   // Silver Pride is van de stokken, de veren van de speer (ook solo)
 function mpcWinkelNiet(q, vast){
   const C = mpcWs(), K = C.koop, handVol = spear || spearFound || rugTrekT > 0;
   let r = null;
@@ -127423,7 +127525,7 @@ function mpcVerkoopPrijs(q){
 }
 // hoeveel je ervan hebt om te verkopen (0: niets, dan is er geen verkoopknop)
 // vaardigheden die je geleerd hebt (en Extra life) blijven van jou: niet te verkopen, niet in de verkoopstand
-const MPC_VERKOOP_NOOIT = ['missie', 'vuurdrank', 'helolie', 'kalgroot', 'kalpunt', 'dauw', 'fc', 'kracht', 'rond', 'opp', 'slot', 'tas', 'gk', 'slam', 'wijd', 'schok', 'stoot', 'stootsterk', 'stootbeide', 'stootvaart', 'ardhiroots', 'ardhibloom', 'pfmerk', 'pfwond', 'pfzweep', 'leven', 'geef'];
+const MPC_VERKOOP_NOOIT = ['missie', 'vuurdrank', 'helolie', 'kalgroot', 'kalpunt', 'dauw', 'fc', 'kracht', 'rond', 'opp', 'slot', 'dolkbreker', 'tas', 'gk', 'slam', 'wijd', 'schok', 'stoot', 'stootsterk', 'stootbeide', 'stootvaart', 'ardhiroots', 'ardhibloom', 'pfmerk', 'pfwond', 'pfzweep', 'leven', 'geef'];
 function mpcVerkoopbaar(q){ return !MPC_VERKOOP_NOOIT.includes(q.k); }
 function mpcVerkoopHeb(q){
   const K = mpcWs().koop;
@@ -127869,7 +127971,7 @@ function mpcInfoToon(){
 }
 // het plaatje van een artikel: de speren, de kalebas en Silver Pride uit hun eigen map, de rest uit items/winkel/ (Grok, in de stijl van de winkelspullen; de stokken zijn de echte stokken uit het spel)
 // een naam in plaats van 1: het plaatje van een ander artikel (de nieuwe upgrades van de kit hebben nog geen eigen plaatje)
-const MPC_IKOON_IMG = { tas: 1, fc: 1, kracht: 1, rond: 1, opp: 'fc', slot: 1, gif: 1, leven: 1, amulet: 1, hout: 1, klauw: 1, goud: 1, slam: 1, gk: 'slam', wijd: 'slam', schok: 'slam', stoot: 1, stootsterk: 'stoot', stootbeide: 'stoot', stootvaart: 'stoot', zwarefakkel: 1, iluvatar: 1, vuurdrank: 1, helolie: 1, kalgroot: 1, kalpunt: 1, dauw: 1, ardhi: 1, ardhiroots: 1, ardhibloom: 1, pfmerk: 1, pfwond: 1, pfzweep: 1 };
+const MPC_IKOON_IMG = { tas: 1, fc: 1, kracht: 1, rond: 1, opp: 'fc', slot: 1, dolkbreker: 1, gif: 1, leven: 1, amulet: 1, hout: 1, klauw: 1, goud: 1, slam: 1, gk: 'slam', wijd: 'slam', schok: 'slam', stoot: 1, stootsterk: 'stoot', stootbeide: 'stoot', stootvaart: 'stoot', zwarefakkel: 1, iluvatar: 1, vuurdrank: 1, helolie: 1, kalgroot: 1, kalpunt: 1, dauw: 1, ardhi: 1, ardhiroots: 1, ardhibloom: 1, pfmerk: 1, pfwond: 1, pfzweep: 1 };
 // Give 5 gold: de kleuren van een outfit als stipjes achter zijn naam. Mkuki uit zijn zones (broek, schort, riem), Outfit 1
 // is de skin zelf; de stoktribe: broek en leeuwenvacht
 const MPC_SET_KLEUR = { mk1: ['#3c3839', '#bb8e63', '#88231f'],
