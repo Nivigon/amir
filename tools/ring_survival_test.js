@@ -29,6 +29,7 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
     meld(krijgt ? r.lives === 2.1 && r.ring && r.ooit && r.tel.includes('21 / 30') : r.lives === 2 && !r.ring && r.tel === 'none', naam + ': een klap', r);
     if (krijgt){
       await p.waitForTimeout(500); await foto('spel');
+      await p.evaluate(() => invUIOpen()); await p.waitForTimeout(1200); await foto('tas'); await p.evaluate(() => invUIDicht());
       r = await p.evaluate(() => { const u = []; ringAf(0); invuln = 0; hurtPlayer(true, 1); u.push(lives); ringOmdoen('ijzer'); invuln = 0; hurtPlayer(true, 1); u.push(lives, tlog.potje ? tlog.potje.effect.ijzerRing : null); return u; });
       meld(r[0] === 1.1 && r[1] === 0.2, 'ring af kost 10, weer om 9', r);
       r = await p.evaluate(() => { lives = 2.1; const C = pvp.coop; C.goud = 50; C.inWinkel = true; const q = MPC_WINKEL.find(q => q.k === 'kalebas'), u = []; mpcWinkelKoop(q); u.push(lives, C.goud); mpcUndo(); u.push(lives, C.goud); C.inWinkel = false; return u; });

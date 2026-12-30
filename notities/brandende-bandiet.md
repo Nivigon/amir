@@ -45,7 +45,7 @@ Bak altijd beide sets: `bak.py [werkmap]` en `bak.py [werkmap] licht`.
 `tools/brandbandiet/bak.py` bakt de goedgekeurde film (v3, `tools/brandbandiet/film/`) om. De werkmap met de geknipte beelden staat op
 `/mnt/project-files/torch-finisher/bouw/`, de originelen van Grok in `karakters/amir/vuur/brandbandiet/bron/`. Het geluid staat in lagen in
 `tools/brandbandiet/film/geluid15.py` (in de werkmap draaien, daarna `tools/brandbandiet/geluid.py`): de klap en de inslag, de krachtkreet, het schroeien als de fakkel erin
-gaat, de steekvlam, het brandende vlees, de fakkel die uit de wond komt, de uitademing door zijn neus en de whoosh naar de vlam, elk met vier versies; `KEUS` zegt welke in het spel zit. De houten klap van een gewone slag speelt hier niet vanzelf (`vsTref` geeft
+gaat, de steekvlam, het brandende vlees, de fakkel die uit de wond komt, de uitademing door zijn neus en de whoosh naar de vlam, elk met vier versies; `KEUS` en `VOL` zijn de versies en volumes die Tom koos in de luisterproef (30-12-2026; 80 is gewoon, zijn neus staat op 8, de hartslag op 54 en het branden in de stilte, `gloei`, voorlopig op 40). De houten klap van een gewone slag speelt hier niet vanzelf (`vsTref` geeft
 bij de finisher `null` terug), daarom zit hij in de opname. Opnames in
 `karakters/amir/vuur/brandbandiet/bron/geluid/`. De kreet komt uit `amirpijn2` en `amirpijn4` op hun eigen toonhoogte: lager en trager klonk hij als een
 volwassen man (Tom, 29-12-2026).
@@ -53,10 +53,12 @@ volwassen man (Tom, 29-12-2026).
 **De timing** (Tom, 30-12-2026: "kijk er eens filmisch naar") staat in `tools/brandbandiet/regie.py`. Dat script zet de houdingen uit de film (`regie_film.json`) op een
 nieuwe tijdlijn en schrijft `regie.json` (ook `licht/`). Amir en de bandiet hebben elk hun eigen lijn. Vuur, stoom en rook lopen altijd op gewone snelheid. In seconden vanaf
 de treffer (`TR` = 0,56): treffer blijft even staan (0 tot 0,16), doorduwen en zware stap (tot 1,0), langzaam overeind tot oog in oog (tot 2,0), lange uitademing (2,3 tot 3,2),
-stilte met alleen de hartslag (`TH`, 3,2), whoosh en vlam (`TX`, 4,4), Amir kijkt heel even toe, tweede hand erbij en schrap (5,1), ruk (5,6), de bandiet kantelt traag en slaat neer (6,9).
-De hele film duurt 8,0 s. Tom, 30-12-2026: eerst uitademen, dan kort stil met alleen de hartslag, en dan pas de vlam en de versnelling; die drie lopen dus nooit in elkaar over.
+stilte met de hartslag en het zachte branden (`TH`, 3,2), direct daarin zijn zin "Moto... husema" (`ZIN`, 3,2 tot 4,8), gefluisterd en zonder schreeuw (Tom, 30-12-2026, na twee pogingen met een harde MA), driekwart seconde later whoosh en vlam (`TX`, 5,5). Op precies dat
+beeld komt Amir in beweging: tweede hand erbij en in een vloeiende beweging door in de ruk (6,0), de bandiet kantelt traag en slaat neer (7,3).
+De hele film duurt 8,4 s. Amir perst kort als hij versnelt en schreeuwt als de fakkel loskomt. "Moto husema" is Swahili voor "het vuur spreekt", de spreuk van de Mwenge (`notities/lore.md`).
+Tom, 30-12-2026: eerst uitademen, dan kort stil met alleen de hartslag, en dan pas de vlam en de versnelling; die drie lopen dus nooit in elkaar over.
 In de stilte is ook het vuur in zijn buik bijna uit en klopt het licht mee met de hartslag (`finHart`). Vanaf het overeind komen zakt al het andere geluid weg (`STIL` in
-`geluid15.py`), ook de muziek (`BRB.stil`, via `deurDemp`); op de vlam is alles in een keer terug. `BRB.adem` en `BRB.leun` laten Amir ademen en naar hem toe buigen. Na een wijziging in `regie.py` het geluid opnieuw maken: `geluid15.py`
+`geluid15.py`), ook de muziek (`BRB.stil`, via `deurDemp`); op de vlam is alles in een keer terug. `BRB.adem` en `BRB.leun` laten Amir ademen en naar hem toe buigen. De stoom spuit in twee stralen uit zijn neus schuin naar beneden: hij blaast met kracht, dus de stoom stijgt niet (Tom, 30-12-2026). Na een wijziging in `regie.py` het geluid opnieuw maken: `geluid15.py`
 leest de momenten uit `regie.json`. `ogen.py` maakt roze oogwit uit de clip weer wit. Test: `node tools/brandbandiet_test.js`.
 
 ## Hierna

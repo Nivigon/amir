@@ -4,6 +4,7 @@
 pfmerk.png: Marked Prey, het rode vaantje (design/speer/pathfinder/vaantje_3.png) aan een stokje.
 pfwond.png: Open Wound, een bloeddruppel met een glimlicht en een paar spatjes.
 pfzweep.png: Lashproof, een opgerolde zweep met een rode streep erdoor.
+dolkbreker.png: Dagger Breaker, een speerpunt door een gebroken dolk.
 Draaien: python3 tools/pf_upgrade_iconen.py, daarna python3 tools/gen-offline-manifest.py.
 """
 from PIL import Image, ImageDraw, ImageFilter
@@ -74,8 +75,30 @@ def zweep():
     return im.resize((N, N), Image.LANCZOS)
 
 
+def dolk():
+    # Dagger Breaker: een speerpunt die schuin omhoog door een gebroken dolk gaat
+    im = Image.new('RGBA', (N * S, N * S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    P = lambda pts: [(x * S, y * S) for x, y in pts]
+    rand, staal, licht = (30, 26, 34, 255), (150, 166, 184, 255), (226, 238, 248, 255)
+    # de twee helften van de dolk: links het heft, rechts de afgebroken kling
+    d.polygon(P([(12, 62), (22, 44), (66, 68), (58, 74), (62, 84)]), fill=staal, outline=rand, width=3 * S)
+    d.line(P([(8, 40), (28, 74)]), fill=rand, width=13 * S); d.line(P([(9, 42), (27, 72)]), fill=(196, 146, 62, 255), width=7 * S)
+    d.polygon(P([(96, 100), (104, 92), (102, 84), (152, 122), (92, 112)]), fill=staal, outline=rand, width=3 * S)
+    # de speer erdoorheen
+    d.line(P([(24, 146), (104, 56)]), fill=rand, width=16 * S); d.line(P([(26, 144), (104, 56)]), fill=(136, 86, 44, 255), width=10 * S)
+    d.line(P([(92, 70), (104, 56)]), fill=(176, 44, 34, 255), width=12 * S)
+    d.polygon(P([(146, 10), (124, 74), (106, 54), (88, 42)]), fill=(206, 218, 230, 255), outline=rand, width=4 * S)
+    d.polygon(P([(143, 14), (106, 54), (92, 43)]), fill=licht)
+    # vonken op de breuk
+    for (x0, y0, x1, y1) in [(76, 60, 68, 40), (98, 118, 104, 138), (60, 96, 46, 100), (116, 88, 134, 84)]:
+        d.line(P([(x0, y0), (x1, y1)]), fill=(150, 205, 255, 255), width=5 * S)
+    return im.resize((N, N), Image.LANCZOS)
+
+
 if __name__ == '__main__':
+    dolk().save(os.path.join(UIT, 'dolkbreker.png'))
     merk().save(os.path.join(UIT, 'pfmerk.png'))
     wond().save(os.path.join(UIT, 'pfwond.png'))
     zweep().save(os.path.join(UIT, 'pfzweep.png'))
-    print('items/winkel/pfmerk.png, pfwond.png en pfzweep.png gemaakt')
+    print('items/winkel/pfmerk.png, pfwond.png, pfzweep.png en dolkbreker.png gemaakt')

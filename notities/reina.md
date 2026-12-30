@@ -7,7 +7,7 @@ claude/rubywarden_naar_repo.md).
 
 ## De nieuwe Reina (REINA_N, 29-12-2026)
 
-Tom maakt haar opnieuw als derde elite op het niveau van N'dondo (donkergroene jurk, lichte hoofddoek). Er is nu een stuk om
+Tom maakt haar opnieuw als derde elite op het niveau van N'dondo (sinds 30-12-2026 een hekserige krijger in as: grijze versleten jurk, dofrode doek, roetzwarte kraag en broek). Er is nu een stuk om
 te voelen: **New Reina: Test 1** (Test Lab, Elite tests, Reina), de ren en de jab. De oude tests staan achter **Old Reina** in
 hetzelfde menu (`REINA_OUD_LEVELS`). Alles hieronder deze kop gaat over de oude Reina.
 
@@ -30,6 +30,9 @@ hetzelfde menu (`REINA_OUD_LEVELS`). Alles hieronder deze kop gaat over de oude 
   sprong die al in de clip zat, daar komt `boog` bij. Haar lijf schuift in de beelden naar voren: `schuif` zet dat aan het eind om.
 - **Het oude vrouwtje** (`REINA_N.oud`, standen `oud`, `wek`, `zak`): zo wacht ze, laag en gebogen. Binnen `wek` 4,2 Amir, of als
   je haar slaat, laadt ze op en barst ze los. Na twee of drie aanvallen (zak `na`) zakt ze terug en is ze even open (`open`).
+- **Haar robijnen** geven altijd een beetje licht (`REINA_GLOED`, `reinaNGloed`): een zachte rode gloed die langzaam ademt, en fel als ze
+  oplaadt. De plek staat per beeld in `nieuw.json` (`rob`: x en y vanaf haar voeten, grootte 0 tot 1). Een gebakken vlek, geen filter,
+  zodat het op een Chromebook niets kost.
 - **De zandveeg** (`REINA_N.veeg`, stand `veeg`, `reinaNVeeg`, `reinaNVeegStap`; Tom koos variant B, 30-12-2026): 3,1 s. Schild neer
   0,6 s (klap op de grond), langzaam de andere kant op kijken en plots terug 1,3 s, dan in een haal rond 1,2 s. Vanaf 2,6 tot 4,7
   Amir: de eerste keer altijd, daarna een op de drie (zak), en als antwoord op een worp. `hang` maakt het wegkijken soms iets korter
@@ -39,6 +42,8 @@ hetzelfde menu (`REINA_OUD_LEVELS`). Alles hieronder deze kop gaat over de oude 
   (`rond`): 1 Amir jouw kant op en 1,7 achter haar. Tijdens de draai liggen zeven van de tien pluimen achter haar (`reinaWolkVoor`), zodat
   je haar rug ziet draaien; daarna sluit hij. Twee flitsen: de dunk. Een flits: de jab (staat Amir ver, dan sprint ze eerst).
   Raak je haar erin, dan telt het dubbel en zakt ze open in tot het oude vrouwtje; dunt de wolk uit, dan ook.
+- **Haar stem**: aankondiging, kreten, kreunen en dood zoals de oude. Raakt ze Amir, dan soms "Stay down" (dunk) of "Your knees are shaking"
+  (zijn laatste leven), via `reinaTaunt`. In de wolk geraakt vloekt ze of schreeuwt ze van de pijn, om de beurt. Nog ongebruikt: `brul` en `karfi`.
 - **Nog niet**: geraakt en dood (een flits en een duwtje; op is ze na 2 s weer terug, zonder goud of
   kill), de andere aanvallen. Die komen pas als Tom de jab goedkeurt; dan ook de Grok-originelen in `bron/`.
 - **Test**: `node tools/reina_nieuw_test.js [map] [kort | veeg]`.

@@ -24,6 +24,7 @@ De velden met een langere uitleg staan in `notities/velden.md`; hieronder kort.
 | `brekerKeuze` | `true`: op het keuzescherm (en na R) met of zonder schildbreker: de Shield Piercer, of de stokken als schildbreker. Zonder dit veld is de schildbreker er altijd: de Shield Piercer of de Gold King sticks (`brekerNu`). Met dit veld en zonder schildbreker breekt niets de kooi als hij gedekt is; met telt elke stok (Test 109, notities/kooiman-bang.md) |
 | `geestspeer` | `true`: je speer is de elite speer Golden Opportunity (GS, Test 114), met rechtsonder het paneel Spear: tune |
 | `ringen` | de ringen die Amir in dit level draagt, hooguit twee; nu alleen `['raaf']` bij de vuurspuwer (`ROSA`, Mwenge 14, zie `notities/ring-of-ravens.md`) |
+| `equip` | wat je op het draagscherm bij de start al hebt (het scherm zelf is er overal): `{ tas: 4, wards: [...], trinkets: ['grisgris'], spul: { bones: 1 }, kalebas: 1 }` (Test 121, `notities/equip-slots.md`) |
 | `ringAan` | ringen uit `RING.soort` die je bij de start om hebt en in de tas af kunt doen, zoals `['ijzer']` (Test 120, `notities/levens-tienden.md`) |
 | `tienden` | `true`: een leven leest als 10 health, met een getal naast de hartjes (`TIEN`, Test 120) |
 | `wachtTune` | `true`: rechtsonder het paneel Guard: tune met de schuiven van de vechtende stadswacht (WV, Test 113) |
@@ -163,6 +164,7 @@ De velden met een langere uitleg staan in `notities/velden.md`; hieronder kort.
 | `rolWorp` | `true`: de rol-worp ook in een tutorial (in `TUT_LEVELS` staat hij anders uit, `tutAan`); hoort bij `stof: true` (The Blind Strike, The Snake Pit) |
 | `rolLes` | `true`: de rol-worp leren: een timingbalk boven Amir tijdens de rol, een tikje en een tingel, en een grotere ster bij het perfecte venster (`ROL_LES`, The Blind Strike) |
 | `fcLes` | `true`: de draaislag van Full Circle staat aan buiten Co-op, voor de les (`fcModus`, Test 115 en 116), met de gouden ring |
+| `kitKeuze` | `true`: op het keuzescherm ook de spullen van Duka kiezen die je al gekocht hebt (`kitKeuzeAan`, `kitNu`, `duoKeuze.kit`; Joyembe: Test 2), zie "Het keuzescherm". Zonder keuze heb je de kit van Survival |
 | `fcProef` | `true`: de bandiet en de schildbandiet komen om de beurt om Full Circle op te oefenen (`FC_PROEF`, Test 116) |
 | `hinderlagen` | de hinderlaag van Co-op: `[{x, vecht, shots: [{x, h, t, poort, deur, kelder}]}]`, een lijn op `x` tot het hele team er levend is, dan de regie langs de shots en het gevecht; een spawn met `hl` en `shot` komt binnen op zijn shot (alleen de Co-op episode The Smugglers' Cellar, zie `notities/multiplayer.md`) |
 | `banSheet` | `true`: de gewone bandiet uit sprite sheets in plaats van losse frames (`BAN_SHEET`, alleen Test 107, zie `notities/sprite-sheets.md`) |
@@ -256,6 +258,11 @@ bij het volgende level twee dingen in `#duokeuze`, en Reinier ook (`reiKies`):
   komen terug uit `_wapenOud`. De fakkel krijgt het vuur van Mwenge 13 met `basis: true`: zonder de drie schouderupgrades,
   zoals aan het begin van Survival. Speren oprapen kan alleen met de speer (`stokGeenSperen`).
 - **Amir:** Lives of Invulnerable (`duoKeuze.onst`, `onstKeuzeAan`). Dit gaat voor `onsterfelijk: true` in het level.
+- **Duka's wares** (alleen met `kitKeuze`, Joyembe: Test 2): kaarten met de wapens, upgrades en charms uit de winkel (`MPC_WINKEL`) die bij het
+  gekozen wapen horen (`kitWaren`, `kitTeken`). `kitKies` volgt de regels van de winkel: wat nodig is komt mee (Lion Claw neemt Hardwood mee), wat niet
+  samen kan gaat eruit, een ding met trappen klik je door, en een derde speciale speer neemt het Extra spear slot mee. `kitBouw` (in `wapenKeuzeLevel`) zet
+  de keuze in `kitNu`, en `mpKoop` geeft die buiten Multiplayer terug alsof hij gekocht is. Niet erbij: revive, voorraad, en van de kalebas alleen
+  Strong brew. Een nieuw ding in de winkel staat er vanzelf bij; leest het `pvp.coop.koop` in plaats van `mpKoop()`, dan doet het hier niets.
 
 Een level dat zelf een wapen heeft (`stokken` of `vuur`) of `wapenKeuze: false` vraagt geen wapen: een Mwenge-level geeft dus
 vanzelf de vuurspuwer en een stoklevel de stokken. De rest van de rijen (de instellingen van een los level) staat eronder. De

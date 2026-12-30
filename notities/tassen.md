@@ -63,6 +63,7 @@ een smal houten paneel rechts naast de tas (`.invpaneel`), met de speren of stok
 - **Oude standen**: een `K.tas` van voor de tassen telde gekochte plekken (2 + n). `mpTerugNaLos` zet zo'n stand (zonder
   `tasV: 2`) om met `tasVanOud`: de kleinste tas waar alles in past (3 plekken wordt de Cloth Bundle, 5 de Ochre Pouch, 7
   of 8 de Trader's Sack).
+- Sinds 30-12-2026 staat hier overal het draagscherm in plaats van dit paneel, dat verborgen in de code blijft: `notities/equip-slots.md`.
 - **De uitrusting** (in het paneel naast de tas, zie "Het tasscherm" hierboven): onder de speren (`INV_UITRUST`, `#invuitrust`,
   `invUitrustToon`) een vak per ding dat je draagt, in de stijl van de speerkaarten (`.invspeer.invuit`): de tas en het amulet
   (`notities/amulet.md`). Klik toont de uitleg (`invUit`, `invUitInfo`), en de knop als de regel er een heeft (`knop`, het amulet:

@@ -5,13 +5,19 @@ The Dye Yard (de hof van Kofara), om vrij in rond te lopen. Geen vijanden, geen 
 
 ## Wat er staat, van links naar rechts
 
-De stadspoort met een wacht, een kraam, het pakhuis met een galerij, de trap omlaag, de lage steiger met de vrachtboot erachter, de kade met de
+De stadspoort met een wacht, een kraam, het pakhuis met een galerij, een rechte muur met een luifel en een opstapje omlaag, de lage steiger met de vrachtboot erachter, de kade met de
 watermolen (het rad draait door een gleuf in de kade), en de trap weer omhoog.
 
 - **Hoogtes.** Drie loopvlakken: de galerij, de straat en de kade, en de steiger (net zo laag als de hofvloer van The Dye Yard). De steiger is
   net zo diep als de gewone vloer, en Amirs voeten staan er even ver van de rand als op straat (`HAVEN.dek`). Twee varianten, met de knop `Jetty` linksboven (`hvGrond`), tot Tom kiest: `Wood` (standaard,
   `steiger.webp`: planken in de lengte, en `steiger_onder.webp`: de balk, schoren en palen van de eerste steiger) en `Ground` (`straat.webp`, en eronder loopt de aarde door tot onderin beeld, zonder water). Onder de kade loop je door.
-- **Onder de trappen** ligt gewone stadsgrond met een zandstenen zijkant naar het water (`grondvoet.webp`: `straat_onder` plus `kop_C` van een kleiterras, in de kleur van de stad),
+- **De muur links** (`hvWal`, platen `wal.webp` en `opstap.webp`, `HAVEN.wal`; in plaats van de linker trap): de straat houdt recht op (`rand`), met in de zijkant een deur onder een luifel.
+  Omhoog: opstapje, luifel, straat; omlaag: van de rand lopen, of twee keer omlaag. `vhGrond` maakt er links een sprong van, en `hvStap` houdt hem voor de muur (`voet`).
+  De drempel ligt op de looplijn (voeten 2,148) en de steen staat achteraan, zoals de kisten: je loopt er voorlangs. Een ding op de steiger hoort nooit op de looplijn zelf.
+  De straat loopt door tot 11,35, zodat het gebouw aan de overkant (`huizen_l`) erop staat. De plaat komt uit `tools/haven_wal_bak.py`.
+- **De deur in de muur** hoort bij het pakhuis erboven: de waterdraagster gaat er beneden in en komt boven door de pakhuisdeur uit, en andersom (`stadLopers.wd.gang`, `wdGang`, acts `zijin` en `zijuit`).
+  Amir kan er nog niet in; er is plaats voor een kamer erachter (idee van Tom, voor Survival of een deelmissie).
+- **Onder de rechter trap** ligt gewone stadsgrond met een zandstenen zijkant naar het water (`grondvoet.webp`: `straat_onder` plus `kop_C` van een kleiterras, in de kleur van de stad),
   naar onderen donker. Naast de trappen de begraven poort en voorraadkamer van de hof (`aarde_links`, `aarde_rechts`).
 - **Zwarte voorlaag** (`HAVEN.voor`, aan het eind van `hvVoor`): silhouetten van de spullen van de haven, met de schuif van `VHV.par`. Alleen bij de trappen: losse palen midden voor de steiger lazen als zwarte stompen.
 - **De rand van het level** (`rand`) telt in pixels, de haven in Amir: op een groot scherm hield `rand: 2000` hem onder de rechter trap tegen. Nu 6000; `loop` is de echte grens.
@@ -19,18 +25,20 @@ watermolen (het rad draait door een gleuf in de kade), en de trap weer omhoog.
   Lopend blijf je aan boord (`HAVEN.reling`, in `hvStap`). Bij de loopplank (`HAVEN.plank`, met een pijl) zak je met een keer omlaag op de steiger; de rest van het dek is dicht.
   De plank is voorlopig: een stuk van de kajuitdeur, geen eigen Grok-plaat.
 - **Balen en kisten** (`balen.webp`, `kist.webp`, bron `balenkist`) hebben een zichtbaar bovenvlak, zoals het rieten dak van een kraam. Zijn voeten staan ongeveer 0,11 Amir onder de achterrand; verander je de hoogte bij `hvProp`, pas dan de vloer in `HAVEN.vloeren` mee aan.
-- **Routes.** Beide trappen; kist, dek, balen, kajuit, kade; de tafel van de kraam, het dak van de kraam, de galerij. Twee keer omlaag zakt erdoor, behalve op het dek van de boot.
+- **Routes.** De luifel links, de trap rechts; kist, dek, balen, kajuit, kade; de tafel van de kraam, het dak van de kraam, de galerij. Twee keer omlaag zakt erdoor, behalve op het dek van de boot.
 - **Deuren.** Binnen is het net als buiten: twee vloeren met een ladder, en de twee deuren recht boven elkaar. Het pakhuis: de straatdeur onder, het laadluik boven.
   De molen: de deur aan de steiger onder, die op de kade boven.
 - **Het rad** (`rad.webp`) is een open rad met tien losse, dichte bakken (`waterbak.webp`). Elke bak hangt met zijn ring aan een pen en is een slinger (`hvBakkenStap`): hij zwaait, loopt vol onder de straal
   en kantelt bij `HAVEN.rad.kantel` om leeg te gieten. Hij giet naar rechts, van het rad af; daarom staat de rechter pijler op 28,02 en loopt de gleuf tot 28,4, anders zit het gieten erachter.
-- **De straal** (`hvVal`) valt vóór het rad langs, in het vlak van de bakken. Hij bestaat uit twaalf smalle stroken (`kol`, `HAVEN.straal.n`) die elk hun eigen weg vallen: schuift een bak eronder, dan vangt de rand ze een voor een
-  af en valt de rest er nog naast. Wat afgesneden is (`los`) valt verder. Het water duwt de bak scheef aan de kant waar het in valt, en de eerste klap geeft hem een zet. Is hij vol, dan loopt het over de lage kant langs de duigen (`hvOverTeken`).
+- **De straal** (`hvVal`) valt vóór het rad langs, in het vlak van de bakken, en gaat in zijn geheel in een bak of er in zijn geheel langs. Hangt een bak onder meer dan de
+  helft van de straal, dan vangt hij alles (`vast`); de onderkant buigt in ongeveer 0,2 s naar de bak toe of ervan weg (`mx`, `mb`, `HAVEN.straal.om`) en het spat van de rand. Wat er al onder
+  viel gaat als los stuk verder (`los`). Kop en staart vallen met de zwaartekracht (`HAVEN.straal.val`), dus steeds sneller; de plons komt pas als de kop het water raakt.
+- Het begin en het einde zijn eigen platen uit een tweede clip (kraan dicht, kraan open): `val_kop.webp` en `val_staart.webp`, acht beelden elk (`valeind` in `tools/haven_bak.py`).
 - `hvKroon` is de plons zonder het stukje straal uit de clip. In een bak dekt de rand van de bak hem af (`hvSpatTeken`).
 - **Leeggieten** (`hvGietTeken`): een lint (`hvLint`) om de lip heen en in een boog omlaag; de plons komt pas als de voorkant het water raakt. Druppels: `hvDrup`, met een kringetje (`hvKring`) waar ze het water raken.
 - Het eerste rad draait alleen nog binnen, op de as (`tandrad.webp`).
 - **Het vallende water** komt uit een Grok-clip op zwart: `val_straal.webp` en `val_plons.webp`, elk 24 beelden in een lus, op halve snelheid (`valwater` in `tools/haven_bak.py`). `hvVel` tekent een beeld, `hvStraal` een straal van elke
-  lengte, `hvValTeken` de straal uit de goot (plakje voor plakje: hoeveel stroken van `hvVal` er op een hoogte vallen is de breedte, een los einde loopt uit in een punt; eerst op een eigen doek, anders zie je ribbels), `hvDun` water dat naar onderen dun wordt (overlopen en druipen). Onder de kade tekent `hvRadPlons` de plons en de nevel.
+  lengte, `hvValTeken` de straal uit de goot (plakje voor plakje, eerst op een eigen doek, anders zie je ribbels; het lijf loopt onder de kop smal uit), `hvDun` water dat naar onderen dun wordt (overlopen en druipen). Onder de kade tekent `hvRadPlons` de plons en de nevel.
 - **Het water.** In de molen zet E bij het tandrad de sluis dicht of open: het water uit de goot stopt van boven af, het rad loopt langzaam uit en komt weer op gang.
 
 ## Hoe de code werkt
@@ -50,30 +58,46 @@ watermolen (het rad draait door een gleuf in de kade), en de trap weer omhoog.
 
 ## Het geheim
 
-`HAVEN.geheim`, `hvG` (de stand: `null`, `'bak'` of `'kamer'`) en de functies `hvG...`.
+`HAVEN.geheim`, `hvG` (de stand: `null`, `'bak'`, `'val'` of `'kamer'`), `hvGZ` (hoe doorzichtig alles ervoor is, 0 tot 1) en de functies `hvG...`.
 
-- Bak 3 heeft een gouden spijker in de band (in `hvBakTeken`). Alleen in die bak kun je springen. Je bent dan uit beeld en rijdt mee; springen haalt
-  je er weer uit zolang de bak boven de kade is (`hvGSprong`). Helt hij onderin verder dan `kiep` graden, dan val je in de ruimte.
-- Het spijkertje is er maar een op de `ronde` (7) rondes, in Stad 27 een op de `rondeTest` (2): `hvGNagel` wisselt het onder water. Zonder spijkertje kun je er niet in.
-- De ruimte ligt achter de muur naast de trap (`kamer`, `vloer`). `hvGTeken` tekent hem alleen op het scherm van wie erin zit; `hvVoor` maakt daar de
-  muur doorzichtig (`muur`).
+- Bak 3 heeft een gouden spijker in de band (in `hvBakTeken`). Alleen in die bak kun je springen (`hvGOpen`; in Stad 27 in alle tien, zodat Tom niet hoeft te wachten; `hvGB` is de bak waar hij in zit), met een plons (`plons.mp3`, druppels en een kroon). Je zit er dan
+  gehurkt in en steekt er met je hoofd bovenuit; springen haalt je er weer uit zolang de bak boven de kade is (`hvGSprong`).
+- In `'bak'` en `'val'` tekent de haven Amir zelf (`hvGAmir`, met het beeld uit `hvGBeeld`): achter de bak, de kade en de pilaar. De gewone Amir is dan weg (`exeAmirWeg`).
+- In de ruimte loopt en springt hij gewoon; `kop` houdt zijn hoofd onder het plafond. `muur` houdt hem een halve lijfbreedte voor de rechter muur. De lage vloer geldt alleen binnen de ruimte (`hvGBinnen` in `vhGrond`), anders zakken de mensen op de steiger mee.
+- Met Amir erin kantelt de bak onderin niet vanzelf. Tussen de hoeken van `raam` (ongeveer 1 s, Tom 30-12-2026) kan hij eruit: naar rechts en springen tegelijk (`hvGSprong`, `hvGRechts`).
+  Mwenge rolt in zijn eigen koprol: `HV_VUUR` zegt bij elk beeld van Amirs rol welk beeld van hem dezelfde houding heeft, en hoe ver hij daarin voorover hangt.
+  Test iets nieuws hier altijd met allebei. Zijn vlam is uit zodra hij onder water is geweest.
+  Het enige teken is een rimpel in het water vlak voor de muur (`rimpel`, in `hvKring`). Dan pas slaat de bak om (`hvGKiep`, maten in `HV_KIEP`), gaat er een plens water mee (`hvGGolf`) en verschijnt de opening.
+- Springt hij niet, dan draait hij onder water door, met de muur gewoon dicht, en vanaf de hoek `uitstap` kiept de bak hem links boven de kade weer op straat (`hvG.kant` -1). Daar rolt hij verder met de gewone rol.
+- Kopje onder (`hvGLucht`, maten in `lucht`): boven het water knappen vier luchtbellen een voor een, dan staat er "No air!" en kost het hem een half leven. Een keer per rit, en nooit zijn laatste.
+- `hvGVal`: door het gat naar de balen (`balen`), met de beelden van zijn gewone koprol (`hvG.rf`, `ROL`) eroverheen tot op de vloer, en het water van zich af schudden.
+  De druppels en het stof in de ruimte zelf zijn `hvGD`. De camera (`updateCamera`) is er iets eerder dan hij.
+- Het spijkertje is er maar een op de `ronde` (7) rondes, in Stad 27 een op de `rondeTest` (2): `hvGNagel` wisselt het onder water. Zonder spijkertje kun je er niet in, behalve in Stad 27.
+- De ruimte (`kamer`, `vloer`, `top`) ligt rechts van het water, achter de pilaar en de trapmuur. `hvGBak` bakt hem een keer uit een geschilderde plaat met diepte
+  (`schuilplek.webp`, Grok; een smokkelaarsplek met balen, een deur en een olielampje). `hvGLicht` laat het lampje flakkeren en het water over het plafond spelen.
+  `hvGZ` laat hem pas opkomen als hij springt; de pilaar en de trapmuur (`hvVoor`, met hetzelfde masker) worden dan doorzichtig.
+- Buiten valt weg als hij binnen is (`hvGDk`, maten in `donker`; Tom koos dit op 30-12-2026): `stil` (2) seconden is alles buiten de ruimte zwart, dan komt het in `op` (1,6) seconden
+  terug als donkere schaduw. De mensen en teamgenoten blijven licht: wie ze tekent geeft beeld en plek door aan `hvGLijf`, en `hvGDonkerTeken` knipt ze uit het donker.
+  Zet je hier nieuwe mensen neer die een eigen tekenfunctie hebben, roep dan ook daar `hvGLijf` aan. Geen `ctx.filter` gebruiken, dat was veel te traag.
+  Het geluid van het rad is er gedempt, net als in de molen (`hvKlVer`, `binnen: 3`).
+- Op de balen kun je staan (`berg`: van, tot en de linker grens): een vloer in `hvPlats` die er alleen is voor wie in de ruimte zit. Op de vloer houden ze hem tegen.
 - De kist staat in het level als `kisten: [{x: 0, geheim: true}]`. `hvGStap` zet hem op zijn plek, omdat die van de schaal van het scherm afhangt.
-  Alleen wie in de ruimte is kan hem zien en openen.
-- Het luik (`hvGLuik`, E) komt uit in de molen, beneden (`uit`).
-- Samen: het veld `vb` in de spelerstand (1 in de bak, 2 in de ruimte). `hvGAnderWeg` laat hem en zijn schaduw weg, behalve als je er zelf ook zit.
+  Alleen wie in de ruimte is kan hem openen; je ziet hem samen met de ruimte opkomen.
+- De deur (`hvGLuik`, E) komt uit in de molen, beneden (`uit`).
+- Samen: het veld `vb` in de spelerstand (1 in de bak en tijdens het vallen, 2 in de ruimte). `hvGAnderWeg` laat hem en zijn schaduw weg, behalve als je er zelf ook zit.
   Stad 27 hangt nog niet aan een Co-op map, dus dit is met losse standen getest, niet in een echt potje. De hoek van het rad loopt nog niet gelijk
   tussen spelers.
 
 ## Assets
 
 `python3 tools/haven_bak.py` maakt alles in `design/stad/haven/` uit de zes Grok-platen in `bron/` en stukken van The Dye Yard (of een deel: `gebouwen`, `boot`,
-`steiger`, `grond`, `spullen`, `valwater`, `voorlaag`, `verte`, `water`, `golven`). Daarna `tools/gen-offline-manifest.py`.
+`steiger`, `grond`, `spullen`, `valwater`, `valeind`, `voorlaag`, `verte`, `water`, `golven`). Daarna `tools/gen-offline-manifest.py`.
 
 Een spelbeeld van Kofara als enige referentie gaf Grok meteen de goede stijl. Voor losse spullen werkte "flat orthographic front elevation like a stage prop cut out of board".
 
 ## Nakijken
 
-`node tools/haven_test.js` (of een deel: `lopen`, `springen`, `boot`, `geluid`, `deuren`, `geheim`), en `node tools/haven_test.js foto <map>` voor schermbeelden bij dag, avond en nacht.
+`node tools/haven_test.js` (of een deel: `lopen`, `springen`, `boot`, `geluid`, `deuren`, `geheim`, `mwenge`), en `node tools/haven_test.js foto <map>` voor schermbeelden bij dag, avond en nacht.
 De maten van de hof zijn gedeeld: draai na een wijziging aan `vh`-functies ook `tools/verfhof_test.js`.
 
 ## Het geluid van het rad
@@ -87,6 +111,7 @@ De maten van de hof zijn gedeeld: draai na een wijziging aan `vh`-functies ook `
 | `rad` (lus) | zolang het rad draait; trager en zachter als het uitloopt (sluis dicht) |
 | `leeg` | een keer per bak die begint te gieten |
 | `piep` | op het keerpunt van een flinke zwaai, hooguit eens per 2,6 s |
+| `plons` | als je in de bak met het spijkertje springt (versie 4 van vier, gekozen door Claude) |
 
 - Bij het rad (tot 2 Amir) op volle sterkte, daarna zachter. Binnen in de molen gedempt, met vooral het hout; in het pakhuis bijna niets.
 - De knop `Wheel sound` linksboven opent de schuiven (`hvMixZet`): een per geluid en `Total`. De standen blijven bewaard in de browser
