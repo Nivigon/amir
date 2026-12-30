@@ -34891,7 +34891,7 @@ function rosaKomt(van){
 // aanvliegen (rosaKomt), zonder scene.
 // kijk: zo lang krast ze eerst; weg: haar vlucht omhoog; flits: de twee klappen (s na het begin); boog: de vlucht om hem heen; pad: punten in Amir naast hem en
 // hoog; vol en uit: zo lang een flits vol licht is en hoe snel hij uitdooft; boom: [hoog in Amir]; zit: de takken [naast het midden in breedtes, hoog in hoogtes]
-const RKIES = { kijk: 0.8, weg: 1.2, flits: [2.7, 5], boog: 2, weguit: [[0.5, 0.75], [1.1, 1.8], [0.9, 3.4], [0.2, 5.2]],
+const RKIES = { kijk: 2, weg: 1.4, donker: 4.2, rommel: [[0.5, 0.3, 0.5], [2.5, 0.5, 0.58], [6.3, 0.42, 0.5], [9.4, 0.32, 0.46]], flits: [4.7, 7.2], boog: 2, weguit: [[0.5, 0.75], [1.1, 1.8], [0.9, 3.4], [0.2, 5.2]],
   pad: [[0.15, 2.75], [1.3, 2.3], [1.9, 1.2], [0.6, 0.5], [-1.2, 0.65], [-1.75, 1.6], [-0.7, 2.3], [0.6, 1.9]], vol: 0.3, uit: 0.42, boom: 3.75, zoom: 1.28, dicht: 1.75, na: 2.1,
   tekst: ['A raven flutters into sight.', 'It is bound to you.'], zit: [[-0.419,0.684], [-0.345,0.6], [-0.365,0.499], [-0.263,0.664], [-0.23,0.753], [-0.139,0.831], [-0.115,0.709], [-0.195,0.7], [-0.032,0.781], [0.03,0.925], [0.112,0.946], [0.136,0.799], [0.191,0.729], [0.311,0.721], [0.386,0.709], [0.454,0.669], [0.257,0.521], [0.365,0.543], [-0.054,0.635], [-0.475,0.548]] };
 let rkies = null, rkIm = null, rkBak = null;
@@ -34903,6 +34903,7 @@ function rosaKiest(){
   if (!rkIm){ rkIm = {}; for (const [k, b] of [['boom', 'design/savanne/vegetatie/dood_breed.png'], ['camera', RAAF.dir + 'camera.webp'], ['opzij', RAAF.dir + 'opzij.webp'], ['idle', RAAF.dir + 'idle.webp']]){ rkIm[k] = new Image(); rkIm[k].src = b; } }
   setTimeout(() => { if (rkies && invUIAan) invUIDicht(); }, 500);   // de tas gaat vanzelf dicht: je moet haar zien
 }
+// donker: zo lang doet de lucht erover om dicht te trekken; rommel: gerommel in de verte [s, volume, snelheid], met een zachte gloed in de wolken
 // zoom en dicht: hoe ver de camera erheen kruipt, en bij de landing; na: zo lang na de landing breekt de lucht weer open
 // een keer klaarzetten: de boom als zwart silhouet, en de wolkenbank donker en van binnen verlicht
 function rkKlaar(){
@@ -34934,8 +34935,10 @@ function rosaKiesStap(dt){
   rkKlaar(); if (invUIAan) return;
   const R = rosaJ, A = islotA(), D = Math.min(dt, 0.05), voet = ph * nowScale(), px = playerX(); K.t += D;
   const vl = K.land >= 0 ? K.t - K.land : -1, over = vl > RKIES.na;
-  K.donker += ((over ? 0 : 1) - K.donker) * Math.min(1, D * (over ? 1.7 : 2)); if (over && K.donker < 0.02) K.donker = 0;
+  if (over) K.donker -= K.donker * Math.min(1, D * 1.7); else K.donker = rkZacht(K.t / RKIES.donker); if (over && K.donker < 0.02) K.donker = 0;
   { const w = 2.2, doel = over ? 0 : K.fase === 'land' ? (RKIES.dicht - 1) / (RKIES.zoom - 1) : 1; K.zoomV += (w * w * (doel - K.zoom) - 2 * w * K.zoomV) * D; K.zoom += K.zoomV * D; }   // een veer zonder doorschieten: vloeiend erheen en terug
+  const G = RKIES.rommel[K.rom || 0]; if (G && K.t >= G[0]){ K.rom = (K.rom || 0) + 1; K.romT = K.t; koeKlink('impundulu/donder', G[1], px + (K.rom % 2 ? 1.5 : -1.5) * A, G[2]); }   // gerommel in de verte
+  if (K.romT !== undefined && K.t - K.romT < 2.2) shake = Math.max(shake, 0.02);
   if (K.klap < 2 && K.t >= RKIES.flits[K.klap]){    // een donderslag
     K.klap++; K.zaad = Math.random() * 99; shake = Math.max(shake, 0.3); koeKlink('impundulu/donder', K.klap > 1 ? 1 : 0.85, px, K.klap > 1 ? 0.9 : 1);
     if (K.klap === 1) K.x = px;
@@ -34978,7 +34981,7 @@ function rosaKiesAchter(cx, scale, groundY){        // vlak voor Amir getekend w
   const L = ctx.createLinearGradient(0, 0, 0, h); L.addColorStop(0, `rgba(30,37,54,${0.97 * d})`); L.addColorStop(0.5, `rgba(66,78,106,${0.86 * d})`); L.addColorStop(0.78, `rgba(62,70,94,${0.72 * d})`); L.addColorStop(1, `rgba(10,10,18,${0.66 * d})`); ctx.fillStyle = L; ctx.fillRect(0, 0, w, h);
   if (rkBak){                                        // de wolken zakken van boven binnen en drijven door
     const hw = h * 0.5, bw = hw * 1600 / 420, x0 = -(K.t * 0.03 * w) % bw, y0 = -hw * (0.06 + 0.9 * (1 - rkZacht(d * 1.1)));
-    for (const [im, a] of [[rkBak.wolk, Math.min(1, d * 1.4)], [rkBak.licht, 0.75 * f]]){ if (a < 0.01) continue; ctx.globalAlpha = a; for (let q = x0; q < w; q += bw) ctx.drawImage(im, q, y0, bw + 1, hw); }
+    for (const [im, a] of [[rkBak.wolk, Math.min(1, d * 1.4)], [rkBak.licht, Math.max(0.75 * f, K.romT === undefined ? 0 : 0.2 * d * rkZacht((K.t - K.romT) / 0.35) * (1 - rkZacht((K.t - K.romT - 0.35) / 1.5)))]]){ if (a < 0.01) continue; ctx.globalAlpha = a; for (let q = x0; q < w; q += bw) ctx.drawImage(im, q, y0, bw + 1, hw); }
     ctx.globalAlpha = 1;
   }
   ctx.restore();

@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 30-12-2026 | De Mysterious Ring bind je in Survival alleen tussen de rondes, op een speciale plek of bij iemand (wie of waar kiest Tom nog; advies: Bibi Shani). Het onweer trekt trager dicht, met gerommel in de verte | Tom: het is een epic, de cinematic moet waarde hebben | notities/ring-of-ravens.md |
 | 30-12-2026 | Ring of Ravens omdoen: de versie met schaduwvleugels is afgekeurd; nu onweer, twee donderslagen, een kale boom vol raven die er niet staat en twee regels tekst (voorstel, nog niet goedgekeurd) | Tom: het voelde suf, niet episch of bijzonder; laat het weer omslaan | notities/ring-of-ravens.md |
 | 30-12-2026 | De Ring of Ravens in Co-op: het team rolt erom, hij kan ook vallen als een teamgenoot Joyembe de laatste klap gaf, en de knikkerzak van de koper van de envelop telt. De kans zelf, en of de ring eerst geactiveerd moet worden, zijn nog open | Tom koos drie keer het voorstel; bij de kans vroeg hij eerst hoe sterk de ring is | notities/joyembe-overal.md |
 | 30-12-2026 | Het gevecht van Joyembe: Test 2 (bewaking, jagende Rosa, ringdrop) mag naar Survival en Co-op zoals het is. Claude Code bouwt het en overlegt met Tom over de dropkans | Tom: "ik denk dat hij live kan zoals hij nu is" | notities/joyembe-overal.md |
