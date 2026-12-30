@@ -5,6 +5,8 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 30-12-2026 | Brinta (werknaam), een nieuwe elite: een oude dierenhandelaar met een brandijzer. Haar slang is een huisdier dat ze in een zak gooit: 4 levens, gaat niet dood maar kruipt terug in de zak, en zij moet die eerst oprapen (dan is ze open; die oplossing is een keuze van Claude). Eerst de kleinste versie in Brinta: Test 1, met voorlopige beelden | Tom: hij wil zo snel mogelijk naar een test, en haar slang mag niet te snel kapot | notities/brinta.md |
+| 30-12-2026 | Het eigen ontwerp van de slang van Brinta (de stekeladder) ligt stil; tot die tijd is het de zandslang in dezelfde kleuren | Tom: het ontwerp laten we even zitten, een recolor is genoeg voor de test | notities/brinta.md |
 | 30-12-2026 | De designer kan Survival solo beginnen met de Iron Ring en 30 health, met een vinkje in de lobby (blok Shop); telt niet voor de highscores | Tom wil de ring ook daar testen | notities/levens-tienden.md |
 | 30-12-2026 | In de haven ligt de drempel van de deur in de muur op de looplijn, en staat het opstapje achteraan op de steiger, zodat je er voorlangs loopt | Tom: de deur stond van het pad af, en je liep door de steen heen | notities/haven.md |
 | 30-12-2026 | Een testlevel met alleen de winkels, deur na deur (Stad 28), naast Stad 23 | Tom: dan voel ik het even | notities/kamers.md |
