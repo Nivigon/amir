@@ -58,7 +58,10 @@ In Stad 23 staan voorbij de drie hutten twee huizen (Ishmul), twee koepelhutten 
 van Duka en Bibi Shani. Het is dezelfde winkel als de gewone (`winkelMan`, `winkelGeheim`, `dukaBetrap`, het scherm `WKK`), alleen getekend als
 kamer. In het level, alles in X:
 
-- **winkel** `{ l, r, deur, duka, rug, naar }`: de toonbank loopt van `l` tot `r`, het doek naar de achterkamer `naar` hangt op `deur`.
+- **winkel** `{ l, r, deur, duka, rug, naar, grijp }`: de toonbank loopt van `l` tot `r`, het doek naar de achterkamer `naar` hangt op `deur`. Het
+  sluipen is gelijk aan de gewone winkel: van `r` tot `deur` is 2,78 Amir (238), en `rug`, waar Duka met zijn rug naar je toe staat, ligt net
+  voorbij het doek. `grijp`: de plekken waar zijn handen bij iets op het schap komen; daar loopt hij heen voor `schap` (`dukaSchap`). Verschuif je
+  het schap (`op: 2`), reken `grijp` dan opnieuw uit; de proefrit (`--deel ritme`) kijkt het na.
 - **shani** `{ X, flip }`: de plek van Bibi Shani. Elk bezoek heeft ze een nieuwe voorraad.
 - **terug** `{ X, naar, in }`: het doek in de achterkamer. **vol**: in een hut loop je tot in beide bogen. **dichtLinks**: de linkerboog van een
   ronde hut is dicht; de achterkamer van Duka heeft zo maar een deur (Tom, 30-12-2026).
@@ -67,14 +70,17 @@ kamer. In het level, alles in X:
 - **plat** (0,34): hoe plat de zijmuur ligt (`kmXvol`, `kmZij`), zodat je naast het kozijn alleen een randje deur ziet. **vloer** `'balk'` of `'leem'`.
 - **licht** `'straat'` of `'hof'`: het licht van buiten (`KM_BUITEN`). Dag, avond of nacht volgt uit `SCENES[level.lagen].nacht` (`kmBuiten`).
 - **rechts.deur** `'hout'` of `'doek'`: dezelfde deur als buiten. Hij is dicht, gaat vanzelf open als Amir er vlak bij is (`KW.deurBij`) en valt
-  achter hem dicht (`kwNu.deur`). In de opening een onscherpe gevel en licht (`kmDoorkijk`), geen herkenbaar plaatje. **rechts.v**: de verdieping buiten.
+  achter hem dicht (`kwNu.deur`). Je loopt er vanzelf doorheen, en E werkt ook (`kamerEBij`). In de opening een onscherpe gevel en licht (`kmDoorkijk`), geen herkenbaar plaatje. **rechts.v**: de verdieping buiten.
 - **trap** `{ X0, X1, d, naar }` omhoog, `{ neer: true, X0, X1, uit, d, naar }` omlaag, met een ding `trap: true` als wang ervoor. Zie hieronder.
 - `kisten: [{ kamer, X, goud }]` zet een kist in een kamer; `kamerKisten` rekent de plek uit.
-- Bij een ding: `toon` maakt plaats voor de open winkel, `balie` hoort bij de toonbank, `vlak` heeft geen schaduw, `kort` geen lange schaduw,
+- Bij een ding: `toon` verdwijnt als de winkel opengaat (niet meer gebruikt: laat de plek van het uitstalrek leeg, met de mat eronder, Tom 30-12-2026), `balie` hoort bij de toonbank, `vlak` heeft geen schaduw, `kort` geen lange schaduw,
   `hh` is een eigen hoogte.
 - Op het level: `lichtKnop: true` toont de knop dag, avond en nacht. Een gevel met `oker: true` is een huis van Kofara (`stadGevelOker`).
 
 **Alle winkels op een rij** staan in `STAD_28`: dezelfde kamers uit `STAD_23`, alleen met andere deuren buiten (`plek`). Pas een kamer aan in `STAD_23`.
+
+In Stad 28 staat `dukaOefen`: een knikkerzak met `'achter'`, `'schap'` (de schijnbeweging) of iets anders (zijn gewone keuze). Zo kun je het sluipen
+steeds weer oefenen; de tijden zelf zijn gelijk aan elke andere winkel.
 
 **De geheime kamer.** De toonbank staat vlak voor de looplaag en houdt Amir tegen (`kwLinks`). Springt hij er vlak naast omhoog terwijl Duka met
 zijn rug naar hem toe staat, dan komt hij erachter neer en wordt de toonbank doorzichtig. Bij het doek brengt E hem naar de achterkamer met de
@@ -91,7 +97,7 @@ De spullen staan in een eigen atlas (`v: 'winkel'` in `KAMER_SPUL`), die alleen 
 `python3 tools/kamer_winkel_bak.py` bakt hem uit bestaande plaatjes en drukt de rijen af; daarna `gen-offline-manifest.py`. De trap, de deur, het
 speerrek, de luifel en alles van Kofara zitten in `winkel2.webp` en `kofara_*.webp`, met `tools/kamer_winkel2_bak.py`.
 
-**Nakijken:** `node tools/kamerwinkel_test.js --deel deuren` (of `sluip`, `betrapt`, `trap`, `licht`), met `--shots map` voor beelden `--mwenge` met de fakkel en `--rij` in Stad 28. De vijf delen
+**Nakijken:** `node tools/kamerwinkel_test.js --deel deuren` (of `uit`, `ritme`, `sluip`, `betrapt`, `trap`, `licht`), met `--shots map` voor beelden `--mwenge` met de fakkel en `--rij` in Stad 28. De delen
 kunnen naast elkaar en duren elk ongeveer een minuut; `node tools/test.js kamers` doet dat.
 
 ## De platen
