@@ -81,6 +81,8 @@ E bij haar met het amulet in het vak (`shaniE`, haar wolkje zegt "[E] Talk") ope
 
 - **eerst** (`b` leeg): de uitleg. Bij de slang daarna het keuzemenu `#wardkeus` (`wardKeusOpen`: Nightfang, Moonwind
   Viper, Stoneglow; klik of 1, 2, 3). De keuze (`wardKies`) bindt (`wardBind`) en dan "Then it is bound to the ...".
+  Kan een slang in dit potje niet komen (`wardKanLaden`: Snakes op Off of Easy), dan staat er "Not in this game" onder en is zijn
+  plaatje grijs; kiezen mag nog wel (Tom, 31-12-2026).
   Escape of weglopen (`wardKeusNiet`): niet gebonden, het amulet vliegt terug. De schorpioen heeft geen menu en is na
   haar uitleg gebonden.
 - **slaapt** (gebonden, nog niet vol): een keer per bezoek (`shani.wardGezien`, `wardBezoek`); daarna doet E dit bezoek
