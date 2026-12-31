@@ -163,7 +163,8 @@ De velden met een langere uitleg staan in `notities/velden.md`; hieronder kort.
 | `toegang` | de toegangspoort: `{x}`, de linker zijpoort van de arena los op de grond, x het midden van de opening; dicht tot de proefbandiet (een spawn met `proef: true`) dood is, dan speelt hij onder de boog het level uit in plaats van `ends` (alleen The Blind Strike, zie `notities/tutorial.md`) |
 | `rolWorp` | `true`: de rol-worp ook in een tutorial (in `TUT_LEVELS` staat hij anders uit, `tutAan`); hoort bij `stof: true` (The Blind Strike, The Snake Pit) |
 | `rolLes` | `true`: de rol-worp leren: een timingbalk boven Amir tijdens de rol, een tikje en een tingel, en een grotere ster bij het perfecte venster (`ROL_LES`, The Blind Strike) |
-| `fcLes` | `true`: de draaislag van Full Circle staat aan buiten Co-op, voor de les (`fcModus`, Test 115 en 116), met de gouden ring |
+| `balkNiet` | rij ids van vakken die in dit level niet op de actiebalk komen (`['zwaai']` in The First Hunt) |
+| `fcLes` | `true`: de draaislag van Full Circle staat aan buiten Co-op, voor de les (`fcModus`, The Blind Strike en Test 116), met de gouden ring |
 | `kitKeuze` | `true`: op het keuzescherm ook de spullen van Duka kiezen die je al gekocht hebt (`kitKeuzeAan`, `kitNu`, `duoKeuze.kit`; Joyembe: Test 2), zie "Het keuzescherm". Zonder keuze heb je de kit van Survival |
 | `fcProef` | `true`: de bandiet en de schildbandiet komen om de beurt om Full Circle op te oefenen (`FC_PROEF`, Test 116) |
 | `hinderlagen` | de hinderlaag van Co-op: `[{x, vecht, shots: [{x, h, t, poort, deur, kelder}]}]`, een lijn op `x` tot het hele team er levend is, dan de regie langs de shots en het gevecht; een spawn met `hl` en `shot` komt binnen op zijn shot (alleen de Co-op episode The Smugglers' Cellar, zie `notities/multiplayer.md`) |

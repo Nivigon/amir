@@ -112,7 +112,9 @@ function speler(opties){
       if (atkFrame >= 0 || shoveA || rolDoelen[0].duwV) { toets('ArrowLeft', false); toets('ArrowRight', false); return; }
       const [van, tot] = duwNu ? [25, 85] : [180, 320];
       if (d > tot){ toets('ArrowRight', false); toets('ArrowLeft', true); return; }
-      if (d < van){ toets('ArrowLeft', false); toets('ArrowRight', true); return; }
+      // ruim naar achteren, anders brengt het omdraaien (een paar beelden links) hem weer te dichtbij en blijft hij pendelen
+      if (d < van) B.achteruit = true; else if (d > van + (duwNu ? 10 : 50)) B.achteruit = false;
+      if (B.achteruit){ toets('ArrowLeft', false); toets('ArrowRight', true); return; }
       toets('ArrowLeft', false); toets('ArrowRight', false);
       if (facing > 0){ toets('ArrowLeft', true); wachtF = 2; return; }
       if (m.deel < mentorDelen(st).length - 1) return;        // eerst laten uitpraten
