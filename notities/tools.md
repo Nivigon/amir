@@ -243,7 +243,7 @@ groot scherm, en of elke tonplek, start en dauwplek op een vloer binnen de map l
 ## Het vaste beeld: tools/beeldvast_test.js
 
 `node tools/beeldvast_test.js [--kaart dye,toren,ishmul,raid,karavaan,heist,arena] [--shots map]`: op vijf schermmaten ziet iedereen evenveel van de map, liggen de
-grenzen op dezelfde plek en past het beeld (16:9) in het venster. Ongeveer een halve minuut per map.
+grenzen op dezelfde plek en vult het beeld het venster (op een heel breed en een heel smal scherm: een rand). Ongeveer een halve minuut per map.
 
 ## De versiecontrole in de lobby: tools/versiecontrole_test.js
 

@@ -35,9 +35,9 @@
   body{background:var(--earth);color:var(--bone);font-family:Archivo,"Helvetica Neue",Arial,sans-serif;display:flex;flex-direction:column;overflow:hidden;
     -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
   #stage{flex:1;min-height:0;position:relative}
-  /* vast beeld (BEELDVAST): tijdens het spelen is het speelveld altijd 16:9, met een donkere rand waar het scherm een andere vorm heeft */
+  /* vast beeld (BEELDVAST): tijdens het spelen vult het speelveld het scherm, met alleen een donkere rand op een scherm breder dan 2,4 keer zijn hoogte of smaller dan 4:3 */
   body.vastbeeld{background:#0e0906}
-  body.vastbeeld #stage{flex:none;width:min(100vw,calc(100vh*16/9));width:min(100vw,calc(100dvh*16/9));aspect-ratio:16/9;margin:auto}
+  body.vastbeeld #stage{flex:none;width:min(100vw,calc(100vh*2.4));width:min(100vw,calc(100dvh*2.4));height:min(100vh,calc(100vw*3/4));height:min(100dvh,calc(100vw*3/4));margin:auto}
   #c.vast{object-fit:cover}
   canvas{display:block;width:100%;height:100%;touch-action:none}
   /* laag met de aanraakknoppen: ligt boven het spel, maar onder alle menu's */
@@ -28475,7 +28475,7 @@ function kijkMidden(){ return arenaVast() ? arenaAap.c + arenaRuimDrift(world) :
 function arenaRuimte(){ const A = arenaAap; return (A && A.ruimte) || 0; }
 function arenaRuimDrift(p){
   const r = arenaRuimte(); if (!r) return 0;
-  const halfVis = (W / 2) / viewZoom();
+  const halfVis = (zichtW() / 2) / viewZoom();
   return Math.max(-r, Math.min(r, (p - arenaAap.c) * r / (halfVis + r)));
 }
 function bandArenaTick(A, dt){
@@ -28517,7 +28517,7 @@ function bandArenaTick(A, dt){
         // de richels worden daar verankerd: hun vlakke kant ligt een eind binnen de schermrand, diep genoeg in de
         // rots dat ze op elk scherm op de rots rusten en vandaar de arena in steken. (De geschilderde rotsrand
         // zelf uitlezen lukt niet: arenaZijwand rekt de rand met een sliver door, dus de alfa klopt niet.)
-        const mid = arenaMidden(), halfVis = (W / 2) / viewZoom();
+        const mid = arenaMidden(), halfVis = (zichtW() / 2) / viewZoom();
         level.ledges = [ { x: mid - halfVis + 1.0 * u, h: 600, s: 1.05 },        // links: vlakke kant tegen de linkerrots, iets lager en groter
                          { x: mid + halfVis - 1.0 * u, h: 760, s: 0.88, f: true } ];   // rechts: hoger en kleiner, zodat de twee net anders zijn
         // hoog zo dat de looplijn boven net onder de grondlijn ligt (een paar eenheden, onzichtbaar), gelijk met de
@@ -38664,7 +38664,7 @@ function javReturnX(){
   if (!javOver) return lastSolid;
   const g = javOver.g, dir = javOver.dir;
   const cam = arena ? arenaCam(world) : world;
-  const rand = W / 2 / viewZoom() + 70;
+  const rand = spawnW() / 2 / viewZoom() + 70;
   let x = dir < 0 ? Math.min(g.x - g.w / 2 - 70, cam - rand)
                   : Math.max(g.x + g.w / 2 + 70, cam + rand);
   for (let i = 0; i < 80 && (inGap(x) || waterDepthAt(x) > 0.3); i++) x += dir * 40;
@@ -40089,7 +40089,7 @@ const FSV = { vensterH: 0, min: 0.8, schat: 0.85, ruim: 0, standen: [0, 0.05, 0.
 function schaalH(){ return level && level.vasteMaat && !sandbox ? level.vasteMaat : schaalEcht(); }
 function maatRek(){ return level && level.vasteMaat && !sandbox ? (schaalEcht() || level.vasteMaat) / level.vasteMaat : 1; }
 function schaalEcht(){
-  if (beeldVast()) return H;                         // het vaste beeld: H is overal gelijk, ook op volledig scherm
+  if (beeldVast()) return BEELDVAST.h;               // het vaste beeld: de wereld is overal even groot, ook als een smal scherm extra lucht en grond laat zien
   if (!H || !(document.fullscreenElement || document.webkitFullscreenElement)) return H;
   const v = FSV.vensterH > 0 ? Math.max(H * FSV.min, Math.min(H, FSV.vensterH)) : H * FSV.schat;
   return v * (1 - FSV.ruim);
@@ -40117,14 +40117,21 @@ function dprCap(){
 // In de stand Soepel rendert het spel ook lichter dan alleen een lagere resolutie: een goedkoper
 // schaalfilter voor elke sprite en minder weerdeeltjes. Scherp en Automatisch blijven exact gelijk.
 const beeldSoepel = () => beeldModus === 'soepel' || autoSoepel || telLichtNu || CB_AAN;   // het Chromebook-profiel is altijd Soepel
-// Het vaste beeld (Tom, 31-12-2026): iedereen ziet in elk level precies evenveel van de map, op een klein of groot scherm, in een venster
-// of op volledig scherm. Het spel rekent altijd met een beeld van w bij h en DPR vergroot dat naar het echte scherm (canvaspixels per
-// eenheid, dus niet meer alleen de scherpte). Zo zijn ook de huizen, de grenzen en alles wat met de vensterhoogte meeschaalde overal
-// gelijk. Een scherm met een andere vorm krijgt een donkere rand (body.vastbeeld). Niet in de sandbox en de Maker, en niet op een telefoon
-// (de aanraakknoppen rekenen met het echte scherm).
-const BEELDVAST = { w: 1244, h: 700, aan: true };   // 700: zo hoog als een laptopvenster, de maat waarop alles is afgesteld (net als vasteMaat van The Broken Tower)
+// Het vaste beeld (Tom, 31-12-2026): op elk scherm is de wereld even groot en liggen de grenzen op dezelfde plek, in een venster en op
+// volledig scherm. Iedereen ziet minstens w bij h (16:9); past dat niet precies op het scherm, dan vult extra omgeving de rest: breder dan
+// 16:9 extra aan de zijkanten, smaller extra lucht en grond (Tom: geen balken, het spel past zich aan). DPR vergroot het naar het echte
+// scherm (canvaspixels per eenheid, dus niet alleen de scherpte). Pas voorbij `breed` of `smal` komt er een donkere rand (body.vastbeeld).
+// Wat een vijand doet rekent met zichtW() (wat iedereen ziet) en waar er een opduikt met spawnW() (buiten het beeld van iedereen), nooit
+// met W zelf: die hangt van het scherm af. Niet in de sandbox en de Maker, en niet op een telefoon (die rekent met het echte scherm).
+const BEELDVAST = { w: 1244, h: 700, breed: 2.4, smal: 4 / 3, aan: true };   // 700: zo hoog als een laptopvenster, de maat waarop alles is afgesteld (net als vasteMaat van The Broken Tower)
 function beeldVast(){ return BEELDVAST.aan && !sandbox && !touchOn(); }
-function beeldDpr(r){ return dprCap() * (beeldVast() && r.width > 1 ? r.width / BEELDVAST.w : 1); }
+function beeldMaat(r){                               // [W, H] voor dit scherm: minstens w bij h, en de rest in de vorm van het scherm
+  const v = r.width > 1 && r.height > 1 ? Math.min(BEELDVAST.breed, Math.max(BEELDVAST.smal, r.width / r.height)) : BEELDVAST.w / BEELDVAST.h;
+  return v >= BEELDVAST.w / BEELDVAST.h ? [BEELDVAST.h * v, BEELDVAST.h] : [BEELDVAST.w, BEELDVAST.w / v];
+}
+function beeldDpr(r){ return dprCap() * (beeldVast() && r.width > 1 ? r.width / beeldMaat(r)[0] : 1); }
+function zichtW(){ return beeldVast() ? BEELDVAST.w : W; }
+function spawnW(){ return beeldVast() && pvp && pvp.spelers.length > 1 ? BEELDVAST.h * BEELDVAST.breed : W; }
 let beeldVastNu = '';
 function beeldVastStap(){                            // elk beeld: de stand wisselt met de sandbox, het menu en de start
   const v = beeldVast(), sl = (v ? 1 : 0) + '|' + (running ? 1 : 0);
@@ -40136,7 +40143,7 @@ function beeldVastStap(){                            // elk beeld: de stand wiss
 function resize(){
   const r = cv.parentElement.getBoundingClientRect(), vast = beeldVast();
   DPR = beeldDpr(r);
-  W = vast ? BEELDVAST.w : r.width; H = vast ? BEELDVAST.h : r.height;
+  [W, H] = vast ? beeldMaat(r) : [r.width, r.height];
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   // 'high' laat elke sprite elk frame door het duurste verkleinfilter gaan, en de
@@ -40972,7 +40979,7 @@ function mentorGolven(m, st, dt, uitgepraat){
   if (G.wacht > 0){
     G.wacht -= dt;
     if (G.wacht > 0) return;
-    const w = st.golven[G.n], rand = W / 2 / viewZoom() + 160;
+    const w = st.golven[G.n], rand = spawnW() / 2 / viewZoom() + 160;
     G.slangen = []; G.doden = [];
     // beide: om en om rechts en links (de lage zwaai raakt naar twee kanten); `later` schuift de slang van links verder weg
     for (let k = 0; k < (w.n || 1); k++){
@@ -41446,7 +41453,7 @@ function sparStap(m, uitgepraat, dt){
   }
   if (o.fase === 'echt' && !(m.faalT > 0)){ mentorZeg(SPAR.start, 0.4); m.faalLos = true; }   // anders staat de regel met de gouden ring er weer, en die is er nu niet
   if (sparBan() || o.fase === 'echt' && o.t < 1) return;
-  const x = Math.min(world + W / 2 / viewZoom() + 160, cliffAt().wall - 200), b = makeBandiet(x, 1);
+  const x = Math.min(world + spawnW() / 2 / viewZoom() + 160, cliffAt().wall - 200), b = makeBandiet(x, 1);
   b.base = terrainH(x); b.spar = true; b.sparEcht = o.fase === 'echt'; b.sparN = 0; b.sluipVrij = true; b.zWacht = false;
   banLaadIdle(banVariant(b));
   bandieten.push(b);
@@ -69127,7 +69134,7 @@ function joyLeeft(s){ return !!s && s.state !== 'dood' && s.state !== 'weg' && !
 function joyKom(op, hp = JOY.hp, muur = false, jaagt = false){       // hp: in Survival en Co-op groeien zijn levens mee (misHp); muur: zijn wachten bewaken hem (JOY.muur)
   if (muur) hp += jaagt ? JOY.rosaJaag.hp : JOY.muur.hp;
   joyLaad(); if (jaagt) raafJaagLaad();
-  const A = joyA(), half = W / 2 / viewZoom() + 1.6 * A;
+  const A = joyA(), half = spawnW() / 2 / viewZoom() + 1.6 * A;
   let x = op != null ? op : world - half; if (op == null && x < endWall() + 2 * A) x = world + half;
   const kant = x > playerX() ? 1 : -1, s = makeBandiet(x, kant, false, false, false, false, false, null, 'joyembe');
   Object.assign(s, { joy: { fase: 'loop', doe: null, t: 0 }, maat: JOY.maat, naam: JOY.naam, hp, maxHp: hp, hpBalk: true, sluipVrij: true, blijft: true, muur, jaagt,
@@ -69357,9 +69364,9 @@ function joyRosaJaagStap(s, dt){
     R.vx += (R.kant * 3.4 * A - R.vx) * Math.min(1, D * 3); R.vh += (1.3 * A - R.vh) * Math.min(1, D * 4); if (R.t < 3){ R.x += R.vx * D; R.h += R.vh * D; }
     const P = !over && R.hp <= 1 && R.t >= 2.5 && joyRosaBoom(s);
     if (P){                                            // er is weer een veilige tak in beeld: ze komt van opzij en gaat daar zitten
-      const z = P.x > px ? 1 : -1; R.x = kijkMidden() + z * (W / 2 / viewZoom() + 0.8 * A); R.h = P.h + 0.8 * A; R.kant = -z; R.bocht = 9; R.plek = P; R.los = 0; naar('vlucht');
+      const z = P.x > px ? 1 : -1; R.x = kijkMidden() + z * (spawnW() / 2 / viewZoom() + 0.8 * A); R.h = P.h + 0.8 * A; R.kant = -z; R.bocht = 9; R.plek = P; R.los = 0; naar('vlucht');
     } else if (over && R.t >= 2){                      // pas als Joyembe dood is komt hij van opzij nog een keer terug
-      const half = W / 2 / viewZoom() + 0.8 * A, m = kijkMidden(), z = s.x > m ? 1 : -1;
+      const half = spawnW() / 2 / viewZoom() + 0.8 * A, m = kijkMidden(), z = s.x > m ? 1 : -1;
       R.x = m + z * half; R.h = J.baan[1] * A; R.kant = -z; R.vx = -z * 2 * A; R.vh = 0; R.bocht = 9; R.koel = joyRosaJaagKoel(s); joyRosaJaagRond(s); naar('cirkel');
     }
   }
@@ -82344,7 +82351,7 @@ function hppotionFreeSpot(scale){
   const c = cliffAt(), left = endWall(), plats = platsNear(scale), dir = facing || -1;
   for (let k = 0; k < 14; k++){
     const side = (k % 3 === 2) ? -dir : dir;       // meestal voor je, af en toe achter je
-    const x = world + side * (W * 0.62 + Math.random() * W * 0.75);
+    const x = world + side * (spawnW() * 0.62 + Math.random() * spawnW() * 0.75);
     if (x > c.wall - 300 || x < left + 300) continue;
     if (inGap(x)) continue;                        // niet boven een gat
     if (waterDepthAt(x) > 0.15) continue;          // en niet in het water
@@ -82794,7 +82801,7 @@ function makeSnake(kind){
   const fromRight = allowRight && Math.random() < 0.5;
   const side = fromRight ? 1 : -1;               // 1 = enters from the right, faces left
   const metBalk = hpBalkAan('slang');            // de slang krijgt de balk alleen als dit level hem voor slangen zet
-  return { x: world + side * (W * 0.75 + 420), side,
+  return { x: world + side * (spawnW() * 0.75 + 420), side,
            state: 'walk', frame: 0, acc: 0,
            flash: 0, alpha: 1, vx: 0, cool: 0,
            hissed: false, biteUsed: false, stuck: 0, kind, spat: false,
@@ -82842,7 +82849,7 @@ function zichtZet(o, sp){
   return o;
 }
 // tot hier kijkt een vijand die geen eigen zichtafstand heeft: nooit ver buiten beeld
-function zichtBereik(max){ return Math.min(max, W / 2 / viewZoom() + 120); }
+function zichtBereik(max){ return Math.min(max, zichtW() / 2 / viewZoom() + 120); }
 function zichtNiveau(s){ return Math.abs(vloerBij(playerX(), ph) - (s.base || 0)) <= ZICHT.niveau; }
 function zichtSc(){ return (schaalH() * (Number(sizeEl.value) / 100)) / CHAR_H; }   // hoogte (sprite-eenheden) naar px
 function zichtVast(x, h){
@@ -83707,7 +83714,7 @@ function klimBase(s, dt){
 function spawnOK(x, base){ return !gatOp(x, base) && vloerBij(x, base) === base; }
 function spawnPoint(x){
   if (binnenBij(x)) return x;                      // in een huis staat hij op zijn plek, niet buiten de muren
-  const minD = W / 2 / viewZoom() + 260, mid = world + camVoorNu();   // om de camera, die bij vooruitkijken voor Amir uit staat
+  const minD = spawnW() / 2 / viewZoom() + 260, mid = world + camVoorNu();   // om de camera, die bij vooruitkijken voor Amir uit staat
   if (Math.abs(x - mid) >= minD) return x;
   const side = x >= mid ? 1 : -1;
   const base = terrainH(x);
@@ -83740,7 +83747,7 @@ function updateSnakes(dt, plats, halfWNow, cliff){
         if (world >= sp.x){ sp.armed = true; continue; }   // eerst aan zijn rechterkant geweest zijn: een panter rechts van de start (Maker) komt niet meteen
         if (!sp.armed) continue;
         sp.used = true;
-        let x = panSpawnX(world + W * 0.6 + 250, vloerBij(world, ph));
+        let x = panSpawnX(world + spawnW() * 0.6 + 250, vloerBij(world, ph));
         if (!sp.over) x = panBaan(null, world, x, plats);    // niet aan de overkant van een kei of ravijn
         const p = makePanther(x, 1);
         p.face = -1; p.dir = -1; p.engaged = true; p.base = vloerBij(x, ph); p.boss = true; p.over = !!sp.over;
@@ -83764,7 +83771,7 @@ function updateSnakes(dt, plats, halfWNow, cliff){
       if (sp.hl != null){}                       // de hinderlaag: de regie liet hem los, hij komt hoe ver het team ook staat
       else if (sp.poort || stadDeurTelt(sp)){ if (d > triggerDist(sp.kind)) continue; }
       else if (!huisSp && d > W * 2.5){ if (!sp.sloopt) sp.used = true; continue; }   // je bent al ver voorbij: laat maar zitten (de tonnensloper wacht op wie hem ziet: samen streepte een maat ver achter hem af)
-      if (sp.sloopt && d > W * 0.5 / viewZoom() + (sp.bezig ? 250 : 0)) continue;   // de tonnensloper duikt op waar je het ziet
+      if (sp.sloopt && d > spawnW() * 0.5 / viewZoom() + (sp.bezig ? 250 : 0)) continue;   // de tonnensloper duikt op waar je het ziet
       if (sp.kind === 'kooiman' && kooiKapotSp(sp) && kooiMetKooiLeeft()) continue;   // KOOI_EEN: pas als de ander zijn kooi kwijt is
       sp.used = true;
       if (sp.poort) poortUit(sp);
@@ -83950,7 +83957,7 @@ function slangInBeeld(s){
 }
 function slangZiet(s){
   // met het zicht: zijn kijkrichting (side 1 kijkt naar links) en niets ertussen (zie "zicht")
-  if (zichtVoor(s)) return zichtZiet(s, spuwer(s) ? SPUUG_ZICHT : W / 2 / viewZoom(), -s.side, 'slang');
+  if (zichtVoor(s)) return zichtZiet(s, spuwer(s) ? SPUUG_ZICHT : zichtW() / 2 / viewZoom(), -s.side, 'slang');
   if (slangInBeeld(s)) return true;
   return spuwer(s) && Math.abs(world - s.x) <= SPUUG_ZICHT;
 }
@@ -84040,7 +84047,7 @@ function updateSnake(s, dt, plats, cliff){
   // de sis: zodra hij in beeld komt, met de zoom van het level erbij (viewZoom). Zonder zoom kwam hij in een uitgezoomd level
   // (The Snake Pit) pas ver in beeld aan de beurt, en een slang die de speer eerder neerhaalde sistte nooit (Tom, 14-12-2026)
   if (!s.hissed && (s.state === 'walk' || s.state === 'wait')){
-    if (Math.abs(s.x - world) < W / 2 / viewZoom() + 40){   // it has entered the screen
+    if (Math.abs(s.x - world) < zichtW() / 2 / viewZoom() + 40){   // it has entered the screen
       s.hissed = true;
       if (wantSound){
         const hs = document.getElementById('hiss');
@@ -84480,14 +84487,14 @@ function panBaan(s, a, b, plats){
 }
 function panInView(x){                        // staat hij echt in beeld? Niet 'net over de rand': zijn aanloop
   const camX = arena ? arenaCam(world) : world + camVoorNu();   // moet je kunnen lezen, dus hij moet er een stuk binnen staan
-  return Math.abs(x - camX) < W / 2 / viewZoom() - PAN_VIEW_IN;
+  return Math.abs(x - camX) < zichtW() / 2 / viewZoom() - PAN_VIEW_IN;
 }
 // De sprong- en duikafstanden staan in vaste wereldpixels, maar het zichtbare stuk wereld is
 // W / 2 breed. Op een klein scherm (telefoon) zette hij daardoor af terwijl hij nog naast het
 // beeld stond. Hij komt dan gewoon van dichterbij, maar wel waar je hem ziet.
 const PAN_VIEW_IN = 140;                      // zo ver binnen de schermrand telt als 'in beeld'
 function panReach(base){
-  return Math.max(PAN_POUNCE_MIN + 80, Math.min(base, W / 2 / viewZoom() - PAN_VIEW_IN));
+  return Math.max(PAN_POUNCE_MIN + 80, Math.min(base, zichtW() / 2 / viewZoom() - PAN_VIEW_IN));
 }
 function panStep(s, dt, spd, plats, cliff){
   const nx = s.x + s.dir * spd * dt;
@@ -84534,7 +84541,7 @@ function panTerug(s, cliff, plats){
   const base = vloerBij(world, ph);
   const first = Math.random() < 0.5 ? 1 : -1;
   for (const sd of [first, -first]){
-    let nx = world + sd * (W / 2 / viewZoom() + 160);
+    let nx = world + sd * (spawnW() / 2 / viewZoom() + 160);
     const c = cliff || cliffAt(); if (c) nx = Math.min(nx, c.wall - 220);
     nx = Math.max(nx, endWall() + 220);
     if (!s.over) nx = panBaan(null, world, nx, plats);         // aan jouw kant van keien en ravijnen
@@ -84825,7 +84832,7 @@ const ARENA_DRIFT = 0.2;                       // de camera schuift nog een klei
 let camSwap = null, camEase = null;                            // tijdens het tekenen: de echte positie van Amir
 function playerX(){ return camSwap !== null ? camSwap : world; }
 function arenaHalf(){                          // zo ver kan Amir lopen: tot vlak bij de schermrand
-  return (W / 2 / viewZoom() - 80) / (1 - ARENA_DRIFT);
+  return (zichtW() / 2 / viewZoom() - 80) / (1 - ARENA_DRIFT);
 }
 const ARENA_LOOK = 0.7;                        // zo sterk kijkt de camera naar de baas toe
 const ARENA_KEEP = 0.62;                       // en zo ver mag Amir daarbij van het midden raken (deel van het halve scherm)
@@ -84837,7 +84844,7 @@ function arenaCam(p){
   let c = arena.c + (p - arena.c) * ARENA_DRIFT;
   const b = panthers.find(q => q.engaged && q.state !== 'dying' && q.state !== 'gone');
   if (b){
-    const keep = (W / 2 / viewZoom()) * ARENA_KEEP;
+    const keep = (zichtW() / 2 / viewZoom()) * ARENA_KEEP;
     c += ((p + b.x) / 2 - c) * ARENA_LOOK;
     c = Math.max(p - keep, Math.min(p + keep, c));
   }
@@ -85558,7 +85565,7 @@ const HY_LEAVE = 420;          // en zo ver voorbij de rand is hij weg
 // (een kei, een ravijnrand, de klifwand), dan blijft hij daar al staan en draait hij om. Zonder het veld de oude manier.
 const HY_OMKEER = 250;         // zo ver voor de rand van het beeld draait hij om: het lijf en het vooruitkijken van de camera (CAM.voor) passen erin, en hij is ruim voorbij zijn dreigafstand
 function hyOmkeerAan(){ return sandbox ? sbHyOmkeer : !!(level && level.hyOmkeer); }
-function hyBuitenRand(gap){ return gap > W * 0.5 / viewZoom() + (hyOmkeerAan() ? -HY_OMKEER : HY_LEAVE); }
+function hyBuitenRand(gap){ return gap > zichtW() * 0.5 / viewZoom() + (hyOmkeerAan() ? -HY_OMKEER : HY_LEAVE); }
 // de bek is tijdens de storm de raakzone: canvaspixels vanaf het canvasmidden in
 // de kijkrichting, en boven de grondlijn. Laag genoeg om overheen te springen.
 const HY_BITE = { from: 60, to: 100, low: 150, high: 250 };
@@ -85703,7 +85710,7 @@ function hyBuitenBeeld(sd){
   // droog staan is niet genoeg: de eerste stappen naar jou toe moeten ook grond hebben,
   // anders staat hij meteen met zijn neus tegen de rand van hetzelfde ravijn
   const vrij = v => !gatOp(v, vloerBij(v, av)) && !gatOp(v - sd * HY_EDGE, vloerBij(v, av));
-  const x = klem(kijkMidden() + sd * (W / 2 / viewZoom() + HY_ENTER));   // om de camera (in een vaste arena het midden), niet om Amir
+  const x = klem(kijkMidden() + sd * (spawnW() / 2 / viewZoom() + HY_ENTER));   // om de camera (in een vaste arena het midden), niet om Amir
   if (vrij(x)) return x;
   for (const stap of [sd * 40, -sd * 40]){          // eerst verder naar buiten, dan naar binnen
     let p = x;
@@ -85832,7 +85839,7 @@ function updateHyena(s, dt, plats, cliff){
   rijsDraagtMob(s, dt);                             // mee omhoog en omlaag met een lift of rijzend blok
 
   // in beeld gelopen: de roedel lacht, één keer, niet per hyena
-  if (!s.enc.laughed && Math.abs(s.x - world) < W * 0.5 / viewZoom() + 120){
+  if (!s.enc.laughed && Math.abs(s.x - world) < zichtW() * 0.5 / viewZoom() + 120){
     s.enc.laughed = true;
     hyLach(s);
   }
@@ -85875,7 +85882,7 @@ function updateHyena(s, dt, plats, cliff){
   if (s.terrein && s.forceT < 0 && raidTerreinStap(s, dt, plats, cliff)) return;   // The Raid: het beest uit de kooi van een spion
   // met het zicht: ziet de roedel je ZICHT.vergeet seconden niet, dan druipt hij af, het beeld uit; ziet hij
   // je onderweg weer, dan komt hij terug (zie "zicht")
-  const hyZiet = zichtVoor(s) && zichtZiet(s, W / viewZoom() + HY_ENTER, s.face, 'hyena');
+  const hyZiet = zichtVoor(s) && zichtZiet(s, zichtW() / viewZoom() + HY_ENTER, s.face, 'hyena');
   if (zichtVoor(s)){
     if (s.state === 'weg'){
       if (hyZiet){ hySet(s, 'komen'); s.zMis = 0; }
@@ -86220,7 +86227,7 @@ function ticketCfg(){                                      // TICKET, met de get
   return c;
 }
 function ticketReset(){ for (const k of ['voor', 'achter', 'afstand']){ tkStand[k].length = 0; tkStand.pauze[k].length = 0; } }
-function ticketInBeeld(s){ return Math.abs(s.x - kijkMidden()) <= W / 2 / viewZoom(); }
+function ticketInBeeld(s){ return Math.abs(s.x - kijkMidden()) <= zichtW() / 2 / viewZoom(); }
 function ticketKant(s){ return (s.x - playerX()) * facing > 0 ? 'voor' : 'achter'; }   // facing -1: Amir kijkt naar -x
 function ticketGratisN(kant){                             // wie aan deze kant zonder ticket in zijn aanval zit (geen gratis plek)
   let n = 0;
@@ -86847,7 +86854,7 @@ function kooiFluitRoep(s, naarJe){
   const r = KOOI_ROEPLIJN[(s.roepNr || 0) % KOOI_ROEPLIJN.length]; s.roepNr = (s.roepNr || 0) + 1;   // om de beurt, geen toeval
   s.roepTekst = r.tekst; banStemSpeel(r.snd(), KOOI_ROEP_VOL);
   if (dead || s.mijnBan.length >= KOOI_BANG.maxBan) return;
-  let bx = s.x - naarJe * (W / viewZoom()) * 0.62;        // uit de rand van het beeld achter hem
+  let bx = s.x - naarJe * (spawnW() / viewZoom()) * 0.62;        // uit de rand van het beeld achter hem
   if (mpCoopAan()) bx = Math.max(endWall() + 220, Math.min(cliffAt().wall - 220, bx));   // Co-op: binnen de map, want hij moet dood voor de ronde om is
   const b = makeBandiet(bx, bx > playerX() ? 1 : -1, false, false, false, false, false, null, null);
   b.base = terrainH(bx); b.mpHulp = true; bandieten.push(b); s.mijnBan.push(b);   // mpHulp: telt mee in de ronde (mpcLevend)
@@ -86865,7 +86872,7 @@ function kooiBangStap(s, dt, plats, cliff){
     kooiSet(s, 'vterug');                                 // weer bij zinnen: achteruit, en dan fluiten (of wachten als hij al floot)
   }
   const dx = playerX() - s.x, gap = Math.abs(dx), naarJe = dx >= 0 ? 1 : -1;
-  const ver = KOOI_BANG.afstand * (W / viewZoom());
+  const ver = KOOI_BANG.afstand * (zichtW() / viewZoom());
   s.face = naarJe;                                        // hij houdt je steeds in de gaten
   if (s.roepTekstT > 0) s.roepTekstT -= dt;
   s.mijnBan = (s.mijnBan || []).filter(b => bandieten.includes(b) && b.state !== 'dood');
@@ -87282,7 +87289,7 @@ function updateKooiman(s, dt, plats, cliff){
   // zijn stem, een keer, zodra hij in beeld komt (binnen een halve schermbreedte, de uitzoom mee).
   // Elke kooiman begint hiermee, ook met een vogel of als duel: een van de twee kreten. De dinnertime
   // is er niet voor, die klinkt pas als de kooi opengaat en de vogel eruit schiet (kooiDinnertime).
-  if (!s.geroepen && !dead && gap < (W * 0.5) / viewZoom()){ s.geroepen = true; kooiRoep(); }
+  if (!s.geroepen && !dead && gap < (zichtW() * 0.5) / viewZoom()){ s.geroepen = true; kooiRoep(); }
 
   // de vogel-intro, eenmalig zodra hij helemaal in beeld staat. De duel-variant doet de geensceneerde
   // stamp (stomp -> freeze + hatch -> stomp_out -> drag, zie hieronder); hij start netjes vanaf drag
@@ -87421,7 +87428,7 @@ function updateKooiman(s, dt, plats, cliff){
     // Na de intro: eerst één afstand-ram (de opener), daarna komt hij op je af en is het bait-en-steek.
     if (s.slagen === 0){
       // de opener: hij houdt de standoff (sleept je achterna als je wegloopt) en slaat na eersteNa één keer.
-      const want = KOOI_DUEL.afstand * (W / viewZoom());   // standoff in world px, altijd in beeld
+      const want = KOOI_DUEL.afstand * (zichtW() / viewZoom());   // standoff in world px, altijd in beeld
       if (gap > want && wegVan){
         if (kooiMove(s, Math.min(gap - want, KOOI_DUEL.volg * dt) * naarJe, plats, cliff)) s.beweegt = true;
       }
@@ -87597,12 +87604,12 @@ function hitKooiman(s){
 // je hem ziet? De camera staat op Amir, dus een halve zichtbare wereldbreedte om playerX heen.
 function kooiVolledigInBeeld(s){
   const half = (KOOI_LIJF.half + KOOI_CAGE_ACHTER) * kooiScale();
-  return Math.abs(s.x - playerX()) + half <= (W / 2) / viewZoom() - 20;
+  return Math.abs(s.x - playerX()) + half <= (zichtW() / 2) / viewZoom() - 20;
 }
 // half in beeld: zijn midden is binnen een halve zichtbare breedte van Amir (een deel van hem staat op het
 // scherm). Zodra dat zo is begint de duel-intro (de freeze); daarna sleept hij nog door tot hij volledig in beeld
 // staat (kooiVolledigInBeeld) en stampt hij.
-function kooiHalfInBeeld(s){ return Math.abs(s.x - playerX()) <= (W / 2) / viewZoom(); }
+function kooiHalfInBeeld(s){ return Math.abs(s.x - playerX()) <= (zichtW() / 2) / viewZoom(); }
 
 // ---------- de vogel: de secretarisvogel uit de kooi ----------------------
 // Een kooiman met vogel: true laat, zodra hij volledig in beeld is, een vogel uit zijn kooi
@@ -88028,7 +88035,7 @@ function krbBaanVrij(s, hoek){
 // ziet hij Amir pas dan: daarbuiten loopt hij door naar binnen en herlaadt, mikt en schiet hij niet
 function krbInBeeld(s){
   const marge = 230 * krbDrawScale();   // 230 canvas-px: van het anker tot voorbij de punt
-  const halfVis = W / 2 / viewZoom();
+  const halfVis = zichtW() / 2 / viewZoom();
   return Math.abs(s.x - kijkMidden()) + marge <= halfVis;
 }
 // friendly fire (vriendVuur, de duo-arena): de bout raakt ook een schildbandiet die in de weg staat. Dat is een treffer
@@ -88498,7 +88505,7 @@ const BAN_WORP_RANGE = 820;    // van hoogstens zo ver (wereld-px) gooit hij, ko
 const BAN_WORP_RAND  = 0.9;    // maar nooit verder dan dit deel van de halve schermbreedte: anders gooit hij op een
                                // telefoon van buiten beeld (je ziet daar maar ~426 wereld-px opzij, de worp zou op 820 vallen)
 // hoe ver hij mag gooien op dit scherm: geklemd op wat in beeld staat, zodat de dolk altijd zichtbaar vertrekt
-function banWorpRange(){ return Math.min(BAN_WORP_RANGE, (W / 2) / viewZoom() * BAN_WORP_RAND); }
+function banWorpRange(){ return Math.min(BAN_WORP_RANGE, (zichtW() / 2) / viewZoom() * BAN_WORP_RAND); }
 
 // de hinderlaag (ambush): een bandiet zit gehurkt met de rug naar je. Hoort hij je (binnen dit bereik),
 // dan kijkt hij over zijn schouder (schouder), springt op en keert zich naar je toe (spot vanaf frame 20,
@@ -88507,7 +88514,7 @@ const BAN_AMBUSH_RANGE = 560;  // van zo dichtbij hoort hij je en komt de hinder
 const BAN_SPOT_START   = 20;   // uit schouder spring je op dit frame op (de gehurkte 0-19 slaan we over)
 const BAN_SPOT_WORP    = 69;   // op dit frame laat hij de dolk los (daarna vliegt het projectiel)
 // nooit verder dan wat in beeld staat, zodat je het opspringen op elk scherm (ook een telefoon) ziet
-function banAmbushRange(){ return Math.min(BAN_AMBUSH_RANGE, (W / 2) / viewZoom() * BAN_WORP_RAND); }
+function banAmbushRange(){ return Math.min(BAN_AMBUSH_RANGE, (zichtW() / 2) / viewZoom() * BAN_WORP_RAND); }
 
 // de vault: een eenhandige radslag over een obstakel (enemies/bandiet/vault/, sprites_vault.json). 68
 // frames op een eigen canvas (699x510), al op de schaal van de hoofdset. Eigen duur per frame (ticks,
@@ -93048,7 +93055,7 @@ let reiStemKlok = 0;
 function reiStemZeg(k){ if (reiStemKlok > 0) return false; reiZeg(k); reiStemKlok = REI_STEM.tussen; return true; }
 function reiStemStap(s, dt){
   if (s.stemAan || s.st === 'dood' || s.st === 'weg') return;
-  const halfVis = W / 2 / viewZoom();
+  const halfVis = zichtW() / 2 / viewZoom();
   if (!mpCoopAan() && Math.abs(s.x - kijkMidden()) > halfVis * REI_STEM.aankondig) return;   // in Co-op meteen als hij het level in komt, bij iedereen (Tom, 28-12-2026)
   s.stemAan = true; reiZeg('war'); reiZeg('dreun'); shake = Math.max(shake, REI_STEM.schok); reiStemKlok = REI_STEM.tussen + 2;
 }
@@ -96613,7 +96620,7 @@ function updateJasusi(s, dt, plats, cliff){
     jasAnim(s, dt);                                  // hij friemelt aan de grendel, de deur of het altaar
     const D = jasDoel(s), kanVechten = jasKanVechten(s, dist, A);
     if (!D || D.k !== s.saboK || D.t !== s.mpSaboT || Math.abs(D.x - s.x) > A * 1.2 || kanVechten){ s.state = 'idle'; jasSet(s, 'idle'); s.sabo = 0; return; }
-    if (jasPauze() || (s.tonDuur && Math.abs(s.x - world) > W * 0.5 / viewZoom())) return;
+    if (jasPauze() || (s.tonDuur && Math.abs(s.x - world) > zichtW() * 0.5 / viewZoom())) return;
     s.sabo += dt;
     if (D.t && Math.floor(s.sabo / JAS_TON.wiebel) !== Math.floor((s.sabo - dt) / JAS_TON.wiebel)){ D.t.shake = TON.shake; D.t.van = D.kant; }   // de ton wiebelt onder zijn handen
     if (s.sabo >= s.saboMax){ s.sabo = 0; jasSaboKlaar(s, D); }
@@ -96936,7 +96943,7 @@ function jasKanVechten(s, dist, A){
   return !dead && dist < (s.sloopt ? JAS_TON.aggro : RAID_JAS.aggro) * A && jasZelfdeHoogte(s) && !jasPoortTussen(s.x, playerX());
 }
 function jasPauze(){ const C = mpCoopAanJas() && pvp.coop; return !!(C && (C.fase === 'winkel' || C.fase === 'naarWinkel' || C.fase === 'uit')); }
-function jasUitBeeld(s){ return Math.abs(s.x - world) > W / viewZoom() * 0.75; }
+function jasUitBeeld(s){ return Math.abs(s.x - world) > spawnW() / viewZoom() * 0.75; }
 // hij heeft iets gejat (k uit JAS_BUIT): laten zien, een keer lachen en verdwijnen
 function jasBuitBegin(s, k){
   s.buit = true; s.buitK = k; s.doelK = null; s.wegT = null; s.state = 'buit'; jasSet(s, 'buit', JAS.saboVloei);
@@ -100856,7 +100863,7 @@ function updateBandietGolf(dt){
   if (levend.length >= g.max) return;                // vol: wacht
   golf.t -= dt;
   if (golf.t > 0) return;
-  const half = W / 2 / viewZoom() + 320;
+  const half = spawnW() / 2 / viewZoom() + 320;
   const plekVan = kant => Math.max(Math.min(world + kant * half, cliffAt().wall - 200), endWall() + 200);
   let kant = -golf.kant;                             // om en om links en rechts
   if (g.niveau && !opNiveau(plekVan(kant))){
@@ -100912,7 +100919,7 @@ function duoLevend(){
        + schildmannen.filter(s => !s.exe && s.state !== 'weg').length;
 }
 function duoGolf(D){
-  const c = arenaAap.c, buiten = W / 2 / viewZoom();
+  const c = arenaAap.c, buiten = spawnW() / 2 / viewZoom();
   const kantS = Math.random() < 0.5 ? -1 : 1, kantK = Math.random() < 0.5 ? -1 : 1;
   const xS = c + kantS * (buiten + 140);
   const xK = c + kantK * (buiten + (kantK === kantS ? 460 : 200));   // aan dezelfde kant: de schutter achter de schildman
@@ -101486,7 +101493,7 @@ function fosforGroepStap(g, dt){
   const gap = Math.abs(world - g.c);
   // met het zicht: een van de groep moet je echt zien, in zijn kijkrichting (side 1 kijkt naar links) of
   // achter hem op zijn niveau; ziet niemand je ZICHT.vergeet seconden, dan gaan ze weer rond hun plek (zie "zicht")
-  const zr = W / 2 / viewZoom() * FOSFOR.zicht;
+  const zr = zichtW() / 2 / viewZoom() * FOSFOR.zicht;
   const ziet = zichtVoor(g) && leden.some(s => zichtZiet(s, g.fase === 'rond' ? zr : zr * 2, -s.side, 'slang'));
   if (zichtVoor(g) && g.fase !== 'rond' && zichtKwijt(g, dt, ziet)
       && leden.every(s => s.state === 'zie' || s.state === 'wacht' || s.state === 'rond')){
@@ -101544,7 +101551,7 @@ function updateFosfor(s, dt, plats, cliff){
   const gap = Math.abs(world - s.x);
   const anim = (fps) => { s.acc += dt * fps; while (s.acc >= 1){ s.frame = (s.frame + 1) % 8; s.acc -= 1; } };
 
-  if (!s.hissed && Math.abs(s.x - world) < W / 2 / viewZoom() + 40){
+  if (!s.hissed && Math.abs(s.x - world) < zichtW() / 2 / viewZoom() + 40){
     s.hissed = true;                               // hij komt in beeld
     if (wantSound){ const hs = document.getElementById('hiss'); hs.currentTime = 0; hs.volume = 0.9; hs.play().catch(() => {}); }
   }
@@ -104943,7 +104950,7 @@ function loop(now){
     // schermranden rennen, zodat je de hele breedte kunt gebruiken om te vechten. De zichtbare wereldhelft is
     // (W/2)/viewZoom om dat midden heen, plus de ruimte als de arena een stukje breder is dan het beeld (arenaRuimte,
     // de camera schuift dan mee). Los van de gewone klif-grenzen.
-    const mid = arenaKern(), halfVis = (W / 2) / viewZoom() + arenaRuimte();
+    const mid = arenaKern(), halfVis = (zichtW() / 2) / viewZoom() + arenaRuimte();
     world = Math.max(mid - halfVis + halfWNow, Math.min(mid + halfVis - halfWNow, world));
   } else {
     const huis = binnenBij(world);                 // binnen een huis: de muren van het huis, niet de klif (zie "binnen")
@@ -108095,7 +108102,7 @@ function beeldWacht(){
   if (++beeldWachtN < BEELDWACHT.elk) return;
   beeldWachtN = 0;
   const r = cv.parentElement.getBoundingClientRect(), d = beeldDpr(r), vast = beeldVast();
-  const scheef = vast ? (W !== BEELDVAST.w || H !== BEELDVAST.h || Math.abs(d - DPR) > 0.001 ? 'vast beeld ' + Math.round(W) + 'x' + Math.round(H) + ' op ' + DPR + ' en niet ' + d : '')
+  const scheef = vast ? (Math.abs(W - beeldMaat(r)[0]) > 0.5 || Math.abs(H - beeldMaat(r)[1]) > 0.5 || Math.abs(d - DPR) > 0.001 ? 'vast beeld ' + Math.round(W) + 'x' + Math.round(H) + ' op ' + DPR + ' en niet ' + d : '')
     : Math.abs(r.width - W) > 1 ? 'breedte ' + Math.round(W) + ' en niet ' + Math.round(r.width)
     : Math.abs(r.height - H) > 1 ? 'hoogte ' + Math.round(H) + ' en niet ' + Math.round(r.height)
     : Math.abs(d - DPR) > 0.001 ? 'resolutie ' + DPR + ' en niet ' + d
@@ -117103,7 +117110,7 @@ function sbArenaMaat(){
   const u = CHAR_H * nowScale();
   const A = arenaAap, V = SB_ARENA_VELD;
   if (A) A.ruimte = sbArenaRuim ? V.ruimte * u : 0;                              // de ruimte voorbij de schermrand (zie arenaRuimDrift), in px
-  const mid = arenaMidden(), halfVis = (W / 2) / viewZoom() + arenaRuimte();     // de arenarand: de schermrand plus de ruimte
+  const mid = arenaMidden(), halfVis = (zichtW() / 2) / viewZoom() + arenaRuimte();     // de arenarand: de schermrand plus de ruimte
   const diep = V.richelDiep * u;                                                 // dieper in de rand dan in Valse Koning 8 (1 Amir): de wand is hier dunner
   level.ledges = [ { x: mid - halfVis + diep, h: 600, s: 1.05 },                 // links: iets lager en groter (zoals Valse Koning 8)
                    { x: mid + halfVis - diep, h: 760, s: 0.88, f: true } ];       // rechts: hoger en kleiner, geen symmetrisch paar
@@ -127788,7 +127795,7 @@ function mpcRestStap(dt, n){
 }
 function mpcRestHaal(o, S){
   const d = q => Math.abs(q.x - o.x), P = S.reduce((a, b) => d(b) < d(a) ? b : a), kant = o.x >= P.x ? 1 : -1;
-  const l = endWall() + 220, r = cliffAt().wall - 220, ver = W / 2 / viewZoom() + MPC_REST.rand;
+  const l = endWall() + 220, r = cliffAt().wall - 220, ver = spawnW() / 2 / viewZoom() + MPC_REST.rand;
   o.mpWegT = MPC_REST.wacht;                          // lukt het nu niet, dan straks weer
   for (const k of [kant, -kant]){
     const x = P.x + k * ver, h = terrainH(x);
@@ -131701,8 +131708,7 @@ for (const b of document.querySelectorAll('[data-fsruim]')) b.onclick = () => fs
 // Bij de start (FS.start, bewaard op het apparaat): 'vraag' toont in het hoofdmenu het kaartje "Play in fullscreen?",
 // 'altijd' zet fullscreen aan bij de eerste klik of toets in het menu (eerder mag een browser het niet), 'nooit' niets.
 // Het kaartje komt een keer per keer dat je het spel opent; met "Remember my choice" wordt het Always of Never.
-// Standaard is Always (Tom, 31-12-2026): op de meeste laptops is volledig scherm precies 16:9, dus zonder rand langs het vaste beeld
-// (BEELDVAST). Eerder schreef het spel bij elke start zijn eigen standaard 'vraag' op; dat was geen keuze van de speler en telt dus als
+// Standaard is Always (Tom, 31-12-2026): zo groot mogelijk in beeld. Eerder schreef het spel bij elke start zijn eigen standaard 'vraag' op; dat was geen keuze van de speler en telt dus als
 // niets gekozen. Een zelf gekozen Ask heet daarom 'zelfvraag'. Een testbrowser (webdriver) blijft in zijn venster, anders verspringt elke test.
 FS.start = navigator.webdriver ? 'vraag' : 'altijd';
 try { const s = localStorage.getItem('amir.fsstart'); if (s === 'altijd' || s === 'nooit') FS.start = s; else if (s === 'zelfvraag') FS.start = 'vraag'; } catch (e) {}

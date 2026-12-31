@@ -1,5 +1,5 @@
-// Het vaste beeld (BEELDVAST): iedereen ziet in Co-op evenveel van de map en de grenzen liggen overal op dezelfde plek, op elk venster en op
-// volledig scherm. Een map wordt een keer geladen (solo Co-op) en daarna op vijf schermen nagemeten. Ongeveer een halve minuut per map.
+// Het vaste beeld (BEELDVAST): op elk scherm is de wereld even groot, liggen de grenzen op dezelfde plek en zie je minstens 1244 bij 700; het
+// beeld vult het hele scherm, op een heel breed of heel smal scherm na (2400x700 en 900x900: een donkere rand). Een map wordt een keer geladen (solo Co-op) en daarna op vijf schermen nagemeten. Ongeveer een halve minuut per map.
 // Met --hyena ook: een hyena blijft na zijn uitval in beeld en in het level.
 //   node tools/beeldvast_test.js [--hyena] [--kaart dye,toren,ishmul,raid,karavaan,heist,arena] [--shots map]      exitcode 1 bij een misser
 const { chromium } = require('playwright');
@@ -7,7 +7,7 @@ const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..'), opt = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const kaarten = opt('--kaart', 'dye,toren,ishmul,raid').split(','), shots = opt('--shots', null); if (shots) fs.mkdirSync(shots, { recursive: true });
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.json': 'application/json', '.mp3': 'audio/mpeg', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.css': 'text/css' };
-const SCHERMEN = [[1280, 720], [1024, 560], [1536, 702], [1920, 1080], [1280, 960]];
+const SCHERMEN = [[1280, 720], [1024, 560], [1536, 702], [1920, 1080], [1280, 960], [2400, 700], [900, 900]];
 let mis = 0; const meld = (ok, t) => { if (!ok) mis++; console.log((ok ? 'OK   ' : 'FOUT ') + t); };
 const srv = http.createServer((q, r) => { const p = path.join(ROOT, decodeURIComponent(q.url.split('?')[0]));
   fs.readFile(p, (e, d) => { if (e){ r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': TYPES[path.extname(p)] || 'application/octet-stream' }); r.end(d); }); }).listen(0, async () => {
@@ -24,10 +24,10 @@ const srv = http.createServer((q, r) => { const p = path.join(ROOT, decodeURICom
     let eerst = null; await page.evaluate(() => { window.__s = world - 700; });
     for (const [w, h] of SCHERMEN){
       await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(1200);
-      const m = await page.evaluate(() => { const r = cv.getBoundingClientRect(); return { l: Math.round(endWall()), r: Math.round(cliffAt().wall), breed: Math.round(W / viewZoom()), hoog: Math.round(H / viewZoom()), maat: +nowScale().toFixed(4),
-        vorm: +(r.width / r.height).toFixed(2), past: r.width <= innerWidth + 1 && r.height <= innerHeight + 1 && (r.width > innerWidth - 2 || r.height > innerHeight - 2), scherp: cv.width >= r.width - 2 }; });
-      const { past, scherp, ...rest } = m, sl = JSON.stringify(rest); eerst = eerst || sl;
-      meld(sl === eerst && m.vorm === 1.78 && past && scherp, kaart + ' op ' + w + 'x' + h + ': ' + JSON.stringify(m));
+      const m = await page.evaluate(() => { const r = cv.getBoundingClientRect(); return { l: Math.round(endWall()), r: Math.round(cliffAt().wall), zicht: Math.round(zichtW() / viewZoom()), spawn: spawnW() >= W - 1, maat: +nowScale().toFixed(4),
+        min: W >= 1243.5 && H >= 699.5, vol: Math.abs(r.width - innerWidth) < 2 && Math.abs(r.height - innerHeight) < 2, past: r.width <= innerWidth + 1 && r.height <= innerHeight + 1 && (r.width > innerWidth - 2 || r.height > innerHeight - 2), scherp: cv.width >= r.width - 2 }; });
+      const { past, scherp, min, vol, ...rest } = m, v = w / h, hoort = v >= 1.33 && v <= 2.4; const sl = JSON.stringify(rest); eerst = eerst || sl;
+      meld(sl === eerst && min && past && scherp && vol === hoort, kaart + ' op ' + w + 'x' + h + ': ' + JSON.stringify(m));
       if (shots) await page.screenshot({ path: path.join(shots, 'beeldvast_' + kaart + '_' + w + 'x' + h + '.png') });
     }
     if (process.argv.includes('--hyena')){                // een hyena rent na zijn uitval door, maar blijft in beeld en in het level (HY_OMKEER)
@@ -37,7 +37,7 @@ const srv = http.createServer((q, r) => { const p = path.join(ROOT, decodeURICom
           mpcNaMaak(mpcMaak({ k: 'hyena', hard: false }, x + (f === 0 ? 420 : -420), 1, 0), { k: 'hyena' }, null);
           const T = { storm: 0, om: 0, buiten: 0, dicht: 1e9, min: 1e9, max: -1e9 }; let vs = ''; const t0 = performance.now();
           while (performance.now() - t0 < 14000){ await new Promise(o => requestAnimationFrame(o)); invuln = 9; const h = hyenas.find(h => h.state !== 'dood' && h.state !== 'gone'); if (!h) continue;
-            const half = W / 2 / viewZoom(), cam = randAan() ? Math.min(world + camVoorNu(), randCam()) : world + camVoorNu();
+            const half = zichtW() / 2 / viewZoom(), cam = randAan() ? Math.min(world + camVoorNu(), randCam()) : world + camVoorNu();
             if (Math.abs(h.x - cam) > half) T.buiten++;
             if (h.state === 'storm' && vs !== 'storm') T.storm++; if (vs === 'storm' && h.state !== 'storm'){ T.om++; T.dicht = Math.min(T.dicht, Math.round(Math.abs(h.x - world))); }
             vs = h.state; T.min = Math.min(T.min, Math.round(h.x)); T.max = Math.max(T.max, Math.round(h.x)); }

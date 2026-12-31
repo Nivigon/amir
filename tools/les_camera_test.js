@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Blijft Amir in beeld in de lessen met de gids (TUT_1 en TUT_2, mentorCamKlem)? Zet de gids op elke wachtplek en Amir op het begin
-// van dat stuk (`terug`), tot ver achter hem, en meet waar Amir en de gids op het scherm staan. Op een laptopvenster en op 16:9.
+// van dat stuk (`terug`), tot ver achter hem, en meet waar Amir en de gids op het scherm staan, in een laptopvenster.
 //   node tools/les_camera_test.js [--shots map]      exitcode 1 bij een misser
 'use strict';
 const { chromium } = require('playwright');
