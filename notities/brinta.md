@@ -66,6 +66,25 @@ komen uit `brinta2.json` (`briLaad2`, `briB`, `briIm`), die Test 1 niet laadt. E
 - Vanaf de helft van haar levens zijn de waarschuwingen 15% en de pauzes 25% korter.
 - Geluid: `sounds/brinta_brand.mp3` en `brinta_zak.mp3`. Alle getallen zijn een eerste gok van Claude; het paneel heeft er schuiven voor.
 
+## Test 3 (`BRINTA_3`, `level.brintaTempo`)
+
+De kit van Test 2, met haar aanvallen in vijf stukken (regel 23, Tom, 31-12-2026). Alleen de tijden verschillen: `BRI_TEMPO` geeft per reeks de ms van de beelden die anders zijn, `briAn` kiest de reeksen van het level.
+Wijzig je een tijd in `brinta.json` of `brinta2.json`, kijk dan of `BRI_TEMPO` dat beeld overschrijft.
+
+| | Test 2 | Test 3 |
+| --- | --- | --- |
+| stoot: stil hangen (`u_78`, knikkerzak) | 0,17 s | 0,32 tot 0,54 s |
+| stoot: raak na | 0,65 tot 0,93 s | 0,67 tot 0,88 s |
+| uithaal per beeld (stoot, eindstoot storm) | 33 ms | 18 ms, na 2 beelden van 24 |
+| stoot: na de klap | 1,03 s | 0,78 s |
+| storm: waarschuwing | 0,70 s | 0,90 s |
+| neerdrukken: ijzer hangt, dan omlaag | 0,13 s, 28 ms per beeld | 0,22 s, 18 ms per beeld |
+| zak los na | 1,15 s | 0,93 s |
+
+- De schijnaanval zit nu na het stil hangen: anders verraadt dat hangen altijd de echte stoot.
+- Tijdens het hangen zakt ze nog iets naar achteren en trilt ze licht (`briSpan`).
+- De schuif `sneller` (0 tot 25%, alleen hier) versnelt alles van haar, ook de slangen en de zak in de lucht.
+
 ## Voor het Kill Book
 
 Ze staat nog niet in `KB.soorten`: wat alleen in het Test Lab staat hoort daar niet in. Komt ze in het echte spel, dan hoort dit er van Tom in elk geval bij (31-12-2026). Voorstel voor de tekst, eenvoudig Engels:
@@ -81,4 +100,4 @@ Ze staat nog niet in `KB.soorten`: wat alleen in het Test Lab staat hoort daar n
 4. Ideeen van Tom voor later: grotere of gekleurde zakken met een symbool.
 
 Test: `node tools/brinta_test.js [map voor de afdrukken] [--deel=uitval,slang,zak,vecht,beeld]`.
-Voor Test 2: `node tools/brinta_test.js [map] --twee [--deel=brand,smijt,druk,gooi,slangen,storm,blok,vecht,beeld]`.
+Voor Test 3: `--drie` (dezelfde delen, plus `tempo`, dat de vijf stukken in het spel nameet). Voor Test 2: `node tools/brinta_test.js [map] --twee [--deel=brand,smijt,druk,gooi,slangen,storm,blok,vecht,beeld]`.
