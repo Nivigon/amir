@@ -67,6 +67,7 @@ De velden met een langere uitleg staan in `notities/velden.md`; hieronder kort.
 | `nandoTempo` | N'dondo met de snelle haal (`NAN_TEMPO`, N'dondo: Test 3). In Survival, Co-op en de sandbox staat dat altijd aan (`nanTempoAan`) |
 | `nandoFix` | bovenop `nandoTempo`: de correcties aan zijn animaties (`NAN_FIX`, N'dondo: Test 4; in Survival en Co-op staan ze altijd aan) |
 | `eindElite`, `nandoTune` | de dood van de elite speelt het level uit (nu alleen N'dondo), en het paneel N'dondo: tune (`NDO`) |
+| `mfeTune`, `mfeVeld: [links, rechts]` | het paneel Mfezi: tune, en tussen welke x ze weer uit de grond komt (`MFE`) |
 | `koereiger` | `'ishmul'` of `'raid'`: de witte vogel op de plekken van die map (`KOE.plek`, `notities/koereiger.md`) |
 | `vredig` | `true`: geen vijanden, en ook geen vrije slangen of kalebassen die het spel anders bij lege `spawns` stuurt (Test 67) |
 | `rocks` | keien om op te springen: `{x, s}` |
