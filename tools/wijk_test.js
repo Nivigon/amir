@@ -27,7 +27,7 @@ const srv = http.createServer((q, r) => {
   const straat = async i => {
     for (const _ of [0]){
       const m = ['easy', 'normal', 'nightmare'][i % 3];
-      await p.evaluate(([i, m]) => { if (pvp) mpNaarLobby(); wijkModusZet(m); wijkSpeel(i); }, [i, m]); await wacht(300);
+      await p.evaluate(([i, m]) => { if (pvp) mpNaarLobby(); wijkModusOpen = () => true; wijkModusZet(m); wijkSpeel(i); }, [i, m]); await wacht(300);
       await p.evaluate(() => document.getElementById('wijkga').click()); await wacht(2500); await foto('straat' + (i + 1) + '_0_kaart');
       if (!await speelt()){ meld(false, 'straat ' + (i + 1) + ' begint'); continue; }
       await p.evaluate(() => { clearInterval(window._val); window._val = setInterval(() => { invuln = 1; }, 40); window._soort = new Set(); });
