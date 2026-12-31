@@ -35590,6 +35590,7 @@ function vaKies(dt){
   if (hurt > 0){
     if (!onGround) return null;
     if (!vaFlinchMag()) return ['vecht', verder('vecht'), 'vecht'];
+    if (briBrand) return ['flinch', 0, 'flinch', true];   // vast aan het ijzer van Brinta (BRI): hij krimpt pas ineen als hij los is
     if (vaKlap || N.set !== 'flinch') return ['flinch', 0, 'flinch', true];
     return ['flinch', Math.min(N.t + dt, D.flinch.b[FLINCH.krimp - 1].t + 0.16), 'flinch', true];
   }
@@ -35655,6 +35656,7 @@ function vaSchuif(px){
 function vaToon(){
   if (!vuurAan()) return null;
   if (dead) return neer && neer.set === 'vuur' ? vaDoek('neer', neer.i) : null;   // zijn eigen val (NEER)
+  const lk = briBrand ? briLigK() : null; if (lk !== null) return vaDoek('neer', Math.round(lk * (NEER.sets.vuur.n - 1)));   // door Brinta gesmeten (BRI)
   const hr = hvGVuurbeeld(); if (hr >= 0) return vaDoek('rol', hr);
   return vaNu.set ? vaDoek(vaNu.set, vaNu.f) : null;
 }
@@ -76366,10 +76368,11 @@ const BRI = {
            ['buk', 'Time to pick up the pouch (s)', 0.4, 3, 0.1], ['sprong', 'Snake leap (Amir)', 1, 2.5, 0.05], ['span', 'Warning before the leap (s)', 0.3, 1.5, 0.05], ['plat', 'Snake lies flat after a miss (s)', 0.3, 3, 0.1]],
   sleutel: 'amir_bri_zet',
   // Brinta: Test 2 (level.brintaTwee): de extra schuiven, en de getallen van haar nieuwe aanvallen
-  zet2: { brand: 1.2, storm: 1, stormS: 2, schijn: 1, zakS: 1 },
-  schuif2: [['brand', 'Stuck to the iron (s, 0 off)', 0, 3, 0.1], ['storm', 'Charge (0 off, 1 on)', 0, 1, 1], ['stormS', 'Lives lost to the charge', 0.5, 3, 0.5],
+  zet2: { brand: 1.2, smijt: 1, smijtS: 0, storm: 1, stormS: 2, druk: 1, schijn: 1, zakS: 1 },
+  schuif2: [['brand', 'Stuck to the iron (s, 0 off)', 0, 3, 0.1], ['smijt', 'Throws you after the burn (0 off, 1 on)', 0, 1, 1], ['smijtS', 'Lives lost to the throw', 0, 2, 0.25], ['storm', 'Charge (0 off, 1 on)', 0, 1, 1], ['stormS', 'Lives lost to the charge', 0.5, 3, 0.5], ['druk', 'Pinned down after the charge (s, 0 off)', 0, 3, 0.1],
             ['schijn', 'Fake lunge (0 off, 1 on)', 0, 1, 1], ['zakS', 'Lives lost to the pouch', 0, 2, 0.5]],
-  brandTik: 0.25, brandDruk: 0.12, stormVan: 3, stormTot: 6.5, wijk: 1.3, versuft: 2, gooiV: 8.5, gooiBoog: 0.16, gooiVer: 9, gooiDoor: 1.6, gooiTot2: 7, jaagVer: 2.9, snel: 0.85, snelRust: 0.75, zak2: 0.24,
+  brandTik: 0.25, brandDruk: 0.12, borst: 0.06, beef: 0.035, losDruk: 0.35,   // borst: zo ver voor de kop van het ijzer staat zijn midden; beef: het scherm trilt licht mee; zoveel s weggeramd: hij komt los en wordt niet gesmeten
+  stormVan: 3, stormTot: 6.5, wijk: 1.3, versuft: 2, gooiV: 8.5, gooiBoog: 0.16, gooiVer: 9, gooiDoor: 1.6, gooiTot2: 7, jaagVer: 2.9, snel: 0.85, snelRust: 0.75, zak2: 0.24,
   zicht: 6.5, slaat: 2.05, wacht: 2.7, vol: 0.78,  // ziet je; begint haar uitval binnen; zo ver blijft ze staan tot ze weer mag; dichter bij Amir stapt ze niet
   hang: [0, 0.12, 0.28], pauze: [0.9, 1.3, 1.8], pauzeSlang: 1.5,   // knikkerzakken (s): extra aanloop, de rust na een aanval, en zoveel keer langer als haar slang los is
   dik: 0.06, onder: 0.76, boven: 0.5, punt: 0.06,  // het merk is zo dik (hoogte) en steekt zo ver voorbij de tekening; het raakt nooit lager dan onder (bukken werkt
@@ -76448,7 +76451,7 @@ function makeBriSlang(b, x, face){
 function briStap(s, d, half = BRI.half){ if (!d) return true; if (reiPl && knockBlocked(s, s.x + d, reiPl, reiCl, half * reinaA(), 80)) return false; s.x += d; return true; }
 function briZet(s, a){ s.anim = a; s.fr = 0; s.t = 0; s.raak = false; s.los = false; }
 function briBezigSlang(b){ const q = b.slang; return !!q && (q.st === 'span' || q.st === 'sprong'); }
-const BRI_SLAAT = new Set(['uitval', 'brand', 'stormTell', 'stormLoop', 'stormStoot']);   // haar aanvallen: dan wacht de slang, en een klap onderbreekt ze niet
+const BRI_SLAAT = new Set(['uitval', 'brand', 'druk', 'stormTell', 'stormLoop', 'stormStoot']);   // haar aanvallen: dan wacht de slang, en een klap onderbreekt ze niet
 function briBeurt(b){ return b.klok - b.slagT >= BRI.samen && !BRI_SLAAT.has(b.anim) && !briBezigSlang(b); }   // zij en haar slang slaan nooit samen
 function briOpen(s){ return s.br === 'mfezi' ? false : s.br === 'slang' ? s.st === 'plat' : s.anim === 'buk' || (s.anim === 'worp' && !s.los) || (s.anim === 'stormNa' && s.mis); }
 function briDuw(s, dt){ if (!s.duwV) return; if (!briStap(s, s.duwV * dt)) s.duwV = 0; s.duwV *= Math.exp(-dt / 0.09); if (Math.abs(s.duwV) < 0.05 * reinaA()) s.duwV = 0; }
@@ -76471,7 +76474,7 @@ function briBaasStap(s, dt){
     if (s.alpha <= 0){ s.st = 'weg'; if (level && level.eindElite && !sandbox && !pvp && !won && !dead) winLevel(); }
     return;
   }
-  if (briTwee()){ briBrein2(s, dt, d, ad); return; }
+  if (briTwee()){ briBrein2(s, dt, d, ad); briSmijtStap(s, dt); briDrukStap(s, dt); return; }
   if (s.anim === 'uitval'){ briUitval(s, dt); return; }
   if (s.anim === 'geraakt'){ if (s.t > 0.4) briZet(s, 'stil'); return; }
   if (s.anim === 'worp'){
@@ -76542,9 +76545,11 @@ function briPuntRaak(s){
   const v0 = invuln, b0 = stokBlok.vang; tlogHint('brinta', 'brinta');
   const kleeft = briTwee() && s.anim === 'uitval' && BRI.zet.brand > 0 && onGround && !jump;   // Test 2: je blijft aan het ijzer vastzitten
   if (s.anim === 'stormStoot' && stokBlokBreek(s.x < px)){ s.raak = true; return; }   // de stormloop breekt het blok van de stokken: geen schade, wel een lange afkoeling (Tom, 31-12-2026)
-  hurtPlayer(s.x < px, kleeft ? BRI.brandTik : s.anim === 'stormStoot' ? BRI.zet.stormS : 1);
+  const neer = briTwee() && s.anim === 'stormStoot' && BRI.zet.druk > 0 && onGround && !jump;   // de stormloop: ze drukt je tegen de grond; de helft van de schade nu, de rest terwijl het ijzer brandt
+  hurtPlayer(s.x < px, kleeft ? BRI.brandTik : s.anim === 'stormStoot' ? BRI.zet.stormS / (neer ? 2 : 1) : 1);
   if (invuln > v0 || stokBlok.vang !== b0) s.raak = true;
   if (kleeft && invuln > v0 && stokBlok.vang === b0 && !dead) briBrandBegin(s);
+  if (neer && invuln > v0 && stokBlok.vang === b0 && !dead) briDrukBegin(s);
   if (invuln > v0 && stokBlok.vang === b0){ hitstop = Math.max(hitstop, BRI.stop.amir); briKlink('prik', 0.7); for (let i = 0; i < 12; i++) stofKorrel(px, ph + P.hoog * CHAR_H, s.face * (60 + Math.random() * 260), 60 + Math.random() * 260); }
 }
 // ---- de zak ----
@@ -76568,24 +76573,120 @@ function briSnel(s){ return briTwee() && briHelft(s) ? BRI.snel : 1; }   // vana
 function briBrandVast(){ return !!briBrand && !dead && reinieren.includes(briBrand.s); }
 function briBrandDruk(){ if (!briBrandVast()) return false; briBrand.eraf += BRI.brandDruk; return true; }
 function briBrandBegin(s){
-  briBrand = { s, t: 0, eraf: 0, tik: 1 }; briZet(s, 'brand'); s.frT = 0; knock = 0; briKlink('brand', 0.75);
+  briBrand = { s, fase: 'brand', t: 0, eraf: 0, tik: 1 }; briZet(s, 'brand'); s.frT = 0; knock = 0; facing = s.x > world ? 1 : -1; briKlink('brand', 0.75);
   flashHint('Stuck to the hot iron! Mash attack to tear loose', 1400);
 }
 function briBrandLos(s){
   briBrand = null; hurt = 0; invuln = Math.max(invuln, 0.8); knock = s.face * 260; s.slagT = s.klok; briZet(s, 'los'); s.frT = 0;
 }
+// waar de kop van het ijzer is in een van haar beelden, in Amir: [voor haar, hoog]. leun: zoveel rad hangt ze voorover, om haar voorste voet
+function briKop(k, leun = 0){
+  const b = briB(k), v = briData2.voet, m = b.mx - v, c = Math.cos(leun), n = Math.sin(leun);
+  return [v + m * c + b.mh * n, b.mh * c - m * n];
+}
+function briBrandLeun(){                           // haar gewicht erop: rustig naar voren, en vlak voor de draai nog een zetje
+  const B = briBrand; if (!B || B.fase !== 'brand') return 0;
+  return (7.5 * (1 - Math.exp(-B.t / 0.15)) + 0.7 * Math.sin(B.t * 5.7) * Math.min(1, B.t / 0.4)) * Math.PI / 180;
+}
 function briBrandStap(s, dt){
   const B = briBrand, F = briData2.anims.brand, T = BRI.zet.brand, A = reinaA();
   if (!B || B.s !== s){ briZet(s, 'los'); s.frT = 0; return; }
   B.t += dt; s.slagT = s.klok; s.frT += dt * 1000;
-  while (s.frT >= F[s.fr][1]){ s.frT -= F[s.fr][1]; s.fr = s.fr + 1 < F.length ? s.fr + 1 : F.findIndex(f => f[0] === 'n_24'); }
-  const doel = s.x + s.face * (briB(F[s.fr][0]).px + 0.2) * A; world += (doel - world) * (1 - Math.exp(-dt / 0.05));   // Amir beweegt met het ijzer mee
-  knock = 0; hurt = 0.2; invuln = Math.max(invuln, 0.2);
+  const vast = F.findIndex(f => f[0] === 'n_24');                       // op n_24 blijft ze staan: rustig drukken (Tom, 31-12-2026)
+  while (s.fr < vast && s.frT >= F[s.fr][1]){ s.frT -= F[s.fr][1]; s.fr++; }
+  const doel = s.x + s.face * (briKop(F[s.fr][0], briBrandLeun())[0] + BRI.borst) * A; world += (doel - world) * (1 - Math.exp(-dt / 0.05));   // zijn borst tegen het merk
+  knock = 0; hurt = 0.2; flinchT = Math.min(flinchT, 0); invuln = Math.max(invuln, 0.2); invulnStil = Math.max(invulnStil, 0.2); shake = Math.max(shake, BRI.beef);
   if (B.tik < 4 && B.t >= T / 3 * B.tik - 1e-6){
-    B.tik++;
-    if (!onsterfelijk() && !godMode && !(sandbox && !sbArena)){ lives = Math.max(0, Math.round((lives - BRI.brandTik) * 1000) / 1000); drawLives(); if (lives <= 0){ tlogHint('brinta', 'brinta'); briBrand = null; amirSterf(); return; } }
+    B.tik++; if (!briPijn(BRI.brandTik)) return;
   }
-  if (B.t + B.eraf >= T) briBrandLos(s);
+  if (B.t + B.eraf >= T){ if (BRI.zet.smijt && B.eraf < BRI.losDruk) briSmijtBegin(s); else briBrandLos(s); }   // hard genoeg gerukt: los, zonder smijten
+}
+// een deel van een leven eraf terwijl hij vastzit (hurtPlayer slaat hier over: hij is dan onkwetsbaar). Onwaar als hij sterft
+function briPijn(n){
+  if (onsterfelijk() || godMode || (sandbox && !sbArena)) return true;
+  lives = Math.max(0, Math.round((lives - n) * 1000) / 1000); drawLives(); if (lives > 0) return true;
+  tlogHint('brinta', 'brinta'); const lig = briLigK() === 1; briBrand = null; amirSterf(lig); return false;
+}
+// ---- het smijten: na het branden draait ze door en gooit ze hem voor de camera langs naar de andere kant (idee van Tom, 31-12-2026) ----
+// Alles in de tijd B.d (s) vanaf het begin van de draai. Eerst zit hij aan de kop van het ijzer (SMIJT.hang), dan vliegt hij, schuift hij door,
+// ligt hij en komt hij overeind (het beeld van NEER, achterstevoren). `x`: Amir voor haar uit (min is achter haar), `op`: zijn borst boven waar die staand is
+const BRI_SMIJT = { los: 0.25, vlucht: 0.36, ver: 1.45, schuif: 0.55, lig: 0.3, op: 0.42, borst: 0.62,
+  hang: [[0, null, -8, 1], [0.025, 's_94x', -13, 1.04], [0.095, 's_96x', 6, 1.12], [0.135, 's_98x', 42, 1.28], [0.177, 's_99x', 72, 1.38], [0.25, 's_105x', 84, 1.24]] };
+function briSmijtBegin(s){
+  const A = reinaA(), M = BRI_SMIJT, K = M.hang.map(([t, k, rot, maat]) => { const p = k ? briKop(k) : null; return { t, x: p ? p[0] + (t < 0.1 ? BRI.borst : 0) : (world - s.x) * s.face / A, op: p ? p[1] - M.borst : 0, rot, maat }; });
+  Object.assign(briBrand, { fase: 'smijt', d: 0, K, vast: false, x0: s.x, kant: s.face }); briStart(s, 'smijt'); if (camEase === null) camEase = world; camVast = false;
+  briKlink('zwiep', 0.9); shake = Math.max(shake, 0.14);
+}
+function briSmijtNu(d){                            // waar hij is, hoe hij draait en hoe groot hij is (dichter bij de camera)
+  const M = BRI_SMIJT, K = briBrand.K, L = K[K.length - 1];
+  if (d < M.los){ let i = 0; while (i < K.length - 2 && d >= K[i + 1].t) i++; const a = K[i], b = K[i + 1], u = (d - a.t) / (b.t - a.t), m = n => a[n] + (b[n] - a[n]) * u; return { x: m('x'), op: m('op'), rot: m('rot'), maat: m('maat') }; }
+  const u = (d - M.los) / M.vlucht;
+  if (u < 1) return { x: L.x - M.ver * u, op: L.op + (-0.44 - L.op) * u * u + 0.34 * Math.sin(Math.PI * u) * (1 - 0.3 * u), rot: L.rot + (96 - L.rot) * u, maat: L.maat + (1 - L.maat) * u };
+  const q = Math.min(1, (d - M.los - M.vlucht) / 0.4); return { x: L.x - M.ver - M.schuif * (1 - (1 - q) * (1 - q)), op: 0, rot: 0, maat: 1, lig: true };
+}
+function briSmijtStap(s, dt){
+  const B = briBrand, M = BRI_SMIJT, A = reinaA(); if (!B || B.s !== s || B.fase !== 'smijt') return;
+  const was = B.d; B.d += dt; const land = M.los + M.vlucht, P = briSmijtNu(B.d), x = B.x0 + B.kant * P.x * A;
+  if (!B.vast){ if (B.d > 0.1 && (knockBlocked(s, x, reiPl, reiCl, BRI.half * A, 80) || gatOp(x, ph))) B.vast = true; else { if (camVorig !== null) camVorig += x - world; world = x; } }   // tegen een muur of voor een gat: daar valt hij
+  knock = 0; hurt = 0.2; flinchT = Math.min(flinchT, 0); invuln = Math.max(invuln, 0.3); invulnStil = Math.max(invulnStil, 0.3);
+  if (was < M.los && B.d >= M.los){ shake = Math.max(shake, 0.2); }
+  if (was < land && B.d >= land){
+    shake = Math.max(shake, 0.32); hitstop = Math.max(hitstop, 0.05); andreStof(world, 14, -B.kant * 120, 1.3, ph); briKlink('zakraak', 0.9); if (navigator.vibrate) navigator.vibrate(60);
+    if (BRI.zet.smijtS > 0 && !briPijn(BRI.zet.smijtS)) return;
+  }
+  if (B.d >= land + M.lig + M.op){ briBrand = null; hurt = 0; flinchT = -1; invuln = Math.max(invuln, 0.9); invulnStil = 0; }
+}
+// ---- het neerdrukken: raakt de stormloop je, dan val je achterover, stapt ze door en drukt ze het ijzer met twee handen in je (idee van Tom, 31-12-2026) ----
+// B.d: tijd sinds de treffer, B.t: tijd sinds het ijzer erin zit (min: nog niet), B.uit: tijd sinds je los bent (min: nog niet)
+const BRI_DRUK = { val: 0.32, lig: 0.22, op: 0.42, dik: 0.14, minst: 0.25, buik: 0.18,
+  stap: { k_22: 0.1, k_26: 0.2, k_36: 0.24, k_38: 0.17, k_40: 0.13, k_42: 0.1, k_47: 0.06 } };   // vallen, blijven liggen, overeind komen (s); zo hoog ligt zijn borst (Amir); zo lang duurt het drukken minstens; zo ver van zijn midden zit het ijzer, naar zijn hoofd toe; hoe ze haar pas naar hem toe verdeelt
+function briDrukBegin(s){
+  briBrand = { s, fase: 'druk', t: -1, d: 0, uit: -1, eraf: 0, tik: 1, kant: s.face, x0: world }; knock = 0; facing = s.x > world ? 1 : -1;
+  flashHint('Pinned under the hot iron! Mash attack to tear loose', 1600);
+}
+function briDrukKlap(s){                           // het ijzer zit erin
+  const B = briBrand; if (!B || B.s !== s || B.fase !== 'druk' || B.t >= 0) return;
+  B.t = 0; shake = Math.max(shake, 0.34); hitstop = Math.max(hitstop, 0.07); andreStof(world, 14, 0, 1.3, ph); briKlink('zakraak', 0.9); briKlink('brand', 0.85); if (navigator.vibrate) navigator.vibrate(80);
+}
+function briDrukStap(s, dt){
+  const B = briBrand, M = BRI_DRUK, A = reinaA(); if (!B || B.s !== s || B.fase !== 'druk') return;
+  const was = B.d; B.d += dt; if (was < M.val && B.d >= M.val){ andreStof(world, 9, B.kant * 60, 1, ph); briKlink('plof', 0.6); shake = Math.max(shake, 0.12); facing = B.kant; }   // zo ligt hij met zijn hoofd van haar af
+  knock = 0; hurt = 0.2; flinchT = Math.min(flinchT, 0); invuln = Math.max(invuln, 0.3); invulnStil = Math.max(invulnStil, 0.3);
+  if (B.uit >= 0){ B.uit += dt; if (B.uit >= M.lig + M.op){ briBrand = null; hurt = 0; flinchT = -1; invuln = Math.max(invuln, 0.9); invulnStil = 0; facing = s.x > world ? 1 : -1; } return; }
+  const doel = B.t < 0 && s.anim === 'stormStoot' ? Math.max((world - s.x) * s.face, (briB(briBeeldNu(s)[0]).mx + BRI.borst) * A) * s.face + s.x : B.t < 0 ? world : s.x + s.face * (briB('k_144').mx - M.buik) * A, x = world + (doel - world) * (1 - Math.exp(-dt / 0.04));   // het ijzer duwt hem achteruit; ligt hij, dan zit het midden op hem
+  if (!knockBlocked(s, x, reiPl, reiCl, BRI.half * A, 80) && !gatOp(x, ph)) world = x;
+  if (B.t < 0) return;
+  B.t += dt; shake = Math.max(shake, BRI.beef); const T = BRI.zet.druk;
+  if (B.tik < 5 && B.t >= T / 4 * (B.tik - 1)){ B.tik++; if (!briPijn(BRI.zet.stormS / 8)) return; }
+  if (B.t >= Math.min(T, M.minst) && B.t + B.eraf >= T){ B.uit = 0; briStart(s, 'drukNa'); }
+}
+// ligt hij, dan geeft dit hoe ver hij in de val van NEER zit (1 = plat, omlaag naar bijna staand); anders null
+function briLigK(){
+  const B = briBrand; if (!briBrandVast()) return null;
+  if (B.fase === 'smijt'){ const M = BRI_SMIJT, t = B.d - M.los - M.vlucht; if (t < 0) return null; const u = Math.max(0, Math.min(1, (t - M.lig) / M.op)); return 1 - 0.86 * u * u * (3 - 2 * u); }
+  if (B.fase === 'druk'){ const M = BRI_DRUK; if (B.d < M.val) return null; const u = Math.max(0, Math.min(1, (B.uit - M.lig) / M.op)); return 1 - 0.86 * u * u * (3 - 2 * u); }
+  return null;
+}
+function briLigBeeld(){
+  const k = briLigK(); if (k === null || vuurAan()) return null; const B = neerBank[neerSetNu()]; if (!B) return null;
+  const im = B[Math.round(k * (B.length - 1))]; return imgReady(im) ? im : null;
+}
+// het beeld van Amir kantelen, groter en van zijn plek: om zijn borst, in de ruimte van zijn frame (zoals schijnDoodZet). mx: zijn midden, vy: zijn voeten
+function briAmirStand(d){
+  const B = briBrand; if (!briBrandVast()) return null;
+  if (B.fase === 'brand') return { op: 0, rot: -8 * (1 - Math.exp(-B.t / 0.07)) + 0.5 * Math.sin(B.t * 40), maat: 1 };
+  if (B.fase === 'smijt'){ const P = briSmijtNu(d); return P.lig ? null : P; }
+  if (B.fase === 'druk'){ if (d >= BRI_DRUK.val) return null; const u = d / BRI_DRUK.val; const rot = 84 * (0.35 * u + 0.65 * u * u), h = rot * Math.PI / 180; return { op: BRI_SMIJT.borst * (Math.cos(h) - 1) + BRI_DRUK.dik * Math.sin(h) + 0.17 * Math.sin(Math.PI * u), rot: -rot, maat: 1 }; }   // achterover om zijn hielen: niets zakt door de grond
+  return null;
+}
+function briAmirZet(P, mx, vy, scale){
+  const S = CHAR_H * scale, by = vy - BRI_SMIJT.borst * S;
+  ctx.translate(mx, by - P.op * S); ctx.rotate(-P.rot * Math.PI / 180); ctx.scale(P.maat, P.maat); ctx.translate(-mx, -by);   // hij kijkt haar altijd aan: het beeld is al gespiegeld, dus min is met haar draai mee
+}
+function briSchimmen(beeld, w, h, mx, vy, scale){   // twee schimmen achter hem in de draai
+  const B = briBrand; if (!briBrandVast() || B.fase !== 'smijt' || B.d > BRI_SMIJT.los + BRI_SMIJT.vlucht) return;
+  const nu = briSmijtNu(B.d), a0 = ctx.globalAlpha, S = CHAR_H * scale;
+  for (const [t, a] of [[0.05, 0.14], [0.026, 0.28]]){ if (B.d < t) continue; const P = briSmijtNu(B.d - t); ctx.save(); ctx.globalAlpha = a0 * a; ctx.translate((nu.x - P.x) * S, 0); briAmirZet(P, mx, vy, scale); ctx.drawImage(beeld, 0, 0, w, h); ctx.restore(); }
 }
 // speelt een reeks [beeld, ms, weg] af; waar als hij klaar is. bij(beeld): bij elk nieuw beeld
 function briSpeel(s, F, dt, k, bij){
@@ -76607,6 +76708,15 @@ function briBrein2(s, dt, d, ad){
     case 'geraakt': if (s.t > 0.4) briZet(s, 'stil'); return;
     case 'brand': briBrandStap(s, dt); return;
     case 'los': if (briSpeel(s, N.los, dt, 1)) briKlaar(s); return;
+    case 'smijt':                                  // ze draait helemaal door en kijkt daarna de andere kant op
+      s.slagT = s.klok; if (briSpeel(s, N.smijt, dt, 1)){ s.x += s.face * briData2.smijtNa * A; s.face = -s.face; briStart(s, 'smijtNa'); }
+      return;
+    case 'druk':                                   // na de storm: ze stapt door, heft het ijzer en drukt het in hem; daar blijft ze op hangen
+      s.slagT = s.klok; if (!briBrand || briBrand.s !== s){ s.x += s.face * briData2.drukNa * A; briStart(s, 'smijtNa'); return; }
+      if (s.fr < N.druk.length - 1) briSpeel(s, N.druk, dt, 1, k => { const w = BRI_DRUK.stap[k]; if (w) briStap(s, s.face * w * s.drukWeg * A, 0.3); if (k === 'k_40') andreStof(s.x + s.face * 0.2 * A, 5, s.face * 60, 0.9, s.base); if (k === 'k_83') briKlink('zwiep', 0.9); if (k === 'k_94') briDrukKlap(s); });
+      return;
+    case 'drukNa': s.slagT = s.klok; if (briSpeel(s, N.drukNa, dt, 1)){ s.x += s.face * briData2.drukNa * A; briStart(s, 'smijtNa'); } return;   // ze rukt het ijzer los en richt zich op
+    case 'smijtNa': s.slagT = s.klok; if (briSpeel(s, N.smijtNa, dt, 1)) briKlaar(s, Math.max(0.7, briPauze(s))); return;
     case 'worp':
       if (s.fr < 6) s.face = kijk;
       if (briSpeel(s, N.worp, dt, s.los ? 1 : Z.tell * snel, k => { if (k === 'w_60') andreStof(s.x, 3, s.face * 40, 0.6, s.base); if (k === 'w_105') briGooi2(s); })) briKlaar(s);
@@ -76628,7 +76738,7 @@ function briBrein2(s, dt, d, ad){
       return; }
     case 'stormStoot':
       s.slagT = s.klok; briLoopOver(s); if (s.fr === 0 && s.t < dt * 1.5) briKlink('zwiep', 0.7);
-      if (briSpeel(s, N.stormStoot, dt, 1, () => briPuntRaak(s))){ s.mis = !s.raak; const m = s.mis; briStart(s, 'stormNa'); s.mis = m; andreStof(s.x + s.face * 0.4 * A, 6, s.face * 90, 1, s.base); return; }
+      if (briSpeel(s, N.stormStoot, dt, 1, () => briPuntRaak(s)) || (briBrand && briBrand.s === s && s.fr === N.stormStoot.length - 1)){ if (briBrand && briBrand.s === s){ briStart(s, 'druk'); s.drukWeg = Math.max(0, Math.min(0.9, (playerX() - s.x) * s.face / A - briB('k_144').mx + BRI_DRUK.buik)); return; } s.mis = !s.raak; const m = s.mis; briStart(s, 'stormNa'); s.mis = m; andreStof(s.x + s.face * 0.4 * A, 6, s.face * 90, 1, s.base); return; }
       briPuntRaak(s); return;
     case 'stormNa': if (briSpeel(s, N.stormNa, dt, s.mis ? 1.8 : 1)){ s.mis = false; briKlaar(s, 0.5); } return;
   }
@@ -76678,15 +76788,30 @@ function briZakRaak(s, v){                         // de zak raakt je: een leven
   if (invuln <= v0 && stokBlok.vang === b0) return;
   v.raak = true; v.van = x; v.naar = x - s.face * 0.2 * A; v.h0 = briZakHoogte(v); v.t = 0; v.T = 0.22; hitstop = Math.max(hitstop, BRI.stop.amir); briKlink('zakraak', 0.8);
 }
-// het vastbranden over Amir heen: de gloed van het merk en de rook
+// na Amir: haar ijzer ligt op zijn borst (hij wordt over haar heen getekend), en de gloed, de vonken en de stoom
 function briBrandTeken(x, voeten, scale){
-  if (!briBrandVast()) return; const { s, t } = briBrand, b = briB(briData2.anims.brand[s.fr][0]), S = CHAR_H * scale, nu = performance.now() / 1000;
-  const mx = x + (s.x - playerX()) + s.face * (b.px - 0.03) * S, my = voeten - b.ph * S;
+  if (!briBrandVast()) return; const B = briBrand, s = B.s, S = CHAR_H * scale, nu = performance.now() / 1000, sx = x + s.x - playerX();
+  let mx, my, k = 1;
+  if (B.fase === 'brand'){
+    const f = briData2.anims.brand[s.fr][0], b = briB(f), im = briIm(f), L = briBrandLeun(), u = S / briData.A, K = briKop(f, L); mx = sx + s.face * K[0] * S; my = voeten - K[1] * S;
+    if (im && imgReady(im)){ const v = -briData2.voet * S; ctx.save(); ctx.translate(sx, voeten); if (s.face > 0) ctx.scale(-1, 1); ctx.translate(v, 0); ctx.rotate(-L); ctx.translate(-v, 0);
+      ctx.beginPath(); ctx.rect(-(b.mx + 0.3) * S, -(b.mh + 0.2) * S, 0.62 * S, 0.4 * S); ctx.clip(); ctx.drawImage(im, b.x * u, b.y * u, b.w * u, b.h * u); ctx.restore(); }   // alleen de kop en het begin van de steel
+  } else if (B.fase === 'smijt'){
+    const P = briSmijtNu(B.d); k = Math.max(0, 1 - Math.max(0, B.d - BRI_SMIJT.los) / 0.7); if (k <= 0) return; mx = x; my = voeten - (P.lig ? 0.2 : BRI_SMIJT.borst + P.op) * S;
+  } else if (B.fase === 'druk'){                   // de kop van het ijzer ligt over hem heen, de rest van haar staat achter hem
+    if (B.t < 0) return; const f = briBeeldNu(s)[0], b = briB(f), im = briIm(f), u = S / briData.A, erin = B.uit < 0 || f === 'k_94'; k = B.uit < 0 ? 1 : Math.max(0, 1 - B.uit / 0.7); if (k <= 0) return;
+    if (erin && im && imgReady(im)){ ctx.save(); ctx.translate(sx, voeten); if (s.face > 0) ctx.scale(-1, 1); ctx.beginPath(); ctx.rect(-(b.mx + 0.16) * S, -(b.mh + 0.22) * S, 0.32 * S, 0.34 * S); ctx.clip(); ctx.drawImage(im, b.x * u, b.y * u, b.w * u, b.h * u); ctx.restore(); }
+    const p = briB('k_144'); mx = erin ? sx + s.face * p.mx * S : x + B.kant * BRI_DRUK.buik * S; my = voeten - p.mh * 0.9 * S;
+  } else return;
+  const t = B.t;
   ctx.save();
-  for (let i = 0; i < 9; i++){ const q = (nu * 1.25 + i / 9) % 1; if (q > t * 2.5) continue; gsStip(ctx, '226,220,212', mx + (Math.sin(i * 2.4) * 0.05 + Math.sin(nu * 3 + i) * 0.03 * q - s.face * 0.02) * S, my - (0.04 + 0.62 * q) * S, (0.06 + 0.13 * q) * S, 0.95 * (1 - q) * Math.min(1, q * 9)); }
-  ctx.globalCompositeOperation = 'lighter'; const g = 0.75 + 0.2 * Math.sin(nu * 47);
-  gsStip(ctx, '255,110,30', mx, my, 0.27 * S, 0.8 * g); gsStip(ctx, '255,190,90', mx, my, 0.1 * S, 0.7 * g);
-  for (let i = 0; i < 6; i++){ const q = (nu * 2.6 + i * 0.37) % 1; gsStip(ctx, '255,170,60', mx + Math.sin(i * 1.9 + Math.floor(nu * 2.6 + i * 0.37)) * 0.3 * q * S, my + (0.45 * q * q - 0.22 * q) * S, 0.018 * S, 1 - q); }
+  for (let i = 0; i < 16; i++){                    // de stoom: witte wolkjes die van zijn borst opstijgen en uitwaaieren
+    const q = (nu * 0.95 + i * 0.618) % 1; if (q > t * 2.2) continue; const w = Math.sin(i * 2.4);
+    gsStip(ctx, '240,237,232', mx + (w * 0.07 + (w * 0.13 - s.face * 0.03) * q + Math.sin(nu * 3 + i) * 0.03 * q) * S, my - (0.03 + 0.78 * q) * S, (0.05 + 0.13 * q) * S, 0.85 * k * (1 - q) * Math.min(1, q * 8));
+  }
+  ctx.globalCompositeOperation = 'lighter'; const g = (0.7 + 0.15 * Math.sin(nu * 30)) * k;
+  gsStip(ctx, '255,110,30', mx, my, 0.25 * S, 0.7 * g); gsStip(ctx, '255,190,90', mx, my, 0.09 * S, 0.6 * g);
+  if (B.fase === 'brand') for (let i = 0; i < 6; i++){ const q = (nu * 2.6 + i * 0.37) % 1; gsStip(ctx, '255,170,60', mx + Math.sin(i * 1.9 + Math.floor(nu * 2.6 + i * 0.37)) * 0.3 * q * S, my + (0.45 * q * q - 0.22 * q) * S, 0.018 * S, 1 - q); }
   ctx.restore();
 }
 // ---- haar slang ----
@@ -76762,7 +76887,7 @@ function briLijf(s, scale){                        // haar of zijn lijf voor de 
 // ---- tekenen ----
 function briBeeldNu(s){                            // welk beeld, en hoe het leunt (rad), inzakt en opschuift
   const t = s.t, nu = performance.now() / 1000;
-  if (briTwee() && briData2 && briData2.anims[s.anim]) return [briData2.anims[s.anim][s.fr][0], 0, s.anim === 'stormNa' && s.mis ? 0.012 * (1 - Math.cos(t * 11)) : 0];   // Test 2: eigen beelden, en hijgen na een misser
+  if (briTwee() && briData2 && briData2.anims[s.anim]) return [briData2.anims[s.anim][s.fr][0], s.anim === 'brand' ? briBrandLeun() : 0, s.anim === 'stormNa' && s.mis ? 0.012 * (1 - Math.cos(t * 11)) : 0];   // Test 2: eigen beelden, en hijgen na een misser
   if (s.anim === 'uitval') return [briData.anims.uitval[s.fr][0], 0, 0];
   if (s.anim === 'ren') return [briData.anims.ren[Math.floor(s.ren)][0], 0, 0];
   if (s.anim === 'worp') return s.los ? [t < 0.1 ? 'v_30' : t < 0.2 ? 'v_34' : t < 0.32 ? 'v_40' : 'v_50', 0.05 * Math.exp(-t * 8), 0] : [['u_8', 'u_14', 'u_20', 'u_26', 'u_30'][Math.min(4, Math.floor(t / (BRI.gooiTell * BRI.zet.tell) * 6))], -0.09 * Math.min(1, t / 0.35), 0];
@@ -76779,7 +76904,7 @@ function briTeken(s, x, voeten, alpha, scale){
   const [k, leun, zak] = briBeeldNu(s), b = briB(k), im = briIm(k); if (!b || !im || !imgReady(im)) return;
   const u = CHAR_H * scale / briData.A;
   ctx.save(); ctx.globalAlpha *= alpha; ctx.translate(x, voeten); if (s.face > 0) ctx.scale(-1, 1);
-  if (s.anim === 'dood'){ ctx.translate(0.2 * CHAR_H * scale, 0); ctx.rotate(-leun); ctx.translate(-0.2 * CHAR_H * scale, 0); } else if (leun) ctx.rotate(-leun);
+  if (s.anim === 'dood'){ ctx.translate(0.2 * CHAR_H * scale, 0); ctx.rotate(-leun); ctx.translate(-0.2 * CHAR_H * scale, 0); } else if (leun){ const v = s.anim === 'brand' ? -briData2.voet * CHAR_H * scale : 0; ctx.translate(v, 0); ctx.rotate(-leun); ctx.translate(-v, 0); }   // bij het branden om haar voorste voet
   if (zak) ctx.scale(1, 1 - zak);
   ctx.drawImage(s.flash > 0 ? whiteCopy(im, s.flash * 4) : im, b.x * u, b.y * u, b.w * u, b.h * u);
   const tel = s.anim === 'uitval' && s.fr < briStoot() ? Math.min(1, (s.fr + 1) / briStoot()) : s.anim === 'stormTell' ? (s.fr + 1) / briData2.anims.stormTell.length : s.anim === 'stormLoop' ? 1 : 0, B = b;
@@ -80607,7 +80732,7 @@ function neerSandbox(set){
 }
 // het beeld van de val voor Amir zelf, of null (niet neer, of nog niet geladen: dan het oude beeld)
 function neerBeeld(){
-  if (!dead) return amDierKniel();                   // The Snake Pit: even door zijn knieen, dan weer op (AM_LES.dieren)
+  if (!dead) return briBrand && briLigBeeld() || amDierKniel();                   // The Snake Pit: even door zijn knieen, dan weer op (AM_LES.dieren)
   if (!dead || !neer) return null;
   const B = neerBank[neer.set]; if (!B) return null;
   for (let i = neer.i; i >= 0; i--) if (imgReady(B[i])) return B[i];   // een frame dat nog laadt: het vorige
@@ -106835,7 +106960,10 @@ function loop(now){
     ctx.save(); ctx.globalAlpha *= trapAlfa;
     if (!amirWeg) amirSchaduw();                      // zijn schaduw: na de terrassen, treden en keien
     if (gifHits > 0) gifBron.voet = ctx.getTransform().transformPoint(new DOMPoint(pcx, groundY + lift));   // waar de druppel neerkomt (gifDrup)
-    if (!amirWeg && !bnActief()) rugSpeerTeken(pcx, groundY + lift, scale);   // de reserve op zijn rug: achter zijn lijf, dus voor Amir getekend
+    const briR = briBrand && briBrand.fase !== 'brand' ? briAmirStand(briBrand.d) : null;
+    if (briR){ ctx.save(); briAmirZet(facing === 1 ? { ...briR, rot: -briR.rot } : briR, pcx, groundY + lift, scale); }   // door Brinta gesmeten: de speren op zijn rug draaien mee (BRI)
+    if (!amirWeg && !bnActief() && !(briBrand && briLigK() !== null)) rugSpeerTeken(pcx, groundY + lift, scale);   // de reserve op zijn rug: achter zijn lijf, dus voor Amir getekend
+    if (briR) ctx.restore();
     schildTeken(pcx, groundY + lift, scale, true);    // het schild omlaag: aan zijn arm, achter zijn lijf
     ctx.restore();
     pvpSchaduwen(groundY, scale, cx);                 // de schaduw van de andere Amirs, op dezelfde plek in de volgorde
@@ -106869,6 +106997,8 @@ function loop(now){
       }
       if (attacking && atkMes) ctx.translate(mesLeun(Math.min(atkFrame, MES.steek.length - 1)) * scale, 0);   // de uitval
       schijnDoodZet(w, h, scale);                       // Feign Death: hij ligt op de grond
+      const briP = briBrand && briAmirStand(briBrand.d), briMx = autoFlip && facing === 1 ? x + w - pcx : pcx - x, briT0 = briP ? ctx.getTransform() : null;   // vast aan het ijzer van Brinta, of door haar gesmeten (BRI)
+      if (briP) briAmirZet(briP, briMx, groundY + lift - y, scale);
       sgDuikZet(w, h, groundY + lift - y);              // de sprintgreep: even voorover naar de speer (SPRINTGREEP)
       const gloedW = woedeGloed(), gloedZ = Math.max(straalGloed(), gsGloed()), gloedK = kovuGloed(), gloed = Math.max(gloedW, gloedZ, gloedK), zonKl = gloedZ > gloedW, kovuKl = gloedK > 0 && gloedK >= Math.max(gloedW, gloedZ);   // de zonnestraal (STRAAL): goud in plaats van oranje; Kovu groen (KOVU)
       if (gloed > 0){                                   // de woede: een warme gloed die als een vlam om zijn rand likt
@@ -106890,6 +107020,7 @@ function loop(now){
         }
         ctx.globalAlpha = a0;
       }
+      if (briP && briBrand.fase === 'smijt'){ const T = ctx.getTransform(); ctx.setTransform(briT0); briSchimmen(amirBeeld, w, h, briMx, groundY + lift - y, scale); ctx.setTransform(T); }
       // geraakt: rood over hem heen. Op een eigen doekje (amirRood), want source-atop op het beeld zelf
       // kleurde de hele rechthoek van zijn plaatje, met de achtergrond erin
       wardkVang(img, x, y, w, h, useThrow ? thrFlip() : (autoFlip && facing === 1), pcx, groundY + lift, scale);   // waar zijn borst nu zit (WARDK)
@@ -106902,7 +107033,7 @@ function loop(now){
       if (vaBeeld && useStok && !useNeer && robAan()) robLijf(w);   // het vuur dat van hemzelf af laait (ROB)
       if (vaBeeld && useStok && !useNeer) vaVlamTeken(w, true);   // de vlam achter zijn lijf (VA)
       if (useStok && !useNeer && !vaBeeld){ stokSlipStap(x, y, w, h, autoFlip && facing === 1); stokSlipTeken(true, w, h, autoFlip && facing === 1); }   // de slippen van een stok achter hem
-      const amirNu = hurt > 0 && amirSteen <= 0 ? amirRood(amirBeeld, Math.min(0.75, hurt * 2)) : pvp ? impBeeld(amirBeeld, pvp.mij) : amirBeeld;   // impBeeld: gloeiend uit de Impundulu Seed
+      const amirNu = hurt > 0 && amirSteen <= 0 ? amirRood(amirBeeld, briBrand && (briBrand.t > 0.12 || briBrand.fase === 'druk' && briBrand.d > 0.12) ? 0.12 : Math.min(0.75, hurt * 2)) : pvp ? impBeeld(amirBeeld, pvp.mij) : amirBeeld;   // impBeeld: gloeiend uit de Impundulu Seed
       if (vsHard > 0) vsHardRand(amirBeeld, w, h, groundY + lift - y, scale);   // Harden: de aardkleurige rand achter hem (VS.schouders)
       islotMirTeken(islotMij(), amirNu, w, h);          // Oil of Mirrors: met de rand van glas (ISLOT)
       gsNu = null;
@@ -106920,6 +107051,7 @@ function loop(now){
       if (gloed > 0){ ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; }
       if (mesHand) mesTeken(mesHand, scale);            // het mes, over zijn hand heen (gespiegeld mee)
       ctx.restore();
+      if (briBrand) briBrandTeken(pcx, groundY + lift, scale);   // het ijzer van Brinta op zijn borst, de stoom (BRI)
       bnTekenAmir(groundY, scale, cx);                  // Feathers of the Bennu: Amir in de animatie, zijn ogen, de veren en de wind (BN)
       if (shaniLicht.l > 0.01 && !amirWeg && !blink && !bnActief())   // het amulet dat Shani wekt licht even op hem (SHANI_AM.licht)
         shaniLichtOp(amirVormBeeld(img), x, y, w, h, useThrow ? thrFlip() : (autoFlip && facing === 1), groundY, scale, cx, trapAlfa);
@@ -108330,7 +108462,6 @@ function loop(now){
       }
     }
 
-    briBrandTeken(pcx, feetY, scale);
     briTraagTeken(pcx, feetY, scale);                // gebeten door de slang van Brinta (BRI)
     if (nanVlieg.length && !nanAanNu()) nanVliegTeken(groundY, scale, cx);   // de messen en het zwaard van N'dondo (NDO)
 
