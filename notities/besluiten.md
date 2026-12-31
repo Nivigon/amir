@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 31-12-2026 | "Miss!" (`sounds/zegelontdek.mp3`, stem van de kooiman) is alleen nog een invuller: hij klinkt op een plek waar een geluid hoort maar nog ontbreekt. Nu zijn dat het verstopte zegel, de holle stam, de ontketende stokken en de gouden speer | Tom: "gebruiken we vanaf nu alleen nog als er nog een ontbrekend geluid is" | notities/audio.md |
 | 31-12-2026 | Vogels zitten altijd met hun pootjes op iets vlaks, in het hele spel: niet op een punt, een schuine tak of over een rand | Tom: "pootje altijd onder vlakke grond geld voor hele spel" | notities/koereiger.md |
 | 31-12-2026 | De haven (Stad 27) staat in Ishmul, rechts van de Water Court, en niet meer in Kofara (vervangt 29-12). Met wat groen, een paar witte vogels tegelijk en een pijler op de naad van de muur. Keuze van Claude: de okeren haven blijft niet als los testlevel bestaan, en de zwarte voorlaag staat alleen onderin | Tom: The Dye Yard is droog en verdient een smalle kade; "pilaar akkoord" | notities/haven.md |
 | 31-12-2026 | De gids van de lessen draait zich naar Amir als hij wacht of praat, ook als Amir links van hem staat. Alleen bij het voordoen en in de race kijkt hij waar hij heen gaat | Tom: "waarom praat hij zonder naar mij te kijken?" | notities/tutorial.md |
