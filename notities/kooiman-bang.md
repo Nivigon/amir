@@ -127,7 +127,8 @@ Co-op Episode). De stamp en de vogel verdwijnen voorlopig, "maar houden we in de
 4. Hij loopt in zijn vechthouding achteruit (`vterug`) tot hij op `KOOI_BANG.afstand` van Amir staat (in beeld, aan
    de rand), of met zijn rug tegen een rand staat. Daar fluit hij een keer: de vingers naar zijn mond (`vfluit`), diep
    inademen en hard blazen (`fluit`; op `fluitFrame`, het blaasmoment uit `sprites.json`, klinkt het fluitje, roept hij
-   een van zijn zinnen (`KOOI_ROEPLIJN`) en komt er een bandiet uit de rand van het beeld achter hem, `kooiFluitRoep`),
+   een van zijn zinnen (`KOOI_ROEPLIJN`) en komt er een bandiet uit de rand van het beeld achter hem, `kooiFluitRoep`; in Co-op
+   binnen de map, en hij telt mee in de ronde, `mpHulp`, maar geeft geen goud of punten; proef `node tools/mptest.js --kooihulp --spelers 2`),
    en terug naar de vechthouding (`vecht`). Daarna wacht hij daarin (`bidle`). Sinds 20-12-2026 loopt het fluiten iets
    sneller (`KOOI_BANG.fps`: `vfluit` en `vecht` 48, `fluit` 37).
 5. Vanuit de vechthouding fluit hij elke `roepElke` seconden opnieuw (`vfluit`, `fluit`, `vecht`), hooguit `maxBan` van
