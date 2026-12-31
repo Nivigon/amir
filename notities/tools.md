@@ -9,7 +9,7 @@ elkaar en binnen het vrije geheugen, met een regel per test en onderaan het over
 - `rook` (elk testlevel, in drie delen via `rooktest.js --deel 1/3`) alleen na een grote wijziging.
 - Een ander woord zoekt `tools/*woord*_test.js`, dus `node tools/test.js kivuli` werkt ook.
 - Van `mptest.js` past er een tegelijk op een machine van 16 GB (`gb` in het script). Draai naast de testronde niets anders zwaars.
-- `node tools/mptest.js --schuil --spelers 2 [--deel aanval|toetsen|berichten] [--stokken gast|--vuur gast]`: een speler in de schuilplaats van de haven, een ervoor; niets te zien, alleen doffe klanken.
+- `node tools/mptest.js --schuil --spelers 2 [--deel emotes|aanval|toetsen|berichten] [--stokken gast|--vuur gast]`: een speler in de schuilplaats van de haven, een ervoor; niets te zien, alleen doffe klanken.
 - Gemeten op 25-12-2026: `torch winkel --snel` 4 minuten; `torch revive rook` samen (24 tests) 36 minuten.
 - Een misser draait hij niet vanzelf opnieuw. Kijkt een online test direct na een actie, gebruik dan `tot(...)` met een wachttijd: de ander heeft een tel nodig.
 - Een nieuwe test zet je bij zijn onderwerp in `ONDERWERP`.
@@ -251,8 +251,8 @@ groot scherm, en of elke tonplek, start en dauwplek op een vloer binnen de map l
 
 ## Het vaste beeld: tools/beeldvast_test.js
 
-`node tools/beeldvast_test.js [--kaart dye,toren,ishmul,raid,karavaan,heist,arena] [--shots map]`: op vijf schermmaten ziet iedereen evenveel van de map, liggen de
-grenzen op dezelfde plek en past het beeld (16:9) in het venster. Ongeveer een halve minuut per map.
+`node tools/beeldvast_test.js [--kaart dye,toren,ishmul,raid,karavaan,heist,arena] [--shots map]`: op zeven schermmaten is het beeld precies even breed, liggen de
+grenzen op dezelfde plek en vult het beeld het venster (op een heel breed en een heel smal scherm: een rand). Ongeveer een halve minuut per map.
 
 ## De versiecontrole in de lobby: tools/versiecontrole_test.js
 
@@ -651,3 +651,18 @@ Meet de levels van de arena van Ishmul en legt ze naast de rondes van Survival (
 `node tools/arenalevel_test.js [uitmap] [--deel kies|start|speer|plek|klim|boog|winkel|eerst]` speelt de kaart The Arena met een speler: de kracht per ronde tegen die van de
 simulatie, elke eenheid op zijn plek, de chaser over de richels en de bres, de schutter bij de bres, en de winkel. `node tools/mptest.js --arenakaart --spelers 2 --cb`
 doet hetzelfde met een gast erbij.
+
+## De camera in de lessen: tools/les_camera_test.js
+
+`node tools/les_camera_test.js [--shots map]` (ruim een minuut): in The First Hunt en The Spear staat de gids op elke wachtplek en Amir 500 tot
+1900 achter hem, in een laptopvenster; Amir moet overal minstens 100 van de rand van het beeld blijven (`mentorCamKlem`).
+
+## De vraag na een traag potje: tools/traag_test.js
+
+`node tools/traag_test.js` (een halve minuut; `--shots map` bewaart beelden): de vraag komt alleen na minstens een minuut met veel trage beelden, een keer
+per apparaat, niet met het profiel al aan; Ja zet het profiel aan en herlaadt.
+
+## Fullscreen bij de start: tools/fsstart_test.js
+
+`node tools/fsstart_test.js` (een halve minuut): standaard fullscreen bij de eerste klik, en een eigen keuze (Never, Ask) blijft staan. In een testbrowser
+(`navigator.webdriver`) staat fullscreen bij de start uit; deze test zet dat zelf aan.

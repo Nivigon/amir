@@ -110,7 +110,7 @@ watermolen (het rad draait door een gleuf in de kade), en rechts weer een rechte
   lager dan de steiger. Vijanden kiezen hem pas als er niemand anders is (`hvGVerstopt` in `mpcDoel`), en de camera van wie dood is en meekijkt blijft staan waar hij het
   laatst te zien was (`hvGKijk`). Sterft hij binnen, dan blijft zijn lijf achter de muur. Maak je een nieuw effect of bericht voor teamgenoten, zet het hier dan bij en in de test.
 - **Doffe klanken door de muur** (Tom, 31-12-2026, `HV_DOF`): wie bij het rad staat hoort heel zacht zijn slagen, vuur en grondklap, en een plof als hij na een sprong landt,
-  zodat hij je kan lokken. Geen voetstappen. Wie erin zit meldt het (`hvDofStap`, bericht `hvd`), wie buiten staat speelt het door een laagdoorlaatfilter (`hvDof`).
+  zodat hij je kan lokken. Ook het aansteken van de fakkel bij de flex klinkt dof. Geen voetstappen. De emotes (flex, Rosa Jihad Bomber) zijn buiten niet te zien. Wie erin zit meldt het (`hvDofStap`, bericht `hvd`), wie buiten staat speelt het door een laagdoorlaatfilter (`hvDof`).
 
 ## Assets
 
