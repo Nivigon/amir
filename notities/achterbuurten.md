@@ -45,6 +45,10 @@ Easy, Normal en Nightmare, te kiezen in elk paneel: bij het begin, na een val, n
 Een spawn, kalebas, ton of tip met `van` komt vanaf die modus, met `tot` hooguit tot die modus (`wijkZwaar`). De nieuwe bandiet en de
 les zijn overal gelijk. Easy: minder vijanden, meer kalebassen, extra tips. Nightmare: meer tegelijk, weinig kalebassen, geen tips.
 
+**Op slot voor nieuwe spelers** (`WIJK.slot`, `wijkModusOpen`, Tom, 31-12-2026): je begint op Easy. Normal gaat open na straat 3 op Easy, Nightmare na straat 3
+op Normal; een zwaardere modus telt ook. Het paneel na de straat toont dan een kaart "Normal unlocked!". Uit de lobby en voor de designer is alles open; wie
+ooit een straat op een modus haalde houdt die. `wijkToon` zet de modus terug als hij op slot zit.
+
 **Vallen**: op Easy en Normal verder bij het laatste stuk (`stukken`), met volle levens, je goud en wat je kocht (`wijkS.tas`). Op Nightmare de
 hele straat opnieuw. Het paneel herhaalt dan de tip van de nieuwe bandiet.
 

@@ -75,7 +75,7 @@ worker aan, en per `play()` kijken of `error` leeg blijft.
 
 | personage | naam in ElevenLabs |
 | --- | --- |
-| de gids van The First Hunt | Guide |
+| de gids van de lessen | Guide No-Spear (`oYx08OKGFmDR6XitJeJ6`), eerst Guide |
 | Duka | Duka |
 | Bibi Shani | Bibi Shani (Voice Design v4, variant 1.3; de elf regels in `sounds/shani/README.md`, ingebouwd met `SHANI_STEM`, notities/shani-items.md) |
 | Jasusi, de spion | SPY DATES |

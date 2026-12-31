@@ -23,7 +23,7 @@ const srv = http.createServer((q, r) => {
     try {
       await p.goto('http://127.0.0.1:' + srv.address().port + '/index.html');
       await p.waitForFunction(() => typeof wijkSpeel === 'function'); await p.waitForTimeout(800);
-      await p.evaluate(m => { wijkModusZet(m); wijkSpeel(7); }, m); await p.waitForTimeout(300); await p.evaluate(() => document.getElementById('wijkga').click());
+      await p.evaluate(m => { wijkModusOpen = () => true; wijkModusZet(m); wijkSpeel(7); }, m); await p.waitForTimeout(300); await p.evaluate(() => document.getElementById('wijkga').click());
       await tot(() => !laadWacht && running && !dead && pvp && pvp.coop && pvp.coop.fase === 'ep', 90000);
       const S = await p.evaluate(() => { setInterval(() => { invuln = 1; lives = 3; }, 40); window.A = CHAR_H * nowScale();
         return level.spawns.filter(s => s.kind === 'jasusi').map(s => [s.bezig ? 'ton' + Math.round(tonnen[s.ton] ? tonnen[s.ton].x : 0) : s.vermom ? (s.spion ? 'spion' : 'burger') : 'op']).flat(); });
