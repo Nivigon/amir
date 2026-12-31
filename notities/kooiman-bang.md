@@ -151,7 +151,7 @@ stok de kooi altijd. In de sandbox is elk wapen een schildbreker.
 Bij het breken de klap op het ijzer (`banClang`); slaat een schildbreker de kooi in elkaar, dan ook het verbuigende
 ijzer en splinterende hout (`sounds/kooikraak.mp3`, `kooiBreekSnd`, ElevenLabs Sound Effects, 19-12-2026, door Tom
 gekozen); als de kooi neerkomt de grondklap van de kooi (`kooiGrondGeluid`, kooihitground); als hij fluit
-zijn eigen zinnen om de beurt, met dezelfde tekst boven zijn hoofd (`KOOI_ROEPLIJN`: "Dinner time!", "Weak boy!",
+zijn eigen zinnen om de beurt, met dezelfde tekst boven zijn hoofd (`KOOI_ROEPLIJN`: "Dinner time!", "You, weak boy!",
 "Down you go, Amir!"); bij het fluiten zijn vingerfluit (`sounds/kooifluit.mp3`, ElevenLabs Sound Effects, op het blaasframe van `fluit`); zijn doodskreet bij `dood_bang` al op frame 1 (de pijnscheut zit daar vooraan). Geraakt (ook bij het
 breken van de kooi, en bij elke kooiman die een treffer overleeft) de pijnkreet van de mannen op zijn lagere toon
 (`kooiPijn`, banditpijn op 0,82). In Test 109 roept hij weer zijn binnenkomer als hij op je af komt (`kooiKapotZet`

@@ -86,10 +86,11 @@ worker aan, en per `play()` kijken of `error` leeg blijft.
 
 ## De stem van de kooiman, en Miss als invuller (Tom, 31-12-2026)
 
-- Zijn regels zijn ingesproken met de stem "birdman2" (Text to Speech, Multilingual v2). `kooidownyougo` en `kooidinnertime` zijn
-  vervangen door opnames uit het betaalde account; `kooiweakboy` en `kooigrr` zijn nog van voor de betaling. De originelen staan in
+- Zijn regels zijn ingesproken met de stem "birdman2" (Text to Speech, Multilingual v2). `kooidownyougo`, `kooidinnertime`,
+  `kooiweakboy` ("You, weak boy!"), `kooislepen` en `kooidood` komen uit het betaalde account; `kooigrr` en `kooihitground` zijn nog van
+  voor de betaling. De originelen staan in
   `sounds/bron/kooiman_stem/`.
-- Geraakt en dood heeft hij nog geen eigen geluid: hij leent `banditpijn` (`kooiPijn`, lager gestemd) en `banditdeath` (`banSterf`).
+- Dood heeft een eigen geluid (`kooiDoodSnd`, los van de bandiet). Geraakt niet: hij leent `banditpijn` (`kooiPijn`, lager gestemd).
 - "Miss!" (`sounds/zegelontdek.mp3`) is alleen nog een invuller voor een plek die een geluid hoort te hebben maar het nog niet heeft.
   Nu: het verstopte zegel (`zegelOntdekSnd`), de holle stam (`holstamSnd`), de ontketende stokken (`straalGeluid`) en de gouden
   speer (`gsSnd`), en het luikje van de oude kooiman (`kooiLuikGeluid`, alleen Test 37). De dierenkooien houden `kooideur.mp3`,
