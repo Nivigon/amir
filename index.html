@@ -40808,7 +40808,8 @@ const GIDS_REGELS = {
   'The gate is open. Go, Mkuki. The sun is watching. [LEFT]': 'les3_87.mp3',
   'Good work. Come back when you want.': 'les3_88.mp3',
 };
-const GIDS_STEM = { map: 'design/tutorial/stem/', vol: 0.95, bij: 650, lees: 0.28, leesMin: 1.4, nogOpnieuw: 8 };
+const GIDS_STEM = { map: 'design/tutorial/stem/', vol: 0.95, bij: 650, lees: 0.28, leesMin: 1.4, nogOpnieuw: 8, hang: 2.5 };
+let gidsStemHang = {};
 const gidsStemPool = {};
 let gidsStemNu = null, gidsStemPauze = false;
 function gidsStemAudio(f){
@@ -40868,7 +40869,10 @@ function gidsStemDuur(f){ const a = f && gidsStemPool[f]; return a && isFinite(a
 function gidsStemStap(){
   if (!gidsStemNu) return;
   if (!mentorAan() || !running || !wantSound){ gidsStemStop(); return; }
-  const stil = paused || laadWacht;
+  const stil = paused || laadWacht, nu = performance.now();
+  // blijft een regel hangen (het bestand komt niet binnen), dan gaat de les na GIDS_STEM.hang s door zonder stem
+  if (stil || gidsStemNu.paused || gidsStemNu.ended || gidsStemNu.currentTime !== gidsStemHang.c || gidsStemHang.a !== gidsStemNu) gidsStemHang = { a: gidsStemNu, c: gidsStemNu.currentTime, t: nu };
+  else if (nu - gidsStemHang.t > GIDS_STEM.hang * 1000){ gidsStemStop(); return; }
   if (stil && !gidsStemNu.paused && !gidsStemNu.ended){ gidsStemNu.pause(); gidsStemPauze = true; }
   else if (!stil && gidsStemPauze){ gidsStemPauze = false; gidsStemNu.play().catch(() => {}); }
 }
@@ -40955,7 +40959,7 @@ function mentorUpdate(dt){
   }
   if (m.fase !== 'wacht' || !st) return;
   // wacht tot de speler bij hem is (op de grond) en gedaan heeft wat het station vraagt
-  const dicht = (st.vrij || Math.abs(world - mentorX()) < (st.bij || MENTOR.bij)) && onGround && !dead;   // vrij: waar de speler ook staat
+  const dicht = (st.vrij || (st.eis === 'golven' && m.eis.golven) || Math.abs(world - mentorX()) < (st.bij || MENTOR.bij)) && onGround && !dead;   // vrij: waar de speler ook staat
   const gedaan = !st.eis || (m.eis[st.eis] || 0) >= (st.eisN || 1);   // eisN: zo vaak (de lage zwaai twee keer)
   // stil: de speler staat (bijna) stil, pas dan zegt hij wat er nog mist
   m.stilT = Math.abs(world - (m.vorigeX == null ? world : m.vorigeX)) < 1 ? (m.stilT || 0) + dt : 0; m.vorigeX = world;
@@ -40965,7 +40969,7 @@ function mentorUpdate(dt){
   if (leerStap(m, st, dt)) return;                          // eerst zie je de ability die je nu krijgt (LEER), dan praat hij
   const delen = mentorDelen(st), stem = [].concat(st.stem || []);
   const deelTekst = delen[m.deel] || '';
-  if (m.stemDeel !== m.deel && !laadWacht && (st.vrij || Math.abs(world - mentorX()) < GIDS_STEM.bij || !stem[m.deel])){   // niet achter het laadscherm; vrij: ook van ver, anders wacht hij eeuwig op zijn eigen stem
+  if (m.stemDeel !== m.deel && !laadWacht && (st.vrij || m.deel > 0 || Math.abs(world - mentorX()) < GIDS_STEM.bij || !stem[m.deel])){   // niet achter het laadscherm; vrij: ook van ver, anders wacht hij eeuwig op zijn eigen stem
     m.stemDeel = m.deel; m.stemT = 0;
     if (stem[m.deel]) gidsStemSpeel(stem[m.deel]);
     m.gebDeel = m.deel;
@@ -41089,7 +41093,8 @@ function mentorGolven(m, st, dt, uitgepraat){
   const G = m.golf;
   if (G.klaar) return;
   if (G.n < 0){                                             // de eerste golf: pas als hij uitgepraat is en de speler bij hem staat
-    if (!uitgepraat || Math.abs(world - mentorX()) > (st.bij || MENTOR.bij) + 60 || dead) return;
+    if (Math.abs(world - mentorX()) <= (st.bij || MENTOR.bij) + 60) G.bij = true;   // een keer bij hem is genoeg: wie de slang alvast tegemoet loopt, kreeg hem nooit (Tom, 31-12-2026)
+    if (!uitgepraat || !G.bij || dead) return;
     G.n = 0; G.wacht = 0.4; return;
   }
   if (G.wacht > 0){
