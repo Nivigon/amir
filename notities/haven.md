@@ -22,6 +22,7 @@ watermolen (het rad draait door een gleuf in de kade), en rechts weer een rechte
 - **Hoogtes.** Drie loopvlakken: de galerij, de straat en de kade, en de steiger (net zo laag als de hofvloer van The Dye Yard). De steiger is
   net zo diep als de gewone vloer, en Amirs voeten staan er even ver van de rand als op straat (`HAVEN.dek`). Twee varianten, met de knop `Jetty` linksboven (`hvGrond`), tot Tom kiest: `Wood` (standaard,
   `steiger.webp`: planken in de lengte, en `steiger_onder.webp`: de balk, schoren en palen van de eerste steiger) en `Ground` (`straat.webp`, en eronder loopt de aarde door tot onderin beeld, zonder water). Onder de kade loop je door.
+- **Links van de boot** staat alles `HAVEN.links` (2 Amir) verder naar links dan in de tekening: `hvLinks(m)` geeft daar de maat voor en `hvWalU(a)` rekent een plek om naar de maten van de muur (`HAVEN.wal`). De vloeren en deuren in `HAVEN` staan al op hun echte plek.
 - **De muur links** (`hvWal`, plaat `wal.webp`, `HAVEN.wal`; in plaats van de linker trap): de straat houdt recht op (`rand`), met in de zijkant een deur onder een luifel.
   Omhoog: de rode kist (`kist_rood.webp`), luifel, straat; omlaag: van de rand lopen, of twee keer omlaag. `vhGrond` maakt er links een sprong van, en `hvStap` houdt hem voor de muur (`voet`).
   De drempel ligt op de looplijn (voeten 2,148) en de kist staat achteraan: je loopt er voorlangs. Een ding op de steiger hoort nooit op de looplijn zelf.
@@ -32,18 +33,23 @@ watermolen (het rad draait door een gleuf in de kade), en rechts weer een rechte
 - **De muur rechts** (`hvWalRechts`) is dezelfde muur, gespiegeld om `HAVEN.wal.spiegel`, met zijn eigen rode kist, luifel en deur (`hvDeur[1]`). De kade loopt er tot de hoek overheen, en je springt er van de luifel doorheen omhoog.
   De geheime ruimte ligt achter de muur van de kade en is gelijk gebleven.
 - **De watergleuf** (`HAVEN.goot`, `hvGoot`) is de goot van The Dye Yard op x 28,62. Alleen daar ga je met twee keer omlaag door de kade.
-- **De kaderand** (`HAVEN.rand`, `hvKadeRand`): links buigt de kade af naar de boot, zodat je ziet dat je er daar af loopt.
+- **De helling** (`HAVEN.rand`, Tom, 31-12-2026): links buigt de kade 0,42 Amir af naar de boot, en de vloer buigt mee. `hvKadeZak(a)` is de enige bron: de tekening (`hvKadeRand`), de vloer van de vijanden
+  (`vloerBij`) en die van Amir (`hvPlats`, smalle opstapjes) lezen hem alle drie. Links van de rand loopt hij in de steven steil door tot op het dek (`op`), achter de zijkant van de boot, zodat iedereen ook weer omhoog kan.
+  `hvOpHelling` en `hvOpMax` zeggen de gewone looptests dat dit geen rand en geen wand is. Een stenen randje (`hvRandSteen`, in `hvVoor`) loopt voor de voeten langs.
 - **Zwarte voorlaag** (`HAVEN.voor`, aan het eind van `hvVoor`): silhouetten van de spullen van de haven, met de schuif van `VHV.par`. Alleen bij de twee muren: losse palen midden voor de steiger lazen als zwarte stompen.
 - **De rand van het level** (`rand`) telt in pixels, de haven in Amir: op een groot scherm hield `rand: 2000` hem rechts tegen. Nu 6000; `loop` is de echte grens.
 - **De boot.** Aan dek (`hvAanDek`) komt de zijkant van de boot voor zijn voeten langs (`boot_voor`, in `hvVoor`), het meest bij de boeg en de steven.
-  Erop: van de kade naar links loop je van de rand en val je in de boot, of via de blauwe kist op de steiger. Eraf: rechts loop je door en stap je via de balen op de steiger, of je springt van de kajuit op de kade.
-  Links is dicht, ook in een sprong (`HAVEN.reling`). Twee keer omlaag doet op het dek niets: Tom wil dat niet in een gevecht.
+  Elke kant heeft een uitgang (Tom, 31-12-2026): rechts loop je de helling op naar de kade, links stap je over de lage boeg op de blauwe kist en zo op de steiger. De voorkant is dicht: twee keer omlaag doet op het dek niets, Tom wil dat niet in een gevecht.
+  Er is geen pijltje: de kist en de lage boeg wijzen de weg. Van de boeg op de luifel springen kan niet, ook niet met een sprint (gemeten: hij komt een kwart Amir tekort). Vanaf de kade kom je niet meer op het kajuitdak, wel via de balen aan dek.
+  De boeg is lager gemaakt in `tools/haven_bak.py` (`boeg_laag`), in `boot.webp` en `boot_voor.webp`.
   Vuur van de fakkel (`vsKool`, `vsPlassen`, `vsMuren`) dat op dekhoogte ligt, houdt een gat open in de voorlaag (`dek` in `hvVoor`), net als wie er staat.
-- **Vijanden** (knop `Fight`, `HV_VECHT`, `hvVechtZet`). `hvVloerBij` geeft ze het dek en de kajuit als vloer, en de chaser ook de kisten, balen en luifels. Een gewone bandiet loopt naar beneden achter Amir aan
-  (`hvAfKant`: van de kade de boot in, rechts van de boot op de steiger), maar klimt niet: staat Amir recht boven hem, dan wacht hij daar (`hvWachtOnder`). De chaser klimt wel (`BAN_OP`): hij kiest de dichtstbijzijnde trede die bij Amir uitkomt
+- **Vijanden.** Knoppen links in beeld (`HV_SOORT`, `hvVijand`) zetten er tijdens het spelen een bij, rechts op de kade: `+ Bandit`, `+ Chaser`, `+ Shield`, `+ Crossbow`, `+ Hyena`; `Clear` haalt ze weg. `hvVechtZet` is de vaste opstelling van de test.
+  Ze lopen over de helling de boot in en er ook weer uit. De bandiet en de chaser maken aan de rand een klein hupje (`hvHup`, `HV_HUP`) en zakken na elke val 0,2 s door de knieen (`HV_ZAK`): dan kun jij slaan.
+  `hvVloerBij` geeft ze het dek en de kajuit als vloer, en de chaser ook de kisten, balen en luifels. Een gewone bandiet loopt naar beneden achter Amir aan (`hvAfKant`: van de kade de boot in, en over de boeg op de steiger), maar klimt niet:
+  staat Amir recht boven hem, dan wacht hij daar (`hvWachtOnder`). De chaser klimt wel (`BAN_OP`), behalve als hij gewoon kan lopen (`hvZelfdePad`): hij kiest de dichtstbijzijnde trede die bij Amir uitkomt
   (`hvTrede`) en blijft bij die kant (`opKant`). De kruisboogschutter raakt je aan boord. Recht onder de boot kan een schutter aan dek je niet raken.
 - **Balen en kisten** (`balen.webp`, `kist.webp`, bron `balenkist`) hebben een zichtbaar bovenvlak, zoals het rieten dak van een kraam. Zijn voeten staan ongeveer 0,11 Amir onder de achterrand; verander je de hoogte bij `hvProp`, pas dan de vloer in `HAVEN.vloeren` mee aan.
-- **Routes.** De luifels links en rechts; kist, dek, balen, kajuit, kade; de tafel van de kraam, het dak van de kraam, de galerij. Twee keer omlaag zakt erdoor, behalve op het dek van de boot en naast de watergleuf.
+- **Routes.** De luifels links en rechts; blauwe kist, dek, kade; aan dek de balen en het kajuitdak; de tafel van de kraam, het dak van de kraam, de galerij. Twee keer omlaag zakt erdoor, behalve op het dek van de boot en naast de watergleuf.
 - **Deuren.** Binnen is het net als buiten: twee vloeren met een ladder, en de twee deuren recht boven elkaar. Het pakhuis: de straatdeur onder, het laadluik boven.
   De molen: de deur aan de steiger onder, die op de kade boven.
 - **Het rad** (`rad.webp`) is een open rad met tien losse, dichte bakken (`waterbak.webp`). Elke bak hangt met zijn ring aan een pen en is een slinger (`hvBakkenStap`): hij zwaait, loopt vol onder de straal
