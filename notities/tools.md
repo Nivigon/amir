@@ -314,7 +314,8 @@ node tools/test.js kleur                    alles, naast elkaar
 ## Preparing weapons: tools/wapklaar_test.js
 
 Koopt een wapen en schrijft elk beeld op: tot Equipped het oude wapen, daarna in een keer het nieuwe, geen frame zonder outfit. Delen: `winkel`, `wacht`
-(beelden die niet komen), `vecht` (Kovu midden in een ronde), `torch`, `speer`, `sandbox`. Met twee spelers: `node tools/mptest.js --wapen --cb --spelers 2 --stokken gast`
+(beelden die niet komen), `vecht` (Kovu midden in een ronde), `torch`, `speer`, `sandbox`, `vooruit` (de stokken alvast in huis, `WAPV`). Hoe lang het duurt op een
+tragere lijn: `node tools/wapklaar_meet.js`. Met twee spelers: `node tools/mptest.js --wapen --cb --spelers 2 --stokken gast`
 (of `--vuur gast`). Alles samen: `node tools/test.js wapen`.
 
 ## offline_test.js: de offline-download zonder testlevels
