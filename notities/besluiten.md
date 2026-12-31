@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 31-12-2026 | The Back Streets gaat open na The Blind Strike in plaats van na The Snake Pit (vervangt dat deel van 29-12); Practice your skills blijft dicht tot The Snake Pit | In de testlog haalde nog geen tester The Snake Pit, dus die bleef voor het echte vechten steken | notities/tutorial.md |
 | 31-12-2026 | Potjes met Torch tellen mee voor de highscores, solo met Torch achter de naam (vervangt "telt voor niemand mee" van 24-12) | Tom speelt sinds 24-12 bijna alleen met Torch, dus zijn beste scores stonden nergens | notities/highscores.md |
 | 31-12-2026 | Speel je een straat van The Back Streets opnieuw, dan heb je alleen wat je in de straten daarvoor verdiende. Keuze van Claude: de Nightmare-bonus van de laatste straat geldt in die straat zelf, anders had je er nooit iets aan | Tom: een Ardhi's Reach in straat 1 is raar | notities/achterbuurten.md |
 | 31-12-2026 | De witte vogel op het eerste huis van Kofara staat midden op het kanteel | Tom: hij stond er half naast; hij koos het voorstel op beeld | notities/koereiger.md |

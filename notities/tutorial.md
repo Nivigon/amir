@@ -347,7 +347,8 @@ The Spear, The Blind Strike (`TUT_4`, `btnTutorial4`), The Snake Pit. De vinkjes
 zodat een vinkje dat al op The Snake Pit stond blijft staan. Zoek een les op met `TUT_LEVELS.indexOf(TUT_3)`, niet met een
 vast getal.
 
-**Op slot** (Tom): The Back Streets (`wijkOpen`) en Practice your skills (`oefenOpen`) zijn dicht tot The Snake Pit gehaald is. De
+**Op slot** (Tom): The Back Streets (`wijkOpen`) is dicht tot The Blind Strike gehaald is (31-12-2026, eerst The Snake Pit: geen
+tester haalde die), Practice your skills (`oefenOpen`) tot The Snake Pit. De
 designer komt er altijd in, zoals bij de Challenge; wie al een straat gehaald heeft houdt The Back Streets. Samen spelen via
 Multiplayer heeft geen slot. Bij Mchanga kom je er pas na zijn drie slangen in (`amChOpen`).
 

@@ -989,7 +989,7 @@
   .tutmerk.nieuw,.tutmerk.klaar{display:block}
   .tutmerk.klaar{background:#5f9b4a;color:#f3ead8}
   .tutmerk.slot{display:block;background:#4a3626;color:rgba(242,232,213,.8)}
-  /* op slot (The Back Streets en Practice your skills, tot The Snake Pit gehaald is) */
+  /* op slot (The Back Streets tot The Blind Strike, Practice your skills tot The Snake Pit gehaald is) */
   .bigbtn.opslot,.bigbtn.opslot:hover{opacity:.55;cursor:default;transform:none;border-color:rgba(231,173,82,.2);background:rgba(40,25,13,.4)}
   #tutrij,#oefenrij{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px;width:560px;max-width:94vw}   /* twee kolommen, anders past het niet op een laptop */
   #oefenrij .oefkop{grid-column:1/-1;max-width:none;margin:6px 0 -4px;font-size:15px;font-weight:700;color:var(--gold);border-bottom:1px solid rgba(231,173,82,.3);padding-bottom:5px}
@@ -4922,7 +4922,7 @@ const TAAL_NL = {
   'Eight streets. Every street a new bandit, and something new for Amir': 'Acht straten. Elke straat een nieuwe bandiet, en iets nieuws voor Amir',
   'Close: stab': 'Dichtbij: steek', 'Go closer, then stab. [F]': 'Ga dichterbij, en steek dan. [F]',
   'Practice your skills': 'Oefen je kunsten', 'Any lesson, as often as you like': 'Elke les los, zo vaak je wilt',
-  'Finish The Snake Pit first': 'Haal eerst The Snake Pit', 'Locked': 'Op slot',
+  'Finish The Snake Pit first': 'Haal eerst The Snake Pit', 'Finish The Blind Strike first': 'Haal eerst The Blind Strike', 'Locked': 'Op slot',
   'Push and stab': 'Duwen en steken', 'Too close? Push him back, then stab': 'Te dichtbij? Duw hem weg, en steek dan',
   'Sand in the eyes': 'Zand in de ogen', 'Blind him, so he cannot hit you': 'Verblind hem, dan kan hij je niet raken',
   'Roll throw': 'Rolworp', 'Roll, and throw out of the roll': 'Rol, en gooi uit de rol',
@@ -110443,7 +110443,7 @@ function tutGehaald(i){ try { localStorage.setItem(TUT_SLEUTELS[i || 0], '1'); }
 // De designer komt er altijd in (zoals bij de Challenge, amChOpen); wie al een straat gehaald heeft houdt The Back Streets
 function oefenOpen(){ return tutIsGehaald(TUT_LEVELS.indexOf(TUT_3)) || ppDesigner(); }
 function wijkUitTel(){ const u = wijkLees().uit; return WIJK_LEVELS.filter((_, i) => (u[i] || []).length).length; }
-function wijkOpen(){ return oefenOpen() || wijkUitTel() > 0; }
+function wijkOpen(){ return oefenOpen() || tutIsGehaald(TUT_LEVELS.indexOf(TUT_4)) || wijkUitTel() > 0; }   // The Back Streets al na The Blind Strike
 function tutKnopToon(){
   let start = false;                                 // "Start here" alleen op de eerste die nog open staat
   [['btnTutorial', 'tutmerk'], ['btnTutorial2', 'tutmerk2'], ['btnTutorial4', 'tutmerk4'], ['btnTutorial3', 'tutmerk3']].forEach(([bid, mid], i) => {
@@ -110455,13 +110455,13 @@ function tutKnopToon(){
     m.className = 'tutmerk ' + (klaar ? 'klaar' : nieuw ? 'nieuw' : '');
     m.textContent = klaar ? '\u2713 Done' : nieuw ? 'Start here' : '';
   });
-  // The Back Streets en Practice your skills: dicht tot The Snake Pit gehaald is (Tom, 29-12-2026)
+  // The Back Streets: dicht tot The Blind Strike gehaald is; Practice your skills: tot The Snake Pit (31-12-2026)
   for (const [bid, uid, mid, open, tekst, klaar] of [
     ['btnWijk', 'wijkuitleg', 'wijkmerk', wijkOpen(), 'Eight streets. Every street a new bandit, and something new for Amir', wijkUitTel()],
     ['btnOefen', 'oefenuitleg', 'oefenmerk', oefenOpen(), 'Any lesson, as often as you like', 0]]){
     const b = document.getElementById(bid), m = document.getElementById(mid), n = WIJK_LEVELS.length;
     b.classList.toggle('opslot', !open); b.setAttribute('aria-disabled', String(!open));
-    document.getElementById(uid).textContent = open ? tekst : 'Finish The Snake Pit first';
+    document.getElementById(uid).textContent = open ? tekst : bid === 'btnWijk' ? 'Finish The Blind Strike first' : 'Finish The Snake Pit first';
     m.className = 'tutmerk ' + (!open ? 'slot' : klaar >= n ? 'klaar' : klaar ? 'nieuw' : '');
     m.textContent = !open ? 'Locked' : klaar >= n ? '\u2713 Done' : klaar ? klaar + '/' + n : '';
   }
