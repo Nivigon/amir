@@ -303,7 +303,7 @@ of je outfit in single player meegaat. Draai hem na een wijziging aan de shop, `
 
 ## Een deur bij elke uitgang: tools/binnendeur_test.js
 
-Loopt de kamers van Duka en Bibi Shani langs in Kofara, The Raid en Stad 24 en kijkt of er bij de uitgang een deur getekend wordt. Met een map erachter maakt hij schermbeelden.
+Loopt de kamers van Duka en Bibi Shani langs in Kofara, The Raid en Stad 24 en kijkt of E bij de deur naar buiten brengt en of die deur dan openstaat. Met een map erachter maakt hij schermbeelden.
 
 ## De outfits op kleur: tools/kleur_test.js
 

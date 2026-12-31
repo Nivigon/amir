@@ -40,8 +40,8 @@ Code: het blok `// ---- de werkplek van Bibi Shani` na `shaniDeurTeken`.
 - Laden: `shaniWerkLaad` bij het laden van een level met haar kamer (`shaniLaadLevel`), dus de laadpoort wacht erop.
 - **Sandbox:** de knop **Shani: workbench** in de rij Bibi Shani zet de werkplek rechts naast haar (`shani.sbWerk`,
   `SHANI_WERK.sb.dx`) met een eigen raamplank erboven (dezelfde seed); nog een klik, Weg of een ander level: weg.
-- **Testen:** `node tools/shani_werkplek_test.js [map]` (de sandboxknop, en in Co-op Ishmul de kamer: geladen met het
-  level, de tafel tussen haar en de paal, het kookpotje voor de deur, en hij wordt echt getekend; met een map twee schermafdrukken).
+- **Testen:** `node tools/shani_werkplek_test.js [map]` (de sandboxknop, en dat hij in Co-op Ishmul niet in de kamer met diepte staat; met een map
+  schermafdrukken).
 
 ## De spullen
 
