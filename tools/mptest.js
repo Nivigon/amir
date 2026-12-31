@@ -42,6 +42,7 @@
 //   node tools/mptest.js --teamhud --stokken host  de portretjes van de teamgenoten linksboven: levens, dood en hun items
 //   node tools/mptest.js --reinier --spelers 2 --kaart ishmul --soorten reinier,slang   de speer in Reinier van een gast
 //   node tools/mptest.js --nando --spelers 2 --kaart ishmul --soorten nando,slang   N'dondo: beeld bij de gast, zwaard, worpen, ontwijken, kist, rol
+//   node tools/mptest.js --plank --spelers 2 --kaart ishmul --soorten reinier,slang --duur 200   de brekende plank op de brug
 //   node tools/mptest.js --ontwapen --spelers 2 --stokken gast --kaart ishmul --soorten reinier,slang   ontwapenen en aggro
 //   node tools/mptest.js --baaskist --spelers 2 --stokken gast   de baaskist van Reinier (BUIT): op slot tot de vijanden dood
 //                                        zijn, de host (speer) opent, de bijl blijft liggen, dicht bij een nieuwe ronde, de winkel
@@ -1304,6 +1305,31 @@ async function ontwProef(R){
   for (let i = 0; i < 3; i++){ await H.page.evaluate(([id, p]) => { const s = reinieren.find(s => s.mpId === id); s.inv = 0; mpcWisselIn(p); try { hitReinier(s, 'stok'); } finally { mpcWisselUit(); } }, [id, gSlot]); }
   meld(await tot(H.page, ([id, p]) => { const s = reinieren.find(s => s.mpId === id); return s && s.mpDoel === p; }, [id, gSlot], 4000), 'na drie klappen in zijn rug kiest hij de gast');
   meld(await tot(G.page, p => reiAgStreep[p] > 0, gSlot, 3000), 'de gast ziet het rode streepje boven zich (reiAg)');
+  for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
+}
+// --plank: de brekende plank op de brug (BRUG_PLANK) in Co-op. Reinier slaat bij de host op de brug van Ishmul: de gast krijgt
+// hetzelfde gat, met dezelfde splinters (het zaad), tekent het, en zijn tijd loopt tussen de berichten door zonder terug te springen.
+// node tools/mptest.js --plank --spelers 2 --kaart ishmul --soorten reinier,slang --duur 200
+async function plankProef(R){
+  const [H, G] = R;
+  for (const r of R) await r.page.evaluate(() => { godMode = true; MPC.reviveNa = 999; world = -2500; ph = 0; });
+  await H.page.evaluate(() => { for (const l of [snakes, scorps, fosforSlangen]) l.length = 0; mpcSpawn({ k: 'reinier', hard: false }); });
+  const id = await H.page.evaluate(() => reinieren[reinieren.length - 1].mpId);
+  meld(await tot(G.page, id => reinieren.some(s => s.mpId === id) && REI_DATA && stadKlaar('brugPlank'), id, 8000), 'de gast heeft Reinier en het vel van de plank');
+  await G.page.evaluate(() => { window.__p = []; const o = brugPlankVoor; brugPlankVoor = function(s, ...a){ __p.push(brugPlankT(s)); return o.call(this, s, ...a); }; });
+  await H.page.evaluate(id => { for (let i = reinieren.length - 1; i >= 0; i--) if (reinieren[i].mpId !== id) reinieren.splice(i, 1);
+    const s = reinieren[0]; Object.assign(s, { x: -1900, base: 0, face: -1, vrij: false }); reiStart(s, 'kap'); s.face = -1;
+    window.__k = setInterval(() => { if (s.hoop && s.st !== 'aanval') s.vrij = true; }, 5); }, id);   // na deze kap geen tweede
+  const lees = id => { const s = reinieren.find(s => s.mpId === id), h = s && s.hoop; return h && h.pl ? JSON.stringify([h.pl, h.z, h.wx.toFixed(1), brugPlankPlek(h.wx, nowScale()).v]) : null; };
+  meld(await tot(H.page, id => { const s = reinieren.find(s => s.mpId === id); return s && s.hoop && s.hoop.pl && s.hoop.t > 1.1; }, id, 8000), 'bij de host breekt de plank');
+  meld(await tot(G.page, id => { const s = reinieren.find(s => s.mpId === id); return s && s.hoop && s.hoop.pl && s.hoop.t > 1.1; }, id, 3000), 'bij de gast ook');
+  const h = await H.page.evaluate(lees, id), g = await G.page.evaluate(lees, id);
+  meld(h && h === g, 'hetzelfde gat en hetzelfde zaad: ' + h + ' en ' + g);
+  if (shots){ fs.mkdirSync(shots, { recursive: true }); for (const r of R) await r.page.screenshot({ path: path.join(shots, 'plank_' + r.wie + '.png') }); }
+  await wacht(1500);
+  const p = await G.page.evaluate(() => { let terug = 0, gelijk = 0; for (let i = 1; i < __p.length; i++){ terug = Math.max(terug, __p[i - 1] - __p[i]); if (__p[i] === __p[i - 1]) gelijk++; } return { n: __p.length, terug: +terug.toFixed(3), gelijk }; });
+  meld(p.n > 10 && p.terug < 0.05 && p.gelijk < p.n * 0.2, 'de gast tekent hem, en de tijd loopt door ' + JSON.stringify(p));
+  meld(await tot(G.page, id => { const s = reinieren.find(s => s.mpId === id); return !s || !s.hoop; }, id, 9000), 'en bij de gast verdwijnt het gat weer');
   for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
 }
 // --baaskist: de baaskist van Reinier in Co-op (BUIT). De host heeft de speer, de gast de stokken. Reinier sterft bij de
@@ -5395,6 +5421,7 @@ async function elk(H, G){
   if (args.includes('--zwaardduka')){ await zwaardDukaProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--kovuduka')){ await kovuDukaProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--baaskist')){ await buitProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
+  if (args.includes('--plank')){ await plankProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--ontwapen')){ await ontwProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--nando')){ await nandoProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--reinier')){ await reiProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }

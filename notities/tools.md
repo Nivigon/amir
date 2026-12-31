@@ -176,6 +176,11 @@ zijn zwaard, de zes klappen op het leren schild, Mission failed en de sandboxkno
 `muur` is de bewaking in Joyembe: Test 2, `jaag` zijn raaf Rosa: duiken, raken, missen, weggeslagen worden en landen.
 `survival`, `ronde` en `beloning` spelen het alleen in Survival. Samen: `node tools/mptest.js --missie --cb --leeg --spelers 2` (een helper, een gestolen klap, terug na een refresh; `--weg`).
 
+## De brekende plank: tools/brug_plank_test.js
+
+`node tools/brug_plank_test.js [map]` (een minuut): Reinier slaat over de hele brug van Test 69, van twee kanten, met de grote en de
+kleine set: een plank op de brug, een hoop aarde ernaast. In Co-op: `mptest.js --plank` (de gast ziet hetzelfde gat).
+
 ## De raaf op de schouder: tools/raafschouder_test.js
 
 `node tools/brandbandiet_test.js [map, of -] [deel 1 tot 3]`: de finisher van Mwenge in Mwenge 16: elke soort bandiet van beide kanten met toetsen rammen (1), een groep en de pauze (2), opnieuw beginnen, Joyembe en het einde (3).
