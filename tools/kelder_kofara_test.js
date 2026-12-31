@@ -1,7 +1,9 @@
 // De nieuwe kelder van Kofara (Stad 29, VHN): begint hij onder aan de trap, klinken de acht stemregels op hun tijd en op volgorde, komt de
 // rat langs alle routes, kun je praten (en niet midden in een gesprek), kom je de trap op en weer naar binnen, en houdt Stad 24 de oude kelder?
+// En Kivuli bij de poort (VHP): een op de 50 bezoeken uit een bewaarde zak, de knop, en wie naar de poort mag vragen.
 //
 //   node tools/kelder_kofara_test.js               alles (ongeveer een halve minuut)
+//   node tools/kelder_kofara_test.js poort         een deel (nieuw, oud of poort), op een trage machine
 //   node tools/kelder_kofara_test.js foto <map>    schermbeelden van 1920x1080 van alle momenten in <map>
 const fs = require('fs'), path = require('path'), http = require('http'), { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..'), deel = process.argv[2] || 'alles', map = process.argv[3] || '.';
@@ -10,6 +12,7 @@ let mis = 0;
 const zeg = (ok, naam, uit) => { if (!ok) mis++; console.log((ok ? 'OK    ' : 'FOUT  ') + naam + (uit !== undefined ? '  ' + JSON.stringify(uit) : '')); };
 async function start(b, eigen, level, w, h){
   const p = await b.newPage({ viewport: { width: w, height: h } }), fout = [];
+  await p.addInitScript(() => { try { if (!localStorage.getItem('amirKelderPoort')) localStorage.setItem('amirKelderPoort', '{"n":0,"op":50}'); } catch (e) {} });   // niet per ongeluk de zeldzame scene
   p.on('pageerror', e => fout.push(e.message)); p.on('response', r => { if (r.status() >= 400 && r.url().startsWith(eigen)) fout.push(r.status() + ' ' + r.url().slice(eigen.length)); });
   await p.goto(eigen + '/index.html');
   await p.waitForFunction(() => typeof setLevel === 'function' && typeof STAD_LEVELS !== 'undefined', null, { timeout: 60000 }); await p.waitForTimeout(1000);
@@ -61,7 +64,45 @@ async function start(b, eigen, level, w, h){
       zeg(await p.evaluate(() => !vhnLv() && vhkNu() && !!vhkBaks && !vhnIms && level.fakkels.filter(f => f.vhk).length === 7), 'Stad 24 houdt de oude kelder, met zeven fakkels');
       zeg(!fout.length, 'Stad 24: geen fouten of 404', fout.slice(0, 5));
     };
-    await Promise.all([nieuw(), oud()]);
+    const poort = async () => {
+      const { p, fout } = await start(b, eigen, 'Stad 29', 800, 450), zak = () => p.evaluate(() => JSON.parse(localStorage.getItem(VHP.sleutel)));
+      zeg((await zak()).n === 1 && await p.evaluate(() => !vhnS.poort), 'poort: het begin van het level telt als bezoek', await zak());
+      const r = await p.evaluate(() => { const bew = localStorage.getItem(VHP.sleutel), s = vhpStart, l = vhpLaad, raak = []; let i = 0; vhpStart = () => raak.push(i); vhpLaad = () => {}; for (; i < 20000; i++) vhpBezoek(); vhpStart = s; vhpLaad = l; localStorage.setItem(VHP.sleutel, bew); return { raak: raak.length, minstens: Math.min(...raak.slice(1).map((x, k) => x - raak[k])) }; });
+      zeg(r.raak === 400 && r.minstens > 15, 'poort: 400 keer op 20000 bezoeken, nooit kort na elkaar', r);
+      await p.click('#kelderpoort'); await p.waitForFunction(() => vhnS.poort && vhnS.poort.t > 0.5, null, { timeout: 40000 });
+      zeg(await p.evaluate(() => vhnS.poort.gezien && Math.abs(vhkA(world) - VKELDER.aankomst) < 0.1), 'poort: de knop zet Amir op de trap en start de scene');
+      const vraag = () => p.evaluate(() => { const P = vhnS.poort; P.t = 30; vhpPraat(); const m = praatKeusOpties.map(o => o.naam).join(); praatKeusDicht(); return m; });
+      zeg(/gate/.test(await vraag()), 'poort: wie hem zag zakken mag ernaar vragen');
+      zeg(await p.evaluate(() => { const t = vhnS.poort.t; vhnS.poort.t = 2; const a = vhpMuziek(); vhnS.poort.t = vhpPlan().g + 0.1; const b = vhpMuziek(), w = world; world = vhX(VKELDER.luik); const c = vhpMuziek(); world = w; vhnS.poort.t = t; return a && b && !c; }), 'poort: zijn muziek speelt het hele bezoek, en niet erbuiten');
+      // het gesprek: doorvragen, laten gaan en weglopen, laten gaan en de winkel
+      const zegt = r => p.waitForFunction(r => vhkZeg.t > 0 && new RegExp(r).test(vhkZeg.tekst), r, { timeout: 12000 }).then(() => true, () => false), kies = async t => { await p.waitForFunction(() => praatKeusAan, null, { timeout: 9000 }).catch(() => {}); await p.evaluate(t => { const i = praatKeusOpties.findIndex(o => o.naam === t); praatKies(i); }, t); };
+      const begin = () => p.evaluate(() => { world = vhkX(5.6); ph = camFloor = 0; onGround = true; Object.assign(vhnS.poort, { t: 30, fase: null, dicht: false }); vhkZeg.t = 0; vhpPraat(); });
+      await begin(); await kies('Ask about the falling gate'); await p.waitForTimeout(300); zeg(await p.evaluate(() => vhnS.poort.fase === 'blik' && vhkZeg.t <= 0 && !praatKeusAan), 'gesprek: hij kijkt en zegt niets');
+      await p.waitForFunction(() => praatKeusAan, null, { timeout: 9000 }).catch(() => {}); zeg(await p.evaluate(() => document.querySelector('#praatkeus em').textContent === VHP.blik && praatKeusOpties.map(o => o.naam).join() === 'Repeat yourself,Leave it'), 'gesprek: de blik, met twee keuzes');
+      await kies('Repeat yourself'); zeg(await zegt('^What gate\\?$') && await p.evaluate(() => vhkZeg.n === 0 && vhkZeg.kop === VHP.antwoord.kop) && await p.waitForFunction(() => vhkZeg.n === null && vhnS.poort.sprak, null, { timeout: 5000 }).then(() => true, () => false), 'gesprek: doorvragen: eerst hoe hij kijkt, dan ontkent hij het');
+      await p.waitForFunction(() => vhnS.poort.fase === 'laat' && vhkZeg.t <= 0, null, { timeout: 9000 }).catch(() => {}); await p.evaluate(() => { window.stem = []; const o = vhnSpeel; vhnSpeel = (n, a, v) => { stem.push(n); o(n, a, v); }; world += 90; });
+      zeg(await zegt('^Ninety-one steps\\.\\.\\.$') && await zegt('ninety-one\\.\\.\\.$') && await p.evaluate(() => stem.join() === 'kivuli_treden'), 'gesprek: loop je dan weg, dan telt hij, met stem');
+      await p.evaluate(() => { vhnS.poort.nee = false; });
+      await begin(); await kies('Ask about the falling gate'); await kies('Leave it'); await p.waitForTimeout(1200);
+      zeg(await p.evaluate(() => vhkZeg.t <= 0 && vhnS.poort.fase === 'laat'), 'gesprek: na Leave it zwijgt hij zolang je blijft staan');
+      await p.evaluate(() => { world += 90; }); zeg(await zegt('^Ninety-one steps'), 'gesprek: loop je weg, dan zegt hij het toch'); zeg(await p.waitForFunction(() => vhnS.poort.fase === 'klaar' && vhkZeg.t <= 0, null, { timeout: 9000 }).then(() => true, () => false) && await p.evaluate(() => vhkZeg.tekst === VHP.tel.tekst[1]), 'gesprek: en dan alleen de treden');
+      await begin(); await kies('Ask about the falling gate'); await kies('Leave it'); await p.evaluate(() => vhpPraat()); await kies('Open shop');
+      zeg(await p.waitForFunction(() => kivMantel() && kiv.anim === 'jasHold', null, { timeout: 9000 }).then(() => true, () => false), 'winkel: Open shop doet zijn mantel open');
+      const w1 = await p.evaluate(() => { const v = kiv.voorraad.slice(), k = v[1]; kivSel(kiv.slots.indexOf(k)); wkkKoop(); const na = kiv.voorraad.slice(), mag = mpcWinkelNiet(MPC_WINKEL.find(q => q.k === na[1])); return { v, k, na, tas: islotTas[k] || 0, mag, zweeg: vhnS.poort.fase }; });
+      zeg(w1.v.length >= 3 && w1.na.length === w1.v.length - 1 && !w1.na.includes(w1.k) && w1.tas > 0 && /only one/.test(w1.mag) && w1.zweeg === 'laat', 'winkel: je koopt een ding, het is van de haak en in je tas', w1);
+      await p.evaluate(() => winkelUIDicht()); zeg(await zegt('^Ninety-one steps') && await p.evaluate(() => !kiv.aan), 'gesprek: gaat de winkel dicht, dan zegt hij het toch');
+      await p.waitForFunction(() => vhnS.poort.fase === 'klaar', null, { timeout: 9000 }).catch(() => {}); await p.evaluate(() => vhpPraat());
+      zeg(await p.evaluate(n => kivMantel() && kiv.voorraad.join() === n && islotKivKoop, w1.na.join()), 'winkel: wat weg is blijft weg, en je koopt er maar een');
+      await p.evaluate(() => winkelUIDicht()); await p.waitForFunction(() => !kiv.aan, null, { timeout: 9000 }).catch(() => {}); zeg(await p.evaluate(() => !kiv.aan && !winkelUIAan), 'winkel: daarna is alles weer dicht');
+      await p.evaluate(() => { window.binnen = world; vhnBegin(); world = vhX(VKELDER.luik); ph = vhHofH(); }); await p.waitForTimeout(300);
+      await p.evaluate(() => { vhpZakWeg({ n: 9, op: 10 }); world = binnen; ph = vhkGrond(world); }); await p.waitForFunction(() => !!vhnS.poort, null, { timeout: 5000 }).catch(() => {});
+      zeg(await p.evaluate(() => !!vhnS.poort), 'poort: een raak bezoek door het luik start hem vanzelf');
+      await p.evaluate(() => { vhnBegin(); world = vhX(VKELDER.luik); ph = vhHofH(); vhpStart(); vhnS.poort.t = VHP.klap + 1; }); await p.waitForTimeout(300);
+      await p.evaluate(() => { world = binnen; ph = vhkGrond(world); }); await p.waitForTimeout(400);
+      zeg(await p.evaluate(() => !vhnS.poort.gezien) && !/gate/.test(await vraag()), 'poort: wie te laat komt mag er niet naar vragen');
+      zeg(!fout.length, 'poort: geen fouten of 404', fout.slice(0, 5));
+    };
+    const D = { nieuw, oud, poort }; await Promise.all((D[deel] ? [D[deel]] : [nieuw, oud, poort]).map(f => f()));
   }
   await b.close(); s.close(); console.log(mis ? mis + ' fout' : 'alles goed'); process.exit(mis ? 1 : 0);
 })();
