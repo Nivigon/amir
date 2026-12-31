@@ -48375,7 +48375,15 @@ function plantVoetBeeld(im, k){                       // { c, onder: de laagste 
     }
   }
   g.putImageData(d, 0, y0);
-  const uit = { c, onder: (y0 + onder + 1) / h };
+  // de contactschaduw (VOETSCH) er meteen achter gebakken: los getekend kostte hij per plant per beeld te veel (gemeten 31-12-2026)
+  const S = voetSchBak(im), uit = { c, onder: (y0 + onder + 1) / h, hoog: 1 };
+  if (S && VOETSCH.aan){
+    const c2 = document.createElement('canvas'); c2.width = w; c2.height = h + Math.ceil(h * S.onder);
+    const g2 = c2.getContext('2d'); g2.globalAlpha = VOETSCH.alfa * PLANTVOET.schaduw[def.veg];
+    g2.drawImage(S.c, -w * S.sx, h - h * S.top, w * (1 + 2 * S.sx), h * (S.top + S.onder));
+    g2.globalAlpha = 1; g2.drawImage(c, 0, 0);
+    uit.c = c2; uit.hoog = c2.height / h;
+  }
   plantVoetCache.set(key, uit); return uit;
 }
 // de volgorde van tekenen: eerst wat achteraan staat (bomen), dan struiken, dan gras; binnen een soort zoals in het level
@@ -48407,8 +48415,7 @@ function plantVoetPollen(p, im, x0, voetY, w, amirPx, wx){
     const B = plantVoetBeeld(im2, q.k); if (!B) continue;
     const wp = im2.naturalWidth * hp / im2.naturalHeight;
     ctx.save(); ctx.translate(X - wp / 2, voetY + q.dy * amirPx - hp * B.onder); if (q.f){ ctx.translate(wp, 0); ctx.scale(-1, 1); }
-    ctx.globalAlpha *= 0.6; voetSchTeken(im2, 0, 0, wp, hp, false); ctx.globalAlpha /= 0.6;
-    ctx.drawImage(B.c, 0, 0, wp, hp); ctx.restore();
+    ctx.drawImage(B.c, 0, 0, wp, hp * B.hoog); ctx.restore();
   }
 }
 function plantVoetLaadLevel(lv){ if (lv && lv.plantVoet) for (const q of PLANTVOET.pol.zak) propLaad(q.k); }
@@ -106036,8 +106043,7 @@ function loop(now){
             ctx.save();
             if (za < 1) ctx.globalAlpha *= za;
             ctx.translate(px2, y2); if (p.flip){ ctx.translate(pw2, 0); ctx.scale(-1, 1); }
-            ctx.globalAlpha *= PLANTVOET.schaduw[def.veg]; voetSchTeken(pim, 0, 0, pw2, ph2, false); ctx.globalAlpha /= PLANTVOET.schaduw[def.veg];
-            ctx.drawImage(pv.c, 0, 0, pw2, ph2);
+            ctx.drawImage(pv.c, 0, 0, pw2, ph2 * pv.hoog);
             ctx.restore();
             plantVoetPollen(p, pim, px2, voetY, pw2, A2, wx);
             continue;
