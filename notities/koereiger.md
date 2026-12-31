@@ -6,11 +6,15 @@ doet geen schade en in Co-op ziet ieder zijn eigen vogel, zoals `VLM` (notities/
 
 In de code: `KOE` (alle maten, tijden en plekken), `koeStap` (de regels), `koeTeken` (in `loop`, achter de personages),
 `koeBoomTeken` (de tak, in de props-lus) en `koeOverTeken` (in `scene`, tussen de lucht en de grond). Een level zet hem aan met
-`koereiger: 'ishmul'`, `'raid'`, `'kofara'` of `'kofaraKlein'`, een sleutel van `KOE.plek`.
+`koereiger: 'ishmul'`, `'raid'`, `'kofara'`, `'kofaraKlein'` of `'haven'`, een sleutel van `KOE.plek`.
 
 ## De plekken (`KOE.plek`)
 
-Door Tom goedgekeurd op schermbeelden (26-12-2026); op 28-12-2026 maakte hij bij de bandieten en in de boom met het skelet plaats voor de raven (notities/raaf.md). Een zitplek hangt aan zijn stuk (`aan`, `x`) met `dx` en `h` in Amir,
+**Zijn pootjes staan altijd op iets vlaks, in het hele spel** (Tom, 31-12-2026; geldt ook voor de raven): niet op een punt, niet op een schuine tak en niet
+over een rand heen. Op een laag waar de speler op loopt (dak, luifel, kooi)
+staan ze er echt op, niet op de achterrand. Bekijk een nieuwe plek van dichtbij in het spel, op het beeld zelf. Alle plekken zijn die dag nagelopen.
+
+Door Tom goedgekeurd op schermbeelden (26-12-2026); op 31-12-2026 schoven er een paar naar een vlak stuk, en op 28-12-2026 maakte hij bij de bandieten en in de boom met het skelet plaats voor de raven (notities/raaf.md). Een zitplek hangt aan zijn stuk (`aan`, `x`) met `dx` en `h` in Amir,
 want decor schaalt met het scherm en de wereld-x niet; verschuift het stuk, dan schuift de vogel mee. Een loopstuk is `loop: [van, tot]`.
 
 | map | zitten | lopen |
@@ -18,12 +22,15 @@ want decor schaalt met het scherm en de wereld-x niet; verschuift het stuk, dan 
 | Ishmul | linker laag van de acacia, dakrand van het linkerhuis, rieten kraam, dakrand van het huis aan de rivier, rand van de fontein | het zand links, het plein bij de start |
 | Water Court | de boom bij de ingang, de stenen brug, de tuinmuur | voor de tuin |
 | The Raid | platte rots, koepelhut, tempeldak, baobab | bij de baobab |
-| groot Kofara (Stad 26 en de Co-op-map The Broken Tower, `'kofara'`) | brede kale boom, bovenop het rotshol, dakrand bij de verfhof | bij het puin naast de toren |
-| klein Kofara (Co-op en het Duel, `'kofaraKlein'`: de plekken van groot die binnen de map vallen) | bovenop het rotshol, dakrand bij de verfhof | nergens |
+| groot Kofara (Stad 26 en de Co-op-map The Broken Tower, `'kofara'`) | brede kale boom, rieten dak van de kraam, dakrand bij de verfhof | bij het puin naast de toren |
+| klein Kofara (Co-op en het Duel, `'kofaraKlein'`: de plekken van groot die binnen de map vallen) | rieten dak van de kraam, dakrand bij de verfhof | nergens |
 
 Groot Kofara schaalt mee met het scherm, dus daar staan de plekken als `huis` en `uit` (Amir vanaf de linkermuur van dat huis) en rekent `koeKofara` de x
 uit. `kaal: true` is een boom zonder blad: hij veert, maar er vallen geen blaadjes en er ritselt niets. Een level zonder rondes krijgt na `KOE.terug`
 (15 s) nieuwe vogels als ze allemaal weg zijn.
+
+**De haven van Ishmul** (Stad 27, `'haven'`) is de uitzondering: Tom vroeg daar "een paar witte vogels" (31-12-2026). Vijf van zes plekken tegelijk (`KOE_HAVEN`): het kajuitdak (twee), een meerpaal, een balk van de molen,
+de kade en de steiger, in de maten van de haven (`a`, `y`, `van`, `tot`; `koeHaven` rekent ze om). Zitten er minder dan drie, dan komen er na `KOE.terug` weer bij.
 
 **Hoeveel.** Nooit twee in beeld (eis van Tom). Per ronde hooguit twee op de map, minstens 2700 wereld-px uit elkaar, en in de Water
 Court hooguit een. Een op de vier rondes geen (de lege knikker), en nooit twee keer achter elkaar op dezelfde plek (`koePlan`).
