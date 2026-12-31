@@ -434,7 +434,7 @@ Tot de kaart geweest is doet de ability niets (`leerMag`, in `rolStart`, `thrPre
 om te gooien is dan een gewone steek. `balkNiet` in een level verbergt vakken die nog niet aan de beurt zijn. Doe je de ability, dan licht zijn
 vak op met zijn naam (`leerDeed`). In de tekstwolk krijgt elke naam uit `LEER_NAAM` een gouden balkje, ook de Nederlandse. Een nieuwe ability: een
 regel in `LEER`, het vak in `BALK`, `leer` op het station, zijn namen in `LEER_NAAM` en de teksten in `TAAL_NL`. Op de telefoon is er geen kaart.
-Test: `node tools/leer_test.js [uitmap] [--les 0, 1 of 2]`.
+Test: `node tools/leer_test.js [uitmap] [--les 0, 1 of 2] [--laag]`. In een laag beeld (H onder 640) is de kaart kleiner (`#leerkaart.plat`), zodat hij de tekst van de gids vrij laat; `--laag` test dat venster.
 
 **Drink potion** (`kalebas`, Q) leer je niet in de tutorials maar in straat 1 van The Back Streets (`DRANK`, zie `notities/achterbuurten.md`). In alle
 tutorials staat het vak er dus niet en doet Q niets (`drankDicht`). De kaart staat los van de gids: `leerKaartToon` en `leerKaartStap`.

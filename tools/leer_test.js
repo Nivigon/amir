@@ -1,8 +1,8 @@
 // De kaart van een nieuwe ability in de lessen (LEER): het vak staat er eerst niet, dan de kaart, en daarna het vak op de actiebalk.
 // Loopt elk station met `leer` langs, in het Engels, en de lage zwaai ook in het Nederlands. Ongeveer een minuut.
-// node tools/leer_test.js [map voor de afdrukken] [--les 0, 1 of 2]      Exitcode 1 bij een misser. De drie lessen kunnen naast elkaar
+// node tools/leer_test.js [map voor de afdrukken] [--les 0, 1 of 2] [--laag] (een laag venster, 1536x702)      Exitcode 1 bij een misser. De drie lessen kunnen naast elkaar
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
-const ROOT = path.resolve(__dirname, '..'), A = process.argv.slice(2), L = A.indexOf('--les'), les = L < 0 ? null : Number(A.splice(L, 2)[1]), uit = A[0];
+const ROOT = path.resolve(__dirname, '..'), A = process.argv.slice(2).filter(a => a !== '--laag'), L = A.indexOf('--les'), les = L < 0 ? null : Number(A.splice(L, 2)[1]), uit = A[0];
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.mp3': 'audio/mpeg' };
 let mis = 0; const meld = (ok, t) => { if (!ok) mis++; console.log((ok ? 'OK   ' : 'FOUT ') + t); };
 const srv = http.createServer((q, r) => { const p = path.join(ROOT, decodeURIComponent(q.url.split('?')[0]));
@@ -11,7 +11,7 @@ const srv = http.createServer((q, r) => { const p = path.join(ROOT, decodeURICom
   const b = await chromium.launch();
   for (const [naam, n, ids, nl] of [['The First Hunt', 0, ['rol']], ['The Spear', 1, ['zwaai', 'worp'], true], ['The Blind Strike', 2, ['stof', 'fullcircle', 'rolworp']]]){
     if (les != null && les !== n) continue;
-    const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
+    const p = await b.newPage({ viewport: process.argv.includes('--laag') ? { width: 1536, height: 702 } : { width: 1280, height: 720 } });
     p.on('pageerror', e => meld(false, naam + ': fout in de pagina: ' + e.message));
     p.on('response', r => { if (r.status() === 404) meld(false, '404 ' + r.url()); });
     await p.route(u => !u.href.startsWith('http://127.0.0.1'), r => r.abort());
@@ -44,7 +44,7 @@ const srv = http.createServer((q, r) => { const p = path.join(ROOT, decodeURICom
         await p.waitForFunction(() => mentor.stemI === mentor.i, null, { timeout: 20000 });
         meld(await p.evaluate(() => mentor.leerT == null && !!mentorTekstNu()), naam + ': eerst praat de gids, nog zonder kaart (' + id + ')');
         await p.waitForFunction(() => mentor.leerT > 1, null, { timeout: 20000 });
-        const K = await p.evaluate(id => ({ aan: leerEl.className, naam: leerEl.querySelector('b').textContent, goed: tz(LEER[id].naam), wolk: mentorTekstNu() }), id);
+        const K = await p.evaluate(id => ({ aan: leerEl.className.replace(' plat', ''), naam: leerEl.querySelector('b').textContent, goed: tz(LEER[id].naam), wolk: mentorTekstNu() }), id);
         meld(/^on( zij)?$/.test(K.aan) && K.naam === K.goed && !!K.wolk && !(await vakken()).includes(id) && await p.evaluate(id => !leerMag(id), id), naam + ': de kaart "' + K.naam + '", zijn tekst staat erbij en het vak is er nog niet');
         if (uit) await p.screenshot({ path: path.join(uit, id + '_' + taal + '.png') });
         await p.waitForFunction(() => mentor.leerI === mentor.i, null, { timeout: 20000 }); await p.waitForTimeout(200);

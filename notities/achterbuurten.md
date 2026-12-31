@@ -69,7 +69,7 @@ staat alles 0,9 s stil (`stil`, `drankStil` zet ook Amir vast), hij bijt precies
 keuzevak "Get the gourd"), daarmee gaat de tas open ("[I] Open your bag", `tas`), en als die weer dicht is komt de kaart "Drink potion" (`kaart`,
 `leerKaartToon`) en staat Q op de balk (`drink`). Gedronken: klaar, en de tas blijft open (`invSlotKijk`). Loop je zo ver door als `uit`, dan is de les ook
 klaar, zodat niemand zonder Q zit. De eerste gewone slang van de straat vervalt die keer, en de tip met `naDrank` wacht. De slang is niet te raken en
-telt niet als kill. Nakijken: `?invles` achter het adres. Proef: `node tools/drank_test.js [uitmap] [--film] [--nl]`.
+telt niet als kill. Nakijken: `?invles` achter het adres. Proef: `node tools/drank_test.js [uitmap] [--film] [--nl] [--laag]`.
 
 ## The First Knot: het amulet en de les met de tas (KNOOP)
 
