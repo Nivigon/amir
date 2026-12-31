@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 31-12-2026 | Kivuli bij de poort verkoopt echt iets: Open shop opent zijn gewone mantel, zonder verkooppraatje (keuze Claude) | Tom laat hem zeggen "Now buy something, or be gone.", dan moet er ook iets te koop zijn. | `VHP`, `notities/verfhof.md` |
 | 31-12-2026 | Kivuli bij de poort: het hek gaat in een beweging dicht (3,3 s, 37% open bij binnenkomst, gelijkmatig, klap en ketting 5%, muziek 30%: door Tom afgesteld), zijn muziek speelt het hele bezoek, en vragen naar het vallende hek geeft een klein gesprek (Repeat yourself of Leave it) waarin hij hoe dan ook antwoordt. Eerst zwijgt hij en kijkt hij alleen; bij Leave it alleen "Ninety-one steps... ninety-one...". Vraag je door, dan zegt hij "Ninety-one steps... ninety-one... Now buy something, or be gone." (zin van Tom) | Tom: hij is een loner, dus hij moet een reden hebben om het tegen Amir te zeggen | notities/verfhof.md |
 | 31-12-2026 | Kivuli die uit de poort komt is een heel, heel zeldzame scene, en alleen wie het hek zag zakken mag ernaar vragen. Een op de 50 bezoeken is een voorstel van Claude | Tom: het moet een bijzondere gebeurtenis blijven | notities/verfhof.md |
 | 31-12-2026 | Claude maakt geen Grok-beelden en geen stemmen zonder toestemming van Tom, per keer | Tom, na een proef met een stemregel van Kivuli (kelder van Kofara) | `regels.md`, regel 18 |

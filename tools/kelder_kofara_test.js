@@ -3,6 +3,7 @@
 // En Kivuli bij de poort (VHP): een op de 50 bezoeken uit een bewaarde zak, de knop, en wie naar de poort mag vragen.
 //
 //   node tools/kelder_kofara_test.js               alles (ongeveer een halve minuut)
+//   node tools/kelder_kofara_test.js poort         een deel (nieuw, oud of poort), op een trage machine
 //   node tools/kelder_kofara_test.js foto <map>    schermbeelden van 1920x1080 van alle momenten in <map>
 const fs = require('fs'), path = require('path'), http = require('http'), { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..'), deel = process.argv[2] || 'alles', map = process.argv[3] || '.';
@@ -82,7 +83,14 @@ async function start(b, eigen, level, w, h){
       await begin(); await kies('Ask about the falling gate'); await kies('Leave it'); await p.waitForTimeout(1200);
       zeg(await p.evaluate(() => vhkZeg.t <= 0 && vhnS.poort.fase === 'laat'), 'gesprek: na Leave it zwijgt hij zolang je blijft staan');
       await p.evaluate(() => { world += 90; }); zeg(await zegt('^Ninety-one steps'), 'gesprek: loop je weg, dan zegt hij het toch'); zeg(await p.waitForFunction(() => vhnS.poort.fase === 'klaar' && vhkZeg.t <= 0, null, { timeout: 9000 }).then(() => true, () => false) && await p.evaluate(() => vhkZeg.tekst === VHP.rug), 'gesprek: en dan alleen de treden');
-      await begin(); await kies('Ask about the falling gate'); await kies('Leave it'); await p.evaluate(() => vhpPraat()); await kies('Open shop'); zeg(await zegt('^Nothing for sale') && await zegt('^Ninety-one steps'), 'gesprek: of als de winkel dichtgaat');
+      await begin(); await kies('Ask about the falling gate'); await kies('Leave it'); await p.evaluate(() => vhpPraat()); await kies('Open shop');
+      zeg(await p.waitForFunction(() => kivMantel() && kiv.anim === 'jasHold', null, { timeout: 9000 }).then(() => true, () => false), 'winkel: Open shop doet zijn mantel open');
+      const w1 = await p.evaluate(() => { const v = kiv.voorraad.slice(), k = v[1]; kivSel(kiv.slots.indexOf(k)); wkkKoop(); const na = kiv.voorraad.slice(), mag = mpcWinkelNiet(MPC_WINKEL.find(q => q.k === na[1])); return { v, k, na, tas: islotTas[k] || 0, mag, zweeg: vhnS.poort.fase }; });
+      zeg(w1.v.length >= 3 && w1.na.length === w1.v.length - 1 && !w1.na.includes(w1.k) && w1.tas > 0 && /only one/.test(w1.mag) && w1.zweeg === 'laat', 'winkel: je koopt een ding, het is van de haak en in je tas', w1);
+      await p.evaluate(() => winkelUIDicht()); zeg(await zegt('^Ninety-one steps') && await p.evaluate(() => !kiv.aan), 'gesprek: gaat de winkel dicht, dan zegt hij het toch');
+      await p.waitForFunction(() => vhnS.poort.fase === 'klaar', null, { timeout: 9000 }).catch(() => {}); await p.evaluate(() => vhpPraat());
+      zeg(await p.evaluate(n => kivMantel() && kiv.voorraad.join() === n && islotKivKoop, w1.na.join()), 'winkel: wat weg is blijft weg, en je koopt er maar een');
+      await p.evaluate(() => winkelUIDicht()); await p.waitForFunction(() => !kiv.aan, null, { timeout: 9000 }).catch(() => {}); zeg(await p.evaluate(() => !kiv.aan && !winkelUIAan), 'winkel: daarna is alles weer dicht');
       await p.evaluate(() => { window.binnen = world; vhnBegin(); world = vhX(VKELDER.luik); ph = vhHofH(); }); await p.waitForTimeout(300);
       await p.evaluate(() => { vhpZakWeg({ n: 9, op: 10 }); world = binnen; ph = vhkGrond(world); }); await p.waitForFunction(() => !!vhnS.poort, null, { timeout: 5000 }).catch(() => {});
       zeg(await p.evaluate(() => !!vhnS.poort), 'poort: een raak bezoek door het luik start hem vanzelf');
@@ -91,7 +99,7 @@ async function start(b, eigen, level, w, h){
       zeg(await p.evaluate(() => !vhnS.poort.gezien) && !/gate/.test(await vraag()), 'poort: wie te laat komt mag er niet naar vragen');
       zeg(!fout.length, 'poort: geen fouten of 404', fout.slice(0, 5));
     };
-    await Promise.all([nieuw(), oud(), poort()]);
+    const D = { nieuw, oud, poort }; await Promise.all((D[deel] ? [D[deel]] : [nieuw, oud, poort]).map(f => f()));
   }
   await b.close(); s.close(); console.log(mis ? mis + ' fout' : 'alles goed'); process.exit(mis ? 1 : 0);
 })();
