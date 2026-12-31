@@ -136,7 +136,7 @@ uit een knikkerzak (`buitKans`, regel 16, `TASDROP[4]`): (In The Ember Road ruim
   de wal, gras voor de camera) dekt een vondst nog wel af, net als Amir.
 - **Heb je het al** (gedragen of in je tas, `tasKanVinden`): op de grond "You already carry a Hunter's Pack. Leave it for
   a teammate." (draag je een grotere: "You carry a bigger bag. ...") en het blijft liggen; in de baaskist "You already carry one" (de host laat een gast toe, die keek zelf al;
-  een pack dat niemand pakt laat de kist niet open staan, `buitLeeg`); uit de kar gaat het naar wie het nog mist
+  uit de baaskist begint de rol vanzelf, `notities/rollen.md`); uit de kar gaat het naar wie het nog mist
   (`TASDROP[n].goud` is alleen nog de terugval, als de host nog niet wist dat je het had).
 - **Heeft iedereen het al** (Tom, 20-12-2026), dan valt het niet meer: geen trek in de kar, de baaskist of bij een mens
   (`tasNodig`). Wat een gast heeft weet alleen hij: hij meldt het de host met `tasHeb` (`tasHebStap`, bij een
@@ -161,7 +161,9 @@ Hunter's Pack `uncommon` (groen, nieuw), het Caravan Pack `rare` (blauw); `epic`
   kleinere al heeft: `tasHoogste()`, `tasKanVinden(n)`, `tasNodig(n)`. Een gast meldt met `tasHeb` zijn grootste tas (`a`, een getal).
 - **Welke tas het is reist mee**: in de tas is het `buit_tas` of `buit_tas5` (`TASSEN[n].ding`, `tasVanDing`), op de grond `d: { tas: n }`,
   in de baaskist `loot.tas` en `v`, uit de kar `tasvond` met `n`.
-- **Equip met het Hunter's Pack om** legt dat op de grond voor een teamgenoot (`tasEquip`); een tas uit de winkel verdwijnt. Zit er
+- **Equip met het Hunter's Pack om** (Tom, 31-12-2026; eerder viel het altijd op de grond, ook alleen): het oude pack verdwijnt, net als een tas uit
+  de winkel. Alleen in Co-op, en alleen als een teamgenoot een kleinere tas heeft, komt het op de grond (`tasEquip`, `tasOudWeg`). De host beslist
+  (`tasNodig`); een gast vraagt het met `tasOud` en zijn plek. Het blijft liggen tot het hele team in het shopgebied is (`rest: 1`, `buitRestStap`). Zit er
   een kleinere gevonden tas in je tas terwijl je een grotere draagt, dan heeft die geen Equip, wel Drop.
 - Op de grond is zijn licht blauw (`TASDROP[5].kleur`), dat van het Hunter's Pack goud.
 - **Nog een tas erbij**: een regel in `TASSEN` (met `ding` en `zeld`), een in `TASDROP`, het nummer vooraan in `TASVOND`, en de `ding` in
@@ -226,3 +228,10 @@ paars (`rgba(150,90,200,.5)`, de naam `#b866f5`, Kovu: `STOK_INFO.kovu`, in de r
 `zeld: 'epic'`; de klassen `zeld-rare` en `zeld-epic` op `.invvak` en `.invspeer`, de naam via `zeldNaam`. De rand is bewust
 subtiel (Tom, 21-12-2026: twee keer subtieler; nu alleen een zachte gekleurde rand, geen gloed). Gekozen houdt het de rand en krijgt het er een gouden ring bij.
 
+
+## Dood met de tas open, en een revive bij een volle tas (31-12-2026)
+
+- **Dood in Co-op** (`invDood`, `invDoodNiet`, `invDoodStap`): de tas mag open en het spel loopt door. Verplaatsen, omdoen en droppen mag; gebruiken geeft een melding. Kom je terug,
+  dan gaat hij dicht. In een level alleen blijft hij dicht: daar staat het doodscherm. Proef: `node tools/ronde_eind_test.js --deel dood`.
+- **Een revive kost geen plek**: hij staat op de actiebalk (G). Na de koop gloeit het vakje en zegt een regel het (`BALK_WIJS`, `balkWijs*`). Een ding dat wel in de tas moet kost bij een
+  volle tas nooit goud. Proef: `node tools/speerles_test.js`.

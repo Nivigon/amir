@@ -11,8 +11,8 @@ Alleen met twee of meer spelers (`lrolAan`); alleen pak je het gewoon.
 
 ## Zo werkt het
 
-1. Iemand drukt E bij het amulet op de grond (`d.rol`), of pakt het uit de baaskist (`mpcKistPak`). Uit de kar begint de rol
-   vanzelf als de kist opengaat (`tasKarTrek`). Dan begint
+1. Iemand drukt E bij het amulet op de grond (`d.rol`). Uit de kar (`tasKarTrek`) en uit de baaskist (`buitRolStart`, sinds 31-12-2026) begint de rol
+   vanzelf als de kist opengaat, om alles waar het team om rolt; ook als er maar een mag rollen. Dan begint
    het aftellen: `LROL.t` (45 s). Het ding is van de grond of uit de kist (het vak zegt "Rolling"), de rol houdt het vast.
 2. Iedereen ziet rechts het venster `#lrolui`, boven alles, ook boven de winkel. **Roll** en **Pass** alleen met de muis (Tom: de
    toetsen zijn al ergens aan gebonden). Het spel loopt door. Niets kiezen is Pass.
@@ -21,6 +21,7 @@ Alleen met twee of meer spelers (`lrolAan`); alleen pak je het gewoon.
    Brother's Blade (`{ speer: 1 }`, uit de kist van N'dondo, waar Duka Golden Opportunity van maakt): alleen wie met de speer speelt en het zwaard of die speer nog niet heeft; een tweede kan niet.
    Een stuk van de bladzijde van Rainibe (`{ stuk: 'reinier' }`, `KBS`, `notities/kill-book.md`): wie alle zeven heeft of geen testernaam heeft rolt nooit. Een gast meldt zijn aantal in `tasHeb` (`st`).
    Een tas: wie hem of een grotere tas heeft (`tasHoogste`) rolt nooit en kan hem ook niet oprapen, want aan een tweede heb je niets.
+   Wie niet mag rollen ziet het venster ook, met een grijze Roll en de reden (`tasRolNee`: "You already have a better bag." of "You already have this bag.").
 4. Heeft iedereen gekozen of is de tijd om, dan gooit de host voor wie rolt 1 tot 100, altijd verschillend (gelijkspel bestaat dus
    niet). Een gewone worp, geen kans, dus geen knikkerzak. De hoogste wint; de uitslag blijft `LROL.uitslag` s staan.
 5. De winnaar krijgt het meteen. Is zijn tas vol, dan ligt een amulet bij zijn voeten, alleen voor hem (`d.voor`, `wardKrijg`).
