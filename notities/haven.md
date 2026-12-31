@@ -1,7 +1,18 @@
-# De haven van Kofara (Stad 27)
+# De haven van Ishmul (Stad 27)
 
-**Status (29-12-2026): testlevel, wacht op Toms oordeel.** `STAD_27`, "Stad 27: Kofara, The Harbour": een klein haventje als verlengde van
-The Dye Yard (de hof van Kofara), om vrij in rond te lopen. Vijanden alleen met de knop `Fight`, geen einde, nog niet aan een map van Co-op vast.
+**Status (31-12-2026): testlevel, wacht op Toms oordeel.** `STAD_27`, "Stad 27: Ishmul, The Harbour": de haven rechts van de Water Court, om vrij in rond te lopen. Tot
+31-12-2026 stond hij in Kofara, als verlengde van The Dye Yard. Hij deelt nog de code en veel platen van die hof. Vijanden alleen met de knop `Fight`, geen einde, nog niet aan een map vast.
+
+## De kleur van Ishmul
+
+- **De platen.** `tools/haven_ishmul_bak.py` bakt `design/stad/haven/ishmul/` uit de okeren platen. Zolang `hvWit` aan staat (elk level met `verfhof.haven`) pakt `vhIm` de witte plaat uit `HV_ISHMUL`; de straat komt
+  uit `tint_wit/`. Een ander level krijgt gewoon zijn oker terug (`vhLaadLevel`). Een nieuwe okeren plaat in de haven: zet hem in het script en in `HV_ISHMUL`.
+- **Het paleis** staat in de verte (`HAVEN.verte.paleis`), dekkend gebakken met de kleur van de lucht: door een doorzichtig paleis scheen de zon heen. De bomen op de overkant zitten in `oever.webp`.
+- **De vaarweg** (Tom, 31-12-2026: "het water moet in design wel een weg hebben om op het kanaal te komen"): links van de boot gaat de overkant open en loopt het water onder een brug door het kanaal op. Ook gebakken in `oever.webp` (`vaarweg`, `VAARWEG`).
+- **Het groen** (`HV_GROEN`, `hvGroen`) is soberder dan in de Water Court: twee bomen, een paar potten, bougainville. De aarde van de boom op de hoek ligt achter de balen (Tom).
+- **De pijler** (`hvPijler`) staat op de naad tussen de muur en de aarde, links en rechts. De zwarte voorlaag alleen onderin: die schuift met de camera mee en dekt een naad maar op een plek af.
+- **De witte vogels** (`KOE.plek.haven`, `KOE_HAVEN`): vijf van de zes plekken bezet, dus hier wel een paar tegelijk in beeld (notities/koereiger.md). Twee vliegen af en toe laag over het water (`hvVogels`). Niet 's nachts.
+- De waslijn van The Dye Yard is weg: verf hoort bij Kofara.
 
 ## Wat er staat, van links naar rechts
 
@@ -92,8 +103,14 @@ watermolen (het rad draait door een gleuf in de kade), en rechts weer een rechte
   Alleen wie in de ruimte is kan hem openen; je ziet hem samen met de ruimte opkomen.
 - De deur (`hvGLuik`, E) komt uit in de molen, beneden (`uit`).
 - Samen: het veld `vb` in de spelerstand (1 in de bak en tijdens het vallen, 2 in de ruimte). `hvGAnderWeg` laat hem en zijn schaduw weg, behalve als je er zelf ook zit.
-  Stad 27 hangt nog niet aan een Co-op map, dus dit is met losse standen getest, niet in een echt potje. De hoek van het rad loopt nog niet gelijk
+  Stad 27 hangt nog niet aan een Co-op map; `node tools/mptest.js --schuil --spelers 2` zet er twee spelers in. De hoek van het rad loopt nog niet gelijk
   tussen spelers.
+- **Niets verraadt wie erin zit** (Tom, 31-12-2026). Alles wat een teamgenoot laat zien of horen vraagt eerst `hvGAnderWeg(g)` of `hvGStil(p)`; de berichten die
+  alleen beeld of klank zijn staan in `HV_STIL` (`hvGBericht`). Wat op de balen of de vloer blijft liggen valt weg met `hvGDiep(x, h)`: de balen liggen maar een paar punten
+  lager dan de steiger. Vijanden kiezen hem pas als er niemand anders is (`hvGVerstopt` in `mpcDoel`), en de camera van wie dood is en meekijkt blijft staan waar hij het
+  laatst te zien was (`hvGKijk`). Sterft hij binnen, dan blijft zijn lijf achter de muur. Maak je een nieuw effect of bericht voor teamgenoten, zet het hier dan bij en in de test.
+- **Doffe klanken door de muur** (Tom, 31-12-2026, `HV_DOF`): wie bij het rad staat hoort heel zacht zijn slagen, vuur en grondklap, en een plof als hij na een sprong landt,
+  zodat hij je kan lokken. Geen voetstappen. Wie erin zit meldt het (`hvDofStap`, bericht `hvd`), wie buiten staat speelt het door een laagdoorlaatfilter (`hvDof`).
 
 ## Assets
 

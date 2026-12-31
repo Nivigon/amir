@@ -36,6 +36,10 @@ Nightfang, met twee verschillen:
 - Testlevels geven een Shield Piercer mee met het veld `piercer: x` (vanaf die x, `spAantal`).
 - Test: `node tools/mfezi_test.js [uitmap] [film]`.
 
+## de Mfezi als elite (`MFE`)
+
+Geen slang uit `snakes`, maar een elite in `reinieren` met eigen beelden en gedrag. Zie `notities/mfezi-elite.md`.
+
 ## de slang van Brinta (`BRI`)
 
 Geen gewone slang uit `snakes`, maar een vijand in `reinieren` met een eigen gedrag (`briSlangStap`). Alleen zijn beelden (`snk.brinta`,
