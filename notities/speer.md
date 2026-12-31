@@ -12,6 +12,21 @@
 
 de speerworp; een geworpen speer raakt maar een vijand, ook als er twee op dezelfde plek staan (`javRaakt` met `javOp` en `jav.hit`), net als de steek (`swingUsed`), alleen de lage zwaai raakt er meer tegelijk; onder de grond houdt het dak van een gang de speer tegen (`javTegenDak`, hij valt terug) en een speer boven het dak heeft de savanne als vloer (`javFloor` met de hoogte van de speer, via `vloerBij`); de rode flits als Amir geraakt wordt gaat over een eigen doekje (`amirRood`), anders kleurt de hele rechthoek van zijn plaatje mee; wachten met een gespannen speer (ademen, trillen, glimmen) en afbreken met springen, bukken of de andere kant op staan in `WORP_WACHT`, `thrAfbreken`, `thrWachtBij`, `thrWachtZet`, en er wordt nooit vanzelf gegooid; `speerNaastAmir` zet een speer waar Amir niet meer bij komt (achter of in een doornbos, boven op een terras dat hij van deze kant niet meer op komt) naast hem, nooit over een ravijn; `speerBereikbaar` rekent dat uit over de vloeren om hem heen
 
+## de speer in de rug: 1,5 keer (`RUGW`, `rugWorp`, `schadeGetal`)
+
+Raakt een geworpen speer een vijand in zijn rug (de speer vliegt de kant op waar hij naar kijkt), dan telt de treffer 1,5 keer, met een gouden
+×1.5 boven zijn hoofd. `javHitEnemy` zet `rugTref` (de vliegrichting), de hitX van de vijand haalt hem een keer op met `rugWorp`.
+
+- Doen mee: bandiet, kruisboogbandiet, kooiman, hyena, zweepman, caracal, de vechtende stadswacht, N'dondo, Reina, Brinta en Reinier v2. Een schildbandiet
+  verliest een stand extra van zijn schild, zoals bij Kovu.
+- De extra helft komt er een keer bij en vermenigvuldigt niet met een open moment: N'dondo open en in zijn rug is 2,5, en dat staat er dan ook.
+- Reinier 1 houdt zijn eigen regel (`REI.rug`: 2 keer, ook de steek), en eruit trekken doet 2,5. Beide tonen het getal.
+- Doen niet mee: bazen (net als bij True Flight), en slangen, schorpioenen en Jasusi (een leven). Een steek in de rug blijft gewoon, behalve bij Reinier 1.
+- Waarom 1,5 en niet 1,25: een gewone bandiet heeft 3 levens. Met 1,5 is hij na twee worpen in de rug dood, met 1,25 nog steeds pas na drie.
+- Co-op: de gooier kijkt zelf of het de rug was (`rw` in `mh`), de host rekent en stuurt het getal naar iedereen (`sg`).
+- Het getal wordt na de lichtlaag getekend (`schadeGetalPlek`), anders is het 's nachts slecht te lezen.
+- Tests: `node tools/rugworp_test.js [map]`, `node tools/mptest.js --rugworp --spelers 2`, `node tools/rei_speer_test.js`.
+
 ## steken of gooien: hoe lang F ingedrukt is (`THR_TAP`, `THR_CHARGE`)
 
 Korter dan `THR_TAP` (0,25 s) is een steek, die begint bij het loslaten; langer is de vlakke worp; na `THR_CHARGE` (0,60 s) trekt hij verder uit

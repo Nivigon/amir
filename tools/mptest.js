@@ -435,6 +435,35 @@ async function dolkbrekerProef(R){
     meld(JSON.stringify(naA) === JSON.stringify(voorA), ander.wie + ': bij hem telt er niets bij');
   }
 }
+// --rugworp: de speer in de rug (RUGW) samen. Gast en host gooien elk op de rug van een elite-garde: bij de host gaat er 1,5 af, en
+// beiden zien het getal een keer. Daarna de gast van voren: 1 eraf, geen getal.
+// node tools/mptest.js --rugworp --spelers 2
+async function rugworpProef(R){
+  const [H, G] = R;
+  for (const r of R) await r.page.evaluate(() => { godMode = true; window._g = new Set(); setInterval(() => { for (const q of schadeGetallen) _g.add(q); }, 5); });
+  await H.page.evaluate(() => { updateBandieten = () => {}; });   // hij blijft staan zoals hij gezet is
+  for (const [wie, rug] of [[G, true], [H, true], [G, false]]){
+    const ander = wie === G ? H : G, x = -1500;
+    await ander.page.evaluate(x => { world = x + 700; ph = 0; }, x);
+    await wie.page.evaluate(x => { world = x; ph = 0; facing = -1; }, x);
+    await wacht(700);
+    await H.page.evaluate(([x, rug]) => { const C = pvp.coop; C.fase = 'wacht'; C.klok = 9999; C.rij = []; for (const l of MPC_LIJSTEN) l.l().length = 0; const b = mpcMaak({ k: 'bandiet', hard: true }, x - 700, 1, 0); b.hp = b.maxHp = 12; window._db = b;
+      clearInterval(window._oi); window._oi = setInterval(() => { if (b.hp === 12){ b.x = x - 700; b.rust = 99; b.state = 'idle'; b.face = rug ? -1 : 1; } }, 5); }, [x, rug]);
+    meld(await tot(wie.page, f => bandieten.some(b => b.mpId != null && b.elite && b.face === f), rug ? -1 : 1, 15000), wie.wie + ': ziet de elite');
+    await wacht(400);
+    for (const r of R) await r.page.evaluate(() => { schadeGetallen.length = 0; _g.clear(); });
+    await wie.page.evaluate(() => {
+      const V = JAV.tiles * JAV.tile * CHAR_H * nowScale(), x = world - 120;
+      jav = { x, h: ph + (THR_GROUND - THR_TIP.y) * THR_S * 0.75, vx: -V, vh: 0, dir: -1, state: 'vlucht', sa: Math.PI, t: 0,
+              wob: 0, sag: 0, stand: false, hit: false, blauw: false, x0: x, vol: false };
+      javLost = 0; spearFound = false; });
+    const wil = rug ? 10.5 : 11;
+    meld(await tot(H.page, w => _db.hp === w, wil, 5000), wie.wie + (rug ? ' in de rug' : ' van voren') + ': bij de host blijft er ' + wil + ' over: ' + await H.page.evaluate(() => _db.hp));
+    await wacht(500);
+    for (const r of R){ const k = await r.page.evaluate(() => [..._g].map(q => q.k)); meld(JSON.stringify(k) === (rug ? '[1.5]' : '[]'), r.wie + ' ziet: ' + JSON.stringify(k)); }
+  }
+  for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
+}
 // --flinch: de flinch (FLINCH). Elk krijgt een keer een klap; de ander moet de frames zien langskomen, elk frame al geladen (anders is
 // hij even onzichtbaar), en daarna weer de gewone houding.
 async function flinchProef(R){
@@ -5458,6 +5487,7 @@ async function elk(H, G){
   if (args.includes('--multikill')){ await mkProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--tonproef')){ await tonProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--bennu')){ await bnProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
+  if (args.includes('--rugworp')){ await rugworpProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--dolkbreker')){ await dolkbrekerProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--wondlog')){ await wondLogProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--amuletdragen')){ await amuletDraagProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
