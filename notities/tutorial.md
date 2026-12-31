@@ -110,7 +110,7 @@ Hunt geeft het winscherm "Next: The Spear". `onsterfelijk: true`: een beet doet 
 De mentor heeft nu eigen art: de nomadische Mkuki-ranger uit Grok (teal jas, roestrode sjaal en sjerp, speer). Het
 spoor blijft dat van Amir (waar hij staat, hoe hoog, welke kant op, wanneer hij op de grond is); per beeld van het spoor
 zegt `design/tutorial/gids/gids.json` welk frame van de gids erbij hoort. Kop in de HTML: `// ---- de gids: ...`, grep
-`GIDS`, `gidsLaad`, `gidsNu`, `gidsTeken`, `gidsFx`, `gidsRenGeluid`. Zonder gids.json tekent hij weer de omgekleurde Amir.
+`GIDS`, `gidsLaad`, `gidsNu`, `gidsTeken`, `gidsFx`, `gidsStapKijk`, `gidsKijkStap`, `gidsKant`. Zonder gids.json tekent hij weer de omgekleurde Amir.
 
 - Bouwen: `python3 tools/gids_bouw.py` (leest de mp4's van Tom uit `design/tutorial/gids/bron/`, keyt ze, kleurt de groene
   speer om, maakt per animatie een blad en koppelt het spoor). **Neem je het spoor opnieuw op (`tools/mentor_opname.js`),
@@ -132,9 +132,16 @@ zegt `design/tutorial/gids/gids.json` welk frame van de gids erbij hoort. Kop in
 - De speer is in de bron egaal groen (#00C800), zodat hij weg of te vervangen is. `SPEER` in het script kleurt hem om (de
   punt staal: het brede eind van de speer; de rest hout); `SPEER = None` haalt hem eruit.
 - Schaal: per clip geijkt op het hoofd (`SCHAAL`), de gids staand 1,2 x Amir (ongeveer bandietmaat).
-- Stof en geluid: de renlus van Amir (`amirren.mp3`), zachter naarmate hij verder van je af is; stof bij de afzet en de
-  landing, en bij een landing van minstens `GIDS.geluid.landMin` hoog een zachte plof (`bavland.mp3`, zoals de chaser);
-  bij de rol het rolgeluid en het stof van `ROL_STOF`.
+- Stof en geluid: elke voet die neerkomt geeft een losse voetstap (`GIDS.stap`, `gidsStapKijk`; de stappen uit `amirren.mp3`,
+  zoals bij Andre en Jalusi), bij rennen, sluipen en omdraaien. Voluit tot `GIDS.geluid.vol` eenheden van je af, stil bij `ver`
+  (`gidsVol`). Stof bij de afzet en de landing, en bij een landing van minstens `GIDS.geluid.landMin` hoog een plof
+  (`bavland.mp3`, zoals de chaser); bij de rol het rolgeluid en het stof van `ROL_STOF`. Tot 31-12-2026 was het de renlus van
+  Amir, zacht en op Amirs ritme: die hoorde Tom niet, en sluipen en omdraaien waren stil.
+- **Hij kijkt naar Amir (31-12-2026).** Het spoor laat hem na elk stuk naar rechts kijken, maar bij een station met `vrij` mag Amir
+  hem voorbij. In rust draait hij daarom naar Amir toe (`gidsKijkStap`, `GIDS.kijk`): `draai_b` gespiegeld naar links, `draai`
+  naar rechts, daarna de idle en de gebaren ongespiegeld (`gidsKant`). Een gebaar rondt hij eerst af (hand omlaag), een knik of
+  lach helemaal. Bij het voordoen en in de race beslist het spoor; keek hij al naar links, dan vervalt de draai aan het begin
+  (`gidsAlLinks`). De vellen van het staan zijn van voren belicht, ook naar links; op spelgrootte valt dat niet op.
 - Schaduw (27-11-2026): dezelfde als die van Amir (`drawAmirSchaduw`, omgevingsschaduw en zonneschaduw, ijler in een
   sprong), via `gidsSchaduw`. amirSilhouet wil een los plaatje, dus elk frame wordt een keer klein uit het vel geknipt
   (`gidsSchaduwFrame`, `GIDS.schaduw.maat` hoog). Zonder gids.json blijft het oude ovaaltje.
