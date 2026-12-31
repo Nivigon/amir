@@ -27,17 +27,43 @@ N'dondo leest je, Reinier zet druk, zij verdeelt je aandacht: zijzelf of haar sl
 - **Haar beelden** zijn schermopnames van de Grok-clips, met het brandijzer in code erop. De originele clips moeten nog opgehaald worden (regel 18): uitval
   `5a7f210c-ba89-4a53-a0fd-70d4faa13452`, herstel `d9cea322-93a1-48fe-8239-2c72a1d8bf0b`, ren `41d1fe1e-3bf9-4ac4-9558-03714d6ff98a`. Ze zijn uitgesneden
   met `bouw/export.py` in de projectmap `brinta/dierenhandelaar/`.
-- **Gooien, bukken, geraakt en dood** lenen beelden van de uitval, met wat kantelen in code. De zak is het plaatje van de Sack o' Fangs.
+- **Gooien, bukken (in Test 1), geraakt en dood** lenen beelden van de uitval, met wat kantelen in code. De zak is het plaatje van de Sack o' Fangs.
 - **De slang** is de zandslang, omgekleurd naar haar eigen ontwerp (de stekeladder, geparkeerd): `python3 tools/slang_kleur.py brinta`.
 - **Haar stem** is die van Reina, lager afgespeeld.
 - Ze staat niet in de sandbox, de Maker, het Kill Book, Co-op of Survival. In Co-op is ze niet nagerekend.
 
-## Wat daarna komt, een deel per keer
+## Test 2 (`BRINTA_2`, `level.brintaTwee`)
 
-1. De ram: een lange aanloop, 2 levens; mist ze, dan schiet ze door en hijgt ze open. De animatie bestaat al.
-2. Het brandmerk: na een uitval 8 s gemerkt, haar slang jaagt dan sneller en springt tot 2,5 Amir. Geen extra schade.
-3. De ram dwars door haar eigen slang: die ligt dan 2 s versuft.
-4. De tweede zak: vanaf de helft van haar levens een extra slang met 2 levens.
-5. Eigen animaties voor gooien, bukken, geraakt en dood, en haar eigen slang.
+Hetzelfde veld met de rest van haar gevecht. Test 1 verandert er niet door: alles hangt aan `briTwee()`, haar gedrag staat in `briBrein2` en de beelden
+komen uit `brinta2.json` (`briLaad2`, `briB`, `briIm`), die Test 1 niet laadt. Een animatie vervangen: nieuwe beelden en `anims` in dat bestand
+(`bouw/ani6.py`, `ani7.py`, `export2.py` in de projectmap); de code kent alleen `w_105` (de zak gaat los), `n_24` (begin van de lus) en `raak`.
+
+- **De worp**: 1,1 s losrukken en uithalen (dubbel, de zak valt dan bij haar), dan vliegt de zak stevig (8,5 Amir per seconde) en met een lichte boog op borsthoogte op je af,
+  tot 7 Amir ver (Tom, 31-12-2026: harder, minder boog, verder; 13 en helemaal vlak was te hard; het is een schadeworp). Raak: 1 leven, hij valt voor je voeten. Bukken en springen helpen;
+  mist hij, dan landt hij 1,6 Amir achter je en komt de slang daar vandaan.
+- **Vastbranden** (idee van Tom, `briBrand`): raakt de uitval je op de grond, dan zit je 1,2 s vast. Een kwart leven meteen en drie keer een kwart erna,
+  samen een leven. Elke druk op de aanvalstoets scheelt 0,12 s. De slang komt intussen dichterbij, maar bijt pas als je los bent. In de lucht geraakt is een gewone klap.
+- **De storm**: een op de drie aanvallen (met de stokken breekt hij je blok, zie onder). Ze neemt eerst afstand (dat is het teken), zakt in en rent met 4,9 Amir per seconde door. 2 levens. Mist ze, dan
+  hijgt ze 1,75 s: elke klap dubbel en ze blijft staan. Ze loopt haar eigen slang omver (2 s plat).
+- **De stormloop breekt je blok** (Tom, 31-12-2026, `stokBlokBreek` in `briPuntRaak`): blok je hem van voren met de stokken, dan krijg je geen schade, maar je wordt teruggeduwd en je blok
+  is 6 s weg (`STOK.blokBreuk`, gewoon 2). Het vak in de actiebalk staat zo lang groter, met een rode rand en een groot getal (`.abvak.breuk`). Ze is daarna niet open. De gewone stoot en de zak kun je blijven blokken.
+- **De stoot naar je landplek** (`jaag`): na een misser van de slang reikt haar uitval tot 1,7 keer zo ver.
+- **De schijnaanval**: een op de vier uitvallen (knikkerzak) veert ze terug en zakt ze meteen opnieuw in.
+- Vanaf de helft van haar levens zijn de waarschuwingen 15% en de pauzes 25% korter.
+- Geluid: `sounds/brinta_brand.mp3` en `brinta_zak.mp3`. Alle getallen zijn een eerste gok van Claude; het paneel heeft er schuiven voor.
+
+## Voor het Kill Book
+
+Ze staat nog niet in `KB.soorten`: wat alleen in het Test Lab staat hoort daar niet in. Komt ze in het echte spel, dan hoort dit er van Tom in elk geval bij (31-12-2026). Voorstel voor de tekst, eenvoudig Engels:
+
+- Hoe ze vecht: "She throws her pet snake at you in a bag. The bag hurts too. Her hot iron sticks to you and burns. Her charge breaks your block, and your sticks need time before you can block again."
+- Zwakke plek: "Roll past her charge. She is out of breath after a miss, and every hit counts double. Hit her when she reaches for a bag."
+
+## Wat daarna komt
+
+1. De originele Grok-clips ophalen, na Toms goedkeuring (regel 18), en dan ook haar kleur gelijk trekken met het ontwerp: ze is in het spel te rood.
+2. Eigen animaties voor geraakt en dood, haar eigen slang en haar eigen stem.
+3. Ideeen van Tom voor later: grotere of gekleurde zakken met een symbool, een tweede slang.
 
 Test: `node tools/brinta_test.js [map voor de afdrukken] [--deel=uitval,slang,zak,vecht,beeld]`.
+Voor Test 2: `node tools/brinta_test.js [map] --twee [--deel=brand,gooi,storm,blok,vecht,beeld]`.
