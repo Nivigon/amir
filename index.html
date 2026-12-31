@@ -13317,7 +13317,7 @@ const BRINTA_2 = {
   hppotions: [ {x: -1300, y: null}, {x: -3100, y: null} ],
   start: -300,
   cliffs: [ {x: -5600} ], ends: [],
-  tips: [ { x: -400,  t: 'She tears a pouch from her belt and throws it at you. Dodge it: her pet snake is inside' },
+  tips: [ { x: -400,  t: 'She has two pouches with a snake in each. She throws the second one when she is half beaten. Kill the first snake before that' },
           { x: -900,  t: 'Her hot iron sticks to you. Mash attack to tear loose before it burns away a whole life' },
           { x: -1300, t: 'When she charges, roll past her. She runs over her own snake, and gasps for air when she misses' } ]
 };
@@ -37302,7 +37302,7 @@ function slangLaad(k){
   snk[k] = { idle: frameList(d,'idle').map(load),
              move: frameList(d,'move').map(load),
              atk:  frameList(d,'attack').map(load),
-             dood: k === 'brinta' ? [] : Array.from({ length: SLANG_DOOD.n }, (_, i) => load(d + 'dood_' + String(i).padStart(2, '0') + '.png')),
+             dood: Array.from({ length: SLANG_DOOD.n }, (_, i) => load(d + 'dood_' + String(i).padStart(2, '0') + '.png')),
              kop: k === 'brinta' ? [] : ['zij', 'schuin', 'voor', 'rug'].map(n => load('enemies/slang_kop/' + k + '/kop_' + n + '.png')) };   // de losse kop (KOP)
 }
 function slangLaadLevel(lv){
@@ -76573,9 +76573,10 @@ const BRI = {
            ['buk', 'Time to pick up the pouch (s)', 0.4, 3, 0.1], ['sprong', 'Snake leap (Amir)', 1, 2.5, 0.05], ['span', 'Warning before the leap (s)', 0.3, 1.5, 0.05], ['plat', 'Snake lies flat after a miss (s)', 0.3, 3, 0.1]],
   sleutel: 'amir_bri_zet',
   // Brinta: Test 2 (level.brintaTwee): de extra schuiven, en de getallen van haar nieuwe aanvallen
-  zet2: { brand: 1.2, smijt: 1, smijtS: 0, storm: 1, stormS: 2, druk: 1, schijn: 1, zakS: 1 },
-  schuif2: [['brand', 'Stuck to the iron (s, 0 off)', 0, 3, 0.1], ['smijt', 'Throws you after the burn (0 off, 1 on)', 0, 1, 1], ['smijtS', 'Lives lost to the throw', 0, 2, 0.25], ['storm', 'Charge (0 off, 1 on)', 0, 1, 1], ['stormS', 'Lives lost to the charge', 0.5, 3, 0.5], ['druk', 'Pinned down after the charge (s, 0 off)', 0, 3, 0.1],
+  zet2: { hp2: 14, slang2: 3, brand: 1.2, smijt: 1, smijtS: 0, storm: 1, stormS: 2, druk: 1, schijn: 1, zakS: 1 },
+  schuif2: [['hp2', 'Lives (after restart)', 4, 30, 1], ['slang2', 'Lives of each snake', 1, 10, 1], ['brand', 'Stuck to the iron (s, 0 off)', 0, 3, 0.1], ['smijt', 'Throws you after the burn (0 off, 1 on)', 0, 1, 1], ['smijtS', 'Lives lost to the throw', 0, 2, 0.25], ['storm', 'Charge (0 off, 1 on)', 0, 1, 1], ['stormS', 'Lives lost to the charge', 0.5, 3, 0.5], ['druk', 'Pinned down after the charge (s, 0 off)', 0, 3, 0.1],
             ['schijn', 'Fake lunge (0 off, 1 on)', 0, 1, 1], ['zakS', 'Lives lost to the pouch', 0, 2, 0.5]],
+  nietTwee: ['hp', 'slang', 'terug', 'buk'], zakken: 2, zakWijk: 1.2,   // schuiven van alleen Test 1; zoveel zakken aan haar riem, en zo lang (s) stapt ze weg om de tweede te gooien
   brandTik: 0.25, brandDruk: 0.12, borst: 0.06, beef: 0.035, losDruk: 0.35,   // borst: zo ver voor de kop van het ijzer staat zijn midden; beef: het scherm trilt licht mee; zoveel s weggeramd: hij komt los en wordt niet gesmeten
   stormVan: 3, stormTot: 6.5, wijk: 1.3, versuft: 2, gooiV: 8.5, gooiBoog: 0.16, gooiVer: 9, gooiDoor: 1.6, gooiTot2: 7, jaagVer: 2.9, snel: 0.85, snelRust: 0.75, zak2: 0.24,
   zicht: 6.5, slaat: 2.05, wacht: 2.7, vol: 0.78,  // ziet je; begint haar uitval binnen; zo ver blijft ze staan tot ze weer mag; dichter bij Amir stapt ze niet
@@ -76639,25 +76640,26 @@ function briPaneelStap(){
   const aan = running && !dead && level && level.brintaTune, twee = briTwee();
   if (aan && briPaneel && briPaneelBij !== twee){ briPaneel.remove(); briPaneel = null; }   // Test 2 heeft meer schuiven
   if (aan) briPaneelBij = twee;
-  briPaneel = tunePaneel(briPaneel, aan, 'Brinta', twee ? { zet: BRI.zet, sleutel: BRI.sleutel, schuif: BRI.schuif.concat(BRI.schuif2) } : BRI, briStandaard);
+  briPaneel = tunePaneel(briPaneel, aan, 'Brinta', twee ? { zet: BRI.zet, sleutel: BRI.sleutel, schuif: BRI.schuif.filter(r => !BRI.nietTwee.includes(r[0])).concat(BRI.schuif2) } : BRI, briStandaard);
 }
 function briLoopK(){ return briTraagT > 0 ? BRI.s.traag : 1; }   // gebeten: Amir loopt even trager
 function makeBrinta(x, side){
   briLaadAlles(); briTraagT = 0; briBrand = null;
-  const hp = BRI.zet.hp;
+  const hp = briTwee() ? BRI.zet.hp2 : BRI.zet.hp;
   return { br: 'baas', x, face: -side, st: 'vecht', anim: 'stil', fr: 0, t: 0, ren: 0, hp, maxHp: hp, hpBalk: hpBalkAan('reinier'), flash: 0, inv: 0, alpha: 1, base: 0, vrij: false, sweptId: -1, dood: 0,
            gezien: false, wacht: 0.5, wankT: 0, bukRust: 0, duwV: 0, klok: 0, slagT: -9, zak: 'riem', zakX: 0, zakT: 0, zakVol: false, zakVl: null, slang: null,
-           plan: 'uitval', wijkT: 0, jaag: false, rek: 1, schijn: false, mis: false, gegooid: false };
+           plan: 'uitval', wijkT: 0, jaag: false, rek: 1, schijn: false, mis: false, zakken: BRI.zakken, zakWijk: BRI.zakWijk, zakOud: null };
 }
 function makeBriSlang(b, x, face){
-  const hp = BRI.zet.slang;
+  const hp = briTwee() ? BRI.zet.slang2 : BRI.zet.slang;
   return { br: 'slang', baas: b, x, face, st: 'uit', t: 0, fr: 0, frT: 0, hp, maxHp: hp, hpBalk: hpBalkAan('reinier'), flash: 0, inv: 0, alpha: 1, base: b.base, sweptId: -1, dood: 0, koel: 0.7, h: 0, x0: 0, naar: 0, raak: false, duwV: 0 };
 }
 function briStap(s, d, half = BRI.half){ if (!d) return true; if (reiPl && knockBlocked(s, s.x + d, reiPl, reiCl, half * reinaA(), 80)) return false; s.x += d; return true; }
 function briZet(s, a){ s.anim = a; s.fr = 0; s.t = 0; s.raak = false; s.los = false; }
-function briBezigSlang(b){ const q = b.slang; return !!q && (q.st === 'span' || q.st === 'sprong'); }
+function briSlangen(b){ return reinieren.filter(q => q.br === 'slang' && q.baas === b && q.st !== 'sterf' && q.st !== 'vlucht' && q.st !== 'weg'); }   // haar levende slangen (in Test 2 tot twee)
+function briBezigSlang(b){ return briSlangen(b).some(q => q.st === 'span' || q.st === 'sprong'); }
 const BRI_SLAAT = new Set(['uitval', 'brand', 'druk', 'stormTell', 'stormLoop', 'stormStoot']);   // haar aanvallen: dan wacht de slang, en een klap onderbreekt ze niet
-function briBeurt(b){ return b.klok - b.slagT >= BRI.samen && !BRI_SLAAT.has(b.anim) && !briBezigSlang(b); }   // zij en haar slang slaan nooit samen
+function briBeurt(b){ return b.klok - b.slagT >= BRI.samen && !BRI_SLAAT.has(b.anim) && !(briTwee() && (b.anim === 'worp' || b.zak === 'vlucht')) && !briBezigSlang(b); }   // zij en haar slang slaan nooit samen
 function briOpen(s){ return s.br === 'mfezi' ? false : s.br === 'slang' ? s.st === 'plat' : s.anim === 'buk' || (s.anim === 'worp' && !s.los) || (s.anim === 'stormNa' && s.mis); }
 function briDuw(s, dt){ if (!s.duwV) return; if (!briStap(s, s.duwV * dt)) s.duwV = 0; s.duwV *= Math.exp(-dt / 0.09); if (Math.abs(s.duwV) < 0.05 * reinaA()) s.duwV = 0; }
 function updateBri(s, dt, plats, cliff){
@@ -76711,7 +76713,7 @@ function briRen(s, kant, dt){
   const F = briData.anims.ren, was = Math.floor(s.ren); s.ren = (s.ren + dt / 0.05 * Math.min(1.1, Math.max(0.6, v / (4.44 * reinaA())))) % F.length;   // het beentempo volgt de weg
   if (Math.floor(s.ren) !== was && (Math.floor(s.ren) === 3 || Math.floor(s.ren) === 11)){ andreKlink('stap', 0.55); andreStof(s.x, 2, -kant * 40, 0.6, s.base); }
 }
-function briPauze(s){ return ndoTrek(s, 'pauzeZak', () => [...BRI.pauze]) * BRI.zet.pauze * (s.slang ? BRI.pauzeSlang : 1) * (briTwee() && briHelft(s) ? BRI.snelRust : 1); }
+function briPauze(s){ return ndoTrek(s, 'pauzeZak', () => [...BRI.pauze]) * BRI.zet.pauze * (briSlangen(s).length ? BRI.pauzeSlang : 1) * (briTwee() && briHelft(s) ? BRI.snelRust : 1); }
 function briSlaat(s, d){ s.face = Math.sign(d) || s.face; briZet(s, 'uitval'); s.frT = 0; s.hang = ndoTrek(s, 'hangZak', () => [...BRI.hang]); s.rek = 1; }
 function briUitval(s, dt){
   const F = briData.anims.uitval, A = reinaA(); s.frT += dt * 1000;
@@ -76761,12 +76763,13 @@ function briPuntRaak(s){
 function briGooi(s, ver){                          // tijdelijk het plaatje van de Sack o' Fangs
   s.los = true; s.t = 0; const A = reinaA(); let x = s.x;
   for (let q = 0; q < ver; q += 0.1){ if (reiPl && knockBlocked(s, x + s.face * 0.1 * A, reiPl, reiCl, 0.4 * A, 80)) break; x += s.face * 0.1 * A; }   // niet over een rand of in een rots
+  if (briTwee()){ s.zakken--; if (s.zak === 'grond') s.zakOud = s.zakX; }   // op is op; de lege eerste zak blijft liggen
   s.zak = 'vlucht'; s.zakVl = { t: 0, van: s.x + s.face * 0.25 * A, naar: x, T: BRI.vlucht * (0.6 + 0.4 * Math.min(1, ver / 2)) }; s.zakVol = true; s.slagT = s.klok; briKlink('gooi', 0.7);
 }
 function briZakStap(s, dt){
   if (s.zak !== 'vlucht') return;
   const v = s.zakVl; v.t += dt; if (v.twee) briZakRaak(s, v); if (v.t < v.T) return;
-  s.zak = 'grond'; s.zakX = v.naar; s.zakVol = false; andreStof(s.zakX, 7, 0, 0.9, s.base); briKlink('plof', 0.5); briKlink('sis', 0.55);
+  s.zak = 'grond'; s.zakX = v.naar; s.zakVol = false; if (briTwee()) s.slagT = s.klok; andreStof(s.zakX, 7, 0, 0.9, s.base); briKlink('plof', 0.5); briKlink('sis', 0.55);
   if (s.st === 'dood') return;
   s.slang = makeBriSlang(s, s.zakX, playerX() >= s.zakX ? 1 : -1); reinieren.push(s.slang);
 }
@@ -76905,7 +76908,9 @@ function briSpeel(s, F, dt, k, bij){
   return false;
 }
 function briStart(s, a){ briZet(s, a); s.frT = 0; }
-function briKlaar(s, wacht){ briZet(s, 'stil'); s.wacht = wacht === undefined ? briPauze(s) : wacht; s.plan = BRI.zet.storm ? ndoTrek(s, 'planZak', () => ['uitval', 'uitval', 'storm']) : 'uitval'; s.wijkT = BRI.wijk; }
+function briDuel(s){ return s.zakken <= 0 && s.zak !== 'vlucht' && !briSlangen(s).length; }   // beide slangen dood: ze stormt vaker en doet vaker alsof
+function briWilZak(s){ return !!BRI.zet.zak && s.zakT <= 0 && (s.zakken === BRI.zakken || (s.zakken > 0 && briHelft(s))); }   // de eerste vroeg, de tweede op de helft van haar levens
+function briKlaar(s, wacht){ briZet(s, 'stil'); s.wacht = wacht === undefined ? briPauze(s) : wacht; s.plan = !BRI.zet.storm ? 'uitval' : briDuel(s) ? ndoTrek(s, 'duelZak', () => ['uitval', 'storm']) : ndoTrek(s, 'planZak', () => ['uitval', 'uitval', 'storm']); s.wijkT = BRI.wijk; }
 function briBrein2(s, dt, d, ad){
   const A = reinaA(), Z = BRI.zet, N = briData2.anims, snel = briSnel(s), kijk = Math.sign(d) || s.face;
   switch (s.anim){
@@ -76925,9 +76930,6 @@ function briBrein2(s, dt, d, ad){
     case 'worp':
       if (s.fr < 6) s.face = kijk;
       if (briSpeel(s, N.worp, dt, s.los ? 1 : Z.tell * snel, k => { if (k === 'w_60') andreStof(s.x, 3, s.face * 40, 0.6, s.base); if (k === 'w_105') briGooi2(s); })) briKlaar(s);
-      return;
-    case 'buk':
-      if (briSpeel(s, N.buk, dt, Z.buk / 1.86)){ s.zak = 'riem'; s.zakVol = false; briKlaar(s, 0.4); }
       return;
     case 'stormTell':
       s.slagT = s.klok; if (s.fr < 3) s.face = kijk;
@@ -76950,26 +76952,22 @@ function briBrein2(s, dt, d, ad){
   if (!s.gezien){ if (ad < BRI.zicht && !dead){ s.gezien = true; briKlink('sis', 0.4); } return; }
   if (s.vrij || dead){ briSta(s); return; }
   s.wacht -= dt;
-  if (s.zak === 'grond' && s.zakVol){              // de zak halen: ze gaat er een halve pas voor staan, want hij zit in haar beelden
-    const dz = s.zakX - s.x, langs = d * dz > 0 && Math.abs(d) < Math.abs(dz) + 0.5 * A, kant = Math.sign(dz) || s.face, plek = s.zakX - kant * BRI_BUK * A, dp = plek - s.x;
-    if (Z.uitval && s.wacht <= 0 && ad <= BRI.slaat && langs && briBeurt(s)){ briSlaat(s, d); return; }
-    if (Math.abs(dp) < 0.07 * A){ s.face = kant; if (s.bukRust <= 0){ briStap(s, dp); briStart(s, 'buk'); } else { s.face = kijk; briSta(s); } return; }
-    if (langs && ad < 0.7 && s.wacht > 0){ s.face = kijk; briSta(s); return; }
-    briRen(s, Math.sign(dp), dt); return;
-  }
   s.face = kijk; const mag = s.wacht <= 0 && briBeurt(s);
   if (s.jaag && Z.uitval && ad <= BRI.jaagVer && s.klok - s.slagT >= BRI.samen && briBeurt(s)){ briSlaat(s, d); s.jaag = false; s.jaagt = true; s.schijn = false; return; }   // de slang joeg je weg: zij stoot naar waar je landt
-  if (Z.zak && s.zak === 'riem' && s.zakT <= 0 && !s.slang && mag && ad >= BRI.gooiVan && ad <= BRI.gooiTot2 && !(s.plan === 'storm' && s.gegooid)){ briStart(s, 'worp'); s.gegooid = true; return; }
+  if (mag && briWilZak(s) && ad <= BRI.gooiTot2){  // te dichtbij: ze stapt eerst even weg; blijf je aan haar plakken, dan gooit ze toch
+    if (ad >= BRI.gooiVan || s.zakWijk <= 0){ briStart(s, 'worp'); s.zakWijk = BRI.zakWijk; return; }
+    s.zakWijk -= dt; const x0 = s.x; briRen(s, -kijk, dt); if (s.x === x0) s.zakWijk = 0; return;
+  }
   if (s.plan === 'storm' && s.wacht <= 0){         // ze neemt afstand (dat is het teken) en stormt dan
     if (ad >= BRI.stormVan || s.wijkT <= 0 || s.vastW){ s.vastW = false; if (ad >= 2.5 && ad <= BRI.stormTot && mag){ briStart(s, 'stormTell'); s.jaag = false; return; } if (ad < 2.5) s.plan = 'uitval'; }
     else { s.wijkT -= dt; const x0 = s.x; briRen(s, -kijk, dt); s.vastW = s.x === x0; return; }
   }
-  if (Z.uitval && mag && ad <= BRI.slaat){ briSlaat(s, d); s.jaag = s.jaagt = false; s.schijn = !!Z.schijn && ndoKans(s, 'schijnZak', 1, 4); return; }
+  if (Z.uitval && mag && ad <= BRI.slaat){ briSlaat(s, d); s.jaag = s.jaagt = false; s.schijn = !!Z.schijn && (briDuel(s) ? ndoKans(s, 'schijnDuel', 2, 5) : ndoKans(s, 'schijnZak', 1, 4)); return; }
   if (ad > (s.wacht > 0.15 ? BRI.wacht : BRI.slaat - 0.1) * (s.anim === 'ren' ? 0.97 : 1.03)) briRen(s, s.face, dt); else briSta(s);
 }
-const BRI_BUK = 0.6;                               // zo ver voor haar ligt de zak in de beelden van het oprapen (Amir)
-function briLoopOver(s){                           // de storm loopt haar eigen slang omver
-  const q = s.slang; if (!q || q.st === 'terug' || q.st === 'vlucht' || q.st === 'weg' || q.st === 'plat' || q.h > 0) return;
+function briLoopOver(s){ for (const q of briSlangen(s)) briLoopOver1(s, q); }   // de storm loopt haar eigen slangen omver
+function briLoopOver1(s, q){
+  if (q.st === 'plat' || q.h > 0) return;
   if (Math.abs(q.x - (s.x + s.face * 0.3 * reinaA())) > 0.4 * reinaA()) return;
   briSlangNaar(q, 'plat'); q.platT = BRI.versuft; q.flash = 0.12; q.duwV = s.face * reinaA() * 2; andreStof(q.x, 6, s.face * 60, 0.9, q.base); briKlink('raak', 0.4); briKlink('sis', 0.4);
 }
@@ -77024,6 +77022,7 @@ function briSlangNaar(s, a){ s.st = a; s.t = 0; s.platT = 0; }
 function briSlangStap(s, dt){
   const b = s.baas, A = reinaA(), S = BRI.s, Z = BRI.zet, px = playerX(), d = px - s.x, ad = Math.abs(d) / A;
   s.frT += dt; s.koel -= dt;
+  if (s.st === 'sterf'){ if (s.t > SLANG_DOOD.lig) s.alpha = Math.max(0, 1 - (s.t - SLANG_DOOD.lig) / SLANG_DOOD.vervaag); if (s.alpha <= 0) s.st = 'weg'; return; }   // Test 2: hij kan dood (Tom, 31-12-2026)
   if (b.st === 'dood' || b.st === 'weg' || !reinieren.includes(b)){ if (s.st !== 'vlucht'){ briSlangNaar(s, 'vlucht'); s.hp = Math.min(s.hp, 0); s.h = 0; s.face = -Math.sign(d) || 1; } }   // zij is dood: hij kruipt weg
   if (s.st === 'vlucht'){ briKruip(s, s.face, S.terug, dt); s.alpha = Math.max(0, 1 - s.t / 1.2); if (s.alpha <= 0) s.st = 'weg'; return; }
   if (s.st === 'terug'){                           // op nul: niet dood, maar terug in de zak
@@ -77047,6 +77046,8 @@ function briSlangStap(s, dt){
   if (ad < S.min || (s.koel > 0 && ad < S.min + 0.3 && s.wijkt)){ s.wijkt = true; if (briKruip(s, -Math.sign(d) || 1, S.kruip * 1.2, dt)) return; }
   s.wijkt = false; s.face = Math.sign(d) || s.face;
   if (s.koel <= 0 && ad <= Z.sprong * 0.97 && Math.abs(ph - s.base) < CHAR_H * 0.6 && briBeurt(b)){ briSlangNaar(s, 'span'); briKlink('sis', 0.5); return; }
+  const voor = briTwee() && briSlangen(b).find(q => q !== s && !q.h && (q.x - px) * d < 0 && Math.abs(q.x - s.x) < 0.55 * A && (Math.abs(q.x - px) < Math.abs(d) || (q.x === s.x && reinieren.indexOf(q) < reinieren.indexOf(s))));
+  if (voor){ if (Math.abs(voor.x - s.x) < 0.45 * A) briKruip(s, -Math.sign(d) || 1, S.kruip * 1.2, dt); else s.kruipt = false; return; }   // twee slangen op een plek: de achterste maakt ruimte
   if (ad > (s.koel > 0 ? 1.5 : Z.sprong * 0.92)) briKruip(s, s.face, S.kruip, dt); else s.kruipt = false;
 }
 function briKruip(s, kant, v, dt){ s.face = kant; s.kruipt = briStap(s, kant * v * reinaA() * dt, 0.35); return s.kruipt; }
@@ -77061,7 +77062,7 @@ function briBeet(s){                               // zijn kop: een vak voor zij
 // ---- een treffer: soort zoals in hitReinier ----
 function briRaak(s, soort, schade = 1){
   if (s.br === 'mfezi') return mfeRaak(s, soort, schade);   // de Mfezi als elite (MFE)
-  if (s.st === 'dood' || s.st === 'weg' || s.st === 'terug' || s.st === 'vlucht' || s.inv > 0) return false;
+  if (s.st === 'dood' || s.st === 'weg' || s.st === 'terug' || s.st === 'vlucht' || s.st === 'sterf' || s.inv > 0) return false;
   const open = briOpen(s), slang = s.br === 'slang', r = s.x >= playerX() ? 1 : -1, A = reinaA();
   hits++; hitsEl.textContent = hits;
   s.hp -= (open ? 2 : 1) * schade * kovuStokK(s) + (slang ? 0 : rugWorp(s, open ? 2 : 1)); if (s.hp > 0 && critPak()) s.hp--;   // een worp in haar rug (RUGW)
@@ -77071,6 +77072,7 @@ function briRaak(s, soort, schade = 1){
   if (open) critFx(s.x, (s.base || 0) + CHAR_H * (slang ? 0.35 : 0.75));
   briKlink('raak', 0.45);
   if (slang){
+    if (s.hp <= 0 && briTwee()){ s.hp = 0; s.h = 0; briSlangNaar(s, 'sterf'); s.duwV = r * A * 2.2; briKlink('sis', 0.6); return true; }
     if (s.hp <= 0){ s.hp = 0; s.h = 0; briSlangNaar(s, 'terug'); s.baas.zakT = BRI.zet.terug; briKlink('sis', 0.6); return true; }
     s.duwV = r * A * 2.2; if (s.st === 'span'){ briSlangNaar(s, 'kruip'); s.koel = 0.8; }   // uit zijn spanning geslagen
     return true;
@@ -77127,7 +77129,8 @@ function briZakTeken(s, x, voeten, scale){
   ctx.translate(sx, voeten - zh - (zh ? hh / 2 : 0)); ctx.rotate(rot); ctx.drawImage(briZakImg, -ww / 2 * (2 - plat) ** 0.5, zh ? -hh / 2 : -hh * plat, ww * (2 - plat) ** 0.5, hh * plat); ctx.restore();
 }
 function briZakTeken2(s, x, voeten, scale){        // haar eigen zak, uit haar tekening; tijdens het oprapen zit hij in haar beelden
-  if ((s.zak !== 'vlucht' && s.zak !== 'grond') || (s.anim === 'buk' && s.zak === 'grond') || !briZak2Img || !imgReady(briZak2Img)) return;
+  if ((s.zak !== 'vlucht' && s.zak !== 'grond') || !briZak2Img || !imgReady(briZak2Img)) return;
+  if (s.zakOud !== null){ const o = s.zakOud, z = s.zak, zx0 = s.zakX; s.zak = 'grond'; s.zakX = o; s.zakOud = null; briZakTeken2(s, x, voeten, scale); s.zak = z; s.zakX = zx0; s.zakOud = o; }
   const S = CHAR_H * scale, hh = BRI.zak2 * S, ww = hh * briZak2Img.naturalWidth / briZak2Img.naturalHeight, t = performance.now() / 1000, v = s.zakVl;
   const q = s.zak === 'vlucht' ? Math.min(1, v.t / v.T) : 1, zx = s.zak === 'vlucht' ? v.van + (v.naar - v.van) * q : s.zakX, zh = s.zak === 'vlucht' ? briZakHoogte(v) * S : 0, plat = s.zak === 'grond' && !s.zakVol ? 0.6 : 1;
   const sx = x + (zx - s.x); ctx.save(); ctx.globalAlpha *= s.alpha; if (!zh) zonEllips(sx, voeten, ww * 0.6, ww * 0.12, 1, hh, zx, s.base || 0);
@@ -77146,6 +77149,11 @@ function briSlangTeken(s, x, voeten, alpha, scale){
   if (s.st === 'plat'){ const e = Math.min(1, t / 0.12, Math.max(0, ((s.platT || BRI.zet.plat) - t) / 0.25)); im = I.move[Math.floor(s.frT * 7) % 8]; sy = 1 - e * (0.45 + 0.05 * Math.sin(t * 11)); sx = 1 + e * (0.08 + 0.035 * Math.sin(t * 9)); }   // versuft en plat, maar hij kronkelt (regel 19)
   if (s.st === 'uit'){ const g = Math.min(1, 0.35 + t * 1.3); sx = sy = g; }
   if (s.st === 'terug' && s.inT > 0) sx = sy = Math.max(0.1, 1 - s.inT / 0.35);
+  if (s.st === 'sterf'){                           // dood: de doodsbeelden van de gewone slangen in haar kleuren, op een breder doek
+    const D = SLANG_DOOD, F = D.sets.gewoon, dm = I.dood[F.f[Math.min(F.f.length - 1, Math.floor(t / F.t))]]; if (!dm || !imgReady(dm)) return;
+    ctx.save(); ctx.globalAlpha *= alpha; ctx.translate(x, voeten); if (s.face < 0) ctx.scale(-1, 1);
+    ctx.drawImage(s.flash > 0 ? whiteCopy(dm, s.flash * 4) : dm, (-SNK_W / 2 - D.off) * sc, -SNK_GROUND * sc, D.W * sc, SNK_H * sc); ctx.restore(); return;
+  }
   if (!imgReady(im)) return;
   ctx.save(); ctx.globalAlpha *= alpha; ctx.translate(x, voeten - (s.h || 0) * scale); if (s.face < 0) ctx.scale(-1, 1); if (rot) ctx.rotate(rot); ctx.scale(sx, sy);
   ctx.drawImage(s.flash > 0 ? whiteCopy(im, s.flash * 4) : im, -SNK_W * sc / 2, -SNK_GROUND * sc, SNK_W * sc, SNK_H * sc);
