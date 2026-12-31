@@ -642,3 +642,8 @@ Meet de levels van de arena van Ishmul en legt ze naast de rondes van Survival (
 `node tools/arenalevel_test.js [uitmap] [--deel kies|start|speer|plek|klim|boog|winkel|eerst]` speelt de kaart The Arena met een speler: de kracht per ronde tegen die van de
 simulatie, elke eenheid op zijn plek, de chaser over de richels en de bres, de schutter bij de bres, en de winkel. `node tools/mptest.js --arenakaart --spelers 2 --cb`
 doet hetzelfde met een gast erbij.
+
+## De camera in de lessen: tools/les_camera_test.js
+
+`node tools/les_camera_test.js [--shots map]` (ruim een minuut): in The First Hunt en The Spear staat de gids op elke wachtplek en Amir 500 tot
+1900 achter hem, in een laptopvenster; Amir moet overal minstens 100 van de rand van het beeld blijven (`mentorCamKlem`).
