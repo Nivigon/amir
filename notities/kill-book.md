@@ -27,7 +27,7 @@ Proef: `node tools/killbook_test.js [--deel spel|menu|tel|stuk]`, samen `node to
 
 ## De uitleg (31-12-2026)
 Tom wil dat een speler leest wat het Kill Book is, dat er tips in staan en hoe je het vult. De teksten staan bij elkaar in `KB` (`uitleg`, `wat`, `stappen`, `koop`) en in `TAAL_NL`; het zijn voorstellen van Claude.
-- **Bij mouse-over**: `KB.uitleg`, twee korte zinnen, in het spel op het kaartje van de menubalk (`mbKaart`, klasse `lang`) en in het hoofdmenu op hetzelfde kaartje naast de knop (`kbTip`; past het daar niet, dan erboven).
+- **Bij mouse-over**: `KB.uitleg`, twee korte zinnen, op het kaartje van de menubalk (`mbKaart`, klasse `lang`). Alleen in het spel: in het hoofdmenu wil Tom geen mouse-over, daar legt het boek zelf het uit.
 - **In het boek**: een bladzijde "What is the Kill Book?" (`kbUitlegBlad`, `kbKeus` is dan leeg). Uit het hoofdmenu opent het boek daar altijd, in het spel alleen zolang het leeg is; anders opent het op de nieuwste vijand. Het rode vraagteken naast de titel brengt je er altijd terug.
 - De zin over kopen staat er alleen als de tab Guides er is (`pp.gidsen`). Verandert hoe je een guide krijgt (zie "Later"), pas dan `KB.uitleg` en `KB.stappen` aan.
 

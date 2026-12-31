@@ -124,14 +124,12 @@ let fout = 0; const ok = (o, t, i) => { console.log((o ? 'OK   ' : 'FOUT ') + t 
     // wie de straat en de les al had krijgt de guides ook, en het hoofdmenu opent het boek
     const p = await nieuw({ 'amir.wijk': JSON.stringify({ modus: 'easy', punten: {}, uit: { 0: ['easy'], 6: ['easy'] } }), 'amir.slangGehaald': '["les1","les2","les3"]', 'amir.killbook.ander': '{"g":{"cage":1}}' }, true);
     await p.evaluate(() => showMenu('menuMain')); await p.waitForTimeout(300); await p.screenshot({ path: D + 'menu.png' });
-    // het kaartje bij mouse-over, ook op een smal scherm en in het Nederlands, en de bladzijde met uitleg
-    for (const [w, h, t] of [[1920, 1080, 'en'], [1280, 600, 'nl'], [900, 600, 'en']]){ await p.setViewportSize({ width: w, height: h }); await p.evaluate(t => taalZet(t), t); await p.mouse.move(5, 5); await p.hover('#btnkillbook'); await p.waitForTimeout(150); await p.screenshot({ path: D + 'menu_kaartje_' + w + '.png' });
-      ok(await p.evaluate(() => { const r = kbTipEl.getBoundingClientRect(), b = document.getElementById('btnkillbook').getBoundingClientRect(); return r.width > 0 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && (r.left >= b.right || r.bottom <= b.top); }), 'het kaartje in het hoofdmenu past en ligt niet over de knop, ' + w + ' ' + t); }
-    await p.setViewportSize({ width: 1920, height: 1080 }); await p.evaluate(() => { taalZet('en'); kbO().g.hyena = 1; });
+    // het boek opent op de bladzijde met uitleg
+    await p.evaluate(() => { kbO().g.hyena = 1; });
     await p.click('#btnkillbook'); await p.waitForTimeout(400); await p.screenshot({ path: D + 'menu_boek.png' });
     const uitleg = await p.evaluate(() => { const uit = [], R = document.querySelector('.kbrechts'); for (const g of [false, true]) for (const t of ['nl', 'en']){ pp.gidsen = g; taalZet(t); kbToon(); uit.push([R.querySelector('h2').textContent, R.scrollHeight <= R.clientHeight, /Shop|winkel/.test(R.textContent) === g]); } return uit; });
     ok(uitleg.every(u => u[1] && u[2]) && uitleg[0][0] === 'Wat is het Kill Book?' && uitleg[1][0] === 'What is the Kill Book?', 'het boek opent op de uitleg, en die past in beide talen', uitleg);
-    ok(await p.evaluate(() => { document.querySelector('.kbvak[data-id=hyena]').click(); const a = document.querySelector('.kbrechts h2').textContent; document.querySelector('.kbvraag').click(); return a === 'Hyena' && document.querySelector('.kbrechts h2').textContent === 'What is the Kill Book?' && !kbTipEl.classList.contains('on'); }), 'klik op een vijand: zijn bladzijde, het vraagteken: terug naar de uitleg');
+    ok(await p.evaluate(() => { document.querySelector('.kbvak[data-id=hyena]').click(); const a = document.querySelector('.kbrechts h2').textContent; document.querySelector('.kbvraag').click(); return a === 'Hyena' && document.querySelector('.kbrechts h2').textContent === 'What is the Kill Book?'; }), 'klik op een vijand: zijn bladzijde, het vraagteken: terug naar de uitleg');
     await p.keyboard.press('ArrowUp'); ok(await p.evaluate(() => kbKeus === KB.soorten[KB.soorten.length - 1].id), 'pijl omhoog vanaf de uitleg: de laatste vijand');
     ok(await p.evaluate(() => kbOpen && !paused && kbGids('jasusi') && kbGids('bandit') && kbGids('sand') && !kbGids('whip') && !kbO().g.cage), 'uit het hoofdmenu; oude voortgang telt, een andere naam niet');
     await p.keyboard.press('Escape'); ok(await p.evaluate(() => !kbOpen && document.getElementById('menuMain').classList.contains('on')), 'Esc: terug in het hoofdmenu');
