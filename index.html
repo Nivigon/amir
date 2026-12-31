@@ -5474,6 +5474,9 @@ const TAAL_NL = {
   'High and far. Now nothing is out of reach.': 'Hoog en ver. Nu is niets meer buiten bereik.', 'Come. The last one bites back.': 'Kom. De laatste bijt terug.',
   'See that seal? Step on it and a spear flies.': 'Zie je dat zegel? Stap erop en er vliegt een speer.', 'So you roll. Right through it. [V]': 'Dus rol je. Dwars erdoorheen. [V]',
   'When it flies, roll. [V]': 'Als hij vliegt, rol je. [V]', 'Ducking works. But I asked for a roll. [V]': 'Bukken werkt. Maar ik vroeg om een rol. [V]',
+  'See that seal? Step on it.': 'Zie je dat zegel? Stap erop.', 'Go on. Step on the seal.': 'Toe maar. Stap op het zegel.', 'No hiding. Stand up, and step on it again.': 'Niet wegduiken. Sta rechtop, en stap er nog een keer op.',
+  'Now you know what a trap feels like.': 'Nu weet je hoe een val voelt.', 'That cost you a life.': 'Dat kostte je een leven.', 'Drink this gourd, and you get it back. [Q]': 'Drink deze kalebas, dan krijg je het terug. [Q]', 'Press [Q] to drink.': 'Druk op [Q] om te drinken.',
+  'Better. Now learn not to need it.': 'Beter. Leer nu om hem niet nodig te hebben.', 'Drink potion': 'Drankje drinken', 'Hurt? Drink a gourd and get one life back': 'Gewond? Drink een kalebas en krijg een leven terug',
   'That hurt. Roll when it flies. Again.': 'Dat deed pijn. Rol als hij vliegt. Nog een keer.', 'You did not even blink.': 'Je knipperde niet eens.',
   'Too far. You want to be No-Spear again? Take this one.': 'Te ver. Wil je weer Speerloos heten? Neem deze maar.', 'Lost it? Spears do not grow on trees. Here.': 'Kwijt? Speren groeien niet aan bomen. Hier.',
   'Enough. The clan will hear about this. Go to the torches.': 'Genoeg. De clan zal hiervan horen. Ga naar de fakkels.', 'Today you walk to Ishmul. Alone, at the end.': 'Vandaag loop je naar Ishmul. Het laatste stuk alleen.',
@@ -9708,7 +9711,7 @@ const TEST_88 = {
 // stuk eerst voor en wacht: een kei, omhoog over twee lagen, kruipen onder een rotsrichel, rollen, een sprintsprong over
 // een ravijn, en dan de race naar de top. Een val in het ravijn kost niets: een fade en je staat weer bij het begin.
 const TUT_1 = {
-  balkNiet: ['zwaai'],             // zonder speer nog geen lage zwaai op de actiebalk (LEER)
+  balkNiet: ['zwaai', 'kalebas'],  // zonder speer nog geen lage zwaai op de actiebalk, en drinken leer je pas in The Spear (LEER)
   name: 'The First Hunt',
   lagen: 'thuis',
   savGrond: true,                  // de kleigrond van de savanne met de grasvloer ertussen (SG, SG_GRAS), bij de nieuwe vegetatie
@@ -9753,7 +9756,7 @@ const TUT_1 = {
       { zeg: 'Higher. The ledge first, then the top. [UP]', seg: 2, ok: 'Light feet. Good.', terug: -1300 },
       { zeg: 'Get low. Crawl through. [DOWN] [LEFT]', seg: 3,
         ok: 'Small is not weak. Remember that.', terug: -2700 },
-      { leer: 'rol', zeg: 'Now roll. Fast, low, and up again. [V]', eis: 'rol', nog: 'Press [V] to roll.', seg: 4,
+      { leer: 'rol', leerBij: 'roll', zeg: 'Now roll. Fast, low, and up again. [V]', eis: 'rol', nog: 'Press [V] to roll.', seg: 4,
         ok: 'Good. One day that roll saves your life.', terug: -3700 },
       { zeg: 'A gap. Do not look down. Jump. [UP]', seg: 5,
         ok: 'See? Only air.', terug: -4150 },
@@ -9839,7 +9842,12 @@ const TUT_2 = {
         doelen: [ {x: -4120, h: 2.5} ], eis: 'doel', nogSpeer: 'Pick it up. Hold longer. [E]', ok: 'High and far. Now nothing is out of reach.' },
       { zeg: 'Pick it up. [E]', vrij: true, tot: -4450, eis: 'speer', seg: 3, ok: 'Come. The last one bites back.', kijk: false },
       // de speerval: hij doet het voor, dan jij
-      { zeg: ['See that seal? Step on it and a spear flies.', 'So you roll. Right through it. [V]'], doelen: [],
+      // eerst raakt hij je expres een keer (valRaak: dat kost echt een leven, rollen kan nog niet), en dan leer je drinken (Tom, 31-12-2026)
+      { zeg: 'See that seal? Step on it.', doelen: [], vrij: true, tot: -4900, rolDicht: true, eis: 'valRaak',
+        nog: 'Go on. Step on the seal.', bukZeg: 'No hiding. Stand up, and step on it again.', ok: 'Now you know what a trap feels like.', okDuur: 2 },
+      { leer: 'kalebas', leerBij: 'Drink', zeg: ['That cost you a life.', 'Drink this gourd, and you get it back. [Q]'], terugSchuif: true, eis: 'drink', nog: 'Press [Q] to drink.',
+        ok: 'Better. Now learn not to need it.', okDuur: 2 },
+      { zeg: 'So you roll. Right through it. [V]',
         seg: 4, valDemo: true, ok: 'Watch me.', kijk: 'Watch closely.' },
       { zeg: ['Your turn. Step on the seal.', 'When it flies, roll. [V]'], eis: 'ontwijk',
         nog: 'Step on the seal. When it flies, roll. [V]', bukZeg: 'Ducking works. But I asked for a roll. [V]',
@@ -9910,7 +9918,7 @@ const TUT_4 = {
         doelen: [ {x: -2000, pop: true} ], vrij: true, tot: -2300, eis: 'popStof',
         nog: 'Closer. Hold [DOWN], then hold [F].', ok: 'Blind men do not fight. But he must be looking at you.' },
       // Full Circle: na het zand is de pop open, en een steek van dichtbij wordt de draai (combo met `draai`). Kwam uit Test 115 (Tom, 31-12-2026)
-      { leer: 'fullcircle', zeg: ['A blind man is open. Look for the gold ring.', 'Sand again. See the ring? Go close and stab. [F]'], vrij: true, tot: -2300,
+      { leer: 'fullcircle', leerBij: 'gold ring', zeg: ['A blind man is open. Look for the gold ring.', 'Sand again. See the ring? Go close and stab. [F]'], vrij: true, tot: -2300,
         combo: { n: 1, venster: 10, draai: true }, eis: 'combo', okDuur: 3,
         ok: ['You spin, and nothing can touch you.', 'That is the Full Circle. Gold ring? Stab.'] },
       { zeg: 'Once more. Sand, close, stab.', vrij: true, tot: -2300,
@@ -40783,7 +40791,7 @@ function mentorUpdate(dt){
   // niet voorbij hem: zolang hij uitlegt, voordoet of wacht, houdt hij je tegen (niet in de race, niet bij het slot)
   if ((!m.race || m.fase === 'aftel') && st && !st.vrij && (m.i < m.def.stations.length - 1 || m.fase === 'demo')){   // vrij: de speler mag voorbij hem (gooien en oprapen)   // ook tijdens het aftellen: geen valse start
     const grens = mentorX() + MENTOR.voor;
-    if (world < grens){ world = grens; }
+    if (world < grens) world = st.terugSchuif ? Math.min(grens, world + MENTOR.schuif * dt) : grens;   // terugSchuif: hij stond nog voorbij de gids (de speerval), rustig terug in plaats van een sprong
   }
   if (st && st.vrij && st.tot != null && world < st.tot) world = st.tot;   // vrij, maar niet verder dan `tot` (niet al naar het zegel van de speerval)
   mentorDoelen(m, st, dt);                                  // tutorial 2: de doelen om op te gooien
@@ -40838,7 +40846,6 @@ function mentorUpdate(dt){
   // de stem (GIDS_STEM): een nieuw station begint bij deel 0; het deel klinkt als de speler in de buurt is, en het
   // volgende deel komt pas als hij uitgepraat is (zonder geluid na een leestijd)
   if (m.stemI !== m.i){ m.stemI = m.i; m.deel = 0; m.stemDeel = -1; m.stemT = 0; }
-  if (leerStap(m, st, dt)) return;                          // eerst zie je de ability die je nu krijgt (LEER), dan praat hij
   const delen = mentorDelen(st), stem = [].concat(st.stem || []);
   const deelTekst = delen[m.deel] || '';
   if (m.stemDeel !== m.deel && !laadWacht && (st.vrij || Math.abs(world - mentorX()) < GIDS_STEM.bij || !stem[m.deel])){   // niet achter het laadscherm; vrij: ook van ver, anders wacht hij eeuwig op zijn eigen stem
@@ -40850,10 +40857,11 @@ function mentorUpdate(dt){
     m.gebDeel = null; gidsSpreekt(deelTekst, stem[m.deel], m.deel % 2 ? 'open' : 'vinger');
   }
   if (m.stemDeel === m.deel) m.stemT += dt;
-  const deelKlaar = m.stemDeel === m.deel && !gidsStemBezig()
+  const leert = leerStap(m, st, dt);                        // noemt hij de ability, dan komt de kaart (LEER); de rest van zijn uitleg wacht tot die weg is
+  const deelKlaar = m.stemDeel === m.deel && !gidsStemBezig() && !(leert && m.deel >= leerPlek(st)[0])
     && m.stemT > (stem[m.deel] && wantSound ? 0.3 : Math.max(GIDS_STEM.leesMin, deelTekst.split(' ').length * GIDS_STEM.lees));
   if (deelKlaar && m.deel < delen.length - 1){ m.deel++; }
-  const uitgepraat = m.deel >= delen.length - 1 && (!stem.length || (deelKlaar && m.stemDeel === m.deel));   // stemDeel: net doorgeschoven naar het laatste deel is nog niet uitgepraat
+  const uitgepraat = !leert && m.deel >= delen.length - 1 && (!stem.length || (deelKlaar && m.stemDeel === m.deel));   // stemDeel: net doorgeschoven naar het laatste deel is nog niet uitgepraat
   if (!st.vrij) mentorRem(m, mentorRemLijn(m, st, uitgepraat));
   if (st.golven) mentorGolven(m, st, dt, uitgepraat);      // tutorial 2: slangen in golven (de eis 'golven')
   m.speerT = spear ? (m.speerT || 0) + dt : 0;             // hoe lang hij de speer al vastheeft (popOverE)
@@ -40903,6 +40911,7 @@ function mentorDoelen(m, st, dt){
 }
 // Kwijt: ligt de speer voorbij `tot` (waar je niet mag komen), verder dan MENTOR.terugSpeer.ver van de speler, of zit hij
 // hoog in een wand of rots, dan gooit de gids je na `wacht` s een nieuwe toe: hij ligt dan voor je, met een regel uit `zeg`.
+MENTOR.schuif = 380;                                         // px/s: terug achter de gids (station met `terugSchuif`)
 MENTOR.terugSpeer = { ver: 1300, wacht: 1.6, hoog: 140, zeg: ['Too far. You want to be No-Spear again? Take this one.', 'Lost it? Spears do not grow on trees. Here.'] };
 function mentorSpeerTerug(m, st, dt){
   if (!st || !st.doelen && !st.vrij || spear || m.fase === 'demo'){ m.kwijtT = 0; return; }
@@ -40938,6 +40947,13 @@ function mentorValStap(m, st){
       if (m.f / MENTOR.fps >= tTrig && speervalKlaar(sp.x)){ m.valDemoI = m.i; speervalZegel(z); sp.stopX = gx + 160; }
     }
   }
+  if (st && st.eis === 'valRaak' && m.fase === 'wacht'){      // de eerste keer raakt hij je, expres
+    if (sp.st === 'vlucht' && !m.valLangs && sp.px >= world + 60){ m.valLangs = true; if (invuln <= 0) mentorZeg(st.bukZeg, 2.6); }   // gebukt: nog een keer
+    if (sp.st === 'val' && !m.valLangs && hurt > 0){ m.valLangs = true; m.eis.valRaak = 1; lives = Math.max(1, levensStart() - 1); drawLives(); }
+    if (sp.st === 'wand') m.valLangs = false;
+    return;
+  }
+  if (st && st.leer === 'kalebas' && m.drinkI !== m.i){ m.drinkI = m.i; hppotionCarry = Math.max(1, hppotionCarry); lives = Math.max(1, Math.min(lives, levensStart() - 1)); drawLives(); hppotionHud(); }   // hij geeft je er een
   if (!st || st.eis !== 'ontwijk' || m.fase !== 'wacht') return;
   if (sp.st === 'vlucht' && !m.valLangs && sp.px >= world){   // hij is bij de speler: rolde hij, of bukte hij?
     m.valLangs = true;
@@ -41883,7 +41899,8 @@ function mentorTeken(groundY, scale, cx){
   }
 }
 // ---- een ability leren (LEER, Tom, 31-12-2026): de kaart alsof je hem net krijgt, en dan pas zijn vak op de actiebalk ----
-// Een station met `leer: <id van het vak in BALK>` laat eerst de kaart zien. De gids zwijgt zolang, jij kunt gewoon lopen. Daarna vliegt
+// Een station met `leer: <id van het vak in BALK>` laat de kaart zien op het moment dat de gids de ability noemt (leerPlek, `leerBij`; Tom,
+// 31-12-2026: eerst zijn tekst, dan de ability). Zijn volgende regel wacht tot de kaart weg is, jij kunt gewoon lopen. Daarna vliegt
 // het teken naar zijn vak. Tot dat moment staat het vak er niet (leerZiet); een station verderop beginnen telt als geleerd. Het level-veld
 // `balkNiet` verbergt vakken die in dat level nog niet aan de beurt zijn. Doe je de ability, dan staat zijn naam even boven het vak (leerDeed).
 const LEER = {
@@ -41893,7 +41910,8 @@ const LEER = {
   worp: { naam: 'Spear throw', tekst: 'Hit him from far away, then pick it up', toets: ['F'], houd: true, icoon: 'worp' },
   stof: { naam: 'Sand in the eyes', tekst: 'Blind him, so he cannot hit you', toets: ['↓', 'F'], houd: true },
   fullcircle: { naam: 'Full Circle', tekst: 'Stab an open man. You spin, and nothing can hit you', toets: ['F'] },
-  rolworp: { naam: 'Roll throw', tekst: 'Throw your spear out of the roll', toets: ['V', 'F'], icoon: 'rolworp' }
+  rolworp: { naam: 'Roll throw', tekst: 'Throw your spear out of the roll', toets: ['V', 'F'], icoon: 'rolworp' },
+  kalebas: { naam: 'Drink potion', tekst: 'Hurt? Drink a gourd and get one life back', toets: ['Q'] }
 };
 // de namen in de tekstwolk, in het Engels en het Nederlands
 const LEER_NAAM = /(full circle|perfect throw|perfecte worp|roll throw|rolworp|spear throw|speerworp|blind strike|sand in the eyes|zand in de ogen|low sweep|lage zwaai)/i;
@@ -41912,11 +41930,21 @@ function leerMag(id){
   const m = mentor, i = m.def.stations.findIndex(s => s.leer === id);
   return i < 0 || m.i > i || m.i === i && m.fase !== 'demo' && (m.leerI === i || touchOn());
 }
+// waar in zijn uitleg hij de ability noemt: [het deel, hoe ver in die regel]. `leerBij` op het station zegt bij welke woorden, anders de naam
+function leerPlek(st){
+  const D = mentorDelen(st);
+  for (let k = 0; k < D.length; k++){ const i = st.leerBij ? D[k].indexOf(st.leerBij) : D[k].search(LEER_NAAM); if (i >= 0) return [k, i / D[k].length]; }
+  return [0, 0];
+}
 function leerStap(m, st, dt){                                // waar: de kaart staat er nog
   if (!leerWacht(m, st)) return false;
   const L = LEER[st.leer], v = BALK.find(b => b.id === st.leer);
   if (m.leerT == null){
     if (laadWacht || !st.vrij && Math.abs(world - mentorX()) > GIDS_STEM.bij) return true;   // pas als je bij hem bent
+    const [deel, ver] = leerPlek(st), f = [].concat(st.stem || [])[deel];
+    if (m.stemDeel !== deel) return true;                    // hij is nog niet bij die regel
+    const duur = (wantSound && f && gidsStemDuur(f)) || Math.max(GIDS_STEM.leesMin, mentorDelen(st)[deel].split(' ').length * GIDS_STEM.lees);
+    if (m.stemT < duur * ver && !(f && wantSound && m.stemT > 0.3 && !gidsStemBezig())) return true;   // en nog niet bij dat woord
     m.leerT = 0;
     leerEl.innerHTML = '<div class="lkstraal"></div><small></small><div class="lkteken">' + (v ? v.icoon() : BALK_SVG[L.icoon]) + '</div><div class="lkbord"><b></b><span></span><div></div></div>';
     leerEl.querySelector('small').textContent = tz('New ability');
@@ -41965,7 +41993,6 @@ function leerKlank(){
 const MENTOR_TOETS = { LEFT: '←', RIGHT: '→', UP: '↑', DOWN: '↓', SHIFT: 'Shift', SPACE: 'Space', V: 'V', E: 'E', F: 'F' };
 function mentorTekstNu(){
   const m = mentor, st = mentorStation();
-  if (leerWacht(m, st)) return '';                          // de kaart van een nieuwe ability staat in beeld (LEER)
   if (m.faalT > 0){                                         // de grap, en de uitleg blijft eronder staan
     const zeg = m.fase === 'wacht' && st && st.zeg && m.faal !== st.nog && !m.faalLos ? ' ' + tz(mentorZegNu(st)) : '';
     return tz(m.faal) + zeg;
@@ -45884,7 +45911,7 @@ function rolKlaar(){                // voor de knop: 1 is klaar om te rollen, da
 function rolStart(tenue){
   if (rolW && rolW.los && rolW.naLos >= ROL_WORP.afbreek){ rolW = null; rolKoel = 0; }   // de nazwaai afbreken met een rol
   vsRolOnthoud();                                  // de vuurspuwer: V tijdens een slag blijft staan (VS)
-  if (!ROL.aan || rol || rolKoel > 0 || !leerMag('rol')) return;   // leerMag: in de les pas als je hem leerde (LEER)
+  if (!ROL.aan || rol || rolKoel > 0 || !leerMag('rol') || mentorAan() && (mentorStation() || {}).rolDicht) return;   // leerMag: in de les pas als je hem leerde (LEER)
   if (dead || hurt > 0 || schijnLigt() || amirVast() || jump || !onGround || fell || zhOntwaakT > 0) return;
   if (atkFrame >= 0 || swFrame >= 0 || swRecover > 0 || thr || glij !== 0 || stofA || shoveA) return;
   if (waterDepthAt(world, ph) > 0.3 || vsRolWacht()) return;   // de vuurspuwer: pas rollen als het vuur eruit is (VS)
@@ -82320,7 +82347,7 @@ function pickHppotion(p){
 
 // --- drinken ----------------------------------------------------------------
 function drinkHppotion(uitInv){                  // uitInv: vanuit de inventory, waar het spel stilstaat
-  if (!running || (paused && !uitInv) || won || dead || zhOntwaakT > 0) return;
+  if (!running || (paused && !uitInv) || won || dead || zhOntwaakT > 0 || !leerMag('kalebas')) return;   // leerMag: in de les pas als je het leerde (LEER)
   const vol = Math.max(HPPOTION_HP_MAX, levensStart());   // met Fourth Life drink je ook het vierde terug
   if (hppotionCarry <= 0 || lives >= vol){
     hppotionHudAnim('shake');                      // niets te drinken, of al helemaal heel
@@ -82332,6 +82359,7 @@ function drinkHppotion(uitInv){                  // uitInv: vanuit de inventory,
   hppotionHud(); hppotionHudAnim('pulse');
   hppotionDrinkT = HPPOTION_DRINK_T;
   playHppotionDrinkSound();
+  leerDeed('kalebas'); mentorEvent('drink');
 }
 
 // --- vrije modus: af en toe ligt er vanzelf eentje ---------------------------
