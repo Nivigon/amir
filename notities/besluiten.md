@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 31-12-2026 | De gids van de lessen draagt Zon en bot: een botwitte jas, rode sjaal en sjerp, donkere broek en okeren bies (vervangt Clanrood van dezelfde dag), en zijn vellen staan in volle kleur in plaats van 256 kleuren | Tom vond belangrijker dat hij goed overkomt dan dat hij de kleuren van de Mkuki draagt. Nachtblauw met rood is precies de gewone bandiet, en hij was korrelig naast de bandiet | notities/tutorial.md |
 | 31-12-2026 | Kivuli bij de poort: het takelen en het landen van het hek een kwart harder (`VHP.hard` en `VHP.ketting` van 5% naar 6,25%) | Tom, na het spelen: "geluid mag een kwart harder" | `VHP`, `notities/verfhof.md` |
 | 31-12-2026 | De staartzwiep van de Mfezi gaat ongeveer een tiende sneller in de waarschuwing en een vijfde in de haal, en er komt een schuif die alles van haar 0 tot 25% versnelt, per 5% | Tom na het spelen: "de staart aanval een fractie sneller" en "een optie om haar snelheden van haar totaal op te schalen"; Tom kiest de stand zelf in het level | `notities/mfezi-elite.md` |
 | 31-12-2026 | Mfezi: Test 2 naast Test 1: een staartzwiep als je te lang vlak bij haar blijft, en een keer per gevecht een dreiging voor haar laatste ronde, waarna ze drie keer spuwt | Tom wilde "die hele vete intimidatie" terug in haar kit en vroeg naar de staart; op het voorstel: "maak dat maar als test level 2". De getallen zijn een eerste gok van Claude | `notities/mfezi-elite.md` |
