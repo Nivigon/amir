@@ -4588,7 +4588,7 @@
       <span class="hint">Game speed slows down the whole game, walking speed only Amir.
         Your jump always keeps the same distance, so you can still clear every ravine.
         Size only changes how big everything is drawn.</span>
-      <button id="pzbeeld">Picture: automatic</button>
+      <button id="pzbeeld">Resolution: automatic</button>
       <span class="hint">Sharp always draws at full resolution. Automatic keeps the picture sharp and
         only lowers the resolution when your device cannot keep up. Smooth draws lighter, for
         a slow machine.</span>
@@ -5147,7 +5147,7 @@ const TAAL_NL = {
   'Game speed': 'Tempo van het spel', "Amir's walking speed": 'Looptempo van Amir', 'Size of the picture': 'Formaat van het beeld',
   'Game speed slows down the whole game, walking speed only Amir. Your jump always keeps the same distance, so you can still clear every ravine. Size only changes how big everything is drawn.':
     'Tempo vertraagt het hele spel, looptempo alleen Amir. Je sprong houdt altijd dezelfde afstand, dus je blijft elk ravijn halen. Formaat verandert alleen hoe groot alles getekend wordt.',
-  'Picture: automatic': 'Beeld: automatisch', 'Picture: automatic (smooth)': 'Beeld: automatisch (soepel)', 'Picture: sharp': 'Beeld: scherp', 'Picture: smooth': 'Beeld: soepel',
+  'Resolution: automatic': 'Resolutie: automatisch', 'Resolution: automatic (smooth)': 'Resolutie: automatisch (soepel)', 'Resolution: sharp': 'Resolutie: scherp', 'Resolution: smooth': 'Resolutie: soepel',
   'Sharp always draws at full resolution. Automatic keeps the picture sharp and only lowers the resolution when your device cannot keep up. Smooth draws lighter, for a slow machine.':
     'Scherp tekent altijd op volle resolutie. Automatisch houdt het beeld scherp en verlaagt de resolutie alleen als je toestel de beelden niet haalt. Soepel tekent lichter, voor een trage machine.',
   'Turn music on': 'Muziek aan', 'Turn music off': 'Muziek uit', 'Music not available': 'Muziek niet beschikbaar', 'Back to default': 'Terug naar standaard',
@@ -6272,11 +6272,36 @@ function beeldKeuze(){                 // 'auto' | 'groot' | 'klein', zoals opge
 // tekenvlakken met alleen een rand); de kleine set scheelt in een potje Co-op zo'n 550 MB. Safari en Firefox melden het
 // niet, daar blijft de oude keuze.
 const BEELD_WEINIG_GB = 4;
+// Brave meldt het geheugen met opzet onjuist: standaard een willekeurige waarde van 4 tot het echte, en nooit minder dan 4. Een 4
+// zegt daar dus niets, en Tom kreeg op 1920 breed de kleine set, die daar 1,6 keer opgerekt werd (31-12-2026: Amir en de gids
+// korrelig). In Brave telt een 4 daarom niet op een scherm van minstens `breed` echte pixels. Is het toestel toch te licht, dan
+// zakt het vanzelf terug (beeldTerug, `dagen` lang): de pagina liep vast (het merkteken `bezig` in sessionStorage is er dan na het
+// herladen nog, want pagehide kwam niet), de videochip startte opnieuw (chipEerder) of Automatisch zakte naar Soepel (perfTick).
+// De keuze van de speler (amir.beeld) gaat altijd voor.
+const BEELD_BRAVE = { breed: 1600, sleutel: 'amir.beeldterug', bezig: 'amir.beeldbezig', dagen: 30 };
+function beeldTeLicht(){ try { return Date.now() - (+localStorage.getItem(BEELD_BRAVE.sleutel) || 0) < BEELD_BRAVE.dagen * 864e5; } catch (e) { return false; } }
+function beeldTerug(){ if (beeldGok) try { localStorage.setItem(BEELD_BRAVE.sleutel, String(Date.now())); } catch (e) {} }   // de volgende start met de kleine set
+function beeldBraveGroot(){
+  const breed = Math.max(screen.width || 0, window.outerWidth || 0) * (window.devicePixelRatio || 1);
+  return !!navigator.brave && breed >= BEELD_BRAVE.breed && !beeldTeLicht() && !chipEerder();
+}
 function beeldAuto(){
   const grof = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
   const kort = Math.min(screen.width || 0, screen.height || 0) < 600;
   const gb = navigator.deviceMemory;
-  return (grof && kort) || (gb && gb <= BEELD_WEINIG_GB) ? 'klein' : 'groot';
+  if (grof && kort) return 'klein';
+  return gb && gb <= BEELD_WEINIG_GB && !beeldBraveGroot() ? 'klein' : 'groot';
+}
+let beeldGok = false;                  // de grote set terwijl de browser weinig geheugen meldt (BEELD_BRAVE): dan let het vangnet op
+if (!CB_AAN && beeldKeuze() === 'auto' && navigator.deviceMemory <= BEELD_WEINIG_GB && beeldAuto() === 'groot'){
+  beeldGok = true;
+  try {
+    if (sessionStorage.getItem(BEELD_BRAVE.bezig) && !document.wasDiscarded){ beeldTerug(); beeldGok = false; }   // de vorige keer liep hij vast
+    const zet = () => { try { sessionStorage.setItem(BEELD_BRAVE.bezig, '1'); } catch (e) {} };
+    const weg = () => { try { sessionStorage.removeItem(BEELD_BRAVE.bezig); } catch (e) {} };
+    weg();
+    if (beeldGok){ zet(); addEventListener('pagehide', weg); addEventListener('pageshow', e => { if (e.persisted) zet(); }); }
+  } catch (e) {}
 }
 const BEELD = CB_AAN ? 'klein' : beeldKeuze() === 'auto' ? beeldAuto() : beeldKeuze();   // wat er nu geladen wordt (het Chromebook-profiel altijd klein)
 const KLEIN = BEELD === 'klein' ? 'klein/' : '';                       // voorvoegsel voor de families met een kleine set
@@ -40297,7 +40322,7 @@ function perfTick(now){
   const waarom = gem.toFixed(1) + ' ms per frame, ' + Math.round(haper * 100) + '% haperingen';
   const scherp = dprCap();                          // zonder de vergroting van het vaste beeld (beeldDpr)
   if (scherp <= vloer){
-    autoSoepel = true;
+    autoSoepel = true; beeldTerug();
     console.log('traag (' + waarom + '): Automatisch gaat naar Soepel');
   } else {
     DPR_MAX = Math.max(vloer, Math.round((scherp - 0.5) * 2) / 2);
@@ -108657,7 +108682,7 @@ function saveGameCfg(){
   } catch (err) {}
 }
 const BEELD_NAAM = { scherp: 'sharp', auto: 'automatic', soepel: 'smooth' };
-function toonBeeld(){ const b = document.getElementById('pzbeeld'); if (b) b.textContent = 'Picture: ' + BEELD_NAAM[beeldModus] + (autoSoepel ? ' (smooth)' : ''); }
+function toonBeeld(){ const b = document.getElementById('pzbeeld'); if (b) b.textContent = 'Resolution: ' + BEELD_NAAM[beeldModus] + (autoSoepel ? ' (smooth)' : ''); }
 function zetBeeld(m){
   beeldModus = m;
   perfReset();                                      // plafond terug omhoog, opnieuw gaan meten
