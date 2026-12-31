@@ -72263,9 +72263,8 @@ function vhnSpeel(n, a, vol){
 }
 function vhnBezig(k){ if (vhnS.poort) return vhnS.poort.t < vhpPlan().g; const P = vhnPlan(), t = vhnS.t; return k === 'kivuli' ? t > P.c - 1.2 && t < P.cb + 1.2 : t > P.d - 1.2 && t < P.g + 2.8; }   // in gesprek: dan is er geen E
 function vhnStap(dt){
-  const S = vhnS;
+  const S = vhnS; if (S.poort){ vhpStap(dt); return; }
   if (!vhnNu()){ if (S.in){ S.in = false; vhnStil(); } return; }
-  if (S.poort){ vhpStap(dt); return; }
   const P = vhnPlan(), J = VHN.jalusi;
   if (!S.in){ S.in = true; S.t = -1; S.wacht = VHN.eerst; S.tafelT = 0; S.rat = null; S.ratIn = false; S.ratW = 1.5; for (const r of P.regels) if (!S.snd[r.stem]){ const s = S.snd[r.stem] = geluidAan(new Audio()); s.preload = 'auto'; s.src = VHN.stem.dir + r.stem + '.mp3'; } }
   const oud = S.t;
@@ -72482,55 +72481,51 @@ function vhnMunt(m, v){                              // de munt van Jalusi naar 
   ctx.save(); ctx.beginPath(); ctx.ellipse(m.x(a0 + (a1 - a0) * v), m.y(y0 + (y1 - y0) * v - 0.42 * Math.sin(Math.PI * v)), R * (Math.abs(Math.cos(v * 9)) * 0.75 + 0.25), R, 0, 0, 7); ctx.fillStyle = '#e6b422'; ctx.fill(); ctx.lineWidth = Math.max(1, R * 0.22); ctx.strokeStyle = '#7a4d0c'; ctx.stroke(); ctx.restore();
 }
 // ---- Kivuli komt uit de poort (VHP) ----
-// Een heel zeldzaam begin van een bezoek (Tom, 31-12-2026): kom je binnen, dan is Kivuli net door de poort. Het valhek staat al voor twee derde
-// dicht en zakt traag het laatste stuk, en hij loopt met zijn rug naar je toe naar het donkere stuk van de kelder. Valt het hek dicht, dan
-// draait hij zich een keer om, zegt een ding en loopt door. Daar spreek je hem aan: naar de poort vragen of zijn winkel. De twee platen komen
-// uit de muur zelf (bron/scripts/poort_los.py). Ligt het hek stil, dan wordt er niets extra getekend. vhpStart() zet hem aan.
+// Een heel zeldzame gebeurtenis (Tom, 31-12-2026): kom je binnen, dan is Kivuli net door de poort. Het valhek staat al voor twee derde
+// dicht en zakt traag en vloeiend het laatste stuk, en hij loopt met zijn rug naar je toe naar het donkere stuk van de kelder. Hij zegt niets:
+// daar spreek je hem zelf aan. Vragen naar de poort kan alleen wie het hek nog zag zakken (P.gezien); wie later binnenkomt valt midden in
+// de scene (de klok loopt door, ook als je er niet bent) en krijgt gewoon zijn winkel. De twee platen komen uit de muur zelf
+// (bron/scripts/poort_los.py). Ligt het hek stil, dan wordt er niets extra getekend. vhpStart() zet hem aan.
 const VHP = {
   leeg: [7.89813, 3.97505, 1.04012, 1.91357], hek: [7.99072, 4.12937, 0.85494, 1.66666],     // x, y, breedte, hoogte
   boog: { x: 8.4227, y: 4.549, rx: 0.4275, ry: 0.4506, onder: 5.774 }, open: 0.5,             // zo hoog staat het hek nog als je binnenkomt (Amir)
   weg: { set: 'weg', x: 0, y: 9 },                                                            // Jalusi is er dan niet
-  klap: 3.4, tik: 0.34,                                                                       // dicht na zoveel s, tand voor tand
-  van: 8.2, stil: 6.42, plek: 4.83, v: 0.52, rem: 24, kijk: 3.1, voor: 5.935,                 // lopen in Amir per s; rem: zoveel beelden van de draai
+  klap: 4.2,                                                                                  // dicht na zoveel s
+  van: 8.2, plek: 4.83, v: 0.667, fps: 10, voor: 5.935,                                       // lopen in Amir per s, en zijn beelden per s (de pas klopt bij vWeg)
+  lus: 37, op: 14, rem: 24, naad: [-8, -13],                                                  // weg 0..36 is een schone lus; beeld 14 sluit aan op beeld 24 van de draai, zoveel px verschoven
   donker: [6.6, 5.1, 0.8, 0.5],                                                               // van x tot x zakt de ondergrens van zijn licht
-  zeg: '...How long have you been standing there?', antwoord: "Ninety steps down. Ninety-one back up. Don't ask me.", winkel: 'Nothing for sale yet. Come back later, friend.',
+  antwoord: "Ninety steps down. Ninety-one back up. Don't ask me.", winkel: 'Nothing for sale yet. Come back later, friend.',
   sets: { weg: 73, draai: 59, weiger: 73, idle: 73 }, ims: {}
 };
-function vhpStart(){ vhnStil(); vhkWie = ['kivuli']; vhkLuik = true; vhkZeg.t = 0; vhnS.rat = null; vhnS.poort = { t: 0, vraag: -1 }; vhpLaad(); }
+function vhpStart(){ vhnStil(); vhkWie = ['kivuli']; vhkLuik = true; vhkZeg.t = 0; vhnS.rat = null; vhnS.poort = { t: 0, vraag: -1, gezien: false }; vhpLaad(); }
 function vhpLaad(){ vhIm(VHN.dir + 'poort_leeg'); vhIm(VHN.dir + 'poort_hek'); for (const s in VHP.sets) if (!VHP.ims[s]) VHP.ims[s] = Array.from({ length: VHP.sets[s] }, (_, i) => zetBron(new Image(), KIV.dir + s + '/' + s + '_' + pad2(i) + '.png', () => {})); }
 function vhpKlaar(){ return imgReady(vhIm(VHN.dir + 'poort_leeg')) && imgReady(vhIm(VHN.dir + 'poort_hek')) && Object.values(VHP.ims).every(l => l.every(imgReady)); }
-function vhpPlan(){                                  // weglopen, omkijken (de draai achterstevoren), doorlopen, en in het donker weer omdraaien
-  if (vhpPlan.p) return vhpPlan.p; const V = VHP, d = V.rem / 16, r = V.v * d * 0.55, a = (V.van - V.stil - r) / V.v, b = a + d, c = b + V.kijk, e = c + d, f = e + (V.stil - r - V.plek - r) / V.v, g = f + d;
-  return (vhpPlan.p = { d, r, a, b, c, e, f, g });
+function vhpPlan(){                                  // weglopen, en in het donker omdraaien (de draai achterstevoren); r: wat hij in de draai nog aflegt
+  if (vhpPlan.p) return vhpPlan.p; const V = VHP, d = V.rem / 16, r = V.v * d * 0.45, a = (V.van - V.plek - r) / V.v; return (vhpPlan.p = { d, r, a, g: a + d });
 }
-function vhpKiv(){                                   // waar hij is en welk beeld; im2, m: het beeld waar hij zacht in overgaat
-  const P = vhnS.poort, t = P.t, V = VHP, L = vhpPlan(), B = V.ims, Q = { y: V.voor, k: 1, f: true, loop: true }, weg = u => B.weg[Math.floor(u * 11) % 73], dr = i => B.draai[Math.max(0, Math.min(V.rem, Math.round(i)))];
-  const uit = u => V.v * L.d * (u - u * u * 0.45), aan = u => V.v * L.d * (0.1 * u + 0.45 * u * u);       // afremmen en weer op gang, samen r
-  if (t < L.a) return { ...Q, x: V.van - V.v * t, im: weg(t) };
-  if (t < L.b){ const u = (t - L.a) / L.d; return { ...Q, x: V.stil + L.r - uit(u), im: dr(V.rem * (1 - u)) }; }
-  if (t < L.c) return { ...Q, x: V.stil, im: dr(1 + Math.sin((t - L.b) * 1.9)), loop: false };
-  if (t < L.e){ const u = (t - L.c) / L.d; return { ...Q, x: V.stil - aan(u), im: dr(V.rem * u) }; }
-  if (t < L.f) return { ...Q, x: V.stil - L.r - V.v * (t - L.e), im: weg(t - L.e) };
-  if (t < L.g){ const u = (t - L.f) / L.d; return { ...Q, x: V.plek + L.r - uit(u), im: dr(V.rem * (1 - u)) }; }
+function vhpKiv(){                                   // waar hij is en welk beeld; im2, m: het beeld waar hij zacht in overgaat; dx, dy: de naad, in px van zijn beeld
+  const P = vhnS.poort, t = P.t, V = VHP, L = vhpPlan(), B = V.ims, Q = { y: V.voor, k: 1, f: true, loop: true, dx: 0, dy: 0 };
+  if (t < L.a){ const n = V.op - Math.ceil((L.a - t) * V.fps - 1e-6); return { ...Q, x: V.van - V.v * t, im: B.weg[((n % V.lus) + V.lus) % V.lus] }; }
+  if (t < L.g){ const u = (t - L.a) / L.d, k = 1 - u * u * (3 - 2 * u); return { ...Q, x: V.plek + L.r * Math.pow(1 - u, 1 / 0.45), dx: V.naad[0] * k, dy: V.naad[1] * k, im: B.draai[Math.max(0, Math.round(V.rem * (1 - u)))] }; }
   const w = t - L.g, f = playerX() > vhkX(V.plek), im = P.vraag >= 0 ? B.weiger[Math.min(72, Math.floor(P.vraag * 14))] : B.idle[Math.floor(w * 10) % 73];
-  return { ...Q, x: V.plek, f, loop: false, im: w < 0.3 ? dr(0) : im, im2: w < 0.3 ? im : null, m: w / 0.3 };
+  return { ...Q, x: V.plek, f, loop: false, im: w < 0.3 ? B.draai[0] : im, im2: w < 0.3 ? im : null, m: w / 0.3 };
 }
-function vhpHek(){                                   // hoe ver het hek nog open staat (Amir): traag, met een schokje per tand, het laatste tikje valt hij
-  const t = vhnS.poort.t, V = VHP; if (t >= V.klap){ const v = t - V.klap; return v < 0.16 ? 0.018 * Math.sin(Math.PI * v / 0.16) : 0; }
-  const n = V.klap / V.tik, q = t / V.tik, i = Math.floor(q), u = Math.min(1, (q - i) / 0.6); return V.open * (1 - (i + u * u * (3 - 2 * u)) / n);
+function vhpHek(){                                   // hoe ver het hek nog open staat (Amir): een vaste, trage gang zonder schokken
+  return VHP.open * Math.max(0, 1 - vhnS.poort.t / VHP.klap);
 }
-function vhpStap(dt){
-  const P = vhnS.poort, V = VHP, L = vhpPlan(); if (!vhnS.in){ vhnS.in = true; vhpLaad(); } if (!vhpKlaar()) return;
+function vhpStap(dt){                                // ook als je er niet bent: de scene wacht niet op wie later komt
+  const P = vhnS.poort, V = VHP, hier = vhnNu(); if (hier && !vhnS.in){ vhnS.in = true; vhpLaad(); } if (!hier) vhnS.in = false; if (!vhpKlaar()) return;
   const oud = P.t; P.t += dt; if (P.vraag >= 0 && (P.vraag += dt) > 5.2) P.vraag = -1;
-  if (oud === 0 && wantSound) try { P.snd = geluidAan(new Audio('sounds/takelen.mp3')); P.snd.loop = true; P.snd.volume = 0.35; P.snd.play().catch(() => {}); } catch (e) {}
-  if (P.snd && (P.t >= V.klap || !vhnNu())){ P.snd.pause(); P.snd = null; }
-  if (oud < V.klap && P.t >= V.klap){ shake = Math.max(shake, 0.12); banStemSpeel(kooiHitSnd, 0.55); }
-  if (oud < L.b + 0.25 && P.t >= L.b + 0.25) vhpZeg(V.zeg, V.kijk - 0.3);
+  if (hier && P.t < V.klap - 0.4) P.gezien = true;
+  if (hier && !P.snd && P.t < V.klap && wantSound) try { P.snd = geluidAan(new Audio('sounds/takelen.mp3')); P.snd.loop = true; P.snd.volume = 0.3; P.snd.play().catch(() => {}); } catch (e) {}
+  if (P.snd && (P.t >= V.klap || !hier)){ P.snd.pause(); P.snd = null; }
+  if (hier && oud < V.klap && P.t >= V.klap){ banStemSpeel(kooiHitSnd, 0.35); for (const dx of [-0.24, 0, 0.24]) banStofWolk(vhkX(V.boog.x + dx), vhkGrond(vhkX(V.boog.x)), 3, 0, 1); }   // hetzelfde stof als bij de andere poorten met een hek
 }
 function vhpPraat(){
+  const winkel = () => vhpZeg(VHP.winkel, 4); if (!vhnS.poort.gezien){ winkel(); return; }
   praatKeusOpen('Kivuli', [
     { naam: 'Ask about the gate', doe(){ vhnS.poort.vraag = 0; vhpZeg(VHP.antwoord, 4.8); } },
-    { naam: 'Open shop', doe(){ vhpZeg(VHP.winkel, 4); } }
+    { naam: 'Open shop', doe: winkel }
   ], () => vhnNu() && vhnS.poort && Math.abs(playerX() - vhkX(VHP.plek)) < 190);
 }
 function vhpZeg(tekst, t){ vhkZeg.wie = 'kivuli'; vhkZeg.tekst = tekst; vhkZeg.t = t; }
@@ -72540,32 +72535,14 @@ function vhpAchter(m){                               // de opening, en het hek e
   ctx.drawImage(leeg, m.x(D.leeg[0]), m.y(D.leeg[1]), D.leeg[2] * m.A, D.leeg[3] * m.A);
   ctx.save(); vhpOpening(m); ctx.clip(); ctx.drawImage(hek, m.x(D.hek[0]), m.y(D.hek[1] - h), D.hek[2] * m.A, D.hek[3] * m.A); ctx.restore();
 }
-function vhpStof(m, voor){                           // de klap: stof dat laag naar twee kanten rolt, gruis, en stof dat uit de boog valt
-  const v = vhnS.poort.t - VHP.klap; if (v < 0 || v > 3.4) return;
-  ctx.save();
-  for (let i = 0; i < 34; i++){
-    if ((i % 3 === 0) !== voor) continue;
-    const a = stadNachtHash(i, 5, 1, 3), b = stadNachtHash(i, 2, 8, 6), c = stadNachtHash(i, 7, 4, 2), L = 1.3 + 1.7 * b, u = v / L; if (u >= 1) continue;
-    const kant = i % 2 ? 1 : -1, e = 1 - Math.pow(1 - u, 3), x = 8.42 + kant * (0.06 + 0.3 * a + (0.22 + 0.75 * c) * e), y = 5.8 + (voor ? 0.09 : 0) - 0.03 - e * (0.06 + 0.3 * b), R = (0.08 + 0.2 * e * (0.6 + 0.6 * a)) * m.A, al = 0.3 * Math.min(1, v / 0.05) * Math.pow(1 - u, 1.4), X = m.x(x), Y = m.y(y);
-    const g = ctx.createRadialGradient(X, Y, 0, X, Y, R); g.addColorStop(0, 'rgba(196,142,92,' + al + ')'); g.addColorStop(0.5, 'rgba(178,124,78,' + al * 0.6 + ')'); g.addColorStop(1, 'rgba(160,108,66,0)'); ctx.save(); ctx.translate(X, Y); ctx.scale(1.35, 0.62); ctx.translate(-X, -Y); ctx.fillStyle = g; ctx.fillRect(X - R, Y - R, 2 * R, 2 * R); ctx.restore();
-  }
-  if (voor) for (let i = 0; i < 16; i++){            // gruis springt op
-    const a = stadNachtHash(i, 3, 3, 9), b = stadNachtHash(i, 8, 1, 4), t = v, vy = 0.7 + 0.8 * b, y = vy * t - 3.4 * t * t; if (y < 0) continue;
-    ctx.fillStyle = 'rgba(120,76,46,0.95)'; const r = (0.007 + 0.008 * a) * m.A; ctx.fillRect(m.x(8.42 + (a - 0.5) * 0.8 + (a - 0.5) * 1.5 * t), m.y(5.8 - y), r, r);
-  }
-  else for (let i = 0; i < 22; i++){                 // uit de boog
-    const a = stadNachtHash(i, 6, 2, 7), b = stadNachtHash(i, 1, 9, 3), t = v - 0.04 - b * 0.9; if (t < 0) continue; const y = 4.12 + 0.12 * Math.abs(a - 0.5) + 0.35 * t + 0.35 * t * t; if (y > 5.75) continue;
-    ctx.fillStyle = 'rgba(205,152,100,' + 0.5 * (1 - (y - 4.1) / 1.65) + ')'; ctx.fillRect(m.x(8.05 + a * 0.74), m.y(y), 0.009 * m.A, (0.012 + 0.03 * t) * m.A);
-  }
-  ctx.restore();
-}
 function vhpVoor(m, E, groundY, scale, cx){          // Kivuli, zijn naam en wat hij zegt
-  vhpStof(m, false); if (!vhpKlaar()) return;
+  if (!vhpKlaar()) return;
   const K = vhpKiv(), D = VHP.donker, u = Math.max(0, Math.min(1, (D[0] - K.x) / (D[0] - D[1])));
   VHN.licht.kivuli = D[2] + (D[3] - D[2]) * u;       // in het donkere stuk gaat hij er echt in op
-  vhnFig('kivuli', K.im, KIV, K.x, K.y, K.f, K.k, m, groundY, scale, cx);
+  const D1 = K.dx || K.dy ? { ...KIV, ax: KIV.ax - K.dx, ground: KIV.ground - K.dy } : KIV;
+  vhnFig('kivuli', K.im, D1, K.x, K.y, K.f, K.k, m, groundY, scale, cx);
   if (K.im2){ ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, K.m)); vhnFig('kivuli', K.im2, KIV, K.x, K.y, K.f, K.k, m, groundY, scale, cx, 0); ctx.restore(); }
-  delete VHN.licht.kivuli; vhpStof(m, true);
+  delete VHN.licht.kivuli;
   const nx = m.x(K.x), kop = m.y(K.y) - m.A * KIV.tall, h = K.loop ? 0 : vhnNaam(KIV.naam, nx, kop, scale);
   const zegt = vhkZeg.t > 0 && vhkZeg.wie === 'kivuli', e = !zegt && !praatKeusAan && !K.loop && E && E.soort === 'verfvolk', tt = praatSinds('vhkkivuli', e);
   if (zegt) kivWolk(nx, kop - 14 - h * 1.4, vhkZeg.tekst, vhkZeg.t); else if (e) praatEWolk(nx, kop - 10 - h * 1.4, tt, 'Talk');
