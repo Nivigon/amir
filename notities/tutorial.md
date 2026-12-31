@@ -12,7 +12,7 @@ vijanden. Een andere jager loopt voor Amir uit. Voorlopig is dat een omgekleurde
 via `broekBeeld`) en een donkerder huid (`MENTOR.huid`: de tinten van rood tot oranje, niet te licht, zodat het felle lint
 blijft). Identiteit en verhaal komen later; dan kan hij eigen art krijgen.
 
-Bij elk station doet hij het stuk eerst voor ("Watch."), draait zich om, en wacht in zijn idle tot de speler bij hem is
+Bij elk station doet hij het stuk eerst voor ("Watch me.", met zijn stem), draait zich om, en wacht in zijn idle tot de speler bij hem is
 (`MENTOR.bij`, op de grond, en minstens een seconde na zijn aankomst) en gedaan heeft wat het station vraagt (`eis`: `rol`,
 gemeld door `rolStart` via `mentorEvent`, of `sprint`, een halve seconde met Shift over de grond rennen). Staat de speler stil
 bij hem zonder het gedaan te hebben, dan zegt hij `nog`. Dan "goed zo" (`ok`, met `okDuur` per station), en hij doet het
@@ -33,7 +33,9 @@ De camera houdt hem in beeld zolang hij voordoet, uitlegt of wacht (niet in de r
 schuift het midden alleen zover als nodig is tot hij binnen `MENTOR.cam.marge` van de rand staat (`mentorCamKlem`, in de
 meekijkende camera), en in de hoogte kijkt de camera naar de laagste vloer van de twee, zolang de hoogste nog in beeld past
 (`mentorCamH`, in `updateCamera`). Zo zie je hem ook van het hoge terras springen en onder de stam door kruipen als je
-boven blijft staan.
+boven blijft staan. Amir zelf gaat altijd voor (31-12-2026): passen ze niet samen in beeld, dan blijft Amir op `MENTOR.cam.amir` van de
+rand en loopt de gids eruit; zijn wolk staat dan aan de rand met een pijltje. Eerst won de gids, en op een
+smal beeld stond Amir daardoor buiten beeld. Testen: `node tools/les_camera_test.js [--shots map]`.
 
 Hij wordt getekend vlak voor Amir (na de lichtkaart), in dezelfde stand van de camera; eerder in het beeld stond hij op
 een hogere laag te zweven.
@@ -70,7 +72,8 @@ Hunt geeft het winscherm "Next: The Spear". `onsterfelijk: true`: een beet doet 
   `speer` is gedaan zodra `spear` waar is.
 - `eis` telt nu: `mentorEvent` hoogt op, `eisN` zegt hoe vaak (standaard 1). De lage zwaai meldt `zwaai` (in
   `startSweep`). `F` is een toets in de wolk.
-- `golven` op een station (`mentorGolven`): is hij uitgepraat en staat de speler bij hem, dan komen de slangen per golf
+- `golven` op een station (`mentorGolven`): is hij uitgepraat en is de speler een keer bij hem geweest (`G.bij`, weglopen mag daarna; tot
+  31-12-2026 moest hij blijven staan, en dan kwam de slang nooit), dan komen de slangen per golf
   net buiten beeld van rechts (achter de speler), `{n, tussen, speed}`. Een golf weg: `golfZeg` (per golf), of `dubbel`
   als ze binnen 0,5 s vielen (een zwaai), na `golfPauze` (1,8 s) de volgende. Na de laatste is de eis `golven` gedaan.
   Met `beide: true` komt de tweede slang van links (`later`: zoveel verder weg, voor een andere timing): de lage zwaai
@@ -109,7 +112,7 @@ Hunt geeft het winscherm "Next: The Spear". `onsterfelijk: true`: een beet doet 
 De mentor heeft nu eigen art: de nomadische Mkuki-ranger uit Grok (teal jas, roestrode sjaal en sjerp, speer). Het
 spoor blijft dat van Amir (waar hij staat, hoe hoog, welke kant op, wanneer hij op de grond is); per beeld van het spoor
 zegt `design/tutorial/gids/gids.json` welk frame van de gids erbij hoort. Kop in de HTML: `// ---- de gids: ...`, grep
-`GIDS`, `gidsLaad`, `gidsNu`, `gidsTeken`, `gidsFx`, `gidsRenGeluid`. Zonder gids.json tekent hij weer de omgekleurde Amir.
+`GIDS`, `gidsLaad`, `gidsNu`, `gidsTeken`, `gidsFx`, `gidsStapKijk`, `gidsKijkStap`, `gidsKant`. Zonder gids.json tekent hij weer de omgekleurde Amir.
 
 - Bouwen: `python3 tools/gids_bouw.py` (leest de mp4's van Tom uit `design/tutorial/gids/bron/`, keyt ze, kleurt de groene
   speer om, maakt per animatie een blad en koppelt het spoor). **Neem je het spoor opnieuw op (`tools/mentor_opname.js`),
@@ -131,9 +134,18 @@ zegt `design/tutorial/gids/gids.json` welk frame van de gids erbij hoort. Kop in
 - De speer is in de bron egaal groen (#00C800), zodat hij weg of te vervangen is. `SPEER` in het script kleurt hem om (de
   punt staal: het brede eind van de speer; de rest hout); `SPEER = None` haalt hem eruit.
 - Schaal: per clip geijkt op het hoofd (`SCHAAL`), de gids staand 1,2 x Amir (ongeveer bandietmaat).
-- Stof en geluid: de renlus van Amir (`amirren.mp3`), zachter naarmate hij verder van je af is; stof bij de afzet en de
-  landing, en bij een landing van minstens `GIDS.geluid.landMin` hoog een zachte plof (`bavland.mp3`, zoals de chaser);
-  bij de rol het rolgeluid en het stof van `ROL_STOF`.
+- Stof en geluid: elke voet die neerkomt geeft een losse voetstap (`GIDS.stap`, `gidsStapKijk`; de stappen uit `amirren.mp3`,
+  zoals bij Andre en Jalusi), bij rennen, sluipen en omdraaien. Voluit tot `GIDS.geluid.vol` eenheden van je af, stil bij `ver`
+  (`gidsVol`). Stof bij de afzet en de landing, en bij een landing van minstens `GIDS.geluid.landMin` hoog een plof
+  (`bavland.mp3`, zoals de chaser); bij de rol het rolgeluid en het stof van `ROL_STOF`. Tot 31-12-2026 was het de renlus van
+  Amir, zacht en op Amirs ritme: die hoorde Tom niet, en sluipen en omdraaien waren stil.
+- Kreun bij elke afzet, ook bij het klimmen en in de race (`GIDS.kreun`, `gidsKreunKijk`, `sounds/gids_sprong.mp3`): het hardst op
+  het moment dat hij loskomt, niet als hij net praat. Bij de duikrol geen kreun, wel het rolgeluid van Amir, even hard als bij hem.
+- **Hij kijkt naar Amir (31-12-2026).** Het spoor laat hem na elk stuk naar rechts kijken, maar bij een station met `vrij` mag Amir
+  hem voorbij. In rust draait hij daarom naar Amir toe (`gidsKijkStap`, `GIDS.kijk`): `draai_b` gespiegeld naar links, `draai`
+  naar rechts, daarna de idle en de gebaren ongespiegeld (`gidsKant`). Een gebaar rondt hij eerst af (hand omlaag), een knik of
+  lach helemaal. Bij het voordoen en in de race beslist het spoor; keek hij al naar links, dan vervalt de draai aan het begin
+  (`gidsAlLinks`). De vellen van het staan zijn van voren belicht, ook naar links; op spelgrootte valt dat niet op.
 - Schaduw (27-11-2026): dezelfde als die van Amir (`drawAmirSchaduw`, omgevingsschaduw en zonneschaduw, ijler in een
   sprong), via `gidsSchaduw`. amirSilhouet wil een los plaatje, dus elk frame wordt een keer klein uit het vel geknipt
   (`gidsSchaduwFrame`, `GIDS.schaduw.maat` hoog). Zonder gids.json blijft het oude ovaaltje.
@@ -173,6 +185,7 @@ De gids praat in alle drie de lessen: ingesproken regels uit ElevenLabs, in `des
 - De uitleg klinkt pas als de speler binnen `GIDS_STEM.bij` van hem is, een keer per station (na een val niet opnieuw).
 - Hij gaat pas verder (het "goed zo" en voordoen) als hij uitgepraat is, en zegt `nog` niet door zijn uitleg heen. Het
   "goed zo" blijft minstens zo lang staan als `okStem` duurt.
+- Komt een regel niet binnen (staat het geluid `GIDS_STEM.hang` s stil), dan gaat de les door zonder stem (`gidsStemHang`).
 - Nooit twee regels tegelijk; bij pauze stil en daarna verder; buiten het level weg (`gidsStemStap`, elk beeld). De
   regels tellen mee in `PRAAT_STEMMEN`, zodat Amir er niet doorheen roept.
 - Niet achter het laadscherm: zolang `laadWacht` loopt begint hij niet, en een regel die al klinkt pauzeert.
@@ -230,11 +243,15 @@ in `mentor_spoor.json` en `gids.json` (en in die van The Spear en The Blind Stri
 - **Stuk 5, de sprint**: diep inzakken als een loper in zijn startblok (`startblok`), in een ruk weg, en laag afremmen met zijn hand aan
   de grond. 3,8 s. In het oude spoor gleed hij hier 1,6 s staand door.
 - **Stuk 6, het ravijn**: dezelfde start, een lage laatste pas en dan dezelfde sprong; in de lucht altijd `sprong`, nooit `groot`. 4,2 s.
-- Alleen de race is nog het gewone spoor. Een stuk erbij is een functie in `SPOREN` (per spoor de stukken).
+- **Stuk 7, de race** (goedgekeurd door Tom, 31-12-2026): dezelfde bewegingen, maar hij rent door. De hurk voor een sprong is 0,13 s en de
+  landing 0,2 s; het kruipen (6,25 per beeld) wint die tijd terug, dus hij is met 10,1 s net zo snel over de streep als eerst (10,2). Letterlijk
+  overgenomen zou hij er 12,5 s over doen. Na de streep landt hij diep, loopt uit en draait om. Tijdens het aftellen draait hij om en zakt
+  hij in zijn startblok: `aanloop` op het stuk is het aantal beelden daarvan (`mentorPos` telt terug vanaf Go!).
+- Een stuk erbij is een functie in `SPOREN` (per spoor de stukken).
 - **Omdraaien** (goedgekeurd door Tom, 29-12-2026): echte stappen op zijn plek, uit een eigen Grok-clip. `tools/gids_draai.py` maakt er twee
   vellen van: `draai` (na het rennen, van links naar rechts, 0,87 s) en `draai_b` (voor hij vertrekt, 0,7 s; het spel spiegelt hem, dus het licht
   zit aan de andere kant). In `gids_timing.py` zijn dat `vertrekken` en `aankomen`; elk stuk werd er zo'n 1,4 s langer van. Midden in de speerval
-  draait hij niet om (`rechtop`), en de race heeft geen draai. Samen 0,54 MB. Na `gids_bouw.py` zonder argumenten zijn de twee vellen uit
+  draait hij niet om (`rechtop`). Samen 0,54 MB. Na `gids_bouw.py` zonder argumenten zijn de twee vellen uit
   `gids.json` weg: draai dan `gids_draai.py` opnieuw, voor `gids_timing.py`.
 - Open: tussen rennen en inzakken zit geen tussenbeeld.
 
@@ -330,12 +347,13 @@ mentor: { spoor, finish, prijs: {x, h}, win, verlies, vallen: [grappen], station
   `[E]` worden knopjes in de wolk (`MENTOR_TOETS`).
 - `seg`: welk stuk hij daarna voordoet. Zonder `seg` (maar met `ok`) gaat hij meteen door naar het volgende station.
 - `eis` en `nog`: wat de speler eerst moet doen, en wat hij zegt als de speler bij hem is zonder het gedaan te hebben.
-- `kijk`: de tekst aan het begin van het voordoen (standaard "Watch.", `false` voor geen).
+- `kijk`: wat hij zegt aan het begin van het voordoen (`mentorKijk`, tekst en stem). Standaard de volgende uit `MENTOR.kijk`
+  ("Watch me.", "Eyes on me.", "Watch closely."), `false` voor geen. De regel telt als eerste opmerking van de rem.
 - `terug`: een veilige plek voor een stuk. Een val (`fallDeath`, via `mentorVal`) zet de speler op de dichtstbijzijnde
   `terug` achter hem (op plek, niet op station: in de race loopt het station al vooruit), met een korte fade
   (`MENTOR.val`) en een grap uit `vallen`; de uitleg van het station blijft achter de grap staan.
 - `race`: aftellen (3, 2, 1, Go!), dan speelt hij zijn stuk op `MENTOR.race.tempo` (iets trager dan opgenomen). Wie het
-  eerst voorbij `finish` is wint; wint de speler, dan komt er een kalebas op `prijs`.
+  eerst voorbij `finish` is wint; een `prijs` (`{x, h}`, een kalebas) mag, maar The First Hunt heeft er sinds 31-12-2026 geen: drinken leer je later (DRANK).
 
 `readLevel` neemt het veld over. In de sandbox doet de mentor niets.
 
@@ -349,8 +367,18 @@ First Hunt op beide plekken (-3175 en -7730) een korte holle stam van droog sava
 ## De wolk
 
 `mentorWolkTeken` tekent na alles (bij de HUD), op de plek boven zijn hoofd die `mentorTeken` in schermpixels vastlegt: een
-donker vlak met een gouden rand, een staartje naar zijn hoofd, het naambordje HUNTER, en de tekst met knopjes. Hij poppt even
+licht vlak (sinds 31-12-2026, eerst donker met goud), een staartje naar zijn hoofd, het naambordje HUNTER, en de tekst met knopjes. Hij poppt even
 op als de tekst wisselt. De grootte schaalt met de hoogte van het scherm. De balk met de toetsen bovenin gaat in dit level weg.
+
+### Het keuzevak boven Amir (31-12-2026)
+
+Praten is licht, doen is donker met goud. `mentorTaak` zegt wat de les nu van jou wacht, `keuzeVak` tekent het boven het hoofd van
+Amir, een halve tel (`MENTOR.keuze.na`) nadat het nodig is. Met een pijl naar de kant waar je heen moet: "Go to the hunter" (hij wacht
+tot je binnen `MENTOR.bij` bent), "Get your spear", "Step on the seal", "Go to the torches". Zonder pijl, met de toets: "[E] Pick up",
+"[E] Continue" (elk station met `over`) en "[F] Train [E] Continue" (de vraag van `SPAR`). De wolk van de gids gaat ervoor opzij.
+Bij een vraag laat zijn wolk de toetsen weg (`SPAR.kort`); zijn stem zoekt nog op de hele zin.
+
+Heb je al gedaan wat hij vroeg, dan hoef je niet meer naar hem terug: dat hij je kan zien is genoeg (`GIDS_STEM.bij`, 650 px).
 
 ## Open
 
@@ -399,15 +427,20 @@ Test: `node tools/slangles_test.js [uitmap]`.
 
 ### Een ability leren (LEER, 31-12-2026)
 
-Een station met `leer: '<id van het vak in BALK>'` laat eerst de kaart `#leerkaart` zien (`LEER.duur` 2,9 s), dan vliegt het teken naar zijn
-vak op de actiebalk. Tot dat moment staat het vak er niet (`leerZiet`) en zwijgt de gids; Amir kan gewoon lopen. Alles loopt op de klok van het spel
+Een station met `leer: '<id van het vak in BALK>'` laat de kaart `#leerkaart` zien (`LEER.duur` 2,9 s) op het moment dat de gids
+de ability noemt (Tom, 31-12-2026: eerst zijn tekst, dan de ability). `leerPlek` zoekt dat woord in `zeg`: `leerBij` op het station, anders de eerste
+naam uit `LEER_NAAM`; hoe ver hij is volgt uit de duur van zijn stem. Zijn volgende regel wacht tot de kaart weg is. Dan vliegt het teken naar zijn
+vak op de actiebalk. Tot dat moment staat het vak er niet (`leerZiet`); Amir kan gewoon lopen. `leerZij` zet de kaart naast het midden (de gids op de rots). Alles loopt op de klok van het spel
 (`leerStap` in `mentorUpdate`). Nu: `rol` (The First Hunt), `zwaai` en `worp` (The Spear), `stof`, `fullcircle` en `rolworp` (The Blind Strike). Full
 Circle heeft alleen in de les een vak; de worp en de rolworp hebben er geen (net als in het spel), daar vervaagt de kaart (`icoon` in `LEER`).
 Tot de kaart geweest is doet de ability niets (`leerMag`, in `rolStart`, `thrPress`, `zwaaiNu`, `stofStart`, `rolWorpDruk` en `fcModus`): vasthouden
 om te gooien is dan een gewone steek. `balkNiet` in een level verbergt vakken die nog niet aan de beurt zijn. Doe je de ability, dan licht zijn
 vak op met zijn naam (`leerDeed`). In de tekstwolk krijgt elke naam uit `LEER_NAAM` een gouden balkje, ook de Nederlandse. Een nieuwe ability: een
 regel in `LEER`, het vak in `BALK`, `leer` op het station, zijn namen in `LEER_NAAM` en de teksten in `TAAL_NL`. Op de telefoon is er geen kaart.
-Test: `node tools/leer_test.js [uitmap]`.
+Test: `node tools/leer_test.js [uitmap] [--les 0, 1 of 2] [--laag]`. In een laag beeld (H onder 640) is de kaart kleiner (`#leerkaart.plat`), zodat hij de tekst van de gids vrij laat; `--laag` test dat venster.
+
+**Drink potion** (`kalebas`, Q) leer je niet in de tutorials maar in straat 1 van The Back Streets (`DRANK`, zie `notities/achterbuurten.md`). In alle
+tutorials staat het vak er dus niet en doet Q niets (`drankDicht`). De kaart staat los van de gids: `leerKaartToon` en `leerKaartStap`.
 
 ### Full Circle in The Blind Strike (31-12-2026)
 
@@ -484,6 +517,8 @@ kunt niet doodgaan (`onsterfelijk`). Kop in de HTML: `// ---- The Blind Strike (
   de maten uit `ARN_META`), los op de savanne, x het midden van de opening. Dicht houdt hij Amir en de bandieten tegen;
   na de proef takelt het hek op (`takelen.mp3`), en onder de boog door is het level uit (`winLevel`, geen fakkels;
   `levelcheck.py` kent het veld). De camera kijkt niet voorbij de toren (`toegangCamKlem`), want het plaatje houdt daar op.
+  Sinds 31-12-2026 (Tom) loopt de schaduw onder de boog zacht uit (`arnSchaduwZacht`, ook in de arena), en loopt links van de toren
+  de stadsmuur door (`toegangMuur`, een stuk van de gevel in de schaduw), zodat je daar geen savanne meer ziet. De rots in de opening is weg (`tussenWeg`).
 - Daarna zegt de gids dat je naar Ishmul gaat, naar Mfalme Mchanga, de arenameester, voor de volgende stap in je training,
   en het winscherm geeft "Next: The Snake Pit".
 - Nog niet: ingesproken regels (de tekst staat alleen in de wolk).

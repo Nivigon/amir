@@ -81,6 +81,11 @@ Controleren: `node tools/gloed_test.js` (`menu`, `levels`, `markt`, `mee`).
 
 ## Episode Test levels stad
 
+**Ingedeeld per locatie** (Tom, 31-12-2026): Ishmul, Kofara, Sandville, en daaronder alles wat overal geldt of nog geen plek heeft. Een
+nieuw stadlevel krijgt `locatie: 'Ishmul'` (of een andere naam uit `STAD_LOCATIES`) achter zijn naam; zonder `locatie` komt het vanzelf onder
+`STAD_ALGEMEEN`. Een nieuwe plek is een naam erbij in `STAD_LOCATIES`. De volgorde van `STAD_LEVELS` staat hier los van (`buildCards`,
+`.kaartgroep`), en het rondje op het kaartje toont het nummer uit de naam.
+
 `STAD_1` en `STAD_LEVELS`: proefstukken in de Sahelstad (zie `notities/stad.md`); een knop in het Test Lab (`menuLab`, `btnStad`, City tests), het scherm `menuStad` met `cardsStad`. Stad 1 is de straat
 met de lange galerij en het gevecht erop; het stond eerst als Test 59 tussen de Test levels. Eronder loopt de stadmuziek, Market Shadows
 (`MUZIEK_STAD`, `music/marketshadows.mp3`, in elk stadlevel), en net als overal heeft Amir 1 reserve-speer op de rug (`RUG_STANDAARD`).
@@ -99,7 +104,7 @@ Stad 25: The Rooftop Hunter (`STAD_25`): een vlakke straat van Ishmul bij dag me
 
 Stad 26: Kofara, The Broken Tower (`STAD_26`): groot Kofara om doorheen te lopen, zonder vijanden: Stad 24 met links een rotshol, een ruine met galerij en een rotswand met een grot; de knop Map wisselt groot en klein (zie "Groot Kofara" in `notities/verfhof.md`).
 
-Stad 27: Kofara, The Harbour (`STAD_27`): een klein haventje als verlengde van The Dye Yard, zonder vijanden: een lage steiger met een vrachtboot, een pakhuis met galerij en een watermolen waarvan je het water van binnen afzet (zie `notities/haven.md`).
+Stad 27: Ishmul, The Harbour (`STAD_27`): de haven rechts van de Water Court, zonder vijanden: een lage steiger met een vrachtboot, een pakhuis met galerij en een watermolen waarvan je het water van binnen afzet (zie `notities/haven.md`).
 
 Stad 28: All the shops in a row (`STAD_28`): alle winkels van Duka en Bibi Shani naast elkaar, deur na deur: Ishmul, The Raid en Kofara. De kamers komen uit `STAD_23`, dus een wijziging daar geldt ook hier (zie `notities/kamers.md`).
 

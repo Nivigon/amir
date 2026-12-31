@@ -61,11 +61,22 @@ hele straat opnieuw. Het paneel herhaalt dan de tip van de nieuwe bandiet.
   Losse straten geven niets, anders was het te farmen. Punten per speerpunt kan alleen met een uitbreiding van het Apps Script.
 - Alles staat op dit apparaat (`amir.wijk`), ook de titels: het Apps Script kent ze nog niet.
 
+## Drinken leren in straat 1 (DRANK, 31-12-2026)
+
+`DRANK`, `drankS`, `drankStap`, `drankTeken`, `drankNodig`, `drankDicht`. Een keer per apparaat (`amir.drankles`), alleen solo in straat 1, niet voor wie de
+straat al uit heeft, het amulet al vond of designer is. De stappen (`drankS.fase`): bij `van` schiet een slang van links aan (`aan`), vlak voor de beet
+staat alles 0,9 s stil (`stil`, `drankStil` zet ook Amir vast), hij bijt precies een leven af en vlucht (`beet`), op `kalebas` ligt een kalebas (`pak`,
+keuzevak "Get the gourd"), daarmee gaat de tas open ("[I] Open your bag", `tas`), en als die weer dicht is komt de kaart "Drink potion" (`kaart`,
+`leerKaartToon`) en staat Q op de balk (`drink`). Gedronken: klaar, en de tas blijft open (`invSlotKijk`). Loop je zo ver door als `uit`, dan is de les ook
+klaar, zodat niemand zonder Q zit. De eerste gewone slang van de straat vervalt die keer, en de tip met `naDrank` wacht. De slang is niet te raken en
+telt niet als kill. Nakijken: `?invles` achter het adres. Proef: `node tools/drank_test.js [uitmap] [--film] [--nl] [--laag]`.
+
 ## The First Knot: het amulet en de les met de tas (KNOOP)
 
 `KNOOP`, `WIJK_1.knoop`, `knoopStap`, `knoopVang`, `knoopKans`, `knoopBegin`, `knoopOm`, `knoopTeken`, `invSlotKijk`, `invOpSlot`, `invSlotMeld`, `INV_DING.knoop`
 
-Tom, 28-12-2026: de tas (I) blijft dicht tot er een les is waarin je er echt iets mee doet.
+Tom, 28-12-2026: de tas (I) blijft dicht tot er een les is waarin je er echt iets mee doet. Sinds 31-12-2026 gaat hij al open bij de kalebas (DRANK, hierboven); het
+amulet leert je dan alleen nog iets omdoen.
 
 - **Op slot** (`invSlotKijk`, uitgerekend bij het begin van een level): in de vier tutorials (`TUT_LEVELS`, tot en met The Snake Pit) en alleen in
   straat 1. De tasknop is dan weg en I geeft een korte melding (`invSlotMeld`, buiten `flashHint` om, want die zwijgt bij een gids). Altijd open:

@@ -32,7 +32,7 @@ vuur is schaars, komt alleen uit zijn mond of van zijn fakkel, en het hoofdwerk 
   slag een tijdlijn (`tijd` in `VS.punten.tik` en `.klap`, `vsKlapTijd`): rustig uithalen, de fakkel even hoog houden, op vol tempo slaan en vlot weer los (na
   0,7 en 1,05 s; was 1,0 en 1,4). Bij het indrukken klinkt meteen een zachte uithaal (`haal`). Voelt hij nog te traag of te licht: draai aan `tijd`, niet aan
   het tempo van de zwaai zelf. Na de klap ben je weer vrij terwijl de voorste nog wegvliegt: blind doorslaan mist dan.
-- **Projectielen**: elke spuw, ook die van de backjump, verbrandt gif, bouten en dolken in de straal (`vsBrandWeg`), ook de dolk van N'dondo; zijn zware zwaard valt, zijn gouden zwaard (licht) gaat erdoorheen. Geen blok: dat is van de stokken.
+- **Projectielen**: elke spuw, ook die van de backjump, verbrandt gif, bouten en dolken in de straal (`vsBrandWeg`), ook de dolk van N'dondo en het gif van de Mfezi als elite; zijn zware zwaard valt, zijn gouden zwaard (licht) gaat erdoorheen. Geen blok: dat is van de stokken.
 - **F in de rol** telt zodra hij staat (`vsWil`, `vsWilStap`): los is slaan, vast is inademen, met omlaag en een kant op de stoot. Bij een gewone rol pas in de
   tweede helft (`rolWil`, `vsRolVroeg`; wie F vasthoudt tot over de helft telt ook), door eigen vuur de hele rol.
 - **Klaarzetten**: tijdens de tik telt F meteen voor de klap, tijdens de klap pas vanaf de treffer. Een rol wist de slag en wat er klaarstond (`vsRolBreek`);
@@ -409,18 +409,25 @@ upgraden. Die andere drie dingen zijn eruit.
 - **Gemeten** (`node tools/aambeeld_test.js`): zes soorten vijanden midden in hun aanval, op 0,6, 1,2 en 2,2 Amir: wie het vuur raakt slaat niet zolang de spuw duurt. Een klap die al valt voor het vuur uit zijn
   mond is (0,08 s) telt wel, en tijdens het inademen ben je kwetsbaar.
 
-### De robijnfakkel (Mwenge 17, 29-12-2026, proef)
+### De robijnfakkel: Heating the Iron (Mwenge 17, proef)
 
-Het epic wapen van Mwenge, uit de robijn van Reina's schild (`ROB`, `robAan`: het veld `vuur.robijn`). Ontwerp B: een zwarte klauw om de robijn, het vuur in een kommetje erboven. Nu alleen een proef van het vuur.
+Het epic wapen van Mwenge (`ROB`, `robAan`: het veld `vuur.robijn`). Het spelidee is van Tom (31-12-2026) en hoort bij het brandijzer van Brinta (`notities/brinta.md`). Alleen in Mwenge 17, solo. Alle getallen zijn een
+eerste gok en hebben een schuif in het paneel **Torch: tune** (`ROB.zet`, `ROB.schuif`, bewaard in de browser).
 
-- **Drie soorten vuur** (`robVuur`, toets 1, 2 en 3, ook midden in een gevecht): 1 robijnrood, 2 zandgeel met zand eromheen, 3 rood met zand. Tom kiest er een. Het zijn de gewone vlam, straal en grond, in code omgekleurd
-  (`robVerf`, `robVel`, `robCel`; gebakken achter het laadscherm in `robWarm`), met korrels erbij (`robZand` om de vlam, `robStraalZand` in de spuw).
-- **Laden** (`robN`, vol bij 8): een kleine spuw die raakt 2, een grote 4, een keer per spuw hoeveel hij er ook raakt. Een backjump altijd 1. Hoe voller, hoe groter de vlam, hoe meer zand en hoe feller de robijn.
-- **Vol**: de volgende zware klap smijt het zand eraf (`robSmijt`) en de robijn is leeg. Nu alleen beeld. Het plan: daar komt een zandwolk zoals die van Reina (`REINA_WOLK`). Vijanden missen erin, projectielen van buiten raken
-  nog wel, en alleen teamgenoten zien bij elke slag de robijn flitsen (besluiten van Tom).
-- **Nagloeien**: wie het vuur raakt gloeit 4 s rood (`o.gloei`, `ROB.gloed`, met het tekenwerk van de aambeeldslag). Voorstel: zo zie je hem straks ook in de wolk. Geen extra schade.
-- **Onbeperkt vuur** (`vuur.oneindig`, `vsNeem`): alleen in dit testlevel.
-- De vlam zit 1,3 keer zo ver van zijn hand als bij de andere fakkels (`ROB.kop`), anders bedekt hij de robijn. Niet in de winkel, niet in Co-op.
+- **Het ijzer heet maken** (`robN`, heet bij 8, `robHeet`): een kleine spuw die raakt 2, een grote 4, een keer per spuw. Een backjump 1, alleen in gevecht. Buiten gevecht (`vaKalmT` boven 2 s) heel langzaam: 60 s, en hooguit tot
+  de helft (`robStap`), zodat je voor elke greep moet vechten (vraag van Tom: niet constant kunnen vastpakken). Mwenge 17 heeft daarom gewone vuurpunten; de schuif `vrij` maakt ze eindeloos.
+- **Vastpakken** (`robPakt`, `robGrijp`, `robGreep`): alleen met heet ijzer, met de zware klap die raakt. Een misser kost niets. Slangen en schorpioenen kosten het ijzer niet. Amir is onkwetsbaar tot vlak erna.
+- **Een gewone vijand** gaat mee in een smijtdraai en vliegt achter Amir weg (`robGreepLos`, 2 schade). In de draai verbrandt elk projectiel aan beide kanten (`vsBrandWeg`) en wankelt wie dichtbij staat. Leeft hij nog, dan is hij
+  **Branded** (`robMerkZet`): hij brandt 5 s langzaam (`vsBrandNa`) en loopt half zo snel (`mobTraagK`). Een schild, een kooi, of geen plek achter hem (`robPlek`): het ijzer drukt erin zonder worp.
+- **Een elite** (`robElite`: alles in `reinieren`, en Joyembe) wordt niet opgepakt, niet verdoofd en niet trager: 1 schade, en 5 s Branded. Elke treffer op hem telt dan 1,5 keer, van welk wapen en van wie ook (`merkX`, in
+  `hitReinier`). Dezelfde regel solo en samen (besluit van Tom). Joyembe zit in `bandieten` en krijgt die 1,5 nog niet.
+- **Let out steam** (`robStoomT`, `robStoomBlast`): binnen 5 s na de greep is de volgende spuw enorm (4,8 Amir, 3 schade, iedereen) en gratis. Hij warmt het ijzer niet op.
+- **Beeld**: heet ijzer laat ook van Amir zelf vuur komen (`robLijf`: vijf keer de geschilderde vlam met een donkere rand, `drawImage` van een vooraf omgekleurd vel). Toets 1, 2 en 3: paars, blauw, turkoois (`robVerf`, `robVel`,
+  `robCel`); de robijn flitst er rood doorheen (`robKl`). De draai bestaat uit beelden van slag 1 en slag 2 (`robGreepBeeld`), de vijand hangt aan de kop (`robGreepPlek`) en kantelt in de drawImage-wrapper (`robHoek`). Het merk met de M
+  boven zijn hoofd loopt leeg (`robMerkTeken`).
+- **Nog niet**: Co-op (`robAan` is daar uit: greep, merk en stoom gaan nog niet over het netwerk), een eigen animatie, een eigen geluid (nu dat van Brinta), de winkel. Idee van Tom voor later: Amir blaast door het ijzer het merk erin.
+- Weg: het zandvuur en de zandkorrels van de eerste proef (door Tom afgewezen), en het plan voor een zandwolk wacht op Tom.
+- De vlam zit 1,3 keer zo ver van zijn hand als bij de andere fakkels (`ROB.kop`), anders bedekt hij de robijn. Test: `node tools/robijn_test.js`.
 
 ## De kalebas (KAL)
 

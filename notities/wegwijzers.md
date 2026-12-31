@@ -179,6 +179,14 @@ trapezium (`DORP.schaduw`) niet meer, de lichtplassen wel. Sandbox onder Savanne
 Geprobeerd en afgewezen: de voet met code laten uitvagen of in zand laten overlopen. Achter de voet zit lucht (de stukken staan
 op de achterrand van de grond), en zand uit code is een egale veeg naast geschilderde platen: dat zag er slecht uit.
 
+**De voet van een plant** (`PLANTVOET`, `plantVoetBeeld`, `plantVoetPollen`, `plantVoetRij`; level-veld `plantVoet: true`, Tom, 31-12-2026).
+De platen van de savanne eindigen onderaan in een rechte snede. Met dit veld staat elke voet op dezelfde lijn (op zijn echte onderkant
+gemeten), loopt de onderrand grillig en zacht uit in de grond, wordt de stam van een baobab onderaan breder, en krijgt elke plant een
+contactschaduw en een boom een paar pollen. Bomen worden eerst getekend, dan struiken, dan gras. De plaat wordt een keer per soort
+gebakken. Hetzelfde veld kleurt de bijna witte rand bovenaan de kleitegel weg (`sgZonderRand`). `tussenWeg: [[van, tot]]` haalt
+vanzelf gekozen stukken uit de tussenlaag weg waar er een half achter een terras uit piept. Levels: The First Hunt, The Spear en The Blind
+Strike. De oudere levels zonder `plantVoet` staan in `tools/plantvoet_oud.json`; krijgt er een het veld, haal hem dan uit die lijst.
+
 **Het voetdecor** (`VOETDECOR`, `voetStroken`, `voetDecorKies`, `voetDecorTeken`, `voetStrooiTeken`, 4-12-2026, op verzoek:
 de rechte naad waar een hut of een stuk van The Raid op de grond staat). Twee delen, allebei met art die er al was en allebei
 achter de personages, zodat het nooit een animatie afdekt:

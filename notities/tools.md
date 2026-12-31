@@ -9,6 +9,7 @@ elkaar en binnen het vrije geheugen, met een regel per test en onderaan het over
 - `rook` (elk testlevel, in drie delen via `rooktest.js --deel 1/3`) alleen na een grote wijziging.
 - Een ander woord zoekt `tools/*woord*_test.js`, dus `node tools/test.js kivuli` werkt ook.
 - Van `mptest.js` past er een tegelijk op een machine van 16 GB (`gb` in het script). Draai naast de testronde niets anders zwaars.
+- `node tools/mptest.js --schuil --spelers 2 [--deel emotes|aanval|toetsen|berichten] [--stokken gast|--vuur gast]`: een speler in de schuilplaats van de haven, een ervoor; niets te zien, alleen doffe klanken.
 - Gemeten op 25-12-2026: `torch winkel --snel` 4 minuten; `torch revive rook` samen (24 tests) 36 minuten.
 - Een misser draait hij niet vanzelf opnieuw. Kijkt een online test direct na een actie, gebruik dan `tot(...)` met een wachttijd: de ander heeft een tel nodig.
 - Een nieuwe test zet je bij zijn onderwerp in `ONDERWERP`.
@@ -37,6 +38,10 @@ een sprong, een richel, een kei, de rijzende grond of een sprong van een buurter
 rond een gang onder de grond (zie "hoogteverschil onder de grond"), of er na een rune een doornbos voor het
 volgende skelet staat (`speer na een rune`), en met `valschade` of Amir
 de vallen langs de route overleeft. Daarnaast kijkt het of elk konvooi van The Heist (`HEIST.puzzels`) minstens twee hyena's aan de dissel heeft (een plek in `KV.trekZone`), anders FOUT (`heist_trekkers`; ook met het filter `heist`), en of de set voor vier spelers (`HEIST.vier`) klopt: trekkers, plaatsing, twee karren, hooguit 22 tegelijk en het cijfer in de band (`nakijk` in `tools/heist_vier.py`).
+
+**Op de grond** (`op de grond`): een savannelevel met planten hoort `plantVoet: true` te hebben, een plant staat niet met zijn voet over
+de rand van een terras, `gras_c` ligt niet voor een stam (`VOET_IN_PLAAT`, een nieuwe boom hoort daarbij), en een lagere laag houdt
+niet samen met een hogere op. Het beeld zelf ziet het script niet: loop het level ook af.
 
 **De sprong.** `JUMP_V` en `GRAVITY` geven op papier 208, maar het spel rekent per beeld (eerst
 de zwaartekracht, dan de hoogte), en dan komt hij lager uit: op 60 beelden per seconde 200, op het
@@ -189,7 +194,7 @@ kleine set: een plank op de brug, een hoop aarde ernaast. In Co-op: `mptest.js -
 
 `node tools/aambeeld_test.js [map, of -] [deel 1 tot 5]`: de aambeeldslag in Mwenge 15: de Heavy Iron Torch in de hand, spuwen en slaan die gewoon blijven, zes soorten vijanden midden in hun aanval, en de slag zelf (deel 5).
 
-`node tools/robijn_test.js [map] [beeld]`: de robijnfakkel in Mwenge 17: laden met vuur, wisselen met 1, 2 en 3, vuurpunten die niet opraken, en het zand bij de zware klap. Met een map ook afdrukken van elk vuur; `beeld` erachter maakt alleen die.
+`node tools/robijn_test.js [map] [beeld]`: de robijnfakkel in Mwenge 17: heet worden, vastpakken en smijten, projectielen, Branded, Brinta (elke treffer 1,5 keer) en de stoomspuw. Met een map ook afdrukken van de vlam.
 
 `node tools/raafschouder_test.js [map]`: Ring of Ravens in Mwenge 14 en in de sandbox: heeft elk beeld een plek, fladdert hij in de sprong, vliegt
 hij los in de rol, komt zijn lijf na het rennen tot rust, krast hij, en klopt de jacht (duik, schade per soort vijand, terug op de schouder).
@@ -246,8 +251,8 @@ groot scherm, en of elke tonplek, start en dauwplek op een vloer binnen de map l
 
 ## Het vaste beeld: tools/beeldvast_test.js
 
-`node tools/beeldvast_test.js [--kaart dye,toren,ishmul,raid,karavaan,heist,arena] [--shots map]`: op vijf schermmaten ziet iedereen evenveel van de map, liggen de
-grenzen op dezelfde plek en past het beeld (16:9) in het venster. Ongeveer een halve minuut per map.
+`node tools/beeldvast_test.js [--kaart dye,toren,ishmul,raid,karavaan,heist,arena] [--shots map]`: op zeven schermmaten is het beeld precies even breed, liggen de
+grenzen op dezelfde plek en vult het beeld het venster (op een heel breed en een heel smal scherm: een rand). Ongeveer een halve minuut per map.
 
 ## De versiecontrole in de lobby: tools/versiecontrole_test.js
 
@@ -646,3 +651,18 @@ Meet de levels van de arena van Ishmul en legt ze naast de rondes van Survival (
 `node tools/arenalevel_test.js [uitmap] [--deel kies|start|speer|plek|klim|boog|winkel|eerst]` speelt de kaart The Arena met een speler: de kracht per ronde tegen die van de
 simulatie, elke eenheid op zijn plek, de chaser over de richels en de bres, de schutter bij de bres, en de winkel. `node tools/mptest.js --arenakaart --spelers 2 --cb`
 doet hetzelfde met een gast erbij.
+
+## De camera in de lessen: tools/les_camera_test.js
+
+`node tools/les_camera_test.js [--shots map]` (ruim een minuut): in The First Hunt en The Spear staat de gids op elke wachtplek en Amir 500 tot
+1900 achter hem, in een laptopvenster; Amir moet overal minstens 100 van de rand van het beeld blijven (`mentorCamKlem`).
+
+## De vraag na een traag potje: tools/traag_test.js
+
+`node tools/traag_test.js` (een halve minuut; `--shots map` bewaart beelden): de vraag komt alleen na minstens een minuut met veel trage beelden, een keer
+per apparaat, niet met het profiel al aan; Ja zet het profiel aan en herlaadt.
+
+## Fullscreen bij de start: tools/fsstart_test.js
+
+`node tools/fsstart_test.js` (een halve minuut): standaard fullscreen bij de eerste klik, en een eigen keuze (Never, Ask) blijft staan. In een testbrowser
+(`navigator.webdriver`) staat fullscreen bij de start uit; deze test zet dat zelf aan.
