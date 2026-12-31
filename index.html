@@ -73288,9 +73288,9 @@ function vhnMunt(m, v){                              // de munt van Jalusi naar 
 // (bron/scripts/poort_los.py). Ligt het hek stil, dan wordt er niets extra getekend. Hoe vaak: vhpZak.
 const VHP = {
   leeg: [7.89813, 3.97505, 1.04012, 1.91357], hek: [7.99072, 4.12937, 0.85494, 1.66666],     // x, y, breedte, hoogte
-  boog: { x: 8.4227, y: 4.549, rx: 0.4275, ry: 0.4506, onder: 5.774 }, open: 0.5,             // zo hoog staat het hek nog als je binnenkomt (Amir)
+  boog: { x: 8.4227, y: 4.549, rx: 0.4275, ry: 0.4506, onder: 5.774 }, open: 0.336,           // zo hoog staat het hek nog als je binnenkomt (Amir)
   weg: { set: 'weg', x: 0, y: 9 },                                                            // Jalusi is er dan niet
-  klap: 1.8, gang: 0.4, schok: 0.22, hard: 0.65,                                              // het hek gaat in een beweging dicht, na klap s; gang: 0 gelijkmatig, 1 sterk versnellend (Tom stelt het af in een los tooltje)
+  klap: 1.8, gang: 0, schok: 0.12, hard: 0.35, stil: 0.63,                                    // het hek gaat in een beweging dicht, na klap s; gang: 0 gelijkmatig, 1 sterk versnellend (door Tom gekozen, 31-12-2026); stil: zo lang is het eerste stuk van het klapgeluid leeg
   van: 8.2, plek: 4.83, v: 0.667, fps: 10, voor: 5.935,                                       // lopen in Amir per s, en zijn beelden per s (de pas klopt bij vWeg)
   lus: 37, op: 14, rem: 24, naad: [-8, -13],                                                  // weg 0..36 is een schone lus; beeld 14 sluit aan op beeld 24 van de draai, zoveel px verschoven
   eens: 50, min: 15, sleutel: 'amirKelderPoort',                                              // een op de zoveel bezoeken, en minstens zoveel bezoeken ertussen
@@ -73367,8 +73367,9 @@ function vhpStap(dt){                                // ook als je er niet bent:
   vhpGesprek(dt); const aan = vhpBij() && (praatKeusAan || vhkZeg.t > 0 || P.fase === 'blik'); P.licht = Math.max(0, Math.min(1, (P.licht || 0) + (aan ? dt : -dt) / 0.8));
   if (hier && !P.snd && P.t < V.klap && wantSound) try { P.snd = geluidAan(new Audio('sounds/takelen.mp3')); P.snd.loop = true; P.snd.volume = 0.3; P.snd.play().catch(() => {}); } catch (e) {}
   if (P.snd && (P.t >= V.klap || !hier)){ P.snd.pause(); P.snd = null; }
-  if (hier && oud < V.klap && P.t >= V.klap){ banStemSpeel(kooiHitSnd, V.hard); shake = Math.max(shake, V.schok); for (const dx of [-0.3, -0.1, 0.1, 0.3]) banStofWolk(vhkX(V.boog.x + dx), vhkGrond(vhkX(V.boog.x)), 4, 0, 1); }   // hetzelfde stof als bij de andere poorten met een hek
+  if (hier && oud < V.klap && P.t >= V.klap){ vhpKlap(); shake = Math.max(shake, V.schok); for (const dx of [-0.3, -0.1, 0.1, 0.3]) banStofWolk(vhkX(V.boog.x + dx), vhkGrond(vhkX(V.boog.x)), 4, 0, 1); }   // hetzelfde stof als bij de andere poorten met een hek
 }
+function vhpKlap(){ if (!wantSound) return; const V = VHP, a = kooiHitSnd.pool[kooiHitSnd.beurt++ % kooiHitSnd.pool.length]; try { a.currentTime = V.stil; } catch (e) {} a.volume = V.hard; a.play().catch(() => {}); }   // de klap valt precies samen met het hek
 function vhpPraat(){
   const P = vhnS.poort, winkel = () => { P.dicht = P.fase === 'laat'; vhpZeg(VHP.winkel, 4); };   // er is nog geen winkel: hij is dicht als zijn zin klaar is
   if (P.fase === 'blik' || P.fase === 'zegt') return; if (!P.gezien || P.fase === 'klaar'){ winkel(); return; }
