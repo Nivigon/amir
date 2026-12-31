@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 31-12-2026 | De schuilplaats achter het waterrad houdt ook alles binnen: precies op de geschilderde rand, en van buiten zie je niets van wat er binnen nog brandt of ligt | Tom: de test van de gesloten kamers ging eigenlijk ook om dat verborgen kamertje | notities/kamers.md |
 | 31-12-2026 | In de lessen krijg je een ability zichtbaar: een kaart met teken, naam en toetsen, en pas daarna komt zijn vak op de actiebalk. In de tekst van de gids staat de naam donker op een gouden balkje, onderstreept. Keuze van Claude: ook voor de duikrol, de lage zwaai, het zand en de rolworp; de speerworp op vraag van Tom, zonder eigen vak. Voor je hem leert doet een ability in de les niets. Doe je hem, dan licht zijn vak even op | Tom: je moet beseffen dat je een ability doet of kunt | notities/tutorial.md |
 | 31-12-2026 | De gids van de lessen draagt Clanrood: diep nachtblauw met een rode sjaal, sjerp en speerlint (vervangt Indigo Sage en het gele lint) | Tom: hij is geen maatje maar iemand die vanuit de Mkuki werkt; rood is ook de kleur van Amir | notities/tutorial.md |
 | 31-12-2026 | De hartjes rechtsboven staan naast de sneltoets T van de notities, niet eronder | De T bedekte een stuk van het derde hartje; Tom koos dit op beeld | notities/designer-notities.md |
