@@ -5,7 +5,7 @@
 
 De namen zijn die van het origineel (hof/pilaar_a1 wordt pilaar_a1). index.html (HV_ISHMUL, vhIm) pakt deze platen in de
 haven; The Dye Yard houdt de okeren. Erbij: het paleis in de nevel, de bomen op de overkant (in oever), de huizen rechts
-opnieuw samengesteld uit de witte stad, de pijler op de naad van de muur, en twee bomen zonder lichte rand.
+opnieuw samengesteld uit de witte stad, de brug over het kanaal in de overkant (vaarweg), de pijler op de naad van de muur, en twee bomen zonder lichte rand.
 """
 import os
 import sys
@@ -50,7 +50,7 @@ def huizen_rechts():
 
 
 # de bomen op de overkant: plaat, midden en hoogte in Amir. Ze staan achter de huizen en half in de nevel
-BOMEN = [('boom_a', 9.5, 1.5), ('boom_c', 14.2, 1.25), ('palm_a', 21.5, 1.25), ('boom_b', 23.6, 1.35), ('palm_b', 25.4, 1.5), ('boom_a', 30, 1.4)]
+BOMEN = [('boom_a', 12.4, 1.4), ('boom_c', 18.4, 1.25), ('palm_a', 21.5, 1.25), ('boom_b', 23.6, 1.35), ('palm_b', 25.4, 1.5), ('boom_a', 30, 1.4)]
 
 
 def oever(im):
@@ -59,6 +59,33 @@ def oever(im):
         t = open_('waterhof/' + n); hp = round(h * px); t = t.resize((round(t.width * hp / t.height), hp), Image.LANCZOS)
         a = np.asarray(t).astype(float); a[..., :3] = a[..., :3] * .55 + np.array([150, 176, 200]) * .45; o.alpha_composite(beeld(a), (round(x * px - t.width / 2), H - hp))
     o.alpha_composite(im); return o
+
+
+VAARWEG = (14.0, 17.0)    # hier breekt de overkant open (Amir): het water loopt onder een brug door het kanaal op
+
+
+def vaarweg(im):
+    """de brug van de Water Court in de overkant, met het kanaal en de huizen erlangs in de boog"""
+    from PIL import ImageFilter
+    from scipy import ndimage as N
+    px = 216; L, R = VAARWEG; a = np.asarray(im).copy(); a[:, int(L * px):int(R * px)] = 0; o = oever(Image.fromarray(a))
+    b = open_('waterhof/brug_boog'); b = b.crop(b.getbbox()); w = int((R - L + .75) * px); h = round(b.height * w / b.width * 1.12); b = b.resize((w, h), Image.LANCZOS)
+    n = np.asarray(b).astype(float); n[..., :3] = n[..., :3] * .66 + np.array([172, 182, 192]) * .34; vol = n[..., 3] > 128; gat = np.zeros(vol.shape, bool)
+    for x in range(int(w * .2) + 1, int(w * .8)):                     # het gat: onder de steen van de boog
+        y = np.flatnonzero(vol[:, x]); d = np.flatnonzero(~vol[y[0]:, x]) if len(y) else []
+        if len(d): gat[y[0] + d[0]:, x] = True
+    n[:, :int(w * .083), 3] = 0; n[:, int(w * .918):, 3] = 0           # zonder de losse brokken: de brug sluit recht aan op de huizen
+    hor = int(h * .76); z = Image.new('RGBA', (w, h)); t = np.arange(hor)[:, None] / hor
+    lucht = np.concatenate([116 + 40 * t, 160 + 22 * t, 208 - 4 * t, 255 + 0 * t], 1); z.paste(beeld(np.repeat(lucht[:, None], w, 1)), (0, 0))
+    wt = open_('haven/water'); z.paste(wt.crop((600, 0, 600 + w, int(wt.height * .16))).resize((w, h - hor), Image.LANCZOS), (0, hor))
+    v = kleur(open_('haven/ver'), mat(.05, .6, 1.0), groen=True); f = .34; br = w // 2 - 44
+    for x0, l in ((3000, 0), (4300, w // 2 + 44)):                    # huizen aan beide kanten, het midden open
+        q = np.asarray(v.crop((x0, 150, x0 + int(br / f), 562)).resize((br, int(412 * f)), Image.LANCZOS)).astype(float)
+        q[..., :3] = q[..., :3] * .7 + np.array([150, 178, 204]) * .3; z.alpha_composite(beeld(q), (l, hor + 2 - q.shape[0]))
+    q = np.asarray(z.filter(ImageFilter.GaussianBlur(1))).copy(); q[..., 3] = np.where(N.binary_dilation(gat, iterations=2), 255, 0)
+    for deel in (Image.fromarray(q), beeld(n)):
+        d = Image.new('RGBA', o.size); d.paste(deel, (int((L - .375) * px), o.height - h + 10)); o.alpha_composite(d)
+    return o
 
 
 def paleis():
@@ -92,6 +119,6 @@ if __name__ == '__main__':
         uit(kleur(open_('verfhof/' + n), MUUR), n.split('/')[1])
     for n in ('aarde_links', 'aarde_rechts'): uit(kleur(open_('verfhof/hof/' + n), VER), n)
     uit(kleur(open_('haven/huizen_l'), VER, groen=True), 'huizen_l'); uit(huizen_rechts(), 'huizen_r')
-    uit(oever(kleur(open_('haven/oever'), VER, groen=True)), 'oever'); uit(kleur(open_('haven/ver'), mat(.05, .6, 1.0), groen=True), 'ver')
+    uit(vaarweg(kleur(open_('haven/oever'), VER, groen=True)), 'oever'); uit(kleur(open_('haven/ver'), mat(.05, .6, 1.0), groen=True), 'ver')
     uit(paleis(), 'paleis'); uit(pijler(), 'pijler')
     for n in ('perk_a', 'perk_c'): uit(zonder_rand(open_('waterhof/' + n)), n)

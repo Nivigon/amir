@@ -230,7 +230,7 @@ async function vogels(){
   await p.evaluate(() => { setLevel(STAD_LEVELS.indexOf(STAD_26), STAD_LEVELS); beginPlay('medium'); }); zeg(await op(() => level.name === STAD_26.name && !hvWit && vhImgs.straat && /stad\/straat\.webp/.test(vhImgs.straat.src) && /verfhof\/hof\/pilaar_a1/.test(vhIm('hof/pilaar_a1').src), null, 30000), 'groot Kofara blijft oker');
   await g.stop();
 }
-const HAVENPLEK = [[20.55, -0.5, 0.1], [21.2, -0.5, 0.1], [16.6, 1.54, 0.1], [25.76, -3.85, 0.1], [30.3, 0.19, 0.7], [19.0, 1.98, 0.75]];   // midden, hoogte, speling
+const HAVENPLEK = [[20.55, -0.41, 0.1], [21.2, -0.41, 0.1], [16.6, 1.54, 0.1], [25.76, -3.85, 0.1], [30.3, 0.19, 0.7], [19.0, 1.98, 0.75]];   // midden, hoogte, speling
 async function foto(){
   const g = await start(1920, 1080), { p } = g; fs.mkdirSync(map, { recursive: true });
   const schiet = async (n, a, y, k) => { await g.zet(a, y, k); await p.waitForTimeout(1600); await p.screenshot({ path: path.join(map, n + '.jpg'), type: 'jpeg', quality: 92 }); };

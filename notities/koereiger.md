@@ -11,7 +11,8 @@ In de code: `KOE` (alle maten, tijden en plekken), `koeStap` (de regels), `koeTe
 ## De plekken (`KOE.plek`)
 
 **Zijn pootjes staan altijd op iets vlaks, in het hele spel** (Tom, 31-12-2026; geldt ook voor de raven): niet op een punt, niet op een schuine tak en niet
-over een rand heen. Bekijk een nieuwe plek van dichtbij in het spel, op het beeld zelf. Alle plekken zijn die dag nagelopen.
+over een rand heen. Op een laag waar de speler op loopt (dak, luifel, kooi)
+staan ze er echt op, niet op de achterrand. Bekijk een nieuwe plek van dichtbij in het spel, op het beeld zelf. Alle plekken zijn die dag nagelopen.
 
 Door Tom goedgekeurd op schermbeelden (26-12-2026); op 31-12-2026 schoven er een paar naar een vlak stuk, en op 28-12-2026 maakte hij bij de bandieten en in de boom met het skelet plaats voor de raven (notities/raaf.md). Een zitplek hangt aan zijn stuk (`aan`, `x`) met `dx` en `h` in Amir,
 want decor schaalt met het scherm en de wereld-x niet; verschuift het stuk, dan schuift de vogel mee. Een loopstuk is `loop: [van, tot]`.

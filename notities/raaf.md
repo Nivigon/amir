@@ -69,6 +69,7 @@ In rust kiezen ze uit een knikkerzak (nooit `Math.random`), elk op een ander mom
   kamp, een keer de poort en een keer geen. Zonder rondes (Stad 26) zitten ze er altijd, en `KOE.terug` (15 s) nadat ze weg zijn weer, als je niet kijkt.
 - **De witte vogel** is weg van de plekken bij de raven (de boom, de takel en de grond ertussen in Kofara; de twee acacia's met hun stukken grond
   in The Raid) en komt in dezelfde ronde nooit dichter dan 3300 wereld-px bij een groepje (`koePlan`).
+- `na` (`kooi`, `wal`): die raaf staat bovenop iets dat later getekend wordt, dus hij wordt erna getekend (`koeNaTeken`).
 - **Raven gaan voor alles op dezelfde regels weg als een vogel op een tak**: eronderdoor rennen mag, vlakbij slaan niet.
 
 ## Geluid
