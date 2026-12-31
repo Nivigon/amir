@@ -56,6 +56,16 @@ srv.listen(0, '127.0.0.1', async () => {
       await foto(p, 'geheim' + (k < 0 ? '_links' : '_rechts')); const w = await p.evaluate(([l, r]) => { const c = ctx.canvas; return { b: (r - l) * viewZoom() * c.width / W, h: (HAVEN.geheim.vloer + RUIMTE.marge - HAVEN.geheim.top) * CHAR_H * nowScale() * viewZoom() * c.width / W }; }, [m.l, m.r]);
       zeg(m.kamer && m.binnen > 500 && m.binnen < w.b * w.h / 9 * 1.03, 'de geheime ruimte in de haven' + (k < 0 ? ' links' : ' rechts') + ': niet meer magenta dan de ruimte groot is', { ...m, max: Math.round(w.b * w.h / 9) });
     }
+    // de rand volgt de geschilderde muur, en van buiten zie je niets van wat er binnen op de vloer brandt of ligt (bij de steiger ervoor wel)
+    const punt = (a, y) => p.evaluate(([a, y]) => { const c = ctx.canvas, T = window.__T, X = Math.round(T.a * hvGM.x(a) + T.e), Y = Math.round(T.d * hvGM.y(y) + T.f); if (X < 0 || Y < 0 || X >= c.width || Y >= c.height) return 'uit beeld';
+      const d = ctx.getImageData(X, Y, 1, 1).data; return d[0] > 40 && d[1] < d[0] * 0.3 && d[2] > d[0] * 0.45; }, [a, y]);
+    await p.evaluate(() => { const o = vsTeken; vsTeken = function(...a){ window.__T = ctx.getTransform(); o(...a); }; }); await p.waitForTimeout(200);
+    const S = await p.evaluate(() => HAVEN.geheim); let rand = [];
+    for (const y of [1.2, 1.7, 2.2]) rand.push(await punt(S.kamer[1] - 0.03, y), await punt(S.kamer[1] - 0.25, y));
+    zeg(rand.join() === 'false,true,false,true,false,true', 'de geheime ruimte in de haven: de rand volgt de geschilderde muur', rand);
+    await p.evaluate(() => { window.__m = false; hvG = { fase: null, y0: null }; world = vhX(27.6 - HAVEN.nul); ph = camFloor = hvYH(1.9); pvh = 0; onGround = false; jump = null; }); await p.waitForTimeout(1500); await p.evaluate(() => { window.__m = true; }); await p.waitForTimeout(150); await foto(p, 'geheim_buiten');
+    const bui = [await punt(29, S.vloer - 0.1), await punt(31, S.vloer - 0.1), await punt(29, 1.6), await punt(28, S.vloer - 0.1)];
+    zeg(bui.join() === 'false,false,true,true', 'de geheime ruimte in de haven: van buiten verborgen, op de steiger ervoor niet', bui);
     await p.close();
   })());
   if (doe('kelder')) for (const naam of ['Stad 24', 'Stad 29']) taken.push((async () => {
