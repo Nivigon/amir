@@ -3375,7 +3375,7 @@
         <button id="sbreiontw" class="on" title="Rainibe 1: his spinning swing knocks the weapon out of your hand, also when you block it with the sticks. The spear lands on the ground, the sticks too: pick them up with E. Off: you keep your weapon">Disarm: on</button>
         <button id="sbreiaggro" class="on" title="Rainibe 1, Co-op: he goes after whoever hurts him most (a hit, more in his back, most for a spear in his body or pulling it out), with a growl and a red bar above the name when he switches. Off: the nearest player">Aggro: on</button>
         <button id="sbreirug" class="on" title="Rainibe 1: his back is weak. A spear in his back (thrust or throw) does double damage; with the sticks, two quick hits in his back make him stagger. Roll through his chop or sweep and he loses you for a moment, so you can get behind him. Off is the old version">Back: on</button>
-        <button id="sbreispeer" class="on" title="Rainibe 1: a thrown spear sticks in him, bleeds and slows him down. In his back he goes berserk for 3 s (stay away), then hold E behind him to pull it out: 2 damage and your spear back. From the front with nobody close he pulls it out himself and drops it. Off is the old version, where the spear just falls">Spear in body: on</button>
+        <button id="sbreispeer" class="on" title="Rainibe 1: a thrown spear sticks in him, bleeds and slows him down. In his back he goes berserk for 3 s (stay away), then hold E behind him to pull it out: 2.5 damage and your spear back. From the front with nobody close he pulls it out himself and drops it. Off is the old version, where the spear just falls">Spear in body: on</button>
         <span class="hint">de bijlveteraan (elite): rent op je af, remt en heft de bijl. Dan de uitvalskap (rollen, daarna zit de bijl vast), de schijnkap (niet te vroeg wegrollen) of de draaizwaai met zijn rug naar je toe (springen). Na de kap en de zwaai even open: dubbele schade</span>
       </div>
       <div class="row">
@@ -36045,7 +36045,7 @@ function kovuLaad(){
     raak: banStemmen('sounds/kovu/raak.mp3', 3),   // de speciale treffer: de bijlklap met de groene glinstering van Kovu erover (sounds/kovu/README.md)
     ontwaak: [1, 2, 3].map(n => banStemmen('sounds/kovu/wakker' + n + '.mp3', 1)) };   // het ontwaken: de klap, de stem van de veteraan en de glinstering
 }
-function kovuReset(){ kovuN = 0; kovuWakker = false; kovuNaT = 0; kovuGloedK = 0; kovuOntwaakT = 0; kovuFlitsen.length = 0; }   // kovuZak loopt door over de levels (zakkenRunReset)
+function kovuReset(){ schadeGetallen.length = 0; kovuN = 0; kovuWakker = false; kovuNaT = 0; kovuGloedK = 0; kovuOntwaakT = 0; kovuFlitsen.length = 0; }   // kovuZak loopt door over de levels (zakkenRunReset)
 function kovuA(){ return CHAR_H * nowScale(); }
 function kovuLevend(v){ return v && !v.dead && !(v.hp <= 0) && !/^(dying|dood|dead|gone|weg)$/.test(v.state || ''); }
 // Kovu werkt alleen op wie Amir ook kan raken (06-12-2026, op verzoek): levend, binnen KOVU.bereik Amir, en op zijn niveau.
@@ -38758,6 +38758,7 @@ function javHitEnemy(){                      // hij raakt een vijand: schade, en
   jav.hit = true; jav.state = 'val'; jav.vx = 0; jav.vh = 0;
   worpTref = true;                           // deze treffer is een worp: geen sluipaanval (amirSluipt)
   if (jav.brak && !jav.dbRaak){ jav.dbRaak = true; tlogEffect('dolkbRaak'); }   // TLOG: brak iets en raakte daarna nog iemand (DOLKB)
+  rugTref = jav.dir;                         // en de kant waar hij heen vloog: in zijn rug telt hij zwaarder (rugWorp, RUGW)
   critNu = !!jav.crit;                       // True Flight: de hitX van de vijand haalt hem op (critPak)
   if (jav.rol && tribeHeeft('the_pounce'))   // The Pounce: een rake rol-worp voedt de woede
     woedeVul(jav.perfect ? abilityWaarde('the_pounce', 'vulPerfect', 0) : abilityWaarde('the_pounce', 'vul', 0));
@@ -45648,6 +45649,48 @@ function critPak(){
   islotKleiRaak();                                  // Ketemba Clay: de treffer klinkt zwaarder (ISLOT)
   if (jav) critFx(jav.x, jav.h);
   return true;
+}
+// ---- de speer in de rug (RUGW; Tom, 31-12-2026) ----
+// Een geworpen speer die een vijand in zijn rug raakt (hij vliegt de kant op waar de vijand naar kijkt) doet RUGW.extra van een gewone
+// treffer erbij: 1,5 keer. javHitEnemy zet rugTref (de vliegrichting) en de hitX van de vijand haalt hem op met rugWorp, een keer per treffer,
+// zoals critPak. Het deel komt er een keer bij en wordt niet vermenigvuldigd met een open moment. Boven zijn hoofd het getal (schadeGetal): zoveel
+// keer telde deze treffer. Een schild verliest een stand extra, zoals bij Kovu. Reinier heeft zijn eigen regel (REI.rug). Bazen doen
+// niet mee, en slangen, schorpioenen en Jasusi ook niet: die hebben maar een leven. Co-op: de gooier kijkt zelf of het de rug was
+// ('rw' in mh, rugGast), de host rekent en stuurt het getal naar iedereen ('sg').
+const RUGW = { extra: 0.5, duur: 0.8 };
+let rugTref = 0, rugGast = null;
+const schadeGetallen = [];                         // {s, x, h, k, t}
+function rugIn(s){ return !!(rugTref && !gifTikNu && s && s.face === rugTref); }
+function rugWorp(s, basis = 1){                    // wat er bij de schade komt; basis: hoe zwaar de treffer zonder de rug al telt
+  const raak = rugGast !== null ? rugGast && !gifTikNu : rugIn(s);
+  if (rugGast !== null) rugGast = false; else rugTref = 0;
+  if (!raak) return 0;
+  schadeGetal(s, basis + RUGW.extra); tlogEffectVan('rugworp');
+  return RUGW.extra;
+}
+function schadeGetal(s, k, stil){                  // stil: van de host gehoord
+  if (!s || !Number.isFinite(s.x) || !(k > 0)) return;
+  schadeGetallen.push({ s, x: s.x, h: s.base || 0, k, t: performance.now() / 1000 });
+  if (schadeGetallen.length > 8) schadeGetallen.shift();
+  if (!stil && pvp && pvp.host && pvp.coop && s.mpId != null){ const a = mpcVind(s); if (a) pvpZend({ t: 'sg', a, id: s.mpId, k }); }
+}
+let schadeGetalPlek = null;                        // de zoom en plek van dit beeld (bij Amir gezet); getekend na het licht, dus 's nachts even goed te lezen
+function schadeGetalTeken(){
+  if (!schadeGetalPlek) return;
+  const { T, groundY, scale, cx } = schadeGetalPlek; schadeGetalPlek = null;
+  const nu = performance.now() / 1000, A = CHAR_H * scale;
+  ctx.save(); ctx.setTransform(T); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+  for (let i = schadeGetallen.length - 1; i >= 0; i--){
+    const g = schadeGetallen[i], u = (nu - g.t) / RUGW.duur;
+    if (u > 1 || u < 0){ schadeGetallen.splice(i, 1); continue; }
+    if (g.s && Number.isFinite(g.s.x)){ g.x = g.s.x; g.h = g.s.base || 0; }   // hij blijft boven de vijand die geraakt is
+    const x = cx + (g.x - world), y = groundY - g.h * scale - A * ((reinieren.includes(g.s) ? 1.54 : 1.42) + 0.3 * u), fs = Math.round(A * 0.2 * (u < 0.12 ? 0.7 + 2.5 * u : 1)), tekst = '\u00d7' + g.k;
+    ctx.globalAlpha = u < 0.65 ? 1 : (1 - u) / 0.35;
+    ctx.font = 'bold ' + fs + 'px Georgia, serif'; ctx.lineWidth = Math.max(2, fs * 0.2);
+    ctx.strokeStyle = '#4a2408'; ctx.strokeText(tekst, x, y);
+    ctx.fillStyle = '#ffd257'; ctx.fillText(tekst, x, y);
+  }
+  ctx.restore();
 }
 function critFx(x, h, stil){
   if (stil){ critFxLijst.push({ x, h, t: performance.now() / 1000 }); if (critFxLijst.length > 6) critFxLijst.shift(); return; }   // van een ander in Co-op: alleen de ster
@@ -74954,6 +74997,7 @@ function hitNando(s, soort, schade = 1){
   hits++; hitsEl.textContent = hits;
   const open = ndoGastOpen === null ? ndoOpenNu(s, soort) : ndoGastOpen || ndoOpen(s);   // van een gast: wat hij zag toen hij sloeg of gooide
   s.hp -= (open ? 2 : 1) * schade * kovuStokK(s);
+  s.hp -= rugWorp(s, open ? 2 : 1);              // een worp in zijn rug (RUGW)
   if (s.hp > 0 && critPak()) s.hp--;
   s.flash = 0.1; s.inv = NDO.inv; s.gezien = true;
   bloedSpat(s, s.x, CHAR_H * NAN.tall * (0.5 + Math.random() * 0.15), 1.4, open);
@@ -75409,7 +75453,7 @@ function briRaak(s, soort, schade = 1){
   if (s.st === 'dood' || s.st === 'weg' || s.st === 'terug' || s.st === 'vlucht' || s.inv > 0) return false;
   const open = briOpen(s), slang = s.br === 'slang', r = s.x >= playerX() ? 1 : -1, A = reinaA();
   hits++; hitsEl.textContent = hits;
-  s.hp -= (open ? 2 : 1) * schade * kovuStokK(s); if (s.hp > 0 && critPak()) s.hp--;
+  s.hp -= (open ? 2 : 1) * schade * kovuStokK(s) + (slang ? 0 : rugWorp(s, open ? 2 : 1)); if (s.hp > 0 && critPak()) s.hp--;   // een worp in haar rug (RUGW)
   s.flash = 0.12; s.inv = BRI.inv; s.gezien = true;
   bloedSpat(s, s.x, CHAR_H * (slang ? 0.25 : 0.65), slang ? 0.9 : 1.3, open);
   if (!mpcWissel){ hitstop = Math.max(hitstop, open ? BRI.stop.open : BRI.stop.raak); shake = Math.max(shake, open ? 0.18 : 0.09); }
@@ -85273,6 +85317,7 @@ function hitHyena(s){
   if (s.inv > 0 || s.state === 'dood' || s.state === 'gone') return false;
   lawaaiPuls(s.x, s.base || 0, SNEAK.puls.treffer);   // een gevecht hoor je (zie "sneak")
   s.hp--; if (critPak()) s.hp--; fcHalf(s); s.hp -= kovuStokExtra(s);       // True Flight: een crit telt als twee treffers; Crushing Circle een halve erbij; Kovu: de speciale treffer
+  s.hp -= rugWorp(s);                              // een worp in zijn rug (RUGW)
   if (laagDood(s)) s.hp = 0;                       // de lage slag met de stokken: een hyena is in een klap dood
   hits++; hitsEl.textContent = hits; gifRaak(s, 'hyena');
   if (s.hp > 0){ s.inv = HY_INV_T; s.flash = 0.3; return true; }
@@ -86912,6 +86957,7 @@ function hitKooiman(s){
   if (s.kapot && !s.kooiWeg && !gifTikNu && !sneak && !beet && s.state !== 'dood'){ kooiBreek(s, !brekerNu()); return true; }   // de sluipaanval doodt hem meteen, met kooi en al   // KOOI_BANG: de eerste treffer kost hem zijn kooi, niet zijn leven
   if (sneak){ sneakDoe(s); s.hp = 1; } else if (beet) s.hp = 1; else lawaaiPuls(s.x, s.base || 0, SNEAK.puls.treffer);
   s.hp--; if (critPak()) s.hp--; fcHalf(s); s.hp -= kovuStokExtra(s);       // True Flight: een crit telt als twee treffers; Crushing Circle een halve erbij; Kovu: de speciale treffer
+  s.hp -= rugWorp(s);                              // een worp in zijn rug (RUGW)
   if (s.verblind > 0){ s.hp--; s.verblind = 0; critFx(s.x, (s.base || 0) + CHAR_H * 0.6); }   // blind van het stof (STOF): dubbel
   hits++; hitsEl.textContent = hits; gifRaak(s, 'kooiman');
   s.knock = (s.x < playerX() ? -1 : 1) * KOOI_KNOCK;   // altijd bij jou vandaan
@@ -87599,6 +87645,7 @@ function hitKruisboog(s, soort){
   if (s.state === 'dood' || s.state === 'weg' || s.inv > 0) return false;
   if (sneakKan(s)){ sneakDoe(s); s.hp = 1; } else lawaaiPuls(s.x, s.base || 0, SNEAK.puls.treffer);   // de sluipaanval (zie "sneak")
   s.hp--; if (critPak()) s.hp--; fcHalf(s); s.hp -= kovuStokExtra(s); hits++; hitsEl.textContent = hits; gifRaak(s, 'kruisboog');   // True Flight: twee treffers
+  s.hp -= rugWorp(s);                              // een worp in zijn rug (RUGW)
   if (s.verblind > 0){ s.hp--; s.verblind = 0; critFx(s.x, (s.base || 0) + CHAR_H * 0.6); }   // blind van het stof (STOF): dubbel
   if (s.hp > 0){ s.inv = 0.45; s.flash = 0.3; return true; }
   s.state = 'dood'; s.dood = soort || 'steek'; s.doodT = 0; s.flash = 0.25; s.alpha = 1; s.slag = 0;
@@ -89342,6 +89389,7 @@ function hitBandiet(s){
   const sneak = !s.sluipVrij && sneakKan(s);       // de sluipaanval: van achteren op wie je niet opmerkte, in een klap dood (zie "sneak")
   if (sneak){ sneakDoe(s); s.hp = 1; } else lawaaiPuls(s.x, s.base || 0, SNEAK.puls.treffer);
   s.hp--; if (!sneak) stokSchade(s); if (critPak()) s.hp--; fcHalf(s);   // de stokken: de slag een halve (STOK.schade). True Flight: een crit telt als twee treffers; Crushing Circle een halve erbij
+  if (!sneak) s.hp -= rugWorp(s);                   // een worp in zijn rug (RUGW)
   const brak = dolkbTref(s);                       // Dagger Breaker: door zijn dolk heen (DOLKB)
   if (s.verblind > 0){ s.hp--; s.verblind = 0; critFx(s.x, (s.base || 0) + CHAR_H * 0.6); }   // blind van het stof (STOF): deze treffer telt dubbel
   hits++; hitsEl.textContent = hits; gifRaak(s, 'bandiet');   // een gifspeer vergiftigt hem (zie "het gif")
@@ -92326,7 +92374,7 @@ const REI = {
   // aanvalAf maal razAf komt krijgt meteen de draaizwaai), daarna moe s traag met omdraaien (s.kwijt), en E vasthouden
   // achter hem (trek s, binnen trekAf) trekt hem eruit: trekSchade, een flinke spat, de speer is weer van Amir. Van voren en
   // Amir verder dan dichtbij: hij kijkt je zelf s aan en trekt hem er dan zelf uit (voor zich neer). De sandboxknop Spear in body.
-  speer: { aan: true, dichtbij: 330, zelf: 1.8, raz: 3, razAf: 1.25, moe: 1.6, trek: 0.5, trekAf: 190, trekSchade: 2,
+  speer: { aan: true, dichtbij: 330, zelf: 1.8, raz: 3, razAf: 1.25, moe: 1.6, trek: 0.5, trekAf: 190, trekSchade: 2.5,
            traag: 0.72, traagNa: 4, roepKoel: 6, roepDuur: 2.6, drup: 0.1, hoek: -8, hoekRug: -16, diep: 0.32 },
   // de aggro (Tom, 01-12-2026, stap 5 van het plan; alleen Co-op): per speler een getal, een treffer telt raak, in zijn rug
   // rug, een speer in zijn lijf of eruit trekken speer; het zakt zak per seconde weg. Hij wisselt pas van doel als de ander
@@ -92964,7 +93012,7 @@ function reiTrekCoopStap(dt){
 function reiSpeerTrekKlaar(s, wie){
   reiAggro(s, wie || 0, REI.aggro.speer);          // eruit trekken: net zoveel aggro als erin gooien
   reiSpeerUit(s, 'amir');
-  s.hp -= REI.speer.trekSchade; s.flash = 0.3;
+  s.hp -= REI.speer.trekSchade; s.flash = 0.3; schadeGetal(s, REI.speer.trekSchade);
   reiBloed(s, true); reiBloed(s, true);             // een flinke spat
   hitstop = Math.max(hitstop, 0.1); shake = Math.max(shake, 0.24); critFx(s.x, (s.base || 0) + CHAR_H * 0.6);
   s.traag = REI.speer.traagNa;
@@ -93155,7 +93203,7 @@ function hitReinier(s, soort, blauw){
   let schade = dubbel ? REI.strafSchade : 1, rugWankel = false;
   const inRug = REI.rug.aan && (playerX() > s.x ? 1 : -1) !== s.face;
   if (inRug){                                              // in zijn rug
-    if (soort === 'steek' || soort === 'worp'){ schade = Math.max(schade, REI.rug.speer); dubbel = true; }
+    if (soort === 'steek' || soort === 'worp'){ schade = Math.max(schade, REI.rug.speer); dubbel = true; schadeGetal(s, schade); }   // met het getal boven zijn hoofd (RUGW)
     else if (soort === 'stok'){ if (s.rugStok > 0){ rugWankel = true; s.rugStok = 0; } else s.rugStok = REI.rug.stokTussen; }
   }
   s.hp -= schade * kovuStokK(s);                 // Kovu: de speciale treffer met de stokken (KOVU)
@@ -93768,6 +93816,7 @@ function hitReinier2(s, soort){
   let schade = s.moe || s.st === 'adem' ? REI2.moeSchade : REI2.frisSchade;
   if (dubbel) schade *= 2;
   s.hp -= schade * kovuStokK(s);                 // Kovu: de speciale treffer met de stokken (KOVU)
+  s.hp -= rugWorp(s, schade);                    // een worp in zijn rug (RUGW)
   if (s.hp > 0 && critPak()) s.hp--;
   s.flash = 0.1; s.inv = 0.42; s.schok = 0.22; s.schokRicht = playerX() < s.x ? 1 : -1;   // hij schokt weg van de klap
   reiBloed(s, dubbel);
@@ -94294,6 +94343,7 @@ function hitReina(s, soort){
   if (s.st === 'stof'){ s.tellT = 0; s.tellK = null; reinaStofGevonden(s); }      // gevonden in de wolk: hij scheurt open en ze wankelt eruit
   else if (soort === 'worp' && !open && !reinaWolk) s.scrapeKlaar = true;   // een worp van afstand: haar antwoord is de sand scrape
   s.hp -= schade * kovuStokK(s);                 // Kovu: de speciale treffer met de stokken (KOVU)
+  s.hp -= rugWorp(s, schade);                    // een worp in haar rug (RUGW)
   if (s.hp > 0 && critPak()) s.hp--;
   s.flash = 0.1; s.inv = 0.12; s.schok = 0.2; s.schokRicht = playerX() < s.x ? 1 : -1;
   reinaBloed(s, open); reinaZeg('raak');
@@ -94650,7 +94700,7 @@ function hitReinaN(s, soort){
   if (s.st === 'op' || s.inv > 0 || !REINA_N_DATA) return false;
   hits++; hitsEl.textContent = hits;
   const inStof = s.st === 'stof';                                 // gevonden in de wolk: dubbel, en ze zakt open in
-  s.hp -= (inStof ? 2 : 1) * kovuStokK(s); if (s.hp > 0 && critPak()) s.hp--;
+  s.hp -= (inStof ? 2 : 1) * kovuStokK(s) + rugWorp(s, inStof ? 2 : 1); if (s.hp > 0 && critPak()) s.hp--;
   if (inStof){ reinaStofGevonden(s); reinaZeg('crit'); critFx(s.x, (s.base || 0) + CHAR_H * 0.55); } else if (soort === 'worp' && !reinaWolk) s.veegNu = true;   // een worp van afstand: haar antwoord is de zandveeg
   s.flash = 0.1; s.inv = 0.12; s.schok = 0.2; s.schokRicht = playerX() < s.x ? 1 : -1;
   bloedSpat(s, s.x, CHAR_H * REINA_N.hShare * (0.5 + Math.random() * 0.15) + s.lucht / nowScale(), reinaG() * 2.6 / 1.5, false); reinaZeg('raak');
@@ -96637,7 +96687,7 @@ function wvAanval(s, dt, A, plats, cliff){
 function hitWachtv(s){
   if (!wvLeeft(s) || s.inv > 0) return false;
   hits++; hitsEl.textContent = hits;
-  s.hp--; s.inv = 0.3; s.flash = 0.35; hitstop = Math.max(hitstop, 0.05); shake = Math.max(shake, 0.1);
+  s.hp -= 1 + rugWorp(s); s.inv = 0.3; s.flash = 0.35; hitstop = Math.max(hitstop, 0.05); shake = Math.max(shake, 0.1);
   const weg = playerX() < s.x ? 1 : -1;
   wvGeluid('raak', 0.6);
   if (s.hp <= 0){ s.state = 'dood'; s.deadFace = s.face; s.ligT = 0; s.xf = 0; vijandDood(false, s); return true; }
@@ -97172,7 +97222,7 @@ function carPaalStap(s, dt, gs, A, px){
 function hitCaracal(s){
   if (!carLeeft(s) || s.inv > 0 || s.hp <= 0) return false;
   hits++; hitsEl.textContent = hits;
-  s.hp--; s.inv = 0.45; s.flash = 0.35; s.wakker = true; hitstop = Math.max(hitstop, 0.05); shake = Math.max(shake, 0.1);
+  s.hp -= 1 + rugWorp(s); s.inv = 0.45; s.flash = 0.35; s.wakker = true; hitstop = Math.max(hitstop, 0.05); shake = Math.max(shake, 0.1);
   if (wantSound && carSnd) banStemSpeel(carSnd.raak, 0.6);
   if (s.hp <= 0) vijandDood(false, s); else carGrauw(0.6);
   if (s.baas && s.aan === 'wacht'){ const g = s.baas; if (s.set === 'draai'){ if (s.frame > 30) carOm(s, wvScale()); } kwLos(g); }
@@ -97592,7 +97642,7 @@ function hitZweepman(s){
   if (!sneak && !zwmF1Kwetsbaar(s) && !gifTikNu && !zwmWorpRaakt()){ if (fcDuwKan(s)) return fcDuw(s, 'zweepman'); s.flash = Math.max(s.flash, 0.12); s.inv = 0.25; houtRaak(HOUT.kets.toon, HOUT.kets.vol); return false; }   // nieuw: buiten zijn herstel ketst je speer af
   if (sneak){ sneakDoe(s); s.hp = 1; } else lawaaiPuls(s.x, s.base || 0, SNEAK.puls.treffer);
   hits++; hitsEl.textContent = hits; gifRaak(s, 'zweepman');
-  s.hp--; if (s.hp > 0 && critPak()) s.hp = Math.max(s.fasen && s.fase === 1 ? 1 : 0, s.hp - 1); if (s.hp > 0) fcHalf(s, s.fasen && s.fase === 1 ? 1 : 0); if (s.hp > 0) s.hp = Math.max(s.fasen && s.fase === 1 ? 1 : 0, s.hp - kovuStokExtra(s));   // True Flight; de arm eraf slaat hij niet over
+  s.hp--; if (s.hp > 0 && critPak()) s.hp = Math.max(s.fasen && s.fase === 1 ? 1 : 0, s.hp - 1); if (s.hp > 0) fcHalf(s, s.fasen && s.fase === 1 ? 1 : 0); if (s.hp > 0) s.hp = Math.max(s.fasen && s.fase === 1 ? 1 : 0, s.hp - kovuStokExtra(s) - rugWorp(s));   // en een worp in zijn rug (RUGW). True Flight; de arm eraf slaat hij niet over
   if (s.verblind > 0){ s.verblind = 0; if (s.hp > 0) s.hp = Math.max(s.fasen && s.fase === 1 ? 1 : 0, s.hp - 1); critFx(s.x, (s.base || 0) + CHAR_H * 0.6); }   // blind: dubbel
   s.flash = 0.3; s.inv = ZWM.invHit;
   hitstop = Math.max(hitstop, 0.06); shake = Math.max(shake, 0.12);
@@ -98153,7 +98203,7 @@ function zwmF2Hit(s){
   if (s.state !== 'f2' || s.f2 === 'armeraf' || (s.f2 === 'lach' && !zwmSchreeuw()) || s.inv > 0) return false;
   if (!zwmF2Kwetsbaar(s)){ s.flash = Math.max(s.flash, 0.12); s.inv = 0.25; houtRaak(HOUT.kets.toon, HOUT.kets.vol); return false; }   // hij raast: je speer ketst af
   hits++; hitsEl.textContent = hits;
-  s.hp -= 1 + kovuStokExtra(s); s.flash = 0.3; s.inv = ZWM.invHit;   // Kovu: de speciale treffer (KOVU)
+  s.hp -= 1 + kovuStokExtra(s) + rugWorp(s); s.flash = 0.3; s.inv = ZWM.invHit;   // Kovu: de speciale treffer (KOVU)
   hitstop = Math.max(hitstop, 0.07); shake = Math.max(shake, 0.14);
   zwmBloedRaak(s, false); zwmKreet(s.hp > 0 ? 'geraakt' : 'sterf');   // bij de laatste treffer zijn doodskreet onder de val
   if (s.hp <= 0){ s.state = 'dood'; s.alpha = 1; s.flash = 0.6; s.touw = null; s.dood = { t: 0, lig: -1, van: null }; hitstop = Math.max(hitstop, 0.12); vijandDood(false, s); }
@@ -98777,6 +98827,7 @@ function hitSchildman(s, wijze, richting){               // wijze: 'steek', 'wor
       if (atkStok === 'draaislag'){ s.schild = 0; schbRam(s); }   // de counter (alleen na een gevangen klap, stun of gewoon) ramt het hele schild kapot, met een zwaardere breuk
       else schildAf(s);                                   // een andere slag: een stand extra
     }
+    if (s.schild > 0 && wijze === 'worp' && rugWorp(s)) schildAf(s);   // een worp in zijn rug (RUGW): ook een stand extra
     if (s.schild > 0 && wijze !== 'pijl' && kovuStokK(s) > 1) schildAf(s);   // Kovu: de speciale treffer slaat een stand extra van het schild (KOVU)
     if (s.verblind > 0){ s.verblind = 0; if (s.schild > 0) schildAf(s); critFx(s.x, (s.base || 0) + CHAR_H * 0.6); }   // blind van het stof: dubbel
     s.flash = 0.3; s.inv = SCHB.invHit;
@@ -104256,7 +104307,7 @@ function loop(now){
   const loopFactor = crawling ? CRAWL_SPEED : (wetNow > 0.3 || schildOp() ? 1 : sprint);   // met het schild op: geen sprint   // kruipen gaat traag en niet sneller met Shift
   lawaai = lawaaiNu(dir, crawling, loopFactor);  // hoe ver zijn voetstappen dragen (de sluipaanval, zie "sneak")
   loopArgR = loopArgNu(dir, crawling);           // en tot waar zijn lopen de argwaan vult
-  worpTref = false;
+  worpTref = false; rugTref = 0;
   if (!fell && !bruFinale()) world += dir * 330 * walkK() * (reinaBangNu() ? REINA.bangV / loopFactor : 1) * houdTempo * schildTempo() * loopFactor * (1 - (1 - POOL.slow) * wetNow) * murKeverTraag() * straalLoopK() * islotLoopK() * vsLoopK() * briLoopK() * dt;
   vaLoop = dir; vaKruip = crawling;
   rosaStap(dt); rosaJaagStap(dt); raafHeenStap(dt);   // de raaf op zijn schouder (ROSA), en een raaf die wegvliegt
@@ -105274,6 +105325,7 @@ function loop(now){
       stadLuifelVoor(groundY, scale, cx);              // de strakke luifel: de voorrand van de kuil over Amirs voeten
       kzaalVoor(groundY, scale, cx);                   // de kelderzaal: de wang van de trap over Amirs voeten
       mtVoorTeken(groundY, scale, cx);                 // Martine als ze voor Amir langs loopt (de cirkel, MT)
+      if (schadeGetallen.length) schadeGetalPlek = { T: ctx.getTransform(), groundY, scale, cx };   // het getal van een treffer in de rug komt pas na het licht (RUGW)
       critFxTeken(groundY, scale, cx);                  // True Flight: de ster van een crit
       vsHoofdTeken(pcx, groundY + lift, scale);         // de vuurspuwer: de kalebas aan zijn mond (VS)
       islotTekenVoor(groundY, scale, cx);               // Sack o' Bones: de witte wolk, voor Amir (ISLOT)
@@ -107084,6 +107136,7 @@ function loop(now){
     kzaalLichtNa();                                 // de kelderzaal: de lichtbundel met stofjes, en het kruis naar de camera
     mtNa();                                         // Martine: de gifmist die zelf gloeit, de droom, haar ballon en de overgangen (MT)
     stadNachtNa();                                  // 's nachts: de gloed van de ramen en lampen in de stad, over de lichtlaag
+    schadeGetalTeken();                             // zoveel keer telde een treffer in de rug (RUGW): na het licht, dus 's nachts even goed te lezen
     straalDimNa();                                  // de trance van de zonnestraal: de wereld om Amir wordt donker (STRAAL)
     straalTauNa();                                  // en Tau, de leeuwengod, boven hem: opkomen in de trance, brullen bij het losbarsten
     zhTauNa();                                      // en boven het zilveren hart van Silver Pride (ZH)
@@ -126284,6 +126337,7 @@ function mpcHitDoor(naam){
                       wp: worpTref ? 1 : undefined,           // zijn worp: die scheurt geen wond open (worpGast)
                       db: o.elite && dolkbTelt() ? 1 : undefined,   // zijn speer brak eerst een dolk (DOLKB)
                       od: o.nando && ndoOpenNu(o, a[0]) ? 1 : undefined,   // hij zag N'dondo open: dubbel (ndoGastOpen)
+                      rw: rugIn(o) ? 1 : undefined,   // zijn worp zat in de rug (rugGast)
                       kv,   // zijn Kovu gaf een speciale treffer (kovuGast)
                       dp,   // zijn Shield Piercer gaat door het schild (doorGast)
                       bk: k === 'kooimannen' && brekerNu(worpTref ? jav : undefined) ? 1 : undefined,   // zijn schildbreker breekt de kooi (brekerGast)
@@ -126316,7 +126370,7 @@ function mpcTrefferVanGast(m){
   o.tlogGp = m.p; o.tlogGt = performance.now();      // de tester-logging: deze gast raakte hem, voor een kill even later (tlogKill)
   mpcWisselIn(m.p);
   const eig = [atkStok, atkFrame, atkCombo, gkRaak, fcSoort];  // de slag van de gast, niet die van de host (de stokken, Full Circle, de grondklap)
-  atkStok = m.st || null; atkFrame = m.sf ?? -1; atkCombo = !!m.co; stokHoutGast = m.hw || 0; kovuGast = !!m.kv; prooiGast = !!m.pf; wondGast = !!m.wd; worpGast = !!m.wp; dolkbGast = !!m.db; mfeziGast = m.wp ? (m.mz ? 'piercer' : 'worp') : ''; doorGast = !!m.dp; ardhiGast = !!m.ar;
+  atkStok = m.st || null; atkFrame = m.sf ?? -1; atkCombo = !!m.co; stokHoutGast = m.hw || 0; kovuGast = !!m.kv; prooiGast = !!m.pf; wondGast = !!m.wd; worpGast = !!m.wp; rugGast = !!m.rw; dolkbGast = !!m.db; mfeziGast = m.wp ? (m.mz ? 'piercer' : 'worp') : ''; doorGast = !!m.dp; ardhiGast = !!m.ar;
   fcSoort = m.fs || null; mpcFcGast = m.fm || null; gifGast = { p: m.p, aan: !!m.gi };   // zijn Full Circle en zijn gif
   ndoGastOpen = o.nando ? !!m.od : null;              // N'dondo: zag deze gast hem open
   brekerGast = !!m.bk;                                // zijn schildbreker op de kooi (KOOI_BANG)
@@ -126337,7 +126391,7 @@ function mpcTrefferVanGast(m){
       else MPC_ORIG.enemyTakeHit(o);
     } else if (MPC_ORIG[m.f]) raak = MPC_ORIG[m.f](o, ...(m.g || []));
     if (raak && atkStok && m.a === 'bandieten') stokTreffer(o, o.x, 0, undefined, 'gevolg');   // de reeks, het wankelen en de stun
-  } finally { [islotKleiT, islotDubbelT, critNu] = isl; islotGastX2 = false; [atkStok, atkFrame, atkCombo, gkRaak, fcSoort] = eig; stokHoutGast = null; kovuGast = null; prooiGast = null; wondGast = null; worpGast = null; dolkbGast = null; mfeziGast = null; doorGast = null; ardhiGast = null; mpcFcGast = undefined; gifGast = null; brekerGast = null; ndoGastOpen = null; mpcWisselUit(); }
+  } finally { [islotKleiT, islotDubbelT, critNu] = isl; islotGastX2 = false; [atkStok, atkFrame, atkCombo, gkRaak, fcSoort] = eig; stokHoutGast = null; kovuGast = null; prooiGast = null; wondGast = null; worpGast = null; rugGast = null; dolkbGast = null; mfeziGast = null; doorGast = null; ardhiGast = null; mpcFcGast = undefined; gifGast = null; brekerGast = null; ndoGastOpen = null; mpcWisselUit(); }
 }
 // de host krijgt stof van gast m.p in de ogen van een vijand: met de stand van die gast (hij wankelt van hem weg), en
 // alleen als die vijand bij de host ook te verblinden is (STOF_SOORTEN, mag). De blindheid gaat met de stand mee terug
@@ -127575,6 +127629,7 @@ function mpCoopOntvang(m){
   if (m.t === 'gs'){ gsVanNet(m); return true; }     // de geestspeer van een teamgenoot (GS)
   if (m.t === 'ah'){ if (!laadWacht && m.p != null && m.p !== pvp.mij){ ardhiLaad(); ardhiHeelAnder[m.p] = { t: 0, vx: +m.x || 0, vh: +m.h || 0 }; } return true; }   // de druppel van een teamgenoot (ARDHI)
   if (m.t === 'wortel'){ const q = mpcLijst(m.a), o = q && q.l().find(v => v.mpId === m.id); if (o && !pvp.host) ardhiWortelZet(o); return true; }   // de host zette wortels (ARDHI)
+  if (m.t === 'sg'){ const q = mpcLijst(m.a), o = q && q.l().find(v => v.mpId === m.id); if (o && !laadWacht) schadeGetal(o, +m.k, true); return true; }   // het getal van een treffer in de rug (RUGW)
   if (m.t === 'kovuf'){ const q = mpcLijst(m.a), o = q && q.l().find(v => v.mpId === m.id); if (o && !laadWacht && m.p !== pvp.mij) kovuFlits(o, true); return true; }   // de speciale treffer van een teamgenoot (KOVU)
   if (m.t === 'wondDrup'){ const q = mpcLijst(m.a), o = q && q.l().find(v => v.mpId === m.id); if (o && !pvp.host) wondDrup(o, m.n); return true; }   // Open Wound: de bloedspat van een tik of het openscheuren (zie "de Pathfinder Spear")
   if (m.t === 'prooi'){ const q = mpcLijst(m.a), o = q && q.l().find(v => v.mpId === m.id); if (o && !pvp.host){ prooiZet(o); if (m.rest > 0) o.prooi.t = m.rest; } return true; }   // de host maakte hem prooi (zie "de Pathfinder Spear")

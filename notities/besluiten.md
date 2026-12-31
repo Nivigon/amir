@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 31-12-2026 | Een geworpen speer in de rug telt 1,5 keer, met het getal erboven, en je speer uit Reiniers rug trekken doet 2,5 in plaats van 2. 1,5 in plaats van 1,25 is advies van Claude: met 1,25 kost een bandiet van 3 levens nog steeds drie worpen. Bazen doen niet mee (keuze van Claude) | Tom wil speerwerpen iets meer belonen en met een speer makkelijker tegen elites kunnen vechten | notities/speer.md |
 | 31-12-2026 | De hartjes rechtsboven staan naast de sneltoets T van de notities, niet eronder | De T bedekte een stuk van het derde hartje; Tom koos dit op beeld | notities/designer-notities.md |
 | 31-12-2026 | De winkels met diepte van Duka en Bibi Shani staan in de echte levels (Ishmul, Kofara, The Raid en wat daarop doorbouwt) en zijn voortaan de standaard voor een huis van Ishmul, een huis van Kofara en een koepelhut. Bij een nieuw soort gebouw eerst overleg met Tom over hoe de winkel wordt. The Clay City en oudere testlevels houden de oude winkel (keuze van Claude) | Tom, na het spelen van Stad 28 | notities/kamers.md |
 | 31-12-2026 | De lucht en de stad in de verte voor na een wissel van dag naar nacht worden tijdens de winkel en de pauze in stukjes klaargemaakt, met hetzelfde beeld | Tom vroeg of er nog lag te verbeteren was; de wissel gaf op zijn computer een hapering van 0,7 seconde in Ishmul | notities/multiplayer.md |
