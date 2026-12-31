@@ -3023,10 +3023,11 @@ async function geheimProef(R){
 // ver weg is: per beeldpunt het donkerste en lichtste dat het water, de vogels en het licht er zelf van maken. Dan doet de gast alles wat hij kan
 // (en stuurt elk bericht met een beeld of klank) en telt de proef de punten die daar ruim buiten vallen
 async function schuilProef(R){
-  const [H, G] = R, wapen = opt('--wapens', '').split(',')[1] || 'speer', deel = opt('--deel', 'alles');   // --deel aanval, toetsen of berichten
+  const [H, G] = R, wapen = vuur.includes('gast') ? 'vuur' : stokken.includes('gast') ? 'stok' : 'speer', deel = opt('--deel', 'alles');   // --deel aanval, toetsen of berichten
   for (const r of R) await r.page.evaluate(() => { godMode = true; MPC.reviveNa = 999; });
   await H.page.evaluate(() => { pvp.regels.coop.kivuli = 0; const C = pvp.coop; C.rij = []; C.fase = 'pauze'; C.t = C.pauzeT = 9e9; for (const q of MPC_LIJSTEN) mpcZet(q, []); setInterval(() => { C.rij = []; for (const q of MPC_LIJSTEN) if (!window.__vij) mpcZet(q, []); }, 100); });
   for (const r of R) await r.page.evaluate(() => { wd.boven = true; wd.x = vhX(3 - HAVEN.nul); wd.h = 0; wdDoe('stil', { wacht: 9999 }); });   // de waterdraagster blijft uit beeld
+  meld(await G.page.evaluate(w => (vuurAan() ? 'vuur' : stokAan() ? 'stok' : 'speer') === w, wapen), 'de gast speelt met: ' + wapen);
   const zet = (r, a, y, kijk) => r.page.evaluate(([a, y, kijk]) => { hvG = { fase: null, y0: null }; world = vhX(a - HAVEN.nul); ph = (HAVEN.straat - y) * CHAR_H; vhNeer = false; vhVg = null; camFloor = ph; onGround = true; pvh = 0; jump = null; camEase = null; camVast = true; vhCamZet = true; facing = kijk; }, [a, y, kijk]);
   const erin = () => G.page.evaluate(() => { const S = HAVEN.geheim; hvG = { fase: 'kamer', y0: null }; world = vhX(30.2 - HAVEN.nul); ph = hvGVloer(); camFloor = ph; onGround = true; pvh = 0; jump = null; });
   await H.page.addScriptTag({ content: `window.__meet = (n, wat) => new Promise(klaar => { const c = document.createElement('canvas'), w = c.width = 480, h = c.height = 270, g = c.getContext('2d', { willReadFrequently: true }); let i = 0;
@@ -5582,7 +5583,7 @@ async function elk(H, G){
   if (args.includes('--wapen')){ await wapenProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--wijk')){ for (const [ok, t] of lobby) meld(ok, t); const [van, totM] = opt('--levels', '1-8').split('-').map(n => n - 1); await wijkProef(ramen, opt('--zwaar', 'normal'), van, totM); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--gloed')){ const [van, totM] = opt('--levels', '1-10').split('-').map(n => n - 1); await gloedProef(ramen, van, totM); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
-  if (vuur.length && !args.includes('--ontwapen') && !args.includes('--terug') && !args.includes('--profiel') && !args.includes('--ep')){ await vuurProef(ramen, vuur); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
+  if (vuur.length && !args.includes('--schuil') && !args.includes('--ontwapen') && !args.includes('--terug') && !args.includes('--profiel') && !args.includes('--ep')){ await vuurProef(ramen, vuur); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--shove')){ await shoveProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--sperenzien')){ await sperenZienProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--kivuli')){ await kivuliProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
