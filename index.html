@@ -5353,7 +5353,7 @@ const TAAL_NL = {
   'No amulet yet. An amulet you wear goes here.': 'Nog geen amulet. Hier komt het amulet dat je draagt.', 'Your bag is full: make room first for the amulet you wear.': 'Je tas is vol: maak eerst plaats voor het amulet dat je draagt.',
   'No bag': 'Geen tas', 'Amulet': 'Amulet',
   // ---- de gids in The First Hunt, The Spear en The Blind Strike: zijn wolk is de ondertitel bij de Engelse stem ----
-  'Watch.': 'Kijk.', 'Watch closely.': 'Kijk goed.', 'Go!': 'Start!', 'Ha! Up you get.': 'Ha! Kom, sta op.',
+  'Watch closely.': 'Kijk goed.', 'Go!': 'Start!', 'Ha! Up you get.': 'Ha! Kom, sta op.',
   'Not yet. Look.': 'Nog niet. Kijk.', 
   
   
@@ -40744,10 +40744,11 @@ const MENTOR = {
   // neerkomt (geen ravijn onder de lijn, geen hogere grond); anders mag de sprong door en schuift de rem mee. Wie al dichterbij stond wordt niet
   // teruggeduwd, maar komt niet verder. Loop je er tijdens het voordoen tegenaan, dan zegt hij er iets van (om de beurt,
   // hooguit eens per `opnieuw` s); bij de uitleg niet, want die zegt vaak juist "follow me". Een station met `kijk: false`
-  // (geen "Watch.") is meelopen: daar geen rem bij het voordoen, alleen `voor`.
+  // (geen kijkregel) is meelopen: daar geen rem bij het voordoen, alleen `voor`.
   rem: { afstand: 200, volg: 520, opnieuw: 6, zeg: ['Wait. Watch me first.', 'Not yet. Look.', 'Eyes on me.'] },
   okDuur: 1.5,                                   // zo lang blijft het "goed zo" staan voor hij voordoet
-  kijkDuur: 1.3,                                 // en zo lang "Watch." aan het begin van het voordoen
+  kijkDuur: 1.3,                                 // en zo lang minstens de kijkregel aan het begin van het voordoen (mentorKijk)
+  kijk: ['Watch me.', 'Eyes on me.', 'Watch closely.'],   // die regel, per station de volgende; alle drie ingesproken
   fps: 30,                                       // beelden per seconde van het spoor
   race: { tempo: 0.92, aftel: 0.8, aftelStem: 0.95 },   // aftelStem: de tel als de gids aftelt (Three, two, one, Oya liggen 0,95 s uit elkaar)             // de race: het spoor iets trager dan opgenomen, en de tellen van het aftellen
   val: { uit: 0.25, in: 0.45, zeg: 2.4, stem: 0.45 },        // terug na een val: zwart, open, zo lang zijn grap, en zo laat zijn stem (dan zie je hem lachen)
@@ -40818,12 +40819,22 @@ function mentorFrame(){
   return uit;
 }
 function mentorX(){ const f = mentorFrame(); return f ? f[0] : 0; }
-function mentorSpeel(seg, tempo){ mentor.seg = seg; mentor.f = 0; mentor.tempo = tempo || 1; mentor.fase = 'demo'; mentor.t = 0; mentor.demoX = mentorX(); }
+// wat hij zegt als hij gaat voordoen: `kijk` van het station, anders de volgende uit MENTOR.kijk; '' bij `kijk: false` en in de race
+function mentorKijk(){
+  const st = mentor.def.stations[mentor.i];
+  if (!st || st.race || st.kijk === false) return '';
+  return st.kijk || MENTOR.kijk[(mentor.i + MENTOR.kijk.length - 1) % MENTOR.kijk.length];
+}
+function mentorSpeel(seg, tempo){
+  mentor.seg = seg; mentor.f = 0; mentor.tempo = tempo || 1; mentor.fase = 'demo'; mentor.t = 0; mentor.demoX = mentorX();
+  const f = gidsStemVan(mentorKijk());
+  if (f){ gidsStemSpeel(f); mentor.remZegT = mentor.klok || 0; }   // telt als eerste opmerking van de rem, anders zegt hij het twee keer achter elkaar
+}
 // de rem (MENTOR.rem): waar de speler nu niet voorbij mag, of null als alleen MENTOR.voor geldt
 function mentorRemLijn(m, st, uitgepraat){
   if (m.race || !st) return null;
   const R = MENTOR.rem, ver = Math.min(R.afstand, (st.bij || MENTOR.bij) - 20);   // binnen `bij`, anders wacht hij voor altijd
-  if (m.fase === 'demo' && st.kijk === false) return null;        // een stuk zonder "Watch." is meelopen ("Keep up!")
+  if (m.fase === 'demo' && st.kijk === false) return null;        // een stuk zonder kijkregel is meelopen ("Keep up!")
   if (m.fase === 'demo' && st.valDemo) return (m.demoX == null ? mentorX() : m.demoX) + ver;   // de speerval: niet achter hem aan over het zegel
   if (m.fase === 'demo') return Math.min((m.demoX == null ? mentorX() : m.demoX) + ver, mentorX() + R.volg);
   if (m.fase === 'ok' || (m.fase === 'wacht' && !uitgepraat)) return mentorX() + ver;
@@ -41094,7 +41105,7 @@ function gidsStemLaad(M){
   const zeg = JSON.stringify(M), van = t => zeg.includes(JSON.stringify(t));
   const les = M === TUT_1.mentor ? 'les1' : M === TUT_2.mentor ? 'les2' : Object.keys(GIDS_REGELS).some(t => GIDS_REGELS[t].startsWith('les3') && van(t)) ? 'les3' : null;
   if (!les) return;                                          // een mentor die niet de gids is (de arenameester)
-  const tekst = JSON.stringify([M, MENTOR.rem.zeg, MENTOR.terugSpeer.zeg]);
+  const tekst = JSON.stringify([M, MENTOR.kijk, MENTOR.rem.zeg, MENTOR.terugSpeer.zeg]);
   for (const t in GIDS_REGELS) if (GIDS_REGELS[t].startsWith(les) || tekst.includes(JSON.stringify(t))) gidsStemAudio(GIDS_REGELS[t]);
   for (const st of M.stations) for (const f of [].concat(st.stem || [], st.okStem || [], st.nogStem || [])) if (f) gidsStemAudio(f);
   for (const f of [M.winStem, M.verliesStem, M.aftelStem, ...(M.valStem || [])]) if (f) gidsStemAudio(f);
@@ -42552,7 +42563,7 @@ function mentorTekstNu(){
   if (m.fase === 'ok') return tz(m.ok);
   if (m.fase === 'aftel'){ const n = 3 - Math.floor(m.race.t / mentorAftelTel()); return n > 0 ? String(n) + '...' : tz('Go!'); }
   if (m.race && m.race.go > 0) return tz('Go!');
-  if (m.fase === 'demo') return m.t < MENTOR.kijkDuur && m.def.stations[m.i] && m.def.stations[m.i].kijk !== false ? tz(m.def.stations[m.i].kijk || 'Watch.') : '';
+  if (m.fase === 'demo'){ const k = mentorKijk(); return k && m.t < Math.max(MENTOR.kijkDuur, gidsStemDuur(gidsStemVan(k)) + 0.2) ? tz(k) : ''; }
   if (m.fase === 'race') return '';
   return st ? tz(mentorZegNu(st)) : '';
 }
