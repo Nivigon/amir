@@ -208,7 +208,7 @@ Tower, Ishmul en The Raid; **niet** in The Heist (de konvooien zijn vooraf gemet
   komt hij tot en met ronde 7 dus alleen. De formule van de arena (`arnRondePunten`) rekent hem nog als Reinier. Staan ze allebei aan, dan komt er hooguit een elite per ronde en
   leven er nooit twee: wie moest wachten komt de volgende ronde (`C.eliteWacht`). Dat is een keuze van Claude; `MPC.elitesSamen` op `true` laat ze samen.
 - **De kist** (`buitRol('nando')`, `k.loot.nando`): N'dondo's Chest, met dezelfde inhoud als die van Reinier maar zonder bijl en briefje, en soms
-  Brother's Blade (`BUIT.speer`, 2 op 10, alleen als iemand met de speer meespeelt die het zwaard of Golden Opportunity nog niet heeft). Het team rolt erom (LROL, `w.speer`).
+  Brother's Blade (`BUIT.speer`, 3 op 20, tot 31-12-2026 2 op 10, alleen als iemand met de speer meespeelt die het zwaard of Golden Opportunity nog niet heeft). Het team rolt erom (LROL, `w.speer`).
   Kan niemand het (meer) dragen, dan houdt het de winkel niet tegen (`buitLeeg`). Een gast meldt met `tasHeb` (`go`) of hij hem heeft. In Test 2 valt er niets.
 - **Het beeld van zijn kist** (28-12-2026, `KIST.nando`, gekozen met `kistSoort(k)` op `loot.nando`): de bouw van Reiniers kist, in rood en zand met koperen
   lijnen, een slot in de vorm van de greep van Brother's Blade, zijn blauwe sjerp eromheen en twee werpmessen erachter. 0,56 Amir breed (Reinier 0,8; Tom vond 0,66
