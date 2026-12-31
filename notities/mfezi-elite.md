@@ -1,7 +1,7 @@
 # De Mfezi als elite
 
 De zeldzame amberkleurige cobra (de gewone Mfezi uit Test 119, `MFEZI`, staat in `notities/slangen.md`) als elite, geen baas (regel 12). In het spel sinds
-31-12-2026 in **Mfezi: Test 1** (Elite tests, eigen map, `MFEZI_1`), op verzoek van Tom. Nog niet in Survival, Co-op, de sandbox, de Maker of het Kill Book.
+31-12-2026 in **Mfezi: Test 1** en **Mfezi: Test 2** (Elite tests, eigen map, `MFEZI_1`, `MFEZI_2`), op verzoek van Tom. Test 1 blijft zoals hij is. Nog niet in Survival, Co-op, de sandbox, de Maker of het Kill Book.
 
 ## Hoe het in de code zit
 
@@ -22,13 +22,28 @@ Brinta (`updateBri`, `briRaak`, `briLijf`, `briTeken`), dus alle wapens raken ha
 - **Vluchten**: na drie treffers duikt ze de grond in. 1 tot 2,2 s later bolt de straat op (0,55 s) en schiet ze daar omhoog, voor of achter je, 3,5 tot 4,9 Amir weg
   (`mfeKiesPlek`: vlak, geen gat of trede, binnen `level.mfeVeld`). Een treffer meer dan drie telt niet door, dus ze komt altijd twee keer terug.
 - **Verslagen** na negen treffers: ze strekt zich, sist en verdwijnt in de grond. Geen doodsanimatie (Tom).
-- Het paneel **Mfezi: tune** (`level.mfeTune`) heeft een schuif per getal. Alle getallen zijn een eerste gok van Claude.
+- Het paneel **Mfezi: tune** (`level.mfeTune`) heeft een schuif per getal. Bovenaan **Everything she does: % faster** (`sneller`, 0 tot 25 in stappen van 5, `mfeTempo`): kruipen, waarschuwen, aanvallen, pauzes, de
+  grond in en uit en haar gif in de lucht, alles samen. Plassen drogen gewoon op tijd op. Staat op 0 tot Tom een stand kiest. Alle getallen zijn een eerste gok van Claude.
+
+## Test 2: staartzwiep en dreiging (`level.mfeTwee`)
+
+- **Staartzwiep** (`mfeZwiepBegin`, `mfeZwiepStap`, `MFE.zwiep`): `s.dicht` telt hoe lang je binnen 1,25 Amir blijft. Na 0,45 s begint ze, als ze kruipt, stilstaat of net geraakt is (nooit
+  midden in het spuwen). 0,55 s waarschuwing: ze duikt ineen, kijkt over haar schouder en haar staart trilt. Dan draait ze met haar rug naar je toe en veegt haar staart tot 1,5 Amir voor
+  haar over de straat (0,31 s, versnelt, met stof; Tom na het spelen: "een fractie sneller", was 0,62 en 0,39 s). Een leven en een flinke duw. Erover springen (hoger dan 0,17 Amir) of weglopen kan. Haar kant ligt na een derde van de waarschuwing vast.
+  Daarna ligt ze 1,4 s open: ze blijft raakbaar en een treffer breekt haar herstel niet af. Pas 1,6 s later kan de volgende.
+- De volgorde en het tempo staan als rijen clipbeelden in `MFE.zwiep` (`tell`, `haal`, `terug`), niet in het vel. `punt` in `mfezi.json` is per beeld hoe ver haar staart naar voren ligt.
+- **Dreiging** (`mfeDreigStap`, `mfeDreigStoot`, `MFE.dreig`): een keer per gevecht, als ze voor haar laatste ronde (nog drie treffers) uit de grond komt. 1,8 s: oprichten tot ruim een Amir hoog, kap
+  wijd, drie stoten. Per stoot vallen er vier druppels om haar heen (`d.prik`, een half leven, geen plas) en vliegt er een langs de camera (`mfeCam`, `mfeCamTeken`, raakt niets; bij Simple graphics een in plaats van drie).
+  Ze is dan raakbaar. Daarna `s.woest`: drie keer spuwen, de derde altijd anders dan de tweede, en bijna half zo korte pauzes (`woest`).
+- De extra beelden (`zwiep`, `dreig`) laadt alleen een level met `mfeTwee` (`mfeExtra`).
+- Later misschien: inzakken na de derde treffer (voorstel, nog niet gekozen).
 
 ## Beelden
 
 Per animatie een vel in `enemies/mfezi_elite/` met de maten in `mfezi.json` (`vak`: haar raakvlak en de bek per beeld; `gat`: waar het gat zit; `dx`: hoe ver ze al is).
 `tools/mfezi_elite_bak.py` pakt ze in; de losse beelden staan in de projectmap `snake-oil/elite/spel37/beelden.tar` en komen uit `spel37.py`. Een andere animatie: nieuw vel onder dezelfde naam,
 met `--een <naam> <map>` alleen die ene. `raak` komt uit `snake-oil/elite/pijn/raak38.py`: haar gewone lijf met de pijnkop uit Grok (`097c2af5-d228-4803-9958-3cae7ddad571`) erop.
+`zwiep` komt uit de Grok-clip `a4d4f624-2190-4b93-85dc-97317b4ab75a` (schermbeelden en `snake-oil/elite/zwiep/zwiep39.py`); `dreig` uit de rig, zonder nieuw Grok-beeld (`snake-oil/elite/dreig/dreig40.py`).
 
 **Vloeiend.** Het spel tekent nooit uit een heel vel. `mfeLaad` pakt achter het laadscherm elk beeld los uit (`createImageBitmap`), bijgesneden op zijn kader (`kad` in
 `mfezi.json`, `python3 tools/mfezi_elite_bak.py --kaders` meet ze opnieuw) en op schermmaat. Tekenen uit de vellen gaf bij Tom 35 beelden per seconde en twee hikken van
@@ -42,4 +57,4 @@ opnieuw uit. Nagebootst met 4 GB: 15 keer uitpakken in 20 s (langste 78 ms) werd
 - Kale plekken, een wond en een stukje staart eraf staan niet in het spel: Tom wilde de wonden en schubben voorlopig laten zitten. De schuif **Scales fly off** laat alleen schubben wegspringen en staat uit.
 - In Co-op is ze niet nagerekend: een gast ziet haar niet goed.
 
-Nakijken: `node tools/mfezi_elite_test.js [map] [--deel=gevecht,plas,ontwijk,worp,echt,vuur,beeld]`.
+Nakijken: `node tools/mfezi_elite_test.js [map] [--deel=gevecht,plas,ontwijk,worp,echt,vuur,zwiep,dreig,beeld]` (`zwiep` en `dreig` in een eigen run, die laden Test 2).
