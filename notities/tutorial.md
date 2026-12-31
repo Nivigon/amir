@@ -70,7 +70,8 @@ Hunt geeft het winscherm "Next: The Spear". `onsterfelijk: true`: een beet doet 
   `speer` is gedaan zodra `spear` waar is.
 - `eis` telt nu: `mentorEvent` hoogt op, `eisN` zegt hoe vaak (standaard 1). De lage zwaai meldt `zwaai` (in
   `startSweep`). `F` is een toets in de wolk.
-- `golven` op een station (`mentorGolven`): is hij uitgepraat en staat de speler bij hem, dan komen de slangen per golf
+- `golven` op een station (`mentorGolven`): is hij uitgepraat en is de speler een keer bij hem geweest (`G.bij`, weglopen mag daarna; tot
+  31-12-2026 moest hij blijven staan, en dan kwam de slang nooit), dan komen de slangen per golf
   net buiten beeld van rechts (achter de speler), `{n, tussen, speed}`. Een golf weg: `golfZeg` (per golf), of `dubbel`
   als ze binnen 0,5 s vielen (een zwaai), na `golfPauze` (1,8 s) de volgende. Na de laatste is de eis `golven` gedaan.
   Met `beide: true` komt de tweede slang van links (`later`: zoveel verder weg, voor een andere timing): de lage zwaai
@@ -173,6 +174,7 @@ De gids praat in alle drie de lessen: ingesproken regels uit ElevenLabs, in `des
 - De uitleg klinkt pas als de speler binnen `GIDS_STEM.bij` van hem is, een keer per station (na een val niet opnieuw).
 - Hij gaat pas verder (het "goed zo" en voordoen) als hij uitgepraat is, en zegt `nog` niet door zijn uitleg heen. Het
   "goed zo" blijft minstens zo lang staan als `okStem` duurt.
+- Komt een regel niet binnen (staat het geluid `GIDS_STEM.hang` s stil), dan gaat de les door zonder stem (`gidsStemHang`).
 - Nooit twee regels tegelijk; bij pauze stil en daarna verder; buiten het level weg (`gidsStemStap`, elk beeld). De
   regels tellen mee in `PRAAT_STEMMEN`, zodat Amir er niet doorheen roept.
 - Niet achter het laadscherm: zolang `laadWacht` loopt begint hij niet, en een regel die al klinkt pauzeert.
@@ -230,11 +232,15 @@ in `mentor_spoor.json` en `gids.json` (en in die van The Spear en The Blind Stri
 - **Stuk 5, de sprint**: diep inzakken als een loper in zijn startblok (`startblok`), in een ruk weg, en laag afremmen met zijn hand aan
   de grond. 3,8 s. In het oude spoor gleed hij hier 1,6 s staand door.
 - **Stuk 6, het ravijn**: dezelfde start, een lage laatste pas en dan dezelfde sprong; in de lucht altijd `sprong`, nooit `groot`. 4,2 s.
-- Alleen de race is nog het gewone spoor. Een stuk erbij is een functie in `SPOREN` (per spoor de stukken).
+- **Stuk 7, de race** (goedgekeurd door Tom, 31-12-2026): dezelfde bewegingen, maar hij rent door. De hurk voor een sprong is 0,13 s en de
+  landing 0,2 s; het kruipen (6,25 per beeld) wint die tijd terug, dus hij is met 10,1 s net zo snel over de streep als eerst (10,2). Letterlijk
+  overgenomen zou hij er 12,5 s over doen. Na de streep landt hij diep, loopt uit en draait om. Tijdens het aftellen draait hij om en zakt
+  hij in zijn startblok: `aanloop` op het stuk is het aantal beelden daarvan (`mentorPos` telt terug vanaf Go!).
+- Een stuk erbij is een functie in `SPOREN` (per spoor de stukken).
 - **Omdraaien** (goedgekeurd door Tom, 29-12-2026): echte stappen op zijn plek, uit een eigen Grok-clip. `tools/gids_draai.py` maakt er twee
   vellen van: `draai` (na het rennen, van links naar rechts, 0,87 s) en `draai_b` (voor hij vertrekt, 0,7 s; het spel spiegelt hem, dus het licht
   zit aan de andere kant). In `gids_timing.py` zijn dat `vertrekken` en `aankomen`; elk stuk werd er zo'n 1,4 s langer van. Midden in de speerval
-  draait hij niet om (`rechtop`), en de race heeft geen draai. Samen 0,54 MB. Na `gids_bouw.py` zonder argumenten zijn de twee vellen uit
+  draait hij niet om (`rechtop`). Samen 0,54 MB. Na `gids_bouw.py` zonder argumenten zijn de twee vellen uit
   `gids.json` weg: draai dan `gids_draai.py` opnieuw, voor `gids_timing.py`.
 - Open: tussen rennen en inzakken zit geen tussenbeeld.
 
