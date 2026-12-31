@@ -5,6 +5,9 @@ gevecht jaagt hij met je mee. **Stand:** een zeldzame drop van Joyembe in
 **Joyembe: Test 2** (speer), en bij de vuurspuwer standaard aan in **Mwenge 14: Ring of Ravens** (`VUUR_14`) en met de sandboxknop **Raven** (`#sbraaf`, `sbRaaf`). Meer dan de jager doet de ring niet: rare krijgt geen extra bonus.
 
 Nog te bouwen: de drop in Survival en Co-op (alles behalve de tutorial en The Back Streets).
+Tot dan kan alleen de designer hem in Survival solo krijgen: het vinkje "Start with the Ring of Ravens (designer)" in de lobby, blok Shop
+(`pvp.inst.coop.beginRaaf`, nagekeken door `mpStart`, `mpcBeginRaaf` doet hem om). Met elk wapen, ook na opnieuw starten en naast de Iron Ring; telt
+niet voor de highscores (`DSV.ooit`). Nakijken: `node tools/ring_raaf_survival_test.js [uitmap] [--wapen speer|stok|vuur]`.
 
 ## De ring en de drop (`RING`, `joyRingStap`)
 
@@ -72,7 +75,7 @@ Nieuwe beelden van de raaf: eerst de knipper, dan de punten, dan dit script.
   poten) uit `jager.json`; het gewone vliegen is `opzij` van de raven in Kofara. Geluid: `sounds/raaf/`, volumes in `ROSA.jaag.geluid`.
 - `rosaLaad` roept `laadNodig('koe')`: anders gooit `koeVrij` de beelden van de raven tijdens het laden weg en blijft het laadscherm 40
   seconden staan.
-- Bekend: draait Amir zich om terwijl de raaf neerstrijkt, dan springt de raaf in een beeld mee om. In Co-op is de jager nog niet gebouwd.
+- Bekend: draait Amir zich om terwijl de raaf neerstrijkt, dan springt de raaf in een beeld mee om. In Co-op met meer spelers is de jager nog niet gebouwd (`rosaJaagStap` stopt daar), in Survival solo jaagt hij wel.
 
 ## Keuzes
 

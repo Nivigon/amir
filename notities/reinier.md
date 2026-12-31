@@ -221,7 +221,7 @@ aan te pakken zijn. Volgorde, elk punt met een sandboxknop om oud en nieuw te ve
 2. **Zijn rug.** Solo: een getimede rol langs hem heen en dan zijn rug; de speer telt daar dubbel, met de stokken
    wankelt hij bij de tweede klap.
    **Gebouwd** (`REI.rug`, sandboxknop **Back**, `hitReinier(s, soort)` met soort `steek`, `stok`, `worp` of `zwaai`):
-   in zijn rug (Amir aan de kant waar hij niet naar kijkt) telt een steek of worp `rug.speer` (2), met de crit-flits; het
+   in zijn rug (Amir aan de kant waar hij niet naar kijkt) telt een steek of worp `rug.speer` (2), met de crit-flits en het getal ×2 boven zijn hoofd (`schadeGetal`); het
    strafvenster telt niet nog eens bovenop. Met de stokken telt elke klap 1, en een tweede klap in zijn rug binnen
    `rug.stokTussen` (1 s) laat hem wankelen met een traag antwoord (`gok.na.traag`). Een eerste klap in zijn rug draait
    hem niet meteen om: dat doet hij pas als hij terugkapt, zodat de tweede klap ook in zijn rug valt. In een aanval
@@ -230,7 +230,7 @@ aan te pakken zijn. Volgorde, elk punt met een sandboxknop om oud en nieuw te ve
    zijn bijl los, en 1,4 s na de zwaai): zo lang draait hij pas om na `achterTijdKwijt` (1 s) achter hem in plaats van
    `achterTijd` (0,3 s). Daarna haalt hij snel uit zoals altijd.
    Verschoven naar stap 3, omdat het de speer die blijft steken nodig heeft: een speer in zijn rug maakt hem 3 s razend
-   (wie dan dichtbij komt krijgt de rondslag; wegrollen of springen helpt), daarna trekt E de speer eruit: 2 schade, een
+   (wie dan dichtbij komt krijgt de rondslag; wegrollen of springen helpt), daarna trekt E de speer eruit: 2,5 schade, een
    flinke bloedspat en 4 s trager.
 3. **De speer in zijn lijf.** Een geworpen speer blijft steken (de tekening van `BAV_VALSPEER`; die is per beeld van de
    baviaan ingemeten, voor Reinier moet het per set of met een vast punt op het lijf). Ook de speer in zijn rug uit stap 2
@@ -259,7 +259,7 @@ aan te pakken zijn. Volgorde, elk punt met een sandboxknop om oud en nieuw te ve
      of wegrollen). Daarna staat hij `moe` 1,6 s op adem te komen: hij draait niet om (en `s.kwijt`), alleen wie voor hem in
      bereik staat krijgt een aanval. Dat is het raam om achter hem te komen; ook als zijn bijl vastzit (`reiOpen`) kan het.
    - E vasthouden achter hem (binnen `trekAf` 190 van zijn lijf, op zijn hoogte, een E met een ring boven zijn rug,
-     `reiSpeerTrek`, `reiTrekKan`): hij staat stil en de speer schuift eruit, na `trek` 0,5 s is hij los: `trekSchade` 2,
+     `reiSpeerTrek`, `reiTrekKan`): hij staat stil en de speer schuift eruit, na `trek` 0,5 s is hij los: `trekSchade` 2,5 (tot 31-12-2026 2) met het getal boven zijn hoofd,
      een flinke spat met de crit-flits, nog `traagNa` 4 s trager, hij wankelt met een traag antwoord, en de speer is weer van
      Amir (hand leeg: in je hand; anders op je rug; rug vol: los naast hem). E te vroeg los of weglopen: hij zit er nog in.
    - De soort blijft van jou (02-12-2026): een speer in zijn lijf, een speer die zijn draaizwaai uit je hand slaat
