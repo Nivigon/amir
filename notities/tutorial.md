@@ -375,8 +375,8 @@ Test: `node tools/slangles_test.js [uitmap]`.
 
 Een station met `leer: '<id van het vak in BALK>'` laat eerst de kaart `#leerkaart` zien (`LEER.duur` 2,9 s), dan vliegt het teken naar zijn
 vak op de actiebalk. Tot dat moment staat het vak er niet (`leerZiet`) en zwijgt de gids; Amir kan gewoon lopen. Alles loopt op de klok van het spel
-(`leerStap` in `mentorUpdate`). Nu: `rol` (The First Hunt), `zwaai` (The Spear), `stof`, `fullcircle` en `rolworp` (The Blind Strike). De
-laatste twee hebben alleen in de les een vak. `balkNiet` in een level verbergt vakken die nog niet aan de beurt zijn. Doe je de ability, dan licht zijn
+(`leerStap` in `mentorUpdate`). Nu: `rol` (The First Hunt), `zwaai` en `worp` (The Spear), `stof`, `fullcircle` en `rolworp` (The Blind Strike). De
+worp, Full Circle en de rolworp hebben alleen in de lessen een vak. `balkNiet` in een level verbergt vakken die nog niet aan de beurt zijn. Doe je de ability, dan licht zijn
 vak op met zijn naam (`leerDeed`). In de tekstwolk krijgt elke naam uit `LEER_NAAM` een gouden balkje, ook de Nederlandse. Een nieuwe ability: een
 regel in `LEER`, het vak in `BALK`, `leer` op het station, zijn namen in `LEER_NAAM` en de teksten in `TAAL_NL`. Op de telefoon is er geen kaart.
 Test: `node tools/leer_test.js [uitmap]`.

@@ -9,7 +9,7 @@ const srv = http.createServer((q, r) => { const p = path.join(ROOT, decodeURICom
   fs.readFile(p, (e, d) => { if (e){ r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': TYPES[path.extname(p)] || 'application/octet-stream' }); r.end(d); }); }).listen(0, async () => {
   if (uit) fs.mkdirSync(uit, { recursive: true });
   const b = await chromium.launch();
-  for (const [naam, n, ids, nl] of [['The First Hunt', 0, ['rol']], ['The Spear', 1, ['zwaai'], true], ['The Blind Strike', 2, ['stof', 'fullcircle', 'rolworp']]]){
+  for (const [naam, n, ids, nl] of [['The First Hunt', 0, ['rol']], ['The Spear', 1, ['zwaai', 'worp'], true], ['The Blind Strike', 2, ['stof', 'fullcircle', 'rolworp']]]){
     const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
     p.on('pageerror', e => meld(false, naam + ': fout in de pagina: ' + e.message));
     p.on('response', r => { if (r.status() === 404) meld(false, '404 ' + r.url()); });
@@ -21,7 +21,7 @@ const srv = http.createServer((q, r) => { const p = path.join(ROOT, decodeURICom
       await p.evaluate(([n, taal]) => { if (taal === 'nl') taalZet('nl'); setLevel(n, TUT_LEVELS); runReset(); beginPlay('normal'); }, [n, taal]);
       await p.waitForFunction(() => !laadWacht && mentor && mentor.spoor && running, null, { timeout: 60000 }); await p.waitForTimeout(500);
       const begin = await vakken(); meld(!ids.some(i => begin.includes(i)), naam + ': aan het begin staat er nog geen vak voor ' + ids.join(', ') + ' (' + begin + ')');
-      if (n === 0) meld(!begin.includes('zwaai'), naam + ': zonder speer geen lage zwaai op de balk');
+      if (n === 0) meld(!begin.includes('zwaai') && !begin.includes('worp'), naam + ': zonder speer geen lage zwaai en geen worp op de balk');
       for (const id of ids){
         await p.evaluate(id => { const m = mentor, S = m.def.stations, i = S.findIndex(s => s.leer === id); let k = -1;
           for (let j = 0; j < i; j++) if (S[j].seg != null) k = S[j].seg;
