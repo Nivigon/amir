@@ -18,7 +18,7 @@ const zeg = (ok, naam, uit) => { if (!ok) mis++; console.log((ok ? 'OK    ' : 'F
   const foto = async k => { if (shots){ fs.mkdirSync(shots, { recursive: true }); await p.screenshot({ path: path.join(shots, k + '.png'), scale: 'css' }); } };
   await p.goto(url + '/index.html'); await p.waitForFunction(() => typeof setLevel === 'function' && typeof STAD_26 === 'object'); await p.waitForTimeout(6000);   // het menu haalt eerst Amir binnen
   zeg(await p.evaluate(() => TEL_LICHT), 'het toestel telt als telefoon'); await foto('0_menu');
-  await p.evaluate(() => showMenu('menuLab')); n = 0; mb = 0; await p.tap('#btnStad'); await p.waitForTimeout(800); await foto('1_keuze');
+  await p.evaluate(() => showMenu('menuLab')); n = 0; mb = 0; await p.tap('#btnStad'); await p.tap('#stadKnoppen [data-plek=Kofara]'); await p.waitForTimeout(800); await foto('1_keuze');
   zeg(await p.evaluate(() => level.name === STAD_26.name), 'City tests zet groot Kofara klaar');
   await p.tap('#btnplayStad'); await p.waitForTimeout(800); await foto('2_na_play');
   zeg(await p.evaluate(() => startEl.classList.contains('off') && !document.getElementById('duokeuze').classList.contains('on')), 'Play begint meteen, zonder keuzescherm');
