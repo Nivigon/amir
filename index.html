@@ -2232,6 +2232,7 @@
   #praatkeus .invdoos{display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 22px;border-radius:14px;
     background:rgba(52,34,20,.96);border:2px solid #8a6a44;box-shadow:0 10px 40px rgba(0,0,0,.5);text-align:center}
   #praatkeus strong{font-size:22px;font-weight:800;max-width:420px}
+  #praatkeus em{font-size:16px;color:rgba(242,232,213,.85)}
   #praatkeusvakken{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
   #praatkeus .kistvak{width:150px;justify-content:center}
   #praatkeus small.kisttip{font-size:11px;color:rgba(242,232,213,.6)}
@@ -59827,7 +59828,7 @@ function wkkNaTeken(){ const L = wkk.na; wkk.na = []; if (!wkkAan()) return; for
 function wkkImg(src){ return wkk.imgs[src] || (wkk.imgs[src] = loadQuiet([src])); }
 function wkkKan(){
   if (pvp && (pvp.dw || !mpWinkelAan())) return false;   // buiten Co-op (pvp null) mag het ook: de winkelstaat wkSolo
-  if (pvp && kiv.tempel && kiv.mijnUI) return true;            // Kivuli bij de tempel: zijn mantel, buiten de winkelkamer
+  if ((pvp || kiv.poort) && kiv.tempel && kiv.mijnUI) return true;            // Kivuli bij de tempel: zijn mantel, buiten de winkelkamer
   if (pvp && shaniWaar.mijnUI) return true;                     // Bibi Shani: haar riem, waar ze ook staat
   if (shaniWaar.mijnUI && kwShaniHier()) return true;           // en in haar eigen kamer, ook alleen (KW)
   if (jerWaar.mijnUI) return true;                              // Jeradi: zijn kistje, ook in de sandbox
@@ -59838,7 +59839,7 @@ function wkkAan(){ return wkk.aan && winkelUIAan; }
 function wkkWaar(q){ return q.stand ? 'supplies' : WKK.waar[q.k]; }   // een amulet (alleen te verkopen) ligt bij de Supplies
 function wkkOuder(q){ return q.eis && !WKK.waar[q.k] ? q.eis : null; }
 function wkkZichtbaar(q){
-  if (!pvp && !WK_SOLO_WAAR.includes(q.k) && !(q.shani && shaniWinkelAan())) return false;   // buiten Co-op: alleen de kalebas, de speer en het gif, en bij Bibi Shani in haar kamer haar eigen spullen (KW)
+  if (!pvp && !WK_SOLO_WAAR.includes(q.k) && !(q.shani && shaniWinkelAan()) && !(kiv.poort && kiv.mijnUI)) return false;   // buiten Co-op: alleen de kalebas, de speer en het gif, en bij Bibi Shani in haar kamer haar eigen spullen (KW)
   if (!mpcWinkelVoorMij(q)) return false;
   if (kiv.aan && kiv.mijnUI && !kiv.voorraad.includes(q.k)) return false;   // bij Kivuli: alleen wat hij nog heeft
   if (marktNu() && q.k === 'speer') return false;                             // je begint het volgende level toch met een volle hand en rug (MARKT)
@@ -60165,6 +60166,9 @@ function kivBesluit(ep, tempel){
   }
   const versie = keus === 4 ? kivZak('versie', [1, 2, 3]) : keus;
   const dk = R.kivDuka || 0, duka = dk === 1 ? true : dk === 2 ? false : kivZak('duka', [true, false]);
+  return { v: versie, duka, voorraad: kivVoorraad(pvp.spelers ? pvp.spelers.length : 1) };
+}
+function kivVoorraad(spelers){
   // zijn voorraad: de kalebas, en 2 of 3 dingen zonder eis (geen upgrades, geen Give gold); zijn eigen spullen komen later
   // de grote spullen (ISLOT.basis) zitten niet in de gewone pool: bij een bezoek uit een dubbele knikkerzak (KIV.groot, 2 op 6)
   // heeft hij er een bij, welke uit een eigen zak; ze vallen verder uit de kist van een elite (BUIT.groot)
@@ -60172,9 +60176,9 @@ function kivBesluit(ep, tempel){
   for (let i = pool.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
   const groot = kivZak('groot', KIV.groot) ? [kivZak('grootSoort', ISLOT.dingen.filter(k => ISLOT.basis[k]))] : [];
   // 2 of 3, en nooit minder dan er spelers zijn: ieder moet er een kunnen kopen (Tom, 24-12-2026); met een groot ding en de kalebas past dat op de zes haken
-  const eigen = pool.slice(0, Math.max(2 + kivZak('aantal', [0, 1]), pvp.spelers ? pvp.spelers.length : 1)), ward = wardKivTrek();
+  const eigen = pool.slice(0, Math.max(2 + kivZak('aantal', [0, 1]), spelers)), ward = wardKivTrek();
   if (ward) eigen[eigen.length - 1] = MPC_WINKEL.find(q => q.ward === ward).k;   // heel soms een slapend amulet (WARD.kiv) in plaats van een van zijn gewone spullen
-  return { v: versie, duka, voorraad: ['kalebas', ...eigen, ...groot] };
+  return ['kalebas', ...eigen, ...groot];
 }
 function kivLaad(){
   if (KIV.frames) return;
@@ -60344,7 +60348,7 @@ function kivVertrek(){
 // speler koopt er een (islotKivKoop bij jezelf, kiv.had per speler); kivBesluit zorgt dat er voor iedereen een is. De kalebas
 // is er een voor het hele team en telt niet als je ding. Ook bij de tempel van The Raid.
 function kivWegUit(k, p){
-  const E = pvp && pvp.coop && pvp.coop.kivEp, ikZelf = p === pvp.mij;
+  const E = pvp && pvp.coop && pvp.coop.kivEp, ikZelf = p === islotMij();
   // een episode: ieder begint zijn bezoek pas als hij zelf binnenkomt (kivEpBinnen). Wat al weg is of wie al kocht staat daarom ook in kivEp
   if (E && pvp.coop.ep && E.kv){
     const j = E.kv.voorraad.indexOf(k); if (j >= 0) E.kv.voorraad.splice(j, 1);
@@ -60363,7 +60367,7 @@ function kivWegUit(k, p){
   if (winkelUIAan && kiv.mijnUI) mpcWinkelToon();
 }
 // niemand kan nog iets kopen: alles is op, of de kalebas is weg en iedere speler heeft zijn ene ding. Dan gaat hij eerder weg
-function kivOp(){ return !kiv.voorraad.length || (!kiv.voorraad.includes('kalebas') && pvp.spelers.every(p => kiv.had[p])); }
+function kivOp(){ return !kiv.voorraad.length || (!kiv.voorraad.includes('kalebas') && (pvp ? pvp.spelers : [0]).every(p => kiv.had[p])); }
 // na zijn vertrek: Duka komt uit de achterkamer, of niet
 function kivDukaKomt(){
   if (!kiv.duka || kiv.dukaFase) return;
@@ -62905,6 +62909,7 @@ function kivKelderStart(kv){
   kiv.gezegd.binnen = true; kivZet('kapStil'); kivKlokToon();
 }
 function kivKelderStap(dt){
+  if (kiv.poort){ vhpWinkelStap(dt); return; }
   if (!vhAan() || kiv.fase === 'uit'){ kivStart(null); return; }
   kiv.x0 = kiv.x = vhkX(VKELDER.volk.kivuli.x); kiv.h = 0; kiv.inT = Math.min(1, kiv.inT + dt / 0.9);
   if (!vhkNu()) return;                              // hij wacht met zijn verhaal tot er iemand beneden is
@@ -62967,7 +62972,7 @@ function kivTempelPos(m){
 }
 // E bij hem, bovenop het plateau
 function kivTempelBij(){
-  if (!kiv.aan || !kiv.tempel || !kivKanPraat() || dead || kiv.verstopt || (kiv.schuilA != null && kiv.schuilA < 0.5)) return false;
+  if (!kiv.aan || kiv.poort || !kiv.tempel || !kivKanPraat() || dead || kiv.verstopt || (kiv.schuilA != null && kiv.schuilA < 0.5)) return false;
   return Math.abs(world - kiv.x) <= KIV.bij && Math.abs(ph - kiv.h) <= 14;
 }
 function kivTempelE(){
@@ -62976,7 +62981,7 @@ function kivTempelE(){
 }
 // tekenen: na de tempel, achter de personages
 function kivTempelTeken(groundY, scale, cx){
-  if (!kiv.aan || !kiv.tempel || kiv.uit) return;
+  if (!kiv.aan || !kiv.tempel || kiv.uit || kiv.poort) return;   // poort: de kelder tekent hem zelf (vhpVoor)
   kivSfeerTik();
   const fr = kivFrame(); if (!fr) return;
   const A = CHAR_H * scale, voet = groundY - kiv.h * scale + 0.02 * A, a = (kiv.inT == null ? 1 : kiv.inT) * (kiv.schuilA == null ? 1 : kiv.schuilA);
@@ -63014,14 +63019,20 @@ function dukaZegTeken(groundY, scale, cx){
   kivWolk(cx + (dukaX(w) - world), groundY + 0.04 * A - A * DUKA.tall - 10, dukaZeg.tekst, t);
 }
 // een tekstwolkje boven een hoofd, met een puntje naar beneden
-function kivWolk(x, y, tekst, t, n, tril = 0){   // tril: de letters beven zoveel px (VHN). n: alleen de eerste n letters (de tekst bouwt op, AM_TK); de ballon heeft meteen zijn volle maat
+function kivWolk(x, y, tekst, t, n, tril = 0, kop = ''){   // kop: een schuine regel erboven, hoe hij kijkt (VHP); tril: de letters beven zoveel px (VHN). n: alleen de eerste n letters (de tekst bouwt op, AM_TK); de ballon heeft meteen zijn volle maat
   ctx.save();
   ctx.globalAlpha = Math.min(1, t / 0.3);
   ctx.font = '19px "Bree Serif", Georgia, serif';
   const woorden = tekst.split(' '), regels = []; let r = '';
   for (const wd of woorden){ const p = r ? r + ' ' + wd : wd; if (ctx.measureText(p).width > 250 && r){ regels.push(r); r = wd; } else r = p; }
   regels.push(r);
-  const lh = 23, B = Math.max(...regels.map(s => ctx.measureText(s).width)) + 28, H = regels.length * lh + 16;
+  const kops = []; let kb = 0; if (kop){
+    ctx.font = 'italic 16px "Bree Serif", Georgia, serif'; r = '';
+    for (const wd of kop.split(' ')){ const p = r ? r + ' ' + wd : wd; if (ctx.measureText(p).width > 270 && r){ kops.push(r); r = wd; } else r = p; }
+    kops.push(r); kb = Math.max(...kops.map(s => ctx.measureText(s).width)); ctx.font = '19px "Bree Serif", Georgia, serif';
+  }
+  if (kops.length && n === 0) regels.length = 0;       // eerst alleen hoe hij kijkt, de ballon groeit als hij praat
+  const lh = 23, kh = kops.length ? kops.length * 20 + (regels.length ? 5 : 0) : 0, B = Math.max(kb, ...regels.map(s => ctx.measureText(s).width)) + 28, H = regels.length * lh + 16 + kh;
   // binnen beeld houden: de ballon schuift naar binnen, het puntje blijft boven de spreker (Tom, 25-11-2026)
   const m = ctx.getTransform(), sx = m.a || 1, sy = m.d || 1, rnd = 10;
   const links = (0 - m.e) / sx + rnd, rechts = (cv.width - m.e) / sx - rnd, boven = (0 - m.f) / sy + rnd;
@@ -63036,6 +63047,7 @@ function kivWolk(x, y, tekst, t, n, tril = 0){   // tril: de letters beven zovee
   ctx.fill(); ctx.stroke();
   ctx.fillStyle = 'rgba(246,232,200,1)'; ctx.fillRect(px - 8, y0 + H - 3, 16, 4);
   ctx.fillStyle = '#2e1a0c'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  if (kh){ ctx.font = 'italic 16px "Bree Serif", Georgia, serif'; ctx.fillStyle = '#7a4f2c'; kops.forEach((s, i) => ctx.fillText(s, mx, y0 + 9 + i * 20)); ctx.font = '19px "Bree Serif", Georgia, serif'; ctx.fillStyle = '#2e1a0c'; y0 += kh; }
   if (n == null || n >= tekst.length) regels.forEach((s, i) => ctx.fillText(s, mx + (tril && Math.sin(stadNu() * 43 + i) * tril), y0 + 8 + i * lh + (tril && Math.sin(stadNu() * 59 + i * 2) * tril * 0.7)));
   else {                                               // links vanaf waar de volle regel begint, zodat niets verschuift
     ctx.textAlign = 'left';
@@ -63360,7 +63372,7 @@ function kivDonkerNa(G, groundY, scale, cx){
 // zijn muziek: fade in zodra hij er is, de gewone muziek zakt weg, fade uit als hij weg is (50 ms klok, ook buiten de winkel)
 function kivMuzStap(){
   const S = kivSfeer, a = S.muz, K = KIV.sfeer.muz; if (!a || a._weg) return;
-  const wil = kivSfeerWil() && (!kiv.tempel || kiv.mijnUI) && wantSound && started;   // bij de tempel (The Raid) alleen met zijn mantel open: geen winkeldeuntje midden in een ronde
+  const wil = (kivSfeerWil() && (!kiv.tempel || kiv.mijnUI) || vhpMuziek()) && wantSound && started;   // bij de tempel (The Raid) alleen met zijn mantel open: geen winkeldeuntje midden in een ronde
   S.m = wil ? Math.min(1, S.m + 0.05 / K.in) : Math.max(0, S.m - 0.05 / K.uit);
   if (S.m > 0.001){
     if (a.paused){ try { const p = a.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
@@ -69365,15 +69377,15 @@ function wardKeusToets(e){
 // te koop "Ask about the amulet" of "Trade", bij Duka met Veteran's Axe "Shop" of de bijl geven. Klik, of 1, 2; Escape of
 // E sluit, weglopen ook (bij() wordt onwaar). Elke keuze kijkt zelf nog of hij kan (de stand kan intussen veranderd zijn).
 let praatKeusAan = false, praatKeusBij = null, praatKeusOpties = [];
-function praatKeusOpen(titel, opties, bij){
+function praatKeusOpen(titel, opties, bij, verhaal){   // verhaal: een schuine regel onder de naam (wat je ziet gebeuren)
   let el = document.getElementById('praatkeus');
   if (!el){
     el = document.createElement('div'); el.id = 'praatkeus';
-    el.innerHTML = '<div class="invdoos"><strong></strong><div id="praatkeusvakken"></div>'
+    el.innerHTML = '<div class="invdoos"><strong></strong><em></em><div id="praatkeusvakken"></div>'
       + '<small class="kisttip">Click or press 1, 2 &middot; Escape: never mind</small></div>';
     invUIEl.parentNode.appendChild(el);
   }
-  el.querySelector('strong').textContent = titel;
+  el.querySelector('strong').textContent = titel; const em = el.querySelector('em'); em.textContent = verhaal || ''; em.style.display = verhaal ? '' : 'none';
   const vak = el.querySelector('#praatkeusvakken'); vak.innerHTML = '';
   opties.forEach((o, i) => {
     const b = document.createElement('button'); b.className = 'kistvak';
@@ -73552,6 +73564,7 @@ function vhkE(px, hh){
 }
 function vhkLuikOpen(){ vhkLuik = true; deurSlamSpeel(); }
 function vhkPraat(k){
+  if (vhnLv() && vhnS.poort && k === 'kivuli'){ vhpPraat(); return; }
   const n = k === 'jeradi' ? kivZak('vhkJer', ['groet_moe', 'groet_dichterbij']) : null;
   vhkZeg.wie = k; vhkZeg.tekst = n ? JER_STEM.tekst[n] : kivZak('vhkKiv', ["Psst. Over here. Don't be shy.", 'Nothing for sale yet. Come back later, friend.', 'Quiet down here. I like quiet.']);
   vhkZeg.t = 2.4 + vhkZeg.tekst.length * 0.045;
@@ -73724,7 +73737,7 @@ const VHN = {
 };
 function vhnLv(){ return !!(level && level.verfhof && level.verfhof.nieuweKelder); }
 function vhnNu(x){ return vhnLv() && vhkNu(x); }
-function vhkVolkX(k){ return vhkX(vhnLv() ? VHN.volk[k] : VKELDER.volk[k].x); }
+function vhkVolkX(k){ return vhkX(vhnLv() ? (vhnS.poort && k === 'kivuli' ? vhpKiv().x : VHN.volk[k]) : VKELDER.volk[k].x); }
 let vhnIms = null;                                   // de beelden van Jalusi, en van Kivuli en Jeradi wat ze in hun gesprek doen
 function vhnLaad(){
   for (const n of ['achter', 'achterwand', 'vloer', 'voor', 'tafel', 'lamp', 'zij', 'rat']) vhIm(VHN.dir + n);
@@ -73759,7 +73772,7 @@ function vhnPlan(){
     R('jalusi', d + 16.35, d + 18.5, 'jalusi_toch', d + 16.45, "...aren't we?", { tril: 1.5, klein: 0.78 }) ] });
 }
 const vhnS = { t: -1, wacht: 0, tafelT: 0, in: false, jal: null, ims: {}, naar: {}, munt: -1, regel: null, rat: null, ratW: 3, ratIn: false, snd: {}, nu: null };
-function vhnBegin(){ vhkWie = ['jeradi', 'kivuli']; vhkLuik = true; vhkZeg.t = 0; vhnS.in = false; vhnStil(); }
+function vhnBegin(){ vhnS.poort = null; vhnS.was = null; vhpKnopWil = false; if (vhpVolgt()) vhpLaad(); vhkWie = ['jeradi', 'kivuli']; vhkLuik = true; vhkZeg.t = 0; vhnS.in = false; vhnStil(); }
 function vhnStil(){ for (const k in vhnS.snd) try { vhnS.snd[k].pause(); } catch (e) {} vhnS.nu = null; }
 function vhnSpeel(n, a, vol){
   if (!wantSound) return;
@@ -73767,9 +73780,9 @@ function vhnSpeel(n, a, vol){
   const S = VHN.stem, u = Math.max(0, Math.min(1, (Math.abs(vhkA(world) - a) - S.ver[0]) / (S.ver[1] - S.ver[0])));
   try { s.currentTime = 0; s.volume = vol * (1 - (1 - S.vol0) * u); const p = s.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
 }
-function vhnBezig(k){ const P = vhnPlan(), t = vhnS.t; return k === 'kivuli' ? t > P.c - 1.2 && t < P.cb + 1.2 : t > P.d - 1.2 && t < P.g + 2.8; }   // in gesprek: dan is er geen E
+function vhnBezig(k){ if (vhnS.poort) return vhnS.poort.t < vhpPlan().g || !!kiv.poort; const P = vhnPlan(), t = vhnS.t; return k === 'kivuli' ? t > P.c - 1.2 && t < P.cb + 1.2 : t > P.d - 1.2 && t < P.g + 2.8; }   // in gesprek: dan is er geen E
 function vhnStap(dt){
-  const S = vhnS;
+  const S = vhnS; const nu = vhnNu(); if (nu && !S.was) vhpBezoek(); S.was = nu; if (S.poort){ vhpStap(dt); return; }
   if (!vhnNu()){ if (S.in){ S.in = false; vhnStil(); } return; }
   const P = vhnPlan(), J = VHN.jalusi;
   if (!S.in){ S.in = true; S.t = -1; S.wacht = VHN.eerst; S.tafelT = 0; S.rat = null; S.ratIn = false; S.ratW = 1.5; for (const r of P.regels) if (!S.snd[r.stem]){ const s = S.snd[r.stem] = geluidAan(new Audio()); s.preload = 'auto'; s.src = VHN.stem.dir + r.stem + '.mp3'; } }
@@ -73900,6 +73913,10 @@ function vhnVlak(n, A, b, h, P, st, kl, bl){         // een zachte lichtbundel, 
   for (const [p, a] of st) q.addColorStop(p, 'rgba(' + kl + ',' + a + ')'); g.filter = 'blur(' + bl * K + 'px)'; g.fillStyle = q; g.beginPath(); for (const [x, y] of P) g.lineTo(x * K, y * K); g.fill();
   return (vhnVlakC[s] = c);
 }
+function vhnBoven(m, t){                             // boven de plaat loopt alles gespiegeld door: met de zoom van 1536 breed zag je de schacht recht afgesneden
+  const y = m.y(VHN.lagen.achter[1]), h = 1.5 * m.A; ctx.save(); ctx.beginPath(); ctx.rect(m.x(m.l) - 20, y - h, (m.r - m.l) * m.A + 40, h + 0.5); ctx.clip();
+  ctx.transform(1, 0, 0, -1, 0, 2 * y); vhnLaag('achter', m); vhnBundel(m, t); ctx.restore();
+}
 function vhnBundel(m, t){                            // het daglicht uit de schacht, met stofjes
   if (m.r < 11.2) return;
   const kl = '255,232,192', st = k => [[0, 0.26 * k], [0.35, 0.2 * k], [0.75, 0.1 * k], [1, 0]];
@@ -73936,15 +73953,15 @@ function vhnDiep(m){                                 // de achterwand, de oplope
   }
 }
 function vhnTeken(groundY, scale, cx){               // in plaats van vhkTeken
-  if (!vhImgs || !vhnS.jal) return;
-  const m = vhnMaat(groundY, scale, cx), z = viewZoom(), t = stadNu(), J = vhnS.jal, T = VHN.tafel, tafel = vhIm(VHN.dir + 'tafel');
+  if (!vhImgs || !(vhnS.jal || vhnS.poort)) return;
+  const m = vhnMaat(groundY, scale, cx), z = viewZoom(), t = stadNu(), J = vhnS.poort ? VHP.weg : vhnS.jal, T = VHN.tafel, tafel = vhIm(VHN.dir + 'tafel');
   ctx.save(); ctx.fillStyle = 'rgb(7,4,3)'; ctx.fillRect(W / 2 - W / 2 / z - 40, groundY - 2 * H / z, W / z + 80, 4 * H / z); ctx.imageSmoothingQuality = 'high';
   vhnDiep(m); vhnRatTeken(m, 'achter');
   if (J.y <= VHN.tafelNa) vhnJalusi(m, groundY, scale, cx);
   if (imgReady(tafel)) ctx.drawImage(tafel, m.x(T[0]), m.y(T[1]), T[2] * m.A, T[3] * m.A);
   const md = vhIm('design/stad/binnen/spul_dadels'), M = VHN.mand; if (J.set === 'buit' && imgReady(md)){ const h = M[2] * md.naturalHeight / md.naturalWidth; ctx.drawImage(md, m.x(M[0]), m.y(M[1] - h), M[2] * m.A, h * m.A); }   // zijn mand staat op tafel
   if (J.y > VHN.tafelNa && J.y <= 5.78) vhnJalusi(m, groundY, scale, cx);
-  vhnLaag('achter', m); vhkVerf(m, t, vhnVerf()); vhnLamp(m, t); vhnRatTeken(m, 'voor'); vhnLamp(m, t, true); vhnBundel(m, t); vhnGloed(m);
+  vhnLaag('achter', m); if (vhnS.poort) vhpAchter(m); vhkVerf(m, t, vhnVerf()); vhnLamp(m, t); vhnRatTeken(m, 'voor'); vhnLamp(m, t, true); vhnBundel(m, t); vhnBoven(m, t); vhnGloed(m);
   ctx.restore();
 }
 function vhnVerf(){ return vhnVerf.l || (vhnVerf.l = VKELDER.verf.map((q, i) => ({ ...q, x: VHN.verf[i][0], kleur: VHN.verf[i][1], van: VHN.verfVan, tot: q.tot + VHN.verfTot }))); }
@@ -73962,7 +73979,7 @@ function vhnJalusi(m, groundY, scale, cx){
 }
 function vhnNaam(D, nx, kop, scale){ const b = mpNaamBak(D.tekst, Math.max(12, Math.round(17 * scale / 0.7)), D.kleur); ctx.drawImage(b.c, nx - b.bw / 2 - 1 / DPR, kop - b.h * 1.35 - 1 / DPR, b.c.width / DPR, b.c.height / DPR); return b.h; }
 function vhnVolkTeken(groundY, scale, cx){           // in plaats van vhkVolkTeken: wie er staat, de namen, de rat vooraan, de munt en wat er gezegd wordt
-  const S = vhnS, m = vhnMaat(groundY, scale, cx), E = binnenEBij(playerX()), J = S.jal; if (!J || !vhnIms) return;
+  const S = vhnS, m = vhnMaat(groundY, scale, cx), E = binnenEBij(playerX()), J = S.jal; if (S.poort){ vhpVoor(m, E, groundY, scale, cx); return; } if (!J || !vhnIms) return;
   if (J.y > 5.78) vhnJalusi(m, groundY, scale, cx);
   for (const k of vhkWie){
     const D = k === 'kivuli' ? KIV : JER, Q = VKELDER.volk[k], a = VHN.volk[k], eigen = S.ims[k], im = eigen && imgReady(eigen) ? eigen : (vhkIms[k] || [])[Math.floor(stadNu() * Q.fps) % Q.n];
@@ -73985,6 +74002,148 @@ function vhnVolkTeken(groundY, scale, cx){           // in plaats van vhkVolkTek
 function vhnMunt(m, v){                              // de munt van Jalusi naar de hand van Kivuli
   const a0 = 9.4, y0 = 5.15, a1 = VHN.volk.kivuli + (KIV.ax - 95) * KIV.tall / KIV.fig, y1 = VKELDER.vloer - (KIV.ground - 219) * KIV.tall / KIV.fig, R = 0.034 * m.A;
   ctx.save(); ctx.beginPath(); ctx.ellipse(m.x(a0 + (a1 - a0) * v), m.y(y0 + (y1 - y0) * v - 0.42 * Math.sin(Math.PI * v)), R * (Math.abs(Math.cos(v * 9)) * 0.75 + 0.25), R, 0, 0, 7); ctx.fillStyle = '#e6b422'; ctx.fill(); ctx.lineWidth = Math.max(1, R * 0.22); ctx.strokeStyle = '#7a4d0c'; ctx.stroke(); ctx.restore();
+}
+// ---- Kivuli komt uit de poort (VHP) ----
+// Een heel zeldzame gebeurtenis (Tom, 31-12-2026): kom je binnen, dan is Kivuli net door de poort. Het valhek staat al voor twee derde
+// dicht en zakt traag en vloeiend het laatste stuk, en hij loopt met zijn rug naar je toe naar het donkere stuk van de kelder. Hij zegt niets:
+// daar spreek je hem zelf aan. Vragen naar de poort kan alleen wie het hek nog zag zakken (P.gezien); wie later binnenkomt valt midden in
+// de scene (de klok loopt door, ook als je er niet bent) en krijgt gewoon zijn winkel. De twee platen komen uit de muur zelf
+// (bron/scripts/poort_los.py). Ligt het hek stil, dan wordt er niets extra getekend. Hoe vaak: vhpZak.
+const VHP = {
+  leeg: [7.89813, 3.97505, 1.04012, 1.91357], hek: [7.99072, 4.12937, 0.85494, 1.66666],     // x, y, breedte, hoogte
+  boog: { x: 8.4227, y: 4.549, rx: 0.4275, ry: 0.4506, onder: 5.774 }, open: 0.62,           // zo hoog staat het hek nog als je binnenkomt (Amir)
+  weg: { set: 'weg', x: 0, y: 9 },                                                            // Jalusi is er dan niet
+  klap: 3.3, gang: 0, schok: 0.12, hard: 0.05, ketting: 0.05, stil: 0.63,                                    // het hek gaat in een beweging dicht, na klap s; gang: 0 gelijkmatig, 1 sterk versnellend (door Tom gekozen, 31-12-2026); stil: zo lang is het eerste stuk van het klapgeluid leeg
+  van: 8.2, plek: 4.83, v: 0.667, fps: 10, voor: 5.935,                                       // lopen in Amir per s, en zijn beelden per s (de pas klopt bij vWeg)
+  lus: 37, op: 14, rem: 24, naad: [-8, -13],                                                  // weg 0..36 is een schone lus; beeld 14 sluit aan op beeld 24 van de draai, zoveel px verschoven
+  eens: 50, min: 15, sleutel: 'amirKelderPoort',                                              // een op de zoveel bezoeken, en minstens zoveel bezoeken ertussen
+  donker: [6.6, 5.1, 0.8, 0.5, 0.85],                                                         // van x tot x zakt de ondergrens van zijn licht; als je met hem praat is het de laatste
+  blik: 'Kivuli looks at you with a mysterious glare.', antwoord: { kop: 'Kivuli does not even blink.', tekst: 'What gate?', stem: 'kivuli_welke_poort', vol: 0.95, om: 1.6, tot: 4.6 }, weg: 70,   // eerst alleen hoe hij kijkt, na om s zijn zin
+  tel: { stem: 'kivuli_treden', vol: 0.95, tekst: ['Ninety-one steps...', 'Ninety-one steps... ninety-one...'], om: 3.3, tot: 4.7 },   // tegen je rug; om: dan komt de tweede keer, tot: zo lang staat de wolk er
+  winkel: 'Nothing for sale yet. Come back later, friend.',
+  sets: { weg: 73, draai: 59, idle: 73 }, ims: {}
+};
+// Hoe zeldzaam: een knikkerzak van VHP.eens bezoeken met een raak bezoek erin, bewaard tussen potjes (localStorage), en nooit twee keer kort na
+// elkaar (minstens VHP.min ertussen). Online trekt alleen de host. vhpVolgt: is het volgende bezoek raak (dan alvast laden).
+function vhpZak(){ let z = null; try { z = JSON.parse(localStorage.getItem(VHP.sleutel)); } catch (e) {} if (!z || !(z.op >= 1 && z.op <= VHP.eens) || !(z.n >= 0 && z.n < VHP.eens)) z = vhpZakNieuw(); return z; }
+function vhpZakNieuw(){ const z = { n: 0, op: VHP.min + 1 + Math.floor(Math.random() * (VHP.eens - VHP.min)) }; vhpZakWeg(z); return z; }
+function vhpZakWeg(z){ vhpZak.z = z; try { localStorage.setItem(VHP.sleutel, JSON.stringify(z)); } catch (e) {} }
+function vhpVolgt(){ const z = vhpZak(); return z.n + 1 === z.op; }
+function vhpBezoek(){                                // iemand komt de kelder binnen: een knikker uit de zak
+  if (vhnS.poort) return; if (pvp && !pvp.host){ pvpZend({ t: 'vhpin' }); return; }
+  const z = vhpZak(), raak = ++z.n === z.op; if (z.n >= VHP.eens) vhpZakNieuw(); else vhpZakWeg(z);
+  if (raak) vhpStart(); else if (vhpVolgt()){ vhpLaad(); if (pvp) pvpZend({ t: 'vhp', s: -1 }); }
+}
+function vhpNet(m){                                  // online: de host start hem voor iedereen, met de tijd erbij; een gast meldt dat hij binnenkomt
+  if (m.t === 'vhpin'){ if (pvp.host && vhnLv()) vhpBezoek(); return true; }
+  if (m.t === 'vhp'){ if (!pvp.host && vhnLv()){ if (m.s < 0) vhpLaad(); else { vhpStart(true); vhnS.poort.t = m.s; } } return true; }
+  return false;
+}
+let vhpKnop = null, vhpKnopWil = false;
+function vhpKnopZet(){                               // de knop in het testlevel: de scene meteen zien, met Amir op de trap
+  const zien = vhnLv() && running && !paused && !pvp && !winkelUIAan; if (!vhpKnop){
+    if (!zien) return; vhpKnop = document.createElement('button'); vhpKnop.id = 'kelderpoort';
+    vhpKnop.style.cssText = 'position:fixed;left:12px;top:72px;z-index:30;padding:6px 12px;font:600 14px system-ui,sans-serif;color:#f4e6c8;background:rgba(40,28,18,0.82);border:1px solid #b8925a;border-radius:6px;cursor:pointer';
+    vhpKnop.addEventListener('click', e => { e.preventDefault(); vhpKnop.blur(); vhpLaad(); vhpKnopWil = true; vhpKnopZet(); }); document.body.appendChild(vhpKnop);
+  }
+  if (!zien) vhpKnopWil = false;
+  if (vhpKnopWil && vhpKlaar()){ vhpKnopWil = false; praatKeusDicht(); world = vhkX(VKELDER.aankomst); ph = camFloor = vhkGrond(world); pvh = 0; onGround = true; jump = null; facing = -1; vhpStart(); }
+  vhpKnop.style.display = zien ? '' : 'none'; const t = vhpKnopWil ? 'Loading...' : 'Show Kivuli at the gate'; if (vhpKnop.textContent !== t) vhpKnop.textContent = t;
+}
+function vhpStart(net){ if (pvp && pvp.host && !net) pvpZend({ t: 'vhp', s: 0 }); vhnStil(); if (kiv.poort){ winkelUIDicht(); kivStart(null); } vhkWie = ['kivuli']; vhkLuik = true; vhkZeg.t = 0; vhnS.rat = null; vhnS.poort = { t: 0, gezien: false }; vhpLaad(); }
+function vhpLaad(){ kivLaad(); kivSfeerLaad(); vhIm(VHN.dir + 'poort_leeg'); vhIm(VHN.dir + 'poort_hek'); for (const s in VHP.sets) if (!VHP.ims[s]) VHP.ims[s] = Array.from({ length: VHP.sets[s] }, (_, i) => zetBron(new Image(), KIV.dir + s + '/' + s + '_' + pad2(i) + '.png', () => {})); }
+function vhpKlaar(){ return imgReady(vhIm(VHN.dir + 'poort_leeg')) && imgReady(vhIm(VHN.dir + 'poort_hek')) && Object.values(VHP.ims).every(l => l.every(imgReady)); }
+function vhpPlan(){                                  // weglopen, en in het donker omdraaien (de draai achterstevoren); r: wat hij in de draai nog aflegt
+  if (vhpPlan.p) return vhpPlan.p; const V = VHP, d = V.rem / 16, r = V.v * d * 0.45, a = (V.van - V.plek - r) / V.v; return (vhpPlan.p = { d, r, a, g: a + d });
+}
+function vhpKiv(){                                   // waar hij is en welk beeld; im2, m: het beeld waar hij zacht in overgaat; dx, dy: de naad, in px van zijn beeld
+  const P = vhnS.poort, t = P.t, V = VHP, L = vhpPlan(), B = V.ims, Q = { y: V.voor, k: 1, f: true, loop: true, dx: 0, dy: 0 };
+  if (t < L.a){ const n = V.op - Math.ceil((L.a - t) * V.fps - 1e-6); return { ...Q, x: V.van - V.v * t, im: B.weg[((n % V.lus) + V.lus) % V.lus] }; }
+  if (t < L.g){ const u = (t - L.a) / L.d, k = 1 - u * u * (3 - 2 * u); return { ...Q, x: V.plek + L.r * Math.pow(1 - u, 1 / 0.45), dx: V.naad[0] * k, dy: V.naad[1] * k, im: B.draai[Math.max(0, Math.round(V.rem * (1 - u)))] }; }
+  const w = t - L.g, f = playerX() > vhkX(V.plek), blik = P.fase === 'blik' || P.fase === 'keus',   // de blik: mond dicht, ogen half toe, langzaam ademend; ook als hij antwoordt kijkt hij je strak aan (Tom: hij zegt het tegen Amir)
+    im = P.fase === 'zegt' ? B.idle[33 + Math.round(4 * Math.sin(w * 1.6))] : blik ? B.idle[38 + Math.round(8 * Math.sin(w * 1.6))] : B.idle[Math.floor(w * 10) % 73];
+  if (kiv.poort) return { ...Q, x: V.plek, f, loop: false, im: kivFrame() || im };                  // zijn winkel: de mantel open en weer dicht
+  return { ...Q, x: V.plek, f, loop: false, im: w < 0.3 ? B.draai[0] : im, im2: w < 0.3 ? im : null, m: w / 0.3 };
+}
+function vhpHek(){                                   // hoe ver het hek nog open staat (Amir): een beweging, van open tot dicht
+  const V = VHP, u = vhnS.poort.t / V.klap; return u < 1 ? V.open * (1 - Math.pow(u, 1 + 2 * V.gang)) : 0;
+}
+// het gesprek over de poort (zinnen van Tom). Hij kijkt je aan en zegt niets (blik, dan keus): Amir vraagt het nog een keer, of laat het gaan. Vraagt
+// hij door, dan ontkent Kivuli gewoon ("What gate?") en gaat het verder alleen nog over zijn winkel (P.nee). In beide gevallen (laat) telt hij de
+// treden tegen je rug: zodra je wegloopt, of als de winkel weer dicht is.
+function vhpVraag(){ const P = vhnS.poort; P.fase = 'blik'; P.ft = 0; }
+function vhpAntwoord(door){
+  const P = vhnS.poort, V = VHP, A = V.antwoord, T = V.tel; P.fase = 'zegt'; P.ft = 0; P.door = door; P.sprak = false;
+  if (door){ P.nee = true; P.x = playerX(); vhpZeg(A.tekst, A.tot, A.kop); vhkZeg.n = 0; } else { vhpZeg(T.tekst[0], T.tot); vhnSpeel(T.stem, V.plek, T.vol); }
+}
+function vhpGesprek(dt){
+  const P = vhnS.poort, V = VHP; if (!P.fase || P.fase === 'klaar') return; P.ft += dt;
+  if (!vhnNu()){ if (P.fase === 'zegt') vhkZeg.t = 0; if (P.fase === 'zegt' && !P.door) P.fase = 'klaar'; else P.fase = 'laat'; return; }
+  if (P.fase === 'blik' && P.ft > 1.1){
+    P.fase = 'keus'; P.ft = 0;
+    praatKeusOpen('Kivuli', [{ naam: 'Repeat yourself', doe(){ vhpAntwoord(true); } }, { naam: 'Leave it', doe(){ P.fase = 'laat'; P.x = playerX(); } }], vhpBij, V.blik);
+  } else if (P.fase === 'keus' && !praatKeusAan){ P.fase = 'laat'; P.x = playerX(); }   // Escape of weglopen is ook laten gaan
+  else if (P.fase === 'laat' && !praatKeusAan && !kiv.poort && vhkZeg.t <= 0 && (P.dicht || Math.abs(playerX() - P.x) > V.weg)) vhpAntwoord(false);
+  else if (P.fase === 'zegt' && P.door){
+    if (!P.sprak && P.ft > V.antwoord.om){ P.sprak = true; vhkZeg.n = null; vhnSpeel(V.antwoord.stem, V.plek, V.antwoord.vol); }
+    if (P.ft > V.antwoord.tot) P.fase = 'laat';
+  }
+  else if (P.fase === 'zegt'){ if (P.ft > V.tel.om && vhkZeg.t > 0) vhkZeg.tekst = V.tel.tekst[1]; if (P.ft > V.tel.tot) P.fase = 'klaar'; }
+}
+const vhpBij = () => vhnNu() && vhnS.poort && Math.abs(playerX() - vhkX(VHP.plek)) < 190;
+function vhpMuziek(){ const P = vhnS.poort; return !!(P && vhnLv() && vhnNu() && !paused); }   // zijn muziek, zolang je bij hem in de kelder bent: er is dan niemand anders
+function vhpStap(dt){                                // ook als je er niet bent: de scene wacht niet op wie later komt
+  const P = vhnS.poort, V = VHP, hier = vhnNu(); if (pvp){ const n = performance.now(); if (P.nu) dt = (n - P.nu) / 1000; P.nu = n; }   // samen: de echte klok, want een traag toestel kapt dt af
+  if (hier && !vhnS.in){ vhnS.in = true; vhpLaad(); } if (!hier && vhnS.in){ vhnS.in = false; vhnStil(); } if (!vhpKlaar()){ if (pvp) P.t += dt; return; }
+  const oud = P.t; P.t += dt;
+  if (hier && P.t < V.klap - 0.2) P.gezien = true;
+  vhpGesprek(dt); const aan = vhpBij() && (praatKeusAan || vhkZeg.t > 0 || P.fase === 'blik' || kiv.poort); P.licht = Math.max(0, Math.min(1, (P.licht || 0) + (aan ? dt : -dt) / 0.8));
+  if (hier && !P.snd && P.t < V.klap && wantSound) try { P.snd = geluidAan(new Audio('sounds/takelen.mp3')); P.snd.loop = true; P.snd.volume = V.ketting; P.snd.play().catch(() => {}); } catch (e) {}
+  if (P.snd && (P.t >= V.klap || !hier)){ P.snd.pause(); P.snd = null; }
+  if (hier && oud < V.klap && P.t >= V.klap){ vhpKlap(); shake = Math.max(shake, V.schok); for (const dx of [-0.3, -0.1, 0.1, 0.3]) banStofWolk(vhkX(V.boog.x + dx), vhkGrond(vhkX(V.boog.x)), 4, 0, 1); }   // hetzelfde stof als bij de andere poorten met een hek
+}
+function vhpKlap(){ if (!wantSound) return; const V = VHP, a = kooiHitSnd.pool[kooiHitSnd.beurt++ % kooiHitSnd.pool.length]; try { a.currentTime = V.stil; } catch (e) {} a.volume = V.hard; a.play().catch(() => {}); }   // de klap valt precies samen met het hek
+function vhpPraat(){
+  const P = vhnS.poort; if (P.fase === 'blik' || P.fase === 'zegt') return; if (!P.gezien || P.nee || P.fase === 'klaar'){ vhpWinkel(); return; }
+  praatKeusOpen('Kivuli', [{ naam: 'Ask about the falling gate', doe: vhpVraag }, { naam: 'Open shop', doe: vhpWinkel }], vhpBij);
+}
+// zijn winkel: zijn gewone mantel (KM), met een eigen voorraad per keer dat hij uit de poort kwam (P.waar). kiv staat alleen aan zolang de mantel
+// open is of dichtgaat (kiv.poort), zodat de rest van het spel hem hier niet ziet. Alleen solo: in Co-op moet de voorraad van de host komen
+function vhpWinkel(){
+  const P = vhnS.poort; if (pvp){ vhpZeg(VHP.winkel, 4); return; }
+  const W = P.waar || (P.waar = { voorraad: kivVoorraad(1), koop: false });
+  kivStart({ v: 3, voorraad: W.voorraad }); islotKivKoop = W.koop; if (W.slots) kiv.slots = W.slots;
+  Object.assign(kiv, { poort: true, tempel: 'kelder', w: { tempel: true }, x: vhkX(VHP.plek), h: 0, fase: 'rust', praat: true, markt: true, klaar: null, mijnUI: true, sx: P.sx, ax: P.ax });
+  vhkZeg.t = 0; kivZet('jasOpen'); winkelUIOpen(); kiv.zegT = 0; if (!winkelUIAan) kiv.mijnUI = false;   // zwijgend: hier geen verkooppraatje
+}
+function vhpWinkelStap(dt){
+  const P = vhnS.poort; if (!P || !vhnLv()){ kivStart(null); return; }
+  kiv.t += dt; if (kiv.zegT > 0) kiv.zegT -= dt;
+  P.waar.voorraad = kiv.voorraad.slice(); P.waar.slots = kiv.slots; P.waar.koop = islotKivKoop;
+  if (kiv.mijnUI && !winkelUIAan) kiv.mijnUI = false;
+  if (kiv.mijnUI){ if (kiv.anim === 'jasOpen' && kivKlaar()) kivZet('jasHold'); return; }
+  if (kiv.anim !== 'jasDicht'){ kivZet('jasDicht'); kiv.zegT = 0; return; }
+  if (kivKlaar()){ if (P.fase === 'laat') P.dicht = true; kivStart(null); }
+}
+function vhpZeg(tekst, t, kop = ''){ Object.assign(vhkZeg, { wie: 'kivuli', tekst, t, kop, n: null }); }
+function vhpOpening(m){ const B = VHP.boog; ctx.beginPath(); ctx.moveTo(m.x(B.x - B.rx), m.y(B.onder)); ctx.lineTo(m.x(B.x - B.rx), m.y(B.y)); ctx.ellipse(m.x(B.x), m.y(B.y), B.rx * m.A, B.ry * m.A, 0, Math.PI, 2 * Math.PI); ctx.lineTo(m.x(B.x + B.rx), m.y(B.onder)); ctx.closePath(); }
+function vhpAchter(m){                               // de opening, en het hek ervoor
+  const h = vhpHek(), D = VHP, leeg = vhIm(VHN.dir + 'poort_leeg'), hek = vhIm(VHN.dir + 'poort_hek'); if (h <= 0 || !imgReady(leeg) || !imgReady(hek)) return;
+  ctx.drawImage(leeg, m.x(D.leeg[0]), m.y(D.leeg[1]), D.leeg[2] * m.A, D.leeg[3] * m.A);
+  ctx.save(); vhpOpening(m); ctx.clip(); ctx.drawImage(hek, m.x(D.hek[0]), m.y(D.hek[1] - h), D.hek[2] * m.A, D.hek[3] * m.A); ctx.restore();
+}
+function vhpVoor(m, E, groundY, scale, cx){          // Kivuli, zijn naam en wat hij zegt
+  if (!vhpKlaar()) return;
+  const K = vhpKiv(), D = VHP.donker, u = Math.max(0, Math.min(1, (D[0] - K.x) / (D[0] - D[1])));
+  VHN.licht.kivuli = D[2] + (D[3] + (D[4] - D[3]) * (vhnS.poort.licht || 0) - D[2]) * u;       // in het donkere stuk gaat hij er echt in op, tot je hem aanspreekt
+  const D1 = K.dx || K.dy ? { ...KIV, ax: KIV.ax - K.dx, ground: KIV.ground - K.dy } : KIV;
+  vhnFig('kivuli', K.im, D1, K.x, K.y, K.f, K.k, m, groundY, scale, cx);
+  if (K.im2){ ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, K.m)); vhnFig('kivuli', K.im2, KIV, K.x, K.y, K.f, K.k, m, groundY, scale, cx, 0); ctx.restore(); }
+  delete VHN.licht.kivuli;
+  const nx = m.x(K.x), kop = m.y(K.y) - m.A * KIV.tall, h = K.loop ? 0 : vhnNaam(KIV.naam, nx, kop, scale);
+  vhnS.poort.sx = kiv.sx = wkkScherm(nx, m.y(K.y), 1, 1).x; vhnS.poort.ax = kiv.ax = wkkScherm(cx, groundY, 1, 1).x;   // voor de kant van zijn mantel
+  const zegt = vhkZeg.t > 0 && vhkZeg.wie === 'kivuli', e = !zegt && !praatKeusAan && !kiv.poort && vhnS.poort.fase !== 'blik' && !K.loop && E && E.soort === 'verfvolk', tt = praatSinds('vhkkivuli', e);
+  if (zegt) kivWolk(nx, kop - 14 - h * 1.4, vhkZeg.tekst, vhkZeg.t, vhkZeg.n, 0, vhkZeg.kop); else if (kiv.poort && kiv.zeg && kiv.zegT > 0) kivWolk(nx, kop - 14 - h * 1.4, kiv.zeg, kiv.zegT); else if (e) praatEWolk(nx, kop - 10 - h * 1.4, tt, 'Talk');
 }
 // de zwarte voorgrond van de hof (VHV): silhouetten vlak voor de camera, die iets sneller voorbijschuiven dan de grond (par). Ze staan
 // alleen waar niets te zien of te doen is: voor de aarde onder de vloer en naast de trappen. top: hoe hoog ze komen; op de plekken waar je
@@ -74023,6 +74182,7 @@ function vhVoorTeken(groundY, scale, cx){
 }
 // de knop linksboven: overdag, avond of nacht
 function vhKnopZet(){
+  vhpKnopZet();
   const zien = (vhAan() || !!(level && level.lichtKnop)) && running && !paused && !pvp && !vhnLv();   // lichtKnop: ook in een gewoon testlevel (Stad 23)
   if (zien && !vhAan()) vhLichtVan(level.lagen);
   if (!vhKnop){
@@ -129927,6 +130087,7 @@ function mpCoopOntvang(m){
   if (m.t === 'shamSkip'){ if (shani.am && shani.am.van === m.p) shaniAmSpring(); return true; }   // hij slaat de reeks over
   if (m.t === 'shamStop'){ if (shani.am && shani.am.van === m.p) shaniAmAf(); return true; }   // hij koos niet
   if (m.t === 'kivpos'){ if (!pvp.host) kivTempelPos(m); return true; }   // waar Kivuli door het dorp van The Raid loopt   // Kivuli verschijnt bij de tempel (The Raid)
+  if ((m.t === 'vhp' || m.t === 'vhpin') && vhpNet(m)) return true;       // Kivuli bij de poort van de kelder (VHP)
   if (m.t === 'kivpraat'){ kivKlokStart(); return true; }           // iemand sprak Kivuli aan: de klok loopt
   if (m.t === 'kivklaar'){ kiv.klaar = kiv.klaar || {}; kiv.klaar[m.p] = !!m.aan; if (winkelUIAan) wkkToon(); return true; }   // iemand is klaar met hem (Done)
   if (m.t === 'kivweg'){ kivWegUit(m.k, m.p); return true; }   // iemand kocht iets van Kivuli
@@ -131960,7 +132121,7 @@ function mpcWinkelKoop(q, aan, vast, lading){
   mpcLaatste = q.k === 'geef' ? null : { q, prijs, na: mpcUndoStand(), kal: kalWas, tas: q.k === 'kalebas' && (mpcKalebasTas() || vast != null) };   // tas: de kalebas ging in je tas, niet in je levens
   playHppotionPickupSound();
   mpcZeg(MPC_ZEG[q.k] && !kivWinkel() ? q.k : 'koop');
-  if (kivWinkel() && vast == null){ mpcLaatste = null; pvpZend({ t: 'kivweg', k: q.k }); kivWegUit(q.k, pvp.mij); }   // Kivuli: weg voor het hele team, geen Undo
+  if (kivWinkel() && vast == null){ mpcLaatste = null; pvpZend({ t: 'kivweg', k: q.k }); kivWegUit(q.k, islotMij()); }   // Kivuli: weg voor het hele team, geen Undo
   if (shaniWinkelAan() && vast == null && shaniWaar.voorraad.includes(q.k)){   // Shani: weg voor het hele team, geen Undo; een per ronde (niet de kalebas)
     mpcLaatste = null; if (q.shani) shaniWaar.koop = true; shaniWegUit(q.k); if (pvp && pvp.coop) pvpZend({ t: 'shaniweg', k: q.k });
     shaniStemJou('koop', true);
