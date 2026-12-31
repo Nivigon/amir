@@ -5,6 +5,7 @@
 //   node tools/tut2_test.js --shots map   bij elk nieuw station en elke golf een schermafdruk
 //   node tools/tut2_test.js --een         de golven een voor een (zonder op een dubbele zwaai te wachten)
 //   node tools/tut2_test.js --weg         bij de eerste slang loopt hij weg van de gids: de slang moet toch komen
+//   node tools/tut2_test.js --vanaf 14    begin bij dit station (14: de speerval)
 //   node tools/tut2_test.js --kwijt       de eerste worp expres te ver: de gids moet een nieuwe speer geven
 'use strict';
 const fs = require('fs');
@@ -90,6 +91,8 @@ function speler(opties){
     // de speerval raakt je eerst expres, en dan leer je drinken
     if (st && st.eis === 'valRaak' && m.fase === 'wacht'){ const w = level.speervallen[0].st; toets('ArrowRight', false); toets('ArrowLeft', !w || w === 'wand'); if (w === 'wand' && world < -4850){ toets('ArrowLeft', false); toets('ArrowRight', true); wachtF = 40; } return; }
     if (st && st.eis === 'drink' && m.fase === 'wacht' && !m.eis.drink){ toets('ArrowLeft', false); if (leerMag('kalebas')){ B.log.push(['drinkt', lives, hppotionCarry]); tik('q'); B.log.push(['levens', lives]); wachtF = 30; } return; }
+    // over het zegel terwijl de speer er nog niet zat: terug en nog een keer
+    if (st && st.eis === 'ontwijk' && m.fase === 'wacht' && !m.eis.ontwijk && !rol && level.speervallen[0].st === 'wand'){ if (world < -4900) B.terugVal = true; if (world > -4650) B.terugVal = false; if (B.terugVal){ toets('ArrowLeft', false); toets('ArrowRight', true); return; } toets('ArrowRight', false); }
     // de speerval: trilt hij, dan rollen (de rol is 0,6 s onkwetsbaar)
     const val = level.speervallen && level.speervallen[0];
     if (val && val.st === 'tril' && val.t > 0.6 && !rol && Math.abs(world - val.x) < 900){ tik('v'); wachtF = 30; return; }
@@ -167,6 +170,11 @@ function speler(opties){
   await page.evaluate(() => { setLevel(1, TUT_LEVELS); runReset(); beginPlay('normal'); });
   await page.waitForTimeout(800);
   await page.evaluate(speler, { een: args.includes('--een'), debug: args.includes('--debug'), kwijt: args.includes('--kwijt'), weg: args.includes('--weg') });
+  if (args.includes('--vanaf')){                             // meteen naar een later station
+    await page.waitForFunction(() => mentor && mentor.spoor && !laadWacht, null, { timeout: 60000 });
+    await page.evaluate(i => { const m = mentor, S = m.def.stations; let k = -1; for (let j = 0; j < i; j++) if (S[j].seg != null) k = S[j].seg;
+      Object.assign(m, { rust: k, seg: -1, i, fase: 'wacht', eis: {}, t: 0, stemI: -1 }); world = mentorX() + 150; spear = spearFound = true; spearX = null; }, Number(args[args.indexOf('--vanaf') + 1]));
+  }
   if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
   let shot = 0;
   for (;;){
