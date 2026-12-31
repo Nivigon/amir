@@ -79,7 +79,7 @@ async function start(b, eigen, level, w, h){
       const begin = () => p.evaluate(() => { world = vhkX(5.6); ph = camFloor = 0; onGround = true; Object.assign(vhnS.poort, { t: 30, fase: null, dicht: false }); vhkZeg.t = 0; vhpPraat(); });
       await begin(); await kies('Ask about the falling gate'); await p.waitForTimeout(300); zeg(await p.evaluate(() => vhnS.poort.fase === 'blik' && vhkZeg.t <= 0 && !praatKeusAan), 'gesprek: hij kijkt en zegt niets');
       await p.waitForFunction(() => praatKeusAan, null, { timeout: 9000 }).catch(() => {}); zeg(await p.evaluate(() => document.querySelector('#praatkeus em').textContent === VHP.blik && praatKeusOpties.map(o => o.naam).join() === 'Repeat yourself,Leave it'), 'gesprek: de blik, met twee keuzes');
-      await kies('Repeat yourself'); zeg(await zegt('^What gate\\?$'), 'gesprek: doorvragen, dan ontkent hij het');
+      await kies('Repeat yourself'); zeg(await zegt('^What gate\\?$') && await p.evaluate(() => vhkZeg.n === 0 && vhkZeg.kop === VHP.antwoord.kop) && await p.waitForFunction(() => vhkZeg.n === null && vhnS.poort.sprak, null, { timeout: 5000 }).then(() => true, () => false), 'gesprek: doorvragen: eerst hoe hij kijkt, dan ontkent hij het');
       await p.waitForFunction(() => vhnS.poort.fase === 'laat' && vhkZeg.t <= 0, null, { timeout: 9000 }).catch(() => {}); await p.evaluate(() => { window.stem = []; const o = vhnSpeel; vhnSpeel = (n, a, v) => { stem.push(n); o(n, a, v); }; world += 90; });
       zeg(await zegt('^Ninety-one steps\\.\\.\\.$') && await zegt('ninety-one\\.\\.\\.$') && await p.evaluate(() => stem.join() === 'kivuli_treden'), 'gesprek: loop je dan weg, dan telt hij, met stem');
       await p.evaluate(() => { vhnS.poort.nee = false; });

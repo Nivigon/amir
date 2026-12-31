@@ -62390,14 +62390,20 @@ function dukaZegTeken(groundY, scale, cx){
   kivWolk(cx + (dukaX(w) - world), groundY + 0.04 * A - A * DUKA.tall - 10, dukaZeg.tekst, t);
 }
 // een tekstwolkje boven een hoofd, met een puntje naar beneden
-function kivWolk(x, y, tekst, t, n, tril = 0){   // tril: de letters beven zoveel px (VHN). n: alleen de eerste n letters (de tekst bouwt op, AM_TK); de ballon heeft meteen zijn volle maat
+function kivWolk(x, y, tekst, t, n, tril = 0, kop = ''){   // kop: een schuine regel erboven, hoe hij kijkt (VHP); tril: de letters beven zoveel px (VHN). n: alleen de eerste n letters (de tekst bouwt op, AM_TK); de ballon heeft meteen zijn volle maat
   ctx.save();
   ctx.globalAlpha = Math.min(1, t / 0.3);
   ctx.font = '19px "Bree Serif", Georgia, serif';
   const woorden = tekst.split(' '), regels = []; let r = '';
   for (const wd of woorden){ const p = r ? r + ' ' + wd : wd; if (ctx.measureText(p).width > 250 && r){ regels.push(r); r = wd; } else r = p; }
   regels.push(r);
-  const lh = 23, B = Math.max(...regels.map(s => ctx.measureText(s).width)) + 28, H = regels.length * lh + 16;
+  const kops = []; let kb = 0; if (kop){
+    ctx.font = 'italic 16px "Bree Serif", Georgia, serif'; r = '';
+    for (const wd of kop.split(' ')){ const p = r ? r + ' ' + wd : wd; if (ctx.measureText(p).width > 270 && r){ kops.push(r); r = wd; } else r = p; }
+    kops.push(r); kb = Math.max(...kops.map(s => ctx.measureText(s).width)); ctx.font = '19px "Bree Serif", Georgia, serif';
+  }
+  if (kops.length && n === 0) regels.length = 0;       // eerst alleen hoe hij kijkt, de ballon groeit als hij praat
+  const lh = 23, kh = kops.length ? kops.length * 20 + (regels.length ? 5 : 0) : 0, B = Math.max(kb, ...regels.map(s => ctx.measureText(s).width)) + 28, H = regels.length * lh + 16 + kh;
   // binnen beeld houden: de ballon schuift naar binnen, het puntje blijft boven de spreker (Tom, 25-11-2026)
   const m = ctx.getTransform(), sx = m.a || 1, sy = m.d || 1, rnd = 10;
   const links = (0 - m.e) / sx + rnd, rechts = (cv.width - m.e) / sx - rnd, boven = (0 - m.f) / sy + rnd;
@@ -62412,6 +62418,7 @@ function kivWolk(x, y, tekst, t, n, tril = 0){   // tril: de letters beven zovee
   ctx.fill(); ctx.stroke();
   ctx.fillStyle = 'rgba(246,232,200,1)'; ctx.fillRect(px - 8, y0 + H - 3, 16, 4);
   ctx.fillStyle = '#2e1a0c'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  if (kh){ ctx.font = 'italic 16px "Bree Serif", Georgia, serif'; ctx.fillStyle = '#7a4f2c'; kops.forEach((s, i) => ctx.fillText(s, mx, y0 + 9 + i * 20)); ctx.font = '19px "Bree Serif", Georgia, serif'; ctx.fillStyle = '#2e1a0c'; y0 += kh; }
   if (n == null || n >= tekst.length) regels.forEach((s, i) => ctx.fillText(s, mx + (tril && Math.sin(stadNu() * 43 + i) * tril), y0 + 8 + i * lh + (tril && Math.sin(stadNu() * 59 + i * 2) * tril * 0.7)));
   else {                                               // links vanaf waar de volle regel begint, zodat niets verschuift
     ctx.textAlign = 'left';
@@ -73299,7 +73306,7 @@ const VHP = {
   lus: 37, op: 14, rem: 24, naad: [-8, -13],                                                  // weg 0..36 is een schone lus; beeld 14 sluit aan op beeld 24 van de draai, zoveel px verschoven
   eens: 50, min: 15, sleutel: 'amirKelderPoort',                                              // een op de zoveel bezoeken, en minstens zoveel bezoeken ertussen
   donker: [6.6, 5.1, 0.8, 0.5, 0.85],                                                         // van x tot x zakt de ondergrens van zijn licht; als je met hem praat is het de laatste
-  blik: 'Kivuli looks at you with a mysterious glare.', antwoord: 'What gate?', weg: 70,
+  blik: 'Kivuli looks at you with a mysterious glare.', antwoord: { kop: 'Kivuli looks at the gate. Then at you.', tekst: 'What gate?', stem: 'kivuli_welke_poort', vol: 0.95, om: 1.6, tot: 4.6 }, weg: 70,   // eerst alleen hoe hij kijkt, na om s zijn zin
   tel: { stem: 'kivuli_treden', vol: 0.95, tekst: ['Ninety-one steps...', 'Ninety-one steps... ninety-one...'], om: 3.6, tot: 5.4 },   // tegen je rug; om: dan komt de tweede keer, tot: zo lang staat de wolk er winkel: 'Nothing for sale yet. Come back later, friend.',
   sets: { weg: 73, draai: 59, idle: 73 }, ims: {}
 };
@@ -73353,18 +73360,21 @@ function vhpHek(){                                   // hoe ver het hek nog open
 // treden tegen je rug: zodra je wegloopt, of als de winkel weer dicht is.
 function vhpVraag(){ const P = vhnS.poort; P.fase = 'blik'; P.ft = 0; }
 function vhpAntwoord(door){
-  const P = vhnS.poort, T = VHP.tel; P.fase = 'zegt'; P.ft = 0; P.door = door; if (door){ P.nee = true; P.x = playerX(); vhpZeg(VHP.antwoord, 2.4); return; }
-  vhpZeg(T.tekst[0], T.tot); vhnSpeel(T.stem, VHP.plek, T.vol);
+  const P = vhnS.poort, V = VHP, A = V.antwoord, T = V.tel; P.fase = 'zegt'; P.ft = 0; P.door = door; P.sprak = false;
+  if (door){ P.nee = true; P.x = playerX(); vhpZeg(A.tekst, A.tot, A.kop); vhkZeg.n = 0; } else { vhpZeg(T.tekst[0], T.tot); vhnSpeel(T.stem, V.plek, T.vol); }
 }
 function vhpGesprek(dt){
   const P = vhnS.poort, V = VHP; if (!P.fase || P.fase === 'klaar') return; P.ft += dt;
-  if (!vhnNu()){ if (P.fase === 'zegt' && !P.door) P.fase = 'klaar'; else P.fase = 'laat'; return; }
+  if (!vhnNu()){ if (P.fase === 'zegt') vhkZeg.t = 0; if (P.fase === 'zegt' && !P.door) P.fase = 'klaar'; else P.fase = 'laat'; return; }
   if (P.fase === 'blik' && P.ft > 1.1){
     P.fase = 'keus'; P.ft = 0;
     praatKeusOpen('Kivuli', [{ naam: 'Repeat yourself', doe(){ vhpAntwoord(true); } }, { naam: 'Leave it', doe(){ P.fase = 'laat'; P.x = playerX(); } }], vhpBij, V.blik);
   } else if (P.fase === 'keus' && !praatKeusAan){ P.fase = 'laat'; P.x = playerX(); }   // Escape of weglopen is ook laten gaan
   else if (P.fase === 'laat' && !praatKeusAan && !kiv.poort && vhkZeg.t <= 0 && (P.dicht || Math.abs(playerX() - P.x) > V.weg)) vhpAntwoord(false);
-  else if (P.fase === 'zegt' && P.door){ if (P.ft > 2.5) P.fase = 'laat'; }
+  else if (P.fase === 'zegt' && P.door){
+    if (!P.sprak && P.ft > V.antwoord.om){ P.sprak = true; vhkZeg.n = null; vhnSpeel(V.antwoord.stem, V.plek, V.antwoord.vol); }
+    if (P.ft > V.antwoord.tot) P.fase = 'laat';
+  }
   else if (P.fase === 'zegt'){ if (P.ft > V.tel.om && vhkZeg.t > 0) vhkZeg.tekst = V.tel.tekst[1]; if (P.ft > V.tel.tot) P.fase = 'klaar'; }
 }
 const vhpBij = () => vhnNu() && vhnS.poort && Math.abs(playerX() - vhkX(VHP.plek)) < 190;
@@ -73402,7 +73412,7 @@ function vhpWinkelStap(dt){
   if (kiv.anim !== 'jasDicht'){ kivZet('jasDicht'); kiv.zegT = 0; return; }
   if (kivKlaar()){ if (P.fase === 'laat') P.dicht = true; kivStart(null); }
 }
-function vhpZeg(tekst, t){ vhkZeg.wie = 'kivuli'; vhkZeg.tekst = tekst; vhkZeg.t = t; }
+function vhpZeg(tekst, t, kop = ''){ Object.assign(vhkZeg, { wie: 'kivuli', tekst, t, kop, n: null }); }
 function vhpOpening(m){ const B = VHP.boog; ctx.beginPath(); ctx.moveTo(m.x(B.x - B.rx), m.y(B.onder)); ctx.lineTo(m.x(B.x - B.rx), m.y(B.y)); ctx.ellipse(m.x(B.x), m.y(B.y), B.rx * m.A, B.ry * m.A, 0, Math.PI, 2 * Math.PI); ctx.lineTo(m.x(B.x + B.rx), m.y(B.onder)); ctx.closePath(); }
 function vhpAchter(m){                               // de opening, en het hek ervoor
   const h = vhpHek(), D = VHP, leeg = vhIm(VHN.dir + 'poort_leeg'), hek = vhIm(VHN.dir + 'poort_hek'); if (h <= 0 || !imgReady(leeg) || !imgReady(hek)) return;
@@ -73420,7 +73430,7 @@ function vhpVoor(m, E, groundY, scale, cx){          // Kivuli, zijn naam en wat
   const nx = m.x(K.x), kop = m.y(K.y) - m.A * KIV.tall, h = K.loop ? 0 : vhnNaam(KIV.naam, nx, kop, scale);
   vhnS.poort.sx = kiv.sx = wkkScherm(nx, m.y(K.y), 1, 1).x; vhnS.poort.ax = kiv.ax = wkkScherm(cx, groundY, 1, 1).x;   // voor de kant van zijn mantel
   const zegt = vhkZeg.t > 0 && vhkZeg.wie === 'kivuli', e = !zegt && !praatKeusAan && !kiv.poort && vhnS.poort.fase !== 'blik' && !K.loop && E && E.soort === 'verfvolk', tt = praatSinds('vhkkivuli', e);
-  if (zegt) kivWolk(nx, kop - 14 - h * 1.4, vhkZeg.tekst, vhkZeg.t); else if (kiv.poort && kiv.zeg && kiv.zegT > 0) kivWolk(nx, kop - 14 - h * 1.4, kiv.zeg, kiv.zegT); else if (e) praatEWolk(nx, kop - 10 - h * 1.4, tt, 'Talk');
+  if (zegt) kivWolk(nx, kop - 14 - h * 1.4, vhkZeg.tekst, vhkZeg.t, vhkZeg.n, 0, vhkZeg.kop); else if (kiv.poort && kiv.zeg && kiv.zegT > 0) kivWolk(nx, kop - 14 - h * 1.4, kiv.zeg, kiv.zegT); else if (e) praatEWolk(nx, kop - 10 - h * 1.4, tt, 'Talk');
 }
 // de zwarte voorgrond van de hof (VHV): silhouetten vlak voor de camera, die iets sneller voorbijschuiven dan de grond (par). Ze staan
 // alleen waar niets te zien of te doen is: voor de aarde onder de vloer en naast de trappen. top: hoe hoog ze komen; op de plekken waar je
