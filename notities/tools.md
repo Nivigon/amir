@@ -648,6 +648,11 @@ doet hetzelfde met een gast erbij.
 `node tools/les_camera_test.js [--shots map]` (ruim een minuut): in The First Hunt en The Spear staat de gids op elke wachtplek en Amir 500 tot
 1900 achter hem, in een laptopvenster; Amir moet overal minstens 100 van de rand van het beeld blijven (`mentorCamKlem`).
 
+## De vraag na een traag potje: tools/traag_test.js
+
+`node tools/traag_test.js` (een halve minuut; `--shots map` bewaart beelden): de vraag komt alleen na minstens een minuut met veel trage beelden, een keer
+per apparaat, niet met het profiel al aan; Ja zet het profiel aan en herlaadt.
+
 ## Fullscreen bij de start: tools/fsstart_test.js
 
 `node tools/fsstart_test.js` (een halve minuut): standaard fullscreen bij de eerste klik, en een eigen keuze (Never, Ask) blijft staan. In een testbrowser
