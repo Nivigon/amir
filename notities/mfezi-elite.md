@@ -41,6 +41,10 @@ Brinta (`updateBri`, `briRaak`, `briLijf`, `briTeken`), dus alle wapens raken ha
 ## Beelden
 
 Per animatie een vel in `enemies/mfezi_elite/` met de maten in `mfezi.json` (`vak`: haar raakvlak en de bek per beeld; `gat`: waar het gat zit; `dx`: hoe ver ze al is).
+**Overal even groot** (Tom, 31-12-2026: "ik heb het idee dat ze bij sommige kleiner lijkt"): haar kop was overal gelijk, maar bij het duiken, geraakt worden en de staartwaarschuwing zakte ze tot 19%
+in elkaar en bij het kruipen was haar kap smaller. Nieuwe beelden uit `snake-oil/elite/maat/maat41.py` en `zwiep41.py`. Leg een nieuwe animatie daarom altijd naast `sta` op dezelfde grondlijn
+en vergelijk hoogte en kap, niet alleen de kop.
+
 `tools/mfezi_elite_bak.py` pakt ze in; de losse beelden staan in de projectmap `snake-oil/elite/spel37/beelden.tar` en komen uit `spel37.py`. Een andere animatie: nieuw vel onder dezelfde naam,
 met `--een <naam> <map>` alleen die ene. `raak` komt uit `snake-oil/elite/pijn/raak38.py`: haar gewone lijf met de pijnkop uit Grok (`097c2af5-d228-4803-9958-3cae7ddad571`) erop.
 `zwiep` komt uit de Grok-clip `a4d4f624-2190-4b93-85dc-97317b4ab75a` (schermbeelden en `snake-oil/elite/zwiep/zwiep39.py`); `dreig` uit de rig, zonder nieuw Grok-beeld (`snake-oil/elite/dreig/dreig40.py`).
