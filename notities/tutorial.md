@@ -362,14 +362,14 @@ Multiplayer heeft geen slot. Bij Mchanga kom je er pas na zijn drie slangen in (
 
 ### Practice your skills (`OEF_LEVELS`, `oefLevel`, `menuOefen`)
 
-Zes oefeningen in twee groepen (`OEF_GROEP`, de indeling van How to fight): **Core kit** met Push and stab en Sand in the eyes, **Advanced** met
-Roll throw, Perfect throw, Turn and throw en Blind strike. Bij Turn and throw telt alleen de contra-worp (`popContra`, `jav.contra`): van de pop
+Zeven oefeningen in twee groepen (`OEF_GROEP`, de indeling van How to fight): **Core kit** met Push and stab en Sand in the eyes, **Advanced** met
+Full Circle (alleen daar staat `fcLes` aan), Roll throw, Perfect throw, Turn and throw en Blind strike. Bij Turn and throw telt alleen de contra-worp (`popContra`, `jav.contra`): van de pop
 weg rollen en met het pijltje terug gooien; `voorZeg` als je gewoon naar hem toe rolde, `misZeg` als je van hem af gooide. Elk is een kopie van `TUT_4` zonder poort en
 bandiet, met de gids al bij de pop (`mentor.rust`: het stuk van zijn spoor waar hij aan het eind van staat). Station 0 legt uit,
 station 1 heeft `lus: true` en komt steeds terug (`mentorLus`: het zand meteen klaar, de pop schuift terug naar zijn plek). E met de speer
 in de hand stopt (`over`, `popOverE`) en gaat naar de lijst. Een oefening erbij is een regel in `OEF_LEVELS`, de naam in `OEF_GROEP` plus de Nederlandse
-tekst in `TAAL_NL`; de knop komt vanzelf. **Full Circle** komt erbij als hij in de echte les zit (nu Test 115), de dieren niet: die
-kies je los bij Mchanga. Test: `node tools/blindstrike_test.js --oefen 0` (tot en met 5).
+tekst in `TAAL_NL`; de knop komt vanzelf. De dieren staan er niet bij: die
+kies je los bij Mchanga. Test: `node tools/blindstrike_test.js --oefen 0` (tot en met 6).
 
 ## Tutorial 3: The Snake Pit (TUT_3, 13-12-2026)
 
@@ -380,10 +380,22 @@ zie "De Challenge van The Snake Pit" in `notities/arenameester.md`. Voor de slan
 een hyena, twee keer een schorpioen), waarin je niet doodgaat, met een kaart per dier en per slang (`DIERKAART`): "De vier dieren voor de slangen" en "De kaarten van de slangen" in dezelfde notitie.
 Test: `node tools/slangles_test.js [uitmap]`.
 
-### De testversie met Full Circle (Test 115, 29-12-2026)
+### Een ability leren (LEER, 31-12-2026)
 
-`TEST_115` is een kopie van `TUT_4` met drie stations erbij; de echte les is niet veranderd. Goedgekeurd: zet de stations in
-`TUT_4` over (en `fcLes: true`), dan kan het testlevel weg.
+Een station met `leer: '<id van het vak in BALK>'` laat eerst de kaart `#leerkaart` zien (`LEER.duur` 2,9 s), dan vliegt het teken naar zijn
+vak op de actiebalk. Tot dat moment staat het vak er niet (`leerZiet`) en zwijgt de gids; Amir kan gewoon lopen. Alles loopt op de klok van het spel
+(`leerStap` in `mentorUpdate`). Nu: `rol` (The First Hunt), `zwaai` en `worp` (The Spear), `stof`, `fullcircle` en `rolworp` (The Blind Strike). Full
+Circle heeft alleen in de les een vak; de worp en de rolworp hebben er geen (net als in het spel), daar vervaagt de kaart (`icoon` in `LEER`).
+Tot de kaart geweest is doet de ability niets (`leerMag`, in `rolStart`, `thrPress`, `zwaaiNu`, `stofStart`, `rolWorpDruk` en `fcModus`): vasthouden
+om te gooien is dan een gewone steek. `balkNiet` in een level verbergt vakken die nog niet aan de beurt zijn. Doe je de ability, dan licht zijn
+vak op met zijn naam (`leerDeed`). In de tekstwolk krijgt elke naam uit `LEER_NAAM` een gouden balkje, ook de Nederlandse. Een nieuwe ability: een
+regel in `LEER`, het vak in `BALK`, `leer` op het station, zijn namen in `LEER_NAAM` en de teksten in `TAAL_NL`. Op de telefoon is er geen kaart.
+Test: `node tools/leer_test.js [uitmap]`.
+
+### Full Circle in The Blind Strike (31-12-2026)
+
+Drie stations in `TUT_4`: twee na het zand op de pop, en een voor de proef. Eerst geprobeerd in Test 115 (29-12-2026), dat testlevel is
+daarna vervallen.
 
 - **`fcLes: true`** zet de draaislag aan buiten Co-op (`fcModus` geeft dan `basis`).
 - **Na het zand, twee keer de draai op de pop**: `combo: {n: 1, venster: 10, draai: true}`. Na het stof is de pop open zolang het
@@ -402,7 +414,7 @@ Test: `node tools/slangles_test.js [uitmap]`.
   twee keer raak weer de vraag. E: door naar de poort. Gemeten: rol je weg en draai je meteen om, dan is hij nog 0,2 tot 0,3 s open (met zijn rug naar je toe).
 - De ren naar de poort (`seg: 1`) hangt nu aan dit station in plaats van aan de laatste combo, dus het spoor van de gids blijft.
 
-Test: `node tools/blindstrike_test.js --fc`.
+Test: `node tools/blindstrike_test.js --tot 3` (de pop) en `--vanaf 11` (de bandiet, met `--fout` te vroeg steken en met `--over` overslaan).
 
 ## Tutorial 3: The Blind Strike (TUT_4, 14-12-2026)
 
