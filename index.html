@@ -72837,11 +72837,19 @@ function hvTeken(groundY, scale, cx){
   hvGTeken(m);                                       // de geheime ruimte, over de steiger en de aarde heen
   vhVuurTeken(m0, scale, groundY);
 }
-// het groen van Ishmul. De boom op de hoek staat achter de balen: zijn aarde komt er niet overheen, zijn kruin wel
+// het groen van Ishmul. De boom op de hoek staat voor de balen, alleen zijn donkere aarde ligt erachter (Tom, 31-12-2026).
+// HV_STAM: de omtrek van de voet van de stam in de aarde, in de pixels van perk_a (558 bij 494)
+const HV_STAM = [[252.5, 462], [251.5, 466], [250, 474], [247, 481], [243, 487], [241.5, 491], [252, 492], [253, 494], [297, 494], [298, 492], [310, 491], [306, 486], [302.5, 479], [300, 470], [300, 462]];
 function hvGroen(m){
+  const B = { x: 10.72, y: 0.12, h: 1.75 };
   const boom = (n, x, y, h) => { const im = hvIm(n); if (imgReady(im)){ const b = h / hvVh(n, im); hvZet(im, m, x - b / 2, y - h, b, h); } };
-  boom('perk_a', 10.72, 0.12, 1.75); boom('perk_c', 32.2, 0.08, 2.3);
-  if (m.l < 11 && m.r > 9){ ctx.save(); ctx.beginPath(); ctx.rect(m.x(9), m.y(-0.27), 1.6 * m.A, 0.42 * m.A); ctx.clip(); hvProp('balen', m, 9.75, 0.13, 0.88); ctx.restore(); }
+  boom('perk_a', B.x, B.y, B.h); boom('perk_c', 32.2, 0.08, 2.3);
+  if (m.l < 11 && m.r > 9 && imgReady(hvIm('perk_a'))){                              // alles wat van de balen over de aarde valt nog eens, met de stam eruit gespaard
+    const im = hvIm('perk_a'), h = B.h, b = h / hvVh('perk_a', im), X = u => m.x(B.x + (u / 558 - 0.5) * b), Y = v => m.y(B.y + (v / 494 - 1) * h);
+    ctx.save(); ctx.beginPath(); ctx.rect(X(180), Y(462), X(370) - X(180), Y(500) - Y(462));
+    HV_STAM.forEach(([u, v], i) => i ? ctx.lineTo(X(u), Y(v)) : ctx.moveTo(X(u), Y(v))); ctx.closePath(); ctx.clip('evenodd');
+    hvProp('balen', m, 9.75, 0.13, 0.88); ctx.restore();
+  }
   for (const q of HV_GROEN){ const im = hvGroenIm(q.n); if (!imgReady(im)) continue; const b = q.h * im.naturalWidth / im.naturalHeight; hvZet(im, m, q.x - b / 2, q.hangt ? q.y : q.y - q.h, b, q.h); }
 }
 // de naad tussen de muur en de aarde: een pijler, met de aarde ernaast in het donker (rechts gespiegeld)
