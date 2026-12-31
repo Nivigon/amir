@@ -144,6 +144,9 @@ effect hoeft dus niets te weten van kamers, zolang het daartussen getekend wordt
 - **Hut**: niets nodig, de doorgesneden voorrand (`kmSnede`) staat voor alles.
 - **Kelder van de Verfhof** (`VKELDER.l`, `r`) en **geheime ruimte van de haven** (`HAVEN.geheim.kamer`). Daar begint het knippen pas na de mensen buiten, en een
   teamgenoot valt erbuiten, want die zie je vanuit die ruimte nog. Een nieuwe gesloten ruimte komt als extra tak in `ruimteDicht`.
+  De schuilplaats in de haven volgt de grillige geschilderde rand (`hvBak.rand`, gezet in `hvGBak`). Hij ligt echt achter de muur, onder de steiger, dus
+  daar werkt het ook andersom: wie buiten staat, ziet niets van wat er op zijn vloer nog brandt of ligt (`langs` in `ruimteDicht`, `RUIMTE.diep`). In Co-op
+  geldt dat ook voor de straal en de klappen van een teamgenoot die erin zit (`hvGAnderWeg`); dat laatste is nog niet in een echt potje gezien.
 - **Een geworpen speer** (`ruimteMuren`, in `javUpdate`) stopt bij dezelfde muur. Bij een doorgang of tegen de toonbank van Duka valt hij ervoor op de vloer. Eerst vloog hij achter
   de toonbank, waar je niet bij kunt.
 

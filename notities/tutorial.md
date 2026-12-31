@@ -38,6 +38,13 @@ boven blijft staan.
 Hij wordt getekend vlak voor Amir (na de lichtkaart), in dezelfde stand van de camera; eerder in het beeld stond hij op
 een hogere laag te zweven.
 
+## Het laadscherm (31-12-2026)
+
+The First Hunt en The Spear hebben elk een eigen beeld: `#laad.hunt` en `#laad.spear` (`design/menu/laadscherm_hunt.jpg` en
+`laadscherm_spear.jpg`), gezet in `laadPoort` op de naam van het level. The Blind Strike en The Snake Pit houden wat
+ze hadden (het gewone of het stadsbeeld). De Grok-originelen in `design/menu/bron/` zijn nog niet bijgewerkt: bij hunt heeft de gids daar een tweede stok, bij
+spear is zijn gezicht lichter.
+
 ## Niet in de tutorials (28-11-2026)
 
 De rol-worp (en de contra-worp) en de blind sweep (stof in de ogen) staan uit in de levels van `TUT_LEVELS` (`tutAan`,
@@ -223,11 +230,15 @@ in `mentor_spoor.json` en `gids.json` (en in die van The Spear en The Blind Stri
 - **Stuk 5, de sprint**: diep inzakken als een loper in zijn startblok (`startblok`), in een ruk weg, en laag afremmen met zijn hand aan
   de grond. 3,8 s. In het oude spoor gleed hij hier 1,6 s staand door.
 - **Stuk 6, het ravijn**: dezelfde start, een lage laatste pas en dan dezelfde sprong; in de lucht altijd `sprong`, nooit `groot`. 4,2 s.
-- Alleen de race is nog het gewone spoor. Een stuk erbij is een functie in `SPOREN` (per spoor de stukken).
+- **Stuk 7, de race** (goedgekeurd door Tom, 31-12-2026): dezelfde bewegingen, maar hij rent door. De hurk voor een sprong is 0,13 s en de
+  landing 0,2 s; het kruipen (6,25 per beeld) wint die tijd terug, dus hij is met 10,1 s net zo snel over de streep als eerst (10,2). Letterlijk
+  overgenomen zou hij er 12,5 s over doen. Na de streep landt hij diep, loopt uit en draait om. Tijdens het aftellen draait hij om en zakt
+  hij in zijn startblok: `aanloop` op het stuk is het aantal beelden daarvan (`mentorPos` telt terug vanaf Go!).
+- Een stuk erbij is een functie in `SPOREN` (per spoor de stukken).
 - **Omdraaien** (goedgekeurd door Tom, 29-12-2026): echte stappen op zijn plek, uit een eigen Grok-clip. `tools/gids_draai.py` maakt er twee
   vellen van: `draai` (na het rennen, van links naar rechts, 0,87 s) en `draai_b` (voor hij vertrekt, 0,7 s; het spel spiegelt hem, dus het licht
   zit aan de andere kant). In `gids_timing.py` zijn dat `vertrekken` en `aankomen`; elk stuk werd er zo'n 1,4 s langer van. Midden in de speerval
-  draait hij niet om (`rechtop`), en de race heeft geen draai. Samen 0,54 MB. Na `gids_bouw.py` zonder argumenten zijn de twee vellen uit
+  draait hij niet om (`rechtop`). Samen 0,54 MB. Na `gids_bouw.py` zonder argumenten zijn de twee vellen uit
   `gids.json` weg: draai dan `gids_draai.py` opnieuw, voor `gids_timing.py`.
 - Open: tussen rennen en inzakken zit geen tussenbeeld.
 
@@ -239,6 +250,10 @@ Mkuki (Tom koos het uit drie kleuren op een spelbeeld). Dit vervangt Indigo Sage
 - `tools/gids_clanrood.py` kleurt de kant-en-klare vellen om, ook die in `klein/`. Draai hem als allerlaatste: `gids_bouw.py`,
   `gids_uiterlijk.py` en `gids_draai.py` maken de vellen nog in indigo en geel. Een vel dat al om is slaat hij over.
 - De vorm, de ankers en `gids.json` zijn niet veranderd.
+- **Lichter gemaakt (31-12-2026, Tom koos het uit drie versies op een spelbeeld).** Rennend was hij ruim een derde donkerder dan voor het
+  licht en het Clanrood. De jas is nu (29, 33, 62) in plaats van (20, 22, 44), in alle vellen. Met de zon in de rug (rennen, springen, rollen,
+  kruipen) telt de schaduw nog voor 0,4 (`RUG` in `gids_uiterlijk.py`); staand kijkt hij naar de zon en blijft de schaduw heel. In het
+  omdraaien loopt hij per beeld mee (`gids_draai.py`). Gemiddelde helderheid nu 43 tot 50 in elke animatie.
 
 ### De eigen speer (29-12-2026)
 
