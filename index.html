@@ -40637,7 +40637,10 @@ function gidsStemLaad(M){
   for (const st of M.stations){ st.stem = per(st.zeg); if (Array.isArray(st.stem) && !st.stem.some(Boolean)) st.stem = null; st.nogStem = per(st.nog); }   // de ok zoekt zijn stem zelf (mentorOkDeel)
   M.winStem = gidsStemVan(M.win); M.verliesStem = gidsStemVan(M.verlies); M.valStem = (M.vallen || []).map(gidsStemVan);
   // alleen de stemmen van deze les vooraf laden; wat elke les kan zeggen (vallen, wachten, een nieuwe speer) hoort erbij
-  const les = M === TUT_1.mentor ? 'les1' : M === TUT_2.mentor ? 'les2' : 'les3', tekst = JSON.stringify([M, MENTOR.rem.zeg, MENTOR.terugSpeer.zeg]);
+  const zeg = JSON.stringify(M), van = t => zeg.includes(JSON.stringify(t));
+  const les = M === TUT_1.mentor ? 'les1' : M === TUT_2.mentor ? 'les2' : Object.keys(GIDS_REGELS).some(t => GIDS_REGELS[t].startsWith('les3') && van(t)) ? 'les3' : null;
+  if (!les) return;                                          // een mentor die niet de gids is (de arenameester)
+  const tekst = JSON.stringify([M, MENTOR.rem.zeg, MENTOR.terugSpeer.zeg]);
   for (const t in GIDS_REGELS) if (GIDS_REGELS[t].startsWith(les) || tekst.includes(JSON.stringify(t))) gidsStemAudio(GIDS_REGELS[t]);
   for (const st of M.stations) for (const f of [].concat(st.stem || [], st.okStem || [], st.nogStem || [])) if (f) gidsStemAudio(f);
   for (const f of [M.winStem, M.verliesStem, M.aftelStem, ...(M.valStem || [])]) if (f) gidsStemAudio(f);
