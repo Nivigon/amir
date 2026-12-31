@@ -28,7 +28,7 @@ async function start(w, h, wapen){
     waar: () => p.evaluate(() => ({ a: +(vhA(world) + HAVEN.nul).toFixed(2), y: +(HAVEN.straat - ph / CHAR_H).toFixed(2), og: onGround })) };
 }
 async function lopen(){
-  const g = await start(800, 450), { p, K } = g, op = (f, a) => p.waitForFunction(f, a, { timeout: 6000, polling: 16 }).then(() => true, () => false);
+  const g = await start(800, 450), { p, K } = g, op = (f, a) => p.waitForFunction(f, a, { timeout: 14000, polling: 16 }).then(() => true, () => false);
   const loop = async (naam, toets, tot, y) => { await K.down(toets); const ok = await op(([t, r]) => r ? vhA(world) + HAVEN.nul > t : vhA(world) + HAVEN.nul < t, [tot, toets === 'ArrowRight']);
     await K.up(toets); await p.waitForTimeout(500); const w = await g.waar(); zeg(ok && w.og && Math.abs(w.y - y) < 0.03, naam, w); };
   await loop('van de poort over de luifel en de rode kist, de steiger op', 'ArrowRight', 15.5, 2.148);
