@@ -512,6 +512,8 @@ kunt niet doodgaan (`onsterfelijk`). Kop in de HTML: `// ---- The Blind Strike (
   de maten uit `ARN_META`), los op de savanne, x het midden van de opening. Dicht houdt hij Amir en de bandieten tegen;
   na de proef takelt het hek op (`takelen.mp3`), en onder de boog door is het level uit (`winLevel`, geen fakkels;
   `levelcheck.py` kent het veld). De camera kijkt niet voorbij de toren (`toegangCamKlem`), want het plaatje houdt daar op.
+  Sinds 31-12-2026 (Tom) loopt de schaduw onder de boog zacht uit (`arnSchaduwZacht`, ook in de arena), en loopt links van de toren
+  de stadsmuur door (`toegangMuur`, een stuk van de gevel in de schaduw), zodat je daar geen savanne meer ziet. De rots in de opening is weg (`tussenWeg`).
 - Daarna zegt de gids dat je naar Ishmul gaat, naar Mfalme Mchanga, de arenameester, voor de volgende stap in je training,
   en het winscherm geeft "Next: The Snake Pit".
 - Nog niet: ingesproken regels (de tekst staat alleen in de wolk).
