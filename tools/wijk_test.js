@@ -137,7 +137,10 @@ const srv = http.createServer((q, r) => {
   meld(await p.evaluate(() => wijkS.soort === 'start' && paused), 'Shift+O: eerst de modus'); 
   await p.keyboard.press('Escape'); await wacht(200);
   meld(await p.evaluate(() => !paused && pvp.coop.fase === 'ep'), 'Esc: gewoon verder spelen');
-  await p.evaluate(() => mpCoopOpnieuw()); await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowRight'); await p.keyboard.press('Enter');
+  await p.evaluate(() => mpCoopOpnieuw()); await p.keyboard.press('ArrowRight');
+  meld(await p.evaluate(() => wijkModus() === 'easy' && document.querySelectorAll('#wijkui .wmodi .opslot').length === 2), 'nieuwe speler: Normal en Nightmare op slot, het pijltje blijft op Easy');
+  meld(await p.evaluate(() => { const o = n => WIJK.standen.filter(m => wijkModusOpen(m, { uit: n })).join(); return [o({}), o({ 1: ['easy'] }), o({ 2: ['easy'] }), o({ 2: ['normal'] }), o({ 0: ['normal'] })].join(' '); }) === 'easy easy easy,normal easy,normal,nightmare easy,normal', 'Normal open na straat 3 op Easy, Nightmare na straat 3 op Normal');
+  await p.keyboard.press('Escape'); await p.evaluate(() => { wijkModusOpen = () => true; mpCoopOpnieuw(); }); await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowRight'); await p.keyboard.press('Enter');
   meld(await speelt(), 'Nightmare begint'); await wacht(500);
   const nm = await tel();
   meld(+nm.split(',')[0] > +ez.split(',')[0] && +nm.split(',')[1] < +ez.split(',')[1] && nm.split(',')[2] === '0', 'Nightmare: meer vijanden, minder kalebassen, geen tips (' + ez + ' en ' + nm + ')');
