@@ -194,3 +194,8 @@ Een gemiddeld team (kracht 1) wint 10c nooit, ook niet met vier.
 `node tools/arena_sim.js` zonder iets erachter toont de opdrachten. Verandert een vijand in `VIJ`: eerst `--lobby 300 1 uit.json` en
 `python3 tools/arena_formule.py uit.json`, dan `--maak`, `--lobby 100 7 proef.json` en `--pas proef.json`, en `--levels` voor de tabel hierboven. Elke stap duurt
 een minuut of korter op vier kernen.
+
+## De camera boven op de looprand (Tom, 31-12-2026)
+
+De camera klom helemaal mee, dus wie boven stond zag niet wat er beneden liep. In de arena klimt hij nu hooguit `ARN_KIJK` (0,13 van de
+schermhoogte, in `camHoogte`): de vloer beneden blijft onder in beeld en boven blijft er ruimte voor een dubbele sprong.

@@ -228,6 +228,8 @@ tot aan zijn knie.
   (`stadKanteelZ`, leeg in `loop`); `stadKanteelVoor` gebruikt dezelfde maten.
 - De strook loopt 2 px onder de looplijn door, anders stak de onderste (afgeronde) rij van de voetzolen eronder uit, een
   streepje op de balkkoppen.
+- Wie op dat dak springt blijft achter de tanden (`stadKanteelHou`, `stadKanteelTeam` voor teamgenoten). Zakt hij onder de dakrand of springt hij naast
+  het gebouw, dan laat het los: anders zag je zijn voeten door de toren heen (31-12-2026).
 - Amir telt pas als hij op het dak geland is (`stadKanteelAmir`, gezet als hij op de grond staat): van de straat omhoog
   spring je voor de muur langs, na de landing sta je erachter. Een vijand telt als zijn vloer (`base`) het dak is.
 - Een galerij of trapbalkon hangt voor de gevel. Ligt het dek op dezelfde hoogte als een dak, dan staat wie op het dek
