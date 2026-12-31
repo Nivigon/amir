@@ -6,7 +6,7 @@ doet geen schade en in Co-op ziet ieder zijn eigen vogel, zoals `VLM` (notities/
 
 In de code: `KOE` (alle maten, tijden en plekken), `koeStap` (de regels), `koeTeken` (in `loop`, achter de personages),
 `koeBoomTeken` (de tak, in de props-lus) en `koeOverTeken` (in `scene`, tussen de lucht en de grond). Een level zet hem aan met
-`koereiger: 'ishmul'`, `'raid'`, `'kofara'` of `'kofaraKlein'`, een sleutel van `KOE.plek`.
+`koereiger: 'ishmul'`, `'raid'`, `'kofara'`, `'kofaraKlein'` of `'haven'`, een sleutel van `KOE.plek`.
 
 ## De plekken (`KOE.plek`)
 
@@ -24,6 +24,9 @@ want decor schaalt met het scherm en de wereld-x niet; verschuift het stuk, dan 
 Groot Kofara schaalt mee met het scherm, dus daar staan de plekken als `huis` en `uit` (Amir vanaf de linkermuur van dat huis) en rekent `koeKofara` de x
 uit. `kaal: true` is een boom zonder blad: hij veert, maar er vallen geen blaadjes en er ritselt niets. Een level zonder rondes krijgt na `KOE.terug`
 (15 s) nieuwe vogels als ze allemaal weg zijn.
+
+**De haven van Ishmul** (Stad 27, `'haven'`) is de uitzondering: Tom vroeg daar "een paar witte vogels" (31-12-2026). Vijf van zes plekken tegelijk (`KOE_HAVEN`): het kajuitdak (twee), een meerpaal, een balk van de molen,
+de kade en de steiger, in de maten van de haven (`a`, `y`, `van`, `tot`; `koeHaven` rekent ze om). Zitten er minder dan drie, dan komen er na `KOE.terug` weer bij.
 
 **Hoeveel.** Nooit twee in beeld (eis van Tom). Per ronde hooguit twee op de map, minstens 2700 wereld-px uit elkaar, en in de Water
 Court hooguit een. Een op de vier rondes geen (de lege knikker), en nooit twee keer achter elkaar op dezelfde plek (`koePlan`).

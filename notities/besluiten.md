@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 31-12-2026 | De haven (Stad 27) staat in Ishmul, rechts van de Water Court, en niet meer in Kofara (vervangt 29-12). Met wat groen, een paar witte vogels tegelijk en een pijler op de naad van de muur. Keuze van Claude: de okeren haven blijft niet als los testlevel bestaan, en de zwarte voorlaag staat alleen onderin | Tom: The Dye Yard is droog en verdient een smalle kade; "pilaar akkoord" | notities/haven.md |
 | 31-12-2026 | In The Back Streets begint een nieuwe speler op Easy. Normal gaat open na straat 3 op Easy, Nightmare na straat 3 op Normal, met een melding op het paneel. Keuze van Claude: samen (lobby) en voor de designer blijft alles open, en wie al een straat op een modus haalde houdt die modus | Tom: nieuwe spelers liepen vast op Normal | notities/achterbuurten.md |
 | 31-12-2026 | Na het inloggen als tester komt een scherm: het spel haalt 200 MB op, zorg voor wifi, en het advies fullscreen | Tom: een nieuwe tester moet weten waarom hij wacht | notities/testerlog.md |
 | 31-12-2026 | De gids van de lessen heeft nieuwe teksten en een nieuwe stem ("Guide No-Spear"). Hij noemt Amir "No-Spear" tot hij zijn speer heeft (vervangt "little spear" van 27-11) | Tom: hij is geen maatje maar iemand die vanuit de Mkuki werkt, en "little spear" was te aandoenlijk | notities/tutorial.md |

@@ -1,7 +1,17 @@
-# De haven van Kofara (Stad 27)
+# De haven van Ishmul (Stad 27)
 
-**Status (29-12-2026): testlevel, wacht op Toms oordeel.** `STAD_27`, "Stad 27: Kofara, The Harbour": een klein haventje als verlengde van
-The Dye Yard (de hof van Kofara), om vrij in rond te lopen. Vijanden alleen met de knop `Fight`, geen einde, nog niet aan een map van Co-op vast.
+**Status (31-12-2026): testlevel, wacht op Toms oordeel.** `STAD_27`, "Stad 27: Ishmul, The Harbour": de haven rechts van de Water Court, om vrij in rond te lopen. Tot
+31-12-2026 stond hij in Kofara, als verlengde van The Dye Yard. Hij deelt nog de code en veel platen van die hof. Vijanden alleen met de knop `Fight`, geen einde, nog niet aan een map vast.
+
+## De kleur van Ishmul
+
+- **De platen.** `tools/haven_ishmul_bak.py` bakt `design/stad/haven/ishmul/` uit de okeren platen. Zolang `hvWit` aan staat (elk level met `verfhof.haven`) pakt `vhIm` de witte plaat uit `HV_ISHMUL`; de straat komt
+  uit `tint_wit/`. Een ander level krijgt gewoon zijn oker terug (`vhLaadLevel`). Een nieuwe okeren plaat in de haven: zet hem in het script en in `HV_ISHMUL`.
+- **Het paleis** staat in de verte (`HAVEN.verte.paleis`), dekkend gebakken met de kleur van de lucht: door een doorzichtig paleis scheen de zon heen. De bomen op de overkant zitten in `oever.webp`.
+- **Het groen** (`HV_GROEN`, `hvGroen`) is soberder dan in de Water Court: twee bomen, een paar potten, bougainville. De aarde van de boom op de hoek ligt achter de balen (Tom).
+- **De pijler** (`hvPijler`) staat op de naad tussen de muur en de aarde, links en rechts. De zwarte voorlaag alleen onderin: die schuift met de camera mee en dekt een naad maar op een plek af.
+- **De witte vogels** (`KOE.plek.haven`, `KOE_HAVEN`): vijf van de zes plekken bezet, dus hier wel een paar tegelijk in beeld (notities/koereiger.md). Twee vliegen af en toe laag over het water (`hvVogels`). Niet 's nachts.
+- De waslijn van The Dye Yard is weg: verf hoort bij Kofara.
 
 ## Wat er staat, van links naar rechts
 
