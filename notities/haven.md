@@ -33,9 +33,12 @@ watermolen (het rad draait door een gleuf in de kade), en rechts weer een rechte
 - **De muur rechts** (`hvWalRechts`) is dezelfde muur, gespiegeld om `HAVEN.wal.spiegel`, met zijn eigen rode kist, luifel en deur (`hvDeur[1]`). De kade loopt er tot de hoek overheen, en je springt er van de luifel doorheen omhoog.
   De geheime ruimte ligt achter de muur van de kade en is gelijk gebleven.
 - **De watergleuf** (`HAVEN.goot`, `hvGoot`) is de goot van The Dye Yard op x 28,62. Alleen daar ga je met twee keer omlaag door de kade.
-- **De helling** (`HAVEN.rand`, Tom, 31-12-2026): links buigt de kade 0,42 Amir af naar de boot, en de vloer buigt mee. `hvKadeZak(a)` is de enige bron: de tekening (`hvKadeRand`), de vloer van de vijanden
-  (`vloerBij`) en die van Amir (`hvPlats`, smalle opstapjes) lezen hem alle drie. Links van de rand loopt hij in de steven steil door tot op het dek (`op`), achter de zijkant van de boot, zodat iedereen ook weer omhoog kan.
-  `hvOpHelling` en `hvOpMax` zeggen de gewone looptests dat dit geen rand en geen wand is. Een stenen randje (`hvRandSteen`, in `hvVoor`) loopt voor de voeten langs.
+- **De helling** (`HAVEN.rand`, Tom, 31-12-2026): links buigt de kade 0,36 Amir af naar de boot, en de vloer buigt mee. `hvKadeZak(a)` is de enige bron: de tekening (`hvKadeRand`), de vloer van de vijanden
+  (`vloerBij`) en die van Amir (`hvPlats`, smalle opstapjes) lezen hem alle drie. Links van de rand loopt hij in de steven met een vloeiende bocht door tot op het dek (`op`), zonder knik bij de rand.
+  Amir volgt de lijn precies (`hvOpKade` in `vhVolg`); de treden alleen gaven stapjes van een paar punten en dat liep niet lekker (Tom, 31-12-2026).
+  `hvOpHelling` en `hvOpMax` zeggen de gewone looptests dat dit geen rand en geen wand is. Een stenen randje (`hvRandSteen`, in `hvVoor`) loopt voor de voetzolen langs: `steen` hoger dan 0,12 verbergt de hele voet.
+  Wie aan dek vlak voor de kade staat zet zijn voorste voet achter de kade: `hvEindVang` bewaart dat stukje kade voor de personages, `hvEindTerug` zet het terug.
+  De balen naast de deur (x 24,8) zijn een vloer: je kunt erop staan, maar de kade haal je er niet vanaf (Tom, 31-12-2026).
 - **Zwarte voorlaag** (`HAVEN.voor`, aan het eind van `hvVoor`): silhouetten van de spullen van de haven, met de schuif van `VHV.par`. Alleen bij de twee muren: losse palen midden voor de steiger lazen als zwarte stompen.
 - **De rand van het level** (`rand`) telt in pixels, de haven in Amir: op een groot scherm hield `rand: 2000` hem rechts tegen. Nu 6000; `loop` is de echte grens.
 - **De boot.** Aan dek (`hvAanDek`) komt de zijkant van de boot voor zijn voeten langs (`boot_voor`, in `hvVoor`), het meest bij de boeg en de steven.
@@ -102,6 +105,8 @@ watermolen (het rad draait door een gleuf in de kade), en rechts weer een rechte
   `hvGZ` laat hem pas opkomen als hij springt; de pilaar wordt dan doorzichtig en de ruimte komt over de muur heen.
 - Buiten valt weg als hij binnen is (`hvGDk`, maten in `donker`; Tom koos dit op 30-12-2026): `stil` (2) seconden is alles buiten de ruimte zwart, dan komt het in `op` (1,6) seconden
   terug als donkere schaduw. De mensen en teamgenoten blijven licht: wie ze tekent geeft beeld en plek door aan `hvGLijf`, en `hvGDonkerTeken` knipt ze uit het donker.
+  Vijanden gaan vanzelf mee: `hvGLijfVang` vangt alles wat er in hun stuk van de tekenlus getekend wordt, en ze vallen daar buiten de knip van `ruimteDicht`. Wie op de steiger voor de ruimte langs staat is een schim.
+  Alleen spelend zijn vijanden hem kwijt zolang hij erin zit (`hvStil`, in `zichtVoor` en `vijandZiet`); komt hij eruit, dan zien ze hem weer (Tom, 31-12-2026).
   Zet je hier nieuwe mensen neer die een eigen tekenfunctie hebben, roep dan ook daar `hvGLijf` aan. Geen `ctx.filter` gebruiken, dat was veel te traag.
   Het geluid van het rad is er gedempt, net als in de molen (`hvKlVer`, `binnen: 3`).
 - Op de balen kun je staan (`berg`: van, tot en de linker grens): een vloer in `hvPlats` die er alleen is voor wie in de ruimte zit. Op de vloer houden ze hem tegen.

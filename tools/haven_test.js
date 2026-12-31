@@ -37,7 +37,7 @@ async function lopen(){
   const op2 = async (naam, a, y, doel, tot) => { await g.zet(a, y, 1); await p.waitForTimeout(250); await K.down('ArrowRight'); await K.press('ArrowUp', { delay: 80 }); await op(t => vhA(world) + HAVEN.nul > t, tot); await K.up('ArrowRight'); await op(() => onGround && !jump); await p.waitForTimeout(250); const w = await g.waar(); zeg(w.og && Math.abs(w.y - doel) < 0.03, naam, w); };
   await op2('rechts: van de steiger de rode kist op', 28.7, 2.148, 1.47, 29.2); await op2('rechts: van de kist de luifel op', 29.5, 1.47, 0.83, 30.3); await op2('rechts: van de luifel de kade op', 30.6, 0.83, 0.21, 31.2);
   await g.zet(31, 0.21);
-  await loop('over de kade naar links', 'ArrowLeft', 23.6, 0.21);
+  await loop('over de kade naar links', 'ArrowLeft', 24.4, 0.21);
   await loop('van de rand van de kade', 'ArrowLeft', 22.0, 0.93);
   const dub = async (a, y) => { await g.zet(a, y); await p.waitForTimeout(250); await K.press('ArrowDown', { delay: 60 }); await K.press('ArrowDown', { delay: 60 }); await p.waitForTimeout(1000); return (await g.waar()).y; };
   zeg(Math.abs(await dub(28.62, 0.21) - 2.148) < 0.03, 'twee keer omlaag bij de watergleuf: op de steiger'); zeg(Math.abs(await dub(26.8, 0.21) - 0.21) < 0.03, 'naast de watergleuf is de kade dicht'); await g.zet(27, 2.148);
@@ -251,4 +251,24 @@ async function foto(){
   for (const [n, x, h] of [['13_molen_boven', -71300, 680], ['14_pakhuis_boven', -60600, 680]]){ await p.evaluate(([x, h]) => { world = x; ph = h; camFloor = h; onGround = true; camEase = null; camVast = true; }, [x, h]); await p.waitForTimeout(1500); await p.screenshot({ path: path.join(map, n + '.jpg'), type: 'jpeg', quality: 92 }); }
   await g.stop();
 }
-(async () => { if (deel === 'foto') await foto(); else for (const [n, f] of Object.entries({ lopen, springen, boot, geluid, deuren, geheim, mwenge, vogels })) if (deel === 'alles' || deel === n) await f(); console.log(mis ? mis + ' fout' : 'alles goed'); process.exit(mis ? 1 : 0); })();
+// de overloop tussen boot en kade precies op de lijn van de tekening, de balen naast de deur, en de vijanden rond de geheime ruimte (Tom, 31-12-2026)
+async function overloop(){
+  const g = await start(800, 450), { p, K } = g;
+  for (const [naam, a, y, toets] of [['op', 21.7, 0.93, 'ArrowRight'], ['af', 24.1, 0.21, 'ArrowLeft']]){
+    await g.zet(a, y, toets === 'ArrowRight' ? 1 : -1); await p.waitForTimeout(250);
+    await p.evaluate(() => { window.S = []; window.sAan = true; const f = () => { S.push([vhA(world) + HAVEN.nul, ph, onGround]); if (sAan) requestAnimationFrame(f); }; f(); });
+    await K.down(toets); await p.waitForTimeout(1700); await K.up(toets);
+    const r = await p.evaluate(() => { sAan = false; const R = HAVEN.rand, b = S.filter(q => q[0] > R.l - 0.4 && q[0] < R.l + R.buig); return { n: b.length, los: b.filter(q => !q[2]).length, ernaast: +Math.max(...b.map(q => Math.abs(q[1] - hvKadeH(q[0])))).toFixed(1) }; });
+    zeg(r.n > 8 && !r.los && r.ernaast < 6, 'de helling ' + naam + ': voeten op de lijn', r);
+  }
+  await g.zet(23.6, 2.148, 1); await p.waitForTimeout(250); await K.down('ArrowRight'); await K.press('ArrowUp', { delay: 80 }); await p.waitForFunction(() => vhA(world) + HAVEN.nul > 24.7, null, { timeout: 9000 }).catch(() => 0); await K.up('ArrowRight'); await p.waitForTimeout(900);
+  { const w = await g.waar(); zeg(w.og && Math.abs(w.y - 1.51) < 0.03, 'op de balen naast de deur springen', w); }
+  await K.press('ArrowUp', { delay: 80 }); await p.waitForTimeout(1500); { const w = await g.waar(); zeg(w.og && w.y > 1, 'en van de balen kom je niet op de kade', w); }
+  const wie = await p.evaluate(() => { hvG.fase = 'kamer'; hvGZ = 1; world = vhX(30.6 - HAVEN.nul); ph = hvGVloer(); camFloor = ph; onGround = true;
+    for (const [a, y] of [[27, 0.21], [26.6, 2.148], [29, 2.148]]){ const s = makeBandiet(vhX(a - HAVEN.nul), 1, false, false, false, false, false, null, null); s.base = hvYH(y); s.vrij = false; s.zicht = false; bandieten.push(s); } return bandieten.length; });
+  await p.waitForFunction(() => hvGDk.n > 0.9, null, { timeout: 20000 }).catch(() => 0);
+  const r = await p.evaluate(() => { let n = 0; const o = hvGDonkerTeken; hvGDonkerTeken = function(){ n = hvGLijven.length; return o(); }; return new Promise(k => requestAnimationFrame(() => requestAnimationFrame(() => { hvGDonkerTeken = o; k({ lijven: n, hoogte: bandieten.map(s => Math.round(HAVEN.straat * 1000 - s.base / CHAR_H * 1000) / 1000), kwijt: bandieten.every(s => s.zWacht) }); }))); });
+  zeg(r.lijven >= wie, 'vanuit de geheime ruimte zie je de vijanden buiten', r); zeg(r.kwijt, 'en zij zijn je daar kwijt'); zeg(Math.abs(r.hoogte[2] - 2.148) < 0.03, 'wie voor de ruimte langs staat zakt er niet in', r.hoogte);
+  await g.stop();
+}
+(async () => { if (deel === 'foto') await foto(); else for (const [n, f] of Object.entries({ lopen, springen, overloop, boot, geluid, deuren, geheim, mwenge, vogels })) if (deel === 'alles' || deel === n) await f(); console.log(mis ? mis + ' fout' : 'alles goed'); process.exit(mis ? 1 : 0); })();
