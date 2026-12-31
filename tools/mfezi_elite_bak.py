@@ -4,6 +4,7 @@
     python3 tools/mfezi_elite_bak.py <map met spel37-beelden> <map met kruikbeelden (g27)>
     python3 tools/mfezi_elite_bak.py --kaders
     python3 tools/mfezi_elite_bak.py --een raak <map met N.png en p0.json>      (alleen deze animatie, de rest blijft)
+        p0.json: n, fps, en als het doek hoger is de grondlijn (gy); met k (de clipbeelden van de staartzwiep) komt ook per beeld haar voorste punt mee (punt)
 
 De beelden zelf komen uit /mnt/project-files/snake-oil/elite/spel37.py (alles op straat) en ronde 27 (de kruik).
 Maten in het json zijn beeldpunten ten opzichte van haar ankerpunt (ANK) op de grond, kijkend naar rechts.
@@ -75,9 +76,17 @@ def vel(naam, beelden, fps, extra=None, kw=82):
     return dict(n=len(beelden), fps=round(fps, 2), x=l, y=t, w=w, h=h, kol=kol, cw=V.shape[1] // kol, ch=V.shape[0] // rij, **(extra or {}))
 
 
-if EEN:                                                          # een animatie vervangen die op de plek blijft (geen dx of gat)
+if EEN:                                                          # een animatie toevoegen of vervangen die op de plek blijft (geen dx of gat)
     n, m = EEN; d = json.load(open(f'{m}/p0.json')); ims = [lees(f'{m}/{i}.png') for i in range(d['n'])]; J = json.load(open(f'{UIT}/mfezi.json'))
-    J['anims'][n] = vel(n, [(a, -OX, -GY) for a in ims], d['fps'], dict(vak=[vak(a) for a in ims]))
+    GY = d.get('gy', GY); ex = {}
+    if 'k' in d:                                                 # de staartzwiep: haar kop en lijf draaien naar achteren, haar staart komt naar voren
+        def rond(a, k):
+            v = a[..., 3] > 200; h = v[:GY - 70].copy(); h[:, :OX - (330 if k > 52 else 205)] = False
+            if k > 52: h[:, OX + 70:] = False
+            x, y = np.flatnonzero(h.any(0)), np.flatnonzero(h.any(1)); r = 60 if k > 52 else int(x[-1]) - OX   # het lijf voor haar telt mee als raakvlak
+            return [int(x[0]) - OX, r, GY - int(y[0]), int(x[-1]) - 10 - OX, GY - int(y[0]) - 45]
+        ex = dict(vak=[rond(a, k) for a, k in zip(ims, d['k'])], k=d['k'], punt=[int(np.flatnonzero((a[..., 3] > 128).any(0))[-1]) - OX for a in ims])
+    J['anims'][n] = vel(n, [(a, -OX, -GY) for a in ims], d['fps'], ex or dict(vak=[vak(a) for a in ims]))
     json.dump(J, open(f'{UIT}/mfezi.json', 'w'), separators=(',', ':')); kaders(); sys.exit()
 
 A = {}

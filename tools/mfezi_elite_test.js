@@ -1,5 +1,5 @@
-// Proefrit voor de Mfezi als elite (MFE, notities/mfezi-elite.md): laadt Mfezi: Test 1 en rekent de afspraken met Tom na.
-//   node tools/mfezi_elite_test.js [map voor de afdrukken] [--deel=gevecht,plas,ontwijk,worp,echt,vuur,beeld]
+// Proefrit voor de Mfezi als elite (MFE, notities/mfezi-elite.md): laadt Mfezi: Test 1 (en voor zwiep en dreig Test 2) en rekent de afspraken met Tom na.
+//   node tools/mfezi_elite_test.js [map voor de afdrukken] [--deel=gevecht,plas,ontwijk,worp,echt,vuur,zwiep,dreig,beeld]
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..'), args = process.argv.slice(2);
@@ -17,9 +17,9 @@ const srv = http.createServer((q, r) => {
   page.on('response', r => { if (r.status() >= 400) fouten.add(r.status() + ' ' + r.url()); });
   await page.goto('http://127.0.0.1:' + srv.address().port + '/index.html');
   await page.waitForFunction(() => typeof setLevel === 'function' && typeof MFEZI_LEVELS !== 'undefined'); await page.waitForTimeout(500);
-  await page.evaluate(() => { duoKeuze.wapen = 'speer'; setLevel(0, MFEZI_LEVELS); duoKeuzeDoor = true; beginPlay('normal'); });
+  await page.evaluate(nr => { duoKeuze.wapen = 'speer'; setLevel(nr, MFEZI_LEVELS); duoKeuzeDoor = true; beginPlay('normal'); }, deel.length && deel.every(d => d === 'zwiep' || d === 'dreig') ? 1 : 0);
   await page.waitForFunction(() => running && !laadWacht); await page.evaluate(() => { world = -1000; lives = 99; });
-  await page.waitForFunction(() => reinieren.length && mfeData && mfeImgs && !laadJsonOpen && Object.keys(mfeData.anims).every(k => Array.isArray(mfeImgs[k]) && mfeImgs[k].length === mfeData.anims[k].n));
+  await page.waitForFunction(() => reinieren.length && mfeData && mfeImgs && !laadJsonOpen && Object.keys(mfeData.anims).every(k => !level.mfeTwee && (k === 'zwiep' || k === 'dreig') ? !mfeImgs[k] : Array.isArray(mfeImgs[k]) && mfeImgs[k].length === mfeData.anims[k].n));
   await page.evaluate(() => {
     window.M = () => reinieren.find(s => s.br === 'mfezi'); window.eerste = M();
     window.tik = (n = 1) => { for (let i = 0; i < n; i++){ running = true; for (const k of ['invuln', 'knock']) k === 'invuln' ? invuln = Math.max(0, invuln - 1 / 60) : knock = 0; const s = M(); if (!s) break; updateBri(s, 1 / 60, reiPl, reiCl); if (s.st === 'weg') reinieren.splice(reinieren.indexOf(s), 1); } running = false; };
@@ -80,6 +80,30 @@ const srv = http.createServer((q, r) => {
       const r = await page.evaluate(() => { const q = [l0 - lives, mfePlas.length, mfeDrup.length]; running = false; return q; });
       zeg(wat === 'niets' ? r[0] > 0 || r[1] > 0 : !r[0] && !r[1] && !r[2], (wat === 'niets' ? 'zonder vuur is het gif raak of een plas' : wat + ' verbrandt het gif (' + soort + '): geen schade, geen plas') + ' (' + r.join(' ') + ')');
     }
+  }
+  if (deel.includes('zwiep')){                        // Test 2, de staartzwiep: wie blijft staan wordt geraakt, springen en weglopen redt je, en erna is ze raakbaar
+    const r = await page.evaluate(() => { const uit = { staan: [] }, A = reinaA();
+      const zet = (ver, kant = 1) => { const s = nieuw(); s.st = 'vecht'; s.gezien = true; s.x = world - kant * ver * A; s.face = kant; mfeRust(s); s.wacht = 99; return s; };
+      for (const kant of [1, -1]) for (const ver of [0.4, 0.8, 1.2]){ const s = zet(ver, kant), t = tot(() => s.doe === 'zwiep', 3), l = lives; let duw = 0; const h0 = hurtPlayer; const w = tot(() => s.t > s.zwTell, 3); tot(() => s.doe !== 'zwiep', 5); uit.staan.push([kant * ver, t, w, l - lives]); }
+      { const s = zet(0.8), l = lives; tot(() => s.doe === 'zwiep'); tot(() => s.t > s.zwTell - 0.1); let t = 0; while (s.doe === 'zwiep'){ ph = CHAR_H * Math.max(0, 1.05 * Math.sin(Math.PI * Math.min(1, t / 0.7))); tik(); t += 1 / 60; } ph = 0; uit.spring = l - lives; }
+      { const s = zet(0.8), l = lives; tot(() => s.doe === 'zwiep'); while (s.doe === 'zwiep'){ if ((world - s.x) * s.face < 1.9 * A) world += s.face * 1.6 * A / 60; tik(); } uit.weg = l - lives; }
+      { const s = zet(0.8); invuln = 1e9; tot(() => s.doe === 'zwiep'); tot(() => s.t > s.zwHaal); let n = 0; const t0 = s.t; while (s.doe === 'zwiep'){ const h = s.hp; briRaak(s, 'steek'); if (s.hp < h) n++; tik(); if (s.st !== 'vecht') break; } uit.kans = n; uit.L = mfeLijf(s, nowScale()).half > 0; invuln = 0; }
+      { const s = zet(2.4); uit.ver = tot(() => s.doe === 'zwiep', 4); }
+      return uit; });
+    console.log('      ', JSON.stringify(r));
+    zeg(r.staan.every(q => q[1] < 0.8 && q[2] > 0.5 && q[3] === 1), 'te lang vlakbij: ze waarschuwt ruim een halve seconde en de staart kost een leven, aan beide kanten');
+    zeg(r.spring === 0, 'over de staart spring je heen'); zeg(r.weg === 0, 'op tijd weglopen redt je ook'); zeg(r.kans >= 2, 'na de zwiep is ze open: ' + r.kans + ' treffers mogelijk'); zeg(r.ver >= 4, 'op afstand zwiept ze niet');
+  }
+  if (deel.includes('dreig')){                        // Test 2, de dreiging: een keer, voor haar laatste ronde, en daarna drie keer spuwen
+    const r = await page.evaluate(() => { const uit = { gezien: [], duo: [] }, A = reinaA(), s = nieuw(); invuln = 1e9; tot(() => s.st === 'vecht');
+      for (let o = 1; o <= 2; o++){ sla(); sla(); sla(); tot(() => s.doe === 'op'); tot(() => s.doe !== 'op'); uit.gezien.push(s.doe); if (o < 2) tot(() => s.doe === 'spuw' && s.nr === 1); }
+      uit.raakbaar = s.st; let cam = 0, prik = 0, max = 0; uit.duur = tot(() => { cam = Math.max(cam, mfeCam.length); prik = Math.max(prik, mfeDrup.filter(d => d.prik).length); max = Math.max(max, mfeAn(s).vak[s.fr][2] * mfeU()); return s.doe !== 'dreig'; }); uit.cam = cam; uit.prik = prik; uit.hoog = +max.toFixed(2); uit.daarna = s.doe;
+      for (let i = 0; i < 4; i++){ tot(() => s.doe === 'spuw'); uit.duo.push(s.duo.length); let n = 0; const p0 = mfeSpuug; tot(() => s.doe !== 'spuw'); if (s.doe === 'dreig') uit.weer = true; }
+      const s2 = nieuw(); s2.st = 'vecht'; s2.gezien = true; s2.woest = true; s2.x = world - 0.9 * A; s2.face = 1; mfeZet(s2, 'dreig'); mfeDoe(s2, 'dreig'); invuln = 0; const l = lives; tot(() => s2.doe !== 'dreig'); uit.dichtbij = l - lives;
+      const s3 = nieuw(); s3.st = 'vecht'; s3.gezien = true; s3.woest = true; s3.x = world - 3 * A; s3.face = 1; mfeZet(s3, 'dreig'); mfeDoe(s3, 'dreig'); invuln = 0; const m = lives; tot(() => s3.doe !== 'dreig'); uit.ver = m - lives; mfeLeeg(); return uit; });
+    console.log('      ', JSON.stringify(r));
+    zeg(r.gezien[0] !== 'dreig' && r.gezien[1] === 'dreig' && !r.weer, 'ze dreigt een keer, bij haar laatste ronde'); zeg(r.raakbaar === 'vecht' && r.hoog > 0.95, 'ze richt zich hoog op (' + r.hoog + ' Amir) en is raakbaar'); zeg(r.duur > 1.4 && r.duur < 2.2 && r.cam > 0 && r.prik >= 4, 'de dreiging duurt ' + r.duur + ' s, met druppels rondom en langs de camera');
+    zeg(r.daarna === 'spuw' && r.duo.every(n => n === 3), 'daarna spuwt ze telkens drie keer'); zeg(r.dichtbij > 0 && r.ver === 0, 'dichtbij prikken de druppels (' + r.dichtbij + ' leven), op drie Amir afstand niet');
   }
   if (shots && wil('beeld')){
     fs.mkdirSync(shots, { recursive: true });
