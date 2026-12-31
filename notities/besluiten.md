@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 31-12-2026 | De schaduw in de poort (The Blind Strike en alle arenapoorten) loopt zacht uit in plaats van met een harde rand, en links van de poort van The Blind Strike loopt de stadsmuur door | Tom koos versie 3 van drie; de savanne achter de poort was raar | notities/tutorial.md |
 | 31-12-2026 | Bomen, struiken en gras groeien uit de grond (`plantVoet`), in elk nieuw savannelevel, en The First Hunt en The Spear hebben een bijna zwarte voorgrond en meer aankleding. `levelcheck.py` let op losse voeten | Tom: een boom die onder het gras vandaan komt is raar, en dit moeten we overal in de gaten houden | notities/levels.md, notities/wegwijzers.md |
 | 31-12-2026 | Een geworpen speer in de rug telt 1,5 keer, met het getal erboven, en je speer uit Reiniers rug trekken doet 2,5 in plaats van 2. 1,5 in plaats van 1,25 is advies van Claude: met 1,25 kost een bandiet van 3 levens nog steeds drie worpen. Bazen doen niet mee (keuze van Claude) | Tom wil speerwerpen iets meer belonen en met een speer makkelijker tegen elites kunnen vechten | notities/speer.md |
 | 31-12-2026 | De stormloop van Brinta breekt het blok van de stokken: geen schade, wel 6 s geen blok (gewoon 2), en het vak in de actiebalk staat dan groter. Dat komt later ook in haar tekst in het Kill Book. De 6 s zijn een keuze van Claude | Tom: anders is het blok te sterk tegen haar | notities/brinta.md |

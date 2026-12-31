@@ -9931,6 +9931,7 @@ const TUT_3 = {
 const TUT_4 = {
   name: 'The Blind Strike',
   lagen: 'ochtend',
+  tussenWeg: [ [-5300, -4800] ],   // geen rots half in de opening van de toegangspoort
   plantVoet: true,                 // bomen, struiken en gras groeien uit de grond (PLANTVOET)
   savGrond: true,                  // de kleigrond van de savanne met de grasvloer ertussen (SG, SG_GRAS)
   tussen: true,                    // de tussenlaag: losse bomen, rotsen en hutjes op vijftig meter (TUSSEN)
@@ -41628,7 +41629,8 @@ function sparKnoppen(s, x, top, scale){
 // met x het midden van de opening. Het hek is dicht tot toegangOpen (de proefbandiet is dood); dan takelt het op, en wie
 // onder de boog door loopt speelt het level uit. Zolang hij dicht is kom je er niet langs, en de vijanden ook niet. De
 // camera kijkt niet verder dan de toren (het plaatje houdt daar op).
-const TOEGANG = { wacht: 1.2, duur: 3.4, open: 0.75, lift: 0.8, marge: 0.15 };
+const TOEGANG = { wacht: 1.2, duur: 3.4, open: 0.75, lift: 0.8, marge: 0.15,
+  muur: { van: 92, tot: 244, naad: 92, donker: 0.42 } };   // de stadsmuur links van de toren: dit stuk van de gevel, zijn rechterkant op naad (achter de toren)
 let toegangImgs = null, toegangSt = { open: 0, t: null }, toegangSnd = null;
 function toegangAan(){ return !!(level && level.toegang && !sandbox); }
 function toegangLaadLevel(lv){
@@ -41680,7 +41682,8 @@ function toegangAchterTeken(groundY, scale, cx){
   const m = toegangMaat(scale), P = m.P, I = toegangImgs, x = cx + (m.L - world), y = toegangVloerY(groundY, scale, m), voet = y + P.h * m.s;
   if (x > W / viewZoom() + W || x + P.w * m.s < -W) return;
   ctx.save(); ctx.beginPath(); ctx.rect(x, y - P.h * m.s, P.w * m.s, voet - (y - P.h * m.s)); ctx.clip();
-  if (imgReady(I.schaduw)) ctx.drawImage(I.schaduw, x, y, P.w * m.s, P.h * m.s);
+  const sch = arnSchaduwZacht(I.schaduw, P, 'l');
+  if (sch) ctx.drawImage(sch, x, y, P.w * m.s, P.h * m.s);
   if (imgReady(I.hek)){
     const dy = toegangSt.open * TOEGANG.lift * P.reis * m.s;
     ctx.beginPath(); ctx.rect(x + P.strook[0] * m.s, y - P.h * m.s, P.strook[1] * m.s, voet - (y - P.h * m.s)); ctx.clip();
@@ -41688,10 +41691,25 @@ function toegangAchterTeken(groundY, scale, cx){
   }
   ctx.restore();
 }
+// de stadsmuur links van de toren: een stuk van de gevel zelf, in de schaduw van de toren en iets verder weg, een keer gebakken.
+// Zonder dit stuk zag je daar de savanne, alsof er achter de poort geen stad ligt (Tom, 31-12-2026)
+let toegangMuurC = null;
+function toegangMuur(im, P){
+  if (toegangMuurC) return toegangMuurC;
+  const Q = TOEGANG.muur, f = im.naturalWidth / P.w, c = document.createElement('canvas');
+  c.width = Math.round((Q.tot - Q.van) * f); c.height = im.naturalHeight;
+  const g = c.getContext('2d'); g.drawImage(im, -Q.van * f, 0);
+  g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(52,32,30,' + Q.donker + ')'; g.fillRect(0, 0, c.width, c.height);
+  return toegangMuurC = c;
+}
 function toegangVoorTeken(groundY, scale, cx){
   if (!toegangAan() || !toegangImgs) return;
   const m = toegangMaat(scale), P = m.P, I = toegangImgs, x = cx + (m.L - world), y = toegangVloerY(groundY, scale, m);
   if (x > W / viewZoom() + W || x + P.w * m.s < -W) return;
+  if (imgReady(I.gevel) && imgReady(I.toren)){                           // links van de toren loopt de stadsmuur door (toegangMuur)
+    const Q = TOEGANG.muur, b = Q.tot - Q.van;
+    ctx.drawImage(toegangMuur(I.gevel, P), x + (Q.naad - b) * m.s, y, b * m.s, P.h * m.s);
+  }
   if (imgReady(I.gevel)) ctx.drawImage(I.gevel, x, y, P.w * m.s, P.h * m.s);
   if (imgReady(I.toren)){                                                // de toren een stukje naar voren, met zijn schaduw (zoals arnVoorTeken)
     const A = CHAR_H * scale, dy = ARN.toren * A, voet = y + P.h * m.s + dy, tx = x + 120 * m.s;
@@ -73778,14 +73796,28 @@ function arnPoortMaat(P, m, groundY, sx0){
   return { s, x: sx0 + P.x * m.k, y: groundY + 6 * m.k + ARN.voor * CHAR_H * nowScale() - P.h * s };
 }
 // de schaduw onder de boog en het hek: na de vloer (stadStoep), voor Amir en de vijanden, en afgeknipt op de voet van de poort
+// de schaduw onder de boog loopt zacht uit naar de kant waar je vandaan komt (Tom, 31-12-2026): de plaat hield op met een harde
+// rechte rand. Een keer per kant gebakken; in de arena en bij de toegangspoort (TOEGANG) dezelfde
+const arnSchCache = new Map();
+function arnSchaduwZacht(im, P, kant){
+  if (!imgReady(im)) return null;
+  if (arnSchCache.has(im.src)) return arnSchCache.get(im.src);
+  const w = im.naturalWidth, h = im.naturalHeight, k = w / P.w, a = P.strook[0] * k, b = (P.strook[0] + P.strook[1]) * k;
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d'), v = kant === 'l' ? g.createLinearGradient(a, 0, b, 0) : g.createLinearGradient(b, 0, a, 0);
+  g.drawImage(im, 0, 0); g.globalCompositeOperation = 'destination-in';
+  for (let i = 0; i <= 10; i++){ const t = i / 10; v.addColorStop(t, 'rgba(0,0,0,' + (1 - t * t * (3 - 2 * t)).toFixed(3) + ')'); }
+  g.fillStyle = v; g.fillRect(0, 0, w, h);
+  arnSchCache.set(im.src, c); return c;
+}
 function arnPoortAchterTeken(groundY, scale, cx){
   if (!arnAan()) return;
   const m = arnMaat(scale), sx0 = cx + (m.L - world), I = arnImgs;
   for (const kant of ['l', 'r']){
     const P = m.M.poorten[kant], g = arnPoortMaat(P, m, groundY, sx0), voet = g.y + P.h * g.s;
-    const sch = I[kant + 'schaduw'], hek = I[kant + 'hek'];
+    const sch = arnSchaduwZacht(I[kant + 'schaduw'], P, kant), hek = I[kant + 'hek'];
     ctx.save(); ctx.beginPath(); ctx.rect(g.x, g.y - P.h * g.s, P.w * g.s, voet - (g.y - P.h * g.s)); ctx.clip();
-    if (imgReady(sch)) ctx.drawImage(sch, g.x, g.y, P.w * g.s, P.h * g.s);
+    if (sch) ctx.drawImage(sch, g.x, g.y, P.w * g.s, P.h * g.s);
     if (imgReady(hek)){                                  // het hek: omhoog getakeld, afgeknipt op de strook van de boog
       const dy = arnLift(kant) * P.reis * g.s;
       ctx.beginPath(); ctx.rect(g.x + P.strook[0] * g.s, g.y - P.h * g.s, P.strook[1] * g.s, voet - (g.y - P.h * g.s)); ctx.clip();
