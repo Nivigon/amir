@@ -26,12 +26,14 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
   await p.waitForTimeout(2500); await foto('4_jasopen');
   await p.evaluate(() => { const k = kiv.voorraad[1] || kiv.voorraad[0]; mpcWinkelKoop(MPC_WINKEL.find(q => q.k === k)); });
   await p.waitForTimeout(1200); await foto('5_gekocht');
-  // verkopen aan Kivuli (kivMantelToon, #kmdraag): wat hij net verkocht weer terug voor 40%, en Buy back
+  // verkopen aan Kivuli (Sell opent de tas in de verkoopstand, invVk): wat hij net verkocht weer terug voor 40%, en Buy back
   const vk = await p.evaluate(() => { const g = pvp.coop.goud, q = mpcVerkoopLijst().find(q => q.kivuli) || mpcVerkoopLijst()[0]; if (!q) return null;
-    const prijs = mpcVerkoopPrijs(q), voor = kiv.voorraad.join(); mpcDraagKies(q); const knop = document.getElementById('kmkoop').textContent; wkkKoop(); const plus = pvp.coop.goud - g; mpcUndo();
-    return { k: q.k, knop, prijs, plus, terug: pvp.coop.goud === g && mpcVerkoopHeb(q) > 0, voorraad: voor === kiv.voorraad.join() }; });
-  console.log(vk && vk.plus === vk.prijs && vk.knop === 'Sell +' + vk.prijs && vk.terug && vk.voorraad ? 'OK   verkopen aan Kivuli en terugkopen' : 'FOUT verkopen aan Kivuli', JSON.stringify(vk));
-  await p.evaluate(() => { mpcDraagKies(mpcVerkoopLijst()[0]); wkkKoop(); }); await p.waitForTimeout(300); await foto('5b_verkocht');
+    const prijs = mpcVerkoopPrijs(q), voor = kiv.voorraad.join(); const vkKies = k => { for (const b of document.querySelectorAll('#invui .vkgoed')){ b.click(); if (invVk.nu && invVk.nu.q.k === k) return true; } return false; };
+    document.getElementById('kmverkoop').click(); const open = invUIAan && vkKies(q.k), knop = document.getElementById('invgebruik').textContent; document.getElementById('invgebruik').click(); const plus = pvp.coop.goud - g; invUIDicht(); mpcUndo();
+    return { k: q.k, open, knop, prijs, plus, terug: pvp.coop.goud === g && mpcVerkoopHeb(q) > 0, voorraad: voor === kiv.voorraad.join() }; });
+  console.log(vk && vk.open && vk.plus === vk.prijs && vk.knop === 'Sell +' + vk.prijs && vk.terug && vk.voorraad ? 'OK   verkopen aan Kivuli en terugkopen' : 'FOUT verkopen aan Kivuli', JSON.stringify(vk));
+  await p.evaluate(() => { invVkOpen(); }); await p.waitForTimeout(500); await foto('5b_verkoopstand');
+  await p.evaluate(() => { mpcVerkoop(mpcVerkoopLijst()[0]); invUIDicht(); }); await p.waitForTimeout(300); await foto('5c_verkocht');
   await p.evaluate(() => winkelUIDicht()); await p.waitForTimeout(2200); await foto('6_dicht');
   await p.evaluate(() => { kiv.klok = 0.5; }); await p.waitForTimeout(2000); await foto('7_draai');
   await p.waitForTimeout(3000); await foto('8_weg');

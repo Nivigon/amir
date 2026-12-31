@@ -143,7 +143,7 @@ niet meer immuun.
 
 ## Verkopen (Tom, 21-12-2026)
 
-Een amulet in je tas verkoop je bij Duka, Kivuli en Bibi Shani voor `WARD.verkoop` (1) goud, slapend of wakker: om ervan af te
+Een amulet in je tas verkoop je bij elke verkoper (Sell, dan het amulet in je tas) voor `WARD.verkoop` (1) goud, slapend of wakker: om ervan af te
 komen, niet om te verdienen. De winkel ziet het als een nagemaakt artikel (`INV_DING['ward_' + id].verkoop`, `q.ward`, `q.stand`),
 in `mpcVerkoopLijst`; Buy back geeft het terug met zijn stand. Zie `notities/multiplayer.md`, "Verkopen in de winkel van Co-op".
 

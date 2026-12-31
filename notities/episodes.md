@@ -288,7 +288,7 @@ zonder goud blijft de winkel gratis. `winLevel` onthoudt goud en gedragen kaleba
 bank (`goudVerder`), en `restart` zet alles terug op de bank (`goudReset`, na `resetHppotions`): wie sterft is het goud van dat
 level kwijt, en Opnieuw na een gewonnen level geeft geen dubbel goud.
 
-Verkopen gaat sinds 07-12-2026 in de winkelkamer, met Sell naast Buy (`mpcVerkoop`, 40% van de koopprijs: kalebas 2, speer 6,
+Verkopen gaat in de winkelkamer met Sell naast Buy, sinds 31-12-2026 vanuit je tas (`invVkOpen`, `mpcVerkoop`, 40% van de koopprijs: kalebas 2, speer 6,
 gif 16), zodat kopen en terugverkopen nooit winst geeft. Een speer alleen als hij gekocht is (geel vaantje,
 `SPEER_SOORTEN.geel`) en op de rug zit; je eigen speren (rood) en de skeletspeer (blauw) zijn nooit te koop, anders was de
 reservespeer elk level 6 gratis goud. Spijt: Undo (Buy back) haalt het laatst verkochte terug, zolang de winkel open is. Bij

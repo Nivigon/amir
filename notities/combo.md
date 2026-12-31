@@ -183,3 +183,10 @@ daarmee van zijn verhoging af zou gaan: een rieten dak, een luifel, de doek van 
 opstapje. Je slaat wel, maar je blijft op de rand staan. Zoals in de meeste actie-platformers: zelf eraf lopen, rollen of
 springen kan gewoon, alleen de slag duwt je er niet af. Een helling af (de strakke luifel) telt niet, pas een daling van
 meer dan 0,1 Amir. Gevraagd door de opdrachtgever: op de rand slaan om iets erboven te raken liet je eraf vallen.
+
+## Door het rieten dak (Tom, 31-12-2026)
+
+Onder de rand van een galerij stond vaak een kraam, en dan weigerde `fcValLanding` de val: de schouderstoot deed niets. Een bandiet of
+schildbandiet valt nu dwars door een **rieten** kraamdak naar de straat, met opspattend riet en een plof (`fcRietStap`, ook bij een gast). Een
+**chaser** landt op het riet en gaat daar verder. Daarvoor telt `vloerBij` in de Verfhof nu ook de kramen mee voor de chaser (`stadDunBij`). Op de
+**doek** van een kraam valt nog steeds niemand.

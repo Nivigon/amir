@@ -1,6 +1,6 @@
 // Het vuur van de backjump gaat voor kramen en luifels langs (VS_DOOR), en blijft op een galerij of balkon liggen: in Kofara en The Raid (Survival) en The Clay City 1 springt Torch met
 // echte toetsen naast en op een rieten dak, een luifelkraam, een schuine springdoek en de galerij. Het vuur hoort op de straat te liggen, even breed, behalve als hij op de galerij of een balkon staat.
-// node tools/vuurdak_test.js [map met schermbeelden] [--deel kofara|raid|ishmul|klei]      Exitcode 1 bij een misser
+// node tools/vuurdak_test.js [map met schermbeelden] [--deel muurtje|kofara|raid|ishmul|klei]      Exitcode 1 bij een misser
 const http = require('http'), fs = require('fs'), path = require('path'), { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..'), DEEL = (process.argv.includes('--deel') && process.argv[process.argv.indexOf('--deel') + 1]) || 'alles', map = (process.argv[2] || '--').startsWith('--') ? null : process.argv[2], doet = d => DEEL === 'alles' || DEEL === d;
 if (map) fs.mkdirSync(map, { recursive: true });
@@ -51,6 +51,34 @@ const srv = http.createServer((q, r) => { const p = path.join(ROOT, decodeURICom
     if (soort === 'galerij' || soort === 'balkon') for (const kant of [-1, 1]) await doe(waar + ' ' + soort + ' erop ' + (kant < 0 ? 'links' : 'rechts'), { soort, plek: 'op', kant, hoog: 0.4 }, soort === 'balkon' ? opBalkon : opDek);
     else await doe(waar + ' ' + soort + ' erop', { soort, plek: 'op', hoog: 0.4 }, soort === 'fontein' ? opTreden : opGrond);
   };
+  // de leemmuurtjes van Ember Road 6 (vsMuurtjes): het vuur komt alleen waar de straal vanuit zijn mond bij kan
+  if (doet('muurtje')){
+    await p.evaluate(() => { duoKeuze.wapenGloed = 'vuur'; kleiCoopStart(5, 'e'); });
+    await p.waitForFunction(() => pvp && pvp.coop && running && !laadWacht && vuurAan() && level.name.includes('The Low Walls') && va && va.klaar && vfKan('straal')); await p.waitForTimeout(500);
+    const muur = o => p.evaluate(async ({ af, hoog, op, kant = -1, foto }) => {
+      const raf = () => new Promise(requestAnimationFrame), d = (t, key) => window.dispatchEvent(new KeyboardEvent(t, { key, bubbles: true })), A = islotA(), t = level.terraces[0];
+      const tot = async (f, s = 4) => { const t0 = performance.now(); while (!f() && performance.now() - t0 < s * 1000){ invuln = 9; await raf(); } return !!f(); };
+      paused = false; pvp.coop.klok = 1e9; for (const q of level.spawns) q.used = true; if (level.hinder) level.hinder.length = 0; for (const l of MPC_LIJSTEN) l.l().length = 0; godMode = true;
+      await tot(() => !vsVast() && !rol); vsReset(); vsKool.length = 0; jump = null; vsLading = vsPunMax();
+      const voor = kant < 0 ? t.r : t.l, zet = () => { world += (op ? (t.l + t.r) / 2 : voor - kant * af * A) - playerX(); }; zet(); ph = op ? t.h : 0; pvh = 0; onGround = true; facing = kant; for (let i = 0; i < 40; i++) await raf();
+      zet(); const h0 = ph; facing = kant; d('keydown', 'ArrowUp'); await tot(() => jump && jump.phase === 'air' && (ph - h0 >= hoog * CHAR_H || pvh < 0)); zet(); facing = kant; const ph1 = ph; d('keydown', 'f'); await raf(); d('keyup', 'f'); d('keyup', 'ArrowUp');
+      let klets = 0; await tot(() => { if (vsTerug && vsTerug.klets) klets++; return !vsTerug || vsTerug.t > 0.16; }, 2);
+      if (foto){ paused = true; return { klets }; }
+      await tot(() => { if (vsTerug && vsTerug.klets) klets++; return vsKool.length && vsKool.every(p => p.t > 0.3); }, 3); paused = true;
+      const ver = q => +((q - voor) * kant / A).toFixed(2), dik = (t.r - t.l) / A, L = vsKool.map(p => [ver(p.x), Math.round(p.h)]).sort((a, b) => a[0] - b[0]), achter = L.filter(q => q[0] > dik), strook = vsKool.filter(p => p.strook).map(p => [ver(p.x + p.strook.dx - kant * p.strook.b / 2), ver(p.x + p.strook.dx + kant * p.strook.b / 2)]);
+      return { sprong: +((ph1 - h0) / CHAR_H).toFixed(2), klets, dik: +dik.toFixed(2), voor: L.filter(q => q[0] < 0).length, bovenop: L.filter(q => q[1] === t.h).length, achter: achter.length, luwte: achter.length ? +(achter[0][0] - dik).toFixed(2) : null, tot: L.length ? L[L.length - 1][0] : null, fout: L.filter(q => q[0] > dik && q[1] !== 0).length + strook.filter(q => q[0] < -0.02 && q[1] > dik).length };
+    }, o);
+    for (const [naam, o, goed] of [
+      ['muurtje laag', { af: 0.55, hoog: 0.12 }, q => q.voor > 0 && !q.achter && !q.bovenop && q.klets > 0],
+      ['muurtje hoog', { af: 0.35, hoog: 1.2 }, q => q.achter > 0 && q.luwte > 0.1 && !q.fout],
+      ['muurtje hoog andere kant', { af: 0.35, hoog: 1.2, kant: 1 }, q => q.achter > 0 && q.luwte > 0.1 && !q.fout],
+      ['muurtje ver weg', { af: 3.4, hoog: 1.2 }, q => q.voor >= 6 && !q.achter && !q.klets],
+      ['muurtje erop', { op: true, hoog: 0.6 }, q => q.bovenop > 0 && q.achter > 0 && q.luwte > 0.1 && !q.fout] ]){
+      if (map){ await muur({ ...o, foto: 1 }); await p.screenshot({ path: path.join(map, naam.replace(/\W+/g, '_') + '_straal.png') }); }
+      const q = await muur(o); if (map) await p.screenshot({ path: path.join(map, naam.replace(/\W+/g, '_') + '.png') }); meld(goed(q), naam, q);
+    }
+    await p.evaluate(() => { paused = false; });
+  }
   if (doet('kofara')){
   await survival('dye');
   console.log('      dekken ' + await p.evaluate(() => { const uit = new Set(), oud = world; for (let x = 2000; x > -12000; x -= 1500){ world = x; for (const q of platsNear(nowScale())) if (q.stad === 'balkon' || q.stad === 'galerij' || q.stad === 'dak') uit.add([q.stad, Math.round(q.left), Math.round(q.right), +q.topH.toFixed(1)].join(' ')); } world = oud; return [...uit].join(' | '); }));
