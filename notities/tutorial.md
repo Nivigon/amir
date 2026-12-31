@@ -12,7 +12,7 @@ vijanden. Een andere jager loopt voor Amir uit. Voorlopig is dat een omgekleurde
 via `broekBeeld`) en een donkerder huid (`MENTOR.huid`: de tinten van rood tot oranje, niet te licht, zodat het felle lint
 blijft). Identiteit en verhaal komen later; dan kan hij eigen art krijgen.
 
-Bij elk station doet hij het stuk eerst voor ("Watch."), draait zich om, en wacht in zijn idle tot de speler bij hem is
+Bij elk station doet hij het stuk eerst voor ("Watch me.", met zijn stem), draait zich om, en wacht in zijn idle tot de speler bij hem is
 (`MENTOR.bij`, op de grond, en minstens een seconde na zijn aankomst) en gedaan heeft wat het station vraagt (`eis`: `rol`,
 gemeld door `rolStart` via `mentorEvent`, of `sprint`, een halve seconde met Shift over de grond rennen). Staat de speler stil
 bij hem zonder het gedaan te hebben, dan zegt hij `nog`. Dan "goed zo" (`ok`, met `okDuur` per station), en hij doet het
@@ -347,7 +347,8 @@ mentor: { spoor, finish, prijs: {x, h}, win, verlies, vallen: [grappen], station
   `[E]` worden knopjes in de wolk (`MENTOR_TOETS`).
 - `seg`: welk stuk hij daarna voordoet. Zonder `seg` (maar met `ok`) gaat hij meteen door naar het volgende station.
 - `eis` en `nog`: wat de speler eerst moet doen, en wat hij zegt als de speler bij hem is zonder het gedaan te hebben.
-- `kijk`: de tekst aan het begin van het voordoen (standaard "Watch.", `false` voor geen).
+- `kijk`: wat hij zegt aan het begin van het voordoen (`mentorKijk`, tekst en stem). Standaard de volgende uit `MENTOR.kijk`
+  ("Watch me.", "Eyes on me.", "Watch closely."), `false` voor geen. De regel telt als eerste opmerking van de rem.
 - `terug`: een veilige plek voor een stuk. Een val (`fallDeath`, via `mentorVal`) zet de speler op de dichtstbijzijnde
   `terug` achter hem (op plek, niet op station: in de race loopt het station al vooruit), met een korte fade
   (`MENTOR.val`) en een grap uit `vallen`; de uitleg van het station blijft achter de grap staan.
