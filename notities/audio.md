@@ -87,7 +87,7 @@ worker aan, en per `play()` kijken of `error` leeg blijft.
 ## De stem van de kooiman, en Miss als invuller (Tom, 31-12-2026)
 
 - Zijn regels zijn ingesproken met de stem "birdman2" (Text to Speech, Multilingual v2). `kooidownyougo`, `kooidinnertime`,
-  `kooiweakboy` ("You, weak boy!"), `kooislepen` en `kooidood` komen uit het betaalde account; `kooigrr` en `kooihitground` zijn nog van
+  `kooiweakboy` ("You, weak boy!"), `kooislepen`, `kooidood` en `kooigrr` komen uit het betaalde account; `kooihitground` is nog van
   voor de betaling. De originelen staan in
   `sounds/bron/kooiman_stem/`.
 - Dood heeft een eigen geluid (`kooiDoodSnd`, los van de bandiet). Geraakt niet: hij leent `banditpijn` (`kooiPijn`, lager gestemd).
