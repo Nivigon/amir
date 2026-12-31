@@ -180,7 +180,8 @@ er niets voor, stel er niets voor voor, test er niet op en zet het niet als open
 wijziging iets op de telefoon, dan is dat geen reden om het te laten. Pas als de opdrachtgever er zelf weer over begint,
 komt de telefoon terug.
 
-**18. Goedgekeurde Grok-beelden staan in de repo, en Claude zet ze er zelf in.** Op verzoek van de opdrachtgever
+**18. Goedgekeurde Grok-beelden staan in de repo, en Claude zet ze er zelf in.** Een nieuw Grok-beeld of een nieuwe stem maak je
+alleen met toestemming van Tom, per keer (31-12-2026). Op verzoek van de opdrachtgever
 (29-12-2026; eerder downloadde hij ze zelf). Is een Grok-afbeelding of clip goedgekeurd of de bron van een asset of
 personage, dan haalt Claude het originele bestand op via Toms Chrome, controleert het (SHA-256 gelijk aan wat Grok geeft)
 en zet het in de `bron/`-map naast dat asset, met de hele Grok-ID in de bestandsnaam (`plaat_grok_<id>.jpg`,
