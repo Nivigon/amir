@@ -50,6 +50,10 @@ komen uit `brinta2.json` (`briLaad2`, `briB`, `briIm`), die Test 1 niet laadt. E
   wapen en elke outfit. Een muur of gat stopt hem.
 - **De storm**: een op de drie aanvallen (met de stokken breekt hij je blok, zie onder). Ze neemt eerst afstand (dat is het teken), zakt in en rent met 4,9 Amir per seconde door. 2 levens. Mist ze, dan
   hijgt ze 1,75 s: elke klap dubbel en ze blijft staan. Ze loopt haar eigen slang omver (2 s plat).
+- **Het neerdrukken** (idee van Tom, 31-12-2026, `BRI_DRUK`, `briDrukBegin`, `briDrukStap`, `briBrand.fase` is `'druk'`): raakt de storm je op de grond, dan duwt het ijzer je achteruit en val je op je rug. Zij stapt door
+  (reeks `druk`, beelden `k_*`), heft het ijzer en drukt het met twee handen op je borst. De treffer kost de helft van `stormS`, de andere helft brandt in vier tikken weg (schuif `druk`, 1 s): samen 2 levens. Rammen op de
+  aanvalstoets helpt ook hier. Daarna 0,22 s liggen, 0,42 s opstaan, onkwetsbaar tot 0,9 s erna. In de lucht geraakt is een gewone klap. Ga je dood onder het ijzer, dan blijf je liggen. Hoe ver ze doorstapt hangt af van waar
+  je ligt (`s.drukWeg`), zodat het ijzer altijd op je borst uitkomt. Beelden: `bouw/export4.py`, met het ijzer helemaal van opzij (in code getekend) en de kleur gelijk getrokken met het laatste stormbeeld.
 - **De stormloop breekt je blok** (Tom, 31-12-2026, `stokBlokBreek` in `briPuntRaak`): blok je hem van voren met de stokken, dan krijg je geen schade, maar je wordt teruggeduwd en je blok
   is 6 s weg (`STOK.blokBreuk`, gewoon 2). Het vak in de actiebalk staat zo lang groter, met een rode rand en een groot getal (`.abvak.breuk`). Ze is daarna niet open. De gewone stoot en de zak kun je blijven blokken.
 - **De stoot naar je landplek** (`jaag`): na een misser van de slang reikt haar uitval tot 1,7 keer zo ver.
@@ -68,7 +72,8 @@ Ze staat nog niet in `KB.soorten`: wat alleen in het Test Lab staat hoort daar n
 
 1. De originele Grok-clips ophalen, na Toms goedkeuring (regel 18), en dan ook haar kleur gelijk trekken met het ontwerp: ze is in het spel te rood.
 2. Eigen animaties voor geraakt en dood, haar eigen slang en haar eigen stem.
-3. Ideeen van Tom voor later: grotere of gekleurde zakken met een symbool, een tweede slang.
+3. De robijn groter in het brandijzer (Tom, 31-12-2026: "nog nauwelijks zichtbaar", hoeft niet nu).
+4. Ideeen van Tom voor later: grotere of gekleurde zakken met een symbool, een tweede slang.
 
 Test: `node tools/brinta_test.js [map voor de afdrukken] [--deel=uitval,slang,zak,vecht,beeld]`.
-Voor Test 2: `node tools/brinta_test.js [map] --twee [--deel=brand,smijt,gooi,storm,blok,vecht,beeld]`.
+Voor Test 2: `node tools/brinta_test.js [map] --twee [--deel=brand,smijt,druk,gooi,storm,blok,vecht,beeld]`.

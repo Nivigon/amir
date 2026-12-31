@@ -1,6 +1,6 @@
 // Proefrit voor Brinta (BRI, notities/brinta.md): laadt Brinta: Test 1 en rekent de afspraken van Tom na.
 //   node tools/brinta_test.js [map voor de afdrukken] [--deel=uitval,slang,zak,vecht,beeld]
-//   node tools/brinta_test.js [map] --twee [--deel=brand,smijt,gooi,storm,blok,vecht,beeld]      hetzelfde voor Brinta: Test 2
+//   node tools/brinta_test.js [map] --twee [--deel=brand,smijt,druk,gooi,storm,blok,vecht,beeld]      hetzelfde voor Brinta: Test 2
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..'), args = process.argv.slice(2);
@@ -122,6 +122,19 @@ const srv = http.createServer((q, r) => {
     for (const k of ['links', 'rechts']) zeg(r[k].was === 'smijt' && r[k].eraf === 1 && r[k].ver < -2.5 && r[k].lig && r[k].vrij && r[k].kijkt && r[k].sprong < 0.5 && r[k].d < 1.5, 'gesmeten naar de andere kant (' + k + '): hij ligt even, komt los en zij kijkt hem weer aan');
     zeg(!r.fout && r.uit.was === 'los' && r.rammen.was === 'los', 'smijten uit, of hard genoeg gerukt: gewoon los');
   }
+  if (wil2('druk')){                               // na de stormloop: achterover, vastgepind, los
+    const r = await page.evaluate(() => { const uit = {}, A = reinaA(), w0 = world, z0 = BRI.zet.druk;
+      for (const [naam, k, aan, druk, levens] of [['links', 1, 1, 0], ['rechts', -1, 1, 0], ['uit', 1, 0, 0], ['rammen', 1, 1, 9], ['dood', 1, 1, 0, 1.4]]){
+        BRI.zet.druk = aan; world = w0; const s = stel(2.6, k); s.zakT = 99; onGround = true; jump = null; if (levens) lives = levens; const l0 = lives; s.weg = 0; briStart(s, 'stormLoop'); let t = 0; while (!briBrand && s.anim !== 'stormNa' && t < 3){ tik(); t += 1 / 60; }
+        const vast = briBrandVast(); let d = 0, n = 0, sprong = 0, w = world, lig = false, ijzer = 9; while (briBrand && !dead && d < 5){ if (briBrand.t >= 0 && ++n % 6 === 0 && n / 6 <= druk) startAttack(); tik(); d += 1 / 60; sprong = Math.max(sprong, Math.abs(world - w) / A); w = world; lig = lig || briLigK() === 1; if (briBrand && briBrand.t > 0.2 && briBrand.uit < 0) ijzer = Math.abs((world - s.x) * s.face / A - briB('k_144').mx); if (briBrand && !amirVast()) uit.fout = 'niet vast'; }
+        uit[naam] = { vast, eraf: +(l0 - lives).toFixed(2), d: +d.toFixed(2), sprong: +sprong.toFixed(2), lig, ijzer: +ijzer.toFixed(2), dood: dead, plat: !!neer && neer.i > 0, invuln: +invuln.toFixed(1) };
+        if (dead){ dead = false; neer = null; lives = 99; deadEl.classList.remove('on'); }
+        let na = 0; while (s.anim !== 'stil' && na < 4){ tik(); na += 1 / 60; } uit[naam].na = +na.toFixed(1); }
+      BRI.zet.druk = z0; world = w0; return uit; });
+    console.log('      ', JSON.stringify(r));
+    for (const k of ['links', 'rechts']) zeg(r[k].vast && r[k].eraf === 2 && r[k].lig && r[k].ijzer < 0.25 && r[k].sprong < 0.2 && r[k].d < 3 && r[k].na < 2, 'neergedrukt na de stormloop (' + k + '): samen twee levens, het ijzer op hem, hij komt weer los');
+    zeg(!r.fout && !r.uit.vast && r.uit.eraf === 2, 'neerdrukken uit: een gewone klap van twee levens'); zeg(r.rammen.d < r.links.d - 0.3 && r.rammen.eraf < 2, 'rammen: eerder los en minder schade'); zeg(r.dood.dood && r.dood.plat, 'gaat hij dood onder het ijzer, dan blijft hij liggen');
+  }
   if (wil2('gooi')){
     const r = await page.evaluate(() => { const uit = {}, A = reinaA(), h0 = ph, w0 = world;
       for (const [naam, ver, doe] of [['staan', 3, () => {}], ['ver', 6.5, () => {}], ['gebukt', 3, () => { duckShare = 0.68; }], ['spring', 3, s => { ph = s.zak === 'vlucht' ? h0 + 0.7 * CHAR_H : h0; }], ['weg', 3, s => { if (s.zak === 'vlucht') world -= 5.5 * A / 60 * 1.5; }]]){
@@ -158,7 +171,7 @@ const srv = http.createServer((q, r) => {
       zet(); facing = 1; stokBlokBreek(false); keys.c = true; let k = 0; while (k < 9 && stokBlok.koel > 0){ hurt = knock = 0; stokBlokStap(1 / 60); k += 1 / 60; } uit.weer = +k.toFixed(1); uit.nogVast = stokBlok.vast; keys.c = false; stokBlokStap(1 / 60); keys.c = true; for (let i = 0; i < 40; i++) stokBlokStap(1 / 60); uit.weerOp = stokBlokOp(); keys.c = false; for (let i = 0; i < 40; i++) stokBlokStap(1 / 60); uit.gewoon = +stokBlok.koel.toFixed(1) > 1 && stokBlokKoel() === STOK.blokKoel;
       stokReset(); STOK_AAN = was; facing = f0; world = w0; return uit; });
     console.log('      ', JSON.stringify(r));
-    zeg(r.storm.eraf === 0 && r.storm.gebroken && r.storm.koel > 5 && r.storm.open === 0, 'de stormloop breekt het blok: geen schade, 6 s afkoeling, en zij is niet open'); zeg(r.rug.eraf === 2 && !r.rug.gebroken, 'met je rug naar haar toe: gewoon 2 levens');
+    zeg(r.storm.eraf === 0 && r.storm.gebroken && r.storm.koel > 5 && r.storm.open === 0, 'de stormloop breekt het blok: geen schade, 6 s afkoeling, en zij is niet open'); zeg(r.rug.eraf === 1 && r.rug.brand && !r.rug.gebroken, 'met je rug naar haar toe: gewoon geraakt en neergedrukt');
     zeg(r.stoot.eraf === 0 && r.stoot.geblokt === 1 && !r.stoot.gebroken && !r.stoot.brand, 'de gewone stoot kun je blijven blokken'); zeg(Math.abs(r.weer - 6) < 0.2 && r.weerOp && r.gewoon, 'na 6 s kan het weer, en daarna geldt de gewone afkoeling');
     if (shots){ fs.mkdirSync(shots, { recursive: true });
       for (const breuk of [0, 6]){                  // het spel loopt even echt, anders staat de actiebalk er niet
