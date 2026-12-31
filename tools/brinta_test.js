@@ -1,6 +1,6 @@
 // Proefrit voor Brinta (BRI, notities/brinta.md): laadt Brinta: Test 1 en rekent de afspraken van Tom na.
 //   node tools/brinta_test.js [map voor de afdrukken] [--deel=uitval,slang,zak,vecht,beeld]
-//   node tools/brinta_test.js [map] --twee [--deel=brand,gooi,storm,blok,vecht,beeld]      hetzelfde voor Brinta: Test 2
+//   node tools/brinta_test.js [map] --twee [--deel=brand,smijt,gooi,storm,blok,vecht,beeld]      hetzelfde voor Brinta: Test 2
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..'), args = process.argv.slice(2);
@@ -107,7 +107,20 @@ const srv = http.createServer((q, r) => {
       const s = stel(1.9); s.zakT = 99; const h0 = ph; onGround = false; ph = h0 + 0.2 * CHAR_H; briSlaat(s, playerX() - s.x); s.hang = 0; for (let i = 0; i < 100; i++){ world = w0; tik(); } uit.inDeLucht = [99 - lives, briBrandVast()]; ph = h0; onGround = true; knock = 0; return uit; });
     console.log('      ', JSON.stringify(r));
     zeg(r.niets.begin === 0.25 && r.niets.eraf === 1 && Math.abs(r.niets.duur - 1.2) < 0.06, 'vastbranden: 1,2 s en samen een leven'); zeg(r.rammen.duur < 0.8 && r.rammen.eraf < 0.8 && r.rammen.los, 'rammen: eerder los en minder schade');
-    zeg(!r.fout && r.niets.gat < 1.5 && r.niets.daarna === 'los', 'hij staat vast bij het merk en komt daarna los'); zeg(r.inDeLucht[0] === 1 && !r.inDeLucht[1], 'in de lucht geraakt: een gewone klap');
+    zeg(!r.fout && r.niets.gat < 1.5 && r.niets.daarna === 'smijt', 'hij staat vast bij het merk en wordt daarna gesmeten'); zeg(r.inDeLucht[0] === 1 && !r.inDeLucht[1], 'in de lucht geraakt: een gewone klap');
+  }
+  if (wil2('smijt')){                              // na het branden: gesmeten naar de andere kant, liggen, op
+    const r = await page.evaluate(() => { const uit = {}, A = reinaA(), w0 = world, z0 = BRI.zet.smijt;
+      for (const [naam, k, aan, druk] of [['links', 1, 1, 0], ['rechts', -1, 1, 0], ['uit', 1, 0, 0], ['rammen', 1, 1, 6]]){
+        BRI.zet.smijt = aan; world = w0; const s = stel(1.9, k); s.zakT = 99; onGround = true; jump = null; briSlaat(s, playerX() - s.x); s.hang = 0; let t = 0; while (s.anim !== 'brand' && t < 3){ world = w0; tik(); t += 1 / 60; }
+        t = 0; let n = 0; while (s.anim === 'brand' && t < 4){ if (++n % 6 === 0 && n / 6 <= druk) startAttack(); tik(); t += 1 / 60; }
+        const was = s.anim, x0 = s.x; let d = 0, sprong = 0, w = world, lig = false; while (briBrandVast() && d < 4){ tik(); d += 1 / 60; sprong = Math.max(sprong, Math.abs(world - w) / A); w = world; lig = lig || briLigK() === 1; if (!amirVast() && briBrand) uit.fout = 'niet vast'; }
+        const kant = (world - x0) * -k / A, ver = Math.abs(world - s.x) / A; let na = 0; while (s.anim !== 'stil' && na < 3){ tik(); na += 1 / 60; }
+        uit[naam] = { was, eraf: +(99 - lives).toFixed(2), d: +d.toFixed(2), ver: +kant.toFixed(2), sprong: +sprong.toFixed(2), lig, vrij: !amirVast(), invuln: +invuln.toFixed(1), kijkt: s.face === Math.sign(world - s.x), wacht: +s.wacht.toFixed(1) }; }
+      BRI.zet.smijt = z0; world = w0; return uit; });
+    console.log('      ', JSON.stringify(r));
+    for (const k of ['links', 'rechts']) zeg(r[k].was === 'smijt' && r[k].eraf === 1 && r[k].ver < -2.5 && r[k].lig && r[k].vrij && r[k].kijkt && r[k].sprong < 0.5 && r[k].d < 1.5, 'gesmeten naar de andere kant (' + k + '): hij ligt even, komt los en zij kijkt hem weer aan');
+    zeg(!r.fout && r.uit.was === 'los' && r.rammen.was === 'los', 'smijten uit, of hard genoeg gerukt: gewoon los');
   }
   if (wil2('gooi')){
     const r = await page.evaluate(() => { const uit = {}, A = reinaA(), h0 = ph, w0 = world;
