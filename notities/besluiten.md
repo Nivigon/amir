@@ -5,6 +5,9 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 31-12-2026 | Potjes met Torch tellen mee voor de highscores, solo met Torch achter de naam (vervangt "telt voor niemand mee" van 24-12) | Tom speelt sinds 24-12 bijna alleen met Torch, dus zijn beste scores stonden nergens | notities/highscores.md |
+| 31-12-2026 | Speel je een straat van The Back Streets opnieuw, dan heb je alleen wat je in de straten daarvoor verdiende. Keuze van Claude: de Nightmare-bonus van de laatste straat geldt in die straat zelf, anders had je er nooit iets aan | Tom: een Ardhi's Reach in straat 1 is raar | notities/achterbuurten.md |
+| 31-12-2026 | De witte vogel op het eerste huis van Kofara staat midden op het kanteel | Tom: hij stond er half naast; hij koos het voorstel op beeld | notities/koereiger.md |
 | 31-12-2026 | De vlam op de fakkel van Torch wordt vooraf klaargemaakt in plaats van elk beeld opgebouwd, met hetzelfde uiterlijk | Tom meldde lag; Torch was op zijn computer veel zwaarder dan de stokken, en de vlam was daarvan waarschijnlijk het grootste deel | notities/vuurspuwer.md |
 | 31-12-2026 | De gloed van een wakkere Kovu volgt altijd de houding van de vijand zelf, ook tijdens de witte flits na een treffer; de rode rand van een prooi ook | Tom zag soms een doorzichtige schim bij een rake klap | notities/webgl.md |
 | 31-12-2026 | Slaat Reinier zijn bijl in een houten brug, dan breekt er een plank in plaats van dat er een hoop aarde ligt. Alleen beeld (je valt er niet in), met voorlopig hetzelfde geluid; een eigen geluid komt later. Vlak bij de oever blijft het de hoop aarde (keuze van Claude) | Testlog: "zandhoop van reinier op de brug ipv kapoote plank ofzo?"; Tom zag het eerst op film | notities/water.md |
