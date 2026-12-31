@@ -78,6 +78,8 @@ regel, lees dan die regel daar.
 22. **De vuurspuwer heeft een basis** (`VUUR_BASIS`): de kit van Co-op Survival, overal behalve in de testlevels. Een wijziging aan hem geldt overal,
     tenzij Tom het over een testlevel heeft.
 23. **Een aanval van een vijand heeft vijf stukken**: lange aanloop, versnelling, haal met uitval, klap, herstel. Nooit het tempo van de Grok-clip (`notities/art-stijl.md`).
+24. **Een winkel van Duka of Bibi Shani** in een huis van Ishmul, een huis van Kofara of een koepelhut is altijd de kamer uit `WINKEL_KAMERS`. Bij een
+    nieuw soort gebouw eerst met Tom overleggen hoe de winkel wordt (`notities/kamers.md`).
 
 ## Waar de rest staat
 

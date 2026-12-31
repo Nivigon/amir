@@ -1,5 +1,6 @@
 // De brandende bandiet (BRB, de finisher van Mwenge) in Mwenge 16: elke soort bandiet, van beide kanten, met toetsen rammen, de pauze, een groep, opnieuw beginnen, Joyembe en het einde.
-// node tools/brandbandiet_test.js [map voor de afdrukken, of -] [deel 1 tot 3]
+// node tools/brandbandiet_test.js [map voor de afdrukken, of -] [deel 1 tot 4]
+// deel 4: alleen in Survival, de lange met een stilstaande wereld, in een andere outfit, en hoe vaak hij komt (BRB_BEURT). Met teamgenoten: tools/mptest.js --vuur gast --spelers 2 --deel finisher
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..'), shots = process.argv[2] && process.argv[2] !== '-' ? process.argv[2] : null, deel = +process.argv[3] || 0;
@@ -36,28 +37,51 @@ const srv = http.createServer((q, r) => {
   };
   const rit = [async () => {                       // elke soort, van beide kanten, terwijl de speler op alles drukt
     const page = await open();
-    for (const [soort, kant] of [['gewoon', -1], ['as', 1], ['elite', -1], ['joyembe', 1]]){
-      const u = await page.evaluate(async ([soort, kant]) => {
-        const { raf, d, slag } = BT, [s] = await slag(soort, kant), h = hits, K = ['f', 'Control', ' ', 'ArrowLeft', 'c', 'q'], o = { start: !!finR, soort: finR && finR.soort }; let vroeg = false, i = 0; const t0 = performance.now();
+    for (const [soort, kant, versie] of [['gewoon', -1, 'snel'], ['as', 1, 'lang'], ['elite', -1, 'lang'], ['joyembe', 1, 'snel']]){
+      const u = await page.evaluate(async ([soort, kant, versie]) => {
+        const { raf, d, slag } = BT, stand = finVersie, toets = versie === 'snel' ? '1' : '2'; if (stand !== versie){ d('keydown', toets); d('keyup', toets); } const [s] = await slag(soort, kant), h = hits, K = ['f', 'Control', ' ', 'ArrowLeft', 'c', 'q'], o = { start: !!finR, soort: finR && finR.soort, stand, v: fin.v, duur: +(fin.J.tijd.EIND - fin.J.tijd.TR).toFixed(1), geluid: fin.snd.src.split('/').pop().split('?')[0] }; let vroeg = false, i = 0; const t0 = performance.now();
         while (finR && performance.now() - t0 < 15000){ for (const k of K) d(i % 2 ? 'keydown' : 'keyup', k); i++; if (s.state === 'dood' || hits !== h) vroeg = true; await raf(); }
         for (const k of K) d('keyup', k); return { ...o, vroeg, na: s.state, tel: hits - h, sec: +((performance.now() - t0) / 1000).toFixed(1) };
-      }, [soort, kant]);
-      meld(u.start && u.soort === soort && !u.vroeg && u.na === 'dood' && u.tel === 1 && u.sec > 4, soort + ' van ' + (kant < 0 ? 'links' : 'rechts') + ': pas dood als de film klaar is', u);
+      }, [soort, kant, versie]);
+      meld(u.start && u.soort === soort && !u.vroeg && u.na === 'dood' && u.tel === 1 && u.v === versie && u.duur === (versie === 'snel' ? 3.4 : 8.4) && u.sec > u.duur - .3 && u.geluid === (versie === 'snel' ? 'brandbandiet_snel.mp3' : 'brandbandiet_proef.mp3') && (soort !== 'gewoon' || u.stand === 'snel'), soort + ' (' + versie + ')' + ' van ' + (kant < 0 ? 'links' : 'rechts') + ': pas dood als de film klaar is', u);
       if (shots) await page.screenshot({ path: `${shots}/${soort}.jpg`, type: 'jpeg' });
     }
   }, async () => {                                 // een groep: de anderen staan stil en Amir kan niet geraakt worden; de pauze houdt alles vast
     const page = await open(), u = await page.evaluate(async () => {
       const { d, ms, slag, tot } = BT, L = await slag('gewoon', 1, [1.5, -1.2]), o = { start: !!finR }, x = L.slice(1).map(m => m.x); await ms(1000); o.schuif = L.slice(1).map((m, i) => Math.round(m.x - x[i]));
       d('keydown', 'Escape'); d('keyup', 'Escape'); await ms(100); const t = finR.t; await ms(600); o.pauze = paused && finR.t === t; d('keydown', 'Escape'); d('keyup', 'Escape'); await ms(500); o.verder = finR.t > t;
-      await tot(() => !finR); o.levens = lives; await ms(900); o.na = L.map(m => m.state === 'dood'); await tot(() => !bandieten.includes(L[0]), 200); o.as = !bandieten.includes(L[0]) && L.slice(1).every(m => bandieten.includes(m)); return o;
+      await tot(() => !finR); o.levens = lives; await ms(900); o.na = L.map(m => m.state === 'dood'); await tot(() => !bandieten.includes(L[0]), 200); o.as = !bandieten.includes(L[0]) && L.slice(1).every(m => bandieten.includes(m));
+      // een lijk houdt de versie waarin hij stierf, ook als daarna de andere loopt
+      const [a] = await slag('gewoon', 1); await tot(() => !finR); d('keydown', '2'); d('keyup', '2'); finKies(finVersie); await ms(700); o.lijk = [a.fin && a.fin.v, fin.v, bandieten.includes(a)]; await tot(() => !bandieten.includes(a), 400); o.weg = !bandieten.includes(a); return o;
     });
-    meld(u.start && u.schuif.join() === '0,0' && u.levens === 5, 'een groep: de anderen wachten en Amir blijft heel', u); meld(u.pauze && u.verder, 'de pauze houdt de film vast'); meld(u.na.join() === 'true,false,false', 'daarna gaat het gevecht verder', u.na); meld(u.as, 'hij valt tot as uiteen en is dan weg, de anderen niet');
+    meld(u.start && u.schuif.join() === '0,0' && u.levens === 5, 'een groep: de anderen wachten en Amir blijft heel', u); meld(u.pauze && u.verder, 'de pauze houdt de film vast'); meld(u.na.join() === 'true,false,false', 'daarna gaat het gevecht verder', u.na); meld(u.as, 'hij valt tot as uiteen en is dan weg, de anderen niet'); meld(u.lijk.join() === 'snel,lang,true' && u.weg, 'een lijk houdt zijn eigen versie', u.lijk);
   }, async () => {                                 // opnieuw beginnen tijdens de film, Joyembe die komt, en het einde
     const page = await open(), u = await page.evaluate(async () => {
       const { ms, slag, tot } = BT, o = {}; await slag('gewoon', -1); o.start = !!finR; await ms(500); restart(); await ms(600); o.her = [!!finR, running, !!vsKlap];
       world = -9320; await tot(() => bandieten.some(s => s.joy)); o.joy = [bandieten.filter(s => s.joy).length, schildmannen.length]; world = -11105; await tot(() => won, 200); o.einde = won; return o;
     });
     meld(u.start && u.her.join() === 'false,true,false', 'opnieuw beginnen tijdens de film', u.her); meld(u.joy.join() === '1,0', 'Joyembe komt alleen, zonder wachten', u.joy); meld(u.einde, 'het level heeft een einde');
+  }, async () => {                                 // Survival alleen
+    const page = await (await browser.newContext({ viewport: { width: 1280, height: 720 }, serviceWorkers: 'block' })).newPage(); page.setDefaultTimeout(90000);
+    page.on('pageerror', e => fouten.add('fout: ' + e.message)); page.on('response', r => { if (r.status() >= 400) fouten.add(r.status() + ' ' + r.url()); });
+    await page.goto('http://127.0.0.1:' + srv.address().port + '/index.html'); await page.waitForFunction(() => typeof mpSoloOpen === 'function' && typeof VUUR_LEVELS !== 'undefined'); await page.waitForTimeout(800);
+    await page.evaluate(() => { mpSoloOpen(); pvp.inst.modus = 'coop'; pvp.inst.kaart = 'ishmul'; mpWapenZet('vuur'); mpStart(); pvp.broek[pvp.mij] = 'vu10'; });
+    await page.waitForFunction(() => running && !laadWacht && pvp && pvp.coop && pvp.coop.ronde >= 1 && vuurAan() && fin && fin.J && finKleed(vaOutfitNu()));
+    const u = await page.evaluate(async () => {
+      const raf = () => new Promise(requestAnimationFrame), ms = n => new Promise(r => setTimeout(r, n)), tot = async (f, n = 600) => { for (let i = 0; i < n && !f(); i++) await raf(); return !!f(); }, d = (t, key) => window.dispatchEvent(new KeyboardEvent(t, { key, bubbles: true })), C = pvp.coop, o = { outfit: vaOutfitNu().id };
+      const spawn = mpcSpawn; mpcSpawn = () => {}; lives = 5; C.rij = []; C.fase = 'golf'; for (const q of MPC_LIJSTEN) q.l().length = 0;
+      const zet = x => { const s = [].concat(mpcMaak({ k: 'bandiet' }, x, 1, 0))[0]; mpcNaMaak(s, { k: 'bandiet' }, null); s.x = x; s.base = 0; s.rust = 99; s.sneakVast = true; return s; };
+      world = -1700; ph = 0; facing = -1; const s = zet(-1700 - .8 * islotA()); s.hp = .5; await tot(() => finVel('gewoon')); await ms(200); world = -1700; s.x = world - .8 * islotA(); facing = -1; const r0 = C.ronde;
+      d('keydown', 'f'); await raf(); d('keyup', 'f'); o.start = await tot(() => finR, 200); if (!o.start) return { ...o, waarom: [mpcLevend(), C.fase, finZelf(s), finVlak(s), vsVast()] };
+      s.sneakVast = false; o.v = fin.v; o.laatst = finR.laatst; const t = C.t, B = zet(world + 300); B.sneakVast = false; B.rust = 0; const bx = B.x; await ms(2500); o.stil = C.t === t && B.x === bx && finR.vries; o.leeft = mpcLeeft(s) && C.fase === 'golf'; bandieten.splice(bandieten.indexOf(B), 1);
+      d('keydown', 'Escape'); d('keyup', 'Escape'); await ms(100); const ft = finR.t; await ms(400); o.pauze = paused && finR.t === ft; d('keydown', 'Escape'); d('keyup', 'Escape'); window.__klaar = true; await tot(() => !finR, 2000); await ms(300); o.na = [s.state, C.kills, lives, C.ronde - r0];
+      // hoe vaak: 60 ronden lang, elke ronde 12 kansen midden in het gevecht en een laatste
+      const lv = mpcLevend, tel = { tussen: 0, laatst: 0, dubbel: 0 }; C.fin = null; for (const k in ardhiZakken) if (k.startsWith('fin')) delete ardhiZakken[k]; const eerst = [];
+      for (let r = 1; r <= 60; r++){ C.ronde = r; let n = 0; C.fase = 'golf'; for (let i = 0; i < 12; i++){ C.rij = [1]; if (finBeurt(s)){ tel.tussen++; n++; } } C.rij = []; mpcLevend = () => ({ n: 1 }); const l = finBeurt(s); mpcLevend = lv; if (r === 1) eerst.push(l || n > 0); if (l){ tel.laatst++; n++; } if (n > 1) tel.dubbel++; }
+      o.tel = tel; o.eerst = eerst[0]; mpcSpawn = spawn; return o;
+    });
+    meld(u.start && u.v === 'lang' && u.laatst && u.outfit === 'vu10', 'Survival alleen: de laatste van de ronde krijgt de lange versie', u); meld(u.stil && u.leeft, 'de wereld staat stil en de ronde wacht'); meld(u.pauze, 'de pauze houdt hem vast');
+    meld(u.na && u.na[0] === 'dood' && u.na[1] === 1 && u.na[2] === 5, 'daarna is hij dood, een keer geteld', u.na); meld(u.eerst && !u.tel.dubbel && u.tel.laatst >= 12 && u.tel.laatst <= 36 && u.tel.tussen >= 12 && u.tel.tussen <= 30, 'hoe vaak hij komt in 60 ronden', u.tel);
   }];
   try { await Promise.all(rit.filter((_, i) => !deel || deel === i + 1).map(f => f())); } catch (e){ meld(false, e.message.slice(0, 300)); }
   meld(!fouten.size, 'geen fouten in de console', [...fouten].slice(0, 6)); await browser.close(); srv.close(); process.exit(mis ? 1 : 0);

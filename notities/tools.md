@@ -240,6 +240,10 @@ of hij daar blijft staan, ook als het venster lager of hoger wordt (`--kaart ish
 `node tools/kofara_maat_test.js [--shots map]`: The Broken Tower naast klein Kofara op een laptop (looptempo, winkelkamer, Amir in beeld), hetzelfde op een
 groot scherm, en of elke tonplek, start en dauwplek op een vloer binnen de map ligt. Zo'n twee minuten.
 
+## De keuze van de spriteset: tools/beeldkeuze_test.js
+
+`node tools/beeldkeuze_test.js`: welke set Automatic kiest per browser, geheugen en scherm, het vangnet (vastloper, traag) en of een eigen keuze blijft staan. Een halve minuut.
+
 ## Het vaste beeld: tools/beeldvast_test.js
 
 `node tools/beeldvast_test.js [--kaart dye,toren,ishmul,raid,karavaan,heist,arena] [--shots map]`: op vijf schermmaten ziet iedereen evenveel van de map, liggen de
@@ -259,7 +263,7 @@ en dichtzetten terwijl hij links staat. `--breed`, `--hoog` en `--shots map` mog
 ## De nieuwe kelder van Kofara: tools/kelder_kofara_test.js
 
 `node tools/kelder_kofara_test.js` (ongeveer een halve minuut): begint Stad 29 onder aan de trap, klinken de acht stemregels een keer en op volgorde, loopt de rat al zijn
-routes, kun je praten (niet midden in een gesprek), kom je de trap op en weer naar binnen, en houdt Stad 24 de oude kelder? Met `foto <map>` schermbeelden van 1920x1080.
+routes, kun je praten (niet midden in een gesprek), kom je de trap op en weer naar binnen, en houdt Stad 24 de oude kelder? Ook Kivuli bij de poort: hoe vaak, de knop en wie ernaar mag vragen (samen: `mptest.js --dc --spelers 2 --kaart dye --deel poort`). Met `foto <map>` schermbeelden van 1920x1080.
 
 ## The Dye Court: tools/verfhof_test.js
 
@@ -303,7 +307,7 @@ of je outfit in single player meegaat. Draai hem na een wijziging aan de shop, `
 
 ## Een deur bij elke uitgang: tools/binnendeur_test.js
 
-Loopt de kamers van Duka en Bibi Shani langs in Kofara, The Raid en Stad 24 en kijkt of er bij de uitgang een deur getekend wordt. Met een map erachter maakt hij schermbeelden.
+Loopt de kamers van Duka en Bibi Shani langs in Kofara, The Raid en Stad 24 en kijkt of E bij de deur naar buiten brengt en of die deur dan openstaat. Met een map erachter maakt hij schermbeelden.
 
 ## De outfits op kleur: tools/kleur_test.js
 
@@ -443,10 +447,11 @@ node tools/blindstrike_test.js --fout        bij de proef eerst een steek en een
 node tools/blindstrike_test.js --shots map   een schermafdruk bij elk station
 node tools/blindstrike_test.js --over        de perfecte worp overslaan met E
 node tools/blindstrike_test.js --debug       elke seconde de stand
-node tools/blindstrike_test.js --oefen 0     Practice your skills, oefening 0 tot en met 5: drie keer goed, dan E terug naar de lijst
+node tools/blindstrike_test.js --oefen 0     Practice your skills, oefening 0 tot en met 6: drie keer goed, dan E terug naar de lijst
 node tools/fcproef_test.js 0                 Test 116: Full Circle op de bandiet (0) of de schildbandiet (1), drie keer raak
-node tools/blindstrike_test.js --fc          Test 115, de versie met Full Circle (--vanaf 11: de bandiet die eerst moet missen; --fout en --over werken daar ook)
-node tools/blindstrike_test.js --vanaf 5 --tot 6   alleen deze stations; delen naast elkaar is sneller (tot 4, 5-7, vanaf 8; niet vanaf 9, dan is de gids nog niet bij de poort)
+node tools/leer_test.js                      de kaart van een nieuwe ability in de lessen, en zijn vak dat er pas daarna is (Engels en Nederlands)
+node tools/blindstrike_test.js --vanaf 11    de bandiet die eerst moet missen (Full Circle) en de proef; --fout en --over werken daar ook
+node tools/blindstrike_test.js --vanaf 8 --tot 10   alleen deze stations; delen naast elkaar is sneller (tot 7, 8-10, vanaf 11; niet vanaf 12, dan is de gids nog niet bij de poort)
 ```
 
 ## Andre spelen nakijken: tools/andre_test.js
@@ -554,6 +559,9 @@ opstapjes tegen dat op de vlakke grond: breedte, hoogte per trede, schade, de ro
 
 `node tools/mptest.js --vuur gast --spelers 2` speelt hem samen: de lobby, zijn beelden, vlam en spuw bij de anderen, en zijn treffers, verkoolde grond,
 stoot en kills bij de host. Ook `host` of `host,gast`; `--deel vuur`, `kit`, `soorten` of `trap` (het vuur op de opstapjes van Ishmul) voor een deel. Eén tegelijk, met `--cb` past er een tweede naast.
+
+`node tools/uitzicht_vooraf_test.js [ishmul|dye|toren]` (een minuut per map) kijkt of het uitzicht van na een wissel (dag, nacht) in de winkel al klaargemaakt
+wordt (`VW`), ook bij een gast, of er bij de wissel niets meer te bakken is, en of het beeld gelijk is aan de oude weg.
 
 `node tools/vuur_licht_test.js [--cb] [--shots map]` (een halve minuut) kijkt of hij licht blijft: zijn bijgesneden beelden en schaduwen gelijk aan een
 vol doek, het geheugen van zijn doeken, geen hapering bij de Blast, ook niet na 12 s rust, en de vooraf klaargemaakte vlam (`VL.bak`) gelijk aan de opgebouwde. `--cb`: met het Chromebook-profiel.

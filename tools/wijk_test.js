@@ -27,7 +27,7 @@ const srv = http.createServer((q, r) => {
   const straat = async i => {
     for (const _ of [0]){
       const m = ['easy', 'normal', 'nightmare'][i % 3];
-      await p.evaluate(([i, m]) => { if (pvp) mpNaarLobby(); wijkModusZet(m); wijkSpeel(i); }, [i, m]); await wacht(300);
+      await p.evaluate(([i, m]) => { if (pvp) mpNaarLobby(); wijkModusOpen = () => true; wijkModusZet(m); wijkSpeel(i); }, [i, m]); await wacht(300);
       await p.evaluate(() => document.getElementById('wijkga').click()); await wacht(2500); await foto('straat' + (i + 1) + '_0_kaart');
       if (!await speelt()){ meld(false, 'straat ' + (i + 1) + ' begint'); continue; }
       await p.evaluate(() => { clearInterval(window._val); window._val = setInterval(() => { invuln = 1; }, 40); window._soort = new Set(); });
@@ -66,6 +66,12 @@ const srv = http.createServer((q, r) => {
     await p.evaluate(() => { clearInterval(window._w); winkelUIDicht(); mpNaarLobby(); wijkSpeel(2); document.getElementById('wijkga').click(); }); await speelt(); await wacht(500);
     meld(await p.evaluate(() => { const v = MPC_WINKEL.filter(mpcWinkelVoorMij).map(q => q.k).join(); return v === 'kalebas,speer'; }), 'straat 3: de winkel verkoopt alleen een kalebas en een speer');
     await p.evaluate(() => { world = -20300; }); await wacht(1500); await foto('winkel');
+    // een straat opnieuw: alleen wat je in de straten daarvoor verdiende, ook als alles al gehaald is (Tom, 31-12-2026)
+    const kados = await p.evaluate(() => { const bak = localStorage.getItem(WIJK.key), o = wijkLees(); for (let i = 0; i < WIJK_LEVELS.length; i++) o.uit[i] = ['nightmare']; wijkBewaar(o);
+      const uit = WIJK_LEVELS.map((_, i) => { const K = {}; wijkKado(K, i); return Object.keys(K).sort().join(); });
+      if (bak == null) localStorage.removeItem(WIJK.key); else localStorage.setItem(WIJK.key, bak); return uit; });
+    const reach = kados.map(k => k.split(',').includes('ardhireach')), eerste = reach.indexOf(true);
+    meld(kados[0] === '' && kados[1] === 'leven,rond' && eerste === 6 && reach.slice(eerste).every(Boolean) && kados[7].includes('pfzweep') && !kados[6].includes('pfzweep'), 'een straat opnieuw: alleen de cadeaus van de straten daarvoor ' + JSON.stringify(kados));
     // de titels: alles uit, en alles op Nightmare
     meld(await p.evaluate(() => wijkTitels().join() === 'Street Hunter' && ppTitels().includes('Street Hunter')), 'alle straten uit: de titel Street Hunter');
     meld(await p.evaluate(() => { const o = wijkLees(); for (let i = 0; i < WIJK_LEVELS.length; i++) o.uit[i] = ['nightmare']; wijkBewaar(o); return wijkTitels().length === 2; }), 'alles op Nightmare: ook Nightmare of Ishmul');
@@ -131,7 +137,10 @@ const srv = http.createServer((q, r) => {
   meld(await p.evaluate(() => wijkS.soort === 'start' && paused), 'Shift+O: eerst de modus'); 
   await p.keyboard.press('Escape'); await wacht(200);
   meld(await p.evaluate(() => !paused && pvp.coop.fase === 'ep'), 'Esc: gewoon verder spelen');
-  await p.evaluate(() => mpCoopOpnieuw()); await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowRight'); await p.keyboard.press('Enter');
+  await p.evaluate(() => mpCoopOpnieuw()); await p.keyboard.press('ArrowRight');
+  meld(await p.evaluate(() => wijkModus() === 'easy' && document.querySelectorAll('#wijkui .wmodi .opslot').length === 2), 'nieuwe speler: Normal en Nightmare op slot, het pijltje blijft op Easy');
+  meld(await p.evaluate(() => { const o = n => WIJK.standen.filter(m => wijkModusOpen(m, { uit: n })).join(); return [o({}), o({ 1: ['easy'] }), o({ 2: ['easy'] }), o({ 2: ['normal'] }), o({ 0: ['normal'] })].join(' '); }) === 'easy easy easy,normal easy,normal,nightmare easy,normal', 'Normal open na straat 3 op Easy, Nightmare na straat 3 op Normal');
+  await p.keyboard.press('Escape'); await p.evaluate(() => { wijkModusOpen = () => true; mpCoopOpnieuw(); }); await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowRight'); await p.keyboard.press('Enter');
   meld(await speelt(), 'Nightmare begint'); await wacht(500);
   const nm = await tel();
   meld(+nm.split(',')[0] > +ez.split(',')[0] && +nm.split(',')[1] < +ez.split(',')[1] && nm.split(',')[2] === '0', 'Nightmare: meer vijanden, minder kalebassen, geen tips (' + ez + ' en ' + nm + ')');

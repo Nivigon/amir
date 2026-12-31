@@ -1,6 +1,6 @@
 // De speer in het lijf van Reinier 1 (REI.speer, stap 3 in notities/reinier.md): laadt Rainibe: Test 1 en speelt de gevallen
 // na met een speer die hem net geraakt heeft (zoals javHitEnemy hem achterlaat): van voren en ver (hij trekt hem er zelf uit),
-// van voren en dichtbij (hij valt eruit), in zijn rug (razend, dan E vasthouden: 2 schade, de speer terug). Met een map maakt
+// van voren en dichtbij (hij valt eruit), in zijn rug (razend, dan E vasthouden: 2,5 schade, de speer terug). Met een map maakt
 // het ook afdrukken van de speer in elk frame van elke set, voor en in de rug, om te zien of hij nergens zweeft.
 //   node tools/rei_speer_test.js [map]
 const { chromium } = require('playwright');
@@ -75,7 +75,7 @@ const srv = http.createServer((q, r) => {
   await page.waitForTimeout(450);
   await page.keyboard.up('e');
   r = await stand();
-  check('rug: eruit getrokken, 2 schade, de speer in je hand, trager', !r.speerIn && r.hp === 10 && r.spearFound && r.traag > 3 && r.st === 'wankel', r);
+  check('rug: eruit getrokken, 2,5 schade, de speer in je hand, trager', !r.speerIn && r.hp === 9.5 && r.spearFound && r.traag > 3 && r.st === 'wankel', r);
   // 4. E te vroeg los: blijft erin
   await raak(500, true);
   await page.evaluate(() => { const s = reinieren[0]; s.raz = 0; s.moe = 5; s.st = 'klaar'; s.t = 0; s.gok = null; world = reiMidX(s) - s.face * 60 * reiP(); spearFound = true; spear = true; rugSperen.length = 0; RUG_MAX = 1; });

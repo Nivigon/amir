@@ -35,13 +35,19 @@ de kaart begin je op de markt (`deal.markt`). De plaatsen van de tonnen schuiven
 **Oude voortgang**: The Night Market was straat 7 (index 6) en is nu straat 8 (`WIJK_7`, index 7). `wijkLees` zet oude voortgang om (`v: 2`, `wijkVerhuis`): de speerpunten
 verhuizen mee, en `oud` onthoudt wie de zeven straten al uit had. Die houdt zijn titels en de guide van Jasusi, en krijgt niet nog eens Play Points voor die modus.
 
-De cadeaus en de bonussen gelden daarna in elke straat (`wijkKado` zet ze in de kit), niet buiten de reeks.
+De cadeaus en de bonussen gelden in de straten daarna (`wijkKado(K, i)` zet ze in de kit), niet buiten de reeks. Speel je een straat opnieuw, dan
+heb je alleen wat je in de straten daarvoor verdiende (Tom, 31-12-2026). Uitzondering: na de laatste straat komt er geen meer, dus de Nightmare-bonus
+van straat 8 geldt in straat 8 zelf.
 
 ## De drie modi
 
 Easy, Normal en Nightmare, te kiezen in elk paneel: bij het begin, na een val, na een gehaalde straat en bij Restart level (Shift+O).
 Een spawn, kalebas, ton of tip met `van` komt vanaf die modus, met `tot` hooguit tot die modus (`wijkZwaar`). De nieuwe bandiet en de
 les zijn overal gelijk. Easy: minder vijanden, meer kalebassen, extra tips. Nightmare: meer tegelijk, weinig kalebassen, geen tips.
+
+**Op slot voor nieuwe spelers** (`WIJK.slot`, `wijkModusOpen`, Tom, 31-12-2026): je begint op Easy. Normal gaat open na straat 3 op Easy, Nightmare na straat 3
+op Normal; een zwaardere modus telt ook. Het paneel na de straat toont dan een kaart "Normal unlocked!". Uit de lobby en voor de designer is alles open; wie
+ooit een straat op een modus haalde houdt die. `wijkToon` zet de modus terug als hij op slot zit.
 
 **Vallen**: op Easy en Normal verder bij het laatste stuk (`stukken`), met volle levens, je goud en wat je kocht (`wijkS.tas`). Op Nightmare de
 hele straat opnieuw. Het paneel herhaalt dan de tip van de nieuwe bandiet.

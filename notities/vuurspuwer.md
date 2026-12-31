@@ -106,7 +106,7 @@ de testlevels (regel 22): `mpWapenLevel` zet `VUUR_BASIS` in de kopie van de map
   upgrades (het bordje Torch, zie "Mwenge 13 live" in `notities/vuurspuwer-kit.md`; het plaatje `items/winkel/stoot.png` uit `tools/stoot_icoon.js`) en de Impundulu Seed (tab Team, zie `notities/multiplayer.md`). Kovu's bijl valt niet uit een kist. Geen grondklap.
 - **Ketemba Clay en Oil of Mirrors** verdubbelen zijn schade (`vsRaak`), en aanvallen breekt de onzichtbaarheid.
 - **Tonnen** breken op de fakkel, een treffer per zwaai (`vsKlapStap`), niet op het vuur. Een vermomde spion raakt hij niet, ook niet met de schouderstoot (`vsVijanden`).
-- **Highscores**: geen, voor het hele team, ook als hij halverwege weggaat (`mpVuurPotje`, `DSV.ooit`, `hsEindToon`, `mpcEindToon`). In de testlog heet zijn wapen `fakkel`.
+- **Highscores**: een potje met Torch telt gewoon mee, solo en samen (Tom, 31-12-2026). Solo staat er "(Torch)" achter de naam (`HS_WAPEN`, `hsNaam`), zodra het Apps Script het wapen bewaart. In de testlog heet zijn wapen `fakkel`, in `wapens` `mwenge`.
 - Proef: `node tools/vuurcity_test.js [map] [kaart] [deel]` (deel: `kit`, `soorten`, `hoogte`, `stoot`, `winkel`, `trap` (altijd op Ishmul, `node tools/vuurcity_test.js '' ishmul trap`), `rondes`; hooguit twee tegelijk, vier past niet in het geheugen).
 
 ### Samen met anderen (Co-op online)

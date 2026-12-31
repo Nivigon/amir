@@ -51,7 +51,7 @@ const srv = http.createServer((q, r) => {
   // ---- het spel ----
   await page.evaluate(() => mpStart());
   await page.waitForFunction(() => pvp && pvp.coop && running && !laadWacht && vuurAan(), null, { timeout: 120000 }); await page.waitForTimeout(1500);
-  meld(await page.evaluate(() => vsAan() && vsPunten() && vsBash() && vsLading === 2 && vlNieuw() && !gkAan() && !spear && DSV.ooit), 'de kit van Mwenge 13, zonder grondklap en speer');
+  meld(await page.evaluate(() => vsAan() && vsPunten() && vsBash() && vsLading === 2 && vlNieuw() && !gkAan() && !spear && !DSV.ooit), 'de kit van Mwenge 13, zonder grondklap en speer, en het potje telt mee');
   meld(await page.evaluate(() => vaOutfitNu().id === 'vu4' && tlogInfo().outfit === 'White Blaze' && [...va.doek.keys()].every(k => k.startsWith('vu4|'))), 'in het spel in White Blaze, ook in de testlog');
   if (DEEL === 'trap' || DEEL === 'alles' && KAART === 'ishmul'){
   // ---- het vuur van de backjump op een trap (OPSTAP): even breed als op de vlakke grond, elke plek op zijn eigen trede ----
@@ -354,8 +354,8 @@ const srv = http.createServer((q, r) => {
   // ---- dood ----
   await page.evaluate(() => { localStorage.removeItem(mpcEindSleutel()); pvp.coop.score = 5000; godMode = false; invuln = 0; hurt = 0; lives = 1; hurtPlayer(true); });
   await page.waitForFunction(() => document.getElementById('mpeind').classList.contains('on'), null, { timeout: 60000 }); await page.waitForTimeout(500); await foto('einde');
-  const E = await page.evaluate(() => ({ best: localStorage.getItem(mpcEindSleutel()), tekst: document.getElementById('mpeind').textContent, team: tlogCoop().team }));
-  meld(!E.best && E.team === '' && /do not count/.test(E.tekst), 'game over zonder highscore');
+  const E = await page.evaluate(() => ({ best: localStorage.getItem(mpcEindSleutel()), tekst: document.getElementById('mpeind').textContent, team: tlogCoop().team, wapens: tlogCoop().wapens, naam: hsNaam({ team: 'Zola', wapen: 'mwenge' }) }));
+  meld(+E.best >= 5000 && !!E.team && E.wapens === 'mwenge' && E.naam === 'Zola (Torch)' && !/do not count/.test(E.tekst), 'game over: Torch telt mee voor de highscore ' + JSON.stringify(E));
   await page.evaluate(() => mpCoopOpnieuw()); await page.waitForFunction(() => pvp.coop.fase !== 'uit' && running && !laadWacht && !dead && vuurAan(), null, { timeout: 60000 });
   meld(await page.evaluate(() => vsPunten()), 'opnieuw spelen: nog steeds de vuurspuwer');
   await page.evaluate(() => mpNaarLobby(true)); await page.waitForTimeout(500);

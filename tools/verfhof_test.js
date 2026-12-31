@@ -109,12 +109,12 @@ async function kamers(){
   const v0 = await p.evaluate(() => [drp, wd, kind].map(q => q && { a: vhA(q.x), h: q.h }));
   for (const [naam, a, op] of [['duka', 8.41, 'hof'], ['shani', 8.383, 'brug']]){
     await g.zet(a, op, -1); await p.waitForTimeout(400); await K.press('e', { delay: 60 });
-    const erin = await p.waitForFunction(n => { const b = binnenBij(world); return b && b.hof === n && onGround; }, naam, { timeout: 6000 }).then(() => true, () => false); await p.waitForTimeout(700);
+    const erin = await p.waitForFunction(n => { const b = binnenBij(world); return b && b.kamer && (b.kamer.rechts || {}).hof === n && onGround; }, naam, { timeout: 6000 }).then(() => true, () => false); await p.waitForTimeout(700);
     let praat = true;
     if (naam === 'duka' && erin){ await p.evaluate(() => { world = binnenBij(world).winkel.x + 90; }); await p.waitForTimeout(300);
       praat = await p.evaluate(() => { const e = binnenEBij(); return !!e && e.soort === 'dukaPraat'; }); await K.press('e', { delay: 60 }); await p.waitForTimeout(300);
       praat = praat && await p.evaluate(() => { const el = document.getElementById('winkel'); return !(el && el.classList.contains('on')); }); }
-    if (erin) await p.evaluate(() => { world = binnenBij(world).hofDeur; }); await p.waitForTimeout(400); await K.press('e', { delay: 60 });
+    if (erin) await p.evaluate(() => { world = kivDeur(binnenBij(world)).x; }); await p.waitForTimeout(400); await K.press('e', { delay: 60 });
     const eruit = await p.waitForFunction(() => !binnenBij(world) && onGround, null, { timeout: 6000 }).then(() => true, () => false); await p.waitForTimeout(700);
     const r = await p.evaluate(() => ({ a: +vhA(world).toFixed(2), ph: Math.round(ph) }));
     zeg(erin && praat && eruit && Math.abs(r.a - a) < 0.3 && Math.abs(r.ph - (op === 'hof' ? HOF : 0)) < 3, 'kamer van ' + naam, { erin, praat, eruit, ...r });
