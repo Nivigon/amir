@@ -29,7 +29,7 @@ duw zonder schade. Nu verdien je hem door een opening te maken of te lezen. Hij 
 - **Test 116** (`fcProef`, `FC_PROEF`, `fcProefStap`): de bandiet en de schildbandiet om de beurt, met de gouden ring zolang ze open zijn
   (ook blind). Na drie keer Full Circle, of met T, komt de volgende. Je kunt niet dood. Test: `node tools/fcproef_test.js 0` (of 1).
 - **In Joyembe: Test 2** staat hij aan zonder Co-op, zonder les en zonder gouden ring, met de upgrades die je op het keuzescherm koos (`kitNu`, `mpcFcModus`).
-- **In de les** (Test 115, 29-12-2026): het level-veld `fcLes` zet hem aan zonder Co-op; ook een blinde oefenpop is dan open. Zie `notities/tutorial.md`.
+- **In de les** (The Blind Strike, en bij Practice your skills): het level-veld `fcLes` zet hem aan zonder Co-op; ook een blinde oefenpop is dan open. Zie `notities/tutorial.md`.
 - **Onkwetsbaar in de draai** (op verzoek van de opdrachtgever, 4 december 2026): zolang de draaislag van Full Circle loopt
   is Amir onkwetsbaar, en nog `FC.naOnkw` (0,4 s) erna om los te komen, zonder knipperen (`invuln` en `invulnStil` in
   `comboStap`, zoals de rol). Waarom: de draai duurt 0,75 s en midden in een groep werd je erin geraakt, terwijl je juist

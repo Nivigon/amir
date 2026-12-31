@@ -35,7 +35,9 @@ de kaart begin je op de markt (`deal.markt`). De plaatsen van de tonnen schuiven
 **Oude voortgang**: The Night Market was straat 7 (index 6) en is nu straat 8 (`WIJK_7`, index 7). `wijkLees` zet oude voortgang om (`v: 2`, `wijkVerhuis`): de speerpunten
 verhuizen mee, en `oud` onthoudt wie de zeven straten al uit had. Die houdt zijn titels en de guide van Jasusi, en krijgt niet nog eens Play Points voor die modus.
 
-De cadeaus en de bonussen gelden daarna in elke straat (`wijkKado` zet ze in de kit), niet buiten de reeks.
+De cadeaus en de bonussen gelden in de straten daarna (`wijkKado(K, i)` zet ze in de kit), niet buiten de reeks. Speel je een straat opnieuw, dan
+heb je alleen wat je in de straten daarvoor verdiende (Tom, 31-12-2026). Uitzondering: na de laatste straat komt er geen meer, dus de Nightmare-bonus
+van straat 8 geldt in straat 8 zelf.
 
 ## De drie modi
 
