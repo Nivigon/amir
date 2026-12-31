@@ -246,6 +246,10 @@ Mkuki (Tom koos het uit drie kleuren op een spelbeeld). Dit vervangt Indigo Sage
 - `tools/gids_clanrood.py` kleurt de kant-en-klare vellen om, ook die in `klein/`. Draai hem als allerlaatste: `gids_bouw.py`,
   `gids_uiterlijk.py` en `gids_draai.py` maken de vellen nog in indigo en geel. Een vel dat al om is slaat hij over.
 - De vorm, de ankers en `gids.json` zijn niet veranderd.
+- **Lichter gemaakt (31-12-2026, Tom koos het uit drie versies op een spelbeeld).** Rennend was hij ruim een derde donkerder dan voor het
+  licht en het Clanrood. De jas is nu (29, 33, 62) in plaats van (20, 22, 44), in alle vellen. Met de zon in de rug (rennen, springen, rollen,
+  kruipen) telt de schaduw nog voor 0,4 (`RUG` in `gids_uiterlijk.py`); staand kijkt hij naar de zon en blijft de schaduw heel. In het
+  omdraaien loopt hij per beeld mee (`gids_draai.py`). Gemiddelde helderheid nu 43 tot 50 in elke animatie.
 
 ### De eigen speer (29-12-2026)
 
