@@ -408,7 +408,8 @@ en dan bleef een bandiet van een gast voor altijd staan. Een nieuw veld begint n
 - **Dood en revive:** wie dood is ligt (`mpcLig`, het plaatje plat om zijn voeten, want het spel heeft geen doodspose; op een
   galerij, dak of trapbalkon ligt hij `MPC_LIG_TIL` hoger, op de vloer in plaats van half door de planken, `mpcLigHoog`), het
   dood-scherm komt niet, en de camera volgt de ander (`mpCoopCam`, in de hoofdlus de eerste keus van de camera, met `camVast`
-  uit: anders zette de meekijkende camera hem elk beeld terug op het lijk en schudde het beeld). Pijl links en rechts (ook de
+  uit: anders zette de meekijkende camera hem elk beeld terug op het lijk en schudde het beeld). Sinds 31-12-2026 volgt ook de hoogte de ander
+  (`mpcKijkHoogte`, `camHoogte`): staat hij op een dak en lig jij op straat, dan kijk je op zijn hoogte; zijn sprongen hupt het beeld niet mee. Pijl links en rechts (ook de
   stick op een telefoon) wisselen tussen je eigen lichaam en elke levende teamgenoot (`mpcKijkStap`, `mpcKijkNu`,
   `pvp.coop.kijk`); zonder keuze de dichtstbijzijnde, en onder de banner staat naar wie je kijkt (`#mpkijk`). Staat de teamgenoot ver weg of in een
   andere kamer (een huis of de winkel in, die liggen ver van de straat), dan schuift de camera niet door de lege wereld maar
@@ -784,6 +785,10 @@ Klein Kofara (`dye`) met het linkerdeel van Stad 26 erbij. Advies 3 tot 4 speler
 De starts, het wapenrek, de hof en de winkel zijn die van klein Kofara: het level is een kopie van `MP_COOP_LEVEL`, en de toren, zijn
 galerij, de kraam en de props komen uit `STAD_26`. `kofKaart(id)` is waar voor allebei (Shani, Jeradi, `dcKaart`).
 
+- **Vast beeld** (`BEELDVAST`, `beeldVast`, `beeldDpr`, `beeldVastStap`; 31-12-2026, voor elk level): het spel rekent altijd met een beeld van 1244 bij 700 en
+  `DPR` vergroot dat naar het echte scherm. Iedereen ziet dus evenveel van de map en huizen en grenzen liggen overal gelijk. Een scherm met een andere vorm krijgt een
+  donkere rand (`body.vastbeeld`). Niet in de sandbox, de Maker en op een telefoon. Gebruik voor een plek op de pagina `cv.getBoundingClientRect()` gedeeld door
+  `cv.width`, nooit `W` als CSS-pixels. Proef: `node tools/beeldvast_test.js`. `vasteMaat` hieronder bepaalt alleen nog hoe groot de wereld van The Broken Tower is.
 - **Vaste maat** (`vasteMaat: 700` in het level): huizen en decor schalen anders mee met de vensterhoogte, terwijl spelers en vijanden
   in px over de lijn gaan. Hier rekent `schaalH` op elk scherm met 700 en zoomt de camera het verschil weg (`maatRek`, in `viewBasis`
   en `camUpdate`). Amir is dus even groot in beeld als op een andere map, en elke x klopt bij iedereen. Vaste plekken mogen daarom
@@ -2228,9 +2233,8 @@ van The Raid", `KIV.tempel`, `kivTempelKaart`, `kivTempelRonde`, `kivTempelStart
 
 - **Wat**: de spullen die je kocht en nog hebt (Gris-gris, de stokken, de speersoorten, Silver Pride en de veren), plus de
   kalebassen en het gif in je tas; geen vaardigheden en geen Extra life (zie "Nooit te verkopen" hieronder). Niet: Give 5 gold.
-- **Bij wie (Tom, 21-12-2026)**: Duka, Kivuli en Bibi Shani kopen allemaal hetzelfde, voor dezelfde prijs. Bij Kivuli en Shani staat
-  onder het paneel een rij met wat je kunt verkopen (`#kmdraag`, `kivMantelToon`, `mpcDraagKnoppen`): een klik kiest het (`vk` op
-  `kiv` of `shaniWaar`) en Buy wordt Sell, een dubbelklik verkoopt, **S** loopt erlangs; Buy back is `#kmterug` (of Backspace).
+- **Bij wie (Tom, 21-12-2026)**: Duka, Kivuli, Bibi Shani en Jeradi kopen allemaal hetzelfde, voor dezelfde prijs, en sinds 31-12-2026 ook
+  met dezelfde knop (zie "Vanuit je tas"). Buy back is bij Duka `#wkkundo`, bij de anderen `#kmterug` (of Backspace).
   Shani zegt daarom ook "[E] Trade" als je haar alleen iets kunt verkopen (`shaniHandel`).
 - **Amuletten**: 1 goud (`WARD.verkoop`), alleen uit de tas (`q.ward`, zie `notities/amulet.md`).
 - **De spullen van Kivuli (07-12-2026)**, op verzoek: wat je bij Kivuli kocht of uit de baaskist van Reinier haalde, verkoop je
@@ -2247,16 +2251,13 @@ van The Raid", `KIV.tempel`, `kivTempelKaart`, `kivTempelRonde`, `kivTempelStart
 - **Buy back**: na een verkoop is `mpcLaatste` `{q, prijs, verkocht: true}`, en Undo koopt het terug voor die prijs
   (`mpcWinkelKoop(q, null, vast)`; een kalebas gaat dan terug in je tas, `tas` in `mpcLaatste`). Undo werkt nu ook in de winkel van
   een episode (`mpcUndoKan` keek alleen naar `inWinkel`).
-- **Knoppen**: in het doek (`#wkkverkoop`, gebrand oranje naast Buy, **S** verkoopt) en in het oude paneel van het Duel
-  (`#wkinfoverkoop`). Grijs als het niet kan; een klik schudt en zegt waarom.
-- **You carry (02-12-2026)** is in de winkelkamer vervangen door de verkoopstand (04-12-2026); in het oude paneel van het Duel
-  staat hij nog (`mpcDraagToon`, `mpcDraagKnoppen`).
-- **De verkoopstand (04-12-2026)**: `wkk.verkoop`, `wkkVerkoopZet`, `wkkVerkoopToon`. Naast Buy staat `#wkkverkoop` als wissel
-  (Sell, in de verkoopstand Buy; **S** wisselt ook). In de verkoopstand geeft `wkkLijst` alleen `mpcVerkoopLijst()`, dus het rek
-  en de plank tonen je eigen spullen en bordjes zonder spullen vallen weg; `wkkLabel` toont `+prijs` en het aantal, het doek
-  (`wkkVerkoopToon`) "In your pack", wat je betaalde en wat Duka geeft, en de grote knop (`#wkkkoop`, klasse `vk`) verkoopt
-  (`wkkKoop`, ook Enter, spatie en een dubbelklik). De regel bovenin zegt "Selling: ...". Is er niets meer te verkopen, dan
-  gaat hij terug naar kopen; `winkelUIOpen` begint altijd op kopen. Duka zegt `MPC_ZEG.verkoop`.
+- **Vanuit je tas (Tom, 31-12-2026)**: elke verkoper heeft de knop Sell (`#wkkverkoop` bij Duka, `#kmverkoop` onder de mantel, de riem en het
+  kistje; **S** doet hetzelfde). Een nieuwe verkoper die een van die twee schermen gebruikt, heeft hem vanzelf. `invVkOpen` opent je eigen
+  tas in de verkoopstand (`invVk`, klasse `vk` op `#invui`): `invVkToon` loopt na `invUIToonTas` over de vakjes, wat in `mpcVerkoopLijst` staat
+  licht op met `+prijs` (`vkgoed`), de rest is grijs (`vkgrijs`). Wat niet in de tas zit (speren, stokken, een hart, een fakkel) staat in het vak
+  ernaast (`#invvk`), op de plek van het draagscherm. Klik kiest, Sell, Enter of een dubbelklik verkoopt (`invVkVerkoop`), Escape, S of Close
+  gaat terug naar de winkel. Gaat de winkel dicht, dan sluit de tas mee. Dit vervangt de rij onder de mantel (`#kmdraag`), de verkoopstand
+  van Duka op zijn rek en de icoontjes in You carry. In het oude paneel staan nog `#wkinfoverkoop` per ding en een knop Sell onder You carry.
 - **Nooit te verkopen** (`MPC_VERKOOP_NOOIT`, `mpcVerkoopbaar`): vaardigheden (Full Circle, more damage, all around, Ground slam, Shoulder slam met zijn drie upgrades,
   het speerslot, de tassen (`TASSEN`), Ardhi's Roots en Bloom), Extra life en Give 5 gold. Ze staan niet in de lijst, krijgen geen
   verkoopknop, en houden een ouder niet tegen (Ardhi's Reach mag weg terwijl Roots blijft; die doet dan niets tot je weer een Reach koopt).
@@ -2478,3 +2479,11 @@ Twee oorzaken waardoor vijanden in Kofara iemand met rust lieten (notitie van To
   bereik van hun wapen. Ze klimmen er niet op (regel 7). Dieren reiken er niet bij en kiezen nog steeds liever een teamgenoot op straat.
 
 Test: `node tools/kofara_rand_test.js` (ruim een minuut, met een nagebootste gast).
+
+## Het einde van een ronde: de laatste drie (MPC_REST)
+
+Zijn er hooguit drie vijanden over en ziet niemand ze 8 seconden lang, dan lopen ze vanzelf naar jullie toe (`mpcRest*`, `o.mpKom`), elke soort. De ronde eindigt pas als
+iedereen dood is, dus een slang die Amir kwijt was hield de winkel tegen. De host beslist. Proef: `node tools/ronde_eind_test.js --deel rest`.
+
+**Het beeld van een teamgenoot dat nog laadt** (`pvpHaal`, `pvpStand`, `PVP_MAAT`): zijn laatste beeld blijft staan tot het nieuwe er is, en de flex wordt vooraf geladen.
+Anders knipperde hij de eerste keer. Proef: `--deel flex`.

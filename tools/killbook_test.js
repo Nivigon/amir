@@ -31,7 +31,7 @@ let fout = 0; const ok = (o, t, i) => { console.log((o ? 'OK   ' : 'FOUT ') + t 
     const p = await nieuw(); await start(p); const T = t => p.keyboard.press(t);
     ok(await p.evaluate(() => [...document.querySelectorAll('.mbvak')].map(b => b.querySelector('kbd').textContent).join() === 'K,L,I' && [...document.querySelectorAll('.mbvak')].every(b => b.offsetWidth > 0)), 'de knoppen: Kill Book, questlog, tas');
     await p.hover('.mbvak:first-child'); await p.waitForTimeout(400); await p.screenshot({ path: D + 'stap1_knoppen.png' });
-    ok(await p.evaluate(() => { const k = document.getElementById('mbkaart'), r = k.getBoundingClientRect(); return k.classList.contains('on') && [...k.children].map(e => e.textContent).join('|') === 'Kill Book|K|Every enemy you have killed' && r.right <= innerWidth && !document.querySelector('.mbvak[title]') && !!document.querySelector('.mbvak').getAttribute('aria-label'); }), 'het kaartje, zonder title');
+    ok(await p.evaluate(() => { const k = document.getElementById('mbkaart'), r = k.getBoundingClientRect(); return k.classList.contains('on') && [...k.children].map(e => e.textContent).join('|') === 'Kill Book|K|' + KB.uitleg.join('\n') && r.right <= innerWidth && !document.querySelector('.mbvak[title]') && !!document.querySelector('.mbvak').getAttribute('aria-label'); }), 'het kaartje, zonder title');
     await p.hover('.mbvak:last-child'); await p.waitForTimeout(200); await p.screenshot({ path: D + 'stap1_tas.png', clip: { x: 1500, y: 860, width: 420, height: 220 } });
     await p.hover('.mbvak:nth-child(2)'); await p.waitForTimeout(200); await p.screenshot({ path: D + 'stap1_questlog.png', clip: { x: 1500, y: 860, width: 420, height: 220 } });
     ok(await p.evaluate(() => [...document.getElementById('mbkaart').children].map(e => e.textContent).join('|') === 'Questlog|L|Your current mission'), 'het kaartje van het questlog');
@@ -39,6 +39,7 @@ let fout = 0; const ok = (o, t, i) => { console.log((o ? 'OK   ' : 'FOUT ') + t 
     await p.waitForTimeout(400); await p.screenshot({ path: D + 'stap2_leeg.png' });
     ok(await p.evaluate(() => { const r = document.querySelector('.kbboek').getBoundingClientRect(); return r.top >= 0 && r.left >= 0 && r.right <= innerWidth; }), 'de schedel en het boek vallen binnen het beeld');
     ok(await p.evaluate(() => document.querySelectorAll('.kbvak.dicht').length === KB.soorten.length), 'alles nog een silhouet');
+    ok(await p.evaluate(() => document.querySelector('.kbrechts h2').textContent === 'What is the Kill Book?'), 'een leeg boek legt eerst uit wat het is');
     await T('k'); z = await zien(p); ok(!z.boek && !z.p, 'K sluit', z);
     await T('k'); await T('Escape'); z = await zien(p); ok(!z.boek && !z.p && await p.evaluate(() => !pauseEl.classList.contains('on')), 'Esc sluit, zonder pauzemenu', z);
     await T('i'); await T('k'); z = await zien(p); ok(z.boek && !z.tas, 'van de tas naar het boek', z);
@@ -123,7 +124,13 @@ let fout = 0; const ok = (o, t, i) => { console.log((o ? 'OK   ' : 'FOUT ') + t 
     // wie de straat en de les al had krijgt de guides ook, en het hoofdmenu opent het boek
     const p = await nieuw({ 'amir.wijk': JSON.stringify({ modus: 'easy', punten: {}, uit: { 0: ['easy'], 6: ['easy'] } }), 'amir.slangGehaald': '["les1","les2","les3"]', 'amir.killbook.ander': '{"g":{"cage":1}}' }, true);
     await p.evaluate(() => showMenu('menuMain')); await p.waitForTimeout(300); await p.screenshot({ path: D + 'menu.png' });
+    // het boek opent op de bladzijde met uitleg
+    await p.evaluate(() => { kbO().g.hyena = 1; });
     await p.click('#btnkillbook'); await p.waitForTimeout(400); await p.screenshot({ path: D + 'menu_boek.png' });
+    const uitleg = await p.evaluate(() => { const uit = [], R = document.querySelector('.kbrechts'); for (const g of [false, true]) for (const t of ['nl', 'en']){ pp.gidsen = g; taalZet(t); kbToon(); uit.push([R.querySelector('h2').textContent, R.scrollHeight <= R.clientHeight, /Shop|winkel/.test(R.textContent) === g]); } return uit; });
+    ok(uitleg.every(u => u[1] && u[2]) && uitleg[0][0] === 'Wat is het Kill Book?' && uitleg[1][0] === 'What is the Kill Book?', 'het boek opent op de uitleg, en die past in beide talen', uitleg);
+    ok(await p.evaluate(() => { document.querySelector('.kbvak[data-id=hyena]').click(); const a = document.querySelector('.kbrechts h2').textContent; document.querySelector('.kbvraag').click(); return a === 'Hyena' && document.querySelector('.kbrechts h2').textContent === 'What is the Kill Book?'; }), 'klik op een vijand: zijn bladzijde, het vraagteken: terug naar de uitleg');
+    await p.keyboard.press('ArrowUp'); ok(await p.evaluate(() => kbKeus === KB.soorten[KB.soorten.length - 1].id), 'pijl omhoog vanaf de uitleg: de laatste vijand');
     ok(await p.evaluate(() => kbOpen && !paused && kbGids('jasusi') && kbGids('bandit') && kbGids('sand') && !kbGids('whip') && !kbO().g.cage), 'uit het hoofdmenu; oude voortgang telt, een andere naam niet');
     await p.keyboard.press('Escape'); ok(await p.evaluate(() => !kbOpen && document.getElementById('menuMain').classList.contains('on')), 'Esc: terug in het hoofdmenu');
     await p.click('#btnppmenu'); await p.waitForSelector('[data-tab=gids]'); await p.click('[data-tab=gids]'); await p.waitForTimeout(800); await p.screenshot({ path: D + 'stap3_shop.png' });
@@ -156,7 +163,7 @@ let fout = 0; const ok = (o, t, i) => { console.log((o ? 'OK   ' : 'FOUT ') + t 
     // andere kisten en de Mystery Bag: elk een eigen zak; de zak is alleen voor mij, dus nooit een rol
     const elders = await p.evaluate(() => { const veeg = () => { const n = losTassen.filter(t => t.d && t.d.stuk).length; for (const t of losTassen.slice()) losTasWeg(t.id); return n; }; veeg();
       const zet = kisten; let goud = 0, nando = 0, bag = 0, van = 0;
-      for (let i = 0; i < 50; i++){ kisten = [kistMaak({ x: world, goud: 1 })]; mpcKistOpen(0, pvp.mij); goud += veeg(); }
+      for (let i = 0; i < 50; i++){ kisten = [Object.assign(kistMaak({ x: world, goud: 1 }), { id: 'l0' })]; mpcKistOpen('l0', pvp.mij); goud += veeg(); }
       for (let i = 0; i < 50; i++) nando += buitRol('nando').stuk ? 1 : 0;
       kisten = zet; const toon = misZakToon; misZakToon = v => { if (v.some(x => x.s === 'stuk')) bag++; }; for (let i = 0; i < 20; i++) misZakOpen(); misZakToon = toon;
       const s = kbO().s.reinier || 0, L = lrollen.length; misZakToon([{ s: 'stuk', v: 'reinier' }], 0); buitPak(buitUI, 0); van = kbStukken('reinier') - s; const rol = lrollen.length - L; buitUIDicht(); const na = kbStukken('reinier') - s; kbO().s = {}; buitZet('stuk', null); kbO().k = {}; kbO().f = {}; pp.bezit = []; veeg(); return { samen: goud + nando, bag, van, na, rol }; });

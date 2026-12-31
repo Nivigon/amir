@@ -85,6 +85,14 @@ const srv = http.createServer((q, r) => {
     return { standen: n, ergst: +ergst.toFixed(1), wie, bewaard: va.vlam.size, mb: Math.round(mb) };
   });
   ok('de vlam vooraf klaar is gelijk aan de opgebouwde', vlam.standen > 200 && vlam.ergst < 6 && vlam.bewaard <= 900 && vlam.mb < 60, vlam);
+  // na een herstart van de videokaart (vaHerbak) mag er geen leeg bewaard beeld blijven staan
+  const herstart = await page.evaluate(() => {
+    for (const D of va.vlam.values()) D.c.getContext('2d').clearRect(-9999, -9999, 19998, 19998);
+    vaHerbak(); const g = document.createElement('canvas').getContext('2d'); g.setTransform(1, 0, 0, 1, 150, 130); vlVlamTeken(0, 0, 0.6, { set: 'rust', hk: 0, lang: 1.05 }, g, 0);
+    let vol = 0; const d = g.getImageData(0, 0, 300, 150).data; for (let i = 3; i < d.length; i += 4) if (d[i] > 40) vol++;
+    return { bewaard: va.vlam.size, vol };
+  });
+  ok('na een herstart van de videokaart is de vlam er weer', herstart.vol > 200, herstart);
   ok('geen fouten', !fouten.size, [...fouten].slice(0, 5));
   await browser.close(); srv.close(); process.exit(mis ? 1 : 0);
 });

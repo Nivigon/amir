@@ -430,7 +430,7 @@ blijft de oude slok met wachttijd. **In een episode** begint elk level met een v
 
 | in de winkel (`kal: true`, bordje Torch) | goud | wat |
 | --- | --- | --- |
-| `vuurdrank` (Calabash, `vul: true`) | 5 | vult hem helemaal, kan altijd weer |
+| `vuurdrank` (Calabash, `vul: true`) | 10, met de big belly 15 (`KAL.vul`) | vult hem helemaal, kan altijd weer. Op het haakje staat "Fill up" met hoeveel erin zit, en "Full" als hij vol is (`wkkLabel`) |
 | `kalgroot` (big belly) | 40 | 6 slokken (was 8), en je krijgt hem vol |
 | `kalpunt` (strong brew) | 50 | een derde vuurpunt (`vsPunMax`) |
 | `dauw` (Dew Gourd) | 60 | hieronder |
@@ -441,7 +441,7 @@ Het is steeds dezelfde kalebas, die luxer wordt en alles houdt wat hij al kon. D
 helder (`kal.b`): 4 slokken, met Big belly 6. Een heldere slok gaat als eerste op en geeft een helder, goudgeel vuurpunt (`vsHel`). Elke spuw met een heldere punt verbruikt er een (`vsNeemHel`) en doet
 0,25 meer (`KAL.hel.meer`): klein 1,25, groot 2,25 op iedereen, en de vlam van de backjump. De brandende grond blijft 0,25 per tik, want die zou anders verdubbelen. Met de gewone fakkel is een kleine
 heldere spuw plus de zware klap precies een bandiet (1,25 + 1,75 = 3), en een grote plus een tik ook (2,25 + 0,75). Wat er later bij komt is gewone drank. Kopen kan niet met een lege kalebas of als alles al
-helder is; er is geen Undo en verkopen kan niet. In een episode gaat het mee naar het volgende level (`hel` in `tas0`). Het vakje C krijgt een gouden rand. Is het volgende vuur helder, dan zijn de vlam op
+helder is; er is geen Undo en verkopen kan niet. In een episode gaat het mee naar het volgende level (`hel` in `tas0`). Hoeveel heldere slokken er nog zijn staat als cijfer in de buffrij boven de actiebalk (`kalHelHud`; de gouden rand om vakje C is weg, Tom, 31-12-2026). Is het volgende vuur helder, dan zijn de vlam op
 zijn fakkel en de spuw witter (`KAL.hel.heet` en `wit`, `vfHeet`, `vsHelNu`), ook bij teamgenoten (het vierde getal van `vv`). De kalebas in zijn hand verandert niet: dat zou midden in een gevecht een nieuwe set van 300 beelden vragen. Proef: `kalebas_test.js --deel olie`.
 
 **Dew Gourd**: in de tas zonder plek te kosten (`isl_dauw`), je zet hem zelf in itemvakje 1, 2 of 3. Een keer per ronde 2 slokken (`kalDauw`), en een keer per tussenronde 3 slokken met C bij
@@ -484,3 +484,10 @@ Beelden en winkelplaatjes: `python3 tools/kalebas_icoon.py`. Proef: `node tools/
 sneller slaan na de rol, embers bij de laatste schouderstoot (Tom: dat is het niet),
 de drie upgrades van de rol door vuur (de rol blijft gratis in de basis), Follow-up (de zware klap meteen na de stoot: de voorste is dan al weggevlogen) en het
 schouderstuk dat een projectiel blokt (lijkt te veel op Harden).
+
+## Het vuur van de backjump bij een laag muurtje (Tom, 31-12-2026)
+
+Een muurtje (hooguit `VS_MUURTJE.breed` breed en `hoog` Amir hoog, `vsMuurtjes`) hield het vuur helemaal tegen. Nu rekent `vsMuurRaak` vanaf de mond:
+komt de straal eroverheen, dan ligt er ook vuur achter, met een kale strook vlak achter de muur (de luwte), en vuur bovenop. Komt hij er niet
+overheen, dan breekt hij af op de steen (`vsInslag`, `b.klets`: de vlammen slaan terug) en ligt er alleen vuur aan jouw kant. Wie achter het
+muurtje staat krijgt dan geen schade (`vsKegel`). Test: `node tools/vuurdak_test.js --deel muurtje`.
