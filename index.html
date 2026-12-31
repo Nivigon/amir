@@ -40806,7 +40806,8 @@ const GIDS_REGELS = {
   'The gate is open. Go, Mkuki. The sun is watching. [LEFT]': 'les3_87.mp3',
   'Good work. Come back when you want.': 'les3_88.mp3',
 };
-const GIDS_STEM = { map: 'design/tutorial/stem/', vol: 0.95, bij: 650, lees: 0.28, leesMin: 1.4, nogOpnieuw: 8 };
+const GIDS_STEM = { map: 'design/tutorial/stem/', vol: 0.95, bij: 650, lees: 0.28, leesMin: 1.4, nogOpnieuw: 8, hang: 2.5 };
+let gidsStemHang = {};
 const gidsStemPool = {};
 let gidsStemNu = null, gidsStemPauze = false;
 function gidsStemAudio(f){
@@ -40866,7 +40867,10 @@ function gidsStemDuur(f){ const a = f && gidsStemPool[f]; return a && isFinite(a
 function gidsStemStap(){
   if (!gidsStemNu) return;
   if (!mentorAan() || !running || !wantSound){ gidsStemStop(); return; }
-  const stil = paused || laadWacht;
+  const stil = paused || laadWacht, nu = performance.now();
+  // blijft een regel hangen (het bestand komt niet binnen), dan gaat de les na GIDS_STEM.hang s door zonder stem
+  if (stil || gidsStemNu.paused || gidsStemNu.ended || gidsStemNu.currentTime !== gidsStemHang.c || gidsStemHang.a !== gidsStemNu) gidsStemHang = { a: gidsStemNu, c: gidsStemNu.currentTime, t: nu };
+  else if (nu - gidsStemHang.t > GIDS_STEM.hang * 1000){ gidsStemStop(); return; }
   if (stil && !gidsStemNu.paused && !gidsStemNu.ended){ gidsStemNu.pause(); gidsStemPauze = true; }
   else if (!stil && gidsStemPauze){ gidsStemPauze = false; gidsStemNu.play().catch(() => {}); }
 }
@@ -40890,6 +40894,7 @@ function mentorUpdate(dt){
   }
   m.t += dt;
   m.klok = (m.klok || 0) + dt;
+  gidsKijkStap(dt);                                         // hij draait zich naar Amir
   gidsFx(dt);                                               // stof en geluid bij zijn bewegingen (GIDS)
   const fc = mentorFrame();                                 // zijn vloer voor de camera: op de grond zijn hoogte, in de lucht de laagste
   if (fc) m.camH = fc[8] || m.camH == null ? fc[1] : Math.min(m.camH, fc[1]);
@@ -40953,7 +40958,7 @@ function mentorUpdate(dt){
   }
   if (m.fase !== 'wacht' || !st) return;
   // wacht tot de speler bij hem is (op de grond) en gedaan heeft wat het station vraagt
-  const dicht = (st.vrij || Math.abs(world - mentorX()) < (st.bij || MENTOR.bij)) && onGround && !dead;   // vrij: waar de speler ook staat
+  const dicht = (st.vrij || (st.eis === 'golven' && m.eis.golven) || Math.abs(world - mentorX()) < (st.bij || MENTOR.bij)) && onGround && !dead;   // vrij: waar de speler ook staat
   const gedaan = !st.eis || (m.eis[st.eis] || 0) >= (st.eisN || 1);   // eisN: zo vaak (de lage zwaai twee keer)
   // stil: de speler staat (bijna) stil, pas dan zegt hij wat er nog mist
   m.stilT = Math.abs(world - (m.vorigeX == null ? world : m.vorigeX)) < 1 ? (m.stilT || 0) + dt : 0; m.vorigeX = world;
@@ -40963,7 +40968,7 @@ function mentorUpdate(dt){
   if (leerStap(m, st, dt)) return;                          // eerst zie je de ability die je nu krijgt (LEER), dan praat hij
   const delen = mentorDelen(st), stem = [].concat(st.stem || []);
   const deelTekst = delen[m.deel] || '';
-  if (m.stemDeel !== m.deel && !laadWacht && (st.vrij || Math.abs(world - mentorX()) < GIDS_STEM.bij || !stem[m.deel])){   // niet achter het laadscherm; vrij: ook van ver, anders wacht hij eeuwig op zijn eigen stem
+  if (m.stemDeel !== m.deel && !laadWacht && (st.vrij || m.deel > 0 || Math.abs(world - mentorX()) < GIDS_STEM.bij || !stem[m.deel])){   // niet achter het laadscherm; vrij: ook van ver, anders wacht hij eeuwig op zijn eigen stem
     m.stemDeel = m.deel; m.stemT = 0;
     if (stem[m.deel]) gidsStemSpeel(stem[m.deel]);
     m.gebDeel = m.deel;
@@ -41087,7 +41092,8 @@ function mentorGolven(m, st, dt, uitgepraat){
   const G = m.golf;
   if (G.klaar) return;
   if (G.n < 0){                                             // de eerste golf: pas als hij uitgepraat is en de speler bij hem staat
-    if (!uitgepraat || Math.abs(world - mentorX()) > (st.bij || MENTOR.bij) + 60 || dead) return;
+    if (Math.abs(world - mentorX()) <= (st.bij || MENTOR.bij) + 60) G.bij = true;   // een keer bij hem is genoeg: wie de slang alvast tegemoet loopt, kreeg hem nooit (Tom, 31-12-2026)
+    if (!uitgepraat || !G.bij || dead) return;
     G.n = 0; G.wacht = 0.4; return;
   }
   if (G.wacht > 0){
@@ -41758,14 +41764,17 @@ function mentorKleur(im){
 // gids.json welk frame van de gids erbij hoort (ren, sprong, grote sprong, bukken, sluipen, rol). Het anker van dat frame
 // (midden en onderkant van zijn lijf) komt op het anker van het beeld van Amir. In de idle kiest het spel: zolang hij
 // praat een gebaar dat zo lang duurt als wat hij zegt (GIDS.gebaar, gidsSpreekt), en verder de idle heen en terug.
-// Stof en geluid zoals bij Amir: de renlus (amirren.mp3) zachter naarmate hij verder van je af is, stof bij de afzet
-// en de landing, en bij de rol het rolgeluid en het stof van ROL_STOF. Zonder gids.json tekent hij de omgekleurde Amir.
+// Stof en geluid: losse voetstappen (uit amirren.mp3) op het beeld waarin zijn voet neerkomt (GIDS.stap, gidsStapKijk), een
+// plof bij de landing, zachter naarmate hij verder van je af is (gidsVol), stof bij de afzet en de landing, en bij de rol het
+// rolgeluid en het stof van ROL_STOF. Zonder gids.json tekent hij de omgekleurde Amir.
 const GIDS = { src: 'design/tutorial/gids/gids.json', fps: { idle: 12 }, pas: 344,   // pas: een renlus in wereld-eenheden (Amir 287, de gids 1,2 keer zo groot)
   vMax: 30,                                                        // hoogte per spoorbeeld bij de afzet (vol omhoog)
   lucht: { sprong: [[0, 16], [0.2, 21], [0.42, 26], [0.58, 40], [0.72, 66], [1, 76]],   // strekken, kort intrekken op de top, benen omlaag
            groot: [[0, 2], [0.45, 12], [0.7, 24], [1, 36]] },                           // de sprintsprong: gestrekt, dan intrekken voor de landing
   kop: 1.02,
-               geluid: { ver: 1100, ren: 0.45, rol: 0.7, sprint: 420, land: 0.35, landMin: 40 },   // land: de plof bij de landing (bavland.mp3, zacht), alleen na een sprong van minstens landMin hoog
+               geluid: { vol: 350, ver: 1900, rol: 0.7, land: 0.75, landMin: 12 },   // tot `vol` eenheden van je af klinkt hij voluit, bij `ver` is hij stil; land: de plof bij de landing (bavland.mp3), alleen na een sprong van minstens landMin hoog
+               // zijn voetstappen: op welk beeld een voet neerkomt, en hoe hard (per animatie); iets lager dan die van Amir (toon)
+               stap: { toon: 0.92, op: { ren: [7, 19], sluip: [1, 18, 38], draai: [3, 13], draai_b: [5, 16] }, vol: { ren: 0.85, sluip: 0.4, draai: 0.45, draai_b: 0.45 } },
                // de gebaren bij het praten: frames van het vel omhoog (`op`), heen en weer zolang hij praat (`houd`, fps) en terug (`neer`).
                // beide: eerst wijzen, dan de open hand, uitgerekt over een lange regel (vanaf `lang` s)
                gebaar: { fps: 11, lang: 3.35, na: 0.2, opT: 0.6, neerT: 0.6,
@@ -41777,6 +41786,9 @@ const GIDS = { src: 'design/tutorial/gids/gids.json', fps: { idle: 12 }, pas: 34
                    [13, 0.8], [14, 0.92], [15, 1.04], [16, 1.14], [17, 1.2], [18, 1.24], [19, 1.28], [20, 1.32], [21, 1.36], [22, 1.41], [23, 1.47], [24, 1.54], [25, 1.62]] },
                  // de lach als je valt: hij kijkt om terwijl het beeld opengaat, een korte hehe (0,34 s) en weer terug; altijd helemaal
                  lach:   { vel: 'lach', rust: 1.3, heel: true, rij: [[0, 0.16], [1, 0.21], [2, 0.26], [3, 0.31], [4, 0.37], [5, 0.42], [6, 0.47], [7, 0.51], [8, 0.55], [9, 0.59], [11, 0.62], [12, 0.68], [11, 0.71], [10, 0.73], [13, 0.76], [11, 0.79], [12, 0.85], [11, 0.88], [10, 0.9], [13, 0.93], [10, 0.97], [14, 1.03], [15, 1.09], [16, 1.15], [17, 1.19], [18, 1.23], [19, 1.28], [20, 1.34], [21, 1.4], [22, 1.48]] } },
+               // naar Amir kijken (gidsKijkStap): marge: zoveel eenheden voorbij hem voor hij omdraait, wacht: zo lang eerst (s), fps van de draai,
+               // neer: eerst de hand omlaag (s), rust: zo lang na een draai niet nog eens
+               kijk: { marge: 70, wacht: 0.25, fps: 30, neer: 0.45, rust: 0.8 },
                schaduw: { maat: 100 } };                         // het frame voor de schaduw, uit het vel geknipt op deze hoogte (amirSilhouet bakt het dan zelf)
 let gids = null;                                 // gids.json als hij binnen is, 'laden' onderweg
 function gidsLaad(){
@@ -41856,8 +41868,61 @@ function gidsGebaarNu(){
   const v = (t - op) / h * k, r = v % 1;
   return [g.vel, Math.round(a + n * (Math.floor(v) % 2 ? 1 - r : r))];
 }
+// ---- naar Amir kijken ----
+// Het spoor laat hem na elk stuk naar rechts kijken (daar komt Amir vandaan). In een station met `vrij` mag Amir hem voorbij, en dan
+// praatte hij met zijn rug naar hem toe (Tom, 31-12-2026). Daarom draait hij in rust naar Amir toe, met zijn eigen vellen: draai_b
+// gespiegeld naar links, draai naar rechts. m.links: hij kijkt naar links; m.draaiT: de klok waarop de draai begon, naar m.links toe.
+// Bij het voordoen en in de race beslist het spoor; keek hij al naar links, dan vervalt de draai aan het begin (gidsAlLinks).
+function gidsDraait(){
+  const m = mentor; if (m.draaiT == null) return null;
+  const vel = m.links ? 'draai_b' : 'draai', A = gids.anims[vel], i = Math.floor(((m.klok || 0) - m.draaiT) * GIDS.kijk.fps);
+  return A && i < A.n ? [vel, Math.max(0, i)] : null;
+}
+// speelt hij een stuk van het spoor: voordoen, de race, en het startblok aan het eind van het aftellen (mentorPos)
+function gidsInStuk(){ const m = mentor; return m.seg >= 0 || mentorPos()[0] !== (m.rust == null ? 0 : m.rust + 1); }
+function gidsAlLinks(){ const m = mentor, f = mentorFrame(); return !!(m.links && gidsInStuk() && f && f[7] && f[8]); }
+// welke kant tekenen we hem op: 1 gespiegeld (naar rechts, zoals f[7] in het spoor), 0 naar links
+function gidsKant(f){
+  const m = mentor; if (gidsInStuk()) return gidsAlLinks() ? 0 : f[7];
+  if (gidsDraait()) return m.links ? 1 : 0;                  // het vel van de draai begint aan de kant waar hij vandaan komt
+  return m.links ? 0 : f[7];
+}
+function gidsKijkStap(dt){
+  const m = mentor, K = GIDS.kijk; if (!gidsKlaar() || !gids.anims.draai || !gids.anims.draai_b) return;
+  if (gidsInStuk()){                                         // hij doet voor: het spoor beslist
+    m.draaiT = null; m.kijkT = 0; m.kijkNeer = null;
+    if (!gidsAlLinks()) m.links = false;
+    return;
+  }
+  const nu = m.klok || 0;
+  if (m.draaiT != null){
+    if (gidsDraait()) return;
+    if (m.draaiEind == null) m.draaiEind = nu;
+    if (nu - m.draaiEind < K.rust) return;
+    m.draaiT = m.draaiEind = null;
+  }
+  const d = world - mentorX(), links = d < -K.marge ? true : d > K.marge ? false : !!m.links;
+  if (dead || links === !!m.links){ m.kijkT = 0; return; }
+  if ((m.kijkT = (m.kijkT || 0) + dt) < K.wacht) return;
+  const b = m.geb, t = b ? nu - b.t : 0, bezig = b && t >= 0 && t < b.d, G = b && GIDS.gebaar[b.s];
+  const vel = m.links ? 'draai' : 'draai_b', duur = gids.anims[vel].n / K.fps;
+  let na = null;
+  if (bezig && t > K.wacht + 0.15 && m.kijkNeer !== b){       // midden in een gebaar: een knik of lach maakt hij af, anders eerst zijn hand omlaag
+    if (G && G.rij && t < G.rij[G.rij.length - 1][1]) return;
+    m.kijkRest = b.d - t - K.neer - duur;
+    m.kijkNeer = m.geb = { t: b.t, d: t + K.neer, s: b.s === 'vinger' ? 'vinger' : 'open' };
+    return;
+  }
+  if (bezig && m.kijkNeer === b) return;                     // de hand gaat nog omlaag
+  if (bezig) na = { t: nu + duur, d: b.d - t - duur, s: b.s }; // net begonnen: eerst draaien, dan het gebaar
+  else if (m.kijkNeer && m.kijkNeer === b) na = { t: nu + duur, d: m.kijkRest, s: 'open' };
+  m.geb = na && (na.d > 1.2 || GIDS.gebaar[na.s] && GIDS.gebaar[na.s].rij) ? na : null;
+  m.kijkNeer = null; m.links = links; m.draaiT = nu; m.draaiEind = null; m.kijkT = 0;
+}
 // het frame van de gids nu: [anim, index]
 function gidsNu(){
+  if (!gidsInStuk()){ const d = gidsDraait(); if (d) return d; }
+  else if (gidsAlLinks()) return ['idle', 0];
   const [s, i] = mentorPos();
   const rij = gidsSpoorNu().segs[s];
   let [anim, af] = rij && rij[i] ? rij[i] : ['idle', -1];
@@ -41875,22 +41940,39 @@ function gidsNu(){
   return [anim, af];
 }
 // hoe hard je hem hoort: dichtbij vol, verder weg zachter
-function gidsVol(x){ return Math.max(0, 1 - Math.abs(x - world) / GIDS.geluid.ver); }
-let gidsRenSnd = null, gidsRenVol = 0, gidsRolSnd = null, gidsLandSnd = null;
+function gidsVol(x){ const g = GIDS.geluid; return Math.max(0, Math.min(1, (g.ver - Math.abs(x - world)) / (g.ver - g.vol))); }
+let gidsStapSnd = null, gidsRolSnd = null, gidsLandSnd = null;
+// Een voetstap als een voet neerkomt: een losse stap uit de renlus van Amir (ANDRE.stappen, zoals bij Andre en Jalusi).
+// Vroeger was het de renlus zelf, zacht en op Amirs ritme: die hoorde je niet, en bij omdraaien en sluipen was hij stil.
+function gidsStapKijk(v, anim, af, x){
+  const op = GIDS.stap.op[anim];
+  if (!op || v.anim !== anim || v.af === af) return;
+  const rond = af < v.af;                                            // de renlus ging rond
+  if (!op.some(f => rond ? f > v.af || f <= af : f > v.af && f <= af)) return;
+  const vol = GIDS.stap.vol[anim] * gidsVol(x);
+  if (!wantSound || vol < 0.02) return;
+  const P = ANDRE.stappen;
+  if (!gidsStapSnd) gidsStapSnd = reinaHoog(banStemmen('sounds/amirren.mp3', 4), GIDS.stap.toon);
+  const [van, piek] = P.bij[jasKnikker('gidsstap', () => P.bij.map((_, i) => i))];
+  const a = gidsStapSnd.pool[gidsStapSnd.beurt++ % gidsStapSnd.pool.length];
+  clearTimeout(a.stopT); a.stopT = setTimeout(() => a.pause(), P.duur / GIDS.stap.toon * 1000);
+  try { a.currentTime = van - 0.01; } catch (e) {}
+  a.volume = Math.min(1, vol * P.piek / piek); a.play().catch(() => {});
+}
 function gidsFx(dt){
   if (!gidsKlaar()) return;
-  const m = mentor, f = mentorFrame(), [anim] = gidsNu();
+  const m = mentor, f = mentorFrame(), [anim, af] = gidsNu();
   const v = m.fxVorig, x = f[0], h = f[1], grond = !!f[8], dir = f[7] ? 1 : -1;
-  m.fxVorig = { anim, grond, x, bi: f[2] };
+  m.fxVorig = { anim, af, grond, x, bi: f[2] };
   if (v) m.renD = (m.renD || 0) + Math.abs(x - v.x);             // afgelegde afstand, voor de renlus (gidsRenFrame)
-  m.gidsRen = anim === 'ren' && grond ? (v && Math.abs(x - v.x) / Math.max(dt, 1e-3) > GIDS.geluid.sprint ? 2 : 1) : 0;
   if (!v) return;
+  if (grond) gidsStapKijk(v, anim, af, x);
   if (v.grond && !grond) puffWorld(x, 4, 0, 0.8, h);                                   // de afzet
   if (v.grond && !grond) m.luchtTop = h;
   if (!grond) m.luchtTop = Math.max(m.luchtTop || h, h);
   if (!v.grond && grond){
     puffWorld(x, anim === 'rol' ? 3 : 6, dir * 60, 1, h);                                // de landing
-    const vol = GIDS.geluid.land * gidsVol(x);                                         // en een zachte plof, net als de chaser
+    const vol = GIDS.geluid.land * gidsVol(x);                                         // en een plof, net als de chaser
     if (anim !== 'rol' && vol > 0.02 && (m.luchtTop == null ? h : m.luchtTop) - h >= GIDS.geluid.landMin){
       if (!gidsLandSnd) gidsLandSnd = banStemmen('sounds/bavland.mp3', 2);
       banStemSpeel(gidsLandSnd, Math.min(1, vol));
@@ -41911,24 +41993,6 @@ function gidsFx(dt){
     }
   }
 }
-// de renlus van de gids: net als die van Amir, maar zachter op afstand (na het tekenen, ook als het spel stilstaat)
-function gidsRenGeluid(){
-  const aan = wantSound && running && !paused && !won && mentorAan() && mentor.gidsRen > 0;
-  if (!aan && !gidsRenSnd) return;
-  if (!gidsRenSnd){
-    gidsRenSnd = geluidAan(new Audio()); gidsRenSnd.preload = 'auto'; gidsRenSnd.loop = true;
-    gidsRenSnd.preservesPitch = true; gidsRenSnd.src = AMIR_REN.src;
-  }
-  const doel = aan ? gidsVol(mentorX()) : 0;
-  gidsRenVol += (doel - gidsRenVol) * (aan ? 0.35 : 0.2);
-  if (aan){
-    const rate = mentor.gidsRen === 2 ? AMIR_REN.sprint : AMIR_REN.loop;
-    if (gidsRenSnd.playbackRate !== rate) gidsRenSnd.playbackRate = rate;
-    if (gidsRenSnd.paused) gidsRenSnd.play().catch(() => {});
-  }
-  gidsRenSnd.volume = Math.max(0, Math.min(1, GIDS.geluid.ren * gidsRenVol));
-  if (!aan && gidsRenVol < 0.01 && !gidsRenSnd.paused){ gidsRenSnd.pause(); gidsRenVol = 0; }
-}
 // tekent de gids; false als hij (nog) niet kan, dan tekent mentorTeken de omgekleurde Amir
 function gidsTeken(f, sx, voet, scale){
   if (!gidsKlaar()) return false;
@@ -41938,13 +42002,13 @@ function gidsTeken(f, sx, voet, scale){
   // Zijn voeten op zijn eigen plek: de x van het spoor en de hoogte waarop hij staat (voet), zijn anker het zwaartepunt
   // van zijn silhouet (tools/gids_glad.py). Vroeger hing hij aan het anker van Amirs plaatje van dat moment: dan huppelde
   // hij 30 tot 36 eenheden op en neer en schoof hij heen en weer op Amirs renritme, niet op dat van zijn eigen benen.
-  const fl = f[7], px = sx, py = voet;
+  const fl = gidsKant(f), px = sx, py = voet;
   // elk frame zijn eigen rechthoek in het vel (strak ingepakt): x, y, breed, hoog en het anker, in pixels van het grote vel;
   // gids.px is hoeveel wereld-eenheden een pixel van het vel is, k hoeveel keer kleiner het geladen vel is (klein/: 2)
   // A.k: hoe groot deze animatie getekend wordt (gids_bouw.py GROOTTE; ren, sprong, buk en sluip groter, anders kromp hij in
   // beweging naast Amir), geschaald vanaf zijn voeten
   const i = Math.max(0, Math.min(A.n - 1, af)), [fx, fy, fw, fh, gx, gy] = A.f[i], k = im._bron || 1, u = (gids.px || 1) * (A.k || 1) * scale;
-  gidsSchaduw(f, im, anim, i, px, py, u, scale);
+  gidsSchaduw(f, im, anim, i, px, py, u, scale, fl);
   ctx.save();
   ctx.translate(px, py);
   if (fl) ctx.scale(-1, 1);
@@ -41969,8 +42033,8 @@ function gidsSchaduwFrame(im, anim, i){
   c.src = 'gids/' + anim + '/' + i;                         // amirSilLeen leent per animatie (de "map" van dit pad)
   return gidsSchaduwFrames[sleutel] = c;
 }
-function gidsSchaduw(f, im, anim, i, px, py, u, scale){
-  const A = gids.anims[anim], [, , fw, fh, gx, gy] = A.f[i], fl = f[7];
+function gidsSchaduw(f, im, anim, i, px, py, u, scale, fl){
+  const A = gids.anims[anim], [, , fw, fh, gx, gy] = A.f[i];
   const X = fl ? px - (fw - gx) * u : px - gx * u, Y = py - gy * u;
   if (buitenDoek(X, fw * u, fh * u * AMIR_SCHADUW.lang * 1.5)) return;
   const vloer = f[8] ? f[1] : terrainH(f[0]);               // in de lucht: de grond onder hem (boven een ravijn diep, dan geen schaduw)
@@ -108367,7 +108431,6 @@ function safeLoop(now){
   }
   try { amirRenGeluid(); vgStap(); } catch (err){ meldFout(foutSleutel(err), 'Er ging iets mis met de voetstappen: ' + foutKort(err), err); }
   try { gidsStemStap(); } catch (err){ meldFout(foutSleutel(err), 'Er ging iets mis met de stem van de gids: ' + foutKort(err), err); }
-  try { gidsRenGeluid(); } catch (err){ meldFout(foutSleutel(err), 'Er ging iets mis met de voetstappen van de gids: ' + foutKort(err), err); }
   try { drawTouch(); } catch (err){ meldFout(foutSleutel(err), 'Er ging iets mis bij het tekenen: ' + foutKort(err), err); }
   const jsMs = performance.now() - meterT0;
   if (meterAan) try { meterStap(now, jsMs); } catch (err) {}
