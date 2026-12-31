@@ -34924,7 +34924,7 @@ function vaHerbak(){
     for (let i = 3; i < d.length && !vol; i += 64) vol = d[i] > 40;
     if (!vol) leeg++;
   } catch (e) { leeg++; }
-  va.doek.clear(); va.vorm.clear(); va.vol.clear(); va.soort.clear();
+  va.doek.clear(); va.vorm.clear(); va.vol.clear(); va.soort.clear(); if (va.vlam) va.vlam.clear();   // ook de bewaarde standen van de vlam (vlVlamBeeld)
   return leeg;
 }
 function vaKader(e, fak){                            // het vak waar de lagen van een beeld in vallen: [links, boven, rechts, onder]
@@ -35543,7 +35543,7 @@ const VF = { dir: 'karakters/amir/vuur/vlammen/', fps: 24,
   straal: { n: 74, kol: 5, b: 754, h: 174, x: 724.5, y: 96, lang: 697, brand: 36, aan: 0.2, doof: 1.6, zuil: 2 },
   grond: { n: 32, kol: 6, b: 440, h: 105, x: 220, y: 97, lang: 431 } };
 const vfStralen = [];
-function vfLaad(){ va.vf = {}; va.cel = {}; for (const n of ['vlam', 'straal', 'grond']) va.vf[n] = loadQuiet([VF.dir + n + '.webp']); }
+function vfLaad(){ va.vf = {}; va.cel = {}; va.vlam = new Map(); for (const n of ['vlam', 'straal', 'grond']) va.vf[n] = loadQuiet([VF.dir + n + '.webp']); }
 function vfKan(n){ return !!(va && va.vf && imgReady(va.vf[n])); }
 // Een vel uitgepakt laten we niet aan de browser over: die gooit het na een paar seconden weg, en dan stond het spel bij de volgende spuw
 // weer een kwart seconde stil (straal.webp is uitgepakt 39 MB). Daarom maken we een keer eigen doekjes, een per beeld (va.cel). De straal
@@ -35575,7 +35575,9 @@ const VL = {
   kantel: 55, ren: 1.3,                            // graden naar achter in een slag; ren: hoe hard de vlam wegtrekt als de fakkel beweegt (ren, sprong, rol)
   naar: { slag1: [[0.165, 0.44, 1], [0.44, 0.62, -1]], slag2: [[0.2, 0.5, 1]] },   // [van, tot, kant] in de tijd van de set: 1 is naar achter, -1 is bij de doorzwaai
   laden: [0.72, 0.18],                             // de vlam terwijl zijn vuur laadt, van leeg tot bijna vol (klaar is 1,1): kleiner, maar je ziet hem nog wegtrekken
-  plof: 0.25, eind: 0.75, plak: 26, plofPlak: 9 };// plof: zo lang de vlammen van de treffer; eind: dan is alles weg; plak: in zoveel plakken buigt de vlam (plofPlak: die van de treffer, klein en kort)
+  plof: 0.25, eind: 0.75, plak: 26, plofPlak: 9,
+  bak: { aan: true, hoek: 0.08, lang: 0.08, maat: 1.15, max: 900, knik: 0.035 } };   // de vlam op de fakkel vooraf klaar (vlVlamBeeld): per zoveel hoek (rad), lengte en maat een beeld, hooguit max bewaard; knik: zoveel buigt een plak hooguit (rad)
+  // plof: zo lang de vlammen van de treffer; eind: dan is alles weg; plak: in zoveel plakken buigt de vlam (plofPlak: die van de treffer, klein en kort)
 const vl = { dx: 0, dy: -1, vx: 0, vy: 0, hk: 0, lang: 1.05, wx: 0, wy: 0, wereld: null, ph: 0, set: null, id: null, kop: null, kant: -1 };
 const vlPloffen = [];
 let vlKernDoek = null, vlDoek = null;
@@ -35636,12 +35638,14 @@ function vfHeet(c, b){
 const vlWitDoek = {};                              // de twee kleine vellen van de fakkel, een keer gemaakt
 function vlWit(im, n){ return !im ? im : vlWitDoek[n] || (vlWitDoek[n] = vfHeet(document.createElement('canvas'), im)); }
 // een vlam in plakken langs een kromme; hoek 0 is recht omhoog, voet: hoe schuin zijn onderkant al staat, als deel van de hoek
-function vlVlam(g, vel, x, y, i, hoek, lang, breed, maat, voet, N = VL.plofPlak){
+// vol: teken met N plakken dezelfde kromme als met vol plakken (vlVlamBeeld); vlHoek is de hoek van plak m daarin
+function vlHoek(m, N, vol, hoek, voet){ const u = Math.max(0, (m + 0.5) * vol / N - 1.5) / (vol - 1); return hoek * (voet + (1 - voet) * Math.pow(Math.min(1, u * 1.25), 0.9)); }
+function vlVlam(g, vel, x, y, i, hoek, lang, breed, maat, voet, N = VL.plofPlak, vol = 0){
   const V = VF.vlam, k = V.hoog / V.lijf * maat, cx = i % V.kol * V.b, cy = Math.floor(i / V.kol) * V.h, h = V.h / N; let v = hoek * voet;
   g.save(); g.translate(x, y); g.rotate(v); g.translate(0, V.zak * maat + (V.h - V.y) * k);
   for (let j = N - 1; j >= 0; j--){
     const u = (N - 1 - j) / (N - 1); g.drawImage(vel, cx, cy + j * h, V.b, h, -V.x * k * breed, -h * k * lang - 0.6, V.b * k * breed, h * k * lang + 1.6); g.translate(0, -h * k * lang);
-    const w = hoek * (voet + (1 - voet) * Math.pow(Math.min(1, u * 1.25), 0.9)); g.rotate(w - v); v = w;
+    const w = vol ? vlHoek(N - j, N, vol, hoek, voet) : hoek * (voet + (1 - voet) * Math.pow(Math.min(1, u * 1.25), 0.9)); g.rotate(w - v); v = w;
   }
   g.restore();
 }
@@ -35657,10 +35661,40 @@ function vlLagen(x, y, b, h, doe, fijn = 1, c = ctx, wit = false){   // fijn: op
   }
   c.globalAlpha = a0;
 }
+// De vlam op de fakkel is 2 lagen van VL.plak plakken. Elk beeld opnieuw opgebouwd kostte dat Torch een flink deel van zijn rekentijd (de lag van
+// 30-12-2026, notities/vuurspuwer.md). Daarom staat elke stand maar een keer op een eigen doekje: per beeld van de clip, hoek, lengte en maat.
+// Een vlam die nauwelijks buigt (elke slag) heeft genoeg aan een paar plakken, dus ook een nieuwe stand maken is licht. Wat er tussen twee standen zit draait en rekt vlVlamGebakken bij, dus hij beweegt niet met horten. De twee lagen samen op een doek geeft hetzelfde als na elkaar.
+function vlBreed(lang){ return vlTop(1.12 - (lang - 1) * 0.35, 0.85, 1.1); }
+function vlVlamBeeld(i, hoek, lang, z, voet, wit){   // z: pixels van het doek per pixel van vuur.json; geeft { c, x, y, b, h } in pixels van vuur.json, vanaf de kop
+  const rob = !wit && robAan(), id = [i, hoek.toFixed(2), lang.toFixed(2), z.toFixed(3), voet.toFixed(2), wit ? 'w' : rob ? robKl() : ''].join('|'), M = va.vlam; let B = M.get(id);
+  if (B){ M.delete(id); M.set(id, B); return B; }    // achteraan: het laatst gebruikt
+  const V = VF.vlam, k = V.hoog / V.lijf * VL.maat, breed = vlBreed(lang), plak = vlTop(Math.ceil(Math.abs(hoek) * (1 - voet) / VL.bak.knik), 3, VL.plak), L = V.h / plak * k * lang, rand = Math.max(V.x, V.b - V.x) * k * breed + 3;
+  let v = hoek * voet, a = V.zak * VL.maat + (V.h - V.y) * k, px = -Math.sin(v) * a, py = Math.cos(v) * a, x0 = px, x1 = px, y0 = py, y1 = py;   // het vak: de kromme van vlVlam nalopen
+  for (let j = 0; j < plak; j++){
+    px += Math.sin(v) * L; py -= Math.cos(v) * L; x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py);
+    v = vlHoek(j + 1, plak, VL.plak, hoek, voet);
+  }
+  x0 -= rand; y0 -= rand; const pw = Math.ceil((x1 + rand - x0) * z), phg = Math.ceil((y1 + rand - y0) * z);
+  let uit = null; if (M.size >= VL.bak.max){ const [oud, O] = M.entries().next().value; M.delete(oud); uit = O.c; }   // vol: het doekje van de langst ongebruikte stand
+  const c = uit || document.createElement('canvas'); c.width = pw; c.height = phg; const g = c.getContext('2d'); g.setTransform(z, 0, 0, z, -x0 * z, -y0 * z);
+  vlLagen(x0, y0, pw / z, phg / z, (d, vel) => vlVlam(d, vel, 0, 0, i, hoek, lang, breed, VL.maat, voet, plak, VL.plak), 1, g, wit);
+  B = { c, x: x0, y: y0, b: pw / z, h: phg / z }; M.set(id, B); return B;
+}
+function vlVlamGebakken(x, y, q, N, c, i, voet){
+  const K = VL.bak, T = c.getTransform(), z0 = Math.hypot(T.a, T.b) * q; if (!(z0 > 0.01) || z0 > 8 || !va.vlam) return false;
+  const z = Math.pow(K.maat, Math.ceil(Math.log(z0) / Math.log(K.maat) - 1e-6)), hoek = Math.round(N.hk / K.hoek) * K.hoek, lang = Math.max(K.lang, Math.round(N.lang / K.lang) * K.lang);
+  const B = vlVlamBeeld(i, hoek, lang, z, voet, !!N.wit), as = hoek * (1 + voet) / 2;
+  c.save(); c.translate(x, y); c.scale(q, q);
+  c.rotate((N.hk - hoek) * (1 + voet) / 2 + as); c.scale(vlBreed(N.lang) / vlBreed(lang), N.lang / lang); c.rotate(-as);   // het restje: draaien om de kop, en rekken langs de vlam
+  c.imageSmoothingQuality = 'medium'; c.drawImage(B.c, B.x, B.y, B.b, B.h); c.restore();
+  return true;
+}
 // de vlam op de fakkel, in de ruimte van zijn doek; q: schermpixels per pixel van vuur.json
 function vlVlamTeken(x, y, q, N = { set: vaNu.set, hk: vl.hk, lang: vl.lang * (vsVaartToon() ? VS.vaart.staart : 1), wit: vsHelNu() }, c = ctx, klok = vsKlok){   // N: de stand van de vlam, van mij of van een teamgenoot; met Momentum klaar een langere staart; c en klok: in de lobby
-  const R = 250 * VL.maat * q * Math.max(1, N.lang / 1.55), slag = !!VL.naar[N.set], i = Math.floor(klok * VF.fps) % VF.vlam.n;
-  vlLagen(x - R, y - R, 2 * R, 2 * R, (g, vel) => { g.translate(x, y); g.scale(q, q); vlVlam(g, vel, 0, 0, i, N.hk, N.lang, vlTop(1.12 - (N.lang - 1) * 0.35, 0.85, 1.1), VL.maat, slag ? 0.92 : 0.45 + 0.5 * vlTop((VL.ren - 1) / 1.5, 0, 1), VL.plak); }, 1, c, N.wit);
+  const slag = !!VL.naar[N.set], i = Math.floor(klok * VF.fps) % VF.vlam.n, voet = slag ? 0.92 : 0.45 + 0.5 * vlTop((VL.ren - 1) / 1.5, 0, 1);
+  if (VL.bak.aan && vlVlamGebakken(x, y, q, N, c, i, voet)) return;
+  const R = 250 * VL.maat * q * Math.max(1, N.lang / 1.55);
+  vlLagen(x - R, y - R, 2 * R, 2 * R, (g, vel) => { g.translate(x, y); g.scale(q, q); vlVlam(g, vel, 0, 0, i, N.hk, N.lang, vlBreed(N.lang), VL.maat, voet, VL.plak); }, 1, c, N.wit);
 }
 // een rake klap: k en o de vijand, b de klap; raak: hij verloor leven (niet op een schild), dan staan er even vlammetjes op hem
 function vlLaag(k){ return k === 'snakes' || k === 'scorps' ? 0.25 : k === 'hyenas' ? 0.55 : 1; }   // hoe hoog hij is
@@ -39966,9 +40000,15 @@ function zichtVak(marge = 0){
 // schacht maakte er vier per beeld. Een doek op naam, want twee doeken kunnen tegelijk in gebruik
 // zijn. De maat zetten wist hem al; blijft hij gelijk, dan wissen we zelf.
 const WERK_DOEK = {};
+// Een gedeeld doek krijgt steeds een andere inhoud. Wie iets per plaatje bewaart (de gloed van Kovu en de rode rand van een
+// prooi) zou er een oude houding op terugvinden: de schim bij een rake klap (31-12-2026). doekVorm zegt per gedeeld doek
+// welk vast plaatje er nu op staat (dezelfde vorm), of null: geen vast plaatje, dan geen gloed. vormVan(img) geeft dat plaatje.
+const doekVorm = new Map();
+function vormVan(img){ return doekVorm.has(img) ? doekVorm.get(img) : img; }
 function werkDoek(naam, w, h){
   let d = WERK_DOEK[naam];
   if (!d) d = WERK_DOEK[naam] = document.createElement('canvas');
+  doekVorm.set(d, null);
   const g = d.getContext('2d');
   if (d.width !== w || d.height !== h){ d.width = w; d.height = h; }
   // reset() wist het doek en zet de hele staat terug, ook een save-stapel of clip die bleef staan
@@ -42924,8 +42964,9 @@ ctx.drawImage = function(img, a, b, c, d, e, f, g, h){
   }
   if (s && s.gloei > 0 && img !== flashCv && ctx.globalAlpha >= 0.85 && ctx.globalCompositeOperation === 'source-over' && (img.naturalWidth || img.width) > 40) return gloeiTeken(s, img, arguments);   // de aambeeldslag
   const rood = !!(s && s.prooi && s.prooi.t > 0), groen = !rood && !!(s && s.kovuG > 0.02 && s.kovuStand !== 0) && (KOVU_AURA.rand > 0 || KOVU_AURA.sterkte > 0);   // de prooi gaat voor op Kovu; kovuStand 0: alleen het tekentje (KOVU_SNEL.randMaxN)
-  if (!(rood || groen) || ctx.globalAlpha < 0.85){   // doorzichtig: zijn schaduw op de grond, geen rand
-    if (s && !rood && !groen && kovuVoorbakAan && !(s.kovuG > 0.02) && ctx.globalAlpha >= 0.85 && arguments.length >= 5 && !(img instanceof HTMLImageElement && !img.complete)){   // Kovu in de hand: alvast bakken
+  const vorm = rood || groen || kovuVoorbakAan ? vormVan(img) : img;   // op een gedeeld doek (de witte flits): het plaatje dat erop staat, null is geen gloed
+  if (!(rood || groen) || !vorm || ctx.globalAlpha < 0.85){   // doorzichtig: zijn schaduw op de grond, geen rand
+    if (s && !rood && !groen && kovuVoorbakAan && vorm === img && !(s.kovuG > 0.02) && ctx.globalAlpha >= 0.85 && arguments.length >= 5 && !(img instanceof HTMLImageElement && !img.complete)){   // Kovu in de hand: alvast bakken
       if (glKovuAan()){                             // via WebGL: de houding alvast op de kaart
         if (arguments.length >= 9) glKovuVoorbak(s, img, a, b, c, d, g, h);
         else glKovuVoorbak(s, img, 0, 0, img.naturalWidth || img.width, img.naturalHeight || img.height, c, d);
@@ -42941,6 +42982,7 @@ ctx.drawImage = function(img, a, b, c, d, e, f, g, h){
   if (arguments.length >= 9){ sx = a; sy = b; sw = c; sh = d; dx = e; dy = f; dw = g; dh = h; }
   else if (arguments.length >= 5){ dx = a; dy = b; dw = c; dh = d; }
   else { dx = a; dy = b; dw = iw; dh = ih; }
+  if (vorm !== img){ const kx = (vorm.naturalWidth || vorm.width) / iw, ky = (vorm.naturalHeight || vorm.height) / ih; sx *= kx; sw *= kx; sy *= ky; sh *= ky; }   // de uitsnede op de maat van dat plaatje
   const m = ctx.getTransform(), sk = Math.hypot(m.a, m.b) || 1;
   const [bw, bh] = prooiRandMaat(dw, dh);           // de bakmaat: vast per Amir, los van de zoom (KOVU_SNEL.randA)
   if (!(bw > 0 && bh > 0) || bw > 2048 || bh > 2048 || !(iw > 0)) return prooiDrawImage.apply(null, arguments);
@@ -42949,10 +42991,10 @@ ctx.drawImage = function(img, a, b, c, d, e, f, g, h){
   const op = (rood ? Math.min(1, p.leeft / PROOI.in) : s.kovuG * Math.min(1, KOVU_AURA.rand)) * knip, puls = 0.8 + 0.2 * Math.sin(nu * (rood ? 5 : 4.2) + s.x * 0.01);
   const a0 = ctx.globalAlpha;
   // Kovu via de WebGL-laag (de proef, sandboxknop Kovu: WebGL): het vuur en de rand op de kaart, dan het plaatje zelf
-  if (groen && dh > 0 && glKovuAan() && glKovuTeken(s, img, sx, sy, sw, sh, dx, dy, dw, dh, a0, op, puls)) return prooiDrawImage.apply(null, arguments);
+  if (groen && dh > 0 && glKovuAan() && glKovuTeken(s, vorm, sx, sy, sw, sh, dx, dy, dw, dh, a0, op, puls)) return prooiDrawImage.apply(null, arguments);
   // Kovu: de vlammenaura achter hem (KOVU_AURA), en daarna een deel ervan over hem heen; afgeknipt aan de onderkant van zijn plaatje
   const ap = CHAR_H * nowScale();
-  const au = groen && s.kovuStand !== 1 && KOVU_AURA.sterkte > 0 && dh > 0 ? kovuAuraBak(s, img, sx, sy, sw, sh, Math.abs(dw) / ap, dh / ap, ap * sk) : null;
+  const au = groen && s.kovuStand !== 1 && KOVU_AURA.sterkte > 0 && dh > 0 ? kovuAuraBak(s, vorm, sx, sy, sw, sh, Math.abs(dw) / ap, dh / ap, ap * sk) : null;
   const auTeken = sterk => {
     const fx = Math.abs(dw) / au.iw, fy = dh / au.ih, px = au.pad * fx, py = au.pad * fy, w = au.cw * fx, hh = au.ch * fy;
     ctx.save(); ctx.beginPath(); ctx.rect(Math.min(dx, dx + dw) - px * 2, dy - py * 2 - dh, Math.abs(dw) + px * 4, dh * 2 + py * 2); ctx.clip();
@@ -42966,7 +43008,7 @@ ctx.drawImage = function(img, a, b, c, d, e, f, g, h){
     // eerlijk: wie nog geen rand heeft of al een beeld wacht gaat voor, tot de harde grens van dit beeld (zo staat een oude rand
     // hooguit een beeld om een nieuwe houding)
     const honger = !s.randVorig || s.randVorig.weg || (s.randHonger || 0) >= 1;
-    let r = prooiRandBak(img, sx, sy, sw, sh, bw, bh, fl, groen, prooiRandMag() || (honger && prooiRandBakN < KOVU_SNEL.randHard));
+    let r = prooiRandBak(vorm, sx, sy, sw, sh, bw, bh, fl, groen, prooiRandMag() || (honger && prooiRandBakN < KOVU_SNEL.randHard));
     if (r){ s.randVorig = r; s.randHonger = 0; }
     else if (s.randVorig && !s.randVorig.weg){ r = s.randVorig; s.randHonger = (s.randHonger || 0) + 1; }   // het budget is op: nog even zijn vorige rand
     if (r){
@@ -82474,6 +82516,7 @@ let snkdDoek = null;
 function snkdFrameMetVlek(s, f, wb){
   const img = snkdBank[f];
   if (!snkdDoek){ snkdDoek = document.createElement('canvas'); snkdDoek.width = SNKD.W; snkdDoek.height = SNKD.H; }
+  doekVorm.set(snkdDoek, vormVan(img));             // de gloed volgt het frame, niet dit gedeelde doek
   const g = snkdDoek.getContext('2d'), k = s.snk, V = SNKD.vlek, C = SNKD.kleur;
   g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
   g.clearRect(0, 0, SNKD.W, SNKD.H);
@@ -95040,6 +95083,7 @@ function zwmDruppelTeken(s, bodyX, voeten, gs, alpha){   // de druppels liggen o
 function zwmSneeLaag(im, l, gs, snedes){
   const W2 = Math.max(1, Math.round(l.w * gs)), H2 = Math.max(1, Math.round(l.h * gs));
   const wd = werkDoek('zwmSnee', W2, H2), g = wd.getContext('2d');
+  doekVorm.set(wd, vormVan(im));                     // dezelfde vorm als de laag zelf (de sneeen blijven binnen zijn pixels)
   g.drawImage(im, 0, 0, W2, H2);
   g.globalCompositeOperation = 'source-atop';
   for (const d of snedes){
@@ -101151,6 +101195,7 @@ function whiteCopy(img, amount){
   // de maat alleen zetten als hij anders is: width zetten maakt het doek altijd helemaal nieuw, ook bij dezelfde
   // waarde, en dat gebeurde elk beeld voor elke vijand die net geraakt is. Frames van een soort zijn even groot.
   const bw = img.naturalWidth || img.width, bh = img.naturalHeight || img.height;
+  doekVorm.set(flashCv, vormVan(img));                // de gloed volgt het plaatje zelf, niet dit gedeelde doek
   const g = flashCv.getContext('2d');
   if (flashCv.width !== bw || flashCv.height !== bh){ flashCv.width = bw; flashCv.height = bh; }
   else { g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.clearRect(0, 0, bw, bh); }
