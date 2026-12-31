@@ -164,7 +164,8 @@ function speler(opties){
   await page.goto(url);
   await page.waitForFunction(() => typeof setLevel === 'function' && typeof TUT_LEVELS !== 'undefined');
   await page.waitForTimeout(1500);
-  await page.evaluate(() => { setLevel(1, TUT_LEVELS); runReset(); beginPlay('normal'); });
+  // steekNa loopt op de echte klok en de test op zijn eigen beelden: op een trage machine duurt 1,5 s in het spel ruim 3 s echt, en dan telde duw en steek nooit
+  await page.evaluate(() => { OEFENPOP.steekNa = 15; setLevel(1, TUT_LEVELS); runReset(); beginPlay('normal'); });
   await page.waitForTimeout(800);
   await page.evaluate(speler, { een: args.includes('--een'), debug: args.includes('--debug'), kwijt: args.includes('--kwijt'), weg: args.includes('--weg') });
   if (args.includes('--vanaf')){                             // meteen naar een later station

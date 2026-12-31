@@ -14,7 +14,7 @@ van slang2 omgekleurd naar jade met een violette kern, zodat zijn spuug jade/vio
 in plaats van zwart.
 
 Uit enemies/slang1/ komt ook enemies/slang1_brinta/: de slang van Brinta, roestrood met zwart
-(zonder doodframes, want hij gaat niet dood).
+(zijn doodframes komen uit die van de knockslang, net als bij de Mfezi).
 
 Uit enemies/slang1/ komt ook enemies/slang1_mfezi/: de Mfezi, amber lijf met donkerbruine
 zadels, met gifgele goo. Zijn doodframes komen uit die van de knockslang (dezelfde tekening,
@@ -330,6 +330,23 @@ def brinta(beeld):
     return Image.fromarray(arr.astype(np.uint8))
 
 
+# een doodframe van de knockslang: jade wordt roestrood met een zandkleurige buik, violet wordt bijna zwart
+def brinta_dood(beeld):
+    arr = np.array(beeld.convert("RGBA")).astype(float)
+    rgb = arr[..., :3]
+    h, s, v = naar_hsv(rgb)
+    zichtbaar = arr[..., 3] > 0
+    jade = zichtbaar & (s > 0.15) & (h >= 120) & (h < 215)
+    violet = zichtbaar & (s > 0.15) & (h >= 215) & (h < 330)
+    buik = brinta_buik(jade | violet) & jade
+    rgb = hertint(rgb, jade & ~buik, gamma=0.95, **BRINTA_LIJF)
+    rgb = hertint(rgb, buik, **BRINTA_BUIK)
+    rgb = hertint(rgb, violet, **BRINTA_ZADEL)
+    rgb = hertint(rgb, zichtbaar & (s > 0.45) & (h >= 38) & (h < 75) & (v > 0.45), tint=352, verz=0.90, laag=0.80, hoog=1.0)   # het oog
+    arr[..., :3] = rgb
+    return Image.fromarray(arr.astype(np.uint8))
+
+
 SETS = {
     "zand": ("enemies/slang1", "enemies/slang1_zand", zandslang),
     "roet": ("enemies/slang2", "enemies/slang2_roet", roetslang),
@@ -366,6 +383,10 @@ def main():
             for i in range(17):
                 mfezi_dood(Image.open(os.path.join(ROOT, f"enemies/slang1_knock/dood_{i:02d}.png"))).save(os.path.join(ROOT, doel, f"dood_{i:02d}.png"))
             extra = " + venom.png + 17 doodframes"
+        if naam == "brinta":
+            for i in range(17):
+                brinta_dood(Image.open(os.path.join(ROOT, f"enemies/slang1_knock/dood_{i:02d}.png"))).save(os.path.join(ROOT, doel, f"dood_{i:02d}.png"))
+            extra = " + 17 doodframes"
         print(f"{doel}/: {len(FRAMES)} frames{extra}")
 
 

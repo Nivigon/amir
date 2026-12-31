@@ -41,6 +41,11 @@ komen uit `brinta2.json` (`briLaad2`, `briB`, `briIm`), die Test 1 niet laadt. E
 - **De worp**: 1,1 s losrukken en uithalen (dubbel, de zak valt dan bij haar), dan vliegt de zak stevig (8,5 Amir per seconde) en met een lichte boog op borsthoogte op je af,
   tot 7 Amir ver (Tom, 31-12-2026: harder, minder boog, verder; 13 en helemaal vlak was te hard; het is een schadeworp). Raak: 1 leven, hij valt voor je voeten. Bukken en springen helpen;
   mist hij, dan landt hij 1,6 Amir achter je en komt de slang daar vandaan.
+- **Twee zakken, op is op** (Tom, 31-12-2026, `s.zakken`, `briWilZak`, `briSlangen`): de eerste zak gooit ze vroeg, de tweede zodra ze op de helft van haar levens zit. Leeft de eerste slang dan nog, dan zijn er twee
+  tegelijk. Sta je te dichtbij, dan stapt ze hooguit 1,2 s weg en gooit dan toch. Elke slang heeft 3 levens (schuif `slang2`) en gaat dood (`st` is `'sterf'`): de doodsbeelden van de knockslang in haar kleuren
+  (`tools/slang_kleur.py brinta`), 3 s liggen, dan vervagen. Zij heeft hier 14 levens (`hp2`). Oprapen bestaat alleen nog in Test 1; de beelden ervan (`p_*`) zijn uit de map.
+  Zij en haar slangen slaan nooit samen (`briBeurt`, 0,8 s ertussen), ook niet tijdens een worp. Kruipen de slangen op dezelfde plek, dan maakt de achterste ruimte.
+- **Het duel** (`briDuel`): zakken op en beide slangen dood. Dan is een op de twee aanvallen een storm (gewoon een op de drie) en twee op de vijf uitvallen een schijnaanval (gewoon een op de vier).
 - **Vastbranden** (idee van Tom, `briBrand`): raakt de uitval je op de grond, dan zit je 1,2 s vast. Een kwart leven meteen en drie keer een kwart erna,
   samen een leven. Elke druk op de aanvalstoets scheelt 0,12 s. Ze drukt rustig door (`n_24`, `briBrandLeun`), het ijzer ligt vol op zijn
   borst, er komt stoom af en het scherm trilt licht (`BRI.beef`); Amir houdt het eerste beeld van zijn flinch. De slang komt intussen dichterbij, maar bijt pas als je los bent. In de lucht geraakt is een gewone klap.
@@ -65,7 +70,7 @@ komen uit `brinta2.json` (`briLaad2`, `briB`, `briIm`), die Test 1 niet laadt. E
 
 Ze staat nog niet in `KB.soorten`: wat alleen in het Test Lab staat hoort daar niet in. Komt ze in het echte spel, dan hoort dit er van Tom in elk geval bij (31-12-2026). Voorstel voor de tekst, eenvoudig Engels:
 
-- Hoe ze vecht: "She throws her pet snake at you in a bag. The bag hurts too. Her hot iron sticks to you and burns. Her charge breaks your block, and your sticks need time before you can block again."
+- Hoe ze vecht: "She throws her pet snake at you in a bag. She has two. The bag hurts too. Her hot iron sticks to you and burns. Her charge breaks your block, and your sticks need time before you can block again."
 - Zwakke plek: "Roll past her charge. She is out of breath after a miss, and every hit counts double. Hit her when she reaches for a bag."
 
 ## Wat daarna komt
@@ -73,7 +78,7 @@ Ze staat nog niet in `KB.soorten`: wat alleen in het Test Lab staat hoort daar n
 1. De originele Grok-clips ophalen, na Toms goedkeuring (regel 18), en dan ook haar kleur gelijk trekken met het ontwerp: ze is in het spel te rood.
 2. Eigen animaties voor geraakt en dood, haar eigen slang en haar eigen stem.
 3. De robijn groter in het brandijzer (Tom, 31-12-2026: "nog nauwelijks zichtbaar", hoeft niet nu).
-4. Ideeen van Tom voor later: grotere of gekleurde zakken met een symbool, een tweede slang.
+4. Ideeen van Tom voor later: grotere of gekleurde zakken met een symbool.
 
 Test: `node tools/brinta_test.js [map voor de afdrukken] [--deel=uitval,slang,zak,vecht,beeld]`.
-Voor Test 2: `node tools/brinta_test.js [map] --twee [--deel=brand,smijt,druk,gooi,storm,blok,vecht,beeld]`.
+Voor Test 2: `node tools/brinta_test.js [map] --twee [--deel=brand,smijt,druk,gooi,slangen,storm,blok,vecht,beeld]`.

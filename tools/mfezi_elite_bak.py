@@ -2,14 +2,30 @@
 """Pakt de losse beelden van de Mfezi als elite in per animatie een vel (webp) plus enemies/mfezi_elite/mfezi.json.
 
     python3 tools/mfezi_elite_bak.py <map met spel37-beelden> <map met kruikbeelden (g27)>
+    python3 tools/mfezi_elite_bak.py --kaders
 
 De beelden zelf komen uit /mnt/project-files/snake-oil/elite/spel37.py (alles op straat) en ronde 27 (de kruik).
 Maten in het json zijn beeldpunten ten opzichte van haar ankerpunt (ANK) op de grond, kijkend naar rechts.
 """
 import sys, os, json, glob
 import numpy as np, cv2
-B, K = sys.argv[1], sys.argv[2]
 UIT = os.path.join(os.path.dirname(__file__), '..', 'enemies', 'mfezi_elite'); os.makedirs(UIT, exist_ok=True)
+
+
+def kaders():
+    """per beeld het kader binnen zijn cel (kad: x, y, b, h), want het spel pakt elk beeld los en bijgesneden uit"""
+    d = json.load(open(f'{UIT}/mfezi.json'))
+    for n, a in d['anims'].items():
+        A = cv2.imread(f'{UIT}/{n}.webp', -1)[..., 3]; a['kad'] = []
+        for i in range(a['n']):
+            c = A[i // a['kol'] * a['ch']:(i // a['kol'] + 1) * a['ch'], i % a['kol'] * a['cw']:(i % a['kol'] + 1) * a['cw']] > 0
+            ys, xs = np.flatnonzero(c.any(1)), np.flatnonzero(c.any(0))
+            a['kad'].append([int(xs[0]), int(ys[0]), int(xs[-1] - xs[0]) + 1, int(ys[-1] - ys[0]) + 1] if len(ys) else [0, 0, 1, 1])
+    json.dump(d, open(f'{UIT}/mfezi.json', 'w'), separators=(',', ':'))
+
+
+if sys.argv[1:] == ['--kaders']: kaders(); sys.exit()                # alleen de kaders opnieuw meten
+B, K = sys.argv[1], sys.argv[2]
 GX, GY, OX = 90, 264, 440
 KL = 0.8                                                          # zo groot worden de vellen bewaard; de maten in het json blijven in beeldpunten van het origineel
 PAS = 1.0653, 401.98, 302.33 + 1.0653 * GY - .0158 * OX           # van straat naar kruikbeeld: schaal, x, en de grondlijn
@@ -96,5 +112,5 @@ for n in ('vlieg', 'draad', 'rafel', 'rond', 'kroon1', 'kroon2', 'kroon3', 'plas
 V = np.zeros((max(a.shape[0] for a in stuk), x, 4), np.uint8)
 for a, g in zip(stuk, GIF.values()): V[:a.shape[0], g[0]:g[0] + g[2]] = a
 cv2.imwrite(f'{UIT}/gif.webp', V, [cv2.IMWRITE_WEBP_QUALITY, 88])
-json.dump(dict(anims=A, gif=GIF), open(f'{UIT}/mfezi.json', 'w'), separators=(',', ':'))
+json.dump(dict(anims=A, gif=GIF), open(f'{UIT}/mfezi.json', 'w'), separators=(',', ':')); kaders()
 for n, a in A.items(): print(n, {k: v for k, v in a.items() if k not in ('vak', 'dx')}, os.path.getsize(f'{UIT}/{n}.webp') // 1024, 'KB')

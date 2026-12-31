@@ -81,6 +81,11 @@ Controleren: `node tools/gloed_test.js` (`menu`, `levels`, `markt`, `mee`).
 
 ## Episode Test levels stad
 
+**Ingedeeld per locatie** (Tom, 31-12-2026): Ishmul, Kofara, Sandville, en daaronder alles wat overal geldt of nog geen plek heeft. Een
+nieuw stadlevel krijgt `locatie: 'Ishmul'` (of een andere naam uit `STAD_LOCATIES`) achter zijn naam; zonder `locatie` komt het vanzelf onder
+`STAD_ALGEMEEN`. Een nieuwe plek is een naam erbij in `STAD_LOCATIES`. De volgorde van `STAD_LEVELS` staat hier los van (`buildCards`,
+`.kaartgroep`), en het rondje op het kaartje toont het nummer uit de naam.
+
 `STAD_1` en `STAD_LEVELS`: proefstukken in de Sahelstad (zie `notities/stad.md`); een knop in het Test Lab (`menuLab`, `btnStad`, City tests), het scherm `menuStad` met `cardsStad`. Stad 1 is de straat
 met de lange galerij en het gevecht erop; het stond eerst als Test 59 tussen de Test levels. Eronder loopt de stadmuziek, Market Shadows
 (`MUZIEK_STAD`, `music/marketshadows.mp3`, in elk stadlevel), en net als overal heeft Amir 1 reserve-speer op de rug (`RUG_STANDAARD`).
