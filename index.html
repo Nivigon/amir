@@ -72478,16 +72478,23 @@ function hvTrede(x){ if (!hvAan()) return true; const links = q => vhA(q) + HAVE
 // steiger (hvSprong). x0 en x1: van waar hij afzet en waar hij landt, boven: zo hoog komt hij boven het hoogste van die twee, g: de zwaartekracht (Amir per s2)
 const HV_SPRONG = { g: 9, boven: 0.15, land: 0.14, in: [22.87, 21.6], uit: [21.65, 22.9], links: [13.55, 11.5], hoogLinks: 0.68, lucht: { run: 6, loop: 4, komen: 3 } };
 const HV_ZAK = 0.2, HV_ZAK_FRAME = 14;                // zo lang zakt een bandiet na een val door zijn knieen, en in welk beeld
+// na de stap van alle vijanden: geen enkele beweging (een uitval, een duw) schuift iemand door de rand, aan dek niet tussen boeg en steven uit en op de kade niet
+// voorbij de rand (s.hvKade: daar stond hij net nog). Alleen de sprong komt erover
+function hvKlem(dt){
+  if (!hvAan()) return; const kl = HAVEN.rand.l + 0.2, dek = hvYH(HAVEN.boot[2]);
+  for (const l of [bandieten, schildmannen, kruisbogen, hyenas]) for (const s of l){
+    const a = vhA(s.x) + HAVEN.nul, b = s.base || 0; if (s.hvS || s.air > 0 || s.dropping){ s.hvKade = false; continue; }
+    if (s.hvKade && a < kl && a > kl - 1){ s.x = vhX(kl - HAVEN.nul); s.base = hvKadeH(kl); continue; }
+    s.hvKade = a >= kl && a < kl + 3 && Math.abs(b - hvKadeH(a)) < 14;
+    if (Math.abs(b - dek) < 6 && a > 12.6 && a < HAVEN.rand.l){ const n = Math.max(13.3, Math.min(22, a)); if (n !== a) s.x += (vhX(n) - vhX(a)) * (Math.abs(n - a) < 0.4 ? 1 : Math.min(1, dt * 14)); }
+  }
+}
 // springt er op deze plek iemand over de rand? Dan ligt daar geen schaduw (zonEllips)
 const hvZweeft = (x, h) => hvAan() && [schildmannen, kruisbogen, hyenas].some(l => l.some(s => s.hvS && !s.hvS.neer && s.x === x && (s.base || 0) === h));
 function hvSprong(s, dt){                              // true: hij is in de lucht of komt net neer, verder doet hij dit beeld niets
   if (!hvAan()) return false; const S = HV_SPRONG; let v = s.hvS;
   if (!v){
     const a = vhA(s.x) + HAVEN.nul, b = s.base || 0, dek = hvYH(HAVEN.boot[2]), pa = vhA(playerX()) + HAVEN.nul, pb = vloerBij(playerX(), ph), opDek = Math.abs(b - dek) < 6 && a > 12.6 && a < HAVEN.rand.l;
-    // geen enkele beweging (een uitval, een duw) schuift hem door de rand: aan dek tussen boeg en steven, en op de kade tot de rand (s.hvKade). Alleen de sprong komt erover
-    if (opDek){ const n = Math.max(13.3, Math.min(22, a)); if (n !== a) s.x += (vhX(n) - vhX(a)) * (Math.abs(n - a) < 0.4 ? 1 : Math.min(1, dt * 14)); }
-    const kl = HAVEN.rand.l + 0.2, los = s.air > 0 || s.dropping; if (s.hvKade && !los && a < kl && a > kl - 1){ s.x = vhX(kl - HAVEN.nul); s.base = hvKadeH(kl); return false; }
-    s.hvKade = !los && a >= kl && a < kl + 3 && Math.abs(b - hvKadeH(a)) < 14;
     if (!(s.state in S.lucht) || s.hp <= 0 || s.knock || s.rust > 0 || s.air > 0 || s.dropping || s.verblind > 0 || s.stokStun > 0 || s.om || dead || hvStil()) return false;
     let naar = null, hoog = 0;
     if (Math.abs(b - hvKadeH(a)) < 14 && a > HAVEN.rand.l - 0.05 && a < S.in[0] && pa < HAVEN.rand.l){ naar = S.in[1]; hoog = S.boven; }
@@ -106924,7 +106931,7 @@ function loop(now){
   updateVogels(dt);                                 // de vogels uit de kooi: cirkelen en duiken
   if (running && !(dead && !sandbox)) ticketStap(dt);   // het aanvalsticket: tickets terug, pauzes aftellen, voorrang voor de wachters
   updateBandieten(dt, platsV, cliff);
-  updateSchildmannen(dt, platsV, cliff);
+  updateSchildmannen(dt, platsV, cliff); hvKlem(dt);   // hvKlem: de rand van boot en kade in de haven
   fcValKlapStap();                                 // wie van een galerij geslagen is en net neerkwam (FC_VAL)
   updateBrutus(dt);                                // Brutus: ademt, stormt en zwaait (de baas van het plein)
   updateMurg(dt);                                  // Murghtaan: rent, grauwt, springt, roept, en zijn kevers

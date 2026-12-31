@@ -50,6 +50,7 @@ watermolen (het rad draait door een gleuf in de kade), en rechts weer een rechte
 - **Vijanden.** Knoppen links in beeld (`HV_SOORT`, `hvVijand`) zetten er tijdens het spelen een bij, rechts op de kade: `+ Bandit`, `+ Chaser`, `+ Shield`, `+ Crossbow`, `+ Hyena`; `Clear` haalt ze weg. `hvVechtZet` is de vaste opstelling van de test.
   Elke soort springt met een boog over de steven de boot in en uit, en over de boeg op de steiger (`hvSprong`, `HV_SPRONG`), bovenaan zijn eigen update. In de lucht staat zijn loopbeeld stil en heeft hij geen schaduw (`hvZweeft`).
   De bandiet en de chaser zakken na elke val 0,2 s door de knieen (`HV_ZAK`): dan kun jij slaan. Een nieuwe soort vijand in de haven heeft ook die ene regel nodig.
+  Andere bewegingen, zoals de uitval van de schildman, houdt `hvKlem` na alle vijandstappen aan zijn kant van de rand.
   `hvVloerBij` geeft ze het dek en de kajuit als vloer, en de chaser ook de kisten, balen en luifels. Een gewone bandiet loopt naar beneden achter Amir aan (`hvAfKant`: van de kade de boot in, en over de boeg op de steiger), maar klimt niet:
   staat Amir recht boven hem, dan wacht hij daar (`hvWachtOnder`). De chaser klimt wel (`BAN_OP`), behalve als hij gewoon kan lopen (`hvZelfdePad`): hij kiest de dichtstbijzijnde trede die bij Amir uitkomt
   (`hvTrede`) en blijft bij die kant (`opKant`). De kruisboogschutter raakt je aan boord. Recht onder de boot kan een schutter aan dek je niet raken.
