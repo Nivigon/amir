@@ -3023,10 +3023,10 @@ async function geheimProef(R){
 // ver weg is: per beeldpunt het donkerste en lichtste dat het water, de vogels en het licht er zelf van maken. Dan doet de gast alles wat hij kan
 // (en stuurt elk bericht met een beeld of klank) en telt de proef de punten die daar ruim buiten vallen
 async function schuilProef(R){
-  const [H, G] = R, wapen = vuur.includes('gast') ? 'vuur' : stokken.includes('gast') ? 'stok' : 'speer', deel = opt('--deel', 'alles');   // --deel aanval, toetsen of berichten
+  const [H, G] = R, wapen = vuur.includes('gast') ? 'vuur' : stokken.includes('gast') ? 'stok' : 'speer', deel = opt('--deel', 'alles');   // --deel emotes, aanval, toetsen of berichten
   for (const r of R) await r.page.evaluate(() => { godMode = true; MPC.reviveNa = 999; });
   await H.page.evaluate(() => { pvp.regels.coop.kivuli = 0; const C = pvp.coop; C.rij = []; C.fase = 'pauze'; C.t = C.pauzeT = 9e9; for (const q of MPC_LIJSTEN) mpcZet(q, []); setInterval(() => { C.rij = []; for (const q of MPC_LIJSTEN) if (!window.__vij) mpcZet(q, []); }, 100); });
-  for (const r of R) await r.page.evaluate(() => { wd.boven = true; wd.x = vhX(3 - HAVEN.nul); wd.h = 0; wdDoe('stil', { wacht: 9999 }); });   // de waterdraagster blijft uit beeld
+  for (const r of R) await r.page.evaluate(() => { wd.boven = true; wd.x = vhX(3 - HAVEN.nul); wd.h = 0; wdDoe('stil', { wacht: 9999 }); setInterval(() => { if (koeS && koeS.vogels) koeS.vogels.length = 0; }, 100); });   // de waterdraagster en de witte vogels blijven uit beeld
   meld(await G.page.evaluate(w => (vuurAan() ? 'vuur' : stokAan() ? 'stok' : 'speer') === w, wapen), 'de gast speelt met: ' + wapen);
   const zet = (r, a, y, kijk) => r.page.evaluate(([a, y, kijk]) => { hvG = { fase: null, y0: null }; world = vhX(a - HAVEN.nul); ph = (HAVEN.straat - y) * CHAR_H; vhNeer = false; vhVg = null; camFloor = ph; onGround = true; pvh = 0; jump = null; camEase = null; camVast = true; vhCamZet = true; facing = kijk; }, [a, y, kijk]);
   const erin = () => G.page.evaluate(() => { const S = HAVEN.geheim; hvG = { fase: 'kamer', y0: null }; world = vhX(30.2 - HAVEN.nul); ph = hvGVloer(); camFloor = ph; onGround = true; pvh = 0; jump = null; });
@@ -3057,6 +3057,22 @@ async function schuilProef(R){
   meld(!(await H.page.evaluate(() => window.__klank.length)), 'voetstappen zijn buiten niet te horen');
   await proef('springen', async () => { await toets('ArrowUp', 200); await wacht(900); });
   meld(await H.page.evaluate(() => window.__klank.some(k => k[0] === 'land')), 'de landing na een sprong: een doffe plof ' + JSON.stringify(await H.page.evaluate(() => window.__klank)));
+  // de emotes (Y, dan 1 of 2): de flex van zijn wapen en de Rosa Jihad Bomber. Aan het eind dezelfde twee naast de host, als tegenproef
+  if (deel === 'alles' || deel === 'emotes'){
+    await G.page.evaluate(() => { const o = ppHeeft; ppHeeft = id => id === BOMMER.id || o(id); bomLaad(); });
+    const emote = n => async () => { await toets('y'); await wacht(150); await toets(String(n)); window_ok = await G.page.evaluate(n => new Promise(k => { let ok = false, t = 0; const i = setInterval(() => { ok = ok || (n === 2 ? bomT >= 0 : vaFlex >= 0 || stokFlexVan !== null || mkFlexT >= 0); if (ok || ++t > 20){ clearInterval(i); k(ok); } }, 50); }), n); await wacht(2600); };
+    let window_ok = false; const stil = async () => { await erin(); await wacht(1200); };
+    await stil(); await proef('de flex', emote(1), 45); meld(window_ok, 'de gast doet zijn flex echt');
+    await stil(); await proef('de Rosa Jihad Bomber', emote(2), 45); meld(window_ok, 'de gast heeft zijn bommetje echt boven zijn hoofd');
+    await stil(); await proef('de flex en het bommetje samen', async () => { await emote(1)(); await emote(2)(); }, 70);
+    if (wapen === 'vuur') meld(await H.page.evaluate(() => window.__klank.some(k => k[0] === 'vuur')), 'het aansteken van de flex klinkt dof door de muur');
+    const luid = await H.page.evaluate(() => window.__luid); meld(!luid.length, 'geen gewoon geluid van de emotes ' + JSON.stringify([...new Set(luid)]));
+    await zet(G, 30.2, 2.148, -1); await wacht(1500); const u = H.page.evaluate(() => __meet(45)); await emote(2)(); const b = await u;
+    meld(b.bij > 60, 'tegenproef: naast de host ziet hij hem wel ' + JSON.stringify(b));
+    if (shots) await H.page.screenshot({ path: path.join(shots, 'schuil_emote_buiten.png') });
+    await G.page.evaluate(() => { hvG = { fase: 'kamer', y0: null }; }); await stil();
+    if (deel === 'emotes'){ for (const r of R) console.log(r.wie, [...r.fouten].map(f => f.slice(0, 160)).join(' | ')); return; }
+  }
   const fris = () => G.page.evaluate(() => { const S = HAVEN.geheim; world = vhX(30.2 - HAVEN.nul); ph = hvGVloer(); pvh = 0; onGround = true; jump = null; facing = -1; jav = jav2 = null; spear = spearFound = true; vsLading = 1; gkKoelT = 0; });
   await fris(); await proef('slaan', async () => { for (let i = 0; i < 4; i++){ await toets('f'); await wacht(260); } });
   meld(await H.page.evaluate(() => window.__klank.some(k => k[0] === 'klap')), 'een slag of steek: een doffe klap');
