@@ -4,13 +4,11 @@
 // gids verder ging, en wat hij riep. FOUT als hij ergens langer dan 60 s blijft hangen, of bij een fout in de console.
 //   node tools/blindstrike_test.js               uitspelen
 //   node tools/blindstrike_test.js --shots map   bij elk nieuw station (en bij de proef) een schermafdruk
-//   node tools/blindstrike_test.js --fout        bij de proef eerst een gewone steek en een rol-worp zonder stof (moet afketsen)
-//   node tools/blindstrike_test.js --over        de perfecte worp overslaan met E in plaats van hem te gooien
-//   node tools/blindstrike_test.js --vanaf 6     begin bij dit station (6: reageren, 7 en 8: de combo)
-//   node tools/blindstrike_test.js --tot 5       stop na dit station (met --vanaf: delen naast elkaar, zoals 0-4, 5-7 en vanaf 8)
-//   node tools/blindstrike_test.js --fc          Test 115: de versie met Full Circle (stations 2 en 3 de draai op de pop, 11 de bandiet
-//                                               die eerst moet missen; --fout steekt daar te vroeg, --over slaat hem over)
-//   node tools/blindstrike_test.js --oefen 0    Practice your skills: oefening 0 tot en met 5, drie keer goed en dan E (terug naar de lijst)
+//   node tools/blindstrike_test.js --fout        bij de proef eerst een gewone steek en een rol-worp zonder stof (moet afketsen), en bij de bandiet die eerst moet missen te vroeg steken
+//   node tools/blindstrike_test.js --over        de perfecte worp en de bandiet die eerst moet missen overslaan met E
+//   node tools/blindstrike_test.js --vanaf 8     begin bij dit station (2 en 3: Full Circle op de pop, 8: reageren, 9 en 10: de combo, 11: de bandiet die eerst moet missen, 12: de proef)
+//   node tools/blindstrike_test.js --tot 5       stop na dit station (met --vanaf: delen naast elkaar, zoals 0-6, 7-10 en vanaf 11)
+//   node tools/blindstrike_test.js --oefen 0    Practice your skills: oefening 0 tot en met 6 (2: Full Circle), drie keer goed en dan E (terug naar de lijst)
 //   node tools/blindstrike_test.js --debug       elke seconde de stand
 'use strict';
 const fs = require('fs');
@@ -164,7 +162,7 @@ function speler(opties){
       }
       naar((pop.x0 != null ? pop.x0 : pop.x) + 380); return;
     }
-    // Test 115: de bandiet die eerst moet missen. Rol door hem heen als hij uithaalt, draai om en steek
+    // de bandiet die eerst moet missen. Rol door hem heen als hij uithaalt, draai om en steek
     if (st.spar){
       const b = sparBan();
       if (opties.over && wachtend && b && mentor.speerT > 1){ B.log.push(['spar: overslaan', B.t.toFixed(1)]); los(); reeks = [[30, 'e', 'tik']]; return; }
@@ -236,7 +234,7 @@ function speler(opties){
   await page.goto(url);
   await page.waitForFunction(() => typeof setLevel === 'function' && typeof TUT_LEVELS !== 'undefined');
   await page.waitForTimeout(1500);
-  await page.evaluate(([fc, oef]) => { if (oef != null) setLevel(oef, OEF_LEVELS); else if (fc) setLevel(TEST_LEVELS.indexOf(TEST_115), TEST_LEVELS); else setLevel(TUT_LEVELS.indexOf(TUT_4), TUT_LEVELS); runReset(); beginPlay('normal'); }, [args.includes('--fc'), args.includes('--oefen') ? Number(args[args.indexOf('--oefen') + 1]) : null]);
+  await page.evaluate(oef => { if (oef != null) setLevel(oef, OEF_LEVELS); else setLevel(TUT_LEVELS.indexOf(TUT_4), TUT_LEVELS); runReset(); beginPlay('normal'); }, args.includes('--oefen') ? Number(args[args.indexOf('--oefen') + 1]) : null);
   await page.waitForTimeout(800);
   await page.evaluate(speler, { debug: args.includes('--debug'), fout: args.includes('--fout'), oefen: args.includes('--oefen'), over: args.includes('--over'),
     tot: args.includes('--tot') ? Number(args[args.indexOf('--tot') + 1]) : null,
