@@ -44,8 +44,8 @@ const srv = http.createServer((q, r) => fs.readFile(path.join(ROOT, decodeURICom
     for (const l of MPC_LIJSTEN) l.l().length = 0; schadeGetallen.length = 0;
     const x = playerX() - 500;
     const M = { hyena: () => mpcMaak({ k: 'hyena' }, x, 1, 0)[0], bandiet: () => mpcMaak({ k: 'bandiet' }, x, 1, 0), kooiman: () => { const k = mpcMaak({ k: 'kooiman' }, x, 1, 0); k.kapot = false; k.kooiWeg = true; return k; },
-      kruisboog: () => mpcMaak({ k: 'kruisboog' }, x, 1, 0), schildman: () => mpcMaak({ k: 'schildman', hard: true }, x, 1, 0), nando: () => mpcMaak({ k: 'nando' }, x, 1, 0), reinier: () => mpcMaak({ k: 'reinier' }, x, 1, 0) };
-    const H = { hyena: hitHyena, bandiet: hitBandiet, kooiman: hitKooiman, kruisboog: hitKruisboog, schildman: hitSchildman, nando: hitNando, reinier: hitReinier };
+      kruisboog: () => mpcMaak({ k: 'kruisboog' }, x, 1, 0), schildman: () => mpcMaak({ k: 'schildman', hard: true }, x, 1, 0), nando: () => mpcMaak({ k: 'nando' }, x, 1, 0), reinier: () => mpcMaak({ k: 'reinier' }, x, 1, 0), brinta: () => { const m = makeBrinta(x, 1); m.base = 0; reinieren.push(m); return m; } };
+    const H = { hyena: hitHyena, bandiet: hitBandiet, kooiman: hitKooiman, kruisboog: hitKruisboog, schildman: hitSchildman, nando: hitNando, reinier: hitReinier, brinta: hitReinier };
     const s = M[naam](), veld = naam === 'schildman' ? 'schild' : 'hp'; s.face = rug ? -1 : 1; s.inv = 0;
     if (naam !== 'schildman') s.hp = 9; if (naam === 'kooiman') window.kooiRaakbaar = () => true; if (naam === 'nando') window.ndoGemist = () => false; if (naam === 'reinier') s.st = 'klaar';
     const v = s[veld]; jav = { x: s.x, h: 150, vx: -900, vh: 0, dir: -1, state: 'vlucht', sa: Math.PI, t: 0, wob: 0, sag: 0, hit: false, blauw: false };
@@ -54,7 +54,7 @@ const srv = http.createServer((q, r) => fs.readFile(path.join(ROOT, decodeURICom
     worpTref = false; rugTref = 0; jav = null; spearFound = spear = true;
     return { af: eerste, g, rest };
   }, [naam, rug]);
-  for (const naam of ['hyena', 'bandiet', 'kooiman', 'kruisboog', 'schildman', 'nando', 'reinier']){
+  for (const naam of ['hyena', 'bandiet', 'kooiman', 'kruisboog', 'schildman', 'nando', 'reinier', 'brinta']){
     const v = await soort(naam, false), r = await soort(naam, true), verschil = r.af - v.af, wil = { schildman: 1, reinier: 1 }[naam] || 0.5;
     ok(naam + ': in de rug meer dan van voren, met getal', v.af > 0 && !v.g.length && Math.abs(verschil - wil) < 1e-9 && r.g.length === 1 && r.g[0] === (naam === 'schildman' ? 1.5 : v.af + wil), { voor: v, rug: r });
   }
