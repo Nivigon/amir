@@ -6162,6 +6162,7 @@ const KLEIN_FAM = [
   'design/stad/kraam_riet.webp',
   'design/stad/kraam_doek.webp',
   'design/stad/galerij.webp',
+  'design/stad/brug_plank.webp',
   'design/stad/voetdecor.webp',
   'design/stad/trap.webp',
   'design/stad/poort_recht.webp'
@@ -48913,7 +48914,124 @@ function brugTeken(groundY, scale, cx){
     const sx = cx + (l - world);
     if (sx > vr || sx + (r - l) < -W) continue;
     stadStrook(l, r, 0, groundY, scale, cx);
+    for (const s of reinieren) if (s.hoop && s.hoop.pl && s.hoop.wx > l && s.hoop.wx < r) brugPlankGat(s, groundY, scale, cx);   // zie "de brekende plank"
   }
+}
+// ---- de brekende plank (BRUG_PLANK) ----
+// Slaat Reinier zijn bijl in een houten brug, dan breken er drie planken: twee helften schieten omhoog, splinters en druppels
+// vliegen eruit en onder het gat zie je het water. In plaats van de hoop aarde (REI.hoop), met dezelfde tijden: het gat blijft
+// even open en vervaagt. Alleen beeld: je valt er niet in. Alles hangt aan s.hoop (pl, z, r, l), dat in Co-op mee over de lijn
+// gaat; de splinters volgen uit de tijd en het zaad z, dus elke speler ziet hetzelfde. Het vel komt uit
+// tools/brug_plank_bak.py, met een gat per plank van de tegel (-1, 0, 1), zodat het altijd bij het blad ligt.
+const BRUG_PLANK = { src: 'brug_plank.webp',
+  doek: [143, 130], hart: [173.5, 226, 271],       // op het doek (bronpx van galerij.png): waar de tegel begint en welke rij op de looplijn ligt, en het midden van het gat per versie
+  schuif: [-52, 0, 45],                            // zoveel schuiven de plankhelften mee per versie
+  ver: 75,                                         // verder dan dit (bronpx) van een gat dat kan (de uiteinden, op de oever): gewoon de hoop aarde
+  helft: [ ['C', 47, 176, 184, 150, 9, 0.03], ['A', 66, 256, 170, 157, -20, 0], ['B', 62, 200, 264, 158, 18, 0.015] ],   // het scharnier op zijn eigen doek, de plek, de hoek en hoeveel later
+  stof: 0.6, stofR: 0.75,                          // het stof van de klap: een kwart ervan, dunner en kleiner
+  // plek op het vel (x, y, breedte, hoogte) en waar dat op zijn doek hoort; dubbele bronmaat (gedrukt door het script)
+  vel: { 'gat-1': [4, 4, 366, 134, 130, 124], 'voor-1': [374, 4, 318, 146, 190, 194], gat0: [4, 154, 350, 132, 224, 126], voor0: [358, 154, 306, 144, 278, 196], gat1: [4, 302, 360, 136, 320, 122], voor1: [368, 302, 312, 146, 378, 194], A: [684, 302, 90, 230, 28, 30], B: [778, 302, 82, 172, 28, 32], C: [864, 302, 48, 150, 28, 30], s1: [916, 302, 30, 98, 28, 30], s2: [950, 302, 36, 84, 28, 28], s3: [990, 302, 22, 76, 28, 28] },
+};
+// waar het gat komt bij een blad op wx: x (wereld) van het doek en de versie, of null (geen brug, of te dicht bij de oever)
+function brugPlankPlek(wx, scale){
+  const A = CHAR_H * scale, GL = STAD.galerij, f = A / GL.amir, B = BRUG_PLANK;
+  for (const o of waterenLijst()){
+    if (o.k !== 'rivier' || !o.brug) continue;
+    const w = o.w || 240, l = o.x - w / 2 - BRUG.oever * A, r = o.x + w / 2 + BRUG.oever * A;
+    if (wx < l || wx > r) continue;
+    const mw = GL.midden[1] - GL.midden[0], begin = GL.links[1] - GL.links[0], eind = (r - l) / f - (GL.rechts[1] - GL.rechts[0]);   // waar de tegels liggen (zie stadStrook)
+    let best = null;
+    for (let i = 0; begin + i * mw < eind; i++) for (let v = 0; v < 3; v++){
+      const x0 = begin + i * mw - B.doek[0], hart = x0 + B.hart[v], ver = Math.abs((wx - l) / f - hart);
+      if (hart < eind - 25 && ver < B.ver && (!best || ver < best.ver)) best = { x: l + x0 * f, v, f, ver };
+    }
+    return best;
+  }
+  return null;
+}
+function brugPlankKan(wx, base){ return !(base > 0) && stadKlaar('brugPlank') && stadKlaar('galerij') && !!brugPlankPlek(wx, nowScale()); }
+// hoe lang het gat er al is. Een gast krijgt de tijd van de host een paar keer per seconde: daartussen telt zijn eigen speelklok door
+function brugPlankT(s){
+  const h = s.hoop;
+  if (!mpCoopAan() || pvp.host) return h.t;
+  const p = s._plankT, nu = p ? p.t + (bavKlok - p.k) / 1000 : h.t;
+  if (!p || p.z !== h.z || Math.abs(nu - h.t) > 0.15){ s._plankT = { t: h.t, k: bavKlok, z: h.z }; return h.t; }
+  return nu;
+}
+function brugPlankAlfa(t){ return t > REI.hoop.blijf ? Math.max(0, 1 - (t - REI.hoop.blijf) / REI.hoop.vaag) : 1; }
+// een plaat van het vel op zijn plek op het doek
+function brugPlankPlaat(c, im, n, x, y, k){
+  const [sx, sy, sw, sh, dx, dy] = BRUG_PLANK.vel[n];
+  c.drawImage(im, stadQ(im, sx), stadQ(im, sy), stadQ(im, sw), stadQ(im, sh), x + dx * k, y + dy * k, sw * k, sh * k);
+}
+// achter iedereen: het gat en de helften die omhoog staan; bij elke ruk van de bijl trillen ze
+function brugPlankGat(s, groundY, scale, cx){
+  const B = BRUG_PLANK, h = s.hoop, q = stadKlaar('brugPlank') && brugPlankPlek(h.wx, scale); if (!q) return;
+  const im = stadImgs.brugPlank, f = q.f, t = brugPlankT(s), a = brugPlankAlfa(t); if (a <= 0) return;
+  const x0 = cx + (q.x - world), y0 = groundY + (40 - B.doek[1]) * f;
+  const ruk = Math.max(h.r != null && t >= h.r ? 0.6 * Math.exp(-7 * (t - h.r)) : 0, h.l != null && t >= h.l ? Math.exp(-7 * (t - h.l)) : 0);
+  ctx.save(); ctx.globalAlpha *= a;
+  brugPlankPlaat(ctx, im, 'gat' + (q.v - 1), x0, y0, f / 2);
+  for (const [n, sx, sy, x, y, hoek, wacht] of B.helft){
+    const u = t - wacht; if (u <= 0) continue;
+    const e = 1 - Math.exp(-13 * u) * Math.cos(30 * u);            // schiet omhoog en veert na
+    ctx.save(); ctx.translate(x0 + (x + B.schuif[q.v]) * f, groundY + (y - B.doek[1]) * f);
+    ctx.rotate((hoek * (0.35 + 0.65 * e) + Math.sin(46 * t + x) * 5 * ruk) * Math.PI / 180); ctx.scale(1, 0.15 + 0.85 * e);
+    brugPlankPlaat(ctx, im, n, -sx / 2 * f, -sy / 2 * f, f / 2);
+    ctx.restore();
+  }
+  ctx.restore();
+}
+// een vast getal van 0 tot 1 per zaad, splinter en eigenschap (bij iedereen hetzelfde)
+function brugPlankR(z, i, k){ const v = Math.sin(z * 12.9898 + i * 78.233 + k * 37.719) * 43758.5453; return v - Math.floor(v); }
+// een splinter op u seconden na het vertrek: hij vliegt, stuitert hooguit een keer en blijft liggen (voor: hij valt voor de brug langs)
+function brugPlankSplinter(p, u){
+  const G = 1500, land = (p.vh + Math.sqrt(p.vh * p.vh + 2 * G * p.h)) / G;
+  if (p.voor || u < land) return { x: p.vx * u, h: p.h + p.vh * u - G / 2 * u * u, rot: p.rot + p.vr * u };
+  const neer = G * land - p.vh, x = p.vx * land, rot = p.rot + p.vr * land, plat = r => Math.PI / 2 * (r > 3 ? 1 : -1) + (r % 0.5) - 0.25;
+  if (neer <= 240) return { x, h: 0, rot: plat(rot), lig: true };
+  const v2 = neer * 0.28, duur = 2 * v2 / G, w = Math.min(u - land, duur);
+  return { x: x + p.vx * 0.4 * w, h: Math.max(0, v2 * w - G / 2 * w * w), rot: w < duur ? rot + p.vr * 0.4 * w : plat(rot + p.vr * 0.4 * duur), lig: w >= duur };
+}
+let brugPlankDoek = null;
+// voor Reinier: de voorste stompen met de balk, zodat het blad in het gat verdwijnt, en de splinters en druppels
+function brugPlankVoor(s, cx, groundY, alfa){
+  const B = BRUG_PLANK, h = s.hoop, sc = nowScale(), q = stadKlaar('brugPlank') && brugPlankPlek(h.wx, sc); if (!q) return;
+  const im = stadImgs.brugPlank, f = q.f, t = brugPlankT(s), a = brugPlankAlfa(t) * alfa; if (a <= 0) return;
+  const x0 = cx + (q.x - world), y0 = groundY + (40 - B.doek[1]) * f, n = 'voor' + (q.v - 1), [, , vw, vh, vx, vy] = B.vel[n];
+  ctx.save(); ctx.globalAlpha *= a;
+  const licht = s.gloedFlits > 0 && s.gloedFlitsX != null ? reiGloedSterk() * (s.gloedFlits / REI_GLOED.flitsDuur) : 0;
+  if (licht > 0.01){                                               // de groene flits van de bijl valt ook op deze planken
+    const c = brugPlankDoek || (brugPlankDoek = document.createElement('canvas')), g = reiScale(), k = 2 / f;
+    c.width = vw; c.height = vh; const x = c.getContext('2d');
+    brugPlankPlaat(x, im, n, -vx, -vy, 1);
+    const X = (s.gloedFlitsX - q.x) * k - vx, Y = (B.doek[1] - 40) * 2 - REI_GLOED.flitsHoog * g * k - vy, A = REI_GLOED.flitsA * licht;
+    const gr = x.createRadialGradient(X, Y, 0, X, Y, REI_GLOED.flitsR * g * k);
+    gr.addColorStop(0, `rgba(90,240,70,${A})`); gr.addColorStop(0.5, `rgba(50,220,60,${A * 0.4})`); gr.addColorStop(1, 'rgba(40,210,50,0)');
+    x.globalCompositeOperation = 'source-atop'; x.fillStyle = gr; x.fillRect(0, 0, vw, vh);
+    ctx.drawImage(c, x0 + vx * f / 2, y0 + vy * f / 2, vw * f / 2, vh * f / 2);
+  } else brugPlankPlaat(ctx, im, n, x0, y0, f / 2);
+  const R = (i, k) => brugPlankR(h.z, i, k), bx = cx + (h.wx - world);
+  if (t < 1){                                                      // druppels uit de rivier
+    ctx.fillStyle = 'rgba(190,222,230,.85)';
+    for (let i = 0; i < 16; i++){
+      const y = -4 + (220 + R(i, 1) * 300) * t - 700 * t * t; if (y < -6) continue;
+      ctx.beginPath(); ctx.arc(bx + (R(i, 2) - 0.5) * 50 + (R(i, 3) - 0.5) * 200 * t, groundY - y * sc, (1.6 + R(i, 4) * 2.2) * sc, 0, 7); ctx.fill();
+    }
+  }
+  for (let i = 0; i < 21; i++){                                    // 15 bij de klap (vier vallen voor de brug langs), nog zes als de bijl losschiet
+    const los = i >= 15, u = los ? (h.l == null ? -1 : t - h.l) : t; if (u < 0) continue;
+    const j = i + 40, p = los
+      ? { h: 6, vx: -s.face * 60 + (R(j, 1) - 0.5) * 300, vh: 260 + R(j, 2) * 260, rot: R(j, 3) * 6, vr: (R(j, 4) - 0.5) * 20 }
+      : { h: 4, vx: (R(j, 1) - 0.5) * 520, vh: 260 + R(j, 2) * 430, rot: R(j, 3) * 6, vr: (R(j, 4) - 0.5) * 22, voor: i < 4 };
+    const d = brugPlankSplinter(p, u); if (d.h < -330) continue;
+    const [px, py, pw, ph2] = B.vel[los ? ['s1', 's3', 's2'][i % 3] : ['s1', 's2', 's3', 's3'][i % 4]], m = f / 2 * (los ? 0.45 + R(j, 5) * 0.35 : 0.5 + R(j, 5) * 0.5);
+    ctx.save();
+    ctx.translate(bx + (los ? 0 : (R(j, 6) - 0.5) * 70) + d.x, groundY - d.h * sc + (d.lig ? (R(j, 7) - 0.5) * 7 * sc : 0)); ctx.rotate(d.rot);
+    ctx.drawImage(im, stadQ(im, px), stadQ(im, py), stadQ(im, pw), stadQ(im, ph2), -pw * m / 2, -ph2 * m / 2, pw * m, ph2 * m);
+    ctx.restore();
+  }
+  ctx.restore();
 }
 // ---- de stenen boogbrug (BOOG, Stad 18) ----
 // Een rivier met `boog: true` krijgt een stenen boogbrug van Grok (design/stad/waterhof/brug_boog.png, zie tools/brug_boog_knip.py),
@@ -51598,7 +51716,9 @@ function stadLeesBasis(o){
 }
 function stadLaadLevel(lv){ if (lv && lv.stad) volkLaad(lv.stad);
   if (lv && (lv.stad || brugIn(lv) || (lv.terraces || []).some(t => t.look === 'leem' || t.look === 'straat') || (lv.zwevers || []).some(z => z.look === 'hout') || (lv.grondSoort || []).some(g => g.soort === 'straat' || g.soort === 'plein'))) stadLaad();
+  if (brugIn(lv)) brugPlankLaad();
   if (lv && lv.stad) stadSoortLaad(lv.stad); }
+function brugPlankLaad(){ if (stadImgs && !stadImgs.brugPlank) stadImgs.brugPlank = zetBron(new Image(), STAD_DIR + BRUG_PLANK.src, () => console.warn('ontbreekt: stad ' + BRUG_PLANK.src)); }   // zie "de brekende plank"
 // bronpixels van de grote set naar het plaatje dat er echt is (klein/ is de helft)
 const stadQ = (im, v) => v / (im._bron || 1);
 // een huis in het oker van Kofara (gevel.oker): dezelfde plaat met een warme laag erover, een keer gebakken
@@ -92244,41 +92364,46 @@ function reiZwaaiRaak(s, achter){
 }
 // de bijl slaat in de grond: een zware klap, een stofwolk die opspat en blijft hangen, gruis en kluiten
 function reiInslagFx(s, blad){
-  const P = reiP(), base = s.base || 0;
+  const P = reiP(), base = s.base || 0, H = REI.hoop, wx = s.v2 ? blad : s.x - s.face * H.x * reiScale();   // wx: waar het blad vastzit
+  const plank = brugPlankKan(wx, base);                            // op een houten brug breekt er een plank (BRUG_PLANK), zonder aarde
   reiZeg('grond'); reiEcho(s);
   shake = Math.max(shake, 0.34); hitstop = Math.max(hitstop, 0.05);
-  puffWorld(blad, 14, 0, 2.4, base);
+  puffWorld(blad, plank ? 4 : 14, 0, 2.4, base);
   const rnd = (a, b) => a + Math.random() * (b - a);              // de wolk (de deeltjes van Nyundo, bruStofDeeltje): laag en breed weg van het blad
-  for (let i = 0; i < 16; i++)
+  const dun = plank ? BRUG_PLANK.stofR : 1, bleek = plank ? BRUG_PLANK.stof : 1;
+  for (let i = 0; i < (plank ? 4 : 16); i++)
     bruStofDeeltje(s, { wx: blad + (Math.random() - 0.5) * 60 * P, y: -rnd(0, 10), vx: (Math.random() - 0.5) * 620, vy: -rnd(120, 340),
-                        r: rnd(30, 58), life: rnd(0.7, 1.2), a: 0.85 });
-  for (let i = 0; i < 6; i++)                                     // en een paar die opstijgen en blijven hangen
+                        r: rnd(30, 58) * dun, life: rnd(0.7, 1.2), a: 0.85 * bleek });
+  for (let i = 0; i < (plank ? 2 : 6); i++)                                     // en een paar die opstijgen en blijven hangen
     bruStofDeeltje(s, { wx: blad + (Math.random() - 0.5) * 50 * P, y: -rnd(0, 20), vx: (Math.random() - 0.5) * 140, vy: -rnd(160, 300),
-                        r: rnd(50, 85), life: rnd(1.6, 2.4), a: 0.7, zweef: rnd(18, 38) });
-  for (let i = 0; i < 22; i++)                                   // gruis: korrels die hoog opspatten
+                        r: rnd(50, 85) * dun, life: rnd(1.6, 2.4), a: 0.7 * bleek, zweef: rnd(18, 38) });
+  for (let i = 0; !plank && i < 22; i++)                                   // gruis: korrels die hoog opspatten
     stofKorrel(blad + (Math.random() - 0.5) * 40 * P, base, (Math.random() - 0.5) * 420, 260 + Math.random() * 420);
-  s.kluiten = s.kluiten || [];
-  for (let i = 0; i < 7; i++)                                    // kluiten aarde die wegspringen en neerploffen
+  s.kluiten = (!plank && s.kluiten) || [];
+  for (let i = 0; !plank && i < 7; i++)                                    // kluiten aarde die wegspringen en neerploffen
     s.kluiten.push({ wx: blad + (Math.random() - 0.5) * 20 * P, h: 4, vx: (Math.random() - 0.5) * 380, vh: 220 + Math.random() * 300,
                      r: 3.5 + Math.random() * 4.5, rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 14, lig: 0, base });
-  s.hangStof = 0.9; s.hangStofX = blad;                          // nog even stof dat uit de kuil walmt
+  s.hangStof = plank ? 0 : 0.9; s.hangStofX = blad;                          // nog even stof dat uit de kuil walmt
   if (!s.v2){ s.gloedFlits = REI_GLOED.flitsDuur; s.gloedFlitsX = blad; }   // de groene flits van de gloeiende bijl
-  const H = REI.hoop;                                              // de hoop aarde waar het blad in zit; hij blijft liggen als de bijl los is
-  s.hoop = { wx: s.x - s.face * H.x * reiScale(), t: 0, base, bult: 0 };
+  s.hoop = { wx, t: 0, base, bult: 0 };                            // de hoop aarde waar het blad in zit; hij blijft liggen als de bijl los is
+  if (plank){ s.hoop.pl = 1; s.hoop.z = Math.floor(Math.random() * 1000); }   // de brekende plank: z is het zaad van de splinters
 }
 // de bijl zit vast: bij elke ruk schiet zijn lijf even naar achteren, met stof en gruis bij het blad en een kraak;
 // bij frame 20 schiet de bijl los, met een klont aarde en een wolk
 function reiFrameIn(s, c){
   if (c[0] !== 'ruk' || !REI_DATA) return;
   const blad = s.x - s.face * REI_DATA.uitBlade * reiScale(), base = s.base || 0, rnd = (a, b) => a + Math.random() * (b - a);
+  const plank = s.hoop && s.hoop.pl ? s.hoop : null;               // in een brug: de planken trillen en er vliegen splinters, geen aarde
   if (c[3] === 'ruk'){
     s.ruk = REI.ruk.duur; reiZeg('ruk'); shake = Math.max(shake, 0.06);
+    if (plank){ plank.r = plank.t; return; }
     for (let i = 0; i < 4; i++)
       bruStofDeeltje(s, { wx: blad + (Math.random() - 0.5) * 30, y: -rnd(0, 6), vx: (Math.random() - 0.5) * 260, vy: -rnd(60, 160), r: rnd(18, 30), life: rnd(0.4, 0.7), a: 0.7 });
     for (let i = 0; i < 8; i++) stofKorrel(blad + (Math.random() - 0.5) * 20, base, (Math.random() - 0.5) * 200, 120 + Math.random() * 200);
   }
   if (c[3] === 'los'){
     reiZeg('los'); shake = Math.max(shake, 0.12);
+    if (plank){ plank.l = plank.t; return; }
     for (let i = 0; i < 8; i++)
       bruStofDeeltje(s, { wx: blad + (Math.random() - 0.5) * 40, y: -rnd(0, 10), vx: s.face * rnd(40, 300) * (Math.random() < 0.7 ? 1 : -1), vy: -rnd(140, 300), r: rnd(24, 44), life: rnd(0.6, 1.0), a: 0.8 });
     s.kluiten = s.kluiten || [];
@@ -92318,6 +92443,7 @@ function reiBloed(s, veel){                                      // een spat blo
 // hij blijft liggen als de bijl weer los is en vervaagt dan
 function reiHoopTeken(s, cx, gY, g, a){
   const h = s.hoop; if (!h) return;
+  if (h.pl){ brugPlankVoor(s, cx, gY, a); return; }                // op een brug: de brekende plank
   if (!reiHoopImg) reiHoopImg = loadQuiet([REI_ROOT + 'hoop.png']);
   if (!imgReady(reiHoopImg)) return;
   const HP = REI.hoop, sc = (schaalH() * (Number(sizeEl.value) / 100)) / CHAR_H;
@@ -92911,7 +93037,6 @@ function rei2KapRaak(s){
   // de bijl zwaait door alles voor hem heen: van waar hij begon (het anker) tot waar het blad landt
   const lo = Math.min(blad, bij, s.x) - 60 * rei2S(), hi = Math.max(blad, bij, s.x) + 60 * rei2S();
   reiInslagFx(s, blad);
-  if (s.hoop) s.hoop.wx = blad;
   if (px > lo && px < hi && ph - (s.base || 0) < REI2.kapHoog){ tlogHint('reinieren', s); const v0 = invuln; hurtPlayer(s.x < px, REI2.kapSchade); if (invuln > v0) reiRaakAmir(s); }
 }
 // ---- Amir in de greep ----
@@ -118112,7 +118237,7 @@ function sbBrug(metBandiet){
     voet: [ {x: x0 - 450, stuk: 'kruik'}, {x: x0 - 2100, stuk: 'zandhoop', f: 1} ] });
   level.wateren = (level.wateren || []).filter(o => !o.sbBrug);
   level.wateren.push({ k: 'rivier', x: x0 - 1380, w: 520, brug: true, sbBrug: true });
-  stadLaad();
+  stadLaad(); brugPlankLaad();
   sbLagen = 'stad_dag'; lichtMengKey = null; sbLagenToon();
   if (metBandiet) sbSpawn('bandiet', -1, x0 - 2300);
   flashHint(metBandiet ? 'Brug met bandiet: hij komt over de brug op je af' : 'Brug: een houten brug over de rivier, je loopt er droog overheen');
