@@ -38,6 +38,13 @@ boven blijft staan.
 Hij wordt getekend vlak voor Amir (na de lichtkaart), in dezelfde stand van de camera; eerder in het beeld stond hij op
 een hogere laag te zweven.
 
+## Het laadscherm (31-12-2026)
+
+The First Hunt en The Spear hebben elk een eigen beeld: `#laad.hunt` en `#laad.spear` (`design/menu/laadscherm_hunt.jpg` en
+`laadscherm_spear.jpg`), gezet in `laadPoort` op de naam van het level. The Blind Strike en The Snake Pit houden wat
+ze hadden (het gewone of het stadsbeeld). De Grok-originelen in `design/menu/bron/` zijn nog niet bijgewerkt: bij hunt heeft de gids daar een tweede stok, bij
+spear is zijn gezicht lichter.
+
 ## Niet in de tutorials (28-11-2026)
 
 De rol-worp (en de contra-worp) en de blind sweep (stof in de ogen) staan uit in de levels van `TUT_LEVELS` (`tutAan`,
