@@ -15,6 +15,8 @@ def een(f):
     r0=np.median([rand(y0-k) for k in range(8)]); r1=np.median([rand(y1+k) for k in range(8)]); r1=min(max(r1,r0-25),r0+40) if f>=60 else r1
     U_=np.zeros_like(F); X=np.arange(F.shape[1])[None]; R=np.interp(np.arange(F.shape[0]),[y0,y1],[r0,r1])[:,None]+(2 if f>=60 else 0); m=gat&(X>=R); U_[m]=(58,28,22,255)
     F[gat,3]=0; F[(X<ex-140)&(np.abs(np.arange(F.shape[0])[:,None]-ey)<34)&(F[...,3]<256)&~((F[...,2]>F[...,0]*1.3)&(v>40)),3]=0
+    if f>=200:      # in deze clip bleef de zwarte rand van de stok als dunne streep staan, links van zijn handen
+        q=(F[...,3]>0).astype(np.uint8); dun=q&(1-cv2.morphologyEx(q,cv2.MORPH_OPEN,np.ones((9,5)))); dun[:,ex-60:]=0; dun[:int(ey)-40]=0; dun[int(ey)+40:]=0; F[dun>0,3]=0
     n,L,S,C=cv2.connectedComponentsWithStats((F[...,3]>40).astype(np.uint8)); F[~np.isin(L,[k for k in range(1,n) if S[k,4]>150]),3]=0
     cv2.imwrite(f'bk/{f:03d}.png',F.astype(np.uint8)); cv2.imwrite(f'bk/u{f:03d}.png',U_.astype(np.uint8))
     yy=np.where((F[...,3]>120).any(1))[0]; h,s,v=hsv(F); w=(F[...,3]>200)&(v>170)&(s<70); w[230:]=0; n,L,S,C=cv2.connectedComponentsWithStats(cv2.dilate(w.astype(np.uint8),np.ones((3,3)))); o=sorted([[float(q) for q in C[k]]+[int(S[k,4])] for k in range(1,n) if S[k,4]>25],key=lambda q:-q[2])[:4]
@@ -25,7 +27,7 @@ def val(f):
     if f>=30: i[~np.isin(L,K),3]=0
     cv2.imwrite(f'bk/d{f:02d}.png',i); return f,int(np.where((i[...,3]>120).any(1))[0].max()),n
 if __name__=='__main__':
-    with ProcessPoolExecutor(4) as ex: o=dict(ex.map(een,range(145))); print(list(ex.map(val,range(29,63))))
+    with ProcessPoolExecutor(4) as ex: o=dict(ex.map(een,[*range(145),*range(200,345)]))      # 200 en verder: de clip met pijn (bandiet_pijn), op de maat van de eerste gelegd; print(list(ex.map(val,range(29,63))))
     json.dump(o,open('bk/info.json','w')); print({k:v for k,v in o.items() if k in(41,55,64,70,78,110)})
     r=[]
     for f in(20,41,56,62,70,110):

@@ -5,7 +5,18 @@ De klap die een bandiet zou doden, wordt een korte film in het spel. Code: de se
 **Stand (29-12-2026):** alleen in het testlevel **Mwenge 16: Burning bandit** (`VUUR_16`, `vuur.finisher: 'altijd'`), daar elke keer.
 Tom keurt eerst hoe het voelt en klinkt. Nog niet in Survival, Co-op of een gewoon level.
 
-## Wat je ziet (5,6 seconden, `regie.json`, `tijd`)
+## Twee versies: snel en lang (`BRB_VERSIE`)
+
+Tom, 30-12-2026: "een versnelde versie voor iedereen, zonder de spreuk, erin, pauze en eruit met geluiden". Beide staan in Mwenge 16: toets **1** is de snelle (standaard), **2** de lange.
+
+- **Snel** (`snel.json`, 3,4 s vanaf de treffer): de fakkel erin, een korte pauze met een hartslag (`TB` 1,34 tot `TX` 1,70), de vlam en meteen de ruk (`TU` 2,12); hij ligt op 3,30.
+  Geen uitademing, geen stoom, geen "Moto husema". De as is in 1,6 s weg.
+- **Lang** (`regie.json`, 8,4 s): alles hieronder.
+- `snel.json` heeft alleen wat anders is; de bladen zijn dezelfde, dus het kost geen extra geheugen. `finKies` zet tijdlijn, vonken, geluid en muziekdemping klaar. Een lijk houdt de versie
+  waarin hij stierf (`s.fin.v`). Getallen: `SNEL` in `tools/brandbandiet/regie.py`.
+- **Zijn schreeuw** als hij vlam vat zit in beide: opname "Paniek 4" (Tom koos hem uit acht), laag `gil` in `geluid15.py`. Vuur, vlees en Amirs kreet gaan er even voor opzij.
+
+## Wat je ziet (de lange, 5,6 seconden, `regie.json`, `tijd`)
 
 De tijden zijn die van de film; de treffer is `TR`, 0,56 s.
 
@@ -17,8 +28,8 @@ De tijden zijn die van de film; de treffer is `TR`, 0,56 s.
 | `TX` | 2,36 | vroem: de bandiet staat in brand |
 | `TR2` tot `TU` | 2,78 tot 3,22 | hoofd omlaag, tweede hand erbij, de fakkel er met een ruk uit |
 | `TS`, `TV` | 4,17 en 4,97 | hij valt achterover en ligt |
-| `TV` + 0,25 | 5,22 | de vlammen doven, hij wordt grijs en valt in 1,35 s tot as uiteen (`BRB.as`) |
-| `EIND` | 6,12 | de speler heeft Amir terug; de laatste as waait nog tot ongeveer 8 s weg, en dan is hij uit het spel |
+| `TV` + 0,5 | 5,47 | de vlammen zijn bijna uit, hij is grijs en verwaait in 2,1 s tot as (`BRB.as`) |
+| `EIND` | 6,12 | de speler heeft Amir terug; de laatste as waait nog tot ongeveer 10 s weg, en dan is hij uit het spel |
 
 ## Hoe het werkt
 
@@ -35,20 +46,21 @@ De tijden zijn die van de film; de treffer is `TR`, 0,56 s.
   - het masker van de as wordt bij het laden gemaakt en niet meer van het scherm teruggelezen; vonken gaan met drie lijnen per beeld;
   - light mode (`BRB_LICHT`): eigen bladen op 55% in `licht/`, 20 keer per seconde, minder rook, vonken en asvlokken;
   - haalt een ander toestel tijdens de film geen 42 beelden per seconde, dan schakelt hij vanzelf naar de lichte opbouw (`fin.zuinig`, `finStap`).
-- **As** (`finAsMaak`, `finAsKaart`, `finAsTeken`): een masker met een grillige rand vreet hem vanaf de wond naar buiten op, met een gloeiende rand.
-  Waar hij verdwijnt komen vlokken los die uitdoven en wegwaaien. Ook zijn zwaard verdwijnt. Er blijft geen lijk om weg te vegen.
+- **As** (`finAsMaak`, `finAsKaart`, `finAsTeken`): hij laat van zijn voeten naar zijn hoofd los in schilfers en gruis, die met de wind over hem heen omhoog trekken
+  (Tom, 30-12-2026: "bijna zoals bij Avengers"). De vlokken worden per kleur in een keer getekend, dus 2100 stuks kosten maar een paar tekenopdrachten. Ook zijn zwaard verdwijnt. Er blijft geen lijk om weg te vegen.
 - **Outfit**: Amir draagt in de film altijd Baobab Smoke. Voor de andere outfits moeten er nog kleuren bij.
 
 ## Bouwen
 
-Bak altijd beide sets: `bak.py [werkmap]` en `bak.py [werkmap] licht`.
+Bak altijd beide sets: `bak.py [werkmap]` en `bak.py [werkmap] licht`. Daarna `stil.py [werkmap]` en `stil.py [werkmap] licht`, dan `regie.py` en `ogen.py`.
 `tools/brandbandiet/bak.py` bakt de goedgekeurde film (v3, `tools/brandbandiet/film/`) om. De werkmap met de geknipte beelden staat op
 `/mnt/project-files/torch-finisher/bouw/`, de originelen van Grok in `karakters/amir/vuur/brandbandiet/bron/`. Het geluid staat in lagen in
-`tools/brandbandiet/film/geluid15.py` (in de werkmap draaien, daarna `tools/brandbandiet/geluid.py`): de klap en de inslag, de krachtkreet, het schroeien als de fakkel erin
+`tools/brandbandiet/film/geluid15.py` (in de werkmap draaien, een keer gewoon en een keer met `snel`, daarna `tools/brandbandiet/geluid.py`): de klap en de inslag, de krachtkreet, het schroeien als de fakkel erin
 gaat, de steekvlam, het brandende vlees, de fakkel die uit de wond komt, de uitademing door zijn neus en de whoosh naar de vlam, elk met vier versies; `KEUS` en `VOL` zijn de versies en volumes die Tom koos in de luisterproef (30-12-2026; 80 is gewoon, zijn neus staat op 8, de hartslag op 54 en het branden in de stilte, `gloei`, voorlopig op 40). De houten klap van een gewone slag speelt hier niet vanzelf (`vsTref` geeft
 bij de finisher `null` terug), daarom zit hij in de opname. Opnames in
 `karakters/amir/vuur/brandbandiet/bron/geluid/`. De kreet komt uit `amirpijn2` en `amirpijn4` op hun eigen toonhoogte: lager en trager klonk hij als een
-volwassen man (Tom, 29-12-2026).
+volwassen man (Tom, 29-12-2026). De fakkel die uit de wond komt (`eruit`) is sinds 30-12-2026 het vleesgeluid van de executie
+(`sounds/beheaded.mp3`, zijn klap precies op `TU`; Tom vond de nieuwe opnames `ruk1` tot `ruk8` niet goed); vuur, vlees en kreet zakken daar even, anders hoor je hem niet.
 
 **De timing** (Tom, 30-12-2026: "kijk er eens filmisch naar") staat in `tools/brandbandiet/regie.py`. Dat script zet de houdingen uit de film (`regie_film.json`) op een
 nieuwe tijdlijn en schrijft `regie.json` (ook `licht/`). Amir en de bandiet hebben elk hun eigen lijn. Vuur, stoom en rook lopen altijd op gewone snelheid. In seconden vanaf
@@ -58,7 +70,7 @@ beeld komt Amir in beweging: tweede hand erbij en in een vloeiende beweging door
 De hele film duurt 8,4 s. Amir perst kort als hij versnelt en schreeuwt als de fakkel loskomt. "Moto husema" is Swahili voor "het vuur spreekt", de spreuk van de Mwenge (`notities/lore.md`).
 Tom, 30-12-2026: eerst uitademen, dan kort stil met alleen de hartslag, en dan pas de vlam en de versnelling; die drie lopen dus nooit in elkaar over.
 In de stilte is ook het vuur in zijn buik bijna uit en klopt het licht mee met de hartslag (`finHart`). Vanaf het overeind komen zakt al het andere geluid weg (`STIL` in
-`geluid15.py`), ook de muziek (`BRB.stil`, via `deurDemp`); op de vlam is alles in een keer terug. `BRB.adem` en `BRB.leun` laten Amir ademen en naar hem toe buigen. De stoom spuit in twee stralen uit zijn neus schuin naar beneden: hij blaast met kracht, dus de stoom stijgt niet (Tom, 30-12-2026). Na een wijziging in `regie.py` het geluid opnieuw maken: `geluid15.py`
+`geluid15.py`), ook de muziek (`BRB.stil`, via `deurDemp`); op de vlam is alles in een keer terug. `BRB.adem` laat Amir inademen; uitademen, buigen en "Moto husema" zeggen zijn eigen beelden (`tools/brandbandiet/stil.py`, `STIL_AMIR` en `STIL_BAN` in `regie.py`), net als de bandiet die trilt en zijn hoofd optilt. Na de vlam blijft het donker en verlicht het vuur zelf de grond (`BRB.vuurlicht`, `finDonker`); het daglicht komt pas terug als hij ligt. De stoom spuit in twee stralen uit zijn neus schuin naar beneden: hij blaast met kracht, dus de stoom stijgt niet (Tom, 30-12-2026). Na een wijziging in `regie.py` het geluid opnieuw maken: `geluid15.py`
 leest de momenten uit `regie.json`. `ogen.py` maakt roze oogwit uit de clip weer wit. Test: `node tools/brandbandiet_test.js`.
 
 ## Hierna

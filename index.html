@@ -10990,7 +10990,7 @@ const VUUR_16 = {
   rocks: [], terraces: [], ledges: [], village: [], npcs: [], gaps: [], water: [], thickets: [],
   cliffs: [ {x: -11600, s: 1.4} ],
   ends: [ {x: -11100} ],
-  tips: [ { x: -80, t: 'Finish a bandit with your torch (F) and watch. In this level it happens every time' },
+  tips: [ { x: -80, t: 'Finish a bandit with your torch (F) and watch. In this level it happens every time. Press 1 for the fast version, 2 for the long one' },
           { x: -2100, t: 'A chaser' }, { x: -3700, t: 'A black bandit' },
           { x: -5500, t: 'Three at once, from both sides. The world holds its breath while he burns' },
           { x: -8800, t: 'Joyembe' } ]
@@ -33351,17 +33351,24 @@ function vgSlagStap(){                             // de snelle fakkel loopt via
 const BRB_LICHT = CB_AAN || KLEIN;                 // het Chromebook-profiel of de kleine spriteset: de vellen op 55%, minder rook en vlokken
 const BRB = { dir: 'karakters/amir/vuur/brandbandiet/' + (BRB_LICHT ? 'licht/' : ''), schuif: 0.11, vel: { as: '_as', elite: '_elite', joyembe: '_joyembe' },
   dichtbij: 9,                                     // zoveel Amir ver: dan pakt hij het vel van deze soort bandiet vast uit
-  geluid: 'sounds/vuur/brandbandiet_proef.mp3', vol: 0.55,   // tijdelijk: gemengd uit bestaande spelgeluiden, op de maat van de film (tools/brandbandiet/geluid.py)
+  vol: 0.55,   // tijdelijk: gemengd uit bestaande spelgeluiden, op de maat van de film (tools/brandbandiet/geluid.py)
   // de timing staat in regie.json (tools/brandbandiet/regie.py); hier in dezelfde seconden: vanaf wanneer de muziek wegzakt, in hoeveel tijd, tot welk deel, en
-  // hoe snel ze op de vlam (TX) terug is. adem: hij ademt in en lang uit (deel van zijn lengte omhoog); leun: hij buigt daarbij naar de bandiet toe (graden)
-  stil: { van: 1.6, in: 1.2, tot: 0, terug: 0.05 },
-  adem: [[2.2, 2.8, 3.6, 3.85, 5.5, 6.05, 6.45], [0, 0.016, -0.011, -0.003, -0.011, 0.005, 0]], leun: [[2.7, 3.6, 3.8, 4.5, 6.1, 6.5], [0, -2, -2, -3.4, -3.4, 0]],   // op zijn zin (3,78) buigt hij nog iets verder
-  as: { na: 0.25, duur: 1.35, vlok: 1.5 },         // zoveel later dan hij ligt valt hij uiteen, zo lang duurt dat, en zo lang zweeft de laatste vlok nog
+  // hoe snel ze op de vlam (TX) terug is. adem: hij ademt in (deel van zijn lengte omhoog); het uitademen, het buigen en de spreuk zijn echte beelden (stil.py)
+  // vuurlicht: na de vlam blijft het donker en verlicht het vuur zelf de grond om hem heen; het daglicht komt pas terug als hij ligt. ver: hoe ver dat licht reikt (filmpixels), diep: hoeveel donker er bij hem overblijft
+  vuurlicht: { ver: 430, diep: 0.3 },
+  stil: null, adem: null,                          // per versie, hieronder
+  as: { na: 0.5, duur: 2.1, vlok: 2.4 },           // zoveel later dan hij ligt begint hij te verwaaien, zo lang duurt dat, en zo lang zweeft de laatste vlok nog
   schok: [['TA', 0.32, 0.1], ['TX', 0, 0.3], ['TU', 0, 0.2], ['TV', 0, 0.16]] };   // [moment, erna, hoe hard]
+// Twee versies van dezelfde beelden (Tom, 30-12-2026). snel: de fakkel erin, een korte pauze, eruit, voor iedereen (3,4 s vanaf de treffer). lang: met de uitademing en
+// "Moto husema" (8,4 s). Elke versie heeft zijn eigen tijdlijn (regie.json, snel.json), geluid, muziekdemping (stil), ademhaling en duur van de as
+const BRB_VERSIE = {
+  snel: { geluid: 'sounds/vuur/brandbandiet_snel.mp3', stil: { van: 1.08, in: 0.28, tot: 0.16, terug: 0.05 }, adem: [[0, 1], [0, 0]], as: 1.6 },
+  lang: { geluid: 'sounds/vuur/brandbandiet_proef.mp3', stil: { van: 1.6, in: 1.2, tot: 0, terug: 0.05 }, adem: [[2.2, 2.75, 3.1], [0, 0.012, 0]], as: 2.1 } };
+let finVersie = 'snel';                            // welke hierna speelt; in Mwenge 16 te wisselen met 1 en 2 (finToets)
 // Licht houden (Tom, 29-12-2026: "heel vet wel laggy"). De bandiet met zijn vuur wordt niet elk beeld opnieuw opgebouwd maar hz keer per seconde,
 // op twee eigen doeken (finLagen); de vlam zelf heeft toch maar 24 beelden per seconde. zuinig: vanzelf aan met BRB_LICHT, en op elk ander
 // toestel zodra een beeld gemiddeld langer duurt dan traag (finStap).
-const BRB_VAART = { hz: 30, hzZuinig: 20, traag: 1 / 42, vlok: 750, vlokZuinig: 320 };
+const BRB_VAART = { hz: 30, hzZuinig: 20, traag: 1 / 42, vlok: 2100, vlokZuinig: 700 };
 let fin = null;                                    // { J, beeld, soort (soort bandiet naar vel) }: de geladen film
 let finR = null;                                   // { s, soort, m, t, x0, z, ...}: de finisher die nu loopt
 let finKlokT = 0;
@@ -33374,11 +33381,16 @@ function finLaad(){
   if (fin || typeof createImageBitmap !== 'function') return;
   const F = fin = { J: null, beeld: {}, vel: new Map(), gloed: new Map(), zuinig: BRB_LICHT }; laadJsonOpen++;
   const L = ['vlam', 'ribben', 'zwaard', 'zwaard_elite'];
-  fetch(BRB.dir + 'regie.json').then(r => r.ok ? r.json() : Promise.reject(new Error('regie.json ' + r.status)))
-    .then(J => Promise.all([J, Promise.all(L.map(n => finBeeld(n + '.webp'))), finBladen('amir', J.bladen[0]), finBladen('rand', J.bladen[1])]))
-    .then(([J, B, A, R]) => { L.forEach((n, i) => F.beeld[n] = B[i]); return finZacht(B[0], J.vlam).then(Z => { [F.beeld.zacht, F.zacht] = Z; F.amir = A; F.rand = R; F.deeltjes = finDeeltjes(J); F.J = J; }); })
-    .then(() => { F.snd = geluidAan(new Audio()); F.snd.preload = 'auto'; F.snd.src = BRB.geluid; if (F.wacht) for (const w of F.wacht) finVel(...w); })
+  Promise.all(['regie.json', 'snel.json'].map(n => fetch(BRB.dir + n).then(r => r.ok ? r.json() : Promise.reject(new Error(n + ' ' + r.status)))))
+    .then(([J, K]) => Promise.all([[J, { ...J, ...K }], Promise.all(L.map(n => finBeeld(n + '.webp'))), finBladen('amir', J.bladen[0]), finBladen('rand', J.bladen[1])]))
+    .then(([[J, K], B, A, R]) => { L.forEach((n, i) => F.beeld[n] = B[i]); return finZacht(B[0], J.vlam).then(Z => { [F.beeld.zacht, F.zacht] = Z; F.amir = A; F.rand = R; F.versie = { lang: finVersieMaak(J, 'lang'), snel: finVersieMaak(K, 'snel') }; finKies(finVersie, F); }); })
+    .then(() => { if (F.wacht) for (const w of F.wacht) finVel(...w); })
     .catch(e => { meldFout('finisher', 'de brandende bandiet: niet geladen', e); setTimeout(() => { if (fin === F) fin = null; }, 5000); }).finally(() => { laadJsonOpen--; });
+}
+function finVersieMaak(J, v){ const snd = geluidAan(new Audio()); snd.preload = 'auto'; snd.src = BRB_VERSIE[v].geluid; return { J, deeltjes: finDeeltjes(J), snd, midden: null }; }
+function finKies(v, F = fin){                      // zet een versie klaar: de tijdlijn, de vonken en het geluid waar alles hieronder mee tekent
+  if (!F || !F.versie || F.v === v) return;
+  F.v = v; Object.assign(F, F.versie[v]); const B = BRB_VERSIE[v]; BRB.stil = B.stil; BRB.adem = B.adem; BRB.as.duur = B.as;
 }
 const finBladen = (naam, n) => Promise.all(Array.from({ length: n }, (_, i) => finBeeld(naam + '_' + i + '.webp')));   // kleine bladen op volgorde van de film
 const finWeg = V => { if (V) for (const b of V) b.close(); };
@@ -33412,6 +33424,7 @@ function finKan(k, s, schade){
   const soort = finSoort(s); return !!soort && !!finVel(soort);
 }
 function finStart(s){
+  finKies(finVersie);
   const kant = s.x < playerX() ? -1 : 1, J = fin.J;
   finR = { s, soort: finSoort(s), m: -kant, t: J.tijd.TR, x0: world, z: s.joy ? s.maat || 1 : 1, dood: false };   // m: 1 als Amir rechts van hem staat, zoals in de film
   Object.assign(s, { finVast: true, hpBalk: false, knock: 0, flash: 0, inv: 0, face: -kant }); facing = kant;
@@ -33423,7 +33436,7 @@ const finLerp = (t, T, V) => { if (t <= T[0]) return V[0]; for (let i = 1; i < T
 function finRij(t){ const J = fin.J; return J.rij[Math.max(0, Math.min(J.rij.length - 1, Math.floor((t - J.t0) * J.fps + 1e-6)))]; }
 // waar Amir in het level staat: het midden van zijn lijf in de film
 function finAmirX(r, t){
-  const T = fin.J.tijd, a = r.m * finLerp(t, [T.TR, T.EIND], fin.midden || (fin.midden = [T.TR, T.EIND].map(q => { const R = finRij(q), c = fin.J.amir[R[0]]; return R[1] + (c[4] + c[2] / 2) / fin.J.R; }))) / fin.J.vgl;
+  const T = fin.J.tijd, a = r.m * finLerp(t, [T.TR, T.EIND], fin.versie[fin.v].midden || (fin.versie[fin.v].midden = [T.TR, T.EIND].map(q => { const R = finRij(q), c = fin.J.amir[R[0]]; return R[1] + (c[4] + c[2] / 2) / fin.J.R; }))) / fin.J.vgl;
   return r.s.x + a;
 }
 // de klok, op echte tijd; in de pauze staat hij stil, met zijn geluid
@@ -33441,11 +33454,24 @@ function finStap(dt){
   world = r.x0 + (finAmirX(r, r.t) - r.x0) * k;
   if (r.t >= T.EIND) finEinde();
 }
+// Mwenge 16: 1 is de snelle versie, 2 de lange; de keuze geldt vanaf de volgende
+function finToets(e){
+  if (!running || dead || e.repeat || !fin || !finRegel()) return false;
+  const i = ['1', '2'].indexOf(e.key); if (i < 0) return false;
+  e.preventDefault(); finVersie = i ? 'lang' : 'snel'; return true;
+}
+function finHud(){                                 // boven in beeld: de twee versies met hun toets
+  if (!finRegel() || finR || dead) return;
+  const s = Math.max(0.8, Math.min(1.4, H / 720)), b = 116 * s, h = 30 * s, x0 = W / 2 - b, y = 104 * s;
+  ctx.save(); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.globalAlpha = 1; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '700 ' + (15 * s).toFixed(1) + 'px system-ui, sans-serif';
+  ['Fast', 'Long'].forEach((n, i) => { const nu = (finVersie === 'lang') === !!i; ctx.fillStyle = nu ? 'rgba(150,70,20,0.95)' : 'rgba(16,10,14,0.65)'; ctx.fillRect(x0 + i * b + 2, y, b - 4, h); ctx.strokeStyle = nu ? '#ffd84a' : 'rgba(244,234,208,0.5)'; ctx.lineWidth = nu ? 2 * s : 1; ctx.strokeRect(x0 + i * b + 2, y, b - 4, h); ctx.fillStyle = nu ? '#fff4d8' : 'rgba(244,234,208,0.85)'; ctx.fillText((i + 1) + '  ' + n, x0 + (i + 0.5) * b, y + h / 2); });
+  ctx.restore();
+}
 function finUit(){ if (finR){ finR.s.finVast = false; finR = null; } if (fin && fin.snd && !fin.snd.paused) fin.snd.pause(); }
 // klaar: nu pas is hij dood voor het spel (de ronde, de teller, de eindpoort)
 function finEinde(){
   const r = finR, s = r.s, via = tlogVia; finR = null;
-  Object.assign(s, { finVast: false, hp: 0, bloed: false, bloedWacht: false, spuit: null, deadFace: s.face, fin: { soort: r.soort, m: r.m, z: r.z, t: 0, nu: performance.now() } });
+  Object.assign(s, { finVast: false, hp: 0, bloed: false, bloedWacht: false, spuit: null, deadFace: s.face, fin: { soort: r.soort, v: fin.v, m: r.m, z: r.z, t: 0, nu: performance.now() } });
   banSet(s, 'dood'); s.frame = BAN.n.dood - 1; s.klaar = true; s.lig = 0; hits++; hitsEl.textContent = hits;
   invuln = Math.max(invuln, 0.5); invulnStil = Math.max(invulnStil, 0.5); vaReset(); vaSteekAan(false);
   tlogVia = 'fakkel.finisher'; try { banDoodTel(s); } finally { tlogVia = via; }
@@ -33501,39 +33527,58 @@ function finBrand(g, t, b, dx, voor, k0 = 1){      // het vuur over zijn hele li
 // de bandiet zelf op een eigen doek: zijn beeld, de wond, het licht van binnen, het verkolen en de gloeirand; daarna alles buiten zijn omtrek weg
 let finDoek = null, finMasker = null;
 const BRB_VAK = { l: -340, t: -350, b: 580, h: 390 };
-// ---- tot as: zodra hij ligt vreet het vuur hem vanaf de wond op, en hij waait weg ----
+// ---- tot as: zodra hij ligt verwaait hij van zijn voeten naar zijn hoofd in losse vlokken, die met de wind over hem heen omhoog trekken (Tom, 30-12-2026: "bijna zoals bij Avengers") ----
 const finAsP = t => Math.max(0, Math.min(1, (t - fin.J.tijd.TV - BRB.as.na) / BRB.as.duur));      // 0: heel, 1: weg
 const finAsVuur = t => 1 - Math.max(0, Math.min(1, (t - fin.J.tijd.TV - 0.1) / 0.8));              // de vlammen doven eerst
 const FIN_AS_C = 3;                                // een vakje van het masker in filmpixels
-function finAsMaak(bm){                            // een keer, bij het laden (elke soort ligt in dezelfde omtrek). th: wanneer elk vakje verdwijnt, vanaf de wond naar buiten, met een grillige rand
+function finAsMaak(bm){                            // een keer, bij het laden (elke soort ligt in dezelfde omtrek). th: wanneer elk vakje verdwijnt, van zijn voeten naar zijn hoofd, met een losse, grillige rand
   const J = fin.J, rij = finRij(J.tijd.EIND), b = rij[2], wx = rij[7] - rij[3], wy = rij[8], A = {};
   const F = BRB_VAK, w = Math.ceil(F.b / FIN_AS_C), h = Math.ceil(F.h / FIN_AS_C), n = w * h, th = new Float32Array(n), doek = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
   let z = 11; const q = () => (z = (z * 1103515245 + 12345) % 2147483648) / 2147483648;
   const laag = m => { const W2 = Math.ceil(w / m) + 2, G = Float32Array.from({ length: W2 * (Math.ceil(h / m) + 2) }, q); return (x, y) => { const u = x / m, v = y / m, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, k = j * W2 + i; return (G[k] * (1 - a) + G[k + 1] * a) * (1 - b) + (G[k + W2] * (1 - a) + G[k + W2 + 1] * a) * b; }; };
   const L = [laag(11), laag(4), laag(1.5)];
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) th[y * w + x] = .6 * Math.min(1, Math.hypot(F.l + x * FIN_AS_C - wx, F.t + y * FIN_AS_C - wy) / 175) + .4 * (.45 * L[0](x, y) + .33 * L[1](x, y) + .22 * L[2](x, y));
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) th[y * w + x] = .4 * L[0](x, y) + .3 * L[1](x, y) + .3 * L[2](x, y);
   const t = doek().getContext('2d', { willReadFrequently: true }); t.setTransform(1 / FIN_AS_C, 0, 0, 1 / FIN_AS_C, -F.l / FIN_AS_C, -F.t / FIN_AS_C); for (const c of [J.onder[b], b]) if (c >= 0) finCel(t, bm[J.bandietP[c]], J.bandiet[c]); const D = t.getImageData(0, 0, w, h).data, vol = []; for (let i = 0; i < n; i++) if (D[i * 4 + 3] > 130) vol.push(i);
-  A.vlok = []; for (let i = 0; i < (BRB_LICHT ? BRB_VAART.vlokZuinig : BRB_VAART.vlok) && vol.length; i++){ const k = vol[Math.floor(q() * vol.length)], neer = q() < .3; A.vlok.push({ x: F.l + (k % w + q()) * FIN_AS_C, y: F.t + (Math.floor(k / w) + q()) * FIN_AS_C, th: th[k], neer, vx: -(10 + 70 * q()), vy: neer ? 0 : -(6 + 85 * q()), g: (1.5 + 3.6 * q() * q()) * (BRB_LICHT ? 1.45 : 1.12), l: BRB.as.vlok * (.5 + .5 * q()), f: q() * 6.3, d: Math.round(58 + 62 * q()) }); }
+  let x0 = w, x1 = 0; for (const k of vol){ x0 = Math.min(x0, k % w); x1 = Math.max(x1, k % w); }
+  for (let i = 0; i < n; i++) th[i] = .62 * Math.max(0, Math.min(1, (x1 - i % w) / Math.max(1, x1 - x0))) + .38 * th[i];
+  A.vlok = []; for (let i = 0; i < (BRB_LICHT ? BRB_VAART.vlokZuinig : BRB_VAART.vlok) && vol.length; i++){   // groot: een losse schilfer, klein: gruis
+    const k = vol[Math.floor(q() * vol.length)], groot = q() < .3, m = q();
+    A.vlok.push({ x: F.l + (k % w + q()) * FIN_AS_C, y: F.t + (Math.floor(k / w) + q()) * FIN_AS_C, th: th[k], wind: (groot ? 95 : 140) * (.55 + .75 * q()), op: (groot ? 62 : 92) * (.2 + 1.15 * q()),
+      g: (groot ? 2.8 + 3.8 * m * m : .9 + 1.2 * m) * (BRB_LICHT ? 1.35 : 1), plat: .35 + .5 * q(), l: BRB.as.vlok * (.45 + .55 * q()), f: q() * 6.3, draai: (q() - .5) * 7, kl: Math.floor(q() * 4), gloei: q() < .16 });
+  }
   return Object.assign(A, { w, h, th, mask: doek(), gloed: doek(), id: new ImageData(w, h), ig: new ImageData(w, h) });
 }
 function finAsKaart(A, p){                         // het masker en de gloeiende rand van dit moment
   const M = A.id.data, G = A.ig.data, u = p * 1.12 - .06;
-  for (let i = 0, k = 0; i < A.th.length; i++, k += 4){ const d = A.th[i] - u; M[k + 3] = d <= 0 ? 0 : d > .03 ? 255 : d * 8500; const e = d > .085 ? 0 : 1 - Math.max(0, d) / .085; G[k] = 255; G[k + 1] = 90 + 120 * e * e; G[k + 2] = 30 + 60 * e * e; G[k + 3] = 255 * e; }
+  for (let i = 0, k = 0; i < A.th.length; i++, k += 4){ const d = A.th[i] - u; M[k + 3] = d <= 0 ? 0 : d > .03 ? 255 : d * 8500; const e = d > .05 ? 0 : 1 - Math.max(0, d) / .05; G[k] = 235; G[k + 1] = 84 + 70 * e * e; G[k + 2] = 34 + 30 * e * e; G[k + 3] = 150 * e * e; }
   A.mask.getContext('2d').putImageData(A.id, 0, 0); A.gloed.getContext('2d').putImageData(A.ig, 0, 0);
 }
-function finAsTeken(g, t){                         // de vlokken, het stof en het hoopje dat ook wegwaait
-  const A = fin.as, T0 = fin.J.tijd.TV + BRB.as.na, a0 = t - T0; if (!A || a0 <= 0) return;
-  const om = g.getTransform();
-  const hoop = Math.min(1, a0 / .9) * Math.max(0, 1 - Math.max(0, a0 - BRB.as.duur) / 1.2);
-  finVlek(g, -118, -1, 62, 4.5, '86,80,75', .85 * hoop);
-  for (let i = 0; i < 9; i++){ const a = (a0 - i * .13) / 1.25; if (a > 0 && a < 1) finVlek(g, -60 - 17 * ((i * 5) % 9) - 45 * a * a, -14 - 46 * a, 12 + 20 * a, 9 + 15 * a, '104,97,91', .42 * Math.min(1, a / .2) * (1 - a)); }
-  for (const v of A.vlok){
-    const a = a0 - (v.th + .06) / 1.12 * BRB.as.duur; if (a <= 0 || a >= v.l) continue;
-    const u = a / v.l, x = v.x + v.vx * a * (.35 + a) + 5 * Math.sin(a * 5 + v.f), y = v.neer ? Math.min(-1, v.y + 130 * a * a) : v.y + v.vy * a + 4 * Math.sin(a * 6.5 + v.f * 2), k = v.g * (1 - .55 * u), heet = Math.max(0, 1 - a / .28);
-    g.globalAlpha = Math.min(1, (1 - u) * 1.7); g.fillStyle = heet > 0 ? 'rgb(' + Math.round(v.d + (255 - v.d) * heet) + ',' + Math.round(v.d + (130 - v.d) * heet) + ',' + Math.round(v.d * (1 - .6 * heet)) + ')' : 'rgb(' + v.d + ',' + (v.d - 4) + ',' + (v.d - 8) + ')';
-    g.translate(x, y); g.rotate(v.f + a * 3); g.fillRect(-k, -k * .5, 2 * k, k); g.setTransform(om);
+const FIN_AS_KL = ['58,52,48', '82,75,69', '108,100,92', '138,129,119'];
+function finAsTeken(g, t, dx){                        // de vlokken en de sluier van fijn stof. De vlokken gaan per kleur en dekking op een hoop: een paar tekenopdrachten in plaats van tweeduizend
+  const A = fin.as, a0 = t - fin.J.tijd.TV - BRB.as.na; if (!A || a0 <= 0) return;
+  g.save(); g.translate(dx, 0);
+  const D = BRB.as.duur, H = A.hoop || (A.hoop = Array.from({ length: 21 }, () => []));
+  for (let i = 0; i < 16; i++){                    // het stof trekt mee vanaf de plek waar hij op dat moment loslaat
+    const b = i / 15 * D, a = (a0 - b) / 1.7; if (a <= 0 || a >= 1) continue;
+    finVlek(g, 0 - 225 * i / 15 - 150 * a * (.4 + .6 * a), -16 - 62 * a - 8 * Math.sin(i * 2.1), 20 + 38 * a, 9 + 22 * a, '112,103,95', .3 * Math.min(1, a / .18) * Math.pow(1 - a, 1.3));
   }
-  g.globalAlpha = 1;
+  for (const v of A.vlok){
+    const a = a0 - (v.th + .06) / 1.12 * D; if (a <= 0 || a >= v.l) continue;
+    const u = a / v.l, los = a * a / (a + .28);    // eerst laat hij los, dan pakt de wind hem
+    const x0 = v.x - v.wind * los, vl = Math.min(1, a * 1.6);   // vl: de wervels, voor vlokken die bij elkaar zweven gelijk
+    const x = x0 + vl * (9 * Math.sin(x0 * .021 + t * 2.3) + 3 * Math.sin(a * 5 + v.f)), y = Math.min(-1, v.y - v.op * los * (1 + .5 * u) + vl * (11 * Math.sin(x0 * .027 - t * 1.9 + v.f * .25) + 3 * Math.cos(a * 4 + v.f)));
+    const k = v.g * (1 - .6 * u * u), h = v.f + v.draai * los, kant = v.plat * (.35 + .65 * Math.abs(Math.cos(v.f + a * 4.5))), c = Math.cos(h) * k, z = Math.sin(h) * k;
+    const heet = v.gloei && a < .42, d = heet ? 0 : u < .55 ? 0 : u < .75 ? 1 : u < .88 ? 2 : 3;
+    H[heet ? 16 + Math.min(4, Math.floor(a / .42 * 5)) : v.kl * 4 + d].push(x, y, c, z, kant);
+  }
+  H.forEach((L, i) => {
+    if (!L.length) return;
+    g.fillStyle = i >= 16 ? 'rgb(' + (250 - 32 * (i - 16)) + ',' + (150 - 20 * (i - 16)) + ',' + (62 + 2 * (i - 16)) + ')' : 'rgb(' + FIN_AS_KL[i >> 2] + ')'; g.globalAlpha = i >= 16 ? .9 : [.95, .7, .42, .18][i % 4];
+    g.beginPath();
+    for (let j = 0; j < L.length; j += 5){ const x = L[j], y = L[j + 1], c = L[j + 2], z = L[j + 3], p = L[j + 4]; g.moveTo(x - c, y - z); g.lineTo(x + z * p + c * .2, y - c * p + z * .2); g.lineTo(x + c, y + z); g.lineTo(x - z * p * .8 - c * .3, y + c * p * .8 - z * .3); }
+    g.fill(); L.length = 0;
+  });
+  g.restore();
 }
 function finBandiet(bm, rij, t, onder, R){          // R: beeldpunten per filmpixel
   const p = finAsP(t), na = 1 - finAsVuur(t), J = fin.J, T = J.tijd, dx = 0, A = fin.as, F = BRB_VAK, b = rij[2], c = J.bandiet[b], u = J.onder[b] >= 0 && onder ? J.bandiet[J.onder[b]] : null;
@@ -33548,7 +33593,7 @@ function finBandiet(bm, rij, t, onder, R){          // R: beeldpunten per filmpi
     d.globalAlpha = .8 * kr * finLerp(t, [T.TV, T.EIND], [1, .6]) * (1 - .8 * na) * (.85 + .15 * Math.sin(t * 7)); if (fin.rand[J.bandietP[b]]) finCel(d, fin.rand[J.bandietP[b]], c, dx, 0, .5); d.globalAlpha = 1; d.globalCompositeOperation = 'source-over';   // de gloeiende rand
     if (J.soort[b] === 'c' && J.beeld[b] >= 60) for (const o of [11, 13]) if (t > T.TX + .2){ const ox = rij[o] - rij[3] + dx; finGloed(d, ox, rij[o + 1], 6, '255,170,60', .9 * (1 - na)); finGloed(d, ox, rij[o + 1], 2.6, '255,245,200', 1 - na); }
   }
-  if (na > 0){ d.globalCompositeOperation = 'source-atop'; d.globalAlpha = .62 * na; d.fillStyle = 'rgb(116,109,103)'; d.fillRect(F.l, F.t, F.b, F.h); d.globalAlpha = 1; d.globalCompositeOperation = 'source-over'; }   // grijs: as
+  if (na > 0){ d.globalCompositeOperation = 'source-atop'; d.globalAlpha = .5 * na; if (u) finCel(d, bm[J.bandietP[J.onder[b]]], u, dx); finCel(d, bm[J.bandietP[b]], c, dx); d.globalCompositeOperation = 'saturation'; d.globalAlpha = .85 * na; d.fillStyle = '#777'; d.fillRect(F.l, F.t, F.b, F.h); d.globalCompositeOperation = 'source-atop'; d.globalAlpha = .45 * na; d.fillStyle = 'rgb(122,113,104)'; d.fillRect(F.l, F.t, F.b, F.h); d.globalAlpha = 1; d.globalCompositeOperation = 'source-over'; }   // grijs als as, met zijn tekening er nog in
   const op = Math.min(1, .35 + (t - T.TR) / .8), nag = finLerp(t, [T.TR, T.TD, T.TH - .6, T.TH, T.TX - .25, T.TX, T.TX + .3, T.TS], [1, .7, .75, .3, .3, 1.1, .6, .3]) * (1 - na);   // de wond
   if (t < T.TU) finVlek(d, wx + 1, wy, 5 + 5 * op, 8 + 8 * op, '26,14,12', .8 * op); else finVlek(d, wx, wy, 8, 9, '20,11,10', .95);
   finGloed(d, wx - 1, wy, 10 + 8 * op, '255,96,18', .9 * fl * nag); finGloed(d, wx, wy, 5 + 2 * op, '255,205,90', .85 * fl * nag);
@@ -33593,12 +33638,18 @@ function finZwaard(g, soort, ez, zh, t){            // het zwaard op de grond; h
   const a = finLerp(t, [fin.J.tijd.TV + BRB.as.na + .7, fin.J.tijd.TV + BRB.as.na + 1.7], [1, 0]); if (a <= 0) return;
   g.save(); g.globalAlpha *= a; g.translate(-20 + 8 * ez, -105 + 107 * ez * ez - 6 * ez); g.transform(-Math.cos(zh), -Math.sin(zh), -Math.sin(zh), Math.cos(zh), 0, 0); g.scale(.68, .68); g.drawImage(soort === 'elite' ? fin.beeld.zwaard_elite : fin.beeld.zwaard, -85, -17); g.restore();
 }
+// het donker over het level: overal even diep, tot hij brandt; dan is het om hem heen licht van het vuur, dat flakkert
+function finDonker(g, r, t, x, y, f){
+  const T = fin.J.tijd, L = BRB.vuurlicht, k = Math.min(1, (t - T.TX) / .12) * (.93 + .05 * Math.sin(t * 23) + .04 * Math.sin(t * 37 + 1)); if (t <= T.TX) return '#000';
+  const m = g.getTransform(), w = finRij(t), px = m.a * (x + w[7] * r.m * f) + m.e, py = m.d * (y - 90 * f) + m.f, v = g.createRadialGradient(px, py, 0, px, py, Math.max(1, L.ver * f * m.a * (.6 + .4 * k)));
+  v.addColorStop(0, 'rgba(0,0,0,' + (1 - (1 - L.diep) * k).toFixed(3) + ')'); v.addColorStop(.3, 'rgba(8,2,0,' + (1 - .5 * k).toFixed(3) + ')'); v.addColorStop(.65, 'rgba(8,2,0,' + (1 - .15 * k).toFixed(3) + ')'); v.addColorStop(1, '#000'); return v;
+}
 function finTeken(cx, scale, groundY){
   const r = finR; if (!r || !fin || !fin.J) return;
-  const J = fin.J, T = J.tijd, t = r.t, s = r.s, rij = finRij(t), g = ctx, f = finMaat(), D = finLerp(t, [T.TR, T.TR + .1, T.TD, T.TB, T.TH, T.TX - .02, T.TX + .02, T.TX + .25, T.TS, T.TV + .3, T.EIND], [1, .66, .46, .34, .2, .18, .74, .55, .62, .92, 1]);
+  const J = fin.J, T = J.tijd, t = r.t, s = r.s, rij = finRij(t), g = ctx, f = finMaat(), D = finLerp(t, [T.TR, T.TR + .1, T.TD, T.TB, T.TH, T.TX, T.TX + .3, T.TS, T.TV, T.EIND], [1, .66, .46, .34, .2, .18, .2, .24, .34, 1]);
   const W_ = q => { const R = finRij(q); return [R[7] * r.z, R[8] * r.z]; }, fl = .82 + .18 * Math.sin(t * 47), inb = t < T.TU + .035, rnd = () => Math.random() * 2 - 1;
   g.save();
-  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1 - D; g.fillStyle = '#000'; g.fillRect(0, 0, g.canvas.width, g.canvas.height); g.restore();
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1 - D; g.fillStyle = finDonker(g, r, t, cx + (s.x - world), groundY - (s.base || 0) * scale, f); g.fillRect(0, 0, g.canvas.width, g.canvas.height); g.restore();
   g.translate(cx + (s.x - world), groundY - (s.base || 0) * scale); g.scale(f * r.m, f);
   g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'low';   // de vellen staan al bijna op schermmaat
   const w = W_(t), c = J.amir[rij[0]], b = rij[2], schud = t >= T.TD && t < T.TS ? rnd() * 1.3 * finLerp(t, [T.TD, T.TX, T.TX + .1, T.TS], [.4, 1.1, 1.7, 1]) : t >= T.TW && t < T.TD ? rnd() * finLerp(t, [T.TW, T.TA, T.TD], [.2, .9, .5]) : 0;
@@ -33625,18 +33676,19 @@ function finTeken(cx, scale, groundY){
     }
     if (vh > 1){ finVlam(g, kx, ky + 5, vh, t); finGloed(g, kx, ky - 18, 62 * vh / 78, '255,130,40', .2 * fl); }
   };
-  g.save(); g.scale(r.z, r.z); finLaagTeken(g, lagen, 1, dx); finAsTeken(g, t); g.restore();
+  g.save(); g.scale(r.z, r.z); finLaagTeken(g, lagen, 1, dx); finAsTeken(g, t, dx); g.restore();
   if (!inb) { g.save(); g.translate(fx, fy); g.rotate(hr); g.scale(J.vgl, J.vgl); if (im) g.drawImage(im, -I.g[0], -I.g[1], I.w, I.h); g.restore(); }
   if (t < T.TX + .1){                              // kleine vlammen om de steel in de wond
     const k = finLerp(t, [T.TA, T.TD, T.TH - .6, T.TH, T.TX - .25, T.TX - .05, T.TX + .05], [1, .55, .6, .1, .1, .7, 1.2]);   // in de stilte houdt ook het vuur zijn adem in
     [[13, 8, 40, 0, 20], [3, 10, 30, .31, -16], [24, 9, 26, .57, 40]].forEach(([ox, oy, hh, ph_, hk], i) => finVlam(g, w[0] + ox, w[1] + oy, hh * k * (1 + .16 * Math.sin(t * 37 + i * 2)), t * 1.4 + ph_, .95 * k, hk)); finGloed(g, w[0] + 8, w[1], 58, '255,120,35', .42 * fl * k);
   }
   achter();
-  const vx = r.voet = ax + (c[4] + c[2] / 2) / J.R; g.save(); g.translate(vx, 0); g.rotate(finLerp(t, ...BRB.leun) * Math.PI / 180); g.scale(1, 1 + finLerp(t, ...BRB.adem)); g.translate(-vx, 0);   // vanaf zijn voeten
+  const vx = r.voet = ax + (c[4] + c[2] / 2) / J.R; g.save(); g.translate(vx, 0); g.scale(1, 1 + finLerp(t, ...BRB.adem)); g.translate(-vx, 0);   // vanaf zijn voeten
   finCel(g, fin.amir[J.amirP[rij[0]]], c, ax);                // Amir, en de kalebas aan zijn gordel
   { const trap = kalTrap(), K = va.data.items.kalebas_dicht, ki = va.item['kalebas_dicht' + (trap ? '_' + trap : '')], bk = trap ? KAL.buik : 1; g.save(); g.translate(ax + c[6], c[7]); g.rotate(.07); g.scale(J.vgl, J.vgl); if (imgReady(ki)) g.drawImage(ki, -71 * K.s - K.w * (bk - 1) / 2, -70 * K.s, K.w * bk, K.h); g.restore(); }
   g.restore();
-  if (t > T.TX) finGloed(g, w[0] - 10, w[1] - 30, 210, '255,125,40', .4 * Math.min(1, (t - T.TX) / .35) * (.9 + .1 * Math.sin(t * 29)) * finLerp(t, [T.TV, T.EIND], [1, .6]));   // de gloed van het vuur over hen allebei
+  if (t > T.TX) finGloed(g, w[0] - 10, w[1] - 30, 210, '255,125,40', .4 * Math.min(1, (t - T.TX) / .35) * (.9 + .1 * Math.sin(t * 29)) * finLerp(t, [T.TV, T.EIND], [1, 0]));   // de gloed van het vuur over hen allebei
+  if (t > T.TX){ const k = Math.min(1, (t - T.TX) / .25) * (.88 + .08 * Math.sin(t * 23) + .06 * Math.sin(t * 37 + 1)) * finLerp(t, [T.TS, T.TV, T.EIND], [1, .8, 0]); finVlek(g, w[0], 6, 330, 34, '255,120,40', .42 * k, true); finGloed(g, w[0], w[1] - 10, 380, '255,105,30', .22 * k); }   // en over de grond
   finLos(g, r, t, W_, rij);
   if (t < T.TR + T.HS){ const k = 1 - (t - T.TR) / T.HS; finGloed(g, w[0] + 4, w[1], 26 + 20 * (1 - k), '255,235,190', .95 * k); finGloed(g, w[0] + 4, w[1], 80, '255,150,60', .45 * k); }   // de flitsen
   if (t >= T.TX && t < T.TX + .12){ const k = .9 * (1 - (t - T.TX) / .12); finGloed(g, w[0], w[1], 60, '255,235,190', .95 * k); finGloed(g, w[0], w[1], 170, '255,160,70', .5 * k); }
@@ -33649,9 +33701,9 @@ function finLos(g, r, t, W_, rij){
   // de stoom: twee stralen uit zijn neus, met kracht schuin naar beneden (Tom, 30-12-2026); ze remmen af en lossen op, ze stijgen niet
   if (t > T.TB + .4 && t < T.TH + .5) for (let n = 0; n < 44; n++){
     const t0 = T.TB + .42 + n * .018, a = t - t0, u = a / .6; if (u <= 0 || u >= 1 || zuinig && n % 2) continue;
-    const [nx, ny, rn] = J.neus[n % J.neus.length], lh = finLerp(t0, ...BRB.leun) * Math.PI / 180, x = nx - r.voet, y = ny * (1 + finLerp(t0, ...BRB.adem));   // zijn neus beweegt mee met zijn lijf
+    const [nx, ny, rn] = J.neus[n % J.neus.length], x = nx, y = ny * (1 + finLerp(t0, ...BRB.adem));   // zijn neus beweegt mee met zijn lijf
     const kracht = 1 - .45 * n / 44, h = 1.02 + (n % 2 ? .13 : -.13) + (rn - 2.5) * .03, d = 78 * kracht * (1 - Math.pow(1 - u, 2.4));   // h: hoek onder de horizon
-    finGloed(g, r.voet + x * Math.cos(lh) - y * Math.sin(lh) - 2 - Math.cos(h) * d, x * Math.sin(lh) + y * Math.cos(lh) + 2 + Math.sin(h) * d, 1.3 + 8 * Math.pow(u, .9), '214,204,196', .2 * (zuinig ? 1.6 : 1) * kracht * Math.min(1, a / .03) * Math.pow(1 - u, 1.1));
+    finGloed(g, x - 2 - Math.cos(h) * d, y + 2 + Math.sin(h) * d, 1.3 + 8 * Math.pow(u, .9), '214,204,196', .2 * (zuinig ? 1.6 : 1) * kracht * Math.min(1, a / .03) * Math.pow(1 - u, 1.1));
   }
   for (const [t0, r0, lv, dx, st, dk, ks] of Q.rook){ const b = (t - t0) / lv; if (zuinig && nr++ % 2 || b < 0 || b >= 1) continue; const p = W_(t0), a = Math.min(1, b / .15) * Math.pow(1 - b, 1.2) * (t0 < T.TU ? .12 : .22) * ks * (zuinig ? 1.7 : 1), v = t0 > T.TR + .15 ? Math.round((225 - 95 * dk) / 24) * 24 : 238; finVlek(g, p[0] + 3 + (dx + 14) * b * b * 1.6 + (3 + 9 * b) * Math.sin(t * 2.6 - b * 5 + dx * .08), p[1] - 6 - st * Math.pow(b, .85), r0 * (1 + 3.4 * b), r0 * (1 + 3 * b), v + ',' + (v - 6) + ',' + (v - 12), a); }
   for (const [t0, wie, ox, rr] of Q.stof){ const b = (t - t0) / .42; if (b < 0 || b >= 1) continue; const R = finRij(t0), x = (wie ? R[1] + 265 : R[3] - 40) + ox + 18 * b; finVlek(g, x, -3 - 15 * b, rr + 13 * b, rr * .6 + 8 * b, '184,140,102', .36 * Math.pow(1 - b, 1.3)); }
@@ -33663,8 +33715,11 @@ function finLos(g, r, t, W_, rij){
   for (const [t0, h, v, lv] of Q.vonk){ const b = t - t0; if (b < .05 || b >= lv) continue; const p = W_(Math.min(t0, T.TU)), P = z => [p[0] + Math.cos(h) * v * z, p[1] - Math.sin(h) * v * z + 420 * z * z]; finVonk(V, P(b), P(Math.max(0, b - .028)), 1 - b / lv); } finVonken(g, V, 1.4);
 }
 // na de finisher: de laatste as waait weg terwijl de speler alweer loopt, en dan is hij er niet meer
-function finLijkTeken(s, scale, cx, voeten){
+function finLijkTeken(s, scale, cx, voeten){       // met de versie waarin hij stierf: er kan intussen een andere lopen
   if (!fin || !fin.J) return false;
+  const nu = fin.v; finKies(s.fin.v); try { return finLijkBeeld(s, scale, cx, voeten); } finally { finKies(nu); }
+}
+function finLijkBeeld(s, scale, cx, voeten){
   const L = s.fin, J = fin.J, T = J.tijd, nu = performance.now(); if (!paused) L.t += Math.min(.05, (nu - L.nu) / 1000); L.nu = nu;
   const t = T.EIND + L.t, rij = finRij(T.EIND), g = ctx, f = finMaat();
   const a = fin.snd; if (a && paused && !a.paused){ a.pause(); L.stil = true; } else if (a && !paused && L.stil){ L.stil = false; a.play().catch(() => {}); }   // het geluid van de as loopt nog
@@ -33672,7 +33727,7 @@ function finLijkTeken(s, scale, cx, voeten){
   g.save(); g.translate(cx + (s.x - world), voeten); g.scale(f * L.m, f);
   finZwaard(g, L.soort, 1, 0, t); g.scale(L.z, L.z);
   finVlek(g, -118 + rij[3], 3, 94, 6, '40,22,18', .5 * (1 - finAsP(t)));
-  finLaagTeken(g, finLagen(L.soort, rij, t, false), 1, rij[3]); finAsTeken(g, t);
+  finLaagTeken(g, finLagen(L.soort, rij, t, false), 1, rij[3]); finAsTeken(g, t, rij[3]);
   g.restore(); return true;
 }
 // Mwenge 16: Joyembe loopt het testlevel in zodra je bij zijn plek bent (vuur.finJoy), zonder zijn twee wachten en met minder levens
@@ -35190,7 +35245,8 @@ const ROSA = { dir: 'design/raaf/', tik: 0.042,   // een vleugelbeeld (s)
   stok: { staan: [34, -8], ...Object.fromEntries(['idle', 'idle_in', 'idle_draai', 'rennen', 'sluipen', 'springen'].map(n => [n, [45, -11]])), bukken: [36, -24], flinch: [36, -29] },   // met de stokken: haar poten vanaf het amulet, in pixels van een beeld van 511 breed
   // de jager (Tom, 29-12-2026: een rare ring). Afstanden in Amir, tijden in s. eerst: na het opvliegen de eerste duik; koel: tussen twee duiken; schade: een derde van
   // de zware klap; rust: zo lang is wie hij raakt uit zijn slag (elites en bazen niet); baan: zijn rondje om Amir [breed, hoogte, op en neer, rondjes per s]
-  jaag: { bereik: 5, eerst: 1, koel: 6, schade: 0.35, duw: 160, rust: 0.6, weg: 1.1, baan: [1.7, 1.68, 0.13, 0.15],
+  // schuin: zo hoog hangt hij voor de duik; dak: zoveel blijft zijn midden onder een plafond (zijn vleugels); krap: is het plafond lager, dan blijft hij op de schouder (raafDak)
+  jaag: { bereik: 5, eerst: 1, koel: 6, schade: 0.35, duw: 160, rust: 0.6, weg: 1.1, baan: [1.7, 2.45, 0.13, 0.15], schuin: 1.98, dak: 0.27, krap: 1.75,
           aanloop: 0.55, opzij: 1.15, duik: 0.46, klap: 0.13, klim: 0.8, land: 1, bocht: 0.7, maat: 57 / 96, mens: 0.86, laag: 0.42,
           kra: { 7: 1, 11: 2, 16: 1 }, geluid: { kra: 0.55, op: 0.5, roep: 0.6, duik: 0.45 } } };
 let rosa = null, sbRaaf = false;                    // { im, data }
@@ -35289,13 +35345,22 @@ function rosaRaak(k, o){                            // de klap van zijn klauwen
   raafVeren(rosaJ, 5);
   koeKlink('raaf/schrikroep', J.geluid.duik, rosaJ.x, 1.12); rosaJ.duiken++;
 }
+// het plafond hier, in Amir boven groundY: de plafondlijn of de onderkant van een zwevende laag boven Amir. In een kamer met diepte is er geen ruimte om te vliegen
+function raafDak(x){
+  if (kamerNu() || hvAan() && hvGKamer()) return 0;
+  const r = 0.9 * CHAR_H; let d = plafondMin(x - r, x + r);
+  for (const z of zweefList()) if (!z.dun && x + r > z.l && x - r < z.r && ph < z.onder - 2 && z.onder < d) d = z.onder;
+  return d / CHAR_H;
+}
 function rosaJaagStap(dt){
   if (!rosaAan() || pvp){ if (rosaJ.fase !== 'zit') rosaJaagWeg(); return; }
   if (rosaJ.lv !== level){ rosaJ.lv = level; rosaJaagWeg(); }
   if (!rosaImgs) rosaBeeldLaad(); if (!raafMeta || !raafJaag.meta || dt <= 0) return;
   const ac = geluidAc(); if (ac && ac.state === 'running') koeGeluidLaad(ac);
   const R = rosaJ, J = ROSA.jaag, A = islotA(), D = Math.min(dt, 0.05), px = playerX(), voet = ph * nowScale(), G = J.geluid, naar = f => { R.fase = f; R.t = 0; R.van = [R.x, R.h]; };
-  const L = dead ? [] : rosaProoien(), S = raafMeta.sets.schrik; R.t += D; R.tik += D; R.bocht += D; R.koel -= D; R.stil = L.length ? 0 : R.stil + D;
+  // ruimte: van Amirs voeten tot het plafond, boven hem en boven de raaf; top: zo hoog mag zijn midden; hoog en deint: zijn rondje, onder een laag plafond lager en vlakker
+  const ruimte = Math.min(raafDak(world), raafDak(world + (rosaZit() ? 0 : R.x - px))) - ph / CHAR_H, top = Math.max(1.1, ruimte - J.dak), hoog = Math.min(J.baan[1], top), deint = Math.min(J.baan[2], Math.max(0, top - hoog));
+  const L = dead || ruimte < J.krap ? [] : rosaProoien(), S = raafMeta.sets.schrik; R.t += D; R.tik += D; R.bocht += D; R.koel -= D; R.stil = L.length ? 0 : R.stil + D;
   raafVerenStap(R, D, A); { const g = rosaZit() || R.fase === 'land' && R.los > 0 ? 0 : 1; R.groei = Math.max(0, Math.min(1, (R.groei || 0) + (g ? D / JOY.rosaLeven.groei : -D / 0.25))); }
   R.balk += ((rosaZit() || R.fase === 'land' ? 1 : 0) - R.balk) * Math.min(1, D * 6);
   if (R.fase === 'zit'){
@@ -35314,8 +35379,8 @@ function rosaJaagStap(dt){
   if (R.fase === 'cirkel' || R.fase === 'aanloop'){
     // zijn rondje: een punt loopt een platte acht om Amir en hij vliegt er met een veer achteraan. In de aanloop hangt hij stil boven zijn prooi in en stijgt
     let dx, dh; const o = R.prooi && R.prooi[1];
-    if (R.fase === 'aanloop' && o){ dx = vsLijfX(o) - R.kant * J.opzij * A; dh = Math.max(voet, (o.base || 0) * nowScale()) + (J.baan[1] + 0.3) * A; }   // schuin boven hem, zodat hij een echte duik maakt
-    else { R.hoek += D * 6.2832 * J.baan[3] * (R.stil > J.weg ? 1.6 : 1); R.zacht = Math.max(0, (R.zacht || 0) - D); dx = px + Math.cos(R.hoek) * J.baan[0] * A; dh = voet + (J.baan[1] + Math.sin(2 * R.hoek) * J.baan[2]) * A; }
+    if (R.fase === 'aanloop' && o){ dx = vsLijfX(o) - R.kant * J.opzij * A; dh = Math.max(voet, (o.base || 0) * nowScale()) + Math.min(J.schuin, top) * A; }   // schuin boven hem, zodat hij een echte duik maakt
+    else { R.hoek += D * 6.2832 * J.baan[3] * (R.stil > J.weg ? 1.6 : 1); R.zacht = Math.max(0, (R.zacht || 0) - D); dx = px + Math.cos(R.hoek) * J.baan[0] * A; dh = voet + (hoog + Math.sin(2 * R.hoek) * deint) * A; }
     const w = 5.5 - 3.3 * Math.min(1, (R.zacht || 0) / 1.4); R.vx += (w * w * (dx - R.x) - 2 * w * R.vx) * D; R.vh += (w * w * (dh - R.h) - 2 * w * R.vh) * D; R.x += R.vx * D; R.h += R.vh * D;
     if (R.fase === 'cirkel'){
       const k = Math.sign(-Math.sin(R.hoek + 1.2 * J.baan[3])); if (R.t > 0.35 && k && k !== R.kant && R.bocht > J.bocht){ R.kant = k; R.bocht = 0; }   // hij begint te draaien net voor het eind van zijn rondje
@@ -35332,16 +35397,16 @@ function rosaJaagStap(dt){
     const u = Math.min(1, R.t / J.duik), e = u * u * (1.6 - 0.6 * u), bx = vsLijfX(o) - R.kant * 0.24 * A, bh = rosaKop(k, o) + 0.08 * A, x0 = R.x, h0 = R.h;
     R.x = R.van[0] + (bx - R.van[0]) * (0.35 * u + 0.65 * e); R.h = R.van[1] + (bh - R.van[1]) * e; R.vx = (R.x - x0) / D; R.vh = (R.h - h0) / D;
     if (u >= 1){ naar('klap'); R.vorig = o; rosaRaak(k, o); }
-  } else if (R.fase === 'klap'){ if (o && mpcLeeft(o)) R.x += (vsLijfX(o) - R.kant * 0.24 * A - R.x) * Math.min(1, D * 12); if (R.t >= J.klap){ R.vx = R.kant * 0.7 * A; R.vh = 0.4 * A; naar('klim'); } }
-  else if (R.fase === 'klim'){                       // over hem heen omhoog, en zijn rondje weer in vanaf waar hij is
-    R.vx += (R.kant * 1.5 * A - R.vx) * Math.min(1, D * 5); R.vh += (1.9 * A * (1 - R.t / J.klim * 0.7) - R.vh) * Math.min(1, D * 6); R.x += R.vx * D; R.h += R.vh * D;
-    if (R.t >= J.klim || R.h > voet + (J.baan[1] + 0.2) * A){ R.prooi = null; R.hoek = Math.acos(Math.max(-1, Math.min(1, (R.x - px) / (J.baan[0] * A)))) * (R.kant > 0 ? -1 : 1); naar('cirkel'); }
-  } else if (R.fase === 'land'){                     // in een boog naar zijn schouder, waar Amir ook heen loopt
+  } else if (R.fase === 'klap'){ if (o && mpcLeeft(o)) R.x += (vsLijfX(o) - R.kant * 0.24 * A - R.x) * Math.min(1, D * 12); if (R.t >= J.klap){ R.vx = R.kant * 0.1 * A; R.vh = 1.5 * A; naar('klim'); } }
+  else if (R.fase === 'klim'){                       // eerst steil omhoog, dan pas over hem heen, en zijn rondje weer in vanaf waar hij is
+    const q = Math.min(1, R.t / 0.45); R.vx += (R.kant * 1.5 * q * q * A - R.vx) * Math.min(1, D * 5); R.vh += (2.6 * A * (1 - R.t / J.klim * 0.7) - R.vh) * Math.min(1, D * 9); R.x += R.vx * D; R.h = Math.min(R.h + R.vh * D, voet + top * A);
+    if (R.t >= J.klim || R.h >= voet + Math.min(hoog + 0.1, top - 0.02) * A){ R.prooi = null; R.hoek = Math.acos(Math.max(-1, Math.min(1, (R.x - px) / (J.baan[0] * A)))) * (R.kant > 0 ? -1 : 1); naar('cirkel'); }
+  } else if (R.fase === 'land'){                     // van achter Amir naar zijn schouder: eerst zakken, dan onder de levensbalk door naar binnen
     if (!R.schouder || dead){ naar('cirkel'); return; }
     if (L.length && R.t < 0.4 * J.land){ R.koel = Math.max(R.koel, 0.6); naar('cirkel'); return; }
-    const T = J.land + Math.min(0.8, Math.abs(R.van[0] - px) / (8 * A)), u = Math.min(1, R.t / T), e = u * u * (3 - 2 * u), doel = R.schouder, m = nowScale() * rosaMaat(), x0 = R.x, h0 = R.h;
+    const T = J.land + Math.min(0.8, Math.abs(R.van[0] - px) / (8 * A)), u = Math.min(1, R.t / T), z = Math.min(1, u / 0.8), eh = z * z * (3 - 2 * z), ex = Math.pow(u, 1.5) * (2.5 - 1.5 * u), doel = R.schouder, m = nowScale() * rosaMaat(), x0 = R.x, h0 = R.h;
     if (R.t <= D && R.bocht > J.bocht){ const z = Math.abs(doel[0] - R.x) > 0.7 * A ? Math.sign(doel[0] - R.x) : facing === 1 ? 1 : -1; if (z !== R.kant){ R.kant = z; R.bocht = 0; } }
-    R.x = R.van[0] + (doel[0] - R.van[0]) * e; R.h = R.van[1] + (doel[1] + 100 * m - R.van[1]) * e + Math.sin(Math.PI * u) * 0.16 * A; R.vx = (R.x - x0) / D; R.vh = (R.h - h0) / D;
+    R.x = R.van[0] + (doel[0] - R.van[0]) * ex; R.h = R.van[1] + (doel[1] + 100 * m - R.van[1]) * eh; R.vx = (R.x - x0) / D; R.vh = (R.h - h0) / D;
     R.los = Math.max(0, (u - 0.72) / 0.28); if (R.los > 0) R.kant = facing === 1 ? 1 : -1;   // los: zo ver is hij met neerzetten
     if (u >= 1){ naar('zit'); R.kraN = 0.7; rosaNu.lucht = 0; rosaNu.dicht = 0; }
   }
@@ -68030,7 +68095,7 @@ function wardKeusStap(){
 }
 // de toetsen in het keuzemenu (uit de toetsen van het spel, net na het buitvenster): 1, 2, 3 kiest, Escape is niet nu
 function wardKeusToets(e){
-  if (robToets(e)) return true;
+  if (robToets(e) || finToets(e)) return true;
   if (!wardKeusAan) return false;
   const i = ['1', '2', '3'].indexOf(e.key);
   if (i >= 0){ e.preventDefault(); wardKies(WARD.slangen[i]); return true; }
@@ -107003,7 +107068,7 @@ function loop(now){
     }
     wardkTeken(groundY, scale, cx);                // de krachten van het amulet, uit de borst van wie het draagt (WARDK)
     ruimteOpen();                                  // de balkjes en teksten mogen wel over de muur
-    if (!exeAmirWeg() && stadTrapAlfa() > 0.5 && !kwOpTrap()) { const bt = pbox.t - (rosaAan() ? ROSA.balk * rosaJ.balk * CHAR_H * scale : 0); amirHpBalk(pcx, bt, scale); vsBalk(pcx, bt, scale); vsStatusTeken(pcx, bt, scale); robHud(); }   // met de raaf iets hoger, zodat zijn vleugels vrij blijven
+    if (!exeAmirWeg() && stadTrapAlfa() > 0.5 && !kwOpTrap()) { const bt = pbox.t - (rosaAan() ? ROSA.balk * rosaJ.balk * CHAR_H * scale : 0); amirHpBalk(pcx, bt, scale); vsBalk(pcx, bt, scale); vsStatusTeken(pcx, bt, scale); robHud(); finHud(); }   // met de raaf iets hoger, zodat zijn vleugels vrij blijven
     if (!exeAmirWeg()) bomAmirTeken(pcx, pbox.t, scale);   // Y: de Rosa Jihad Bomber 3 s boven zijn hoofd (BOMMER)
     if (!exeAmirWeg()){ dazedTeken(pcx, pbox.t, scale); reinaBangTeken(pcx, pbox.t, scale); ontwTekstTeken(pcx, pbox.t, scale); }
     if (pvp && pvp.coop && pvp.mij != null) reiAgStreepTeken(pvp.mij, pcx, pbox.t - CHAR_H * scale * 0.2, scale);   // Reinier koos mij net (REI.aggro)   // "Dazed" boven zijn hoofd (DAZED)   // Amir zijn levens boven zijn hoofd (met hpBalk), na de vijanden zodat niets eroverheen tekent
