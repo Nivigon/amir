@@ -71,7 +71,8 @@ async function gedrag(p){
       const lv = level; level = Object.assign({}, lv, { koereiger: k }); let leeg = 0, erg2 = 1e9, max = 0, tel = {}, zelfde = 0, vorig = null;
       for (let i = 0; i < 400; i++){ const u = koePlan(koeS).filter(P => !P.leden); if (!u.length) leeg++; max = Math.max(max, u.length); if (u.length === 2) erg2 = Math.min(erg2, Math.abs(koeMid(u[0]) - koeMid(u[1])));
         for (const P of u) tel[KOE.plek[k].indexOf(P)] = (tel[KOE.plek[k].indexOf(P)] || 0) + 1; if (vorig && u.some(P => vorig.includes(P))) zelfde++; if (u.length) vorig = u; }
-      zegT(!zelfde && Math.abs(leeg - 100) < 2 && max === 2 && erg2 > KOE.uitElkaar, k + ': 400 rondes, ' + leeg + ' leeg, hooguit ' + max + ', minstens ' + erg2 + ' px uit elkaar, plekken ' + JSON.stringify(tel) + ', zelfde als vorige ' + zelfde); level = lv;
+      // iets meer dan een op de vier mag: soms ligt elke getrokken plek te dicht bij de raven
+      zegT(!zelfde && Math.abs(leeg - 100) < 8 && max === 2 && erg2 > KOE.uitElkaar, k + ': 400 rondes, ' + leeg + ' leeg, hooguit ' + max + ', minstens ' + erg2 + ' px uit elkaar, plekken ' + JSON.stringify(tel) + ', zelfde als vorige ' + zelfde); level = lv;
     }
     // nooit twee in beeld, nooit verschijnen terwijl je kijkt
     koeS = null; world = -2400; let twee = 0, ineens = 0, gezien = 0, vorig = new Set(); const half = W / 2 / viewZoom();

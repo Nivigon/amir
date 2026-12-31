@@ -2,8 +2,28 @@
 
 De klap die een bandiet zou doden, wordt een korte film in het spel. Code: de sectie "de brandende bandiet" (`BRB`, `fin...`).
 
-**Stand (29-12-2026):** alleen in het testlevel **Mwenge 16: Burning bandit** (`VUUR_16`, `vuur.finisher: 'altijd'`), daar elke keer.
-Tom keurt eerst hoe het voelt en klinkt. Nog niet in Survival, Co-op of een gewoon level.
+**Stand (31-12-2026):** in het testlevel **Mwenge 16: Burning bandit** (`VUUR_16`, `vuur.finisher: 'altijd'`) elke keer, en in Survival, Co-op en de episodes af en toe
+(`finPotje`, `BRB_BEURT`). Niet in het Duel.
+
+## In Survival en Co-op
+
+Tom, 31-12-2026: de snelle in Co-op, de trage in solo; "in beide gevallen moet het wel afgesteld staan dat het leuk en vet is maar niet irritant is". Solo staat het spel even stil.
+
+| | solo | samen |
+| --- | --- | --- |
+| versie | lang (8,4 s) | snel (3,4 s) |
+| de wereld | staat stil, ook de rondes en de deuren (`finR.vries`, `pvpStap`) | loopt door; Amir staat vast en is onraakbaar |
+| laatste van de ronde | de eerste keer altijd, daarna 1 op 2 | altijd |
+| midden in het gevecht | 1 op 12, hooguit eens per 2 ronden | 1 op 8, alleen als er binnen 3 Amir niemand anders bij hem staat |
+
+- Nooit twee keer in een ronde (een level van een episode telt als een ronde). De kansen zijn knikkerzakken (`ardhiKnikker`), en er wordt pas getrokken als het echt zou kunnen (`finKan`).
+- Alleen op vlakke grond (`finVlak`): op een trap zou de bandiet zweven. Alleen de klap met de fakkel, op de gewone bandiet, de chaser, de zwarte bandiet en Joyembe.
+- De film laadt tijdens het spelen, niet achter het laadscherm (`finWarm`). Is hij er nog niet, dan is het een gewone kill.
+- **Outfits:** de film is geschilderd in Baobab Smoke. `finKleed` kleurt zijn bladen een keer om met de zonekaarten `zone_<n>.png` (`tools/brandbandiet/zones.py`, opnieuw draaien na `bak.py`, `stil.py` of `ogen.py`).
+- **Het netwerk:** de host beslist. Een gast stuurt met zijn klap mee of hij zelf kan (`fk`, `finZelf`); de host stuurt `fin` (welke vijand, welke speler, welke kant, laatste van de ronde) en iedereen
+  speelt de film zelf af: mijn eigen in `finR`, die van een teamgenoot in `finA`. Hij is pas dood als de film bij de host klaar is, op naam van wie hem deed, dus de ronde wacht vanzelf. `s.fin` (de as) gaat niet over de lijn.
+- **Wat een teamgenoot ziet** (`BRB_ANDER`): de hele film op zijn plek, terwijl hij gewoon doorspeelt. Bij de laatste van de ronde wordt zijn beeld wat donkerder en trilt het licht mee; midden in het gevecht niet, en dan is het geluid zachter. Buiten beeld hoort hij niets.
+- Testen: `node tools/brandbandiet_test.js - 4` (solo) en `node tools/mptest.js --vuur gast --spelers 2 --deel finisher --soorten bandiet` (ook met `--vuur host`).
 
 ## Twee versies: snel en lang (`BRB_VERSIE`)
 
