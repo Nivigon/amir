@@ -73913,6 +73913,10 @@ function vhnVlak(n, A, b, h, P, st, kl, bl){         // een zachte lichtbundel, 
   for (const [p, a] of st) q.addColorStop(p, 'rgba(' + kl + ',' + a + ')'); g.filter = 'blur(' + bl * K + 'px)'; g.fillStyle = q; g.beginPath(); for (const [x, y] of P) g.lineTo(x * K, y * K); g.fill();
   return (vhnVlakC[s] = c);
 }
+function vhnBoven(m, t){                             // boven de plaat loopt alles gespiegeld door: met de zoom van 1536 breed zag je de schacht recht afgesneden
+  const y = m.y(VHN.lagen.achter[1]), h = 1.5 * m.A; ctx.save(); ctx.beginPath(); ctx.rect(m.x(m.l) - 20, y - h, (m.r - m.l) * m.A + 40, h + 0.5); ctx.clip();
+  ctx.transform(1, 0, 0, -1, 0, 2 * y); vhnLaag('achter', m); vhnBundel(m, t); ctx.restore();
+}
 function vhnBundel(m, t){                            // het daglicht uit de schacht, met stofjes
   if (m.r < 11.2) return;
   const kl = '255,232,192', st = k => [[0, 0.26 * k], [0.35, 0.2 * k], [0.75, 0.1 * k], [1, 0]];
@@ -73957,7 +73961,7 @@ function vhnTeken(groundY, scale, cx){               // in plaats van vhkTeken
   if (imgReady(tafel)) ctx.drawImage(tafel, m.x(T[0]), m.y(T[1]), T[2] * m.A, T[3] * m.A);
   const md = vhIm('design/stad/binnen/spul_dadels'), M = VHN.mand; if (J.set === 'buit' && imgReady(md)){ const h = M[2] * md.naturalHeight / md.naturalWidth; ctx.drawImage(md, m.x(M[0]), m.y(M[1] - h), M[2] * m.A, h * m.A); }   // zijn mand staat op tafel
   if (J.y > VHN.tafelNa && J.y <= 5.78) vhnJalusi(m, groundY, scale, cx);
-  vhnLaag('achter', m); if (vhnS.poort) vhpAchter(m); vhkVerf(m, t, vhnVerf()); vhnLamp(m, t); vhnRatTeken(m, 'voor'); vhnLamp(m, t, true); vhnBundel(m, t); vhnGloed(m);
+  vhnLaag('achter', m); if (vhnS.poort) vhpAchter(m); vhkVerf(m, t, vhnVerf()); vhnLamp(m, t); vhnRatTeken(m, 'voor'); vhnLamp(m, t, true); vhnBundel(m, t); vhnBoven(m, t); vhnGloed(m);
   ctx.restore();
 }
 function vhnVerf(){ return vhnVerf.l || (vhnVerf.l = VKELDER.verf.map((q, i) => ({ ...q, x: VHN.verf[i][0], kleur: VHN.verf[i][1], van: VHN.verfVan, tot: q.tot + VHN.verfTot }))); }
