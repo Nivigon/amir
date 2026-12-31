@@ -1936,6 +1936,68 @@ def plafond(lv, sp):
                            % (s['k'], n0(ruimte)))
 
 
+# savannelevels van voor 31-12-2026 zonder plantVoet: die meldt het script alleen met -v. Een nieuw level hoort het te hebben.
+def _plantvoet_oud():
+    pad = os.path.join(HIER, 'plantvoet_oud.json')
+    with open(pad, encoding='utf-8') as f:
+        return set(json.load(f))
+
+
+# van waar tot waar de stam (of de grasstrook) in zijn plaat de grond raakt, als deel van de breedte, met breedte / hoogte van
+# de plaat ervoor; gemeten op de plaat zelf. Een nieuwe boom hoort hier ook in.
+VOET_IN_PLAAT = {
+    'acacia': (2.564, 0.481, 0.520), 'acacia_hoog': (1.170, 0.459, 0.539), 'acacia_scheef': (1.314, 0.116, 0.226),
+    'acacia_jong': (1.325, 0.480, 0.561), 'baobab_groot': (0.981, 0.336, 0.701), 'baobab_kaal': (0.848, 0.311, 0.696),
+    'dood_hoog': (1.011, 0.324, 0.562), 'dood_stomp': (0.598, 0.250, 0.843), 'dood_breed': (1.198, 0.385, 0.663),
+    'gras_c': (1.611, 0.202, 0.794),
+}
+
+
+def _voet_van(o, spel):
+    r, a, b = VOET_IN_PLAAT[o['k']]
+    w = spel.PROPS[o['k']]['h'] * (o.get('s') or 1) * spel.CHAR_H * spel.scale * r
+    if o.get('f'):
+        a, b = 1 - b, 1 - a
+    return o['x'] + (a - 0.5) * w, o['x'] + (b - 0.5) * w
+
+
+@regel('op de grond')
+def op_de_grond(lv, sp):
+    """Een plant groeit uit de grond (Tom, 31-12-2026: een boomvoet die onder het gras uitkwam). Vier dingen: het level
+    heeft plantVoet (PLANTVOET), een plant staat met zijn voet niet half over de rand van een terras, en een lagere laag
+    houdt onder de hogere op (eindigen ze samen, dan steekt zijn kant er als een blok onderuit), en
+    de lage grasstrook gras_c ligt niet voor een stam: dan lijkt de boom onder het gras vandaan te komen."""
+    d = lv.d
+    if not d.get('savGrond') or d.get('stad'):
+        return
+    planten = [o for o in d.get('props') or [] if (sp.PROPS.get(o.get('k')) or {}).get('veg') and not o.get('v')]
+    if planten and not d.get('plantVoet'):
+        zeg = info if d.get('name') in _plantvoet_oud() else letop
+        yield zeg(planten[0]['x'], 'savannelevel met planten zonder plantVoet: true: de voeten staan op de grond geplakt')
+    for o in planten:
+        voet = sp.prop_halfw(o) * 0.3                   # de stam of het hart van de pol, niet de kruin
+        for t in lv.terraces:
+            for rand in (t['l'], t['r']):
+                if t.get('grond') and not t.get('opstap') and abs(o['x'] - rand) < voet and lv.terrein(rand - 3) != lv.terrein(rand + 3):
+                    yield letop(o['x'], "'%s' staat met zijn voet over de rand van een terras op %s" % (o['k'], n0(rand)))
+    if not d.get('plantVoet'):
+        return                                          # de oude levels: hun terrassen staan vast
+    voeten = [(o, _voet_van(o, sp)) for o in planten if o['k'] in VOET_IN_PLAAT]
+    for g, (gl, gr) in voeten:
+        for o, (l, r) in voeten:
+            if g['k'] == 'gras_c' and o['k'] != 'gras_c' and gl < r and gr > l:
+                yield letop(g['x'], "de grasstrook 'gras_c' ligt voor de stam van '%s' op %s: neem daar gras_a of gras_b, of schuif hem weg"
+                            % (o['k'], n0(o['x'])))
+    for t in lv.terraces:
+        for h in lv.terraces:
+            if h is t or not (t.get('grond') and h.get('grond')) or t.get('opstap') or h['h'] <= t['h'] or t['h'] <= 0:
+                continue
+            for kant in ('l', 'r'):
+                if abs(t[kant] - h[kant]) < 60:
+                    yield letop(t[kant], 'de laag van %s hoog eindigt samen met die van %s: laat de lage eerder ophouden, onder de hoge'
+                                % (n0(t['h']), n0(h['h'])))
+
+
 @regel('terrassen')
 def terrassen(lv, sp):
     """Elke trede omhoog moet met een sprong te halen zijn (SPRONG_H: 200 op 60 beelden per

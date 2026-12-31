@@ -38,6 +38,10 @@ rond een gang onder de grond (zie "hoogteverschil onder de grond"), of er na een
 volgende skelet staat (`speer na een rune`), en met `valschade` of Amir
 de vallen langs de route overleeft. Daarnaast kijkt het of elk konvooi van The Heist (`HEIST.puzzels`) minstens twee hyena's aan de dissel heeft (een plek in `KV.trekZone`), anders FOUT (`heist_trekkers`; ook met het filter `heist`), en of de set voor vier spelers (`HEIST.vier`) klopt: trekkers, plaatsing, twee karren, hooguit 22 tegelijk en het cijfer in de band (`nakijk` in `tools/heist_vier.py`).
 
+**Op de grond** (`op de grond`): een savannelevel met planten hoort `plantVoet: true` te hebben, een plant staat niet met zijn voet over
+de rand van een terras, `gras_c` ligt niet voor een stam (`VOET_IN_PLAAT`, een nieuwe boom hoort daarbij), en een lagere laag houdt
+niet samen met een hogere op. Het beeld zelf ziet het script niet: loop het level ook af.
+
 **De sprong.** `JUMP_V` en `GRAVITY` geven op papier 208, maar het spel rekent per beeld (eerst
 de zwaartekracht, dan de hoogte), en dan komt hij lager uit: op 60 beelden per seconde 200, op het
 traagste toestel (het spel neemt hoogstens 0,05 seconde per beeld) 184. Gemeten: een trede van
