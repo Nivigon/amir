@@ -139,6 +139,8 @@ zegt `design/tutorial/gids/gids.json` welk frame van de gids erbij hoort. Kop in
   (`gidsVol`). Stof bij de afzet en de landing, en bij een landing van minstens `GIDS.geluid.landMin` hoog een plof
   (`bavland.mp3`, zoals de chaser); bij de rol het rolgeluid en het stof van `ROL_STOF`. Tot 31-12-2026 was het de renlus van
   Amir, zacht en op Amirs ritme: die hoorde Tom niet, en sluipen en omdraaien waren stil.
+- Kreun bij elke afzet, ook bij het klimmen en in de race (`GIDS.kreun`, `gidsKreunKijk`, `sounds/gids_sprong.mp3`): het hardst op
+  het moment dat hij loskomt, niet als hij net praat. Bij de duikrol geen kreun, wel het rolgeluid van Amir, even hard als bij hem.
 - **Hij kijkt naar Amir (31-12-2026).** Het spoor laat hem na elk stuk naar rechts kijken, maar bij een station met `vrij` mag Amir
   hem voorbij. In rust draait hij daarom naar Amir toe (`gidsKijkStap`, `GIDS.kijk`): `draai_b` gespiegeld naar links, `draai`
   naar rechts, daarna de idle en de gebaren ongespiegeld (`gidsKant`). Een gebaar rondt hij eerst af (hand omlaag), een knik of

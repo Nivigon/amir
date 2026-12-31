@@ -42045,7 +42045,9 @@ const GIDS = { src: 'design/tutorial/gids/gids.json', fps: { idle: 12 }, pas: 34
   lucht: { sprong: [[0, 16], [0.2, 21], [0.42, 26], [0.58, 40], [0.72, 66], [1, 76]],   // strekken, kort intrekken op de top, benen omlaag
            groot: [[0, 2], [0.45, 12], [0.7, 24], [1, 36]] },                           // de sprintsprong: gestrekt, dan intrekken voor de landing
   kop: 1.02,
-               geluid: { vol: 350, ver: 1900, rol: 0.7, land: 0.75, landMin: 12 },   // tot `vol` eenheden van je af klinkt hij voluit, bij `ver` is hij stil; land: de plof bij de landing (bavland.mp3), alleen na een sprong van minstens landMin hoog
+               geluid: { vol: 350, ver: 1900, rol: 1, land: 0.75, landMin: 12 },   // tot `vol` eenheden van je af klinkt hij voluit, bij `ver` is hij stil; land: de plof bij de landing (bavland.mp3), alleen na een sprong van minstens landMin hoog
+               // zijn kreun bij elke afzet (Tom koos "Sprong 7", 31-12-2026): piek s in het bestand klinkt hij het hardst, en dat valt op het loskomen
+               kreun: { src: 'sounds/gids_sprong.mp3', vol: 1, piek: 0.06 },
                // zijn voetstappen: op welk beeld een voet neerkomt, en hoe hard (per animatie); iets lager dan die van Amir (toon)
                stap: { toon: 0.92, op: { ren: [7, 19], sluip: [1, 18, 38], draai: [3, 13], draai_b: [5, 16] }, vol: { ren: 0.85, sluip: 0.4, draai: 0.45, draai_b: 0.45 } },
                // de gebaren bij het praten: frames van het vel omhoog (`op`), heen en weer zolang hij praat (`houd`, fps) en terug (`neer`).
@@ -42214,7 +42216,7 @@ function gidsNu(){
 }
 // hoe hard je hem hoort: dichtbij vol, verder weg zachter
 function gidsVol(x){ const g = GIDS.geluid; return Math.max(0, Math.min(1, (g.ver - Math.abs(x - world)) / (g.ver - g.vol))); }
-let gidsStapSnd = null, gidsRolSnd = null, gidsLandSnd = null;
+let gidsKreunSnd = null, gidsStapSnd = null, gidsRolSnd = null, gidsLandSnd = null;
 // Een voetstap als een voet neerkomt: een losse stap uit de renlus van Amir (ANDRE.stappen, zoals bij Andre en Jalusi).
 // Vroeger was het de renlus zelf, zacht en op Amirs ritme: die hoorde je niet, en bij omdraaien en sluipen was hij stil.
 function gidsStapKijk(v, anim, af, x){
@@ -42232,6 +42234,21 @@ function gidsStapKijk(v, anim, af, x){
   try { a.currentTime = van - 0.01; } catch (e) {}
   a.volume = Math.min(1, vol * P.piek / piek); a.play().catch(() => {});
 }
+// Zijn kreun bij de afzet. Hij begint GIDS.kreun.piek s eerder dan het loskomen, dus het spoor wordt zo ver vooruit gelezen. Niet als hij
+// net praat (een mond), en een keer per sprong (m.kreunAf: het spoorbeeld waarop hij loskomt).
+function gidsKreunKijk(x){
+  const m = mentor, K = GIDS.kreun;
+  if (!gidsKreunSnd) gidsKreunSnd = banStemmen(K.src, 2);           // al bij het begin van de les, dan is het bestand op tijd binnen
+  if (m.seg < 0){ m.kreunAf = null; return; }
+  const rij = m.spoor.segs[m.seg].f, nu = Math.floor(m.f), tot = Math.min(rij.length - 1, Math.floor(m.f + K.piek * MENTOR.fps * m.tempo));
+  for (let i = Math.max(1, nu); i <= tot; i++){
+    if (!rij[i - 1][8] || rij[i][8] || m.kreunAf === i) continue;
+    m.kreunAf = i;
+    const vol = K.vol * gidsVol(x);
+    if (vol > 0.02 && !gidsStemBezig()) banStemSpeel(gidsKreunSnd, Math.min(1, vol));
+    return;
+  }
+}
 function gidsFx(dt){
   if (!gidsKlaar()) return;
   const m = mentor, f = mentorFrame(), [anim, af] = gidsNu();
@@ -42240,6 +42257,7 @@ function gidsFx(dt){
   if (v) m.renD = (m.renD || 0) + Math.abs(x - v.x);             // afgelegde afstand, voor de renlus (gidsRenFrame)
   if (!v) return;
   if (grond) gidsStapKijk(v, anim, af, x);
+  gidsKreunKijk(x);
   if (v.grond && !grond) puffWorld(x, 4, 0, 0.8, h);                                   // de afzet
   if (v.grond && !grond) m.luchtTop = h;
   if (!grond) m.luchtTop = Math.max(m.luchtTop || h, h);
