@@ -391,7 +391,14 @@ dat kwam terug als hij even niet spuwde. En hij hield met het Chromebook-profiel
 - **Met de kleine spriteset** (Chromebook-profiel, weinig geheugen) stelt hij zijn beelden samen op 60% (`VA_K`). Er zijn geen bestanden in `klein/`.
 - **De schaduw** (`amirSilhouet`) wordt voor hem ook bijgesneden bewaard (`sx`, `sy`).
 - **Proef**: `node tools/vuur_licht_test.js [--cb] [--shots map]`: de beelden en schaduwen gelijk aan een vol doek, het geheugen, en de Blast na 12 s rust.
-- **Nog open**: niet gemeten op een echte Chromebook. De vlam met zijn 26 plakken (`VL.plak`) kan daar nog lichter als de testerlog erom vraagt.
+- **De vlam op de fakkel vooraf klaar** (31-12-2026, `VL.bak`, `vlVlamBeeld`, `vlVlamGebakken`). Aanleiding: lag in Kofara (testlog 30-12-2026 23:49). Op Toms computer
+  kostte Torch er 18 ms per beeld (43 fps) en de stokken 13 ms (52 fps). De vlam (2 lagen van `VL.plak` plakken) werd elk beeld opnieuw opgebouwd. Nu staat elke
+  stand een keer op een eigen doekje: het beeld van de clip, de hoek, de lengte, de maat en de kleur, hooguit 900 (zo'n 50 MB; de langst ongebruikte gaat eruit). Wat
+  tussen twee standen zit draait en rekt hij bij. Een nieuwe stand krijgt niet meer plakken dan zijn bocht vraagt (`knik`, `vlHoek`), want in een slag of ren komt er
+  vaak een stand bij. `VL.bak.aan = false` geeft de oude weg, om te vergelijken. Zonder grafische kaart, per vlam: oud 2 tot 3 ms, een nieuwe stand 1,3 ms, een
+  bewaarde 0,3 ms. In het begin is bij slaan en rennen drie kwart nog nieuw; hoe langer je speelt, hoe minder. Alleen de verhouding telt; op een echte computer nog niet gemeten.
+  De treffer (`vlPlof`) bouwt nog wel elk beeld op.
+- **Nog open**: niet gemeten op een echte Chromebook.
 
 ## De naslepende vlam (`VL`, 24-12-2026)
 
