@@ -4588,7 +4588,7 @@
       <span class="hint">Game speed slows down the whole game, walking speed only Amir.
         Your jump always keeps the same distance, so you can still clear every ravine.
         Size only changes how big everything is drawn.</span>
-      <button id="pzbeeld">Picture: automatic</button>
+      <button id="pzbeeld">Resolution: automatic</button>
       <span class="hint">Sharp always draws at full resolution. Automatic keeps the picture sharp and
         only lowers the resolution when your device cannot keep up. Smooth draws lighter, for
         a slow machine.</span>
@@ -5147,7 +5147,7 @@ const TAAL_NL = {
   'Game speed': 'Tempo van het spel', "Amir's walking speed": 'Looptempo van Amir', 'Size of the picture': 'Formaat van het beeld',
   'Game speed slows down the whole game, walking speed only Amir. Your jump always keeps the same distance, so you can still clear every ravine. Size only changes how big everything is drawn.':
     'Tempo vertraagt het hele spel, looptempo alleen Amir. Je sprong houdt altijd dezelfde afstand, dus je blijft elk ravijn halen. Formaat verandert alleen hoe groot alles getekend wordt.',
-  'Picture: automatic': 'Beeld: automatisch', 'Picture: automatic (smooth)': 'Beeld: automatisch (soepel)', 'Picture: sharp': 'Beeld: scherp', 'Picture: smooth': 'Beeld: soepel',
+  'Resolution: automatic': 'Resolutie: automatisch', 'Resolution: automatic (smooth)': 'Resolutie: automatisch (soepel)', 'Resolution: sharp': 'Resolutie: scherp', 'Resolution: smooth': 'Resolutie: soepel',
   'Sharp always draws at full resolution. Automatic keeps the picture sharp and only lowers the resolution when your device cannot keep up. Smooth draws lighter, for a slow machine.':
     'Scherp tekent altijd op volle resolutie. Automatisch houdt het beeld scherp en verlaagt de resolutie alleen als je toestel de beelden niet haalt. Soepel tekent lichter, voor een trage machine.',
   'Turn music on': 'Muziek aan', 'Turn music off': 'Muziek uit', 'Music not available': 'Muziek niet beschikbaar', 'Back to default': 'Terug naar standaard',
@@ -6272,11 +6272,36 @@ function beeldKeuze(){                 // 'auto' | 'groot' | 'klein', zoals opge
 // tekenvlakken met alleen een rand); de kleine set scheelt in een potje Co-op zo'n 550 MB. Safari en Firefox melden het
 // niet, daar blijft de oude keuze.
 const BEELD_WEINIG_GB = 4;
+// Brave meldt het geheugen met opzet onjuist: standaard een willekeurige waarde van 4 tot het echte, en nooit minder dan 4. Een 4
+// zegt daar dus niets, en Tom kreeg op 1920 breed de kleine set, die daar 1,6 keer opgerekt werd (31-12-2026: Amir en de gids
+// korrelig). In Brave telt een 4 daarom niet op een scherm van minstens `breed` echte pixels. Is het toestel toch te licht, dan
+// zakt het vanzelf terug (beeldTerug, `dagen` lang): de pagina liep vast (het merkteken `bezig` in sessionStorage is er dan na het
+// herladen nog, want pagehide kwam niet), de videochip startte opnieuw (chipEerder) of Automatisch zakte naar Soepel (perfTick).
+// De keuze van de speler (amir.beeld) gaat altijd voor.
+const BEELD_BRAVE = { breed: 1600, sleutel: 'amir.beeldterug', bezig: 'amir.beeldbezig', dagen: 30 };
+function beeldTeLicht(){ try { return Date.now() - (+localStorage.getItem(BEELD_BRAVE.sleutel) || 0) < BEELD_BRAVE.dagen * 864e5; } catch (e) { return false; } }
+function beeldTerug(){ if (beeldGok) try { localStorage.setItem(BEELD_BRAVE.sleutel, String(Date.now())); } catch (e) {} }   // de volgende start met de kleine set
+function beeldBraveGroot(){
+  const breed = Math.max(screen.width || 0, window.outerWidth || 0) * (window.devicePixelRatio || 1);
+  return !!navigator.brave && breed >= BEELD_BRAVE.breed && !beeldTeLicht() && !chipEerder();
+}
 function beeldAuto(){
   const grof = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
   const kort = Math.min(screen.width || 0, screen.height || 0) < 600;
   const gb = navigator.deviceMemory;
-  return (grof && kort) || (gb && gb <= BEELD_WEINIG_GB) ? 'klein' : 'groot';
+  if (grof && kort) return 'klein';
+  return gb && gb <= BEELD_WEINIG_GB && !beeldBraveGroot() ? 'klein' : 'groot';
+}
+let beeldGok = false;                  // de grote set terwijl de browser weinig geheugen meldt (BEELD_BRAVE): dan let het vangnet op
+if (!CB_AAN && beeldKeuze() === 'auto' && navigator.deviceMemory <= BEELD_WEINIG_GB && beeldAuto() === 'groot'){
+  beeldGok = true;
+  try {
+    if (sessionStorage.getItem(BEELD_BRAVE.bezig) && !document.wasDiscarded){ beeldTerug(); beeldGok = false; }   // de vorige keer liep hij vast
+    const zet = () => { try { sessionStorage.setItem(BEELD_BRAVE.bezig, '1'); } catch (e) {} };
+    const weg = () => { try { sessionStorage.removeItem(BEELD_BRAVE.bezig); } catch (e) {} };
+    weg();
+    if (beeldGok){ zet(); addEventListener('pagehide', weg); addEventListener('pageshow', e => { if (e.persisted) zet(); }); }
+  } catch (e) {}
 }
 const BEELD = CB_AAN ? 'klein' : beeldKeuze() === 'auto' ? beeldAuto() : beeldKeuze();   // wat er nu geladen wordt (het Chromebook-profiel altijd klein)
 const KLEIN = BEELD === 'klein' ? 'klein/' : '';                       // voorvoegsel voor de families met een kleine set
@@ -33497,7 +33522,8 @@ function vgSlagStap(){                             // de snelle fakkel loopt via
 // naar karakters/amir/vuur/brandbandiet/: regie.json zegt per 1/60 s waar alles staat, in filmpixels ten opzichte van de voeten van de bandiet
 // (hij kijkt naar rechts, Amir staat rechts van hem; aan de andere kant is alles gespiegeld). Vuur, gloed, stoom, vonken en rook tekent het spel zelf.
 // Zolang hij duurt staat de wereld stil (dt 0) en is Amir onraakbaar. De dood telt pas als de film klaar is (finEinde, banDoodTel): een ronde of een
-// level kan dus niet eerder aflopen. Nu alleen met vuur.finisher in een level: 'altijd' (Mwenge 16). Nog niet in Co-op en Survival.
+// level kan dus niet eerder aflopen. Met vuur.finisher in een level: 'altijd' (Mwenge 16). In Survival, Co-op en de episodes (finPotje) af en toe, zie BRB_BEURT:
+// alleen de lange, met een stilstaande wereld; samen de snelle, terwijl het spel doorloopt en iedereen hem ziet (finA).
 const BRB_LICHT = CB_AAN || KLEIN;                 // het Chromebook-profiel of de kleine spriteset: de vellen op 55%, minder rook en vlokken
 const BRB = { dir: 'karakters/amir/vuur/brandbandiet/' + (BRB_LICHT ? 'licht/' : ''), schuif: 0.11, vel: { as: '_as', elite: '_elite', joyembe: '_joyembe' },
   dichtbij: 9,                                     // zoveel Amir ver: dan pakt hij het vel van deze soort bandiet vast uit
@@ -33520,22 +33546,32 @@ let finVersie = 'snel';                            // welke hierna speelt; in Mw
 // toestel zodra een beeld gemiddeld langer duurt dan traag (finStap).
 const BRB_VAART = { hz: 30, hzZuinig: 20, traag: 1 / 42, vlok: 2100, vlokZuinig: 700 };
 let fin = null;                                    // { J, beeld, soort (soort bandiet naar vel) }: de geladen film
-let finR = null;                                   // { s, soort, m, t, x0, z, ...}: de finisher die nu loopt
+let finR = null;                                   // { s, soort, m, t, x0, z, p, vries, laatst, ...}: mijn finisher die nu loopt. vries: de wereld staat stil
+let finA = null;                                   // hetzelfde, van een teamgenoot in Co-op: ik zie hem en speel gewoon door
+// Hoe vaak, zodat het een traktatie blijft (Tom, 31-12-2026: "leuk en vet maar niet irritant"). [raak, knikkers] uit een zak (ardhiKnikker). laatst: hij is de laatste
+// van de ronde (de eerste keer van een potje altijd); tussen: midden in het gevecht, hooguit eens per zoveel ronden (rust; een level van een episode is een ronde).
+// ruim: samen loopt het gevecht door, dus dan alleen als er binnen zoveel Amir niemand anders bij je staat
+const BRB_BEURT = { solo: { laatst: [1, 2], tussen: [1, 12], rust: 2, ruim: 0 }, samen: { laatst: [1, 1], tussen: [1, 8], rust: 1, ruim: 3 } };
+// wat een teamgenoot ervan merkt: bij de laatste van de ronde wat donkerder en zachter mee, midden in het gevecht geen donker beeld.
+// midden: hoe donker het dan bij de speler zelf wordt, want om hem heen wordt doorgevochten
+const BRB_ANDER = { donker: 0.45, midden: 0.65, vol: 0.5, volTussen: 0.3, schok: 0.35 };
 let finKlokT = 0;
 function finRegel(){ const v = vsVeld(); return v && !sandbox && v.finisher || null; }
+function finPotje(){ return !sandbox && mpCoopAan() && mpVuurIemand(); }   // Survival, Co-op en de episodes, met een vuurspuwer in het team
+const finDeze = s => finR && finR.s === s ? finR : finA && finA.s === s ? finA : null;
 function finSoort(s){ const v = banVariant(s); return v === 'as' ? 'as' : v === 'joyembe' ? 'joyembe' : v === true ? 'elite' : v ? null : 'gewoon'; }   // null: deze (Duinwacht, sparringpartner) heeft er geen beelden voor
 function finBeeld(naam){                           // een vel, uitgepakt buiten de hoofddraad (de browser gooit een gewoon plaatje na een paar seconden weer weg)
   return fetch(BRB.dir + naam).then(r => r.ok ? r.blob() : Promise.reject(new Error(naam + ' ' + r.status))).then(b => createImageBitmap(b));
 }
-function finLaad(){
+function finLaad(stil){                            // stil: tijdens het spelen, zonder dat het laadscherm erop wacht
   if (fin || typeof createImageBitmap !== 'function') return;
-  const F = fin = { J: null, beeld: {}, vel: new Map(), gloed: new Map(), zuinig: BRB_LICHT }; laadJsonOpen++;
+  const F = fin = { J: null, beeld: {}, vel: new Map(), gloed: new Map(), zuinig: BRB_LICHT }; if (!stil) laadJsonOpen++;
   const L = ['vlam', 'ribben', 'zwaard', 'zwaard_elite'];
   Promise.all(['regie.json', 'snel.json'].map(n => fetch(BRB.dir + n).then(r => r.ok ? r.json() : Promise.reject(new Error(n + ' ' + r.status)))))
     .then(([J, K]) => Promise.all([[J, { ...J, ...K }], Promise.all(L.map(n => finBeeld(n + '.webp'))), finBladen('amir', J.bladen[0]), finBladen('rand', J.bladen[1])]))
     .then(([[J, K], B, A, R]) => { L.forEach((n, i) => F.beeld[n] = B[i]); return finZacht(B[0], J.vlam).then(Z => { [F.beeld.zacht, F.zacht] = Z; F.amir = A; F.rand = R; F.versie = { lang: finVersieMaak(J, 'lang'), snel: finVersieMaak(K, 'snel') }; finKies(finVersie, F); }); })
     .then(() => { if (F.wacht) for (const w of F.wacht) finVel(...w); })
-    .catch(e => { meldFout('finisher', 'de brandende bandiet: niet geladen', e); setTimeout(() => { if (fin === F) fin = null; }, 5000); }).finally(() => { laadJsonOpen--; });
+    .catch(e => { meldFout('finisher', 'de brandende bandiet: niet geladen', e); setTimeout(() => { if (fin === F) fin = null; }, 5000); }).finally(() => { if (!stil) laadJsonOpen--; });
 }
 function finVersieMaak(J, v){ const snd = geluidAan(new Audio()); snd.preload = 'auto'; snd.src = BRB_VERSIE[v].geluid; return { J, deeltjes: finDeeltjes(J), snd, midden: null }; }
 function finKies(v, F = fin){                      // zet een versie klaar: de tijdlijn, de vonken en het geluid waar alles hieronder mee tekent
@@ -33543,10 +33579,11 @@ function finKies(v, F = fin){                      // zet een versie klaar: de t
   F.v = v; Object.assign(F, F.versie[v]); const B = BRB_VERSIE[v]; BRB.stil = B.stil; BRB.adem = B.adem; BRB.as.duur = B.as;
 }
 const finBladen = (naam, n) => Promise.all(Array.from({ length: n }, (_, i) => finBeeld(naam + '_' + i + '.webp')));   // kleine bladen op volgorde van de film
-const finWeg = V => { if (V) for (const b of V) b.close(); };
+const finWeg = V => { if (V) for (const b of V) if (b) b.close(); };
 function finLaadLevel(lv){
   if (lv && lv.vuur && lv.vuur.finisher){ finLaad(); if ((lv.spawns || []).some(s => (s.kind || s.k) === 'bandiet')) finVel('gewoon', true); return; }
-  if (fin){ for (const n in fin.beeld) if (fin.beeld[n].close) fin.beeld[n].close(); finWeg(fin.amir); finWeg(fin.rand); for (const V of fin.vel.values()) finWeg(V.bm); fin = null; }   // samen tientallen MB: niet mee naar een ander level
+  if (finPotje()) return;                          // komt vanzelf, tijdens het spelen (finWarm)
+  if (fin){ for (const n in fin.beeld) if (fin.beeld[n].close) fin.beeld[n].close(); finWeg(fin.amir); finWeg(fin.rand); if (fin.kleed) for (const K of fin.kleed.values()) finWeg(K.bm); for (const V of fin.vel.values()) finWeg(V.bm); fin = null; }   // samen tientallen MB: niet mee naar een ander level
 }
 function finVel(soort, poort){                     // het vel van een soort bandiet: twee tegelijk uitgepakt, de langst niet gebruikte gaat weg
   if (!fin) return null;
@@ -33559,27 +33596,95 @@ function finVel(soort, poort){                     // het vel van een soort band
     .catch(e => { F.vel.delete(soort); meldFout('finisherVel', 'de brandende bandiet: geen vel ' + soort, e); }).finally(() => { if (poort) laadJsonOpen--; });
   return null;
 }
-function finInBeeld(soort){ return !!finR && finR.soort === soort || bandieten.some(s => s.fin && s.fin.soort === soort && s.state === 'dood'); }
+// Amir in de film draagt Baobab Smoke; voor een andere outfit worden zijn bladen een keer omgekleurd met de zonekaarten (tools/brandbandiet/zones.py),
+// in reepjes tussen de beelden door. Samen alleen de bladen van de snelle versie. Geeft de bladen, of null zolang ze nog niet klaar zijn
+const BRB_KLEED = { ref: [118, 112, 76, 226, 204, 170], rij: BRB_LICHT ? 80 : 120 };   // ref: hoe licht elke zone in de film is, zie tools/brandbandiet/zones.py
+function finKleed(kl){
+  if (!fin || !fin.J) return null; if (!kl || kl.id === VUUR_OUTFIT.lijst[0].id) return fin.amir;
+  const M = fin.kleed || (fin.kleed = new Map()), K = M.get(kl.id); if (K) return K.klaar ? K.bm : null;
+  const F = fin, N = { bm: [], klaar: false }, J = pvp && !pvp.solo ? F.versie.snel.J : F.versie.lang.J, L = [...new Set(J.rij.map(r => J.amirP[r[0]]))]; M.set(kl.id, N);
+  const wacht = () => new Promise(k => setTimeout(k, 12)), kleur = new Map(VUUR_OUTFIT.kaart.map((q, i) => [q[0] >> 6 << 4 | q[1] >> 6 << 2 | q[2] >> 6, i]));
+  (async () => {
+    for (const i of L){
+      const Z = await finBeeld('zone_' + i + '.png'); if (fin !== F){ Z.close(); return; }
+      const A = F.amir[i], w = A.width, c = document.createElement('canvas'), z = document.createElement('canvas'); c.width = z.width = w; c.height = A.height; z.height = BRB_KLEED.rij;
+      const g = c.getContext('2d', { willReadFrequently: true }), q = z.getContext('2d', { willReadFrequently: true }); g.drawImage(A, 0, 0);
+      for (let y = 0; y < c.height; y += BRB_KLEED.rij){
+        const h = Math.min(BRB_KLEED.rij, c.height - y); q.clearRect(0, 0, w, BRB_KLEED.rij); q.drawImage(Z, 0, y, w, h, 0, 0, w, h);
+        const m = q.getImageData(0, 0, w, h).data, D = g.getImageData(0, y, w, h), p = D.data;
+        for (let n = 0; n < p.length; n += 4){
+          if (m[n + 3] < 128 || !p[n + 3]) continue; const k = kleur.get(m[n] >> 6 << 4 | m[n + 1] >> 6 << 2 | m[n + 2] >> 6); if (k === undefined) continue;
+          const f = Math.min(1.45, Math.max(0.15, Math.max(p[n], p[n + 1], p[n + 2]) / BRB_KLEED.ref[k])), v = kl.zones[k]; p[n] = v[0] * f; p[n + 1] = v[1] * f; p[n + 2] = v[2] * f;
+        }
+        g.putImageData(D, 0, y); await wacht(); if (fin !== F){ Z.close(); return; }
+      }
+      Z.close(); N.bm[i] = await createImageBitmap(c); if (fin !== F){ N.bm[i].close(); return; }
+    }
+    N.klaar = true;
+  })().catch(e => { meldFout('finisherKleed', 'de brandende bandiet: geen outfit ' + kl.id, e); setTimeout(() => M.delete(kl.id), 5000); });
+  return null;
+}
+function finInBeeld(soort){ return !!finR && finR.soort === soort || !!finA && finA.soort === soort || bandieten.some(s => s.fin && s.fin.soort === soort && s.state === 'dood'); }
 // elke halve seconde: welk soort bandiet komt eraan
 function finWarm(dt){
-  if (!fin || !fin.J || !finRegel() || (finKlokT -= dt) > 0) return;
-  finKlokT = 0.5; let best = null, bd = BRB.dichtbij * islotA();
+  if ((finKlokT -= dt) > 0) return;
+  finKlokT = 0.5; const potje = finPotje(); if (!potje && !finRegel()) return;
+  if (potje && !fin && running && !laadWacht) finLaad(true);
+  if (!fin || !fin.J) return;
+  if (potje) for (const p of pvp.spelers) if (mpVuurVan(p)) finKleed(p === pvp.mij ? vaOutfitNu() : vaOutfitVan(p));
+  let best = null, bd = BRB.dichtbij * islotA();
   for (const s of bandieten){ const d = Math.abs(s.x - playerX()), k = d < bd && mpcLeeft(s) && finSoort(s); if (k){ bd = d; best = k; } }
   if (best) finVel(best);
 }
-function finKan(k, s, schade){
-  if (k !== 'bandieten' || finR || !fin || !fin.J || finRegel() !== 'altijd' || pvp || !vuurAan() || stokKwijt || dead || hurt > 0 || !onGround) return false;
+// kan ik nu: de kant van de speler zelf. In Co-op weet alleen de gast dit van zichzelf, hij stuurt het mee met zijn klap (vsMeld, fk)
+function finZelf(s){ const soort = fin && fin.J && !finR && !finA && vuurAan() && !stokKwijt && !dead && !(hurt > 0) && onGround && finSoort(s); return !!soort && !!finVel(soort) && !!finKleed(vaOutfitNu()); }
+function finKan(k, s, schade, ik){                 // ik: het antwoord van finZelf van een gast
+  if (k !== 'bandieten' || finR || finA || !fin || !fin.J || (pvp ? !finPotje() || !pvp.solo && s.mpId == null : finRegel() !== 'altijd')) return false;
   if (s.hp - schade > 0.001 || !mpcLeeft(s) || s.state === 'vault' || s.air > 0 || s.ravijnVal || s.proef || s.exe || s.hang || s.passagier || razAan(s) || s.geest) return false;
   if (Math.abs((s.base || 0) - ph) > 12) return false;   // op dezelfde vloer
-  const soort = finSoort(s); return !!soort && !!finVel(soort);
+  if (!(ik === undefined ? finZelf(s) : ik)) return false;
+  const soort = finSoort(s); if (!soort || !finVel(soort)) return false;
+  return !pvp || finVlak(s) && finBeurt(s);
+}
+// vlakke grond onder hen allebei en waar hij achterover valt: op een trap zou hij zweven
+function finVlak(s){ const b = s.base || 0, weg = s.x < playerX() ? -1 : 1; return [-0.9, 0, 0.5, 1].every(u => { const v = vloerBij(s.x + weg * u * islotA(), b); return v != null && Math.abs(v - b) <= 12; }); }
+function finLaatste(){ const C = pvp.coop; return !C.ep && C.fase === 'golf' && !C.rij.length && mpcLevend().n === 1; }
+function finBeurt(s){                              // de host (of solo) trekt pas een knikker als hij echt zou kunnen
+  const C = pvp.coop, B = pvp.solo ? BRB_BEURT.solo : BRB_BEURT.samen, G = C.fin || (C.fin = { ronde: -9, n: 0 }), laatst = finLaatste(); let ja;
+  if (G.ronde === C.ronde) return false;           // nooit twee keer in een ronde
+  if (laatst) ja = !G.n || ardhiKnikker('finLaatst', ...B.laatst);
+  else {
+    if (C.ronde - G.ronde < B.rust) return false;
+    if (B.ruim && MPC_LIJSTEN.some(q => !q.los && q.l().some(o => o !== s && (o.mpSoort || o.mpHulp) && mpcLeeft(o) && Math.abs(o.x - playerX()) < B.ruim * islotA()))) return false;
+    ja = ardhiKnikker('finTussen', ...B.tussen);
+  }
+  if (ja){ G.ronde = C.ronde; G.n++; G.laatst = laatst; } return ja;
 }
 function finStart(s){
-  finKies(finVersie);
-  const kant = s.x < playerX() ? -1 : 1, J = fin.J;
-  finR = { s, soort: finSoort(s), m: -kant, t: J.tijd.TR, x0: world, z: s.joy ? s.maat || 1 : 1, dood: false };   // m: 1 als Amir rechts van hem staat, zoals in de film
-  Object.assign(s, { finVast: true, hpBalk: false, knock: 0, flash: 0, inv: 0, face: -kant }); facing = kant;
-  vsKlap = null; vsLaad = null; atkFrame = -1; hitstop = 0; tlogMove('finisher');
-  const a = fin.snd; if (wantSound && a){ try { a.currentTime = 0; } catch (e) {} a.volume = BRB.vol; a.play().catch(() => {}); }
+  const kant = s.x < playerX() ? -1 : 1, samen = pvp && !pvp.solo, p = pvp ? mpcWissel ? mpcWissel.p : pvp.mij : null, laatst = !pvp || pvp.coop.fin.laatst;
+  s.finVast = true;                                // van nu af doet hij niets meer en raakt niets hem nog
+  if (samen) pvpZend({ t: 'fin', id: s.mpId, p, k: kant, l: laatst ? 1 : 0 });
+  finBegin(s, p, kant, !pvp ? finVersie : samen ? 'snel' : 'lang', laatst);
+}
+function finOntvang(m){                            // een gast: de host laat er een beginnen, van mij of van een teamgenoot
+  const s = bandieten.find(o => o.mpId === m.id), mijn = m.p === pvp.mij; if (!s || !fin || !fin.J || !finSoort(s) || mijn && dead || !mijn && !pvp.anders[m.p]) return;
+  if (finR) finEinde(finR); if (finA) finEinde(finA);   // de vorige liep hier een fractie achter
+  finBegin(s, m.p, m.k === 1 ? 1 : -1, 'snel', !!m.l);
+}
+function finBegin(s, p, kant, v, laatst){
+  finKies(v);
+  const J = fin.J, mijn = !pvp || p === pvp.mij, g = mijn ? null : pvpAnderNu(p), V = g && vaVan(g.im), zw = V ? V.zwaar : '';
+  const r = { s, p, soort: finSoort(s), m: -kant, t: J.tijd.TR, x0: mijn ? world : g.x, z: s.joy ? s.maat || 1 : 1, vries: !pvp || !!pvp.solo, laatst,   // m: 1 als Amir rechts van hem staat, zoals in de film
+              fak: mijn ? null : zw.replace(/[xu\d]/g, ''), trap: mijn ? null : +zw.slice(-1) || 0 };   // de fakkel en de kalebas van een teamgenoot
+  finVel(r.soort); const a = fin.snd; let vol = BRB.vol;
+  if (mijn){
+    finR = r; Object.assign(s, { finVast: true, hpBalk: false, knock: 0, flash: 0, inv: 0, face: -kant }); facing = kant;
+    vsKlap = null; vsLaad = null; atkFrame = -1; hitstop = 0; tlogMove('finisher');
+  } else {
+    finA = r; if (!mpcGast()) Object.assign(s, { finVast: true, hpBalk: false, knock: 0, flash: 0, inv: 0, face: -kant });
+    vol *= Math.abs(s.x - playerX()) > W / viewZoom() ? 0 : laatst ? BRB_ANDER.vol : BRB_ANDER.volTussen;
+  }
+  if (wantSound && a){ try { a.currentTime = 0; } catch (e) {} a.volume = vol; if (vol) a.play().catch(() => {}); }
 }
 const finMaat = () => nowScale() / fin.J.vgl;      // een filmpixel in schermpixels
 const finLerp = (t, T, V) => { if (t <= T[0]) return V[0]; for (let i = 1; i < T.length; i++) if (t < T[i]) return V[i - 1] + (V[i] - V[i - 1]) * (t - T[i - 1]) / (T[i] - T[i - 1]); return V[V.length - 1]; };
@@ -33590,19 +33695,20 @@ function finAmirX(r, t){
   return r.s.x + a;
 }
 // de klok, op echte tijd; in de pauze staat hij stil, met zijn geluid
-function finStap(dt){
-  const r = finR, s = r.s, a = fin && fin.snd;
-  if (dead || !fin || !bandieten.includes(s)){ finUit(); return; }   // vangnet: herstart, sandbox leeg
-  if (paused || !running || won){ if (a && !a.paused){ a.pause(); r.stil = true; } return; }
+function finStap(r, dt){
+  const s = r.s, a = fin && fin.snd, mijn = r === finR;
+  if (mijn && dead || !fin || !bandieten.includes(s)){ finUit(r); return; }   // vangnet: herstart, sandbox leeg
+  if (r.vries && paused || !running || won){ if (a && !a.paused){ a.pause(); r.stil = true; } return; }
   if (r.stil && a){ r.stil = false; a.play().catch(() => {}); }
-  const T = fin.J.tijd, oud = r.t; r.t += dt; hitstop = 0;
+  const T = fin.J.tijd, oud = r.t; r.t += dt; if (mijn) hitstop = 0;
   if ((r.n = (r.n || 0) + 1) > 6 && !fin.zuinig){ r.som = (r.som || 0) + dt; if (r.n > 20 && r.som / (r.n - 6) > BRB_VAART.traag) fin.zuinig = true; }   // dit toestel haalt het niet: lichter verder
-  if (shake > 0) shake = Math.max(0, shake - dt);
-  const Q = BRB.stil; if (oud < Q.van && r.t >= Q.van && wantSound) deurDemp(T.TX - r.t, Q.tot, Q.terug, Q.in);   // de blik: alles even weg
-  for (const [k, na, hard] of BRB.schok) if (oud < T[k] + na && r.t >= T[k] + na) shake = Math.max(shake, hard);
+  if (r.vries && shake > 0) shake = Math.max(0, shake - dt);
+  const Q = BRB.stil; if ((mijn || r.laatst) && oud < Q.van && r.t >= Q.van && wantSound) deurDemp(T.TX - r.t, Q.tot, Q.terug, Q.in);   // de blik: alles even weg
+  if (mijn || r.laatst) for (const [k, na, hard] of BRB.schok) if (oud < T[k] + na && r.t >= T[k] + na) shake = Math.max(shake, hard * (mijn ? 1 : BRB_ANDER.schok));
   const u = Math.min(1, (r.t - T.TR) / BRB.schuif), k = u * u * (3 - 2 * u); r.schuif = 1 - k;
-  world = r.x0 + (finAmirX(r, r.t) - r.x0) * k;
-  if (r.t >= T.EIND) finEinde();
+  if (mijn) world = r.x0 + (finAmirX(r, r.t) - r.x0) * k;
+  if (mijn && !r.vries){ invuln = Math.max(invuln, 0.25); invulnStil = Math.max(invulnStil, 0.25); }   // het gevecht loopt door, aan hem komt niemand
+  if (r.t >= T.EIND) finEinde(r);
 }
 // Mwenge 16: 1 is de snelle versie, 2 de lange; de keuze geldt vanaf de volgende
 function finToets(e){
@@ -33617,14 +33723,20 @@ function finHud(){                                 // boven in beeld: de twee ve
   ['Fast', 'Long'].forEach((n, i) => { const nu = (finVersie === 'lang') === !!i; ctx.fillStyle = nu ? 'rgba(150,70,20,0.95)' : 'rgba(16,10,14,0.65)'; ctx.fillRect(x0 + i * b + 2, y, b - 4, h); ctx.strokeStyle = nu ? '#ffd84a' : 'rgba(244,234,208,0.5)'; ctx.lineWidth = nu ? 2 * s : 1; ctx.strokeRect(x0 + i * b + 2, y, b - 4, h); ctx.fillStyle = nu ? '#fff4d8' : 'rgba(244,234,208,0.85)'; ctx.fillText((i + 1) + '  ' + n, x0 + (i + 0.5) * b, y + h / 2); });
   ctx.restore();
 }
-function finUit(){ if (finR){ finR.s.finVast = false; finR = null; } if (fin && fin.snd && !fin.snd.paused) fin.snd.pause(); }
-// klaar: nu pas is hij dood voor het spel (de ronde, de teller, de eindpoort)
-function finEinde(){
-  const r = finR, s = r.s, via = tlogVia; finR = null;
-  Object.assign(s, { finVast: false, hp: 0, bloed: false, bloedWacht: false, spuit: null, deadFace: s.face, fin: { soort: r.soort, v: fin.v, m: r.m, z: r.z, t: 0, nu: performance.now() } });
-  banSet(s, 'dood'); s.frame = BAN.n.dood - 1; s.klaar = true; s.lig = 0; hits++; hitsEl.textContent = hits;
-  invuln = Math.max(invuln, 0.5); invulnStil = Math.max(invulnStil, 0.5); vaReset(); vaSteekAan(false);
-  tlogVia = 'fakkel.finisher'; try { banDoodTel(s); } finally { tlogVia = via; }
+function finUit(r){                                  // breek af: deze, of allebei
+  for (const q of [finR, finA]) if (q && (!r || q === r)){ if (!mpcGast()) q.s.finVast = false; if (q === finR) finR = null; else finA = null; }
+  if (fin && fin.snd && !fin.snd.paused) fin.snd.pause();
+}
+// klaar: nu pas is hij dood voor het spel (de ronde, de teller, de eindpoort). In Co-op beslist de host dat; een gast laat hem alvast als as wegwaaien
+function finEinde(r){
+  const s = r.s, via = tlogVia, mijn = r === finR; if (mijn) finR = null; else finA = null;
+  s.fin = { soort: r.soort, v: fin.v, m: r.m, z: r.z, t: 0, nu: performance.now() };
+  if (mijn){ hits++; hitsEl.textContent = hits; invuln = Math.max(invuln, 0.5); invulnStil = Math.max(invulnStil, 0.5); vaReset(); vaSteekAan(false); }
+  if (mpcGast()) return;
+  Object.assign(s, { finVast: false, hp: 0, bloed: false, bloedWacht: false, spuit: null, deadFace: s.face });
+  banSet(s, 'dood'); s.frame = BAN.n.dood - 1; s.klaar = true; s.lig = 0;
+  if (pvp) mpcTrefStempel(s, r.p);                 // de kill is van wie hem deed
+  tlogVia = 'fakkel.finisher'; try { vsNamens(r.p, () => banDoodTel(s)); } finally { tlogVia = via; }
 }
 
 // ---- het tekenen ----
@@ -33794,12 +33906,12 @@ function finDonker(g, r, t, x, y, f){
   const m = g.getTransform(), w = finRij(t), px = m.a * (x + w[7] * r.m * f) + m.e, py = m.d * (y - 90 * f) + m.f, v = g.createRadialGradient(px, py, 0, px, py, Math.max(1, L.ver * f * m.a * (.6 + .4 * k)));
   v.addColorStop(0, 'rgba(0,0,0,' + (1 - (1 - L.diep) * k).toFixed(3) + ')'); v.addColorStop(.3, 'rgba(8,2,0,' + (1 - .5 * k).toFixed(3) + ')'); v.addColorStop(.65, 'rgba(8,2,0,' + (1 - .15 * k).toFixed(3) + ')'); v.addColorStop(1, '#000'); return v;
 }
-function finTeken(cx, scale, groundY){
-  const r = finR; if (!r || !fin || !fin.J) return;
+function finTeken(cx, scale, groundY, r){
+  if (!r || !fin || !fin.J || !finVel(r.soort)) return; const mijn = r === finR, hoeDonker = mijn ? r.vries || r.laatst ? 1 : BRB_ANDER.midden : r.laatst ? BRB_ANDER.donker : 0;
   const J = fin.J, T = J.tijd, t = r.t, s = r.s, rij = finRij(t), g = ctx, f = finMaat(), D = finLerp(t, [T.TR, T.TR + .1, T.TD, T.TB, T.TH, T.TX, T.TX + .3, T.TS, T.TV, T.EIND], [1, .66, .46, .34, .2, .18, .2, .24, .34, 1]);
   const W_ = q => { const R = finRij(q); return [R[7] * r.z, R[8] * r.z]; }, fl = .82 + .18 * Math.sin(t * 47), inb = t < T.TU + .035, rnd = () => Math.random() * 2 - 1;
   g.save();
-  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1 - D; g.fillStyle = finDonker(g, r, t, cx + (s.x - world), groundY - (s.base || 0) * scale, f); g.fillRect(0, 0, g.canvas.width, g.canvas.height); g.restore();
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = (1 - D) * hoeDonker; g.fillStyle = finDonker(g, r, t, cx + (s.x - world), groundY - (s.base || 0) * scale, f); g.fillRect(0, 0, g.canvas.width, g.canvas.height); g.restore();
   g.translate(cx + (s.x - world), groundY - (s.base || 0) * scale); g.scale(f * r.m, f);
   g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'low';   // de vellen staan al bijna op schermmaat
   const w = W_(t), c = J.amir[rij[0]], b = rij[2], schud = t >= T.TD && t < T.TS ? rnd() * 1.3 * finLerp(t, [T.TD, T.TX, T.TX + .1, T.TS], [.4, 1.1, 1.7, 1]) : t >= T.TW && t < T.TD ? rnd() * finLerp(t, [T.TW, T.TA, T.TD], [.2, .9, .5]) : 0;
@@ -33814,7 +33926,7 @@ function finTeken(cx, scale, groundY){
   const lagen = finLagen(r.soort, rij, t, inb);
   g.save(); g.scale(r.z, r.z); finLaagTeken(g, lagen, 0, dx); g.restore();
   // de fakkel, achter Amir; zolang hij in de bandiet zit, zie je hem tot de wond
-  const M = va.data.items.fakkel_2, fak = vaSpulHand().replace(/[u\d]/g, ''), I = vaFakkelMaat('fakkel_2', fak), im = vaFakkelItem('fakkel_2', fak, false); let fx = rij[4] + ax - rij[1], fy = rij[5], h = rij[6];
+  const M = va.data.items.fakkel_2, fak = mijn ? vaSpulHand().replace(/[u\d]/g, '') : r.fak, I = vaFakkelMaat('fakkel_2', fak), im = vaFakkelItem('fakkel_2', fak, false); let fx = rij[4] + ax - rij[1], fy = rij[5], h = rij[6];
   if (inb && r.z !== 1){ const q = (y, x) => Math.max(-30, Math.min(44, Math.atan2(y + 1 - fy, Math.max(40, fx - x + 50)) * 57.296)); h -= q(w[1], w[0]) - q(rij[8], rij[7]); }
   const hr = h * Math.PI / 180, kx = fx + Math.sin(hr) * M.kop * J.vgl, ky = fy - Math.cos(hr) * M.kop * J.vgl;
   g.save(); if (inb){ g.beginPath(); g.rect(w[0] - 10, -700, 900, 900); g.clip(); } g.translate(fx, fy); g.rotate(hr); g.scale(J.vgl, J.vgl); if (im) g.drawImage(im, -I.g[0], -I.g[1], I.w, I.h); g.restore();
@@ -33834,8 +33946,8 @@ function finTeken(cx, scale, groundY){
   }
   achter();
   const vx = r.voet = ax + (c[4] + c[2] / 2) / J.R; g.save(); g.translate(vx, 0); g.scale(1, 1 + finLerp(t, ...BRB.adem)); g.translate(-vx, 0);   // vanaf zijn voeten
-  finCel(g, fin.amir[J.amirP[rij[0]]], c, ax);                // Amir, en de kalebas aan zijn gordel
-  { const trap = kalTrap(), K = va.data.items.kalebas_dicht, ki = va.item['kalebas_dicht' + (trap ? '_' + trap : '')], bk = trap ? KAL.buik : 1; g.save(); g.translate(ax + c[6], c[7]); g.rotate(.07); g.scale(J.vgl, J.vgl); if (imgReady(ki)) g.drawImage(ki, -71 * K.s - K.w * (bk - 1) / 2, -70 * K.s, K.w * bk, K.h); g.restore(); }
+  finCel(g, (finKleed(mijn ? vaOutfitNu() : vaOutfitVan(r.p)) || fin.amir)[J.amirP[rij[0]]] || fin.amir[J.amirP[rij[0]]], c, ax);                // Amir, en de kalebas aan zijn gordel
+  { const trap = mijn ? kalTrap() : r.trap, K = va.data.items.kalebas_dicht, ki = va.item['kalebas_dicht' + (trap ? '_' + trap : '')], bk = trap ? KAL.buik : 1; g.save(); g.translate(ax + c[6], c[7]); g.rotate(.07); g.scale(J.vgl, J.vgl); if (imgReady(ki)) g.drawImage(ki, -71 * K.s - K.w * (bk - 1) / 2, -70 * K.s, K.w * bk, K.h); g.restore(); }
   g.restore();
   if (t > T.TX) finGloed(g, w[0] - 10, w[1] - 30, 210, '255,125,40', .4 * Math.min(1, (t - T.TX) / .35) * (.9 + .1 * Math.sin(t * 29)) * finLerp(t, [T.TV, T.EIND], [1, 0]));   // de gloed van het vuur over hen allebei
   if (t > T.TX){ const k = Math.min(1, (t - T.TX) / .25) * (.88 + .08 * Math.sin(t * 23) + .06 * Math.sin(t * 37 + 1)) * finLerp(t, [T.TS, T.TV, T.EIND], [1, .8, 0]); finVlek(g, w[0], 6, 330, 34, '255,120,40', .42 * k, true); finGloed(g, w[0], w[1] - 10, 380, '255,105,30', .22 * k); }   // en over de grond
@@ -33913,10 +34025,11 @@ function vsNamens(van, doe){                       // bij de host: een kill door
 // Geeft true als hij leven verloor, false als niet, en null als de klap op zijn dekking bleef
 function vsTref(k, o, q){
   if (mpcGast()) return vsMeld(k, o, q);
+  if (o.finVast) return null;                      // hij zit in de finisher (BRB)
   if (q.st){ if (mpCoopAan()) mpcTrefStempel(o, mpcWissel ? mpcWissel.p : pvp.mij); if (stokHoutGast == null && tlog.potje) tlog.potje.raak.stoot = (tlog.potje.raak.stoot || 0) + 1; vsStootStun(k, o, q.kt, q.kn, q.du, q.wk, q.ch); if (pvp || vsBash()) vsLaaiZet(k, o); if (q.br) vsBrandNa(k, o, q.br); return true; }
   const hp0 = o.hp, sch0 = o.schild;
   if (q.pt && k === 'schildmannen'){ vsKlapSchild(o, q); if (o.schild === sch0 && mpcLeeft(o)) return null; }
-  else if (q.dr && finKan(k, o, q.s)){ finStart(o); return null; }   // de klap die hem zou doden wordt de finisher (BRB)
+  else if (q.dr && finKan(k, o, q.s, mpcWissel ? !!q.fk : undefined)){ finStart(o); return null; }   // de klap die hem zou doden wordt de finisher (BRB)
   else vsRaak(k, o, q.s, q.kt, q.kn, q.dr);
   if (q.ko && k === 'kooimannen' && mpcLeeft(o)) vsKooiStop(o, q.ko);
   if (q.ru && mpcLeeft(o) && 'rust' in o) o.rust = Math.max(o.rust || 0, q.ru);
@@ -33929,6 +34042,7 @@ function vsMeld(k, o, q){
   if (!q.st){ if (k === 'schildmannen') schbRaakLokaal(o); else pvpRaakLokaal(o); islotKleiRaak(); }
   tlogVia = q.st ? 'stoot' : vsBron; try { tlogRaak(o); } finally { tlogVia = via; }
   if (q.st) q = { ...q, nx: q.nx === undefined ? undefined : Math.round(q.nx), ch: vsCharges() ? 1 : 0 };
+  else if (q.dr && k === 'bandieten' && !o.finVast && finZelf(o)) q = { ...q, fk: 1 };   // hij mag er de finisher van maken
   pvpZendAan(0, { t: 'mh', a: k, id: o.mpId, f: 'vuur', sf: -1, x2: islotDubbelNu() ? 1 : undefined, od: o.nando && ndoOpenNu(o, 'steek') ? 1 : undefined, q });
   return !schild;
 }
@@ -33940,9 +34054,10 @@ function vsVanGast(m, o){
   if (q.gs){ vsMet('gouden.geest', () => gsKlap(m.a, o, n(q.s, 3), kt)); return; }   // zijn gouden geestspeer (GS)
   // het kluitje: hoe hard hij moet rekent de host uit vanaf waar de vijand bij hem staat, die van de gast loopt een fractie achter
   const kn = q.st && Number.isFinite(q.nx) ? vsKluitKracht((q.nx - o.x) * kt / islotA()) : n(q.kn, 1500);
-  vsTref(m.a, o, { du: q.du ? n(q.du, 3) : undefined, wk: !!q.wk, ch: !!q.ch, s: n(q.s, 6), kt, kn, dr: !!q.dr, ru: n(q.ru, 3), ko: n(q.ko, 3), pt: !!q.pt, dub: !!q.dub, tik: !!q.tik, st: !!q.st, br: Math.round(n(q.br, 5)) });
+  vsTref(m.a, o, { du: q.du ? n(q.du, 3) : undefined, wk: !!q.wk, ch: !!q.ch, s: n(q.s, 6), kt, kn, dr: !!q.dr, fk: !!q.fk, ru: n(q.ru, 3), ko: n(q.ko, 3), pt: !!q.pt, dub: !!q.dub, tik: !!q.tik, st: !!q.st, br: Math.round(n(q.br, 5)) });
 }
 function vsRaak(k, o, schade, kant, knock, droog){   // droog: een klap zonder vuur, dus geen brand
+  if (o.finVast) return;
   const hp0 = o.hp, eig = gifTikNu;
   if (k === 'reinieren'){ hitReinier(o, 'steek'); return; }
   if (k !== 'schildmannen') o.inv = 0;
@@ -40207,7 +40322,7 @@ function perfTick(now){
   const waarom = gem.toFixed(1) + ' ms per frame, ' + Math.round(haper * 100) + '% haperingen';
   const scherp = dprCap();                          // zonder de vergroting van het vaste beeld (beeldDpr)
   if (scherp <= vloer){
-    autoSoepel = true;
+    autoSoepel = true; beeldTerug();
     console.log('traag (' + waarom + '): Automatisch gaat naar Soepel');
   } else {
     DPR_MAX = Math.max(vloer, Math.round((scherp - 0.5) * 2) / 2);
@@ -89681,7 +89796,7 @@ function banScheidHouding(s){
   return 0;
 }
 function updateBandiet(s, dt, plats, cliff){
-  if (achterMasker(s.x, s.base) || s.sneakVast) return;                     // bevroren achter een masker dat er nog ligt
+  if (achterMasker(s.x, s.base) || s.sneakVast || s.finVast) return;                     // bevroren achter een masker dat er nog ligt
   if (ravijnValt(s, dt, 'weg')){                     // in het open ravijn gevallen
     if (s.ravijnVal && s.ravijnVal.b0 != null) s.alpha = Math.max(0, 1 + (s.base - s.ravijnVal.b0) / STOK_RAND.vervaag);   // van de rand geslagen (STOK_RAND): hij vervaagt in de diepte
     return;
@@ -90049,7 +90164,7 @@ function banPareer(s, vonkWx, vonkY){
 function hitBandiet(s){
   const doorDekking = (atkCombo || stokDoor()) && atkFrame >= 0 && steekLive();   // de derde slag (COMBO) en de counter met de stokken slaan door zijn dekking heen
   const gjLucht = banGjLucht(s);                   // in de galerijsprong van de chaser: wel te raken (op verzoek van de opdrachtgever)
-  if (s.ravijnVal || (s.inv > 0 && !doorDekking) || s.state === 'dood' || s.state === 'vault' || (s.air > 0 && !gjLucht)) return false;   // in de lucht (de vault, van boven neerkomend) is hij niet te raken
+  if (s.finVast || s.ravijnVal || (s.inv > 0 && !doorDekking) || s.state === 'dood' || s.state === 'vault' || (s.air > 0 && !gjLucht)) return false;   // in de lucht (de vault, van boven neerkomend) is hij niet te raken
   if (s.spar && !sparTref(s)) return true;           // SPAR: alleen de draai nadat hij miste
   if (s.proef && !proefMag(s)) return proefWeer(s); // de proefbandiet (PROEF): alleen een rol-worp terwijl hij blind is
   if (s.proef) s.hp = 1;                             // en die doodt hem in een keer
@@ -104731,7 +104846,8 @@ function loop(now){
   vegwBinnenStap(realDt);         // binnen de plantensheets loslaten, buiten terugbakken (VEGW_BINNEN)
   coopHapStap(dt);                // Co-op: geen freeze, alleen de aanval van Amir hapert (COOP_HAP)
   finWarm(realDt); if (running && !paused && !won) finJoyStap();
-  if (finR){ dt = 0; finStap(realDt); }          // de brandende bandiet (BRB): de wereld staat stil, alleen de finisher loopt, op echte tijd
+  if (finA) finStap(finA, realDt);
+  if (finR){ if (finR.vries) dt = 0; finStap(finR, realDt); }          // de brandende bandiet (BRB): alleen staat de wereld stil, samen loopt alles door
   if (hitstop > 0){ hitstop -= dt; dt = 0; }     // een korte freeze op een klap (nu de parry): alles staat heel even stil, de shake schudt door
   // de deur-freeze: op de klap van de open deur staat het beeld even stil. De wereld bevriest (dt 0), maar de
   // bandiet komt wel op uit het donker (vFade op echte tijd) en de shake zakt weg, zodat de klap narommelt.
@@ -106913,8 +107029,8 @@ function loop(now){
         const bBase = (s.base || 0) * scale;
         const voeten = groundY - bBase;                 // hier ligt de grondlijn van zijn canvas
         const face = s.state === 'dood' ? s.deadFace : banHijgF(s) >= 0 ? s.hijg : s.face;
-        if (s.finVast) continue;                        // de finisher tekent hem zelf (finTeken)
-        if (s.fin && s.state === 'dood' && finLijkTeken(s, scale, cx, voeten)) continue;   // de as die wegwaait
+        if (fin && finDeze(s) && finVel(finDeze(s).soort)) continue;   // de finisher tekent hem zelf (finTeken)
+        if (s.fin && (s.state === 'dood' || s.finVast) && finLijkTeken(s, scale, cx, voeten)) continue;   // de as die wegwaait
         if (s.snk && (s.state === 'dood' || (s.hang && snkAmirVak))){   // de sluipdood: hangen aan de speer, de val en het bloed
           snkdTeken(s, scale, cx, voeten, groundY);
           if (s.state === 'dood' && s.snk.klaar && !s.veeg && !s.blijft && s.sweptId !== sweepId){   // het lijk: een lage zwaai veegt het weg, zoals bij de gewone dood
@@ -107540,9 +107656,10 @@ function loop(now){
 
     // ---- de fosforslang ----------------------------------------------------
     drawFosforSlangen({ cx, groundY, scale, pbox, pcx, y, swbox, javRaakt, attacking, hitBy });
+    if (finA) finTeken(cx, scale, groundY, finA);   // de finisher van een teamgenoot (BRB), achter mijn eigen Amir
     amirTekenNu();                                  // Amir, na alle vijanden: hij staat altijd voor hen (ook voor een lijk op een galerij)
     if (reinaWolk) reinaWolkTeken(cx, groundY, scale);   // de zandwolk van Reina over hen allebei, met haar robijnen erdoorheen (REINA_WOLK)
-    if (finR) finTeken(cx, scale, groundY); else    // de brandende bandiet (BRB)
+    if (finR) finTeken(cx, scale, groundY, finR); else    // de brandende bandiet (BRB)
     vsTeken(cx, scale, groundY);                    // de vuurspuwer: al het vuur, voor Amir en de vijanden langs (VS)
     joyLuchtTeken(cx, scale, groundY);              // de raaf van Joyembe als hij jaagt (JOY.rosaJaag)
     rosaLuchtTeken(cx, scale, groundY);            // Ring of Ravens: de raaf als hij jaagt (ROSA.jaag)
@@ -107974,7 +108091,7 @@ function lijkHeeftFunctie(o){
   if (o.veeg) return true;                          // al aan het wegvegen: dat rondt zichzelf af
   if (o.vrij === true) return true;                 // stilgezet in de sandbox
   if (o.blijft) return true;                        // Joyembe: zijn raaf zit erop (JOY)
-  if (o === exeVries || finR && finR.s === o || (sneakRegie && sneakRegie.s === o) || o === kooiVriesS) return true;
+  if (o === exeVries || finDeze(o) || (sneakRegie && sneakRegie.s === o) || o === kooiVriesS) return true;
   if (o.state === 'exe' || o.exe){                  // de schildbandiet: pas als de executie voorbij is en de speer los ligt
     const e = o.exe;
     if (!e || !((e.bew === 'lijk' && e.amirLos) || (e.bew === 'val' && (e.laag || e.speerWeg)))) return true;
@@ -108569,7 +108686,7 @@ function saveGameCfg(){
   } catch (err) {}
 }
 const BEELD_NAAM = { scherp: 'sharp', auto: 'automatic', soepel: 'smooth' };
-function toonBeeld(){ const b = document.getElementById('pzbeeld'); if (b) b.textContent = 'Picture: ' + BEELD_NAAM[beeldModus] + (autoSoepel ? ' (smooth)' : ''); }
+function toonBeeld(){ const b = document.getElementById('pzbeeld'); if (b) b.textContent = 'Resolution: ' + BEELD_NAAM[beeldModus] + (autoSoepel ? ' (smooth)' : ''); }
 function zetBeeld(m){
   beeldModus = m;
   perfReset();                                      // plafond terug omhoog, opnieuw gaan meten
@@ -125071,7 +125188,8 @@ function pvpStap(rdt){
   mpcVertrekStap();                                  // het aftellen na Ready in de winkel, ook terwijl het winkelscherm open is
   wkTeamToon();                                      // wie al Ready is, zodra je zelf Ready drukte
   wcBordToon();                                      // de Water Court: groot in beeld voor wie er nog niet is (WC)
-  if (pvp.solo && paused) return;                    // Co-op solo: in de pauze staat alles stil, ook de rondes en de deuren (die lopen op echte tijd)
+  if (pvp.solo && (paused || finR && finR.vries)) return;   // en ook tijdens de finisher van Mwenge (BRB)
+                                                     // Co-op solo: in de pauze staat alles stil, ook de rondes en de deuren (die lopen op echte tijd)
   pvp.t += rdt;
   for (const k in pvp.peers){                        // al een tijd niets van hem gehoord: die lijn is weg
     if (pvp.t - pvp.peers[k].gehoord <= PVP.stilte || pvp.weg) continue;
@@ -125239,7 +125357,7 @@ function pvpSchaduwen(groundY, scale, cx){
   if (!pvp) return;
   for (const p of pvpAnderen()){
     const g = pvpStand(p, pvp.anders[p] && pvp.anders[p].g);
-    if (!g || g.d || !g.im || g.x == null || hvGAnderWeg(g) || kwAnderDiep(g)) continue;
+    if (!g || g.d || !g.im || g.x == null || hvGAnderWeg(g) || kwAnderDiep(g) || finA && finA.p === p) continue;
     if (pvp.coop && zhLijst.some(z => z.voor === p && z.op)) continue;   // Silver Pride: hij komt nog uit het hart
     if (bnTekentAnder(p)) continue;                                      // Feathers of the Bennu: zijn ritueel tekent hem
     const sx = cx + (g.x - world);
@@ -125279,7 +125397,7 @@ function pvpRigBeeld(p, rigS, speer){
 // een andere Amir, zijn speer, en (in het Duel) of zijn steek, zwaai of worp mijn Amir raakt
 function hvGAnderWeg(g){ return g.vb === 1 || g.vb === 2 && !hvGKamer(); }   // hij zit in de bak of achter de muur (hvG): alleen wie er ook zit ziet hem
 function pvpTekenEen(p, g, groundY, scale, cx, pbox, hitBy){
-  if (hvGAnderWeg(g)) return;
+  if (hvGAnderWeg(g) || finA && finA.p === p) return;   // in zijn finisher tekent finTeken hem
   g = pvpStand(p, g);
   const sx = cx + (g.x - world), voet = groundY - g.h * scale;
   const rigS = typeof g.im === 'string' && g.im.startsWith('rig|') ? g.im.split('|') : null;   // hij mikt met de rig (rigMkBeeld)
@@ -127214,7 +127332,7 @@ function mpcWaarde(v){
     return s && s.length < 3000 ? JSON.parse(s) : undefined;
   } catch (e){ return undefined; }
 }
-function mpcVeld(k){ return k[0] !== '_' && !k.startsWith('mp') && k !== 'sweptId' && k !== 'groep' && k !== 'rosa' && k !== 'sjaal' && k !== 'heer' && k !== 'wijkZand' && k !== 'wijkOpen' && k !== 'wijkGif'; }   // wijk...: de tijden voor het trucje (wijkKill), alleen voor de host
+function mpcVeld(k){ return k[0] !== '_' && !k.startsWith('mp') && k !== 'sweptId' && k !== 'groep' && k !== 'rosa' && k !== 'sjaal' && k !== 'heer' && k !== 'wijkZand' && k !== 'wijkOpen' && k !== 'wijkGif' && k !== 'fin'; }   // wijk...: de tijden voor het trucje (wijkKill), alleen voor de host
 // de host: per lijst de vijanden met hun id, en per vijand alleen de velden die anders zijn dan de vorige keer
 // Over het snelle kanaal kan een bericht wegvallen, dus is "veranderd" hier: veranderd na het laatste bericht dat de gast
 // bevestigde (pvp.peers[p].vAk, uit zijn 's'). Elk veld onthoudt in welk bericht het het laatst veranderde (mpSeq). Over het
@@ -127845,7 +127963,7 @@ function mpcRestStap(dt, n){
   for (const q of MPC_LIJSTEN){
     if (q.los || MPC_REST_NIET.has(q.k)) continue;
     for (const o of q.l()){
-      if (!rest || !S.length || !(o.mpSoort || o.mpHulp) || !mpcLeeft(o) || mpcRestZiet(S, o.x, o.base)){ if (o.mpWegT){ o.mpWegT = 0; o.mpKom = false; } continue; }
+      if (!rest || o.finVast || !S.length || !(o.mpSoort || o.mpHulp) || !mpcLeeft(o) || mpcRestZiet(S, o.x, o.base)){ if (o.mpWegT){ o.mpWegT = 0; o.mpKom = false; } continue; }
       o.mpWegT = (o.mpWegT || 0) + dt;
       if (o.mpWegT >= MPC_REST.wacht) o.mpKom = true;
       if (o.mpWegT >= MPC_REST.wacht + MPC_REST.haal && !(level.raid && raidWal())) mpcRestHaal(o, S);   // The Raid: daar komt iedereen al op de poort af
@@ -128353,6 +128471,7 @@ function mpCoopOntvang(m){
   if (m.t === 'shvK'){ if (!laadWacht && m.p !== pvp.mij) shoveKlap(+m.x || 0, +m.b || 0, m.k === 1 ? 1 : -1, +m.ax || 0, +m.ah || 0, shoveKlapVol(+m.x || 0), m.z === 1); return true; }   // de duw van een teamgenoot: geluid en stof (SHOVE)   // de shove van een gast duwt een vijand (SHOVE)
   if (m.t === 'vk'){ if (!laadWacht) vsKoolVan(m); return true; }         // de verkoolde grond van een vuurspuwer (VS)
   if (m.t === 'vp'){ if (!laadWacht && m.p !== pvp.mij) vsPlofVan(m); return true; }   // zijn rake klap of stoot: beeld en geluid
+  if (m.t === 'fin'){ if (!pvp.host) finOntvang(m); return true; }   // de finisher van Mwenge (BRB)
   if (m.t === 'vbr'){ const q = mpcLijst(m.a), o = q && q.l().find(v => v.mpId === m.id); if (o && !pvp.host){ if (m.l) vsLaaiVlam(o); else vsBrandNa(m.a, o, Math.min(5, m.n | 0)); } return true; }   // de host: deze vijand brandt na de stoot
   if (m.t === 'vbw'){ const q = pvp.host && mpcLijst(m.a); if (q && q.los){ const L = q.l(), i = L.findIndex(v => v.mpId === m.id); if (i >= 0) L.splice(i, 1); } return true; }   // een gast verbrandde een projectiel
   if (m.t === 'crit'){ if (!pvp.host && !laadWacht) critFx(m.x, m.h, true); return true; }

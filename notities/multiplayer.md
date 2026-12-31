@@ -178,7 +178,7 @@ zet `stokken`, `geenSpeer` en `rugMax: 0` in de kopie van het level, dus geen sp
 de lobby staat dan in het staande stokframe.
 
 In Survival en Co-op (niet in het Duel) is er een derde knop, **Torch**: de vuurspuwer (`mpVuur`, `mpVuurVan`). `pvp.wapen` blijft dan `'stok'`, met `vu: 1` in
-het bericht. Zie "In Survival en Co-op" in `notities/vuurspuwer.md`.
+het bericht. Zie "In Survival en Co-op" in `notities/vuurspuwer.md`. Zijn finisher op een bandiet (bericht `fin`) staat in `notities/brandende-bandiet.md`.
 - **De lage slag (16-11-2026):** gebukt slaan is met de stokken de lage slag (`stokLaag`, zie "De lage slag" in
   `notities/stokken.md`), in plaats van de lage zwaai van de speer die hier eerst tijdelijk zat. Hij loopt op `atkStok`
   en `atkFrame`, dus de andere Amir, de treffers van de gast (`mh`) en Duel (`ss`, `STOK.punt`) werken zoals bij de slag.
