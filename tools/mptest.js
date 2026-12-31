@@ -3217,7 +3217,7 @@ async function killbookProef(R){
   // een stuk van de bladzijde van Rainibe (KBS): ze rollen erom, wie alles heeft of geen testernaam heeft doet niet mee, en iedereen past: op de grond
   for (const [i, r] of R.entries()) await r.page.evaluate(i => { localStorage.setItem('amir.rol', 'tester'); localStorage.setItem('amir.tester', 'proef' + i); kbO(true); kbO().s = {}; }, i);
   const rol = r => r.page.evaluate(() => { const L = lrollen.find(q => q.w.stuk && !q.uit); return L ? L.r.join() : null; }), kies = (r, k) => r.page.evaluate(k => lrolKies(lrollen.find(q => q.w.stuk && !q.uit).id, k), k);
-  const start = () => H.page.evaluate(() => { const L = Object.assign(buitRol(''), { stuk: 'reinier', ward: null, tas: 0, bijl: false, brief: 0 }), n = kisten.length; buitKistZet({ x: Math.round(world), h: ph, loot: L, direct: true }, true); const j = kisten[n].inhoud.findIndex(x => x.s === 'stuk'); mpcKistPak(n, j, pvp.mij); });
+  const start = () => H.page.evaluate(() => { const L = Object.assign(buitRol(''), { stuk: 'reinier', ward: null, tas: 0, bijl: false, brief: 0 }), n = kisten.length; buitKistZet({ x: Math.round(world), h: ph, loot: L, direct: true }, true); const j = kisten[n].inhoud.findIndex(x => x.s === 'stuk'); mpcKistPak(kisten[n].id, j, pvp.mij); });
   const heb = n => tot(H.page, n => kbStukVan(1, 'reinier') === n, n, 9000);
   meld(await heb(0), 'de host weet dat de gast nog geen stuk heeft');
   await start(); meld(await tot(G.page, () => lrollen.some(q => q.w.stuk), null, 5000) && await rol(H) === '0,1', 'een stuk uit de kist: het team rolt'); await wacht(300); if (shots) await G.page.screenshot({ path: path.join(shots, 'killbook_rol.png') });
