@@ -139,6 +139,8 @@ zegt `design/tutorial/gids/gids.json` welk frame van de gids erbij hoort. Kop in
   (`gidsVol`). Stof bij de afzet en de landing, en bij een landing van minstens `GIDS.geluid.landMin` hoog een plof
   (`bavland.mp3`, zoals de chaser); bij de rol het rolgeluid en het stof van `ROL_STOF`. Tot 31-12-2026 was het de renlus van
   Amir, zacht en op Amirs ritme: die hoorde Tom niet, en sluipen en omdraaien waren stil.
+- Kreun bij elke afzet, ook bij het klimmen en in de race (`GIDS.kreun`, `gidsKreunKijk`, `sounds/gids_sprong.mp3`): het hardst op
+  het moment dat hij loskomt, niet als hij net praat. Bij de duikrol geen kreun, wel het rolgeluid van Amir, even hard als bij hem.
 - **Hij kijkt naar Amir (31-12-2026).** Het spoor laat hem na elk stuk naar rechts kijken, maar bij een station met `vrij` mag Amir
   hem voorbij. In rust draait hij daarom naar Amir toe (`gidsKijkStap`, `GIDS.kijk`): `draai_b` gespiegeld naar links, `draai`
   naar rechts, daarna de idle en de gebaren ongespiegeld (`gidsKant`). Een gebaar rondt hij eerst af (hand omlaag), een knik of
@@ -350,7 +352,7 @@ mentor: { spoor, finish, prijs: {x, h}, win, verlies, vallen: [grappen], station
   `terug` achter hem (op plek, niet op station: in de race loopt het station al vooruit), met een korte fade
   (`MENTOR.val`) en een grap uit `vallen`; de uitleg van het station blijft achter de grap staan.
 - `race`: aftellen (3, 2, 1, Go!), dan speelt hij zijn stuk op `MENTOR.race.tempo` (iets trager dan opgenomen). Wie het
-  eerst voorbij `finish` is wint; wint de speler, dan komt er een kalebas op `prijs`.
+  eerst voorbij `finish` is wint; een `prijs` (`{x, h}`, een kalebas) mag, maar The First Hunt heeft er sinds 31-12-2026 geen: drinken leer je later (DRANK).
 
 `readLevel` neemt het veld over. In de sandbox doet de mentor niets.
 
@@ -364,8 +366,18 @@ First Hunt op beide plekken (-3175 en -7730) een korte holle stam van droog sava
 ## De wolk
 
 `mentorWolkTeken` tekent na alles (bij de HUD), op de plek boven zijn hoofd die `mentorTeken` in schermpixels vastlegt: een
-donker vlak met een gouden rand, een staartje naar zijn hoofd, het naambordje HUNTER, en de tekst met knopjes. Hij poppt even
+licht vlak (sinds 31-12-2026, eerst donker met goud), een staartje naar zijn hoofd, het naambordje HUNTER, en de tekst met knopjes. Hij poppt even
 op als de tekst wisselt. De grootte schaalt met de hoogte van het scherm. De balk met de toetsen bovenin gaat in dit level weg.
+
+### Het keuzevak boven Amir (31-12-2026)
+
+Praten is licht, doen is donker met goud. `mentorTaak` zegt wat de les nu van jou wacht, `keuzeVak` tekent het boven het hoofd van
+Amir, een halve tel (`MENTOR.keuze.na`) nadat het nodig is. Met een pijl naar de kant waar je heen moet: "Go to the hunter" (hij wacht
+tot je binnen `MENTOR.bij` bent), "Get your spear", "Step on the seal", "Go to the torches". Zonder pijl, met de toets: "[E] Pick up",
+"[E] Continue" (elk station met `over`) en "[F] Train [E] Continue" (de vraag van `SPAR`). De wolk van de gids gaat ervoor opzij.
+Bij een vraag laat zijn wolk de toetsen weg (`SPAR.kort`); zijn stem zoekt nog op de hele zin.
+
+Heb je al gedaan wat hij vroeg, dan hoef je niet meer naar hem terug: dat hij je kan zien is genoeg (`GIDS_STEM.bij`, 650 px).
 
 ## Open
 
@@ -414,15 +426,20 @@ Test: `node tools/slangles_test.js [uitmap]`.
 
 ### Een ability leren (LEER, 31-12-2026)
 
-Een station met `leer: '<id van het vak in BALK>'` laat eerst de kaart `#leerkaart` zien (`LEER.duur` 2,9 s), dan vliegt het teken naar zijn
-vak op de actiebalk. Tot dat moment staat het vak er niet (`leerZiet`) en zwijgt de gids; Amir kan gewoon lopen. Alles loopt op de klok van het spel
+Een station met `leer: '<id van het vak in BALK>'` laat de kaart `#leerkaart` zien (`LEER.duur` 2,9 s) op het moment dat de gids
+de ability noemt (Tom, 31-12-2026: eerst zijn tekst, dan de ability). `leerPlek` zoekt dat woord in `zeg`: `leerBij` op het station, anders de eerste
+naam uit `LEER_NAAM`; hoe ver hij is volgt uit de duur van zijn stem. Zijn volgende regel wacht tot de kaart weg is. Dan vliegt het teken naar zijn
+vak op de actiebalk. Tot dat moment staat het vak er niet (`leerZiet`); Amir kan gewoon lopen. `leerZij` zet de kaart naast het midden (de gids op de rots). Alles loopt op de klok van het spel
 (`leerStap` in `mentorUpdate`). Nu: `rol` (The First Hunt), `zwaai` en `worp` (The Spear), `stof`, `fullcircle` en `rolworp` (The Blind Strike). Full
 Circle heeft alleen in de les een vak; de worp en de rolworp hebben er geen (net als in het spel), daar vervaagt de kaart (`icoon` in `LEER`).
 Tot de kaart geweest is doet de ability niets (`leerMag`, in `rolStart`, `thrPress`, `zwaaiNu`, `stofStart`, `rolWorpDruk` en `fcModus`): vasthouden
 om te gooien is dan een gewone steek. `balkNiet` in een level verbergt vakken die nog niet aan de beurt zijn. Doe je de ability, dan licht zijn
 vak op met zijn naam (`leerDeed`). In de tekstwolk krijgt elke naam uit `LEER_NAAM` een gouden balkje, ook de Nederlandse. Een nieuwe ability: een
 regel in `LEER`, het vak in `BALK`, `leer` op het station, zijn namen in `LEER_NAAM` en de teksten in `TAAL_NL`. Op de telefoon is er geen kaart.
-Test: `node tools/leer_test.js [uitmap]`.
+Test: `node tools/leer_test.js [uitmap] [--les 0, 1 of 2] [--laag]`. In een laag beeld (H onder 640) is de kaart kleiner (`#leerkaart.plat`), zodat hij de tekst van de gids vrij laat; `--laag` test dat venster.
+
+**Drink potion** (`kalebas`, Q) leer je niet in de tutorials maar in straat 1 van The Back Streets (`DRANK`, zie `notities/achterbuurten.md`). In alle
+tutorials staat het vak er dus niet en doet Q niets (`drankDicht`). De kaart staat los van de gids: `leerKaartToon` en `leerKaartStap`.
 
 ### Full Circle in The Blind Strike (31-12-2026)
 
