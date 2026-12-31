@@ -106,7 +106,7 @@ de testlevels (regel 22): `mpWapenLevel` zet `VUUR_BASIS` in de kopie van de map
   upgrades (het bordje Torch, zie "Mwenge 13 live" in `notities/vuurspuwer-kit.md`; het plaatje `items/winkel/stoot.png` uit `tools/stoot_icoon.js`) en de Impundulu Seed (tab Team, zie `notities/multiplayer.md`). Kovu's bijl valt niet uit een kist. Geen grondklap.
 - **Ketemba Clay en Oil of Mirrors** verdubbelen zijn schade (`vsRaak`), en aanvallen breekt de onzichtbaarheid.
 - **Tonnen** breken op de fakkel, een treffer per zwaai (`vsKlapStap`), niet op het vuur. Een vermomde spion raakt hij niet, ook niet met de schouderstoot (`vsVijanden`).
-- **Highscores**: geen, voor het hele team, ook als hij halverwege weggaat (`mpVuurPotje`, `DSV.ooit`, `hsEindToon`, `mpcEindToon`). In de testlog heet zijn wapen `fakkel`.
+- **Highscores**: een potje met Torch telt gewoon mee, solo en samen (Tom, 31-12-2026). Solo staat er "(Torch)" achter de naam (`HS_WAPEN`, `hsNaam`), zodra het Apps Script het wapen bewaart. In de testlog heet zijn wapen `fakkel`, in `wapens` `mwenge`.
 - Proef: `node tools/vuurcity_test.js [map] [kaart] [deel]` (deel: `kit`, `soorten`, `hoogte`, `stoot`, `winkel`, `trap` (altijd op Ishmul, `node tools/vuurcity_test.js '' ishmul trap`), `rondes`; hooguit twee tegelijk, vier past niet in het geheugen).
 
 ### Samen met anderen (Co-op online)
@@ -391,7 +391,14 @@ dat kwam terug als hij even niet spuwde. En hij hield met het Chromebook-profiel
 - **Met de kleine spriteset** (Chromebook-profiel, weinig geheugen) stelt hij zijn beelden samen op 60% (`VA_K`). Er zijn geen bestanden in `klein/`.
 - **De schaduw** (`amirSilhouet`) wordt voor hem ook bijgesneden bewaard (`sx`, `sy`).
 - **Proef**: `node tools/vuur_licht_test.js [--cb] [--shots map]`: de beelden en schaduwen gelijk aan een vol doek, het geheugen, en de Blast na 12 s rust.
-- **Nog open**: niet gemeten op een echte Chromebook. De vlam met zijn 26 plakken (`VL.plak`) kan daar nog lichter als de testerlog erom vraagt.
+- **De vlam op de fakkel vooraf klaar** (31-12-2026, `VL.bak`, `vlVlamBeeld`, `vlVlamGebakken`). Aanleiding: lag in Kofara (testlog 30-12-2026 23:49). Op Toms computer
+  kostte Torch er 18 ms per beeld (43 fps) en de stokken 13 ms (52 fps). De vlam (2 lagen van `VL.plak` plakken) werd elk beeld opnieuw opgebouwd. Nu staat elke
+  stand een keer op een eigen doekje: het beeld van de clip, de hoek, de lengte, de maat en de kleur, hooguit 900 (zo'n 50 MB; de langst ongebruikte gaat eruit). Wat
+  tussen twee standen zit draait en rekt hij bij. Een nieuwe stand krijgt niet meer plakken dan zijn bocht vraagt (`knik`, `vlHoek`), want in een slag of ren komt er
+  vaak een stand bij. `VL.bak.aan = false` geeft de oude weg, om te vergelijken. Zonder grafische kaart, per vlam: oud 2 tot 3 ms, een nieuwe stand 1,3 ms, een
+  bewaarde 0,3 ms. In het begin is bij slaan en rennen drie kwart nog nieuw; hoe langer je speelt, hoe minder. Alleen de verhouding telt; op een echte computer nog niet gemeten.
+  De treffer (`vlPlof`) bouwt nog wel elk beeld op.
+- **Nog open**: niet gemeten op een echte Chromebook.
 
 ## De naslepende vlam (`VL`, 24-12-2026)
 

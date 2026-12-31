@@ -171,9 +171,9 @@ function hsMapLijst(){
 
 Gevraagd: bij de solo scores zien of het Mkuki (de speer) of Bhubesi (de stokken) was, en op het eindscherm een top 3.
 
-- De regel `eind` krijgt `wapens` mee (`hsWapens`, in `tlogCoop`): per speler `mkuki` of `bhubesi`, in de volgorde van de
+- De regel `eind` krijgt `wapens` mee (`hsWapens`, in `tlogCoop`): per speler `mkuki`, `bhubesi` of `mwenge` (Torch), in de volgorde van de
   namen in `hsTeam`, met ` + `. Niet `wapen`: dat veld bestaat al in de log (het eigen wapen, uit `tlogInfo`).
-- Een solo team heet op elk scorebord "Tom (Mkuki)" of "Tom (Bhubesi)" (`hsNaam`): in het overzicht High scores, de regel
+- Een solo team heet op elk scorebord "Tom (Mkuki)", "Tom (Bhubesi)" of "Tom (Torch)" (`hsNaam`, `HS_WAPEN`): in het overzicht High scores, de regel
   per aantal spelers eronder, de top 3 van The Raid en de top 3 op het eindscherm. Een team van meer spelers blijft de
   namen. De beste per team blijft een regel: speel je solo met de stokken een hogere score dan met de speer, dan staat er
   Bhubesi bij. Een regel van voor deze stap heeft geen wapen en staat er zonder haakjes.
@@ -247,3 +247,11 @@ staat, is het nu die van de map (`hsOpMap`, `HS_MAPS`, `hsKaart`):
   beste per aantal spelers van die map. Bij The Raid staat Round voor Score.
 
 Het Apps Script hoeft hiervoor niet anders.
+
+## Torch telt mee, en waarom solo scores laag lijken (31-12-2026)
+
+Potjes met Torch tellen mee (Tom). Voor die tijd bleef het veld `team` in de log leeg, dus die potjes staan in geen lijst.
+Nagekeken in de log van 27-11 tot 31-12: het Apps Script heeft het tabblad **Highscores per map** en de kolom `wapen` nog niet (de stappen
+hierboven zijn nooit gezet). Zolang dat zo is bewaart de Sheet per naam een score over alle maps samen, blijft de top 3 van The Raid leeg en
+komt "(Torch)" niet achter de naam. Wie onder wisselende lobbynamen speelt, krijgt per naam een eigen regel. Oude potjes zijn uit de log terug
+te halen (score, ronde, map en wapen staan erin). De nieuwe opzet staat op Toms ideeënlijst.

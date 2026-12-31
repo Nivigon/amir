@@ -642,7 +642,7 @@ async function vuurProef(R, wie){
   for (const r of R) await r.page.evaluate(() => { godMode = true; MPC.reviveNa = 999; MPC_LEIBAND.max = 1e9; });
   await H.page.evaluate(() => { pvp.coop.fase = 'wacht'; pvp.coop.klok = 1e9; });
   const leeg = async () => { await H.page.evaluate(() => { for (const q of MPC_LIJSTEN) q.l().length = 0; }); };
-  for (const r of R) meld(await r.page.evaluate(() => DSV.ooit && mpVuurPotje()), r.wie + ': het potje telt niet voor de high scores');
+  for (const r of R) meld(await r.page.evaluate(() => !DSV.ooit && !!hsTeam() && hsWapens().includes('mwenge')), r.wie + ': het potje telt mee voor de high scores, met Torch erbij');
   for (const r of R) meld(await r.page.evaluate(v => vsAan() === v && (!v || vuurAan()) && (v || !(level && level.vuur)), wie.includes(r.wie)), r.wie + (wie.includes(r.wie) ? ' speelt de vuurspuwer' : ' heeft zijn gewone wapen'));
   for (const A of R.filter(r => wie.includes(r.wie))){
     const slot = await A.page.evaluate(() => pvp.mij), rest = R.filter(r => r !== A), X = -1700, n = A.wie + ': ';
