@@ -2585,9 +2585,9 @@ async function dcProef(R){
     meld(Math.abs(kant[0] - kant[1]) <= 2 && kant[2], 'even vaak links (uit het rotshol) als rechts (uit een kooi): ' + kant);
     meld(await H.page.evaluate(() => dyeSpawn({ k: 'bandiet' }) === null), 'een mens komt uit de deuren');
   }
-  // Kivuli bij de poort (VHP): de nieuwe kelder staat nog niet in Co-op, dus hier even aangezet. Alleen wie het hek zag zakken mag ernaar vragen
+  // Kivuli bij de poort (VHP): het verhaal van de nieuwe kelder (vhnVerhaal) staat nog niet in Co-op, dus hier even aangezet. Alleen wie het hek zag zakken mag ernaar vragen
   if (doe('poort')){
-    for (const r of R) await r.page.evaluate(() => { level.verfhof.nieuweKelder = true; vhnLaad(); vhpLaad(); vhnBegin(); });
+    for (const r of R) await r.page.evaluate(() => { level.verfhof.nieuweKelder = 'verhaal'; vhnLaad(level); vhpLaad(); vhnBegin(); });
     for (const r of R) meld(await tot(r.page, () => vhpKlaar(), null, 30000), r.wie + ': de beelden zijn geladen');
     const stand = r => r.page.evaluate(() => { const P = vhnS.poort; if (!P) return null; const t = P.t; P.t = Math.max(t, 20); vhpPraat(); const menu = praatKeusOpties.map(o => o.naam).join(', '); praatKeusDicht(); P.t = t; return { t: +t.toFixed(1), gezien: P.gezien, menu }; });
     for (const [eerst, later] of [[H, G], [G, H]]){
@@ -2640,10 +2640,12 @@ async function dcProef(R){
     meld(await e(H) === 'in', 'E bij het luik');
     meld(await tot(H.page, () => !stadTrapFade && vhkNu(), null, 5000), 'de host is in de kelder');
     await H.page.evaluate(() => jerKom('dc'));         // ook Jeradi (anders komt hij uit zijn eigen zak)
-    await H.page.evaluate(() => { world = vhkX(VKELDER.volk.kivuli.x) - 150; ph = vhkGrond(world); });
+    await H.page.evaluate(() => { world = vhkX(vhkPlek('kivuli')) - 150; ph = vhkGrond(world); });
     meld(await tot(H.page, () => kivKanPraat(), null, 15000), 'Kivuli staat klaar (' + await H.page.evaluate(() => kiv.fase + ' ' + kiv.anim) + ')');
-    meld(await tot(G.page, () => jer.plek === 'dc' && Math.abs(jer.x - vhkX(VKELDER.volk.jeradi.x)) < 2, null, 4000), 'gast: Jeradi staat ook in de kelder');
+    meld(await tot(G.page, () => jer.plek === 'dc' && Math.abs(jer.x - vhkX(vhkPlek('jeradi'))) < 2, null, 4000), 'gast: Jeradi staat ook in de kelder');
     await schiet(H, 'kelder', 1200);
+    meld(await H.page.evaluate(() => vhnNu() && !vhnVerhaal() && !vhnS.jal && !vhnS.poort && kiv.x === vhkX(vhkPlek('kivuli'))), 'de nieuwe kelder, met Kivuli op zijn plek en zonder het verhaal van Stad 29');
+    if (shots) for (const [u, n] of [[1, 'avond'], [2, 'nacht'], [0, 'dag']]){ await H.page.evaluate(u => { vhLicht = u; world = vhkX(11.6); ph = vhkGrond(world); }, u); await schiet(H, 'kelder_' + n, 900); }
     await H.page.evaluate(() => { world = kiv.x - 60; }); await wacht(300);
     await H.page.evaluate(() => eDruk());
     meld(await tot(H.page, () => kiv.mijnUI || kiv.praat, null, 4000), 'E bij Kivuli: hij praat');

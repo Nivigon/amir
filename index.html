@@ -12718,7 +12718,7 @@ const STAD_29 = {
   tips: [ { x: -88900, t: 'The new cellar of Kofara. Stay a while: Jalusi goes from the table to Kivuli and on to Jeradi. Keep an eye on the floor near the gate' } ]
 };
 for (const k in STAD_24) if (!(k in STAD_29)) STAD_29[k] = JSON.parse(JSON.stringify(STAD_24[k]));   // de rest van de hof, als kopie
-Object.assign(STAD_29.verfhof, { nieuweKelder: true, licht: 0 });
+Object.assign(STAD_29.verfhof, { nieuweKelder: 'verhaal', licht: 0 });
 const STAD_LEVELS = [STAD_1, STAD_2, STAD_3, STAD_4, STAD_5, STAD_6, STAD_7, STAD_8, STAD_9, STAD_10, STAD_11, STAD_12, STAD_14, STAD_15, STAD_16, STAD_17, STAD_18, STAD_19, STAD_20, STAD_21, STAD_22, STAD_23, STAD_24, STAD_25, STAD_26, STAD_27, STAD_28, STAD_29];
 // De knoppen in City tests (stadToon), in volgorde, met de regel eronder. Een level hoort bij een plek met `locatie` achter zijn naam;
 // zonder locatie, of met een die hier niet staat, komt het vanzelf onder Algemeen (geldt overal, of de plek is nog niet bekend).
@@ -14510,7 +14510,7 @@ const GLOED_LEVELS = [GLOED_1, GLOED_2, GLOED_3, GLOED_4, GLOED_5, GLOED_6, GLOE
 // level. Wat er gebeurt staat bij MARKT.
 const GLOED_MARKT = Object.assign(JSON.parse(JSON.stringify(STAD_24)), {
   name: 'The Dye Market',
-  verfhof: { x: -6000, deur: 'zon', kelder: -90000, loop: [-2.3, 20.2], zicht: [-3.3, 21.2], markt: true },
+  verfhof: { x: -6000, deur: 'zon', kelder: -90000, nieuweKelder: true, loop: [-2.3, 20.2], zicht: [-3.3, 21.2], markt: true },
   stad: { seed: 1240, moskee: false, lucht: { vogels: 'wit' }, gevels: [], galerijen: [], kramen: [],
     voet: [ {x: -4800, verf: 15.475, brug: true, stuk: 'kruik'} ],
     pleinpoorten: [ {x: -3700, verf: 20.6, hek: 'dicht'}, {x: -9300, verf: -2.0, f: 1, hek: 'open'} ],
@@ -62931,13 +62931,13 @@ function kivTempelWandel(dt){
 function kivKelderStart(kv){
   kivStart(kv);
   if (!kv) return;
-  Object.assign(kiv, { v: 3, duka: false, fase: 'kapStil', tempel: 'kelder', w: { tempel: true }, b: null, x: vhkX(VKELDER.volk.kivuli.x), inT: 0, klok: null, wacht: 1.6, h: 0 });
+  Object.assign(kiv, { v: 3, duka: false, fase: 'kapStil', tempel: 'kelder', w: { tempel: true }, b: null, x: vhkX(vhkPlek('kivuli')), inT: 0, klok: null, wacht: 1.6, h: 0 });
   kiv.gezegd.binnen = true; kivZet('kapStil'); kivKlokToon();
 }
 function kivKelderStap(dt){
   if (kiv.poort){ vhpWinkelStap(dt); return; }
   if (!vhAan() || kiv.fase === 'uit'){ kivStart(null); return; }
-  kiv.x0 = kiv.x = vhkX(VKELDER.volk.kivuli.x); kiv.h = 0; kiv.inT = Math.min(1, kiv.inT + dt / 0.9);
+  kiv.x0 = kiv.x = vhkX(vhkPlek('kivuli')); kiv.h = 0; kiv.inT = Math.min(1, kiv.inT + dt / 0.9);
   if (!vhkNu()) return;                              // hij wacht met zijn verhaal tot er iemand beneden is
   if (!kiv.mijnUI && kiv.fase === 'rust' && Math.abs(world - kiv.x) < KIV.bij * 1.5) kiv.flip = world > kiv.x;
   const flip = kiv.flip; kivStap(dt, { winkel: kiv.w, r: kiv.x, sierDeuren: [] });
@@ -63014,12 +63014,15 @@ function kivTempelTeken(groundY, scale, cx){
   const h = A * KIV.tall * KIV.h / KIV.fig, k = h / KIV.h, nx = cx + (kiv.x - world);
   if (a <= 0.01 || nx < -W || nx > W / viewZoom() + W) return;
   ctx.save(); ctx.globalAlpha *= a;
-  ctx.fillStyle = 'rgba(15,8,3,0.35)'; ctx.beginPath(); ctx.ellipse(nx, voet, 0.26 * A, 0.03 * A, 0, 0, Math.PI * 2); ctx.fill();
+  const kx = nx - (kiv.flip ? KIV.w - KIV.ax : KIV.ax) * k, inK = vhnNu(kiv.x);   // inK: de nieuwe kelder heeft zijn eigen licht en schaduw (VHN)
+  if (inK) vhnSchaduw(fr, kx, voet - KIV.ground * k, KIV.w * k, h, kiv.flip, nx, voet, vhkA(kiv.x), A, a);
+  else { ctx.fillStyle = 'rgba(15,8,3,0.35)'; ctx.beginPath(); ctx.ellipse(nx, voet, 0.26 * A, 0.03 * A, 0, 0, Math.PI * 2); ctx.fill(); }
   kiv.sx = wkkScherm(nx, voet, 1, 1).x; kiv.ax = wkkScherm(cx, voet, 1, 1).x;   // voor de kant van zijn mantel
   kivLampTeken(voet - 0.04 * A, scale, cx);
   ctx.translate(nx, voet - KIV.ground * k); if (kiv.flip) ctx.scale(-1, 1);
   ctx.drawImage(fr, -KIV.ax * k, 0, KIV.w * k, h);
   ctx.restore();
+  if (inK){ vhnWie = 'kivuli'; persLicht(fr, kx, voet - KIV.ground * k, KIV.w * k, h, kiv.flip, kiv.x, kiv.h, KIV.tall * A, groundY, scale, cx, a); vhnWie = ''; }
   const nh = kivNaamTeken(nx, voet - A * KIV.tall, scale, a);
   const zegt = kiv.zeg && kiv.zegT > 0 && kiv.zegWie === 'kiv' && a > 0.5, kop = voet - A * KIV.tall - 14 - nh;
   if (zegt) kivWolk(nx, kop, kiv.zeg, kiv.zegT);
@@ -64596,7 +64599,7 @@ function jerKlantZet(deur){
 }
 function jerKlantWeg(){ for (let i = jasusis.length - 1; i >= 0; i--) if (jasusis[i].jerBij) jasusis.splice(i, 1); }
 function jerKom(plek, deur){
-  if (plek === 'dc'){ jerZetNu('dc', vhkX(VKELDER.volk.jeradi.x), false); jer.staanT = 1; jer.act = 'rust'; jer.koelT = 1; jerZend(); return; }   // The Dye Court: hij staat stil in de kelder
+  if (plek === 'dc'){ jerZetNu('dc', vhkX(vhkPlek('jeradi')), false); jer.staanT = 1; jer.act = 'rust'; jer.koelT = 1; jerZend(); return; }   // The Dye Court: hij staat stil in de kelder
   if (plek === 'dye' && !deur) jerKlantZet(false);
   const P = plek === 'dye' ? null : jerPad(plek);
   jerZetNu(plek, plek === 'dye' ? (deur ? JER.dye.deur - 25 : JER.dye.klant + JER.gat * jerA()) : P.l + (P.r - P.l) * (0.35 + Math.random() * 0.5), false);
@@ -64628,7 +64631,7 @@ function jerZend(pos){
             d: jer.loop ? uit(jer.loop.doel) : jer.wacht != null ? uit(jer.wacht) : null, g: jer.weg ? [jer.weg.vlug ? 1 : 0, jer.weg.dir] : null });
 }
 function jerNetIn(m){
-  if (m.p === 'dc') m.x = vhkX(VKELDER.volk.jeradi.x);   // zijn plek in de kelder is op elk scherm anders
+  if (m.p === 'dc') m.x = vhkX(vhkPlek('jeradi'));   // zijn plek in de kelder is op elk scherm anders
   if (m.p === 'vh'){ if (!vhAan()) return; m.x = vhNetIn(m.x); m.d = vhNetIn(m.d); }
   if (!m.p){ if (jer.plek && !jer.weg) jer.weg = { vlug: true, t: 0, dir: 1 }; jer.n = m.n; return; }
   const nieuw = jer.plek !== m.p || (jer.weg && !m.g);
@@ -64986,12 +64989,15 @@ function jerTeken(groundY, scale, cx){
   if (nx < -W || nx > W / viewZoom() + W) return;
   const voet = groundY - jer.h * scale + 0.02 * A, flip = jerGespiegeld(), xf = jer.xfT > 0 && jer.xfImg ? jer.xfT / jer.xfMax : 0;
   ctx.save(); ctx.globalAlpha *= jer.a;
-  zonEllips(nx, voet, 0.2 * A, 0.025 * A, 1, JER.tall * A, jer.x, jer.h);   // ZON_ELLIPS
+  const inK = vhnNu(jer.x);                          // de nieuwe kelder heeft zijn eigen licht en schaduw (VHN)
+  if (inK) vhnSchaduw(fr, nx - JER.ax * k, voet - JER.ground * k, JER.w * k, JER.h * k, flip, nx, voet, vhkA(jer.x), A);
+  else zonEllips(nx, voet, 0.2 * A, 0.025 * A, 1, JER.tall * A, jer.x, jer.h);   // ZON_ELLIPS
   const teken = (im, f, al) => { ctx.save(); ctx.translate(nx, voet); if (f) ctx.scale(-1, 1); ctx.globalAlpha *= al; ctx.drawImage(im, -JER.ax * k, -JER.ground * k, JER.w * k, JER.h * k); ctx.restore(); };
   teken(fr, flip, 1 - xf * 0.999); if (xf) teken(jer.xfImg, jer.xfFlip, xf);
   ctx.restore();
   const lw = JER.w * k;                              // het doek is om ax heen even breed naar beide kanten, dus gespiegeld ligt het licht gelijk
-  persLicht(fr, nx - JER.ax * k, voet - JER.ground * k, lw, JER.h * k, flip, jer.x, jer.h, JER.tall * A, groundY, scale, cx, jer.a);
+  if (inK) vhnWie = 'jeradi';
+  persLicht(fr, nx - JER.ax * k, voet - JER.ground * k, lw, JER.h * k, flip, jer.x, jer.h, JER.tall * A, groundY, scale, cx, jer.a); vhnWie = '';
   let nh = 0;
   if (typeof mpNaamBak === 'function'){
     const fs = Math.max(12, Math.round(17 * scale / 0.7)), b = mpNaamBak(JER.naam.tekst, fs, JER.naam.kleur), y = voet - A * JER.tall - b.h * 0.85;
@@ -71921,7 +71927,7 @@ function vhStap(dt){
   if (wand && vhStartLv !== level && running && !laadWacht){ vhStartLv = level; vhSc = sc; vhXOud = level.verfhof.x; }   // Co-op en het Duel zetten Amir zelf neer
   if (vhStartLv !== level && running && !laadWacht){
     vhkBegin(); vhStartLv = level; world = vhX((level.verfhof.start != null ? level.verfhof.start : V.start) - (marktNu() ? MARKT.naast * pvp.mij : 0), sc); ph = vhStraatH(); pvh = 0; onGround = true; camFloor = ph; vhSc = sc; camVast = true; camEase = null; vhCamZet = true;
-    if (vhnLv()){ world = vhkX(VKELDER.aankomst, sc); ph = camFloor = vhkGrond(world); vhVg = null; facing = -1; }   // Stad 29 begint onder aan de trap van de kelder
+    if (vhnVerhaal()){ world = vhkX(VKELDER.aankomst, sc); ph = camFloor = vhkGrond(world); vhVg = null; facing = -1; }   // Stad 29 begint onder aan de trap van de kelder
   }
   if (vhSc && vhSc !== sc){                          // het venster kreeg een andere maat: dezelfde plek in de hof
     const om = x => vhX((x - (wand ? vhXOud : level.verfhof.x)) / (CHAR_H * vhSc) + VERFHOF.breed / 2, sc);
@@ -73600,13 +73606,14 @@ function vhkGrond(x){
 }
 function vhkLaad(lv){
   if (lv.verfhof.kelder == null) return;
-  if (lv.verfhof.nieuweKelder){ vhIm('hof/kelderluik_open'); vhnLaad(); return; }   // Stad 29 (VHN)
+  if (lv.verfhof.nieuweKelder){ vhIm('hof/kelderluik_open'); vhnLaad(lv); return; }   // de nieuwe kelder (VHN)
   for (const q of VKELDER.stukken) vhIm(q.s); vhIm('hof/kelderluik_open');
 }
 // een nieuw begin: wie is er vandaag, en staat het luik dus open
 function vhkBegin(){
   if (level.verfhof.kelder == null) return;
-  if (vhnLv()){ vhnBegin(); return; }
+  if (vhnVerhaal()){ vhnBegin(); return; }
+  vhnS.poort = vhnS.jal = null; vhnS.rat = null;
   if (level.verfhof.markt){ vhkWie = []; vhkLuik = true; vhkZeg.t = 0; marktBegin(); return; }   // het marktplein: het luik open, en Kivuli met zijn mantel
   vhkWie = kivZak('vhKelder', VKELDER.zak); vhkLuik = vhkWie.length > 0; vhkZeg.t = 0;
   vhkIms = vhkIms || {};
@@ -73634,19 +73641,19 @@ function vhkE(px, hh){
   }
   if (Math.abs(hh - vhkGrond(px)) > 14) return null;
   if (vhkA(px) > K.uit) return { soort: 'uit', x: px, h: hh, doel: { x: vhX(K.luik) - 40, h: vhHofH(), face: -1 } };
-  let best = null; if (!pvp) for (const k of vhkWie){ if (vhnLv() && vhnBezig(k)) continue; const x = vhkVolkX(k), d = Math.abs(px - x); if (d < 170 && (!best || d < best.d)) best = { d, soort: 'verfvolk', wie: k, x, h: 0 }; }
+  let best = null; if (!pvp) for (const k of vhkWie){ if (vhnVerhaal() && vhnBezig(k)) continue; const x = vhkVolkX(k), d = Math.abs(px - x); if (d < 170 && (!best || d < best.d)) best = { d, soort: 'verfvolk', wie: k, x, h: 0 }; }
   return best;
 }
 function vhkLuikOpen(){ vhkLuik = true; deurSlamSpeel(); }
 function vhkPraat(k){
-  if (vhnLv() && vhnS.poort && k === 'kivuli'){ vhpPraat(); return; }
+  if (vhnVerhaal() && vhnS.poort && k === 'kivuli'){ vhpPraat(); return; }
   const n = k === 'jeradi' ? kivZak('vhkJer', ['groet_moe', 'groet_dichterbij']) : null;
   vhkZeg.wie = k; vhkZeg.tekst = n ? JER_STEM.tekst[n] : kivZak('vhkKiv', ["Psst. Over here. Don't be shy.", 'Nothing for sale yet. Come back later, friend.', 'Quiet down here. I like quiet.']);
   vhkZeg.t = 2.4 + vhkZeg.tekst.length * 0.045;
   if (n) jerSpeel(n, false);
 }
 // in Co-op staat het luik open als Kivuli of Jeradi er is (en anders duw je het zelf open)
-function vhkStap(dt){ if (vhnLv()) vhnStap(dt); if (dcKaart() && wcNu() && (kiv.tempel === 'kelder' || jer.plek === 'dc')) vhkLuik = true; if (vhkZeg.t > 0) vhkZeg.t = Math.max(0, vhkZeg.t - dt); }
+function vhkStap(dt){ if (vhnVerhaal()) vhnStap(dt); if (dcKaart() && wcNu() && (kiv.tempel === 'kelder' || jer.plek === 'dc')) vhkLuik = true; if (vhkZeg.t > 0) vhkZeg.t = Math.max(0, vhkZeg.t - dt); }
 // ---- tekenen ----
 function vhkStuk(g, q, S, X, Y){                     // een stuk op zijn plek, gespiegeld, geknipt en gekleurd (kleur x grijswaarde / 150)
   let im = vhIm(q.s); if (!imgReady(im)) return;
@@ -73758,7 +73765,7 @@ function vhkTeken(groundY, scale, cx){               // in binnenNa, dus over de
 }
 function vhkVolkTeken(groundY, scale, cx){           // Kivuli en Jeradi, met hun naam en wat ze zeggen (op de laag van de andere verkopers)
   if (!vhkNu() || pvp) return;                       // in Co-op staan ze er echt (kivKelderStart, jerKom)
-  if (vhnLv()){ vhnVolkTeken(groundY, scale, cx); return; }
+  if (vhnVerhaal()){ vhnVolkTeken(groundY, scale, cx); return; }
   const A = CHAR_H * scale, E = binnenEBij(playerX());
   for (const k of vhkWie){
     const D = k === 'kivuli' ? KIV : JER, Q = VKELDER.volk[k], im = (vhkIms[k] || [])[Math.floor(stadNu() * Q.fps) % Q.n], nx = cx + vhkX(Q.x) - world, voet = groundY + 0.03 * A;
@@ -73795,6 +73802,8 @@ const VHN = {
   licht: { basis: [0.47, 0.49, 0.62], grens: 0.8, vijand: 0.92, jalusi: 0.54,           // Jalusi draagt lichte kleren: lagere grens, anders licht hij op
            bron: [{ x: 7.42, y: 4.42, r: 3.2, k: [1, 0.7, 0.38], rk: '255,150,60', rs: 0.8 }, { x: 10.84, y: 4.1, r: 3.2, k: [1, 0.7, 0.38], rk: '255,165,80', rs: 0.8 },
                   { x: 13.3, y: 3.6, r: 3, k: [0.46, 0.44, 0.39], rk: '235,215,180', rs: 0.7 }] },
+  // het uur van de map (vhLicht 1 avond, 2 nacht): kleur over het licht in de schacht, de kleur en sterkte van de bundel, en wat hij op personen doet
+  uur: [null, { muur: '255,196,150', kl: '255,176,110', a: 0.8, k: [0.6, 0.36, 0.2], rk: '255,180,120', rs: 0.65 }, { muur: '92,108,150', kl: '120,150,215', a: 0.42, k: [0.12, 0.17, 0.3], rk: '140,170,230', rs: 0.45 }],
   voet: 5.935,                                                          // de looplijn van wie er staat
   volk: { kivuli: 9.02, jeradi: 5.12 },
   jalusi: { w: 464, h: 464, fig: 352, tall: 1.22, loop: 1.2,            // loop: zoveel vlotter dan zijn gewone pas
@@ -73811,11 +73820,14 @@ const VHN = {
     spijlen: [[8.21, 8.275], [8.319, 8.43], [8.474, 8.593], [8.637, 8.762], [8.806, 9.2]] }
 };
 function vhnLv(){ return !!(level && level.verfhof && level.verfhof.nieuweKelder); }
+function vhnVerhaal(){ return vhnLv() && level.verfhof.nieuweKelder === 'verhaal'; }   // met Jalusi, de gesprekken, de rat en de poort (Stad 29)
 function vhnNu(x){ return vhnLv() && vhkNu(x); }
-function vhkVolkX(k){ return vhkX(vhnLv() ? (vhnS.poort && k === 'kivuli' ? vhpKiv().x : VHN.volk[k]) : VKELDER.volk[k].x); }
+function vhkPlek(k){ return vhnLv() ? VHN.volk[k] : VKELDER.volk[k].x; }   // waar Kivuli en Jeradi staan, in Amir
+function vhkVolkX(k){ return vhkX(vhnS.poort && k === 'kivuli' && vhnVerhaal() ? vhpKiv().x : vhkPlek(k)); }
 let vhnIms = null;                                   // de beelden van Jalusi, en van Kivuli en Jeradi wat ze in hun gesprek doen
-function vhnLaad(){
+function vhnLaad(lv){
   for (const n of ['achter', 'achterwand', 'vloer', 'voor', 'tafel', 'lamp', 'zij', 'rat']) vhIm(VHN.dir + n);
+  if (lv.verfhof.nieuweKelder !== 'verhaal') return;  // de rest is van Jalusi en de poort
   vhIm('design/stad/binnen/spul_dadels');
   vhkIms = vhkIms || {}; const rij = (n, f) => Array.from({ length: n }, (_, i) => zetBron(new Image(), f(i), () => {})), P3 = i => String(i).padStart(3, '0');
   for (const k in VHN.volk) if (!vhkIms[k]) vhkIms[k] = rij(VKELDER.volk[k].n, i => VKELDER.volk[k].dir + pad2(i) + '.png');
@@ -73933,7 +73945,7 @@ function vhnRatTeken(m, laag){
 }
 // ---- licht en schaduw op wie er loopt ----
 function vhnBij(a){                                  // de bronnen bij plek a: hoe sterk (0..1) en van welke kant
-  const uit = []; for (const b of VHN.licht.bron){ const t = Math.max(0, 1 - Math.hypot(b.x - a, b.y - 5.3) / b.r); if (t > 0.05) uit.push({ b, t: t * t * (3 - 2 * t), dir: Math.max(-1, Math.min(1, (b.x - a) / 0.5)) }); }
+  const U = VHN.uur[vhLicht], uit = []; for (const b0 of VHN.licht.bron){ const b = U && b0.x === 13.3 ? (U.bron || (U.bron = { ...b0, k: U.k, rk: U.rk, rs: U.rs })) : b0; const t = Math.max(0, 1 - Math.hypot(b.x - a, b.y - 5.3) / b.r); if (t > 0.05) uit.push({ b, t: t * t * (3 - 2 * t), dir: Math.max(-1, Math.min(1, (b.x - a) / 0.5)) }); }
   return uit.sort((p, q) => q.t - p.t);
 }
 let vhnWie = '';                                     // wie er nu getekend wordt (kivuli, jeradi, jalusi); leeg: Amir of een vijand
@@ -73990,16 +74002,16 @@ function vhnVlak(n, A, b, h, P, st, kl, bl){         // een zachte lichtbundel, 
 }
 function vhnBoven(m, t){                             // boven de plaat loopt alles gespiegeld door: met de zoom van 1536 breed zag je de schacht recht afgesneden
   const y = m.y(VHN.lagen.achter[1]), h = 1.5 * m.A; ctx.save(); ctx.beginPath(); ctx.rect(m.x(m.l) - 20, y - h, (m.r - m.l) * m.A + 40, h + 0.5); ctx.clip();
-  ctx.transform(1, 0, 0, -1, 0, 2 * y); vhnLaag('achter', m); vhnBundel(m, t); ctx.restore();
+  ctx.transform(1, 0, 0, -1, 0, 2 * y); vhnLaag('achter', m); vhnUur(m); vhnBundel(m, t); ctx.restore();
 }
 function vhnBundel(m, t){                            // het daglicht uit de schacht, met stofjes
   if (m.r < 11.2) return;
-  const kl = '255,232,192', st = k => [[0, 0.26 * k], [0.35, 0.2 * k], [0.75, 0.1 * k], [1, 0]];
-  ctx.save(); ctx.beginPath(); ctx.rect(m.x(12.87), m.y(0.83), 3 * m.A, 7 * m.A); ctx.rect(m.x(10.5), m.y(2.47), 2.4 * m.A, 5 * m.A); ctx.clip(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.94 + 0.06 * Math.sin(t * 0.5);
-  ctx.drawImage(vhnVlak('dagA', m.A, 4, 6, [[2.2, 0], [3.3, 0], [2.75, 5.6], [1, 5.6]], st(0.5), kl, 0.16), m.x(10.9), m.y(0.6), 4 * m.A, 6 * m.A);
-  ctx.drawImage(vhnVlak('dagB', m.A, 4, 6, [[2.55, 0], [2.9, 0], [2.15, 5.5], [1.45, 5.5]], st(0.62), kl, 0.1), m.x(10.9), m.y(0.6), 4 * m.A, 6 * m.A);
+  const U = VHN.uur[vhLicht] || {}, kl = U.kl || '255,232,192', v = vhLicht || '', st = k => [[0, 0.26 * k], [0.35, 0.2 * k], [0.75, 0.1 * k], [1, 0]];
+  ctx.save(); ctx.beginPath(); ctx.rect(m.x(12.87), m.y(0.83), 3 * m.A, 7 * m.A); ctx.rect(m.x(10.5), m.y(2.47), 2.4 * m.A, 5 * m.A); ctx.clip(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (0.94 + 0.06 * Math.sin(t * 0.5)) * (U.a || 1);
+  ctx.drawImage(vhnVlak('dagA' + v + '_', m.A, 4, 6, [[2.2, 0], [3.3, 0], [2.75, 5.6], [1, 5.6]], st(0.5), kl, 0.16), m.x(10.9), m.y(0.6), 4 * m.A, 6 * m.A);
+  ctx.drawImage(vhnVlak('dagB' + v + '_', m.A, 4, 6, [[2.55, 0], [2.9, 0], [2.15, 5.5], [1.45, 5.5]], st(0.62), kl, 0.1), m.x(10.9), m.y(0.6), 4 * m.A, 6 * m.A);
   ctx.fillStyle = 'rgb(' + kl + ')';
-  for (let i = 0; i < 18; i++){ const h1 = stadNachtHash(i, 3, 7, 1), h2 = stadNachtHash(i, 9, 2, 5), u = (h2 + t * (0.016 + 0.012 * h1)) % 1, y = 1.4 + 4.2 * u, r = (0.005 + 0.004 * h1) * m.A; ctx.globalAlpha = 0.55 * Math.sin(Math.PI * u); ctx.fillRect(m.x(13.6 - 0.27 * (y - 0.6) + (h1 - 0.5) * 0.9 + 0.05 * Math.sin(t * 0.4 + i)), m.y(y), r, r); }
+  for (let i = 0; i < 18; i++){ const h1 = stadNachtHash(i, 3, 7, 1), h2 = stadNachtHash(i, 9, 2, 5), u = (h2 + t * (0.016 + 0.012 * h1)) % 1, y = 1.4 + 4.2 * u, r = (0.005 + 0.004 * h1) * m.A; ctx.globalAlpha = 0.55 * (U.a || 1) * Math.sin(Math.PI * u); ctx.fillRect(m.x(13.6 - 0.27 * (y - 0.6) + (h1 - 0.5) * 0.9 + 0.05 * Math.sin(t * 0.4 + i)), m.y(y), r, r); }
   ctx.restore();
 }
 function vhnLamp(m, t, licht){                       // de hanglamp zwaait zacht; licht: eerst de lamp, later zijn gloed en kegel
@@ -74028,19 +74040,32 @@ function vhnDiep(m){                                 // de achterwand, de oplope
   }
 }
 function vhnTeken(groundY, scale, cx){               // in plaats van vhkTeken
-  if (!vhImgs || !(vhnS.jal || vhnS.poort)) return;
-  const m = vhnMaat(groundY, scale, cx), z = viewZoom(), t = stadNu(), J = vhnS.poort ? VHP.weg : vhnS.jal, T = VHN.tafel, tafel = vhIm(VHN.dir + 'tafel');
+  const V = vhnVerhaal(); if (!vhImgs || V && !(vhnS.jal || vhnS.poort)) return;
+  const m = vhnMaat(groundY, scale, cx), z = viewZoom(), t = stadNu(), J = V && !vhnS.poort ? vhnS.jal : VHP.weg, T = VHN.tafel, tafel = vhIm(VHN.dir + 'tafel');
   ctx.save(); ctx.fillStyle = 'rgb(7,4,3)'; ctx.fillRect(W / 2 - W / 2 / z - 40, groundY - 2 * H / z, W / z + 80, 4 * H / z); ctx.imageSmoothingQuality = 'high';
   vhnDiep(m); vhnRatTeken(m, 'achter');
   if (J.y <= VHN.tafelNa) vhnJalusi(m, groundY, scale, cx);
   if (imgReady(tafel)) ctx.drawImage(tafel, m.x(T[0]), m.y(T[1]), T[2] * m.A, T[3] * m.A);
   const md = vhIm('design/stad/binnen/spul_dadels'), M = VHN.mand; if (J.set === 'buit' && imgReady(md)){ const h = M[2] * md.naturalHeight / md.naturalWidth; ctx.drawImage(md, m.x(M[0]), m.y(M[1] - h), M[2] * m.A, h * m.A); }   // zijn mand staat op tafel
   if (J.y > VHN.tafelNa && J.y <= 5.78) vhnJalusi(m, groundY, scale, cx);
-  vhnLaag('achter', m); if (vhnS.poort) vhpAchter(m); vhkVerf(m, t, vhnVerf()); vhnLamp(m, t); vhnRatTeken(m, 'voor'); vhnLamp(m, t, true); vhnBundel(m, t); vhnBoven(m, t); vhnGloed(m);
+  vhnLaag('achter', m); if (vhnS.poort) vhpAchter(m); vhnUur(m); vhkVerf(m, t, vhnVerf()); vhnLamp(m, t); vhnRatTeken(m, 'voor'); vhnLamp(m, t, true); vhnBundel(m, t); vhnBoven(m, t); vhnGloed(m);
   ctx.restore();
 }
 function vhnVerf(){ return vhnVerf.l || (vhnVerf.l = VKELDER.verf.map((q, i) => ({ ...q, x: VHN.verf[i][0], kleur: VHN.verf[i][1], van: VHN.verfVan, tot: q.tot + VHN.verfTot }))); }
-function vhnVoor(groundY, scale, cx){ vhnLaag('voor', vhnMaat(groundY, scale, cx)); }
+function vhnVoor(groundY, scale, cx){                // de trapwand, na Amir: 's avonds en 's nachts met de kleur van het uur, alleen op de plaat zelf
+  const m = vhnMaat(groundY, scale, cx), k = VHN.uur[vhLicht]; if (!k){ vhnLaag('voor', m); return; }
+  const im = vhIm(VHN.dir + 'voor'), [x, y, b, h] = VHN.lagen.voor; if (!imgReady(im)) return;
+  let c = vhnVoor.c; if (!c || c.uur !== vhLicht){
+    c = vhnVoor.c = document.createElement('canvas'); c.uur = vhLicht; c.width = im.naturalWidth; c.height = im.naturalHeight; const g = c.getContext('2d'); g.drawImage(im, 0, 0); g.globalCompositeOperation = 'source-atop';
+    g.globalCompositeOperation = 'multiply'; g.fillStyle = 'rgb(' + k.muur + ')'; g.fillRect(0, 0, c.width, c.height); g.globalCompositeOperation = 'destination-in'; g.drawImage(im, 0, 0);
+  }
+  ctx.drawImage(c, m.x(x), m.y(y), b * m.A, h * m.A);
+}
+function vhnUur(m){                                  // het licht uit de schacht zit in de plaat en is van overdag: 's avonds warmer, 's nachts blauw en donker
+  const k = VHN.uur[vhLicht]; if (!k || m.r < 9.6) return;
+  const g = ctx.createLinearGradient(m.x(10.4), 0, m.x(12.9), 0); g.addColorStop(0, 'rgb(255,255,255)'); g.addColorStop(1, 'rgb(' + k.muur + ')');
+  ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = g; ctx.fillRect(m.x(10.4), m.y(0.8), 4.2 * m.A, 6.4 * m.A); ctx.restore();
+}
 function vhnFig(wie, im, D, a, y, flip, k, m, groundY, scale, cx, sch = 1){   // iemand op zijn plek, met zijn schaduw en het licht van die plek
   if (!im || !imgReady(im)) return;
   const f = m.A * D.tall / D.fig * k, nx = m.x(a), v = m.y(y), w = D.w * f, h = D.h * f, x = nx - (flip ? D.w - D.ax : D.ax) * f, y0 = v - D.ground * f;
@@ -74110,13 +74135,13 @@ function vhpBezoek(){                                // iemand komt de kelder bi
   if (raak) vhpStart(); else if (vhpVolgt()){ vhpLaad(); if (pvp) pvpZend({ t: 'vhp', s: -1 }); }
 }
 function vhpNet(m){                                  // online: de host start hem voor iedereen, met de tijd erbij; een gast meldt dat hij binnenkomt
-  if (m.t === 'vhpin'){ if (pvp.host && vhnLv()) vhpBezoek(); return true; }
-  if (m.t === 'vhp'){ if (!pvp.host && vhnLv()){ if (m.s < 0) vhpLaad(); else { vhpStart(true); vhnS.poort.t = m.s; } } return true; }
+  if (m.t === 'vhpin'){ if (pvp.host && vhnVerhaal()) vhpBezoek(); return true; }
+  if (m.t === 'vhp'){ if (!pvp.host && vhnVerhaal()){ if (m.s < 0) vhpLaad(); else { vhpStart(true); vhnS.poort.t = m.s; } } return true; }
   return false;
 }
 let vhpKnop = null, vhpKnopWil = false;
 function vhpKnopZet(){                               // de knop in het testlevel: de scene meteen zien, met Amir op de trap
-  const zien = vhnLv() && running && !paused && !pvp && !winkelUIAan; if (!vhpKnop){
+  const zien = vhnVerhaal() && running && !paused && !pvp && !winkelUIAan; if (!vhpKnop){
     if (!zien) return; vhpKnop = document.createElement('button'); vhpKnop.id = 'kelderpoort';
     vhpKnop.style.cssText = 'position:fixed;left:12px;top:72px;z-index:30;padding:6px 12px;font:600 14px system-ui,sans-serif;color:#f4e6c8;background:rgba(40,28,18,0.82);border:1px solid #b8925a;border-radius:6px;cursor:pointer';
     vhpKnop.addEventListener('click', e => { e.preventDefault(); vhpKnop.blur(); vhpLaad(); vhpKnopWil = true; vhpKnopZet(); }); document.body.appendChild(vhpKnop);
@@ -74166,7 +74191,7 @@ function vhpGesprek(dt){
   else if (P.fase === 'zegt'){ if (P.ft > V.tel.om && vhkZeg.t > 0) vhkZeg.tekst = V.tel.tekst[1]; if (P.ft > V.tel.tot) P.fase = 'klaar'; }
 }
 const vhpBij = () => vhnNu() && vhnS.poort && Math.abs(playerX() - vhkX(VHP.plek)) < 190;
-function vhpMuziek(){ const P = vhnS.poort; return !!(P && vhnLv() && vhnNu() && !paused); }   // zijn muziek, zolang je bij hem in de kelder bent: er is dan niemand anders
+function vhpMuziek(){ const P = vhnS.poort; return !!(P && vhnVerhaal() && vhnNu() && !paused); }   // zijn muziek, zolang je bij hem in de kelder bent: er is dan niemand anders
 function vhpStap(dt){                                // ook als je er niet bent: de scene wacht niet op wie later komt
   const P = vhnS.poort, V = VHP, hier = vhnNu(); if (pvp){ const n = performance.now(); if (P.nu) dt = (n - P.nu) / 1000; P.nu = n; }   // samen: de echte klok, want een traag toestel kapt dt af
   if (hier && !vhnS.in){ vhnS.in = true; vhpLaad(); } if (!hier && vhnS.in){ vhnS.in = false; vhnStil(); } if (!vhpKlaar()){ if (pvp) P.t += dt; return; }
@@ -74192,7 +74217,7 @@ function vhpWinkel(){
   vhkZeg.t = 0; kivZet('jasOpen'); winkelUIOpen(); kiv.zegT = 0; if (!winkelUIAan) kiv.mijnUI = false;   // zwijgend: hier geen verkooppraatje
 }
 function vhpWinkelStap(dt){
-  const P = vhnS.poort; if (!P || !vhnLv()){ kivStart(null); return; }
+  const P = vhnS.poort; if (!P || !vhnVerhaal()){ kivStart(null); return; }
   kiv.t += dt; if (kiv.zegT > 0) kiv.zegT -= dt;
   P.waar.voorraad = kiv.voorraad.slice(); P.waar.slots = kiv.slots; P.waar.koop = islotKivKoop;
   if (kiv.mijnUI && !winkelUIAan) kiv.mijnUI = false;
@@ -74258,7 +74283,7 @@ function vhVoorTeken(groundY, scale, cx){
 // de knop linksboven: overdag, avond of nacht
 function vhKnopZet(){
   vhpKnopZet();
-  const zien = (vhAan() || !!(level && level.lichtKnop)) && running && !paused && !pvp && !vhnLv();   // lichtKnop: ook in een gewoon testlevel (Stad 23)
+  const zien = (vhAan() || !!(level && level.lichtKnop)) && running && !paused && !pvp && !vhnVerhaal();   // lichtKnop: ook in een gewoon testlevel (Stad 23)
   if (zien && !vhAan()) vhLichtVan(level.lagen);
   if (!vhKnop){
     if (!zien) return hvKnopZet(false);
@@ -83524,7 +83549,7 @@ function warmBouw(){
   };
   if ((level.ringen || []).includes('raaf') && rosa){ warmDing(rosaImgs); warmDing(raafJaag.im); }   // Ring of Ravens (ROSA)
   if (level.koereiger){ warmDing(koeImgs); warmDing(raafImgs); }   // de koereiger (KOE) en de raaf (RAAF)
-  if (vhnLv()){ warmDing(vhnIms); warmDing(vhkIms); }       // de nieuwe kelder (VHN)
+  if (vhnVerhaal()){ warmDing(vhnIms); warmDing(vhkIms); }       // de nieuwe kelder (VHN)
   if (level.verfhof) warmDing(vhImgs);                      // de Verfhof: niet beginnen zonder zijn platen (VERFHOF)
   // de voorgrond: elk soort begroeiing in beide lagen, op de schaduwkleur van dit level. vgImg nu
   // vast aanroepen laat een winterversie alvast laden; de taak leest hem bij het bakken opnieuw.
@@ -111279,7 +111304,7 @@ function readLevel(txt){
            // de rotsgrens (RGRENS): {huis, uit, dicht}, zoveel Amir rechts van de linkermuur van dat huis
            rotsgrens: o.rotsgrens ? { huis: Number(o.rotsgrens.huis) || 0, uit: Number(o.rotsgrens.uit) || 0, dicht: !!o.rotsgrens.dicht } : undefined,
            verfhof: o.verfhof ? { x: Number(o.verfhof.x), deur: VERFHOF.deuren[o.verfhof.deur] ? o.verfhof.deur : 'zon',
-                                  ...(o.verfhof.kelder != null ? { kelder: Number(o.verfhof.kelder) } : {}), loop: o.verfhof.loop || VERFHOF.loop, ...(o.verfhof.start != null ? { start: Number(o.verfhof.start) } : {}), zicht: o.verfhof.zicht || VERFHOF.zicht, ...(o.verfhof.straat ? { straat: true } : {}), ...(o.verfhof.markt ? { markt: true, licht: Number(o.verfhof.licht) || 0 } : {}), ...(o.verfhof.nieuweKelder ? { nieuweKelder: true, licht: 0 } : {}), ...(o.verfhof.wand ? { wand: true } : {}), ...(o.verfhof.haven ? { haven: true } : {}) } : undefined,
+                                  ...(o.verfhof.kelder != null ? { kelder: Number(o.verfhof.kelder) } : {}), loop: o.verfhof.loop || VERFHOF.loop, ...(o.verfhof.start != null ? { start: Number(o.verfhof.start) } : {}), zicht: o.verfhof.zicht || VERFHOF.zicht, ...(o.verfhof.straat ? { straat: true } : {}), ...(o.verfhof.markt ? { markt: true, licht: Number(o.verfhof.licht) || 0 } : {}), ...(o.verfhof.nieuweKelder ? { nieuweKelder: o.verfhof.nieuweKelder, ...(o.verfhof.nieuweKelder === 'verhaal' ? { licht: 0 } : {}) } : {}), ...(o.verfhof.wand ? { wand: true } : {}), ...(o.verfhof.haven ? { haven: true } : {}) } : undefined,
            // de arena van Co-op (ARN): {x}, het midden van de plaat (Stad 19)
            arenaPlaat: o.arenaPlaat ? { x: Number(o.arenaPlaat.x), ...(o.arenaPlaat.strook ? { strook: true } : {}), ...(o.arenaPlaat.leeg ? { leeg: true } : {}), ...(o.arenaPlaat.laag ? { laag: true } : {}),
              ...(o.arenaPlaat.tweeLaags ? { tweeLaags: { bres: [1, 2].includes(Number(o.arenaPlaat.tweeLaags.bres)) ? Number(o.arenaPlaat.tweeLaags.bres) : 'zak', puin: o.arenaPlaat.tweeLaags.puin !== false } } : {}) } : undefined,   // leeg: de lege arena (TUT_3)
@@ -127373,7 +127398,7 @@ const MP_COOP_LEVEL = (() => {
   for (const g of lv.stad.gevels) delete g.deurV;     // echte deuren, want daar komen ze uit (MPC_DEUREN)
   // The Dye Court achter de rechtergrens (VERFHOF, DC): open als de winkel aan de beurt is, met wat er in Stad 24 staat
   const hof = JSON.parse(JSON.stringify(STAD_24));
-  lv.verfhof.kelder = -60000;
+  lv.verfhof.kelder = -60000; lv.verfhof.nieuweKelder = true;   // de nieuwe kelder (VHN)
   lv.stad.voet.push(...hof.stad.voet.filter(q => q.brug));
   lv.stad.volk = hof.stad.volk; lv.stad.pleinpoorten = hof.stad.pleinpoorten;
   lv.kistjes = hof.kistjes;
