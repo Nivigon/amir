@@ -28,9 +28,8 @@ het spel zelf niet), de functies beginnen met `vh`. De haven (Stad 27, `notities
 - **De luifel.** `vhLuifelPlat` is een gewone verende doek (`stadPlats`, `veer`, `kraam: 'vh'`), getekend door `vhLuifelTeken`: een kuil onder zijn voeten en
   naveren (`stadDoekDip`). Sinds 28-12-2026 zoals de andere luifels: hij staat in de kuil (`luifel.kuil`, `vhLuifelH`), en na Amir
   tekent `vhLuifelVoor` een strook van de doek over zijn voeten, met de schaduw van de hof erop; wie beneden langs loopt blijft ervoor. Route: kistje, luifel, springen, straat. Twee keer omlaag zakt erdoor.
-- **De kamers.** `binnen`-items met `hof: 'duka'` of `'shani'` en `hofDeur`; de deur buiten staat in `VERFHOF.kamers` (`vhDeurBij`, `vhDeurUit`). Bibi Shani is hier
-  altijd thuis. Bij `hofDeur` (en bij `hutDeur` in The Raid) tekent `binnenAchter` vanzelf een deur, ook zonder `sierDeuren` op die plek (27-12-2026: in de kamers
-  van Bibi Shani en Duka zag je de uitgang niet); `node tools/binnendeur_test.js` kijkt het na. `winkel.dicht`: Duka verkoopt niets, E is een praatje. In een kamer tekent de hof niets.
+- **De kamers.** de winkels met diepte uit `winkelKamers('kofara', ...)` (notities/kamers.md); de deur buiten staat in `VERFHOF.kamers` (`vhDeurBij`, `vhDeurUit`). Bibi Shani is hier
+  altijd thuis. `node tools/binnendeur_test.js` kijkt het na. `winkel.dicht`: Duka verkoopt niets, E is een praatje. In een kamer tekent de hof niets.
 - **Waslijnen, schaduwen, deur** zijn stukken met een `t` in `VERFHOF.stukken`: `lijn` (`vhLijn`), `slag` (`vhSlag`, volgt de zon), `deur`, `rek`, `luifel`.
 - **De achtergrond (`VHA`)** is een vaste indeling uit `bron/achtergrond/`: elk huis zijn soort, hoogte, kleur, ramen en plint, een keer gebakken in de nevel van
   zijn laag en het uitzicht (`vhaBeeld`, `vhaTint`). Een laag schuift trager dan de straat (`par`), en daarom hoort hij bij een venster: de opening tussen twee
@@ -185,7 +184,7 @@ Iets kunnen doen met het skelet staat als idee op het tabblad Ideeën van de She
 - **The Dye Court is de Water Court van deze map.** `wcKaart()` is ook hier waar, `dcKaart()` alleen hier. Bord, grens, Ready bij de stadswacht en teruglopen zijn
   dezelfde functies (`wcOpen`, `wcKlem`, `wcE`, `wcDicht`); de plekken komen uit `wcP()` (`DC`, in Amir van de hof), de woorden uit `wcT()`.
   De wacht zegt hier alleen zijn begroeting en "niet klaar" hardop: de andere zinnen noemen Ishmul.
-- **Verkopers.** Duka achter de hofdeur (met zijn geheim en de achterkamer, zoals op Ishmul, `mpcAchterkamer`), Bibi Shani altijd in de verftoren (`shaniKaart` 'dye', plek 'huis'), Kivuli (`kivKelderStart`, `kiv.tempel === 'kelder'`)
+- **Verkopers.** Duka achter de hofdeur (met zijn geheim en de achterkamer, zoals op Ishmul, `winkelKamers`), een trap naar boven, Bibi Shani altijd in de verftoren (`shaniKaart` 'dye', plek 'huis'), Kivuli (`kivKelderStart`, `kiv.tempel === 'kelder'`)
   en Jeradi (plek 'dc') in de kelder, ook samen. Ze staan daar stil en zonder klok. Is een van de twee er, dan staat het luik open (`vhkStap`).
 - **Online** heeft elk scherm een andere maat Amir. Zolang de hof open is sturen spelers hun plek in Amir (`vhNetStand`, `vhNetUit`, `vhNetIn`). Een losse speer in
   de hof kan op een ander scherm een klein stukje verschillen.

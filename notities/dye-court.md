@@ -63,7 +63,7 @@ Zo werk je ermee:
   midden weer omhoog kunt.
 - **Wie waar zit (26-12-2026):** Duka achter de middelste deur beneden in de hof. Kivuli en Jeradi eventueel in de kelder, als het luik open staat.
   Bibi Shani in de verftoren, **achter een deur in de opening onderin** (Tom koos de deur boven een open winkel). Daarachter komt haar kamer
-  (`SHANI.huis.kamer`, zoals op Ishmul).
+  (`shani_kofara`, notities/kamers.md).
 - De kelder zie je alleen als je erin bent. Je gaat erin door het luik. De trap heeft geen zichtbare treden. Wat beweegt en wat kleur
   heeft, komt uit code (vlammen, verfstralen, druppels). Links van het traliepaneel is een donkere hoek voor een zegel: "daar gaan we iets mee
   verstoppen".

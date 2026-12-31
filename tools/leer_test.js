@@ -21,18 +21,33 @@ const srv = http.createServer((q, r) => { const p = path.join(ROOT, decodeURICom
       await p.evaluate(([n, taal]) => { if (taal === 'nl') taalZet('nl'); setLevel(n, TUT_LEVELS); runReset(); beginPlay('normal'); }, [n, taal]);
       await p.waitForFunction(() => !laadWacht && mentor && mentor.spoor && running, null, { timeout: 60000 }); await p.waitForTimeout(500);
       const begin = await vakken(); meld(!ids.some(i => begin.includes(i)), naam + ': aan het begin staat er nog geen vak voor ' + ids.join(', ') + ' (' + begin + ')');
-      if (n === 0) meld(!begin.includes('zwaai') && !begin.includes('worp'), naam + ': zonder speer geen lage zwaai en geen worp op de balk');
+      if (n === 0) meld(!begin.includes('zwaai'), naam + ': zonder speer geen lage zwaai op de balk');
+      meld(await p.evaluate(ids => ids.every(i => !leerMag(i)), ids), naam + ': alles wat je hier leert zit nog op slot');
+      // echt proberen, met de toets: de speer in de hand, stilstaan op de grond
+      const probeer = id => p.evaluate(async id => {
+        const wacht = ms => new Promise(r => setTimeout(r, ms)), T = (k, neer) => dispatchEvent(new KeyboardEvent(neer ? 'keydown' : 'keyup', { key: k }));
+        for (let i = 0; i < 40 && (atkFrame >= 0 || swFrame >= 0 || swRecover > 0 || atkCooldown > 0 || rol || thr || stofA || shoveA || rolKoel > 0 || !onGround); i++) await wacht(100);
+        spear = spearFound = true; spearX = null; jav = null; snakes.length = 0; stofKoel = 0; swLading = sweepMax(); let ja = false;
+        const kijk = async n => { for (let i = 0; i < n; i++){ await wacht(16); ja = ja || !!(id === 'rol' ? rol : id === 'worp' ? thr : id === 'zwaai' ? swFrame >= 0 : stofA); } };
+        if (id === 'rol'){ T('v', true); await kijk(10); T('v', false); }
+        else { if (id !== 'worp'){ T('ArrowDown', true); await wacht(250); }
+          T('f', true); await kijk(id === 'zwaai' ? 3 : 30); T('f', false); await kijk(15); T('ArrowDown', false); }
+        await wacht(300); return ja;
+      }, id);
       for (const id of ids){
+        const echt = ['rol', 'worp', 'zwaai', 'stof'].includes(id);
+        if (echt) meld(!await probeer(id), naam + ': ' + id + ' doet nog niets');
         await p.evaluate(id => { const m = mentor, S = m.def.stations, i = S.findIndex(s => s.leer === id); let k = -1;
           for (let j = 0; j < i; j++) if (S[j].seg != null) k = S[j].seg;
           m.rust = k; m.seg = -1; m.i = i; m.fase = 'wacht'; m.eis = {}; m.t = 0; world = mentorX() + 150; }, id);
         await p.waitForFunction(() => mentor.leerT > 1, null, { timeout: 20000 });
         const K = await p.evaluate(id => ({ aan: leerEl.className, naam: leerEl.querySelector('b').textContent, goed: tz(LEER[id].naam), wolk: mentorTekstNu() }), id);
-        meld(K.aan === 'on' && K.naam === K.goed && !K.wolk && !(await vakken()).includes(id), naam + ': de kaart "' + K.naam + '", de gids zwijgt en het vak is er nog niet');
+        meld(K.aan === 'on' && K.naam === K.goed && !K.wolk && !(await vakken()).includes(id) && await p.evaluate(id => !leerMag(id), id), naam + ': de kaart "' + K.naam + '", de gids zwijgt en het vak is er nog niet');
         if (uit) await p.screenshot({ path: path.join(uit, id + '_' + taal + '.png') });
         await p.waitForFunction(() => mentor.leerI === mentor.i, null, { timeout: 20000 }); await p.waitForTimeout(200);
-        const N = await p.evaluate(() => ({ weg: leerEl.className === '', wolk: mentorTekstNu() }));
-        meld(N.weg && !!N.wolk && (await vakken()).includes(id), naam + ': daarna staat het vak op de balk en praat de gids');
+        const N = await p.evaluate(id => ({ weg: leerEl.className === '', wolk: mentorTekstNu(), mag: leerMag(id), vak: BALK.some(v => v.id === id) }), id);
+        meld(N.weg && !!N.wolk && N.mag && (await vakken()).includes(id) === N.vak, naam + ': daarna mag het, ' + (N.vak ? 'staat het vak op de balk' : 'zonder vak op de balk') + ' en praat de gids');
+        if (echt) meld(await probeer(id), naam + ': en nu werkt ' + id);
         if (uit) await p.screenshot({ path: path.join(uit, id + '_' + taal + '_na.png') });
       }
       const ring = await p.evaluate(() => { const uit = []; ctx.save(); for (const t of ['That is the Full Circle. Gold', 'Trick two: the roll throw. First', 'Verblind hem: zand in de ogen, dan de rolworp.']) uit.push(mentorWolkRegels(t, 380, 19).flatMap(r => r.delen).filter(d => d.abil).length); ctx.restore(); return uit.join(); });

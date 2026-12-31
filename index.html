@@ -313,6 +313,7 @@
   #nottip{position:fixed;top:3px;right:30px;z-index:90;font:600 11px/17px sans-serif;color:#e8d3a0;opacity:.8;background:rgba(20,14,8,.6);border-radius:3px;
     padding:0 6px;white-space:nowrap;pointer-events:none}
   @media (max-width:760px){#nottip{display:none}}
+  body.metnotitie #lives{right:36px}   /* de hartjes naast de sneltoets T, niet eronder */
   body.metnotitie #fsuit{top:calc(42px + env(safe-area-inset-top,0px))}
   #notvak{position:fixed;top:40px;right:6px;z-index:91;display:none;width:min(340px,92vw);box-sizing:border-box;background:rgba(20,14,8,.95);border:1px solid #c9a24a;
     border-radius:8px;padding:9px 11px;color:#f3e6c8;font:13px/1.3 sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.55)}
@@ -6621,7 +6622,7 @@ function stofStandaard(){ return !pvp && !sandbox && !STOK_AAN;
 function stofKlaar(){ return !!stofBank && stofBank.every(i => i.complete && i.naturalWidth); }
 function stofPx(c){ return c * STOFA.schaal * nowScale(); }   // canvas-px naar wereld-px, op dit scherm
 function stofStart(){
-  if (!STOF.aan || stofA || !spear || !onGround || jump || fell || dead || hurt > 0 || zhOntwaakT > 0) return false;
+  if (!STOF.aan || !leerMag('stof') || stofA || !spear || !onGround || jump || fell || dead || hurt > 0 || zhOntwaakT > 0) return false;
   if (stofKoel > 0){                             // nog niet afgekoeld: de tegel schudt even
     stofHudEl.classList.remove('schud'); void stofHudEl.offsetWidth; stofHudEl.classList.add('schud'); balkSchud('stof');
     return false;
@@ -6637,8 +6638,9 @@ function stofStart(){
 // STOF.houdT, dan is het de lage zwaai (zwaaiNu), hou je vast, dan gaat het stof. Kan stof nu niet (afkoeling, geen
 // speer), dan gaat de zwaai gewoon meteen bij het indrukken af, zonder te wachten.
 let zwaaiHoud = null;
-function stofHoudKan(){ return STOF.aan && stofKoel <= 0 && spear && onGround && !jump && !stofA; }
+function stofHoudKan(){ return STOF.aan && leerMag('stof') && stofKoel <= 0 && spear && onGround && !jump && !stofA; }
 function zwaaiNu(){
+  if (!leerMag('zwaai')) return;
   if (swFrame < 0 && atkCooldown <= 0 && onGround && !stofA && sweepReady()){
     if (swLading >= 1) startSweep(); else sweepLeeg();
   }
@@ -9666,7 +9668,7 @@ const TEST_88 = {
 // stuk eerst voor en wacht: een kei, omhoog over twee lagen, kruipen onder een rotsrichel, rollen, een sprintsprong over
 // een ravijn, en dan de race naar de top. Een val in het ravijn kost niets: een fade en je staat weer bij het begin.
 const TUT_1 = {
-  balkNiet: ['zwaai', 'worp'],     // zonder speer nog geen lage zwaai en geen worp op de actiebalk (LEER)
+  balkNiet: ['zwaai'],             // zonder speer nog geen lage zwaai op de actiebalk (LEER)
   name: 'The First Hunt',
   lagen: 'thuis',
   savGrond: true,                  // de kleigrond van de savanne met de grasvloer ertussen (SG, SG_GRAS), bij de nieuwe vegetatie
@@ -12339,6 +12341,25 @@ const STAD_23 = {
   ends: [],
   tips: [ { x: -60, t: 'Test level: rooms with depth. Press E at the door of the first house, and at the doors of the three huts further on' }, { x: -5750, t: "The shops of Duka and Bibi Shani: two houses here, two huts further on. Duka's back room is still a secret" }, { x: -11650, t: 'Kofara: Duka is downstairs, Bibi Shani upstairs. Jump at the bottom step to take the stairs. Change the light at the top left' } ]
 };
+// ---- de winkels van Duka en Bibi Shani per soort gebouw (WINKEL_KAMERS) ----
+// Dit is de standaard (Tom, 31-12-2026): staat er een winkel in een huis van Ishmul, een huis van Kofara of een koepelhut van The Raid, dan
+// is het deze kamer met diepte. Bij een nieuw soort gebouw eerst met Tom overleggen hoe de winkel wordt. De kamers zelf staan in Stad 23 en
+// gelden overal: verander je er daar een, dan verandert hij in elk level mee. notities/kamers.md, "De standaard per gebouw".
+// soort: ishmul, kofara of hut. deur: waar de deuren van dit level zijn, { duka: { gevel | hut | hof }, shani: { ... } }. plek: het rechtereind
+// (wereld) van elke kamer, { duka, achter, shani }. goud: wat er in de kist achter het doek zit. dicht: Duka verkoopt nog niets
+const WINKEL_KAMERS = { ishmul: ['duka_huis', 'duka_huis_achter', 'shani_huis'], kofara: ['duka_kofara', 'duka_kofara_achter', 'shani_kofara'], hut: ['duka_hut', 'duka_hut_achter', 'shani_hut'] };
+function winkelKamers(soort, { deur, plek, goud = 30, dicht = false }){
+  const ids = WINKEL_KAMERS[soort], kist = STAD_23.kisten.find(k => k.kamer === ids[1]);
+  const binnen = ['duka', 'achter', 'shani'].map((wie, i) => {
+    const b = JSON.parse(JSON.stringify(STAD_23.binnen.find(q => q.kamer && q.kamer.id === ids[i]))), K = b.kamer, D = deur[wie];
+    b.r = plek[wie]; b.l = b.r - 2200;                 // l volgt uit de maat van het scherm (kamerMaten)
+    if (D){ K.rechts = { naar: 'buiten', deur: K.rechts.deur, ...D }; if (D.hut) b.hut = D.hut; }
+    if (wie === 'shani') b.shani = true;
+    if (K.winkel){ delete K.winkel.achterKans; if (dicht) K.winkel.dicht = true; }   // hoe vaak hij naar achteren loopt is hier de gewone kans
+    return b;
+  });
+  return { binnen, kist: { kamer: ids[1], X: kist.X, goud } };
+}
 // Stad 24: The Dye Court (op verzoek van Tom, 25-12-2026; naar het normbeeld gebouwd op 26-12-2026): het verlengde van The
 // Dye Yard. Een hof met verfputten onder straatniveau, een straat die er als brug overheen loopt met de verftoren en de tempel
 // erop, en twee trappen. Een veilige plek om vrij in rond te lopen: geen vijanden, geen einde. Linksboven wissel je dag, avond
@@ -12374,13 +12395,8 @@ const STAD_24 = {
   stadLopers: { drp: { verf: [-15.5, 16.5], brug: true, vrij: true, pad: {r: -4500, l: -8500} }, wd: { verf: [4.7, 13.4], vrij: true, pad: {r: -5500, l: -7000} } },
   kind: { verf: [-9, 19], brug: true, pad: {r: -4200, l: -7200} },
   stadswachten: [ {x: -3500, verf: 18.62, houding: 'wacht', praat: false} ],
-  binnen: [ { gevel: null, hof: 'duka', hofDeur: -60130, r: -60000, l: -61700, ramen: [ {x: -60600, h: 420}, {x: -60850, h: 420} ], palen: [ {x: -60725, h: 0} ],
-              winkel: { x: -61020, seed: 523, koopman: true, dicht: true }, planken: [ {x: -60450, h: 380, soort: 'touw', seed: 71} ] },
-            { gevel: null, hof: 'shani', hofDeur: -70150, shani: true, r: -70000, l: -71500, ramen: [ {x: -70560, h: 420} ], palen: [ {x: -70440, h: 0} ],
-              planken: [ {x: -71200, h: 380, soort: 'touw', seed: 1931}, {x: -71170, h: 250, soort: 'kaal', seed: 1932}, {x: -70600, h: 380, soort: 'kaal', seed: 1933},
-                         {x: -70900, h: 360, soort: 'touw', seed: 1934}, {x: -70940, h: 300, soort: 'kaal', seed: 1935} ] },
-            { gevel: null, vhk: true, r: -88400, l: -91600 } ],   // de kelder achter het luik; de maat zet vhkZet
-  zwevers: [ {r: -60000, l: -61700, h: 900, onder: 750, look: 'hout'}, {r: -70000, l: -71500, h: 900, onder: 750, look: 'hout'},
+  binnen: [ { gevel: null, vhk: true, r: -88400, l: -91600 } ],   // de kelder achter het luik; de maat zet vhkZet
+  zwevers: [
              {r: -89000, l: -91600, h: 1500, onder: 446, look: 'geen'}, {r: -88400, l: -89000, h: 1500, onder: 780, look: 'geen'} ],   // het plafond van de kelder (vhkZet)
   rocks: [], gaps: [], ledges: [], village: [], npcs: [], water: [], thickets: [],
   props: [ {x: -16300, huis: 2, uit: -1.435, k: 'acacia_jong', s: 1, f: 1}, {x: -16200, huis: 2, uit: -0.96, k: 'gras_c', s: 1.1},
@@ -12392,6 +12408,7 @@ const STAD_24 = {
   cliffs: [ {x: -17750, verf: -23.48, s: 1.6, voor: 2.2} ], ends: [],
   tips: [ { x: -3300, t: 'The Dye Yard of Kofara. Press down at the post to take the stairs, press down twice on the bridge to drop into the court. The awning in the court throws you back up to the street. Behind the hatch in the court lies the cellar' } ]
 };
+STAD_24.binnen.unshift(...winkelKamers('kofara', { deur: { duka: { hof: 'duka' }, shani: { hof: 'shani' } }, plek: { duka: -60000, achter: -65000, shani: -70000 }, dicht: true }).binnen);   // de winkels (WINKEL_KAMERS)
 // Stad 25: The Rooftop Hunter (op verzoek van Tom, regel 3, 26-12-2026), zelf ontworpen: een vlakke straat van Ishmul overdag, om de
 // caracal (CAR, notities/caracal.md) te leren kennen. Drie stukken met ruimte ertussen: een caracal aan de paal voor een blinde muur
 // (hoe ver reikt de ketting), een stadswacht met zijn caracal op patrouille (hij laat hem los en trekt zijn speer, WV), en een losse
@@ -12457,13 +12474,8 @@ const STAD_26 = {
   stadLopers: { drp: { verf: [-15.5, 16.5], brug: true, vrij: true, pad: {r: -4500, l: -8500} }, wd: { verf: [4.7, 13.4], vrij: true, pad: {r: -5500, l: -7000} } },
   kind: { verf: [-9, 19], brug: true, pad: {r: -4200, l: -7200} },
   stadswachten: [ {x: -3500, verf: 18.62, houding: 'wacht', praat: false} ],
-  binnen: [ { gevel: null, hof: 'duka', hofDeur: -60130, r: -60000, l: -61700, ramen: [ {x: -60600, h: 420}, {x: -60850, h: 420} ], palen: [ {x: -60725, h: 0} ],
-              winkel: { x: -61020, seed: 523, koopman: true, dicht: true }, planken: [ {x: -60450, h: 380, soort: 'touw', seed: 71} ] },
-            { gevel: null, hof: 'shani', hofDeur: -70150, shani: true, r: -70000, l: -71500, ramen: [ {x: -70560, h: 420} ], palen: [ {x: -70440, h: 0} ],
-              planken: [ {x: -71200, h: 380, soort: 'touw', seed: 1931}, {x: -71170, h: 250, soort: 'kaal', seed: 1932}, {x: -70600, h: 380, soort: 'kaal', seed: 1933},
-                         {x: -70900, h: 360, soort: 'touw', seed: 1934}, {x: -70940, h: 300, soort: 'kaal', seed: 1935} ] },
-            { gevel: null, vhk: true, r: -88400, l: -91600 } ],   // de kelder achter het luik; de maat zet vhkZet
-  zwevers: [ {r: -60000, l: -61700, h: 900, onder: 750, look: 'hout'}, {r: -70000, l: -71500, h: 900, onder: 750, look: 'hout'},
+  binnen: [ { gevel: null, vhk: true, r: -88400, l: -91600 } ],   // de kelder achter het luik; de maat zet vhkZet
+  zwevers: [
              {r: -89000, l: -91600, h: 1500, onder: 446, look: 'geen'}, {r: -88400, l: -89000, h: 1500, onder: 780, look: 'geen'} ],   // het plafond van de kelder (vhkZet)
   rocks: [], gaps: [], ledges: [], village: [], npcs: [], water: [], thickets: [],
   propSchaduw: true, koereiger: 'kofara',           // schaduw onder het decor (PROPSCH) en de witte vogel (KOE.plek.kofara)
@@ -12490,6 +12502,7 @@ const STAD_26 = {
   cliffs: [ {x: -19400, verf: -34.15, s: 1.6, voor: 0.1} ], ends: [],
   tips: [ { x: -3300, t: 'Kofara with a new part on the left. Walk left past the den to the broken tower and the cave. The Map button, top left, closes the rocks: that is the small map' } ]
 };
+STAD_26.binnen.unshift(...winkelKamers('kofara', { deur: { duka: { hof: 'duka' }, shani: { hof: 'shani' } }, plek: { duka: -60000, achter: -65000, shani: -70000 }, dicht: true }).binnen);   // de winkels (WINKEL_KAMERS)
 // Op een telefoon is Stad 26 een lichte kaart om alleen in rond te lopen (Tom, 27-12-2026): de bewoners, de wacht, de dieren, de kamers en
 // de kelder gaan eruit, want hun animaties waren het grootste deel van het laden. telLicht zet het beeld meteen in de lichte stand (dprCap).
 const TEL_LICHT = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches) && Math.min(screen.width || 0, screen.height || 0) < 600;
@@ -14295,7 +14308,7 @@ const GLOED_MARKT = Object.assign(JSON.parse(JSON.stringify(STAD_24)), {
     volk: [ {x: -7000, verf: 5.55, k: 'dorpeling', kleur: 'indigo', s: 1}, {x: -5000, verf: 14.75, brug: true, k: 'dorpelinge', kleur: 'rood', f: 1, s: 1} ] },
   grondSoort: [], wapenrekken: [], dierkooien: [], spawns: [], cliffs: [],
   props: [ {x: 3000, k: 'gras_c', s: 1} ],           // buiten beeld: met een eigen prop komt er geen automatisch savannedecor (drawProps)
-  binnen: JSON.parse(JSON.stringify(STAD_24.binnen)).map(b => { if (b.winkel) b.winkel.dicht = false; return b; }),
+  binnen: JSON.parse(JSON.stringify(STAD_24.binnen)).map(b => { if (b.kamer && b.kamer.winkel) delete b.kamer.winkel.dicht; return b; }),
   stadLopers: { drp: { verf: [2, 16.5], brug: true, vrij: true, pad: {r: -4500, l: -8500} }, wd: { verf: [4.7, 13.4], vrij: true, pad: {r: -5500, l: -7000} } },
   kind: { verf: [1.5, 17.5], brug: true, pad: {r: -4200, l: -7200} },
   stadswachten: [ {x: -3500, verf: 18.62, houding: 'wacht', praat: false}, {x: -9000, verf: -0.75, houding: 'wacht', praat: false} ],
@@ -29313,7 +29326,7 @@ function fcModus(){
   if (typeof mpCoopAan === 'function' && mpCoopAan()) return mpcFcGast !== undefined ? mpcFcGast : mpcFcModus();   // Co-op: wat je in de winkel kocht (bij de host tijdens een treffer van een gast: wat hij kocht)
   const k = sandbox ? sbComboSoort : level && level.comboKeuze ? duoKeuze.combo : null;
   if (kitKeuzeAan()) return mpcFcModus();          // Joyembe: Test 2: wat je op het keuzescherm koos (kitNu)
-  if (!sandbox && level && level.fcLes) return 'basis';     // de les in The Blind Strike (TUT_4)
+  if (!sandbox && level && level.fcLes) return leerMag('fullcircle') ? 'basis' : null;     // de les in The Blind Strike (TUT_4)
   if (k !== null) return k === 'fc' ? 'basis' : k === 'fc_kracht' ? 'kracht' : k === 'fc_breed' ? 'breed' : null;
   if (!tribeHeeft('full_circle')) return null;
   return tribeHeeft('fc_kracht') ? 'kracht' : tribeHeeft('fc_breed') ? 'breed' : 'basis';
@@ -29357,7 +29370,7 @@ function fcOpenZet(s){                              // hij sloeg mis: even open
 // Alleen in de les (fcLes, The Blind Strike), en daar niet bij het trainen op echte snelheid (sparEcht): in Co-op komt hij bewust niet,
 // want dan wordt Full Circle vanzelf de standaardaanval (Tom, 29-12-2026).
 const FC_RING = { r: 0.68, hoog: 0.56, dik: 0.035, in: 0.14, toon: { hz: 1180, vol: 0.14 } };   // straal, hart en dikte in delen van Amir
-function fcRingAan(){ return !sandbox && !!(level && level.fcLes); }
+function fcRingAan(){ return !sandbox && !!(level && level.fcLes) && leerMag('fullcircle'); }
 // x, voet: zijn plek op het scherm; deel: hoeveel van de tijd er nog is (1 tot 0); t: s sinds hij open ging
 function fcRingTeken(x, voet, scale, deel, t){
   const F = FC_RING, A = CHAR_H * scale, p = Math.min(1, t / F.in), R = A * F.r * (1.5 - 0.5 * p), y = voet - A * F.hoog;
@@ -38224,7 +38237,7 @@ function thrPress(){
   if (amirVast()) return;                          // de baviaan heeft je speer vast, of hij sterft net
   if (schijnLigt()) return;                        // Feign Death: hij ligt nog
   glijStart();                                     // in volle sprint: hij glijdt door (zie renstoot)
-  if (canThrow()){ thr = { frame: 0, acc: 0, held: true, rel: 0, gone: false, lob: false, glint: 0,
+  if (canThrow() && leerMag('worp')){ thr = { frame: 0, acc: 0, held: true, rel: 0, gone: false, lob: false, glint: 0,
                            hoek: 0, t0: 0, vol: false, om: 0, omT: 0 }; return; }
   startAttack();                                   // gebukt, zonder speer of in de lucht: gewoon stoten
 }
@@ -41802,10 +41815,10 @@ const LEER = {
   duur: 2.9, vlucht: 0.55,         // s: de kaart in beeld, en het teken naar de balk
   rol: { naam: 'Dive roll', tekst: 'Dive under it, and up again', toets: ['V'] },
   zwaai: { naam: 'Low sweep', tekst: 'Hits everyone close to you, on both sides', toets: ['↓', 'F'] },
-  worp: { naam: 'Spear throw', tekst: 'Hit him from far away, then pick it up', toets: ['F'], houd: true },
+  worp: { naam: 'Spear throw', tekst: 'Hit him from far away, then pick it up', toets: ['F'], houd: true, icoon: 'worp' },
   stof: { naam: 'Sand in the eyes', tekst: 'Blind him, so he cannot hit you', toets: ['↓', 'F'], houd: true },
   fullcircle: { naam: 'Full Circle', tekst: 'Stab an open man. You spin, and nothing can hit you', toets: ['F'] },
-  rolworp: { naam: 'Roll throw', tekst: 'Throw your spear out of the roll', toets: ['V', 'F'] }
+  rolworp: { naam: 'Roll throw', tekst: 'Throw your spear out of the roll', toets: ['V', 'F'], icoon: 'rolworp' }
 };
 // de namen in de tekstwolk, in het Engels en het Nederlands
 const LEER_NAAM = /(full circle|perfect throw|perfecte worp|roll throw|rolworp|spear throw|speerworp|blind strike|sand in the eyes|zand in de ogen|low sweep|lage zwaai)/i;
@@ -41818,13 +41831,19 @@ function leerZiet(id){                                      // mag dit vak op de
   const i = mentor.def.stations.findIndex(s => s.leer === id);
   return i < 0 || mentor.i > i || mentor.leerI === i || mentor.leerKomt === id;
 }
+// mag je hem al? In een les met een kaart pas als die geweest is (Tom, 31-12-2026); daarbuiten, en bij Practice your skills, altijd
+function leerMag(id){
+  if (!mentorAan()) return true;
+  const m = mentor, i = m.def.stations.findIndex(s => s.leer === id);
+  return i < 0 || m.i > i || m.i === i && m.fase !== 'demo' && (m.leerI === i || touchOn());
+}
 function leerStap(m, st, dt){                                // waar: de kaart staat er nog
   if (!leerWacht(m, st)) return false;
   const L = LEER[st.leer], v = BALK.find(b => b.id === st.leer);
   if (m.leerT == null){
     if (laadWacht || !st.vrij && Math.abs(world - mentorX()) > GIDS_STEM.bij) return true;   // pas als je bij hem bent
     m.leerT = 0;
-    leerEl.innerHTML = '<div class="lkstraal"></div><small></small><div class="lkteken">' + v.icoon() + '</div><div class="lkbord"><b></b><span></span><div></div></div>';
+    leerEl.innerHTML = '<div class="lkstraal"></div><small></small><div class="lkteken">' + (v ? v.icoon() : BALK_SVG[L.icoon]) + '</div><div class="lkbord"><b></b><span></span><div></div></div>';
     leerEl.querySelector('small').textContent = tz('New ability');
     leerEl.querySelector('b').textContent = tz(L.naam); leerEl.querySelector('span').textContent = tz(L.tekst);
     leerEl.querySelector('.lkbord div').innerHTML = L.toets.map((k, i) => (L.houd && i === L.toets.length - 1 ? tz('hold') + ' ' : '') + '<kbd>' + k + '</kbd>').join(' ');
@@ -41838,13 +41857,14 @@ function leerStap(m, st, dt){                                // waar: de kaart s
   if (m.leerT < LEER.duur) teken.style.transform = 'scale(' + Math.max(0.01, veer(m.leerT / 0.4)) + ')';
   else {
     if (was < LEER.duur){                                    // het vak komt erbij, nog leeg, en het teken vliegt erheen
-      m.leerKomt = st.leer; balkHud(); if (v.el) v.el.classList.add('komt');
+      m.leerKomt = st.leer; balkHud(); if (v && v.el) v.el.classList.add('komt');
       teken.style.transform = 'none'; leerEl.className = 'on vlieg';
-      const p = teken.getBoundingClientRect(), q = v.el && v.el.getBoundingClientRect();
-      m.leerNaar = q && q.width ? [q.left + q.width / 2 - p.left - p.width / 2, q.top + q.height / 2 - p.top - p.height / 2, q.width / p.width] : [0, 200, 0.4];
+      const p = teken.getBoundingClientRect(), q = v && v.el && v.el.getBoundingClientRect();
+      m.leerNaar = q && q.width ? [q.left + q.width / 2 - p.left - p.width / 2, q.top + q.height / 2 - p.top - p.height / 2, q.width / p.width] : null;                         // geen vak (de worp en de rolworp): de kaart vervaagt
     }
     const q = Math.min(1, (m.leerT - LEER.duur) / LEER.vlucht), e = q * q * (3 - 2 * q), N = m.leerNaar;
-    teken.style.transform = 'translate(' + N[0] * e + 'px,' + N[1] * e * (0.4 + 0.6 * q) + 'px) scale(' + (1 + (N[2] - 1) * e) + ')';
+    if (!N){ teken.style.transform = 'scale(' + (1 + 0.35 * e) + ')'; teken.style.opacity = 1 - e; }
+    else teken.style.transform = 'translate(' + N[0] * e + 'px,' + N[1] * e * (0.4 + 0.6 * q) + 'px) scale(' + (1 + (N[2] - 1) * e) + ')';
   }
   if (m.leerT < LEER.duur + LEER.vlucht) return true;
   m.leerI = m.i; m.leerT = null; m.leerKomt = null; leerWeg();
@@ -45789,7 +45809,7 @@ function rolKlaar(){                // voor de knop: 1 is klaar om te rollen, da
 function rolStart(tenue){
   if (rolW && rolW.los && rolW.naLos >= ROL_WORP.afbreek){ rolW = null; rolKoel = 0; }   // de nazwaai afbreken met een rol
   vsRolOnthoud();                                  // de vuurspuwer: V tijdens een slag blijft staan (VS)
-  if (!ROL.aan || rol || rolKoel > 0) return;
+  if (!ROL.aan || rol || rolKoel > 0 || !leerMag('rol')) return;   // leerMag: in de les pas als je hem leerde (LEER)
   if (dead || hurt > 0 || schijnLigt() || amirVast() || jump || !onGround || fell || zhOntwaakT > 0) return;
   if (atkFrame >= 0 || swFrame >= 0 || swRecover > 0 || thr || glij !== 0 || stofA || shoveA) return;
   if (waterDepthAt(world, ph) > 0.3 || vsRolWacht()) return;   // de vuurspuwer: pas rollen als het vuur eruit is (VS)
@@ -45888,7 +45908,7 @@ function rolWorpFrame(){
 // tutorial met `rolWorp: true` (The Blind Strike leert hem, en The Snake Pit komt daarna)
 function tutAan(){ return !sandbox && typeof TUT_LEVELS !== 'undefined' && (levelList === TUT_LEVELS || levelList === OEF_LEVELS); }
 function rolWorpDruk(){
-  if (!ROL_WORP.aan || (tutAan() && !(level && level.rolWorp)) || !rol || rol.worp || !rol.met) return;
+  if (!ROL_WORP.aan || (tutAan() && !(level && level.rolWorp)) || !rol || rol.worp || !rol.met || !leerMag('rolworp')) return;
   const f = rolFrame();
   if (rolLesAan()) rolLesDruk(f);                   // The Blind Strike: de gids zegt te vroeg of te laat (ROL_LES)
   if (f < ROL_WORP.van || f >= ROL_WORP.tak) return;
@@ -46200,6 +46220,7 @@ function rolDoelTeken(groundY, scale, cx){
 function startAttack(){
   // in de lucht met omlaag ingedrukt: de sweep gaat af zodra je landt, als er een lading klaar is
   if ((jump || !onGround) && downKey() && spear && !dead && hurt <= 0){
+    if (!leerMag('zwaai')) return;
     if (swLading >= 1) sweepBuf = SWEEP_BUFFER; else sweepLeeg();
     return;
   }
@@ -52356,7 +52377,7 @@ function stadBak(im, w, h, f, sx = 0, sy = 0, sw = null, sh = null){
   return c;
 }
 const stadBakken = {};
-function stadGebakken(key, maak){ return stadBakken[key] || (stadBakken[key] = maak()); }
+function stadGebakken(key, maak){ return stadBakken[key] || vwKlaar(stadBakken[key] = maak()); }
 // de verte van de stad volgt het uitzicht (stadVerte in SCENES): de kleur van de nevel, de straat onder de voorste
 // achterrij en hoe donker de huizen in de verte zijn (donker x de donker van de rij). Zonder veld de stad overdag.
 // sleutel gaat mee in de naam van alles wat met die nevel voorgebakken wordt, zodat een ander uitzicht opnieuw bakt.
@@ -54058,7 +54079,7 @@ function stadVerteStrookTeken(R, voet, f0, seed, rand, off, i0, i1){
   if (!vast || S.f0 !== f0 || i0 < S.ia || i1 > S.ib){
     const stap = STAD_VERTE.groep.stap * STAD_VERTE.groep.s * f0, marge = Math.ceil(W * STROOK.marge / stap);
     S = stadVerteStrook = stadVerteStrookMaak(R, f0, seed, rand, Math.max(rand ? rand.k : -Infinity, i0 - marge), i1 + marge);
-    S.sl = sl; S.level = level;
+    S.sl = sl; S.level = level; vwKlaar(S);
   }
   const d = S.d, pas = v => Math.round(v * d) / d;
   const sx = pas(off + S.u0), sy = pas(voet - S.boven);
@@ -55144,7 +55165,7 @@ function stadRijStrookTeken(rij, R, seed, f0, hw, stap, m0, off, voet, groundY, 
     S.rust = S.rustF === f0 ? S.rust + 1 : 0; S.rustF = f0;
     if (S.rust >= STROOK.rust || Math.abs(f0 / S.f0 - 1) > 0.2) bak = true;
   }
-  if (bak){ S = stadStroken[rij] = stadRijStrookMaak(rij, R, seed, f0, hw, stap, m0, van != null ? Math.max(van, v0 - marge) : v0 - marge, v1 + marge); S.van = van; }
+  if (bak){ S = stadStroken[rij] = stadRijStrookMaak(rij, R, seed, f0, hw, stap, m0, van != null ? Math.max(van, v0 - marge) : v0 - marge, v1 + marge); S.van = van; vwKlaar(S); }
   const q = f0 / S.f0, d = S.d;
   // op hele schermpixels, zodat de strook niet nog een keer verschaald wordt
   const pas = v => Math.round(v * d) / d;
@@ -56298,7 +56319,7 @@ function kamerMaten(lv = level){
   for (const b of (lv && lv.binnen) || []){
     const K = b.kamer; if (!K) continue;
     if (K.winkel && !b.winkel){                       // Duka achter een toonbank met diepte: dezelfde winkel als in de gewone winkelkamer (kwOpbouw)
-      b.winkel = { x: b.r, koopman: true, kamer: K, geheim: { naar: 0, ...(K.winkel.achterKans ? { achterKans: K.winkel.achterKans } : {}) } };
+      b.winkel = { x: b.r, koopman: true, kamer: K, ...(K.winkel.dicht ? { dicht: true } : {}), geheim: { naar: 0, ...(K.winkel.achterKans ? { achterKans: K.winkel.achterKans } : {}) } };
       winkelLaad(); dukaLaad();
     }
     if (b._u === u) continue;
@@ -56327,13 +56348,14 @@ function kamerDoel(q){
 // de plek buiten van een uitgang: het deurgat van een gevel of de deur van een hut
 function kamerBuiten(q){
   if (q.hut) return rmHutDeur(q.hut, q.hutNr);
+  if (q.hof) return vhDeur(q.hof);                     // een deur van de Verfhof (VERFHOF.kamers)
   const dm = stadDeurMaat({ gevel: q.gevel, verdieping: q.v || 0 }, nowScale()); return dm ? { x: dm.cx, h: dm.vloer } : null;
 }
 // E: buiten voor een deur die naar een kamer gaat, of binnen bij de deur in het voorste stuk muur (voor binnenEBij)
 function kamerEBij(hier, px){
   if (!hier){
     for (const b of binnenLijst()) if (b.kamer) for (const { z, q } of kamerUitgangen(b)){
-      if (q.naar !== 'buiten') continue;
+      if (q.naar !== 'buiten' || !kwDeurMag(b, q)) continue;
       const p = kamerBuiten(q); if (!p || Math.abs(px - p.x) >= BINNEN.vang || Math.abs(ph - p.h) >= 12) continue;
       return { soort: 'in', x: p.x, h: p.h, gevel: q.gevel, v: q.v || 0, doel: kamerDoel({ naar: b.kamer.id, bij: z }), T: KAMER.fade, kamer: true };
     }
@@ -56351,6 +56373,13 @@ function kamerEBij(hier, px){
   if (!K.deur || K.muur == null) return null;
   if (Math.abs(px - kamerX(hier, K.muur)) >= KAMER.vang * hier._u) return null;
   const doel = kamerDoel(K.deur); return doel ? { soort: 'boog', x: kamerX(hier, K.muur), h: 0, doel, T: KAMER.fadeDeur, kamer: true, deurVan: hier } : null;
+}
+// Co-op: de deur van Bibi Shani alleen als zij thuis is en het rustig is (SHANI), en een hut van The Raid zolang de markt open is (RM)
+function kwDeurMag(b, q){
+  if (!pvp || !pvp.coop) return true;
+  if (b.shani && !shaniHuisOpen()) return false;
+  if (q.hut && rmKaart()){ const m = rmNu(); return !!m && m.fase === 'open'; }
+  return true;
 }
 // de houten deur draait open terwijl het beeld donker wordt, en in de volgende kamer achter je dicht
 function kamerDeurGa(a){ if (a.deurVan){ kamerDeurStaat.b = a.deurVan; kamerDeurStaat.t = 0; kamerDeurStaat.open = true; } }
@@ -56525,8 +56554,10 @@ const KM_BUITEN = {
 };
 for (const t of Object.values(KM_BUITEN)) for (const h of ['straat', 'hof']){ const { straat, hof, ...rest } = t; t[h] = { ...rest, ...t[h] }; }
 // welke tijd het buiten is volgt uit het uitzicht van het level (SCENES, nacht), dus ook uit de versie van een Co-op map
+// (de savanne van The Raid heeft geen nacht in zijn uitzicht: KM_TIJD)
+const KM_TIJD = { avond: 'avond', raid_dag: 'dag', raid_donker: 'nacht', raid_maan: 'nacht' };
 function kmBuiten(){
-  const n = (SCENES[level.lagen] || {}).nacht || 0, t = KM_BUITEN[n >= 0.7 ? 'nacht' : n > 0.2 ? 'avond' : 'dag'];
+  const n = (SCENES[level.lagen] || {}).nacht || 0, t = KM_BUITEN[KM_TIJD[level.lagen] || (n >= 0.7 ? 'nacht' : n > 0.2 ? 'avond' : 'dag')];
   return kamerG.K.licht ? t[kamerG.K.licht] : KM_BUITEN.dag.straat;   // een kamer zonder licht blijft zoals hij is
 }
 const kmKl = (k, al) => 'rgba(' + k + ',' + al + ')';
@@ -56731,11 +56762,39 @@ function kamerAchter(b, groundY, scale){
   const rij = kmRij().filter(q => q[0] < M.SA && !kwVoor(q[0], q[1])), na = G.K.soort === 'koepel' && G.K.vol ? KW.licht : 9;
   for (const [s, o] of rij) if (s < na) kmSpul(o);
   if (G.K.soort === 'koepel') kmRookgat(); else if (G.K.soort === 'hoog_boven') kmDakraampjes();
-  for (const [s, o] of rij) if (s >= na) kmSpul(o);
+  const duka = rij.find(q => q[1].k === 'duka');       // Duka komt na het donker van een scene, zodat hij helder blijft
+  for (const [s, o] of rij) if (s >= na && !(duka && o === duka[1])) kmSpul(o);
   ctx.restore();
+  kwDonkerNa(b, groundY, scale);
+  if (duka){ ctx.save(); kamerZet(b, groundY, scale); kmSpul(duka[1]); ctx.restore(); }
   if (G.K.winkel && wkkAan() && winkelKlaar()){       // de open winkel: de bordjes en de uitstalplek tegen de achterwand
     const f = KW.stand / M.SA, A = CHAR_H * scale * f, gy = groundY - (M.SA - KW.stand) * M.VLOER * G.k;
     wkkTeken(b, gy, scale * f, W / 2, A); wkkNaTeken();
+  }
+}
+// het donker van een scene in een kamer met diepte: Kivuli met zijn lantaarn, Duka en Kovu, en Bibi Shani die een amulet wekt. Over de achterkant van
+// de kamer dezelfde laag als in een gewone kamer (binnenNa); wat voor de personages hangt (kamerVoor) krijgt daarna alleen langs de randen dezelfde kleur
+function kwDonkerNa(b, groundY, scale){
+  if (!b.winkel && !b.shani) return;
+  const cx = W / 2, G = { b, xl: -2 * W, xr: 4 * W, top: -2 * H, ver: 4 * H, onder: 4 * H, A: CHAR_H * scale };
+  if (b.winkel){ kivDonkerNa(G, groundY, scale, cx); dukaKovuDonkerNa(G, groundY, scale, cx); }
+  if (b.shani) shaniDonkerNa(G, groundY, scale, cx);
+}
+function kwDonkerVoor(){
+  const b = kamerG.b, l = b.winkel ? [[kivSfeer.donker, KIV.sfeer.donker], [dukaKovuSfeer.donker, DKOVU.sfeer.donker]] : b.shani ? [[kivSm(shaniLicht.d), KIV.sfeer.donker]] : [];
+  for (const [d, kl] of l) if (d > 0.01){
+    const G = kamerG, M = KAMER, c = kl.map(v => Math.round(255 - (255 - v) * d)).join(), L = G.links - 40, w = G.VW + 80, stad = G.K.soort === 'stad', rw = stad ? kamerRW(G.K) : 330;
+    const y0 = stad ? 262 : 300, y1 = kmVoet(M.SA) + 14, y2 = kmVoet(M.SE), xl = kmX(-rw, M.SA), xr = kmX(rw, M.SA);
+    const vlak = (x, y, br, h, gx0, gy0, gx1, gy1) => { const g = ctx.createLinearGradient(gx0, gy0, gx1, gy1); g.addColorStop(0, 'rgb(' + c + ')'); g.addColorStop(1, '#fff'); ctx.fillStyle = g; ctx.fillRect(x, y, br, h); };
+    ctx.save(); ctx.globalCompositeOperation = 'multiply';
+    for (const o of G.K.spul || []) if (o.balie && o.hh){                                 // de toonbank: iets lichter dan de kamer, want Duka staat in het licht
+      const p = kmPlek(o); ctx.fillStyle = 'rgb(' + kl.map(v => Math.round(255 - (255 - v) * d * 0.6)).join() + ')'; const h = 0.785 * kmA(o.s); ctx.fillRect(p.x - p.w / 2 + 3, p.y - h, p.w - 6, h * 0.16); ctx.fillRect(p.x - p.w / 2 + 9, p.y - h * 0.84, p.w - 18, h * 0.84);
+    }
+    vlak(L, G.top - 60, w, y0 + 40 - G.top + 60, 0, y0, 0, y0 + 40);                       // het plafond en de voorrand van het dak
+    vlak(L, y1, w, G.onder - y1 + 80, 0, y2, 0, y1);                                      // de voorrand van de vloer
+    if (xl > L) vlak(L, y0 + 40, xl - L + 40, y1 - y0 - 40, xl, 0, xl + 40, 0);           // de muren opzij
+    if (xr < L + w) vlak(xr - 40, y0 + 40, L + w - xr + 40, y1 - y0 - 40, xr, 0, xr - 40, 0);
+    ctx.restore();
   }
 }
 // ---- een gesloten ruimte houdt alles binnen (Tom, 30-12-2026) ----
@@ -56787,10 +56846,17 @@ function kamerVoor(groundY, scale){
   for (const [s, o] of l) if (s >= M.SE && s < 3.3) kmSpul(o);
   kmLicht();
   for (const [s, o] of l) if (s >= 3.3) kmSpul(o);
+  kwDonkerVoor();
   const vg = ctx.createRadialGradient(M.VX, 560, G.VW * 0.35, M.VX, 560, G.VW * 0.72); vg.addColorStop(0, 'rgba(10,5,2,0)'); vg.addColorStop(1, 'rgba(24,16,10,.24)'); ctx.fillStyle = vg; ctx.fillRect(G.links - 20, G.top, G.VW + 40, G.onder - G.top + 40);
   ctx.restore();
-  const E = binnenEBij(playerX()), wk = E && E.soort === 'winkel' && !winkelUIAan;
+  if (b.winkel){                                       // Duka en Kovu: de bijl op de toonbank, het leven dat terugkomt en Kovu die naar Amir vliegt
+    const Q = G.K.winkel, s = 2.66, A = kmA(s) * G.k, top = groundY - (M.SA - s) * M.VLOER * G.k - 0.8 * A, x = W / 2 + (kmX(Q.r - winkelMan.pos * (Q.r - Q.l), s) - M.VX) * G.k;
+    if (dukaKovu && winkelMan.w === b.winkel && dukaKovuKlaar()) dukaKovuBlad(x, top + WINKEL.toonbankAmir * A, A);
+    dukaKovuLevenNa(); if (dukaKovuVlucht || dukaKovuVangst.length) dukaKovuVluchtTeken(groundY, scale, W / 2);
+  }
+  const E = jerKanPraten() ? null : binnenEBij(playerX()), wk = E && /^(winkel|kivuli|bijl|dukaPraat)$/.test(E.soort) && !winkelUIAan && !dukaKovu;
   if (wk) handelTeken(E, groundY, scale, W / 2); else praatSinds('handel', false);
+  if (wk && E.soort === 'bijl') binnenELabel({ ...E, h: 0.22 * CHAR_H }, dukaKovuDing() === 'zwaard' ? "Shop or Brother's Blade" : "Shop or Veteran's Axe", groundY, scale, W / 2);
   if (E && E.kamer && !stadTrapFade){
     if (E.wandX != null) stadTrapE_Teken(W / 2 + (kmX(E.wandX, M.WD) - M.VX) * G.k, groundY - (stad ? 1.72 : 1.6) * CHAR_H * scale, false);   // een deur in de achterwand
     else stadTrapE_Teken(W / 2 + (E.x - world), groundY - 1.92 * CHAR_H * scale, false);
@@ -56839,7 +56905,7 @@ const KW = { voor: KAMER.SA, licht: 2.28, stand: 2.2, boog: 2.195, tempo: 1.35, 
 // de X op de trap waar Amir i Amir hoog staat (KW.trapWeg, KW.trapAan)
 const kwTrapX = (T, i) => T.neer ? T.X1 + (T.X0 - T.X1) * i[1] / KW.trapDiep : T.X0 + (T.X1 - T.X0) * i[0] / KW.trapHoog;
 const kwNu = { s: KW.voor, boog: false, shani: null, deur: 0, trap: false, rise: 0 };
-let kwOpen = false;
+let kwOpen = false, kwBasis = null;                  // kwBasis: de tekenstand van voor kwAmirIn, voor de teamgenoten
 const kwPos = (K, X) => (K.winkel.r - X) / (K.winkel.r - K.winkel.l);
 function kwOpbouw(w){
   const Q = w.kamer.winkel, E = KAMER.EEN, tbB = (Q.r - Q.l) / E;
@@ -56850,7 +56916,7 @@ function kamerKisten(){ for (const k of kisten) if (k.kamer){ const b = kamerId(
 function kwLinks(b, halfW){
   const G = winkelGeheim, Q = b.kamer.winkel, r = kamerX(b, Q.r), hoog = !onGround && ph > WINKEL.geheim.sprong * CHAR_H;
   if (G.achter){ if (world > r + halfW * 0.6 && !G.uitzet) G.achter = false; else if (onGround) G.land = true; }
-  else if (G.aan && hoog && world < r + halfW + 20 && winkelGeheimOm()){ G.achter = true; G.land = false; }
+  else if (G.aan && hoog && world < r + halfW + 20 && winkelGeheimOm() && !kivToonbankDicht()){ G.achter = true; G.land = false; }
   return G.achter ? kamerX(b, Q.deur - 14) : r + halfW;
 }
 // door een deur of via de trap in een andere kamer: staat hij daar op de trap?
@@ -56878,7 +56944,7 @@ function kwStap(dt, b){
   kwNu.boog = a > 0; if (K.trap) kwTrapStap(dt, K, X); else { kwNu.trap = false; kwNu.rise = 0; }
   const doel = a > 0 ? KW.voor + (KW.boog - KW.voor) * a : kwNu.trap ? K.trap.d : KW.voor;
   const st = (a > 0 || kwNu.s < 2.4 ? KW.tempoBoog : KW.tempo) * dt; kwNu.s += Math.max(-st, Math.min(st, doel - kwNu.s));
-  if (K.rechts && K.rechts.deur){ const bij = X > (K.soort === 'stad' ? kamerRW(K) : 345) - KW.deurBij && !kwNu.trap; kwNu.deur = Math.max(0, Math.min(1, kwNu.deur + (bij ? 1 : -1) * dt * KW.deurTempo)); }
+  if (K.rechts && K.rechts.deur){ const bij = X > (K.soort === 'stad' ? kamerRW(K) : 345) - KW.deurBij && !kwNu.trap || kwAnderBijDeur(b); kwNu.deur = Math.max(0, Math.min(1, kwNu.deur + (bij ? 1 : -1) * dt * KW.deurTempo)); }
   kwShani(b);
 }
 // Het pijltje bij de trap, boven schuin omlaag en beneden schuin omhoog: de crème pijl van The Raid. Hij komt zodra je dichtbij bent en gaat weg op de trap (Tom, 31-12-2026)
@@ -56892,6 +56958,27 @@ function kwTrapWijsTeken(groundY, scale, cx){
   raidPijlVorm(cx + (wx - world) + (W.dx * A) - Math.sin(d) * stap, groundY - (T.neer ? W.neer : W.op) * A + Math.cos(d) * stap, d, W.hoog * A, A, kwWijs.a, puls);
 }
 const kwWijs = { a: 0, t: 0 };
+// de deur gaat ook open voor een teamgenoot en voor Kivuli
+function kwAnderBijDeur(b){
+  if (!pvp) return false;
+  const K = b.kamer, van = kamerX(b, (K.soort === 'stad' ? kamerRW(K) : 345) - KW.deurBij), hier = x => x > van && x <= b.r + 1;
+  if (kivHier() && kiv.w === b.winkel && hier(kiv.x) || kiv.aan && kiv.w && kiv.w === b.winkel && kiv.fase === 'weglopen' && !kiv.uit && hier(kiv.x)) return true;
+  return pvpAnderen().some(p => { const g = pvpAnderNu(p); return g && !g.d && !(g.kd && g.kd[1]) && hier(g.x); });
+}
+// de diepte van een teamgenoot in dezelfde kamer: op de trap of in de boog van een hut (kd in zijn stand: hoe diep en hoe hoog, maal 100)
+const kwNetStand = () => kwNu.s < KW.voor - 0.01 || Math.abs(kwNu.rise) > 0.01 ? { kd: [Math.round(kwNu.s * 100), Math.round(kwNu.rise * 100)] } : {};
+const kwAnderDiep = g => !!(g && Array.isArray(g.kd)) && !!kamerNu() && kamerNu() === binnenBij(g.x);
+// hij staat op de plek van zijn diepte (zoals kwAmirIn voor mij): true als er een ctx.restore bij hoort
+function kwAnderIn(g, groundY, scale, cx){
+  const eigen = kwOpen && !!kwBasis, diep = kwAnderDiep(g); if (!eigen && !diep) return false;
+  ctx.save(); if (eigen) ctx.setTransform(kwBasis);    // niet meebewegen met mijn eigen diepte
+  if (diep){
+    const b = kamerNu(), M = KAMER, k = CHAR_H * scale / (M.EEN * M.SA), s = g.kd[0] / 100, h = g.kd[1] / 100, f = s / M.SA, X = (g.x - b.X0) / b._u, x = cx + (g.x - world);
+    if (h < 0){ ctx.beginPath(); ctx.rect(-500, -3000, W + 1000, 3000 + groundY - (M.SA - 2.55) * M.VLOER * k); ctx.clip(); }
+    ctx.translate(x + (kmX(X, s) - kmX(X, M.SA)) * k, groundY - (M.SA - s) * M.VLOER * k - h * kmA(s) * k); ctx.scale(f, f); ctx.translate(-x, -groundY);
+  }
+  return true;
+}
 // Bibi Shani in haar kamer (buiten Co-op): ze staat er zodra je binnenkomt, elk bezoek met een nieuwe voorraad
 function kwShani(b){
   const K = b.kamer; if (pvp) return;
@@ -56900,17 +56987,22 @@ function kwShani(b){
   if (kwNu.shani !== K.id || !shani.plek){ kwNu.shani = K.id; shani.sb = { x, h: KW.shaniH, flip: !!K.shani.flip }; shaniZetNu('sb'); shani.h = KW.shaniH; shani.a = 1; shaniBezoek(true); }
   else if (Math.abs(shani.x - x) > 1) shani.x = shani.sb.x = x;        // een ander schermformaat
 }
+// Bibi Shani in de kamer waar ik ben, ook in Co-op: ze staat op de vloer, los van Amir op de trap
+function kwShaniKamer(){ const b = kamerNu(); return kwShaniHier() || !!(b && b.shani && shani.plek === 'huis'); }
 function kwShaniHier(){ return !pvp && !!kwNu.shani && shani.plek === 'sb'; }
 // E in een winkelkamer: het doek achter de toonbank, de winkel ervoor, of het doek terug. undefined: niets van dit alles, null: nu niets
 function kwEBij(b, px){
   const K = b.kamer, X = (px - b.X0) / b._u, Q = K.winkel;
   if (K.terug && Math.abs(X - K.terug.X) < KAMER.vang) return kwBoog(b, K.terug.X, { naar: K.terug.naar, bij: 'toonbank' });
   if (!Q) return undefined;
-  if (winkelGeheim.achter){
+  const w = b.winkel, bij = ph < 12, mijn = kiv.aan && kiv.w === w;
+  if (winkelGeheim.achter && !(mijn && kivToonbankDicht())){
     if (winkelMan.anim === 'schap' || winkelGeheim.betrap > 0 || !onGround || Math.abs(X - Q.deur) > 34) return null;
     return kwBoog(b, Q.deur, { naar: Q.naar, bij: 'terug' });
   }
-  if (X > Q.r - 10 && X < Q.r + KW.eBij && ph < 12 && !dukaRegie && winkelKlaar()) return { soort: 'winkel', x: dukaX(b.winkel), h: 0 };
+  if (mijn && kivKanPraat() && Math.abs(px - kiv.x) < KIV.bij && bij) return { soort: 'kivuli', x: kiv.x, h: 0 };   // Kivuli: E bij hem
+  if (X > Q.r - 10 && X < Q.r + KW.eBij && bij && !dukaRegie && winkelKlaar() && !(mijn && kivToonbankDicht()))   // zolang Kivuli er is doet de toonbank niets
+    return { soort: w.dicht ? 'dukaPraat' : dukaKovuMag() ? 'bijl' : 'winkel', x: dukaX(w), h: 0 };
   return undefined;
 }
 function kwBoog(b, X, q){ const doel = kamerDoel(q); return doel && { soort: 'boog', x: kamerX(b, X), wandX: X, h: 0, doel, T: KAMER.fade, kamer: true }; }
@@ -56921,7 +57013,7 @@ const kwOpTrap = () => Math.abs(kwNu.rise) > 0.04;       // geen schaduw en geen
 function kwAmirIn(groundY, scale, cx){
   const b = kamerNu(); if (!b || kwNu.s > KW.voor - 0.002) return false;
   const M = KAMER, k = CHAR_H * scale / (M.EEN * M.SA), f = kwNu.s / M.SA, X = (world - b.X0) / b._u;
-  ctx.save();
+  kwBasis = ctx.getTransform(); ctx.save();
   if (kwNu.rise < 0 && b.kamer.trap){ ctx.beginPath(); ctx.rect(-500, -3000, W + 1000, 3000 + groundY - (M.SA - 2.55) * M.VLOER * k); ctx.clip(); }   // onder de vloer zie je hem niet
   ctx.translate(cx + kmBij(X) * (kwNu.s - kmGa(kwNu.s)) * k, groundY - (M.SA - kwNu.s) * M.VLOER * k - kwNu.rise * kmA(kwNu.s) * k); ctx.scale(f, f); ctx.translate(-cx, -groundY);
   return true;
@@ -56938,7 +57030,10 @@ function kamerBakWinkel(){
 }
 // Duka zelf, met zijn gewone animaties (winkelMan), op de diepte van zijn plek
 function kmDuka(p){
-  const b = kamerG.b, M = winkelMan, Q = b.kamer.winkel, fr = dukaFrame(M); if (!fr) return false;
+  const b = kamerG.b, M = winkelMan, Q = b.kamer.winkel;
+  if (kivDukaWeg(b.winkel)) return true;               // Kivuli past op de winkel: Duka is er (nog) niet
+  if (dukaKovu && M.w === b.winkel && dukaKovuKlaar()){ dukaKovuTeken(kmX(Q.r - M.pos * (Q.r - Q.l), p.s), p.y + 0.04 * kmA(p.s), kmA(p.s)); return true; }   // Duka en Kovu: zijn eigen reeks
+  const fr = dukaFrame(M); if (!fr) return false;
   const D = DUKA, h = kmA(p.s) * D.tall * D.h / D.fig, k = h / D.h, X = M.w === b.winkel ? Q.r - M.pos * (Q.r - Q.l) : Q.duka;
   ctx.save(); ctx.translate(kmX(X, p.s), p.y - D.ground * k); if (M.w !== b.winkel || M.flip) ctx.scale(-1, 1);
   ctx.drawImage(fr, -D.ax * k, 0, D.w * k, h); ctx.restore(); return true;
@@ -57051,7 +57146,6 @@ function binnenEBij(px = world){
     const luikIn = vhkE(world, ph); if (luikIn) return luikIn;   // het luik in de hof (VKELDER)
     const wald = hvDeurBij(world, ph); if (wald) return wald;       // de haven: de deur in de muur open of dicht (HAVEN.wal)
     const hofIn = vhDeurBij(world, ph); if (hofIn) return hofIn;   // Duka en Bibi Shani in de Dye Court (VERFHOF.kamers)
-    const hutIn = rmHutInBij(world, ph); if (hutIn) return hutIn;   // de markt van The Raid: E bij de deur van de hut van Duka of Bibi Shani (RM)
     return kvoorEBij(world);                   // de kelder van voren: in, of rammelen (KVOOR)
   }
   if (hier.winkel && hier.winkel.geheim && winkelGeheim.achter && winkelImgs && winkelKlaar()){   // achter de toonbank: het doek naar de achterkamer
@@ -57071,7 +57165,6 @@ function binnenEBij(px = world){
   if (hier.winkel && !(hier.winkel === kiv.w && kivToonbankDicht()) && world - hier.winkel.x < WINKEL.eBij && Math.abs(ph - binnenVloer(world, 0)) < 12)   // voor de toonbank: de winkel (zie "de winkel"); zolang Kivuli er is niet
     return { soort: 'winkel', x: hier.winkel.x + 40, h: 0 };
   const wC = hier.winkel && !(pvp && pvp.dw) && mpcWs();         // de winkel van Co-op: E bij de deur naar de straat is Ready (WK_DEUR)
-  const hutUit = rmHutUitBij(hier, world, ph); if (hutUit) return hutUit;   // de markt van The Raid: de deur van de kamer brengt je terug voor de hut (RM)
   if (wC && wC.inWinkel && !wcNu() && !rmNu()) for (const d of (hier.sierDeuren || []))
     if (Math.abs(world - d.x) < V && Math.abs(ph - binnenVloer(world, 0)) < 12) return { soort: 'klaar', x: d.x, h: 0 };
   const kvUit = kvoorUitBij(hier, world); if (kvUit) return kvUit;   // de kamer achter de kelder van voren (KVOOR)
@@ -57082,6 +57175,7 @@ function binnenEBij(px = world){
   }
   for (const g of (hier.bogen || [])){
     if (!(Math.abs(world - g.x) < V && Math.abs(ph - binnenVloer(g.x, 0)) < 12)) continue;
+    if (g.kamer){ const doel = kamerDoel({ naar: g.kamer, bij: 'toonbank' }); if (doel) return { soort: 'boog', x: g.x, h: 0, doel, kamer: true }; continue; }   // naar de winkel met diepte (KW)
     const ander = binnenBij(g.naar); if (!ander) continue;
     const k = g.naar > (ander.l + ander.r) / 2 ? -1 : 1;   // een stap de kamer in, met je gezicht ernaartoe
     return { soort: 'boog', x: g.x, h: 0, doel: { x: g.naar + k * 70, h: binnenVloer(g.naar + k * 70, 0), face: k } };
@@ -57400,7 +57494,9 @@ function dukaGastStap(M, o, dt){
   M.pos = Math.abs(rest) <= stap ? M.doel : M.pos + Math.sign(rest) * stap;
 }
 // de x van de marktman in de wereld
-function dukaX(w){ const o = winkelOpbouw(w); return w.x - (winkelMan.w === w ? winkelMan.pos : o.koopman / o.tbB) * o.tbB * CHAR_H; }
+function dukaX(w){
+  if (w.kamer){ const Q = w.kamer.winkel; return w.x - (winkelMan.w === w ? winkelMan.pos * (Q.r - Q.l) : Q.r - Q.duka) * kamerU(); }   // een winkel met diepte: waar kmDuka hem tekent
+  const o = winkelOpbouw(w); return w.x - (winkelMan.w === w ? winkelMan.pos : o.koopman / o.tbB) * o.tbB * CHAR_H; }
 // gesnapt (DUKA.regie): de wereld staat stil (dt 0, zie de lus), alleen Duka en het stofwolkje lopen door op echte tijd.
 // stap: kijk (over zijn schouder, als hij met zijn rug stond), om (weer naar voren), lach, klap; op de klap het wolkje en
 // is Amir weg, na regie.weg valt hij aan de voorkant van de toonbank uit de lucht en loopt de wereld weer.
@@ -58381,9 +58477,9 @@ function binnenAchter(groundY, scale, cx){
     if (!binnenDeurV(d)) binnenGordijnTeken(d, I.deur, d.deur, voet, breed, groundY, scale, cx);
   }
   // een sierdeur: de deur naar de straat die je niet gebruikt (de winkel van Co-op: daar komt Kivuli binnen), met een doek
-  // en de uitgang naar een hof of een hut (hofDeur, hutDeur), ook als er geen sierdeur op die plek is ingevuld: waar E je naar buiten brengt staat altijd een deur
+  // en de uitgang naar een hof (hofDeur), ook als er geen sierdeur op die plek is ingevuld: waar E je naar buiten brengt staat altijd een deur
   const sier = (b.sierDeuren || []).slice();
-  for (const [x, h] of [[b.hofDeur, b.hofDeurH || 0], [b.hofDeur2, b.hofDeur2H || 0], [b.hutDeur, 0]]) if (Number.isFinite(x) && !sier.some(d => Math.abs(d.x - x) < BINNEN.vang && (d.h || 0) === h)) sier.push({ x, h });
+  for (const [x, h] of [[b.hofDeur, b.hofDeurH || 0], [b.hofDeur2, b.hofDeur2H || 0]]) if (Number.isFinite(x) && !sier.some(d => Math.abs(d.x - x) < BINNEN.vang && (d.h || 0) === h)) sier.push({ x, h });
   if (imgReady(I.deur)) for (const d of sier){
     const voet = binnenVloer(d.x, d.h || 0) - 0.02 * CHAR_H, breed = BINNEN.deurAmir * A * I.deur.naturalWidth / I.deur.naturalHeight;
     binnenPlaat(I.deur, d.x, voet, breed, groundY, scale, cx);
@@ -58463,6 +58559,12 @@ function binnenBundelSchaduw(img, x, y, w, h, flip, pcx, voetY, shY, scale, grou
     ctx.restore();
   }
 }
+// een regel boven de E: wat hij hier doet
+function binnenELabel(E, t, groundY, scale, cx){
+  ctx.save(); ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+  ctx.fillStyle = 'rgba(30,22,16,0.85)'; const w = ctx.measureText(t).width + 14, x = cx + (E.x - world), y = groundY - E.h * scale - 1.45 * CHAR_H * scale - 36;
+  ctx.fillRect(x - w / 2, y - 20, w, 22); ctx.fillStyle = '#ffe9c4'; ctx.fillText(t, x, y - 2); ctx.restore();
+}
 // deel twee (na de zwevers, voor de personages): het schemer over alles wat er staat, en dan het licht: het glas van de
 // ramen, de lichtbundels, stofjes in de lucht en de E. Amir en de vijanden komen er helder overheen.
 function binnenNa(groundY, scale, cx){
@@ -58541,9 +58643,7 @@ function binnenNa(groundY, scale, cx){
   else { praatSinds('handel', false); if (E) stadTrapE_Teken(cx + (E.x - world), groundY - E.h * scale - 1.45 * A, false); }
   if (E && (E.soort === 'klaar' || E.soort === 'bijl')){   // de deur van de winkel: wat E hier doet, boven de knop (WK_DEUR); of de bijl aan Duka
     const C = mpcWs(), t = E.soort === 'bijl' ? (dukaKovuDing() === 'zwaard' ? "Shop or Brother's Blade" : "Shop or Veteran's Axe") : C && C.mijnKlaar ? 'Not ready' : performance.now() < wkDeurVraag ? 'Ready to leave? E' : 'Ready';
-    ctx.save(); ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-    ctx.fillStyle = 'rgba(30,22,16,0.85)'; const w = ctx.measureText(t).width + 14, x = cx + (E.x - world), y = groundY - E.h * scale - 1.45 * A - 36;
-    ctx.fillRect(x - w / 2, y - 20, w, 22); ctx.fillStyle = '#ffe9c4'; ctx.fillText(t, x, y - 2); ctx.restore();
+    binnenELabel(E, t, groundY, scale, cx);
   }
 }
 
@@ -59122,6 +59222,7 @@ const KIV = {
             vijandBij: 6, vrij: 8, terug: 3, wegT: 0.4, inT: 0.6 },   // komt een vijand binnen vijandBij Amir, dan trekt hij zich in wegT s terug in het donker; pas als er terug s niemand binnen vrij Amir is komt hij in inT s weer op (Tom, 03-12-2026)
   naam: { tekst: 'Kivuli', kleur: '#d9a441' },   // het naambordje boven zijn hoofd, net als bij de spelers (mpNaamBak), in elk level          // zo lang staat hij aan een eind van zijn pad, zo lang blijft hij staan als je net weg bent, en zo vaak meldt de host waar hij is (s)
   bij: 190,                  // zo dichtbij voor E (wereld)
+  plekDiep: { 1: { van: 290, naar: 120 }, 2: { naar: 285, nadert: 150 }, 3: { x: 115 } },   // dezelfde plekken in een winkel met diepte (KW), in X vanaf het eind van de toonbank
   plek: { 1: { van: 560, naar: 240 }, 2: { naar: 570, nadert: 300 }, 3: { x: 220 } },   // vanaf winkel.x (wereld); 2 leunt tegen de muur voor de straatdeur (570: de toonbank schoof 230 op, 26-11-2026); nadert: zo dicht bij de toonbank komt hij binnen
   psst: 13,                  // zolang niemand hem aanspreekt: elke zoveel s psst
   stilNa: 4, geenDukaT: 3.2,
@@ -59263,7 +59364,7 @@ function kivStap(dt, b){
   const w = b.winkel;
   if (kiv.w !== w){
     kiv.w = w; kiv.b = b;
-    kiv.x = w.x + (kiv.v === 1 ? KIV.plek[1].van : kiv.v === 3 ? KIV.plek[3].x : b.r + 140);
+    kiv.x = w.x + (kiv.v === 1 ? kivPlek(b, 1, 'van') : kiv.v === 3 ? kivPlek(b, 3, 'x') : b.r + 140);
     kivZet(kiv.v === 3 ? 'kapStil' : 'idle');
   }
   kiv.t += dt;
@@ -59277,13 +59378,13 @@ function kivStap(dt, b){
   const f = kiv.fase;
   if (f === 'leeg'){                                  // versie 2: hij komt pas als iemand bij de toonbank komt (de host zegt het)
     const ep = pvp.coop && pvp.coop.ep;              // een episode: ieder ziet hem binnenkomen als hij zelf bij de toonbank komt (de host is misschien nog buiten)
-    if ((pvp.host || ep) && (ep ? world : Math.min(...kivSpelersX())) - w.x < KIV.plek[2].nadert){ if (!ep) pvpZend({ t: 'kivin' }); kivBinnen(); }
+    if ((pvp.host || ep) && (ep ? world : Math.min(...kivSpelersX())) - w.x < kivPlek(b, 2, 'nadert')){ if (!ep) pvpZend({ t: 'kivin' }); kivBinnen(); }
     return;
   }
   if (f === 'staan' || f === 'kapStil'){             // even wachten tot het team binnen is (de fade)
     kiv.wacht -= dt;
     if (kiv.wacht > 0) return;
-    if (f === 'staan'){ kiv.fase = 'lopen'; kiv.doel = w.x + KIV.plek[1].naar; kivZet('loop'); }
+    if (f === 'staan'){ kiv.fase = 'lopen'; kiv.doel = w.x + kivPlek(b, 1, 'naar'); kivZet('loop'); }
     else { kiv.fase = 'kapop'; kivZet('kapop'); }
     return;
   }
@@ -59334,7 +59435,7 @@ function kivStap(dt, b){
   if (f === 'draai' || f === 'weglopen'){
     if (f === 'draai' && kivKlaar()){ kiv.fase = 'weglopen'; kivZet('weg'); }
     if (kiv.fase === 'weglopen' || kivNr() >= KIV.draaiStap) kiv.x += KIV.vWeg * CHAR_H * dt;   // in de draai pas vanaf zijn eerste stap
-    const d = (b.sierDeuren || [])[0];               // de deur uit (de sierdeur rechts): hij verdwijnt in het donker
+    const d = kivDeur(b);                            // de deur uit (de sierdeur rechts): hij verdwijnt in het donker
     if (d ? kiv.x > d.x - KIV.dukaBij : kiv.x > b.r + 60) kivDukaKomt();   // Duka komt binnen als Kivuli bij de deur is
     if (d && kiv.x > d.x - 70) kiv.inT = Math.max(0, Math.min(1, (d.x - kiv.x) / 70));
     if (d ? kiv.x >= d.x : kiv.x > b.r + 260){ kiv.uit = true; kiv.fase = 'uit'; }
@@ -59343,11 +59444,14 @@ function kivStap(dt, b){
   }
   if (f === 'uit') kivDukaStap(dt, b);
 }
+// zijn plekken in de winkel (KIV.plek, vanaf winkel.x) en de deur waar hij doorheen komt; een winkel met diepte is korter en heeft zijn eigen plekken (plekDiep, in X)
+function kivPlek(b, v, k){ return b.kamer ? KIV.plekDiep[v][k] * b._u : KIV.plek[v][k]; }
+function kivDeur(b){ return b.kamer ? { x: kamerX(b, b.kamer.soort === 'stad' ? kamerRW(b.kamer) : 345) } : (b.sierDeuren || [])[0]; }
 // versie 2: van rechts binnen, naar de muur rechts in de kamer, en daar leunen
 function kivBinnen(){
   if (!kiv.aan || kiv.fase !== 'leeg' || !kiv.w) return;
-  const d = (kiv.b.sierDeuren || [])[0];               // door de deur rechts (de sierdeur), anders van buiten beeld
-  kiv.fase = 'lopen'; kiv.doel = kiv.w.x + KIV.plek[2].naar; kiv.x = d ? d.x : kiv.b.r + 140; kiv.inT = d ? 0 : 1; kivZet('loop');
+  const d = kivDeur(kiv.b);                            // door de deur rechts (de sierdeur), anders van buiten beeld
+  kiv.fase = 'lopen'; kiv.doel = kiv.w.x + kivPlek(kiv.b, 2, 'naar'); kiv.x = d ? d.x : kiv.b.r + 140; kiv.inT = d ? 0 : 1; kivZet('loop');
 }
 // E bij hem: de eerste start de klok (en meldt het de anderen), dan de jas open en de winkel
 function kivKanPraat(){ return kivHier() && (kiv.fase === 'rust' || kiv.fase === 'actie' || kiv.fase === 'kapop' || kiv.fase === 'wandel'); }
@@ -60903,7 +61007,8 @@ const SHANI = {
   // wanneer de variaties komen: in rust elke `elke` s een knikker uit de zak van haar plek (null: niets, gewoon rust); schap
   // alleen thuis (daar hangt haar plank, `plank`: in wereld boven de vloer en breed in Amir). Boos: komt het kind (KIND) zo
   // dichtbij (Amir), dan uit de zak `boos` (sfeer) en daarna `wacht` s niet meer
-  var: { elke: [9, 16], zak: { huis: ['schap', 'schenk', 'schap', null], duka: ['schenk', null, null], dorp: ['schenk', null, null], sb: ['schenk', 'schap', null] },
+  var: { elke: [9, 16], zak: { huis: ['schap', 'schenk', 'schap', null], kamer: ['schenk', 'schenk', null],   // kamer: een winkel met diepte, daar hangt geen plank achter haar
+                               duka: ['schenk', null, null], dorp: ['schenk', null, null], sb: ['schenk', 'schap', null] },
          boos: { dicht: 3.2, zak: [true, true, false], wacht: 20 },
          plank: { dx: -40, h: 300, soort: 'kaal', seed: 1935 } },   // haar plank thuis: dx vanaf waar ze staat (SHANI.huis.dx), h de bovenkant in wereld
   pas: 14.9,          // doekpixels per loopbeeld, gemeten aan de staande voet (tools/shani_knip.py): de vooruitgang
@@ -60917,8 +61022,8 @@ const SHANI = {
   gesprekNa: 12,      // binnen zoveel s na het vorige praten is de volgende E een aanbod
   dorp: { pad: { l: 600, r: 1850 }, rust: [2.5, 4.5], half: [true, false, false], stil: [1.6, 3], sync: 2 },
   poort: { dx: -1.0, praat: [6, 10], stil: [2.5, 4.5], wachtKans: [true, false] },   // dx: in Amir links van de poortwacht
-  winkel: { dx: 400 },        // in de winkel: zo ver rechts van de toonbank (winkel.x), aan de klantkant
-  huis: { gevel: 3, kamer: { r: -29400, l: -30900 }, dx: 600 },   // haar kamer: na de kelder (WC.kelder) en voor de arena (ARN_COOP, vanaf -31000), en waar ze staat vanaf links
+  winkel: { dx: 400, X: 285 },   // (X: in een winkel met diepte, tussen de uitstalplek en de deur) in de winkel: zo ver rechts van de toonbank (winkel.x), aan de klantkant
+  huis: { gevel: 3, dx: 600 },   // dx: waar ze in een gewone kamer staat, vanaf links (in een kamer met diepte: kamer.shani)
   // de knikkerzakken (regel 16): in de Water Court per bezoek, in de winkel van The Dye Yard, en op de markt van The Raid
   zak: { wc: ['huis', 'dorp', 'poort', 'duka'], winkel: [true, false, false], rm: ['huis', 'dorp'] },   // rm: waar ze begint op de markt van The Raid (RM), daarna wisselt ze af
   naam: { tekst: 'Bibi Shani', kleur: '#e8b04a' },
@@ -60960,7 +61065,7 @@ function shaniVarLaad(k){
 function shaniLaadLevel(lv){
   const L = (lv && lv.binnen) || [];
   if (L.some(b => b.shani || b.kamer && b.kamer.shani) || (typeof pvp !== 'undefined' && pvp && pvp.coop && L.some(b => b.winkel))) shaniLaad();
-  if (L.some(b => b.shani)) shaniWerkLaad();       // haar werkplek (SHANI_WERK)
+  if (L.some(b => b.shani && !b.kamer)) shaniWerkLaad();       // haar werkplek (SHANI_WERK)
 }
 const shaniRnd = (a, b) => a + Math.random() * (b - a);
 function shaniFrameNr(){ const A = SHANI.anims[shani.anim], n = A.idx.length; return A.idx[((Math.floor(shani.p) % n) + n) % n]; }
@@ -61030,7 +61135,7 @@ function shaniVarBezig(){ const N = shani.na && SHANI.anims[shani.na]; return !!
 // in rust: soms een variatie uit de zak van deze plek (SHANI.var); alleen als hij geladen is (anders nu laden, de volgende keer)
 function shaniVarStap(dt, plek){
   if (shaniVarBezig() || shani.gesprek || shaniWaar.mijnUI || shani.anim !== 'idle') return;
-  const Z = SHANI.var.zak[plek]; if (!Z) return;
+  const Z = SHANI.var.zak[plek === 'huis' && (shaniKamer() || {}).kamer ? 'kamer' : plek]; if (!Z) return;
   for (const k of new Set(Z)) if (k) shaniVarLaad(k);
   if ((shani.varT -= dt) > 0) return;
   shani.varT = shaniRnd(SHANI.var.elke[0], SHANI.var.elke[1]);
@@ -61069,6 +61174,7 @@ function shaniPoortQ(){ const L = (level && level.stadswachten) || []; return L.
 // de deur van haar huis op straat: { x, h } of null
 function shaniDeur(){
   const b = shaniKamer(); if (!b) return null;
+  if (b.kamer) return kamerBuiten(b.kamer.rechts);    // een kamer met diepte (KW)
   if (b.hof) return vhDeur(b.hof);                    // The Dye Court: de deur in de verftoren (VERFHOF)
   if (b.hut) return rmHutDeur(b.hut);                 // The Raid: haar kamer hoort bij een hut (RM)
   const d = { gevel: b.gevel, verdieping: 0 }, sc = nowScale(), dm = stadDeurMaat(d, sc); if (!dm) return null;
@@ -61089,8 +61195,8 @@ function shaniHuisOpen(){ return shani.plek === 'huis' && shani.naar === undefin
 // de plek waar ze staat als ze er is: x, h, flip
 function shaniPlaats(plek){
   const A = CHAR_H * nowScale();
-  if (plek === 'huis'){ const b = shaniKamer(); if (!b) return null; const x = b.l + SHANI.huis.dx; return { x, h: binnenVloer(x, 0), flip: true }; }   // naar de deur toe
-  if (plek === 'duka'){ const b = shaniWinkel(); if (!b) return null; const x = b.winkel.x + SHANI.winkel.dx; return { x, h: binnenVloer(x, 0), flip: false }; }   // naar de toonbank
+  if (plek === 'huis'){ const b = shaniKamer(); if (!b) return null; if (b.kamer) return { x: kamerX(b, b.kamer.shani.X), h: KW.shaniH, flip: !!b.kamer.shani.flip }; const x = b.l + SHANI.huis.dx; return { x, h: binnenVloer(x, 0), flip: true }; }   // naar de deur toe
+  if (plek === 'duka'){ const b = shaniWinkel(); if (!b) return null; const x = b.winkel.x + (b.kamer ? SHANI.winkel.X * b._u : SHANI.winkel.dx); return { x, h: binnenVloer(x, 0), flip: false }; }   // naar de toonbank
   if (plek === 'poort'){ const q = shaniPoortQ(); if (!q) return null; const x = q.x + SHANI.poort.dx * A; return { x, h: (q.y || 0) + terrainH(x), flip: true }; }   // gespiegeld naar hem toe
   if (plek === 'dorp'){ const d = shaniDeur(), P = shaniDorpPad(), x = d ? d.x : (P.l + P.r) / 2; return { x, h: terrainH(x), flip: false }; }   // ze komt haar huis uit
   if (plek === 'sb' && shani.sb) return { x: shani.sb.x, h: binnenVloer(shani.sb.x, shani.sb.h + 1), flip: !!shani.sb.flip };
@@ -61329,7 +61435,7 @@ function shaniPoortStap(dt){
 }
 // sta ik in haar kamer terwijl haar deur dicht moet (een vijand, of ze is weg)? Dan naar buiten, voor haar deur
 function shaniBinnenUit(){
-  const b = binnenBij(world); if (!b || !b.shani || stadTrapFade || dead) return;
+  const b = binnenBij(world); if (!b || !b.shani || stadTrapFade || dead || (b.kamer && !pvp)) return;   // buiten Co-op is ze in een kamer met diepte altijd thuis (kwShani)
   if (shaniHuisOpen()) return;
   const d = shaniDeur(); if (!d) return;
   stadTrapFade = { t: 0, gewisseld: false, doel: { x: d.x - 30, h: d.h, face: -1 }, T: BINNEN.fade, binnen: true };
@@ -61414,6 +61520,7 @@ function shaniWerkLaad(){
 // waar de werkplek staat: in haar kamer, of in de sandbox naast haar (knop Shani: workbench); null als nergens
 function shaniWerkPlek(){
   const b = binnenBij(world);
+  if (b && b.shani && b.kamer) return null;            // in een kamer met diepte hoort haar werkplek bij de kamer zelf
   if (b && b.shani){
     const p = (b.planken || []).find(q => q.seed === SHANI_WERK.plank.seed);
     return { x: b.l + SHANI_WERK.anker, h: 0, plank: p || null, eigenPlank: false };
@@ -66401,7 +66508,7 @@ function goudReset(){
     const h = p ? p.h : (m.y == null ? terrainH(m.x) : Number(m.y));
     munt = { x: p ? p.x : Number(m.x), h, t: 0, gepakt: false, pakT: 0 };
   }
-  kistReset(); kamerKisten();                      // de kisten weer dicht (zie "de schatkist")
+  kistReset();                      // de kisten weer dicht (zie "de schatkist")
   if (!sandbox) winkelGeheimLevel();               // een winkel met een geheim staat in een gewoon level meteen aan (zie "de winkel")
   goudHud();
 }
@@ -66610,7 +66717,7 @@ function kistMaak(q){
 // kist die er niet meer is gaat dicht, anders bleef het in beeld (kistStap kijkt alleen naar de kisten in de lijst)
 function kistReset(houBuit){
   const buit = houBuit ? kisten.filter(k => k.loot && !k.weg) : [];
-  kisten = ((level && level.kisten) || []).map((q, i) => Object.assign(kistMaak(q), { id: 'l' + i })).concat(buit);
+  kisten = ((level && level.kisten) || []).map((q, i) => Object.assign(kistMaak(q), { id: 'l' + i })).concat(buit); kamerKisten();
   if (buitUI && !buitUI.zak && !kisten.includes(buitUI)) buitUIDicht();
 }
 function kistBij(){
@@ -72245,7 +72352,7 @@ function vhaBeeld(La, laag, i, q, V, A){
     const im = vhaIm(q.s); if (!imgReady(im)) return null;
     const f = q.b ? q.b * A / im.naturalWidth : q.hoog ? q.hoog * A / im.naturalHeight : q.k * A / VHA.px * (im._bron || 1), w = im.naturalWidth * f, h = im.naturalHeight * f * (q.plat || 1);
     maak(w, h).drawImage(im, 0, 0, w, h);
-    vhaTint(c, vhaNevel(La, q, V)); c.links = 0; vhaBak.set(key, c); return c;
+    vhaTint(c, vhaNevel(La, q, V)); c.links = 0; vhaBak.set(key, c); return vwKlaar(c);
   }
   const hs = q.h || q, [, soort, n, kl, ramen, doeken, plint] = hs, S = VHA.huis[soort], im = vhaIm(S[0]);
   if (!imgReady(im) || (ramen || []).some(r => r && !imgReady(vhaIm('raam_' + r))) || (doeken || []).some(d => !imgReady(vhaIm('gordijn/' + d[0])))) return null;
@@ -72263,7 +72370,7 @@ function vhaBeeld(La, laag, i, q, V, A){
   }
   vhaTint(c, { ...vhaNevel(La, { kl: VHA.kleur[kl], plint }, V), f });
   if (V.nacht) rm.forEach((r, j) => { if (stadNachtHash(24, i, j, n) < 0.45 * V.nacht) stadVerteRaamGloed(g, r[0] * f, r[1] * f, r[2] * f, r[3] * f, (1 - La.nevel) * V.nacht); });
-  c.links = 44 * f; vhaBak.set(key, c); return c;
+  c.links = 44 * f; vhaBak.set(key, c); return vwKlaar(c);
 }
 function vhaLijn(q, La, laag, i, V, A, x, y){        // een waslijn op een dak of over een steeg
   const [x1, y1, x2, y2] = q.lijn, n = q.w.length, b = x2 - x1, yu = u => y1 + (y2 - y1) * u + 0.32 * u * (1 - u);
@@ -72271,7 +72378,7 @@ function vhaLijn(q, La, laag, i, V, A, x, y){        // een waslijn op een dak o
   if (q.paal){ ctx.lineWidth = 0.025 * A; ctx.beginPath(); for (const [p, r] of [[x1, y1], [x2, y2]]){ ctx.moveTo(x(p), y(r - 0.02)); ctx.lineTo(x(p), y(r + 0.39)); } ctx.stroke(); }
   q.w.forEach((k, j) => {
     const key = laag + 'l' + k; let c = vhaBak.get(key);
-    if (!c){ const s = vhStofBeeld(k); if (!s) return; c = document.createElement('canvas'); c.width = Math.round(A * 0.5 * s.width / s.height); c.height = Math.round(A * 0.5); c.getContext('2d').drawImage(s, 0, 0, c.width, c.height); vhaTint(c, vhaNevel(La, { d: 0.95, z: 0.8 }, V)); vhaBak.set(key, c); }
+    if (!c){ const s = vhStofBeeld(k); if (!s) return; c = document.createElement('canvas'); c.width = Math.round(A * 0.5 * s.width / s.height); c.height = Math.round(A * 0.5); c.getContext('2d').drawImage(s, 0, 0, c.width, c.height); vhaTint(c, vhaNevel(La, { d: 0.95, z: 0.8 }, V)); vhaBak.set(key, c); vwKlaar(c); }
     const u = (j + 0.7) / (n + 0.4), h = q.h * (j % 2 ? 1 : 0.85), w = h * c.width / c.height * 1.2; ctx.drawImage(c, x(x1 + b * u - w / 2), y(yu(u)), w * A, h * A);
   });
   ctx.lineWidth = Math.max(1, 0.015 * A); ctx.beginPath(); for (let j = 0; j <= 16; j++) ctx[j ? 'lineTo' : 'moveTo'](x(x1 + b * j / 16), y(yu(j / 16))); ctx.stroke();
@@ -105355,7 +105462,7 @@ function loop(now){
     }
     vhkVolkTeken(groundY, scale, cx);              // Kivuli en Jeradi in de kelder van de Verfhof (VKELDER)
     winkelVoor(groundY, scale, cx); kivTeken(groundY, scale, cx); dukaZegTeken(groundY, scale, cx);   // binnen: de marktman en de toonbank, voor de personages en achter Amir (zie "de winkel")
-    const shaniVoor = kwShaniHier(); if (shaniVoor) shaniTeken(groundY, scale, cx);   // in een winkelkamer staat ze op de vloer, los van Amir op de trap
+    const shaniVoor = kwShaniKamer(); if (shaniVoor) shaniTeken(groundY, scale, cx);   // in een winkelkamer staat ze op de vloer, los van Amir op de trap
     if (kamerNu()) ruimteDicht(groundY, scale, cx);   // Amir en alle effecten blijven binnen de muren van een gesloten ruimte (RUIMTE), tot ruimteOpen
     if (kwAmirIn(groundY, scale, cx)) kwOpen = true;   // Amir een laag dieper: achter de toonbank of in de boog van een hut (KW)
     shaniWerkTeken(groundY, scale, cx);            // de werkplek van Bibi Shani (SHANI_WERK): op de vloer en voor de raamplank, achter haar en Amir
@@ -109253,7 +109360,7 @@ function readLevel(txt){
              ...(Array.isArray(b.deuren) && b.deuren.length ? { deuren: b.deuren.map(q => ({ deur: Number(q.deur),
                ...(q.gevel != null ? { gevel: Number(q.gevel) || 0 } : {}), ...(q.verdieping > 0 ? { verdieping: Math.round(Number(q.verdieping)) } : {}),
                ...(q.deurH != null && Number.isFinite(Number(q.deurH)) ? { deurH: Number(q.deurH) } : {}) })) } : {}),
-             bogen: (b.bogen || []).map(q => ({ x: Number(q.x), naar: Number(q.naar) })),
+             bogen: (b.bogen || []).map(q => q.kamer ? { x: Number(q.x), kamer: String(q.kamer) } : { x: Number(q.x), naar: Number(q.naar) }),
              ramen: (b.ramen || []).map(q => ({ x: Number(q.x), h: Number(q.h) || 0 })),
              palen: (b.palen || []).map(q => ({ x: Number(q.x), h: Number(q.h) || 0 })),
              ...(b.kamer && b.kamer.id ? { kamer: { ...b.kamer, spul: (b.kamer.spul || []).filter(q => q && KAMER_D[q.k]) } } : {}),   // een kamer met diepte (KAMER)
@@ -109262,7 +109369,7 @@ function readLevel(txt){
              ...(b.kelderVoor ? { kelderVoor: true } : {}),   // de kamer achter de kelder van voren (KVOOR)
              ...(b.shani ? { shani: true } : {}),             // het huis van Bibi Shani: de deur alleen als zij thuis is (SHANI)
              ...(b.hof ? { hof: String(b.hof), hofDeur: Number(b.hofDeur), hofDeurH: Number(b.hofDeurH) || 0, ...(b.hof2 ? { hof2: String(b.hof2), hofDeur2: Number(b.hofDeur2), hofDeur2H: Number(b.hofDeur2H) || 0 } : {}) } : {}),   // hof2: een tweede deur (de haven). De kamer hoort bij een deur van de Verfhof (VERFHOF.kamers), hofDeur de deur binnen
-             ...(b.hut ? { hut: String(b.hut), hutDeur: Number(b.hutDeur) } : {}),   // The Raid: de kamer hoort bij een hut (level.props), hutDeur de deur binnen (RM)
+             ...(b.hut ? { hut: String(b.hut) } : {}),   // The Raid: de kamer hoort bij een hut (level.props, RM)
              ladders: (b.ladders || []).map(q => ({ x: Number(q.x), van: Number(q.van) || 0, naar: Number(q.naar) || 0, f: !!q.f })),
              // de winkel en de planken (zie "de winkel"); zonder deze regels vielen ze bij setLevel weg
              winkel: b.winkel ? { x: Number(b.winkel.x), seed: b.winkel.seed != null ? Number(b.winkel.seed) : undefined, koopman: b.winkel.koopman !== false,
@@ -109640,7 +109747,7 @@ function laadNodig(k){ (laadGebruik || (laadGebruik = new Set())).add(k); }
 function laadNieuw(){ laadGebruik = new Set(); }
 function laadVrij(){
   if (sandbox || !level || !laadGebruik) return;
-  if (!level.stad) stadStroken = [];               // de voorgetekende huizenrijen (stadRijStrookTeken), zo'n 30 MB
+  if (!level.stad){ stadStroken = []; VW.set = null; }// de voorgetekende huizenrijen (stadRijStrookTeken), zo'n 30 MB
   const nodig = k => !!laadGebruik && laadGebruik.has(k);
   for (const k in snk) if (!nodig('slang:' + k)) delete snk[k];
   if (scpGeladen && !nodig('scp')){ scp.walk.length = 0; scp.charge.length = 0; scp.curl.length = 0; scp.dood.length = 0; scpGeladen = false; }
@@ -110336,16 +110443,9 @@ const BALK = [
       const p = stofGereed();
       return { zien: STOF.aan && !vsAan(), klaar: p >= 1, p, sec: stofKoel, dim: !spear || !!stofA };
     } },
-  { id: 'worp', toets: 'F', icoon: () => BALK_SVG.worp, staat(){   // alleen in de lessen: hij licht op zolang je spant
-      return { zien: mentorAan() && !STOK_AAN && !vsAan(), klaar: true, p: 1, aan: !!(thr && thr.held && !thr.gone), dim: !spear && !thr };
-    } },
   { id: 'fullcircle', toets: 'F', icoon: () => '<img src="design/tribes/tekens/full_circle.svg" alt="">', staat(){   // alleen in de les (fcLes): hij licht op als er iemand open staat
       const zien = fcRingAan() && mentorAan(), open = zien && spear && (!!fcSoort || !!fcOpenDoel());
       return { zien, klaar: true, p: 1, aan: open, dim: !open };
-    } },
-  { id: 'rolworp', toets: 'V F', icoon: () => BALK_SVG.rolworp, staat(){   // alleen in de les (rolLes)
-      const p = rolKlaar();
-      return { zien: !!(level && level.rolLes && mentorAan() && !sandbox), klaar: p >= 1, p, sec: 0, aan: !!rolW, dim: !spear && !rolW };
     } },
   { id: 'duw', toets: 'X', icoon: () => BALK_SVG.duw, staat(){
       const p = duwKoel > 0 ? 1 - duwKoel / DUW.koel : 1;
@@ -124619,7 +124719,7 @@ function pvpStap(rdt){
     const j = jav && jav.state !== 'weg' ? { x: Math.round(jav.x), h: Math.round(jav.h), sa: +jav.sa.toFixed(3), dir: jav.dir, st: jav.state, t: +(jav.t || 0).toFixed(2), b: jav.blauw || 0, n: pvp.jn } : null;
     pvpZendSnel(Object.assign({ t: 's', q: ++pvp.qs, tm: +pvpNu().toFixed(3), ak: pvp.coop && !pvp.host && pvp.nets[0] ? pvp.nets[0].v.q : undefined, x: Math.round(playerX()), ...vhNetStand(playerX()), h: Math.round(ph), f: facing, vb: hvG.fase ? hvGKamer() ? 2 : 1 : undefined, hu: +hurt.toFixed(2),
       sf: atkFrame, ss: atkStok || undefined, sl: steekLive() && !atkMes ? 1 : 0, sn: pvp.sn, sw: swFrame, wn: pvp.wn, j, l: lives, d: dead ? 1 : 0, rz: pvp.coop && reviveZelfKan() ? 1 : undefined, zc: pvp.coop && zhCarry > 0 ? zhCarry : undefined, zp: pvp.coop && zhPlant ? [zhPlant.x, zhPlant.h] : undefined, kb: pvp.coop && kalEigen.length ? kalEigen : undefined, bc: pvp.coop && bnCarry > 0 ? bnCarry : undefined,
-      iv: invuln > 0 ? 1 : 0, bk: pvp.coop && stokBlokOp() ? 1 : undefined, du: +duckT.toFixed(2), ds: +duckShare.toFixed(2), ...mkSpeerZend(), ...amuletZend(),
+      iv: invuln > 0 ? 1 : 0, ...kwNetStand(), bk: pvp.coop && stokBlokOp() ? 1 : undefined, du: +duckT.toFixed(2), ds: +duckShare.toFixed(2), ...mkSpeerZend(), ...amuletZend(),
       bl: pvpBlindT > 0 ? 1 : undefined, kw: pvp.coop && kovuWakker ? 1 : undefined, kv: pvp.coop && kovuWakker ? Math.round(kovuVloer) : undefined, lm: pvp.levens || undefined, lk: losseStokken.length ? losseStokken.map(k => [Math.round(k.x), Math.round(k.h), k.f, +k.rot.toFixed(2), k.los || '']) : undefined, ow: ontwNu() ? 1 : undefined, ...pvpSperenZend() }, pvp.mijn));   // lk: mijn stokken op de grond, ow: ik ben ontwapend (ONTW)   // het Duel: blind van het stof; lm: mijn maximum aan levens (Extra life uit de winkel), ook in Co-op, anders tekent de ander mij met zijn eigen maximum   // iv, du en ds: de stand voor de vijanden van Co-op (mpcGastStand)
   }
   if (pvp.coop) mpcVriesWacht(rdt);                 // Co-op: een freeze die niet afloopt laat Amir niet voorgoed staan
@@ -124744,7 +124844,7 @@ function pvpLosTeken(groundY, scale, cx){
 // in het tekenblok, na Amir: de andere Amirs (in Co-op een of twee teamgenoten, in het Duel de tegenstander)
 function pvpTeken(groundY, scale, cx, pbox, hitBy){
   if (!pvp) return;
-  for (const p of pvpAnderen()) pvpTekenEen(p, pvp.anders[p].g, groundY, scale, cx, pbox, hitBy);
+  for (const p of pvpAnderen()){ const g = pvp.anders[p].g, diep = kwAnderIn(g, groundY, scale, cx); pvpTekenEen(p, g, groundY, scale, cx, pbox, hitBy); if (diep) ctx.restore(); }   // op de trap of in de boog van een winkel met diepte: een laag dieper (KW)
   if (pvp.coop) mpCoopTeken(groundY, scale, cx);    // Co-op: de revive-tonnen en hun symbolen
   else pvpBlindPlek(groundY, scale, cx);            // het Duel: waar ik sta, voor de sluier van het stof (pvpBlindNa)
 }
@@ -124758,7 +124858,7 @@ function pvpSchaduwen(groundY, scale, cx){
   if (!pvp) return;
   for (const p of pvpAnderen()){
     const g = pvpStand(p, pvp.anders[p] && pvp.anders[p].g);
-    if (!g || g.d || !g.im || g.x == null || hvGAnderWeg(g)) continue;
+    if (!g || g.d || !g.im || g.x == null || hvGAnderWeg(g) || kwAnderDiep(g)) continue;
     if (pvp.coop && zhLijst.some(z => z.voor === p && z.op)) continue;   // Silver Pride: hij komt nog uit het hart
     if (bnTekentAnder(p)) continue;                                      // Feathers of the Bennu: zijn ritueel tekent hem
     const sx = cx + (g.x - world);
@@ -124934,20 +125034,20 @@ const MPC = {
   elitesSamen: false,                               // false: hooguit een elite per ronde en nooit twee tegelijk; wie moest wachten komt de volgende ronde
   rond: { dx: 0, y: 290, r: 330, ry: 150 }   // ry: de halve hoogte (plat, zoals FC.breed). Full Circle rondom (alleen hier te koop): een cirkel om Amir heen, net als FC.breed in canvas-px van de combo
 };
-// de winkelkamer van Co-op: de strook (r tot l) en de toonbank; de spelers komen binnen bij de deurkant
-// toonbank -21020 (26-11-2026, was -21250): zo staat de doorgang met het doek achter Duka helemaal in beeld
-const MPC_WINKEL_KAMER = { deur: -20130, r: -20000, l: -21700, toonbank: -21020, plek: [-20300, -20480, -20660, -20840] };   // per slot
-// de achterkamer van de winkel (het geheim, WINKEL.geheim) op elke map met Duka's winkelkamer (Kofara, Ishmul, The Raid en wat
-// daarop doorbouwt): waar je uitkomt, de kist en wat erin zit
-const MPC_ACHTERKAMER = { r: -22200, l: -24400, plek: -22320, kist: -23900, goud: 30 };   // 2200 breed, zoals een gewone kamer (smaller zoomt binnenZoom in)
-// de kamer zelf: zonder deur naar buiten, met een boog terug naar de winkel, voor de toonbank
-function mpcAchterkamer(){
-  const AK = MPC_ACHTERKAMER;
-  return { gevel: null, r: AK.r, l: AK.l, ramen: [ { x: AK.l + 300, h: 420 }, { x: AK.r - 1100, h: 420 } ],
-           palen: [ { x: AK.r - 1550, h: 0 } ],
-           bogen: [ { x: AK.r - 140, naar: MPC_WINKEL_KAMER.toonbank + 150 } ],
-           planken: [ { x: AK.r - 700, h: 360, soort: 'kaal', seed: 913 }, { x: AK.r - 1350, h: 380, soort: 'touw', seed: 914 } ] };
-}
+// de winkelkamers van Co-op zijn kamers met diepte (winkelKamers, dezelfde per soort gebouw als in Stad 23): waar hun rechtereind ligt, ver van de
+// straat. Bibi Shani zit niet naast de rest: voorbij -31000 begint de strook van de arena (ARN_COOP)
+const MPC_KAMERS = { duka: -20000, achter: -22200, shani: -17500 };
+// dezelfde kamers als plekken in de wereld, uit de kamer van dit level: waar de toonbank, de deur en de spelers staan (plek: per slot, vanaf de
+// deur). De maat van een kamer volgt uit het scherm, dus dit rekent hij steeds uit
+const MPC_WINKEL_KAMER = {
+  get b(){ return shaniWinkel(); },
+  get r(){ return this.b.r; }, get l(){ return this.b.l; }, get toonbank(){ return this.b.winkel.x; }, get deur(){ return kivDeur(this.b).x; },
+  get plek(){ return [30, 85, 140, 195].map(X => this.deur - X * (this.b._u || 2)); }
+};
+const MPC_ACHTERKAMER = {
+  get b(){ const w = shaniWinkel(); return binnenLijst().find(b => b.kamer && b.kamer.id === w.kamer.id + '_achter'); },
+  get r(){ return this.b.r; }, get l(){ return this.b.l; }, get deur(){ return kamerX(this.b, this.b.kamer.terug.X); }, get kist(){ return kisten.find(k => k.kamer === this.b.kamer.id).x; }
+};
 // de weg naar de winkel: na de laatste kill van de ronde nog `wacht` seconden op straat (de host telt, fase 'naarWinkel'),
 // dan een trage fade naar zwart en weer open in de winkel (`fade`, ook terug de straat op)
 const MPC_WINKEL_WEG = { wacht: 3, fade: { uit: 1.1, glij: 0.25, in: 1.1, dim: 1 }, aftel: 3, op: 4 };   // aftel: zoveel s na het laatste Ready (Not ready houdt het tegen)
@@ -125104,30 +125204,12 @@ const MP_COOP_LEVEL = (() => {
   lv.stadLopers = hof.stadLopers; lv.stadLopers.drp.verf = [0.6, 16.5];   // ze blijven in de hof, ook als hij dicht is
   lv.kind = hof.kind; lv.kind.verf = [0.6, 19];
   lv.combo = true;                                    // Full Circle, als je hem in de winkel koopt (fcModus, mpcFcModus)
-  // de winkel (stuk 3): een binnenkamer ver van de straat, zonder deur naar buiten. Na elke winkelNa rondes gaan allebei
-  // er met een fade heen (mpcWinkelIn) en ook weer uit (mpcWinkelUit); E bij de toonbank opent het winkelscherm
-  lv.binnen = [{ gevel: null, hof: 'duka', hofDeur: MPC_WINKEL_KAMER.deur, r: MPC_WINKEL_KAMER.r, l: MPC_WINKEL_KAMER.l,
-                 ramen: [ { x: -20600, h: 420 }, { x: -20850, h: 420 } ],   // het linkerraam en de paal schoven mee met de toonbank
-                 palen: [ { x: -20725, h: 0 } ],
-                 winkel: { x: MPC_WINKEL_KAMER.toonbank, seed: 523, koopman: true, geheim: { naar: MPC_ACHTERKAMER.plek } },   // het geheim (WINKEL.geheim), ook op Ishmul en The Raid
-                 planken: [ { x: -20450, h: 380, soort: 'touw', seed: 71 } ],
-                 sierDeuren: [ { x: MPC_WINKEL_KAMER.deur, gordijn: 'indigo_streep' } ] }];   // rechts de deur naar de straat (alleen beeld; Kivuli komt erdoor)
-  lv.zwevers = [{ r: MPC_WINKEL_KAMER.r, l: MPC_WINKEL_KAMER.l, h: 900, onder: 750, look: 'hout' }];
-  // de kamer van Bibi Shani achter de deur in de verftoren (dezelfde kruidenkamer als in Ishmul), en de kelder achter het luik.
-  // Ishmul en The Raid nemen alleen de winkel over (binnen[0] en zwevers[0], zonder hof)
-  const SK = SHANI.huis.kamer, KX = lv.verfhof.kelder;
-  lv.binnen.push({ gevel: null, hof: 'shani', hofDeur: SK.r - 150, shani: true, r: SK.r, l: SK.l, ramen: [ { x: SK.r - 560, h: 420 } ], palen: [ { x: SK.l + 1060, h: 0 } ],
-                   planken: [ { x: SK.l + 300, h: 380, soort: 'touw', seed: 1931 }, { x: SK.l + 330, h: 250, soort: 'kaal', seed: 1932 },
-                              { x: SK.l + 900, h: 380, soort: 'kaal', seed: 1933 }, { x: SK.r - 900, h: 360, soort: 'touw', seed: 1934 },
-                              { x: SK.l + SHANI.huis.dx + SHANI.var.plank.dx, h: SHANI.var.plank.h, soort: SHANI.var.plank.soort, seed: SHANI.var.plank.seed } ] },
-                 { gevel: null, vhk: true, r: KX + 1600, l: KX - 1600 });
-  lv.zwevers.push({ r: SK.r, l: SK.l, h: 900, onder: 750, look: 'hout' },
-                  { r: KX + 1000, l: KX - 1600, h: 1500, onder: 446, look: 'geen' }, { r: KX + 1600, l: KX + 1000, h: 1500, onder: 780, look: 'geen' });   // het plafond van de kelder (vhkZet)
-  // het geheim van Duka (Tom, 28-12-2026: ook hier): achter het doek de achterkamer met de kist
-  const AK = MPC_ACHTERKAMER;
-  lv.binnen.push(mpcAchterkamer());
-  lv.kisten = [ { x: AK.kist, goud: AK.goud } ];
-  lv.zwevers.push({ r: AK.r, l: AK.l, h: 900, onder: 750, look: 'hout' });
+  // de winkels (WINKEL_KAMERS, Kofara): Duka achter de deur in de hof, Bibi Shani boven hem achter de deur in de verftoren, een trap ertussen, en het
+  // geheim van Duka achter het doek (Tom, 28-12-2026: ook hier). Na elke winkelNa rondes gaat de hof open (VERFHOF, DC)
+  const KX = lv.verfhof.kelder, WK = winkelKamers('kofara', { deur: { duka: { hof: 'duka' }, shani: { hof: 'shani' } }, plek: MPC_KAMERS });
+  lv.binnen = [ ...WK.binnen, { gevel: null, vhk: true, r: KX + 1600, l: KX - 1600 } ];      // en de kelder achter het luik
+  lv.kisten = [ WK.kist ];
+  lv.zwevers = [ { r: KX + 1000, l: KX - 1600, h: 1500, onder: 446, look: 'geen' }, { r: KX + 1600, l: KX + 1000, h: 1500, onder: 780, look: 'geen' } ];   // het plafond van de kelder (vhkZet)
   return lv;
 })();
 // The Broken Tower: Kofara met het linkerdeel van Stad 26 (toren, hol, grote boom, grot) als vechtmap. De stad en de hof zijn die van
@@ -125215,7 +125297,7 @@ function tintAlsPlaat(c, nog, zet){
 // wat op de oude platen voorgebakken is opnieuw laten bakken
 function tintWis(){
   for (const k in stadBakken) delete stadBakken[k];
-  stadStroken = []; stadStrookLevel = null; stadDoorgangCache.clear();
+  stadStroken = []; stadStrookLevel = null; VW.set = null; stadDoorgangCache.clear();
 }
 const tintNiet = k => /luifel|gordijn|raam_luiken|^voet$|^riet$|^doek$|^achterBeeld_/i.test(k) || /^aq[A-Z]/.test(k) || k === 'fontein_castellum';   // voet: de kruiken en de stenen; riet en doek: de kramen met hun potten; achterBeeld: het landschap achter de stad (eigen kleuren); aq: het aquaduct houdt zijn oker
 // de vooraf gebakken plaat (tools/tint_bak.py): naast het origineel in een map tint_<soort>/, voor de grote en de
@@ -125502,13 +125584,11 @@ const MP_ISHMUL_LEVEL = (() => {
     // de dadelverkoper (Jasusi, vermomd, vrede: hij onthult nooit) wandelt over het hof tot voor de stadspoort (jasVredeStap)
     dadelVerkoper: { x: 4300, gebied: { l: 2700, r: 6490 } }
   };
-  lv.binnen = JSON.parse(JSON.stringify(MP_COOP_LEVEL.binnen.slice(0, 1))); delete lv.binnen[0].hof; delete lv.binnen[0].hofDeur;   // dezelfde winkel, ver van de straat
-  // de winkel heeft hier een echte deur: die van Duka in de Water Court (gevel 5), net als in Stad 18 (zie WC)
-  lv.binnen[0].gevel = 5; lv.binnen[0].deur = MPC_WINKEL_KAMER.deur;
-  // het geheim (WINKEL.geheim): af en toe draait de marktman zich om, en achter het doek is een achterkamer met een kist
-  // met goud. Een kamer zonder deur naar buiten, met een boog terug naar de winkel, voor de toonbank
-  const AK = MPC_ACHTERKAMER;
-  lv.binnen.push(mpcAchterkamer());
+  // de winkels (WINKEL_KAMERS, Ishmul), met echte deuren zoals in Stad 18: Duka in de Water Court (gevel 5), met zijn geheim (WINKEL.geheim) achter
+  // het doek, en het huis van Bibi Shani (SHANI): het losse huis vooraan (gevel 3, Tom 19-12-2026: niet in het deel waar gevochten wordt).
+  // Haar deur gaat alleen open als zij thuis is (shaniHuisOpen)
+  const WI = winkelKamers('ishmul', { deur: { duka: { gevel: 5 }, shani: { gevel: SHANI.huis.gevel } }, plek: MPC_KAMERS });
+  lv.binnen = WI.binnen;
   // boven: de kamer achter de twee deuren aan de galerij van de Water Court (gevel 4 en de verdieping boven Duka, gevel 5),
   // zoals in Stad 18; daar lag hij op de plek van de achterkamer, hier verder weg (WC.boven)
   const WB = WC.boven;
@@ -125520,25 +125600,13 @@ const MP_ISHMUL_LEVEL = (() => {
   lv.kelderVoor = { gevel: 3 };
   const WK = WC.kelder;
   lv.binnen.push({ gevel: null, kelderVoor: true, r: WK.r, l: WK.l, ramen: [ { x: WK.r - 900, h: 420 } ],
-                   sierDeuren: [ { x: WK.r - 150 } ], bogen: [ { x: WK.r - 470, naar: MPC_WINKEL_KAMER.toonbank + 60 } ] });
-  // het huis van Bibi Shani (SHANI): het losse huis vooraan in de Water Court (gevel 3, Tom 19-12-2026: niet in het deel
-  // waar gevochten wordt). De deur gaat alleen open als zij thuis is (shaniHuisOpen); binnen een kruidenkamer met bestaand
-  // decor: planken vol potten, kruiden en manden
-  const SK = SHANI.huis.kamer;
-  lv.binnen.push({ gevel: SHANI.huis.gevel, shani: true, r: SK.r, l: SK.l, deur: SK.r - 150,
-                   ramen: [ { x: SK.r - 560, h: 420 } ], palen: [ { x: SK.l + 1060, h: 0 } ],
-                   planken: [ { x: SK.l + 300, h: 380, soort: 'touw', seed: 1931 }, { x: SK.l + 330, h: 250, soort: 'kaal', seed: 1932 },
-                              { x: SK.l + 900, h: 380, soort: 'kaal', seed: 1933 }, { x: SK.r - 900, h: 360, soort: 'touw', seed: 1934 },
-                              // de plank waar ze in de variatie schap een potje vanaf pakt (SHANI.var.plank), vlak achter haar
-                              { x: SK.l + SHANI.huis.dx + SHANI.var.plank.dx, h: SHANI.var.plank.h, soort: SHANI.var.plank.soort, seed: SHANI.var.plank.seed } ] });
+                   sierDeuren: [ { x: WK.r - 150 } ], bogen: [ { x: WK.r - 470, kamer: 'duka_huis' } ] });
   // de kist met 35 goud in de kamer boven: alleen bij nacht te halen, langs de slapende wacht (WACHT.galerij)
   // de kamer boven ligt op de eerste verdieping: y en vast zetten die kist op de houten vloer (h 900), anders lag hij op de
-  // grond eronder (terrainH). De achterkamer van Duka ligt op de grond: die kist heeft geen y nodig (h 900 is daar het plafond)
-  lv.kisten = [ { x: AK.kist, goud: AK.goud }, { x: WB.l + 650, y: 900, vast: true, goud: WACHT.galerij.goud } ];
-  // de houten vloeren: de winkel, de achterkamer, de kamer boven en de kelder
-  lv.zwevers = JSON.parse(JSON.stringify(MP_COOP_LEVEL.zwevers.slice(0, 1)))
-    .concat([{ r: AK.r, l: AK.l, h: 900, onder: 750, look: 'hout' }, { r: WB.r, l: WB.l, h: 900, onder: 750, look: 'hout' },
-             { r: WK.r, l: WK.l, h: 900, onder: 750, look: 'hout' }, { r: SK.r, l: SK.l, h: 900, onder: 750, look: 'hout' }]);
+  // grond eronder (terrainH)
+  lv.kisten = [ WI.kist, { x: WB.l + 650, y: 900, vast: true, goud: WACHT.galerij.goud } ];
+  // de houten vloeren: de kamer boven en de kelder
+  lv.zwevers = [ { r: WB.r, l: WB.l, h: 900, onder: 750, look: 'hout' }, { r: WK.r, l: WK.l, h: 900, onder: 750, look: 'hout' } ];
   return lv;
 })();
 // The Caravan (op verzoek, 13-12-2026): een Co-op map om een keer uit te spelen, de karavaan van Stad 20 (KV) in Ishmul.
@@ -126084,21 +126152,10 @@ const MP_RAID_LEVEL = (() => {
     cliffs: [ {x: -14200, s: 1.4} ],                 // achter het huis van het dorpshoofd (de laatste hut is eruit, 3-12-2026)
     ends: [], tips: []
   };
-  // dezelfde winkelkamer als de andere maps, ver van de map (en de achterkamer van het geheim, zoals bij Ishmul)
-  lv.binnen = JSON.parse(JSON.stringify(MP_COOP_LEVEL.binnen.slice(0, 1))); delete lv.binnen[0].hof; delete lv.binnen[0].hofDeur;
-  const AK = MPC_ACHTERKAMER;
-  // de markt (RM, 20-12-2026): de winkelkamer hoort bij de grote koepelhut; zijn deur (de sierdeur) brengt je daar terug
-  lv.binnen[0].hut = RM.hutDuka; lv.binnen[0].hutDeur = MPC_WINKEL_KAMER.deur;
-  // de kamer van Bibi Shani achter de hoge koepelhut: dezelfde kruidenkamer als in Ishmul (SHANI.huis.kamer), met de deur rechts
-  const SK = SHANI.huis.kamer;
-  lv.binnen.push({ gevel: null, shani: true, hut: RM.hutShani, hutDeur: SK.r - 150, r: SK.r, l: SK.l,
-                   sierDeuren: [ { x: SK.r - 150 } ], ramen: [ { x: SK.r - 560, h: 420 } ], palen: [ { x: SK.l + 1060, h: 0 } ],
-                   planken: [ { x: SK.l + 300, h: 380, soort: 'touw', seed: 1931 }, { x: SK.l + 330, h: 250, soort: 'kaal', seed: 1932 },
-                              { x: SK.l + 900, h: 380, soort: 'kaal', seed: 1933 }, { x: SK.r - 900, h: 360, soort: 'touw', seed: 1934 },
-                              { x: SK.l + SHANI.huis.dx + SHANI.var.plank.dx, h: SHANI.var.plank.h, soort: SHANI.var.plank.soort, seed: SHANI.var.plank.seed } ] });
-  lv.binnen.push(mpcAchterkamer());
-  lv.kisten = [ { x: AK.kist, goud: AK.goud } ];
-  lv.zwevers = JSON.parse(JSON.stringify(MP_COOP_LEVEL.zwevers.slice(0, 1))).concat([{ r: AK.r, l: AK.l, h: 900, onder: 750, look: 'hout' }]);
+  // de winkels (WINKEL_KAMERS, koepelhut) en de markt (RM, 20-12-2026): Duka hoort bij de grote koepelhut, Bibi Shani bij de hoge; de deur van de kamer
+  // brengt je daar terug. Met de achterkamer van het geheim, zoals bij Ishmul
+  const WR = winkelKamers('hut', { deur: { duka: { hut: RM.hutDuka }, shani: { hut: RM.hutShani } }, plek: MPC_KAMERS });
+  lv.binnen = WR.binnen; lv.kisten = [ WR.kist ]; lv.zwevers = [];
   return lv;
 })();
 // ---- Co-op: drie versies van de map ----
@@ -126148,7 +126205,7 @@ function mpcVersiesAan(){
 }
 function mpcVersieZet(v){
   if (!MPC_VERSIE.lagen[v] || !level) return;
-  mpcVersieNu = v; mpcFakSc = 0;
+  mpcVersieNu = v; mpcFakSc = 0; vwNeem(v);
   const K = mpcKaart();
   level.lagen = (K.lagen && K.lagen[v]) || MPC_VERSIE.lagen[v];   // een map met een eigen uitzicht per versie (The Raid: de savanne bij avond)
   // een map met vaste fakkels (The Raid): die van het level, tegen de muren, in elke versie
@@ -126167,9 +126224,51 @@ function mpcVersieNaWinkel(){
 }
 // de host: een andere versie, en de gasten laten weten
 function mpcVersieWissel(v){
-  mpcVersieZet(v || mpcVersieKies(mpcVersieNu));
+  const straks = pvp && pvp.coop && pvp.coop.volgVersie; if (pvp && pvp.coop) pvp.coop.volgVersie = null;
+  mpcVersieZet(v || (straks && straks !== mpcVersieNu ? straks : mpcVersieKies(mpcVersieNu)));
   mpcWachtWakker = mpcWachtTrek(mpcVersieNu);          // een nieuwe nacht: slaapt de wacht op de galerij?
   pvpZend({ t: 'cv', v: mpcVersieNu, ws: mpcWachtWakker ? 1 : 0 });
+}
+// ---- het nieuwe uitzicht vooraf klaar (VW) ----
+// Wisselt de map van dag naar nacht, dan moet alles in de verte (wolken, paleis, huizenrijen) in een nieuwe kleur gebakken
+// worden. Dat gebeurde in een of twee beelden en gaf een hapering (Ishmul 0,7 seconde, testlog 29-12-2026). Nu kiest de host de
+// nieuwe versie al zodra de ronde voor de wissel klaar is (C.volgVersie, naar de gasten met 'cs'), en maakt iedereen hem tijdens de
+// winkel en de pauze klaar: vwStap tekent de verte met het nieuwe uitzicht in een leeg vak, en stopt zodra er een ding gebakken is
+// (vwKlaar gooit VW.stop), dus hooguit een ding per keer. De huizenrijen en de hof hebben maar een plek (stadStroken, stadVerteStrook,
+// vhaBak): die van straks liggen in VW.set tot de wissel (vwNeem). VW.aan = false geeft de oude weg terug.
+const VW = { aan: true, elke: 5, rust: 40, stop: { vw: true }, bezig: false, set: null, tel: 0, klaar: 0 };   // elke: om de zoveel beelden een ding; rust: zoveel beelden wachten als alles klaar is; klaar: hoeveel er vooraf gemaakt zijn (test)
+function vwKlaar(c){ if (VW.bezig){ VW.klaar++; throw VW.stop; } return c; }
+function vwRuil(S){                                  // de plekken voor het uitzicht verwisselen met die in S
+  let t = stadStroken; stadStroken = S.stroken; S.stroken = t; t = stadStrookLevel; stadStrookLevel = S.strookLevel; S.strookLevel = t;
+  t = stadVerteStrook; stadVerteStrook = S.verte; S.verte = t; t = vhaBak; vhaBak = S.vha; S.vha = t; t = vhaSleutel; vhaSleutel = S.vhaSl; S.vhaSl = t;
+}
+function vwNeem(v){ const S = VW.set; VW.set = null; if (S && S.v === v && S.level === level) vwRuil(S); }
+// de host: is de volgende ronde een wissel, dan de versie nu al kiezen
+function vwKies(C){
+  if (C.volgVersie || C.ep || (pvp.regels.coop.winkelNa && !wcKaart()) || C.ronde < 1 || C.ronde % MPC_VERSIE.elke !== 0) return;
+  const v = mpcVersieKies(mpcVersieNu); if (v !== mpcVersieNu) C.volgVersie = v;
+}
+function vwStap(){
+  const C = pvp && pvp.coop; if (!VW.aan || !C || !level || !level.stad || arnAan()) return;
+  if (C.fase !== 'winkel' && C.fase !== 'naarWinkel' && C.fase !== 'wacht') return;
+  if (pvp.host) vwKies(C);
+  const v = C.volgVersie || C.winkelVersie, K = mpcKaart(); if (!v || v === mpcVersieNu || !MPC_VERSIE.lagen[v]) return;
+  if (--VW.tel > 0) return; VW.tel = VW.elke;
+  let S = VW.set; if (!S || S.v !== v || S.level !== level) S = VW.set = { v, level, stroken: [], strookLevel: null, verte: null, vha: new Map(), vhaSl: '' };
+  const oud = [world, level.lagen, stadAchterRand, stadAchterCam, stadAchterZoom, stadAchterRijen], d0 = ctxDiepte;
+  // tijdens het bezoek staat de camera ergens anders: reken met de plek waar iedereen straks weer de straat op gaat
+  if (C.fase === 'winkel' && !rmKaart()) world = wcKaart() ? wcP().brug : mpStarts()[pvpStartSlot()];
+  vwRuil(S); ctx.save(); ctx.beginPath(); ctx.rect(0, 0, 0, 0); ctx.clip(); VW.bezig = true;
+  try {
+    level.lagen = (K.lagen && K.lagen[v]) || MPC_VERSIE.lagen[v];
+    const g = H * 0.82 + camY + touchLift();         // zoals in loop
+    if (!binnenNu()){ stadAchter(sceneCfg(), g - camY * 0.72, g); stadPleinWandTeken(g, nowScale(), W / 2, () => false); }
+    VW.tel = VW.rust;                                // alles klaar: af en toe nog kijken, want je loopt
+  } catch (e){ if (e !== VW.stop) throw e; }
+  finally {
+    VW.bezig = false; while (ctxDiepte > d0) ctx.restore(); vwRuil(S);
+    [world, level.lagen, stadAchterRand, stadAchterCam, stadAchterZoom, stadAchterRijen] = oud;
+  }
 }
 // de x van een gevel schuift mee met de schaal, dus de fakkels opnieuw zetten als die verandert
 function mpcFakkelsStap(){
@@ -127713,6 +127812,7 @@ function mpCoopStap(rdt, dt){
   wardLaadStap(rdt);                                // het amulet dat ik laad: de host trekt die soort vaker (mpcRonde)
   mpcDeurStap(dt);
   if (marktNu()) marktStap();                       // het marktplein: Ready bij de poort (MARKT)
+  vwStap();                                         // het uitzicht van na de wissel alvast klaarmaken (VW)
   hinderStap(rdt);                                  // de regie van een hinderlaag (zie "de hinderlaag")
   if (C.fase !== 'uit') mpcSymboolStap();
   mpcWinkelOpStap(rdt);                             // dood in de Water Court of de winkel: vanzelf weer op
@@ -127723,7 +127823,7 @@ function mpCoopStap(rdt, dt){
       C.zendT = Math.max(0, C.zendT + 1 / (pvpRelay() ? PVP_RELAY.hz : MPC.hz));   // doorlopen, zoals de 's' hierboven
       const alles = C.sleutelT <= 0; if (alles) C.sleutelT = MPC.sleutel;
       mpcStandZend(alles);
-      if (alles) pvpZend({ t: 'cs', r: C.ronde, s: C.score, k: C.kills, f: C.fase, v: mpcVersieNu, ws: mpcWachtWakker ? 1 : 0, ri: pvp.run || undefined, rd: raidNetUit(), ab: C.fase === 'arena' ? arnBresNu : undefined });
+      if (alles) pvpZend({ t: 'cs', r: C.ronde, s: C.score, k: C.kills, f: C.fase, v: mpcVersieNu, nv: C.volgVersie || undefined, ws: mpcWachtWakker ? 1 : 0, ri: pvp.run || undefined, rd: raidNetUit(), ab: C.fase === 'arena' ? arnBresNu : undefined });
     }
   } else { mpcVolgStap(rdt); mpTerugBewaar(rdt); }
   mpCoopHud();
@@ -127945,7 +128045,7 @@ function mpCoopOntvang(m){
   }
   if (m.t === 'cb'){ pvpBanner(m.b, m.d, !!m.pr); if (m.b === JAS_ALARM.tekst || jasMeldIs(m.b)) jasAlarm(); return true; }   // het alarm van de spionnen ook bij de gast, ook bij de sabotage
   if (m.t === 'cs'){ if (!pvp.host){ C.ronde = m.r; C.score = m.s; C.kills = m.k; if (m.f !== 'uit') C.fase = m.f; if (m.ri) pvp.run = m.ri;
-                                      if (m.v && m.v !== mpcVersieNu) mpcVersieZet(m.v); if (m.ws != null) mpcWachtWakker = !!m.ws; if (m.rd) raidNetIn(m.rd); if (m.ab != null && amCoop() && C.arena) arnBresNu = m.ab; } return true; }
+                                      if (m.v && m.v !== mpcVersieNu) mpcVersieZet(m.v); C.volgVersie = m.nv || null; if (m.ws != null) mpcWachtWakker = !!m.ws; if (m.rd) raidNetIn(m.rd); if (m.ab != null && amCoop() && C.arena) arnBresNu = m.ab; } return true; }
   if (m.t === 'cv'){ if (!pvp.host){ mpcVersieZet(m.v); mpcWachtWakker = !!m.ws; } return true; }
   if (m.t === 'ceind'){ mpcEindToon(m.e); return true; }
   if (m.t === 'rematch'){ pvp.rematch[m.p] = true; mpCoopRematchKijk(); return true; }
@@ -129279,26 +129379,6 @@ function rmHutDeur(k, nr = 0){                         // nr: de zoveelste hut v
     return { x, h: terrainH(x) };
   }
   return null;
-}
-// buiten: E bij de deur van een hut met een kamer (b.hut), zolang de markt open is (Bibi Shani: als zij thuis is)
-function rmHutInBij(px, hh){
-  const r = rmNu(); if (!r || r.fase !== 'open') return null;
-  for (const b of binnenLijst()){
-    if (!b.hut || (b.shani && !shaniHuisOpen())) continue;
-    const d = rmHutDeur(b.hut); if (!d) continue;
-    if (Math.abs(px - d.x) < BINNEN.vang && Math.abs(hh - d.h) < 12){
-      const x = b.hutDeur - 70;
-      return { soort: 'in', x: d.x, h: d.h, doel: { x, h: binnenVloer(x, 0), face: -1 } };
-    }
-  }
-  return null;
-}
-// binnen: de deur van de kamer brengt je terug voor de hut
-function rmHutUitBij(hier, px, hh){
-  if (!hier || !hier.hut || !rmNu()) return null;
-  if (!(Math.abs(px - hier.hutDeur) < BINNEN.vang && Math.abs(hh - binnenVloer(px, 0)) < 12)) return null;
-  const d = rmHutDeur(hier.hut); if (!d) return null;
-  return { soort: 'uit', x: hier.hutDeur, h: 0, doel: { x: d.x, h: d.h, face: 1 } };
 }
 // open (mpcWinkelIn): de wacht komt (rmStap), wie dood was staat op in het dorp, bij de wacht
 function rmOpen(wasDood){

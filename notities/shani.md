@@ -98,7 +98,7 @@ scherm naar jou en praat; de anderen zien haar staan (iemand is bij haar).
   (`SHANI.inUit`); naar het dorp komt ze haar deur uit. Andere wissels vervagen op hun plek.
 - **Haar huis** is gevel 3 van Ishmul, het losse huis vooraan in de Water Court (het eerste gebouw als je binnenkomt,
   het meest links; `SHANI.huis.gevel`). De kamer (`binnen` met `shani: true`,
-  `SHANI.huis.kamer`, -29400 tot -30900: na de kelder en voor de arena van Co-op, die vanaf -31000 telt, `ARN_COOP.zone`)
+  een kamer met diepte op `MPC_KAMERS.shani`, zie notities/kamers.md)
   gaat alleen open als zij thuis is en er geen vijand leeft (`shaniHuisOpen`, `shaniVijand`, `binnenEBij`; de vermomde spion
   van The Raid telt niet, want die loopt ook tijdens de markt door het dorp); dan staat er een wolkje
   boven de deur (`shaniDeurTeken`). Komt er een vijand of gaat ze weg terwijl je binnen bent, dan sta je weer buiten
@@ -153,7 +153,7 @@ groen (#00FF00) uit Grok; `tools/shani_knip.py` (`groen_bruin`) kleurt ze donker
 - **Sandbox:** onder Bibi Shani de knoppen Shani: pour, Shani: shelf, Shani: angry; met Child en Shani: walk wordt ze
   vanzelf boos als het kind langs rent.
 - **Testen:** `node tools/shani_var_test.js [map]` (de drie variaties in de sandbox met hun geluiden, boos bij het kind,
-  en in Co-op Ishmul haar kamer met de plank). Werkt ook in een gedeeltelijke checkout: wat ontbreekt haalt hij van GitHub.
+  en in Co-op Ishmul haar kamer; in een kamer met diepte hangt geen plank, dus daar doet ze de plankvariatie niet, `SHANI.var.zak.kamer`). Werkt ook in een gedeeltelijke checkout: wat ontbreekt haalt hij van GitHub.
 
 ## Haar winkelscherm: de riem (Tom, 20-12-2026)
 
