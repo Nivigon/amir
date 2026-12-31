@@ -43,12 +43,21 @@ komen uit `brinta2.json` (`briLaad2`, `briB`, `briIm`), die Test 1 niet laadt. E
   mist hij, dan landt hij 1,6 Amir achter je en komt de slang daar vandaan.
 - **Vastbranden** (idee van Tom, `briBrand`): raakt de uitval je op de grond, dan zit je 1,2 s vast. Een kwart leven meteen en drie keer een kwart erna,
   samen een leven. Elke druk op de aanvalstoets scheelt 0,12 s. De slang komt intussen dichterbij, maar bijt pas als je los bent. In de lucht geraakt is een gewone klap.
-- **De storm**: een op de drie aanvallen. Ze neemt eerst afstand (dat is het teken), zakt in en rent met 4,9 Amir per seconde door. 2 levens. Mist ze, dan
+- **De storm**: een op de drie aanvallen (met de stokken breekt hij je blok, zie onder). Ze neemt eerst afstand (dat is het teken), zakt in en rent met 4,9 Amir per seconde door. 2 levens. Mist ze, dan
   hijgt ze 1,75 s: elke klap dubbel en ze blijft staan. Ze loopt haar eigen slang omver (2 s plat).
+- **De stormloop breekt je blok** (Tom, 31-12-2026, `stokBlokBreek` in `briPuntRaak`): blok je hem van voren met de stokken, dan krijg je geen schade, maar je wordt teruggeduwd en je blok
+  is 6 s weg (`STOK.blokBreuk`, gewoon 2). Het vak in de actiebalk staat zo lang groter, met een rode rand en een groot getal (`.abvak.breuk`). Ze is daarna niet open. De gewone stoot en de zak kun je blijven blokken.
 - **De stoot naar je landplek** (`jaag`): na een misser van de slang reikt haar uitval tot 1,7 keer zo ver.
 - **De schijnaanval**: een op de vier uitvallen (knikkerzak) veert ze terug en zakt ze meteen opnieuw in.
 - Vanaf de helft van haar levens zijn de waarschuwingen 15% en de pauzes 25% korter.
 - Geluid: `sounds/brinta_brand.mp3` en `brinta_zak.mp3`. Alle getallen zijn een eerste gok van Claude; het paneel heeft er schuiven voor.
+
+## Voor het Kill Book
+
+Ze staat nog niet in `KB.soorten`: wat alleen in het Test Lab staat hoort daar niet in. Komt ze in het echte spel, dan hoort dit er van Tom in elk geval bij (31-12-2026). Voorstel voor de tekst, eenvoudig Engels:
+
+- Hoe ze vecht: "She throws her pet snake at you in a bag. The bag hurts too. Her hot iron sticks to you and burns. Her charge breaks your block, and your sticks need time before you can block again."
+- Zwakke plek: "Roll past her charge. She is out of breath after a miss, and every hit counts double. Hit her when she reaches for a bag."
 
 ## Wat daarna komt
 
@@ -57,4 +66,4 @@ komen uit `brinta2.json` (`briLaad2`, `briB`, `briIm`), die Test 1 niet laadt. E
 3. Ideeen van Tom voor later: grotere of gekleurde zakken met een symbool, een tweede slang.
 
 Test: `node tools/brinta_test.js [map voor de afdrukken] [--deel=uitval,slang,zak,vecht,beeld]`.
-Voor Test 2: `node tools/brinta_test.js [map] --twee [--deel=brand,gooi,storm,vecht,beeld]`.
+Voor Test 2: `node tools/brinta_test.js [map] --twee [--deel=brand,gooi,storm,blok,vecht,beeld]`.

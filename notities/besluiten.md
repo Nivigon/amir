@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 31-12-2026 | De stormloop van Brinta breekt het blok van de stokken: geen schade, wel 6 s geen blok (gewoon 2), en het vak in de actiebalk staat dan groter. Dat komt later ook in haar tekst in het Kill Book. De 6 s zijn een keuze van Claude | Tom: anders is het blok te sterk tegen haar | notities/brinta.md |
 | 31-12-2026 | Slaat Reinier zijn bijl in een houten brug, dan breekt er een plank in plaats van dat er een hoop aarde ligt. Alleen beeld (je valt er niet in), met voorlopig hetzelfde geluid; een eigen geluid komt later. Vlak bij de oever blijft het de hoop aarde (keuze van Claude) | Testlog: "zandhoop van reinier op de brug ipv kapoote plank ofzo?"; Tom zag het eerst op film | notities/water.md |
 | 31-12-2026 | In het keuzemenu van het slangenamulet bij Bibi Shani staat "Not in this game" bij een slang die in dit potje niet komt; kiezen mag nog wel | Binden is blijvend; Tom bond aan de Nightfang met de slangen uit en laadde niets | notities/amulet.md |
 | 31-12-2026 | Het Kill Book legt zichzelf uit: bij mouse-over in het spel, en op een bladzijde met uitleg waar het boek uit het hoofdmenu op opent. Geen mouse-over in het hoofdmenu (Tom). Keuzes van Claude: de teksten, het vraagteken naast de titel, en dat een leeg boek ook in het spel met de uitleg begint | Tom: een speler moet weten wat het is, dat er tips over vijanden in staan en hoe je het vult | notities/kill-book.md |

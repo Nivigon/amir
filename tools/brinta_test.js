@@ -1,6 +1,6 @@
 // Proefrit voor Brinta (BRI, notities/brinta.md): laadt Brinta: Test 1 en rekent de afspraken van Tom na.
 //   node tools/brinta_test.js [map voor de afdrukken] [--deel=uitval,slang,zak,vecht,beeld]
-//   node tools/brinta_test.js [map] --twee [--deel=brand,gooi,storm,vecht,beeld]      hetzelfde voor Brinta: Test 2
+//   node tools/brinta_test.js [map] --twee [--deel=brand,gooi,storm,blok,vecht,beeld]      hetzelfde voor Brinta: Test 2
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..'), args = process.argv.slice(2);
@@ -133,6 +133,25 @@ const srv = http.createServer((q, r) => {
     console.log('      ', JSON.stringify(r));
     zeg(r.staan.eraf === 2 && r.staan.tell > 0.6, 'de storm raakt wie blijft staan: 2 levens, na een waarschuwing'); zeg(!r.rol.eraf && r.rol.open > 1.3, 'ontwijk je hem, dan hijgt ze en is ze open'); zeg(r.eigenSlang > 1.8, 'ze loopt haar eigen slang omver');
     zeg(r.afstand[0] === 'stormTell' && r.afstand[1] > 2.9, 'van dichtbij neemt ze eerst afstand'); zeg(r.schijn > 1.0, 'de schijnaanval duurt langer dan een gewone'); zeg(r.landplek[0] > 0, 'de stoot naar je landplek haalt 2,8 Amir');
+  }
+  if (wil2('blok')){                               // met de stokken: de stormloop breekt het blok, de gewone stoot niet
+    await page.evaluate(() => stokLaad());
+    const r = await page.evaluate(() => { const uit = {}, w0 = world, was = STOK_AAN, f0 = facing; STOK_AAN = true;
+      const zet = () => { stokReset(); stokBlok.f = STOK.blokOp; stokBlok.vast = true; };
+      for (const [naam, plan, kijk] of [['storm', 'storm', 1], ['rug', 'storm', -1], ['stoot', 'uitval', 1]]){
+        stokReset(); const s = stel(plan === 'storm' ? 4 : 1.9); s.zakT = 99; s.plan = plan; if (plan === 'uitval') briSlaat(s, playerX() - s.x); let t = 0, open = 0, gebroken = false, vang = stokBlok.vang;
+        while (t < 7){ world = w0; facing = kijk; if (!gebroken && stokBlok.breuk <= 0 && stokBlok.vang === vang) zet(); if (briBrandVast()) break; tik(); t += 1 / 60; if (stokBlok.breuk > 0) gebroken = true; if (briOpen(s)) open += 1 / 60; if (s.anim === 'stormNa' || (plan === 'uitval' && s.anim === 'stil')) break; }
+        uit[naam] = { eraf: 99 - lives, gebroken, koel: +stokBlok.koel.toFixed(1), geblokt: stokBlok.vang - vang, open: +open.toFixed(1), brand: briBrandVast() }; briBrand = null; }
+      zet(); facing = 1; stokBlokBreek(false); keys.c = true; let k = 0; while (k < 9 && stokBlok.koel > 0){ hurt = knock = 0; stokBlokStap(1 / 60); k += 1 / 60; } uit.weer = +k.toFixed(1); uit.nogVast = stokBlok.vast; keys.c = false; stokBlokStap(1 / 60); keys.c = true; for (let i = 0; i < 40; i++) stokBlokStap(1 / 60); uit.weerOp = stokBlokOp(); keys.c = false; for (let i = 0; i < 40; i++) stokBlokStap(1 / 60); uit.gewoon = +stokBlok.koel.toFixed(1) > 1 && stokBlokKoel() === STOK.blokKoel;
+      stokReset(); STOK_AAN = was; facing = f0; world = w0; return uit; });
+    console.log('      ', JSON.stringify(r));
+    zeg(r.storm.eraf === 0 && r.storm.gebroken && r.storm.koel > 5 && r.storm.open === 0, 'de stormloop breekt het blok: geen schade, 6 s afkoeling, en zij is niet open'); zeg(r.rug.eraf === 2 && !r.rug.gebroken, 'met je rug naar haar toe: gewoon 2 levens');
+    zeg(r.stoot.eraf === 0 && r.stoot.geblokt === 1 && !r.stoot.gebroken && !r.stoot.brand, 'de gewone stoot kun je blijven blokken'); zeg(Math.abs(r.weer - 6) < 0.2 && r.weerOp && r.gewoon, 'na 6 s kan het weer, en daarna geldt de gewone afkoeling');
+    if (shots){ fs.mkdirSync(shots, { recursive: true });
+      for (const breuk of [0, 6]){                  // het spel loopt even echt, anders staat de actiebalk er niet
+        await page.evaluate(b => { stokReset(); STOK_AAN = true; stel(8).wacht = 9; stokBlok.breuk = b; stokBlok.koel = b ? 5.4 : 1.9; running = true; }, breuk); await page.waitForTimeout(900);
+        await page.screenshot({ path: path.join(shots, breuk ? 'balk_gebroken.png' : 'balk_gewoon.png') }); await page.evaluate(() => { running = false; }); }
+      await page.evaluate(() => { stokReset(); STOK_AAN = false; }); }
   }
   if (wil2('vecht')){
     const r = await page.evaluate(() => { const A = reinaA(), w0 = world; const s = stel(5); s.hp = s.maxHp = 99; let samen = 0, n = {}, oud = '', T = 0, lang = 0, maxLang = 0, wie = '';
