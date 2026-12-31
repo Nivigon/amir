@@ -12,7 +12,7 @@ import numpy as np
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-JAS, ROOD = (20, 22, 44), (140, 32, 26)
+JAS, ROOD = (29, 33, 62), (140, 32, 26)          # het blauw was (20, 22, 44): te donker in beweging (Tom, 31-12-2026)
 REF = {'jas': 0.325, 'geel': 0.68}
 
 

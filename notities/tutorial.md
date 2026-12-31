@@ -72,7 +72,8 @@ Hunt geeft het winscherm "Next: The Spear". `onsterfelijk: true`: een beet doet 
   `speer` is gedaan zodra `spear` waar is.
 - `eis` telt nu: `mentorEvent` hoogt op, `eisN` zegt hoe vaak (standaard 1). De lage zwaai meldt `zwaai` (in
   `startSweep`). `F` is een toets in de wolk.
-- `golven` op een station (`mentorGolven`): is hij uitgepraat en staat de speler bij hem, dan komen de slangen per golf
+- `golven` op een station (`mentorGolven`): is hij uitgepraat en is de speler een keer bij hem geweest (`G.bij`, weglopen mag daarna; tot
+  31-12-2026 moest hij blijven staan, en dan kwam de slang nooit), dan komen de slangen per golf
   net buiten beeld van rechts (achter de speler), `{n, tussen, speed}`. Een golf weg: `golfZeg` (per golf), of `dubbel`
   als ze binnen 0,5 s vielen (een zwaai), na `golfPauze` (1,8 s) de volgende. Na de laatste is de eis `golven` gedaan.
   Met `beide: true` komt de tweede slang van links (`later`: zoveel verder weg, voor een andere timing): de lage zwaai
@@ -111,7 +112,7 @@ Hunt geeft het winscherm "Next: The Spear". `onsterfelijk: true`: een beet doet 
 De mentor heeft nu eigen art: de nomadische Mkuki-ranger uit Grok (teal jas, roestrode sjaal en sjerp, speer). Het
 spoor blijft dat van Amir (waar hij staat, hoe hoog, welke kant op, wanneer hij op de grond is); per beeld van het spoor
 zegt `design/tutorial/gids/gids.json` welk frame van de gids erbij hoort. Kop in de HTML: `// ---- de gids: ...`, grep
-`GIDS`, `gidsLaad`, `gidsNu`, `gidsTeken`, `gidsFx`, `gidsRenGeluid`. Zonder gids.json tekent hij weer de omgekleurde Amir.
+`GIDS`, `gidsLaad`, `gidsNu`, `gidsTeken`, `gidsFx`, `gidsStapKijk`, `gidsKijkStap`, `gidsKant`. Zonder gids.json tekent hij weer de omgekleurde Amir.
 
 - Bouwen: `python3 tools/gids_bouw.py` (leest de mp4's van Tom uit `design/tutorial/gids/bron/`, keyt ze, kleurt de groene
   speer om, maakt per animatie een blad en koppelt het spoor). **Neem je het spoor opnieuw op (`tools/mentor_opname.js`),
@@ -133,9 +134,16 @@ zegt `design/tutorial/gids/gids.json` welk frame van de gids erbij hoort. Kop in
 - De speer is in de bron egaal groen (#00C800), zodat hij weg of te vervangen is. `SPEER` in het script kleurt hem om (de
   punt staal: het brede eind van de speer; de rest hout); `SPEER = None` haalt hem eruit.
 - Schaal: per clip geijkt op het hoofd (`SCHAAL`), de gids staand 1,2 x Amir (ongeveer bandietmaat).
-- Stof en geluid: de renlus van Amir (`amirren.mp3`), zachter naarmate hij verder van je af is; stof bij de afzet en de
-  landing, en bij een landing van minstens `GIDS.geluid.landMin` hoog een zachte plof (`bavland.mp3`, zoals de chaser);
-  bij de rol het rolgeluid en het stof van `ROL_STOF`.
+- Stof en geluid: elke voet die neerkomt geeft een losse voetstap (`GIDS.stap`, `gidsStapKijk`; de stappen uit `amirren.mp3`,
+  zoals bij Andre en Jalusi), bij rennen, sluipen en omdraaien. Voluit tot `GIDS.geluid.vol` eenheden van je af, stil bij `ver`
+  (`gidsVol`). Stof bij de afzet en de landing, en bij een landing van minstens `GIDS.geluid.landMin` hoog een plof
+  (`bavland.mp3`, zoals de chaser); bij de rol het rolgeluid en het stof van `ROL_STOF`. Tot 31-12-2026 was het de renlus van
+  Amir, zacht en op Amirs ritme: die hoorde Tom niet, en sluipen en omdraaien waren stil.
+- **Hij kijkt naar Amir (31-12-2026).** Het spoor laat hem na elk stuk naar rechts kijken, maar bij een station met `vrij` mag Amir
+  hem voorbij. In rust draait hij daarom naar Amir toe (`gidsKijkStap`, `GIDS.kijk`): `draai_b` gespiegeld naar links, `draai`
+  naar rechts, daarna de idle en de gebaren ongespiegeld (`gidsKant`). Een gebaar rondt hij eerst af (hand omlaag), een knik of
+  lach helemaal. Bij het voordoen en in de race beslist het spoor; keek hij al naar links, dan vervalt de draai aan het begin
+  (`gidsAlLinks`). De vellen van het staan zijn van voren belicht, ook naar links; op spelgrootte valt dat niet op.
 - Schaduw (27-11-2026): dezelfde als die van Amir (`drawAmirSchaduw`, omgevingsschaduw en zonneschaduw, ijler in een
   sprong), via `gidsSchaduw`. amirSilhouet wil een los plaatje, dus elk frame wordt een keer klein uit het vel geknipt
   (`gidsSchaduwFrame`, `GIDS.schaduw.maat` hoog). Zonder gids.json blijft het oude ovaaltje.
@@ -175,6 +183,7 @@ De gids praat in alle drie de lessen: ingesproken regels uit ElevenLabs, in `des
 - De uitleg klinkt pas als de speler binnen `GIDS_STEM.bij` van hem is, een keer per station (na een val niet opnieuw).
 - Hij gaat pas verder (het "goed zo" en voordoen) als hij uitgepraat is, en zegt `nog` niet door zijn uitleg heen. Het
   "goed zo" blijft minstens zo lang staan als `okStem` duurt.
+- Komt een regel niet binnen (staat het geluid `GIDS_STEM.hang` s stil), dan gaat de les door zonder stem (`gidsStemHang`).
 - Nooit twee regels tegelijk; bij pauze stil en daarna verder; buiten het level weg (`gidsStemStap`, elk beeld). De
   regels tellen mee in `PRAAT_STEMMEN`, zodat Amir er niet doorheen roept.
 - Niet achter het laadscherm: zolang `laadWacht` loopt begint hij niet, en een regel die al klinkt pauzeert.
@@ -232,11 +241,15 @@ in `mentor_spoor.json` en `gids.json` (en in die van The Spear en The Blind Stri
 - **Stuk 5, de sprint**: diep inzakken als een loper in zijn startblok (`startblok`), in een ruk weg, en laag afremmen met zijn hand aan
   de grond. 3,8 s. In het oude spoor gleed hij hier 1,6 s staand door.
 - **Stuk 6, het ravijn**: dezelfde start, een lage laatste pas en dan dezelfde sprong; in de lucht altijd `sprong`, nooit `groot`. 4,2 s.
-- Alleen de race is nog het gewone spoor. Een stuk erbij is een functie in `SPOREN` (per spoor de stukken).
+- **Stuk 7, de race** (goedgekeurd door Tom, 31-12-2026): dezelfde bewegingen, maar hij rent door. De hurk voor een sprong is 0,13 s en de
+  landing 0,2 s; het kruipen (6,25 per beeld) wint die tijd terug, dus hij is met 10,1 s net zo snel over de streep als eerst (10,2). Letterlijk
+  overgenomen zou hij er 12,5 s over doen. Na de streep landt hij diep, loopt uit en draait om. Tijdens het aftellen draait hij om en zakt
+  hij in zijn startblok: `aanloop` op het stuk is het aantal beelden daarvan (`mentorPos` telt terug vanaf Go!).
+- Een stuk erbij is een functie in `SPOREN` (per spoor de stukken).
 - **Omdraaien** (goedgekeurd door Tom, 29-12-2026): echte stappen op zijn plek, uit een eigen Grok-clip. `tools/gids_draai.py` maakt er twee
   vellen van: `draai` (na het rennen, van links naar rechts, 0,87 s) en `draai_b` (voor hij vertrekt, 0,7 s; het spel spiegelt hem, dus het licht
   zit aan de andere kant). In `gids_timing.py` zijn dat `vertrekken` en `aankomen`; elk stuk werd er zo'n 1,4 s langer van. Midden in de speerval
-  draait hij niet om (`rechtop`), en de race heeft geen draai. Samen 0,54 MB. Na `gids_bouw.py` zonder argumenten zijn de twee vellen uit
+  draait hij niet om (`rechtop`). Samen 0,54 MB. Na `gids_bouw.py` zonder argumenten zijn de twee vellen uit
   `gids.json` weg: draai dan `gids_draai.py` opnieuw, voor `gids_timing.py`.
 - Open: tussen rennen en inzakken zit geen tussenbeeld.
 
@@ -248,6 +261,10 @@ Mkuki (Tom koos het uit drie kleuren op een spelbeeld). Dit vervangt Indigo Sage
 - `tools/gids_clanrood.py` kleurt de kant-en-klare vellen om, ook die in `klein/`. Draai hem als allerlaatste: `gids_bouw.py`,
   `gids_uiterlijk.py` en `gids_draai.py` maken de vellen nog in indigo en geel. Een vel dat al om is slaat hij over.
 - De vorm, de ankers en `gids.json` zijn niet veranderd.
+- **Lichter gemaakt (31-12-2026, Tom koos het uit drie versies op een spelbeeld).** Rennend was hij ruim een derde donkerder dan voor het
+  licht en het Clanrood. De jas is nu (29, 33, 62) in plaats van (20, 22, 44), in alle vellen. Met de zon in de rug (rennen, springen, rollen,
+  kruipen) telt de schaduw nog voor 0,4 (`RUG` in `gids_uiterlijk.py`); staand kijkt hij naar de zon en blijft de schaduw heel. In het
+  omdraaien loopt hij per beeld mee (`gids_draai.py`). Gemiddelde helderheid nu 43 tot 50 in elke animatie.
 
 ### De eigen speer (29-12-2026)
 

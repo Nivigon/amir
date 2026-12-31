@@ -79,6 +79,25 @@ De schaduwen van de vijanden helemaal uit (Crowd op Always) leverde daarbovenop 
 geen vijanden niets: het profiel zet ze vanaf 7 vijanden al uit. Daarom niet gedaan; kan alsnog als de log na de 75%
 nog vastlopers laat zien.
 
+## Brave en de 4 GB (`BEELD_BRAVE`)
+
+Zonder eigen keuze (Settings, Picture op Automatic) kiest `beeldAuto` de kleine set bij 4 GB of minder. Brave meldt met opzet een
+willekeurige waarde van 4 tot het echte geheugen en nooit minder dan 4, dus daar zegt een 4 niets. Op een groot scherm rekt de
+kleine set zichtbaar op (Tom, 31-12-2026: Amir en de gids korrelig). Daarom krijgt Brave bij een gemelde 4 op een scherm van
+minstens `breed` (1600) echte pixels de grote set. Andere browsers en kleinere schermen houden de kleine.
+
+Het vangnet voor een toestel dat echt licht is (`beeldGok`, alleen als er zo gegokt is) zet `amir.beeldterug`, en dan kiest Automatic
+`dagen` (30) dagen de kleine set:
+
+- de pagina liep vast: het merkteken `amir.beeldbezig` (sessionStorage) staat er na het herladen nog, want `pagehide` kwam niet;
+- Automatisch zakte naar Soepel (`perfTick`, `autoSoepel`): de kleine set geldt vanaf de volgende start;
+- een herstart van de videochip telt ook (`chipEerder`).
+
+Een eigen keuze (`amir.beeld`) gaat altijd voor en wordt hier nooit veranderd. Gemeten in The Raid op 1920x1080: de grote set kost
+zo'n 0,3 tot 0,4 GB meer dan de kleine; met een grens van 2,6 GB voor de hele browser liep hij door, met 2,0 GB viel de pagina bij
+allebei de sets om. De knop in het pauzemenu (`pzbeeld`, `beeldModus`) gaat over de resolutie en heet daarom Resolution, niet
+Picture. Nakijken: `tools/beeldkeuze_test.js`.
+
 ## Weg na een herstart van de chip (`DOEK_CPU`)
 
 Aanleiding (13-12-2026): nadat de witte stad van schijf kwam zag de Chromebook-speler de huizen weer, maar de deuren,

@@ -230,6 +230,58 @@ def ravijn(oud, beelden):
     return s.klaar(eind, lucht={'sprong': [[0, 20], [0.2, 22], [0.42, 26], [0.58, 40], [0.72, 66], [1, 76]]})
 
 
+def race(oud, beelden):
+    """de race: dezelfde bewegingen, maar hij rent door. Kort inzakken en kort opvangen kost tijd, het kruipen (tempo van
+    stuk 2) wint die terug: net zo snel over de streep als de opname. Tot `aanloop` speelt het spel af tijdens het
+    aftellen (mentorPos), zodat hij bij Go! uit zijn startblok schiet"""
+    vlucht, vorig = [], True
+    for f in oud['f'][:oud['lus']]:
+        if not f[8]:
+            if vorig:
+                vlucht.append([])
+            vlucht[-1].append((f[0], f[1]))
+        vorig = f[8]
+    eind, top = oud['f'][-1][:2]
+    s, vaart = Stuk(oud, beelden), 16.5
+    zak = ((12, 86), (8, 89), (5, 91), (3, 92))
+    land = ((13, 78), (9, 82), (6, 85), (5, 87), (7, 84), (10, 80))
+    s.x = -7058.0                                                 # waar hij na het ravijn stond: de opname begon 8 verder
+    vertrekken(s, stil=0)
+    for k in (90, 91, 92, 93, 94, 95, 96, 97, 97, 97, 97, 97):
+        s.zet(0, 0, 'sprong', k)
+    aanloop = len(s.f)
+    for v, k in ((5, 38), (8, 34), (11, 30), (13, 26)):
+        s.zet(v, 0, 'groot', k)
+
+    def sprong(n, h, neer, op, opvang=land):
+        s.ren(vlucht[n][0][0] + vaart + sum(v for v, _ in zak), op=op, vaart=vaart, h=h)
+        for v, k in zak:
+            s.zet(v, h, 'sprong', k)
+        for x, y in vlucht[n]:                                    # het frame kiest het spel (gidsLuchtFrame)
+            s.zet(s.x - x, y, 'sprong', 30, 0, 0)
+        for v, k in opvang:
+            s.zet(v, neer, 'sprong', k)
+
+    sprong(0, 0, 0, (15,))
+    sprong(1, 0, 0, (13, 15))
+    for k in (0, 2, 4):                                           # de boomstam in, zonder stil te vallen
+        s.zet(4, 0, 'buk', k)
+    tot, weg = -8862, 13 / 0.15
+    n = round((s.x - tot) / 6.25)
+    v0 = (s.x - tot) / n
+    for _ in range(n):
+        weg += v0
+        s.zet(v0, 0, 'sluip', 13 + int(weg * 0.15) % 43)
+    for v, k in ((6, 38), (9, 33), (13, 27)):
+        s.zet(v, 0, 'groot', k)
+    sprong(2, 0, 110, (17,))
+    sprong(3, 110, 220, (15, 17))
+    sprong(4, 220, top, (13, 15), LAND)                           # over de streep: nu mag hij uitrusten
+    s.ren(eind, op=(5, 8, 10), af=(9, 7, 5, 3), h=top)
+    aankomen(s, top)
+    return s.klaar(eind, h=top, aanloop=aanloop, lucht=LUCHT)
+
+
 def vertrekken(s, h=0, stil=5):
     """hij kijkt je nog even aan, stapt om (de draai van gids_draai.py, gespiegeld) en zakt kort in"""
     for _ in range(stil):
@@ -330,7 +382,7 @@ def speerval(oud, beelden):
 
 # per spoor welke stukken een eigen timing hebben; de rest blijft de opname van Amir
 SPOREN = [
-    ('mentor_spoor.json', 'gids/gids.json', {0: steen, 1: terras, 2: boom, 3: rol, 4: gat, 5: sprint, 6: ravijn}),
+    ('mentor_spoor.json', 'gids/gids.json', {0: steen, 1: terras, 2: boom, 3: rol, 4: gat, 5: sprint, 6: ravijn, 7: race}),
     ('mentor_spoor_2.json', 'gids/spoor_2.json', {0: loop, 1: kei_op, 2: kei_af, 3: loop, 4: speerval, 5: loop}),
     ('mentor_spoor_3.json', 'gids/spoor_3.json', {0: loop, 1: loop}),
 ]

@@ -48,6 +48,7 @@ def kop(p,a='',vorig=None):
 
 Z, GROOT, STERK, M = 4, 1.13, .85, 28
 VOOR = {'idle', 'verteller', 'gebaar', 'knik', 'lach'}                              # licht van voren; de rest van achteren
+RUG = .4                                                                            # met de zon in de rug viel zijn hele voorkant weg: minder schaduw (Tom, 31-12-2026)
 def sm(x,a,b): t=np.clip((x-a)/(b-a),0,1); return t*t*(3-2*t)
 def hoofd_groter(im, r):
     m,hx,hy,cx,cy,los,geel,A=r; yy,xx=np.mgrid[0:A.shape[0],0:A.shape[1]]
@@ -63,8 +64,8 @@ def hoofd_groter(im, r):
     u=im.copy(); u.alpha_composite(h)
     q=np.asarray(im).copy(); sj=ndi.binary_dilation(geel)&(np.hypot(xx-nx,yy-ny)<30)&((xx-cx)*(nx-cx)+(yy-cy)*(ny-cy)>0)&~k; q[~sj]=0
     u.alpha_composite(Image.fromarray(q)); return u,(nx,ny)
-def licht(im):
-    """im op ware grootte, licht van rechtsboven; geeft het belichte plaatje"""
+def licht(im, schaduw=1):
+    """im op ware grootte, licht van rechtsboven; geeft het belichte plaatje. schaduw: hoe zwaar de schaduw telt (RUG)"""
     w,h=im.size; a1=np.asarray(im).astype(float); pr=a1.copy(); pr[...,:3]*=pr[...,3:]/255
     q=np.stack([np.asarray(Image.fromarray(pr[...,i].astype('f')).resize((w*Z,h*Z),3)) for i in range(4)],-1)
     al=np.clip(q[...,3],0,255)/255; rgb=np.clip(q[...,:3]/np.clip(q[...,3:],8,255),0,1)
@@ -86,12 +87,12 @@ def licht(im):
         for i in range(1,n,2): s|=np.roll(src,(i,-int(i*dx)),(0,1))
         return ndi.gaussian_filter((s&op&~src).astype(float),1.4)
     slag=np.maximum(val(geel,(blauw|huid)&lijf,7*Z,.6),val(ndi.binary_opening(huid,iterations=6),blauw,6*Z,.6))
-    donk=np.clip(np.maximum(sch,.85*slag),0,1)[...,None]
+    donk=np.clip(np.maximum(sch,.85*slag),0,1)[...,None]*schaduw
     G,B=geel[...,None],blauw[...,None]
     k=np.where(G,[.68,.53,.5],np.where(B,[.6,.55,.7],[.63,.56,.63])); u=rgb*(1-donk*(1-k))
     h2=hel[...,None]*(1-donk); u=u*(1+h2*(np.where(B,[1.35,1.25,1.12],np.where(G,[1.12,1.13,1.1],[1.32,1.2,1.08]))-1))+h2*np.array([.05,.025,0])
     ys=np.where(lijf.any(1))[0]; y=(np.arange(A.shape[0])-ys[0])/(ys[-1]-ys[0]); y=y[:,None]*np.ones(A.shape)
-    u*=1-.13*sm(y,.55,1)[...,None]*np.array([.8,1,.9])
+    u*=1-.13*schaduw*sm(y,.55,1)[...,None]*np.array([.8,1,.9])
     As=ndi.binary_fill_holes(ndi.gaussian_filter(al,1.3*Z)>.5)&A; r_=int(2.4*Z)
     weg=np.roll(ndi.binary_dilation(As,iterations=2),(int(r_*.55),-r_),(0,1))
     rand=(np.clip(ndi.gaussian_filter((As&~weg).astype(float),1.8)*1.15,0,1)*np.where(rgb.max(-1)<.16,.75,1)*(1-.45*sm(y,.5,1)))[...,None]*.78
@@ -155,7 +156,7 @@ def doe(t):
         c, _ = spikkels(c)
         if a == 'sprong': c = spook(c, r)
     if r is not None: c, _ = hoofd_groter(c, r)
-    return licht(c.transpose(Image.FLIP_LEFT_RIGHT)).transpose(Image.FLIP_LEFT_RIGHT) if a in VOOR else licht(c)
+    return licht(c.transpose(Image.FLIP_LEFT_RIGHT)).transpose(Image.FLIP_LEFT_RIGHT) if a in VOOR else licht(c, RUG)
 
 
 def anim(a, A, pool):
