@@ -3023,7 +3023,7 @@ async function geheimProef(R){
 // ver weg is: per beeldpunt het donkerste en lichtste dat het water, de vogels en het licht er zelf van maken. Dan doet de gast alles wat hij kan
 // (en stuurt elk bericht met een beeld of klank) en telt de proef de punten die daar ruim buiten vallen
 async function schuilProef(R){
-  const [H, G] = R, wapen = opt('--wapens', '').split(',')[1] || 'speer', deel = opt('--deel', 'alles');   // --deel toetsen of berichten
+  const [H, G] = R, wapen = opt('--wapens', '').split(',')[1] || 'speer', deel = opt('--deel', 'alles');   // --deel aanval, toetsen of berichten
   for (const r of R) await r.page.evaluate(() => { godMode = true; MPC.reviveNa = 999; });
   await H.page.evaluate(() => { pvp.regels.coop.kivuli = 0; const C = pvp.coop; C.rij = []; C.fase = 'pauze'; C.t = C.pauzeT = 9e9; for (const q of MPC_LIJSTEN) mpcZet(q, []); setInterval(() => { C.rij = []; for (const q of MPC_LIJSTEN) if (!window.__vij) mpcZet(q, []); }, 100); });
   for (const r of R) await r.page.evaluate(() => { wd.boven = true; wd.x = vhX(3 - HAVEN.nul); wd.h = 0; wdDoe('stil', { wacht: 9999 }); });   // de waterdraagster blijft uit beeld
@@ -3056,14 +3056,18 @@ async function schuilProef(R){
   meld(!(await H.page.evaluate(() => window.__klank.length)), 'voetstappen zijn buiten niet te horen');
   await proef('springen', async () => { await toets('ArrowUp', 200); await wacht(900); });
   meld(await H.page.evaluate(() => window.__klank.some(k => k[0] === 'land')), 'de landing na een sprong: een doffe plof ' + JSON.stringify(await H.page.evaluate(() => window.__klank)));
-  await proef('slaan', async () => { for (let i = 0; i < 4; i++){ await toets(' '); await wacht(260); } });
+  const fris = () => G.page.evaluate(() => { const S = HAVEN.geheim; world = vhX(30.2 - HAVEN.nul); ph = hvGVloer(); pvh = 0; onGround = true; jump = null; facing = -1; jav = jav2 = null; spear = spearFound = true; vsLading = 1; gkKoelT = 0; });
+  await fris(); await proef('slaan', async () => { for (let i = 0; i < 4; i++){ await toets('f'); await wacht(260); } });
   meld(await H.page.evaluate(() => window.__klank.some(k => k[0] === 'klap')), 'een slag of steek: een doffe klap');
-  if (deel !== 'berichten'){
+  await fris(); await proef('werpen of de lange vlam', async () => { await K.down(wapen === 'vuur' ? 'f' : ' '); await wacht(1300); await K.up(wapen === 'vuur' ? 'f' : ' '); await wacht(500); });
+  await fris(); await proef('slag in de lucht (backjump)', async () => { await toets('ArrowUp', 220); await toets('f'); await wacht(900); });
+  await fris(); await proef('omlaag slaan in de lucht (grondklap)', async () => { await toets('ArrowUp', 260); await K.down('ArrowDown'); await toets('f'); await K.up('ArrowDown'); await wacht(900); });
+  await fris(); await proef('rollen', async () => { await toets('v'); await wacht(700); });
+  if (wapen !== 'speer') meld(await H.page.evaluate(k => window.__klank.some(q => q[0] === k), wapen === 'vuur' ? 'vuur' : 'slam'), (wapen === 'vuur' ? 'de vlam' : 'de grondklap') + ' klinkt dof door de muur');
+  if (deel === 'alles' || deel === 'toetsen'){
   for (const t of ['c', 'f', 'q', 'r', 'v', 'x', 'g', 'z', '1', '2', '3']) await proef('toets ' + t, async () => { await toets(t, 150); await wacht(400); }, 16);
-  await proef('achterwaartse sprong', async () => { await K.down('ArrowRight'); await wacht(60); await K.up('ArrowRight'); await K.down('ArrowLeft'); await toets('ArrowUp', 80); await toets(' '); await wacht(700); await K.up('ArrowLeft'); });
-  await proef('grondklap', async () => { await toets('ArrowUp', 250); await K.down('ArrowDown'); await toets(' ', 200); await wacht(700); await K.up('ArrowDown'); });
   }
-  if (deel !== 'toetsen'){
+  if (deel === 'alles' || deel === 'berichten'){
   // elk bericht met een beeld of klank, ook van spullen die hij nu niet heeft
   const zend = m => G.page.evaluate(m => { const x = Math.round(world), h = Math.round(ph); pvpZend(JSON.parse(JSON.stringify(m).replace(/"X"/g, x).replace(/"H"/g, h).replace(/"X1"/g, x + 60))); }, m);
   for (const [naam, m] of Object.entries({ duw: { t: 'shvK', x: 'X', b: 'H', k: 1, ax: 'X', ah: 'H', z: 0 }, 'rake klap': { t: 'vp', x: 'X', h: 'H', k: 1 }, stoot: { t: 'vp', st: 1, x: 'X', h: 'H', k: 1 }, 'fakkel aan': { t: 'vp', fx: 1, x: 'X', h: 'H', k: 1 }, blok: { t: 'blokK', x: 'X', h: 'H' },
