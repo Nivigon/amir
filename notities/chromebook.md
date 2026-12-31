@@ -105,7 +105,7 @@ van 0,5 tot 1 s en een lage fps, na herladen weer 50. `gpu_crash_test.js MP_RAID
 - Het toestel onthoudt het `CHIP.dagen` (30) dagen in `localStorage` (`amir.chipherstart`) en heeft dan `DOEK_CPU` aan (`chipEerder`):
   een volgende herstart wist niets meer.
 - De tester-log krijgt het in `beeld`: `grafische kant herstart`, met `gebakken beeld weg` of `doeken bewaard`.
-- De beelden van de vuurspuwer (`va.doek`) gaan na een herstart altijd weg en komen vanzelf opnieuw uit de vellen (`vaHerbak`), ook met `doeken bewaard`:
+- De beelden van de vuurspuwer (`va.doek`, en zijn bewaarde vlammen in `va.vlam`) gaan na een herstart altijd weg en komen vanzelf opnieuw uit de vellen (`vaHerbak`), ook met `doeken bewaard`:
   bij een tester was het lijf van zijn teamgenoot weg en de vlam niet (27-12-2026). Waren er echt lege bij, dan meldt de tester-log `Torch N leeg`.
   De oorzaak is niet nagebootst: een herstart in de proef gaf geen lege beelden.
 - Niet meteen voor iedereen aan: wat doeken in het werkgeheugen een snelle videochip met een groot scherm kosten is niet gemeten.
