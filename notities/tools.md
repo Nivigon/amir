@@ -235,6 +235,11 @@ of hij daar blijft staan, ook als het venster lager of hoger wordt (`--kaart ish
 `node tools/kofara_maat_test.js [--shots map]`: The Broken Tower naast klein Kofara op een laptop (looptempo, winkelkamer, Amir in beeld), hetzelfde op een
 groot scherm, en of elke tonplek, start en dauwplek op een vloer binnen de map ligt. Zo'n twee minuten.
 
+## Het vaste beeld: tools/beeldvast_test.js
+
+`node tools/beeldvast_test.js [--kaart dye,toren,ishmul,raid,karavaan,heist,arena] [--shots map]`: op vijf schermmaten ziet iedereen evenveel van de map, liggen de
+grenzen op dezelfde plek en past het beeld (16:9) in het venster. Ongeveer een halve minuut per map.
+
 ## De versiecontrole in de lobby: tools/versiecontrole_test.js
 
 `node tools/versiecontrole_test.js [--shots map]`: een host en gasten met dezelfde, een oudere, een nieuwere en een versie van voor de controle. Bijna twee minuten.

@@ -43,6 +43,7 @@
 //   node tools/mptest.js --reinier --spelers 2 --kaart ishmul --soorten reinier,slang   de speer in Reinier van een gast
 //   node tools/mptest.js --nando --spelers 2 --kaart ishmul --soorten nando,slang   N'dondo: beeld bij de gast, zwaard, worpen, ontwijken, kist, rol
 //   node tools/mptest.js --ontwapen --spelers 2 --stokken gast --kaart ishmul --soorten reinier,slang   ontwapenen en aggro
+//   node tools/mptest.js --kooihulp --spelers 2   de bandiet die een kooiman roept telt mee in de ronde
 //   node tools/mptest.js --baaskist --spelers 2 --stokken gast   de baaskist van Reinier (BUIT): op slot tot de vijanden dood
 //                                        zijn, de host (speer) opent, de bijl blijft liggen, dicht bij een nieuwe ronde, de winkel
 //                                        wacht, de gast (stokken) pakt de bijl, leeg en weg
@@ -1306,6 +1307,31 @@ async function ontwProef(R){
   meld(await tot(G.page, p => reiAgStreep[p] > 0, gSlot, 3000), 'de gast ziet het rode streepje boven zich (reiAg)');
   for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
 }
+// --kooihulp: de bandiet die een kooiman te hulp roept (kooiFluitRoep) telt mee in de ronde (mpHulp): de winkel gaat pas open als ook
+// hij dood is. Hij staat binnen de grenzen van de map, de gast ziet hem, en hij geeft geen goud of punten.
+// node tools/mptest.js --kooihulp --spelers 2
+async function kooiHulpProef(R){
+  const [H, G] = R;
+  for (const r of R) await r.page.evaluate(() => { godMode = true; MPC.reviveNa = 999; });
+  const leeg = () => { const C = pvp.coop; C.fase = 'winkel'; C.rij = []; for (const L of [...straatVijanden(), reinieren]) L.length = 0; };
+  await H.page.evaluate(leeg); await wacht(2500); await H.page.evaluate(leeg);
+  meld(await tot(H.page, () => mpcLevend().n === 0, null, 4000), 'geen vijanden meer');
+  const b = await H.page.evaluate(() => { const uit = [];
+    for (const x of [endWall() + 60, cliffAt().wall - 60]){ const s = { x, mijnBan: [], roepNr: 0 }; world = x; kooiFluitRoep(s, x < (endWall() + cliffAt().wall) / 2 ? 1 : -1); uit.push(s.mijnBan[0] ? s.mijnBan[0].x : null); }
+    return { uit, l: endWall(), r: cliffAt().wall, n: mpcLevend().n, s: pvp.coop.score, k: pvp.coop.kills }; });
+  meld(b.uit.length === 2 && b.uit.every(x => x != null && x > b.l + 100 && x < b.r - 100), 'beide helpers staan binnen de map ' + JSON.stringify(b));
+  meld(b.n === 2, 'ze tellen mee als levend: ' + b.n);
+  meld(await tot(G.page, () => bandieten.length === 2, null, 4000), 'de gast ziet ze ook');
+  await H.page.evaluate(() => { const C = pvp.coop; C.rij = []; C.kvRonde = false; C.fase = 'golf'; });
+  await wacht(2500);
+  meld(await H.page.evaluate(() => pvp.coop.fase === 'golf'), 'zolang ze leven gaat de ronde niet voorbij');
+  const goud = await H.page.evaluate(() => [pvp.coop.goud, pvp.coop.score, pvp.coop.kills].join());
+  await H.page.evaluate(() => { for (const o of bandieten){ o.hp = 0; o.dead = true; o.state = 'dood'; o.t = 0; } });
+  meld(await tot(H.page, () => pvp.coop.fase !== 'golf', null, 6000), 'allebei dood: de ronde is voorbij');
+  const na = await H.page.evaluate(() => [pvp.coop.goud, pvp.coop.score, pvp.coop.kills].join());
+  console.log('     goud, score, kills voor en na: ' + goud + ' / ' + na);
+  for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
+}
 // --baaskist: de baaskist van Reinier in Co-op (BUIT). De host heeft de speer, de gast de stokken. Reinier sterft bij de
 // host: de kist staat bij allebei, met dezelfde buit. Zolang er een vijand leeft gaat hij niet open. De host opent: het
 // goud voor allebei, het buitvenster voor de host, Take all geeft hem alles behalve de bijl (die kan hij niet dragen). De
@@ -1351,41 +1377,48 @@ async function buitProef(R){
   meld(await H.page.evaluate(k0 => hppotionCarry > k0 && Object.keys(islotTas).length > 0 && !buitHeb('brief') && !buitHeb('bijl'), kal0),
     'Take all: de host krijgt het ding van Kivuli en de kalebassen, niet het briefje (dat blijft liggen) of de bijl');
   meld(await G.page.evaluate(g0 => pvp.coop.goud >= g0 + BUIT.goud && !buitHeb('brief') && !Object.keys(islotTas).length, goud0), 'de gast krijgt het goud, verder niets');
-  meld(await G.page.evaluate(() => kisten.find(k => k.loot).inhoud.map(x => x.weg ? '-' : x.s).join() === '-,-,brief,bijl'), 'de gast ziet dat alleen het briefje en de bijl er nog in zitten');
-  // de gast opent het venster ook en pakt een vak dat al weg is: geweigerd
-  await G.page.evaluate(() => kistE());
-  meld(await tot(G.page, () => !!buitUI, null, 2000), 'de gast opent het buitvenster van de open kist');
+  // de rol om de bijl begon al bij het openen (buitRolStart): de gast (stokken) mag, de host ziet een grijze knop met de reden
+  meld(await tot(G.page, () => !!document.querySelector('#lrolui .rol:not(:disabled)'), null, 3000), 'de rol om de bijl begon vanzelf: de gast (stokken) mag rollen');
+  meld(await H.page.evaluate(() => { const b = document.querySelector('#lrolui button'); return b && b.disabled && /stick fighter/.test(document.getElementById('lrolui').textContent); }), 'de host ziet hem ook, met een grijze knop en uitleg');
+  if (shots){ fs.mkdirSync(shots, { recursive: true }); await H.page.screenshot({ path: path.join(shots, 'kistrol_grijs.png') }); }
+  await G.page.click('#lrolui .rol');
+  meld(await tot(G.page, () => buitHeb('bijl'), null, 4000), 'de gast rolt en heeft de bijl');
+  // alleen het briefje is over: de kist is leeg en gaat vanzelf weg, bij allebei
+  meld(await tot(H.page, () => !kisten.some(k => k.loot && !k.weg), null, 8000) && await tot(G.page, () => !kisten.some(k => k.loot && !k.weg), null, 4000), 'de lege kist verdwijnt vanzelf, bij allebei');
+  // een kist met een restje: de lijst van de gast staat in een andere volgorde (na Rejoin), het vaste nummer wijst toch de goede aan
+  await G.page.evaluate(() => { kisten.unshift(Object.assign(kistMaak({ x: -99999, goud: 1 }), { id: 'proef' })); });
+  await H.page.evaluate(() => buitKistZet({ x: Math.round(world), h: 0, direct: true, loot: { goud: 5, item: 'bones', kalebas: 1 } }, true));
+  await tot(G.page, () => kisten.some(k => k.loot && !k.weg && k.verschijn >= 1), null, 9000);   // eerst moet hij helemaal verschenen zijn
+  await H.page.evaluate(vrij);
+  await tot(G.page, () => !buitVijandenLeven(), null, 5000);   // een vijand die nog uit een deur kwam
+  await G.page.evaluate(() => { world = kisten.find(k => k.loot && !k.weg).x + 30; ph = 0; kistE(); });
+  meld(await tot(G.page, () => !!buitUI, null, 4000) && await H.page.evaluate(() => kisten.find(k => k.loot && !k.weg).open), 'de gast opent de goede kist, ook met een andere lijst');
   await G.page.evaluate(() => buitPak(buitUI, 0));
-  await wacht(600);
-  meld(await G.page.evaluate(() => !Object.keys(islotTas).length), 'een vak dat al gepakt is krijgt de gast niet');
+  await wacht(3500);
+  const stand = r => r.page.evaluate(() => { const k = kisten.find(k => k.loot && !k.weg); return k ? k.inhoud.map(x => x.weg ? '-' : x.s).join() : 'geen'; });
+  const s1 = await stand(H), s2 = await stand(G);
+  meld(s1 === s2 && s1 !== 'geen' && s1[0] === '-', 'het restje blijft liggen, bij allebei hetzelfde: ' + s1 + ' / ' + s2);
   await G.page.evaluate(() => buitUIDicht());
-  if (shots){ fs.mkdirSync(shots, { recursive: true }); await H.page.evaluate(() => kistE()); await wacht(300); await H.page.screenshot({ path: path.join(shots, 'kistui_host.png') }); await H.page.evaluate(() => buitUIDicht()); }
-  // de winkel wacht tot hij leeg is
+  // wie terugkomt: de stand van de kisten gaat mee (kistStandUit, kistStandIn)
+  const terug = await H.page.evaluate(() => JSON.stringify(kistStandUit()));
+  await G.page.evaluate(L => { kisten = kisten.filter(k => !k.loot); kistStandIn(JSON.parse(L)); }, terug);
+  meld(await stand(G) === s1, 'na Rejoin ziet de gast dezelfde kist: ' + await stand(G));
+  // loop je zelf naar de shop (The Raid, Ishmul, Kofara), dan wacht de winkel niet; anders wel
   await H.page.evaluate(() => { const C = pvp.coop; C.fase = 'naarWinkel'; C.klok = 0; });
-  await wacht(1500);
-  meld(await H.page.evaluate(() => pvp.coop.fase === 'naarWinkel' && pvp.coop.kistWacht), 'de winkel wacht: de kist is nog niet leeg');
-  // een nieuwe ronde: de kist gaat dicht (en het venster ook)
-  await H.page.evaluate(() => kistE());
-  await H.page.evaluate(() => { const C = pvp.coop; C.kistWacht = false; C.fase = 'wacht'; C.klok = 0.05; });
-  meld(await tot(G.page, () => !kisten.find(k => k.loot).open, null, 3000), 'een nieuwe ronde: de kist gaat dicht, ook bij de gast');
-  meld(await H.page.evaluate(() => !buitUI), 'en het venster van de host gaat dicht');
-  await wacht(1500);
-  await H.page.evaluate(vrij);
-  await wacht(2500);                                   // een vijand die nog uit een deur kwam
-  await H.page.evaluate(vrij);
-  meld(await tot(H.page, () => !buitVijandenLeven(), null, 5000) && await tot(G.page, () => !buitVijandenLeven(), null, 5000), 'de vijanden van die ronde weer weg, bij allebei');
-  const goud1 = await G.page.evaluate(() => pvp.coop.goud);
-  await G.page.evaluate(() => kistE());
-  meld(await tot(G.page, () => !!buitUI, null, 3000), 'de gast (stokken) opent de dichte kist: het venster');
-  await G.page.evaluate(() => buitPak(buitUI, buitUI.inhoud.findIndex(x => x.s === 'bijl')));
-  meld(await tot(G.page, () => buitHeb('bijl'), null, 3000), 'de gast pakt de bijl');
-  meld(await G.page.evaluate(g1 => pvp.coop.goud === g1, goud1), 'het goud komt er geen tweede keer bij');
-  meld(await tot(H.page, () => buitLeeg(kisten.find(k => k.loot)), null, 3000), 'bij de host is de kist nu leeg');
-  meld(await G.page.evaluate(() => !Object.keys(islotTas).length && pvp.coop.koop.buit_bijl === true), 'de gast kreeg alleen de bijl (in mpKoop)');
-  meld(await tot(G.page, () => !buitUI, null, 2000), 'een lege kist: het venster gaat vanzelf dicht');
-  meld(await tot(H.page, () => kisten.find(k => k.loot).weg, null, 6000) && await tot(G.page, () => kisten.find(k => k.loot).weg, null, 3000), 'de lege kist verdwijnt bij allebei');
-  await H.page.evaluate(() => { const C = pvp.coop; C.fase = 'naarWinkel'; C.klok = 0; });
-  meld(await tot(H.page, () => pvp.coop.fase === 'winkel', null, 4000), 'nu gaat het team wel naar de winkel');
+  const loop = await H.page.evaluate(() => !!(wcKaart() || rmKaart()));
+  if (loop){
+    meld(await tot(H.page, () => pvp.coop.inWinkel, null, 5000), 'de shop gaat open met een restje in de kist');
+    await wacht(1000);
+    meld(await stand(H) === s1, 'zolang niet iedereen er is blijft het restje liggen');
+    const naar = r => r.page.evaluate(() => { world = wcNu() ? wcP().grens + 150 : rmGrens() - 150; ph = terrainH(world); });
+    await naar(H); await wacht(1500);
+    meld(await stand(G) === s1, 'een speler in het shopgebied is niet genoeg');
+    await naar(G);
+    meld(await tot(H.page, () => !kisten.some(k => k.loot && !k.weg), null, 8000) && await tot(G.page, () => !kisten.some(k => k.loot && !k.weg), null, 4000), 'het hele team in het shopgebied: het restje is bij allebei weg');
+  } else {
+    await wacht(1500);
+    meld(await H.page.evaluate(() => pvp.coop.fase === 'naarWinkel' && pvp.coop.kistWacht), 'het team gaat er in een keer heen: de winkel wacht op de kist');
+  }
   for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
 }
 // --kovuraak: de speciale treffer van Kovu in Co-op. De gast heeft Kovu wakker en trekt zelf uit zijn knikkerzak: hij ziet de
@@ -3298,7 +3331,7 @@ async function tassenProef(R){
   meld(await tot(G.page, () => losTassen.length === 1 && losTassen[0].d.tas === 4 && !losTassen[0].d.rol, null, 4000), 'iedereen past: het pack ligt op de grond, zonder rol');
   await rolWeg(); for (const r of R) await r.page.evaluate(() => { losTassen.length = 0; });
   await H.page.evaluate(() => buitKistZet({ x: Math.round(world), h: Math.round(ph), direct: true, loot: { goud: 1, item: 'bones', kalebas: 1, tas: 4 } }, true));
-  await H.page.evaluate(() => { const i = kisten.findIndex(k => k.loot && k.loot.tas), k = kisten[i]; k.open = true; k.gegeven = true; mpcKistPak(i, k.inhoud.findIndex(x => x.s === 'tas'), pvp.mij); });
+  await H.page.evaluate(() => { const i = kisten.findIndex(k => k.loot && k.loot.tas), k = kisten[i]; k.open = true; k.gegeven = true; mpcKistPak(k.id, k.inhoud.findIndex(x => x.s === 'tas'), pvp.mij); });
   await rolOm('uit de baaskist', '.rol', '.pas');
   meld(await tot(H.page, () => buitHeb('tas'), null, 4000) && await G.page.evaluate(() => !buitHeb('tas')), H.wie + ': rolt, de gast past: van de host');
   await rolWeg(); await H.page.evaluate(() => { buitZet('tas', false); invHud(); });
@@ -3357,7 +3390,7 @@ async function tassenProef(R){
   const gooi = d => H.page.evaluate(d => losTasLeg(Math.round(world), Math.round(ph), Object.assign({ rol: 1 }, d.bijl ? { bijl: 1 } : { ward: wardNieuw(d.ward) })), d);
   const pakE = r => r.page.evaluate(() => { const t = losTassen[losTassen.length - 1]; world = t.x; ph = t.h; losTasE(); });
   await gooi({ ward: 'slang' }); await tot(G.page, () => losTassen.length === 1, null, 4000); await pakE(G);
-  meld(await tot(G.page, () => lrollen.some(R => !R.uit && R.r.length === 1 && !R.r.includes(pvp.mij)) && !document.querySelector('#lrolui button'), null, 4000), G.wie + ': heeft er al een, geen knoppen');
+  meld(await tot(G.page, () => lrollen.some(R => !R.uit && R.r.length === 1 && !R.r.includes(pvp.mij)) && document.querySelectorAll('#lrolui button:disabled').length === 1 && !document.querySelector('#lrolui button:not(:disabled)'), null, 4000), G.wie + ': heeft er al een, alleen een grijze knop');
   meld(await tot(H.page, () => !!document.querySelector('#lrolui .pas'), null, 4000), H.wie + ': alleen hij mag kiezen');
   if (shots) await G.page.screenshot({ path: path.join(shots, 'rol_magniet.png') });
   await H.page.click('#lrolui .pas');
@@ -3382,7 +3415,7 @@ async function tassenProef(R){
   const wap = await H.page.evaluate(() => pvp.spelers.map(p => pvp.wapen[p]));
   for (const r of R) await r.page.evaluate(() => { for (const p of pvp.spelers) pvp.wapen[p] = 'stok'; });
   await H.page.evaluate(() => buitKistZet({ x: Math.round(world), h: Math.round(ph), direct: true, loot: { goud: 1, item: 'bones', kalebas: 1, bijl: true } }, true));
-  await H.page.evaluate(() => { const i = kisten.findIndex(k => k.loot && k.loot.bijl), k = kisten[i]; k.open = true; k.gegeven = true; mpcKistPak(i, k.inhoud.findIndex(x => x.s === 'bijl'), pvp.mij); });
+  await H.page.evaluate(() => { const i = kisten.findIndex(k => k.loot && k.loot.bijl), k = kisten[i]; k.open = true; k.gegeven = true; mpcKistPak(k.id, k.inhoud.findIndex(x => x.s === 'bijl'), pvp.mij); });
   for (const r of R) meld(await tot(r.page, () => lrollen.some(L => L.w.bijl && !L.uit) && /Kovu/.test(document.getElementById('lrolui').textContent), null, 4000), r.wie + ": Veteran's Axe uit de kist, rollen (Kovu)");
   await G.page.click('#lrolui .rol'); if (shots) await G.page.screenshot({ path: path.join(shots, 'rol_kovu.png') });
   meld(await H.page.evaluate(() => !buitHeb('bijl') && kisten.find(k => k.loot && k.loot.bijl).inhoud.some(x => x.s === 'bijl' && x.weg && x.rol)), 'de bijl is uit de kist, nog van niemand');
@@ -5393,6 +5426,7 @@ async function elk(H, G){
   if (args.includes('--geheim')){ await geheimProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--zwaardduka')){ await zwaardDukaProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--kovuduka')){ await kovuDukaProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
+  if (args.includes('--kooihulp')){ await kooiHulpProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--baaskist')){ await buitProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--ontwapen')){ await ontwProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--nando')){ await nandoProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }

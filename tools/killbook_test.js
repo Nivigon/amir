@@ -156,7 +156,7 @@ let fout = 0; const ok = (o, t, i) => { console.log((o ? 'OK   ' : 'FOUT ') + t 
     // andere kisten en de Mystery Bag: elk een eigen zak; de zak is alleen voor mij, dus nooit een rol
     const elders = await p.evaluate(() => { const veeg = () => { const n = losTassen.filter(t => t.d && t.d.stuk).length; for (const t of losTassen.slice()) losTasWeg(t.id); return n; }; veeg();
       const zet = kisten; let goud = 0, nando = 0, bag = 0, van = 0;
-      for (let i = 0; i < 50; i++){ kisten = [kistMaak({ x: world, goud: 1 })]; mpcKistOpen(0, pvp.mij); goud += veeg(); }
+      for (let i = 0; i < 50; i++){ kisten = [Object.assign(kistMaak({ x: world, goud: 1 }), { id: 'l0' })]; mpcKistOpen('l0', pvp.mij); goud += veeg(); }
       for (let i = 0; i < 50; i++) nando += buitRol('nando').stuk ? 1 : 0;
       kisten = zet; const toon = misZakToon; misZakToon = v => { if (v.some(x => x.s === 'stuk')) bag++; }; for (let i = 0; i < 20; i++) misZakOpen(); misZakToon = toon;
       const s = kbO().s.reinier || 0, L = lrollen.length; misZakToon([{ s: 'stuk', v: 'reinier' }], 0); buitPak(buitUI, 0); van = kbStukken('reinier') - s; const rol = lrollen.length - L; buitUIDicht(); const na = kbStukken('reinier') - s; kbO().s = {}; buitZet('stuk', null); kbO().k = {}; kbO().f = {}; pp.bezit = []; veeg(); return { samen: goud + nando, bag, van, na, rol }; });

@@ -35,6 +35,10 @@
   body{background:var(--earth);color:var(--bone);font-family:Archivo,"Helvetica Neue",Arial,sans-serif;display:flex;flex-direction:column;overflow:hidden;
     -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
   #stage{flex:1;min-height:0;position:relative}
+  /* vast beeld (BEELDVAST): tijdens het spelen is het speelveld altijd 16:9, met een donkere rand waar het scherm een andere vorm heeft */
+  body.vastbeeld{background:#0e0906}
+  body.vastbeeld #stage{flex:none;width:min(100vw,calc(100vh*16/9));width:min(100vw,calc(100dvh*16/9));aspect-ratio:16/9;margin:auto}
+  #c.vast{object-fit:cover}
   canvas{display:block;width:100%;height:100%;touch-action:none}
   /* laag met de aanraakknoppen: ligt boven het spel, maar onder alle menu's */
   #tc{position:absolute;inset:0;z-index:4;display:none;pointer-events:none}
@@ -2191,6 +2195,7 @@
   .lrolknop:empty{display:none}
   .lrolknop button{flex:1;min-width:0;height:36px;padding:0;font-size:15px}
   .lrolknop .pas{opacity:.75}
+  .lrolknop button:disabled{filter:grayscale(1);opacity:.45;cursor:default}
   /* het praatkeuzemenu (PRAATKEUS): bij Bibi Shani met het amulet of bij Duka met de bijl eerst kiezen wat E doet */
   #praatkeus{position:absolute;left:50%;top:22%;transform:translateX(-50%);display:none;z-index:6;max-width:92vw}
   #praatkeus.on{display:block}
@@ -22901,7 +22906,7 @@ function holstamDenKlem(d, halfW){ world = Math.max(d.l + halfW, Math.min(d.r - 
 function holstamDenVul(d){
   if (d.gevuld) return; d.gevuld = true;
   const x = d.l + 0.3 * (d.r - d.l);
-  if (d.q.hol.vondst === 'kist'){ kistLaad(); kisten.push(kistMaak({ x, y: terrainH(x), vast: true, goud: d.q.hol.goud })); }
+  if (d.q.hol.vondst === 'kist'){ kistLaad(); kisten.push(Object.assign(kistMaak({ x, y: terrainH(x), vast: true, goud: d.q.hol.goud }), { id: 'h' + holstamLijst().indexOf(d.q) })); }
   else spawnHppotion(x, terrainH(x));
 }
 let holstamFade = null;
@@ -39502,6 +39507,7 @@ const FSV = { vensterH: 0, min: 0.8, schat: 0.85, ruim: 0, standen: [0, 0.05, 0.
 function schaalH(){ return level && level.vasteMaat && !sandbox ? level.vasteMaat : schaalEcht(); }
 function maatRek(){ return level && level.vasteMaat && !sandbox ? (schaalEcht() || level.vasteMaat) / level.vasteMaat : 1; }
 function schaalEcht(){
+  if (beeldVast()) return H;                         // het vaste beeld: H is overal gelijk, ook op volledig scherm
   if (!H || !(document.fullscreenElement || document.webkitFullscreenElement)) return H;
   const v = FSV.vensterH > 0 ? Math.max(H * FSV.min, Math.min(H, FSV.vensterH)) : H * FSV.schat;
   return v * (1 - FSV.ruim);
@@ -39529,10 +39535,26 @@ function dprCap(){
 // In de stand Soepel rendert het spel ook lichter dan alleen een lagere resolutie: een goedkoper
 // schaalfilter voor elke sprite en minder weerdeeltjes. Scherp en Automatisch blijven exact gelijk.
 const beeldSoepel = () => beeldModus === 'soepel' || autoSoepel || telLichtNu || CB_AAN;   // het Chromebook-profiel is altijd Soepel
+// Het vaste beeld (Tom, 31-12-2026): iedereen ziet in elk level precies evenveel van de map, op een klein of groot scherm, in een venster
+// of op volledig scherm. Het spel rekent altijd met een beeld van w bij h en DPR vergroot dat naar het echte scherm (canvaspixels per
+// eenheid, dus niet meer alleen de scherpte). Zo zijn ook de huizen, de grenzen en alles wat met de vensterhoogte meeschaalde overal
+// gelijk. Een scherm met een andere vorm krijgt een donkere rand (body.vastbeeld). Niet in de sandbox en de Maker, en niet op een telefoon
+// (de aanraakknoppen rekenen met het echte scherm).
+const BEELDVAST = { w: 1280, h: 720, aan: true };
+function beeldVast(){ return BEELDVAST.aan && !sandbox && !touchOn(); }
+function beeldDpr(r){ return dprCap() * (beeldVast() && r.width > 1 ? r.width / BEELDVAST.w : 1); }
+let beeldVastNu = '';
+function beeldVastStap(){                            // elk beeld: de stand wisselt met de sandbox, het menu en de start
+  const v = beeldVast(), sl = (v ? 1 : 0) + '|' + (running ? 1 : 0);
+  if (sl === beeldVastNu) return;
+  beeldVastNu = sl;
+  document.body.classList.toggle('vastbeeld', v && running); cv.classList.toggle('vast', v);
+  resize();
+}
 function resize(){
-  DPR = dprCap();
-  const r = cv.parentElement.getBoundingClientRect();
-  W = r.width; H = r.height;
+  const r = cv.parentElement.getBoundingClientRect(), vast = beeldVast();
+  DPR = beeldDpr(r);
+  W = vast ? BEELDVAST.w : r.width; H = vast ? BEELDVAST.h : r.height;
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   // 'high' laat elke sprite elk frame door het duurste verkleinfilter gaan, en de
@@ -39598,11 +39620,12 @@ function perfTick(now){
   if (perfTraag < PERF.reeks) return;
   perfTraag = 0;
   const waarom = gem.toFixed(1) + ' ms per frame, ' + Math.round(haper * 100) + '% haperingen';
-  if (DPR <= vloer){
+  const scherp = dprCap();                          // zonder de vergroting van het vaste beeld (beeldDpr)
+  if (scherp <= vloer){
     autoSoepel = true;
     console.log('traag (' + waarom + '): Automatisch gaat naar Soepel');
   } else {
-    DPR_MAX = Math.max(vloer, Math.round((DPR - 0.5) * 2) / 2);
+    DPR_MAX = Math.max(vloer, Math.round((scherp - 0.5) * 2) / 2);
     console.log('traag (' + waarom + '): resolutie omlaag naar ' + DPR_MAX + 'x');
   }
   resize();
@@ -65587,7 +65610,7 @@ function kistMaak(q){
 // kist die er niet meer is gaat dicht, anders bleef het in beeld (kistStap kijkt alleen naar de kisten in de lijst)
 function kistReset(houBuit){
   const buit = houBuit ? kisten.filter(k => k.loot && !k.weg) : [];
-  kisten = ((level && level.kisten) || []).map(kistMaak).concat(buit);
+  kisten = ((level && level.kisten) || []).map((q, i) => Object.assign(kistMaak(q), { id: 'l' + i })).concat(buit);
   if (buitUI && !buitUI.zak && !kisten.includes(buitUI)) buitUIDicht();
 }
 function kistBij(){
@@ -65671,6 +65694,7 @@ function kistStap(dt){
       if (v0 < 0 && k.verschijn >= 0){ banStemSpeel(houtRaakSnd, 0.45); shake = Math.max(shake, 0.12); }
     }
     if (k === buitUI) buitUIStap();
+    if (k.loot && !k.weg && !k.mpLeeg && mpCoopAan() && pvp.host && buitLeeg(k)) kistLeegMeld(k);
     if (k.loot && !k.weg && buitLeeg(k)){ k.leegT = (k.leegT || 0) + dt; if (k.leegT > BUIT.leegWeg + BUIT.vaag) k.weg = true; }   // leeg: hij vervaagt (BUIT)
     for (const m of k.munten){                      // in Amir per seconde, zwaartekracht naar beneden, ze blijven liggen
       if (m.rust){ m.t += dt; continue; }
@@ -65852,8 +65876,34 @@ function buitVijandenLeven(){
   for (const L of [...straatVijanden(), reinieren]) for (const v of L) if (kovuLevend(v)) return true;
   return false;
 }
-function buitLeeg(k){ return k.zak ? k.inhoud.every(x => x.weg) : !!(k.gegeven && k.inhoud.every(x => x.weg || x.s === 'brief' || x.s === 'tas' || x.s === 'ward' || (x.s === 'speer' && !buitSpeerIemand()) || (x.s === 'stuk' && !kbStukIemand(x.v)))); }   // het briefje blijft liggen: de kist gaat ermee weg; een gevonden tas ook (misschien heeft iedereen er al een, TASDROP)
+function buitLeeg(k){
+  if (k.zak) return k.inhoud.every(x => x.weg);
+  if (!k.gegeven) return false;
+  if (mpCoopAan()) return k.mpLeeg || (pvp.host ? k.inhoud.every(buitVakOp) : false);   // de host beslist en meldt het (kistLeeg): een gast weet niet wat een ander al heeft
+  return k.inhoud.every(x => x.weg || x.s === 'brief' || x.s === 'tas' || x.s === 'ward');   // het briefje blijft liggen: de kist gaat ermee weg
+}
+// Co-op, bij de host: heeft niemand meer iets aan dit vak? Een tas, een zwaard, een bijl of een bladzijde telt pas als niemand die nog kan gebruiken
+function buitVakOp(x){
+  if (x.weg || x.s === 'brief') return true;
+  if (x.s === 'tas') return !lrolWie({ tas: x.v }).length;
+  if (x.s === 'speer') return !buitSpeerIemand();
+  if (x.s === 'bijl') return !buitStokIemand();
+  return x.s === 'stuk' && !kbStukIemand(x.v);
+}
+// het hele team is in het shopgebied (Tom, 31-12-2026): wat er nog in een geopende kist ligt gaat weg, net als wat van een rol op de grond bleef. Een kist die niemand
+// opende blijft staan. Bij de host, elke keer dat de winkel open is (Water Court, Dye Yard, de markt van The Raid)
+function buitRestStap(){
+  const C = pvp.coop; if (!C.inWinkel || C.restWeg) return;
+  const in_ = wcNu() ? x => x >= wcP().grens || binnenBij(x) : rmNu() ? x => x <= rmGrens() || binnenBij(x) : () => true;
+  if (!pvp.spelers.every(p => { const x = p === pvp.mij ? world : pvpAnderNu(p) ? pvpAnderNu(p).x : null; return x != null && in_(x); })) return;
+  C.restWeg = true;
+  for (const k of kisten) if (k.loot && k.gegeven && !k.weg && !k.mpLeeg) kistLeegMeld(k);
+  for (const t of losTassen.filter(t => t.d && t.d.rest)){ losTasWeg(t.id); pvpZend({ t: 'ltasPak', id: t.id }); }
+}
+function kistLeegMeld(k){ k.mpLeeg = true; pvpZend({ t: 'kistLeeg', i: k.id }); }
 function buitNietLeeg(){ return kisten.some(k => k.loot && !k.weg && !buitLeeg(k)); }
+// moet de winkel op de kist wachten? Alleen als het team er in een keer heen gaat (de arena): loop je er zelf heen, dan kun je nog bij de kist (buitRestStap)
+function buitWacht(){ return !wcKaart() && !rmKaart() && buitNietLeeg(); }
 // een nieuwe ronde: een open baaskist die nog niet leeg is gaat dicht (true als er een dichtging)
 function buitKistenDicht(){
   let n = 0;
@@ -65900,13 +65950,31 @@ function buitNaDood(s){
   if (pvp && !pvp.host) return;
   buitKistZet({ x: Math.round(s.x), h: s.base || terrainH(s.x), loot: buitRol(s.nando ? 'nando' : '') }, true);
 }
+function kistVan(id){ return kisten.find(k => k.id === id); }   // in Co-op heeft elke kist een vast nummer: de lijst kan per speler verschillen (na Rejoin, of een kist in een holle stam)
+let buitKistTel = 0;
 function buitKistZet(d, zend){
+  if (d.id != null && kistVan(d.id)) return kistVan(d.id);
   kistLaad(true); islotLaad();
   const k = kistMaak({ x: d.x, y: d.h, vast: true, baas: true, goud: d.loot.goud });
   k.loot = d.loot; k.verschijn = d.direct ? 0.6 : -BUIT.wacht;
   k.inhoud = buitInhoud(d.loot); k.gegeven = false;   // de vakken van het buitvenster; gegeven: het goud is uitgedeeld
+  k.id = d.id != null ? d.id : 'b' + (++buitKistTel);
   kisten.push(k);
-  if (zend && mpCoopAan()) pvpZend({ t: 'kistNieuw', x: d.x, h: d.h, l: d.loot });
+  if (zend && mpCoopAan()) pvpZend({ t: 'kistNieuw', x: d.x, h: d.h, l: d.loot, id: k.id });
+  return k;
+}
+// wie terugkomt (Rejoin) krijgt van de host hoe elke kist erbij staat: welke er zijn, open, wat eruit is, en of hij leeg is
+function kistStandUit(){
+  return kisten.filter(k => k.id != null && !k.weg && (k.loot || k.open)).map(k => k.loot
+    ? { id: k.id, x: Math.round(k.x), h: k.h, l: k.loot, o: k.open ? 1 : 0, g: k.gegeven ? 1 : 0, w: k.inhoud.map(x => x.weg ? x.rol ? 2 : 1 : 0), e: k.mpLeeg ? 1 : 0 }
+    : { id: k.id, o: 1 });
+}
+function kistStandIn(L){
+  for (const q of L || []){
+    const k = q.l ? buitKistZet({ id: q.id, x: q.x, h: q.h, loot: q.l, direct: true }, false) : kistVan(q.id); if (!k) continue;
+    k.open = !!q.o; k.openT = 9;
+    if (q.l){ k.verschijn = 1; k.gegeven = !!q.g; k.mpLeeg = !!q.e; k.inhoud.forEach((x, j) => { x.weg = !!q.w[j]; if (q.w[j] === 2) x.rol = true; }); }
+  }
 }
 // de vakken van de kist, in vaste volgorde (de index is ook de naam in de Co-op-berichten)
 function buitInhoud(L){
@@ -65960,7 +66028,7 @@ function buitPak(k, j){
   if (x.s === 'brief'){ buitBriefLees(k, x); return; }   // het briefje: alleen lezen, het blijft in de kist
   if (!buitMag(x, pvp ? pvp.mij : 0)){ buitUISchud(j, x.s === 'speer' ? buitSpeerNee(pvp ? pvp.mij : 0) : x.s === 'bijl' ? BUIT.bijlTekst.nee : x.s === 'tas' ? tasHebTekst(x.v) : x.s === 'stuk' ? kbStukNee(pvp ? pvp.mij : 0, x.v) : ''); return; }
   if (invGebruikt() + buitPlek(x) > invMax()){ buitUISchud(j, 'Bag full'); return; }   // de tas gaat niet over zijn maat (TAS)
-  if (mpCoopAan()){ const i = kisten.indexOf(k); if (pvp.host) mpcKistPak(i, j, pvp.mij); else pvpZendAan(0, { t: 'kistPak', i, j }); return; }
+  if (mpCoopAan()){ const i = k.id; if (pvp.host) mpcKistPak(i, j, pvp.mij); else pvpZendAan(0, { t: 'kistPak', i, j }); return; }
   x.weg = true; buitGeef(x, k); buitUIToon();
 }
 function buitSpeerNee(p){ return mpSpeerVechter(p) ? 'You have one.' : BUIT.speerTekst.nee; }
@@ -66099,6 +66167,7 @@ function tasHebStap(rdt){
 }
 function tasHoogste(){ return Math.max(tasNiveau(), ...TASVOND.filter(n => buitHeb(TASSEN[n].ding))); }   // mijn grootste tas: gedragen, of gevonden in de tas
 function tasKanVinden(n){ return tasHoogste() < n; }
+function tasRolNee(n){ return tasHoogste() > n ? 'You already have a better bag.' : 'You already have this bag.'; }   // in het rolvenster, bij de grijze knop
 function tasHebTekst(n){ return tasHoogste() > n ? 'You carry a bigger bag' : 'You already carry one'; }
 function tasGevonden(waar, n){
   const T = TASSEN[n];
@@ -66326,13 +66395,13 @@ function lrolWie(w){
   return zonder.length || w.tas || w.speer || w.stuk ? zonder : kan;     // een tas en Golden Opportunity heb je hooguit een keer, een tweede doet niets
 }
 // bij de host: begin een rol om w, gevonden op (x, h) door speler van. false: er valt niets te rollen, geef het gewoon
-function lrolStart(w, x, h, van){
+function lrolStart(w, x, h, van, rest){
   if (!lrolAan() || !pvp.host) return false;
   const wie = lrolWie(w);
   if (!wie.length || (wie.length === 1 && wie[0] === van)) return false;
   const m = { t: 'lrolS', id: ++lrolTel, w, r: wie, heb: pvp.spelers.filter(p => lrolHeeft(p, w)), van };
   pvpZend(m); lrolErbij(m);
-  Object.assign(lrollen[lrollen.length - 1], { x: Math.round(x), h: Math.round(h), lvl: level });
+  Object.assign(lrollen[lrollen.length - 1], { x: Math.round(x), h: Math.round(h), lvl: level, rest: !!rest });   // rest: uit een kist, dus op de grond blijft het liggen tot het shopgebied (buitRestStap)
   return true;
 }
 function lrolErbij(m){
@@ -66371,7 +66440,7 @@ function lrolKlaar(R){                                // bij de host: gooien, en
   pvpZend({ t: 'lrolU', id: R.id, win, n }); lrolUit(R.id, win, n);
   if (win == null){                                   // iedereen past: het ligt er weer, voor wie het wil
     const hier = R.lvl === level;                     // intussen een ander level: bij de host
-    losTasLeg(hier ? R.x : Math.round(world), hier ? R.h : Math.round(ph), Object.assign({}, R.w));
+    losTasLeg(hier ? R.x : Math.round(world), hier ? R.h : Math.round(ph), Object.assign({}, R.w, R.rest ? { rest: 1 } : null));
   }
 }
 function lrolUit(id, win, n){
@@ -66407,7 +66476,7 @@ function lrolToon(){
       d.querySelector('b').textContent = tas ? tas.naam : R.w.stuk ? kbStukNaam(R.w.stuk) : R.w.ward ? wardNaam(R.w.ward) : R.w.speer ? "Brother's Blade" : "Veteran's Axe";
       d.querySelector('small').textContent = R.uit ? (R.win == null ? 'Everyone passed. It is on the ground.' : R.win === mij ? 'You won it!' : mpSpelerNoem(R.win, false) + ' won it.')
         : R.r.includes(mij) ? (tas ? 'A bag with ' + tas.plekken + ' slots.' : R.w.stuk ? 'A piece of his page in your Kill Book.' : R.w.ward ? 'Bibi Shani can wake it.' : R.w.speer ? 'Duka can turn it into Golden Opportunity.' : 'Duka can turn it into Kovu.')
-        : R.w.stuk ? kbStukNee(mij, R.w.stuk) : R.w.bijl && !mpStokVechter(mij) ? 'Only a stick fighter can carry it.' : R.w.speer && !mpSpeerVechter(mij) ? 'Only a spear fighter can carry it.' : tas ? tasHebTekst(R.w.tas) + ': your team rolls.' : 'You already have one: your team rolls first.';
+        : R.w.stuk ? kbStukNee(mij, R.w.stuk) : R.w.bijl && !mpStokVechter(mij) ? 'Only a stick fighter can carry it.' : R.w.speer && !mpSpeerVechter(mij) ? 'Only a spear fighter can carry it.' : tas ? tasRolNee(R.w.tas) : 'You already have one: your team rolls first.';
       const wie = d.querySelector('.lrolwie');
       for (const p of pvp.spelers){
         const r = document.createElement('span'), mag2 = R.r.includes(p), k = R.k[p];
@@ -66419,6 +66488,10 @@ function lrolToon(){
       if (mag) for (const [t, k] of [['Roll', 1], ['Pass', 0]]){
         const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.className = k ? 'rol' : 'pas';
         b.onclick = () => { lrolKies(R.id, k); cv.focus(); };
+        d.querySelector('.lrolknop').appendChild(b);
+      }
+      else if (!R.uit && !R.r.includes(mij) && pvp.spelers.includes(mij)){   // je mag niet mee: je ziet wel wat er viel, met een grijze knop (de reden staat erboven)
+        const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Roll'; b.className = 'rol'; b.disabled = true;
         d.querySelector('.lrolknop').appendChild(b);
       }
       d.lrolR = R; el.appendChild(d);
@@ -76364,7 +76437,7 @@ function arnHostStap(dt){
       if (A.chT >= ARN_COOP.chaserNa + A.chasers * ARN_COOP.chaserTussen) arnChaserSpawn(A.chasers++);
     }
     const alles = A.poortenUit >= 3 && (A.r !== 3 || A.chasers >= ARN_COOP.chasers.length);
-    if (alles && !A.lijst.some(arnLeeft) && pvp.spelers.some(p => !mpcDood(p))){
+    if (alles && !A.lijst.some(arnLeeft) && !bandieten.some(o => o.mpHulp && mpcLeeft(o)) && pvp.spelers.some(p => !mpcDood(p))){
       mpcGoudIedereen(MPC.rondeGoud, 'arena round won', { team: true });
       pvpZend({ t: 'arnW', r: A.r }); arnWin(A.r);
     }
@@ -85351,9 +85424,10 @@ function kooiFluitRoep(s, naarJe){
   const r = KOOI_ROEPLIJN[(s.roepNr || 0) % KOOI_ROEPLIJN.length]; s.roepNr = (s.roepNr || 0) + 1;   // om de beurt, geen toeval
   s.roepTekst = r.tekst; banStemSpeel(r.snd(), KOOI_ROEP_VOL);
   if (dead || s.mijnBan.length >= KOOI_BANG.maxBan) return;
-  const bx = s.x - naarJe * (W / viewZoom()) * 0.62;      // uit de rand van het beeld achter hem
+  let bx = s.x - naarJe * (W / viewZoom()) * 0.62;        // uit de rand van het beeld achter hem
+  if (mpCoopAan()) bx = Math.max(endWall() + 220, Math.min(cliffAt().wall - 220, bx));   // Co-op: binnen de map, want hij moet dood voor de ronde om is
   const b = makeBandiet(bx, bx > playerX() ? 1 : -1, false, false, false, false, false, null, null);
-  b.base = terrainH(bx); bandieten.push(b); s.mijnBan.push(b);
+  b.base = terrainH(bx); b.mpHulp = true; bandieten.push(b); s.mijnBan.push(b);   // mpHulp: telt mee in de ronde (mpcLevend), maar geeft geen goud of punten: de kooiman blijft roepen
 }
 function kooiBangStap(s, dt, plats, cliff){
   if (s.verblind > 0){                                    // blind van het stof (KOOI_BLIND): heen en weer, zonder kooi
@@ -106558,8 +106632,9 @@ function beeldWacht(){
   }
   if (++beeldWachtN < BEELDWACHT.elk) return;
   beeldWachtN = 0;
-  const r = cv.parentElement.getBoundingClientRect(), d = dprCap();
-  const scheef = Math.abs(r.width - W) > 1 ? 'breedte ' + Math.round(W) + ' en niet ' + Math.round(r.width)
+  const r = cv.parentElement.getBoundingClientRect(), d = beeldDpr(r), vast = beeldVast();
+  const scheef = vast ? (W !== BEELDVAST.w || H !== BEELDVAST.h || Math.abs(d - DPR) > 0.001 ? 'vast beeld ' + Math.round(W) + 'x' + Math.round(H) + ' op ' + DPR + ' en niet ' + d : '')
+    : Math.abs(r.width - W) > 1 ? 'breedte ' + Math.round(W) + ' en niet ' + Math.round(r.width)
     : Math.abs(r.height - H) > 1 ? 'hoogte ' + Math.round(H) + ' en niet ' + Math.round(r.height)
     : Math.abs(d - DPR) > 0.001 ? 'resolutie ' + DPR + ' en niet ' + d
     : (cv.width !== Math.round(W * DPR) || cv.height !== Math.round(H * DPR)) ? 'doek ' + cv.width + 'x' + cv.height + ' bij ' + Math.round(W) + 'x' + Math.round(H) + ' op ' + DPR
@@ -106569,7 +106644,7 @@ function beeldWacht(){
 // terug in beeld (een ander tabblad, het deksel weer open): de maat en de resolutie opnieuw opmeten
 document.addEventListener('visibilitychange', () => { if (!document.hidden) beeldWachtN = BEELDWACHT.elk; });
 function safeLoop(now){
-  try { beeldWacht(); } catch (e) {}
+  try { beeldVastStap(); beeldWacht(); } catch (e) {}
   const meterT0 = performance.now();
   const rdt = lusVorigNu ? Math.max(0, Math.min((now - lusVorigNu) / 1000, 0.1)) : 0;
   lusVorigNu = now; lusNetGedaan = false;
@@ -122807,6 +122882,7 @@ function mpHerinStuur(pe, p, oud){
                  w: pvp.wapen[p] || null, vu: oud.vu ? 1 : undefined, br: pvp.broek[p] || null,   // zijn wapen en outfit uit de lobby: zonder speelde een stokspeler na een refresh met de speer
                  mis: C.mis ? C.mis.map(M => [M.i, M.p, M.st, M.d, M.d != null ? mpSpelerNoem(M.d) : '']) : undefined, mv: C.misVan,   // de Mystery Mission (MIS), en wie hem kocht
                  r: C.ronde, s: C.score, k: C.kills, f: C.fase, v: mpcVersieNu, ws: mpcWachtWakker ? 1 : 0, kvEp: C.kivEp || null, pat: C.patTot ? [C.patVan, C.patTot] : null,
+                 kst: kistStandUit(),               // de kisten zoals ze nu staan
                  wk: C.inWinkel && !mk ? { g: !!C.winkelGeheim, kv: C.winkelKiv || null } : null,
                  wijk: wijkAan() ? { cp: wijkS.cp, van: wijkS.van, g: wijkS.gevallen, tr: wijkS.truc ? 1 : 0, s: wijkS.soort } : undefined,   // The Back Streets: het laatste stuk, het trucje en het paneel dat er staat
                  markt: mk ? 1 : undefined, sl: pvp.slangen || undefined, kl: mk ? C.wkKlaar : undefined, sv: mk ? [shaniWaar.voorraad, shaniWaar.kort] : undefined });   // het marktplein: wie Ready is en wat Shani heeft
@@ -122848,7 +122924,7 @@ function mpTerugStart(m){
   if (Array.isArray(m.pat)){ C.patVan = m.pat[0] | 0; C.patTot = m.pat[1] | 0; }   // de ingehuurde patrouilles (PATROUILLE)
   if (m.wk){ C.winkelGeheim = !!m.wk.g; C.winkelKiv = m.wk.kv || null; C.winkelStraks = true; }   // de anderen zijn in de winkel
   const R = kijkerIk() ? null : mpTerugLees();
-  pvp.herin = { st: R && R.st && R.run && R.run === pvp.run ? R.st : null, mis: m.mis, mv: m.mv };
+  pvp.herin = { st: R && R.st && R.run && R.run === pvp.run ? R.st : null, mis: m.mis, mv: m.mv, kst: m.kst };
   mpCoopHud();
 }
 // geladen: mijn spullen terug, naast een levende teamgenoot, en weer neer als ik dood was
@@ -122856,6 +122932,7 @@ function mpTerugNaLos(){
   const H = pvp.herin; pvp.herin = null;
   const C = pvp.coop; if (!C) return;
   const st = H && H.st;
+  if (H) kistStandIn(H.kst);
   if (kijkerIk()){ kijkerStap(); mpCoopHud(); return; }   // een toeschouwer: geen spullen en geen plek
   if (st){
     C.goud = Math.max(0, st.goud | 0);
@@ -125838,7 +125915,7 @@ function mpcLevend(){
   let n = 0, boven = 0, balkon = 0;
   for (const q of MPC_LIJSTEN){
     if (q.los) continue;
-    for (const o of q.l()) if (o.mpSoort && mpcLeeft(o)){ n++; if ((o.base || 0) > 200) boven++; if (o.mpBalkon) balkon++; }
+    for (const o of q.l()) if ((o.mpSoort || o.mpHulp) && mpcLeeft(o)){ n++; if ((o.base || 0) > 200) boven++; if (o.mpBalkon) balkon++; }
   }
   // The Raid: een beest dat nog uit zijn kooi stapt (raidKooiOpen, dkLos na ruim een seconde) telt al mee, anders is de
   // ronde om voor hij buiten is en loopt hij de pauze of de winkel in
@@ -126015,14 +126092,14 @@ function mpcBuitKrijg(k, x, h){
 // beslist: wie het eerst E drukt (de host zelf meteen, een gast met kistVraag), en iedereen hoort met kistOpen wie het
 // was; bij de rest gaat het deksel ook open, leeg. Een gast die te laat was hoort kistNee
 function mpcKistE(k){
-  const i = kisten.indexOf(k);
+  const i = k.id;
   if (pvp.host){ mpcKistNeem(i, pvp.mij, k.wrik); return; }
   k.mpWacht = true; k.mpWachtT = performance.now();
   pvpZendAan(0, { t: 'kistVraag', i, f: k.wrik ? 1 : 0 });   // f: open gewrikt, dan ook met vijanden in leven
   setTimeout(() => { if (k.mpWacht && !k.open) k.mpWacht = false; }, 3000);   // geen antwoord: weer te proberen
 }
 function mpcKistNeem(i, p, wrik){
-  const k = kisten[i]; if (!k) return;
+  const k = kistVan(i); if (!k) return;
   if (k.loot && !k.open && !wrik && buitVijandenLeven()){ if (p === pvp.mij) flashHint('Defeat the enemies first', 1800); else pvpZendAan(p, { t: 'kistVast', i }); return; }   // BUIT
   if (k.open){
     if (k.loot){ if (p !== pvp.mij) pvpZendAan(p, { t: 'kistOpen', i, p }); else buitUIOpen(k); return; }   // al open: alleen het venster
@@ -126033,14 +126110,14 @@ function mpcKistNeem(i, p, wrik){
   mpcKistOpen(i, p);
 }
 function mpcKistOpen(i, p){
-  const k = kisten[i]; if (!k) return;
+  const k = kistVan(i); if (!k) return;
   k.mpWacht = false;
   if (k.open){ if (k.loot && p === pvp.mij) buitUIOpen(k); return; }
   kistOpenBeeld(k);
   if (!k.geheim || p === pvp.mij) banStemSpeel(houtRaakSnd, 0.5);   // de geheime kist van de haven verraadt niets aan de anderen
   if (k.loot){                                      // de baaskist (BUIT): het goud voor iedereen, het venster voor wie hem opende
     const eerst = !k.gegeven;
-    if (eerst){ buitGoud(k); k.gegeven = true; }
+    if (eerst){ buitGoud(k); k.gegeven = true; buitRolStart(k, p); }
     if (p === pvp.mij) buitUIOpen(k);
     else if (eerst && Math.abs(world - k.x) < W) flashHint((pvp.spelers.length > 2 ? mpSpelerNoem(p, true) : 'Your teammate') + ' opened ' + buitKistNaam(k), 2500);
     return;
@@ -126056,16 +126133,28 @@ function mpcKistOpen(i, p){
 }
 // een vak uit de baaskist (BUIT): de host beslist (wie het eerst vraagt, de bijl alleen met de stokken) en iedereen hoort
 // het met kistPakt; wie te laat was hoort kistPakNee
+// waar het team om rolt (LROL): een amulet, een gevonden tas (TASDROP), Brother's Blade, Veteran's Axe (Kovu) en een stuk van een bladzijde
+function buitRolDing(x){
+  return x.s === 'ward' ? { ward: wardNieuw(x.v) } : x.s === 'bijl' ? { bijl: 1 } : x.s === 'speer' ? { speer: 1 } : x.s === 'stuk' ? { stuk: x.v } : x.s === 'tas' && TASDROP[x.v].rol ? { tas: x.v } : null;
+}
+// de kist gaat open: de host begint meteen een rol om alles waar het team om rolt, zoals in WoW (Tom, 31-12-2026). Niemand hoeft er dus op te
+// klikken; wie al zo'n tas had kon dat niet eens, en dan ging de kist weg met de tas erin. Kan niemand iets met het ding, dan blijft het in de kist
+function buitRolStart(k, p){
+  if (!pvp.host || !lrolAan()) return;
+  k.inhoud.forEach((x, j) => {
+    const w = !x.weg && buitRolDing(x); if (!w || !lrolStart(w, k.x, k.h, null, true)) return;
+    pvpZend({ t: 'kistPakt', i: k.id, j, p, rol: 1 }); mpcKistPakt(k.id, j, p, true);
+  });
+}
 function mpcKistPak(i, j, p){
-  const k = kisten[i], x = k && k.inhoud && k.inhoud[j]; if (!x || x.s === 'brief') return;   // het briefje pakt niemand
+  const k = kistVan(i), x = k && k.inhoud && k.inhoud[j]; if (!x || x.s === 'brief') return;   // het briefje pakt niemand
   if (!buitMag(x, p)){ if (p === pvp.mij) buitUISchud(j, x.weg ? 'Taken' : x.s === 'tas' ? tasHebTekst(x.v) : x.s === 'speer' ? buitSpeerNee(p) : x.s === 'stuk' ? kbStukNee(p, x.v) : BUIT.bijlTekst.nee); else pvpZendAan(p, { t: 'kistPakNee', i, j }); return; }
-  // een amulet, een gevonden tas (TASDROP), Golden Opportunity of Veteran's Axe (Kovu): het team rolt erom (LROL), het vak is dan leeg
-  const w = x.s === 'ward' ? { ward: wardNieuw(x.v) } : x.s === 'bijl' ? { bijl: 1 } : x.s === 'speer' ? { speer: 1 } : x.s === 'stuk' ? { stuk: x.v } : x.s === 'tas' && TASDROP[x.v].rol ? { tas: x.v } : null, rol = !!(w && lrolStart(w, k.x, k.h, p));
+  const w = buitRolDing(x), rol = !!(w && lrolStart(w, k.x, k.h, p, true));   // zou al gerold zijn bij het openen (buitRolStart); hier voor wie er later pas een kan gebruiken
   pvpZend({ t: 'kistPakt', i, j, p, rol: rol ? 1 : 0 });
   mpcKistPakt(i, j, p, rol);
 }
 function mpcKistPakt(i, j, p, rol){
-  const k = kisten[i], x = k && k.inhoud && k.inhoud[j]; if (!x || x.weg) return;
+  const k = kistVan(i), x = k && k.inhoud && k.inhoud[j]; if (!x || x.weg) return;
   x.weg = true;
   if (rol) x.rol = true;                              // de winnaar krijgt het van de rol (lrolUit)
   else if (p === pvp.mij) buitGeef(x, k);
@@ -126140,6 +126229,7 @@ function mpcHostStap(dt){
   jasVredeStap();                                     // Ishmul: de dadelverkoper in de Water Court (level.dadelVerkoper)
   mpcKillKijk();
   mpcLijkStap(dt);
+  buitRestStap();                                     // iedereen in het shopgebied: de restjes uit de kisten weg
   wcHostStap();                                       // de Water Court (Ishmul): Kivuli's klok, en terug als iedereen er is
   if (mpcKaart().karavaan){ kvCoopHostStap(dt, C); return; }   // The Caravan: geen rondes, de winkel en dan de karavaan (KV)
   if (C.fase === 'winkel') return;                    // in de winkel: wachten op Ready van allebei (mpcWinkelKlaar)
@@ -126149,7 +126239,7 @@ function mpcHostStap(dt){
   if (mpcKaart().heist && C.fase !== 'naarWinkel'){ heistHostStap(dt, C, R); return; }   // The Heist: een karavaan per ronde (HEIST)
   if (C.fase === 'naarWinkel'){                       // nog even op straat, dan allemaal naar de winkel
     C.klok -= dt;
-    if (C.klok <= 0 && buitNietLeeg()){               // eerst de baaskist leeg, dan pas naar Duka (BUIT)
+    if (C.klok <= 0 && buitWacht()){                  // eerst de baaskist leeg, dan pas naar Duka (BUIT)
       if (!C.kistWacht){ C.kistWacht = true; mpcBanner('Empty ' + buitKistNaam(kisten.find(k => k.loot && !k.weg && !buitLeeg(k))) + ' first', 2.5); }
       C.klok = 0.5; return;
     }
@@ -126689,11 +126779,12 @@ function mpCoopOntvang(m){
   if (m.t === 'kistOpen'){ if (!pvp.host) mpcKistOpen(m.i, m.p); return true; }
   if (m.t === 'kistPak'){ if (pvp.host) mpcKistPak(m.i, m.j, m.p); return true; }      // een vak uit de baaskist (BUIT)
   if (m.t === 'kistPakt'){ if (!pvp.host) mpcKistPakt(m.i, m.j, m.p, !!m.rol); return true; }
-  if (m.t === 'kistPakNee'){ const k = kisten[m.i], x = k && k.inhoud && k.inhoud[m.j]; if (buitUI === k) buitUISchud(m.j, x && x.weg ? 'Taken' : BUIT.bijlTekst.nee); return true; }
+  if (m.t === 'kistPakNee'){ const k = kistVan(m.i), x = k && k.inhoud && k.inhoud[m.j]; if (buitUI === k) buitUISchud(m.j, x && x.weg ? 'Taken' : BUIT.bijlTekst.nee); return true; }
   if (m.t === 'kistDicht'){ if (!pvp.host) buitKistenDicht(); return true; }   // een nieuwe ronde: open baaskisten dicht (BUIT)
-  if (m.t === 'kistVast'){ const k = kisten[m.i]; if (k){ k.mpWacht = false; if (k.loot && !k.open && !dead && kistBij() === k){ kistWrikStart(k); return true; } } flashHint('Defeat the enemies first', 1800); return true; }   // de host telt nog vijanden: dan wrikt de gast hem open zoals de host (zijn eigen telling liep achter)
-  if (m.t === 'kistNieuw'){ if (!pvp.host) buitKistZet({ x: m.x, h: m.h, loot: m.l }, false); return true; }   // de baaskist (BUIT)
-  if (m.t === 'kistNee'){ const k = kisten[m.i]; if (k){ k.mpWacht = false; if (!k.open) kistOpenBeeld(k); } flashHint('Too late: the chest is already open', 2500); return true; }
+  if (m.t === 'kistVast'){ const k = kistVan(m.i); if (k){ k.mpWacht = false; if (k.loot && !k.open && !dead && kistBij() === k){ kistWrikStart(k); return true; } } flashHint('Defeat the enemies first', 1800); return true; }   // de host telt nog vijanden: dan wrikt de gast hem open zoals de host (zijn eigen telling liep achter)
+  if (m.t === 'kistNieuw'){ if (!pvp.host) buitKistZet({ id: m.id, x: m.x, h: m.h, loot: m.l }, false); return true; }
+  if (m.t === 'kistLeeg'){ const k = kistVan(m.i); if (k && !pvp.host){ k.gegeven = true; k.mpLeeg = true; if (buitUI === k) buitUIToon(); } return true; }   // leeg, of het hele team is in het shopgebied (buitRestStap)   // de baaskist (BUIT)
+  if (m.t === 'kistNee'){ const k = kistVan(m.i); if (k){ k.mpWacht = false; if (!k.open) kistOpenBeeld(k); } flashHint('Too late: the chest is already open', 2500); return true; }
   if (m.t === 'geef'){ mpcGoudErbij(m.n, pvp.spelers.length > 2 ? 'from ' + mpSpelerNoem(m.p, true) : 'from your teammate'); return true; }
   if (m.t === 'winkel'){ if (!pvp.host){ C.wcArena = !!m.ar; C.kt = !!m.kt; C.winkelGeheim = !!m.g; C.winkelKiv = m.kv || null; C.winkelVersie = m.v || null; if (laadWacht) C.winkelStraks = true; else mpcWinkelIn(m.g, m.kv); } return true; }
   if (m.t === 'kivep'){ if (marktNu() && C.kivEp && C.kivEp.gestart) return true; C.kivEp = { i: m.i, kv: m.kv }; if (marktNu() && vhStartLv === level) marktKiv(); return true; }   // Kivuli in een level: wat de host besliste (mpEpKivStart)
@@ -127641,7 +127732,7 @@ function mpcWinkelIn(geheim, kv){
   if (kiv.tempel && kiv.mijnUI && winkelUIAan) winkelUIDicht();   // de mantel van Kivuli bij de tempel gaat niet mee de winkel in
   if (geheim) kistReset(true);                        // de kist in de achterkamer is bij elk geheim bezoek weer dicht en vol
   misWinkel();                                        // een mislukte missie uit het questlog (MIS)
-  C.fase = 'winkel'; C.inWinkel = true; C.wkKlaar = {}; C.mijnKlaar = false; mpcKeus = null; mpcLaatste = null; C.vertrek = null;
+  C.fase = 'winkel'; C.inWinkel = true; C.restWeg = false; C.wkKlaar = {}; C.mijnKlaar = false; mpcKeus = null; mpcLaatste = null; C.vertrek = null;
   C.doodT = {}; C.symbolen = []; C.reviveRust = {};
   for (const p of pvp.spelers) C.reviveRust[p] = C.t + 3;
   for (const t of tonnen) if (t.revive) t.weg = true;
@@ -130084,7 +130175,7 @@ function fsKnoppen(){
   const rij = document.getElementById('fsmode');
   if (rij) rij.style.display = fsKan() ? '' : 'none';
   const rij2 = document.getElementById('fsruim');
-  if (rij2) rij2.style.display = fsKan() ? '' : 'none';
+  if (rij2) rij2.style.display = fsKan() && !beeldVast() ? '' : 'none';   // met het vaste beeld ziet iedereen evenveel: niets te kiezen
 }
 function fsWijzig(){
   if (!fsAan()){
