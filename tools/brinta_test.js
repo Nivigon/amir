@@ -118,7 +118,7 @@ const srv = http.createServer((q, r) => {
       // oprapen
       const b = stel(4); b.zak = 'grond'; b.zakX = b.x - 2 * A; b.zakVol = true; world = w0 - 6 * A; let t = 0; while (b.anim !== 'buk' && t < 6){ tik(); t += 1 / 60; } uit.buk = [b.anim, +(Math.abs(b.x - b.zakX) / A).toFixed(2), briOpen(b)]; t = 0; while (b.zak !== 'riem' && t < 5){ tik(); t += 1 / 60; } uit.opgeraapt = [b.zak, +t.toFixed(2)]; world = w0; return uit; });
     console.log('      ', JSON.stringify(r));
-    zeg(r.staan.eraf === 1 && r.ver.eraf === 1 && r.staan.los > 0.9, 'de zak raakt wie blijft staan, na ruim een seconde waarschuwing'); zeg(r.spring.eraf === 0 && r.gebukt.eraf === 0, 'eroverheen springen of bukken helpt'); zeg(r.ver.vlucht < 0.75, 'hij gaat hard: 6,5 Amir in ' + r.ver.vlucht + ' s'); zeg(r.staan.slang && r.spring.slang, 'altijd komt de slang eruit');
+    zeg(r.staan.eraf === 1 && r.ver.eraf === 1 && r.staan.los > 0.9, 'de zak raakt wie blijft staan, na ruim een seconde waarschuwing'); zeg(r.spring.eraf === 0 && r.gebukt.eraf === 0, 'eroverheen springen of bukken helpt'); zeg(r.ver.vlucht < 0.95, 'hij gaat hard: 6,5 Amir in ' + r.ver.vlucht + ' s'); zeg(r.staan.slang && r.spring.slang, 'altijd komt de slang eruit');
     zeg(r.onderbroken[0] === 2 && r.naast < 0.3, 'een klap tijdens het uithalen telt dubbel en de zak valt bij haar'); zeg(r.buk[0] === 'buk' && r.buk[2] && Math.abs(r.buk[1] - 0.6) < 0.05 && Math.abs(r.opgeraapt[1] - 1.2) < 0.1, 'ze raapt hem op in 1,2 s en is dan open');
   }
   if (wil2('storm')){

@@ -38,8 +38,8 @@ Hetzelfde veld met de rest van haar gevecht. Test 1 verandert er niet door: alle
 komen uit `brinta2.json` (`briLaad2`, `briB`, `briIm`), die Test 1 niet laadt. Een animatie vervangen: nieuwe beelden en `anims` in dat bestand
 (`bouw/ani6.py`, `ani7.py`, `export2.py` in de projectmap); de code kent alleen `w_105` (de zak gaat los), `n_24` (begin van de lus) en `raak`.
 
-- **De worp**: 1,1 s losrukken en uithalen (dubbel, de zak valt dan bij haar), dan vliegt de zak hard (13 Amir per seconde) en vlak op borsthoogte op je af,
-  tot 7 Amir ver (Tom, 31-12-2026: harder, minder boog, verder; het is een schadeworp). Raak: 1 leven, hij valt voor je voeten. Bukken en springen helpen;
+- **De worp**: 1,1 s losrukken en uithalen (dubbel, de zak valt dan bij haar), dan vliegt de zak stevig (8,5 Amir per seconde) en met een lichte boog op borsthoogte op je af,
+  tot 7 Amir ver (Tom, 31-12-2026: harder, minder boog, verder; 13 en helemaal vlak was te hard; het is een schadeworp). Raak: 1 leven, hij valt voor je voeten. Bukken en springen helpen;
   mist hij, dan landt hij 1,6 Amir achter je en komt de slang daar vandaan.
 - **Vastbranden** (idee van Tom, `briBrand`): raakt de uitval je op de grond, dan zit je 1,2 s vast. Een kwart leven meteen en drie keer een kwart erna,
   samen een leven. Elke druk op de aanvalstoets scheelt 0,12 s. De slang komt intussen dichterbij, maar bijt pas als je los bent. In de lucht geraakt is een gewone klap.

@@ -75040,7 +75040,7 @@ const BRI = {
   zet2: { brand: 1.2, storm: 1, stormS: 2, schijn: 1, zakS: 1 },
   schuif2: [['brand', 'Stuck to the iron (s, 0 off)', 0, 3, 0.1], ['storm', 'Charge (0 off, 1 on)', 0, 1, 1], ['stormS', 'Lives lost to the charge', 0.5, 3, 0.5],
             ['schijn', 'Fake lunge (0 off, 1 on)', 0, 1, 1], ['zakS', 'Lives lost to the pouch', 0, 2, 0.5]],
-  brandTik: 0.25, brandDruk: 0.12, stormVan: 3, stormTot: 6.5, wijk: 1.3, versuft: 2, gooiV: 13, gooiVer: 9, gooiDoor: 1.6, gooiTot2: 7, jaagVer: 2.9, snel: 0.85, snelRust: 0.75, zak2: 0.24,
+  brandTik: 0.25, brandDruk: 0.12, stormVan: 3, stormTot: 6.5, wijk: 1.3, versuft: 2, gooiV: 8.5, gooiBoog: 0.16, gooiVer: 9, gooiDoor: 1.6, gooiTot2: 7, jaagVer: 2.9, snel: 0.85, snelRust: 0.75, zak2: 0.24,
   zicht: 6.5, slaat: 2.05, wacht: 2.7, vol: 0.78,  // ziet je; begint haar uitval binnen; zo ver blijft ze staan tot ze weer mag; dichter bij Amir stapt ze niet
   hang: [0, 0.12, 0.28], pauze: [0.9, 1.3, 1.8], pauzeSlang: 1.5,   // knikkerzakken (s): extra aanloop, de rust na een aanval, en zoveel keer langer als haar slang los is
   dik: 0.06, onder: 0.76, boven: 0.5, punt: 0.06,  // het merk is zo dik (hoogte) en steekt zo ver voorbij de tekening; het raakt nooit lager dan onder (bukken werkt
@@ -75327,17 +75327,17 @@ function briLoopOver(s){                           // de storm loopt haar eigen 
   if (Math.abs(q.x - (s.x + s.face * 0.3 * reinaA())) > 0.4 * reinaA()) return;
   briSlangNaar(q, 'plat'); q.platT = BRI.versuft; q.flash = 0.12; q.duwV = s.face * reinaA() * 2; andreStof(q.x, 6, s.face * 60, 0.9, q.base); briKlink('raak', 0.4); briKlink('sis', 0.4);
 }
-function briGooi2(s){                              // hard en vlak recht op Amir af (Tom, 31-12-2026); mist hij, dan landt hij een eind achter hem
+function briGooi2(s){                              // stevig en met een lichte boog op Amir af (Tom, 31-12-2026); mist hij, dan landt hij een eind achter hem
   const A = reinaA(), van = s.x + s.face * briData2.hand[0] * A, ad = Math.max(1, (playerX() - s.x) * s.face / A);
   briGooi(s, Math.min(BRI.gooiVer, ad + BRI.gooiDoor)); const v = s.zakVl; v.twee = true; v.van = van; v.h0 = briData2.hand[1];
   if ((v.naar - v.van) * s.face < 0) v.van = v.naar;
   const weg = Math.abs(v.naar - v.van) / A; v.T = Math.max(0.1, weg / BRI.gooiV); v.vlak = Math.min(0.9, Math.max(0.2, (ad - briData2.hand[0]) / Math.max(0.1, weg)));   // tot bij Amir blijft hij op borsthoogte
   briKlink('zwiep', 0.6); shake = Math.max(shake, 0.06); andreStof(s.x + s.face * 0.3 * A, 5, s.face * 80, 0.9, s.base);
 }
-function briZakHoogte(v){                          // in Amir: vlak tot bij je, daarna valt hij
+function briZakHoogte(v){                          // in Amir: een lichte boog tot bij je, op borsthoogte, daarna valt hij
   const q = Math.min(1, v.t / v.T); if (!v.twee) return 0.75 * (1 - q) + Math.sin(q * Math.PI) * 0.45;
   if (v.raak) return v.h0 * (1 - q * q);
-  const k = Math.min(1, q / v.vlak), n = Math.max(0, (q - v.vlak) / (1 - v.vlak)); return (v.h0 - 0.05 * k * k) * (1 - n * n);
+  const k = Math.min(1, q / v.vlak), n = Math.max(0, (q - v.vlak) / (1 - v.vlak)); return (v.h0 - 0.05 * k * k + Math.sin(k * Math.PI) * BRI.gooiBoog) * (1 - n * n);
 }
 function briZakRaak(s, v){                         // de zak raakt je: een leven, en hij valt voor je voeten
   if (v.raak || dead) return;
