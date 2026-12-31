@@ -84,3 +84,10 @@ kiest bovenaan de speler, de datum en de map, en schrijft in **Jouw reden** waar
 
 Een nieuw winkelding of een nieuwe move: kopieer een rij binnen de tabel en vul Onderdeel, Soort, Wapen, Telt vanaf, Code (de `k` uit `MPC_WINKEL`)
 en Meet in: `m:` move, `e:` effect, `r:` raakMet (met `*` erachter voor alles wat zo begint), `u:` upgrade op een move, `k` alleen kopen, `-` alleen bezit.
+
+## Het scherm na het inloggen (START_KLAAR, 31-12-2026)
+
+Na zijn naam ziet een tester eerst `#menuKlaar` (`startKlaarToon`): het spel haalt ongeveer 200 MB op, zorg voor wifi, met een balk die
+de plaatjes telt (`laadOpen`, `laadGedaan`). Het laden begint al als de pagina opengaat; dit scherm haalt ook The First Hunt alvast binnen als
+die nog open staat. Wachten hoeft niet. De knoppen fullscreen en venster vervangen het kaartje `#fsvraag` voor deze keer. Bij het
+Chromebook-profiel herlaadt de pagina, daarna komt het scherm alsnog (`START_KLAAR.key` in sessionStorage).

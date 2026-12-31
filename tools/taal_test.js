@@ -68,7 +68,7 @@ const srv = http.createServer((q, r) => {
   const WIJK_N = await p.evaluate(() => WIJK_LEVELS.length);
   for (let i = 0; i < WIJK_N; i++){
     const w = 'straat ' + (i + 1), m = i === WIJK_N - 1 ? 'nightmare' : 'normal';
-    await p.evaluate(([i, m]) => { if (pvp) mpNaarLobby(); wijkModusZet(m); wijkSpeel(i); }, [i, m]); await wacht(400);
+    await p.evaluate(([i, m]) => { if (pvp) mpNaarLobby(); wijkModusOpen = () => true; wijkModusZet(m); wijkSpeel(i); }, [i, m]); await wacht(400);
     await scherm(w + ': het startpaneel', ['#wijkui']); if (!i) await foto('paneel_start');
     await p.evaluate(() => document.getElementById('wijkga').click()); await wacht(900);
     await scherm(w + ': het laadscherm', ['#laad']);
