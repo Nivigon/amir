@@ -58,7 +58,7 @@ const srv = http.createServer((q, r) => { const p = path.join(ROOT, decodeURICom
     const muur = o => p.evaluate(async ({ af, hoog, op, kant = -1, foto }) => {
       const raf = () => new Promise(requestAnimationFrame), d = (t, key) => window.dispatchEvent(new KeyboardEvent(t, { key, bubbles: true })), A = islotA(), t = level.terraces[0];
       const tot = async (f, s = 4) => { const t0 = performance.now(); while (!f() && performance.now() - t0 < s * 1000){ invuln = 9; await raf(); } return !!f(); };
-      paused = false; pvp.coop.klok = 1e9; for (const q of level.spawns) q.used = true; if (level.hinder) level.hinder.length = 0; for (const l of MPC_LIJSTEN) l.l().length = 0; godMode = true;
+      paused = false; pvp.coop.klok = 1e9; for (const q of level.spawns) q.used = true; if (level.hinder) level.hinder.length = 0; hinderUit(); for (const l of MPC_LIJSTEN) l.l().length = 0; godMode = true;
       await tot(() => !vsVast() && !rol); vsReset(); vsKool.length = 0; jump = null; vsLading = vsPunMax();
       const voor = kant < 0 ? t.r : t.l, zet = () => { world += (op ? (t.l + t.r) / 2 : voor - kant * af * A) - playerX(); }; zet(); ph = op ? t.h : 0; pvh = 0; onGround = true; facing = kant; for (let i = 0; i < 40; i++) await raf();
       zet(); const h0 = ph; facing = kant; d('keydown', 'ArrowUp'); await tot(() => jump && jump.phase === 'air' && (ph - h0 >= hoog * CHAR_H || pvh < 0)); zet(); facing = kant; const ph1 = ph; d('keydown', 'f'); await raf(); d('keyup', 'f'); d('keyup', 'ArrowUp');
