@@ -33,8 +33,8 @@ watermolen (het rad draait door een gleuf in de kade), en rechts weer een rechte
 - **De muur rechts** (`hvWalRechts`) is dezelfde muur, gespiegeld om `HAVEN.wal.spiegel`, met zijn eigen rode kist, luifel en deur (`hvDeur[1]`). De kade loopt er tot de hoek overheen, en je springt er van de luifel doorheen omhoog.
   De geheime ruimte ligt achter de muur van de kade en is gelijk gebleven.
 - **De watergleuf** (`HAVEN.goot`, `hvGoot`) is de goot van The Dye Yard op x 28,62. Alleen daar ga je met twee keer omlaag door de kade.
-- **De helling** (`HAVEN.rand`, Tom, 31-12-2026): links buigt de kade 0,36 Amir af naar de boot, en de vloer buigt mee. `hvKadeZak(a)` is de enige bron: de tekening (`hvKadeRand`), de vloer van de vijanden
-  (`vloerBij`) en die van Amir (`hvPlats`, smalle opstapjes) lezen hem alle drie. Links van de rand loopt hij in de steven met een vloeiende bocht door tot op het dek (`op`), zonder knik bij de rand.
+- **Het eind van de kade** (`HAVEN.rand`, Tom, 31-12-2026): links buigt de kade 0,14 Amir af, en de vloer buigt mee. `hvKadeZak(a)` is de enige bron: de tekening (`hvKadeRand`), de vloer van de vijanden
+  (`vloerBij`) en die van Amir (`hvPlats`, smalle opstapjes) lezen hem alle drie. Bij de rand houdt de kade op. Een onzichtbare helling door de steven heeft een avond live gestaan: iedereen liep dan door het hout heen, en Tom keurde dat af.
   Amir volgt de lijn precies (`hvOpKade` in `vhVolg`); de treden alleen gaven stapjes van een paar punten en dat liep niet lekker (Tom, 31-12-2026).
   `hvOpHelling` en `hvOpMax` zeggen de gewone looptests dat dit geen rand en geen wand is. Een stenen randje (`hvRandSteen`, in `hvVoor`) loopt voor de voetzolen langs: `steen` hoger dan 0,12 verbergt de hele voet.
   Wie aan dek vlak voor de kade staat zet zijn voorste voet achter de kade: `hvEindVang` bewaart dat stukje kade voor de personages, `hvEindTerug` zet het terug.
@@ -42,12 +42,15 @@ watermolen (het rad draait door een gleuf in de kade), en rechts weer een rechte
 - **Zwarte voorlaag** (`HAVEN.voor`, aan het eind van `hvVoor`): silhouetten van de spullen van de haven, met de schuif van `VHV.par`. Alleen bij de twee muren: losse palen midden voor de steiger lazen als zwarte stompen.
 - **De rand van het level** (`rand`) telt in pixels, de haven in Amir: op een groot scherm hield `rand: 2000` hem rechts tegen. Nu 6000; `loop` is de echte grens.
 - **De boot.** Aan dek (`hvAanDek`) komt de zijkant van de boot voor zijn voeten langs (`boot_voor`, in `hvVoor`), het meest bij de boeg en de steven.
-  Elke kant heeft een uitgang (Tom, 31-12-2026): rechts loop je de helling op naar de kade, links stap je over de lage boeg op de blauwe kist en zo op de steiger. De voorkant is dicht: twee keer omlaag doet op het dek niets, Tom wil dat niet in een gevecht.
-  Er is geen pijltje: de kist en de lage boeg wijzen de weg. Van de boeg op de luifel springen kan niet, ook niet met een sprint (gemeten: hij komt een kwart Amir tekort). Vanaf de kade kom je niet meer op het kajuitdak, wel via de balen aan dek.
-  De boeg is lager gemaakt in `tools/haven_bak.py` (`boeg_laag`), in `boot.webp` en `boot_voor.webp`.
+  De boot is de gewone boot, met een hoge boeg en steven. Lopend houden die Amir tegen (`HAVEN.dicht`), springend kom je er links en rechts overheen als je voeten boven de punt uit zijn (`punt`). Van de kade loop je er zo in: je valt achter de steven aan dek.
+  Een creme pijltje (`HV_PIJL`, `hvPijlTeken`, dezelfde als bij de luifel van The Raid: `raidPijlVorm`) wijst waar je landt: links bij de boeg, rechts op de kade. Het komt op als Amir aan dek binnen 3,4 Amir van die kant is.
+  De blauwe kist onder de boeg is de opstap terug aan boord. De voorkant is dicht: twee keer omlaag doet op het dek niets, Tom wil dat niet in een gevecht.
+  Van de boeg op de luifel springen kan niet, ook niet met een sprint. Vanaf de kade kom je niet op het kajuitdak, wel via de balen aan dek.
   Vuur van de fakkel (`vsKool`, `vsPlassen`, `vsMuren`) dat op dekhoogte ligt, houdt een gat open in de voorlaag (`dek` in `hvVoor`), net als wie er staat.
 - **Vijanden.** Knoppen links in beeld (`HV_SOORT`, `hvVijand`) zetten er tijdens het spelen een bij, rechts op de kade: `+ Bandit`, `+ Chaser`, `+ Shield`, `+ Crossbow`, `+ Hyena`; `Clear` haalt ze weg. `hvVechtZet` is de vaste opstelling van de test.
-  Ze lopen over de helling de boot in en er ook weer uit. De bandiet en de chaser maken aan de rand een klein hupje (`hvHup`, `HV_HUP`) en zakken na elke val 0,2 s door de knieen (`HV_ZAK`): dan kun jij slaan.
+  Elke soort springt met een boog over de steven de boot in en uit, en over de boeg op de steiger (`hvSprong`, `HV_SPRONG`), bovenaan zijn eigen update. In de lucht staat zijn loopbeeld stil en heeft hij geen schaduw (`hvZweeft`).
+  De bandiet en de chaser zakken na elke val 0,2 s door de knieen (`HV_ZAK`): dan kun jij slaan. Een nieuwe soort vijand in de haven heeft ook die ene regel nodig.
+  Andere bewegingen, zoals de uitval van de schildman, houdt `hvKlem` na alle vijandstappen aan zijn kant van de rand.
   `hvVloerBij` geeft ze het dek en de kajuit als vloer, en de chaser ook de kisten, balen en luifels. Een gewone bandiet loopt naar beneden achter Amir aan (`hvAfKant`: van de kade de boot in, en over de boeg op de steiger), maar klimt niet:
   staat Amir recht boven hem, dan wacht hij daar (`hvWachtOnder`). De chaser klimt wel (`BAN_OP`), behalve als hij gewoon kan lopen (`hvZelfdePad`): hij kiest de dichtstbijzijnde trede die bij Amir uitkomt
   (`hvTrede`) en blijft bij die kant (`opKant`). De kruisboogschutter raakt je aan boord. Recht onder de boot kan een schutter aan dek je niet raken.

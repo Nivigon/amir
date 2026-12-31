@@ -28479,6 +28479,7 @@ function bavSchaduw(b, st, fr, sx, voet, h, w, groei, shY, scale, wx, vloer){
 // grondlijn van zijn canvas, bS de bandietschaal. De frames kijken naar links, dus face === 1 spiegelt.
 // Tijdens een vault staat hij in de lucht (vaultLift) en vervaagt de schaduw met de hoogte, net als bij Amir.
 function banSchaduw(s, bodyX, voeten, scale, bS){
+  if (s.hvS && !s.hvS.neer) return;                  // hij springt over de rand van de boot: geen schaduw in de lucht
   const img = banFrameImg(s);
   if (!img || !imgReady(img)) return;
   const ts = banTekenSet(s), geo = banGeo(ts), gs = banSetScale(ts), face = s.face;
@@ -72366,7 +72367,7 @@ function hvGoot(x){                                  // de goot van The Dye Yard
 const HAVEN = Object.assign({}, VERFHOF_HOF, {
   map: 'design/stad/haven/', nul: 9.574, breed: 23.386, grens: -10,
   links: 2,                                          // alles links van de boot (muur, luifel, pakhuis, poort) staat zoveel Amir verder naar links dan zijn maten hieronder in de tekening zeggen (hvLinks)
-  brugL: 22.08 - 9.574,                              // hier begint de kade als brug over de steiger
+  brugL: 22.40 - 9.574,                              // hier begint de kade als brug over de steiger
   // links geen trap maar een rechte muur (hvWal): de straat houdt op bij rand, op de steiger staat hij hooguit bij voet (daar begint de muur), en onder de
   // luifel (y: zijn vloer) mag hij dus niet verder. deur: waar iemand de deur in de zijkant in loopt, tot waar, hoe ver hij dan naar voren komt, en achter welke x hij weg is
   wal: { rand: 11.06, voet: 11.32, spiegel: 42.42, luifel: 0.83, deur: { van: 11.5, tot: 10.6, weg: 11.03, boven: 1.02 } },
@@ -72378,7 +72379,7 @@ const HAVEN = Object.assign({}, VERFHOF_HOF, {
   vloeren: [ [4.32, 8.38, -1.67, 'galerij'], [13.05, 22.42, 0.93, 'scheepsdek'], [19.95, 21.7, -0.47, 'galerij'], [18.34, 19.66, 0.35, 'tafel'],
              [6.95, 8.5, -0.63, 'tafel'], [4.62, 5.42, -0.29, 'tafel'],
              [8.95, 10.52, 0.83, 'tafel'], [10.50, 11.42, 1.47, 'tafel'],      // de luifel boven de deur en de rode kist ervoor als opstap
-             [12.16, 13.08, 1.47, 'tafel'],                                    // de blauwe kist onder de lage boeg: de weg de boot op en af
+             [11.74, 12.66, 1.47, 'tafel'],                                    // de blauwe kist onder de boeg: vanaf hier spring je aan boord
              [29.90, 31.47, 0.83, 'tafel'], [29.00, 29.92, 1.47, 'tafel'],   // en rechts de luifel en de kist, gespiegeld
              [24.29, 25.31, 1.51, 'tafel'] ],                                  // de balen naast de deur: je kunt erop, de kade haal je er niet vanaf (Tom, 31-12-2026)
   rad: { x: 26.35, y: 0.02, r: 1.68, v: 0.22, op: 0.4,     // de as, de straal, de draaisnelheid (rad per s) en hoe snel hij op gang komt
@@ -72389,7 +72390,8 @@ const HAVEN = Object.assign({}, VERFHOF_HOF, {
   gleuf: { l: 24.75, r: 28.4, water: 1.42, onder: 1.92 },
   // het geheim (hvG): de bak met het gouden nageltje, de ruimte achter de muur naast de trap (van, tot, zijn vloer en zijn plafond), waar je erin valt, de kist en het luik
   geheim: { bak: 3, kamer: [28.30, 31.72], vloer: 2.62, top: 0.60, kop: 1.10, muur: 0.36, balen: [29.02, 2.18], berg: [28.52, 29.60, 28.86], val: 29.78, kist: 31.14, luik: 30.48, lamp: [31.14, 1.86], donker: { stil: 2.0, op: 1.6, rest: 0.80, mens: 0.62 }, uit: -71190, raam: [20.5, 33.1], rimpel: 28.10, uitstap: -160, lucht: { bel: 4, tik: 0.55, schade: 0.5, toon: 1.5 }, goud: 35, zit: 0.30, ronde: 7, rondeTest: 2 },   // balen: midden en bovenkant van de balen waar hij op landt; berg: van en tot waar je op de balen staat, en zijn linker grens daar; zit: van zijn voeten tot waar hij om draait; donker: zo lang is buiten zwart, in zoveel s komt het terug, hoe donker het blijft en hoe licht de mensen erin zijn
-  rand: { l: 22.42, buig: 1.5, diep: 0.36, op: 0.62, n: 40, steen: 0.115, over: 1.9 },   // het afgebogen eind van de kade boven de boot (hvKadeRand, hvKadeH): waar, hoe lang, hoeveel lager; op: de opstap in de steven, zo lang (hvKadeZak);  steen: de stenen rand voor de voeten
+  rand: { l: 22.42, buig: 1.5, diep: 0.14, n: 24, steen: 0.115, over: 1.9 },   // het afgebogen eind van de kade boven de boot (hvKadeRand, hvKadeH): waar, hoe lang, hoeveel lager;   steen: de stenen rand voor de voeten
+  dicht: { l: 13.35, r: 22.0, uit: 12.5, punt: 0.42 },   // tot waar je aan dek loopt, waar de boeg eindigt, en hoe hoog je voeten moeten zijn om over de punt te komen
   dek: 1.807, boot: [13.05, 22.42, 0.93],            // de achterkant van de grond van de steiger (Amirs voeten zo ver van de rand als op straat) en het dek van de boot: links stap je over de lage boeg op de blauwe kist, rechts op de kade
   golf: { n: 24, b: 11, fps: 5 },                    // het bewegende water: beelden per lus (vier vellen van zes), de breedte in Amir, beelden per tel
   verte: { paleis: 0.14, ver: 0.30, oever: 0.52, mid: 18, hz: -0.28, hoog: 2.6 },   // de parallax van de twee lagen aan de overkant, en de waterlijn
@@ -72427,7 +72429,7 @@ function hvLaad(){
 }
 function hvPlats(scale){
   // de helling als smalle opstapjes: lopend glijdt hij erover, en vanaf het dek stapt hij erop (stap)
-  const { l: r0, buig: rb, n, op } = HAVEN.rand, rl = r0 - op, buig = rb + op, sw = vhX(1, scale) - vhX(0, scale), helling = [];
+  const { l: rl, buig, n } = HAVEN.rand, sw = vhX(1, scale) - vhX(0, scale), helling = [];
   for (let i = 0; i < n; i++){ const a = rl + buig * i / n, l = vhX(a - HAVEN.nul, scale), b = buig / n * sw, h = hvKadeH(a + buig / n / 2); helling.push({ x: l + b / 2, left: l, right: l + b, topH: h, base: h, wPx: b, hPx: 0, thin: true, stad: 'verfbrug', opstap: true, stap: OPSTAP.max, grijp: STAD.kraamGrijp * CHAR_H }); }
   const B = HAVEN.geheim, berg = hvGKamer() ? [[B.berg[0], B.berg[1], B.balen[1], 'tafel', true]] : [];   // de balen in de geheime ruimte, alleen voor wie erin zit
   return helling.concat(HAVEN.vloeren.concat(berg).map(([a, b, y, stad, berg]) => { const l = vhX(a - HAVEN.nul, scale), r = vhX(b - HAVEN.nul, scale), h = (HAVEN.straat - y) * CHAR_H;
@@ -72445,18 +72447,18 @@ function hvMuur(x){ return hvWalU(vhA(x) + HAVEN.nul) < HAVEN.wal.voet; }
 // een plek in de maten van de linker muur (HAVEN.wal): die staat HAVEN.links verder naar links, en rechts is het spiegelbeeld
 function hvWalU(a){ return Math.min(a + HAVEN.links, HAVEN.wal.spiegel - a); }
 // de helling aan het linkereind van de kade (HAVEN.rand), voor Amir en voor elke vijand: hoeveel hij op a (Amir) zakt, en de hoogte van de vloer
-// Links van de rand loopt hij in de steven van de boot met een vloeiende bocht door tot op het dek (op), achter de zijkant van de boot, zonder knik bij de rand
-function hvKadeZak(a){ const { l, buig, diep, op } = HAVEN.rand, u = 1 - (Math.max(a, l) - l) / buig, dek = HAVEN.boot[2] - 0.21, v = Math.min(1, (l - a) / op), k = 2 * diep / buig * op; return v > 0 ? diep + k * v + (3 * (dek - diep) - 2 * k) * v * v + (k - 2 * (dek - diep)) * v * v * v : u > 0 ? diep * u * u : 0; }
+// Links van de rand is het dek van de boot: ertussen zit de steven, daar loopt niemand doorheen (Tom, 31-12-2026), je springt eroverheen
+function hvKadeZak(a){ const { l, buig, diep } = HAVEN.rand, u = 1 - (a - l) / buig; return a < l ? HAVEN.boot[2] - 0.21 : u > 0 ? diep * u * u : 0; }
 function hvKadeH(a){ return vhStraatH() - hvKadeZak(a) * CHAR_H; }
 // is vloer een van de smalle treden van de helling (hvPlats)? Dan de precieze hoogte op x, anders null
 function hvOpKade(x, vloer){
-  if (!hvAan()) return null; const { l, op, buig } = HAVEN.rand, a = vhA(x) + HAVEN.nul, h = hvKadeH(a);
-  return a > l - op && a < l + buig && Math.abs(vloer - h) < 0.07 * CHAR_H ? h : null;
+  if (!hvAan()) return null; const { l, buig } = HAVEN.rand, a = vhA(x) + HAVEN.nul, h = hvKadeH(a);
+  return a >= l && a < l + buig && Math.abs(vloer - h) < 0.07 * CHAR_H ? h : null;
 }
 // staat wie op a (Amir) en hoogte h staat aan dek, of in de steven op weg naar de kade? Dan komt de zijkant van de boot voor zijn voeten langs
-function hvOpBoot(a, h){ const [l, r, y] = HAVEN.boot, d = hvYH(y); return a >= l && a <= r && h > d - 4 && h < (a > HAVEN.rand.l - HAVEN.rand.op ? Math.max(d, hvKadeH(a)) : d) + 4; }
-// ligt tussen hoogte p en q de helling of het hupje tussen kade en dek? Daar loopt iedereen op en af, ook over het hupje (hvOpMax)
-function hvOpHelling(x, p, q){ if (!hvAan()) return false; const { l, buig } = HAVEN.rand, a = vhA(x) + HAVEN.nul; return a > l - 0.9 && a < l + buig + 0.5 && Math.min(p, q) > hvYH(HAVEN.boot[2]) - 2 && Math.max(p, q) < vhStraatH() + 2; }
+function hvOpBoot(a, h){ const [l, r, y] = HAVEN.boot, d = hvYH(y); return a >= l && a <= r && h > d - 4 && h < d + 4; }
+// ligt tussen hoogte p en q de flauwe helling aan het eind van de kade? Daar loopt iedereen gewoon door
+function hvOpHelling(x, p, q){ if (!hvAan()) return false; const { l, buig, diep } = HAVEN.rand, a = vhA(x) + HAVEN.nul; return a >= l && a < l + buig + 0.5 && Math.min(p, q) > vhStraatH() - diep * CHAR_H - 4 && Math.max(p, q) < vhStraatH() + 2; }
 function hvOpMax(x, p, q){ return hvOpHelling(x, p, q) ? CHAR_H : OPSTAP.max + 1; }
 // staan een vijand en Amir allebei op het dek, de helling of de kade? Dan kan hij gewoon lopen: niet klimmen en niet springen (de chaser)
 function hvZelfdePad(s){
@@ -72472,13 +72474,44 @@ function hvAfKant(s){
 }
 // brengt een trede op x de chaser bij Amir? De rode kist en de luifel gaan alleen naar de straat links, de rest (ook de blauwe kist) naar de boot en de kade
 function hvTrede(x){ if (!hvAan()) return true; const links = q => vhA(q) + HAVEN.nul < 11.8; return links(x) === links(playerX()); }
-// loopt een bandiet van de helling van de kade, dan is het laatste stukje naar het dek een hupje in plaats van een glijbaan
-const HV_HUP = { op: 180, ver: 1.7 };              // het hupje: zo hard omhoog, en zoveel Amir per s vooruit
-const HV_ZAK = 0.2, HV_ZAK_FRAME = 14;                // zo lang zakt hij na een val door zijn knieen, en in welk beeld
-function hvHup(s){
-  if (!hvAan() || s.state !== 'run' || s.face > 0 || s.dropping || (s.air || 0) > 0) return false;
-  const a = vhA(s.x) + HAVEN.nul, { l, op } = HAVEN.rand, b = s.base || 0; if (a > l || a < l - op * 0.6 || b < hvYH(HAVEN.boot[2]) + 30) return false;
-  s.dropping = true; s.base = hvYH(HAVEN.boot[2]); s.air = b - s.base; s.airV = -HV_HUP.op; s.hvVx = HV_HUP.ver; return true;
+// De boot is aan beide kanten dicht. Elke vijand springt er met een echte boog overheen: van de kade aan dek, van het dek op de kade, en over de boeg op de
+// steiger (hvSprong). x0 en x1: van waar hij afzet en waar hij landt, boven: zo hoog komt hij boven het hoogste van die twee, g: de zwaartekracht (Amir per s2)
+const HV_SPRONG = { g: 9, boven: 0.15, land: 0.14, in: [22.87, 21.6], uit: [21.65, 22.9], links: [13.55, 11.5], hoogLinks: 0.68, lucht: { run: 6, loop: 4, komen: 3 } };
+const HV_ZAK = 0.2, HV_ZAK_FRAME = 14;                // zo lang zakt een bandiet na een val door zijn knieen, en in welk beeld
+// na de stap van alle vijanden: geen enkele beweging (een uitval, een duw) schuift iemand door de rand, aan dek niet tussen boeg en steven uit en op de kade niet
+// voorbij de rand (s.hvKade: daar stond hij net nog). Alleen de sprong komt erover
+function hvKlem(dt){
+  if (!hvAan()) return; const kl = HAVEN.rand.l + 0.2, dek = hvYH(HAVEN.boot[2]);
+  for (const l of [bandieten, schildmannen, kruisbogen, hyenas]) for (const s of l){
+    const a = vhA(s.x) + HAVEN.nul, b = s.base || 0; if (s.hvS || s.dropping){ s.hvKade = false; continue; }
+    if (s.hvKade && a < kl && a > kl - 1){ s.x = vhX(kl - HAVEN.nul); s.base = hvKadeH(kl); if (s.air) s.air = 0; continue; }
+    if (s.air > 0) continue;
+    s.hvKade = a >= kl && a < kl + 3 && Math.abs(b - hvKadeH(a)) < 40; if (s.hvKade) s.base = hvKadeH(a);   // een uitval volgt zelf de vloer niet
+    if (Math.abs(b - dek) < 6 && a > 12.6 && a < HAVEN.rand.l){ const n = Math.max(13.3, Math.min(22, a)); if (n !== a) s.x += (vhX(n) - vhX(a)) * (Math.abs(n - a) < 0.4 ? 1 : Math.min(1, dt * 14)); }
+  }
+}
+// springt er op deze plek iemand over de rand? Dan ligt daar geen schaduw (zonEllips)
+const hvZweeft = (x, h) => hvAan() && [schildmannen, kruisbogen, hyenas].some(l => l.some(s => s.hvS && !s.hvS.neer && s.x === x && (s.base || 0) === h));
+function hvSprong(s, dt){                              // true: hij is in de lucht of komt net neer, verder doet hij dit beeld niets
+  if (!hvAan()) return false; const S = HV_SPRONG; let v = s.hvS;
+  if (!v){
+    const a = vhA(s.x) + HAVEN.nul, b = s.base || 0, dek = hvYH(HAVEN.boot[2]), pa = vhA(playerX()) + HAVEN.nul, pb = vloerBij(playerX(), ph), opDek = Math.abs(b - dek) < 6 && a > 12.6 && a < HAVEN.rand.l;
+    if (!(s.state in S.lucht) || s.hp <= 0 || s.knock || s.rust > 0 || s.air > 0 || s.dropping || s.verblind > 0 || s.stokStun > 0 || s.om || dead || hvStil()) return false;
+    let naar = null, hoog = 0;
+    if (Math.abs(b - hvKadeH(a)) < 14 && a > HAVEN.rand.l - 0.05 && a < S.in[0] && pa < HAVEN.rand.l){ naar = S.in[1]; hoog = S.boven; }
+    else if (opDek && a > S.uit[0] && pa > HAVEN.rand.l && pb > dek + 60){ naar = S.uit[1]; hoog = S.boven; }
+    else if (opDek && a < S.links[0] && pb < dek - 60){ naar = S.links[1]; hoog = S.hoogLinks; }
+    if (naar === null) return false;
+    const b1 = naar === S.in[1] ? dek : naar === S.uit[1] ? hvKadeH(naar) : vhHofH(), top = (naar === S.links[1] ? b : Math.max(b, b1)) + hoog * CHAR_H, g = S.g * CHAR_H;
+    v = s.hvS = { t: 0, x0: s.x, x1: vhX(naar - HAVEN.nul), b0: b, b1, top, t1: Math.sqrt(2 * (top - b) / g), g }; v.T = v.t1 + Math.sqrt(2 * (top - b1) / g);
+    s.face = v.x1 < v.x0 ? -1 : 1;
+  }
+  v.t += dt; if (s.flash > 0) s.flash = Math.max(0, s.flash - dt); if (s.inv > 0) s.inv = Math.max(0, s.inv - dt);
+  const u = Math.min(1, v.t / v.T); s.x = v.x0 + (v.x1 - v.x0) * u;
+  s.base = u < 1 ? v.top - v.g * (v.t - v.t1) ** 2 / 2 : v.b1; if (s.state in S.lucht) s.frame = S.lucht[s.state];
+  if (u >= 1 && !v.neer){ v.neer = true; banStofWolk(s.x, s.base, 4, 0, 0.8); if (bandieten.includes(s)){ s.hvS = null; s.hvZak = HV_ZAK; return true; } }
+  if (v.t > v.T + S.land) s.hvS = null;
+  return true;
 }
 // Amir staat hoger en bijna recht boven hem, en hij kan er niet bij: dan blijft hij onder hem staan kijken
 function hvWachtOnder(s){ return hvAan() && !s.chaser && Math.abs(playerX() - s.x) < 0.7 * CHAR_H && vloerBij(playerX(), ph) > (s.base || 0) + 100; }
@@ -72489,7 +72522,13 @@ function hvStap(dt){
   hvV += ((hvStroomt ? 1 : 0) - hvV) * Math.min(1, dt * R.op); if (!hvStroomt && hvV < 0.02) hvV = 0;
   hvDraai = (hvDraai + R.v * hvV * dt) % (Math.PI * 2); hvDeurStap(dt); hvBakkenStap(dt); hvGStap(dt); hvGDonkerStap(dt); if (hvGD.length) hvGDStap(Math.min(dt, 0.04));
   const [l, r, y] = HAVEN.boot, a = vhA(world) + HAVEN.nul, h = (HAVEN.straat - y) * CHAR_H;   // staat hij aan dek? Ook als hij er springt, tot hij ergens anders staat
-  if (onGround) hvAanDek = hvOpBoot(a, ph); else if (ph < h - 6) hvAanDek = false;
+  if (onGround) hvAanDek = hvOpBoot(a, ph); else if (ph < h - 6) hvAanDek = false; else if (pvh <= 0 && a > 13.1 && a < r) hvAanDek = true;
+  // de boeg en de steven zijn dicht: lopend kom je er niet doorheen, springend alleen eroverheen (Tom, 31-12-2026). De voeten moeten boven de punt uit zijn (D.punt)
+  const D = HAVEN.dicht, yv = HAVEN.straat - ph / CHAR_H, naar = (v, n) => { world = vhX(a + Math.sign(n - a) * Math.min(Math.abs(n - a), dt * v) - HAVEN.nul); };
+  if (hvAanDek && (onGround || yv > D.punt)){
+    if (a < D.l && a > D.uit) naar(5, !onGround && a < (D.l + D.uit) / 2 ? D.uit - 0.35 : D.l); else if (a > D.r && a < r + 0.05) naar(5, D.r);
+  }
+  hvPijl.forEach((q, i) => { const aan = running && !dead && hvAanDek && onGround && Math.abs(a - (i ? D.r : D.l)) < HV_PIJL.bij; hvPijl[i] = Math.max(0, Math.min(1, q + (aan ? 1 : -1) * dt * HV_PIJL.aanV)); });
   // de muur links: van beneden loop je er niet in, en van de luifel spring je pas de straat op als je voeten erbovenuit zijn
   const U = HAVEN.wal, onder = HAVEN.straat - ph / CHAR_H; const rechts = a > U.spiegel / 2, u = hvWalU(a);   // rechts is het spiegelbeeld
   if (u < U.voet && u > U.voet - 1.2 && !hvGWeg() && !hvGKamer() && onder > HAVEN.straat + 0.06){
@@ -72994,7 +73033,7 @@ function hvTeken(groundY, scale, cx){
       for (let i = -1; i < 5; i++) hvZet(sg, m, 11.2 + i * (sb - 0.004), D, sb, sb * hvVh('steiger', sg), i % 2 !== 0); ctx.restore(); }
   }
   hvZacht(m, 22.4, D + 0.02, 8.2, 0.48, 0.05, 'rgba(18,12,10,0.36)'); hvZacht(m, 13.8, D, 8.5, 0.08, 0.03, 'rgba(18,12,10,0.34)');
-  hvProp('meerpaal', m, 16.6, D + 0.14, 0.42); hvProp('nettenrek', m, 17.75, D + 0.14, 0.92); hvProp('kist', m, 12.62, D + 0.14, 0.58); hvProp('kist_rood', L, 12.96, D + 0.14, 0.58); hvProp('kist_rood', m, 29.46, D + 0.14, 0.58, true); hvProp('meerpaal', m, 21.75, D + 0.14, 0.42, true); hvProp('balen', m, 24.8, D + 0.14, 0.54, true);
+  hvProp('meerpaal', m, 16.6, D + 0.14, 0.42); hvProp('nettenrek', m, 17.75, D + 0.14, 0.92); hvProp('kist', m, 12.2, D + 0.14, 0.58); hvProp('kist_rood', L, 12.96, D + 0.14, 0.58); hvProp('kist_rood', m, 29.46, D + 0.14, 0.58, true); hvProp('meerpaal', m, 21.75, D + 0.14, 0.42, true); hvProp('balen', m, 24.8, D + 0.14, 0.54, true);
   hvTouwen(m); if (!hvGrond) for (let x = 13.4; x < 29; x += 0.92) hvSchuim(m, x, D + 1.13, 0.2, 0.04, 3, Math.round(x * 10), 0.7);
   // onder de trappen de grond van de stad, met een zijkant van zandsteen naar het water; bij Ground loopt hij door en wordt hij alleen donker
   if (hvGrond){ const g = ctx.createLinearGradient(0, m.y(D + 0.55), 0, m.y(D + 1.55)); g.addColorStop(0, 'rgba(20,17,20,0)'); g.addColorStop(1, 'rgb(20,17,20)'); ctx.fillStyle = g; ctx.fillRect(L.x(10.95), m.y(D + 0.55), (20.65 + LS) * m.A, (m.onder - D - 0.55) * m.A); }
@@ -73290,6 +73329,12 @@ function hvDeurStap(dt){
     if (wil !== d.wil){ d.wil = wil; const v = 1 - Math.abs(vhA(world) + HAVEN.nul - (k ? HAVEN.wal.spiegel - 11.1 : 11.1 - HAVEN.links)) / 9; if (v > 0.05) hvDeurGeluid(wil, v); }
     d.u = Math.max(0, Math.min(1, d.u + (wil ? dt / 0.40 : -dt / 0.30))); });
 }
+// de creme pijl van de luifel in Ndarakwe (raidPijlVorm): links en rechts van de boot, boven de plek waar je landt als je eruit springt (Tom, 31-12-2026)
+const HV_PIJL = { plek: [[12.05, 0.82], [22.85, 0.18]], hoog: 0.24, deins: 0.05, periode: 1.6, bij: 3.4, aanV: 3 }; let hvPijl = [0, 0];
+function hvPijlTeken(m){
+  const P = HV_PIJL, puls = 0.5 - 0.5 * Math.cos(performance.now() / 1000 / P.periode * 2 * Math.PI);
+  P.plek.forEach(([x, y], i) => { if (hvPijl[i] > 0.01) raidPijlVorm(m.x(x), m.y(y - P.deins * puls), 0, P.hoog * m.A, m.A, hvPijl[i], puls); });
+}
 function hvVoor(m0){ const m = hvMaat(m0), bv = hvIm('boot_voor');
   // de zijkant van de boot voor de voeten langs van wie aan dek staat: Amir, elke vijand, en het vuur dat er ligt
   const dekH = hvYH(HAVEN.boot[2]), dek = [], bij = (x, half) => { const a = vhA(x) + HAVEN.nul; dek.push([a - half, a + half]); }, op = h => Math.abs((h || 0) - dekH) < 4;
@@ -73301,7 +73346,7 @@ function hvVoor(m0){ const m = hvMaat(m0), bv = hvIm('boot_voor');
   for (const p of vsPlassen) if (op(p.h)) bij(p.x, vuurA(p.R));
   for (const w of vsMuren) if (op(w.h)) bij((w.lNu + w.rNu) / 2, vuurA((w.rNu - w.lNu) / 2));
   if (dek.length && imgReady(bv)){ ctx.save(); ctx.beginPath(); for (const [l, r] of dek) ctx.rect(m.x(l), m.y(-0.1), (r - l) * m.A, 1.16 * m.A); ctx.clip(); hvZet(bv, m, 12.5, 1.5 - 3.402 + 500 / 216, 10.1, 160 / 216); hvTouwen(m); ctx.restore(); }
-  hvEindTerug(m); hvRandSteen(m);
+  hvEindTerug(m); hvRandSteen(m); hvPijlTeken(m);
   if (vhGootA > 0) vhGootPijl(m0);
   // de zwarte voorlaag, vlak voor de camera (HAVEN.voor), alleen bij de trappen
   const cam = vhA(world) + HAVEN.nul; for (const [n, mid, y, b, h, f] of HAVEN.voor){ ctx.save(); if (mid > 28) ctx.globalAlpha *= 1 - hvGZ; hvZet(hvIm(n), m, mid - b / 2 + (mid - cam) * VHV.par, y, b, h, f); ctx.restore(); } }
@@ -87625,6 +87670,7 @@ function updateHyena(s, dt, plats, cliff){
   if (s.flash > 0) s.flash = Math.max(0, s.flash - dt);
   if (s.inv > 0) s.inv = Math.max(0, s.inv - dt);
   s.t += dt;
+  if (hvSprong(s, dt)) return;                      // de haven
 
   if (s.state === 'dood'){                          // omvallen en uitfaden, verder niets
     if (s.doodNieuw === undefined){                 // een keer, bij het begin van zijn dood (ook bij een gast in Co-op)
@@ -89948,6 +89994,7 @@ function updateKruisboog(s, dt, plats, cliff){
     return;
   }
   if (ravijnValt(s, dt, 'weg')) return;
+  if (hvSprong(s, dt)) return;                       // de haven
   s.base = opstapVolg(s, vloerBij(s.x, s.base), dt);   // over een opstapje glijdend
   rijsDraagtMob(s, dt);
   if (s.vrij){ krbAnim(s, dt); return; }            // sandbox: AI uit
@@ -91483,7 +91530,7 @@ function updateBandiet(s, dt, plats, cliff){
   if (s.spar && s.sparNaarHuis > 0){ s.inv = 1; if ((s.sparNaarHuis -= dt) <= 0) s.sparWegT = SPAR.weg; }
   if (s.spar && s.sparWegT){ sparWegStap(s, dt, plats, cliff); return; }
   if (s.spar && !s.sparEcht && s.state === 'slag' && s.frame < BAN.klap) dt *= SPAR.traag;   // The Blind Strike: hij haalt traag uit
-  if (hvHup(s)) return;                              // in de haven van de kade de boot in: een klein hupje
+  if (hvSprong(s, dt)) return;                       // in de haven over de boeg of de steven van de boot
   if (!(s.air > 0) && !s.gjOpRiet) s.base = opstapVolg(s, vloerBij(s.x, s.base), dt);   // over een opstapje glijdend (in de galerijsprong heeft hij zijn landingsvloer al)
   if (!s.dropping && !(s.air > 0) && !s.gjOpRiet) rijsDraagtMob(s, dt);   // mee omhoog en omlaag met een lift of rijzend blok
 
@@ -91520,9 +91567,9 @@ function updateBandiet(s, dt, plats, cliff){
   if (s.dropping){                                   // van boven de arena in: hij valt in de run-pose en landt met stof
     banAnim(s, dt);
     s.airV += BAN_DROP.g * dt;
-    s.air -= s.airV * dt; if (s.hvVx) s.x += (vhX(s.hvVx) - vhX(0)) * s.face * dt;
+    s.air -= s.airV * dt;
     if (s.air <= 0){
-      s.air = 0; s.dropping = false; banSet(s, 'run'); if (hvAan()){ s.hvZak = HV_ZAK; s.hvVx = 0; }
+      s.air = 0; s.dropping = false; banSet(s, 'run'); if (hvAan()) s.hvZak = HV_ZAK;
       banStofWolk(s.x, s.base || 0, 10, 0, 1.6); puffWorld(s.x, 8, 0, 1.2, s.base || 0);   // de klap bij het neerkomen
     }
     return;
@@ -101105,6 +101152,7 @@ function updateSchildman(s, dt, plats, cliff){
     if (fcValStap(s, dt)){ const zS = schbScale(); steenStof(s.x - 70 * zS, s.x + 70 * zS, s.base || 0, 1.0, (s.base || 0) + 60); s.stil = Math.max(s.stil || 0, FC_VAL.rust); }
     return;
   }
+  if (hvSprong(s, dt)) return;                       // de haven
   s.base = opstapVolg(s, vloerBij(s.x, s.base), dt);   // over een opstapje glijdend
   // het dek draagt hem in elke stand: vloerBij kent het takeldek niet, dus anders viel hij midden in een sprong,
   // treffer of vault naar de grond en zette de loop hem daarna weer bovenop (Beleg 1)
@@ -106884,7 +106932,7 @@ function loop(now){
   updateVogels(dt);                                 // de vogels uit de kooi: cirkelen en duiken
   if (running && !(dead && !sandbox)) ticketStap(dt);   // het aanvalsticket: tickets terug, pauzes aftellen, voorrang voor de wachters
   updateBandieten(dt, platsV, cliff);
-  updateSchildmannen(dt, platsV, cliff);
+  updateSchildmannen(dt, platsV, cliff); hvKlem(dt);   // hvKlem: de rand van boot en kade in de haven
   fcValKlapStap();                                 // wie van een galerij geslagen is en net neerkwam (FC_VAL)
   updateBrutus(dt);                                // Brutus: ademt, stormt en zwaait (de baas van het plein)
   updateMurg(dt);                                  // Murghtaan: rent, grauwt, springt, roept, en zijn kevers
@@ -109844,7 +109892,7 @@ const ZON_ELLIPS = { alfa: 0.24, winterAlfa: 0.4, schuif: 0.45, voor: 0.3, max: 
 let zonEllipsZ = null;
 function zonEllips(x, y, rx, ry, k = 1, hoog = 0, wx = null, vloer = 0){
   if (k <= 0.01 || rx <= 0) return;
-  if (wx != null && stadAchterKanteel(wx, vloer)) return;   // op een dak achter de kartels: de schaduw ligt achter de muur
+  if (wx != null && (stadAchterKanteel(wx, vloer) || hvZweeft(wx, vloer))) return;   // op een dak achter de kartels: de schaduw ligt achter de muur
   const E = ZON_ELLIPS, S = AMIR_SCHADUW, winter = winterOn();
   let dx = 0, dy = 0;
   if (hoog > 0){
