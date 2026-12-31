@@ -33025,6 +33025,12 @@ function vsBrandWeg(q, front, laag){
     vsKlank(0.2, 3000, 0.16); if (mpCoopAan()) pvpZend({ t: 'ndoV', id: v.id });   // bij de anderen valt hij
     if (v.soort === 'klein') nanVlieg.splice(i, 1); else v.klaar = v.dicht = v.val = true;
   }
+  for (let i = mfeDrup.length - 1; i >= 0; i--){    // het gif van de Mfezi als elite: verbrand in de lucht, dus er komt ook geen plas (Tom, 31-12-2026)
+    const d = mfeDrup[i], h = d.base + d.h * CHAR_H; if (!in_(d.x, h)) continue;
+    for (let j = 0; j < (d.groot ? 10 : 3); j++) vsVlam(d.x, h, (Math.random() - 0.5) * 300, (Math.random() - 0.3) * 240 / S, 9 + Math.random() * 10, 0.2 + Math.random() * 0.2, 3);
+    if (d.groot){ vsKlank(0.2, 3000, 0.16); mfeSpetter(d.x, d.h, d.base, CB_AAN ? 3 : 6, d.vx * 0.15, 0.8); mfeDamp.push({ x: d.x, h: d.h, base: d.base, vh: 0.4, t: 0, l: 0.7, m: 0.1 }); }
+    mfeDrup.splice(i, 1);
+  }
   op(venom, () => true); op(krbPijlen, p => p.st !== 'vast' && !p.terug); op(banDolken, p => !p.stuck);
 }
 // ---- de schouderstoot (Mwenge 9): uit de hurk een lage sprong opzij, zijn schouder in de voorste ----
@@ -77184,10 +77190,30 @@ function mfeLaadAlles(){
 }
 function mfeLaad(){
   if (mfeImgs || !mfeData) return;
-  laadNodig('mfezi_elite'); mfeImgs = { gif: loadAny([MFE.dir + 'gif.webp']) };
-  for (const k in mfeData.anims) mfeImgs[k] = loadAny([MFE.dir + k + '.webp']);
+  laadNodig('mfezi_elite');
+  const namen = ['gif', ...Object.keys(mfeData.anims)], bank = mfeImgs = {};
+  if (typeof createImageBitmap !== 'function'){ for (const k of namen) bank[k] = loadAny([MFE.dir + k + '.webp']); return; }
+  // Elk beeld los uitgepakt, bijgesneden op zijn kader (kad) en op schermmaat, achter het laadscherm en buiten de hoofddraad. Uit een heel vel tekenen
+  // gaf bij Tom 35 fps en twee hikken van bijna 0,6 s (testlog 31-12-2026): zo'n vel is tot 20 MB uitgepakt, en op een computer met 4 GB gooit de browser
+  // het steeds weg en pakt het midden in het gevecht opnieuw uit. Een vel tegelijk, zodat er nooit meer dan een heel vel in het geheugen staat.
+  const f = Math.min(1, mfeU() * CHAR_H * nowScale() * viewZoom() * (typeof DPR === 'number' ? DPR : 1) * mfeData.anims.kruip.w / mfeData.anims.kruip.cw);
+  laadJsonOpen++;
+  const pak = async k => {
+    const r = await fetch(MFE.dir + k + '.webp'); if (!r.ok) throw new Error(r.status);
+    const vel = await createImageBitmap(await r.blob()); if (mfeImgs !== bank){ vel.close(); return; }
+    if (k === 'gif'){ bank.gif = vel; return; }
+    const a = mfeData.anims[k];
+    const cel = await Promise.all(a.kad.map(([x, y, w, h], i) => { const b = Math.max(1, Math.round(w * f)), o = Math.max(1, Math.round(h * f));
+      return createImageBitmap(vel, i % a.kol * a.cw + x, Math.floor(i / a.kol) * a.ch + y, w, h, f < 0.9 ? { resizeWidth: b, resizeHeight: o, resizeQuality: 'high' } : {}); }));
+    vel.close(); if (mfeImgs === bank) bank[k] = cel; else for (const c of cel) c.close();
+  };
+  (async () => { for (const k of namen){ try { await pak(k); } catch (e){ laadMist(MFE.dir + k + '.webp'); } } })().then(() => { laadJsonOpen--; });
 }
-function mfeVrij(){ mfeWil = false; mfeImgs = mfeCv = null; mfeLeeg(); }
+function mfeVrij(){
+  mfeWil = false; if (mfeImgs) for (const k in mfeImgs) for (const c of [].concat(mfeImgs[k])) if (c && c.close) c.close();
+  mfeImgs = mfeCv = null; mfeLeeg();
+}
+function mfeGifKlaar(){ const g = mfeImgs && mfeData && mfeImgs.gif; return !!g && (!!g.close || imgReady(g)); }
 function mfeKlink(k, vol){ if (mfeSnd && mfeSnd[k]) banStemSpeel(mfeSnd[k], vol); }
 function mfePaneelStap(){ mfePaneel = tunePaneel(mfePaneel, running && !dead && level && level.mfeTune, 'Mfezi', MFE, mfeStandaard); }
 function mfeU(){ return MFE.u * MFE.zet.maat; }      // een beeldpunt in Amir
@@ -77363,7 +77389,7 @@ function mfeFxStap(s, dt){
 }
 function mfeGif(n, x, y, b, h, al, k = 1){ const g = mfeData.gif[n]; if (al <= 0.01) return; ctx.save(); ctx.globalAlpha *= Math.min(1, al); ctx.translate(x, y); if (k < 0) ctx.scale(-1, 1); ctx.drawImage(mfeImgs.gif, g[0], g[1], g[2], g[3], -b / 2, -h / 2, b, h); ctx.restore(); }
 function mfeGrondTeken(groundY, scale, cx){          // onder Amir: het gat, de bobbel en de plassen
-  if (!mfeImgs || !mfeData || !imgReady(mfeImgs.gif)) return;
+  if (!mfeGifKlaar()) return;
   const S = CHAR_H * scale, op = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
   for (const s of reinieren){
     if (s.br !== 'mfezi') continue;
@@ -77397,7 +77423,7 @@ function mfeGrondTeken(groundY, scale, cx){          // onder Amir: het gat, de 
   }
 }
 function mfeLuchtTeken(groundY, scale, cx){          // voor alles langs: het vliegende gif, de kroon van de spat, damp en brokken
-  if (!mfeImgs || !mfeData || !imgReady(mfeImgs.gif)) return;
+  if (!mfeGifKlaar()) return;
   const S = CHAR_H * scale, X = w => cx + (w.x - world), Y = w => groundY - w.base * scale - w.h * S;
   for (const p of mfePlas) if (p.t < 0.36){ const n = p.t < 0.07 ? 'kroon1' : p.t < 0.19 ? 'kroon2' : 'kroon3', g = mfeData.gif[n], b = 0.62 * S, h = b * g[3] / g[2] * (p.t < 0.19 ? 1 : 1 - (p.t - 0.19) * 3); mfeGif(n, X({ x: p.x }), groundY - p.base * scale - h * 0.42, b, h, 1 - Math.max(0, p.t - 0.28) / 0.08, p.k); }
   for (const w of mfeDamp){ const u = w.t / w.l; gsStip(ctx, '205,196,160', X(w), Y(w), w.m * S * (0.8 + 1.6 * u), (u < 0.15 ? u / 0.15 : 1 - (u - 0.15) / 0.85) * 0.34); }
@@ -77411,14 +77437,14 @@ function mfeLuchtTeken(groundY, scale, cx){          // voor alles langs: het vl
     ctx.fillStyle = w.k || '#b5a082'; ctx.beginPath(); ctx.moveTo(-r * 0.85, -r * 0.05); ctx.lineTo(-r * 0.3, -r * 0.68); ctx.lineTo(r * 0.6, -r * 0.52); ctx.lineTo(r * 0.85, r * 0.1); ctx.lineTo(r * 0.12, r * 0.6); ctx.fill(); ctx.restore(); }
 }
 function mfeCel(naam, fr, x, voeten, kant, scale, flits){
-  const a = mfeData.anims[naam], im = mfeImgs[naam]; if (!im || !imgReady(im)) return;
-  const u = mfeU() * CHAR_H * scale, sx = fr % a.kol * a.cw, sy = Math.floor(fr / a.kol) * a.ch, dx = a.dx ? a.dx[fr] : 0;
-  let bron = im, bx = sx, by = sy;
-  if (flits > 0){                                    // even wit na een treffer: alleen dit ene beeld, niet het hele vel
-    if (!mfeCv) mfeCv = document.createElement('canvas'); if (mfeCv.width !== a.cw || mfeCv.height !== a.ch){ mfeCv.width = a.cw; mfeCv.height = a.ch; }
-    const c = mfeCv.getContext('2d'); c.globalCompositeOperation = 'copy'; c.drawImage(im, sx, sy, a.cw, a.ch, 0, 0, a.cw, a.ch); c.globalCompositeOperation = 'source-atop'; c.fillStyle = 'rgba(255,255,255,' + Math.min(0.85, flits * 6) + ')'; c.fillRect(0, 0, a.cw, a.ch); bron = mfeCv; bx = by = 0; }
+  const a = mfeData.anims[naam], im = mfeImgs[naam], los = Array.isArray(im); if (!im || !los && !imgReady(im)) return;
+  const u = mfeU() * CHAR_H * scale, z = a.w / a.cw * u, k = a.kad[fr], dx = a.dx ? a.dx[fr] : 0;   // k: het kader van dit beeld in zijn cel
+  let bron = los ? im[fr] : im, bx = los ? 0 : fr % a.kol * a.cw + k[0], by = los ? 0 : Math.floor(fr / a.kol) * a.ch + k[1], bw = los ? bron.width : k[2], bh = los ? bron.height : k[3];
+  if (flits > 0){                                    // even wit na een treffer: alleen dit ene beeld
+    if (!mfeCv) mfeCv = document.createElement('canvas'); if (mfeCv.width < bw || mfeCv.height < bh){ mfeCv.width = Math.max(mfeCv.width, bw); mfeCv.height = Math.max(mfeCv.height, bh); }
+    const c = mfeCv.getContext('2d'); c.globalCompositeOperation = 'copy'; c.drawImage(bron, bx, by, bw, bh, 0, 0, bw, bh); c.globalCompositeOperation = 'source-atop'; c.fillStyle = 'rgba(255,255,255,' + Math.min(0.85, flits * 6) + ')'; c.fillRect(0, 0, bw, bh); bron = mfeCv; bx = by = 0; }
   ctx.save(); ctx.translate(x, voeten); if (kant < 0) ctx.scale(-1, 1);
-  ctx.drawImage(bron, bx, by, a.cw, a.ch, (a.x + dx) * u, a.y * u, a.w * u, a.h * u); ctx.restore();
+  ctx.drawImage(bron, bx, by, bw, bh, (a.x + dx) * u + k[0] * z, a.y * u + k[1] * z, k[2] * z, k[3] * z); ctx.restore();
 }
 function mfeTeken(s, x, voeten, alpha, scale){
   if (!mfeData || !mfeImgs) return;
