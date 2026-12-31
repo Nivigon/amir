@@ -72652,15 +72652,16 @@ function hvGDonkerStap(dt){
 function hvGLijf(im, x, y, b, h){ if (hvGDk.n > 0 && hvAan()) hvGLijven.push([im, ctx.getTransform(), ctx.globalAlpha, x, y, b, h]); }
 // alle vijanden: zolang dit aan staat gaat alles wat getekend wordt ook als lijf mee het donker uit
 function hvGLijfVang(aan){
-  if (!aan){ if (Object.prototype.hasOwnProperty.call(ctx, 'drawImage')) delete ctx.drawImage; return; }
+  if (!aan){ if (Object.prototype.hasOwnProperty.call(ctx, 'drawImage')) for (const n of ['drawImage', 'fillRect', 'strokeRect']) delete ctx[n]; return; }
   // wie op de steiger voor de ruimte langs loopt staat achter de weggevallen muur: daar is hij een schim, anders lijkt hij bij Amir binnen te staan
   const echt = ctx.drawImage, m = hvGM, T0 = ctx.getTransform(), K = HAVEN.geheim.kamer, l = m ? T0.a * m.x(K[0]) + T0.e : 0, r = m ? T0.a * m.x(K[1]) + T0.e : 0, top = m ? T0.d * m.y(HAVEN.geheim.top) + T0.f : 0;
+  const schim = (T, x, y, b, h) => { const mx = x + b / 2, my = y + h / 2, dx = T.a * mx + T.c * my + T.e; return dx > l && dx < r && T.b * mx + T.d * my + T.f > top ? 0.4 * hvGDk.n : 1; };
   ctx.drawImage = function(...a){
-    const T = this.getTransform(), [x, y, b, h] = a.length > 5 ? a.slice(5) : [a[1], a[2], a[3] || a[0].width, a[4] || a[0].height], mx = x + b / 2, my = y + h / 2, dx = T.a * mx + T.c * my + T.e, dy = T.b * mx + T.d * my + T.f, vol = this.globalAlpha;
-    if (this === ctx && dx > l && dx < r && dy > top) this.globalAlpha = vol * 0.4 * hvGDk.n;
-    echt.apply(this, a); this.globalAlpha = vol;
+    const T = this.getTransform(), [x, y, b, h] = a.length > 5 ? a.slice(5) : [a[1], a[2], a[3] || a[0].width, a[4] || a[0].height], vol = this.globalAlpha;
+    this.globalAlpha = vol * schim(T, x, y, b, h); echt.apply(this, a); this.globalAlpha = vol;
     if (hvGDk.n > 0) hvGLijven.push([a[0], T, vol, ...a.slice(1)]);
   };
+  for (const n of ['fillRect', 'strokeRect']){ const e = ctx[n]; ctx[n] = function(...a){ const vol = this.globalAlpha; this.globalAlpha = vol * schim(this.getTransform(), ...a); e.apply(this, a); this.globalAlpha = vol; }; }   // en zijn levensbalkje
 }
 function hvGDonkerTeken(){
   const L = hvGLijven, D = hvGDk; if (L.length) hvGLijven = []; if (!hvAan() || D.z <= 0.01 || !hvGM || binnenBij(world)) return;
