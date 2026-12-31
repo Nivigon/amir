@@ -599,6 +599,11 @@ Mwenge 13: het kluitje (met en zonder vuur), de hele kring van backjump, duw, ro
 De upgrades uit de winkel en de Impundulu Seed: `node tools/vuurcity_test.js [map] raid winkel` (solo: elke upgrade los en samen, de prijzen, Undo, een nieuw potje, driemaal doodgaan met het zaad, de winkelkamer)
 en `node tools/mptest.js --vuur gast --spelers 2 --deel winkel` (ook `host`: het kluitje, de verdoving en het vuur bij de host, het zaad in de goede kleur bij iedereen). Van `mptest.js` past er een tegelijk in het geheugen.
 
+## Zes dingen uit de testlog: tools/ronde_eind_test.js en tools/speerles_test.js
+
+`node tools/ronde_eind_test.js [map] --deel rest|kooiman|zaad|flex|dood` in Co-op solo op groot Kofara: de laatste drie vijanden, het goud van de bandieten van een kooiman, het zaad op
+een dak, de flex van een teamgenoot en de tas als je dood bent. `node tools/speerles_test.js`: de les van Z en de revive bij een volle tas. Samen: `node tools/test.js testlog --snel`.
+
 ## Jeradi: tools/jeradi_test.js
 
 `node tools/jeradi_test.js [map]` (sandbox: wandelen, fluisteren, betrapt, zijn kistje, met zijn rug naar ons, nergens een sprong tussen de

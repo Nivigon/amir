@@ -228,3 +228,10 @@ paars (`rgba(150,90,200,.5)`, de naam `#b866f5`, Kovu: `STOK_INFO.kovu`, in de r
 `zeld: 'epic'`; de klassen `zeld-rare` en `zeld-epic` op `.invvak` en `.invspeer`, de naam via `zeldNaam`. De rand is bewust
 subtiel (Tom, 21-12-2026: twee keer subtieler; nu alleen een zachte gekleurde rand, geen gloed). Gekozen houdt het de rand en krijgt het er een gouden ring bij.
 
+
+## Dood met de tas open, en een revive bij een volle tas (31-12-2026)
+
+- **Dood in Co-op** (`invDood`, `invDoodNiet`, `invDoodStap`): de tas mag open en het spel loopt door. Verplaatsen, omdoen en droppen mag; gebruiken geeft een melding. Kom je terug,
+  dan gaat hij dicht. In een level alleen blijft hij dicht: daar staat het doodscherm. Proef: `node tools/ronde_eind_test.js --deel dood`.
+- **Een revive kost geen plek**: hij staat op de actiebalk (G). Na de koop gloeit het vakje en zegt een regel het (`BALK_WIJS`, `balkWijs*`). Een ding dat wel in de tas moet kost bij een
+  volle tas nooit goud. Proef: `node tools/speerles_test.js`.
