@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 31-12-2026 | De gloed van een wakkere Kovu volgt altijd de houding van de vijand zelf, ook tijdens de witte flits na een treffer; de rode rand van een prooi ook | Tom zag soms een doorzichtige schim bij een rake klap | notities/webgl.md |
 | 31-12-2026 | Het Kill Book legt zichzelf uit: bij mouse-over in het spel, en op een bladzijde met uitleg waar het boek uit het hoofdmenu op opent. Geen mouse-over in het hoofdmenu (Tom). Keuzes van Claude: de teksten, het vraagteken naast de titel, en dat een leeg boek ook in het spel met de uitleg begint | Tom: een speler moet weten wat het is, dat er tips over vijanden in staan en hoe je het vult | notities/kill-book.md |
 | 31-12-2026 | Elke verkoper heeft dezelfde knop Sell: je tas gaat open, wat je kwijt kunt licht op met de prijs, de rest is grijs, en sluiten brengt je terug in de winkel. Vervangt de rij onder de mantel en de verkoopstand van Duka | Tom: bij Duka was het een andere lijst dan bij de rest; verkopen vanuit je inventory is overal hetzelfde | notities/multiplayer.md |
 | 31-12-2026 | Een speer op een vijand die net geraakt is kaatst af en valt daar neer: geen schade en geen buff | Tom: hij is dan onsterfelijk, dus de speer moet niet gelden, maar er ook niet doorheen vliegen | notities/speer-inventory.md |
