@@ -136,7 +136,7 @@ uit een knikkerzak (`buitKans`, regel 16, `TASDROP[4]`): (In The Ember Road ruim
   de wal, gras voor de camera) dekt een vondst nog wel af, net als Amir.
 - **Heb je het al** (gedragen of in je tas, `tasKanVinden`): op de grond "You already carry a Hunter's Pack. Leave it for
   a teammate." (draag je een grotere: "You carry a bigger bag. ...") en het blijft liggen; in de baaskist "You already carry one" (de host laat een gast toe, die keek zelf al;
-  een pack dat niemand pakt laat de kist niet open staan, `buitLeeg`); uit de kar gaat het naar wie het nog mist
+  uit de baaskist begint de rol vanzelf, `notities/rollen.md`); uit de kar gaat het naar wie het nog mist
   (`TASDROP[n].goud` is alleen nog de terugval, als de host nog niet wist dat je het had).
 - **Heeft iedereen het al** (Tom, 20-12-2026), dan valt het niet meer: geen trek in de kar, de baaskist of bij een mens
   (`tasNodig`). Wat een gast heeft weet alleen hij: hij meldt het de host met `tasHeb` (`tasHebStap`, bij een
