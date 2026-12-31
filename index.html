@@ -58338,7 +58338,7 @@ function wkkLabel(e, x, y, A, gekozen){
     wkkTekst(String(mpcWinkelPrijs(e.q)), x + dx, ty - 0.04 * A, 0.13 * A, niet ? '#e0a48c' : '#f7e6c0');
     if (munt.complete && munt.naturalWidth) ctx.drawImage(munt, x + dx - 0.05 * A, ty + 0.05 * A, 0.1 * A, 0.1 * A);
   }
-  if (!vk && e.q.vul) wkkTekst(tz('Fill up') + ' ' + kal.n + '/' + kalMax(), x + dx, y + h + 0.07 * A, 0.1 * A, '#f7e6c0');   // bijvullen: hoeveel erin zit (Tom, 31-12-2026)
+  if (e.q.vul) wkkTekst(tz('Fill up') + ' ' + kal.n + '/' + kalMax(), x + dx, y + h + 0.07 * A, 0.1 * A, '#f7e6c0');   // bijvullen: hoeveel erin zit (Tom, 31-12-2026)
   ctx.restore();
 }
 // heeft een ding upgrades (Full Circle, Ground slam, Ardhi's Reach), dan hangt er een rond houten plaatje met een gouden pijl
@@ -66557,20 +66557,29 @@ function tasGevonden(waar, n){
   buitZet(T.ding); nieuwGevonden(T.ding); invHud();
   flashHint(T.naam + (waar ? ' ' + waar : '') + '! Press I and Equip it: ' + T.plekken + ' slots.', 4200);
 }
-// de gevonden tas om. Droeg je er een die niet te koop is (het Hunter's Pack), dan ligt die op de grond voor een teamgenoot
+// de gevonden tas om. Droeg je er een die niet te koop is (het Hunter's Pack), dan komt die alleen op de grond als een teamgenoot er iets
+// aan heeft (tasOudWeg); anders verdwijnt hij, net als een tas uit de winkel (Tom, 31-12-2026)
 function tasEquip(n){
   const s = TASSEN[n].ding, oud = tasNiveau(); if (!buitHeb(s) || oud >= n) return false;
   const K = mpKoop(); if (K) K.tas = n; else tasLos = n;
-  buitZet(s, false); if (oud > TAS.winkel) losTasNeer({ tas: oud });
+  buitZet(s, false); if (oud > TAS.winkel) tasOudWeg(oud, n);
   invHud(); return true;
 }
+// de oude tas n na het omdoen van de tas om. Alleen: weg. In Co-op beslist de host (tasNodig): die weet wat iedereen draagt; een gast geeft de plek mee ('tasOud')
+function tasOudWeg(n, om){
+  if (!tasSamen()) return;
+  const [x, h] = losTasPlek();
+  if (pvp.host) tasOudLeg(n, x, h); else pvpZendAan(0, { t: 'tasOud', n, om, x, h });
+}
+function tasSamen(){ return mpCoopAan() && pvp.spelers.length > 1; }
+function tasOudLeg(n, x, h){ if (tasNodig(n)) losTasLeg(x, h, { tas: n, rest: 1 }); }   // rest: blijft liggen tot het hele team in het shopgebied is (buitRestStap)
 for (const n of TASVOND){
   const T = TASSEN[n];
   INV_DING[T.ding] = { naam: T.naam, zeld: T.zeld, img: () => '<img src="' + T.img + '" alt="">', sfeer: T.tekst,
     get knop(){ return tasNiveau() < n ? 'Equip' : null; },   // draag je al een grotere, dan alleen Drop
     uitleg: () => 'A bag with ' + T.plekken + ' slots. ' + (tasNiveau() < n
-      ? 'Equip it and it replaces your ' + (tasNiveau() ? tasNu().naam : 'old bag') + ' (' + invMax() + ' slots).' + (tasNiveau() > TAS.winkel ? ' Your old bag drops to the ground, for a teammate.' : '')
-      : 'You wear a bigger one. Drop it for a teammate.') };
+      ? 'Equip it and it replaces your ' + (tasNiveau() ? tasNu().naam : 'old bag') + ' (' + invMax() + ' slots).' + (tasNiveau() > TAS.winkel && tasSamen() ? ' If a teammate has a smaller bag, your old one drops to the ground for them.' : '')
+      : 'You wear a bigger one.' + (tasSamen() ? ' Drop it for a teammate.' : '')) };
 }
 // de kist op de kar (The Heist), bij de host: per tas en per speler een trek; raak: het pack, of goud als hij het al heeft
 function tasKarTrek(){
@@ -66604,12 +66613,13 @@ function tasMensTrek(o){
 function losTasLeg(x, h, d){ const id = ((pvp && pvp.mij) || 0) * 100000 + (++losTasTel); losTasZet(id, x, h, d); if (mpCoopAan()) pvpZend({ t: 'ltas', id, x, h, d: d || 0 }); }
 // Drop in het tasscherm: net voor je, op de vloer (ook uit een sprong), zodat het wolkje niet achter Amir
 // valt. Ligt daar al iets, of kan het daar niet (een rand, een muur), dan een andere plek op dezelfde vloer
-function losTasNeer(d){
+function losTasPlek(){
   const A = CHAR_H * nowScale(), h = islotVloerOnder(world, ph);
   const vrij = x => !losTassen.some(t => Math.abs(t.x - x) < 0.3 * A && Math.abs(t.h - h) < CHAR_H * 0.5);
   const x = [0.55, -0.55, 0.85, -0.85, 0.2, -0.2].map(k => world + k * facing * A).find(x => vrij(x) && !gatOp(x, h) && Math.abs(vloerBij(x, h) - h) < 1);
-  losTasLeg(Math.round(x != null ? x : world), Math.round(h), d);
+  return [Math.round(x != null ? x : world), Math.round(h)];
 }
+function losTasNeer(d){ losTasLeg(...losTasPlek(), d); }
 // past dit ding uit de tas (d.ding) er bij mij nog in? Losse charges kunnen bij een aangebroken ding in hetzelfde vak
 function losDingPast(d){
   const k = INV_DING[d.ding] && INV_DING[d.ding].islot;
@@ -127256,6 +127266,7 @@ function mpCoopOntvang(m){
   if (m.t === 'lkal'){ losKalebasZet(m.id, m.x, m.h); return true; }      // een teamgenoot had geen plek: de kalebas ligt (LOS_KAL)
   if (m.t === 'lkalPak'){ losKalebasWeg(m.id); return true; }              // iemand pakte hem
   if (m.t === 'ltas'){ losTasZet(m.id, m.x, m.h, m.d); return true; }            // het Hunter's Pack ligt op de grond (TASDROP)
+  if (m.t === 'tasOud'){ if (pvp.host && TASSEN[m.n]){ const H = C.tasHeb || (C.tasHeb = {}); H[m.p] = Math.max(H[m.p] || 0, +m.om || 0); tasOudLeg(m.n, m.x, m.h); } return true; }   // een gast deed een grotere tas om (tasOudWeg)
   if (m.t === 'ltasPak'){ losTasWeg(m.id); return true; }                   // iemand pakte het
   if (m.t === 'ltasVraag'){ if (pvp.host) losTasGeef(m.id, m.p); return true; }   // een gast drukt E bij het pack
   if (m.t === 'ltasJij'){ losTasKrijg(m.d); return true; }                   // de host gaf het pack (of een amulet, WARD) aan mij
