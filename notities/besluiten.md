@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 31-12-2026 | "Miss!" (`sounds/zegelontdek.mp3`, stem van de kooiman) is alleen nog een invuller: hij klinkt op een plek waar een geluid hoort maar nog ontbreekt. Nu zijn dat het verstopte zegel, de holle stam, de ontketende stokken, de gouden speer en het luikje van de oude kooiman | Tom: "gebruiken we vanaf nu alleen nog als er nog een ontbrekend geluid is" | notities/audio.md |
 | 31-12-2026 | De Mfezi als elite krijgt een testlevel met een eigen map bij de elitetests. Ze bijt niet, spuwt altijd twee keer met een ander ritme, haar gif blijft als plas liggen en kost schade, ze vlucht de grond in en komt elders terug, en verslagen verdwijnt ze sissend. Een half leven per plas en hooguit drie plassen zijn een keuze van Claude | Tom: "bouw maar een test level", het liggende gif is zijn idee | notities/mfezi-elite.md |
 | 31-12-2026 | Het eigen geluid van de Mfezi als elite ligt stil, en wonden en losse schubben blijven voorlopig weg | Tom gaat eerst verder zonder geluid; "laat de wonden nog maar even zitten" | notities/mfezi-elite.md |
 | 31-12-2026 | Vogels zitten altijd met hun pootjes op iets vlaks, in het hele spel: niet op een punt, een schuine tak of over een rand | Tom: "pootje altijd onder vlakke grond geld voor hele spel" | notities/koereiger.md |
