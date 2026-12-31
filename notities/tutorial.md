@@ -70,7 +70,8 @@ Hunt geeft het winscherm "Next: The Spear". `onsterfelijk: true`: een beet doet 
   `speer` is gedaan zodra `spear` waar is.
 - `eis` telt nu: `mentorEvent` hoogt op, `eisN` zegt hoe vaak (standaard 1). De lage zwaai meldt `zwaai` (in
   `startSweep`). `F` is een toets in de wolk.
-- `golven` op een station (`mentorGolven`): is hij uitgepraat en staat de speler bij hem, dan komen de slangen per golf
+- `golven` op een station (`mentorGolven`): is hij uitgepraat en is de speler een keer bij hem geweest (`G.bij`, weglopen mag daarna; tot
+  31-12-2026 moest hij blijven staan, en dan kwam de slang nooit), dan komen de slangen per golf
   net buiten beeld van rechts (achter de speler), `{n, tussen, speed}`. Een golf weg: `golfZeg` (per golf), of `dubbel`
   als ze binnen 0,5 s vielen (een zwaai), na `golfPauze` (1,8 s) de volgende. Na de laatste is de eis `golven` gedaan.
   Met `beide: true` komt de tweede slang van links (`later`: zoveel verder weg, voor een andere timing): de lage zwaai
@@ -180,6 +181,7 @@ De gids praat in alle drie de lessen: ingesproken regels uit ElevenLabs, in `des
 - De uitleg klinkt pas als de speler binnen `GIDS_STEM.bij` van hem is, een keer per station (na een val niet opnieuw).
 - Hij gaat pas verder (het "goed zo" en voordoen) als hij uitgepraat is, en zegt `nog` niet door zijn uitleg heen. Het
   "goed zo" blijft minstens zo lang staan als `okStem` duurt.
+- Komt een regel niet binnen (staat het geluid `GIDS_STEM.hang` s stil), dan gaat de les door zonder stem (`gidsStemHang`).
 - Nooit twee regels tegelijk; bij pauze stil en daarna verder; buiten het level weg (`gidsStemStap`, elk beeld). De
   regels tellen mee in `PRAAT_STEMMEN`, zodat Amir er niet doorheen roept.
 - Niet achter het laadscherm: zolang `laadWacht` loopt begint hij niet, en een regel die al klinkt pauzeert.
