@@ -164,11 +164,11 @@ const srv = http.createServer((q, r) => {
   const kist = await page.evaluate(() => {
     const inh = buitInhoud({ item: 'bones', kalebas: 1, tas: 5 }).map(x => x.s);
     buitZakken = {}; const tel = (zak, n, bron, keer) => { let t = 0; for (let i = 0; i < keer; i++) t += buitKans(tasZak(zak, n), TASDROP[n][bron]) ? 1 : 0; return t; };
-    const zak = [tel('tasBaas', 4, 'baas', 15), tel('tasKar0', 4, 'kar', 15), tel('tasMens', 4, 'mens', 250), tel('tasBaas', 5, 'baas', 60), tel('tasKar0', 5, 'kar', 30), tel('tasMens', 5, 'mens', 1000)];
+    const zak = [tel('tasBaas', 4, 'baas', 20), tel('tasKar0', 4, 'kar', 10), tel('tasMens', 4, 'mens', 333), tel('tasBaas', 5, 'baas', 80), tel('tasKar0', 5, 'kar', 40), tel('tasMens', 5, 'mens', 1333)];
     return { inh, zak, icoon: [4, 5].map(v => buitIcoon({ s: 'tas', v })), naam: [4, 5].map(v => buitNaam({ s: 'tas', v })) };
   });
   ok('baaskist: een vak met het pack', kist.inh.includes('tas') && /hunters_pack/.test(kist.icoon[0]) && /caravan_pack/.test(kist.icoon[1]) && kist.naam.join() === "Hunter's Pack,Caravan Pack", kist);
-  ok('knikkerzakken: 1 op 15, 2 op 15, 1 op 250; Caravan Pack 1 op 60, 1 op 30, 1 op 1000', kist.zak.join() === '1,2,1,1,1,1', kist);
+  ok('knikkerzakken: 1 op 20, 1 op 10, 1 op 333; Caravan Pack 1 op 80, 1 op 40, 1 op 1333', kist.zak.join() === '1,1,1,1,1,1', kist);
 
   // 7. auto-run (#invui.loop): de laag van elke tas blijft binnen beeld
   const lp = await page.evaluate(async () => {
