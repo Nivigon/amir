@@ -92,4 +92,5 @@ worker aan, en per `play()` kijken of `error` leeg blijft.
 - Geraakt en dood heeft hij nog geen eigen geluid: hij leent `banditpijn` (`kooiPijn`, lager gestemd) en `banditdeath` (`banSterf`).
 - "Miss!" (`sounds/zegelontdek.mp3`) is alleen nog een invuller voor een plek die een geluid hoort te hebben maar het nog niet heeft.
   Nu: het verstopte zegel (`zegelOntdekSnd`), de holle stam (`holstamSnd`), de ontketende stokken (`straalGeluid`) en de gouden
-  speer (`gsSnd`). Krijgt zo'n plek een eigen geluid, dan gaat Miss daar weg.
+  speer (`gsSnd`), en het luikje van de oude kooiman (`kooiLuikGeluid`, alleen Test 37). De dierenkooien houden `kooideur.mp3`,
+  want die staan ook in Co-op. Krijgt zo'n plek een eigen geluid, dan gaat Miss daar weg.
