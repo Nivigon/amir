@@ -64,6 +64,8 @@ const srv = http.createServer((q, r) => {
   await proef('zweepman', [{ x: -900, k: 'zweepman' }], 'zweepmannen', [110], 'shove');
   await proef('kooiman', [{ x: -900, k: 'kooiman', duel: false }], 'kooimannen', [110], 'shove');
   await proef('hyena', [{ x: -900, k: 'hyenas' }], 'hyenas', [100], 'kort');
+  await proef('slang', [{ x: -900, k: 'slang' }], 'snakes', [110], 'kort');
+  await proef('slang_en_bandiet', [{ x: -900, k: 'slang' }, { x: -1200, k: 'bandiet' }], 'snakes', [90], 'kort');
   await proef('bandiet_kort', [{ x: -900, k: 'bandiet' }], 'bandieten', [70], 'kort', true);
   await proef('schildman_kort', [{ x: -900, k: 'schildman' }], 'schildmannen', [70], 'kort', true);
   await proef('kruisboog_kort', [{ x: -900, k: 'kruisboogbandiet' }], 'kruisbogen', [70], 'kort', true);

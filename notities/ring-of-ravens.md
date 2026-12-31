@@ -62,7 +62,7 @@ Nieuwe beelden van de raaf: eerst de knipper, dan de punten, dan dit script.
   sluipaanval bederft. Let op: hyena's, slangen en schorpioenen zetten `zWacht` nooit uit; daar telt `zZag`.
 - Een duik per 6 seconden (`koel`), de eerste al na 1. Hij doet 0,35, een derde van een gewone klap van de fakkel (1), en breekt de aanval af
   (`rosaRaak`, via `vsTref`). Een Reinier (elite) of baas verliest wel leven, maar slaat door; de laatste klap is daar altijd van Amir. Een schild houdt de klap tegen.
-- **Hoogte** (`baan[1]`, Tom 31-12-2026: hij zat te laag): 2,1 Amir boven Amirs voeten, ook als hij met je meevliegt. Eerst 1,68: sprong je, dan zat hij naast je
+- **Hoogte** (`baan[1]`, Tom 31-12-2026: hij zat te laag, en daarna nog iets hoger): 2,45 Amir boven Amirs voeten, ook als hij met je meevliegt. Eerst 1,68: sprong je, dan zat hij naast je
   levensbalk, want hij stijgt iets later dan jij. De duik begint op `schuin`. Na de klap gaat hij eerst steil omhoog en dan pas over de vijand heen.
 - **Laag plafond** (`raafDak`): hij kijkt naar de plafondlijn en de onderkant van `zwevers`, boven Amir en boven zichzelf, en blijft er `dak` onder; zijn rondjes worden
   dan lager en vlakker. Is er minder dan `krap` (1,75 Amir) ruimte, of is het een kamer met diepte (`kamerNu`) of de geheime ruimte van de haven, dan blijft hij zitten.

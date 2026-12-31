@@ -785,6 +785,10 @@ Klein Kofara (`dye`) met het linkerdeel van Stad 26 erbij. Advies 3 tot 4 speler
 De starts, het wapenrek, de hof en de winkel zijn die van klein Kofara: het level is een kopie van `MP_COOP_LEVEL`, en de toren, zijn
 galerij, de kraam en de props komen uit `STAD_26`. `kofKaart(id)` is waar voor allebei (Shani, Jeradi, `dcKaart`).
 
+- **Vast beeld** (`BEELDVAST`, `beeldVast`, `beeldDpr`, `beeldVastStap`; 31-12-2026, voor elk level): het spel rekent altijd met een beeld van 1244 bij 700 en
+  `DPR` vergroot dat naar het echte scherm. Iedereen ziet dus evenveel van de map en huizen en grenzen liggen overal gelijk. Een scherm met een andere vorm krijgt een
+  donkere rand (`body.vastbeeld`). Niet in de sandbox, de Maker en op een telefoon. Gebruik voor een plek op de pagina `cv.getBoundingClientRect()` gedeeld door
+  `cv.width`, nooit `W` als CSS-pixels. Proef: `node tools/beeldvast_test.js`. `vasteMaat` hieronder bepaalt alleen nog hoe groot de wereld van The Broken Tower is.
 - **Vaste maat** (`vasteMaat: 700` in het level): huizen en decor schalen anders mee met de vensterhoogte, terwijl spelers en vijanden
   in px over de lijn gaan. Hier rekent `schaalH` op elk scherm met 700 en zoomt de camera het verschil weg (`maatRek`, in `viewBasis`
   en `camUpdate`). Amir is dus even groot in beeld als op een andere map, en elke x klopt bij iedereen. Vaste plekken mogen daarom
@@ -2475,3 +2479,11 @@ Twee oorzaken waardoor vijanden in Kofara iemand met rust lieten (notitie van To
   bereik van hun wapen. Ze klimmen er niet op (regel 7). Dieren reiken er niet bij en kiezen nog steeds liever een teamgenoot op straat.
 
 Test: `node tools/kofara_rand_test.js` (ruim een minuut, met een nagebootste gast).
+
+## Het einde van een ronde: de laatste drie (MPC_REST)
+
+Zijn er hooguit drie vijanden over en ziet niemand ze 8 seconden lang, dan lopen ze vanzelf naar jullie toe (`mpcRest*`, `o.mpKom`), elke soort. De ronde eindigt pas als
+iedereen dood is, dus een slang die Amir kwijt was hield de winkel tegen. De host beslist. Proef: `node tools/ronde_eind_test.js --deel rest`.
+
+**Het beeld van een teamgenoot dat nog laadt** (`pvpHaal`, `pvpStand`, `PVP_MAAT`): zijn laatste beeld blijft staan tot het nieuwe er is, en de flex wordt vooraf geladen.
+Anders knipperde hij de eerste keer. Proef: `--deel flex`.

@@ -377,7 +377,7 @@ steekafstand (`shoveDoel`, `shoveStart`, `shoveStap`, `shoveRaak`). Op verzoek v
   langs (`shoveVijanden`). Zit iemand in de strook waar de punt van de gewone steek raakt (`raakVan` tot `raakTot`,
   sprite-eenheden: `TIP_DX` van `ATK_ACTIVE` plus `steekR`), dan is het een gewone steek. Anders de dichtstbijzijnde vijand
   die met zijn lijf voor die strook staat; is dat een mens (bandiet, schildbandiet, kruisboogbandiet, zweepman, kooiman),
-  dan de shove, een hyena krijgt de korte duw, en bij een ander dier of een baas steekt hij gewoon. Niet bij een razende bandiet, een springende schildbandiet,
+  dan de shove, een hyena en een slang krijgen de korte duw (de slang sinds 31-12-2026, `shoveGlij` in `updateSnake`; `zhVuurstoot` schuift haar daardoor ook), en bij een ander dier of een baas steekt hij gewoon. Niet bij een razende bandiet, een springende schildbandiet,
   of met de stokken. In Co-op kiest en speelt een gast de shove zelf, op zijn kopie van de vijanden.
 - **Alleen wie je ziet** (`shoveZichtbaar`): een vijand achter Amir (ook half over hem heen) telt niet, en ook niet wie
   `sbLeeft` wel doorlaat maar die je niet ziet of al dood is: achter een masker, vallend in een ravijn (`ravijnVal`,

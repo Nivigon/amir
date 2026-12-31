@@ -176,6 +176,11 @@ zijn zwaard, de zes klappen op het leren schild, Mission failed en de sandboxkno
 `muur` is de bewaking in Joyembe: Test 2, `jaag` zijn raaf Rosa: duiken, raken, missen, weggeslagen worden en landen.
 `survival`, `ronde` en `beloning` spelen het alleen in Survival. Samen: `node tools/mptest.js --missie --cb --leeg --spelers 2` (een helper, een gestolen klap, terug na een refresh; `--weg`).
 
+## De brekende plank: tools/brug_plank_test.js
+
+`node tools/brug_plank_test.js [map]` (een minuut): Reinier slaat over de hele brug van Test 69, van twee kanten, met de grote en de
+kleine set: een plank op de brug, een hoop aarde ernaast. In Co-op: `mptest.js --plank` (de gast ziet hetzelfde gat).
+
 ## De raaf op de schouder: tools/raafschouder_test.js
 
 `node tools/brandbandiet_test.js [map, of -] [deel 1 tot 3]`: de finisher van Mwenge in Mwenge 16: elke soort bandiet van beide kanten met toetsen rammen (1), een groep en de pauze (2), opnieuw beginnen, Joyembe en het einde (3).
@@ -234,6 +239,11 @@ of hij daar blijft staan, ook als het venster lager of hoger wordt (`--kaart ish
 
 `node tools/kofara_maat_test.js [--shots map]`: The Broken Tower naast klein Kofara op een laptop (looptempo, winkelkamer, Amir in beeld), hetzelfde op een
 groot scherm, en of elke tonplek, start en dauwplek op een vloer binnen de map ligt. Zo'n twee minuten.
+
+## Het vaste beeld: tools/beeldvast_test.js
+
+`node tools/beeldvast_test.js [--kaart dye,toren,ishmul,raid,karavaan,heist,arena] [--shots map]`: op vijf schermmaten ziet iedereen evenveel van de map, liggen de
+grenzen op dezelfde plek en past het beeld (16:9) in het venster. Ongeveer een halve minuut per map.
 
 ## De versiecontrole in de lobby: tools/versiecontrole_test.js
 
@@ -588,6 +598,11 @@ Mwenge 13: het kluitje (met en zonder vuur), de hele kring van backjump, duw, ro
 
 De upgrades uit de winkel en de Impundulu Seed: `node tools/vuurcity_test.js [map] raid winkel` (solo: elke upgrade los en samen, de prijzen, Undo, een nieuw potje, driemaal doodgaan met het zaad, de winkelkamer)
 en `node tools/mptest.js --vuur gast --spelers 2 --deel winkel` (ook `host`: het kluitje, de verdoving en het vuur bij de host, het zaad in de goede kleur bij iedereen). Van `mptest.js` past er een tegelijk in het geheugen.
+
+## Zes dingen uit de testlog: tools/ronde_eind_test.js en tools/speerles_test.js
+
+`node tools/ronde_eind_test.js [map] --deel rest|kooiman|zaad|flex|dood` in Co-op solo op groot Kofara: de laatste drie vijanden, het goud van de bandieten van een kooiman, het zaad op
+een dak, de flex van een teamgenoot en de tas als je dood bent. `node tools/speerles_test.js`: de les van Z en de revive bij een volle tas. Samen: `node tools/test.js testlog --snel`.
 
 ## Jeradi: tools/jeradi_test.js
 

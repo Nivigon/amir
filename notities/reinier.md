@@ -185,6 +185,11 @@ Hij trekt zijn achterste voet bij, rukt twee keer gehurkt, komt overeind en rukt
 op de schouder. Vlaggen in `reiKap`: `ruk` (een ruk: lijf even naar achter, stof, gruis, kraak) en `los` (aarde
 vliegt op). Het strafvenster is `ruk` 0 tot 48. Het blad zit in een hoop aarde (`enemies/reinier/hoop.png`, Grok,
 `REI.hoop`, `reiHoopTeken`), die na de klap ligt en na `blijf` seconden vervaagt.
+Slaat hij in een houten brug, dan breekt daar een plank in plaats van die hoop (`BRUG_PLANK`, zie "De brekende plank" in
+`notities/water.md`).
+
+In k52 tot k55 mist (een deel van) zijn voorste been; dat zat verstopt achter de hoop aarde. In `reinier.json` staan daar
+sinds 31-12-2026 k51 (twee keer) en k56 (twee keer). De losse beelden liggen er nog, het spel laadt ze niet.
 
 ## Plan: eerlijk raken, de gok en Co-op (30-11-2026)
 

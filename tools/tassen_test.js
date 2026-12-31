@@ -127,7 +127,7 @@ const srv = http.createServer((q, r) => {
   ok("Equip: Hunter's Pack, 10 plekken, alleen het Caravan Pack nog te vinden", eq.na.max === 10 && !eq.na.heb && !eq.na.kan && eq.na.groter, eq.na);
   ok('het draagscherm: de tas, de Necklace, twee ringen en twee trinkets', ['tas', 'amulet', 'ring0', 'ring1', 'trk0', 'trk1'].every(k => eq.vakken.includes(k)), eq.vakken);
 
-  // 4b. met het Hunter's Pack om het Caravan Pack: 12 plekken, het Hunter's Pack ligt op de grond en is niet terug te pakken
+  // 4b. met het Hunter's Pack om het Caravan Pack: 12 plekken, en alleen gespeeld verdwijnt het Hunter's Pack zonder drop (tasOudWeg)
   const cp = await page.evaluate(() => {
     losTassen.length = 0; document.querySelector('.sbtasvind[data-tas="5"]').click();
     invUIOpen(); const l = invLijst(); document.querySelectorAll('#invvakken .invvak')[l.indexOf('tas5')].click();
@@ -135,13 +135,13 @@ const srv = http.createServer((q, r) => {
     document.getElementById('invgebruik').click();
     const na = { max: invMax(), heb: buitHeb('tas5'), grond: losTassen.map(t => t.d), uit: document.getElementById('invuitleg').textContent };
     invUIDicht();
-    const niet = losTasNiet(losTassen[0]), nog = tasKanVinden(5) || tasKanVinden(4);
+    losTasNeer({ tas: 4 }); const niet = losTasNiet(losTassen[0]), nog = tasKanVinden(5) || tasKanVinden(4);
     // een kleinere in de tas (gevonden voor je de grotere omdeed): geen Equip, wel Drop
     buitZet('tas'); const knop = INV_DING.tas.knop, equip = tasEquip(4); invDingWeg('tas'); const drop = losTassen.length;
     losTassen.length = 0; return { l: l.join(), zeld, naam, na, niet, nog, knop, equip, drop, heb: buitHeb('tas') };
   });
-  ok("Equip Caravan Pack: 12 plekken, het Hunter's Pack op de grond", cp.l === 'tas5' && cp.naam === 'Caravan Pack' && cp.zeld === 'zeld-rare' && cp.na.max === 12 && !cp.na.heb
-     && cp.na.grond.length === 1 && cp.na.grond[0].tas === 4 && /holds 12 things/.test(cp.na.uit), cp);
+  ok("Equip Caravan Pack: 12 plekken, het Hunter's Pack is weg en er ligt niets", cp.l === 'tas5' && cp.naam === 'Caravan Pack' && cp.zeld === 'zeld-rare' && cp.na.max === 12 && !cp.na.heb
+     && !cp.na.grond.length && /holds 12 things/.test(cp.na.uit), cp);
   ok('met de grotere om: de kleinere blijft liggen, geen Equip, wel Drop', /bigger bag/.test(cp.niet) && !cp.nog && !cp.knop && !cp.equip && cp.drop === 2 && !cp.heb, cp);
 
   // 5. op de grond: E pakt het, wie het al heeft laat het liggen

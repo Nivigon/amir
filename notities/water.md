@@ -210,6 +210,24 @@ De brug is een gewoon onderdeel: een nieuw level (met toestemming, regel 3) mag 
 - **Sandbox**: onder De stad de knoppen **Brug** (een straat met een rivier ertussen en de brug erover) en **Brug met
   bandiet** (dezelfde, met een bandiet aan de overkant die over de brug op je af komt). **Weg** haalt de brug mee weg.
 
+### De brekende plank (`BRUG_PLANK`)
+
+Slaat Reinier (v1 of v2) zijn bijl in een houten brug, dan breken er drie planken in plaats van dat er een hoop aarde ligt:
+twee helften schieten omhoog, splinters en druppels vliegen eruit en je ziet het water. Alleen beeld: je valt er niet in, en
+het gat blijft even lang als de hoop aarde (`REI.hoop`, 4 s en 1 s vervagen). Het geluid is dat van de gewone klap; een eigen
+geluid staat op Toms ideeënlijst.
+
+- **Het vel** (`design/stad/brug_plank.png`, `tools/brug_plank_bak.py`) komt uit de tegel van de brug zelf (`galerij.png`): een
+  gat per plank van de tegel (-1, 0, 1), dus het ligt altijd bij het blad (`brugPlankPlek`). De witte versie voor Ishmul bakt
+  hetzelfde script (het verse hout blijft daar warmer), niet `tint_bak.py`.
+- **Tekenen**: `brugPlankGat` in `brugTeken` (het gat en de helften, achter iedereen), `brugPlankVoor` via `reiHoopTeken` (de
+  voorste stompen, de splinters en de druppels, voor Reinier). De groene flits van zijn bijl valt ook op de voorste planken.
+- **Co-op**: alles hangt aan `s.hoop` (`pl` plank, `z` zaad, `r` de laatste ruk, `l` het losschieten) en dat gaat mee over de
+  lijn. De splinters zijn een formule van de tijd en het zaad, dus iedereen ziet hetzelfde; bij een gast telt `brugPlankT` door
+  tussen de berichten.
+- **De uiteinden**: verder dan `ver` van een gat dat kan (bij de oever) blijft het de hoop aarde, net als op een galerij.
+- Testen: `node tools/brug_plank_test.js` en `node tools/mptest.js --plank --spelers 2 --kaart ishmul --soorten reinier,slang --duur 200`.
+
 In **Test 69: De brug**: een stadsstraat met een rivier met brug (een bandiet erop) en een zonder, om het verschil te voelen. Een rivier op een plek zonder brug blijft gewoon water: de looplijn is een lijn, dus een brug
 neemt de plek van het water in en je kunt er niet naast het water in stappen.
 
