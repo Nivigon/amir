@@ -371,6 +371,16 @@ zie "De Challenge van The Snake Pit" in `notities/arenameester.md`. Voor de slan
 een hyena, twee keer een schorpioen), waarin je niet doodgaat, met een kaart per dier en per slang (`DIERKAART`): "De vier dieren voor de slangen" en "De kaarten van de slangen" in dezelfde notitie.
 Test: `node tools/slangles_test.js [uitmap]`.
 
+### Een ability leren (LEER, 31-12-2026)
+
+Een station met `leer: '<id van het vak in BALK>'` laat eerst de kaart `#leerkaart` zien (`LEER.duur` 2,9 s), dan vliegt het teken naar zijn
+vak op de actiebalk. Tot dat moment staat het vak er niet (`leerZiet`) en zwijgt de gids; Amir kan gewoon lopen. Alles loopt op de klok van het spel
+(`leerStap` in `mentorUpdate`). Nu: `rol` (The First Hunt), `zwaai` (The Spear), `stof`, `fullcircle` en `rolworp` (The Blind Strike). De
+laatste twee hebben alleen in de les een vak. `balkNiet` in een level verbergt vakken die nog niet aan de beurt zijn. Doe je de ability, dan licht zijn
+vak op met zijn naam (`leerDeed`). In de tekstwolk krijgt elke naam uit `LEER_NAAM` een gouden balkje, ook de Nederlandse. Een nieuwe ability: een
+regel in `LEER`, het vak in `BALK`, `leer` op het station, zijn namen in `LEER_NAAM` en de teksten in `TAAL_NL`. Op de telefoon is er geen kaart.
+Test: `node tools/leer_test.js [uitmap]`.
+
 ### Full Circle in The Blind Strike (31-12-2026)
 
 Drie stations in `TUT_4`: twee na het zand op de pop, en een voor de proef. Eerst geprobeerd in Test 115 (29-12-2026), dat testlevel is

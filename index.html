@@ -2404,7 +2404,7 @@
   @media (prefers-reduced-motion:reduce){.abvak.wijs{animation:none;box-shadow:inset 0 0 0 2px #ffe08a}}
   .abvak.komt{opacity:0}   /* de plek is er al, de kaart (LEER) vliegt er nog naartoe */
   /* een ability die je net leert (LEER): de kaart midden boven, met stralen erachter; daarna vliegt het teken naar zijn vak op de actiebalk */
-  #leerkaart{position:absolute;left:50%;top:13%;width:340px;margin-left:-170px;z-index:6;display:none;flex-direction:column;align-items:center;text-align:center;pointer-events:none;color:#f5e8cd}
+  #leerkaart{position:absolute;left:50%;top:4%;width:340px;margin-left:-170px;z-index:6;display:none;flex-direction:column;align-items:center;text-align:center;pointer-events:none;color:#f5e8cd}
   #leerkaart.on{display:flex}
   #leerkaart .lkstraal{position:absolute;left:50%;top:78px;width:420px;height:420px;margin:-210px 0 0 -210px;border-radius:50%;opacity:.55;
     background:repeating-conic-gradient(from 0deg,rgba(255,214,110,.5) 0 9deg,transparent 9deg 24deg);-webkit-mask:radial-gradient(circle,#000 12%,transparent 62%);mask:radial-gradient(circle,#000 12%,transparent 62%)}
@@ -40407,8 +40407,8 @@ function mentorUpdate(dt){
   m.stilT = Math.abs(world - (m.vorigeX == null ? world : m.vorigeX)) < 1 ? (m.stilT || 0) + dt : 0; m.vorigeX = world;
   // de stem (GIDS_STEM): een nieuw station begint bij deel 0; het deel klinkt als de speler in de buurt is, en het
   // volgende deel komt pas als hij uitgepraat is (zonder geluid na een leestijd)
-  if (leerStap(m, st, dt)) return;                          // eerst zie je de ability die je nu krijgt (LEER), dan praat hij
   if (m.stemI !== m.i){ m.stemI = m.i; m.deel = 0; m.stemDeel = -1; m.stemT = 0; }
+  if (leerStap(m, st, dt)) return;                          // eerst zie je de ability die je nu krijgt (LEER), dan praat hij
   const delen = mentorDelen(st), stem = [].concat(st.stem || []);
   const deelTekst = delen[m.deel] || '';
   if (m.stemDeel !== m.deel && !laadWacht && (Math.abs(world - mentorX()) < GIDS_STEM.bij || !stem[m.deel])){   // niet achter het laadscherm
@@ -40737,7 +40737,7 @@ const POP_KNOP = {
 };
 function popKnoppen(){
   const m = mentor, st = mentorStation();
-  if (!st || m.fase !== 'wacht' || !spear || m.deel < mentorDelen(st).length - 1) return null;   // eerst uitpraten, en eerst de speer
+  if (!st || leerWacht(m, st) || m.fase !== 'wacht' || !spear || m.deel < mentorDelen(st).length - 1) return null;   // eerst uitpraten, en eerst de speer
   if (st.reflex) return m.rf && m.rf.i === m.i && m.rf.fase === 'roep' ? (m.rf.roep === 'stof' ? POP_KNOP.stof : POP_KNOP.worp) : null;
   if (st.combo){
     if (!m.cb || m.cb.i !== m.i) return null;
@@ -41467,7 +41467,7 @@ const LEER = {
 const LEER_NAAM = /(full circle|perfect throw|perfecte worp|roll throw|rolworp|blind strike|sand in the eyes|zand in de ogen|low sweep|lage zwaai)/i;
 const leerEl = document.getElementById('leerkaart');
 function leerWacht(m, st){ return !!(st && st.leer && m.fase === 'wacht' && m.leerI !== m.i && !touchOn()); }
-function leerWeg(){ leerEl.className = ''; leerEl.innerHTML = ''; for (const b of BALK) if (b.el) b.el.classList.remove('komt'); }
+function leerWeg(){ if (typeof balkWijsEl !== 'undefined' && balkWijsEl) balkWijsEl.classList.remove('toon'); leerEl.className = ''; leerEl.innerHTML = ''; for (const b of BALK) if (b.el) b.el.classList.remove('komt'); }
 function leerZiet(id){                                      // mag dit vak op de balk?
   if (level && level.balkNiet && !sandbox && level.balkNiet.includes(id)) return false;
   if (!mentorAan()) return true;
@@ -109067,6 +109067,7 @@ function readLevel(txt){
            stof: !!o.stof,                              // stof in de ogen: gebukt F vasthouden verblindt een bandiet die je aankijkt (zie STOF)
            rolWorp: !!o.rolWorp,                        // de rol-worp ook in een tutorial (The Blind Strike, The Snake Pit; zie tutAan)
            kitKeuze: !!o.kitKeuze,                      // op het keuzescherm de spullen van Duka (Joyembe: Test 2, kitNu)
+           balkNiet: Array.isArray(o.balkNiet) ? o.balkNiet : undefined,   // vakken die hier nog niet op de actiebalk horen (LEER)
            fcLes: !!o.fcLes,                            // de draaislag van Full Circle buiten Co-op, voor de les (The Blind Strike, fcModus)
            fcProef: !!o.fcProef,                        // Full Circle oefenen op de bandiet, de schildbandiet en de zweepman om de beurt (Test 116, fcProefStap)
            rolLes: !!o.rolLes,                          // de timingbalk en de tingel van de rol-worp (ROL_LES, The Blind Strike)
