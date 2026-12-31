@@ -10,7 +10,10 @@ In de code: `KOE` (alle maten, tijden en plekken), `koeStap` (de regels), `koeTe
 
 ## De plekken (`KOE.plek`)
 
-Door Tom goedgekeurd op schermbeelden (26-12-2026); op 28-12-2026 maakte hij bij de bandieten en in de boom met het skelet plaats voor de raven (notities/raaf.md). Een zitplek hangt aan zijn stuk (`aan`, `x`) met `dx` en `h` in Amir,
+**Zijn pootjes staan altijd op iets vlaks, in het hele spel** (Tom, 31-12-2026; geldt ook voor de raven): niet op een punt, niet op een schuine tak en niet
+over een rand heen. Bekijk een nieuwe plek van dichtbij in het spel, op het beeld zelf. Alle plekken zijn die dag nagelopen.
+
+Door Tom goedgekeurd op schermbeelden (26-12-2026); op 31-12-2026 schoven er een paar naar een vlak stuk, en op 28-12-2026 maakte hij bij de bandieten en in de boom met het skelet plaats voor de raven (notities/raaf.md). Een zitplek hangt aan zijn stuk (`aan`, `x`) met `dx` en `h` in Amir,
 want decor schaalt met het scherm en de wereld-x niet; verschuift het stuk, dan schuift de vogel mee. Een loopstuk is `loop: [van, tot]`.
 
 | map | zitten | lopen |
@@ -18,8 +21,8 @@ want decor schaalt met het scherm en de wereld-x niet; verschuift het stuk, dan 
 | Ishmul | linker laag van de acacia, dakrand van het linkerhuis, rieten kraam, dakrand van het huis aan de rivier, rand van de fontein | het zand links, het plein bij de start |
 | Water Court | de boom bij de ingang, de stenen brug, de tuinmuur | voor de tuin |
 | The Raid | platte rots, koepelhut, tempeldak, baobab | bij de baobab |
-| groot Kofara (Stad 26 en de Co-op-map The Broken Tower, `'kofara'`) | brede kale boom, bovenop het rotshol, dakrand bij de verfhof | bij het puin naast de toren |
-| klein Kofara (Co-op en het Duel, `'kofaraKlein'`: de plekken van groot die binnen de map vallen) | bovenop het rotshol, dakrand bij de verfhof | nergens |
+| groot Kofara (Stad 26 en de Co-op-map The Broken Tower, `'kofara'`) | brede kale boom, rieten dak van de kraam, dakrand bij de verfhof | bij het puin naast de toren |
+| klein Kofara (Co-op en het Duel, `'kofaraKlein'`: de plekken van groot die binnen de map vallen) | rieten dak van de kraam, dakrand bij de verfhof | nergens |
 
 Groot Kofara schaalt mee met het scherm, dus daar staan de plekken als `huis` en `uit` (Amir vanaf de linkermuur van dat huis) en rekent `koeKofara` de x
 uit. `kaal: true` is een boom zonder blad: hij veert, maar er vallen geen blaadjes en er ritselt niets. Een level zonder rondes krijgt na `KOE.terug`

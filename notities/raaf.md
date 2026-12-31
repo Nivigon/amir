@@ -62,8 +62,8 @@ In rust kiezen ze uit een knikkerzak (nooit `Math.random`), elk op een ander mom
 | kaart | plek | raven |
 | --- | --- | --- |
 | groot Kofara | de dode boom met het skelet (`dood_hoog`) | vier |
-| The Raid | het bandietenkamp: twee op de witte dode boom, een op de hyenakooi, een op de tentpaal | vier |
-| The Raid | de drie staken boven de poort | drie |
+| The Raid | het bandietenkamp: twee op de hyenakooi, een op de witte dode boom, een op de tentpaal | vier |
+| The Raid | de dakrand van de poort (tot 31-12-2026 op de punten van de drie staken erboven; Tom: altijd op iets vlaks) | drie |
 
 - **Verdeling**: per ronde hooguit een groepje, uit een knikkerzak met een lege knikker: Kofara drie op de vier rondes, The Raid twee keer het
   kamp, een keer de poort en een keer geen. Zonder rondes (Stad 26) zitten ze er altijd, en `KOE.terug` (15 s) nadat ze weg zijn weer, als je niet kijkt.
