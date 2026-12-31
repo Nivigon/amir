@@ -1,5 +1,5 @@
 // Proefrit voor de Mfezi als elite (MFE, notities/mfezi-elite.md): laadt Mfezi: Test 1 en rekent de afspraken met Tom na.
-//   node tools/mfezi_elite_test.js [map voor de afdrukken] [--deel=gevecht,plas,ontwijk,worp,echt,beeld] [--licht]
+//   node tools/mfezi_elite_test.js [map voor de afdrukken] [--deel=gevecht,plas,ontwijk,worp,echt,vuur,beeld]
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..'), args = process.argv.slice(2);
@@ -15,11 +15,11 @@ const srv = http.createServer((q, r) => {
   page.on('pageerror', e => fouten.add('fout: ' + e.message + ' ' + String(e.stack).split('\n')[1]));
   page.on('console', m => { if (m.type() === 'error' || /ontbreekt/.test(m.text())) fouten.add('console: ' + m.text()); });
   page.on('response', r => { if (r.status() >= 400) fouten.add(r.status() + ' ' + r.url()); });
-  await page.goto('http://127.0.0.1:' + srv.address().port + '/index.html' + (args.includes('--licht') ? '' : ''));
+  await page.goto('http://127.0.0.1:' + srv.address().port + '/index.html');
   await page.waitForFunction(() => typeof setLevel === 'function' && typeof MFEZI_LEVELS !== 'undefined'); await page.waitForTimeout(500);
   await page.evaluate(() => { duoKeuze.wapen = 'speer'; setLevel(0, MFEZI_LEVELS); duoKeuzeDoor = true; beginPlay('normal'); });
   await page.waitForFunction(() => running && !laadWacht); await page.evaluate(() => { world = -1000; lives = 99; });
-  await page.waitForFunction(() => reinieren.length && mfeData && mfeImgs && Object.values(mfeImgs).every(imgReady));
+  await page.waitForFunction(() => reinieren.length && mfeData && mfeImgs && !laadJsonOpen && Object.keys(mfeData.anims).every(k => Array.isArray(mfeImgs[k]) && mfeImgs[k].length === mfeData.anims[k].n));
   await page.evaluate(() => {
     window.M = () => reinieren.find(s => s.br === 'mfezi'); window.eerste = M();
     window.tik = (n = 1) => { for (let i = 0; i < n; i++){ running = true; for (const k of ['invuln', 'knock']) k === 'invuln' ? invuln = Math.max(0, invuln - 1 / 60) : knock = 0; const s = M(); if (!s) break; updateBri(s, 1 / 60, reiPl, reiCl); if (s.st === 'weg') reinieren.splice(reinieren.indexOf(s), 1); } running = false; };
@@ -66,6 +66,19 @@ const srv = http.createServer((q, r) => {
       await page.waitForFunction(() => onGround && atkFrame < 0 && canThrow()); await page.waitForTimeout(150); const t0 = await page.evaluate(() => thrPressT); await page.keyboard.down('f'); if (wat === 'steek') await page.waitForTimeout(30); else await page.waitForFunction(t => thrPressT !== t && bavKlok - thrPressT > THR_TAP * 1000 + 40, t0);   // op speltijd: korter is een steek, langer een boog
       await page.keyboard.up('f'); await page.waitForFunction(() => M().hp < M().maxHp || jav && jav.state !== 'vlucht', null, { timeout: 4000 }).catch(() => {});
       const r = await page.evaluate(() => { const s = M(), h = s ? s.maxHp - s.hp : -1; running = false; clearInterval(klokje); return [h, JSON.stringify(baan.slice(-4)), facing, spear, jav && jav.state]; }); zeg(r[0] > 0, wat + ' op ' + ver + ' Amir raakt haar (' + r.join(' ') + ')');
+    }
+  }
+  if (wil('vuur')){                                   // Torch, in de echte lus: een spuw en de backjump verbranden het gif in de lucht, en dan valt er geen plas
+    await page.evaluate(() => { duoKeuze.wapen = 'vuur'; setLevel(0, MFEZI_LEVELS); duoKeuzeDoor = true; beginPlay('normal'); }); await page.waitForFunction(() => running && !laadWacht && !laadJsonOpen);
+    await page.waitForTimeout(1500);                  // de bescherming van het begin voorbij
+    for (const [wat, soort] of [['niets', 'laag'], ['niets', 'hoog'], ['spuw', 'laag'], ['spuw', 'hoog'], ['backjump', 'laag'], ['backjump', 'hoog']]){
+      await page.evaluate(() => { const s = nieuw(); s.st = 'vlucht'; s.doe = 'niets'; s.gezien = true; mfeZet(s, 'sta'); s.duo = ['laag', 'hoog']; s.nr = 0; s.x = world - 2.6 * reinaA(); s.face = 1; facing = -1; jump = null; pvh = 0; hurt = 0; vsTerug = vsBlast = vsLaad = null; vsLading = 4; running = true; });
+      await page.waitForTimeout(100); if (wat === 'backjump'){ await page.keyboard.press('ArrowUp', { delay: 60 }); await page.waitForFunction(() => !onGround && ph > 0.25 * CHAR_H); }
+      await page.evaluate(([wat, soort]) => { invuln = 0; window.l0 = lives; if (soort === 'laag' && wat === 'spuw') vsPuntBlast({ groot: true }); mfeSpuug(M(), soort); }, [wat, soort]);
+      if (wat === 'backjump' && soort === 'laag' || wat !== 'niets' && soort === 'hoog'){ if (soort === 'hoog') await page.waitForFunction(() => { const d = mfeDrup.find(d => d.groot); return !d || d.vh < 0 && Math.abs(d.x - playerX()) < 1.5 * reinaA() && d.h < 1.45; }); await page.evaluate(w => w === 'spuw' ? vsPuntBlast({ groot: true }) : vsBackjump(), wat); }
+      await page.waitForFunction(() => !mfeDrup.some(d => d.groot), null, { timeout: 5000 }).catch(() => {}); await page.waitForTimeout(150);
+      const r = await page.evaluate(() => { const q = [l0 - lives, mfePlas.length, mfeDrup.length]; running = false; return q; });
+      zeg(wat === 'niets' ? r[0] > 0 || r[1] > 0 : !r[0] && !r[1] && !r[2], (wat === 'niets' ? 'zonder vuur is het gif raak of een plas' : wat + ' verbrandt het gif (' + soort + '): geen schade, geen plas') + ' (' + r.join(' ') + ')');
     }
   }
   if (shots && wil('beeld')){

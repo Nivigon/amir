@@ -24,7 +24,7 @@ const srv = http.createServer((q, r) => {
     await p.waitForFunction(() => typeof wijkSpeel === 'function' && typeof mpSoloOpen === 'function', null, { timeout: 120000 }); await wacht(1500); };
   const speelt = () => tot(() => !laadWacht && running && !dead && !paused && pvp && pvp.coop && pvp.coop.fase === 'ep', 120000);
   const straat = async (i, m) => { await p.evaluate(([i, m]) => { if (pvp) mpNaarLobby(); wijkModusOpen = () => true; wijkModusZet(m); wijkSpeel(i); document.getElementById('wijkga').click(); }, [i, m]); const ok = await speelt(); await wacht(700); return ok; };
-  const vers = () => zeg(() => { localStorage.removeItem(KNOOP.key); localStorage.removeItem(WIJK.key); knoopLesStand = null; });
+  const vers = () => zeg(() => { localStorage.removeItem(KNOOP.key); localStorage.removeItem(WIJK.key); localStorage.removeItem(DRANK.key); knoopLesStand = null; drankLes = null; });
   const hint = () => zeg(() => hintEl.classList.contains('gone') ? '' : hintEl.textContent);
   await open(); await vers();
 
