@@ -93,7 +93,10 @@ Hunt geeft het winscherm "Next: The Spear". `onsterfelijk: true`: een beet doet 
 - In de tutorials geen meldingen in de balk (`flashHint`): de gids praat.
 - Live: deel 1 (speer pakken, een slang van achteren steken, de lage zwaai vanaf de rots (twee keer in de lucht),
   drie golven van twee, van links en rechts) en deel 2 (gooien op een stil en een bewegend doel,
-  oprapen, en de speerval: hij doet het voor, dan jij). Nog te bouwen: sluipen in hoog gras en de panter. Stemregels pas aan het eind.
+  oprapen, en de speerval: hij doet het voor, dan jij). Nog te bouwen: sluipen in hoog gras en de panter.
+- De stem (31-12-2026): `regels` op de mentor zegt per tekst in de wolk welke mp3 erbij hoort (`gidsStemVan`, ook voor de hints en fouten via
+  `mentorZeg`; dezelfde regel hooguit eens per `GIDS_STEM.nogOpnieuw` s). Verander je een tekst, neem hem dan opnieuw op en pas `regels` aan,
+  anders valt die regel stil.
 - Testen: `node tools/tut2_test.js` speelt het uit met een simpele speler (`--shots map`, `--een`, `--debug`).
 
 ## De gids (27-11-2026): de Mkuki-ranger in plaats van de omgekleurde Amir
