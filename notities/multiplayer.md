@@ -514,6 +514,15 @@ donker echt donker is en alleen de fakkels en de ramen er licht in snijden (`don
   `C.versieRonde`), stuurt hem mee in het bericht `winkel` (`v`), en iedereen zet hem zelf in `mpcWinkelUit`
   (`C.winkelVersie`). Binnen zie je de lucht niet, dus wie naar buiten komt staat meteen in de nieuwe tijd. Alleen met
   `winkelNa: 0` (geen winkel) wisselt het nog aan het begin van ronde 4, 7, 10 enzovoort (in `mpcHostStap`).
+- **Het uitzicht vooraf klaar (`VW`, `vwStap`):** een andere versie betekent dat alles in de verte (wolken, paleis, huizenrijen, de hof
+  van Kofara) in een nieuwe kleur gebakken wordt. Dat gebeurde in een of twee beelden (0,7 seconde in Ishmul, testlog 29-12-2026).
+  Nu kiest de host in Ishmul en Kofara de versie al zodra de ronde voor de wissel klaar is (`vwKies`, `C.volgVersie`; `mpcVersieWissel`
+  gebruikt hem) en krijgen de gasten hem met `cs` (`nv`). Tijdens de winkel en de pauze tekent `vwStap` om de `VW.elke` beelden de
+  verte in een leeg vak met het nieuwe uitzicht en stopt na een gebakken ding (`vwKlaar`). Wat maar een plek heeft (`stadStroken`,
+  `stadVerteStrook`, `vhaBak`) ligt tot de wissel in `VW.set`; `vwNeem` zet het neer. Bak je iets nieuws voor de verte, geef het dan
+  terug via `stadGebakken` of `vwKlaar`, anders hapert het weer bij de wissel. The Raid heeft geen stad in de verte en doet niet mee.
+  `VW.aan = false` geeft de oude weg. Gemeten hier: het langste beeld bij de wissel in Ishmul van 315 naar 49 ms, in Kofara van 163
+  naar 16 ms, het beeld gelijk op de pixel. Test: `node tools/uitzicht_vooraf_test.js [ishmul|dye|toren]`.
 - **Sync:** `mpcVersieWissel` stuurt `{t: 'cv', v}` naar de gasten; ook elke `cs` draagt `v`, zodat een gast die er een
   mist hem binnen een seconde toch heeft. Een gast begint op de avond tot de host het zegt.
 - **De fakkels hangen aan de muren:** per gevel een deel van de muur (van links naar rechts) en een hoogte in Amir

@@ -4548,7 +4548,7 @@ async function proef(R, L){
   const v0 = await versie();
   // The Raid houdt de fakkels van het level in elke versie (fakkelsLevel): daar mag de avond fakkels hebben
   const vastFak = await H.page.evaluate(() => !!mpcKaart().fakkelsLevel);
-  meld(new Set(v0).size === 1 && (vastFak ? /^avond:[1-9]\d*$/ : /^(dag:0|avond:0|(nacht|donker):[1-9]\d*)$/).test(v0[0]), 'iedereen dezelfde versie van de map (' + v0.join(' ') + ')');
+  meld(new Set(v0).size === 1 && (vastFak ? /^avond:[1-9]\d*$/ : /^(dag:0|avond:0|maan:0|(nacht|donker):[1-9]\d*)$/).test(v0[0]), 'iedereen dezelfde versie van de map (' + v0.join(' ') + ')');
   await H.page.evaluate(() => { const C = pvp.coop; for (const q of MPC_LIJSTEN) mpcZet(q, []); C.rij = []; C.ronde = 3; C.fase = 'wacht'; C.klok = 0; });
   // een map met een vaste versie (Ishmul speelt altijd overdag) wisselt niet: dan blijft het bij iedereen die versie
   const vast = await H.page.evaluate(() => (mpcKaart().versies || []).length === 1);
