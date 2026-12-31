@@ -36,8 +36,8 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
       if (wapen === 'speer'){                       // een echte vijand van ronde 1 gaat dood aan haar duik, en daarna de winkel in en uit
         r = await p.evaluate(async () => { const C = pvp.coop, raak = window.__raak; raak.length = 0; let s0 = C.score;
           for (let t = performance.now(); performance.now() - t < 40000 && !(raak.length && C.score > s0);){ invuln = invulnStil = 9; await new Promise(r => requestAnimationFrame(r));
-            if (!raak.length) s0 = C.score; for (const q of MPC_LIJSTEN) for (const o of q.l()) if (o.mpSoort && o.hp > 0.3) o.hp = 0.3; }
-          return { raak, score: C.score - s0 }; });
+            if (!raak.length) s0 = C.score; for (const q of MPC_LIJSTEN) for (const o of q.l()) if (o.mpSoort && o.hp > 0.3){ o.hp = 0.3; const d = o.x - playerX(); if (Math.abs(d) > 500) o.x = playerX() + Math.sign(d) * 500; } }   // dichtbij: een schorpioen is anders te lang onderweg
+          return { raak, score: C.score - s0, fase: [C.fase, rosaJ.fase], er: raak.length ? undefined : vsVijanden().map(([k, o]) => [k, o.hp, Math.round(o.x - playerX()), rosaGemerkt(o), o.state]) }; });
         meld(r.raak.length && !r.raak[0][3] && r.score > 0, naam + ': een vijand die ze doodt telt mee', r);
         r = await p.evaluate(async () => { const C = pvp.coop, tik = () => new Promise(r => requestAnimationFrame(r)); for (const q of MPC_LIJSTEN) q.l().length = 0; C.fase = 'naarWinkel'; C.klok = 0.1; const u = { in: false, los: 0 };
           for (let t = performance.now(); performance.now() - t < 20000 && !C.inWinkel;) await tik();
