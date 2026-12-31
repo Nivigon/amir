@@ -4973,6 +4973,8 @@ const TAAL_NL = {
   'Test levels city': 'Testlevels stad', 'The Sahel city, piece by piece': 'De Sahelstad, stuk voor stuk', 'Test levels sticks': 'Testlevels stokken',
   'Start with Kovu (sticks) or Golden Opportunity (spear) (designer)': 'Begin met Kovu (stokken) of Golden Opportunity (speer) (ontwerper)',
   'Start with the Iron Ring and 30 health (designer)': 'Begin met de Iron Ring en 30 health (ontwerper)',
+  'Start with the Ring of Ravens (designer)': 'Begin met de Ring of Ravens (ontwerper)',
+  'Designer only: you start with the Ring of Ravens on, so Waridi sits on your shoulder and hunts with you. This game does not count for the high scores': 'Alleen voor de ontwerper: je begint met de Ring of Ravens om, dus Waridi zit op je schouder en jaagt met je mee. Dit potje telt niet voor de highscores',
   'Designer only: one life counts as 10 health, and you wear a ring that makes every hit 1 softer. This game does not count for the high scores': 'Alleen voor de ontwerper: een leven telt als 10 health, en je draagt een ring die elke klap 1 zachter maakt. Dit potje telt niet voor de highscores',
   'Designer only: you start with the special weapon of the fighter you picked. This game does not count for the high scores': 'Alleen voor de ontwerper: je begint met het bijzondere wapen van de vechter die je koos. Dit potje telt niet voor de highscores',
   "Veteran's Axe drops for sure, once per game (designer)": "Veteran's Axe valt zeker, een keer per potje (ontwerper)", "Brother's Blade drops for sure, once per game (designer)": "Brother's Blade valt zeker, een keer per potje (ontwerper)",
@@ -35338,7 +35340,7 @@ function raafDak(x){
   return d / CHAR_H;
 }
 function rosaJaagStap(dt){
-  if (!rosaAan() || pvp){ if (rosaJ.fase !== 'zit') rosaJaagWeg(); return; }
+  if (!rosaAan() || pvp && !(pvp.solo && pvp.coop)){ if (rosaJ.fase !== 'zit') rosaJaagWeg(); return; }
   if (rosaJ.lv !== level){ rosaJ.lv = level; rosaJaagWeg(); }
   if (!rosaImgs) rosaBeeldLaad(); if (!raafMeta || !raafJaag.meta || dt <= 0) return;
   const ac = geluidAc(); if (ac && ac.state === 'running') koeGeluidLaad(ac);
@@ -121115,7 +121117,7 @@ function mpStandaard(){
   for (const q of MP_SOORTEN) vij[q.k] = q.uit ? 'uit' : q.var ? 'beide' : 'aan';   // uit: een optie die standaard uit staat (Reinier)
   return { modus: 'coop', kaart: 'dye', zwaar: 'normal', wijk: 'normal',   // zwaar: de moeilijkheid van The Clay City (KLEI.standen); wijk: de modus van The Back Streets (WIJK.standen)
            duel: { rondes: 3, levens: 3, rolKoel: true, winkel: false, goud0: 100, winkelEerst: true, winkelNa: 1, goudErbij: 50 },
-           coop: { start: 1, erbij: 1, winkelNa: 3, pauze: 10, rek: 4, kalebas: 30, goud0: 0, winkelEerst: false, spionnen: 1, spionAantal: 1, kivuli: 4, kivVaak: 0, kivDuka: 0, jerVaak: 0, jerVanaf: 1, beginner: false, bijlZeker: false, speerZeker: false, stukZeker: false, amuletZeker: false, beginWapen: false, beginRing: false, tegelijk: MPC_SCHAAL.tegelijk, groei: 0, plafond: MPC_SCHAAL.plafond, tempo: 0, arena: true, arenaEerst: false, arenaRitme: 2, arenaLagen: false, vij, licht: Object.assign({}, MPC_VERSIE.standaard), heistUit: {}, heistVervang: 'bandiet', heistBegin: 1, heistErbij: 1, kvRonde: 0 } };
+           coop: { start: 1, erbij: 1, winkelNa: 3, pauze: 10, rek: 4, kalebas: 30, goud0: 0, winkelEerst: false, spionnen: 1, spionAantal: 1, kivuli: 4, kivVaak: 0, kivDuka: 0, jerVaak: 0, jerVanaf: 1, beginner: false, bijlZeker: false, speerZeker: false, stukZeker: false, amuletZeker: false, beginWapen: false, beginRing: false, beginRaaf: false, tegelijk: MPC_SCHAAL.tegelijk, groei: 0, plafond: MPC_SCHAAL.plafond, tempo: 0, arena: true, arenaEerst: false, arenaRitme: 2, arenaLagen: false, vij, licht: Object.assign({}, MPC_VERSIE.standaard), heistUit: {}, heistVervang: 'bandiet', heistBegin: 1, heistErbij: 1, kvRonde: 0 } };
 }
 // de instellingen van de host, bewaard op dit apparaat; wat ontbreekt komt uit de standaard
 function mpLaadInst(sleutel){
@@ -121141,6 +121143,7 @@ function mpLaadInst(sleutel){
       if (typeof c.amuletZeker === 'boolean') st.coop.amuletZeker = c.amuletZeker;
       if (typeof c.beginWapen === 'boolean') st.coop.beginWapen = c.beginWapen;
       if (typeof c.beginRing === 'boolean') st.coop.beginRing = c.beginRing;
+      if (typeof c.beginRaaf === 'boolean') st.coop.beginRaaf = c.beginRaaf;
       for (const q of MP_SOORTEN) if (c.vij && typeof c.vij[q.k] === 'string') st.coop.vij[q.k] = !q.var && c.vij[q.k] !== 'uit' ? 'aan' : c.vij[q.k];   // een oude Easy, Hard of Both bij een soort zonder versies (de kooiman) is On
       for (const v of MPC_VERSIE.soorten) if (c.licht && typeof c.licht[v] === 'boolean') st.coop.licht[v] = c.licht[v];
       for (const q of HEIST_VIJ) if (!q.vast && c.heistUit && c.heistUit[q.s] === true) st.coop.heistUit[q.s] = true;   // The Heist: wie uit staat
@@ -121351,6 +121354,11 @@ function mpCoopBlokken(coop, I){
           const rv = document.createElement('input'); rv.type = 'checkbox'; rv.checked = !!c.beginRing;
           rv.onchange = () => mpWijzig(() => { c.beginRing = rv.checked; });
           rl.append(rv); bin.append(rl);
+          const ql = document.createElement('label'); ql.className = 'mprij'; ql.title = 'Designer only: you start with the Ring of Ravens on, so Waridi sits on your shoulder and hunts with you. This game does not count for the high scores';
+          ql.append('Start with the Ring of Ravens (designer)');   // mpcBeginRaaf
+          const qv = document.createElement('input'); qv.type = 'checkbox'; qv.checked = !!c.beginRaaf;
+          qv.onchange = () => mpWijzig(() => { c.beginRaaf = qv.checked; });
+          ql.append(qv); bin.append(ql);
         }
       }
     } else if (B.vij) mpVijRaster(bin, c);
@@ -123800,6 +123808,7 @@ function mpStart(){
   regels.coop.amuletZeker = !!regels.coop.amuletZeker && tlogRol() === 'designer';   // het vinkje van het amulet (WARD) telt alleen als de host designer is
   regels.coop.beginWapen = !!regels.coop.beginWapen && !!pvp.solo && regels.modus === 'coop' && tlogRol() === 'designer';   // Kovu of Golden Opportunity vanaf het begin (mpcBeginWapen)
   regels.coop.beginRing = !!regels.coop.beginRing && !!pvp.solo && regels.modus === 'coop' && tlogRol() === 'designer';   // de Iron Ring en health in tienden (mpcBeginRing)
+  regels.coop.beginRaaf = !!regels.coop.beginRaaf && !!pvp.solo && regels.modus === 'coop' && tlogRol() === 'designer';   // de Ring of Ravens om (mpcBeginRaaf)
   // Random map: de host loot hier een echte map, zodat de gasten dezelfde krijgen (elke Start opnieuw)
   if (regels.modus === 'coop' && regels.kaart === 'random'){ const l = MP_KAARTEN.coop.filter(k => k.id !== 'random' && k.id !== 'karavaan' && k.id !== 'heist' && k.id !== 'arena' && (k.id !== 'toren' || pvp.spelers.length > 2)); regels.kaart = l[Math.floor(Math.random() * l.length)].id; }   // The Caravan speel je met opzet, niet per toeval
   pvpZend({ t: 'start', regels, spelers: pvp.spelers, kijkers: kijkers() });
@@ -127741,6 +127750,11 @@ function mpcBeginRing(){
   if (!mpKoop() || !pvp.solo || pvp.coop.ep || !pvp.regels.coop.beginRing) return;
   DSV.ooit = true; buitZet('ringen', { tas: [], aan: ['ijzer', null] }); drawLives();
 }
+// en de Ring of Ravens (beginRaaf; Tom, 31-12-2026), naast de Iron Ring als die ook aanstaat. Telt niet voor de highscores
+function mpcBeginRaaf(){
+  if (!mpKoop() || !pvp.solo || pvp.coop.ep || !pvp.regels.coop.beginRaaf) return;
+  DSV.ooit = true; const R = ringStand(); R.aan[Math.max(0, R.aan.indexOf(null))] = 'raaf'; buitZet('ringen', R); rosaLaad();
+}
 function mpCoopStart(epI, markt){                     // markt: het marktplein na level epI (MARKT)
   const ep = pvp.regels.modus === 'ep', oud = pvp.coop;   // de Co-op episode: epI is het level (0, 1 of 2)
   if (pvp.host && !(oud && oud.ep && oud.ep.door)) pvp.run = Math.random().toString(36).slice(2, 10);   // welk potje: de stand van MP_TERUG hoort erbij
@@ -127761,6 +127775,7 @@ function mpCoopStart(epI, markt){                     // markt: het marktplein n
     pvp.coop.goud = Math.max(0, Math.min(500, pvp.regels.coop.goud0 || 0));   // de host heeft het al op 200 gezet als hij geen designer is (mpStart)
     if (pvp.regels.coop.winkelEerst && pvp.host){ pvp.coop.fase = 'naarWinkel'; pvp.coop.klok = 1; }   // de host stuurt iedereen erheen
     mpcBeginRing();
+    mpcBeginRaaf();
     mpcBeginWapen();                                // voor het laden van het level, dan komen zijn beelden mee
   }
   pvpEl('mpeind').classList.remove('on');
