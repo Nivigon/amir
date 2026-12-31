@@ -25,7 +25,7 @@ telt de plek waar hij begon (`demoX`), dus je loopt hem niet achterna; is hij ve
 op die afstand volgen, zodat jullie samen in beeld blijven. Wie al dichterbij stond wordt niet teruggeduwd maar komt niet
 verder, terugstappen mag. In de lucht houdt hij je alleen tegen als je daar veilig neerkomt (geen ravijn onder de lijn,
 geen hogere grond), anders mag de sprong door. Loop je er tijdens het voordoen tegenaan, dan zegt hij om de beurt een
-regel uit `rem.zeg` (hooguit eens per `rem.opnieuw` s, nog zonder stem). Een station met `kijk: false` (station 0, "Keep
+regel uit `rem.zeg` (hooguit eens per `rem.opnieuw` s). Een station met `kijk: false` (station 0, "Keep
 up!") is meelopen: daar geen rem bij het voordoen. Waarom zo en niet vastzetten: de speler houdt de controle, en een
 ervaren speler wacht alleen zolang het voordoen duurt.
 
@@ -93,7 +93,8 @@ Hunt geeft het winscherm "Next: The Spear". `onsterfelijk: true`: een beet doet 
 - In de tutorials geen meldingen in de balk (`flashHint`): de gids praat.
 - Live: deel 1 (speer pakken, een slang van achteren steken, de lage zwaai vanaf de rots (twee keer in de lucht),
   drie golven van twee, van links en rechts) en deel 2 (gooien op een stil en een bewegend doel,
-  oprapen, en de speerval: hij doet het voor, dan jij). Nog te bouwen: sluipen in hoog gras en de panter. Stemregels pas aan het eind.
+  oprapen, en de speerval: hij doet het voor, dan jij). Nog te bouwen: sluipen in hoog gras en de panter.
+- De stem: elke regel van de gids staat met zijn mp3 in `GIDS_REGELS`, zie "De stem van de gids".
 - Testen: `node tools/tut2_test.js` speelt het uit met een simpele speler (`--shots map`, `--een`, `--debug`).
 
 ## De gids (27-11-2026): de Mkuki-ranger in plaats van de omgekleurde Amir
@@ -150,11 +151,16 @@ zegt `design/tutorial/gids/gids.json` welk frame van de gids erbij hoort. Kop in
 
 Op Nederlands blijft de stem Engels en is de wolk de vertaling (`tz` in `mentorTekstNu`, `notities/taal.md`).
 
-De gids praat: ingesproken regels uit ElevenLabs (stem "Guide": jonge Mkuki-krijger, zwaar Nigeriaans accent), in
-`design/tutorial/stem/`. Kop in de HTML: `// ---- de stem van de gids`, grep `GIDS_STEM`, `gidsStemSpeel`, `gidsStemStap`,
-`gidsStemBezig`, `mentorZegNu`, `mentorDelen`. Hij noemt Amir "little spear" (Amir begint als Mkuki zonder speer; de
-payoff komt als hij de speer krijgt). Alle teksten staan in het project: `claude/tutorial_stemteksten.md`.
+De gids praat in alle drie de lessen: ingesproken regels uit ElevenLabs, in `design/tutorial/stem/`. Kop in de HTML:
+`// ---- de stem van de gids`, grep `GIDS_REGELS`, `GIDS_STEM`, `gidsStemVan`, `gidsStemSpeel`, `gidsStemStap`, `gidsStemBezig`, `mentorZegNu`, `mentorDelen`.
 
+- Sinds 31-12-2026 is hij geen maatje meer maar een jager die de clan stuurt om Amir te testen: kort, streng, droge humor. Hij noemt
+  Amir "No-Spear" tot die in The Spear zijn speer pakt; pas in de allerlaatste zin van The Blind Strike zegt hij "Mkuki".
+- De stem is "Guide No-Spear" (`oYx08OKGFmDR6XitJeJ6`). `GIDS_REGELS` zegt per tekst welke mp3 erbij hoort (`les1_`, `les2_`, `les3_`), ook voor
+  hints, fouten en de roepen Sand en Roll throw. Verander je een tekst, neem hem dan opnieuw op en pas `GIDS_REGELS` en `TAAL_NL`
+  aan, anders valt die regel stil. Uitgesproken wordt een lichte accentspelling (de, dis, dat), in de wolk staat gewoon Engels.
+- `gidsStemLaad` vult `stem`, `nogStem`, `winStem`, `verliesStem` en `valStem` uit die lijst; die velden schrijf je dus niet meer zelf.
+  Het aftellen is los: `les_aftel.mp3`, met de tellen 0,95 s uit elkaar.
 - Per station `stem` (de uitleg) en `okStem` (de lof). `zeg` mag een rij zijn: dan toont de wolk steeds het deel dat hij
   nu zegt, met per deel een bestand in `stem` (station 0: twee regels).
 - De uitleg klinkt pas als de speler binnen `GIDS_STEM.bij` van hem is, een keer per station (na een val niet opnieuw).
