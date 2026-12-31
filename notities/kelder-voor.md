@@ -5,8 +5,7 @@ Ishmul, rechts tegen het losse huis (gevel 3), in een nieuw stuk tussen dat huis
 400 langer gemaakt, zie `notities/multiplayer.md`). De kelder is dicht. Alleen de designer (de rol in de testers-Sheet,
 `ppDesigner`) ziet er een E en gaat erin, naar een eenvoudige kamer ver van de straat (`WC.kelder`, -27000 tot -29200);
 de deur rechts in die kamer brengt hem met E terug voor de kelder, en de boogdeur ernaast (op verzoek, 14-12-2026) met E
-naar de winkel van Duka, direct voor de toonbank (een gewone `bogen`, zoals de boog van de achterkamer, met `naar`
-`MPC_WINKEL_KAMER.toonbank + 60`: daar opent E de winkel). Voor de anderen is er geen E, en wie in de kamer is
+naar de winkel van Duka, direct voor de toonbank (een boog met `kamer: 'duka_huis'`: daar opent E de winkel). Voor de anderen is er geen E, en wie in de kamer is
 staat voor hen uit beeld (zoals in de winkel). De open stand zit nog niet in het spel.
 
 ## Het teken: de kelder open voor iedereen

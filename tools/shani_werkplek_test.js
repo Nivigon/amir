@@ -1,6 +1,6 @@
 // Proefrit voor de werkplek van Bibi Shani (SHANI_WERK, Tom 20-12-2026, opstelling 1): in de sandbox de knop Shani: workbench
-// (de spullen naast haar met een raamplank erboven, nog een klik weg), en in Co-op Ishmul haar kamer: de spullen geladen
-// met het level, de tafel tussen haar en de paal, het kookpotje voor de deur, en alles wordt echt getekend.
+// (de spullen naast haar met een raamplank erboven, nog een klik weg), en in Co-op Ishmul haar kamer met diepte, waar
+// de oude werkplek niet meer staat (notities/kamers.md).
 // node tools/shani_werkplek_test.js [map voor de afdrukken]
 // Ontbreekt een bestand hier (een gedeeltelijke checkout), dan haalt de server het van GitHub (main).
 const { chromium } = require('playwright');
@@ -59,18 +59,12 @@ const srv = http.createServer((q, r) => {
   await page.evaluate(() => { if (typeof mpcVersieZet === 'function') mpcVersieZet('dag'); if (!wcNu()) wcOpen(false); pvp.coop.wc.in = true;
     for (const l of [bandieten, schildmannen, kooimannen, kruisbogen, zweepmannen, hyenas, reinieren, snakes, scorps, jasusis]) if (l) l.length = 0; shaniHostStap = () => {}; shaniVijand = () => false; shaniZetNu('huis'); });
   ok('thuis', await tot(() => shani.plek === 'huis' && shani.a > 0.9, null, 20000));
-  ok('de spullen geladen bij het laden van het level', await page.evaluate(() => !!SHANI_WERK.imgs && SHANI_WERK.spul.every(s => imgReady(SHANI_WERK.imgs[s.k]))));
   await page.evaluate(() => { const d = shaniDeur(); world = d.x; ph = d.h; onGround = true; jump = null; facing = -1; });
   await page.waitForTimeout(300);
   await page.evaluate(() => eDruk());
   ok('binnen in haar kamer', await tot(() => !stadTrapFade && binnenBij(world) && binnenBij(world).shani, null, 10000));
-  ok('de werkplek staat in haar kamer, met de raamplank', await page.evaluate(() => { const P = shaniWerkPlek(); return !!(P && P.plank && !P.eigenPlank); }));
-  ok('de tafel staat tussen haar en de paal, de pot voor de deur', await page.evaluate(() => { const b = shaniKamer(), P = shaniWerkPlek();
-    const paal = b.palen[0].x, t = P.x, pot = P.x + SHANI_WERK.spul.find(s => s.pot).dx; return t > shani.x && t < paal && pot > paal && pot < b.deur; }));
-  await page.evaluate(() => { world = shani.x + 2.6 * CHAR_H * nowScale(); facing = -1; });
-  await telTekenen(); await page.waitForTimeout(800);
-  ok('de werkplek wordt getekend', await page.evaluate(() => _wp >= 5), await page.evaluate(() => _wp));
-  await verborgen(); await page.waitForTimeout(300); await schiet('kamer');
+  ok('in haar kamer met diepte staat de oude werkplek niet', await page.evaluate(() => !!shaniKamer().kamer && !shaniWerkPlek()));
+  await schiet('kamer');
   if (fouten.size){ for (const f of fouten) console.log('FOUT ' + f); fout += fouten.size; }
   console.log(fout ? fout + ' fout(en)' : 'alles OK');
   await browser.close(); srv.close(); process.exit(fout ? 1 : 0);

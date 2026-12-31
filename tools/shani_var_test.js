@@ -1,6 +1,6 @@
 // Proefrit voor de variaties van Bibi Shani (SHANI.anims schenk, schap, boos; Tom 20-12-2026) in de sandbox: elke variatie
 // begint en eindigt in de rusthouding, laadt pas als hij nodig is, speelt zijn geluiden (het gieten, de tikjes, "Watch out!"),
-// en boos komt vanzelf als het kind (Child) langs rent terwijl ze loopt. Daarna in Co-op Ishmul haar kamer met de plank.
+// en boos komt vanzelf als het kind (Child) langs rent terwijl ze loopt. Daarna in Co-op Ishmul haar kamer.
 // node tools/shani_var_test.js [map voor de afdrukken]
 // Ontbreekt een bestand hier (een gedeeltelijke checkout), dan haalt de server het van GitHub (main).
 const { chromium } = require('playwright');
@@ -64,15 +64,14 @@ const srv = http.createServer((q, r) => {
   ok('het kind komt langs: ze wordt boos', await tot(() => shani.anim === 'boos', null, 15000));
   ok('en draait naar het kind', await page.evaluate(() => shani.flip === (kind.x > shani.x)));
   await page.waitForTimeout(1500); await schiet('boos_kind');
-  // Co-op Ishmul: haar kamer, de plank achter haar, de plankvariatie
+  // Co-op Ishmul: haar kamer (met diepte, notities/kamers.md)
   await page.evaluate(() => { mpSoloOpen(); pvp.inst.modus = 'coop'; pvp.inst.kaart = 'ishmul'; mpStart(); });
   await page.waitForFunction(() => running && !laadWacht && level && wcKaart(), null, { timeout: 400000 });
   await page.waitForTimeout(3000);
   await page.evaluate(() => { if (typeof mpcVersieZet === 'function') mpcVersieZet('dag'); if (!wcNu()) wcOpen(false); pvp.coop.wc.in = true;
     for (const l of [bandieten, schildmannen, kooimannen, kruisbogen, zweepmannen, hyenas, reinieren, snakes, scorps, jasusis]) if (l) l.length = 0; shaniHostStap = () => {}; shaniVijand = () => false; shaniZetNu('huis'); });   // geen vijanden: haar deur blijft open   // de host beslist niet meer: zij blijft thuis
   ok('thuis', await tot(() => shani.plek === 'huis' && shani.a > 0.9, null, 20000));
-  ok('de plank hangt in haar kamer', await page.evaluate(() => shaniKamer().planken.some(p => p.seed === SHANI.var.plank.seed)));
-  // naar binnen door haar deur (E), zoals tools/mptest.js --shani, dan de plankvariatie
+  // naar binnen door haar deur (E), zoals tools/mptest.js --shani
   await page.evaluate(() => { const d = shaniDeur(); world = d.x; ph = d.h; onGround = true; jump = null; facing = -1; });
   await page.waitForTimeout(300);
   await page.evaluate(() => eDruk());
@@ -80,9 +79,7 @@ const srv = http.createServer((q, r) => {
      await page.evaluate(() => ({ world, fade: !!stadTrapFade, kamer: binnenBij(world) && binnenBij(world).l, plek: shani.plek, x: shani.x, a: shani.a })));
   await page.evaluate(() => { world = shani.x + 2.2 * CHAR_H * nowScale(); facing = -1; const h = document.getElementById('hint'); if (h) h.style.display = 'none'; });
   await page.waitForTimeout(800); await schiet('thuis');
-  await page.evaluate(() => { shani.na = 'schap'; shaniVarLaad('schap'); });
-  ok('thuis: de plankvariatie', await tot(() => shani.anim === 'schap', null, 30000));
-  await tot(() => shani.anim === 'schap' && shani.p > 84, null, 12000); await schiet('thuis_plank');
+  ok('thuis geen plankvariatie (er hangt geen plank)', await page.evaluate(() => !!shaniKamer().kamer && !SHANI.var.zak.kamer.includes('schap')));
   if (fouten.size){ for (const f of fouten) console.log('FOUT ' + f); fout += fouten.size; }
   console.log(fout ? fout + ' fout(en)' : 'alles OK');
   await browser.close(); srv.close(); process.exit(fout ? 1 : 0);
