@@ -96,3 +96,16 @@ Kop in de HTML: `// ---- de speervolgorde: ...`, direct na `rugUpdate`.
   breekt, als tegenwicht voor wat hij oplevert (de oude speer breekt nu al na drie keer, `OUDE_SPEER`).
 - **Co-op: elkaars speren gebruiken.** Elkaars speer oprapen en gooien zou ook vet kunnen zijn; eventueel als regel die
   de host in de lobby aan of uit zet.
+
+## De les van Z (SPEER_LES)
+
+De eerste keer dat je twee verschillende speren hebt staat het spel stil en vraagt een kaartje om Z; na drie keer wisselen gaat het verder en komt hij niet terug (`speerLes*`).
+Twee gelijke speren tellen niet: daar zie je niets van een wissel. Samen kan het spel niet stilstaan: daar blijft het kaartje hooguit 20 s in beeld. Proef: `node tools/speerles_test.js`.
+
+## De speer kaatst af op wie net geraakt is (Tom, 31-12-2026)
+
+Een vijand is na een treffer even onsterfelijk (`s.inv`), ook door een treffer van een teamgenoot. Je speer vloog dan dwars door hem heen. Nu
+kaatst hij af (`javKetsAf`: vonk, tik, een stukje terug volgens `JAV_KETS`) en valt daar neer. Geen schade, geen woede en geen crit. De test staat
+naast `javRaakt` in de tekenlus (`javKets`) en geldt voor de hyena, kooiman, kruisboog, bandiet, schildbandiet, zweepman en de elites op
+`reinieren`. Niet voor de tweede speer (`DUBBEL`, die gaat erdoor), niet voor N'dondo als hij om de speer heen draait, en niet voor wie de
+Pathfinder al doorboorde.

@@ -35,7 +35,9 @@ de kaart begin je op de markt (`deal.markt`). De plaatsen van de tonnen schuiven
 **Oude voortgang**: The Night Market was straat 7 (index 6) en is nu straat 8 (`WIJK_7`, index 7). `wijkLees` zet oude voortgang om (`v: 2`, `wijkVerhuis`): de speerpunten
 verhuizen mee, en `oud` onthoudt wie de zeven straten al uit had. Die houdt zijn titels en de guide van Jasusi, en krijgt niet nog eens Play Points voor die modus.
 
-De cadeaus en de bonussen gelden daarna in elke straat (`wijkKado` zet ze in de kit), niet buiten de reeks.
+De cadeaus en de bonussen gelden in de straten daarna (`wijkKado(K, i)` zet ze in de kit), niet buiten de reeks. Speel je een straat opnieuw, dan
+heb je alleen wat je in de straten daarvoor verdiende (Tom, 31-12-2026). Uitzondering: na de laatste straat komt er geen meer, dus de Nightmare-bonus
+van straat 8 geldt in straat 8 zelf.
 
 ## De drie modi
 
@@ -94,6 +96,7 @@ kalebas, speer, gif, tas en een leven.
   hem verslaat (`tips`, hooguit drie, anders `tip`; `tip` is altijd nodig, want die staat ook op het paneel na een val). `[V]` wordt een toetsje. Bij een nieuwe straat begint het level pas na **Start** (klik of
   Enter): de laadbalk is zelf de knop (`#laadstart`) en wordt goud als alles geladen is (`wijkPoortVast`, `wijkStartKlik`). Na een val in dezelfde straat is er geen Start.
   - Samen drukt de host, en pas als iedereen geladen is; een gast ziet "Waiting for the host...". Een nieuwe of gewijzigde tekst krijgt ook een Nederlandse regel in `TAAL_NL` (`notities/taal.md`). Op Nightmare zie je alleen de bandiet en zijn naam, geen tips.
+  - Het plaatje van straat 8 (`kaart_7.webp`, uit `tools/wijk_kaarten.py`) is de hele rij vijanden, met Jalusi achteraan. Het is ook het beeld bij de titel Street Hunter.
   - In straat 1 staat rennen voor rollen (Tom): rennen kost niets, na een rol moet je `ROL.koel` (0,5 s) wachten. De tip in het level zegt hetzelfde.
   - Straat 1 en 3 bewegen (`strook`: de rusthouding, `python3 tools/wijk_laad.py`, op het tempo van `BAN_IDLE_TICKS.idle`), de andere staan stil (`beeld`,
     `python3 tools/wijk_kaarten.py`). `hoog` is de hoogte in procenten van het schilderij: zo dat hij links past en de held vrij blijft. Daarna `gen-offline-manifest.py`.

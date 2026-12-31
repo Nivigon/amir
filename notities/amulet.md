@@ -35,11 +35,12 @@ met winkels). Elke kans uit een knikkerzak (`buitKans`, regel 16), en per ronde 
 
 | bron | kans | hoe |
 | --- | --- | --- |
-| de baaskist van een elite (Reinier) | 1 op 40 (`WARD.baas`, zak `wardBaas`) | `buitRol` → `ward: 'slang'/'schorpioen'`; `buitInhoud` zet het vak in plaats van het ding van Kivuli |
+| de baaskist van een elite (Reinier) | 1 op 53 (`WARD.baas`, zak `wardBaas`) | `buitRol` → `ward: 'slang'/'schorpioen'`; `buitInhoud` zet het vak in plaats van het ding van Kivuli |
 | Kivuli, elke keer dat hij er is | 1 op 20 (`WARD.kiv`, `kivZak('ward')`), te koop voor 120 goud (`WARD.prijs`) | `kivBesluit` → `wardKivTrek`: `ward_slang` of `ward_schorpioen` (`MPC_WINKEL`, `q.ward`) in plaats van een van zijn gewone spullen |
 | de Mystery Bag van Jeradi (Survival en Co-op) | 1 op 50 (`MIS.zak.ward`, zak `misWard`), los van de limiet van een per ronde | `misZakOpen` → `wardKrijg`, in plaats van het grote ding van Kivuli |
-| elke menselijke vijand | 1 op 1000 voor het team (`WARD.mens`, zak `wardMens`) | `mpcKill` → `wardMensTrek`, op de grond (`losTasLeg` met `{ ward }`) |
+| elke menselijke vijand | 1 op 1333 voor het team (`WARD.mens`, zak `wardMens`) | `mpcKill` → `wardMensTrek`, op de grond (`losTasLeg` met `{ ward }`) |
 
+Sinds 31-12-2026 geven de kist en de mensen er een kwart minder vaak een (waren 1 op 40 en 1 op 1000); Kivuli en de Mystery Bag bleven gelijk.
 In The Ember Road zijn deze kansen ruimer (`MPC_EPS.e.drops`, via `wardKans`), zie `notities/episodes.md`.
 
 **Bij Kivuli** (Tom, 22-12-2026): niet bedoeld om het amulet vaker te geven maar als een andere weg ernaartoe. Daarom ging
@@ -80,6 +81,8 @@ E bij haar met het amulet in het vak (`shaniE`, haar wolkje zegt "[E] Talk") ope
 
 - **eerst** (`b` leeg): de uitleg. Bij de slang daarna het keuzemenu `#wardkeus` (`wardKeusOpen`: Nightfang, Moonwind
   Viper, Stoneglow; klik of 1, 2, 3). De keuze (`wardKies`) bindt (`wardBind`) en dan "Then it is bound to the ...".
+  Kan een slang in dit potje niet komen (`wardKanLaden`: Snakes op Off of Easy), dan staat er "Not in this game" onder en is zijn
+  plaatje grijs; kiezen mag nog wel (Tom, 31-12-2026).
   Escape of weglopen (`wardKeusNiet`): niet gebonden, het amulet vliegt terug. De schorpioen heeft geen menu en is na
   haar uitleg gebonden.
 - **slaapt** (gebonden, nog niet vol): een keer per bezoek (`shani.wardGezien`, `wardBezoek`); daarna doet E dit bezoek
@@ -143,7 +146,7 @@ niet meer immuun.
 
 ## Verkopen (Tom, 21-12-2026)
 
-Een amulet in je tas verkoop je bij Duka, Kivuli en Bibi Shani voor `WARD.verkoop` (1) goud, slapend of wakker: om ervan af te
+Een amulet in je tas verkoop je bij elke verkoper (Sell, dan het amulet in je tas) voor `WARD.verkoop` (1) goud, slapend of wakker: om ervan af te
 komen, niet om te verdienen. De winkel ziet het als een nagemaakt artikel (`INV_DING['ward_' + id].verkoop`, `q.ward`, `q.stand`),
 in `mpcVerkoopLijst`; Buy back geeft het terug met zijn stand. Zie `notities/multiplayer.md`, "Verkopen in de winkel van Co-op".
 

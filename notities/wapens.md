@@ -61,6 +61,13 @@ Een gekocht wapen laadt en kleurt pas na de koop. Vroeger wisselde Amir beweging
    Undo of verkopen haalt het kaartje weg, ook als er al Equipped staat.
    Bij Equipped wisselt `WAPK.hand`, en daarmee alles tegelijk (`wapHand` in `stokSkinNu` en `vaSpulNu`). De schade geldt al vanaf de koop.
 
+**De stokken alvast in huis (`WAPV`, 31-12-2026).** Een andere stok is 620 bestanden (18 MB: 310 frames en 310 maskers), en die kwamen pas na de koop binnen. In Co-op en
+het Duel gaat dat nu vooruit: (1) vijf seconden na het laden haalt `wapvKies` en `wapvHaal` de stokken die ik of een teamgenoot nog kan kopen stil in de cache van de browser, vier
+bestanden tegelijk en zonder plaatjes te maken, dus zonder geheugen. Met Kovu de gemengde paren; heb je al een van de drie, dan niets meer, want ze sluiten elkaar uit. (2) kies je in
+de winkel een stok die je kunt betalen, dan laadt en kleurt `wapvKijk` hem al; wat niemand kocht gaat na de winkel weer uit het geheugen (`wapvWeg`).
+Gemeten met `node tools/wapklaar_meet.js` op een nagebootste lijn van 20 Mbit/s, van de koop tot Equipped: 13,3 s werd 1,3 s (waarvan 1 s het kaartje zelf, `WAPK.min`), met 4 s kijken voor de koop.
+De stille rij had de eerste stok daar na 23 s spelen binnen. Wie zonder kijken koopt wacht nog op het kleuren.
+
 - Welke wapens een kaartje krijgen: `WAPK.lijst`. Een nieuw wapen met eigen beelden: zet het daarin, en in `wapSoort` en `wapKlaar` als het een nieuwe soort is.
 - Undo, verkopen en een nieuwe kalebas wisselen zonder kaartje, maar ook pas als de beelden klaarstaan (meestal een paar beelden later). Een test die
   na de verkoop naar zijn wapen kijkt wacht daar dus op (`tools/vuurcity_test.js`, Heavy Iron Torch).

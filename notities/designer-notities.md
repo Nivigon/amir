@@ -7,7 +7,9 @@ cursor erin; de T zelf komt niet in de tekst. Typ wat je zag en druk **Enter**: 
 is dan even een groen vinkje). Shift+Enter is een nieuwe regel, Esc sluit zonder versturen (wat je typte blijft staan), Enter in een leeg vak sluit ook.
 **Bug** of **Improvement** kies je met de muis; hij onthoudt de laatste keuze. T was de enige vrije letter naast WASD en F; in de Level Maker
 blijft T testen, in een tekstvak is het een letter. Openen laat alle toetsen los (ook een vastgehouden F), zodat er niets blijft hangen; alleen de auto-run (N, Shift+N) rent door terwijl je typt, tot een treffer. Het level, de modus, de plek (`world`) en de schermmaat gaan vanzelf mee. Typen gaat niet
-naar het spel, en het spel loopt gewoon door.
+naar het spel, en het spel loopt gewoon door. De toets komt binnen via `noteToets`, de eerste luisteraar van allemaal, zodat hij ook werkt op een scherm
+dat zelf alle toetsen opvangt (het laadscherm van een straat, de les van Z); na het sluiten gaat de focus terug naar waar hij was. Links van het potloodje
+staat "Shift T: bugs and suggestions" (`#nottip`, niet op een smal scherm).
 
 ## Een schermafdruk erbij
 

@@ -66,6 +66,12 @@ const srv = http.createServer((q, r) => {
     await p.evaluate(() => { clearInterval(window._w); winkelUIDicht(); mpNaarLobby(); wijkSpeel(2); document.getElementById('wijkga').click(); }); await speelt(); await wacht(500);
     meld(await p.evaluate(() => { const v = MPC_WINKEL.filter(mpcWinkelVoorMij).map(q => q.k).join(); return v === 'kalebas,speer'; }), 'straat 3: de winkel verkoopt alleen een kalebas en een speer');
     await p.evaluate(() => { world = -20300; }); await wacht(1500); await foto('winkel');
+    // een straat opnieuw: alleen wat je in de straten daarvoor verdiende, ook als alles al gehaald is (Tom, 31-12-2026)
+    const kados = await p.evaluate(() => { const bak = localStorage.getItem(WIJK.key), o = wijkLees(); for (let i = 0; i < WIJK_LEVELS.length; i++) o.uit[i] = ['nightmare']; wijkBewaar(o);
+      const uit = WIJK_LEVELS.map((_, i) => { const K = {}; wijkKado(K, i); return Object.keys(K).sort().join(); });
+      if (bak == null) localStorage.removeItem(WIJK.key); else localStorage.setItem(WIJK.key, bak); return uit; });
+    const reach = kados.map(k => k.split(',').includes('ardhireach')), eerste = reach.indexOf(true);
+    meld(kados[0] === '' && kados[1] === 'leven,rond' && eerste === 6 && reach.slice(eerste).every(Boolean) && kados[7].includes('pfzweep') && !kados[6].includes('pfzweep'), 'een straat opnieuw: alleen de cadeaus van de straten daarvoor ' + JSON.stringify(kados));
     // de titels: alles uit, en alles op Nightmare
     meld(await p.evaluate(() => wijkTitels().join() === 'Street Hunter' && ppTitels().includes('Street Hunter')), 'alle straten uit: de titel Street Hunter');
     meld(await p.evaluate(() => { const o = wijkLees(); for (let i = 0; i < WIJK_LEVELS.length; i++) o.uit[i] = ['nightmare']; wijkBewaar(o); return wijkTitels().length === 2; }), 'alles op Nightmare: ook Nightmare of Ishmul');

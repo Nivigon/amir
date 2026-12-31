@@ -61,10 +61,10 @@ const srv = http.createServer((q, r) => {
   const gif = await page.evaluate(() => { const ci = wkkCats().findIndex(c => c.k === 'supplies'); wkkKies(ci, wkkLijst('supplies').findIndex(e => e.q.k === 'gif'));
     const v = { gif: gifCarry, goud }; wkkKoop(); return { voor: v, na: { gif: gifCarry, goud } }; });
   ok('het gif gekocht voor GOUD.gif', gif.na.gif === gif.voor.gif + 1 && gif.na.goud === gif.voor.goud - 40, gif);
-  const vk = await page.evaluate(() => { wkkVerkoopZet(true); const L = wkkCats().flatMap(c => wkkLijst(c.k).map(e => e.q.k));
-    const ci = wkkCats().findIndex(c => c.k === 'supplies'); wkkKies(ci, wkkLijst('supplies').findIndex(e => e.q.k === 'gif'));
-    const v = { gif: gifCarry, goud }; wkkKoop(); const na = { gif: gifCarry, goud }; wkkVerkoopZet(false); return { L, voor: v, na }; });
-  ok('verkopen: het gif voor 40% terug', vk.na.gif === vk.voor.gif - 1 && vk.na.goud === vk.voor.goud + 16, vk);
+  const vk = await page.evaluate(() => { const vkKies = k => { for (const b of document.querySelectorAll('#invui .vkgoed')){ b.click(); if (invVk.nu && invVk.nu.q.k === k) return true; } return false; };
+    document.getElementById('wkkverkoop').click(); const L = mpcVerkoopLijst().map(q => q.k), open = invUIAan && vkKies('gif');
+    const v = { gif: gifCarry, goud }; document.getElementById('invgebruik').click(); const na = { gif: gifCarry, goud }; invUIDicht(); return { L, open, terug: winkelUIAan && !invUIAan, voor: v, na }; });
+  ok('verkopen vanuit de tas: het gif voor 40% terug, en weer in de winkel', vk.open && vk.terug && vk.na.gif === vk.voor.gif - 1 && vk.na.goud === vk.voor.goud + 16, vk);
   // de speer: een gekochte heeft een geel vaantje en is te verkopen, je eigen reservespeer niet
   const sp = await page.evaluate(() => {
     rugSperen.length = 0; rugErbij(false); setSpearLabel();

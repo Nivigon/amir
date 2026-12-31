@@ -119,6 +119,15 @@ en zolang het budget (`GLL.houdingNieuw`) het nieuwe frame liet wachten nog lang
 (WebGL gedwongen): 708 van de 872 plaatjes zonder gloed. Nu zoekt hij op de sleutel en vraagt hij de oude sleutel opnieuw
 aan tot het nieuwe stuk klaar is: 0 van de 808.
 
+### De schim bij een rake klap (31-12-2026)
+
+Tom zag met een wakkere Kovu soms een doorzichtige schim van de geraakte vijand. Oorzaak: de gloed wordt per plaatje bewaard,
+maar tijdens de witte flits tekent `whiteCopy` elke vijand op hetzelfde doek (`flashCv`), dus kwam de gloed van een eerdere
+treffer terug, in een andere houding. Dat zat er sinds de groene rand (02-12-2026) in, in Canvas 2D en WebGL, en ook bij de rode
+rand van een prooi. Nu zegt `doekVorm` per gedeeld doek welk vast plaatje erop staat, en neemt de drawImage-wrapper de gloed van
+dat plaatje (`vormVan`). Een `werkDoek` zonder vast plaatje krijgt geen gloed: een stervende slang en het bloed op een bandiet
+houden er dus geen. Maak je een nieuw gedeeld doek voor een vijand, zet dan `doekVorm`. Test: `node tools/kovu_schim_test.js`.
+
 ### De kovu-meting in de tester-logging (KLOG, 04-12-2026)
 
 Op verzoek zonder F9: heeft de speler Kovu in de hand, dan meet het spel per poging vanzelf mee en stuurt het als veld
