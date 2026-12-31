@@ -41873,16 +41873,18 @@ function gidsDraait(){
   const vel = m.links ? 'draai_b' : 'draai', A = gids.anims[vel], i = Math.floor(((m.klok || 0) - m.draaiT) * GIDS.kijk.fps);
   return A && i < A.n ? [vel, Math.max(0, i)] : null;
 }
-function gidsAlLinks(){ const m = mentor, f = mentorFrame(); return !!(m.links && m.seg >= 0 && f && f[7] && f[8]); }
+// speelt hij een stuk van het spoor: voordoen, de race, en het startblok aan het eind van het aftellen (mentorPos)
+function gidsInStuk(){ const m = mentor; return m.seg >= 0 || mentorPos()[0] !== (m.rust == null ? 0 : m.rust + 1); }
+function gidsAlLinks(){ const m = mentor, f = mentorFrame(); return !!(m.links && gidsInStuk() && f && f[7] && f[8]); }
 // welke kant tekenen we hem op: 1 gespiegeld (naar rechts, zoals f[7] in het spoor), 0 naar links
 function gidsKant(f){
-  const m = mentor; if (m.seg >= 0) return gidsAlLinks() ? 0 : f[7];
+  const m = mentor; if (gidsInStuk()) return gidsAlLinks() ? 0 : f[7];
   if (gidsDraait()) return m.links ? 1 : 0;                  // het vel van de draai begint aan de kant waar hij vandaan komt
   return m.links ? 0 : f[7];
 }
 function gidsKijkStap(dt){
   const m = mentor, K = GIDS.kijk; if (!gidsKlaar() || !gids.anims.draai || !gids.anims.draai_b) return;
-  if (m.seg >= 0){                                           // hij doet voor: het spoor beslist
+  if (gidsInStuk()){                                         // hij doet voor: het spoor beslist
     m.draaiT = null; m.kijkT = 0; m.kijkNeer = null;
     if (!gidsAlLinks()) m.links = false;
     return;
@@ -41914,7 +41916,7 @@ function gidsKijkStap(dt){
 }
 // het frame van de gids nu: [anim, index]
 function gidsNu(){
-  if (mentor.seg < 0){ const d = gidsDraait(); if (d) return d; }
+  if (!gidsInStuk()){ const d = gidsDraait(); if (d) return d; }
   else if (gidsAlLinks()) return ['idle', 0];
   const [s, i] = mentorPos();
   const rij = gidsSpoorNu().segs[s];
