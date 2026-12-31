@@ -2363,14 +2363,15 @@ async function shaniProef(R){
   await tot(G.page, () => !shani.gesprek && shaniKanPraten(), null, 8000);
   const vk = await G.page.evaluate(() => {
     wardGevonden('slang', ''); const st = wardTas()[0]; st.b = 'knock'; st.n = 3; shaniRiemOpen();
-    const g = pvp.coop.goud, L = mpcVerkoopLijst(), q = L.find(q => q.ward); mpcDraagKies(q);
-    const uit = { rij: document.querySelectorAll('#kmdraag button').length === L.length, knop: document.getElementById('kmkoop').textContent, naam: document.getElementById('kmnaam').textContent };
-    wkkKoop(); uit.goud = pvp.coop.goud - g; uit.weg = !wardAlle().length; uit.terugknop = !document.getElementById('kmterug').classList.contains('weg');
+    const g = pvp.coop.goud, L = mpcVerkoopLijst(), q = L.find(q => q.ward); const vkKies = k => { for (const b of document.querySelectorAll('#invui .vkgoed')){ b.click(); if (invVk.nu && invVk.nu.q.k === k) return true; } return false; };
+    document.getElementById('kmverkoop').click(); vkKies(q.k);
+    const uit = { rij: document.querySelectorAll('#invui .vkgoed').length >= L.filter(w => !mpcVerkoopNiet(w)).length, knop: document.getElementById('invgebruik').textContent, naam: document.getElementById('invnaam').textContent };
+    document.getElementById('invgebruik').click(); invUIDicht(); uit.goud = pvp.coop.goud - g; uit.weg = !wardAlle().length; uit.terugknop = !document.getElementById('kmterug').classList.contains('weg');
     mpcUndo(); uit.terug = pvp.coop.goud === g && wardAlle().length === 1 && wardTas()[0].n === 3 && wardTas()[0].b === 'knock';
-    mpcDraagKies(mpcVerkoopLijst().find(q => q.ward)); return uit; });
+    invVkOpen(); return uit; });
   meld(vk.rij && vk.knop === 'Sell +1' && vk.goud === 1 && vk.weg && vk.terugknop && vk.terug, 'gast: verkoopt haar een amulet voor 1 goud en koopt het terug met zijn stand ' + JSON.stringify(vk));
   await wacht(300); await schiet(G, 'riem_verkoop');
-  const vk2 = await G.page.evaluate(() => { const g = pvp.coop.goud, L = mpcVerkoopLijst().filter(q => !q.ward); if (!L.length) return null; mpcDraagKies(L[0]); wkkKoop(); return { k: L[0].k, plus: pvp.coop.goud - g }; });
+  const vk2 = await G.page.evaluate(() => { const g = pvp.coop.goud, L = mpcVerkoopLijst().filter(q => !q.ward); if (!L.length) return null; mpcVerkoop(L[0]); invUIDicht(); return { k: L[0].k, plus: pvp.coop.goud - g }; });
   meld(vk2 && vk2.plus > 0, 'gast: verkoopt haar ook iets anders ' + JSON.stringify(vk2));
   await G.page.evaluate(() => { winkelUIDicht(); wardZet(null); islotTas = {}; hppotionCarry = 0; gifCarry = 0; rugSperen.length = 0; invHud(); });
   // na zijn koop, met niets te verkopen (en geen losse kalebas meer): weer "[E] Talk", en E is een praatje
