@@ -577,7 +577,7 @@ bereik van beide slagen op een bandiet.
 `node tools/vuurkit_test.js [map]` doet hetzelfde voor de tweede kit (Vuurkit: ontwerp), maar wacht op de toestand van het spel, en kijkt of de
 knoppen van de derde kit (Mwenge 11), de vierde (Mwenge 12) en de vijfde (Mwenge 13) werken.
 
-`node tools/vuurdak_test.js [map] [--deel kofara|raid|klei]` meet of het vuur van de backjump op de straat ligt, naast en op een rieten dak, een luifelkraam en een springdoek, en naast de
+`node tools/vuurdak_test.js [map] [--deel kofara|raid|klei|muurtje]` meet of het vuur van de backjump op de straat ligt, naast en op een rieten dak, een luifelkraam en een springdoek, en naast de
 galerij en een balkon; staat Torch erop, dan hoort het op de planken te liggen (Kofara, The Raid, The Clay City 1). Een paar minuten.
 
 `node tools/vuurlevels_test.js [map] [nummer]` speelt de levels Mwenge 1 tot en met 13, of een ervan. Mwenge 11 draait in drie vensters tegelijk:
