@@ -29632,16 +29632,16 @@ let stokStapK = 0;                               // de stap van de lopende slag:
 let stokBuf = false;                             // er is gedrukt tijdens de slag: de volgende komt meteen (STOK.buf)   // vang: telt elke gevangen klap (zie stokBlokGestuit)  // f: het blok-frame (-1 = geen blok)
 function stokAan(){ return STOK_AAN && !!stokBank; }
 function stokMaat(set){ return STOK.schaal * (STOK.maat[set] || 1); }
+function stokSets(dir){                              // [set, aantal frames] van een stok; de idle op de schouders (STOK.idle), de overgang ernaartoe en de draai heeft elke stok, behalve Kovu: die staat stil
+  const L = Object.entries(STOK.sets), I = STOK.idle;
+  return dir.startsWith('stokken_kovu') ? L : L.concat([['idle', I.n], ['idle_in', I.inN], ['idle_draai', I.draaiN]]);
+}
+function stokPad(dir, set, i){ return uniq([AMIR, AMIR_GROOT]).map(d => d + dir + set + '/' + set + '_' + (i < 10 ? '0' : '') + i + '.png'); }
+function stokSlipPad(dir){ return uniq([AMIR, AMIR_GROOT]).map(d => d + dir + 'slip.png'); }
+function stokPaden(dir){ return [stokSlipPad(dir)].concat(...stokSets(dir).map(([set, n]) => Array.from({ length: n }, (_, i) => stokPad(dir, set, i)))); }   // alles wat stokBankMaak laadt (WAPV)
 function stokBankMaak(dir){
-  const B = { slip: loadQuiet(uniq([AMIR, AMIR_GROOT]).map(d => d + dir + 'slip.png')) };
-  for (const set in STOK.sets){
-    B[set] = Array.from({ length: STOK.sets[set] }, (_, i) =>
-      loadQuiet(uniq([AMIR, AMIR_GROOT]).map(d => d + dir + set + '/' + set + '_' + (i < 10 ? '0' : '') + i + '.png')));
-  }
-  // de idle op de schouders (STOK.idle), de overgang ernaartoe en de draai: elke stok (Kovu nog niet, die staat stil)
-  if (!dir.startsWith('stokken_kovu')) for (const [set, n] of [['idle', STOK.idle.n], ['idle_in', STOK.idle.inN], ['idle_draai', STOK.idle.draaiN]])
-    B[set] = Array.from({ length: n }, (_, i) =>
-      loadQuiet(uniq([AMIR, AMIR_GROOT]).map(d => d + dir + set + '/' + set + '_' + (i < 10 ? '0' : '') + i + '.png')));
+  const B = { slip: loadQuiet(stokSlipPad(dir)) };
+  for (const [set, n] of stokSets(dir)) B[set] = Array.from({ length: n }, (_, i) => loadQuiet(stokPad(dir, set, i)));
   return B;
 }
 function stokLaad(){
@@ -29831,6 +29831,63 @@ function wapStap(dt){
 function wapPak(s){
   const vuur = WAPK.hand !== s && s.startsWith('vuur'); WAPK.hand = s;
   if (vuur) setTimeout(() => { if (va && running) vaRuim(); }, 2500);
+}
+// ---- vooruit: de stokken alvast in huis (WAPV) ----
+// Een andere stok is 620 bestanden (18 MB) en moet daarna nog gekleurd worden. Begon dat pas bij de koop, dan stond Preparing weapons op een
+// lijn van 20 Mbit/s een kwart minuut in beeld (Tom, 31-12-2026). Daarom in twee stappen vooruit, voor Co-op en het Duel:
+// 1. tijdens het spelen haalt hij de stokken die nog te koop zijn stil in de cache van de browser (wapvHaal): geen plaatjes, dus geen geheugen
+// 2. kies je in de winkel een stok die je kunt betalen, dan laadt en kleurt hij die al (wapvKijk). Wat niemand kocht gaat na de winkel weer weg
+const WAPV = { na: 5, tegelijk: 4, kijk: 0, t: 0, klaar: new Set(), rij: [], open: 0, bekeken: new Set() };   // na: s spelen voor hij begint, tegelijk: zoveel bestanden tegelijk
+function wapvStap(dt){
+  if (sandbox || !pvp || !(pvp.coop || pvp.dw)){ WAPV.t = 0; WAPV.rij.length = 0; return; }
+  WAPV.t += dt; wapvHaal();
+  if ((WAPV.kijk -= dt) > 0) return;
+  WAPV.kijk = 0.2;
+  try { wapvKijk(); if (WAPV.t > WAPV.na && !WAPV.rij.length && !WAPV.open && !laadOpen.size) wapvKies(); } catch (e){ console.error('wapvStap liep vast: ' + e.message); }
+}
+function wapvSkin(k){ const K = mpKoop(); return K && K.kovu ? KOVU.naast[k].skin : k; }   // de bank bij deze stok: met Kovu het gemengde paar
+function wapvNamen(){                                // de banken die ik of een teamgenoot met stokken nog kan kopen
+  const uit = new Set(), koop = ['klauw', 'goud', 'ardhi'], K = mpKoop();
+  if (mpStokken() && K && !koop.some(k => K[k])) for (const k of koop) uit.add(wapvSkin(k));   // ze sluiten elkaar uit: heb je er een, dan komt er geen andere
+  if (mpStokken() && K && !K.kovu && buitHeb('bijl')) uit.add(kovuSkin());   // de bijl voor Duka in de tas: straks Kovu
+  for (const p of pvp.spelers) if (p !== pvp.mij && pvp.wapen[p] === 'stok' && !/^stok:./.test(wapKitVan(p))) for (const k of koop) uit.add(k);
+  return [...uit].filter(n => !stokSkinBank[n] && !WAPV.klaar.has(n));
+}
+function wapvKies(){
+  if (navigator.connection && navigator.connection.saveData) return;
+  const naam = wapvNamen()[0]; if (!naam) return;
+  if (!VACHT_BAK.klaar){ vachtBakLijst(); return; }  // de lijst zegt welke frames een masker hebben
+  WAPV.klaar.add(naam);
+  const dir = STOK.skins[naam].dir;
+  WAPV.rij = stokPaden(dir).map(L => kleinEerst(L)[0]);
+  for (const rel of VACHT_BAK.lijst.keys()) if (rel.startsWith(dir)) WAPV.rij.push(VACHT_BAK.dir + rel);
+}
+function wapvHaal(){                                 // lukt een bestand niet, dan haalt de koop het gewoon alsnog
+  while (WAPV.rij.length && WAPV.open < WAPV.tegelijk){
+    WAPV.open++;
+    fetch(WAPV.rij.shift(), { priority: 'low' }).then(r => r.blob()).catch(() => {}).then(() => { WAPV.open--; });
+  }
+}
+function wapvKijk(){
+  const K = mpKoop(); if (!K) return;
+  if (winkelUIAan && mpStokken()){
+    const e = wkkAan() ? wkkKeus() : mpcKeus, q = e && e.q;
+    if (q && KOVU.naast[q.k] && q.k !== 'hout' && !K[q.k] && !(q.sluit || []).some(k => K[k]) && mpcWs().goud >= mpcWinkelPrijs(q)){
+      const n = wapvSkin(q.k); if (!stokSkinBank[n]){ WAPV.rij.length = 0; WAPV.bekeken.add(n); stokSkinLaad(n); }   // deze gaat voor: de stille rij stopt
+    }
+  } else if (!winkelUIAan && WAPV.bekeken.size && !(mpcWs() && mpcWs().inWinkel)){
+    const ikHeb = stokSkinVol();
+    for (const n of WAPV.bekeken) if (n !== ikHeb && WAPK.hand !== 'stok:' + n && !pvp.spelers.some(p => wapKitVan(p) === 'stok:' + n)) wapvWeg(n);
+    WAPV.bekeken.clear();
+  }
+}
+function wapvWeg(naam){                              // bekeken en niet gekocht: de plaatjes en lapjes uit het geheugen (de cache van de browser houdt ze)
+  const dir = STOK.skins[naam].dir; delete stokSkinBank[naam];
+  NA_WARM.rij = NA_WARM.rij.filter(t => !(t.rel && t.rel.startsWith(dir)));
+  for (const C of broekLapCache.values()) for (const rel of C.n.keys()) if (rel.startsWith(dir)) C.n.delete(rel);
+  for (const rel of VACHT_BAK.beeld.keys()) if (rel.startsWith(dir)) VACHT_BAK.beeld.delete(rel);
+  for (const im of [...SKIN.imgs]) if (im._skinRel && im._skinRel.startsWith(dir)) SKIN.imgs.delete(im);
+  for (const sl of WAPK.klaar) if (sl.startsWith('stok:' + naam + '|')) WAPK.klaar.delete(sl);
 }
 // ---- de host: wie heeft het nog niet klaar ----
 function wapWachtOp(){ const T = wapTeam(); if (!T || !WAPK.K) return []; const st = wapStand(); return pvp.spelers.filter(p => T.ok[p] != null ? T.ok[p] !== st : p === pvp.mij); }   // nog nooit gemeld: hij laadt nog, daar wachten we niet op
@@ -44180,7 +44237,7 @@ function vachtWarmTaken(rij){
   for (const im of SKIN.imgs) if (im._skinRel && !beelden.has(im._skinRel) && !VACHT_WARM_NIET.test(im._skinRel)) beelden.set(im._skinRel, im);
   vachtBakVoor([...beelden.keys()]);               // de maskers meteen laden, zodat de laadpoort erop wacht (laadOpen)
   const uit = [];
-  for (const kl of kls) for (const [rel, im] of beelden) uit.push(kleurMoet(() => {
+  for (const kl of kls) for (const [rel, im] of beelden){ const t = kleurMoet(() => {
     if (!VACHT_BAK.klaar) return false;
     if (VACHT_BAK.lijst.size && !VACHT_BAK.lijst.has(rel) && beeldStand(im)) return;   // geen broek of vacht
     const st = beeldStand(im);
@@ -44188,7 +44245,7 @@ function vachtWarmTaken(rij){
     broekLap(im, kl);
     const C = broekLapCache.get(kl.id);
     if (!(C && C.n.has(rel))) return false;          // het masker komt nog binnen
-  }));
+  }); t.rel = rel; uit.push(t); }   // rel: wapvWeg haalt de taken van een stok die niemand kocht weer weg
   return uit.concat(rest);
 }
 // Al in de lobby: zolang iemand daar staat te kiezen kleuren we in elk beeld een paar ms van de outfits die nu gedragen
@@ -103311,6 +103368,7 @@ function loop(now){
   const wacht = laadStap(Math.max(0, Math.min((now - last) / 1000, 0.1)));   // nog aan het laden: stilstaan
   if (!wacht && running) naWarmStap(Math.max(0, Math.min((now - last) / 1000, 0.1)));   // wat te laat was alsnog kleuren (NA_WARM)
   if (!wacht && running) wapStap(Math.max(0, Math.min((now - last) / 1000, 0.1))); else if (WAPK.K) wapReset();   // een nieuw wapen klaarzetten (WAPK)
+  if (!wacht && running) wapvStap(Math.max(0, Math.min((now - last) / 1000, 0.1)));   // en de stokken die te koop zijn alvast in huis (WAPV)
   const realDt = Math.max(0, Math.min((now - last) / 1000, 0.1));   // echte verstreken tijd, ook tijdens een freeze
   let dt = (paused || won || wacht) ? 0 : Math.max(0, Math.min((now - last) / 1000, 0.05)); last = now;
   dt *= gameTempo;                // het tempo uit de instellingen
