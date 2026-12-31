@@ -39966,9 +39966,15 @@ function zichtVak(marge = 0){
 // schacht maakte er vier per beeld. Een doek op naam, want twee doeken kunnen tegelijk in gebruik
 // zijn. De maat zetten wist hem al; blijft hij gelijk, dan wissen we zelf.
 const WERK_DOEK = {};
+// Een gedeeld doek krijgt steeds een andere inhoud. Wie iets per plaatje bewaart (de gloed van Kovu en de rode rand van een
+// prooi) zou er een oude houding op terugvinden: de schim bij een rake klap (31-12-2026). doekVorm zegt per gedeeld doek
+// welk vast plaatje er nu op staat (dezelfde vorm), of null: geen vast plaatje, dan geen gloed. vormVan(img) geeft dat plaatje.
+const doekVorm = new Map();
+function vormVan(img){ return doekVorm.has(img) ? doekVorm.get(img) : img; }
 function werkDoek(naam, w, h){
   let d = WERK_DOEK[naam];
   if (!d) d = WERK_DOEK[naam] = document.createElement('canvas');
+  doekVorm.set(d, null);
   const g = d.getContext('2d');
   if (d.width !== w || d.height !== h){ d.width = w; d.height = h; }
   // reset() wist het doek en zet de hele staat terug, ook een save-stapel of clip die bleef staan
@@ -42924,8 +42930,9 @@ ctx.drawImage = function(img, a, b, c, d, e, f, g, h){
   }
   if (s && s.gloei > 0 && img !== flashCv && ctx.globalAlpha >= 0.85 && ctx.globalCompositeOperation === 'source-over' && (img.naturalWidth || img.width) > 40) return gloeiTeken(s, img, arguments);   // de aambeeldslag
   const rood = !!(s && s.prooi && s.prooi.t > 0), groen = !rood && !!(s && s.kovuG > 0.02 && s.kovuStand !== 0) && (KOVU_AURA.rand > 0 || KOVU_AURA.sterkte > 0);   // de prooi gaat voor op Kovu; kovuStand 0: alleen het tekentje (KOVU_SNEL.randMaxN)
-  if (!(rood || groen) || ctx.globalAlpha < 0.85){   // doorzichtig: zijn schaduw op de grond, geen rand
-    if (s && !rood && !groen && kovuVoorbakAan && !(s.kovuG > 0.02) && ctx.globalAlpha >= 0.85 && arguments.length >= 5 && !(img instanceof HTMLImageElement && !img.complete)){   // Kovu in de hand: alvast bakken
+  const vorm = rood || groen || kovuVoorbakAan ? vormVan(img) : img;   // op een gedeeld doek (de witte flits): het plaatje dat erop staat, null is geen gloed
+  if (!(rood || groen) || !vorm || ctx.globalAlpha < 0.85){   // doorzichtig: zijn schaduw op de grond, geen rand
+    if (s && !rood && !groen && kovuVoorbakAan && vorm === img && !(s.kovuG > 0.02) && ctx.globalAlpha >= 0.85 && arguments.length >= 5 && !(img instanceof HTMLImageElement && !img.complete)){   // Kovu in de hand: alvast bakken
       if (glKovuAan()){                             // via WebGL: de houding alvast op de kaart
         if (arguments.length >= 9) glKovuVoorbak(s, img, a, b, c, d, g, h);
         else glKovuVoorbak(s, img, 0, 0, img.naturalWidth || img.width, img.naturalHeight || img.height, c, d);
@@ -42941,6 +42948,7 @@ ctx.drawImage = function(img, a, b, c, d, e, f, g, h){
   if (arguments.length >= 9){ sx = a; sy = b; sw = c; sh = d; dx = e; dy = f; dw = g; dh = h; }
   else if (arguments.length >= 5){ dx = a; dy = b; dw = c; dh = d; }
   else { dx = a; dy = b; dw = iw; dh = ih; }
+  if (vorm !== img){ const kx = (vorm.naturalWidth || vorm.width) / iw, ky = (vorm.naturalHeight || vorm.height) / ih; sx *= kx; sw *= kx; sy *= ky; sh *= ky; }   // de uitsnede op de maat van dat plaatje
   const m = ctx.getTransform(), sk = Math.hypot(m.a, m.b) || 1;
   const [bw, bh] = prooiRandMaat(dw, dh);           // de bakmaat: vast per Amir, los van de zoom (KOVU_SNEL.randA)
   if (!(bw > 0 && bh > 0) || bw > 2048 || bh > 2048 || !(iw > 0)) return prooiDrawImage.apply(null, arguments);
@@ -42949,10 +42957,10 @@ ctx.drawImage = function(img, a, b, c, d, e, f, g, h){
   const op = (rood ? Math.min(1, p.leeft / PROOI.in) : s.kovuG * Math.min(1, KOVU_AURA.rand)) * knip, puls = 0.8 + 0.2 * Math.sin(nu * (rood ? 5 : 4.2) + s.x * 0.01);
   const a0 = ctx.globalAlpha;
   // Kovu via de WebGL-laag (de proef, sandboxknop Kovu: WebGL): het vuur en de rand op de kaart, dan het plaatje zelf
-  if (groen && dh > 0 && glKovuAan() && glKovuTeken(s, img, sx, sy, sw, sh, dx, dy, dw, dh, a0, op, puls)) return prooiDrawImage.apply(null, arguments);
+  if (groen && dh > 0 && glKovuAan() && glKovuTeken(s, vorm, sx, sy, sw, sh, dx, dy, dw, dh, a0, op, puls)) return prooiDrawImage.apply(null, arguments);
   // Kovu: de vlammenaura achter hem (KOVU_AURA), en daarna een deel ervan over hem heen; afgeknipt aan de onderkant van zijn plaatje
   const ap = CHAR_H * nowScale();
-  const au = groen && s.kovuStand !== 1 && KOVU_AURA.sterkte > 0 && dh > 0 ? kovuAuraBak(s, img, sx, sy, sw, sh, Math.abs(dw) / ap, dh / ap, ap * sk) : null;
+  const au = groen && s.kovuStand !== 1 && KOVU_AURA.sterkte > 0 && dh > 0 ? kovuAuraBak(s, vorm, sx, sy, sw, sh, Math.abs(dw) / ap, dh / ap, ap * sk) : null;
   const auTeken = sterk => {
     const fx = Math.abs(dw) / au.iw, fy = dh / au.ih, px = au.pad * fx, py = au.pad * fy, w = au.cw * fx, hh = au.ch * fy;
     ctx.save(); ctx.beginPath(); ctx.rect(Math.min(dx, dx + dw) - px * 2, dy - py * 2 - dh, Math.abs(dw) + px * 4, dh * 2 + py * 2); ctx.clip();
@@ -42966,7 +42974,7 @@ ctx.drawImage = function(img, a, b, c, d, e, f, g, h){
     // eerlijk: wie nog geen rand heeft of al een beeld wacht gaat voor, tot de harde grens van dit beeld (zo staat een oude rand
     // hooguit een beeld om een nieuwe houding)
     const honger = !s.randVorig || s.randVorig.weg || (s.randHonger || 0) >= 1;
-    let r = prooiRandBak(img, sx, sy, sw, sh, bw, bh, fl, groen, prooiRandMag() || (honger && prooiRandBakN < KOVU_SNEL.randHard));
+    let r = prooiRandBak(vorm, sx, sy, sw, sh, bw, bh, fl, groen, prooiRandMag() || (honger && prooiRandBakN < KOVU_SNEL.randHard));
     if (r){ s.randVorig = r; s.randHonger = 0; }
     else if (s.randVorig && !s.randVorig.weg){ r = s.randVorig; s.randHonger = (s.randHonger || 0) + 1; }   // het budget is op: nog even zijn vorige rand
     if (r){
@@ -82474,6 +82482,7 @@ let snkdDoek = null;
 function snkdFrameMetVlek(s, f, wb){
   const img = snkdBank[f];
   if (!snkdDoek){ snkdDoek = document.createElement('canvas'); snkdDoek.width = SNKD.W; snkdDoek.height = SNKD.H; }
+  doekVorm.set(snkdDoek, vormVan(img));             // de gloed volgt het frame, niet dit gedeelde doek
   const g = snkdDoek.getContext('2d'), k = s.snk, V = SNKD.vlek, C = SNKD.kleur;
   g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
   g.clearRect(0, 0, SNKD.W, SNKD.H);
@@ -95040,6 +95049,7 @@ function zwmDruppelTeken(s, bodyX, voeten, gs, alpha){   // de druppels liggen o
 function zwmSneeLaag(im, l, gs, snedes){
   const W2 = Math.max(1, Math.round(l.w * gs)), H2 = Math.max(1, Math.round(l.h * gs));
   const wd = werkDoek('zwmSnee', W2, H2), g = wd.getContext('2d');
+  doekVorm.set(wd, vormVan(im));                     // dezelfde vorm als de laag zelf (de sneeen blijven binnen zijn pixels)
   g.drawImage(im, 0, 0, W2, H2);
   g.globalCompositeOperation = 'source-atop';
   for (const d of snedes){
@@ -101151,6 +101161,7 @@ function whiteCopy(img, amount){
   // de maat alleen zetten als hij anders is: width zetten maakt het doek altijd helemaal nieuw, ook bij dezelfde
   // waarde, en dat gebeurde elk beeld voor elke vijand die net geraakt is. Frames van een soort zijn even groot.
   const bw = img.naturalWidth || img.width, bh = img.naturalHeight || img.height;
+  doekVorm.set(flashCv, vormVan(img));                // de gloed volgt het plaatje zelf, niet dit gedeelde doek
   const g = flashCv.getContext('2d');
   if (flashCv.width !== bw || flashCv.height !== bh){ flashCv.width = bw; flashCv.height = bh; }
   else { g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.clearRect(0, 0, bw, bh); }
