@@ -229,7 +229,7 @@ en soms een briefje over de krijgers met magische bijlen. Sandboxknoppen **Boss 
 
 De inhoud (01-12-2026, `BUIT`, sectie "de baaskist: de buit van Reinier"): sterft Reinier (v1 of v2, `buitNaDood` in de drie
 doodsregels), dan zet de host (of single player) `buitKistZet` op zijn plek, met de buit uit `buitRol` (knikkerzakken per
-run, `zakkenRunReset`, `buitTrek`/`buitKans`: `BUIT.goud` 15 voor ieder, een ding van Kivuli uit `ISLOT.dingen` een op de drie keer (`BUIT.item`, sinds 22-12-2026; eerder altijd), kalebassen uit `BUIT.kalebas` (zonder ding of amulet `BUIT.extra` erbij), de bijl `BUIT.bijl` 2 op 10 (in Co-op en Survival solo met het vinkje "Veteran's Axe drops for sure", dat sinds 29-12-2026 alleen de designer als host ziet (`mpZekerVink`, `mpStart`),
+run, `zakkenRunReset`, `buitTrek`/`buitKans`: `BUIT.goud` 15 voor ieder, een ding van Kivuli uit `ISLOT.dingen` een op de drie keer (`BUIT.item`, sinds 22-12-2026; eerder altijd), kalebassen uit `BUIT.kalebas` (zonder ding of amulet `BUIT.extra` erbij), de bijl `BUIT.bijl` 3 op 20 (in Co-op en Survival solo met het vinkje "Veteran's Axe drops for sure", dat sinds 29-12-2026 alleen de designer als host ziet (`mpZekerVink`, `mpStart`),
 `coop.bijlZeker` in de lobby onder Reinier, zit hij zeker in de eerste kist en daarna in geen enkele meer dat potje:
 `buitBijlKans`, `pvp.coop.bijlGegeven`; is er geen stokspeler, dan wacht het op een volgende kist),
 het briefje `BUIT.brief` 2 op 4, en welk van de drie `BUIT.brieven` uit nog een zak, `buitBriefTrek`, die ook per run doorloopt: je ziet ze eerst allemaal voor er een terugkomt; een later briefje
@@ -290,7 +290,7 @@ zonder goud blijft de winkel gratis. `winLevel` onthoudt goud en gedragen kaleba
 bank (`goudVerder`), en `restart` zet alles terug op de bank (`goudReset`, na `resetHppotions`): wie sterft is het goud van dat
 level kwijt, en Opnieuw na een gewonnen level geeft geen dubbel goud.
 
-Verkopen gaat sinds 07-12-2026 in de winkelkamer, met Sell naast Buy (`mpcVerkoop`, 40% van de koopprijs: kalebas 2, speer 6,
+Verkopen gaat in de winkelkamer met Sell naast Buy, sinds 31-12-2026 vanuit je tas (`invVkOpen`, `mpcVerkoop`, 40% van de koopprijs: kalebas 2, speer 6,
 gif 16), zodat kopen en terugverkopen nooit winst geeft. Een speer alleen als hij gekocht is (geel vaantje,
 `SPEER_SOORTEN.geel`) en op de rug zit; je eigen speren (rood) en de skeletspeer (blauw) zijn nooit te koop, anders was de
 reservespeer elk level 6 gratis goud. Spijt: Undo (Buy back) haalt het laatst verkochte terug, zolang de winkel open is. Bij

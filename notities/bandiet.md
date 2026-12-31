@@ -165,3 +165,8 @@ Na een treffer staat de bandiet `BAN_INV_T` in dekking, en een steek in dat vens
 Daarom onthoudt hij wie hem in dekking bracht (`s.invVan`, het slot uit `banWie`, 0 is de host). Steekt een andere speler
 in dat venster, dan is het een parade zonder counter: clang, vonk en je steek ketst af, maar geen tegenklap en geen schade.
 Wie hem zelf raakte en gretig doorstoot, krijgt de counter wel, net als in single player. Razend (`RAZ`) countert hij iedereen.
+
+## De dolk en de planken (31-12-2026)
+
+Een dolk van onderen (bandiet, zwarte bandiet, Joyembe) stopt in de onderkant van een galerij of dak (`banDolkPlank`, `BAN_DOLK.plank`) en raakt
+niemand die erboven staat.

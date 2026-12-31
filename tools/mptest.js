@@ -2363,14 +2363,15 @@ async function shaniProef(R){
   await tot(G.page, () => !shani.gesprek && shaniKanPraten(), null, 8000);
   const vk = await G.page.evaluate(() => {
     wardGevonden('slang', ''); const st = wardTas()[0]; st.b = 'knock'; st.n = 3; shaniRiemOpen();
-    const g = pvp.coop.goud, L = mpcVerkoopLijst(), q = L.find(q => q.ward); mpcDraagKies(q);
-    const uit = { rij: document.querySelectorAll('#kmdraag button').length === L.length, knop: document.getElementById('kmkoop').textContent, naam: document.getElementById('kmnaam').textContent };
-    wkkKoop(); uit.goud = pvp.coop.goud - g; uit.weg = !wardAlle().length; uit.terugknop = !document.getElementById('kmterug').classList.contains('weg');
+    const g = pvp.coop.goud, L = mpcVerkoopLijst(), q = L.find(q => q.ward); const vkKies = k => { for (const b of document.querySelectorAll('#invui .vkgoed')){ b.click(); if (invVk.nu && invVk.nu.q.k === k) return true; } return false; };
+    document.getElementById('kmverkoop').click(); vkKies(q.k);
+    const uit = { rij: document.querySelectorAll('#invui .vkgoed').length >= L.filter(w => !mpcVerkoopNiet(w)).length, knop: document.getElementById('invgebruik').textContent, naam: document.getElementById('invnaam').textContent };
+    document.getElementById('invgebruik').click(); invUIDicht(); uit.goud = pvp.coop.goud - g; uit.weg = !wardAlle().length; uit.terugknop = !document.getElementById('kmterug').classList.contains('weg');
     mpcUndo(); uit.terug = pvp.coop.goud === g && wardAlle().length === 1 && wardTas()[0].n === 3 && wardTas()[0].b === 'knock';
-    mpcDraagKies(mpcVerkoopLijst().find(q => q.ward)); return uit; });
+    invVkOpen(); return uit; });
   meld(vk.rij && vk.knop === 'Sell +1' && vk.goud === 1 && vk.weg && vk.terugknop && vk.terug, 'gast: verkoopt haar een amulet voor 1 goud en koopt het terug met zijn stand ' + JSON.stringify(vk));
   await wacht(300); await schiet(G, 'riem_verkoop');
-  const vk2 = await G.page.evaluate(() => { const g = pvp.coop.goud, L = mpcVerkoopLijst().filter(q => !q.ward); if (!L.length) return null; mpcDraagKies(L[0]); wkkKoop(); return { k: L[0].k, plus: pvp.coop.goud - g }; });
+  const vk2 = await G.page.evaluate(() => { const g = pvp.coop.goud, L = mpcVerkoopLijst().filter(q => !q.ward); if (!L.length) return null; mpcVerkoop(L[0]); invUIDicht(); return { k: L[0].k, plus: pvp.coop.goud - g }; });
   meld(vk2 && vk2.plus > 0, 'gast: verkoopt haar ook iets anders ' + JSON.stringify(vk2));
   await G.page.evaluate(() => { winkelUIDicht(); wardZet(null); islotTas = {}; hppotionCarry = 0; gifCarry = 0; rugSperen.length = 0; invHud(); });
   // na zijn koop, met niets te verkopen (en geen losse kalebas meer): weer "[E] Talk", en E is een praatje
@@ -3217,7 +3218,7 @@ async function killbookProef(R){
   // een stuk van de bladzijde van Rainibe (KBS): ze rollen erom, wie alles heeft of geen testernaam heeft doet niet mee, en iedereen past: op de grond
   for (const [i, r] of R.entries()) await r.page.evaluate(i => { localStorage.setItem('amir.rol', 'tester'); localStorage.setItem('amir.tester', 'proef' + i); kbO(true); kbO().s = {}; }, i);
   const rol = r => r.page.evaluate(() => { const L = lrollen.find(q => q.w.stuk && !q.uit); return L ? L.r.join() : null; }), kies = (r, k) => r.page.evaluate(k => lrolKies(lrollen.find(q => q.w.stuk && !q.uit).id, k), k);
-  const start = () => H.page.evaluate(() => { const L = Object.assign(buitRol(''), { stuk: 'reinier', ward: null, tas: 0, bijl: false, brief: 0 }), n = kisten.length; buitKistZet({ x: Math.round(world), h: ph, loot: L, direct: true }, true); const j = kisten[n].inhoud.findIndex(x => x.s === 'stuk'); mpcKistPak(n, j, pvp.mij); });
+  const start = () => H.page.evaluate(() => { const L = Object.assign(buitRol(''), { stuk: 'reinier', ward: null, tas: 0, bijl: false, brief: 0 }), n = kisten.length; buitKistZet({ x: Math.round(world), h: ph, loot: L, direct: true }, true); const j = kisten[n].inhoud.findIndex(x => x.s === 'stuk'); mpcKistPak(kisten[n].id, j, pvp.mij); });
   const heb = n => tot(H.page, n => kbStukVan(1, 'reinier') === n, n, 9000);
   meld(await heb(0), 'de host weet dat de gast nog geen stuk heeft');
   await start(); meld(await tot(G.page, () => lrollen.some(q => q.w.stuk), null, 5000) && await rol(H) === '0,1', 'een stuk uit de kist: het team rolt'); await wacht(300); if (shots) await G.page.screenshot({ path: path.join(shots, 'killbook_rol.png') });
