@@ -34864,7 +34864,7 @@ function vsAnderStap(){
     const q = vaVan(g.im), S = vsAnder[p] || (vsAnder[p] = {}), vol = shoveKlapVol(g.x || 0) * 0.7, spuwt = Array.isArray(g.vs) && !g.d;
     if (spuwt && !S.spuwt){
       const nu = () => pvp && pvp.anders[p] && pvp.anders[p].g || {}; let doel = g.vs;
-      vfSpuit({ van: p, hel: Array.isArray(g.vv) && !!g.vv[3], eind: 2, kan: () => Array.isArray(nu().vs) && !nu().d, doel: () => (doel = Array.isArray(nu().vs) ? nu().vs : doel) });
+      vfSpuit({ van: p, hel: Array.isArray(g.vv) && !!g.vv[3], eind: 2, kan: () => Array.isArray(nu().vs) && !nu().d && !hvGAnderWeg(nu()), doel: () => (doel = Array.isArray(nu().vs) ? nu().vs : doel) });
       if (vol > 0.02) vgSpeel(!q ? 'spuw_kort' : q.set === 'spuwvol' ? 'spuw_lang' : q.set === 'spuw' ? 'spuw_kort' : 'terugsprong', undefined, 1, vol);
     }
     S.spuwt = spuwt;
@@ -34874,6 +34874,7 @@ function vsAnderStap(){
 }
 // de rake klap of de stoot van een teamgenoot: de plof of het stof, en de klank
 function vsPlofVan(m){
+  const wie = m.p != null && pvpAnderNu(m.p); if (wie && hvGAnderWeg(wie)) return;   // hij zit in de geheime ruimte van de haven
   const x = +m.x || 0, h = +m.h || 0, kant = m.k === 1 ? 1 : -1, vol = shoveKlapVol(x);
   if (m.fx){ vlVonken(x, h, kant); if (vol > 0.02){ vgLaad(); vgSpeel('spuw_lang', undefined, 1, 0.8 * vol); } return; }   // hij stak zijn fakkel aan (de flex)
   if (m.st){ puffWorld(x, 10, kant * 260, 1.2, h + 0.35 * CHAR_H); if (vol > 0.02) houtRaak(0.5, 0.7 * vol); return; }
@@ -56877,19 +56878,23 @@ function kwDonkerVoor(){
 // looplijn. Een stadskamer: de eindmuren. Alleen door een open deur of doorgang gaat het verder, tot aan de latei. Een hut heeft niets nodig: de
 // doorgesneden voorrand (kmSnede) staat voor alles. Ook de kelder van de Verfhof (VKELDER) en de geheime ruimte van de haven (HAVEN.geheim). Een nieuw effect
 // hoort tussen de twee aanroepen in de hoofdlus; de balkjes en teksten boven zijn hoofd komen erna. Nakijken: tools/ruimte_test.js
-const RUIMTE = { latei: 135, marge: 0.12 };        // latei: de hoogte van een doorgang (kmEindAchter, H0); marge: zoveel Amir onder de vloer mag nog (schaduw en stof)
+const RUIMTE = { latei: 135, marge: 0.12, diep: 0.4 };        // latei: de hoogte van een doorgang (kmEindAchter, H0); marge: zoveel Amir onder de vloer mag nog (schaduw en stof); diep: van buiten verborgen vanaf zoveel Amir boven de vloer van de geheime ruimte (de steiger ligt daar weer boven)
 let ruimteAan = false;
 const ruimteDeur = (K, k) => { const q = k < 0 ? K.links : K.rechts; return !!q && (!q.deur || kwNu.deur > 0.02); };
 function ruimteDicht(groundY, scale, cx){
-  const b = kamerNu(), stad = b && b.kamer.soort === 'stad' && kamerImgs, kelder = !b && vhkNu(), geheim = !b && hvAan() && hvGKamer(); if (ruimteAan || !stad && !kelder && !geheim) return;
+  const b = kamerNu(), stad = b && b.kamer.soort === 'stad' && kamerImgs, kelder = !b && vhkNu(), geheim = !b && hvAan() && hvGKamer(), langs = !b && hvAan() && !geheim && !binnenBij(world); if (ruimteAan || !stad && !kelder && !geheim && !langs) return;
   ctx.save(); ruimteAan = true; const T = ctx.getTransform(); ctx.beginPath();
   if (stad){
     const G = kamerZet(b, groundY, scale), M = KAMER, rw = kamerRW(G.K), x0 = kmX(-rw, M.SA), x1 = kmX(rw, M.SA), y = kmVoet(M.SA) - RUIMTE.latei * M.SA, top = G.top - 400, h = G.onder - top + 400;
     ctx.rect(x0, top, x1 - x0, h); if (ruimteDeur(G.K, -1)) ctx.rect(x0 - 4000, y, 4001, h); if (ruimteDeur(G.K, 1)) ctx.rect(x1 - 1, y, 4001, h);
   } else if (kelder){
     const m = vhMaat(groundY + (VERFHOF.straat - VKELDER.vloer) * CHAR_H * scale, scale, cx, level.verfhof.kelder); ctx.rect(m.x(VKELDER.l), -9000, m.x(VKELDER.r) - m.x(VKELDER.l), 18000);
+  } else if (langs){                                  // andersom: buiten de geheime ruimte zie je niets van wat er op zijn vloer nog brandt of ligt
+    const m = hvMaat(vhMaat(groundY, scale, cx)), S = HAVEN.geheim; ctx.rect(-9000, -9000, 27000, 27000); ctx.rect(m.x(S.kamer[0]), m.y(S.vloer - RUIMTE.diep), m.x(S.kamer[1]) - m.x(S.kamer[0]), 1.5 * m.A);
+    ctx.clip('evenodd'); ctx.setTransform(T); return;
   } else {
     const m = hvMaat(vhMaat(groundY, scale, cx)), S = HAVEN.geheim; ctx.rect(m.x(S.kamer[0]), m.y(S.top), m.x(S.kamer[1]) - m.x(S.kamer[0]), (S.vloer + RUIMTE.marge - S.top) * m.A);
+    if (hvBak.rand){ ctx.clip(); ctx.beginPath(); hvBak.rand.forEach(([x, y]) => ctx.lineTo(m.x(S.kamer[0] + x), m.y(S.top + y))); ctx.closePath(); }   // de geschilderde rand is grillig en ligt iets verder naar binnen
   }
   ctx.clip(); ctx.setTransform(T);
 }
@@ -71744,7 +71749,7 @@ function hvGBak(){
   // de omtrek, een beetje grillig
   const P = [[-0.2, -0.2], [br - 0.09, -0.2]], v = S.vloer - S.top, golf = (i, z) => 0.05 * (vhsKans(i, z) - 0.5) + 0.02 * Math.sin(i * 0.37 + z);
   for (let i = 0; i <= 16; i++) P.push([br - 0.07 + golf(i, 11) * 0.7, (v + 0.24) * i / 16]); for (let i = 1; i < 26; i++) P.push([br - 0.09 - (br - 0.14) * i / 26, v + 0.27 + golf(i, 12) * 0.5]);
-  for (let i = 0; i <= 7; i++) P.push([0.03 + golf(i, 13) * 0.5, v + 0.24 - (v + 0.24 - 1.40) * i / 7]); P.push([-0.05, 1.30], [-0.2, 0.76]);
+  for (let i = 0; i <= 7; i++) P.push([0.03 + golf(i, 13) * 0.5, v + 0.24 - (v + 0.24 - 1.40) * i / 7]); P.push([-0.05, 1.30], [-0.2, 0.76]); hvBak.rand = P.map(([x, y]) => [x > br / 2 ? x - 0.02 : x, y]);   // rand: daar stoppen Amir en de effecten (ruimteDicht)
   k.filter = `blur(${0.02 * sc}px)`; k.beginPath(); P.forEach(([x, y]) => k.lineTo(x * sc, y * sc)); k.closePath(); k.fill(); g.globalCompositeOperation = 'destination-in'; g.drawImage(M, 0, 0); return hvBak.kamer = c;
 }
 // het licht dat beweegt: het olielampje boven de kist flakkert, en bij het gat speelt het water van het rad over het plafond en de muur
@@ -125154,7 +125159,7 @@ function pvpLosTeken(groundY, scale, cx){
 // in het tekenblok, na Amir: de andere Amirs (in Co-op een of twee teamgenoten, in het Duel de tegenstander)
 function pvpTeken(groundY, scale, cx, pbox, hitBy){
   if (!pvp) return;
-  for (const p of pvpAnderen()){ const g = pvp.anders[p].g, diep = kwAnderIn(g, groundY, scale, cx); pvpTekenEen(p, g, groundY, scale, cx, pbox, hitBy); if (diep) ctx.restore(); }   // op de trap of in de boog van een winkel met diepte: een laag dieper (KW)
+  for (const p of pvpAnderen()){ const g = pvp.anders[p].g, diep = kwAnderIn(g, groundY, scale, cx), samen = g && g.vb === 2 && hvGKamer(); if (samen) ruimteDicht(groundY, scale, cx); pvpTekenEen(p, g, groundY, scale, cx, pbox, hitBy); if (samen) ruimteOpen(); if (diep) ctx.restore(); }   // op de trap of in de boog van een winkel met diepte: een laag dieper (KW)
   if (pvp.coop) mpCoopTeken(groundY, scale, cx);    // Co-op: de revive-tonnen en hun symbolen
   else pvpBlindPlek(groundY, scale, cx);            // het Duel: waar ik sta, voor de sluier van het stof (pvpBlindNa)
 }
