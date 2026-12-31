@@ -15,6 +15,8 @@ Brinta (`updateBri`, `briRaak`, `briLijf`, `briTeken`), dus alle wapens raken ha
   wisselt ook. Raak kost een leven. Over laag spring je heen, voor hoog loop je weg. Ze bijt niet (Tom).
 - **Het gif blijft liggen** (idee van Tom): 7,5 s een bubbelende plas, daarna een brandplek. Erin staan of erdoor lopen kost een half leven, eroverheen springen kan.
   Hooguit drie tegelijk: bij een vierde droogt de oudste op. Raakt het gif je zelf, dan komt er geen plas.
+- **Vuur houdt het gif tegen** (Tom, 31-12-2026): elke spuw van Torch en de backjump verbranden het gif in de lucht als de vlam het raakt (`vsBrandWeg`), en dan
+  komt er ook geen plas. Een plas die er al ligt blijft liggen.
 - **Vluchten**: na drie treffers duikt ze de grond in. 1 tot 2,2 s later bolt de straat op (0,55 s) en schiet ze daar omhoog, voor of achter je, 3,5 tot 4,9 Amir weg
   (`mfeKiesPlek`: vlak, geen gat of trede, binnen `level.mfeVeld`). Een treffer meer dan drie telt niet door, dus ze komt altijd twee keer terug.
 - **Verslagen** na negen treffers: ze strekt zich, sist en verdwijnt in de grond. Geen doodsanimatie (Tom).
@@ -25,6 +27,11 @@ Brinta (`updateBri`, `briRaak`, `briLijf`, `briTeken`), dus alle wapens raken ha
 Per animatie een vel in `enemies/mfezi_elite/` met de maten in `mfezi.json` (`vak`: haar raakvlak en de bek per beeld; `gat`: waar het gat zit; `dx`: hoe ver ze al is).
 `tools/mfezi_elite_bak.py` pakt ze in; de losse beelden staan in de projectmap `snake-oil/elite/spel37/beelden.tar` en komen uit `spel37.py`. Een andere animatie: nieuw vel onder dezelfde naam.
 
+**Vloeiend.** Het spel tekent nooit uit een heel vel. `mfeLaad` pakt achter het laadscherm elk beeld los uit (`createImageBitmap`), bijgesneden op zijn kader (`kad` in
+`mfezi.json`, `python3 tools/mfezi_elite_bak.py --kaders` meet ze opnieuw) en op schermmaat. Tekenen uit de vellen gaf bij Tom 35 beelden per seconde en twee hikken van
+bijna 0,6 s (testlog 31-12-2026, 18:01, Torch, 4 GB): een vel is uitgepakt tot 20 MB, en op zo'n computer gooit de browser het weg en pakt het midden in het gevecht
+opnieuw uit. Nagebootst met 4 GB: 15 keer uitpakken in 20 s (langste 78 ms) werd 3 keer, en geen beeld boven de 100 ms meer. De straat zelf is even zwaar als elke straat in Ishmul.
+
 ## Wat nog voorlopig is
 
 - Haar beelden komen uit schermbeelden van de Grok-clips; de originelen ophalen (regel 18) doen we na Toms ja.
@@ -32,4 +39,4 @@ Per animatie een vel in `enemies/mfezi_elite/` met de maten in `mfezi.json` (`va
 - Kale plekken, een wond en een stukje staart eraf staan niet in het spel: Tom wilde de wonden en schubben voorlopig laten zitten. De schuif **Scales fly off** laat alleen schubben wegspringen en staat uit.
 - In Co-op is ze niet nagerekend: een gast ziet haar niet goed.
 
-Nakijken: `node tools/mfezi_elite_test.js [map] [--deel=gevecht,plas,ontwijk,worp,echt,beeld]`.
+Nakijken: `node tools/mfezi_elite_test.js [map] [--deel=gevecht,plas,ontwijk,worp,echt,vuur,beeld]`.

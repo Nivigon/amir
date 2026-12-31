@@ -32,7 +32,7 @@ vuur is schaars, komt alleen uit zijn mond of van zijn fakkel, en het hoofdwerk 
   slag een tijdlijn (`tijd` in `VS.punten.tik` en `.klap`, `vsKlapTijd`): rustig uithalen, de fakkel even hoog houden, op vol tempo slaan en vlot weer los (na
   0,7 en 1,05 s; was 1,0 en 1,4). Bij het indrukken klinkt meteen een zachte uithaal (`haal`). Voelt hij nog te traag of te licht: draai aan `tijd`, niet aan
   het tempo van de zwaai zelf. Na de klap ben je weer vrij terwijl de voorste nog wegvliegt: blind doorslaan mist dan.
-- **Projectielen**: elke spuw, ook die van de backjump, verbrandt gif, bouten en dolken in de straal (`vsBrandWeg`), ook de dolk van N'dondo; zijn zware zwaard valt, zijn gouden zwaard (licht) gaat erdoorheen. Geen blok: dat is van de stokken.
+- **Projectielen**: elke spuw, ook die van de backjump, verbrandt gif, bouten en dolken in de straal (`vsBrandWeg`), ook de dolk van N'dondo en het gif van de Mfezi als elite; zijn zware zwaard valt, zijn gouden zwaard (licht) gaat erdoorheen. Geen blok: dat is van de stokken.
 - **F in de rol** telt zodra hij staat (`vsWil`, `vsWilStap`): los is slaan, vast is inademen, met omlaag en een kant op de stoot. Bij een gewone rol pas in de
   tweede helft (`rolWil`, `vsRolVroeg`; wie F vasthoudt tot over de helft telt ook), door eigen vuur de hele rol.
 - **Klaarzetten**: tijdens de tik telt F meteen voor de klap, tijdens de klap pas vanaf de treffer. Een rol wist de slag en wat er klaarstond (`vsRolBreek`);
