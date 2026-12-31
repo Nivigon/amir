@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 31-12-2026 | De boot in de haven heeft per kant een uitgang: rechts over een echte helling naar de kade, links over de lage boeg en de blauwe kist naar de steiger. De muur links staat 2 Amir verder weg, vijanden lopen beide kanten op, en je zet ze er met knoppen bij | Tom miste een lekkere manier om eraf te komen, de bandiet liep in de lucht, en wit en pakket op dezelfde plek was niet logisch; ja op het voorstel van Claude | notities/haven.md |
 | 31-12-2026 | Vuur spuwen en de backjump van Torch houden ook het gif van de Mfezi als elite tegen, als de vlam het raakt | "vuur spuwen projectilen tegen houden he dus back jump ook" (Tom) | `notities/mfezi-elite.md` |
 | 31-12-2026 | Voor het voordoen zegt de gids "Watch me.", "Eyes on me." of "Watch closely." (om de beurt, bestaande opnames), in plaats van een stil "Watch." (keuze van Claude) | Tom miste de stem bij een kort zinnetje dat vaak terugkwam; "Watch." had geen opname, en "Watch closely." werd nooit afgespeeld | notities/tutorial.md |
 | 31-12-2026 | In de lessen staat boven Amir wat je zelf moet doen, in een donker vakje met gouden rand (loop hierheen, of [E] Continue); de gids praat in een licht wolkje. En wie al deed wat hij vroeg, hoeft niet meer terug te lopen (keuze van Claude) | Tom: "dat activeren moet echt duidelijk zijn als je eerst ergens heen moet lopen"; versie A van "Keuzes los van de tekst" (29-12) | notities/tutorial.md |
