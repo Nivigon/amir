@@ -36,13 +36,9 @@ Onder **Single Player** staat eerst **Tutorial** (Rites of the Hunt): daarachter
 
 **Nieuw op Ishmul en The Raid: de koereiger.** Overdag zit er af en toe een witte vogel op een tak, een dakrand of de fontein, of hij loopt pikkend over de grond. Loop je er rustig langs, dan blijft hij. Ren je op hem af, vecht je vlakbij of komt er een vijand aan, dan strekt hij zijn nek, roept en vliegt weg; uit een boom veert de tak na en dwarrelen er blaadjes. Elke ronde zit hij ergens anders, of nergens. Soms vliegt er een stil over de stad of de savanne. Hij doet niets en je kunt hem niet raken.
 
-<<<<<<< HEAD
-**De speer doet van dichtbij altijd iets.** Staat een bandiet te dichtbij voor de punt, dan duwt **F** hem terug tot op steekafstand. Doe je dat kort daarna nog eens, dan geef je een korte duw: hij gaat maar een klein stukje achteruit en kan meteen terugslaan. Ook een hyena duw je zo weg. In de tutorial **The Spear** leer je het op een oefenpop. Daar leer je ook drinken: een speerval raakt je een keer, en met **Q** drink je een kalebas en krijg je het leven terug.
-=======
 **Gooi je speer in een rug.** Raakt je geworpen speer een vijand in zijn rug, dan telt hij 1,5 keer, en je ziet ×1.5 boven zijn hoofd. Bij Reinier telt hij dubbel, en trek je hem daarna met **E** uit zijn rug, dan doet dat 2,5.
 
 **De speer doet van dichtbij altijd iets.** Staat een bandiet te dichtbij voor de punt, dan duwt **F** hem terug tot op steekafstand. Doe je dat kort daarna nog eens, dan geef je een korte duw: hij gaat maar een klein stukje achteruit en kan meteen terugslaan. Ook een hyena duw je zo weg. In de tutorial **The Spear** leer je het op een oefenpop.
->>>>>>> origin/main
 
 **Nieuw op The Raid: de dorpswachter van Ndarakwe.** Op de markt staat nu een eigen wacht van het dorp binnen de poort: een oudere, wat louche man in een leren wambuis met een korte rode cape, voorlopig met Amirs speer. Met hem zeg je Ready en huur je patrouilles, net als eerst. Huur je hem niet, dan loopt hij na de markt naar de dichtstbijzijnde hut en gaat naar binnen. Huur je hem wel, dan loopt hij in die rondes door het dorp, van de poort tot voorbij het midden, en blijft hij af en toe staan om rond te kijken; is de poort kapot, dan loopt hij bij het huis van het dorpshoofd. Komt er een bandiet bij hem, dan draait hij half weg en wacht hij af, en staat hij dichter bij die bandiet dan jullie, dan valt de bandiet hem aan. Een klap en hij sterft: dan is het voorbij, de spionnen mogen weer toeslaan en de rest van je betaalde rondes ben je kwijt. Op de volgende markt staat hij er weer.
 
