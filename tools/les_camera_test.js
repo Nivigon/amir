@@ -8,7 +8,7 @@ const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..'), si = process.argv.indexOf('--shots'), shots = si > 0 ? process.argv[si + 1] : null;
 if (shots) fs.mkdirSync(shots, { recursive: true });
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.json': 'application/json', '.mp3': 'audio/mpeg', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.css': 'text/css' };
-const RAND = 100;                                      // zo ver (in beeldeenheden van de 1244) blijft Amir minstens van de rand: zijn hele lijf en zijn levens
+const RAND = 100;                                      // zo ver (in beeldeenheden van de 1536) blijft Amir minstens van de rand: zijn hele lijf en zijn levens
 let mis = 0; const meld = (ok, t) => { if (!ok) mis++; console.log((ok ? 'OK   ' : 'FOUT ') + t); };
 const srv = http.createServer((q, r) => { const p = path.join(ROOT, decodeURIComponent(q.url.split('?')[0]));
   fs.readFile(p, (e, d) => { if (e){ r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': TYPES[path.extname(p)] || 'application/octet-stream' }); r.end(d); }); }).listen(0, async () => {
