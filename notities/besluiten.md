@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 31-12-2026 | Het spel start standaard op volledig scherm (`FS.start` 'altijd'); wie Never of Ask kiest houdt dat. In een venster komt een mooie rand in plaats van zwart (ontwerp nog te kiezen) | Tom vond de zwarte balken lelijk; op volledig scherm is een gewone laptop precies 16:9, dus zonder balken | `fsEersteGebaar`, `tools/fsstart_test.js` |
 | 31-12-2026 | In de lessen gaat Amir voor op de gids: passen ze niet samen in beeld, dan loopt de gids eruit en wijst zijn wolk naar hem (`MENTOR.cam.amir`, keuze van Claude) | Tom: Amir stond buiten beeld bij de holle stam; de camera hield alleen de gids vast, en het vaste beeld van 16:9 is smaller dan zijn venster | notities/tutorial.md |
 | 31-12-2026 | De stormloop van Brinta breekt het blok van de stokken: geen schade, wel 6 s geen blok (gewoon 2), en het vak in de actiebalk staat dan groter. Dat komt later ook in haar tekst in het Kill Book. De 6 s zijn een keuze van Claude | Tom: anders is het blok te sterk tegen haar | notities/brinta.md |
 | 31-12-2026 | The First Hunt en The Spear hebben elk een eigen laadscherm: Amir springt over het ravijn achter de gids aan, en Amir pakt zijn eerste speer. Figuren op een laadscherm zijn donkere silhouetten, liefst van achteren gezien en zonder ogen in beeld | Tom vond de eerste ronde te zichtbaar en juist de silhouetten van de andere laadschermen sterk | notities/tutorial.md |

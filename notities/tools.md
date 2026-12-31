@@ -647,3 +647,8 @@ doet hetzelfde met een gast erbij.
 
 `node tools/les_camera_test.js [--shots map]` (ruim een minuut): in The First Hunt en The Spear staat de gids op elke wachtplek en Amir 500 tot
 1900 achter hem, in een laptopvenster; Amir moet overal minstens 100 van de rand van het beeld blijven (`mentorCamKlem`).
+
+## Fullscreen bij de start: tools/fsstart_test.js
+
+`node tools/fsstart_test.js` (een halve minuut): standaard fullscreen bij de eerste klik, en een eigen keuze (Never, Ask) blijft staan. In een testbrowser
+(`navigator.webdriver`) staat fullscreen bij de start uit; deze test zet dat zelf aan.

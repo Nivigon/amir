@@ -131701,27 +131701,31 @@ for (const b of document.querySelectorAll('[data-fsruim]')) b.onclick = () => fs
 // Bij de start (FS.start, bewaard op het apparaat): 'vraag' toont in het hoofdmenu het kaartje "Play in fullscreen?",
 // 'altijd' zet fullscreen aan bij de eerste klik of toets in het menu (eerder mag een browser het niet), 'nooit' niets.
 // Het kaartje komt een keer per keer dat je het spel opent; met "Remember my choice" wordt het Always of Never.
-FS.start = 'vraag';
-try { const s = localStorage.getItem('amir.fsstart'); if (s === 'altijd' || s === 'nooit') FS.start = s; } catch (e) {}
+// Standaard is Always (Tom, 31-12-2026): op de meeste laptops is volledig scherm precies 16:9, dus zonder rand langs het vaste beeld
+// (BEELDVAST). Eerder schreef het spel bij elke start zijn eigen standaard 'vraag' op; dat was geen keuze van de speler en telt dus als
+// niets gekozen. Een zelf gekozen Ask heet daarom 'zelfvraag'. Een testbrowser (webdriver) blijft in zijn venster, anders verspringt elke test.
+FS.start = navigator.webdriver ? 'vraag' : 'altijd';
+try { const s = localStorage.getItem('amir.fsstart'); if (s === 'altijd' || s === 'nooit') FS.start = s; else if (s === 'zelfvraag') FS.start = 'vraag'; } catch (e) {}
 let fsVraagKlaar = false;                          // deze keer al gekozen (of fullscreen al aan): het kaartje niet meer
 const fsVraagEl = document.getElementById('fsvraag');
-function fsStartZet(m){
+function fsStartZet(m, zelf){                      // zelf: de speler koos het, dus bewaren
   FS.start = m;
-  try { localStorage.setItem('amir.fsstart', m); } catch (e) {}
+  if (zelf) try { localStorage.setItem('amir.fsstart', m === 'vraag' ? 'zelfvraag' : m); } catch (e) {}
   for (const b of document.querySelectorAll('[data-fsstart]')) b.classList.toggle('on', b.dataset.fsstart === m);
 }
 function fsVraagKies(vol){
   fsVraagKlaar = true;
-  if (document.getElementById('fsvonthoud').checked) fsStartZet(vol ? 'altijd' : 'nooit');
+  if (document.getElementById('fsvonthoud').checked) fsStartZet(vol ? 'altijd' : 'nooit', true);
   if (vol && !fsAan()) fsWissel();
   fsVraagEl.classList.remove('on');
 }
 document.getElementById('fsvja').onclick = () => fsVraagKies(true);
 document.getElementById('fsvnee').onclick = () => fsVraagKies(false);
-for (const b of document.querySelectorAll('[data-fsstart]')) b.onclick = () => { fsStartZet(b.dataset.fsstart); if (b.dataset.fsstart !== 'vraag') fsVraagKlaar = true; };
+for (const b of document.querySelectorAll('[data-fsstart]')) b.onclick = () => { fsStartZet(b.dataset.fsstart, true); if (b.dataset.fsstart !== 'vraag') fsVraagKlaar = true; };
 fsStartZet(FS.start);
 // Always: de eerste klik of toets op deze pagina zet fullscreen aan (een klik is wat de browser vraagt)
 function fsEersteGebaar(e){
+  if (e.type === 'keydown' && ['Escape', 'Shift', 'Control', 'Alt', 'Meta', 'Tab'].includes(e.key)) return;   // telt voor de browser niet als gebaar: wachten op de volgende
   removeEventListener('pointerdown', fsEersteGebaar, true);
   removeEventListener('keydown', fsEersteGebaar, true);
   if (FS.start !== 'altijd' || fsAan() || !fsKan()) return;
