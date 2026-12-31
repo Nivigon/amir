@@ -586,8 +586,7 @@ absolute getallen zijn lager dan op een laptop; de verhoudingen zeggen wel iets.
 
 Het blok `// ---- multiplayer: de winkel en de economie van Co-op (stuk 3) ----` in de HTML, na Co-op.
 
-- **De kamer.** `MP_COOP_LEVEL` heeft een `binnen` met een `winkel` (de toonbank, de marktman, een plank) ver van de straat
-  (`MPC_WINKEL_KAMER`, van -20000 tot -21700), zonder deur naar buiten (`gevel: null`), en een houten plafond (`zwevers`).
+- **De kamer.** Een kamer met diepte ver van de straat (`winkelKamers`, `MPC_KAMERS`; sinds 31-12-2026, zie `notities/kamers.md`, "De standaard per gebouw").
   Het gewone systeem van "binnen" doet de rest: de camera, de muren, E bij de toonbank (`binnenE` opent `winkelUIOpen`).
 - **Erheen.** Is de ronde op (`mpcHostStap`) en is het rondenummer een veelvoud van `winkelNa`, dan wacht de host eerst
   `MPC_WINKEL_WEG.wacht` (3 s) op straat (fase `naarWinkel`), stuurt dan `winkel` en roepen allebei `mpcWinkelIn` aan: de fase `winkel` (`C.inWinkel`), wie dood was staat op met 1 leven, de revive-ton en
@@ -642,12 +641,12 @@ Het blok `// ---- multiplayer: de winkel en de economie van Co-op (stuk 3) ----`
 
 ### Het geheim van de winkel van Duka (easter egg, 21-11-2026)
 
-Op elke Co-op map met zijn winkelkamer: Ishmul, The Raid en sinds 28-12-2026 ook Kofara en The Broken Tower (The Dye Yard). `MP_COOP_LEVEL` geeft de winkel
-zijn `geheim`, de andere maps nemen dat over; de kamer zelf komt uit `mpcAchterkamer()`. Niet op het marktplein van The Ember Road en in Stad 24.
+Op elke Co-op map met zijn winkelkamer: Ishmul, The Raid en sinds 28-12-2026 ook Kofara en The Broken Tower (The Dye Yard). De achterkamer hoort bij
+de winkelkamers (`winkelKamers`, notities/kamers.md).
 
 Gevraagd: "een winkel waar je met een geheim trucje achter de toonbank komt en in de achterkamer een kist met goud vindt,
 af en toe in Ishmul". Het geheim zit maar in de helft van de winkelbezoeken (op verzoek 20-12-2026; eerder elk bezoek): de host trekt per bezoek een knikker uit `WINKEL.geheim.zak` (1 op 2, `winkelGeheimZak`, `mpcWinkelGeheimKans`) en stuurt het mee in het bericht `winkel` als `g`. Zonder geheim draait Duka zich dat bezoek nooit naar achteren. Zit het erin, dan loopt de marktman maar 1 op 10 keer dat zijn rust om is naar achteren (`achterKans`, dat is gemiddeld eens per 75 s, 8% van de tijd met zijn rug naar je toe). `mpcWinkelIn(g)` zet `winkelGeheimZet` en maakt de kist dicht en vol (`kistReset(true)`: een baaskist van Reinier blijft staan, en een open buitvenster gaat dicht; eerder bleef dat venster in de winkel in beeld, 02-12-2026). De host is de baas over de marktman: hij beslist waar Duka loopt en wanneer hij zich afdraait, en stuurt zijn stand mee in elk standbericht (`dk` in `'v'`, `dukaNetUit`, `dukaNetIn`); een gast laat hem alleen tussen twee berichten verder lopen (`dukaGastStap`), zodat iedereen dezelfde Duka ziet en ieder alleen achter de toonbank komt als die Duka zijn rug toekeert. Eerder liep hij op elke laptop zijn eigen rondje, en zag je een teamgenoot achter de toonbank springen terwijl jouw Duka je aankeek (27-11-2026). Staat de host zelf in de achterkamer, dan loopt Duka bij hem gewoon door. Wordt een gast betrapt, dan speelt die zijn regie alleen bij zich en luistert hij zolang niet naar de host. `tools/mptest.js --proef --winkeleerst --spelers 2` kijkt na dat Duka overal gelijk is. Het trucje (zie "het geheim" in `notities/stad.md`) loopt per speler op zijn eigen laptop. De
-achterkamer is `MPC_ACHTERKAMER` (een `binnen` zonder deur naar buiten, met een boog terug), met een kist van 30 goud: de
+achterkamer is `MPC_ACHTERKAMER` (een kamer met diepte zonder deur naar buiten, met een doek terug), met een kist van 30 goud: de
 kist van Co-op (`mpcKistE`), dus maar een speler krijgt het goud. `mpcWinkelUit` zet het geheim weer uit.
 
 ## Drie spelers: de ster (stap 2 van de netcode)
@@ -1822,10 +1821,7 @@ Met de speer blijven het de outfits van Mkuki.
 
 De winkel van Co-op is geen paneel meer maar de winkelkamer zelf (ontwerp in het project: `claude/winkel_c_ontwerp.md`).
 
-De inrichting (26-11-2026): de toonbank staat op -21020 (`MPC_WINKEL_KAMER.toonbank`, was -21250), zodat de doorgang met het
-doek achter Duka helemaal in beeld staat; het linkerraam (-20850) en de paal (-20725) schoven mee. Kivuli versie 2 rekent vanaf
-de toonbank en leunt daarom op 570 (was 800), tegen de muur voor de straatdeur. Schuif je de toonbank weer, kijk dan ook `KIV.plek`
-na (`node tools/kivuli_test.js 2 1`).
+De inrichting staat in de kamers met diepte (notities/kamers.md). Schuif je daar de toonbank, kijk dan ook `KIV.plekDiep` na.
 Opent E bij de toonbank de winkel en staat Amir in een kamer met `winkel` (`wkkKan`), dan gaat `wkk.aan` en krijgt
 `#winkelui` de klasse `kamer`: het oude paneel is weg, het spel loopt door (`paused = false`, de toetsen kiezen alleen), zodat
 de marktman en de teamgenoten bewegen.
@@ -1886,7 +1882,7 @@ iedereen op (`kivStart`). Lobby: **Kivuli comes** (`kivVaak`: 1 in 4 shops, Ever
 
 - Versie 1: hij staat al in de kamer, loopt een stukje naar de toonbank en kijkt over zijn schouder naar het team.
 - Versie 2: de kamer is leeg; komt iemand bij de toonbank (`KIV.plek[2].nadert`), dan zegt de host `kivin` en komt hij
-  door de deur rechts binnen (een sierdeur met indigo doek: `sierDeuren` in de kamer, `MPC_WINKEL_KAMER.deur`, alleen beeld)
+  door de deur rechts binnen (`kivDeur`; in een kamer met diepte dezelfde deur als die van jou)
   en leunt bij de muur. Weggaan doet hij in elke versie door die deur.
 - Versie 3: zonder kap aan de toonbank; als het team binnen is zet hij zijn kap op en gooit hij een muntje op.
 - E bij hem (`binnenEBij` soort `kivuli`, `kivPraat`): zijn jas gaat open (wat je zelf ziet zolang jouw winkel open is) en
@@ -2034,7 +2030,7 @@ Op verzoek van Tom: een tweede dorpeling, een vrouw met een kruik op haar heup, 
 ## De markt van The Raid (gebouwd, 20-12-2026)
 
 `RM`, `rmKaart`, `rmNu`, `rmOpen`, `rmDicht`, `rmKlem`, `rmStap`, `rmE`, `rmTeken`, `rmBanner`, `rmBordK`, `rmHutDeur`,
-`rmHutInBij`, `rmHutUitBij`, `wachtKleur`; `C.rm`, `C.rmNa`; levelvelden `binnen[].hut`/`hutDeur` en `kind.markt`
+`kwDeurMag`, `wachtKleur`; `C.rm`, `C.rmNa`; levelvelden `binnen[].hut` en `kind.markt`
 
 Op verzoek van Tom: op The Raid gaat het team voor de winkel niet meer met een fade naar de winkelkamer. De bandieten
 trekken zich terug en het dorp Ndarakwe gaat open, zoals de Water Court op Ishmul (`mpcWinkelIn` roept `rmOpen`, `mpcWinkelUit`
@@ -2042,10 +2038,9 @@ roept `rmDicht`; zonder fade). De map zelf is niet veranderd (Tom: "we gaan verd
 
 - **Duka** zit in de grote koepelhut, de eerste na de poort (`RM.hutDuka`, de prop `hut_koepel_groot` op -8100). **Bibi
   Shani** heeft de hoge koepelhut (`RM.hutShani`, `hut_koepel_hoog` op -9330). Hun kamers liggen ver van de map: de
-  winkelkamer van Co-op (`binnen[0]`) en de kruidenkamer van Ishmul (`SHANI.huis.kamer`, zelfde decor), elk met `hut` (de
-  prop) en `hutDeur` (de deur binnen, een sierdeur). De deur buiten is het deurmidden uit `WD.deur` (`rmHutDeur`, zoals
-  de waterdraagster haar deuren vindt). E bij die deur gaat naar binnen zolang de markt open is (`rmHutInBij` in
-  `binnenEBij`; bij Bibi Shani alleen als zij thuis is), E bij de deur binnen naar buiten (`rmHutUitBij`, geen Ready).
+  winkels van een koepelhut (`winkelKamers('hut', ...)`, kamers met diepte), elk met `hut` (de prop). De deur buiten is het deurmidden uit `WD.deur` (`rmHutDeur`, zoals
+  de waterdraagster haar deuren vindt). E bij die deur gaat naar binnen zolang de markt open is (`kwDeurMag` in
+  `kamerEBij`; bij Bibi Shani alleen als zij thuis is), door de deur binnen loop je weer naar buiten (geen Ready).
   Boven elke open deur staat een naambordje ("Duka's Wares", "Bibi Shani", `rmTeken` met `mpNaamBak`), dichtbij het
   wolkje "Duka is open. Press E" (Bibi Shani heeft haar eigen wolkje, `shaniDeurTeken`).
 - **Het bord** (`#wcbord`, via `wcBordToon` en `rmBordK`): wie nog buiten het dorp is ziet groot "The raiders fall back"

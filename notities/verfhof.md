@@ -185,7 +185,7 @@ Iets kunnen doen met het skelet staat als idee op het tabblad Ideeën van de She
 - **The Dye Court is de Water Court van deze map.** `wcKaart()` is ook hier waar, `dcKaart()` alleen hier. Bord, grens, Ready bij de stadswacht en teruglopen zijn
   dezelfde functies (`wcOpen`, `wcKlem`, `wcE`, `wcDicht`); de plekken komen uit `wcP()` (`DC`, in Amir van de hof), de woorden uit `wcT()`.
   De wacht zegt hier alleen zijn begroeting en "niet klaar" hardop: de andere zinnen noemen Ishmul.
-- **Verkopers.** Duka achter de hofdeur (met zijn geheim en de achterkamer, zoals op Ishmul, `mpcAchterkamer`), Bibi Shani altijd in de verftoren (`shaniKaart` 'dye', plek 'huis'), Kivuli (`kivKelderStart`, `kiv.tempel === 'kelder'`)
+- **Verkopers.** Duka achter de hofdeur (met zijn geheim en de achterkamer, zoals op Ishmul, `winkelKamers`), een trap naar boven, Bibi Shani altijd in de verftoren (`shaniKaart` 'dye', plek 'huis'), Kivuli (`kivKelderStart`, `kiv.tempel === 'kelder'`)
   en Jeradi (plek 'dc') in de kelder, ook samen. Ze staan daar stil en zonder klok. Is een van de twee er, dan staat het luik open (`vhkStap`).
 - **Online** heeft elk scherm een andere maat Amir. Zolang de hof open is sturen spelers hun plek in Amir (`vhNetStand`, `vhNetUit`, `vhNetIn`). Een losse speer in
   de hof kan op een ander scherm een klein stukje verschillen.

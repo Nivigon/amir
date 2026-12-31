@@ -3,8 +3,8 @@
 `KAMER`, `KAMER_SPUL`, `kamerAchter`, `kamerVoor`, `kamerStap`, `kamerEBij`, `kamerMaten`, `kmDak`, `kmLicht`, `kmSpul`; testlevel `STAD_23`
 
 Een binnenruimte met lagen op verschillende diepte, zoals de straat van Ishmul en de savanne, alleen minder ver. Tom miste binnen het
-gevoel van diepte (22-12-2026). **Stand: een proef.** De winkelkamers van Duka en Bibi Shani staan alleen in
-Stad 23; de winkels, de kelder en de kamers van Co-op tekenen nog als vanouds.
+gevoel van diepte (22-12-2026). Sinds 31-12-2026 zijn de winkels van Duka en Bibi Shani overal zulke kamers ("De standaard per gebouw"). De kelders,
+de kamer boven Duka in Ishmul, The Clay City en de oudere testlevels (Stad 15, 17, 18, 20 en 22) tekenen nog als vanouds.
 
 ## In een level
 
@@ -49,6 +49,37 @@ en onder de vloer zie je de stamkoppen van de verdieping; het licht uit de raamp
 
 **De vorm van de savannehutten.** De koepel zie je aan de lemen ringen rond het rookgat, de lichtbundel daaruit en de ronde rand van de
 doorgesneden muur vlak voor de camera. De ronde hut heeft een lage ronde muur met een rieten kegeldak op gebogen daksparren.
+
+## De standaard per gebouw
+
+`WINKEL_KAMERS`, `winkelKamers`, `MPC_KAMERS`, `MPC_WINKEL_KAMER`, `MPC_ACHTERKAMER`, `kwDeurMag`, `kwAnderBijDeur`, `kwNetStand`, `kwAnderIn`, `kwDonkerNa`, `kwDonkerVoor`
+
+Tom, 31-12-2026: "deze winkels mogen live in de desbetreffende levels en worden de standaard voor dit soort gebouwen als ik in het vervolg ze erin
+zet. Bij nieuwe type gebouwen eerst overleg over hoe de winkel word." (regel 24)
+
+| gebouw | `soort` | waar het nu staat |
+| --- | --- | --- |
+| een huis van Ishmul (twee huizen) | `ishmul` | Ishmul, en dus ook The Caravan, The Heist, de karavaanrondes en The Arena |
+| een huis van Kofara (Duka beneden, trap, Bibi Shani boven) | `kofara` | Kofara, The Broken Tower, The Dye Market (The Ember Road), Stad 24 en 26 |
+| een koepelhut van The Raid (twee hutten) | `hut` | The Raid |
+
+Een winkel in een level zetten:
+
+```
+const W = winkelKamers('ishmul', { deur: { duka: { gevel: 5 }, shani: { gevel: 3 } }, plek: MPC_KAMERS });
+lv.binnen = W.binnen; lv.kisten = [ W.kist ];
+```
+
+- De kamers komen als kopie uit `STAD_23`: verander je er daar een, dan verandert hij in elk level mee.
+- **deur**: `{ gevel }`, `{ hut }` (een prop, `rmHutDeur`) of `{ hof }` (een deur van de Verfhof, `vhDeur`); `kamerBuiten` zoekt de plek. **plek**: het
+  rechtereind van elke kamer, minstens 2200 uit elkaar (5000 in een level zonder vaste maat). **goud**: in de kist. **dicht**: Duka verkoopt niets en je
+  kunt er een praatje maken (Stad 24 en 26).
+- In Co-op liggen ze op `MPC_KAMERS`. Bibi Shani niet voorbij -31000: daar begint de strook van de arena. Bij de kamers hoort geen `zwever` als plafond.
+- `MPC_WINKEL_KAMER` en `MPC_ACHTERKAMER` rekenen de toonbank, de deur, de plekken en de kist uit de kamer van het level uit.
+- In Co-op gaat haar deur alleen open als ze thuis is, en een hut zolang de markt open is (`kwDeurMag`). De deur gaat ook open voor een teamgenoot en Kivuli.
+- **Teamgenoten** op de trap of in de boog van een hut: hun diepte en hoogte gaan mee in hun stand (`kd`), en `kwAnderIn` tekent ze daar.
+- **Kivuli** heeft er zijn eigen plekken (`KIV.plekDiep`). Het donker van zijn lantaarn, van Duka en Kovu en van het ritueel van Bibi Shani ligt over de
+  achterkant van de kamer (`kwDonkerNa`); wat voor de personages hangt krijgt dezelfde kleur (`kwDonkerVoor`).
 
 ## Winkels met diepte
 

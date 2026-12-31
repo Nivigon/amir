@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 31-12-2026 | De winkels met diepte van Duka en Bibi Shani staan in de echte levels (Ishmul, Kofara, The Raid en wat daarop doorbouwt) en zijn voortaan de standaard voor een huis van Ishmul, een huis van Kofara en een koepelhut. Bij een nieuw soort gebouw eerst overleg met Tom over hoe de winkel wordt. The Clay City en oudere testlevels houden de oude winkel (keuze van Claude) | Tom, na het spelen van Stad 28 | notities/kamers.md |
 | 31-12-2026 | De gloed van een wakkere Kovu volgt altijd de houding van de vijand zelf, ook tijdens de witte flits na een treffer; de rode rand van een prooi ook | Tom zag soms een doorzichtige schim bij een rake klap | notities/webgl.md |
 | 31-12-2026 | Slaat Reinier zijn bijl in een houten brug, dan breekt er een plank in plaats van dat er een hoop aarde ligt. Alleen beeld (je valt er niet in), met voorlopig hetzelfde geluid; een eigen geluid komt later. Vlak bij de oever blijft het de hoop aarde (keuze van Claude) | Testlog: "zandhoop van reinier op de brug ipv kapoote plank ofzo?"; Tom zag het eerst op film | notities/water.md |
 | 31-12-2026 | In het keuzemenu van het slangenamulet bij Bibi Shani staat "Not in this game" bij een slang die in dit potje niet komt; kiezen mag nog wel | Binden is blijvend; Tom bond aan de Nightfang met de slangen uit en laadde niets | notities/amulet.md |

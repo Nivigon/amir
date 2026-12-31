@@ -98,7 +98,7 @@ scherm naar jou en praat; de anderen zien haar staan (iemand is bij haar).
   (`SHANI.inUit`); naar het dorp komt ze haar deur uit. Andere wissels vervagen op hun plek.
 - **Haar huis** is gevel 3 van Ishmul, het losse huis vooraan in de Water Court (het eerste gebouw als je binnenkomt,
   het meest links; `SHANI.huis.gevel`). De kamer (`binnen` met `shani: true`,
-  `SHANI.huis.kamer`, -29400 tot -30900: na de kelder en voor de arena van Co-op, die vanaf -31000 telt, `ARN_COOP.zone`)
+  een kamer met diepte op `MPC_KAMERS.shani`, zie notities/kamers.md)
   gaat alleen open als zij thuis is en er geen vijand leeft (`shaniHuisOpen`, `shaniVijand`, `binnenEBij`; de vermomde spion
   van The Raid telt niet, want die loopt ook tijdens de markt door het dorp); dan staat er een wolkje
   boven de deur (`shaniDeurTeken`). Komt er een vijand of gaat ze weg terwijl je binnen bent, dan sta je weer buiten
