@@ -73300,7 +73300,7 @@ const VHP = {
   eens: 50, min: 15, sleutel: 'amirKelderPoort',                                              // een op de zoveel bezoeken, en minstens zoveel bezoeken ertussen
   donker: [6.6, 5.1, 0.8, 0.5, 0.85],                                                         // van x tot x zakt de ondergrens van zijn licht; als je met hem praat is het de laatste
   blik: 'Kivuli looks at you with a mysterious glare.', antwoord: ['Ninety-one steps... ninety-one...', 'Now buy something, or be gone.'], rug: 'Ninety-one steps... ninety-one...', weg: 70, winkel: 'Nothing for sale yet. Come back later, friend.',
-  sets: { weg: 73, draai: 59, weiger: 73, idle: 73 }, ims: {}
+  sets: { weg: 73, draai: 59, idle: 73 }, ims: {}
 };
 // Hoe zeldzaam: een knikkerzak van VHP.eens bezoeken met een raak bezoek erin, bewaard tussen potjes (localStorage), en nooit twee keer kort na
 // elkaar (minstens VHP.min ertussen). Online trekt alleen de host. vhpVolgt: is het volgende bezoek raak (dan alvast laden).
@@ -73329,7 +73329,7 @@ function vhpKnopZet(){                               // de knop in het testlevel
   if (vhpKnopWil && vhpKlaar()){ vhpKnopWil = false; praatKeusDicht(); world = vhkX(VKELDER.aankomst); ph = camFloor = vhkGrond(world); pvh = 0; onGround = true; jump = null; facing = -1; vhpStart(); }
   vhpKnop.style.display = zien ? '' : 'none'; const t = vhpKnopWil ? 'Loading...' : 'Show Kivuli at the gate'; if (vhpKnop.textContent !== t) vhpKnop.textContent = t;
 }
-function vhpStart(net){ if (pvp && pvp.host && !net) pvpZend({ t: 'vhp', s: 0 }); vhnStil(); if (kiv.poort){ winkelUIDicht(); kivStart(null); } vhkWie = ['kivuli']; vhkLuik = true; vhkZeg.t = 0; vhnS.rat = null; vhnS.poort = { t: 0, vraag: -1, gezien: false }; vhpLaad(); }
+function vhpStart(net){ if (pvp && pvp.host && !net) pvpZend({ t: 'vhp', s: 0 }); vhnStil(); if (kiv.poort){ winkelUIDicht(); kivStart(null); } vhkWie = ['kivuli']; vhkLuik = true; vhkZeg.t = 0; vhnS.rat = null; vhnS.poort = { t: 0, gezien: false }; vhpLaad(); }
 function vhpLaad(){ kivLaad(); kivSfeerLaad(); vhIm(VHN.dir + 'poort_leeg'); vhIm(VHN.dir + 'poort_hek'); for (const s in VHP.sets) if (!VHP.ims[s]) VHP.ims[s] = Array.from({ length: VHP.sets[s] }, (_, i) => zetBron(new Image(), KIV.dir + s + '/' + s + '_' + pad2(i) + '.png', () => {})); }
 function vhpKlaar(){ return imgReady(vhIm(VHN.dir + 'poort_leeg')) && imgReady(vhIm(VHN.dir + 'poort_hek')) && Object.values(VHP.ims).every(l => l.every(imgReady)); }
 function vhpPlan(){                                  // weglopen, en in het donker omdraaien (de draai achterstevoren); r: wat hij in de draai nog aflegt
@@ -73339,8 +73339,8 @@ function vhpKiv(){                                   // waar hij is en welk beel
   const P = vhnS.poort, t = P.t, V = VHP, L = vhpPlan(), B = V.ims, Q = { y: V.voor, k: 1, f: true, loop: true, dx: 0, dy: 0 };
   if (t < L.a){ const n = V.op - Math.ceil((L.a - t) * V.fps - 1e-6); return { ...Q, x: V.van - V.v * t, im: B.weg[((n % V.lus) + V.lus) % V.lus] }; }
   if (t < L.g){ const u = (t - L.a) / L.d, k = 1 - u * u * (3 - 2 * u); return { ...Q, x: V.plek + L.r * Math.pow(1 - u, 1 / 0.45), dx: V.naad[0] * k, dy: V.naad[1] * k, im: B.draai[Math.max(0, Math.round(V.rem * (1 - u)))] }; }
-  const w = t - L.g, f = playerX() > vhkX(V.plek), blik = P.fase === 'blik' || P.fase === 'keus',   // de blik: mond dicht, ogen half toe, langzaam ademend
-    im = P.vraag >= 0 ? B.weiger[Math.min(72, Math.floor(P.vraag * 14))] : blik ? B.idle[38 + Math.round(8 * Math.sin(w * 1.6))] : B.idle[Math.floor(w * 10) % 73];
+  const w = t - L.g, f = playerX() > vhkX(V.plek), blik = P.fase === 'blik' || P.fase === 'keus',   // de blik: mond dicht, ogen half toe, langzaam ademend; ook als hij antwoordt kijkt hij je strak aan (Tom: hij zegt het tegen Amir)
+    im = P.fase === 'zegt' ? B.idle[33 + Math.round(4 * Math.sin(w * 1.6))] : blik ? B.idle[38 + Math.round(8 * Math.sin(w * 1.6))] : B.idle[Math.floor(w * 10) % 73];
   if (kiv.poort) return { ...Q, x: V.plek, f, loop: false, im: kivFrame() || im };                  // zijn winkel: de mantel open en weer dicht
   return { ...Q, x: V.plek, f, loop: false, im: w < 0.3 ? B.draai[0] : im, im2: w < 0.3 ? im : null, m: w / 0.3 };
 }
@@ -73350,7 +73350,7 @@ function vhpHek(){                                   // hoe ver het hek nog open
 // het gesprek over de poort. Hij kijkt je aan en zegt niets (blik, dan keus): Amir vraagt het nog een keer, of laat het gaan (laat). Laat je het
 // gaan, dan zegt hij het toch, tegen je rug: zodra je wegloopt, of als de winkel weer dicht is. Vraag je door, dan telt hij, breekt hij af en stuurt hij je weg; bij rug telt hij alleen (zinnen van Tom)
 function vhpVraag(){ const P = vhnS.poort; P.fase = 'blik'; P.ft = 0; }
-function vhpAntwoord(wijst){ const P = vhnS.poort; P.fase = 'zegt'; P.ft = 0; P.deel = wijst ? 0 : 1; if (wijst) P.vraag = 0; vhpZeg(wijst ? VHP.antwoord[0] : VHP.rug, 3.2); }
+function vhpAntwoord(door){ const P = vhnS.poort; P.fase = 'zegt'; P.ft = 0; P.deel = door ? 0 : 1; vhpZeg(door ? VHP.antwoord[0] : VHP.rug, 3.2); }
 function vhpGesprek(dt){
   const P = vhnS.poort, V = VHP; if (!P.fase || P.fase === 'klaar') return; P.ft += dt;
   if (!vhnNu()){ if (P.fase === 'blik' || P.fase === 'keus') P.fase = 'laat'; return; }
@@ -73367,7 +73367,7 @@ function vhpMuziek(){ const P = vhnS.poort; return !!(P && vhnLv() && vhnNu() &&
 function vhpStap(dt){                                // ook als je er niet bent: de scene wacht niet op wie later komt
   const P = vhnS.poort, V = VHP, hier = vhnNu(); if (pvp){ const n = performance.now(); if (P.nu) dt = (n - P.nu) / 1000; P.nu = n; }   // samen: de echte klok, want een traag toestel kapt dt af
   if (hier && !vhnS.in){ vhnS.in = true; vhpLaad(); } if (!hier) vhnS.in = false; if (!vhpKlaar()){ if (pvp) P.t += dt; return; }
-  const oud = P.t; P.t += dt; if (P.vraag >= 0 && (P.vraag += dt) > 5.2) P.vraag = -1;
+  const oud = P.t; P.t += dt;
   if (hier && P.t < V.klap - 0.2) P.gezien = true;
   vhpGesprek(dt); const aan = vhpBij() && (praatKeusAan || vhkZeg.t > 0 || P.fase === 'blik' || kiv.poort); P.licht = Math.max(0, Math.min(1, (P.licht || 0) + (aan ? dt : -dt) / 0.8));
   if (hier && !P.snd && P.t < V.klap && wantSound) try { P.snd = geluidAan(new Audio('sounds/takelen.mp3')); P.snd.loop = true; P.snd.volume = V.ketting; P.snd.play().catch(() => {}); } catch (e) {}
