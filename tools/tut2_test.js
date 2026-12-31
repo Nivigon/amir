@@ -4,6 +4,7 @@
 //   node tools/tut2_test.js               uitspelen
 //   node tools/tut2_test.js --shots map   bij elk nieuw station en elke golf een schermafdruk
 //   node tools/tut2_test.js --een         de golven een voor een (zonder op een dubbele zwaai te wachten)
+//   node tools/tut2_test.js --weg         bij de eerste slang loopt hij weg van de gids: de slang moet toch komen
 //   node tools/tut2_test.js --kwijt       de eerste worp expres te ver: de gids moet een nieuwe speer geven
 'use strict';
 const fs = require('fs');
@@ -55,6 +56,8 @@ function speler(opties){
     const st = mentorStation();
     const levend = snakes.filter(s => s.tutSlang && s.state !== 'dying' && s.state !== 'gone');
     const naast = levend.length ? levend.reduce((a, b) => Math.abs(a.x - world) < Math.abs(b.x - world) ? a : b) : null;
+    // --weg: bij de eerste slang alvast naar rechts lopen, ver van de gids: hij moet toch komen, en de les gaat daarna door
+    if (opties.weg && m.i === 1 && m.fase === 'wacht' && !naast && !m.eis.golven){ const r = world - mentorX() < 700; toets('ArrowLeft', false); toets('ArrowRight', r); return; }
     // een slang: omdraaien naar hem en uithalen als hij dichtbij is
     if (naast){
       toets('ArrowLeft', false);
@@ -163,7 +166,7 @@ function speler(opties){
   await page.waitForTimeout(1500);
   await page.evaluate(() => { setLevel(1, TUT_LEVELS); runReset(); beginPlay('normal'); });
   await page.waitForTimeout(800);
-  await page.evaluate(speler, { een: args.includes('--een'), debug: args.includes('--debug'), kwijt: args.includes('--kwijt') });
+  await page.evaluate(speler, { een: args.includes('--een'), debug: args.includes('--debug'), kwijt: args.includes('--kwijt'), weg: args.includes('--weg') });
   if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
   let shot = 0;
   for (;;){
