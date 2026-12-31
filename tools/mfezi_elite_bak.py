@@ -3,6 +3,7 @@
 
     python3 tools/mfezi_elite_bak.py <map met spel37-beelden> <map met kruikbeelden (g27)>
     python3 tools/mfezi_elite_bak.py --kaders
+    python3 tools/mfezi_elite_bak.py --een raak <map met N.png en p0.json>      (alleen deze animatie, de rest blijft)
 
 De beelden zelf komen uit /mnt/project-files/snake-oil/elite/spel37.py (alles op straat) en ronde 27 (de kruik).
 Maten in het json zijn beeldpunten ten opzichte van haar ankerpunt (ANK) op de grond, kijkend naar rechts.
@@ -25,7 +26,8 @@ def kaders():
 
 
 if sys.argv[1:] == ['--kaders']: kaders(); sys.exit()                # alleen de kaders opnieuw meten
-B, K = sys.argv[1], sys.argv[2]
+EEN = sys.argv[2:4] if sys.argv[1] == '--een' else None
+if not EEN: B, K = sys.argv[1], sys.argv[2]
 GX, GY, OX = 90, 264, 440
 KL = 0.8                                                          # zo groot worden de vellen bewaard; de maten in het json blijven in beeldpunten van het origineel
 PAS = 1.0653, 401.98, 302.33 + 1.0653 * GY - .0158 * OX           # van straat naar kruikbeeld: schaal, x, en de grondlijn
@@ -72,6 +74,11 @@ def vel(naam, beelden, fps, extra=None, kw=82):
     cv2.imwrite(f'{UIT}/{naam}.webp', V, [cv2.IMWRITE_WEBP_QUALITY, kw])
     return dict(n=len(beelden), fps=round(fps, 2), x=l, y=t, w=w, h=h, kol=kol, cw=V.shape[1] // kol, ch=V.shape[0] // rij, **(extra or {}))
 
+
+if EEN:                                                          # een animatie vervangen die op de plek blijft (geen dx of gat)
+    n, m = EEN; d = json.load(open(f'{m}/p0.json')); ims = [lees(f'{m}/{i}.png') for i in range(d['n'])]; J = json.load(open(f'{UIT}/mfezi.json'))
+    J['anims'][n] = vel(n, [(a, -OX, -GY) for a in ims], d['fps'], dict(vak=[vak(a) for a in ims]))
+    json.dump(J, open(f'{UIT}/mfezi.json', 'w'), separators=(',', ':')); kaders(); sys.exit()
 
 A = {}
 for n in ('kruip', 'sta', 'stop', 'weg', 'laag', 'hoog', 'raak', 'sis', 'op', 'duik'):
