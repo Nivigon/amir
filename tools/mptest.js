@@ -3359,9 +3359,16 @@ async function tassenProef(R){
   await H.page.click('#lrolui .pas'); await G.page.click('#lrolui .rol');
   meld(await tot(G.page, () => buitHeb('tas5') && !losTassen.length, null, 4000) && await H.page.evaluate(() => !buitHeb('tas5')), G.wie + ': rolt, de host past: het is van hem');
   await rolWeg();
-  // Equip: het gedragen Hunter's Pack ligt dan op de grond, bij allebei
-  const cq = await G.page.evaluate(() => { tasEquip(5); return { tas: pvp.coop.koop.tas, max: invMax(), grond: losTassen.map(t => t.d.tas), niet: losTasNiet(losTassen[0]) }; });
-  meld(cq.tas === 5 && cq.max === 12 && cq.grond.join() === '4' && /bigger bag/.test(cq.niet), G.wie + ": Equip, 12 plekken, het Hunter's Pack op de grond " + JSON.stringify(cq));
+  // Equip terwijl de host het Hunter's Pack al heeft: het oude verdwijnt, bij allebei (tasOudWeg)
+  const co = await G.page.evaluate(() => { tasEquip(5); return { tas: pvp.coop.koop.tas, max: invMax(), uit: INV_DING.tas5.uitleg() }; });
+  await wacht(1200); const leeg = []; for (const r of R) leeg.push(await r.page.evaluate(() => losTassen.length));
+  meld(co.tas === 5 && co.max === 12 && leeg.join() === '0,0', G.wie + ": Equip, niemand heeft het oude Hunter's Pack nodig: er valt niets " + JSON.stringify([co, leeg]));
+  // de host kan het wel gebruiken: het ligt op de grond, bij allebei, en blijft tot het shopgebied (rest)
+  await H.page.evaluate(() => { buitZet('tas', false); });
+  await G.page.evaluate(() => { pvp.coop.koop.tas = 4; buitZet('tas5'); tasEquip(5); });
+  await tot(G.page, () => losTassen.length === 1, null, 4000);
+  const cq = await G.page.evaluate(() => ({ tas: pvp.coop.koop.tas, max: invMax(), grond: losTassen.map(t => t.d.tas), rest: losTassen.every(t => t.d.rest === 1), niet: losTassen[0] ? losTasNiet(losTassen[0]) : '' }));
+  meld(cq.tas === 5 && cq.max === 12 && cq.grond.join() === '4' && cq.rest && /bigger bag/.test(cq.niet), G.wie + ": Equip, 12 plekken, het Hunter's Pack op de grond " + JSON.stringify(cq));
   meld(await tot(H.page, () => losTassen.length === 1 && losTassen[0].d.tas === 4, null, 4000), H.wie + ": ziet het Hunter's Pack van de gast liggen");
   await H.page.evaluate(() => { buitZet('tas', false); world = losTassen[0].x; ph = losTassen[0].h; losTasE(); });
   meld(await H.page.evaluate(() => buitHeb('tas')) && await tot(G.page, () => !losTassen.length, null, 4000), H.wie + ': raapt het op, bij de gast weg');

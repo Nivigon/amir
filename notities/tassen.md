@@ -161,7 +161,9 @@ Hunter's Pack `uncommon` (groen, nieuw), het Caravan Pack `rare` (blauw); `epic`
   kleinere al heeft: `tasHoogste()`, `tasKanVinden(n)`, `tasNodig(n)`. Een gast meldt met `tasHeb` zijn grootste tas (`a`, een getal).
 - **Welke tas het is reist mee**: in de tas is het `buit_tas` of `buit_tas5` (`TASSEN[n].ding`, `tasVanDing`), op de grond `d: { tas: n }`,
   in de baaskist `loot.tas` en `v`, uit de kar `tasvond` met `n`.
-- **Equip met het Hunter's Pack om** legt dat op de grond voor een teamgenoot (`tasEquip`); een tas uit de winkel verdwijnt. Zit er
+- **Equip met het Hunter's Pack om** (Tom, 31-12-2026; eerder viel het altijd op de grond, ook alleen): het oude pack verdwijnt, net als een tas uit
+  de winkel. Alleen in Co-op, en alleen als een teamgenoot een kleinere tas heeft, komt het op de grond (`tasEquip`, `tasOudWeg`). De host beslist
+  (`tasNodig`); een gast vraagt het met `tasOud` en zijn plek. Het blijft liggen tot het hele team in het shopgebied is (`rest: 1`, `buitRestStap`). Zit er
   een kleinere gevonden tas in je tas terwijl je een grotere draagt, dan heeft die geen Equip, wel Drop.
 - Op de grond is zijn licht blauw (`TASDROP[5].kleur`), dat van het Hunter's Pack goud.
 - **Nog een tas erbij**: een regel in `TASSEN` (met `ding` en `zeld`), een in `TASDROP`, het nummer vooraan in `TASVOND`, en de `ding` in
