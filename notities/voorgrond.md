@@ -93,6 +93,13 @@ minder verzadigd, minder contrast, iets groener en een tikje onscherp, zodat de 
 
 Staat de camera binnen (een kamer of de winkel, `binnenNu()`), dan tekenen `drawVoorgrond` en `drawBladerdak` niets. De standaardvoorgrond (`vgStandaard`) loopt over het hele level, ook over de strook van de binnenkamers, dus zonder die check stond er gras voor de camera in de winkel van Co-op. Alleen de stadsvoorgrond (`vgStad`) liet de binnenkant al vrij.
 
+## Bijna zwart, met losse stukken op vaste plekken
+
+`vgDonker` (0 tot 1, standaard 1) maakt de hele voorgrond van een level donkerder (`vgDonkerNu`); 0,3 is bijna zwart. `vgLos` is een
+lijst losse stukken (`{x, k: 'kei' of 'struik', s, f}`) bovenop wat `vgStandaard` zelf kiest, voor een kader bij het begin, een wand
+of het einde. Zet ze niet voor een ravijn, een vijand of een plek waar de gids iets voordoet. The First Hunt en The Spear hebben
+allebei `vgDonker: 0.3` (Tom, 31-12-2026). Silhouetten van bomen en hutten (`voorHutten`) zijn daar geprobeerd: die bedekten Amir.
+
 ## Acaciakruinen voor de camera
 
 Op de savanne hangt er af en toe bovenin beeld een tak van een acacia die vlak voor de camera staat, bijna zwart en
