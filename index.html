@@ -40540,6 +40540,10 @@ function mentorStation(){ return mentor.def.stations[mentor.i] || null; }
 function mentorPos(){
   const S = mentor.spoor;
   if (mentor.seg >= 0) return [mentor.seg + 1, Math.min(S.segs[mentor.seg].f.length - 1, Math.floor(mentor.f))];
+  if (mentor.fase === 'aftel'){                             // de race: tijdens het aftellen draait hij om en zakt hij in zijn startblok (aanloop, tools/gids_timing.py)
+    const st = mentorStation(), n = st && S.segs[st.seg].aanloop, k = n ? n - Math.ceil((mentorAftelTel() * 3 - mentor.race.t) * MENTOR.fps) : -1;
+    if (k >= 0) return [st.seg + 1, Math.min(n - 1, k)];
+  }
   if (mentor.rust == null) return [0, Math.floor(mentor.t * MENTOR.fps) % S.start.f.length];
   const sg = S.segs[mentor.rust], lus = sg.f.length - sg.lus;
   return [mentor.rust + 1, sg.lus + Math.floor(mentor.t * MENTOR.fps) % Math.max(1, lus)];
@@ -40932,7 +40936,7 @@ function mentorUpdate(dt){
   }
   if (m.fase === 'aftel'){
     m.race.t += dt;
-    if (m.race.t >= mentorAftelTel() * 3){ mentorSpeel(st.seg, MENTOR.race.tempo); m.fase = 'race'; m.race.go = 0.9; }
+    if (m.race.t >= mentorAftelTel() * 3){ mentorSpeel(st.seg, MENTOR.race.tempo); m.f = m.spoor.segs[st.seg].aanloop || 0; m.fase = 'race'; m.race.go = 0.9; }
     return;
   }
   if (m.race && m.race.go > 0) m.race.go -= dt;
