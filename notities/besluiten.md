@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 31-12-2026 | City tests staat ingedeeld per locatie (Ishmul, Kofara, Sandville), met onderaan een stuk voor wat overal geldt of nog geen plek heeft | Tom: dan zijn ze allemaal beter te vinden | `STAD_LOCATIES`, `locatie`, notities/episodes.md |
 | 31-12-2026 | Het vinkje bij Tester heet "I'm playing on a Chromebook or basic laptop", met "Simpler graphics. Leave this off on a faster computer.", onder Settings heet het Simple graphics, en na een traag potje vraagt het spel een keer of je wilt overstappen (`TRAAG`; de grens van 38 beelden per seconde is een keuze van Claude) | Tom: "iedereen wil smooth", dus de tekst moet zeggen voor welke computer het is | notities/chromebook.md |
 | 31-12-2026 | Geen balken en geen rand langs het beeld, en toch ziet iedereen in de breedte precies evenveel van de map: het beeld is altijd even breed en de hoogte volgt het scherm (`BEELDVAST`, `beeldHoog`). Een breder beeld voor wie een breder venster heeft is afgewezen | Tom: "waarom kan het spel zich niet aanpassen aan scherm formaat" en "iedereen moet in de breedte eigenlijk hetzelfde zien" | notities/multiplayer.md |
 | 31-12-2026 | Het spel start standaard op volledig scherm (`FS.start` 'altijd'); wie Never of Ask kiest houdt dat | Toms keuze op een kaart, toen er nog balken waren | `fsEersteGebaar`, `tools/fsstart_test.js` |
