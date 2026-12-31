@@ -241,6 +241,10 @@ of hij daar blijft staan, ook als het venster lager of hoger wordt (`--kaart ish
 `node tools/kofara_maat_test.js [--shots map]`: The Broken Tower naast klein Kofara op een laptop (looptempo, winkelkamer, Amir in beeld), hetzelfde op een
 groot scherm, en of elke tonplek, start en dauwplek op een vloer binnen de map ligt. Zo'n twee minuten.
 
+## De keuze van de spriteset: tools/beeldkeuze_test.js
+
+`node tools/beeldkeuze_test.js`: welke set Automatic kiest per browser, geheugen en scherm, het vangnet (vastloper, traag) en of een eigen keuze blijft staan. Een halve minuut.
+
 ## Het vaste beeld: tools/beeldvast_test.js
 
 `node tools/beeldvast_test.js [--kaart dye,toren,ishmul,raid,karavaan,heist,arena] [--shots map]`: op vijf schermmaten ziet iedereen evenveel van de map, liggen de

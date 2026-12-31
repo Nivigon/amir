@@ -693,6 +693,40 @@ async function vuurProef(R, wie){
     const st = () => H.page.evaluate(() => { const o = window.__stil.o; return { hp: o.hp, schild: o.schild, leeft: mpcLeeft(o), stun: o.stokStun || 0, rust: o.rust, kooiWeg: !!o.kooiWeg, mkP: o.mkP, state: o.state, x: o.x }; });
     const toets = (t, k) => A.page.evaluate(([t, k]) => window.dispatchEvent(new KeyboardEvent(t, { key: k, bubbles: true })), [t, k]);
     const tik = async () => { await toets('keydown', 'f'); await wacht(50); await toets('keyup', 'f'); };
+    if (deel !== 'finisher') await H.page.evaluate(() => { pvp.coop.fin = { ronde: 1e9, n: 1 }; });   // geen finisher in de andere proeven
+    if (doe('finisher')){                           // de finisher van Mwenge (BRB): de snelle, iedereen ziet hem en het spel loopt door
+      if (A.wie === 'host') for (const r of R) await r.page.evaluate(p => { pvp.broek[p] = 'vu10'; }, slot);   // een andere outfit dan die van de film
+      const kleur = await A.page.evaluate(() => vaOutfitNu().id);
+      for (const r of R) meld(await tot(r.page, () => { finKlokT = 0; return fin && fin.J && pvp.spelers.every(p => !mpVuurVan(p) || finKleed(p === pvp.mij ? vaOutfitNu() : vaOutfitVan(p))); }, null, 60000), n + r.wie + ' heeft de film binnen, in outfit ' + kleur);
+      for (const laatst of [false, true]){
+        const w = laatst ? ', de laatste van de ronde: ' : ', midden in het gevecht: ';
+        await sta(); await H.page.evaluate(l => { BRB_BEURT.samen.tussen = [1, 1]; for (const k in ardhiZakken) if (k.startsWith('fin')) delete ardhiZakken[k]; const C = pvp.coop; C.fin = null; C.rij = []; C.fase = l ? 'golf' : 'wacht'; C.klok = 1e9; window.__rn = C.ronde; }, laatst);
+        const id = await zet({ k: 'bandiet' }, .8, .5); for (const r of R) await tot(r.page, id => { const s = bandieten.find(o => o.mpId === id); return s && finVel(finSoort(s)); }, id, 8000);
+        if (laatst) await H.page.evaluate(() => { pvp.coop.fase = 'golf'; });
+        for (const r of R) await r.page.evaluate(id => { clearInterval(window.__fnT); const F = window.__fn = { eig: 0, ander: 0, vroeg: 0, p: null, l: null, ct: pvp.coop.t, x: null, lijk: 0, fout: 0, lev: lives };
+          window.__fnT = setInterval(() => { const s = bandieten.find(o => o.mpId === id), r = finR || finA; if (r){ F[finR ? 'eig' : 'ander']++; F.p = r.p; F.l = !!r.laatst; F.v = fin.v; F.vries = r.vries; F.fak = r.fak; if (r.t < fin.J.tijd.EIND - .3 && s && !mpcLeeft(s)) F.vroeg++; if (finR && invuln <= 0) F.fout++; } if (s && s.fin && finLijkBeeld) F.lijk++; if (r) F.dt = pvp.coop.t - F.ct; }, 16); }, id);
+        if (A.wie !== 'host') await A.page.evaluate(() => { finKlokT = 0; });
+        await tik();
+        meld(await tot(A.page, () => __fn.eig > 0, null, 4000), n + 'zijn klap wordt de finisher' + w + JSON.stringify(await A.page.evaluate(() => [vsKlap && vsKlap.t, finZelf(bandieten[0] || {})])));
+        for (const k of ['f', ' ', 'c', 'ArrowLeft']) { await toets('keydown', k); await wacht(60); await toets('keyup', k); }
+        await wacht(500); if (shots) for (const r of R) await r.page.screenshot({ path: path.join(shots, `fin_${A.wie}_${laatst ? 'laatst' : 'tussen'}_bij_${r.wie}.png`) });
+        if (laatst) meld(await H.page.evaluate(() => pvp.coop.fase === 'golf'), n + 'de ronde wacht op de film');
+        for (const r of R) meld(await tot(r.page, () => !finR && !finA && (__fn.eig || __fn.ander) > 0, null, 20000), n + r.wie + ': de film is klaar');
+        await wacht(700);
+        for (const r of R){ const u = await r.page.evaluate(id => { const s = bandieten.find(o => o.mpId === id); return { ...__fn, na: s ? s.state : 'weg', fin: !!(s && s.fin), vast: !!(s && s.finVast) }; }, id), z = r === A;
+          meld((z ? u.eig > 5 && !u.ander : u.ander > 5 && !u.eig) && u.p === slot && u.l === laatst && u.v === 'snel' && !u.vries && !u.vroeg && !u.fout && u.dt > 1.5 && u.na === 'dood' && u.fin && !u.vast, n + r.wie + w + JSON.stringify(u)); }
+        const k = await H.page.evaluate(() => ({ mkP: __stil.o.mkP, fase: pvp.coop.fase, n: pvp.coop.fin.n })); meld(k.mkP === slot && k.n === 1, n + 'de kill staat op zijn naam ' + JSON.stringify(k));
+        for (const r of R) meld(await tot(r.page, id => !bandieten.some(o => o.mpId === id), id, 25000), n + r.wie + ': de as is weg');
+        await H.page.evaluate(() => { pvp.coop.fase = 'wacht'; pvp.coop.klok = 1e9; });
+      }
+      // de host slaat tijdens de film op de bandiet (niets), en de gast valt midden in de film weg: hij loopt af en de bandiet is dood
+      if (A.wie === 'gast' && R.length === 2){
+        await sta(); await H.page.evaluate(() => { const C = pvp.coop; C.fin = null; delete ardhiZakken.finTussen; });
+        const id = await zet({ k: 'bandiet' }, .8, .5); await tot(A.page, id => { const s = bandieten.find(o => o.mpId === id); return s && finVel(finSoort(s)); }, id, 8000); await tik();
+        const u = await tot(H.page, () => finA, null, 4000) && await H.page.evaluate(p => { const s = __stil.o, hp = s.hp; vsTref('bandieten', s, { s: 3, kt: 1, kn: 0, dr: true }); hitBandiet(s); const o = { heel: mpcLeeft(s) && s.hp === hp }; pvpGastWeg(p, 'proef'); return o; }, slot);
+        meld(u && u.heel, n + 'tijdens de film raakt niemand anders de bandiet'); meld(await tot(H.page, () => !finA && !finR && !mpcLeeft(__stil.o), null, 12000), n + 'viel weg: de film loopt bij de host af en de bandiet is dood');
+      }
+    }
     if (doe('flex')){                               // de fakkel uit, de flex en het aansteken, bij de anderen (vaVuur, vaFlex)
       await sta(); await A.page.evaluate(() => vaReset()); await wacht(500);
       for (const r of rest) meld(await tot(r.page, p => { const g = pvp.anders[p].g, V = g && vaVan(g.im); return !!V && V.zwaar.includes('u') && +g.vv[0] === 0; }, slot, 5000), n + r.wie + ' ziet zijn fakkel uit');
