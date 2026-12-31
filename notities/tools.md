@@ -268,7 +268,7 @@ en dichtzetten terwijl hij links staat. `--breed`, `--hoog` en `--shots map` mog
 ## De nieuwe kelder van Kofara: tools/kelder_kofara_test.js
 
 `node tools/kelder_kofara_test.js` (ongeveer een halve minuut): begint Stad 29 onder aan de trap, klinken de acht stemregels een keer en op volgorde, loopt de rat al zijn
-routes, kun je praten (niet midden in een gesprek), kom je de trap op en weer naar binnen, en houdt Stad 24 de oude kelder? Met `foto <map>` schermbeelden van 1920x1080.
+routes, kun je praten (niet midden in een gesprek), kom je de trap op en weer naar binnen, en houdt Stad 24 de oude kelder? Ook Kivuli bij de poort: hoe vaak, de knop en wie ernaar mag vragen (samen: `mptest.js --dc --spelers 2 --kaart dye --deel poort`). Met `foto <map>` schermbeelden van 1920x1080.
 
 ## The Dye Court: tools/verfhof_test.js
 

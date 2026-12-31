@@ -2550,7 +2550,7 @@ async function shaniProef(R){
   for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
 }
 // --dc: The Dye Yard met zijn kooien (dyeSpawn, DKOOI.vul) en The Dye Court achter de rechtergrens (dcKaart, DC, VERFHOF).
-// node tools/mptest.js --dc --spelers 2 [--deel kooien|hof] [--shots map]
+// node tools/mptest.js --dc --spelers 2 [--deel kooien|poort|hof] [--shots map]
 async function dcProef(R){
   const H = R[0], G = R[1], deel = opt('--deel', 'alles'), doe = d => deel === 'alles' || deel === d;
   const schiet = async (r, naam, ms = 700) => { if (shots){ fs.mkdirSync(shots, { recursive: true }); await wacht(ms); await r.page.screenshot({ path: path.join(shots, 'dc_' + naam + '.png') }); } };
@@ -2584,6 +2584,25 @@ async function dcProef(R){
     const kant = await H.page.evaluate(() => { const oud = pvp.coop.kooiRij; let l = 0, r = 0, bij = true; for (let i = 0; i < 40; i++){ pvp.coop.kooiRij = []; const f = dyeKooiRij; dyeKooiRij = () => {}; const p = dyeSpawn({ k: 'hyena' }); dyeKooiRij = f; if (p.kooi) r++; else { l++; bij = bij && vhA(p.x) < -19 && !!p.na; } } pvp.coop.kooiRij = oud; return [l, r, bij]; });
     meld(Math.abs(kant[0] - kant[1]) <= 2 && kant[2], 'even vaak links (uit het rotshol) als rechts (uit een kooi): ' + kant);
     meld(await H.page.evaluate(() => dyeSpawn({ k: 'bandiet' }) === null), 'een mens komt uit de deuren');
+  }
+  // Kivuli bij de poort (VHP): de nieuwe kelder staat nog niet in Co-op, dus hier even aangezet. Alleen wie het hek zag zakken mag ernaar vragen
+  if (doe('poort')){
+    for (const r of R) await r.page.evaluate(() => { level.verfhof.nieuweKelder = true; vhnLaad(); vhpLaad(); vhnBegin(); });
+    for (const r of R) meld(await tot(r.page, () => vhpKlaar(), null, 30000), r.wie + ': de beelden zijn geladen');
+    const stand = r => r.page.evaluate(() => { const P = vhnS.poort; if (!P) return null; const t = P.t; P.t = Math.max(t, 20); vhpPraat(); const menu = praatKeusOpties.map(o => o.naam).join(', '); praatKeusDicht(); P.t = t; return { t: +t.toFixed(1), gezien: P.gezien, menu }; });
+    for (const [eerst, later] of [[H, G], [G, H]]){
+      for (const r of R){ await r.page.evaluate(() => { vhnBegin(); }); await zet(r, 5, 'hof'); }
+      await wacht(400);
+      await H.page.evaluate(() => { const z = vhpZak(); z.op = z.n + 1; vhpZakWeg(z); });
+      await zet(eerst, 11, 'kelder'); 
+      meld(await tot(eerst.page, () => vhnNu() && vhnS.poort && vhnS.poort.gezien, null, 5000), eerst.wie + ' komt als eerste binnen en ziet het hek zakken');
+      meld(await tot(later.page, () => !!vhnS.poort && vhnS.poort.t > VHP.klap, null, 9000), later.wie + ': de scene loopt door terwijl hij nog buiten is');
+      await zet(later, 11, 'kelder'); await wacht(500);
+      const a = await stand(eerst), b = await stand(later);
+      meld(a && a.gezien && /gate/.test(a.menu), eerst.wie + ' kan naar de poort vragen ' + JSON.stringify(a));
+      meld(b && !b.gezien && b.menu === '', later.wie + ' kwam later en krijgt de vraag niet ' + JSON.stringify(b));
+      meld(a && b && Math.abs(a.t - b.t) < 0.8, 'de scene staat bij allebei op hetzelfde moment');
+    }
   }
   if (doe('hof')){
     await G.page.evaluate(() => { dead = true; lives = 0; });   // de gast ligt dood: hij staat op bij de grens
