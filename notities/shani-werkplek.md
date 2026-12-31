@@ -4,9 +4,12 @@ Status (20-12-2026): ingebouwd, opstelling 1 ("werken in het licht"). Tom koos u
 (Co-op Ishmul): 1 werken in het licht, 2 het vuur als hart (kookpot in het midden, een lage bank onder haar planken),
 3 bijna niets (geen tafel). De andere varianten van elk spul blijven in `design/shani/werkplek/` voor later.
 
+**Sinds 31-12-2026** staat deze werkplek niet meer in haar kamers: de winkels met diepte (notities/kamers.md) hebben hun eigen inrichting. De code
+(`SHANI_WERK`) werkt nog in de sandbox en in The Clay City.
+
 ## Wat Tom wil
 
-- In haar kamer (`SHANI.huis.kamer`, zie `notities/shani.md`, "Haar huis") stonden alleen de gewone winkelplanken; rechts,
+- In haar kamer (de oude kamer, zie `notities/shani.md`, "Haar huis") stonden alleen de gewone winkelplanken; rechts,
   tussen de plek waar zij staat en de deur, was een lege helft. De werkplek geeft die helft een doel.
 - **Niet overdreven:** rustig, een paar dingen, geen rommel.
 - Er komt een animatie waarin ze dingen pakt en wegzet: de spullen zijn losse plaatjes, niet in een plaat gebakken.
@@ -37,8 +40,8 @@ Code: het blok `// ---- de werkplek van Bibi Shani` na `shaniDeurTeken`.
 - Laden: `shaniWerkLaad` bij het laden van een level met haar kamer (`shaniLaadLevel`), dus de laadpoort wacht erop.
 - **Sandbox:** de knop **Shani: workbench** in de rij Bibi Shani zet de werkplek rechts naast haar (`shani.sbWerk`,
   `SHANI_WERK.sb.dx`) met een eigen raamplank erboven (dezelfde seed); nog een klik, Weg of een ander level: weg.
-- **Testen:** `node tools/shani_werkplek_test.js [map]` (de sandboxknop, en in Co-op Ishmul de kamer: geladen met het
-  level, de tafel tussen haar en de paal, het kookpotje voor de deur, en hij wordt echt getekend; met een map twee schermafdrukken).
+- **Testen:** `node tools/shani_werkplek_test.js [map]` (de sandboxknop, en dat hij in Co-op Ishmul niet in de kamer met diepte staat; met een map
+  schermafdrukken).
 
 ## De spullen
 

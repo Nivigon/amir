@@ -2,7 +2,7 @@ import sys;sys.path.insert(0,'/tmp/bouw')
 from lib import *
 from concurrent.futures import ProcessPoolExecutor
 cv2.setNumThreads(0); Zk=VU7['zones']
-VR={}; N_=('g5','g6','g7')
+VR={}; N_=('g5','g6','g7','g8')
 def basis(m,f):
     im=cv2.imread(f'/tmp/kand/{m}/{f:03d}.png'); F=sleutel(im); h,s,v=hsv(F)
     if m in N_: b_=im.astype(float); pp=(np.minimum(b_[...,0],b_[...,2])-b_[...,1]>45)&(np.arange(F.shape[0])[:,None]>585); pp=cv2.dilate(pp.astype(np.uint8),np.ones((3,3)))>0; F[...,3]=np.where(pp,0,F[...,3])

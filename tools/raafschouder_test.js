@@ -57,6 +57,13 @@ const srv = http.createServer((q, r) => {
   }
   await page.evaluate(() => { for (const q of MPC_LIJSTEN) q.l().length = 0; const x = world - 3 * islotA(), o = makeBandiet(x, -1); o.base = terrainH(x); zichtZet(o, { rug: true }); o.sDraai = 0; bandieten.push(o); rosaJaagWeg(); });
   await page.waitForTimeout(1500); meld(await page.evaluate(() => !bandieten[0].zWacht || rosaJ.fase === 'zit'), 'een bandiet die niets merkte laat hij met rust');
+  // een laag plafond: onder dat van de kelder (446) blijft hij met zijn vleugels eronder, nog lager of in een kamer jaagt hij niet
+  const onder = h => page.evaluate(async h => { bandieten.length = 0; rosaJaagWeg(); rosaJ.schouder = null; const oud = level.zwevers, A = islotA(); level.zwevers = [{ r: world + 3000, l: world - 3000, h: 700, onder: h, look: 'hout' }];
+    const x = world - 3 * A, o = makeBandiet(x, -1); o.base = terrainH(x); o.vrij = true; o.zWacht = false; o.hp = o.maxHp = 9; bandieten.push(o); let top = 0, los = false;
+    for (let t = performance.now(); performance.now() - t < 5000;){ await new Promise(r => requestAnimationFrame(r)); if (rosaJ.fase !== 'zit'){ los = true; if (rosaJ.fase !== 'op') top = Math.max(top, rosaJ.h / A); } }
+    level.zwevers = oud; bandieten.length = 0; return { top, los }; }, h);
+  { const a = await onder(446), b = await onder(420); meld(a.los && a.top < 1.65, 'onder het plafond van de kelder vliegt hij eronder: hoogste punt ' + a.top.toFixed(2) + ' Amir'); meld(!b.los, 'is er minder ruimte, dan blijft hij op de schouder'); }
+  meld(await page.evaluate(() => { const k = kamerNu; kamerNu = () => ({}); try { return raafDak(world) === 0; } finally { kamerNu = k; } }), 'in een kamer met diepte is er geen ruimte om te jagen');
   await page.evaluate(() => { bandieten.length = 0; amirSterf(); }); await page.waitForTimeout(700); meld(await page.evaluate(() => dead && vaBeeld && vaBeeld._vaNaam.startsWith('vuur|neer|')), 'hij valt mee als Amir doodgaat');
   await speel(12); meld(await page.evaluate(() => !rosaAan()), 'Mwenge 13 heeft geen raaf');
   await page.evaluate(() => { startSandbox(); }); await page.waitForTimeout(1500); await page.evaluate(() => document.getElementById('sbraaf').click());

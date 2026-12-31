@@ -36,22 +36,24 @@ const srv = http.createServer((q, r) => {
   };
   const rit = [async () => {                       // elke soort, van beide kanten, terwijl de speler op alles drukt
     const page = await open();
-    for (const [soort, kant] of [['gewoon', -1], ['as', 1], ['elite', -1], ['joyembe', 1]]){
-      const u = await page.evaluate(async ([soort, kant]) => {
-        const { raf, d, slag } = BT, [s] = await slag(soort, kant), h = hits, K = ['f', 'Control', ' ', 'ArrowLeft', 'c', 'q'], o = { start: !!finR, soort: finR && finR.soort }; let vroeg = false, i = 0; const t0 = performance.now();
+    for (const [soort, kant, versie] of [['gewoon', -1, 'snel'], ['as', 1, 'lang'], ['elite', -1, 'lang'], ['joyembe', 1, 'snel']]){
+      const u = await page.evaluate(async ([soort, kant, versie]) => {
+        const { raf, d, slag } = BT, stand = finVersie, toets = versie === 'snel' ? '1' : '2'; if (stand !== versie){ d('keydown', toets); d('keyup', toets); } const [s] = await slag(soort, kant), h = hits, K = ['f', 'Control', ' ', 'ArrowLeft', 'c', 'q'], o = { start: !!finR, soort: finR && finR.soort, stand, v: fin.v, duur: +(fin.J.tijd.EIND - fin.J.tijd.TR).toFixed(1), geluid: fin.snd.src.split('/').pop() }; let vroeg = false, i = 0; const t0 = performance.now();
         while (finR && performance.now() - t0 < 15000){ for (const k of K) d(i % 2 ? 'keydown' : 'keyup', k); i++; if (s.state === 'dood' || hits !== h) vroeg = true; await raf(); }
         for (const k of K) d('keyup', k); return { ...o, vroeg, na: s.state, tel: hits - h, sec: +((performance.now() - t0) / 1000).toFixed(1) };
-      }, [soort, kant]);
-      meld(u.start && u.soort === soort && !u.vroeg && u.na === 'dood' && u.tel === 1 && u.sec > 4, soort + ' van ' + (kant < 0 ? 'links' : 'rechts') + ': pas dood als de film klaar is', u);
+      }, [soort, kant, versie]);
+      meld(u.start && u.soort === soort && !u.vroeg && u.na === 'dood' && u.tel === 1 && u.v === versie && u.duur === (versie === 'snel' ? 3.4 : 8.4) && u.sec > u.duur - .3 && u.geluid === (versie === 'snel' ? 'brandbandiet_snel.mp3' : 'brandbandiet_proef.mp3') && (soort !== 'gewoon' || u.stand === 'snel'), soort + ' (' + versie + ')' + ' van ' + (kant < 0 ? 'links' : 'rechts') + ': pas dood als de film klaar is', u);
       if (shots) await page.screenshot({ path: `${shots}/${soort}.jpg`, type: 'jpeg' });
     }
   }, async () => {                                 // een groep: de anderen staan stil en Amir kan niet geraakt worden; de pauze houdt alles vast
     const page = await open(), u = await page.evaluate(async () => {
       const { d, ms, slag, tot } = BT, L = await slag('gewoon', 1, [1.5, -1.2]), o = { start: !!finR }, x = L.slice(1).map(m => m.x); await ms(1000); o.schuif = L.slice(1).map((m, i) => Math.round(m.x - x[i]));
       d('keydown', 'Escape'); d('keyup', 'Escape'); await ms(100); const t = finR.t; await ms(600); o.pauze = paused && finR.t === t; d('keydown', 'Escape'); d('keyup', 'Escape'); await ms(500); o.verder = finR.t > t;
-      await tot(() => !finR); o.levens = lives; await ms(900); o.na = L.map(m => m.state === 'dood'); await tot(() => !bandieten.includes(L[0]), 200); o.as = !bandieten.includes(L[0]) && L.slice(1).every(m => bandieten.includes(m)); return o;
+      await tot(() => !finR); o.levens = lives; await ms(900); o.na = L.map(m => m.state === 'dood'); await tot(() => !bandieten.includes(L[0]), 200); o.as = !bandieten.includes(L[0]) && L.slice(1).every(m => bandieten.includes(m));
+      // een lijk houdt de versie waarin hij stierf, ook als daarna de andere loopt
+      const [a] = await slag('gewoon', 1); await tot(() => !finR); d('keydown', '2'); d('keyup', '2'); finKies(finVersie); await ms(700); o.lijk = [a.fin && a.fin.v, fin.v, bandieten.includes(a)]; await tot(() => !bandieten.includes(a), 400); o.weg = !bandieten.includes(a); return o;
     });
-    meld(u.start && u.schuif.join() === '0,0' && u.levens === 5, 'een groep: de anderen wachten en Amir blijft heel', u); meld(u.pauze && u.verder, 'de pauze houdt de film vast'); meld(u.na.join() === 'true,false,false', 'daarna gaat het gevecht verder', u.na); meld(u.as, 'hij valt tot as uiteen en is dan weg, de anderen niet');
+    meld(u.start && u.schuif.join() === '0,0' && u.levens === 5, 'een groep: de anderen wachten en Amir blijft heel', u); meld(u.pauze && u.verder, 'de pauze houdt de film vast'); meld(u.na.join() === 'true,false,false', 'daarna gaat het gevecht verder', u.na); meld(u.as, 'hij valt tot as uiteen en is dan weg, de anderen niet'); meld(u.lijk.join() === 'snel,lang,true' && u.weg, 'een lijk houdt zijn eigen versie', u.lijk);
   }, async () => {                                 // opnieuw beginnen tijdens de film, Joyembe die komt, en het einde
     const page = await open(), u = await page.evaluate(async () => {
       const { ms, slag, tot } = BT, o = {}; await slag('gewoon', -1); o.start = !!finR; await ms(500); restart(); await ms(600); o.her = [!!finR, running, !!vsKlap];
