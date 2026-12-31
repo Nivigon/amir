@@ -152,6 +152,7 @@ DOELEN = [
     ('design/stad/kraam_riet.png', 60), # 6,5x
     ('design/stad/kraam_doek.png', 60), # 5,6x
     ('design/stad/galerij.png', 60),    # 3,7x  (293 hoog, vandaar de lage drempel)
+    ('design/stad/brug_plank.png', 60), # de brekende plank (tools/brug_plank_bak.py, dat zet ook de witte versie in klein/)
     ('design/stad/voetdecor.png', 60),  # 3,8x
     ('design/stad/trap.png', 60),       # 4,7x
     # de poorten tussen de straten (Oaktown): tekencode rekent met naturalWidth, dus de halve plaat komt op dezelfde maat

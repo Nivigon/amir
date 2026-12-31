@@ -176,6 +176,11 @@ zijn zwaard, de zes klappen op het leren schild, Mission failed en de sandboxkno
 `muur` is de bewaking in Joyembe: Test 2, `jaag` zijn raaf Rosa: duiken, raken, missen, weggeslagen worden en landen.
 `survival`, `ronde` en `beloning` spelen het alleen in Survival. Samen: `node tools/mptest.js --missie --cb --leeg --spelers 2` (een helper, een gestolen klap, terug na een refresh; `--weg`).
 
+## De brekende plank: tools/brug_plank_test.js
+
+`node tools/brug_plank_test.js [map]` (een minuut): Reinier slaat over de hele brug van Test 69, van twee kanten, met de grote en de
+kleine set: een plank op de brug, een hoop aarde ernaast. In Co-op: `mptest.js --plank` (de gast ziet hetzelfde gat).
+
 ## De raaf op de schouder: tools/raafschouder_test.js
 
 `node tools/brandbandiet_test.js [map, of -] [deel 1 tot 3]`: de finisher van Mwenge in Mwenge 16: elke soort bandiet van beide kanten met toetsen rammen (1), een groep en de pauze (2), opnieuw beginnen, Joyembe en het einde (3).
@@ -314,7 +319,8 @@ node tools/test.js kleur                    alles, naast elkaar
 ## Preparing weapons: tools/wapklaar_test.js
 
 Koopt een wapen en schrijft elk beeld op: tot Equipped het oude wapen, daarna in een keer het nieuwe, geen frame zonder outfit. Delen: `winkel`, `wacht`
-(beelden die niet komen), `vecht` (Kovu midden in een ronde), `torch`, `speer`, `sandbox`. Met twee spelers: `node tools/mptest.js --wapen --cb --spelers 2 --stokken gast`
+(beelden die niet komen), `vecht` (Kovu midden in een ronde), `torch`, `speer`, `sandbox`, `vooruit` (de stokken alvast in huis, `WAPV`). Hoe lang het duurt op een
+tragere lijn: `node tools/wapklaar_meet.js`. Met twee spelers: `node tools/mptest.js --wapen --cb --spelers 2 --stokken gast`
 (of `--vuur gast`). Alles samen: `node tools/test.js wapen`.
 
 ## offline_test.js: de offline-download zonder testlevels
@@ -581,7 +587,7 @@ bereik van beide slagen op een bandiet.
 `node tools/vuurkit_test.js [map]` doet hetzelfde voor de tweede kit (Vuurkit: ontwerp), maar wacht op de toestand van het spel, en kijkt of de
 knoppen van de derde kit (Mwenge 11), de vierde (Mwenge 12) en de vijfde (Mwenge 13) werken.
 
-`node tools/vuurdak_test.js [map] [--deel kofara|raid|klei]` meet of het vuur van de backjump op de straat ligt, naast en op een rieten dak, een luifelkraam en een springdoek, en naast de
+`node tools/vuurdak_test.js [map] [--deel kofara|raid|klei|muurtje]` meet of het vuur van de backjump op de straat ligt, naast en op een rieten dak, een luifelkraam en een springdoek, en naast de
 galerij en een balkon; staat Torch erop, dan hoort het op de planken te liggen (Kofara, The Raid, The Clay City 1). Een paar minuten.
 
 `node tools/vuurlevels_test.js [map] [nummer]` speelt de levels Mwenge 1 tot en met 13, of een ervan. Mwenge 11 draait in drie vensters tegelijk:

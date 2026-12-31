@@ -42,6 +42,7 @@
 //   node tools/mptest.js --teamhud --stokken host  de portretjes van de teamgenoten linksboven: levens, dood en hun items
 //   node tools/mptest.js --reinier --spelers 2 --kaart ishmul --soorten reinier,slang   de speer in Reinier van een gast
 //   node tools/mptest.js --nando --spelers 2 --kaart ishmul --soorten nando,slang   N'dondo: beeld bij de gast, zwaard, worpen, ontwijken, kist, rol
+//   node tools/mptest.js --plank --spelers 2 --kaart ishmul --soorten reinier,slang --duur 200   de brekende plank op de brug
 //   node tools/mptest.js --ontwapen --spelers 2 --stokken gast --kaart ishmul --soorten reinier,slang   ontwapenen en aggro
 //   node tools/mptest.js --kooihulp --spelers 2   de bandiet die een kooiman roept telt mee in de ronde
 //   node tools/mptest.js --baaskist --spelers 2 --stokken gast   de baaskist van Reinier (BUIT): op slot tot de vijanden dood
@@ -1307,6 +1308,31 @@ async function ontwProef(R){
   meld(await tot(G.page, p => reiAgStreep[p] > 0, gSlot, 3000), 'de gast ziet het rode streepje boven zich (reiAg)');
   for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
 }
+// --plank: de brekende plank op de brug (BRUG_PLANK) in Co-op. Reinier slaat bij de host op de brug van Ishmul: de gast krijgt
+// hetzelfde gat, met dezelfde splinters (het zaad), tekent het, en zijn tijd loopt tussen de berichten door zonder terug te springen.
+// node tools/mptest.js --plank --spelers 2 --kaart ishmul --soorten reinier,slang --duur 200
+async function plankProef(R){
+  const [H, G] = R;
+  for (const r of R) await r.page.evaluate(() => { godMode = true; MPC.reviveNa = 999; world = -2500; ph = 0; });
+  await H.page.evaluate(() => { for (const l of [snakes, scorps, fosforSlangen]) l.length = 0; mpcSpawn({ k: 'reinier', hard: false }); });
+  const id = await H.page.evaluate(() => reinieren[reinieren.length - 1].mpId);
+  meld(await tot(G.page, id => reinieren.some(s => s.mpId === id) && REI_DATA && stadKlaar('brugPlank'), id, 8000), 'de gast heeft Reinier en het vel van de plank');
+  await G.page.evaluate(() => { window.__p = []; const o = brugPlankVoor; brugPlankVoor = function(s, ...a){ __p.push(brugPlankT(s)); return o.call(this, s, ...a); }; });
+  await H.page.evaluate(id => { for (let i = reinieren.length - 1; i >= 0; i--) if (reinieren[i].mpId !== id) reinieren.splice(i, 1);
+    const s = reinieren[0]; Object.assign(s, { x: -1900, base: 0, face: -1, vrij: false }); reiStart(s, 'kap'); s.face = -1;
+    window.__k = setInterval(() => { if (s.hoop && s.st !== 'aanval') s.vrij = true; }, 5); }, id);   // na deze kap geen tweede
+  const lees = id => { const s = reinieren.find(s => s.mpId === id), h = s && s.hoop; return h && h.pl ? JSON.stringify([h.pl, h.z, h.wx.toFixed(1), brugPlankPlek(h.wx, nowScale()).v]) : null; };
+  meld(await tot(H.page, id => { const s = reinieren.find(s => s.mpId === id); return s && s.hoop && s.hoop.pl && s.hoop.t > 1.1; }, id, 8000), 'bij de host breekt de plank');
+  meld(await tot(G.page, id => { const s = reinieren.find(s => s.mpId === id); return s && s.hoop && s.hoop.pl && s.hoop.t > 1.1; }, id, 3000), 'bij de gast ook');
+  const h = await H.page.evaluate(lees, id), g = await G.page.evaluate(lees, id);
+  meld(h && h === g, 'hetzelfde gat en hetzelfde zaad: ' + h + ' en ' + g);
+  if (shots){ fs.mkdirSync(shots, { recursive: true }); for (const r of R) await r.page.screenshot({ path: path.join(shots, 'plank_' + r.wie + '.png') }); }
+  await wacht(1500);
+  const p = await G.page.evaluate(() => { let terug = 0, gelijk = 0; for (let i = 1; i < __p.length; i++){ terug = Math.max(terug, __p[i - 1] - __p[i]); if (__p[i] === __p[i - 1]) gelijk++; } return { n: __p.length, terug: +terug.toFixed(3), gelijk }; });
+  meld(p.n > 10 && p.terug < 0.05 && p.gelijk < p.n * 0.2, 'de gast tekent hem, en de tijd loopt door ' + JSON.stringify(p));
+  meld(await tot(G.page, id => { const s = reinieren.find(s => s.mpId === id); return !s || !s.hoop; }, id, 9000), 'en bij de gast verdwijnt het gat weer');
+  for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
+}
 // --kooihulp: de bandiet die een kooiman te hulp roept (kooiFluitRoep) telt mee in de ronde (mpHulp): de winkel gaat pas open als ook
 // hij dood is. Hij staat binnen de grenzen van de map, de gast ziet hem, en hij geeft geen goud of punten.
 // node tools/mptest.js --kooihulp --spelers 2
@@ -2363,14 +2389,15 @@ async function shaniProef(R){
   await tot(G.page, () => !shani.gesprek && shaniKanPraten(), null, 8000);
   const vk = await G.page.evaluate(() => {
     wardGevonden('slang', ''); const st = wardTas()[0]; st.b = 'knock'; st.n = 3; shaniRiemOpen();
-    const g = pvp.coop.goud, L = mpcVerkoopLijst(), q = L.find(q => q.ward); mpcDraagKies(q);
-    const uit = { rij: document.querySelectorAll('#kmdraag button').length === L.length, knop: document.getElementById('kmkoop').textContent, naam: document.getElementById('kmnaam').textContent };
-    wkkKoop(); uit.goud = pvp.coop.goud - g; uit.weg = !wardAlle().length; uit.terugknop = !document.getElementById('kmterug').classList.contains('weg');
+    const g = pvp.coop.goud, L = mpcVerkoopLijst(), q = L.find(q => q.ward); const vkKies = k => { for (const b of document.querySelectorAll('#invui .vkgoed')){ b.click(); if (invVk.nu && invVk.nu.q.k === k) return true; } return false; };
+    document.getElementById('kmverkoop').click(); vkKies(q.k);
+    const uit = { rij: document.querySelectorAll('#invui .vkgoed').length >= L.filter(w => !mpcVerkoopNiet(w)).length, knop: document.getElementById('invgebruik').textContent, naam: document.getElementById('invnaam').textContent };
+    document.getElementById('invgebruik').click(); invUIDicht(); uit.goud = pvp.coop.goud - g; uit.weg = !wardAlle().length; uit.terugknop = !document.getElementById('kmterug').classList.contains('weg');
     mpcUndo(); uit.terug = pvp.coop.goud === g && wardAlle().length === 1 && wardTas()[0].n === 3 && wardTas()[0].b === 'knock';
-    mpcDraagKies(mpcVerkoopLijst().find(q => q.ward)); return uit; });
+    invVkOpen(); return uit; });
   meld(vk.rij && vk.knop === 'Sell +1' && vk.goud === 1 && vk.weg && vk.terugknop && vk.terug, 'gast: verkoopt haar een amulet voor 1 goud en koopt het terug met zijn stand ' + JSON.stringify(vk));
   await wacht(300); await schiet(G, 'riem_verkoop');
-  const vk2 = await G.page.evaluate(() => { const g = pvp.coop.goud, L = mpcVerkoopLijst().filter(q => !q.ward); if (!L.length) return null; mpcDraagKies(L[0]); wkkKoop(); return { k: L[0].k, plus: pvp.coop.goud - g }; });
+  const vk2 = await G.page.evaluate(() => { const g = pvp.coop.goud, L = mpcVerkoopLijst().filter(q => !q.ward); if (!L.length) return null; mpcVerkoop(L[0]); invUIDicht(); return { k: L[0].k, plus: pvp.coop.goud - g }; });
   meld(vk2 && vk2.plus > 0, 'gast: verkoopt haar ook iets anders ' + JSON.stringify(vk2));
   await G.page.evaluate(() => { winkelUIDicht(); wardZet(null); islotTas = {}; hppotionCarry = 0; gifCarry = 0; rugSperen.length = 0; invHud(); });
   // na zijn koop, met niets te verkopen (en geen losse kalebas meer): weer "[E] Talk", en E is een praatje
@@ -3217,7 +3244,7 @@ async function killbookProef(R){
   // een stuk van de bladzijde van Rainibe (KBS): ze rollen erom, wie alles heeft of geen testernaam heeft doet niet mee, en iedereen past: op de grond
   for (const [i, r] of R.entries()) await r.page.evaluate(i => { localStorage.setItem('amir.rol', 'tester'); localStorage.setItem('amir.tester', 'proef' + i); kbO(true); kbO().s = {}; }, i);
   const rol = r => r.page.evaluate(() => { const L = lrollen.find(q => q.w.stuk && !q.uit); return L ? L.r.join() : null; }), kies = (r, k) => r.page.evaluate(k => lrolKies(lrollen.find(q => q.w.stuk && !q.uit).id, k), k);
-  const start = () => H.page.evaluate(() => { const L = Object.assign(buitRol(''), { stuk: 'reinier', ward: null, tas: 0, bijl: false, brief: 0 }), n = kisten.length; buitKistZet({ x: Math.round(world), h: ph, loot: L, direct: true }, true); const j = kisten[n].inhoud.findIndex(x => x.s === 'stuk'); mpcKistPak(n, j, pvp.mij); });
+  const start = () => H.page.evaluate(() => { const L = Object.assign(buitRol(''), { stuk: 'reinier', ward: null, tas: 0, bijl: false, brief: 0 }), n = kisten.length; buitKistZet({ x: Math.round(world), h: ph, loot: L, direct: true }, true); const j = kisten[n].inhoud.findIndex(x => x.s === 'stuk'); mpcKistPak(kisten[n].id, j, pvp.mij); });
   const heb = n => tot(H.page, n => kbStukVan(1, 'reinier') === n, n, 9000);
   meld(await heb(0), 'de host weet dat de gast nog geen stuk heeft');
   await start(); meld(await tot(G.page, () => lrollen.some(q => q.w.stuk), null, 5000) && await rol(H) === '0,1', 'een stuk uit de kist: het team rolt'); await wacht(300); if (shots) await G.page.screenshot({ path: path.join(shots, 'killbook_rol.png') });
@@ -3358,9 +3385,16 @@ async function tassenProef(R){
   await H.page.click('#lrolui .pas'); await G.page.click('#lrolui .rol');
   meld(await tot(G.page, () => buitHeb('tas5') && !losTassen.length, null, 4000) && await H.page.evaluate(() => !buitHeb('tas5')), G.wie + ': rolt, de host past: het is van hem');
   await rolWeg();
-  // Equip: het gedragen Hunter's Pack ligt dan op de grond, bij allebei
-  const cq = await G.page.evaluate(() => { tasEquip(5); return { tas: pvp.coop.koop.tas, max: invMax(), grond: losTassen.map(t => t.d.tas), niet: losTasNiet(losTassen[0]) }; });
-  meld(cq.tas === 5 && cq.max === 12 && cq.grond.join() === '4' && /bigger bag/.test(cq.niet), G.wie + ": Equip, 12 plekken, het Hunter's Pack op de grond " + JSON.stringify(cq));
+  // Equip terwijl de host het Hunter's Pack al heeft: het oude verdwijnt, bij allebei (tasOudWeg)
+  const co = await G.page.evaluate(() => { tasEquip(5); return { tas: pvp.coop.koop.tas, max: invMax(), uit: INV_DING.tas5.uitleg() }; });
+  await wacht(1200); const leeg = []; for (const r of R) leeg.push(await r.page.evaluate(() => losTassen.length));
+  meld(co.tas === 5 && co.max === 12 && leeg.join() === '0,0', G.wie + ": Equip, niemand heeft het oude Hunter's Pack nodig: er valt niets " + JSON.stringify([co, leeg]));
+  // de host kan het wel gebruiken: het ligt op de grond, bij allebei, en blijft tot het shopgebied (rest)
+  await H.page.evaluate(() => { buitZet('tas', false); });
+  await G.page.evaluate(() => { pvp.coop.koop.tas = 4; buitZet('tas5'); tasEquip(5); });
+  await tot(G.page, () => losTassen.length === 1, null, 4000);
+  const cq = await G.page.evaluate(() => ({ tas: pvp.coop.koop.tas, max: invMax(), grond: losTassen.map(t => t.d.tas), rest: losTassen.every(t => t.d.rest === 1), niet: losTassen[0] ? losTasNiet(losTassen[0]) : '' }));
+  meld(cq.tas === 5 && cq.max === 12 && cq.grond.join() === '4' && cq.rest && /bigger bag/.test(cq.niet), G.wie + ": Equip, 12 plekken, het Hunter's Pack op de grond " + JSON.stringify(cq));
   meld(await tot(H.page, () => losTassen.length === 1 && losTassen[0].d.tas === 4, null, 4000), H.wie + ": ziet het Hunter's Pack van de gast liggen");
   await H.page.evaluate(() => { buitZet('tas', false); world = losTassen[0].x; ph = losTassen[0].h; losTasE(); });
   meld(await H.page.evaluate(() => buitHeb('tas')) && await tot(G.page, () => !losTassen.length, null, 4000), H.wie + ': raapt het op, bij de gast weg');
@@ -5428,6 +5462,7 @@ async function elk(H, G){
   if (args.includes('--kovuduka')){ await kovuDukaProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--kooihulp')){ await kooiHulpProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--baaskist')){ await buitProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
+  if (args.includes('--plank')){ await plankProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--ontwapen')){ await ontwProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--nando')){ await nandoProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--reinier')){ await reiProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
