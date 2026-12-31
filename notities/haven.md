@@ -27,6 +27,7 @@ watermolen (het rad draait door een gleuf in de kade), en rechts weer een rechte
 - **De boot.** Aan dek (`hvAanDek`) komt de zijkant van de boot voor zijn voeten langs (`boot_voor`, in `hvVoor`), het meest bij de boeg en de steven.
   Erop: van de kade naar links loop je van de rand en val je in de boot, of via de blauwe kist op de steiger. Eraf: rechts loop je door en stap je via de balen op de steiger, of je springt van de kajuit op de kade.
   Links is dicht, ook in een sprong (`HAVEN.reling`). Twee keer omlaag doet op het dek niets: Tom wil dat niet in een gevecht.
+  Vuur van de fakkel (`vsKool`, `vsPlassen`, `vsMuren`) dat op dekhoogte ligt, houdt een gat open in de voorlaag (`dek` in `hvVoor`), net als wie er staat.
 - **Vijanden** (knop `Fight`, `HV_VECHT`, `hvVechtZet`). `hvVloerBij` geeft ze het dek en de kajuit als vloer, en de chaser ook de kisten, balen en luifels. Een gewone bandiet loopt naar beneden achter Amir aan
   (`hvAfKant`: van de kade de boot in, rechts van de boot op de steiger), maar klimt niet: staat Amir recht boven hem, dan wacht hij daar (`hvWachtOnder`). De chaser klimt wel (`BAN_OP`): hij kiest de dichtstbijzijnde trede die bij Amir uitkomt
   (`hvTrede`) en blijft bij die kant (`opKant`). De kruisboogschutter raakt je aan boord. Recht onder de boot kan een schutter aan dek je niet raken.

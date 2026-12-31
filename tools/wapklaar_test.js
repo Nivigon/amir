@@ -1,7 +1,7 @@
 // Preparing weapons (WAPK): na een koop houdt Amir zijn oude wapen tot het nieuwe klaarstaat, dan een wissel in een keer met het
 // kaartje, en de ronde wacht erop. In Co-op solo; met twee spelers: node tools/mptest.js --wapen.
 //
-//   node tools/wapklaar_test.js [--deel winkel|wacht|vecht|torch|speer|sandbox] [--shots map]     Exitcode 1 bij een misser
+//   node tools/wapklaar_test.js [--deel winkel|wacht|vecht|torch|speer|sandbox|vooruit] [--shots map]     Exitcode 1 bij een misser
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..');
@@ -98,6 +98,19 @@ srv.listen(0, async () => {
     speer: async () => {
       const p = await open(); await city(p, 'speer', 'mk3'); await klaar(p); await inWinkel(p); await toonbank(p); await volg(p); await koop(p, 'pathfinder'); await p.waitForFunction(() => WAPK.fase === 'aan'); await p.waitForTimeout(300); await foto(p, 'speer_aan'); await ready(p);
       await p.waitForFunction(() => !pvp.coop.inWinkel && !WAPK.fase); wissel(await uit(p), 'speer'); await p.context().close();
+    },
+    vooruit: async () => {                         // de stokken alvast in huis (WAPV)
+      const p = await open(); await city(p, 'stok', 'firedancer'); await klaar(p); await p.evaluate(() => { godMode = true; });
+      await p.waitForFunction(() => WAPV.klaar.size === 3 && !WAPV.rij.length && !WAPV.open);
+      meld(await p.evaluate(() => !Object.keys(stokSkinBank).length), 'de stille rij haalt alle drie de stokken op, zonder plaatjes in het geheugen');
+      await inWinkel(p); await toonbank(p); const kies = k => p.evaluate(k => { const n = wkkCats(); for (let c = 0; c < n.length; c++){ const i = wkkLijst(n[c].k).findIndex(e => e.q.k === k); if (i >= 0){ wkkKies(c, i); return; } } throw new Error('niet in de winkel: ' + k); }, k);
+      await p.evaluate(() => { mpcWs().goud = 0; mpKoop().hout = true; }); await kies('goud'); await p.waitForTimeout(600); meld(await p.evaluate(() => !stokSkinBank.goud), 'geen geld ervoor: niets geladen');
+      await p.evaluate(() => { mpcWs().goud = 900; }); await kies('goud'); await p.waitForFunction(() => stokSkinBank.goud); await kies('klauw'); await p.waitForFunction(() => stokSkinBank.klauw && wapKlaar(0, 'stok:klauw'));
+      meld(await p.evaluate(() => stokSkinNu() === null && !WAPK.fase), 'bekeken en al gekleurd: nog de gewone stok in de hand, geen kaartje');
+      const t = Date.now(); await koop(p, 'klauw'); await p.waitForFunction(() => WAPK.fase === 'aan'); const ms = Date.now() - t; meld(ms < 2000, 'na het bekijken gekocht: Equipped na ' + ms + ' ms');
+      await ready(p); await p.waitForFunction(() => !pvp.coop.inWinkel); await p.waitForTimeout(800); await speel(p, 7);
+      const r = await p.evaluate(() => ({ st: stokSkinNu(), bank: Object.keys(stokSkinBank), lap: [...broekLapCache.values()].some(C => [...C.n.keys()].some(x => x.startsWith('stokken_goud/'))), mis: KLEURMIS.n }));
+      meld(r.st === 'klauw' && r.bank.join() === 'klauw' && !r.lap && !r.mis, 'na de winkel is wat hij niet kocht weer uit het geheugen', r); await p.context().close();
     },
     sandbox: async () => {
       const p = await open(); await p.evaluate(() => startSandbox(false)); await p.waitForFunction(() => running && !laadWacht); await p.waitForTimeout(500); await volg(p);

@@ -100,16 +100,16 @@ uit een knikkerzak (`buitKans`, regel 16, `TASDROP[4]`): (In The Ember Road ruim
 
 | bron | kans | hoe |
 | --- | --- | --- |
-| de kist op de kar van The Heist | 2 op 15 per speler (`tasKar<slot>`), de eerste raak telt | `heistKistLeeg` → `tasKarTrek`, de host stuurt `tasvond` |
-| de baaskist van Reinier | 1 op 15 (`tasBaas`) | een vak in het buitvenster (`buitRol` `tas`, `buitInhoud`) |
-| elke menselijke vijand | 1 op 250 voor het team (`tasMens`) | `mpcKill` → `tasMensTrek`, op de grond (`ltas`) |
+| de kist op de kar van The Heist | 1 op 10 per speler (`tasKar<slot>`), de eerste raak telt | `heistKistLeeg` → `tasKarTrek`, de host stuurt `tasvond` |
+| de baaskist van Reinier | 1 op 20 (`tasBaas`) | een vak in het buitvenster (`buitRol` `tas`, `buitInhoud`) |
+| elke menselijke vijand | 1 op 333 voor het team (`tasMens`) | `mpcKill` → `tasMensTrek`, op de grond (`ltas`) |
 
 - **In Co-op met twee of meer rolt het team erom** (Tom, 27-12-2026; `rol` in `TASDROP`, `notities/rollen.md`), uit elke bron, ook om het Caravan Pack. Hieronder
   staat wat er gebeurt zonder rol: alleen, of een tas die een speler met Drop neerlegde.
 - **Een per ronde voor het hele team** (Tom, 20-12-2026; een level van een episode telt als ronde): zodra de host een
   pack in de kar, de kist of op de grond legt, zet hij `pvp.coop.tasRonde` (`tasRondeOp`, `tasRondeSleutel`) en trekt hij
   die ronde niet meer (`tasRondeVrij`). De kar trekt de spelers in een willekeurige volgorde en stopt bij de eerste raak
-  (ook als die het al had en goud krijgt). De kansen zijn sindsdien 20% kleiner (waren 1 op 6, 1 op 12 en 1 op 200).
+  (ook als die het al had en goud krijgt). De kansen zijn sindsdien 20% kleiner (waren 1 op 6, 1 op 12 en 1 op 200), en sinds 31-12-2026 nog eens een kwart kleiner, ook die van het Caravan Pack.
 
 - Gevonden zit het pack in je tas als buit (`buit_tas` in `koop`, `buitLijst`, telt geen plek). `INV_DING.tas` heeft de
   knop **Equip** (`tasEquip`): `K.tas` wordt 4, de oude tas is weg. **Drop** legt het op de grond (`losTasNeer`).
@@ -136,7 +136,7 @@ uit een knikkerzak (`buitKans`, regel 16, `TASDROP[4]`): (In The Ember Road ruim
   de wal, gras voor de camera) dekt een vondst nog wel af, net als Amir.
 - **Heb je het al** (gedragen of in je tas, `tasKanVinden`): op de grond "You already carry a Hunter's Pack. Leave it for
   a teammate." (draag je een grotere: "You carry a bigger bag. ...") en het blijft liggen; in de baaskist "You already carry one" (de host laat een gast toe, die keek zelf al;
-  een pack dat niemand pakt laat de kist niet open staan, `buitLeeg`); uit de kar gaat het naar wie het nog mist
+  uit de baaskist begint de rol vanzelf, `notities/rollen.md`); uit de kar gaat het naar wie het nog mist
   (`TASDROP[n].goud` is alleen nog de terugval, als de host nog niet wist dat je het had).
 - **Heeft iedereen het al** (Tom, 20-12-2026), dan valt het niet meer: geen trek in de kar, de baaskist of bij een mens
   (`tasNodig`). Wat een gast heeft weet alleen hij: hij meldt het de host met `tasHeb` (`tasHebStap`, bij een
@@ -149,9 +149,9 @@ Hunter's Pack `uncommon` (groen, nieuw), het Caravan Pack `rare` (blauw); `epic`
 
 | bron | Hunter's Pack | Caravan Pack |
 | --- | --- | --- |
-| de kar van The Heist, per speler | 2 op 15 | 1 op 30 |
-| de baaskist van Reinier | 1 op 15 | 1 op 60 |
-| een menselijke vijand, voor het team | 1 op 250 | 1 op 1000 |
+| de kar van The Heist, per speler | 1 op 10 | 1 op 40 |
+| de baaskist van Reinier | 1 op 20 | 1 op 80 |
+| een menselijke vijand, voor het team | 1 op 333 | 1 op 1333 |
 | rollen (`rol`) | ja | ja |
 
 - **Een tas per ronde voor het team, welke dan ook**: ze delen `tasRonde`. De host trekt eerst voor het Caravan Pack
@@ -161,7 +161,9 @@ Hunter's Pack `uncommon` (groen, nieuw), het Caravan Pack `rare` (blauw); `epic`
   kleinere al heeft: `tasHoogste()`, `tasKanVinden(n)`, `tasNodig(n)`. Een gast meldt met `tasHeb` zijn grootste tas (`a`, een getal).
 - **Welke tas het is reist mee**: in de tas is het `buit_tas` of `buit_tas5` (`TASSEN[n].ding`, `tasVanDing`), op de grond `d: { tas: n }`,
   in de baaskist `loot.tas` en `v`, uit de kar `tasvond` met `n`.
-- **Equip met het Hunter's Pack om** legt dat op de grond voor een teamgenoot (`tasEquip`); een tas uit de winkel verdwijnt. Zit er
+- **Equip met het Hunter's Pack om** (Tom, 31-12-2026; eerder viel het altijd op de grond, ook alleen): het oude pack verdwijnt, net als een tas uit
+  de winkel. Alleen in Co-op, en alleen als een teamgenoot een kleinere tas heeft, komt het op de grond (`tasEquip`, `tasOudWeg`). De host beslist
+  (`tasNodig`); een gast vraagt het met `tasOud` en zijn plek. Het blijft liggen tot het hele team in het shopgebied is (`rest: 1`, `buitRestStap`). Zit er
   een kleinere gevonden tas in je tas terwijl je een grotere draagt, dan heeft die geen Equip, wel Drop.
 - Op de grond is zijn licht blauw (`TASDROP[5].kleur`), dat van het Hunter's Pack goud.
 - **Nog een tas erbij**: een regel in `TASSEN` (met `ding` en `zeld`), een in `TASDROP`, het nummer vooraan in `TASVOND`, en de `ding` in
@@ -226,3 +228,10 @@ paars (`rgba(150,90,200,.5)`, de naam `#b866f5`, Kovu: `STOK_INFO.kovu`, in de r
 `zeld: 'epic'`; de klassen `zeld-rare` en `zeld-epic` op `.invvak` en `.invspeer`, de naam via `zeldNaam`. De rand is bewust
 subtiel (Tom, 21-12-2026: twee keer subtieler; nu alleen een zachte gekleurde rand, geen gloed). Gekozen houdt het de rand en krijgt het er een gouden ring bij.
 
+
+## Dood met de tas open, en een revive bij een volle tas (31-12-2026)
+
+- **Dood in Co-op** (`invDood`, `invDoodNiet`, `invDoodStap`): de tas mag open en het spel loopt door. Verplaatsen, omdoen en droppen mag; gebruiken geeft een melding. Kom je terug,
+  dan gaat hij dicht. In een level alleen blijft hij dicht: daar staat het doodscherm. Proef: `node tools/ronde_eind_test.js --deel dood`.
+- **Een revive kost geen plek**: hij staat op de actiebalk (G). Na de koop gloeit het vakje en zegt een regel het (`BALK_WIJS`, `balkWijs*`). Een ding dat wel in de tas moet kost bij een
+  volle tas nooit goud. Proef: `node tools/speerles_test.js`.
