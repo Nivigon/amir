@@ -73299,7 +73299,8 @@ const VHP = {
   lus: 37, op: 14, rem: 24, naad: [-8, -13],                                                  // weg 0..36 is een schone lus; beeld 14 sluit aan op beeld 24 van de draai, zoveel px verschoven
   eens: 50, min: 15, sleutel: 'amirKelderPoort',                                              // een op de zoveel bezoeken, en minstens zoveel bezoeken ertussen
   donker: [6.6, 5.1, 0.8, 0.5, 0.85],                                                         // van x tot x zakt de ondergrens van zijn licht; als je met hem praat is het de laatste
-  blik: 'Kivuli looks at you with a mysterious glare.', antwoord: ['Ninety-one steps... ninety-one...', 'Now buy something, or be gone.'], rug: 'Ninety-one steps... ninety-one...', weg: 70, winkel: 'Nothing for sale yet. Come back later, friend.',
+  blik: 'Kivuli looks at you with a mysterious glare.', antwoord: 'What gate?', weg: 70,
+  tel: { stem: 'kivuli_treden', vol: 0.95, tekst: ['Ninety-one steps...', 'Ninety-one steps... ninety-one...'], om: 3.6, tot: 5.4 },   // tegen je rug; om: dan komt de tweede keer, tot: zo lang staat de wolk er winkel: 'Nothing for sale yet. Come back later, friend.',
   sets: { weg: 73, draai: 59, idle: 73 }, ims: {}
 };
 // Hoe zeldzaam: een knikkerzak van VHP.eens bezoeken met een raak bezoek erin, bewaard tussen potjes (localStorage), en nooit twee keer kort na
@@ -73347,26 +73348,30 @@ function vhpKiv(){                                   // waar hij is en welk beel
 function vhpHek(){                                   // hoe ver het hek nog open staat (Amir): een beweging, van open tot dicht
   const V = VHP, u = vhnS.poort.t / V.klap; return u < 1 ? V.open * (1 - Math.pow(u, 1 + 2 * V.gang)) : 0;
 }
-// het gesprek over de poort. Hij kijkt je aan en zegt niets (blik, dan keus): Amir vraagt het nog een keer, of laat het gaan (laat). Laat je het
-// gaan, dan zegt hij het toch, tegen je rug: zodra je wegloopt, of als de winkel weer dicht is. Vraag je door, dan telt hij, breekt hij af en stuurt hij je weg; bij rug telt hij alleen (zinnen van Tom)
+// het gesprek over de poort (zinnen van Tom). Hij kijkt je aan en zegt niets (blik, dan keus): Amir vraagt het nog een keer, of laat het gaan. Vraagt
+// hij door, dan ontkent Kivuli gewoon ("What gate?") en gaat het verder alleen nog over zijn winkel (P.nee). In beide gevallen (laat) telt hij de
+// treden tegen je rug: zodra je wegloopt, of als de winkel weer dicht is.
 function vhpVraag(){ const P = vhnS.poort; P.fase = 'blik'; P.ft = 0; }
-function vhpAntwoord(door){ const P = vhnS.poort; P.fase = 'zegt'; P.ft = 0; P.deel = door ? 0 : 1; vhpZeg(door ? VHP.antwoord[0] : VHP.rug, 3.2); }
+function vhpAntwoord(door){
+  const P = vhnS.poort, T = VHP.tel; P.fase = 'zegt'; P.ft = 0; P.door = door; if (door){ P.nee = true; P.x = playerX(); vhpZeg(VHP.antwoord, 2.4); return; }
+  vhpZeg(T.tekst[0], T.tot); vhnSpeel(T.stem, VHP.plek, T.vol);
+}
 function vhpGesprek(dt){
   const P = vhnS.poort, V = VHP; if (!P.fase || P.fase === 'klaar') return; P.ft += dt;
-  if (!vhnNu()){ if (P.fase === 'blik' || P.fase === 'keus') P.fase = 'laat'; return; }
+  if (!vhnNu()){ if (P.fase === 'zegt' && !P.door) P.fase = 'klaar'; else P.fase = 'laat'; return; }
   if (P.fase === 'blik' && P.ft > 1.1){
     P.fase = 'keus'; P.ft = 0;
     praatKeusOpen('Kivuli', [{ naam: 'Repeat yourself', doe(){ vhpAntwoord(true); } }, { naam: 'Leave it', doe(){ P.fase = 'laat'; P.x = playerX(); } }], vhpBij, V.blik);
   } else if (P.fase === 'keus' && !praatKeusAan){ P.fase = 'laat'; P.x = playerX(); }   // Escape of weglopen is ook laten gaan
   else if (P.fase === 'laat' && !praatKeusAan && !kiv.poort && vhkZeg.t <= 0 && (P.dicht || Math.abs(playerX() - P.x) > V.weg)) vhpAntwoord(false);
-  else if (P.fase === 'zegt' && !P.deel && P.ft > 3.4){ P.deel = 1; vhpZeg(V.antwoord[1], 2.8); }
-  else if (P.fase === 'zegt' && P.ft > 6) P.fase = 'klaar';
+  else if (P.fase === 'zegt' && P.door){ if (P.ft > 2.5) P.fase = 'laat'; }
+  else if (P.fase === 'zegt'){ if (P.ft > V.tel.om && vhkZeg.t > 0) vhkZeg.tekst = V.tel.tekst[1]; if (P.ft > V.tel.tot) P.fase = 'klaar'; }
 }
 const vhpBij = () => vhnNu() && vhnS.poort && Math.abs(playerX() - vhkX(VHP.plek)) < 190;
 function vhpMuziek(){ const P = vhnS.poort; return !!(P && vhnLv() && vhnNu() && !paused); }   // zijn muziek, zolang je bij hem in de kelder bent: er is dan niemand anders
 function vhpStap(dt){                                // ook als je er niet bent: de scene wacht niet op wie later komt
   const P = vhnS.poort, V = VHP, hier = vhnNu(); if (pvp){ const n = performance.now(); if (P.nu) dt = (n - P.nu) / 1000; P.nu = n; }   // samen: de echte klok, want een traag toestel kapt dt af
-  if (hier && !vhnS.in){ vhnS.in = true; vhpLaad(); } if (!hier) vhnS.in = false; if (!vhpKlaar()){ if (pvp) P.t += dt; return; }
+  if (hier && !vhnS.in){ vhnS.in = true; vhpLaad(); } if (!hier && vhnS.in){ vhnS.in = false; vhnStil(); } if (!vhpKlaar()){ if (pvp) P.t += dt; return; }
   const oud = P.t; P.t += dt;
   if (hier && P.t < V.klap - 0.2) P.gezien = true;
   vhpGesprek(dt); const aan = vhpBij() && (praatKeusAan || vhkZeg.t > 0 || P.fase === 'blik' || kiv.poort); P.licht = Math.max(0, Math.min(1, (P.licht || 0) + (aan ? dt : -dt) / 0.8));
@@ -73376,7 +73381,7 @@ function vhpStap(dt){                                // ook als je er niet bent:
 }
 function vhpKlap(){ if (!wantSound) return; const V = VHP, a = kooiHitSnd.pool[kooiHitSnd.beurt++ % kooiHitSnd.pool.length]; try { a.currentTime = V.stil; } catch (e) {} a.volume = V.hard; a.play().catch(() => {}); }   // de klap valt precies samen met het hek
 function vhpPraat(){
-  const P = vhnS.poort; if (P.fase === 'blik' || P.fase === 'zegt') return; if (!P.gezien || P.fase === 'klaar'){ vhpWinkel(); return; }
+  const P = vhnS.poort; if (P.fase === 'blik' || P.fase === 'zegt') return; if (!P.gezien || P.nee || P.fase === 'klaar'){ vhpWinkel(); return; }
   praatKeusOpen('Kivuli', [{ naam: 'Ask about the falling gate', doe: vhpVraag }, { naam: 'Open shop', doe: vhpWinkel }], vhpBij);
 }
 // zijn winkel: zijn gewone mantel (KM), met een eigen voorraad per keer dat hij uit de poort kwam (P.waar). kiv staat alleen aan zolang de mantel
