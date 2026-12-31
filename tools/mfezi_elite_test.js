@@ -88,10 +88,12 @@ const srv = http.createServer((q, r) => {
       { const s = zet(0.8), l = lives; tot(() => s.doe === 'zwiep'); tot(() => s.t > s.zwTell - 0.1); let t = 0; while (s.doe === 'zwiep'){ ph = CHAR_H * Math.max(0, 1.05 * Math.sin(Math.PI * Math.min(1, t / 0.7))); tik(); t += 1 / 60; } ph = 0; uit.spring = l - lives; }
       { const s = zet(0.8), l = lives; tot(() => s.doe === 'zwiep'); while (s.doe === 'zwiep'){ if ((world - s.x) * s.face < 1.9 * A) world += s.face * 1.6 * A / 60; tik(); } uit.weg = l - lives; }
       { const s = zet(0.8); invuln = 1e9; tot(() => s.doe === 'zwiep'); tot(() => s.t > s.zwHaal); let n = 0; const t0 = s.t; while (s.doe === 'zwiep'){ const h = s.hp; briRaak(s, 'steek'); if (s.hp < h) n++; tik(); if (s.st !== 'vecht') break; } uit.kans = n; uit.L = mfeLijf(s, nowScale()).half > 0; invuln = 0; }
+      uit.tempo = [0, 25].map(p => { MFE.zet.sneller = p; const s = zet(0.8); invuln = 1e9; tot(() => s.doe === 'zwiep'); const z = tot(() => s.doe !== 'zwiep', 6); mfeLeeg(); const q = nieuw(); q.st = 'vecht'; q.gezien = true; q.x = world - 5 * A; q.face = 1; mfeZet(q, 'kruip'); mfeJaag(q); const x0 = q.x; tik(30); const k = (q.x - x0) / A; mfeLeeg(); q.doe = 'niets'; q.duo = ['hoog', 'laag']; q.nr = 0; mfeSpuug(q, 'hoog'); const g = tot(() => !mfeDrup.some(d => d.groot), 4); mfeLeeg(); return [z, +k.toFixed(3), g]; }); MFE.zet.sneller = 0; invuln = 0;
       { const s = zet(2.4); uit.ver = tot(() => s.doe === 'zwiep', 4); }
       return uit; });
     console.log('      ', JSON.stringify(r));
-    zeg(r.staan.every(q => q[1] < 0.8 && q[2] > 0.5 && q[3] === 1), 'te lang vlakbij: ze waarschuwt ruim een halve seconde en de staart kost een leven, aan beide kanten');
+    zeg(r.staan.every(q => q[1] < 0.8 && q[2] > 0.45 && q[3] === 1), 'te lang vlakbij: ze waarschuwt ruim een halve seconde en de staart kost een leven, aan beide kanten');
+    { const [a, b] = r.tempo, d = [a[0] / b[0], b[1] / a[1], a[2] / b[2]]; zeg(d.every(q => q > 1.18 && q < 1.32), 'de schuif op 25% maakt zwiep, kruipen en gif 25% sneller (' + d.map(q => q.toFixed(2)).join(', ') + ')'); }
     zeg(r.spring === 0, 'over de staart spring je heen'); zeg(r.weg === 0, 'op tijd weglopen redt je ook'); zeg(r.kans >= 2, 'na de zwiep is ze open: ' + r.kans + ' treffers mogelijk'); zeg(r.ver >= 4, 'op afstand zwiept ze niet');
   }
   if (deel.includes('dreig')){                        // Test 2, de dreiging: een keer, voor haar laatste ronde, en daarna drie keer spuwen

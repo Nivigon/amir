@@ -77415,9 +77415,9 @@ function briVakTeken(s, x, voeten, scale){ const P = s.br === 'baas' && briData 
 // nooit. Alle afstanden, hoogtes en snelheden hieronder in Amir (reinaA). st: 'vecht' (raakbaar) of 'vlucht' (in de kruik, onder de grond).
 const MFE = {
   dir: 'enemies/mfezi_elite/',
-  zet: { maat: 1, per: 3, keer: 3, kruip: 1, tell: 1, pauze: 1, ritme: 1, gifV: 1, plas: 0.5, plasT: 7.5, plasMax: 3, plasB: 1, weg: 1, pot: 1, schub: 0,
+  zet: { sneller: 0, maat: 1, per: 3, keer: 3, kruip: 1, tell: 1, pauze: 1, ritme: 1, gifV: 1, plas: 0.5, plasT: 7.5, plasMax: 3, plasB: 1, weg: 1, pot: 1, schub: 0,
          zDicht: 0.45, zTell: 1, zHerstel: 1, zReik: 1, prik: 0.5, woest: 0.55 },   // de schuiven (Mfezi: tune), bewaard in de browser
-  schuif: [['maat', 'Size (x)', 0.8, 1.6, 0.05], ['per', 'Hits before she flees (after restart)', 1, 6, 1], ['keer', 'Times she comes back up (after restart)', 1, 5, 1],
+  schuif: [['sneller', 'Everything she does: % faster', 0, 25, 5], ['maat', 'Size (x)', 0.8, 1.6, 0.05], ['per', 'Hits before she flees (after restart)', 1, 6, 1], ['keer', 'Times she comes back up (after restart)', 1, 5, 1],
            ['kruip', 'Crawl speed (Amir/s)', 0.4, 2, 0.05], ['tell', 'Warning before a spit (x)', 0.5, 2, 0.1], ['pauze', 'Pause between attacks (x)', 0.3, 2, 0.1],
            ['ritme', 'Time between the two spits (x)', 0.3, 2, 0.1], ['gifV', 'Speed of the venom (x)', 0.5, 1.8, 0.1], ['plas', 'Lives lost in a puddle (0 off)', 0, 1, 0.25],
            ['plasT', 'Seconds a puddle stays', 2, 15, 0.5], ['plasMax', 'Puddles at the same time', 1, 6, 1], ['plasB', 'Width of a puddle (x)', 0.5, 2, 0.1],
@@ -77435,8 +77435,8 @@ const MFE = {
   // Test 2 (level.mfeTwee), de staartzwiep. De rijen zijn beelden uit de clip (k in mfezi.json) met hun totale duur in s: ineenduiken en over haar schouder
   // kijken, de staart trilt, de draai (rug), de haal (versnelt), stilliggen, en terug. reik: zo dichtbij is te dicht; dik: hier spring je overheen (Amir)
   zwiep: { reik: 1.25, dik: 0.17, wacht: 1.6, rug: 0.25,
-    tell: [[0.26, [10, 12, 13, 14, 15, 16, 18, 19, 20, 22, 24]], [0.36, [30, 26, 34, 24, 38, 30, 42, 26, 50]]],
-    haal: [[0.15, [53, 55, 57, 59, 61, 63, 65, 67, 69]], [0.24, [71, 73, 77, 81, 85, 87, 89, 91, 93, 95, 97, 99, 101, 103, 105, 107, 109]]],
+    tell: [[0.23, [10, 12, 13, 14, 15, 16, 18, 19, 20, 22, 24]], [0.32, [30, 26, 34, 24, 38, 30, 42, 26, 50]]],
+    haal: [[0.12, [53, 55, 57, 59, 61, 63, 65, 67, 69]], [0.19, [71, 73, 77, 81, 85, 87, 89, 91, 93, 95, 97, 99, 101, 103, 105, 107, 109]]],
     terug: [[0.42, [111, 113, 109, 107, 109, 111, 113, 109]], [0.42, [107, 105, 101, 97, 93, 91, 89, 87, 85, 81, 77, 73, 71]], [0.26, [69, 67, 65, 63, 61, 59, 57, 55, 53]], [0.28, [50, 24, 22, 20, 18, 16, 15, 14, 13, 12, 10]]] },
   // Test 2, de dreiging aan het begin van haar laatste ronde: op deze beelden stoot ze naar voren, met druppels om haar heen en langs de camera
   dreig: { stoot: [12, 18, 23], prik: [0.45, 0.8, 1.15, 1.5], baan: [{ a: [330, 205], e: [760, 1330], ra: 33, re: 330 }, { a: [-150, 150], e: [-720, 1250], ra: 36, re: 310 }, { a: [400, 95], e: [1230, 1300], ra: 27, re: 270 }], op: 0.34, hang: 0.12, duik: 0.3 }
@@ -77509,7 +77509,7 @@ function mfeBek(s){ const v = mfeAn(s).vak && mfeAn(s).vak[s.fr] || [0, 100, 200
 function mfeStap(s, dt, plats, cliff){
   reiPl = plats; reiCl = cliff;
   for (const k of ['flash', 'inv']) if (s[k] > 0) s[k] = Math.max(0, s[k] - dt);
-  reiFxStap(s, dt); mfeFxStap(s, dt);
+  reiFxStap(s, dt); mfeFxStap(s, dt); dt *= mfeTempo();   // hierna loopt alles van haar op haar eigen tempo
   if (!mfeData || !mfeImgs) return;
   s.base = opstapVolg(s, vloerBij(s.x, s.base), dt); s.klok = (s.klok || 0) + dt;
   s.gat += Math.sign(s.gatDoel - s.gat) * Math.min(Math.abs(s.gatDoel - s.gat), dt * (s.gatDoel ? 2.6 : 1.6));
@@ -77678,11 +77678,12 @@ function mfePlasLeg(x, base){
   mfePlas.push({ x, base, t: 0, z: Math.random() * 6, k: Math.random() < 0.5 ? -1 : 1 });
   const leeft = mfePlas.filter(p => p.t < MFE.zet.plasT - MFE.plas.weg); for (let i = 0; i < leeft.length - MFE.zet.plasMax; i++) leeft[i].t = MFE.zet.plasT - MFE.plas.weg;   // de oudste droogt op
 }
+function mfeTempo(){ return 1 + MFE.zet.sneller / 100; }   // schuif: alles wat ze doet, en haar gif in de lucht, tot 25% sneller (Tom, 31-12-2026)
 function mfeFxStap(s, dt){
-  const A = reinaA(), px = playerX(), ph1 = ph / CHAR_H;
+  const A = reinaA(), px = playerX(), ph1 = ph / CHAR_H, dv = dt * mfeTempo();   // plassen, damp en spetters houden hun gewone tijd
   for (let i = mfeDrup.length - 1; i >= 0; i--){
-    const d = mfeDrup[i]; d.t += dt; d.spoor.push(d.x, d.h); if (d.spoor.length > 8) d.spoor.splice(0, 2);
-    d.vh -= d.g * dt; d.x += d.vx * A * dt; d.h += d.vh * dt;
+    const d = mfeDrup[i]; d.t += dv; d.spoor.push(d.x, d.h); if (d.spoor.length > 8) d.spoor.splice(0, 2);
+    d.vh -= d.g * dv; d.x += d.vx * A * dv; d.h += d.vh * dv;
     const op = d.h + d.base / CHAR_H - ph1;          // hoogte boven zijn voeten
     if (d.groot && !dead && Math.abs(d.x - px) < (PLAYER_HALF_W + d.m * 0.7) * A && op > -0.02 && op < duckShare){
       const v0 = invuln, b0 = stokBlok.vang; if (v0 <= 0){ tlogHint('mfezi_gif', 'mfezi'); hurtPlayer(d.vx > 0, 1); }
