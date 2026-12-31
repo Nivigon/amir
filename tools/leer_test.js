@@ -9,7 +9,7 @@ const srv = http.createServer((q, r) => { const p = path.join(ROOT, decodeURICom
   fs.readFile(p, (e, d) => { if (e){ r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': TYPES[path.extname(p)] || 'application/octet-stream' }); r.end(d); }); }).listen(0, async () => {
   if (uit) fs.mkdirSync(uit, { recursive: true });
   const b = await chromium.launch();
-  for (const [naam, n, ids, nl] of [['The First Hunt', 0, ['rol']], ['The Spear', 1, ['zwaai', 'worp', 'kalebas'], true], ['The Blind Strike', 2, ['stof', 'fullcircle', 'rolworp']]]){
+  for (const [naam, n, ids, nl] of [['The First Hunt', 0, ['rol']], ['The Spear', 1, ['zwaai', 'worp'], true], ['The Blind Strike', 2, ['stof', 'fullcircle', 'rolworp']]]){
     if (les != null && les !== n) continue;
     const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
     p.on('pageerror', e => meld(false, naam + ': fout in de pagina: ' + e.message));

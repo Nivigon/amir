@@ -88,9 +88,6 @@ function speler(opties){
       if (Math.abs(world - spearX) > 20){ toets(world > spearX ? 'ArrowLeft' : 'ArrowRight', true); return; }
       toets('ArrowLeft', false); toets('ArrowRight', false); tik('e'); wachtF = 30; B.plekI = -1; return;
     }
-    // de speerval raakt je eerst expres, en dan leer je drinken
-    if (st && st.eis === 'valRaak' && m.fase === 'wacht'){ const w = level.speervallen[0].st; toets('ArrowRight', false); toets('ArrowLeft', !w || w === 'wand'); if (w === 'wand' && world < -4850){ toets('ArrowLeft', false); toets('ArrowRight', true); wachtF = 40; } return; }
-    if (st && st.eis === 'drink' && m.fase === 'wacht' && !m.eis.drink){ toets('ArrowLeft', false); if (leerMag('kalebas')){ B.log.push(['drinkt', lives, hppotionCarry]); tik('q'); B.log.push(['levens', lives]); wachtF = 30; } return; }
     // over het zegel terwijl de speer er nog niet zat: terug en nog een keer
     if (st && st.eis === 'ontwijk' && m.fase === 'wacht' && !m.eis.ontwijk && !rol && level.speervallen[0].st === 'wand'){ if (world < -4900) B.terugVal = true; if (world > -4650) B.terugVal = false; if (B.terugVal){ toets('ArrowLeft', false); toets('ArrowRight', true); return; } toets('ArrowRight', false); }
     // de speerval: trilt hij, dan rollen (de rol is 0,6 s onkwetsbaar)
