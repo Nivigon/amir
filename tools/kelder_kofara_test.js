@@ -72,7 +72,7 @@ async function start(b, eigen, level, w, h){
       zeg(await p.evaluate(() => vhnS.poort.gezien && Math.abs(vhkA(world) - VKELDER.aankomst) < 0.1), 'poort: de knop zet Amir op de trap en start de scene');
       const vraag = () => p.evaluate(() => { const P = vhnS.poort; P.t = 30; vhpPraat(); const m = praatKeusOpties.map(o => o.naam).join(); praatKeusDicht(); return m; });
       zeg(/gate/.test(await vraag()), 'poort: wie hem zag zakken mag ernaar vragen');
-      zeg(await p.evaluate(() => { const t = vhnS.poort.t; vhnS.poort.t = 2; const a = vhpMuziek(); vhnS.poort.t = vhpPlan().g + 0.1; const b = vhpMuziek(); vhnS.poort.t = t; return a && !b; }), 'poort: zijn muziek speelt tot hij op zijn plek staat');
+      zeg(await p.evaluate(() => { const t = vhnS.poort.t; vhnS.poort.t = 2; const a = vhpMuziek(); vhnS.poort.t = vhpPlan().g + 0.1; const b = vhpMuziek(), w = world; world = vhX(VKELDER.luik); const c = vhpMuziek(); world = w; vhnS.poort.t = t; return a && b && !c; }), 'poort: zijn muziek speelt het hele bezoek, en niet erbuiten');
       // het gesprek: doorvragen, laten gaan en weglopen, laten gaan en de winkel
       const zegt = r => p.waitForFunction(r => vhkZeg.t > 0 && new RegExp(r).test(vhkZeg.tekst), r, { timeout: 12000 }).then(() => true, () => false), kies = async t => { await p.waitForFunction(() => praatKeusAan, null, { timeout: 9000 }).catch(() => {}); await p.evaluate(t => { const i = praatKeusOpties.findIndex(o => o.naam === t); praatKies(i); }, t); };
       const begin = () => p.evaluate(() => { world = vhkX(5.6); ph = camFloor = 0; onGround = true; Object.assign(vhnS.poort, { t: 30, fase: null, dicht: false }); vhkZeg.t = 0; vhpPraat(); });

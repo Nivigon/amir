@@ -73288,9 +73288,9 @@ function vhnMunt(m, v){                              // de munt van Jalusi naar 
 // (bron/scripts/poort_los.py). Ligt het hek stil, dan wordt er niets extra getekend. Hoe vaak: vhpZak.
 const VHP = {
   leeg: [7.89813, 3.97505, 1.04012, 1.91357], hek: [7.99072, 4.12937, 0.85494, 1.66666],     // x, y, breedte, hoogte
-  boog: { x: 8.4227, y: 4.549, rx: 0.4275, ry: 0.4506, onder: 5.774 }, open: 0.336,           // zo hoog staat het hek nog als je binnenkomt (Amir)
+  boog: { x: 8.4227, y: 4.549, rx: 0.4275, ry: 0.4506, onder: 5.774 }, open: 0.62,           // zo hoog staat het hek nog als je binnenkomt (Amir)
   weg: { set: 'weg', x: 0, y: 9 },                                                            // Jalusi is er dan niet
-  klap: 1.8, gang: 0, schok: 0.12, hard: 0.35, stil: 0.63,                                    // het hek gaat in een beweging dicht, na klap s; gang: 0 gelijkmatig, 1 sterk versnellend (door Tom gekozen, 31-12-2026); stil: zo lang is het eerste stuk van het klapgeluid leeg
+  klap: 3.3, gang: 0, schok: 0.12, hard: 0.05, ketting: 0.05, stil: 0.63,                                    // het hek gaat in een beweging dicht, na klap s; gang: 0 gelijkmatig, 1 sterk versnellend (door Tom gekozen, 31-12-2026); stil: zo lang is het eerste stuk van het klapgeluid leeg
   van: 8.2, plek: 4.83, v: 0.667, fps: 10, voor: 5.935,                                       // lopen in Amir per s, en zijn beelden per s (de pas klopt bij vWeg)
   lus: 37, op: 14, rem: 24, naad: [-8, -13],                                                  // weg 0..36 is een schone lus; beeld 14 sluit aan op beeld 24 van de draai, zoveel px verschoven
   eens: 50, min: 15, sleutel: 'amirKelderPoort',                                              // een op de zoveel bezoeken, en minstens zoveel bezoeken ertussen
@@ -73358,14 +73358,14 @@ function vhpGesprek(dt){
   else if (P.fase === 'zegt' && P.ft > 6) P.fase = 'klaar';
 }
 const vhpBij = () => vhnNu() && vhnS.poort && Math.abs(playerX() - vhkX(VHP.plek)) < 190;
-function vhpMuziek(){ const P = vhnS.poort; return !!(P && vhnLv() && vhnNu() && !paused && P.t < vhpPlan().g); }   // zijn muziek, tot hij op zijn plek staat
+function vhpMuziek(){ const P = vhnS.poort; return !!(P && vhnLv() && vhnNu() && !paused); }   // zijn muziek, zolang je bij hem in de kelder bent: er is dan niemand anders
 function vhpStap(dt){                                // ook als je er niet bent: de scene wacht niet op wie later komt
   const P = vhnS.poort, V = VHP, hier = vhnNu(); if (pvp){ const n = performance.now(); if (P.nu) dt = (n - P.nu) / 1000; P.nu = n; }   // samen: de echte klok, want een traag toestel kapt dt af
   if (hier && !vhnS.in){ vhnS.in = true; vhpLaad(); } if (!hier) vhnS.in = false; if (!vhpKlaar()){ if (pvp) P.t += dt; return; }
   const oud = P.t; P.t += dt; if (P.vraag >= 0 && (P.vraag += dt) > 5.2) P.vraag = -1;
   if (hier && P.t < V.klap - 0.2) P.gezien = true;
   vhpGesprek(dt); const aan = vhpBij() && (praatKeusAan || vhkZeg.t > 0 || P.fase === 'blik'); P.licht = Math.max(0, Math.min(1, (P.licht || 0) + (aan ? dt : -dt) / 0.8));
-  if (hier && !P.snd && P.t < V.klap && wantSound) try { P.snd = geluidAan(new Audio('sounds/takelen.mp3')); P.snd.loop = true; P.snd.volume = 0.3; P.snd.play().catch(() => {}); } catch (e) {}
+  if (hier && !P.snd && P.t < V.klap && wantSound) try { P.snd = geluidAan(new Audio('sounds/takelen.mp3')); P.snd.loop = true; P.snd.volume = V.ketting; P.snd.play().catch(() => {}); } catch (e) {}
   if (P.snd && (P.t >= V.klap || !hier)){ P.snd.pause(); P.snd = null; }
   if (hier && oud < V.klap && P.t >= V.klap){ vhpKlap(); shake = Math.max(shake, V.schok); for (const dx of [-0.3, -0.1, 0.1, 0.3]) banStofWolk(vhkX(V.boog.x + dx), vhkGrond(vhkX(V.boog.x)), 4, 0, 1); }   // hetzelfde stof als bij de andere poorten met een hek
 }
