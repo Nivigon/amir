@@ -71,6 +71,20 @@ const srv = http.createServer((q, r) => {
     await page.waitForTimeout(700); tijd.push({ ms: Math.round(Math.max(een, await page.evaluate(() => __max))), straal });
   }
   ok('traagste beeld bij de Blast: eerste, tweede, na 12 s', tijd.every(t => t.straal && t.ms < 130), tijd);
+  // de vlam op de fakkel vooraf klaar (VL.bak): in elke stand gelijk aan de opgebouwde vlam, en met een grens aan wat hij bewaart
+  const vlam = await page.evaluate(() => {
+    const mk = () => { const c = document.createElement('canvas'); c.width = c.height = 300; return c.getContext('2d'); }, A = mk(), B = mk(); let n = 0, ergst = 0, wie = '';
+    const doe = (g, aan, q, N, kl) => { VL.bak.aan = aan; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#8a7355'; g.fillRect(0, 0, 300, 300); g.setTransform(-1.3, 0, 0, 1.3, 150, 150); vlVlamTeken(0, 0, q, N, g, kl); return g.getImageData(0, 0, 300, 300).data; };
+    for (const wit of [false, true]) for (const set of ['rust', 'slag1']) for (const hk of [-2.3, -1.37, -0.63, -0.03, 0.21, 0.96, 1.8]) for (const lang of [0.85, 1.05, 1.33, 1.55]) for (const [q, kl] of [[0.55, 0], [0.9, 0.41]]){
+      const N = { set, hk, lang, wit }, a = doe(A, false, q, N, kl), b = doe(B, true, q, N, kl); let som = 0, m = 0;
+      for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - 138) + Math.abs(a[i + 1] - 115) + Math.abs(a[i + 2] - 85) > 12){ m++; som += (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2])) / 3; }
+      n++; const v = m ? som / m : 99; if (v > ergst){ ergst = v; wie = [set, hk, lang, q, wit].join(); }
+    }
+    VL.bak.aan = true; for (let i = 0; i < 1300; i++) vlVlamTeken(0, 0, 0.6, { set: 'rust', hk: -2.4 + i * 0.0037, lang: 1.05 }, B, i / 24);
+    let mb = 0; for (const D of va.vlam.values()) mb += D.c.width * D.c.height * 4 / 1048576;
+    return { standen: n, ergst: +ergst.toFixed(1), wie, bewaard: va.vlam.size, mb: Math.round(mb) };
+  });
+  ok('de vlam vooraf klaar is gelijk aan de opgebouwde', vlam.standen > 200 && vlam.ergst < 6 && vlam.bewaard <= 900 && vlam.mb < 60, vlam);
   ok('geen fouten', !fouten.size, [...fouten].slice(0, 5));
   await browser.close(); srv.close(); process.exit(mis ? 1 : 0);
 });
