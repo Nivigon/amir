@@ -35,9 +35,9 @@
   body{background:var(--earth);color:var(--bone);font-family:Archivo,"Helvetica Neue",Arial,sans-serif;display:flex;flex-direction:column;overflow:hidden;
     -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
   #stage{flex:1;min-height:0;position:relative}
-  /* vast beeld (BEELDVAST): tijdens het spelen is het speelveld altijd 16:9, met een donkere rand waar het scherm een andere vorm heeft */
+  /* vast beeld (BEELDVAST): tijdens het spelen vult het speelveld het scherm, met alleen een donkere rand op een scherm breder dan 2,4 keer zijn hoogte of smaller dan 4:3 */
   body.vastbeeld{background:#0e0906}
-  body.vastbeeld #stage{flex:none;width:min(100vw,calc(100vh*16/9));width:min(100vw,calc(100dvh*16/9));aspect-ratio:16/9;margin:auto}
+  body.vastbeeld #stage{flex:none;width:min(100vw,calc(100vh*2.4));width:min(100vw,calc(100dvh*2.4));height:min(100vh,calc(100vw*3/4));height:min(100dvh,calc(100vw*3/4));margin:auto}
   #c.vast{object-fit:cover}
   canvas{display:block;width:100%;height:100%;touch-action:none}
   /* laag met de aanraakknoppen: ligt boven het spel, maar onder alle menu's */
@@ -130,20 +130,24 @@
   #fsmode .read,#fsruim .read,#torchgel .read{font-size:12px;opacity:.7}
   /* de vraag bij de start: fullscreen of een venster (FS.start 'vraag', zie fsVraagStap); linksonder over de foto, boven Switch player,
      zodat hij op een laag scherm geen menuknoppen bedekt */
-  #fsvraag{display:none;position:absolute;z-index:20;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(52px + env(safe-area-inset-bottom,0px));
+  #fsvraag,#traagvraag{display:none;position:absolute;z-index:20;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(52px + env(safe-area-inset-bottom,0px));
     flex-direction:column;align-items:center;gap:10px;padding:14px 20px 12px;border-radius:6px;
     background:rgba(28,16,8,.86);border:1px solid rgba(231,173,82,.45);box-shadow:0 6px 18px rgba(0,0,0,.5)}
-  #fsvraag.on{display:flex}
+  #fsvraag.on,#traagvraag.on{display:flex}
+  #traagvraag{width:340px;box-sizing:border-box;text-align:center}   /* na een traag potje (TRAAG) */
+  #traagvraag span{font-size:14px;line-height:1.4}
+  #traagvraag small{font-size:12px;opacity:.75}
   /* in fullscreen rechtsboven in het menu: in een klik weer een venster (fsVraagStap), onder het potloodje van de designer */
   #fsuit{display:none;position:fixed;z-index:20;top:calc(28px + env(safe-area-inset-top,0px));right:calc(14px + env(safe-area-inset-right,0px));
     align-items:center;gap:7px;padding:5px 12px;font-size:13px;background:rgba(28,16,8,.7);border-color:rgba(231,173,82,.45)}
   #fsuit.on{display:flex}
   #fsuit:hover{border-color:var(--gold);color:var(--gold)}
   #fsuit svg{width:14px;height:14px}
-  #fsvraag strong{font-size:15px;letter-spacing:.04em;color:var(--bone)}
-  #fsvraag .knoppen{display:flex;gap:10px}
-  #fsvraag button{padding:7px 18px;font-size:14px}
-  #fsvraag button.prim{border-color:var(--gold);color:var(--gold)}
+  #fsvraag strong,#traagvraag strong{font-size:15px;letter-spacing:.04em;color:var(--bone)}
+  #fsvraag .knoppen,#traagvraag .knoppen{display:flex;gap:10px}
+  #fsvraag button,#traagvraag button{padding:7px 18px;font-size:14px}
+  #traagvraag button{padding:7px 12px;white-space:nowrap}
+  #fsvraag button.prim,#traagvraag button.prim{border-color:var(--gold);color:var(--gold)}
   #fsvraag label{display:flex;align-items:center;gap:6px;font-size:12px;opacity:.75;cursor:pointer}
   #dmode .read,#cbmode .read,#cbres .read{font-size:12px;opacity:.7}
   #start #tmode button.on,#start #bmode button.on{border-color:var(--sun);color:var(--sun)}
@@ -2568,6 +2572,12 @@
       <span class="knoppen"><button type="button" id="fsvja" class="prim">Fullscreen</button><button type="button" id="fsvnee">Window</button></span>
       <label><input type="checkbox" id="fsvonthoud"> Remember my choice (change it under Settings)</label>
     </div>
+    <div id="traagvraag">
+      <strong>The game ran slowly</strong>
+      <span>Switch to simpler graphics? The game reloads once.</span>
+      <span class="knoppen"><button type="button" id="traagja" class="prim">Yes, switch</button><button type="button" id="traagnee">No, keep it</button></span>
+      <small>You can change this later under Settings.</small>
+    </div>
     <div class="startpanel">
     <h1>Amir<br><small>Sun and Bone</small></h1>
 
@@ -2584,7 +2594,7 @@
         <input id="rolww" type="password" maxlength="30" placeholder="Designer password" autocomplete="off">
         <button id="rolwwgo" type="button">Enter</button>
       </div>
-      <label id="rolcb"><input type="checkbox" id="rolcbvink"> I'm playing on a Chromebook<small>Lighter graphics, so the game runs smoothly</small></label>
+      <label id="rolcb"><input type="checkbox" id="rolcbvink"> I'm playing on a Chromebook or basic laptop<small>Simpler graphics. Leave this off on a faster computer.</small></label>
       <p id="rollater">You can always change this later under Settings in the main menu.</p>
       <small id="rolfout"></small>
       <p id="rolnote">We save your name and what you play, to improve the game.</p>
@@ -2645,15 +2655,15 @@
         <span class="read" id="bmodev"></span>
       </div>
       <div class="row" id="cbmode">
-        <label>Chromebook</label>
+        <label>Simple graphics</label>
         <span class="seg">
           <button type="button" data-cb="1">On</button>
           <button type="button" data-cb="0">Off</button>
         </span>
-        <span class="read">lighter graphics, reloads the game</span>
+        <span class="read">for a Chromebook or basic laptop, reloads the game</span>
       </div>
       <div class="row" id="cbres">
-        <label>Chromebook resolution</label>
+        <label>Simple graphics resolution</label>
         <span class="seg">
           <button type="button" data-cbres="0.75">75%</button>
           <button type="button" data-cbres="1">100%</button>
@@ -4958,7 +4968,9 @@ const TAAL_NL = {
   'Our advice: play in fullscreen. F10 switches it on and off.': 'Ons advies: speel op volledig scherm. Met F10 zet je het aan en uit.', 'Play in fullscreen': 'Speel op volledig scherm', 'Play in a window': 'Speel in een venster',
   'Welcome': 'Welkom', 'Play and help make the game better': 'Speel mee en help het spel beter maken', 'Enter': 'Inloggen',
   'Your name': 'Je naam', 'Designer password': 'Wachtwoord van de ontwerper', 'Designer': 'Ontwerper', '← Switch player': '← Andere speler',
-  "I'm playing on a Chromebook": 'Ik speel op een Chromebook', 'Lighter graphics, so the game runs smoothly': 'Lichtere beelden, zodat het spel soepel loopt',
+  "I'm playing on a Chromebook or basic laptop": 'Ik speel op een Chromebook of eenvoudige laptop', 'Simpler graphics. Leave this off on a faster computer.': 'Eenvoudigere beelden. Laat dit uit op een snellere computer.',
+  'The game ran slowly': 'Het spel liep traag', 'Switch to simpler graphics? The game reloads once.': 'Overstappen op eenvoudigere beelden? Het spel laadt dan een keer opnieuw.',
+  'Yes, switch': 'Ja, graag', 'No, keep it': 'Nee, zo laten', 'You can change this later under Settings.': 'Je kunt dit later aanpassen bij Instellingen.',
   'You can always change this later under Settings in the main menu.': 'Je kunt dit later altijd aanpassen bij Instellingen in het hoofdmenu.',
   'We save your name and what you play, to improve the game.': 'We bewaren je naam en wat je speelt, om het spel beter te maken.',
   'Please type your name': 'Typ je naam', 'Wrong password': 'Verkeerd wachtwoord',
@@ -5050,7 +5062,7 @@ const TAAL_NL = {
   'Touch controls': 'Aanraakbesturing', 'On': 'Aan', 'Off': 'Uit', 'Automatic': 'Automatisch', 'Auto': 'Automatisch', 'Always on': 'Altijd aan', 'Always': 'Altijd',
   'Never': 'Nooit', 'Ask': 'Vragen', 'Picture': 'Beeld', 'Sharp': 'Scherp', 'Light': 'Licht',
   'now: light (small sprites)': 'nu: licht (kleine sprites)', 'now: sharp (large sprites)': 'nu: scherp (grote sprites)',
-  'lighter graphics, reloads the game': 'lichtere beelden, herlaadt het spel', 'Chromebook resolution': 'Resolutie op Chromebook',
+  'Simple graphics': 'Eenvoudige beelden', 'for a Chromebook or basic laptop, reloads the game': 'voor een Chromebook of eenvoudige laptop, herlaadt het spel', 'Simple graphics resolution': 'Resolutie bij eenvoudige beelden',
   '75% is smoother, a little softer': '75% is vlotter, iets zachter', 'Crowd': 'Drukte',
   'many enemies: no light and a simple shadow on them': 'veel vijanden: geen licht en een eenvoudige schaduw', 'At start:': 'Bij het starten:',
   'F10 switches too; Esc still pauses': 'F10 wisselt ook; Esc blijft pauze', 'Fullscreen view': 'Beeld bij volledig scherm',
@@ -6224,7 +6236,7 @@ const zonScherm = { x: 0, y: 0, kleur: null, geldig: false };
 // wisselen in het startmenu herlaadt daarom de pagina.
 const BKEY = 'amir.beeld';
 // ---- het Chromebook-profiel: een licht profiel voor een zwak toestel (CB) ----
-// Een vinkje op het welkomstscherm (en onder Settings): "I'm playing on a Chromebook". Zonder eigen keuze staat het aan
+// Een vinkje op het welkomstscherm ("I'm playing on a Chromebook or basic laptop") en de rij Simple graphics onder Settings. Zonder eigen keuze staat het aan
 // als Chrome zegt dat het ChromeOS is (CrOS in de user agent). Aan betekent: de kleine spriteset, altijd Soepel (1x,
 // het goedkope schaalfilter, minder weerdeeltjes), planten stil in plaats van met de windsheets (die houden honderden MB
 // vast), de drukte-stand eerder en minder lijken in beeld. De spriteset wordt bij het openen gekozen, dus een andere keuze
@@ -6232,7 +6244,7 @@ const BKEY = 'amir.beeld';
 const CB = { sleutel: 'amir.chromebook', drukVanaf: 7, lijkMax: 5,
   // de resolutie van het profiel: het doek op zoveel van de schermmaat, de browser rekt het uit tot het hele scherm.
   // 0,75 is ruim 40% minder pixels per beeld (gemeten met tools/drukte_meet.js op 1536x695: 21 tot 25 ms per beeld
-  // werd 13 tot 17 ms, zonder grafische kaart; op een echte chip minder). Onder Settings de rij Chromebook resolution.
+  // werd 13 tot 17 ms, zonder grafische kaart; op een echte chip minder). Onder Settings de rij Simple graphics resolution.
   schaal: 0.75, schaalSleutel: 'amir.cbSchaal' };
 function cbKeuze(){                 // true | false | null (nog niet gekozen)
   try { const v = localStorage.getItem(CB.sleutel); if (v === '1') return true; if (v === '0') return false; } catch (e) {}
@@ -14919,6 +14931,13 @@ function savanneLaag(t, groundY, scale, cx, bottom, st, floating){
                          kopL && (kopL.m.kant - kopL.m.dicht) * s, kopR && (kopR.m.kant - kopR.m.dicht) * s, vloerL, vloerR);
   else terClipPath(xl, xr, top - 4, bottom, st, soilY, leftHidden, t.l, t.r, rightHidden);
   ctx.clip();
+  // houdt het hogere terras op dezelfde x op, dan stak deze laag er aan die kant nog onderuit (een lichte strook met een donker blok
+  // onder de grond, The First Hunt bij de holle stam): daar stopt hij een stuk achter de wand van het hogere terras
+  const gelijk = z => terraceList().filter(o => o !== t && o.h > t.h && o.l <= t[z] + 1 && o.r >= t[z] - 1).every(o => Math.abs(o[z] - t[z]) <= 1);
+  const inL = leftHidden && !zwart && gelijk('l') ? 60 : 0, inR = rightHidden && !zwart && gelijk('r') ? 60 : 0;
+  if ((inL || inR) && xr - xl > 200){
+    ctx.beginPath(); ctx.rect(inL ? xl + inL : xl - 400, top - 400, (inR ? xr - inR : xr + 400) - (inL ? xl + inL : xl - 400), bottom - top + 900); ctx.clip();
+  }
   // Ligt er onder de laag een gang, en zit de laag op of boven het dak van die gang (geen vloer-trede
   // diep in de gang, want die heeft wel aarde onder zich), dan is onder de laag geen aarde maar de
   // holte zelf. De donkere onderkant stopt bij het dak, zodat het steen van de gang (drawHolte tekent
@@ -40401,7 +40420,7 @@ const FSV = { vensterH: 0, min: 0.8, schat: 0.85, ruim: 0, standen: [0, 0.05, 0.
 function schaalH(){ return level && level.vasteMaat && !sandbox ? level.vasteMaat : schaalEcht(); }
 function maatRek(){ return level && level.vasteMaat && !sandbox ? (schaalEcht() || level.vasteMaat) / level.vasteMaat : 1; }
 function schaalEcht(){
-  if (beeldVast()) return H;                         // het vaste beeld: H is overal gelijk, ook op volledig scherm
+  if (beeldVast()) return BEELDVAST.h;               // het vaste beeld: de wereld is overal even groot, de hoogte van het beeld maakt niet uit
   if (!H || !(document.fullscreenElement || document.webkitFullscreenElement)) return H;
   const v = FSV.vensterH > 0 ? Math.max(H * FSV.min, Math.min(H, FSV.vensterH)) : H * FSV.schat;
   return v * (1 - FSV.ruim);
@@ -40429,13 +40448,16 @@ function dprCap(){
 // In de stand Soepel rendert het spel ook lichter dan alleen een lagere resolutie: een goedkoper
 // schaalfilter voor elke sprite en minder weerdeeltjes. Scherp en Automatisch blijven exact gelijk.
 const beeldSoepel = () => beeldModus === 'soepel' || autoSoepel || telLichtNu || CB_AAN;   // het Chromebook-profiel is altijd Soepel
-// Het vaste beeld (Tom, 31-12-2026): iedereen ziet in elk level precies evenveel van de map, op een klein of groot scherm, in een venster
-// of op volledig scherm. Het spel rekent altijd met een beeld van w bij h en DPR vergroot dat naar het echte scherm (canvaspixels per
-// eenheid, dus niet meer alleen de scherpte). Zo zijn ook de huizen, de grenzen en alles wat met de vensterhoogte meeschaalde overal
-// gelijk. Een scherm met een andere vorm krijgt een donkere rand (body.vastbeeld). Niet in de sandbox en de Maker, en niet op een telefoon
-// (de aanraakknoppen rekenen met het echte scherm).
-const BEELDVAST = { w: 1244, h: 700, aan: true };   // 700: zo hoog als een laptopvenster, de maat waarop alles is afgesteld (net als vasteMaat van The Broken Tower)
+// Het vaste beeld (Tom, 31-12-2026): iedereen ziet in de breedte precies evenveel van de map, op elk scherm, in een venster en op volledig
+// scherm, en de wereld en de grenzen zijn overal gelijk. Er zijn geen balken: het beeld is altijd w breed en krijgt de vorm van het scherm.
+// Op 16:9 (volledig scherm op de meeste laptops) is dat w bij h; een lager venster ziet minder lucht en grond, een hoger scherm meer.
+// DPR vergroot het naar het echte scherm (canvaspixels per eenheid, dus niet alleen de scherpte). Pas voorbij `breed` of `smal` komt er een
+// donkere rand (body.vastbeeld). Niet in de sandbox en de Maker, en niet op een telefoon (die rekent met het echte scherm).
+const BEELDVAST = { w: 1244, h: 700, breed: 2.4, smal: 4 / 3, aan: true };   // h: de hoogte waarop de wereld is afgesteld (schaalH, net als vasteMaat van The Broken Tower)
 function beeldVast(){ return BEELDVAST.aan && !sandbox && !touchOn(); }
+function beeldHoog(r){                               // de hoogte van het beeld bij de vorm van dit scherm
+  return r.width > 1 && r.height > 1 ? BEELDVAST.w / Math.min(BEELDVAST.breed, Math.max(BEELDVAST.smal, r.width / r.height)) : BEELDVAST.h;
+}
 function beeldDpr(r){ return dprCap() * (beeldVast() && r.width > 1 ? r.width / BEELDVAST.w : 1); }
 let beeldVastNu = '';
 function beeldVastStap(){                            // elk beeld: de stand wisselt met de sandbox, het menu en de start
@@ -40448,7 +40470,7 @@ function beeldVastStap(){                            // elk beeld: de stand wiss
 function resize(){
   const r = cv.parentElement.getBoundingClientRect(), vast = beeldVast();
   DPR = beeldDpr(r);
-  W = vast ? BEELDVAST.w : r.width; H = vast ? BEELDVAST.h : r.height;
+  W = vast ? BEELDVAST.w : r.width; H = vast ? beeldHoog(r) : r.height;
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   // 'high' laat elke sprite elk frame door het duurste verkleinfilter gaan, en de
@@ -40501,8 +40523,26 @@ let perfSom = 0, perfN = 0, perfHaper = 0, perfTraag = 0, perfPrev = 0;
 function perfReset(){                            // plafond terug omhoog en opnieuw gaan meten
   DPR_MAX = 2; autoSoepel = false; perfTraag = 0; perfSom = 0; perfN = 0; perfHaper = 0;
 }
+// Liep het spel echt traag, dan vraagt het hoofdmenu na het potje een keer of je naar de eenvoudige beelden wilt (het profiel CB, #traagvraag;
+// Tom, 31-12-2026). Traag is: minstens `duur` seconden gespeeld sinds het menu, en minstens de helft daarvan in vakken van `vak` seconden
+// onder `fps`. De eerste `warm` seconden na het laden en een gat van een seconde (een ander tabblad) tellen niet mee. De vraag komt een keer per
+// apparaat (`sleutel`), nooit met het profiel al aan of op een telefoon, en niet in een testbrowser (webdriver), want die is altijd traag.
+const TRAAG = { fps: 38, vak: 5, duur: 60, deel: 0.5, warm: 8, sleutel: 'amir.traagGevraagd', aan: !navigator.webdriver };
+let traagT = 0, traagN = 0, traagVakken = 0, traagLaag = 0, traagWarm = 0;
+function traagLeeg(){ traagT = traagN = traagVakken = traagLaag = traagWarm = 0; }
+function traagMeet(d){                              // d: ms sinds het vorige beeld
+  if (laadWacht){ traagWarm = 0; traagT = traagN = 0; return; }
+  if (!running || paused || !(d > 0) || d > 1000) return;
+  if (traagWarm < TRAAG.warm){ traagWarm += d / 1000; return; }
+  traagT += d / 1000; traagN++;
+  if (traagT < TRAAG.vak) return;
+  traagVakken++; if (traagN / traagT < TRAAG.fps) traagLaag++;
+  traagT = traagN = 0;
+}
+function traagWas(){ return traagVakken * TRAAG.vak >= TRAAG.duur && traagLaag >= traagVakken * TRAAG.deel; }
 function perfTick(now){
   const d = now - perfPrev; perfPrev = now;
+  traagMeet(d);
   if (!(d > 0) || d > 200 || !running || paused || laadWacht || beeldModus !== 'auto' || autoSoepel) return;
   const vloer = touchOn() ? 1 : 1.25;
   perfSom += d; perfN++;
@@ -40688,7 +40728,7 @@ const MENTOR = {
   fps: 30,                                       // beelden per seconde van het spoor
   race: { tempo: 0.92, aftel: 0.8, aftelStem: 0.95 },   // aftelStem: de tel als de gids aftelt (Three, two, one, Oya liggen 0,95 s uit elkaar)             // de race: het spoor iets trager dan opgenomen, en de tellen van het aftellen
   val: { uit: 0.25, in: 0.45, zeg: 2.4, stem: 0.45 },        // terug na een val: zwart, open, zo lang zijn grap, en zo laat zijn stem (dan zie je hem lachen)
-  cam: { marge: 0.3, rand: 0.08 },               // de camera houdt hem in beeld: zoveel van de halve breedte vrij aan de rand, en zoveel van H boven het hoofd
+  cam: { marge: 0.3, rand: 0.08, amir: 0.35 },   // de camera houdt hem in beeld: zoveel van de halve breedte vrij aan de rand, en zoveel van H boven het hoofd. amir: Amir zelf gaat voor, zoveel van de halve breedte blijft hij van de rand
   wolk: { max: 380, font: 19, pad: 14, rand: '#e8b04f', vul: 'rgba(22,15,10,0.92)', tekst: '#fbf2df', naam: 'HUNTER' }
 };
 let mentor = null;                               // de stand in een level met `mentor` (zie mentorReset)
@@ -40795,7 +40835,8 @@ function mentorCamKlem(d){
   d = Math.min(mx + ruim, Math.max(mx - ruim, d));
   const st = mentorStation();                      // tutorial 2: het doel om op te gooien ook in beeld (het hoge doel staat ver weg)
   if (st && st.doelen && st.doelen.length && rolDoelen.length) d = Math.min(d, rolDoelen[0].x + ruim);
-  return d;
+  const bij = half * (1 - MENTOR.cam.amir);        // maar Amir gaat altijd voor: past het niet samen, dan loopt de gids uit beeld en wijst zijn wolk
+  return Math.min(world + bij, Math.max(world - bij, d));
 }
 function mentorCamH(){ return mentorCamAan() && mentor.camH != null ? mentor.camH : null; }
 // heeft de tekst een stem (`regels`, gidsStemVan), dan klinkt die, dezelfde regel hooguit eens per GIDS_STEM.nogOpnieuw s; `stil`: de stem loopt al
@@ -109223,7 +109264,7 @@ function beeldWacht(){
   if (++beeldWachtN < BEELDWACHT.elk) return;
   beeldWachtN = 0;
   const r = cv.parentElement.getBoundingClientRect(), d = beeldDpr(r), vast = beeldVast();
-  const scheef = vast ? (W !== BEELDVAST.w || H !== BEELDVAST.h || Math.abs(d - DPR) > 0.001 ? 'vast beeld ' + Math.round(W) + 'x' + Math.round(H) + ' op ' + DPR + ' en niet ' + d : '')
+  const scheef = vast ? (W !== BEELDVAST.w || Math.abs(H - beeldHoog(r)) > 0.5 || Math.abs(d - DPR) > 0.001 ? 'vast beeld ' + Math.round(W) + 'x' + Math.round(H) + ' op ' + DPR + ' en niet ' + d : '')
     : Math.abs(r.width - W) > 1 ? 'breedte ' + Math.round(W) + ' en niet ' + Math.round(r.width)
     : Math.abs(r.height - H) > 1 ? 'hoogte ' + Math.round(H) + ' en niet ' + Math.round(r.height)
     : Math.abs(d - DPR) > 0.001 ? 'resolutie ' + DPR + ' en niet ' + d
@@ -110268,7 +110309,7 @@ function camCfg(){
   const c = level && level.camera;
   return c ? (c === true ? {} : c) : null;
 }
-function camTelefoon(){ return touchOn() || H < CAM.telH; }
+function camTelefoon(){ return touchOn() || (!beeldVast() && H < CAM.telH); }   // met het vaste beeld is de zoom overal gelijk, ook in een laag venster
 function camVoorNu(){ return (camSwap === null && camCfg()) ? camVoor : 0; }   // waar de camera staat ten opzichte van Amir, buiten het tekenen
 function camReset(){ camVoor = camDoel = 0; camRicht = -1; camRichtT = 0; camVorig = null; camZoomNu = 0; camVechtT = 0; }
 const CAM_DOOD = new Set(['dying', 'gone', 'dead', 'dood', 'weg']);   // de namen van dood en weg over de soorten heen (de bandiet en de kruisboog: 'dood')
@@ -132876,27 +132917,30 @@ for (const b of document.querySelectorAll('[data-fsruim]')) b.onclick = () => fs
 // Bij de start (FS.start, bewaard op het apparaat): 'vraag' toont in het hoofdmenu het kaartje "Play in fullscreen?",
 // 'altijd' zet fullscreen aan bij de eerste klik of toets in het menu (eerder mag een browser het niet), 'nooit' niets.
 // Het kaartje komt een keer per keer dat je het spel opent; met "Remember my choice" wordt het Always of Never.
-FS.start = 'vraag';
-try { const s = localStorage.getItem('amir.fsstart'); if (s === 'altijd' || s === 'nooit') FS.start = s; } catch (e) {}
+// Standaard is Always (Tom, 31-12-2026): zo groot mogelijk in beeld. Eerder schreef het spel bij elke start zijn eigen standaard 'vraag' op; dat was geen keuze van de speler en telt dus als
+// niets gekozen. Een zelf gekozen Ask heet daarom 'zelfvraag'. Een testbrowser (webdriver) blijft in zijn venster, anders verspringt elke test.
+FS.start = navigator.webdriver ? 'vraag' : 'altijd';
+try { const s = localStorage.getItem('amir.fsstart'); if (s === 'altijd' || s === 'nooit') FS.start = s; else if (s === 'zelfvraag') FS.start = 'vraag'; } catch (e) {}
 let fsVraagKlaar = false;                          // deze keer al gekozen (of fullscreen al aan): het kaartje niet meer
 const fsVraagEl = document.getElementById('fsvraag');
-function fsStartZet(m){
+function fsStartZet(m, zelf){                      // zelf: de speler koos het, dus bewaren
   FS.start = m;
-  try { localStorage.setItem('amir.fsstart', m); } catch (e) {}
+  if (zelf) try { localStorage.setItem('amir.fsstart', m === 'vraag' ? 'zelfvraag' : m); } catch (e) {}
   for (const b of document.querySelectorAll('[data-fsstart]')) b.classList.toggle('on', b.dataset.fsstart === m);
 }
 function fsVraagKies(vol){
   fsVraagKlaar = true;
-  if (document.getElementById('fsvonthoud').checked) fsStartZet(vol ? 'altijd' : 'nooit');
+  if (document.getElementById('fsvonthoud').checked) fsStartZet(vol ? 'altijd' : 'nooit', true);
   if (vol && !fsAan()) fsWissel();
   fsVraagEl.classList.remove('on');
 }
 document.getElementById('fsvja').onclick = () => fsVraagKies(true);
 document.getElementById('fsvnee').onclick = () => fsVraagKies(false);
-for (const b of document.querySelectorAll('[data-fsstart]')) b.onclick = () => { fsStartZet(b.dataset.fsstart); if (b.dataset.fsstart !== 'vraag') fsVraagKlaar = true; };
+for (const b of document.querySelectorAll('[data-fsstart]')) b.onclick = () => { fsStartZet(b.dataset.fsstart, true); if (b.dataset.fsstart !== 'vraag') fsVraagKlaar = true; };
 fsStartZet(FS.start);
 // Always: de eerste klik of toets op deze pagina zet fullscreen aan (een klik is wat de browser vraagt)
 function fsEersteGebaar(e){
+  if (e.type === 'keydown' && ['Escape', 'Shift', 'Control', 'Alt', 'Meta', 'Tab'].includes(e.key)) return;   // telt voor de browser niet als gebaar: wachten op de volgende
   removeEventListener('pointerdown', fsEersteGebaar, true);
   removeEventListener('keydown', fsEersteGebaar, true);
   if (FS.start !== 'altijd' || fsAan() || !fsKan()) return;
@@ -132906,10 +132950,27 @@ function fsEersteGebaar(e){
 }
 addEventListener('pointerdown', fsEersteGebaar, true);
 addEventListener('keydown', fsEersteGebaar, true);
+// de vraag na een traag potje (TRAAG): zelfde plek als het kaartje van fullscreen, en gaat daarvoor. true zolang hij in beeld staat
+const traagEl = document.getElementById('traagvraag');
+function traagGevraagd(){ try { return !!localStorage.getItem(TRAAG.sleutel); } catch (e) { return true; } }
+function traagVraagStap(){
+  const menu = !running && document.getElementById('menuMain').classList.contains('on');
+  const zie = menu && TRAAG.aan && !CB_AAN && !touchOn() && traagWas() && !traagGevraagd();
+  if (menu && !zie && traagVakken) traagLeeg();     // terug in het menu en niets te vragen: het volgende potje telt opnieuw
+  if (traagEl.classList.contains('on') !== zie) traagEl.classList.toggle('on', zie);
+  return zie;
+}
+function traagKies(ja){
+  try { localStorage.setItem(TRAAG.sleutel, '1'); } catch (e) {}
+  traagLeeg(); traagEl.classList.remove('on');
+  if (ja && cbZet(true)) location.reload();
+}
+document.getElementById('traagja').onclick = () => traagKies(true);
+document.getElementById('traagnee').onclick = () => traagKies(false);
 // het kaartje: alleen in het hoofdmenu, met 'vraag', zolang er deze keer niets gekozen is
 function fsVraagStap(){
   if (fsAan()) fsVraagKlaar = true;
-  const zie = FS.start === 'vraag' && !fsVraagKlaar && fsKan() && !running && document.getElementById('menuMain').classList.contains('on');
+  const zie = !traagVraagStap() && FS.start === 'vraag' && !fsVraagKlaar && fsKan() && !running && document.getElementById('menuMain').classList.contains('on');
   if (fsVraagEl.classList.contains('on') !== zie) fsVraagEl.classList.toggle('on', zie);
   const uit = fsAan() && !running;                 // in het menu: de knop Exit fullscreen
   if (fsUitEl.classList.contains('on') !== uit) fsUitEl.classList.toggle('on', uit);

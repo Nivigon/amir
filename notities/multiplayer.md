@@ -793,9 +793,10 @@ Klein Kofara (`dye`) met het linkerdeel van Stad 26 erbij. Advies 3 tot 4 speler
 De starts, het wapenrek, de hof en de winkel zijn die van klein Kofara: het level is een kopie van `MP_COOP_LEVEL`, en de toren, zijn
 galerij, de kraam en de props komen uit `STAD_26`. `kofKaart(id)` is waar voor allebei (Shani, Jeradi, `dcKaart`).
 
-- **Vast beeld** (`BEELDVAST`, `beeldVast`, `beeldDpr`, `beeldVastStap`; 31-12-2026, voor elk level): het spel rekent altijd met een beeld van 1244 bij 700 en
-  `DPR` vergroot dat naar het echte scherm. Iedereen ziet dus evenveel van de map en huizen en grenzen liggen overal gelijk. Een scherm met een andere vorm krijgt een
-  donkere rand (`body.vastbeeld`). Niet in de sandbox, de Maker en op een telefoon. Gebruik voor een plek op de pagina `cv.getBoundingClientRect()` gedeeld door
+- **Vast beeld** (`BEELDVAST`, `beeldVast`, `beeldHoog`, `beeldDpr`, `beeldVastStap`; 31-12-2026, voor elk level): de wereld is op elk scherm even groot
+  (`schaalH` 700), de grenzen liggen overal op dezelfde plek, en het beeld is altijd precies 1244 breed. De hoogte (`H`) volgt de vorm van het
+  scherm, dus er zijn geen balken: op 16:9 is dat 700, een laag venster ziet minder lucht en grond, een hoog scherm meer. Alleen voorbij 2,4
+  keer zo breed als hoog of smaller dan 4:3 komt er een donkere rand (`body.vastbeeld`). Niet in de sandbox, de Maker en op een telefoon. Gebruik voor een plek op de pagina `cv.getBoundingClientRect()` gedeeld door
   `cv.width`, nooit `W` als CSS-pixels. Proef: `node tools/beeldvast_test.js`. `vasteMaat` hieronder bepaalt alleen nog hoe groot de wereld van The Broken Tower is.
 - **Vaste maat** (`vasteMaat: 700` in het level): huizen en decor schalen anders mee met de vensterhoogte, terwijl spelers en vijanden
   in px over de lijn gaan. Hier rekent `schaalH` op elk scherm met 700 en zoomt de camera het verschil weg (`maatRek`, in `viewBasis`

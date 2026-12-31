@@ -33,7 +33,9 @@ De camera houdt hem in beeld zolang hij voordoet, uitlegt of wacht (niet in de r
 schuift het midden alleen zover als nodig is tot hij binnen `MENTOR.cam.marge` van de rand staat (`mentorCamKlem`, in de
 meekijkende camera), en in de hoogte kijkt de camera naar de laagste vloer van de twee, zolang de hoogste nog in beeld past
 (`mentorCamH`, in `updateCamera`). Zo zie je hem ook van het hoge terras springen en onder de stam door kruipen als je
-boven blijft staan.
+boven blijft staan. Amir zelf gaat altijd voor (31-12-2026): passen ze niet samen in beeld, dan blijft Amir op `MENTOR.cam.amir` van de
+rand en loopt de gids eruit; zijn wolk staat dan aan de rand met een pijltje. Eerst won de gids, en op een
+smal beeld stond Amir daardoor buiten beeld. Testen: `node tools/les_camera_test.js [--shots map]`.
 
 Hij wordt getekend vlak voor Amir (na de lichtkaart), in dezelfde stand van de camera; eerder in het beeld stond hij op
 een hogere laag te zweven.
