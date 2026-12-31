@@ -196,3 +196,8 @@ zijn kooi. **Neerzetten** met Vogel en Duel geeft nog de oude kooiman.
 
 Met de stokken en de schildbreker aan heb je de Gold King sticks (`testGoudStok`: `stokSkinNu` geeft `goud`,
 `stokHoutNu` 3), dus ook hun schildbreuk op een schildbandiet. Met de speer is het de Shield Piercer (`spAantal`).
+
+## Goud van zijn bandieten (31-12-2026)
+
+Per kooiman geven alleen de eerste twee bandieten die hij roept goud (`KOOI_BANG.goudBan`): je kon hem laten leven en eindeloos verdienen. Hun kill telt verder gewoon.
+Proef: `node tools/ronde_eind_test.js --deel kooiman`.

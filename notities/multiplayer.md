@@ -2482,3 +2482,11 @@ Twee oorzaken waardoor vijanden in Kofara iemand met rust lieten (notitie van To
   bereik van hun wapen. Ze klimmen er niet op (regel 7). Dieren reiken er niet bij en kiezen nog steeds liever een teamgenoot op straat.
 
 Test: `node tools/kofara_rand_test.js` (ruim een minuut, met een nagebootste gast).
+
+## Het einde van een ronde: de laatste drie (MPC_REST)
+
+Zijn er hooguit drie vijanden over en ziet niemand ze 8 seconden lang, dan lopen ze vanzelf naar jullie toe (`mpcRest*`, `o.mpKom`), elke soort. De ronde eindigt pas als
+iedereen dood is, dus een slang die Amir kwijt was hield de winkel tegen. De host beslist. Proef: `node tools/ronde_eind_test.js --deel rest`.
+
+**Het beeld van een teamgenoot dat nog laadt** (`pvpHaal`, `pvpStand`, `PVP_MAAT`): zijn laatste beeld blijft staan tot het nieuwe er is, en de flex wordt vooraf geladen.
+Anders knipperde hij de eerste keer. Proef: `--deel flex`.

@@ -21,7 +21,7 @@ zet alles op hoogte 300 zoals `hppotion.png`, maakt de maskers en de voorbeelden
 
 | bestand | wat | Grok |
 | --- | --- | --- |
-| `kalebas_beter.png` | donker gepoetst bruin, extra rood-witte kralen | `4ea3b44d-fc28-4c15-97e7-03c0044ae07b` (links) |
+| `kalebas_beter.png` | ivoorwit sinds 31-12-2026 (`tools/kalebas_beter.py` uit `items/shani/bron/kalebas_beter_bruin.png`), daarvoor donker gepoetst bruin; extra rood-witte kralen | `4ea3b44d-fc28-4c15-97e7-03c0044ae07b` (links) |
 | `kalebas_veel_beter.png` | diep rood, messing ringen en noppen, kauri en rood kwastje | idem (midden) |
 | `kalebas_legendarisch.png` | bijna zwart, amber gloeiende lijnen, messing dop, kraag van kauri's | idem (rechts) |
 | `tegengif_kantine.png` | ronde veldfles met een verfband en gesmolten was om de hals | `38c48d76-937a-4fab-b9b8-bef77161f912` (links) |

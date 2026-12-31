@@ -430,7 +430,7 @@ blijft de oude slok met wachttijd. **In een episode** begint elk level met een v
 
 | in de winkel (`kal: true`, bordje Torch) | goud | wat |
 | --- | --- | --- |
-| `vuurdrank` (Calabash, `vul: true`) | 5 | vult hem helemaal, kan altijd weer |
+| `vuurdrank` (Calabash, `vul: true`) | 10, met de big belly 15 (`KAL.vul`) | vult hem helemaal, kan altijd weer. Op het haakje staat "Fill up" met hoeveel erin zit, en "Full" als hij vol is (`wkkLabel`) |
 | `kalgroot` (big belly) | 40 | 6 slokken (was 8), en je krijgt hem vol |
 | `kalpunt` (strong brew) | 50 | een derde vuurpunt (`vsPunMax`) |
 | `dauw` (Dew Gourd) | 60 | hieronder |
