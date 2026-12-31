@@ -104,7 +104,7 @@ if __name__ == '__main__':
     with Pool(os.cpu_count()) as p: Q = p.map(een, N)
     J = json.load(open(R + '/design/tutorial/gids/gids.json')); I = J['anims']['idle']; f = I['f'][0]
     # het begin en het eind precies op de idle: vergelijk het midden van zijn benen
-    vi = Image.open(R + '/design/tutorial/gids/idle.png').convert('RGBA').crop((f[0], f[1], f[0] + f[2], f[1] + f[3]))
+    vi = Image.open(f"{R}/{I['src']}").convert('RGBA').crop((f[0], f[1], f[0] + f[2], f[1] + f[3]))
     def been(im, ax):
         A = np.asarray(im)[-150:-50, :, 3] > 128; A = ndi.binary_opening(A, iterations=6); return np.where(A.any(0))[0][[0, -1]].mean() - ax
     ref = been(vi, f[4]); q0, q1 = Q[0][1][0], Q[-1][1][0]
