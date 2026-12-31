@@ -88,7 +88,8 @@ def een(i):
     v2 = np.asarray(sp).copy(); v2[..., 3] = (v2[..., 3].astype(int) * vz // 255).astype(np.uint8)
     o = Image.new('RGBA', g.size); o.alpha_composite(sp); o.alpha_composite(g); o.alpha_composite(Image.fromarray(v2)); g = o
     uit = []
-    for l in (U.licht(g), U.licht(g.transpose(Image.FLIP_LEFT_RIGHT)).transpose(Image.FLIP_LEFT_RIGHT)):
+    t = min(1, max(0, (i - 46) / 24)); naar = U.RUG + (1 - U.RUG) * t, 1 - (1 - U.RUG) * t   # de schaduw loopt mee van zon in de rug (rennen) naar zon van voren (staan), en terug
+    for l in (U.licht(g, naar[0]), U.licht(g.transpose(Image.FLIP_LEFT_RIGHT), naar[1]).transpose(Image.FLIP_LEFT_RIGHT)):
         b = l.getchannel('A').point(lambda v: 255 * (v > 10)).getbbox(); uit.append((l.crop(b), ax - b[0], ay - b[1]))
     return i, uit
 
