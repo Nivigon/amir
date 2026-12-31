@@ -347,8 +347,18 @@ First Hunt op beide plekken (-3175 en -7730) een korte holle stam van droog sava
 ## De wolk
 
 `mentorWolkTeken` tekent na alles (bij de HUD), op de plek boven zijn hoofd die `mentorTeken` in schermpixels vastlegt: een
-donker vlak met een gouden rand, een staartje naar zijn hoofd, het naambordje HUNTER, en de tekst met knopjes. Hij poppt even
+licht vlak (sinds 31-12-2026, eerst donker met goud), een staartje naar zijn hoofd, het naambordje HUNTER, en de tekst met knopjes. Hij poppt even
 op als de tekst wisselt. De grootte schaalt met de hoogte van het scherm. De balk met de toetsen bovenin gaat in dit level weg.
+
+### Het keuzevak boven Amir (31-12-2026)
+
+Praten is licht, doen is donker met goud. `mentorTaak` zegt wat de les nu van jou wacht, `keuzeVak` tekent het boven het hoofd van
+Amir, een halve tel (`MENTOR.keuze.na`) nadat het nodig is. Met een pijl naar de kant waar je heen moet: "Go to the hunter" (hij wacht
+tot je binnen `MENTOR.bij` bent), "Get your spear", "Step on the seal", "Go to the torches". Zonder pijl, met de toets: "[E] Pick up",
+"[E] Continue" (elk station met `over`) en "[F] Train [E] Continue" (de vraag van `SPAR`). De wolk van de gids gaat ervoor opzij.
+Bij een vraag laat zijn wolk de toetsen weg (`SPAR.kort`); zijn stem zoekt nog op de hele zin.
+
+Heb je al gedaan wat hij vroeg, dan hoef je niet meer naar hem terug: dat hij je kan zien is genoeg (`GIDS_STEM.bij`, 650 px).
 
 ## Open
 

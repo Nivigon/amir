@@ -49,7 +49,7 @@ function speler(opties){
     if (!m || !m.spoor){ return; }
     if (m.i !== B.station){ B.station = m.i; B.sindsT = B.t; B.log.push(['station', m.i, B.t.toFixed(1), Math.round(world)]); B.shot++; }
     if (opties.debug && Math.round(B.t * 60) % 60 === 0) B.log.push(['dbg', B.t.toFixed(0), Math.round(world), m.fase, JSON.stringify(m.eis), Object.keys(keys).filter(k=>keys[k]).join('+'), facing, spear, spearX && Math.round(spearX), jav && (jav.state + '@' + Math.round(jav.x) + '/' + Math.round(jav.h)), !!thr, keys['f'], B.fT, snakes.map(s => s.state + '@' + Math.round(s.x) + '/' + s.side).join(' ')]);
-    if (B.t - B.sindsT > 60){ B.fout = 'vast in station ' + m.i + ' fase ' + m.fase + ' op x ' + Math.round(world); B.klaar = true; return; }
+    if (B.t - B.sindsT > 60){ B.fout = 'vast in station ' + m.i + ' fase ' + m.fase + ' op x ' + Math.round(world) + ' (deel ' + m.deel + ', eis ' + JSON.stringify(m.eis) + ', speer ' + spear + ' ' + (spearX == null ? '-' : Math.round(spearX)) + ', worp ' + (jav ? jav.state + ' ' + Math.round(jav.x) : '-') + ', kijkt ' + facing + ', slag ' + atkFrame + ', doelen ' + rolDoelen.map(d => Math.round(d.x) + '/' + Math.round(d.duwV || 0)).join(' ') + ')'; B.klaar = true; return; }
     if (m.terugI != null && m.terugI !== B.terug){ B.terug = m.terugI; B.log.push(['speer terug', B.t.toFixed(1), Math.round(spearX)]); }
     if (m.golf && m.golf.n !== B.golf){ B.golf = m.golf.n; B.log.push(['golf', m.golf.n, B.t.toFixed(1)]); B.shot++; }
     if (B.fT > 0 && --B.fT === 0){ dispatchEvent(new KeyboardEvent('keyup', { key: 'f' })); keys['f'] = false; wachtF = 40; return; }

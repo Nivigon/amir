@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 31-12-2026 | In de lessen staat boven Amir wat je zelf moet doen, in een donker vakje met gouden rand (loop hierheen, of [E] Continue); de gids praat in een licht wolkje. En wie al deed wat hij vroeg, hoeft niet meer terug te lopen (keuze van Claude) | Tom: "dat activeren moet echt duidelijk zijn als je eerst ergens heen moet lopen"; versie A van "Keuzes los van de tekst" (29-12) | notities/tutorial.md |
 | 31-12-2026 | In de lessen praat de gids eerst, en de kaart van een ability komt op het moment dat hij hem noemt; daarna pas de knop | Tom: "ik krijg eerst de ability en daarna pas zijn tekst", dat klopte niet | notities/tutorial.md |
 | 31-12-2026 | Drink potion (Q) staat pas op de actiebalk als je hem leert. Keuze van Claude: in The Spear, waar de speerval je expres een keer raakt | Tom: alleen met Q beginnen is raar, laat je bewust ergens schade krijgen | notities/tutorial.md |
 | 31-12-2026 | De stormloop van Brinta breekt het blok van de stokken: geen schade, wel 6 s geen blok (gewoon 2), en het vak in de actiebalk staat dan groter. Dat komt later ook in haar tekst in het Kill Book. De 6 s zijn een keuze van Claude | Tom: anders is het blok te sterk tegen haar | notities/brinta.md |
