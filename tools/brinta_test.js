@@ -111,14 +111,14 @@ const srv = http.createServer((q, r) => {
   }
   if (wil2('gooi')){
     const r = await page.evaluate(() => { const uit = {}, A = reinaA(), h0 = ph, w0 = world;
-      for (const [naam, ver, doe] of [['staan', 3, () => {}], ['ver', 6.5, () => {}], ['buk', 3, () => { duckShare = 0.68; }], ['spring', 3, s => { ph = s.zak === 'vlucht' ? h0 + 0.7 * CHAR_H : h0; }], ['weg', 3, s => { if (s.zak === 'vlucht') world -= 5.5 * A / 60 * 1.5; }]]){
+      for (const [naam, ver, doe] of [['staan', 3, () => {}], ['ver', 6.5, () => {}], ['gebukt', 3, () => { duckShare = 0.68; }], ['spring', 3, s => { ph = s.zak === 'vlucht' ? h0 + 0.7 * CHAR_H : h0; }], ['weg', 3, s => { if (s.zak === 'vlucht') world -= 5.5 * A / 60 * 1.5; }]]){
         const s = stel(ver); s.gegooid = false; let t = 0, los = null; while (s.zak !== 'grond' && t < 6){ world = naam === 'weg' ? world : w0; doe(s); tik(); t += 1 / 60; if (s.zak === 'vlucht' && los === null) los = t; }
         uit[naam] = { los: los && +los.toFixed(2), vlucht: +(t - los).toFixed(2), eraf: 99 - lives, slang: !!s.slang, ligt: +((world - s.zakX) / A).toFixed(2) }; ph = h0; duckShare = 1; world = w0; knock = 0; }
       const s = stel(3); while (s.anim !== 'worp') tik(); tik(20); s.inv = 0; const hp = s.hp; briRaak(s, 'steek'); uit.onderbroken = [hp - s.hp, s.zak]; const waar = s.x; tik(60); uit.naast = +(Math.abs(s.zakX - waar) / A).toFixed(2);
       // oprapen
       const b = stel(4); b.zak = 'grond'; b.zakX = b.x - 2 * A; b.zakVol = true; world = w0 - 6 * A; let t = 0; while (b.anim !== 'buk' && t < 6){ tik(); t += 1 / 60; } uit.buk = [b.anim, +(Math.abs(b.x - b.zakX) / A).toFixed(2), briOpen(b)]; t = 0; while (b.zak !== 'riem' && t < 5){ tik(); t += 1 / 60; } uit.opgeraapt = [b.zak, +t.toFixed(2)]; world = w0; return uit; });
     console.log('      ', JSON.stringify(r));
-    zeg(r.staan.eraf === 1 && r.ver.eraf === 1 && r.staan.los > 0.9, 'de zak raakt wie blijft staan, na ruim een seconde waarschuwing'); zeg(!r.spring.eraf && !r.buk.eraf, 'eroverheen springen of bukken helpt'); zeg(r.ver.vlucht < 0.75, 'hij gaat hard: 6,5 Amir in ' + r.ver.vlucht + ' s'); zeg(r.staan.slang && r.spring.slang, 'altijd komt de slang eruit');
+    zeg(r.staan.eraf === 1 && r.ver.eraf === 1 && r.staan.los > 0.9, 'de zak raakt wie blijft staan, na ruim een seconde waarschuwing'); zeg(r.spring.eraf === 0 && r.gebukt.eraf === 0, 'eroverheen springen of bukken helpt'); zeg(r.ver.vlucht < 0.75, 'hij gaat hard: 6,5 Amir in ' + r.ver.vlucht + ' s'); zeg(r.staan.slang && r.spring.slang, 'altijd komt de slang eruit');
     zeg(r.onderbroken[0] === 2 && r.naast < 0.3, 'een klap tijdens het uithalen telt dubbel en de zak valt bij haar'); zeg(r.buk[0] === 'buk' && r.buk[2] && Math.abs(r.buk[1] - 0.6) < 0.05 && Math.abs(r.opgeraapt[1] - 1.2) < 0.1, 'ze raapt hem op in 1,2 s en is dan open');
   }
   if (wil2('storm')){
