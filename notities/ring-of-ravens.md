@@ -28,7 +28,19 @@ Zijn idee: het weer slaat om, donder, tekst in beeld, en een flits die een kale 
 - Tweede klap (`flits[1]`): de zwerm barst los (`rkZwerm`, een paar vlak langs de camera) en Rosa vliegt met een rood spoor om Amir heen (`RKIES.pad`, `rosaJ.fase` is `boog`).
 - `land`: de gewone landing, de camera kruipt dichterbij, het licht breekt achter hem door de wolken, veren. Tekst: "It is bound to you." Daarna trekt de bui weg.
 - Twee flitsen en geen geknipper (Tom noemde dat bij het amulet discolicht). `rosaKiesAchter` tekent voor Amir, `rosaKiesVoor` erna, `rosaKiesTekst` over de regen heen; `rkKlaar` bakt boom en wolken een keer.
-- Zonder lijk, en in Co-op en Survival, komt ze gewoon aanvliegen (`rosaKomt`). In Survival bind je hem alleen tussen de rondes, op een speciale plek of bij iemand (Tom, 30-12-2026); de plek is nog niet gekozen.
+- Zonder lijk, en in Co-op en Survival, komt ze gewoon aanvliegen (`rosaKomt`). In Survival bind je hem alleen tussen de rondes, op een speciale plek of bij iemand (Tom, 30-12-2026); zie hieronder.
+
+### De lange scene op het dak (`RKIES_DAK`, `rosaKiest('dak')`)
+
+Voorstel van 31-12-2026, wacht op Tom; het spel roept hem nog nergens aan. Ruim dertig seconden, op het hoogste dak van Ishmul: inzoomen, rust, langzaam donker tot bijna zwart (`rkNacht`), dan
+pas regen, dan gefluister en de rode ogen een voor een, en pas daarna de eerste klap. Alle tijden staan in `RKIES_DAK`, de rest erft van `RKIES`; de scene leest ze uit `K.R`.
+
+- Op een dak wordt het huis een donker silhouet voor de boom (`rkHuis`); `rkRand` geeft de kartels voor Amir (`stadKanteelVoor`) dezelfde kleur, anders bleven die licht.
+- `body.rkfilm` verbergt alles wat over het beeld staat; Enter slaat over (`rkToets`), de knop staat in de onderste balk.
+- Geluid: `sounds/raaf/fluister.mp3` is het gefluister van Jeradi (`sounds/jeradi/fluister_*`), achterstevoren, in lagen en met echo; `sounds/raaf/amka.mp3` is Kovu die "Amka" (word wakker) zegt
+  (`sounds/kovu/stem3.mp3`), langzamer en met echo. Allebei met ffmpeg uit wat er al was, niets nieuws uit ElevenLabs.
+- Voorstel voor de plek: eerst langs Bibi Shani, tussen de rondes. In Ishmul doe je hem om op het hoogste dak, eventueel word je erop geholpen. Op de savannemappen (The Dye Court) ga je door
+  een deur bij Bibi naar een heel klein stukje level met een kale boom. Dat stukje is er nog niet: Tom moet het eerst goedkeuren.
 
 ## Amir met de speer (`ROSA.speer`, `rosaSpeerVang`)
 
