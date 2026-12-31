@@ -103,8 +103,14 @@ watermolen (het rad draait door een gleuf in de kade), en rechts weer een rechte
   Alleen wie in de ruimte is kan hem openen; je ziet hem samen met de ruimte opkomen.
 - De deur (`hvGLuik`, E) komt uit in de molen, beneden (`uit`).
 - Samen: het veld `vb` in de spelerstand (1 in de bak en tijdens het vallen, 2 in de ruimte). `hvGAnderWeg` laat hem en zijn schaduw weg, behalve als je er zelf ook zit.
-  Stad 27 hangt nog niet aan een Co-op map, dus dit is met losse standen getest, niet in een echt potje. De hoek van het rad loopt nog niet gelijk
+  Stad 27 hangt nog niet aan een Co-op map; `node tools/mptest.js --schuil --spelers 2` zet er twee spelers in. De hoek van het rad loopt nog niet gelijk
   tussen spelers.
+- **Niets verraadt wie erin zit** (Tom, 31-12-2026). Alles wat een teamgenoot laat zien of horen vraagt eerst `hvGAnderWeg(g)` of `hvGStil(p)`; de berichten die
+  alleen beeld of klank zijn staan in `HV_STIL` (`hvGBericht`). Wat op de balen of de vloer blijft liggen valt weg met `hvGDiep(x, h)`: de balen liggen maar een paar punten
+  lager dan de steiger. Vijanden kiezen hem pas als er niemand anders is (`hvGVerstopt` in `mpcDoel`), en de camera van wie dood is en meekijkt blijft staan waar hij het
+  laatst te zien was (`hvGKijk`). Sterft hij binnen, dan blijft zijn lijf achter de muur. Maak je een nieuw effect of bericht voor teamgenoten, zet het hier dan bij en in de test.
+- **Doffe klanken door de muur** (Tom, 31-12-2026, `HV_DOF`): wie bij het rad staat hoort heel zacht zijn slagen, vuur en grondklap, en een plof als hij na een sprong landt,
+  zodat hij je kan lokken. Geen voetstappen. Wie erin zit meldt het (`hvDofStap`, bericht `hvd`), wie buiten staat speelt het door een laagdoorlaatfilter (`hvDof`).
 
 ## Assets
 
