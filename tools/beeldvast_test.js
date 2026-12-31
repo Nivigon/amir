@@ -1,6 +1,7 @@
 // Het vaste beeld (BEELDVAST): iedereen ziet in Co-op evenveel van de map en de grenzen liggen overal op dezelfde plek, op elk venster en op
 // volledig scherm. Een map wordt een keer geladen (solo Co-op) en daarna op vijf schermen nagemeten. Ongeveer een halve minuut per map.
-//   node tools/beeldvast_test.js [--kaart dye,toren,ishmul,raid,karavaan,heist,arena] [--shots map]      exitcode 1 bij een misser
+// Met --hyena ook: een hyena blijft na zijn uitval in beeld en in het level.
+//   node tools/beeldvast_test.js [--hyena] [--kaart dye,toren,ishmul,raid,karavaan,heist,arena] [--shots map]      exitcode 1 bij een misser
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..'), opt = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
@@ -20,7 +21,7 @@ const srv = http.createServer((q, r) => { const p = path.join(ROOT, decodeURICom
     await page.evaluate(k => { mpWijzig(() => { pvp.inst.modus = 'coop'; pvp.inst.kaart = k; }); mpStart(); }, kaart);
     await page.waitForFunction(() => pvp && pvp.coop && running && !laadWacht, null, { timeout: 200000 });
     await page.evaluate(() => { godMode = true; pvp.coop.fase = 'wacht'; pvp.coop.klok = 1e9; for (const q of MPC_LIJSTEN) q.l().length = 0; });
-    let eerst = null;
+    let eerst = null; await page.evaluate(() => { window.__s = world - 700; });
     for (const [w, h] of SCHERMEN){
       await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(1200);
       const m = await page.evaluate(() => { const r = cv.getBoundingClientRect(); return { l: Math.round(endWall()), r: Math.round(cliffAt().wall), breed: Math.round(W / viewZoom()), hoog: Math.round(H / viewZoom()), maat: +nowScale().toFixed(4),
@@ -28,6 +29,21 @@ const srv = http.createServer((q, r) => { const p = path.join(ROOT, decodeURICom
       const { past, scherp, ...rest } = m, sl = JSON.stringify(rest); eerst = eerst || sl;
       meld(sl === eerst && m.vorm === 1.78 && past && scherp, kaart + ' op ' + w + 'x' + h + ': ' + JSON.stringify(m));
       if (shots) await page.screenshot({ path: path.join(shots, 'beeldvast_' + kaart + '_' + w + 'x' + h + '.png') });
+    }
+    if (process.argv.includes('--hyena')){                // een hyena rent na zijn uitval door, maar blijft in beeld en in het level (HY_OMKEER)
+      for (const [naam, f] of [['midden', 0.5], ['links bij de grens', 0], ['rechts bij de grens', 1]]){
+        const u = await page.evaluate(async f => { const l = endWall() + 200, r = cliffAt().wall - 200, x = f === 0.5 ? window.__s : l + (r - l) * f; world = x; ph = vloerBij(x, 0); await new Promise(o => setTimeout(o, 1500));
+          for (const q of MPC_LIJSTEN) q.l().length = 0;
+          mpcNaMaak(mpcMaak({ k: 'hyena', hard: false }, x + (f === 0 ? 420 : -420), 1, 0), { k: 'hyena' }, null);
+          const T = { storm: 0, om: 0, buiten: 0, dicht: 1e9, min: 1e9, max: -1e9 }; let vs = ''; const t0 = performance.now();
+          while (performance.now() - t0 < 14000){ await new Promise(o => requestAnimationFrame(o)); invuln = 9; const h = hyenas.find(h => h.state !== 'dood' && h.state !== 'gone'); if (!h) continue;
+            const half = W / 2 / viewZoom(), cam = randAan() ? Math.min(world + camVoorNu(), randCam()) : world + camVoorNu();
+            if (Math.abs(h.x - cam) > half) T.buiten++;
+            if (h.state === 'storm' && vs !== 'storm') T.storm++; if (vs === 'storm' && h.state !== 'storm'){ T.om++; T.dicht = Math.min(T.dicht, Math.round(Math.abs(h.x - world))); }
+            vs = h.state; T.min = Math.min(T.min, Math.round(h.x)); T.max = Math.max(T.max, Math.round(h.x)); }
+          return { ...T, x: Math.round(world), l: Math.round(endWall()), r: Math.round(cliffAt().wall) }; }, f);
+        meld(u.storm > 0 && u.om > 0 && !u.buiten && u.min > u.l && u.max < u.r, kaart + ', hyena ' + naam + ': ' + JSON.stringify(u));
+      }
     }
     await page.close();
   }

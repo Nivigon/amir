@@ -39540,7 +39540,7 @@ const beeldSoepel = () => beeldModus === 'soepel' || autoSoepel || telLichtNu ||
 // eenheid, dus niet meer alleen de scherpte). Zo zijn ook de huizen, de grenzen en alles wat met de vensterhoogte meeschaalde overal
 // gelijk. Een scherm met een andere vorm krijgt een donkere rand (body.vastbeeld). Niet in de sandbox en de Maker, en niet op een telefoon
 // (de aanraakknoppen rekenen met het echte scherm).
-const BEELDVAST = { w: 1280, h: 720, aan: true };
+const BEELDVAST = { w: 1244, h: 700, aan: true };   // 700: zo hoog als een laptopvenster, de maat waarop alles is afgesteld (net als vasteMaat van The Broken Tower)
 function beeldVast(){ return BEELDVAST.aan && !sandbox && !touchOn(); }
 function beeldDpr(r){ return dprCap() * (beeldVast() && r.width > 1 ? r.width / BEELDVAST.w : 1); }
 let beeldVastNu = '';
@@ -84132,11 +84132,11 @@ const HY_ENTER = 260;          // zo ver buiten beeld komt hij opzetten
 const HY_EDGE = 150;           // en zo ver blijft zijn opkomstplek van een ravijnrand vandaan
 const HY_LEAVE = 420;          // en zo ver voorbij de rand is hij weg
 // Omkeren (level.hyOmkeer, de norm voor nieuw werk; Co-op, Co-op solo, de Maker en de sandbox): na zijn uitval rent een
-// hyena niet het level uit maar draait hij net buiten beeld om en komt opnieuw dreigen. Loopt hij eerder ergens tegenaan
+// hyena niet het level uit maar draait hij om en komt opnieuw dreigen, sinds 31-12-2026 binnen het beeld (Tom). Loopt hij eerder ergens tegenaan
 // (een kei, een ravijnrand, de klifwand), dan blijft hij daar al staan en draait hij om. Zonder het veld de oude manier.
-const HY_OMKEER = 90;          // zo ver buiten de rand van het beeld draait hij om
+const HY_OMKEER = 250;         // zo ver voor de rand van het beeld draait hij om: het lijf en het vooruitkijken van de camera (CAM.voor) passen erin, en hij is ruim voorbij zijn dreigafstand
 function hyOmkeerAan(){ return sandbox ? sbHyOmkeer : !!(level && level.hyOmkeer); }
-function hyBuitenRand(gap){ return gap > W * 0.5 / viewZoom() + (hyOmkeerAan() ? HY_OMKEER : HY_LEAVE); }
+function hyBuitenRand(gap){ return gap > W * 0.5 / viewZoom() + (hyOmkeerAan() ? -HY_OMKEER : HY_LEAVE); }
 // de bek is tijdens de storm de raakzone: canvaspixels vanaf het canvasmidden in
 // de kijkrichting, en boven de grondlijn. Laag genoeg om overheen te springen.
 const HY_BITE = { from: 60, to: 100, low: 150, high: 250 };
@@ -84459,7 +84459,7 @@ function updateHyena(s, dt, plats, cliff){
       if (hyZiet){ hySet(s, 'komen'); s.zMis = 0; }
       else {
         s.face = -naarJe; s.show = 'loop';
-        if (hyOmkeerAan() && hyBuitenRand(gap)){ s.show = 'dreigen'; return; }   // met omkeren: net buiten beeld blijft hij wachten
+        if (hyOmkeerAan() && hyBuitenRand(gap)){ s.show = 'dreigen'; return; }   // met omkeren: aan de rand van het beeld blijft hij wachten
         hyMove(s, -naarJe * HY_WALK_SPD * dt, plats, cliff, false);
         hyAnim(s, dt, HY.fps.loop, HY.n.loop, false);
         if (hyBuitenRand(gap)) s.state = 'gone';
