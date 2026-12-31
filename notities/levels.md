@@ -191,6 +191,10 @@ De velden met een langere uitleg staan in `notities/velden.md`; hieronder kort.
    alleen de nieuwe savanne vegetatie (`acacia*`, `baobab_*`, `dood_*`, `struik_a/b/c`, `gras_a/b/c`), nooit de
    oude grond of oude planten. Dat geldt op verzoek van de opdrachtgever (30-11-2026) voor elk nieuw level en
    elk nieuw testlevel. Sinds 26-12-2026 heeft elk echt savannelevel de kleigrond; alleen de oudere testlevels houden de oude grond.
+   **Alles wat groeit, groeit uit de grond** (Tom, 31-12-2026): een savannelevel krijgt `plantVoet: true` (`PLANTVOET`, zie "de voet
+   van een plant" in `notities/wegwijzers.md`). Leg de lage strook `gras_c` nooit voor een stam (dan komt de boom onder het gras vandaan),
+   zet geen plant op de rand van een terras, en laat een lagere laag onder een hogere ophouden, niet op dezelfde x. `levelcheck.py`
+   let hierop (`op de grond`). Loop na het bouwen het hele level af op het volle scherm: elke voet, elke terrasrand.
    Hutten en de stukken van The Raid krijgen daar vanzelf voetdecor (graspollen op sommige hoeken van de voet en los gras
    over de grond, `VOETDECOR`): zet dus niet zelf een rand gras of stenen langs de voet van een gebouw, dat maakt van de
    rechte naad een nieuwe lijn (op verzoek, 04-12-2026; zie "het voetdecor" in `notities/wegwijzers.md`).
