@@ -225,9 +225,18 @@ in `mentor_spoor.json` en `gids.json` (en in die van The Spear en The Blind Stri
   `gids.json` weg: draai dan `gids_draai.py` opnieuw, voor `gids_timing.py`.
 - Open: tussen rennen en inzakken zit geen tussenbeeld.
 
-### De gele speer (29-12-2026)
+### Clanrood (31-12-2026)
 
-De gids heeft in al zijn animaties dezelfde speer: de Mkuki-speer met een geel lint, in het geel van zijn sjaal (Tom: dat past beter bij zijn
+De gids draagt nu diep nachtblauw met een rode sjaal, sjerp, kralen en speerlint, het rood van Amir: zo hoort hij zichtbaar bij de
+Mkuki (Tom koos het uit drie kleuren op een spelbeeld). Dit vervangt Indigo Sage met saffraan en het gele lint.
+
+- `tools/gids_clanrood.py` kleurt de kant-en-klare vellen om, ook die in `klein/`. Draai hem als allerlaatste: `gids_bouw.py`,
+  `gids_uiterlijk.py` en `gids_draai.py` maken de vellen nog in indigo en geel. Een vel dat al om is slaat hij over.
+- De vorm, de ankers en `gids.json` zijn niet veranderd.
+
+### De eigen speer (29-12-2026)
+
+De gids heeft in al zijn animaties dezelfde speer: de Mkuki-speer met een lint in de kleur van zijn sjaal (eerst geel, sinds 31-12-2026 rood; Tom: dat past beter bij zijn
 outfit, dit is zijn standaard). `tools/gids_speer.py` maakt hem uit Amirs speer (`design/tutorial/gids/bron/speer.png`), `gids_bouw.py` zet hem in.
 
 - Ook in de rol is hij te zien, net als bij Amir. In de clip houdt de gids daar niets vast; `SPEER_ROL` zegt per rolframe waar zijn hand is,
