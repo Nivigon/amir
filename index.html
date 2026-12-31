@@ -51969,7 +51969,7 @@ function stadBak(im, w, h, f, sx = 0, sy = 0, sw = null, sh = null){
   return c;
 }
 const stadBakken = {};
-function stadGebakken(key, maak){ return stadBakken[key] || (stadBakken[key] = maak()); }
+function stadGebakken(key, maak){ return stadBakken[key] || vwKlaar(stadBakken[key] = maak()); }
 // de verte van de stad volgt het uitzicht (stadVerte in SCENES): de kleur van de nevel, de straat onder de voorste
 // achterrij en hoe donker de huizen in de verte zijn (donker x de donker van de rij). Zonder veld de stad overdag.
 // sleutel gaat mee in de naam van alles wat met die nevel voorgebakken wordt, zodat een ander uitzicht opnieuw bakt.
@@ -53671,7 +53671,7 @@ function stadVerteStrookTeken(R, voet, f0, seed, rand, off, i0, i1){
   if (!vast || S.f0 !== f0 || i0 < S.ia || i1 > S.ib){
     const stap = STAD_VERTE.groep.stap * STAD_VERTE.groep.s * f0, marge = Math.ceil(W * STROOK.marge / stap);
     S = stadVerteStrook = stadVerteStrookMaak(R, f0, seed, rand, Math.max(rand ? rand.k : -Infinity, i0 - marge), i1 + marge);
-    S.sl = sl; S.level = level;
+    S.sl = sl; S.level = level; vwKlaar(S);
   }
   const d = S.d, pas = v => Math.round(v * d) / d;
   const sx = pas(off + S.u0), sy = pas(voet - S.boven);
@@ -54757,7 +54757,7 @@ function stadRijStrookTeken(rij, R, seed, f0, hw, stap, m0, off, voet, groundY, 
     S.rust = S.rustF === f0 ? S.rust + 1 : 0; S.rustF = f0;
     if (S.rust >= STROOK.rust || Math.abs(f0 / S.f0 - 1) > 0.2) bak = true;
   }
-  if (bak){ S = stadStroken[rij] = stadRijStrookMaak(rij, R, seed, f0, hw, stap, m0, van != null ? Math.max(van, v0 - marge) : v0 - marge, v1 + marge); S.van = van; }
+  if (bak){ S = stadStroken[rij] = stadRijStrookMaak(rij, R, seed, f0, hw, stap, m0, van != null ? Math.max(van, v0 - marge) : v0 - marge, v1 + marge); S.van = van; vwKlaar(S); }
   const q = f0 / S.f0, d = S.d;
   // op hele schermpixels, zodat de strook niet nog een keer verschaald wordt
   const pas = v => Math.round(v * d) / d;
@@ -71858,7 +71858,7 @@ function vhaBeeld(La, laag, i, q, V, A){
     const im = vhaIm(q.s); if (!imgReady(im)) return null;
     const f = q.b ? q.b * A / im.naturalWidth : q.hoog ? q.hoog * A / im.naturalHeight : q.k * A / VHA.px * (im._bron || 1), w = im.naturalWidth * f, h = im.naturalHeight * f * (q.plat || 1);
     maak(w, h).drawImage(im, 0, 0, w, h);
-    vhaTint(c, vhaNevel(La, q, V)); c.links = 0; vhaBak.set(key, c); return c;
+    vhaTint(c, vhaNevel(La, q, V)); c.links = 0; vhaBak.set(key, c); return vwKlaar(c);
   }
   const hs = q.h || q, [, soort, n, kl, ramen, doeken, plint] = hs, S = VHA.huis[soort], im = vhaIm(S[0]);
   if (!imgReady(im) || (ramen || []).some(r => r && !imgReady(vhaIm('raam_' + r))) || (doeken || []).some(d => !imgReady(vhaIm('gordijn/' + d[0])))) return null;
@@ -71876,7 +71876,7 @@ function vhaBeeld(La, laag, i, q, V, A){
   }
   vhaTint(c, { ...vhaNevel(La, { kl: VHA.kleur[kl], plint }, V), f });
   if (V.nacht) rm.forEach((r, j) => { if (stadNachtHash(24, i, j, n) < 0.45 * V.nacht) stadVerteRaamGloed(g, r[0] * f, r[1] * f, r[2] * f, r[3] * f, (1 - La.nevel) * V.nacht); });
-  c.links = 44 * f; vhaBak.set(key, c); return c;
+  c.links = 44 * f; vhaBak.set(key, c); return vwKlaar(c);
 }
 function vhaLijn(q, La, laag, i, V, A, x, y){        // een waslijn op een dak of over een steeg
   const [x1, y1, x2, y2] = q.lijn, n = q.w.length, b = x2 - x1, yu = u => y1 + (y2 - y1) * u + 0.32 * u * (1 - u);
@@ -71884,7 +71884,7 @@ function vhaLijn(q, La, laag, i, V, A, x, y){        // een waslijn op een dak o
   if (q.paal){ ctx.lineWidth = 0.025 * A; ctx.beginPath(); for (const [p, r] of [[x1, y1], [x2, y2]]){ ctx.moveTo(x(p), y(r - 0.02)); ctx.lineTo(x(p), y(r + 0.39)); } ctx.stroke(); }
   q.w.forEach((k, j) => {
     const key = laag + 'l' + k; let c = vhaBak.get(key);
-    if (!c){ const s = vhStofBeeld(k); if (!s) return; c = document.createElement('canvas'); c.width = Math.round(A * 0.5 * s.width / s.height); c.height = Math.round(A * 0.5); c.getContext('2d').drawImage(s, 0, 0, c.width, c.height); vhaTint(c, vhaNevel(La, { d: 0.95, z: 0.8 }, V)); vhaBak.set(key, c); }
+    if (!c){ const s = vhStofBeeld(k); if (!s) return; c = document.createElement('canvas'); c.width = Math.round(A * 0.5 * s.width / s.height); c.height = Math.round(A * 0.5); c.getContext('2d').drawImage(s, 0, 0, c.width, c.height); vhaTint(c, vhaNevel(La, { d: 0.95, z: 0.8 }, V)); vhaBak.set(key, c); vwKlaar(c); }
     const u = (j + 0.7) / (n + 0.4), h = q.h * (j % 2 ? 1 : 0.85), w = h * c.width / c.height * 1.2; ctx.drawImage(c, x(x1 + b * u - w / 2), y(yu(u)), w * A, h * A);
   });
   ctx.lineWidth = Math.max(1, 0.015 * A); ctx.beginPath(); for (let j = 0; j <= 16; j++) ctx[j ? 'lineTo' : 'moveTo'](x(x1 + b * j / 16), y(yu(j / 16))); ctx.stroke();
@@ -109252,7 +109252,7 @@ function laadNodig(k){ (laadGebruik || (laadGebruik = new Set())).add(k); }
 function laadNieuw(){ laadGebruik = new Set(); }
 function laadVrij(){
   if (sandbox || !level || !laadGebruik) return;
-  if (!level.stad) stadStroken = [];               // de voorgetekende huizenrijen (stadRijStrookTeken), zo'n 30 MB
+  if (!level.stad){ stadStroken = []; VW.set = null; }// de voorgetekende huizenrijen (stadRijStrookTeken), zo'n 30 MB
   const nodig = k => !!laadGebruik && laadGebruik.has(k);
   for (const k in snk) if (!nodig('slang:' + k)) delete snk[k];
   if (scpGeladen && !nodig('scp')){ scp.walk.length = 0; scp.charge.length = 0; scp.curl.length = 0; scp.dood.length = 0; scpGeladen = false; }
@@ -124809,7 +124809,7 @@ function tintAlsPlaat(c, nog, zet){
 // wat op de oude platen voorgebakken is opnieuw laten bakken
 function tintWis(){
   for (const k in stadBakken) delete stadBakken[k];
-  stadStroken = []; stadStrookLevel = null; stadDoorgangCache.clear();
+  stadStroken = []; stadStrookLevel = null; VW.set = null; stadDoorgangCache.clear();
 }
 const tintNiet = k => /luifel|gordijn|raam_luiken|^voet$|^riet$|^doek$|^achterBeeld_/i.test(k) || /^aq[A-Z]/.test(k) || k === 'fontein_castellum';   // voet: de kruiken en de stenen; riet en doek: de kramen met hun potten; achterBeeld: het landschap achter de stad (eigen kleuren); aq: het aquaduct houdt zijn oker
 // de vooraf gebakken plaat (tools/tint_bak.py): naast het origineel in een map tint_<soort>/, voor de grote en de
@@ -125742,7 +125742,7 @@ function mpcVersiesAan(){
 }
 function mpcVersieZet(v){
   if (!MPC_VERSIE.lagen[v] || !level) return;
-  mpcVersieNu = v; mpcFakSc = 0;
+  mpcVersieNu = v; mpcFakSc = 0; vwNeem(v);
   const K = mpcKaart();
   level.lagen = (K.lagen && K.lagen[v]) || MPC_VERSIE.lagen[v];   // een map met een eigen uitzicht per versie (The Raid: de savanne bij avond)
   // een map met vaste fakkels (The Raid): die van het level, tegen de muren, in elke versie
@@ -125761,9 +125761,51 @@ function mpcVersieNaWinkel(){
 }
 // de host: een andere versie, en de gasten laten weten
 function mpcVersieWissel(v){
-  mpcVersieZet(v || mpcVersieKies(mpcVersieNu));
+  const straks = pvp && pvp.coop && pvp.coop.volgVersie; if (pvp && pvp.coop) pvp.coop.volgVersie = null;
+  mpcVersieZet(v || (straks && straks !== mpcVersieNu ? straks : mpcVersieKies(mpcVersieNu)));
   mpcWachtWakker = mpcWachtTrek(mpcVersieNu);          // een nieuwe nacht: slaapt de wacht op de galerij?
   pvpZend({ t: 'cv', v: mpcVersieNu, ws: mpcWachtWakker ? 1 : 0 });
+}
+// ---- het nieuwe uitzicht vooraf klaar (VW) ----
+// Wisselt de map van dag naar nacht, dan moet alles in de verte (wolken, paleis, huizenrijen) in een nieuwe kleur gebakken
+// worden. Dat gebeurde in een of twee beelden en gaf een hapering (Ishmul 0,7 seconde, testlog 29-12-2026). Nu kiest de host de
+// nieuwe versie al zodra de ronde voor de wissel klaar is (C.volgVersie, naar de gasten met 'cs'), en maakt iedereen hem tijdens de
+// winkel en de pauze klaar: vwStap tekent de verte met het nieuwe uitzicht in een leeg vak, en stopt zodra er een ding gebakken is
+// (vwKlaar gooit VW.stop), dus hooguit een ding per keer. De huizenrijen en de hof hebben maar een plek (stadStroken, stadVerteStrook,
+// vhaBak): die van straks liggen in VW.set tot de wissel (vwNeem). VW.aan = false geeft de oude weg terug.
+const VW = { aan: true, elke: 5, rust: 40, stop: { vw: true }, bezig: false, set: null, tel: 0, klaar: 0 };   // elke: om de zoveel beelden een ding; rust: zoveel beelden wachten als alles klaar is; klaar: hoeveel er vooraf gemaakt zijn (test)
+function vwKlaar(c){ if (VW.bezig){ VW.klaar++; throw VW.stop; } return c; }
+function vwRuil(S){                                  // de plekken voor het uitzicht verwisselen met die in S
+  let t = stadStroken; stadStroken = S.stroken; S.stroken = t; t = stadStrookLevel; stadStrookLevel = S.strookLevel; S.strookLevel = t;
+  t = stadVerteStrook; stadVerteStrook = S.verte; S.verte = t; t = vhaBak; vhaBak = S.vha; S.vha = t; t = vhaSleutel; vhaSleutel = S.vhaSl; S.vhaSl = t;
+}
+function vwNeem(v){ const S = VW.set; VW.set = null; if (S && S.v === v && S.level === level) vwRuil(S); }
+// de host: is de volgende ronde een wissel, dan de versie nu al kiezen
+function vwKies(C){
+  if (C.volgVersie || C.ep || (pvp.regels.coop.winkelNa && !wcKaart()) || C.ronde < 1 || C.ronde % MPC_VERSIE.elke !== 0) return;
+  const v = mpcVersieKies(mpcVersieNu); if (v !== mpcVersieNu) C.volgVersie = v;
+}
+function vwStap(){
+  const C = pvp && pvp.coop; if (!VW.aan || !C || !level || !level.stad || arnAan()) return;
+  if (C.fase !== 'winkel' && C.fase !== 'naarWinkel' && C.fase !== 'wacht') return;
+  if (pvp.host) vwKies(C);
+  const v = C.volgVersie || C.winkelVersie, K = mpcKaart(); if (!v || v === mpcVersieNu || !MPC_VERSIE.lagen[v]) return;
+  if (--VW.tel > 0) return; VW.tel = VW.elke;
+  let S = VW.set; if (!S || S.v !== v || S.level !== level) S = VW.set = { v, level, stroken: [], strookLevel: null, verte: null, vha: new Map(), vhaSl: '' };
+  const oud = [world, level.lagen, stadAchterRand, stadAchterCam, stadAchterZoom, stadAchterRijen], d0 = ctxDiepte;
+  // tijdens het bezoek staat de camera ergens anders: reken met de plek waar iedereen straks weer de straat op gaat
+  if (C.fase === 'winkel' && !rmKaart()) world = wcKaart() ? wcP().brug : mpStarts()[pvpStartSlot()];
+  vwRuil(S); ctx.save(); ctx.beginPath(); ctx.rect(0, 0, 0, 0); ctx.clip(); VW.bezig = true;
+  try {
+    level.lagen = (K.lagen && K.lagen[v]) || MPC_VERSIE.lagen[v];
+    const g = H * 0.82 + camY + touchLift();         // zoals in loop
+    if (!binnenNu()){ stadAchter(sceneCfg(), g - camY * 0.72, g); stadPleinWandTeken(g, nowScale(), W / 2, () => false); }
+    VW.tel = VW.rust;                                // alles klaar: af en toe nog kijken, want je loopt
+  } catch (e){ if (e !== VW.stop) throw e; }
+  finally {
+    VW.bezig = false; while (ctxDiepte > d0) ctx.restore(); vwRuil(S);
+    [world, level.lagen, stadAchterRand, stadAchterCam, stadAchterZoom, stadAchterRijen] = oud;
+  }
 }
 // de x van een gevel schuift mee met de schaal, dus de fakkels opnieuw zetten als die verandert
 function mpcFakkelsStap(){
@@ -127307,6 +127349,7 @@ function mpCoopStap(rdt, dt){
   wardLaadStap(rdt);                                // het amulet dat ik laad: de host trekt die soort vaker (mpcRonde)
   mpcDeurStap(dt);
   if (marktNu()) marktStap();                       // het marktplein: Ready bij de poort (MARKT)
+  vwStap();                                         // het uitzicht van na de wissel alvast klaarmaken (VW)
   hinderStap(rdt);                                  // de regie van een hinderlaag (zie "de hinderlaag")
   if (C.fase !== 'uit') mpcSymboolStap();
   mpcWinkelOpStap(rdt);                             // dood in de Water Court of de winkel: vanzelf weer op
@@ -127317,7 +127360,7 @@ function mpCoopStap(rdt, dt){
       C.zendT = Math.max(0, C.zendT + 1 / (pvpRelay() ? PVP_RELAY.hz : MPC.hz));   // doorlopen, zoals de 's' hierboven
       const alles = C.sleutelT <= 0; if (alles) C.sleutelT = MPC.sleutel;
       mpcStandZend(alles);
-      if (alles) pvpZend({ t: 'cs', r: C.ronde, s: C.score, k: C.kills, f: C.fase, v: mpcVersieNu, ws: mpcWachtWakker ? 1 : 0, ri: pvp.run || undefined, rd: raidNetUit(), ab: C.fase === 'arena' ? arnBresNu : undefined });
+      if (alles) pvpZend({ t: 'cs', r: C.ronde, s: C.score, k: C.kills, f: C.fase, v: mpcVersieNu, nv: C.volgVersie || undefined, ws: mpcWachtWakker ? 1 : 0, ri: pvp.run || undefined, rd: raidNetUit(), ab: C.fase === 'arena' ? arnBresNu : undefined });
     }
   } else { mpcVolgStap(rdt); mpTerugBewaar(rdt); }
   mpCoopHud();
@@ -127539,7 +127582,7 @@ function mpCoopOntvang(m){
   }
   if (m.t === 'cb'){ pvpBanner(m.b, m.d, !!m.pr); if (m.b === JAS_ALARM.tekst || jasMeldIs(m.b)) jasAlarm(); return true; }   // het alarm van de spionnen ook bij de gast, ook bij de sabotage
   if (m.t === 'cs'){ if (!pvp.host){ C.ronde = m.r; C.score = m.s; C.kills = m.k; if (m.f !== 'uit') C.fase = m.f; if (m.ri) pvp.run = m.ri;
-                                      if (m.v && m.v !== mpcVersieNu) mpcVersieZet(m.v); if (m.ws != null) mpcWachtWakker = !!m.ws; if (m.rd) raidNetIn(m.rd); if (m.ab != null && amCoop() && C.arena) arnBresNu = m.ab; } return true; }
+                                      if (m.v && m.v !== mpcVersieNu) mpcVersieZet(m.v); C.volgVersie = m.nv || null; if (m.ws != null) mpcWachtWakker = !!m.ws; if (m.rd) raidNetIn(m.rd); if (m.ab != null && amCoop() && C.arena) arnBresNu = m.ab; } return true; }
   if (m.t === 'cv'){ if (!pvp.host){ mpcVersieZet(m.v); mpcWachtWakker = !!m.ws; } return true; }
   if (m.t === 'ceind'){ mpcEindToon(m.e); return true; }
   if (m.t === 'rematch'){ pvp.rematch[m.p] = true; mpCoopRematchKijk(); return true; }
