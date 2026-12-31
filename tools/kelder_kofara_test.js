@@ -68,7 +68,7 @@ async function start(b, eigen, level, w, h){
       zeg((await zak()).n === 1 && await p.evaluate(() => !vhnS.poort), 'poort: het begin van het level telt als bezoek', await zak());
       const r = await p.evaluate(() => { const bew = localStorage.getItem(VHP.sleutel), s = vhpStart, l = vhpLaad, raak = []; let i = 0; vhpStart = () => raak.push(i); vhpLaad = () => {}; for (; i < 20000; i++) vhpBezoek(); vhpStart = s; vhpLaad = l; localStorage.setItem(VHP.sleutel, bew); return { raak: raak.length, minstens: Math.min(...raak.slice(1).map((x, k) => x - raak[k])) }; });
       zeg(r.raak === 400 && r.minstens > 15, 'poort: 400 keer op 20000 bezoeken, nooit kort na elkaar', r);
-      await p.click('#kelderpoort'); await p.waitForFunction(() => vhnS.poort && vhnS.poort.t > 1, null, { timeout: 40000 });
+      await p.click('#kelderpoort'); await p.waitForFunction(() => vhnS.poort && vhnS.poort.t > 0.5, null, { timeout: 40000 });
       zeg(await p.evaluate(() => vhnS.poort.gezien && Math.abs(vhkA(world) - VKELDER.aankomst) < 0.1), 'poort: de knop zet Amir op de trap en start de scene');
       const vraag = () => p.evaluate(() => { const P = vhnS.poort; P.t = 30; vhpPraat(); const m = praatKeusOpties.map(o => o.naam).join(); praatKeusDicht(); return m; });
       zeg(/gate/.test(await vraag()), 'poort: wie hem zag zakken mag ernaar vragen');
@@ -76,12 +76,12 @@ async function start(b, eigen, level, w, h){
       // het gesprek: doorvragen, laten gaan en weglopen, laten gaan en de winkel
       const zegt = r => p.waitForFunction(r => vhkZeg.t > 0 && new RegExp(r).test(vhkZeg.tekst), r, { timeout: 12000 }).then(() => true, () => false), kies = async t => { await p.waitForFunction(() => praatKeusAan, null, { timeout: 9000 }).catch(() => {}); await p.evaluate(t => { const i = praatKeusOpties.findIndex(o => o.naam === t); praatKies(i); }, t); };
       const begin = () => p.evaluate(() => { world = vhkX(5.6); ph = camFloor = 0; onGround = true; Object.assign(vhnS.poort, { t: 30, fase: null, dicht: false }); vhkZeg.t = 0; vhpPraat(); });
-      await begin(); await kies('Ask about the falling gate'); zeg(await zegt('^\\.\\.\\.ninety-one'), 'gesprek: hij mompelt');
+      await begin(); await kies('Ask about the falling gate'); await p.waitForTimeout(300); zeg(await p.evaluate(() => vhnS.poort.fase === 'blik' && vhkZeg.t <= 0 && !praatKeusAan), 'gesprek: hij kijkt en zegt niets');
       await p.waitForFunction(() => praatKeusAan, null, { timeout: 9000 }).catch(() => {}); zeg(await p.evaluate(() => document.querySelector('#praatkeus em').textContent === VHP.blik && praatKeusOpties.map(o => o.naam).join() === 'Repeat yourself,Leave it'), 'gesprek: de blik, met twee keuzes');
-      await kies('Repeat yourself'); zeg(await zegt('^Ninety steps') && await zegt('^Someone else'), 'gesprek: doorvragen geeft het antwoord');
+      await kies('Repeat yourself'); zeg(await zegt('^Ninety steps') && await zegt('^You tell me'), 'gesprek: doorvragen geeft het antwoord');
       await begin(); await kies('Ask about the falling gate'); await kies('Leave it'); await p.waitForTimeout(1200);
       zeg(await p.evaluate(() => vhkZeg.t <= 0 && vhnS.poort.fase === 'laat'), 'gesprek: na Leave it zwijgt hij zolang je blijft staan');
-      await p.evaluate(() => { world += 90; }); zeg(await zegt('^Ninety steps'), 'gesprek: loop je weg, dan zegt hij het toch');
+      await p.evaluate(() => { world += 90; }); zeg(await zegt('^Ninety steps'), 'gesprek: loop je weg, dan zegt hij het toch'); zeg(await p.waitForFunction(() => vhnS.poort.fase === 'klaar' && vhkZeg.t <= 0, null, { timeout: 9000 }).then(() => true, () => false) && await p.evaluate(() => vhkZeg.tekst === VHP.antwoord[0]), 'gesprek: en dan alleen de treden');
       await begin(); await kies('Ask about the falling gate'); await kies('Leave it'); await p.evaluate(() => vhpPraat()); await kies('Open shop'); zeg(await zegt('^Nothing for sale') && await zegt('^Ninety steps'), 'gesprek: of als de winkel dichtgaat');
       await p.evaluate(() => { window.binnen = world; vhnBegin(); world = vhX(VKELDER.luik); ph = vhHofH(); }); await p.waitForTimeout(300);
       await p.evaluate(() => { vhpZakWeg({ n: 9, op: 10 }); world = binnen; ph = vhkGrond(world); }); await p.waitForFunction(() => !!vhnS.poort, null, { timeout: 5000 }).catch(() => {});
