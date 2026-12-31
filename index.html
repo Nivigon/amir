@@ -28991,7 +28991,7 @@ function torchVuur(){
   const T = FAKKEL.geluid.torch; let v = !dead && vsAan() && vaVuurAan() ? T.zelf : 0;
   if (mpCoopAan()) for (const p of pvpAnderen()){
     const g = mpVuurVan(p) && pvp.anders[p] && pvp.anders[p].g;
-    if (g && !g.d && typeof g.x === 'number' && !(Array.isArray(g.vv) && +g.vv[0] < 0.05)) v = Math.max(v, T.ander * Math.max(0, 1 - Math.abs(g.x - playerX()) / T.bereik));
+    if (g && !g.d && !hvGAnderWeg(g) && typeof g.x === 'number' && !(Array.isArray(g.vv) && +g.vv[0] < 0.05)) v = Math.max(v, T.ander * Math.max(0, 1 - Math.abs(g.x - playerX()) / T.bereik));
   }
   return v;
 }
@@ -31487,6 +31487,7 @@ function zhTeken(groundY, scale, cx){
   }
   zhPlantTeken(groundY, scale, cx);
   for (const z of zhLijst){
+    if (hvGDiep(z.x, z.h)) continue;
     const sx = cx + (z.x - world), voet = groundY - z.h * scale, tl = z.t - ZH.legT, te = z.t - zhUitT();
     if (z.vuur){ impAchter(z, sx, groundY, scale, cx); continue; }
     if (tl < 0) continue;
@@ -34313,7 +34314,7 @@ function vsKoolRuim(a, b, h, x0){
 function vsKoolStap(dt){
   for (let i = vsKool.length - 1; i >= 0; i--){
     const p = vsKool[i]; p.t += dt;
-    if (p.t > p.duur){ vsKool.splice(i, 1); continue; }
+    if (p.t > p.duur || hvGDiep(p.x, p.h)){ vsKool.splice(i, 1); continue; }   // of het ligt nog in de schuilplaats van de haven, en ik niet meer
     if (p.t < 0) continue;
     const uit = Math.min(1, (p.duur - p.t) / 0.8);
     if (!vfKan('grond') && Math.random() < dt * (p.t < 0.5 ? 30 : 7) * uit) vsVlam(Math.max(p.tl, Math.min(p.tr, p.x + (Math.random() * 2 - 1) * p.R)), p.h + 3, 0, (60 + Math.random() * 110) * (p.vuur.mega ? 1.5 : 1), ((p.t < 0.5 ? 17 : 8) + Math.random() * 8) * (p.vuur.mega ? 1.4 : 1), 0.24 + Math.random() * 0.2);
@@ -34863,20 +34864,21 @@ function vsAnderStap(){
   if (!mpCoopAan()) return;
   for (const p of pvpAnderen()){
     const g = mpVuurVan(p) && pvp.anders[p] && pvp.anders[p].g; if (!g) continue;
-    const q = vaVan(g.im), S = vsAnder[p] || (vsAnder[p] = {}), vol = shoveKlapVol(g.x || 0) * 0.7, spuwt = Array.isArray(g.vs) && !g.d;
-    if (spuwt && !S.spuwt){
+    const q = vaVan(g.im), S = vsAnder[p] || (vsAnder[p] = {}), vol = shoveKlapVol(g.x || 0) * 0.7, spuwt = Array.isArray(g.vs) && !g.d, stil = hvGAnderWeg(g);
+    if (spuwt && !S.spuwt && stil) hvDof('vuur');     // in de schuilplaats van de haven: geen straal, alleen dof door de muur
+    else if (spuwt && !S.spuwt){
       const nu = () => pvp && pvp.anders[p] && pvp.anders[p].g || {}; let doel = g.vs;
       vfSpuit({ van: p, hel: Array.isArray(g.vv) && !!g.vv[3], eind: 2, kan: () => Array.isArray(nu().vs) && !nu().d && !hvGAnderWeg(nu()), doel: () => (doel = Array.isArray(nu().vs) ? nu().vs : doel) });
       if (vol > 0.02) vgSpeel(!q ? 'spuw_kort' : q.set === 'spuwvol' ? 'spuw_lang' : q.set === 'spuw' ? 'spuw_kort' : 'terugsprong', undefined, 1, vol);
     }
     S.spuwt = spuwt;
-    if (q && (q.set === 'slag1' || q.set === 'slag2') && (S.set !== q.set || q.f < S.f) && vol > 0.02) vgSpeel('fakkel_zwaai', VG.piek, 1, vol);
+    if (!stil && q && (q.set === 'slag1' || q.set === 'slag2') && (S.set !== q.set || q.f < S.f) && vol > 0.02) vgSpeel('fakkel_zwaai', VG.piek, 1, vol);
     S.set = q ? q.set : null; S.f = q ? q.f : 0;
   }
 }
 // de rake klap of de stoot van een teamgenoot: de plof of het stof, en de klank
 function vsPlofVan(m){
-  const wie = m.p != null && pvpAnderNu(m.p); if (wie && hvGAnderWeg(wie)) return;   // hij zit in de geheime ruimte van de haven
+  if (hvGStil(m.p)) return;                         // hij zit in de geheime ruimte van de haven
   const x = +m.x || 0, h = +m.h || 0, kant = m.k === 1 ? 1 : -1, vol = shoveKlapVol(x);
   if (m.fx){ vlVonken(x, h, kant); if (vol > 0.02){ vgLaad(); vgSpeel('spuw_lang', undefined, 1, 0.8 * vol); } return; }   // hij stak zijn fakkel aan (de flex)
   if (m.st){ puffWorld(x, 10, kant * 260, 1.2, h + 0.35 * CHAR_H); if (vol > 0.02) houtRaak(0.5, 0.7 * vol); return; }
@@ -36233,7 +36235,7 @@ function kovuAnderenStap(){
   if (!pvp || !pvp.coop) return;
   for (const p of pvpAnderen()){
     const A = pvp.anders[p], m = A && (A.nu || A.g);
-    if (m && m.kw && !m.d && Number.isFinite(m.x)) kovuAnderen.push({ x: m.x, vloer: Number.isFinite(m.kv) ? m.kv : 0 });
+    if (m && m.kw && !m.d && !hvGAnderWeg(m) && Number.isFinite(m.x)) kovuAnderen.push({ x: m.x, vloer: Number.isFinite(m.kv) ? m.kv : 0 });
   }
 }
 // hoeveel vijanden er nu om hem heen staan die hem kunnen raken (kovuRaakt)
@@ -37871,7 +37873,7 @@ function ontwTeken(groundY, scale, cx){
   if (typeof pvp !== 'undefined' && pvp && pvp.coop && pvp.anders) for (const p in pvp.anders){
     if (+p === pvp.mij) continue;
     const g = pvpAnderNu(p); if (!g || !g.lk) continue;
-    for (const k of g.lk) if (ontwIsFakkel(k[4])) ontwFakkelTeken(cx + (k[0] - world), groundY - k[1] * scale, scale, k[3] || 0, k[4], true);
+    for (const k of g.lk) if (hvGDiep(k[0], k[1])) continue; else if (ontwIsFakkel(k[4])) ontwFakkelTeken(cx + (k[0] - world), groundY - k[1] * scale, scale, k[3] || 0, k[4], true);
     else ontwStokTeken(cx + (k[0] - world), groundY - k[1] * scale - CHAR_H * scale * 0.025, scale, k[3] || 0, k[2], 1, k[4] || '');
   }
 }
@@ -54677,7 +54679,7 @@ function koeStap(world, scale, dt){
   S.klap = atkFrame >= 0 || swFrame >= 0 || !!thr || !!vsKlap || (onGround && !S.grond); S.grond = onGround;
   S.vijandT -= dt; S.kijk = S.vijandT <= 0; if (S.kijk) S.vijandT = KOE.schrik.elk;   // tien keer per seconde om zich heen
   if (S.kijk && pvp && pvp.anders) for (const p in pvp.anders){
-    const g = pvpAnderNu(p); if (!g || g.x == null || g.d){ delete S.anders[p]; continue; }
+    const g = pvpAnderNu(p); if (!g || g.x == null || g.d || hvGAnderWeg(g)){ delete S.anders[p]; continue; }
     const o = S.anders[p] || (S.anders[p] = { x: g.x, h: 0, t: 0, ren: false }), nu = performance.now() / 1000;
     if (o.t) o.ren = Math.abs(g.x - o.x) / Math.max(0.02, nu - o.t) > 420;
     o.x = g.x; o.h = g.h || 0; o.t = nu;
@@ -64685,7 +64687,7 @@ function islotKleiAnderStap(dt){
     const A = islotA();
     if (k.x == null){ k.x = g.x; continue; }
     const dx = g.x - k.x; k.x = g.x;
-    if (Math.abs(dx) > A) continue;                 // een sprong in zijn stand (opstaan, een nieuwe plek): geen stap
+    if (Math.abs(dx) > A || hvGAnderWeg(g)) continue;   // een sprong in zijn stand (opstaan, een nieuwe plek), of verstopt in de haven: geen stap
     k.stap += Math.abs(dx);
     if (k.stap < A * 0.42) continue;
     k.stap = 0;
@@ -68287,7 +68289,7 @@ function wardkBorst(p, groundY, scale, cx){
     g = wardkMij && performance.now() - wardkMij.t < 250 ? wardkMij : {};
     sx = g.pcx != null ? g.pcx : cx + (playerX() - world); voet = g.voet != null ? g.voet : groundY - ph * scale;
   } else {
-    g = pvp && pvp.anders[p] && pvp.anders[p].g; if (!g || g.x == null) return null;
+    g = pvp && pvp.anders[p] && pvp.anders[p].g; if (!g || g.x == null || hvGAnderWeg(g)) return null;
     sx = cx + (g.x - world); voet = groundY - (g.h || 0) * scale;
   }
   const uv = wardkBorstUV(g.im);
@@ -71657,6 +71659,7 @@ let hvG = { fase: null, y0: null }, hvGZ = 0, hvGBeeld = null, hvGB = 3;   // hv
 const hvYH = y => (HAVEN.straat - y) * CHAR_H;
 function hvGWeg(){ return hvG.fase === 'bak' || hvG.fase === 'val'; }        // de haven tekent Amir zelf, achter de bak en de kade (hvGAmir), en hij staat vast (exeAmirWeg, amirVast)
 function hvGKamer(){ return hvG.fase === 'kamer'; }
+function hvGIn(){ const a = vhA(world) + HAVEN.nul, K = HAVEN.geheim.kamer; return a > K[0] - 0.6 && a < K[1] + 0.6 && ph < hvYH(HAVEN.geheim.top) + 20 && ph > hvGVloer() - 40; }   // sta ik nog in of vlak bij de ruimte
 function hvGVloer(){ return hvYH(HAVEN.geheim.vloer); }
 function hvGBinnen(x){ const a = vhA(x) + HAVEN.nul, K = HAVEN.geheim.kamer; return a > K[0] && a < K[1]; }
 function hvGSprong(){                                  // springen: uit de bak, zolang hij boven de kade hangt (uit: val niet meteen terug); in de ruimte springt hij gewoon, tot zijn hoofd bij het plafond is (hvGStap)
@@ -71668,8 +71671,9 @@ function hvGPlek(x, y, h){ hvG.x = x; hvG.y = y; hvG.r = h; world = vhX(x - HAVE
 function hvGStap(dt){
   const S = HAVEN.geheim, k = hvGKist(); if (k){ k.x = vhX(S.kist - HAVEN.nul); k.h = hvGVloer(); } if (!hvBakken[S.bak]) return; hvGNagel(hvBakPlek(S.bak));
   const zien = hvG.fase === 'val' && hvG.kant > 0 || hvGKamer() || hvG.fase === 'bak' && hvG.k != null && hvG.kant > 0; hvGZ = binnenBij(world) ? 0 : Math.max(0, Math.min(1, hvGZ + (zien ? 1 / 0.28 : -1 / 0.45) * dt));
-  if (dead){ hvG.fase = null; return; }
-  if (hvG.fase === 'kamer'){ if (binnenBij(world)){ hvG.fase = null; return; } const op = Math.max(0, Math.min(1, (ph - hvGVloer()) / ((S.vloer - S.balen[1]) * CHAR_H))), links = op > 0.98 ? S.berg[2] : S.val - 0.02 + (S.berg[1] - S.val + 0.02) * op;   // op de balen kan hij naar links, op de vloer staan ze in de weg
+  if (hvG.fase === 'kamer' && (!hvGIn() || binnenBij(world))) hvG.fase = null;   // opgestaan op een andere plek, of door het luik
+  if (dead){ if (hvG.fase !== 'kamer') hvG.fase = null; return; }   // dood in de ruimte: zijn lijf blijft achter de muur
+  if (hvG.fase === 'kamer'){ hvDofStap(dt); const op = Math.max(0, Math.min(1, (ph - hvGVloer()) / ((S.vloer - S.balen[1]) * CHAR_H))), links = op > 0.98 ? S.berg[2] : S.val - 0.02 + (S.berg[1] - S.val + 0.02) * op;   // op de balen kan hij naar links, op de vloer staan ze in de weg
     world = Math.max(vhX(links - HAVEN.nul), Math.min(vhX(S.kamer[1] - S.muur - HAVEN.nul), world)); const top = hvYH(S.top + S.kop); if (ph > top){ ph = top; if (pvh > 0) pvh = 0; } return; }
   if (binnenBij(world)){ hvG.fase = null; hvG.y0 = null; return; }
   if (hvG.fase === 'val'){ hvGVal(dt); return; }
@@ -71866,7 +71870,7 @@ function hvKlUit(){
 function hvGeluid(){                                 // elk beeld, ook in de pauze (dan is alles stil)
   const aan = hvAan() && running && !paused && !won && wantSound;
   if (!aan && !hvKl.lus) return; if (!hvAan()){ hvKlUit(); return; }
-  const ac = acLoopt(); if (!ac) return; hvKlLaad(ac); const G = HAVEN.geluid, B = hvKl.buf;
+  const ac = acLoopt(); if (!ac) return; hvKlLaad(ac); if (mpCoopAan()) hvDofLaad(ac); const G = HAVEN.geluid, B = hvKl.buf;
   if (!hvKl.lus){ if (!B.bak || !B.val || !B.rad) return;
     const L = hvKl.lus = { ac, uit: ac.createGain(), demp: ac.createBiquadFilter(), g: {}, s: {} }; L.uit.gain.value = 0; L.demp.type = 'lowpass'; L.demp.frequency.value = 18000; L.demp.connect(L.uit); L.uit.connect(ac.destination);
     for (const k in G.lus){ const g = L.g[k] = ac.createGain(), s = L.s[k] = ac.createBufferSource(); g.gain.value = 0; s.buffer = B[k]; s.loop = true; s.loopStart = 0.15; s.loopEnd = 0.15 + G.lus[k]; s.connect(g); g.connect(L.demp); s.start(0, 0.15); } }
@@ -71880,6 +71884,35 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) hvKlU
 function hvKlSpeel(k){                               // een los geluid, door dezelfde demping en afstand als de lussen
   const L = hvKl.lus; if (!L || !hvKl.buf[k] || hvKlVol(k) < 0.002) return;
   const s = L.ac.createBufferSource(), g = L.ac.createGain(); s.buffer = hvKl.buf[k]; s.playbackRate.value = 0.96 + Math.random() * 0.08; g.gain.value = hvKlVol(k); s.connect(g); g.connect(L.demp); s.onended = () => g.disconnect(); s.start();
+}
+// ---- de schuilplaats: doffe klanken door de muur (Co-op) ----
+// Zit een teamgenoot in de geheime ruimte, dan is er buiten niets van hem te zien (hvGAnderWeg). Horen mag wel een beetje (Tom, 31-12-2026): wie
+// bij het rad staat hoort heel zacht en dof zijn slagen, zijn vuur, zijn grondklap en de plof als hij na een sprong landt. Geen voetstappen.
+// Wie erin zit meldt het ('hvd', hvDofStap); wie buiten staat speelt het af (hvDof). f: de demping (Hz), bij: tot zo ver (Amir) van de ruimte
+const HV_DOF = { f: 380, bij: 5.5, rust: 0.14, land: 60, k: { land: ['bavland', 1.0], klap: ['houtraak', 1.5], duw: ['shove_duw', 1.3], vuur: ['vuur/spuw_lang', 1.6], slam: ['kooihitground', 1.5] } };
+let hvDofBuf = {}, hvDofT = 0, hvDofWas = {}, hvDofLog = null;
+function hvDofLaad(ac){
+  for (const k in HV_DOF.k) if (!hvDofBuf[k]){ hvDofBuf[k] = 'laadt'; const src = 'sounds/' + HV_DOF.k[k][0] + '.mp3';
+    fetch(src).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(b => ac.decodeAudioData(b)).then(b => { hvDofBuf[k] = b; }).catch(() => console.warn('ontbreekt: ' + src)); }
+}
+function hvDofVol(){                                 // 1 vlak voor de muur, 0 op HV_DOF.bij Amir; binnen in een gebouw niets
+  if (binnenNu()) return 0;
+  const K = HAVEN.geheim.kamer, a = vhA(world) + HAVEN.nul, ver = Math.max(0, HAVEN.rad.x - a, a - K[1]); return Math.max(0, 1 - ver / HV_DOF.bij) ** 1.5;
+}
+function hvDof(k){
+  const D = HV_DOF.k[k], vol = hvAan() && D ? hvDofVol() : 0; if (hvDofLog) hvDofLog.push([k, vol]);
+  if (!wantSound || laadWacht || vol < 0.03) return;
+  const ac = acLoopt(); if (!ac) return; hvDofLaad(ac); const buf = hvDofBuf[k]; if (!buf || buf === 'laadt') return;
+  const s = ac.createBufferSource(), a = ac.createBiquadFilter(), b = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = buf; s.playbackRate.value = 0.82 + Math.random() * 0.08;
+  a.type = b.type = 'lowpass'; a.frequency.value = b.frequency.value = HV_DOF.f; g.gain.value = D[1] * vol; s.connect(a); a.connect(b); b.connect(g); g.connect(ac.destination); s.onended = () => g.disconnect(); s.start();
+}
+// bij wie erin zit, elk beeld: begint er een slag, een duw of een worp, of landt hij na een sprong, dan horen de anderen het
+function hvDofStap(dt){
+  if (!mpCoopAan()) return;
+  const W_ = hvDofWas, nu = { slag: atkFrame >= 0 && !gkFase || swFrame >= 0, klap: vsKlap, duw: shoveA, worp: jav }; hvDofT -= dt;
+  const k = onGround && W_.top > HV_DOF.land ? 'land' : nu.duw && !W_.duw ? 'duw' : nu.slag && !W_.slag || nu.klap && nu.klap !== W_.klap || nu.worp && !W_.worp ? 'klap' : null;
+  nu.top = onGround ? 0 : Math.max(W_.top || 0, ph - hvGVloer()); hvDofWas = nu;
+  if (k && hvDofT <= 0){ hvDofT = HV_DOF.rust; pvpZend({ t: 'hvd', k }); }
 }
 // de knop Sound onder die van de steiger: een schuif per geluid en een voor het totaal, terwijl je speelt
 function hvMixZet(zien){
@@ -107778,7 +107811,7 @@ function loop(now){
     if (!exeAmirWeg()) ardhiHeelTeken(pcx, pbox.t, scale, groundY, cx);   // een leven terug: de druppel uit de vijand, de puntjes naar Amir (ARDHI)
     if (!exeAmirWeg()) for (const p of wardDrupen) ardhiHeelTeken(pcx, pbox.t, scale, groundY, cx, p);   // een kill voor het amulet (WARD): klein, in zijn kleur
     for (const k in ardhiHeelAnder){               // en die van een teamgenoot, naar zijn Amir (Co-op, bericht 'ah')
-      const g = pvp && pvpAnderNu(+k); if (!g) continue;
+      const g = pvp && pvpAnderNu(+k); if (!g || hvGAnderWeg(g)) continue;
       ardhiHeelTeken(cx + (g.x - world), groundY - (g.h + CHAR_H) * scale, scale, groundY, cx, ardhiHeelAnder[k]);
     }
     wardkTeken(groundY, scale, cx);                // de krachten van het amulet, uit de borst van wie het draagt (WARDK)
@@ -121592,7 +121625,7 @@ const pvpNu = () => performance.now() / 1000;
 // de vijandstand bevestigd heeft (vAk). Een gast heeft er een, naar de host (slot 0). Elk bericht draagt het slot van wie
 // het maakte (`p`); de host zet het zelf op wat binnenkomt (een gast kan niet voor een ander spreken) en stuurt wat de
 // andere gasten ook moeten weten door (MP_DOOR), en een bericht voor een gast (`naar`) alleen naar die. Zie notities/pvp.md.
-const MP_DOOR = new Set(['s', 'ls', 'broek', 'huid', 'wapen', 'wapkit', 'wapok', 'naam', 'titel', 'bom', 'bomy', 'rek', 'symPak', 'zh', 'bn', 'wkklaar', 'rematch', 'gk', 'blokK', 'kivpraat', 'kivweg', 'shaniweg', 'shanivoorraad', 'isl', 'islm', 'isls', 'ah', 'gs', 'db', 'wk', 'kivklaar', 'shvK', 'vk', 'vp', 'tkalPak', 'lkal', 'lkalPak', 'ltas', 'ltasPak', 'sham', 'shamKeus', 'shamStop', 'shamSkip']);
+const MP_DOOR = new Set(['s', 'ls', 'broek', 'huid', 'wapen', 'wapkit', 'wapok', 'naam', 'titel', 'bom', 'bomy', 'rek', 'symPak', 'zh', 'bn', 'wkklaar', 'rematch', 'gk', 'blokK', 'kivpraat', 'kivweg', 'shaniweg', 'shanivoorraad', 'isl', 'islm', 'isls', 'ah', 'gs', 'db', 'wk', 'kivklaar', 'shvK', 'vk', 'vp', 'hvd', 'tkalPak', 'lkal', 'lkalPak', 'ltas', 'ltasPak', 'sham', 'shamKeus', 'shamStop', 'shamSkip']);
 function pvpGasten(){ return pvp ? Object.keys(pvp.peers).map(Number).filter(p => p !== 0) : []; }
 function pvpRelay(){ return !!pvp && Object.values(pvp.peers).some(pe => pe.conn.relay); }
 function pvpPeerNieuw(conn, p){
@@ -124357,7 +124390,7 @@ function kijkerStap(){
   dead = true; lives = 0; neer = null; fell = false; jump = null; pvh = 0; onGround = true; hurt = 0; shake = 0;
   if (!pvp.coop) return;
   const p = kijkerNaar(), g = p != null && pvp.anders[p].g;
-  if (g && Number.isFinite(g.x)){ world = g.x; ph = g.h || 0; }
+  if (g && Number.isFinite(g.x)){ const o = hvGKijk(p); world = o.x; ph = o.h; }
 }
 function kijkerZend(){
   if (pvp.zendT > 0) return;
@@ -125207,6 +125240,7 @@ function pvpLosTeken(groundY, scale, cx){
     const l = +k !== pvp.mij && pvp.anders[k].ls;
     if (!l) continue;
     for (const [x, h, zij, b] of l){
+      if (hvGDiep(x, h)) continue;
       const sx = cx + (x - world), gy = groundY - h * scale;
       if (sx < -W || sx > W / viewZoom() + W) continue;
       ctx.save();
@@ -125274,6 +125308,25 @@ function pvpRigBeeld(p, rigS, speer){
 }
 // een andere Amir, zijn speer, en (in het Duel) of zijn steek, zwaai of worp mijn Amir raakt
 function hvGAnderWeg(g){ return g.vb === 1 || g.vb === 2 && !hvGKamer(); }   // hij zit in de bak of achter de muur (hvG): alleen wie er ook zit ziet hem
+// hetzelfde met zijn nummer. Alles wat van een teamgenoot te zien of te horen is vraagt dit eerst: niets mag verraden dat hij daar zit
+function hvGStil(p){ const g = pvp && p != null && p !== pvp.mij && pvpAnderNu(p); return !!g && hvGAnderWeg(g); }
+// voor de vijanden: wie in de schuilplaats zit, zien ze niet (mpcDoel)
+function hvGVerstopt(p){ if (!hvAan()) return false; if (p === pvp.mij) return hvGKamer(); const g = pvpAnderNu(p); return !!g && g.vb === 2; }
+// ligt dit in de schuilplaats, onder de steiger achter de muur, terwijl ik er zelf niet in zit (een speer, een stok)?
+function hvGDiep(x, h){ return hvAan() && !hvGKamer() && hvGBinnen(x) && h < hvYH(HAVEN.geheim.balen[1] - 0.015); }   // de balen liggen maar net lager dan de steiger
+// wie meekijkt met een teamgenoot ziet niet waar hij zich verstopt: de camera blijft waar hij het laatst te zien was
+function hvGKijk(p){
+  const A = pvp.anders[p], g = A.g; if (!hvGAnderWeg(g)){ A.open = { x: g.x, h: g.h || 0 }; return A.open; }
+  return A.open || (A.open = { x: g.x, h: 0 });
+}
+// de berichten van een teamgenoot die alleen een beeld of een klank zijn. Zit hij verstopt, dan blijven ze weg; de grondklap wordt een doffe dreun
+const HV_STIL = new Set(['shvK', 'vp', 'blokK', 'gk', 'gs', 'ah', 'wk', 'db', 'vk', 'isl']);
+function hvGBericht(m){
+  if (m.t === 'hvd'){ if (hvGStil(m.p)) hvDof(m.k); return true; }
+  if (!HV_STIL.has(m.t) || m.k === 'mirrors' || m.k === 'klei' || !hvGStil(m.p)) return false;
+  if (m.t === 'gk') hvDof('slam');
+  return true;
+}
 function pvpTekenEen(p, g, groundY, scale, cx, pbox, hitBy){
   if (hvGAnderWeg(g)) return;
   g = pvpStand(p, g);
@@ -126908,7 +126961,7 @@ function mpcDoel(o, k){
   const afst = (x, h) => Math.abs(o.x - x) + Math.abs(oh - h) * 1.5 + (anders(x, h) ? MPC_NIVEAU.straf : 0);
   let best = null, bd = Infinity, nd = null;
   const c = [];                                      // wie hij kan kiezen, voor de aggro van Reinier
-  const kijk = (p, x, h) => { const d = afst(x, h) + (islotMirAan(p) ? 1e6 : 0); c.push({ p, d }); if (d < bd){ bd = d; best = p; } if (p === o.mpDoel) nd = d; };   // ISLOT: liever wie hij ziet
+  const kijk = (p, x, h) => { const d = afst(x, h) + (islotMirAan(p) || hvGVerstopt(p) ? 1e6 : 0); c.push({ p, d }); if (d < bd){ bd = d; best = p; } if (p === o.mpDoel) nd = d; };   // ISLOT: liever wie hij ziet
   if (!dead) kijk(0, world, ph);
   for (const p of pvp.spelers) if (p !== 0 && mpcGastDoel(p)){ const g = pvpAnderNu(p); kijk(p, g.x, g.h); }
   if (best == null) return 0;
@@ -128154,7 +128207,7 @@ function mpcKijkFadeTeken(){
 function mpCoopCam(){
   if (!mpCoopAan() || !dead) return null;
   const k = mpcKijkNu();
-  return k === 'zelf' || k == null ? null : pvp.anders[k].g.x;
+  return k === 'zelf' || k == null ? null : hvGKijk(k).x;
 }
 // De hoogte bij het meekijken (updateCamera): de vloer waar de teamgenoot op staat. Een sprong telt niet mee (de camera hupt niet),
 // een val wel, net als bij je eigen Amir. Vlak voor en tijdens het donker worden van een overgang (mpcKijkCam) blijft het beeld
@@ -128163,7 +128216,7 @@ let mpcKijkH = null;                                // { p, x, vloer, fade }
 function mpcKijkHoogte(){
   const x = pvp ? mpCoopCam() : null;
   if (x == null || kvCamX(world) !== null || hinderCamX() !== null) return mpcKijkH = null;
-  const p = mpcKijkNu(), h = pvp.anders[p].g.h || 0, F = mpcKijkFade, was = mpcKijkH;
+  const p = mpcKijkNu(), h = hvGKijk(p).h, F = mpcKijkFade, was = mpcKijkH;
   const nieuw = !was || was.p !== p || Math.abs(x - was.x) > W;   // een ander, of hij ging een deur door: mpcKijkCam kiest dit beeld of het zwart wordt
   if (F && !F.gewisseld) return { houd: true };
   const v = vloerBij(x, h), staat = v != null && Math.abs(h - v) < 3;
@@ -128317,6 +128370,7 @@ function leibandTeken(groundY, scale, cx){
 // de berichten van Co-op
 function mpCoopOntvang(m){
   const C = pvp.coop; if (!C) return false;
+  if (hvAan() && hvGBericht(m)) return true;        // een teamgenoot in de schuilplaats van de haven: niets te zien, hooguit een doffe klank
   if (m.t && m.t.startsWith('mis')){ misOntvang(m); return true; }   // de Mystery Mission (MIS)
   if (m.t && m.t.startsWith('arn') && arnOntvang(m)) return true;   // de arena van Co-op (ARN_COOP)
   if (m.t === 'v'){ if (!pvp.host) pvpNetIn(pvpNetVan(0), 'v', m, mpcStandLees); return true; }   // in de speelbuffer (zie "de netcode")
