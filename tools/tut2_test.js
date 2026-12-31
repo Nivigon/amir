@@ -5,6 +5,7 @@
 //   node tools/tut2_test.js --shots map   bij elk nieuw station en elke golf een schermafdruk
 //   node tools/tut2_test.js --een         de golven een voor een (zonder op een dubbele zwaai te wachten)
 //   node tools/tut2_test.js --weg         bij de eerste slang loopt hij weg van de gids: de slang moet toch komen
+//   node tools/tut2_test.js --vanaf 14    begin bij dit station (14: de speerval)
 //   node tools/tut2_test.js --kwijt       de eerste worp expres te ver: de gids moet een nieuwe speer geven
 'use strict';
 const fs = require('fs');
@@ -48,7 +49,7 @@ function speler(opties){
     if (!m || !m.spoor){ return; }
     if (m.i !== B.station){ B.station = m.i; B.sindsT = B.t; B.log.push(['station', m.i, B.t.toFixed(1), Math.round(world)]); B.shot++; }
     if (opties.debug && Math.round(B.t * 60) % 60 === 0) B.log.push(['dbg', B.t.toFixed(0), Math.round(world), m.fase, JSON.stringify(m.eis), Object.keys(keys).filter(k=>keys[k]).join('+'), facing, spear, spearX && Math.round(spearX), jav && (jav.state + '@' + Math.round(jav.x) + '/' + Math.round(jav.h)), !!thr, keys['f'], B.fT, snakes.map(s => s.state + '@' + Math.round(s.x) + '/' + s.side).join(' ')]);
-    if (B.t - B.sindsT > 60){ B.fout = 'vast in station ' + m.i + ' fase ' + m.fase + ' op x ' + Math.round(world); B.klaar = true; return; }
+    if (B.t - B.sindsT > 60){ B.fout = 'vast in station ' + m.i + ' fase ' + m.fase + ' op x ' + Math.round(world) + ' (deel ' + m.deel + ', eis ' + JSON.stringify(m.eis) + ', speer ' + spear + ' ' + (spearX == null ? '-' : Math.round(spearX)) + ', worp ' + (jav ? jav.state + ' ' + Math.round(jav.x) : '-') + ', kijkt ' + facing + ', slag ' + atkFrame + ', doelen ' + rolDoelen.map(d => Math.round(d.x) + '/' + Math.round(d.duwV || 0)).join(' ') + ')'; B.klaar = true; return; }
     if (m.terugI != null && m.terugI !== B.terug){ B.terug = m.terugI; B.log.push(['speer terug', B.t.toFixed(1), Math.round(spearX)]); }
     if (m.golf && m.golf.n !== B.golf){ B.golf = m.golf.n; B.log.push(['golf', m.golf.n, B.t.toFixed(1)]); B.shot++; }
     if (B.fT > 0 && --B.fT === 0){ dispatchEvent(new KeyboardEvent('keyup', { key: 'f' })); keys['f'] = false; wachtF = 40; return; }
@@ -87,6 +88,8 @@ function speler(opties){
       if (Math.abs(world - spearX) > 20){ toets(world > spearX ? 'ArrowLeft' : 'ArrowRight', true); return; }
       toets('ArrowLeft', false); toets('ArrowRight', false); tik('e'); wachtF = 30; B.plekI = -1; return;
     }
+    // over het zegel terwijl de speer er nog niet zat: terug en nog een keer
+    if (st && st.eis === 'ontwijk' && m.fase === 'wacht' && !m.eis.ontwijk && !rol && level.speervallen[0].st === 'wand'){ if (world < -4900) B.terugVal = true; if (world > -4650) B.terugVal = false; if (B.terugVal){ toets('ArrowLeft', false); toets('ArrowRight', true); return; } toets('ArrowRight', false); }
     // de speerval: trilt hij, dan rollen (de rol is 0,6 s onkwetsbaar)
     const val = level.speervallen && level.speervallen[0];
     if (val && val.st === 'tril' && val.t > 0.6 && !rol && Math.abs(world - val.x) < 900){ tik('v'); wachtF = 30; return; }
@@ -164,6 +167,11 @@ function speler(opties){
   await page.evaluate(() => { setLevel(1, TUT_LEVELS); runReset(); beginPlay('normal'); });
   await page.waitForTimeout(800);
   await page.evaluate(speler, { een: args.includes('--een'), debug: args.includes('--debug'), kwijt: args.includes('--kwijt'), weg: args.includes('--weg') });
+  if (args.includes('--vanaf')){                             // meteen naar een later station
+    await page.waitForFunction(() => mentor && mentor.spoor && !laadWacht, null, { timeout: 60000 });
+    await page.evaluate(i => { const m = mentor, S = m.def.stations; let k = -1; for (let j = 0; j < i; j++) if (S[j].seg != null) k = S[j].seg;
+      Object.assign(m, { rust: k, seg: -1, i, fase: 'wacht', eis: {}, t: 0, stemI: -1 }); world = mentorX() + 150; spear = spearFound = true; spearX = null; }, Number(args[args.indexOf('--vanaf') + 1]));
+  }
   if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
   let shot = 0;
   for (;;){
