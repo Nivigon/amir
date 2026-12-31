@@ -11,6 +11,7 @@ import os, glob
 import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
+from multiprocessing import Pool
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SETS = ['run', 'slag', 'flinch', 'idle', 'idle_in', 'walk', 'schouder_sta']
@@ -33,14 +34,17 @@ def maak(pad):
     for k in range(3): a[..., k] = np.where(blad, np.interp(t, x, HOUT[:, k]), a[..., k])
     return Image.fromarray(a.round().astype('uint8')), int(kern.sum())
 
+def een(f):
+    s, naam = f.split('/')[-2], os.path.basename(f)
+    im, n = maak(f)
+    for basis, k in ((ROOT, 1), (ROOT + '/klein', 0.5)):
+        doel = f'{basis}/enemies/bandiet_hout/{s}'; os.makedirs(doel, exist_ok=True)
+        uit = im if k == 1 else im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
+        # volle kleur als webp: met een palet van 256 kleuren werd zijn jas korrelig, en als png is het vier keer zo groot
+        uit.save(f'{doel}/{naam[:-4]}.webp', quality=90, method=4)
+    return n, naam
+
 if __name__ == '__main__':
-    for s in SETS:
-        leeg = []
-        for f in sorted(glob.glob(f'{ROOT}/enemies/bandiet/{s}/*.png')):
-            im, n = maak(f)
-            if not n: leeg.append(os.path.basename(f))
-            for basis, k in ((ROOT, 1), (ROOT + '/klein', 0.5)):
-                doel = f'{basis}/enemies/bandiet_hout/{s}'; os.makedirs(doel, exist_ok=True)
-                uit = im if k == 1 else im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
-                uit.quantize(256, method=Image.Quantize.FASTOCTREE).save(f'{doel}/{os.path.basename(f)}', optimize=True)
-        print(s, 'klaar', 'zonder blad: ' + ' '.join(leeg) if leeg else '')
+    alle = [f for s in SETS for f in sorted(glob.glob(f'{ROOT}/enemies/bandiet/{s}/*.png'))]
+    with Pool(3) as p: uit = p.map(een, alle, 4)
+    print(len(alle), 'beelden klaar, zonder blad:', ' '.join(naam for n, naam in uit if not n) or 'geen')
