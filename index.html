@@ -2425,6 +2425,7 @@
   /* een ability die je net leert (LEER): de kaart midden boven, met stralen erachter; daarna vliegt het teken naar zijn vak op de actiebalk */
   #leerkaart{position:absolute;left:50%;top:4%;width:340px;margin-left:-170px;z-index:6;display:none;flex-direction:column;align-items:center;text-align:center;pointer-events:none;color:#f5e8cd}
   #leerkaart.on{display:flex}
+  #leerkaart.zij{left:75%}   /* de gids staat hoog (op de rots): de kaart ernaast, niet over zijn tekst */
   #leerkaart .lkstraal{position:absolute;left:50%;top:78px;width:420px;height:420px;margin:-210px 0 0 -210px;border-radius:50%;opacity:.55;
     background:repeating-conic-gradient(from 0deg,rgba(255,214,110,.5) 0 9deg,transparent 9deg 24deg);-webkit-mask:radial-gradient(circle,#000 12%,transparent 62%);mask:radial-gradient(circle,#000 12%,transparent 62%)}
   #leerkaart small{position:relative;font:700 13px Archivo,"Helvetica Neue",Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#ffe08a;text-shadow:0 2px 4px #000}
@@ -9823,7 +9824,7 @@ const TUT_2 = {
       { zeg: 'Now both. Push him back, then stab at once. [F] [F]', vrij: true, tot: -2300, eis: 'popDuwSteek',
         nog: 'Get close. Push [F], then stab [F].', worpZeg: 'Do not throw it. Push, then stab.', nogSpeer: 'Pick it up. [E]',
         seg: 1, ok: 'Push. Stab. That keeps you alive in a crowd.', okDuur: 2.4, kijk: false },
-      { leer: 'zwaai', zeg: ['Snakes stay low. Your stab goes over them.', 'So use the low sweep. Crouch and swing. [DOWN] [F]'],
+      { leer: 'zwaai', leerZij: true, zeg: ['Snakes stay low. Your stab goes over them.', 'So use the low sweep. Crouch and swing. [DOWN] [F]'],
         eis: 'zwaai', nog: 'Hold [DOWN], then press [F].', ok: 'Again.' },
       { zeg: 'Lower. Wider. [DOWN] [F]', eis: 'zwaai', nog: 'Hold [DOWN], then press [F].', ok: 'That will cut.' },
       { zeg: ['Two now. One from each side.', 'The low sweep cuts both ways. Wait until both are close.'],
@@ -41957,7 +41958,7 @@ function leerStap(m, st, dt){                                // waar: de kaart s
     leerEl.querySelector('small').textContent = tz('New ability');
     leerEl.querySelector('b').textContent = tz(L.naam); leerEl.querySelector('span').textContent = tz(L.tekst);
     leerEl.querySelector('.lkbord div').innerHTML = L.toets.map((k, i) => (L.houd && i === L.toets.length - 1 ? tz('hold') + ' ' : '') + '<kbd>' + k + '</kbd>').join(' ');
-    leerEl.className = 'on'; leerKlank();
+    leerEl.className = 'on' + (st.leerZij ? ' zij' : ''); leerKlank();
   }
   const was = m.leerT; m.leerT += dt;                        // alles loopt op de klok van het spel, dus pauze houdt de kaart ook stil
   const [straal, kop, teken, bord] = leerEl.children;
@@ -41968,7 +41969,7 @@ function leerStap(m, st, dt){                                // waar: de kaart s
   else {
     if (was < LEER.duur){                                    // het vak komt erbij, nog leeg, en het teken vliegt erheen
       m.leerKomt = st.leer; balkHud(); if (v && v.el) v.el.classList.add('komt');
-      teken.style.transform = 'none'; leerEl.className = 'on vlieg';
+      teken.style.transform = 'none'; leerEl.classList.add('vlieg');
       const p = teken.getBoundingClientRect(), q = v && v.el && v.el.getBoundingClientRect();
       m.leerNaar = q && q.width ? [q.left + q.width / 2 - p.left - p.width / 2, q.top + q.height / 2 - p.top - p.height / 2, q.width / p.width] : null;                         // geen vak (de worp en de rolworp): de kaart vervaagt
     }
@@ -41997,7 +41998,7 @@ function leerKlank(){
   });
 }
 // ---- de tekstwolk: wat hij zegt, met de toetsen als knopjes erin ----
-const MENTOR_TOETS = { LEFT: '←', RIGHT: '→', UP: '↑', DOWN: '↓', SHIFT: 'Shift', SPACE: 'Space', V: 'V', E: 'E', F: 'F' };
+const MENTOR_TOETS = { LEFT: '←', RIGHT: '→', UP: '↑', DOWN: '↓', SHIFT: 'Shift', SPACE: 'Space', V: 'V', E: 'E', F: 'F', Q: 'Q' };
 function mentorTekstNu(){
   const m = mentor, st = mentorStation();
   if (m.faalT > 0){                                         // de grap, en de uitleg blijft eronder staan

@@ -45,7 +45,7 @@ const srv = http.createServer((q, r) => { const p = path.join(ROOT, decodeURICom
         meld(await p.evaluate(() => mentor.leerT == null && !!mentorTekstNu()), naam + ': eerst praat de gids, nog zonder kaart (' + id + ')');
         await p.waitForFunction(() => mentor.leerT > 1, null, { timeout: 20000 });
         const K = await p.evaluate(id => ({ aan: leerEl.className, naam: leerEl.querySelector('b').textContent, goed: tz(LEER[id].naam), wolk: mentorTekstNu() }), id);
-        meld(K.aan === 'on' && K.naam === K.goed && !!K.wolk && !(await vakken()).includes(id) && await p.evaluate(id => !leerMag(id), id), naam + ': de kaart "' + K.naam + '", zijn tekst staat erbij en het vak is er nog niet');
+        meld(/^on( zij)?$/.test(K.aan) && K.naam === K.goed && !!K.wolk && !(await vakken()).includes(id) && await p.evaluate(id => !leerMag(id), id), naam + ': de kaart "' + K.naam + '", zijn tekst staat erbij en het vak is er nog niet');
         if (uit) await p.screenshot({ path: path.join(uit, id + '_' + taal + '.png') });
         await p.waitForFunction(() => mentor.leerI === mentor.i, null, { timeout: 20000 }); await p.waitForTimeout(200);
         const N = await p.evaluate(id => ({ weg: leerEl.className === '', wolk: mentorTekstNu(), mag: leerMag(id), vak: BALK.some(v => v.id === id) }), id);

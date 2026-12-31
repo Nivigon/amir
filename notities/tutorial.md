@@ -397,15 +397,22 @@ Test: `node tools/slangles_test.js [uitmap]`.
 
 ### Een ability leren (LEER, 31-12-2026)
 
-Een station met `leer: '<id van het vak in BALK>'` laat eerst de kaart `#leerkaart` zien (`LEER.duur` 2,9 s), dan vliegt het teken naar zijn
-vak op de actiebalk. Tot dat moment staat het vak er niet (`leerZiet`) en zwijgt de gids; Amir kan gewoon lopen. Alles loopt op de klok van het spel
-(`leerStap` in `mentorUpdate`). Nu: `rol` (The First Hunt), `zwaai` en `worp` (The Spear), `stof`, `fullcircle` en `rolworp` (The Blind Strike). Full
+Een station met `leer: '<id van het vak in BALK>'` laat de kaart `#leerkaart` zien (`LEER.duur` 2,9 s) op het moment dat de gids
+de ability noemt (Tom, 31-12-2026: eerst zijn tekst, dan de ability). `leerPlek` zoekt dat woord in `zeg`: `leerBij` op het station, anders de eerste
+naam uit `LEER_NAAM`; hoe ver hij is volgt uit de duur van zijn stem. Zijn volgende regel wacht tot de kaart weg is. Dan vliegt het teken naar zijn
+vak op de actiebalk. Tot dat moment staat het vak er niet (`leerZiet`); Amir kan gewoon lopen. `leerZij` zet de kaart naast het midden (de gids op de rots). Alles loopt op de klok van het spel
+(`leerStap` in `mentorUpdate`). Nu: `rol` (The First Hunt), `zwaai`, `worp` en `kalebas` (The Spear), `stof`, `fullcircle` en `rolworp` (The Blind Strike). Full
 Circle heeft alleen in de les een vak; de worp en de rolworp hebben er geen (net als in het spel), daar vervaagt de kaart (`icoon` in `LEER`).
 Tot de kaart geweest is doet de ability niets (`leerMag`, in `rolStart`, `thrPress`, `zwaaiNu`, `stofStart`, `rolWorpDruk` en `fcModus`): vasthouden
 om te gooien is dan een gewone steek. `balkNiet` in een level verbergt vakken die nog niet aan de beurt zijn. Doe je de ability, dan licht zijn
 vak op met zijn naam (`leerDeed`). In de tekstwolk krijgt elke naam uit `LEER_NAAM` een gouden balkje, ook de Nederlandse. Een nieuwe ability: een
 regel in `LEER`, het vak in `BALK`, `leer` op het station, zijn namen in `LEER_NAAM` en de teksten in `TAAL_NL`. Op de telefoon is er geen kaart.
-Test: `node tools/leer_test.js [uitmap]`.
+Test: `node tools/leer_test.js [uitmap] [--les 0, 1 of 2]`.
+
+**Drink potion** (`kalebas`, Q) leer je in The Spear bij de speerval. Tot dan staat het vak er niet. De gids laat je op het zegel stappen (eis `valRaak`,
+`rolDicht`: rollen kan nog niet) en de speer raakt je expres: dat kost hier echt een leven, ook al is de les `onsterfelijk`. Dan geeft hij je een
+kalebas (eis `drink`), en pas daarna doet hij de rol voor. `terugSchuif` schuift je rustig achter hem in plaats van met een sprong. Zijn nieuwe
+regels hebben nog geen stem.
 
 ### Full Circle in The Blind Strike (31-12-2026)
 
