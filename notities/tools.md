@@ -303,7 +303,7 @@ of je outfit in single player meegaat. Draai hem na een wijziging aan de shop, `
 
 ## Een deur bij elke uitgang: tools/binnendeur_test.js
 
-Loopt de kamers van Duka en Bibi Shani langs in Kofara, The Raid en Stad 24 en kijkt of er bij de uitgang een deur getekend wordt. Met een map erachter maakt hij schermbeelden.
+Loopt de kamers van Duka en Bibi Shani langs in Kofara, The Raid en Stad 24 en kijkt of E bij de deur naar buiten brengt en of die deur dan openstaat. Met een map erachter maakt hij schermbeelden.
 
 ## De outfits op kleur: tools/kleur_test.js
 
@@ -555,6 +555,9 @@ opstapjes tegen dat op de vlakke grond: breedte, hoogte per trede, schade, de ro
 
 `node tools/mptest.js --vuur gast --spelers 2` speelt hem samen: de lobby, zijn beelden, vlam en spuw bij de anderen, en zijn treffers, verkoolde grond,
 stoot en kills bij de host. Ook `host` of `host,gast`; `--deel vuur`, `kit`, `soorten` of `trap` (het vuur op de opstapjes van Ishmul) voor een deel. Eén tegelijk, met `--cb` past er een tweede naast.
+
+`node tools/uitzicht_vooraf_test.js [ishmul|dye|toren]` (een minuut per map) kijkt of het uitzicht van na een wissel (dag, nacht) in de winkel al klaargemaakt
+wordt (`VW`), ook bij een gast, of er bij de wissel niets meer te bakken is, en of het beeld gelijk is aan de oude weg.
 
 `node tools/vuur_licht_test.js [--cb] [--shots map]` (een halve minuut) kijkt of hij licht blijft: zijn bijgesneden beelden en schaduwen gelijk aan een
 vol doek, het geheugen van zijn doeken, geen hapering bij de Blast, ook niet na 12 s rust, en de vooraf klaargemaakte vlam (`VL.bak`) gelijk aan de opgebouwde. `--cb`: met het Chromebook-profiel.
