@@ -333,6 +333,7 @@
   #notvak{position:fixed;top:40px;right:6px;z-index:91;display:none;width:min(340px,92vw);box-sizing:border-box;background:rgba(20,14,8,.95);border:1px solid #c9a24a;
     border-radius:8px;padding:9px 11px;color:#f3e6c8;font:13px/1.3 sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.55)}
   #notvak.on{display:block}
+  #notvak.metopn{width:min(860px,94vw)}   /* met de opname: het hele scherm en de close-up naast elkaar */
   #notvak .sr{display:flex;gap:6px;margin-bottom:6px}
   #notvak .sr button{flex:1;background:#2a2016;color:#cdb98f;border:1px solid #6b5a3a;border-radius:5px;padding:4px;cursor:pointer;font:12px sans-serif}
   #notvak .sr button.aan{background:#c9a24a;color:#20160a;border-color:#c9a24a;font-weight:bold}
@@ -116016,7 +116017,8 @@ function noteLeeg(){
 addEventListener('online', () => noteLeeg());
 // ---- de opname van de designer: de laatste 15 seconden bij een notitie (OPN) ----
 // Een vinkje voor de designer (Settings en het pauzemenu, bewaard op het apparaat). Staat het aan, dan houdt het spel per getekend
-// beeld bij wat er met Amir gebeurt: de cijfers (OPN.velden) en een klein beeld van hem en wat er om hem heen staat (de tegels).
+// beeld bij wat er met Amir gebeurt: de cijfers (OPN.velden) en een klein beeld van dichtbij (de tegels), en tien keer per seconde het
+// hele scherm (OPN.ruim), want de reden vliegt of loopt vaak buiten de close-up.
 // T of Shift+T zet de opname stil; met de schuif zegt hij wanneer het was. Send stuurt de notitie met de tegels rond dat moment onder
 // de schermafdruk, en een regel {soort: 'opname'} naar de tester-log met alle cijfers ingepakt (gzip, base64) in `extra`. In de
 // Sheet staan die op het tabblad Opnames (een formule op de log, dus het Apps Script weet er niets van).
@@ -116025,16 +116027,17 @@ addEventListener('online', () => noteLeeg());
 var OPN = { key: 'amir.opname', aan: false, sec: 15, tb: 168, th: 112, kol: 24, rij: 30,   // de tegels: 720 stuks, 15 s op 48 fps
   breed: 2.7,                                      // zo breed (in Amirs lengte) is een tegel
   los: 0.3,                                        // zo ver (deel van de tegel) mag hij van het midden af
+  ruim: { b: 480, h: 270, kol: 12, rij: 13, om: 97, blad: 12, stap: 2 },   // het hele scherm: om de zoveel ms; zoveel gaan er mee, elke tweede (samen ruim 2 s)
   blad: 90, voor: 0.6,                             // zoveel tegels gaan mee met de notitie, en welk deel daarvan van voor het moment
   max: 42000,                                      // tekens in de Sheet: een cel houdt er 50.000, en de andere velden moeten er ook bij
   velden: ['t', 'x', 'h', 'cam', 'sx', 'sy', 'im', 'kijk', 'steek', 'duw', 'knock', 'glij', 'hurt', 'inv', 'stop', 'schok', 'levens', 'toets', 'js', 'zoom', 'v1', 'v1x', 'v2', 'v2x'],
-  l: [], n: 0, atlas: null, mx: null, my: null, teken: null, vast: false, moment: 0, fout: '' };
+  l: [], n: 0, atlas: null, rn: 0, rt: 0, ratlas: null, mx: null, my: null, teken: null, vast: false, moment: 0, fout: '' };
 function opnZet(aan){
   OPN.aan = !!aan && noteDesigner(); tlogZet(OPN.key, aan ? '1' : null);
-  if (!OPN.aan){ OPN.atlas = null; OPN.l = []; }
+  if (!OPN.aan){ OPN.atlas = OPN.ratlas = null; OPN.l = []; }
   for (const v of document.querySelectorAll('.opnvink')) v.checked = !!aan;
 }
-function opnLeeg(){ OPN.l = []; OPN.n = 0; OPN.mx = null; OPN.vast = false; OPN.teken = null; }
+function opnLeeg(){ OPN.l = []; OPN.n = OPN.rn = OPN.rt = 0; OPN.mx = null; OPN.vast = false; OPN.teken = null; }
 // vanuit het tekenen van Amir: het midden van zijn beeld en zijn voeten in pixels van het doek
 function opnVang(img, w, h, scale){
   if (OPN.vast) return;
@@ -116063,7 +116066,17 @@ function opnStap(now, jsMs){
     OPN.g.drawImage(cv, OPN.mx - b / 2, my - h / 2, b, h, tx, ty, OPN.tb, OPN.th);
     for (const q of OPN.l) if (q.tegel === tegel){ q.tegel = -1; break; }   // de oudste staat vooraan
   }
-  OPN.l.push({ t: now, tegel, r: [0, r1(px), r1(ph), r1(camEase !== null ? camEase : world), d ? r1(d.sx / DPR) : '', d ? r1(d.sy / DPR) : '', d ? d.im : '', facing,
+  // het hele scherm, passend in zijn vak
+  let ruim = -1; const Q = OPN.ruim;
+  if (now - OPN.rt >= Q.om){
+    OPN.rt = now;
+    if (!OPN.ratlas){ OPN.ratlas = document.createElement('canvas'); OPN.ratlas.width = Q.b * Q.kol; OPN.ratlas.height = Q.h * Q.rij; OPN.rg = OPN.ratlas.getContext('2d', { alpha: false }); }
+    ruim = OPN.rn++ % (Q.kol * Q.rij);
+    const f = Math.min(Q.b / cv.width, Q.h / cv.height), b = cv.width * f, h = cv.height * f, x = ruim % Q.kol * Q.b, y = Math.floor(ruim / Q.kol) * Q.h;
+    OPN.rg.fillStyle = '#000'; OPN.rg.fillRect(x, y, Q.b, Q.h); OPN.rg.drawImage(cv, x + (Q.b - b) / 2, y + (Q.h - h) / 2, b, h);
+    for (const q of OPN.l) if (q.ruim === ruim){ q.ruim = -1; break; }
+  }
+  OPN.l.push({ t: now, tegel, ruim, r: [0, r1(px), r1(ph), r1(camEase !== null ? camEase : world), d ? r1(d.sx / DPR) : '', d ? r1(d.sy / DPR) : '', d ? d.im : '', facing,
     atkFrame < 0 ? '' : (atkStok || (atkCombo ? 'combo' : atkMes ? 'mes' : 'steek')) + atkFrame, shoveA ? (shoveA.kort ? 'k' : 'd') + shoveA.i : swFrame >= 0 ? 'z' + swFrame : rol ? 'rol' : thr ? 'worp' : stofA ? 'stof' : jump || !onGround ? 'lucht' : '',
     Math.round(knock), Math.round(glij), r1(hurt), r1(invuln), r1(hitstop), r1(shake), lives, toets, r1(jsMs), d ? Math.round(d.px / DPR * 1000) / 1000 : '', wie(bij[0]), bij[0] ? Math.round(bij[0].x) : '', wie(bij[1]), bij[1] ? Math.round(bij[1].x) : ''] });
   while (OPN.l.length && now - OPN.l[0].t > OPN.sec * 1000) OPN.l.shift();
@@ -116071,12 +116084,12 @@ function opnStap(now, jsMs){
 // ---- in het vak van de notitie: meesturen of niet, en de schuif met het beeld van dat moment ----
 function opnBouw(el){
   const o = el.querySelector('.opn'), c = o.querySelector('canvas');
-  c.width = OPN.tb * 2; c.height = OPN.th * 2;
+  c.width = OPN.ruim.b + Math.round(OPN.ruim.h * OPN.tb / OPN.th) + 6; c.height = OPN.ruim.h;   // links het hele scherm, rechts van dichtbij
   o.querySelector('.geleden').oninput = e => { OPN.moment = -e.target.value; o.querySelector('.mee').checked = true; opnToon(); };
 }
 function opnOpen(mee){
   const o = noteEl.querySelector('.opn'), kan = OPN.aan && OPN.l.length > 10;
-  o.classList.toggle('on', kan); OPN.vast = true;
+  o.classList.toggle('on', kan); noteEl.classList.toggle('metopn', kan); OPN.vast = true;
   if (!kan) return;
   const z = o.querySelector('.geleden'), lang = (OPN.l[OPN.l.length - 1].t - OPN.l[0].t) / 1000;
   z.min = -lang.toFixed(2); z.max = 0; OPN.moment = Math.min(3, lang); z.value = -OPN.moment;
@@ -116088,28 +116101,32 @@ function opnBij(sec){                              // het beeld van zoveel secon
   return i;
 }
 function opnTegel(g, q, x, y, b, h){ if (q && q.tegel >= 0) g.drawImage(OPN.atlas, q.tegel % OPN.kol * OPN.tb, Math.floor(q.tegel / OPN.kol) * OPN.th, OPN.tb, OPN.th, x, y, b, h); }
+function opnRuim(g, q, x, y, b, h){ const Q = OPN.ruim; if (q && q.ruim >= 0) g.drawImage(OPN.ratlas, q.ruim % Q.kol * Q.b, Math.floor(q.ruim / Q.kol) * Q.h, Q.b, Q.h, x, y, b, h); }
+function opnRuimBij(t){ let w = null; for (const q of OPN.l) if (q.ruim >= 0 && (!w || Math.abs(q.t - t) < Math.abs(w.t - t))) w = q; return w; }   // het dichtste hele scherm
 function opnToon(){
   const o = noteEl.querySelector('.opn'), c = o.querySelector('canvas'), g = c.getContext('2d');
   g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height);
-  opnTegel(g, OPN.l[opnBij(OPN.moment)], 0, 0, c.width, c.height);
+  const q = OPN.l[opnBij(OPN.moment)], x = OPN.ruim.b + 6;
+  opnRuim(g, opnRuimBij(q.t), 0, 0, OPN.ruim.b, c.height); opnTegel(g, q, x, 0, c.width - x, c.height);
   o.querySelector('b').textContent = OPN.moment < 0.1 ? 'right now' : OPN.moment.toFixed(1) + ' seconds ago';
 }
-// wat er mee gaat: het doek voor de notitie (de schermafdruk en daaronder de tegels, met hun tijd voor of na het moment), en de regel in de log
+// wat er mee gaat: het doek voor de notitie (de schermafdruk, het hele scherm rond het moment en de tegels, met hun tijd voor of na het moment), en de regel in de log
 function opnKlaar(tekst){
   const o = noteEl.querySelector('.opn');
   if (!OPN.aan || !o.classList.contains('on') || !o.querySelector('.mee').checked || OPN.l.length < 2) return null;
   const L = OPN.l, i = opnBij(OPN.moment), t0 = L[i].t, eind = L[L.length - 1].t, oid = Math.random().toString(36).slice(2, 8), geleden = +OPN.moment.toFixed(1);
   const rij = L.filter(q => q.tegel >= 0), mid = rij.findIndex(q => q.t >= t0), van = Math.max(0, Math.min(rij.length - OPN.blad, (mid < 0 ? rij.length : mid) - Math.round(OPN.blad * OPN.voor)));
   const T = rij.slice(van, van + OPN.blad), k = 9, kop = noteFotoAan && noteDoek ? noteDoek : null, b = OPN.tb * k, kh = kop ? Math.round(kop.height * b / kop.width) : 0;
-  const doek = document.createElement('canvas'); doek.width = b; doek.height = kh + Math.ceil(T.length / k) * OPN.th;
+  const Q = OPN.ruim, alle = L.filter(q => q.ruim >= 0), m = alle.indexOf(opnRuimBij(t0)), R = [];
+  for (let j = -Math.round(Q.blad * OPN.voor); R.length < Q.blad && m + j * Q.stap < alle.length; j++) if (m + j * Q.stap >= 0) R.push(alle[m + j * Q.stap]);
+  const rk = 3, rb = b / rk, rh = Math.round(rb * Q.h / Q.b), th = kh + Math.ceil(R.length / rk) * rh;   // th: hier beginnen de tegels
+  const doek = document.createElement('canvas'); doek.width = b; doek.height = th + Math.ceil(T.length / k) * OPN.th;
   const g = doek.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, b, doek.height);
   if (kop) g.drawImage(kop, 0, 0, b, kh);
   g.font = 'bold 12px sans-serif'; g.textBaseline = 'top';
-  T.forEach((q, j) => {
-    const x = j % k * OPN.tb, y = kh + Math.floor(j / k) * OPN.th, s = Math.round(q.t - t0);
-    opnTegel(g, q, x, y, OPN.tb, OPN.th);
-    g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(x, y, 62, 15); g.fillStyle = q.t === t0 ? '#ffd257' : '#fff'; g.fillText((s > 0 ? '+' : '') + s + ' ms', x + 3, y + 2);
-  });
+  const tijd = (q, x, y) => { const s = Math.round(q.t - t0); g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(x, y, 62, 15); g.fillStyle = s === 0 ? '#ffd257' : '#fff'; g.fillText((s > 0 ? '+' : '') + s + ' ms', x + 3, y + 2); };
+  R.forEach((q, j) => { const x = j % rk * rb, y = kh + Math.floor(j / rk) * rh; opnRuim(g, q, x, y, rb, rh); tijd(q, x, y); });
+  T.forEach((q, j) => { const x = j % k * OPN.tb, y = th + Math.floor(j / k) * OPN.th; opnTegel(g, q, x, y, OPN.tb, OPN.th); tijd(q, x, y); });
   const info = Object.assign(tlogInfo(), { soort: 'opname', plek_x: Math.round(world), oid, tekst: tekst.slice(0, 300), geleden, fps: Math.round((L.length - 1) / Math.max(0.1, (eind - L[0].t) / 1000)), dpr: DPR }, OPN.fout ? { opnFout: OPN.fout } : null, mpCoopAan() ? tlogCoop() : null);
   opnPak(L.map(q => { const r = q.r.slice(); r[0] = Math.round(q.t - t0); return r; })).then(a => tlogStuur(Object.assign(info, { beelden: a.n, data: a.data }))).catch(() => tlogStuur(Object.assign(info, { opnFout: 'inpakken' })));
   return { oid, geleden, doek };

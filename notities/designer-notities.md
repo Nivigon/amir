@@ -28,10 +28,10 @@ Past de wachtrij niet in localStorage (zonder verbinding), dan valt de oudste fo
 Alleen voor de designer: het vinkje **Record my last 15 seconds** (onder Settings en in het pauzemenu, `.opnvink`, bewaard op het apparaat; staat
 eerst uit). Staat het aan, dan houdt het spel per getekend beeld bij wat er met Amir gebeurt: 24 getallen en woorden (`OPN.velden`: zijn plek in de
 wereld, de camera, waar hij op het scherm staat, welk frame, steek, duw, terugslag, toetsen, rekentijd, de twee dichtste vijanden) en een klein beeld
-van hem en wat eromheen staat. Shift+T zet de opname stil. Met de schuif kies je wanneer het was, met het beeld van dat moment erboven. Bij gewoon T
+van dichtbij. Tien keer per seconde komt daar het hele scherm bij (`OPN.ruim`), want de reden zit vaak buiten de close-up. Shift+T zet de opname stil. Met de schuif kies je wanneer het was, met het hele scherm en de close-up van dat moment erboven. Bij gewoon T
 staat hetzelfde in het vak, maar moet je **Send my last seconds** zelf aanzetten.
 
-Send stuurt twee dingen. De notitie krijgt 90 beelden rond het gekozen moment onder de schermafdruk (0 ms is het moment), en achter de tekst
+Send stuurt twee dingen. De notitie krijgt onder de schermafdruk twaalf keer het hele scherm (samen ruim 2 s) en 90 close-ups rond het gekozen moment (0 ms is het moment), en achter de tekst
 `[opname abc123, 3.3 s ervoor]`. Dat plaatje is groter dan een cel van de Sheet aankan, dus kijk via de link in `foto`. Alle cijfers gaan als regel
 met soort `opname` naar de tester-log, ingepakt in `extra`. Het tabblad **Opnames** haalt die regels daar met een formule uit (nieuwste bovenaan); aan
 het Apps Script verandert niets. Past het niet in een cel (`OPN.max`), dan vallen de beelden af die het verst van het moment liggen.

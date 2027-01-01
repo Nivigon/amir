@@ -23,9 +23,9 @@ const zeg = (ok, naam, uit) => { if (!ok) mis++; console.log((ok ? 'OK    ' : 'F
   await p.evaluate(() => { mpSoloOpen(); pvp.inst.modus = 'coop'; pvp.inst.kaart = 'dye'; mpStart(); });
   await p.waitForFunction(() => running && !laadWacht && pvp && pvp.coop && pvp.coop.ronde >= 1, null, { timeout: 120000 }); await p.waitForTimeout(1000);
   // wat het kost: de echte lus, om en om 2,5 s zonder en met. (Op eigen klok meten kan niet: wat niet op het scherm komt, tekent de browser niet)
-  const kost = await p.evaluate(async () => { const R = { zonder: [], met: [] }, s0 = opnStap; let n = 0; opnStap = (a, c) => { n++; s0(a, c); };
+  const kost = await p.evaluate(async () => { const R = { zonder: [], met: [] }, s0 = opnStap; let n = 0; opnStap = (a, c) => { n++; lives = 3; invuln = 9; s0(a, c); };   // hij mag hier niet doodgaan
     for (let r = 0; r < 3; r++) for (const k of ['zonder', 'met']){ OPN.aan = k === 'met'; await new Promise(o => setTimeout(o, 300)); n = 0; const t = Date.now(); await new Promise(o => setTimeout(o, 2500)); R[k].push(+((Date.now() - t) / n).toFixed(1)); }
-    opnStap = s0; OPN.aan = true; return R; });
+    opnStap = s0; OPN.aan = true; invuln = 0; return R; });
   zeg(Math.min(...kost.met) < Math.min(...kost.zonder) * 1.25 + 1, 'ms per beeld zonder en met de opname (zonder videokaart)', kost);
   // op eigen klok: ruim 16 s spelen op 30 beelden per seconde, met om de seconde een steek en een keer een echte terugslag
   const r = await p.evaluate(() => {
@@ -46,7 +46,7 @@ const zeg = (ok, naam, uit) => { if (!ok) mis++; console.log((ok ? 'OK    ' : 'F
   const t0 = Date.now(); while ((post.filter(q => q.soort === 'notitie' || q.soort === 'opname').length < 2) && Date.now() - t0 < 15000) await p.waitForTimeout(100);
   const N = post.find(q => q.soort === 'notitie'), O = post.find(q => q.soort === 'opname');
   zeg(N && O && N.tekst.includes(O.oid) && O.geleden === 3.3, 'de notitie en de opname horen bij elkaar', N && N.tekst);
-  if (N){ const f = Buffer.from(N.foto, 'base64'); fs.writeFileSync(map + '/foto.jpg', f); zeg(f.length > 1e5 && f.length < 2e6, 'de beelden onder de schermafdruk', f.length); }
+  if (N){ const f = Buffer.from(N.foto, 'base64'); fs.writeFileSync(map + '/foto.jpg', f); zeg(f.length > 1e5 && f.length < 2e6, 'de beelden onder de schermafdruk, met het hele scherm erbij', f.length); }
   if (O){
     zeg(JSON.stringify(Object.assign({}, O)).length < 49000, 'past in een cel van de Sheet', [O.beelden, O.data.length]);
     fs.writeFileSync(map + '/cel.txt', JSON.stringify({ data: O.data }));
