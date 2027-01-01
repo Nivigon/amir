@@ -61074,7 +61074,7 @@ function spIm(n){ return spImgs[n] || (spImgs[n] = loadAny([SPOST.dir + n + '.we
 function spLaadLevel(lv){
   if (!lv || !lv.smokkel) return;
   for (const n in SPOST.platen) spIm(n); ['lading', 'hendel_voet', 'hendel_arm'].forEach(spIm);
-  ['laadplatform', 'kraan_mast', 'kraan_giek', 'kraan_touw'].forEach(hvIm);
+  ['laadplatform', 'kraan2', 'touwrad', 'loopkat', 'hijsblok', 'kraan_mast', 'kraan_giek', 'kraan_touw'].forEach(hvIm);
   hvVijLaad(); hyLoad();
 }
 function spNieuw(){ SP = { fase: 'boven', t: 0, c: 1, y: SPOST.lading.boven, y0: 0, klok: 0, wieg: 1, hendel: 0, golf: 0, wacht: null, rij: [], gt: 0, kant: 0, veeg: null }; }
@@ -74022,7 +74022,7 @@ function hvKnopZet(zien){
 // vijanden. HK.c: hoe ver de arm naar links staat (1 recht naar links, 0 naar de kijker toe), HK.y: de hoogte van de vloer van het platform.
 // Zolang iemand nog op de boot of het platform staat (s.hvR) doet hij zelf niets en kun je hem niet raken. Maten in Amir
 const HV_KRAAN = { as: 22.86, voet: 0.075, s: 1 / 190, mast: 824, smal: 0.8, hart: 916, arm: 864, katrol: 92, breed: 2.85, dek: 0.366, hoog: 0.837, touw: 0.0417,
-  hang: { c: 0.694, y: -1.28 }, boot: { c: 1, y: 0.62 }, steiger: { c: 0.649, y: 1.737, loop: 2.148 }, kade: { c: 0.407, y: 0.17, loop: 0.21 },
+  hang: { c: 0.694, y: -0.78 }, boot: { c: 0.926, y: 0.62 }, steiger: { c: 0.649, y: 1.737, loop: 2.148 }, kade: { c: 0.407, y: 0.17, loop: 0.21 },
   weg: -16.9, achter: 6.3, bdek: 0.93, plek: [-0.78, 0, 0.78], wacht: [[16.35, 15.75, 15.15], [14.55, 13.98, 13.42]],
   lading: [['bandiet', 'kruisboogbandiet', 'bandiet'], ['chaser', 'schildman', 'bandiet']],
   duur: { komt: 5, gaat: 5.5, naarboot: 1.3, zak: 1.3, op: 1.15, hijs: 1.7, draai: 1.1, steiger: 2.0, kade: 1.2, af: 0.7, terug: 1.7 }, stap: 1.7, kadeStap: 1.9, geluid: 0.5 };
@@ -74031,7 +74031,7 @@ function hkNieuw(){ HK = { boot: 'weg', bt: 0, dx: HV_KRAAN.weg, fase: 'rust', t
 const hkGlad = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); };
 const hkArmX = (K = HV_KRAAN, S = HK) => K.as - S.c * K.arm * K.s;      // de punt van de arm
 // het midden van het platform: in de lucht wiegt het een beetje, aangelegd hangt het stil
-function hkPlekX(K = HV_KRAAN, S = HK){ return hkArmX(K, S) + 0.03 * S.wieg * Math.sin(S.klok * 2.1); }
+function hkPlekX(K = HV_KRAAN, S = HK){ return hkArmX(K, S) + 0.02 * S.wieg * Math.sin(S.klok * 2.1) + (S.zw || 0); }
 const hkDeining = () => 0.014 * Math.sin(HK.klok * 1.9) * (HK.dx ? 1 : 0);
 // de bakken van het rad zijn dicht zolang er een vijand leeft of de boot onderweg is (Tom, 01-01-2027)
 function hkDicht(){ return HK.boot === 'komt' || HK.mens.length > 0 || [hyenas, bandieten, schildmannen, kruisbogen].some(l => l.some(camLeeft)); }
@@ -74091,14 +74091,21 @@ function hkStap(dt){
   else if (f === 'naarboot'){ if (gaat(D.naarboot, K.boot.c, K.hang.y) && HK.boot === 'er') hkFase('zak'); }
   else if (f === 'zak'){ if (gaat(D.zak, K.boot.c, K.boot.y)){ hkPlof(0.35); hkFase('op'); for (const s of lading) s.hvR.fase = 'op'; } }
   else if (f === 'op'){ if (t >= D.op){ for (const s of lading) s.hvR.fase = 'mee'; hkFase('hijs'); } }
-  else if (f === 'hijs'){ if (gaat(D.hijs, K.boot.c, K.hang.y)){ const boven = ph > vhStraatH() - 40 && vhA(world) + HAVEN.nul > HAVEN.rand.l; HK.naar = boven === (HK.n % 2 === 0) ? 'kade' : 'steiger'; hkFase('draai');   // eerst waar jij bent, dan de andere laag
+  else if (f === 'hijs'){ const op = gaat(D.hijs, K.boot.c, K.hang.y); if (!op) HK.y += 0.05 * Math.exp(-3.5 * t) * Math.sin(15 * t); if (op){ const boven = ph > vhStraatH() - 40 && vhA(world) + HAVEN.nul > HAVEN.rand.l; HK.naar = boven === (HK.n % 2 === 0) ? 'kade' : 'steiger'; hkFase('draai');   // eerst waar jij bent, dan de andere laag
     if (HK.n >= K.lading.length - 1 && HK.boot === 'er'){ HK.boot = 'gaat'; HK.bt = 0; HK.van = 0; } } }
   else if (f === 'draai'){ if (gaat(D.draai, K[HK.naar].c, K.hang.y)) hkFase('los'); }
   else if (f === 'los'){ if (gaat(D[HK.naar], K[HK.naar].c, K[HK.naar].y)){ hkPlof(0.5); banStofWolk(vhX(hkArmX() - HAVEN.nul), hvYH(K[HK.naar].loop), 5, 0, 0.9); hkFase('af');
     for (const s of lading){ const R = s.hvR; R.fase = 'af'; R.a = vhA(s.x) + HAVEN.nul; R.y = HK.y; R.t = -0.14 * R.i; } } }
   else if (f === 'af'){ hkLoopAf(dt); if (!HK.mens.some(s => s.hvR.fase === 'af') && t > D.af) hkFase('terug'); }
   else if (f === 'terug'){ if (gaat(D.terug, K.hang.c, K.hang.y)){ HK.n++; hkFase('rust'); } }
+  hkSlinger(dt);
   HK.takel = HK.fase === 'naarboot' || HK.fase === 'zak' || HK.fase === 'hijs' || HK.fase === 'draai' || HK.fase === 'los' || HK.fase === 'terug';
+}
+// het platform hangt aan touw: het blijft achter als de kat wegrijdt en slingert na als hij stopt. Aangelegd hangt het stil
+function hkSlinger(dt){
+  const x = hkArmX(), vast = HK.fase === 'op' || HK.fase === 'af', v = dt > 0 ? (x - (HK.xo == null ? x : HK.xo)) / dt : 0, a = dt > 0 ? (v - (HK.vo || 0)) / dt : 0;
+  HK.xo = x; HK.vo = v; HK.zv = (HK.zv || 0) + (-Math.max(-14, Math.min(14, a)) * 0.32 - 10.5 * (HK.zw || 0) - (vast ? 14 : 1.5) * (HK.zv || 0)) * dt;
+  HK.zw = Math.max(-0.22, Math.min(0.22, (HK.zw || 0) + HK.zv * dt));
 }
 function hkGeluid(){                                   // het takelen, hetzelfde geluid als de lift. Ook in de pauze langs, dan zwijgt hij
   const aan = hvKr() && !!HK && HK.takel && running && !paused && !won && wantSound;
@@ -74136,6 +74143,45 @@ function hkKraan(m, K = HV_KRAAN, S = HK){            // achter op de kade, op d
   const plaat = (im, sx, hart) => { ctx.save(); ctx.translate(m.x(K.as), m.y(top)); ctx.scale(sx * m.A * K.s, m.A * K.s); ctx.drawImage(im, -hart, 0); ctx.restore(); };
   plaat(giek, S.c, K.hart); plaat(mast, K.smal, 961);   // hart: waar de as in de plaat zit
   hkTouw(m, K.as, top + 0.14, top + 548 * K.s);
+}
+// ---- de kraan van de haven (HV_KRAAN2): een vaste balk met een kat die erover rijdt. Het waterrad van de molen trekt hem: het touw loopt
+// van het touwrad op de molenmuur naar de kat, door het blok met de haak en weer terug naar de punt van de balk. Maten in Amir, plekken in de platen in px
+const HV_KRAAN2 = { s: 215, as: 22.95, hart: 1321, voet: 0.12, onder: 1259, balk: 308, kat: { s: 375, hart: 242, loop: 150, wiel: [[77, 77], [406, 77]], r: 73, rol: [[149, 433], [335, 433]], rr: 58 },
+  blok: { s: 600, hart: 118, in: 74, haak: 0.58 }, rad: { x: 24.85, y: -3.08, d: 1.24, hart: [343, 338], haspel: 148 }, tip: 17.9, schim: [23.55, 23.38], touw: 0.05 };
+const hk2Y = px => HV_KRAAN2.voet - (HV_KRAAN2.onder - px) / HV_KRAAN2.s;
+function hk2Touw(m, x1, y1, x2, y2, dik, schuif){        // een strak touw tussen twee punten. schuif: hoe ver het touw gelopen heeft
+  const im = hvIm('kraan_touw'), b = dik * m.A, l = Math.hypot(x2 - x1, y2 - y1) * m.A; if (!imgReady(im) || l < 1) return; const h = b * im.naturalHeight / im.naturalWidth;
+  ctx.save(); ctx.translate(m.x(x1), m.y(y1)); ctx.rotate(Math.atan2(y2 - y1, x2 - x1) - Math.PI / 2); ctx.beginPath(); ctx.rect(-b, 0, 2 * b, l); ctx.clip();
+  for (let y = ((schuif || 0) * m.A % h + h) % h - h; y < l; y += h) ctx.drawImage(im, -b / 2, y, b, h + 0.5); ctx.restore();
+}
+function hk2Rol(im, m, x0, y0, s, c, r, hoek){           // een wieltje uit een plaat, gedraaid
+  ctx.save(); ctx.translate(m.x(x0 + c[0] / s), m.y(y0 + c[1] / s)); ctx.beginPath(); ctx.arc(0, 0, r / s * m.A, 0, 7); ctx.clip(); ctx.rotate(hoek);
+  const k = m.A / s; ctx.drawImage(im, c[0] - r, c[1] - r, 2 * r, 2 * r, -r * k, -r * k, 2 * r * k, 2 * r * k); ctx.restore();
+}
+function hkPlatform2(m){
+  const im = hvIm('laadplatform'), K = HV_KRAAN; if (!imgReady(im)) return; const x = hkPlekX(), h = K.breed * im.naturalHeight / im.naturalWidth;
+  if (HK.fase === 'op') stadZachteSchaduw(m.x(x - K.breed / 2), m.x(x + K.breed / 2), m.y(HK.y + K.dek), m.A);
+  hvZet(im, m, x - K.breed / 2, HK.y + K.dek - h, K.breed, h);
+}
+function hkKraan2(m){
+  const Q = HV_KRAAN2, K = HV_KRAAN, kr = hvIm('kraan2'), rad = hvIm('touwrad'), kat = hvIm('loopkat'), blok = hvIm('hijsblok'), pl = hvIm('laadplatform');
+  if (![kr, rad, kat, blok, pl].every(imgReady)) return;
+  const zet = (im, x, y, s, a) => { ctx.globalAlpha = a || 1; ctx.drawImage(im, m.x(x), m.y(y), im.naturalWidth / s * m.A, im.naturalHeight / s * m.A); ctx.globalAlpha = 1; };
+  const kx = Q.as - Q.hart / Q.s, ky = hk2Y(0), kb = kr.naturalWidth / Q.s, kh = kr.naturalHeight / Q.s, x = hkArmX(), px = hkPlekX();
+  // de schaduw van de paal en de balk op de molen, en het touwrad met zijn schaduw
+  const sk = hvSchim('kraan2schim', kr); if (sk){ ctx.save(); ctx.beginPath(); ctx.moveTo(m.x(Q.schim[0]), m.y(-4.36)); ctx.lineTo(m.x(25.6), m.y(-4.36)); ctx.lineTo(m.x(25.6), m.y(0.05)); ctx.lineTo(m.x(Q.schim[1]), m.y(0.05)); ctx.clip(); ctx.globalAlpha = 0.4; ctx.drawImage(sk, m.x(kx - 0.11), m.y(ky + 0.13), kb * m.A, kh * m.A); ctx.restore(); }
+  const R = Q.rad, rs = rad.naturalWidth / R.d, loop = 2 * (HK.y - K.hang.y) + (x - 20), hoek = -loop / (R.haspel / rs);
+  const draai = (im, dx, dy, a) => { if (!im) return; ctx.save(); ctx.globalAlpha = a; ctx.translate(m.x(R.x + dx), m.y(R.y + dy)); ctx.rotate(hoek); const k = m.A / rs; ctx.drawImage(im, -R.hart[0] * k, -R.hart[1] * k, rad.naturalWidth * k, rad.naturalHeight * k); ctx.restore(); };
+  draai(hvSchim('touwradschim', rad), -0.07, 0.09, 0.5); draai(rad, 0, 0, 1);
+  stadZachteSchaduw(m.x(Q.as - 0.62), m.x(Q.as + 0.62), m.y(Q.voet + 0.01), m.A); zet(kr, kx, ky, Q.s);
+  // de kat met zijn touwen: van het touwrad over de rechter katrol, door het blok, over de linker katrol naar de punt
+  const C = Q.kat, cx = x - C.hart / C.s, cy = hk2Y(Q.balk) - C.loop / C.s, rr = C.rr / C.s, [l, r] = C.rol.map(p => [cx + p[0] / C.s, cy + p[1] / C.s]);
+  const ring = HK.y + K.dek - K.breed * pl.naturalHeight / pl.naturalWidth + 0.05, B = Q.blok, by = ring - B.haak, bin = B.in / B.s, bx = px, T = Q.touw;
+  hk2Touw(m, Q.tip, l[1] - rr, l[0], l[1] - rr, T * 0.8, 0); hk2Touw(m, r[0], r[1] - rr, R.x - 0.02, R.y - R.haspel / rs + 0.02, T * 0.8, loop);
+  const wy = cy + 85 / C.s; hk2Touw(m, Q.tip + 0.06, wy, cx + 0.3, wy, T * 0.6, x); hk2Touw(m, cx + 0.95, wy, Q.as - 0.27, wy, T * 0.6, x);
+  hk2Touw(m, l[0] + rr, l[1], bx - bin, by + 0.05, T * 0.8, 0); hk2Touw(m, r[0] - rr, r[1], bx + bin, by + 0.05, T * 0.8, 0);
+  zet(blok, bx - B.hart / B.s, by, B.s); zet(kat, cx, cy, C.s);
+  for (const w of C.wiel) hk2Rol(kat, m, cx, cy, C.s, w, C.r, x / (C.r / C.s)); for (const w of C.rol) hk2Rol(kat, m, cx, cy, C.s, w, C.rr, loop / rr);
 }
 function hkVoor(m){                                    // de zijkant van de boot voor de voeten langs van wie op het dek staat of stapt
   const bv = hvIm('boot_voor'), K = HV_KRAAN; if (HK.boot === 'weg' || !imgReady(bv)) return;
@@ -74296,7 +74342,7 @@ function hvTeken(groundY, scale, cx){
     const baan = (l, r) => { hvStrook([z('brug/brug_straat')], m, l, r, 0, 4.944, 0.4506); hvStrook([z('brug/brug_band_a'), z('brug/brug_band_b')], m, l, r, 0.272, 4.864, 0.3426); };
     hvZacht(m, 22.6, 0.63, 8.5, 0.22, 0.05, 'rgba(20,14,10,0.42)'); hvKadeRand(m, baan);
   }
-  if (hvKr()) hkPlatform(m);                         // voor de kade, achter de steiger: aangelegd valt zijn voorste balk achter de planken
+  if (hvKr()) hkPlatform2(m);                        // voor de kade, achter de steiger: aangelegd valt zijn voorste balk achter de planken
   // de steiger: van hout (steiger.webp, op palen in het water), of van dezelfde grond als de straat, die onderin doorloopt (hvGrond, de knop Jetty)
   const D = HAVEN.dek, b = 1572 / 318;
   if (hvGrond){
@@ -74315,7 +74361,7 @@ function hvTeken(groundY, scale, cx){
   if (hvGrond){ const g = ctx.createLinearGradient(0, m.y(D + 0.55), 0, m.y(D + 1.55)); g.addColorStop(0, 'rgba(20,17,20,0)'); g.addColorStop(1, 'rgb(20,17,20)'); ctx.fillStyle = g; ctx.fillRect(L.x(10.95), m.y(D + 0.55), (20.65 + LS) * m.A, (m.onder - D - 0.55) * m.A); }
   hvWal(L); hvWalRechts(m); hvPijler(m); hvZacht(m, 31.05, 0.62, 0.62, 0.16, 0.05, 'rgba(20,14,10,0.42)');
   // boven op straat en op de kade
-  hvProp('balen', L, 9.75, 0.13, 0.88); hvProp('kist', L, 7.02, 0.15, 0.56); if (hvKr()) hkKraan(m); else hvProp('vuurpaal', m, 23.32, 0.18, 1.42, true); hvProp('amforen', m, 29.75, 0.12, 0.66, true);
+  hvProp('balen', L, 9.75, 0.13, 0.88); hvProp('kist', L, 7.02, 0.15, 0.56); if (hvKr()) hkKraan2(m); else hvProp('vuurpaal', m, 23.32, 0.18, 1.42, true); hvProp('amforen', m, 29.75, 0.12, 0.66, true);
   { const G = HAVEN.goot, gx = G.x + HAVEN.nul; hvZet(z('brug/goot'), m, gx - 0.3696, 0, 0.7387, 0.8251); vhGootTeken(m0); hvZet(z('aankleding/spoelvaas'), m, gx + 0.11, -0.437, 0.6049, 0.6358); vhStraalTeken(m0); }   // de watergleuf van The Dye Yard
   hvZet(z('design/stad/verte/palm_01'), m, 30.5 - 0.771, 0.10 - 3.236, 1.543, 3.236);
   hvGroen(m);

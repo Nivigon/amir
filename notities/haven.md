@@ -135,7 +135,7 @@ watermolen (het rad draait door een gleuf in de kade), en rechts weer een rechte
   Varend wordt de boot eerder getekend, zodat hij achter het pakhuis vandaan komt (`hkBoot`). `Clear` haalt iedereen weg en stuurt de boot weg.
 - **Het platform legt aan tegen de rand**, met de vloeren gelijk: achter de steiger of links tegen de kade. De eerste lading gaat naar de laag waar Amir staat, de tweede naar de andere.
 - **Wie meelift** is een gewone vijand met `s.hvR`: `hvSprong` geeft hem aan `hkRijdt` (geen gedrag, niet te raken, geen balkje, niet in gevechtshouding) en `hkZet` zet hem na alle andere stappen op zijn plek. Eraf gelopen (`hkLoopAf`) is hij een gewone vijand.
-- **De kraan** staat op de lijn van de molenmuur, je loopt ervoor langs (`hkKraan`, `hkPlatform`; met eigen maten `K` en stand `S` ook voor een ander level). Hij vervangt de vuurmand.
+- **De kraan** (`HV_KRAAN2`, `hkKraan2`, `hkPlatform2`, platen uit `tools/haven_kraan_bak.py`) staat op de lijn van de molenmuur, je loopt ervoor langs. Een vaste balk met een kat die erover rijdt, dus niets wordt platgedrukt om te draaien. Het touw loopt van het touwrad op de molenmuur over de katrollen door het hijsblok; het rad, de wielen en de katrollen draaien mee met `HK.y` en de plek van de kat. Het platform hangt achter en slingert na (`hkSlinger`). De oude draaikraan (`hkKraan`, `hkPlatform`) is er nog voor Port Sikitu.
 - **De bakken van het rad** zijn hier dicht zolang er een vijand leeft of de boot met vijanden onderweg is (`hkDicht`).
 - Het geluid is dat van de lift (`takelen.mp3`), harder naarmate je dichterbij bent.
 
