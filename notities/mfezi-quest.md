@@ -10,7 +10,8 @@ achter het adres; de tests doen dat zelf. Live zetten: `SLQ_LIVE` op true.
 - Bibi Shani geeft de quest en meldt dat een zeldzame slang gespot is. Beloning: een antidote, een Better Gourd en goud. Iedereen krijgt de hele uitbetaling.
 - Ongeveer eens per 8 winkelbezoeken, in te stellen door de designer in de lobby. Mag vaker per potje.
 - Mfezi komt bovenop de ronde, in welk level je ook zit.
-- De gifklier valt alleen voor wie met Torch speelt, zonder quest vooraf: "Someone might know what to do with this". Pas bij Jeradi zie je wat het doet, met de keuze
+- Ze kan vaker in een potje komen. De tweede keer zegt Shani dat er alweer een is en dat er een kolonie moet zitten (`slqKeer`, `C.slqTel` telt de aangenomen keren).
+- De gifklier valt altijd, voor Torch (olie in de kalebas) en voor de speer (een flesje van Jeradi's gewone gif); stokken krijgen nog niets. Zonder quest vooraf: "Someone might know what to do with this". Pas bij Jeradi zie je wat het doet, met de keuze
   "Offer him the gland" of "Open shop".
 - Ze komt uit de kruik of uit het zijraam met de takel. The Raid heeft geen luiken, daar alleen de kruik; de andere maps een luik maken of alleen kruiken.
 
@@ -23,6 +24,7 @@ achter het adres; de tests doen dat zelf. Live zetten: `SLQ_LIVE` op true.
 - Nooit in dezelfde ronde als Joyembe of een karavaan; met een andere elite alleen als het de laatste ronde voor de winkel is. Niet op de kaarten The Ember Road (karavaan) en de arena.
 - Blijft iedereen bij haar kruik weg, dan komt ze na 9 seconden zelf onder de straat door. Ze houdt in Survival de staartzwiep van Test 2, zonder de geparkeerde dreiging.
 - Jeradi vult met de klier de hele kalebas en laat elke slok feller branden. Hij is er het volgende winkelbezoek zeker, tenzij hij in de lobby uitstaat (dan valt er geen klier).
+- Speer met een volle tas: Jeradi smeert het gif er meteen op; zijn de speren al vers vergiftigd, dan houdt hij de klier. De klier valt zeker (100%): hoe zeldzaam hij is bepaalt `slqVaak`.
 - **Voorlopig beeld**: de tand is Shani's tand in amber, de klier het zilveren hart omgekleurd. Nieuwe beelden vragen Toms ja (Grok).
 
 ## Hoe het werkt

@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 1-1-2027 | De klier van de Gilded Spitter valt ook voor de speer (gewoon gif), stokken krijgen nog niets; komt ze vaker in een potje, dan spreekt Shani van een kolonie | Vraag van Tom; een flesje, 100% kans en de precieze zinnen zijn keuzes van Claude | notities/mfezi-quest.md |
 | 1-1-2027 | Mfezi komt om de beurt uit de kruik of met een takel uit een open zijraam: ze kronkelt om een rol stof en valt ermee op straat (Mfezi: Test 4, daarna Survival en Co-op in Ishmul). In The Raid en Kofara alleen de kruik. Het luik zonder takel, het dak en de sprong vallen af | Tom koos filmpje B ("bouw het maar in samen met de pot"); The Raid alleen de pot is van Tom, Kofara alleen de pot, de tijden en de plek in Ishmul zijn keuzes van Claude | notities/mfezi-elite.md |
 | 1-1-2027 | De quest van de Gilded Spitter zit in het spel maar staat uit (`SLQ_LIVE`) tot Tom ja zegt; eerst Mfezi: Test 4 | Zo kan Tom eerst de twee opkomsten proberen | notities/mfezi-quest.md |
 | 1-1-2027 | De Mfezi is voorlopig verguld (goud B) | Keuze van Claude, Tom kiest het goud nog | notities/mfezi-elite.md |

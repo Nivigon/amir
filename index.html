@@ -71366,7 +71366,7 @@ function questSpoor(){
 // ---- de slang in de kruik (SLQ): de quest van Bibi Shani in Survival en Co-op, en de gifklier voor Jeradi (Tom, 1-1-2027, notities/mfezi-quest.md) ----
 // Soms (een knikker per winkelbezoek, SLQ.vaak) heeft Bibi Shani een gouden !: er is een zeldzame slang gespot. Een speler neemt aan voor het hele team. In een
 // ronde voor de volgende winkel staat haar kruik op straat en komt de Mfezi (MFE) bovenop de gewone vijanden. Duikt ze verslagen weg, dan ligt er voor ieder een
-// eigen tand, en haalt ieder bij Shani de hele beloning. Wie met Torch speelt vindt ook haar gifklier; wat hij ermee kan ontdekt hij pas bij Jeradi.
+// eigen tand, en haalt ieder bij Shani de hele beloning. Wie met Torch of speer speelt vindt ook haar gifklier; wat hij ermee kan ontdekt hij pas bij Jeradi.
 // De host houdt het bij in pvp.coop.slq: { st: wacht (komt in ronde n), er of tand, n, open: wie zijn beloning nog moet halen }. Mijn eigen stand is qst.mfezi
 // (bewaard in C.slqMij). Berichten: slqBod, slqNeem (naar de host), slqN, slqDood, slqHaal (naar de host), slqKlier (naar de host).
 const SLQ = {
@@ -71379,11 +71379,13 @@ const SLQ = {
 QUESTS.mfezi = {
   naam: 'The Gilded Spitter', groep: 'jacht', gever: 'shani', van: 'Bibi Shani', get plaats(){ const k = pvp && pvp.regels && pvp.regels.kaart; return k === 'dye' || k === 'toren' ? 'Kofara' : k === 'raid' ? 'Ndarakwe' : 'Ishmul'; },
   img: QUEST_DIR + 'mfezi.webp', gezicht: QUEST_DIR + 'shani_ernst.webp', lach: QUEST_DIR + 'shani_lach.webp', dingImg: QUEST_DIR + 'mfezi_tand.webp',
-  vraag: ['A Gilded Spitter was seen, Amir.', 'My mother called them mfezi.', 'You hear them before you see them.', 'Few are left. Bring me a fang.'],
+  // de tweede keer in een potje gelooft ze het bijna niet, en daarna weet ze het zeker (Tom, 1-1-2027: "alweer", "must be a colony nearby, how extraordinarily dangerous")
+  get vraag(){ const n = slqKeer(); return n < 2 ? ['A Gilded Spitter was seen, Amir.', 'My mother called them mfezi.', 'You hear them before you see them.', 'Few are left. Bring me a fang.']
+    : n < 3 ? ['Another Gilded Spitter, Amir!', 'There must be a colony nearby.', 'How extraordinarily dangerous!', 'Quick, bring me her fang.'] : ['And yet another one, Amir!', 'It is a colony. I am sure of it.', 'How extraordinarily dangerous!', 'You know what to do.']; },
   log: 'A Gilded Spitter was seen nearby. The old people call this snake mfezi. Her venom eats the stone.',
   stappen: [{ get t(){ return pvp && pvp.solo ? 'Defeat the Gilded Spitter' : 'Defeat the Gilded Spitter, together'; }, kort: 'Defeat the Gilded Spitter', af: 'The Gilded Spitter is beaten' }, { t: 'Take her fang', kort: 'Take her fang', af: 'You have her fang' }, { t: 'Bring her fang to Bibi Shani', kort: 'To Bibi Shani' }],
   toon: [0, 2], onderweg: ['Listen for a hiss.', 'Do not stand in what she spits.'], na: ['Good. Now I can make the cure.', 'Keep your ears open, Amir.'],
-  dank: ['Her fang. So it is true.', 'From this I make the antidote.', 'The first one is yours.'], onthoud: 'Bibi Shani will remember this.',
+  get dank(){ return slqKeer() < 2 ? ['Her fang. So it is true.', 'From this I make the antidote.', 'The first one is yours.'] : ['Another fang. So they do nest here.', 'From this I make more antidote.', 'Take it. You will need it.']; }, onthoud: 'Bibi Shani will remember this.',
   goud: 25, keuze: ['kalBeter', 'tgZwart'], beide: true, samen: true, ding: 'mfezitand',
   start(){ slqNeem(); }, dood(){}, weg(){}, klaar(){ if (pvp.host) slqHaalVan(pvp.mij); else pvpZendAan(0, { t: 'slqHaal' }); }
 };
@@ -71391,6 +71393,7 @@ INV_DING.mfezitand = { naam: 'Gilded Spitter Fang', quest: 'mfezi', img: () => '
 INV_DING.gifklier = { naam: 'Venom Gland', quest: 'mfezi', los: true, img: () => '<img src="' + QUEST_DIR + 'gifklier.webp" alt="">', uitleg: () => 'Someone might know what to do with this. It takes no room in your bag.', sfeer: 'Still warm.' };   // los: geen stap van een quest
 function slqAan(){ return !!(SLQ_LIVE && typeof pvp !== 'undefined' && pvp && misCoop() && !mpcKaart().karavaan && pvp.regels.kaart !== 'arena'); }
 function slqLaadt(){ return !!(slqAan() && (pvp.coop.slq || slqBezig() || reinieren.some(s => s.br === 'mfezi'))); }   // haar beelden blijven staan
+function slqKeer(){ const q = pvp && pvp.coop && pvp.coop.slqMij; return q && q.keer || 1; }   // de hoeveelste in dit potje
 function slqBezig(){ const q = pvp.coop.slqMij; return !!q && q.fase === 'bezig'; }
 function slqLaad(){ mfeExtra = true; mfeLaadAlles(); islotLaad(); for (const k of ['mfezi', 'mfezi_tand', 'gifklier']) new Image().src = QUEST_DIR + k + '.webp'; }
 function slqZet(q){ pvp.coop.slqMij = q; if (q) qst.mfezi = q; else delete qst.mfezi; qsSleutel = ''; }
@@ -71403,23 +71406,24 @@ function slqShani(p, ctx){
   if (C.slq && C.slq.st === 'tand' && !C.slq.open.some(q => pvp.spelers.includes(q))) C.slq = null;   // wie nog iets kreeg is weg
   if (!C.slq && !C.slqBod && v !== 3) C.slqBod = v === 2 || mpcZak('slqBod' + v, Array.from({ length: K[0] }, (_, i) => i < K[1]));
   if (!p && (C.slqBod || C.slq && C.slq.st === 'tand') && ctx.startsWith('winkel') && !(C.winkelKiv || kiv.aan)) p = 'duka';   // The Dye Yard: nooit samen met Kivuli, dan de volgende keer
-  if (p && C.slqBod){ C.slqBod = false; C.slqOp = true; pvpZend({ t: 'slqBod' }); slqBodVan(); }
+  if (p && C.slqBod){ C.slqBod = false; C.slqOp = true; const n = (C.slqTel || 0) + 1; pvpZend({ t: 'slqBod', n }); slqBodVan(n); }
   return p;
 }
-function slqBodVan(){ slqZet({ fase: 'nieuw', stap: 0, volg: true, nr: 0 }); islotLaad(); new Image().src = QUESTS.mfezi.img; flashHint('Bibi Shani has news. Talk to her.', 4500); }   // soms staat ze binnen, dan zie je haar ! niet
+function slqBodVan(n){ slqZet({ fase: 'nieuw', stap: 0, volg: true, nr: 0, keer: n || 1 }); islotLaad(); new Image().src = QUESTS.mfezi.img; flashHint(n > 1 ? 'Bibi Shani has news again. Talk to her.' : 'Bibi Shani has news. Talk to her.', 4500); }   // soms staat ze binnen, dan zie je haar ! niet
 function slqNeem(){ if (pvp.host) slqNeemVan(pvp.mij); else pvpZendAan(0, { t: 'slqNeem' }); }
 function slqNeemVan(p){                              // de host: speler p zei ja voor het hele team
   const C = pvp.coop; if (C.slq || !C.slqOp) return;
-  C.slqOp = false; C.slq = { st: 'wacht', n: slqPlan(C), open: [] };
-  pvpZend({ t: 'slqN', w: p }); slqNieuwVan(p);
+  C.slqOp = false; C.slqTel = (C.slqTel || 0) + 1; C.slq = { st: 'wacht', n: slqPlan(C), open: [] };   // slqTel: alleen wie aangenomen is telt
+  pvpZend({ t: 'slqN', w: p, n: C.slqTel }); slqNieuwVan(p, C.slqTel);
 }
 function slqPlan(C){                                 // een van de rondes voor de volgende winkel
   const na = pvp.regels.coop.winkelNa || 3, eerst = C.ronde + 1, eind = Math.ceil(eerst / na) * na;
   return eerst + Math.floor(Math.random() * (eind - eerst + 1));
 }
-function slqNieuwVan(p){                             // bij iedereen
+function slqNieuwVan(p, n){                             // bij iedereen
   slqLaad(); let q = pvp.coop.slqMij;
   if (!q || q.fase !== 'bezig') slqZet(q = { fase: 'bezig', stap: 0, volg: true, nr: ++qstTel });
+  q.keer = n || 1;
   if (p !== pvp.mij){ if (qv && qv.k === 'mfezi') qvDicht(); qstNieuw = true; qsPop = 'mfezi'; nieuwTing(); qstKnopPop(); flashHint((mpSpelerNoem(p) || 'A teammate') + ' took a quest for the team: ' + QUESTS.mfezi.naam, 4500); }
 }
 // de winkel gaat open: een tand die nog op straat lag heb je gewoon. De winkel gaat dicht: wat niemand aannam vervalt
@@ -71477,20 +71481,30 @@ function slqStap(dt){
     const a = mfeAn(s); mfeZwiepRaak(s, a.k[s.fr], a.punt[s.fr]);
   }
 }
-// ---- de gifklier (alleen voor Torch) ----
-function slqKlierVoorMij(){ return slqAan() && kalAan() && !jerUit(); }
+// ---- de gifklier (Torch: olie in de kalebas; speer: een flesje van zijn gewone gif; stokken nog niet, Tom 1-1-2027) ----
+function slqKlierWapen(){ return kalAan() || mpSpeerVechter(pvp.mij); }
+function slqKlierVoorMij(){ return slqAan() && slqKlierWapen() && !jerUit(); }
 function slqKlierKrijg(ding){ buitZet(ding); nieuwGevonden(ding); playHppotionPickupSound(); invHud(); flashHint('+ ' + INV_DING[ding].naam + '. Someone might know what to do with this.', 4500); slqKlierMeld(1); }
 function slqKlierMeld(n){ if (pvp.host) slqKlierVan(pvp.mij, n); else pvpZendAan(0, { t: 'slqKlier', n }); }
 function slqKlierVan(p, n){ const K = pvp.coop.slqKlier || (pvp.coop.slqKlier = {}); if (n) K[p] = 1; else delete K[p]; }
 function slqKlierMoet(){ const K = slqAan() && pvp.coop.slqKlier; return !!K && pvp.spelers.some(p => K[p]); }   // de host: dan is Jeradi er zeker
-function slqKlierKan(){ return slqAan() && kalAan() && buitHeb('gifklier'); }
+function slqKlierKan(){ return slqAan() && slqKlierWapen() && buitHeb('gifklier'); }
 function slqJerE(){
   praatKeusOpen('Jeradi', [{ naam: 'Offer him the gland', img: QUEST_DIR + 'gifklier.webp', doe: () => { if (jerKanPraten()) slqKlierGeef(); } },
     { naam: 'Open shop', img: 'design/gerard1/paneel.webp', doe: () => { if (jerKanPraten() && !jerWaar.mijnUI) jer.mijnWil = true; } }], () => jerKanPraten());
   return true;
 }
+function slqKlierGif(){                              // de speer: een flesje in je tas; is daar geen plek, dan smeert hij het er meteen op. Zijn je speren al vers vergiftigd, dan bewaar je de klier
+  const tas = gifCarry < 1 + RUG_MAX && !invVol();
+  if (!tas && gifHits >= GIF.hits){ jer.zeg = 'You carry enough. Keep it for now.'; jer.zegT = 3.8; return; }
+  if (tas) gifCarry++; else gifHits = GIF.hits;
+  buitZet('gifklier', false); slqKlierMeld(0); invHud(); playHppotionPickupSound();
+  jer.zeg = 'Still warm. This will do for your spears.'; jer.zegT = 3.8;
+  flashHint(tas ? 'He pressed it into poison. Press I to smear it on your spears' : 'He smeared the poison on your spears', 5000); tlogEffect('gifklier');
+}
 function slqKlierGeef(){                             // hij perst er olie van: de hele kalebas vol, en elke slok brandt feller
   if (!slqKlierKan()) return;
+  if (!kalAan()){ slqKlierGif(); return; }
   buitZet('gifklier', false); slqKlierMeld(0); kal.n = kalMax(); kal.b = kal.n; balkHud && balkHud(); invHud(); playHppotionPickupSound();
   jer.zeg = 'Still warm. Give me your calabash.'; jer.zegT = 3.8;
   flashHint('He pressed it into oil: your next ' + kal.n + ' sips burn brighter', 5000); tlogEffect('gifklier');
@@ -71502,19 +71516,19 @@ function slqOntvang(m){
   else if (m.t === 'slqHaal'){ if (pvp.host) slqHaalVan(m.p); }
   else if (m.t === 'slqKlier'){ if (pvp.host) slqKlierVan(m.p, m.n); }
   else if (pvp.host || pvp.herin) return;
-  else if (m.t === 'slqBod') slqBodVan();
-  else if (m.t === 'slqN') slqNieuwVan(m.w);
+  else if (m.t === 'slqBod') slqBodVan(m.n);
+  else if (m.t === 'slqN') slqNieuwVan(m.w, m.n);
   else if (m.t === 'slqDood') slqDoodVan(m.x, m.h);
 }
 function slqBewaar(){ const q = pvp.coop.slqMij; return q ? { f: q.fase, s: q.stap } : undefined; }
-function slqHerin(){ const C = pvp.coop; return C.slq ? { st: C.slq.st, open: C.slq.open } : C.slqOp ? { st: 'nieuw' } : undefined; }
+function slqHerin(){ const C = pvp.coop; return C.slq ? { st: C.slq.st, open: C.slq.open, n: C.slqTel } : C.slqOp ? { st: 'nieuw', n: (C.slqTel || 0) + 1 } : undefined; }
 function slqHerstel(st, H){                          // st: wat ik bewaarde, H: wat de host nu weet
   if (!slqAan()) return;
   if (buitHeb('gifklier')) slqKlierMeld(1);
   if (!H){ if (st && st.f === 'gedaan') slqZet({ fase: 'gedaan', stap: 2, volg: false, nr: ++qstTel }); return; }
-  if (H.st === 'nieuw'){ slqBodVan(); return; }
+  if (H.st === 'nieuw'){ slqBodVan(H.n); return; }
   if (H.st === 'tand' && !(H.open || []).includes(pvp.mij)){ slqZet({ fase: 'gedaan', stap: 2, volg: false, nr: ++qstTel }); return; }
-  slqLaad(); slqZet({ fase: 'bezig', stap: 0, volg: true, nr: ++qstTel });
+  slqLaad(); slqZet({ fase: 'bezig', stap: 0, volg: true, nr: ++qstTel, keer: H.n || 1 });
   if (H.st === 'tand') qstDing('mfezitand');         // haar tand lag er, of had hij al: dan heeft hij hem nu
 }
 
