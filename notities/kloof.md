@@ -11,7 +11,7 @@ lijsten, een zon en speervechters in de muur gehouwen.
 | land aan de kant van Port Sikitu | 0 tot 8,3 | 3,55 (boven) |
 | hangbrug, het dak van de toren (poort op 12,7), hangbrug | 8,3 tot 22 | boven, de brug zakt tot 0,25 mee |
 | de bodem: bron, torendeur (12,66), tempel (17,45) | 8,75 tot 21,55 | 0 |
-| balkon in de rotswand (deur op 22,07) | 20,78 tot 23,44 | 1,5 |
+| balkon in de rotswand (deur op 21,86) | 21,12 tot 22,6 | 1,52 |
 | winkel (deur op 23,86), bergrug met het bandietenkamp (31 tot 37) | 23 tot 39 | boven |
 | de eerste huizen van Ishmul | 39 tot 43 | boven |
 
@@ -19,8 +19,8 @@ lijsten, een zon en speervechters in de muur gehouwen.
 
 - Hoogte 0 is de bodem; het pad boven ligt op `KLOOF.diep`. Amir is op een plek (`KL.plek`: boven, beneden, balkon) en wisselt alleen met E bij een deur (`klDeuren`, `klE`), met de overgang van de E-trap. Springen of doorzakken naar een andere laag kan niet.
 - De poort: `KL.open`, met de knop Open gate linksboven (`klPoortOm`). Dicht geeft E "The gate is locked". `kloof: {x, open: true}` begint met een open poort; later kan een quest `KL.open` zetten.
-- Het balkon is een gevel met deur van Grok in de stijl van Ishmul (in `wereld_3` en `wereld_4`); de leuning ervoor is die van de stad (`tint_wit/balkon_voor`) en staat los in `hekje`, want Amir loopt erachter.
-- Het bandietenkamp: een grote dichte blauwe tent, rechts een kleine blauwe en links, half achter de rots, een rode. Allemaal uit `design/savanne/tent/`, de rode is omgekleurd.
+- Het balkon is klein (Tom: een hele gevel was te groot in verhouding): alleen de gesneden deur met een strook leem en een smal dek, uit de Grok-gevel geknipt (in `wereld_3` en `wereld_4`); de leuning ervoor is die van de stad (`tint_wit/balkon_zij`) en staat los in `hekje`, want Amir loopt erachter.
+- Het bandietenkamp: ver weg een dichte blauwe tent, rechts een kleine blauwe en links een rode (`design/savanne/tent/`, de rode is omgekleurd), een kale boom (`vegetatie/dood_hoog`), hoog in de rots een gat met een vlonder (uit `smokkelpost/toren_hek`) en vooraan een spies met een schedel (`botten/skull_buffel`). Alles staat vast in `wereld_5`.
 - Het balkon bereik je door de winkel (E bij de deur, alsof je door de kelder gaat). Je ziet de tempel en kunt er niet af (`KLOOF.balkon`).
 - De brug is een dunne vloer waarvan de hoogte meegaat met de plek van Amir (`klZak`); `stap` op die vloer laat hem de helling op lopen.
 - De camera zakt niet naar de bodem als je boven loopt (Tom); beneden staat hij iets hoger (`KLOOF.zak`), zodat de rand van de plaat net buiten beeld valt.

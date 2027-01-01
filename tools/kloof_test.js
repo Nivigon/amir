@@ -50,15 +50,15 @@ async function poort(){
 }
 async function balkon(){
   const g = await start(), { p, K } = g;
-  await g.zet(23.86); await p.waitForTimeout(300); await g.e(); let w = await g.waar(); zeg(w.plek === 'balkon' && Math.abs(w.h - 1.5) < 0.02, 'E bij de winkel: door de kelder op het balkon', w);
+  await g.zet(23.86); await p.waitForTimeout(300); await g.e(); let w = await g.waar(); zeg(w.plek === 'balkon' && Math.abs(w.h - 1.52) < 0.02, 'E bij de winkel: door de kelder op het balkon', w);
   await K.down('ArrowLeft'); await p.waitForTimeout(1200); await K.press('ArrowUp', { delay: 80 }); await p.waitForTimeout(1200); await K.up('ArrowLeft'); await K.press('ArrowDown'); await K.press('ArrowDown'); await p.waitForTimeout(600);
-  w = await g.waar(); zeg(w.plek === 'balkon' && Math.abs(w.h - 1.5) < 0.02, 'niet van het balkon af te springen', w);
-  await g.loop('ArrowRight', 22.3); await g.e(); w = await g.waar(); zeg(w.plek === 'boven' && Math.abs(w.a - 23.86) < 0.1, 'E bij de deur: terug in de straat', w);
+  w = await g.waar(); zeg(w.plek === 'balkon' && Math.abs(w.h - 1.52) < 0.02, 'niet van het balkon af te springen', w);
+  await g.loop('ArrowRight', 21.95); await g.e(); w = await g.waar(); zeg(w.plek === 'boven' && Math.abs(w.a - 23.86) < 0.1, 'E bij de deur: terug in de straat', w);
   await g.stop();
 }
 async function foto(){
   const g = await start(1920, 1080), { p } = g;
-  for (const [n, a, plek, kijk] of [['1_links', 4, 'boven', 1], ['2_brug', 10, 'boven', 1], ['3_poort', 12.3, 'boven', 1], ['4_brug_rechts', 18, 'boven', 1], ['5_winkel', 24, 'boven', 1], ['6_pas', 30.6, 'boven', 1], ['7_rechts', 40, 'boven', 1], ['8_beneden', 13.4, 'beneden', 1], ['9_tempel', 16, 'beneden', 1], ['10_balkon', 21.5, 'balkon', -1], ['11_open', 11.9, 'boven', 1]]){
+  for (const [n, a, plek, kijk] of [['1_links', 4, 'boven', 1], ['2_brug', 10, 'boven', 1], ['3_poort', 12.3, 'boven', 1], ['4_brug_rechts', 18, 'boven', 1], ['5_winkel', 24, 'boven', 1], ['6_pas', 31.4, 'boven', 1], ['7_rechts', 40, 'boven', 1], ['8_beneden', 13.4, 'beneden', 1], ['9_tempel', 16, 'beneden', 1], ['10_balkon', 21.7, 'balkon', -1], ['11_open', 11.9, 'boven', 1]]){
     await g.zet(a, plek, kijk); if (n === '11_open') await p.evaluate(() => klPoortOm()); await p.waitForTimeout(n === '11_open' ? 2500 : 600); await p.screenshot({ path: path.join(map, n + '.jpg'), type: 'jpeg', quality: 90 }); }
   await g.stop();
 }
