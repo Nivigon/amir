@@ -87,6 +87,9 @@ Wijzig je een tijd in `brinta.json` of `brinta2.json`, kijk dan of `BRI_TEMPO` d
   `brand` en `los`, en `raak`) en gaan in `briAn` voor; `briStootReeks` en `briStootRaak` kiezen de stoot van het level. De beelden (`d_`, `p_`, `g_`, `h_`) laadt alleen Test 3.
 - Tijdens het branden blijft ze in die uitgestrekte houding: haar onderarm zakt (`g_60a`, `g_60b`, knipwerk) zodat het merk op zijn borst zit, en ze helt naar voren met beide voeten op de grond (`briLeunZet`).
   Ruk je je los, dan volgt dezelfde overgang. Opnieuw uitsnijden: `bouw/stap.py`, `stap_uit.py` en dan `export5.py` in de projectmap. Ook dit zijn schermopnames; de originelen komen later in `bron/`.
+- **Het lopen** (Tom, 01-01-2027: "lopen ziet er clunky uit soms"): de ren zelf was goed, het aansturen niet. Ze draaide elk beeld heen en weer als ze afstand had genomen maar nog niet mocht stormen (in `briBrein2` hersteld,
+  ook voor Test 2), rende stukjes van 0,05 tot 0,15 s, en ging zonder overgang van stilstaan naar sprinten. Nu in Test 3: een pas om te starten (`aanzet`) en een om te stoppen (`rem`, `briRem`), ze komt op gang, en ze begint pas
+  te lopen als je 0,6 Amir buiten haar wachtafstand staat. Staat ze stil en sta je net te ver, dan reikt haar stoot tot 0,3 Amir verder in plaats van een paar beelden te rennen. De beelden komen uit de doorstap, geen nieuw Grok-werk.
 - De schijnaanval zit nu na het stil hangen: anders verraadt dat hangen altijd de echte stoot.
 - Tijdens het hangen zakt ze nog iets naar achteren en trilt ze licht (`briSpan`).
 - De schuif `sneller` (0 tot 25%, alleen hier) versnelt alles van haar, ook de slangen en de zak in de lucht.
@@ -106,4 +109,4 @@ Ze staat nog niet in `KB.soorten`: wat alleen in het Test Lab staat hoort daar n
 4. Ideeen van Tom voor later: grotere of gekleurde zakken met een symbool.
 
 Test: `node tools/brinta_test.js [map voor de afdrukken] [--deel=uitval,slang,zak,vecht,beeld]`.
-Voor Test 3: `--drie` (dezelfde delen, plus `tempo`, dat de vijf stukken in het spel nameet). Voor Test 2: `node tools/brinta_test.js [map] --twee [--deel=brand,smijt,druk,gooi,slangen,storm,blok,vecht,beeld]`.
+Voor Test 3: `--drie` (dezelfde delen, plus `lopen` en `tempo`, dat de vijf stukken in het spel nameet). Voor Test 2: `node tools/brinta_test.js [map] --twee [--deel=brand,smijt,druk,gooi,slangen,storm,blok,vecht,beeld]`.

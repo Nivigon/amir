@@ -12942,6 +12942,7 @@ STAD_31.binnen.unshift(...winkelKamers('ishmul', { deur: { duka: { gevel: 0 } },
 // dicht voor Amir. Alles is een kopie, dus Stad 27 blijft zoals hij is
 const STAD_32 = {
   name: 'Stad 32: The Harbour, the crane', locatie: 'Ishmul Harbour',
+  vredig: true, geenEinde: true,                    // vijanden alleen met de knop, eruit via het menu
   tips: [ { x: -9500, t: 'The button Boat calls the ship. The crane lifts the bandits off the deck and sets them down at the jetty or at the quay. You cannot board the ship here' } ]
 };
 for (const k in STAD_27) if (!(k in STAD_32)) STAD_32[k] = JSON.parse(JSON.stringify(STAD_27[k]));
@@ -78352,13 +78353,24 @@ function briBaasStap(s, dt){
   if (Z.uitval && s.wacht <= 0 && ad <= BRI.slaat && briBeurt(s)){ briSlaat(s, d); return; }
   if (ad > (s.wacht > 0.15 ? BRI.wacht : BRI.slaat - 0.1) * (s.anim === 'ren' ? 0.97 : 1.03)) briRen(s, s.face, dt); else briSta(s);
 }
-function briSta(s){ if (s.anim !== 'stil') briZet(s, 'stil'); }
+function briSta(s){ if (!briRem(s) && s.anim !== 'stil') briZet(s, 'stil'); }
+// Test 3: ze begint en stopt met een eigen pas (reeksen `aanzet` en `rem` in brinta2.json), in plaats van in een klap van stilstaan naar sprinten (Tom, 01-01-2027)
+function briRem(s){
+  if (!briTempo() || s.anim !== 'ren') return false;
+  const i = Math.floor(s.ren), onder = (i >= 3 && i <= 5) || (i >= 11 && i <= 13); s.face = s.renK; briStart(s, 'rem'); if (!onder) s.fr = 2; return true;   // staat haar been al voor, dan zet ze het alleen nog neer
+}
 function briRen(s, kant, dt){
-  if (s.anim !== 'ren'){ briZet(s, 'ren'); }
-  s.face = kant; const v = BRI.zet.ren * reinaAmirV();
-  if (!briStap(s, kant * v * dt)){ briSta(s); return; }
+  const zacht = briTempo();                          // geeft terug of ze vooruit kan
+  if (s.anim !== 'ren'){
+    if (zacht && reiPl && knockBlocked(s, s.x + kant * 0.3 * reinaA(), reiPl, reiCl, BRI.half * reinaA(), 80)){ briSta(s); return false; }
+    s.face = s.renK = kant; s.renT = 0; if (zacht){ briStart(s, 'aanzet'); return true; } briZet(s, 'ren');
+  }
+  if (zacht && kant !== s.renK){ briRem(s); return true; }   // de andere kant op: eerst stoppen
+  s.face = kant; s.renT += dt; const v = BRI.zet.ren * reinaAmirV() * (zacht ? Math.min(1, 0.7 + s.renT * 1.5) : 1);
+  if (!briStap(s, kant * v * dt)){ briSta(s); return false; }
   const F = briAn(briData).ren, was = Math.floor(s.ren); s.ren = (s.ren + dt / 0.05 * Math.min(1.1, Math.max(0.6, v / (4.44 * reinaA())))) % F.length;   // het beentempo volgt de weg
   if (Math.floor(s.ren) !== was && (Math.floor(s.ren) === 3 || Math.floor(s.ren) === 11)){ andreKlink('stap', 0.55); andreStof(s.x, 2, -kant * 40, 0.6, s.base); }
+  return true;
 }
 function briPauze(s){ return ndoTrek(s, 'pauzeZak', () => [...BRI.pauze]) * BRI.zet.pauze * (briSlangen(s).length ? BRI.pauzeSlang : 1) * (briTwee() && briHelft(s) ? BRI.snelRust : 1); }
 function briSlaat(s, d){ s.face = Math.sign(d) || s.face; briZet(s, 'uitval'); s.frT = 0; s.hang = ndoTrek(s, 'hangZak', () => [...(briTempo() ? BRI_TEMPO.hang : BRI.hang)]); s.rek = 1; }
@@ -78574,6 +78586,8 @@ function briBrein2(s, dt, d, ad){
     case 'geraakt': if (s.t > 0.4) briZet(s, 'stil'); return;
     case 'brand': briBrandStap(s, dt); return;
     case 'los': if (briSpeel(s, N.los, dt, 1)) briKlaar(s); return;
+    case 'aanzet': s.wacht -= dt; if (briSpeel(s, N.aanzet, dt, 1)){ briZet(s, 'ren'); s.ren = 6; } return;   // q_53 sluit aan op d_30
+    case 'rem': s.wacht -= dt; if (briSpeel(s, N.rem, dt, 1)) briZet(s, 'stil'); return;
     case 'smijt':                                  // ze draait helemaal door en kijkt daarna de andere kant op
       s.slagT = s.klok; if (briSpeel(s, N.smijt, dt, 1)){ s.x += s.face * briData2.smijtNa * A; s.face = -s.face; briStart(s, 'smijtNa'); }
       return;
@@ -78609,16 +78623,19 @@ function briBrein2(s, dt, d, ad){
   if (s.vrij || dead){ briSta(s); return; }
   s.wacht -= dt;
   s.face = kijk; const mag = s.wacht <= 0 && briBeurt(s);
-  if (s.jaag && Z.uitval && ad <= BRI.jaagVer && s.klok - s.slagT >= BRI.samen && briBeurt(s)){ briSlaat(s, d); s.jaag = false; s.jaagt = true; s.schijn = false; return; }   // de slang joeg je weg: zij stoot naar waar je landt
+  if (s.jaag && Z.uitval && ad <= BRI.jaagVer && s.klok - s.slagT >= BRI.samen && briBeurt(s)){ if (briRem(s)) return; briSlaat(s, d); s.jaag = false; s.jaagt = true; s.schijn = false; return; }   // de slang joeg je weg: zij stoot naar waar je landt
   if (mag && briWilZak(s) && ad <= BRI.gooiTot2){  // te dichtbij: ze stapt eerst even weg; blijf je aan haar plakken, dan gooit ze toch
-    if (ad >= BRI.gooiVan || s.zakWijk <= 0){ briStart(s, 'worp'); s.zakWijk = BRI.zakWijk; return; }
-    s.zakWijk -= dt; const x0 = s.x; briRen(s, -kijk, dt); if (s.x === x0) s.zakWijk = 0; return;
+    if (ad >= BRI.gooiVan || s.zakWijk <= 0){ if (briRem(s)) return; briStart(s, 'worp'); s.zakWijk = BRI.zakWijk; return; }
+    s.zakWijk -= dt; if (!briRen(s, -kijk, dt)) s.zakWijk = 0; return;
   }
   if (s.plan === 'storm' && s.wacht <= 0){         // ze neemt afstand (dat is het teken) en stormt dan
-    if (ad >= BRI.stormVan || s.wijkT <= 0 || s.vastW){ s.vastW = false; if (ad >= 2.5 && ad <= BRI.stormTot && mag){ briStart(s, 'stormTell'); s.jaag = false; return; } if (ad < 2.5) s.plan = 'uitval'; }
-    else { s.wijkT -= dt; const x0 = s.x; briRen(s, -kijk, dt); s.vastW = s.x === x0; return; }
+    if (ad >= BRI.stormVan - (s.anim === 'ren' ? 0 : 0.4) || s.wijkT <= 0 || s.vastW){ s.vastW = false; if (ad >= 2.5 && ad <= BRI.stormTot && mag){ if (briRem(s)) return; briStart(s, 'stormTell'); s.jaag = false; return; } if (ad < 2.5) s.plan = 'uitval'; else if (ad <= BRI.stormTot){ briSta(s); return; } }   // nog niet aan de beurt: blijven staan. Zonder dit draaide ze elk beeld heen en weer
+    else { s.wijkT -= dt; s.vastW = !briRen(s, -kijk, dt); return; }
   }
-  if (Z.uitval && mag && ad <= BRI.slaat){ briSlaat(s, d); s.jaag = s.jaagt = false; s.schijn = !!Z.schijn && (briDuel(s) ? ndoKans(s, 'schijnDuel', 2, 5) : ndoKans(s, 'schijnZak', 1, 4)); return; }
+  if (Z.uitval && mag && ad <= BRI.slaat + (briTempo() && s.anim !== 'ren' ? 0.3 : 0)){ if (briRem(s)) return; briSlaat(s, d); s.jaag = false; s.jaagt = ad > BRI.slaat; s.schijn = !!Z.schijn && (briDuel(s) ? ndoKans(s, 'schijnDuel', 2, 5) : ndoKans(s, 'schijnZak', 1, 4)); return; }
+  if (briTempo()){                                 // geen korte sprintjes van een paar beelden: ze begint pas als het de moeite is, en loopt dan door
+    const lim = mag ? BRI.slaat : BRI.wacht; if (ad > lim + (s.anim === 'ren' ? -0.15 : mag ? 0.3 : 0.6)) briRen(s, s.face, dt); else briSta(s); return;
+  }
   if (ad > (s.wacht > 0.15 ? BRI.wacht : BRI.slaat - 0.1) * (s.anim === 'ren' ? 0.97 : 1.03)) briRen(s, s.face, dt); else briSta(s);
 }
 function briLoopOver(s){ for (const q of briSlangen(s)) briLoopOver1(s, q); }   // de storm loopt haar eigen slangen omver
