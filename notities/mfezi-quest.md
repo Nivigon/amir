@@ -11,7 +11,8 @@ Gebouwd op 1-1-2027. Kop: `// ---- de slang in de kruik (SLQ)`. Tests: `node too
   "Offer him the gland" of "Open shop".
 
 ## Keuzes van Claude
-- Naam "The Snake in the Jar", de teksten, 25 goud, en een giftand als bewijs (ze duikt weg, dus geen kop). Ieder heeft zijn eigen tand; de anderen zien hem niet.
+- **Niets verklapt waar ze zit** (Tom, 1-1-2027): "hides in jars" is "veel te revealing". In het Kill Book staat bij haar alleen TBA (`tba` in `KB.soorten`); Claude haalde de kruik daarom ook uit de naam, de teksten en het log van de quest.
+- Naam "The Gilded Spitter", de teksten, 25 goud, en een giftand als bewijs (ze duikt weg, dus geen kop). Ieder heeft zijn eigen tand; de anderen zien hem niet.
 - Een speler neemt aan voor het hele team. Neemt niemand aan, dan vervalt het aanbod als de winkel dichtgaat. Raap je de tand niet op, dan heb je hem bij de volgende winkel vanzelf.
 - Nooit in dezelfde ronde als Joyembe of een karavaan; met een andere elite alleen als het de laatste ronde voor de winkel is. Niet op de kaarten The Ember Road (karavaan) en de arena.
 - Blijft iedereen bij haar kruik weg, dan komt ze na 9 seconden zelf onder de straat door. Ze houdt in Survival de staartzwiep van Test 2, zonder de geparkeerde dreiging.
