@@ -58,7 +58,7 @@ async function balkon(){
 }
 async function foto(){
   const g = await start(1920, 1080), { p } = g;
-  for (const [n, a, plek, kijk] of [['1_links', 4, 'boven', 1], ['2_brug', 10, 'boven', 1], ['3_poort', 12.3, 'boven', 1], ['4_brug_rechts', 18, 'boven', 1], ['5_winkel', 24, 'boven', 1], ['6_pas', 31.4, 'boven', 1], ['7_rechts', 40, 'boven', 1], ['8_beneden', 13.4, 'beneden', 1], ['9_tempel', 16, 'beneden', 1], ['10_balkon', 21.7, 'balkon', -1], ['11_open', 11.9, 'boven', 1]]){
+  for (const [n, a, plek, kijk] of [['1_links', 4, 'boven', 1], ['2_brug', 10, 'boven', 1], ['3_poort', 12.3, 'boven', 1], ['4_brug_rechts', 18, 'boven', 1], ['5_winkel', 24, 'boven', 1], ['6_pas', 32.3, 'boven', 1], ['7_rechts', 40, 'boven', 1], ['8_beneden', 13.4, 'beneden', 1], ['9_tempel', 16, 'beneden', 1], ['10_balkon', 21.7, 'balkon', -1], ['11_open', 11.9, 'boven', 1]]){
     await g.zet(a, plek, kijk); if (n === '11_open') await p.evaluate(() => klPoortOm()); await p.waitForTimeout(n === '11_open' ? 2500 : 600); await p.screenshot({ path: path.join(map, n + '.jpg'), type: 'jpeg', quality: 90 }); }
   await g.stop();
 }
