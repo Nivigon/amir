@@ -77036,10 +77036,10 @@ function nanTempoMaak(){                           // de lijsten uit nando.json 
 // zwaard er weer in gebakken door tools/nando_houw.py), en gaat hij door in zijn uitval en de haal omhoog (a). Verder: hij trekt op, remt en neemt zijn vaart mee in een slag
 // (vaart), hij draait om in plaats van te spiegelen (draai), een wissel van houding vloeit over (meng), een veeg achter het blad, en een treffer duwt hem weg (duw, ruk).
 const NAN_FIX = {
-  // [animatie waar het beeld vandaan komt, beeld, ms, hoeveel Amir hij dan vooruit is]
+  // [animatie waar het beeld vandaan komt, beeld, ms, hoeveel Amir hij dan vooruit is, zo nodig een eigen dy: op de naad tussen twee clips zakt hij dan niet in een keer]
   anims: {
     haal1: [['worpg', 'u12', 40, 0], ['worpg', 'u18', 45, 0], ['worpg', 'u21', 60, 0], ['worpg', 'u86', 36, 0], ['worpg', 'u88', 40, 0], ['worpg', 'u90', 24, 0.08], ['worpg', 'k92', 18, 0.28],
-            ['worpg', 'k93', 16, 0.5], ['worpg', 'k94', 18, 0.68], ['haal1', 'a84', 140, 0.78], ['haal1', 'a46', 40, 0.79], ['haal1', 'a82', 40, 0.8], ['haal1', 'a86', 60, 0.83],
+            ['worpg', 'k93', 16, 0.5], ['worpg', 'k94', 18, 0.68], ['haal1', 'a84', 140, 0.78, 64.5], ['haal1', 'a46', 40, 0.79, 66], ['haal1', 'a82', 40, 0.8, 67.2], ['haal1', 'a86', 60, 0.83],
             ['haal1', 'a88', 16, 0.93], ['haal1', 'a90', 16, 1.02], ['haal1', 'a92', 16, 1.12], ['haal1', 'a94', 16, 1.2], ['haal1', 'a96', 16, 1.27], ['haal1', 'a98', 24, 1.31],
             ['haal1', 'a100', 90, 1.34], ['haal1', 'a102', 40, 1.37], ['haal1', 'a104', 40, 1.39], ['haal1', 'a108', 40, 1.4], ['haal1', 'a112', 40, 1.41], ['haal1', 'a116', 60, 1.42]],
     draai: [['haal4', 'e114', 45], ['haal4', 'e108', 45], ['haal4', 'e108', 45], ['haal4', 'e114', 50]],   // op beeld draaiOp kijkt hij de andere kant op
@@ -77069,8 +77069,8 @@ let nanFixT = null;
 function nanFixAan(){ return pvp ? !!pvp.coop : !!(!sandbox && level && level.nandoFix); }   // Survival, Co-op en Test 4 (Tom, 29-12-2026)
 function nanFixMaak(){
   const per = nanData.fig / NAN.tall, uit = {}, T = nanTempoF = nanTempoF || nanTempoMaak();
-  for (const a in NAN_FIX.anims) uit[a] = NAN_FIX.anims[a].map(([van, b, ms, reis]) => {
-    const f = nanData.anims[van].find(q => q[0] === (NAN_FIX.bron[b] || b)); return [b, ms, f[2], f[3]].concat(reis == null ? [] : [-reis * per]); });
+  for (const a in NAN_FIX.anims) uit[a] = NAN_FIX.anims[a].map(([van, b, ms, reis, dy]) => {
+    const f = nanData.anims[van].find(q => q[0] === (NAN_FIX.bron[b] || b)); return [b, ms, f[2], dy == null ? f[3] : dy].concat(reis == null ? [] : [-reis * per]); });
   for (const a in NAN_FIX.ms) uit[a] = T[a].map((f, i) => { const g = f.slice(); g[1] = NAN_FIX.ms[a][i] || g[1]; return g; });
   uit.haal2y = uit.haal2x.slice(0, NAN_FIX.nog[1] + 1).concat(uit.haal2x.slice(NAN_FIX.nog[0]));
   for (const a in NAN_FIX.reis) uit[a] = uit[a].map((f, i) => { const R = NAN_FIX.reis[a], n = Math.max(1, R.findIndex(q => q[0] >= i)), [i0, x0] = R[n - 1], [i1, x1] = R[n], g = f.slice(); g[4] = -per * (x0 + (x1 - x0) * (i - i0) / (i1 - i0)); return g; });
