@@ -33,7 +33,7 @@ De platen zijn 1792x1008 met de horizon op y 515. `s` is hoe groot iets oogt; de
 met de camera mee. **Hoe hard, zegt `kmGa(s)`:** op de looplijn net als Amir, en ervoor en erachter maar `KAMER.schuif` (0,4) van het echte
 verschil, want in een kleine kamer voelde het volle verschil raar (Tom, 22-12-2026). Zet meubels langs de wand tussen s 2,12 en 2,22, dan
 bewegen ze bijna als een geheel met de muur. Een hanglamp schuift als `KAMER.lampGa`; alleen wat voor de camera hangt (`_v`) schuift
-voluit. Schaduwen liggen vast. Het voorste stuk muur heeft een smalle zijkant (`kmZijkant`). **De zoom is binnen gelijk aan buiten** (`level.view`, Tom 22-12-2026: dichterbij vond hij een nadeel). Op view 0,8
+voluit. Schaduwen liggen vast. Het voorste stuk muur heeft een smalle zijkant (`kmZijkant`). **De zoom is binnen gelijk aan buiten** (`level.view`, Tom 22-12-2026: dichterbij vond hij een nadeel), behalve in een winkel (`zoom`, zie "Hoe dichtbij"). Op view 0,8
 kijk je daardoor hoger dan de Grok-plaat (tot y -85): `boven()` in `kamer_bak.py` vult de platen van de hutten met 200 rijen aan
 (`KAMER.boven`), en een stadskamer krijgt een doorgesneden dak (`kmDak`, `dak_snede`) met donker erboven, net als de rand van de hutten.
 
@@ -140,8 +140,12 @@ speerrek, de luifel en alles van Kofara zitten in `winkel2.webp` en `kofara_*.we
 kunnen naast elkaar en duren elk ongeveer een minuut; `node tools/test.js kamers` doet dat.
 
 **Hoe hoog** (`lift`, `kmLift`). Tom (1-1-2027): op gewone hoogte (2,35 Amir) kwamen de winkels bekrompen over. Met `lift: 200` zijn de stadswinkels en hun achterkamers
-3,26 Amir hoog, zo hoog als een huis met twee verdiepingen buiten; de zoom blijft gelijk (en de breedte, behalve in `duka_kofara`). Achterwand, zijmuur, palen, balk en dak rekken mee, een hanglamp
+3,26 Amir hoog, zo hoog als een huis met twee verdiepingen buiten; de breedte blijft gelijk, behalve in `duka_kofara`. Achterwand, zijmuur, palen, balk en dak rekken mee, een hanglamp
 krijgt een langere ketting (`kmZak`). Wat aan de balk hangt (`touw_v`) gaat niet mee: daarom is dat uit deze kamers. De hutten waren al 4 Amir.
+
+**Hoe dichtbij** (`zoom`, `binnenZoom`). Tom (1-1-2027) vond de zoom van de oude platte winkel veel beter: Amir en Duka groter, het beeld vol en geen zwart boven het
+dak. De winkels en hun achterkamers hebben daarom `zoom: 1.19`, zoveel dichterbij dan buiten. De zoom wisselt met de kamer, dus midden in de fade, als het beeld zwart is.
+Een kamer zonder `zoom` blijft gelijk aan buiten.
 
 **De grond onder de vloer** (`kmGrond`, `kmGrondNaam`, `kmVloerRand`, `KMG`). Tom vond balken als onderkant "echt heel lelijk" en koos de grond van buiten: de lagen van de
 straat in Ishmul (`grond_stad`) en Kofara (`grond_kofara`), de klei met botten in een hut (`grond_savanne`). Hij houdt op bij de muren en brokkelt af in het zwart. Een
