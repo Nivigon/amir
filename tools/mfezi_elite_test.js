@@ -104,8 +104,8 @@ const srv = http.createServer((q, r) => {
       const s2 = nieuw(); s2.st = 'vecht'; s2.gezien = true; s2.woest = true; s2.x = world - 0.9 * A; s2.face = 1; mfeZet(s2, 'dreig'); mfeDoe(s2, 'dreig'); invuln = 0; const l = lives; tot(() => s2.doe !== 'dreig'); uit.dichtbij = l - lives;
       const s3 = nieuw(); s3.st = 'vecht'; s3.gezien = true; s3.woest = true; s3.x = world - 3 * A; s3.face = 1; mfeZet(s3, 'dreig'); mfeDoe(s3, 'dreig'); invuln = 0; const m = lives; tot(() => s3.doe !== 'dreig'); uit.ver = m - lives; mfeLeeg(); return uit; });
     console.log('      ', JSON.stringify(r));
-    zeg(r.gezien[0] !== 'dreig' && r.gezien[1] === 'dreig' && !r.weer, 'ze dreigt een keer, bij haar laatste ronde'); zeg(r.raakbaar === 'vecht' && r.hoog > 0.95, 'ze richt zich hoog op (' + r.hoog + ' Amir) en is raakbaar'); zeg(r.duur > 1.4 && r.duur < 2.2 && r.cam > 0 && r.prik >= 4, 'de dreiging duurt ' + r.duur + ' s, met druppels rondom en langs de camera');
-    zeg(r.daarna === 'spuw' && r.duo.every(n => n === 3), 'daarna spuwt ze telkens drie keer'); zeg(r.dichtbij > 0 && r.ver === 0, 'dichtbij prikken de druppels (' + r.dichtbij + ' leven), op drie Amir afstand niet');
+    zeg(r.gezien[0] !== 'dreig' && r.gezien[1] === 'dreig' && !r.weer, 'ze dreigt een keer, bij haar laatste ronde'); zeg(r.raakbaar === 'vecht' && r.hoog > 0.85, 'ze richt zich hoog op (' + r.hoog + ' Amir) en is raakbaar'); zeg(r.duur > 3 && r.duur < 4 && r.cam > 0 && r.prik >= 4, 'de dreiging duurt ' + r.duur + ' s, met druppels rondom en langs de camera');
+    zeg(['stop', 'spuw'].includes(r.daarna) && r.duo.every(n => n === 3), 'daarna spuwt ze telkens drie keer'); zeg(r.dichtbij > 0 && r.ver === 0, 'dichtbij prikken de druppels (' + r.dichtbij + ' leven), op drie Amir afstand niet');
   }
   if (shots && wil('beeld')){
     fs.mkdirSync(shots, { recursive: true });

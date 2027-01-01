@@ -77563,7 +77563,7 @@ const MFE = {
     haal: [[0.12, [53, 55, 57, 59, 61, 63, 65, 67, 69]], [0.19, [71, 73, 77, 81, 85, 87, 89, 91, 93, 95, 97, 99, 101, 103, 105, 107, 109]]],
     terug: [[0.42, [111, 113, 109, 107, 109, 111, 113, 109]], [0.42, [107, 105, 101, 97, 93, 91, 89, 87, 85, 81, 77, 73, 71]], [0.26, [69, 67, 65, 63, 61, 59, 57, 55, 53]], [0.28, [50, 24, 22, 20, 18, 16, 15, 14, 13, 12, 10]]] },
   // Test 2, de dreiging aan het begin van haar laatste ronde: op deze beelden stoot ze naar voren, met druppels om haar heen en langs de camera
-  dreig: { stoot: [12, 18, 23], prik: [0.45, 0.8, 1.15, 1.5], baan: [{ a: [330, 205], e: [760, 1330], ra: 33, re: 330 }, { a: [-150, 150], e: [-720, 1250], ra: 36, re: 310 }, { a: [400, 95], e: [1230, 1300], ra: 27, re: 270 }], op: 0.34, hang: 0.12, duik: 0.3 }
+  dreig: { prik: [0.45, 0.8, 1.15, 1.5], baan: [{ a: [330, 205], e: [760, 1330], ra: 33, re: 330 }, { a: [-150, 150], e: [-720, 1250], ra: 36, re: 310 }, { a: [400, 95], e: [1230, 1300], ra: 27, re: 270 }], op: 0.34, hang: 0.12, duik: 0.3 }
 };
 const mfeStandaard = Object.assign({}, MFE.zet);
 try { const o = JSON.parse(localStorage.getItem(MFE.sleutel) || '{}'); for (const k in MFE.zet) if (Number.isFinite(o[k])) MFE.zet[k] = o[k]; } catch (e){}
@@ -77719,9 +77719,10 @@ function mfeZwiepStap(s, dt){
   }
 }
 function mfeDreigStap(s, dt){                        // ze richt zich op, sist en slingert gif rond; raakbaar, maar dichtbij prikt het
-  const D = MFE.dreig, v = s.fr, klaar = mfeSpeel(s, dt); if (v < 5) mfeKijk(s);
-  D.stoot.forEach((b, i) => { if (v < b && s.fr >= b) mfeDreigStoot(s, i); });
-  if (klaar) mfeSpuwBegin(s);
+  const a = mfeAn(s), v = s.t; s.t += dt; if (s.t < a.stoot[0] - 0.5) mfeKijk(s);   // elk beeld zijn eigen duur (tijd in mfezi.json): oprollen, oprijzen, uitvallen, naar voren schieten
+  const q = a.tijd.find(z => s.t < z[0]); if (q) s.fr = q[1];
+  a.stoot.forEach((b, i) => { if (v < b && s.t >= b) mfeDreigStoot(s, i); });
+  if (!q){ mfeZet(s, 'stop'); mfeDoe(s, 'stop'); }   // terug in haar kruiphouding, oprichten en spuwen
 }
 function mfeDreigStoot(s, nr){
   const [x, h] = mfeBek(s), D = MFE.dreig, A = reinaA(); mfeKlink(nr ? 'spuw' : 'sis', 0.8); shake = Math.max(shake, 0.08);

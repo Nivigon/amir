@@ -92,7 +92,7 @@ if EEN:                                                          # een animatie 
             while (ims[-1][..., 3] > 200).sum() < 150: ims.pop()
             ex = dict(vak=[vak(a) for a in ims], gat=round(GX + R[0]['hB'] - OX))
         else: xl = R[len(ims) - 1]['x']; ex = dict(vak=[vak(a) for a in ims], dx=[round(R[i]['x'] - xl) for i in range(len(ims))], gat=round(GX + R[0]['hA'] - xl - OX))
-    J['anims'][n] = vel(n, [(a, -OX, -GY) for a in ims], d['fps'], ex or dict(vak=[vak(a) for a in ims]))
+    J['anims'][n] = vel(n, [(a, -OX, -GY) for a in ims], d['fps'], ex or dict(vak=d.get('vak') or [vak(a) for a in ims], **d.get('extra', {})))
     json.dump(J, open(f'{UIT}/mfezi.json', 'w'), separators=(',', ':')); kaders(); sys.exit()
 
 A = {}

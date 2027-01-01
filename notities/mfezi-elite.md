@@ -32,8 +32,9 @@ Brinta (`updateBri`, `briRaak`, `briLijf`, `briTeken`), dus alle wapens raken ha
   haar over de straat (0,31 s, versnelt, met stof; Tom na het spelen: "een fractie sneller", was 0,62 en 0,39 s). Een leven en een flinke duw. Erover springen (hoger dan 0,17 Amir) of weglopen kan. Haar kant ligt na een derde van de waarschuwing vast.
   Daarna ligt ze 1,4 s open: ze blijft raakbaar en een treffer breekt haar herstel niet af. Pas 1,6 s later kan de volgende.
 - De volgorde en het tempo staan als rijen clipbeelden in `MFE.zwiep` (`tell`, `haal`, `terug`), niet in het vel. `punt` in `mfezi.json` is per beeld hoe ver haar staart naar voren ligt.
-- **Dreiging** (`mfeDreigStap`, `mfeDreigStoot`, `MFE.dreig`): een keer per gevecht, als ze voor haar laatste ronde (nog drie treffers) uit de grond komt. 1,8 s: oprichten tot ruim een Amir hoog, kap
-  wijd, drie stoten. Per stoot vallen er vier druppels om haar heen (`d.prik`, een half leven, geen plas) en vliegt er een langs de camera (`mfeCam`, `mfeCamTeken`, raakt niets; bij Simple graphics een in plaats van drie).
+- **Dreiging** (`mfeDreigStap`, `mfeDreigStoot`, `MFE.dreig`): een keer per gevecht, als ze voor haar laatste ronde (nog drie treffers) uit de grond komt. 3,5 s: ze rolt zich op, richt zich op tot ongeveer
+  een Amir, klapt haar kap open en sist, en schiet dan laag naar voren terug in haar kruiphouding. Elk beeld heeft zijn eigen duur: `tijd` (eindtijd, beeldnummer) en de drie stoten `stoot` staan bij `dreig` in `mfezi.json`.
+  Per stoot vallen er vier druppels om haar heen (`d.prik`, een half leven, geen plas) en vliegt er een langs de camera (`mfeCam`, `mfeCamTeken`, raakt niets; bij Simple graphics een in plaats van drie).
   Ze is dan raakbaar. Daarna `s.woest`: drie keer spuwen, de derde altijd anders dan de tweede, en bijna half zo korte pauzes (`woest`).
 - De extra beelden (`zwiep`, `dreig`) laadt alleen een level met `mfeTwee` (`mfeExtra`).
 - Later misschien: inzakken na de derde treffer (voorstel, nog niet gekozen).
@@ -47,7 +48,7 @@ en vergelijk hoogte en kap, niet alleen de kop.
 
 `tools/mfezi_elite_bak.py` pakt ze in; de losse beelden staan in de projectmap `snake-oil/elite/spel37/beelden.tar` en komen uit `spel37.py`. Een andere animatie: nieuw vel onder dezelfde naam,
 met `--een <naam> <map>` alleen die ene. `raak` komt uit `snake-oil/elite/pijn/raak38.py`: haar gewone lijf met de pijnkop uit Grok (`097c2af5-d228-4803-9958-3cae7ddad571`) erop.
-`zwiep` komt uit de Grok-clip `a4d4f624-2190-4b93-85dc-97317b4ab75a` (schermbeelden en `snake-oil/elite/zwiep/zwiep39.py`); `dreig` uit de rig, zonder nieuw Grok-beeld (`snake-oil/elite/dreig/dreig40.py`).
+`zwiep` komt uit de Grok-clip `a4d4f624-2190-4b93-85dc-97317b4ab75a` (schermbeelden en `snake-oil/elite/zwiep/zwiep39.py`); `dreig` uit haar eerste intimidatie (`2b627d13-0d09-47f1-bef8-5d5ab5a60217`) en het afrollen (`5e1d7fd5-d0df-48b0-9792-f7f7f401d7d2`), schermbeelden en `snake-oil/elite/intimidatie/int42.py`.
 
 **Vloeiend.** Het spel tekent nooit uit een heel vel. `mfeLaad` pakt achter het laadscherm elk beeld los uit (`createImageBitmap`), bijgesneden op zijn kader (`kad` in
 `mfezi.json`, `python3 tools/mfezi_elite_bak.py --kaders` meet ze opnieuw) en op schermmaat. Tekenen uit de vellen gaf bij Tom 35 beelden per seconde en twee hikken van
