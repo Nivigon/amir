@@ -5744,7 +5744,7 @@ const TAAL_NL = {
   'Yes': 'Ja', 'and': 'en', 'or': 'of', 'Move': 'Bewegen',
   'Not now': 'Niet nu', 'Hand in': 'Inleveren', 'I will help': 'Ik help je', 'Your reward': 'Je beloning',
   'Choose your reward': 'Kies je beloning', 'Finished quests': 'Klaar', 'To the buttons': 'Naar de knoppen', 'Failed': 'Mislukt',
-  'Quest complete': 'Quest klaar', 'You have no quests. Look for someone with a golden ! above their head.': 'Je hebt geen quests. Zoek iemand met een gouden ! boven het hoofd.', 'Your questlog is full. Finish a quest first.': 'Je questlog is vol. Maak eerst een quest af.', 'Find the snake by the cages': 'Zoek de slang bij de kooien',
+  'Quest complete': 'Quest klaar', 'You have no quests. Look for someone with a golden ! above their head.': 'Je hebt geen quests. Zoek iemand met een gouden ! boven het hoofd.', 'You have no quests right now.': 'Je hebt nu geen quests.', 'What people asked you to do': 'Wat mensen je vroegen te doen', 'Your questlog is full. Finish a quest first.': 'Je questlog is vol. Maak eerst een quest af.', 'Find the snake by the cages': 'Zoek de slang bij de kooien',
   'Find the snake': 'Zoek de slang', 'The snake is dead': 'De slang is dood', 'Take its fang': 'Pak zijn tand', 'You have its fang': 'Je hebt zijn tand',
   'Bring its fang to Bibi Shani': 'Breng de tand naar Bibi Shani', 'To Bibi Shani': 'Naar Bibi Shani', 'Bibi Shani will remember this.': 'Bibi Shani onthoudt dit.', 'One snake bit three children. It is sand-coloured and hides under the cages.': 'Een slang beet drie kinderen. Hij heeft de kleur van zand en schuilt onder de kooien.',
   'The seal is broken.': 'Het zegel is verbroken.', 'There is no way back.': 'Er is geen weg terug.', 'Open the letter': 'Open de brief', 'Open the letter in your bag': 'Open de brief in je tas',
@@ -67140,8 +67140,8 @@ const KB = {
     { id: 'nondo', groep: 'elite', naam: "N'dondo", elite: true }
   ]
 };
-// De nieuwe stijl van het Kill Book en het grote questlog (Tom, 1-1-2027, notities/quests.md). Eerst alleen in een level met `boeken: true`; overal: true zet ze in het hele spel
-const BOEK = { overal: false };
+// De nieuwe stijl van het Kill Book en het grote questlog (Tom, 1-1-2027, notities/quests.md). In het hele spel (Toms ja, 1-1-2027); met overal: false alleen nog in een level met `boeken: true`
+const BOEK = { overal: true };
 function boekNieuw(){ return BOEK.overal || !!(running && level && level.boeken); }
 let kbOpen = false, kbPauze = false, kbKeus = null, kbData = null, kbDataKey = '';
 let kbNb = false, kbTab = 'beest', kbOpTab = false;   // de nieuwe stijl: aan, welk tabblad, en staan de toetsen op de tabbladen of in de lijst
@@ -67293,6 +67293,9 @@ function kbSchaal(){
   if (kbNb && spel) z = Math.min(z, Math.max(0.877 * innerHeight / 1080, 0.66));   // in het spel kleiner, zodat je Amir en zijn levens nog ziet (Tom, 1-1-2027); op een klein scherm nooit onleesbaar
   const top = spel ? kbNb ? 4 : 10 : (innerHeight - (b + h + o) * z) / 2;
   kbEl.style.setProperty('--z', z.toFixed(3)); kbEl.querySelector('.kbscherm').style.top = (top + (b + h / 2) * z - innerHeight / 2).toFixed(1) + 'px';
+  // samen: de teamgenoten links in beeld niet over de tabbladen, dus schuift het boek wat op (150: zo ver steekt het gekozen tabblad uit)
+  const team = kbNb && spel && pvp ? Math.max(0, ...[...document.querySelectorAll('#mptk .mptk')].map(e => e.getBoundingClientRect().right)) : 0, vrij = (innerWidth - w * z) / 2;
+  kbEl.querySelector('.kbscherm').style.left = team ? Math.max(0, Math.min(team + 10 - (vrij - 150 * z), vrij - 12)).toFixed(1) + 'px' : '0';
 }
 addEventListener('resize', () => { if (kbOpen) kbSchaal(); });
 // de stand van een bladzijde: '' (nog niet gedood, geen guide), 'dood' (beeld en naam) of 'gids' (alles; een guide toont hem ook als je hem nog niet versloeg)
@@ -70541,7 +70544,7 @@ function misQuest(){
     L.push({ ...basis, ...zak, rechts: ['Find Joyembe', 'Take his head', 'To Jeradi'][n], spoor: S[n][0], klaar: n === 2, tekst: 'The man is Joyembe. He never walks alone. The last blow must be yours.', stappen: S }); }
   else if (f === 'zak') L.push({ ...basis, ...zak, rechts: 'Open your bag', spoor: 'Open the Mystery Bag', inkt: false, img: MIS.dir + 'mystery_bag.webp', tekst: 'Your reward is in your bag. Open it: there is gold in it, and items.', stappen: stap(3), let: null });
   else if (f === 'mislukt') L.push({ ...basis, rechts: 'Failed', mis: true, tekst: misS.waarom, stappen: [], let: null });
-  misS.hulp.forEach((H, i) => { if (H.st !== 'klaar' && (H.st !== 'actief' || !pvp || pvp.spelers.includes(H.p))) L.push({ id: 'hulp' + i, groep: 'jacht', naam: 'Help ' + H.naam, rechts: H.st === 'actief' ? 'Find Joyembe' : H.st === 'gelukt' ? 'To Jeradi' : 'Failed', spoor: 'Help ' + H.naam, klaar: H.st === 'gelukt', mis: H.st === 'mislukt', img: P, gezicht: basis.gezicht,
+  misS.hulp.forEach((H, i) => { if (H.st !== 'klaar' && (H.st !== 'actief' || !pvp || pvp.spelers.includes(H.p))) L.push({ id: 'hulp' + i, groep: 'jacht', naam: 'Help ' + H.naam, rechts: H.st === 'actief' ? 'Find Joyembe' : H.st === 'gelukt' ? 'To Jeradi' : 'Failed', spoor: 'Help ' + H.naam, klaar: H.st === 'gelukt', mis: H.st === 'mislukt', img: P, inkt: true, gezicht: basis.gezicht,
     van: 'The mission of ' + H.naam, tekst: H.st === 'mislukt' ? H.waarom : 'Joyembe is coming. Help, but do not strike the last blow.', stappen: H.st === 'mislukt' ? [] : [['Help to bring Joyembe down', H.st === 'gelukt'], ['Collect your gold from Jeradi', false]], goud: MIS.coop.hulp, volg: H, nr: 0, op: false }); });
   return L;
 }
@@ -70581,7 +70584,7 @@ function qbToon(){
   const rij = r => '<button type="button" class="qbrij' + (r.id === qbKeus ? ' kies' : '') + '" data-id="' + r.id + '"><img src="' + r.img + '" alt="">' + misVeilig(r.naam) + '<span' + (r.klaar || r.mis ? ' class="g"' : '') + '>' + qTz(r.gedaan ? 'Done' : r.klaar ? 'Ready' : r.rechts) + '</span>' + (r.klaar ? qstSvg('?', 34) : '') + '</button>';
   const groep = (g, kop) => { const M = L.filter(r => r.groep === g); return M.length ? '<h3>' + tz(kop) + '</h3><div>' + M.map(rij).join('') + '</div>' : ''; };
   A.innerHTML = '<h2>' + tz(qbGedaan ? 'Done' : 'Quests') + '</h2><div class="qbtel">' + (qbGedaan ? '' : tz(n + ' of ' + QUEST_MAX)) + '</div>'
-    + (qbGedaan ? '<h3>' + tz('Finished quests') + '</h3><div>' + L.map(rij).join('') + '</div>' : n ? groep('jacht', 'Hunts') + groep('helpen', 'Helping people') : '<div class="qbleeg">' + tz('You have no quests. Look for someone with a golden ! above their head.') + '</div>')
+    + (qbGedaan ? '<h3>' + tz('Finished quests') + '</h3><div>' + L.map(rij).join('') + '</div>' : n ? groep('jacht', 'Hunts') + groep('helpen', 'Helping people') : '<div class="qbleeg">' + tz(qstAan() ? 'You have no quests. Look for someone with a golden ! above their head.' : 'You have no quests right now.') + '</div>')
     + (V.includes('gedaan') ? '<button type="button" class="qbrij qbgedaan' + (qbKeus === 'gedaan' ? ' kies' : '') + '" data-id="gedaan">' + (qbGedaan ? '\u25C2 ' + tz('Back') : '\u25B8 ' + tz('Done (' + qbAantalGedaan() + ')')) + '</button>' : '')
     + '<div class="qbhint">' + (qbKnop < 0 ? (V.length > 1 || K.length ? '<kbd>W</kbd><kbd>S</kbd><u>' + tz('Choose') + '</u>' : '') + (K.length ? '<kbd>D</kbd><u>' + tz('To the buttons') + '</u>' : qbKeus === 'gedaan' ? '<kbd>E</kbd><u>' + tz('Open') + '</u>' : '') : '<kbd>A</kbd><kbd>D</kbd><u>' + tz('Choose') + '</u><kbd>E</kbd><u>' + tz('Yes') + '</u>') + '<kbd>L</kbd><u>' + tz('Close') + '</u></div>';
   if (!q) R.innerHTML = '';
@@ -71262,7 +71265,7 @@ function sbJoyembe(wat){
   else if (wat.startsWith('hulp')){                  // een teamgenoot van Bhubesi: de melding, gelukt of mislukt, en samen met een eigen missie
     misS.hulp = [{ i: 0, p: 1, naam: 'Bhubesi', st: wat === 'hulpklaar' ? 'gelukt' : 'actief', waarom: '' }]; misS.fase = wat === 'hulpeigen' ? 'actief' : 'geen';
     if (wat === 'hulp') misMeld(MIS.hulp.titel, MIS.hulp.melding('Bhubesi', MIS.coop.hulp));
-    else if (!misLogAan) misLogWissel();
+    else if (!misLogAan && !qbAan) misLogWissel();
   }
   else if (wat === 'vraag'){ misS.fase = 'brief'; misS.v = misS.m = null; misOpen('missie'); }
   cv.focus();

@@ -30,8 +30,9 @@ niets doet (`QUEST_WACHT`), zodat je niet per ongeluk aanneemt.
 - **Taal**: knoppen, stappen en kopjes staan in `TAAL_NL`; wat iemand zegt blijft Engels (`notities/taal.md`).
 
 ## De nieuwe stijl aan of uit
-`boekNieuw()` is waar in een level met `boeken: true`, of overal met **`BOEK.overal = true`**. Dan krijgen ook het hoofdmenu, Survival en Co-op het nieuwe Kill Book en questlog.
-De oude stijl blijft tot dan staan; gaat de nieuwe overal aan, ruim hem dan op.
+**Overal aan** sinds 1-1-2027 (Toms keuze): `BOEK.overal = true`, ook in het hoofdmenu, Survival en Co-op. Met `false` zie je de nieuwe boeken alleen in een level met `boeken: true`.
+De oude stijl staat nog in de code (`misLogInhoud`, `#mislog`, de tak zonder `kbNb`); bevalt de nieuwe, ruim hem dan op. In Co-op schuift het Kill Book op als de
+teamgenoten links over de tabbladen zouden staan (`kbSchaal`). Alleen staat het spel stil zolang het questlog open is, samen loopt het door.
 
 **Items aanzetten**: vul `KB.dingen`, haal `uit: true` weg bij het tabblad `ding` in `KB.tabs`, en roep `kbGedood(id)` aan waar een speler een ding krijgt.
 

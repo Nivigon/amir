@@ -2110,7 +2110,7 @@ async function missieProef(R){
   meld(await tot(G.page, () => misS.fase === 'gelukt' && invLijst().includes('hoofd'), null, 8000), 'gast: het hoofd in de tas, Mission complete'); await schiet(G, 'gelukt');
   meld(await tot(H.page, () => !misKistjeStaat() && !invLijst().includes('hoofd'), null, 4000), 'host: het kistje is leeg');
   meld(await tot(H.page, () => misS.hulp[0].st === 'gelukt', null, 3000), 'host: gelukt, 15 goud te halen', await ev(H, () => document.querySelector('#misbanner').textContent));
-  await ev(H, () => { if (!misLogAan) misLogWissel(); }); await wacht(500); await schiet(H, 'log'); await ev(H, () => misLogDicht());
+  await ev(H, () => { if (!qbAan) misLogWissel(); }); await wacht(500); await schiet(H, 'log'); await ev(H, () => misLogDicht());
   meld(await ev(H, () => misJerMoet()), 'Jeradi komt zeker');
   meld(await tot(G.page, () => { const s = bandieten.find(s => s.joy); return s && ['neer', 'lijk'].includes(s.rosa.fase); }, null, 20000), 'gast: de raaf landt op zijn lijk');
   let r = await ev(H, () => { const g = pvp.coop.goud; misHaal(); return [pvp.coop.goud - g, misHaalKan(), misJerMoet()]; }); meld(r[0] === 15 && !r[1] && r[2], 'host haalt precies 15 goud, voor de gast ligt er nog iets', r);
@@ -3466,8 +3466,9 @@ async function killbookProef(R){
     await r.page.keyboard.press('k'); await wacht(500);
     const a = await r.page.evaluate(() => [kbOpen, paused, performance.now()]);
     if (shots){ fs.mkdirSync(shots, { recursive: true }); await r.page.screenshot({ path: path.join(shots, 'killbook_' + r.wie + '.png') }); }
-    await r.page.keyboard.press('l'); await wacht(300); const b = await r.page.evaluate(() => [kbOpen, misLogAan]); await r.page.keyboard.press('l');
-    meld(a[0] && !a[1] && !b[0] && b[1] && await r.page.evaluate(() => !misLogAan), r.wie + ': het boek zet samen niets stil, en L gaat naar het questlog ' + JSON.stringify([a, b]));
+    meld(await r.page.evaluate(() => Math.max(0, ...[...document.querySelectorAll('#mptk .mptk')].map(e => e.getBoundingClientRect().right)) <= Math.min(...[...document.querySelectorAll('.kbtab')].map(e => e.getBoundingClientRect().left))), r.wie + ': de teamgenoten staan niet over de tabbladen');
+    await r.page.keyboard.press('l'); await wacht(300); const b = await r.page.evaluate(() => [kbOpen, qbAan]); await r.page.keyboard.press('l');
+    meld(a[0] && !a[1] && !b[0] && b[1] && await r.page.evaluate(() => !qbAan), r.wie + ': het boek zet samen niets stil, en L gaat naar het questlog ' + JSON.stringify([a, b]));
   }
   // een stuk van de bladzijde van Rainibe (KBS): ze rollen erom, wie alles heeft of geen testernaam heeft doet niet mee, en iedereen past: op de grond
   for (const [i, r] of R.entries()) await r.page.evaluate(i => { localStorage.setItem('amir.rol', 'tester'); localStorage.setItem('amir.tester', 'proef' + i); kbO(true); kbO().s = {}; }, i);

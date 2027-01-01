@@ -4,7 +4,7 @@ Stand 28-12-2026: **gebouwd** (stap 1, 2 en 3), kop `// ---- het Kill Book` in `
 De killteller zit er sinds dezelfde dag in; op testernaam telt hij pas als het Apps Script hem kent (zie "De killteller"). De tab Guides in de shop wacht op het Apps Script (`notities/play-points.md`, stap 5).
 Proef: `node tools/killbook_test.js [--deel spel|menu|tel|stuk]`, samen `node tools/mptest.js --killbook --spelers 2`, alles `node tools/test.js killbook`.
 
-**Nieuwe stijl (1-1-2027)**: kleiner in het spel, tabbladen links, andere letters. Nu alleen in Stad 30, overal met `BOEK.overal`; zie `notities/quests.md`. Hieronder staat de oude stijl.
+**Nieuwe stijl (1-1-2027)**: kleiner in het spel, tabbladen links, andere letters. Overal (`BOEK.overal`); zie `notities/quests.md`. Wat hieronder over het uiterlijk staat (de lijst links in twee kolommen, Homemade Apple, de maat) is de oude stijl.
 
 ## Besloten door Tom
 - Een boek met alle vijanden en hun beschrijving, zoals een pokedex. De naam is **Kill Book**, met een eigen knop (geen tab in het questlog).
