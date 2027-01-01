@@ -78635,7 +78635,7 @@ const MFE = {
   duo: [['laag', 'hoog'], ['hoog', 'laag'], ['hoog', 'hoog'], ['laag', 'laag']],   // altijd twee keer; twee dezelfde verschillen in snelheid en afstand
   soort: { laag: { v: 5.2, tMin: 0.2, tMax: 0.75, g: 1.6, los: 7 }, hoog: { t: 1.05, g: 5.2, los: 7 } },   // los: het beeld waarop het gif loskomt
   tell: [0.55, 0.42], bol: 0.55, inv: 0.4, balk: 0.16,
-  plas: { start: 0.3, half: 0.46, weg: 0.8, hoog: 0.06 }, stop: 0.05,
+  plas: { klein: 0.7, start: 0.3, half: 0.46, weg: 0.8, hoog: 0.06 }, stop: 0.05,
   // Test 2 (level.mfeTwee), de staartzwiep. De rijen zijn beelden uit de clip (k in mfezi.json) met hun totale duur in s: ineenduiken en over haar schouder
   // kijken, de staart trilt, de draai (rug), de haal (versnelt), stilliggen, en terug. reik: zo dichtbij is te dicht; dik: hier spring je overheen (Amir)
   zwiep: { reik: 1.25, dik: 0.17, wacht: 1.6, rug: 0.25,
@@ -78835,9 +78835,9 @@ function mfeSpuug(s, soort){                         // laag: snel en vlak op je
   for (let i = 0; i < 2; i++) mfeDrup.push({ x, h, base: s.base, vx: s.face * ver / T * (0.8 + 0.1 * i), vh: (q.g * T * T / 2 - h) / T * (0.96 - 0.06 * i), g: q.g, m: 0.034, f: i ? 'rafel' : 'draad', t: 0, spoor: [] });
   mfeSpetter(x, h, s.base, CB_AAN ? 4 : 8, s.face * 1.6, soort === 'hoog' ? 1.4 : 0.3); mfeKlink('spuw', 0.6);
 }
-function mfeDreig(s){                                // in de kruik: ze spat een paar losse druppels voor zich uit, die raken niets
+function mfeDreig(s){                                // in de kruik: ze spat een paar losse druppels voor zich uit; die raken niets, maar twee ervan laten een kleinere plas na (Tom, 1-1-2027)
   const [x, h] = [s.potX + s.face * 0.42 * MFE.zet.maat * reinaA(), 0.62 * MFE.zet.maat]; mfeKlink('sis', 0.8);
-  for (let i = 0; i < 4; i++) mfeDrup.push({ x, h, base: s.base, vx: s.face * (0.5 + 0.55 * i), vh: 1.1 + 0.35 * (i % 3), g: 5, m: 0.03 + 0.008 * (i % 2), f: ['vlieg', 'draad', 'rafel', 'vlieg'][i], t: 0, spoor: [] });
+  for (let i = 0; i < 4; i++) mfeDrup.push({ x, h, base: s.base, vx: s.face * (0.5 + 0.55 * i), vh: 1.1 + 0.35 * (i % 3), g: 5, m: i % 2 ? 0.055 : 0.03, f: ['draad', 'vlieg', 'rafel', 'vlieg'][i], plas: i % 2 ? MFE.plas.klein : 0, t: 0, spoor: [] });
   mfeSpetter(x, h, s.base, 6, s.face * 1.5, 0.8);
 }
 function mfeDuik(s){ s.st = 'vlucht'; mfeZet(s, 'duik'); mfeDoe(s, 'duik'); s.gat = 0; mfeKlink('sis', 0.5); }
@@ -78878,8 +78878,21 @@ function mfeGrondUit(x, base, n, kr){
   for (let i = 0; i < Math.ceil(n / 4); i++) stofWolk(x + (Math.random() - 0.5) * 60, 4, base, (Math.random() - 0.5) * 110 * kr, 16 + Math.random() * 18 * kr, 0.9, 0.5);
 }
 function mfeSchub(s){ const x = mfePlek(s, 70); for (let i = 0; i < 6; i++) mfeKluit.push({ x, h: 0.6, base: s.base, vx: -s.face * (0.4 + Math.random() * 1.4), vh: 0.8 + Math.random() * 1.6, t: 0, l: 0.9, m: 0.014 + Math.random() * 0.01, a: Math.random() * 6, d: (Math.random() - 0.5) * 20, k: '#d99a17' }); }
-function mfePlasLeg(x, base){
-  mfePlas.push({ x, base, t: 0, z: Math.random() * 6, k: Math.random() < 0.5 ? -1 : 1 });
+const mfeSlierten = [];
+function mfeSliert(n){                               // een pluim gifdamp, een keer klaargezet: zachte wolkjes die omhoog kringelen en uitwaaieren, links in de schaduw, rechts licht
+  if (mfeSlierten[n]) return mfeSlierten[n];
+  const c = document.createElement('canvas'), B = 128, H = 200; c.width = B; c.height = H; const g = c.getContext('2d'); let z = 31 + n * 97; const r = () => (z = (z * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 54; i++){
+    const u = Math.pow(i / 53, 0.85), m = 7 + 17 * u * (0.7 + 0.6 * r()), x = B / 2 + (3 + 15 * u) * Math.sin(u * 5.2 + n * 1.7) + (r() - 0.5) * (8 + 26 * u), y = H - 22 - u * (H - 52) + (r() - 0.5) * 8;
+    const a = 0.5 * Math.pow(1 - u, 0.5) * (0.6 + 0.4 * r()) * Math.min(1, 0.25 + u * 5);
+    for (const [dx, kl, k] of [[-0.3, [148, 108, 34], 0.75], [0.15, [Math.round(224 + 14 * u), Math.round(180 + 42 * u), Math.round(74 + 84 * u)], 1]]){
+      const v = g.createRadialGradient(x + dx * m, y, 0, x + dx * m, y, m); v.addColorStop(0, 'rgba(' + kl + ',' + a * k + ')'); v.addColorStop(0.5, 'rgba(' + kl + ',' + a * k * 0.55 + ')'); v.addColorStop(1, 'rgba(' + kl + ',0)'); g.fillStyle = v; g.fillRect(0, 0, B, H);
+    }
+  }
+  return (mfeSlierten[n] = c);
+}
+function mfePlasLeg(x, base, m = 1){
+  mfePlas.push({ x, base, m, t: 0, z: Math.random() * 6, k: Math.random() < 0.5 ? -1 : 1 });
   const leeft = mfePlas.filter(p => p.t < MFE.zet.plasT - MFE.plas.weg); for (let i = 0; i < leeft.length - MFE.zet.plasMax; i++) leeft[i].t = MFE.zet.plasT - MFE.plas.weg;   // de oudste droogt op
 }
 function mfeTempo(){ return 1 + MFE.zet.sneller / 100; }   // schuif: alles wat ze doet, en haar gif in de lucht, tot 25% sneller (Tom, 31-12-2026)
@@ -78899,14 +78912,16 @@ function mfeFxStap(s, dt){
     }
     if (d.h <= 0){
       mfeDrup.splice(i, 1); mfeSpetter(d.x, 0.02, d.base, d.groot ? (CB_AAN ? 5 : 11) : 2, d.vx * 0.15, d.groot ? 1.5 : 0.7);
-      if (d.groot && MFE.zet.plas > 0){ mfePlasLeg(d.x, d.base); mfeKlink('plas', 0.7); }
+      if ((d.groot || d.plas) && MFE.zet.plas > 0){ mfePlasLeg(d.x, d.base, d.plas || 1); mfeKlink('plas', 0.7); }
     }
   }
   for (let i = mfePlas.length - 1; i >= 0; i--){
-    const p = mfePlas[i], duur = MFE.zet.plasT, b = MFE.plas.half * MFE.zet.plasB * A; p.t += dt;
+    const p = mfePlas[i], duur = MFE.zet.plasT, b = MFE.plas.half * MFE.zet.plasB * p.m * A; p.t += dt;
     if (p.t > duur + 3){ mfePlas.splice(i, 1); continue; }
     if (p.t > duur - MFE.plas.weg) continue;
-    if (Math.random() < dt * (CB_AAN ? 3 : 8)) mfeDamp.push({ x: p.x + (Math.random() - 0.5) * 1.5 * b, h: 0.02, base: p.base, vh: 0.16 + Math.random() * 0.2, t: 0, l: 0.8 + Math.random() * 0.6, m: 0.05 + Math.random() * 0.05 });
+    p.dw = (p.dw || 0) - dt;                         // de damp: om de zoveel tijd een sliert, op wisselende plekken over de plas
+    if (p.t > 0.25 && p.dw <= 0){ p.dw = (CB_AAN ? 0.8 : 0.34) * (0.8 + 0.4 * Math.random()) / p.m; p.dk = ((p.dk || 0) + 0.381966) % 1;
+      mfeDamp.push({ x: p.x + (p.dk * 2 - 1) * 0.75 * b, h: 0.03, base: p.base, vh: 0.13 + Math.random() * 0.08, t: 0, l: 2 + Math.random() * 0.7, m: p.m * (0.85 + Math.random() * 0.35), sl: Math.floor(Math.random() * 4), k: Math.random() < 0.5 ? -1 : 1 }); }
     if (p.t > MFE.plas.start && !dead && invuln <= 0 && Math.abs(px - p.x) < b && Math.abs(ph - p.base) < MFE.plas.hoog * CHAR_H){
       tlogHint('mfezi_plas', 'mfezi'); hurtPlayer(p.x < px, MFE.zet.plas); mfeSpetter(px, 0.03, p.base, 6, 0.4, 1); mfeKlink('plas', 0.5);
     }
@@ -78940,7 +78955,7 @@ function mfeGrondTeken(groundY, scale, cx){          // onder Amir: het gat, de 
   const duur = MFE.zet.plasT, B0 = MFE.plas.half * MFE.zet.plasB * 2 * S * 1.12;
   for (const p of mfePlas){
     const x = cx + (p.x - world), y = groundY - p.base * scale + 0.012 * S; if (x < -B0 || x > W / viewZoom() + W + B0) continue;
-    const uit = op(p.t, duur - MFE.plas.weg, duur), aan = op(p.t, 0, 0.3), ad = 1 + 0.022 * Math.sin(p.t * 4.2 + p.z), B = B0 * (0.45 + 0.55 * Math.sqrt(aan)), H = B * 0.24;
+    const uit = op(p.t, duur - MFE.plas.weg, duur), aan = op(p.t, 0, 0.3), ad = 1 + 0.022 * Math.sin(p.t * 4.2 + p.z), B = B0 * p.m * (0.45 + 0.55 * Math.sqrt(aan)), H = B * 0.24;
     if (p.t > duur + 0.4){ mfeGif('brand', x, y, B * 1.08, H, 1 - op(p.t, duur + 1.4, duur + 3), p.k); continue; }
     mfeGif('brand', x, y, B * 1.08, H, Math.max(op(p.t, 0.4, 1.2) * 0.75, uit), p.k); mfeGif('plas_rand', x, y, B * 1.05 * ad, H, (1 - uit) * op(p.t, 0.3, 0.8), p.k); mfeGif('plas', x, y, B * 0.98 * ad, H * 1.05, (1 - uit) * aan, p.k);
     for (let i = 0; i < (CB_AAN ? 3 : 6); i++){                      // bellen
@@ -78954,8 +78969,13 @@ function mfeGrondTeken(groundY, scale, cx){          // onder Amir: het gat, de 
 function mfeLuchtTeken(groundY, scale, cx){          // voor alles langs: het vliegende gif, de kroon van de spat, damp en brokken
   if (!mfeGifKlaar()) return;
   const S = CHAR_H * scale, X = w => cx + (w.x - world), Y = w => groundY - w.base * scale - w.h * S;
-  for (const p of mfePlas) if (p.t < 0.36){ const n = p.t < 0.07 ? 'kroon1' : p.t < 0.19 ? 'kroon2' : 'kroon3', g = mfeData.gif[n], b = 0.62 * S, h = b * g[3] / g[2] * (p.t < 0.19 ? 1 : 1 - (p.t - 0.19) * 3); mfeGif(n, X({ x: p.x }), groundY - p.base * scale - h * 0.42, b, h, 1 - Math.max(0, p.t - 0.28) / 0.08, p.k); }
-  for (const w of mfeDamp){ const u = w.t / w.l; gsStip(ctx, '205,196,160', X(w), Y(w), w.m * S * (0.8 + 1.6 * u), (u < 0.15 ? u / 0.15 : 1 - (u - 0.15) / 0.85) * 0.34); }
+  for (const p of mfePlas) if (p.t < 0.36){ const n = p.t < 0.07 ? 'kroon1' : p.t < 0.19 ? 'kroon2' : 'kroon3', g = mfeData.gif[n], b = 0.62 * p.m * S, h = b * g[3] / g[2] * (p.t < 0.19 ? 1 : 1 - (p.t - 0.19) * 3); mfeGif(n, X({ x: p.x }), groundY - p.base * scale - h * 0.42, b, h, 1 - Math.max(0, p.t - 0.28) / 0.08, p.k); }
+  for (const p of mfePlas){ const u = Math.min(1, Math.max(0, p.t - 0.2) / 0.8, Math.max(0, MFE.zet.plasT - p.t) / MFE.plas.weg); if (u > 0) gsStip(ctx, '226,178,70', X(p), groundY - p.base * scale - 0.06 * S, 0.56 * p.m * S, 0.42 * u * (0.85 + 0.15 * Math.sin(p.t * 2.3 + p.z)), 0.15 * S); }   // een lage waas
+  for (const w of mfeDamp){ const u = w.t / w.l;
+    if (w.sl === undefined) continue;
+    const im = mfeSliert(w.sl), b = w.m * S * (0.42 + 0.5 * u), hh = w.m * S * (0.32 + 0.6 * Math.sqrt(u)); ctx.save(); ctx.globalAlpha *= Math.min(1, u / 0.15, (1 - u) / 0.55);
+    ctx.translate(X(w), Y(w)); ctx.transform(w.k, 0, 0.3 * Math.sin(w.t * 1.7 + w.m * 40) * u, 1, 0, 0); ctx.drawImage(im, -b / 2, -hh, b, hh); ctx.restore(); }
+  for (const w of mfeDamp) if (w.sl === undefined){ const u = w.t / w.l; gsStip(ctx, '205,196,160', X(w), Y(w), w.m * S * (0.8 + 1.6 * u), (u < 0.15 ? u / 0.15 : 1 - (u - 0.15) / 0.85) * 0.34); }
   const vlieg = (n, x, y, r, hoek, rek, al) => {      // de kop van de druppel ligt op x, y
     const g = mfeData.gif[n], q = r / (n === 'rafel' ? 40 : n === 'draad' ? 37 : 50), b = g[2] * q, h = g[3] * q, ax = n === 'vlieg' ? 0.79 : n === 'draad' ? 0.77 : 0.5, ay = n === 'vlieg' ? 0.42 : 0.5;
     ctx.save(); ctx.globalAlpha *= al; ctx.translate(x, y); ctx.rotate(hoek); ctx.scale(rek, 1 / Math.sqrt(rek)); ctx.drawImage(mfeImgs.gif, g[0], g[1], g[2], g[3], -b * ax, -h * ay, b, h); ctx.restore(); };

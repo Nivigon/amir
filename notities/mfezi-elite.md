@@ -15,6 +15,8 @@ Brinta (`updateBri`, `briRaak`, `briLijf`, `briTeken`), dus alle wapens raken ha
   wisselt ook. Raak kost een leven. Over laag spring je heen, voor hoog loop je weg. Ze bijt niet (Tom).
 - **Het gif blijft liggen** (idee van Tom): 7,5 s een bubbelende plas, daarna een brandplek. Erin staan of erdoor lopen kost een half leven, eroverheen springen kan.
   Hooguit drie tegelijk: bij een vierde droogt de oudste op. Raakt het gif je zelf, dan komt er geen plas.
+- **Ook de kruik geeft plassen** (Tom, 1-1-2027): twee van de losse druppels uit de kruik (`d.plas`) laten een kleinere plas na (`MFE.plas.klein`), zodat je meteen ziet wat haar gif doet. In de lucht raken ze niets.
+- **Gifdamp** (Tom, 1-1-2027): elke plas heeft een lage waas en pluimen die omhoog kringelen (`mfeSliert`, vier plaatjes die een keer klaargezet worden; `mfeDamp` met `sl`). Het is alleen beeld. Bij Simple graphics minder dan de helft van de pluimen.
 - **Vuur houdt het gif tegen** (Tom, 31-12-2026): elke spuw van Torch en de backjump verbranden het gif in de lucht als de vlam het raakt (`vsBrandWeg`), en dan
   komt er ook geen plas. Een plas die er al ligt blijft liggen.
 - **Geraakt** (`raak`, Tom 31-12-2026): haar kop slaat achterover, dan krimpt ze ineen met de bek dicht en de ogen dichtgeknepen, trilt even, en schiet boos terug.
