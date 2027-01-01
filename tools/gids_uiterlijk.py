@@ -101,7 +101,8 @@ def licht(im, schaduw=1):
     a=np.maximum(a1[...,3:],1)/255; a1[...,:3]=np.clip(a1[...,:3]+np.where(a1[...,3:]>0,d/a,0),0,255); return Image.fromarray(a1.astype('uint8'))
 
 VAN={0:[1],11:[10,14],12:[10,14],13:[14],15:[14],16:[14,18],17:[14,18],19:[18,22],20:[18,22],21:[22],68:[67,70],69:[70],71:[70],72:[70,74],73:[74],75:[74],76:[74]}
-GELIJK={10:9,75:76}                                       # 10: speer ondersteboven, 75: speer dwars
+GELIJK={10:9,13:14,15:16,17:18,19:20,67:66,69:70,71:72,73:74,75:76,77:76,78:81,79:81,80:81}
+# 10 heeft de speer ondersteboven en 75 dwars; de andere zijn uitgelopen beelden (vlekken in hoofd, hand of jas), daar staat het schone buurbeeld
 def masker(r):
     m,hx,hy,cx,cy,los,geel,A=r; yy,xx=np.mgrid[0:A.shape[0],0:A.shape[1]]; k=(los|m)&(np.hypot(xx-cx,yy-cy)<37); l,_=ndi.label(k)
     k=l==np.bincount(l[m&k]).argmax(); return ndi.binary_dilation(k|m&(np.hypot(xx-cx,yy-cy)<37))&~geel

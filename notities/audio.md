@@ -87,10 +87,13 @@ worker aan, en per `play()` kijken of `error` leeg blijft.
 ## De stem van de kooiman, en Miss als invuller (Tom, 31-12-2026)
 
 - Zijn regels zijn ingesproken met de stem "birdman2" (Text to Speech, Multilingual v2). `kooidownyougo`, `kooidinnertime`,
-  `kooiweakboy` ("You, weak boy!"), `kooislepen`, `kooidood` en `kooigrr` komen uit het betaalde account; `kooihitground` is nog van
-  voor de betaling. De originelen staan in
+  `kooiweakboy` ("You, weak boy!"), `kooislepen`, `kooidood`, `kooigrr`, `kooigeraakt` en `kooiklap` komen uit het betaalde account. De originelen staan in
   `sounds/bron/kooiman_stem/`.
-- Dood heeft een eigen geluid (`kooiDoodSnd`, los van de bandiet). Geraakt niet: hij leent `banditpijn` (`kooiPijn`, lager gestemd).
+- Dood heeft een eigen geluid (`kooiDoodSnd`, los van de bandiet). Geraakt ook: een boze grunt met zijn eigen stem (`kooiGeraakt`, 1-1-2027), ook bij
+  stof in zijn ogen. `banditpijn` (`kooiPijn`, `stofKreet`) is nu alleen nog van de bandiet, de schildbandiet en de schutter.
+- De klap van zijn kooi (`kooiklap`, ook het hek van Kivuli) en de zware plof van andere dingen (`zwareplof`: holle stam, grondklap van de stokken,
+  Reinier, Reina, het doffe geluid in de haven) zijn sinds 1-1-2027 twee geluiden; samen vervangen ze `kooihitground`. Beide beginnen meteen: het
+  oude had 0,6 s stilte vooraf. In `brutus_raak.mp3` zit het oude geluid nog gemengd.
 - "Miss!" (`sounds/zegelontdek.mp3`) is alleen nog een invuller voor een plek die een geluid hoort te hebben maar het nog niet heeft.
   Nu: het verstopte zegel (`zegelOntdekSnd`), de holle stam (`holstamSnd`), de ontketende stokken (`straalGeluid`) en de gouden
   speer (`gsSnd`), en het luikje van de oude kooiman (`kooiLuikGeluid`, alleen Test 37). De dierenkooien houden `kooideur.mp3`,

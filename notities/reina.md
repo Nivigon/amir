@@ -161,7 +161,7 @@ grijzig groen, minstens 60 pixels) en kleurt de rest donkerbruin. Er is geen kle
 - **De jab** begint op beeld `jabVan` (16), de trage coil ervoor slaat ze over, en de tell is 72, 60 of 50 beelden per s: de stoot zit nu na zo'n 0,3 tot 0,4 s.
 - **De dunk vliegt naar Amir**: bij de afzet (beeld 18) meet ze hoe ver ze moet om met Amir op `dunkLand` (110 spritepixels) voor zich neer te komen, minstens `dunkStap` en hooguit `dunkSprong` (1,9 Amir). In de vechthouding mag de dunk al vanaf `dunkAf` (1,8 Amir) beginnen.
 - **Geen hop meer bij het op gang komen**: in `start` schuift ze in de beelden 40 pixels naar voren en dan in een keer 48 terug. `start` en `stop` (`REINA_VAST`) tekent het spel daarom met het gladde midden van haar rok (`rokGlad`, een lopend gemiddelde van 9 beelden) op `s.x`; de code doet de beweging.
-- **Geluid** (bestaand): `banditslag` bij de jab, `banditafzet` bij de afzet van de dunk, `kooihitground` als ze bij haar dood neerslaat (beeld 104). Een eigen stem voor een oude vrouw (pijn, dood) is er nog niet.
+- **Geluid** (bestaand): `banditslag` bij de jab, `banditafzet` bij de afzet van de dunk, `zwareplof` als ze bij haar dood neerslaat (beeld 104). Een eigen stem voor een oude vrouw (pijn, dood) is er nog niet.
 
 ## De dunk en de geluiden (06-12-2026)
 
