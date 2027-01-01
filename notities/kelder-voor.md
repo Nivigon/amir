@@ -87,9 +87,17 @@ City tests, Ishmul); de kamer in Ishmul (`WC.kelder`) en Stad 21 zijn niet veran
   drie doorzichtige lussen van de havenclip over elkaar, te traag: een blauwe brij. Nu valt het water echt (`wkvLaag`: elke beeldregel is water van een ander
   moment, met de vaart `val.v0` en `val.g`), springen in de voet losse halve kronen op die een keer omkrullen en terugvallen (`wkvGolf`), en zijn er schuimkluiten
   (`wkvKluit`) en druppels met een kringetje. `wkvH` kiest per keer, dus je ziet geen herhaling. Alles volgt uit de klok.
+- **De versierde boog en de natte vloer** (`wknTeken`, `wknStap`, `WKEL.nat`; Tom, 01-01-2027: een voorstel voor water in de ruimte en de waterval als blikvanger). De
+  middelste boog is lichte steen met een reiger in de sluitsteen; het water loopt over de rand (`nat.goot`) en blijft als plas staan (`nat.webp`, alleen de natte pixels).
+  Waar Amir erdoor loopt komen kringen en een zacht plonsje. De lamp bij de deur is zwakker, het licht bij de waterval sterker (`WKEL.bron` en in `ish.py` `NAT=n`).
+- **De schim en de vleermuis** (`wksSchim`, `wksBat`, `WKEL.schim`, `WKEL.bat`; Tom, 01-01-2027, tijdelijk). Om de 35 tot 60 s loopt er iemand door de galerij aan de
+  overkant, met de rug naar je toe, om en om naar rechts en naar links: de rugloop van Martine, donker gemaakt (`schim.webp`, `bron/scripts/schim.py`), met een zweem
+  groene nevel en een spiegelbeeld. Ze is alleen te zien in de doorkijkjes tussen de pilaren (`schim.gaten`). De vleermuis is die van Ishmul (`VLM`): uit het trapgat
+  onder de balken door en dan door een boog het donker in. Alleen sfeer: iedere speler ziet zijn eigen, en je kunt er niets mee.
 - **Het geluid** (`wkelGeluid`): een lus van `sounds/haven/val.mp3`, harder dichtbij, stil buiten de kelder.
 - **Bouwen**: `bron/scripts/` (`DEUR=R DIM=d python3 ish.py D` geeft achter, water, voor en emmer; `web.py` de twee netten). De paden wijzen naar een werkmap met
-  de Grok-originelen uit `design/stad/verfhof/kelder/nieuw/bron/`. Er is niets nieuws met Grok of ElevenLabs gemaakt.
+  de Grok-originelen uit `design/stad/verfhof/kelder/nieuw/bron/`. De versierde boog en de natte
+  vloer komen uit een Grok-edit (3fc337b3-b216-4946-8e5c-99c9b4bd0c1b, in `bron/`), ingepast met `plak.py`; verder is er niets nieuws gemaakt.
 - **Testen**: `node tools/waterkelder_test.js` (ook `foto <map>`).
 - **Nog te doen voor hij in Ishmul mag**: avond en nacht (nu altijd dag), Co-op, en het slot en het teken van hierboven laten zoals ze zijn.
 

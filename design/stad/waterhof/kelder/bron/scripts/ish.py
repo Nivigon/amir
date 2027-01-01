@@ -2,7 +2,7 @@
 import sys,os,json
 from kit import *
 from PIL import ImageDraw
-V=sys.argv[1];LG=f'lagen/{V}'+os.environ.get('DEUR','')+os.environ.get('DIM','');os.makedirs(LG,exist_ok=True)
+V=sys.argv[1];LG=f'lagen/{V}'+os.environ.get('DEUR','')+os.environ.get('DIM','')+os.environ.get('NAT','');os.makedirs(LG,exist_ok=True)
 S=216;VAN,TOT,BOV,OND=1.0463,14.2407,0.83,7.0893
 W=round((TOT-VAN)*S);H=round((OND-BOV)*S);X=lambda a:(a-VAN)*S;Y=lambda b:(b-BOV)*S
 xx=(np.arange(W)/S+VAN)[None,:,None];yy=(np.arange(H)/S+BOV)[:,None,None]
@@ -80,7 +80,12 @@ licht(13.45,2.2,1.0,2.6,(.52,.495,.44));licht(13.0,4.6,1.5,2.0,(.31,.29,.26));li
 L=np.where(L>1.05,1.05+(L-1.05)*.45,L);o=np.clip((yy-6.05)/.3,0,1);L=L*(1-o)+o*np.maximum(L*.8,np.array([.17,.16,.20]));L=L*(1-.6*np.clip((yy-6.3)/.75,0,1))
 pd=np.clip((2.75-yy)/.3,0,1)*(xx<SCH);L=L*(1-pd)+pd*(.17+.05*np.clip((yy-1.85),0,1))*np.array([1.0,.93,.88])
 eig=EIG[...,None] if 'EIG' in globals() else 0  # waar het water al zijn eigen licht heeft
+if os.environ.get('NAT'):                        # de versierde boog en de natte vloer (plak.py)
+    n2=np.load('ruw2.npy');A[...,:3]=n2[...,:3];EIG=n2[...,3]*.94;eig=EIG[...,None]
 RUW=A[...,:3].copy();A[...,:3]*=L*(1-eig)+eig
+if os.environ.get('NAT'):
+    eb=np.load('bak.npy')[...,None];A[...,:3]=A[...,:3]*(1-eb)+np.clip(RUW*np.array([.80,.98,1.0])*1.0,0,255)*eb   # het water in de bak ving het licht van de val
+    N=np.load('nat.npy');ya,yb,xa,xb=int(Y(5.66)),int(Y(6.42)),int(X(4.9)),int(X(8.9));q=np.dstack([np.clip(A[...,:3],0,255),N*255])[ya:yb,xa:xb];bewaar(q,LG+'/nat.webp');print('nat',(xa/S+VAN,ya/S+BOV,(xb-xa)/S,(yb-ya)/S),q.shape)
 if 'LICHT' in globals(): LICHT()
 VO=leeg();t=Image.open(R+K+'kelder_trapwand.webp').convert('RGBA');t=ishmul(np.asarray(t.resize((round(2.5494*S),round(2.463*S)),Image.LANCZOS)).astype(np.float32));leg(VO,t,X(11.6914),Y(3.7272));VO[...,:3]*=L
 A[...,3]=255;bewaar(globals().get('VOORLAAG',A),LG+'/achter.webp');vx,vy=round(X(11.7006)),round(Y(4.1572));bewaar(VO[vy:vy+round(2.034*S),vx:vx+round(2.5401*S)],LG+'/voor.webp')
