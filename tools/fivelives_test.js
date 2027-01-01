@@ -26,7 +26,7 @@ let mis = 0; const zeg = (ok, naam, uit) => { if (!ok) mis++; console.log((ok ? 
   if (foto){
     fs.mkdirSync(map, { recursive: true }); const plaat = n => p.screenshot({ path: path.join(map, n + '.png') });
     await ev(() => { godMode = true; }); await plaat('1_straat'); await tot(() => flT.h < 4); await plaat('2_schacht'); await tot(() => flT.fase === 'vloer'); await plaat('3_beneden');
-    for (const [n, a, h] of [['4_links', 1.5, 0], ['5_rechts', 17.0, 0], ['6_galerij', 12.5, 3.12], ['6b_achter_de_kantelen', 14.9, 3.12], ['6c_links_kantelen', 5.3, 3.12], ['6d_kelderdeur', -1.5, 0], ['6e_rechterrand', 20.2, 0], ['7_dak', 2.2, 1.65]]){ await zet(a, h); await wacht(300); await zet(a, h); await wacht(2200); await plaat(n); }
+    for (const [n, a, h] of [['4_links', 1.5, 0], ['5_rechts', 17.0, 0], ['6_galerij', 12.5, 3.12], ['6b_achter_de_kantelen', 14.9, 3.12], ['6c_links_kantelen', 5.3, 3.12], ['6f_kist_met_balen', 5.1, 0.51], ['6g_kisten_rechts', 15.9, 0.51], ['6h_overgang', 7.15, 3.12], ['6i_overgang_rechts', 13.0, 3.12], ['6d_kelderdeur', -1.5, 0], ['6e_rechterrand', 20.2, 0], ['7_dak', 2.2, 1.65]]){ await zet(a, h); await wacht(300); await zet(a, h); await wacht(2200); await plaat(n); }
     await zet(7.9, 0); await ev(() => { flT.rij.push(['bandiet', 'chaser']); }); await tot(() => flT.fase === 'op' && flT.h > -1.5); await plaat('8_kuil'); await tot(() => flT.fase === 'vloer'); await plaat('9_boven_uit_de_kuil');
   } else {
     await ev(() => { godMode = true; });
@@ -39,14 +39,17 @@ let mis = 0; const zeg = (ok, naam, uit) => { if (!ok) mis++; console.log((ok ? 
         for (let n = 0; n < 4 && Math.abs((await plek())[1] - h) > 0.03; n++){ await K.press('ArrowUp'); await wacht(60); const t0 = Date.now(); let neer = null;
           while (Date.now() - t0 < 1500){ const [a, , g] = await plek(), w = Math.abs(a - tx) < 0.12 ? null : a < tx ? 'ArrowRight' : 'ArrowLeft'; if (w !== neer){ if (neer) await K.up(neer); if (w) await K.down(w); neer = w; } if (g && !w && Date.now() - t0 > 500) break; await wacht(16); } if (neer) await K.up(neer); await tot(() => onGround && !jump, 2000); }
         uit.push((await plek())[1]); } zeg(doelen.every(([h], i) => Math.abs(uit[i] - h) < 0.03), naam, uit); };
-    await klim('links omhoog zonder E: kist, balen, dak, kist, galerij', 6.6, 0, [[0.52, 5.95], [1.07, 5.1], [1.65, 4.4], [2.35, 3.6], [3.12, 4.9]]);
-    await klim('rechts omhoog zonder E: kist, balen, dak, kist, galerij', 14.4, 0, [[0.53, P2 ? 14.95 : 15.0], [1.07, 15.9], [1.65, 16.6], [2.35, P2 ? 16.85 : 17.2], [3.12, P2 ? 15.4 : 15.9]]);
+    await klim('links omhoog zonder E: kist, balen, dak, kist, galerij', 6.6, 0, [[P2 ? 0.51 : 0.52, 5.95], [P2 ? 0.91 : 1.07, 5.1], [1.65, 4.4], [2.35, 3.6], [3.12, 4.9]]);
+    await klim('rechts omhoog zonder E: kist, balen, dak, kist, galerij', 14.4, 0, [[P2 ? 0.51 : 0.53, P2 ? 15.1 : 15.0], [P2 ? 0.91 : 1.07, 15.9], [1.65, 16.6], [2.35, P2 ? 16.9 : 17.2], [3.12, P2 ? 15.4 : 15.9]]);
     await zet(12.5, 3.12); const a0 = (await plek())[0]; await p.setViewportSize({ width: 1280, height: 600 }); await wacht(500); const q1 = await plek(); zeg(Math.abs(q1[0] - a0) < 0.05 && Math.abs(q1[1] - 3.12) < 0.02, 'een ander venster: hij blijft op de galerij', q1); await p.setViewportSize({ width: 960, height: 540 }); await wacht(300);
     // een laag venster, zoals dat van Tom: op de galerij blijft zijn hoofd met speer in beeld en de vloer beneden ook
     await p.setViewportSize({ width: 1536, height: 702 }); await wacht(400); await zet(7.5, 3.12); await wacht(1800);
     const beeld = await ev(() => { const A = CHAR_H * nowScale() * viewZoom(), g = H * 0.82 + camY; return [Math.round(g - ph / CHAR_H * A - 1.6 * A), Math.round(H - g)]; }); zeg(beeld[0] > 0 && beeld[1] > 0, 'een laag venster: hoofd en vloer allebei in beeld', beeld);
     zeg(await ev(() => !takelSndAan || ['weg', 'op', 'zak', 'hijs'].includes(flT.fase)), 'staat de takel stil, dan is hij stil');
     await zet(-1, 0); await K.down('ArrowLeft'); await wacht(900); await K.up('ArrowLeft'); zeg(await ev(() => Math.abs(flA(world) - FL.rand[0]) < 0.03), 'de linkerrand houdt hem tegen', await plek());
+    for (const a of P2 ? [5.15, 16.1] : []){ await zet(a, 0.51); await wacht(200); const v = await plek(); zeg(v[1] === 0.51, 'op de kist met de balen kun je ook gewoon staan, voor de balen langs', v); }
+    await p.setViewportSize({ width: 1536, height: 702 }); await wacht(300); await zet(12.3, 3.12); await wacht(1800); await ev(() => { window.cL = []; window.cI = setInterval(() => cL.push(camY), 30); }); await K.press('ArrowUp'); await wacht(1000);
+    const cam = await ev(() => { clearInterval(cI); return Math.round(Math.max(...cL) - Math.min(...cL)); }); zeg(cam < 3, 'springen op de galerij: het beeld blijft staan', cam); await p.setViewportSize({ width: 960, height: 540 }); await wacht(300);
     if (P2){ await zet(19.4, 1.65); await K.down('ArrowRight'); await wacht(1500); await K.up('ArrowRight'); await tot(() => onGround); const v = await plek(); zeg(v[1] === 0 && v[0] > 19.9, 'rechts van het dak valt hij op de vrije straat naast het huis', v); }
     }
     if (d(2)){

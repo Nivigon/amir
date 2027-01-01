@@ -36808,7 +36808,7 @@ function vfStraalTeken(cx, scale, groundY){
 function vfStrook(cx, scale, groundY, x, h, b, hoog, z, alfa){
   const V = VF.grond, sx = cx + (x - world); if (alfa <= 0.02 || hoog <= 0.02 || Math.abs(x - world) > W) return;
   const kx = b / V.lang, ky = hoog * islotA() / V.lang; z = Math.abs(Math.floor(z));
-  ctx.save(); ctx.globalAlpha *= alfa; ctx.translate(sx, groundY - h * scale + 3 * scale); if (z % 2) ctx.scale(-1, 1);
+  ctx.save(); flVuurKnip(cx, scale, x, h); ctx.globalAlpha *= alfa; ctx.translate(sx, groundY - h * scale + 3 * scale); if (z % 2) ctx.scale(-1, 1);
   vfCel('grond', (Math.floor(vsKlok * VF.fps) + z) % V.n, -V.x * kx, -V.y * ky, V.b * kx, V.h * ky); ctx.restore();
 }
 function vfGrondTeken(cx, scale, groundY){
@@ -76304,12 +76304,12 @@ const FL_1 = {
 // galerijen alleen in het midden, rechts een strook vrije straat naast het huis, een kist in plaats van de ton, en links een nis met de kelderdeur
 const FL_2 = { ...FL_1,
   platen: 'ronde2/', l: -2.85, r: 20.42, rand: [-2.55, 20.12], randStraat: [-2.55, 23.2],
-  vast: [[4.3, 8.93, 3.12], [11.07, 15.86, 3.12], [0.3, 4.66, 1.65], [16.33, 19.86, 1.65]],
-  dun: [[4.58, 5.58, 1.07], [5.56, 6.34, 0.52], [2.95, 4.05, 2.35], [14.71, 15.49, 0.53], [15.23, 16.26, 1.07], [16.38, 17.46, 2.35]],
-  klim: { l: [[5.56, 6.34, 0.52], [4.58, 5.58, 1.07], [0.3, 4.66, 1.65], [2.95, 4.05, 2.35], [4.3, 8.93, 3.12]], r: [[14.71, 15.49, 0.53], [15.23, 16.26, 1.07], [16.33, 19.86, 1.65], [16.38, 17.46, 2.35], [11.07, 15.86, 3.12]] },
-  fakkels: [[-0.52, -0.43], [1.66, -0.5], [7.46, -1.48], [12.58, -1.48], [16.47, -1.58]],
+  vast: [[4.42, 8.93, 3.12], [11.07, 15.75, 3.12], [0.3, 4.66, 1.65], [16.33, 19.86, 1.65]],   // tot de muur zelf, niet tot de balkkoppen: anders hangt er vuur naast het huis
+  dun: [[4.72, 6.38, 0.51], [4.73, 5.57, 0.91], [2.95, 4.05, 2.35], [14.83, 16.49, 0.51], [15.64, 16.48, 0.91], [16.35, 17.43, 2.35]],   // twee gelijke kisten zijn samen een laag, de balen erachterop de trede erboven
+  klim: { l: [[4.72, 6.38, 0.51], [4.73, 5.57, 0.91], [0.3, 4.66, 1.65], [2.95, 4.05, 2.35], [4.42, 8.93, 3.12]], r: [[14.83, 16.49, 0.51], [15.64, 16.48, 0.91], [16.33, 19.86, 1.65], [16.35, 17.43, 2.35], [11.07, 15.75, 3.12]] },
+  fakkels: [[-0.52, -0.43], [1.66, -0.5], [7.58, -1.48], [12.68, -1.48], [16.58, -2.38]],   // het plaatje is breder dan de fakkel: de vlam zelf zit 0,13 links van x
   in: { ...FL_1.in, links: { a: -3.5, h: 0 }, rechts: { a: 21.07, h: 0 }, huis: { a: 14.45, h: 0, gat: [14.2, 14.7, -0.99, 0] }, bovenR: { a: 14.6, h: 3.12, gat: [14.28, 14.93, -3.96, -3.13] } },
-  kantel: [['kantelL', 4.1963, -3.3231], ['kantelR', 13.3583, -3.3231]]
+  kantel: [['kantelL', 4.1963, -3.3231], ['kantelR', 13.0481, -3.3231]]
 };
 let FL = FL_1;                                                  // het plan van dit level (flLaadLevel)
 let flImgs = null, flT = null, flStartLv = null, flSc = 0, flDonker = [], flRonde = null, flZak = [], flKnoppen = null, flGloedC = null;
@@ -76354,6 +76354,11 @@ function flKlimDoel(s){
   const b0 = s.base || 0, L = flA(playerX()) < 10 ? FL.klim.l : FL.klim.r, q = L.find(q => q[2] * CHAR_H > b0 + BAN_OP.stap && q[2] * CHAR_H <= b0 + BAN_OP.max); if (!q) return null;
   const l = flX(q[0]), r = flX(q[1]), halfL = BAN_LIJF.half * banScale(), c = (l + r) / 2, m = Math.min((r - l) / 2, halfL + BAN_OP.voor), x1 = Math.max(l + m, Math.min(r - m, s.x));
   return { d: x1 >= s.x ? 1 : -1, rand: Math.max(l, Math.min(r, s.x)), f: q[2] * CHAR_H, x1 };
+}
+// vuur op een dak of galerij van Five Lives stopt bij de rand: de vlam van een strook steekt iets uit en hing dan naast het gebouw in de lucht
+function flVuurKnip(cx, scale, x, h){
+  if (!flAan() || h < 30) return; const a = flA(x), q = FL.vast.find(q => a > q[0] - 0.1 && a < q[1] + 0.1 && Math.abs(q[2] * CHAR_H - h) < 12); if (!q) return;
+  const l = cx + flX(q[0] + 0.08) - world, r = cx + flX(q[1] - 0.08) - world; ctx.beginPath(); ctx.rect(l, -1e5, r - l, 2e5); ctx.clip();
 }
 function flVijanden(){ const uit = []; for (const q of MPC_LIJSTEN) if (!q.los) for (const s of q.l()) if (s && s.x != null) uit.push(s); return uit; }
 // ---- de takel ----
@@ -76491,10 +76496,11 @@ function flCamKlem(c){
   return R - L < half * 2 ? (L + R) / 2 : Math.max(L + half, Math.min(R - half, c));
 }
 function flCamY(scale, vz){
-  const K = FL.kijk, u = Math.max(0, Math.min(1, (ph / CHAR_H - K.van) / (FL.dek - K.van)));
+  // op camFloor, niet op zijn voeten: anders zakte het beeld bij elke sprong op de galerij (Tom, 01-01-2027). Op de takel is dat hetzelfde
+  const K = FL.kijk, v = camFloor / CHAR_H, u = Math.max(0, Math.min(1, (v - K.van) / (FL.dek - K.van)));
   const A = CHAR_H * scale * vz;
   // in een laag venster past niet alles: sta je op een dak of galerij, dan schuift het beeld mee tot er K.boven Amir ruimte boven zijn voeten is (Tom, 01-01-2027)
-  return Math.max((K.laag + (K.hoog - K.laag) * u) * A, ph < (K.van + 0.1) * CHAR_H ? (Math.min(camFloor, ph + CHAR_H) / CHAR_H + K.boven) * A - H * 0.82 : -Infinity);
+  const laag = Math.max(K.laag * A, (Math.min(v, K.van) + K.boven) * A - H * 0.82); return laag + (K.hoog * A - laag) * u;
 }
 // ---- tekenen ----
 function flTeken(groundY, scale, cx){
@@ -76567,7 +76573,8 @@ function flVoorTeken(groundY, scale, cx){
   if (!flAan()) return;
   const A = CHAR_H * scale, x0 = cx + level.fiveLives.x - world, X = a => x0 + a * A, Y = y => groundY + (y - FL.voet) * A;
   for (const d of flDonker){ const [l, r, t, b] = d.gat; ctx.save(); ctx.globalAlpha *= Math.min(1, d.t / FL.uit * 1.25); ctx.fillStyle = '#2a1a12'; ctx.beginPath(); const w = (r - l) * A / 2; if (t < -2){ ctx.moveTo(X(l), Y(b)); ctx.lineTo(X(l), Y(t) + w); ctx.arc(X(l) + w, Y(t) + w, w, Math.PI, 0); ctx.lineTo(X(r), Y(b)); } else ctx.rect(X(l), Y(t), w * 2, (b - t) * A); ctx.fill(); ctx.restore(); }
-  if (FL.kantel && (ph > 2.9 * CHAR_H && ph < 4.5 * CHAR_H || flVijanden().some(s => s.base > 2.9 * CHAR_H))) for (const [n, a, y] of FL.kantel){   // wie op het dak staat, staat achter de kantelen
+  if (FL.kantel) for (const [n, a, y] of FL.kantel){           // wie of wat op het dak staat, staat achter de kantelen; niet als Amir er van onderen voor springt
+    const pa = flA(playerX()); if (ph < 2.9 * CHAR_H && ph > CHAR_H && pa > a - 0.6 && pa < a + 3.5) continue;
     const im = flImgs[n], s = A / FL.px; if (imgReady(im)) ctx.drawImage(im, X(a), Y(y), im.naturalWidth * s, im.naturalHeight * s); }
   if (flT && flT.h < -1.2){ const g = ctx.createLinearGradient(0, Y(1.0), 0, Y(2.5)); g.addColorStop(0, 'rgba(13,8,6,0)'); g.addColorStop(1, 'rgba(13,8,6,' + (0.75 * Math.min(1, (-flT.h - 1.2) / 0.8)).toFixed(3) + ')'); ctx.fillStyle = g; ctx.fillRect(X(FL.kuil[0] + 0.1), Y(1.0), (FL.kuil[1] - FL.kuil[0] - 0.2) * A, 1.55 * A); }
 }
