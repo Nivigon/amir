@@ -24,7 +24,7 @@ Welk script draai je na welke wijziging:
 - **`design/grot/rots_vulling.png`** → `tools/rots_vulling.py`
 - **Speerteken** → `tools/speerteken.py`
 - **Slangen** (zand, roet, knock, mfezi, brinta) → `tools/slang_kleur.py`; veranderen de kleuren, dan ook `tools/slang_kaart.py` (de grote slangen op de kaarten van The Snake Pit, `enemies/slang_kaart/`) en `gen-offline-manifest.py`
-- **De Mfezi als elite** (`enemies/mfezi_elite/`) → `tools/mfezi_elite_bak.py`, daarna `gen-offline-manifest.py`. Geen kleine versie nodig.
+- **De Mfezi als elite** (`enemies/mfezi_elite/`) → `tools/mfezi_elite_bak.py`, dan `tools/mfezi_kleur.py` (kleuren) voor de plas `tools/mfezi_plas.py` en voor de takel `tools/mfezi_takel.py`, daarna `gen-offline-manifest.py`. Geen kleine versie nodig.
 - **Het opengeslagen Kill Book** (`design/killbook/open_boek.webp`, uit `design/killbook/bron/`) → `python3 tools/killbook_boek.py`, daarna `gen-offline-manifest.py`. Geen kleine versie nodig.
 - **Het stuk gescheurde bladzijde** (`items/buit/pagina_<id>.webp`, KBS) → `python3 tools/pagina_stuk.py`, daarna `gen-offline-manifest.py`. Geen kleine versie nodig.
 - **Een portret in het Kill Book** (een vijand erbij, of een nieuw beeld) → `python3 tools/killbook_portret.py`, daarna `gen-offline-manifest.py`. Geen kleine versie nodig.
