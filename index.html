@@ -12948,13 +12948,28 @@ const STAD_32 = {
 for (const k in STAD_27) if (!(k in STAD_32)) STAD_32[k] = JSON.parse(JSON.stringify(STAD_27[k]));
 STAD_32.verfhof.kraan = true;
 STAD_32.stad.volk[0].verf = 14.3 - 9.574;            // de vrouw op de steiger staat niet waar het platform aanlegt
-const STAD_LEVELS = [STAD_1, STAD_2, STAD_3, STAD_4, STAD_5, STAD_6, STAD_7, STAD_8, STAD_9, STAD_10, STAD_11, STAD_12, STAD_14, STAD_15, STAD_16, STAD_17, STAD_18, STAD_19, STAD_20, STAD_21, STAD_22, STAD_23, STAD_24, STAD_25, STAD_26, STAD_27, STAD_28, STAD_29, STAD_30, STAD_31, STAD_32];
+// Stad 34 (Tom, 01-01-2027): de smokkelvoorpost bij Ishmul, een klein haventje tussen de bergen en de natuur. Ontwerp A uit ronde 6: de bergwand met
+// twee holen, de uitkijktoren, het pakhuis, het winkeltje, de kraan met de hendel en het boothuis (SPOST, notities/smokkelpost.md). Stad 33 is een ander level
+const STAD_34 = {
+  name: 'Stad 34: The Smugglers\u2019 Outpost', locatie: "Smugglers' Outpost",
+  start: -6000,                                     // spostStap zet hem op SPOST.start
+  smokkel: { x: -6000 },
+  view: 0.8, hpBalk: true, zicht: true, sneak: true, camera: true, rand: 6000, speerInHand: true, combo: true, slangEenKlap: true, hyOmkeer: true,
+  goud: true, vredig: true, geenEinde: true, dakRand: true, lichtKnop: true, lagen: 'stad_dag',
+  stad: { seed: 34, moskee: false, lucht: { wolken: true, vogels: 'wit' }, gevels: [], galerijen: [], kramen: [], voet: [],
+    trappen: [ {gevel: 0, kant: 'l', niveau: 0, balkon: 0} ],   // de E-trap van het boothuis: de maten geeft spTrap
+    volk: [ {x: -6400, post: 8.1, k: 'dorpelinge', kleur: 'indigo', f: 1, s: 1}, {x: -5500, post: 15.5, k: 'dorpelinge', kleur: 'oker', s: 1}, {x: -4200, post: 25.1, k: 'dorpeling', kleur: 'oker', s: 1} ] },
+  rocks: [], gaps: [], ledges: [], village: [], npcs: [], water: [], thickets: [], props: [],
+  voorgrond: false, spawns: [], cliffs: [], ends: [],
+  tips: [ { x: -5900, t: 'The smugglers\u2019 outpost. Hit the lever by the jetty and the crane drops its cargo: the jetty is closed for a while, but whoever comes from that side keeps waiting. Press Start waves for a fight' } ]
+};
+const STAD_LEVELS = [STAD_1, STAD_2, STAD_3, STAD_4, STAD_5, STAD_6, STAD_7, STAD_8, STAD_9, STAD_10, STAD_11, STAD_12, STAD_14, STAD_15, STAD_16, STAD_17, STAD_18, STAD_19, STAD_20, STAD_21, STAD_22, STAD_23, STAD_24, STAD_25, STAD_26, STAD_27, STAD_28, STAD_29, STAD_30, STAD_31, STAD_32, STAD_34];
 // De knoppen in City tests (stadToon), in volgorde, met de regel eronder. Een level hoort bij een plek met `locatie` achter zijn naam;
 // zonder locatie, of met een die hier niet staat, komt het vanzelf onder Algemeen (geldt overal, of de plek is nog niet bekend).
 const STAD_ALGEMEEN = 'General';
 const STAD_LOCATIES = ['Ishmul', 'Kofara', 'Sandville', STAD_ALGEMEEN];
 // een mapje binnen een plek (Tom, 01-01-2027): de naam is ook een `locatie`, in: bij welke plek de knop staat
-const STAD_MAPJES = { 'Ishmul Harbour': { in: 'Ishmul', sub: 'The harbour and the crane' } };
+const STAD_MAPJES = { "Smugglers' Outpost": { in: 'Ishmul', sub: 'The small port outside the city' }, 'Ishmul Harbour': { in: 'Ishmul', sub: 'The harbour and the crane' } };
 const STAD_LOCATIE_SUB = { Ishmul: 'The Water Court, the harbour, the arena and more', Kofara: 'The dye city and its cellar', Sandville: 'The town on a grid', [STAD_ALGEMEEN]: 'For every place, or not placed yet' };
 function stadLocatie(lv){ return STAD_LOCATIES.includes(lv.locatie) || STAD_MAPJES[lv.locatie] ? lv.locatie : STAD_ALGEMEEN; }
 // Test 110 (op verzoek, 14-12-2026): de kar breekt de grondklap (KV.klap). Ishmul zoals Stad 20, de grote kar staat al op
@@ -17082,6 +17097,7 @@ function camHoogte(dt, scale){
   let target = ((klimt ? Math.max(0, vloer * scale * vz - klimLift) : 0) + camDiep * scale * vz)
                  + bavKijk(scale) - straatPadZak(scale, vz);   // bij een pad van een knooppunt zakt hij iets: je ziet het pad
   target = Math.max(target, andreKijk(scale * vz));   // slag5 van Andre: hij en zijn mace blijven in beeld
+  if (spAan()) target = Math.min(target, H * SPOST.kijk);   // de smokkelvoorpost: boven op de toren zie je de straat nog (SPOST)
   target += vhKijk();                                // de Verfhof: op straat wat verder omhoog, naar de toren
   if (vhkNu()) target = -H * VKELDER.kijk;           // de kelder: het beeld staat stil in de hoogte, ook op de trap
   if (vhCamZet){ vhCamZet = false; camY = target; }
@@ -17116,6 +17132,7 @@ function platsNear(scale, bereik = 2600){
   for (const p of dkPlats(scale)) out.push(p);      // en de bovenkant van de dierenkooien en kistjes (DKOOI)
   for (const p of vhPlats(scale)) out.push(p);    // en de brug over de Verfhof (VERFHOF)
   for (const p of arnPlats(scale)) out.push(p);   // en de looprand van de arena (ARN)
+  for (const p of spPlats(scale)) out.push(p);    // en de smokkelvoorpost (SPOST)
   for (const p of opblokPlats(scale)) out.push(p);   // en de opstapjes tegen een muur (OPBLOK)
   for (const p of raidPlats(scale)) out.push(p);    // en de treden van de spawnrots en de kar bij de wal (RAID)
   for (const p of waterPlats(scale)) out.push(p);     // en de rand en de schaal van een fontein
@@ -25038,6 +25055,7 @@ function kvAw(){ return CHAR_H * amirSchaal(); }   // een Amir in wereld-px
 // eenmaal helemaal te zien was blijft te zien (kvZien): een bandiet die Amir naar de savanne achterna loopt verdwijnt niet.
 // Beide velden gaan met de stand mee, dus ook bij een gast
 function kvAlfa(x, s){
+  if (s && s.spIn != null) return Math.min(1, s.spIn / 0.6);   // net uit een hol of deur van de smokkelvoorpost (SPOST)
   if (s && s.hvR) return s.hvR.zien;                 // op de boot, nog achter het pakhuis (HV_KRAAN)
   const K = level && level.karavaan;
   if (!K || !kv || (K.rit || 2600) < 0 || !level.cliffs || !level.cliffs.length) return 1;
@@ -54240,6 +54258,7 @@ function stadVloeren(){
   for (const m of stadGalerijMaten(sc)){ out.push({ left: m.left + m.lw * 0.15, right: m.right - m.rw * 0.15, topH: m.h }); }
   (S.gevels || []).forEach((g, gi) => { const t = stadTakelVloer(g, gi, stadGevelMaat(g, sc), sc); if (t) out.push({ ...t, takel: true }); });   // de stam van een takel (geen plek voor een spawn met dak)
   for (const p of stadTrapPlats(sc)) out.push({ left: p.left, right: p.right, topH: p.topH });
+  for (const p of spPlats(sc)) if (p.vloer) out.push({ left: p.left, right: p.right, topH: p.topH });   // de smokkelvoorpost (SPOST)
   // Twee vloeren op dezelfde hoogte met maar een kiertje ertussen (een trapbalkon tegen een galerij, op een groot
   // scherm schuiven ze tegen elkaar) worden een vloer. Anders ging een vijand eroverheen: zijn voorste voet stond al
   // op de overkant (dropAhead), maar zijn anker hing boven de kier, dus vloerBij gaf de straat en hij viel naar beneden.
@@ -56138,7 +56157,7 @@ function stadAchter(sc, horizonY, groundY){
   stadAchterRand = grensRand; stadAchterCam = world; stadAchterZoom = viewZoom(); stadAchterRijen = randen ? randen.map(q => ({ gx: q.x })) : [];  // voor tools/stadlucht.js: waar de verte op het scherm ophoudt, en de camera van dat beeld
   if (S.lucht) stadLucht(S.lucht, V, seed, groundY);   // gloed en wolken, achter het paleis en de huizen (Ishmul)
   // het paleis in de verte, met nevel voorgebakken
-  if (stadKlaar('paleis') && !arnAan() && !vhAan()){
+  if (stadKlaar('paleis') && !arnAan() && !vhAan() && !spAan()){
     const P = stadGebakken('paleis_' + V.sleutel, () => {
       const im = stadImgs.paleis, a = STAD.paleis.nevel, k = V.donker;
       return stadBak(im, im.naturalWidth, im.naturalHeight, (r, g, b) => [r * k * (1 - a) + N[0] * a, g * k * (1 - a) + N[1] * a, b * k * (1 - a) + N[2] * a]);
@@ -56159,7 +56178,8 @@ function stadAchter(sc, horizonY, groundY){
     if (vlmAan()) stadVleermuizenVer(voeten[0], seed);   // en fladderen er vleermuizen (VLM)
     else stadReigers(voeten[0], seed);
   }
-  else stadVerteGieren(voeten[0], seed);           // gieren boven de stad (zie "de verte van de stad")
+  else if (!spAan()) stadVerteGieren(voeten[0], seed);           // gieren boven de stad (zie "de verte van de stad")
+  if (spAan()) return;                             // de smokkelvoorpost tekent zijn eigen verte (spTeken)
   if (vhAan()) return vhAchter(groundY, V, horizonY, sc);        // de Dye Court: een eigen indeling per huis (VHA)
   if (arnAan()) return;                            // de arena (Stad 19): de plaat dekt de verte, alleen de lucht en de vogels erboven
   // onder de verste rij: de stad loopt door in de nevel tot de grond (met achterTot vanaf de rand van de verste rij)
@@ -56436,6 +56456,7 @@ function stadTrapLees(q){
 }
 // alle maten van een trap op deze schaal: de voet, de muur, het bordes, de opening en het balkon
 function stadTrapMaat(t, scale){
+  if (spAan()) return spTrap(scale);                 // de smokkelvoorpost: een vaste trap in de plaat (SPOST)
   const g = (level.stad.gevels || [])[t.gevel]; if (!g) return null;
   const m = stadGevelMaat(g, scale), T = STAD_TRAP;
   const op = t.op ? terrainH(t.kant === 'l' ? m.left - 10 : m.right + 10) : 0;   // een trap op een terras (t.op)
@@ -56871,6 +56892,7 @@ function stadDoorgangen(groundY, scale, cx){
 function stadTrapAchter(groundY, scale, cx){
   if (!stadKlaar('trap') || !stadKlaar('galerij')) return;
   const T = STAD_TRAP, ti = stadImgs.trap;
+  if (spAan()){ spTrapTeken(groundY, scale, cx); return; }   // de trap zelf zit in de plaat (SPOST)
   for (const t of stadTrappen()){
     const q = stadTrapMaat(t, scale); if (!q) continue;
     const sx = cx + (q.x0 - world); if (sx > W / viewZoom() + W || sx + q.tw < -W) continue;
@@ -60953,6 +60975,231 @@ function drpAan(){ return !!(level && ((level.raidVolk && level.raid && level.ra
 // uit en gaan in de straatdeuren van die gevels, en kijken op een kijkplek de verte in. In een vredig level is er geen gevaar
 // (drpGevaar), dus ze schrikken nooit; ze volgen de hoogte van de grond, dus de opstapjes op en af (een pad gaat niet over een
 // geul of ravijn). Met de stad loopt geen Co-op mee: de host- en gastberichten blijven die van The Raid.
+// ---- de smokkelvoorpost bij Ishmul (SPOST, Stad 34) ----
+// Een klein haventje op een vlakke straat: alles in Amir, x vanaf de linkerkant van de plaat (0 tot 27,2), y vanaf de achterkant van de straat en omlaag
+// plus. Wie op straat loopt staat op y = voet. De platen zijn een keer gebakken uit losse tekeningen; waar ze vandaan komen: notities/smokkelpost.md.
+// De kraan (hkKraan, hkPlatform) is die van de haven. Een tik tegen de hendel laat de lading vallen: de steiger is `dicht` seconden afgesloten, daarna
+// gaat hij weer omhoog en moet hij `rust` seconden afkoelen. Wie van rechts komt blijft achter de lading wachten, dus daar stapelt het zich op.
+const SPOST = { dir: 'design/stad/smokkelpost/', breed: 27.2, voet: 0.14, start: 10.3, loop: [0.35, 26.9], zicht: [0.02, 27.17], uit: [-0.9, 28.1], kijk: 0.15,
+  verPar: 0.55,                                      // de bergen en de overkant schuiven trager
+  platen: {                                          // naam: [x, y, breedte, hoogte]
+    ver: [0, -3.2694, 27.1991, 2.8704], zee_1: [0, -0.9639, 13.6019, 1.3611], zee_2: [13.6019, -0.9639, 13.5972, 1.3611],
+    midden_1: [0, -5.1444, 13.6019, 5.5926], midden_2: [13.6019, -5.1444, 13.5972, 5.5926], boot: [11.5972, -3.0148, 9.6991, 3.3333],
+    diep: [10.8981, 0.1981, 14.3981, 1.75], grond_1: [0, -0.0241, 11.5, 1.9722], grond_2: [11.5, -0.0241, 15.6991, 1.9722],
+    sloep_a: [12.8472, 0.9065, 3.1019, 0.75], sloep_b: [17.5463, 0.6009, 3.5, 1.0972],
+    huizen_1: [0, -4.8296, 9.0648, 5.0833], huizen_2: [9.0648, -4.8296, 9.0694, 5.0833], huizen_3: [18.1343, -4.8296, 9.0648, 5.0833],
+    toren_hek: [3.5509, -3.6769, 2.213, 0.8194] },
+  // de vloeren boven de straat: van, tot, hoogte in Amir, soort; vijand: ook een vloer voor wie daar staat
+  vloeren: [
+    { a: 0, b: 2.95, h: 1.62, soort: 'galerij', vijand: true },      // de richel voor het bovenste hol
+    { a: 2.95, b: 3.78, h: 0.52, soort: 'tafel' },                   // de opstapsteen
+    { a: 3.66, b: 5.68, h: 3.22, soort: 'galerij', vijand: true },   // de uitkijktoren
+    { a: 5.5, b: 9.34, h: 1.69, soort: 'galerij', vijand: true },    // de galerij van het pakhuis
+    { a: 8.55, b: 9.35, h: 0.6, soort: 'tafel' },                    // de kist voor het pakhuis
+    { a: 6.43, b: 7.05, h: 2.17, soort: 'tafel' }, { a: 5.72, b: 6.36, h: 2.65, soort: 'tafel' },   // de kisten op de galerij, op naar de toren
+    { a: 9.54, b: 10.8, h: 1.3, soort: 'riet' },                     // de luifel van het winkeltje
+    { a: 9.5, b: 11.38, h: 2.06, soort: 'dak' },                     // zijn dak
+    { a: 20.95, b: 25.5, h: 1.62, soort: 'galerij', vijand: true }   // het dek van het boothuis
+  ],
+  trap: { voet: 20.55, kant: [20.02, 21.1], uit: 24.55, gat: 0.72, h: 1.62 },   // de E-trap: links erin, achter het huis langs, rechts op het balkon eruit
+  kraan: { as: 18.323, voet: 0.07, s: 1 / 172, mast: 824, smal: 0.9, hart: 916, arm: 864, katrol: 92, breed: 2.5, dek: 0.321 },
+  lading: { x: 13.3, half: 1.28, hoog: 2.0, plaat: [-1.138, -1.5148, 2.2731, 1.5648], boven: -2.37, onder: -0.2 },
+  hendel: 11.62, tijd: { los: 0.35, val: 0.5, dicht: 15, op: 3.2, rust: 45 },
+  // waar vijanden vandaan komen: a, hoogte, en `naar` waar hij neerspringt (anders loopt hij gewoon weg)
+  spawn: { links: { a: -0.8 }, grot: { a: 1.6 }, richel: { a: 1.35, h: 1.62, naar: 3.6 }, pakhuis: { a: 7.35 }, galerij: { a: 7.3, h: 1.69, naar: 9.7 },
+    winkel: { a: 11.15 }, boot: { a: 16.9, h: 0.35, naar: 16.1 }, boot2: { a: 19.0, h: 0.35, naar: 18.6 }, dek: { a: 22.1, h: 1.62, blijf: true }, rechts: { a: 28 } },
+  // de golven: wie, waar, en na hoeveel seconden
+  golven: [
+    [['bandiet', 'rechts', 0], ['bandiet', 'grot', 2]],
+    [['bandiet', 'boot', 0], ['hyena', 'links', 2], ['bandiet', 'boot2', 4], ['chaser', 'richel', 7]],
+    [['schildman', 'rechts', 0], ['bandiet', 'boot', 2], ['bandiet', 'pakhuis', 5], ['kruisboogbandiet', 'dek', 6], ['bandiet', 'rechts', 9]],
+    [['bandiet', 'boot', 0], ['chaser', 'boot2', 2], ['hyena', 'rechts', 4], ['hyena', 'links', 6], ['bandiet', 'galerij', 9], ['schildman', 'rechts', 12]],
+    [['schildman', 'rechts', 0], ['bandiet', 'boot', 1], ['bandiet', 'boot2', 3], ['kruisboogbandiet', 'dek', 4], ['chaser', 'richel', 7], ['bandiet', 'grot', 9], ['bandiet', 'rechts', 12], ['hyena', 'links', 15]]
+  ], pauze: 4 };
+const spImgs = {};
+let SP = null, spKnop = null, spostLv = null;
+function spAan(){ return !!(level && level.smokkel && !sandbox); }
+function spA(sc = nowScale()){ return CHAR_H * sc; }
+function spX(a, sc){ return level.smokkel.x + (a - SPOST.breed / 2) * spA(sc); }
+function spNaarA(x){ return (x - level.smokkel.x) / spA() + SPOST.breed / 2; }
+function spIm(n){ return spImgs[n] || (spImgs[n] = loadAny([SPOST.dir + n + '.webp'])); }
+function spLaadLevel(lv){
+  if (!lv || !lv.smokkel) return;
+  for (const n in SPOST.platen) spIm(n); ['lading', 'hendel_voet', 'hendel_arm'].forEach(spIm);
+  ['laadplatform', 'kraan_mast', 'kraan_giek', 'kraan_touw'].forEach(hvIm);
+  hvVijLaad(); hyLoad();
+}
+function spNieuw(){ SP = { fase: 'boven', t: 0, c: 1, y: SPOST.lading.boven, y0: 0, klok: 0, wieg: 1, hendel: 0, golf: 0, wacht: null, rij: [], gt: 0, kant: 0, veeg: null }; }
+const spLijsten = () => [bandieten, schildmannen, kruisbogen, hyenas];
+// de lading staat op de steiger of is zo laag dat je er niet onderdoor kunt
+function spDicht(){ return !!SP && SP.y > SPOST.voet - 1.25; }
+function spPlats(scale){
+  if (!spAan()) return [];
+  const plat = (a, b, h, q) => { const l = spX(a, scale), r = spX(b, scale); return { x: (l + r) / 2, left: l, right: r, topH: h * CHAR_H, base: h * CHAR_H, wPx: r - l, hPx: 0, ...q }; };
+  const out = SPOST.vloeren.map(v => plat(v.a, v.b, v.h, { thin: true, stad: v.soort, grijp: STAD.kraamGrijp * CHAR_H, vloer: !!v.vijand }));
+  const L = SPOST.lading;
+  if (SP && SP.y > SPOST.voet - 0.6) out.push(plat(L.x - L.half, L.x + L.half, L.hoog, { base: 0, hPx: L.hoog * CHAR_H, kisten: true }));   // een blok: ook een speer blijft erin steken
+  return out;
+}
+function spTrap(scale){
+  const T = SPOST.trap, A = spA(scale), x0 = spX(T.kant[0], scale), g = T.gat * A;
+  return { vast: true, m: null, s: 1, tw: spX(T.kant[1], scale) - x0, hoog: T.h * A, hb: 0, ht: T.h * CHAR_H, links: true, muur: spX(T.kant[1], scale), ander: spX(T.uit, scale) - g / 2, uit: 1,
+           x0, voetX: spX(T.voet, scale), gat: g, gatX: spX(T.uit, scale), bw: 0, balkL: spX(T.uit, scale), balkR: spX(T.uit, scale) };
+}
+function spCamKlem(c){
+  const half = (W / 2) / viewZoom(), l = spX(SPOST.zicht[0]), r = spX(SPOST.zicht[1]);
+  return r - l < half * 2 ? (l + r) / 2 : Math.max(l + half, Math.min(r - half, c));
+}
+// ---- de stap: de start, de randen, de kraan en de golven ----
+function spostStap(dt){
+  if (!spAan()){ spostLv = null; return; }
+  if (spostLv !== level){
+    if (!running || laadWacht) return;
+    spostLv = level; spNieuw(); world = spX(SPOST.start); ph = 0; pvh = 0; onGround = true; camFloor = 0; camEase = null; camVast = true; facing = 1;
+  }
+  const a = spNaarA(world), L = SPOST.lading;
+  world = Math.max(spX(SPOST.loop[0]), Math.min(spX(SPOST.loop[1]), world));
+  // dicht: niemand erdoor en ook niet eroverheen; aan welke kant hij stond toen de lading kwam, daar blijft hij
+  if (!spDicht()) SP.kant = a < L.x ? -1 : 1;
+  else { const rand = L.x + SP.kant * (L.half + PLAYER_HALF_W + 0.04); if ((a - rand) * SP.kant < 0) world = spX(a + Math.sign(rand - a) * Math.min(Math.abs(rand - a), dt * 9)); }
+  if (dt > 0){ spKraanStap(dt); spGolfStap(dt); }     // het eerste beeld heeft nog geen tijd
+}
+function spFase(f){ SP.fase = f; SP.t = 0; SP.y0 = SP.y; }
+function spKraanStap(dt){
+  const T = SPOST.tijd, L = SPOST.lading; SP.klok += dt; SP.t += dt;
+  const f = SP.fase, t = SP.t, wil = f === 'los' || f === 'val' || f === 'dicht' ? 1 : 0;
+  SP.hendel += (wil - SP.hendel) * Math.min(1, dt * 9);
+  SP.wieg += ((f === 'boven' || f === 'rust' ? 1 : 0) - SP.wieg) * Math.min(1, dt * 3);
+  if (f === 'los'){ SP.y = L.boven - 0.06 * Math.sin(t / T.los * Math.PI); if (t >= T.los) spFase('val'); }
+  else if (f === 'val'){ const u = Math.min(1, t / T.val); SP.y = L.boven + (L.onder - L.boven) * u * u;
+    if (u >= 1){ spFase('dicht'); hkPlof(0.9); for (const d of [-0.9, 0, 0.9]) banStofWolk(spX(L.x + d), 0, 6, 0, 1.2); } }
+  else if (f === 'dicht'){ if (t >= T.dicht){ spFase('op'); takelHendelKlank(spX(SPOST.hendel)); } }
+  else if (f === 'op'){ const u = hkGlad(t / T.op); SP.y = SP.y0 + (L.boven - SP.y0) * u; if (t >= T.op) spFase('rust'); }
+  else if (f === 'rust' && t >= T.rust) spFase('boven');
+}
+function spHendelOm(){                                  // een tik tegen de hendel
+  if (SP.fase === 'boven'){ spFase('los'); takelHendelKlank(spX(SPOST.hendel)); }
+  else if (SP.fase === 'rust') flashHint('The crane is winding up: ' + Math.ceil(SPOST.tijd.rust - SP.t) + ' s');
+}
+// een stoot met de speer, of elke zwaai, tegen de hendel. Dezelfde maten als de hendel van het grotwiel (TAKEL.hendel)
+function spHendelSlag(attacking, pcx, y, groundY, scale, cx, swbox){
+  if (!spAan() || !SP || dead) return;
+  const hx = cx + (spX(SPOST.hendel) - world), hh = TAKEL.hendel.h * CHAR_H * scale, hw = 0.22 * CHAR_H * scale, box = { l: hx - hw, r: hx + hw, t: groundY - hh, b: groundY - hh * 0.15 };
+  let raak = false;
+  if (attacking && !atkMes && !swingUsed && !comboX && steekLive()){
+    const tipX = pcx + (facing === 1 ? -1 : 1) * steekDX() * scale, tipY = y + steekY() * scale, reach = steekR() * scale;
+    if (Math.max(pcx, tipX) + reach > box.l && Math.min(pcx, tipX) - reach < box.r && steekOverY(tipY, reach, box)){ swingUsed = true; raak = true; }
+  }
+  if (!raak && SP.veeg !== sweepId && swbox && swbox.l < box.r && swbox.r > box.l && swbox.t < box.b && swbox.b > box.t){ SP.veeg = sweepId; raak = true; }
+  if (raak){ wielSplinters(spX(SPOST.hendel), 0.45 * CHAR_H, world < spX(SPOST.hendel) ? -1 : 1, 7); spHendelOm(); }
+}
+// ---- vijanden ----
+function spVijand(k, plek){
+  const P = SPOST.spawn[plek], x = spX(P.a), side = x < playerX() ? -1 : 1; let s;
+  if (k === 'kruisboogbandiet'){ s = makeKruisboog(x, side); kruisbogen.push(s); }
+  else if (k === 'schildman'){ s = makeSchildman(x, side, 'makkelijk'); schildmannen.push(s); }
+  else if (k === 'hyena'){ s = makeHyena(x, side, { laughed: false, lachT: Infinity }); hyenas.push(s); }
+  else { s = makeBandiet(x, side, false, false, false, false, false, null, null); if (k === 'chaser') s.chaser = true; bandieten.push(s); }
+  s.base = (P.h || 0) * CHAR_H; s.vrij = false; s.zicht = false; s.spIn = 0; s.spNaar = P.naar != null ? P.naar : null; s.spKant = null;
+  return s;
+}
+function spGolfStart(){ if (!spAan() || !running || !SP) return; spLeeg(); SP.golf = 1; SP.gt = 0; SP.rij = SPOST.golven[0].slice(); flashHint('Wave 1'); }
+function spLeeg(){ for (const l of [...spLijsten(), krbPijlen]) l.length = 0; if (SP){ SP.golf = 0; SP.rij = []; SP.wacht = null; } }
+function spGolfStap(dt){
+  if (!SP.golf || dead) return;
+  SP.gt += dt;
+  if (SP.wacht != null){ if (SP.gt < SP.wacht) return; SP.wacht = null; SP.gt = 0; SP.golf++; SP.rij = SPOST.golven[SP.golf - 1].slice(); flashHint('Wave ' + SP.golf); }
+  while (SP.rij.length && SP.rij[0][2] <= SP.gt){ const [k, plek] = SP.rij.shift(); spVijand(k, plek); }
+  if (SP.rij.length || spLijsten().some(l => l.some(camLeeft))) return;
+  if (SP.golf >= SPOST.golven.length){ SP.golf = 0; flashHint('The outpost is yours'); return; }
+  SP.gt = 0; SP.wacht = SPOST.pauze;
+}
+// de eerste tel komt hij uit het donker van zijn hol of deur; van een richel, de galerij of de boot springt hij daarna op de straat (zoals hvSprong)
+function spSprong(s, dt){
+  const S = HV_SPRONG; let v = s.spS;
+  if (s.spIn != null){ s.spIn += dt; if (s.spIn > 0.7) s.spIn = null; }
+  if (!v){
+    if (s.spNaar == null || s.spIn != null || s.hp <= 0) return false;
+    const b0 = s.base || 0, top = b0 + 0.35 * CHAR_H, g = S.g * CHAR_H;
+    v = s.spS = { t: 0, x0: s.x, x1: spX(s.spNaar), b0, top, t1: Math.sqrt(2 * (top - b0) / g), g }; v.T = v.t1 + Math.sqrt(2 * top / g); s.spNaar = null; s.face = v.x1 < v.x0 ? -1 : 1;
+  }
+  v.t += dt; if (s.flash > 0) s.flash = Math.max(0, s.flash - dt); if (s.inv > 0) s.inv = Math.max(0, s.inv - dt);
+  const u = Math.min(1, v.t / v.T); s.x = v.x0 + (v.x1 - v.x0) * u; s.base = u < 1 ? v.top - v.g * (v.t - v.t1) ** 2 / 2 : 0;
+  if (s.state in S.lucht) s.frame = S.lucht[s.state];
+  if (u >= 1){ banStofWolk(s.x, 0, 4, 0, 0.8); s.spS = null; }
+  return true;
+}
+// na de stap van alle vijanden: staat de lading op de steiger, dan blijft ieder aan zijn eigen kant
+function spKlem(){
+  if (!spAan() || !SP) return;
+  const L = SPOST.lading, dicht = spDicht(), U = SPOST.uit;
+  for (const l of spLijsten()) for (const s of l){
+    const a = spNaarA(s.x); if (!dicht || s.spKant == null) s.spKant = a < L.x ? -1 : 1;
+    const rand = L.x + s.spKant * (L.half + 0.22); if (dicht && (a - rand) * s.spKant < 0) s.x = spX(rand);
+    if (a < U[0]) s.x = spX(U[0]); else if (a > U[1]) s.x = spX(U[1]);
+  }
+  if (dicht) for (const b of krbPijlen) if (b.st === 'vlieg' && Math.abs(spNaarA(b.x) - L.x) < L.half && b.h < L.hoog * CHAR_H){ b.st = 'vast'; b.t = 0; }   // een bout blijft in de kisten steken
+}
+function spKnopZet(){
+  const zien = spAan() && running && !paused && !pvp;
+  if (!spKnop){
+    if (!zien || !vhKnop) return;
+    spKnop = [['Start waves', spGolfStart], ['Clear', spLeeg]].map(([t, f], i) => { const b = vhKnop.cloneNode(false); b.id = 'smokkelpost' + i; b.style.top = 144 + i * 34 + 'px'; b.textContent = t;
+      b.addEventListener('click', e => { e.preventDefault(); b.blur(); f(); }); document.body.appendChild(b); return b; });
+  }
+  for (const b of spKnop) b.style.display = zien ? '' : 'none';
+}
+// ---- tekenen ----
+function spMaat(groundY, scale, cx){
+  const A = CHAR_H * scale, z = viewZoom(), x0 = cx + (level.smokkel.x - world) - SPOST.breed / 2 * A;
+  return { A, x: a => x0 + a * A, y: b => groundY + (b - SPOST.voet) * A, l: (W / 2 - W / 2 / z - 40 - x0) / A, r: (W / 2 + W / 2 / z + 40 - x0) / A, onder: ((H - groundY) / z + 40) / A + SPOST.voet };
+}
+function spPlaat(m, n, dx = 0, dy = 0, alfa = 1){
+  const [x, y, b, h] = SPOST.platen[n], im = spIm(n); if (x + dx > m.r || x + dx + b < m.l || !imgReady(im)) return;
+  const o = ctx.globalAlpha; if (alfa !== 1) ctx.globalAlpha = o * alfa; ctx.drawImage(im, m.x(x + dx), m.y(y + dy), b * m.A + 0.6, h * m.A); ctx.globalAlpha = o;
+}
+function spTeken(groundY, scale, cx){
+  const m = spMaat(groundY, scale, cx), t = stadNu(), L = SPOST.lading;
+  const mid = (W / 2 - m.x(0)) / m.A;                // welk stuk in het midden van het beeld staat: daar schuift de verte omheen
+  spPlaat(m, 'ver', (mid - SPOST.breed / 2) * (1 - SPOST.verPar), 0, 1 - 0.6 * Math.min(1, stadNacht()));   // 's nachts zakken de bergen weg in het donker
+  for (const n of ['zee_1', 'zee_2']) spPlaat(m, n);
+  // het water leeft: dezelfde plaat nog een keer, half doorzichtig en zacht heen en weer
+  const golf = (n, k, al) => { const [x, y, b, h] = SPOST.platen[n]; ctx.save(); ctx.beginPath(); ctx.rect(m.x(x), m.y(y), b * m.A, h * m.A); ctx.clip(); spPlaat(m, n, 0.16 * Math.sin(t * 0.55 + k), 0.012 * Math.sin(t * 1.3 + k), al); ctx.restore(); };
+  golf('zee_1', 0, 0.5); golf('zee_2', 0, 0.5);
+  spPlaat(m, 'midden_1'); spPlaat(m, 'midden_2');
+  spPlaat(m, 'boot', 0, 0.014 * Math.sin(t * 1.1));
+  spPlaat(m, 'diep'); golf('diep', 1.7, 0.5);
+  if (m.onder > 1.9){ ctx.fillStyle = '#12100f'; ctx.fillRect(m.x(m.l), m.y(1.93), (m.r - m.l) * m.A, (m.onder - 1.9) * m.A); }   // een heel hoog beeld kijkt dieper dan de plaat
+  spPlaat(m, 'sloep_a', 0.05 * Math.sin(t * 0.4), 0.018 * Math.sin(t * 1.25 + 1)); spPlaat(m, 'sloep_b', 0.05 * Math.sin(t * 0.33 + 2), 0.02 * Math.sin(t * 1.1 + 2.4));
+  spPlaat(m, 'grond_1'); spPlaat(m, 'grond_2');
+  for (const n of ['huizen_1', 'huizen_2', 'huizen_3']) spPlaat(m, n);
+  if (!SP) return;
+  hkKraan(m, SPOST.kraan, SP);
+  const u = Math.max(0, Math.min(1, (SP.y - L.boven) / (L.onder - L.boven))), sb = 0.7 + 0.55 * u;   // de schaduw op de planken groeit mee met de val
+  ctx.save(); ctx.globalAlpha *= 0.25 + 0.75 * u; stadZachteSchaduw(m.x(L.x - sb), m.x(L.x + sb), m.y(0.13), m.A * (0.8 + 0.4 * u)); ctx.restore();
+  hkPlatform(m, SPOST.kraan, SP);
+  const im = spIm('lading'), P = L.plaat; if (imgReady(im)) ctx.drawImage(im, m.x(hkPlekX(SPOST.kraan, SP) + P[0]), m.y(SP.y + P[1]), P[2] * m.A, P[3] * m.A);
+  spHendelTeken(m);
+}
+// de hendel: een houten voet met een arm die omgaat (de platen van TAKEL.hendel, lichter). Is hij klaar voor gebruik, dan gloeit de arm zacht op als je dichtbij bent
+function spHendelTeken(m){
+  const H1 = TAKEL.hendel, V = spIm('hendel_voet'), Ar = spIm('hendel_arm'); if (!imgReady(V) || !imgReady(Ar)) return;
+  const hx = m.x(SPOST.hendel), vh = H1.voet.h * m.A, vw = vh * V.naturalWidth / V.naturalHeight, vy = m.y(0.13) + vh * 0.03 - vh, by = vy + vh * H1.voet.by, ah = H1.arm.h * m.A, aw = ah * Ar.naturalWidth / Ar.naturalHeight;
+  stadZachteSchaduw(hx - vw * 0.5, hx + vw * 0.5, m.y(0.12), m.A * 0.5);
+  ctx.save(); ctx.translate(hx, by); ctx.rotate(H1.hoek * (SP.hendel * 2 - 1) * -1); ctx.drawImage(Ar, -aw * 0.5, -ah * H1.arm.py, aw, ah); ctx.restore();
+  ctx.drawImage(V, hx - vw * H1.voet.bx, vy, vw, vh);
+  const af = Math.abs(spNaarA(playerX()) - SPOST.hendel), a = SP.fase === 'boven' && !dead ? Math.max(0, 1 - af / 1.6) : 0;
+  if (a > 0) stadTrapUitTeken(hx, m.y(-0.95), a * 1.4, m.A);
+}
+function spTrapTeken(groundY, scale, cx){                // de gloed en de E bij de voet van de trap; boven doet stadTrapVoor het
+  const q = spTrap(scale), nb = stadTrapNabij(q); if (stadTrapFade || nb.onder <= 0) return;
+  const dy = groundY - q.hoog; stadTrapGloed(cx + (q.x0 - world), dy, q.tw, q.hoog, nb.onder); stadTrapE_Teken(cx + (q.voetX - world), dy - 8, false);
+}
+function spVoorTeken(groundY, scale, cx){                // het hek van de toren, voor wie erop staat
+  if (!spAan() || !(ph > 2.6 * CHAR_H && Math.abs(spNaarA(playerX()) - 4.67) < 1.4)) return;
+  spPlaat(spMaat(groundY, scale, cx), 'toren_hek');
+}
+
 function volkStad(){ return level && level.stadLopers && level.stad ? level.stadLopers : null; }
 function wdAan(){ return !!(level && ((level.raidVolk && level.raid && level.raid.some(q => q.k === 'wal')) || (volkStad() && volkStad().wd))); }
 const drpBrug = () => !!(volkStad() && volkStad().drp.brug && !(drp && drp.ben));   // ben: hij is de trap af, beneden in de hof (VHB)
@@ -71759,7 +72006,7 @@ function stadSlagVlek(l, r, gy, a, A, k){
 }
 // op de straat: na de stoep, voor de kramen, de put en Amir
 function stadSlagStraat(groundY, scale, cx){
-  if (!STAD_SLAG_AAN || (vhAan() && !level.verfhof.straat)) return;
+  if (!STAD_SLAG_AAN || spAan() || (vhAan() && !level.verfhof.straat)) return;
   const L = STAD_SLAG, A = CHAR_H * scale, k = stadSlagScheef(), D = stadStoepH(scale), rand = W / viewZoom() + W;
   const S = level.stad;
   ctx.save();
@@ -71811,7 +72058,8 @@ function stadTeken(groundY, scale, cx){
   if (!stadAan() || !stadKlaar('gevel')) return;
   const S = level.stad, G = STAD.gevel, im = stadImgs.gevel;
   const zicht = (sx, w) => !(sx > W / viewZoom() + W || sx + w < -W);
-  stadDoorgangen(groundY, scale, cx);            // de doorgang achter een trap-opening: het dek loopt de diepte in
+  if (spAan()) spTeken(groundY, scale, cx);      // de smokkelvoorpost: alles in een keer (SPOST)
+  else stadDoorgangen(groundY, scale, cx);       // de doorgang achter een trap-opening: het dek loopt de diepte in
   stadTrapAchter(groundY, scale, cx);            // de trappen en hun bordes: achter de huizen
   stadPleinWandTeken(groundY, scale, cx, zicht); // de pleinwand: achteraan, kleiner en in de nevel
   aquaductTeken(groundY, scale, cx, zicht);      // het aquaduct van de Waterhof: ook achteraan, achter de huizen
@@ -72036,6 +72284,7 @@ function volkRustig(x){
   return true;
 }
 function volkUpdate(dt){
+  if (spAan()) for (const q of volkLijst()) if (q.post != null) q.x = spX(q.post);   // de smokkelvoorpost: in Amir (SPOST)
   const V = STAD_VOLK;
   for (const q of volkLijst()){
     let st = volkStaat.get(q); if (!st) volkStaat.set(q, st = { a: 1, rust: V.terug });
@@ -72086,7 +72335,7 @@ function stadStoepH(scale){                        // de diepte in schermpx
   return Math.max((EDGE.walk - STAD_STOEP.van) * edgeScale(H * 0.18), STAD_STOEP.diep * CHAR_H * scale);
 }
 function stadStoep(groundY, scale, cx){
-  if (vhAan() && !level.verfhof.straat) return;    // de Verfhof legt zijn eigen straat (VERFHOF)
+  if (spAan() || vhAan() && !level.verfhof.straat) return;    // de Verfhof legt zijn eigen straat (VERFHOF), de smokkelvoorpost ook
   if (!stadAan() || !edgeReady()) return;
   const eimg = bodemPic(); if (!imgReady(eimg)) return;
   const St = STAD_STOEP, s = edgeScale(H * 0.18), D = stadStoepH(scale), yb = groundY - D;
@@ -72701,7 +72950,7 @@ function vhGrond(x){
   return vhHofH();
 }
 // readLevel: een plek in Amir van de hof (verf), en brug: over de hof op straathoogte
-function vhVeld(q){ return { ...(q.verf != null ? { verf: q.verf } : {}), ...(q.huis != null ? { huis: Number(q.huis), uit: Number(q.uit) || 0 } : {}), ...(q.brug ? { brug: true } : {}) }; }
+function vhVeld(q){ return { ...(q.post != null ? { post: Number(q.post) } : {}), ...(q.verf != null ? { verf: q.verf } : {}), ...(q.huis != null ? { huis: Number(q.huis), uit: Number(q.uit) || 0 } : {}), ...(q.brug ? { brug: true } : {}) }; }
 // de deur van een kamer (VERFHOF.kamers), in wereld: { x, h }
 function vhDeur(k){ const D = VERFHOF.kamers[k]; return vhAan() && D ? { x: vhX(D.x), h: D.y != null ? (VERFHOF.straat - D.y) * CHAR_H : D.straat ? vhStraatH() : vhHofH() } : null; }
 // de deuren van een kamer: [plek buiten, x van de deur binnen, op welke vloer]; een kamer mag er twee hebben (hof2, hofDeur2: de haven)
@@ -73335,7 +73584,7 @@ function hvKlem(dt){
 // springt er op deze plek iemand over de rand? Dan ligt daar geen schaduw (zonEllips)
 const hvZweeft = (x, h) => hvAan() && [schildmannen, kruisbogen, hyenas].some(l => l.some(s => s.hvS && !s.hvS.neer && s.x === x && (s.base || 0) === h));
 function hvSprong(s, dt){                              // true: hij is in de lucht of komt net neer, verder doet hij dit beeld niets
-  if (!hvAan()) return false; if (s.hvR) return hkRijdt(s, dt); const S = HV_SPRONG; let v = s.hvS;
+  if (spAan()) return spSprong(s, dt); if (!hvAan()) return false; if (s.hvR) return hkRijdt(s, dt); const S = HV_SPRONG; let v = s.hvS;
   if (!v){
     const a = vhA(s.x) + HAVEN.nul, b = s.base || 0, dek = hvYH(HAVEN.boot[2]), pa = vhA(playerX()) + HAVEN.nul, pb = vloerBij(playerX(), ph), opDek = Math.abs(b - dek) < 6 && a > 12.6 && a < HAVEN.rand.l;
     if (!(s.state in S.lucht) || s.hp <= 0 || s.knock || s.rust > 0 || s.air > 0 || s.dropping || s.verblind > 0 || s.stokStun > 0 || s.om || dead || hvStil()) return false;
@@ -75641,6 +75890,7 @@ function vhVoorTeken(groundY, scale, cx){
 }
 // de knop linksboven: overdag, avond of nacht
 function vhKnopZet(){
+  spKnopZet();
   vhpKnopZet();
   const zien = (vhAan() || !!(level && level.lichtKnop)) && running && !paused && !pvp && !vhnVerhaal();   // lichtKnop: ook in een gewoon testlevel (Stad 23)
   if (zien && !vhAan()) vhLichtVan(level.lagen);
@@ -107302,6 +107552,7 @@ function propsAchterWaterTeken(groundY, scale, cx){
   }
 }
 function sceneGrond(groundY){
+  if (spAan()) return;                       // de smokkelvoorpost: de grond en het water zitten in spTeken (SPOST)
   if (arenaAap && !arenaAap.staging) arenaAchtergrond(groundY);          // de arena: midrots en de twee grijze zijwanden, achter de grond (niet in de aankomst)
   raidAchter(groundY);                       // The Raid: de spawnrots en de kei, voor de grond zodat die over hun voet valt (RAID)
   const bandH = H * 0.18;
@@ -107545,7 +107796,7 @@ function keienTeken(plats, groundY, scale, cx){
     const platImgNow = platPic();
     if (platImgNow.complete && platImgNow.naturalWidth){
       for (const p of plats){
-        if (p.terrace || p.thin || p.boog) continue;   // die tekent drawClimb; het dek van de stenen brug tekent boogTeken
+        if (p.terrace || p.thin || p.boog || p.kisten) continue;   // die tekent drawClimb (kisten: de lading van de kraan, SPOST); het dek van de stenen brug tekent boogTeken
         const px = cx + (p.x - world) - p.wPx / 2;
         if (px > W / viewZoom() + W || px + p.wPx < -W) continue;
         const pb = (p.base || 0) * scale;
@@ -108294,6 +108545,7 @@ function loop(now){
   murKlem(halfWNow);                               // Murghtaan: in zijn arena zolang hij leeft
   pleinKlem();                                     // en daarna niet verder dan onder de poort
   wkelStap(dt);                                  // de waterkelder: de start en de trap (WKEL)
+  spostStap(dt);                                 // de smokkelvoorpost: de randen, de kraan en de golven (SPOST)
   vhStap(dt);                                    // de Verfhof: de rand, en de keuze tussen straat en trap (VERFHOF)
   arnKlem();                                     // de arena: niet verder dan onder de boog van een zijpoort (ARN)
   wachtGalKlem();                                  // de wakkere wacht op de galerij: niet langs hem (WACHT.galerij)
@@ -108364,7 +108616,7 @@ function loop(now){
   updateVogels(dt);                                 // de vogels uit de kooi: cirkelen en duiken
   if (running && !(dead && !sandbox)) ticketStap(dt);   // het aanvalsticket: tickets terug, pauzes aftellen, voorrang voor de wachters
   updateBandieten(dt, platsV, cliff);
-  updateSchildmannen(dt, platsV, cliff); hvKlem(dt);   // hvKlem: de rand van boot en kade in de haven
+  updateSchildmannen(dt, platsV, cliff); hvKlem(dt); spKlem();   // hvKlem: de rand van boot en kade in de haven
   fcValKlapStap();                                 // wie van een galerij geslagen is en net neerkwam (FC_VAL)
   updateBrutus(dt);                                // Brutus: ademt, stormt en zwaait (de baas van het plein)
   updateMurg(dt);                                  // Murghtaan: rent, grauwt, springt, roept, en zijn kevers
@@ -108547,6 +108799,7 @@ function loop(now){
     if (camEase === null) camEase = pWorld;      // links in de kelder ligt de camera al voorbij de muur, en zonder deze toets sprong hij naar de andere kant
     if (!binnenBij(mpCam !== null ? camEase : pWorld)) camEase = vhCamKlem(camEase);
   }
+  if (spAan()) camEase = spCamKlem(camEase === null ? pWorld : camEase);   // de smokkelvoorpost: niet voorbij de randen van de plaat (SPOST)
   if (toegangAan()){ const c0 = camEase === null ? pWorld : camEase, c1 = toegangCamKlem(c0); if (c1 !== c0) camEase = c1; }   // niet voorbij de toren van de toegangspoort
   if (mpCam === null) mpcKijkFade = null;
   const huisC = binnenBij(mpCam !== null && camEase !== null ? camEase : pWorld);   // wie meekijkt: het huis waar de camera staat
@@ -110905,6 +111158,7 @@ function loop(now){
      }
     }
 
+    spHendelSlag(attacking, pcx, y, groundY, scale, cx, swbox);   // de hendel van de kraan (SPOST)
     popSteekStap(attacking, pcx, y, scale, cx);       // The Spear: de steek op de oefenpop (OEFENPOP)
     // ---- de speer tegen het doornbos ----------------------------------
     for (const t of thickets){
@@ -111007,6 +111261,7 @@ function loop(now){
     dolkbTeken(groundY, scale, cx);                  // Dagger Breaker (DOLKB)
     jav2Draw(groundY, scale, cx);                    // en de tweede (DUBBEL)
     kwTrapWijsTeken(groundY, scale, cx);             // het pijltje bij de trap in een winkel (KW.trapWijs)
+    spVoorTeken(groundY, scale, cx);                 // het hek van de uitkijktoren (SPOST)
     vhVoorTeken(groundY, scale, cx);                 // de trapwanden van de Verfhof: voor Amir, zijn schaduw en zijn speer (VERFHOF)
     skETeken(groundY, scale, cx);                    // de E bij een skelet of een losse speer
     rekETeken(groundY, scale, cx);                   // en bij een wapenrek met speren erin
@@ -112847,6 +113102,7 @@ function readLevel(txt){
            rotsgrens: o.rotsgrens ? { huis: Number(o.rotsgrens.huis) || 0, uit: Number(o.rotsgrens.uit) || 0, dicht: !!o.rotsgrens.dicht } : undefined,
            verfhof: o.verfhof ? { x: Number(o.verfhof.x), deur: VERFHOF.deuren[o.verfhof.deur] ? o.verfhof.deur : 'zon', ...(o.verfhof.tempel === 'drie' ? { tempel: 'drie' } : {}),
                                   ...(o.verfhof.kelder != null ? { kelder: Number(o.verfhof.kelder) } : {}), loop: o.verfhof.loop || VERFHOF.loop, ...(o.verfhof.start != null ? { start: Number(o.verfhof.start) } : {}), zicht: o.verfhof.zicht || VERFHOF.zicht, ...(o.verfhof.kraan ? { kraan: true } : {}), ...(o.verfhof.straat ? { straat: true } : {}), ...(o.verfhof.markt ? { markt: true, licht: Number(o.verfhof.licht) || 0 } : {}), ...(o.verfhof.nieuweKelder ? { nieuweKelder: o.verfhof.nieuweKelder, ...(o.verfhof.nieuweKelder === 'verhaal' ? { licht: 0 } : {}) } : {}), ...(o.verfhof.wand ? { wand: true } : {}), ...(o.verfhof.haven ? { haven: true } : {}) } : undefined,
+           smokkel: o.smokkel ? { x: Number(o.smokkel.x) || 0 } : undefined,   // de smokkelvoorpost (SPOST, Stad 34): {x}, het midden
            // de arena van Co-op (ARN): {x}, het midden van de plaat (Stad 19)
            arenaPlaat: o.arenaPlaat ? { x: Number(o.arenaPlaat.x), ...(o.arenaPlaat.strook ? { strook: true } : {}), ...(o.arenaPlaat.leeg ? { leeg: true } : {}), ...(o.arenaPlaat.laag ? { laag: true } : {}),
              ...(o.arenaPlaat.tweeLaags ? { tweeLaags: { bres: [1, 2].includes(Number(o.arenaPlaat.tweeLaags.bres)) ? Number(o.arenaPlaat.tweeLaags.bres) : 'zak', puin: o.arenaPlaat.tweeLaags.puin !== false } } : {}) } : undefined,   // leeg: de lege arena (TUT_3)
@@ -113319,6 +113575,7 @@ function laadLevel(lv){
   kzaalLaadLevel(lv);                              // de kelderzaal (level.kelderZaal)
   tempelLaadLevel(lv);                             // de tempel (level.tempels)
   raidLaadLevel(lv);                               // de stukken van The Raid (level.raid)
+  spLaadLevel(lv);                                 // de smokkelvoorpost (SPOST)
   drpLaadLevel(lv);                                // de dorpeling met de zak van The Raid (level.raidVolk)
   wdLaadLevel(lv);                                 // en de waterdraagster (WD)
   koeLaadLevel(lv);                                // de koereiger (level.koereiger, KOE)
