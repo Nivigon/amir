@@ -13,7 +13,8 @@ Survival en Co-op**, zie onderaan. De bouwtekst met alle besluiten staat in `not
 | `lezen` | openen is aannemen: het venster (`misVenster`) met Jeradi's stem. Het spel loopt door |
 | `melding` | na Close (ook Enter, E of Escape; de stem stopt) de zijmelding. Enter, E of de knop "I understand" laat hem naar het boekje vliegen |
 | `actief` | na `MIS.komNa` komt Joyembe (`joyKom`), nooit eerder. Wie de melding laat staan krijgt hem na `MIS.meldMax`; begint het gevecht, dan vliegt de melding vanzelf |
-| `gelukt` | Joyembe is dood (`joyDood` vanuit `banDoodTel`). Terug naar Jeradi, zijn wolkje zegt Reward |
+| `hoofd` | Joyembe is dood (`joyDood` vanuit `banDoodTel`): naast zijn lijk staat zijn kistje. Maak het open en neem zijn hoofd mee (zie "Het kistje") |
+| `gelukt` | het hoofd zit in je tas. Terug naar Jeradi, zijn wolkje zegt Reward |
 | `zak` | de zak zit in de tas (`INV_DING.mzak`) |
 | `klaar` | geopend: goud, een groot ding van Kivuli en een extra (`MIS.zak`, zie onderaan). In het testlevel is het level daarna uit |
 | `mislukt` | "Mission failed" met eronder waarom (`MIS.waarom`), ook in het questlog: je ging zelf dood, of een ander gaf de laatste klap (dat laatste kan alleen in Co-op; in de sandbox met de knop stolen kill). Het goud is weg |
@@ -123,7 +124,22 @@ Nog niet in Survival, Co-op, Test 1 en de sandbox: Tom probeert het eerst. Akkoo
 - **Joyembe** (`joyMuurStap`): zolang er een wacht leeft loopt hij langzaam op (`opruk`) tot `houd` Amir en werpt hij dolken, gemeten ongeveer een per 3 s. Zijn zwaard alleen als
   je binnen `JOY.dichtbij` staat. Zijn beide wachten dood, dan vecht hij zoals in Test 1. Zeven levens (`JOY.hp` plus `rosaJaag.hp`), en meer rust tussen de dolken (`rosaJaag.worpT`, `muurT`), omdat Rosa nu meevecht.
 
+## Het kistje met zijn hoofd (`KIST.joy`, `misHoofdKrijg`)
+
+Sinds 1-1-2027, nu alleen in Joyembe: Test 1 en de sandbox; in Survival en Co-op gaat de missie nog zonder hoofd.
+
+- Het kistje (raaf op het slot) is zo groot als de kist van N'dondo (`KIST.joy.breed`) en gaat open met E, met hetzelfde buitvenster als de andere
+  kisten. Er zit geen goud in, alleen het hoofd (`buitInhoud`, soort `hoofd`).
+- Het hoofd (`INV_DING.hoofd`) kost een plek in de tas: is die vol, dan staat er "Bag full" en blijft het liggen. Je kunt het niet laten vallen
+  (`invVast`), het blijft na je dood (`invDoodNiet`) en Jeradi neemt het in bij de beloning (`misZakGeef`).
+- Hij staat voor alles behalve Amir: `drawKisten` krijgt een tweede aanroep met `voor = true`, vlak voor `amirTekenNu`. `tools/docscheck.py` kent die.
+- Beelden: `design/kist_joyembe/`, uit `bron/` geknipt met `tools/kist_joyembe_knip.py`. Het hoofd is alleen een icoon in
+  een itemvak (Tom, 1-1-2027), in de wereld zie je het niet: `tools/joyembe_hoofd.py` tekent het van opzij met een afgesneden rand, in drie
+  variaties (A, B, C). A staat er voorlopig in, Tom kiest nog.
+
 ## Nog te doen
+
+- **Het icoon van het hoofd**: Tom kiest uit drie. Daarna het kistje ook in Survival en Co-op.
 
 - **De Ring of Ravens**: in Test 2 een zeldzame drop van Joyembe (`joyRingStap`, `notities/ring-of-ravens.md`), niet uit de zak. Nog te doen in Survival en Co-op, met de echte kans.
 - **De bewaking overal**: na akkoord van Tom op Test 2 ook in Survival en Co-op. Woede als zijn wachten dood zijn hoeft niet (Tom).

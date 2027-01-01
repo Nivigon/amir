@@ -66490,7 +66490,7 @@ let invPauzeVoor = false;                          // de pauze van voor de inven
 // INV_WEG_MS legt het naast je op de grond, voor jou of een teamgenoot (losTasNeer, Tom 22-12-2026).
 const INV_WEG_MS = 3000;
 let invWegKlaar = null;                            // {soort, t}: de eerste klik op Drop
-function invVast(soort){ return soort === 'isl_dauw' || soort === 'missie' || soort === 'mzak' || soort === 'knoop' || !!kbStukId(soort) || !!(INV_DING[soort] && INV_DING[soort].trk); }   // laat je niet vallen: de Dew Gourd (KAL), de envelop en de zak (MIS), en The First Knot (KNOOP)
+function invVast(soort){ return soort === 'isl_dauw' || soort === 'missie' || soort === 'hoofd' || soort === 'mzak' || soort === 'knoop' || !!kbStukId(soort) || !!(INV_DING[soort] && INV_DING[soort].trk); }   // laat je niet vallen: de Dew Gourd (KAL), de envelop en de zak (MIS), en The First Knot (KNOOP)
 function invWegKnoppen(soort){
   const knop = document.getElementById('invgebruik'), stijl = knop.className.replace(/\bweg\b/, '').trim();
   let w = document.getElementById('invweg');
@@ -66557,7 +66557,7 @@ function invLoopToets(e){
 // Dood in Co-op: je mag erin kijken, spullen verplaatsen en iets omdoen, maar niets gebruiken tot je weer leeft (Tom, 31-12-2026). Het spel loopt door,
 // want je teamgenoten vechten nog. Kom je terug, dan gaat de tas dicht (invDoodStap)
 let invDood = false;
-function invDoodNiet(soort){ return !!dead && (soort === 'kalebas' || soort === 'gif' || soort === 'missie' || soort === 'mzak' || !!kbStukId(soort) || !!(INV_DING[soort] && INV_DING[soort].islot)); }
+function invDoodNiet(soort){ return !!dead && (soort === 'kalebas' || soort === 'gif' || soort === 'missie' || soort === 'hoofd' || soort === 'mzak' || !!kbStukId(soort) || !!(INV_DING[soort] && INV_DING[soort].islot)); }
 function invDoodStap(){ if (invDood && (!running || !dead || won || paused || laadWacht || winkelUIAan)) invUIDicht(); }
 function invUIOpen(){
   if (!running || (paused && !winkelUIAan) || dead && !mpCoopAan() || won) return;
@@ -67621,9 +67621,12 @@ const KIST = {
           wrik: 2, wrikTik: 0.45 },     // leven er nog vijanden, dan E zo lang vasthouden om hem open te wrikken, en elke zoveel s een tik van het hout (Tom, 04-12-2026)
   // de kist van N'dondo (loot.nando): zelfde bouw, in zijn kleuren en kleiner (Tom, 28-12-2026); maten uit tools/kist_nondo_knip.py
   nando: { src: 'design/kist_nondo/kist_nondo.png', open: 'design/kist_nondo/kist_nondo_open.png', breed: 0.56, ref: 526,
-           bodem: 0.9976, bodemOpen: 0.9931, rand: 0.5851 }
+           bodem: 0.9976, bodemOpen: 0.9931, rand: 0.5851 },
+  // het kistje van Joyembe (loot.joy, MIS): zo breed als die van N'dondo, met alleen zijn hoofd erin (Tom, 01-01-2027); maten uit tools/kist_joyembe_knip.py.
+  joy: { src: 'design/kist_joyembe/kist_joyembe.png', open: 'design/kist_joyembe/kist_joyembe_open.png', breed: 0.56, ref: 400,
+         bodem: 1, bodemOpen: 1, rand: 0.584 }
 };
-function kistSoort(k){ return k.loot && k.loot.nando ? KIST.nando : KIST.baas; }   // welke baaskist: die van N'dondo of die van Reinier
+function kistSoort(k){ return k.loot && k.loot.joy ? KIST.joy : k.loot && k.loot.nando ? KIST.nando : KIST.baas; }   // welke baaskist: die van Joyembe, N'dondo of Reinier
 let kistImg = null;
 let kisten = [];
 function kistLaad(baas){
@@ -67632,6 +67635,10 @@ function kistLaad(baas){
     B.img = zetBron(new Image(), B.src, () => console.warn('ontbreekt: ' + B.src));
     B.openImg = zetBron(new Image(), B.open, () => console.warn('ontbreekt: ' + B.open));
   }
+}
+function kistLaadJoy(){                               // het kistje van Joyembe en zijn hoofd
+  const B = KIST.joy; if (B.img) return;
+  for (const [n, src] of [['img', B.src], ['openImg', B.open]]) B[n] = zetBron(new Image(), src, () => console.warn('ontbreekt: ' + src));
 }
 function kistLaadLevel(lv){ if (lv && lv.kisten && lv.kisten.length) kistLaad(lv.kisten.some(q => q && q.baas)); }
 function kistMaak(q){
@@ -67714,6 +67721,7 @@ function kistWrikBalk(groundY, scale, cx){
 // het deksel open en de munten eruit: alleen het beeld
 function kistOpenBeeld(k){
   k.open = true; k.openT = 0; k.mpWacht = false;
+  if (k.loot && k.loot.joy) return;                 // geen goud in het kistje van Joyembe
   for (let i = 0; i < KIST.munten; i++)
     k.munten.push({ x: (Math.random() - 0.5) * 0.25, y: 0.24, vx: (Math.random() - 0.5) * 1.6, vy: 2.2 + Math.random() * 1.6,
                     t: 0, draai: Math.random() * 6, rust: false });
@@ -67738,12 +67746,14 @@ function kistStap(dt){
     if (!k.open && !k.gezien && kistBij() === k){ k.gezien = true; flashHint(k.loot ? 'E: open ' + buitKistNaam(k) : 'E: maak de kist open', 2400); }
   }
 }
-function drawKisten(groundY, scale, cx){
+// voor: alleen het kistje van Joyembe. Dat staat voor alles behalve Amir, ook voor zijn lijk en de vijanden (Tom, 01-01-2027)
+function kistVoor(k){ return !!(k.loot && k.loot.joy); }
+function drawKisten(groundY, scale, cx, voor = false){
   if (!kisten.length) return;
-  kistWrikBalk(groundY, scale, cx);
+  if (kistWrik && kistVoor(kistWrik.k) === voor) kistWrikBalk(groundY, scale, cx);
   const A = CHAR_H * scale;
   for (const k of kisten){
-    if (k.geheim && hvGZ < 0.05) continue;
+    if (kistVoor(k) !== voor || (k.geheim && hvGZ < 0.05)) continue;
     const B = k.baas ? kistSoort(k) : null, img = B ? B.img : kistImg;   // de baaskist: eigen plaatje en maat (KIST.baas, KIST.nando)
     if (!img || !imgReady(img)) continue;
     const w = (B || KIST).breed * A, hh = w * img.height / img.width;
@@ -67785,8 +67795,8 @@ function drawKisten(groundY, scale, cx){
     ctx.drawImage(img, 0, 0, img.width, sy0, bx - w / 2, o > 0 ? dy : romp - dekH, w, o > 0 ? dh : dekH);
     ctx.filter = 'none';
     }
-    if (o > 0){                                     // de gloed van het goud
-      const g = Math.max(0, 1 - Math.max(0, k.openT - 0.3) / 2.2);
+    if (o > 0){                                     // de gloed van het goud (niet bij Joyembe, daar zit geen goud in)
+      const g = kistVoor(k) ? 0 : Math.max(0, 1 - Math.max(0, k.openT - 0.3) / 2.2);
       if (g > 0){
         const rg = ctx.createRadialGradient(bx, romp, 0, bx, romp, w * 1.3);
         rg.addColorStop(0, 'rgba(255,226,130,' + (0.6 * g).toFixed(3) + ')'); rg.addColorStop(1, 'rgba(255,190,60,0)');
@@ -67976,7 +67986,7 @@ function ringOmdoen(k, v){
 }
 function ringAf(v){ const R = ringStand(), k = R.aan[v]; if (!k || invVol()) return null; if (RING.soort[k].af) RING.soort[k].af(); R.aan[v] = null; R.tas.push(k); buitZet('ringen', R); return k; }
 function ringNeer(k){ const R = ringStand(), i = R.tas.indexOf(k); if (i < 0) return; R.tas.splice(i, 1); buitZet('ringen', R); losTasNeer({ ring: k }); }
-function buitLijst(){ return (knoopStand() === 'tas' ? ['knoop'] : []).concat(['bijl', 'zwaard', 'brief', 'missie', 'mzak', 'tas', 'tas5'].filter(buitHeb)).concat(wardTas().map(wardDing)).concat(ringStand().tas.map(k => 'ring_' + k)).concat(trkStand().tas.map(k => 'trk_' + k)).concat(kbStukTas()); }   // tas en tas5: een gevonden Hunter's Pack of Caravan Pack (TASDROP); de amuletten die je niet draagt (WARD)
+function buitLijst(){ return (knoopStand() === 'tas' ? ['knoop'] : []).concat(['bijl', 'zwaard', 'brief', 'missie', 'hoofd', 'mzak', 'tas', 'tas5'].filter(buitHeb)).concat(wardTas().map(wardDing)).concat(ringStand().tas.map(k => 'ring_' + k)).concat(trkStand().tas.map(k => 'trk_' + k)).concat(kbStukTas()); }   // tas en tas5: een gevonden Hunter's Pack of Caravan Pack (TASDROP); de amuletten die je niet draagt (WARD)
 // Reinier sterft: de host (of single player) zet de kist neer en kiest de buit
 function buitNaDood(s){
   if (!s || s.buitGedaan) return;
@@ -67988,7 +67998,7 @@ function kistVan(id){ return kisten.find(k => k.id === id); }   // in Co-op heef
 let buitKistTel = 0;
 function buitKistZet(d, zend){
   if (d.id != null && kistVan(d.id)) return kistVan(d.id);
-  kistLaad(true); islotLaad();
+  if (d.loot.joy) kistLaadJoy(); else { kistLaad(true); islotLaad(); }
   const k = kistMaak({ x: d.x, y: d.h, vast: true, baas: true, goud: d.loot.goud });
   k.loot = d.loot; k.verschijn = d.direct ? 0.6 : -BUIT.wacht;
   k.inhoud = buitInhoud(d.loot); k.gegeven = false;   // de vakken van het buitvenster; gegeven: het goud is uitgedeeld
@@ -68012,6 +68022,7 @@ function kistStandIn(L){
 }
 // de vakken van de kist, in vaste volgorde (de index is ook de naam in de Co-op-berichten)
 function buitInhoud(L){
+  if (L.joy) return [{ s: 'hoofd', weg: false }];     // het kistje van Joyembe: alleen zijn hoofd (MIS)
   const v = [{ s: 'kalebas', n: L.kalebas }];
   if (L.ward) v.unshift({ s: 'ward', v: L.ward });    // een amulet (WARD) in plaats van het ding
   else if (L.item) v.unshift({ s: 'item', k: L.item });   // het ding van Kivuli zit er niet altijd in (BUIT.item)
@@ -68024,21 +68035,21 @@ function buitInhoud(L){
 }
 // de kist gaat voor het eerst open: het goud (in Co-op op elke client voor zichzelf: voor iedereen)
 function buitGoud(k){
-  const n = k.loot.goud;
+  const n = k.loot.goud; if (!n) return;
   tlogEffect('reinierKist');                       // de tester-logging: ook dit goud zit in het inkomen (TLOG)
   if (mpCoopAan()) mpcGoudErbij(n, buitKistNaam(k), { x: k.x, h: k.h + CHAR_H * 0.4 });
   else if (goudTelt()){ goud += n; goudOnderweg += n; goudVlieg({ x: k.x, base: k.h - CHAR_H * 0.3 }, n); goudHud(); }
 }
-function buitKistNaam(k){ return k && k.loot && k.loot.nando ? "N'dondo's chest" : "Rainibe's chest"; }
+function buitKistNaam(k){ return k && k.loot && k.loot.joy ? "Joyembe's box" : k && k.loot && k.loot.nando ? "N'dondo's chest" : "Rainibe's chest"; }
 function buitNaam(x){ return x.s === 'stuk' ? kbStukNaam(x.v) : x.s === 'speer' ? "Brother's Blade" : x.s === 'item' ? ISLOT.info[x.k].naam : x.s === 'kalebas' ? (x.n > 1 ? x.n + ' Gourds' : 'Gourd') : x.s === 'ward' ? wardNaam(wardNieuw(x.v)) : x.s === 'tas' ? TASSEN[x.v].naam : INV_DING[x.s].naam; }
-function buitIcoon(x){ return x.s === 'stuk' ? KBS.img + x.v + '.webp' : x.s === 'speer' ? BUIT.zwaardIcoon : x.s === 'item' ? ISLOT.info[x.k].img : x.s === 'kalebas' ? HPPOTION_SRC : x.s === 'bijl' ? BUIT.bijlIcoon : x.s === 'tas' ? TASSEN[x.v].img : x.s === 'ward' ? SHANI_AM.item[x.v].img : BUIT.briefSrc; }
+function buitIcoon(x){ return x.s === 'hoofd' ? MIS.hoofdImg : x.s === 'stuk' ? KBS.img + x.v + '.webp' : x.s === 'speer' ? BUIT.zwaardIcoon : x.s === 'item' ? ISLOT.info[x.k].img : x.s === 'kalebas' ? HPPOTION_SRC : x.s === 'bijl' ? BUIT.bijlIcoon : x.s === 'tas' ? TASSEN[x.v].img : x.s === 'ward' ? SHANI_AM.item[x.v].img : BUIT.briefSrc; }
 // mag deze speler (p, of ik) dit vak pakken? De bijl alleen met de stokken
 // een tas alleen wie die of een grotere nog niet heeft; dat weet alleen de speler zelf, dus de host laat een gast toe (die keek al)
 function buitMag(x, p){ return !x.weg && (x.s !== 'stuk' || (lrolAan() ? kbStukIemand(x.v) : kbStukWil(p, x.v))) && (x.s !== 'speer' || buitSpeerWil(p)) && (x.s !== 'bijl' || (mpCoopAan() ? mpStokVechter(p) : stokAan()))
   && (x.s !== 'tas' || (pvp && p !== pvp.mij) || tasKanVinden(x.v)); }   // een amulet mag altijd: past het niet, dan zegt buitPak het, of in Co-op ligt het bij je voeten (wardKrijg)
 // hoeveel plekken in de tas dit vak eerst vrij wil: een ding van Kivuli een. Een kalebas mag altijd: wat niet past valt
-// voor de kist op de grond (losKalebasVal)
-function buitPlek(x){ return x.s === 'item' || (x.s === 'ward' && !lrolAan()) ? 1 : 0; }
+// voor de kist op de grond (losKalebasVal). Het hoofd van Joyembe past alleen in een tas met een vrije plek
+function buitPlek(x){ return x.s === 'item' || x.s === 'hoofd' || (x.s === 'ward' && !lrolAan()) ? 1 : 0; }
 // een vak is van mij: in de tas (buitPak keek al of het past); k de kist, voor waar een kalebas valt die niet past
 function buitGeef(x, k){
   if (x.s === 'item'){ islotTas[x.k] = (islotTas[x.k] || 0) + islotLading(x.k); balkHud(); }
@@ -68047,6 +68058,7 @@ function buitGeef(x, k){
     hppotionCarry += past; hppotionHud(); hppotionHudAnim('pulse');
     if (past < x.n){ losKalebasVal(k ? k.x : world, k ? k.h : ph, x.n - past); invHud(); return; }
   }
+  else if (x.s === 'hoofd'){ misHoofdKrijg(); return; }   // MIS
   else if (x.s === 'brief') buitZet('brief', x.v);      // een later briefje vervangt het vorige
   if (x.s === 'tas'){ tasGevonden('in ' + buitKistNaam(k), x.v); return; }   // TASDROP
   if (x.s === 'ward'){ wardKrijg(x.v, 'in ' + buitKistNaam(k)); return; }   // WARD
@@ -68088,7 +68100,7 @@ function buitUIOpen(k){
 }
 function buitUIToon(){
   const k = buitUI, el = document.getElementById('kistui'); if (!k || !el) return;
-  el.querySelector('strong').textContent = k.zak ? 'Mystery Bag' : k.loot.nando ? "N'dondo's Chest" : "Rainibe's Chest";
+  el.querySelector('strong').textContent = k.zak ? 'Mystery Bag' : k.loot.joy ? "Joyembe's Box" : k.loot.nando ? "N'dondo's Chest" : "Rainibe's Chest";
   document.getElementById('kistgoud').textContent = k.loot.goud && (mpCoopAan() || goudTelt())
     ? '+' + k.loot.goud + ' gold' + (!k.zak && mpCoopAan() && pvp.spelers.length > 1 ? ' for everyone' : '') : '';
   const vak = document.getElementById('kistvakken'); vak.innerHTML = '';
@@ -69468,6 +69480,8 @@ function praatKeusToets(e){
 // De maten van venster en melding zijn die van design/missie/proef/, op een doek van 1920 x 1080 (misDoekMaat).
 const MIS = {
   dir: 'design/missie/',
+  hoofdImg: 'items/missie/hoofd_joyembe.webp',       // zijn hoofd, uit zijn kistje (KIST.joy); tools/joyembe_hoofd.py
+  hoofdOpzij: 0.75,                                  // zoveel Amir naast zijn lijk, naar jou toe, staat het kistje
   prijs: 20, begin: 40,                              // wat de envelop kost, en het goud waarmee je het testlevel begint
   komNa: 2.5, meldMax: 25,                           // zoveel s na "I understand" komt hij; lees je de melding niet, dan toch na zoveel s
   klaarNa: 3.5,                                      // zoveel s na het openen van de zak is het testlevel uitgespeeld
@@ -69493,7 +69507,7 @@ const MIS = {
     gelukt: n => 'Jeradi has ' + n + ' gold for your help.',
     ander: (dader, wie) => dader + ' struck the killing blow. It had to be ' + wie + '.' },
   // het questlog met meer dan een missie: een korte regel per missie
-  kort: { brief: 'A sealed letter waits in your bag.', actief: '<b>You must strike the killing blow yourself.</b>', gelukt: 'Return to Jeradi for your Mystery Bag.', zak: 'Your Mystery Bag is in your bag. Open it.' },
+  kort: { brief: 'A sealed letter waits in your bag.', actief: '<b>You must strike the killing blow yourself.</b>', hoofd: 'Take his head from the small chest. Jeradi wants proof.', gelukt: 'Return to Jeradi for your Mystery Bag.', zak: 'Your Mystery Bag is in your bag. Open it.' },
   waarom: {                                          // bij Mission failed: waarom
     dood: 'You died before the job was done.',
     ander: wie => (wie || 'Someone else') + ' struck the killing blow. It had to be you.'
@@ -69502,6 +69516,7 @@ const MIS = {
     geen: ['Questlog', 'You have no missions.'],
     brief: ['Mystery Mission', '<i>Personal mission</i>A sealed letter waits in your bag. Opening it means accepting it.'],
     actief: ['Joyembe', '<i>Personal mission</i><b>You must strike the killing blow yourself.</b> If anyone else does, the mission fails. Then get your <b>Mystery Bag</b> from Jeradi: gold and items.'],
+    hoofd: ['Joyembe is dead', 'Jeradi wants proof. Take his <b>head</b> from the small chest he left behind. You need a free slot in your bag.'],
     gelukt: ['Joyembe is dead', 'Return to Jeradi for your Mystery Bag: gold and items.'],
     zak: ['Mystery Bag', 'Your reward is in your bag. Open it: there is gold in it, and items.']
   }
@@ -69549,6 +69564,7 @@ function misKoop(){
   buitZet('missie'); nieuwGevonden('missie'); invHud(); jerSpeel('koop_draagt', true);
 }
 function misZakGeef(){
+  buitZet('hoofd', false);                           // ingeleverd (misHoofdKrijg)
   misS.fase = 'zak'; misS.nieuw = true; misS.gehad = true;
   buitZet('mzak'); nieuwGevonden('mzak'); invHud(); jerSpeel('koop_goed', true);
 }
@@ -69607,10 +69623,22 @@ function misGoud(n){
   else if (goudTelt()){ goud += n; goudOnderweg += n; goudVlieg({ x: world, base: ph }, n); goudHud(); }
 }
 // ---- winnen en verliezen ----
-function misGelukt(){
+// s: Joyembe zelf. Dan laat hij een kistje achter met zijn hoofd, dat je bij Jeradi inlevert (Tom, 01-01-2027). Nu in Joyembe: Test 1 en de
+// sandbox; Survival en Co-op (misUitVan) geven geen s mee en gaan nog zonder hoofd
+function misGelukt(s){
   if (!['lezen', 'melding', 'actief'].includes(misS.fase)) return;
   misVensterSluit(true); misMeldingWeg();
+  if (s){
+    misS.fase = 'hoofd'; misS.nieuw = true; misBanner('Joyembe is dead', 'Take his head from the small chest');
+    buitKistZet({ x: Math.round(s.x + (Math.sign(playerX() - s.x) || 1) * MIS.hoofdOpzij * joyA()), h: s.base || 0, loot: { joy: 1, goud: 0 } }, false);
+    return;
+  }
   misS.fase = 'gelukt'; misS.nieuw = true; misBanner('Mission complete', 'Return to Jeradi for your Mystery Bag');
+}
+// zijn hoofd zit in je tas (buitGeef; een volle tas houdt buitPak tegen)
+function misHoofdKrijg(){
+  buitZet('hoofd'); nieuwGevonden('hoofd'); invHud(); playHppotionPickupSound();
+  if (misS.fase === 'hoofd'){ misS.fase = 'gelukt'; misS.nieuw = true; misBanner('Mission complete', 'Bring his head to Jeradi for your Mystery Bag'); }
 }
 function misMislukt(waarom){                         // waarom: de regel eronder, die blijft ook in het questlog staan
   misS.vraag = false;
@@ -69768,7 +69796,7 @@ function misVeilig(t){ return String(t).replace(/&/g, '&amp;').replace(/</g, '&l
 // wat er in het questlog staat: [titel, tekst, met zijn portret, meer dan een missie]
 function misLogInhoud(){
   const f = misLogFase(), L = misAan() ? misS.hulp.filter(H => H.st !== 'klaar' && (H.st !== 'actief' || !pvp || pvp.spelers.includes(H.p))) : [], mis = misAan() && misS.fase === 'mislukt', eigen = mis || f !== 'geen';
-  if (!L.length) return mis ? ['Mission failed', misVeilig(misS.waarom), false] : [...(MIS.log[f] || MIS.log.geen), ['actief', 'gelukt'].includes(f)];
+  if (!L.length) return mis ? ['Mission failed', misVeilig(misS.waarom), false] : [...(MIS.log[f] || MIS.log.geen), ['actief', 'hoofd', 'gelukt'].includes(f)];
   const n = MIS.coop.hulp, tekst = H => H.st === 'gelukt' ? MIS.hulp.gelukt(n) : H.st === 'mislukt' ? misVeilig(H.waarom) : MIS.hulp.melding(misVeilig(H.naam), n);
   if (!eigen && L.length === 1) return [L[0].st === 'gelukt' ? 'Joyembe is dead' : L[0].st === 'mislukt' ? 'Mission failed' : 'Joyembe', tekst(L[0]), L[0].st !== 'mislukt'];
   const rij = eigen ? ['<p><i>Your mission</i>' + (mis ? 'Failed. ' + misVeilig(misS.waarom) : MIS.kort[f]) + '</p>'] : [];
@@ -69915,6 +69943,8 @@ function misToets(e){
 Object.assign(INV_DING, {
   missie: { naam: 'Mystery Mission', knop: 'Open', img: () => '<img src="' + MIS.dir + 'envelop.webp" alt="">',
     uitleg: () => 'A sealed letter. It has the symbol of a snake on it. It looks eerie...' },
+  hoofd: { naam: "Joyembe's Head", knop: null, img: () => '<img src="' + MIS.hoofdImg + '" alt="">', sfeer: 'He looks almost peaceful. Almost.',
+    kort: () => 'Bring it to Jeradi as proof.', uitleg: () => 'Proof for Jeradi that the job is done. Bring it to him for your Mystery Bag.' },
   mzak: { naam: 'Mystery Bag', knop: 'Open', img: () => '<img src="' + MIS.dir + 'mystery_bag.webp" alt="">', uitleg: () => 'Your reward from Jeradi. Gold and items. Open it to see what you got.' }
 });
 
@@ -69964,7 +69994,7 @@ const banBankJoy = {};
 let banMaat = 1;                                     // de maat van de bandiet die nu aan de beurt is (banScale): 1, of s.maat
 function joyLaad(){
   banLaad('joyembe'); banLaadIdle('joyembe'); schbLagenLaad(); exeLaad(); lwLaad();
-  laadNodig('koe'); rosaBeeldLaad(); joyAnkerLaad();
+  laadNodig('koe'); rosaBeeldLaad(); joyAnkerLaad(); kistLaadJoy();
 }
 const joyA = () => CHAR_H * nowScale();              // een Amir in wereld-x
 const joyRnd = b => b[0] + Math.random() * (b[1] - b[0]);
@@ -70071,7 +70101,7 @@ function joyStap(s, dt, gap, naarJe, plats, cliff){
 }
 // vanuit banDoodTel: de laatste klap is van jou
 // (in het testlevel altijd; in Survival en Co-op zoekt de host uit van wie hij was, misJoyDood)
-function joyDood(s){ joyRosaOp(s); if (mpCoopAan()) misJoyDood(s); else misGelukt(); }
+function joyDood(s){ joyRosaOp(s); if (mpCoopAan()) misJoyDood(s); else misGelukt(s); }
 // bij een gast in Co-op, elk beeld: de host denkt, maar zijn raaf en zijn sjaal rekent ieder zelf (ze gaan niet over de lijn, mpcVeld)
 function joyGastStap(dt){
   for (const s of bandieten) if (s.joy){
@@ -109409,6 +109439,7 @@ function loop(now){
     drawFosforSlangen({ cx, groundY, scale, pbox, pcx, y, swbox, javRaakt, attacking, hitBy });
     if (hvAan()){ hvGLijfVang(false); ruimteDicht(groundY, scale, cx); }
     if (finA) finTeken(cx, scale, groundY, finA);   // de finisher van een teamgenoot (BRB), achter mijn eigen Amir
+    drawKisten(groundY, scale, cx, true);           // het kistje van Joyembe: voor zijn lijk en de vijanden, achter Amir (MIS)
     amirTekenNu();                                  // Amir, na alle vijanden: hij staat altijd voor hen (ook voor een lijk op een galerij)
     if (reinaWolk) reinaWolkTeken(cx, groundY, scale);   // de zandwolk van Reina over hen allebei, met haar robijnen erdoorheen (REINA_WOLK)
     if (finR) finTeken(cx, scale, groundY, finR); else    // de brandende bandiet (BRB)
