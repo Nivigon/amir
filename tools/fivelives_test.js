@@ -30,8 +30,8 @@ let mis = 0; const zeg = (ok, naam, uit) => { if (!ok) mis++; console.log((ok ? 
     await ev(() => { godMode = true; });
     if (d(1)){
     zeg(await ev(() => Math.abs(ph - FL.dek * CHAR_H) < 2 && flOpTakel(world, ph)), 'begint op de takel, op straat', await plek());
-    let los = 0; await tot(() => flT.fase === 'zak'); for (let i = 0; i < 14; i++){ await wacht(120); los = Math.max(los, await ev(() => onGround ? Math.abs(ph - Math.max(0, flT.h) * CHAR_H) : flT.h > 0 ? 99 : 0)); }
-    zeg(los < 12, 'zakt met de takel mee, zonder los te komen', +los.toFixed(1)); zeg(await tot(() => flT.fase === 'vloer' && ph === 0), 'en staat beneden op de vloer', await plek());
+    let los = 0; await tot(() => flT.fase === 'zak'); for (let i = 0; i < 14; i++){ await wacht(120); los = Math.max(los, await ev(() => onGround ? Math.max(0, Math.abs(ph - Math.max(0, flT.h) * CHAR_H) - Math.abs(flT.dh) * CHAR_H) : flT.h > 0 ? 99 : 0)); }
+    zeg(los < 3, 'zakt met de takel mee, zonder los te komen', +los.toFixed(1)); zeg(await tot(() => flT.fase === 'vloer' && ph === 0), 'en staat beneden op de vloer', await plek());
     // de lagen, met een sprong per opstapje
     const klim = async (naam, start, kant, doelen) => { await zet(start, 0); await wacht(150); const uit = []; for (const [h, tx] of doelen){
         for (let n = 0; n < 4 && Math.abs((await plek())[1] - h) > 0.03; n++){ await K.press('ArrowUp'); await wacht(60); const t0 = Date.now(); let neer = null;
