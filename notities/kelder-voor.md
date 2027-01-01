@@ -3,9 +3,9 @@
 Stand 14-12-2026. **In het spel**: aanbouw 2 (driehoekjesband) met de dichte kelder ervoor staat in de Water Court van
 Ishmul, rechts tegen het losse huis (gevel 3), in een nieuw stuk tussen dat huis en de stenen brug (de Water Court is daarvoor
 400 langer gemaakt, zie `notities/multiplayer.md`). De kelder is dicht. Alleen de designer (de rol in de testers-Sheet,
-`ppDesigner`) ziet er een E en gaat erin, naar een eenvoudige kamer ver van de straat (`WC.kelder`, -27000 tot -29200);
-de deur rechts in die kamer brengt hem met E terug voor de kelder, en de boogdeur ernaast (op verzoek, 14-12-2026) met E
-naar de winkel van Duka, direct voor de toonbank (een boog met `kamer: 'duka_huis'`: daar opent E de winkel). Voor de anderen is er geen E, en wie in de kamer is
+`ppDesigner`) ziet er een E. Erachter ligt sinds 1-1-2027 de waterkelder (`WKEL`, hieronder; eerst een kale kamer), ver van de
+straat (`WC.kelder`): boven aan de trap brengt E hem terug voor de kelder, en de houten deur met E naar de winkel van Duka, direct
+voor de toonbank. Voor de anderen is er geen E, en wie in de kamer is
 staat voor hen uit beeld (zoals in de winkel). De open stand zit nog niet in het spel.
 
 ## Het teken: de kelder open voor iedereen
@@ -67,11 +67,20 @@ en de kamer erachter (zonder boog naar Duka: er is geen winkel). Met `proef` (`k
 Proef (17-12-2026, Playwright, als designer): dicht E rammelt en zet het slot, met het teken alleen rammelen, na R dicht en
 geen slot, met het teken erin (geen E in beeld), in de kamer, met de deur terug; geen 404.
 
-## De waterkelder (`WKEL`, namen met `wkel`; Stad 31)
+## De waterkelder (`WKEL`, namen met `wkel`; Ishmul en Stad 31)
 
 Tom, 01-01-2027: de kale kamer achter de kelder in de stijl van de nieuwe kelder van Kofara. Hij koos de waterkelder, en daarna de rechte houten deur en het
-donkere water ("A, B, maar wel mooi stromend water. maak maar een test level"). Staat alleen in **Stad 31: The cellar of the Water Court** (`STAD_31`,
-City tests, Ishmul); de kamer in Ishmul (`WC.kelder`) en Stad 21 zijn niet veranderd. Wacht op Toms oordeel na het spelen.
+donkere water ("A, B, maar wel mooi stromend water. maak maar een test level"). Eerst alleen in **Stad 31: The cellar of the Water Court** (`STAD_31`,
+City tests, Ishmul), en sinds dezelfde dag in Ishmul zelf ("ok hij mag live in the ishmul map"): `lv.waterKelder` in `MP_ISHMUL_LEVEL`, dus ook in
+de maps die er een kopie van zijn (The Caravan, The Heist, The Arena). Stad 21 houdt de kale kamer.
+
+- **In Ishmul blijft hij geheim**: alles van het teken en het slot hierboven geldt nog, zonder E in beeld (`kvoorEBij`). In Stad 31 staat hij altijd open
+  (`kelderVoor.open`), met de drie testknoppen; die zijn er alleen daar (`waterKelder.start`).
+- **Het uur** (`vhnUurI`): in Ishmul volgt het licht in het trapgat de map: overdag wit, 's avonds oranje, 's nachts blauw en donker (`VHN.uur`, dezelfde kleuren als de
+  kelder van Kofara), ook op de trapwand (`vhnVoorUur`) en op wie er staat. De lamp en het water blijven gelijk. In Stad 31 is het altijd dag.
+- **Samen**: een plek in de kelder gaat in Amir over de lijn (`vk` in `vhNetStand`), dus je ziet de ander bij dezelfde boog, ook als zijn scherm een andere maat
+  heeft. De fakkel gaat voor iedereen aan (`vhf`) en is bij elk bezoek weer uit (`wcOpen`). De schim, het lichtje en de vleermuis ziet ieder voor zich. Is er nog
+  iemand beneden, dan wacht de ronde op hem, net als bij de winkel (`wcHostStap`).
 
 - **Van de trap naar links**: de deur naar Duka (E, `WKEL.duka`, zoals de boog in Ishmul voor de toonbank), de lamp, drie bogen met een waterhal erachter waar
   het water van de fontein in valt, een fakkel, en een poort met een hek ervoor (dicht en zwart, zoals in Kofara).
@@ -116,7 +125,7 @@ City tests, Ishmul); de kamer in Ishmul (`WC.kelder`) en Stad 21 zijn niet veran
   de Grok-originelen uit `design/stad/verfhof/kelder/nieuw/bron/`. De versierde boog en de natte
   vloer komen uit een Grok-edit (3fc337b3-b216-4946-8e5c-99c9b4bd0c1b, in `bron/`), ingepast met `plak.py`; verder is er niets nieuws gemaakt.
 - **Testen**: `node tools/waterkelder_test.js` (ook `foto <map>`).
-- **Nog te doen voor hij in Ishmul mag**: avond en nacht (nu altijd dag), Co-op, en het slot en het teken van hierboven laten zoals ze zijn.
+  In Ishmul zelf: `node tools/waterkelder_coop_test.js [map]`, en samen `node tools/mptest.js --wc --deel kelder --spelers 2`.
 
 ## In de code (`KVOOR`)
 

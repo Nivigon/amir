@@ -148,6 +148,8 @@ Piercer gaat er in een keer doorheen, en een steek van dichtbij is ook genoeg.
 
 **Nieuw: een ommuurde tuin (Stad 22, The walled garden).** Aan het eind van de Water Court staat een tuin achter een muur, met een dichte houten deur, een goot waar het water uit de tuin over de straat loopt, en verderop de stadspoort met de wacht. Een proef: in **Stad 22** onder City tests loop je erlangs.
 
+**Nieuw: een waterkelder onder de Water Court.** Achter de geheime kelderdeur in **Ishmul** (Survival en Co-op) ligt nu een echte kelder: een waterval achter drie bogen, een lamp, een deur naar de winkel van Duka en een fakkel die je zelf aansteekt. Soms beweegt er iets in het donker. Erin komen gaat zoals het altijd ging. Los bekijken kan in **Stad 31** onder City tests.
+
 **Nieuw: de kelder in de Water Court rammelt (Stad 21, The cellar door).** Druk je E bij de dichte kelder, dan rammelt het luik zacht en trilt het even, en zit de kelder voor jou de rest van het potje op slot, ook als het teken later komt. In **Stad 21** onder City tests probeer je het los: E bij de dichte kelder rammelt en zet hem op slot, na 10 seconden cirkelen de reigers om het paleis, en met R begin je opnieuw (wacht dan op de reigers en E brengt je erin). Daar speelt ook de designer als iedereen.
 
 **Komt er een karavaan, dan zie je waar je heen moet.** Een crème pijl wijst steeds naar je volgende opstapje, en op het dak staat een spook van Amir op de plek waar je je verstopt.
