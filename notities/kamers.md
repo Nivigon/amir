@@ -91,7 +91,8 @@ kamer. In het level, alles in X:
 
 - **winkel** `{ l, r, deur, duka, rug, naar, grijp }`: de toonbank loopt van `l` tot `r`, het doek naar de achterkamer `naar` hangt op `deur`. Het
   sluipen is gelijk aan de gewone winkel: van `r` tot `deur` is 2,78 Amir (238), en `rug`, waar Duka met zijn rug naar je toe staat, ligt net
-  voorbij het doek. `grijp`: de plekken waar zijn handen bij iets op het schap komen; daar loopt hij heen voor `schap` (`dukaSchap`). Verschuif je
+  voorbij het doek. E werkt zolang Amir in beeld voor het doek staat (`kwDoekRand`: het doek hangt dieper en staat dus verschoven), ook terwijl Duka zich omdraait, tot hij
+  je betrapt. `grijp`: de plekken waar zijn handen bij iets op het schap komen; daar loopt hij heen voor `schap` (`dukaSchap`). Verschuif je
   het schap (`op: 2`), reken `grijp` dan opnieuw uit; de proefrit (`--deel ritme`) kijkt het na.
 - **shani** `{ X, flip }`: de plek van Bibi Shani. Elk bezoek heeft ze een nieuwe voorraad.
 - **terug** `{ X, naar, in }`: het doek in de achterkamer. **vol**: in een hut loop je tot in beide bogen. **dichtLinks**: de linkerboog van een
@@ -116,6 +117,9 @@ steeds weer oefenen; de tijden zelf zijn gelijk aan elke andere winkel.
 **De geheime kamer.** De toonbank staat vlak voor de looplaag en houdt Amir tegen (`kwLinks`). Springt hij er vlak naast omhoog terwijl Duka met
 zijn rug naar hem toe staat, dan komt hij erachter neer en wordt de toonbank doorzichtig. Bij het doek brengt E hem naar de achterkamer met de
 kist. Ziet Duka hem, dan gooit hij hem eruit.
+
+**De open treden** onderaan: `trap.treden` (`[tot X, hoogte in Amir]`, `kwTrede`) zet hem erop, en `wang` bij de plaat (px) is waar de dichte zijkant begint: alleen
+die gaat voor hem langs (`kmWang`), zodat je zijn voeten op de treden ziet.
 
 **De trap in Kofara** (`kwTrapStap`, `kwTrapZet`, `kwNu.trap`, `kwNu.rise`). Lopen gaat er voorlangs. Een sprong bij de onderste tree (boven: bij
 het muurtje) zet Amir erop, daarna loopt hij gewoon door naar de andere kamer; een E is niet nodig. Hij komt daar in beeld aan

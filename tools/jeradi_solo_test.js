@@ -24,13 +24,13 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
   await p.evaluate(() => document.querySelector('.mpbezoek').scrollIntoView({ block: 'center' })); await p.waitForTimeout(200); await schiet('lobby');
   r = await p.evaluate(() => { const uit = {}; pvp.inst.kaart = 'karavaan'; mpLobbyToon(); uit.kar = [...document.querySelectorAll('.mpbezoek button')].map(x => x.textContent); pvp.inst.kaart = 'dye'; mpLobbyToon(); return uit; });
   kijk(r.kar.join() === 'Kivuli', 'The Caravan: geen knop Jeradi', r);
-  await p.evaluate(() => { Object.assign(pvp.inst.coop, { winkelEerst: true, goud0: 200, kivuli: 0, jerVaak: 2 }); mpStart(); });
+  await p.evaluate(() => { VHB.vast = { j: 'kelder', l: 'kelder' }; Object.assign(pvp.inst.coop, { winkelEerst: true, goud0: 200, kivuli: 0, jerVaak: 2 }); mpStart(); });
   await p.waitForFunction(() => pvp && pvp.coop && running && !laadWacht, null, { timeout: 120000 });
   await p.waitForFunction(() => jer.plek === 'dc' && jer.a > 0.9, null, { timeout: 30000 }).catch(() => {});
   kijk(await p.evaluate(() => pvp.solo && jer.plek === 'dc' && jerGifHier()), 'solo: Jeradi staat in de kelder van The Dye Court');
   await schiet('binnen');
   await p.evaluate(() => { world = jer.x + 420; ph = vhkGrond(world); });   // de kelder in, nog niet bij hem
-  await p.waitForTimeout(1500); kijk(await p.evaluate(() => jer.plek === 'dc' && Math.abs(jer.x - vhkX(VKELDER.volk.jeradi.x)) < 2), 'hij staat stil op zijn plek (geen klant om tegen te fluisteren)');
+  await p.waitForTimeout(1500); kijk(await p.evaluate(() => jer.plek === 'dc' && Math.abs(jer.x - vhkX(vhkPlek('jeradi'))) < 2), 'hij staat stil op zijn plek (hij wacht op Jalusi, VHB)');
   await p.evaluate(() => { world = jer.x + 80; ph = binnenVloer(world, 0); onGround = true; jump = null; }); await p.waitForTimeout(400);
   await p.evaluate(() => eDruk());
   kijk(await p.waitForFunction(() => jerWaar.mijnUI && winkelUIAan, null, { timeout: 9000 }).then(() => true, () => false), 'E: zijn kistje');
