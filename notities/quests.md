@@ -26,7 +26,7 @@ niets doet (`QUEST_WACHT`), zodat je niet per ongeluk aanneemt.
 - **Inleveren**: `qvOpen` met fase klaar; eerst een van de twee kiezen, dan `qstLever`. Past het niet in de tas, dan gaat het niet door.
 - **Het questlog** (`qb*`) leest `questLijst()`: de quests van het level en de Mystery Mission via `misQuest` (een vertaalslag, `MIS` zelf is niet veranderd).
 - Dood of opnieuw beginnen zet alles terug (`qstReset`). Niets wordt bewaard tussen potjes, ook niet wat Shani onthoudt.
-- **Alleen solo**, met een uitzondering: in Survival en Co-op loopt The Snake in the Jar (`slqAan`, `notities/mfezi-quest.md`). In de sandbox is `qstAan()` uit.
+- **Alleen solo**, met een uitzondering: in Survival en Co-op loopt The Gilded Spitter (`slqAan`, `notities/mfezi-quest.md`). In de sandbox is `qstAan()` uit.
 - **Taal**: knoppen, stappen en kopjes staan in `TAAL_NL`; wat iemand zegt blijft Engels (`notities/taal.md`).
 
 ## De nieuwe stijl aan of uit

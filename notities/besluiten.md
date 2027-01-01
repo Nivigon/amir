@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 1-1-2027 | De Gilded Spitter staat in het Kill Book met alleen TBA, en geen questtekst verklapt nog dat ze in een kruik zit | Tom: "hides in jars dat is veel te revealing. TBA is voldoende". De questteksten aanpassen is een keuze van Claude | notities/kill-book.md, notities/mfezi-quest.md |
 | 1-1-2027 | De Mfezi heet in het spel Gilded Spitter; in de beschrijvingen staat dat de oude mensen haar mfezi noemen. Ze is zeldzaam, maar een ras | "Gilded Spitter vind ik top, maar dan moeten we ze wel in beschrijving quests etc Mfezi noemen" (Tom) | notities/mfezi-elite.md |
 | 1-1-2027 | Haar plassen hebben drie vormen en drie maten, met een ingebrande rand in de straat | Tom vroeg naar verschillende vormen en mooier op de grond. Keuzes van Claude: de vormen, de maten (0,85 tot 1,15) | notities/mfezi-elite.md |
 | 1-1-2027 | De Mfezi als elite is tabaksbruin met zwarte banden (kleur 15, Tabak), haar gif is de gele olie van Jeradi en haar ogen zijn `#d4b411`. Haar plassen zijn een bewegend beeld, en ze krijgt een eigen gele balk met haar naam | Tom koos de kleuren zelf in het artifact; ze moest los van haar ontwerp herkenbaar zijn. Keuzes van Claude: de vorm van de balk, het gif dat van haar tanden druipt, licht en schaduw | `mfeBalk`, `mfeLicht`, `notities/mfezi-elite.md` |
