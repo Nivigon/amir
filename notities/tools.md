@@ -274,6 +274,11 @@ en dichtzetten terwijl hij links staat. `--breed`, `--hoog` en `--shots map` mog
 `node tools/waterkelder_test.js` loopt Stad 31 na: de trap, de deur naar Duka, de straat en terug, het geluid, een ander venster en 404's. Met
 `foto <map>` maakt hij schermbeelden. Zie "De waterkelder" in `notities/kelder-voor.md`.
 
+## Five Lives: tools/fivelives_test.js
+
+`node tools/fivelives_test.js` loopt Stad 32 na: de takel, de lagen zonder E, het luik, de ingangen, de chaser en de rondes. `deel 1` tot `deel 4` mogen
+tegelijk, `foto <map>` maakt schermbeelden. Zie `notities/fivelives.md`.
+
 ## De nieuwe kelder van Kofara: tools/kelder_kofara_test.js
 
 `node tools/kelder_kofara_test.js` (ongeveer een halve minuut): begint Stad 29 onder aan de trap, klinken de acht stemregels een keer en op volgorde, loopt de rat al zijn
