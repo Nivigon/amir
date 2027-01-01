@@ -388,6 +388,9 @@ en dat het gras en de hut hun kleine versie oversloegen.
 `node tools/notitie_test.js [map]`: de notities van de designer en de testers met een schermafdruk (T, Shift+T, de knop, plakken, een volle wachtrij, tijdens de auto-run) en het Apps Script uit
 `notities/designer-notities.md`, tegen een nagemaakte Sheet en Drive. Er gaat niets naar de echte Sheet.
 
+`node tools/opname_test.js [map]`: de opname van de laatste 15 seconden (vinkje, Shift+T, pauze, schuif, versturen, uitlezen, kosten per beeld). Draai
+hem niet naast een andere browsertest. Uitlezen: `python3 tools/opname_lees.py cel.txt --terug`, zie `notities/designer-notities.md`.
+
 ## De voorbeelden op het laadscherm: tools/wijk_slagen.js
 
 `node tools/wijk_slagen.js` maakt de stroken van de lage en de hoge zweep (`nieuw.slagen`, zie `notities/achterbuurten.md`). Daarna `gen-offline-manifest.py`.
