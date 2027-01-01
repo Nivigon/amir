@@ -67,6 +67,28 @@ en de kamer erachter (zonder boog naar Duka: er is geen winkel). Met `proef` (`k
 Proef (17-12-2026, Playwright, als designer): dicht E rammelt en zet het slot, met het teken alleen rammelen, na R dicht en
 geen slot, met het teken erin (geen E in beeld), in de kamer, met de deur terug; geen 404.
 
+## De waterkelder (`WKEL`, namen met `wkel`; Stad 31)
+
+Tom, 01-01-2027: de kale kamer achter de kelder in de stijl van de nieuwe kelder van Kofara. Hij koos de waterkelder, en daarna de rechte houten deur en het
+donkere water ("A, B, maar wel mooi stromend water. maak maar een test level"). Staat alleen in **Stad 31: The cellar of the Water Court** (`STAD_31`,
+City tests, Ishmul); de kamer in Ishmul (`WC.kelder`) en Stad 21 zijn niet veranderd. Wacht op Toms oordeel na het spelen.
+
+- **Van de trap naar links**: de deur naar Duka (E, `WKEL.duka`, zoals de boog in Ishmul voor de toonbank), de lamp, drie bogen met een waterhal erachter waar
+  het water van de fontein in valt, een fakkel, en een poort met een hek ervoor (dicht en zwart, zoals in Kofara).
+- **Dezelfde ruimte als Kofara**: vloer, trap, schacht en plafond van `VKELDER` (`vhkGrond`, `vhkZet`), lamp, daglicht, licht en schaduw op personen van `VHN`.
+  `vhkMid()` zegt waar het midden ligt: `verfhof.kelder`, of `waterKelder.x`. `vhnNu()` geldt voor allebei; `vhnBij` neemt hier `WKEL.bron`.
+- **In een level**: `waterKelder: { x, start }` (start: hij begint onder aan de trap), een `binnen` met `vhk` en `kelderVoor`, en twee zwevers met
+  `look: 'geen'` voor het plafond. `kelderVoor.open` zet de kelder altijd open, met de E in beeld (alleen het testlevel).
+- **Het beeld**: `design/stad/waterhof/kelder/`. `achter` is de muur met gaten in de bogen, `water` de hal erachter, `voor` de trapwand, `emmer`, en `web` en
+  `web_zacht` het net van licht op het water en op de verre muren. Waterval en plons zijn die van de haven (`val_straal`, `val_plons`), een keer gekleurd (`wkelKleur`).
+- **Het water** (`wkelWater`): de hal schuift trager dan de muur (`hal.r`), het oppervlak loopt daartussen op. Stroming, kringen en schuim lopen van de waterval
+  weg. Het water is bewust donker en grijzer dan in de haven (Tom vond de eerste versie te licht); alleen de waterval is licht.
+- **Het geluid** (`wkelGeluid`): een lus van `sounds/haven/val.mp3`, harder dichtbij, stil buiten de kelder.
+- **Bouwen**: `bron/scripts/` (`DEUR=R DIM=d python3 ish.py D` geeft achter, water, voor en emmer; `web.py` de twee netten). De paden wijzen naar een werkmap met
+  de Grok-originelen uit `design/stad/verfhof/kelder/nieuw/bron/`. Er is niets nieuws met Grok of ElevenLabs gemaakt.
+- **Testen**: `node tools/waterkelder_test.js` (ook `foto <map>`).
+- **Nog te doen voor hij in Ishmul mag**: avond en nacht (nu altijd dag), Co-op, en het slot en het teken van hierboven laten zoals ze zijn.
+
 ## In de code (`KVOOR`)
 
 - `level.kelderVoor = { gevel }`: de aanbouw staat rechts tegen dat huis (`stadGevelMaat(..).right`, dus mee met de

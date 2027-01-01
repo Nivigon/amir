@@ -265,6 +265,11 @@ Op een telefoon: `node tools/kofara_tel_test.js` tikt door het menu, telt de gel
 `node tools/kofara_groot_test.js` loopt Stad 26 af: de knop Map, de grens van klein Kofara, door tot de rotswand, via de kraam de galerij op,
 en dichtzetten terwijl hij links staat. `--breed`, `--hoog` en `--shots map` mogen erbij.
 
+## De waterkelder: tools/waterkelder_test.js
+
+`node tools/waterkelder_test.js` loopt Stad 31 na: de trap, de deur naar Duka, de straat en terug, het geluid, een ander venster en 404's. Met
+`foto <map>` maakt hij schermbeelden. Zie "De waterkelder" in `notities/kelder-voor.md`.
+
 ## De nieuwe kelder van Kofara: tools/kelder_kofara_test.js
 
 `node tools/kelder_kofara_test.js` (ongeveer een halve minuut): begint Stad 29 onder aan de trap, klinken de acht stemregels een keer en op volgorde, loopt de rat al zijn

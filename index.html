@@ -12721,7 +12721,23 @@ const STAD_29 = {
 };
 for (const k in STAD_24) if (!(k in STAD_29)) STAD_29[k] = JSON.parse(JSON.stringify(STAD_24[k]));   // de rest van de hof, als kopie
 Object.assign(STAD_29.verfhof, { nieuweKelder: 'verhaal', licht: 0 });
-const STAD_LEVELS = [STAD_1, STAD_2, STAD_3, STAD_4, STAD_5, STAD_6, STAD_7, STAD_8, STAD_9, STAD_10, STAD_11, STAD_12, STAD_14, STAD_15, STAD_16, STAD_17, STAD_18, STAD_19, STAD_20, STAD_21, STAD_22, STAD_23, STAD_24, STAD_25, STAD_26, STAD_27, STAD_28, STAD_29];
+// Stad 31: de waterkelder van The Water Court (Tom, 01-01-2027, regel 3: "maak maar een test level"): de kelder van Ishmul in de stijl van die van
+// Kofara (WKEL, notities/kelder-voor.md, "De waterkelder"). De straat is die van Stad 21, maar de kelder is hier altijd open; het eerste huis is de winkel
+// van Duka, want de deur beneden brengt je daar. Je begint onder aan de trap. De kelder in Ishmul zelf is niet veranderd
+const STAD_31 = {
+  name: 'Stad 31: The cellar of the Water Court', locatie: 'Ishmul',
+  kelderVoor: { gevel: 1, open: true },
+  waterKelder: { x: -90000, start: true },
+  goud: true, beursStart: 30,
+  stad: { paleis: 350, seed: 1907, onder: true, gordijnen: true, verteRamen: true, lucht: { wolken: true, vogels: 'wit', gloed: true },
+          gevels: [ { x: -700, hoog: 2, deurV: [0] }, { x: 0, hoog: 2, soort: 'relief', gordijn: 'indigo_streep' } ], volk: [] },
+  binnen: [ { gevel: null, vhk: true, kelderVoor: true, r: -88400, l: -91600 } ],   // de maat zet vhkZet
+  zwevers: [ { r: -89000, l: -91600, h: 1500, onder: 446, look: 'geen' }, { r: -88400, l: -89000, h: 1500, onder: 780, look: 'geen' } ],   // het plafond en de schacht (vhkZet)
+  tips: [ { x: -88900, t: 'The new cellar of the Water Court. The wooden door leads to Duka. E at the top of the stairs takes you to the street, and E at the cellar brings you back' } ]
+};
+for (const k in STAD_21) if (!(k in STAD_31)) STAD_31[k] = JSON.parse(JSON.stringify(STAD_21[k]));   // de rest van de straat, als kopie
+STAD_31.binnen.unshift(...winkelKamers('ishmul', { deur: { duka: { gevel: 0 } }, plek: { duka: -60000, achter: -65000, shani: -70000 } }).binnen.slice(0, 2));   // Duka en zijn achterkamer (WINKEL_KAMERS)
+const STAD_LEVELS = [STAD_1, STAD_2, STAD_3, STAD_4, STAD_5, STAD_6, STAD_7, STAD_8, STAD_9, STAD_10, STAD_11, STAD_12, STAD_14, STAD_15, STAD_16, STAD_17, STAD_18, STAD_19, STAD_20, STAD_21, STAD_22, STAD_23, STAD_24, STAD_25, STAD_26, STAD_27, STAD_28, STAD_29, STAD_31];
 // De knoppen in City tests (stadToon), in volgorde, met de regel eronder. Een level hoort bij een plek met `locatie` achter zijn naam;
 // zonder locatie, of met een die hier niet staat, komt het vanzelf onder Algemeen (geldt overal, of de plek is nog niet bekend).
 const STAD_ALGEMEEN = 'General';
@@ -14799,6 +14815,7 @@ function terrainH(x){                        // hoogte van het terras op deze pl
   // fakkels op te staan, in plaats van beneden op de savanne onder de rots.
   const gh = grotTerrein(x);
   if (vhAan()) return vhGrond(x);             // de Verfhof: de straat, de trap of de hofvloer (VERFHOF)
+  if (wkelNu(x)) return vhkGrond(x);          // de waterkelder: de vloer en de trap (WKEL)
   return Math.max(h, gh);
 }
 function ledgeLen(o, scale){                 // hoe ver de richel uitsteekt, in wereld-px
@@ -23753,6 +23770,7 @@ function kvoorEBij(px){
   const L = kvoorLevel(), K = kvoorKamer(); if (!L || !K) return null;
   const M = kvoorMaat(nowScale()), h = terrainH(M.kx);
   if (Math.abs(px - M.kx) >= BINNEN.vang || Math.abs(ph - h) >= 12) return null;
+  if (K.vhk && L.open){ const x = vhkX(VKELDER.aankomst); return { soort: 'in', x: M.kx, h, doel: { x, h: vhkGrond(x), face: -1 } }; }   // de waterkelder (WKEL): in het testlevel altijd open, met de E in beeld
   if (!kvoorDesigner() && (!kvoorOpen() || kvoorSlot())) return { soort: 'rammel', x: M.kx, h, verstopt: true };   // de designer gaat er altijd in
   const x = K.sierDeuren[0].x - 70;
   return { soort: 'in', x: M.kx, h, verstopt: !kvoorDesigner(), doel: { x, h: binnenVloer(x, 0), face: -1 } };   // verstopt: geen E in beeld, alleen de designer ziet hem
@@ -57868,7 +57886,7 @@ function ruimteDicht(groundY, scale, cx){
     const G = kamerZet(b, groundY, scale), M = KAMER, rw = kamerRW(G.K), x0 = kmX(-rw, M.SA), x1 = kmX(rw, M.SA), y = kmVoet(M.SA) - RUIMTE.latei * M.SA, top = G.top - 400, h = G.onder - top + 400;
     ctx.rect(x0, top, x1 - x0, h); if (ruimteDeur(G.K, -1)) ctx.rect(x0 - 4000, y, 4001, h); if (ruimteDeur(G.K, 1)) ctx.rect(x1 - 1, y, 4001, h);
   } else if (kelder){
-    const m = vhMaat(groundY + (VERFHOF.straat - VKELDER.vloer) * CHAR_H * scale, scale, cx, level.verfhof.kelder); ctx.rect(m.x(VKELDER.l), -9000, m.x(VKELDER.r) - m.x(VKELDER.l), 18000);
+    const m = vhMaat(groundY + (VERFHOF.straat - VKELDER.vloer) * CHAR_H * scale, scale, cx, vhkMid()); ctx.rect(m.x(VKELDER.l), -9000, m.x(VKELDER.r) - m.x(VKELDER.l), 18000);
   } else if (langs){                                  // andersom: buiten de geheime ruimte zie je niets van wat er op zijn vloer nog brandt of ligt
     const m = hvMaat(vhMaat(groundY, scale, cx)), S = HAVEN.geheim; ctx.rect(-9000, -9000, 27000, 27000); ctx.rect(m.x(S.kamer[0]), m.y(S.vloer - RUIMTE.diep), m.x(S.kamer[1]) - m.x(S.kamer[0]), 1.5 * m.A);
     ctx.clip('evenodd'); ctx.setTransform(T); return;
@@ -58196,7 +58214,7 @@ function binnenLadder(L, i){
 function binnenEBij(px = world){
   if (!onGround || jump || dead || !binnenLijst().length) return null;
   const sc = nowScale(), hier = binnenBij(px), V = BINNEN.vang, world = px;   // tijdens het tekenen is world de camera: geef dan playerX() mee
-  if (hier && hier.vhk) return vhkE(px, ph);            // de kelder van de Verfhof (VKELDER)
+  if (hier && hier.vhk) return wkelLv() ? wkelE(px, ph) : vhkE(px, ph);   // de kelder van de Verfhof (VKELDER), of de waterkelder (WKEL)
   if (hier && hier.kamer) return kamerEBij(hier, px);   // de winkel van een kamer: kwEBij; een kamer met diepte (KAMER) heeft zijn eigen deuren
   if (hvGKamer()) return hvGLuik(px, ph);               // de geheime ruimte van de haven: alleen het luik
   if (!hier){ const k = kamerEBij(null, px); if (k) return k; }
@@ -59647,7 +59665,7 @@ function binnenNa(groundY, scale, cx){
   }
   const { b, xl, xr, top, onder, ver } = G;
   if (b.kamer){ kamerAchter(b, groundY, scale); return; }   // een kamer met diepte (KAMER)
-  if (b.vhk){ vhkTeken(groundY, scale, cx); if (E && E.soort === 'uit') stadTrapE_Teken(cx + (E.x - world), groundY - E.h * scale - 1.45 * A, true); else if (E && E.soort === 'hoekfakkel') stadTrapE_Teken(cx + (E.x - world), groundY - VHN.hoek.h * A, false); return; }   // de kelder van de Verfhof (VKELDER)
+  if (b.vhk){ vhkTeken(groundY, scale, cx); if (E && E.soort === 'boog') stadTrapE_Teken(cx + (E.x - world), groundY - WKEL.duka.E * A, false); else if (E && E.soort === 'uit') stadTrapE_Teken(cx + (E.x - world), groundY - E.h * scale - 1.45 * A, true); else if (E && E.soort === 'hoekfakkel') stadTrapE_Teken(cx + (E.x - world), groundY - VHN.hoek.h * A, false); return; }   // de kelder van de Verfhof (VKELDER)
   ctx.save();
   ctx.beginPath(); ctx.rect(xl, top - 4 * H, xr - xl, ver - top + 4 * H); ctx.clip();
   // de ladders: voor de vloer, tegen de hoek, met de vork erboven uit (daarna komt het schemer er ook over)
@@ -72032,7 +72050,7 @@ function vhIm(s){
 function vhLaadLevel(lv){
   vhMaten(lv);
   { const wit = !!(lv && lv.verfhof && lv.verfhof.haven); if (wit !== hvWit){ hvWit = wit; vhOnder = null; if (vhImgs){ delete vhImgs.straat; delete vhImgs.onder; } } }   // de straat en de aarde: wit in de haven van Ishmul
-  if (!lv || !lv.verfhof) return;
+  wkelLaad(lv); if (!lv || !lv.verfhof) return;
   if (lv.verfhof.licht != null){ if (vhLichtTerug == null) vhLichtTerug = vhLicht; vhLicht = lv.verfhof.licht; }   // een vast licht (het marktplein)
   else if (vhLichtTerug != null){ vhLicht = vhLichtTerug; vhLichtTerug = null; }
   if (lv.verfhof.wand) vhLichtVan(lv.lagen); else lv.lagen = VERFHOF.licht[vhLicht];   // het gekozen licht blijft staan als je opnieuw begint
@@ -72167,7 +72185,7 @@ function vhNeerToets(herhaal){
 // op de helling volgt hij de lijn precies, omhoog en omlaag, zo hard als hij loopt. Alleen van de straat naar de trap en bij een
 // landing net ernaast glijdt hij het laatste stukje (VERFHOF.glij). Geeft false als hij niet op de grond van de hof staat
 function vhVolg(vloer, dt){
-  if (!vhAan() || vloer === null) return false;
+  if (!vhAan() && !wkelNu() || vloer === null) return false;
   const kade = hvOpKade(world, vloer), g = kade ?? vhGrond(world);        // of de helling van de kade in de haven (HAVEN.rand)
   if (kade === null && Math.abs(vloer - g) > 0.5){ vhVg = null; return false; }
   let mee = vhVg === null ? 0 : g - vhVg;
@@ -73940,9 +73958,10 @@ const VKELDER = {
 };
 let vhkLuik = false, vhkWie = [], vhkIms = null, vhkBaks = null;
 const vhkZeg = { wie: null, tekst: '', t: 0 };
-function vhkNu(x){ return vhAan() && level.verfhof.kelder != null && Math.abs((x === undefined ? world : x) - level.verfhof.kelder) < 8000; }
-function vhkX(a, scale){ return level.verfhof.kelder + (a - VERFHOF.breed / 2) * CHAR_H * (scale || nowScale()); }
-function vhkA(x, scale){ return (x - level.verfhof.kelder) / (CHAR_H * (scale || nowScale())) + VERFHOF.breed / 2; }
+function vhkMid(){ return !level || sandbox ? null : level.verfhof ? level.verfhof.kelder ?? null : level.waterKelder ? level.waterKelder.x : null; }   // het midden in de wereld: de kelder van de hof, of de waterkelder (WKEL)
+function vhkNu(x){ const k = vhkMid(); return k != null && Math.abs((x === undefined ? world : x) - k) < 8000; }
+function vhkX(a, scale){ return vhkMid() + (a - VERFHOF.breed / 2) * CHAR_H * (scale || nowScale()); }
+function vhkA(x, scale){ return (x - vhkMid()) / (CHAR_H * (scale || nowScale())) + VERFHOF.breed / 2; }
 // de vloer: vlak, en rechts de trap omhoog naar het luik (zonder zichtbare treden, de trapwand komt na Amir)
 function vhkGrond(x){
   const T = VKELDER.trap, a = Math.min(vhkA(x), T[T.length - 1][0]);
@@ -73966,16 +73985,16 @@ function vhkBegin(){
   for (const k of vhkWie) if (!vhkIms[k]) vhkIms[k] = Array.from({ length: VKELDER.volk[k].n }, (_, i) => zetBron(new Image(), VKELDER.volk[k].dir + pad2(i) + '.png', () => {}));
 }
 function vhkZet(sc){                                 // alles op de maat van het venster (vhZet)
-  const K = VKELDER, b = binnenLijst().find(q => q.vhk); if (!b || level.verfhof.kelder == null) return;
+  const K = VKELDER, b = binnenLijst().find(q => q.vhk); if (!b || vhkMid() == null) return;
   b.l = vhkX(K.l, sc); b.r = vhkX(K.r, sc);
   const pl = zweefList().filter(z => z.l > b.l - 9000 && z.r < b.r + 9000 && z.look === 'geen').sort((p, q) => p.onder - q.onder);   // het plafond, en hoger de schacht
   if (pl.length === 2){ pl[0].l = b.l; pl[0].r = pl[1].l = vhkX(K.schacht, sc); pl[1].r = b.r; }
   vhkFakkels();
 }
 function vhkFakkels(){                               // de fakkels van de kelder, naast die van de straat (mpcFakkelsStap)
-  if (!vhAan() || level.verfhof.kelder == null) return;
+  if (vhkMid() == null) return;
   const K = VKELDER;
-  level.fakkels = (level.fakkels || []).filter(f => !f.vhk).concat((vhnLv() ? VHN.fakkel : K.fakkel.x).map(a => ({ x: vhkX(a), y: K.fakkel.y, s: K.fakkel.s, f: false, vhk: true })));
+  level.fakkels = (level.fakkels || []).filter(f => !f.vhk).concat((wkelLv() ? WKEL.fakkel : vhnLv() ? VHN.fakkel : K.fakkel.x).map(a => ({ x: vhkX(a), y: K.fakkel.y, s: K.fakkel.s, f: false, vhk: true })));
   if (vhfKan() && vhnS.hoek >= 0) level.fakkels.push({ x: vhkX(VHN.hoek.x), y: K.fakkel.y, s: K.fakkel.s, f: false, vhk: true, sinds: () => vhnS.hoek });
 }
 // ---- de fakkel in de hoek van de kelder (VHN.hoek) ----
@@ -74118,6 +74137,7 @@ function vhkBundel(m, t){                            // het licht door de schach
 }
 function vhkPlaat(c, m){ ctx.drawImage(c.c, m.x(c.x), m.y(c.y), c.b * m.A, c.h * m.A); }
 function vhkTeken(groundY, scale, cx){               // in binnenNa, dus over de straat heen en voor wie er loopt
+  if (wkelLv()){ wkelTeken(groundY, scale, cx); return; }
   if (vhnLv()){ vhnTeken(groundY, scale, cx); return; }
   if (!vhImgs) return;
   const m = vhMaat(groundY + (VERFHOF.straat - VKELDER.vloer) * CHAR_H * scale, scale, cx, level.verfhof.kelder), z = viewZoom(), t = stadNu();
@@ -74126,7 +74146,7 @@ function vhkTeken(groundY, scale, cx){               // in binnenNa, dus over de
   ctx.restore();
 }
 function vhkVolkTeken(groundY, scale, cx){           // Kivuli en Jeradi, met hun naam en wat ze zeggen (op de laag van de andere verkopers)
-  if (!vhkNu() || pvp && !vhb) return;               // in Co-op staan Kivuli en Jeradi er echt (kivKelderStart, jerKom)
+  if (!vhkNu() || wkelLv() || pvp && !vhb) return;               // in Co-op staan Kivuli en Jeradi er echt (kivKelderStart, jerKom)
   if (vhnVerhaal()){ vhnVolkTeken(groundY, scale, cx); return; }
   const A = CHAR_H * scale, E = binnenEBij(playerX());
   for (const k of vhkWie){
@@ -74142,10 +74162,142 @@ function vhkVolkTeken(groundY, scale, cx){           // Kivuli en Jeradi, met hu
   }
 }
 function vhkVoor(groundY, scale, cx){                // de trapwand, na Amir
+  if (wkelLv()){ wkelVoor(groundY, scale, cx); return; }
   if (vhnLv()){ vhnVoor(groundY, scale, cx); return; }
   const m = vhMaat(groundY + (VERFHOF.straat - VKELDER.vloer) * CHAR_H * scale, scale, cx, level.verfhof.kelder);
   vhkPlaat(vhkBak(m.A).voor, m);
 }
+// ---- de waterkelder van The Water Court (WKEL, Stad 31) ----
+// De kelder van Ishmul (KVOOR) in de stijl van die van Kofara: dezelfde ruimte, trap, lamp en fakkel (VKELDER, VHN), met een eigen beeld. Van de trap naar
+// links: de deur naar Duka, drie bogen met daarachter een waterhal waar het water van de fontein in valt, en een poort met een hek ervoor. De hal schuift trager
+// dan de muur, en het water leeft: de waterval, de plons, kringen, schuim dat wegdrijft en licht dat over de muren danst. Alleen in een level met
+// waterKelder: { x, start } en een binnen met vhk en kelderVoor. Maten in Amir, op de assen van VKELDER. Uitleg: notities/kelder-voor.md, "De waterkelder".
+const WKEL = {
+  dir: 'design/stad/waterhof/kelder/',
+  plaat: [1.0463, 0.83, 13.1944, 6.2593], voor: [11.7006, 4.1572, 2.5401, 2.034],   // x, y, breedte, hoogte
+  fakkel: [3.28],
+  lamp: { x: 9.82, y: 2.72, b: 0.4136, h: 1.35, vlam: 1.11, zwaai: 0.085 },
+  duka: { x: 10.66, bij: 0.5, E: 2.0, naar: 'duka_huis' },             // de deur: zo dichtbij is er een E, op deze hoogte
+  hal: { r: 0.93, wl: 5.08, voor: 5.42, top: 2.4, l: 3.3, rr: 9.9 },   // r: zoveel schuift de achterkant mee; wl: de waterlijn achterin, voor: waar het water onder de rand verdwijnt
+  val: { x: 6.66, y: 5.30, van: 2.3, kleur: 'rgb(178,206,210)' },      // kleur: de waterval uit de haven, maar dan onder de grond
+  emmer: { x: 4.53, y: 2.2, lijn: 2.08, h: 0.54 },
+  bron: [{ x: 3.28, y: 4.42, r: 3, k: [1, 0.7, 0.38], rk: '255,150,60', rs: 0.8 }, { x: 9.82, y: 4.1, r: 2.9, k: [1, 0.7, 0.38], rk: '255,165,80', rs: 0.8 },
+         { x: 6.66, y: 4.9, r: 2.4, k: [0.26, 0.37, 0.39], rk: '130,210,212', rs: 0.55 }, { x: 13.3, y: 3.6, r: 3, k: [0.46, 0.44, 0.39], rk: '235,215,180', rs: 0.7 }],
+  geluid: { src: 'sounds/haven/val.mp3', vol: 0.4, ver: 2.6, lus: [0.15, 9.15] }
+};
+let wkelStart = null, wkelSc = 0; const wkelVal = {};
+function wkelLv(){ return !!(level && level.waterKelder && !sandbox); }
+function wkelNu(x){ return wkelLv() && vhkNu(x); }
+function wkelIm(n){ return vhIm(WKEL.dir + n); }
+function wkelLaad(lv){
+  wkelStart = null; if (!lv || !lv.waterKelder) return;
+  for (const n of ['achter', 'water', 'voor', 'emmer', 'web', 'web_zacht']) wkelIm(n); vhIm(VHN.dir + 'lamp'); vhIm('design/stad/haven/val_straal'); vhIm('design/stad/haven/val_plons'); fakkelLaad();
+}
+function wkelStap(){
+  if (!wkelLv()) return; const sc = nowScale();
+  if (wkelStart !== level){ if (!running || laadWacht) return; }
+  if (wkelSc !== sc || wkelStart !== level){
+    if (wkelStart === level && vhkNu()){ const k = x => vhkX(vhkA(x, wkelSc), sc); world = k(world); if (camEase !== null) camEase = k(camEase); if (spearX != null) spearX = k(spearX); for (const j of [jav, jav2]) if (j && j.x != null) j.x = k(j.x); vhVg = null; }   // het venster kreeg een andere maat: dezelfde plek
+    wkelSc = sc; vhkZet(sc);
+    if (wkelStart !== level){ wkelStart = level; if (level.waterKelder.start){ world = vhkX(VKELDER.aankomst); ph = camFloor = vhkGrond(world); pvh = 0; onGround = true; facing = -1; vhVg = null; camVast = true; camEase = null; vhCamZet = true; } }
+  }
+  if (!onGround || !vhkNu()) vhVg = null;
+}
+// E: bij de houten deur naar de winkel van Duka, en boven aan de trap naar de straat
+function wkelE(px, hh){
+  if (!wkelLv() || !vhkNu(px) || Math.abs(hh - vhkGrond(px)) > 14) return null;
+  const a = vhkA(px), D = WKEL.duka;
+  if (a > VKELDER.uit){ const M = kvoorLevel() && kvoorMaat(nowScale()); return M ? { soort: 'uit', x: px, h: hh, doel: { x: M.kx + 40, h: terrainH(M.kx), face: 1 } } : null; }
+  if (Math.abs(a - D.x) < D.bij){ const doel = kamerDoel({ naar: D.naar, bij: 'toonbank' }); if (doel) return { soort: 'boog', x: vhkX(D.x), h: 0, doel, kamer: true }; }
+  return null;
+}
+// ---- tekenen ----
+function wkelKleur(n){                               // de waterval en de plons uit de haven, een keer in de kleur van de kelder gezet
+  const im = vhIm('design/stad/haven/' + n); if (wkelVal[n]) return wkelVal[n]; if (!imgReady(im)) return null;
+  const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const g = c.getContext('2d');
+  g.drawImage(im, 0, 0); g.globalCompositeOperation = 'multiply'; g.fillStyle = WKEL.val.kleur; g.fillRect(0, 0, c.width, c.height); g.globalCompositeOperation = 'destination-in'; g.drawImage(im, 0, 0);
+  return (wkelVal[n] = c);
+}
+function wkelWeb(m, x0, x1, y0, y1, b, h, dx, dy, a, n = 'web'){   // het net van licht dat rimpels maken: een naadloze tegel die over een vlak schuift
+  const im = wkelIm(n); if (!imgReady(im)) return;
+  ctx.save(); ctx.beginPath(); ctx.rect(m.x(x0), m.y(y0), (x1 - x0) * m.A, (y1 - y0) * m.A); ctx.clip(); ctx.globalAlpha = a;
+  const ox = ((dx % b) + b) % b - b, oy = ((dy % h) + h) % h - h;
+  for (let y = y0 + oy; y < y1; y += h) for (let x = x0 + ox; x < x1; x += b) if (x + b > m.l && x < m.r) ctx.drawImage(im, m.x(x), m.y(y), b * m.A + 0.5, h * m.A + 0.5);
+  ctx.restore();
+}
+function wkelWater(m, t){                            // alles achter de bogen: de hal, het water, de emmer en de waterval
+  const K = WKEL, B = K.hal, V = K.val, P = K.plaat, A = m.A, wa = wkelIm('water'), cam = (m.l + m.r) / 2; if (!imgReady(wa)) return;
+  const S = wa.naturalHeight / P[3], R = y => B.r + (1 - B.r) * Math.max(0, Math.min(1, (y - B.wl) / (B.voor - B.wl))), sx = (x, r) => m.x(cam + (x - cam) * r);
+  ctx.save(); ctx.beginPath(); ctx.rect(m.x(B.l), m.y(B.top), (B.rr - B.l) * A, (B.voor + 0.06 - B.top) * A); ctx.clip();
+  // de hal, en het licht van het water dat over de verre muren danst
+  const sy0 = (B.top - P[1]) * S; ctx.drawImage(wa, 0, sy0, wa.naturalWidth, (B.wl - B.top) * S, sx(P[0], B.r), m.y(B.top), P[2] * A * B.r, (B.wl - B.top) * A + 0.5);
+  ctx.globalCompositeOperation = 'lighter';
+  for (const [y0, y1, a] of [[4.0, 4.25, 0.025], [4.25, 4.5, 0.05], [4.5, 4.75, 0.08], [4.75, B.wl, 0.115]]){ const f = a * (0.85 + 0.15 * Math.sin(t * 0.9)); wkelWeb(m, B.l, B.rr, y0, y1, 1.3, 0.55, t * 0.05 + (cam * (1 - B.r)), t * 0.035 - y0, f, 'web_zacht'); wkelWeb(m, B.l, B.rr, y0, y1, 0.95, 0.42, -t * 0.06 + (cam * (1 - B.r)), 0.3 + t * 0.03 - y0, f, 'web_zacht'); }
+  ctx.globalCompositeOperation = 'source-over';
+  // het wateroppervlak in reepjes: achterin traag, vooraan breder
+  const st = 0.016; for (let y = B.wl; y < B.voor + 0.05; y += st){ const u = (y - B.wl) / (B.voor - B.wl), r = R(y), d = (Math.sin(y * 58 - t * 2.6) * 0.006 + Math.sin(y * 131 + t * 4.1) * 0.004) * (0.5 + 2.2 * u); ctx.drawImage(wa, 0, (y - P[1]) * S, wa.naturalWidth, st * S + 1, sx(P[0], r) + d * A, m.y(y), P[2] * A * r, st * A + 1); }
+  const vr = R(V.y), vx = cam + (V.x - cam) * vr;    // waar de waterval nu in beeld staat
+  ctx.save(); ctx.beginPath(); ctx.rect(m.x(B.l), m.y(B.wl), (B.rr - B.l) * A, (B.voor - B.wl) * A); ctx.clip(); ctx.globalCompositeOperation = 'lighter';
+  // de stroming loopt van de waterval weg, naar links en naar rechts, en vooraan sneller
+  for (const [y0, y1, h, v, a] of [[B.wl, 5.16, 0.08, 0.10, 0.08], [5.16, 5.27, 0.12, 0.17, 0.13], [5.27, B.voor, 0.18, 0.26, 0.18]]){
+    wkelWeb(m, B.l, vx, y0, y1, h * 7, h, vx - B.l - t * v, 0.02 * Math.sin(t * 0.8), a); wkelWeb(m, vx, B.rr, y0, y1, h * 7, h, t * v, 0.02 * Math.sin(t * 0.8 + 1), a);
+  }
+  for (let i = 0; i < 6; i++){ const u = (t * 0.33 + i / 6) % 1, q = 0.35 + 3.2 * u; ctx.strokeStyle = 'rgba(150,225,222,' + 0.2 * (1 - u) * Math.min(1, u * 6) + ')'; ctx.lineWidth = (0.012 + 0.012 * (1 - u)) * A; ctx.beginPath(); ctx.ellipse(m.x(vx), m.y(V.y + 0.02), q * A, q * 0.13 * A, 0, 0, 7); ctx.stroke(); }
+  for (let i = 0; i < 40; i++){ const h1 = stadNachtHash(i, 3, 7, 1), h2 = stadNachtHash(i, 9, 2, 5), k = Math.max(0, Math.sin(t * (1.1 + h1) + i * 2.3)), u = h2 * h2 * 0.9 + 0.05; ctx.fillStyle = 'rgba(165,235,230,' + 0.3 * k * k + ')'; ctx.beginPath(); ctx.ellipse(m.x(3.5 + h1 * 6.3 + Math.sin(t * 0.5 + i) * 0.03), m.y(B.wl + u * 0.34), (0.03 + 0.09 * u) * A, (0.004 + 0.005 * u) * A, 0, 0, 7); ctx.fill(); }
+  // vlokjes schuim drijven van de plons weg en lossen op
+  for (let i = 0; i < 26; i++){ const h1 = stadNachtHash(i, 5, 1, 4), h2 = stadNachtHash(i, 2, 8, 6), u = (t * (0.07 + 0.05 * h1) + h2) % 1, k = i % 2 ? 1 : -1, y = V.y - 0.11 + 0.2 * h2; ctx.fillStyle = 'rgba(190,232,230,' + 0.42 * Math.sin(Math.PI * Math.min(1, u * 1.15)) * (1 - u) + ')'; ctx.beginPath(); ctx.ellipse(m.x(vx + k * (0.18 + 1.9 * u)), m.y(y + 0.004 * Math.sin(t * 2 + i)), (0.02 + 0.03 * h1) * A, (0.004 + 0.004 * h1) * A, 0, 0, 7); ctx.fill(); }
+  ctx.restore();
+  // de putemmer hangt boven het water te wiegen
+  const E = K.emmer, em = wkelIm('emmer'); if (imgReady(em)){ const sw = 0.022 * Math.sin(t * 1.15), hb = E.h * em.naturalWidth / em.naturalHeight, ex = cam + (E.x - cam) * R(5.24);
+    ctx.fillStyle = 'rgba(6,26,30,0.35)'; ctx.beginPath(); ctx.ellipse(m.x(ex) + sw * 2 * A, m.y(5.24), 0.27 * A, 0.035 * A, 0, 0, 7); ctx.fill();
+    ctx.save(); ctx.translate(m.x(ex), m.y(E.y)); ctx.rotate(-sw); ctx.fillStyle = 'rgb(52,54,44)'; ctx.fillRect(-0.011 * A, 0, 0.022 * A, 2.1 * A); ctx.drawImage(em, -hb / 2 * A, E.lijn * A, hb * A, E.h * A); ctx.restore(); }
+  // de waterval: een brede sluier, de straal zelf en een smalle ernaast, met lichte slierten die meevallen
+  const im = wkelKleur('val_straal'), pl = wkelKleur('val_plons'); if (im && pl){
+    const cb = im.width / 4, ch = im.height / 6, y2 = V.y + 0.04, val = (x, b, a, o) => { const i = Math.floor(t * 14 + o) % 24, hh = b * ch / cb; ctx.globalAlpha = a; for (let y = V.van; y < y2; y += hh){ const h = Math.min(hh, y2 - y); ctx.drawImage(im, (i % 4) * cb, Math.floor(i / 4) * ch, cb, ch * h / hh, m.x(vx + x - b / 2), m.y(y), b * A, h * A + 0.5); } };
+    ctx.save(); val(0.03, 0.56, 0.4, 9); val(0, 0.38, 0.95, 0); val(-0.18, 0.12, 0.55, 15); val(0.2, 0.08, 0.4, 5);
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 16; i++){ const h1 = stadNachtHash(i, 7, 3, 2), h2 = stadNachtHash(i, 1, 6, 9), u = (t * (0.85 + 0.3 * h1) + h2) % 1, l = 0.22 + 0.25 * h1, y = V.van - l + (y2 - V.van + l) * u * u * 0.6 + (y2 - V.van + l) * u * 0.4, ya = Math.max(V.van, y), yb = Math.min(y2, y + l); if (yb <= ya) continue;
+      const g = ctx.createLinearGradient(0, m.y(y), 0, m.y(y + l)); g.addColorStop(0, 'rgba(200,240,238,0)'); g.addColorStop(0.7, 'rgba(200,240,238,0.34)'); g.addColorStop(1, 'rgba(200,240,238,0)'); ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.fillRect(m.x(vx + (h2 - 0.5) * 0.3), m.y(ya), (0.008 + 0.012 * h1) * A, (yb - ya) * A); }
+    ctx.restore();
+    const pb = pl.width / 4, ph_ = pl.height / 9; ctx.save();
+    for (const [x, b, a, o, v] of [[-0.05, 1.15, 0.95, 0, 12], [0.10, 0.82, 0.7, 17, 15], [-0.2, 0.55, 0.6, 29, 13]]){ const i = Math.floor(t * v + o) % 36, h = b * ph_ / pb; ctx.globalAlpha = a; ctx.drawImage(pl, (i % 4) * pb, Math.floor(i / 4) * ph_, pb, ph_, m.x(vx + x - b / 2), m.y(V.y + 0.12) - h * 0.86 * A, b * A, h * A); }
+    ctx.restore();
+  }
+  // nevel en losse druppels
+  ctx.globalCompositeOperation = 'lighter';
+  for (const [dx, dy, r, a, f] of [[0, 0, 0.75, 0.15, 0], [-0.3, -0.12, 0.5, 0.06, 2], [0.32, -0.16, 0.55, 0.06, 4]]){ const x = m.x(vx + dx + 0.05 * Math.sin(t * 0.6 + f)), y = m.y(V.y - 0.06 + dy), g = ctx.createRadialGradient(x, y, 0, x, y, r * A); g.addColorStop(0, 'rgba(150,220,218,' + a * (1 + 0.25 * Math.sin(t * 1.3 + f)) + ')'); g.addColorStop(1, 'rgba(120,200,200,0)'); ctx.fillStyle = g; ctx.fillRect(x - r * A, y - r * A, 2 * r * A, 2 * r * A); }
+  ctx.fillStyle = 'rgb(180,228,226)';
+  for (let i = 0; i < 34; i++){ const h1 = stadNachtHash(i, 4, 6, 2), h2 = stadNachtHash(i, 8, 1, 3), d = 0.5 + 0.35 * h2, u = (t / d + h1 * 7) % 1, T = u * d, y = V.y + 0.04 - (1 + 1.1 * h2) * T + 2.3 * T * T; if (y > B.voor) continue; ctx.globalAlpha = 0.65 * (1 - u * 0.6); ctx.beginPath(); ctx.arc(m.x(vx + (h1 - 0.5) * 1.5 * T), m.y(y), (0.006 + 0.006 * h2) * A, 0, 7); ctx.fill(); }
+  ctx.restore();
+}
+function wkelPlaat(n, q, m){ const im = wkelIm(n); if (imgReady(im)) ctx.drawImage(im, m.x(q[0]), m.y(q[1]), q[2] * m.A, q[3] * m.A); }
+function wkelTeken(groundY, scale, cx){              // in plaats van vhkTeken
+  const m = vhnMaat(groundY, scale, cx), z = viewZoom(), t = stadNu(), K = WKEL;
+  ctx.save(); ctx.fillStyle = 'rgb(7,4,3)'; ctx.fillRect(W / 2 - W / 2 / z - 40, groundY - 2 * H / z, W / z + 80, 4 * H / z); ctx.imageSmoothingQuality = 'high';
+  wkelWater(m, t); wkelPlaat('achter', K.plaat, m);
+  // een zwakke schijn van het water op de stenen voor de bogen
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 7; i++){ const x = m.x(K.val.x + (i - 3) * 0.62 + 0.08 * Math.sin(t * 0.7 + i)), k = Math.max(0, 0.024 + 0.016 * Math.sin(t * 1.7 + i * 1.9)), r = 0.55 * m.A, g = ctx.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, 'rgba(90,200,200,' + k + ')'); g.addColorStop(1, 'rgba(60,160,170,0)'); ctx.save(); ctx.translate(x, m.y(5.98)); ctx.scale(1, 0.22); ctx.fillStyle = g; ctx.fillRect(-r, -r, 2 * r, 2 * r); ctx.restore(); }
+  ctx.restore();
+  vhnLamp(m, t, false, K.lamp); vhnLamp(m, t, true, K.lamp); vhnBundel(m, t);
+  // boven de plaat loopt alles gespiegeld door (zoals vhnBoven)
+  const y = m.y(K.plaat[1]), h = 1.5 * m.A; ctx.save(); ctx.beginPath(); ctx.rect(m.x(m.l) - 20, y - h, (m.r - m.l) * m.A + 40, h + 0.5); ctx.clip(); ctx.transform(1, 0, 0, -1, 0, 2 * y); wkelPlaat('achter', K.plaat, m); vhnBundel(m, t); ctx.restore();
+  vhnGloed(m); ctx.restore();
+}
+function wkelVoor(groundY, scale, cx){ wkelPlaat('voor', WKEL.voor, vhnMaat(groundY, scale, cx)); }   // de trapwand, na Amir
+// ---- het geluid van de waterval: een lus, harder dichtbij ----
+const wkelKl = { buf: null, laadt: false, lus: null };
+function wkelGeluid(){                               // elk beeld, ook in de pauze (dan is hij stil)
+  const aan = wkelNu() && running && !paused && !won && wantSound, L = wkelKl.lus, G = WKEL.geluid;
+  if (!aan && !L) return;
+  if (L && !wkelLv()){ wkelStil(); return; }
+  const ac = acLoopt(); if (!ac) return;
+  if (!wkelKl.laadt){ wkelKl.laadt = true; fetch(G.src).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(ab => new Promise((ok, nee) => { const p = ac.decodeAudioData(ab, ok, nee); if (p && p.catch) p.catch(nee); })).then(b => { wkelKl.buf = b; }).catch(() => console.warn('ontbreekt: ' + G.src)); }
+  if (!L){ if (!wkelKl.buf) return; const g = ac.createGain(), s = ac.createBufferSource(); g.gain.value = 0; s.buffer = wkelKl.buf; s.loop = true; s.loopStart = G.lus[0]; s.loopEnd = G.lus[1]; s.connect(g); g.connect(ac.destination); s.start(0, G.lus[0]); wkelKl.lus = { ac, g, s }; }
+  const q = wkelKl.lus, d = aan ? Math.abs(vhkA(world) - WKEL.val.x) : 0; q.g.gain.setTargetAtTime(aan ? G.vol / (1 + (d / G.ver) ** 2) : 0, q.ac.currentTime, 0.12);
+}
+function wkelStil(){ const L = wkelKl.lus; if (!L) return; wkelKl.lus = null; const t = L.ac.currentTime; L.g.gain.setTargetAtTime(0, t, 0.05); L.s.stop(t + 0.4); L.s.onended = () => L.g.disconnect(); }
+document.addEventListener('visibilitychange', () => { if (document.hidden) wkelStil(); });
 // ---- de nieuwe kelder van Kofara (VHN, Stad 29) ----
 // Zelfde ruimte en trap als VKELDER, met een ander beeld: een dichte muur met diepte, een klein valhek, een handelstafel in de nis en het licht
 // van een fakkel, een hanglamp en de schacht. Jalusi loopt heen en weer met een gesprek bij Kivuli en een bij Jeradi, en een rat zoekt zijn weg.
@@ -74186,7 +74338,8 @@ const VHN = {
 function vhnLv(){ return !!(level && level.verfhof && level.verfhof.nieuweKelder); }
 function vhnProef(){ return vhnLv() && level.verfhof.nieuweKelder === 'verhaal'; }   // Stad 29: altijd alle drie, met een eigen Kivuli en Jeradi zonder winkel
 function vhnVerhaal(){ return vhnProef() || !!vhb && vhnLv(); }   // met Jalusi, de gesprekken, de rat en de poort: in het testlevel, en in het echte spel zolang er een bezoek is (VHB)
-function vhnNu(x){ return vhnLv() && vhkNu(x); }
+function vhnNu(x){ return (vhnLv() || wkelLv()) && vhkNu(x); }   // ook de waterkelder: hetzelfde licht op personen, met eigen bronnen (WKEL.bron)
+function vhnUurNu(){ return wkelLv() ? null : VHN.uur[vhLicht]; }   // de waterkelder is nog altijd overdag
 function vhkPlek(k){ return vhnLv() ? VHN.volk[k] : VKELDER.volk[k].x; }   // waar Kivuli en Jeradi staan, in Amir
 function vhkVolkX(k){ return vhkX(vhnS.poort && k === 'kivuli' && vhnVerhaal() ? vhpKiv().x : vhkPlek(k)); }
 let vhnIms = null;                                   // de beelden van Jalusi, en van Kivuli en Jeradi wat ze in hun gesprek doen
@@ -74314,8 +74467,8 @@ function vhnRatTeken(m, laag){
 }
 // ---- licht en schaduw op wie er loopt ----
 function vhnBij(a){                                  // de bronnen bij plek a: hoe sterk (0..1) en van welke kant
-  const U = VHN.uur[vhLicht], uit = []; for (const b0 of VHN.licht.bron){ const b = U && b0.x === 13.3 ? (U.bron || (U.bron = { ...b0, k: U.k, rk: U.rk, rs: U.rs })) : b0; const t = Math.max(0, 1 - Math.hypot(b.x - a, b.y - 5.3) / b.r); if (t > 0.05) uit.push({ b, t: t * t * (3 - 2 * t), dir: Math.max(-1, Math.min(1, (b.x - a) / 0.5)) }); }
-  if (vhnS.hoek >= 0){ const b = VHN.hoek.licht, t = Math.max(0, 1 - Math.hypot(b.x - a, b.y - 5.3) / b.r); if (t > 0.05) uit.push({ b, t: t * t * (3 - 2 * t) * vhfK(), dir: Math.max(-1, Math.min(1, (b.x - a) / 0.5)) }); }
+  const U = vhnUurNu(), uit = []; for (const b0 of wkelLv() ? WKEL.bron : VHN.licht.bron){ const b = U && b0.x === 13.3 ? (U.bron || (U.bron = { ...b0, k: U.k, rk: U.rk, rs: U.rs })) : b0; const t = Math.max(0, 1 - Math.hypot(b.x - a, b.y - 5.3) / b.r); if (t > 0.05) uit.push({ b, t: t * t * (3 - 2 * t), dir: Math.max(-1, Math.min(1, (b.x - a) / 0.5)) }); }
+  if (vhnS.hoek >= 0 && vhnLv()){ const b = VHN.hoek.licht, t = Math.max(0, 1 - Math.hypot(b.x - a, b.y - 5.3) / b.r); if (t > 0.05) uit.push({ b, t: t * t * (3 - 2 * t) * vhfK(), dir: Math.max(-1, Math.min(1, (b.x - a) / 0.5)) }); }
   return uit.sort((p, q) => q.t - p.t);
 }
 let vhnWie = '';                                     // wie er nu getekend wordt (kivuli, jeradi, jalusi); leeg: Amir of een vijand
@@ -74376,7 +74529,7 @@ function vhnBoven(m, t){                             // boven de plaat loopt all
 }
 function vhnBundel(m, t){                            // het daglicht uit de schacht, met stofjes
   if (m.r < 11.2) return;
-  const U = VHN.uur[vhLicht] || {}, kl = U.kl || '255,232,192', v = vhLicht || '', st = k => [[0, 0.26 * k], [0.35, 0.2 * k], [0.75, 0.1 * k], [1, 0]];
+  const U = vhnUurNu() || {}, kl = U.kl || '255,232,192', v = U.kl ? vhLicht : '', st = k => [[0, 0.26 * k], [0.35, 0.2 * k], [0.75, 0.1 * k], [1, 0]];
   ctx.save(); ctx.beginPath(); ctx.rect(m.x(12.87), m.y(0.83), 3 * m.A, 7 * m.A); ctx.rect(m.x(10.5), m.y(2.47), 2.4 * m.A, 5 * m.A); ctx.clip(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (0.94 + 0.06 * Math.sin(t * 0.5)) * (U.a || 1);
   ctx.drawImage(vhnVlak('dagA' + v + '_', m.A, 4, 6, [[2.2, 0], [3.3, 0], [2.75, 5.6], [1, 5.6]], st(0.5), kl, 0.16), m.x(10.9), m.y(0.6), 4 * m.A, 6 * m.A);
   ctx.drawImage(vhnVlak('dagB' + v + '_', m.A, 4, 6, [[2.55, 0], [2.9, 0], [2.15, 5.5], [1.45, 5.5]], st(0.62), kl, 0.1), m.x(10.9), m.y(0.6), 4 * m.A, 6 * m.A);
@@ -74384,8 +74537,8 @@ function vhnBundel(m, t){                            // het daglicht uit de scha
   for (let i = 0; i < 18; i++){ const h1 = stadNachtHash(i, 3, 7, 1), h2 = stadNachtHash(i, 9, 2, 5), u = (h2 + t * (0.016 + 0.012 * h1)) % 1, y = 1.4 + 4.2 * u, r = (0.005 + 0.004 * h1) * m.A; ctx.globalAlpha = 0.55 * (U.a || 1) * Math.sin(Math.PI * u); ctx.fillRect(m.x(13.6 - 0.27 * (y - 0.6) + (h1 - 0.5) * 0.9 + 0.05 * Math.sin(t * 0.4 + i)), m.y(y), r, r); }
   ctx.restore();
 }
-function vhnLamp(m, t, licht){                       // de hanglamp zwaait zacht; licht: eerst de lamp, later zijn gloed en kegel
-  const L = VHN.lamp, im = vhIm(VHN.dir + 'lamp'), h = L.zwaai * Math.sin(t * 1.7);
+function vhnLamp(m, t, licht, L = VHN.lamp){                       // de hanglamp zwaait zacht; licht: eerst de lamp, later zijn gloed en kegel
+  const im = vhIm(VHN.dir + 'lamp'), h = L.zwaai * Math.sin(t * 1.7);
   if (!licht){ if (!imgReady(im)) return; ctx.save(); ctx.translate(m.x(L.x), m.y(L.y)); ctx.rotate(h); ctx.drawImage(im, -L.b / 2 * m.A, 0, L.b * m.A, L.h * m.A); ctx.restore(); return; }
   const x = m.x(L.x - Math.sin(h) * L.vlam), y = m.y(L.y + Math.cos(h) * L.vlam), f = 0.82 + 0.1 * Math.sin(t * 5.1) * Math.sin(t * 2.3);
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
@@ -74395,7 +74548,7 @@ function vhnLamp(m, t, licht){                       // de hanglamp zwaait zacht
   for (let i = 0; i < 16; i++){ const h1 = stadNachtHash(i, 3, 7, 1), h2 = stadNachtHash(i, 9, 2, 5), u = (h2 + t * (0.01 + 0.01 * h1)) % 1; ctx.globalAlpha = 0.5 * Math.sin(Math.PI * u); ctx.fillRect(x + (h1 - 0.5) * 1.5 * m.A + 0.06 * m.A * Math.sin(t * 0.4 + i), y + u * 1.6 * m.A, 0.008 * m.A, 0.008 * m.A); }
   ctx.restore();
 }
-function vhnMaat(groundY, scale, cx){ return vhMaat(groundY + (VERFHOF.straat - VKELDER.vloer) * CHAR_H * scale, scale, cx, level.verfhof.kelder); }
+function vhnMaat(groundY, scale, cx){ return vhMaat(groundY + (VERFHOF.straat - VKELDER.vloer) * CHAR_H * scale, scale, cx, vhkMid()); }
 function vhnLaag(n, m){ const im = vhIm(VHN.dir + n), [x, y, b, h] = VHN.lagen[n]; if (imgReady(im)) ctx.drawImage(im, m.x(x), m.y(y), b * m.A, h * m.A); }
 function vhnDiep(m){                                 // de achterwand, de oplopende vloer ertussen en de zijkanten van de voorste stukken muur
   const D = VHN.diep, A = m.A, cam = (m.l + m.r) / 2, wand = vhIm(VHN.dir + 'achterwand'), vl = vhIm(VHN.dir + 'vloer'), zij = vhIm(VHN.dir + 'zij'); if (!imgReady(wand) || !imgReady(vl) || !imgReady(zij)) return;
@@ -82231,6 +82384,7 @@ function grondVloer(x, h){
   const o = holteAt(x);
   if (o && (inGap(x) || h < -1)) return putBij(x) ? null : -o.diep;   // een put in de vloer: geen vloer
   if (vhAan()) return vhGrond(x);
+  if (wkelNu(x)) return vhkGrond(x);
   return inGap(x) ? null : 0;
 }
 // Een ravijn is voor wie op de grond staat een rand. Wie beneden in de gang staat (base onder
@@ -84019,7 +84173,7 @@ function warmBouw(){
   if ((level.ringen || []).includes('raaf') && rosa){ warmDing(rosaImgs); warmDing(raafJaag.im); }   // Ring of Ravens (ROSA)
   if (level.koereiger){ warmDing(koeImgs); warmDing(raafImgs); }   // de koereiger (KOE) en de raaf (RAAF)
   if (vhnVerhaal()){ warmDing(vhnIms); warmDing(vhkIms); }       // de nieuwe kelder (VHN)
-  if (level.verfhof) warmDing(vhImgs);                      // de Verfhof: niet beginnen zonder zijn platen (VERFHOF)
+  if (level.verfhof || level.waterKelder) warmDing(vhImgs);                      // de Verfhof: niet beginnen zonder zijn platen (VERFHOF)
   // de voorgrond: elk soort begroeiing in beide lagen, op de schaduwkleur van dit level. vgImg nu
   // vast aanroepen laat een winterversie alvast laden; de taak leest hem bij het bakken opnieuw.
   for (const k in VG_SOORT) try { vgImg(VG_SOORT[k]); } catch (e) {}
@@ -106938,6 +107092,7 @@ function loop(now){
   if (bruGeluid && (paused || won || !brutus || !running)) bruAdemSpeel(false);   // Brutus' ademhaling stil buiten het gevecht
   if (bruGeluid) bruSpraakStap();
   hvGeluid();                     // het waterrad van de haven
+  wkelGeluid();                   // de waterval in de waterkelder
   if (waterRuis && (paused || won || !running || !waterenLijst().length && !hvAan())) waterGeluid(0);   // het geruis van stromend water stil buiten het spel
   dt *= zwmTraagNu();             // testoptie: de wereld vertraagd zolang een zweepman slaat (Zweepman: test)
   dt *= dubbelTraagNu(realDt);    // even vertraagd na een perfecte tweede speer (DUBBEL)
@@ -107234,6 +107389,7 @@ function loop(now){
   bruKlem(halfWNow);                               // Brutus: tussen de wanden van het plein zolang hij leeft
   murKlem(halfWNow);                               // Murghtaan: in zijn arena zolang hij leeft
   pleinKlem();                                     // en daarna niet verder dan onder de poort
+  wkelStap(dt);                                  // de waterkelder: de start en de trap (WKEL)
   vhStap(dt);                                    // de Verfhof: de rand, en de keuze tussen straat en trap (VERFHOF)
   arnKlem();                                     // de arena: niet verder dan onder de boog van een zijpoort (ARN)
   wachtGalKlem();                                  // de wakkere wacht op de galerij: niet langs hem (WACHT.galerij)
@@ -111793,7 +111949,8 @@ function readLevel(txt){
            // de dadelverkoper die rondloopt in Co-op (Ishmul, jasVredeStap): {x, gebied: {l, r}}
            dadelVerkoper: o.dadelVerkoper ? { x: Number(o.dadelVerkoper.x), ...(o.dadelVerkoper.gebied ? { gebied: { l: Number(o.dadelVerkoper.gebied.l), r: Number(o.dadelVerkoper.gebied.r) } } : {}) } : undefined,
            // de kelder van voren met de aanbouw (KVOOR): {gevel}, het huis waar hij rechts tegenaan staat
-           kelderVoor: o.kelderVoor && Number.isFinite(Number(o.kelderVoor.gevel)) ? { gevel: Number(o.kelderVoor.gevel), ...(o.kelderVoor.proef ? { proef: true } : {}) } : undefined,   // proef: het testlevel (Stad 21)
+           kelderVoor: o.kelderVoor && Number.isFinite(Number(o.kelderVoor.gevel)) ? { gevel: Number(o.kelderVoor.gevel), ...(o.kelderVoor.proef ? { proef: true } : {}), ...(o.kelderVoor.open ? { open: true } : {}) } : undefined,   // proef: het testlevel (Stad 21); open: altijd open (Stad 31)
+           waterKelder: o.waterKelder && Number.isFinite(Number(o.waterKelder.x)) ? { x: Number(o.waterKelder.x), ...(o.waterKelder.start ? { start: true } : {}) } : undefined,   // de waterkelder van The Water Court (WKEL)
            // het kind met de vlinder (KIND): {pad: {r, l}, x}
            kind: o.kind && o.kind.pad ? { ...vhVeld(o.kind), pad: { r: Number(o.kind.pad.r), l: Number(o.kind.pad.l) }, ...(o.kind.x != null ? { x: Number(o.kind.x) } : {}), ...(o.kind.markt ? { markt: true } : {}) } : undefined,   // markt: alleen tijdens de markt van The Raid (RM)
            // Martine, de gifvrouw (MT, alleen de designer): {x, l, r}, haar plek en de kamer om haar heen
