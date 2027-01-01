@@ -963,7 +963,7 @@ zelf bleef zoals het was: gevels 0 tot 2 en hun indexen (deuren, fakkels, tonple
   tuinmuur half zo lang werd: `pleinpoorten` 6940, `WC.rechts` 6960, de terrassen en de grondsoort tot 8400, `ARN_COOP.wcPoort`
   6940 en `terug` 6390, de pot voor de oude poort weg, het gebied van de dadelverkoper tot 6490. De tuin heeft geen vaste plek
   meer: met `tegenPoort: 6940` sluit de achterste muur aan op de linkertoren van de poort, en met `totX: 4830` loopt hij links
-  door tot achter de castellum (zie TEGENPOORT in `notities/stad.md`). De poortwacht (`WC.poortX` 6740) staat niet zoals in
+  door tot achter de castellum (zie TEGENPOORT in `notities/stad.md`). De poort zelf is de diepe poort (`diep: true`, `POORT_DIEP`, ook in `notities/stad.md`). De poortwacht (`WC.poortX` 6740) staat niet zoals in
   Stad 22 naast de tuin maar 200 voor de poort, zoals altijd op Ishmul: anders takelt het hek voor de arena op buiten beeld.
   `mptest.js --arena` kijkt de terugkeer na tegen `ARN_COOP.terug` (eerst vast 4700).
 - Niet meegenomen uit Stad 18: de lopers en de dadelverkoper.

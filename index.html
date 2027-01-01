@@ -53426,6 +53426,7 @@ function stadSoortLaad(st){
     stadImgs[k] = zetBron(new Image(), STAD_DIR + src, () => console.warn('ontbreekt: stad ' + src));
   }
   if (st) gordijnLaad(st);                          // de deurgordijnen die deze stad echt heeft (zie "gordijnen")
+  if (st && (st.pleinpoorten || []).some(q => q.diep)) poortDiepLaad();                 // de diepe poort (POORT_DIEP)
   if (st && (st.luifels || []).some(q => q.stijl === 'strak') && !stadImgs.luifelStrak)   // de strakke luifel (zie "de strakke luifel")
     stadImgs.luifelStrak = zetBron(new Image(), STAD_DIR + STAD.plein.luifelStrak.src, () => console.warn('ontbreekt: stad ' + STAD.plein.luifelStrak.src));
   const zet = (k, src) => { if (!stadImgs[k]) stadImgs[k] = zetBron(new Image(), STAD_DIR + src, () => console.warn('ontbreekt: stad ' + src)); };
@@ -53494,7 +53495,7 @@ function stadLeesBasis(o){
              : { x: n(q.x), luifel: q.kant }),
            // het stadsvolk op de stoep (zie "stadsvolk"): k een dorpeling uit NPCS, kleur uit STAD_VOLK.kleuren
            volk: (o.volk || []).filter(q => NPCS[q.k]).map(q => ({ x: n(q.x), ...vhVeld(q), k: q.k, kleur: STAD_VOLK.kleuren[q.kleur] !== undefined ? q.kleur : 'blauw', f: q.f ? 1 : 0, ...(q.s > 0 ? { s: n(q.s) } : {}) })),
-           pleinpoorten: (o.pleinpoorten || []).map(q => ({ x: n(q.x), ...vhVeld(q), f: q.f ? 1 : 0, hek: q.hek === 'open' || q.hek === 'dicht' ? q.hek : null, ...(q.uit ? { uit: true } : {}), ...(q.einde ? { einde: true } : {}) })) };
+           pleinpoorten: (o.pleinpoorten || []).map(q => ({ x: n(q.x), ...vhVeld(q), f: q.f ? 1 : 0, hek: q.hek === 'open' || q.hek === 'dicht' ? q.hek : null, ...(q.uit ? { uit: true } : {}), ...(q.einde ? { einde: true } : {}), ...(q.diep ? { diep: true } : {}) })) };
 }
 function stadLaadLevel(lv){ if (lv && lv.stad) volkLaad(lv.stad);
   if (lv && (lv.stad || brugIn(lv) || (lv.terraces || []).some(t => t.look === 'leem' || t.look === 'straat') || (lv.zwevers || []).some(z => z.look === 'hout') || (lv.grondSoort || []).some(g => g.soort === 'straat' || g.soort === 'plein'))) stadLaad();
@@ -81218,10 +81219,122 @@ function opblokTeken(groundY, scale, cx){
   }
 }
 
+// ---- de diepe stadspoort: torens op de straat, een gang, het hek halverwege en een straat erachter (POORT_DIEP) ----
+// Op verzoek (01-01-2027): de poort van de Water Court voelde plat. Een pleinpoort met `diep: true` bestaat uit losse lagen,
+// gebakken met tools/poort_diep_bak.py: de straat achter de poort, de gang, het hek en de voorkant. Hoe verder weg, hoe meer
+// een laag meeschuift met de plek van de camera, zodat je schuin naar binnen kijkt. Alle maten zijn pixels van voor.webp
+const POORT_DIEP = {
+  dir: 'design/stad/poort_diep/',
+  s: 1.127, mid: 614.5, voet: 868, op: 38,            // s: naar bronpx van poort_recht; op: zo ver staat de voet boven de looplijn, op de achterrand van de straat
+  boog: [487, 744, 515], tweede: [543, 701, 579, 846], gat: [571, 679, 828], onder: 870,   // de voorste boog, de tweede (daar hangt het hek) en het verre gat
+  schuif: { hek: 0.045, gat: 0.085, straat: 0.099, max: 900 },     // deel van de afstand tot het midden van het beeld
+  rand: [[189, 10], [148, 70], [115, 130], [106, 250], [101, 310], [97, 370], [92, 430], [88, 490], [83, 550], [79, 610], [74, 670], [70, 730], [66, 790], [61, 850], [50, 894]]   // de linkerrand van de toren (TEGENPOORT)
+};
+let poortDiepIm = null, poortDiepHekIm = null, poortDiepMuurIm = null, poortDiepRandIm = null;
+function poortDiepLaad(){
+  if (poortDiepIm) return;
+  poortDiepIm = {};
+  for (const k of ['voor', 'gang', 'straat']) poortDiepIm[k] = zetBron(new Image(), POORT_DIEP.dir + k + '.webp', () => console.warn('ontbreekt: poort_diep ' + k));
+}
+function poortDiepKlaar(){
+  if (!poortDiepIm) poortDiepLaad();
+  return ['voor', 'gang', 'straat'].every(k => imgReady(poortDiepIm[k])) && stadKlaar('hek');
+}
+function poortDiepRand(){     // de linkerrand in bronpixels van poort_recht, zoals TEGENPOORT.rand
+  const D = POORT_DIEP;
+  return poortDiepRandIm || (poortDiepRandIm = D.rand.map(([x, y]) => [(x - D.mid) * D.s + STRATEN.recht.w / 2, (y - D.voet - D.op) * D.s + STRATEN.recht.h]));
+}
+// het hek in de schaduw van de gang, en zijn donkere zijkant: een keer gebakken, zonder filters
+function poortDiepHek(){
+  const im = stadImgs.hek;
+  if (poortDiepHekIm && poortDiepHekIm.bij === im) return poortDiepHekIm;
+  const maak = a => { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const g = c.getContext('2d');
+    g.drawImage(im, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(16,10,7,' + a + ')'; g.fillRect(0, 0, c.width, c.height); return c; };
+  return poortDiepHekIm = { bij: im, voor: maak(0.3), zij: maak(0.7) };
+}
+// een kaal stuk tuinmuur (TEGENPOORT.links): de muur loopt achter de rechtertoren door
+function poortDiepMuur(){
+  if (poortDiepMuurIm) return poortDiepMuurIm;
+  const im = propImg.wh_tuin_diepte; if (!im || !imgReady(im)) return null;
+  const k = im.naturalWidth / 2220, [sx, sw, sy, sh] = TEGENPOORT.links, c = document.createElement('canvas');
+  c.width = Math.round(sw * k); c.height = Math.round(sh * k);
+  c.getContext('2d').drawImage(im, sx * k, sy * k, sw * k, sh * k, 0, 0, c.width, c.height);
+  return poortDiepMuurIm = c;
+}
+function poortDiepMaat(p, groundY, scale, cx){
+  const D = POORT_DIEP, f = stadPleinPoortMaat(p, scale).f * D.s, g0 = groundY - stadVoet(p) * scale;
+  const ox = cx + (p.x - world) - D.mid * f, oy = g0 - (D.op + D.voet) * f;
+  return { f, g0, X: x => ox + x * f, Y: y => oy + y * f };
+}
+function poortDiepBoog(M, x0, x1, top, bot, dx){
+  const a = M.X(x0) + dx, b = M.X(x1) + dx, r = (b - a) / 2;
+  ctx.beginPath(); ctx.moveTo(a, M.Y(bot)); ctx.lineTo(a, M.Y(top) + r); ctx.arc(a + r, M.Y(top) + r, r, Math.PI, 0); ctx.lineTo(b, M.Y(bot)); ctx.closePath();
+}
+function poortDiepTeken(p, groundY, scale, cx, zicht){
+  const D = POORT_DIEP, I = poortDiepIm, M = poortDiepMaat(p, groundY, scale, cx), { f, g0, X, Y } = M;
+  if (!zicht(X(0) - 20, 1900 * f)) return;
+  const muur = poortDiepMuur();
+  if (muur){ const h = CHAR_H * scale * 1.28, w = h * muur.width / muur.height; for (let i = 0; i < 8; i++) ctx.drawImage(muur, X(1120) + i * w, g0 - h, w + 1, h); }
+  const weg = Math.max(-D.schuif.max, Math.min(D.schuif.max, X(D.mid) - (cx + ((camEase != null ? camEase : world + camVoor) - world))));
+  const sH = -weg * D.schuif.hek, sG = -weg * D.schuif.gat, sS = -weg * D.schuif.straat, [b0, b1, bt] = D.boog, [t0, t1, tt, tb] = D.tweede, [g1, g2, gv] = D.gat;
+  ctx.save();
+  poortDiepBoog(M, b0, b1, bt, D.onder, 0); ctx.clip();
+  // 1. de straat achter de poort, het verst weg
+  ctx.fillStyle = '#2b2019'; ctx.fillRect(X(480), Y(500), 272 * f, 380 * f);
+  const sh = 232 * f, sw = sh * I.straat.naturalWidth / I.straat.naturalHeight;
+  ctx.drawImage(I.straat, X(625) + sS - sw * 0.44, Y(829) - sh * 0.93, sw, sh);
+  // 2. de gang in vijf stroken: de verre boog schuift meer dan de voorste rand
+  const K = [[488, 0], [541, sH], [g1, sG], [g2, sG], [703, sH], [743, 0]], k = I.gang.naturalWidth / 272;
+  for (let i = 0; i < 5; i++){
+    const a = K[i], b = K[i + 1], xa = X(a[0]) + a[1], xb = X(b[0]) + b[1]; if (xb - xa < 0.3) continue;
+    ctx.drawImage(I.gang, (a[0] - 480) * k, 0, (b[0] - a[0]) * k, I.gang.naturalHeight, xa - 0.4, Y(500), xb - xa + 0.8, 380 * f);
+  }
+  // overdag valt er zon door het verre gat op de vloer
+  const zon = 0.16 * (1 - Math.min(1, stadNacht() * 1.5));
+  if (zon > 0.01){
+    ctx.fillStyle = 'rgba(255,232,186,' + zon.toFixed(3) + ')'; ctx.beginPath();
+    ctx.moveTo(X(g1 + 4) + sG, Y(gv)); ctx.lineTo(X(g2 - 4) + sG, Y(gv)); ctx.lineTo(X(716), Y(D.onder)); ctx.lineTo(X(590), Y(D.onder)); ctx.fill();
+  }
+  // 3. het hek onder de tweede boog, met een donkere zijkant zodat het ijzer dikte heeft
+  if (p.hek){
+    ctx.save(); poortDiepBoog(M, t0, t1, tt, tb, sH); ctx.clip();
+    const H2 = poortDiepHek(), bw = (t1 - t0) * f, oh = (tb - 4 - tt) * f, hw = bw * STAD.plein.hek.breder, hx = X(t0) + sH - (hw - bw) / 2;
+    const open = p.hekOpen != null ? p.hekOpen : (p.hek === 'open' ? 1 : 0), hy = Y(tt) - oh * STAD.plein.hek.open * open;
+    ctx.drawImage(H2.zij, hx + (weg > 0 ? -2.6 : 2.6) * f, hy + 1.5 * f, hw, oh * 1.02);
+    ctx.drawImage(H2.voor, hx, hy, hw, oh * 1.02);
+    ctx.restore();
+  }
+  // de schaduw van het balkon op het begin van de gang
+  const g = ctx.createLinearGradient(0, Y(bt), 0, Y(700));
+  g.addColorStop(0, 'rgba(24,14,8,0.55)'); g.addColorStop(1, 'rgba(24,14,8,0)');
+  ctx.fillStyle = g; ctx.fillRect(X(480), Y(500), 272 * f, 220 * f);
+  ctx.restore();
+  // 4. de voorkant: de muur, het balkon en de torens
+  ctx.drawImage(I.voor, X(0), Y(0), 1220 * f, 952 * f);
+}
+// De straat (drawClimb) tekent over de poort heen. De voeten komen daarom nog een keer, met hun schaduw op de straat
+function poortDiepVoet(groundY, scale, cx){
+  if (!stadAan()) return;
+  for (const p of level.stad.pleinpoorten || []){
+    if (!p.diep || !poortDiepKlaar()) continue;
+    const M = poortDiepMaat(p, groundY, scale, cx), { f, X, Y } = M;
+    if (X(1220) < -W || X(0) > W / viewZoom() + W) continue;
+    for (const [x0, x1, y, v, a] of [[290, 940, 866, 30, 0.42], [52, 300, 888, 38, 0.6], [934, 1184, 888, 38, 0.6]]){
+      const g = ctx.createLinearGradient(0, Y(y), 0, Y(y + v));
+      g.addColorStop(0, 'rgba(36,20,10,' + a + ')'); g.addColorStop(1, 'rgba(36,20,10,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(X(x0), Y(y)); ctx.lineTo(X(x1), Y(y));
+      ctx.lineTo(X(x1) + v * 1.1 * f, Y(y + v)); ctx.lineTo(X(x0) + v * 0.9 * f, Y(y + v)); ctx.fill();
+    }
+    const im = poortDiepIm.voor, k = im.naturalWidth / 1220;
+    ctx.drawImage(im, 0, 840 * k, im.naturalWidth, 112 * k, X(0), Y(840), 1220 * f, 112 * f);
+  }
+}
+
 function stadPleinPoortTeken(groundY, scale, cx, zicht){
   const S = level.stad; if (!(S.pleinpoorten || []).length || !stadKlaar('poortRecht')) return;
   const im = stadImgs.poortRecht, hk = stadImgs.hek, PH = STAD.plein.hek;
   for (const p of S.pleinpoorten){
+    if (p.diep && poortDiepKlaar()){ poortDiepTeken(p, groundY, scale, cx, zicht); continue; }   // met echte diepte (POORT_DIEP)
     const m = stadPleinPoortMaat(p, scale), R = m.R, sx = cx + (m.left - world);
     if (!zicht(sx, m.w)) continue;
     const gy = groundY - stadVoet(p) * scale, top = gy - m.h;
@@ -106840,7 +106953,7 @@ function sceneAchter(groundY){
 // rechterkant van de achterste muur, als deel van de plaatbreedte) op de voet van de toren valt (TEGENPOORT.voet, bronpixels van
 // poort_recht), en knipt alles af wat rechts van de linkerrand van de toren valt (de boomkruinen, de diepte): de toren
 // staat ervoor. p.x blijft de plek voor de rest (het masker, wat in beeld is)
-const TEGENPOORT = { voet: 14, links: [150, 400, 670, 400],
+const TEGENPOORT = { voet: 14, voetDiep: 44, links: [150, 400, 670, 400],
   rand: [[129, 0], [78, 80], [49, 160], [44, 240], [39, 320], [34, 400], [28, 480], [23, 560], [18, 640], [13, 720], [9, 800], [4, 880], [1, 964]] };
 // De diepte (de achterste muur) loopt ook links door: schuift de plaat naar rechts, dan herhalen we een kaal stuk muur
 // (links: plaatpixels van tuin_diepte, zonder bomen erboven) naar links tot p.totX (de castellum staat ervoor). De plaat
@@ -106863,14 +106976,15 @@ function tegenPoortVan(p){
 function tegenPoortX(p, def, pw2, scale, cx){
   const q = tegenPoortVan(p); if (!q) return null;
   const m = stadPleinPoortMaat(q, scale);
-  return cx + (m.left - world) + TEGENPOORT.voet * m.f - (def.poortRand || 1) * pw2;
+  return cx + (m.left - world) + (q.diep ? TEGENPOORT.voetDiep : TEGENPOORT.voet) * m.f - (def.poortRand || 1) * pw2;
 }
 // knip (in schermcoordinaten, voor de translate van de prop) alles weg rechts van de linkerrand van de toren
 function tegenPoortKnip(p, groundY, scale, cx){
   const q = tegenPoortVan(p); if (!q) return;
   const m = stadPleinPoortMaat(q, scale), sx = cx + (m.left - world), top = groundY - terrainH(q.x) * scale - m.h;
-  ctx.beginPath(); ctx.moveTo(-W * 4, -H * 4); ctx.lineTo(sx + TEGENPOORT.rand[0][0] * m.f, -H * 4);
-  for (const [x, y] of TEGENPOORT.rand) ctx.lineTo(sx + x * m.f, top + y * m.f);
+  const rand = q.diep ? poortDiepRand() : TEGENPOORT.rand;
+  ctx.beginPath(); ctx.moveTo(-W * 4, -H * 4); ctx.lineTo(sx + rand[0][0] * m.f, -H * 4);
+  for (const [x, y] of rand) ctx.lineTo(sx + x * m.f, top + y * m.f);
   ctx.lineTo(sx, H * 4); ctx.lineTo(-W * 4, H * 4); ctx.closePath(); ctx.clip();
 }
 // ---- het stromende gootje van de ommuurde tuin (GOOT) ----
@@ -108566,6 +108680,7 @@ function loop(now){
     rotsenTeken(groundY, scale, cx);              // losse rotsen als decor, achter de terrassen en de zwevers
     inhamAchter(groundY, scale, cx);              // de achterwand van een uitgeholde gang, achter de zwever die hem overkapt (INHAM)
     drawClimb(groundY, scale, cx, false);          // terrassen en richels
+    poortDiepVoet(groundY, scale, cx);             // de voeten van de diepe poort, op de straat (POORT_DIEP)
     inhamNa(groundY, scale, cx);                  // het grillige plafond van die gang, de schaduw en de worteltjes
     waterFonteinTeken(groundY, scale, cx, true);   // een fontein die op een terras staat, over de rand van dat terras
     waterTerrasTeken(groundY, scale, cx);          // het beekje op een terras naar zijn waterval (zie "water")
@@ -128923,7 +129038,7 @@ const MP_ISHMUL_LEVEL = (() => {
 
       voet: [ {x: -1330, stuk: 'kruik'}, {x: -3390, stuk: 'stenen'} ],
       pleinwanden: [ {x: -300} ],                    // de lage wand met bogen achter het plein
-      pleinpoorten: [ {x: 6940, hek: 'dicht'} ],     // de Water Court: aan het eind een stadspoort, dicht (voorbij de ommuurde tuin)
+      pleinpoorten: [ {x: 6940, hek: 'dicht', diep: true} ],     // diep: met torens, een gang en een straat erachter (POORT_DIEP). De Water Court: aan het eind een stadspoort, dicht (voorbij de ommuurde tuin)
       aquaduct: { x: 1960, n: 4, f: 1, verte: true },   // achter de stenen brug van de Water Court
       // de Water Court: wat volk (de stadswacht op de grens, met wie je Ready zegt, staat in lv.stadswachten). Op verzoek
       // (07-12-2026) elke dorpeling hooguit een keer: de man met de zak en de waterdraagster lopen rond (lv.stadLopers), het

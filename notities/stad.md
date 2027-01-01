@@ -1220,6 +1220,30 @@ grondSoort: [{van, tot, soort: 'plein'}]
 Een fontein voor het plein staat bij het water, als `wateren: [{k: 'fontein', x}]`: zie "de fontein" in `notities/water.md`
 (sandbox: **Fontein** onder De stad).
 
+## De diepe stadspoort
+
+`POORT_DIEP`, `poortDiepLaad`, `poortDiepKlaar`, `poortDiepTeken`, `poortDiepVoet`, `poortDiepHek`, `poortDiepMuur`, `poortDiepRand`, `tools/poort_diep_bak.py`
+
+Een pleinpoort met `diep: true` (nu alleen die van de Water Court, in `MP_ISHMUL_LEVEL`; de levels die daar een kopie van zijn
+krijgen hem mee) is geen plat plaatje maar bestaat uit lagen in `design/stad/poort_diep/` (01-01-2027, op verzoek). Zonder `diep`, of zolang
+de plaatjes laden, staat er de gewone poort. Van achter naar voren:
+
+1. de straat achter de poort (`straat.webp`);
+2. de gang (`gang.webp`) in vijf stroken: de verre boog schuift meer mee met de camera dan de voorste rand, dus loop je
+   erlangs, dan kijk je schuin naar binnen. `schuif` zegt hoeveel elke laag meeschuift;
+3. het hek (`HEK.src`) onder de tweede boog, halverwege de gang, met een donkere kopie ernaast als dikte. Het wordt een keer
+   donkerder gebakken, zonder filters per beeld. `hekOpen` werkt zoals bij de andere poorten;
+4. de voorkant (`voor.webp`): de muur, het houten balkon en de torens. Rechts erachter loopt de tuinmuur door (`TEGENPOORT.links`).
+
+**De voet.** De straat (`drawClimb`) ligt over de onderkant van alles op het gevelvlak. Bij de oude poort zat de voet daardoor
+verstopt en leek hij achter de straat te zweven. De diepe poort staat `op` hoger, en `poortDiepVoet` tekent na de straat de voeten
+van de torens nog een keer, met hun schaduw op de stenen. De tuinmuur links sluit aan via `TEGENPOORT.voetDiep` en `poortDiepRand`.
+
+De kleur van de platen is al die van het witte zand van Ishmul (`tint: 'wit'`): in een stad met een andere tint moet hij opnieuw gebakken
+worden. Nagemeten op 01-01-2027: niet trager dan de oude poort.
+
+Grok-posts (voluit, regel 18): de poort 4be2a977-ea4c-40f0-b6ed-b72d498df860, de straat d6b21c52-004d-4447-b927-ba57e25f6518.
+
 ## De luifel bij de put
 
 `STAD.plein.luifel`, `stadLuifelMaat`, `stadLuifelWorp`, `stadLuifelStap`, `stadLuifelVx`, `stadLuifelTeken`, `sbluifel`
