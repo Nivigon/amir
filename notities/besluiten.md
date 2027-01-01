@@ -5,6 +5,10 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 1-1-2027 | De fakkelslag raakt een ton tot 0,9 Amir boven zijn voeten, dus ook een ton op een dierkooi | Tom: "de animatie raakt hem dan zou hij toch ook te raken moeten zijn" | `VS.tonOp`, `vsKlapStap` |
+| 1-1-2027 | Bij het doek van Duka werkt E overal waar Amir ervoor staat zoals je het ziet, en nog terwijl Duka zich omdraait | Tom stond midden voor het doek en kwam niet binnen: E rekende met de looplijn, het doek hangt dieper | `kwDoekRand`, `notities/kamers.md` |
+| 1-1-2027 | Op de onderste treden van de trap in Kofara staat Amir met zijn voeten in beeld | Tom: "die voeten zien er raar uit op de trap" | `kmWang`, `kwTrede` |
+| 1-1-2027 | Het voorlezen van de Mystery Mission stopt alleen met Enter, Escape of Close, niet meer met E, en er is een vinkje voor de designer: de envelop altijd te koop bij Jeradi, een keer per potje | Tom ging met E een deur door en toen stopte Jeradi; de designer wil de missie zelf kunnen aanzetten | `misSla`, `misZeker`, `notities/joyembe.md` |
 | 1-1-2027 | De dorpelinge en de dorpswachter zijn het paarse randje kwijt, en de bandiet met het houten zwaard staat in volle kleur. Andere figuren met weinig kleuren (Duka, Shani, Kivuli, Gerard, stadswacht) blijven zoals ze zijn | Tom vroeg of de korrel van de gids vaker voorkwam. Bij de anderen is per beeld verkleind en zie je het niet | notities/assets.md |
 | 31-12-2026 | De gids van de lessen draagt Zon en bot: een botwitte jas, rode sjaal en sjerp, donkere broek en okeren bies (vervangt Clanrood van dezelfde dag), en zijn vellen staan in volle kleur in plaats van 256 kleuren | Tom vond belangrijker dat hij goed overkomt dan dat hij de kleuren van de Mkuki draagt. Nachtblauw met rood is precies de gewone bandiet, en hij was korrelig naast de bandiet | notities/tutorial.md |
 | 31-12-2026 | Kivuli bij de poort: het takelen en het landen van het hek een kwart harder (`VHP.hard` en `VHP.ketting` van 5% naar 6,25%) | Tom, na het spelen: "geluid mag een kwart harder" | `VHP`, `notities/verfhof.md` |
