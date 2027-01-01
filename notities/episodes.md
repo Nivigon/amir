@@ -110,6 +110,8 @@ Stad 27: Ishmul, The Harbour (`STAD_27`): de haven rechts van de Water Court, zo
 
 Stad 32: The Harbour, the crane (`STAD_32`): dezelfde haven met een hijskraan: met de knop Boat komt de boot, en de kraan zet vijanden op een laadplatform tegen de steiger of de kade (zie `notities/haven.md`).
 
+Stad 34: The Smugglers' Outpost (`STAD_34`): een klein haventje tussen de bergen en de natuur, met een kraan die de steiger tijdelijk afsluit en vijf golven vijanden met de knop Start waves (zie `notities/smokkelpost.md`). Stad 33 is voor een ander level vrijgehouden.
+
 Stad 28: All the shops in a row (`STAD_28`): alle winkels van Duka en Bibi Shani naast elkaar, deur na deur: Ishmul, The Raid en Kofara. De kamers komen uit `STAD_23`, dus een wijziging daar geldt ook hier (zie `notities/kamers.md`).
 
 Stad 29: The cellar of Kofara (`STAD_29`): de hof van Stad 24, maar je begint onder aan de trap van de kelder, en die heeft het nieuwe beeld met de gesprekken en de rat (zie "De nieuwe kelder" in `notities/verfhof.md`). Stad 24 houdt de oude.

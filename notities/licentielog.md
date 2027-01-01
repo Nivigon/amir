@@ -220,6 +220,10 @@ hetzelfde voor beelden die in het spel komen. Begonnen op 19-12-2026 (besluit va
 | 1-1-2027 | Grok Imagine | het hoofd van Joyembe als item, drie ontwerpen; het middelste goedgekeurd | `items/missie/bron/joyembe_hoofd_grok_e77a2c9b-ae12-4ddc-8e0d-19fe46be89f3.jpg`, `items/missie/hoofd_joyembe.webp` | `e77a2c9b-ae12-4ddc-8e0d-19fe46be89f3` | Claude |
 | 01-01-2027 | Grok Imagine (afbeelding) | haven van Ishmul: het laadplatform van de kraan | `design/stad/haven/laadplatform.webp`, `design/stad/haven/kraan_touw.webp`, origineel in `design/stad/haven/bron/` | 7a25f248-8e9b-4d99-a4a0-4db312b1ffc2 (laadplatform_grok), in code hoger gemaakt (langere touwen) | Claude in Toms Grok |
 | 01-01-2027 | Grok Imagine (afbeelding) | haven van Ishmul: de hijskraan | `design/stad/haven/kraan_mast.webp`, `design/stad/haven/kraan_giek.webp`, origineel in `design/stad/haven/bron/` | 6e9f8c02-2c4c-426b-ac1b-ca87a00a5e45 (kraan_grok), in mast en arm geknipt | Claude in Toms Grok |
+| 01-01-2027 | Grok Imagine (afbeelding) | smokkelvoorpost: de bergwand met twee holen | in `design/stad/smokkelpost/huizen_*.webp`, origineel in `design/stad/smokkelpost/bron/` | a915051b-3eed-4097-a43b-7adea51bcf24 (berg_grok) | Claude in Toms Grok |
+| 01-01-2027 | Grok Imagine (afbeelding) | smokkelvoorpost: de uitkijktoren | in `design/stad/smokkelpost/huizen_*.webp` en `toren_hek.webp`, origineel in `design/stad/smokkelpost/bron/` | 8c852801-b834-4dcd-93b5-90137efc722b (toren_grok) | Claude in Toms Grok |
+| 01-01-2027 | Grok Imagine (afbeelding) | smokkelvoorpost: het boothuis op bogen | in `design/stad/smokkelpost/huizen_*.webp`, origineel in `design/stad/smokkelpost/bron/` | 92576183-69bb-4c64-aeb5-e024a078fc77 (boothuis2_grok) | Claude in Toms Grok |
+| 01-01-2027 | Grok Imagine (afbeelding) | smokkelvoorpost: het winkeltje | in `design/stad/smokkelpost/huizen_*.webp`, origineel in `design/stad/smokkelpost/bron/` | 7d2ba030-3c63-4aee-bcfe-7cad033829c5 (winkel_grok) | Claude in Toms Grok |
 
 ## Van voor 19-12-2026 (na te lopen)
 
