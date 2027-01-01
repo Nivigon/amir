@@ -99,6 +99,7 @@ City tests, Ishmul); de kamer in Ishmul (`WC.kelder`) en Stad 21 zijn niet veran
   een licht aan: soms ketst de vonk eerst een of twee keer, dan zie je een kleine schim voor het licht staan (`schim_klein.webp`, `bron/scripts/schim_klein.py`). In 6 van de
   10 keer draait hij zich om en loopt met het licht weg, anders gaat het in een keer uit. De tijd ertussen is met opzet grillig: 14 tot 120 s, vaker kort dan lang, en nooit
   als de schim in de galerij loopt.
+- **De knoppen** linksboven (`wksKnopZet`, `wksNu`, alleen in het testlevel, in de kelder): laat de schim rechts, het lichtje links of de vleermuis meteen komen.
 - **De fakkel links is uit** (`WKEL.hoek`; idee van Tom, om mensen op ontdekking te laten gaan). Met E steek je hem aan, met de code van de hoek in Kofara (`vhfAan`,
   `vhfH` kiest de kelder). `achter.webp` is de muur zonder zijn licht (`FAK=uit` in `ish.py`), `achter_fakkel.webp` hetzelfde stuk met. Hij blijft branden tot een nieuw potje.
 - **Over de voorrand** (`wknRand`, `WKEL.rand`): het water van de vloer zakt heel langzaam als een dun vel over de rand de aarde in, met een paar stroompjes en druppels.

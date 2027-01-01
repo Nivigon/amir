@@ -529,7 +529,7 @@ De lijst heeft per bestand een korte hash van de inhoud, en de versie verandert 
 |---|---|---|
 | lopen, rennen | pijltjes, Shift sprint | joystick (duim links) |
 | vanzelf doorlopen (auto-run) | N of Num Lock (Shift+N of Shift+Num Lock sprintend), nog eens of links/rechts stopt het, een treffer ook; met je tas open (I) rent hij door | |
-| een bug of idee melden (testers), ook op het laadscherm van een straat | T, of Shift+T met een schermafdruk erbij; Enter verstuurt, en de auto-run rent door | |
+| een bug of idee melden (testers), ook op het laadscherm van een straat | T, of Shift+T met een schermafdruk erbij; Enter verstuurt; speel je alleen, dan staat het spel zolang stil | |
 | springen | pijl omhoog | ▲, of joystick omhoog |
 | bukken | pijl omlaag | joystick omlaag |
 | kruipen | gebukt een pijltje links of rechts; onder een lage laag waar hij niet rechtop past is links of rechts genoeg | joystick omlaag en opzij; onder een lage laag alleen opzij |

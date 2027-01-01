@@ -126,6 +126,19 @@ watermolen (het rad draait door een gleuf in de kade), en rechts weer een rechte
 - **Doffe klanken door de muur** (Tom, 31-12-2026, `HV_DOF`): wie bij het rad staat hoort heel zacht zijn slagen, vuur en grondklap, en een plof als hij na een sprong landt,
   zodat hij je kan lokken. Ook het aansteken van de fakkel bij de flex klinkt dof. Geen voetstappen. De emotes (flex, Rosa Jihad Bomber) zijn buiten niet te zien. Wie erin zit meldt het (`hvDofStap`, bericht `hvd`), wie buiten staat speelt het door een laagdoorlaatfilter (`hvDof`).
 
+## De haven met de kraan (Stad 32)
+
+**Status (01-01-2027): testlevel, wacht op Toms oordeel.** `STAD_32` is een kopie van `STAD_27` met `verfhof.kraan: true` (`hvKr()`), zodat Stad 27 blijft zoals hij is (Tom: "ik wil ze even separaat hebben").
+
+- **De boot is geen vloer meer.** Vloeren met `'boot'` achteraan in `HAVEN.vloeren` vallen weg (`hvVloeren`), net als de afgebogen kaderand, de pijltjes en de blauwe kist. Van de kade val je op de steiger; een vijand springt (`HV_SPRONG.af`).
+- **De knop `Boat`** (`hkRoep`) laat de boot komen met twee ladingen van drie (`HV_KRAAN.lading`). `HK.boot` is waar de boot is (weg, komt, er, gaat), `HK.fase` wat de kraan doet (`hkStap`: naarboot, zak, op, hijs, draai, los, af, terug).
+  Varend wordt de boot eerder getekend, zodat hij achter het pakhuis vandaan komt (`hkBoot`). `Clear` haalt iedereen weg en stuurt de boot weg.
+- **Het platform legt aan tegen de rand**, met de vloeren gelijk: achter de steiger of links tegen de kade. De eerste lading gaat naar de laag waar Amir staat, de tweede naar de andere.
+- **Wie meelift** is een gewone vijand met `s.hvR`: `hvSprong` geeft hem aan `hkRijdt` (geen gedrag, niet te raken, geen balkje, niet in gevechtshouding) en `hkZet` zet hem na alle andere stappen op zijn plek. Eraf gelopen (`hkLoopAf`) is hij een gewone vijand.
+- **De kraan** staat op de lijn van de molenmuur, je loopt ervoor langs (`hkKraan`, `hkPlatform`; met eigen maten `K` en stand `S` ook voor een ander level). Hij vervangt de vuurmand.
+- **De bakken van het rad** zijn hier dicht zolang er een vijand leeft of de boot met vijanden onderweg is (`hkDicht`).
+- Het geluid is dat van de lift (`takelen.mp3`), harder naarmate je dichterbij bent.
+
 ## Assets
 
 `python3 tools/haven_bak.py` maakt alles in `design/stad/haven/` uit de zes Grok-platen in `bron/` en stukken van The Dye Yard (of een deel: `gebouwen`, `boot`,
@@ -135,7 +148,7 @@ Een spelbeeld van Kofara als enige referentie gaf Grok meteen de goede stijl. Vo
 
 ## Nakijken
 
-`node tools/haven_test.js` (of een deel: `lopen`, `springen`, `boot`, `geluid`, `deuren`, `geheim`, `mwenge`), en `node tools/haven_test.js foto <map>` voor schermbeelden bij dag, avond en nacht.
+`node tools/haven_test.js` (of een deel: `lopen`, `springen`, `boot`, `geluid`, `deuren`, `geheim`, `mwenge`, en `kraan` voor Stad 32), en `node tools/haven_test.js foto <map>` voor schermbeelden bij dag, avond en nacht.
 De maten van de hof zijn gedeeld: draai na een wijziging aan `vh`-functies ook `tools/verfhof_test.js`.
 
 ## Het geluid van het rad
