@@ -276,7 +276,7 @@ en dichtzetten terwijl hij links staat. `--breed`, `--hoog` en `--shots map` mog
 
 ## Five Lives: tools/fivelives_test.js
 
-`node tools/fivelives_test.js` loopt Stad 33 na: de takel, de lagen zonder E, het luik, de ingangen, de chaser en de rondes. `deel 1` tot `deel 4` mogen
+`node tools/fivelives_test.js` loopt Stad 38 na (met `STAD=33` ervoor de eerste versie): de takel, de lagen zonder E, het luik, de ingangen, de chaser en de rondes. `deel 1` tot `deel 4` mogen
 tegelijk, `foto <map>` maakt schermbeelden. Zie `notities/fivelives.md`.
 
 ## De nieuwe kelder van Kofara: tools/kelder_kofara_test.js
