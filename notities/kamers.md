@@ -146,6 +146,26 @@ straat in Ishmul (`grond_stad`) en Kofara (`grond_kofara`), de klei met botten i
 verdieping (Bibi Shani in Kofara) heeft een lemen vloer met baksteen in de doorsnede. Een level laadt alleen de grond die het nodig heeft (`kamerGronden`); `kmGrond` bakt
 hem een keer per soort en breedte. De platen, de trap en het opstapje: `python3 tools/kamer_grond_bak.py`, uit bestaande beelden.
 
+## De kamers vooraf klaar
+
+`KMV`, `kmvStap`, `kmvStuk`, `kmvPlaat`, `kmvLijst`, `kmvUit`
+
+Tekende een winkel rechtstreeks uit de grote atlassen (`winkel.webp`, `winkel2.webp`, `spul.webp`), dan maakte de browser die bij bijna elk bezoek opnieuw
+klaar: in de testlog van 1-1-2027 stond het spel bij elke winkel van Duka een keer 0,6 tot 1,3 s stil. Nu krijgt elk spul dat in een kamer staat een eigen
+doekje (`kmvStuk`, ook de donkere en de lichte kant) en elke plaat een doek (`kmvPlaat`).
+
+- `kmvStap` loopt elk beeld in `loop`: hij bakt een paar doeken per beeld (`KMV.bak`) zodra het plaatje is uitgepakt, en houdt ze daarna warm door er elk
+  beeld een paar (`KMV.warm`) in een hoekje van een pixel te tekenen, voor de rest van het beeld. Alleen buiten een gevecht (naar de winkel, winkel,
+  wachten) en niet als je al binnen bent.
+- **Een nieuw stuk of een nieuwe plaat hoeft niets extra's**: `kmvLijst` leest de kamers van het level zelf. Teken je iets in een kamer buiten `kmSpul` om,
+  haal het dan met `kmvStuk(plaatje, stuk, kleur)` op en niet met een losse `drawImage` uit de atlas, en zet het zo nodig in `kmvLijst`.
+- `kamerZet` zet `imageSmoothingQuality` op `medium`: een verkleind doekje oogt anders korreliger dan een verkleind plaatje.
+
+Gemeten zonder videokaart, eerste beeld bij Duka na ronde 3 en 6: Kofara 583 en 376 ms naar 118 en 89, Ishmul 729 en 378 naar 188 en 51, The Raid 616 en
+410 naar 127 en 57. Hoogstens 0,7% van de pixels verschilt meetbaar (meer dan 8 van de 255).
+
+**Nakijken:** `node tools/kamer_klaar_test.js` (Kofara), of met `--kaart ishmul` of `--kaart raid`.
+
 ## Een gesloten ruimte houdt alles binnen
 
 `RUIMTE`, `ruimteDicht`, `ruimteOpen`, `ruimteDeur`, `ruimteMuren`
