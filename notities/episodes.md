@@ -84,7 +84,11 @@ Controleren: `node tools/gloed_test.js` (`menu`, `levels`, `markt`, `mee`).
 **Ingedeeld per locatie** (Tom, 31-12-2026): City tests opent met een knop per plek (`stadKnoppen`: Ishmul, Kofara, Sandville en General); een
 druk toont alleen de tests van daar, Back (`btnStadTerug`) gaat terug naar de knoppen, en uit een level kom je terug bij dezelfde plek
 (`stadToon`, `stadLocatie`). Een nieuw stadlevel krijgt `locatie: 'Ishmul'` (of een andere naam uit `STAD_LOCATIES`) achter zijn naam; zonder
-`locatie` komt het vanzelf onder `STAD_ALGEMEEN`. Een nieuwe plek is een naam erbij in `STAD_LOCATIES` en een regel in `STAD_LOCATIE_SUB`. De
+`locatie` komt het vanzelf onder `STAD_ALGEMEEN`. Een nieuwe plek is een naam erbij in `STAD_LOCATIES` en een regel in `STAD_LOCATIE_SUB`.
+**Mapjes binnen een plek** (Tom, 01-01-2027): `STAD_MAPJES`, met per mapje bij welke plek het hoort (`in`) en de regel eronder; de naam is ook een
+`locatie`. Ishmul heeft Streets, Harbour, Cellars, Arena, Five Lives tests en Port Sikitu, Kofara heeft Streets, Cellars en Quests, General heeft Old city
+streets, Rooftops and awnings en Rooms, cellars and shops. Een mapje zonder levels staat niet in het menu, en een level met alleen de plek als
+`locatie` staat als los kaartje onder de mapjes. Back gaat van een mapje naar zijn plek en dan naar de steden. De
 volgorde van `STAD_LEVELS` staat hier los van (`buildCards`, `.kaartgroep`), en het rondje op het kaartje toont het nummer uit de naam.
 
 `STAD_1` en `STAD_LEVELS`: proefstukken in de Sahelstad (zie `notities/stad.md`); een knop in het Test Lab (`menuLab`, `btnStad`, City tests), het scherm `menuStad` met `cardsStad`. Stad 1 is de straat
@@ -107,6 +111,12 @@ Stad 26: Kofara, The Broken Tower (`STAD_26`): groot Kofara om doorheen te lopen
 
 Stad 27: Ishmul, The Harbour (`STAD_27`): de haven rechts van de Water Court, zonder vijanden: een lage steiger met een vrachtboot, een pakhuis met galerij en een watermolen waarvan je het water van binnen afzet (zie `notities/haven.md`).
 
+Stad 32: The Harbour, the crane (`STAD_32`): dezelfde haven met een hijskraan: met de knop Boat komt de boot, en de kraan zet vijanden op een laadplatform tegen de steiger of de kade (zie `notities/haven.md`).
+
+Stad 36: The Harbour, the crane at the mill (`STAD_36`): Stad 32 met een slankere kraan op de hoek van de molentoren, en knoppen om uit en in te zoomen (zie `notities/haven.md`).
+
+Stad 34: Port Sikitu (`STAD_34`), de smokkelvoorpost: een klein haventje tussen de bergen en de natuur, met een kraan die de steiger tijdelijk afsluit en vijf golven vijanden met de knop Start waves (zie `notities/smokkelpost.md`).
+
 Stad 28: All the shops in a row (`STAD_28`): alle winkels van Duka en Bibi Shani naast elkaar, deur na deur: Ishmul, The Raid en Kofara. De kamers komen uit `STAD_23`, dus een wijziging daar geldt ook hier (zie `notities/kamers.md`).
 
 Stad 29: The cellar of Kofara (`STAD_29`): de hof van Stad 24, maar je begint onder aan de trap van de kelder, en die heeft het nieuwe beeld met de gesprekken en de rat (zie "De nieuwe kelder" in `notities/verfhof.md`). Stad 24 houdt de oude.
@@ -114,6 +124,10 @@ Stad 29: The cellar of Kofara (`STAD_29`): de hof van Stad 24, maar je begint on
 Stad 30: Bitter Medicine (`STAD_30`): groot Kofara van Stad 26 met de eerste quest. Bibi Shani staat op straat en vraagt je een slang te zoeken; ook het nieuwe Kill Book en questlog zie je hier (zie `notities/quests.md`).
 
 Stad 31: The cellar of the Water Court (`STAD_31`): de straat van Stad 21, maar je begint onder aan de trap van de waterkelder, met een deur naar Duka, een waterval achter drie bogen en een poort (zie "De waterkelder" in `notities/kelder-voor.md`).
+
+Stad 33: Five Lives (`STAD_33`): de onderwijk van Ishmul. Een takel brengt je van de straat naar een gewelf met drie looplagen, en een kuil; nu alleen om rond te lopen, zonder vijanden (zie `notities/fivelives.md`).
+
+Stad 38: Five Lives, second version (`STAD_38`): dezelfde wijk, verbeterd na Toms eerste rondgang (`FL_2`, zie `notities/fivelives.md`).
 
 ## Episode Baboon tests
 

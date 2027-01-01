@@ -3,9 +3,9 @@
 Stand 14-12-2026. **In het spel**: aanbouw 2 (driehoekjesband) met de dichte kelder ervoor staat in de Water Court van
 Ishmul, rechts tegen het losse huis (gevel 3), in een nieuw stuk tussen dat huis en de stenen brug (de Water Court is daarvoor
 400 langer gemaakt, zie `notities/multiplayer.md`). De kelder is dicht. Alleen de designer (de rol in de testers-Sheet,
-`ppDesigner`) ziet er een E en gaat erin, naar een eenvoudige kamer ver van de straat (`WC.kelder`, -27000 tot -29200);
-de deur rechts in die kamer brengt hem met E terug voor de kelder, en de boogdeur ernaast (op verzoek, 14-12-2026) met E
-naar de winkel van Duka, direct voor de toonbank (een boog met `kamer: 'duka_huis'`: daar opent E de winkel). Voor de anderen is er geen E, en wie in de kamer is
+`ppDesigner`) ziet er een E. Erachter ligt sinds 1-1-2027 de waterkelder (`WKEL`, hieronder; eerst een kale kamer), ver van de
+straat (`WC.kelder`): boven aan de trap brengt E hem terug voor de kelder, en de houten deur met E naar de winkel van Duka, direct
+voor de toonbank. Voor de anderen is er geen E, en wie in de kamer is
 staat voor hen uit beeld (zoals in de winkel). De open stand zit nog niet in het spel.
 
 ## Het teken: de kelder open voor iedereen
@@ -67,11 +67,20 @@ en de kamer erachter (zonder boog naar Duka: er is geen winkel). Met `proef` (`k
 Proef (17-12-2026, Playwright, als designer): dicht E rammelt en zet het slot, met het teken alleen rammelen, na R dicht en
 geen slot, met het teken erin (geen E in beeld), in de kamer, met de deur terug; geen 404.
 
-## De waterkelder (`WKEL`, namen met `wkel`; Stad 31)
+## De waterkelder (`WKEL`, namen met `wkel`; Ishmul en Stad 31)
 
 Tom, 01-01-2027: de kale kamer achter de kelder in de stijl van de nieuwe kelder van Kofara. Hij koos de waterkelder, en daarna de rechte houten deur en het
-donkere water ("A, B, maar wel mooi stromend water. maak maar een test level"). Staat alleen in **Stad 31: The cellar of the Water Court** (`STAD_31`,
-City tests, Ishmul); de kamer in Ishmul (`WC.kelder`) en Stad 21 zijn niet veranderd. Wacht op Toms oordeel na het spelen.
+donkere water ("A, B, maar wel mooi stromend water. maak maar een test level"). Eerst alleen in **Stad 31: The cellar of the Water Court** (`STAD_31`,
+City tests, Ishmul), en sinds dezelfde dag in Ishmul zelf ("ok hij mag live in the ishmul map"): `lv.waterKelder` in `MP_ISHMUL_LEVEL`, dus ook in
+de maps die er een kopie van zijn (The Caravan, The Heist, The Arena). Stad 21 houdt de kale kamer.
+
+- **In Ishmul blijft hij geheim**: alles van het teken en het slot hierboven geldt nog, zonder E in beeld (`kvoorEBij`). In Stad 31 staat hij altijd open
+  (`kelderVoor.open`), met de drie testknoppen; die zijn er alleen daar (`waterKelder.start`).
+- **Het uur** (`vhnUurI`): in Ishmul volgt het licht in het trapgat de map: overdag wit, 's avonds oranje, 's nachts blauw en donker (`VHN.uur`, dezelfde kleuren als de
+  kelder van Kofara), ook op de trapwand (`vhnVoorUur`) en op wie er staat. De lamp en het water blijven gelijk. In Stad 31 is het altijd dag.
+- **Samen**: een plek in de kelder gaat in Amir over de lijn (`vk` in `vhNetStand`), dus je ziet de ander bij dezelfde boog, ook als zijn scherm een andere maat
+  heeft. De fakkel gaat voor iedereen aan (`vhf`) en is bij elk bezoek weer uit (`wcOpen`). De schim, het lichtje en de vleermuis ziet ieder voor zich. Is er nog
+  iemand beneden, dan wacht de ronde op hem, net als bij de winkel (`wcHostStap`).
 
 - **Van de trap naar links**: de deur naar Duka (E, `WKEL.duka`, zoals de boog in Ishmul voor de toonbank), de lamp, drie bogen met een waterhal erachter waar
   het water van de fontein in valt, een fakkel, en een poort met een hek ervoor (dicht en zwart, zoals in Kofara).
@@ -87,11 +96,41 @@ City tests, Ishmul); de kamer in Ishmul (`WC.kelder`) en Stad 21 zijn niet veran
   drie doorzichtige lussen van de havenclip over elkaar, te traag: een blauwe brij. Nu valt het water echt (`wkvLaag`: elke beeldregel is water van een ander
   moment, met de vaart `val.v0` en `val.g`), springen in de voet losse halve kronen op die een keer omkrullen en terugvallen (`wkvGolf`), en zijn er schuimkluiten
   (`wkvKluit`) en druppels met een kringetje. `wkvH` kiest per keer, dus je ziet geen herhaling. Alles volgt uit de klok.
+- **De versierde boog en de natte vloer** (`wknTeken`, `wknStap`, `WKEL.nat`; Tom, 01-01-2027: een voorstel voor water in de ruimte en de waterval als blikvanger). De
+  middelste boog is lichte steen met een reiger in de sluitsteen; het water loopt over de rand (`nat.goot`) en blijft als plas staan (`nat.webp`, alleen de natte pixels).
+  Waar Amir erdoor loopt komen kringen en een zacht plonsje. De lamp bij de deur is zwakker, het licht bij de waterval sterker (`WKEL.bron` en in `ish.py` `NAT=n`).
+- **De schim en de vleermuis** (`wksSchim`, `wksBat`, `WKEL.schim`, `WKEL.bat`; Tom, 01-01-2027, tijdelijk). Om de 35 tot 60 s loopt er iemand met een kap door de
+  galerij aan de overkant, om en om naar rechts en naar links. Niemand in het bijzonder: de eerste versie, Martine met een groene nevel, vond Tom te herkenbaar. Het is
+  de wegloop van Kivuli, een kleur donker (`schim.webp`, `bron/scripts/schim.py`). De gang ligt lager, dus je ziet hem vanaf de knie (`schim.rand`), en alleen in de
+  doorkijkjes tussen de pilaren (`schim.gaten`). De vleermuis is die van Ishmul (`VLM`): uit het trapgat onder de balken door en dan door een boog het donker in. Alleen
+  sfeer: iedere speler ziet zijn eigen, en je kunt er niets mee.
+- **Het lichtje achterin** (`wksLicht`, `WKEL.lichtje`; Tom, 01-01-2027: "je ziet dat iets gebeurt maar niet wat"). In het poortje achter de linkerboog steekt soms iemand
+  een licht aan: soms ketst de vonk eerst een of twee keer, dan zie je een kleine schim voor het licht staan (`schim_klein.webp`, `bron/scripts/schim_klein.py`). In 6 van de
+  10 keer draait hij zich om en loopt met het licht weg, anders gaat het in een keer uit. De tijd ertussen is met opzet grillig: 14 tot 120 s, vaker kort dan lang, en nooit
+  als de schim in de galerij loopt.
+- **De knoppen** linksboven (`wksKnopZet`, `wksNu`, alleen in het testlevel, in de kelder): laat de schim rechts, het lichtje links of de vleermuis meteen komen.
+- **De fakkel links is uit** (`WKEL.hoek`; idee van Tom, om mensen op ontdekking te laten gaan). Met E steek je hem aan, met de code van de hoek in Kofara (`vhfAan`,
+  `vhfH` kiest de kelder). `achter.webp` is de muur zonder zijn licht (`FAK=uit` in `ish.py`), `achter_fakkel.webp` hetzelfde stuk met. Hij blijft branden tot een nieuw potje.
+- **Trapgat** (Tom, 01-01-2027: "dit moet mooier"): het plafond hield bij de trap op met een rechte snee. Nu staat er een houten raamwerk omheen, op het eind van de plafondbalk,
+  met een hele balkkop en schaduw op de muur (`bron/scripts/schacht.py`, aangeroepen door `ish.py`; alles uit de bestaande plaat). De trapwand loopt in deze kelder door tot de rand
+  van het beeld (`VKELDER.tot`); hij werd afgeknipt op `VKELDER.r`.
+- **Snelheid** (Tom, 01-01-2027: "waarom word het zo laggy"): de kelder deed ruim 1100 keer `drawImage` per beeld. Het water achter de bogen staat nu op een eigen doek dat 30 keer per
+  seconde ververst (`wkelWaterDoek`, `wkb`) en ertussen met de camera meeschuift; het tekent alleen waar een boog open is (`hal.open`). De waterval loopt in hogere stroken over een
+  verdubbeld beeld (`wkvRolVan`), de plas ververst 30 keer en het vel over de rand 15 keer per seconde. Een doek met `_vers` blijft op de videokaart, ook met `DOEK_CPU`.
+- **Scherpte**: `achter.webp` was twee keer samengeperst. Bewaar hem altijd rechtstreeks uit `ish.py` (kwaliteit 96). Als het spel traag loopt zet Automatisch (`perfTick`) zelf het hele
+  beeld op een lagere resolutie, en dat blijft zo: wazig was dus ook een gevolg van traag.
+- **Over de voorrand** (`wknRand`, `WKEL.rand`): het water van de vloer zakt heel langzaam als een dun vel over de rand de aarde in, met een paar stroompjes en druppels.
+- **Het hek op slot** (`KHEK`, `khekRammel`, `khekTeken`; Tom, 01-01-2027: "dan voelt een speler he, wat is dit"): E voor het hek laat het rammelen met het geluid van
+  het luik buiten (`kvoorRammelKlink`) en een zachte tik ijzer, en het trilt even. Er staat geen E in beeld, alleen de speler zelf merkt het, en het zet niets op slot.
+  Hetzelfde bij het valhek in de kelder van Kofara, behalve zolang Kivuli bij de poort is (`VHP`).
+- **Vooraf klaar** (`wkvBak`, `wkvMaak`): het water wordt in stukjes gemaakt zodra de Water Court open is, anders staat het beeld even stil bij de eerste keer
+  binnenkomen. Gemeten zonder videokaart (1920 breed): de kelder zelf kost per beeld minder dan de straat erboven en dan de winkel van Duka.
 - **Het geluid** (`wkelGeluid`): een lus van `sounds/haven/val.mp3`, harder dichtbij, stil buiten de kelder.
 - **Bouwen**: `bron/scripts/` (`DEUR=R DIM=d python3 ish.py D` geeft achter, water, voor en emmer; `web.py` de twee netten). De paden wijzen naar een werkmap met
-  de Grok-originelen uit `design/stad/verfhof/kelder/nieuw/bron/`. Er is niets nieuws met Grok of ElevenLabs gemaakt.
+  de Grok-originelen uit `design/stad/verfhof/kelder/nieuw/bron/`. De versierde boog en de natte
+  vloer komen uit een Grok-edit (3fc337b3-b216-4946-8e5c-99c9b4bd0c1b, in `bron/`), ingepast met `plak.py`; verder is er niets nieuws gemaakt.
 - **Testen**: `node tools/waterkelder_test.js` (ook `foto <map>`).
-- **Nog te doen voor hij in Ishmul mag**: avond en nacht (nu altijd dag), Co-op, en het slot en het teken van hierboven laten zoals ze zijn.
+  In Ishmul zelf: `node tools/waterkelder_coop_test.js [map]`, en samen `node tools/mptest.js --wc --deel kelder --spelers 2`.
 
 ## In de code (`KVOOR`)
 

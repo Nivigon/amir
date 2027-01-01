@@ -1224,8 +1224,8 @@ Een fontein voor het plein staat bij het water, als `wateren: [{k: 'fontein', x}
 
 `POORT_DIEP`, `poortDiepLaad`, `poortDiepKlaar`, `poortDiepTeken`, `poortDiepVoet`, `poortDiepHek`, `poortDiepMuur`, `poortDiepRand`, `tools/poort_diep_bak.py`
 
-Een pleinpoort met `diep: true` (nu alleen die van de Water Court, in `MP_ISHMUL_LEVEL`; de levels die daar een kopie van zijn
-krijgen hem mee) is geen plat plaatje maar bestaat uit lagen in `design/stad/poort_diep/` (01-01-2027, op verzoek). Zonder `diep`, of zolang
+Een pleinpoort met `diep: true` (die van de Water Court, in `MP_ISHMUL_LEVEL`, en die van de haven, in `STAD_27`; de levels
+die daar een kopie van zijn, zoals Stad 32, krijgen hem mee) is geen plat plaatje maar bestaat uit lagen in `design/stad/poort_diep/` (01-01-2027, op verzoek). Zonder `diep`, of zolang
 de plaatjes laden, staat er de gewone poort. Van achter naar voren:
 
 1. de straat achter de poort (`straat.webp`);
@@ -1237,7 +1237,7 @@ de plaatjes laden, staat er de gewone poort. Van achter naar voren:
 
 **De voet.** De straat (`drawClimb`) ligt over de onderkant van alles op het gevelvlak. Bij de oude poort zat de voet daardoor
 verstopt en leek hij achter de straat te zweven. De diepe poort staat `op` hoger, en `poortDiepVoet` tekent na de straat de voeten
-van de torens nog een keer, met hun schaduw op de stenen. De tuinmuur links sluit aan via `TEGENPOORT.voetDiep` en `poortDiepRand`.
+van de torens nog een keer, met hun schaduw op de stenen. De haven tekent zijn eigen straat (`hvTeken`): daar is de ophoging `haven` in plaats van `op`. De tuinmuur links sluit aan via `TEGENPOORT.voetDiep` en `poortDiepRand`.
 
 De kleur van de platen is al die van het witte zand van Ishmul (`tint: 'wit'`): in een stad met een andere tint moet hij opnieuw gebakken
 worden. Nagemeten op 01-01-2027: niet trager dan de oude poort.

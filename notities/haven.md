@@ -8,7 +8,7 @@
 - **De platen.** `tools/haven_ishmul_bak.py` bakt `design/stad/haven/ishmul/` uit de okeren platen. Zolang `hvWit` aan staat (elk level met `verfhof.haven`) pakt `vhIm` de witte plaat uit `HV_ISHMUL`; de straat komt
   uit `tint_wit/`. Een ander level krijgt gewoon zijn oker terug (`vhLaadLevel`). Een nieuwe okeren plaat in de haven: zet hem in het script en in `HV_ISHMUL`.
 - **Het paleis** staat in de verte (`HAVEN.verte.paleis`), dekkend gebakken met de kleur van de lucht: door een doorzichtig paleis scheen de zon heen. De bomen op de overkant zitten in `oever.webp`.
-- **De vaarweg** (Tom, 31-12-2026: "het water moet in design wel een weg hebben om op het kanaal te komen"): links van de boot gaat de overkant open en loopt het water onder een brug door het kanaal op. Ook gebakken in `oever.webp` (`vaarweg`, `VAARWEG`).
+- **De vaarweg** (Tom, 31-12-2026: "het water moet in design wel een weg hebben om op het kanaal te komen"): links van de boot gaat de overkant open en loopt het water onder een brug door het kanaal op. Ook gebakken in `oever.webp` (`vaarweg`, `VAARWEG`). De brug heeft aan beide kanten een oprit die tot op het zand doorloopt (`opritten`); eerst was hij recht afgesneden en leek hij te zweven (Tom, 1-1-2027). Geldt voor Stad 27, 32 en 36.
 - **Het groen** (`HV_GROEN`, `hvGroen`) is soberder dan in de Water Court: twee bomen, een paar potten, bougainville. De boom op de hoek staat voor de balen, alleen zijn donkere aarde ligt erachter (Tom, 31-12-2026): `HV_STAM` is de omtrek van de stam in de aarde, vast aan de boom.
 - **De pijler** (`hvPijler`) staat op de naad tussen de muur en de aarde, links en rechts. De zwarte voorlaag alleen onderin: die schuift met de camera mee en dekt een naad maar op een plek af.
 - **De witte vogels** (`KOE.plek.haven`, `KOE_HAVEN`): vijf van de zes plekken bezet, dus hier wel een paar tegelijk in beeld (notities/koereiger.md). Twee vliegen af en toe laag over het water (`hvVogels`). Niet 's nachts.
@@ -16,7 +16,7 @@
 
 ## Wat er staat, van links naar rechts
 
-De stadspoort met een wacht, een kraam, het pakhuis met een galerij, een rechte muur met een luifel en een opstapje omlaag, de lage steiger met de vrachtboot erachter, de kade met de
+De stadspoort (die met diepte, `POORT_DIEP` in notities/stad.md) met een wacht, een kraam, het pakhuis met een galerij, een rechte muur met een luifel en een opstapje omlaag, de lage steiger met de vrachtboot erachter, de kade met de
 watermolen (het rad draait door een gleuf in de kade), en rechts weer een rechte muur met een luifel, met een watergleuf in de kade.
 
 - **Hoogtes.** Drie loopvlakken: de galerij, de straat en de kade, en de steiger (net zo laag als de hofvloer van The Dye Yard). De steiger is
@@ -126,6 +126,28 @@ watermolen (het rad draait door een gleuf in de kade), en rechts weer een rechte
 - **Doffe klanken door de muur** (Tom, 31-12-2026, `HV_DOF`): wie bij het rad staat hoort heel zacht zijn slagen, vuur en grondklap, en een plof als hij na een sprong landt,
   zodat hij je kan lokken. Ook het aansteken van de fakkel bij de flex klinkt dof. Geen voetstappen. De emotes (flex, Rosa Jihad Bomber) zijn buiten niet te zien. Wie erin zit meldt het (`hvDofStap`, bericht `hvd`), wie buiten staat speelt het door een laagdoorlaatfilter (`hvDof`).
 
+## De haven met de kraan (Stad 32)
+
+**Status (01-01-2027): testlevel, wacht op Toms oordeel.** `STAD_32` is een kopie van `STAD_27` met `verfhof.kraan: true` (`hvKr()`), zodat Stad 27 blijft zoals hij is (Tom: "ik wil ze even separaat hebben").
+
+- **De boot is geen vloer meer.** Vloeren met `'boot'` achteraan in `HAVEN.vloeren` vallen weg (`hvVloeren`), net als de afgebogen kaderand, de pijltjes en de blauwe kist. Van de kade val je op de steiger; een vijand springt (`HV_SPRONG.af`).
+- **De knop `Boat`** (`hkRoep`) laat de boot komen met twee ladingen van drie (`HV_KRAAN.lading`). `HK.boot` is waar de boot is (weg, komt, er, gaat), `HK.fase` wat de kraan doet (`hkStap`: naarboot, zak, op, hijs, draai, los, af, terug).
+  Varend wordt de boot eerder getekend, zodat hij achter het pakhuis vandaan komt (`hkBoot`). `Clear` haalt iedereen weg en stuurt de boot weg.
+- **Het platform legt aan tegen de rand**, met de vloeren gelijk: achter de steiger of links tegen de kade. De eerste lading gaat naar de laag waar Amir staat, de tweede naar de andere.
+- **Wie meelift** is een gewone vijand met `s.hvR`: `hvSprong` geeft hem aan `hkRijdt` (geen gedrag, niet te raken, geen balkje, niet in gevechtshouding) en `hkZet` zet hem na alle andere stappen op zijn plek. Eraf gelopen (`hkLoopAf`) is hij een gewone vijand.
+- **De kraan** (`HV_KRAAN`, `hkKraan`, `hkPlatform`) staat op de lijn van de molenmuur, je loopt ervoor langs. Draaien is platdrukken: `HK.c` is hoe ver de arm naar links staat. Port Sikitu (Stad 34) gebruikt dezelfde functies met eigen maten (`SPOST.kraan`).
+- **De bakken van het rad** zijn hier dicht zolang er een vijand leeft of de boot met vijanden onderweg is (`hkDicht`).
+- Het geluid is dat van de lift (`takelen.mp3`), harder naarmate je dichterbij bent.
+
+## De kraan bij de molen en de zoomknoppen (Stad 36)
+
+**Status (01-01-2027): testlevel, wacht op Toms oordeel.** `STAD_36` is een kopie van Stad 32 met `verfhof.kraan: 2` (`hkTwee()`); boot, ladingen en vijanden zijn gelijk, alleen de kraan is anders. Stad 32 en Port Sikitu houden de oude.
+
+- **Het waterrad is de blikvanger, de kraan niet.** Een dikke paal met een tweede rad op de molenmuur vond Tom te veel aandacht trekken. Nu staat de slanke mast op de kade, net achter de linkerhoek van de toren (Tom: "half erachter, precies op de rand van dit gebouw", daarna "nog een tikje naar links"). `hkKraan2` tekent hem voor de molen getekend wordt, dus de toren dekt zijn rechterrand en het eind van de balk af. Verder naar links dan `mast.x` 23,26 zie je een kier lucht ertussen. Op zijn plek staat hier geen vuurmand.
+- **Niets wordt platgedrukt**: een kat (`hkKat2`, `hk2Kat`) rijdt over een vaste balk, zijn wielen en katrollen draaien mee met de weg die ze afleggen, en de touwen lopen naar de toren, waar het rad ze trekt. Het platform slingert na (`hkSlinger`).
+- De kat kan niet tot de punt: `hkNieuw` zet daarom `HV_KRAAN.hang.y` en `HV_KRAAN.boot.c` per level.
+- **De knoppen `Zoom out` en `Zoom in`** (`hvZoom`, `hvZoomStap`) gaan in vijf standen tot 0,36 van de gewone zoom; `hvZoomMaat` zit in `viewZoom`, en `hvZoomKijk` schuift de kade omhoog in beeld. Alleen in dit testlevel, om te kijken: in een gewoon level mag niemand meer of minder van de map zien.
+
 ## Assets
 
 `python3 tools/haven_bak.py` maakt alles in `design/stad/haven/` uit de zes Grok-platen in `bron/` en stukken van The Dye Yard (of een deel: `gebouwen`, `boot`,
@@ -135,7 +157,7 @@ Een spelbeeld van Kofara als enige referentie gaf Grok meteen de goede stijl. Vo
 
 ## Nakijken
 
-`node tools/haven_test.js` (of een deel: `lopen`, `springen`, `boot`, `geluid`, `deuren`, `geheim`, `mwenge`), en `node tools/haven_test.js foto <map>` voor schermbeelden bij dag, avond en nacht.
+`node tools/haven_test.js` (of een deel: `lopen`, `springen`, `boot`, `geluid`, `deuren`, `geheim`, `mwenge`, `kraan` voor Stad 32 en `kraan2` voor Stad 36), en `node tools/haven_test.js foto <map>` voor schermbeelden bij dag, avond en nacht.
 De maten van de hof zijn gedeeld: draai na een wijziging aan `vh`-functies ook `tools/verfhof_test.js`.
 
 ## Het geluid van het rad

@@ -63,14 +63,14 @@ const post = d => vm.runInContext('doPost', gas.vm)({ postData: { contents: d } 
   const vol = await p.evaluate(() => { const g = 'x'.repeat(1.5e6); noteRijZet([1, 2, 3, 4, 5].map(i => ({ nid: 'v' + i, tekst: 't' + i, foto: g }))); const r = noteRij(); noteRijZet([]); return [r.length, r.filter(q => q.foto).length, r[0].tekst]; });
   zeg(vol[0] === 5 && vol[1] > 0 && vol[1] < 5, 'een volle wachtrij: alle teksten blijven, de oudste foto valt eraf', vol);
   dicht = false; oud = false; gas.stuk = false;
-  // de auto-run rent door terwijl je typt (T en Shift+T), ook sprintend; een treffer stopt hem
+  // alleen spelend staat het spel stil terwijl je typt (T en Shift+T); de auto-run, ook sprintend, gaat daarna vanzelf verder
   await p.evaluate(() => { toMenu(); startSandbox(); });
   await p.waitForFunction(() => !laadWacht && running, null, { timeout: 90000 }); await p.waitForTimeout(500);
   const ren = () => p.evaluate(() => ({ ren: autoRen, sprint: autoSprint && !!keys.Shift, open: noteEl.classList.contains('on'), x: Math.round(world) }));
   for (const [aan, toets] of [['n', 't'], ['Shift+N', 'Shift+T']]){
     await p.evaluate(() => autoRenUit()); await p.keyboard.press(aan); await p.keyboard.press(toets); const v0 = await ren();
     await p.keyboard.type('nand'); await p.waitForTimeout(400); const v1 = await ren(); await p.evaluate(() => { noteEl.querySelector('textarea').value = ''; }); await p.keyboard.press('Escape'); await p.waitForTimeout(200); const v2 = await ren();
-    zeg(v0.open && v1.ren && v1.sprint === (aan !== 'n') && Math.abs(v1.x - v0.x) > 30 && !v2.open && v2.ren && Math.abs(v2.x - v1.x) > 10, 'auto-run (' + aan + ') rent door bij ' + toets, [v0, v1, v2]);
+    zeg(v0.open && v1.ren && v1.sprint === (aan !== 'n') && v1.x === v0.x && !v2.open && v2.ren && Math.abs(v2.x - v1.x) > 10, 'auto-run (' + aan + ') wacht bij ' + toets + ' en rent daarna door', [v0, v1, v2]);
   }
   await p.keyboard.press('t'); await p.evaluate(() => { hurt = 0.4; }); await p.waitForTimeout(150); v = await ren(); zeg(v.open && !v.ren, 'een treffer stopt hem, het vak blijft open', v); await p.keyboard.press('Escape');
   // een tester: het potloodje en T wel, de teller niet, en zijn naam voor de tekst

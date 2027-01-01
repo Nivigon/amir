@@ -2,14 +2,14 @@
 // balen, kajuit, kade, de kraam op naar de galerij, alle deuren (pakhuis en molen, elk met twee), het tandrad dat het water stopt, een
 // ander venster, een worp op de steiger, en aan boord (links dicht, rechts eraf over de balen, van de kade erin, vijanden). Fouten in de console en 404's tellen mee. Zie notities/haven.md.
 //
-//   node tools/haven_test.js                alles, of een deel: lopen, springen, boot, geluid, deuren, geheim, mwenge, vogels (naast elkaar gaat sneller)
+//   node tools/haven_test.js                alles, of een deel: lopen, springen, boot, geluid, deuren, geheim, mwenge, vogels, kraan (Stad 32) (naast elkaar gaat sneller)
 //   node tools/haven_test.js foto <map>     schermbeelden van 1920x1080: vijf plekken bij dag, en de molen bij avond en nacht
 const fs = require('fs'), path = require('path'), http = require('http'), { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..'), deel = process.argv[2] || 'alles', map = process.argv[3] || '.';
 const T = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.mp3': 'audio/mpeg' };
 let mis = 0;
 const zeg = (ok, naam, uit) => { if (!ok) mis++; console.log((ok ? 'OK    ' : 'FOUT  ') + naam + (uit ? '  ' + JSON.stringify(uit) : '')); };
-async function start(w, h, wapen){
+async function start(w, h, wapen, lv = 'STAD_27'){
   const s = http.createServer((q, r) => { const p = path.join(ROOT, decodeURIComponent(q.url.split('?')[0]));
     if (!p.startsWith(ROOT)){ r.writeHead(403); return r.end(); }
     fs.readFile(p, (e, d) => { if (e){ r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': T[path.extname(p)] || 'application/octet-stream' }); r.end(d); }); });
@@ -19,13 +19,42 @@ async function start(w, h, wapen){
   p.on('response', r => { if (r.status() >= 400 && r.url().startsWith(eigen)) fout.push(r.status() + ' ' + r.url().slice(eigen.length)); });
   await p.goto(eigen + '/index.html');
   await p.waitForFunction(() => typeof setLevel === 'function' && typeof STAD_LEVELS !== 'undefined', null, { timeout: 120000 }); await p.waitForTimeout(1500);
-  await p.evaluate(w => { setLevel(STAD_LEVELS.indexOf(STAD_27), STAD_LEVELS); if (w){ duoKeuze.wapen = w; wapenKeuzeLevel(STAD_27); } beginPlay('medium'); }, wapen);
+  await p.evaluate(([w, lv]) => { const L = lv === 'STAD_32' ? STAD_32 : lv === 'STAD_36' ? STAD_36 : STAD_27; setLevel(STAD_LEVELS.indexOf(L), STAD_LEVELS); if (w){ duoKeuze.wapen = w; wapenKeuzeLevel(L); } beginPlay('medium'); }, [wapen, lv]);
   await p.waitForFunction(() => running && !laadWacht && vhStartLv === level, null, { timeout: 90000 }); await p.waitForTimeout(600);
   return { p, K: p.keyboard, fout, stop: async () => { fout.push(...await p.evaluate(() => [...FOUT_GEZIEN])); zeg(!fout.length, 'geen fouten of 404', fout.slice(0, 5)); await b.close(); s.close(); },
     // op plek a (Amir van het ontwerp, 0 tot 33), met zijn voeten op y (0,21 is de straat, 2,148 de steiger)
     zet: (a, y, kijk) => p.evaluate(([a, y, kijk]) => { world = vhX(a - HAVEN.nul); ph = (HAVEN.straat - y) * CHAR_H; vhNeer = false; vhVg = null; camFloor = ph;
       onGround = true; pvh = 0; jump = null; camEase = null; camVast = true; vhCamZet = true; if (kijk) facing = kijk; }, [a, y, kijk]),
     waar: () => p.evaluate(() => ({ a: +(vhA(world) + HAVEN.nul).toFixed(2), y: +(HAVEN.straat - ph / CHAR_H).toFixed(2), og: onGround })) };
+}
+// Stad 32: de kraan (HV_KRAAN). De boot komt, eerste lading naar waar Amir staat, de tweede naar de andere laag, de boot vaart weg, en alles kan nog een keer
+async function kraan(lv = 'STAD_32'){
+  const g = await start(800, 450, 'vuur', lv), { p, K } = g, op = (f, a, t = 20000) => p.waitForFunction(f, a, { timeout: t, polling: 30 }).then(() => true, () => false);
+  await p.evaluate(() => { window.hurtPlayer = () => {}; });
+  zeg(await p.evaluate(() => hvKr() && HK.boot === 'weg' && hvGOpen().length > 0 && getComputedStyle(document.getElementById('havenkraan0')).display !== 'none'), 'de boot is weg, de knop staat er, de bakken zijn open');
+  { const uit = await p.evaluate(() => getComputedStyle(document.getElementById('havenkraan2')).display === 'none' && hvZoomMaat() === 1); zeg(uit === (lv === 'STAD_32'), lv === 'STAD_32' ? 'geen zoomknoppen in Stad 32' : 'de zoomknoppen staan er');
+    if (!uit){ const z0 = await p.evaluate(() => viewZoom()); for (let i = 0; i < 6; i++) await p.click('#havenkraan2'); const ver = await op(z => Math.abs(viewZoom() / z - 0.36) < 0.01, z0); for (let i = 0; i < 6; i++) await p.click('#havenkraan3'); zeg(ver && await op(z => Math.abs(viewZoom() / z - 1) < 0.01, z0), 'Zoom out tot 0,36 en Zoom in weer terug'); } }
+  await g.zet(23.2, 0.21, -1); await K.down('ArrowLeft'); await op(() => vhA(world) + HAVEN.nul < 21.9); await K.up('ArrowLeft'); await op(() => onGround && !jump); await p.waitForTimeout(400); { const w = await g.waar(); zeg(w.og && Math.abs(w.y - 2.148) < 0.03, 'van de kade val je op de steiger, niet op een boot', w); }
+  await g.zet(16, 2.148, 1); await p.click('#havenkraan0');
+  zeg(await p.evaluate(() => HK.boot === 'komt' && HK.mens.length === 6 && hvGOpen().length === 0), 'de boot komt met zes vijanden, de bakken zijn dicht');
+  await p.evaluate(() => { window.hkFout = []; window.hkTel = setInterval(() => { for (const s of HK.mens){ const y = HAVEN.straat - s.base / CHAR_H; if (!(y > -1.4 && y < 2.2) || !['idle', 'run', 'loop'].includes(s.state)) hkFout.push([s.state, y]); } }, 50); });
+  zeg(await op(() => HK.fase === 'af' && HK.naar === 'steiger'), 'de eerste lading gaat naar de steiger, waar Amir staat');
+  zeg(await op(() => bandieten.filter(s => !s.hvR).length === 2 && kruisbogen.length === 1 && !kruisbogen[0].hvR && Math.abs(kruisbogen[0].base - vhHofH()) < 6), 'alle drie staan op de steiger en hebben hun balkje terug', await p.evaluate(() => bandieten.concat(kruisbogen).filter(s => !s.hvR).map(s => [s.state, Math.round(s.base), s.hpBalk])));
+  zeg(await op(() => HK.fase === 'af' && HK.naar === 'kade', null, 25000), 'de tweede lading gaat naar de kade');
+  zeg(await op(() => HK.mens.length === 0) && await op(() => HK.boot === 'weg' && HK.fase === 'rust'), 'iedereen is eraf en de boot is weg');
+  zeg(await op(() => [...bandieten, ...schildmannen].filter(s => Math.abs(s.base - vhHofH()) < 6).length === 5), 'wie op de kade staat springt naar de steiger, achter Amir aan', await p.evaluate(() => [...bandieten, ...schildmannen].map(s => [s.state, +(vhA(s.x) + HAVEN.nul).toFixed(1), Math.round(s.base)])));
+  zeg(await p.evaluate(() => { clearInterval(hkTel); return hkFout.length === 0; }), 'op de boot en het platform valt of vecht niemand', await p.evaluate(() => hkFout.slice(0, 4)));
+  await p.click('#havenkraan1'); zeg(await p.evaluate(() => !bandieten.length && hvGOpen().length > 0), 'Clear haalt ze weg en de bakken gaan weer open');
+  await g.zet(26, 0.21, -1); await p.click('#havenkraan0'); zeg(await op(() => HK.fase === 'af' && HK.naar === 'kade'), 'nog een keer, nu met Amir op de kade: daar legt hij eerst aan');
+  await p.click('#havenkraan1'); zeg(await op(() => HK.boot === 'weg' && HK.fase === 'rust' && !HK.mens.length), 'Clear halverwege: de boot vaart weg en de kraan hangt weer stil');
+  await p.click('#havenkraan0'); await p.waitForTimeout(3000); await p.evaluate(() => { setLevel(STAD_LEVELS.indexOf(STAD_27), STAD_LEVELS); beginPlay('medium'); }); await op(() => running && !laadWacht && vhStartLv === level); await p.waitForTimeout(500);
+  zeg(await p.evaluate(() => !hvKr() && HK.boot === 'weg' && hvVloeren().length === HAVEN.vloeren.length && getComputedStyle(document.getElementById('havenkraan0')).display === 'none'), 'terug in Stad 27: de gewone boot en vloeren, geen kraan');
+  if (lv === 'STAD_36') return g.stop();
+  // het mapje in City tests
+  const zicht = () => p.evaluate(() => [...document.querySelectorAll('#cardsStad .kaartgroep:not(.weg) .card')].map(c => STAD_LEVELS[c.dataset.idx].name));
+  await p.evaluate(() => { showMenu('menuStad'); stadToon('Ishmul'); }); const a = await zicht(); await p.evaluate(() => document.querySelector('.mapjes [data-plek="Ishmul Harbour"]').click()); const b = await zicht();
+  await p.evaluate(() => document.getElementById('btnStadTerug').click()); const c = await zicht(); zeg(!a.some(n => /Harbour/.test(n)) && b.length === 3 && b.every(n => /Harbour/.test(n)) && c.length === a.length, 'het mapje Ishmul Harbour met drie levels, en Back gaat naar Ishmul', b);
+  await g.stop();
 }
 async function lopen(){
   const g = await start(800, 450), { p, K } = g, op = (f, a) => p.waitForFunction(f, a, { timeout: 14000, polling: 16 }).then(() => true, () => false);
@@ -280,4 +309,4 @@ async function overloop(){
   zeg(r.lijven >= wie, 'vanuit de geheime ruimte zie je de vijanden buiten', r); zeg(r.kwijt, 'en zij zijn je daar kwijt'); zeg(Math.abs(r.hoogte[2] - 2.148) < 0.03, 'wie voor de ruimte langs staat zakt er niet in', r.hoogte);
   await g.stop();
 }
-(async () => { if (deel === 'foto') await foto(); else for (const [n, f] of Object.entries({ lopen, springen, overloop, boot, geluid, deuren, geheim, mwenge, vogels })) if (deel === 'alles' || deel === n) await f(); console.log(mis ? mis + ' fout' : 'alles goed'); process.exit(mis ? 1 : 0); })();
+(async () => { if (deel === 'foto') await foto(); else for (const [n, f] of Object.entries({ lopen, springen, overloop, boot, geluid, deuren, geheim, mwenge, vogels, kraan, kraan2: () => kraan('STAD_36') })) if (deel === 'alles' || deel === n) await f(); console.log(mis ? mis + ' fout' : 'alles goed'); process.exit(mis ? 1 : 0); })();
