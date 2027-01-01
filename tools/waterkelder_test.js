@@ -26,7 +26,9 @@ let mis = 0; const zeg = (ok, naam, uit) => { if (!ok) mis++; console.log((ok ? 
     zeg(await tot(() => wkelKl.lus && wkelKl.lus.g.gain.value > 0.03), 'de waterval klinkt', await p.evaluate(() => wkelKl.lus && +wkelKl.lus.g.gain.value.toFixed(3)));
     await zet(6.7); await p.waitForTimeout(900); const dicht = await p.evaluate(() => wkelKl.lus ? wkelKl.lus.g.gain.value : 0); await zet(1.9); await p.waitForTimeout(900); const ver = await p.evaluate(() => wkelKl.lus ? wkelKl.lus.g.gain.value : 0);
     zeg(dicht > ver * 2, 'dichtbij harder dan bij de poort', [+dicht.toFixed(2), +ver.toFixed(2)]);
-    zeg(await p.evaluate(() => binnenEBij() === null), 'geen E bij het hek');
+    await zet(2.3); await p.waitForTimeout(300); zeg(await p.evaluate(() => { const E = binnenEBij(); return !!E && E.soort === 'hekrammel' && E.verstopt; }), 'bij het hek: geen E in beeld');
+    await p.evaluate(() => { window.snd = []; const o = kvoorRammelSnd; for (const a of o){ const q = a.play; a.play = function(){ snd.push('rammel'); return q.call(a); }; } const b = banStemSpeel; banStemSpeel = (k, v) => { if (k === kooiHitSnd) snd.push('ijzer'); return b(k, v); }; });
+    await K.press('e'); zeg(await p.evaluate(() => (performance.now() - khekT) / 1000 < KHEK.tril + 0.3 && snd.join() === 'rammel,ijzer' && vhkNu() && !stadTrapFade && !kvoorSlot()), 'maar E laat het rammelen, en verder verandert er niets', await p.evaluate(() => snd));
     await zet(7.9); await p.waitForTimeout(300); for (const k of ['schim', 'licht', 'bat']) await p.click('#kelderleven [data-k=' + k + ']'); await p.waitForTimeout(700);
     zeg(await p.evaluate(() => !!wks.s && wks.s.d === -1 && !!wks.k && !!wks.b), 'de drie knoppen: de schim, het lichtje en de vleermuis komen meteen');
     if (process.env.FOTO_KNOP) await p.screenshot({ path: process.env.FOTO_KNOP });
