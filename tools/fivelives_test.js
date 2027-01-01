@@ -54,6 +54,7 @@ let mis = 0; const zeg = (ok, naam, uit) => { if (!ok) mis++; console.log((ok ? 
     }
     if (d(2)){
     await tot(() => flT.fase === 'onder' || flT.fase === 'vloer', 12000); await wacht(200);
+    await ev(() => { level.fiveLives.vechten = false; }); await wacht(250);
     zeg(await ev(() => { flKnop('bandiet'); flKnop('ronde'); return !flRonde && !flVijanden().length && flKnoppen.length === 2; }), 'alleen rondlopen: geen vijanden en geen rondes');
     await tot(() => flT.fase === 'vloer'); // het luik en de kuil
     await zet(7.5, 0); zeg(await tot(() => flT.fase === 'onder', 9000), 'de lege takel zakt de kuil in');

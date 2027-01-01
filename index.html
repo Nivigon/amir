@@ -12978,7 +12978,7 @@ const STAD_33 = {
   tint: 'wit', lagen: 'stad_dag', start: -4000, rechtsWall: 4000,     // de randen houdt FL zelf (flStap)
   view: 0.8, hpBalk: true, zicht: true, sneak: true, camera: true, rand: true, speerInHand: true, slangEenKlap: true, hyOmkeer: true,
   vredig: true, geenEinde: true, dakRand: true, doorval: true,
-  fiveLives: { x: -6000 },                          // vechten: true zet de vijanden en de rondes aan (nu alleen om rond te lopen, Tom, 01-01-2027)
+  fiveLives: { x: -6000 },                          // vechten: true zet de vijanden en de rondes aan (in Stad 38 wel; hier alleen rondlopen, Tom, 01-01-2027)
   dierkooien: [ { x: -3000, maat: 'hoog', dier: 'hyena', doek: 'half', open: 'zegel', id: 'fl', deur: 'l' } ],
   stad: { paleis: 40000, seed: 1932, gevels: [], lucht: { wolken: true, vogels: 'wit', gloed: true } },
   rocks: [], gaps: [], ledges: [], village: [], npcs: [], water: [], thickets: [], props: [],
@@ -12986,7 +12986,7 @@ const STAD_33 = {
   cliffs: [ {x: -100000} ], ends: [], tips: []
 };
 // Stad 38 (Tom, 01-01-2027: "zet live in nieuw test level"): dezelfde wijk, verbeterd na zijn eerste rondgang (plan 2, FL_2)
-const STAD_38 = { name: 'Stad 38: Five Lives, second version', locatie: 'Five Lives tests', vredig: true, geenEinde: true, fiveLives: { x: -6000, plan: 2 } };
+const STAD_38 = { name: 'Stad 38: Five Lives, second version', locatie: 'Five Lives tests', vredig: true, geenEinde: true, fiveLives: { x: -6000, plan: 2, vechten: true } };
 for (const k in STAD_33) if (!(k in STAD_38)) STAD_38[k] = JSON.parse(JSON.stringify(STAD_33[k]));
 // Stad 34 (Tom, 01-01-2027): de smokkelvoorpost bij Ishmul, een klein haventje tussen de bergen en de natuur. Ontwerp A uit ronde 6: de bergwand met
 // twee holen, de uitkijktoren, het pakhuis, het winkeltje, de kraan met de hendel en het boothuis (SPOST, notities/smokkelpost.md).
@@ -76336,6 +76336,7 @@ const FL_2 = { ...FL_1,
   fakkels: [[-0.52, -0.43], [1.66, -0.5], [7.58, -1.48], [12.68, -1.48], [16.58, -2.38]],   // het plaatje is breder dan de fakkel: de vlam zelf zit 0,13 links van x
   in: { ...FL_1.in, links: { a: -3.5, h: 0 }, rechts: { a: 21.07, h: 0 }, huis: { a: 14.45, h: 0, gat: [14.2, 14.7, -0.99, 0] }, bovenR: { a: 14.6, h: 3.12, gat: [14.28, 14.93, -3.96, -3.13] },
     doekL: { a: 1.65, h: 1.65, doek: [1.1, 1.65, 2.2] }, doekR: { a: 18.7, h: 1.65, doek: [18.3, 18.7, 19.1] } },   // achter het rode en het blauwe doek klimmen ze het dak op (flDoekStap); doek: de plekken
+  rek: 12.9, tonnen: [[-1.3], [2.35], [7.6], [13], [19.95], [1.2, 1.65], [6.9, 3.12], [12.2, 3.12]],   // Survival: het speerrek, en waar een ton kan staan (x en het dak)
   over: [15.75, 16.75, 1.65],                                 // de spleet tussen de rechtergalerij en het dak ernaast: rand, landing, hoogte
   doeken: { doekL: [0.4231, -2.7491], doekR: [17.8722, -2.7491] }, doekT: { op: 0.45, tot: 0.85, weg: 0.28, achter: -1.61 },   // de doeken los over de plaat; hoe lang hij klimt, wanneer hij eruit stapt, hoe snel het doek achter hem verdwijnt, en de achterrand van het dak
   kantel: [['kantelL', 4.1963, -3.3231], ['kantelR', 13.0481, -3.3231]]
@@ -76355,7 +76356,7 @@ function flLaadLevel(lv){
   flImgs.straat = null; flImgs.onder = null; flImgs.kantelL = null; flImgs.kantelR = null; Object.assign(flImgs, FL.beeld);
   hvVijLaad(); hyLoad();
 }
-function flAan(){ return !!(level && level.fiveLives && flImgs && !sandbox); }
+function flAan(){ return !!(level && level.fiveLives && flImgs && !sandbox) && Math.abs(world - level.fiveLives.x) < 9000; }   // ver weg liggen de winkelkamers (Survival)
 const flMaat = sc => CHAR_H * (sc || nowScale());                // wereld-px per Amir
 function flX(a, sc){ return level.fiveLives.x + a * flMaat(sc); }
 function flA(x, sc){ return (x - level.fiveLives.x) / flMaat(sc); }
@@ -76400,13 +76401,14 @@ function flTakelStap(dt){
   const T = flT, K = FL.takel, h0 = T.h; T.t += dt;
   const naar = (doel, v) => { const d = doel - T.h, rem = Math.sqrt(2 * K.g * Math.abs(d)) + 0.06; T.v = Math.min(v, T.v + K.g * dt, rem); T.h += Math.sign(d) * Math.min(Math.abs(d), T.v * dt); return Math.abs(doel - T.h) < 0.004; };
   const amirOp = !dead && onGround && flOpTakel(world, ph), bezet = amirOp || flInKuil(world) && ph < 40 || flVijanden().some(s => flInKuil(s.x) && Math.abs((s.base || 0) - T.h * CHAR_H) < 30 && mpcLeeft(s));
-  if (T.fase === 'boven'){ if (!amirOp) T.t = 0; else if (T.t > K.wacht){ flTakelZet('zak'); flGeluid(); } }
+  if (T.fase === 'boven'){ if (!amirOp && ph < 3 * CHAR_H && world < flX(FL.r)) flTakelZet('zak'); else if (!amirOp) T.t = 0;   // kwam Amir er zonder takel (uit de winkel), dan komt hij leeg naar beneden
+     else if (T.t > K.wacht){ flTakelZet('zak'); flGeluid(); } }
   else if (T.fase === 'zak'){ if (naar(0, K.af)){ T.h = 0; flTakelZet('vloer'); flPlof(); } }
   else if (T.fase === 'hijs'){ if (naar(FL.dek, K.af)){ T.h = FL.dek; flTakelZet('boven'); T.t = -99; } }
   else if (T.fase === 'vloer'){
     if (T.hijs && amirOp){ if (T.t > 0.6){ T.hijs = false; flTakelZet('hijs'); flGeluid(); } }
     else if (T.hijs) T.t = 0;
-    else if (bezet) T.t = 0;
+    else if (bezet){ if (T.rij.length && amirOp && (T.bezetT = (T.bezetT || 0) + dt) > 6){ T.bezetT = 0; flOmleiden(T.rij.shift()); } T.t = 0; }
     else if (T.t > K.leeg){ flTakelZet('weg'); flGeluid(); }
   }
   else if (T.fase === 'weg'){
@@ -76436,7 +76438,14 @@ function flTakelStap(dt){
   for (const q of MPC_LIJSTEN) if (!q.los){ const L = q.l(); for (let i = L.length - 1; i >= 0; i--) if (L[i] && L[i].flWeg) L.splice(i, 1); }
 }
 function flPlof(){ shake = Math.max(shake, 0.12); for (const q of [FL.takel.l, FL.takel.r]) puffWorld(flX(q), 6, q < 10 ? -40 : 40, 1.1); if (wantSound) banLandPlof(flX(10), true); }
-function flLaadTakel(soorten){ (soorten || []).forEach((k, i, L) => { const s = flMaak(k, 10 + (L.length > 1 ? (i ? 0.48 : -0.48) : 0), FL.diep); if (s){ s.flOp = true; } }); }
+function flLaadTakel(soorten){ (soorten || []).forEach((k, i, L) => { for (const s of flZet(k, 10 + (L.length > 2 ? 0.62 * (i - 1) : L.length > 1 ? 0.96 * i - 0.48 : 0), FL.diep)) s.flOp = true; }); }   // twee of drie naast elkaar, nooit een alleen (Tom, 01-01-2027)
+// een vijand op (a, h): een soort van het testlevel (tekst), of een spawn van Survival (sp, mpcMaak)
+function flZet(k, a, h){
+  if (typeof k === 'string') return [flMaak(k, a, h)];
+  const x = flX(a), o = mpcMaak(k, x, x > world ? 1 : -1, h * CHAR_H); if (!o) return []; mpcNaMaak(o, k, null); return Array.isArray(o) ? o : [o];
+}
+// Amir blijft op de takel staan terwijl er beneden iemand wacht: dan komen ze van de zijkanten
+function flOmleiden(rij){ (rij || []).forEach((k, i) => { const I = FL.in[i % 2 ? 'links' : 'rechts']; flZet(k, I.a, 0); }); }
 // ---- vijanden ----
 function flMaak(k, a, h){
   const x = flX(a), side = x < playerX() ? -1 : 1; let s;
@@ -76448,10 +76457,12 @@ function flMaak(k, a, h){
 }
 // de ingang uit een knikkerzak (regel 16): eerst alle plekken een keer. Hoog mag alleen wie een galerij kent
 // past deze ingang bij de soort en bij waar Amir staat? Niet vlak naast hem; een schildman kan niet van de galerij af, dus die komt alleen boven als Amir daar ook is
+const FL_BOVEN = new Set(['bandiet', 'chaser', 'schildman', 'kruisboogbandiet']), FL_ZIJ = new Set(['kooiman', 'reinier', 'nando', 'joyembe']), FL_PUT = new Set(['bandiet', 'chaser', 'schildman', 'zweepman', 'kruisboog']);
 const flVan = (I, a) => (I.doek || [I.a]).filter(x => Math.abs(x - a) > 1.2);
 function flMag(n, k){
   const I = FL.in[n]; if (!flVan(I, flA(world)).length) return false;
-  if (!I.h) return true; if (k === 'hyena' || I.doek && k !== 'bandiet' && k !== 'chaser') return false;
+  if (FL_ZIJ.has(k) && n !== 'links' && n !== 'rechts') return false;   // te groot voor een deur
+  if (!I.h) return true; if (!FL_BOVEN.has(k)) return false; if (k === 'hyena' || I.doek && k !== 'bandiet' && k !== 'chaser') return false;
   return !(FL.doeken && k === 'schildman' && ph < I.h * CHAR_H - 30);
 }
 function flIngang(k){
@@ -76465,15 +76476,34 @@ function flIngang(k){
   return 'rechts';
 }
 function flKomt(k){
-  if (k === 'takel'){ flT.rij.push(Math.random() < 0.5 ? ['bandiet', 'bandiet'] : ['bandiet', 'chaser']); return; }
+  if (k === 'takel'){ flT.rij.push([['bandiet', 'bandiet'], ['bandiet', 'chaser'], ['bandiet', 'chaser', 'bandiet']][Math.floor(Math.random() * 3)]); return; }
   if (k === 'hyena'){ const q = dkLijst.find(q => q.id === 'fl'); if (q && q.st && q.st.fase === 'dicht'){ dkOpen(q); return; } }
   flKomtUit(k, flIngang(k));
 }
 function flKomtUit(k, n){
   const I = FL.in[n];
-  if (I.doek){ const L = flVan(I, flA(world)); banLaad(k === 'chaser' ? 'as' : false); flDoeken.push({ n, k, a: L[Math.floor(Math.random() * L.length)], h: I.h, t: 0, s: null }); return; }
+  if (I.doek){ flDoekIn(n, k); return; }
   flMaak(k, I.a, I.h); if (I.gat) flDonker.push({ gat: I.gat, t: FL.uit });
 }
+// ---- Survival op deze kaart (MPC_KAARTEN.fivelives): waar een vijand van de ronde vandaan komt, voor mpcSpawn ----
+// De eerste mens van elke ronde haalt er een of twee uit de rij bij en komt met hen uit de put; daarna is dat een op de drie. Is er dan niemand voor erbij,
+// dan neemt hij een gewone ingang: uit de put komen er altijd meer tegelijk (Tom, 01-01-2027)
+function flSpawn(sp){
+  const C = pvp.coop, T = flT;
+  if (T && FL_PUT.has(sp.k) && !T.rij.length && (C.flPut !== C.ronde || mpcZak('flput', [1, 0, 0]))){
+    const mee = [], wil = mpcZak('fltal', [1, 1, 2]);
+    while (mee.length < wil){ const i = C.rij.findIndex(q => FL_PUT.has(q.k)); if (i < 0) break; mee.push(C.rij.splice(i, 1)[0]); }
+    if (!mee.length && C.flPut !== C.ronde && C.ronde > 1) mee.push({ k: 'bandiet', hard: false });   // in een kleine ronde komt er een bandiet bij, zodat de put vanaf ronde 2 altijd meedoet
+    if (mee.length){ C.flPut = C.ronde; T.rij.push([sp, ...mee]); return { kooi: true }; }
+  }
+  if (sp.k === 'hyena'){ const q = dkLijst.find(q => q.id === 'fl'); if (q && q.st && q.st.fase === 'dicht' && Math.abs(q.x - world) > 1.2 * CHAR_H){ raidKooiOpen(q, sp); return { kooi: true }; } }
+  const k = sp.k === 'kruisboog' ? 'kruisboogbandiet' : sp.k, n = flIngang(k), I = FL.in[n];
+  if (I.doek){ flDoekIn(n, k, sp); return { kooi: true }; }
+  return { x: flX(I.a), base: I.h * CHAR_H, na: () => { if (I.gat) flDonker.push({ gat: I.gat, t: FL.uit }); } };
+}
+// wie nog onderweg is (in de put of achter een doek) telt mee, anders is de ronde te vroeg om
+function flOnderweg(){ return flAan() && flT ? flT.rij.reduce((n, q) => n + q.length, 0) + flDoeken.filter(d => !d.s).length : 0; }
+function flDoekIn(n, k, sp){ const I = FL.in[n], L = flVan(I, flA(world)); banLaad(k === 'chaser' ? 'as' : false); flDoeken.push({ n, k, sp, a: L[Math.floor(Math.random() * L.length)], h: I.h, t: 0, s: null }); }
 // achter het doek: eerst klimt hij van achteren het dak op (flDoekTeken, nog geen vijand), dan stapt hij eronderdoor
 function flDoekStap(dt){
   const D = FL.doekT;
@@ -76481,7 +76511,7 @@ function flDoekStap(dt){
     const d = flDoeken[i]; d.t += dt;
     if (!d.s && d.t >= D.tot){
       if (Math.abs(flA(world) - d.a) < 0.7 && Math.abs(ph / CHAR_H - d.h) < 0.6 && d.t < D.tot + 1.5) continue;   // Amir staat er net voor: even wachten
-      d.s = flMaak(d.k, d.a, d.h); d.t0 = d.t;
+      d.s = flZet(d.sp || d.k, d.a, d.h)[0] || {}; d.t0 = d.t;
     }
     if (d.s && d.t > d.t0 + D.weg) flDoeken.splice(i, 1);
   }
@@ -76550,7 +76580,7 @@ function flStap(dt){
     const k = sc / flSc, om = x => level.fiveLives.x + (x - level.fiveLives.x) * k;
     world = om(world); if (camEase !== null) camEase = om(camEase); for (const s of flVijanden()) s.x = om(s.x);
   }
-  flSc = sc;
+  flSc = sc; if (pvp && wapenrekken[0]) wapenrekken[0].x = flX(FL.rek);
   for (const q of dkLijst) if (q.id === 'fl'){ q.x = flX(FL.kooi, sc); if (q.st && q.st.fase === 'leeg' && q.st.t > FL.kooiVul) dkVul(q, 'hyena'); }
   flTakelStap(dt); flRondeStap(dt); flDoekStap(dt);
   for (let i = flDonker.length - 1; i >= 0; i--) if ((flDonker[i].t -= dt) <= 0) flDonker.splice(i, 1);
@@ -100813,7 +100843,7 @@ function jasCoopSpelers(){                           // de levende spelers, ook 
   return uit;
 }
 function jasCoopPlek(alleenSpeler){
-  const J = JAS_COOP, A = CHAR_H * nowScale(), S = jasCoopSpelers(), l = endWall() + 220, r = cliffAt().wall - 220;
+  const J = JAS_COOP, A = CHAR_H * nowScale(), S = jasCoopSpelers(), l = flAan() ? flX(FL.rand[0]) : endWall() + 220, r = flAan() ? flX(FL.rand[1]) : cliffAt().wall - 220;
   const rond = (x0, h, [van, tot], vrij = J.vrij) => {              // een vrije plek op dezelfde vloer, met de hele weg ertussen op die vloer
     const goed = [];
     for (const k of [-1, 1]) for (let a = 0.3; a <= tot; a += 0.15){
@@ -126365,7 +126395,7 @@ function pvpRaakLokaal(o){
 // Co-op is voor twee of drie spelers, het Duel voor twee. Zolang de lobby open is kan er nog iemand bij met de code.
 // Escape in een potje brengt iedereen terug naar de lobby, zonder de verbinding te verbreken; Leave the lobby verbreekt hem.
 // Zie notities/multiplayer.md.
-const MP_KAARTEN = { duel: [{ id: 'dye', naam: 'Kofara, the Dye City' }], coop: [{ id: 'dye', naam: 'Kofara, the Dye City' }, { id: 'toren', naam: 'Kofara, the Broken Tower (best with 3-4)' }, { id: 'ishmul', naam: 'Ishmul, the outskirts' }, { id: 'raid', naam: 'The Raid on Ndarakwe' }, { id: 'karavaan', naam: 'The Caravan (one run)' }, { id: 'heist', naam: 'The Heist' }, { id: 'arena', naam: 'The Arena of Ishmul (test)' }, { id: 'random', naam: 'Random map' }],
+const MP_KAARTEN = { duel: [{ id: 'dye', naam: 'Kofara, the Dye City' }], coop: [{ id: 'dye', naam: 'Kofara, the Dye City' }, { id: 'toren', naam: 'Kofara, the Broken Tower (best with 3-4)' }, { id: 'ishmul', naam: 'Ishmul, the outskirts' }, { id: 'raid', naam: 'The Raid on Ndarakwe' }, { id: 'karavaan', naam: 'The Caravan (one run)' }, { id: 'heist', naam: 'The Heist' }, { id: 'arena', naam: 'The Arena of Ishmul (test)' }, { id: 'fivelives', naam: 'Five Lives (test)', solo: true }, { id: 'random', naam: 'Random map' }],
                      ep: [{ id: '0', naam: '1. The Long Grass (easy)', groep: 'The Long Grass (3 levels)' }, { id: '1', naam: '2. Broken Ground (medium)', groep: 'The Long Grass (3 levels)' },
                           { id: '2', naam: '3. The Last Ridge (hard)', groep: 'The Long Grass (3 levels)' },
                           { id: 'b0', naam: '1. The Caravan Trail (easy)', groep: "The Smugglers' Cellar (7 levels)" },
@@ -126818,6 +126848,7 @@ function mpLobbyToon(){
   const ks = pvpEl('mpkaart'); ks.innerHTML = '';
   let grp = null;                                    // de Co-op episode: per episode een groep in de lijst
   for (const k of MP_KAARTEN[I.modus]){
+    if (k.solo && !pvp.solo) continue;                // een testkaart die nog alleen solo werkt
     if (k.groep && (!grp || grp.label !== k.groep)){ grp = document.createElement('optgroup'); grp.label = k.groep; ks.append(grp); }
     const o = document.createElement('option'); o.value = k.id; o.textContent = k.naam; (k.groep ? grp : ks).append(o);
   }
@@ -129126,7 +129157,7 @@ function mpStart(){
   regels.coop.beginRing = !!regels.coop.beginRing && !!pvp.solo && regels.modus === 'coop' && tlogRol() === 'designer';   // de Iron Ring en health in tienden (mpcBeginRing)
   regels.coop.beginRaaf = !!regels.coop.beginRaaf && !!pvp.solo && regels.modus === 'coop' && tlogRol() === 'designer';   // de Ring of Ravens om (mpcBeginRaaf)
   // Random map: de host loot hier een echte map, zodat de gasten dezelfde krijgen (elke Start opnieuw)
-  if (regels.modus === 'coop' && regels.kaart === 'random'){ const l = MP_KAARTEN.coop.filter(k => k.id !== 'random' && k.id !== 'karavaan' && k.id !== 'heist' && k.id !== 'arena' && (k.id !== 'toren' || pvp.spelers.length > 2)); regels.kaart = l[Math.floor(Math.random() * l.length)].id; }   // The Caravan speel je met opzet, niet per toeval
+  if (regels.modus === 'coop' && regels.kaart === 'random'){ const l = MP_KAARTEN.coop.filter(k => k.id !== 'random' && k.id !== 'karavaan' && k.id !== 'heist' && k.id !== 'arena' && k.id !== 'fivelives' && (k.id !== 'toren' || pvp.spelers.length > 2)); regels.kaart = l[Math.floor(Math.random() * l.length)].id; }   // The Caravan speel je met opzet, niet per toeval
   pvpZend({ t: 'start', regels, spelers: pvp.spelers, kijkers: kijkers() });
   mpSpelStart(regels);
 }
@@ -131003,6 +131034,13 @@ const MP_ARENA_LEVEL = (() => {
   lv.wapenrekken = (lv.wapenrekken || []).concat([{ x: ARN_COOP.x + ARN_COOP.rekX, n: 4 }]);
   return lv;
 })();
+const MP_FIVE_LEVEL = (() => {
+  const lv = JSON.parse(JSON.stringify(STAD_38)), WK = winkelKamers('ishmul', { deur: {}, plek: MPC_KAMERS });
+  lv.name = 'Co-op: Five Lives'; delete lv.locatie; delete lv.sneak;
+  Object.assign(lv, { combo: true, multikill: false, rapport: false, stof: true, rugMax: 1, tonnen: [], wapenrekken: [{ x: -2760, n: 4 }], binnen: WK.binnen, kisten: [WK.kist] });
+  lv.dierkooien[0].open = 'mpc';
+  return lv;
+})();
 // The Raid, de derde map van Co-op Survival (op verzoek, 2-12-2026): de savanne bij avond, met de opbouw van Test 105. Van
 // rechts naar links het bandietenkamp (twee tenten, drie kooien met een hyena, een bandiet en een slang), de vlakte waar het
 // team begint, de spawnrots met de kei voor de linkeropening, de dorpsmuur met de poort (zeven levens, de kar ervoor om op de
@@ -131376,6 +131414,11 @@ MPC_KAARTEN.heist = Object.assign({}, MPC_KAARTEN.ishmul, { level: () => MP_HEIS
 // The Arena: elke ronde een arenalevel (ARN_LV), en na winkelNa rondes de Water Court
 MPC_KAARTEN.arena = { ...MPC_KAARTEN.ishmul, level: () => MP_ARENA_LEVEL, arena: true,
   get tonplek(){ return arnPlekken([520, 1720, 2480]); }, get dauw(){ return arnPlekken([3480]).map(p => p.x); } };
+// Five Lives (Tom, 01-01-2027: "kunnen we er niet gelijk een survivor test ronde van maken?"): Stad 38 met de gewone rondes, alleen in Survival solo. De
+// vijanden komen van flSpawn, de winkel is Duka's kamer met een fade
+MPC_KAARTEN.fivelives = { level: () => MP_FIVE_LEVEL, fl: true, deuren: [], spawn: sp => flSpawn(sp), balkon: null, fakkels: [], rots: [], dierKant: 0, mensKant: 0, versies: ['dag'],
+  get starts(){ return [7.6, 12.4, 6.6, 13.4].map(a => flX(a)); }, get midden(){ return flX(10); }, get dauw(){ return [1.5, 7.2, 12.8].map(a => flX(a)); },
+  get tonplek(){ return FL.tonnen.map(([a, h]) => h ? { x: flX(a), dak: Math.round(h * CHAR_H) } : { x: flX(a) }); } };
 function mpcKaart(){
   if (typeof pvp === 'undefined' || !pvp || (pvp.coop && pvp.coop.ep)) return MPC_KAARTEN.dye;
   return MPC_KAARTEN[pvp.regels && pvp.regels.kaart] || MPC_KAARTEN.dye;
@@ -131932,6 +131975,7 @@ const MPC_TREK = {
   aandeel: { dye:    { dier: 40, voet: 35, spec: 25 },     // compact; chaser (galerij) en kruisboog (balkon) op hun best
              toren:  { dier: 40, voet: 35, spec: 25 },     // Kofara met de toren erbij: dieren van drie kanten
              ishmul: { dier: 35, voet: 40, spec: 25 },     // breed, dieren alleen van links: iets meer mensen
+             fivelives: { dier: 30, voet: 45, spec: 25 },  // onder de grond: vooral mensen, want de put brengt ze met meer tegelijk
              raid:   { dier: 30, voet: 45, spec: 25 } },   // de druk op de poort komt van de mensen
   // twee slangen op een schorpioen, de hyena een derde van de dieren (Tom, 24-12-2026: was alle drie even vaak)
   gewicht: { slang: 4, scorp: 2, hyena: 3, bandiet: 2, chaser: 1, zweepman: 1, jasusi: 1, kruisboog: 2, schildman: 2, kooiman: 1 },
@@ -132092,6 +132136,7 @@ function mpcLevend(){
   // ronde om voor hij buiten is en loopt hij de pauze of de winkel in
   if (typeof dkLijst !== 'undefined') for (const k of dkLijst) if ((k.open === 'mpc' || k.open === 'spion') && k.st && k.st.fase === 'open' && k.st.sp) n++;
   if (typeof dkLijst !== 'undefined') for (const k of dkLijst) if (k.st && k.st.fase === 'wissel' && k.st.sp) n++;
+  n += flOnderweg();                                  // Five Lives: in de put of achter een doek
   if (pvp.coop && pvp.coop.kooiRij) n += pvp.coop.kooiRij.length;   // The Dye Yard: wacht op een volle kooi (dyeKooiRij)
   return { n, boven, balkon };
 }
@@ -132115,7 +132160,7 @@ function mpcSpawn(sp){
   const rechts = cliffAt().wall - 220, links = endWall() + 220;
   let x = kant > 0 ? rechts : links, base = null, deur = null;
   // een map met eigen plekken (The Raid: tenten, de rots, kooien); een kooi gaat open en de vijand komt pas als hij buiten is
-  const plek = sp.k === 'jasusi' ? jasCoopPlek() : K.spawn ? K.spawn(sp, lev) : null;   // de spion duikt overal op (JAS_COOP); is er nergens plek, dan uit een deur
+  const plek = sp.k === 'jasusi' ? jasCoopPlek() || (K.fl ? K.spawn(sp, lev) : null) : K.spawn ? K.spawn(sp, lev) : null;   // de spion duikt overal op (JAS_COOP); is er nergens plek, dan uit een deur
   if (plek && plek.kooi) return;
   // Joyembe (MIS): van de rand die het verst van alle spelers ligt, zodat je hem ziet aankomen (waar alles van een kant komt: die kant).
   // Staat er bij elke rand iemand (joyDicht), of is de map lang (nabij), dan uit een benedendeur: de verste, op een lange map een bij jou in de buurt
@@ -132459,7 +132504,7 @@ function mpcHostStap(dt){
   }
   if (C.fase === 'wacht'){
     if (C.kivPauze && !kiv.aan){ C.kivPauze = false; if (C.klok > KIV.tempel.pauzeNa) C.klok = KIV.tempel.pauzeNa; }   // Kivuli is eerder weg (alles op, of iedereen Done): de extra tijd vervalt
-    C.klok -= dt;
+    C.klok -= dt; if (flAan() && ph > 3.6 * CHAR_H) C.klok = Math.max(C.klok, 2.5);   // Five Lives: de ronde wacht tot de takel beneden is
     raidPoortBijna();                                 // The Raid: de open poort gaat bijna dicht
     if (C.klok <= 0){
       const wap = wapHoud(); if (wap){ C.klok = 0.4; mpcBanner(wap, 0.8); return; }   // de ronde begint pas als ieders nieuwe wapen overal klaarstaat (WAPK)

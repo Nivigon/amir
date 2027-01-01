@@ -36,9 +36,16 @@ en zonder ladders met E. Nu alleen een testlevel, nog niet in Survival of Co-op.
 - **Geluid van de takel**: stopt zodra hij stilstaat (`flTakelStap`), want `takelGeluid` is een lus.
 - **Chaser** (`flKlimDoel`): vaste route per kant. Het gewone zoeken (`BAN_OP`) zag een opstapje vlak onder een galerij niet. Staat hij boven aan de verkeerde kant van de kuil, dan springt hij er eerst af.
 - **Kelderdeur** links beneden: de deur naar de kelder van The Water Court. Nu alleen te zien.
-- **Nu alleen rondlopen** (Tom, 01-01-2027: "alleen nog voor me om in rond te lopen en verkennen"): er komen geen vijanden. Linksboven staan de takel uit de kuil en
-  terug naar de straat. `fiveLives.vechten: true` zet het gevecht weer aan.
+- **Vechten**: Stad 38 heeft sinds 01-01-2027 `fiveLives.vechten: true` (Toms ja); er komt pas iets als je op een knop drukt. Stad 33 is alleen om rond te lopen.
+- **Survival solo** (Tom, 01-01-2027: "kunnen we er niet gelijk een survivor test ronde van maken?"): de kaart **Five Lives (test)** in de lobby van Survival, `MPC_KAARTEN.fivelives` met
+  `MP_FIVE_LEVEL` (Stad 38 plus het speerrek en de kamers van Duka en Bibi Shani). Rondes, goud, tonnen, winkel en score zijn die van Survival. `solo: true` in `MP_KAARTEN`: niet in Co-op
+  met anderen, want de takel gaat nog niet over de lijn; ook niet in Random.
+  - Je begint boven op de takel; de eerste ronde wacht tot je beneden bent. Na de winkel sta je beneden en komt de takel leeg naar beneden.
+  - **De put** (`flSpawn`): in elke ronde vanaf 2 komt de eerste mens met een of twee anderen uit de put, daarna een op de drie mensen. Nooit een alleen (Tom: "dat zijn er altijd meer
+    tegelijkertijd"). Is er niemand voor erbij, dan komt er een bandiet extra. Blijft Amir op de takel staan, dan komen ze na 6 s van de zijkanten (`flOmleiden`).
+  - De hyena komt uit de kooi als die vol is. Kooiman, Reinier, N'dondo en Joyembe komen alleen van de zijkanten (`FL_ZIJ`); boven komen alleen bandiet, chaser, schildman en schutter (`FL_BOVEN`).
+  - `flAan()` is uit in de winkelkamers (ver van de wijk). Wie nog in de put of achter een doek zit telt mee voor de ronde (`flOnderweg`).
 - **Knoppen bij vechten**, linksboven: zes rondes (`FL.rondes`), de takel met twee bandieten, een vijand per soort en Clear.
-- **Testen**: `node tools/fivelives_test.js`, of `deel 1` tot `deel 5` tegelijk (hooguit twee per keer); `foto <map>` maakt beelden.
+- **Testen**: `node tools/fivelives_survival_test.js deel 1` tot `deel 4` (Survival), en `node tools/fivelives_test.js`, of `deel 1` tot `deel 5` tegelijk (hooguit twee per keer); `foto <map>` maakt beelden.
 
 Smaak van Tom: niets met het getal vijf of uitleg over de naam, geen hekje voor een opening waar vijanden uit komen, het paleis niet in elk beeld.
