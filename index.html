@@ -78856,6 +78856,10 @@ const MFE = {
            ['zDicht', 'Test 2: seconds close to her before she sweeps', 0.1, 2, 0.05], ['zTell', 'Test 2: warning before the tail sweep (x)', 0.5, 2, 0.1], ['zHerstel', 'Test 2: recovery after the sweep (x)', 0.5, 2, 0.1],
            ['zReik', 'Test 2: how close is too close (x)', 0.5, 2, 0.1], ['prik', 'Test 2: lives lost to a drop of her threat (0 off)', 0, 1, 0.25], ['woest', 'Test 2: pause in her last round (x)', 0.2, 1, 0.05]],
   sleutel: 'amir_mfe_zet',
+  // de bewegende plas (plas.webp, tools/mfezi_plas.py): een lus van 24 beelden; mid: het midden van de plas in zo'n beeld, half: zijn halve breedte
+  poel: { n: 24, fps: 11, kol: 6, cw: 400, ch: 150, mid: [200, 92], half: 172, kad: Array.from({ length: 24 }, () => [0, 0, 400, 150]) },
+  naam: 'Mfezi', drup: [0.5, 0.8, 1.3],              // haar naam boven de balk; zo vaak valt er een druppel van haar tanden (s, knikkerzak)
+  kleur: { waas: '242,224,70', gloed: '240,221,48' },   // haar gif, naar Toms keuze (1-1-2027)
   u: 0.802 / 251, zicht: 5,                          // een beeldpunt van haar tekening in Amir; zo dichtbij komt ze uit de kruik
   afstand: [1.9, 2.5, 3.1], jaag: 2.6,               // knikkerzak: hier stopt ze om te spuwen; na zoveel s kruipen spuwt ze hoe dan ook
   pauze: [0.5, 0.8, 1.2], ritme: [0.25, 0.5, 0.95], onder: [1.0, 1.5, 2.2], op: [3.5, 4.2, 4.9],   // knikkerzakken (s, en hoe ver van Amir ze opkomt)
@@ -78881,7 +78885,7 @@ function mfeTwee(){ return !!(level && level.mfeTwee) || slqAan(); }   // in Sur
 function mfeLeeg(){ mfeCam.length = mfeDrup.length = mfePlas.length = mfeSpat.length = mfeDamp.length = mfeKluit.length = 0; }
 function mfeLaadLevel(lv){ mfeLeeg(); if (lv && (lv.spawns || []).some(s => s && s.kind === 'mfezi_elite')){ mfeExtra = !!lv.mfeTwee; mfeLaadAlles(); } }
 function mfeLaadAlles(){
-  mfeWil = true; laadNodig('mfezi_elite'); andreSndLaad();
+  mfeWil = true; laadNodig('mfezi_elite'); andreSndLaad(); if (document.fonts && document.fonts.load) document.fonts.load("700 20px 'Grenze Gotisch'").catch(() => {});
   if (!mfeSnd){                                      // voorlopig: bestaande geluiden, haar eigen geluiden komen later (Tom, 31-12-2026)
     const s = (f, n = 2) => banStemmen(f, n);
     mfeSnd = { sis: s('music/snakehiss.mp3'), spuw: s('sounds/bloedspuit.mp3'), plas: s('sounds/ardhi_plop.mp3'), graaf: s('sounds/murc_slip.mp3', 1), uit: s('sounds/bijl_grond.mp3', 1), kruik: s('sounds/kivuli/klei_stap1.mp3'), zwiep: s('sounds/bijl_zwaai.mp3', 1), raak: s('sounds/ahhit.mp3') };
@@ -78896,7 +78900,7 @@ function mfeLaadAlles(){
 function mfeLaad(){
   if (!mfeData || mfeImgs && (!mfeExtra || mfeImgs.zwiep || mfeImgs.bezig2)) return;
   laadNodig('mfezi_elite');
-  const nieuw = !mfeImgs, bank = mfeImgs = mfeImgs || {}, extra = ['zwiep', 'dreig'], namen = nieuw ? ['gif', ...Object.keys(mfeData.anims).filter(k => mfeExtra || !extra.includes(k))] : extra;
+  const nieuw = !mfeImgs, bank = mfeImgs = mfeImgs || {}, extra = ['zwiep', 'dreig'], namen = nieuw ? ['gif', 'plas', ...Object.keys(mfeData.anims).filter(k => mfeExtra || !extra.includes(k))] : extra;
   if (mfeExtra) Object.defineProperty(bank, 'bezig2', { value: true, configurable: true });   // niet twee keer ophalen
   if (typeof createImageBitmap !== 'function'){ for (const k of namen) bank[k] = loadAny([MFE.dir + k + '.webp']); return; }
   // Elk beeld los uitgepakt, bijgesneden op zijn kader (kad) en op schermmaat, achter het laadscherm en buiten de hoofddraad. Uit een heel vel tekenen
@@ -78908,7 +78912,7 @@ function mfeLaad(){
     const r = await fetch(MFE.dir + k + '.webp'); if (!r.ok) throw new Error(r.status);
     const vel = await createImageBitmap(await r.blob()); if (mfeImgs !== bank){ vel.close(); return; }
     if (k === 'gif'){ bank.gif = vel; return; }
-    const a = mfeData.anims[k];
+    const a = k === 'plas' ? MFE.poel : mfeData.anims[k];
     const cel = await Promise.all(a.kad.map(([x, y, w, h], i) => { const b = Math.max(1, Math.round(w * f)), o = Math.max(1, Math.round(h * f));
       return createImageBitmap(vel, i % a.kol * a.cw + x, Math.floor(i / a.kol) * a.ch + y, w, h, f < 0.9 ? { resizeWidth: b, resizeHeight: o, resizeQuality: 'high' } : {}); }));
     vel.close(); if (mfeImgs === bank) bank[k] = cel; else for (const c of cel) c.close();
@@ -79144,7 +79148,7 @@ function mfeSliert(n){                               // een pluim gifdamp, een k
   for (let i = 0; i < 54; i++){
     const u = Math.pow(i / 53, 0.85), m = 7 + 17 * u * (0.7 + 0.6 * r()), x = B / 2 + (3 + 15 * u) * Math.sin(u * 5.2 + n * 1.7) + (r() - 0.5) * (8 + 26 * u), y = H - 22 - u * (H - 52) + (r() - 0.5) * 8;
     const a = 0.5 * Math.pow(1 - u, 0.5) * (0.6 + 0.4 * r()) * Math.min(1, 0.25 + u * 5);
-    for (const [dx, kl, k] of [[-0.3, [148, 108, 34], 0.75], [0.15, [Math.round(224 + 14 * u), Math.round(180 + 42 * u), Math.round(74 + 84 * u)], 1]]){
+    for (const [dx, kl, k] of [[-0.3, [139, 128, 24], 0.75], [0.15, [Math.round(242 + 4 * u), Math.round(223 + 8 * u), Math.round(64 + 55 * u)], 1]]){
       const v = g.createRadialGradient(x + dx * m, y, 0, x + dx * m, y, m); v.addColorStop(0, 'rgba(' + kl + ',' + a * k + ')'); v.addColorStop(0.5, 'rgba(' + kl + ',' + a * k * 0.55 + ')'); v.addColorStop(1, 'rgba(' + kl + ',0)'); g.fillStyle = v; g.fillRect(0, 0, B, H);
     }
   }
@@ -79156,7 +79160,12 @@ function mfePlasLeg(x, base, m = 1){
 }
 function mfeTempo(){ return 1 + MFE.zet.sneller / 100; }   // schuif: alles wat ze doet, en haar gif in de lucht, tot 25% sneller (Tom, 31-12-2026)
 function mfeFxStap(s, dt){
-  const stil = mfeStil; mfeStil = true; try { mfeFxKern(dt); } finally { mfeStil = stil; }
+  const stil = mfeStil; mfeStil = true; try { for (const q of s ? [s] : reinieren) if (q.br === 'mfezi') mfeTandDrup(q, dt); mfeFxKern(dt); } finally { mfeStil = stil; }
+}
+function mfeTandDrup(s, dt){                         // ze lekt: van haar tanden valt steeds een druppel, met een spettertje op straat. Alleen beeld, hij raakt niets
+  if (!mfeData || s.st !== 'vecht' || !['sta', 'kruip', 'stop', 'weg'].includes(s.anim) || (s._lek = (s._lek == null ? 0.4 : s._lek) - dt) > 0) return;
+  s._lek = ndoTrek(s, 'lekZak', () => [...MFE.drup]); const [x, h] = mfeBek(s);
+  mfeDrup.push({ x: x - s.face * 0.03 * reinaA(), h: h - 0.03, base: s.base, vx: 0, vh: 0, g: 3.4, m: 0.021, f: 'rond', t: 0, spoor: [] });
 }
 function mfeFxKern(dt){
   const A = reinaA(), px = playerX(), ph1 = ph / CHAR_H, dv = dt * mfeTempo();   // plassen, damp en spetters houden hun gewone tijd
@@ -79217,22 +79226,22 @@ function mfeGrondTeken(groundY, scale, cx){          // onder Amir: het gat, de 
   const duur = MFE.zet.plasT, B0 = MFE.plas.half * MFE.zet.plasB * 2 * S * 1.12;
   for (const p of mfePlas){
     const x = cx + (p.x - world), y = groundY - p.base * scale + 0.012 * S; if (x < -B0 || x > W / viewZoom() + W + B0) continue;
-    const uit = op(p.t, duur - MFE.plas.weg, duur), aan = op(p.t, 0, 0.3), ad = 1 + 0.022 * Math.sin(p.t * 4.2 + p.z), B = B0 * p.m * (0.45 + 0.55 * Math.sqrt(aan)), H = B * 0.24;
+    const uit = op(p.t, duur - MFE.plas.weg, duur), aan = op(p.t, 0, 0.3), ad = 1 + 0.022 * Math.sin(p.t * 4.2 + p.z), B = B0 * p.m * (0.45 + 0.55 * Math.sqrt(aan)), H = B * 0.24, Q = MFE.poel, im = mfeImgs.plas;
     if (p.t > duur + 0.4){ mfeGif('brand', x, y, B * 1.08, H, 1 - op(p.t, duur + 1.4, duur + 3), p.k); continue; }
-    mfeGif('brand', x, y, B * 1.08, H, Math.max(op(p.t, 0.4, 1.2) * 0.75, uit), p.k); mfeGif('plas_rand', x, y, B * 1.05 * ad, H, (1 - uit) * op(p.t, 0.3, 0.8), p.k); mfeGif('plas', x, y, B * 0.98 * ad, H * 1.05, (1 - uit) * aan, p.k);
-    for (let i = 0; i < (CB_AAN ? 3 : 6); i++){                      // bellen
-      const v = 0.75 + 0.13 * i, q = p.t * v + i * 0.37, f = q % 1, al = (1 - uit) * op(p.t, 0.3, 0.6); if (al <= 0 || f > 0.86) continue;
-      const r = (0.024 + 0.014 * ((i * 7) % 3)) * S * Math.sin(Math.min(1, f / 0.75) * 1.57), bx = x + B * 0.36 * Math.sin(i * 2.4 + Math.floor(q) * 1.7), by = y + B * 0.045 * Math.cos(i * 3.1);
-      ctx.save(); ctx.globalAlpha *= al; ctx.fillStyle = '#e79a13'; ctx.strokeStyle = '#5a3208'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(bx, by, r, r * 0.95, 0, Math.PI, 0); ctx.ellipse(bx, by, r, r * 0.3, 0, 0, Math.PI); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#ffe58a'; ctx.beginPath(); ctx.ellipse(bx - r * 0.35, by - r * 0.5, r * 0.24, r * 0.16, -0.6, 0, 7); ctx.fill(); ctx.restore();
-    }
+    mfeGif('brand', x, y, B * 1.16, H * 1.1, Math.max(op(p.t, 0.4, 1.2) * 0.75, uit), p.k);
+    if (!im || !Array.isArray(im) && !imgReady(im)) continue;
+    const q = B * 0.98 * ad / 2 / Q.half, fr = Math.floor((p.t + p.z) * Q.fps) % Q.n, los = Array.isArray(im), kr = 1 - 0.25 * uit;   // een lus: de vloed draait, bellen zwellen en knappen; hij droogt van buiten naar binnen op
+    ctx.save(); ctx.globalAlpha *= (1 - uit) * Math.min(1, aan * 1.6); ctx.translate(x, y); ctx.scale(p.k * q * kr, q * kr);
+    if (los) ctx.drawImage(im[fr], -Q.mid[0], -Q.mid[1], Q.cw, Q.ch); else ctx.drawImage(im, fr % Q.kol * Q.cw, Math.floor(fr / Q.kol) * Q.ch, Q.cw, Q.ch, -Q.mid[0], -Q.mid[1], Q.cw, Q.ch);
+    ctx.restore();
+    if (!CB_AAN){ ctx.save(); ctx.globalCompositeOperation = 'lighter'; gsStip(ctx, MFE.kleur.gloed, x, y, B * 0.8, 0.09 * (1 - uit) * aan * (0.85 + 0.15 * Math.sin(p.t * 3 + p.z)), B * 0.24); ctx.restore(); }   // de straat eromheen vangt haar licht
   }
 }
 function mfeLuchtTeken(groundY, scale, cx){          // voor alles langs: het vliegende gif, de kroon van de spat, damp en brokken
   if (!mfeGifKlaar()) return;
   const S = CHAR_H * scale, X = w => cx + (w.x - world), Y = w => groundY - w.base * scale - w.h * S;
   for (const p of mfePlas) if (p.t < 0.36){ const n = p.t < 0.07 ? 'kroon1' : p.t < 0.19 ? 'kroon2' : 'kroon3', g = mfeData.gif[n], b = 0.62 * p.m * S, h = b * g[3] / g[2] * (p.t < 0.19 ? 1 : 1 - (p.t - 0.19) * 3); mfeGif(n, X({ x: p.x }), groundY - p.base * scale - h * 0.42, b, h, 1 - Math.max(0, p.t - 0.28) / 0.08, p.k); }
-  for (const p of mfePlas){ const u = Math.min(1, Math.max(0, p.t - 0.2) / 0.8, Math.max(0, MFE.zet.plasT - p.t) / MFE.plas.weg); if (u > 0) gsStip(ctx, '226,178,70', X(p), groundY - p.base * scale - 0.06 * S, 0.56 * p.m * S, 0.42 * u * (0.85 + 0.15 * Math.sin(p.t * 2.3 + p.z)), 0.15 * S); }   // een lage waas
+  for (const p of mfePlas){ const u = Math.min(1, Math.max(0, p.t - 0.2) / 0.8, Math.max(0, MFE.zet.plasT - p.t) / MFE.plas.weg); if (u > 0) gsStip(ctx, MFE.kleur.waas, X(p), groundY - p.base * scale - 0.06 * S, 0.56 * p.m * S, 0.42 * u * (0.85 + 0.15 * Math.sin(p.t * 2.3 + p.z)), 0.15 * S); }   // een lage waas
   for (const w of mfeDamp){ const u = w.t / w.l;
     if (w.sl === undefined) continue;
     const im = mfeSliert(w.sl), b = w.m * S * (0.42 + 0.5 * u), hh = w.m * S * (0.32 + 0.6 * Math.sqrt(u)); ctx.save(); ctx.globalAlpha *= Math.min(1, u / 0.15, (1 - u) / 0.55);
@@ -79242,7 +79251,7 @@ function mfeLuchtTeken(groundY, scale, cx){          // voor alles langs: het vl
     const g = mfeData.gif[n], q = r / (n === 'rafel' ? 40 : n === 'draad' ? 37 : 50), b = g[2] * q, h = g[3] * q, ax = n === 'vlieg' ? 0.79 : n === 'draad' ? 0.77 : 0.5, ay = n === 'vlieg' ? 0.42 : 0.5;
     ctx.save(); ctx.globalAlpha *= al; ctx.translate(x, y); ctx.rotate(hoek); ctx.scale(rek, 1 / Math.sqrt(rek)); ctx.drawImage(mfeImgs.gif, g[0], g[1], g[2], g[3], -b * ax, -h * ay, b, h); ctx.restore(); };
   for (const w of mfeSpat) vlieg('vlieg', X(w), Y(w), w.m * S, Math.atan2(-w.vh, w.vx), 1, 1 - w.t / w.l * 0.6);
-  for (const d of mfeDrup){ if (d.groot && !CB_AAN) gsStip(ctx, '255,190,40', X(d), Y(d), d.m * S * 2.6, 0.35); vlieg(d.f, X(d), Y(d), d.m * S, Math.atan2(-d.vh, d.vx), 1 + 0.07 * Math.sin(d.t * 38), 1); }
+  for (const d of mfeDrup){ if (d.groot && !CB_AAN) gsStip(ctx, MFE.kleur.gloed, X(d), Y(d), d.m * S * 2.6, 0.35); vlieg(d.f, X(d), Y(d), d.m * S, Math.atan2(-d.vh, d.vx), 1 + 0.07 * Math.sin(d.t * 38), 1); }
   for (const w of mfeKluit){ const r = w.m * S; ctx.save(); ctx.globalAlpha *= Math.min(1, (w.l - w.t) / 0.2); ctx.translate(X(w), Y(w)); ctx.rotate(w.a);
     ctx.fillStyle = '#32261c'; ctx.beginPath(); ctx.moveTo(-r * 1.25, 0); ctx.lineTo(-r * 0.4, -r); ctx.lineTo(r * 0.8, -r * 0.8); ctx.lineTo(r * 1.25, r * 0.2); ctx.lineTo(r * 0.2, r); ctx.fill();
     ctx.fillStyle = w.k || '#b5a082'; ctx.beginPath(); ctx.moveTo(-r * 0.85, -r * 0.05); ctx.lineTo(-r * 0.3, -r * 0.68); ctx.lineTo(r * 0.6, -r * 0.52); ctx.lineTo(r * 0.85, r * 0.1); ctx.lineTo(r * 0.12, r * 0.6); ctx.fill(); ctx.restore(); }
@@ -79268,13 +79277,29 @@ function mfeCamTeken(X, Y){
   }
   ctx.restore();
 }
-function mfeCel(naam, fr, x, voeten, kant, scale, flits){
+// Het licht op haar: de buik donkerder naar de straat toe, een warme rand aan de kant van de zon, en geel van onder als ze bij een plas ligt of gaat spuwen
+function mfeLicht(s){
+  if (CB_AAN || s.anim === 'pot') return null;
+  const A = reinaA(); let g = 0, gx = 0;
+  for (const p of mfePlas){ if (p.t > MFE.zet.plasT || Math.abs(p.base - s.base) > 0.3 * CHAR_H) continue; const d = (p.x - s.x) / A, k = Math.max(0, 1 - Math.abs(d) / 1.5) * Math.min(1, p.t * 3, (MFE.zet.plasT - p.t) * 1.5) * p.m; if (k > g){ g = k; gx = p.x; } }
+  const spuw = s.doe === 'spuw' && !s.los ? Math.min(1, s.t / (MFE.tell[0] * MFE.zet.tell)) : 0, L = lichtNu();
+  return { plas: g, kant: Math.sign(gx - s.x) * s.face || 1, spuw, bek: mfeAn(s).vak && mfeAn(s).vak[s.fr], dag: Math.max(0, Math.min(1, (L.gloedSterkte || LICHT.gloedSterkte) / LICHT.gloedSterkte)) };
+}
+function mfeCel(naam, fr, x, voeten, kant, scale, flits, licht){
   const a = mfeData.anims[naam], im = mfeImgs[naam], los = Array.isArray(im); if (!im || !los && !imgReady(im)) return;
   const u = mfeU() * CHAR_H * scale, z = a.w / a.cw * u, k = a.kad[fr], dx = a.dx ? a.dx[fr] : 0;   // k: het kader van dit beeld in zijn cel
   let bron = los ? im[fr] : im, bx = los ? 0 : fr % a.kol * a.cw + k[0], by = los ? 0 : Math.floor(fr / a.kol) * a.ch + k[1], bw = los ? bron.width : k[2], bh = los ? bron.height : k[3];
-  if (flits > 0){                                    // even wit na een treffer: alleen dit ene beeld
+  if (flits > 0 || licht){                           // haar licht (mfeLicht), en even wit na een treffer: alleen dit ene beeld, op een vast doek
     if (!mfeCv) mfeCv = document.createElement('canvas'); if (mfeCv.width < bw || mfeCv.height < bh){ mfeCv.width = Math.max(mfeCv.width, bw); mfeCv.height = Math.max(mfeCv.height, bh); }
-    const c = mfeCv.getContext('2d'); c.globalCompositeOperation = 'copy'; c.drawImage(bron, bx, by, bw, bh, 0, 0, bw, bh); c.globalCompositeOperation = 'source-atop'; c.fillStyle = 'rgba(255,255,255,' + Math.min(0.85, flits * 6) + ')'; c.fillRect(0, 0, bw, bh); bron = mfeCv; bx = by = 0; }
+    const c = mfeCv.getContext('2d'); c.globalCompositeOperation = 'copy'; c.drawImage(bron, bx, by, bw, bh, 0, 0, bw, bh); c.globalCompositeOperation = 'source-atop'; 
+    if (licht){
+      const px = bw / k[2], O = [(-a.x * a.cw / a.w - k[0]) * px, (-a.y * a.cw / a.w - k[1]) * px], e = px * a.cw / a.w;   // haar ankerpunt op dit doek, en een beeldpunt van haar tekening
+      let v = c.createLinearGradient(0, O[1] - 95 * e, 0, O[1]); v.addColorStop(0, 'rgba(24,14,10,0)'); v.addColorStop(1, 'rgba(24,14,10,0.42)'); c.fillStyle = v; c.fillRect(0, 0, bw, bh);
+      if (licht.dag > 0.05){ v = c.createLinearGradient(0, 0, 0, bh); v.addColorStop(0, 'rgba(255,214,150,' + 0.26 * licht.dag + ')'); v.addColorStop(0.5, 'rgba(255,214,150,0)'); c.fillStyle = v; c.fillRect(0, 0, bw, bh); }
+      const geel = (X, Y, R, al) => { if (al < 0.02) return; const w = c.createRadialGradient(X, Y, 0, X, Y, R); w.addColorStop(0, 'rgba(' + MFE.kleur.gloed + ',' + al + ')'); w.addColorStop(1, 'rgba(' + MFE.kleur.gloed + ',0)'); c.fillStyle = w; c.fillRect(X - R, Y - R, R * 2, R * 2); };
+      geel(O[0] + licht.kant * 120 * e, O[1] + 20 * e, 210 * e, 0.5 * licht.plas); if (licht.bek) geel(O[0] + licht.bek[3] * e, O[1] - (licht.bek[4] - 14) * e, 85 * e, 0.6 * licht.spuw);
+    }
+    if (flits > 0){ c.fillStyle = 'rgba(255,255,255,' + Math.min(0.85, flits * 6) + ')'; c.fillRect(0, 0, bw, bh); } bron = mfeCv; bx = by = 0; }
   ctx.save(); ctx.translate(x, voeten); if (kant < 0) ctx.scale(-1, 1);
   ctx.drawImage(bron, bx, by, bw, bh, (a.x + dx) * u + k[0] * z, a.y * u + k[1] * z, k[2] * z, k[3] * z); ctx.restore();
 }
@@ -79286,8 +79311,36 @@ function mfeTeken(s, x, voeten, alpha, scale){
     ctx.save(); ctx.translate(px, voeten); ctx.rotate(w); mfeCel('pot', 0, -mfeData.anims.kruik.pot * u * (s.potKant || 1), 0, s.potKant || 1, scale, 0); ctx.restore();
   } else if (s.doe === 'kruik') s.potKant = s.face;
   if (s.anim === 'pot') return;
-  ctx.save(); ctx.globalAlpha *= alpha; mfeCel(s.anim, s.fr, x, voeten, s.face, scale, s.flash); ctx.restore();
+  ctx.save(); ctx.globalAlpha *= alpha; 
+  const a = mfeAn(s), k = a.kad[s.fr], e = a.w / a.cw, onder = ['duik', 'op', 'kruik'].includes(s.anim), l = a.x + (a.dx ? a.dx[s.fr] : 0) + k[0] * e, rr = l + k[2] * e;
+  if (!onder){ const m = x + s.face * (l + rr) / 2 * u, b = (rr - l) / 2 * u * 0.94;            // haar schaduw: kort en donker onder de buik, en lang en zacht met de zon mee
+    zonEllips(m, voeten, b, 15 * u, 1, CHAR_H * scale * 0.7, s.x, s.base || 0); gsStip(ctx, '20,13,8', m, voeten, b * 1.12, 0.85, 20 * u); }
+  mfeCel(s.anim, s.fr, x, voeten, s.face, scale, s.flash, mfeLicht(s)); ctx.restore();
 }
+// Haar eigen balk: geel als haar gif in plaats van groen, in drie delen (na elk deel duikt ze de grond in), met haar naam en twee giftanden eraan.
+// Wat ze net verloor blijft even licht staan en loopt dan leeg (Tom, 1-1-2027: "misschien health bar en naam erboven?")
+function mfeBalk(sx, topY, s, scale, af){
+  const ah = CHAR_H * scale, max = s.maxHp || 1, f = Math.max(0, Math.min(1, (s.hp - af) / max)), nu = performance.now(), dt = Math.min(0.1, (nu - (s._balkT || nu)) / 1000); s._balkT = nu;
+  s._balkF = s._balkF == null ? f : f >= s._balkF ? f : Math.max(f, s._balkF - dt * 0.28);
+  const w = ah * 0.96, h = hpBalkHoog(ah) * 1.12, x0 = sx - w / 2, y0 = topY - h - ah * 0.1, r = h * 0.45, n = Math.max(1, Math.round(max / MFE.zet.per)), gl = mfeBalkVul(h);
+  const vak = (x, y, b, hh, q) => { ctx.beginPath(); ctx.moveTo(x + q, y); ctx.lineTo(x + b - q, y); ctx.lineTo(x + b, y + hh / 2); ctx.lineTo(x + b - q, y + hh); ctx.lineTo(x + q, y + hh); ctx.lineTo(x, y + hh / 2); ctx.closePath(); };
+  ctx.save(); ctx.lineJoin = 'round';
+  const rand = Math.max(1.5, ah * 0.014);
+  for (const k of [-1, 1]){ const tx = sx + k * (w / 2 - h * 0.9), tl = h * 1.45;               // de giftanden hangen onder de balk
+    ctx.beginPath(); ctx.moveTo(tx - h * 0.3, y0 + h * 0.7); ctx.quadraticCurveTo(tx - h * 0.28 + k * h * 0.1, y0 + h + tl * 0.5, tx - k * h * 0.22, y0 + h + tl * 0.72); ctx.quadraticCurveTo(tx + h * 0.36 + k * h * 0.08, y0 + h + tl * 0.4, tx + h * 0.34, y0 + h * 0.7); ctx.closePath();
+    ctx.fillStyle = '#efe3c8'; ctx.strokeStyle = '#1d130b'; ctx.lineWidth = rand; ctx.stroke(); ctx.fill(); }
+  vak(x0 - rand, y0 - rand, w + 2 * rand, h + 2 * rand, r + rand); ctx.fillStyle = '#1d130b'; ctx.fill();
+  vak(x0, y0, w, h, r); ctx.fillStyle = '#3a2a1b'; ctx.fill(); ctx.save(); ctx.clip();
+  if (s._balkF > f){ ctx.fillStyle = '#fff3c4'; ctx.fillRect(x0, y0, w * s._balkF, h); }
+  ctx.translate(0, y0); ctx.fillStyle = gl; ctx.fillRect(x0, 0, w * f, h); ctx.translate(0, -y0);
+  for (let i = 1; i < max; i++){ const groot = n > 1 && i % MFE.zet.per === 0, b = groot ? Math.max(2, ah * 0.016) : 1; ctx.fillStyle = groot ? '#1d130b' : 'rgba(29,19,11,0.35)'; ctx.fillRect(x0 + w * i / max - b / 2, y0, b, h); }
+  ctx.restore();
+  const fs = Math.max(13, ah * 0.125); ctx.font = "700 " + fs.toFixed(0) + "px 'Grenze Gotisch', Georgia, serif"; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  ctx.lineWidth = Math.max(2.5, fs * 0.2); ctx.strokeStyle = 'rgba(29,19,11,0.92)'; ctx.fillStyle = '#f4e68a'; ctx.strokeText(MFE.naam, sx, y0 - fs * 0.26); ctx.fillText(MFE.naam, sx, y0 - fs * 0.26);
+  ctx.restore();
+}
+const mfeBalkV = { h: 0, g: null };
+function mfeBalkVul(h){ h = Math.round(h); if (mfeBalkV.h !== h){ const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#f8ef9c'); g.addColorStop(0.28, '#f0dc2a'); g.addColorStop(0.62, '#d6c022'); g.addColorStop(1, '#8a7c14'); mfeBalkV.h = h; mfeBalkV.g = g; } return mfeBalkV.g; }
 // ---- Martine (codenaam), de gifvrouw: de quest als minimal viable product, alleen voor de designer (MT) ----
 // Een slangenvrouw met een bronzen halfmasker en de slang Nyoka om haar nek, in een donkere kelder vol groene gifmist
 // (karakters/martine/README.md, notities/martine.md). Alleen de designer ziet haar (ppDesigner, net als de kelder van
@@ -89803,6 +89856,7 @@ function vijandHpBalk(sx, topY, s, scale){
   if (!s || !s.hpBalk || s.hp <= 0 || s.state === 'dood') return;
   const max = s.maxHp || s.hp || 1;
   const af = gifBalkAf(s);                                  // het gif eet de balk langzaam op, naar de volgende tik toe
+  if (s.br === 'mfezi'){ mfeBalk(sx, topY, s, scale, af); return; }   // haar eigen balk (MFE)
   const f = Math.max(0, Math.min(1, (s.hp - af) / max));
   const ah = CHAR_H * scale;
   const w = ah * HP_BALK_MAAT.breed, h = hpBalkHoog(ah);

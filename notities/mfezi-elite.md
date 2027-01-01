@@ -1,6 +1,6 @@
 # De Mfezi als elite
 
-De zeldzame amberkleurige cobra (de gewone Mfezi uit Test 119, `MFEZI`, staat in `notities/slangen.md`) als elite, geen baas (regel 12). In het spel sinds
+De zeldzame cobra, als elite tabaksbruin met zwarte banden (de gewone Mfezi uit Test 119, `MFEZI`, staat in `notities/slangen.md`) als elite, geen baas (regel 12). In het spel sinds
 31-12-2026 in **Mfezi: Test 1** en **Mfezi: Test 2** (Elite tests, eigen map, `MFEZI_1`, `MFEZI_2`), op verzoek van Tom. Test 1 blijft zoals hij is. Nog niet in Survival, Co-op, de sandbox, de Maker of het Kill Book.
 
 ## Hoe het in de code zit
@@ -55,6 +55,15 @@ met `--een <naam> <map>` alleen die ene. `raak` komt uit `snake-oil/elite/pijn/r
 `mfezi.json`, `python3 tools/mfezi_elite_bak.py --kaders` meet ze opnieuw) en op schermmaat. Tekenen uit de vellen gaf bij Tom 35 beelden per seconde en twee hikken van
 bijna 0,6 s (testlog 31-12-2026, 18:01, Torch, 4 GB): een vel is uitgepakt tot 20 MB, en op zo'n computer gooit de browser het weg en pakt het midden in het gevecht
 opnieuw uit. Nagebootst met 4 GB: 15 keer uitpakken in 20 s (langste 78 ms) werd 3 keer, en geen beeld boven de 100 ms meer. De straat zelf is even zwaar als elke straat in Ishmul.
+
+## Kleur, plas, balk en licht
+
+- **Kleur** (Tom, 1-1-2027): lijf 15 Tabak, gif Olie van Jeradi, ogen `#d4b411`. `tools/mfezi_kleur.py <amber> <uit>` kleurt haar amberkleurige vellen om; die staan in de
+  projectmap `snake-oil/elite/kleur/amber`. Een nieuwe animatie maak je dus eerst in amber. De kop op de questkaart (`design/quests/mfezi.webp`) is een uitsnede uit het spel.
+- **Plas**: `plas.webp` is een lus van 24 beelden uit `tools/mfezi_plas.py` (getekend, geen Grok). `MFE.poel` zegt waar het midden ligt, `mfeGrondTeken` tekent hem.
+- **Balk**: `mfeBalk` in plaats van de gewone balk: geel, met haar naam, twee giftanden en een streep per vlucht (`MFE.zet.per`). Wat ze net verloor blijft even licht staan.
+- **Licht**: `mfeLicht` kijkt of er een plas dichtbij ligt of dat ze gaat spuwen; `mfeCel` legt dat op haar beeld op een vast doek. Staat uit bij Simple graphics. Haar schaduw tekent `mfeTeken`.
+- **Druppels**: `mfeTandDrup` laat gif van haar tanden vallen. Alleen beeld, het raakt niets.
 
 ## Wat nog voorlopig is
 

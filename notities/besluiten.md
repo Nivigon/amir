@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 1-1-2027 | De Mfezi als elite is tabaksbruin met zwarte banden (kleur 15, Tabak), haar gif is de gele olie van Jeradi en haar ogen zijn `#d4b411`. Haar plassen zijn een bewegend beeld, en ze krijgt een eigen gele balk met haar naam | Tom koos de kleuren zelf in het artifact; ze moest los van haar ontwerp herkenbaar zijn. Keuzes van Claude: de vorm van de balk, het gif dat van haar tanden druipt, licht en schaduw | `mfeBalk`, `mfeLicht`, `notities/mfezi-elite.md` |
 | 1-1-2027 | Mfezi wordt een quest van Bibi Shani in Survival en Co-op: bovenop de ronde, eens in de 8 winkels (instelbaar), ieder de hele beloning. Haar gifklier valt alleen voor Torch; pas bij Jeradi zie je wat hij doet | Tom: ze moet mooi in het spel komen en bij de olie van Jeradi horen. De tand, 25 goud, de teksten en dat Jeradi ook de kalebas vult zijn keuzes van Claude | `SLQ`, `notities/mfezi-quest.md` |
 | 1-1-2027 | Mfezi: de eerste druppels als ze uit de kruik komt laten ook plassen na, en elke plas dampt | Tom: dan zie je gelijk wat ze doet. Keuzes van Claude: twee van de vier druppels, 0,7 keer zo groot, zelfde schade | notities/mfezi-elite.md |
 | 1-1-2027 | Brinta begint en stopt met lopen met een eigen pas en rent geen stukjes van een paar beelden meer (Brinta: Test 3). Hoe ver je weg moet staan voor ze gaat lopen is een keuze van Claude | Tom: "lopen ziet er clunky uit soms bij haar" | `briRem`, `briRen`, `notities/brinta.md` |
