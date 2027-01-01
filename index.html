@@ -29032,13 +29032,14 @@ const fakkelVonken = [];                               // opstijgende vonken, in
 function fakkelReset(){ fakkelVonken.length = 0; fakkelGeluidStop(); }
 // het frame van de brandende loop, met een faseverschil per fakkel zodat twee fakkels niet gelijk flikkeren
 function fakkelFrame(o){
+  if (o.sinds){ const H = VHN.hoek, i = Math.floor(o.sinds() * H.fps); if (i < H.op.length) return H.op[i]; }   // net aangestoken: het vlammetje groeit
   const fase = Math.abs(o.x) * 0.021;
   return Math.floor(fakkelKlok * FAKKEL.fps + fase) % FAKKEL.loop;
 }
 // een flikkerwaarde rond 1, uit twee sinussen met een eigen fase per fakkel (zoals FIN.flames)
 function fakkelFlik(o){
   const s = Math.abs(o.x) * 0.5;
-  return 0.78 + 0.14 * Math.sin(fakkelKlok * 9 + s) + 0.08 * Math.sin(fakkelKlok * 23 + s * 2.1);
+  return (0.78 + 0.14 * Math.sin(fakkelKlok * 9 + s) + 0.08 * Math.sin(fakkelKlok * 23 + s * 2.1)) * (o.sinds ? vhfK() : 1);
 }
 // Een fakkel aan een huis van de stad: gevel het nummer in stad.gevels, a de plek op de muur (0 links, 1 rechts). Een huis
 // schaalt met het scherm mee, dus zijn x volgt daaruit; een vaste x hing op veel schermen in het gat tussen twee huizen.
@@ -58226,6 +58227,7 @@ function binnenE(){
   if (a.soort === 'waldeur'){ hvDeurE(a.kant); return true; }   // de haven: de deur in de muur
   if (a.soort === 'sluis'){ hvSluisE(); return true; }   // de haven: het water op of van het rad
   if (a.soort === 'verfvolk'){ vhkPraat(a.wie); return true; }
+  if (a.soort === 'hoekfakkel'){ vhfAan(); return true; }   // de fakkel in de hoek van de kelder (VHN.hoek)
   if (a.soort === 'winkel'){ winkelUIOpen(); return true; }
   if (a.soort === 'dukaPraat'){ dukaGeluid('neurie'); flashHint('Duka: My new shop, friend! Still unpacking. Come back soon', 4000); return true; }
   if (a.soort === 'bijl'){                           // met Veteran's Axe: eerst kiezen, de winkel of de bijl aan Duka (PRAATKEUS)
@@ -59595,7 +59597,7 @@ function binnenNa(groundY, scale, cx){
   }
   const { b, xl, xr, top, onder, ver } = G;
   if (b.kamer){ kamerAchter(b, groundY, scale); return; }   // een kamer met diepte (KAMER)
-  if (b.vhk){ vhkTeken(groundY, scale, cx); if (E && E.soort === 'uit') stadTrapE_Teken(cx + (E.x - world), groundY - E.h * scale - 1.45 * A, true); return; }   // de kelder van de Verfhof (VKELDER)
+  if (b.vhk){ vhkTeken(groundY, scale, cx); if (E && E.soort === 'uit') stadTrapE_Teken(cx + (E.x - world), groundY - E.h * scale - 1.45 * A, true); else if (E && E.soort === 'hoekfakkel') stadTrapE_Teken(cx + (E.x - world), groundY - VHN.hoek.h * A, false); return; }   // de kelder van de Verfhof (VKELDER)
   ctx.save();
   ctx.beginPath(); ctx.rect(xl, top - 4 * H, xr - xl, ver - top + 4 * H); ctx.clip();
   // de ladders: voor de vloer, tegen de hoek, met de vork erboven uit (daarna komt het schemer er ook over)
@@ -73869,6 +73871,21 @@ function vhkFakkels(){                               // de fakkels van de kelder
   if (!vhAan() || level.verfhof.kelder == null) return;
   const K = VKELDER;
   level.fakkels = (level.fakkels || []).filter(f => !f.vhk).concat((vhnLv() ? VHN.fakkel : K.fakkel.x).map(a => ({ x: vhkX(a), y: K.fakkel.y, s: K.fakkel.s, f: false, vhk: true })));
+  if (vhfKan() && vhnS.hoek >= 0) level.fakkels.push({ x: vhkX(VHN.hoek.x), y: K.fakkel.y, s: K.fakkel.s, f: false, vhk: true, sinds: () => vhnS.hoek });
+}
+// ---- de fakkel in de hoek van de kelder (VHN.hoek) ----
+// vhnS.hoek: seconden sinds hij is aangestoken, -1 is uit. Online ziet iedereen hem aangaan (vhf), ook wie er later in komt (vhbNetUit)
+function vhfKan(){ return vhnLv() && vhnVerhaal(); }
+function vhfK(){ return vhnS.hoek < 0 ? 0 : Math.min(1, vhnS.hoek / VHN.hoek.in); }
+function vhfAan(){
+  if (!vhfKan() || vhnS.hoek >= 0) return; const H = VHN.hoek;
+  vhnS.hoek = 0; vhkFakkels(); if (vhnNu()) vhnSpeel(H.snd, H.x, H.vol); if (pvp) pvpZend({ t: 'vhf' });
+}
+function vhfUit(){ if (vhnS.hoek < 0) return; vhnS.hoek = -1; if (level && level.fakkels) level.fakkels = level.fakkels.filter(f => !f.sinds); }
+function vhfTeken(m){                                // na de voorste muur: de fakkel die nog uit is, of de hoek in zijn licht
+  if (!vhfKan()) return; const H = VHN.hoek, L = VHN.lagen.achter, F = VKELDER.fakkel, k = vhfK(), im = vhIm(VHN.dir + 'achter_fakkel'), u = vhIm(VHN.dir + 'fakkel_uit');
+  if (k > 0 && imgReady(im)){ ctx.save(); ctx.globalAlpha *= k; ctx.drawImage(im, m.x(L[0]), m.y(L[1]), H.tot * m.A, L[3] * m.A); ctx.restore(); }
+  if (vhnS.hoek < 0 && imgReady(u)){ const h = FAKKEL.h * F.s * m.A, b = h * FAKKEL.w; ctx.drawImage(u, m.x(H.x) - FAKKEL.kern[0] * b, m.y(VKELDER.vloer - F.y) - h, b, h); }
 }
 // E: het luik openduwen, erin, eruit, of een praatje. px is waar Amir staat
 function vhkE(px, hh){
@@ -73881,6 +73898,7 @@ function vhkE(px, hh){
   if (Math.abs(hh - vhkGrond(px)) > 14) return null;
   if (vhkA(px) > K.uit) return { soort: 'uit', x: px, h: hh, doel: { x: vhX(K.luik) - 40, h: vhHofH(), face: -1 } };
   let best = null; if (!pvp || vhnS.poort) for (const k of vhkWie){ if (vhnVerhaal() && vhnBezig(k)) continue; const x = vhkVolkX(k), d = Math.abs(px - x); if (d < 170 && (!best || d < best.d)) best = { d, soort: 'verfvolk', wie: k, x, h: 0 }; }
+  if (vhfKan() && vhnS.hoek < 0){ const H = VHN.hoek, d = Math.abs(vhkA(px) - H.x); if (d < H.E && (!best || Math.abs(px - vhkX(H.x)) < best.d)) best = { soort: 'hoekfakkel', x: vhkX(H.x), h: 0 }; }
   return best;
 }
 function vhkLuikOpen(){ vhkLuik = true; deurSlamSpeel(); }
@@ -74033,6 +74051,8 @@ const VHN = {
   // de achterwand schuift trager dan de voorste muur; de vloer loopt daartussen op, en waar een voorste stuk ophoudt zie je zijn zijkant
   diep: { r: 0.89, ya: 5.4, yv: 5.78, zijH: 3.6327, rand: [[3.58, 1], [7.08, -1], [9.84, 1], [12.18, -1]] },
   fakkel: [7.30],
+  // de fakkel in de hoek links van de traliedeur: uit, tot iemand hem met E aansteekt, en dan tot het winkelbezoek voorbij is
+  hoek: { x: 1.80, E: 0.55, h: 1.78, in: 0.55, op: [20, 19, 18, 17, 16], fps: 15, snd: 'sounds/vuur/spuw_kort', vol: 0.3, tot: 2.7037, licht: { x: 1.80, y: 4.42, r: 3.2, k: [1, 0.7, 0.38], rk: '255,150,60', rs: 0.8 } },
   verf: [[4.213, '#0e1540'], [5.448, '#142463'], [6.673, '#2a4c85'], [9.52, '#d08a2c'], [11.476, '#1d3a86']], verfVan: 3.455, verfTot: 0.195,
   tafel: [10.3179, 4.7189, 1.3611, 0.9198], tafelNa: 5.66,              // na: wie hoger staat (y) staat erachter
   mand: [10.6, 5.0867, 0.25],
@@ -74066,7 +74086,7 @@ function vhkPlek(k){ return vhnLv() ? VHN.volk[k] : VKELDER.volk[k].x; }   // wa
 function vhkVolkX(k){ return vhkX(vhnS.poort && k === 'kivuli' && vhnVerhaal() ? vhpKiv().x : vhkPlek(k)); }
 let vhnIms = null;                                   // de beelden van Jalusi, en van Kivuli en Jeradi wat ze in hun gesprek doen
 function vhnLaad(lv){
-  for (const n of ['achter', 'achterwand', 'vloer', 'voor', 'tafel', 'lamp', 'zij', 'rat']) vhIm(VHN.dir + n);
+  for (const n of ['achter', 'achterwand', 'vloer', 'voor', 'tafel', 'lamp', 'zij', 'rat', 'achter_fakkel', 'fakkel_uit']) vhIm(VHN.dir + n);
   if (lv.verfhof.nieuweKelder === 'verhaal') vhnLaadVolk();
 }
 function vhnLaadVolk(){                              // Jalusi, en wat Kivuli en Jeradi in hun gesprek doen: in het echte spel pas als hij komt (vhbIn)
@@ -74100,18 +74120,18 @@ function vhnPlan(){                                 // wie er niet is, slaat hij
     R('jalusi', d + 11.6, d + 16.2, 'jalusi_vrienden', d + 11.65, "No, no, no, no need! We're friends...", { tril: 1.1 }),     // glibberig en bang: het wolkje beeft
     R('jalusi', d + 16.35, d + 18.5, 'jalusi_toch', d + 16.45, "...aren't we?", { tril: 1.5, klein: 0.78 }) ] });
 }
-const vhnS = { t: -1, wacht: 0, tafelT: 0, in: false, jal: null, ims: {}, naar: {}, munt: -1, regel: null, rat: null, ratW: 3, ratIn: false, snd: {}, nu: null };
-function vhnBegin(){ vhnS.poort = null; vhnS.was = null; vhpKnopWil = false; if (vhpVolgt()) vhpLaad(); vhkWie = ['jeradi', 'kivuli']; vhkLuik = true; vhkZeg.t = 0; vhnS.in = false; vhnStil(); }
+const vhnS = { t: -1, wacht: 0, tafelT: 0, in: false, jal: null, ims: {}, naar: {}, munt: -1, regel: null, rat: null, ratW: 3, ratIn: false, snd: {}, nu: null, hoek: -1 };   // hoek: vhfAan
+function vhnBegin(){ vhfUit(); vhnS.poort = null; vhnS.was = null; vhpKnopWil = false; if (vhpVolgt()) vhpLaad(); vhkWie = ['jeradi', 'kivuli']; vhkLuik = true; vhkZeg.t = 0; vhnS.in = false; vhnStil(); }
 function vhnStil(){ for (const k in vhnS.snd) try { vhnS.snd[k].pause(); } catch (e) {} vhnS.nu = null; }
 function vhnSpeel(n, a, vol){
   if (!wantSound) return;
-  let s = vhnS.snd[n]; if (!s){ s = vhnS.snd[n] = geluidAan(new Audio()); s.preload = 'auto'; s.src = VHN.stem.dir + n + '.mp3'; }
+  let s = vhnS.snd[n]; if (!s){ s = vhnS.snd[n] = geluidAan(new Audio()); s.preload = 'auto'; s.src = (n.startsWith('sounds/') ? '' : VHN.stem.dir) + n + '.mp3'; }
   const S = VHN.stem, u = Math.max(0, Math.min(1, (Math.abs(vhkA(world) - a) - S.ver[0]) / (S.ver[1] - S.ver[0])));
   try { s.currentTime = 0; s.volume = vol * (1 - (1 - S.vol0) * u); const p = s.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
 }
 function vhnBezig(k){ if (vhnS.poort) return vhnS.poort.t < vhpPlan().g || vhpMantel(); const P = vhnPlan(), t = vhnS.t; return k === 'kivuli' ? t > P.c - 1.2 && t < P.cb + 1.2 : t > P.d - 1.2 && t < P.g + 2.8; }   // in gesprek: dan is er geen E
 function vhnStap(dt){
-  const S = vhnS; const nu = vhnNu(); if (nu && !S.was){ if (vhb) vhbBinnen(); else vhpBezoek(); } S.was = nu; if (S.poort){ vhpStap(dt); return; }
+  const S = vhnS; if (S.hoek >= 0) S.hoek += dt; const nu = vhnNu(); if (nu && !S.was){ if (vhb) vhbBinnen(); else vhpBezoek(); } S.was = nu; if (S.poort){ vhpStap(dt); return; }
   if (vhb){ vhbKlok(dt); if (vhb.l !== 'kelder'){ S.jal = null; S.ims = {}; S.naar = {}; S.regel = null; S.munt = -1; if (nu) vhnRat(dt); return; } }
   if (!vhnNu()){ if (S.in){ S.in = false; S.regel = null; vhnStil(); } return; }
   const P = vhnPlan(), J = VHN.jalusi, nieuw = !S.in;
@@ -74190,6 +74210,7 @@ function vhnRatTeken(m, laag){
 // ---- licht en schaduw op wie er loopt ----
 function vhnBij(a){                                  // de bronnen bij plek a: hoe sterk (0..1) en van welke kant
   const U = VHN.uur[vhLicht], uit = []; for (const b0 of VHN.licht.bron){ const b = U && b0.x === 13.3 ? (U.bron || (U.bron = { ...b0, k: U.k, rk: U.rk, rs: U.rs })) : b0; const t = Math.max(0, 1 - Math.hypot(b.x - a, b.y - 5.3) / b.r); if (t > 0.05) uit.push({ b, t: t * t * (3 - 2 * t), dir: Math.max(-1, Math.min(1, (b.x - a) / 0.5)) }); }
+  if (vhnS.hoek >= 0){ const b = VHN.hoek.licht, t = Math.max(0, 1 - Math.hypot(b.x - a, b.y - 5.3) / b.r); if (t > 0.05) uit.push({ b, t: t * t * (3 - 2 * t) * vhfK(), dir: Math.max(-1, Math.min(1, (b.x - a) / 0.5)) }); }
   return uit.sort((p, q) => q.t - p.t);
 }
 let vhnWie = '';                                     // wie er nu getekend wordt (kivuli, jeradi, jalusi); leeg: Amir of een vijand
@@ -74292,7 +74313,7 @@ function vhnTeken(groundY, scale, cx){               // in plaats van vhkTeken
   if (imgReady(tafel)) ctx.drawImage(tafel, m.x(T[0]), m.y(T[1]), T[2] * m.A, T[3] * m.A);
   const md = vhIm('design/stad/binnen/spul_dadels'), M = VHN.mand; if (J.set === 'buit' && imgReady(md)){ const h = M[2] * md.naturalHeight / md.naturalWidth; ctx.drawImage(md, m.x(M[0]), m.y(M[1] - h), M[2] * m.A, h * m.A); }   // zijn mand staat op tafel
   if (J.y > VHN.tafelNa && J.y <= 5.78) vhnJalusi(m, groundY, scale, cx);
-  vhnLaag('achter', m); if (vhnS.poort) vhpAchter(m); vhnUur(m); vhkVerf(m, t, vhnVerf()); vhnLamp(m, t); vhnRatTeken(m, 'voor'); vhnLamp(m, t, true); vhnBundel(m, t); vhnBoven(m, t); vhnGloed(m);
+  vhnLaag('achter', m); vhfTeken(m); if (vhnS.poort) vhpAchter(m); vhnUur(m); vhkVerf(m, t, vhnVerf()); vhnLamp(m, t); vhnRatTeken(m, 'voor'); vhnLamp(m, t, true); vhnBundel(m, t); vhnBoven(m, t); vhnGloed(m);
   ctx.restore();
 }
 function vhnVerf(){ return vhnVerf.l || (vhnVerf.l = VKELDER.verf.map((q, i) => ({ ...q, x: VHN.verf[i][0], kleur: VHN.verf[i][1], van: VHN.verfVan, tot: q.tot + VHN.verfTot }))); }
@@ -74386,6 +74407,7 @@ function vhpBezoek(){                                // iemand komt de kelder bi
 function vhpNet(m){                                  // online: de host start hem voor iedereen, met de tijd erbij; een gast meldt dat hij binnenkomt
   if (m.t === 'vhpin'){ if (pvp.host && vhb) vhbBinnen(); else if (pvp.host && vhnVerhaal()) vhpBezoek(); return true; }
   if (m.t === 'vhb'){ if (!pvp.host && vhb && (vhb.s < 0 || m.s > vhb.s + 0.25)){ vhb.s = m.s; vhb.nu = performance.now(); } return true; }   // elke 3 s: wie achterloopt (zijn scherm haperde bij het binnenkomen) haalt in
+  if (m.t === 'vhf'){ vhfAan(); return true; }         // iemand stak de fakkel in de hoek aan; de host geeft het door
   if (m.t === 'vhp'){ if (!pvp.host && vhnVerhaal()){ if (m.s < 0) vhpLaad(); else { vhpStart(true); vhnS.poort.t = m.s; } } return true; }
   return false;
 }
@@ -74528,12 +74550,13 @@ function vhbPoort(kv){                               // een op de VHP.eens winke
 function vhbIn(vh){                                  // de winkel gaat open (mpcWinkelIn), of het marktplein staat er (marktKiv)
   vhbUit(); if (!vh || !vhAan() || !vhnLv()) return;
   vhb = { ...vh, lv: level, s: vh.s >= 0 ? vh.s : -1, nu: 0 }; Object.assign(vhnS, { was: null, in: false, t: -1, tafelT: 0, rat: null, ratIn: false, ratW: 2 }); vhkWie = []; vhkZeg.t = 0;
+  if (vh.f){ vhnS.hoek = 9; vhkFakkels(); }            // iemand had de fakkel in de hoek al aangestoken
   if (vhb.l === 'kelder') vhnLaadVolk(); else if (vhb.l){ jasLaad('vrede'); if (pvp.host) vhbJalusi(); }
   if (vhb.p && kiv.aan){ vhpLaad(); kiv.poort = true; kiv.mantel = false; if (vh.ps >= 0){ vhpStart(true); vhnS.poort.t = vh.ps; } }
 }
 function vhbUit(){
   if (!vhb) return; const P = vhnS.poort; if (P){ if (P.snd) P.snd.pause(); if (praatKeusAan) praatKeusDicht(); }
-  vhb = null; vhnStil(); Object.assign(vhnS, { poort: null, jal: null, regel: null, ims: {}, naar: {}, munt: -1, rat: null, in: false, t: -1 }); vhkWie = []; vhkZeg.t = 0;
+  vhfUit(); vhb = null; vhnStil(); Object.assign(vhnS, { poort: null, jal: null, regel: null, ims: {}, naar: {}, munt: -1, rat: null, in: false, t: -1 }); vhkWie = []; vhkZeg.t = 0;
   for (let i = jasusis.length - 1; i >= 0; i--) if (jasusis[i].jal) jasusis.splice(i, 1);
 }
 function vhbJalusi(){                                // boven: een gewone dadelverkoper (vrede), die de gasten met de stand krijgen
@@ -74552,7 +74575,7 @@ function vhbRonde(){                                 // waar in de ronde (s), of
   let s = vhb.s - VHB.eerst; if (vhb.s < 0 || s < 0) return -1; const T = vhnPlan().T, R = vhb.r;
   for (let i = 0; i < 1e4; i++){ if (s < T) return s; s -= T; if (s < R[i % R.length]) return -1; s -= R[i % R.length]; } return -1;
 }
-function vhbNetUit(){ const C = pvp.coop; return C.winkelVh && vhb ? { ...C.winkelVh, s: +vhb.s.toFixed(1), ps: vhnS.poort ? +vhnS.poort.t.toFixed(1) : -1 } : null; }   // voor wie er midden in komt
+function vhbNetUit(){ const C = pvp.coop; return C.winkelVh && vhb ? { ...C.winkelVh, s: +vhb.s.toFixed(1), ps: vhnS.poort ? +vhnS.poort.t.toFixed(1) : -1, f: vhnS.hoek >= 0 ? 1 : 0 } : null; }   // voor wie er midden in komt
 function vhbBeeld(k){                                // wat Kivuli of Jeradi in het gesprek met Jalusi doet, zolang je niet bij hem aan het kopen bent
   const im = vhb && !vhnS.poort && vhnNu() && vhnS.ims[k]; if (!im || !imgReady(im)) return null;
   return k === 'kivuli' ? (kiv.fase === 'rust' && !kiv.mijnUI && !/^jas/.test(kiv.anim) ? im : null) : jer.plek === 'dc' && jer.set === 'idle' && !jer.mijnWil && !jerWaar.mijnUI && !jer.weg ? im : null;
@@ -130651,7 +130674,7 @@ function mpCoopOntvang(m){
   if (m.t === 'shamSkip'){ if (shani.am && shani.am.van === m.p) shaniAmSpring(); return true; }   // hij slaat de reeks over
   if (m.t === 'shamStop'){ if (shani.am && shani.am.van === m.p) shaniAmAf(); return true; }   // hij koos niet
   if (m.t === 'kivpos'){ if (!pvp.host) kivTempelPos(m); return true; }   // waar Kivuli door het dorp van The Raid loopt   // Kivuli verschijnt bij de tempel (The Raid)
-  if ((m.t === 'vhp' || m.t === 'vhpin' || m.t === 'vhb') && vhpNet(m)) return true;       // Kivuli bij de poort van de kelder (VHP)
+  if ((m.t === 'vhp' || m.t === 'vhpin' || m.t === 'vhb' || m.t === 'vhf') && vhpNet(m)) return true;       // Kivuli bij de poort van de kelder (VHP)
   if (m.t === 'kivpraat'){ kivKlokStart(); return true; }           // iemand sprak Kivuli aan: de klok loopt
   if (m.t === 'kivklaar'){ kiv.klaar = kiv.klaar || {}; kiv.klaar[m.p] = !!m.aan; if (winkelUIAan) wkkToon(); return true; }   // iemand is klaar met hem (Done)
   if (m.t === 'kivweg'){ kivWegUit(m.k, m.p); return true; }   // iemand kocht iets van Kivuli
