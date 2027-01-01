@@ -42,17 +42,22 @@ pas regen, dan gefluister en de rode ogen een voor een, en pas daarna de eerste 
 - Voorstel voor de plek: eerst langs Bibi Shani, tussen de rondes. In Ishmul doe je hem om op het hoogste dak, eventueel word je erop geholpen. Op de savannemappen (The Dye Court) ga je door
   een deur bij Bibi naar een heel klein stukje level met een kale boom. Dat stukje is er nog niet, zie hieronder.
 
-### De binnenplaats met de boom (schets, 1-1-2027, nog niet gebouwd)
+### De binnenplaats met de boom (`RAAFBOOM`, `RAAFBOOM_LEVEL`, The Raven Tree)
 
 Gekozen door Tom: een plein in het savannedorp, avond, de boom groot in het midden. Alle huizen staan met de rug naar je toe, zonder deur; alleen het huis van Bibi Shani heeft een deur, en dat is
-het huistype waar ze op de kaart woont (`hut_koepel_groot`, The Raid). De boom is voorlopig `dood_breed` op 2,0. Maten van de schets, in wereld-x, met `view: 0.44` en de boom op -1400:
+het huistype waar ze op de kaart woont (`hut_koepel_groot`, The Raid). De boom is voorlopig `dood_breed` op 2,0. Maten in wereld-x, met `view: 0.41` en de boom op -1400:
 
 - achter de muur: `hut_rond_achter` -1870 (1,12), `graanschuur_breed` -1610 (0,98), `hut_koepel_achter` -1010 (1,08); de muur: `erf_muur` -1400, -3100 en 300 (1,2)
-- huizen: `hut_koepel_hoog` -640 (1,2), `hut_koepel_groot` -250 (1,05, de deur), `hut_koepel_achter` -2210 (1,15), `hut_rond_achter` -2560 (1,35)
-- `put_steen` -1985, keien om de voet, `buffel`, `schild_gespleten`, twee `kof_kruik`; hangers (`HANGER`) en een paar raven in de boom
+- huizen: `hut_koepel_hoog_achter` -640 (1,2), `hut_koepel_groot` -250 (1,05, de deur), `hut_koepel_achter` -2210 (1,15), `hut_rond_achter` -2560 (1,35)
+- `put_steen` -1985, keien om de voet, `buffel`, `schild_gespleten`, twee `kof_kruik`; in de boom alleen twee stille raven (`RAAFBOOM.raven`), geen hangers (Tom)
 - licht: `dorpLicht`, `fakkels` op -490, -1030 en -1800; grond: `grondSoort` plein
-- een zwarte voorlaag als kader: een hutdak linksonder, gras en struik langs de onderkant, kale takken rechtsboven; nooit voor de boom (een acaciatak van `kruinen` ervoor leidde af)
-- van `hut_koepel_hoog` bestaat geen achterkant: de deur moet weg, met een bos takken (`kof_takken`) ervoor
+- een zwarte voorlaag als kader (`raafboomBak`, een keer gebakken): een hutdak linksonder, gras en struik langs de onderkant, kale takken rechtsboven; nooit voor de boom
+- `hut_koepel_hoog_achter` is de toren zonder deur (`tools/hut_achter.py`), met een bos takken (`kof_takken`) ervoor
+
+Het spel: onder de boom (`raafboom.bij`) staat "E: equip ring" boven zijn hoofd (`raafboomMag`), en E doet de ring om (`raafboomE`) en start `rosaKiest('boom')`. De scene is `RKIES_BOOM`, de lange
+versie met de echte boom als silhouet (`boom: 6.6` is precies `dood_breed` op 2,0; verander je de een, dan ook de ander). Eerst gaan de ramen van de toren een voor een dicht (`luiken`), dan waaien de
+fakkels uit (`fakkels`, `raafboomVuur`), dan pas wordt het donker; na de landing brandt alles weer en zijn de twee raven weg. De camera staat stil op de boom en gaat bij de landing naar Amir (`camUpdate`).
+`raafboom.geef: true` legt de ring in je tas: alleen voor het testlevel. Nog te doen: de deur bij Bibi hierheen, en de ring alleen hier (of op het dak in Ishmul) laten binden.
 
 ## Amir met de speer (`ROSA.speer`, `rosaSpeerVang`)
 

@@ -10,6 +10,7 @@ muur ergens mag ophouden.
 Schrijft:
   design/savanne/hutten/hut_rond_achter.png
   design/savanne/hutten/hut_koepel_achter.png
+  design/savanne/hutten/hut_koepel_hoog_achter.png
   design/savanne/wal/erfmuur.png
 
 Daarna: python3 tools/gen-offline-manifest.py
@@ -84,4 +85,5 @@ if __name__ == '__main__':
     # de deur van de rieten hut, en de deur en het ronde gat van de koepel (maten in het bronplaatje)
     dicht('hut_rond.png', [(305, 405, 470, 672, -170)], 'hut_rond_achter.png')
     dicht('hut_koepel_groot.png', [(268, 325, 470, 632, -210), (535, 400, 625, 490, -120)], 'hut_koepel_achter.png')
+    dicht('hut_koepel_hoog.png', [(252, 500, 408, 762, -152)], 'hut_koepel_hoog_achter.png')   # de binnenplaats van de ravenboom
     erfmuur('erfmuur.png')
