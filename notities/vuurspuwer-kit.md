@@ -422,12 +422,18 @@ eerste gok en hebben een schuif in het paneel **Torch: tune** (`ROB.zet`, `ROB.s
 - **Een elite** (`robElite`: alles in `reinieren`, en Joyembe) wordt niet opgepakt, niet verdoofd en niet trager: 1 schade, en 5 s Branded. Elke treffer op hem telt dan 1,5 keer, van welk wapen en van wie ook (`merkX`, in
   `hitReinier`). Dezelfde regel solo en samen (besluit van Tom). Joyembe zit in `bandieten` en krijgt die 1,5 nog niet.
 - **Let out steam** (`robStoomT`, `robStoomBlast`): binnen 5 s na de greep is de volgende spuw enorm (4,8 Amir, 3 schade, iedereen) en gratis. Hij warmt het ijzer niet op.
-- **Beeld**: heet ijzer laat ook van Amir zelf vuur komen (`robLijf`: vijf keer de geschilderde vlam met een donkere rand, `drawImage` van een vooraf omgekleurd vel). Toets 1, 2 en 3: paars, blauw, turkoois (`robVerf`, `robVel`,
-  `robCel`); de robijn flitst er rood doorheen (`robKl`). De draai bestaat uit beelden van slag 1 en slag 2 (`robGreepBeeld`), de vijand hangt aan de kop (`robGreepPlek`) en kantelt in de drawImage-wrapper (`robHoek`). Het merk met de M
-  boven zijn hoofd loopt leeg (`robMerkTeken`).
-- **Nog niet**: Co-op (`robAan` is daar uit: greep, merk en stoom gaan nog niet over het netwerk), een eigen animatie, een eigen geluid (nu dat van Brinta), de winkel. Idee van Tom voor later: Amir blaast door het ijzer het merk erin.
+- **De fakkel** (ontwerp D, keuze van Tom, 1-1-2027): Brinta's brandijzer met de robijn in de barsten van de ring. `tools/vuuramir/robijn.py` maakt `robijn_N` en `robijn_N_heet` (alleen de gloeiende ring, die het spel
+  eroverheen tekent, `robRing`). In beelden waarin de fakkel achter zijn lijf zit laat `vaDoek` hem weg en tekent `robTeken` hem, anders kan de ring daar niet gloeien.
+- **Opladen zie je aan de fakkel** (`robT`, `robToonStap`, wens van Tom): de vlam zakt van de ring naar de doek (`zak`, `lik`, `robLikken`), de ring loopt van onder naar boven vol (`ring`) en om Amir komt een lichte rode aura
+  (`aura`, `robAura`: zijn omtrek klein en uitgesmeerd, per beeld een keer gebakken, zonder filter). Het vuur op zijn rug is weg (Tom).
+- **Het vastpakken**: de vlam trekt zich terug, de ring gloeit vol en flitst (`wit`), met gesis (`sounds/robijn_sis.mp3`, `tools/vuuramir/robijn_sis.py`) en stoom; pas dan de draai. Vasthouden 1,15 s (schuif `houd`), een elite, een
+  schild of een kooi 0,8 s. Alleen hij en de vijand staan stil, de rest loopt door.
+- **De draai** duurt 0,8 s (schuif `draai`; was 0,46, Tom vond dat te snel): een korte aanzet terug (`haal`), dan de beelden `ROB_DRAAI` uit slag 1 en slag 2, rustig beginnend en het snelst bij de worp (`robDraaiU`).
+  De vijand hangt aan de kop (`robGreepPlek`) en kantelt in de drawImage-wrapper (`robHoek`). Het merk met de M boven zijn hoofd loopt leeg (`robMerkTeken`).
+- **Kleur**: toets 1 robijnrood (standaard), 2 paars, 3 blauw, 4 turkoois (`robVerf`, `robVel`, `robCel`).
+- **Nog niet**: Co-op (`robAan` is daar uit: greep, merk en stoom gaan nog niet over het netwerk), een eigen animatie, een eigen geluid (nu dat van Brinta, ook het lange gesis), de winkel. Idee van Tom voor later: Amir blaast door het ijzer het merk erin.
 - Weg: het zandvuur en de zandkorrels van de eerste proef (door Tom afgewezen), en het plan voor een zandwolk wacht op Tom.
-- De vlam zit 1,3 keer zo ver van zijn hand als bij de andere fakkels (`ROB.kop`), anders bedekt hij de robijn. Test: `node tools/robijn_test.js`.
+- De vlam zit koud 1,2 keer zo ver van zijn hand als bij de andere fakkels (`ROB.kop`), in de ring. Test: `node tools/robijn_test.js`.
 
 ## De kalebas (KAL)
 

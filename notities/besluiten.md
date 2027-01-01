@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 1-1-2027 | De robijnfakkel is Brinta's brandijzer als fakkel, met de robijn in de barsten van de ring (ontwerp D), en brandt robijnrood. Hoe meer lading, hoe lager de vlam en hoe feller de ring, met een lichte rode aura om Amir; het vuur op zijn rug is weg. Bij het vastpakken trekt de vlam zich terug, gloeit de ring op met gesis, en pas dan komt de draai, die langzamer is (vervangt ontwerp B en de smijt in 0,46 s) | Tom wil zien wat er gebeurt terwijl Amir even onaantastbaar is, en vond de draai te snel | `ROB`, `robT`, `robGreepBeeld`, `notities/vuurspuwer-kit.md` |
 | 1-1-2027 | De kooiman heeft een eigen geraakt-geluid (versie 86), een nieuwe grom (3) en een nieuwe klap van de kooi (4); andere zware dingen die neerkomen krijgen een eigen plof (3) | Tom koos ze zelf; de oude geluiden waren van voor het betaalde ElevenLabs-account | `kooiGeraakt`, `kooiGrondGeluid`, `notities/audio.md` |
 | 1-1-2027 | De fakkelslag raakt een ton tot 0,9 Amir boven zijn voeten, dus ook een ton op een dierkooi | Tom: "de animatie raakt hem dan zou hij toch ook te raken moeten zijn" | `VS.tonOp`, `vsKlapStap` |
 | 1-1-2027 | Bij het doek van Duka werkt E overal waar Amir ervoor staat zoals je het ziet, en nog terwijl Duka zich omdraait | Tom stond midden voor het doek en kwam niet binnen: E rekende met de looplijn, het doek hangt dieper | `kwDoekRand`, `notities/kamers.md` |

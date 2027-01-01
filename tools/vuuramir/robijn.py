@@ -1,32 +1,29 @@
-# De robijnfakkel van Mwenge (ROB, VA.robijn): losknippen, de robijn feller voor de brandende versie, en 5 kantelstanden (zoals tak.py).
-# python3 tools/vuuramir/robijn.py: schrijft items/robijn_N(.|_uit).webp en print de maten voor VA.robijn
-import cv2,numpy as np
-from PIL import Image
-D='karakters/amir/vuur/'
-HOEK=[0,16,33,53,69]; LU=124; OS=3.2258
-if True:
-    im=cv2.imread(D+'bron/robijnfakkel/fakkel_b.png').astype(np.float32); bg=np.median(im[:8].reshape(-1,3),0)
-    m=np.minimum(im[...,0],im[...,2])-im[...,1]; al=1-np.clip((m-30)/150,0,1)
-    l=cv2.connectedComponentsWithStats((al>.3).astype(np.uint8)); al=al*cv2.dilate((l[1]==1+l[2][1:,4].argmax()).astype(np.uint8),np.ones((3,3)))
-    rgb=np.clip((im-(1-al[...,None])*bg)/np.maximum(al[...,None],.05),0,255); e=al<.98; cap=rgb[...,1]+14; rgb[e,0]=np.minimum(rgb[e,0],cap[e]); rgb[e,2]=np.minimum(rgb[e,2],cap[e]+12)
-    # kleur doortrekken onder de rand
-    k=cv2.resize(np.dstack([rgb,al*255]),None,fx=2.4,fy=2.4,interpolation=cv2.INTER_CUBIC).clip(0,255); rgb,al=k[...,:3].astype(np.float32),(k[...,3]/255).astype(np.float32); H,W=al.shape
-    r=np.where(al.max(1)>.5)[0]; T0,B0=r[0],r[-1]; LEN=B0-T0; SC=LU/LEN; GR=T0+.82*LEN; KOP=T0+.13*LEN
-    q=[np.where(al[y]>.5)[0] for y in range(int(B0-.12*LEN),B0-30)]; AX=np.mean([(a[0]+a[-1])/2 for a in q])
-    hsv=cv2.cvtColor((rgb/255).astype(np.float32),cv2.COLOR_BGR2HSV); rood=((hsv[...,1]>.6)&((hsv[...,0]<12)|(hsv[...,0]>340))&(al>.9)&(rgb[...,2]>50)).astype(np.uint8); rood=cv2.morphologyEx(rood,cv2.MORPH_CLOSE,np.ones((15,15)))
-    c=cv2.connectedComponentsWithStats(rood); i=1+c[2][1:,4].argmax(); rob=cv2.GaussianBlur((c[1]==i).astype(np.float32),(0,0),1.5)[...,None]
-    vol=rgb*(1-rob)+np.clip(rgb*np.float32([1.25,1.25,1.6])+np.float32([18,14,42]),0,255)*rob
-    R=np.zeros(H,np.float32)
-    for y in range(T0,B0+1): s=np.where(al[y]>.5)[0]; R[y]=max(5,AX-s[0])
-    R[:T0]=R[T0+25]; R[T0:T0+25]=R[T0+25]; R=np.convolve(np.pad(R,20,mode='edge'),np.ones(41)/41,'valid')
-    vy,vx=np.meshgrid(np.arange(T0-5,B0+5,.33,dtype=np.float32),np.arange(0,W-1,.6,dtype=np.float32),indexing='ij'); kk=OS*SC*4; PW=int(W*kk)//8*8+80; PH=int(H*kk*1.15)//8*8; OY=int((GR+20)*kk)+40; M0=[]
-    for n,h in enumerate(HOEK):
-        t=np.radians(h); C,S=np.cos(t),np.sin(t); P={}
-        for s,qq in(('',vol),('_uit',rgb)):
-            M=cv2.remap(np.dstack([qq,al*255]).astype(np.float32),vx,vy,cv2.INTER_LINEAR); u=vx-AX; RR=np.interp(vy,np.arange(H),R); z=np.sqrt(np.maximum(RR**2-u*u,0))*.8; bov=np.clip((T0+.2*LEN-vy)/(.12*LEN),0,1); z=z*(1-bov)+RR*.55*bov; v=vy-GR
-            ok=M[...,3]>127; X=np.round(u[ok]*kk+PW/2).astype(int); Y=np.round((v*C+z*S)[ok]*kk+OY).astype(int); o=np.argsort((z*C-v*S)[ok],kind='stable'); K=M[ok][o]; K[:,3]=1; X,Y=X[o],Y[o]; g=(X>=0)&(X<PW)&(Y>=0)&(Y<PH); p=np.zeros((PH,PW,4),np.float32); p[Y[g],X[g]]=K[g]; P[s]=p
-        a=np.where(P[''][...,3]>0); y0,y1=max(a[0].min()//4*4-4,0),a[0].max()//4*4+8; x0,x1=max(a[1].min()//4*4-4,0),a[1].max()//4*4+8
-        for s,p in P.items():
-            p[...,:3]*=p[...,3:]; p=cv2.resize(p[y0:y1,x0:x1],None,fx=.25,fy=.25,interpolation=cv2.INTER_AREA); q=np.dstack([p[...,:3]/np.maximum(p[...,3:],1e-3),p[...,3]*255]).clip(0,255).astype(np.uint8); Image.fromarray(q[...,[2,1,0,3]]).save(D+f'items/robijn_{n}{s}.webp',quality=92,alpha_quality=100,method=6)
-        M0.append([round(p.shape[1]/OS,2),round(p.shape[0]/OS,2),round(float((PW/2-x0)/4/OS),2),round(float((OY-y0)/4/OS),2)])
-    print('robijn:',M0)
+# De robijnfakkel van Mwenge (ROB, VA.robijn): Brinta's brandijzer als fakkel, met de robijn in de barsten (keuze D van Tom, 1-1-2027). Losknippen, rechtop draaien, 5 kantelstanden
+# (platgedrukt), en de gloeiende ring apart (robijn_N_heet: alleen de ring, het spel tekent hem eroverheen).
+# python3 tools/vuuramir/robijn.py: schrijft items/robijn_N(.|_uit|_heet).webp en print de maten voor VA.robijn
+import glob
+import cv2, numpy as np
+D = 'karakters/amir/vuur/'; KORT = [1, .955, .83, .585, .34]; OS = 3.2258; LANG = 128   # LANG: de hele fakkel in spelmaat
+im = cv2.imread(glob.glob(D + 'bron/robijnfakkel/fakkel_ring_*.jpg')[0]).astype(np.float32); bg = np.median(im[:60].reshape(-1, 3), 0)
+m = np.minimum(im[..., 0], im[..., 2]) - im[..., 1]; al = 1 - np.clip((m / (min(bg[0], bg[2]) - bg[1]) - .22) / .5, 0, 1)
+l = cv2.connectedComponentsWithStats((al > .4).astype(np.uint8)); al = al * cv2.dilate((l[1] == 1 + l[2][1:, 4].argmax()).astype(np.uint8), np.ones((3, 3)))
+c = ((im - (1 - al[..., None]) * bg) / np.maximum(al[..., None], .08)).clip(0, 255); rand = cv2.erode(al, np.ones((5, 5))) < .98   # het magenta uit de rand
+c[..., 0] = np.where(rand, np.minimum(c[..., 0], c[..., 1] + 16), c[..., 0]); c[..., 2] = np.where(rand & (c[..., 2] < 150), np.minimum(c[..., 2], c[..., 1] + 45), c[..., 2])
+A = np.dstack([c * al[..., None], al * 255])
+p = np.argwhere(al > .5)[:, ::-1].astype(np.float32); st = p[p[:, 0] > p[:, 0].min() + .45 * np.ptp(p[:, 0])]; v = cv2.fitLine(st, cv2.DIST_L2, 0, .01, .01).ravel(); h = np.degrees(np.arctan2(v[1], v[0])); h = h if abs(h) < 45 else h - 180
+R = cv2.getRotationMatrix2D((896, 504), h - 90, 1); R[:, 2] += [104, 496]; A = cv2.warpAffine(A, R, (2000, 2000), flags=cv2.INTER_CUBIC).clip(0, 255)
+ys, xs = np.where(A[..., 3] > 40); A = A[ys.min():ys.max() + 1, xs.min():xs.max() + 1]; H, W = A.shape[:2]
+gy = .84 * H; r = np.where(A[int(gy), :, 3] > 128)[0]; gx = (r[0] + r[-1]) / 2; s = LANG / H; M = []
+def los(Q): q = Q[..., 3:] / 255; return np.dstack([np.where(q > .01, Q[..., :3] / np.maximum(q, .01), 0), Q[..., 3]]).clip(0, 255)
+def trap(l, S): S = np.array(S, float); return np.dstack([np.interp(l, S[:, 0], S[:, k]) for k in (3, 2, 1)])
+def heet(Q):                                       # het ijzer roodgloeiend, de robijn bijna wit; alleen binnen de ellips van de ring
+    h, w = Q.shape[:2]; y, x = np.mgrid[:h, :w]; d = ((x - .5 * w) / (.5 * w + 1)) ** 2 + ((y - .14 * h) / (.142 * h + 1)) ** 2
+    b, g, r = Q[..., 0].astype(float), Q[..., 1].astype(float), Q[..., 2].astype(float); licht = (.3 * r + .59 * g + .11 * b) / 255; rood = np.clip((r - np.maximum(g, b) - 40) / 50, 0, 1)[..., None]
+    ijzer = trap(licht, [[0, 34, 3, 4], [.08, 70, 8, 6], [.2, 140, 22, 12], [.34, 206, 48, 18], [.6, 255, 130, 60], [1, 255, 220, 170]])
+    steen = trap(r / 255, [[0, 170, 10, 14], [.35, 255, 70, 40], [.6, 255, 160, 90], [.8, 255, 226, 170], [1, 255, 252, 236]])
+    return np.dstack([ijzer * (1 - rood) + steen * rood, Q[..., 3] * np.clip((1.1 - d) / .05, 0, 1)]).clip(0, 255)
+def schrijf(n, Q): cv2.imwrite(D + 'items/robijn_' + n + '.webp', Q.astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 95])
+for i, f in enumerate(KORT):
+    w, h = round(W * s * OS), round(H * s * OS * f); Q = los(cv2.resize(A, (w, h), interpolation=cv2.INTER_AREA))
+    schrijf(str(i), Q); schrijf(str(i) + '_uit', Q); schrijf(str(i) + '_heet', heet(Q)); M.append([round(float(n), 2) for n in (w / OS, h / OS, gx * s, gy * s * f)])
+print('robijn:', M)

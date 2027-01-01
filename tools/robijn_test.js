@@ -54,7 +54,7 @@ const srv = http.createServer((q, r) => {
     await klaar(8); await tot(() => briData && briImgs, 5); const b = makeBrinta(playerX() - 0.9 * A, -1); b.base = ph; b.wacht = 99; b.zakT = 99; reinieren.push(b); await raf(); const h0 = b.hp; uit.elite = [await greep(b, 0.9), robGreep && robGreep.smijt, h0 - b.hp]; const bx = b.x; await tot(() => !robGreep); uit.eliteNa = [b.merkX, !!b.merk, mobTraagK(b), Math.abs(b.x - bx) / A < 1.5];
     b.inv = 0; b.anim = 'stil'; let h1 = b.hp; const open = briOpen(b) ? 2 : 1; hitReinier(b, 'steek'); uit.keer = (h1 - b.hp) / open; await tot(() => robMerk.length === 0, 7); b.inv = 0; b.anim = 'stil'; h1 = b.hp; const o2 = briOpen(b) ? 2 : 1; hitReinier(b, 'steek'); uit.keerNa = (h1 - b.hp) / o2;
     await klaar(8); o = zet(0.8, 5); await greep(o); vsReset(); uit.reset = [!!robGreep, !!o.finVast];
-    uit.wissel = []; for (const k of ['1', '2', '3']){ d('keydown', k); d('keyup', k); await raf(); uit.wissel.push(robBasis()); }
+    uit.wissel = []; for (const k of ['1', '2', '3', '4']){ d('keydown', k); d('keyup', k); await raf(); uit.wissel.push(robBasis()); }
     return uit;
   });
   console.log(JSON.stringify(u));
@@ -69,9 +69,9 @@ const srv = http.createServer((q, r) => {
   meld(u.vast.every(q => q[1] && q[2] === false && q[3] === 1), 'een schild en een kooiman: niet gesmeten, wel Branded');
   meld(u.elite[0] && u.elite[1] === false && u.elite[2] >= 1 && u.eliteNa[0] === 1.5 && !u.eliteNa[1] && u.eliteNa[2] === 1, 'een elite: niet gesmeten, 1 schade, niet trager');
   meld(Math.abs(u.keer - 1.5) < 0.01 && Math.abs(u.keerNa - 1) < 0.01, 'elke treffer op een elite telt 1,5 keer, tot het merk weg is', [u.keer, u.keerNa]);
-  meld(!u.reset[0] && !u.reset[1], 'opnieuw beginnen laat niemand vasthangen'); meld(u.wissel.join() === 'paars,blauw,turkoois', '1, 2 en 3 wisselen de kleur');
+  meld(!u.reset[0] && !u.reset[1], 'opnieuw beginnen laat niemand vasthangen'); meld(u.wissel.join() === 'rood,paars,blauw,turkoois', '1 tot 4 wisselen de kleur');
   }
-  if (shots) for (const v of [1, 2, 3]) for (const n of [0, 8]){
+  if (shots) for (const v of [1, 2, 3, 4]) for (const n of [0, 8]){
     await page.evaluate(async ([v, n]) => { await FT.klaar(n); robVuur = v; vaVuur.aan = true; vaVuur.t = 9; vaVuur.rust = 0; FT.zet(2.2); await FT.tot(() => false, 0.5); if (n){ vsPuntBlast({ groot: true }); await FT.tot(() => false, 0.32); } }, [v, n]);
     await page.screenshot({ path: path.join(shots, 'vuur' + v + '_' + n + '.png') });
   }
