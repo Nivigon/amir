@@ -255,18 +255,25 @@ in `mentor_spoor.json` en `gids.json` (en in die van The Spear en The Blind Stri
   `gids.json` weg: draai dan `gids_draai.py` opnieuw, voor `gids_timing.py`.
 - Open: tussen rennen en inzakken zit geen tussenbeeld.
 
-### Clanrood (31-12-2026)
+### Zon en bot, en scherp (31-12-2026)
 
-De gids draagt nu diep nachtblauw met een rode sjaal, sjerp, kralen en speerlint, het rood van Amir: zo hoort hij zichtbaar bij de
-Mkuki (Tom koos het uit drie kleuren op een spelbeeld). Dit vervangt Indigo Sage met saffraan en het gele lint.
+De gids draagt een botwitte jas met een rode sjaal en sjerp, een donkere broek en een okeren bies. In nachtblauw met rood (Clanrood, dezelfde
+dag) had hij precies de kleuren van de gewone bandiet. Zwart viel af omdat de elite bandiet dat draagt.
 
-- `tools/gids_clanrood.py` kleurt de kant-en-klare vellen om, ook die in `klein/`. Draai hem als allerlaatste: `gids_bouw.py`,
-  `gids_uiterlijk.py` en `gids_draai.py` maken de vellen nog in indigo en geel. Een vel dat al om is slaat hij over.
-- De vorm, de ankers en `gids.json` zijn niet veranderd.
-- **Lichter gemaakt (31-12-2026, Tom koos het uit drie versies op een spelbeeld).** Rennend was hij ruim een derde donkerder dan voor het
-  licht en het Clanrood. De jas is nu (29, 33, 62) in plaats van (20, 22, 44), in alle vellen. Met de zon in de rug (rennen, springen, rollen,
-  kruipen) telt de schaduw nog voor 0,4 (`RUG` in `gids_uiterlijk.py`); staand kijkt hij naar de zon en blijft de schaduw heel. In het
-  omdraaien loopt hij per beeld mee (`gids_draai.py`). Gemiddelde helderheid nu 43 tot 50 in elke animatie.
+- `tools/gids_zonenbot.py` kleurt om, als allerlaatste. `gids_bouw.py`, `gids_uiterlijk.py` en `gids_draai.py` maken de vellen als png in indigo
+  en geel; dit script maakt er webp van (ook in `klein/`), haalt de png weg en zet het nieuwe pad in `gids.json`.
+- **Nooit meer naar 256 kleuren.** De vellen gingen er drie keer doorheen en hielden zo'n 160 kleuren per beeld over (een bandiet heeft er ruim
+  15.000): dat was de korrel die Tom zag. Nu blijft alles in volle kleur. Het geheugen in het spel is gelijk, alleen het ophalen is groter.
+- Jas en broek zijn apart: in de clips is de broek paarser dan de teal jas. `broek_los` in `gids_kleur.py` meet dat aan de bron en geeft de jas
+  tint 215 en de broek tint 248, zodat het laatste script ze herkent. `BROEK` in `gids_bouw.py` is de grens per clip, `VAST` in
+  `gids_zonenbot.py` zijn twee plekken met de hand.
+- Op de lichte jas viel op dat de zwarte buitenlijn steeds onderbroken was, en dat er draadjes van de oude groene speer waren blijven staan.
+  Het script trekt de lijn door, maakt de rand glad en haalt de draadjes weg.
+- Uitgelopen beelden in de sprong tonen het schone buurbeeld (`GELIJK` in `gids_uiterlijk.py`).
+- **Verandert alleen het uiterlijk, draai dan `tools/gids_anker_houden.py <map met de oude vellen>`** voor gids_zonenbot.py: die houdt de oude
+  ankers, het spoor en de timing. Zo is dit ook gedaan; hij staat overal op dezelfde plek als eerst.
+- Met de zon in de rug (rennen, springen, rollen, kruipen) telt de schaduw voor 0,4 (`RUG` in `gids_uiterlijk.py`); staand kijkt hij naar de zon
+  en blijft de schaduw heel. In het omdraaien loopt hij per beeld mee (`gids_draai.py`).
 
 ### De eigen speer (29-12-2026)
 
@@ -276,11 +283,11 @@ outfit, dit is zijn standaard). `tools/gids_speer.py` maakt hem uit Amirs speer 
 - Ook in de rol is hij te zien, net als bij Amir. In de clip houdt de gids daar niets vast; `SPEER_ROL` zegt per rolframe waar zijn hand is,
   hoe schuin de speer ligt en of hij voor zijn lijf langs gaat. `SPEER_GREEP` is waar hij hem vasthoudt.
 - Let op: `gids_bouw.py` rekent de ankers (`f[4]`) nu 6 tot 10 px anders uit dan ze in `gids.json` stonden. Bij het wisselen van de speer zijn
-  daarom de oude ankers gehouden, behalve van de rol. Doe dat weer als je alleen iets aan het beeld verandert, anders verschuift hij.
+  daarom de oude ankers gehouden, behalve van de rol. Doe dat weer als je alleen iets aan het beeld verandert (`tools/gids_anker_houden.py`), anders verschuift hij.
 
 ### Hoofd, licht en schaduw (29-12-2026)
 
-`tools/gids_uiterlijk.py` gaat als laatste over de vellen (ook de halve set) en is goedgekeurd door Tom:
+`tools/gids_uiterlijk.py` gaat na het bouwen over de vellen (ook de halve set) en is goedgekeurd door Tom:
 
 - **Hoofd 13% groter** (`GROOT`), geschaald vanaf de hals. Naast Amir was het 16% te klein.
 - **Zacht licht en schaduw** (`STERK` 0,85; Tom: "misschien een tikkeltje minder" dan de zachte proef). De zon staat in het level rechts, maar
