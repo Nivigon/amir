@@ -92,7 +92,8 @@ kamer. In het level, alles in X:
 - **winkel** `{ l, r, deur, duka, rug, naar, grijp }`: de toonbank loopt van `l` tot `r`, het doek naar de achterkamer `naar` hangt op `deur`. Het
   sluipen is gelijk aan de gewone winkel: van `r` tot `deur` is 2,78 Amir (238), en `rug`, waar Duka met zijn rug naar je toe staat, ligt net
   voorbij het doek. E werkt zolang Amir in beeld voor het doek staat (`kwDoekRand`: het doek hangt dieper en staat dus verschoven), ook terwijl Duka zich omdraait, tot hij
-  je betrapt. `grijp`: de plekken waar zijn handen bij iets op het schap komen; daar loopt hij heen voor `schap` (`dukaSchap`). Verschuif je
+  je betrapt. Het doek hangt aan het eind van de toonbank en Duka staat er net voorbij, zoals in zijn oude winkel (Tom, 1-1-2027): meet dat in beeld,
+  want de achterwand schuift naar het midden (`kmX`), dus `deur` ligt verder naar links dan je hem ziet. `grijp`: de plekken waar zijn handen bij iets op het schap komen; daar loopt hij heen voor `schap` (`dukaSchap`). Verschuif je
   het schap (`op: 2`), reken `grijp` dan opnieuw uit; de proefrit (`--deel ritme`) kijkt het na.
 - **shani** `{ X, flip }`: de plek van Bibi Shani. Elk bezoek heeft ze een nieuwe voorraad.
 - **terug** `{ X, naar, in }`: het doek in de achterkamer. **vol**: in een hut loop je tot in beide bogen. **dichtLinks**: de linkerboog van een
