@@ -1,7 +1,7 @@
 # De Mfezi als elite
 
 De zeldzame amberkleurige cobra (de gewone Mfezi uit Test 119, `MFEZI`, staat in `notities/slangen.md`) als elite, geen baas (regel 12). In het spel sinds
-31-12-2026 in **Mfezi: Test 1** en **Mfezi: Test 2** (Elite tests, eigen map, `MFEZI_1`, `MFEZI_2`), op verzoek van Tom. Test 1 blijft zoals hij is. Nog niet in Survival, Co-op, de sandbox, de Maker of het Kill Book.
+31-12-2026 in **Mfezi: Test 1** en **Mfezi: Test 2**, 01-01-2027 **Mfezi: Test 3** (Elite tests, eigen map, `MFEZI_1`, `MFEZI_2`, `MFEZI_3`), op verzoek van Tom. Test 1 blijft zoals hij is. Nog niet in Survival, Co-op, de sandbox, de Maker of het Kill Book.
 
 ## Hoe het in de code zit
 
@@ -40,6 +40,16 @@ Brinta (`updateBri`, `briRaak`, `briLijf`, `briTeken`), dus alle wapens raken ha
 - De extra beelden (`zwiep`, `dreig`) laadt alleen een level met `mfeTwee` (`mfeExtra`).
 - Later misschien: inzakken na de derde treffer (voorstel, nog niet gekozen).
 
+## Test 3: de laatste fase (`level.mfeDrie`, `mfeWild`, `MFE.wild`)
+
+Idee van Tom (01-01-2027): ze wordt onaantastbaar groter door haar intimidatie en gedraagt zich daarna anders. Alles van Test 2 geldt, plus:
+
+- **Onaantastbaar** tijdens de hele dreiging (`s.inv` blijft staan): een worp ketst af (`javKets`), een steek klinkt als metaal. Ze groeit tot `MFE.dreig.groot` en blijft daarna `wild.maat` keer zo groot (`s.reus`, `mfeMaat`);
+  haar bereik, bek en raakvak groeien mee. De beelden worden in dit level op 1,2 keer schermmaat klaargezet (`mfeScherp`).
+- **Vijf treffers** in deze fase (`wild.hp`) in plaats van drie, en ze vlucht niet meer de grond in.
+- **Gif en staart om de beurt** (`s.beurt`): drie keer spuwen, snel op je af (`opaf`), staartzwiep, dan afstand nemen (`vanaf`) en opnieuw. Sta je na de dreiging al vlakbij, dan begint ze met haar staart.
+  Ze kruipt bijna twee keer zo snel en de pauzes zijn korter; de waarschuwing voor een aanval blijft even lang.
+
 ## Beelden
 
 Per animatie een vel in `enemies/mfezi_elite/` met de maten in `mfezi.json` (`vak`: haar raakvlak en de bek per beeld; `gat`: waar het gat zit; `dx`: hoe ver ze al is).
@@ -63,4 +73,4 @@ opnieuw uit. Nagebootst met 4 GB: 15 keer uitpakken in 20 s (langste 78 ms) werd
 - Kale plekken, een wond en een stukje staart eraf staan niet in het spel: Tom wilde de wonden en schubben voorlopig laten zitten. De schuif **Scales fly off** laat alleen schubben wegspringen en staat uit.
 - In Co-op is ze niet nagerekend: een gast ziet haar niet goed.
 
-Nakijken: `node tools/mfezi_elite_test.js [map] [--deel=gevecht,plas,ontwijk,worp,echt,vuur,zwiep,dreig,beeld]` (`zwiep` en `dreig` in een eigen run, die laden Test 2).
+Nakijken: `node tools/mfezi_elite_test.js [map] [--deel=gevecht,plas,ontwijk,worp,echt,vuur,zwiep,dreig,wild,beeld]` (`zwiep` en `dreig` in een eigen run, die laden Test 2; `wild` ook, die laadt Test 3).
