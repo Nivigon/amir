@@ -72806,7 +72806,12 @@ function hvGLuik(px, hh){ const S = HAVEN.geheim, x = vhX(S.luik - HAVEN.nul); r
 let hvGN = { n: 0, onder: false, aan: false };
 function hvGRonde(){ return level && level.name === STAD_27.name ? HAVEN.geheim.rondeTest : HAVEN.geheim.ronde; }
 // in welke bakken je kunt springen: die met het spijkertje, en in Stad 27 allemaal, zodat Tom niet hoeft te wachten
-function hvGOpen(){ return level && level.name === STAD_27.name ? [...hvBakken.keys()] : hvGN.aan ? [HAVEN.geheim.bak] : []; }
+// de bakken zijn dicht zolang er ergens in het level een vijand leeft, en ook als er een ronde loopt of aftelt: alleen in een echt dood moment kun je erin (Tom, 1-1-2027)
+function hvBakDicht(){
+  for (const l of [snakes, scorps, panthers, hyenas, bandieten, schildmannen, kooimannen, kruisbogen, fosforSlangen, zweepmannen, reinieren]) if (l.some(camLeeft)) return true;
+  const C = pvp && pvp.coop; return !!(C && C.fase !== 'winkel') || sbArenaCfg.aan;
+}
+function hvGOpen(){ return hvBakDicht() ? [] : level && level.name === STAD_27.name ? [...hvBakken.keys()] : hvGN.aan ? [HAVEN.geheim.bak] : []; }
 function hvGNagel(p){
   const onder = Math.abs(p.h - 90) < 20; if (onder && !hvGN.onder && hvG.fase !== 'bak'){ hvGN.n++; hvGN.aan = hvGN.n % hvGRonde() === 0; } hvGN.onder = onder;
 }
@@ -73282,7 +73287,7 @@ function hvGietT(y){ const g = HAVEN.straal.g, h = Math.max(0, HAVEN.gleuf.water
 function hvBakTeken(m, i, im, dx, dy, al){
   const R = HAVEN.rad, p = hvBakPlek(i), b = hvBakken[i]; if (!b || !im) return; const h = R.bak * m.A, w = h * 0.822;
   ctx.save(); ctx.globalAlpha = al; ctx.translate(m.x(p.x + dx), m.y(p.y + dy)); ctx.rotate(b.th); ctx.drawImage(im, -w / 2, -R.oog * h, w, h);
-  if (i === HAVEN.geheim.bak && al === 1 && hvGN.aan){ const x = w * 0.2537, y = h * 0.441, r = Math.max(0.8, 0.0105 * m.A); ctx.fillStyle = 'rgb(168,122,44)'; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.fillStyle = 'rgb(238,204,120)'; ctx.beginPath(); ctx.arc(x - r * 0.3, y - r * 0.35, r * 0.42, 0, 7); ctx.fill(); }   // het nageltje van goud (hvG)
+  if (i === HAVEN.geheim.bak && al === 1 && hvGN.aan && !hvBakDicht()){ const x = w * 0.2537, y = h * 0.441, r = Math.max(0.8, 0.0105 * m.A); ctx.fillStyle = 'rgb(168,122,44)'; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.fillStyle = 'rgb(238,204,120)'; ctx.beginPath(); ctx.arc(x - r * 0.3, y - r * 0.35, r * 0.42, 0, 7); ctx.fill(); }   // het nageltje van goud (hvG)
   ctx.restore();
 }
 function hvNevel(m, x, y, b, a, t, zaad){             // een zachte wolk van fijne druppels

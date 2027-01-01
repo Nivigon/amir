@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 1-1-2027 | In de haven kun je tijdens een gevecht of als er een ronde aankomt niet in de bakken van het waterrad | Tom: alleen in echt dode momenten, ook zonder klok | `hvBakDicht`, notities/haven.md |
 | 1-1-2027 | De boot in de haven is links de gewone boot met een hoge boeg, en rechts loopt een vloer door van het dek naar de kade, waar je ook op vecht (vervangt 31-12: de steven rechts dicht) | Tom: "de vloer er helemaal op aan laten sluiten", met alle voeten zichtbaar en niet door de grond | `HAVEN.rand`, notities/haven.md |
 | 1-1-2027 | De kooiman heeft een eigen geraakt-geluid (versie 86), een nieuwe grom (3) en een nieuwe klap van de kooi (4); andere zware dingen die neerkomen krijgen een eigen plof (3) | Tom koos ze zelf; de oude geluiden waren van voor het betaalde ElevenLabs-account | `kooiGeraakt`, `kooiGrondGeluid`, `notities/audio.md` |
 | 1-1-2027 | De fakkelslag raakt een ton tot 0,9 Amir boven zijn voeten, dus ook een ton op een dierkooi | Tom: "de animatie raakt hem dan zou hij toch ook te raken moeten zijn" | `VS.tonOp`, `vsKlapStap` |

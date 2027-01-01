@@ -103,6 +103,7 @@ watermolen (het rad draait door een gleuf in de kade), en rechts weer een rechte
 - `hvGVal`: door het gat naar de balen (`balen`), met de beelden van zijn gewone koprol (`hvG.rf`, `ROL`) eroverheen tot op de vloer, en het water van zich af schudden.
   De druppels en het stof in de ruimte zelf zijn `hvGD`. De camera (`updateCamera`) is er iets eerder dan hij.
 - Het spijkertje is er maar een op de `ronde` (7) rondes, in Stad 27 een op de `rondeTest` (2): `hvGNagel` wisselt het onder water. Zonder spijkertje kun je er niet in, behalve in Stad 27.
+- In een gevecht zijn alle bakken dicht (`hvBakDicht`, Tom, 1-1-2027): zolang er ergens in het level een vijand leeft, en ook als een ronde loopt of aftelt. Het spijkertje is dan ook weg. Komen er rondes in de haven, dan moet hun klok hierin meetellen.
 - De ruimte (`kamer`, `vloer`, `top`) ligt rechts van het water, achter de pilaar en de muur van de kade. `hvGBak` bakt hem een keer uit een geschilderde plaat met diepte
   (`schuilplek.webp`, Grok; een smokkelaarsplek met balen, een deur en een olielampje). `hvGLicht` laat het lampje flakkeren en het water over het plafond spelen.
   `hvGZ` laat hem pas opkomen als hij springt; de pilaar wordt dan doorzichtig en de ruimte komt over de muur heen.

@@ -38,7 +38,7 @@ async function lopen(){
   await op2('rechts: van de steiger de rode kist op', 28.7, 2.148, 1.47, 29.2); await op2('rechts: van de kist de luifel op', 29.5, 1.47, 0.83, 30.3); await op2('rechts: van de luifel de kade op', 30.6, 0.83, 0.21, 31.2);
   await g.zet(31, 0.21);
   await loop('over de kade naar links', 'ArrowLeft', 24.4, 0.21);
-  await loop('van de rand van de kade', 'ArrowLeft', 22.0, 0.93);
+  await loop('van de kade zo het dek op', 'ArrowLeft', 18.9, 0.93);
   const dub = async (a, y) => { await g.zet(a, y); await p.waitForTimeout(250); await K.press('ArrowDown', { delay: 60 }); await K.press('ArrowDown', { delay: 60 }); await p.waitForTimeout(1000); return (await g.waar()).y; };
   zeg(Math.abs(await dub(28.62, 0.21) - 2.148) < 0.03, 'twee keer omlaag bij de watergleuf: op de steiger'); zeg(Math.abs(await dub(26.8, 0.21) - 0.21) < 0.03, 'naast de watergleuf is de kade dicht'); await g.zet(27, 2.148);
   await loop('terug naar links over de steiger', 'ArrowLeft', 18, 2.148); 
@@ -156,6 +156,9 @@ async function geheim(){
   // de gewone regel (in dit level staan alle bakken open, zodat je niet hoeft te wachten)
   await alle(false); await nagel(false); await spring(3); zeg(await p.evaluate(() => !hvG.fase && onGround), 'zonder spijkertje is het een gewone bak'); await nagel(true);
   await spring(4); zeg(await p.evaluate(() => !hvG.fase && onGround && ph > -5), 'in een gewone bak kun je niet springen'); await alle(true); await nagel(false);
+  // in een gevecht, en als er een ronde aftelt, zijn de bakken dicht (hvBakDicht)
+  await p.evaluate(() => { pzOnst = true; hvVijand('bandiet'); bandieten[0].x = vhX(4 - HAVEN.nul); bandieten[0].base = vhStraatH(); }); await spring(4); zeg(await p.evaluate(() => !hvG.fase && onGround), 'met een vijand in het level is elke bak dicht');
+  await p.evaluate(() => { hvVijand(null); pzOnst = false; sbArenaCfg.aan = true; }); await spring(4); zeg(await p.evaluate(() => { const r = !hvG.fase && onGround && hvBakDicht(); sbArenaCfg.aan = false; return r && !hvBakDicht(); }), 'als er een ronde loopt of aftelt ook, en daarna zijn ze weer open');
   for (const i of [4, 8]){ await spring(i); const in_ = await p.evaluate(i => hvG.fase === 'bak' && hvGB === i, i); await p.waitForTimeout(150); await K.press('ArrowUp', { delay: 60 }); await op(() => !hvG.fase && onGround, null, 5000); zeg(in_, 'in Stad 27 kan het in elke bak: ' + i); }
   await spring(3); zeg(await op(() => hvG.fase === 'bak' && exeAmirWeg() && !!hvGBeeld && hvG.x > 26, null, 2000), 'in de bak zit je, en de haven tekent je erin');
   await p.evaluate(() => { window.__weg = []; const o = hvGPlek; hvGPlek = (x, y, h) => { if (hvG.fase === 'bak' && hvG.k == null) window.__balk = hvGZ; window.__weg.push([x, y, !!stadTrapFade, hvG.fase, hvG.deel, performance.now()]); o(x, y, h); }; });
