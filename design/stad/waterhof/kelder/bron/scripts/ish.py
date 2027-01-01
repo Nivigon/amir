@@ -2,7 +2,7 @@
 import sys,os,json
 from kit import *
 from PIL import ImageDraw
-V=sys.argv[1];LG=f'lagen/{V}'+os.environ.get('DEUR','')+os.environ.get('DIM','')+os.environ.get('NAT','');os.makedirs(LG,exist_ok=True)
+V=sys.argv[1];LG=f'lagen/{V}'+os.environ.get('FAK','')+os.environ.get('DEUR','')+os.environ.get('DIM','')+os.environ.get('NAT','');os.makedirs(LG,exist_ok=True)
 S=216;VAN,TOT,BOV,OND=1.0463,14.2407,0.83,7.0893
 W=round((TOT-VAN)*S);H=round((OND-BOV)*S);X=lambda a:(a-VAN)*S;Y=lambda b:(b-BOV)*S
 xx=(np.arange(W)/S+VAN)[None,:,None];yy=(np.arange(H)/S+BOV)[:,None,None]
@@ -45,7 +45,8 @@ L=np.ones((H,W,3),np.float32)*np.array((.20,.225,.29),np.float32)
 def licht(x,y,rx,ry,k):
     global L
     L=L+vlek(H,W,X(x),Y(y),rx*S,ry*S)[...,None]*np.array(k,np.float32)
-def fakkel(x,y=4.42,s=1): licht(x-.05,y+.1,2.6*s,2.1*s,(.85*s,.52*s,.24*s));licht(x,y+.05,.8,.75,(.45,.30,.13));licht(x-.05,6.0,2.3*s,.5,(.70*s,.43*s,.20*s))
+def fakkel(x,y=4.42,s=1): 0 if os.environ.get('FAK')=='uit' else fakkel_(x,y,s)
+def fakkel_(x,y=4.42,s=1): licht(x-.05,y+.1,2.6*s,2.1*s,(.85*s,.52*s,.24*s));licht(x,y+.05,.8,.75,(.45,.30,.13));licht(x-.05,6.0,2.3*s,.5,(.70*s,.43*s,.20*s))
 def lamp(x,y=3.83): licht(x,y+.5,2.3,2.0,(.80,.52,.25));licht(x,y,.55,.55,(.5,.33,.15));licht(x,6.0,2.1,.5,(.75,.48,.23))
 # ---- water
 TEAL=np.array([58,150,160.],np.float32)

@@ -27,6 +27,8 @@ let mis = 0; const zeg = (ok, naam, uit) => { if (!ok) mis++; console.log((ok ? 
     await zet(6.7); await p.waitForTimeout(900); const dicht = await p.evaluate(() => wkelKl.lus ? wkelKl.lus.g.gain.value : 0); await zet(1.9); await p.waitForTimeout(900); const ver = await p.evaluate(() => wkelKl.lus ? wkelKl.lus.g.gain.value : 0);
     zeg(dicht > ver * 2, 'dichtbij harder dan bij de poort', [+dicht.toFixed(2), +ver.toFixed(2)]);
     zeg(await p.evaluate(() => binnenEBij() === null), 'geen E bij het hek');
+    await zet(3.28); await p.waitForTimeout(200); zeg(await p.evaluate(() => { const E = binnenEBij(); return vhnS.hoek < 0 && !level.fakkels.some(f => f.vhk) && !!E && E.soort === 'hoekfakkel'; }), 'de fakkel links is uit, met een E'); await K.press('e');
+    zeg(await tot(() => vhfK() === 1 && level.fakkels.filter(f => f.vhk).length === 1 && binnenEBij() === null), 'E steekt hem aan, en dan is de E weg'); await zet(1.9);
     await K.down('ArrowLeft'); await p.waitForTimeout(1200); await K.up('ArrowLeft'); zeg(await p.evaluate(() => vhkA(world) >= VKELDER.l), 'de linkermuur houdt hem tegen', await p.evaluate(() => +vhkA(world).toFixed(2)));
     const f0 = await p.evaluate(() => filterTraagTot), fps = await p.evaluate(() => new Promise(o => { let n = 0; const t0 = performance.now(), f = () => { n++; performance.now() - t0 > 1500 ? o(Math.round(n / 1.5)) : requestAnimationFrame(f); }; f(); }));
     zeg(await p.evaluate(() => filterTraagTot) === f0, 'geen dure filters (slow in F9)', fps + ' beelden per seconde hier');

@@ -90,10 +90,14 @@ City tests, Ishmul); de kamer in Ishmul (`WC.kelder`) en Stad 21 zijn niet veran
 - **De versierde boog en de natte vloer** (`wknTeken`, `wknStap`, `WKEL.nat`; Tom, 01-01-2027: een voorstel voor water in de ruimte en de waterval als blikvanger). De
   middelste boog is lichte steen met een reiger in de sluitsteen; het water loopt over de rand (`nat.goot`) en blijft als plas staan (`nat.webp`, alleen de natte pixels).
   Waar Amir erdoor loopt komen kringen en een zacht plonsje. De lamp bij de deur is zwakker, het licht bij de waterval sterker (`WKEL.bron` en in `ish.py` `NAT=n`).
-- **De schim en de vleermuis** (`wksSchim`, `wksBat`, `WKEL.schim`, `WKEL.bat`; Tom, 01-01-2027, tijdelijk). Om de 35 tot 60 s loopt er iemand door de galerij aan de
-  overkant, met de rug naar je toe, om en om naar rechts en naar links: de rugloop van Martine, donker gemaakt (`schim.webp`, `bron/scripts/schim.py`), met een zweem
-  groene nevel en een spiegelbeeld. Ze is alleen te zien in de doorkijkjes tussen de pilaren (`schim.gaten`). De vleermuis is die van Ishmul (`VLM`): uit het trapgat
-  onder de balken door en dan door een boog het donker in. Alleen sfeer: iedere speler ziet zijn eigen, en je kunt er niets mee.
+- **De schim en de vleermuis** (`wksSchim`, `wksBat`, `WKEL.schim`, `WKEL.bat`; Tom, 01-01-2027, tijdelijk). Om de 35 tot 60 s loopt er iemand met een kap door de
+  galerij aan de overkant, om en om naar rechts en naar links. Niemand in het bijzonder: de eerste versie, Martine met een groene nevel, vond Tom te herkenbaar. Het is
+  de wegloop van Kivuli, een kleur donker (`schim.webp`, `bron/scripts/schim.py`). De gang ligt lager, dus je ziet hem vanaf de knie (`schim.rand`), en alleen in de
+  doorkijkjes tussen de pilaren (`schim.gaten`). De vleermuis is die van Ishmul (`VLM`): uit het trapgat onder de balken door en dan door een boog het donker in. Alleen
+  sfeer: iedere speler ziet zijn eigen, en je kunt er niets mee.
+- **De fakkel links is uit** (`WKEL.hoek`; idee van Tom, om mensen op ontdekking te laten gaan). Met E steek je hem aan, met de code van de hoek in Kofara (`vhfAan`,
+  `vhfH` kiest de kelder). `achter.webp` is de muur zonder zijn licht (`FAK=uit` in `ish.py`), `achter_fakkel.webp` hetzelfde stuk met. Hij blijft branden tot een nieuw potje.
+- **Over de voorrand** (`wknRand`, `WKEL.rand`): het water van de vloer zakt heel langzaam als een dun vel over de rand de aarde in, met een paar stroompjes en druppels.
 - **Het geluid** (`wkelGeluid`): een lus van `sounds/haven/val.mp3`, harder dichtbij, stil buiten de kelder.
 - **Bouwen**: `bron/scripts/` (`DEUR=R DIM=d python3 ish.py D` geeft achter, water, voor en emmer; `web.py` de twee netten). De paden wijzen naar een werkmap met
   de Grok-originelen uit `design/stad/verfhof/kelder/nieuw/bron/`. De versierde boog en de natte
