@@ -76,7 +76,7 @@ def vel(naam, beelden, fps, extra=None, kw=82):
     return dict(n=len(beelden), fps=round(fps, 2), x=l, y=t, w=w, h=h, kol=kol, cw=V.shape[1] // kol, ch=V.shape[0] // rij, **(extra or {}))
 
 
-if EEN:                                                          # een animatie toevoegen of vervangen die op de plek blijft (geen dx of gat)
+if EEN:                                                          # een animatie toevoegen of vervangen
     n, m = EEN; d = json.load(open(f'{m}/p0.json')); ims = [lees(f'{m}/{i}.png') for i in range(d['n'])]; J = json.load(open(f'{UIT}/mfezi.json'))
     GY = d.get('gy', GY); ex = {}
     if 'k' in d:                                                 # de staartzwiep: haar kop en lijf draaien naar achteren, haar staart komt naar voren
@@ -86,6 +86,12 @@ if EEN:                                                          # een animatie 
             x, y = np.flatnonzero(h.any(0)), np.flatnonzero(h.any(1)); r = 60 if k > 52 else int(x[-1]) - OX   # het lijf voor haar telt mee als raakvlak
             return [int(x[0]) - OX, r, GY - int(y[0]), int(x[-1]) - 10 - OX, GY - int(y[0]) - 45]
         ex = dict(vak=[rond(a, k) for a, k in zip(ims, d['k'])], k=d['k'], punt=[int(np.flatnonzero((a[..., 3] > 128).any(0))[-1]) - OX for a in ims])
+    if n in ('op', 'duik'):                                      # deze schuiven mee met het gat in de grond
+        R = {int(k): v for k, v in d['R'].items()}
+        if n == 'duik':
+            while (ims[-1][..., 3] > 200).sum() < 150: ims.pop()
+            ex = dict(vak=[vak(a) for a in ims], gat=round(GX + R[0]['hB'] - OX))
+        else: xl = R[len(ims) - 1]['x']; ex = dict(vak=[vak(a) for a in ims], dx=[round(R[i]['x'] - xl) for i in range(len(ims))], gat=round(GX + R[0]['hA'] - xl - OX))
     J['anims'][n] = vel(n, [(a, -OX, -GY) for a in ims], d['fps'], ex or dict(vak=[vak(a) for a in ims]))
     json.dump(J, open(f'{UIT}/mfezi.json', 'w'), separators=(',', ':')); kaders(); sys.exit()
 
