@@ -1,6 +1,7 @@
-# De smokkelvoorpost bij Ishmul (Stad 34, `SPOST`)
+# Port Sikitu, de smokkelvoorpost bij Ishmul (Stad 34, `SPOST`)
 
-Testlevel, sinds 1-1-2027. Een klein haventje tussen de bergen en de natuur: te gebruiken als survivalmap en als rustige plek. Ontwerp A van Tom
+Testlevel, sinds 1-1-2027. De naam koos Tom: van het Swahili "si kitu", "het is niets", wat een wachter zegt als je naar de haven vraagt (voor de
+release nog door een spreker laten nakijken). Een klein haventje tussen de bergen en de natuur: te gebruiken als survivalmap en als rustige plek. Ontwerp A van Tom
 (ronde 6). Zonder knop is het er stil; `Start waves` linksboven zet vijf golven in gang, `Clear` haalt alles weg, `Light` wisselt dag, avond en nacht.
 
 ## Indeling (in Amir, van links naar rechts, 27,2 breed)
@@ -48,4 +49,4 @@ In `design/stad/smokkelpost/`. Vier Grok-beelden (originelen in `bron/`, zie het
 
 ## Nog niet
 
-Geen Co-op, geen geluid van het water, geen winkel achter het winkeltje. Live pas na Toms ja.
+Geen Co-op, geen geluid van het water, geen winkel achter het winkeltje. Live als testlevel sinds 1-1-2027, na Toms ja op de kaart.
