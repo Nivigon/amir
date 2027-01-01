@@ -55,7 +55,7 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
     await wacht(6500); await schiet('venster_midden');
     await p.setViewportSize({ width: 1440, height: 1080 }); await wacht(500); await schiet('venster_smal'); await p.setViewportSize({ width: 1920, height: 1080 }); await wacht(400);
     r = await ev(() => ({ stem: !!misSnd && !misSnd.paused, t: misS.v.t, klank: misSnd && misSnd.currentTime, licht: misWoorden.filter(w => +w[0].style.opacity > 0.9).length })); kijk(r.t > 5 && r.licht > 2 && r.licht < 36, 'de woorden lichten op met de stem', r);
-    await ev(() => { if (misSnd) misSnd.pause(); misS.v.t = 40; misSnd && (misSnd.currentTime = 25.1); }); await wacht(1200); await schiet('venster_eind');
+    await ev(() => { if (misSnd) misSnd.pause(); misS.v.t = 40; misSnd && (misSnd.currentTime = 25.1); }); await wacht(1200); await schiet('venster_eind'); kijk(await ev(() => /box is for you alone/.test(misEl.querySelector('#misps').textContent) && +misEl.querySelector('#misps').style.opacity === 1), 'de P.S. over het kistje staat onder de beschrijving');
     r = await ev(() => { const k = document.getElementById('misdicht').getBoundingClientRect(); return { l: k.left, t: k.top, b: k.bottom, e: document.elementFromPoint(k.left + k.width / 2, k.top + k.height / 2).id }; });
     kijk(r.e === 'misdicht' && r.b < 1080, 'Close is te klikken', r);
     await p.click('#misdicht'); await wacht(1500); await schiet('melding');
@@ -65,21 +65,35 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
     kijk(await ev(() => misS.fase === 'actief' && !misS.m && MENUBALK.find(m => m.k === 'quest').el.classList.contains('nieuw')), '"I understand": naar het boekje, dat gloeit');
     kijk(await tot(() => bandieten.length === 1 && schildmannen.length === 2), 'hij komt met twee wachten');
     await ev(() => { world = -900 + 60; }); await tot(() => Math.abs(bandieten[0].x - playerX()) < 5.4 * joyA());
-    await schiet('aanlopen'); r = await ev(() => ({ fase: bandieten[0].joy.fase, raaf: bandieten[0].raaf.fase, st: bandieten[0].state, w: schildmannen.map(s => Math.round((s.x - bandieten[0].x) / joyA() * 100) / 100) }));
+    await schiet('aanlopen'); r = await ev(() => ({ fase: bandieten[0].joy.fase, raaf: bandieten[0].rosa.fase, st: bandieten[0].state, w: schildmannen.map(s => Math.round((s.x - bandieten[0].x) / joyA() * 100) / 100) }));
     kijk(r.fase === 'loop' && r.raaf === 'zit' && r.st === 'walk' && r.w[0] < -0.8 && r.w[1] > 0.8, 'aanlopen: raaf op de schouder, een wacht aan elke kant', r);
     kijk(await tot(() => bandieten[0].joy.fase === 'vecht'), 'dichtbij: het gevecht'); await wacht(550); await schiet('raaf_op');
-    kijk(await ev(() => bandieten[0].raaf.fase === 'op'), 'de raaf vliegt op'); await wacht(300); await schiet('raaf_op2');
-    await tot(() => bandieten[0].raaf.fase === 'weg', 9000);
+    kijk(await ev(() => bandieten[0].rosa.fase === 'op'), 'de raaf vliegt op'); await wacht(300); await schiet('raaf_op2');
+    await tot(() => bandieten[0].rosa.fase === 'weg', 9000);
     await ev(() => { for (const s of schildmannen) if (!s.exe){ s.schild = 0; s.metSchild = false; schbSterf(s, 'steek'); } });
     for (let i = 0; i < 8; i++){ await ev(() => { const s = bandieten[0]; s.inv = 0; if (s.state !== 'dood') hitBandiet(s); }); await wacht(500); }
     await schiet('dood');
-    r = await ev(() => ({ st: bandieten[0].state, fase: misS.fase, ban: document.querySelector('#misbanner b').textContent })); kijk(r.st === 'dood' && r.fase === 'gelukt' && r.ban === 'Mission complete', 'dood: de missie is gelukt', r);
-    kijk(await tot(() => bandieten[0].raaf.fase === 'land', 9000), 'de raaf komt terug'); await wacht(800); await schiet('landen');
-    kijk(await tot(() => bandieten[0].raaf.fase === 'lijk', 9000), 'en zit op zijn lijk'); await wacht(300); await schiet('lijk');
+    r = await ev(() => ({ st: bandieten[0].state, fase: misS.fase, ban: document.querySelector('#misbanner b').textContent })); kijk(r.st === 'dood' && r.fase === 'hoofd' && r.ban === 'Joyembe is dead', 'dood: nu zijn hoofd halen', r);
+    kijk(await tot(() => bandieten[0].rosa.fase === 'land', 9000), 'de raaf komt terug'); await wacht(800); await schiet('landen');
+    kijk(await tot(() => bandieten[0].rosa.fase === 'lijk', 9000), 'en zit op zijn lijk'); await wacht(300); await schiet('lijk');
+    // het kistje (KIST.joy): ernaast, voor zijn lijk, met een volle tas krijg je het hoofd niet
+    await p.keyboard.press('l'); await wacht(300); await schiet('log_hoofd'); kijk(await ev(() => /the box Jeradi gave you/.test(document.querySelector('#mislog .x').textContent)), 'questlog: haal zijn hoofd'); await p.keyboard.press('Escape');
+    await ev(() => { world = -900 + 90; }); await wacht(300); await ev(() => misJerE()); kijk(await ev(() => misS.fase === 'hoofd' && !invLijst().includes('mzak')), 'zonder hoofd geeft Jeradi de zak niet');
+    await ev(() => { world = kisten[0].x + 60; ph = kisten[0].h; facing = -1; }); await wacht(900); await schiet('kistje_dicht');
+    r = await ev(() => ({ n: kisten.length, naam: buitKistNaam(kisten[0]), soort: kistSoort(kisten[0]) === KIST.joy, bij: kistBij() === kisten[0], beeld: imgReady(KIST.joy.img) && imgReady(KIST.joy.openImg) }));
+    kijk(r.n === 1 && r.soort && r.bij && r.beeld, 'zijn kistje staat er', r);
+    await ev(() => { window._kal = hppotionCarry; hppotionCarry += invMax() - invGebruikt(); }); await p.keyboard.press('e'); await wacht(900); await schiet('kistje_open');
+    kijk(await ev(() => kisten[0].open && buitUI === kisten[0] && document.querySelectorAll('#kistvakken .kistvak').length === 1), 'E: open, met een vak');
+    await p.click('#kistvakken .kistvak'); await wacht(300); await schiet('kistje_vol');
+    kijk(await ev(() => misS.fase === 'hoofd' && !invLijst().includes('hoofd') && !kisten[0].inhoud[0].weg && /Bag full/.test(document.querySelector('#kistvakken small').textContent)), 'volle tas: Bag full, het hoofd blijft liggen');
+    await ev(() => { hppotionCarry = invMax() - 1; }); await p.click('#kistvakken .kistvak'); await wacht(500); await schiet('kistje_gepakt');
+    r = await ev(() => ({ fase: misS.fase, tas: invLijst(), max: invMax(), vast: invVast('hoofd') })); kijk(r.fase === 'gelukt' && r.tas.includes('hoofd') && r.tas.length === r.max && r.vast, 'een plek vrij: het hoofd in de tas', r);
+    await ev(() => { hppotionCarry = _kal; }); await wacht(3600); kijk(await ev(() => kisten[0].weg), 'leeg: het kistje verdwijnt');
+    await p.keyboard.press('i'); await wacht(300); await ev(() => { invKeus = invLijst().indexOf('hoofd'); invUIToon(); }); await wacht(300); await schiet('tas_hoofd'); await p.keyboard.press('i'); await wacht(300);
     await p.keyboard.press('l'); await wacht(300); await schiet('log_gelukt'); kijk(await ev(() => misLogAan && /Return to Jeradi/.test(document.querySelector('#mislog .x').textContent)), 'questlog: terug naar Jeradi'); await p.keyboard.press('Escape'); await wacht(150);
     kijk(await ev(() => !misLogAan && !paused), 'Escape sluit het questlog, geen pauze');
     await ev(() => { world = -900 + 90; }); await wacht(1500); await schiet('beloning'); await p.keyboard.press('e'); await wacht(1500);
-    kijk(await ev(() => misS.fase === 'zak' && invLijst().includes('mzak')), 'E bij Jeradi: de zak in de tas');
+    kijk(await ev(() => misS.fase === 'zak' && invLijst().includes('mzak') && !invLijst().includes('hoofd')), 'E bij Jeradi: het hoofd ingeleverd, de zak in de tas');
     const g = await ev(() => goud); await p.keyboard.press('i'); await wacht(300); await ev(() => { invKeus = invLijst().indexOf('mzak'); invUIToon(); }); await schiet('tas_zak'); await p.click('#invgebruik'); await wacht(900); await schiet('zak_open'); kijk(await ev(() => buitUI && buitUI.zak && document.querySelectorAll('#kistvakken .kistvak').length >= 1), 'het venster van de zak, met vakjes'); await p.keyboard.press('Enter'); await wacht(900); kijk(await ev(() => !buitUI), 'Enter pakt alles, het venster sluit');
     r = await ev(() => ({ goud, fase: misS.fase, tas: invLijst() })); kijk(r.goud - g >= 25 && r.fase === 'klaar' && !r.tas.includes('mzak'), 'de zak open: goud en misschien meer', { ...r, was: g });
     kijk(await tot(() => won, 9000), 'daarna is het level uit'); await wacht(500); await schiet('uit');
@@ -312,16 +326,26 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
     await tot(() => { const s = bandieten.find(s => s.joy); return Math.abs(s.x - world) < 5 * joyA(); }, 60000); await schiet('survival_komt'); await tot(() => bandieten.find(s => s.joy).joy.fase === 'vecht', 20000);
     await ev(() => { for (const q of MPC_LIJSTEN) if (!q.los) mpcZet(q, q.l().filter(o => o.joy)); }); await wacht(1500); kijk(await ev(() => pvp.coop.fase === 'golf' && !pvp.coop.rij.length), 'de ronde eindigt niet zolang hij leeft');
     await ev(() => { const s = bandieten.find(s => s.joy); let n = 0; while (s.state !== 'dood' && n++ < 12){ s.inv = 0; mpcTrefStempel(s, 0); hitBandiet(s); } }); await wacht(600); await schiet('survival_klaar');
-    r = await ev(() => ({ fase: misS.fase, st: pvp.coop.mis[0].st, ban: document.querySelector('#misbanner b').textContent })); kijk(r.fase === 'gelukt' && r.st === 'gelukt' && r.ban === 'Mission complete', 'zijn dood: Mission complete', r);
+    r = await ev(() => ({ fase: misS.fase, st: pvp.coop.mis[0].st, ban: document.querySelector('#misbanner b').textContent })); kijk(r.fase === 'hoofd' && r.st === 'gelukt' && r.ban === 'Joyembe is dead', 'zijn dood: nog zijn hoofd pakken', r);
+    // het kistje met zijn hoofd: dicht bij zijn lijk, op de grond, met E open, en het hoofd in de tas
+    r = await ev(() => { const k = kisten.find(k => k.loot && k.loot.joy), s = bandieten.find(s => s.joy); return { n: kisten.filter(k => k.loot && k.loot.joy).length, ver: +(Math.abs(k.x - s.x) / joyA()).toFixed(2), h: Math.round(k.h - vloerBij(k.x, k.h + 1)), p: k.loot.p, haal: misHaalKan(), wacht: buitNietLeeg() }; });
+    kijk(r.n === 1 && r.ver < 3 && r.h === 0 && r.p === 0 && !r.haal && r.wacht, 'het kistje staat bij zijn lijk op de grond; zonder hoofd geen beloning', r);
+    await ev(() => { bandieten.find(s => s.joy).lig = 0; for (const q of MPC_LIJSTEN) if (!q.los) mpcZet(q, q.l().filter(o => o.joy)); const k = kisten.find(k => k.loot && k.loot.joy); world = k.x; ph = k.h; onGround = true; jump = null; }); await tot(() => kistBij() && kistBij().loot, 8000); await schiet('survival_kistje');
+    r = await ev(() => { const o = invMax; invMax = () => invGebruikt(); eDruk(); const k = buitUI; if (!k) return null; buitPak(k, 0); const uit = [k.inhoud[0].weg, misS.fase]; invMax = o; return uit; }); await wacht(300); await schiet('survival_hoofd');
+    kijk(r && !r[0] && r[1] === 'hoofd', 'volle tas: het hoofd blijft in het kistje', r);
+    r = await ev(() => { buitPak(buitUI, 0); return { fase: misS.fase, tas: invLijst().includes('hoofd'), haal: misHaalKan(), ban: document.querySelector('#misbanner b').textContent }; });
+    kijk(r.fase === 'gelukt' && r.tas && r.haal && r.ban === 'Mission complete', 'het hoofd in de tas: Mission complete', r);
     kijk(await tot(() => pvp.coop.fase === 'wacht', 15000), 'nu eindigt de ronde wel');
     kijk(await tot(() => { const s = bandieten.find(s => s.joy); return s && ['neer', 'lijk'].includes(s.rosa.fase); }, 20000), 'de raaf komt nog op zijn lijk');
     kijk(await tot(() => !bandieten.some(s => s.joy), 40000), 'daarna is zijn lijk weg');
   }
   if (doe('beloning')){
-    await solo(); await ev(() => { pvp.coop.ronde = 7; misS.fase = 'actief'; misNeemVan(0); const M = pvp.coop.mis[0]; M.st = 'er'; misJoyDood({ mis: 0, mkDoor: 0 }); });
+    await solo(); await ev(() => { pvp.coop.ronde = 7; misS.fase = 'actief'; misNeemVan(0); const M = pvp.coop.mis[0]; M.st = 'er'; misJoyDood({ mis: 0, mkDoor: 0, x: world, base: ph }); });
     await ev(() => { pvp.coop.jerZak = [false, false]; buitZakken.misWard = Array(20).fill(false); }); await winkel(9);   // het zeldzame amulet hier niet: dat heeft zijn eigen controle
     r = await ev(() => pvp.coop.jerZak.length); await bijJer(); kijk(r === 2, 'Jeradi komt zeker, zonder knikker');
-    await ev(() => { stadTrapFade = null; }); await schiet('reward'); r = await ev(() => { const uit = [praatDoel(), misHaalKan()]; eDruk(); return uit; }); await wacht(300); kijk(r[0] === 'jeradi' && r[1] && await ev(() => misS.fase === 'zak' && !jerWaar.mijnUI && !misJerMoet() && invLijst().includes('mzak')), 'E: de zak, niet zijn kistje', r);
+    r = await ev(() => { const k = kisten.find(k => k.loot && k.loot.joy); k.open = k.gegeven = true; pvp.coop.restWeg = false; buitRestStap(); const uit = [misHaalKan(), !!k.mpLeeg, misKistjeStaat()]; mpcKistPak(k.id, 0, 0); return uit.concat(invLijst().includes('hoofd'), misHaalKan()); });
+    kijk(r.join() === 'false,false,true,true,true', 'zonder hoofd niets te halen, en het blijft liggen als iedereen in de winkel is', r);
+    await ev(() => { stadTrapFade = null; }); await schiet('reward'); r = await ev(() => { const uit = [praatDoel(), misHaalKan()]; eDruk(); return uit; }); await wacht(300); kijk(r[0] === 'jeradi' && r[1] && await ev(() => misS.fase === 'zak' && !jerWaar.mijnUI && !misJerMoet() && invLijst().includes('mzak') && !invLijst().includes('hoofd')), 'E: de zak, niet zijn kistje', r);
     r = await ev(() => { const g = pvp.coop.goud, t = { ...islotTas }, L = []; misOpen('mzak'); window._vak = [...document.querySelectorAll('#kistvakken .kistvak b')].map(b => b.textContent).join() + '|' + document.querySelector('#kistui strong').textContent + '|' + document.getElementById('kistgoud').textContent; buitPakAlles(buitUI); buitUIDicht(); for (const k in islotTas) if ((islotTas[k] || 0) > (t[k] || 0)) L.push(k); return { goud: pvp.coop.goud - g, L, tas: buitHeb('tas'), groot: L.some(k => ISLOT.basis[k]), vak: window._vak, fase: misS.fase }; });
     kijk((r.goud === 60 || r.goud === 100) && r.groot && (r.L.length === 2 || r.tas), 'de zak: 60 goud, een groot ding en een extra', r); await wacht(400); await schiet('zak_open');
     r = await ev(() => { const tel = { goud: {}, extra: 0 }; const uit = []; buitZakken.misExtra = []; for (let i = 0; i < 6; i++){ const g = pvp.coop.goud; islotTas = {}; buitZet('tas', false); mpKoop().tas = 0; misZakOpen(); buitUIDicht(); uit.push([pvp.coop.goud - g, Object.keys(islotTas).filter(k => k === 'kalVol').length, buitHeb('tas') ? 1 : 0]); } return uit; });

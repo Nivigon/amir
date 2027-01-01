@@ -13,7 +13,8 @@ Survival en Co-op**, zie onderaan. De bouwtekst met alle besluiten staat in `not
 | `lezen` | openen is aannemen: het venster (`misVenster`) met Jeradi's stem. Het spel loopt door |
 | `melding` | na Close (ook Enter of Escape; de stem stopt) de zijmelding. Enter of de knop "I understand" laat hem naar het boekje vliegen |
 | `actief` | na `MIS.komNa` komt Joyembe (`joyKom`), nooit eerder. Wie de melding laat staan krijgt hem na `MIS.meldMax`; begint het gevecht, dan vliegt de melding vanzelf |
-| `gelukt` | Joyembe is dood (`joyDood` vanuit `banDoodTel`). Terug naar Jeradi, zijn wolkje zegt Reward |
+| `hoofd` | Joyembe is dood (`joyDood` vanuit `banDoodTel`): naast zijn lijk staat zijn kistje. Maak het open en neem zijn hoofd mee (zie "Het kistje") |
+| `gelukt` | het hoofd zit in je tas. Terug naar Jeradi, zijn wolkje zegt Reward |
 | `zak` | de zak zit in de tas (`INV_DING.mzak`) |
 | `klaar` | geopend: goud, een groot ding van Kivuli en een extra (`MIS.zak`, zie onderaan). In het testlevel is het level daarna uit |
 | `mislukt` | "Mission failed" met eronder waarom (`MIS.waarom`), ook in het questlog: je ging zelf dood, of een ander gaf de laatste klap (dat laatste kan alleen in Co-op; in de sandbox met de knop stolen kill). Het goud is weg |
@@ -123,6 +124,27 @@ Nog niet in Survival, Co-op, Test 1 en de sandbox: Tom probeert het eerst. Akkoo
 - **Joyembe** (`joyMuurStap`): zolang er een wacht leeft loopt hij langzaam op (`opruk`) tot `houd` Amir en werpt hij dolken, gemeten ongeveer een per 3 s. Zijn zwaard alleen als
   je binnen `JOY.dichtbij` staat. Zijn beide wachten dood, dan vecht hij zoals in Test 1. Zeven levens (`JOY.hp` plus `rosaJaag.hp`), en meer rust tussen de dolken (`rosaJaag.worpT`, `muurT`), omdat Rosa nu meevecht.
 
+## Het kistje met zijn hoofd (`KIST.joy`, `misHoofdKrijg`)
+
+Sinds 1-1-2027, overal waar de missie is: Joyembe: Test 1, de sandbox, Survival en Co-op.
+
+- Het kistje (raaf op het slot) is zo groot als de kist van N'dondo (`KIST.joy.breed`) en gaat open met E, met hetzelfde buitvenster als de andere
+  kisten. Er zit geen goud in, alleen het hoofd (`buitInhoud`, soort `hoofd`).
+- Het hoofd (`INV_DING.hoofd`) kost een plek in de tas: is die vol, dan staat er "Bag full" en blijft het liggen. Je kunt het niet laten vallen
+  (`invVast`), het blijft na je dood (`invDoodNiet`) en Jeradi neemt het in bij de beloning (`misZakGeef`).
+- Het verhaal (Tom, 1-1-2027): het kistje is van Jeradi. Hij geeft het de koper mee, die er het hoofd in doet. Daarom heeft alleen de koper een hoofd, en komt er geen
+  kistje als een ander de laatste klap gaf. Dat staat als P.S. in handschrift onder de beschrijving in het venster (`MIS.ps`, `#misps`), niet in zijn stem. Het heet in het spel "Jeradi's Box".
+- De plek (`misKistPlek`): naast zijn lijk naar jou toe, op vaste vloer op dezelfde hoogte; kan dat niet, dan aan de andere kant of een stukje verder. Viel hij in
+  een ravijn, dan op de dichtstbijzijnde rand.
+- In Co-op zet de host hem bij iedereen neer (`misKistje`, bericht `kistNieuw`, `loot.p` is de koper). Iedereen kan het kistje openen, maar alleen de koper kan het
+  hoofd pakken (`buitMag`); een ander leest "Only for" en zijn naam. De 15 goud van de helpers hangt er niet van af.
+- Het kistje blijft staan als het team naar de winkel loopt (`buitRestStap` slaat het over). In de arena wacht de winkel erop, net als op een baaskist, maar niet
+  als de koper weg is (`buitNogVol`). Wie na een refresh terugkomt ziet het weer (`kistStandIn`). Is het er echt niet meer, dan telt de missie na 3 tellen zonder hoofd (`misStap`).
+- Hij staat voor alles behalve Amir: `drawKisten` krijgt een tweede aanroep met `voor = true`, vlak voor `amirTekenNu`. `tools/docscheck.py` kent die.
+- Beelden: `design/kist_joyembe/`, uit `bron/` geknipt met `tools/kist_joyembe_knip.py`. Het hoofd is alleen een icoon in
+  een itemvak (Tom, 1-1-2027), in de wereld zie je het niet: `tools/joyembe_hoofd.py` maakt het uit `items/missie/bron/`, van opzij met een
+  gescheurde, bebloede doek en een stuk ruggengraat (keuze B). Grok weigert een afgehakt hoofd; bloed en bot komen uit het script.
+
 ## Nog te doen
 
 - **De Ring of Ravens**: in Test 2 een zeldzame drop van Joyembe (`joyRingStap`, `notities/ring-of-ravens.md`), niet uit de zak. Nog te doen in Survival en Co-op, met de echte kans.
@@ -146,7 +168,7 @@ Survival, `misAan()` is een van beide.
   die ronde zeker zou komen schuift door via `C.eliteWacht`. Op Ishmul komt er dan ook geen karavaan. Op The Heist komt hij zodra het konvooi alarm slaat.
   Hij komt aanlopen van de rand die het verst van alle spelers ligt. Staat er bij elke rand iemand (binnen `MIS.coop.ver` Amir) of is de map lang (`K.nabij`), dan uit de verste benedendeur. De ronde eindigt pas als hij dood is.
 - **Levens** (`misHp`): 6 in ronde 6, een erbij per drie rondes, hooguit 9. In het testlevel en de sandbox 6 (`JOY.hp`).
-- **De laatste klap** (`misJoyDood`, host): `mkDoor`, anders wie hem het laatst raakte (`mkP`: gif, of een val na een klap). Was het de koper, dan gelukt. Was het een ander, dan
+- **De laatste klap** (`misJoyDood`, host): `mkDoor`, anders wie hem het laatst raakte (`mkP`: gif, of een val na een klap). Was het de koper, dan gelukt: zijn kistje verschijnt, en met het hoofd in de tas kan hij naar Jeradi (fase `hoofd`, dan `gelukt`). Was het een ander, dan
   mislukt met diens naam. Heeft niemand hem geraakt, dan telt het als gelukt. Zelf neergaan is hier geen mislukking: je kunt weer opstaan.
 - **Teamgenoten** krijgen de missie als hulp (`misS.hulp`): de zijmelding, een regel in het questlog, en als het lukt 15 goud bij Jeradi (`MIS.coop.hulp`). Ieder haalt zijn eigen deel.
 - **Ophalen** (`misHaal`): E bij Jeradi geeft eerst de beloning (wolkje Reward), de volgende E opent zijn kistje. Zolang er voor iemand iets ligt komt hij elk bezoek (`misJerMoet` in

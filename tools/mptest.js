@@ -2090,13 +2090,31 @@ async function missieProef(R){
   const half = await ev(G, () => { const s = schildmannen.find(s => s.lw), o = schbSterf; return [s.schild, s.schildHalf, s.lw]; }); meld(half[0] === 3, 'gast: de stand van het leren schild komt mee', half);
   const dood = p => ev(H, p => { schildmannen.length = 0; const s = bandieten.find(s => s.joy); let n = 0; while (s.state !== 'dood' && n++ < 12){ s.inv = 0; mpcTrefStempel(s, p); hitBandiet(s); } if (s.state === 'dood') return [s.mkDoor, s.mkP]; }, p);
   const d1 = await dood(1);
-  meld(await tot(G.page, () => misS.fase === 'gelukt', null, 8000), 'gast gaf de laatste klap: Mission complete', d1); await schiet(G, 'gelukt');
+  meld(await tot(G.page, () => misS.fase === 'hoofd' && misKistjeStaat(), null, 8000), 'gast gaf de laatste klap: het kistje met het hoofd staat er', d1);
+  const kist = r => ev(r, () => { const k = kisten.find(k => k.loot && k.loot.joy); return k && [k.id, Math.round(k.x), Math.round(k.h), k.loot.p, k.open, !!k.weg]; });
+  const kh = await kist(H), kg = await kist(G); meld(kh && String(kh) === String(kg) && kh[3] === 1, 'bij allebei op dezelfde plek, voor de gast', [kh, kg]);
+  const naarKist = r => ev(r, () => { const k = kisten.find(k => k.loot && k.loot.joy); world = k.x; ph = k.h; onGround = true; jump = null; });
+  for (const r of R) await naarKist(r);
+  await tot(H.page, () => kistBij() && kistBij().loot, null, 8000);
+  // de host opent hem, maar het hoofd is niet voor hem
+  await ev(H, () => { eDruk(); }); meld(await tot(H.page, () => buitUI && buitUI.loot.joy, null, 4000), 'host: hij kan het kistje openen');
+  const nee = await ev(H, () => { buitPak(buitUI, 0); const a = document.querySelector('#kistvakken .kistvak small').textContent; buitPakAlles(buitUI); mpcKistPak(buitUI.id, 0, 0); return [a, buitUI.inhoud[0].weg, invLijst().includes('hoofd')]; });
+  meld(/^Only for /.test(nee[0]) && !nee[1] && !nee[2], 'host: het hoofd is alleen voor de koper', nee); await schiet(H, 'kistje');
+  meld(await ev(G, () => !misHaalKan()) && await ev(H, () => buitNietLeeg()), 'gast: nog niets te halen zonder het hoofd');
+  // de stand voor wie terugkomt
+  const ks = await ev(H, () => kistStandUit().filter(q => q.l && q.l.joy)); meld(ks.length === 1 && ks[0].l.p === 1 && ks[0].o === 1 && ks[0].w[0] === 0, 'het kistje gaat mee voor wie terugkomt', ks);
+  const her = await ev(G, L => { const i = kisten.findIndex(k => k.loot && k.loot.joy); kisten.splice(i, 1); kistStandIn(L); return misKistjeStaat() && misS.fase; }, ks); meld(her === 'hoofd', 'gast: terug, het kistje staat er weer', her);
+  const weg = await ev(H, () => { const o = pvp.spelers; pvp.spelers = [0]; const r = [buitNietLeeg(), misKistjeStaat()]; pvp.spelers = o; return r; }); meld(!weg[0] && weg[1], 'is de koper weg, dan wacht de winkel niet op het kistje, en het blijft staan', weg);
+  await naarKist(G); await ev(G, () => { eDruk(); }); meld(await tot(G.page, () => buitUI && buitUI.loot.joy, null, 4000), 'gast: het kistje open'); await schiet(G, 'hoofd');
+  await ev(G, () => buitPak(buitUI, 0));
+  meld(await tot(G.page, () => misS.fase === 'gelukt' && invLijst().includes('hoofd'), null, 8000), 'gast: het hoofd in de tas, Mission complete'); await schiet(G, 'gelukt');
+  meld(await tot(H.page, () => !misKistjeStaat() && !invLijst().includes('hoofd'), null, 4000), 'host: het kistje is leeg');
   meld(await tot(H.page, () => misS.hulp[0].st === 'gelukt', null, 3000), 'host: gelukt, 15 goud te halen', await ev(H, () => document.querySelector('#misbanner').textContent));
   await ev(H, () => { if (!misLogAan) misLogWissel(); }); await wacht(500); await schiet(H, 'log'); await ev(H, () => misLogDicht());
   meld(await ev(H, () => misJerMoet()), 'Jeradi komt zeker');
   meld(await tot(G.page, () => { const s = bandieten.find(s => s.joy); return s && ['neer', 'lijk'].includes(s.rosa.fase); }, null, 20000), 'gast: de raaf landt op zijn lijk');
   let r = await ev(H, () => { const g = pvp.coop.goud; misHaal(); return [pvp.coop.goud - g, misHaalKan(), misJerMoet()]; }); meld(r[0] === 15 && !r[1] && r[2], 'host haalt precies 15 goud, voor de gast ligt er nog iets', r);
-  await ev(G, () => misHaal()); meld(await ev(G, () => misS.fase === 'zak' && invLijst().includes('mzak')) && await tot(H.page, () => !misJerMoet(), null, 5000), 'gast haalt de zak, nu ligt er niets meer');
+  await ev(G, () => misHaal()); meld(await ev(G, () => misS.fase === 'zak' && invLijst().includes('mzak') && !invLijst().includes('hoofd')) && await tot(H.page, () => !misJerMoet(), null, 5000), 'gast haalt de zak, nu ligt er niets meer');
   // een nieuw potje nagedaan: allebei kopen ze tegelijk, de host was eerst en de gast krijgt zijn goud terug
   for (const r of R) await ev(r, () => { const C = pvp.coop; C.mis = []; delete C.misVan; delete C.misVast; misS = misNieuw(); buitZet('mzak', false); });
   const goudG = await ev(G, () => pvp.coop.goud);
