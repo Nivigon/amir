@@ -76132,7 +76132,7 @@ const FL = {
   l: -2.25, r: 20, onderTop: -6.02, straatR: 24.3, straatTop: -11.55,   // de randen van de platen
   rand: [-2.0, 19.75], randStraat: [-2.0, 23.2],                // tot hier loopt Amir, beneden en boven
   dek: 6.22, kuil: [9.02, 10.98], schacht: [9.28, 10.72], diep: -2.42,  // de straat, de kuil met het luik, de schacht, en hoe diep de takel zakt
-  kijk: { laag: -0.34, hoog: 6.03, van: 3.5 },                  // de camera (Amir): beneden staat hij stil, en boven van gaat hij mee naar de straat
+  kijk: { laag: -0.34, hoog: 6.03, van: 3.5, boven: 2.1 },                  // de camera (Amir): beneden staat hij stil, en boven van gaat hij mee naar de straat
   vast: [[4.47, 8.93, 3.12], [11.07, 16.18, 3.12], [0.3, 4.66, 1.65], [16.36, 19.6, 1.65]],   // de galerijen en de daken: ook voor vijanden
   dun: [[4.58, 5.58, 1.07], [5.56, 6.34, 0.52], [2.95, 4.05, 2.35], [14.85, 15.17, 0.53], [15.17, 16.2, 1.07], [16.38, 17.46, 2.35]],   // de opstapjes: Amir en de chaser
   klim: { l: [[5.56, 6.34, 0.52], [4.58, 5.58, 1.07], [0.3, 4.66, 1.65], [2.95, 4.05, 2.35], [4.47, 8.93, 3.12]], r: [[14.85, 15.17, 0.53], [15.17, 16.2, 1.07], [16.36, 19.6, 1.65], [16.38, 17.46, 2.35], [11.07, 16.18, 3.12]] },   // de weg naar boven per kant, voor de chaser
@@ -76171,7 +76171,7 @@ const flMaat = sc => CHAR_H * (sc || nowScale());                // wereld-px pe
 function flX(a, sc){ return level.fiveLives.x + a * flMaat(sc); }
 function flA(x, sc){ return (x - level.fiveLives.x) / flMaat(sc); }
 const flInKuil = x => { const a = flA(x); return a > FL.kuil[0] && a < FL.kuil[1]; };
-function flReset(){ flStartLv = null; flT = null; flDonker = []; flRonde = null; flZak = []; flSc = 0; }
+function flReset(){ if (flT && takelSndAan) takelGeluid(false); flStartLv = null; flT = null; flDonker = []; flRonde = null; flZak = []; flSc = 0; }
 // de vloer beneden: overal 0, en in de open kuil het plateau van de takel
 function flVloer(x){ return flT && flT.gat && flT.h < 0 && flInKuil(x) ? flT.h * CHAR_H : 0; }
 function flStukken(L, sc, extra){ return L.map(([a, b, h]) => { const l = flX(a, sc), r = flX(b, sc), t = h * CHAR_H; return { x: (l + r) / 2, left: l, right: r, topH: t, base: t, wPx: r - l, hPx: 0, thin: true, stad: 'fl', grijp: 0.06 * CHAR_H, ...extra }; }); }
@@ -76225,6 +76225,7 @@ function flTakelStap(dt){
     if (T.gat && !was){ flGeluid(true); for (const q of FL.kuil) puffWorld(flX(q), 4, 0, 1); }
     if (naar(0, K.op)){ T.h = 0; T.gat = false; flTakelZet('vloer'); flPlof(); }
   }
+  if (takelSndAan && !['zak', 'hijs', 'weg', 'op'].includes(T.fase)) takelGeluid(false);   // hij staat stil: het kraken houdt op
   // het luik: open zodra het juk erdoor moet, dicht als de takel weg is
   const open = T.fase === 'weg' || T.fase === 'op' ? T.gat : false; T.luik = Math.max(0, Math.min(1, T.luik + (open ? dt : -dt) / K.luikT));
   T.dh = T.h - h0; T.amir = amirOp && T.h > 0;
@@ -76331,7 +76332,9 @@ function flCamKlem(c){
 }
 function flCamY(scale, vz){
   const K = FL.kijk, u = Math.max(0, Math.min(1, (ph / CHAR_H - K.van) / (FL.dek - K.van)));
-  return (K.laag + (K.hoog - K.laag) * u) * CHAR_H * scale * vz;
+  const A = CHAR_H * scale * vz;
+  // in een laag venster past niet alles: sta je op een dak of galerij, dan schuift het beeld mee tot er K.boven Amir ruimte boven zijn voeten is (Tom, 01-01-2027)
+  return Math.max((K.laag + (K.hoog - K.laag) * u) * A, ph < (K.van + 0.1) * CHAR_H ? (Math.min(camFloor, ph + CHAR_H) / CHAR_H + K.boven) * A - H * 0.82 : -Infinity);
 }
 // ---- tekenen ----
 function flTeken(groundY, scale, cx){

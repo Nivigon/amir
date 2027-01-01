@@ -18,7 +18,9 @@ en zonder ladders met E. Nu alleen een testlevel, nog niet in Survival of Co-op.
   (`flPlats`, `rijs: true`), eronder is hij de vloer van de kuil (`flVloer` in `terrainH` en `grondVloer`, en `vloerBij`).
 - **Het luik** sluit de kuil zodra de takel weg is. Gaat hij open terwijl je erop staat, dan val je op de takel en kom je mee naar boven: nooit de afgrond in.
   Een vijand die erin valt ook; een lijk verdwijnt mee in het donker.
-- **Camera** (`flCamY`): beneden staat het beeld stil in de hoogte, want alle drie de lagen passen erin. Pas op de takel gaat het mee.
+- **Camera** (`flCamY`): beneden staat het beeld stil in de hoogte als alle lagen erin passen. In een laag venster schuift het mee tot er `kijk.boven` Amir
+  ruimte boven zijn voeten is (Tom, 01-01-2027: zijn hoofd viel boven uit beeld). Op de takel gaat het helemaal mee.
+- **Geluid van de takel**: stopt zodra hij stilstaat (`flTakelStap`), want `takelGeluid` is een lus.
 - **Chaser** (`flKlimDoel`): vaste route per kant. Het gewone zoeken (`BAN_OP`) zag een opstapje vlak onder een galerij niet.
 - **Kelderdeur** links beneden: de deur naar de kelder van The Water Court. Nu alleen te zien.
 - **Nu alleen rondlopen** (Tom, 01-01-2027: "alleen nog voor me om in rond te lopen en verkennen"): er komen geen vijanden. Linksboven staan de takel uit de kuil en

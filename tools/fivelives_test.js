@@ -41,6 +41,10 @@ let mis = 0; const zeg = (ok, naam, uit) => { if (!ok) mis++; console.log((ok ? 
     await klim('links omhoog zonder E: kist, balen, dak, kist, galerij', 6.6, 0, [[0.52, 5.95], [1.07, 5.1], [1.65, 4.4], [2.35, 3.6], [3.12, 4.9]]);
     await klim('rechts omhoog zonder E: ton, balen, dak, kist, galerij', 14.6, 0, [[0.53, 15.0], [1.07, 15.9], [1.65, 16.6], [2.35, 17.2], [3.12, 15.9]]);
     await zet(12.5, 3.12); const a0 = (await plek())[0]; await p.setViewportSize({ width: 1280, height: 600 }); await wacht(500); const q1 = await plek(); zeg(Math.abs(q1[0] - a0) < 0.05 && Math.abs(q1[1] - 3.12) < 0.02, 'een ander venster: hij blijft op de galerij', q1); await p.setViewportSize({ width: 960, height: 540 }); await wacht(300);
+    // een laag venster, zoals dat van Tom: op de galerij blijft zijn hoofd met speer in beeld en de vloer beneden ook
+    await p.setViewportSize({ width: 1536, height: 702 }); await wacht(400); await zet(7.5, 3.12); await wacht(1800);
+    const beeld = await ev(() => { const A = CHAR_H * nowScale() * viewZoom(), g = H * 0.82 + camY; return [Math.round(g - ph / CHAR_H * A - 1.6 * A), Math.round(H - g)]; }); zeg(beeld[0] > 0 && beeld[1] > 0, 'een laag venster: hoofd en vloer allebei in beeld', beeld);
+    zeg(await ev(() => !takelSndAan || ['weg', 'op', 'zak', 'hijs'].includes(flT.fase)), 'staat de takel stil, dan is hij stil');
     await zet(-1, 0); await K.down('ArrowLeft'); await wacht(900); await K.up('ArrowLeft'); zeg((await plek())[0] >= -2.01, 'de linkerrand houdt hem tegen', await plek());
     }
     if (d(2)){
