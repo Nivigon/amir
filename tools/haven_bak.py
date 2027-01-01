@@ -63,15 +63,32 @@ def gebouwen():
     s = sleutel(bron('waterbak'), 60, True, 24, 70); s[..., :3] *= warm; bewaar('waterbak', s, .85)
     s = lees(V + 'aankleding/spuwer.webp')[:215, :272][:, ::-1].copy(); s[..., 3] *= np.clip((s[..., :3].max(2) - 52) / 25, 0, 1) * (s[..., 3] > 235)
     yy, xx = np.mgrid[:215, :272]; s[..., 3] *= 1 - np.clip(yy - (62 + .385 * xx), 0, 1) * (xx < 185); s[131:, 200:214, 3] = 0; bewaar('goot', s)      # de schaduw van de oude steun eronder weg
+# de looplijn van het dek naar de kade, dezelfde punten als HAVEN.rand.lijn in index.html (Amir), en de bovenrand van de boot in pixels van boot.webp
+RAND = [(0, 500), (45, 528), (100, 545), (200, 572), (300, 590), (400, 604), (500, 613), (600, 621), (700, 626), (800, 630), (1000, 634), (1100, 637), (1291, 636), (1391, 632), (1491, 627), (1591, 621), (1691, 612), (1791, 598), (1891, 582), (1991, 561), (2091, 538), (2136, 528), (2182, 500)]
+LIJN = [(19.6, .93), (20.33, .871), (20.79, .807), (21.25, .732), (21.72, .635), (22.18, .529), (22.42, .474), (22.8, .392)]
+def achterdek(b):
+    """het achterdek: planken van de steiger in de kleur van het dek, die met de bovenrand van de boot mee omhoog lopen tot aan de kade. De punt van de steven
+    zakt eerst een stukje, zodat hij niet boven de vloer uitsteekt"""
+    from scipy.interpolate import PchipInterpolator
+    h, w = b.shape[:2]; y = np.arange(h, dtype=np.float32); uit = b.copy(); x0 = 2020
+    for x in range(x0, w): uit[:, x] = cv2.remap(b[:, x:x + 1], np.zeros((h, 1), np.float32), (y - 20 * min(1, (x - x0) / 120) ** 2)[:, None], cv2.INTER_LINEAR, borderValue=(0, 0, 0, 0)).reshape(h, 4)
+    lijn = PchipInterpolator(*zip(*LIJN)); st = b[590:628, 1135:1455, :3]; st = np.hstack([st, st[:, ::-1]]); n = len(st)      # zijn eigen dek, recht en gespiegeld
+    st = st * (b[590:628, 1135:1455, :3].mean((0, 1)) / cv2.GaussianBlur(st, (0, 0), 60)) * 1.12
+    for x in range(round((19.5 - 12.5) * A), w):
+        a = 12.5 + x / A; v = float(lijn(min(max(a, 19.6), 22.8))); in_ = np.clip((a - 19.5) / .6, 0, 1); u = np.clip((a - 21.45) / .97, 0, 1); boven, onder = (v - .03 - .05 * in_ - .125 * u * u * (3 - 2 * u) + 1.902) * A, (v + .05 + 1.902) * A
+        rand = max(onder, float(np.interp(x, *zip(*RAND))) + 20 * min(1, max(0, x - x0) / 120) ** 2) + 2                       # de bovenrand van de boot
+        ys = np.arange(int(boven), int(rand) + 1); k = np.clip((ys - boven) / (onder - boven), 0, 1); r = st[np.minimum(k * n, n - 1).astype(int), (x - 1516) % st.shape[1]]
+        r = r * np.where(ys > onder, .62, 1 - .3 * np.clip((.12 - k) / .12, 0, 1))[:, None]                                     # donker langs de achterkant, en de kopse kant eronder
+        al = np.clip(ys - boven, 0, 1) * np.clip(rand - ys, 0, 1) * np.clip((a - 19.5) / .4, 0, 1)
+        d = uit[ys, x]; o = np.maximum(d[:, 3] / 255, al); d[:, :3] = r * al[:, None] + d[:, :3] * (1 - al[:, None]); d[:, 3] = o * 255; uit[ys, x] = d
+    return uit
 def boot():
     b = sleutel(bron('vrachtboot'), 60, True); f = 10.1 * A / b.shape[1]; b = schaal(b, f); water = b.shape[0] - round(.17 * A)
     sp = b[:water][::-1][:round(.32 * A)].copy(); sp[..., :3] *= .55; sp[..., 3] *= np.linspace(.62, .1, len(sp))[:, None]
     bewaar('boot_spiegel', cv2.GaussianBlur(sp, (0, 0), sigmaX=5, sigmaY=2))
-    b = b[:water]; b[-14:, :, :3] *= np.linspace(1, .55, 14)[:, None, None]; bewaar('boot', b); bewaar('boot_ver', schaal(b, .25))
+    b = b[:water]; b[-14:, :, :3] *= np.linspace(1, .55, 14)[:, None, None]; kaal = b.copy(); b = achterdek(b); bewaar('boot', b); bewaar('boot_ver', schaal(kaal, .25))
     # de zijkant van de boot onder de bovenrand (RAND, in pixels van boot.webp): komt voor Amirs voeten langs als hij aan dek staat
-    RAND = [(0, 500), (45, 528), (100, 545), (200, 572), (300, 590), (400, 604), (500, 613), (600, 621), (700, 626), (800, 630), (1000, 634), (1100, 637), (1291, 636), (1391, 632), (1491, 627),
-            (1591, 621), (1691, 612), (1791, 598), (1891, 582), (1991, 561), (2091, 538), (2136, 528), (2182, 500)]
-    r = np.interp(np.arange(b.shape[1]), *zip(*RAND)); v = b.copy(); v[..., 3] *= np.clip(np.arange(len(b))[:, None] - r[None], 0, 1); bewaar('boot_voor', v[500:660])
+    r = np.interp(np.arange(b.shape[1]), *zip(*RAND)); v = kaal.copy(); v[..., 3] *= np.clip(np.arange(len(b))[:, None] - r[None], 0, 1); bewaar('boot_voor', v[500:660])
 def steiger():
     # het houten dek: een bewerking van straat.webp (dezelfde schaal, 1572/318 Amir breed), planken in de lengte. Het dek zo hoog dat de rand op
     # die van de straat valt (.913). Links gaat een stuk eraf: daar zat een gat in de rand dat gespiegeld een paar werd

@@ -90,37 +90,38 @@ async function boot(){
   const spring = async (naam, toets) => { if (toets){ await K.down(toets); await p.waitForTimeout(250); } const n = await p.evaluate(() => ph); await K.down('ArrowUp'); const ok = await op(n => pvh > 0 && ph > n + 30, n); await K.up('ArrowUp'); if (toets) await K.up(toets);
     await op(() => onGround && !jump); zeg(ok, 'springt: ' + naam); };
   await spring('direct na de start'); await spring('direct na de start, lopend', 'ArrowRight');
-  for (const [naam, a, y, toets] of [['op straat', 6, 0.21], ['op de luifel', 9.6, 0.83, 'ArrowRight'], ['op de rode kist', 10.9, 1.47], ['op de steiger', 15, 2.148, 'ArrowRight'], ['aan dek', 16, 0.93, 'ArrowRight'], ['aan dek bij de steven', 21.6, 0.93, 'ArrowRight'],
+  for (const [naam, a, y, toets] of [['op straat', 6, 0.21], ['op de luifel', 9.6, 0.83, 'ArrowRight'], ['op de rode kist', 10.9, 1.47], ['op de steiger', 15, 2.148, 'ArrowRight'], ['aan dek', 16, 0.93, 'ArrowRight'], ['op de schuine planken', 21.6, 0.663, 'ArrowRight'],
                                      ['op de kade', 27, 0.21, 'ArrowLeft'], ['op de galerij', 6, -1.67]]){ await g.zet(a, y); await p.waitForTimeout(300); await spring(naam, toets); }
   // iets zet hem neer terwijl hij nog viel (een deur, een ladder): daarna moet hij gewoon kunnen springen
   await g.zet(16, 2.148); await p.waitForTimeout(200); await p.evaluate(() => { jump = { phase: 'air', t: 0, step: true }; onGround = true; }); await p.waitForTimeout(60); await spring('na neergezet te zijn');
   // net van de rand van de kist gestapt: heel even kan het nog
   await g.zet(12.6, 1.47); await K.down('ArrowRight'); const af = await op(() => !onGround); await K.press('ArrowUp', { delay: 40 }); zeg(af && await op(() => pvh > 0), 'springt: net van de rand'); await K.up('ArrowRight'); await op(() => onGround && !jump);
-  for (const [naam, a, y, toets, ms] of [['van de kajuit af', 21.2, -0.47, 'ArrowRight', 330], ['van de balen af', 18.7, 0.35, 'ArrowLeft', 700]]){
+  for (const [naam, a, y, toets, ms] of [['van de balen af', 18.7, 0.35, 'ArrowLeft', 700]]){
     await g.zet(a, y); await p.waitForTimeout(250); await K.down(toets); await p.waitForTimeout(ms); await K.up(toets); await op(() => onGround); await p.waitForTimeout(250); const w = await g.waar(); zeg(w.og && Math.abs(w.y - 0.93) < 0.03, 'blijft aan dek: ' + naam, w); }
+  await g.zet(21.2, -0.47); await p.waitForTimeout(250); await K.down('ArrowRight'); await p.waitForTimeout(330); await K.up('ArrowRight'); await op(() => onGround); await p.waitForTimeout(250); { const w = await g.waar(), z = await p.evaluate(a => 0.21 + hvKadeZak(a), w.a); zeg(w.og && Math.abs(w.y - z) < 0.04, 'van de kajuit af land je op de vloer', [w, z]); }
   await g.zet(17, 0.93); await p.waitForTimeout(250); await K.press('ArrowDown', { delay: 60 }); await K.press('ArrowDown', { delay: 60 }); await p.waitForTimeout(700); zeg(Math.abs((await g.waar()).y - 0.93) < 0.03, 'het dek is dicht: twee keer omlaag doet niets', await g.waar());
   const loopt = async (naam, a, y, toets, ms, doel, spr) => { await g.zet(a, y); await p.waitForTimeout(250); await K.down(toets); if (spr){ await p.waitForTimeout(150); await K.press('ArrowUp', { delay: 100 }); } await p.waitForTimeout(ms); await K.up(toets); await op(() => onGround && !jump); await p.waitForTimeout(200); const w = await g.waar(); zeg(Math.abs(w.y - doel) < 0.03, naam, w); };
-  await loopt('rechts aan dek: de steven houdt je lopend tegen', 21.2, 0.93, 'ArrowRight', 1200, 0.93); zeg(Math.abs((await g.waar()).a - 22) < 0.05 && await p.evaluate(() => hvPijl[1] === 1 && hvPijl[0] === 0), 'en rechts staat het pijltje'); await loopt('rechts van de boot af: over de steven op de kade', 21.6, 0.93, 'ArrowRight', 1000, 0.22, true); await loopt('van de kade de boot in', 23.4, 0.21, 'ArrowLeft', 900, 0.93);
+  await g.zet(21, 0.77); await p.waitForTimeout(900); zeg(await p.evaluate(() => hvPijl[1] === 1 && hvPijl[0] === 0), 'rechts wijst het pijltje naar de kade'); await loopt('rechts loop je van het dek zo de kade op', 19.4, 0.93, 'ArrowRight', 6000, 0.21); await loopt('en van de kade zo het dek op', 24.4, 0.21, 'ArrowLeft', 6000, 0.93);
   await loopt('links aan dek: de boeg houdt je lopend tegen', 14.2, 0.93, 'ArrowLeft', 1200, 0.93); zeg(Math.abs((await g.waar()).a - 13.35) < 0.05 && await p.evaluate(() => hvPijl[0] === 1 && hvPijl[1] === 0), 'en links staat het pijltje'); await loopt('links van de boot af: over de boeg op de blauwe kist', 13.9, 0.93, 'ArrowLeft', 750, 1.47, true);
   // op de helling staat hij op de tekening, en niet erboven
-  for (const a of [22.6, 23, 23.5]){ await g.zet(a, 0.21); await p.waitForTimeout(500); const w = await g.waar(), z = await p.evaluate(a => 0.21 + hvKadeZak(a), a); zeg(w.og && Math.abs(w.y - z) < 0.04, 'voeten op de helling bij ' + a, [w.y, z]); }
+  for (const a of [20.2, 21, 22, 22.6, 23, 23.5]){ await g.zet(a, 0.21 + await p.evaluate(a => hvKadeZak(a), a)); await p.waitForTimeout(500); const w = await g.waar(), z = await p.evaluate(a => 0.21 + hvKadeZak(a), a); zeg(w.og && Math.abs(w.y - z) < 0.04, 'voeten op de helling bij ' + a, [w.y, z]); }
   // met een sprint van de boeg springen: hij komt niet op de luifel (Tom, 30-12-2026)
   await g.zet(16.5, 0.93); await p.waitForTimeout(250); await K.down('Shift'); await K.down('ArrowLeft'); let laag = 9; await op(() => vhA(world) + HAVEN.nul < 13.3); await K.down('ArrowUp'); for (let i = 0; i < 24; i++){ await p.waitForTimeout(60); const w = await g.waar(); if (w.og) laag = Math.min(laag, w.a < 11 ? w.y : 9); } await K.up('ArrowUp'); await K.up('ArrowLeft'); await K.up('Shift'); zeg(laag > 1.4, 'met een sprint van de boeg: niet op de luifel', laag);
   // vijanden (hvAfKant, hvTrede): de bandiet valt van de kade de boot in, de chaser klimt van de steiger naar Amir, en wie onder hem staat wacht
   await p.evaluate(() => { pzOnst = true; });
   const vij = async (naam, k, a, y, ax, ay, klaar) => { await g.zet(ax, ay); await p.evaluate(([k, a, y]) => { hvVechtZet(true); kruisbogen.length = 0; const s = bandieten.find(q => !!q.chaser === (k === 'chaser')); s.x = vhX(a - HAVEN.nul); s.base = hvYH(y); bandieten.splice(0, 9, s); }, [k, a, y]);
     const ok = await p.waitForFunction(klaar, null, { timeout: 12000, polling: 50 }).then(() => true, () => false); zeg(ok, naam, await p.evaluate(() => [vhA(bandieten[0].x) + HAVEN.nul, HAVEN.straat - bandieten[0].base / CHAR_H, bandieten[0].state])); };
-  await vij('bandiet: van de kade de boot in', 'bandiet', 24.5, 0.21, 20, 0.93, () => Math.abs(bandieten[0].base - hvYH(0.93)) < 2 && !bandieten[0].dropping);
+  await vij('bandiet: van de kade de boot in', 'bandiet', 24.5, 0.21, 18, 0.93, () => Math.abs(bandieten[0].base - hvYH(0.93)) < 2 && !bandieten[0].dropping);
   await vij('bandiet: van de boot de kade op', 'bandiet', 20, 0.93, 25, 0.21, () => Math.abs(bandieten[0].base - vhStraatH()) < 2);
   await vij('bandiet: van de boot op de steiger', 'bandiet', 20, 0.93, 18, 2.148, () => Math.abs(bandieten[0].base - vhHofH()) < 2);
   await vij('bandiet: wacht onder Amir', 'bandiet', 16.5, 2.148, 18, 0.93, () => bandieten[0].state === 'look' && Math.abs(bandieten[0].x - playerX()) < CHAR_H);
   await vij('chaser: van de steiger over de blauwe kist de boot op', 'chaser', 17.6, 2.148, 17, 0.93, () => Math.abs(bandieten[0].base - hvYH(0.93)) < 2);
   // de knoppen: elke soort komt rechts op de kade en komt bij Amir aan boord, en Clear haalt ze weg
-  await g.zet(20.5, 0.93, 1); for (let i = 0; i < 5; i++){ await p.click('#havenvij5'); await p.click('#havenvij' + i); const n = await p.evaluate(() => { const s = window.__v = [...bandieten, ...schildmannen, ...kruisbogen, ...hyenas][0]; return [bandieten.length, schildmannen.length, kruisbogen.length, hyenas.length, +(vhA(s.x) + HAVEN.nul).toFixed(1)]; });
+  await g.zet(18.2, 0.93, 1); for (let i = 0; i < 5; i++){ await p.click('#havenvij5'); await p.click('#havenvij' + i); const n = await p.evaluate(() => { const s = window.__v = [...bandieten, ...schildmannen, ...kruisbogen, ...hyenas][0]; return [bandieten.length, schildmannen.length, kruisbogen.length, hyenas.length, +(vhA(s.x) + HAVEN.nul).toFixed(1)]; });
     zeg(n.slice(0, 4).reduce((a, b) => a + b) === 1 && n[4] > 28, 'knop ' + i + ': een erbij, rechts op de kade', n); if (i !== 3){ await p.evaluate(() => { __v.x = vhX(25 - HAVEN.nul); }); zeg(await p.waitForFunction(() => Math.abs(__v.base - hvYH(0.93)) < 2, null, { timeout: 12000, polling: 50 }).then(() => true, () => false), 'en hij komt aan boord'); } }
   await p.click('#havenvij5'); zeg(await p.evaluate(() => !bandieten.length && !schildmannen.length && !kruisbogen.length && !hyenas.length), 'Clear: allemaal weg');
   await p.evaluate(() => { hvVechtZet(false); pzOnst = false; });
-  await g.zet(21.9, 0.93); await p.waitForTimeout(250); await K.down('ArrowRight'); await K.press('ArrowUp', { delay: 80 }); await op(() => vhA(world) + HAVEN.nul > 22.9); await K.up('ArrowRight'); await op(() => onGround && !jump); { const w = await g.waar(); zeg(w.a > 22.6 && Math.abs(w.y - 0.21 - await p.evaluate(a => hvKadeZak(a), w.a)) < 0.04, 'van het dek op de kade springen', w); }
+  await g.zet(21.9, 0.595); await p.waitForTimeout(250); await K.down('ArrowRight'); await K.press('ArrowUp', { delay: 80 }); await op(() => vhA(world) + HAVEN.nul > 22.9); await K.up('ArrowRight'); await op(() => onGround && !jump); { const w = await g.waar(); zeg(w.a > 22.6 && Math.abs(w.y - 0.21 - await p.evaluate(a => hvKadeZak(a), w.a)) < 0.04, 'van het dek op de kade springen', w); }
   await g.stop();
 }
 // het geluid van het rad: de lussen volgen het water en het rad, de schuiven werken terwijl hij loopt en blijven bewaard
@@ -254,21 +255,19 @@ async function foto(){
 // van de kade de boot in: op de kade precies op de lijn van de tekening, dan een val achter de steven; de vijanden springen er met een boog overheen; de balen naast de deur, en de vijanden rond de geheime ruimte (Tom, 31-12-2026)
 async function overloop(){
   const g = await start(800, 450), { p, K } = g;
-  for (const [naam, a, y, toets] of [['naar rechts', 22.5, 0.33, 'ArrowRight'], ['naar links', 24.1, 0.21, 'ArrowLeft']]){
+  for (const [naam, a, y, toets] of [['naar rechts', 20.2, 0.88, 'ArrowRight'], ['naar links', 24.1, 0.21, 'ArrowLeft']]){
     await g.zet(a, y, toets === 'ArrowRight' ? 1 : -1); await p.waitForTimeout(250);
     await p.evaluate(() => { window.S = []; window.sAan = true; const f = () => { S.push([vhA(world) + HAVEN.nul, ph, onGround]); if (sAan) requestAnimationFrame(f); }; f(); });
-    await K.down(toets); await p.waitForTimeout(1700); await K.up(toets);
-    const r = await p.evaluate(() => { sAan = false; const R = HAVEN.rand, b = S.filter(q => q[0] > R.l + 0.05 && q[0] < R.l + R.buig); return { n: b.length, los: b.filter(q => !q[2]).length, ernaast: +Math.max(...b.map(q => Math.abs(q[1] - hvKadeH(q[0])))).toFixed(1) }; });
-    zeg(r.n > 8 && !r.los && r.ernaast < 6, 'het eind van de kade ' + naam + ': voeten op de lijn', r);
+    await K.down(toets); await p.waitForTimeout(4200); await K.up(toets);
+    const r = await p.evaluate(() => { sAan = false; const b = S.filter(q => hvOpLijn(q[0])); return { n: b.length, los: b.filter(q => !q[2]).length, ernaast: +Math.max(...b.map(q => Math.abs(q[1] - hvKadeH(q[0])))).toFixed(1) }; });
+    zeg(r.n > 8 && !r.los && r.ernaast < 6, 'de vloer van dek naar kade ' + naam + ': voeten op de lijn', r);
   }
-  // elke soort springt de boot in en er weer uit: boven de punt van de steven (a 21,9 tot 22,5) zijn zijn voeten los van dek en kade en boven het hout
-  for (const k of ['bandiet', 'chaser', 'schildman', 'hyena']) for (const [naam, a, y, ax, ay] of [['in', 24, 0.21, 18.2, 0.93], ['uit', 20.8, 0.93, 25.4, 0.21]]){
-    await g.zet(ax, ay); await p.evaluate(([k, a, y]) => { pzOnst = true; hvVijand(null); hvVijand(k); const s = window.V = [...bandieten, ...schildmannen, ...hyenas][0]; s.x = vhX(a - HAVEN.nul); s.base = hvYH(y); window.S = []; window.sAan = true; const f = () => { S.push([vhA(s.x) + HAVEN.nul, HAVEN.straat - (s.base || 0) / CHAR_H, s.hvS ? 1 : 0]); if (sAan) requestAnimationFrame(f); }; f(); }, [k, a, y]);
-    const ok = await p.waitForFunction(d => !V.hvS && Math.abs(V.base - hvYH(d ? 0.93 : 0.21)) < (d ? 2 : 40) && (d ? vhA(V.x) + HAVEN.nul < 21.9 : vhA(V.x) + HAVEN.nul > 22.5), naam === 'in', { timeout: 12000, polling: 50 }).then(() => true, () => false);
-    const r = await p.evaluate(() => { sAan = false; const b = S.filter(q => q[0] > 22 && q[0] < 22.42); return { n: b.length, laag: +Math.max(0, ...b.map(q => q[1])).toFixed(2), lopend: b.filter(q => !q[2]).length }; }); zeg(ok && r.laag < 0.5 && !r.lopend, k + ' ' + naam + ': met een sprong over de steven', r); }
-  // Amir vlak achter de steven: ook met een uitval schuift de schildman niet door de rand
-  await g.zet(21.9, 0.93, 1); await p.evaluate(() => { hvVijand(null); hvVijand('schildman'); const s = window.V = schildmannen[0]; s.x = vhX(24 - HAVEN.nul); s.base = hvYH(0.21); window.S = []; window.sAan = true; const f = () => { S.push([vhA(s.x) + HAVEN.nul, HAVEN.straat - (s.base || 0) / CHAR_H, s.hvS ? 1 : 0, s.state]); if (sAan) requestAnimationFrame(f); }; f(); });
-  await p.waitForTimeout(6000); { const r = await p.evaluate(() => { sAan = false; return { klap: S.some(q => q[3] === 'strike'), door: S.filter(q => !q[2] && q[0] > 22.05 && q[0] < 22.4).length }; }); zeg(r.klap && !r.door, 'schildman: een uitval gaat niet door de rand', r); }
+  // elke soort loopt van de kade het dek op en terug, en slaat onderweg: in elk beeld staat hij precies op de vloer (ook in een uitval of een duw)
+  for (const k of ['bandiet', 'chaser', 'schildman', 'hyena']) for (const [naam, a, y, ax, ay] of [['in', 24, 0.21, 20.4, 0.87], ['uit', 19.5, 0.93, 23.3, 0.3]]){
+    await g.zet(ax, ay, naam === 'in' ? 1 : -1); await p.evaluate(([k, a, y]) => { pzOnst = true; hvVijand(null); hvVijand(k); const s = window.V = [...bandieten, ...schildmannen, ...hyenas][0]; s.x = vhX(a - HAVEN.nul); s.base = hvYH(y); window.S = []; window.sAan = true;
+      const f = () => { const a = vhA(s.x) + HAVEN.nul; S.push([a, s.air > 0 ? 0 : Math.abs((s.base || 0) - hvKadeH(a)), s.state]); if (sAan) requestAnimationFrame(f); }; f(); }, [k, a, y]);
+    const ok = await p.waitForFunction(d => d ? vhA(V.x) + HAVEN.nul < 21.8 : vhA(V.x) + HAVEN.nul > 22, naam === 'in', { timeout: 15000, polling: 50 }).then(() => true, () => false); await p.waitForTimeout(1200);
+    const r = await p.evaluate(() => { sAan = false; const b = S.filter(q => hvOpLijn(q[0])); return { n: b.length, naast: +Math.max(0, ...b.map(q => q[1])).toFixed(1), doet: [...new Set(b.map(q => q[2]))].join(' ') }; }); zeg(ok && r.n > 8 && r.naast < 1, k + ' ' + naam + ': lopend en slaand op de vloer', r); }
   await p.evaluate(() => { hvVijand(null); pzOnst = false; });
   await g.zet(23.6, 2.148, 1); await p.waitForTimeout(250); await K.down('ArrowRight'); await K.press('ArrowUp', { delay: 80 }); await p.waitForFunction(() => vhA(world) + HAVEN.nul > 24.7, null, { timeout: 9000 }).catch(() => 0); await K.up('ArrowRight'); await p.waitForTimeout(900);
   { const w = await g.waar(); zeg(w.og && Math.abs(w.y - 1.51) < 0.03, 'op de balen naast de deur springen', w); }
