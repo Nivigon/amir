@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 01-01-2027 | De tempel in de hof van Kofara wordt groter met drie koepels, en de poort blijft even groot. Eerst in Stad 24; Co-op en de andere levels volgen pas na Toms ja (keuze van Claude) | Tom: het gebouw met de grote poort groter "maar de poort zo groot houden. lijkt beter in formaat dan"; hij koos C uit drie voorstellen | `VERFHOF_DRIE`, `notities/verfhof.md` |
 | 1-1-2027 | De dorpelinge en de dorpswachter zijn het paarse randje kwijt, en de bandiet met het houten zwaard staat in volle kleur. Andere figuren met weinig kleuren (Duka, Shani, Kivuli, Gerard, stadswacht) blijven zoals ze zijn | Tom vroeg of de korrel van de gids vaker voorkwam. Bij de anderen is per beeld verkleind en zie je het niet | notities/assets.md |
 | 31-12-2026 | De gids van de lessen draagt Zon en bot: een botwitte jas, rode sjaal en sjerp, donkere broek en okeren bies (vervangt Clanrood van dezelfde dag), en zijn vellen staan in volle kleur in plaats van 256 kleuren | Tom vond belangrijker dat hij goed overkomt dan dat hij de kleuren van de Mkuki draagt. Nachtblauw met rood is precies de gewone bandiet, en hij was korrelig naast de bandiet | notities/tutorial.md |
 | 31-12-2026 | Kivuli bij de poort: het takelen en het landen van het hek een kwart harder (`VHP.hard` en `VHP.ketting` van 5% naar 6,25%) | Tom, na het spelen: "geluid mag een kwart harder" | `VHP`, `notities/verfhof.md` |
