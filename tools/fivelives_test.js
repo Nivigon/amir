@@ -2,7 +2,7 @@
 // gooit het open luik je niet de afgrond in, komt uit elke ingang iemand op zijn eigen vloer, klimt de chaser mee, en blijft alles staan met een ander venster?
 //
 //   node tools/fivelives_test.js               de test, alles na elkaar (anderhalve minuut)
-//   node tools/fivelives_test.js deel 1        alleen deel 1 (lagen), 2 (takel en kuil), 3 (ingangen en chaser) of 4 (rondes): tegelijk te draaien
+//   node tools/fivelives_test.js deel 1        alleen deel 1 (lagen), 2 (takel en kuil), 3 (ingangen en chaser) 4 (rondes) of 5 (van de galerij af en de doeken): tegelijk te draaien
 //   node tools/fivelives_test.js foto <map>    schermbeelden van 1920x1080
 //   STAD=33 ervoor test de eerste versie; zonder dat is het Stad 38 (plan 2)
 const fs = require('fs'), path = require('path'), http = require('http'), { chromium } = require('playwright');
@@ -54,6 +54,7 @@ let mis = 0; const zeg = (ok, naam, uit) => { if (!ok) mis++; console.log((ok ? 
     }
     if (d(2)){
     await tot(() => flT.fase === 'onder' || flT.fase === 'vloer', 12000); await wacht(200);
+    await ev(() => { level.fiveLives.vechten = false; }); await wacht(250);
     zeg(await ev(() => { flKnop('bandiet'); flKnop('ronde'); return !flRonde && !flVijanden().length && flKnoppen.length === 2; }), 'alleen rondlopen: geen vijanden en geen rondes');
     await tot(() => flT.fase === 'vloer'); // het luik en de kuil
     await zet(7.5, 0); zeg(await tot(() => flT.fase === 'onder', 9000), 'de lege takel zakt de kuil in');
@@ -71,8 +72,18 @@ let mis = 0; const zeg = (ok, naam, uit) => { if (!ok) mis++; console.log((ok ? 
     await zet(8, 0); const uit = await ev(() => Object.keys(FL.in).map(n => { const s = flMaak('bandiet', FL.in[n].a, FL.in[n].h); s.flN = n; return n; })); await wacht(700);
     zeg(await ev(() => bandieten.every(s => s.gjOpL || s.air > 0 || Math.abs(vloerBij(s.x, s.base) - s.base) < 3)), uit.length + ' ingangen, ieder op een vloer', await ev(() => bandieten.map(s => [s.flN, +flA(s.x).toFixed(1), +(s.base / CHAR_H).toFixed(2)].join(' ')))); await leeg();
     await ev(() => flKnop('hyena')); zeg(await tot(() => hyenas.length === 1, 5000), 'de hyena komt uit de kooi'); await leeg();
-    for (const [n, a, h, van] of [['op het linkerdak', 2, 1.65, 8], ['op de linkergalerij', 7.5, 3.12, 8.5], ['op de rechtergalerij', 12.5, 3.12, 12]]){ await zet(a, h); await ev(a => { const s = flMaak('chaser', a, 0); s.hp = 999; }, van);
+    for (const [n, a, h, van] of [['op het linkerdak', 2, 1.65, 8], ...(P2 ? [['op het rechterdak', 18.8, 1.65, 14.45]] : []), ['op de linkergalerij', 7.5, 3.12, 8.5], ['op de rechtergalerij', 12.5, 3.12, 12]]){ await zet(a, h); await ev(a => { const s = flMaak('chaser', a, 0); s.hp = 999; }, van);
       zeg(await tot(h => bandieten[0] && Math.abs(bandieten[0].base / CHAR_H - h) < 0.05 && Math.abs(flA(bandieten[0].x) - flA(world)) < 2.2, 16000, h), 'de chaser klimt naar Amir ' + n, await ev(() => bandieten[0] && [+flA(bandieten[0].x).toFixed(1), +(bandieten[0].base / CHAR_H).toFixed(2)])); await leeg(); }
+    }
+    if (P2 && d(5)){                                 // van de galerij af, de schutter en de doeken (Tom vroeg 1-1-2027 om een verdere analyse)
+    await tot(() => flT.fase === 'vloer'); const van = (k, a, h) => ev(([k, a, h]) => { const s = flMaak(k, a, h); s.hp = 999; }, [k, a, h]), b0 = () => ev(() => bandieten[0] && [+flA(bandieten[0].x).toFixed(1), +(bandieten[0].base / CHAR_H).toFixed(2)]);
+    for (const [n, a, h, v] of [['de linkergalerij', 7, 0, 5.67], ['de rechtergalerij', 12, 0, 14.6]]){ await zet(a, h); await van('bandiet', v, 3.12); zeg(await tot(() => bandieten[0] && bandieten[0].base < 2 && !(bandieten[0].air > 0), 9000), 'een gewone bandiet komt van ' + n + ' af als Amir beneden is', await b0()); await leeg(); }
+    await zet(18.8, 1.65); await van('bandiet', 14.6, 3.12); zeg(await tot(() => bandieten[0] && Math.abs(bandieten[0].base / CHAR_H - 1.65) < 0.02 && flA(bandieten[0].x) > 16.5, 9000), 'en springt naar het rechterdak als Amir daar staat', await b0()); await leeg();
+    await zet(18.8, 1.65); await ev(() => { const s = flMaak('kruisboogbandiet', 19.6, 0); s.wijk = true; window.ver = 0; window.vI = setInterval(() => { for (const s of kruisbogen) ver = Math.max(ver, flA(s.x)); }, 40); }); await zet(18.6, 0); await wacht(4000); const ver = await ev(() => { clearInterval(vI); return +ver.toFixed(2); }); zeg(ver < 20.3, 'de schutter wijkt niet verder dan waar Amir kan komen', ver); await leeg();
+    for (const [n, a] of [['doekL', 3.6], ['doekR', 17]]){ await zet(a, 2.35); await ev(n => flKomtUit('bandiet', n), n); const eerst = await ev(() => bandieten.length === 0 && flLeven() === 1);
+      zeg(eerst && await tot(() => bandieten.length === 1 && Math.abs(bandieten[0].base / CHAR_H - 1.65) < 0.02 && !flDoeken.length, 5000), 'achter het doek vandaan op het dak: ' + n, await b0()); await leeg(); }
+    await zet(7.5, 3.12); await van('chaser', 18.7, 1.65); zeg(await tot(() => bandieten[0] && Math.abs(bandieten[0].base / CHAR_H - 3.12) < 0.05 && Math.abs(flA(bandieten[0].x) - flA(world)) < 2.2, 20000), 'een chaser op het rechterdak komt naar Amir op de linkergalerij', await b0()); await leeg();
+    zeg(await ev(() => { for (let i = 0; i < 300; i++){ if (FL.in[flIngang('hyena')].h || FL.in[flIngang('kruisboogbandiet')].doek) return false; } return true; }), 'een hyena komt nooit boven uit, een schutter nooit achter een doek');
     }
     if (d(4)){                                       // de rondes, versneld: alles wat er staat gaat steeds weg, tot het op is
     await tot(() => flT.fase === 'vloer'); await zet(13, 0); await ev(() => { FL.tussen = 0.25; FL.rust = 0.4; flKnop('ronde'); window.tel = new Set(); });

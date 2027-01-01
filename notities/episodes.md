@@ -86,7 +86,7 @@ druk toont alleen de tests van daar, Back (`btnStadTerug`) gaat terug naar de kn
 (`stadToon`, `stadLocatie`). Een nieuw stadlevel krijgt `locatie: 'Ishmul'` (of een andere naam uit `STAD_LOCATIES`) achter zijn naam; zonder
 `locatie` komt het vanzelf onder `STAD_ALGEMEEN`. Een nieuwe plek is een naam erbij in `STAD_LOCATIES` en een regel in `STAD_LOCATIE_SUB`.
 **Mapjes binnen een plek** (Tom, 01-01-2027): `STAD_MAPJES`, met per mapje bij welke plek het hoort (`in`) en de regel eronder; de naam is ook een
-`locatie`. Ishmul heeft Streets, Harbour, Cellars, Arena, Five Lives tests en Port Sikitu, Kofara heeft Streets, Cellars en Quests, General heeft Old city
+`locatie`. Ishmul heeft Streets, Harbour, Cellars, Arena, Five Lives tests, Port Sikitu en The Gorge, Kofara heeft Streets, Cellars en Quests, General heeft Old city
 streets, Rooftops and awnings en Rooms, cellars and shops. Een mapje zonder levels staat niet in het menu, en een level met alleen de plek als
 `locatie` staat als los kaartje onder de mapjes. Back gaat van een mapje naar zijn plek en dan naar de steden. De
 volgorde van `STAD_LEVELS` staat hier los van (`buildCards`, `.kaartgroep`), en het rondje op het kaartje toont het nummer uit de naam.
@@ -118,6 +118,8 @@ Stad 36: The Harbour, the crane at the mill (`STAD_36`): Stad 32 met een slanker
 Stad 39: The Water Court and the harbour (`STAD_39`): de Water Court en de haven van Stad 36 in een straat, met een poort; je loopt van het losse huis tot voorbij de molen (zie "De Water Court en de haven als een geheel" in `notities/haven.md`).
 
 Stad 34: Port Sikitu (`STAD_34`), de smokkelvoorpost: een klein haventje tussen de bergen en de natuur, met een kraan die de steiger tijdelijk afsluit en vijf golven vijanden met de knop Start waves (zie `notities/smokkelpost.md`).
+
+Stad 35: The Gorge (`STAD_35`), De kloof: het natuurgebied tussen Port Sikitu en The Outskirts, met een hangbrug, een torentempel met een poort die dicht kan, een bodem met bron en tempel, en een winkel met een balkon (zie `notities/kloof.md`).
 
 Stad 28: All the shops in a row (`STAD_28`): alle winkels van Duka en Bibi Shani naast elkaar, deur na deur: Ishmul, The Raid en Kofara. De kamers komen uit `STAD_23`, dus een wijziging daar geldt ook hier (zie `notities/kamers.md`).
 
