@@ -1,4 +1,4 @@
-// Five Lives (Stad 32, FL): begint Amir op de takel, brengt die hem beneden, kun je zonder E op elke laag komen, haalt de takel vijanden uit de kuil,
+// Five Lives (Stad 33, FL): begint Amir op de takel, brengt die hem beneden, kun je zonder E op elke laag komen, haalt de takel vijanden uit de kuil,
 // gooit het open luik je niet de afgrond in, komt uit elke ingang iemand op zijn eigen vloer, klimt de chaser mee, en blijft alles staan met een ander venster?
 //
 //   node tools/fivelives_test.js               de test, alles na elkaar (anderhalve minuut)
@@ -15,8 +15,8 @@ let mis = 0; const zeg = (ok, naam, uit) => { if (!ok) mis++; console.log((ok ? 
   const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), eigen = 'http://127.0.0.1:' + s.address().port, fout = [];
   const p = await b.newPage({ viewport: foto ? { width: 1920, height: 1080 } : { width: 960, height: 540 } }), K = p.keyboard;
   p.on('pageerror', e => fout.push(e.message)); p.on('response', r => { if (r.status() >= 400 && r.url().startsWith(eigen)) fout.push(r.status() + ' ' + r.url().slice(eigen.length)); });
-  await p.goto(eigen + '/index.html'); await p.waitForFunction(() => typeof setLevel === 'function' && typeof STAD_32 !== 'undefined', null, { timeout: 60000 }); await p.waitForTimeout(800);
-  await p.evaluate(() => { setLevel(STAD_LEVELS.findIndex(q => q.name.startsWith('Stad 32:')), STAD_LEVELS); beginPlay('medium'); });
+  await p.goto(eigen + '/index.html'); await p.waitForFunction(() => typeof setLevel === 'function' && typeof STAD_33 !== 'undefined', null, { timeout: 60000 }); await p.waitForTimeout(800);
+  await p.evaluate(() => { setLevel(STAD_LEVELS.findIndex(q => q.name.startsWith('Stad 33:')), STAD_LEVELS); beginPlay('medium'); });
   const tot = (f, ms = 9000, a) => p.waitForFunction(f, a, { timeout: ms }).then(() => true, () => false), ev = (f, a) => p.evaluate(f, a), wacht = ms => p.waitForTimeout(ms);
   const zet = (a, h) => ev(([a, h]) => { world = flX(a); ph = camFloor = h * CHAR_H; pvh = 0; onGround = true; jump = null; camEase = null; camY = flCamY(nowScale(), viewZoom()); }, [a, h]);
   const leeg = () => ev(() => flKnop(null)), plek = () => ev(() => [+flA(world).toFixed(2), +(ph / CHAR_H).toFixed(2), onGround]);

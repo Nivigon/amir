@@ -115,7 +115,7 @@ Stad 30: Bitter Medicine (`STAD_30`): groot Kofara van Stad 26 met de eerste que
 
 Stad 31: The cellar of the Water Court (`STAD_31`): de straat van Stad 21, maar je begint onder aan de trap van de waterkelder, met een deur naar Duka, een waterval achter drie bogen en een poort (zie "De waterkelder" in `notities/kelder-voor.md`).
 
-Stad 32: Five Lives (`STAD_32`): de onderwijk van Ishmul. Een takel brengt je van de straat naar een gewelf met drie looplagen, een kuil waar bandieten uit komen en zes rondes onder een knop (zie `notities/fivelives.md`).
+Stad 33: Five Lives (`STAD_33`): de onderwijk van Ishmul. Een takel brengt je van de straat naar een gewelf met drie looplagen, een kuil waar bandieten uit komen en zes rondes onder een knop (zie `notities/fivelives.md`).
 
 ## Episode Baboon tests
 

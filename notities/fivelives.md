@@ -1,6 +1,6 @@
-# Five Lives, de onderwijk van Ishmul (Stad 32)
+# Five Lives, de onderwijk van Ishmul (Stad 33)
 
-`FL`, `STAD_32`, level-veld `fiveLives: { x }`, `tools/fivelives_test.js`, platen in `design/stad/fivelives/`
+`FL`, `STAD_33`, level-veld `fiveLives: { x }`, `tools/fivelives_test.js`, platen in `design/stad/fivelives/`
 
 Toms ontwerp "Onder de bogen" (01-01-2027): een gewelf onder de rijke straat, zo breed als een survival-map (22 Amir), met drie looplagen
 en zonder ladders met E. Nu alleen een testlevel, nog niet in Survival of Co-op.
