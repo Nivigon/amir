@@ -96,5 +96,5 @@ worker aan, en per `play()` kijken of `error` leeg blijft.
   oude had 0,6 s stilte vooraf. In `brutus_raak.mp3` zit het oude geluid nog gemengd.
 - "Miss!" (`sounds/zegelontdek.mp3`) is alleen nog een invuller voor een plek die een geluid hoort te hebben maar het nog niet heeft.
   Nu: het verstopte zegel (`zegelOntdekSnd`), de holle stam (`holstamSnd`), de ontketende stokken (`straalGeluid`) en de gouden
-  speer (`gsSnd`), en het luikje van de oude kooiman (`kooiLuikGeluid`, alleen Test 37). De dierenkooien houden `kooideur.mp3`,
-  want die staan ook in Co-op. Krijgt zo'n plek een eigen geluid, dan gaat Miss daar weg.
+  speer (`gsSnd`), het luikje van de oude kooiman (`kooiLuikGeluid`, alleen Test 37) en elke dierenkooi die opengaat (`kooiDeurGeluid`,
+  ook in Co-op, Tom, 1-1-2027; een eigen geluid staat op zijn ideeënlijst). Krijgt zo'n plek een eigen geluid, dan gaat Miss daar weg.

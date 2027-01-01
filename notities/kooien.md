@@ -38,7 +38,7 @@ Spawn op een kooi: `{x, k: 'bandiet', dak: 'kooi'}` (`stadDakPlek` kiest dan all
 
 - **De kooi gaat open** (`dkStap` op echte tijd, in de lus naast de andere freezes; `dkOpen`): het deurtje op de
   kopse kant zwaait in perspectief naar de camera (`dkDeurTeken`, in stroken zoals het luikje van de kooiman, `deur.png`
-  uit `tools/kooi_deur.py`), met het luikgeluid van de kooiman, een tikje shake en een korte freeze (`deurFreeze`,
+  uit `tools/kooi_deur.py`), met tijdelijk "Miss!" als geluid (`kooiDeurGeluid`), een tikje shake en een korte freeze (`deurFreeze`,
   `DKOOI.open.vries` 0,35 s). Die freeze komt hooguit een keer per `DKOOI.open.rust` (10) s, zodat een level met veel
   kooien niet steeds stilstaat. Na `wacht` stapt het beest in `uit` s naar buiten: gebukt (zo klein dat hij in de kooi
   past), en in het laatste stuk (`groei`) richt hij zich op tot zijn volle maat. De hyena en de slang lopen met hun
