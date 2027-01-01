@@ -78050,6 +78050,7 @@ const BRI = {
   hang: [0, 0.12, 0.28], pauze: [0.9, 1.3, 1.8], pauzeSlang: 1.5,   // knikkerzakken (s): extra aanloop, de rust na een aanval, en zoveel keer langer als haar slang los is
   dik: 0.06, onder: 0.76, boven: 0.5, punt: 0.06,  // het merk is zo dik (hoogte) en steekt zo ver voorbij de tekening; het raakt nooit lager dan onder (bukken werkt
                                                    // altijd, gebukt is 0,68), en wie hoger dan boven springt is eroverheen (zoals NDO.wervelOnder en steekBoven)
+  sluip: { v: 0.8, van: 4.2, tot: 3.3, wacht: 2.35 },   // Test 3, de dreigende loop: Amir per seconde (Amir zelf haalt 1,9); ze sprint pas vanaf `van`, houdt daar bij `tot` mee op en sluipt door tot `wacht`
   gooiVan: 1.5, gooiTot: 5.5, gooiTell: 0.6, gooiNa: 0.45, vlucht: 0.55, zakHoog: 0.34,
   samen: 0.8, wankel: 2.5, inv: 0.14, balk: 1.24, half: 0.24, hoog: 1.06,
   s: { kruip: 0.95, terug: 2.3, vlieg: 0.3, boog: 0.3, min: 0.95, rust: [1.4, 1.9, 2.5], half: 0.42, hoog: 0.56, plat: 0.3, balk: 0.74, traag: 0.6, traagT: 1.5 },
@@ -78193,14 +78194,41 @@ function briBaasStap(s, dt){
   if (Z.uitval && s.wacht <= 0 && ad <= BRI.slaat && briBeurt(s)){ briSlaat(s, d); return; }
   if (ad > (s.wacht > 0.15 ? BRI.wacht : BRI.slaat - 0.1) * (s.anim === 'ren' ? 0.97 : 1.03)) briRen(s, s.face, dt); else briSta(s);
 }
-function briSta(s){ if (!briRem(s) && s.anim !== 'stil') briZet(s, 'stil'); }
+function briSta(s){ if (s.anim === 'sluip' && s.t < 0.4 && briSluipPas(s, s.dtNu)) return; if (!briRem(s) && s.anim !== 'stil') briZet(s, 'stil'); }
 // Test 3: ze begint en stopt met een eigen pas (reeksen `aanzet` en `rem` in brinta2.json), in plaats van in een klap van stilstaan naar sprinten (Tom, 01-01-2027)
 function briRem(s){
+  if (s.anim === 'sluip') return briSluipStop(s);
   if (!briTempo() || s.anim !== 'ren') return false;
   const i = Math.floor(s.ren), onder = (i >= 3 && i <= 5) || (i >= 11 && i <= 13); s.face = s.renK; briStart(s, 'rem'); if (!onder) s.fr = 2; return true;   // staat haar been al voor, dan zet ze het alleen nog neer
 }
+// Test 3: de dreigende loop (reeks `sluip`): laag, zwaar en langzaam, het ijzer op je gericht (Tom, 01-01-2027). De beelden volgen de weg, zodat haar voet nooit schuift
+const BRI_SLUIP = { begin: 8, zwaai: [14, 19], voor: [20, 27], staat: [4, 13] };   // beeldnummers: het begin, haar achterste been zwaait naar voren, dat been staat voor, en de beelden waarin ze staat als in haar vechthouding
+function briSluipPas(s, dt){
+  const F = briAn(briData2).sluip, A = reinaA(), g = BRI.sluip.v * A * dt;
+  if (!briStap(s, s.renK * g)) return false;
+  s.sluip += g / (F[0][2] * A); const was = s.fr; s.fr = Math.floor(s.sluip) % F.length;
+  if (was !== s.fr && (s.fr === 5 || s.fr === 21)){ andreKlink('stap', 0.45); andreStof(s.x + s.renK * 0.3 * A, 2, -s.renK * 25, 0.5, s.base); }
+  return true;
+}
+function briSluip(s, dt){
+  if (s.anim !== 'sluip'){ if (reiPl && knockBlocked(s, s.x + s.face * 0.3 * reinaA(), reiPl, reiCl, BRI.half * reinaA(), 80)){ briSta(s); return; } briStart(s, 'sluip'); s.renK = s.face; s.fr = s.sluip = BRI_SLUIP.begin; }
+  if (s.face !== s.renK){ briRem(s); return; }      // je bent haar voorbij: eerst stoppen
+  if (!briSluipPas(s, dt)) briZet(s, 'stil');
+}
+// stoppen op een beeld dat klopt: haar been dat door de lucht gaat zet ze eerst neer (true: nog bezig), vanuit de andere pas maakt ze de rem af, en staat ze al goed dan kan ze meteen door
+function briSluipStop(s){
+  const i = s.fr, B = BRI_SLUIP; s.face = s.renK;
+  if (i >= B.zwaai[0] && i <= B.zwaai[1] && briSluipPas(s, s.dtNu)) return true;
+  if (i >= B.staat[0] && i <= B.staat[1]) return false;
+  briStart(s, 'rem'); if (i < B.zwaai[0] || i > B.voor[1]) s.fr = 2; return true;
+}
+function briNader(s, dt, ad){                       // op hem af: van ver sprinten, dichtbij sluipen
+  if (ad > (s.anim === 'ren' ? BRI.sluip.tot : BRI.sluip.van)){ if (s.anim !== 'sluip' || !briRem(s)) briRen(s, s.face, dt); }
+  else if (s.anim !== 'ren' || !briRem(s)) briSluip(s, dt);
+}
 function briRen(s, kant, dt){
   const zacht = briTempo();                          // geeft terug of ze vooruit kan
+  if (s.anim === 'sluip' && briRem(s)) return true;
   if (s.anim !== 'ren'){
     if (zacht && reiPl && knockBlocked(s, s.x + kant * 0.3 * reinaA(), reiPl, reiCl, BRI.half * reinaA(), 80)){ briSta(s); return false; }
     s.face = s.renK = kant; s.renT = 0; if (zacht){ briStart(s, 'aanzet'); return true; } briZet(s, 'ren');
@@ -78420,7 +78448,7 @@ function briDuel(s){ return s.zakken <= 0 && s.zak !== 'vlucht' && !briSlangen(s
 function briWilZak(s){ return !!BRI.zet.zak && s.zakT <= 0 && (s.zakken === BRI.zakken || (s.zakken > 0 && briHelft(s))); }   // de eerste vroeg, de tweede op de helft van haar levens
 function briKlaar(s, wacht){ briZet(s, 'stil'); s.wacht = wacht === undefined ? briPauze(s) : wacht; s.plan = !BRI.zet.storm ? 'uitval' : briDuel(s) ? ndoTrek(s, 'duelZak', () => ['uitval', 'storm']) : ndoTrek(s, 'planZak', () => ['uitval', 'uitval', 'storm']); s.wijkT = BRI.wijk; }
 function briBrein2(s, dt, d, ad){
-  const A = reinaA(), Z = BRI.zet, N = briAn(briData2), snel = briSnel(s), kijk = Math.sign(d) || s.face;
+  const A = reinaA(), Z = BRI.zet, N = briAn(briData2), snel = briSnel(s), kijk = Math.sign(d) || s.face; s.dtNu = dt;
   switch (s.anim){
     case 'uitval': briUitval(s, dt); if (s.anim === 'stil') briKlaar(s, s.wacht); return;
     case 'geraakt': if (s.t > 0.4) briZet(s, 'stil'); return;
@@ -78474,7 +78502,7 @@ function briBrein2(s, dt, d, ad){
   }
   if (Z.uitval && mag && ad <= BRI.slaat + (briTempo() && s.anim !== 'ren' ? 0.3 : 0)){ if (briRem(s)) return; briSlaat(s, d); s.jaag = false; s.jaagt = ad > BRI.slaat; s.schijn = !!Z.schijn && (briDuel(s) ? ndoKans(s, 'schijnDuel', 2, 5) : ndoKans(s, 'schijnZak', 1, 4)); return; }
   if (briTempo()){                                 // geen korte sprintjes van een paar beelden: ze begint pas als het de moeite is, en loopt dan door
-    const lim = mag ? BRI.slaat : BRI.wacht; if (ad > lim + (s.anim === 'ren' ? -0.15 : mag ? 0.3 : 0.6)) briRen(s, s.face, dt); else briSta(s); return;
+    const lim = mag ? BRI.slaat : BRI.sluip.wacht; if (ad > lim + (s.anim === 'sluip' ? 0 : mag ? 0.3 : 0.5)) briNader(s, dt, ad); else briSta(s); return;
   }
   if (ad > (s.wacht > 0.15 ? BRI.wacht : BRI.slaat - 0.1) * (s.anim === 'ren' ? 0.97 : 1.03)) briRen(s, s.face, dt); else briSta(s);
 }

@@ -90,6 +90,9 @@ Wijzig je een tijd in `brinta.json` of `brinta2.json`, kijk dan of `BRI_TEMPO` d
 - **Het lopen** (Tom, 01-01-2027: "lopen ziet er clunky uit soms"): de ren zelf was goed, het aansturen niet. Ze draaide elk beeld heen en weer als ze afstand had genomen maar nog niet mocht stormen (in `briBrein2` hersteld,
   ook voor Test 2), rende stukjes van 0,05 tot 0,15 s, en ging zonder overgang van stilstaan naar sprinten. Nu in Test 3: een pas om te starten (`aanzet`) en een om te stoppen (`rem`, `briRem`), ze komt op gang, en ze begint pas
   te lopen als je 0,6 Amir buiten haar wachtafstand staat. Staat ze stil en sta je net te ver, dan reikt haar stoot tot 0,3 Amir verder in plaats van een paar beelden te rennen. De beelden komen uit de doorstap, geen nieuw Grok-werk.
+- **De dreigende loop** (`sluip`, Tom, 01-01-2027: "hadden we al dreigend lopen? als in langzamer lopen"): dichtbij komt ze langzaam en laag op je af, 0,8 Amir per seconde. Sprinten doet ze pas vanaf 4,2 Amir
+  (`BRI.sluip`), en daar houdt ze bij 3,3 mee op (`briNader`). De beelden `l_` volgen de weg (`briSluipPas`), dus haar voeten glijden niet. Stoppen kan alleen op een beeld dat klopt (`briSluipStop`, `BRI_SLUIP`): een been in de lucht
+  zet ze eerst neer, en staat ze als in haar vechthouding, dan kan ze meteen toeslaan. Bouwen: `bouw/export6.py` bij de projectbestanden.
 - De schijnaanval zit nu na het stil hangen: anders verraadt dat hangen altijd de echte stoot.
 - Tijdens het hangen zakt ze nog iets naar achteren en trilt ze licht (`briSpan`).
 - De schuif `sneller` (0 tot 25%, alleen hier) versnelt alles van haar, ook de slangen en de zak in de lucht.

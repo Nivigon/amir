@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 1-1-2027 | Brinta sprint alleen nog van ver; dichtbij komt ze langzaam, laag en dreigend op je af (Brinta: Test 3). De afstanden en de snelheid zijn een keuze van Claude | Tom: "ngo niet lekker vind voelen. Hadden we al dreigend lopen? als in langzamer lopen?" | `briSluip`, `briNader`, `notities/brinta.md` |
 | 1-1-2027 | Brinta begint en stopt met lopen met een eigen pas en rent geen stukjes van een paar beelden meer (Brinta: Test 3). Hoe ver je weg moet staan voor ze gaat lopen is een keuze van Claude | Tom: "lopen ziet er clunky uit soms bij haar" | `briRem`, `briRen`, `notities/brinta.md` |
 | 1-1-2027 | Het laadscherm wacht niet meer voorgoed op de kleuren van Amirs val: komen die niet binnen, dan begint het spel en kleurt de val later bij. De rest van de outfit blijft verplicht (past het besluit van 25-12-2026 aan) | Tom stond in Kofara vast op 2578 of 2624 | `kleurLater`, notities/laadpoort.md |
 | 01-01-2027 | N'dondo staat met beide voeten op de grond aan het eind van zijn kruishaal en wervel, en zakt niet meer in een beeld bij de wervel, de sprong en zijn doodanimaties. De ren blijft zoals hij is, die heeft eerst een nieuwe clip nodig | Tom zag dat sommige voeten net te hoog uitkwamen, keurde het filmpje goed en wilde het meteen live, zonder testlevel |
