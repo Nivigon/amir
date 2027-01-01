@@ -235,7 +235,7 @@ const srv = http.createServer((q, r) => {
     fs.mkdirSync(shots, { recursive: true });
     const foto = async (naam, zet) => { await page.evaluate(zet); await page.waitForTimeout(140); await page.screenshot({ path: path.join(shots, naam + '.png') }); };
     await page.evaluate(() => { running = true; const u = updateBri; updateBri = (s, dt, p, c) => { if (window.vast) { reiPl = p; reiCl = c; return; } u(s, dt, p, c); }; window.vast = true; world = -1100; godMode = true;
-      window.op = (s, a, k) => { briStart(s, a); s.fr = Math.max(0, briData2.anims[a].findIndex(f => f[0] === k)); }; });
+      window.op = (s, a, k) => { briStart(s, a); s.fr = Math.max(0, briAn(briData2)[a].findIndex(f => f[0] === k)); }; });
     await foto('1_worp_uithalen', () => { op(stel(2.6), 'worp', 'w_78'); });
     await foto('2_zak_vliegt', () => { const s = stel(2.6); op(s, 'worp', 'w_105'); briGooi2(s); s.zakVl.t = 0.2; });
     await foto('3_vastbranden', () => { const s = stel(1.09); op(s, 'brand', 'n_45'); briBrand = { s, t: 0.8, eraf: 0, tik: 4 }; });
