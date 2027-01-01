@@ -98,3 +98,5 @@ Een los stuk stuitert hooguit `TON.stuit` (2) keer, en alleen als het harder nee
 (`-260 - TON.zwaarte * dt`). Bij een lage framerate (dt op het plafond van 0,05, wat in Co-op gebeurt) gaf de Euler-stap
 een stuk anders bij elke landing weer genoeg vaart voor een nieuwe stuit: de stukken stuiterden eindeloos, met elke keer
 een houtklik, en de ton leek in zijn animatie te blijven hangen. Proef: `node tools/mptest.js --tonproef --spelers 2`.
+
+De fakkelslag (`vsKlapStap`, `VS.tonOp`) raakt een ton waarvan de onderkant tot 0,9 Amir boven zijn voeten hangt, dus vanaf de grond ook een ton op een dierkooi (0,8). Staan er meer binnen bereik, dan eerst de ton het dichtst bij zijn voeten.
