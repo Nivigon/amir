@@ -1,10 +1,15 @@
-# Five Lives, de onderwijk van Ishmul (Stad 33)
+# Five Lives, de onderwijk van Ishmul (Stad 33 en 38)
 
-`FL`, `STAD_33`, level-veld `fiveLives: { x }`, `tools/fivelives_test.js`, platen in `design/stad/fivelives/`
+`FL`, `STAD_33`, `STAD_38`, level-veld `fiveLives: { x, plan }`, `tools/fivelives_test.js`, platen in `design/stad/fivelives/`
 
 Toms ontwerp "Onder de bogen" (01-01-2027): een gewelf onder de rijke straat, zo breed als een survival-map (22 Amir), met drie looplagen
 en zonder ladders met E. Nu alleen een testlevel, nog niet in Survival of Co-op.
 
+- **Twee versies.** `FL_1` is Stad 33, `FL_2` (`fiveLives.plan: 2`) is Stad 38, na Toms eerste rondgang (01-01-2027). `flLaadLevel` zet `FL` op het plan van het
+  level; `FL_2` neemt alles over wat er niet in staat. Anders in Stad 38: de twee hoge huizen zijn gewone huizen zonder looplaag ervoor en je staat achter de
+  kantelen (`FL.kantel`: die strook ligt over wie op het dak staat), de galerijen zijn korter, rechts ligt een strook vrije straat naast het huis, de ton is een
+  kist, de kelderdeur links zit in een eigen boog, en de kuil heeft een gemetselde rand. De platen staan in `ronde2/` (bakscript `plaat8.py`). Geen trap of hek
+  rechts: Tom vroeg ruimte, geen extra voorwerp.
 - **Verloop.** Je begint op straat, op de takel. Sta je erop, dan zakt hij na `takel.wacht` s door het luik naar beneden. De straat erboven
   (rivier, kademuur, dichte poort rechts) is de ingang, er wordt daar niet gevochten. In een gevecht gaat de takel niet naar de straat;
   de knop `Back to the street` laat hem dat wel doen (voor later, in de campagne).

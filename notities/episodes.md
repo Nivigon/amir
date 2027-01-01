@@ -127,6 +127,8 @@ Stad 31: The cellar of the Water Court (`STAD_31`): de straat van Stad 21, maar 
 
 Stad 33: Five Lives (`STAD_33`): de onderwijk van Ishmul. Een takel brengt je van de straat naar een gewelf met drie looplagen, en een kuil; nu alleen om rond te lopen, zonder vijanden (zie `notities/fivelives.md`).
 
+Stad 38: Five Lives, second version (`STAD_38`): dezelfde wijk, verbeterd na Toms eerste rondgang (`FL_2`, zie `notities/fivelives.md`).
+
 ## Episode Baboon tests
 
 `BAB_1` tot en met `BAB_3` en `BAB_LEVELS`: proefstukken voor de baviaan; menu `menuBab`, `cardsBab`. Baboon 1 is de wand en de kooi, Baboon 2 dezelfde vlakte met de speerbeet in plaats daarvan, Baboon 3 de speerval. Baboon 4, de arena van gouden aapjes, is op 20-12-2026 met het goudaapje uit het spel gehaald. De eerste en de derde stonden eerst tussen de Test levels
