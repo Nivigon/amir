@@ -3167,11 +3167,11 @@ async function trapZienProef(R){
   await H.page.evaluate(() => { pvp.regels.coop.kivuli = 0; const C = pvp.coop; C.rij = []; C.fase = 'golf'; C.ronde = pvp.regels.coop.winkelNa; for (const q of MPC_LIJSTEN) mpcZet(q, []); });
   meld(await tot(G.page, () => pvp.coop.inWinkel && !stadTrapFade, null, 40000), 'de winkelronde'); await tot(H.page, () => pvp.coop.inWinkel, null, 5000);
   await H.page.evaluate(() => shaniZetNu('huis')); await tot(G.page, () => shaniHuisOpen(), null, 10000);
-  await H.page.evaluate(() => { world = kamerX(shaniWinkel(), 60); ph = 0; onGround = true; jump = null; facing = 1; });
-  await G.page.evaluate(() => { world = kamerX(shaniWinkel(), 120); ph = 0; onGround = true; jump = null; facing = 1; }); await wacht(900);
+  await H.page.evaluate(() => { world = kamerX(shaniWinkel(), shaniWinkel().kamer.trap.stap.l - 48); ph = 0; onGround = true; jump = null; facing = 1; });
+  await G.page.evaluate(() => { world = kamerX(shaniWinkel(), shaniWinkel().kamer.trap.stap.l - 12); ph = 0; onGround = true; jump = null; facing = 1; }); await wacht(900);
   const zien = () => H.page.evaluate(() => { const g = pvpAnderNu(1); return g && { kd: g.kd || null, diep: kwAnderDiep(g), x: Math.round(g.x) }; });
   meld(!(await zien()).diep, 'op de vloer: geen eigen diepte ' + JSON.stringify(await zien()));
-  await G.page.keyboard.down('ArrowRight'); await tot(G.page, () => (world - binnenBij(world).X0) / binnenBij(world)._u > 138, null, 5000); await G.page.keyboard.press('ArrowUp', { delay: 60 });
+  await G.page.keyboard.down('ArrowRight'); await tot(G.page, () => (world - binnenBij(world).X0) / binnenBij(world)._u > binnenBij(world).kamer.trap.stap.l + 8, null, 5000); await G.page.keyboard.press('ArrowUp', { delay: 60 });
   await tot(G.page, () => kwNu.rise > 0.7, null, 4000); await G.page.keyboard.up('ArrowRight'); await wacht(500);
   const op = await zien(); meld(op.diep && op.kd[0] < 255 && op.kd[1] > 50, 'de host ziet de gast op de trap ' + JSON.stringify(op));
   await foto('op');

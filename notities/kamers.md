@@ -33,7 +33,7 @@ De platen zijn 1792x1008 met de horizon op y 515. `s` is hoe groot iets oogt; de
 met de camera mee. **Hoe hard, zegt `kmGa(s)`:** op de looplijn net als Amir, en ervoor en erachter maar `KAMER.schuif` (0,4) van het echte
 verschil, want in een kleine kamer voelde het volle verschil raar (Tom, 22-12-2026). Zet meubels langs de wand tussen s 2,12 en 2,22, dan
 bewegen ze bijna als een geheel met de muur. Een hanglamp schuift als `KAMER.lampGa`; alleen wat voor de camera hangt (`_v`) schuift
-voluit. Schaduwen liggen vast. Het voorste stuk muur heeft een smalle zijkant (`kmZijkant`). **De zoom is binnen gelijk aan buiten** (`level.view`, Tom 22-12-2026: dichterbij vond hij een nadeel). Op view 0,8
+voluit. Schaduwen liggen vast. Het voorste stuk muur heeft een smalle zijkant (`kmZijkant`). **De zoom is binnen gelijk aan buiten** (`level.view`, Tom 22-12-2026: dichterbij vond hij een nadeel), behalve in een winkel (`zoom`, zie "Hoe dichtbij"). Op view 0,8
 kijk je daardoor hoger dan de Grok-plaat (tot y -85): `boven()` in `kamer_bak.py` vult de platen van de hutten met 200 rijen aan
 (`KAMER.boven`), en een stadskamer krijgt een doorgesneden dak (`kmDak`, `dak_snede`) met donker erboven, net als de rand van de hutten.
 
@@ -92,8 +92,13 @@ kamer. In het level, alles in X:
 - **winkel** `{ l, r, deur, duka, rug, naar, grijp }`: de toonbank loopt van `l` tot `r`, het doek naar de achterkamer `naar` hangt op `deur`. Het
   sluipen is gelijk aan de gewone winkel: van `r` tot `deur` is 2,78 Amir (238), en `rug`, waar Duka met zijn rug naar je toe staat, ligt net
   voorbij het doek. E werkt zolang Amir in beeld voor het doek staat (`kwDoekRand`: het doek hangt dieper en staat dus verschoven), ook terwijl Duka zich omdraait, tot hij
-  je betrapt. `grijp`: de plekken waar zijn handen bij iets op het schap komen; daar loopt hij heen voor `schap` (`dukaSchap`). Verschuif je
+  je betrapt. Het doek hangt aan het eind van de toonbank en Duka staat er net voorbij, zoals in zijn oude winkel (Tom, 1-1-2027): meet dat in beeld,
+  want de achterwand schuift naar het midden (`kmX`), dus `deur` ligt verder naar links dan je hem ziet. `grijp`: de plekken waar zijn handen bij iets op het schap komen; daar loopt hij heen voor `schap` (`dukaSchap`). Verschuif je
   het schap (`op: 2`), reken `grijp` dan opnieuw uit; de proefrit (`--deel ritme`) kijkt het na.
+- **De deuropening met het doek** (`deur_adire`, `deur_olijf`, `boog_rood`, `boog_olijf` in `deuren.webp`, `tools/kamer_deur_bak.py`) is een gat in een dikke muur: je ziet
+  de dag, de latei is in het leem gemetseld en om de rand is het leem afgebrokkeld tot op de baksteen. Alles komt uit de gevel van Ishmul en de oude winkel. Nooit een
+  lijst van planken op de muur en geen slagschaduw erachter (`kmSpul` slaat `deur_` en `boog_` over): dan lijkt hij erop geplakt (Tom, 1-1-2027). Kofara heeft een eigen kleur
+  (`_o`), de hut dezelfde gladde boogrand als zijn houten deur.
 - **shani** `{ X, flip }`: de plek van Bibi Shani. Elk bezoek heeft ze een nieuwe voorraad.
 - **terug** `{ X, naar, in }`: het doek in de achterkamer. **vol**: in een hut loop je tot in beide bogen. **dichtLinks**: de linkerboog van een
   ronde hut is dicht; de achterkamer van Duka heeft zo maar een deur (Tom, 30-12-2026).
@@ -120,7 +125,9 @@ zijn rug naar hem toe staat, dan komt hij erachter neer en wordt de toonbank doo
 kist. Ziet Duka hem, dan gooit hij hem eruit.
 
 **Het opstapje** onderaan (Tom, 1-1-2027; eerst twee platte treden): `trap.stap` `{ l, h }` is waar het begint en hoe hoog hij erop staat (Amir). Je springt erop
-(`kwTrapIn`) en loopt dan door. De plaat `opstapje` staat dieper dan hij, dus je ziet zijn voeten; alleen de zijkant (`trap_hoog`, `trap: true`) gaat voor hem langs.
+(`kwTrapIn`) en loopt dan door. De voorkant van het opstapje en de zijkant van de trap zijn een stuk leem dat vloeiend omhoog loopt (`trap_hoog`, `trap: true`, gaat voor hem langs);
+`opstapje` is alleen het blad erachter, zonder `trap`, zodat je zijn voeten ziet. De trap loopt 33 graden (Tom vond 45 te steil), daarvoor is deze kamer 1120 breed. Verander je `trap` van
+`duka_kofara`, zet dan dezelfde maten in `TRAP` van `tools/kamer_grond_bak.py` en bak opnieuw: het script drukt de rijen en de X voor de kamer af.
 
 **De trap in Kofara** (`kwTrapStap`, `kwTrapZet`, `kwNu.trap`, `kwNu.rise`). Lopen gaat er voorlangs. Een sprong bij de onderste tree (boven: bij
 het muurtje) zet Amir erop, daarna loopt hij gewoon door naar de andere kamer; een E is niet nodig. Hij komt daar in beeld aan
@@ -138,8 +145,12 @@ speerrek, de luifel en alles van Kofara zitten in `winkel2.webp` en `kofara_*.we
 kunnen naast elkaar en duren elk ongeveer een minuut; `node tools/test.js kamers` doet dat.
 
 **Hoe hoog** (`lift`, `kmLift`). Tom (1-1-2027): op gewone hoogte (2,35 Amir) kwamen de winkels bekrompen over. Met `lift: 200` zijn de stadswinkels en hun achterkamers
-3,26 Amir hoog, zo hoog als een huis met twee verdiepingen buiten; breedte en zoom blijven gelijk. Achterwand, zijmuur, palen, balk en dak rekken mee, een hanglamp
+3,26 Amir hoog, zo hoog als een huis met twee verdiepingen buiten; de breedte blijft gelijk, behalve in `duka_kofara`. Achterwand, zijmuur, palen, balk en dak rekken mee, een hanglamp
 krijgt een langere ketting (`kmZak`). Wat aan de balk hangt (`touw_v`) gaat niet mee: daarom is dat uit deze kamers. De hutten waren al 4 Amir.
+
+**Hoe dichtbij** (`zoom`, `binnenZoom`). Tom (1-1-2027) vond de zoom van de oude platte winkel veel beter: Amir en Duka groter, het beeld vol en geen zwart boven het
+dak. De winkels en hun achterkamers hebben daarom `zoom: 1.19`, zoveel dichterbij dan buiten. De zoom wisselt met de kamer, dus midden in de fade, als het beeld zwart is.
+Een kamer zonder `zoom` blijft gelijk aan buiten.
 
 **De grond onder de vloer** (`kmGrond`, `kmGrondNaam`, `kmVloerRand`, `KMG`). Tom vond balken als onderkant "echt heel lelijk" en koos de grond van buiten: de lagen van de
 straat in Ishmul (`grond_stad`) en Kofara (`grond_kofara`), de klei met botten in een hut (`grond_savanne`). Hij houdt op bij de muren en brokkelt af in het zwart. Een
