@@ -83,6 +83,10 @@ City tests, Ishmul); de kamer in Ishmul (`WC.kelder`) en Stad 21 zijn niet veran
   `web_zacht` het net van licht op het water en op de verre muren. Waterval en plons zijn die van de haven (`val_straal`, `val_plons`), een keer gekleurd (`wkelKleur`).
 - **Het water** (`wkelWater`): de hal schuift trager dan de muur (`hal.r`), het oppervlak loopt daartussen op. Stroming, kringen en schuim lopen van de waterval
   weg. Het water is bewust donker en grijzer dan in de haven (Tom vond de eerste versie te licht); alleen de waterval is licht.
+- **De val en de plons** (`wkvTeken`, namen met `wkv`; Tom, 01-01-2027, over de eerste versie: "echt slecht geanimeerd", over deze: "ja top dit werkt"). De eerste legde
+  drie doorzichtige lussen van de havenclip over elkaar, te traag: een blauwe brij. Nu valt het water echt (`wkvLaag`: elke beeldregel is water van een ander
+  moment, met de vaart `val.v0` en `val.g`), springen in de voet losse halve kronen op die een keer omkrullen en terugvallen (`wkvGolf`), en zijn er schuimkluiten
+  (`wkvKluit`) en druppels met een kringetje. `wkvH` kiest per keer, dus je ziet geen herhaling. Alles volgt uit de klok.
 - **Het geluid** (`wkelGeluid`): een lus van `sounds/haven/val.mp3`, harder dichtbij, stil buiten de kelder.
 - **Bouwen**: `bron/scripts/` (`DEUR=R DIM=d python3 ish.py D` geeft achter, water, voor en emmer; `web.py` de twee netten). De paden wijzen naar een werkmap met
   de Grok-originelen uit `design/stad/verfhof/kelder/nieuw/bron/`. Er is niets nieuws met Grok of ElevenLabs gemaakt.
