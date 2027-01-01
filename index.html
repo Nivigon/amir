@@ -12938,7 +12938,7 @@ STAD_30.verfhof.start = -9.4;
 STAD_30.binnen = STAD_30.binnen.filter(b => !(b.kamer && /shani/.test(b.kamer.id)));   // haar winkel is hier dicht: ze staat buiten
 // Stad 31: de waterkelder van The Water Court (Tom, 01-01-2027, regel 3: "maak maar een test level"): de kelder van Ishmul in de stijl van die van
 // Kofara (WKEL, notities/kelder-voor.md, "De waterkelder"). De straat is die van Stad 21, maar de kelder is hier altijd open; het eerste huis is de winkel
-// van Duka, want de deur beneden brengt je daar. Je begint onder aan de trap. De kelder in Ishmul zelf is niet veranderd
+// van Duka, want de deur beneden brengt je daar. Je begint onder aan de trap. Sinds dezelfde dag ligt hij ook in Ishmul zelf (MP_ISHMUL_LEVEL, WC.kelder)
 const STAD_31 = {
   name: 'Stad 31: The cellar of the Water Court', locatie: 'Ishmul Cellars',
   kelderVoor: { gevel: 1, open: true },
@@ -24060,10 +24060,10 @@ function kvoorEBij(px){
   const L = kvoorLevel(), K = kvoorKamer(); if (!L || !K) return null;
   const M = kvoorMaat(nowScale()), h = terrainH(M.kx);
   if (Math.abs(px - M.kx) >= BINNEN.vang || Math.abs(ph - h) >= 12) return null;
-  if (K.vhk && L.open){ const x = vhkX(VKELDER.aankomst); return { soort: 'in', x: M.kx, h, doel: { x, h: vhkGrond(x), face: -1 } }; }   // de waterkelder (WKEL): in het testlevel altijd open, met de E in beeld
+  const vak = K.vhk ? vhkX(VKELDER.aankomst) : K.sierDeuren[0].x - 70, doel = { x: vak, h: K.vhk ? vhkGrond(vak) : binnenVloer(vak, 0), face: -1 };   // de waterkelder (WKEL): onder aan de trap
+  if (L.open) return { soort: 'in', x: M.kx, h, doel };   // het testlevel (Stad 31): altijd open, met de E in beeld
   if (!kvoorDesigner() && (!kvoorOpen() || kvoorSlot())) return { soort: 'rammel', x: M.kx, h, verstopt: true };   // de designer gaat er altijd in
-  const x = K.sierDeuren[0].x - 70;
-  return { soort: 'in', x: M.kx, h, verstopt: !kvoorDesigner(), doel: { x, h: binnenVloer(x, 0), face: -1 } };   // verstopt: geen E in beeld, alleen de designer ziet hem
+  return { soort: 'in', x: M.kx, h, verstopt: !kvoorDesigner(), doel };   // verstopt: geen E in beeld, alleen de designer ziet hem
 }
 // binnen, bij de deur van de kamer: terug naar de straat, voor de kelder
 function kvoorUitBij(hier, px){
@@ -73006,11 +73006,12 @@ function vhNetUit(x){ return x == null ? null : vhNetMaat() ? Math.round(vhA(x) 
 function vhNetIn(x){ return x == null ? null : vhNetMaat() ? vhX(x / 1000) : x; }
 // de stand van een speler ('s'): zolang de hof open is gaat zijn plek op straat, in de hof en in de kelder in Amir mee
 function vhNetStand(x){
+  if (wkelLv()) return vhkNu(x) ? { vk: +vhkA(x).toFixed(3) } : null;   // de waterkelder van Ishmul (WKEL)
   if (!vhAan() || !(level.verfhof.open || level.verfhof.markt)) return null;
   return vhkNu(x) ? { vk: +vhkA(x).toFixed(3) } : x > -15000 ? { va: +vhA(x).toFixed(3) } : null;
 }
 function vhNetStandIn(m){
-  if (m.va == null && m.vk == null || !vhAan()) return;
+  if (m.va == null && m.vk == null || !(m.vk != null && wkelLv()) && !vhAan()) return;
   const x = m.vk != null ? vhkX(m.vk) : vhX(m.va), d = x - m.x;
   m.x = x; if (m.j && m.j.x != null) m.j.x += d;
 }
@@ -75533,7 +75534,7 @@ function wksNu(k){
   else { wks.b = null; wks.bW = t; }
 }
 function wksKnopZet(){
-  const zien = wkelLv() && vhkNu() && running && !paused && !pvp && !winkelUIAan;
+  const zien = wkelLv() && level.waterKelder.start && vhkNu() && running && !paused && !pvp && !winkelUIAan;
   if (!wksKnop){ if (!zien) return; wksKnop = document.createElement('div'); wksKnop.id = 'kelderleven'; wksKnop.style.cssText = 'position:fixed;left:12px;top:72px;z-index:30;display:flex;gap:6px';
     for (const [k, n] of [['schim', 'Shadow, right arch'], ['licht', 'Light, left arch'], ['bat', 'Bat']]){ const b = document.createElement('button'); b.textContent = n; b.dataset.k = k; b.style.cssText = 'padding:6px 12px;font:600 14px system-ui,sans-serif;color:#f4e6c8;background:rgba(40,28,18,0.82);border:1px solid #b8925a;border-radius:6px;cursor:pointer'; b.addEventListener('click', e => { e.preventDefault(); b.blur(); wksNu(k); }); wksKnop.appendChild(b); }
     document.body.appendChild(wksKnop); }
@@ -75620,17 +75621,17 @@ function wkelSchijn(){                                // een zachte ronde vlek, 
 function wkelTeken(groundY, scale, cx){              // in plaats van vhkTeken
   const m = vhnMaat(groundY, scale, cx), z = viewZoom(), t = stadNu(), K = WKEL;
   ctx.save(); ctx.fillStyle = 'rgb(7,4,3)'; ctx.fillRect(W / 2 - W / 2 / z - 40, groundY - 2 * H / z, W / z + 80, 4 * H / z); ctx.imageSmoothingQuality = 'high';
-  wkelWaterDoek(m, t); wkelPlaat('achter', K.plaat, m); vhfTeken(m); wknTeken(m, t); wknRand(m, t);
+  wkelWaterDoek(m, t); wkelPlaat('achter', K.plaat, m); vhfTeken(m); wknTeken(m, t); wknRand(m, t); vhnUur(m);
   // een zwakke schijn van het water op de stenen voor de bogen
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   for (let i = 0; i < 7; i++){ const x = m.x(K.val.x + (i - 3) * 0.62 + 0.08 * Math.sin(t * 0.7 + i)), k = Math.max(0, 0.024 + 0.016 * Math.sin(t * 1.7 + i * 1.9)), r = 0.55 * m.A; ctx.globalAlpha = k; ctx.drawImage(wkelSchijn(), x - r, m.y(5.98) - r * 0.22, 2 * r, r * 0.44); }
   ctx.restore();
   vhnLamp(m, t, false, K.lamp); vhnLamp(m, t, true, K.lamp); wksBat(m, t); vhnBundel(m, t);
   // boven de plaat loopt alles gespiegeld door (zoals vhnBoven)
-  const y = m.y(K.plaat[1]), h = 1.5 * m.A; ctx.save(); ctx.beginPath(); ctx.rect(m.x(m.l) - 20, y - h, (m.r - m.l) * m.A + 40, h + 0.5); ctx.clip(); ctx.transform(1, 0, 0, -1, 0, 2 * y); wkelPlaat('achter', K.plaat, m); vhnBundel(m, t); ctx.restore();
+  const y = m.y(K.plaat[1]), h = 1.5 * m.A; ctx.save(); ctx.beginPath(); ctx.rect(m.x(m.l) - 20, y - h, (m.r - m.l) * m.A + 40, h + 0.5); ctx.clip(); ctx.transform(1, 0, 0, -1, 0, 2 * y); wkelPlaat('achter', K.plaat, m); vhnUur(m); vhnBundel(m, t); ctx.restore();
   vhnGloed(m); ctx.restore();
 }
-function wkelVoor(groundY, scale, cx){ wkelPlaat('voor', WKEL.voor, vhnMaat(groundY, scale, cx)); }   // de trapwand, na Amir
+function wkelVoor(groundY, scale, cx){ vhnVoorUur(WKEL.dir + 'voor', WKEL.voor, vhnMaat(groundY, scale, cx)); }   // de trapwand, na Amir
 // ---- het geluid van de waterval: een lus, harder dichtbij ----
 const wkelKl = { buf: null, laadt: false, lus: null };
 function wkelGeluid(){                               // elk beeld, ook in de pauze (dan is hij stil)
@@ -75686,7 +75687,8 @@ function vhnLv(){ return !!(level && level.verfhof && level.verfhof.nieuweKelder
 function vhnProef(){ return vhnLv() && level.verfhof.nieuweKelder === 'verhaal'; }   // Stad 29: altijd alle drie, met een eigen Kivuli en Jeradi zonder winkel
 function vhnVerhaal(){ return vhnProef() || !!vhb && vhnLv(); }   // met Jalusi, de gesprekken, de rat en de poort: in het testlevel, en in het echte spel zolang er een bezoek is (VHB)
 function vhnNu(x){ return (vhnLv() || wkelLv()) && vhkNu(x); }   // ook de waterkelder: hetzelfde licht op personen, met eigen bronnen (WKEL.bron)
-function vhnUurNu(){ return wkelLv() ? null : VHN.uur[vhLicht]; }   // de waterkelder is nog altijd overdag
+function vhnUurI(){ return !wkelLv() ? vhLicht : level.waterKelder.start || level.lagen === 'stad_dag' ? 0 : level.lagen === 'stad_avond' ? 1 : 2; }   // 0 dag, 1 avond, 2 nacht; de waterkelder volgt het licht van de map, in zijn testlevel is het altijd dag
+function vhnUurNu(){ return VHN.uur[vhnUurI()]; }
 function vhkPlek(k){ return vhnLv() ? VHN.volk[k] : VKELDER.volk[k].x; }   // waar Kivuli en Jeradi staan, in Amir
 function vhkVolkX(k){ return vhkX(vhnS.poort && k === 'kivuli' && vhnVerhaal() ? vhpKiv().x : vhkPlek(k)); }
 let vhnIms = null;                                   // de beelden van Jalusi, en van Kivuli en Jeradi wat ze in hun gesprek doen
@@ -75813,8 +75815,9 @@ function vhnRatTeken(m, laag){
   zet(x, q.y, q.y - (loopt ? 0.02 * Math.abs(Math.sin(a * 26)) : 0), R.b, R.b * h0, dag(x) * (laag === 'mens' ? 1.65 : 1.25), d, loopt ? Math.floor(a * 24) % 6 : 0); ctx.restore();
 }
 // ---- licht en schaduw op wie er loopt ----
+function vhnUurBron(b0, U){ if (!b0.uur || b0.uur.U !== U) b0.uur = { ...b0, U, k: U.k, rk: U.rk, rs: U.rs }; return b0.uur; }   // het trapgat bij avond en nacht
 function vhnBij(a){                                  // de bronnen bij plek a: hoe sterk (0..1) en van welke kant
-  const U = vhnUurNu(), uit = []; for (const b0 of wkelLv() ? WKEL.bron : VHN.licht.bron){ const b = U && b0.x === 13.3 ? (U.bron || (U.bron = { ...b0, k: U.k, rk: U.rk, rs: U.rs })) : b0; const t = Math.max(0, 1 - Math.hypot(b.x - a, b.y - 5.3) / b.r); if (t > 0.05) uit.push({ b, t: t * t * (3 - 2 * t), dir: Math.max(-1, Math.min(1, (b.x - a) / 0.5)) }); }
+  const U = vhnUurNu(), uit = []; for (const b0 of wkelLv() ? WKEL.bron : VHN.licht.bron){ const b = U && b0.x === 13.3 ? vhnUurBron(b0, U) : b0; const t = Math.max(0, 1 - Math.hypot(b.x - a, b.y - 5.3) / b.r); if (t > 0.05) uit.push({ b, t: t * t * (3 - 2 * t), dir: Math.max(-1, Math.min(1, (b.x - a) / 0.5)) }); }
   if (vhnS.hoek >= 0 && (vhnLv() || wkelLv())){ const b = vhfH().licht, t = Math.max(0, 1 - Math.hypot(b.x - a, b.y - 5.3) / b.r); if (t > 0.05) uit.push({ b, t: t * t * (3 - 2 * t) * vhfK(), dir: Math.max(-1, Math.min(1, (b.x - a) / 0.5)) }); }
   return uit.sort((p, q) => q.t - p.t);
 }
@@ -75876,7 +75879,7 @@ function vhnBoven(m, t){                             // boven de plaat loopt all
 }
 function vhnBundel(m, t){                            // het daglicht uit de schacht, met stofjes
   if (m.r < 11.2) return;
-  const U = vhnUurNu() || {}, kl = U.kl || '255,232,192', v = U.kl ? vhLicht : '', st = k => [[0, 0.26 * k], [0.35, 0.2 * k], [0.75, 0.1 * k], [1, 0]];
+  const U = vhnUurNu() || {}, kl = U.kl || '255,232,192', v = U.kl ? vhnUurI() : '', st = k => [[0, 0.26 * k], [0.35, 0.2 * k], [0.75, 0.1 * k], [1, 0]];
   ctx.save(); ctx.beginPath(); ctx.rect(m.x(12.87), m.y(0.83), 3 * m.A, 7 * m.A); ctx.rect(m.x(10.5), m.y(2.47), 2.4 * m.A, 5 * m.A); ctx.clip(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (0.94 + 0.06 * Math.sin(t * 0.5)) * (U.a || 1);
   ctx.drawImage(vhnVlak('dagA' + v + '_', m.A, 4, 6, [[2.2, 0], [3.3, 0], [2.75, 5.6], [1, 5.6]], st(0.5), kl, 0.16), m.x(10.9), m.y(0.6), 4 * m.A, 6 * m.A);
   ctx.drawImage(vhnVlak('dagB' + v + '_', m.A, 4, 6, [[2.55, 0], [2.9, 0], [2.15, 5.5], [1.45, 5.5]], st(0.62), kl, 0.1), m.x(10.9), m.y(0.6), 4 * m.A, 6 * m.A);
@@ -75922,19 +75925,22 @@ function vhnTeken(groundY, scale, cx){               // in plaats van vhkTeken
   ctx.restore();
 }
 function vhnVerf(){ return vhnVerf.l || (vhnVerf.l = VKELDER.verf.map((q, i) => ({ ...q, x: VHN.verf[i][0], kleur: VHN.verf[i][1], van: VHN.verfVan, tot: q.tot + VHN.verfTot }))); }
-function vhnVoor(groundY, scale, cx){                // de trapwand, na Amir: 's avonds en 's nachts met de kleur van het uur, alleen op de plaat zelf
-  const m = vhnMaat(groundY, scale, cx), k = VHN.uur[vhLicht]; if (!k){ vhnLaag('voor', m); return; }
-  const im = vhIm(VHN.dir + 'voor'), [x, y, b, h] = VHN.lagen.voor; if (!imgReady(im)) return;
-  let c = vhnVoor.c; if (!c || c.uur !== vhLicht){
-    c = vhnVoor.c = document.createElement('canvas'); c.uur = vhLicht; c.width = im.naturalWidth; c.height = im.naturalHeight; const g = c.getContext('2d'); g.drawImage(im, 0, 0); g.globalCompositeOperation = 'source-atop';
-    g.globalCompositeOperation = 'multiply'; g.fillStyle = 'rgb(' + k.muur + ')'; g.fillRect(0, 0, c.width, c.height); g.globalCompositeOperation = 'destination-in'; g.drawImage(im, 0, 0);
+function vhnVoor(groundY, scale, cx){ vhnVoorUur(VHN.dir + 'voor', VHN.lagen.voor, vhnMaat(groundY, scale, cx)); }   // de trapwand, na Amir
+const vhnVoorC = {};
+function vhnVoorUur(n, [x, y, b, h], m){             // 's avonds en 's nachts met de kleur van het uur, alleen op de plaat zelf (een keer gebakken per uur)
+  const im = vhIm(n), i = vhnUurI(), k = VHN.uur[i]; if (!imgReady(im)) return;
+  let c = im; if (k){
+    c = vhnVoorC[n]; if (!c || c.uur !== i){
+      c = vhnVoorC[n] = document.createElement('canvas'); c.uur = i; c.width = im.naturalWidth; c.height = im.naturalHeight; const g = c.getContext('2d'); g.drawImage(im, 0, 0);
+      g.globalCompositeOperation = 'multiply'; g.fillStyle = 'rgb(' + k.muur + ')'; g.fillRect(0, 0, c.width, c.height); g.globalCompositeOperation = 'destination-in'; g.drawImage(im, 0, 0);
+    }
   }
   ctx.drawImage(c, m.x(x), m.y(y), b * m.A, h * m.A);
 }
 function vhnUur(m){                                  // het licht uit de schacht zit in de plaat en is van overdag: 's avonds warmer, 's nachts blauw en donker
-  const k = VHN.uur[vhLicht]; if (!k || m.r < 9.6) return;
+  const k = vhnUurNu(); if (!k || m.r < 9.6) return;
   const g = ctx.createLinearGradient(m.x(10.4), 0, m.x(12.9), 0); g.addColorStop(0, 'rgb(255,255,255)'); g.addColorStop(1, 'rgb(' + k.muur + ')');
-  ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = g; ctx.fillRect(m.x(10.4), m.y(0.8), 4.2 * m.A, 6.4 * m.A); ctx.restore();
+  ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = g; ctx.fillRect(m.x(10.4), m.y(0.83), 4.2 * m.A, 6.37 * m.A); ctx.restore();
 }
 function vhnFig(wie, im, D, a, y, flip, k, m, groundY, scale, cx, sch = 1){   // iemand op zijn plek, met zijn schaduw en het licht van die plek
   if (!im || !imgReady(im)) return;
@@ -130278,7 +130284,7 @@ function stijlproefPlaats(){
 const WC = { dorpX: 270, poortX: 6740, grens: 340, terugX: 140, rechts: 6960, zicht: 780, brug: -2070, praat: 0.9, vraag: 3,
              zak: 1.5,     // zak: hoe snel de camera na het dichtgaan terugschuift achter de rand (wcRandStap), per seconde
              boven: { r: -25000, l: -26600 },     // boven: de kamer achter de twee deuren aan de galerij, ver van de straat
-             kelder: { r: -27000, l: -29200 } };  // kelder: de kamer achter de kelder van voren naast het losse huis (KVOOR)
+             kelder: -90000 };                    // kelder: het midden van de waterkelder (WKEL) achter de kelder van voren naast het losse huis (KVOOR)
 // De tweede map van Co-op Survival: de rand van de stad aan een brede rivier met een houten brug. Rechts (bij de start)
 // een plein op opstapjes (OPSTAP) met een fontein en een luifel; daar begint de stad en daar komen ook mensen van de
 // kant binnen, die de opstapjes af lopen. Dan het huis aan de rivier met een galerij en een deur boven: de galerij haal je
@@ -130398,19 +130404,19 @@ const MP_ISHMUL_LEVEL = (() => {
   const WB = WC.boven;
   lv.binnen.push({ gevel: 4, r: WB.r, l: WB.l, deur: WB.r - 150, verdieping: 1, deurH: 900,
                    deuren: [ { gevel: 5, verdieping: 1, deur: WB.l + 150, deurH: 900 } ], ramen: [ { x: WB.r - 600, h: 420 } ] });
-  // de kelder van voren naast het losse huis (KVOOR): dicht, alleen de designer gaat erin, naar een eenvoudige kamer
-  // zonder deur naar de straat; de deur rechts (de sierdeur) brengt hem met E terug voor de kelder, de boogdeur ernaast
-  // (op verzoek, 14-12-2026) met E naar de winkel van Duka, voor de toonbank (zoals de boog van de achterkamer)
+  // de kelder van voren naast het losse huis (KVOOR): dicht, behalve als het teken er is. Erachter de waterkelder (WKEL; in Ishmul
+  // sinds 1-1-2027): boven aan de trap met E terug naar de straat, de houten deur gaat naar de winkel van Duka, voor de toonbank
   lv.kelderVoor = { gevel: 3 };
   const WK = WC.kelder;
-  lv.binnen.push({ gevel: null, kelderVoor: true, r: WK.r, l: WK.l, ramen: [ { x: WK.r - 900, h: 420 } ],
-                   sierDeuren: [ { x: WK.r - 150 } ], bogen: [ { x: WK.r - 470, kamer: 'duka_huis' } ] });
+  lv.waterKelder = { x: WK };
+  lv.binnen.push({ gevel: null, vhk: true, kelderVoor: true, r: WK + 1600, l: WK - 1600 });   // de maat zet vhkZet
   // de kist met 35 goud in de kamer boven: alleen bij nacht te halen, langs de slapende wacht (WACHT.galerij)
   // de kamer boven ligt op de eerste verdieping: y en vast zetten die kist op de houten vloer (h 900), anders lag hij op de
   // grond eronder (terrainH)
   lv.kisten = [ WI.kist, { x: WB.l + 650, y: 900, vast: true, goud: WACHT.galerij.goud } ];
-  // de houten vloeren: de kamer boven en de kelder
-  lv.zwevers = [ { r: WB.r, l: WB.l, h: 900, onder: 750, look: 'hout' }, { r: WK.r, l: WK.l, h: 900, onder: 750, look: 'hout' } ];
+  // de houten vloer van de kamer boven, en het plafond en de schacht van de waterkelder (vhkZet)
+  lv.zwevers = [ { r: WB.r, l: WB.l, h: 900, onder: 750, look: 'hout' },
+                 { r: WK + 1000, l: WK - 1600, h: 1500, onder: 446, look: 'geen' }, { r: WK + 1600, l: WK + 1000, h: 1500, onder: 780, look: 'geen' } ];
   return lv;
 })();
 // The Caravan (op verzoek, 13-12-2026): een Co-op map om een keer uit te spelen, de karavaan van Stad 20 (KV) in Ishmul.
@@ -133942,7 +133948,7 @@ function wcOpen(wasDood){
   const C = pvp.coop;
   C.wc = { fase: 'open', in: false, arena: !!C.wcArena };   // arena: na dit bezoek de arena, Ready bij de wacht van de arenapoort (ARN_COOP)
   arnPoortZeg = null; arnPoortVraag = 0;
-  wcRandZak = false;
+  wcRandZak = false; if (wkelLv()) vhfUit();           // de fakkel in de waterkelder (WKEL) is bij elk bezoek weer uit
   if (dcKaart()){ delete level.randZicht; vhkLuik = false; vhOpenZet(true); }
   else { level.rechtsWall = WC.rechts; level.randZicht = WC.zicht; }
   for (const r of wapenrekken.slice(1)) if (r){ r.n = 3; r.uit = null; }   // het rek in de Water Court

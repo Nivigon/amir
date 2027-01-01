@@ -53,6 +53,7 @@
 //   node tools/mptest.js --shani --spelers 2   Bibi Shani (SHANI): haar plek uit de knikkerzak bij iedereen gelijk, het dorp,
 //                                        E (praten, aanbod), het amulet van een gast (WARD: het keuzemenu, het ritueel dat
 //                                        iedereen ziet), haar huis, de poortwacht en Duka (met --kaart dye de winkel, met --kaart raid de markt)
+//   node tools/mptest.js --wc --deel kelder --spelers 2   de waterkelder met twee schermen, op een ervan alles een tiende groter (WKEL)
 //   node tools/mptest.js --wc --spelers 2  de Water Court van Ishmul: open na de winkelronde, de grens, Ready bij de stadswacht
 //   node tools/mptest.js --dc --spelers 2  The Dye Yard: de dierkooien op de grens (--deel kooien) en The Dye Court na de
 //                                        winkelronde (--deel hof): Duka, Bibi Shani, de kelder, Ready bij de wacht, terug
@@ -2706,6 +2707,28 @@ async function dcProef(R){
   }
   for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
 }
+// --wc --deel kelder: de waterkelder (WKEL) met twee schermen, op een ervan alles een tiende groter: staat de ander op dezelfde plek tussen de bogen, op de trap
+// en op straat, ziet hij de fakkel aangaan, blijft de winkelronde open zolang er iemand beneden is, en is de fakkel er bij het volgende bezoek weer uit
+async function wcKelder(R){
+  const H = R[0], G = R[1], A = W => W.page.evaluate(() => { const q = pvpAnderen()[0], g = pvp.anders[q].g, n = pvpAnderNu(q); return g ? { nu: +vhkA(n.x).toFixed(2), beeld: +vhkA(g.x).toFixed(2), h: Math.round(g.h) } : null; });
+  await G.page.evaluate(() => { sizeEl.value = Number(sizeEl.value) * 1.1; }); await wacht(700); await tot(G.page, () => !dead && !stadTrapFade, null, 8000);
+  const zet = (W, a) => W.page.evaluate(a => { stadTrapFade = null; world = vhkX(a); ph = camFloor = vhkGrond(world); onGround = true; jump = null; pvh = 0; camEase = null; camVast = true; }, a);
+  meld(await H.page.evaluate(() => CHAR_H * nowScale()) !== await G.page.evaluate(() => CHAR_H * nowScale()), 'een Amir is op de twee schermen anders lang');
+  await zet(H, 7.6); await zet(G, 9); await wacht(1500);
+  for (const a of [7.6, 3.2, 12.75]){ await zet(H, a); await wacht(1500); const q = await A(G); meld(q && Math.abs(q.nu - a) < 0.03 && Math.abs(q.beeld - a) < 0.05, 'de gast ziet de host op ' + a + ' Amir (' + JSON.stringify(q) + ')'); }
+  { const q = await A(H); meld(q && Math.abs(q.nu - 9) < 0.03, 'de host ziet de gast op 9 Amir (' + JSON.stringify(q) + ')'); }
+  await zet(H, 7.6); await wacht(800); if (shots) for (const r of R) await r.page.screenshot({ path: path.join(shots, 'kelder_' + r.wie + '.png') });
+  await zet(G, 3.28); await wacht(400); await G.page.evaluate(() => eDruk());
+  for (const r of R) meld(await tot(r.page, () => vhfK() === 1 && level.fakkels.filter(f => f.vhk).length === 1, null, 4000), r.wie + ': de fakkel die de gast aansteekt brandt');
+  await G.page.evaluate(() => { const M = kvoorMaat(nowScale()); stadTrapFade = null; world = M.kx; ph = camFloor = terrainH(M.kx); camVast = true; }); await wacht(1200);
+  const gx = await G.page.evaluate(() => world); meld(await H.page.evaluate(gx => Math.abs(pvpAnderNu(pvpAnderen()[0]).x - gx) < 2, gx), 'weer op straat: gewoon zijn plek op de straat');
+  // iedereen Ready terwijl de host nog beneden is: de ronde wacht tot hij er ook is
+  await H.page.evaluate(() => { pvp.coop.wc.fase = 'terug'; }); await G.page.evaluate(() => { pvp.coop.wc.fase = 'terug'; world = WC.terugX - 200; }); await wacht(1500);
+  meld(await H.page.evaluate(() => pvp.coop.inWinkel && !!pvp.coop.wc && vhkNu()), 'met iemand in de kelder gaat de Water Court niet dicht');
+  await H.page.evaluate(() => { world = WC.terugX - 200; ph = camFloor = terrainH(world); camVast = true; });
+  for (const r of R) meld(await tot(r.page, () => !pvp.coop.wc && !kvoorOpen(), null, 6000), r.wie + ': is hij terug, dan gaat alles dicht, ook de kelder');
+  for (const r of R) meld(await r.page.evaluate(() => { wcOpen(false); return vhnS.hoek === -1 && !level.fakkels.some(f => f.vhk); }), r.wie + ': het volgende bezoek is de fakkel uit');
+}
 async function wcProef(R){
   const H = R[0], G = R[1];
   for (const r of R) await r.page.evaluate(() => { godMode = true; MPC.reviveNa = 999; wantSound = true; started = false; tryPlay(); });   // geluid aan: de muziek van de Water Court (wcMuz)
@@ -2714,6 +2737,7 @@ async function wcProef(R){
   if (opt('--kivv', null)) await H.page.evaluate(v => { const oud = kivBesluit; kivBesluit = (...a) => { const kv = oud(...a); if (kv) kv.v = v; return kv; }; }, Number(opt('--kivv', null)));   // --kivv 2: Kivuli in die versie
   await H.page.evaluate(() => { Object.assign(pvp.regels.coop, { kivuli: 1, kivVaak: 1, kivDuka: 2 }); const C = pvp.coop; C.rij = []; C.fase = 'golf'; C.ronde = pvp.regels.coop.winkelNa; for (const q of MPC_LIJSTEN) mpcZet(q, []); });   // kivDuka 2: Duka komt niet terug
   for (const r of R) meld(await tot(r.page, () => pvp.coop.wc && pvp.coop.wc.fase === 'open' && level.rechtsWall === WC.rechts, null, 15000), r.wie + ': de Water Court is open (grens ' + await r.page.evaluate(() => level.rechtsWall) + ')');
+  if (opt('--deel', null) === 'kelder'){ await wcKelder(R); return; }
   for (const r of R) meld(await tot(r.page, () => document.getElementById('wcbord') && document.getElementById('wcbord').classList.contains('on'), null, 3000), r.wie + ': het bord staat in beeld');
   if (shots){ await wacht(600); await H.page.screenshot({ path: path.join(shots, 'wc_bord.png') }); }
   meld(await tot(G.page, () => !dead && !stadTrapFade && Math.abs(world - WC.brug) < 40, null, 5000), 'de dode gast staat op de brug (' + await G.page.evaluate(() => Math.round(world) + ', levens ' + lives) + ')');
