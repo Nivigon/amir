@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 1-1-2027 | De kooiman heeft een eigen geraakt-geluid (versie 86), een nieuwe grom (3) en een nieuwe klap van de kooi (4); andere zware dingen die neerkomen krijgen een eigen plof (3) | Tom koos ze zelf; de oude geluiden waren van voor het betaalde ElevenLabs-account | `kooiGeraakt`, `kooiGrondGeluid`, `notities/audio.md` |
 | 1-1-2027 | De fakkelslag raakt een ton tot 0,9 Amir boven zijn voeten, dus ook een ton op een dierkooi | Tom: "de animatie raakt hem dan zou hij toch ook te raken moeten zijn" | `VS.tonOp`, `vsKlapStap` |
 | 1-1-2027 | Bij het doek van Duka werkt E overal waar Amir ervoor staat zoals je het ziet, en nog terwijl Duka zich omdraait | Tom stond midden voor het doek en kwam niet binnen: E rekende met de looplijn, het doek hangt dieper | `kwDoekRand`, `notities/kamers.md` |
 | 1-1-2027 | Op de onderste treden van de trap in Kofara staat Amir met zijn voeten in beeld | Tom: "die voeten zien er raar uit op de trap" | `kmWang`, `kwTrede` |
