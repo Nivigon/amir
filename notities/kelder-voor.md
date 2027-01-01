@@ -87,9 +87,26 @@ City tests, Ishmul); de kamer in Ishmul (`WC.kelder`) en Stad 21 zijn niet veran
   drie doorzichtige lussen van de havenclip over elkaar, te traag: een blauwe brij. Nu valt het water echt (`wkvLaag`: elke beeldregel is water van een ander
   moment, met de vaart `val.v0` en `val.g`), springen in de voet losse halve kronen op die een keer omkrullen en terugvallen (`wkvGolf`), en zijn er schuimkluiten
   (`wkvKluit`) en druppels met een kringetje. `wkvH` kiest per keer, dus je ziet geen herhaling. Alles volgt uit de klok.
+- **De versierde boog en de natte vloer** (`wknTeken`, `wknStap`, `WKEL.nat`; Tom, 01-01-2027: een voorstel voor water in de ruimte en de waterval als blikvanger). De
+  middelste boog is lichte steen met een reiger in de sluitsteen; het water loopt over de rand (`nat.goot`) en blijft als plas staan (`nat.webp`, alleen de natte pixels).
+  Waar Amir erdoor loopt komen kringen en een zacht plonsje. De lamp bij de deur is zwakker, het licht bij de waterval sterker (`WKEL.bron` en in `ish.py` `NAT=n`).
+- **De schim en de vleermuis** (`wksSchim`, `wksBat`, `WKEL.schim`, `WKEL.bat`; Tom, 01-01-2027, tijdelijk). Om de 35 tot 60 s loopt er iemand met een kap door de
+  galerij aan de overkant, om en om naar rechts en naar links. Niemand in het bijzonder: de eerste versie, Martine met een groene nevel, vond Tom te herkenbaar. Het is
+  de wegloop van Kivuli, een kleur donker (`schim.webp`, `bron/scripts/schim.py`). De gang ligt lager, dus je ziet hem vanaf de knie (`schim.rand`), en alleen in de
+  doorkijkjes tussen de pilaren (`schim.gaten`). De vleermuis is die van Ishmul (`VLM`): uit het trapgat onder de balken door en dan door een boog het donker in. Alleen
+  sfeer: iedere speler ziet zijn eigen, en je kunt er niets mee.
+- **Het lichtje achterin** (`wksLicht`, `WKEL.lichtje`; Tom, 01-01-2027: "je ziet dat iets gebeurt maar niet wat"). In het poortje achter de linkerboog steekt soms iemand
+  een licht aan: soms ketst de vonk eerst een of twee keer, dan zie je een kleine schim voor het licht staan (`schim_klein.webp`, `bron/scripts/schim_klein.py`). In 6 van de
+  10 keer draait hij zich om en loopt met het licht weg, anders gaat het in een keer uit. De tijd ertussen is met opzet grillig: 14 tot 120 s, vaker kort dan lang, en nooit
+  als de schim in de galerij loopt.
+- **De knoppen** linksboven (`wksKnopZet`, `wksNu`, alleen in het testlevel, in de kelder): laat de schim rechts, het lichtje links of de vleermuis meteen komen.
+- **De fakkel links is uit** (`WKEL.hoek`; idee van Tom, om mensen op ontdekking te laten gaan). Met E steek je hem aan, met de code van de hoek in Kofara (`vhfAan`,
+  `vhfH` kiest de kelder). `achter.webp` is de muur zonder zijn licht (`FAK=uit` in `ish.py`), `achter_fakkel.webp` hetzelfde stuk met. Hij blijft branden tot een nieuw potje.
+- **Over de voorrand** (`wknRand`, `WKEL.rand`): het water van de vloer zakt heel langzaam als een dun vel over de rand de aarde in, met een paar stroompjes en druppels.
 - **Het geluid** (`wkelGeluid`): een lus van `sounds/haven/val.mp3`, harder dichtbij, stil buiten de kelder.
 - **Bouwen**: `bron/scripts/` (`DEUR=R DIM=d python3 ish.py D` geeft achter, water, voor en emmer; `web.py` de twee netten). De paden wijzen naar een werkmap met
-  de Grok-originelen uit `design/stad/verfhof/kelder/nieuw/bron/`. Er is niets nieuws met Grok of ElevenLabs gemaakt.
+  de Grok-originelen uit `design/stad/verfhof/kelder/nieuw/bron/`. De versierde boog en de natte
+  vloer komen uit een Grok-edit (3fc337b3-b216-4946-8e5c-99c9b4bd0c1b, in `bron/`), ingepast met `plak.py`; verder is er niets nieuws gemaakt.
 - **Testen**: `node tools/waterkelder_test.js` (ook `foto <map>`).
 - **Nog te doen voor hij in Ishmul mag**: avond en nacht (nu altijd dag), Co-op, en het slot en het teken van hierboven laten zoals ze zijn.
 
