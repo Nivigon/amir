@@ -8,7 +8,7 @@
 - **De platen.** `tools/haven_ishmul_bak.py` bakt `design/stad/haven/ishmul/` uit de okeren platen. Zolang `hvWit` aan staat (elk level met `verfhof.haven`) pakt `vhIm` de witte plaat uit `HV_ISHMUL`; de straat komt
   uit `tint_wit/`. Een ander level krijgt gewoon zijn oker terug (`vhLaadLevel`). Een nieuwe okeren plaat in de haven: zet hem in het script en in `HV_ISHMUL`.
 - **Het paleis** staat in de verte (`HAVEN.verte.paleis`), dekkend gebakken met de kleur van de lucht: door een doorzichtig paleis scheen de zon heen. De bomen op de overkant zitten in `oever.webp`.
-- **De vaarweg** (Tom, 31-12-2026: "het water moet in design wel een weg hebben om op het kanaal te komen"): links van de boot gaat de overkant open en loopt het water onder een brug door het kanaal op. Ook gebakken in `oever.webp` (`vaarweg`, `VAARWEG`).
+- **De vaarweg** (Tom, 31-12-2026: "het water moet in design wel een weg hebben om op het kanaal te komen"): links van de boot gaat de overkant open en loopt het water onder een brug door het kanaal op. Ook gebakken in `oever.webp` (`vaarweg`, `VAARWEG`). De brug heeft aan beide kanten een oprit die tot op het zand doorloopt (`opritten`); eerst was hij recht afgesneden en leek hij te zweven (Tom, 1-1-2027). Geldt voor Stad 27, 32 en 36.
 - **Het groen** (`HV_GROEN`, `hvGroen`) is soberder dan in de Water Court: twee bomen, een paar potten, bougainville. De boom op de hoek staat voor de balen, alleen zijn donkere aarde ligt erachter (Tom, 31-12-2026): `HV_STAM` is de omtrek van de stam in de aarde, vast aan de boom.
 - **De pijler** (`hvPijler`) staat op de naad tussen de muur en de aarde, links en rechts. De zwarte voorlaag alleen onderin: die schuift met de camera mee en dekt een naad maar op een plek af.
 - **De witte vogels** (`KOE.plek.haven`, `KOE_HAVEN`): vijf van de zes plekken bezet, dus hier wel een paar tegelijk in beeld (notities/koereiger.md). Twee vliegen af en toe laag over het water (`hvVogels`). Niet 's nachts.
@@ -139,11 +139,11 @@ watermolen (het rad draait door een gleuf in de kade), en rechts weer een rechte
 - **De bakken van het rad** zijn hier dicht zolang er een vijand leeft of de boot met vijanden onderweg is (`hkDicht`).
 - Het geluid is dat van de lift (`takelen.mp3`), harder naarmate je dichterbij bent.
 
-## De kraan achter de molen en de zoomknoppen (Stad 36)
+## De kraan bij de molen en de zoomknoppen (Stad 36)
 
 **Status (01-01-2027): testlevel, wacht op Toms oordeel.** `STAD_36` is een kopie van Stad 32 met `verfhof.kraan: 2` (`hkTwee()`); boot, ladingen en vijanden zijn gelijk, alleen de kraan is anders. Stad 32 en Port Sikitu houden de oude.
 
-- **Het waterrad is de blikvanger, de kraan niet.** Een eerdere versie met een dikke paal op de kade en een tweede rad op de molenmuur vond Tom te veel aandacht trekken. Nu staat hij achter de toren: `hkKraan2` tekent de top van de mast, het spantouw en een slanke balk voor de molen getekend wordt, zodat de toren de rest afdekt. De kade is vrij en heeft zijn vuurmand terug.
+- **Het waterrad is de blikvanger, de kraan niet.** Een dikke paal met een tweede rad op de molenmuur vond Tom te veel aandacht trekken. Nu staat de slanke mast op de kade, net achter de linkerhoek van de toren (Tom: "half erachter, precies op de rand van dit gebouw", daarna "nog een tikje naar links"). `hkKraan2` tekent hem voor de molen getekend wordt, dus de toren dekt zijn rechterrand en het eind van de balk af. Verder naar links dan `mast.x` 23,26 zie je een kier lucht ertussen. Op zijn plek staat hier geen vuurmand.
 - **Niets wordt platgedrukt**: een kat (`hkKat2`, `hk2Kat`) rijdt over een vaste balk, zijn wielen en katrollen draaien mee met de weg die ze afleggen, en de touwen lopen naar de toren, waar het rad ze trekt. Het platform slingert na (`hkSlinger`).
 - De kat kan niet tot de punt: `hkNieuw` zet daarom `HV_KRAAN.hang.y` en `HV_KRAAN.boot.c` per level.
 - **De knoppen `Zoom out` en `Zoom in`** (`hvZoom`, `hvZoomStap`) gaan in vijf standen tot 0,36 van de gewone zoom; `hvZoomMaat` zit in `viewZoom`, en `hvZoomKijk` schuift de kade omhoog in beeld. Alleen in dit testlevel, om te kijken: in een gewoon level mag niemand meer of minder van de map zien.

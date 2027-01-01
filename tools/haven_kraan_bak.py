@@ -1,4 +1,4 @@
-# knipt de kraan van Stad 36: eerst de hele kraan van Grok met een langere balk, daaruit kraan2_balk en kraan2_top (hij staat achter de molen), en loopkat en hijsblok
+# knipt de kraan van Stad 36: eerst de hele kraan van Grok met een langere balk, daaruit kraan2_balk en kraan2_mast, en loopkat en hijsblok
 from PIL import Image, ImageFilter
 import numpy as np, glob, math
 from scipy import ndimage as nd
@@ -63,7 +63,22 @@ a=np.asarray(uit).astype(float)
 t=a[:296-Y0]; t[:, 246-118:]=0
 r=np.clip((np.arange(L)/S-(5.65-.55))/.5,0,1); a[...,:3]*=(1-.5*r**1.6)[None,:,None]
 uit=Image.fromarray(a.round().astype('uint8'),'RGBA').resize((round(L*.8),round((Y1-Y0)*.8)),Image.LANCZOS); uit.save(UIT+'kraan2_balk.webp',quality=90)
-top=k.crop((1250,8,1392,300)); a=np.asarray(top).copy(); a[:,:1256-1250]=0; a[:,1386-1250:]=0
-a=np.concatenate([a[:225],a[130:225][::-1],a[130:]]); top=Image.fromarray(a)
-# de touwen die eraan zaten: alleen de wikkeling laten staan
-top=top.resize((round(142*.8),round(a.shape[0]*.8)),Image.LANCZOS); top.save(UIT+'kraan2_top.webp',quality=90); print(uit.size,top.size)
+# de hele mast: dezelfde wikkelingen en voet, het hout ertussen gespiegeld herhaald zodat er geen naad te zien is
+X0,X1=1205,1440; W=X1-X0
+def st(a,b,f=False):
+    s=k.crop((X0,a,X1,b)); q=np.asarray(s).copy()
+    if b<=1080: q[:,:1252-X0]=0; q[:,1392-X0:]=0
+    if 490<=a<=600 or a>=500 and b<=780: q[:,1384-X0:]=0
+    s=Image.fromarray(q); return s.transpose(Image.FLIP_TOP_BOTTOM) if f else s
+plain=(600,778)
+S=300                                            # px per Amir: mast 0.40 dik
+top=[st(8,110),st(125,235),st(125,235,True),st(125,308)]     # tot de balk
+t=sum(s.height for s in top)
+# onder de balk: wikkeling, hout, wikkeling, voet
+bal=Image.new('RGBA',(W,round(.36*S)));  w=st(*plain).crop((0,0,W,bal.height)); bal.paste(w,(0,0))
+onder=[st(424,494)]; doel=round((3.97+.05)*S); eind=[st(778,1260)]
+while sum(s.height for s in onder+eind)<doel: 
+    r=doel-sum(s.height for s in onder+eind); f=len(onder)%2==0; s=st(*plain,f); onder.append(s if r>=s.height else s.crop((0,s.height-r,W,s.height)))
+al=top+[bal]+onder+eind; H=sum(s.height for s in al); u=Image.new('RGBA',(W,H)); y=0
+for s in al: u.paste(s,(0,y)); y+=s.height
+u.save(UIT+'kraan2_mast.webp',quality=90); print('mast',u.size,'balk op',t)
