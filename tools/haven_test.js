@@ -49,7 +49,7 @@ async function kraan(){
   zeg(await p.evaluate(() => !hvKr() && HK.boot === 'weg' && hvVloeren().length === HAVEN.vloeren.length && getComputedStyle(document.getElementById('havenkraan0')).display === 'none'), 'terug in Stad 27: de gewone boot en vloeren, geen kraan');
   // het mapje in City tests
   const zicht = () => p.evaluate(() => [...document.querySelectorAll('#cardsStad .kaartgroep:not(.weg) .card')].map(c => STAD_LEVELS[c.dataset.idx].name));
-  await p.evaluate(() => { showMenu('menuStad'); stadToon('Ishmul'); }); const a = await zicht(); await p.evaluate(() => document.querySelector('.kaartgroep[data-plek=Ishmul] .mapje').click()); const b = await zicht();
+  await p.evaluate(() => { showMenu('menuStad'); stadToon('Ishmul'); }); const a = await zicht(); await p.evaluate(() => document.querySelector('.mapjes [data-plek="Ishmul Harbour"]').click()); const b = await zicht();
   await p.evaluate(() => document.getElementById('btnStadTerug').click()); const c = await zicht(); zeg(!a.some(n => /Harbour/.test(n)) && b.length === 2 && b.every(n => /Harbour/.test(n)) && c.length === a.length, 'het mapje Ishmul Harbour met twee levels, en Back gaat naar Ishmul', b);
   await g.stop();
 }
