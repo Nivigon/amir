@@ -1,6 +1,6 @@
 // De kloof (Stad 35, KLOOF): boven van rand tot rand over de hangbrug, de poort dicht en open, beneden heen en weer, de winkel met het balkon (je ziet de
 // tempel maar komt er niet af). Fouten in de console en 404's tellen mee. Zie notities/kloof.md.
-//   node tools/kloof_test.js               alles, of een deel: lopen, poort, balkon
+//   node tools/kloof_test.js               alles, of een deel: lopen, poort, balkon, leven
 //   node tools/kloof_test.js foto <map>    schermbeelden
 const fs = require('fs'), path = require('path'), http = require('http'), { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..'), deel = process.argv[2] || 'alles', map = process.argv[3] || '.';
@@ -42,7 +42,7 @@ async function lopen(){
 async function poort(){
   const g = await start(), { p } = g;
   await g.zet(12.7); await p.waitForTimeout(300); await g.e(); let w = await g.waar(); zeg(w.plek === 'boven' && w.h > 3.5, 'poort dicht: E brengt je niet naar beneden', w);
-  await p.click('#kloofpoort'); await p.waitForTimeout(900); await g.e(); w = await g.waar(); zeg(w.plek === 'beneden' && w.h === 0 && Math.abs(w.a - 12.66) < 0.1, 'poort open: E brengt je naar de bodem', w);
+  await p.evaluate(() => klPoortOm()); await p.waitForTimeout(900); await g.e(); w = await g.waar(); zeg(w.plek === 'beneden' && w.h === 0 && Math.abs(w.a - 12.66) < 0.1, 'poort open: E brengt je naar de bodem', w);
   zeg(await g.loop('ArrowRight', 21.4), 'beneden naar rechts, langs de tempel', await g.waar());
   await g.loop('ArrowLeft', 8.9); w = await g.waar(); zeg(w.plek === 'beneden' && w.h === 0 && w.a < 9, 'en naar links tot de rotswand', w);
   await g.zet(12.3, 'beneden'); await g.loop('ArrowRight', 12.5); await g.e(); w = await g.waar(); zeg(w.plek === 'boven' && Math.abs(w.h - 3.55) < 0.02, 'E bij de deur: weer boven op het dak', w);
@@ -56,10 +56,20 @@ async function balkon(){
   await g.loop('ArrowRight', 21.95); await g.e(); w = await g.waar(); zeg(w.plek === 'boven' && Math.abs(w.a - 23.86) < 0.1, 'E bij de deur: terug in de straat', w);
   await g.stop();
 }
+async function leven(){
+  const g = await start(), { p, K } = g;
+  zeg(await p.evaluate(() => !klKnop || klKnop.style.display === 'none'), 'de knop Open gate staat uit');
+  await p.evaluate(() => { wantSound = true; }); await g.zet(20); await K.press('ArrowRight', { delay: 60 }); zeg(await g.op(() => koeS && koeS.vogels.filter(b => b.raaf).length === 3), 'drie raven bij de huifkar');
+  const r = await p.evaluate(() => koeS.vogels.filter(b => b.raaf).map(b => +klNaarA(b.x).toFixed(2))); zeg(r.length === 3 && r[0] > 28.9 && r[2] < 31.9, 'op hun plek', r);
+  await g.zet(26); await p.waitForTimeout(300); await g.loop('ArrowRight', 29.3); zeg(await g.op(() => !koeS.vogels.some(b => b.raaf && b.fase === 'rust'), null, 4000), 'ze vliegen op als Amir eraan komt');
+  await g.zet(23.05); await p.waitForTimeout(200); await K.press('ArrowUp', { delay: 90 }); await p.waitForTimeout(1400); const w = await g.waar(); zeg(w.h > 4 && w.og, 'op de stapel balen springen', w);
+  const kl = await p.evaluate(() => { for (let i = 0; i < 3; i++) klGeluid(); return { lus: !!klKl.lus, laadt: klKl.laadt, buf: !!klKl.buf, ac: typeof acLoopt() }; }); zeg(kl.lus, 'de waterval klinkt', kl);
+  await g.stop();
+}
 async function foto(){
-  const g = await start(1920, 1080), { p } = g;
-  for (const [n, a, plek, kijk] of [['1_links', 4, 'boven', 1], ['2_brug', 10, 'boven', 1], ['3_poort', 12.3, 'boven', 1], ['4_brug_rechts', 18, 'boven', 1], ['5_winkel', 24, 'boven', 1], ['6_pas', 32.3, 'boven', 1], ['7_rechts', 40, 'boven', 1], ['8_beneden', 13.4, 'beneden', 1], ['9_tempel', 16, 'beneden', 1], ['10_balkon', 21.7, 'balkon', -1], ['11_open', 11.9, 'boven', 1]]){
+  const g = await start(1920, 1080), { p } = g, alleen = (process.argv[4] || '').split(',').filter(Boolean);   // achter de map: alleen deze beelden (4,10)
+  for (const [n, a, plek, kijk] of [['1_links', 4, 'boven', 1], ['2_brug', 10, 'boven', 1], ['3_poort', 12.3, 'boven', 1], ['4_brug_rechts', 18, 'boven', 1], ['5_winkel', 24, 'boven', 1], ['6_pas', 32.3, 'boven', 1], ['7_rechts', 40, 'boven', 1], ['8_beneden', 13.4, 'beneden', 1], ['9_tempel', 16, 'beneden', 1], ['10_balkon', 21.7, 'balkon', -1], ['11_open', 11.9, 'boven', 1]]){ if (alleen.length && !alleen.includes(n.split('_')[0])) continue;
     await g.zet(a, plek, kijk); if (n === '11_open') await p.evaluate(() => klPoortOm()); await p.waitForTimeout(n === '11_open' ? 2500 : 600); await p.screenshot({ path: path.join(map, n + '.jpg'), type: 'jpeg', quality: 90 }); }
   await g.stop();
 }
-(async () => { const D = { lopen, poort, balkon }; if (deel === 'foto') await foto(); else if (deel === 'alles') await Promise.all(Object.values(D).map(f => f())); else await D[deel](); process.exit(mis ? 1 : 0); })();
+(async () => { const D = { lopen, poort, balkon, leven }; if (deel === 'foto') await foto(); else if (deel === 'alles') await Promise.all(Object.values(D).map(f => f())); else await D[deel](); process.exit(mis ? 1 : 0); })();

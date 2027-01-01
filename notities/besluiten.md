@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 1-1-2027 | De poort naar de tempel in De kloof (Stad 35) blijft voorlopig dicht: de tempel is een teaser die je alleen van boven en vanaf het balkon ziet, met mist, een gloed en af en toe een schim. In de winkel daar moet je kunnen kopen | Tom: "Dat laat ik voorlopig dicht het is een teaser"; wie na een ronde in The Outskirts naar links gaat, moet weer iets kunnen kopen. De invulling van de mist is van Claude | `notities/kloof.md` |
 | 1-1-2027 | De nieuwe havenkraan krijgt een eigen testlevel (Stad 36) met zoomknoppen; hij is slank en staat achter de toren van de molen, zodat het waterrad de blikvanger blijft. Stad 32 houdt de oude kraan. Keuze van Claude: het tweede rad op de molenmuur is weg | Tom: "bouw in nieuw test level en geef me de mogelijkheid de zoom aan te passen", "pakt hij te veel aandacht weg van het rad? kunnen we hem niet wat meer achter de toren plaatsen" | `STAD_36`, `HV_KRAAN2`, `notities/haven.md` |
 | 1-1-2027 | De haven van Ishmul (Stad 27 en Stad 32) gebruikt de stadspoort met diepte van de Water Court | Tom: "test levels van de haven ishmul gebruiken nog de verkeerde poort niet de poort met diepte" | `notities/stad.md` |
 | 1-1-2027 | Alle beelden van Brinta komen uit de originele Grok-clips in plaats van schermopnames, in Test 1, 2 en 3 | Tom: "ik wil wel scherpte hebben in beelden he" | `notities/brinta.md` |

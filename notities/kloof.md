@@ -18,11 +18,16 @@ lijsten, een zon en speervechters in de muur gehouwen.
 ## Hoe het werkt
 
 - Hoogte 0 is de bodem; het pad boven ligt op `KLOOF.diep`. Amir is op een plek (`KL.plek`: boven, beneden, balkon) en wisselt alleen met E bij een deur (`klDeuren`, `klE`), met de overgang van de E-trap. Springen of doorzakken naar een andere laag kan niet.
-- De poort: `KL.open`, met de knop Open gate linksboven (`klPoortOm`). Dicht geeft E "The gate is locked". `kloof: {x, open: true}` begint met een open poort; later kan een quest `KL.open` zetten.
+- De poort blijft voorlopig dicht, de tempel is een teaser (Tom, 1-1-2027). `KL.open` en `klPoortOm` bestaan; de testknop Open gate staat alleen aan met `kloof: {x, knop: true}`. Dicht geeft E "The stone door is sealed". `kloof: {x, open: true}` begint met een open poort; later kan een quest `KL.open` zetten.
 - Het balkon is klein (Tom: een hele gevel was te groot in verhouding): alleen de gesneden deur met een strook leem en een smal dek, uit de Grok-gevel geknipt (in `wereld_3` en `wereld_4`); de leuning ervoor is die van de stad (`tint_wit/balkon_zij`) en staat los in `hekje`, want Amir loopt erachter.
 - Het bandietenkamp: ver weg een dichte blauwe tent, rechts een kleine blauwe en links een rode (`design/savanne/tent/`, de rode is omgekleurd), een kale boom (`vegetatie/dood_hoog`), rechts half achter die boom een gat in de rots met de rotsrichel als stoep (`savanne/rotsen/richel_eind`) en vooraan een spies met een schedel (`botten/skull_buffel`). Alles staat vast in `wereld_5`.
 - De looplaag boven is ruim 0,5 Amir diep, even diep als in The Outskirts (de tegel `savanne/grond/grond.png` op 0,93 in plaats van 0,62), zodat de twee gebieden op elkaar aansluiten.
-- Resten van het oudere volk, allemaal uit de tempelplaat geknipt: links langs het pad een stenen wachter (x 3,55) als voorbode van de tempel, en in de aarde onder het pad een afgebroken muur (x 2,75) en een verzonken poort (x 30). Alleen decor.
+- Resten van het oudere volk, allemaal uit de tempelplaat geknipt: links langs het pad een stenen wachter (x 3,55) als voorbode van de tempel, en in de aarde onder het pad een afgebroken muur (x 2,75) en een verzonken poort (x 30). Alleen decor. De aarde zelf is de onderlaag van de savanne (`savanne/grond/onder.png` met de `strooi_*` erin), omgekleurd naar okerleem.
+- Wat leeft (`klLeven`, `klStof`, alles op de klok `stadNu`, uit met Simple graphics): nevel bij de waterval, rook boven het kamp, het vaantje bij het gat (`vlag.webp`, in stroken) en stof over het pad.
+- De teaser (`klMist`, `KLOOF.mist`): schemer en een mistbank voor de tempel, een gloed die ademt en elke 23 s iemand die voor de gloed langs loopt. Bij een open poort trekt de mist voor het grootste deel op.
+- Vogels: `KOE.plek.kloof` (kl en y in de maten van de plaat): drie raven op en bij de gestrande huifkar, en een witte vogel bij de wachter of bij de bron. Ze vliegen op als Amir dichtbij komt.
+- Het geluid van de waterval: `klGeluid`, dezelfde opname als de waterkelder, zachter met de afstand en boven op het pad.
+- De stapel balen naast de winkel is een opstap (`KLOOF.balen`).
 - Het balkon bereik je door de winkel (E bij de deur, alsof je door de kelder gaat). Je ziet de tempel en kunt er niet af (`KLOOF.balkon`).
 - De brug is een dunne vloer waarvan de hoogte meegaat met de plek van Amir (`klZak`); `stap` op die vloer laat hem de helling op lopen.
 - De camera zakt niet naar de bodem als je boven loopt (Tom); beneden staat hij iets hoger (`KLOOF.zak`), zodat de rand van de plaat net buiten beeld valt.
@@ -35,8 +40,8 @@ In `design/stad/kloof/`, samengesteld uit bestaande art van het spel plus drie G
 
 ## Testen
 
-`node tools/kloof_test.js` (of een deel: `lopen`, `poort`, `balkon`), en `node tools/kloof_test.js foto <map>` voor schermbeelden.
+`node tools/kloof_test.js` (of een deel: `lopen`, `poort`, `balkon`, `leven`), en `node tools/kloof_test.js foto <map>` voor schermbeelden.
 
 ## Nog niet
 
-De tempel in, de bandietenpas, gesprekken en het boek in de winkel, vijanden, Co-op, geluid van het water, de overgang naar de buurlevels.
+De tempel in, de bandietenpas, de inrichting van de winkel (er moet te kopen zijn voor wie na een ronde in The Outskirts naar links gaat), handelaren, gesprekken en het boek, vijanden, Co-op, de overgang naar de buurlevels.
