@@ -107,7 +107,7 @@ kamer. In het level, alles in X:
 - **trap** `{ X0, X1, d, naar }` omhoog, `{ neer: true, X0, X1, uit, d, naar }` omlaag, met een ding `trap: true` als wang ervoor. Zie hieronder.
 - `kisten: [{ kamer, X, goud }]` zet een kist in een kamer; `kamerKisten` rekent de plek uit.
 - Bij een ding: `toon` verdwijnt als de winkel opengaat (niet meer gebruikt: laat de plek van het uitstalrek leeg, met de mat eronder, Tom 30-12-2026), `balie` hoort bij de toonbank, `vlak` heeft geen schaduw, `kort` geen lange schaduw,
-  `hh` is een eigen hoogte.
+  `hh` is een eigen hoogte, `hoog` een raam zonder eigen zonnebundel (`kmZon` is achttien lagen per raam, dus duur).
 - Op het level: `lichtKnop: true` toont de knop dag, avond en nacht. Een gevel met `oker: true` is een huis van Kofara (`stadGevelOker`).
 
 **Alle winkels op een rij** staan in `STAD_28`: dezelfde kamers uit `STAD_23`, alleen met andere deuren buiten (`plek`). Pas een kamer aan in `STAD_23`.

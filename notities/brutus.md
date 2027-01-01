@@ -102,7 +102,7 @@ shirtloze bruut met een stekelknots op zijn schouder. Hij is een baas (regel 12)
   lijnen blijven (`bruGloedBeeld`), met een rode gloed om zijn silhouet (`shadowBlur`), een rode plas licht op de vloer
   (`bruVloerGloed`) en vonken die van zijn schouders opstijgen (`bruVonkTeken`). Bij zijn dood dooft het weer.
 - Een treffer van Brutus kost Amir één leven en Amir schiet een stuk weg (`BRU.duw`, 1500: zo'n 180 wereld-px), met
-  een zware dreun (`sounds/brutus_raak.mp3`, gemengd in ffmpeg uit `kooihitground` en een lager gestemde `houtraak`;
+  een zware dreun (`sounds/brutus_raak.mp3`, gemengd in ffmpeg uit het oude `kooihitground` (sinds 1-1-2027 niet meer los in het spel) en een lager gestemde `houtraak`;
   vervang het gerust door een echt geluid met dezelfde naam), een schok, een korte hitstop en stof: een wolk op de klap
   en een spoor achter zijn voeten zolang hij schuift (`bruRaakAmir`, `bruRaakSpoor`, `BRU.raakStof`). Alleen de klap die
   echt landt doet dit, niet elk beeld van de onkwetsbaarheid erna.

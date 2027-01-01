@@ -7101,7 +7101,7 @@ const STOF_SOORTEN = [
   { soort: 'zweepman', lijst: () => zweepmannen, kijk: s => s.face, hoogte: stofOpHoogte, hoofd: 0.7, kreet: 'zweep',
     mag: s => (s.state === 'idle' || s.state === 'loop') && !s.mepSpeer && !s.vrij,
     start: s => zwmSet(s, 'loop') },
-  { soort: 'kooiman', lijst: () => kooimannen, kijk: s => s.face, hoogte: stofOpHoogte, hoofd: 0.8, kreet: 'man', toon: 0.82,
+  { soort: 'kooiman', lijst: () => kooimannen, kijk: s => s.face, hoogte: stofOpHoogte, hoofd: 0.8, kreet: 'kooi',
     mag: s => !s.vrij && s.state !== 'dood' && s.state !== 'weg' &&
               (s.kooiWeg || s.kooiLos || ((s.state === 'drag' || s.state === 'duw') && !(s.duel && !s.vogelGedaan))),   // zonder kooi altijd (KOOI_BANG)
     start: s => { if (s.kapot && !s.kooiWeg) kooiValBlind(s); else if (s.kooiWeg) kooiSet(s, 'vloop'); else if (s.state !== 'drag') kooiSet(s, 'drag'); } },
@@ -7139,12 +7139,13 @@ function stofRaakBeeld(s, S, weg){
                   vh: stofRnd(-40, 120), r: 1.1 + Math.random() * 1.5, age: 0, life: 0.6 + Math.random() * 0.4, dark: Math.random() < 0.4 });
   puffWorld(s.x, 8, 0, 0.8, base + CHAR_H * h);
 }
-// De kreet als het stof in zijn ogen komt. De mannen zonder eigen pijnkreet (de bandiet, de schildbandiet, de schutter en
-// de kooiman) krijgen sounds/banditpijn.mp3 (het begin van de doodskreet van de bandiet, hoger en kort), elk op een eigen
-// toonhoogte (toon); de zweepman zijn eigen geraakt-kreet; een slang sist.
+// De kreet als het stof in zijn ogen komt. De mannen zonder eigen pijnkreet (de bandiet, de schildbandiet en de
+// schutter) krijgen sounds/banditpijn.mp3 (het begin van de doodskreet van de bandiet, hoger en kort), elk op een eigen
+// toonhoogte (toon); de zweepman en de kooiman hun eigen geraakt-kreet; een slang sist.
 let stofKreetSnd = null;
 function stofKreet(S){
   if (S.kreet === 'zweep'){ zwmKreet('geraakt'); return; }
+  if (S.kreet === 'kooi'){ kooiGeraakt(); return; }
   const k = stofKreetSnd && stofKreetSnd[S.kreet];
   if (!k || !wantSound) return;
   const a = k.pool[k.beurt++ % k.pool.length];
@@ -12408,7 +12409,7 @@ const STAD_23 = {
               { k: 'stof', X: 28, op: 2 }, { k: 'i_kal', X: 56, op: 2 }, { k: 'kruik', X: 80, op: 2 },
               { k: 'duka', X: -120, s: 2.56, f: 1, vlak: true }, { id: 3, k: 'toonbank', X: -170, s: 2.66, hh: 0.8, br: 0.79, balie: true }, { k: 'kan', X: -140, op: 3 }, { k: 'stof', X: -64, op: 3 }, { k: 'dadels', X: 58, op: 3 }, { k: 'schaal', X: 145, op: 3 },
               { k: 'kraam_s', X: -165, s: 2.67, h: 0.78, hh: 1.7, br: 1.12, vlak: true }, { k: 'graan', X: 14, s: 2.2 }, { k: 'rek_speer', X: 80, s: 2.16 },
-              { k: 'mat', X: 232, h: 0.72, hh: 1.2 }, { k: 'vloermat', X: 232, b: 86, s0: 2.2, s1: 2.5, img: 'winkel_mat_duka' }, { k: 'manden', X: 352, s: 2.2 }, { k: 'hanglamp', X: 30 }, { k: 'rooster', X: 150, h: 2.0 }, { k: 'rooster', X: 300, h: 2.0 } ] } },
+              { k: 'mat', X: 232, h: 0.72, hh: 1.2 }, { k: 'vloermat', X: 232, b: 86, s0: 2.2, s1: 2.5, img: 'winkel_mat_duka' }, { k: 'manden', X: 352, s: 2.2 }, { k: 'hanglamp', X: 30 }, { k: 'rooster', X: 150, h: 2.0, hoog: true }, { k: 'rooster', X: 300, h: 2.0, hoog: true } ] } },
     { gevel: null, r: -100000, l: -104500, kamer: { id: 'duka_huis_achter', soort: 'stad', breed: 640, lift: 200, plat: 0.34, vloer: 'balk', avond: 'schemer', terug: { X: 170, naar: 'duka_huis' },
       spul: [ { k: 'steen1', X: -215, h: 0 }, { k: 'steen4', X: 98, h: 0 }, { k: 'steen5', X: -215, h: 1.6 }, { k: 'deur_adire', X: 170, h: 0 }, { k: 'vloermat', X: -150, b: 78, s0: 2.3, s1: 2.62, img: 'winkel_mat_duka' }, { k: 'balen', X: -262, s: 2.2 }, { id: 1, k: 'plank4', X: -130, h: 1.25 },
               { k: 'mand', X: -70, op: 1 }, { k: 'stof', X: -20, op: 1 }, { k: 'i_kalb', X: 30, op: 1 }, { k: 'kruik', X: 72, op: 1 },
@@ -12422,7 +12423,7 @@ const STAD_23 = {
               { k: 'i_dubbels', X: 0, op: 31 }, { id: 32, k: 'nis_k', X: 124, h: 0.78 }, { k: 'i_kantine', X: 0, op: 32 }, { id: 33, k: 'nis_k', X: 174, h: 0.78 },
               { k: 'i_flacon', X: 0, op: 33 }, { id: 5, k: 'leembank', X: 99, s: 2.18, hh: 0.48 }, { k: 'i_wardb', X: -66, op: 5 }, { k: 'i_potplat', X: -20, op: 5 },
               { k: 'i_wardp', X: 26, op: 5 }, { k: 'i_mandp', X: 70, op: 5 }, { k: 'luiken', X: 316, h: 0.95 }, { k: 'citroen', X: 276, s: 2.2 },
-              { k: 'aloe', X: 350, s: 2.24 }, { k: 'plant', X: 314, s: 2.27 }, { k: 'hanglamp', X: -28 }, { k: 'rooster', X: -349, h: 2.3 }, { k: 'slinger_l', X: 120, h: 2.4, hh: 0.9 }, { k: 'rooster', X: 300, h: 2.15 } ] } },
+              { k: 'aloe', X: 350, s: 2.24 }, { k: 'plant', X: 314, s: 2.27 }, { k: 'hanglamp', X: -28 }, { k: 'rooster', X: -349, h: 2.3, hoog: true }, { k: 'slinger_l', X: 120, h: 2.4, hh: 0.9 }, { k: 'rooster', X: 300, h: 2.15, hoog: true } ] } },
     { gevel: null, r: -120000, l: -124500, kamer: { id: 'duka_hut', soort: 'koepel', vol: true, dichtLinks: true, vloer: 'leem', licht: 'straat', rechts: { naar: 'buiten', hut: 'hut_koepel_groot', hutNr: 1, deur: 'hout' }, winkel: { l: -246, r: -38, deur: -276, duka: -125, rug: -320, naar: 'duka_hut_achter', achterKans: 0.35, grijp: [-106, -127, -149] },
       spul: [ { k: 'boog_rood', X: -276, h: 0, hh: 1.36 }, { id: 2, k: 'plank4', X: -122, h: 1.12 }, { k: 'mand', X: -78, op: 2 }, { k: 'i_kal', X: -50, op: 2 }, { k: 'i_doekpot', X: -26, op: 2 }, { k: 'i_kalb', X: 0, op: 2 },
               { k: 'stof', X: 28, op: 2 }, { k: 'i_kal', X: 56, op: 2 }, { k: 'kruik', X: 80, op: 2 }, { k: 'duka', X: -125, s: 2.56, f: 1, vlak: true },
@@ -22091,7 +22092,7 @@ function hstamLaadLevel(lv){ if (lv && lv.hangstammen && lv.hangstammen.length) 
 function hstamLijst(){ return (level && level.hangstammen) || []; }
 // de geluiden: de bonk als een kant neerkomt (een zware houten klap) en de klap als hij helemaal valt
 const hstamBonkSnd = banStemmen('sounds/ton_zwaar.mp3', 2);
-const hstamKlapSnd = banStemmen('sounds/kooihitground.mp3', 2);
+const hstamKlapSnd = banStemmen('sounds/zwareplof.mp3', 2);
 function hstamAf(wx){ return Math.max(0.3, 1 - Math.abs(wx - playerX()) / (1.3 * W)); }
 function hstamSpeel(k, vol, wx){ banStemSpeel(k, Math.min(1, vol * hstamAf(wx))); }
 // het kraken van de liaan als je landt: ruis door een smalle band die snel trilt, als hout en vezel onder spanning
@@ -30444,7 +30445,7 @@ let gkRaak = null;           // de golf die nu raakt: {x0, front, dir, onder, sc
 function gkAan(){ return stokAan() && (sandbox ? sbGrondklap : !!(level && level.grondklap)); }
 function gkLaad(){
   if (gkGeluid) return;
-  gkGeluid = { inslag: banStemmen('sounds/brutus_inslag.mp3', 2), grond: banStemmen('sounds/kooihitground.mp3', 2),
+  gkGeluid = { inslag: banStemmen('sounds/brutus_inslag.mp3', 2), grond: banStemmen('sounds/zwareplof.mp3', 2),
                ton: banStemmen('sounds/ton_zwaar.mp3', 2) };
 }
 // hoe hoog boven de vloer eronder: wat Amirs voeten echt zouden dragen (grond, dak, galerij, zwever, kei, doek), zoals
@@ -57471,7 +57472,7 @@ function kmSpul(o){
   if (x + w < kamerG.links - 200 || x - w > kamerG.links + kamerG.VW + 200) return;
   const bron = vel ? kamerImgs[vel] : kamerImgs.spul, ding = (q, al, kleur) => { ctx.globalAlpha = a0 * al; ctx.drawImage(kmvStuk(bron, q, kleur), -w / 2, -u, w, u); };   // een los stuk (KMV), nooit de hele verzamelplaat
   const zet = (b, q, al, deel = 1) => { ctx.globalAlpha = a0 * al; ctx.drawImage(b, q.x / deel, q.y / deel, q.w / deel, q.u / deel, -w / 2, -u, w, u); };
-  if (raam && !K.avond && kmBuiten().zon){ ctx.globalAlpha = a0 * kmBuiten().zon; kmZon(o, p); ctx.globalAlpha = a0; }
+  if (raam && !o.hoog && !K.avond && kmBuiten().zon){ ctx.globalAlpha = a0 * kmBuiten().zon; kmZon(o, p); ctx.globalAlpha = a0; }
   if (d.s === 'wand'){ if (!/^(nis|steen)/.test(o.k) && (!raam || o.k === 'luiken')){ ctx.save(); ctx.translate(x + 7, y + 9); if (o.f) ctx.scale(-1, 1); zet(B.schaduw, d, 0.38, 8); ctx.restore(); } }
   else if (!hang && p.h === 0 && !o.vlak){                // de schaduw op de vloer, van het licht achterin af
     const sch = Math.max(-0.9, Math.min(0.9, kmBij(p.X) * p.s / 900));   // vast per plek, niet per camera: anders draait de schaduw mee als je loopt
@@ -72930,7 +72931,7 @@ function hvKlSpeel(k){                               // een los geluid, door dez
 // Zit een teamgenoot in de geheime ruimte, dan is er buiten niets van hem te zien (hvGAnderWeg). Horen mag wel een beetje (Tom, 31-12-2026): wie
 // bij het rad staat hoort heel zacht en dof zijn slagen, zijn vuur, zijn grondklap en de plof als hij na een sprong landt. Geen voetstappen.
 // Wie erin zit meldt het ('hvd', hvDofStap); wie buiten staat speelt het af (hvDof). f: de demping (Hz), bij: tot zo ver (Amir) van de ruimte
-const HV_DOF = { f: 380, bij: 5.5, rust: 0.14, land: 60, k: { land: ['bavland', 0.2], klap: ['houtraak', 1.1], duw: ['shove_duw', 0.4], vuur: ['vuur/spuw_lang', 0.2], slam: ['kooihitground', 0.25] } };   // het volume: allemaal ongeveer even hard als het kraken van het rad (gemeten, rond -25 dB)
+const HV_DOF = { f: 380, bij: 5.5, rust: 0.14, land: 60, k: { land: ['bavland', 0.2], klap: ['houtraak', 1.1], duw: ['shove_duw', 0.4], vuur: ['vuur/spuw_lang', 0.2], slam: ['zwareplof', 0.25] } };   // het volume: allemaal ongeveer even hard als het kraken van het rad (gemeten, rond -25 dB)
 let hvDofBuf = {}, hvDofT = 0, hvDofWas = {}, hvDofLog = null;
 function hvDofLaad(ac){
   for (const k in HV_DOF.k) if (!hvDofBuf[k]){ hvDofBuf[k] = 'laadt'; const src = 'sounds/' + HV_DOF.k[k][0] + '.mp3';
@@ -74361,7 +74362,7 @@ const VHP = {
   leeg: [7.75307, 3.8269, 1.33333, 1.99691], hek: [7.7901, 3.84542, 1.25926, 1.9537],     // x, y, breedte, hoogte
   boog: { x: 8.422, y: 4.69, rx: 0.605, ry: 0.645, onder: 5.774 }, open: 0.64,           // zo hoog staat het hek nog als je binnenkomt (Amir)
   weg: { set: 'weg', x: 0, y: 9 },                                                            // Jalusi is er dan niet
-  klap: 3.3, gang: 0, schok: 0.12, hard: 0.0625, ketting: 0.0625, stil: 0.63,                                    // het hek gaat in een beweging dicht, na klap s; gang: 0 gelijkmatig, 1 sterk versnellend (door Tom gekozen, 31-12-2026); stil: zo lang is het eerste stuk van het klapgeluid leeg
+  klap: 3.3, gang: 0, schok: 0.12, hard: 0.0625, ketting: 0.0625,                                    // het hek gaat in een beweging dicht, na klap s; gang: 0 gelijkmatig, 1 sterk versnellend (door Tom gekozen, 31-12-2026)
   van: 8.2, plek: 4.83, v: 0.667, fps: 10, voor: 5.935,                                       // lopen in Amir per s, en zijn beelden per s (de pas klopt bij vWeg)
   lus: 37, op: 14, rem: 24, naad: [-8, -13],                                                  // weg 0..36 is een schone lus; beeld 14 sluit aan op beeld 24 van de draai, zoveel px verschoven
   eens: 50, min: 15, sleutel: 'amirKelderPoort',                                              // een op de zoveel bezoeken, en minstens zoveel bezoeken ertussen
@@ -74451,7 +74452,7 @@ function vhpStap(dt){                                // ook als je er niet bent:
   if (P.snd && (P.t >= V.klap || !hier)){ P.snd.pause(); P.snd = null; }
   if (hier && oud < V.klap && P.t >= V.klap){ vhpKlap(); shake = Math.max(shake, V.schok); for (const dx of [-0.48, -0.16, 0.16, 0.48]) banStofWolk(vhkX(V.boog.x + dx), vhkGrond(vhkX(V.boog.x)), 4, 0, 1); }   // hetzelfde stof als bij de andere poorten met een hek
 }
-function vhpKlap(){ if (!wantSound) return; const V = VHP, a = kooiHitSnd.pool[kooiHitSnd.beurt++ % kooiHitSnd.pool.length]; try { a.currentTime = V.stil; } catch (e) {} a.volume = V.hard; a.play().catch(() => {}); }   // de klap valt precies samen met het hek
+function vhpKlap(){ banStemSpeel(kooiHitSnd, VHP.hard); }   // de klap valt precies samen met het hek
 function vhpPraat(){
   const P = vhnS.poort; if (P.fase === 'blik' || P.fase === 'zegt') return; if (!P.gezien || P.nee || P.fase === 'klaar'){ vhpWinkel(); return; }
   praatKeusOpen('Kivuli', [{ naam: 'Ask about the falling gate', doe: vhpVraag }, { naam: 'Open shop', doe: vhpWinkel }], vhpBij);
@@ -88787,7 +88788,7 @@ function kooiBreek(s, heel){
   kooiWrakLos(s, heel, s.face);
   kooiSet(s, 'vterug');
   s.inv = 0.35; s.flash = 0.25; s.knock = (s.x < playerX() ? -1 : 1) * KOOI_KNOCK;
-  banClang(s.x); if (!heel) banStemSpeel(kooiBreekSnd, 0.9); kooiPijn();   // de klap op het ijzer, en bij de schildbreker het verbuigende ijzer (kooikraak); de dreun komt als de kooi landt (kooiWrakStap)
+  banClang(s.x); if (!heel) banStemSpeel(kooiBreekSnd, 0.9); kooiGeraakt();   // de klap op het ijzer, en bij de schildbreker het verbuigende ijzer (kooikraak); de dreun komt als de kooi landt (kooiWrakStap)
   shake = Math.max(shake, 0.22); hitstop = Math.max(hitstop, 0.05);
   puffWorld(s.x + s.face * voor * kS, 10, 0, 1.0, s.base || 0);
   hits++; hitsEl.textContent = hits;
@@ -89046,14 +89047,16 @@ function kooiRoepTekst(sx, topY, s, scale){
   ctx.restore();
 }
 // de geluiden zonder kooi (14-12-2026): het breken is de ton die breekt (sounds/ton_breek.mp3), het wrak dat neerkomt
-// de bekende grondklap van de kooi (kooihitground), en als hij een bandiet op je afstuurt gromt hij (kooigrr)
+// de bekende grondklap van de kooi (kooiklap), en als hij een bandiet op je afstuurt gromt hij (kooigrr)
 const kooiBreekSnd = banStemmen('sounds/kooikraak.mp3', 1);   // de kooi die in elkaar wordt geslagen (ElevenLabs Sound Effects, 19-12-2026)
 const kooiFluitSnd = banStemmen('sounds/kooifluit.mp3', 2);   // zijn vingerfluit (ElevenLabs Sound Effects, 14-12-2026)
-// geraakt: de pijnkreet van de mannen (banditpijn, het begin van de doodskreet), op zijn eigen lagere toon (0,82, als
-// bij het stof in zijn ogen)
+// geraakt: zijn eigen boze grunt, met zijn eigen stem (sounds/kooigeraakt.mp3, Tom, 1-1-2027); ook bij het stof in zijn ogen (stofKreet)
+const kooiGeraaktSnd = banStemmen('sounds/kooigeraakt.mp3', 2);
+function kooiGeraakt(){ banStemSpeel(kooiGeraaktSnd, 0.95); }
+// de pijnkreet van de andere mannen na een val (banditpijn, het begin van de doodskreet), elk op zijn eigen toon (fcValKreet)
 let kooiPijnSnd = null;
 function kooiPijnLaad(){ if (!kooiPijnSnd) kooiPijnSnd = banStemmen('sounds/banditpijn.mp3', 2); }
-function kooiPijn(toon = 0.82, vol = 0.95){         // ook de bandiet en de schildbandiet na een val, op hun eigen toon (fcValKreet)
+function kooiPijn(toon = 1, vol = 0.95){
   if (!wantSound || vol < 0.02) return;
   kooiPijnLaad();
   const a = kooiPijnSnd.pool[kooiPijnSnd.beurt++ % kooiPijnSnd.pool.length];
@@ -89093,7 +89096,7 @@ function kooiLaatLos(s){
   tlogEffect('kooiHeet');                                 // de tester-logging (TLOG)
 }
 function kooiLosKlank(s){
-  s._losKl = true; kooiGrondGeluid(s.kooiLos.x, 0.5); kooiPijn(); vsKlank(0.22, 3800, 0.5);   // de kooi op de grond, zijn kreet en het sissen
+  s._losKl = true; kooiGrondGeluid(s.kooiLos.x, 0.5); kooiGeraakt(); vsKlank(0.22, 3800, 0.5);   // de kooi op de grond, zijn kreet en het sissen
   puffWorld(s.kooiLos.x, 6, 0, 0.8, s.kooiLos.base);
 }
 // een stap naar doel in de vechthouding, met zijn gezicht naar Amir; true als hij er is of niet verder kan
@@ -89285,12 +89288,12 @@ function kooiKanSlaan(s, gap, plats){
 // ligt hij open? Alleen in het herstel, en in de laatste hold van de smash (daar hangt hij al
 // gebukt over de kooi; die hold loopt in het herstel over)
 function kooiOpen(s){ return s.state === 'recovery' || (s.state === 'smash' && s.frame >= 30); }
-// De klap van de kooi op de grond: het aangeleverde geluid sounds/kooihitground.mp3, met het
+// De klap van de kooi op de grond: het geluid sounds/kooiklap.mp3 (begint meteen, zonder stilte vooraf; andere zware dingen: sounds/zwareplof.mp3), met het
 // volume naar afstand (zachter naarmate hij verder van Amir staat, nooit onder `min`). Een paar
 // stemmen zodat twee kooimannen die vlak na elkaar neerkomen elkaar niet afsnijden. Via geluidAan
 // (banStemmen), dus het stille startje zet hem ook op een telefoon aan.
 const KOOI_HIT = { vol: 1.0, ver: 1.4, min: 0.4 };
-const kooiHitSnd = banStemmen('sounds/kooihitground.mp3', 2);
+const kooiHitSnd = banStemmen('sounds/kooiklap.mp3', 2);
 function kooiGrondGeluid(wx, vol = 1){
   if (!wantSound) return;
   const af = Math.max(KOOI_HIT.min, 1 - Math.abs(wx - playerX()) / (KOOI_HIT.ver * W));
@@ -89470,7 +89473,7 @@ function updateKooiman(s, dt, plats, cliff){
       puffWorld(mid, 22, 0, 1.5, vloer);                // een hoge, brede pluim omhoog bij de kooi
       puffWorld(x0, 9, -140, 1.1, vloer);               // stof dat naar links wegspat vanaf de rand
       puffWorld(x1, 9, 140, 1.1, vloer);                // en naar rechts
-      kooiGrondGeluid(mid);                             // het grond-geluid van de kooi (sounds/kooihitground.mp3)
+      kooiGrondGeluid(mid);                             // het grond-geluid van de kooi (sounds/kooiklap.mp3)
       shake = Math.max(shake, KOOI_SMASH_SHAKE);
       hitstop = Math.max(hitstop, KOOI_SMASH_STOP);     // een korte gedeelde freeze voor de dreun (ook de vogel)
       if (s.duel){
@@ -89710,7 +89713,7 @@ function hitKooiman(s){
   if (s.verblind > 0){ s.hp--; s.verblind = 0; critFx(s.x, (s.base || 0) + CHAR_H * 0.6); }   // blind van het stof (STOF): dubbel
   hits++; hitsEl.textContent = hits; gifRaak(s, 'kooiman');
   s.knock = (s.x < playerX() ? -1 : 1) * KOOI_KNOCK;   // altijd bij jou vandaan
-  if (s.hp > 0){ s.inv = KOOI_INV_T; s.flash = 0.3; kooiPijn(); return true; }
+  if (s.hp > 0){ s.inv = KOOI_INV_T; s.flash = 0.3; kooiGeraakt(); return true; }
   if (s.kooiLos){ const h = s.hp; kooiWrakLos(s, true); s.hp = h; }   // zijn losse kooi valt om
   kooiSet(s, 'dood'); s.alpha = 1; s.flash = 0.25; s.knock = 0; s.doodGeluid = false;   // de dood-animatie, met de witte flits op frame 0 (zoals de bandiet); in de plek blijven, niet wegglijden
   puffWorld(s.x, 7, 0, 1.0, s.base || 0);
@@ -96119,8 +96122,8 @@ function rei2Laad(){
   laadNodig('rei2'); reiGeluidLaad();
   if (!rei2Geluid) rei2Geluid = { duw: banStemmen('sounds/shove_duw.mp3', 1), lach: banStemmen('sounds/rei_lach.mp3', 1),
     kop: banStemmen('sounds/rei_kopstoot.mp3', 1), kopAu: banStemmen('sounds/ahhit.mp3', 1), zoef: banStemmen('sounds/kop_zoef.mp3', 1),
-    plof: banStemmen('sounds/kooihitground.mp3', 1), plofAu: banStemmen('sounds/ahhit.mp3', 1), brul: banStemmen('sounds/rei_brul.mp3', 1),
-    adem: banStemmen('sounds/brutus_adem.mp3', 1), val: banStemmen('sounds/kooihitground.mp3', 1) };
+    plof: banStemmen('sounds/zwareplof.mp3', 1), plofAu: banStemmen('sounds/ahhit.mp3', 1), brul: banStemmen('sounds/rei_brul.mp3', 1),
+    adem: banStemmen('sounds/brutus_adem.mp3', 1), val: banStemmen('sounds/zwareplof.mp3', 1) };
   if (REI2_DATA || rei2Bezig) return;
   rei2Bezig = true; laadJsonOpen++;
   fetch(REI2_ROOT + 'reinier2.json').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(m => {
@@ -96714,7 +96717,7 @@ const reinaBank = {};
 function reinaGeluidLaad(){
   if (!reinaGeluid) reinaGeluid = { zoef: banStemmen('sounds/kop_zoef.mp3', 2), hout: banStemmen('sounds/houtraak.mp3', 2),
     grond: banStemmen('sounds/bijl_grond.mp3', 1), brul: banStemmen('sounds/reina_brul.mp3', 1), raak: banStemmen('sounds/brutus_speerraak.mp3', 3),
-    slag: banStemmen('sounds/banditslag.mp3', 2), afzet: banStemmen('sounds/banditafzet.mp3', 1), val: banStemmen('sounds/kooihitground.mp3', 1),
+    slag: banStemmen('sounds/banditslag.mp3', 2), afzet: banStemmen('sounds/banditafzet.mp3', 1), val: banStemmen('sounds/zwareplof.mp3', 1),
     // haar eigen stem: de treffers om de beurt (een zak), de pijnkreet, de vloek op een harde treffer, de kreten bij haar
     // aanvallen, de aankondiging, de taunts en de dood; karfi is voor de buff die er nog niet is
     hit: [1, 2, 3, 4].map(k => banStemmen('sounds/reina_hit' + k + '.mp3', 1)), crit: banStemmen('sounds/bijl_raak.mp3', 2),
