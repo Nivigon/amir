@@ -419,7 +419,7 @@ class Spel:
         # welke velden readLevel overneemt: de rest van een level wordt genegeerd
         rl = b.src[b.src.index('function readLevel'):]
         rl = blok_na(rl, rl.index('schoonLevel('))
-        self.VELDEN = set(sleutels_bovenaan(rl))
+        self.VELDEN = set(sleutels_bovenaan(rl)) | {'locatie'}   # locatie leest City tests zelf uit het level (stadLocatie)
         # velden die readLevel alleen met een spread overneemt (...(o.tint ? { tint: ... } : {})), zoals tint
         self.VELDEN |= set(re.findall(r'\.\.\.\((?:[A-Z_]+ && [A-Z_]+\[)?o\.(\w+)', rl))
         if 'rocks' not in self.VELDEN or 'ends' not in self.VELDEN:
