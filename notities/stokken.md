@@ -272,7 +272,7 @@ Met de stokken in de lucht omlaag plus aanval (`GK`, `gkKan`, `gkStart`, `gkLuch
   freeze en de golf dekken de wissel), en `GK.koel` afkoeling: 8 s, een grondklap per 8 s. In de actiebalk staat hij
   als vak `grondklap` (toets ↓+F, de taartpunt telt af); probeer je hem te vroeg, dan schudt het vak en sla je gewoon.
   Geraakt worden breekt hem af.
-- Het geluid (gerecycled): `brutus_inslag`, `kooihitground` en `ton_zwaar` tegelijk, twee lage houtklappen en een korte
+- Het geluid (gerecycled): `brutus_inslag`, `zwareplof` en `ton_zwaar` tegelijk, twee lage houtklappen en een korte
   beving (`bavBeving`).
 - De golf: begint bij de punt van de voorste stok (`STOK.punt.grondklap`), rolt met `GK.golfV` vooruit tot het gekozen
   bereik (`GK.bereik`, in Amir-hoogtes: kort 1, middel 2, lang 4) of tot een trede of terras (30 hoger of lager). Hij raakt
