@@ -84,7 +84,11 @@ Controleren: `node tools/gloed_test.js` (`menu`, `levels`, `markt`, `mee`).
 **Ingedeeld per locatie** (Tom, 31-12-2026): City tests opent met een knop per plek (`stadKnoppen`: Ishmul, Kofara, Sandville en General); een
 druk toont alleen de tests van daar, Back (`btnStadTerug`) gaat terug naar de knoppen, en uit een level kom je terug bij dezelfde plek
 (`stadToon`, `stadLocatie`). Een nieuw stadlevel krijgt `locatie: 'Ishmul'` (of een andere naam uit `STAD_LOCATIES`) achter zijn naam; zonder
-`locatie` komt het vanzelf onder `STAD_ALGEMEEN`. Een nieuwe plek is een naam erbij in `STAD_LOCATIES` en een regel in `STAD_LOCATIE_SUB`. De
+`locatie` komt het vanzelf onder `STAD_ALGEMEEN`. Een nieuwe plek is een naam erbij in `STAD_LOCATIES` en een regel in `STAD_LOCATIE_SUB`.
+**Mapjes binnen een plek** (Tom, 01-01-2027): `STAD_MAPJES`, met per mapje bij welke plek het hoort (`in`) en de regel eronder; de naam is ook een
+`locatie`. Ishmul heeft Streets, Harbour, Cellars, Arena, Five Lives tests en Smugglers' Outpost, Kofara heeft Streets, Cellars en Quests, General heeft Old city
+streets, Rooftops and awnings en Rooms, cellars and shops. Een mapje zonder levels staat niet in het menu, en een level met alleen de plek als
+`locatie` staat als los kaartje onder de mapjes. Back gaat van een mapje naar zijn plek en dan naar de steden. De
 volgorde van `STAD_LEVELS` staat hier los van (`buildCards`, `.kaartgroep`), en het rondje op het kaartje toont het nummer uit de naam.
 
 `STAD_1` en `STAD_LEVELS`: proefstukken in de Sahelstad (zie `notities/stad.md`); een knop in het Test Lab (`menuLab`, `btnStad`, City tests), het scherm `menuStad` met `cardsStad`. Stad 1 is de straat
