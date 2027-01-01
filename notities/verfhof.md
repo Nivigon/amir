@@ -58,8 +58,8 @@ het spel zelf niet), de functies beginnen met `vh`. De haven (Stad 27, `notities
   schacht boven de muur uitsteekt; hij schiet daar niet los en is geen opstapje.
 - **De grote tempel (01-01-2027).** `verfhof.tempel: 'drie'` zet `VERFHOF` op `VERFHOF_DRIE`: dezelfde hof, met een hoge koepel en een kleine aan elke kant (5,93 bij
   6,76 Amir, was 3,17 bij 4,85). De poort is precies even groot gebleven en staat 0,99 Amir verder naar rechts; de zon, de vuurschalen, de schaduw en de waslijn gaan mee.
-  Aan in Stad 24, en dus ook in Stad 29 (een kopie). Co-op, The Broken Tower, The Dye Market, het Duel en Stad 26 houden de gewone tempel tot Tom de nieuwe daar wil: dan
-  het veld in dat level zetten, en in `MP_COOP_LEVEL` de regel met `verfOud` weghalen (de kruik en de vrouw schoven in Stad 24 opzij). De plaat komt uit bestaande art,
+  Aan in Stad 24, 26 en 29, in Co-op (`MP_COOP_LEVEL`, en daarmee The Broken Tower) en in The Dye Market (`GLOED_MARKT`), na Toms ja op 01-01-2027. Het Duel heeft het veld niet:
+  daar gaat de hof nooit open. De kruik (16,6) en de vrouw (15,65) op de brug staan rechts van de tempel. De plaat komt uit bestaande art,
   zonder Grok: `python3 design/stad/verfhof/bron/scripts/tempel_drie.py`, dat ook de maten print.
 - **Afwijkingen van het normbeeld:** de vloer van de hof, de brugrand, de zware pilaren en de plek van de putten (besluit van 26-12-2026); de lucht is de gewone blauwe dag van het spel (dieper van kleur), de verte schuift, de doeken bewegen en er is een
   rimpel op de verf. Er lopen mensen rond en er staat een wacht bij de poort; die staan niet op de norm.
