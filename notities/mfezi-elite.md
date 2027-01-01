@@ -32,8 +32,9 @@ Brinta (`updateBri`, `briRaak`, `briLijf`, `briTeken`), dus alle wapens raken ha
   haar over de straat (0,31 s, versnelt, met stof; Tom na het spelen: "een fractie sneller", was 0,62 en 0,39 s). Een leven en een flinke duw. Erover springen (hoger dan 0,17 Amir) of weglopen kan. Haar kant ligt na een derde van de waarschuwing vast.
   Daarna ligt ze 1,4 s open: ze blijft raakbaar en een treffer breekt haar herstel niet af. Pas 1,6 s later kan de volgende.
 - De volgorde en het tempo staan als rijen clipbeelden in `MFE.zwiep` (`tell`, `haal`, `terug`), niet in het vel. `punt` in `mfezi.json` is per beeld hoe ver haar staart naar voren ligt.
-- **Dreiging** (`mfeDreigStap`, `mfeDreigStoot`, `MFE.dreig`): een keer per gevecht, als ze voor haar laatste ronde (nog drie treffers) uit de grond komt. 3,5 s: ze rolt zich op, richt zich op tot ongeveer
+- **Dreiging** (`mfeDreigStap`, `mfeDreigStoot`, `MFE.dreig`): een keer per gevecht, als ze voor haar laatste ronde (nog drie treffers) uit de grond komt. 3,8 s: ze rolt zich op, richt zich op tot ongeveer
   een Amir, klapt haar kap open en sist, en schiet dan laag naar voren terug in haar kruiphouding. Elk beeld heeft zijn eigen duur: `tijd` (eindtijd, beeldnummer) en de drie stoten `stoot` staan bij `dreig` in `mfezi.json`.
+  Terwijl ze oprijst groeit ze (`mfeGroei`, `mfeMaat`, `groei` in `mfezi.json`) tot `MFE.dreig.groot` keer haar maat en wordt de straat donker (`donker`), dan houdt ze even stil, dan de klap; ze krimpt pas als ze naar voren schiet.
   Per stoot vallen er vier druppels om haar heen (`d.prik`, een half leven, geen plas) en vliegt er een langs de camera (`mfeCam`, `mfeCamTeken`, raakt niets; bij Simple graphics een in plaats van drie).
   Ze is dan raakbaar. Daarna `s.woest`: drie keer spuwen, de derde altijd anders dan de tweede, en bijna half zo korte pauzes (`woest`).
 - De extra beelden (`zwiep`, `dreig`) laadt alleen een level met `mfeTwee` (`mfeExtra`).

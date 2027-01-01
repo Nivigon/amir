@@ -77563,7 +77563,7 @@ const MFE = {
     haal: [[0.12, [53, 55, 57, 59, 61, 63, 65, 67, 69]], [0.19, [71, 73, 77, 81, 85, 87, 89, 91, 93, 95, 97, 99, 101, 103, 105, 107, 109]]],
     terug: [[0.42, [111, 113, 109, 107, 109, 111, 113, 109]], [0.42, [107, 105, 101, 97, 93, 91, 89, 87, 85, 81, 77, 73, 71]], [0.26, [69, 67, 65, 63, 61, 59, 57, 55, 53]], [0.28, [50, 24, 22, 20, 18, 16, 15, 14, 13, 12, 10]]] },
   // Test 2, de dreiging aan het begin van haar laatste ronde: op deze beelden stoot ze naar voren, met druppels om haar heen en langs de camera
-  dreig: { prik: [0.45, 0.8, 1.15, 1.5], baan: [{ a: [330, 205], e: [760, 1330], ra: 33, re: 330 }, { a: [-150, 150], e: [-720, 1250], ra: 36, re: 310 }, { a: [400, 95], e: [1230, 1300], ra: 27, re: 270 }], op: 0.34, hang: 0.12, duik: 0.3 }
+  dreig: { groot: 1.6, midden: -150, donker: 0.42, prik: [0.45, 0.8, 1.15, 1.5], baan: [{ a: [330, 205], e: [760, 1330], ra: 33, re: 330 }, { a: [-150, 150], e: [-720, 1250], ra: 36, re: 310 }, { a: [400, 95], e: [1230, 1300], ra: 27, re: 270 }], op: 0.34, hang: 0.12, duik: 0.3 }
 };
 const mfeStandaard = Object.assign({}, MFE.zet);
 try { const o = JSON.parse(localStorage.getItem(MFE.sleutel) || '{}'); for (const k in MFE.zet) if (Number.isFinite(o[k])) MFE.zet[k] = o[k]; } catch (e){}
@@ -77602,8 +77602,8 @@ function mfeLaad(){
     const vel = await createImageBitmap(await r.blob()); if (mfeImgs !== bank){ vel.close(); return; }
     if (k === 'gif'){ bank.gif = vel; return; }
     const a = mfeData.anims[k];
-    const cel = await Promise.all(a.kad.map(([x, y, w, h], i) => { const b = Math.max(1, Math.round(w * f)), o = Math.max(1, Math.round(h * f));
-      return createImageBitmap(vel, i % a.kol * a.cw + x, Math.floor(i / a.kol) * a.ch + y, w, h, f < 0.9 ? { resizeWidth: b, resizeHeight: o, resizeQuality: 'high' } : {}); }));
+    const cel = await Promise.all(a.kad.map(([x, y, w, h], i) => { const q = Math.min(1, k === 'dreig' ? f * MFE.dreig.groot : f), b = Math.max(1, Math.round(w * q)), o = Math.max(1, Math.round(h * q));
+      return createImageBitmap(vel, i % a.kol * a.cw + x, Math.floor(i / a.kol) * a.ch + y, w, h, q < 0.9 ? { resizeWidth: b, resizeHeight: o, resizeQuality: 'high' } : {}); }));
     vel.close(); if (mfeImgs === bank) bank[k] = cel; else for (const c of cel) c.close();
   };
   (async () => { for (const k of namen){ try { await pak(k); } catch (e){ laadMist(MFE.dir + k + '.webp'); } } })().then(() => { laadJsonOpen--; });
@@ -77628,8 +77628,13 @@ function mfeDoe(s, d){ s.doe = d; s.klok = 0; }
 function mfeKijk(s){ const d = playerX() - s.x; if (Math.abs(d) > 0.15 * reinaA()) s.face = Math.sign(d); }
 function mfeSpeel(s, dt, k = 1){ const a = mfeAn(s); s.t += dt * k; s.fr = Math.min(a.n - 1, Math.floor(s.t * a.fps)); return s.t * a.fps >= a.n; }
 function mfeLus(s, dt, k = 1){ const a = mfeAn(s); s.t += dt * k; s.fr = Math.floor(s.t * a.fps) % a.n; }
-function mfePlek(s, px){ const a = mfeAn(s); return s.x + s.face * (px + (a.dx ? a.dx[s.fr] : 0)) * mfeU() * reinaA(); }   // een punt uit haar tekening in de wereld
-function mfeBek(s){ const v = mfeAn(s).vak && mfeAn(s).vak[s.fr] || [0, 100, 200, 90, 160]; return [mfePlek(s, v[3]), v[4] * mfeU()]; }
+// Bij haar dreiging komt ze op je af: ze groeit terwijl ze oprijst en krimpt pas als ze naar voren schiet (Tom, 01-01-2027). g: 1 is haar gewone maat, om het midden van haar kronkel.
+function mfeGroei(s){ const r = s.doe === 'dreig' && mfeData && mfeAn(s).groei; if (!r) return 0; let i = r.findIndex(q => s.t < q[0]); if (i < 0) return 0; if (!i) return r[0][1];
+  const a = r[i - 1], b = r[i], k = (s.t - a[0]) / (b[0] - a[0]); return a[1] + (b[1] - a[1]) * k * k * (3 - 2 * k); }
+function mfeMaat(s){ return 1 + (MFE.dreig.groot - 1) * mfeGroei(s); }
+function mfePx(s, px){ const g = mfeMaat(s), m = MFE.dreig.midden; return g === 1 ? px : m + (px - m) * g; }
+function mfePlek(s, px){ const a = mfeAn(s); return s.x + s.face * mfePx(s, px + (a.dx ? a.dx[s.fr] : 0)) * mfeU() * reinaA(); }   // een punt uit haar tekening in de wereld
+function mfeBek(s){ const v = mfeAn(s).vak && mfeAn(s).vak[s.fr] || [0, 100, 200, 90, 160]; return [mfePlek(s, v[3]), v[4] * mfeU() * mfeMaat(s)]; }
 function mfeStap(s, dt, plats, cliff){
   reiPl = plats; reiCl = cliff;
   for (const k of ['flash', 'inv']) if (s[k] > 0) s[k] = Math.max(0, s[k] - dt);
@@ -77725,7 +77730,8 @@ function mfeDreigStap(s, dt){                        // ze richt zich op, sist e
   if (!q){ mfeZet(s, 'stop'); mfeDoe(s, 'stop'); }   // terug in haar kruiphouding, oprichten en spuwen
 }
 function mfeDreigStoot(s, nr){
-  const [x, h] = mfeBek(s), D = MFE.dreig, A = reinaA(); mfeKlink(nr ? 'spuw' : 'sis', 0.8); shake = Math.max(shake, 0.08);
+  const [x, h] = mfeBek(s), D = MFE.dreig, A = reinaA(); mfeKlink(nr ? 'spuw' : 'sis', 0.8); shake = Math.max(shake, nr ? 0.1 : 0.32);
+  if (!nr){ hitstop = Math.max(hitstop, 0.09); mfeGrondUit(mfePlek(s, D.midden), s.base, 26, 1.7); }   // de klap: het beeld hapert, het stof vliegt op
   D.prik.forEach((ver, i) => { const T = 0.62 + 0.09 * i + 0.05 * nr, g = 4.2, kant = (i + nr) % 4 === 3 ? -1 : 1, naar = s.x + s.face * kant * (ver + 0.12 * (nr - 1)) * A;
     mfeDrup.push({ x, h, base: s.base, vx: (naar - x) / A / T, vh: (g * T * T / 2 - h) / T, g, m: 0.042 + 0.008 * (i % 2), f: ['vlieg', 'draad', 'rafel', 'vlieg'][i], prik: true, t: 0, spoor: [] }); });
   mfeSpetter(x, h, s.base, CB_AAN ? 5 : 12, s.face * 1.6, 0.9);
@@ -77789,8 +77795,8 @@ function mfeRaak(s, soort, schade = 1){
 function mfeLijf(s, scale){                          // haar opgerichte hals en kop, ruim genoeg voor een worp van ver; dx: hoe ver dat vak voor haar ankerpunt ligt
   const S = CHAR_H * scale, u = mfeU() * S, a = mfeData && mfeAn(s), v = a && a.vak && a.vak[s.fr];
   if (!v) return { half: 0.35 * S, h: 0.75 * S, los: 0, balk: (0.8 + MFE.balk) * S, dx: 0 };
-  const l = Math.min(v[0], -40), r = v[1] + 6;
-  return { half: (r - l) / 2 * u, h: v[2] * u + 0.2 * S, los: 0, balk: Math.max(v[2] * u, 0.75 * u / mfeU()) + MFE.balk * S, dx: s.face * ((l + r) / 2 + (a.dx ? a.dx[s.fr] : 0)) * u };
+  const g = mfeMaat(s), l = mfePx(s, Math.min(v[0], -40)), r = mfePx(s, v[1] + 6), hg = v[2] * g;
+  return { half: (r - l) / 2 * u, h: hg * u + 0.2 * S, los: 0, balk: Math.max(hg * u, 0.75 * u / mfeU()) + MFE.balk * S, dx: s.face * ((l + r) / 2 + (a.dx ? a.dx[s.fr] : 0)) * u };
 }
 // ---- het gif, de plassen en de grond ----
 function mfeSpetter(x, h, base, n, vx, vh){ for (let i = 0; i < n; i++) mfeSpat.push({ x: x + (Math.random() - 0.5) * 8, h, base, vx: vx * (0.3 + Math.random()), vh: vh * (0.4 + Math.random()) + Math.random() * 0.5, t: 0, l: 0.2 + Math.random() * 0.25, m: 0.007 + Math.random() * 0.009 }); }
@@ -77841,6 +77847,8 @@ function mfeGif(n, x, y, b, h, al, k = 1){ const g = mfeData.gif[n]; if (al <= 0
 function mfeGrondTeken(groundY, scale, cx){          // onder Amir: het gat, de bobbel en de plassen
   if (!mfeGifKlaar()) return;
   const S = CHAR_H * scale, op = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
+  const dreigt = reinieren.find(s => s.br === 'mfezi' && s.doe === 'dreig');   // de straat wordt donker, zij en Amir niet
+  if (dreigt){ const al = Math.min(1, mfeGroei(dreigt)) * MFE.dreig.donker; if (al > 0.01){ ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = al; ctx.fillStyle = '#0c0712'; ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height); ctx.restore(); } }
   for (const s of reinieren){
     if (s.br !== 'mfezi') continue;
     const x = cx + (s.gatX - world), y = groundY - s.base * scale, u = mfeU() * S;
@@ -77925,7 +77933,9 @@ function mfeTeken(s, x, voeten, alpha, scale){
     ctx.save(); ctx.translate(px, voeten); ctx.rotate(w); mfeCel('pot', 0, -mfeData.anims.kruik.pot * u * (s.potKant || 1), 0, s.potKant || 1, scale, 0); ctx.restore();
   } else s.potKant = s.face;
   if (s.anim === 'pot') return;
-  ctx.save(); ctx.globalAlpha *= alpha; mfeCel(s.anim, s.fr, x, voeten, s.face, scale, s.flash); ctx.restore();
+  ctx.save(); ctx.globalAlpha *= alpha; const g = mfeMaat(s);
+  if (g !== 1){ const m = s.face * MFE.dreig.midden * u; ctx.translate(x + m, voeten); ctx.scale(g, g); ctx.translate(-x - m, -voeten); }
+  mfeCel(s.anim, s.fr, x, voeten, s.face, scale, s.flash); ctx.restore();
 }
 // ---- Martine (codenaam), de gifvrouw: de quest als minimal viable product, alleen voor de designer (MT) ----
 // Een slangenvrouw met een bronzen halfmasker en de slang Nyoka om haar nek, in een donkere kelder vol groene gifmist
