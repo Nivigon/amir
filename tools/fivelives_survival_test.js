@@ -55,7 +55,7 @@ let mis = 0; const zeg = (ok, t, u) => { if (!ok) mis++; console.log((ok ? 'OK  
     zeg(await ev(() => Object.values(put).every(n => n >= 2) && Object.keys(put).length >= 5), 'uit de put komen er altijd twee of meer, in de meeste rondes'); await ev(() => clearInterval(mI));
   }
   if (d(4)){                                       // echt vechten: steken geeft score en goud, en na game over begint Shift+O weer boven op de takel
-    await ev(() => { godMode = false; lives = 3; pvp.coop.ronde = 1; pvp.coop.fase = 'wacht'; pvp.coop.klok = 0.3; }); const t0 = Date.now();
+    await ev(() => { pvp.regels.coop.winkelNa = 99; godMode = false; lives = 3; pvp.coop.ronde = 1; pvp.coop.fase = 'wacht'; pvp.coop.klok = 0.3; }); const t0 = Date.now();
     while (Date.now() - t0 < 45000 && !(await ev(() => dead || pvp.coop.score > 0 && pvp.coop.ronde > 2))){ await ev(() => { const v = flVijanden().filter(mpcLeeft).sort((a, b) => Math.abs(a.x - world) - Math.abs(b.x - world))[0]; if (v){ facing = v.x < world ? -1 : 1; if (!v.schT) v.hp = Math.min(v.hp, 1); } lives = Math.max(lives, 2); }); await p.keyboard.press('Space'); await wacht(330); }
     zeg(await ev(() => pvp.coop.score > 0 && pvp.coop.goud > 0), 'een gevecht geeft score en goud', await ev(() => [pvp.coop.ronde, pvp.coop.score, pvp.coop.goud])); await plaat('6_vecht');
     for (let i = 0; i < 30 && !(await ev(() => dead)); i++){ await ev(() => { lives = 1; invuln = 0; hurtPlayer(true); }); await wacht(300); } zeg(await tot(() => pvp.coop.fase === 'uit', 15000), 'dood is game over'); await wacht(800); await plaat('7_eind');
