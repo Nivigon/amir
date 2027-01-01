@@ -33,15 +33,17 @@ watermolen (het rad draait door een gleuf in de kade), en rechts weer een rechte
 - **De muur rechts** (`hvWalRechts`) is dezelfde muur, gespiegeld om `HAVEN.wal.spiegel`, met zijn eigen rode kist, luifel en deur (`hvDeur[1]`). De kade loopt er tot de hoek overheen, en je springt er van de luifel doorheen omhoog.
   De geheime ruimte ligt achter de muur van de kade en is gelijk gebleven.
 - **De watergleuf** (`HAVEN.goot`, `hvGoot`) is de goot van The Dye Yard op x 28,62. Alleen daar ga je met twee keer omlaag door de kade.
-- **De vloer van het dek naar de kade** (`HAVEN.rand.lijn`, Tom, 1-1-2027): rechts loopt een vloer door, van het dek (a 19,6) over de schuine planken van het achterdek en het gebogen eind van de kade naar de straat (a 24,1). `hvKadeZak(a)`
-  is de enige bron: de tekening (`hvKadeRand`), de planken in `boot.webp` (`LIJN` en `achterdek` in `tools/haven_bak.py`, dezelfde punten: verander je er een, bak dan opnieuw), de vloer van de vijanden (`vloerBij`) en die van Amir (`hvPlats`).
-  De lijn ligt overal boven de bovenrand van de boot. Zo staan alle voeten zichtbaar op de planken, zonder iets dat ervoor langs getekend wordt. Een onzichtbare helling door de steven en een stenen rand voor de voeten zijn allebei door Tom afgekeurd.
+- **De vloer van het dek naar de kade** (`HAVEN.rand.lijn`, Tom, 1-1-2027): rechts loopt een vloer door, van het dek (a 19,6) over het achterdek en het gebogen eind van de kade (vanaf a 22,42) naar de straat (a 24,4). `hvKadeZak(a)`
+  is de enige bron: de tekening (`hvKadeRand`), de vloer van de vijanden (`vloerBij`) en die van Amir (`hvPlats`).
+  De boot is de gewone boot, met zijn rand, touw en achtersteven. Alleen zakt de achterkant rechts tot 0,165 Amir (`ZAK` en `achterdek` in `tools/haven_bak.py`), en langs de hut loopt zijn eigen dek door tot aan het touw.
+  De lijn ligt overal net boven die bovenrand: verander je `ZAK`, pas dan `lijn` aan. Zo staan alle voeten zichtbaar op het dek, zonder iets dat ervoor langs getekend wordt.
+  Afgekeurd door Tom: een onzichtbare helling door de steven, een stenen rand voor de voeten, en losse schuine planken die boven de boot uitstaken.
   Amir volgt de lijn precies (`hvOpKade` in `vhVolg`); de treden alleen gaven stapjes van een paar punten en dat liep niet lekker (Tom, 31-12-2026). Zijn schaduw wordt er niet per trede afgeknipt.
-  `hvOpHelling` en `hvOpMax` zeggen de gewone looptests dat dit geen rand en geen wand is. Wie er neergaat kantelt met de planken mee (`hvLig`).
+  `hvOpHelling` en `hvOpMax` zeggen de gewone looptests dat dit geen rand en geen wand is. Wie er neergaat kantelt met de vloer mee (`hvLig`).
   De balen naast de deur (x 24,8) zijn een vloer: je kunt erop staan, maar de kade haal je er niet vanaf (Tom, 31-12-2026).
 - **Zwarte voorlaag** (`HAVEN.voor`, aan het eind van `hvVoor`): silhouetten van de spullen van de haven, met de schuif van `VHV.par`. Alleen bij de twee muren: losse palen midden voor de steiger lazen als zwarte stompen.
 - **De rand van het level** (`rand`) telt in pixels, de haven in Amir: op een groot scherm hield `rand: 2000` hem rechts tegen. Nu 6000; `loop` is de echte grens.
-- **De boot.** Aan dek (`hvAanDek`) komt de zijkant van de boot voor zijn voeten langs (`boot_voor`, in `hvVoor`), het meest bij de boeg. Op de schuine planken niet.
+- **De boot.** Aan dek (`hvAanDek`) komt de zijkant van de boot voor zijn voeten langs (`boot_voor`, in `hvVoor`), het meest bij de boeg. Op het achterdek rechts niet.
   Links is het de gewone boot, met een hoge boeg. Lopend houdt die Amir tegen (`HAVEN.dicht`), springend kom je eroverheen als je voeten boven de punt uit zijn (`punt`). Rechts loop je zo de kade op en terug.
   Een creme pijltje (`HV_PIJL`, `hvPijlTeken`, dezelfde als bij de luifel van The Raid: `raidPijlVorm`) wijst waar je landt: links bij de boeg, rechts op de kade. Het komt op als Amir in de buurt van die kant is, en gaat weg als daar een vijand staat.
   De blauwe kist onder de boeg is de opstap terug aan boord. De voorkant is dicht: twee keer omlaag doet op het dek niets, Tom wil dat niet in een gevecht.

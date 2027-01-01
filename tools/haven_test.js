@@ -266,7 +266,7 @@ async function overloop(){
     zeg(r.n > 8 && !r.los && r.ernaast < 6, 'de vloer van dek naar kade ' + naam + ': voeten op de lijn', r);
   }
   // elke soort loopt van de kade het dek op en terug, en slaat onderweg: in elk beeld staat hij precies op de vloer (ook in een uitval of een duw)
-  for (const k of ['bandiet', 'chaser', 'schildman', 'hyena']) for (const [naam, a, y, ax, ay] of [['in', 24, 0.21, 20.4, 0.87], ['uit', 19.5, 0.93, 23.3, 0.3]]){
+  for (const k of ['bandiet', 'chaser', 'schildman', 'hyena']) for (const [naam, a, y, ax, ay] of [['in', 24.5, 0.21, 20.4, 0.87], ['uit', 19.5, 0.93, 23.3, 0.3]]){
     await g.zet(ax, ay, naam === 'in' ? 1 : -1); await p.evaluate(([k, a, y]) => { pzOnst = true; hvVijand(null); hvVijand(k); const s = window.V = [...bandieten, ...schildmannen, ...hyenas][0]; s.x = vhX(a - HAVEN.nul); s.base = hvYH(y); window.S = []; window.sAan = true;
       const f = () => { const a = vhA(s.x) + HAVEN.nul; S.push([a, s.air > 0 ? 0 : Math.abs((s.base || 0) - hvKadeH(a)), s.state]); if (sAan) requestAnimationFrame(f); }; f(); }, [k, a, y]);
     const ok = await p.waitForFunction(d => d ? vhA(V.x) + HAVEN.nul < 21.8 : vhA(V.x) + HAVEN.nul > 22, naam === 'in', { timeout: 15000, polling: 50 }).then(() => true, () => false); await p.waitForTimeout(1200);
