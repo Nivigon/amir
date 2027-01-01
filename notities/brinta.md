@@ -24,9 +24,9 @@ N'dondo leest je, Reinier zet druk, zij verdeelt je aandacht: zijzelf of haar sl
 
 ## Wat nog voorlopig is
 
-- **Haar beelden** zijn schermopnames van de Grok-clips, met het brandijzer in code erop. De originele clips moeten nog opgehaald worden (regel 18): uitval
-  `5a7f210c-ba89-4a53-a0fd-70d4faa13452`, herstel `d9cea322-93a1-48fe-8239-2c72a1d8bf0b`, ren `41d1fe1e-3bf9-4ac4-9558-03714d6ff98a`. Ze zijn uitgesneden
-  met `bouw/export.py` in de projectmap `brinta/dierenhandelaar/`.
+- **Haar beelden** komen uit de originele Grok-clips in `enemies/brinta/bron/` (Tom, 01-01-2027: "ik wil wel scherpte hebben in beelden"), met het brandijzer in code erop. Eerst waren het schermopnames, en die waren zacht.
+  De loop (`l_`) is helemaal uit het origineel gesneden, in een keer op maat. Bij de andere beelden bleven plek, maat, kleur en brandijzer gelijk en zijn de fijne lijnen uit de clip overgezet: `bouw/scherp/reg.py` zoekt bij elk beeld
+  het clipbeeld, `scherp.py` zet de lijnen over, `meet.py` meet de scherpte (projectmap `brinta/dierenhandelaar/`). Snijd je iets opnieuw, neem dan het origineel en maak het niet nog eens scherper.
 - **Gooien, bukken (in Test 1), geraakt en dood** lenen beelden van de uitval, met wat kantelen in code. De zak is het plaatje van de Sack o' Fangs.
 - **De slang** is de zandslang, omgekleurd naar haar eigen ontwerp (de stekeladder, geparkeerd): `python3 tools/slang_kleur.py brinta`.
 - **Haar stem** is die van Reina, lager afgespeeld.
@@ -86,10 +86,13 @@ Wijzig je een tijd in `brinta.json` of `brinta2.json`, kijk dan of `BRI_TEMPO` d
   tot ze weer in haar vechthouding staat; ze stapt nooit terug en komt in totaal 1,74 Amir vooruit. Tom wilde hem rustiger dan het richtgetal van regel 23. De reeksen staan onder `stap` in `brinta2.json` (`anims.uitval`,
   `brand` en `los`, en `raak`) en gaan in `briAn` voor; `briStootReeks` en `briStootRaak` kiezen de stoot van het level. De beelden (`d_`, `p_`, `g_`, `h_`) laadt alleen Test 3.
 - Tijdens het branden blijft ze in die uitgestrekte houding: haar onderarm zakt (`g_60a`, `g_60b`, knipwerk) zodat het merk op zijn borst zit, en ze helt naar voren met beide voeten op de grond (`briLeunZet`).
-  Ruk je je los, dan volgt dezelfde overgang. Opnieuw uitsnijden: `bouw/stap.py`, `stap_uit.py` en dan `export5.py` in de projectmap. Ook dit zijn schermopnames; de originelen komen later in `bron/`.
+  Ruk je je los, dan volgt dezelfde overgang. Opnieuw uitsnijden: `bouw/stap.py`, `stap_uit.py` en dan `export5.py` in de projectmap.
 - **Het lopen** (Tom, 01-01-2027: "lopen ziet er clunky uit soms"): de ren zelf was goed, het aansturen niet. Ze draaide elk beeld heen en weer als ze afstand had genomen maar nog niet mocht stormen (in `briBrein2` hersteld,
   ook voor Test 2), rende stukjes van 0,05 tot 0,15 s, en ging zonder overgang van stilstaan naar sprinten. Nu in Test 3: een pas om te starten (`aanzet`) en een om te stoppen (`rem`, `briRem`), ze komt op gang, en ze begint pas
   te lopen als je 0,6 Amir buiten haar wachtafstand staat. Staat ze stil en sta je net te ver, dan reikt haar stoot tot 0,3 Amir verder in plaats van een paar beelden te rennen. De beelden komen uit de doorstap, geen nieuw Grok-werk.
+- **De dreigende loop** (`sluip`, Tom, 01-01-2027: "hadden we al dreigend lopen? als in langzamer lopen"): dichtbij komt ze langzaam en laag op je af, 0,7 Amir per seconde. De eerste versie stampte (Tom: "bijna stamp voeten meh"): nu blijven haar voeten laag, deint haar hoofd half zoveel en is haar stap bijna stil. Sprinten doet ze pas vanaf 4,2 Amir
+  (`BRI.sluip`), en daar houdt ze bij 3,3 mee op (`briNader`). De beelden `l_` volgen de weg (`briSluipPas`), dus haar voeten glijden niet. Stoppen kan alleen op een beeld dat klopt (`briSluipStop`, `BRI_SLUIP`): een been in de lucht
+  zet ze eerst neer, en staat ze als in haar vechthouding, dan kan ze meteen toeslaan. Bouwen: `bouw/export6.py` bij de projectbestanden.
 - De schijnaanval zit nu na het stil hangen: anders verraadt dat hangen altijd de echte stoot.
 - Tijdens het hangen zakt ze nog iets naar achteren en trilt ze licht (`briSpan`).
 - De schuif `sneller` (0 tot 25%, alleen hier) versnelt alles van haar, ook de slangen en de zak in de lucht.
@@ -103,7 +106,7 @@ Ze staat nog niet in `KB.soorten`: wat alleen in het Test Lab staat hoort daar n
 
 ## Wat daarna komt
 
-1. De originele Grok-clips ophalen, na Toms goedkeuring (regel 18), en dan ook haar kleur gelijk trekken met het ontwerp: ze is in het spel te rood.
+1. Haar kleur gelijk trekken met het ontwerp: ze is in het spel te rood.
 2. Eigen animaties voor geraakt en dood, haar eigen slang en haar eigen stem.
 3. De robijn groter in het brandijzer (Tom, 31-12-2026: "nog nauwelijks zichtbaar", hoeft niet nu).
 4. Ideeen van Tom voor later: grotere of gekleurde zakken met een symbool.
