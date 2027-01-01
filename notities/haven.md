@@ -16,7 +16,7 @@
 
 ## Wat er staat, van links naar rechts
 
-De stadspoort met een wacht, een kraam, het pakhuis met een galerij, een rechte muur met een luifel en een opstapje omlaag, de lage steiger met de vrachtboot erachter, de kade met de
+De stadspoort (die met diepte, `POORT_DIEP` in notities/stad.md) met een wacht, een kraam, het pakhuis met een galerij, een rechte muur met een luifel en een opstapje omlaag, de lage steiger met de vrachtboot erachter, de kade met de
 watermolen (het rad draait door een gleuf in de kade), en rechts weer een rechte muur met een luifel, met een watergleuf in de kade.
 
 - **Hoogtes.** Drie loopvlakken: de galerij, de straat en de kade, en de steiger (net zo laag als de hofvloer van The Dye Yard). De steiger is
