@@ -111,6 +111,8 @@ Stad 26: Kofara, The Broken Tower (`STAD_26`): groot Kofara om doorheen te lopen
 
 Stad 27: Ishmul, The Harbour (`STAD_27`): de haven rechts van de Water Court, zonder vijanden: een lage steiger met een vrachtboot, een pakhuis met galerij en een watermolen waarvan je het water van binnen afzet (zie `notities/haven.md`).
 
+Stad 32: The Harbour, the crane (`STAD_32`): dezelfde haven met een hijskraan: met de knop Boat komt de boot, en de kraan zet vijanden op een laadplatform tegen de steiger of de kade (zie `notities/haven.md`).
+
 Stad 28: All the shops in a row (`STAD_28`): alle winkels van Duka en Bibi Shani naast elkaar, deur na deur: Ishmul, The Raid en Kofara. De kamers komen uit `STAD_23`, dus een wijziging daar geldt ook hier (zie `notities/kamers.md`).
 
 Stad 29: The cellar of Kofara (`STAD_29`): de hof van Stad 24, maar je begint onder aan de trap van de kelder, en die heeft het nieuwe beeld met de gesprekken en de rat (zie "De nieuwe kelder" in `notities/verfhof.md`). Stad 24 houdt de oude.
@@ -118,6 +120,8 @@ Stad 29: The cellar of Kofara (`STAD_29`): de hof van Stad 24, maar je begint on
 Stad 30: Bitter Medicine (`STAD_30`): groot Kofara van Stad 26 met de eerste quest. Bibi Shani staat op straat en vraagt je een slang te zoeken; ook het nieuwe Kill Book en questlog zie je hier (zie `notities/quests.md`).
 
 Stad 31: The cellar of the Water Court (`STAD_31`): de straat van Stad 21, maar je begint onder aan de trap van de waterkelder, met een deur naar Duka, een waterval achter drie bogen en een poort (zie "De waterkelder" in `notities/kelder-voor.md`).
+
+Stad 33: Five Lives (`STAD_33`): de onderwijk van Ishmul. Een takel brengt je van de straat naar een gewelf met drie looplagen, en een kuil; nu alleen om rond te lopen, zonder vijanden (zie `notities/fivelives.md`).
 
 ## Episode Baboon tests
 

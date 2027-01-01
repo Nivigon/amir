@@ -6,8 +6,8 @@ in het menu en midden in een level. Klein eronder staat de sneltoets: **T** (`NO
 cursor erin; de T zelf komt niet in de tekst. Typ wat je zag en druk **Enter**: verstuurd, het vak is dicht en je speelt verder (de T
 is dan even een groen vinkje). Shift+Enter is een nieuwe regel, Esc sluit zonder versturen (wat je typte blijft staan), Enter in een leeg vak sluit ook.
 **Bug** of **Improvement** kies je met de muis; hij onthoudt de laatste keuze. T was de enige vrije letter naast WASD en F; in de Level Maker
-blijft T testen, in een tekstvak is het een letter. Openen laat alle toetsen los (ook een vastgehouden F), zodat er niets blijft hangen; alleen de auto-run (N, Shift+N) rent door terwijl je typt, tot een treffer. Het level, de modus, de plek (`world`) en de schermmaat gaan vanzelf mee. Typen gaat niet
-naar het spel, en het spel loopt gewoon door. De toets komt binnen via `noteToets`, de eerste luisteraar van allemaal, zodat hij ook werkt op een scherm
+blijft T testen, in een tekstvak is het een letter. Openen laat alle toetsen los (ook een vastgehouden F), zodat er niets blijft hangen; alleen de auto-run (N, Shift+N) blijft aan: samen rent hij door terwijl je typt, tot een treffer, alleen gaat hij verder zodra het vak dicht is. Het level, de modus, de plek (`world`) en de schermmaat gaan vanzelf mee. Typen gaat niet
+naar het spel. Alleen spelend staat het spel zolang stil, samen loopt het door. De toets komt binnen via `noteToets`, de eerste luisteraar van allemaal, zodat hij ook werkt op een scherm
 dat zelf alle toetsen opvangt (het laadscherm van een straat, de les van Z); na het sluiten gaat de focus terug naar waar hij was. Links van het potloodje
 staat "Shift T: bugs and suggestions" (`#nottip`, niet op een smal scherm).
 
@@ -22,6 +22,25 @@ De foto is een JPEG van hooguit 1280 breed en een miljoen pixels (`NOTE.foto`), 
 **Amir screenshots** in de Drive van Tom en vult in de Sheet `foto` (de link) en `beeld` (het plaatje in de cel). De map is alleen voor Tom; Claude leest de foto
 via de link met de Drive-koppeling. Kent het script het veld `foto` nog niet, dan komt de tekst gewoon aan en zegt het vak de volgende keer dat de foto niet bewaard is.
 Past de wachtrij niet in localStorage (zonder verbinding), dan valt de oudste foto eraf en blijft de tekst.
+
+## De laatste 15 seconden erbij (`OPN`)
+
+Alleen voor de designer: het vinkje **Record my last 15 seconds** (onder Settings en in het pauzemenu, `.opnvink`, bewaard op het apparaat; staat
+eerst uit). Staat het aan, dan houdt het spel per getekend beeld bij wat er met Amir gebeurt: 24 getallen en woorden (`OPN.velden`: zijn plek in de
+wereld, de camera, waar hij op het scherm staat, welk frame, steek, duw, terugslag, toetsen, rekentijd, de twee dichtste vijanden) en een klein beeld
+van hem en wat eromheen staat. Shift+T zet de opname stil. Met de schuif kies je wanneer het was, met het beeld van dat moment erboven. Bij gewoon T
+staat hetzelfde in het vak, maar moet je **Send my last seconds** zelf aanzetten.
+
+Send stuurt twee dingen. De notitie krijgt 90 beelden rond het gekozen moment onder de schermafdruk (0 ms is het moment), en achter de tekst
+`[opname abc123, 3.3 s ervoor]`. Dat plaatje is groter dan een cel van de Sheet aankan, dus kijk via de link in `foto`. Alle cijfers gaan als regel
+met soort `opname` naar de tester-log, ingepakt in `extra`. Het tabblad **Opnames** haalt die regels daar met een formule uit (nieuwste bovenaan); aan
+het Apps Script verandert niets. Past het niet in een cel (`OPN.max`), dan vallen de beelden af die het verst van het moment liggen.
+
+Uitlezen: zet de cel `data` in een bestand en draai `python3 tools/opname_lees.py cel.txt --terug` (waar hij achteruit ging, in de wereld of op het
+scherm), of met `--van -1500 --tot 800` elk beeld rond het moment. Test: `node tools/opname_test.js`.
+
+**Op pauze** (1-1-2027): speel je alleen, dan staat het spel stil zolang het vak open is (`notePauze`), ook bij een tester en ook bij gewoon T. Samen
+loopt het door, want de host denkt voor iedereen.
 
 De notitie gaat als regel `{soort: 'notitie'}` naar dezelfde Apps Script als de tester-log (`TLOG.url`), die hem op het
 tabblad **Notities** van de Sheet "Amir testers log" zet met status `open`. Zonder verbinding wacht hij in localStorage
