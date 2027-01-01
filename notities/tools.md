@@ -168,6 +168,10 @@ meet de versies om en om, want een enkele ronde is vooral ruis.
 sandbox. De kooi breekt pas bij de derde, de stokken tellen niet, en zijn open moment duurt zo'n 1,42 s (`KOOI_DEUK`).
 Daarna de drukte (`KOOI_DRUKTE`): met drie bandieten om Amir wacht hij op afstand, met een over komt hij en slaat hij.
 
+## Quests: tools/quest_test.js
+
+`node tools/quest_test.js [map] [--deel quest|log]` (een halve minuut per deel): Bitter Medicine in Stad 30 van het ! tot de beloning, en het questlog, opgeven, de tabbladen van het Kill Book en of elke bladzijde past in beide talen.
+
 ## Het Kill Book: tools/killbook_test.js
 
 `node tools/killbook_test.js [--deel spel|menu|tel|stuk] [map]` (een minuut; `stuk` is de gescheurde bladzijde van Rainibe, van de kist tot de film en het Apps Script): de knoppen K, L en I met hun kaartjes, hooguit een scherm open, silhouet, kill en guide, de knikkerzak, elites

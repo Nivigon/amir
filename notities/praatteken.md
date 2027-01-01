@@ -30,6 +30,8 @@ eenheden (`praatWolkPad`, `praatStreepPad`), geschaald op de lengte van Amir.
   kopen (`shaniHandel`); wat ze zegt blijft in `kivWolk`, net als het wolkje boven haar deur (`shaniDeurTeken`).
   Zolang ze met het amulet bezig is (`shani.am`) staat het er niet: E doet dan niets (23-12-2026).
 
+- Wie een quest geeft (`qstTeken`, `notities/quests.md`): goud ! nieuw, grijs ? bezig, goud ? inleveren, drie puntjes alleen praten.
+
 ## "[E] Trade": bij wie verkoopt
 
 `praatEWolk(x, y, t, woord)` neemt een woord (standaard Talk). Tom, 20-12-2026: elke verkoper heeft hetzelfde teken,
