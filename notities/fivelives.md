@@ -1,10 +1,17 @@
-# Five Lives, de onderwijk van Ishmul (Stad 33)
+# Five Lives, de onderwijk van Ishmul (Stad 33 en 38)
 
-`FL`, `STAD_33`, level-veld `fiveLives: { x }`, `tools/fivelives_test.js`, platen in `design/stad/fivelives/`
+`FL`, `STAD_33`, `STAD_38`, level-veld `fiveLives: { x, plan }`, `tools/fivelives_test.js`, platen in `design/stad/fivelives/`
 
 Toms ontwerp "Onder de bogen" (01-01-2027): een gewelf onder de rijke straat, zo breed als een survival-map (22 Amir), met drie looplagen
 en zonder ladders met E. Nu alleen een testlevel, nog niet in Survival of Co-op.
 
+- **Twee versies.** `FL_1` is Stad 33, `FL_2` (`fiveLives.plan: 2`) is Stad 38, na Toms eerste rondgang (01-01-2027). `flLaadLevel` zet `FL` op het plan van het
+  level; `FL_2` neemt alles over wat er niet in staat. Anders in Stad 38: de twee hoge huizen zijn gewone huizen zonder looplaag ervoor en je staat achter de
+  kantelen (`FL.kantel`: die strook ligt over wie op het dak staat), de galerijen zijn korter, rechts ligt een strook vrije straat naast het huis, de ton is een
+  kist, de kelderdeur links zit in een eigen boog, en de kuil heeft een gemetselde rand. De platen staan in `ronde2/` (bakscript `plaat9.py`). Geen trap of hek
+  rechts: Tom vroeg ruimte, geen extra voorwerp.
+  Na zijn tweede rondgang: twee gelijke kisten zijn samen een laag en de balen staan erachterop als trede (`FL_2.dun`), het huis staat voor de galerij (het
+  dek loopt de muur in), en de dakrand ligt op de muur zelf, niet op de balkkoppen (`flVuurKnip` houdt vlammen binnen die rand).
 - **Verloop.** Je begint op straat, op de takel. Sta je erop, dan zakt hij na `takel.wacht` s door het luik naar beneden. De straat erboven
   (rivier, kademuur, dichte poort rechts) is de ingang, er wordt daar niet gevochten. In een gevecht gaat de takel niet naar de straat;
   de knop `Back to the street` laat hem dat wel doen (voor later, in de campagne).
@@ -18,7 +25,9 @@ en zonder ladders met E. Nu alleen een testlevel, nog niet in Survival of Co-op.
   (`flPlats`, `rijs: true`), eronder is hij de vloer van de kuil (`flVloer` in `terrainH` en `grondVloer`, en `vloerBij`).
 - **Het luik** sluit de kuil zodra de takel weg is. Gaat hij open terwijl je erop staat, dan val je op de takel en kom je mee naar boven: nooit de afgrond in.
   Een vijand die erin valt ook; een lijk verdwijnt mee in het donker.
-- **Camera** (`flCamY`): beneden staat het beeld stil in de hoogte, want alle drie de lagen passen erin. Pas op de takel gaat het mee.
+- **Camera** (`flCamY`): beneden staat het beeld stil in de hoogte als alle lagen erin passen. In een laag venster schuift het mee tot er `kijk.boven` Amir
+  ruimte boven zijn voeten is (Tom, 01-01-2027: zijn hoofd viel boven uit beeld). Op de takel gaat het helemaal mee. Hij kijkt naar `camFloor`, dus bij een sprong blijft het beeld staan.
+- **Geluid van de takel**: stopt zodra hij stilstaat (`flTakelStap`), want `takelGeluid` is een lus.
 - **Chaser** (`flKlimDoel`): vaste route per kant. Het gewone zoeken (`BAN_OP`) zag een opstapje vlak onder een galerij niet.
 - **Kelderdeur** links beneden: de deur naar de kelder van The Water Court. Nu alleen te zien.
 - **Nu alleen rondlopen** (Tom, 01-01-2027: "alleen nog voor me om in rond te lopen en verkennen"): er komen geen vijanden. Linksboven staan de takel uit de kuil en

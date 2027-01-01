@@ -1,6 +1,6 @@
 // De kloof (Stad 35, KLOOF): boven van rand tot rand over de hangbrug, de poort dicht en open, beneden heen en weer, de winkel met het balkon (je ziet de
 // tempel maar komt er niet af). Fouten in de console en 404's tellen mee. Zie notities/kloof.md.
-//   node tools/kloof_test.js               alles, of een deel: lopen, poort, balkon, leven
+//   node tools/kloof_test.js               alles, of een deel: lopen, poort, balkon, leven, winkel
 //   node tools/kloof_test.js foto <map>    schermbeelden
 const fs = require('fs'), path = require('path'), http = require('http'), { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..'), deel = process.argv[2] || 'alles', map = process.argv[3] || '.';
@@ -48,12 +48,27 @@ async function poort(){
   await g.zet(12.3, 'beneden'); await g.loop('ArrowRight', 12.5); await g.e(); w = await g.waar(); zeg(w.plek === 'boven' && Math.abs(w.h - 3.55) < 0.02, 'E bij de deur: weer boven op het dak', w);
   await g.stop();
 }
+// de winkel met Duka: de deur, langs de toonbank lopen, het winkelscherm, een speer tegen de muur, de ladder naar het balkon en weer terug
+async function winkel(){
+  const g = await start(), { p, K } = g, X = () => p.evaluate(() => { const b = kamerNu(); return b ? Math.round((world - b.X0) / b._u) : null; });
+  const zetX = x => p.evaluate(x => { world = kamerX(kamerNu(), x); ph = 0; pvh = 0; onGround = true; jump = null; }, x);
+  await g.zet(23.86); await p.waitForTimeout(300); await g.e(); let x = await X(); zeg(x > 370, 'E bij de winkeldeur: binnen', x);
+  zeg(await g.op(() => kamerBak && kamerBak.winkel_kloof && winkelKlaar() && winkelMan.w === kamerNu().winkel), 'de winkel en Duka zijn er');
+  await zetX(-60); await p.waitForTimeout(200); zeg(await p.evaluate(() => (binnenEBij() || {}).soort) === 'winkel', 'voor de toonbank: E is de winkel');
+  await K.press('e', { delay: 60 }); zeg(await g.op(() => winkelUIAan, null, 4000), 'het winkelscherm gaat open');
+  const k = await p.evaluate(() => ({ goud: typeof goud === 'number' ? goud : null })); await K.press('Escape', { delay: 60 }); zeg(await g.op(() => !winkelUIAan, null, 4000), 'en weer dicht', k);
+  await K.down('ArrowLeft'); await p.waitForTimeout(4500); await K.up('ArrowLeft'); await p.waitForTimeout(300); x = await X(); zeg(x < -370 && x > -480, 'langs de toonbank naar de linkermuur, niet erdoor', x);
+  await zetX(-306); await p.waitForTimeout(300); await g.e(); let w = await g.waar(); zeg(w.plek === 'balkon' && Math.abs(w.h - 1.52) < 0.02, 'E bij de ladder: op het balkon', w);
+  await g.e(); x = await X(); zeg(x < -280 && x > -330, 'E bij de deur van het balkon: terug in de winkel', x);
+  await zetX(420); await K.down('ArrowRight'); await g.op(() => !kamerNu(), null, 8000); await K.up('ArrowRight'); await g.op(() => !stadTrapFade); await p.waitForTimeout(400); w = await g.waar();
+  zeg(w.plek === 'boven' && Math.abs(w.a - 23.6) < 0.6 && Math.abs(w.h - 3.55) < 0.02, 'de deur uit: weer bij de brug', w);
+  await g.stop();
+}
 async function balkon(){
   const g = await start(), { p, K } = g;
-  await g.zet(23.86); await p.waitForTimeout(300); await g.e(); let w = await g.waar(); zeg(w.plek === 'balkon' && Math.abs(w.h - 1.52) < 0.02, 'E bij de winkel: door de kelder op het balkon', w);
+  await g.zet(21.86, 'balkon'); await p.waitForTimeout(300); let w = await g.waar();
   await K.down('ArrowLeft'); await p.waitForTimeout(1200); await K.press('ArrowUp', { delay: 80 }); await p.waitForTimeout(1200); await K.up('ArrowLeft'); await K.press('ArrowDown'); await K.press('ArrowDown'); await p.waitForTimeout(600);
   w = await g.waar(); zeg(w.plek === 'balkon' && Math.abs(w.h - 1.52) < 0.02, 'niet van het balkon af te springen', w);
-  await g.loop('ArrowRight', 21.95); await g.e(); w = await g.waar(); zeg(w.plek === 'boven' && Math.abs(w.a - 23.86) < 0.1, 'E bij de deur: terug in de straat', w);
   await g.stop();
 }
 async function leven(){
@@ -70,6 +85,8 @@ async function foto(){
   const g = await start(1920, 1080), { p } = g, alleen = (process.argv[4] || '').split(',').filter(Boolean);   // achter de map: alleen deze beelden (4,10)
   for (const [n, a, plek, kijk] of [['1_links', 4, 'boven', 1], ['2_brug', 10, 'boven', 1], ['3_poort', 12.3, 'boven', 1], ['4_brug_rechts', 18, 'boven', 1], ['5_winkel', 24, 'boven', 1], ['6_pas', 32.3, 'boven', 1], ['7_rechts', 40, 'boven', 1], ['8_beneden', 13.4, 'beneden', 1], ['9_tempel', 16, 'beneden', 1], ['10_balkon', 21.7, 'balkon', -1], ['11_open', 11.9, 'boven', 1]]){ if (alleen.length && !alleen.includes(n.split('_')[0])) continue;
     await g.zet(a, plek, kijk); if (n === '11_open') await p.evaluate(() => klPoortOm()); await p.waitForTimeout(n === '11_open' ? 2500 : 600); await p.screenshot({ path: path.join(map, n + '.jpg'), type: 'jpeg', quality: 90 }); }
+  for (const [n, X] of [['12_winkel_rechts', 190], ['13_winkel_links', -60], ['14_winkel_ladder', -306]]){ if (alleen.length && !alleen.includes(n.split('_')[0])) continue;
+    await p.evaluate(X => { world = kamerX(kamerId('kloof_winkel'), X); ph = 0; onGround = true; facing = -1; }, X); await g.op(() => kamerBak && kamerBak.winkel_kloof && winkelKlaar()); await p.waitForTimeout(2500); await p.screenshot({ path: path.join(map, n + '.jpg'), type: 'jpeg', quality: 90 }); }
   await g.stop();
 }
-(async () => { const D = { lopen, poort, balkon, leven }; if (deel === 'foto') await foto(); else if (deel === 'alles') await Promise.all(Object.values(D).map(f => f())); else await D[deel](); process.exit(mis ? 1 : 0); })();
+(async () => { const D = { lopen, poort, balkon, leven, winkel }; if (deel === 'foto') await foto(); else if (deel === 'alles') await Promise.all(Object.values(D).map(f => f())); else await D[deel](); process.exit(mis ? 1 : 0); })();

@@ -28,7 +28,9 @@ lijsten, een zon en speervechters in de muur gehouwen.
 - Vogels: `KOE.plek.kloof` (kl en y in de maten van de plaat): drie raven op en bij de gestrande huifkar, en een witte vogel bij de wachter of bij de bron. Ze vliegen op als Amir dichtbij komt.
 - Het geluid van de waterval: `klGeluid`, dezelfde opname als de waterkelder, zachter met de afstand en boven op het pad.
 - De stapel balen naast de winkel is een opstap (`KLOOF.balen`).
-- Het balkon bereik je door de winkel (E bij de deur, alsof je door de kelder gaat). Je ziet de tempel en kunt er niet af (`KLOOF.balkon`).
+- **De winkel** (`kloof_winkel`, `STAD_35.binnen`) is een kamer met diepte (`notities/kamers.md`). Voorlopig staat Duka er (Tom, 1-1-2027); later een eigen handelaar. Je loopt voor de toonbank langs (`winkel.vrij`), er is geen geheime achterkamer. De weegschaal en de deur met de ladder staan op een eigen plaat (`winkel_kloof.webp`, `KAMER.eigenPlaten`), gemaakt van de vuurpaal van de haven en de deur met het blauwe doek. Je begint met minstens 60 goud (`beursStart`) om iets te kunnen kopen.
+- Zolang Amir in de winkel is, is `KL.plek` `'winkel'` en tekent of klemt De kloof niets (`klBuiten`).
+- Het balkon bereik je met de ladder in de winkel (E); van het balkon brengt E je terug in de winkel. Je ziet de tempel en kunt er niet af (`KLOOF.balkon`).
 - De brug is een dunne vloer waarvan de hoogte meegaat met de plek van Amir (`klZak`); `stap` op die vloer laat hem de helling op lopen.
 - De camera zakt niet naar de bodem als je boven loopt (Tom); beneden staat hij iets hoger (`KLOOF.zak`), zodat de rand van de plaat net buiten beeld valt.
 - Platen: `klTeken` (de verte schuift trager, `verPar`) en `klVoorTeken` (touwen en leuning voor Amir langs). De waterval is dezelfde plaat, zakkend over elkaar.
@@ -40,8 +42,13 @@ In `design/stad/kloof/`, samengesteld uit bestaande art van het spel plus drie G
 
 ## Testen
 
-`node tools/kloof_test.js` (of een deel: `lopen`, `poort`, `balkon`, `leven`), en `node tools/kloof_test.js foto <map>` voor schermbeelden.
+`node tools/kloof_test.js` (of een deel: `lopen`, `poort`, `balkon`, `leven`, `winkel`), en `node tools/kloof_test.js foto <map>` voor schermbeelden.
 
 ## Nog niet
 
-De tempel in, de bandietenpas, de inrichting van de winkel (er moet te kopen zijn voor wie na een ronde in The Outskirts naar links gaat), handelaren, gesprekken en het boek, vijanden, Co-op, de overgang naar de buurlevels.
+De tempel in, de bandietenpas, een eigen handelaar en andere personages (Tom, 1-1-2027: later), gesprekken en het boek, vijanden, Co-op, de overgang naar de buurlevels.
+
+## Hoe zwaar
+
+Gemeten op 1-1-2027 zonder videokaart, dus alleen de verhouding telt: buiten ongeveer even zwaar als Port Sikitu (Stad 37) en iets zwaarder dan de Water Court, in de winkel lichter dan bij Duka in Ishmul (129 tegen 175 ms
+rekentijd per beeld daar). De mist eerst op een klein doek tekenen leverde niets op.

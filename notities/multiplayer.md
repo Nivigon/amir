@@ -956,7 +956,7 @@ zelf bleef zoals het was: gevels 0 tot 2 en hun indexen (deuren, fakkels, tonple
   castellum op 4830, de poort op 5850, `WC.poortX` 5650, `WC.rechts` 5870, `ARN_COOP.wcPoort` 5850 en `terug` 5300; het kind, de lopers en de dadelverkoper mee; sinds de tuin, zie hieronder, staan de poort en de wacht 1400 verder). De kraam kwam
   dichter bij het losse huis (1420), de dorpelinge op 1580. In het nieuwe stuk tussen het losse huis en de brug staat rechts
   tegen gevel 3 een aanbouw met de kelder van voren (`lv.kelderVoor`, `KVOOR`, zie `notities/kelder-voor.md`). De kelder is
-  dicht; alleen de designer gaat erin met E, naar de kamer `WC.kelder` (-27000 tot -29200), met een boogdeur naar de winkel van Duka (voor de toonbank). Stad 18 (`STAD_18`) heeft de oude maten nog.
+  dicht, behalve met het teken (en voor de designer); erachter ligt sinds 1-1-2027 de waterkelder (`WKEL`, `WC.kelder` is zijn midden), met een deur naar de winkel van Duka (voor de toonbank). Stad 18 (`STAD_18`) heeft de oude maten nog.
 - **De ommuurde tuin** (op verzoek, 19-12-2026, uit de proef Stad 22, zie "Stad 22: de ommuurde tuin" in `notities/stad.md`): tussen
   de castellum en de stadspoort de tuin in twee platen (`wh_tuin_diepte` en `wh_tuin`). De poort ging eerst 1400 verder
   (19-12-2026) en op verzoek (20-12-2026) weer 310 terug, zodat het stuk achterste muur tussen de castellum en de voorste

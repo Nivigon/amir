@@ -42,6 +42,7 @@ async function start(b, eigen, level, w, h){
       await p.evaluate(() => { window.G = []; window.RR = new Set(); const o = vhnSpeel; vhnSpeel = (n, a, v) => { G.push([n, +vhnS.t.toFixed(1)]); return o(n, a, v); }; const st = vhnStap; vhnStap = dt => { for (let i = 0; i < 4; i++) st(dt); if (vhnS.rat) RR.add(vhnS.rat.r); }; vhnS.wacht = 0; world = vhkX(7.6); ph = camFloor = 0; });
       await p.waitForFunction(() => vhnS.t > 9 && vhnS.t < 20, null, { timeout: 20000 });
       zeg(await p.evaluate(() => { world = vhkX(8.9); return vhkE(world, 0) === null; }), 'geen E bij Kivuli zolang Jalusi met hem praat');
+      zeg(await p.evaluate(() => { const E = vhkE(vhkX(8.4), 0); khekT = -1e9; if (!E || E.soort !== 'hekrammel' || !E.verstopt) return false; const w = world; world = vhkX(8.4); const ok = binnenE(); world = w; return ok && performance.now() - khekT < 200 && vhkNu(); }), 'E bij het valhek: het rammelt, zonder E in beeld');
       zeg(await p.evaluate(() => { world = vhkX(5.3); const e = vhkE(world, 0); return e && e.wie === 'jeradi'; }), 'wel E bij Jeradi');
       const f0 = await p.evaluate(() => filterTraagTot);
       await p.waitForFunction(() => vhnS.t < 0 && G.filter(g => g[0] !== 'rat').length >= 8, null, { timeout: 40000 });
