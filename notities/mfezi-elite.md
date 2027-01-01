@@ -60,7 +60,9 @@ opnieuw uit. Nagebootst met 4 GB: 15 keer uitpakken in 20 s (langste 78 ms) werd
 
 - **Kleur** (Tom, 1-1-2027): lijf 15 Tabak, gif Olie van Jeradi, ogen `#d4b411`. `tools/mfezi_kleur.py <amber> <uit>` kleurt haar amberkleurige vellen om; die staan in de
   projectmap `snake-oil/elite/kleur/amber`. Een nieuwe animatie maak je dus eerst in amber. De kop op de questkaart (`design/quests/mfezi.webp`) is een uitsnede uit het spel.
-- **Plas**: `plas.webp` is een lus van 24 beelden uit `tools/mfezi_plas.py` (getekend, geen Grok). `MFE.poel` zegt waar het midden ligt, `mfeGrondTeken` tekent hem.
+- **Plas**: drie vormen (`plas1.webp` tot `plas3.webp`: een brede plas, een lange veeg en een dubbele), elk een lus van 16 beelden uit `tools/mfezi_plas.py` (getekend, geen
+  Grok). `mfePlasLeg` kiest vorm, maat (`MFE.poel.maat`) en kant uit knikkerzakken; de maat telt ook voor waar hij pijn doet. Simple graphics laadt alleen de eerste vorm.
+- **Naam**: in het spel heet ze Gilded Spitter (`MFE.naam`). Het is een zeldzaam ras, geen uniek dier; de oude mensen noemen het mfezi, en zo heet ze in de code en de testlevels.
 - **Balk**: `mfeBalk` in plaats van de gewone balk: geel, met haar naam, twee giftanden en een streep per vlucht (`MFE.zet.per`). Wat ze net verloor blijft even licht staan.
 - **Licht**: `mfeLicht` kijkt of er een plas dichtbij ligt of dat ze gaat spuwen; `mfeCel` legt dat op haar beeld op een vast doek. Staat uit bij Simple graphics. Haar schaduw tekent `mfeTeken`.
 - **Druppels**: `mfeTandDrup` laat gif van haar tanden vallen. Alleen beeld, het raakt niets.
