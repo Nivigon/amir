@@ -652,6 +652,11 @@ Meet de levels van de arena van Ishmul en legt ze naast de rondes van Survival (
 simulatie, elke eenheid op zijn plek, de chaser over de richels en de bres, de schutter bij de bres, en de winkel. `node tools/mptest.js --arenakaart --spelers 2 --cb`
 doet hetzelfde met een gast erbij.
 
+## De winkels vooraf klaar: tools/kamer_klaar_test.js
+
+`node tools/kamer_klaar_test.js [--kaart dye|ishmul|raid]` (ruim een minuut): speelt solo Co-op, laat de browser de plaatjes vergeten en loopt na ronde 3 en 6
+bij Duka en Bibi Shani binnen. Alles moet klaarstaan, binnen wordt niets meer gemaakt en het eerste beeld blijft onder 250 ms. Zie "De kamers vooraf klaar" in `notities/kamers.md`.
+
 ## De camera in de lessen: tools/les_camera_test.js
 
 `node tools/les_camera_test.js [--shots map]` (ruim een minuut): in The First Hunt en The Spear staat de gids op elke wachtplek en Amir 500 tot
