@@ -128,6 +128,11 @@ keer in een andere kleur. Er waren vier gaten, allemaal nagemeten met `tools/kle
   hoort te zijn: anders staat het laadscherm voor iedereen vast.
 - Gaat er `KLEURMOET.vast` (20) s niets vooruit, dan vraagt hij alles wat ontbreekt opnieuw en komt `#laadvast` met **Try again**; na
   `KLEURMOET.toch` (2) keer ook **Play anyway**. Dan kleurt `NA_WARM` in het spel door, voor de outfits zonder tijdslimiet.
+- **De val houdt de poort niet dicht (`kleurLater`, 1-1-2027).** Tom stond in Kofara met een gekleurde speer-outfit vast op "2578 of 2624".
+  Nagebouwd: dat zijn precies de 46 kleurkaarten van de val (`NEER`, `neer_XX_zones.png`). `mkNeerTaak` vroeg ze pas als allerlaatste, en ze waren
+  verplicht. Nu laadt `mkSkinVoorladen` ze mee met de andere kaarten, en is de taak `later`: wachten op wat onderweg is, maar na de
+  herkansingen begint het spel en kleurt `NA_WARM` de val af, zonder tijdslimiet. Waarom ze bij Tom niet binnenkwamen is niet bewezen
+  (zijn verbinding, of GitHub Pages die bij veel bestanden snel achter elkaar een 429 geeft). Test: `tools/kleur_test.js --deel val`.
 - Torch: waren zijn vellen er niet op tijd, dan speelde hij met stokken. Nu wacht de poort daar ook op.
 - `kleurBij`: komt er tijdens het laden of spelen een outfit bij (iemand die terugkomt), dan gaan zijn frames alsnog in de rij.
 - **`KLEURMIS`** telt elk frame dat toch zonder outfit in beeld komt, met de naam in de console en als `kleurmis` in de regel van de tester-log.

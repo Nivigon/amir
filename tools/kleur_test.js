@@ -2,7 +2,7 @@
 // speelt even met de toetsen. Een frame zonder zijn outfit is FOUT. Ook met trage kaarten (de poort moet dicht blijven) en met
 // kaarten die niet binnenkomen (Try again, Play anyway).
 //
-//   node tools/kleur_test.js [--deel stok|tweede|speer|torch|sandbox|arena|gates|traag|vast] [--shots map]     Exitcode 1 bij een misser
+//   node tools/kleur_test.js [--deel stok|tweede|speer|torch|sandbox|arena|gates|traag|vast|val] [--shots map]     Exitcode 1 bij een misser
 //
 // Online (twee spelers, ook wie terugkomt) telt tools/mptest.js KLEURMIS in elk venster.
 const { chromium } = require('playwright');
@@ -106,6 +106,14 @@ srv.listen(0, async () => {
       const q = await open(); await q.evaluate(() => { Object.assign(LAAD, { max: 6, bak: 8, stil: 1, hard: 12, coopMin: 2 }); KLEURMOET.vast = 2; });
       await city(q, 'speer', 'mk3'); await q.waitForFunction(() => document.getElementById('laadtoch').style.display === '' && document.getElementById('laadvast').classList.contains('on')); await q.click('#laadtoch'); await klaar(q); await q.waitForTimeout(600);
       meld(await q.evaluate(() => KLEURMIS.n > 0 && NA_WARM.rij.some(t => t.moet)), 'Play anyway begint, telt het mee, en blijft kleuren'); dicht = null; await q.context().close();
+    },
+    val: async () => {                            // alleen de kleurkaarten van de val (NEER) komen niet: toch beginnen, zonder knop, en later alsnog op kleur
+      dicht = /\/neer\/neer_\d+_zones\.png/;
+      const p = await open(), stand = () => p.evaluate(() => { const C = mkLapCache.get(broekNu().id); return { val: neerBank.mk.length, kleur: neerBank.mk.filter(im => C && C.get(im)).length, rest: NA_WARM.rij.filter(t => t.later).length, poging: KLEURMOET.n }; });
+      await city(p, 'speer', 'mk3'); await klaar(p);
+      const a = await stand(); meld(a.poging === 0 && a.kleur === 0 && a.rest === a.val, 'de val zonder kaarten: het spel begint vanzelf, zonder Try again', a);
+      dicht = null; await p.waitForFunction(() => !NA_WARM.rij.some(t => t.later), null, { timeout: 90000 }).catch(() => {});
+      const b = await stand(); meld(b.kleur === b.val, 'en de val komt in het spel alsnog op kleur', b); await p.context().close();
     },
   };
   for (const [k, a, g] of [['sandbox', false, false], ['arena', true, false], ['gates', true, true]]) D[k] = async () => {
