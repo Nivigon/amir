@@ -17,6 +17,7 @@ let mis = 0; const zeg = (ok, naam, uit) => { if (!ok) mis++; console.log((ok ? 
   p.on('pageerror', e => fout.push(e.message)); p.on('response', r => { if (r.status() >= 400 && r.url().startsWith(eigen)) fout.push(r.status() + ' ' + r.url().slice(eigen.length)); });
   await p.goto(eigen + '/index.html'); await p.waitForFunction(() => typeof setLevel === 'function' && typeof STAD_33 !== 'undefined', null, { timeout: 60000 }); await p.waitForTimeout(800);
   await p.evaluate(() => { setLevel(STAD_LEVELS.findIndex(q => q.name.startsWith('Stad 33:')), STAD_LEVELS); beginPlay('medium'); });
+  const vecht = () => ev(() => { level.fiveLives.vechten = true; });
   const tot = (f, ms = 9000, a) => p.waitForFunction(f, a, { timeout: ms }).then(() => true, () => false), ev = (f, a) => p.evaluate(f, a), wacht = ms => p.waitForTimeout(ms);
   const zet = (a, h) => ev(([a, h]) => { world = flX(a); ph = camFloor = h * CHAR_H; pvh = 0; onGround = true; jump = null; camEase = null; camY = flCamY(nowScale(), viewZoom()); }, [a, h]);
   const leeg = () => ev(() => flKnop(null)), plek = () => ev(() => [+flA(world).toFixed(2), +(ph / CHAR_H).toFixed(2), onGround]);
@@ -43,6 +44,8 @@ let mis = 0; const zeg = (ok, naam, uit) => { if (!ok) mis++; console.log((ok ? 
     await zet(-1, 0); await K.down('ArrowLeft'); await wacht(900); await K.up('ArrowLeft'); zeg((await plek())[0] >= -2.01, 'de linkerrand houdt hem tegen', await plek());
     }
     if (d(2)){
+    await tot(() => flT.fase === 'onder' || flT.fase === 'vloer', 12000); await wacht(200);
+    zeg(await ev(() => { flKnop('bandiet'); flKnop('ronde'); return !flRonde && !flVijanden().length && flKnoppen.length === 2; }), 'alleen rondlopen: geen vijanden en geen rondes');
     await tot(() => flT.fase === 'vloer'); // het luik en de kuil
     await zet(7.5, 0); zeg(await tot(() => flT.fase === 'onder', 9000), 'de lege takel zakt de kuil in');
     zeg(await ev(() => flVloer(flX(10)) === 0 && !flT.gat), 'daarna ligt het luik dicht');
@@ -54,7 +57,7 @@ let mis = 0; const zeg = (ok, naam, uit) => { if (!ok) mis++; console.log((ok ? 
     await K.down('ArrowRight'); await wacht(1500); await K.up('ArrowRight'); zeg(Math.abs((await plek())[1] - 6.22) < 0.02, 'en daar loopt hij gewoon over straat', await plek());
     const f0 = await ev(() => filterTraagTot), fps = await ev(() => new Promise(o => { let n = 0; const t0 = performance.now(), f = () => { n++; performance.now() - t0 > 1200 ? o(Math.round(n / 1.2)) : requestAnimationFrame(f); }; f(); })); zeg(await ev(() => filterTraagTot) === f0, 'geen dure filters', fps + ' beelden per seconde hier');
     }
-    if (d(3)){
+    await vecht(); if (d(3)){
     await tot(() => flT.fase === 'vloer'); // de ingangen
     await zet(8, 0); const uit = await ev(() => Object.keys(FL.in).map(n => { const s = flMaak('bandiet', FL.in[n].a, FL.in[n].h); s.flN = n; return n; })); await wacht(700);
     zeg(await ev(() => bandieten.every(s => s.gjOpL || s.air > 0 || Math.abs(vloerBij(s.x, s.base) - s.base) < 3)), uit.length + ' ingangen, ieder op een vloer', await ev(() => bandieten.map(s => [s.flN, +flA(s.x).toFixed(1), +(s.base / CHAR_H).toFixed(2)].join(' ')))); await leeg();

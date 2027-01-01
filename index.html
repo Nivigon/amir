@@ -12943,7 +12943,7 @@ const STAD_33 = {
   tint: 'wit', lagen: 'stad_dag', start: -4000, rechtsWall: 4000,     // de randen houdt FL zelf (flStap)
   view: 0.8, hpBalk: true, zicht: true, sneak: true, camera: true, rand: true, speerInHand: true, slangEenKlap: true, hyOmkeer: true,
   vredig: true, geenEinde: true, dakRand: true, doorval: true,
-  fiveLives: { x: -6000 },
+  fiveLives: { x: -6000 },                          // vechten: true zet de vijanden en de rondes aan (nu alleen om rond te lopen, Tom, 01-01-2027)
   dierkooien: [ { x: -3000, maat: 'hoog', dier: 'hyena', doek: 'half', open: 'zegel', id: 'fl', deur: 'l' } ],
   stad: { paleis: 40000, seed: 1932, gevels: [], lucht: { wolken: true, vogels: 'wit', gloed: true } },
   rocks: [], gaps: [], ledges: [], village: [], npcs: [], water: [], thickets: [], props: [],
@@ -75556,6 +75556,7 @@ const FL = {
             ['hyena', 'takel', 'chaser', 'kruisboogbandiet', 'bandiet'], ['takel', 'schildman', 'hyena', 'chaser', 'kruisboogbandiet', 'takel'],
             ['chaser', 'takel', 'kruisboogbandiet', 'schildman', 'takel', 'hyena', 'chaser'] ],
   tussen: 1.6, rust: 4,                                         // s tussen twee vijanden, en tussen twee rondes
+  rondkijk: [['leeg', 'Lift from the pit'], ['boven', 'Back to the street']],   // zonder fiveLives.vechten: alleen rondlopen (Tom, 01-01-2027)
   knoppen: [['ronde', 'Start waves'], ['takel', 'Lift + 2 bandits'], ['bandiet', '+ Bandit'], ['chaser', '+ Chaser'], ['schildman', '+ Shield'], ['kruisboogbandiet', '+ Crossbow'], ['hyena', '+ Hyena (cage)'], ['boven', 'Back to the street'], [null, 'Clear']],
   volk: [ { d: 'waterdraagster/raid/idle/idle_', n: 25, ms: 83, h: [9, 366], ax: 190, m: 1.14, a: 6.05 }, { d: 'duka/idle/idle_', n: 73, ms: 60, h: [9, 348], ax: 124, m: 1.14, a: 4.75 },
           { d: 'dorpelinge/idle/idle_', n: 18, ms: 110, h: [10, 353], ax: 94, m: 1.12, a: 13.75 }, { d: 'dorpeling1/dorpelingidle/idle_', n: 12, van: 1, ms: 125, h: [6, 498], ax: 108, m: 1.14, a: 16.35, f: 1 },
@@ -75683,19 +75684,23 @@ function flRondeStap(dt){
 function flKnop(k){
   if (!flAan() || !running || !flT) return;
   if (k === null){ flRonde = null; flT.rij.length = 0; for (const q of MPC_LIJSTEN) q.l().length = 0; return; }
+  if (!level.fiveLives.vechten && k !== 'leeg' && k !== 'boven') return;
   if (k === 'boven'){ if (ph < 5 * CHAR_H){ flT.hijs = true; flashHint('Stand on the lift in the middle', 3000); } return; }
   if (ph > 5 * CHAR_H){ flashHint('First go down with the lift', 2500); return; }
   if (k === 'ronde'){ flRonde = flRonde ? null : { n: 0, i: 0, t: 0.5 }; return; }
+  if (k === 'leeg'){ if (!flT.rij.length && (flT.fase === 'onder' || flT.fase === 'weg')) flT.rij.push([]); return; }
   flKomt(k);
 }
+let flKnopVecht = null;
 function flKnopZet(){
+  const V = !!(flAan() && level.fiveLives.vechten); if (flKnoppen && flAan() && flKnopVecht !== V){ for (const b of flKnoppen) b.remove(); flKnoppen = null; }
   const zien = flAan() && running && !paused && !pvp;
   if (!flKnoppen){ if (!zien) return;
-    flKnoppen = FL.knoppen.map(([k, t], i) => { const b = document.createElement('button'); b.id = 'flknop' + i; b.textContent = t;
+    flKnopVecht = V; flKnoppen = (V ? FL.knoppen : FL.rondkijk).map(([k, t], i) => { const b = document.createElement('button'); b.id = 'flknop' + i; b.textContent = t;
       b.style.cssText = 'position:fixed;left:12px;top:' + (108 + i * 34) + 'px;z-index:30;padding:5px 12px;font:600 14px system-ui,sans-serif;color:#f4e6c8;background:rgba(40,28,18,0.82);border:1px solid #b8925a;border-radius:6px;cursor:pointer';
       b.addEventListener('click', e => { e.preventDefault(); b.blur(); flKnop(k); }); document.body.appendChild(b); return b; }); }
   for (const b of flKnoppen) b.style.display = zien ? '' : 'none';
-  if (zien){ const t = flRonde ? 'Stop waves' : 'Start waves'; if (flKnoppen[0].textContent !== t) flKnoppen[0].textContent = t; }
+  if (zien && V){ const t = flRonde ? 'Stop waves' : 'Start waves'; if (flKnoppen[0].textContent !== t) flKnoppen[0].textContent = t; }
 }
 // ---- per beeld: de start, de randen en de takel ----
 function flStap(dt){
@@ -112996,7 +113001,7 @@ function readLevel(txt){
            rotsgrens: o.rotsgrens ? { huis: Number(o.rotsgrens.huis) || 0, uit: Number(o.rotsgrens.uit) || 0, dicht: !!o.rotsgrens.dicht } : undefined,
            verfhof: o.verfhof ? { x: Number(o.verfhof.x), deur: VERFHOF.deuren[o.verfhof.deur] ? o.verfhof.deur : 'zon', ...(o.verfhof.tempel === 'drie' ? { tempel: 'drie' } : {}),
                                   ...(o.verfhof.kelder != null ? { kelder: Number(o.verfhof.kelder) } : {}), loop: o.verfhof.loop || VERFHOF.loop, ...(o.verfhof.start != null ? { start: Number(o.verfhof.start) } : {}), zicht: o.verfhof.zicht || VERFHOF.zicht, ...(o.verfhof.straat ? { straat: true } : {}), ...(o.verfhof.markt ? { markt: true, licht: Number(o.verfhof.licht) || 0 } : {}), ...(o.verfhof.nieuweKelder ? { nieuweKelder: o.verfhof.nieuweKelder, ...(o.verfhof.nieuweKelder === 'verhaal' ? { licht: 0 } : {}) } : {}), ...(o.verfhof.wand ? { wand: true } : {}), ...(o.verfhof.haven ? { haven: true } : {}) } : undefined,
-           fiveLives: o.fiveLives ? { x: Number(o.fiveLives.x) } : undefined,   // Five Lives (FL): de wereld-x van zijn nulpunt
+           fiveLives: o.fiveLives ? { x: Number(o.fiveLives.x), ...(o.fiveLives.vechten ? { vechten: true } : {}) } : undefined,   // Five Lives (FL): de wereld-x van zijn nulpunt
            // de arena van Co-op (ARN): {x}, het midden van de plaat (Stad 19)
            arenaPlaat: o.arenaPlaat ? { x: Number(o.arenaPlaat.x), ...(o.arenaPlaat.strook ? { strook: true } : {}), ...(o.arenaPlaat.leeg ? { leeg: true } : {}), ...(o.arenaPlaat.laag ? { laag: true } : {}),
              ...(o.arenaPlaat.tweeLaags ? { tweeLaags: { bres: [1, 2].includes(Number(o.arenaPlaat.tweeLaags.bres)) ? Number(o.arenaPlaat.tweeLaags.bres) : 'zak', puin: o.arenaPlaat.tweeLaags.puin !== false } } : {}) } : undefined,   // leeg: de lege arena (TUT_3)
