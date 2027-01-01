@@ -236,6 +236,10 @@ hetzelfde voor beelden die in het spel komen. Begonnen op 19-12-2026 (besluit va
 | 01-01-2027 | Grok Imagine (afbeelding) | smokkelvoorpost: de uitkijktoren | in `design/stad/smokkelpost/huizen_*.webp` en `toren_hek.webp`, origineel in `design/stad/smokkelpost/bron/` | 8c852801-b834-4dcd-93b5-90137efc722b (toren_grok) | Claude in Toms Grok |
 | 01-01-2027 | Grok Imagine (afbeelding) | smokkelvoorpost: het boothuis op bogen | in `design/stad/smokkelpost/huizen_*.webp`, origineel in `design/stad/smokkelpost/bron/` | 92576183-69bb-4c64-aeb5-e024a078fc77 (boothuis2_grok) | Claude in Toms Grok |
 | 01-01-2027 | Grok Imagine (afbeelding) | smokkelvoorpost: het winkeltje | in `design/stad/smokkelpost/huizen_*.webp`, origineel in `design/stad/smokkelpost/bron/` | 7d2ba030-3c63-4aee-bcfe-7cad033829c5 (winkel_grok) | Claude in Toms Grok |
+| 01-01-2027 | Grok Imagine (afbeelding) | De kloof: de tempel met de twee speervechters | in `design/stad/kloof/wereld_3.webp`, origineel in `design/stad/kloof/bron/` | 0f290991-958b-4d10-a20a-7fe3151070d3 (oudtempel_grok) | Claude in Toms Grok |
+| 01-01-2027 | Grok Imagine (afbeelding) | De kloof: de poort, de stenen deur met de zon en de toren | in `design/stad/kloof/wereld_2.webp` en `hek.webp`, origineel in `design/stad/kloof/bron/` | ad30240f-9834-4dfc-bcfd-a6b5dae17aad (oudtoren_grok) | Claude in Toms Grok |
+| 01-01-2027 | Grok Imagine (afbeelding) | De kloof: het balkon met de deur in de rotswand | in `design/stad/kloof/wereld_3.webp` en `wereld_4.webp`, origineel in `design/stad/kloof/bron/` | 9056790d-b48b-4286-95ee-de2efd2ad4fd (balkon_grok) | Claude in Toms Grok |
+| 01-01-2027 | Grok Imagine (afbeelding) | De kloof: de losse boomstam voor de bandietenpas | in `design/stad/kloof/wereld_5.webp`, origineel in `design/stad/kloof/bron/` | 9bd5a8f1-4898-4c84-90cb-f50bd85054a4 (boom_grok) | Claude in Toms Grok |
 
 ## Van voor 19-12-2026 (na te lopen)
 
