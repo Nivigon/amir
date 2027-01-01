@@ -112,6 +112,8 @@ def check_vondsten():
         if naam not in NA_VONDSTEN:
             fout.append(f'de tekenlus: {naam} komt na vondstenTeken, zo verdwijnt een vondst erachter. Zet decor '
                         'erboven; is het geen decor, zet de naam dan in NA_VONDSTEN (tools/docscheck.py)')
+    # een uitzondering: het kistje van Joyembe (voor = true) staat met opzet voor zijn lijk en de vijanden (Tom, 1-1-2027)
+    code = code.replace('drawKisten(groundY, scale, cx, true);', '')
     for naam in VONDSTEN:
         if len(re.findall(r'(?<!function )\b' + naam + r'\(', code)) != 1:
             fout.append(f'{naam} hoort precies een keer getekend te worden, in vondstenTeken')
