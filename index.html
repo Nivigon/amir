@@ -57308,8 +57308,9 @@ function kamerStap(){
 function kamerZet(b, groundY, scale){
   const M = KAMER, k = CHAR_H * scale / (M.EEN * M.SA), zoom = viewZoom(), yA = M.VY + M.VLOER * M.SA;
   ctx.translate(W / 2, groundY - yA * k); ctx.scale(k, k); ctx.translate(-M.VX, 0);
+  ctx.imageSmoothingQuality = 'medium';              // een doek wordt anders korrelig verkleind, een plaatje niet (KMV)
   const VW = W / zoom / k, top = yA - groundY / zoom / k, onder = yA + (H - groundY) / zoom / k;
-  kamerG = { b, K: b.kamer, I: kamerImgs, cam: (world - b.X0) / (k * M.SA), k, VW, links: M.VX - VW / 2, top: top - 40, onder: onder + 40, nu: performance.now() };
+  kamerG = { b, K: b.kamer, I: kmvPlaten || kamerImgs, cam: (world - b.X0) / (k * M.SA), k, VW, links: M.VX - VW / 2, top: top - 40, onder: onder + 40, nu: performance.now() };
   return kamerG;
 }
 // hoe hard een diepte met de camera meeschuift: op de looplijn net als Amir, ervoor en erachter KAMER.schuif van het echte verschil (een
@@ -57326,7 +57327,7 @@ function kamerKleur(b, f, deel = 1){
   const c = kamerDoek(b.naturalWidth / deel, b.naturalHeight / deel), q = c.getContext('2d');
   q.drawImage(b, 0, 0, c.width, c.height); q.globalCompositeOperation = 'source-in'; q.fillStyle = f; q.fillRect(0, 0, c.width, c.height); return c;
 }
-// eenmalig: de donkere en de bleke versie van de spullen, de schaduw van de balk en de zijmuren van een stadskamer
+// eenmalig: de schaduwen van de spullen en de balk, en de zijmuren van een stadskamer (de tinten per ding: kmvStuk)
 function kamerBakken(){
   if (kamerBak && !(kamerImgs.kofara_muur && !kamerBak.vlak.kof)) return true;
   const I = kamerImgs; if (!I || !KAMER.platen.every(n => imgReady(I[n])) || KAMER.kofaraPlaten.some(n => I[n] && !imgReady(I[n]))) return false;
@@ -57335,8 +57336,77 @@ function kamerBakken(){
   q = eind.getContext('2d'); q.drawImage(I.muur, -67, 0); q.fillStyle = 'rgba(40,28,22,.2)'; q.fillRect(0, 0, 452, 592); q.clearRect(210, 263, 172, 329);
   const kof = I.kofara_muur, mk = !!kof && imgReady(kof);
   if (mk) for (const [c, x, n] of [[kamerDoek(253, 592), 0, .3], [kamerDoek(452, 592), -67, .2]]){ q = c.getContext('2d'); q.drawImage(kof, x, 0); q.fillStyle = 'rgba(40,28,22,' + n + ')'; q.fillRect(0, 0, c.width, 592); if (x){ q.clearRect(210, 263, 172, 329); eind.kof = c; } else vlak.kof = c; }
-  kamerBak = { dk: kamerKleur(I.spul, '#1a110b'), wz: kamerKleur(I.spul, '#c2b6ae'), schaduw: kamerKleur(I.spul, '#1a110b', 8), balk: kamerKleur(I.balk, '#140b05'), vlak, eind, palen: {} };
+  kamerBak = { tint: true, schaduw: kamerKleur(I.spul, '#1a110b', 8), balk: kamerKleur(I.balk, '#140b05'), vlak, eind, palen: {} };
   return true;
+}
+// ---- de kamers vooraf klaar (KMV) ----
+// De spullen staan op grote verzamelplaten (winkel.webp, winkel2.webp, spul.webp). Die tekende de kamer rechtstreeks, en omdat de browser ze
+// tussen twee winkelbezoeken weer vergeet moest hij ze bij elke keer binnenlopen opnieuw klaarmaken: het spel stond 0,6 tot 1,3 seconde stil
+// (testlog 1-1-2027, Kofara). Nu krijgt elk ding dat in een kamer van dit level staat een eigen klein doek (kmvStuk, ook zijn donkere en bleke
+// tint), en elke plaat (wand, balk, dak) een doek op ware grootte (kmvPlaten, waar kamerG.I naar kijkt). kmvStap maakt ze een paar per beeld
+// zodra het level loopt, en tekent ze vlak voor en tijdens een winkelbezoek om de beurt op een beeldpunt linksboven, onder de lucht, zodat de
+// videokaart ze al heeft. Een nieuwe plaat of een nieuw ding gaat vanzelf mee: zet hem in KAMER.platen, winkelPlaten of kofaraPlaten, of in
+// KAMER_SPUL. Teken nooit rechtstreeks uit een verzamelplaat. Test: tools/kamer_klaar_test.js
+const KMV = { donker: '#1a110b', waas: '#c2b6ae', verzamel: ['spul', 'winkel', 'winkel2'], bak: 2, warm: 3,   // bak en warm: zoveel per beeld
+  deur: ['deurblad', 'gordijn', 'wandlap', 'vaag_hof', 'vaag_straat', 'straatgrond'],   // de deuren (kmDeur, kmHutDeur, kmDoorkijk) staan niet in spul
+  level: null, rij: [], doeken: [], i: 0 };
+let kmvPlaten = null;                          // naam: doek; wat nog niet klaar is valt terug op het plaatje in kamerImgs
+function kmvStuk(im, d, kleur = ''){           // ding d van verzamelplaat im als eigen doek, met kleur: alleen zijn vorm in die kleur
+  const M = im._kmv || (im._kmv = new Map()), sl = d.x + ',' + d.y + kleur; let c = M.get(sl); if (c) return c;
+  c = kamerDoek(d.w, d.u); const q = c.getContext('2d'); q.drawImage(im, d.x, d.y, d.w, d.u, 0, 0, d.w, d.u);
+  if (kleur){ q.globalCompositeOperation = 'source-in'; q.fillStyle = kleur; q.fillRect(0, 0, d.w, d.u); }
+  M.set(sl, c); return c;
+}
+function kmvPlaat(n){
+  if (!kmvPlaten) kmvPlaten = Object.create(kamerImgs);
+  if (Object.hasOwn(kmvPlaten, n)) return kmvPlaten[n];
+  const im = kamerImgs[n], c = kamerDoek(im.naturalWidth, im.naturalHeight); c.getContext('2d').drawImage(im, 0, 0);
+  c.naturalWidth = c.width; c.naturalHeight = c.height; return kmvPlaten[n] = c;   // de tekencode vraagt naar de maat van een plaatje
+}
+// wat de kamers van dit level nodig hebben, per bron bij elkaar: { n: de bron, d: het ding, kl: de tint }, zonder d de hele plaat
+function kmvLijst(lv){
+  const L = new Map(), erbij = (n, d, kl = '') => { if (n && kamerImgs[n]) L.set(n + (d ? d.x + ',' + d.y + kl : ''), { n, d, kl }); };
+  const kamers = ((lv && lv.binnen) || []).map(b => b.kamer).filter(Boolean); if (!kamers.length || !kamerImgs) return [];
+  const stad = kamers.filter(K => K.soort === 'stad'), kof = K => K.stijl === 'kofara', muur = kamers.some(K => K.muur != null);
+  const hut = new Set(), nodig = new Set(); for (const [k, [sn]] of Object.entries(KAMER.snede)){ hut.add(k).add(sn); if (kamers.some(K => K.soort === k)) nodig.add(k).add(sn); }
+  for (const n of [...KAMER.platen, ...KAMER.winkelPlaten, ...KAMER.kofaraPlaten]){
+    if (KMV.verzamel.includes(n) || (hut.has(n) && !nodig.has(n)) || (n === 'muur_open' && !muur)) continue;
+    if (KAMER.kofaraPlaten.includes('kofara_' + n) && !(n === 'muur' && muur) && !stad.some(K => !kof(K)) && !(n === 'dak_snede' && kamers.some(K => K.vloer))) continue;   // alle stadskamers hier zijn van Kofara
+    erbij(n);
+  }
+  for (const K of kamers) for (const k of [...(K.spul || []).map(o => o.k), ...(kamerHeeftWinkel(lv) ? KMV.deur : [])]){
+    const d = (kof(K) && KAMER_D[k + '_o']) || KAMER_D[k]; if (!d || d.s === 'plat' || d.s === 'muur' || !(d.w > 1)) continue;
+    const n = d.v || 'spul', raam = KAMER.raam[k]; erbij(n, d); if (raam){ for (const q of [K.avond && KAMER_D[k + '_n'], KAMER_D[k + '_l']]) if (q) erbij('spul', q); }
+    if (n !== 'winkel2' && d.s !== 'hangv' && !KMV.deur.includes(k)){ erbij(n, d, KMV.donker); erbij(n, d, KMV.waas); }
+  }
+  return [...L.values()].sort((a, b) => a.n < b.n ? -1 : a.n > b.n ? 1 : 0);
+}
+// een plaatje uitpakken buiten het spel om; true als het klaar is
+function kmvUit(im){
+  if (im._kmvUit === 2) return true;
+  if (!im._kmvUit){ im._kmvUit = 1; const ok = () => { im._kmvUit = 2; }; im.decode().then(ok, ok); }
+  return false;
+}
+function kmvStap(){                            // elk beeld, voor het tekenen (loop)
+  if (KMV.level !== level){ KMV.level = level; KMV.rij = kmvLijst(level); KMV.doeken = []; KMV.i = 0; }
+  const R = KMV.rij;
+  if (R.length){
+    const winkel = kamerHeeftWinkel(level), eerst = KMV.verzamel.map(n => kamerImgs[n]).filter(Boolean);
+    if (!kamerBak || (kamerImgs.kofara_muur && !kamerBak.vlak.kof) || (winkel && !kamerBak.winkel2)){   // de schaduwen en zijmuren
+      if (!eerst.every(imgReady) || !eerst.map(kmvUit).every(Boolean) || !kamerBakken() || (winkel && !kamerBakWinkel())) return;
+      for (const im of eerst) im._kmvUit = 0; return;
+    }
+    const n = R[0].n, im = kamerImgs[n]; if (!imgReady(im)){ R.push(R.shift()); return; }   // nog niet binnen: eerst de rest
+    if (!kmvUit(im)) return;
+    for (let i = 0; i < KMV.bak && R.length && R[0].n === n; i++){ const q = R.shift(); KMV.doeken.push(q.d ? kmvStuk(im, q.d, q.kl) : kmvPlaat(n)); }
+    if (!R.length || R[0].n !== n) im._kmvUit = 0;
+    return;
+  }
+  const D = KMV.doeken, C = pvp && pvp.coop; if (!D.length || kamerNu()) return;
+  if (C && C.fase !== 'naarWinkel' && C.fase !== 'winkel' && C.fase !== 'wacht') return;
+  const k = kamerK(); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.beginPath(); ctx.rect(0, 0, 1, 1); ctx.clip(); ctx.imageSmoothingQuality = 'medium';
+  for (let i = 0; i < KMV.warm; i++){ const c = D[KMV.i++ % D.length]; prooiDrawImage(c, 0, 0, c.width * k, c.height * k); }
+  ctx.restore();
 }
 // hangt iets op X aan het voorste stuk muur, of aan de achterwand
 const kmWand = X => kamerG.K.muur != null && Math.abs(X - kamerG.K.muur) < KAMER.BH ? KAMER.SV : KAMER.WD;
@@ -57372,7 +57442,7 @@ function kmZon(o, p){
     const f = i / 18, h = m(p.u * 0.9, vh, f);
     ctx.globalAlpha = a0 * (i === 18 ? 0.34 : 0.017);
     ctx.save(); ctx.transform(m(kw, kw * 1.12, f), 0, -0.9 * f * h / l.u, -h / l.u, m(p.x, vx, f), m(p.y - p.u / 2, vy, f));
-    ctx.drawImage(kamerG.I.spul, l.x, l.y, l.w, l.u, -l.w / 2, -l.u / 2, l.w, l.u); ctx.restore();
+    ctx.drawImage(kmvStuk(kamerImgs.spul, l), -l.w / 2, -l.u / 2, l.w, l.u); ctx.restore();
   }
   ctx.restore();
 }
@@ -57391,9 +57461,10 @@ function kmSpul(o){
   if (o.k === 'vloermat') return kmMat(o);
   if (o.k === 'rook') return kmRook(o);
   if (o.k === 'duka' && kamerG.b.winkel && kmDuka(kmPlek(o))) return;
-  const { I, K } = kamerG, vel = kmSoort(o.k).v; if (vel && !kamerBakWinkel()) return;
+  const { K } = kamerG, vel = kmSoort(o.k).v; if (vel && !kamerBakWinkel()) return;
   const B = vel ? kamerBak[vel] : kamerBak, p = kmPlek(o), { d, x, y, w, u } = p, raam = KAMER.raam[o.k], hang = d.s === 'hang' || d.s === 'hangv', a0 = ctx.globalAlpha;
   if (x + w < kamerG.links - 200 || x - w > kamerG.links + kamerG.VW + 200) return;
+  const bron = vel ? kamerImgs[vel] : kamerImgs.spul, ding = (q, al, kleur) => { ctx.globalAlpha = a0 * al; ctx.drawImage(kmvStuk(bron, q, kleur), -w / 2, -u, w, u); };   // een los stuk (KMV), nooit de hele verzamelplaat
   const zet = (b, q, al, deel = 1) => { ctx.globalAlpha = a0 * al; ctx.drawImage(b, q.x / deel, q.y / deel, q.w / deel, q.u / deel, -w / 2, -u, w, u); };
   if (raam && !K.avond && kmBuiten().zon){ ctx.globalAlpha = a0 * kmBuiten().zon; kmZon(o, p); ctx.globalAlpha = a0; }
   if (d.s === 'wand'){ if (!/^(nis|steen)/.test(o.k) && (!raam || o.k === 'luiken')){ ctx.save(); ctx.translate(x + 7, y + 9); if (o.f) ctx.scale(-1, 1); zet(B.schaduw, d, 0.38, 8); ctx.restore(); } }
@@ -57404,11 +57475,11 @@ function kmSpul(o){
     ctx.restore();
   }
   ctx.save(); ctx.translate(x, y); if (o.f) ctx.scale(-1, 1);
-  zet(vel ? I[vel] : I.spul, K.avond && raam ? KAMER_D[o.k + '_n'] : d, 1);
+  ding(K.avond && raam ? KAMER_D[o.k + '_n'] : d, 1);
   if (raam && kmBuiten().raam){ ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = a0; ctx.fillStyle = kmBuiten().raam; if (o.k === 'luiken') ctx.fillRect(-w / 2 + 102 / 365 * w, -u * 294 / 325, 163 / 365 * w, 262 / 325 * u); ctx.globalCompositeOperation = 'source-over'; }
-  if (d.s !== 'hangv' && B.dk){                // verder weg een warme waas, dichtbij donkerder
+  if (d.s !== 'hangv' && B.tint){                // verder weg een warme waas, dichtbij donkerder
     const ver = 0.55 * Math.max(0, 1 - (p.s - KAMER.WD) / (KAMER.SA - KAMER.WD)), don = 0.13 + (p.s > 2.75 ? Math.min(0.42, (p.s - 2.75) * 0.55) : 0) - ver * 0.12;
-    if (don > 0.01) zet(B.dk, d, don); if (ver > 0.03) zet(B.wz, d, ver * 0.3);
+    if (don > 0.01) ding(d, don, KMV.donker); if (ver > 0.03) ding(d, ver * 0.3, KMV.waas);
   }
   ctx.restore(); ctx.globalAlpha = a0;
 }
@@ -57473,7 +57544,7 @@ function kmBuiten(){
   return kamerG.K.licht ? t[kamerG.K.licht] : KM_BUITEN.dag.straat;   // een kamer zonder licht blijft zoals hij is
 }
 const kmKl = (k, al) => 'rgba(' + k + ',' + al + ')';
-const kmLos = (n, ...q) => { const d = KAMER_D[n]; ctx.drawImage(kamerG.I.winkel2, d.x, d.y, d.w, d.u, ...q); };
+const kmLos = (n, ...q) => { const d = KAMER_D[n]; ctx.drawImage(kmvStuk(kamerImgs.winkel2, d), ...q); };
 // wat je door een open deur ziet: een lichte, onscherpe gevel, de grond die doorloopt en het licht. gr: waar de grond begint
 function kmDoorkijk(x, top, w, onder, gr, h){
   const T = kmBuiten(), hof = kamerG.K.licht === 'hof', cc = T.d[1].match(/\w\w/g).map(v => parseInt(v, 16)).join();
@@ -57494,14 +57565,14 @@ function kmDeurGloed(m, y, w){                 // zacht schijnsel over het kozij
 // de deur aan het eind van een stadskamer: dicht, en open (kwNu.deur) als Amir erbij staat. a en b: de voet van het gat achter en voor
 function kmDeur(X, a, b, h0, h1, s0, s1, soort){
   const w = b[0] - a[0], x = a[0], o = kwNu.deur, T = kmBuiten(), I = kamerG.I; if (w < 1 || x > kamerG.links + kamerG.VW + 40 || !kamerBakWinkel()) return;
-  const rx = w * 0.2, doek = soort === 'doek', bl = KAMER_D[doek ? 'gordijn' : 'deurblad'], H0 = h0 / s0, th = doek ? 0 : o * Math.PI * 0.7, ds = (s1 - s0) * (doek ? 1 - 0.72 * o : 1), N = 110; let g;
+  const rx = w * 0.2, doek = soort === 'doek', bl = KAMER_D[doek ? 'gordijn' : 'deurblad'], H0 = h0 / s0, th = doek ? 0 : o * Math.PI * 0.7, ds = (s1 - s0) * (doek ? 1 - 0.72 * o : 1), N = 110, blad = kmvStuk(kamerImgs.winkel2, bl); let g;
   ctx.save(); ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.lineTo(b[0], b[1] - h1); ctx.lineTo(x, a[1] - h0); ctx.clip();
   if (o > 0) kmDoorkijk(x, Math.min(a[1] - h0, b[1] - h1) - 6, w, b[1], a[1] - h0 * 0.13, h0); else { ctx.fillStyle = '#1c120b'; ctx.fillRect(x, b[1] - h1 - 10, w, h1 + 20); }
   for (let n = 1, vx = null; n <= N + 1; n++){       // het blad, strook voor strook
     const t = (n - 1) / N, s = s0 + ds * t * Math.cos(th), xx = kmX(X + 82 * kamerG.K.plat * t * Math.sin(th), s) + rx, y = kmVoet(s), h = H0 * s;
     if (vx !== null && xx > vx){
       const br = Math.max(1.2, xx - vx + 0.9), f = th ? t : (1 / s0 - 1 / (s0 + (s1 - s0) * t)) / (1 / s0 - 1 / s1);
-      ctx.drawImage(I.winkel2, bl.x + Math.min(bl.w - 4, f * (bl.w - 4)), bl.y, 3, bl.u, vx, y - h, br, h);
+      ctx.drawImage(blad, Math.min(bl.w - 4, f * (bl.w - 4)), 0, 3, bl.u, vx, y - h, br, h);
       if (!doek){ ctx.fillStyle = 'rgba(20,10,4,' + (0.18 + 0.3 * Math.sin(th) * (1 - t * 0.6)) + ')'; ctx.fillRect(vx, y - h, Math.max(0.1, xx - vx), h); }
     }
     vx = xx;
@@ -57517,7 +57588,7 @@ function kmDeur(X, a, b, h0, h1, s0, s1, soort){
   ctx.globalAlpha *= o; ctx.globalCompositeOperation = 'screen'; g = ctx.createLinearGradient(x + rx * 0.35, 0, x + rx, 0); g.addColorStop(0, kmKl(T.k, 0)); g.addColorStop(1, kmKl(T.k, T.f * 0.9)); ctx.fillStyle = g; ctx.fillRect(x - 1, y, rx + 2, h); ctx.restore();
   g = ctx.createLinearGradient(0, a[1] - h0, 0, a[1] - h0 + 16); g.addColorStop(0, 'rgba(24,12,5,.6)'); g.addColorStop(1, 'rgba(24,12,5,0)'); ctx.fillStyle = g; ctx.fillRect(x, a[1] - h0 - 20, w, 40);
   ctx.beginPath(); ctx.moveTo(x, a[1] + 1); ctx.lineTo(b[0], b[1] + 1); ctx.lineTo(b[0], b[1] - 9); ctx.lineTo(x + rx, a[1] - 1); ctx.clip(); const D = KAMER_D.deurblad;
-  ctx.drawImage(I.winkel2, D.x + 120, D.y + 130, 200, 30, x, a[1] - 10, w, b[1] - a[1] + 14); ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = kmKl(T.k, T.f * 0.5 * o); ctx.fillRect(x, a[1] - 12, w, b[1] - a[1] + 20); ctx.restore();
+  ctx.drawImage(kmvStuk(kamerImgs.winkel2, D), 120, 130, 200, 30, x, a[1] - 10, w, b[1] - a[1] + 14); ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = kmKl(T.k, T.f * 0.5 * o); ctx.fillRect(x, a[1] - 12, w, b[1] - a[1] + 20); ctx.restore();
   kmDeurGloed(x + w * 0.75, a[1] - h0 * 0.5, w);
 }
 // de houten deur in de rechterboog van een hut: van voren, hij draait naar buiten open
@@ -57532,7 +57603,7 @@ function kmHutDeur(){
   boog(dik); ctx.clip();                       // binnen de dikte van de muur
   const b0 = w - 2 * dik; if (o > 0) kmDoorkijk(x + dik, y - h, b0, y, y - 26, h); else { ctx.fillStyle = '#1c120b'; ctx.fillRect(x, y - h, w, h); }
   const bw = b0 * (1 - 0.74 * o);              // het scharnier zit rechts
-  ctx.drawImage(kamerG.I.winkel2, D.x, D.y, D.w, D.u, x + w - dik - bw, y - h + dik - 2, bw, h - dik); ctx.fillStyle = 'rgba(20,10,4,' + (0.16 + 0.3 * o) + ')'; ctx.fillRect(x + w - dik - bw, y - h, bw, h);
+  ctx.drawImage(kmvStuk(kamerImgs.winkel2, D), x + w - dik - bw, y - h + dik - 2, bw, h - dik); ctx.fillStyle = 'rgba(20,10,4,' + (0.16 + 0.3 * o) + ')'; ctx.fillRect(x + w - dik - bw, y - h, bw, h);
   if (o < 0.02){ ctx.fillStyle = 'rgba(' + T.kier + ')'; ctx.fillRect(x + dik, y - 3.5, b0, 2.5); }
   g = ctx.createLinearGradient(0, y - h, 0, y - h + 70); g.addColorStop(0, 'rgba(20,10,4,.55)'); g.addColorStop(1, 'rgba(20,10,4,0)'); ctx.fillStyle = g; ctx.fillRect(x, y - h, w, 70); ctx.restore();
   if (o > 0.02) kmLichtvlak([[x + dik, y], [x + w - dik, y], [x + w + 20, y + 62], [x - 60, y + 62]], 'rgb(' + T.k + ')', o * T.f * 0.7);
@@ -57667,7 +57738,7 @@ function kamerAchter(b, groundY, scale){
   };
   strook(-bo, 772 + bo, M.WD); for (let y = 772; y < 885; y += 3) strook(y, 3, (y + 1.5 - M.VY) / M.VLOER); strook(885, im.naturalHeight - bo - 885, M.SF);
   if (G.K.soort !== 'hoog_boven'){ ctx.save(); ctx.translate(0, 2 * (im.naturalHeight - bo) - 1); ctx.scale(1, -1); strook(im.naturalHeight - bo - 90, 90, M.SF); ctx.restore(); }   // de grond onder de plaat: de laatste rijen gespiegeld
-  if (G.K.dichtLinks && kamerBakWinkel()){ const d = KAMER_D.wandlap; ctx.drawImage(G.I.winkel2, d.x, d.y, d.w, d.u, M.VX - G.cam * kmGa(M.WD) - c + 173, 693 - bo, d.w, d.u); }   // geen tweede deur (Tom, 30-12-2026): een stuk muur over de linkerboog van 'rond'
+  if (G.K.dichtLinks && kamerBakWinkel()){ const d = KAMER_D.wandlap; ctx.drawImage(kmvStuk(kamerImgs.winkel2, d), M.VX - G.cam * kmGa(M.WD) - c + 173, 693 - bo, d.w, d.u); }   // geen tweede deur (Tom, 30-12-2026): een stuk muur over de linkerboog van 'rond'
   if (stad){ kmEindAchter(-1); kmEindAchter(1); } else kmHutDeur();
   if (stad && !kmKof() && (G.K.winkel || G.K.shani || G.K.terug)){ ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = KW.muur; ctx.fillRect(G.links - 40, G.top - 60, G.VW + 80, G.onder - G.top + 140); ctx.restore(); }   // het warme leem van Ishmul
   // in een winkelhut staan de dingen dichtbij (vanaf KW.licht) voor de lichtbundel van het rookgat; wat voor Amir hoort te staan als hij op de trap is (kwVoor) komt later
@@ -57954,9 +58025,9 @@ function kwAmirUit(groundY, scale){
   ctx.save(); kamerZet(b, groundY, scale); for (const [s, o] of kmRij()) if (kwVoor(s, o)) o.wang ? kmWang(o, true) : kmSpul(o); ctx.restore();
 }
 function kamerBakWinkel(){
-  const I = kamerG.I; if (kamerBak.winkel2) return true;
+  const I = kamerImgs; if (kamerBak.winkel2) return true;
   if (!KAMER.winkelPlaten.every(n => I[n] && imgReady(I[n]))) return false;
-  kamerBak.winkel = { dk: kamerKleur(I.winkel, '#1a110b'), wz: kamerKleur(I.winkel, '#c2b6ae'), schaduw: kamerKleur(I.winkel, '#1a110b', 8) }; kamerBak.winkel2 = { schaduw: kamerKleur(I.winkel2, '#1a110b', 8) }; return true;
+  kamerBak.winkel = { tint: true, schaduw: kamerKleur(I.winkel, '#1a110b', 8) }; kamerBak.winkel2 = { schaduw: kamerKleur(I.winkel2, '#1a110b', 8) }; return true;
 }
 // Duka zelf, met zijn gewone animaties (winkelMan), op de diepte van zijn plek
 function kmDuka(p){
@@ -106763,6 +106834,7 @@ function loop(now){
   // echte tijd (zie EXE). Geen slowmotion: de frames zijn sleutelframes met holds.
   if (exeVries && (exeVries.state !== 'exe' || schildmannen.indexOf(exeVries) < 0)) exeVries = null;   // vangnet: hij is weg (herstart, sandbox leeg)
   // de stadstrap: de wereld staat stil terwijl het beeld naar zwart en terug fadet (zie "de stadstrap")
+  kmvStap();                                       // de kamers met diepte alvast klaarmaken (KMV)
   kamerDeurTik(realDt);                            // de houten deur van een kamer met diepte (KAMER)
   if (stadTrapFade){ dt = 0; if (running && !paused && !won) stadTrapStap(realDt); }
   // gesnapt achter de toonbank van Duka: de wereld staat stil, alleen hij lacht en klapt (zie "het geheim")
