@@ -11,7 +11,7 @@ Survival en Co-op**, zie onderaan. De bouwtekst met alle besluiten staat in `not
 | `brief` | de envelop zit in de tas (`INV_DING.missie`), met de knop Open. Je kunt hem niet laten vallen (`invVast`) |
 | `brief`, `misS.vraag` | Open in de tas geeft eerst de vraag "Break the seal?" (`misVraag`). I accept opent hem; Maybe later of Escape laat hem in de tas. E doet hier niets, zodat je niet per ongeluk aanneemt |
 | `lezen` | openen is aannemen: het venster (`misVenster`) met Jeradi's stem. Het spel loopt door |
-| `melding` | na Close (ook Enter, E of Escape; de stem stopt) de zijmelding. Enter, E of de knop "I understand" laat hem naar het boekje vliegen |
+| `melding` | na Close (ook Enter of Escape; de stem stopt) de zijmelding. Enter of de knop "I understand" laat hem naar het boekje vliegen |
 | `actief` | na `MIS.komNa` komt Joyembe (`joyKom`), nooit eerder. Wie de melding laat staan krijgt hem na `MIS.meldMax`; begint het gevecht, dan vliegt de melding vanzelf |
 | `hoofd` | Joyembe is dood (`joyDood` vanuit `banDoodTel`): naast zijn lijk staat zijn kistje. Maak het open en neem zijn hoofd mee (zie "Het kistje") |
 | `gelukt` | het hoofd zit in je tas. Terug naar Jeradi, zijn wolkje zegt Reward |
@@ -151,7 +151,7 @@ Overal waar de spelregels van Survival gelden, ook alleen. Niet in een Co-op Epi
 Survival, `misAan()` is een van beide.
 
 - **De envelop** is een artikel in het kistje van Jeradi (`MPC_WINKEL` `missie`, lapje 4, `jeradi: true`), 20 goud. Vanaf de winkel voor ronde 6 (`MIS.coop.vanaf`), per
-  speler en per bezoek een knikker (`misTeKoop`, 3 van 6 raak, met de stokken 4), en maar een missie per potje voor het hele team (Tom, 29-12-2026). Niet te verkopen (`MPC_VERKOOP_NOOIT`), niet te
+  speler en per bezoek een knikker (`misTeKoop`, 3 van 6 raak, met de stokken of de fakkel 4; met het vinkje van de designer `missieZeker` altijd, vanaf de eerste winkel, `misZeker`), en maar een missie per potje voor het hele team (Tom, 29-12-2026). Niet te verkopen (`MPC_VERKOOP_NOOIT`), niet te
   laten vallen. Staat Jeradi in de lobby op Off, dan is er geen missie.
 - **Een per potje**: wie de envelop koopt meldt dat (`misKoop`), de host beslist (`misClaim`, `C.misVan`) en zegt het iedereen (`misVan`). Daarna ligt hij bij niemand meer
   (`misVrij`). Kopen er twee tegelijk, dan krijgt de tweede zijn 20 goud terug (`misKwijt`). Gaat de koper weg met een dichte envelop, dan is de missie weer vrij; is hij
