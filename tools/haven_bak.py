@@ -63,15 +63,29 @@ def gebouwen():
     s = sleutel(bron('waterbak'), 60, True, 24, 70); s[..., :3] *= warm; bewaar('waterbak', s, .85)
     s = lees(V + 'aankleding/spuwer.webp')[:215, :272][:, ::-1].copy(); s[..., 3] *= np.clip((s[..., :3].max(2) - 52) / 25, 0, 1) * (s[..., 3] > 235)
     yy, xx = np.mgrid[:215, :272]; s[..., 3] *= 1 - np.clip(yy - (62 + .385 * xx), 0, 1) * (xx < 185); s[131:, 200:214, 3] = 0; bewaar('goot', s)      # de schaduw van de oude steun eronder weg
+# de looplijn van het dek naar de kade, dezelfde punten als HAVEN.rand.lijn in index.html (Amir), en de bovenrand van de boot in pixels van boot.webp
+RAND = [(0, 500), (45, 528), (100, 545), (200, 572), (300, 590), (400, 604), (500, 613), (600, 621), (700, 626), (800, 630), (1000, 634), (1100, 637), (1291, 636), (1391, 632), (1491, 627), (1591, 621), (1691, 612), (1791, 598), (1891, 582), (1991, 561), (2091, 538), (2136, 528), (2182, 500)]
+ZAK = (19.6, 22.3, 0)        # van, tot (Amir), en zoveel zakt de zijkant van de boot daar
+def achterdek(b):
+    """de achterkant van de boot zakt rechts een beetje (ZAK), zodat de bovenrand aansluit op de gebogen kade en de voeten erboven staan. Naast de hut zakt alles mee.
+    De hut zelf blijft staan: daar zakt alleen de zijkant, en in de ruimte die vrijkomt zie je het eigen dek van de boot"""
+    h, w = b.shape[:2]; uit = b.copy(); y = np.arange(h, dtype=np.float32); st = b[590:628, 1135:1455, :3]; st = np.hstack([st, st[:, ::-1]]); n = len(st); rand = np.interp(np.arange(w), *zip(*RAND)) + 3
+    for x in range(round((ZAK[0] - 12.5) * A), w):
+        u = np.clip((12.5 + x / A - ZAK[0]) / (ZAK[1] - ZAK[0]), 0, 1); s = ZAK[2] * A * u * u * (3 - 2 * u); k0 = rand[x]
+        kol = cv2.remap(b[:, x:x + 1], np.zeros((h, 1), np.float32), (y - s).astype(np.float32)[:, None], cv2.INTER_LINEAR, borderValue=(0, 0, 0, 0)).reshape(h, 4)
+        if x >= 1948: uit[430:, x] = kol[430:]                 # daarboven hangt nog een stuk dak
+        if x >= 2085: continue                                 # voorbij het touw is het gewoon de achtersteven
+        voet = k0 + s; top = voet - np.interp(x, [1534, 1750, 1948, 1990, 2050, 2085], [0, 20, 34, 24, 20, 8]); ys = np.arange(int(top), int(voet) + 3); al = np.clip(ys - top, 0, 1)[:, None]
+        r = st[np.clip(((ys - voet) / 30 + 1) * n, 0, n - 1).astype(int), (x - 1516) % st.shape[1]] * (.6 + .4 * np.clip((ys - top) / 10, 0, 1))[:, None]    # donker tegen de hut aan
+        uit[ys, x, :3] = r * al + uit[ys, x, :3] * (1 - al); m = np.clip(y - voet, 0, 1)[:, None]; uit[:, x] = kol * m + uit[:, x] * (1 - m)
+    return uit
 def boot():
     b = sleutel(bron('vrachtboot'), 60, True); f = 10.1 * A / b.shape[1]; b = schaal(b, f); water = b.shape[0] - round(.17 * A)
     sp = b[:water][::-1][:round(.32 * A)].copy(); sp[..., :3] *= .55; sp[..., 3] *= np.linspace(.62, .1, len(sp))[:, None]
     bewaar('boot_spiegel', cv2.GaussianBlur(sp, (0, 0), sigmaX=5, sigmaY=2))
-    b = b[:water]; b[-14:, :, :3] *= np.linspace(1, .55, 14)[:, None, None]; bewaar('boot', b); bewaar('boot_ver', schaal(b, .25))
+    b = b[:water]; b[-14:, :, :3] *= np.linspace(1, .55, 14)[:, None, None]; kaal = b.copy(); b = achterdek(b); bewaar('boot', b); bewaar('boot_ver', schaal(kaal, .25))
     # de zijkant van de boot onder de bovenrand (RAND, in pixels van boot.webp): komt voor Amirs voeten langs als hij aan dek staat
-    RAND = [(0, 500), (45, 528), (100, 545), (200, 572), (300, 590), (400, 604), (500, 613), (600, 621), (700, 626), (800, 630), (1000, 634), (1100, 637), (1291, 636), (1391, 632), (1491, 627),
-            (1591, 621), (1691, 612), (1791, 598), (1891, 582), (1991, 561), (2091, 538), (2136, 528), (2182, 500)]
-    r = np.interp(np.arange(b.shape[1]), *zip(*RAND)); v = b.copy(); v[..., 3] *= np.clip(np.arange(len(b))[:, None] - r[None], 0, 1); bewaar('boot_voor', v[500:660])
+    r = np.interp(np.arange(b.shape[1]), *zip(*RAND)); u = np.clip((12.5 + np.arange(b.shape[1]) / A - ZAK[0]) / (ZAK[1] - ZAK[0]), 0, 1); r = r + ZAK[2] * A * u * u * (3 - 2 * u); v = b.copy(); v[..., 3] *= np.clip(np.arange(len(b))[:, None] - r[None], 0, 1); bewaar('boot_voor', v[500:660])
 def steiger():
     # het houten dek: een bewerking van straat.webp (dezelfde schaal, 1572/318 Amir breed), planken in de lengte. Het dek zo hoog dat de rand op
     # die van de straat valt (.913). Links gaat een stuk eraf: daar zat een gat in de rand dat gespiegeld een paar werd
