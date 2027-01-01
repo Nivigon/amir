@@ -1,0 +1,30 @@
+# De slang in de kruik: Mfezi als quest in Survival en Co-op (`SLQ`), en de gifklier
+
+Gebouwd op 1-1-2027. Kop: `// ---- de slang in de kruik (SLQ)`. Tests: `node tools/mfezi_quest_test.js [map] [--kaart dye|ishmul|raid|heist|toren]` (alleen) en
+`node tools/mptest.js --slang --cb --spelers 2 --vuur gast [--kaart ishmul|raid|dye]` (samen).
+
+## Wat Tom wil (1-1-2027)
+- Bibi Shani geeft de quest en meldt dat een zeldzame slang gespot is. Beloning: een antidote, een Better Gourd en goud. Iedereen krijgt de hele uitbetaling.
+- Ongeveer eens per 8 winkelbezoeken, in te stellen door de designer in de lobby. Mag vaker per potje.
+- Mfezi komt bovenop de ronde, in welk level je ook zit.
+- De gifklier valt alleen voor wie met Torch speelt, zonder quest vooraf: "Someone might know what to do with this". Pas bij Jeradi zie je wat het doet, met de keuze
+  "Offer him the gland" of "Open shop".
+
+## Keuzes van Claude
+- Naam "The Snake in the Jar", de teksten, 25 goud, en een giftand als bewijs (ze duikt weg, dus geen kop). Ieder heeft zijn eigen tand; de anderen zien hem niet.
+- Een speler neemt aan voor het hele team. Neemt niemand aan, dan vervalt het aanbod als de winkel dichtgaat. Raap je de tand niet op, dan heb je hem bij de volgende winkel vanzelf.
+- Nooit in dezelfde ronde als Joyembe of een karavaan; met een andere elite alleen als het de laatste ronde voor de winkel is. Niet op de kaarten The Ember Road (karavaan) en de arena.
+- Blijft iedereen bij haar kruik weg, dan komt ze na 9 seconden zelf onder de straat door. Ze houdt in Survival de staartzwiep van Test 2, zonder de geparkeerde dreiging.
+- Jeradi vult met de klier de hele kalebas en laat elke slok feller branden. Hij is er het volgende winkelbezoek zeker, tenzij hij in de lobby uitstaat (dan valt er geen klier).
+- **Voorlopig beeld**: de tand is Shani's tand in amber, de klier het zilveren hart omgekleurd. Nieuwe beelden vragen Toms ja (Grok).
+
+## Hoe het werkt
+- **De lobby**: `slqVaak` (0 eens in de 8, 1 eens in de 4, 2 elke winkel, 3 uit), blok Shop, Visitors. De kans is een knikkerzak (`mpcZak`, `SLQ.vaak`).
+- **De host** houdt `pvp.coop.slq` bij: `st` wacht, er of tand, `n` (de ronde), `open` (wie zijn beloning nog haalt). `slqShani` hangt in `shaniHostStap`, `slqRonde` in `mpcRonde`
+  en `heistHostStap`, `slqSpawn` in `mpcSpawn`, `slqDood` via `qstKill`.
+- **Ieder voor zich**: `C.slqMij` is dezelfde stand als `qst.mfezi` en gaat mee bij een refresh (`slqBewaar`, `slqHerin`, `slqHerstel`). `qstAan()` is in Survival en Co-op alleen aan door `slqAan()`.
+- **Een quest** kan sindsdien ook `beide` (je krijgt alles in `keuze`), `samen` (niet op te geven), `dingImg` en `klaar()` hebben.
+- **Een ding voor jou alleen** op straat: `losTasZet` met `d.eigen` en een vast nummer (`SLQ.id`); oppakken gaat zonder de host.
+- **Haar gif samen**: de host denkt, de stand gaat met `reinieren` mee. Druppels, spetters, grond en geluid gaan als bericht `mfe`; vliegen, raken en plassen rekent ieder zelf
+  (`slqStap`, `mfeFxKern`, met `mfeStil` aan zodat niets dubbel gaat). Een druppel die brandt of raakt verdwijnt overal met `mfeWeg`. De staart raakt via `mfeZwiepRaak`, ook bij ieder zelf.
+- **De klier**: `slqKlier*`. De host weet wie er een heeft (`C.slqKlier`), zodat `jerBesluit` ja zegt.

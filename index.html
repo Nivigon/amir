@@ -5339,7 +5339,7 @@ const TAAL_NL = {
   'Enemies in round 1': 'Vijanden in ronde 1', 'Extra enemies per round': 'Extra vijanden per ronde', 'Shop after every': 'Winkel na elke', 'Time between rounds': 'Tijd tussen rondes',
   'Spears in the rack': 'Speren in het rek', 'Gourd chance in a barrel': 'Kans op een kalebas in een ton', 'Spies (The Raid)': 'Spionnen (The Raid)', 'Spies per strike': 'Spionnen per aanslag',
   'Starting gold': 'Startgoud', 'Start in the shop': 'Begin in de winkel', 'Kivuli comes': 'Kivuli komt', 'Kivuli in the shop': 'Kivuli in de winkel', 'Duka after Kivuli': 'Duka na Kivuli',
-  'Jeradi comes': 'Jeradi komt', 'From shop': 'Vanaf winkel', 'Enemies on the map at once': 'Vijanden tegelijk op de map', 'More on the map': 'Meer op de map', 'Most on the map': 'Hoogstens op de map',
+  'Jeradi comes': 'Jeradi komt', 'Rare snake spotted (Mfezi)': 'Zeldzame slang gespot (Mfezi)', '1 in 8 shops': '1 op 8 winkels', 'From shop': 'Vanaf winkel', 'Enemies on the map at once': 'Vijanden tegelijk op de map', 'More on the map': 'Meer op de map', 'Most on the map': 'Hoogstens op de map',
   'Faster spawns': 'Sneller binnenkomen', 'The arena (Ishmul)': 'De arena (Ishmul)', 'Arena after the first shop': 'Arena na de eerste winkel', 'After the Water Court': 'Na de Water Court',
   'Two levels: ledges up, breach down': 'Twee lagen: richels omhoog, bres omlaag', 'Round 1 starts at': 'Ronde 1 begint op', 'After level 10, per round': 'Na niveau 10, per ronde', 'Caravan rounds': 'Karavaanrondes',
   'Sometimes': 'Soms', 'Often': 'Vaak', 'Every round': 'Elke ronde', '1 in 4 shops': '1 op 4 winkels', '2 in 3 shops': '2 op 3 winkels', '1 in 2 shops': '1 op 2 winkels', 'Every shop': 'Elke winkel',
@@ -5741,6 +5741,8 @@ const TAAL_NL = {
   'To the tabs': 'Naar de tabbladen', 'Switch tab': 'Ander tabblad', 'To the list': 'Naar de lijst', 'Hunts': 'Jacht',
   'Helping people': 'Mensen helpen', 'What to do': 'Wat te doen', 'Reward': 'Beloning', 'Hide from screen': 'Niet in beeld',
   'Show on screen': 'In beeld zetten', 'Give up quest': 'Quest opgeven', 'Yes, give up': 'Ja, opgeven', 'Keep it': 'Houden',
+  'Defeat Mfezi, together': 'Versla Mfezi, samen', 'Defeat Mfezi': 'Versla Mfezi', 'Mfezi is beaten': 'Mfezi is verslagen', 'Take her fang': 'Pak haar giftand', 'You have her fang': 'Je hebt haar giftand',
+  'Bring her fang to Bibi Shani': 'Breng haar giftand naar Bibi Shani', 'Take her fang to Bibi Shani': 'Breng haar giftand naar Bibi Shani', 'Offer him the gland': 'Geef hem de gifklier', 'Open shop': 'Open de winkel',
   'Yes': 'Ja', 'and': 'en', 'or': 'of', 'Move': 'Bewegen',
   'Not now': 'Niet nu', 'Hand in': 'Inleveren', 'I will help': 'Ik help je', 'Your reward': 'Je beloning',
   'Choose your reward': 'Kies je beloning', 'Finished quests': 'Klaar', 'To the buttons': 'Naar de knoppen', 'Failed': 'Mislukt',
@@ -33310,8 +33312,8 @@ function vsBrandWeg(q, front, laag){
   for (let i = mfeDrup.length - 1; i >= 0; i--){    // het gif van de Mfezi als elite: verbrand in de lucht, dus er komt ook geen plas (Tom, 31-12-2026)
     const d = mfeDrup[i], h = d.base + d.h * CHAR_H; if (!in_(d.x, h)) continue;
     for (let j = 0; j < (d.groot ? 10 : 3); j++) vsVlam(d.x, h, (Math.random() - 0.5) * 300, (Math.random() - 0.3) * 240 / S, 9 + Math.random() * 10, 0.2 + Math.random() * 0.2, 3);
-    if (d.groot){ vsKlank(0.2, 3000, 0.16); mfeSpetter(d.x, d.h, d.base, CB_AAN ? 3 : 6, d.vx * 0.15, 0.8); mfeDamp.push({ x: d.x, h: d.h, base: d.base, vh: 0.4, t: 0, l: 0.7, m: 0.1 }); }
-    mfeDrup.splice(i, 1);
+    if (d.groot){ vsKlank(0.2, 3000, 0.16); mfeSpetterZelf(d.x, d.h, d.base, CB_AAN ? 3 : 6, d.vx * 0.15, 0.8); mfeDamp.push({ x: d.x, h: d.h, base: d.base, vh: 0.4, t: 0, l: 0.7, m: 0.1 }); }
+    mfeDrupWeg(i);
   }
   op(venom, () => true); op(krbPijlen, p => p.st !== 'vast' && !p.terug); op(banDolken, p => !p.stuck);
 }
@@ -62552,6 +62554,7 @@ function shaniHostStap(dt){
     else if (ctx.startsWith('dc')) p = 'huis';         // elk bezoek, want ze woont er
     else if (ctx.startsWith('winkel')) p = !(C.winkelKiv || kiv.aan) && shaniZak('winkel', SHANI.zak.winkel) ? 'duka' : null;
     else if (ctx.startsWith('rm')){ p = shaniZak('rm', SHANI.zak.rm); shani.rmT = shaniRnd(RM.shaniWissel[0], RM.shaniWissel[1]); }   // de markt van The Raid: elk bezoek, in haar hut of in het dorp
+    p = slqShani(p, ctx);                            // zij meldt soms de zeldzame slang (SLQ)
     shaniNaar(p); shani.syncT = 0;
     if (p) shaniBezoek(!!(C.winkelKiv && !C.winkelKiv.duka && K !== 'dye'));   // haar voorraad voor dit bezoek; komt Duka niet na Kivuli, dan ook een kalebas
   }
@@ -64983,7 +64986,7 @@ function jerBesluit(){
   if (marktNu()) return true;                        // op het marktplein is hij er altijd
   const C = pvp.coop, R = pvp.regels.coop, vaak = R.jerVaak || 0;
   C.jerBezoek = (C.jerBezoek || 0) + 1;
-  if (vaak !== 3 && (misJerMoet() || misZeker() && misKan() && misVrij())) return true;       // hij heeft nog een beloning liggen, of zeker de envelop (MIS): zonder knikker
+  if (vaak !== 3 && (misJerMoet() || slqKlierMoet() || misZeker() && misKan() && misVrij())) return true;       // hij heeft nog een beloning liggen, of zeker de envelop (MIS): zonder knikker
   if (vaak === 3 || C.jerBezoek < (R.jerVanaf || 1)) return false;
   if (!C.jerZak || !C.jerZak.length){ C.jerZak = JER.vaak[vaak].slice(); for (let i = C.jerZak.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [C.jerZak[i], C.jerZak[j]] = [C.jerZak[j], C.jerZak[i]]; } }
   return C.jerZak.pop();
@@ -65360,6 +65363,7 @@ function jerE(){
   if (!jerKanPraten()) return false;
   if (misHaalKan()) return misHaal();               // de zak, of het goud van een helper (MIS)
   if (misTest()) return misJerE();                   // de Mystery Mission: de envelop of de zak, niet zijn kistje (MIS)
+  if (slqKlierKan()) return slqJerE();               // de gifklier van Mfezi: geven of winkelen (SLQ)
   if (!jer.mijnWil && !jerWaar.mijnUI) jer.mijnWil = true;
   return true;
 }
@@ -65431,8 +65435,8 @@ function jerTeken(groundY, scale, cx){
     ctx.save(); ctx.globalAlpha *= jer.a; ctx.drawImage(b.c, nx - b.bw / 2 - 1 / DPR, y - b.h / 2 - 1 / DPR, b.c.width / DPR, b.c.height / DPR); ctx.restore(); nh = b.h * 1.4;
   }
   const kop = voet - A * JER.tall - 14 - nh, zegt = jer.zeg && jer.zegT > 0;
-  const praatE = !zegt && !jer.mijnWil && !jerWaar.mijnUI && !misVensterAan() && !(misTest() && praatKeusAan) && praatDoel() === 'jeradi', t = praatSinds('jeradi', praatE);
-  if (zegt) kivWolk(nx, kop, jer.zeg, jer.zegT); else if (praatE) praatEWolk(nx, kop + 4, t, misTest() ? misJerWoord() : misHaalKan() ? 'Reward' : 'Trade');
+  const praatE = !zegt && !jer.mijnWil && !jerWaar.mijnUI && !misVensterAan() && !((misTest() || slqKlierKan()) && praatKeusAan) && praatDoel() === 'jeradi', t = praatSinds('jeradi', praatE);
+  if (zegt) kivWolk(nx, kop, jer.zeg, jer.zegT); else if (praatE) praatEWolk(nx, kop + 4, t, misTest() ? misJerWoord() : misHaalKan() ? 'Reward' : slqKlierKan() ? 'Talk' : 'Trade');
 }
 // ---- de sandbox (de knoppen onder Jeradi) ----
 function sbJeradi(wat){
@@ -68502,7 +68506,7 @@ function ringOmdoen(k, v){
 }
 function ringAf(v){ const R = ringStand(), k = R.aan[v]; if (!k || invVol()) return null; if (RING.soort[k].af) RING.soort[k].af(); R.aan[v] = null; R.tas.push(k); buitZet('ringen', R); return k; }
 function ringNeer(k){ const R = ringStand(), i = R.tas.indexOf(k); if (i < 0) return; R.tas.splice(i, 1); buitZet('ringen', R); losTasNeer({ ring: k }); }
-function buitLijst(){ return (knoopStand() === 'tas' ? ['knoop'] : []).concat(['bijl', 'zwaard', 'brief', 'missie', 'hoofd', 'mzak', 'slangtand', 'tas', 'tas5'].filter(buitHeb)).concat(wardTas().map(wardDing)).concat(ringStand().tas.map(k => 'ring_' + k)).concat(trkStand().tas.map(k => 'trk_' + k)).concat(kbStukTas()); }   // tas en tas5: een gevonden Hunter's Pack of Caravan Pack (TASDROP); de amuletten die je niet draagt (WARD)
+function buitLijst(){ return (knoopStand() === 'tas' ? ['knoop'] : []).concat(['bijl', 'zwaard', 'brief', 'missie', 'hoofd', 'mzak', 'slangtand', 'mfezitand', 'gifklier', 'tas', 'tas5'].filter(buitHeb)).concat(wardTas().map(wardDing)).concat(ringStand().tas.map(k => 'ring_' + k)).concat(trkStand().tas.map(k => 'trk_' + k)).concat(kbStukTas()); }   // tas en tas5: een gevonden Hunter's Pack of Caravan Pack (TASDROP); de amuletten die je niet draagt (WARD)
 // Reinier sterft: de host (of single player) zet de kist neer en kiest de buit
 function buitNaDood(s){
   if (!s || s.buitGedaan) return;
@@ -68849,6 +68853,7 @@ function losTasKrijg(d){ if (d && d.stuk) kbStukKrijg(d.stuk); else if (d && d.d
 function losTasE(kan){
   const t = losTasBij(true) || (kan ? null : losTasBij()); if (!t || dead) return false;
   const niet = losTasNiet(t); if (niet){ flashHint(niet, 2200); return true; }
+  if (t.d && t.d.eigen){ losTasWeg(t.id); losTasKrijg(t.d); return true; }   // ieder zijn eigen (SLQ): de anderen zien hem niet
   if (mpCoopAan() && !pvp.host){ if (!t.vraag){ t.vraag = true; pvpZendAan(0, { t: 'ltasVraag', id: t.id }); } return true; }   // de host beslist: wie het eerst vraagt
   losTasGeef(t.id, pvp ? pvp.mij : 0);
   return true;
@@ -68913,7 +68918,7 @@ function dropLicht(x, voet, midden, A, kl, t, diep, dk){
   }
   ctx.restore();
 }
-function losDingBeeld(s){ const k = INV_DING[s].islot; return INV_DING[s].quest ? QUEST_DIR + 'tand.webp' : k ? ISLOT.info[k].img : s === 'kalebas' ? HPPOTION_SRC : s === 'gif' ? 'items/winkel/gif.png' : BUIT.briefSrc; }
+function losDingBeeld(s){ const k = INV_DING[s].islot; return INV_DING[s].quest ? QUEST_DIR + (s === 'slangtand' ? 'tand' : s === 'gifklier' ? s : 'mfezi_tand') + '.webp' : k ? ISLOT.info[k].img : s === 'kalebas' ? HPPOTION_SRC : s === 'gif' ? 'items/winkel/gif.png' : BUIT.briefSrc; }
 function drawLosTassen(groundY, scale, cx){
   if (!losTassen.length) return;
   const nu = performance.now() / 1000, A = CHAR_H * scale;
@@ -70517,8 +70522,8 @@ const QUESTS = {
 };
 INV_DING.slangtand = { naam: 'Snake Fang', quest: 'medicijn', img: () => '<img src="' + QUEST_DIR + 'tand.webp" alt="">', uitleg: () => 'Quest item. Bring it to Bibi Shani. It takes no room in your bag.', sfeer: 'Small, for so much trouble.' };
 let qst = {}, qstNieuw = false, qstTel = 0;
-function qstAan(){ return !!(running && level && level.quests && !sandbox && !(typeof pvp !== 'undefined' && pvp)); }
-function qstReset(){ qvDicht(); qbDicht(); qst = {}; qstNieuw = false; qstTel = 0; buitZet('slangtand', false); if (level && level.quests && !sandbox) for (const k of level.quests) qst[k] = { fase: 'nieuw', stap: 0, volg: true, nr: 0 }; qsSleutel = ''; }
+function qstAan(){ return !!(running && level && !sandbox && (typeof pvp !== 'undefined' && pvp ? slqAan() : level.quests)); }   // samen en in Survival: alleen de slang in de kruik (SLQ)
+function qstReset(){ qvDicht(); qbDicht(); qst = {}; qstNieuw = false; qstTel = 0; buitZet('slangtand', false); if (slqAan()) slqTerug(); else if (level && level.quests && !sandbox) for (const k of level.quests) qst[k] = { fase: 'nieuw', stap: 0, volg: true, nr: 0 }; qsSleutel = ''; }
 // waar ze buiten staat in plaats van in haar huis (level.shaniBuiten, Amir vanaf de hof): schaalt mee met het venster
 function qstShaniPlek(){ const B = level && level.shaniBuiten; if (!B || pvp) return false;
   shani.sb = { get x(){ return Math.round(vhX(B.verf)); }, set x(v){}, h: terrainH(Math.round(vhX(B.verf))), flip: !!B.flip }; shaniZetNu('sb'); return true; }
@@ -70530,11 +70535,12 @@ function qstZeg(lijst){ const t = 3.2; shani.gesprek = { anim: 'praat', t, naar:
 function qstShaniE(){
   const k = qstBij('shani'); if (!k) return false; const f = qst[k].fase, Q = QUESTS[k];
   if (f === 'nieuw' || f === 'klaar'){
-    if (!shaniHandel()){ qvOpen(k); return true; }
-    praatKeusOpen('Bibi Shani', [{ naam: Q.naam, merk: f === 'klaar' ? '?' : f === 'nieuw' ? '!' : '', img: f === 'klaar' ? QUEST_DIR + 'tand.webp' : Q.img, doe: () => { if (shaniKanPraten()) qvOpen(k); } }, { naam: 'Trade', img: 'design/shani/riem.png', doe: () => { if (shaniKanPraten()) shaniGewoonE(); } }], () => shaniKanPraten());
+    if (!shaniHandel() && !wardShaniModus()){ qvOpen(k); return true; }
+    const amulet = wardShaniModus() ? [{ naam: 'Ask about the amulet', img: wardNu() && SHANI_AM.item[wardNu().s] && SHANI_AM.item[wardNu().s].img, doe: () => { if (shaniKanPraten() && !shani.am) wardShaniE(); } }] : [];
+    praatKeusOpen('Bibi Shani', [{ naam: Q.naam, merk: f === 'klaar' ? '?' : f === 'nieuw' ? '!' : '', img: f === 'klaar' ? Q.dingImg || QUEST_DIR + 'tand.webp' : Q.img, doe: () => { if (shaniKanPraten()) qvOpen(k); } }, ...(shaniHandel() ? [{ naam: 'Trade', img: 'design/shani/riem.png', doe: () => { if (shaniKanPraten()) shaniGewoonE(); } }] : []), ...amulet], () => shaniKanPraten());
     return true;
   }
-  if (shaniHandel()) return false;
+  if (shaniHandel() || wardShaniModus()) return false;
   qstZeg(f === 'bezig' ? Q.onderweg : Q.na); return true;
 }
 function qstNeem(k){
@@ -70548,15 +70554,15 @@ function qstStap(k, stap){                           // naar stap nr; de laatste
   q.stap = stap; if (stap >= QUESTS[k].stappen.length - 1) q.fase = 'klaar';
   qstNieuw = true; qsPop = k; nieuwTing(); qstKnopPop();
 }
-function qstKill(o){ if (o && o.qst && qst[o.qst] && qst[o.qst].fase === 'bezig') QUESTS[o.qst].dood(o); }   // uit vijandDood
-function qstDing(ding){ const k = INV_DING[ding].quest; if (!qst[k]) return; buitZet(ding); nieuwGevonden(ding); playHppotionPickupSound(); invHud(); qstStap(k, QUESTS[k].stappen.length - 1); }   // opgeraapt (losDingKrijg)
+function qstKill(o){ if (o && o.br === 'mfezi' && slqAan()){ slqDood(o); return; } if (o && o.qst && qst[o.qst] && qst[o.qst].fase === 'bezig') QUESTS[o.qst].dood(o); }   // uit vijandDood
+function qstDing(ding){ const k = INV_DING[ding].quest; if (INV_DING[ding].los){ slqKlierKrijg(ding); return; } if (!qst[k]) return; buitZet(ding); nieuwGevonden(ding); playHppotionPickupSound(); invHud(); qstStap(k, QUESTS[k].stappen.length - 1); }   // opgeraapt (losDingKrijg)
 function qstOp(k){ const q = qst[k]; if (!q || !['bezig', 'klaar'].includes(q.fase)) return; QUESTS[k].weg(); Object.assign(q, { fase: 'nieuw', stap: 0 }); }
 function qstLever(k, ding){
   const q = qst[k], Q = QUESTS[k]; if (!q || q.fase !== 'klaar') return;
   q.fase = 'gedaan'; q.loon = ding; q.nr = ++qstTel; if (Q.ding) buitZet(Q.ding, false);
-  goud += Q.goud; goudOnderweg += Q.goud; goudVlieg({ x: shani.x, base: shani.h }, Q.goud); goudHud();
-  islotLaad(); misZakDing(ding); nieuwGevonden('isl_' + ding); playHppotionPickupSound(); balkHud(); invHud();
-  misBanner('Quest complete', Q.naam); qstZeg(Q.na);
+  if (slqAan()) misGoud(Q.goud); else { goud += Q.goud; goudOnderweg += Q.goud; goudVlieg({ x: shani.x, base: shani.h }, Q.goud); goudHud(); }
+  islotLaad(); for (const d of Q.beide ? Q.keuze : [ding]){ misZakDing(d); nieuwGevonden('isl_' + d); } playHppotionPickupSound(); balkHud(); invHud();
+  misBanner('Quest complete', Q.naam); qstZeg(Q.na); if (Q.klaar) Q.klaar();
 }
 // ---- alles wat in het questlog hoort, als een vorm: { id, groep, naam, rechts, klaar, img, van, tekst, stappen: [[tekst, af]], loon, volg, op (mag opgeven), let } ----
 function questLijst(){
@@ -70568,7 +70574,7 @@ function questLijst(){
 function qstRegel(k){
   const q = qst[k], Q = QUESTS[k], S = Q.stappen[q.stap];
   return { id: k, groep: Q.groep, naam: Q.naam, rechts: S.kort, klaar: q.fase === 'klaar', gedaan: q.fase === 'gedaan', img: Q.img, gezicht: Q.gezicht, van: Q.van + ', ' + Q.plaats, tekst: Q.log, spoor: S.t, nr: q.nr,
-    stappen: Q.toon.map(i => [Q.stappen[i].t, q.fase === 'gedaan' || q.stap > i]), goud: Q.goud, keuze: q.fase === 'gedaan' ? [q.loon] : Q.keuze, volg: q, op: true };
+    stappen: Q.toon.map(i => [Q.stappen[i].t, q.fase === 'gedaan' || q.stap > i]), goud: Q.goud, keuze: q.fase === 'gedaan' && !Q.beide ? [q.loon] : Q.keuze, beide: Q.beide, volg: q, op: !Q.samen };
 }
 // de Mystery Mission in dezelfde vorm (misS en zijn helpers). Opgeven kan niet: het zegel is gebroken (Tom, 1-1-2027)
 const misVolg = { volg: false };
@@ -70627,7 +70633,7 @@ function qbToon(){
   if (!q) R.innerHTML = '';
   else {
     const img = k => '<img src="' + ISLOT.info[k].img + '" alt="' + ISLOT.info[k].naam + '" title="' + ISLOT.info[k].naam + '">';
-    const loon = q.loonImg ? '<img src="' + q.loonImg + '" alt="">' + q.loonNaam : q.goud ? '<img class="munt" src="design/winkel_ui/munt.png" alt="">' + qTz(q.goud + ' gold') + (q.keuze ? ' ' + tz('and') + ' ' + q.keuze.map(img).join(' ' + tz('or') + ' ') : '') : '';
+    const loon = q.loonImg ? '<img src="' + q.loonImg + '" alt="">' + q.loonNaam : q.goud ? '<img class="munt" src="design/winkel_ui/munt.png" alt="">' + qTz(q.goud + ' gold') + (q.keuze ? ' ' + tz('and') + ' ' + q.keuze.map(img).join(' ' + tz(q.beide ? 'and' : 'or') + ' ') : '') : '';
     R.innerHTML = '<h2>' + misVeilig(q.naam) + '</h2><div class="qbvan">' + qTz(q.van) + '</div><img class="qbplaat' + (q.inkt ? ' inkt' : '') + '" src="' + q.img + '" alt=""><div class="qbtekst">' + qTz(q.tekst) + '</div>'
       + (q.stappen.length ? '<h3>' + tz('What to do') + '</h3>' + q.stappen.map(([t, af]) => '<div class="qbstap' + (af ? ' af' : '') + '">' + qstHok(af) + qTz(t) + '</div>').join('') : '') + (loon ? '<h3>' + tz('Reward') + '</h3><div class="qbloon">' + loon + '</div>' : '')
       + '<div class="qbknoppen">' + K.map(([t], i) => '<button type="button" class="qknop' + (i === qbKnop ? ' op' : '') + '" data-i="' + i + '">' + tz(t) + '</button>').join('') + (q.let && !q.op ? '<div>' + q.let.map(tz).join('<br>') + '</div>' : '') + '</div>';
@@ -70668,7 +70674,7 @@ function qvSchaal(){ qvEl.style.setProperty('--z', Math.min(innerHeight / 1080, 
 function qvOpen(k){
   if (qv || qbAan || paused || dead || won) return; const q = qst[k]; if (!q || !['nieuw', 'klaar'].includes(q.fase)) return;
   autoRenUit(); if (atkKeyHeld) thrRelease(true); for (const t in keys) keys[t] = false; atkKeyHeld = false; if (kbOpen) kbDicht();
-  const af = q.fase === 'klaar'; qv = { k, af, op: af ? 'd0' : 'ja', keus: null, t: performance.now(), pauze: !pvp || !!pvp.solo }; if (qv.pauze) paused = true;
+  const af = q.fase === 'klaar', beide = !!QUESTS[k].beide; qv = { k, af, op: af && !beide ? 'd0' : 'ja', keus: beide ? 0 : null, beide, t: performance.now(), pauze: !pvp || !!pvp.solo }; if (qv.pauze) paused = true;
   shani.gesprek = null; shani.zeg = ''; shani.zegT = 0;
   islotLaad(); qvBouw(); qvSchaal(); qvEl.classList.add('on'); document.body.classList.add('qvop');
 }
@@ -70679,8 +70685,8 @@ function qvBouw(){
   const knop = (op, x, b, t) => '<button type="button" class="qknop" data-op="' + op + '" style="left:' + x + 'px;width:' + b + 'px">' + tz(t) + '</button>';
   const doel = af ? '<b>' + tz('Done') + '</b>' + Q.stappen.filter(s => s.af).map(s => qstHok(true) + qTz(s.af)).join('<br>') + '<br><i>' + qTz(Q.onthoud) + '</i>' : '<b>' + tz('What to do') + '</b>' + Q.toon.map(i => qstHok(false) + qTz(Q.stappen[i].t)).join('<br>');
   qvEl.innerHTML = '<div class="qvdoek"><div class="qv"><img class="qvb" src="' + QUEST_DIR + 'venster_shani.webp" alt=""><div class="qvring"><div class="qvgat"><img src="' + (af ? Q.lach : Q.gezicht) + '" alt=""></div><img src="' + QUEST_DIR + 'kralen.webp" alt=""></div><div class="qvti">' + Q.naam + '</div>'
-    + '<div class="qvtx">' + (af ? Q.dank : Q.vraag).map(qTz).join('<br>') + '</div><div class="qvdoel">' + doel + '</div><div class="qvkop">' + tz(af ? 'Choose your reward' : 'Your reward') + '</div>'
-    + vak(248, 'goud') + '<div class="qvwoord" style="left:412px">' + tz('and') + '</div>' + vak(530, Q.keuze[0], af ? 0 : null) + '<div class="qvwoord" style="left:678px">' + tz('or') + '</div>' + vak(780, Q.keuze[1], af ? 1 : null) + '<div class="qvplaat"></div>'
+    + '<div class="qvtx">' + (af ? Q.dank : Q.vraag).map(qTz).join('<br>') + '</div><div class="qvdoel">' + doel + '</div><div class="qvkop">' + tz(af && !Q.beide ? 'Choose your reward' : 'Your reward') + '</div>'
+    + vak(248, 'goud') + '<div class="qvwoord" style="left:412px">' + tz('and') + '</div>' + vak(530, Q.keuze[0], af && !Q.beide ? 0 : null) + '<div class="qvwoord" style="left:678px">' + tz(Q.beide ? 'and' : 'or') + '</div>' + vak(780, Q.keuze[1], af && !Q.beide ? 1 : null) + '<div class="qvplaat"></div>'
     + (af ? knop('ja', 318, 516, 'Hand in') : knop('ja', 180, 390, 'I will help') + knop('nee', 586, 390, 'Not now')) + '</div><div class="qvbalk"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>' + tz('Move') + '</span><span><kbd>E</kbd>' + tz('Choose') + '</span><span><kbd>Esc</kbd>' + tz('Not now') + '</span></div></div>';
   for (const b of qvEl.querySelectorAll('button')){ b.onclick = () => { qv.op = b.dataset.op; qvKies(); }; b.onmouseenter = () => { if (qv && qv.op !== b.dataset.op){ qv.op = b.dataset.op; qvToon(); } }; }
   qvToon();
@@ -70697,6 +70703,7 @@ function qvToets(k){
   if (k === 'escape'){ qvDicht(); return; }
   const l = k === 'a' || k === 'arrowleft', r = k === 'd' || k === 'arrowright', o = k === 'w' || k === 'arrowup', n = k === 's' || k === 'arrowdown';
   if (!qv.af){ if (l || r){ qv.op = l ? 'ja' : 'nee'; qvToon(); } }
+  else if (qv.beide){}                               // je krijgt alles: alleen Hand in
   else if (l || r){ if (qv.op === 'ja') qv.op = 'd' + (l ? 0 : 1); else qv.op = l ? 'd0' : 'd1'; qvToon(); return; }
   else if (o || n){ qv.op = n ? 'ja' : 'd' + (qv.keus || 0); qvToon(); return; }
   if ((k === 'e' || k === 'enter' || k === ' ') && performance.now() - qv.t > QUEST_WACHT * 1000) qvKies();   // E opende het venster: niet meteen ook ja zeggen
@@ -70723,6 +70730,157 @@ function questSpoor(){
   qsEl.classList.toggle('on', L.length > 0); qsEl.style.setProperty('--z', Math.max(0.62, innerHeight / 1080).toFixed(3));
   qsEl.innerHTML = L.map((q, i) => '<div style="top:' + (84 + i * 100) + 'px"' + (q.id === qsPop ? ' class="pop"' : '') + '><div class="gz"><img src="' + q.gezicht + '" alt=""></div><b>' + misVeilig(q.naam) + '</b><span>' + qTz(q.spoor) + '</span></div>').join('');
   if (L.length) qsPop = null; qsSleutel = L.map(q => q.id + q.spoor).join('|') + innerHeight + (qsPop || '');
+}
+
+// ---- de slang in de kruik (SLQ): de quest van Bibi Shani in Survival en Co-op, en de gifklier voor Jeradi (Tom, 1-1-2027, notities/mfezi-quest.md) ----
+// Soms (een knikker per winkelbezoek, SLQ.vaak) heeft Bibi Shani een gouden !: er is een zeldzame slang gespot. Een speler neemt aan voor het hele team. In een
+// ronde voor de volgende winkel staat haar kruik op straat en komt de Mfezi (MFE) bovenop de gewone vijanden. Duikt ze verslagen weg, dan ligt er voor ieder een
+// eigen tand, en haalt ieder bij Shani de hele beloning. Wie met Torch speelt vindt ook haar gifklier; wat hij ermee kan ontdekt hij pas bij Jeradi.
+// De host houdt het bij in pvp.coop.slq: { st: wacht (komt in ronde n), er of tand, n, open: wie zijn beloning nog moet halen }. Mijn eigen stand is qst.mfezi
+// (bewaard in C.slqMij). Berichten: slqBod, slqNeem (naar de host), slqN, slqDood, slqHaal (naar de host), slqKlier (naar de host).
+const SLQ = {
+  vaak: [[8, 1], [4, 1], null, null],                // de lobby (slqVaak): [knikkers, raak] per winkelbezoek; 2: elk bezoek, 3: uit
+  potWacht: 9, ver: 7,                               // na zoveel s zonder iemand bij haar kruik komt ze zelf; zo ver (Amir) van je weg duikt ze liever
+  id: 9000001,                                       // mijn eigen tand op straat, de klier is een hoger: buiten de nummers van de host
+  plek: [4.6, 5.2, 5.8, 6.6, 4, 3.4]                 // zo ver (Amir) van een speler komt haar kruik te staan: de eerste die vlak ligt
+};
+QUESTS.mfezi = {
+  naam: 'The Snake in the Jar', groep: 'jacht', gever: 'shani', van: 'Bibi Shani', get plaats(){ const k = pvp && pvp.regels && pvp.regels.kaart; return k === 'dye' || k === 'toren' ? 'Kofara' : k === 'raid' ? 'Ndarakwe' : 'Ishmul'; },
+  img: QUEST_DIR + 'mfezi.webp', gezicht: QUEST_DIR + 'shani_ernst.webp', lach: QUEST_DIR + 'shani_lach.webp', dingImg: QUEST_DIR + 'mfezi_tand.webp',
+  vraag: ['A rare snake was seen, Amir. Mfezi.', 'She hides in jars, like oil,', 'and her venom eats the stone.', 'Bring me her fang. I can use it.'],
+  log: 'A rare snake hides in a jar. Her venom eats the stone.',
+  stappen: [{ get t(){ return pvp && pvp.solo ? 'Defeat Mfezi' : 'Defeat Mfezi, together'; }, kort: 'Defeat Mfezi', af: 'Mfezi is beaten' }, { t: 'Take her fang', kort: 'Take her fang', af: 'You have her fang' }, { t: 'Bring her fang to Bibi Shani', kort: 'To Bibi Shani' }],
+  toon: [0, 2], onderweg: ['Look for a jar that hisses.', 'Do not stand in what she spits.'], na: ['Good. Now I can make the cure.', 'Watch the jars, Amir.'],
+  dank: ['Her fang. So it is true.', 'From this I make the antidote.', 'The first one is yours.'], onthoud: 'Bibi Shani will remember this.',
+  goud: 25, keuze: ['kalBeter', 'tgZwart'], beide: true, samen: true, ding: 'mfezitand',
+  start(){ slqNeem(); }, dood(){}, weg(){}, klaar(){ if (pvp.host) slqHaalVan(pvp.mij); else pvpZendAan(0, { t: 'slqHaal' }); }
+};
+INV_DING.mfezitand = { naam: "Mfezi's Fang", quest: 'mfezi', img: () => '<img src="' + QUEST_DIR + 'mfezi_tand.webp" alt="">', uitleg: () => 'Quest item. Bring it to Bibi Shani. It takes no room in your bag.', sfeer: 'It still drips.' };
+INV_DING.gifklier = { naam: 'Venom Gland', quest: 'mfezi', los: true, img: () => '<img src="' + QUEST_DIR + 'gifklier.webp" alt="">', uitleg: () => 'Someone might know what to do with this. It takes no room in your bag.', sfeer: 'Still warm.' };   // los: geen stap van een quest
+function slqAan(){ return !!(typeof pvp !== 'undefined' && pvp && misCoop() && !mpcKaart().karavaan && pvp.regels.kaart !== 'arena'); }
+function slqLaadt(){ return !!(slqAan() && (pvp.coop.slq || slqBezig() || reinieren.some(s => s.br === 'mfezi'))); }   // haar beelden blijven staan
+function slqBezig(){ const q = pvp.coop.slqMij; return !!q && q.fase === 'bezig'; }
+function slqLaad(){ mfeExtra = true; mfeLaadAlles(); islotLaad(); for (const k of ['mfezi', 'mfezi_tand', 'gifklier']) new Image().src = QUEST_DIR + k + '.webp'; }
+function slqZet(q){ pvp.coop.slqMij = q; if (q) qst.mfezi = q; else delete qst.mfezi; qsSleutel = ''; }
+function slqTerug(){ if (pvp.coop.slqMij) qst.mfezi = pvp.coop.slqMij; }   // een ander level in hetzelfde potje: de quest loopt door
+// ---- bij Bibi Shani ----
+// de host, een keer per winkelbezoek (shaniHostStap): p is waar zij dit bezoek staat, of null. Heeft ze iets te melden of te geven, dan is ze er
+function slqShani(p, ctx){
+  if (!slqAan() || !/^(wc|dc|rm|winkel):/.test(ctx)) return p;
+  const C = pvp.coop, v = pvp.regels.coop.slqVaak || 0, K = SLQ.vaak[v];
+  if (C.slq && C.slq.st === 'tand' && !C.slq.open.some(q => pvp.spelers.includes(q))) C.slq = null;   // wie nog iets kreeg is weg
+  if (!C.slq && !C.slqBod && v !== 3) C.slqBod = v === 2 || mpcZak('slqBod' + v, Array.from({ length: K[0] }, (_, i) => i < K[1]));
+  if (!p && (C.slqBod || C.slq && C.slq.st === 'tand') && ctx.startsWith('winkel') && !(C.winkelKiv || kiv.aan)) p = 'duka';   // The Dye Yard: nooit samen met Kivuli, dan de volgende keer
+  if (p && C.slqBod){ C.slqBod = false; C.slqOp = true; pvpZend({ t: 'slqBod' }); slqBodVan(); }
+  return p;
+}
+function slqBodVan(){ slqZet({ fase: 'nieuw', stap: 0, volg: true, nr: 0 }); islotLaad(); new Image().src = QUESTS.mfezi.img; flashHint('Bibi Shani has news. Talk to her.', 4500); }   // soms staat ze binnen, dan zie je haar ! niet
+function slqNeem(){ if (pvp.host) slqNeemVan(pvp.mij); else pvpZendAan(0, { t: 'slqNeem' }); }
+function slqNeemVan(p){                              // de host: speler p zei ja voor het hele team
+  const C = pvp.coop; if (C.slq || !C.slqOp) return;
+  C.slqOp = false; C.slq = { st: 'wacht', n: slqPlan(C), open: [] };
+  pvpZend({ t: 'slqN', w: p }); slqNieuwVan(p);
+}
+function slqPlan(C){                                 // een van de rondes voor de volgende winkel
+  const na = pvp.regels.coop.winkelNa || 3, eerst = C.ronde + 1, eind = Math.ceil(eerst / na) * na;
+  return eerst + Math.floor(Math.random() * (eind - eerst + 1));
+}
+function slqNieuwVan(p){                             // bij iedereen
+  slqLaad(); let q = pvp.coop.slqMij;
+  if (!q || q.fase !== 'bezig') slqZet(q = { fase: 'bezig', stap: 0, volg: true, nr: ++qstTel });
+  if (p !== pvp.mij){ if (qv && qv.k === 'mfezi') qvDicht(); qstNieuw = true; qsPop = 'mfezi'; nieuwTing(); qstKnopPop(); flashHint((mpSpelerNoem(p) || 'A teammate') + ' took a quest for the team: ' + QUESTS.mfezi.naam, 4500); }
+}
+// de winkel gaat open: een tand die nog op straat lag heb je gewoon. De winkel gaat dicht: wat niemand aannam vervalt
+function slqWinkelIn(){
+  if (!slqAan()) return;
+  for (const t of losTassen.slice()) if (t.d && t.d.eigen){ losTasWeg(t.id); qstDing(t.d.ding); }
+  const q = pvp.coop.slqMij; if (q && q.fase === 'bezig' && q.stap === 1) qstDing('mfezitand');
+}
+function slqWinkelUit(){ if (!slqAan()) return; const C = pvp.coop; C.slqOp = false; if (qv && qv.k === 'mfezi') qvDicht(); if (C.slqMij && C.slqMij.fase === 'nieuw') slqZet(null); }
+// ---- in de ronde ----
+// de host: komt ze in ronde n? Nooit samen met Joyembe, en met een andere elite alleen als het de laatste ronde voor de winkel is
+function slqRonde(n, joy, elite){
+  const Q = slqAan() && pvp.coop.slq; if (!Q || Q.st !== 'wacht' || Q.n > n || joy || elite && n % (pvp.regels.coop.winkelNa || 3)) return false;
+  Q.st = 'er'; return true;
+}
+function slqVlak(x){ const A = reinaA(), b = terrainH(x); if (binnenBij(x) || arnStrook() && arnStrookIn(x)) return false; for (let d = -0.6; d <= 0.61; d += 0.2) if (inGap(x + d * A) || Math.abs(terrainH(x + d * A) - b) > 2) return false; return true; }
+function slqVeld(){ const A = reinaA(); return [endWall() + 1.2 * A, cliffAt().wall - 1.2 * A]; }
+function slqSpawn(sp){
+  const A = reinaA(), S0 = mpcRestSpelers(), S1 = S0.filter(q => !binnenBij(q.x)), S = S1.length ? S1 : S0, [l, r] = slqVeld(), P = S.length ? S[mpcZak('slqBij', [0, 1, 2, 3]) % S.length] : { x: world, h: ph }, k0 = mpcZak('slqKant', [1, -1]); let x = null;
+  for (const v of SLQ.plek){ for (const k of [k0, -k0]){ const q = P.x + k * v * A; if (x == null && q > l && q < r && slqVlak(q) && !tonnen.some(t => !t.weg && Math.abs(t.x - q) < 0.7 * A) && !S.some(w => Math.abs(w.x - q) < 3 * A)) x = Math.round(q); } if (x != null) break; }
+  const s = makeMfeziElite(x == null ? P.x : x, 1); s.base = terrainH(s.x);
+  if (x == null){ s.geenPot = true; s.gezien = true; mfeDoe(s, 'onder'); }   // nergens een vlak stuk voor haar kruik: dan uit de straat
+  mpcNaMaak(s, sp); reinieren.push(s);
+}
+// de host: ze is verslagen en duikt weg. Haar tand blijft achter in een plas die niets meer doet, voor ieder een
+function slqDood(s){
+  const C = pvp.coop, Q = C.slq; if (!pvp.host || s.geteld) return; s.geteld = true;
+  C.kills++; C.score += MPC.punten.mfezi; mpcGoudIedereen(MPC.killGoud.zwaar, '', { x: s.x, h: (s.base || 0) + CHAR_H * 0.9 });
+  if (!Q || Q.st !== 'er') return;
+  Q.st = 'tand'; Q.open = pvp.spelers.slice();
+  const x = Math.round(s.gatX || s.x), h = Math.round(s.base || terrainH(x)); pvpZend({ t: 'slqDood', x, h }); slqDoodVan(x, h);
+}
+function slqDoodVan(x, h){                           // bij iedereen, ook bij wie dood ligt
+  if (kijkerIk()) return;
+  const A = reinaA(); let q = pvp.coop.slqMij; if (!q || q.fase !== 'bezig') slqZet(q = { fase: 'bezig', stap: 0, volg: true, nr: ++qstTel });
+  mfePlas.push({ x, base: h, m: 1, t: 0, z: 1, k: 1, tam: true });
+  losTasZet(SLQ.id, x, h, { ding: 'mfezitand', eigen: 1 }); qstStap('mfezi', 1);
+  if (slqKlierVoorMij()){ const kx = [0.6, -0.6].map(k => Math.round(x + k * A)).find(k => !inGap(k) && Math.abs(terrainH(k) - h) < 8); losTasZet(SLQ.id + 1, kx == null ? x : kx, h, { ding: 'gifklier', eigen: 1 }); }
+  misBanner('Mfezi is beaten', 'Take her fang to Bibi Shani');
+}
+function slqHaalVan(p){ const C = pvp.coop; if (!C.slq) return; C.slq.open = C.slq.open.filter(q => q !== p); if (!C.slq.open.some(q => pvp.spelers.includes(q))) C.slq = null; }
+// elk beeld, bij iedereen: haar gif vliegt en brandt bij ieder zelf, en ieder kijkt zelf of haar staart hem raakt
+function slqStap(dt){
+  if (!slqAan() || !mfeData) return;
+  const er = reinieren.some(s => s.br === 'mfezi'); if (er && !mfeWil) slqLaad();   // terug na een refresh
+  if (er || mfeDrup.length || mfePlas.length || mfeSpat.length || mfeDamp.length || mfeKluit.length) mfeFxStap(null, dt);
+  for (const s of reinieren){
+    if (s.br !== 'mfezi') continue;
+    if (!pvp.host && s.doe === 'bol' && Math.random() < dt * 22) mfeGrondUit(s.gatX + (Math.random() - 0.5) * 0.4 * reinaA(), s.base, 1, 0.45);
+    if (s.doe !== 'zwiep' || s.t < s.zwTell || s.t > s.zwHaal + 0.05){ continue; }
+    if (s._zwN !== s.zwN){ s._zwN = s.zwN; s.zwRaak = false; }
+    const a = mfeAn(s); mfeZwiepRaak(s, a.k[s.fr], a.punt[s.fr]);
+  }
+}
+// ---- de gifklier (alleen voor Torch) ----
+function slqKlierVoorMij(){ return slqAan() && kalAan() && !jerUit(); }
+function slqKlierKrijg(ding){ buitZet(ding); nieuwGevonden(ding); playHppotionPickupSound(); invHud(); flashHint('+ ' + INV_DING[ding].naam + '. Someone might know what to do with this.', 4500); slqKlierMeld(1); }
+function slqKlierMeld(n){ if (pvp.host) slqKlierVan(pvp.mij, n); else pvpZendAan(0, { t: 'slqKlier', n }); }
+function slqKlierVan(p, n){ const K = pvp.coop.slqKlier || (pvp.coop.slqKlier = {}); if (n) K[p] = 1; else delete K[p]; }
+function slqKlierMoet(){ const K = slqAan() && pvp.coop.slqKlier; return !!K && pvp.spelers.some(p => K[p]); }   // de host: dan is Jeradi er zeker
+function slqKlierKan(){ return slqAan() && kalAan() && buitHeb('gifklier'); }
+function slqJerE(){
+  praatKeusOpen('Jeradi', [{ naam: 'Offer him the gland', img: QUEST_DIR + 'gifklier.webp', doe: () => { if (jerKanPraten()) slqKlierGeef(); } },
+    { naam: 'Open shop', img: 'design/gerard1/paneel.webp', doe: () => { if (jerKanPraten() && !jerWaar.mijnUI) jer.mijnWil = true; } }], () => jerKanPraten());
+  return true;
+}
+function slqKlierGeef(){                             // hij perst er olie van: de hele kalebas vol, en elke slok brandt feller
+  if (!slqKlierKan()) return;
+  buitZet('gifklier', false); slqKlierMeld(0); kal.n = kalMax(); kal.b = kal.n; balkHud && balkHud(); invHud(); playHppotionPickupSound();
+  jer.zeg = 'Still warm. Give me your calabash.'; jer.zegT = 3.8;
+  flashHint('He pressed it into oil: your next ' + kal.n + ' sips burn brighter', 5000); tlogEffect('gifklier');
+}
+// ---- over de lijn, en terug na een refresh ----
+function slqOntvang(m){
+  if (!slqAan() && !pvp.herin) return;
+  if (m.t === 'slqNeem'){ if (pvp.host) slqNeemVan(m.p); }
+  else if (m.t === 'slqHaal'){ if (pvp.host) slqHaalVan(m.p); }
+  else if (m.t === 'slqKlier'){ if (pvp.host) slqKlierVan(m.p, m.n); }
+  else if (pvp.host || pvp.herin) return;
+  else if (m.t === 'slqBod') slqBodVan();
+  else if (m.t === 'slqN') slqNieuwVan(m.w);
+  else if (m.t === 'slqDood') slqDoodVan(m.x, m.h);
+}
+function slqBewaar(){ const q = pvp.coop.slqMij; return q ? { f: q.fase, s: q.stap } : undefined; }
+function slqHerin(){ const C = pvp.coop; return C.slq ? { st: C.slq.st, open: C.slq.open } : C.slqOp ? { st: 'nieuw' } : undefined; }
+function slqHerstel(st, H){                          // st: wat ik bewaarde, H: wat de host nu weet
+  if (!slqAan()) return;
+  if (buitHeb('gifklier')) slqKlierMeld(1);
+  if (!H){ if (st && st.f === 'gedaan') slqZet({ fase: 'gedaan', stap: 2, volg: false, nr: ++qstTel }); return; }
+  if (H.st === 'nieuw'){ slqBodVan(); return; }
+  if (H.st === 'tand' && !(H.open || []).includes(pvp.mij)){ slqZet({ fase: 'gedaan', stap: 2, volg: false, nr: ++qstTel }); return; }
+  slqLaad(); slqZet({ fase: 'bezig', stap: 0, volg: true, nr: ++qstTel });
+  if (H.st === 'tand') qstDing('mfezitand');         // haar tand lag er, of had hij al: dan heeft hij hem nu
 }
 
 // ---- Joyembe (JOY): de bandiet van de Mystery Mission, zijn raaf en zijn twee lijfwachten (notities/joyembe.md) ----
@@ -78719,7 +78877,7 @@ try { const o = JSON.parse(localStorage.getItem(MFE.sleutel) || '{}'); for (cons
 let mfeData = null, mfeImgs = null, mfeBezig = false, mfeWil = false, mfeSnd = null, mfePaneel = null, mfeCv = null;
 const mfeDrup = [], mfePlas = [], mfeSpat = [], mfeDamp = [], mfeKluit = [], mfeCam = [];   // het gif in de lucht, de plassen, spetters, damp, brokken grond en druppels langs de camera
 let mfeExtra = false;                                // de beelden van Test 2 (zwiep, dreig) alleen laden waar ze nodig zijn
-function mfeTwee(){ return !!(level && level.mfeTwee); }
+function mfeTwee(){ return !!(level && level.mfeTwee) || slqAan(); }   // in Survival en Co-op: haar staartzwiep wel, haar dreiging niet (geparkeerd door Tom, 1-1-2027)
 function mfeLeeg(){ mfeCam.length = mfeDrup.length = mfePlas.length = mfeSpat.length = mfeDamp.length = mfeKluit.length = 0; }
 function mfeLaadLevel(lv){ mfeLeeg(); if (lv && (lv.spawns || []).some(s => s && s.kind === 'mfezi_elite')){ mfeExtra = !!lv.mfeTwee; mfeLaadAlles(); } }
 function mfeLaadAlles(){
@@ -78762,7 +78920,7 @@ function mfeVrij(){
   mfeImgs = mfeCv = null; mfeLeeg();
 }
 function mfeGifKlaar(){ const g = mfeImgs && mfeData && mfeImgs.gif; return !!g && (!!g.close || imgReady(g)); }
-function mfeKlink(k, vol){ if (mfeSnd && mfeSnd[k]) banStemSpeel(mfeSnd[k], vol); }
+function mfeKlink(k, vol){ if (!mfeStil) mfeMeld('klink', k, vol); if (mfeSnd && mfeSnd[k]) banStemSpeel(mfeSnd[k], vol * mfeHoorbaar()); }
 function mfePaneelStap(){ mfePaneel = tunePaneel(mfePaneel, running && !dead && level && level.mfeTune, 'Mfezi', MFE, mfeStandaard); }
 function mfeU(){ return MFE.u * MFE.zet.maat; }      // een beeldpunt in Amir
 function makeMfeziElite(x, side){
@@ -78782,7 +78940,7 @@ function mfeBek(s){ const v = mfeAn(s).vak && mfeAn(s).vak[s.fr] || [0, 100, 200
 function mfeStap(s, dt, plats, cliff){
   reiPl = plats; reiCl = cliff;
   for (const k of ['flash', 'inv']) if (s[k] > 0) s[k] = Math.max(0, s[k] - dt);
-  reiFxStap(s, dt); mfeFxStap(s, dt); dt *= mfeTempo();   // hierna loopt alles van haar op haar eigen tempo
+  reiFxStap(s, dt); if (!slqAan()) mfeFxStap(s, dt); dt *= mfeTempo();   // hierna loopt alles van haar op haar eigen tempo
   if (!mfeData || !mfeImgs) return;
   s.base = opstapVolg(s, vloerBij(s.x, s.base), dt); s.klok = (s.klok || 0) + dt;
   s.gat += Math.sign(s.gatDoel - s.gat) * Math.min(Math.abs(s.gatDoel - s.gat), dt * (s.gatDoel ? 2.6 : 1.6));
@@ -78790,7 +78948,7 @@ function mfeStap(s, dt, plats, cliff){
   if (mfeTwee()) s.dicht = s.st === 'vecht' && ad < MFE.zwiep.reik * Z.zReik && s.doe !== 'zwiep' ? Math.min(2, (s.dicht || 0) + dt) : Math.max(0, (s.dicht || 0) - 2 * dt);
   if (s.zwRust > 0) s.zwRust -= dt;
   if (s.doe === 'pot'){                              // ze wacht in de kruik; eerst wiebelt hij, dan komt ze op
-    if (ad > MFE.zicht && !s.gezien) return;
+    if (ad > MFE.zicht && !s.gezien){ if (slqAan() && s.klok > SLQ.potWacht){ s.gezien = true; mfeDoe(s, 'onder'); s.wacht = 0; } return; }   // niemand bij haar kruik: dan komt ze onder de straat door naar je toe
     if (!s.gezien){ s.gezien = true; mfeKijk(s); mfeDoe(s, 'potSchud'); mfeKlink('kruik', 0.7); }
   } else if (s.doe === 'potSchud'){
     if (s.klok > 0.5 / Z.pot){ mfeZet(s, 'kruik'); mfeDoe(s, 'kruik'); s.x = s.potX - s.face * mfeData.anims.kruik.pot * mfeU() * A; mfeKlink('sis', 0.7); }
@@ -78802,6 +78960,7 @@ function mfeStap(s, dt, plats, cliff){
     if (klaar){ mfeZet(s, 'kruip', a.naar); s.t = a.naar / mfeAn(s).fps; mfeJaag(s); }
   } else if (s.doe === 'jaag'){
     s.jaagT += dt; const d = playerX() - s.x;
+    if (slqAan() && ad > SLQ.ver && s.jaagT > MFE.jaag){ mfeDuik(s); return; }   // je bent te ver weg: onder de straat door
     if (Math.sign(d) !== s.face && ad > 0.5) s.face = Math.sign(d) || s.face;
     const loopt = ad > 0.6 && briStap(s, s.face * Z.kruip * A * dt, 0.3), k = Z.kruip / (210 * mfeU());
     mfeLus(s, dt, Math.min(1.7, Math.max(0.6, k)));
@@ -78836,7 +78995,7 @@ function mfeStap(s, dt, plats, cliff){
     if (s.klok > MFE.bol){ s.gat = 1; s.gatDoel = 1; mfeZet(s, 'op'); mfeDoe(s, 'op'); s.x = s.gatX - s.face * mfeAn(s).gat * mfeU() * A; mfeGrondUit(s.gatX, s.base, 16, 1.25); mfeKlink('uit', 0.8); mfeKlink('sis', 0.7); shake = Math.max(shake, 0.12); }
   } else if (s.doe === 'op'){
     const klaar = mfeSpeel(s, dt, 1.25); if (s.fr >= 3) s.st = 'vecht'; if (s.fr >= 30) s.gatDoel = 0;
-    if (klaar){ if (mfeTwee() && s.grens <= 0 && !s.woest){ s.woest = true; s.gatDoel = 0; mfeKijk(s); mfeZet(s, 'dreig'); mfeDoe(s, 'dreig'); mfeKlink('sis', 1); } else { mfeZet(s, 'kruip'); mfeJaag(s); } }
+    if (klaar){ if (slqAan() && s.grens <= 0) s.woest = true; if (mfeTwee() && s.grens <= 0 && !s.woest){ s.woest = true; s.gatDoel = 0; mfeKijk(s); mfeZet(s, 'dreig'); mfeDoe(s, 'dreig'); mfeKlink('sis', 1); } else { mfeZet(s, 'kruip'); mfeJaag(s); } }
   }
 }
 function mfeJaag(s){ s.st = 'vecht'; mfeDoe(s, 'jaag'); s.jaagT = 0; s.gatDoel = 0; s.ver = ndoTrek(s, 'verZak', () => [...MFE.afstand]); }
@@ -78847,10 +79006,10 @@ function mfeZwiepBegin(s){
   const Q = MFE.zwiep, k = mfeData.anims.zwiep.k, rij = []; let t = 0;
   const bij = (deel, m) => { for (const [duur, ks] of deel) for (const q of ks){ t += duur * m / ks.length; rij.push([t, k.indexOf(q)]); } return t; };
   s.zwTell = bij(Q.tell, MFE.zet.zTell); s.zwHaal = bij(Q.haal, 1); bij(Q.terug, MFE.zet.zHerstel);
-  mfeKijk(s); mfeZet(s, 'zwiep', rij[0][1]); mfeDoe(s, 'zwiep'); s.rij = rij; s.zwRaak = false; s.zwPunt = 0; s.dicht = 0; mfeKlink('sis', 0.6);
+  mfeKijk(s); mfeZet(s, 'zwiep', rij[0][1]); mfeDoe(s, 'zwiep'); s.rij = rij; s.zwN = (s.zwN || 0) + 1; s.zwRaak = false; s.zwPunt = 0; s.dicht = 0; mfeKlink('sis', 0.6);
 }
 function mfeZwiepStap(s, dt){
-  const Q = MFE.zwiep, A = reinaA(), a = mfeAn(s), v = s.t, u = mfeU(); s.t += dt; let i = s.rij.findIndex(q => s.t < q[0]);
+  const Q = MFE.zwiep, A = reinaA(), a = mfeAn(s), v = s.t; s.t += dt; let i = s.rij.findIndex(q => s.t < q[0]);
   if (i < 0){ s.zwRust = Q.wacht; mfeRust(s, 0.5); return; }
   s.fr = s.rij[i][1];
   if (v < s.zwTell * 0.35) mfeKijk(s);                // daarna ligt de kant vast: er langs lopen kan
@@ -78861,6 +79020,10 @@ function mfeZwiepStap(s, dt){
     const x = mfePlek(s, tot); for (let j = 0; j < (CB_AAN ? 1 : 3); j++) stofWolk(x - s.face * Math.random() * 70, 6 + Math.random() * 16, s.base, s.face * (90 + Math.random() * 190), 30 + Math.random() * 30, 0.85, 0.8);
     for (let j = 0; j < (CB_AAN ? 1 : 2); j++) mfeKluit.push({ x, h: 0.03, base: s.base, vx: s.face * (0.8 + Math.random() * 1.8), vh: 0.6 + Math.random() * 1.3, t: 0, l: 0.5 + Math.random() * 0.4, m: 0.008 + Math.random() * 0.011, a: Math.random() * 6, d: (Math.random() - 0.5) * 18 });
   }
+  if (!slqAan()) mfeZwiepRaak(s, k, tot);
+}
+function mfeZwiepRaak(s, k, tot){                    // raakt haar staart mij? Samen kijkt ieder dat zelf (slqStap)
+  const Q = MFE.zwiep, A = reinaA(), u = mfeU();
   if (s.zwRaak || dead || k < 77) return;
   const d = (playerX() - s.x) * s.face / A, op = (ph - s.base) / CHAR_H;
   if (d > -Q.rug && d < tot * u + PLAYER_HALF_W * 0.6 && op < Q.dik && op > -0.3){
@@ -78875,7 +79038,7 @@ function mfeDreigStap(s, dt){                        // ze richt zich op, sist e
 function mfeDreigStoot(s, nr){
   const [x, h] = mfeBek(s), D = MFE.dreig, A = reinaA(); mfeKlink(nr ? 'spuw' : 'sis', 0.8); shake = Math.max(shake, 0.08);
   D.prik.forEach((ver, i) => { const T = 0.62 + 0.09 * i + 0.05 * nr, g = 4.2, kant = (i + nr) % 4 === 3 ? -1 : 1, naar = s.x + s.face * kant * (ver + 0.12 * (nr - 1)) * A;
-    mfeDrup.push({ x, h, base: s.base, vx: (naar - x) / A / T, vh: (g * T * T / 2 - h) / T, g, m: 0.042 + 0.008 * (i % 2), f: ['vlieg', 'draad', 'rafel', 'vlieg'][i], prik: true, t: 0, spoor: [] }); });
+    mfeDrupZet({ x, h, base: s.base, vx: (naar - x) / A / T, vh: (g * T * T / 2 - h) / T, g, m: 0.042 + 0.008 * (i % 2), f: ['vlieg', 'draad', 'rafel', 'vlieg'][i], prik: true, t: 0, spoor: [] }); });
   mfeSpetter(x, h, s.base, CB_AAN ? 5 : 12, s.face * 1.6, 0.9);
   if (!CB_AAN || nr === 1) mfeCam.push({ x, h, base: s.base, kant: s.face, b: D.baan[nr], t: 0 });
 }
@@ -78900,23 +79063,27 @@ function mfeSpuug(s, soort){                         // laag: snel en vlak op je
   let ver = Math.max(0.35, (playerX() - x) / A * s.face + naast);
   ver = Math.min(ver, 6);
   const T = soort === 'laag' ? Math.min(q.tMax, Math.max(q.tMin, ver / (q.v * V * snel))) : q.t / (V * snel);
-  mfeDrup.push({ x, h, base: s.base, vx: s.face * ver / T, vh: (q.g * T * T / 2 - h) / T, g: q.g, m: 0.075, f: 'vlieg', groot: true, t: 0, spoor: [] });
-  for (let i = 0; i < 2; i++) mfeDrup.push({ x, h, base: s.base, vx: s.face * ver / T * (0.8 + 0.1 * i), vh: (q.g * T * T / 2 - h) / T * (0.96 - 0.06 * i), g: q.g, m: 0.034, f: i ? 'rafel' : 'draad', t: 0, spoor: [] });
+  mfeDrupZet({ x, h, base: s.base, vx: s.face * ver / T, vh: (q.g * T * T / 2 - h) / T, g: q.g, m: 0.075, f: 'vlieg', groot: true, t: 0, spoor: [] });
+  for (let i = 0; i < 2; i++) mfeDrupZet({ x, h, base: s.base, vx: s.face * ver / T * (0.8 + 0.1 * i), vh: (q.g * T * T / 2 - h) / T * (0.96 - 0.06 * i), g: q.g, m: 0.034, f: i ? 'rafel' : 'draad', t: 0, spoor: [] });
   mfeSpetter(x, h, s.base, CB_AAN ? 4 : 8, s.face * 1.6, soort === 'hoog' ? 1.4 : 0.3); mfeKlink('spuw', 0.6);
 }
 function mfeDreig(s){                                // in de kruik: ze spat een paar losse druppels voor zich uit; die raken niets, maar twee ervan laten een kleinere plas na (Tom, 1-1-2027)
   const [x, h] = [s.potX + s.face * 0.42 * MFE.zet.maat * reinaA(), 0.62 * MFE.zet.maat]; mfeKlink('sis', 0.8);
-  for (let i = 0; i < 4; i++) mfeDrup.push({ x, h, base: s.base, vx: s.face * (0.5 + 0.55 * i), vh: 1.1 + 0.35 * (i % 3), g: 5, m: i % 2 ? 0.055 : 0.03, f: ['draad', 'vlieg', 'rafel', 'vlieg'][i], plas: i % 2 ? MFE.plas.klein : 0, t: 0, spoor: [] });
+  for (let i = 0; i < 4; i++) mfeDrupZet({ x, h, base: s.base, vx: s.face * (0.5 + 0.55 * i), vh: 1.1 + 0.35 * (i % 3), g: 5, m: i % 2 ? 0.055 : 0.03, f: ['draad', 'vlieg', 'rafel', 'vlieg'][i], plas: i % 2 ? MFE.plas.klein : 0, t: 0, spoor: [] });
   mfeSpetter(x, h, s.base, 6, s.face * 1.5, 0.8);
 }
 function mfeDuik(s){ s.st = 'vlucht'; mfeZet(s, 'duik'); mfeDoe(s, 'duik'); s.gat = 0; mfeKlink('sis', 0.5); }
 function mfeKiesPlek(s){                             // een plek op vlakke straat, voor of achter Amir, met ruimte om eruit te kruipen
-  const A = reinaA(), px = playerX(), r = level && level.mfeVeld, uit = -mfeData.anims.op.gat * mfeU() * A, ver = ndoTrek(s, 'opZak', () => [...MFE.op]) * A, k0 = ndoTrek(s, 'kantZak', () => [1, -1]);
+  const A = reinaA(), px = playerX(), r = slqAan() ? slqVeld() : level && level.mfeVeld, uit = -mfeData.anims.op.gat * mfeU() * A, ver = ndoTrek(s, 'opZak', () => [...MFE.op]) * A, k0 = ndoTrek(s, 'kantZak', () => [1, -1]);
   for (const k of [k0, -k0]) for (const v of [ver, 3.5 * A, 3 * A]){
-    const g = px + k * v, b = terrainH(g); if (r && (g < r[0] || g > r[1])) continue;
+    const g = px + k * v, b = terrainH(g); if (r && (g < r[0] || g > r[1]) || slqAan() && !slqVlak(g)) continue;
     let vlak = true; for (let x = -0.6 * A; x <= uit + 0.4 * A; x += 0.2 * A) if (inGap(g - k * x) || Math.abs(terrainH(g - k * x) - b) > 2) vlak = false;
     if (vlak){ s.gatX = g; s.x = g; s.base = b; s.face = -k; s.gat = 0; s.gatDoel = 0; return true; }
   }
+  // samen mag ze nooit onder de grond blijven hangen (dan eindigt de ronde niet): na een paar keer zoeken de dichtstbijzijnde vlakke plek, desnoods verder weg
+  if (slqAan() && (s.zoekN = (s.zoekN || 0) + 1) > 4)
+    for (let v = 1.5; v < 40; v += 0.5) for (const k of [k0, -k0]){ const g = px + k * v * A;
+      if (g >= r[0] && g <= r[1] && slqVlak(g)){ s.zoekN = 0; s.gatX = g; s.x = g; s.base = terrainH(g); s.face = -k; s.gat = 0; s.gatDoel = 0; return true; } }
   s.wacht += 0.4; return false;
 }
 function mfeRaak(s, soort, schade = 1){
@@ -78940,9 +79107,32 @@ function mfeLijf(s, scale){                          // haar opgerichte hals en 
   const l = Math.min(v[0], -40), r = v[1] + 6;
   return { half: (r - l) / 2 * u, h: v[2] * u + 0.2 * S, los: 0, balk: Math.max(v[2] * u, 0.75 * u / mfeU()) + MFE.balk * S, dx: s.face * ((l + r) / 2 + (a.dx ? a.dx[s.fr] : 0)) * u };
 }
+// ---- samen: wat de host bedenkt gebeurt bij iedereen (SLQ, Survival en Co-op) ----
+// De host denkt voor haar; haar stand gaat met `reinieren` mee. Een druppel, een spetter, opspattende grond en een geluid gaan als los bericht naar
+// de anderen ('mfe'), en daarna rekent ieder het zelf uit: wie geraakt wordt, welke plas er blijft liggen. Zo voelt ontwijken bij iedereen eerlijk.
+let mfeStil = false, mfeDrupN = 0;                   // mfeStil: dit rekent ieder zelf uit, dus niet doorsturen
+function mfeMeld(f, ...a){ if (mpCoopAan() && pvp.host && !pvp.solo) pvpZend({ t: 'mfe', f, a }); }
+function mfeDrupZet(d){ if (slqAan()){ d.id = ++mfeDrupN; mfeMeld('drup', { ...d, x: Math.round(d.x), spoor: 0 }); } mfeDrup.push(d); }
+function mfeDrupWeg(i){ const d = mfeDrup[i]; mfeDrup.splice(i, 1); if (d && d.id && mpCoopAan() && !pvp.solo) pvpZend({ t: 'mfeWeg', id: d.id }); }   // verbrand of op mij uiteengespat: bij de anderen ook weg
+function mfeSpetterZelf(...a){ const o = mfeStil; mfeStil = true; mfeSpetter(...a); mfeStil = o; }
+function mfeHoorbaar(){                              // samen kan ze ver weg vechten: dan klinkt ze zachter
+  if (!slqAan()) return 1;
+  let b = Infinity; for (const s of reinieren) if (s.br === 'mfezi') b = Math.min(b, Math.abs(s.x - world) / reinaA());
+  return b === Infinity ? 1 : Math.max(0, Math.min(1, 1 - (b - 6) / 8));
+}
+function mfeOntvang(m){
+  if (m.t === 'mfeWeg'){ const i = mfeDrup.findIndex(d => d.id === m.id); if (i >= 0) mfeDrup.splice(i, 1); return; }
+  if (pvp.host || !Array.isArray(m.a)) return;
+  const oud = mfeStil; mfeStil = true;
+  try {
+    if (m.f === 'klink') mfeKlink(...m.a); else if (m.f === 'spetter') mfeSpetter(...m.a); else if (m.f === 'grond') mfeGrondUit(...m.a);
+    else if (m.f === 'drup') mfeDrup.push({ ...m.a[0], spoor: [] });
+  } finally { mfeStil = oud; }
+}
 // ---- het gif, de plassen en de grond ----
-function mfeSpetter(x, h, base, n, vx, vh){ for (let i = 0; i < n; i++) mfeSpat.push({ x: x + (Math.random() - 0.5) * 8, h, base, vx: vx * (0.3 + Math.random()), vh: vh * (0.4 + Math.random()) + Math.random() * 0.5, t: 0, l: 0.2 + Math.random() * 0.25, m: 0.007 + Math.random() * 0.009 }); }
+function mfeSpetter(x, h, base, n, vx, vh){ if (!mfeStil) mfeMeld('spetter', x, h, base, n, vx, vh); for (let i = 0; i < n; i++) mfeSpat.push({ x: x + (Math.random() - 0.5) * 8, h, base, vx: vx * (0.3 + Math.random()), vh: vh * (0.4 + Math.random()) + Math.random() * 0.5, t: 0, l: 0.2 + Math.random() * 0.25, m: 0.007 + Math.random() * 0.009 }); }
 function mfeGrondUit(x, base, n, kr){
+  if (!mfeStil && n > 1) mfeMeld('grond', x, base, n, kr);
   for (let i = 0; i < (CB_AAN ? Math.ceil(n / 2) : n); i++) mfeKluit.push({ x: x + (Math.random() - 0.5) * 0.36 * reinaA(), h: 0.02, base, vx: (Math.random() - 0.5) * 1.5 * kr, vh: (0.6 + Math.random() * 1.2) * kr, t: 0, l: 0.6 + Math.random() * 0.5, m: 0.009 + Math.random() * 0.014, a: Math.random() * 6, d: (Math.random() - 0.5) * 16 });
   for (let i = 0; i < Math.ceil(n / 4); i++) stofWolk(x + (Math.random() - 0.5) * 60, 4, base, (Math.random() - 0.5) * 110 * kr, 16 + Math.random() * 18 * kr, 0.9, 0.5);
 }
@@ -78966,6 +79156,9 @@ function mfePlasLeg(x, base, m = 1){
 }
 function mfeTempo(){ return 1 + MFE.zet.sneller / 100; }   // schuif: alles wat ze doet, en haar gif in de lucht, tot 25% sneller (Tom, 31-12-2026)
 function mfeFxStap(s, dt){
+  const stil = mfeStil; mfeStil = true; try { mfeFxKern(dt); } finally { mfeStil = stil; }
+}
+function mfeFxKern(dt){
   const A = reinaA(), px = playerX(), ph1 = ph / CHAR_H, dv = dt * mfeTempo();   // plassen, damp en spetters houden hun gewone tijd
   for (let i = mfeDrup.length - 1; i >= 0; i--){
     const d = mfeDrup[i]; d.t += dv; d.spoor.push(d.x, d.h); if (d.spoor.length > 8) d.spoor.splice(0, 2);
@@ -78973,11 +79166,11 @@ function mfeFxStap(s, dt){
     const op = d.h + d.base / CHAR_H - ph1;          // hoogte boven zijn voeten
     if (d.groot && !dead && Math.abs(d.x - px) < (PLAYER_HALF_W + d.m * 0.7) * A && op > -0.02 && op < duckShare){
       const v0 = invuln, b0 = stokBlok.vang; if (v0 <= 0){ tlogHint('mfezi_gif', 'mfezi'); hurtPlayer(d.vx > 0, 1); }
-      mfeSpetter(d.x, d.h, d.base, CB_AAN ? 6 : 12, d.vx * 0.3, 1.2); mfeKlink('plas', 0.6); if (v0 <= 0){ mfeDrup.splice(i, 1); continue; }
+      mfeSpetter(d.x, d.h, d.base, CB_AAN ? 6 : 12, d.vx * 0.3, 1.2); mfeKlink('plas', 0.6); if (v0 <= 0){ mfeDrupWeg(i); continue; }
       d.groot = false;                               // tijdens het knipperen: dit spat ook niet meer als plas onder hem uit
     }
     if (d.prik && MFE.zet.prik > 0 && !dead && invuln <= 0 && d.vh < 0 && Math.abs(d.x - px) < (PLAYER_HALF_W + d.m * 0.4) * A && op > -0.02 && op < duckShare){   // de druppels van haar dreiging prikken
-      tlogHint('mfezi_druppel', 'mfezi'); hurtPlayer(d.vx > 0, MFE.zet.prik); mfeSpetter(d.x, d.h, d.base, 6, d.vx * 0.3, 1); mfeKlink('plas', 0.5); mfeDrup.splice(i, 1); continue;
+      tlogHint('mfezi_druppel', 'mfezi'); hurtPlayer(d.vx > 0, MFE.zet.prik); mfeSpetter(d.x, d.h, d.base, 6, d.vx * 0.3, 1); mfeKlink('plas', 0.5); mfeDrupWeg(i); continue;
     }
     if (d.h <= 0){
       mfeDrup.splice(i, 1); mfeSpetter(d.x, 0.02, d.base, d.groot ? (CB_AAN ? 5 : 11) : 2, d.vx * 0.15, d.groot ? 1.5 : 0.7);
@@ -78991,7 +79184,7 @@ function mfeFxStap(s, dt){
     p.dw = (p.dw || 0) - dt;                         // de damp: om de zoveel tijd een sliert, op wisselende plekken over de plas
     if (p.t > 0.25 && p.dw <= 0){ p.dw = (CB_AAN ? 0.8 : 0.34) * (0.8 + 0.4 * Math.random()) / p.m; p.dk = ((p.dk || 0) + 0.381966) % 1;
       mfeDamp.push({ x: p.x + (p.dk * 2 - 1) * 0.75 * b, h: 0.03, base: p.base, vh: 0.13 + Math.random() * 0.08, t: 0, l: 2 + Math.random() * 0.7, m: p.m * (0.85 + Math.random() * 0.35), sl: Math.floor(Math.random() * 4), k: Math.random() < 0.5 ? -1 : 1 }); }
-    if (p.t > MFE.plas.start && !dead && invuln <= 0 && Math.abs(px - p.x) < b && Math.abs(ph - p.base) < MFE.plas.hoog * CHAR_H){
+    if (!p.tam && p.t > MFE.plas.start && !dead && invuln <= 0 && Math.abs(px - p.x) < b && Math.abs(ph - p.base) < MFE.plas.hoog * CHAR_H){
       tlogHint('mfezi_plas', 'mfezi'); hurtPlayer(p.x < px, MFE.zet.plas); mfeSpetter(px, 0.03, p.base, 6, 0.4, 1); mfeKlink('plas', 0.5);
     }
   }
@@ -79088,10 +79281,10 @@ function mfeCel(naam, fr, x, voeten, kant, scale, flits){
 function mfeTeken(s, x, voeten, alpha, scale){
   if (!mfeData || !mfeImgs) return;
   const u = mfeU() * CHAR_H * scale;
-  if (s.doe !== 'kruik'){                            // de losse kruik; hij wiebelt voor ze eruit komt
+  if (s.doe !== 'kruik' && !s.geenPot){              // de losse kruik; hij wiebelt voor ze eruit komt
     const px = x + (s.potX - s.x), w = s.doe === 'potSchud' ? Math.sin(s.klok * 34) * 0.035 * Math.min(1, s.klok * 6) : 0;
     ctx.save(); ctx.translate(px, voeten); ctx.rotate(w); mfeCel('pot', 0, -mfeData.anims.kruik.pot * u * (s.potKant || 1), 0, s.potKant || 1, scale, 0); ctx.restore();
-  } else s.potKant = s.face;
+  } else if (s.doe === 'kruik') s.potKant = s.face;
   if (s.anim === 'pot') return;
   ctx.save(); ctx.globalAlpha *= alpha; mfeCel(s.anim, s.fr, x, voeten, s.face, scale, s.flash); ctx.restore();
 }
@@ -107966,6 +108159,7 @@ function loop(now){
   if (dt > 0) shaniStap(dt);                      // Bibi Shani, de kruidenvrouw (SHANI)
   if (dt > 0) jerStap(dt);                        // Jeradi, die het gif verkoopt (JER)
   if (dt > 0) misStap(dt);                        // de Mystery Mission (MIS)
+  if (dt > 0) slqStap(dt);                        // haar gif in Survival en Co-op, bij iedereen zelf (SLQ)
   if (dt > 0) arnVolkStap(dt);                    // de toeschouwers op de looprand lopen weg voor het gevecht (ARN_VOLK)
   if (dt > 0) amStap(dt);                         // de arenameester van Stad 19 (AM)
   andreStap(dt);                                  // Andre spelen in plaats van Amir (ANDRE, Stad 19); ook bij dt 0 voor de knop
@@ -113286,7 +113480,7 @@ function laadVrij(){
   for (const k in jasBank) if (!nodig('jas:' + k)) delete jasBank[k];   // Jasusi: per set
   bruVrij(nodig('bru'));
   if (!nodig('brinta')) briVrij();                 // Brinta (BRI)
-  if (!nodig('mfezi_elite')) mfeVrij();            // de Mfezi als elite (MFE)
+  if (!nodig('mfezi_elite') && !slqLaadt()) mfeVrij();            // de Mfezi als elite (MFE)
   if (!nodig('nando')) nanVrij();                  // N'dondo spelen (NAN)
   if (!nodig('andre')) andreVrij();               // Andre spelen (ANDRE): de frames weg buiten Stad 19
   if (!nodig('koe')) koeVrij();                    // de koereiger (KOE)
@@ -124803,7 +124997,7 @@ const pvpNu = () => performance.now() / 1000;
 // de vijandstand bevestigd heeft (vAk). Een gast heeft er een, naar de host (slot 0). Elk bericht draagt het slot van wie
 // het maakte (`p`); de host zet het zelf op wat binnenkomt (een gast kan niet voor een ander spreken) en stuurt wat de
 // andere gasten ook moeten weten door (MP_DOOR), en een bericht voor een gast (`naar`) alleen naar die. Zie notities/pvp.md.
-const MP_DOOR = new Set(['s', 'ls', 'broek', 'huid', 'wapen', 'wapkit', 'wapok', 'naam', 'titel', 'bom', 'bomy', 'rek', 'symPak', 'zh', 'bn', 'wkklaar', 'rematch', 'gk', 'blokK', 'kivpraat', 'kivweg', 'shaniweg', 'shanivoorraad', 'isl', 'islm', 'isls', 'ah', 'gs', 'db', 'wk', 'kivklaar', 'shvK', 'vk', 'vp', 'hvd', 'tkalPak', 'lkal', 'lkalPak', 'ltas', 'ltasPak', 'sham', 'shamKeus', 'shamStop', 'shamSkip']);
+const MP_DOOR = new Set(['s', 'mfeWeg', 'ls', 'broek', 'huid', 'wapen', 'wapkit', 'wapok', 'naam', 'titel', 'bom', 'bomy', 'rek', 'symPak', 'zh', 'bn', 'wkklaar', 'rematch', 'gk', 'blokK', 'kivpraat', 'kivweg', 'shaniweg', 'shanivoorraad', 'isl', 'islm', 'isls', 'ah', 'gs', 'db', 'wk', 'kivklaar', 'shvK', 'vk', 'vp', 'hvd', 'tkalPak', 'lkal', 'lkalPak', 'ltas', 'ltasPak', 'sham', 'shamKeus', 'shamStop', 'shamSkip']);
 function pvpGasten(){ return pvp ? Object.keys(pvp.peers).map(Number).filter(p => p !== 0) : []; }
 function pvpRelay(){ return !!pvp && Object.values(pvp.peers).some(pe => pe.conn.relay); }
 function pvpPeerNieuw(conn, p){
@@ -125105,7 +125299,7 @@ function mpStandaard(){
   for (const q of MP_SOORTEN) vij[q.k] = q.uit ? 'uit' : q.var ? 'beide' : 'aan';   // uit: een optie die standaard uit staat (Reinier)
   return { modus: 'coop', kaart: 'dye', zwaar: 'normal', wijk: 'normal',   // zwaar: de moeilijkheid van The Clay City (KLEI.standen); wijk: de modus van The Back Streets (WIJK.standen)
            duel: { rondes: 3, levens: 3, rolKoel: true, winkel: false, goud0: 100, winkelEerst: true, winkelNa: 1, goudErbij: 50 },
-           coop: { start: 1, erbij: 1, winkelNa: 3, pauze: 10, rek: 4, kalebas: 30, goud0: 0, winkelEerst: false, spionnen: 1, spionAantal: 1, kivuli: 4, kivVaak: 0, kivDuka: 0, jerVaak: 0, jerVanaf: 1, beginner: false, bijlZeker: false, speerZeker: false, stukZeker: false, amuletZeker: false, missieZeker: false, beginWapen: false, beginRing: false, beginRaaf: false, tegelijk: MPC_SCHAAL.tegelijk, groei: 0, plafond: MPC_SCHAAL.plafond, tempo: 0, arena: true, arenaEerst: false, arenaRitme: 2, arenaLagen: false, vij, licht: Object.assign({}, MPC_VERSIE.standaard), heistUit: {}, heistVervang: 'bandiet', heistBegin: 1, heistErbij: 1, kvRonde: 0 } };
+           coop: { start: 1, erbij: 1, winkelNa: 3, pauze: 10, rek: 4, kalebas: 30, goud0: 0, winkelEerst: false, spionnen: 1, spionAantal: 1, kivuli: 4, kivVaak: 0, kivDuka: 0, jerVaak: 0, jerVanaf: 1, slqVaak: 0, beginner: false, bijlZeker: false, speerZeker: false, stukZeker: false, amuletZeker: false, missieZeker: false, beginWapen: false, beginRing: false, beginRaaf: false, tegelijk: MPC_SCHAAL.tegelijk, groei: 0, plafond: MPC_SCHAAL.plafond, tempo: 0, arena: true, arenaEerst: false, arenaRitme: 2, arenaLagen: false, vij, licht: Object.assign({}, MPC_VERSIE.standaard), heistUit: {}, heistVervang: 'bandiet', heistBegin: 1, heistErbij: 1, kvRonde: 0 } };
 }
 // de instellingen van de host, bewaard op dit apparaat; wat ontbreekt komt uit de standaard
 function mpLaadInst(sleutel){
@@ -125119,7 +125313,7 @@ function mpLaadInst(sleutel){
       if (WIJK.standen.includes(w.wijk)) st.wijk = w.wijk;
       Object.assign(st.duel, w.duel || {});
       const c = w.coop || {};
-      for (const k of ['start', 'erbij', 'winkelNa', 'pauze', 'rek', 'kalebas', 'goud0', 'kivuli', 'kivVaak', 'kivDuka', 'jerVaak', 'jerVanaf', 'spionnen', 'spionAantal', 'tegelijk', 'groei', 'plafond', 'tempo', 'arenaRitme', 'heistBegin', 'heistErbij', 'kvRonde']) if (typeof c[k] === 'number') st.coop[k] = c[k];
+      for (const k of ['start', 'erbij', 'winkelNa', 'pauze', 'rek', 'kalebas', 'goud0', 'kivuli', 'kivVaak', 'kivDuka', 'jerVaak', 'jerVanaf', 'slqVaak', 'spionnen', 'spionAantal', 'tegelijk', 'groei', 'plafond', 'tempo', 'arenaRitme', 'heistBegin', 'heistErbij', 'kvRonde']) if (typeof c[k] === 'number') st.coop[k] = c[k];
       if (typeof c.winkelEerst === 'boolean') st.coop.winkelEerst = c.winkelEerst;
       if (typeof c.arena === 'boolean') st.coop.arena = c.arena;
       if (typeof c.arenaEerst === 'boolean') st.coop.arenaEerst = c.arenaEerst;
@@ -125172,6 +125366,7 @@ const MP_COOP_RIJEN = [
   { k: 'kivDuka', naam: 'Duka after Kivuli', keus: [[0, 'Sometimes'], [1, 'Always'], [2, 'Never']] },
   // Jeradi (jerBesluit): hoe vaak hij er is, en vanaf welk winkelbezoek. Off: dan verkoopt Duka het gif weer
   { k: 'jerVaak', naam: 'Jeradi comes', keus: [[0, '2 in 3 shops'], [1, '1 in 2 shops'], [2, 'Every shop'], [3, 'Off']] },
+  { k: 'slqVaak', naam: 'Rare snake spotted (Mfezi)', keus: [[0, '1 in 8 shops'], [1, '1 in 4 shops'], [2, 'Every shop'], [3, 'Off']] },   // de quest van Bibi Shani (SLQ.vaak)
   { k: 'jerVanaf', naam: 'From shop', keus: [[1, 'First'], [2, 'Second'], [3, 'Third']] },
   // het schalen van Survival (MPC_SCHAAL, mpcTegelijk, mpcTussen): hoeveel er tegelijk op de map staan en hoe snel ze binnenkomen
   { k: 'tegelijk', naam: 'Enemies on the map at once', min: 4, max: 20, stap: 1 },
@@ -125259,11 +125454,13 @@ const MP_BLOKKEN = [
   { id: 'winkel', naam: 'Shop',
     sam: c => 'Every ' + c.winkelNa + ' rounds  ·  ' + Math.min(c.goud0, mpGoudMax(500)) + ' starting gold' + (c.winkelEerst ? '  ·  starts in the shop' : '')
               + '  ·  Kivuli: ' + (c.kivuli === 0 ? 'off' : (MP_COOP_RIJEN.find(r => r.k === 'kivVaak').keus.find(x => x[0] === c.kivVaak) || [0, ''])[1].toLowerCase())
-              + (pvp.inst && pvp.inst.kaart === 'karavaan' ? '' : '  ·  Jeradi: ' + (MP_COOP_RIJEN.find(r => r.k === 'jerVaak').keus.find(x => x[0] === (c.jerVaak || 0)) || [0, ''])[1].toLowerCase()),
+              + (pvp.inst && pvp.inst.kaart === 'karavaan' ? '' : '  ·  Jeradi: ' + (MP_COOP_RIJEN.find(r => r.k === 'jerVaak').keus.find(x => x[0] === (c.jerVaak || 0)) || [0, ''])[1].toLowerCase()
+                + '  ·  Mfezi: ' + (MP_COOP_RIJEN.find(r => r.k === 'slqVaak').keus.find(x => x[0] === (c.slqVaak || 0)) || [0, ''])[1].toLowerCase()),
     rijen: ['winkelNa', 'goud0', 'winkelEerst'],
     // wie er soms bij komt: een rij knoppen, met daaronder alleen de regels van wie je aanklikt (mpBezoek). Een nieuw personage is hier een regel erbij
     bezoekers: [ { id: 'kivuli', naam: 'Kivuli', rijen: ['kivVaak', 'kivuli', 'kivDuka'] },
-                 { id: 'jeradi', naam: 'Jeradi', rijen: ['jerVaak', 'jerVanaf'], niet: ['karavaan'] } ] },
+                 { id: 'jeradi', naam: 'Jeradi', rijen: ['jerVaak', 'jerVanaf'], niet: ['karavaan'] },
+                 { id: 'shani', naam: 'Bibi Shani', rijen: ['slqVaak'], niet: ['karavaan'] } ] },
   { id: 'schaal', naam: 'Scaling',
     sam: c => (c.tegelijk ?? MPC_SCHAAL.tegelijk) + ' on the map'
               + (c.groei ? ', +1 every ' + (c.groei === 1 ? 'round' : c.groei + ' rounds') + ' up to ' + Math.max(c.plafond ?? MPC_SCHAAL.plafond, c.tegelijk ?? MPC_SCHAAL.tegelijk) : '')
@@ -127620,7 +127817,7 @@ function mpTerugBewaar(rdt){
   C.terugT = (C.terugT || 0) - rdt; if (C.terugT > 0) return;
   C.terugT = MP_TERUG.bewaar;
   const st = { goud: C.goud, koop: C.koop, lives, dood: dead ? 1 : 0, levens: pvp.levens, kal: hppotionCarry, gif: gifCarry, zh: zhCarry, zp: zhPlant || undefined, bn: bnCarry, ilv: ilv || undefined, kalf: [kal.n, kal.d, kal.w, kal.b],
-               tas: islotTas, tasV: 2, slot: islot, imm: shaniImm, wg: wijkAan() && wijkS.gif ? 1 : undefined, rugMax: RUG_MAX, rug: rugSperen, blauw: speerBlauw, hand: spearFound ? 1 : 0, ligt: mpTerugLigt(), mis: misBewaar() };
+               tas: islotTas, tasV: 2, slot: islot, imm: shaniImm, wg: wijkAan() && wijkS.gif ? 1 : undefined, rugMax: RUG_MAX, rug: rugSperen, blauw: speerBlauw, hand: spearFound ? 1 : 0, ligt: mpTerugLigt(), mis: misBewaar(), slq: slqBewaar() };
   try { localStorage.setItem(MP_TERUG.sleutel, JSON.stringify({ code: pvp.terugCode, tok: pvp.terugTok, run: pvp.run || null, tijd: Date.now(), st })); } catch (e){}
 }
 // mijn speren die in de wereld liggen: de losse speren, en de speer uit mijn hand als die geworpen is (in de grond, in de
@@ -127691,6 +127888,7 @@ function mpHerinStuur(pe, p, oud){
   const C = pvp.coop, mk = marktNu();
   pvpStuur(pe, { t: 'herin', p: 0, regels: pvp.regels, spelers: pvp.spelers, kijkers: kijkers(), run: pvp.run || null, i: C.ep ? C.ep.i : undefined,
                  w: pvp.wapen[p] || null, vu: oud.vu ? 1 : undefined, br: pvp.broek[p] || null,   // zijn wapen en outfit uit de lobby: zonder speelde een stokspeler na een refresh met de speer
+                 slq: slqHerin(),
                  mis: C.mis ? C.mis.map(M => [M.i, M.p, M.st, M.d, M.d != null ? mpSpelerNoem(M.d) : '']) : undefined, mv: C.misVan,   // de Mystery Mission (MIS), en wie hem kocht
                  r: C.ronde, s: C.score, k: C.kills, f: C.fase, v: mpcVersieNu, ws: mpcWachtWakker ? 1 : 0, kvEp: C.kivEp || null, pat: C.patTot ? [C.patVan, C.patTot] : null,
                  kst: kistStandUit(),               // de kisten zoals ze nu staan
@@ -127735,7 +127933,7 @@ function mpTerugStart(m){
   if (Array.isArray(m.pat)){ C.patVan = m.pat[0] | 0; C.patTot = m.pat[1] | 0; }   // de ingehuurde patrouilles (PATROUILLE)
   if (m.wk){ C.winkelGeheim = !!m.wk.g; C.winkelKiv = m.wk.kv || null; C.winkelVh = m.wk.vh || null; C.winkelStraks = true; }   // de anderen zijn in de winkel
   const R = kijkerIk() ? null : mpTerugLees();
-  pvp.herin = { st: R && R.st && R.run && R.run === pvp.run ? R.st : null, mis: m.mis, mv: m.mv, kst: m.kst };
+  pvp.herin = { st: R && R.st && R.run && R.run === pvp.run ? R.st : null, mis: m.mis, mv: m.mv, slq: m.slq, kst: m.kst };
   mpCoopHud();
 }
 // geladen: mijn spullen terug, naast een levende teamgenoot, en weer neer als ik dood was
@@ -127776,6 +127974,7 @@ function mpTerugNaLos(){
     if (st.ilv && !st.dood && ['los', 'vast', 'glij'].includes(st.ilv.st)) ilv = { st: st.ilv.st, t: +st.ilv.t || 0, n: st.ilv.n | 0, doel: ILUVATAR.kills, r: st.ilv.r | 0, op: 1 };   // het paarse leven (ILUVATAR)
     speerOrdeVuil = true; speerSorteer(); setSpearLabel(); hppotionHud(); invHud(); balkHud();
   }
+  slqHerstel(st && st.slq, H && H.slq);
   misHerstel(st && st.mis, H && H.mis, H && H.mv);               // de Mystery Mission, met wat er gebeurde terwijl ik weg was (MIS)
   // naast een levende teamgenoot (de host eerst), op zijn hoogte; anders blijft de startplek
   // niet met pvpAnderen: die wacht op het eerste beeld (g), en 'los' kan daarvoor al komen. Dan bleef je op de startplek staan
@@ -128630,7 +128829,7 @@ const MPC = {
   spawnRust: 0.5,           // zo lang begint een verse vijand geen aanval: hij mag naast je opduiken, maar niet meteen uithalen (mpRustAan)
   lijkWeg: 5,               // een dode vijand is na zoveel seconden weg, met een wolkje stof (mpcLijkStap); de gast volgt de lijst van de host
   dubbel: 0.25,             // de gast meldt een treffer op dezelfde vijand hooguit zo vaak
-  punten: { slang: 10, scorp: 10, hyena: 10, jasusi: 10, bandiet: 15, chaser: 20, zweepman: 15, kooiman: 20, kruisboog: 20, schildman: 25, joyembe: 45, reinier: 150, nando: 150 },
+  punten: { slang: 10, scorp: 10, hyena: 10, jasusi: 10, bandiet: 15, chaser: 20, zweepman: 15, kooiman: 20, kruisboog: 20, schildman: 25, joyembe: 45, mfezi: 150, reinier: 150, nando: 150 },
   moeilijk: 5,              // de moeilijke versie: zoveel punten extra
   reeks: 10, reeksT: 3,     // een multikill: zoveel punten extra per kill in de reeks, kills binnen zoveel seconden
   knikkers: 20, goud: 3,    // de knikkerzak van de tonnen (20 knikkers, het deel kalebas uit de lobby), en zoveel goud voor wie een ton met goud breekt
@@ -129561,6 +129760,7 @@ function heistHostStap(dt, C, R){
     if ((C.klok -= dt) > 0) return;
     C.ronde++; C.fase = 'golf'; C.rij = [];
     const joy = misRonde(C.ronde); if (joy) C.rij.push({ k: 'joyembe', hard: false, mis: joy.i });   // MIS: hij komt zodra het konvooi alarm slaat, met minder extra vijanden
+    if (slqRonde(C.ronde, !!joy, false)) C.rij.push({ k: 'mfezi', hard: false });   // SLQ
     const N = heistNiveau(C.ronde, R), extra = Math.max(0, N.extra - (joy ? MPC.joyembe.telt : 0)), p = heistTrek(N.n, R);
     heistStart(p.id, extra);
     C.heist = { id: p.id, extra };
@@ -130731,10 +130931,11 @@ function mpcRonde(n){
   }
   for (const k of elites) rij.splice(Math.floor(Math.random() * (rij.length + 1)), 0, { k, hard: false });   // ergens in de ronde, niet altijd eerst
   if (joy) rij.splice(Math.floor(Math.random() * (rij.length + 1)), 0, { k: 'joyembe', hard: false, mis: joy.i });
+  if (slqRonde(n, !!joy, elites.length > 0)) rij.splice(Math.floor(Math.random() * (rij.length + 1)), 0, { k: 'mfezi', hard: false });   // Mfezi komt er bovenop: niets gaat van tal af (SLQ)
   return rij;
 }
 // leeft er een Reinier in Co-op of Survival (ook een die nog binnenkomt): dan komt er geen tweede bij
-function mpcReiLeeft(){ return reinieren.some(mpcLeeft); }   // en geen N'dondo: ze staan in dezelfde lijst
+function mpcReiLeeft(){ return reinieren.some(o => o.br !== 'mfezi' && mpcLeeft(o)); }   // en geen N'dondo: ze staan in dezelfde lijst
 // de knikkerzak van een elite (regel 16): MPC[k].knikkers knikkers waarvan .raak raak, per potje een verse (pvp.coop)
 function mpcReiKnikker(k = 'reinier'){
   const C = pvp.coop, R = MPC[k], Z = C.eliteZak || (C.eliteZak = {});
@@ -130782,6 +130983,7 @@ function mpcRijVolgende(rij){
 }
 // een vijand erbij: een dier van de zijkant, een mens uit een deur (een kruisboog liefst op het balkon)
 function mpcSpawn(sp){
+  if (sp.k === 'mfezi'){ slqSpawn(sp); return; }      // haar kruik op straat (SLQ)
   if (MPC_ELITES.includes(sp.k) && mpcReiLeeft() && !MPC.elitesSamen) return;   // de grendel: nooit twee Reiniers tegelijk, ook niet als de rij er per ongeluk twee had
   if (level.raid && raidWal() && raidWal().los){ raidPoortLos(false); pvpZend({ t: 'rlos' }); }   // The Raid: de eerste vijand komt, de poort gaat dicht
   const K = mpcKaart(), dier = MPC_DIER.has(sp.k), vast = dier ? K.dierKant : K.mensKant;
@@ -131076,7 +131278,7 @@ function mpcRestStap(dt, n){
   for (const q of MPC_LIJSTEN){
     if (q.los || MPC_REST_NIET.has(q.k)) continue;
     for (const o of q.l()){
-      if (!rest || o.finVast || !S.length || !(o.mpSoort || o.mpHulp) || !mpcLeeft(o) || mpcRestZiet(S, o.x, o.base)){ if (o.mpWegT){ o.mpWegT = 0; o.mpKom = false; } continue; }
+      if (!rest || o.finVast || o.br === 'mfezi' || !S.length || !(o.mpSoort || o.mpHulp) || !mpcLeeft(o) || mpcRestZiet(S, o.x, o.base)){ if (o.mpWegT){ o.mpWegT = 0; o.mpKom = false; } continue; }
       o.mpWegT = (o.mpWegT || 0) + dt;
       if (o.mpWegT >= MPC_REST.wacht) o.mpKom = true;
       if (o.mpWegT >= MPC_REST.wacht + MPC_REST.haal && !(level.raid && raidWal())) mpcRestHaal(o, S);   // The Raid: daar komt iedereen al op de poort af
@@ -131138,7 +131340,7 @@ function mpcHostStap(dt){
     if (C.klok <= 0){
       const wap = wapHoud(); if (wap){ C.klok = 0.4; mpcBanner(wap, 0.8); return; }   // de ronde begint pas als ieders nieuwe wapen overal klaarstaat (WAPK)
       C.ronde++; C.fase = 'golf'; C.spawnKlok = 0;
-      C.kvRonde = !(C.mis || []).some(M => M.st === 'wacht' && M.n <= C.ronde) && kvRondeKomt(C.ronde, R, C);   // komt Joyembe (MIS), dan geen karavaan
+      C.kvRonde = !(C.mis || []).some(M => M.st === 'wacht' && M.n <= C.ronde) && !(C.slq && C.slq.st === 'wacht' && C.slq.n <= C.ronde) && kvRondeKomt(C.ronde, R, C);   // komt Joyembe (MIS), dan geen karavaan
              // Ishmul: deze ronde een karavaan in plaats van de deuren (KV_RONDE)
       if (C.kvRonde){
         const k = kvRondeKies(C.ronde, R, C);
@@ -131553,6 +131755,8 @@ function leibandTeken(groundY, scale, cx){
 function mpCoopOntvang(m){
   const C = pvp.coop; if (!C) return false;
   if (hvAan() && hvGBericht(m)) return true;        // een teamgenoot in de schuilplaats van de haven: niets te zien, hooguit een doffe klank
+  if (m.t && m.t.startsWith('slq')){ slqOntvang(m); return true; }   // de slang in de kruik (SLQ)
+  if (m.t && m.t.startsWith('mfe')){ mfeOntvang(m); return true; }   // haar gif en haar geluid (MFE)
   if (m.t && m.t.startsWith('mis')){ misOntvang(m); return true; }   // de Mystery Mission (MIS)
   if (m.t && m.t.startsWith('arn') && arnOntvang(m)) return true;   // de arena van Co-op (ARN_COOP)
   if (m.t === 'v'){ if (!pvp.host) pvpNetIn(pvpNetVan(0), 'v', m, mpcStandLees); return true; }   // in de speelbuffer (zie "de netcode")
@@ -132636,6 +132840,7 @@ function mpcWinkelIn(geheim, kv, vh){
   if (buitUI) buitUIDicht();                          // het buitvenster van de baaskist gaat niet mee de winkel in (BUIT)
   if (kiv.tempel && kiv.mijnUI && winkelUIAan) winkelUIDicht();   // de mantel van Kivuli bij de tempel gaat niet mee de winkel in
   if (geheim) kistReset(true);                        // de kist in de achterkamer is bij elk geheim bezoek weer dicht en vol
+  slqWinkelIn();                                      // een tand die nog op straat lag (SLQ)
   misWinkel();                                        // een mislukte missie uit het questlog (MIS)
   C.fase = 'winkel'; C.inWinkel = true; C.restWeg = false; C.wkKlaar = {}; C.mijnKlaar = false; mpcKeus = null; mpcLaatste = null; C.vertrek = null;
   C.doodT = {}; C.symbolen = []; C.reviveRust = {};
@@ -132702,6 +132907,7 @@ function mpcWinkelBanner(){
 function mpcWinkelUit(naarArena){                   // naarArena: de Water Court blijft tot de wissel open, geen pauze (arnGa)
   const C = pvp.coop;
   if (!C.inWinkel) return;
+  slqWinkelUit();                                     // wat niemand aannam vervalt (SLQ)
   C.inWinkel = false; C.mijnKlaar = false; C.wkKlaar = {}; C.vertrek = null; mpcLaatste = null;   // Undo geldt alleen bij deze marktman
   dukaKovuAf();                                       // Duka en Kovu: wie de bijl gaf heeft Kovu, ook als de reeks nog liep
   const dukaWeg = kivDukaWeg();                       // kwam Duka niet terug, dan ook niet in de fade naar buiten (tot het volgende bezoek)

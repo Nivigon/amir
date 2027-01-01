@@ -2139,6 +2139,75 @@ async function missieProef(R){
   }
   for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
 }
+// --slang: de quest van Bibi Shani (SLQ) met twee spelers: zij meldt de slang, de gast neemt aan voor het team, Mfezi komt als extra in de ronde,
+// haar gif en haar staart raken ook de gast, ieder krijgt een eigen tand en de hele beloning, en met Torch is er de gifklier voor Jeradi.
+// node tools/mptest.js --slang --cb --spelers 2 [--kaart raid|heist|dye] [--breed 1920 --hoog 1080 --shots map]
+async function slangProef(R){
+  const H = R[0], G = R[1], ev = (r, f, a) => r.page.evaluate(f, a);
+  const meld = (ok, wat, x) => globaalMeld(ok, wat + (x === undefined ? '' : ' ' + JSON.stringify(x)));
+  const schiet = async (r, naam) => { if (shots){ await wacht(300); await r.page.screenshot({ path: path.join(shots, 'slang_' + naam + '.png') }); } };
+  for (const r of R) await ev(r, () => { godMode = true; MPC.reviveNa = 999; MPC_LEIBAND.max = 1e9; });
+  for (const r of R) await ev(r, () => { window.__straat = world; });
+  const winkel = async () => {
+    await ev(H, () => { Object.assign(pvp.regels.coop, { slqVaak: 2, jerVaak: 3, arena: false }); const C = pvp.coop; C.rij = []; C.fase = 'naarWinkel'; C.klok = 0; for (const q of MPC_LIJSTEN) mpcZet(q, []); });
+    for (const r of R) meld(await tot(r.page, () => pvp.coop.inWinkel, null, 20000), r.wie + ': de winkel is open');
+  };
+  const naarShani = async r => {
+    const zet = () => ev(r, () => { world = shani.x + 30; ph = shani.h; onGround = true; jump = null; });
+    await zet(); await wacht(200); if (await ev(r, () => !shaniKanPraten())){ await ev(r, () => eDruk()); await wacht(2500); await zet(); await wacht(200); }   // op The Raid woont ze in haar hut: eerst de deur door
+  };
+  await winkel();
+  for (const r of R) meld(await tot(r.page, () => shani.plek && !shani.uit && qstTeken('shani') === '!', null, 12000), r.wie + ': Bibi Shani heeft een gouden !');
+  for (const r of R) await naarShani(r); await wacht(500); await schiet(G, 'shani');
+  meld(await ev(G, () => { const a = shaniE(); return a && (praatKeusAan || !!qv); }), 'gast: E bij Shani');
+  await ev(G, () => { if (praatKeusAan) praatKies(0); }); await schiet(G, 'aanbod');
+  await ev(G, () => { qv.op = 'ja'; qvKies('ja'); });
+  for (const r of R) meld(await tot(r.page, () => qst.mfezi && qst.mfezi.fase === 'bezig', null, 4000), r.wie + ': de quest loopt');
+  meld(await ev(H, () => pvp.coop.slq && pvp.coop.slq.st === 'wacht' && pvp.coop.slq.n > pvp.coop.ronde), 'host: een ronde gekozen', await ev(H, () => [pvp.coop.ronde, pvp.coop.slq]));
+  await ev(H, () => { pvpZend({ t: 'winkelUit' }); mpcWinkelUit(); });
+  for (const r of R) await ev(r, () => { const b = binnenBij(world); stadTrapFade = null; if (b || wcNu()) world = window.__straat; ph = terrainH(world); onGround = true; jump = null; });   // de straat op
+  await ev(H, () => { const C = pvp.coop; C.ronde = C.slq.n - 1; C.fase = 'wacht'; C.klok = 0.05; });
+  const rij = await H.page.waitForFunction(() => pvp.coop.fase === 'golf' && (pvp.coop.rij.some(q => q.k === 'mfezi') || reinieren.some(s => s.br === 'mfezi')) && [pvp.coop.rij.length, pvp.coop.ronde], null, { timeout: 15000 }).then(h => h.jsonValue()).catch(() => null);
+  meld(!!rij, 'host: Mfezi zit als extra in de rij', rij);
+  await ev(H, () => { const C = pvp.coop; C.rij = C.rij.filter(q => q.k === 'mfezi'); C.spawnKlok = 0; });
+  for (const r of R) meld(await tot(r.page, () => reinieren.some(s => s.br === 'mfezi') && mfeData, null, 15000), r.wie + ': Mfezi is er', await ev(r, () => reinieren.map(s => [s.br, s.doe, Math.round(s.x - world)])));
+  await ev(H, () => { for (const q of MPC_LIJSTEN) if (!q.los) mpcZet(q, q.l().filter(o => o.br === 'mfezi')); });
+  const bij = (r, v) => ev(r, v => { const s = reinieren.find(s => s.br === 'mfezi'); world = s.x + v * reinaA(); ph = terrainH(world); onGround = true; jump = null; facing = -1; }, v);
+  await bij(G, 3); await schiet(G, 'kruik');
+  // haar gif, bij allebei
+  for (const r of R) await ev(r, () => { window.T = { drup: 0, plas: 0, doe: {} }; setInterval(() => { T.drup = Math.max(T.drup, mfeDrup.length); T.plas = Math.max(T.plas, mfePlas.length); const s = reinieren.find(s => s.br === 'mfezi'); if (s) T.doe[s.doe] = 1; }, 40); });
+  for (let i = 0; i < 12; i++){ await bij(G, i % 2 ? 1.1 : 3); await wacht(1000); if (i === 6) await schiet(G, 'gif'); }
+  const t = [await ev(H, () => T), await ev(G, () => T)]; meld(t[1].drup > 0 && t[1].plas > 0 && t[0].plas > 0, 'haar gif vliegt en ligt bij allebei', t);
+  meld(await ev(G, () => { godMode = false; invuln = 0; const w = hurtPlayer, s = reinieren.find(s => s.br === 'mfezi'); let n = 0; hurtPlayer = () => { n++; }; mfeDrup.push({ id: 9999, x: world, h: 0.5, vx: 0, vh: 0, groot: true, g: 0, f: 'vlieg', m: 0.075, spoor: [], t: 1, base: terrainH(world) }); for (let i = 0; i < 5; i++) mfeFxStap(null, 0.016); hurtPlayer = w; godMode = true; return n; }) > 0, 'gast: een druppel raakt hem');
+  // verslaan: de gast geeft de klappen
+  const dood = await ev(H, async () => { const s = reinieren.find(s => s.br === 'mfezi'); let n = 0; while (!s.geteld && n++ < 600){ if (['stop', 'spuw', 'rust', 'jaag', 'sis'].includes(s.doe)){ s.inv = 0; try { mpcTrefStempel(s, 1); } catch (e){} hitReinier(s); } await new Promise(r => setTimeout(r, 60)); } return [!!s.geteld, n, s.doe, s.hp]; });
+  meld(dood[0], 'Mfezi is verslagen', dood);
+  for (const r of R) meld(await tot(r.page, () => losTassen.some(t => t.id === SLQ.id) || qst.mfezi.stap === 2, null, 4000), r.wie + ': een eigen tand', await ev(r, () => [losTassen.map(t => [t.id, t.d.ding]), slqKlierVoorMij()]));
+  meld(await tot(H.page, () => !mpcLevend().n, null, 6000), 'zij houdt de ronde niet open');
+  await ev(G, () => { const t = losTassen.find(t => t.id === SLQ.id); world = t.x; ph = t.h; onGround = true; }); await schiet(G, 'tand');
+  await ev(G, () => losTasE()); meld(await tot(G.page, () => qst.mfezi.stap === 2 && buitHeb('mfezitand'), null, 3000), 'gast: pakt zijn tand');
+  meld(await ev(H, () => losTassen.some(t => t.id === SLQ.id)), 'die van de host ligt er nog');
+  await winkel();
+  meld(await ev(H, () => buitHeb('mfezitand') && qst.mfezi.stap === 2), 'host: niet opgeraapt, toch gekregen');
+  for (const r of R) meld(await tot(r.page, () => shani.plek && !shani.uit && qstTeken('shani') === '?', null, 12000), r.wie + ': Shani wacht op de tand');
+  for (const r of R){
+    await naarShani(r); await wacht(300);
+    const v = await ev(r, () => [pvp.coop.goud, kal.soort || kal.s, JSON.stringify(invLijst())]);
+    await ev(r, () => qvOpen('mfezi')); await schiet(r, 'inleveren_' + r.wie); await ev(r, () => qvKies('ja'));
+    meld(await tot(r.page, () => qst.mfezi.fase === 'gedaan', null, 3000), r.wie + ': ingeleverd', [v, await ev(r, () => [pvp.coop.goud, kal.soort || kal.s, JSON.stringify(invLijst())])]);
+  }
+  meld(await tot(H.page, () => !pvp.coop.slq, null, 3000), 'host: de quest is klaar, een volgende kan komen');
+  // de gifklier
+  const k = await ev(G, () => { const u = kalAan(); if (!u) return 'geen Torch'; slqKlierKrijg('gifklier'); return [slqKlierKan(), invLijst().includes('gifklier')]; });
+  if (k !== 'geen Torch'){
+    meld(k[0] && k[1], 'gast met Torch: de klier in zijn tas', k); meld(await tot(H.page, () => slqKlierMoet(), null, 3000), 'host: Jeradi komt zeker');
+    const g = await ev(G, () => { kal.n = 1; kal.b = 0; slqKlierGeef(); return [kal.n, kal.b, kalMax(), buitHeb('gifklier')]; }); meld(g[0] === g[2] && g[1] === g[2] && !g[3], 'gast: alle slokken branden feller', g);
+    meld(await tot(H.page, () => !slqKlierMoet(), null, 3000), 'host: en daarna niet meer');
+  } else console.log('gast speelt niet met Torch: de klier overgeslagen');
+  // terug na een refresh
+  const her = await ev(G, () => { slqHerstel({ f: 'bezig', s: 0 }, { st: 'er' }); const a = qst.mfezi.stap; slqHerstel({ f: 'bezig', s: 1 }, { st: 'tand', open: [1] }); return [a, qst.mfezi.stap, buitHeb('mfezitand')]; }); meld(her[0] === 0 && her[1] === 2 && her[2], 'gast: terug na een refresh', her);
+  for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
+}
 // --jeradi: Jeradi, die het gif verkoopt (JER), in Co-op. Op ishmul, heist, raid of dye: hij is er bij allebei, op dezelfde plek,
 // fluistert tegen de dadelverkoper (op The Raid de dorpeling of de waterdraagster), die dan stilstaat, kijkt op als een gast komt,
 // verkoopt het gif, en Duka heeft het niet. Gaat de winkel dicht, dan gaat hij weg (The Raid: lopend, voor de ronde begint).
@@ -5653,7 +5722,7 @@ async function elk(H, G){
   if (args.includes('--wapen')){ await wapenProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--wijk')){ for (const [ok, t] of lobby) meld(ok, t); const [van, totM] = opt('--levels', '1-8').split('-').map(n => n - 1); await wijkProef(ramen, opt('--zwaar', 'normal'), van, totM); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--gloed')){ const [van, totM] = opt('--levels', '1-10').split('-').map(n => n - 1); await gloedProef(ramen, van, totM); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
-  if (vuur.length && !args.includes('--schuil') && !args.includes('--ontwapen') && !args.includes('--terug') && !args.includes('--profiel') && !args.includes('--ep')){ await vuurProef(ramen, vuur); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
+  if (vuur.length && !args.includes('--slang') && !args.includes('--schuil') && !args.includes('--ontwapen') && !args.includes('--terug') && !args.includes('--profiel') && !args.includes('--ep')){ await vuurProef(ramen, vuur); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--shove')){ await shoveProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--sperenzien')){ await sperenZienProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--kivuli')){ await kivuliProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
@@ -5677,6 +5746,7 @@ async function elk(H, G){
   if (args.includes('--arena')){ await arenaProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--patrouille')){ await patrouilleProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--markt')){ await marktProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
+  if (args.includes('--slang')){ await slangProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--missie')){ await missieProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--jeradi')){ await jeradiProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--shani')){ await shaniProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
