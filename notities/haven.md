@@ -135,9 +135,18 @@ watermolen (het rad draait door een gleuf in de kade), en rechts weer een rechte
   Varend wordt de boot eerder getekend, zodat hij achter het pakhuis vandaan komt (`hkBoot`). `Clear` haalt iedereen weg en stuurt de boot weg.
 - **Het platform legt aan tegen de rand**, met de vloeren gelijk: achter de steiger of links tegen de kade. De eerste lading gaat naar de laag waar Amir staat, de tweede naar de andere.
 - **Wie meelift** is een gewone vijand met `s.hvR`: `hvSprong` geeft hem aan `hkRijdt` (geen gedrag, niet te raken, geen balkje, niet in gevechtshouding) en `hkZet` zet hem na alle andere stappen op zijn plek. Eraf gelopen (`hkLoopAf`) is hij een gewone vijand.
-- **De kraan** (`HV_KRAAN2`, `hkKraan2`, `hkPlatform2`, platen uit `tools/haven_kraan_bak.py`) staat op de lijn van de molenmuur, je loopt ervoor langs. Een vaste balk met een kat die erover rijdt, dus niets wordt platgedrukt om te draaien. Het touw loopt van het touwrad op de molenmuur over de katrollen door het hijsblok; het rad, de wielen en de katrollen draaien mee met `HK.y` en de plek van de kat. Het platform hangt achter en slingert na (`hkSlinger`). De oude draaikraan (`hkKraan`, `hkPlatform`) is er nog voor Port Sikitu.
+- **De kraan** (`HV_KRAAN`, `hkKraan`, `hkPlatform`) staat op de lijn van de molenmuur, je loopt ervoor langs. Draaien is platdrukken: `HK.c` is hoe ver de arm naar links staat. Port Sikitu (Stad 34) gebruikt dezelfde functies met eigen maten (`SPOST.kraan`).
 - **De bakken van het rad** zijn hier dicht zolang er een vijand leeft of de boot met vijanden onderweg is (`hkDicht`).
 - Het geluid is dat van de lift (`takelen.mp3`), harder naarmate je dichterbij bent.
+
+## De kraan achter de molen en de zoomknoppen (Stad 36)
+
+**Status (01-01-2027): testlevel, wacht op Toms oordeel.** `STAD_36` is een kopie van Stad 32 met `verfhof.kraan: 2` (`hkTwee()`); boot, ladingen en vijanden zijn gelijk, alleen de kraan is anders. Stad 32 en Port Sikitu houden de oude.
+
+- **Het waterrad is de blikvanger, de kraan niet.** Een eerdere versie met een dikke paal op de kade en een tweede rad op de molenmuur vond Tom te veel aandacht trekken. Nu staat hij achter de toren: `hkKraan2` tekent de top van de mast, het spantouw en een slanke balk voor de molen getekend wordt, zodat de toren de rest afdekt. De kade is vrij en heeft zijn vuurmand terug.
+- **Niets wordt platgedrukt**: een kat (`hkKat2`, `hk2Kat`) rijdt over een vaste balk, zijn wielen en katrollen draaien mee met de weg die ze afleggen, en de touwen lopen naar de toren, waar het rad ze trekt. Het platform slingert na (`hkSlinger`).
+- De kat kan niet tot de punt: `hkNieuw` zet daarom `HV_KRAAN.hang.y` en `HV_KRAAN.boot.c` per level.
+- **De knoppen `Zoom out` en `Zoom in`** (`hvZoom`, `hvZoomStap`) gaan in vijf standen tot 0,36 van de gewone zoom; `hvZoomMaat` zit in `viewZoom`, en `hvZoomKijk` schuift de kade omhoog in beeld. Alleen in dit testlevel, om te kijken: in een gewoon level mag niemand meer of minder van de map zien.
 
 ## Assets
 
@@ -148,7 +157,7 @@ Een spelbeeld van Kofara als enige referentie gaf Grok meteen de goede stijl. Vo
 
 ## Nakijken
 
-`node tools/haven_test.js` (of een deel: `lopen`, `springen`, `boot`, `geluid`, `deuren`, `geheim`, `mwenge`, en `kraan` voor Stad 32), en `node tools/haven_test.js foto <map>` voor schermbeelden bij dag, avond en nacht.
+`node tools/haven_test.js` (of een deel: `lopen`, `springen`, `boot`, `geluid`, `deuren`, `geheim`, `mwenge`, `kraan` voor Stad 32 en `kraan2` voor Stad 36), en `node tools/haven_test.js foto <map>` voor schermbeelden bij dag, avond en nacht.
 De maten van de hof zijn gedeeld: draai na een wijziging aan `vh`-functies ook `tools/verfhof_test.js`.
 
 ## Het geluid van het rad

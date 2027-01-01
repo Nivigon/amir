@@ -1,4 +1,4 @@
-# knipt de nieuwe kraan: kraan2.webp (paal en langere balk), touwrad, loopkat, blok
+# knipt de kraan van Stad 36: eerst de hele kraan van Grok met een langere balk, daaruit kraan2_balk en kraan2_top (hij staat achter de molen), en loopkat en hijsblok
 from PIL import Image, ImageFilter
 import numpy as np, glob, math
 from scipy import ndimage as nd
@@ -42,8 +42,28 @@ cx=933+L; y0=1066; v=uit.crop((cx-180,y0,cx+180,H)); nv=v.resize((int(360*.68),H
 paal=uit.crop((cx-62,y0,cx+62,1086)); uit.paste(Image.new('RGBA',(360,H-y0)),(cx-180,y0)); uit.alpha_composite(g,(cx-180,y0)); uit.alpha_composite(paal,(cx-62,y0))
 # de voet lager: het steen op 0.72 van zijn hoogte, de paal even veel langer
 vt=uit.crop((cx-180,1070,cx+180,1322)); lh=int(252*.72); stuk=uit.crop((cx-70,960,cx+70,1070)); uit.paste(Image.new('RGBA',(360,H-1070)),(cx-180,1070))
-uit.alpha_composite(stuk,(cx-70,1068)); uit.alpha_composite(vt.resize((360,lh),Image.LANCZOS),(cx-180,1322-lh)); bb=uit.getbbox(); uit=uit.crop((0,60,W+L-90,1330)); uit.save(UIT+'kraan2.webp',quality=90); print('kraan',uit.size,'paal',cx)
+uit.alpha_composite(stuk,(cx-70,1068)); uit.alpha_composite(vt.resize((360,lh),Image.LANCZOS),(cx-180,1322-lh)); bb=uit.getbbox(); uit=uit.crop((0,60,W+L-90,1330)); k2=uit
 dl=key(Image.open(glob.glob(B+'kraan2_delen*')[0]))
-for naam,(x,y,w,h) in {'touwrad':(255,150,683,667),'loopkat':(1010,25,484,499),'hijsblok':(1130,580,239,383)}.items():
+for naam,(x,y,w,h) in {'loopkat':(1010,25,484,499),'hijsblok':(1130,580,239,383)}.items():
     i=dl.crop((x,y,x+w,y+h)); i.save(UIT+naam+'.webp',quality=90); print(naam,i.size)
-
+# ---- de balk en de top van de mast, slank en zonder verf, met bouten over de naden ----
+k=k2; S=347; L=round(6.1*S); Y0,Y1=190,450
+uit=Image.new('RGBA',(L,Y1-Y0)); x=0
+def leg(a,b,spiegel=False,y0=Y0,y1=Y1):
+    global x
+    s=k.crop((a,y0,b,y1)); s=s.transpose(Image.FLIP_LEFT_RIGHT) if spiegel else s
+    uit.paste(s,(x,y0-Y0)); x+=b-a
+band=lambda: leg(1204,1237,y0=296,y1=432)
+leg(118,312); leg(312,312+round(64.7*4)); band()
+i=0
+while x<L:
+    leg(1446,1612,i%2==1,308,424); leg(1446,1612,i%2==0,308,424); band(); i+=1
+a=np.asarray(uit).astype(float)
+# het touw van de tip weg (tekent het spel), en donkerder waar hij achter de toren verdwijnt
+t=a[:296-Y0]; t[:, 246-118:]=0
+r=np.clip((np.arange(L)/S-(5.65-.55))/.5,0,1); a[...,:3]*=(1-.5*r**1.6)[None,:,None]
+uit=Image.fromarray(a.round().astype('uint8'),'RGBA').resize((round(L*.8),round((Y1-Y0)*.8)),Image.LANCZOS); uit.save(UIT+'kraan2_balk.webp',quality=90)
+top=k.crop((1250,8,1392,300)); a=np.asarray(top).copy(); a[:,:1256-1250]=0; a[:,1386-1250:]=0
+a=np.concatenate([a[:225],a[130:225][::-1],a[130:]]); top=Image.fromarray(a)
+# de touwen die eraan zaten: alleen de wikkeling laten staan
+top=top.resize((round(142*.8),round(a.shape[0]*.8)),Image.LANCZOS); top.save(UIT+'kraan2_top.webp',quality=90); print(uit.size,top.size)
