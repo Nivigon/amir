@@ -25,7 +25,7 @@ let fout = 0; const ok = (o, t, i) => { console.log((o ? 'OK   ' : 'FOUT ') + t 
     return p;
   };
   const start = async p => { await p.evaluate(() => { wijkS = wijkNieuw(0); wijkBegin(0, true); }); await p.waitForFunction(() => { const b = document.getElementById('laadstart'); return laadWacht && b.classList.contains('klaar') && !b.disabled; }, null, { timeout: 120000 }); await p.waitForTimeout(1000); await p.evaluate(() => document.getElementById('laadstart').click()); await p.waitForFunction(() => running && !laadWacht && menuBalkAan, null, { timeout: 120000 }); await p.waitForTimeout(500); await p.evaluate(() => { godMode = true; }); };
-  const zien = p => p.evaluate(() => ({ boek: kbOpen, log: misLogAan, tas: invUIAan, p: paused }));
+  const zien = p => p.evaluate(() => ({ boek: kbOpen, log: qbAan, tas: invUIAan, p: paused }));
 
   const spel = async () => {
     const p = await nieuw(); await start(p); const T = t => p.keyboard.press(t);
@@ -34,11 +34,11 @@ let fout = 0; const ok = (o, t, i) => { console.log((o ? 'OK   ' : 'FOUT ') + t 
     ok(await p.evaluate(() => { const k = document.getElementById('mbkaart'), r = k.getBoundingClientRect(); return k.classList.contains('on') && [...k.children].map(e => e.textContent).join('|') === 'Kill Book|K|' + KB.uitleg.join('\n') && r.right <= innerWidth && !document.querySelector('.mbvak[title]') && !!document.querySelector('.mbvak').getAttribute('aria-label'); }), 'het kaartje, zonder title');
     await p.hover('.mbvak:last-child'); await p.waitForTimeout(200); await p.screenshot({ path: D + 'stap1_tas.png', clip: { x: 1500, y: 860, width: 420, height: 220 } });
     await p.hover('.mbvak:nth-child(2)'); await p.waitForTimeout(200); await p.screenshot({ path: D + 'stap1_questlog.png', clip: { x: 1500, y: 860, width: 420, height: 220 } });
-    ok(await p.evaluate(() => [...document.getElementById('mbkaart').children].map(e => e.textContent).join('|') === 'Questlog|L|Your current mission'), 'het kaartje van het questlog');
+    ok(await p.evaluate(() => [...document.getElementById('mbkaart').children].map(e => e.textContent).join('|') === 'Questlog|L|What people asked you to do'), 'het kaartje van het questlog');
     await p.mouse.move(900, 300); await T('k'); let z = await zien(p); ok(z.boek && !z.tas && z.p, 'K opent, het spel staat stil', z);
     await p.waitForTimeout(400); await p.screenshot({ path: D + 'stap2_leeg.png' });
     ok(await p.evaluate(() => { const r = document.querySelector('.kbboek').getBoundingClientRect(); return r.top >= 0 && r.left >= 0 && r.right <= innerWidth; }), 'de schedel en het boek vallen binnen het beeld');
-    ok(await p.evaluate(() => document.querySelectorAll('.kbvak.dicht').length === KB.soorten.length), 'alles nog een silhouet');
+    ok(await p.evaluate(() => KB.soorten.every(s => !kbStand(s)) && document.querySelectorAll('.kbvak').length === document.querySelectorAll('.kbvak.dicht').length), 'alles nog een silhouet');
     ok(await p.evaluate(() => document.querySelector('.kbrechts h2').textContent === 'What is the Kill Book?'), 'een leeg boek legt eerst uit wat het is');
     await T('k'); z = await zien(p); ok(!z.boek && !z.p, 'K sluit', z);
     await T('k'); await T('Escape'); z = await zien(p); ok(!z.boek && !z.p && await p.evaluate(() => !pauseEl.classList.contains('on')), 'Esc sluit, zonder pauzemenu', z);
@@ -47,9 +47,9 @@ let fout = 0; const ok = (o, t, i) => { console.log((o ? 'OK   ' : 'FOUT ') + t 
     await p.click('.mbvak:first-child'); await p.click('.mbvak:last-child'); z = await zien(p); ok(!z.boek && z.tas, 'klikken: hooguit een open', z); await T('i');
     z = await zien(p); ok(!z.boek && !z.tas && !z.p, 'alles dicht, het spel loopt', z);
     // het questlog: leeg, en hooguit een van de drie open
-    await T('l'); await p.waitForTimeout(900); z = await zien(p); ok(z.log && !z.p && await p.evaluate(() => /no missions/.test(document.querySelector('#mislog .x').textContent) && LICHT.aan), 'L: het lege questlog', z); await p.screenshot({ path: D + 'stap1_log.png' });
-    await T('k'); z = await zien(p); ok(z.boek && !z.log, 'van het questlog naar het boek', z); await T('l'); z = await zien(p); ok(!z.boek && z.log && !z.p, 'van het boek naar het questlog', z);
-    await T('i'); z = await zien(p); ok(z.tas && !z.log, 'van het questlog naar de tas', z); await T('l'); z = await zien(p); ok(!z.tas && z.log && !z.p, 'van de tas naar het questlog', z);
+    await T('l'); await p.waitForTimeout(900); z = await zien(p); ok(z.log && z.p && await p.evaluate(() => /no quests right now/.test(qbEl.textContent) && LICHT.aan), 'L: het lege questlog', z); await p.screenshot({ path: D + 'stap1_log.png' });
+    await T('k'); z = await zien(p); ok(z.boek && !z.log, 'van het questlog naar het boek', z); await T('l'); z = await zien(p); ok(!z.boek && z.log && z.p, 'van het boek naar het questlog', z);
+    await T('i'); z = await zien(p); ok(z.tas && !z.log, 'van het questlog naar de tas', z); await T('l'); z = await zien(p); ok(!z.tas && z.log && z.p, 'van de tas naar het questlog', z);
     await T('Escape'); z = await zien(p); ok(!z.log && !z.p, 'Esc sluit het questlog', z);
     // een echte kill: de bladzijde, de melding en de knop
     await p.evaluate(() => { kbO().z.bandit = [KB.zak, 20]; banLaad(); const m = makeBandiet(world - 300, -1); m.base = terrainH(world - 300); bandieten.push(m); vijandDood(false, m); vijandDood(false, m); }); await p.mouse.move(900, 300);
@@ -130,7 +130,7 @@ let fout = 0; const ok = (o, t, i) => { console.log((o ? 'OK   ' : 'FOUT ') + t 
     const uitleg = await p.evaluate(() => { const uit = [], R = document.querySelector('.kbrechts'); for (const g of [false, true]) for (const t of ['nl', 'en']){ pp.gidsen = g; taalZet(t); kbToon(); uit.push([R.querySelector('h2').textContent, R.scrollHeight <= R.clientHeight, /Shop|winkel/.test(R.textContent) === g]); } return uit; });
     ok(uitleg.every(u => u[1] && u[2]) && uitleg[0][0] === 'Wat is het Kill Book?' && uitleg[1][0] === 'What is the Kill Book?', 'het boek opent op de uitleg, en die past in beide talen', uitleg);
     ok(await p.evaluate(() => { document.querySelector('.kbvak[data-id=hyena]').click(); const a = document.querySelector('.kbrechts h2').textContent; document.querySelector('.kbvraag').click(); return a === 'Hyena' && document.querySelector('.kbrechts h2').textContent === 'What is the Kill Book?'; }), 'klik op een vijand: zijn bladzijde, het vraagteken: terug naar de uitleg');
-    await p.keyboard.press('ArrowUp'); ok(await p.evaluate(() => kbKeus === KB.soorten[KB.soorten.length - 1].id), 'pijl omhoog vanaf de uitleg: de laatste vijand');
+    await p.keyboard.press('ArrowUp'); ok(await p.evaluate(() => !kbKeus), 'pijl omhoog vanaf de uitleg: je blijft op de uitleg');
     ok(await p.evaluate(() => kbOpen && !paused && kbGids('jasusi') && kbGids('bandit') && kbGids('sand') && !kbGids('whip') && !kbO().g.cage), 'uit het hoofdmenu; oude voortgang telt, een andere naam niet');
     await p.keyboard.press('Escape'); ok(await p.evaluate(() => !kbOpen && document.getElementById('menuMain').classList.contains('on')), 'Esc: terug in het hoofdmenu');
     await p.click('#btnppmenu'); await p.waitForSelector('[data-tab=gids]'); await p.click('[data-tab=gids]'); await p.waitForTimeout(800); await p.screenshot({ path: D + 'stap3_shop.png' });
