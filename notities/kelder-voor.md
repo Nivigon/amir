@@ -120,6 +120,11 @@ de maps die er een kopie van zijn (The Caravan, The Heist, The Arena). Stad 21 h
 - **Scherpte**: `achter.webp` was twee keer samengeperst. Bewaar hem altijd rechtstreeks uit `ish.py` (kwaliteit 96). Als het spel traag loopt zet Automatisch (`perfTick`) zelf het hele
   beeld op een lagere resolutie, en dat blijft zo: wazig was dus ook een gevolg van traag.
 - **Over de voorrand** (`wknRand`, `WKEL.rand`): het water van de vloer zakt heel langzaam als een dun vel over de rand de aarde in, met een paar stroompjes en druppels.
+- **Het hek op slot** (`KHEK`, `khekRammel`, `khekTeken`; Tom, 01-01-2027: "dan voelt een speler he, wat is dit"): E voor het hek laat het rammelen met het geluid van
+  het luik buiten (`kvoorRammelKlink`) en een zachte tik ijzer, en het trilt even. Er staat geen E in beeld, alleen de speler zelf merkt het, en het zet niets op slot.
+  Hetzelfde bij het valhek in de kelder van Kofara, behalve zolang Kivuli bij de poort is (`VHP`).
+- **Vooraf klaar** (`wkvBak`, `wkvMaak`): het water wordt in stukjes gemaakt zodra de Water Court open is, anders staat het beeld even stil bij de eerste keer
+  binnenkomen. Gemeten zonder videokaart (1920 breed): de kelder zelf kost per beeld minder dan de straat erboven en dan de winkel van Duka.
 - **Het geluid** (`wkelGeluid`): een lus van `sounds/haven/val.mp3`, harder dichtbij, stil buiten de kelder.
 - **Bouwen**: `bron/scripts/` (`DEUR=R DIM=d python3 ish.py D` geeft achter, water, voor en emmer; `web.py` de twee netten). De paden wijzen naar een werkmap met
   de Grok-originelen uit `design/stad/verfhof/kelder/nieuw/bron/`. De versierde boog en de natte
