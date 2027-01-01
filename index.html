@@ -74277,7 +74277,7 @@ function vhpBezoek(){                                // iemand komt de kelder bi
 }
 function vhpNet(m){                                  // online: de host start hem voor iedereen, met de tijd erbij; een gast meldt dat hij binnenkomt
   if (m.t === 'vhpin'){ if (pvp.host && vhb) vhbBinnen(); else if (pvp.host && vhnVerhaal()) vhpBezoek(); return true; }
-  if (m.t === 'vhb'){ if (!pvp.host && vhb) vhb.s = m.s; return true; }
+  if (m.t === 'vhb'){ if (!pvp.host && vhb && (vhb.s < 0 || m.s > vhb.s + 0.25)){ vhb.s = m.s; vhb.nu = performance.now(); } return true; }   // elke 3 s: wie achterloopt (zijn scherm haperde bij het binnenkomen) haalt in
   if (m.t === 'vhp'){ if (!pvp.host && vhnVerhaal()){ if (m.s < 0) vhpLaad(); else { vhpStart(true); vhnS.poort.t = m.s; } } return true; }
   return false;
 }
@@ -74439,7 +74439,7 @@ function vhbBinnen(){                                // iemand komt de kelder in
   if (vhb.p && kiv.aan){ if (!vhnS.poort) vhpStart(); return; }
   if (vhb.s < 0){ vhb.s = 0; pvpZend({ t: 'vhb', s: 0 }); }
 }
-function vhbKlok(dt){ if (vhb.s < 0) return; if (!pvp.solo){ const n = performance.now(); if (vhb.nu) dt = (n - vhb.nu) / 1000; vhb.nu = n; } vhb.s += dt; }   // samen: de echte klok, want een traag toestel kapt dt af
+function vhbKlok(dt){ if (vhb.s < 0) return; if (!pvp.solo){ const n = performance.now(); if (vhb.nu) dt = (n - vhb.nu) / 1000; vhb.nu = n; } const oud = vhb.s; vhb.s += dt; if (pvp.host && !pvp.solo && Math.floor(oud / 3) !== Math.floor(vhb.s / 3)) pvpZend({ t: 'vhb', s: vhb.s }); }   // samen: de echte klok, want een traag toestel kapt dt af
 function vhbRonde(){                                 // waar in de ronde (s), of -1: aan tafel
   let s = vhb.s - VHB.eerst; if (vhb.s < 0 || s < 0) return -1; const T = vhnPlan().T, R = vhb.r;
   for (let i = 0; i < 1e4; i++){ if (s < T) return s; s -= T; if (s < R[i % R.length]) return -1; s -= R[i % R.length]; } return -1;
