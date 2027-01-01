@@ -27,6 +27,16 @@ Raakt een geworpen speer een vijand in zijn rug (de speer vliegt de kant op waar
 - Het getal wordt na de lichtlaag getekend (`schadeGetalPlek`), anders is het 's nachts slecht te lezen.
 - Tests: `node tools/rugworp_test.js [map]`, `node tools/mptest.js --rugworp --spelers 2`, `node tools/rei_speer_test.js`.
 
+## de steek: Amir stapt naar voren (`STEEK_STAP`, `steekStap`)
+
+In de tien frames (`aanval/speerstrike`) blijft de voorste voet staan en zakt het lijf erachter weg: het hoofd gaat ruim 50
+sprite-eenheden naar achteren (Amir is 251 hoog), en in frame 9 staan ook de voeten 40 te ver terug. Dat zag eruit alsof hij
+bij elke steek werd teruggezet. `STEEK_STAP` schuift het beeld per frame naar voren, zodat zijn hoofd op zijn plek blijft en
+zijn voorste voet uitstapt en terugkomt. Alleen het getekende beeld schuift (en wat eraan vastzit, en het beeld voor de
+teamgenoot): `world`, `TIP_DX` en dus het bereik zijn gelijk. De schuif blijft binnen `steekR` (40), zodat de getekende punt
+nooit verder komt dan hij raakt. In de speerbeet van de baviaan (`beetVast`) is er geen schuif. Nameten, en een filmpje van
+oud en nieuw maken: `node tools/steek_plek_test.js` (`--map <map>`).
+
 ## steken of gooien: hoe lang F ingedrukt is (`THR_TAP`, `THR_CHARGE`)
 
 Korter dan `THR_TAP` (0,25 s) is een steek, die begint bij het loslaten; langer is de vlakke worp; na `THR_CHARGE` (0,60 s) trekt hij verder uit
