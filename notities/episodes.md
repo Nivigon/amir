@@ -115,6 +115,8 @@ Stad 32: The Harbour, the crane (`STAD_32`): dezelfde haven met een hijskraan: m
 
 Stad 36: The Harbour, the crane at the mill (`STAD_36`): Stad 32 met een slankere kraan op de hoek van de molentoren, en knoppen om uit en in te zoomen (zie `notities/haven.md`).
 
+Stad 39: The Water Court and the harbour (`STAD_39`): de Water Court en de haven van Stad 36 in een straat, met een poort; je loopt van het losse huis tot voorbij de molen (zie "De Water Court en de haven als een geheel" in `notities/haven.md`).
+
 Stad 34: Port Sikitu (`STAD_34`), de smokkelvoorpost: een klein haventje tussen de bergen en de natuur, met een kraan die de steiger tijdelijk afsluit en vijf golven vijanden met de knop Start waves (zie `notities/smokkelpost.md`).
 
 Stad 35: The Gorge (`STAD_35`), De kloof: het natuurgebied tussen Port Sikitu en The Outskirts, met een hangbrug, een torentempel met een poort die dicht kan, een bodem met bron en tempel, en een winkel met een balkon (zie `notities/kloof.md`).
