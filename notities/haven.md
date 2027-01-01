@@ -33,11 +33,10 @@ watermolen (het rad draait door een gleuf in de kade), en rechts weer een rechte
 - **De muur rechts** (`hvWalRechts`) is dezelfde muur, gespiegeld om `HAVEN.wal.spiegel`, met zijn eigen rode kist, luifel en deur (`hvDeur[1]`). De kade loopt er tot de hoek overheen, en je springt er van de luifel doorheen omhoog.
   De geheime ruimte ligt achter de muur van de kade en is gelijk gebleven.
 - **De watergleuf** (`HAVEN.goot`, `hvGoot`) is de goot van The Dye Yard op x 28,62. Alleen daar ga je met twee keer omlaag door de kade.
-- **De vloer van het dek naar de kade** (`HAVEN.rand.lijn`, Tom, 1-1-2027): rechts loopt een vloer door, van het dek (a 19,6) over het achterdek en het gebogen eind van de kade (vanaf a 22,42) naar de straat (a 24,4). `hvKadeZak(a)`
-  is de enige bron: de tekening (`hvKadeRand`), de vloer van de vijanden (`vloerBij`) en die van Amir (`hvPlats`).
-  De boot is de gewone boot, met zijn rand, touw en achtersteven. Alleen zakt de achterkant rechts tot 0,165 Amir (`ZAK` en `achterdek` in `tools/haven_bak.py`), en langs de hut loopt zijn eigen dek door tot aan het touw.
-  De lijn ligt overal net boven die bovenrand: verander je `ZAK`, pas dan `lijn` aan. Zo staan alle voeten zichtbaar op het dek, zonder iets dat ervoor langs getekend wordt.
-  Afgekeurd door Tom: een onzichtbare helling door de steven, een stenen rand voor de voeten, en losse schuine planken die boven de boot uitstaken.
+- **De vloer van het dek naar de kade** (`HAVEN.rand.lijn`, Tom, 1-1-2027): rechts loopt een vloer door, van het dek (a 19,6) langs de oplopende bovenrand van de boot naar de kade (a 22,42). Er wordt niets gebogen: de kade is recht en de romp is de gewone.
+  De boot ligt zo hoog in het water (waterlijn 1,2, dek 0,63) dat zijn achtersteven vanzelf op de hoogte van de kade uitkomt. Leg je hem anders, schuif dan alles van de boot mee: `boot`, `vloeren`, `lijn`, `dicht.punt`, de tekening, de lading, de touwen en de vogels (`KOE.plek.haven`).
+  `hvKadeZak(a)` is de enige bron voor de vloer van de vijanden (`vloerBij`) en van Amir (`hvPlats`). De lijn ligt net boven de bovenrand, en langs de hut loopt het eigen dek van de boot door (`achterdek` in `tools/haven_bak.py`), zodat alle voeten zichtbaar zijn.
+  Afgekeurd door Tom: een onzichtbare helling door de steven, een stenen rand voor de voeten, losse schuine planken, en een gebogen kade (die trok de grond onder het molenhuis weg, je zag er water onder).
   Amir volgt de lijn precies (`hvOpKade` in `vhVolg`); de treden alleen gaven stapjes van een paar punten en dat liep niet lekker (Tom, 31-12-2026). Zijn schaduw wordt er niet per trede afgeknipt.
   `hvOpHelling` en `hvOpMax` zeggen de gewone looptests dat dit geen rand en geen wand is. Wie er neergaat kantelt met de vloer mee (`hvLig`).
   De balen naast de deur (x 24,8) zijn een vloer: je kunt erop staan, maar de kade haal je er niet vanaf (Tom, 31-12-2026).
