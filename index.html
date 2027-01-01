@@ -78026,11 +78026,10 @@ function briLaad(){
 // Test 2 heeft eigen beelden (brinta2.json, export2.py): die laadt Test 1 niet
 function briTwee(){ return !!(level && level.brintaTwee); }
 // Test 3: haar aanvallen op het afgesproken tempo (regel 23, notities/art-stijl.md): stil hangen op het verste punt, 24 ms versnellen, 18 ms per beeld door
-// het raakvlak, 130 ms klap en een vlot herstel. Per reeks de ms van de beelden die anders zijn; de weg en de volgorde blijven die van Test 2
+// het raakvlak, 130 ms klap en een vlot herstel. De stoot is een eigen reeks (`stap` in brinta2.json): een rustige doorstap waarbij het achterste been voorkomt, en na
+// de klap stapt haar andere been door tot ze weer in haar vechthouding staat; ze stapt dus nooit terug (Tom, 01-01-2027). Per andere reeks de ms van de beelden die anders zijn; de weg en de volgorde blijven die van Test 2
 const BRI_TEMPO = {
   hangOp: 'u_78', hang: [0, 0.1, 0.22],            // op dit beeld hangt ze, en zoveel s langer (knikkerzak); in Test 2 zat dat al halverwege (u_30)
-  uitval: { u_0: 40, u_8: 45, u_14: 50, u_20: 55, u_26: 60, u_30: 45, u_78: 320, u_80: 24, u_82: 24, u_83: 18, u_84: 18, u_86: 18, u_87: 18, u_88: 130, u_90: 60, u_94: 80, v_10: 45, v_14: 40, v_17: 35, v_20: 35, v_22: 35,
-            v_24: 35, v_26: 35, v_28: 35, v_30: 35, v_32: 35, v_34: 35, v_37: 40, v_40: 44, v_44: 48, v_50: 60, v_60: 50 },
   worp: { w_14: 40, w_30: 40, w_36: 34, w_40: 30, w_44: 30, w_48: 38, w_54: 54, w_58: 27, w_62: 24, w_64: 24, w_66: 30, w_68: 40, w_72: 54, w_78: 90, w_84: 200, w_88: 36, w_90: 24, w_92: 24, w_94: 18, w_96: 18, w_98: 18, w_99: 18, w_103: 18 },
   stormTell: { r_64: 90, r_70: 90, r_74: 540, r_76: 36, r_78: 36, r_80: 36, r_82: 36, r_84: 36 },
   stormStoot: { r_91: 24, r_92: 24, r_93: 18, r_94: 18, r_95: 18, r_96: 18, r_98: 130, r_102: 150 },
@@ -78039,9 +78038,11 @@ const BRI_TEMPO = {
 function briTempo(){ return !!(level && level.brintaTempo); }
 function briAn(d){                                 // de reeksen van dit level
   if (!briTempo()) return d.anims;
-  if (!d.tempo){ d.tempo = {}; for (const a in d.anims) d.tempo[a] = BRI_TEMPO[a] ? d.anims[a].map(f => [f[0], BRI_TEMPO[a][f[0]] || f[1], ...f.slice(2)]) : d.anims[a]; }
+  if (!d.tempo){ d.tempo = {}; for (const a in d.anims) d.tempo[a] = BRI_TEMPO[a] ? d.anims[a].map(f => [f[0], BRI_TEMPO[a][f[0]] || f[1], ...f.slice(2)]) : d.anims[a]; if (d.stap) Object.assign(d.tempo, d.stap.anims); }
   return d.tempo;
 }
+function briStootReeks(){ return briTempo() && briData2 ? briAn(briData2).uitval : briAn(briData).uitval; }
+function briStootRaak(){ return briTempo() && briData2 ? briData2.stap.raak : briData.raak; }
 function briHangBeeld(){ return briTempo() ? BRI_TEMPO.hangOp : 'u_30'; }
 function briLaad2(){
   if (briData2){ briBeeld2(); return; }
@@ -78052,9 +78053,10 @@ function briLaad2(){
     .then(() => { briBezig2 = false; laadJsonOpen--; });
 }
 function briBeeld2(){
-  if (briZak2Img) return;
-  laadNodig('brinta'); briZak2Img = loadAny([BRI.dir + 'zak.webp']); briImgs2 = {};
-  for (const k in briData2.beeld) briImgs2[k] = loadAny([BRI.dir + 'beeld/' + k + '.webp']);
+  const mis = Object.keys(briData2.beeld).filter(k => !(briImgs2 && briImgs2[k]) && (briTempo() || !briData2.stap.beelden.includes(k)));   // de doorstap is alleen voor Test 3
+  if (briZak2Img && !mis.length) return;
+  laadNodig('brinta'); if (!briZak2Img) briZak2Img = loadAny([BRI.dir + 'zak.webp']); if (!briImgs2) briImgs2 = {};
+  for (const k of mis) briImgs2[k] = loadAny([BRI.dir + 'beeld/' + k + '.webp']);
 }
 let briImgs2 = null;
 function briB(k){ return briData.beeld[k] || (briData2 && briData2.beeld[k]); }
@@ -78142,7 +78144,7 @@ function briRen(s, kant, dt){
 function briPauze(s){ return ndoTrek(s, 'pauzeZak', () => [...BRI.pauze]) * BRI.zet.pauze * (briSlangen(s).length ? BRI.pauzeSlang : 1) * (briTwee() && briHelft(s) ? BRI.snelRust : 1); }
 function briSlaat(s, d){ s.face = Math.sign(d) || s.face; briZet(s, 'uitval'); s.frT = 0; s.hang = ndoTrek(s, 'hangZak', () => [...(briTempo() ? BRI_TEMPO.hang : BRI.hang)]); s.rek = 1; }
 function briUitval(s, dt){
-  const F = briAn(briData).uitval, A = reinaA(); s.frT += dt * 1000;
+  const F = briStootReeks(), A = reinaA(); s.frT += dt * 1000;
   for (let i = 0; i < 40; i++){
     const [k, ms] = F[s.fr], voor = s.fr < briStoot(), duur = ms * (voor ? BRI.zet.tell * briSnel(s) : 1) + (k === briHangBeeld() ? s.hang * 1000 : 0);
     if (s.frT < duur) break;
@@ -78152,21 +78154,24 @@ function briUitval(s, dt){
       s.schijn = false; s.fr = 1; s.hang = 0; briStap(s, -s.face * 0.2 * A); briKlink('zwiep', 0.3); andreStof(s.x, 3, s.face * 40, 0.6, s.base); continue;
     }
     s.fr++; const n = F[s.fr];
-    if (s.jaagt && s.fr === briStoot()) s.rek = Math.min(1.7, Math.max(1, ((playerX() - s.x) * s.face / A - 1.05) / 1.07));   // naar je landplek: zo ver als nodig
+    if (briTempo() && n[0] === 'g_60') s.rek = 1;          // de overgang is altijd even lang
+    if (s.jaagt && s.fr === briStoot()) s.rek = Math.min(briTempo() ? 1.8 : 1.7, Math.max(1, ((playerX() - s.x) * s.face / A - 1.05) / 1.07));   // naar je landplek: zo ver als nodig
     let g = n[2] * A * s.rek;   // de weg van dit beeld: het grootste deel in de stoot zelf
     if (g > 0){ const ruim = (playerX() - s.x) * s.face - BRI.vol * A; if (ruim > -BRI.vol * A) g = Math.max(0, Math.min(g, ruim)); }
     briStap(s, s.face * g);
-    if (s.fr === briStoot()){ briKlink('zwiep', 0.6); andreStof(s.x, 4, -s.face * 60, 0.8, s.base); }
-    if (n[0] === 'u_87') andreStof(s.x + s.face * 0.5 * A, 4, s.face * 50, 0.8, s.base);
+    if (s.fr === briStoot()) andreStof(s.x, 4, -s.face * 60, 0.8, s.base);
+    if (briTempo() ? n[0] === 'g_28' : s.fr === briStoot()) briKlink('zwiep', 0.6);   // de zwiep hoort bij de haal zelf, niet bij het begin van de stap
+    if (n[0] === 'h_80') andreStof(s.x + s.face * 0.3 * A, 3, s.face * 30, 0.5, s.base);
+    if (n[0] === 'u_87' || n[0] === 'g_36') andreStof(s.x + s.face * 0.5 * A, 4, s.face * 50, 0.8, s.base);
     s.slagT = s.klok; briPuntRaak(s); if (s.anim !== 'uitval') return;
   }
   briPuntRaak(s);
 }
-let briStootNr = -1;
-function briStoot(){ return briStootNr >= 0 ? briStootNr : (briStootNr = briAn(briData).uitval.findIndex(f => f[0] === 'u_80')); }
+let briStootNr = -1;                                // het eerste beeld na het uithalen; in beide reeksen hetzelfde nummer
+function briStoot(){ return briStootNr >= 0 ? briStootNr : (briStootNr = briAn(briData).uitval.findIndex(f => f[0] === 'u_78') + 1); }
 function briPunt(s){                               // waar het merk is, in Amir
   let k = '';
-  if (s.anim === 'uitval'){ k = briAn(briData).uitval[s.fr][0]; if (!briData.raak.includes(k)) return null; }
+  if (s.anim === 'uitval'){ k = briStootReeks()[s.fr][0]; if (!briStootRaak().includes(k)) return null; }
   else if (s.anim === 'stormStoot'){ k = briAn(briData2).stormStoot[s.fr][0]; if (!briData2.raak.includes(k)) return null; }
   else return null;
   const b = briB(k); return { ver: b.px + BRI.punt, hoog: b.ph };
@@ -78215,8 +78220,14 @@ function briBrandLos(s){
 }
 // waar de kop van het ijzer is in een van haar beelden, in Amir: [voor haar, hoog]. leun: zoveel rad hangt ze voorover, om haar voorste voet
 function briKop(k, leun = 0){
+  if (briTempo()) return [briB(k).mx + leun * 0.7 * briB(k).mh, briB(k).mh * (1 - leun * 0.35)];
   const b = briB(k), v = briData2.voet, m = b.mx - v, c = Math.cos(leun), n = Math.sin(leun);
   return [v + m * c + b.mh * n, b.mh * c - m * n];
+}
+// haar hele beeld leunt op het ijzer. Test 2: gedraaid om haar voorste voet. Test 3 (lange stand van de doorstap): beide voeten blijven op de grond, ze zakt iets en helt naar voren
+function briLeunZet(leun, S){
+  if (briTempo()){ ctx.transform(1, 0, leun * 0.7, 1 - leun * 0.35, 0, 0); return; }
+  const v = -briData2.voet * S; ctx.translate(v, 0); ctx.rotate(-leun); ctx.translate(-v, 0);
 }
 function briBrandLeun(){                           // haar gewicht erop: rustig naar voren, en vlak voor de draai nog een zetje
   const B = briBrand; if (!B || B.fase !== 'brand') return 0;
@@ -78226,7 +78237,7 @@ function briBrandStap(s, dt){
   const B = briBrand, F = briAn(briData2).brand, T = BRI.zet.brand, A = reinaA();
   if (!B || B.s !== s){ briZet(s, 'los'); s.frT = 0; return; }
   B.t += dt; s.slagT = s.klok; s.frT += dt * 1000;
-  const vast = F.findIndex(f => f[0] === 'n_24');                       // op n_24 blijft ze staan: rustig drukken (Tom, 31-12-2026)
+  const vast = briTempo() ? F.length - 1 : F.findIndex(f => f[0] === 'n_24');   // op n_24 (Test 3: het uitgestrekte beeld van de doorstap) blijft ze staan: rustig drukken (Tom, 31-12-2026)
   while (s.fr < vast && s.frT >= F[s.fr][1]){ s.frT -= F[s.fr][1]; s.fr++; }
   const doel = s.x + s.face * (briKop(F[s.fr][0], briBrandLeun())[0] + BRI.borst) * A; world += (doel - world) * (1 - Math.exp(-dt / 0.05));   // zijn borst tegen het merk
   knock = 0; hurt = 0.2; flinchT = Math.min(flinchT, 0); invuln = Math.max(invuln, 0.2); invulnStil = Math.max(invulnStil, 0.2); shake = Math.max(shake, BRI.beef);
@@ -78423,7 +78434,7 @@ function briBrandTeken(x, voeten, scale){
   let mx, my, k = 1;
   if (B.fase === 'brand'){
     const f = briAn(briData2).brand[s.fr][0], b = briB(f), im = briIm(f), L = briBrandLeun(), u = S / briData.A, K = briKop(f, L); mx = sx + s.face * K[0] * S; my = voeten - K[1] * S;
-    if (im && imgReady(im)){ const v = -briData2.voet * S; ctx.save(); ctx.translate(sx, voeten); if (s.face > 0) ctx.scale(-1, 1); ctx.translate(v, 0); ctx.rotate(-L); ctx.translate(-v, 0);
+    if (im && imgReady(im)){ ctx.save(); ctx.translate(sx, voeten); if (s.face > 0) ctx.scale(-1, 1); briLeunZet(L, S);
       ctx.beginPath(); ctx.rect(-(b.mx + 0.3) * S, -(b.mh + 0.2) * S, 0.62 * S, 0.4 * S); ctx.clip(); ctx.drawImage(im, b.x * u, b.y * u, b.w * u, b.h * u); ctx.restore(); }   // alleen de kop en het begin van de steel
   } else if (B.fase === 'smijt'){
     const P = briSmijtNu(B.d); k = Math.max(0, 1 - Math.max(0, B.d - BRI_SMIJT.los) / 0.7); if (k <= 0) return; mx = x; my = voeten - (P.lig ? 0.2 : BRI_SMIJT.borst + P.op) * S;
@@ -78523,8 +78534,8 @@ function briSpan(s, k, F){                          // Test 3: op het verste pun
 }
 function briBeeldNu(s){                            // welk beeld, en hoe het leunt (rad), inzakt en opschuift
   const t = s.t, nu = performance.now() / 1000;
+  if (s.anim === 'uitval'){ const F = briStootReeks(); return [F[s.fr][0], briSpan(s, 'u_78', F), 0]; }
   if (briTwee() && briData2 && briAn(briData2)[s.anim]) return [briAn(briData2)[s.anim][s.fr][0], s.anim === 'brand' ? briBrandLeun() : s.anim === 'stormTell' ? briSpan(s, 'r_74', briAn(briData2).stormTell) : s.anim === 'worp' && !s.los ? briSpan(s, 'w_84', briAn(briData2).worp) : 0, s.anim === 'stormNa' && s.mis ? 0.012 * (1 - Math.cos(t * 11)) : 0];   // Test 2: eigen beelden, en hijgen na een misser
-  if (s.anim === 'uitval') return [briAn(briData).uitval[s.fr][0], briSpan(s, 'u_78', briAn(briData).uitval), 0];
   if (s.anim === 'ren') return [briAn(briData).ren[Math.floor(s.ren)][0], 0, 0];
   if (s.anim === 'worp') return s.los ? [t < 0.1 ? 'v_30' : t < 0.2 ? 'v_34' : t < 0.32 ? 'v_40' : 'v_50', 0.05 * Math.exp(-t * 8), 0] : [['u_8', 'u_14', 'u_20', 'u_26', 'u_30'][Math.min(4, Math.floor(t / (BRI.gooiTell * BRI.zet.tell) * 6))], -0.09 * Math.min(1, t / 0.35), 0];
   if (s.anim === 'buk'){ const p = Math.min(1, t / 0.25, Math.max(0, (BRI.zet.buk - t) / 0.2)); return [p < 0.4 ? 'u_14' : p < 0.8 ? 'u_26' : 'u_30', p * (0.2 + 0.035 * Math.sin(t * 13)), p * (0.1 + 0.025 * Math.sin(t * 13 + 1))]; }   // ze graait: haar hele lijf beweegt (regel 19)
@@ -78540,10 +78551,10 @@ function briTeken(s, x, voeten, alpha, scale){
   const [k, leun, zak] = briBeeldNu(s), b = briB(k), im = briIm(k); if (!b || !im || !imgReady(im)) return;
   const u = CHAR_H * scale / briData.A;
   ctx.save(); ctx.globalAlpha *= alpha; ctx.translate(x, voeten); if (s.face > 0) ctx.scale(-1, 1);
-  if (s.anim === 'dood'){ ctx.translate(0.2 * CHAR_H * scale, 0); ctx.rotate(-leun); ctx.translate(-0.2 * CHAR_H * scale, 0); } else if (leun){ const v = s.anim === 'brand' ? -briData2.voet * CHAR_H * scale : 0; ctx.translate(v, 0); ctx.rotate(-leun); ctx.translate(-v, 0); }   // bij het branden om haar voorste voet
+  if (s.anim === 'dood'){ ctx.translate(0.2 * CHAR_H * scale, 0); ctx.rotate(-leun); ctx.translate(-0.2 * CHAR_H * scale, 0); } else if (leun){ if (s.anim === 'brand') briLeunZet(leun, CHAR_H * scale); else ctx.rotate(-leun); }
   if (zak) ctx.scale(1, 1 - zak);
   ctx.drawImage(s.flash > 0 ? whiteCopy(im, s.flash * 4) : im, b.x * u, b.y * u, b.w * u, b.h * u);
-  const tel = s.anim === 'uitval' && s.fr < briStoot() ? Math.min(1, (s.fr + 1) / briStoot()) : s.anim === 'stormTell' ? (s.fr + 1) / briAn(briData2).stormTell.length : s.anim === 'stormLoop' ? 1 : 0, B = b;
+  const tel = s.anim === 'uitval' && (s.fr < briStoot() || (k[0] !== 'u' && k[0] !== 'h' && briTempo())) ? Math.min(1, (s.fr + 1) / briStoot()) : s.anim === 'stormTell' ? (s.fr + 1) / briAn(briData2).stormTell.length : s.anim === 'stormLoop' ? 1 : 0, B = b;
   if (tel > 0.3){ const gx = -B.mx * CHAR_H * scale, gy = -B.mh * CHAR_H * scale; ctx.globalCompositeOperation = 'lighter'; if (B.mx != null) gsStip(ctx, '255,70,40', gx, gy, 0.22 * CHAR_H * scale, 0.6 * tel); }   // het merk gloeit op vlak voor de stoot
   ctx.restore();
 }

@@ -68,19 +68,25 @@ komen uit `brinta2.json` (`briLaad2`, `briB`, `briIm`), die Test 1 niet laadt. E
 
 ## Test 3 (`BRINTA_3`, `level.brintaTempo`)
 
-De kit van Test 2, met haar aanvallen in vijf stukken (regel 23, Tom, 31-12-2026). Alleen de tijden verschillen: `BRI_TEMPO` geeft per reeks de ms van de beelden die anders zijn, `briAn` kiest de reeksen van het level.
+De kit van Test 2, met haar aanvallen in vijf stukken (regel 23, Tom, 31-12-2026). Naast de stoot (zie onder) verschillen alleen de tijden: `BRI_TEMPO` geeft per reeks de ms van de beelden die anders zijn, `briAn` kiest de reeksen van het level.
 Wijzig je een tijd in `brinta.json` of `brinta2.json`, kijk dan of `BRI_TEMPO` dat beeld overschrijft.
 
 | | Test 2 | Test 3 |
 | --- | --- | --- |
 | stoot: stil hangen (`u_78`, knikkerzak) | 0,17 s | 0,32 tot 0,54 s |
-| stoot: raak na | 0,65 tot 0,93 s | 0,67 tot 0,88 s |
-| uithaal per beeld (stoot, eindstoot storm) | 33 ms | 18 ms, na 2 beelden van 24 |
-| stoot: na de klap | 1,03 s | 0,78 s |
+| stoot: raak na | 0,65 tot 0,93 s | 1,15 tot 1,37 s |
+| stoot: van de eerste pas tot de klap | 0,2 s | 0,58 s |
+| eindstoot storm, per beeld | 33 ms | 18 ms, na 2 beelden van 24 |
+| stoot: na de klap | 1,03 s, met een stap terug | 1,2 s, met een stap naar voren |
 | storm: waarschuwing | 0,70 s | 0,90 s |
 | neerdrukken: ijzer hangt, dan omlaag | 0,13 s, 28 ms per beeld | 0,22 s, 18 ms per beeld |
 | zak los na | 1,15 s | 0,93 s |
 
+- **De stoot met doorstap** (Tom, 01-01-2027): na het hangen stapt haar achterste been door naar voren, ze draait haar rug naar ons toe en steekt met een gestrekte arm. Daarna stapt haar andere been door, zonder klap,
+  tot ze weer in haar vechthouding staat; ze stapt nooit terug en komt in totaal 1,74 Amir vooruit. Tom wilde hem rustiger dan het richtgetal van regel 23. De reeksen staan onder `stap` in `brinta2.json` (`anims.uitval`,
+  `brand` en `los`, en `raak`) en gaan in `briAn` voor; `briStootReeks` en `briStootRaak` kiezen de stoot van het level. De beelden (`d_`, `p_`, `g_`, `h_`) laadt alleen Test 3.
+- Tijdens het branden blijft ze in die uitgestrekte houding: haar onderarm zakt (`g_60a`, `g_60b`, knipwerk) zodat het merk op zijn borst zit, en ze helt naar voren met beide voeten op de grond (`briLeunZet`).
+  Ruk je je los, dan volgt dezelfde overgang. Opnieuw uitsnijden: `bouw/stap.py`, `stap_uit.py` en dan `export5.py` in de projectmap. Ook dit zijn schermopnames; de originelen komen later in `bron/`.
 - De schijnaanval zit nu na het stil hangen: anders verraadt dat hangen altijd de echte stoot.
 - Tijdens het hangen zakt ze nog iets naar achteren en trilt ze licht (`briSpan`).
 - De schuif `sneller` (0 tot 25%, alleen hier) versnelt alles van haar, ook de slangen en de zak in de lucht.
