@@ -55,6 +55,7 @@ PIX = GIDS_KEER * AMIR_H / LENGTE      # pixels van het vel per wereld-eenheid (
 RAND = 2                               # lege pixels om elk frame in het vel, ook na halveren nog een
 BLAD_B = 4096                          # breedte van een vel (hooguit 4096 hoog en breed: de grens van zwakke videokaarten)
 KLEIN = os.path.join(ROOT, 'klein/design/tutorial/gids')
+BROEK = {'grote_sprong': 0.47, 'jump_and_land': 0.52, 'roll2': 0.55, 'roll3': 0.52}   # waar de broek begint (gids_kleur.py, broek_los): in deze clips is hij minder paars
 STAP = {}                              # reserve: alleen elk zoveelste frame houden, bv. {'idle': 2} (nu niet nodig)
 SCHAAL = {'idle': 1, 'verteller': 1, 'deelsbruikbaar_vertellen': 1, 'knik_grok_0934de6f-16f3-4287-aa97-da3b2afd915c': 1, 'lach_grok_f93f0b26-b6d3-40aa-a05e-24b18f28feca': 1, 'rc': 0.8, 'jump_and_land': 1.72, 'grote_sprong': 0.85,
           'slowcrouch': 0.66, 'lowcrouch': 0.66, 'roll1': 0.68, 'roll2': 0.68, 'roll3': 0.69}
@@ -315,7 +316,7 @@ def inpak(cellen):
 
 
 def opslaan(blad, pad):
-    blad.quantize(256, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE).save(pad, optimize=True)   # 256 kleuren, zoals Duka
+    blad.save(pad, compress_level=1)   # volle kleur: drie keer terug naar 256 kleuren maakte hem korrelig (Tom, 31-12-2026); gids_zonenbot.py maakt er webp van
 
 
 def bouw(alleen=None):
@@ -353,7 +354,7 @@ def bouw(alleen=None):
                 lijf = (al > 0.5) & ~groen
                 ys, xs = np.where(lijf)
                 # eerst de kleuren (Indigo Sage, met de groene speer er nog in), dan de speer: zo blijft het rode doek rood
-                kl = np.asarray(kleur(Image.fromarray(np.dstack([c, al * 255]).clip(0, 255).astype(np.uint8)), 1 / s)).astype(np.float32)
+                kl = np.asarray(kleur(Image.fromarray(np.dstack([c, al * 255]).clip(0, 255).astype(np.uint8)), 1 / s, BROEK.get(clip, 0.6))).astype(np.float32)
                 c = kl[..., :3].copy()
                 wz = al * ~groen                                   # het lijf zonder speer: daarop zet gids_glad.py het anker
                 c = speer_amir(c, al, groen, SPEER_LEN / SCHAAL[clip]) if SPEER_AMIR else speer(c, al, groen)
@@ -398,7 +399,7 @@ def bouw(alleen=None):
     # de controle: hoe hoog staat de gids in zijn vel, naast Amir
     im, (x, y) = None, info['anims']['idle']['f'][0][:2]
     w, h = info['anims']['idle']['f'][0][2:4]
-    a = np.asarray(Image.open(os.path.join(UIT, 'idle.png')).convert('RGBA'))[y:y + h, x:x + w, 3] > 128
+    a = np.asarray(Image.open(os.path.join(ROOT, info['anims']['idle']['src'])).convert('RGBA'))[y:y + h, x:x + w, 3] > 128
     ys, xs = np.where(a[:, int(w * 0.27):])                          # zonder de speer links
     print(f'gids staand {ys.max() + 1 - ys.min()} px, Amir {AMIR_H} px: {(ys.max() + 1 - ys.min()) / AMIR_H:.3f} keer')
     json.dump(info, open(os.path.join(UIT, 'gids.json'), 'w'), separators=(',', ':'))

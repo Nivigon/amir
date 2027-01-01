@@ -64,7 +64,8 @@ async function lopen(){
   await g.zet(6, 'brug'); await gang('twee keer omlaag in de goot: van de brug', async () => { await K.press('ArrowDown', { delay: 40 }); await p.waitForTimeout(80); await K.press('ArrowDown', { delay: 40 }); }, () => onGround && ph < vhHofH() + 5, 'hof');
   await g.zet(0.7, 'brug'); await gang('linker trap af, rennend', async () => { await K.press('ArrowDown', { delay: 60 }); await K.down('Shift'); await K.down('ArrowRight'); }, () => vhA(world) > 5, 'hof');
   await g.zet(3, 'trap'); await gang('springen, trap op', async () => { await K.down('ArrowLeft'); await p.waitForTimeout(150); await K.press('ArrowUp', { delay: 60 }); }, () => vhA(world) < 0.8, 'straat');
-  await g.zet(2, 'trap'); await gang('springen, trap af', async () => { await K.down('ArrowRight'); await p.waitForTimeout(100); await K.press('ArrowUp', { delay: 60 }); }, () => vhA(world) > 5, 'hof');
+  // pas springen na een stuk lopen: vlak onder de straat haalt zijn sprong de straat nog, en dan staat hij weer boven
+  await g.zet(2, 'trap'); await gang('springen, trap af', async () => { await K.down('ArrowRight'); await p.waitForTimeout(300); await K.press('ArrowUp', { delay: 60 }); }, () => vhA(world) > 5, 'hof');
   await g.zet(2.8, 'trap'); await gang('kruipen op de trap', async () => { await K.down('ArrowDown'); await K.down('ArrowRight'); }, () => vhA(world) > 3.6);
   await g.zet(2.4, 'trap', 1); await gang('rollen, trap af', async () => { await K.press('v', { delay: 40 }); await p.waitForTimeout(1000); });
   await g.zet(3.4, 'trap', 1); await gang('steken op de trap', async () => { for (let i = 0; i < 3; i++){ await K.press('f', { delay: 40 }); await p.waitForTimeout(280); } });
@@ -81,6 +82,7 @@ async function lopen(){
 async function luifel(){
   const g = await start(800, 450), { p, K } = g;
   const op = f => p.waitForFunction(f, null, { timeout: 4000, polling: 16 }).then(() => true, () => false);
+  const veert = () => stadDoekDip.vh && stadNu() - stadDoekDip.vh.t < 0.5;
   for (const traag of [0, 50]) for (const kant of traag ? ['kistje'] : ['kistje', 'blijven', 'gewoon']){
     await p.evaluate(ms => { if (ms && !window.rem){ window.rem = 1; const f = () => { const t = performance.now(); while (performance.now() - t < ms); requestAnimationFrame(f); }; f(); } }, traag);
     let kist = true, luif = true, poging = 0;
@@ -91,9 +93,9 @@ async function luifel(){
       kist = await op(() => onGround && ph > vhHofH() + 20 && ph < vhHofH() + 200); await p.waitForTimeout(250);
     } while (!kist && traag && ++poging < 3);
     if (kant === 'kistje'){
-      await K.press('ArrowUp', { delay: 60 }); await K.down('ArrowRight'); await op(() => vhA(world) > 10.5); await K.up('ArrowRight');
+      await K.press('ArrowUp', { delay: 60 }); await K.down('ArrowRight'); const veer = op(veert); await op(() => vhA(world) > 10.5); await K.up('ArrowRight'); luif = await veer;   // kijken terwijl hij landt: de doek veert maar een halve seconde
     } else { await p.evaluate(() => { world = vhX(10.8); vhNeer = false; ph = -40; camDiep = ph; onGround = false; jump = { phase: 'air', t: 0 }; pvh = -200; }); if (kant === 'gewoon') await p.evaluate(() => { ph = vhLuifelPlat(nowScale()).topH + 6; pvh = -30; }); }
-    luif = await op(() => stadDoekDip.vh && stadNu() - stadDoekDip.vh.t < 0.5);
+    if (kant !== 'kistje') luif = await op(veert);
     const rust = await op(() => onGround && !jump && Math.abs(ph - vhLuifelPlat(nowScale()).topH) < 3);
     await p.waitForTimeout(500);
     await K.press('ArrowUp', { delay: 60 });
