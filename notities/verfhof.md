@@ -58,8 +58,8 @@ het spel zelf niet), de functies beginnen met `vh`. De haven (Stad 27, `notities
   schacht boven de muur uitsteekt; hij schiet daar niet los en is geen opstapje.
 - **De grote tempel (01-01-2027).** `verfhof.tempel: 'drie'` zet `VERFHOF` op `VERFHOF_DRIE`: dezelfde hof, met een hoge koepel en een kleine aan elke kant (5,93 bij
   6,76 Amir, was 3,17 bij 4,85). De poort is precies even groot gebleven en staat 0,99 Amir verder naar rechts; de zon, de vuurschalen, de schaduw en de waslijn gaan mee.
-  Aan in Stad 24, en dus ook in Stad 29 (een kopie). Co-op, The Broken Tower, The Dye Market, het Duel en Stad 26 houden de gewone tempel tot Tom de nieuwe daar wil: dan
-  het veld in dat level zetten, en in `MP_COOP_LEVEL` de regel met `verfOud` weghalen (de kruik en de vrouw schoven in Stad 24 opzij). De plaat komt uit bestaande art,
+  Aan in Stad 24, 26 en 29, in Co-op (`MP_COOP_LEVEL`, en daarmee The Broken Tower) en in The Dye Market (`GLOED_MARKT`), na Toms ja op 01-01-2027. Het Duel heeft het veld niet:
+  daar gaat de hof nooit open. De kruik (16,6) en de vrouw (15,65) op de brug staan rechts van de tempel. De plaat komt uit bestaande art,
   zonder Grok: `python3 design/stad/verfhof/bron/scripts/tempel_drie.py`, dat ook de maten print.
 - **Afwijkingen van het normbeeld:** de vloer van de hof, de brugrand, de zware pilaren en de plek van de putten (besluit van 26-12-2026); de lucht is de gewone blauwe dag van het spel (dieper van kleur), de verte schuift, de doeken bewegen en er is een
   rimpel op de verf. Er lopen mensen rond en er staat een wacht bij de poort; die staan niet op de norm.
@@ -127,6 +127,9 @@ Controleren: `node tools/verfhof_test.js` (ruim een minuut), en `foto <map>` era
   plaat; de zijkanten van de nissen (`zij`) schuiven mee met de camera. Verfstralen, druppels, vlam en lamp bewegen in de code. Geen wind (`drawWind`).
 - **Licht op personen** (`vhnTint`, `vhnBronnen`, `vhnSchaduw`): elk beeld opnieuw per plek, uit de fakkel, de lamp en het daglicht op de trap. Wie lichte kleren draagt (Jalusi)
   heeft een lagere ondergrens, anders licht hij op in het donker. De schaduw valt van het licht af.
+- **De fakkel in de hoek** (`VHN.hoek`, `vhfAan`, `vhfTeken`): links van de traliedeur, uit tot iemand E drukt, en dan aan tot het winkelbezoek voorbij is (`vhbUit`). `vhnS.hoek` telt de seconden
+  sinds het aansteken, -1 is uit. Uit is hij `fakkel_uit.webp`; aan is hij een gewone fakkel in `level.fakkels` (met `sinds`), ligt `achter_fakkel.webp` over de hoek en telt hij mee in `vhnBij`.
+  Online gaat het als `vhf`, en wie later in komt krijgt het via `vhbNetUit`. Bakken: `bouw_spel` met F2=1.80, `bouw_zicht`, dan `fakkel_hoek.py`. Kan alleen zolang er een bezoek is, en in Stad 29.
 - **Boven de plaat** (`vhnBoven`): plafond, schacht en daglicht lopen gespiegeld door boven de bovenrand van `achter`; met een beeld van 1536 breed zie je daar 0,45 Amir van.
 - **Kivuli uit de poort** (`VHP`, `vhpStart()`, 31-12-2026, proef): een heel, heel zeldzame gebeurtenis, in het echte spel 1 op 50 winkelbezoeken (zie "Wie is waar"). Hij is er net uit: het hek gaat in een vloeiende beweging dicht (`vhpHek`, na `klap` s, `gang` is hoe sterk hij versnelt), met een schok, een harde klap en het stof van de andere poorten (`banStofWolk`). Zolang je dan in de kelder bent speelt zijn eigen muziek, want er is niemand anders (`vhpMuziek` in `kivMuzStap`). Hij loopt met zijn rug naar je toe het donkere stuk in (`vhpPlan`, `vhpKiv`) en zegt niets: je spreekt hem zelf aan. E geeft `praatKeusOpen`: "Ask about the falling gate" of de winkel (die verkoopt nog niets). Het gesprek (`vhpGesprek`, `P.fase`): hij kijkt je aan en zegt niets, en je kiest "Repeat yourself" (Amir vraagt het nog een keer, en hij zegt het) of "Leave it" (hij telt alleen, tegen je rug, als je wegloopt of de winkel dicht is). Naar de poort vragen kan alleen wie het hek nog zag zakken (`P.gezien`, per speler); de klok loopt door als er niemand is, dus wie later komt valt midden in de scene. Lus van `weg`: beeld 0 tot en met 36, want 72 naar 0 is een sprong. Hoe vaak: `vhpBezoek` trekt bij elk bezoek aan de nieuwe kelder (ook het begin van Stad 29) uit een knikkerzak van `VHP.eens` (50), bewaard in localStorage, met minstens `VHP.min` (15) bezoeken ertussen. In Stad 29 staat een knop "Show Kivuli at the gate" (`vhpKnopZet`). Online trekt de host en krijgen de anderen `vhp` (een gast meldt zijn binnenkomst met `vhpin`); de nieuwe kelder staat nog niet in Co-op, dus dat draait alleen in `mptest.js --dc --deel poort`. De platen `poort_leeg` en `poort_hek` maakt `bron/scripts/poort_los.py`.
   **Zijn winkel** (`vhpWinkel`, `vhpWinkelStap`): Open shop doet zijn gewone mantel open (`KM`), ook buiten Co-op (`kiv.poort`). De voorraad komt uit `kivVoorraad` en blijft
@@ -198,7 +201,7 @@ Iets kunnen doen met het skelet staat als idee op het tabblad Ideeën van de She
 - **Jeradi** in de hof is plek `vh`: hij fluistert om en om tegen Jalusi, de waterdraagster en de man met de zak. Die laatste komt daarvoor van de brug (`drpWilBeneden`, `drp.ben`): meteen
   als niemand hem ziet, anders over de trap. In de kelder is Jeradi plek `dc`; hij drentelt alleen als Jalusi er niet is.
 - **The Dye Market** heeft altijd beide verkopers: Jeradi in de hof, Kivuli in de kelder, en om de andere keer Jalusi bij hem.
-- **Testen:** `VHB.vast = {j, l, w, p}` zet het plan vast. `node tools/kelder_coop_test.js [zak|kelder|hof|boven|poort] [map] [--toren]` alleen, `node tools/mptest.js --dc --spelers 2 --deel plan` (of
+- **Testen:** `VHB.vast = {j, l, w, p}` zet het plan vast. `node tools/kelder_coop_test.js [zak|kelder|fakkel|hof|boven|poort] [map] [--toren]` alleen, `node tools/mptest.js --dc --spelers 2 --deel plan` (of
   `poort`) samen.
 
 ## De hof aan The Dye Yard (Co-op Survival en het Duel)
