@@ -218,6 +218,8 @@ hetzelfde voor beelden die in het spel komen. Begonnen op 19-12-2026 (besluit va
 | 1-1-2027 | Grok Imagine | drie ontwerpen voor het kistje van Joyembe; A (raaf op het slot) goedgekeurd | `design/kist_joyembe/bron/drie_kistjes_grok_6e243fa4-374e-4ebf-afa0-59ee7fb870d6.jpg`, `design/kist_joyembe/kist_joyembe.png` | `6e243fa4-374e-4ebf-afa0-59ee7fb870d6` | Claude |
 | 1-1-2027 | Grok Imagine | het kistje van Joyembe open | `design/kist_joyembe/bron/joyembe_kist_open_grok_0c0f9d5e-2715-40ae-a3dc-26fee264876a.jpg`, `design/kist_joyembe/kist_joyembe_open.png` | `0c0f9d5e-2715-40ae-a3dc-26fee264876a` | Claude |
 | 1-1-2027 | Grok Imagine | het hoofd van Joyembe als item, drie ontwerpen; het middelste goedgekeurd | `items/missie/bron/joyembe_hoofd_grok_e77a2c9b-ae12-4ddc-8e0d-19fe46be89f3.jpg`, `items/missie/hoofd_joyembe.webp` | `e77a2c9b-ae12-4ddc-8e0d-19fe46be89f3` | Claude |
+| 01-01-2027 | Grok Imagine (afbeelding) | haven van Ishmul: het laadplatform van de kraan | `design/stad/haven/laadplatform.webp`, `design/stad/haven/kraan_touw.webp`, origineel in `design/stad/haven/bron/` | 7a25f248-8e9b-4d99-a4a0-4db312b1ffc2 (laadplatform_grok), in code hoger gemaakt (langere touwen) | Claude in Toms Grok |
+| 01-01-2027 | Grok Imagine (afbeelding) | haven van Ishmul: de hijskraan | `design/stad/haven/kraan_mast.webp`, `design/stad/haven/kraan_giek.webp`, origineel in `design/stad/haven/bron/` | 6e9f8c02-2c4c-426b-ac1b-ca87a00a5e45 (kraan_grok), in mast en arm geknipt | Claude in Toms Grok |
 
 ## Van voor 19-12-2026 (na te lopen)
 
