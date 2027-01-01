@@ -15,8 +15,8 @@ O=lambda f:Image.open(f if f.startswith('/') else R+f).convert('RGBA')
 crop=lambda im:im.crop(im.getchannel('A').point(lambda v:255 if v>12 else 0).getbbox())
 spul=O('design/kamer/spul.webp');
 D={m[1]:dict(x=int(m[2]),y=int(m[3]),w=int(m[4]),u=int(m[5])) for m in re.finditer(r"\{ k: '(\w+)', h: [\d.]+, s: '\w+', b: [\d.]+, x: (\d+), y: (\d+), w: (\d+), u: (\d+) \}",open(R+'index.html').read())}
-# alleen wat een winkelkamer in STAD_23 gebruikt komt in de atlas
-NODIG='steen1 steen2 steen3 steen4 steen5 deur_adire deur_olijf boog_rood boog_olijf boog_leem kraam_d kraam_s plank3 plank4 plank5 nis_k nis_o bank_o bank_l i_kal i_kalb i_kalvb i_kall i_dubbel i_dubbels i_kantine i_flacon i_wardb i_wardp i_bundel i_jager i_karavaan i_oker i_zak i_potplat i_doekpot i_vijzelb i_mandl i_mandp w_leven w_gris kh_lang balen amforen kist_b citroen aloe plant tak schedel speerrek slinger_l'.split()
+# alleen wat een winkelkamer in STAD_23 gebruikt komt in de atlas; de deuren met een doek komen sinds 1-1-2027 uit tools/kamer_deur_bak.py
+NODIG='steen1 steen2 steen3 steen4 steen5 boog_leem kraam_d kraam_s plank3 plank4 plank5 nis_k nis_o bank_o bank_l i_kal i_kalb i_kalvb i_kall i_dubbel i_dubbels i_kantine i_flacon i_wardb i_wardp i_bundel i_jager i_karavaan i_oker i_zak i_potplat i_doekpot i_vijzelb i_mandl i_mandp w_leven w_gris kh_lang balen amforen kist_b citroen aloe plant tak schedel speerrek slinger_l'.split()
 at=lambda k:spul.crop((D[k]['x'],D[k]['y'],D[k]['x']+D[k]['w'],D[k]['y']+D[k]['u']))
 def hoog(im,h):return im.resize((max(1,round(im.width*h/im.height)),round(h)),Image.LANCZOS)
 def tint(im,mul,sat=1.0):

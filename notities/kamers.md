@@ -95,6 +95,10 @@ kamer. In het level, alles in X:
   je betrapt. Het doek hangt aan het eind van de toonbank en Duka staat er net voorbij, zoals in zijn oude winkel (Tom, 1-1-2027): meet dat in beeld,
   want de achterwand schuift naar het midden (`kmX`), dus `deur` ligt verder naar links dan je hem ziet. `grijp`: de plekken waar zijn handen bij iets op het schap komen; daar loopt hij heen voor `schap` (`dukaSchap`). Verschuif je
   het schap (`op: 2`), reken `grijp` dan opnieuw uit; de proefrit (`--deel ritme`) kijkt het na.
+- **De deuropening met het doek** (`deur_adire`, `deur_olijf`, `boog_rood`, `boog_olijf` in `deuren.webp`, `tools/kamer_deur_bak.py`) is een gat in een dikke muur: je ziet
+  de dag, de latei is in het leem gemetseld en om de rand is het leem afgebrokkeld tot op de baksteen. Alles komt uit de gevel van Ishmul en de oude winkel. Nooit een
+  lijst van planken op de muur en geen slagschaduw erachter (`kmSpul` slaat `deur_` en `boog_` over): dan lijkt hij erop geplakt (Tom, 1-1-2027). Kofara heeft een eigen kleur
+  (`_o`), de hut dezelfde gladde boogrand als zijn houten deur.
 - **shani** `{ X, flip }`: de plek van Bibi Shani. Elk bezoek heeft ze een nieuwe voorraad.
 - **terug** `{ X, naar, in }`: het doek in de achterkamer. **vol**: in een hut loop je tot in beide bogen. **dichtLinks**: de linkerboog van een
   ronde hut is dicht; de achterkamer van Duka heeft zo maar een deur (Tom, 30-12-2026).
