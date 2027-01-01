@@ -84,7 +84,8 @@ Controleren: `node tools/gloed_test.js` (`menu`, `levels`, `markt`, `mee`).
 **Ingedeeld per locatie** (Tom, 31-12-2026): City tests opent met een knop per plek (`stadKnoppen`: Ishmul, Kofara, Sandville en General); een
 druk toont alleen de tests van daar, Back (`btnStadTerug`) gaat terug naar de knoppen, en uit een level kom je terug bij dezelfde plek
 (`stadToon`, `stadLocatie`). Een nieuw stadlevel krijgt `locatie: 'Ishmul'` (of een andere naam uit `STAD_LOCATIES`) achter zijn naam; zonder
-`locatie` komt het vanzelf onder `STAD_ALGEMEEN`. Een nieuwe plek is een naam erbij in `STAD_LOCATIES` en een regel in `STAD_LOCATIE_SUB`. De
+`locatie` komt het vanzelf onder `STAD_ALGEMEEN`. Een nieuwe plek is een naam erbij in `STAD_LOCATIES` en een regel in `STAD_LOCATIE_SUB`. Een mapje binnen een
+plek (Ishmul Harbour, in Ishmul) staat in `STAD_MAPJES`; zijn naam is ook een `locatie`. De
 volgorde van `STAD_LEVELS` staat hier los van (`buildCards`, `.kaartgroep`), en het rondje op het kaartje toont het nummer uit de naam.
 
 `STAD_1` en `STAD_LEVELS`: proefstukken in de Sahelstad (zie `notities/stad.md`); een knop in het Test Lab (`menuLab`, `btnStad`, City tests), het scherm `menuStad` met `cardsStad`. Stad 1 is de straat
@@ -106,6 +107,8 @@ Stad 25: The Rooftop Hunter (`STAD_25`): een vlakke straat van Ishmul bij dag me
 Stad 26: Kofara, The Broken Tower (`STAD_26`): groot Kofara om doorheen te lopen, zonder vijanden: Stad 24 met links een rotshol, een ruine met galerij en een rotswand met een grot; de knop Map wisselt groot en klein (zie "Groot Kofara" in `notities/verfhof.md`).
 
 Stad 27: Ishmul, The Harbour (`STAD_27`): de haven rechts van de Water Court, zonder vijanden: een lage steiger met een vrachtboot, een pakhuis met galerij en een watermolen waarvan je het water van binnen afzet (zie `notities/haven.md`).
+
+Stad 32: The Harbour, the crane (`STAD_32`): dezelfde haven met een hijskraan: met de knop Boat komt de boot, en de kraan zet vijanden op een laadplatform tegen de steiger of de kade (zie `notities/haven.md`).
 
 Stad 28: All the shops in a row (`STAD_28`): alle winkels van Duka en Bibi Shani naast elkaar, deur na deur: Ishmul, The Raid en Kofara. De kamers komen uit `STAD_23`, dus een wijziging daar geldt ook hier (zie `notities/kamers.md`).
 
