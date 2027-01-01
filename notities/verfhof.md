@@ -56,6 +56,11 @@ het spel zelf niet), de functies beginnen met `vh`. De haven (Stad 27, `notities
   hem dan daar en maak de webp opnieuw. `warmBouw` houdt het laadscherm dicht tot ze binnen zijn (Tom zag op 25-12-2026 een halve hof).
 - **De speer.** Hij valt nooit voorbij de rand (`vhSpeerRand`). In een trap staat hij steiler dan de helling (`vhSpeerHelling`), zodat de
   schacht boven de muur uitsteekt; hij schiet daar niet los en is geen opstapje.
+- **De grote tempel (01-01-2027).** `verfhof.tempel: 'drie'` zet `VERFHOF` op `VERFHOF_DRIE`: dezelfde hof, met een hoge koepel en een kleine aan elke kant (5,93 bij
+  6,76 Amir, was 3,17 bij 4,85). De poort is precies even groot gebleven en staat 0,99 Amir verder naar rechts; de zon, de vuurschalen, de schaduw en de waslijn gaan mee.
+  Aan in Stad 24, en dus ook in Stad 29 (een kopie). Co-op, The Broken Tower, The Dye Market, het Duel en Stad 26 houden de gewone tempel tot Tom de nieuwe daar wil: dan
+  het veld in dat level zetten, en in `MP_COOP_LEVEL` de regel met `verfOud` weghalen (de kruik en de vrouw schoven in Stad 24 opzij). De plaat komt uit bestaande art,
+  zonder Grok: `python3 design/stad/verfhof/bron/scripts/tempel_drie.py`, dat ook de maten print.
 - **Afwijkingen van het normbeeld:** de vloer van de hof, de brugrand, de zware pilaren en de plek van de putten (besluit van 26-12-2026); de lucht is de gewone blauwe dag van het spel (dieper van kleur), de verte schuift, de doeken bewegen en er is een
   rimpel op de verf. Er lopen mensen rond en er staat een wacht bij de poort; die staan niet op de norm.
 
@@ -229,7 +234,7 @@ Alles in `design/stad/verfhof/`, onverkleind, egaal belicht, op 324 px per Amir 
 | map of bestand | wat |
 | --- | --- |
 | `plaatsing.json` | **de bron voor elke plek en maat**, in Amir, met de laag erbij |
-| `verftoren.webp`, `tempel.webp` | de gebouwen op de brug, zonder aankleding |
+| `verftoren.webp`, `tempel.webp`, `tempel_drie.webp` | de gebouwen op de brug, zonder aankleding (`tempel_drie`: 260 px per Amir) |
 | `tempeldeuren/` | drie deuren op hetzelfde kader (zon, legende, oog), elk met kozijn, bewegende delen en een losse gloed |
 | `aankleding/` | verfdoeken, doekstok, droogrek (vol, leeg, losse doeken), tempelzon, vuurschaal, twee voetschaduwen |
 | `brug/` | bogen, de tweede hof erachter (dag en nacht), straat, balken, borstwering, schaduw onder de brug |

@@ -12510,7 +12510,7 @@ const STAD_24 = {
   name: 'Stad 24: Kofara, The Dye Yard', locatie: 'Kofara',
   lagen: 'stad_dag',
   start: -3300,                                     // vhStap zet hem op straat, voor de stadspoort (VERFHOF.start)
-  verfhof: { x: -6000, deur: 'zon',                 // deur: zon, legende of oog
+  verfhof: { x: -6000, deur: 'zon', tempel: 'drie',   // tempel: 'drie' is de grote tempel met drie koepels (VERFHOF_DRIE); deur: zon, legende of oog
              kelder: -90000,                      // het midden van de kelder achter het luik (VKELDER)
              straat: true, loop: [-21.15, 23], zicht: [-25.6, 23.85] },   // straat: links de straat van The Dye Yard (VERFHOF.straatStukken), loop en zicht: tot waar Amir en de camera gaan
   view: 0.8, hpBalk: true, zicht: true, sneak: true, camera: true, rand: 2000, speerInHand: true, combo: true, camKlem: true,
@@ -12523,10 +12523,10 @@ const STAD_24 = {
     galerijen: [ {van: 0, tot: 2, h: 401} ],
     trappen: [ {gevel: 0, kant: 'l', niveau: 1, balkon: 0.6}, {gevel: 2, kant: 'r', niveau: 1, balkon: 0.6} ],
     kramen: [ {x: -13300, huis: 0, uit: 1.045, soort: 'riet'}, {x: -15000, huis: 2, uit: 0.05, soort: 'riet', f: 1} ],
-    voet: [ {x: -4800, verf: 15.475, brug: true, stuk: 'kruik'}, {x: -13100, huis: 0, uit: 1.525, stuk: 'kruik'}, {x: -14200, huis: 1, uit: 1.43, stuk: 'stenen'}, {x: -15300, huis: 2, uit: 1.33, stuk: 'zandhoop', f: 1} ],
+    voet: [ {x: -4800, verf: 16.6, verfOud: 15.475, brug: true, stuk: 'kruik'}, {x: -13100, huis: 0, uit: 1.525, stuk: 'kruik'}, {x: -14200, huis: 1, uit: 1.43, stuk: 'stenen'}, {x: -15300, huis: 2, uit: 1.33, stuk: 'zandhoop', f: 1} ],
     pleinpoorten: [ {x: -3700, verf: 20.6, hek: 'dicht'} ],
     volk: [ {x: -7000, verf: 5.55, k: 'dorpeling', kleur: 'indigo', s: 1}, {x: -6500, verf: 11.95, k: 'dorpelinge', kleur: 'oker', f: 1, s: 1},
-            {x: -5000, verf: 14.75, brug: true, k: 'dorpelinge', kleur: 'rood', f: 1, s: 1} ] },
+            {x: -5000, verf: 15.65, verfOud: 14.75, brug: true, k: 'dorpelinge', kleur: 'rood', f: 1, s: 1} ] },
   savGrond: true, grondSoort: [ {van: -16000, tot: -30000, verf: [-19.95, -60], breed: 1.9, soort: 'savanne'} ],   // links loopt de straat zacht over in de klei van de savanne
   wapenrekken: [ {x: -14300, huis: 1, uit: 0.91, n: 4} ],
   // de twee kooien op de grens van The Dye Yard: de lage eerst, zodat de hoge ervoor staat
@@ -71660,7 +71660,7 @@ function aquaductStraal(q, groundY, scale, cx, y1, opt = {}){
 // (vhGrond, via terrainH en grondVloer), de brug is een dunne vloer eroverheen (vhPlats, soort verfbrug: twee keer omlaag bij
 // de goot en je springt eraf, DOORVAL en VERFHOF.goot). Bij de bovenste paal ligt de brug op de trap: doorlopen is de straat, omlaag neemt de trap (vhNeer).
 // De trapwanden (laag 20) tekenen na Amir en zijn speer (vhVoorTeken): zijn voeten vallen erachter weg, net als bij BOOG.
-// Level: verfhof: { x, deur }: x is de wereld-x van het midden, deur is zon, legende of oog (de tempeldeur).
+// Level: verfhof: { x, deur, tempel }: x is de wereld-x van het midden, deur is zon, legende of oog (de tempeldeur), tempel: 'drie' is de grote (VERFHOF_DRIE).
 const VERFHOF_HOF = {
   dir: 'design/stad/verfhof/', breed: 18.364, straat: 0.21, hof: 2.148,
   hoogte: 1.938,                                     // hof - straat: zo hoog ligt de straat boven de hofvloer
@@ -71791,6 +71791,22 @@ const VERFHOF_HOF = {
     { t: 'doek', s: 'aankleding/rekdoek_1', l: 20.2, x: 1.56, y: 1.11, b: 0.27, h: 0.68 }, { t: 'doek', s: 'aankleding/rekdoek_2', l: 20.2, x: 1.98, y: 1.11, b: 0.27, h: 0.72 }
   ]
 };
+// Dezelfde hof met een grotere tempel (verfhof.tempel: 'drie', gekozen door Tom op 01-01-2027): een hoge koepel met een kleine aan elke kant. De
+// poort is precies even groot als eerst en schuift `op` Amir naar rechts, de vuurschalen gaan mee. Plaat: bron/scripts/tempel_drie.py
+const VERFHOF_DRIE = (() => {
+  const op = 0.9907, uit = 0.06, H = VERFHOF_HOF;      // uit: zoveel staan de vuurschalen verder van de poort, buiten de stenen boog
+  const schaal = x => x + op + (x < H.deur.x + H.deur.b / 2 ? -uit : uit);
+  return Object.assign({}, H, {
+    deur: { ...H.deur, x: H.deur.x + op },
+    vuur: { ...H.vuur, x: H.vuur.x.map(schaal) },
+    stukken: H.stukken.map(q => q.s === 'tempel' ? { ...q, s: 'tempel_drie', x: 10.7846, y: -6.6836, b: 5.9308, h: 6.7577 }
+      : q.s === 'aankleding/tempel_zon' ? { ...q, x: 13.3967, y: -7.3902, b: 0.7066, h: 0.7758 }
+      : q.s && q.s.startsWith('tempeldeuren/') ? { ...q, x: q.x + op }
+      : q.s === 'aankleding/vuurschaal' ? { ...q, x: schaal(q.x) }
+      : q.t === 'slag' && q.x1 === 11.4 ? { ...q, x1: 10.95, x2: 16.55 }       // de schaduw op de straat
+      : q.t === 'lijn' && q.x1 === 9.75 ? { ...q, x2: 11.7, y2: -2.9 } : q)     // de waslijn hangt aan de linker koepel
+  });
+})();
 let VERFHOF = VERFHOF_HOF;                            // de maten van dit level: de hof, of de haven (HAVEN, vhMaten)
 let vhImgs = null, vhLicht = 0, vhLichtTerug = null, vhGootA = 0, vhKnop = null, vhOnder = null, vhVlam = [];
 let vhZetSc = 0, vhZetLv = null;
@@ -72425,7 +72441,7 @@ const HAVEN = Object.assign({}, VERFHOF_HOF, {
 let hvGrond = false, hvKnop = null, hvAanDek = false, hvIms = null, hvDraai = 0, hvV = 1, hvStroomt = true, hvNat = 1, hvBak = {}, hvZachtBak = {};
 let hvDeur = [0, 1].map(() => ({ open: false, wil: false, u: 0 }));   // de deuren in de muur links en rechts: wat jij koos, of hij nu open hoort te zijn, en hoe ver hij open is
 function hvAan(){ return !!(level && level.verfhof && level.verfhof.haven && !sandbox); }
-function vhMaten(lv){ VERFHOF = lv && lv.verfhof && lv.verfhof.haven ? HAVEN : VERFHOF_HOF; }
+function vhMaten(lv){ VERFHOF = lv && lv.verfhof && lv.verfhof.haven ? HAVEN : lv && lv.verfhof && lv.verfhof.tempel === 'drie' ? VERFHOF_DRIE : VERFHOF_HOF; }
 const HV_PLATEN = ['wal', 'deur', 'kist_rood', 'schuilplek', 'molen', 'aanbouw', 'rad', 'waterbak', 'val_straal', 'val_kop', 'val_staart', 'val_plons', 'tandrad', 'goot', 'paleis', 'pijler', 'perk_a', 'perk_c', 'pakhuis', 'boot', 'boot_spiegel', 'boot_ver', 'boot_voor', 'steiger', 'steiger_onder', 'voor_netten', 'voor_lading', 'balen', 'vuurpaal', 'meerpaal', 'amforen', 'nettenrek', 'kist',
                    'ver', 'oever', 'water', 'golf_1', 'golf_2', 'golf_3', 'golf_4', 'huizen_l', 'huizen_r'];
 const hvIm = s => vhIm(HAVEN.map + s);
@@ -111430,7 +111446,7 @@ function readLevel(txt){
            // de Verfhof (VERFHOF): {x, deur}, het midden van de hof en de soort tempeldeur (Stad 24)
            // de rotsgrens (RGRENS): {huis, uit, dicht}, zoveel Amir rechts van de linkermuur van dat huis
            rotsgrens: o.rotsgrens ? { huis: Number(o.rotsgrens.huis) || 0, uit: Number(o.rotsgrens.uit) || 0, dicht: !!o.rotsgrens.dicht } : undefined,
-           verfhof: o.verfhof ? { x: Number(o.verfhof.x), deur: VERFHOF.deuren[o.verfhof.deur] ? o.verfhof.deur : 'zon',
+           verfhof: o.verfhof ? { x: Number(o.verfhof.x), deur: VERFHOF.deuren[o.verfhof.deur] ? o.verfhof.deur : 'zon', ...(o.verfhof.tempel === 'drie' ? { tempel: 'drie' } : {}),
                                   ...(o.verfhof.kelder != null ? { kelder: Number(o.verfhof.kelder) } : {}), loop: o.verfhof.loop || VERFHOF.loop, ...(o.verfhof.start != null ? { start: Number(o.verfhof.start) } : {}), zicht: o.verfhof.zicht || VERFHOF.zicht, ...(o.verfhof.straat ? { straat: true } : {}), ...(o.verfhof.markt ? { markt: true, licht: Number(o.verfhof.licht) || 0 } : {}), ...(o.verfhof.nieuweKelder ? { nieuweKelder: true, licht: 0 } : {}), ...(o.verfhof.wand ? { wand: true } : {}), ...(o.verfhof.haven ? { haven: true } : {}) } : undefined,
            // de arena van Co-op (ARN): {x}, het midden van de plaat (Stad 19)
            arenaPlaat: o.arenaPlaat ? { x: Number(o.arenaPlaat.x), ...(o.arenaPlaat.strook ? { strook: true } : {}), ...(o.arenaPlaat.leeg ? { leeg: true } : {}), ...(o.arenaPlaat.laag ? { laag: true } : {}),
@@ -127527,6 +127543,7 @@ const MP_COOP_LEVEL = (() => {
   for (const g of lv.stad.gevels) delete g.deurV;     // echte deuren, want daar komen ze uit (MPC_DEUREN)
   // The Dye Court achter de rechtergrens (VERFHOF, DC): open als de winkel aan de beurt is, met wat er in Stad 24 staat
   const hof = JSON.parse(JSON.stringify(STAD_24));
+  for (const q of [...hof.stad.voet, ...hof.stad.volk]) if (q.verfOud != null) q.verf = q.verfOud;   // hier staat nog de gewone tempel, dus de kruik en de vrouw staan waar ze stonden
   lv.verfhof.kelder = -60000;
   lv.stad.voet.push(...hof.stad.voet.filter(q => q.brug));
   lv.stad.volk = hof.stad.volk; lv.stad.pleinpoorten = hof.stad.pleinpoorten;
