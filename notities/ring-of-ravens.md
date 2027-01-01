@@ -40,7 +40,19 @@ pas regen, dan gefluister en de rode ogen een voor een, en pas daarna de eerste 
 - Geluid: `sounds/raaf/fluister.mp3` is het gefluister van Jeradi (`sounds/jeradi/fluister_*`), achterstevoren, in lagen en met echo; `sounds/raaf/amka.mp3` is Kovu die "Amka" (word wakker) zegt
   (`sounds/kovu/stem3.mp3`), langzamer en met echo. Allebei met ffmpeg uit wat er al was, niets nieuws uit ElevenLabs.
 - Voorstel voor de plek: eerst langs Bibi Shani, tussen de rondes. In Ishmul doe je hem om op het hoogste dak, eventueel word je erop geholpen. Op de savannemappen (The Dye Court) ga je door
-  een deur bij Bibi naar een heel klein stukje level met een kale boom. Dat stukje is er nog niet: Tom moet het eerst goedkeuren.
+  een deur bij Bibi naar een heel klein stukje level met een kale boom. Dat stukje is er nog niet, zie hieronder.
+
+### De binnenplaats met de boom (schets, 1-1-2027, nog niet gebouwd)
+
+Gekozen door Tom: een plein in het savannedorp, avond, de boom groot in het midden. Alle huizen staan met de rug naar je toe, zonder deur; alleen het huis van Bibi Shani heeft een deur, en dat is
+het huistype waar ze op de kaart woont (`hut_koepel_groot`, The Raid). De boom is voorlopig `dood_breed` op 2,0. Maten van de schets, in wereld-x, met `view: 0.44` en de boom op -1400:
+
+- achter de muur: `hut_rond_achter` -1870 (1,12), `graanschuur_breed` -1610 (0,98), `hut_koepel_achter` -1010 (1,08); de muur: `erf_muur` -1400, -3100 en 300 (1,2)
+- huizen: `hut_koepel_hoog` -640 (1,2), `hut_koepel_groot` -250 (1,05, de deur), `hut_koepel_achter` -2210 (1,15), `hut_rond_achter` -2560 (1,35)
+- `put_steen` -1985, keien om de voet, `buffel`, `schild_gespleten`, twee `kof_kruik`; hangers (`HANGER`) en een paar raven in de boom
+- licht: `dorpLicht`, `fakkels` op -490, -1030 en -1800; grond: `grondSoort` plein
+- een zwarte voorlaag als kader: een hutdak linksonder, gras en struik langs de onderkant, kale takken rechtsboven; nooit voor de boom (een acaciatak van `kruinen` ervoor leidde af)
+- van `hut_koepel_hoog` bestaat geen achterkant: de deur moet weg, met een bos takken (`kof_takken`) ervoor
 
 ## Amir met de speer (`ROSA.speer`, `rosaSpeerVang`)
 
