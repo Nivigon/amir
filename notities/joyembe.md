@@ -132,6 +132,8 @@ Sinds 1-1-2027, overal waar de missie is: Joyembe: Test 1, de sandbox, Survival 
   kisten. Er zit geen goud in, alleen het hoofd (`buitInhoud`, soort `hoofd`).
 - Het hoofd (`INV_DING.hoofd`) kost een plek in de tas: is die vol, dan staat er "Bag full" en blijft het liggen. Je kunt het niet laten vallen
   (`invVast`), het blijft na je dood (`invDoodNiet`) en Jeradi neemt het in bij de beloning (`misZakGeef`).
+- Het verhaal (Tom, 1-1-2027): het kistje is van Jeradi. Hij geeft het de koper mee, die er het hoofd in doet. Daarom heeft alleen de koper een hoofd, en komt er geen
+  kistje als een ander de laatste klap gaf. Dat staat als P.S. in handschrift onder de beschrijving in het venster (`MIS.ps`, `#misps`), niet in zijn stem. Het heet in het spel "Jeradi's Box".
 - De plek (`misKistPlek`): naast zijn lijk naar jou toe, op vaste vloer op dezelfde hoogte; kan dat niet, dan aan de andere kant of een stukje verder. Viel hij in
   een ravijn, dan op de dichtstbijzijnde rand.
 - In Co-op zet de host hem bij iedereen neer (`misKistje`, bericht `kistNieuw`, `loot.p` is de koper). Iedereen kan het kistje openen, maar alleen de koper kan het

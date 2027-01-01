@@ -55,7 +55,7 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
     await wacht(6500); await schiet('venster_midden');
     await p.setViewportSize({ width: 1440, height: 1080 }); await wacht(500); await schiet('venster_smal'); await p.setViewportSize({ width: 1920, height: 1080 }); await wacht(400);
     r = await ev(() => ({ stem: !!misSnd && !misSnd.paused, t: misS.v.t, klank: misSnd && misSnd.currentTime, licht: misWoorden.filter(w => +w[0].style.opacity > 0.9).length })); kijk(r.t > 5 && r.licht > 2 && r.licht < 36, 'de woorden lichten op met de stem', r);
-    await ev(() => { if (misSnd) misSnd.pause(); misS.v.t = 40; misSnd && (misSnd.currentTime = 25.1); }); await wacht(1200); await schiet('venster_eind');
+    await ev(() => { if (misSnd) misSnd.pause(); misS.v.t = 40; misSnd && (misSnd.currentTime = 25.1); }); await wacht(1200); await schiet('venster_eind'); kijk(await ev(() => /box is for you alone/.test(misEl.querySelector('#misps').textContent) && +misEl.querySelector('#misps').style.opacity === 1), 'de P.S. over het kistje staat onder de beschrijving');
     r = await ev(() => { const k = document.getElementById('misdicht').getBoundingClientRect(); return { l: k.left, t: k.top, b: k.bottom, e: document.elementFromPoint(k.left + k.width / 2, k.top + k.height / 2).id }; });
     kijk(r.e === 'misdicht' && r.b < 1080, 'Close is te klikken', r);
     await p.click('#misdicht'); await wacht(1500); await schiet('melding');

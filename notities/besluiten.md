@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 1-1-2027 | Het kistje met Joyembe's hoofd is van Jeradi: hij geeft het de koper mee. Dat staat als P.S. onder de beschrijving van de quest, zijn stem blijft gelijk | Tom: het voelt raar als er geen hoofd ligt wanneer een ander hem doodde | `MIS.ps`, notities/joyembe.md |
 | 1-1-2027 | De kooiman heeft een eigen geraakt-geluid (versie 86), een nieuwe grom (3) en een nieuwe klap van de kooi (4); andere zware dingen die neerkomen krijgen een eigen plof (3) | Tom koos ze zelf; de oude geluiden waren van voor het betaalde ElevenLabs-account | `kooiGeraakt`, `kooiGrondGeluid`, `notities/audio.md` |
 | 1-1-2027 | Het hoofd van Joyembe komt uit een eigen kistje met een raaf op het slot, zo groot als de kist van N'dondo. Het hoofd zelf is alleen een icoon in een itemvak: van opzij, met een gescheurde doek en een stuk ruggengraat, geschilderd in de stijl van onze items | Keuze van Tom uit drie ontwerpen; hij vond de eerste, kleinere maat te klein. Eerst ook in Survival en Co-op bouwen, dan pas live | `KIST.joy`, notities/joyembe.md |
 | 1-1-2027 | De fakkelslag raakt een ton tot 0,9 Amir boven zijn voeten, dus ook een ton op een dierkooi | Tom: "de animatie raakt hem dan zou hij toch ook te raken moeten zijn" | `VS.tonOp`, `vsKlapStap` |
