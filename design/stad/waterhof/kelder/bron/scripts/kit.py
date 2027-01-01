@@ -35,7 +35,7 @@ def leg(D,p,x,y):                             # over elkaar (niet voorvermenigvu
     d[...,:3]=np.where(o>0,(q[...,:3]*a+d[...,:3]*b*(1-a))/np.maximum(o,1e-4),0);d[...,3:]=o*255
 def vlek(H,W,x,y,rx,ry):                      # zachte plek 0..1
     Y,X=np.ogrid[:H,:W];d=np.sqrt(((X-x)/rx)**2+((Y-y)/ry)**2);t=np.clip(1-d,0,1);return (t*t*(3-2*t)).astype(np.float32)
-def bewaar(a,p): Image.fromarray(np.clip(a,0,255).astype(np.uint8)).save(p,**({'quality':92} if p.endswith('webp') else {}))
+def bewaar(a,p): Image.fromarray(np.clip(a,0,255).astype(np.uint8)).save(p,**({'quality':96,'method':6} if p.endswith('webp') else {}))
 def rustig(a,r=4,mix=.75):                    # Kuwahara (tools/kar_stijlfilter.py): korrel weg, randen scherp
     f=a[...,:3].astype(np.float32);k=r+1;m=np.dstack([nd.uniform_filter(f[...,i],k) for i in range(3)]);v=(np.dstack([nd.uniform_filter(f[...,i]**2,k) for i in range(3)])-m*m).sum(2)
     b=np.full(v.shape,1e12,np.float32);o=np.zeros_like(f);h=r//2
