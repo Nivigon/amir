@@ -272,7 +272,8 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
     await p.waitForFunction(() => pvp && pvp.coop && running && !laadWacht, null, { timeout: 120000 });
     await ev(() => { godMode = true; pvp.coop.fase = 'proef'; });
   };
-  const winkel = async n => { await ev(n => 0); await p.evaluate(n => { const C = pvp.coop; C.ronde = n; C.rij = []; for (const q of MPC_LIJSTEN) mpcZet(q, []); C.fase = 'naarWinkel'; C.klok = 0; }, n); await tot(() => pvp.coop.inWinkel, 20000); };
+  const winkel = async n => { await ev(() => { VHB.vast = { j: 'kelder', l: '', p: 0 }; });   // Jeradi altijd in de kelder, niet soms in de hof (VHB)
+    await p.evaluate(n => { const C = pvp.coop; C.ronde = n; C.rij = []; for (const q of MPC_LIJSTEN) mpcZet(q, []); C.fase = 'naarWinkel'; C.klok = 0; }, n); await tot(() => pvp.coop.inWinkel, 20000); };
   const bijJer = async () => { await tot(() => jer.plek === 'dc' && jer.a > 0.9); await ev(() => { stadTrapFade = null; world = jer.x + 80; ph = binnenVloer(world, 0); onGround = true; jump = null; }); await wacht(900); };
   if (doe('survival')){
     await solo();
