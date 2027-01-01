@@ -40,6 +40,20 @@ Brinta (`updateBri`, `briRaak`, `briLijf`, `briTeken`), dus alle wapens raken ha
 - De extra beelden (`zwiep`, `dreig`) laadt alleen een level met `mfeTwee` (`mfeExtra`).
 - Later misschien: inzakken na de derde treffer (voorstel, nog niet gekozen).
 
+## Test 4: uit een luik of van een dak (`level.mfeOp`, `MFE_OP`)
+
+Idee van Tom (1-1-2027). Ze komt om de beurt uit het open luik in een zijmuur (eerste verdieping) of van het dak van een huis van een verdieping: dan richt ze zich eerst op achter de
+kantelen en dreigt ze (`dreig`), duikt weg en kronkelt achter de bougainvillea langs de hoek naar beneden. Schuif "Test 4: how she arrives" in het paneel: om de beurt, luik, dak of kruik.
+Test 3 ligt met de geparkeerde laatste fase op de branch `claude/mfezi-intimidatie`.
+
+- Zolang `s.op` bestaat is ze op de muur: `mfeOpStap` (`opwacht`, `dakdreig`, `klim`), getekend door `mfeOpAchter` (voor de gevel, dus achter de kantelen) en `mfeOpVoor` (voor de muur). Niet te
+  raken tot drie beelden na de landing (`land` in `mfezi.json`); daarna staat `s.x` zo dat haar kop naadloos in `stop` overgaat (`mfeOpAnker`).
+- `mfeOpPlek` zoekt de muur het dichtst bij haar plek, aan de kant van Amir, met 2,6 Amir vrije straat. Is er geen, dan wacht ze. De beelden zijn voor deze twee hoogtes gemaakt, dus geen hoger luik of dak.
+- De vellen `luik`, `dak` en `dakachter` (`los` in `mfezi.json`) laadt `mfeOpLaad` alleen voor de opkomst die aan de beurt is, en na de landing zijn ze weer weg.
+- Het groen is het gevelveld `hang: 'l'` of `'r'` (`STAD_HANG`, `stadHangTeken`): bougainvillea over die hoek van een huis van een verdieping. Werkt in elk stadslevel; ritselt als ze erachterlangs gaat.
+- Beelden: haar eigen rig, geen Grok. `snake-oil/elite/luik.py` (met `RUW=1 FPS=16`) en `klim_pak.py` in de projectmap, daarna `tools/mfezi_kleur.py`. Test: `tools/mfezi_op_test.js`.
+- Keuzes van Claude: de plekken, om de beurt, 4,4 Amir afstand, en dat ze op de muur onraakbaar is. Niet live; Tom moet het nog zien.
+
 ## Beelden
 
 Per animatie een vel in `enemies/mfezi_elite/` met de maten in `mfezi.json` (`vak`: haar raakvlak en de bek per beeld; `gat`: waar het gat zit; `dx`: hoe ver ze al is).
@@ -57,6 +71,9 @@ bijna 0,6 s (testlog 31-12-2026, 18:01, Torch, 4 GB): een vel is uitgepakt tot 2
 opnieuw uit. Nagebootst met 4 GB: 15 keer uitpakken in 20 s (langste 78 ms) werd 3 keer, en geen beeld boven de 100 ms meer. De straat zelf is even zwaar als elke straat in Ishmul.
 
 ## Kleur, plas, balk en licht
+
+**Goud (voorlopig).** Ze heet Gilded Spitter, dus haar buik, stekels en de randen van haar vlekken zijn verguld. `tools/mfezi_kleur.py --goud A|B|C|geen`, standaard `GOUD_STAND` (`B`, keuze van Claude);
+Tom kiest nog. Na zijn keuze alle vellen opnieuw kleuren en ook `design/quests/mfezi.webp`.
 
 - **Kleur** (Tom, 1-1-2027): lijf 15 Tabak, gif Olie van Jeradi, ogen `#d4b411`. `tools/mfezi_kleur.py <amber> <uit>` kleurt haar amberkleurige vellen om; die staan in de
   projectmap `snake-oil/elite/kleur/amber`. Een nieuwe animatie maak je dus eerst in amber. De kop op de questkaart (`design/quests/mfezi.webp`) is een uitsnede uit het spel.

@@ -19,7 +19,7 @@ const srv = http.createServer((q, r) => {
   await page.waitForFunction(() => typeof setLevel === 'function' && typeof MFEZI_LEVELS !== 'undefined'); await page.waitForTimeout(500);
   await page.evaluate(nr => { duoKeuze.wapen = 'speer'; setLevel(nr, MFEZI_LEVELS); duoKeuzeDoor = true; beginPlay('normal'); }, deel.length && deel.every(d => d === 'zwiep' || d === 'dreig') ? 1 : 0);
   await page.waitForFunction(() => running && !laadWacht); await page.evaluate(() => { world = -1000; lives = 99; });
-  await page.waitForFunction(() => reinieren.length && mfeData && mfeImgs && !laadJsonOpen && Object.keys(mfeData.anims).every(k => !level.mfeTwee && (k === 'zwiep' || k === 'dreig') ? !mfeImgs[k] : Array.isArray(mfeImgs[k]) && mfeImgs[k].length === mfeData.anims[k].n));
+  await page.waitForFunction(() => reinieren.length && mfeData && mfeImgs && !laadJsonOpen && Object.keys(mfeData.anims).every(k => mfeData.anims[k].los || (!level.mfeTwee && (k === 'zwiep' || k === 'dreig') ? !mfeImgs[k] : Array.isArray(mfeImgs[k]) && mfeImgs[k].length === mfeData.anims[k].n)));
   await page.evaluate(() => {
     window.M = () => reinieren.find(s => s.br === 'mfezi'); window.eerste = M();
     window.tik = (n = 1) => { for (let i = 0; i < n; i++){ running = true; for (const k of ['invuln', 'knock']) k === 'invuln' ? invuln = Math.max(0, invuln - 1 / 60) : knock = 0; const s = M(); if (!s) break; updateBri(s, 1 / 60, reiPl, reiCl); if (s.st === 'weg') reinieren.splice(reinieren.indexOf(s), 1); } running = false; };

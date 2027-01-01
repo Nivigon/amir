@@ -13607,7 +13607,28 @@ const MFEZI_2 = {
           { x: -900,  t: 'After the sweep her back is half turned to you. That is your moment' },
           { x: -1300, t: 'With three hits to go she rises up and sprays venom around her. After that she spits three times in a row' } ]
 };
-const MFEZI_LEVELS = [MFEZI_1, MFEZI_2];
+// Mfezi: Test 4: dezelfde straat, maar ze komt om de beurt uit een luik in de muur of van een dak (MFE_OP), op verzoek van Tom (1-1-2027). Test 3 ligt
+// met de geparkeerde laatste fase op een eigen branch.
+const MFEZI_4 = {
+  name: 'Mfezi: Test 4', mfeOp: true,
+  lagen: 'stad_dag', tint: 'wit',
+  view: 0.8, hpBalk: true, slangEenKlap: true, hyOmkeer: true, zicht: true, sneak: true, camera: true, dakRand: true, rand: true,
+  vredig: true, voorgrond: false, onstKeuze: true, geenEinde: true, eindElite: true, mfeTune: true, mfeVeld: [-4700, -250],
+  stad: {
+    paleis: -2600, seed: 119, onder: true, gordijnen: true, verteRamen: true,
+    lucht: { wolken: true, vogels: 'wit', gloed: true },
+    gevels: [ {x: -700, hoog: 2}, {x: -1900, hoog: 1, f: 1, hang: 'r'}, {x: -3100, hoog: 3, zijluik: 'r'}, {x: -4300, hoog: 2, f: 1} ],
+    voet: [ {x: -3650, stuk: 'kruik'} ]
+  },
+  rocks: [], gaps: [], terraces: [], ledges: [], village: [], npcs: [], water: [], thickets: [], props: [],
+  spawns: [ {x: -2050, k: 'mfezi_elite'} ],
+  hppotions: [ {x: -900, y: null}, {x: -3400, y: null} ],
+  start: -300,
+  cliffs: [ {x: -5200} ], ends: [],
+  tips: [ { x: -400,  t: 'This one does not wait in a jar. Keep an eye on the roofs and the open shutters' },
+          { x: -1900, t: 'You cannot hit her on the wall. Wait until she touches the street' } ]
+};
+const MFEZI_LEVELS = [MFEZI_1, MFEZI_2, MFEZI_4];
 // Joyembe, Test 1 (MIS en JOY, notities/joyembe.md): de Mystery Mission van begin tot eind, op verzoek van Tom (28-12-2026).
 // Jeradi staat bij het begin en verkoopt de envelop; Joyembe en zijn wachten komen pas na "I understand" (joyKom). Je begint
 // met genoeg goud voor de envelop (MIS.begin). Het level is uit als je de zak geopend hebt.
@@ -53473,7 +53494,7 @@ function stadLeesBasis(o){
                                                  // bovenHuis: het winkelhuis met deur krijgt boven een gewone verdieping (STAD_BOVENHUIS); dicht: de deuren
                                                  // op een verdieping blijven dicht, ook naar binnen; zijluik 'l' of 'r': een luik op die zijmuur (Stad 18)
                                                  ...(q.bovenHuis ? { bovenHuis: true } : {}), ...(q.dicht ? { dicht: true } : {}),
-                                                 ...(q.zijluik === 'l' || q.zijluik === 'r' ? { zijluik: q.zijluik } : {}) })),
+                                                 ...(q.zijluik === 'l' || q.zijluik === 'r' ? { zijluik: q.zijluik } : {}), ...(q.hang === 'l' || q.hang === 'r' ? { hang: q.hang } : {}) })),   // hang: bougainvillea over die hoek van het dak (stadHangTeken)
            ...(o.gordijnen ? { gordijnen: true } : {}),
            ...(o.accenten ? { accenten: true } : {}),
            ...(o.onder ? { onder: true } : {}),
@@ -71965,6 +71986,7 @@ function stadTeken(groundY, scale, cx){
     const m = stadGevelMaat(g, scale), sx = cx + (m.x - world);
     if (!zicht(sx, m.w)) continue;
     const G = m.G, im = g.oker ? stadGevelOker(stadGevelIm(G)) : stadGevelIm(G), oy = G.bod[0] - STAD.gevel.bod[0];   // oy: de deur van een huistype staat net zo ver boven de voet
+    if (level.mfeOp) mfeOpAchter(gi, groundY, scale, cx);      // de Mfezi op het dak, achter de kantelen
     const delen = stadGevelDelen(G, m.hoog);
     const hh = delen.reduce((s, d) => s + (d[1] - d[0]), 0) * m.f;
     let y = groundY - stadVoet(m) * scale - hh;
@@ -78847,14 +78869,15 @@ function briVakTeken(s, x, voeten, scale){ const P = s.br === 'baas' && briData 
 const MFE = {
   dir: 'enemies/mfezi_elite/',
   zet: { sneller: 0, maat: 1, per: 3, keer: 3, kruip: 1, tell: 1, pauze: 1, ritme: 1, gifV: 1, plas: 0.5, plasT: 7.5, plasMax: 3, plasB: 1, weg: 1, pot: 1, schub: 0,
-         zDicht: 0.45, zTell: 1, zHerstel: 1, zReik: 1, prik: 0.5, woest: 0.55 },   // de schuiven (Mfezi: tune), bewaard in de browser
+         zDicht: 0.45, zTell: 1, zHerstel: 1, zReik: 1, prik: 0.5, woest: 0.55, op: 0 },   // de schuiven (Mfezi: tune), bewaard in de browser
   schuif: [['sneller', 'Everything she does: % faster', 0, 25, 5], ['maat', 'Size (x)', 0.8, 1.6, 0.05], ['per', 'Hits before she flees (after restart)', 1, 6, 1], ['keer', 'Times she comes back up (after restart)', 1, 5, 1],
            ['kruip', 'Crawl speed (Amir/s)', 0.4, 2, 0.05], ['tell', 'Warning before a spit (x)', 0.5, 2, 0.1], ['pauze', 'Pause between attacks (x)', 0.3, 2, 0.1],
            ['ritme', 'Time between the two spits (x)', 0.3, 2, 0.1], ['gifV', 'Speed of the venom (x)', 0.5, 1.8, 0.1], ['plas', 'Lives lost in a puddle (0 off)', 0, 1, 0.25],
            ['plasT', 'Seconds a puddle stays', 2, 15, 0.5], ['plasMax', 'Puddles at the same time', 1, 6, 1], ['plasB', 'Width of a puddle (x)', 0.5, 2, 0.1],
            ['weg', 'Time under the ground (x)', 0.3, 3, 0.1], ['pot', 'Speed out of the jar (x)', 0.6, 2.5, 0.1], ['schub', 'Scales fly off when hit (0 off, 1 on)', 0, 1, 1],
            ['zDicht', 'Test 2: seconds close to her before she sweeps', 0.1, 2, 0.05], ['zTell', 'Test 2: warning before the tail sweep (x)', 0.5, 2, 0.1], ['zHerstel', 'Test 2: recovery after the sweep (x)', 0.5, 2, 0.1],
-           ['zReik', 'Test 2: how close is too close (x)', 0.5, 2, 0.1], ['prik', 'Test 2: lives lost to a drop of her threat (0 off)', 0, 1, 0.25], ['woest', 'Test 2: pause in her last round (x)', 0.2, 1, 0.05]],
+           ['zReik', 'Test 2: how close is too close (x)', 0.5, 2, 0.1], ['prik', 'Test 2: lives lost to a drop of her threat (0 off)', 0, 1, 0.25], ['woest', 'Test 2: pause in her last round (x)', 0.2, 1, 0.05],
+           ['op', 'Test 4: how she arrives (0 in turn, 1 shutter, 2 roof, 3 jar), after restart', 0, 3, 1]],
   sleutel: 'amir_mfe_zet',
   // de bewegende plas (plas.webp, tools/mfezi_plas.py): een lus van 24 beelden; mid: het midden van de plas in zo'n beeld, half: zijn halve breedte
   poel: { n: 16, fps: 8, kol: 4, cw: 400, ch: 150, mid: [200, 92], half: 176, vormen: 3, maat: [0.85, 1, 1.15], kad: Array.from({ length: 16 }, () => [0, 0, 400, 150]) },   // drie vormen (plas1 tot plas3) in drie maten, uit een knikkerzak; een rekenmachine (CB_AAN) laadt er een
@@ -78883,7 +78906,7 @@ const mfeDrup = [], mfePlas = [], mfeSpat = [], mfeDamp = [], mfeKluit = [], mfe
 let mfeExtra = false;                                // de beelden van Test 2 (zwiep, dreig) alleen laden waar ze nodig zijn
 function mfeTwee(){ return !!(level && level.mfeTwee) || slqAan(); }   // in Survival en Co-op: haar staartzwiep wel, haar dreiging niet (geparkeerd door Tom, 1-1-2027)
 function mfeLeeg(){ mfeCam.length = mfeDrup.length = mfePlas.length = mfeSpat.length = mfeDamp.length = mfeKluit.length = 0; }
-function mfeLaadLevel(lv){ mfeLeeg(); if (lv && (lv.spawns || []).some(s => s && s.kind === 'mfezi_elite')){ mfeExtra = !!lv.mfeTwee; mfeLaadAlles(); } }
+function mfeLaadLevel(lv){ mfeLeeg(); if (lv && (lv.spawns || []).some(s => s && s.kind === 'mfezi_elite')){ mfeExtra = !!lv.mfeTwee; mfeLaadAlles(); } stadHangLaad(lv); }
 function mfeLaadAlles(){
   mfeWil = true; laadNodig('mfezi_elite'); andreSndLaad(); if (document.fonts && document.fonts.load) document.fonts.load("700 20px 'Grenze Gotisch'").catch(() => {});
   if (!mfeSnd){                                      // voorlopig: bestaande geluiden, haar eigen geluiden komen later (Tom, 31-12-2026)
@@ -78900,24 +78923,24 @@ function mfeLaadAlles(){
 function mfeLaad(){
   if (!mfeData || mfeImgs && (!mfeExtra || mfeImgs.zwiep || mfeImgs.bezig2)) return;
   laadNodig('mfezi_elite');
-  const nieuw = !mfeImgs, bank = mfeImgs = mfeImgs || {}, extra = ['zwiep', 'dreig'], namen = nieuw ? ['gif', ...mfePoelen(), ...Object.keys(mfeData.anims).filter(k => mfeExtra || !extra.includes(k))] : extra;
+  const nieuw = !mfeImgs, bank = mfeImgs = mfeImgs || {}, extra = ['zwiep', 'dreig'], namen = nieuw ? ['gif', ...mfePoelen(), ...Object.keys(mfeData.anims).filter(k => !mfeData.anims[k].los && (mfeExtra || !extra.includes(k)))] : extra;
   if (mfeExtra) Object.defineProperty(bank, 'bezig2', { value: true, configurable: true });   // niet twee keer ophalen
   if (typeof createImageBitmap !== 'function'){ for (const k of namen) bank[k] = loadAny([MFE.dir + k + '.webp']); return; }
   // Elk beeld los uitgepakt, bijgesneden op zijn kader (kad) en op schermmaat, achter het laadscherm en buiten de hoofddraad. Uit een heel vel tekenen
   // gaf bij Tom 35 fps en twee hikken van bijna 0,6 s (testlog 31-12-2026): zo'n vel is tot 20 MB uitgepakt, en op een computer met 4 GB gooit de browser
   // het steeds weg en pakt het midden in het gevecht opnieuw uit. Een vel tegelijk, zodat er nooit meer dan een heel vel in het geheugen staat.
-  const f = Math.min(1, mfeU() * CHAR_H * nowScale() * viewZoom() * (typeof DPR === 'number' ? DPR : 1) * mfeData.anims.kruip.w / mfeData.anims.kruip.cw);
   laadJsonOpen++;
-  const pak = async k => {
-    const r = await fetch(MFE.dir + k + '.webp'); if (!r.ok) throw new Error(r.status);
-    const vel = await createImageBitmap(await r.blob()); if (mfeImgs !== bank){ vel.close(); return; }
-    if (k === 'gif'){ bank.gif = vel; return; }
-    const a = k.startsWith('plas') ? MFE.poel : mfeData.anims[k];
-    const cel = await Promise.all(a.kad.map(([x, y, w, h], i) => { const b = Math.max(1, Math.round(w * f)), o = Math.max(1, Math.round(h * f));
-      return createImageBitmap(vel, i % a.kol * a.cw + x, Math.floor(i / a.kol) * a.ch + y, w, h, f < 0.9 ? { resizeWidth: b, resizeHeight: o, resizeQuality: 'high' } : {}); }));
-    vel.close(); if (mfeImgs === bank) bank[k] = cel; else for (const c of cel) c.close();
-  };
-  (async () => { for (const k of namen){ try { await pak(k); } catch (e){ laadMist(MFE.dir + k + '.webp'); } } })().then(() => { laadJsonOpen--; });
+  (async () => { for (const k of namen){ try { await mfePak(bank, k); } catch (e){ laadMist(MFE.dir + k + '.webp'); } } })().then(() => { laadJsonOpen--; });
+}
+async function mfePak(bank, k){                     // een vel ophalen en in losse beelden op schermmaat zetten
+  const f = Math.min(1, mfeU() * CHAR_H * nowScale() * viewZoom() * (typeof DPR === 'number' ? DPR : 1) * mfeData.anims.kruip.w / mfeData.anims.kruip.cw);
+  const r = await fetch(MFE.dir + k + '.webp'); if (!r.ok) throw new Error(r.status);
+  const vel = await createImageBitmap(await r.blob()); if (mfeImgs !== bank){ vel.close(); return; }
+  if (k === 'gif'){ bank.gif = vel; return; }
+  const a = k.startsWith('plas') ? MFE.poel : mfeData.anims[k];
+  const cel = await Promise.all(a.kad.map(([x, y, w, h], i) => { const b = Math.max(1, Math.round(w * f)), o = Math.max(1, Math.round(h * f));
+    return createImageBitmap(vel, i % a.kol * a.cw + x, Math.floor(i / a.kol) * a.ch + y, w, h, f < 0.9 ? { resizeWidth: b, resizeHeight: o, resizeQuality: 'high' } : {}); }));
+  vel.close(); if (mfeImgs === bank) bank[k] = cel; else for (const c of cel) c.close();
 }
 function mfeVrij(){
   mfeWil = false; if (mfeImgs) for (const k in mfeImgs) for (const c of [].concat(mfeImgs[k])) if (c && c.close) c.close();
@@ -78930,8 +78953,10 @@ function mfeU(){ return MFE.u * MFE.zet.maat; }      // een beeldpunt in Amir
 function makeMfeziElite(x, side){
   mfeLaadAlles(); mfeLeeg();
   const hp = MFE.zet.per * MFE.zet.keer;
-  return { br: 'mfezi', x, face: -side, st: 'vlucht', doe: 'pot', anim: 'pot', fr: 0, t: 0, hp, maxHp: hp, grens: hp - MFE.zet.per, hpBalk: hpBalkAan('reinier'), flash: 0, inv: 0, alpha: 1, base: 0, vrij: false, sweptId: -1,
+  const s = { br: 'mfezi', x, face: -side, st: 'vlucht', doe: 'pot', anim: 'pot', fr: 0, t: 0, hp, maxHp: hp, grens: hp - MFE.zet.per, hpBalk: hpBalkAan('reinier'), flash: 0, inv: 0, alpha: 1, base: 0, vrij: false, sweptId: -1,
            potX: x, wacht: 0, jaagT: 0, ver: 2.5, duo: null, nr: 0, naT: 0, los: false, gatX: 0, gat: 0, gatDoel: 0, klaar: false };
+  if (level && level.mfeOp && !slqAan()) mfeOpKies(s);
+  return s;
 }
 function mfeAn(s){ return mfeData.anims[s.anim]; }
 function mfeZet(s, a, fr = 0){ s.anim = a; s.fr = fr; s.t = 0; s.los = false; }
@@ -78946,6 +78971,7 @@ function mfeStap(s, dt, plats, cliff){
   for (const k of ['flash', 'inv']) if (s[k] > 0) s[k] = Math.max(0, s[k] - dt);
   reiFxStap(s, dt); if (!slqAan()) mfeFxStap(s, dt); dt *= mfeTempo();   // hierna loopt alles van haar op haar eigen tempo
   if (!mfeData || !mfeImgs) return;
+  if (s.op && mfeOpStap(s, dt)) return;              // ze komt uit een luik of van een dak (MFE_OP)
   s.base = opstapVolg(s, vloerBij(s.x, s.base), dt); s.klok = (s.klok || 0) + dt;
   s.gat += Math.sign(s.gatDoel - s.gat) * Math.min(Math.abs(s.gatDoel - s.gat), dt * (s.gatDoel ? 2.6 : 1.6));
   const A = reinaA(), ad = Math.abs(playerX() - s.x) / A, Z = MFE.zet;
@@ -79000,6 +79026,95 @@ function mfeStap(s, dt, plats, cliff){
   } else if (s.doe === 'op'){
     const klaar = mfeSpeel(s, dt, 1.25); if (s.fr >= 3) s.st = 'vecht'; if (s.fr >= 30) s.gatDoel = 0;
     if (klaar){ if (slqAan() && s.grens <= 0) s.woest = true; if (mfeTwee() && s.grens <= 0 && !s.woest){ s.woest = true; s.gatDoel = 0; mfeKijk(s); mfeZet(s, 'dreig'); mfeDoe(s, 'dreig'); mfeKlink('sis', 1); } else { mfeZet(s, 'kruip'); mfeJaag(s); } }
+  }
+}
+// ---- de Mfezi uit een luik of van een dak (MFE_OP, level.mfeOp, Mfezi: Test 4) ----
+// Zolang s.op bestaat is ze op de muur: haar beelden liggen vast aan de muurrand (pl in mfezi.json, in beeldpunten van haar tekening vanaf de muur en de
+// straat), en ze is pas te raken als ze de straat raakt. Het luik is altijd dat op de eerste verdieping, het dak altijd dat van een huis van een verdieping,
+// want op die hoogtes zijn de beelden gemaakt. Ze worden alleen geladen voor de opkomst die aan de beurt is, en daarna weggegooid.
+const MFE_OP = {
+  zicht: 4.4, dicht: 0.9, vrij: 2.6,                 // zo dicht bij de muur moet Amir zijn, en zo veel straat is er naast de muur nodig (Amir)
+  vel: { luik: ['luik'], dak: ['dak', 'dakachter', 'dreig'] },
+  dreig: { op: 0.38, neer: 0.33, x: 0.92, top: 0.3, diep: 1.15 },   // op het dak: omhoog komen, dreigen, wegduiken (s); waar ze achter de kantelen staat (Amir)
+  raak: 3                                            // zoveel beelden na de landing is ze raakbaar
+};
+const mfeOpZak = {}; let mfeOpBank = null;
+function mfeOpKies(s){
+  const z = Math.round(MFE.zet.op), soort = z === 1 ? 'luik' : z === 2 ? 'dak' : z === 3 ? 'kruik' : (mfeOpZak.rij = (mfeOpZak.rij || []).length ? mfeOpZak.rij : ['luik', 'dak']).shift();   // om de beurt, zodat je ze allebei ziet
+  if (soort === 'kruik') return;
+  s.op = { soort, t: 0, fr: 0, x: 0, kant: 1, gi: -1, ril: 0 }; s.geenPot = true; mfeDoe(s, 'opwacht');
+}
+function mfeOpLaad(soort){                           // true als haar beelden er zijn
+  const wil = MFE_OP.vel[soort];
+  if (mfeOpBank && mfeOpBank.van === mfeImgs && mfeOpBank.soort === soort) return mfeOpBank.klaar;
+  mfeOpVrij(); const B = mfeOpBank = { soort, van: mfeImgs, klaar: false, mijn: wil.filter(k => !mfeImgs[k]) };
+  if (typeof createImageBitmap !== 'function'){ for (const k of B.mijn) mfeImgs[k] = loadAny([MFE.dir + k + '.webp']); B.klaar = true; return true; }
+  (async () => { for (const k of B.mijn){ try { await mfePak(B.van, k); } catch (e){ laadMist(MFE.dir + k + '.webp'); } } B.klaar = true; if (mfeOpBank !== B) mfeOpWeg(B); })();
+  return false;
+}
+function mfeOpWeg(B){ for (const k of B.mijn){ for (const c of [].concat(B.van[k] || [])) if (c && c.close) c.close(); delete B.van[k]; } }
+function mfeOpVrij(){ const B = mfeOpBank; mfeOpBank = null; if (B && B.klaar) mfeOpWeg(B); }
+function mfeOpPlek(s, soort){                        // de muur het dichtst bij haar plek in het level, aan de kant waar Amir staat
+  const S = level.stad, sc = nowScale(), A = reinaA(), px = playerX(), M = (S.gevels || []).map(g => stadGevelMaat(g, sc));
+  const lijst = soort === 'luik' ? stadZijLuiken(S, sc).filter(z => z.k === 1).map(z => ({ x: z.x, kant: z.dir, gi: -1 }))
+    : M.flatMap((m, gi) => m.hoog === 1 && !stadGeenDak(m.g) ? [{ x: m.right, kant: 1, gi }, { x: m.left, kant: -1, gi }] : []);
+  return lijst.filter(q => (px - q.x) * q.kant > 0 && !M.some(m => q.kant > 0 ? m.left > q.x && m.left < q.x + MFE_OP.vrij * A : m.right < q.x && m.right > q.x - MFE_OP.vrij * A))
+    .sort((a, b) => Math.abs(a.x - s.potX) - Math.abs(b.x - s.potX))[0] || null;
+}
+function mfeOpAnker(a, fr){ const q = a.pl[fr], k = a.kad[fr], z = mfeData.anims.stop, r = z.kad[0]; return q ? q[0] + k[2] * a.w / a.cw - (z.x + (r[0] + r[2]) * z.w / z.cw) : 0; }   // haar kop op dezelfde plek als in `stop`
+function mfeOpStap(s, dt){
+  const o = s.op, A = reinaA(), D = MFE_OP.dreig;
+  if (!['opwacht', 'dakdreig', 'klim'].includes(s.doe)){ s.op = null; mfeOpVrij(); return false; }   // geraakt en al aan het vluchten
+  s.klok = (s.klok || 0) + dt;
+  if (s.doe === 'opwacht'){
+    if (!mfeOpLaad(o.soort)) return true;
+    const p = mfeOpPlek(s, o.soort), d = p ? (playerX() - p.x) * p.kant / A : 9;
+    if (d < MFE_OP.dicht || d > MFE_OP.zicht) return true;
+    Object.assign(o, p); s.x = p.x; s.face = p.kant; s.base = terrainH(p.x); s.gezien = true; o.t = 0; o.fr = 0; mfeDoe(s, o.soort === 'dak' ? 'dakdreig' : 'klim'); mfeKlink('sis', 0.8);
+  } else if (s.doe === 'dakdreig'){                  // ze richt zich op achter de kantelen, dreigt, en duikt weg
+    const a = mfeData.anims.dreig, v = o.fr, e = q => q * q * (3 - 2 * q), T = a.n / a.fps; o.t += dt;
+    o.fr = Math.max(0, Math.min(a.n - 1, Math.floor((o.t - D.op * 0.7) * a.fps))); if (v < 12 && o.fr >= 12) mfeKlink('sis', 1);
+    const neer = (o.t - D.op * 0.7 - T + 0.1) / D.neer; o.zak = D.diep * (1 - e(Math.min(1, o.t / D.op)) + e(Math.max(0, Math.min(1, neer)))); o.ril = neer > 0 ? 0.5 : 0;
+    if (neer >= 1.1){ o.t = 0; o.fr = 0; mfeDoe(s, 'klim'); }
+  } else {
+    const a = mfeData.anims[o.soort], v = o.fr; o.t += dt; const klaar = o.t * a.fps >= a.n; o.fr = Math.min(a.n - 1, Math.floor(o.t * a.fps));
+    o.ril = o.soort === 'dak' ? Math.max(0, Math.min(1, o.fr / 7, (41 - o.fr) / 9)) : 0;
+    if (v < 9 && o.fr >= 9) mfeKlink('sis', 0.8);
+    if (v < a.land && o.fr >= a.land){ mfeKlink('graaf', 0.6); mfeGrondUit(o.x + o.kant * 0.3 * A, s.base, 5, 0.5); shake = Math.max(shake, 0.05); }
+    if (o.fr >= a.land + MFE_OP.raak){ s.x = o.x + o.kant * mfeOpAnker(a, o.fr) * MFE.u * A; s.anim = 'stop'; s.fr = 0; s.st = 'vecht'; }
+    if (klaar){ s.op = null; mfeOpVrij(); mfeZet(s, 'stop'); mfeDoe(s, 'stop'); return false; }
+  }
+  return true;
+}
+function mfeOpBeeld(o, naam, groundY, scale, cx, flits){
+  const a = mfeData.anims[naam], im = mfeImgs[naam], q = a && a.pl[o.fr]; if (!q || !im || !Array.isArray(im) && !imgReady(im)) return;
+  const u = MFE.u * CHAR_H * scale, z = a.w / a.cw * u, k = a.kad[o.fr], i = o.fr;
+  ctx.save(); ctx.translate(cx + (o.x - world), groundY - terrainH(o.x) * scale); ctx.scale(o.kant, 1);
+  const g = Math.min(1, (i - a.land + 4) / 4); if (naam !== 'dakachter' && g > 0){ const v = Math.max(0, q[0]), e = q[0] + k[2] * a.w / a.cw - 45; gsStip(ctx, '20,13,8', (v + e) / 2 * u, 0, (e - v) / 2 * u, 0.8 * g, 20 * u); }   // haar schaduw zodra ze de straat raakt
+  if (flits > 0) ctx.globalAlpha *= 0.55;
+  if (Array.isArray(im)) ctx.drawImage(im[i], q[0] * u, q[1] * u, k[2] * z, k[3] * z); else ctx.drawImage(im, i % a.kol * a.cw + k[0], Math.floor(i / a.kol) * a.ch + k[1], k[2], k[3], q[0] * u, q[1] * u, k[2] * z, k[3] * z);
+  ctx.restore();
+}
+function mfeOpWie(){ return mfeData && mfeImgs ? reinieren.find(s => s.op && s.doe !== 'opwacht') : null; }
+function mfeOpAchter(gi, groundY, scale, cx){        // voor dit huis getekend wordt: wat nog achter zijn kantelen zit
+  const s = mfeOpWie(), o = s && s.op; if (!o || o.gi !== gi) return;
+  if (s.doe === 'klim'){ mfeOpBeeld(o, 'dakachter', groundY, scale, cx, 0); return; }
+  const D = MFE_OP.dreig, A = CHAR_H * scale, top = stadGevelTop(stadGevelMaat(level.stad.gevels[gi], scale), groundY, scale);
+  mfeCel('dreig', o.fr, cx + (o.x - world) - o.kant * D.x * A, top + (D.top + o.zak) * A, o.kant, scale, 0);
+}
+function mfeOpVoor(groundY, scale, cx){ const s = mfeOpWie(); if (s && s.doe === 'klim') mfeOpBeeld(s.op, s.op.soort, groundY, scale, cx, s.flash); }
+// bougainvillea over de hoek van een dak (gevel.hang 'l' of 'r', alleen voor een huis van een verdieping); ritselt als de Mfezi erachterlangs gaat
+const STAD_HANG = { src: ['bougain_d', 'bougain_b'], stuk: [[0, 0.34, 0.16, 1.0, 1], [1, -0.04, 0.10, 1.22, -1]] };   // stuk: welk plaatje, hoe ver van de hoek, onder de rand, hoog (Amir), spiegel
+let stadHangImgs = null;
+function stadHangLaad(lv){ if (!stadHangImgs && lv && lv.stad && (lv.stad.gevels || []).some(g => g.hang)) stadHangImgs = STAD_HANG.src.map(n => loadAny(['design/stad/waterhof/' + n + '.webp'])); }
+function stadHangTeken(S, groundY, scale, cx, zicht){
+  if (!stadHangImgs) return;
+  for (const g of S.gevels || []){
+    if (!g.hang) continue;
+    const m = stadGevelMaat(g, scale), A = CHAR_H * scale, kant = g.hang === 'r' ? 1 : -1, wx = kant > 0 ? m.right : m.left, x = cx + (wx - world), top = stadGevelTop(m, groundY, scale); if (!zicht(x - A, 2 * A)) continue;
+    const s = level.mfeOp && mfeOpWie(), ril = s && Math.abs(s.op.x - wx) < 2 ? s.op.ril : 0, t = performance.now() / 1000;
+    for (const [i, dx, dy, h, sp] of STAD_HANG.stuk){ const im = stadHangImgs[i]; if (!imgReady(im)) continue;
+      const w = h * im.naturalWidth / im.naturalHeight * A; ctx.save(); ctx.translate(x - kant * dx * A, top + dy * A); ctx.transform(1, 0, Math.sin(t * 1.1 + dx * 9) * 0.012 + ril * Math.sin(t * 22 + dx) * 0.05, 1, 0, 0); ctx.scale(sp, 1); ctx.drawImage(im, -w / 2, 0, w, h * A); ctx.restore(); }
   }
 }
 function mfeJaag(s){ s.st = 'vecht'; mfeDoe(s, 'jaag'); s.jaagT = 0; s.gatDoel = 0; s.ver = ndoTrek(s, 'verZak', () => [...MFE.afstand]); }
@@ -79307,7 +79422,7 @@ function mfeCel(naam, fr, x, voeten, kant, scale, flits, licht){
   ctx.drawImage(bron, bx, by, bw, bh, (a.x + dx) * u + k[0] * z, a.y * u + k[1] * z, k[2] * z, k[3] * z); ctx.restore();
 }
 function mfeTeken(s, x, voeten, alpha, scale){
-  if (!mfeData || !mfeImgs) return;
+  if (!mfeData || !mfeImgs || s.op) return;          // tegen de muur tekent mfeOpVoor haar
   const u = mfeU() * CHAR_H * scale;
   if (s.doe !== 'kruik' && !s.geenPot){              // de losse kruik; hij wiebelt voor ze eruit komt
     const px = x + (s.potX - s.x), w = s.doe === 'potSchud' ? Math.sin(s.klok * 34) * 0.035 * Math.min(1, s.klok * 6) : 0;
@@ -81744,6 +81859,8 @@ function stadZijLuikenTeken(S, groundY, scale, cx, zicht){
 function stadPutTeken(groundY, scale, cx, zicht){
   const S = level.stad;
   stadZijLuikenTeken(S, groundY, scale, cx, zicht);   // de losse zijluiken (zie "accenten")
+  if (level.mfeOp) mfeOpVoor(groundY, scale, cx);     // de Mfezi langs de muur, achter het groen
+  stadHangTeken(S, groundY, scale, cx, zicht);
   for (const p of (S.luifels || [])) stadLuifelTeken(p, groundY, scale, cx, zicht);   // de losse luifels, zonder put
   if (!(S.putten || []).length || !stadKlaar('put')) return;
   const im = stadImgs.put;
@@ -113328,7 +113445,7 @@ function readLevel(txt){
            missie: !!o.missie, missieJeradi: Number(o.missieJeradi) || -900,   // de Mystery Mission van Joyembe, en waar Jeradi staat (MIS)
            nandoTempo: !!o.nandoTempo,                  // N'dondo met de snelle haal (NAN_TEMPO, N'dondo: Test 3)
            nandoFix: !!o.nandoFix,                      // de correcties aan zijn animaties (NAN_FIX, N'dondo: Test 4)
-           nandoTune: !!o.nandoTune, brintaTune: !!o.brintaTune, brintaTwee: !!o.brintaTwee, brintaTempo: !!o.brintaTempo, eindElite: !!o.eindElite, mfeTune: !!o.mfeTune, mfeTwee: !!o.mfeTwee, mfeVeld: o.mfeVeld || null,   // het paneel N'dondo: tune, en: de dood van de elite speelt het level uit (NDO)
+           nandoTune: !!o.nandoTune, brintaTune: !!o.brintaTune, brintaTwee: !!o.brintaTwee, brintaTempo: !!o.brintaTempo, eindElite: !!o.eindElite, mfeTune: !!o.mfeTune, mfeTwee: !!o.mfeTwee, mfeOp: !!o.mfeOp, mfeVeld: o.mfeVeld || null,   // het paneel N'dondo: tune, en: de dood van de elite speelt het level uit (NDO)
            geenEinde: !!o.geenEinde,                    // een proefveld zonder einde: eruit via het menu (Test 72)
            zweepKeuze: !!o.zweepKeuze,                  // aan het begin de oude of de nieuwe zweepman (Test 58 en 59)
            greepZoneKeuze: !!o.greepZoneKeuze,          // Rainibe: Test 2: bij Play de greepzone van Reinier v2 aan of uit (rei2ZoneTeken)
