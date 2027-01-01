@@ -25,11 +25,12 @@ n1=round((LK-VAN)*277);n3=round((TOT-RK)*277)
 M1=stuk(np.concatenate([dd[:,:n1]],1),VAN)
 gm=koppel(koppel(dd[:,1290:1290+round((8.42-GL)*277)-(1620-1322)+44],w[:,1322:1892],44),dd[:,560:900],44)[:,:round((GR-GL)*277)]
 PK=float(os.environ.get('HEK','1'))              # maat van het valhek (1 = eerst)
-if PK<1:
+KORT=os.environ.get('KORT')                       # lagere poort op volle breedte: acht rijen baksteen uit de zuilen
+if PK<1 or KORT:
     vlak=np.concatenate([dd[:,560:1060],dd[:,560:1060][:,::-1]],1)[:,:gm.shape[1]];mx=round((8.42-GL)*277)
-    b=w[:,1322:1892].astype(np.float32).copy();pm=b[...,3:]/255;b[...,:3]*=pm;b=np.dstack([schaal(b[...,:3],PK),schaal(np.dstack([b[...,3]]*3),PK)[...,:1]]);al_=b[...,3:]/255;b[...,:3]/=np.maximum(al_,.02)
+    b=w[:,1322:1892].astype(np.float32).copy();b=np.concatenate([b[:487],b[691:]],0) if KORT else b;pm=b[...,3:]/255;b[...,:3]*=pm;b=np.dstack([schaal(b[...,:3],PK),schaal(np.dstack([b[...,3]]*3),PK)[...,:1]]);al_=b[...,3:]/255;b[...,:3]/=np.maximum(al_,.02)
     hb,wb=b.shape[:2];xa=mx-round((1620-1322)*PK);ya_=872-hb;fe=round(46*PK)
-    mk=np.clip(np.minimum(np.arange(wb),wb-1-np.arange(wb))/fe,0,1)[None]*np.clip(np.arange(hb)/fe,0,1)[:,None];gat=al_[...,0]<.5;gat[:round(60*PK)]=0;dst=nd.distance_transform_edt(~gat);mk=mk*np.clip((122*PK-dst)/(34*PK),0,1);mk=(mk*mk*(3-2*mk))[...,None]
+    mk=np.clip(np.minimum(np.arange(wb),wb-1-np.arange(wb))/fe,0,1)[None]*np.clip(np.arange(hb)/fe,0,1)[:,None];gat=al_[...,0]<.5;gat[:round(60*PK)]=0;dst=nd.distance_transform_edt(~gat);mk=mk*np.clip(((104 if KORT else 122*PK)-dst)/(20 if KORT else 34*PK),0,1);mk=(mk*mk*(3-2*mk))[...,None]
     d=vlak[ya_:872,xa:xa+wb].copy();al2=np.where(dst[...,None]<3,al_,al_*mk+(1-mk));kl=(b[...,:3]*al_*mk+d[...,:3]*(1-mk))/np.maximum(al2,.02);vlak=vlak.copy();vlak[ya_:872,xa:xa+wb]=np.dstack([kl,al2*255]);gm=vlak
 M2=stuk(gm,GL)
 M3=stuk(dd[:,1500:1500+n3] if 1500+n3<=2096 else dd[:,2096-n3:],RK)
@@ -45,9 +46,9 @@ sh=al.copy()
 for q in(.02,.045,.085,.12): sh=np.maximum(sh,np.roll(al,round(q*S),1))
 sh=np.maximum(sh,np.roll(sh,round(.04*S),0))*bin
 dik=leeg();tex=np.roll(M2,round(.12*S),1);tex=np.where(tex[...,3:]>200,tex,np.array([110,62,40,255],np.float32));dik[...,:3]=tex[...,:3]*.42;dik[...,3]=sh*255;leg(A,dik,0,0)
-gate=plaat(K+'valhek.webp',1.2593*PK,1.9537*PK);r0,r1=round(.36*S*PK),round(.36*S*PK)+round(2*.249*S*PK);gate=np.concatenate([gate[:r1],gate[r0:]],0)
+gate=plaat(K+'valhek.webp',1.2593*PK,1.9537*PK);r0,r1=round(.36*S*PK),round(.36*S*PK)+round(2*.249*S*PK);gate=gate if KORT else np.concatenate([gate[:r1],gate[r0:]],0)
 gs=np.roll(np.roll(gate,0,0),0,1).copy();gs[...,:3]=0;gs[...,3]*=0 if os.environ.get('POORT') or MYST else .55;leg(A,gs,X(8.42-.63*PK)+22,Y(5.80)-gate.shape[0]+14)
-gate[...,:3]*=.78 if os.environ.get('POORT') else .95;leg(A,gate,X(8.42-.63*PK),Y(5.80)-gate.shape[0])
+gate[...,:3]*=.78 if os.environ.get('POORT') else .95;gate[...,3]*=0 if os.environ.get('GEENHEK') else 1;leg(A,gate,X(8.42-.63*PK),Y(5.80)-gate.shape[0])
 def vocht(M,voet,seed):
     rs=np.random.RandomState(seed);n=nd.gaussian_filter1d(rs.randn(W),60);n=n/n.std()*.16+nd.gaussian_filter1d(rs.randn(W),14)*.35
     h=(voet-(np.arange(H)/S+BOV))[:,None];g=np.clip((.75+n[None]-h)/.22,0,1);M[...,:3]*=(1-.34*g)[...,None]*(1-g[...,None]*np.array([.0,-.03,-.07]))
