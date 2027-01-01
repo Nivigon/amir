@@ -8,7 +8,7 @@ def plaat(n,b,h): im=Image.open(R+n);return np.asarray(im.convert('RGBA').resize
 hx=lambda s:np.array([int(s[i:i+2],16) for i in (1,3,5)],np.float32)
 def kleur(p,k):                               # wit/grijs stuk inkleuren zoals vhkStuk
     q=p.copy();q[...,:3]=np.minimum(255,p[...,:3]*hx(k)/255*1.7);return q
-FAK=[7.30 if float(__import__('os').environ.get('HEK','1'))==1 else 7.42];DZ=.55;FY=4.42
+FAK=([float(os.environ['F2'])] if os.environ.get('F2') else [])+[7.30 if float(__import__('os').environ.get('HEK','1'))==1 else 7.42];DZ=.55;FY=4.42
 VAT=[(4.213,'#1b2a72'),(5.448,'#2740b4'),(6.673,'#4f8ae6'),(9.52,'#d08a2c'),(11.476,'#2a58cc')]
 POTDY=.235
 # ---- vloer en plafond
@@ -201,7 +201,7 @@ def licht(basis,ps):
 warm=(1.0,.73,.46)
 LMP=(10.84,4.02)
 ps=[]
-for x in FAK: ps+=[(x-.1,FY+.1,2.7,2.2,(.85,.52,.24)),(x,FY+.05,.8,.75,(.45,.30,.13)),(x-.1,6.0,2.3,.5,(.75,.46,.22))]
+for x in FAK: ps+=[(x-.1,FY+.1,2.7*(.8 if x<5 else 1),2.2*(.85 if x<5 else 1),tuple(v*(.62 if x<5 else 1) for v in(.85,.52,.24))),(x,FY+.05,.8,.75,(.45,.30,.13)),(x-.1,6.0,2.3*(.8 if x<5 else 1),.5,tuple(v*(.62 if x<5 else 1) for v in(.75,.46,.22)))]
 x,y=LMP;ps+=[(x-.35,y+.4,2.5,2.2,(.88,.56,.26)),(x,y,.6,.6,(.55,.36,.16)),(x-.35,6.0,2.3,.5,(.85,.54,.26))]
 ps+=[(2.55,4.9,2.4,2.0,(.13,.16,.22)),(3.6,6.0,2.4,.5,(.10,.12,.16))]
 dag=(.50,.475,.42)

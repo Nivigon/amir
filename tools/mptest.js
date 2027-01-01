@@ -2613,7 +2613,10 @@ async function dcProef(R){
     await wacht(6000); await zet(H, 8, 'kelder'); await wacht(4500);
     const a = await Promise.all(R.map(r => r.page.evaluate(() => ({ s: +(vhb.s + (performance.now() - vhb.nu) / 1000).toFixed(1), nu: Date.now(), t: +vhnS.t.toFixed(1), x: vhnS.jal && +vhnS.jal.x.toFixed(2), jer: jer.plek, kiv: +vhkA(kiv.x).toFixed(2) })))); meld(Math.abs(a[0].s - a[1].s - (a[0].nu - a[1].nu) / 1000) < 0.8 && a.every(q => q.t > 0 && q.jer === 'dc'), 'dezelfde ronde op hetzelfde moment ' + JSON.stringify(a));
     for (const r of R) await schiet(r, 'samen_' + r.wie, 100);
-    await dicht(); await open({ j: 'hof', l: 'hof' });
+    await zet(G, 2, 'kelder'); await wacht(400); await G.page.evaluate(() => eDruk());   // de fakkel in de hoek (VHN.hoek)
+    for (const r of R) meld(await tot(r.page, () => vhnS.hoek > 0 && level.fakkels.filter(f => f.sinds).length === 1, null, 3000), r.wie + ': de gast steekt de fakkel in de hoek aan, bij iedereen');
+    meld(await H.page.evaluate(() => vhbNetUit().f === 1), 'wie er later in komt krijgt hem brandend');
+    await dicht(); for (const r of R) meld(await r.page.evaluate(() => vhnS.hoek === -1), r.wie + ': na het bezoek is hij uit'); await open({ j: 'hof', l: 'hof' });
     meld(await tot(G.page, () => jer.plek === 'vh' && jasusis.some(s => s.jal && s.set), null, 6000), 'de gast ziet Jeradi en Jalusi in de hof'); await wacht(3000);
     const b = await Promise.all(R.map(r => r.page.evaluate(() => [vhA(jer.x), vhA(jasusis.find(s => s.jal).x)].map(x => +x.toFixed(1))))); meld(Math.abs(b[0][0] - b[1][0]) < 0.8 && Math.abs(b[0][1] - b[1][1]) < 0.5, 'op dezelfde plek ' + JSON.stringify(b)); await zet(G, b[1][0] > 9 ? b[1][0] - 2 : b[1][0] + 2, 'hof'); await schiet(G, 'hof_gast', 900);
     await dicht(); await open({ l: 'winkel', w: 'duka' }); meld(await tot(G.page, () => jasusis.some(s => s.jal && binnenBij(s.x) && binnenBij(s.x).winkel), null, 6000), 'de gast: Jalusi staat in de winkel van Duka'); await dicht();

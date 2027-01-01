@@ -270,7 +270,7 @@ en dichtzetten terwijl hij links staat. `--breed`, `--hoog` en `--shots map` mog
 `node tools/kelder_kofara_test.js` (ongeveer een halve minuut): begint Stad 29 onder aan de trap, klinken de acht stemregels een keer en op volgorde, loopt de rat al zijn
 routes, kun je praten (niet midden in een gesprek), kom je de trap op en weer naar binnen, en houdt Stad 24 de oude kelder? Ook Kivuli bij de poort: hoe vaak, de knop en wie ernaar mag vragen (samen: `mptest.js --dc --spelers 2 --kaart dye --deel poort`). Met `foto <map>` schermbeelden van 1920x1080.
 
-`node tools/kelder_coop_test.js [deel] [map] [--toren]` (een tot drie minuten per deel): dezelfde kelder in Survival, met de verdeling van Kivuli, Jeradi en Jalusi (`zak`, `kelder`, `hof`, `boven`, `poort`).
+`node tools/kelder_coop_test.js [deel] [map] [--toren]` (een tot drie minuten per deel): dezelfde kelder in Survival, met de verdeling van Kivuli, Jeradi en Jalusi (`zak`, `kelder`, `hof`, `boven`, `poort`) en de fakkel in de hoek (`fakkel`).
 
 ## The Dye Court: tools/verfhof_test.js
 

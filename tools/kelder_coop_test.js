@@ -1,7 +1,7 @@
 // Wie is waar in The Dye Court (VHB): Survival solo op The Dye Yard (of --toren: The Broken Tower). De verdeling uit de zakken, en elk plan een keer neergezet: wie staat waar,
 // klinken de goede regels, kun je kopen terwijl ze praten, spreekt Jeradi in de hof burgers aan, en de poort met de echte winkel van Kivuli.
 //
-//   node tools/kelder_coop_test.js [deel] [map]    deel: zak, kelder, hof, boven, poort of alles; map: daar komen schermbeelden van 1920x1080 in
+//   node tools/kelder_coop_test.js [deel] [map]    deel: zak, kelder, fakkel, hof, boven, poort of alles; map: daar komen schermbeelden van 1920x1080 in
 const fs = require('fs'), path = require('path'), http = require('http'), { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..'), A = process.argv.slice(2).filter(a => !a.startsWith('--')), deel = A[0] || 'alles', map = A[1], toren = process.argv.includes('--toren');
 const T = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.mp3': 'audio/mpeg' };
@@ -48,6 +48,15 @@ let mis = 0; const zeg = (ok, naam, uit) => { if (!ok) mis++; console.log((ok ? 
     await p.evaluate(() => { plan({ j: 'kelder' }); zet(9, 'kelder'); }); const x0 = await p.evaluate(() => jer.x); zeg(await tot(() => jer.act === 'wandel', null, 30000), 'Jeradi alleen in de kelder drentelt heen en weer'); await p.waitForTimeout(2500);
     zeg(await p.evaluate(() => vhkA(jer.x) > 4.2 && vhkA(jer.x) < 6.7), 'en blijft bij de vaten', await p.evaluate(() => +vhkA(jer.x).toFixed(2)));
     if (map) for (const u of [1, 2, 0]){ await p.evaluate(u => { if (u === 1){ plan({ k: 1, j: 'kelder', l: 'kelder' }); zet(9.6, 'kelder'); } vhLicht = u; }, u); await p.waitForTimeout(3500); await schiet('licht_' + u); }
+  }
+  if (doe('fakkel')){                                  // de fakkel in de hoek links van de traliedeur (VHN.hoek)
+    const E = () => { const e = binnenEBij(playerX()); return e && e.soort; }, hoek = () => level.fakkels.filter(f => f.sinds).length;
+    await p.evaluate(() => { plan({ j: 'kelder' }); zet(3.2, 'kelder'); }); await p.waitForTimeout(1500); zeg(await p.evaluate(hoek) === 0 && await p.evaluate(E) !== 'hoekfakkel', 'hij is uit, en van verder weg is er geen E'); await schiet('f_uit');
+    await p.evaluate(() => { zet(2.05, 'kelder'); facing = -1; }); await p.waitForTimeout(500); zeg(await p.evaluate(E) === 'hoekfakkel', 'bij de hoek staat de E'); await schiet('f_e');
+    await p.evaluate(() => { G = []; eDruk(); }); zeg(await p.evaluate(hoek) === 1 && (await p.evaluate(() => G)).includes('sounds/vuur/spuw_kort'), 'E: hij gaat aan, met geluid'); await schiet('f_klein');
+    await p.waitForTimeout(1500); zeg(await p.evaluate(() => vhfK() === 1 && vhnBij(1.8).some(q => q.b === VHN.hoek.licht)) && await p.evaluate(E) !== 'hoekfakkel', 'hij brandt, licht op wie er staat, en de E is weg'); await schiet('f_aan');
+    await p.evaluate(() => zet(9, 'hof')); await p.waitForTimeout(800); await p.evaluate(() => zet(4, 'kelder')); await p.waitForTimeout(600); zeg(await p.evaluate(hoek) === 1, 'naar buiten en terug: hij brandt nog'); await schiet('f_terug');
+    await p.evaluate(() => plan({ j: 'kelder' })); await p.waitForTimeout(300); zeg(await p.evaluate(hoek) === 0 && await p.evaluate(() => vhnS.hoek) === -1, 'een nieuw bezoek: hij is weer uit');
   }
   if (doe('hof')){
     await p.evaluate(() => { plan({ j: 'hof' }); zet(9, 'hof'); }); zeg(await tot(() => jer.plek === 'vh' && Math.abs(jer.h - vhHofH()) < 2, null, 6000), 'Jeradi beneden in de hof'); await p.evaluate(() => zet(15.2, 'hof'));
