@@ -8,8 +8,10 @@ achter het adres; de tests doen dat zelf. Live zetten: `SLQ_LIVE` op true.
 
 ## Wat Tom wil (1-1-2027)
 - Bibi Shani geeft de quest en meldt dat een zeldzame slang gespot is. Beloning: een antidote, een Better Gourd en goud. Iedereen krijgt de hele uitbetaling.
-- Eens per 4 winkelbezoeken, nooit twee keer achter elkaar (2-1-2027, eerst eens per 8), in te stellen door de designer in de lobby. Mag vaker per potje.
+- Bij 2 van de 7 winkelbezoeken, nooit twee keer achter elkaar (2-1-2027, eerst eens per 8), in te stellen door de designer in de lobby. Mag vaker per potje.
 - Mfezi komt bovenop de ronde, in welk level je ook zit.
+- Ze komt alleen als iemand de quest aanneemt, net als bij Joyembe (2-1-2027): een extra uitdaging waar je zelf voor kiest, met kans op een extra beloning. Geen extra waarschuwing voor de groep inbouwen.
+- Idee voor later, de story mode: de quest oppakken en dan zelf naar haar op zoek gaan.
 - Ze kan vaker in een potje komen. De tweede keer zegt Shani dat er alweer een is en dat er een kolonie moet zitten (`slqKeer`, `C.slqTel` telt de aangenomen keren).
 - De gifklier valt altijd, voor Torch (olie in de kalebas) en voor de speer (een flesje van Jeradi's gewone gif); stokken krijgen nog niets. Zonder quest vooraf: "Someone might know what to do with this". Pas bij Jeradi zie je wat het doet, met de keuze
   "Offer him the gland" of "Open shop".
@@ -28,7 +30,7 @@ achter het adres; de tests doen dat zelf. Live zetten: `SLQ_LIVE` op true.
 - **Voorlopig beeld**: de tand is Shani's tand in amber, de klier het zilveren hart omgekleurd. Nieuwe beelden vragen Toms ja (Grok).
 
 ## Hoe het werkt
-- **De lobby**: `slqVaak` (0 eens in de 4, 1 eens in de 8, 2 elke winkel, 3 uit), blok Shop, Visitors. De kans is een knikkerzak (`mpcZak`, `SLQ.vaak`), nooit twee keer raak achter elkaar (`slqTrek`; Tom, 2-1-2027).
+- **De lobby**: `slqVaak` (0 bij 2 van de 7 winkels, 1 eens in de 8, 2 elke winkel, 3 uit), blok Shop, Visitors. De kans is een knikkerzak (`SLQ.vaak`), nooit twee keer raak achter elkaar (`slqTrek`; Tom, 2-1-2027).
 - **De host** houdt `pvp.coop.slq` bij: `st` wacht, er of tand, `n` (de ronde), `open` (wie zijn beloning nog haalt). `slqShani` hangt in `shaniHostStap`, `slqRonde` in `mpcRonde`
   en `heistHostStap`, `slqSpawn` in `mpcSpawn`, `slqDood` via `qstKill`.
 - **Ieder voor zich**: `C.slqMij` is dezelfde stand als `qst.mfezi` en gaat mee bij een refresh (`slqBewaar`, `slqHerin`, `slqHerstel`). `qstAan()` is in Survival en Co-op alleen aan door `slqAan()`.

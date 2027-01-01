@@ -14,13 +14,13 @@ const srv = http.createServer((q, r) => fs.readFile(path.join(ROOT, decodeURICom
   await p.goto('http://127.0.0.1:' + srv.address().port + '/index.html?gilded', { waitUntil: 'commit' });
   await p.waitForFunction(() => document.readyState !== 'loading' && typeof slqAan === 'function' && typeof mpStart === 'function', null, { timeout: 90000 }); await wacht(1000);
   await ev(() => { mpSoloOpen(); }); await tot(() => pvp && pvp.inst, 8000);
-  let r = await ev(() => [pvp.inst.coop.slqVaak, MP_COOP_RIJEN.find(q => q.k === 'slqVaak').keus.map(q => q[1]), MP_BLOKKEN.find(q => q.id === 'winkel').sam(pvp.inst.coop)]); kijk(r[0] === 0 && r[1].length === 4 && /Gilded Spitter/.test(r[2]), 'de lobby: eens in de 4 winkels, vier standen', r);
+  let r = await ev(() => [pvp.inst.coop.slqVaak, MP_COOP_RIJEN.find(q => q.k === 'slqVaak').keus.map(q => q[1]), MP_BLOKKEN.find(q => q.id === 'winkel').sam(pvp.inst.coop)]); kijk(r[0] === 0 && r[1].length === 4 && /Gilded Spitter/.test(r[2]), 'de lobby: 2 uit 7 winkels, vier standen', r);
   await ev(k => { mpWijzig(() => { pvp.inst.kaart = k; }); Object.assign(pvp.inst.coop, { winkelEerst: false, goud0: 50, kivuli: 0, jerVaak: 3, winkelNa: 3, slqVaak: 2, arena: false }); mpStart(); }, kaart);
   await p.waitForFunction(() => pvp && pvp.coop && running && !laadWacht, null, { timeout: 120000 }); await ev(() => { godMode = true; pvp.coop.fase = 'proef'; window.__straat = world; });
   r = await ev(() => { const C = pvp.coop, v = pvp.regels.coop, n = k => { v.slqVaak = k; C.zakken = {}; let t = 0; for (let i = 0; i < 24; i++){ C.slqBod = C.slqOp = false; slqShani('proef', 'wc:' + i); if (C.slqOp) t++; } return t; }; const o = [n(0), n(1), n(2), n(3)]; C.slqOp = C.slqBod = false; C.slqMij = null; delete qst.mfezi; v.slqVaak = 2; return o; });
-  kijk(r.join() === '6,3,24,0', 'de knikkerzak: 24 winkels geven 6, 3, 24 en 0 keer de slang', r);
-  r = await ev(() => { const C = { zakken: pvp.coop.zakken }, L = []; C.zakken.proef4 = []; for (let i = 0; i < 4000; i++) L.push(slqTrek(C, 'proef4', SLQ.vaak[0])); delete C.zakken.proef4; return [L.filter(x => x).length, L.some((x, i) => x && L[i + 1])]; });
-  kijk(r[0] === 1000 && !r[1], '4000 winkels: precies 1 op 4, nooit twee keer achter elkaar', r);
+  kijk(r[0] >= 6 && r[0] <= 8 && r.slice(1).join() === '3,24,0', 'de knikkerzak: 24 winkels geven 6 tot 8, 3, 24 en 0 keer de slang', r);
+  r = await ev(() => { const C = { zakken: pvp.coop.zakken }, L = []; C.zakken.proef4 = []; for (let i = 0; i < 7000; i++) L.push(slqTrek(C, 'proef4', SLQ.vaak[0])); delete C.zakken.proef4; return [L.filter(x => x).length, L.some((x, i) => x && L[i + 1])]; });
+  kijk(r[0] === 2000 && !r[1], '7000 winkels: precies 2 uit 7, nooit twee keer achter elkaar', r);
   const winkel = async () => { await ev(() => { const C = pvp.coop; C.rij = []; for (const q of MPC_LIJSTEN) mpcZet(q, []); C.fase = 'naarWinkel'; C.klok = 0; }); return tot(() => pvp.coop.inWinkel); };
   const naarShani = async () => { const zet = () => ev(() => { stadTrapFade = null; world = shani.x + 30; ph = shani.h; onGround = true; jump = null; }); await zet(); await wacht(250); if (await ev(() => !shaniKanPraten())){ await ev(() => eDruk()); await wacht(2200); await zet(); await wacht(250); } };
   kijk(await winkel(), 'de winkel is open'); kijk(await tot(() => shani.plek && qstTeken('shani') === '!'), 'Bibi Shani heeft een gouden !');
