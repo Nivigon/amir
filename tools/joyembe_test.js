@@ -77,7 +77,7 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
     kijk(await tot(() => bandieten[0].rosa.fase === 'land', 9000), 'de raaf komt terug'); await wacht(800); await schiet('landen');
     kijk(await tot(() => bandieten[0].rosa.fase === 'lijk', 9000), 'en zit op zijn lijk'); await wacht(300); await schiet('lijk');
     // het kistje (KIST.joy): ernaast, voor zijn lijk, met een volle tas krijg je het hoofd niet
-    await p.keyboard.press('l'); await wacht(300); await schiet('log_hoofd'); kijk(await ev(() => /his head/.test(document.querySelector('#mislog .x').textContent)), 'questlog: haal zijn hoofd'); await p.keyboard.press('Escape');
+    await p.keyboard.press('l'); await wacht(300); await schiet('log_hoofd'); kijk(await ev(() => /the box Jeradi gave you/.test(document.querySelector('#mislog .x').textContent)), 'questlog: haal zijn hoofd'); await p.keyboard.press('Escape');
     await ev(() => { world = -900 + 90; }); await wacht(300); await ev(() => misJerE()); kijk(await ev(() => misS.fase === 'hoofd' && !invLijst().includes('mzak')), 'zonder hoofd geeft Jeradi de zak niet');
     await ev(() => { world = kisten[0].x + 60; ph = kisten[0].h; facing = -1; }); await wacht(900); await schiet('kistje_dicht');
     r = await ev(() => ({ n: kisten.length, naam: buitKistNaam(kisten[0]), soort: kistSoort(kisten[0]) === KIST.joy, bij: kistBij() === kisten[0], beeld: imgReady(KIST.joy.img) && imgReady(KIST.joy.openImg) }));
