@@ -20,7 +20,13 @@ en zonder ladders met E. Nu alleen een testlevel, nog niet in Survival of Co-op.
 - **Maten.** Alles in Amir: x vanaf het nulpunt van het level (`flX`, `flA`), hoogtes vanaf de looplijn beneden. Verander je een plaat, verander
   dan `FL.vast` (daken en galerijen, ook voor vijanden), `FL.dun` (opstapjes, alleen Amir en de chaser), `FL.klim` en `FL.in` mee.
 - **Hoogtes.** 0, 1,65 (daken) en 3,12 (galerijen), straat 6,22. Elke stap is hooguit 0,77; een sprong haalt 0,83.
-- **Ingangen.** Negen: twee zijkanten, drie deuren beneden, twee deuren boven, de kooi met de hyena en de takel. De plek komt uit een knikkerzak (`flIngang`).
+- **Ingangen.** Negen: twee zijkanten, drie deuren beneden, twee deuren boven, de kooi met de hyena en de takel. De plek komt uit een knikkerzak (`flIngang`, past deze bij de soort: `flMag`).
+  Staat Amir op een dak of galerij, dan komt ruim de helft aan zijn kant boven uit.
+- **Achter de doeken** (alleen `FL_2`, ronde 10): gewone bandieten en chasers klimmen achter het rode en het blauwe doek van achteren het lage dak op (`flDoekStap`).
+  Tot `doekT.tot` is het alleen een tekening achter het doek (`flDoekTeken`), daarna een echte vijand, en het doek vervaagt over hem heen (`flDoekVoor`).
+  `doekL.webp` en `doekR.webp` zijn dezelfde doeken als in de plaat, los uitgesneden (`plaat10.py` in de projectmap).
+- **Eraf**: een gewone bandiet op een dak of galerij loopt de rand af als Amir lager is (`flAfKant`), en springt van de rechtergalerij over de spleet naar het dak ernaast als Amir daar staat (`FL.over`).
+- **Rand voor vijanden**: een schutter wijkt niet verder dan waar Amir kan komen (`flBuiten`), de rest blijft net buiten beeld (`flKlem`).
 - **De takel** (`flTakelStap`): fases boven, zak, vloer, weg, onder, op, hijs. `flT.h` is de hoogte van het plateau. Boven 0 is hij een gewoon bewegend plateau
   (`flPlats`, `rijs: true`), eronder is hij de vloer van de kuil (`flVloer` in `terrainH` en `grondVloer`, en `vloerBij`).
 - **Het luik** sluit de kuil zodra de takel weg is. Gaat hij open terwijl je erop staat, dan val je op de takel en kom je mee naar boven: nooit de afgrond in.
@@ -28,11 +34,11 @@ en zonder ladders met E. Nu alleen een testlevel, nog niet in Survival of Co-op.
 - **Camera** (`flCamY`): beneden staat het beeld stil in de hoogte als alle lagen erin passen. In een laag venster schuift het mee tot er `kijk.boven` Amir
   ruimte boven zijn voeten is (Tom, 01-01-2027: zijn hoofd viel boven uit beeld). Op de takel gaat het helemaal mee. Hij kijkt naar `camFloor`, dus bij een sprong blijft het beeld staan.
 - **Geluid van de takel**: stopt zodra hij stilstaat (`flTakelStap`), want `takelGeluid` is een lus.
-- **Chaser** (`flKlimDoel`): vaste route per kant. Het gewone zoeken (`BAN_OP`) zag een opstapje vlak onder een galerij niet.
+- **Chaser** (`flKlimDoel`): vaste route per kant. Het gewone zoeken (`BAN_OP`) zag een opstapje vlak onder een galerij niet. Staat hij boven aan de verkeerde kant van de kuil, dan springt hij er eerst af.
 - **Kelderdeur** links beneden: de deur naar de kelder van The Water Court. Nu alleen te zien.
 - **Nu alleen rondlopen** (Tom, 01-01-2027: "alleen nog voor me om in rond te lopen en verkennen"): er komen geen vijanden. Linksboven staan de takel uit de kuil en
   terug naar de straat. `fiveLives.vechten: true` zet het gevecht weer aan.
 - **Knoppen bij vechten**, linksboven: zes rondes (`FL.rondes`), de takel met twee bandieten, een vijand per soort en Clear.
-- **Testen**: `node tools/fivelives_test.js`, of `deel 1` tot `deel 4` tegelijk; `foto <map>` maakt beelden.
+- **Testen**: `node tools/fivelives_test.js`, of `deel 1` tot `deel 5` tegelijk (hooguit twee per keer); `foto <map>` maakt beelden.
 
 Smaak van Tom: niets met het getal vijf of uitleg over de naam, geen hekje voor een opening waar vijanden uit komen, het paleis niet in elk beeld.
