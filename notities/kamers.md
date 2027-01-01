@@ -120,7 +120,9 @@ zijn rug naar hem toe staat, dan komt hij erachter neer en wordt de toonbank doo
 kist. Ziet Duka hem, dan gooit hij hem eruit.
 
 **Het opstapje** onderaan (Tom, 1-1-2027; eerst twee platte treden): `trap.stap` `{ l, h }` is waar het begint en hoe hoog hij erop staat (Amir). Je springt erop
-(`kwTrapIn`) en loopt dan door. De plaat `opstapje` staat dieper dan hij, dus je ziet zijn voeten; alleen de zijkant (`trap_hoog`, `trap: true`) gaat voor hem langs.
+(`kwTrapIn`) en loopt dan door. De voorkant van het opstapje en de zijkant van de trap zijn een stuk leem dat vloeiend omhoog loopt (`trap_hoog`, `trap: true`, gaat voor hem langs);
+`opstapje` is alleen het blad erachter, zonder `trap`, zodat je zijn voeten ziet. De trap loopt 33 graden (Tom vond 45 te steil), daarvoor is deze kamer 1120 breed. Verander je `trap` van
+`duka_kofara`, zet dan dezelfde maten in `TRAP` van `tools/kamer_grond_bak.py` en bak opnieuw: het script drukt de rijen en de X voor de kamer af.
 
 **De trap in Kofara** (`kwTrapStap`, `kwTrapZet`, `kwNu.trap`, `kwNu.rise`). Lopen gaat er voorlangs. Een sprong bij de onderste tree (boven: bij
 het muurtje) zet Amir erop, daarna loopt hij gewoon door naar de andere kamer; een E is niet nodig. Hij komt daar in beeld aan
@@ -138,7 +140,7 @@ speerrek, de luifel en alles van Kofara zitten in `winkel2.webp` en `kofara_*.we
 kunnen naast elkaar en duren elk ongeveer een minuut; `node tools/test.js kamers` doet dat.
 
 **Hoe hoog** (`lift`, `kmLift`). Tom (1-1-2027): op gewone hoogte (2,35 Amir) kwamen de winkels bekrompen over. Met `lift: 200` zijn de stadswinkels en hun achterkamers
-3,26 Amir hoog, zo hoog als een huis met twee verdiepingen buiten; breedte en zoom blijven gelijk. Achterwand, zijmuur, palen, balk en dak rekken mee, een hanglamp
+3,26 Amir hoog, zo hoog als een huis met twee verdiepingen buiten; de zoom blijft gelijk (en de breedte, behalve in `duka_kofara`). Achterwand, zijmuur, palen, balk en dak rekken mee, een hanglamp
 krijgt een langere ketting (`kmZak`). Wat aan de balk hangt (`touw_v`) gaat niet mee: daarom is dat uit deze kamers. De hutten waren al 4 Amir.
 
 **De grond onder de vloer** (`kmGrond`, `kmGrondNaam`, `kmVloerRand`, `KMG`). Tom vond balken als onderkant "echt heel lelijk" en koos de grond van buiten: de lagen van de

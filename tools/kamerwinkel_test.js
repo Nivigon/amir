@@ -77,9 +77,9 @@ srv.listen(0, '127.0.0.1', async () => {
     const klaar = await op(() => !dukaRegie && onGround, null, 14000); await wacht(300); const s = await nu(); zeg(klaar && !s.achter && s.X >= Q.r && s.id === id, id + ': en je staat weer voor de toonbank', s);
   }
   if (doe('trap')){
-    await zet('duka_kofara', 330); await K.down('ArrowLeft'); await op(() => (world - binnenBij(world).X0) / binnenBij(world)._u < 60, null, 5000); await K.up('ArrowLeft'); let s = await nu(); zeg(!s.trap && s.rise === 0, 'lopen gaat voor de trap langs, je blijft beneden', s);
-    await zet('duka_kofara', 136, 1); await K.press('ArrowUp', { delay: 60 }); await op(() => kwNu.trap && onGround, null, 3000); await wacht(250); s = await nu(); zeg(s.trap && s.rise === 0.2 && s.X > 108 && s.X < 172, 'een sprong op de plaats zet je op het opstapje, en daar blijf je staan', s); await foto('trap_opstapje');
-    await zet('duka_kofara', 90, 1); await K.down('ArrowRight'); await op(() => (world - binnenBij(world).X0) / binnenBij(world)._u > 112); await K.press('ArrowUp', { delay: 60 });
+    await zet('duka_kofara', 330); await K.down('ArrowLeft'); await op(() => (world - binnenBij(world).X0) / binnenBij(world)._u < -15, null, 5000); await K.up('ArrowLeft'); let s = await nu(); zeg(!s.trap && s.rise === 0, 'lopen gaat voor de trap langs, je blijft beneden', s);
+    await zet('duka_kofara', 60, 1); await K.press('ArrowUp', { delay: 60 }); await op(() => kwNu.trap && onGround, null, 3000); await wacht(250); s = await nu(); zeg(s.trap && s.rise === 0.2 && s.X > 32 && s.X < 98, 'een sprong op de plaats zet je op het opstapje, en daar blijf je staan', s); await foto('trap_opstapje');
+    await zet('duka_kofara', 14, 1); await K.down('ArrowRight'); await op(() => (world - binnenBij(world).X0) / binnenBij(world)._u > 36); await K.press('ArrowUp', { delay: 60 });
     zeg(await op(() => kwNu.trap, null, 1500), 'ook al lopend zet een sprong je op de trap', await nu()); await op(() => kwNu.rise > 1.8, null, 4000); await foto('trap_halverwege'); zeg(await kamer('shani_kofara'), 'doorlopen brengt je bij Bibi Shani', await nu()); await wacht(900); s = await nu(); zeg(s.id === 'shani_kofara' && s.trap, 'met de pijl nog ingedrukt blijf je boven op je tree staan', s); await K.up('ArrowRight'); await foto('trap_boven_op');
     await K.down('ArrowLeft'); await op(() => kwNu.rise > -0.3, null, 3000); await foto('trap_boven_half'); const los = await op(() => !kwNu.trap, null, 4000); await wacht(250); await K.up('ArrowLeft'); s = await nu(); zeg(los && s.rise === 0 && s.id === 'shani_kofara', 'boven stap je om het muurtje de kamer in', s);
     await zet('shani_kofara', 150, 1); await K.down('ArrowRight'); await op(() => (world - binnenBij(world).X0) / binnenBij(world)._u > 330, null, 5000); await K.up('ArrowRight'); s = await nu(); zeg(!s.trap && s.id === 'shani_kofara', 'boven loop je gewoon voor het muurtje langs naar de deur', s);
@@ -87,7 +87,7 @@ srv.listen(0, '127.0.0.1', async () => {
     await K.down('ArrowLeft'); const af = await op(() => !kwNu.trap, null, 5000); await wacht(200); await K.up('ArrowLeft'); s = await nu(); zeg(af && s.rise === 0, 'en onderaan sta je weer op de vloer', s);
   }
   if (doe('licht')) for (const [i, t] of [[0, 'dag'], [1, 'avond'], [2, 'nacht']]) for (const id of ['duka_huis', 'shani_huis', 'duka_hut', 'shani_hut', 'duka_kofara', 'shani_kofara']){
-    await p.evaluate(i => vhLichtZet(i), i); await zet(id, /hut/.test(id) ? 285 : /kofara/.test(id) ? 435 : 365, 1); await wacht(300); await foto('licht_' + t + '_' + id);
+    await p.evaluate(i => vhLichtZet(i), i); await zet(id, /hut/.test(id) ? 285 : id === 'duka_kofara' ? 525 : /kofara/.test(id) ? 435 : 365, 1); await wacht(300); await foto('licht_' + t + '_' + id);
     const k = await p.evaluate(() => { kamerG.b = binnenBij(world); return kmBuiten().zon; }); zeg(k === [1, 0.45, 0][i], id + ', ' + t + ': het licht van buiten past erbij', k);
   }
   for (const f of await p.evaluate(() => typeof FOUT_GEZIEN === 'undefined' ? [] : [...FOUT_GEZIEN])) fouten.add(f);
