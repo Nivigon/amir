@@ -16,8 +16,8 @@ async function start(w = 960, h = 540){
   p.on('pageerror', e => fout.push(e.message));
   p.on('response', r => { if (r.status() >= 400 && r.url().startsWith(eigen)) fout.push(r.status() + ' ' + r.url().slice(eigen.length)); });
   await p.goto(eigen + '/index.html');
-  await p.waitForFunction(() => typeof setLevel === 'function' && typeof STAD_34 !== 'undefined', null, { timeout: 120000 }); await p.waitForTimeout(1200);
-  await p.evaluate(() => { setLevel(STAD_LEVELS.indexOf(STAD_34), STAD_LEVELS); beginPlay('medium'); });
+  await p.waitForFunction(() => typeof setLevel === 'function' && typeof STAD_37 !== 'undefined', null, { timeout: 120000 }); await p.waitForTimeout(1200);
+  await p.evaluate(() => { setLevel(STAD_LEVELS.indexOf(STAD_37), STAD_LEVELS); beginPlay('medium'); });
   await p.waitForFunction(() => running && !laadWacht && SP && imgReady(spIm('huizen_1')), null, { timeout: 90000 }); await p.waitForTimeout(500);
   const g = { p, K: p.keyboard, fout,
     op: (f, a, t = 15000) => p.waitForFunction(f, a, { timeout: t, polling: 16 }).then(() => true, () => false),

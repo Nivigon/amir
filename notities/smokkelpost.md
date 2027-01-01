@@ -1,8 +1,11 @@
-# Port Sikitu, de smokkelvoorpost bij Ishmul (Stad 34, `SPOST`)
+# Port Sikitu, de smokkelvoorpost bij Ishmul (Stad 34 en 37, `SPOST`)
 
 Testlevel, sinds 1-1-2027. De naam koos Tom: van het Swahili "si kitu", "het is niets", wat een wachter zegt als je naar de haven vraagt (voor de
 release nog door een spreker laten nakijken). Een klein haventje tussen de bergen en de natuur: te gebruiken als survivalmap en als rustige plek. Ontwerp A van Tom
 (ronde 6). Zonder knop is het er stil; `Start waves` linksboven zet vijf golven in gang, `Clear` haalt alles weg, `Light` wisselt dag, avond en nacht.
+
+Er zijn twee versies. Stad 34 is de eerste (`SPOST_1`, platen in `design/stad/smokkelpost/`), Stad 37 de tweede (`SPOST_2`, `smokkel.versie: 2`, platen in
+`design/stad/smokkelpost2/`); `spLaadLevel` kiest. Wat hieronder staat gaat over versie 2, en de test speelt ook die.
 
 ## Indeling (in Amir, van links naar rechts, 28,5 breed)
 
@@ -40,7 +43,7 @@ Wie op een hoogte begint springt eerst op de straat (`spSprong`); alleen de schu
 
 ## Platen
 
-In `design/stad/smokkelpost/`. Vier Grok-beelden (originelen in `bron/`, zie het licentielog), de rest uit bestaande art van Ishmul en de haven. Ze zijn gebakken met
+In `design/stad/smokkelpost2/`. Vier Grok-beelden (originelen in `bron/`, zie het licentielog), de rest uit bestaande art van Ishmul en de haven. Ze zijn gebakken met
 `stukken3.py` (bredere winkel, huis op de bogen, hogere toren en steen, geknipt uit bestaande platen) `muur4.py` (het leem van `tint_wit/gevel*.webp` op alle muren: barstjes, lekstrepen, bakstenen aan de voet) en `beeld4.py`, die bij de projectbestanden staan (`voorhaven/smokkelpost/art/`), niet in de repo: elke laag een keer op zwart en een keer op wit, het verschil is de doorzichtigheid.
 
 De oevers aan weerszijden van het water zijn het eindstuk van een savanneterras (`SG_KOP`, `kop_C`), omgekleurd naar de aarde van Ishmul.
