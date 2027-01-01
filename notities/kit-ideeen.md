@@ -97,7 +97,7 @@ dubbele treffer met `critFx`, en een blinde schildbandiet dekt zich niet, een bl
 raken (`zwmF1Kwetsbaar`, `kooiRaakbaar`). De standaard-kooiman laat bij het stof zijn kooi vallen en dwaalt blind
 zonder kooi (`kooiValBlind`, `KOOI_BLIND`, notities/kooiman-bang.md). Bazen (de panter, de baviaan, Nyundo) staan er niet in. De kreet (`stofKreet`):
 de mannen krijgen `sounds/banditpijn.mp3` (het begin van de doodskreet van de bandiet, 10% hoger, 0,5 s, met ffmpeg uit
-`banditdeath.mp3`), elk op een eigen toonhoogte (`toon`); de zweepman zijn eigen `zweepgeraakt`; een slang sist.
+`banditdeath.mp3`), elk op een eigen toonhoogte (`toon`); de zweepman zijn eigen `zweepgeraakt`; de kooiman zijn eigen `kooigeraakt`; een slang sist.
 
 Het idee:
 

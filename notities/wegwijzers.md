@@ -261,7 +261,7 @@ liaan van de knoop tot een anker `HSTAM.anker` boven de stam, dus ruim buiten be
   stam knapt de tweede liaan nooit vanzelf en blijft de helling (Test 83); `levelcheck.py` telt een stam vlak voor een
   terras als treetje (90 en `h`).
 - **Valt** en **lig**: de punt blijft op de grond, de andere kant valt (`valG2`); plat is hij een laag obstakel (geen dun
-  platform), met `kooihitground.mp3` en veel stof over de hele lengte. Het afgeknapte stuk liaan veert op (`rest`).
+  platform), met `zwareplof.mp3` en veel stof over de hele lengte. Het afgeknapte stuk liaan veert op (`rest`).
 - Sandbox: Terrein, **Hangende stam** (Neerzetten zet er telkens een bij, Weg haalt ze weg).
 
 Het stof in het regenwoud (`RW_STOF`, `regenwoudStof(wx)`): in een uitzicht met `biome: 'regenwoud'` of op een strook
