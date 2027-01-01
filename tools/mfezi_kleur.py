@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """De kleuren van de Mfezi als elite: kleurt de amberkleurige vellen om naar de keuze van Tom (1-1-2027, artifact "Kleuren voor Mfezi").
 
-  python3 tools/mfezi_kleur.py <map met de amberkleurige vellen> <uitmap> [vel ...] [--plaat check.png]
+  python3 tools/mfezi_kleur.py <map met de amberkleurige vellen> <uitmap> [vel ...] [--plaat check.png] [--goud A|B|C|geen]
 
+--goud: hoeveel aan haar verguld is. A: buik en stekels, B: ook een rand om elke donkere vlek, C: alle lichte schubben, geen: alleen tabak. Zonder --goud
+geldt GOUD_STAND. Een andere kiezen is dus een keer dit script draaien over alle vellen.
 De amberkleurige vellen staan in de projectmap (snake-oil/elite/kleur/amber) en in git voor deze wijziging. Het rekent net als het artifact: elk
 beeldpunt houdt zijn eigen licht, alleen de kleur wisselt. Lijf en banden elk met een verloop; het oog (gevonden met het oog uit `sta` als
 sjabloon) krijgt zijn eigen kleur, de tanden, de bek en de kruik blijven zoals ze zijn. Het gif staat in gif.webp.
@@ -13,6 +15,8 @@ LIJF = [(.33, '#24190f'), (.57, '#49321e'), (.79, '#6b4a2c'), (.95, '#a99378')]
 BAND = [(.27, '#100b08'), (.57, '#221810'), (.83, '#372a20'), (1, '#6a5e52')]
 GIF = [(.28, '#655c12'), (.55, '#bbac21'), (.78, '#f0dc2a'), (.97, '#f6e670')]
 OOG = '#d4b411'
+GOUD = [(.25, '#33200a'), (.5, '#87580f'), (.72, '#c98f22'), (.87, '#f2c452'), (1, '#fff0b4')]
+GOUD_STAND = 'B'                                    # voorlopig, Tom kiest nog (1-1-2027)
 # ogen die het sjabloon niet vindt (een andere kop of van voren), met de hand aangewezen in de cel: beeld -> (x, y, halve breedte, halve hoogte)
 HAND = {'kruik': {6: (107, 28, 6, 5), 7: (110, 28, 6, 5), 8: (111, 28, 6, 5), 9: (111, 26, 6, 5), 10: (110, 23, 6, 5), 11: (110, 22, 6, 5), 12: (100, 26, 6, 5), 13: (92, 26, 6, 5), 14: (81, 26, 6, 5),
   15: (74, 27, 6, 5), 16: (76, 29, 6, 5), 17: (107, 37, 6, 5), 18: (139, 45, 7, 5), 19: (148, 50, 7, 5), 20: (149, 48, 7, 5), 21: (150, 47, 7, 5), 22: (151, 47, 7, 5), 23: (151, 47, 7, 5), 24: (151, 47, 7, 5),
@@ -53,9 +57,21 @@ def delen(f, T):
     o = kl((1.18 - (u / 6.2) ** 2 - ((v + .3) / 6.6) ** 2) / .3) * kl((M - .34) / .2) * (al > .5)
     z = ((u > 4) & (u < 34) & (v > 13) & (v < 40)) | ((u > -10) & (u < 4) & (v > 32) & (v < 46))
     return o, z * kl((.52 - S) / .14) * kl((M - .3) / .16) * (al > .2) * (p[..., 0] - p[..., 1] < .16), m
+zacht = lambda a, s: cv2.GaussianBlur(a.astype(np.float32), (0, 0), s)
+def verguld(M, al, w, stand):
+    """waar in een beeld goud ligt (0 tot 1), en hoe licht het daar is"""
+    if stand == 'C': return kl((M - .58) / .2) * (al > .24), np.clip(M * .86, 0, 1)
+    e = kl((M - .44) / .16); rond = np.maximum(zacht(al * w, 2.6), .02)
+    buik = kl((zacht(M * e * al * w, 2.6) / rond - .70) / .10) * kl((M - .40) / .15)            # grote lichte vlakken: de buikplaten
+    vlak = np.maximum(buik, kl((.985 - zacht(al, 4.)) / .10) * (al > .5) * kl((M - .50) / .15)) * (al > .24)   # en de stekels langs haar omtrek
+    if stand == 'A': return vlak, np.clip(M * .86 + .02, 0, 1)
+    dicht = zacht(e * al * w, 2.2) / np.maximum(zacht(al * w, 2.2), .02)                        # 1 in het lijf, 0 in een vlek: halverwege ligt de rand
+    return np.maximum(vlak, np.exp(-((dicht - .5) / .15) ** 2) * zacht(al, 2.) ** 2 * .95 * (al > .24)), np.where(vlak > .5, M * .86 + .02, M * .55 + .40).clip(0, 1)
 def main():
     a = [x for x in sys.argv[1:]]; plaat = None
     if '--plaat' in a: i = a.index('--plaat'); plaat = a[i + 1]; del a[i:i + 2]
+    stand = GOUD_STAND
+    if '--goud' in a: i = a.index('--goud'); stand = a[i + 1]; del a[i:i + 2]
     bron, uit = a[:2]; d = json.load(open(os.path.join(bron, 'mfezi.json'))); V = lambda n: np.asarray(Image.open(os.path.join(bron, n + '.webp')).convert('RGBA')).astype(float)
     namen = a[2:] or [*d['anims'], 'gif']; namen = [n for n in namen if n != 'pot']; T = sjablonen(V('sta'), d['anims']['sta']); tL, tB, tG, tO = trap(LIJF), trap(BAND, .6), trap(GIF), trap(van(OOG)); vel = []
     for n in namen:
@@ -79,7 +95,12 @@ def main():
                     los = cv2.morphologyEx(((v < 34) & dek).astype(np.uint8), cv2.MORPH_CLOSE, kl5); hq, _, mq = hsv(oud[c][..., :3] / 255.)
                     strak = cv2.medianBlur((((v < 16) | (v < 60) & (hq < 33) & (mq > .4)) & dek).astype(np.uint8), 5); zelf = np.where(diep, los, strak)
                     sq = hsv(oud[c][..., :3] / 255.)[1]; geel = cv2.medianBlur(((hq > 32) & (sq > .74) & (mq > .3)).astype(np.uint8), 3); w[c] *= 1 - zelf * (1 - geel)
-            k = tL[L] * e + tB[L] * (1 - e); w = w[..., None]; im[..., :3] = oud[..., :3] * (1 - w) + k * w; O = O[..., None]; im[..., :3] = im[..., :3] * (1 - O) + tO[L] * O
+            k = tL[L] * e + tB[L] * (1 - e)
+            if stand in ('A', 'B', 'C'):
+                for i in range(A['n']):                            # per cel, anders loopt het ene beeld in het andere
+                    c = np.s_[i // A['kol'] * A['ch']:(i // A['kol'] + 1) * A['ch'], i % A['kol'] * A['cw']:(i % A['kol'] + 1) * A['cw']]
+                    g, lg = verguld(M[c], oud[c][..., 3] / 255., w[c], stand); g = g[..., None]; k[c] = k[c] * (1 - g) + trap(GOUD)[(lg * 255).astype(int)] * g
+            w = w[..., None]; im[..., :3] = oud[..., :3] * (1 - w) + k * w; O = O[..., None]; im[..., :3] = im[..., :3] * (1 - O) + tO[L] * O
             print(n, 'oog niet zeker:', [(i, m) for i, m in enumerate(laag) if m < .75])
             for i in range(0, A['n'], max(1, A['n'] // 8)): X, Y = i % A['kol'] * A['cw'], i // A['kol'] * A['ch']; c = im[Y:Y + A['ch'], X:X + A['cw']]; vel.append(cv2.copyMakeBorder(plat(c).astype(np.uint8), 0, 0, 0, max(0, 480 - A['cw']), cv2.BORDER_CONSTANT, value=(120, 120, 120))[:250, :480])
         im[im[..., 3] == 0] = 0; Image.fromarray(np.clip(im + .5, 0, 255).astype(np.uint8), 'RGBA').save(os.path.join(uit, n + '.webp'), quality=92, method=4, alpha_quality=100)
