@@ -71370,7 +71370,7 @@ function questSpoor(){
 // De host houdt het bij in pvp.coop.slq: { st: wacht (komt in ronde n), er of tand, n, open: wie zijn beloning nog moet halen }. Mijn eigen stand is qst.mfezi
 // (bewaard in C.slqMij). Berichten: slqBod, slqNeem (naar de host), slqN, slqDood, slqHaal (naar de host), slqKlier (naar de host).
 const SLQ = {
-  vaak: [[8, 1], [4, 1], null, null],                // de lobby (slqVaak): [knikkers, raak] per winkelbezoek; 2: elk bezoek, 3: uit
+  vaak: [[4, 1], [8, 1], null, null],                // de lobby (slqVaak): [knikkers, raak] per winkelbezoek; 2: elk bezoek, 3: uit
   potWacht: 9, ver: 7,                               // na zoveel s zonder iemand bij haar kruik komt ze zelf; zo ver (Amir) van je weg duikt ze liever
   id: 9000001,                                       // mijn eigen tand op straat, de klier is een hoger: buiten de nummers van de host
   raam: 6.5,                                         // binnen zoveel Amir van de takel moet iemand zijn, anders staat ze in haar kruik
@@ -71399,12 +71399,18 @@ function slqLaad(){ mfeExtra = true; mfeLaadAlles(); islotLaad(); for (const k o
 function slqZet(q){ pvp.coop.slqMij = q; if (q) qst.mfezi = q; else delete qst.mfezi; qsSleutel = ''; }
 function slqTerug(){ if (pvp.coop.slqMij) qst.mfezi = pvp.coop.slqMij; }   // een ander level in hetzelfde potje: de quest loopt door
 // ---- bij Bibi Shani ----
+// een knikker per winkelbezoek, maar nooit twee keer raak achter elkaar (Tom, 2-1-2027): ligt de rake bovenop een verse zak vlak na een rake, dan gaat hij dieper terug
+function slqTrek(C, naam, K){
+  let raak = mpcZak(naam, Array.from({ length: K[0] }, (_, i) => i < K[1]));
+  if (raak && C.slqRaak){ const z = C.zakken[naam]; if (z && z.length){ raak = z.pop(); z.splice(Math.floor(Math.random() * (z.length + 1)), 0, true); } }
+  return C.slqRaak = raak;
+}
 // de host, een keer per winkelbezoek (shaniHostStap): p is waar zij dit bezoek staat, of null. Heeft ze iets te melden of te geven, dan is ze er
 function slqShani(p, ctx){
   if (!slqAan() || !/^(wc|dc|rm|winkel):/.test(ctx)) return p;
   const C = pvp.coop, v = pvp.regels.coop.slqVaak || 0, K = SLQ.vaak[v];
   if (C.slq && C.slq.st === 'tand' && !C.slq.open.some(q => pvp.spelers.includes(q))) C.slq = null;   // wie nog iets kreeg is weg
-  if (!C.slq && !C.slqBod && v !== 3) C.slqBod = v === 2 || mpcZak('slqBod' + v, Array.from({ length: K[0] }, (_, i) => i < K[1]));
+  if (!C.slq && !C.slqBod && v !== 3) C.slqBod = v === 2 || slqTrek(C, 'slqBod' + v, K);
   if (!p && (C.slqBod || C.slq && C.slq.st === 'tand') && ctx.startsWith('winkel') && !(C.winkelKiv || kiv.aan)) p = 'duka';   // The Dye Yard: nooit samen met Kivuli, dan de volgende keer
   if (p && C.slqBod){ C.slqBod = false; C.slqOp = true; const n = (C.slqTel || 0) + 1; pvpZend({ t: 'slqBod', n }); slqBodVan(n); }
   return p;
@@ -127188,7 +127194,7 @@ const MP_COOP_RIJEN = [
   { k: 'kivDuka', naam: 'Duka after Kivuli', keus: [[0, 'Sometimes'], [1, 'Always'], [2, 'Never']] },
   // Jeradi (jerBesluit): hoe vaak hij er is, en vanaf welk winkelbezoek. Off: dan verkoopt Duka het gif weer
   { k: 'jerVaak', naam: 'Jeradi comes', keus: [[0, '2 in 3 shops'], [1, '1 in 2 shops'], [2, 'Every shop'], [3, 'Off']] },
-  ...(!SLQ_LIVE ? [] : [{ k: 'slqVaak', naam: 'Rare snake spotted (Gilded Spitter)', keus: [[0, '1 in 8 shops'], [1, '1 in 4 shops'], [2, 'Every shop'], [3, 'Off']] }]),   // de quest van Bibi Shani (SLQ.vaak)
+  ...(!SLQ_LIVE ? [] : [{ k: 'slqVaak', naam: 'Rare snake spotted (Gilded Spitter)', keus: [[0, '1 in 4 shops'], [1, '1 in 8 shops'], [2, 'Every shop'], [3, 'Off']] }]),   // de quest van Bibi Shani (SLQ.vaak)
   { k: 'jerVanaf', naam: 'From shop', keus: [[1, 'First'], [2, 'Second'], [3, 'Third']] },
   // het schalen van Survival (MPC_SCHAAL, mpcTegelijk, mpcTussen): hoeveel er tegelijk op de map staan en hoe snel ze binnenkomen
   { k: 'tegelijk', naam: 'Enemies on the map at once', min: 4, max: 20, stap: 1 },
