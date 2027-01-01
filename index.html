@@ -12945,7 +12945,7 @@ const JOYEMBE_2 = {
 const RAAFBOOM_LEVEL = {
   name: 'The Raven Tree', lagen: 'avond',
   view: 0.41, camera: true, hpBalk: false, zicht: true, dakRand: true, rand: true, savGrond: true, vredig: true, geenEinde: true, speerInHand: true, dorpLicht: true, voorgrond: false, kaleKlif: true,
-  raafboom: { x: -1400, s: 2, bij: 230, loop: [-230, -2380], geef: true },
+  raafboom: { x: -1400, s: 2, vast: true, bij: 230, loop: [-230, -2380], geef: true },
   rocks: [], gaps: [], terraces: [], ledges: [], village: [], npcs: [], water: [], thickets: [], spawns: [], hppotions: [], ends: [], tips: [],
   props: [ {x: -1870, k: 'hut_rond_achter', s: 1.12, f: 0, v: 0}, {x: -1010, k: 'hut_koepel_achter', s: 1.08, f: 1, v: 0}, {x: -1610, k: 'graanschuur_breed', s: 0.98, f: 0, v: 0},   // de daken achter de muur
            {x: -1400, k: 'erf_muur', s: 1.2, f: 0, v: 0}, {x: -3100, k: 'erf_muur', s: 1.2, f: 1, v: 0}, {x: 300, k: 'erf_muur', s: 1.2, f: 1, v: 0},
@@ -34927,9 +34927,14 @@ const RKIES_DAK = Object.assign({}, RKIES, { film: true, rust: 2.5, donker: 9, k
 // zij: zo ver naast de boom slaat de bliksem in; gloed: hoe groot het licht achter de boom is
 const RKIES_BOOM = Object.assign({}, RKIES_DAK, { rust: 3.2, luiken: [1.5, 2, 2.4], fakkels: [3.4, 4.5, 5.6], donker: 8.5, zoom: 1.07, kruip: 0.35, dicht: 2.5, boom: 6.6, dek: 0.93, maat: 1.45, zij: 4.7, gloed: 1.75, boog: 3.4,
   pad: [[0.9, 5.3], [2.8, 4.9], [3.9, 3.1], [2.2, 1], [-1.4, 0.6], [-2.6, 1.9], [-1, 3], [0.7, 2]] });
+// Dezelfde scene bij de boom naast de toren van The Broken Tower (voorstel, 1-1-2027; nog niet aan de map gekoppeld). hoog: de boom is dood_hoog op 1,53, gespiegeld;
+// breed: breedte op hoogte; hangt: wat er in de boom hangt en in de bliksem mee zwart wordt (het skelet); zit: de takken van deze boom. zoom onder 1: de camera gaat eerst wat naar achter
+const RKIES_TOREN = Object.assign({}, RKIES_DAK, { rust: 2.2, donker: 9, zoom: 0.88, kruip: 0.4, dicht: 1.75, boom: 4.59, breed: 1.011, hoog: true, hangt: 'kof_skelet', dek: 1.04, maat: 1.15, zij: 2.75, gloed: 1.35, boog: 3.2,
+  pad: [[0.7, 4], [2.3, 3.7], [3, 2.4], [1.8, 0.9], [-1.3, 0.6], [-2.2, 1.7], [-0.9, 2.6], [0.7, 2]],
+  zit: [[-0.245, 0.73], [0.285, 0.9], [-0.2, 0.525], [0.3, 0.712], [-0.41, 0.69], [0.065, 0.955], [-0.37, 0.8], [0.4, 0.77], [-0.055, 1], [0.155, 0.8], [-0.125, 0.785], [0.47, 0.765], [-0.095, 0.81], [0.34, 0.985], [-0.41, 0.55], [0.23, 0.6], [0.43, 0.862], [-0.06, 0.935], [0.24, 0.82], [-0.25, 0.65]] });
 let rkies = null, rkIm = null, rkBak = null;
 function rosaKiest(dak){                            // dak: de lange scene op het hoogste dak van Ishmul, zonder lijk (RKIES_DAK)
-  const R = dak === 'boom' ? RKIES_BOOM : dak ? RKIES_DAK : RKIES, s = dak || typeof bandieten === 'undefined' ? null : bandieten.find(s => s.joy && s.state === 'dood' && s.rosa && !s.rosa.jaag && ['lijk', 'neer'].includes(s.rosa.fase));
+  const R = dak === 'boom' ? raafboomSoort() : dak ? RKIES_DAK : RKIES, s = dak || typeof bandieten === 'undefined' ? null : bandieten.find(s => s.joy && s.state === 'dood' && s.rosa && !s.rosa.jaag && ['lijk', 'neer'].includes(s.rosa.fase));
   if (!dak && (!s || pvp)){ rosaKomt(joyRosaGeef()); return; }
   rosaLaad(); rosaJaagWeg(); rosaJ.lv = level; rosaJ.fase = 'wacht'; rosaJ.balk = 0; if (s) Object.assign(s.rosa, { set: 'kra', i: 0, tik: 0, riep: false });
   rkies = { R, s, t: 0, fase: dak ? 'donker' : 'kijk', land: -1, donker: 0, zoom: 0, zoomV: 0, lv: level, spoor: [], zwerm: null, klap: 0, x: dak === 'boom' ? level.raafboom.x : playerX(), h: ph }; if (s && onGround && !rol) facing = s.x > playerX() ? 1 : -1;   // hij kijkt naar haar
@@ -34937,15 +34942,15 @@ function rosaKiest(dak){                            // dak: de lange scene op he
   setTimeout(() => { if (rkies && invUIAan) invUIDicht(); }, 500);   // de tas gaat vanzelf dicht: je moet haar zien
 }
 function rkLaad(){
-  if (!rkIm){ rkIm = {}; for (const [k, b] of [['boom', 'design/savanne/vegetatie/dood_breed.png'], ['camera', RAAF.dir + 'camera.webp'], ['opzij', RAAF.dir + 'opzij.webp'], ['idle', RAAF.dir + 'idle.webp']]){ rkIm[k] = new Image(); rkIm[k].src = b; } }
+  if (!rkIm){ rkIm = {}; for (const [k, b] of [['boom', 'design/savanne/vegetatie/dood_breed.png'], ['hoog', 'design/savanne/vegetatie/dood_hoog.png'], ['skelet', 'design/stad/kofara/skelet_strop.webp'], ['camera', RAAF.dir + 'camera.webp'], ['opzij', RAAF.dir + 'opzij.webp'], ['idle', RAAF.dir + 'idle.webp']]){ rkIm[k] = new Image(); rkIm[k].src = b; } }
 }
 // donker: zo lang doet de lucht erover om dicht te trekken; rommel: gerommel in de verte [s, volume, snelheid], met een zachte gloed in de wolken
 // zoom en dicht: hoe ver de camera erheen kruipt, en bij de landing; na: zo lang na de landing breekt de lucht weer open
 // een keer klaarzetten: de boom als zwart silhouet, en de wolkenbank donker en van binnen verlicht
 function rkKlaar(){
-  if (rkBak || !rkIm || !imgReady(rkIm.boom)) return;
-  const doek = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }, b = rkIm.boom, B = doek(b.naturalWidth, b.naturalHeight), g = B.getContext('2d');
-  g.drawImage(b, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(9,8,15,.93)'; g.fillRect(0, 0, B.width, B.height);
+  if (rkBak || !rkIm || ['boom', 'hoog', 'skelet'].some(k => !imgReady(rkIm[k]))) return;
+  const doek = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+  const zwart = (b, f) => { const B = doek(b.naturalWidth, b.naturalHeight), g = B.getContext('2d'); if (f){ g.translate(B.width, 0); g.scale(-1, 1); } g.drawImage(b, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(9,8,15,.93)'; g.fillRect(0, 0, B.width, B.height); return B; };
   const wolk = licht => {                           // zachte bollen, onderaan donker en bovenaan lichter; links en rechts lopen ze door
     const c = doek(1600, 420), q = c.getContext('2d'); let z = 7; const r = () => (z = (z * 16807) % 2147483647) / 2147483647;
     for (let i = 0; i < 420; i++){
@@ -34953,7 +34958,7 @@ function rkKlaar(){
       for (const dx of [-1600, 0, 1600]){ if (x + dx < -R || x + dx > 1600 + R) continue; const G = q.createRadialGradient(x + dx, y - R * 0.25, 0, x + dx, y, R); G.addColorStop(0, `rgba(${a | 0},${b2 | 0},${d | 0},${licht ? 0.3 : 0.62})`); G.addColorStop(1, `rgba(${a * 0.6 | 0},${b2 * 0.6 | 0},${d * 0.65 | 0},0)`); q.fillStyle = G; q.fillRect(x + dx - R, y - R, 2 * R, 2 * R); }
     }
     return c; };
-  rkBak = { boom: B, wolk: wolk(false), licht: wolk(true) };
+  rkBak = { boom: zwart(rkIm.boom), hoog: zwart(rkIm.hoog, true), skelet: zwart(rkIm.skelet), wolk: wolk(false), licht: wolk(true) };
 }
 function rkPunt(L, u){                              // een vloeiende lijn door de punten (Catmull-Rom)
   const n = L.length - 1, q = Math.min(n - 1e-6, u * n), i = Math.floor(q), f = q - i, P = j => L[Math.max(0, Math.min(n, j))], [a, b, c, d] = [P(i - 1), P(i), P(i + 1), P(i + 2)];
@@ -34981,7 +34986,7 @@ function rosaKiesStap(dt){
   if (K.R.fakkels && K.R.fakkels[K.uit || 0] <= K.t){ K.uit = (K.uit || 0) + 1; koeKlink('raaf/opvliegen', 0.45, px, 0.55); }   // een fakkel waait uit
   if (K.klap < 2 && K.t >= K.R.flits[K.klap]){    // een donderslag
     K.klap++; K.zaad = Math.random() * 99; shake = Math.max(shake, 0.3); koeKlink('impundulu/donder', K.klap > 1 ? 1 : 0.85, px, K.klap > 1 ? 0.9 : 1);
-    if (K.klap === 1){ if (K.R !== RKIES_BOOM){ K.x = px; K.h = ph; } }
+    if (K.klap === 1){ if (K.R !== raafboomSoort()){ K.x = px; K.h = ph; } }
     else { koeKlink('raaf/schrikroep', 0.7, px, 0.85); koeKlink('raaf/opvliegen', 0.9, px, 0.7); K.fase = 'boog'; K.t0 = K.t; K.punten = K.R.pad; K.z = 1; Object.assign(R, { fase: 'boog', t: 0, tik: 0, x: K.x, h: voet + K.R.pad[0][1] * A, kant: 1, bocht: 9, groei: 0, zacht: 0, los: 0, koel: ROSA.jaag.eerst }); }
   }
   if (K.fase === 'kijk'){
@@ -35030,7 +35035,7 @@ function rkVogel(set, i, x, y, m, kant, a){          // een zwarte raaf uit de v
 }
 function rkOog(x, y, r, a){ if (a < 0.01) return; const g = ctx.createRadialGradient(x, y, 0, x, y, r * 5); g.addColorStop(0, `rgba(255,60,40,${a})`); g.addColorStop(0.2, `rgba(255,40,30,${0.6 * a})`); g.addColorStop(1, 'rgba(255,20,10,0)'); ctx.fillStyle = g; ctx.fillRect(x - r * 5, y - r * 5, r * 10, r * 10); }
 function rkZwerm(K, x, gy, A, voor){                 // de raven na de tweede klap: elk schiet zijn eigen kant op, een paar vlak langs de camera
-  const t = K.t - K.R.flits[1] - 0.06; if (K.klap < 2 || t > 2.2) return; const m0 = RAAF.maat * A / 96 * (K.R.maat || 1), bw = K.R.boom * 1.198;
+  const t = K.t - K.R.flits[1] - 0.06; if (K.klap < 2 || t > 2.2) return; const m0 = RAAF.maat * A / 96 * (K.R.maat || 1), bw = K.R.boom * (K.R.breed || 1.198);
   K.R.zit.forEach(([u, h], n) => {
     const groot = n % 5 === 2, s = Math.max(0, t - (n * 7 % 11) * 0.022); if (groot !== voor) return;
     const kant = u + (n % 3 - 1) * 0.12 < 0 ? -1 : 1, v = 1.5 + (n * 5 % 7) * 0.32, X = x + (u * bw + kant * (v * s + 1.5 * s * s)) * A, Y = gy - (h * K.R.boom + (0.75 + (n * 3 % 5) * 0.2) * s - (groot ? 0.75 : 0) * s * s) * A, m = m0 * (1 + (groot ? 4.2 : 0.7) * s * s), f = Math.floor(s * 26 + n * 3);
@@ -35063,11 +35068,13 @@ function rosaKiesAchter(cx, scale, groundY){        // vlak voor Amir getekend w
   }
   if (K.R.ogen && !K.klap) K.R.zit.forEach(([u, q], n) => {   // in het donker gaan een voor een rode ogen open, waar straks de boom staat
     const [o0, o1] = K.R.ogen, k = (n * 7) % 20, t = K.t - o0 - k / 20 * (o1 - o0), kant = u > 0 ? -1 : 1; if (t <= 0) return;
-    const g = K.R.maat || 1; rkOog(cx + K.x - world + u * K.R.boom * 1.198 * A + kant * 0.055 * g * A, gy - q * K.R.boom * A + (0.05 - 0.205 * g) * A, 0.014 * g * A, rkZacht(t / 0.9) * (0.8 + 0.2 * Math.sin(t * 2 + n)) * d);
+    const g = K.R.maat || 1; rkOog(cx + K.x - world + u * K.R.boom * (K.R.breed || 1.198) * A + kant * 0.055 * g * A, gy - q * K.R.boom * A + (0.05 - 0.205 * g) * A, 0.014 * g * A, rkZacht(t / 0.9) * (0.8 + 0.2 * Math.sin(t * 2 + n)) * d);
   });
   if (rkBak && K.klap){
-    const a = Math.min(1, f * 1.9) * d, bh = K.R.boom * A, bw = bh * 1.198, g = K.R.maat || 1, m = RAAF.maat * A / 96 * g;
-    if (a > 0.01){ ctx.save(); ctx.globalAlpha = a; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(rkBak.boom, x - bw / 2, gy - bh + 0.04 * A, bw, bh); ctx.restore(); }
+    const a = Math.min(1, f * 1.9) * d, bh = K.R.boom * A, bw = bh * (K.R.breed || 1.198), g = K.R.maat || 1, m = RAAF.maat * A / 96 * g;
+    if (a > 0.01){ ctx.save(); ctx.globalAlpha = a; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(rkBak[K.R.hoog ? 'hoog' : 'boom'], x - bw / 2, gy - bh + 0.04 * A, bw, bh);
+      if (K.R.hangt) for (const p of level.props) if (p.kind === K.R.hangt && p.hoog != null){ const q = PROPS[p.kind], qh = q.h * p.scale * A, qw = qh * q.r; zwaaiTeken(p, q.zwaai, rkBak.skelet, cx + p.x - world - qw / 2, groundY - p.hoog * A + 0.04 * A, qw, qh, p.x); }   // het skelet zwaait mee, ook zwart
+      ctx.restore(); }
     if (K.klap === 1) K.R.zit.forEach(([u, q], n) => {   // de raven in de boom, en hun ogen die in het donker blijven gloeien
       const X = x + u * bw, Y = gy - q * bh + 0.05 * A, kant = u > 0 ? -1 : 1, t = K.t - K.R.flits[0], i = (n * 5 + Math.floor(t * 12)) % 41; rkVogel('idle', i, X, Y, m, kant, a);
       rkOog(X + kant * 0.055 * g * A, Y - 0.205 * g * A, 0.011 * g * A, (1 - f) * (0.8 + 0.2 * Math.sin(t * 2 + n)) * d);
@@ -35102,25 +35109,26 @@ function rosaKiesTekst(){                            // de twee regels, boven in
 // dan trekt de lucht dicht. Na de landing branden ze weer. De twee raven zitten stil in de boom tot de zwerm losbarst; daarna is hij leeg.
 const RAAFBOOM = { raven: [[-0.263, 0.664, 1], [-0.032, 0.781, -1]], tekst: 'equip ring', kleur: '#0d080c', aan: 0.6 };   // raven: takken [breedte, hoogte, kijkt naar]; aan: zo lang doet het vuur erover om terug te komen
 let rbBak = null, rbPlek = null, rbLeeg = null;
-const raafboomScene = () => rkies && rkies.R === RKIES_BOOM ? rkies : null;
+const raafboomSoort = () => !level || !level.raafboom ? null : level.raafboom.soort === 'toren' ? RKIES_TOREN : RKIES_BOOM;   // welke scene bij deze boom hoort
+const raafboomScene = () => rkies && rkies.R === raafboomSoort() ? rkies : null;
 function raafboomBij(){ const B = level && level.raafboom; return !!(B && !sandbox && !dead && onGround && Math.abs(playerX() - B.x) < B.bij); }
 function raafboomMag(){ return !!(running && !paused && !rkies && !invUIAan && raafboomBij() && ringStand().tas.includes('raaf')); }
 function raafboomE(){ if (!raafboomMag()) return false; ringOmdoen('raaf'); return true; }
 function raafboomTerug(K){ return K.land >= 0 ? rkZacht((K.t - K.land - 0.5) / RAAFBOOM.aan) : 0; }
 function raafboomVuur(o){                            // hoe fel een fakkel brandt, 0 tot 1
-  const K = raafboomScene(); if (!K) return 1; const t = K.t - K.R.fakkels[level.fakkels.indexOf(o)]; return t > 0 ? Math.max(raafboomTerug(K), 1 - rkZacht(t / 0.45)) : 1;
+  const K = raafboomScene(); if (!K || !K.R.fakkels) return 1; const t = K.t - K.R.fakkels[level.fakkels.indexOf(o)]; return t > 0 ? Math.max(raafboomTerug(K), 1 - rkZacht(t / 0.45)) : 1;
 }
-function raafboomRaam(i){ const K = raafboomScene(); return !!(K && K.t > K.R.luiken[i] && raafboomTerug(K) < 0.5); }
+function raafboomRaam(i){ const K = raafboomScene(); return !!(K && K.R.luiken && K.t > K.R.luiken[i] && raafboomTerug(K) < 0.5); }
 function raafboomStap(){
   const B = level && level.raafboom; if (!B || sandbox) return; rkLaad(); raafLaad(); rkKlaar();
   if (B.geef && !ringHeb('raaf')){ const R = ringStand(); R.tas.push('raaf'); buitZet('ringen', R); rosaLaad(); }
-  const px = playerX(), m = Math.max(B.loop[1], Math.min(B.loop[0], px)); if (m !== px) world += m - px;
-  const K = raafboomScene(); if (K && K.klap > 1) rbLeeg = level;
+  if (B.loop){ const px = playerX(), m = Math.max(B.loop[1], Math.min(B.loop[0], px)); if (m !== px) world += m - px; }
+  const K = raafboomScene(); if (K && K.klap > 1){ rbLeeg = level; if (koeS && koeS.lv === level) for (const q of koeS.vogels) if (q.raaf) q.fase = 'weg'; }   // na de tweede klap is de boom leeg
 }
 function raafboomAchter(cx, scale, groundY){
   const B = level && level.raafboom; if (!B || sandbox) return; const A = CHAR_H * scale, bh = PROPS.dood_breed.h * B.s * A, K = raafboomScene(), m = RAAF.maat * RKIES_BOOM.maat * A / 96;
   const P = ctx.getTransform().transformPoint(new DOMPoint(cx + playerX() - world, groundY - ph * scale - 1.2 * A)); rbPlek = [P.x, P.y];
-  if (rkIm && rbLeeg !== level && !(K && K.klap)) RAAFBOOM.raven.forEach(([u, h, kant], n) => rkVogel('idle', (n * 9 + Math.floor(performance.now() / 1000 * 8)) % 41, cx + B.x - world + u * bh * 1.198, groundY - h * bh + 0.05 * A, m, kant, 1));
+  if (rkIm && B.vast && rbLeeg !== level && !(K && K.klap)) RAAFBOOM.raven.forEach(([u, h, kant], n) => rkVogel('idle', (n * 9 + Math.floor(performance.now() / 1000 * 8)) % 41, cx + B.x - world + u * bh * 1.198, groundY - h * bh + 0.05 * A, m, kant, 1));
 }
 // het zwarte kader: een hutdak linksonder, gras en struik langs de onderkant, kale takken van een tweede boom rechtsboven. Een keer gebakken per schermmaat
 function raafboomBak(){
@@ -35139,7 +35147,7 @@ function raafboomBak(){
 const rbBeeld = {};
 function raafboomBeeld(b){ if (!rbBeeld[b]){ rbBeeld[b] = new Image(); rbBeeld[b].src = b; } return rbBeeld[b]; }
 function raafboomVoor(){
-  const B = level && level.raafboom; if (!B || sandbox) return; const b = raafboomBak(), w = ctx.canvas.width, h = ctx.canvas.height, z = viewZoom() / viewBasis();
+  const B = level && level.raafboom; if (!B || sandbox) return; const b = B.vast ? raafboomBak() : null, w = ctx.canvas.width, h = ctx.canvas.height, z = viewZoom() / viewBasis();
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
   if (b){ const k = 1 + (z - 1) * 0.8, dx = Math.max(-1, Math.min(1, (playerX() - B.x) / 1200)) * b.ex * 0.9; ctx.globalAlpha = 1 - rkZacht((z - 1.25) / 0.6); if (ctx.globalAlpha > 0.01){ ctx.translate(w / 2, h * 0.55); ctx.scale(k, k); ctx.drawImage(b.c, -w / 2 - b.ex - dx, -h * 0.55); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; } }
   if (raafboomMag() && rbPlek){                      // E: equip ring, boven zijn hoofd
@@ -51694,7 +51702,7 @@ function stadNachtNa(){
   stadNachtLicht = stadNachtLampen; stadNachtLampen = [];
   if (!lijst.length) return;
   const kl = STAD_NACHT.kleur;
-  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; if (rkies) ctx.globalAlpha = Math.max(0, 1 - 1.3 * rkies.donker);   // in het onweer van Rosa gaan de lampen mee uit (RKIES)
   for (const g of lijst){
     if (!(g.a > 0.01) || !(g.r > 1)) continue;
     ctx.setTransform(g.T);
@@ -53881,6 +53889,7 @@ function koeTeken(cx, world, scale, groundY, dtSpel){
   if (!koeMeta || (!S.vogels.length && !S.blad.length)) return;
   const A = CHAR_H * scale, u = koeU(scale), half = W / 2 / Math.max(0.3, viewZoom()) + A;
   for (const B of S.vogels){
+    if (B.raaf && rkies && rkies.klap) continue;      // in de bliksem staat de boom vol zwarte raven (RKIES)
     if (Math.abs(B.x - world) > half) continue;
     if (B.raaf){ koeBeeld(B.set, B.i, cx + B.x - world, groundY - B.y + (B.fase === 'vlucht' ? 0 : koeVeerNu(S, B, A)), raafU(scale) * (B.groot || 1) / (raafMeta.sets[B.set].schaal || 1), B.rechts, ctx, raafImgs, raafMeta); continue; }
     const x = cx + B.x - world, zak = B.fase === 'vlucht' ? 0 : koeVeerNu(S, B, A), y = groundY - B.y + zak + (B.fase === 'vlucht' ? 0 : B.soort === 'boom' ? 0.03 * A : B.soort === 'zit' ? 0.01 * A : 0);
@@ -106805,7 +106814,7 @@ function camInGevecht(px){
 }
 function camUpdate(dt, px){
   const c = camCfg();
-  if (c && level.raafboom && !sandbox){              // de binnenplaats: de camera staat stil met de boom in het midden, en gaat bij de landing naar Amir toe
+  if (c && level.raafboom && level.raafboom.vast && !sandbox){              // de binnenplaats: de camera staat stil met de boom in het midden, en gaat bij de landing naar Amir toe
     const K = rkies, u = K && K.R === RKIES_BOOM ? Math.max(0, Math.min(1, (K.zoom * (K.R.zoom - 1) - (K.R.zoom - 1)) / (K.R.dicht - K.R.zoom))) : 0;
     camZoomNu = level.view * maatRek(); camVorig = px; camVoor = (level.raafboom.x - px) * (1 - u); return;
   }

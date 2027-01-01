@@ -56,8 +56,14 @@ het huistype waar ze op de kaart woont (`hut_koepel_groot`, The Raid). De boom i
 
 Het spel: onder de boom (`raafboom.bij`) staat "E: equip ring" boven zijn hoofd (`raafboomMag`), en E doet de ring om (`raafboomE`) en start `rosaKiest('boom')`. De scene is `RKIES_BOOM`, de lange
 versie met de echte boom als silhouet (`boom: 6.6` is precies `dood_breed` op 2,0; verander je de een, dan ook de ander). Eerst gaan de ramen van de toren een voor een dicht (`luiken`), dan waaien de
-fakkels uit (`fakkels`, `raafboomVuur`), dan pas wordt het donker; na de landing brandt alles weer en zijn de twee raven weg. De camera staat stil op de boom en gaat bij de landing naar Amir (`camUpdate`).
+fakkels uit (`fakkels`, `raafboomVuur`), dan pas wordt het donker; na de landing brandt alles weer en zijn de twee raven weg. De camera staat stil op de boom (`raafboom.vast`) en gaat bij de landing naar Amir (`camUpdate`).
 `raafboom.geef: true` legt de ring in je tas: alleen voor het testlevel. Nog te doen: de deur bij Bibi hierheen, en de ring alleen hier (of op het dak in Ishmul) laten binden.
+
+### Bij de boom van The Broken Tower (`RKIES_TOREN`, voorstel, 1-1-2027)
+
+Dezelfde scene bij de grote boom naast de toren (`dood_hoog` op 1,53, gespiegeld, met het skelet aan de tak). De code staat klaar, maar de map gebruikt hem nog niet: daarvoor krijgt `MP_TOREN_LEVEL`
+een `raafboom: {x, soort: 'toren', bij: 150}`, met `x` uit de prop (die hangt aan huis 3). Zonder `vast` volgt de camera Amir gewoon, en is er geen zwarte voorlaag. In de bliksem wordt het skelet mee
+zwart en zwaait het door (`hangt`). De gewone raven van Kofara zitten er tot de eerste klap en zijn na de tweede weg. De takken voor de raven (`zit`) zijn gemeten op het gespiegelde plaatje.
 
 ## Amir met de speer (`ROSA.speer`, `rosaSpeerVang`)
 

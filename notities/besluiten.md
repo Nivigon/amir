@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 01-01-2027 | De scene van de ring is ook gemaakt voor de grote boom bij The Broken Tower (`RKIES_TOREN`), als voorstel; nog niet aan de map gekoppeld | Tom wilde zien hoe het daar zou zijn | notities/ring-of-ravens.md |
 | 01-01-2027 | De binnenplaats staat in het spel als The Raven Tree (bij Joyembe). In de boom alleen twee raven, geen hangers. Onder de boom verschijnt "E: equip ring", en dan speelt de lange scene | Tom wil zien hoe het eruitziet; omdoen op een vaste plek geeft de scene waarde |
 | 01-01-2027 | De plek met de boom op de savannemappen wordt een binnenplaats in het dorp: alle huizen met de rug naar je toe, alleen Bibi Shani heeft een deur, van hetzelfde type huis. De boom staat heel groot in het midden; de boom die er is blijft voorlopig | Tom: het moet op een plein in het dorp lijken en de boom moet zwaar centraal zijn | notities/ring-of-ravens.md |
 | 31-12-2026 | De Ring of Ravens doe je in Survival om op een bijzondere plek, na een bezoek aan Bibi Shani: in Ishmul het hoogste dak. De scene mag lang en bijna filmisch zijn (rust, langzaam donker, regen, dan pas bliksem en de boom), met Enter om over te slaan. Nog een voorstel: een klein stukje savanne met de boom, achter een deur bij Bibi | Tom: het is een epic, de cinematic moet waarde hebben; "stoer en een beetje eng" | notities/ring-of-ravens.md |
