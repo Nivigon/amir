@@ -220,6 +220,7 @@ voor een enkele modus bij. De testlevels zijn de reeks Mwenge, de levels met het
 aanloop, en de rest van de tijd goed verdeeld over versnelling, haal, klap en herstel, met een echte beweging naar voren in de haal. Neem dus nooit
 het tempo van de Grok-clip over. De tabel met richtgetallen staat in `notities/art-stijl.md` ("Een aanval bouw je in vijf stukken"), het voorbeeld
 is `NAN_TEMPO` (N'dondo). Meet het na voor je het laat zien: tijd tot het eerste raakbeeld, en hoeveel Amir hij naar voren komt.
+Elke slag of stoot heeft een doorstap (Tom, 01-01-2027): het been dat rechts staat komt links, zonder tussenstapje, met indraaiend bovenlichaam waar dat logisch is.
 
 **24. Een winkel hoort bij zijn soort gebouw.** Tom, 31-12-2026: komt er een winkel van Duka of Bibi Shani in een huis van Ishmul, een huis van
 Kofara of een koepelhut, dan is het de kamer met diepte uit `WINKEL_KAMERS` (`winkelKamers`, `notities/kamers.md`, "De standaard per gebouw"). Bij een

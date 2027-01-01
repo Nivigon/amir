@@ -143,9 +143,11 @@ const srv = http.createServer((q, r) => {
         uit[naam] = { raakNa: eerste && +eerste.toFixed(2), stil: +(langst / 60).toFixed(2), klapTot: laatste && +laatste.toFixed(2), duur: +t.toFixed(2), voor: +(Math.abs(s.x - x0) / A).toFixed(2) }; world = w0; };
       for (const [n, h] of [['stoot', 0], ['stootLang', 0.22]]) meet(n, s => { briSlaat(s, playerX() - s.x); s.hang = h; s.schijn = false; }, 1.9, s => s.anim !== 'uitval');
       meet('worp', s => briStart(s, 'worp'), 3, s => s.anim !== 'worp'); meet('stormTell', s => briStart(s, 'stormTell'), 5, s => s.anim !== 'stormTell'); meet('stormStoot', s => { s.raak = true; briStart(s, 'stormStoot'); }, 1.7, s => s.anim !== 'stormStoot');
+      { const s = stel(6); s.zakT = 99; briSlaat(s, playerX() - s.x); s.hang = 0; s.schijn = false; const x0 = s.x; let t = 0, top = 0, terug = 0; while (s.anim === 'uitval' && t < 4){ world = w0; tik(); t += 1 / 60; const v = (x0 - s.x) / A; if (s.fr > briStoot()) terug = Math.max(terug, top - v); top = Math.max(top, v); } uit.stap = { voor: +top.toFixed(2), terug: +terug.toFixed(3), stil: s.anim }; }
       const z = BRI.zet.sneller; BRI.zet.sneller = 25; meet('stoot25', s => { briSlaat(s, playerX() - s.x); s.hang = 0; s.schijn = false; }, 1.9, s => s.anim !== 'uitval'); BRI.zet.sneller = z; return uit; });
     console.log('      ', JSON.stringify(r));
-    zeg(r.stoot.stil >= 0.3 && r.stootLang.stil <= 0.58 && r.stoot.raakNa >= 0.6, 'de stoot: 0,3 tot 0,55 s stil hangen, raak na ' + r.stoot.raakNa + ' tot ' + r.stootLang.raakNa + ' s'); zeg(r.stoot.duur < 1.75 && r.stoot.voor > 0.8, 'hele stoot ' + r.stoot.duur + ' s, ' + r.stoot.voor + ' Amir naar voren');
+    zeg(r.stoot.stil >= 0.3 && r.stootLang.stil <= 0.58 && r.stoot.raakNa >= 0.6, 'de stoot: 0,3 tot 0,55 s stil hangen, raak na ' + r.stoot.raakNa + ' tot ' + r.stootLang.raakNa + ' s'); zeg(Math.abs(r.stoot.duur - 2.5) < 0.1 && r.stoot.klapTot - r.stoot.raakNa < 0.25, 'hele stoot met doorstap en overgang ' + r.stoot.duur + ' s');
+    zeg(r.stap.voor > 1.6 && r.stap.terug < 0.02 && r.stap.stil === 'stil', 'ze komt ' + r.stap.voor + ' Amir vooruit en stapt na de klap nooit terug (' + r.stap.terug + ')');
     zeg(Math.abs(r.worp.raakNa - 0.92) < 0.07, 'de zak los na ' + r.worp.raakNa + ' s'); zeg(Math.abs(r.stormTell.duur - 0.9) < 0.05 && r.stormTell.stil > 0.45, 'de storm waarschuwt ' + r.stormTell.duur + ' s'); zeg(Math.abs(r.stoot25.duur * 1.25 - r.stoot.duur) < 0.06, 'de schuif: 25% sneller');
   }
   if (wil2('gooi')){

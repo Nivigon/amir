@@ -69,6 +69,9 @@ Zet daarom bij elke nieuwe vijand de tijden zelf, meteen bij het inbouwen. Gemet
 - **Aanloop:** wissel de lengte uit een knikkerzak (drie waarden), anders leert de speler een vast ritme. Een zware aanval krijgt een langere aanloop dan een lichte.
 - **Naar voren:** in de haal zelf, niet in de aanloop. Richtgetal 0,5 tot 0,65 Amir per haal, bovenop de reis uit de clip (`uitval`). Laat hem dan ook van verder weg
   beginnen, en stop hem vlak voor Amir. Wie op tijd achteruit loopt, moet nog steeds ontsnappen.
+- **Altijd een doorstap** (Tom, 01-01-2027): bij een slag of stoot komt het been dat rechts staat (het achterste) naar links, in een stap en zonder tussenstapje, en het bovenlichaam draait mee.
+  Keur het per been, op diepte: het been dat het dichtst bij ons is, moet dat in het eindbeeld nog zijn. Kleur daarvoor in Grok de pijp van dat been felblauw en begin de video midden in de stap,
+  anders wisselt Grok de benen. Na de klap hoeft hij niet terug te stappen: het andere been kan ook doorstappen tot de vechthouding. Voorbeeld: Brinta: Test 3 (`stap` in `brinta2.json`).
 - **Een tweede haal in dezelfde aanval** krijgt een korte eigen aanloop (60 tot 150 ms) en daarna weer stuk 2 tot en met 5.
 - **Een worp** heeft dezelfde stukken; tot hij loslaat rond 0,9 s, anders is er te weinig tijd om te reageren.
 - **Geluid:** de zwiep begint op stuk 2, de klap hoort bij stuk 4. Stof bij de voet die landt.
