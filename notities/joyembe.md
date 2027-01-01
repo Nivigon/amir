@@ -134,12 +134,12 @@ Sinds 1-1-2027, nu alleen in Joyembe: Test 1 en de sandbox; in Survival en Co-op
   (`invVast`), het blijft na je dood (`invDoodNiet`) en Jeradi neemt het in bij de beloning (`misZakGeef`).
 - Hij staat voor alles behalve Amir: `drawKisten` krijgt een tweede aanroep met `voor = true`, vlak voor `amirTekenNu`. `tools/docscheck.py` kent die.
 - Beelden: `design/kist_joyembe/`, uit `bron/` geknipt met `tools/kist_joyembe_knip.py`. Het hoofd is alleen een icoon in
-  een itemvak (Tom, 1-1-2027), in de wereld zie je het niet: `tools/joyembe_hoofd.py` tekent het van opzij met een afgesneden rand, in drie
-  variaties (A, B, C). A staat er voorlopig in, Tom kiest nog.
+  een itemvak (Tom, 1-1-2027), in de wereld zie je het niet: `tools/joyembe_hoofd.py` maakt het uit `items/missie/bron/`, van opzij met een
+  gescheurde, bebloede doek en een stuk ruggengraat (keuze B). Grok weigert een afgehakt hoofd; bloed en bot komen uit het script.
 
 ## Nog te doen
 
-- **Het icoon van het hoofd**: Tom kiest uit drie. Daarna het kistje ook in Survival en Co-op.
+- **Het kistje met het hoofd** ook in Survival en Co-op, na akkoord van Tom op Test 1.
 
 - **De Ring of Ravens**: in Test 2 een zeldzame drop van Joyembe (`joyRingStap`, `notities/ring-of-ravens.md`), niet uit de zak. Nog te doen in Survival en Co-op, met de echte kans.
 - **De bewaking overal**: na akkoord van Tom op Test 2 ook in Survival en Co-op. Woede als zijn wachten dood zijn hoeft niet (Tom).

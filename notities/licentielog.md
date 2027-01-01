@@ -195,6 +195,7 @@ hetzelfde voor beelden die in het spel komen. Begonnen op 19-12-2026 (besluit va
 | 31-12-2026 | ElevenLabs (Sound Effects v2, invloed 50%, via de API) | geraakt, voor alle mannen (0,6 s), 4 versies | nog niet in het spel, wacht op Toms keuze; originelen in de projectbestanden, `kooiman-stem/nieuw/` | 1, 2: "Tough adult man hit in a fight, one short low grunt of pain, no words, clean isolated game asset"; 3, 4: "Short deep male pain cry, one quick rough "argh", no words, clean isolated game asset" | Claude, betaald account van Tom |
 | 1-1-2027 | Grok Imagine | drie ontwerpen voor het kistje van Joyembe; A (raaf op het slot) goedgekeurd | `design/kist_joyembe/bron/drie_kistjes_grok_6e243fa4-374e-4ebf-afa0-59ee7fb870d6.jpg`, `design/kist_joyembe/kist_joyembe.png` | `6e243fa4-374e-4ebf-afa0-59ee7fb870d6` | Claude |
 | 1-1-2027 | Grok Imagine | het kistje van Joyembe open | `design/kist_joyembe/bron/joyembe_kist_open_grok_0c0f9d5e-2715-40ae-a3dc-26fee264876a.jpg`, `design/kist_joyembe/kist_joyembe_open.png` | `0c0f9d5e-2715-40ae-a3dc-26fee264876a` | Claude |
+| 1-1-2027 | Grok Imagine | het hoofd van Joyembe als item, drie ontwerpen; het middelste goedgekeurd | `items/missie/bron/joyembe_hoofd_grok_e77a2c9b-ae12-4ddc-8e0d-19fe46be89f3.jpg`, `items/missie/hoofd_joyembe.webp` | `e77a2c9b-ae12-4ddc-8e0d-19fe46be89f3` | Claude |
 
 ## Van voor 19-12-2026 (na te lopen)
 
