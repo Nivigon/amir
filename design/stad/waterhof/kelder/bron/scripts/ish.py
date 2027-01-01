@@ -83,6 +83,7 @@ pd=np.clip((2.75-yy)/.3,0,1)*(xx<SCH);L=L*(1-pd)+pd*(.17+.05*np.clip((yy-1.85),0
 eig=EIG[...,None] if 'EIG' in globals() else 0  # waar het water al zijn eigen licht heeft
 if os.environ.get('NAT'):                        # de versierde boog en de natte vloer (plak.py)
     n2=np.load('ruw2.npy');A[...,:3]=n2[...,:3];EIG=n2[...,3]*.94;eig=EIG[...,None]
+if os.environ.get('NAT'): exec(open('schacht.py').read());L=SCHL(L)
 RUW=A[...,:3].copy();A[...,:3]*=L*(1-eig)+eig
 if os.environ.get('NAT'):
     eb=np.load('bak.npy')[...,None];A[...,:3]=A[...,:3]*(1-eb)+np.clip(RUW*np.array([.80,.98,1.0])*1.0,0,255)*eb   # het water in de bak ving het licht van de val

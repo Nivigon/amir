@@ -102,6 +102,14 @@ City tests, Ishmul); de kamer in Ishmul (`WC.kelder`) en Stad 21 zijn niet veran
 - **De knoppen** linksboven (`wksKnopZet`, `wksNu`, alleen in het testlevel, in de kelder): laat de schim rechts, het lichtje links of de vleermuis meteen komen.
 - **De fakkel links is uit** (`WKEL.hoek`; idee van Tom, om mensen op ontdekking te laten gaan). Met E steek je hem aan, met de code van de hoek in Kofara (`vhfAan`,
   `vhfH` kiest de kelder). `achter.webp` is de muur zonder zijn licht (`FAK=uit` in `ish.py`), `achter_fakkel.webp` hetzelfde stuk met. Hij blijft branden tot een nieuw potje.
+- **Trapgat** (Tom, 01-01-2027: "dit moet mooier"): het plafond hield bij de trap op met een rechte snee. Nu staat er een houten raamwerk omheen, op het eind van de plafondbalk,
+  met een hele balkkop en schaduw op de muur (`bron/scripts/schacht.py`, aangeroepen door `ish.py`; alles uit de bestaande plaat). De trapwand loopt in deze kelder door tot de rand
+  van het beeld (`VKELDER.tot`); hij werd afgeknipt op `VKELDER.r`.
+- **Snelheid** (Tom, 01-01-2027: "waarom word het zo laggy"): de kelder deed ruim 1100 keer `drawImage` per beeld. Het water achter de bogen staat nu op een eigen doek dat 30 keer per
+  seconde ververst (`wkelWaterDoek`, `wkb`) en ertussen met de camera meeschuift; het tekent alleen waar een boog open is (`hal.open`). De waterval loopt in hogere stroken over een
+  verdubbeld beeld (`wkvRolVan`), de plas ververst 30 keer en het vel over de rand 15 keer per seconde. Een doek met `_vers` blijft op de videokaart, ook met `DOEK_CPU`.
+- **Scherpte**: `achter.webp` was twee keer samengeperst. Bewaar hem altijd rechtstreeks uit `ish.py` (kwaliteit 96). Als het spel traag loopt zet Automatisch (`perfTick`) zelf het hele
+  beeld op een lagere resolutie, en dat blijft zo: wazig was dus ook een gevolg van traag.
 - **Over de voorrand** (`wknRand`, `WKEL.rand`): het water van de vloer zakt heel langzaam als een dun vel over de rand de aarde in, met een paar stroompjes en druppels.
 - **Het geluid** (`wkelGeluid`): een lus van `sounds/haven/val.mp3`, harder dichtbij, stil buiten de kelder.
 - **Bouwen**: `bron/scripts/` (`DEUR=R DIM=d python3 ish.py D` geeft achter, water, voor en emmer; `web.py` de twee netten). De paden wijzen naar een werkmap met
