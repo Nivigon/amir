@@ -113,6 +113,70 @@ def opritten(o):
     n.alpha_composite(strook(True), (x0 - lang - 60, 0)); n.alpha_composite(strook(False), (x0 + p.width - 90, 0)); return n
 
 
+# het hout van de Water Court (Tom, 1-1-2027: "trek de stijl recht", "denk ook aan het andere hout"): twee soorten, als verhouding
+# van r, g en b tot de lichtheid. GRIJS: wat buiten hangt en waar je op loopt (galerij, kraan, steiger). BRUIN: deuren, rad, bakken, kisten, boot
+GRIJS, BRUIN = (1.05, .99, .93), (1.24, .925, .715)
+HOUT = {'deur': (BRUIN, .85, 1.1), 'kist': (BRUIN, .6, 1), 'kist_rood': (BRUIN, .6, 1), 'rad': (BRUIN, .6, 1.02), 'waterbak': (BRUIN, .6, 1.06),
+        'tandrad': (BRUIN, .6, 1), 'boot': (BRUIN, .5, 1.02), 'boot_voor': (BRUIN, .5, 1.02), 'nettenrek': (BRUIN, .35, 1), 'vuurpaal': (BRUIN, .6, 1), 'loopkat': (BRUIN, .5, 1),
+        'laadplatform': (GRIJS, .7, 1.05), 'kraan2_balk': (GRIJS, .8, 1.1), 'kraan2_mast': (GRIJS, .8, 1.06), 'kraan_mast': (GRIJS, .8, 1.06), 'kraan_giek': (GRIJS, .8, 1.06),
+        'meerpaal': (GRIJS, .6, 1.05), 'steiger': (GRIJS, .68, .93), 'steiger_onder': (GRIJS, .6, 1.12)}
+
+
+def hout(im, doel, sterk, helder, vak=None):
+    """alleen hout: blauw (verf, ijzer), rode verf en mos houden hun kleur, en op het laadplatform (.7) ook de gele. vak: alleen binnen deze rechthoeken"""
+    p = np.asarray(im).astype(float); c = p[..., :3]; r, g, b = c[..., 0], c[..., 1], c[..., 2]; L = .3 * r + .59 * g + .11 * b
+    rood = glad(r - g, 26, 38) * (1 - glad(g - b, 10, 20)); mos = glad(g - r, -3, 3); geel = glad((r - b) / L.clip(1), .62, .8) * (sterk == .7)
+    k = glad(r - b, 2, 14) * (1 - np.maximum(np.maximum(rood, mos), geel)) * sterk
+    if vak is not None:
+        m = np.zeros(L.shape)
+        for x0, y0, x1, y1 in vak: m[y0:y1, x0:x1] = 1
+        k = k * m; licht = 1 + (helder - 1) * m
+    else: licht = helder
+    n = c * (1 - k[..., None]) + L[..., None] * np.array(doel) * k[..., None]
+    p[..., :3] = n * np.broadcast_to(np.asarray(licht, float), L.shape)[..., None]; return beeld(p)
+
+
+# de deuren en luiken van het pakhuis en de molen (pixels van de plaat), zonder het kozijn
+DEUREN = {'pakhuis': [(400, 696, 740, 1047), (334, 194, 444, 510), (692, 194, 806, 510)], 'molen': [(112, 1004, 308, 1514)]}
+
+
+def waterrand(o):
+    """de overkant spiegelt in het water en het water likt aan de oever (Tom, 1-1-2027: de bovenrand van het water was een rechte snede).
+    De plaat schuift in het spel met de oever mee (hvRand); 0,10 Amir boven de waterlijn, 0,50 eronder"""
+    from scipy import ndimage as N
+    W = o.width; px = 216; b, h = int(.10 * px), int(.50 * px); q = np.asarray(o).astype(float)[::-1]; r = np.random.default_rng(7)
+    def ruis(n, glad_): v = N.gaussian_filter1d(r.standard_normal(n), glad_, mode='wrap'); return v / np.abs(v).max()
+    u = np.zeros((b + h, W, 4)); golf = ruis(h, 2.2)
+    for y in range(h):                                                # de spiegeling: platgedrukt, per rij opzij geschoven, naar onderen weg
+        rij = q[min(len(q) - 1, int(4 + y * 2.3))]; rij = np.roll(rij, int(golf[y] * (1 + y * .11)), 0); t = y / h
+        u[b + y, :, :3] = rij[:, :3] * .62 + np.array([62, 104, 112]) * .38; u[b + y, :, 3] = rij[:, 3] * .78 * (1 - t) ** 1.2
+    u[b:, :, 3] = N.gaussian_filter(u[b:, :, 3], (1.2, 2.5)); u[b:, :, :3] = np.where(u[b:, :, 3:] > 0, u[b:, :, :3], [62, 104, 112])
+    def over(y0, dik, kleur_, al):                                    # een streep met een zachte rand, per kolom op zijn eigen hoogte
+        Y = np.arange(b + h)[:, None]; a = np.clip(1 - np.abs(Y - y0[None]) / dik[None].clip(.01), 0, 1) ** .7 * al[None]; c = u[..., 3] / 255; n = a + c * (1 - a)
+        u[..., :3] = (np.array(kleur_) * a[..., None] + u[..., :3] * (c * (1 - a))[..., None]) / n.clip(1e-4)[..., None]; u[..., 3] = n * 255
+    lijn = b - 3 + 5 * ruis(W, 70) + 2.5 * ruis(W, 18)
+    over(lijn - 4, 6 + 2 * ruis(W, 30), (104, 88, 72), np.full(W, .62))          # natte oever
+    over(lijn + 3, 5 + 2 * ruis(W, 25), (44, 78, 84), np.full(W, .6))            # de schaduw op het water
+    over(lijn + 1, 2 + 1.2 * ruis(W, 20), (214, 226, 220), glad(ruis(W, 40), -.25, .35) * .7)   # schuim, met gaten erin
+    return beeld(u)
+
+
+def galerij():
+    """de galerij van het pakhuis: geen hekje voor het open hijsluik (Tom, 1-1-2027), de balken eindigen op een paal"""
+    im = hout(open_('galerij'), GRIJS, 1, 1.24); p = np.asarray(im).copy(); l, r = 589, 1348
+    p[:100, l:r] = 0
+    for x0, x1 in ((705, 735), (853, 883), (1055, 1085), (1204, 1234)):           # de voeten van de palen: dek van ernaast
+        p[98:110, x0:x1] = p[98:110, x0 - (x1 - x0) - 2:x0 - 2]
+    return Image.fromarray(p)
+
+
+def poort():
+    """de diepe stadspoort naast het pakhuis: lichter en warmer leem (Tom, 1-1-2027), donker hout blijft"""
+    p = np.asarray(open_('poort_diep/voor')).astype(float); c = p[..., :3]; L = c @ [.3, .59, .11]
+    n = 255 * (c / 255) ** .72 * np.array([1.042, 1.024, .965]); k = glad(L, 62, 128)[..., None]
+    p[..., :3] = c * (1 - k) + n * k; return beeld(p)
+
+
 def paleis():
     """dekkend, met de kleur van de lucht erin: door een doorzichtig paleis scheen de zon heen"""
     im = open_('tint_wit/paleis'); im = im.resize((round(im.width * 768 / im.height), 768), Image.LANCZOS); a = np.asarray(im).astype(float)
@@ -139,11 +203,15 @@ def zonder_rand(im):
 MUUR, VER = mat(.12, .46, 1.27), mat(.1, .5, 1.02)
 if __name__ == '__main__':
     os.makedirs(UIT, exist_ok=True)
-    for n in ('wal', 'molen', 'aanbouw', 'pakhuis', 'goot'): uit(kleur(open_('haven/' + n), MUUR, hout=True), n if n != 'goot' else 'molengoot')
+    for n in ('wal', 'molen', 'aanbouw', 'pakhuis', 'goot'):
+        o = kleur(open_('haven/' + n), MUUR, hout=True); uit(hout(o, BRUIN, .95, 1.12, DEUREN[n]) if n in DEUREN else o, n if n != 'goot' else 'molengoot')
+    for n, h in HOUT.items():
+        uit(hout(open_('haven/' + n), *h), n)
     for n in ('hof/hof_muur_rechts', 'hof/hof_deurblok', 'hof/pilaar_a1', 'hof/trapwand_links', 'brug/brug_straat', 'brug/brug_band_a', 'brug/brug_band_b', 'brug/goot'):
         uit(kleur(open_('verfhof/' + n), MUUR), n.split('/')[1])
     for n in ('aarde_links', 'aarde_rechts'): uit(kleur(open_('verfhof/hof/' + n), VER), n)
     uit(kleur(open_('haven/huizen_l'), VER, groen=True), 'huizen_l'); uit(huizen_rechts(), 'huizen_r')
-    uit(opritten(vaarweg(kleur(open_('haven/oever'), VER, groen=True))), 'oever'); uit(kleur(open_('haven/ver'), mat(.05, .6, 1.0), groen=True), 'ver')
+    o = opritten(vaarweg(kleur(open_('haven/oever'), VER, groen=True))); uit(o, 'oever'); uit(waterrand(o), 'oever_water')
+    uit(galerij(), 'galerij'); uit(poort(), 'poort_voor'); uit(kleur(open_('haven/ver'), mat(.05, .6, 1.0), groen=True), 'ver')
     uit(paleis(), 'paleis'); uit(pijler(), 'pijler')
     for n in ('perk_a', 'perk_c'): uit(zonder_rand(open_('waterhof/' + n)), n)

@@ -9,6 +9,9 @@
   uit `tint_wit/`. Een ander level krijgt gewoon zijn oker terug (`vhLaadLevel`). Een nieuwe okeren plaat in de haven: zet hem in het script en in `HV_ISHMUL`.
 - **Het paleis** staat in de verte (`HAVEN.verte.paleis`), dekkend gebakken met de kleur van de lucht: door een doorzichtig paleis scheen de zon heen. De bomen op de overkant zitten in `oever.webp`.
 - **De vaarweg** (Tom, 31-12-2026: "het water moet in design wel een weg hebben om op het kanaal te komen"): links van de boot gaat de overkant open en loopt het water onder een brug door het kanaal op. Ook gebakken in `oever.webp` (`vaarweg`, `VAARWEG`). De brug heeft aan beide kanten een oprit die tot op het zand doorloopt (`opritten`); eerst was hij recht afgesneden en leek hij te zweven (Tom, 1-1-2027). Geldt voor Stad 27, 32 en 36.
+- **De waterrand** (Tom, 1-1-2027: "bij rennen vind ik de water rand er raar uit zien boven"): de overkant schuift trager mee dan het water, dus die twee gleden langs een rechte snede. `hvRand` legt er `oever_water.webp` overheen (`waterrand` in de baktool): natte oever, een gebroken schuimrand en de spiegeling van de huizen en de brug, die uitdooft en zacht wiegt. Die strook schuift met de oever mee. Verandert `oever`, bak dan `oever_water` opnieuw.
+- **Eigen platen voor de haven.** `galerij.webp` is de gewone galerij zonder hekje voor het open hijsluik. `poort_voor.webp` is de voorkant van de diepe stadspoort, lichter en warmer, zodat hij bij het pakhuis past (`poortDiepVoor`); de Water Court houdt zijn eigen kleur.
+- **Het hout** (Tom, 1-1-2027: "trek de stijl recht met de galerijen en de deuren", "denk ook aan het andere hout"): twee soorten, zoals in de Water Court. Verweerd grijs voor wat buiten hangt en waar je op loopt (galerij, kraan, laadplatform, steiger, meerpaal), roodbruin voor deuren, luiken, rad, bakken, kisten, rekken en boot. `HOUT` en `DEUREN` in de baktool; verf, ijzer en mos houden hun kleur. Een nieuw houten voorwerp voor de haven komt ook in die lijst en in `HV_ISHMUL`.
 - **Het groen** (`HV_GROEN`, `hvGroen`) is soberder dan in de Water Court: twee bomen, een paar potten, bougainville. De boom op de hoek staat voor de balen, alleen zijn donkere aarde ligt erachter (Tom, 31-12-2026): `HV_STAM` is de omtrek van de stam in de aarde, vast aan de boom.
 - **De pijler** (`hvPijler`) staat op de naad tussen de muur en de aarde, links en rechts. De zwarte voorlaag alleen onderin: die schuift met de camera mee en dekt een naad maar op een plek af.
 - **De witte vogels** (`KOE.plek.haven`, `KOE_HAVEN`): vijf van de zes plekken bezet, dus hier wel een paar tegelijk in beeld (notities/koereiger.md). Twee vliegen af en toe laag over het water (`hvVogels`). Niet 's nachts.
@@ -148,6 +151,17 @@ watermolen (het rad draait door een gleuf in de kade), en rechts weer een rechte
 - De kat kan niet tot de punt: `hkNieuw` zet daarom `HV_KRAAN.hang.y` en `HV_KRAAN.boot.c` per level.
 - **De knoppen `Zoom out` en `Zoom in`** (`hvZoom`, `hvZoomStap`) gaan in vijf standen tot 0,36 van de gewone zoom; `hvZoomMaat` zit in `viewZoom`, en `hvZoomKijk` schuift de kade omhoog in beeld. Alleen in dit testlevel, om te kijken: in een gewoon level mag niemand meer of minder van de map zien.
 
+## De Water Court en de haven als een geheel (Stad 39)
+
+**Status (01-01-2027): testlevel, wacht op Toms oordeel.** Tom: "het moet 1 geheel worden", "de poorten is maar 1 poort he dat is namelijk dezelfde poort". De gewone Water Court, Stad 27, 32 en 36 blijven zoals ze zijn.
+
+- **Indeling.** Links staat de Water Court van `MP_ISHMUL_LEVEL` op zijn eigen x, maar op straathoogte (in Ishmul ligt hij 140 hoger, op treden). `verfhof.een: { poort, links, zicht, start }` zet die aan: `vhZet` hangt de haven aan de poort op x 6940, op elk scherm opnieuw, want een Amir groeit mee en een wereld-x niet. Wie links van de poort staat houdt daarom bij een ander venster zijn x (`vhStap`), rechts ervan zijn plek in Amir.
+- **De verte** (`stadAchter`) tekent links van het midden van de poort de huizen van de stad en rechts die van de haven; de naad valt achter de poort. Er is maar een paleis (`hvEenPaleis`): bij de poort gaat hij over van wit en dichtbij naar blauw en ver weg. Met twee losse paleizen zag je er bij de poort twee.
+- **De straat** is overal die van de Water Court, ook onder de grond (`stad.onder`), tot de muur van de kade; `HAVEN_EEN.grens` laat de stoep doorlopen tot voorbij de poort.
+- **De platen** in `ishmul/een/` (`HV_EEN`, `tools/haven_een_bak.py`, na `haven_ishmul_bak.py` draaien): leem en bakstenen van de Water Court op pakhuis, molen en aanbouw, grijzere huizen erachter, en een palm achter de kraam.
+- **De rand van de kade** loopt als vierkante stenen door tot de hoekpijler (keuze van Claude uit de drie voorstellen, Tom heeft nog niet gekozen).
+- In de Water Court zijn de winkels en de deuren hier dicht; het gaat om het beeld en het lopen.
+
 ## Assets
 
 `python3 tools/haven_bak.py` maakt alles in `design/stad/haven/` uit de zes Grok-platen in `bron/` en stukken van The Dye Yard (of een deel: `gebouwen`, `boot`,
@@ -157,7 +171,7 @@ Een spelbeeld van Kofara als enige referentie gaf Grok meteen de goede stijl. Vo
 
 ## Nakijken
 
-`node tools/haven_test.js` (of een deel: `lopen`, `springen`, `boot`, `geluid`, `deuren`, `geheim`, `mwenge`, `kraan` voor Stad 32 en `kraan2` voor Stad 36), en `node tools/haven_test.js foto <map>` voor schermbeelden bij dag, avond en nacht.
+`node tools/haven_test.js` (of een deel: `lopen`, `springen`, `boot`, `geluid`, `deuren`, `geheim`, `mwenge`, `kraan` voor Stad 32 `kraan2` voor Stad 36, `kraan3` en `geheel` voor Stad 39), en `node tools/haven_test.js foto <map>` voor schermbeelden bij dag, avond en nacht.
 De maten van de hof zijn gedeeld: draai na een wijziging aan `vh`-functies ook `tools/verfhof_test.js`.
 
 ## Het geluid van het rad
