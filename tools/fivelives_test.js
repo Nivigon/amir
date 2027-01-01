@@ -62,10 +62,10 @@ let mis = 0; const zeg = (ok, naam, uit) => { if (!ok) mis++; console.log((ok ? 
     for (const [n, a, h, van] of [['op het linkerdak', 2, 1.65, 8], ['op de linkergalerij', 7.5, 3.12, 8.5], ['op de rechtergalerij', 12.5, 3.12, 12]]){ await zet(a, h); await ev(a => { const s = flMaak('chaser', a, 0); s.hp = 999; }, van);
       zeg(await tot(h => bandieten[0] && Math.abs(bandieten[0].base / CHAR_H - h) < 0.05 && Math.abs(flA(bandieten[0].x) - flA(world)) < 2.2, 16000, h), 'de chaser klimt naar Amir ' + n, await ev(() => bandieten[0] && [+flA(bandieten[0].x).toFixed(1), +(bandieten[0].base / CHAR_H).toFixed(2)])); await leeg(); }
     }
-    if (d(4)){                                       // de vijf rondes, versneld: alles wat er staat gaat steeds weg, tot het op is
+    if (d(4)){                                       // de rondes, versneld: alles wat er staat gaat steeds weg, tot het op is
     await tot(() => flT.fase === 'vloer'); await zet(13, 0); await ev(() => { FL.tussen = 0.25; FL.rust = 0.4; flKnop('ronde'); window.tel = new Set(); });
     const klaar = await tot(() => { for (const s of flVijanden()) if (!s.flN){ s.flN = 1; s.flT0 = performance.now(); tel.add(s); } for (const q of MPC_LIJSTEN) if (!q.los){ const L = q.l(); for (let i = L.length - 1; i >= 0; i--) if (L[i].flT0 && performance.now() - L[i].flT0 > 900 && !(L[i].base < -2)) L.splice(i, 1); } return !flRonde; }, 60000);
-    zeg(klaar, 'alle vijf de rondes lopen door', await ev(() => tel.size + ' vijanden')); }
+    zeg(klaar, 'alle zes de rondes lopen door', await ev(() => tel.size + ' vijanden')); }
   }
   zeg(!fout.length, 'geen fouten of 404', fout.slice(0, 5)); await b.close(); s.close(); console.log(mis ? mis + ' FOUT' : 'alles goed'); process.exit(mis ? 1 : 0);
 })().catch(e => { console.log('FOUT  ' + e.message); process.exit(1); });

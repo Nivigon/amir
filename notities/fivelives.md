@@ -21,7 +21,7 @@ en zonder ladders met E. Nu alleen een testlevel, nog niet in Survival of Co-op.
 - **Camera** (`flCamY`): beneden staat het beeld stil in de hoogte, want alle drie de lagen passen erin. Pas op de takel gaat het mee.
 - **Chaser** (`flKlimDoel`): vaste route per kant. Het gewone zoeken (`BAN_OP`) zag een opstapje vlak onder een galerij niet.
 - **Kelderdeur** links beneden: de deur naar de kelder van The Water Court. Nu alleen te zien.
-- **Knoppen** linksboven: vijf rondes (`FL.rondes`), de takel met twee bandieten, een vijand per soort en Clear.
+- **Knoppen** linksboven: zes rondes (`FL.rondes`), de takel met twee bandieten, een vijand per soort en Clear.
 - **Testen**: `node tools/fivelives_test.js`, of `deel 1` tot `deel 4` tegelijk; `foto <map>` maakt beelden.
 
 Smaak van Tom: niets met het getal vijf of uitleg over de naam, geen hekje voor een opening waar vijanden uit komen, het paleis niet in elk beeld.
