@@ -302,6 +302,9 @@ het na een wijziging aan de getallen in `SCHB`. `--reactie 0.3` zet de reactieti
 --hoog 720` het scherm (standaard kleiner, en daar is ontwijken makkelijker), `--fotos map` maakt
 schermafdrukken op vaste frames van de sprong.
 
+`node tools/schild_landing_test.js` kijkt alleen naar zijn landing (`schbLand`): mist zijn speer, dan schuift Amir niet, ook niet
+midden in zijn eigen steek; raakt hij, dan vliegt Amir terug.
+
 ## De poorttest: tools/poorttest.js
 
 Speelt Maker-grids met poorten in het echte spel door, op vaste virtuele tijd zoals de speelrobot: elke vijandsoort uit

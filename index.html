@@ -101991,7 +101991,7 @@ const SCHB = {
   strikeDur: [40, 60, 120, 180, 300, 140,  50, 40, 35, 40, 45, 50, 50, 95, 95, 45, 40,  35, 35, 45, 150,  60, 70, 80, 90, 90, 90, 100, 110, 140],
   leapVan: 6, leapTot: 16,       // de sprong-frames: onstuitbaar en onaantastbaar, de engine verschuift hem
   hitVan: 17, hitTot: 20,        // de speer gaat de grond in: hier raakt hij Amir
-  landFrame: 17,                 // hier plant hij zich: de klap op de grond (stof, geluid, schok, een zet voor Amir)
+  landFrame: 17,                 // hier plant hij zich: de klap op de grond (stof, geluid, schok, en een zet voor Amir als hij raakt)
   pantserVan: 3,                 // vanaf dit tell-frame zet hij door: een treffer kost hem schild maar onderbreekt de aanval niet
   mikTot: 7,                     // tot en met dit frame (net na de afzet) stuurt hij nog bij naar Amir; daarna ligt de landingsplek vast
   sprongMax: 3.0,                // verder dan zoveel Amir springt hij niet
@@ -102002,7 +102002,7 @@ const SCHB = {
   landVol: 0.9,                  // de klap bij het landen: Amirs speerstoot (music/spearthrust.mp3), dichtbij het hardst
   landShake: 0.3, landVer: 1.4,  // de schermschok bij de klap, en hoe ver weg hij nog voelbaar is (deel van W)
   landStop: 0.05,                // de hitstop op de klap: het beeld staat heel even stil
-  landDuw: 1150, landDuwR: 2.2,  // de klap duwt Amir weg (px/s dichtbij, aflopend tot nul op zoveel Amir)
+  landDuw: 1150, landDuwR: 2.2,  // raakt hij Amir, dan duwt de klap hem extra weg (px/s dichtbij, aflopend tot nul op zoveel Amir); mist hij, dan niet
   schild: 3,                     // treffers die het schild opvangt
   invHit: 0.3,                   // even met rust na een schildtreffer
   raakStop: 0.05, breekStop: 0.1, // de hitstop op een schildtreffer, en op de breuk en de doodklap
@@ -102241,8 +102241,9 @@ function schbSplinters(s, n){                      // houtsnippers van het doorn
   wielSplinters(s.x, (s.base || 0) + 0.42 * CHAR_H, playerX() < s.x ? 1 : -1, n, s.lw && lwSnipperLijst());   // een lijfwacht: leer (JOY)
 }
 // de klap als hij uit de sprong op de grond plant: stofwolken rond zijn voeten, een grondgeluid (zoals
-// de stamp van de kooiman) en een zet die Amir een stukje naar achter duwt als hij dichtbij staat. Eén keer
-// per aanval (s.landed). Puur een zet, geen schade: de echte treffer zit al in de hit-frames (hurtPlayer).
+// de stamp van de kooiman) en, alleen als zijn speer Amir net raakte (s.geraaktAmir, ook op zijn schild), een extra zet
+// naar achter. Eén keer per aanval (s.landed). Mist hij, dan blijft Amir staan: die zet reikte tot 2,2 Amir en schoof je
+// midden in je eigen steek naar achter, zonder schade en zonder dat hij je raakte (Tom, 1-1-2027).
 function schbLand(s, scale){
   const vloer = s.base || 0, zS = schbScale();
   steenStof(s.x - 90 * zS, s.x + 90 * zS, vloer, 1.3, vloer + 70);      // een brede stofwolk onder zijn voeten
@@ -102252,7 +102253,7 @@ function schbLand(s, scale){
   shake = Math.max(shake, SCHB.landShake * nabij);
   if (nabij > 0.3) hitstop = Math.max(hitstop, SCHB.landStop);         // het beeld staat heel even stil op de klap
   const dichtbij = 1 - Math.abs(playerX() - s.x) / (SCHB.landDuwR * CHAR_H * scale);
-  if (!dead && !godMode && !woedeAan() && kooiZelfdeHoogte(s) && dichtbij > 0){
+  if (s.geraaktAmir && !dead && !godMode && !woedeAan() && kooiZelfdeHoogte(s) && dichtbij > 0){
     const duw = (s.x < playerX() ? 1 : -1) * SCHB.landDuw * Math.sqrt(dichtbij);   // bij hem vandaan, dichtbij harder
     if (Math.abs(duw) > Math.abs(knock)) knock = duw;                  // nooit zwakker dan een al lopende terugstoot
   }
