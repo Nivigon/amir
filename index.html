@@ -67976,11 +67976,13 @@ function buitRestStap(){
   const in_ = wcNu() ? x => x >= wcP().grens || binnenBij(x) : rmNu() ? x => x <= rmGrens() || binnenBij(x) : () => true;
   if (!pvp.spelers.every(p => { const x = p === pvp.mij ? world : pvpAnderNu(p) ? pvpAnderNu(p).x : null; return x != null && in_(x); })) return;
   C.restWeg = true;
-  for (const k of kisten) if (k.loot && k.gegeven && !k.weg && !k.mpLeeg) kistLeegMeld(k);
+  for (const k of kisten) if (k.loot && !k.loot.joy && k.gegeven && !k.weg && !k.mpLeeg) kistLeegMeld(k);   // het hoofd van Joyembe blijft liggen: daar hangt de beloning aan (MIS)
   for (const t of losTassen.filter(t => t.d && t.d.rest)){ losTasWeg(t.id); pvpZend({ t: 'ltasPak', id: t.id }); }
 }
 function kistLeegMeld(k){ k.mpLeeg = true; pvpZend({ t: 'kistLeeg', i: k.id }); }
-function buitNietLeeg(){ return kisten.some(k => k.loot && !k.weg && !buitLeeg(k)); }
+// het kistje van Joyembe telt niet mee zolang de koper weg is: alleen hij kan het hoofd pakken, en het blijft staan voor als hij terugkomt
+function buitNogVol(){ return kisten.find(k => k.loot && !k.weg && !buitLeeg(k) && !(k.loot.p != null && pvp && !pvp.spelers.includes(k.loot.p))); }
+function buitNietLeeg(){ return !!buitNogVol(); }
 // moet de winkel op de kist wachten? Alleen als het team er in een keer heen gaat (de arena): loop je er zelf heen, dan kun je nog bij de kist (buitRestStap)
 function buitWacht(){ return !wcKaart() && !rmKaart() && buitNietLeeg(); }
 // een nieuwe ronde: een open baaskist die nog niet leeg is gaat dicht (true als er een dichtging)
@@ -68057,7 +68059,7 @@ function kistStandIn(L){
 }
 // de vakken van de kist, in vaste volgorde (de index is ook de naam in de Co-op-berichten)
 function buitInhoud(L){
-  if (L.joy) return [{ s: 'hoofd', weg: false }];     // het kistje van Joyembe: alleen zijn hoofd (MIS)
+  if (L.joy) return [{ s: 'hoofd', p: L.p, weg: false }];   // het kistje van Joyembe: alleen zijn hoofd (MIS); p: in Co-op alleen voor wie de missie kocht
   const v = [{ s: 'kalebas', n: L.kalebas }];
   if (L.ward) v.unshift({ s: 'ward', v: L.ward });    // een amulet (WARD) in plaats van het ding
   else if (L.item) v.unshift({ s: 'item', k: L.item });   // het ding van Kivuli zit er niet altijd in (BUIT.item)
@@ -68081,7 +68083,7 @@ function buitIcoon(x){ return x.s === 'hoofd' ? MIS.hoofdImg : x.s === 'stuk' ? 
 // mag deze speler (p, of ik) dit vak pakken? De bijl alleen met de stokken
 // een tas alleen wie die of een grotere nog niet heeft; dat weet alleen de speler zelf, dus de host laat een gast toe (die keek al)
 function buitMag(x, p){ return !x.weg && (x.s !== 'stuk' || (lrolAan() ? kbStukIemand(x.v) : kbStukWil(p, x.v))) && (x.s !== 'speer' || buitSpeerWil(p)) && (x.s !== 'bijl' || (mpCoopAan() ? mpStokVechter(p) : stokAan()))
-  && (x.s !== 'tas' || (pvp && p !== pvp.mij) || tasKanVinden(x.v)); }   // een amulet mag altijd: past het niet, dan zegt buitPak het, of in Co-op ligt het bij je voeten (wardKrijg)
+  && (x.s !== 'hoofd' || x.p == null || p === x.p) && (x.s !== 'tas' || (pvp && p !== pvp.mij) || tasKanVinden(x.v)); }   // een amulet mag altijd: past het niet, dan zegt buitPak het, of in Co-op ligt het bij je voeten (wardKrijg)
 // hoeveel plekken in de tas dit vak eerst vrij wil: een ding van Kivuli een. Een kalebas mag altijd: wat niet past valt
 // voor de kist op de grond (losKalebasVal). Het hoofd van Joyembe past alleen in een tas met een vrije plek
 function buitPlek(x){ return x.s === 'item' || x.s === 'hoofd' || (x.s === 'ward' && !lrolAan()) ? 1 : 0; }
@@ -68107,7 +68109,7 @@ function buitPak(k, j){
   const x = k.inhoud[j]; if (!x || x.weg) return;
   if (k.zak){ misZakPak(k, j); return; }             // de Mystery Bag (MIS): alleen van mij
   if (x.s === 'brief'){ buitBriefLees(k, x); return; }   // het briefje: alleen lezen, het blijft in de kist
-  if (!buitMag(x, pvp ? pvp.mij : 0)){ buitUISchud(j, x.s === 'speer' ? buitSpeerNee(pvp ? pvp.mij : 0) : x.s === 'bijl' ? BUIT.bijlTekst.nee : x.s === 'tas' ? tasHebTekst(x.v) : x.s === 'stuk' ? kbStukNee(pvp ? pvp.mij : 0, x.v) : ''); return; }
+  if (!buitMag(x, pvp ? pvp.mij : 0)){ buitUISchud(j, x.s === 'speer' ? buitSpeerNee(pvp ? pvp.mij : 0) : x.s === 'bijl' ? BUIT.bijlTekst.nee : x.s === 'tas' ? tasHebTekst(x.v) : x.s === 'stuk' ? kbStukNee(pvp ? pvp.mij : 0, x.v) : x.s === 'hoofd' ? misHoofdNee(x) : ''); return; }
   if (invGebruikt() + buitPlek(x) > invMax()){ buitUISchud(j, 'Bag full'); return; }   // de tas gaat niet over zijn maat (TAS)
   if (mpCoopAan()){ const i = k.id; if (pvp.host) mpcKistPak(i, j, pvp.mij); else pvpZendAan(0, { t: 'kistPak', i, j }); return; }
   x.weg = true; buitGeef(x, k); buitUIToon();
@@ -69658,18 +69660,32 @@ function misGoud(n){
   else if (goudTelt()){ goud += n; goudOnderweg += n; goudVlieg({ x: world, base: ph }, n); goudHud(); }
 }
 // ---- winnen en verliezen ----
-// s: Joyembe zelf. Dan laat hij een kistje achter met zijn hoofd, dat je bij Jeradi inlevert (Tom, 01-01-2027). Nu in Joyembe: Test 1 en de
-// sandbox; Survival en Co-op (misUitVan) geven geen s mee en gaan nog zonder hoofd
-function misGelukt(s){
-  if (!['lezen', 'melding', 'actief'].includes(misS.fase)) return;
+// Joyembe laat een kistje achter met zijn hoofd, dat je bij Jeradi inlevert (Tom, 01-01-2027). Overal: Joyembe: Test 1, de sandbox, Survival en Co-op
+function misGelukt(){
+  if (!['lezen', 'melding', 'actief'].includes(misS.fase)) return false;
   misVensterSluit(true); misMeldingWeg();
-  if (s){
-    misS.fase = 'hoofd'; misS.nieuw = true; misBanner('Joyembe is dead', 'Take his head from the small chest');
-    buitKistZet({ x: Math.round(s.x + (Math.sign(playerX() - s.x) || 1) * MIS.hoofdOpzij * joyA()), h: s.base || 0, loot: { joy: 1, goud: 0 } }, false);
-    return;
-  }
-  misS.fase = 'gelukt'; misS.nieuw = true; misBanner('Mission complete', 'Return to Jeradi for your Mystery Bag');
+  misS.fase = 'hoofd'; misS.nieuw = true; misBanner('Joyembe is dead', 'Take his head from the small chest');
+  return true;
 }
+// het kistje bij zijn lijk; p: in Co-op alleen voor deze speler (de koper), en de host zet het bij iedereen neer
+function misKistje(s, p){
+  const q = misKistPlek(s), loot = { joy: 1, goud: 0 }; if (p != null) loot.p = p;
+  return buitKistZet({ x: q.x, h: q.h, loot }, p != null);
+}
+// een plek op vaste vloer: naast zijn lijk naar jou toe, anders aan de andere kant of waar hij ligt. Viel hij in een ravijn, dan op de dichtstbijzijnde rand
+function misKistPlek(s){
+  const A = joyA(), b = (s.ravijnVal ? s.ravijnVal.b0 : s.base) || 0, kant = Math.sign(playerX() - s.x) || 1, naast = MIS.hoofdOpzij;
+  const vloer = x => x < endWall() + A * 0.5 || x > cliffAt().wall - A * 0.5 || gatOp(x, b) ? null : vloerBij(x, b + 1);
+  const plat = x => { const v = vloer(x); return v != null && [-0.3, 0.3].every(d => { const w = vloer(x + d * A); return w != null && Math.abs(w - v) < 8; }); };   // het hele kistje staat
+  for (const gelijk of [true, false]) for (const d of [naast, -naast, 0, 1.5, -1.5, 2.5, -2.5, 4, -4, 6, -6, 9, -9]){
+    const x = Math.round(s.x + kant * d * A);
+    if (plat(x) && (!gelijk || Math.abs(vloer(x) - b) < 8)) return { x, h: vloer(x) };
+  }
+  return { x: Math.round(s.x), h: b };
+}
+// staat er nog een kistje met een hoofd dat niemand pakte?
+function misKistjeStaat(){ return kisten.some(k => k.loot && k.loot.joy && !k.weg && !k.mpLeeg && k.inhoud.some(x => !x.weg)); }
+function misHoofdNee(x){ return 'Only for ' + (mpSpelerNoem(x.p) || 'your teammate'); }   // in Co-op: het hoofd is van wie de missie kocht
 // zijn hoofd zit in je tas (buitGeef; een volle tas houdt buitPak tegen)
 function misHoofdKrijg(){
   buitZet('hoofd'); nieuwGevonden('hoofd'); invHud(); playHppotionPickupSound();
@@ -69684,7 +69700,12 @@ function misMislukt(waarom){                         // waarom: de regel eronder
 // elk beeld van het spel (loop): hij komt, de dood, het einde van het testlevel
 function misStap(dt){
   if (buitUI && buitUI.zak && (dead || !running)) buitUIDicht();
-  if (misCoop()){ if (misS.m && misS.m.t > MIS.meldMax) misMeldingWeg(); return; }   // de host laat hem komen (misRonde); dood zijn is geen mislukking zolang je teamgenoten staan
+  if (misCoop()){
+    if (misS.m && misS.m.t > MIS.meldMax) misMeldingWeg();
+    misS.kistWegT = misS.fase === 'hoofd' && !misKistjeStaat() ? (misS.kistWegT || 0) + dt : 0;   // is het kistje er niet meer (een andere kaart, of ik was weg), dan gelooft Jeradi je zo
+    if (misS.kistWegT > 3){ misS.fase = 'gelukt'; misS.nieuw = true; }
+    return;
+  }   // de host laat hem komen (misRonde); dood zijn is geen mislukking zolang je teamgenoten staan
   if (level && level.joyMuur && !sandbox && !pvp){ joyTestStap(dt); return; }
   if (!misTest()) return;
   if (dead){ misMislukt(MIS.waarom.dood); return; }
@@ -69914,6 +69935,7 @@ function misJoyDood(s){
   M.st = d === M.p ? 'gelukt' : 'mislukt'; M.d = d; if (M.st === 'gelukt') M.open = pvp.spelers.slice();
   const naam = mpSpelerNoem(d) || 'Someone else';
   pvpZend({ t: 'misUit', i: M.i, w: M.p, d, naam }); misUitVan(M.i, M.p, d, naam);
+  if (M.st === 'gelukt') misKistje(s, M.p);          // het kistje met zijn hoofd, voor de koper
 }
 // bij iedereen: hoe het afliep
 function misUitVan(i, p, d, naam){
@@ -70140,7 +70162,7 @@ function joyStap(s, dt, gap, naarJe, plats, cliff){
 }
 // vanuit banDoodTel: de laatste klap is van jou
 // (in het testlevel altijd; in Survival en Co-op zoekt de host uit van wie hij was, misJoyDood)
-function joyDood(s){ joyRosaOp(s); if (mpCoopAan()) misJoyDood(s); else misGelukt(s); }
+function joyDood(s){ joyRosaOp(s); if (mpCoopAan()) misJoyDood(s); else if (misGelukt()) misKistje(s); }
 // bij een gast in Co-op, elk beeld: de host denkt, maar zijn raaf en zijn sjaal rekent ieder zelf (ze gaan niet over de lijn, mpcVeld)
 function joyGastStap(dt){
   for (const s of bandieten) if (s.joy){
@@ -70558,7 +70580,7 @@ function sbJoyembe(wat){
   else if (wat === 'venster') misVenster();
   else if (wat === 'melding'){ misS.fase = 'melding'; misS.v = null; misMeld(MIS.meldTitel, MIS.meldTekst); }
   else if (wat === 'jeradi'){ misS.fase = 'geen'; sbJeradi('zet'); }
-  else if (wat === 'gelukt'){ misS.fase = 'actief'; misGelukt(); }
+  else if (wat === 'gelukt'){ misS.fase = 'actief'; misGelukt(); misKistje({ x: playerX() - 2 * A, base: ph }); }
   else if (wat === 'mislukt'){ misS.fase = 'actief'; misMislukt(MIS.waarom.dood); }
   else if (wat === 'ander'){ misS.fase = 'actief'; misMislukt(MIS.waarom.ander('Bhubesi')); }
   else if (wat.startsWith('hulp')){                  // een teamgenoot van Bhubesi: de melding, gelukt of mislukt, en samen met een eigen missie
@@ -79819,7 +79841,7 @@ function arnHostStap(dt){
     if (lv && A.r < arnTot() && !A.gezegd && A.t >= 3.8){ A.gezegd = true; mpcBanner('Round ' + (C.ronde + 1) + ' in ' + Math.max(1, Math.round(pauze - A.t)) + ' s', 2); }
     if (A.r < arnTot() && A.t >= pauze){ if (!arnWapWacht(A, dt)) arnRondeZend(A.r + 1); }
     else if (A.r >= arnTot() && A.t >= ARN_COOP.uitNa){
-      if (lv && buitNietLeeg()){ if (!C.kistWacht){ C.kistWacht = true; mpcBanner('Empty ' + buitKistNaam(kisten.find(k => k.loot && !k.weg && !buitLeeg(k))) + ' first', 2.5); } return; }   // eerst de baaskist leeg (BUIT)
+      if (lv && buitNietLeeg()){ if (!C.kistWacht){ C.kistWacht = true; mpcBanner('Empty ' + buitKistNaam(buitNogVol()) + ' first', 2.5); } return; }   // eerst de baaskist leeg (BUIT)
       C.kistWacht = false;
       const g = mpcWinkelGeheimKans(), kv = kivBesluit();
       pvp.coop.kt = kvoorTrek(); pvpZend({ t: 'arnUit', g, kv, kt: pvp.coop.kt ? 1 : 0 }); arnUit(g, kv);   // kt: de kelder (KVOOR)
@@ -129878,7 +129900,7 @@ function buitRolStart(k, p){
 }
 function mpcKistPak(i, j, p){
   const k = kistVan(i), x = k && k.inhoud && k.inhoud[j]; if (!x || x.s === 'brief') return;   // het briefje pakt niemand
-  if (!buitMag(x, p)){ if (p === pvp.mij) buitUISchud(j, x.weg ? 'Taken' : x.s === 'tas' ? tasHebTekst(x.v) : x.s === 'speer' ? buitSpeerNee(p) : x.s === 'stuk' ? kbStukNee(p, x.v) : BUIT.bijlTekst.nee); else pvpZendAan(p, { t: 'kistPakNee', i, j }); return; }
+  if (!buitMag(x, p)){ if (p === pvp.mij) buitUISchud(j, x.weg ? 'Taken' : x.s === 'tas' ? tasHebTekst(x.v) : x.s === 'speer' ? buitSpeerNee(p) : x.s === 'stuk' ? kbStukNee(p, x.v) : x.s === 'hoofd' ? misHoofdNee(x) : BUIT.bijlTekst.nee); else pvpZendAan(p, { t: 'kistPakNee', i, j }); return; }
   const w = buitRolDing(x), rol = !!(w && lrolStart(w, k.x, k.h, p, true));   // zou al gerold zijn bij het openen (buitRolStart); hier voor wie er later pas een kan gebruiken
   pvpZend({ t: 'kistPakt', i, j, p, rol: rol ? 1 : 0 });
   mpcKistPakt(i, j, p, rol);
@@ -130002,7 +130024,7 @@ function mpcHostStap(dt){
   if (C.fase === 'naarWinkel'){                       // nog even op straat, dan allemaal naar de winkel
     C.klok -= dt;
     if (C.klok <= 0 && buitWacht()){                  // eerst de baaskist leeg, dan pas naar Duka (BUIT)
-      if (!C.kistWacht){ C.kistWacht = true; mpcBanner('Empty ' + buitKistNaam(kisten.find(k => k.loot && !k.weg && !buitLeeg(k))) + ' first', 2.5); }
+      if (!C.kistWacht){ C.kistWacht = true; mpcBanner('Empty ' + buitKistNaam(buitNogVol()) + ' first', 2.5); }
       C.klok = 0.5; return;
     }
     if (C.klok <= 0){

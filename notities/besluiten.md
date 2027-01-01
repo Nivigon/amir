@@ -5,7 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
-| 1-1-2027 | Het hoofd van Joyembe komt uit een eigen kistje met een raaf op het slot, zo groot als de kist van N'dondo. Het hoofd zelf is alleen een icoon in een itemvak: van opzij, met een gescheurde doek en een stuk ruggengraat, geschilderd in de stijl van onze items | Keuze van Tom uit drie ontwerpen; hij vond de eerste, kleinere maat te klein | `KIST.joy`, notities/joyembe.md |
+| 1-1-2027 | Het hoofd van Joyembe komt uit een eigen kistje met een raaf op het slot, zo groot als de kist van N'dondo. Het hoofd zelf is alleen een icoon in een itemvak: van opzij, met een gescheurde doek en een stuk ruggengraat, geschilderd in de stijl van onze items | Keuze van Tom uit drie ontwerpen; hij vond de eerste, kleinere maat te klein. Eerst ook in Survival en Co-op bouwen, dan pas live | `KIST.joy`, notities/joyembe.md |
 | 1-1-2027 | De fakkelslag raakt een ton tot 0,9 Amir boven zijn voeten, dus ook een ton op een dierkooi | Tom: "de animatie raakt hem dan zou hij toch ook te raken moeten zijn" | `VS.tonOp`, `vsKlapStap` |
 | 1-1-2027 | Bij het doek van Duka werkt E overal waar Amir ervoor staat zoals je het ziet, en nog terwijl Duka zich omdraait | Tom stond midden voor het doek en kwam niet binnen: E rekende met de looplijn, het doek hangt dieper | `kwDoekRand`, `notities/kamers.md` |
 | 1-1-2027 | Op de onderste treden van de trap in Kofara staat Amir met zijn voeten in beeld | Tom: "die voeten zien er raar uit op de trap" | `kmWang`, `kwTrede` |

@@ -126,20 +126,24 @@ Nog niet in Survival, Co-op, Test 1 en de sandbox: Tom probeert het eerst. Akkoo
 
 ## Het kistje met zijn hoofd (`KIST.joy`, `misHoofdKrijg`)
 
-Sinds 1-1-2027, nu alleen in Joyembe: Test 1 en de sandbox; in Survival en Co-op gaat de missie nog zonder hoofd.
+Sinds 1-1-2027, overal waar de missie is: Joyembe: Test 1, de sandbox, Survival en Co-op.
 
 - Het kistje (raaf op het slot) is zo groot als de kist van N'dondo (`KIST.joy.breed`) en gaat open met E, met hetzelfde buitvenster als de andere
   kisten. Er zit geen goud in, alleen het hoofd (`buitInhoud`, soort `hoofd`).
 - Het hoofd (`INV_DING.hoofd`) kost een plek in de tas: is die vol, dan staat er "Bag full" en blijft het liggen. Je kunt het niet laten vallen
   (`invVast`), het blijft na je dood (`invDoodNiet`) en Jeradi neemt het in bij de beloning (`misZakGeef`).
+- De plek (`misKistPlek`): naast zijn lijk naar jou toe, op vaste vloer op dezelfde hoogte; kan dat niet, dan aan de andere kant of een stukje verder. Viel hij in
+  een ravijn, dan op de dichtstbijzijnde rand.
+- In Co-op zet de host hem bij iedereen neer (`misKistje`, bericht `kistNieuw`, `loot.p` is de koper). Iedereen kan het kistje openen, maar alleen de koper kan het
+  hoofd pakken (`buitMag`); een ander leest "Only for" en zijn naam. De 15 goud van de helpers hangt er niet van af.
+- Het kistje blijft staan als het team naar de winkel loopt (`buitRestStap` slaat het over). In de arena wacht de winkel erop, net als op een baaskist, maar niet
+  als de koper weg is (`buitNogVol`). Wie na een refresh terugkomt ziet het weer (`kistStandIn`). Is het er echt niet meer, dan telt de missie na 3 tellen zonder hoofd (`misStap`).
 - Hij staat voor alles behalve Amir: `drawKisten` krijgt een tweede aanroep met `voor = true`, vlak voor `amirTekenNu`. `tools/docscheck.py` kent die.
 - Beelden: `design/kist_joyembe/`, uit `bron/` geknipt met `tools/kist_joyembe_knip.py`. Het hoofd is alleen een icoon in
   een itemvak (Tom, 1-1-2027), in de wereld zie je het niet: `tools/joyembe_hoofd.py` maakt het uit `items/missie/bron/`, van opzij met een
   gescheurde, bebloede doek en een stuk ruggengraat (keuze B). Grok weigert een afgehakt hoofd; bloed en bot komen uit het script.
 
 ## Nog te doen
-
-- **Het kistje met het hoofd** ook in Survival en Co-op, na akkoord van Tom op Test 1.
 
 - **De Ring of Ravens**: in Test 2 een zeldzame drop van Joyembe (`joyRingStap`, `notities/ring-of-ravens.md`), niet uit de zak. Nog te doen in Survival en Co-op, met de echte kans.
 - **De bewaking overal**: na akkoord van Tom op Test 2 ook in Survival en Co-op. Woede als zijn wachten dood zijn hoeft niet (Tom).
@@ -162,7 +166,7 @@ Survival, `misAan()` is een van beide.
   die ronde zeker zou komen schuift door via `C.eliteWacht`. Op Ishmul komt er dan ook geen karavaan. Op The Heist komt hij zodra het konvooi alarm slaat.
   Hij komt aanlopen van de rand die het verst van alle spelers ligt. Staat er bij elke rand iemand (binnen `MIS.coop.ver` Amir) of is de map lang (`K.nabij`), dan uit de verste benedendeur. De ronde eindigt pas als hij dood is.
 - **Levens** (`misHp`): 6 in ronde 6, een erbij per drie rondes, hooguit 9. In het testlevel en de sandbox 6 (`JOY.hp`).
-- **De laatste klap** (`misJoyDood`, host): `mkDoor`, anders wie hem het laatst raakte (`mkP`: gif, of een val na een klap). Was het de koper, dan gelukt. Was het een ander, dan
+- **De laatste klap** (`misJoyDood`, host): `mkDoor`, anders wie hem het laatst raakte (`mkP`: gif, of een val na een klap). Was het de koper, dan gelukt: zijn kistje verschijnt, en met het hoofd in de tas kan hij naar Jeradi (fase `hoofd`, dan `gelukt`). Was het een ander, dan
   mislukt met diens naam. Heeft niemand hem geraakt, dan telt het als gelukt. Zelf neergaan is hier geen mislukking: je kunt weer opstaan.
 - **Teamgenoten** krijgen de missie als hulp (`misS.hulp`): de zijmelding, een regel in het questlog, en als het lukt 15 goud bij Jeradi (`MIS.coop.hulp`). Ieder haalt zijn eigen deel.
 - **Ophalen** (`misHaal`): E bij Jeradi geeft eerst de beloning (wolkje Reward), de volgende E opent zijn kistje. Zolang er voor iemand iets ligt komt hij elk bezoek (`misJerMoet` in
