@@ -2585,26 +2585,38 @@ async function dcProef(R){
     meld(Math.abs(kant[0] - kant[1]) <= 2 && kant[2], 'even vaak links (uit het rotshol) als rechts (uit een kooi): ' + kant);
     meld(await H.page.evaluate(() => dyeSpawn({ k: 'bandiet' }) === null), 'een mens komt uit de deuren');
   }
-  // Kivuli bij de poort (VHP): de nieuwe kelder staat nog niet in Co-op, dus hier even aangezet. Alleen wie het hek zag zakken mag ernaar vragen
+  // Wie is waar (VHB) en Kivuli bij de poort (VHP): de host beslist, de gasten zien hetzelfde, en de klok van de gesprekken loopt gelijk. Alleen wie het hek zag zakken mag ernaar vragen
+  const open = async P => { await H.page.evaluate(P => { VHB.vast = { j: '', l: '', w: '', p: 0, ...P }; Object.assign(pvp.regels.coop, { kivuli: P.k ? 4 : 0, kivVaak: 1 }); const C = pvp.coop; C.rij = []; C.fase = 'golf'; C.klok = 0; C.ronde = pvp.regels.coop.winkelNa; for (const q of MPC_LIJSTEN) mpcZet(q, []); }, P);
+    for (const r of R) meld(await tot(r.page, P => vhb && pvp.coop.inWinkel && vhb.j === P.j && vhb.l === P.l && !!vhb.k === !!P.k && kiv.aan === !!P.k, { j: '', l: '', k: 0, ...P }, 20000), r.wie + ': het plan ' + JSON.stringify(P)); };
+  const dicht = async () => { await H.page.evaluate(() => { pvp.coop.ronde = 0; pvpZend({ t: 'winkelUit' }); }); for (const r of R) await r.page.evaluate(() => { stadTrapFade = null; world = vhX(-8); ph = 0; mpcWinkelUit(); }); await wacht(900); for (const r of R) meld(await tot(r.page, () => !vhb && !jasusis.some(s => s.jal) && !vhnS.poort, null, 6000), r.wie + ': de winkel dicht, iedereen weg'); };
+  if (doe('plan')){
+    await open({ k: 1, j: 'kelder', l: 'kelder' }); await zet(G, 7, 'kelder');
+    for (const r of R) meld(await tot(r.page, () => vhb.s > 0, null, 4000), r.wie + ': de gast gaat de kelder in, de klok loopt bij iedereen');
+    await wacht(6000); await zet(H, 8, 'kelder'); await wacht(4500);
+    const a = await Promise.all(R.map(r => r.page.evaluate(() => ({ s: +(vhb.s + (performance.now() - vhb.nu) / 1000).toFixed(1), nu: Date.now(), t: +vhnS.t.toFixed(1), x: vhnS.jal && +vhnS.jal.x.toFixed(2), jer: jer.plek, kiv: +vhkA(kiv.x).toFixed(2) })))); meld(Math.abs(a[0].s - a[1].s - (a[0].nu - a[1].nu) / 1000) < 0.8 && a.every(q => q.t > 0 && q.jer === 'dc'), 'dezelfde ronde op hetzelfde moment ' + JSON.stringify(a));
+    for (const r of R) await schiet(r, 'samen_' + r.wie, 100);
+    await dicht(); await open({ j: 'hof', l: 'hof' });
+    meld(await tot(G.page, () => jer.plek === 'vh' && jasusis.some(s => s.jal && s.set), null, 6000), 'de gast ziet Jeradi en Jalusi in de hof'); await wacht(3000);
+    const b = await Promise.all(R.map(r => r.page.evaluate(() => [vhA(jer.x), vhA(jasusis.find(s => s.jal).x)].map(x => +x.toFixed(1))))); meld(Math.abs(b[0][0] - b[1][0]) < 0.8 && Math.abs(b[0][1] - b[1][1]) < 0.5, 'op dezelfde plek ' + JSON.stringify(b)); await zet(G, b[1][0] > 9 ? b[1][0] - 2 : b[1][0] + 2, 'hof'); await schiet(G, 'hof_gast', 900);
+    await dicht(); await open({ l: 'winkel', w: 'duka' }); meld(await tot(G.page, () => jasusis.some(s => s.jal && binnenBij(s.x) && binnenBij(s.x).winkel), null, 6000), 'de gast: Jalusi staat in de winkel van Duka'); await dicht();
+  }
   if (doe('poort')){
-    for (const r of R) await r.page.evaluate(() => { level.verfhof.nieuweKelder = true; vhnLaad(); vhpLaad(); vhnBegin(); });
-    for (const r of R) meld(await tot(r.page, () => vhpKlaar(), null, 30000), r.wie + ': de beelden zijn geladen');
-    const stand = r => r.page.evaluate(() => { const P = vhnS.poort; if (!P) return null; const t = P.t; P.t = Math.max(t, 20); vhpPraat(); const menu = praatKeusOpties.map(o => o.naam).join(', '); praatKeusDicht(); P.t = t; return { t: +t.toFixed(1), gezien: P.gezien, menu }; });
+    const stand = r => r.page.evaluate(() => { const P = vhnS.poort; if (!P) return null; const t = P.t; P.t = Math.max(t, 20); vhpPraat(); const menu = praatKeusAan ? praatKeusOpties.map(o => o.naam).join(', ') : winkelUIAan ? 'winkel' : ''; praatKeusDicht(); if (winkelUIAan) winkelUIDicht(); P.t = t; return { t: +t.toFixed(1), gezien: P.gezien, menu }; });
     for (const [eerst, later] of [[H, G], [G, H]]){
-      for (const r of R){ await r.page.evaluate(() => { vhnBegin(); }); await zet(r, 5, 'hof'); }
-      await wacht(400);
-      await H.page.evaluate(() => { const z = vhpZak(); z.op = z.n + 1; vhpZakWeg(z); });
-      await zet(eerst, 11, 'kelder'); 
+      await open({ k: 1, j: 'hof', p: 1 }); for (const r of R){ await zet(r, 5, 'hof'); meld(await tot(r.page, () => vhpKlaar(), null, 40000), r.wie + ': de beelden zijn geladen'); }
+      await zet(eerst, 11, 'kelder');
       meld(await tot(eerst.page, () => vhnNu() && vhnS.poort && vhnS.poort.gezien, null, 5000), eerst.wie + ' komt als eerste binnen en ziet het hek zakken');
       meld(await tot(later.page, () => !!vhnS.poort && vhnS.poort.t > VHP.klap, null, 9000), later.wie + ': de scene loopt door terwijl hij nog buiten is');
       await zet(later, 11, 'kelder'); await wacht(500);
       const a = await stand(eerst), b = await stand(later);
       meld(a && a.gezien && /gate/.test(a.menu), eerst.wie + ' kan naar de poort vragen ' + JSON.stringify(a));
-      meld(b && !b.gezien && b.menu === '', later.wie + ' kwam later en krijgt de vraag niet ' + JSON.stringify(b));
+      meld(b && !b.gezien && b.menu === 'winkel', later.wie + ' kwam later en krijgt gewoon zijn winkel ' + JSON.stringify(b));
       meld(a && b && Math.abs(a.t - b.t) < 0.8, 'de scene staat bij allebei op hetzelfde moment');
+      const v = await Promise.all(R.map(r => r.page.evaluate(() => kiv.voorraad.join()))); meld(v[0] === v[1] && v[0].length > 5, 'dezelfde voorraad: ' + v[0]); await dicht();
     }
   }
   if (doe('hof')){
+    await H.page.evaluate(() => { VHB.vast = { j: 'kelder', l: '', p: 0 }; });   // Kivuli en Jeradi in de kelder, zonder Jalusi
     await G.page.evaluate(() => { dead = true; lives = 0; });   // de gast ligt dood: hij staat op bij de grens
     await H.page.evaluate(() => { Object.assign(pvp.regels.coop, { kivuli: 1, kivVaak: 1, kivDuka: 2 }); const C = pvp.coop; C.rij = []; C.fase = 'golf'; C.klok = 0; C.ronde = pvp.regels.coop.winkelNa; for (const q of MPC_LIJSTEN) mpcZet(q, []); });
     for (const r of R) meld(await tot(r.page, () => pvp.coop.wc && pvp.coop.wc.fase === 'open' && level.verfhof.open, null, 15000), r.wie + ': The Dye Court is open');
@@ -2639,11 +2651,12 @@ async function dcProef(R){
     await H.page.evaluate(() => { world = vhX(VKELDER.luik); ph = vhHofH(); onGround = true; jump = null; }); await wacht(300); await schiet(H, 'luik', 300);
     meld(await e(H) === 'in', 'E bij het luik');
     meld(await tot(H.page, () => !stadTrapFade && vhkNu(), null, 5000), 'de host is in de kelder');
-    await H.page.evaluate(() => jerKom('dc'));         // ook Jeradi (anders komt hij uit zijn eigen zak)
-    await H.page.evaluate(() => { world = vhkX(VKELDER.volk.kivuli.x) - 150; ph = vhkGrond(world); });
+    await H.page.evaluate(() => { world = vhkX(vhkPlek('kivuli')) - 150; ph = vhkGrond(world); });
     meld(await tot(H.page, () => kivKanPraat(), null, 15000), 'Kivuli staat klaar (' + await H.page.evaluate(() => kiv.fase + ' ' + kiv.anim) + ')');
-    meld(await tot(G.page, () => jer.plek === 'dc' && Math.abs(jer.x - vhkX(VKELDER.volk.jeradi.x)) < 2, null, 4000), 'gast: Jeradi staat ook in de kelder');
+    meld(await tot(G.page, () => jer.plek === 'dc' && vhkA(jer.x) > 4.2 && vhkA(jer.x) < 6.7, null, 4000), 'gast: Jeradi staat ook in de kelder');
     await schiet(H, 'kelder', 1200);
+    meld(await H.page.evaluate(() => vhnNu() && !vhnS.jal && !vhnS.poort && kiv.x === vhkX(vhkPlek('kivuli'))), 'de nieuwe kelder, met Kivuli op zijn plek, en zonder Jalusi');
+    if (shots) for (const [u, n] of [[1, 'avond'], [2, 'nacht'], [0, 'dag']]){ await H.page.evaluate(u => { vhLicht = u; world = vhkX(11.6); ph = vhkGrond(world); }, u); await schiet(H, 'kelder_' + n, 900); }
     await H.page.evaluate(() => { world = kiv.x - 60; }); await wacht(300);
     await H.page.evaluate(() => eDruk());
     meld(await tot(H.page, () => kiv.mijnUI || kiv.praat, null, 4000), 'E bij Kivuli: hij praat');
