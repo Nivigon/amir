@@ -432,6 +432,8 @@ steekafstand (`shoveDoel`, `shoveStart`, `shoveStap`, `shoveRaak`). Op verzoek v
   klap zit 0,18 s in het bestand, `geluid.start` 0,15) en mini-stofwolkjes en korrels bij de voeten van de vijand die met
   de duw meedrijven, plus een wolkje bij de voorste voet van Amir. In Co-op stuurt wie duwt `shvK` (in `MP_DOOR`), zodat
   een teamgenoot het ook hoort (zachter op afstand, stil vanaf `geluid.ver`) en ziet.
+- **De terugweg** (`SHOVE.terugStap`, `shoveTerugStap`): na de duw schuift alleen het beeld nog even naar voren, zodat Amir in drie
+  beelden terugloopt. Eerst sprong zijn voorste voet in een beeld 71 sprite-eenheden terug en leek hij teruggezet.
 - **Afkoeling** `koel` (2 s): zolang is het de korte duw. Geraakt tijdens de shove breekt hem af.
 - **De korte duw** (`SHOVE.kort`, `shoveA.kort`, `shoveDuwKort`, 26-12-2026): te dichtbij terwijl de volle duw afkoelt. Eerst
   ging de steek dan door de vijand heen, en testers vroegen waarom ze hem niet raakten. Vlug (0,42 s, raakt na 0,13 s), met

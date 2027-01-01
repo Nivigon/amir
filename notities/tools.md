@@ -304,6 +304,8 @@ schermafdrukken op vaste frames van de sprong.
 
 `node tools/steek_plek_test.js` meet per frame van de speersteek waar Amirs hoofd en voorste voet getekend staan, links en
 rechts (`STEEK_STAP`). `--oud` zonder de schuif, `--map <map>` bewaart de beelden van oud en nieuw voor een filmpje.
+`node tools/schild_landing_test.js` kijkt alleen naar zijn landing (`schbLand`): mist zijn speer, dan schuift Amir niet, ook niet
+midden in zijn eigen steek; raakt hij, dan vliegt Amir terug.
 
 ## De poorttest: tools/poorttest.js
 
