@@ -34,6 +34,9 @@ diep door zijn knieen: in de vechthouding stak hij met 1,37 niet boven Amir uit,
 **Zijn voeten (28-12-2026):** in de clips schuift hij tijdens een slag naar achteren, waardoor beide voeten zweefden. `python3 tools/nando_voeten.py` zet per beeld de
 laagste voet op de looplijn (`dy` in `nando.json`); draai hem na nieuwe beelden of een nieuwe animatie. Zijn verste voet staat in rust 0,081 Amir hoger (bij 1,5 Amir)
 (perspectief, bij de anderen zo'n 0,05). Decor begint op 0,092; `rotshol` en `grotmond` hebben daarom `sink: -0.01`.
+Staat alleen zijn verste voet nog op de grond, dan houdt hij die hoogte (`BLIJFT` in het script, 1-1-2027): eerst zette het script ook die op de looplijn, en zakte zijn hele
+lijf in een beeld (begin van de wervel, de sprong, beide doodanimaties). In tien beelden hing zijn achterste voet te hoog (eind van de kruishaal en van de wervel);
+`python3 tools/nando_been.py` haalt alleen dat been omlaag, uit de originelen in `bron/been/`. Op de naad in de kruishaal hebben drie beelden in `NAN_FIX` een eigen dy.
 
 **De stem** (ElevenLabs, daar nog "N'ondo", Congolees accent, `sounds/nando/`): Two blades. One grave. / Catch. / Too slow. / Bleed quiet., een
 pijnkreun en een laatste adem. Van elk de eerste versie, van de laatste adem de tweede.

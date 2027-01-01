@@ -29721,6 +29721,12 @@ const steunVan = halfW => halfW * PLAYER_STEUN_W / PLAYER_HALF_W;   // de steunb
 const TIP_DX = [-52,-170,-178,-200,-246,-293,-280,-279,-166,-58];
 const TIP_Y  = [199,182,119,136,132,132,126,125,24,77];
 const ATK_ACTIVE = [4,5,6,7];                      // frames where the spear can hit
+// Zo ver gaat het beeld van de steek naar voren, per frame (sprite-eenheden). In de frames zelf blijft zijn voorste voet
+// staan en zakt zijn lijf achter die voet weg, en in frame 9 staan ook zijn voeten te ver naar achteren: daardoor leek
+// Amir bij elke steek teruggezet (Tom, 1-1-2027). Met deze schuif blijft zijn hoofd op zijn plek en stapt zijn voorste
+// voet naar voren en terug. Alleen het beeld (steekStap): TIP_DX, dus het bereik, is gelijk. Nooit verder dan steekR (40),
+// dan komt de getekende punt niet voorbij de plek waar hij raakt (tools/steek_plek_test.js)
+const STEEK_STAP = [0,0,0,10,24,32,40,40,38,3];
 const SPR_W = 594, SPR_H = 301, SPR_GROUND = 297, CHAR_H = 251;
 const ATK_FPS = 18;
 
@@ -37412,6 +37418,9 @@ function steekLive(){ if (atkStok) return atkFrame >= 0 && (STOK.actief[atkStok]
 // (de y waarmee getekend wordt), zodat y + steekY() * scale ook hier de punt is
 function comboPunt(){ return COMBO.punt[atkFrame] || [COMBO.ANKER, COMBO.GROUND]; }
 function steekDX(){ if (atkStok) return stokPunt()[0] * stokMaat(atkStok); return fcRondNu() ? MPC.rond.dx * COMBO.schaal : fcBreedNu() ? FC.breed.dx * COMBO.schaal : atkCombo ? (comboPunt()[0] - COMBO.ANKER) * COMBO.schaal : atkMes ? mesPunt(Math.min(atkFrame, MES.steek.length - 1)).dx : TIP_DX[atkFrame]; }
+// de schuif van het beeld bij de gewone speersteek (STEEK_STAP); niet als de baviaan zijn speer vasthoudt, daar rekent de
+// speerbeet met de punt zonder schuif
+function steekStap(){ return atkFrame >= 0 && !atkStok && !atkCombo && !atkMes && !beetVast ? STEEK_STAP[atkFrame] || 0 : 0; }
 function steekY(){ if (atkStok) return stokPunt()[1] * stokMaat(atkStok); return fcRondNu() ? MPC.rond.y * COMBO.schaal : fcBreedNu() ? FC.breed.y * COMBO.schaal : atkCombo ? comboPunt()[1] * COMBO.schaal : atkMes ? mesPunt(Math.min(atkFrame, MES.steek.length - 1)).y : TIP_Y[atkFrame]; }
 function steekR(){ if (atkStok) return STOK.reik[atkStok] || 40; return fcRondNu() ? MPC.rond.r : fcBreedNu() ? FC.breed.r : atkCombo ? COMBO.reik : atkMes ? (mesWaarde('reik') || 34) : 40; }
 // het raakvak van de punt in x: de punt met zijn reik, en met de stokken (STOK.heel) de hele stok erbij, van Amirs midden
@@ -64277,7 +64286,7 @@ function gifHandTeken(pcx, y, groundY, scale, lift){
   if (gifHits <= 0 || dead) return;
   let x = null, py = null;
   if (atkFrame >= 0 && !atkMes){
-    const dxv = steekDX() * scale; x = pcx + (facing === 1 ? -dxv : dxv); py = y + steekY() * scale;
+    const dxv = (steekDX() - steekStap()) * scale; x = pcx + (facing === 1 ? -dxv : dxv); py = y + steekY() * scale;   // waar de punt getekend staat
   } else if (thr && thr.held && !thr.gone){
     const ts = THR_S * scale, pt = (worpSchaal() && thr.t0) ? thrSchaalFr(thr.hoek) : THR_HEAD;
     x = pcx + (thrFlip() ? THR_ANCHOR - pt.x : pt.x - THR_ANCHOR) * ts; py = groundY + lift - (THR_GROUND - pt.y) * ts;
@@ -74726,7 +74735,7 @@ const WKEL = {
   lamp: { x: 9.82, y: 2.72, b: 0.4136, h: 1.35, vlam: 1.11, zwaai: 0.085 },
   duka: { x: 10.66, bij: 0.5, E: 2.0, naar: 'duka_huis' },             // de deur: zo dichtbij is er een E, op deze hoogte
   hal: { r: 0.93, wl: 5.08, voor: 5.42, top: 2.4, l: 3.3, rr: 9.9 },   // r: zoveel schuift de achterkant mee; wl: de waterlijn achterin, voor: waar het water onder de rand verdwijnt
-  val: { x: 6.66, y: 5.30, van: 2.3, kleur: 'rgb(178,206,210)' },      // kleur: de waterval uit de haven, maar dan onder de grond
+  val: { x: 6.66, y: 5.30, van: 2.3, v0: 1.7, g: 1.9, kleur: 'rgb(178,206,210)' },      // y: waar hij neerkomt, v0 en g: zijn vaart bovenaan en hoe hij versnelt (Amir per s); kleur: het water uit de haven, maar dan onder de grond
   emmer: { x: 4.53, y: 2.2, lijn: 2.08, h: 0.54 },
   bron: [{ x: 3.28, y: 4.42, r: 3, k: [1, 0.7, 0.38], rk: '255,150,60', rs: 0.8 }, { x: 9.82, y: 4.1, r: 2.9, k: [1, 0.7, 0.38], rk: '255,165,80', rs: 0.8 },
          { x: 6.66, y: 4.9, r: 2.4, k: [0.26, 0.37, 0.39], rk: '130,210,212', rs: 0.55 }, { x: 13.3, y: 3.6, r: 3, k: [0.46, 0.44, 0.39], rk: '235,215,180', rs: 0.7 }],
@@ -74772,6 +74781,66 @@ function wkelWeb(m, x0, x1, y0, y1, b, h, dx, dy, a, n = 'web'){   // het net va
   for (let y = y0 + oy; y < y1; y += h) for (let x = x0 + ox; x < x1; x += b) if (x + b > m.l && x < m.r) ctx.drawImage(im, m.x(x), m.y(y), b * m.A + 0.5, h * m.A + 0.5);
   ctx.restore();
 }
+// ---- de waterval van de waterkelder (Tom, 01-01-2027: de eerste plons was "echt slecht geanimeerd", dit voorstel: "ja top dit werkt") ----
+// Alles uit de geschilderde clip van de haven (val_straal, val_plons), maar niet als een lus: het water valt echt en versnelt, en in de voet springen
+// losse golfjes op, krullen om en vallen terug, steeds anders (wkvH kiest per keer). Alles volgt uit de klok t, er wordt niets bijgehouden
+let wkvPlaten = null, wkvDoek = null; const wkvKl = [];
+function wkvBak(){            // de straal en de plons, in de kleur van de kelder; uit de plons gaat het stukje straal weg
+  if (wkvPlaten) return wkvPlaten; const s = wkelKleur('val_straal'), p1 = wkelKleur('val_plons'); if (!s || !p1) return null;
+  const p = document.createElement('canvas'); p.width = p1.width; p.height = p1.height; const pg = p.getContext('2d'); pg.filter = 'saturate(0.7) contrast(1.6) brightness(0.9)'; pg.drawImage(p1, 0, 0);
+  const c = document.createElement('canvas'), w = c.width = p.width, h = c.height = p.height, g = c.getContext('2d'), cb = w / 4, ch = h / 9; g.drawImage(p, 0, 0); g.globalCompositeOperation = 'destination-out';
+  for (let i = 0; i < 36; i++){ const x0 = i % 4 * cb + cb * 0.36, n = Math.round(cb * 0.30), y = (i >> 2) * ch; for (let k = 0; k < n; k++){ const r = Math.min(1, Math.min(k + 1, n - k) / 14), l = g.createLinearGradient(0, y, 0, y + 0.60 * ch); l.addColorStop(0, 'rgba(0,0,0,' + r + ')'); l.addColorStop(0.72, 'rgba(0,0,0,' + r + ')'); l.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = l; g.fillRect(x0 + k, y, 1, 0.60 * ch); } }
+  const k = document.createElement('canvas'); k.width = s.width; k.height = s.height; const q = k.getContext('2d'); q.filter = 'saturate(0.62) contrast(1.75) brightness(0.86)'; q.drawImage(s, 0, 0);
+  return (wkvPlaten = { s: k, p: c, p0: p, cb, ch });
+}
+// een laag van de val, op een eigen doek in hele beeldregels (anders zie je naden): elke regel laat het water zien dat zo lang geleden bovenaan wegviel, dus het versnelt en rekt uit
+function wkvLaag(g, R, t, x, b, beeld, tel, a, o){   // R: beeldpunten per Amir, x vanaf het midden van het doek
+  const S = wkvPlaten.s, cb = S.width / 4, ch = S.height / 6, V = WKEL.val, n = g.canvas.height, sx = beeld % 4 * cb, sy = (beeld >> 2) * ch, st = 3; g.globalAlpha = a;
+  const T = j => (-V.v0 + Math.sqrt(V.v0 * V.v0 + 2 * V.g * j / R)) / V.g;
+  for (let j = 0; j < n; j += st){ const t0 = T(j), d = (T(j + st) - t0) * tel, p = (((o + (t0 - t) * tel) % 1) + 1) % 1, u = j / n, sm = b * (1 - 0.15 * Math.min(1, u * 2.2) + 0.12 * Math.max(0, u * 5 - 4)), xx = x + 0.022 * Math.sin((t0 - t) * 6 + o * 9) * u;
+    const q = Math.min(p, 1 - d); g.drawImage(S, sx, sy + q * ch, cb, d * ch, g.canvas.width / 2 + (xx - sm / 2) * R, j, sm * R, st); }
+}
+function wkvVal(m, t, vx){
+  const R = Math.round(Math.min(260, Math.max(90, m.A * (ctx.getTransform().a || 1)))), V = WKEL.val, h = Math.round((V.y + 0.05 - V.van) * R / 3) * 3, w = Math.round(0.8 * R), c = wkvDoek || (wkvDoek = document.createElement('canvas')); if (c.width !== w || c.height !== h){ c.width = w; c.height = h; }
+  const g = c.getContext('2d'); g.globalAlpha = 1; g.clearRect(0, 0, w, h);
+  wkvLaag(g, R, t, 0.02, 0.50, 9, 2.1, 0.42, 0.2); wkvLaag(g, R, t, 0, 0.36, 0, 2.6, 1, 0); wkvLaag(g, R, t, -0.06, 0.16, 14, 3.1, 0.75, 0.5); wkvLaag(g, R, t, 0.09, 0.11, 20, 3.4, 0.7, 0.8);
+  g.globalAlpha = 1; g.globalCompositeOperation = 'source-atop'; const l = g.createLinearGradient(0, 0, 0, h); l.addColorStop(0, 'rgba(8,24,30,0.72)'); l.addColorStop(0.35, 'rgba(8,24,30,0.38)'); l.addColorStop(0.8, 'rgba(8,24,30,0.06)'); l.addColorStop(1, 'rgba(8,24,30,0)'); g.fillStyle = l; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'source-over';
+  ctx.globalAlpha = 1; ctx.drawImage(c, m.x(vx) - w / R / 2 * m.A, m.y(V.van), w / R * m.A, h / R * m.A);
+}
+// een kluit schuim uit de voet van de geschilderde plons, met een zachte rand
+function wkvKluit(i){
+  if (wkvKl[i]) return wkvKl[i]; const P = wkvPlaten, c = document.createElement('canvas'), f = (i * 5 + 2) % 36; c.width = 96; c.height = 64; const g = c.getContext('2d'); g.drawImage(P.p0, (f % 4 + 0.34 + 0.05 * (i % 3)) * P.cb, ((f >> 2) + 0.62) * P.ch, P.cb * 0.26, P.ch * 0.32, 0, 0, 96, 64);
+  g.globalCompositeOperation = 'destination-in'; g.setTransform(48, 0, 0, 32, 48, 32); const l = g.createRadialGradient(0, 0, 0.45, 0, 0, 1); l.addColorStop(0, '#000'); l.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = l; g.fillRect(-1, -1, 2, 2); return (wkvKl[i] = c);
+}
+function wkvH(i, k, n){ const s = Math.sin(i * 127.1 + k * 311.7 + n * 74.7) * 43758.5453; return s - Math.floor(s); }
+// een golfje: een helft van de geschilderde kroon, die een keer opspringt, omkrult en terugvalt. Er lopen er steeds een paar door elkaar
+function wkvGolf(m, t, vx, i, achter){
+  const P = wkvPlaten, A = m.A, d = 0.62 + 0.3 * wkvH(i, 0, 1), q = t / d + wkvH(i, 0, 2), k = Math.floor(q), u = q - k, kant = (i + k) % 2 ? 1 : -1, r = n => wkvH(i, k, n);
+  const gr = (achter ? 0.55 : 0.72) + 0.38 * r(3), h = 0.40 * gr * (0.8 + 0.7 * r(4)) * Math.sin(Math.PI * Math.pow(u, 0.62)), b = 0.52 * gr * (0.72 + 0.42 * u), y = WKEL.val.y + (achter ? -0.035 : 0.045) + 0.03 * r(5), f = Math.min(35, Math.floor(3 + 31 * u));
+  if (h < 0.015) return; const x = vx + kant * (0.02 + 0.07 * u + 0.05 * r(6)), lijn = 0.907;
+  ctx.save(); ctx.globalAlpha = achter ? 0.8 : 1; ctx.beginPath(); ctx.rect(m.x(x) - A, m.y(y) - A, 2 * A, A + 0.02 * A); ctx.clip(); ctx.translate(m.x(x), m.y(y)); ctx.scale(-kant, 1);
+  ctx.drawImage(P.p, f % 4 * P.cb, (f >> 2) * P.ch, P.cb * 0.5, P.ch * 0.96, -b * A, -h * A, b * A, h * A * 0.96 / lijn); ctx.restore();
+}
+function wkvTeken(m, t, vx){
+  if (!wkvBak()) return; const A = m.A, Y = WKEL.val.y; ctx.save();
+  // achter de val: nevel en golfjes
+  const nev = (dx, dy, r, a) => { const x = m.x(vx + dx), y = m.y(Y + dy), g = ctx.createRadialGradient(x, y, 0, x, y, r * A); g.addColorStop(0, 'rgba(150,215,214,' + a + ')'); g.addColorStop(1, 'rgba(120,195,196,0)'); ctx.fillStyle = g; ctx.fillRect(x - r * A, y - r * A, 2 * r * A, 2 * r * A); };
+  ctx.globalCompositeOperation = 'lighter'; nev(0, -0.15, 0.85, 0.16); ctx.globalCompositeOperation = 'source-over';
+  for (let i = 0; i < 4; i++) wkvGolf(m, t, vx, i + 20, true);
+  // de val zelf: een dunne sluier, het lijf, en een snelle sliert ervoor
+  wkvVal(m, t, vx);
+  // de schuimende voet: kluiten die opborrelen, naar buiten rollen en weer in het water zakken
+  const kluit = (i0, n, dy, sp = 1) => { for (let i = i0; i < i0 + n; i++){ const d = 0.42 + 0.35 * wkvH(i, 0, 11), q = t / d + wkvH(i, 0, 12), k = Math.floor(q), u = q - k, s = (wkvH(i, k, 13) * 2 - 1) * sp, bo = Math.sin(Math.PI * u), b = (0.13 + 0.12 * wkvH(i, k, 16)) * (0.5 + 0.5 * bo), h = b * 0.62, x = vx + s * (0.09 + 0.26 * u), y = Y + dy + 0.05 - 0.17 * bo * (1 - 0.75 * Math.abs(s)) * (0.5 + wkvH(i, k, 15));
+    ctx.globalAlpha = Math.min(1, bo * 2.2); ctx.save(); ctx.translate(m.x(x), m.y(y)); ctx.rotate(s * 0.5 * u); ctx.drawImage(wkvKluit(i % 9), -b / 2 * A, -h / 2 * A, b * A, h * A); ctx.restore(); } ctx.globalAlpha = 1; };
+  kluit(0, 16, 0);
+  for (let i = 0; i < 7; i++) wkvGolf(m, t, vx, i, false);
+  kluit(30, 12, 0.05); kluit(50, 12, 0.02, 0.45);
+  // druppels: een boog, uitgerekt in hun vaart, en een kringetje waar ze neerkomen
+  for (let i = 0; i < 70; i++){ const d = 0.75 + 0.25 * wkvH(i, 0, 21), q = t / d + wkvH(i, 0, 22), k = Math.floor(q), T = (q - k) * d, h = n => wkvH(i, k, n), vu = (h(23) * 2 - 1) * 0.75, vy = -(0.75 + 0.75 * h(24)) * (1 - 0.3 * Math.abs(vu)), g = 4.6, eind = -2 * vy / g, x0 = vx + vu * 0.16, y0 = Y - 0.03 + 0.1 * h(25);
+    if (T < eind){ const x = x0 + vu * T, y = y0 + vy * T + g / 2 * T * T, wy = vy + g * T, r = (0.004 + 0.0055 * h(26) * h(26)) * A; ctx.fillStyle = 'rgba(178,208,210,0.9)'; ctx.save(); ctx.translate(m.x(x), m.y(y)); ctx.rotate(Math.atan2(wy, vu)); ctx.beginPath(); ctx.ellipse(0, 0, r * (1 + 0.9 * Math.min(1.2, Math.hypot(vu, wy))), r * 0.85, 0, 0, 7); ctx.fill(); ctx.restore(); }
+    else { const w = (T - eind) / 0.35; if (w < 1){ ctx.strokeStyle = 'rgba(180,226,226,' + 0.45 * (1 - w) + ')'; ctx.lineWidth = 0.007 * A; ctx.beginPath(); ctx.ellipse(m.x(x0 + vu * eind), m.y(y0), (0.015 + 0.07 * w) * A, (0.004 + 0.016 * w) * A, 0, 0, 7); ctx.stroke(); } } }
+  ctx.restore();
+}
 function wkelWater(m, t){                            // alles achter de bogen: de hal, het water, de emmer en de waterval
   const K = WKEL, B = K.hal, V = K.val, P = K.plaat, A = m.A, wa = wkelIm('water'), cam = (m.l + m.r) / 2; if (!imgReady(wa)) return;
   const S = wa.naturalHeight / P[3], R = y => B.r + (1 - B.r) * Math.max(0, Math.min(1, (y - B.wl) / (B.voor - B.wl))), sx = (x, r) => m.x(cam + (x - cam) * r);
@@ -74798,23 +74867,7 @@ function wkelWater(m, t){                            // alles achter de bogen: d
   const E = K.emmer, em = wkelIm('emmer'); if (imgReady(em)){ const sw = 0.022 * Math.sin(t * 1.15), hb = E.h * em.naturalWidth / em.naturalHeight, ex = cam + (E.x - cam) * R(5.24);
     ctx.fillStyle = 'rgba(6,26,30,0.35)'; ctx.beginPath(); ctx.ellipse(m.x(ex) + sw * 2 * A, m.y(5.24), 0.27 * A, 0.035 * A, 0, 0, 7); ctx.fill();
     ctx.save(); ctx.translate(m.x(ex), m.y(E.y)); ctx.rotate(-sw); ctx.fillStyle = 'rgb(52,54,44)'; ctx.fillRect(-0.011 * A, 0, 0.022 * A, 2.1 * A); ctx.drawImage(em, -hb / 2 * A, E.lijn * A, hb * A, E.h * A); ctx.restore(); }
-  // de waterval: een brede sluier, de straal zelf en een smalle ernaast, met lichte slierten die meevallen
-  const im = wkelKleur('val_straal'), pl = wkelKleur('val_plons'); if (im && pl){
-    const cb = im.width / 4, ch = im.height / 6, y2 = V.y + 0.04, val = (x, b, a, o) => { const i = Math.floor(t * 14 + o) % 24, hh = b * ch / cb; ctx.globalAlpha = a; for (let y = V.van; y < y2; y += hh){ const h = Math.min(hh, y2 - y); ctx.drawImage(im, (i % 4) * cb, Math.floor(i / 4) * ch, cb, ch * h / hh, m.x(vx + x - b / 2), m.y(y), b * A, h * A + 0.5); } };
-    ctx.save(); val(0.03, 0.56, 0.4, 9); val(0, 0.38, 0.95, 0); val(-0.18, 0.12, 0.55, 15); val(0.2, 0.08, 0.4, 5);
-    ctx.globalCompositeOperation = 'lighter';
-    for (let i = 0; i < 16; i++){ const h1 = stadNachtHash(i, 7, 3, 2), h2 = stadNachtHash(i, 1, 6, 9), u = (t * (0.85 + 0.3 * h1) + h2) % 1, l = 0.22 + 0.25 * h1, y = V.van - l + (y2 - V.van + l) * u * u * 0.6 + (y2 - V.van + l) * u * 0.4, ya = Math.max(V.van, y), yb = Math.min(y2, y + l); if (yb <= ya) continue;
-      const g = ctx.createLinearGradient(0, m.y(y), 0, m.y(y + l)); g.addColorStop(0, 'rgba(200,240,238,0)'); g.addColorStop(0.7, 'rgba(200,240,238,0.34)'); g.addColorStop(1, 'rgba(200,240,238,0)'); ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.fillRect(m.x(vx + (h2 - 0.5) * 0.3), m.y(ya), (0.008 + 0.012 * h1) * A, (yb - ya) * A); }
-    ctx.restore();
-    const pb = pl.width / 4, ph_ = pl.height / 9; ctx.save();
-    for (const [x, b, a, o, v] of [[-0.05, 1.15, 0.95, 0, 12], [0.10, 0.82, 0.7, 17, 15], [-0.2, 0.55, 0.6, 29, 13]]){ const i = Math.floor(t * v + o) % 36, h = b * ph_ / pb; ctx.globalAlpha = a; ctx.drawImage(pl, (i % 4) * pb, Math.floor(i / 4) * ph_, pb, ph_, m.x(vx + x - b / 2), m.y(V.y + 0.12) - h * 0.86 * A, b * A, h * A); }
-    ctx.restore();
-  }
-  // nevel en losse druppels
-  ctx.globalCompositeOperation = 'lighter';
-  for (const [dx, dy, r, a, f] of [[0, 0, 0.75, 0.15, 0], [-0.3, -0.12, 0.5, 0.06, 2], [0.32, -0.16, 0.55, 0.06, 4]]){ const x = m.x(vx + dx + 0.05 * Math.sin(t * 0.6 + f)), y = m.y(V.y - 0.06 + dy), g = ctx.createRadialGradient(x, y, 0, x, y, r * A); g.addColorStop(0, 'rgba(150,220,218,' + a * (1 + 0.25 * Math.sin(t * 1.3 + f)) + ')'); g.addColorStop(1, 'rgba(120,200,200,0)'); ctx.fillStyle = g; ctx.fillRect(x - r * A, y - r * A, 2 * r * A, 2 * r * A); }
-  ctx.fillStyle = 'rgb(180,228,226)';
-  for (let i = 0; i < 34; i++){ const h1 = stadNachtHash(i, 4, 6, 2), h2 = stadNachtHash(i, 8, 1, 3), d = 0.5 + 0.35 * h2, u = (t / d + h1 * 7) % 1, T = u * d, y = V.y + 0.04 - (1 + 1.1 * h2) * T + 2.3 * T * T; if (y > B.voor) continue; ctx.globalAlpha = 0.65 * (1 - u * 0.6); ctx.beginPath(); ctx.arc(m.x(vx + (h1 - 0.5) * 1.5 * T), m.y(y), (0.006 + 0.006 * h2) * A, 0, 7); ctx.fill(); }
+  wkvTeken(m, t, vx);
   ctx.restore();
 }
 function wkelPlaat(n, q, m){ const im = wkelIm(n); if (imgReady(im)) ctx.drawImage(im, m.x(q[0]), m.y(q[1]), q[2] * m.A, q[3] * m.A); }
@@ -77036,10 +77089,10 @@ function nanTempoMaak(){                           // de lijsten uit nando.json 
 // zwaard er weer in gebakken door tools/nando_houw.py), en gaat hij door in zijn uitval en de haal omhoog (a). Verder: hij trekt op, remt en neemt zijn vaart mee in een slag
 // (vaart), hij draait om in plaats van te spiegelen (draai), een wissel van houding vloeit over (meng), een veeg achter het blad, en een treffer duwt hem weg (duw, ruk).
 const NAN_FIX = {
-  // [animatie waar het beeld vandaan komt, beeld, ms, hoeveel Amir hij dan vooruit is]
+  // [animatie waar het beeld vandaan komt, beeld, ms, hoeveel Amir hij dan vooruit is, zo nodig een eigen dy: op de naad tussen twee clips zakt hij dan niet in een keer]
   anims: {
     haal1: [['worpg', 'u12', 40, 0], ['worpg', 'u18', 45, 0], ['worpg', 'u21', 60, 0], ['worpg', 'u86', 36, 0], ['worpg', 'u88', 40, 0], ['worpg', 'u90', 24, 0.08], ['worpg', 'k92', 18, 0.28],
-            ['worpg', 'k93', 16, 0.5], ['worpg', 'k94', 18, 0.68], ['haal1', 'a84', 140, 0.78], ['haal1', 'a46', 40, 0.79], ['haal1', 'a82', 40, 0.8], ['haal1', 'a86', 60, 0.83],
+            ['worpg', 'k93', 16, 0.5], ['worpg', 'k94', 18, 0.68], ['haal1', 'a84', 140, 0.78, 64.5], ['haal1', 'a46', 40, 0.79, 66], ['haal1', 'a82', 40, 0.8, 67.2], ['haal1', 'a86', 60, 0.83],
             ['haal1', 'a88', 16, 0.93], ['haal1', 'a90', 16, 1.02], ['haal1', 'a92', 16, 1.12], ['haal1', 'a94', 16, 1.2], ['haal1', 'a96', 16, 1.27], ['haal1', 'a98', 24, 1.31],
             ['haal1', 'a100', 90, 1.34], ['haal1', 'a102', 40, 1.37], ['haal1', 'a104', 40, 1.39], ['haal1', 'a108', 40, 1.4], ['haal1', 'a112', 40, 1.41], ['haal1', 'a116', 60, 1.42]],
     draai: [['haal4', 'e114', 45], ['haal4', 'e108', 45], ['haal4', 'e108', 45], ['haal4', 'e114', 50]],   // op beeld draaiOp kijkt hij de andere kant op
@@ -77069,8 +77122,8 @@ let nanFixT = null;
 function nanFixAan(){ return pvp ? !!pvp.coop : !!(!sandbox && level && level.nandoFix); }   // Survival, Co-op en Test 4 (Tom, 29-12-2026)
 function nanFixMaak(){
   const per = nanData.fig / NAN.tall, uit = {}, T = nanTempoF = nanTempoF || nanTempoMaak();
-  for (const a in NAN_FIX.anims) uit[a] = NAN_FIX.anims[a].map(([van, b, ms, reis]) => {
-    const f = nanData.anims[van].find(q => q[0] === (NAN_FIX.bron[b] || b)); return [b, ms, f[2], f[3]].concat(reis == null ? [] : [-reis * per]); });
+  for (const a in NAN_FIX.anims) uit[a] = NAN_FIX.anims[a].map(([van, b, ms, reis, dy]) => {
+    const f = nanData.anims[van].find(q => q[0] === (NAN_FIX.bron[b] || b)); return [b, ms, f[2], dy == null ? f[3] : dy].concat(reis == null ? [] : [-reis * per]); });
   for (const a in NAN_FIX.ms) uit[a] = T[a].map((f, i) => { const g = f.slice(); g[1] = NAN_FIX.ms[a][i] || g[1]; return g; });
   uit.haal2y = uit.haal2x.slice(0, NAN_FIX.nog[1] + 1).concat(uit.haal2x.slice(NAN_FIX.nog[0]));
   for (const a in NAN_FIX.reis) uit[a] = uit[a].map((f, i) => { const R = NAN_FIX.reis[a], n = Math.max(1, R.findIndex(q => q[0] >= i)), [i0, x0] = R[n - 1], [i1, x1] = R[n], g = f.slice(); g[4] = -per * (x0 + (x1 - x0) * (i - i0) / (i1 - i0)); return g; });
@@ -78140,13 +78193,24 @@ function briBaasStap(s, dt){
   if (Z.uitval && s.wacht <= 0 && ad <= BRI.slaat && briBeurt(s)){ briSlaat(s, d); return; }
   if (ad > (s.wacht > 0.15 ? BRI.wacht : BRI.slaat - 0.1) * (s.anim === 'ren' ? 0.97 : 1.03)) briRen(s, s.face, dt); else briSta(s);
 }
-function briSta(s){ if (s.anim !== 'stil') briZet(s, 'stil'); }
+function briSta(s){ if (!briRem(s) && s.anim !== 'stil') briZet(s, 'stil'); }
+// Test 3: ze begint en stopt met een eigen pas (reeksen `aanzet` en `rem` in brinta2.json), in plaats van in een klap van stilstaan naar sprinten (Tom, 01-01-2027)
+function briRem(s){
+  if (!briTempo() || s.anim !== 'ren') return false;
+  const i = Math.floor(s.ren), onder = (i >= 3 && i <= 5) || (i >= 11 && i <= 13); s.face = s.renK; briStart(s, 'rem'); if (!onder) s.fr = 2; return true;   // staat haar been al voor, dan zet ze het alleen nog neer
+}
 function briRen(s, kant, dt){
-  if (s.anim !== 'ren'){ briZet(s, 'ren'); }
-  s.face = kant; const v = BRI.zet.ren * reinaAmirV();
-  if (!briStap(s, kant * v * dt)){ briSta(s); return; }
+  const zacht = briTempo();                          // geeft terug of ze vooruit kan
+  if (s.anim !== 'ren'){
+    if (zacht && reiPl && knockBlocked(s, s.x + kant * 0.3 * reinaA(), reiPl, reiCl, BRI.half * reinaA(), 80)){ briSta(s); return false; }
+    s.face = s.renK = kant; s.renT = 0; if (zacht){ briStart(s, 'aanzet'); return true; } briZet(s, 'ren');
+  }
+  if (zacht && kant !== s.renK){ briRem(s); return true; }   // de andere kant op: eerst stoppen
+  s.face = kant; s.renT += dt; const v = BRI.zet.ren * reinaAmirV() * (zacht ? Math.min(1, 0.7 + s.renT * 1.5) : 1);
+  if (!briStap(s, kant * v * dt)){ briSta(s); return false; }
   const F = briAn(briData).ren, was = Math.floor(s.ren); s.ren = (s.ren + dt / 0.05 * Math.min(1.1, Math.max(0.6, v / (4.44 * reinaA())))) % F.length;   // het beentempo volgt de weg
   if (Math.floor(s.ren) !== was && (Math.floor(s.ren) === 3 || Math.floor(s.ren) === 11)){ andreKlink('stap', 0.55); andreStof(s.x, 2, -kant * 40, 0.6, s.base); }
+  return true;
 }
 function briPauze(s){ return ndoTrek(s, 'pauzeZak', () => [...BRI.pauze]) * BRI.zet.pauze * (briSlangen(s).length ? BRI.pauzeSlang : 1) * (briTwee() && briHelft(s) ? BRI.snelRust : 1); }
 function briSlaat(s, d){ s.face = Math.sign(d) || s.face; briZet(s, 'uitval'); s.frT = 0; s.hang = ndoTrek(s, 'hangZak', () => [...(briTempo() ? BRI_TEMPO.hang : BRI.hang)]); s.rek = 1; }
@@ -78362,6 +78426,8 @@ function briBrein2(s, dt, d, ad){
     case 'geraakt': if (s.t > 0.4) briZet(s, 'stil'); return;
     case 'brand': briBrandStap(s, dt); return;
     case 'los': if (briSpeel(s, N.los, dt, 1)) briKlaar(s); return;
+    case 'aanzet': s.wacht -= dt; if (briSpeel(s, N.aanzet, dt, 1)){ briZet(s, 'ren'); s.ren = 6; } return;   // q_53 sluit aan op d_30
+    case 'rem': s.wacht -= dt; if (briSpeel(s, N.rem, dt, 1)) briZet(s, 'stil'); return;
     case 'smijt':                                  // ze draait helemaal door en kijkt daarna de andere kant op
       s.slagT = s.klok; if (briSpeel(s, N.smijt, dt, 1)){ s.x += s.face * briData2.smijtNa * A; s.face = -s.face; briStart(s, 'smijtNa'); }
       return;
@@ -78397,16 +78463,19 @@ function briBrein2(s, dt, d, ad){
   if (s.vrij || dead){ briSta(s); return; }
   s.wacht -= dt;
   s.face = kijk; const mag = s.wacht <= 0 && briBeurt(s);
-  if (s.jaag && Z.uitval && ad <= BRI.jaagVer && s.klok - s.slagT >= BRI.samen && briBeurt(s)){ briSlaat(s, d); s.jaag = false; s.jaagt = true; s.schijn = false; return; }   // de slang joeg je weg: zij stoot naar waar je landt
+  if (s.jaag && Z.uitval && ad <= BRI.jaagVer && s.klok - s.slagT >= BRI.samen && briBeurt(s)){ if (briRem(s)) return; briSlaat(s, d); s.jaag = false; s.jaagt = true; s.schijn = false; return; }   // de slang joeg je weg: zij stoot naar waar je landt
   if (mag && briWilZak(s) && ad <= BRI.gooiTot2){  // te dichtbij: ze stapt eerst even weg; blijf je aan haar plakken, dan gooit ze toch
-    if (ad >= BRI.gooiVan || s.zakWijk <= 0){ briStart(s, 'worp'); s.zakWijk = BRI.zakWijk; return; }
-    s.zakWijk -= dt; const x0 = s.x; briRen(s, -kijk, dt); if (s.x === x0) s.zakWijk = 0; return;
+    if (ad >= BRI.gooiVan || s.zakWijk <= 0){ if (briRem(s)) return; briStart(s, 'worp'); s.zakWijk = BRI.zakWijk; return; }
+    s.zakWijk -= dt; if (!briRen(s, -kijk, dt)) s.zakWijk = 0; return;
   }
   if (s.plan === 'storm' && s.wacht <= 0){         // ze neemt afstand (dat is het teken) en stormt dan
-    if (ad >= BRI.stormVan || s.wijkT <= 0 || s.vastW){ s.vastW = false; if (ad >= 2.5 && ad <= BRI.stormTot && mag){ briStart(s, 'stormTell'); s.jaag = false; return; } if (ad < 2.5) s.plan = 'uitval'; }
-    else { s.wijkT -= dt; const x0 = s.x; briRen(s, -kijk, dt); s.vastW = s.x === x0; return; }
+    if (ad >= BRI.stormVan - (s.anim === 'ren' ? 0 : 0.4) || s.wijkT <= 0 || s.vastW){ s.vastW = false; if (ad >= 2.5 && ad <= BRI.stormTot && mag){ if (briRem(s)) return; briStart(s, 'stormTell'); s.jaag = false; return; } if (ad < 2.5) s.plan = 'uitval'; else if (ad <= BRI.stormTot){ briSta(s); return; } }   // nog niet aan de beurt: blijven staan. Zonder dit draaide ze elk beeld heen en weer
+    else { s.wijkT -= dt; s.vastW = !briRen(s, -kijk, dt); return; }
   }
-  if (Z.uitval && mag && ad <= BRI.slaat){ briSlaat(s, d); s.jaag = s.jaagt = false; s.schijn = !!Z.schijn && (briDuel(s) ? ndoKans(s, 'schijnDuel', 2, 5) : ndoKans(s, 'schijnZak', 1, 4)); return; }
+  if (Z.uitval && mag && ad <= BRI.slaat + (briTempo() && s.anim !== 'ren' ? 0.3 : 0)){ if (briRem(s)) return; briSlaat(s, d); s.jaag = false; s.jaagt = ad > BRI.slaat; s.schijn = !!Z.schijn && (briDuel(s) ? ndoKans(s, 'schijnDuel', 2, 5) : ndoKans(s, 'schijnZak', 1, 4)); return; }
+  if (briTempo()){                                 // geen korte sprintjes van een paar beelden: ze begint pas als het de moeite is, en loopt dan door
+    const lim = mag ? BRI.slaat : BRI.wacht; if (ad > lim + (s.anim === 'ren' ? -0.15 : mag ? 0.3 : 0.6)) briRen(s, s.face, dt); else briSta(s); return;
+  }
   if (ad > (s.wacht > 0.15 ? BRI.wacht : BRI.slaat - 0.1) * (s.anim === 'ren' ? 0.97 : 1.03)) briRen(s, s.face, dt); else briSta(s);
 }
 function briLoopOver(s){ for (const q of briSlangen(s)) briLoopOver1(s, q); }   // de storm loopt haar eigen slangen omver
@@ -108529,6 +108598,7 @@ function loop(now){
     } else {
       w = SPR_W * scale; h = SPR_H * scale;
       x = pcx - w / 2; y = groundY - SPR_GROUND * scale + lift;
+      if (attacking && img === atkImgs[atkFrame]) x += steekStap() * scale * (autoFlip && facing === 1 ? 1 : -1);   // de steek stapt naar voren (STEEK_STAP)
     }
     drawPlafond(groundY, scale, cx);               // de rots boven je: vulling, band en losse blokken
     drawGrotten(groundY, scale, cx);               // grotten en ravijnen: het steen om de opening heen

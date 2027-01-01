@@ -302,6 +302,9 @@ het na een wijziging aan de getallen in `SCHB`. `--reactie 0.3` zet de reactieti
 --hoog 720` het scherm (standaard kleiner, en daar is ontwijken makkelijker), `--fotos map` maakt
 schermafdrukken op vaste frames van de sprong.
 
+`node tools/steek_plek_test.js` meet per frame van de speersteek waar Amirs hoofd en voorste voet getekend staan, links en
+rechts (`STEEK_STAP`). `--oud` zonder de schuif, `--map <map>` bewaart de beelden van oud en nieuw voor een filmpje.
+
 ## De poorttest: tools/poorttest.js
 
 Speelt Maker-grids met poorten in het echte spel door, op vaste virtuele tijd zoals de speelrobot: elke vijandsoort uit
