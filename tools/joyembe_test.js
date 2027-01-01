@@ -32,7 +32,7 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
   };
   const stap = s => ev(s);
   // open het venster en sla de stem over
-  const aannemen = async () => { await ev(() => { misS.fase = 'brief'; buitZet('missie'); misOpen('missie'); misVraag(true); }); await wacht(300); await p.keyboard.press('e'); await wacht(900); await p.keyboard.press('e'); };
+  const aannemen = async () => { await ev(() => { misS.fase = 'brief'; buitZet('missie'); misOpen('missie'); misVraag(true); }); await wacht(300); await p.keyboard.press('Enter'); await wacht(900); await p.keyboard.press('Enter'); };
 
   if (doe('missie')){
     await start();
@@ -61,7 +61,7 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
     await p.click('#misdicht'); await wacht(1500); await schiet('melding');
     kijk(await ev(() => misMeldingAan() && !misVensterAan() && misSnd.paused && misS.fase === 'melding'), 'Close: de stem stopt, de zijmelding komt'); kijk(await ev(() => !skipHintAan), 'en de balk Skip is weg');
     kijk(await ev(() => !bandieten.length), 'nog geen Joyembe');
-    await p.keyboard.press('e'); await wacht(250); await schiet('melding_vlucht'); await wacht(600);
+    await p.keyboard.press('Enter'); await wacht(250); await schiet('melding_vlucht'); await wacht(600);
     kijk(await ev(() => misS.fase === 'actief' && !misS.m && MENUBALK.find(m => m.k === 'quest').el.classList.contains('nieuw')), '"I understand": naar het boekje, dat gloeit');
     kijk(await tot(() => bandieten.length === 1 && schildmannen.length === 2), 'hij komt met twee wachten');
     await ev(() => { world = -900 + 60; }); await tot(() => Math.abs(bandieten[0].x - playerX()) < 5.4 * joyA());
@@ -280,6 +280,9 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
     let r = await ev(() => { const C = pvp.coop, tel = (ronde, stok) => { const o = stokAan; if (stok) stokAan = () => true; C.zakken = {}; let n = 0; for (let i = 0; i < 6; i++){ misS.bod = null; C.ronde = ronde; n += misTeKoop() ? 1 : 0; } stokAan = o; misS.bod = null; return n; };
       return [tel(3), tel(5), tel(6), tel(6, true)]; });
     kijk(r.join() === '0,3,3,4', 'de zak: niet voor de winkel van ronde 6, dan 3 van 6, met de stokken 4', r);
+    r = await ev(() => { const C = pvp.coop, R = pvp.regels.coop, kan = v => { R.missieZeker = v; C.zakken = { misEnvelop: [false] }; C.jerZak = [false]; C.ronde = 3; misS.bod = null; return [jerBesluit(), misTeKoop()].join(); }, aan = kan(true), uit = kan(false);
+      C.misVast = true; const op = kan(true); C.misVast = false; R.missieZeker = false; C.zakken = {}; C.jerZak = null; C.jerBezoek = 0; misS.bod = null; return [aan, uit, op]; });
+    kijk(r.join('|') === 'true,true|false,false|false,false', 'het vinkje van de designer: zeker vanaf de eerste winkel, een keer per potje', r);
     r = await ev(() => { const C = pvp.coop, uit = {}; for (const [ronde, fase, klok] of [[6, 'winkel', 0], [7, 'golf', 0], [8, 'wacht', 3], [9, 'winkel', 0], [2, 'winkel', 0]]){ C.ronde = ronde; C.fase = fase; C.klok = klok; const S = new Set(); for (let i = 0; i < 60; i++) S.add(misPlan(C)); uit[ronde + fase] = [...S].sort((a, b) => a - b).join(); }
       return uit; });
     kijk(r['6winkel'] === '7,8,9' && r['7golf'] === '8,9' && r['8wacht'] === '10,11,12' && r['9winkel'] === '10,11,12' && r['2winkel'] === '6', 'hij komt voor de volgende winkel', r);
@@ -290,6 +293,10 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
     kijk(r.goud === 20 && r.fase === 'brief' && r.tas && !r.slot && r.vast, 'de envelop uit zijn kistje: 20 goud, weg van het lapje, niet te laten vallen', r);
     await ev(() => { winkelUIDicht(); misOpen('missie'); misVraag(true); }); await wacht(900); await schiet('winkel_venster');
     r = await ev(() => pvp.coop.mis.map(M => [M.p, M.n, M.st])); kijk(r.length === 1 && r[0][0] === 0 && r[0][1] >= 7 && r[0][1] <= 9, 'I accept: de host heeft een ronde gekozen', r);
+    // E gaat een deur door en laat het voorlezen met rust (Tom, 1-1-2027); alleen Enter, Escape of Close slaat het over
+    r = await ev(() => { const b = binnenBij(world), van = playerX(); for (let x = b.l; x <= b.r; x += 10){ const E = vhkE(x, binnenVloer(x, 0)); if (E && E.soort === 'uit'){ world = x; ph = binnenVloer(x, 0); onGround = true; return [Math.round(van), x]; } } return null; }); await wacht(300);
+    await p.keyboard.press('e'); kijk(await tot(() => !binnenBij(playerX()) && !stadTrapFade, 6000) && !!r, 'E: de kelder uit terwijl Jeradi voorleest', r); await wacht(400);
+    r = await ev(() => ({ open: misVensterAan(), stem: !!misSnd && !misSnd.paused, fase: misS.fase })); kijk(r.open && r.stem && r.fase === 'lezen', 'het venster en zijn stem lopen door', r); await schiet('door_de_deur');
     await p.keyboard.press('Enter'); await tot(() => misMeldingAan() && !misVensterAan() && misS.m.t > 0.4); await p.keyboard.press('Enter'); kijk(await tot(() => misS.fase === 'actief' && !bandieten.some(s => s.joy), 5000), 'melding weg: nog geen Joyembe');
   }
   if (doe('ronde')){

@@ -32626,6 +32626,7 @@ function stokTreffer(s, wx, h, sx, deel){
 // In Multiplayer: in Co-op en solo Survival (mpVuur, vsMee), niet in het Duel. Zie notities/vuurspuwer.md. Maten in Amir, tijden in seconden.
 const VS_BLAST = { stapT: 0.1, stap: 0.4, los: 0.08, spuwT: 0.24, terug: 0.22, eind: 0.52 };   // de tijden van elke Blast (VS.blast)
 const VS = {
+  tonOp: 0.9,                                      // zoveel Amir boven zijn voeten raakt de fakkelslag nog een ton (vsKlapStap): de vlam haalt op zijn hoogst 0,87 en steekt daar nog bovenuit
   mond: 5,                                         // zoveel slokken passen erin: de streepjes onder zijn levens (vsBalk)
   tik: 0.2, vol: 0.8,                              // korter dan tik is de fakkelslag; vanaf vol is het de sterke Blast
   // de Blast, kort en vol geladen. dicht: binnen zoveel Amir maar dichtK van de schade; punt: vanaf dit deel van het bereik puntK
@@ -34829,9 +34830,10 @@ function vsKlapStap(dt){
     const d = b.kant * K.stap * A * dt / vsKlapDuur(K, K.raak); if (!gatOp(world + d, ph) && !randOp(d)) world += d; }
   if (!K.vuur && !b.zwaai) b.zwaai = vgZwaai(vsKlapDuur(K, K.raak) - b.w, (K.toon || 1) * (vsZwaar() ? VS_IJZER.zwaai : 1), K.vol);   // de zware fakkel, in echte tijd tot de treffer; de versterkte klap houdt zijn ruis
   if (b.t >= K.raak){
-    if (!b.ton && b.t < K.uit) for (const t of tonnen){   // de fakkel breekt ook een ton, een treffer per zwaai (TON)
+    if (!b.ton && b.t < K.uit) for (const t of tonnen.slice().sort((p, q) => Math.abs(tonBodem(p) - ph) - Math.abs(tonBodem(q) - ph))){   // de fakkel breekt ook een ton, een treffer per zwaai (TON); op een stapel eerst de onderste
+      const op = tonBodem(t) - ph;                   // omhoog zo ver als de boog van de vlam komt (VS.tonOp): ook een ton op een dierkooi, niet een op de galerij
       const d = (t.x - x) * b.kant, half = (t.lig ? tonHoog() * nowScale() : tonBreed(nowScale())) / 2;
-      if (t.weg || d - half > K.ver * A || d + half < -K.achter * A || Math.abs(tonBodem(t) - ph) > CHAR_H * 0.6) continue;
+      if (t.weg || d - half > K.ver * A || d + half < -K.achter * A || op > CHAR_H * VS.tonOp || op < -CHAR_H * 0.6) continue;
       b.ton = true; tonRaak(t, x < t.x ? -1 : 1, true); break;
     }
     if (!b.klank){
@@ -47164,7 +47166,7 @@ addEventListener('keydown', e => {
   if (e.key === 'NumLock' || e.key === 'Clear' || e.key === 'n' || e.key === 'N'){ if (!e.repeat && !typing(e)) autoRenDruk(e.shiftKey); return; }   // auto-run aan of uit, met Shift sprintend (AUTOREN); N voor een toetsenbord zonder Num Lock, Clear op een Mac
   if (e.key === 'e' || e.key === 'E'){
     if (e.ctrlKey || e.metaKey){ e.preventDefault(); if (!e.repeat) speerDwingT = performance.now(); }   // Ctrl+E: toch oprapen
-    if (!e.repeat && !misE()) eDruk(); return; }   // vasthouden trekt aan een skelet, zie skeletTrek
+    if (!e.repeat) eDruk(); return; }   // vasthouden trekt aan een skelet, zie skeletTrek
   if ((e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') && vhNeerToets(e.repeat)){ e.preventDefault(); return; }   // bij de bovenste paal: de trap van de Verfhof in
   if ((e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') && !e.repeat && straatKnoopToets('neer')){ e.preventDefault(); return; }   // bij een pad: het pad af
   if ((e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') && !e.repeat && doorvalTik()){ keys[e.key] = true; e.preventDefault(); return; }   // twee keer omlaag: door het hout (DOORVAL)
@@ -57863,7 +57865,7 @@ function kwTrapStap(dt, K, X){
   if (kwNu.vers){ const eind = kwTrapX(T, KW.trapAan); if (!kwNu.trap || X < eind - 24) kwNu.vers = false; else if (X > eind){ X = eind; if (!stadTrapFade) world = kamerX(binnenBij(world), eind); } }
   const q = Math.max(0, Math.min(1, (X - T.X0) / (T.X1 - T.X0))), hoogte = T.neer ? KW.trapDiep * (q - 1) : Math.max(KW.trapHoog * q, T.stap ? T.stap.h : 0);   // stap: het opstapje onderaan, daar staat hij plat op
   if (!kwNu.trap){
-    const mid = kwTrapIn(T), d = X - mid; if (!onGround && !stadTrapFade && ph > KW.trapSprong * CHAR_H && d > KW.trapVang[0] && d < KW.trapVang[1]) kwNu.trap = true;
+    const mid = kwTrapIn(T), d = X - mid; if (!onGround && !stadTrapFade && ph > KW.trapSprong * CHAR_H && d > KW.trapVang[0] && X - (T.neer ? mid : T.X0) < KW.trapVang[1]) kwNu.trap = true;
   } else if (T.neer ? X < T.uit - 6 : X < (T.stap ? T.stap.l : T.X0 - 14)) kwNu.trap = false;
   const doel = kwNu.trap ? hoogte : 0, st = KW.trapTempo * dt; kwNu.rise += Math.max(-st, Math.min(st, doel - kwNu.rise));
   if (!kwNu.trap || kwNu.vers || stadTrapFade || dead || X < kwTrapX(T, KW.trapWeg)) return;
@@ -57923,6 +57925,13 @@ function kwShani(b){
 // Bibi Shani in de kamer waar ik ben, ook in Co-op: ze staat op de vloer, los van Amir op de trap
 function kwShaniKamer(){ const b = kamerNu(); return kwShaniHier() || !!(b && b.shani && shani.plek === 'huis'); }
 function kwShaniHier(){ return !pvp && !!kwNu.shani && shani.plek === 'sb'; }
+// tot welke X Amir voor het doek naar de achterkamer staat zoals je het ziet. Het doek hangt dieper dan de looplijn en staat dus verschoven in
+// beeld: met alleen een maat om Q.deur deed E niets als je er midden voor stond (Tom, 1-1-2027)
+function kwDoekRand(b){
+  const Q = b.kamer.winkel, vast = Q.deur + 34; if (!kamerG || kamerG.b !== b) return vast;
+  const o = b.kamer.spul.find(o => o.X === Q.deur && kmSoort(o.k).s === 'wand'); if (!o) return vast;
+  const p = kmPlek(o); return Math.max(vast, kamerG.cam + (p.x + p.w * 0.42 - KAMER.VX) / KAMER.SA);
+}
 // E in een winkelkamer: het doek achter de toonbank, de winkel ervoor, of het doek terug. undefined: niets van dit alles, null: nu niets
 function kwEBij(b, px){
   const K = b.kamer, X = (px - b.X0) / b._u, Q = K.winkel;
@@ -57930,7 +57939,7 @@ function kwEBij(b, px){
   if (!Q) return undefined;
   const w = b.winkel, bij = ph < 12, mijn = kiv.aan && kiv.w === w;
   if (winkelGeheim.achter && !(mijn && kivToonbankDicht())){
-    if (winkelMan.anim === 'schap' || winkelGeheim.betrap > 0 || !onGround || Math.abs(X - Q.deur) > 34) return null;
+    if (winkelMan.anim === 'schap' || !onGround || X < Q.deur - 34 || X > kwDoekRand(b)) return null;   // draait hij zich al om, dan mag het nog tot hij je betrapt (Tom, 1-1-2027)
     return kwBoog(b, Q.deur, { naar: Q.naar, bij: 'terug' });
   }
   if (mijn && kivKanPraat() && Math.abs(px - kiv.x) < KIV.bij && bij) return { soort: 'kivuli', x: kiv.x, h: 0 };   // Kivuli: E bij hem
@@ -58082,7 +58091,7 @@ function binnenEBij(px = world){
     return kvoorEBij(world);                   // de kelder van voren: in, of rammelen (KVOOR)
   }
   if (hier.winkel && hier.winkel.geheim && winkelGeheim.achter && winkelImgs && winkelKlaar()){   // achter de toonbank: het doek naar de achterkamer
-    if (winkelMan.anim === 'schap' || winkelGeheim.betrap > 0) return null;   // bij het schap, of terwijl hij je al ziet, haal je het doek nooit (winkelGeheimStap: hij kijkt net op tijd om)
+    if (winkelMan.anim === 'schap') return null;   // bij het schap haal je het doek nooit (winkelGeheimStap: hij kijkt net op tijd om)
     const dx = winkelGeheimDeurX(hier.winkel, sc), naar = hier.winkel.geheim.naar, ander = Number.isFinite(naar) && binnenBij(naar);
     if (ander && Math.abs(world - dx) < V && Math.abs(ph) < 12) return { soort: 'boog', x: dx, h: 0, doel: { x: naar, h: binnenVloer(naar, 0), face: 1 } };
     return null;
@@ -59304,7 +59313,8 @@ function winkelGeheimStap(dt, kruipt, loopt){
   const schap = winkelMan.anim === 'schap';
   if (G.achter && schap && !stadTrapFade){
     const dX = winkelGeheimDeurX(b.winkel, nowScale());
-    if (world - dX < BINNEN.vang + K.schapBij * (b.winkel.x - dX)){ G.sluip = 0; G.sluipX = NaN; dukaBetrap(b, true); return; }
+    const rand = b.kamer ? Math.max(BINNEN.vang, kamerX(b, kwDoekRand(b)) - dX) : BINNEN.vang;
+    if (world - dX < rand + K.schapBij * (b.winkel.x - dX)){ G.sluip = 0; G.sluipX = NaN; dukaBetrap(b, true); return; }
   }
   if (G.achter && !stadTrapFade){
     const grens = b.winkel.x - K.vrij * (b.winkel.x - winkelGeheimDeurX(b.winkel, nowScale()));
@@ -64594,7 +64604,7 @@ function jerBesluit(){
   if (marktNu()) return true;                        // op het marktplein is hij er altijd
   const C = pvp.coop, R = pvp.regels.coop, vaak = R.jerVaak || 0;
   C.jerBezoek = (C.jerBezoek || 0) + 1;
-  if (vaak !== 3 && misJerMoet()) return true;       // hij heeft nog een beloning liggen (MIS): zonder knikker
+  if (vaak !== 3 && (misJerMoet() || misZeker() && misKan() && misVrij())) return true;       // hij heeft nog een beloning liggen, of zeker de envelop (MIS): zonder knikker
   if (vaak === 3 || C.jerBezoek < (R.jerVanaf || 1)) return false;
   if (!C.jerZak || !C.jerZak.length){ C.jerZak = JER.vaak[vaak].slice(); for (let i = C.jerZak.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [C.jerZak[i], C.jerZak[j]] = [C.jerZak[j], C.jerZak[i]]; } }
   return C.jerZak.pop();
@@ -69695,7 +69705,7 @@ function misVenster(){
 function misStil(){ if (misSnd) misSnd.pause(); }
 // leest Jeradi voor? Vanaf het opengaan van het venster tot het eind van zijn stem; zo lang zakt de muziek (sceneMuzWil)
 function misVoorlezen(){ return running && misVensterAan() && misS.v.t < MIS.stemNa + MIS.duur; }
-// Close, E of Escape: de stem stopt, het venster schuift weg en de zijmelding komt
+// Close, Enter of Escape: de stem stopt, het venster schuift weg en de zijmelding komt
 function misMeld(titel, tekst, t){                    // de zijmelding, voor jezelf of voor een teamgenoot
   misMaak(); const ml = misEl.querySelector('#misml');
   ml.querySelector('.t').textContent = titel; ml.querySelector('.x').innerHTML = tekst;
@@ -69823,9 +69833,13 @@ function misKwijt(){                                 // een ander was eerst: de 
   buitZet('missie', false); invHud(); misS.fase = 'geen'; misS.nieuw = false; misS.gehad = false; misGoud(MIS.prijs);
   flashHint('A teammate already has this mission: ' + MIS.prijs + ' gold back', 4000);
 }
+// het vinkje van de designer in de lobby (blok Shop, pvp.regels.coop.missieZeker): Jeradi komt elk bezoek en heeft de envelop, vanaf de eerste winkel,
+// tot iemand hem koopt. Het blijft een keer per potje, en Joyembe komt ook dan niet voor ronde MIS.coop.vanaf (misPlan)
+function misZeker(){ const R = pvp && pvp.regels && pvp.regels.coop; return !!(R && R.missieZeker); }
 // heeft Jeradi dit bezoek een envelop voor mij? Een knikker per bezoek, zolang niemand in dit potje de missie heeft
 function misTeKoop(){
-  const C = pvp.coop, K = MIS.coop; if (!misKan() || C.ronde + 1 < K.vanaf || !misVrij() || misS.gehad || misS.fase !== 'geen') return false;
+  const C = pvp.coop, K = MIS.coop, zeker = misZeker(); if (!misKan() || C.ronde + 1 < K.vanaf && !zeker || !misVrij() || misS.gehad || misS.fase !== 'geen') return false;
+  if (zeker) return true;
   if (!misS.bod || misS.bod[0] !== C.ronde){ const raak = stokAan() ? K.raakStok : K.raak; misS.bod = [C.ronde, mpcZak('misEnvelop', Array.from({ length: K.knikkers }, (_, i) => i < raak))]; }
   return misS.bod[1];
 }
@@ -69916,13 +69930,13 @@ function misOntvang(m){                              // de berichten van de miss
   else if (m.t === 'misUit') misUitVan(m.i, m.w, m.d, String(m.naam || 'Someone else'));
 }
 // ---- de toetsen ----
-function misE(){                                     // E gaat voor alles: "I understand", of het venster dicht
+function misSla(){                                   // Enter: "I understand", of het venster dicht. Niet met E: dan stopte Jeradi zodra je een deur door ging (Tom, 1-1-2027)
   if (misMeldingAan()){ misMeldingWeg(); return true; }
   if (misVensterAan()){ misVensterSluit(); return true; }
   return false;
 }
 function misToets(e){
-  if (e.key === 'Enter' && misE()){ e.preventDefault(); return true; }   // Enter doet hier hetzelfde als E: het voorlezen of de melding overslaan
+  if (e.key === 'Enter' && misSla()){ e.preventDefault(); return true; }   // het voorlezen of de melding overslaan
   if (e.key === 'Escape'){
     if (misAan() && misS.vraag) misVraag(false); else if (misVensterAan()) misVensterSluit(); else if (misLogAan) misLogDicht(); else return false;
     e.preventDefault(); return true;
@@ -123839,7 +123853,7 @@ function mpStandaard(){
   for (const q of MP_SOORTEN) vij[q.k] = q.uit ? 'uit' : q.var ? 'beide' : 'aan';   // uit: een optie die standaard uit staat (Reinier)
   return { modus: 'coop', kaart: 'dye', zwaar: 'normal', wijk: 'normal',   // zwaar: de moeilijkheid van The Clay City (KLEI.standen); wijk: de modus van The Back Streets (WIJK.standen)
            duel: { rondes: 3, levens: 3, rolKoel: true, winkel: false, goud0: 100, winkelEerst: true, winkelNa: 1, goudErbij: 50 },
-           coop: { start: 1, erbij: 1, winkelNa: 3, pauze: 10, rek: 4, kalebas: 30, goud0: 0, winkelEerst: false, spionnen: 1, spionAantal: 1, kivuli: 4, kivVaak: 0, kivDuka: 0, jerVaak: 0, jerVanaf: 1, beginner: false, bijlZeker: false, speerZeker: false, stukZeker: false, amuletZeker: false, beginWapen: false, beginRing: false, beginRaaf: false, tegelijk: MPC_SCHAAL.tegelijk, groei: 0, plafond: MPC_SCHAAL.plafond, tempo: 0, arena: true, arenaEerst: false, arenaRitme: 2, arenaLagen: false, vij, licht: Object.assign({}, MPC_VERSIE.standaard), heistUit: {}, heistVervang: 'bandiet', heistBegin: 1, heistErbij: 1, kvRonde: 0 } };
+           coop: { start: 1, erbij: 1, winkelNa: 3, pauze: 10, rek: 4, kalebas: 30, goud0: 0, winkelEerst: false, spionnen: 1, spionAantal: 1, kivuli: 4, kivVaak: 0, kivDuka: 0, jerVaak: 0, jerVanaf: 1, beginner: false, bijlZeker: false, speerZeker: false, stukZeker: false, amuletZeker: false, missieZeker: false, beginWapen: false, beginRing: false, beginRaaf: false, tegelijk: MPC_SCHAAL.tegelijk, groei: 0, plafond: MPC_SCHAAL.plafond, tempo: 0, arena: true, arenaEerst: false, arenaRitme: 2, arenaLagen: false, vij, licht: Object.assign({}, MPC_VERSIE.standaard), heistUit: {}, heistVervang: 'bandiet', heistBegin: 1, heistErbij: 1, kvRonde: 0 } };
 }
 // de instellingen van de host, bewaard op dit apparaat; wat ontbreekt komt uit de standaard
 function mpLaadInst(sleutel){
@@ -123863,6 +123877,7 @@ function mpLaadInst(sleutel){
       if (typeof c.speerZeker === 'boolean') st.coop.speerZeker = c.speerZeker;
       if (typeof c.stukZeker === 'boolean') st.coop.stukZeker = c.stukZeker;
       if (typeof c.amuletZeker === 'boolean') st.coop.amuletZeker = c.amuletZeker;
+      if (typeof c.missieZeker === 'boolean') st.coop.missieZeker = c.missieZeker;
       if (typeof c.beginWapen === 'boolean') st.coop.beginWapen = c.beginWapen;
       if (typeof c.beginRing === 'boolean') st.coop.beginRing = c.beginRing;
       if (typeof c.beginRaaf === 'boolean') st.coop.beginRaaf = c.beginRaaf;
@@ -124065,6 +124080,7 @@ function mpCoopBlokken(coop, I){
         const av = document.createElement('input'); av.type = 'checkbox'; av.checked = !!c.amuletZeker;
         av.onchange = () => mpWijzig(() => { c.amuletZeker = av.checked; });
         al.append(av); bin.append(al);
+        if (I.modus === 'coop' && !['karavaan', 'arena', 'heist'].includes(I.kaart)) mpZekerVink(bin, c, 'missieZeker', 'Mystery Mission: always for sale at Jeradi, once per game (designer)');   // misZeker
         if (pvp.solo && I.modus === 'coop'){             // alleen in je eentje: begin met het bijzondere wapen van je vechter (mpcBeginWapen)
           const wl = document.createElement('label'); wl.className = 'mprij'; wl.title = 'Designer only: you start with the special weapon of the fighter you picked. This game does not count for the high scores';
           wl.append('Start with Kovu (sticks) or Golden Opportunity (spear) (designer)');
@@ -126526,7 +126542,7 @@ function mpStart(){
   const regels = JSON.parse(JSON.stringify({ modus: pvp.inst.modus, kaart: pvp.inst.kaart, zwaar: pvp.inst.zwaar, wijk: pvp.inst.wijk, duel: pvp.inst.duel, coop: pvp.inst.coop }));
   regels.coop.goud0 = Math.min(regels.coop.goud0 || 0, mpGoudMax(500));   // de host beslist: boven 200 alleen als designer
   regels.duel.goud0 = Math.min(regels.duel.goud0 || 0, mpGoudMax(300));
-  for (const z of ['bijlZeker', 'speerZeker', 'stukZeker']) regels.coop[z] = !!regels.coop[z] && tlogRol() === 'designer';   // een oud bewaard vinkje van een speler telt niet meer (mpZekerVink)
+  for (const z of ['bijlZeker', 'speerZeker', 'stukZeker', 'missieZeker']) regels.coop[z] = !!regels.coop[z] && tlogRol() === 'designer';   // een oud bewaard vinkje van een speler telt niet meer (mpZekerVink)
   regels.coop.amuletZeker = !!regels.coop.amuletZeker && tlogRol() === 'designer';   // het vinkje van het amulet (WARD) telt alleen als de host designer is
   regels.coop.beginWapen = !!regels.coop.beginWapen && !!pvp.solo && regels.modus === 'coop' && tlogRol() === 'designer';   // Kovu of Golden Opportunity vanaf het begin (mpcBeginWapen)
   regels.coop.beginRing = !!regels.coop.beginRing && !!pvp.solo && regels.modus === 'coop' && tlogRol() === 'designer';   // de Iron Ring en health in tienden (mpcBeginRing)

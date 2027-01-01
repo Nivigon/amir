@@ -91,14 +91,16 @@ kamer. In het level, alles in X:
 
 - **winkel** `{ l, r, deur, duka, rug, naar, grijp }`: de toonbank loopt van `l` tot `r`, het doek naar de achterkamer `naar` hangt op `deur`. Het
   sluipen is gelijk aan de gewone winkel: van `r` tot `deur` is 2,78 Amir (238), en `rug`, waar Duka met zijn rug naar je toe staat, ligt net
-  voorbij het doek. `grijp`: de plekken waar zijn handen bij iets op het schap komen; daar loopt hij heen voor `schap` (`dukaSchap`). Verschuif je
+  voorbij het doek. E werkt zolang Amir in beeld voor het doek staat (`kwDoekRand`: het doek hangt dieper en staat dus verschoven), ook terwijl Duka zich omdraait, tot hij
+  je betrapt. `grijp`: de plekken waar zijn handen bij iets op het schap komen; daar loopt hij heen voor `schap` (`dukaSchap`). Verschuif je
   het schap (`op: 2`), reken `grijp` dan opnieuw uit; de proefrit (`--deel ritme`) kijkt het na.
 - **shani** `{ X, flip }`: de plek van Bibi Shani. Elk bezoek heeft ze een nieuwe voorraad.
 - **terug** `{ X, naar, in }`: het doek in de achterkamer. **vol**: in een hut loop je tot in beide bogen. **dichtLinks**: de linkerboog van een
   ronde hut is dicht; de achterkamer van Duka heeft zo maar een deur (Tom, 30-12-2026).
 - **hutNr** bij `hut`: de hoeveelste hut van die soort in `props` (vanaf 0), als er meer staan.
 - **stijl** `'kofara'`: oker leem, eigen platen (`kofara_*.webp`) en de `_o`-versie van een ding als die er is (`kmKof`, `kmPlaat`, `kmSoort`).
-- **plat** (0,34): hoe plat de zijmuur ligt (`kmXvol`, `kmZij`), zodat je naast het kozijn alleen een randje deur ziet. **vloer** `'balk'` of `'leem'`.
+- **plat** (0,34): hoe plat de zijmuur ligt (`kmXvol`, `kmZij`), zodat je naast het kozijn alleen een randje deur ziet. **vloer**: er hoort een onderkant bij (zie "De grond onder de vloer"). **lift**: zoveel hoger dan de gewone stadskamer, in kamerpixels (zie "Hoe hoog").
+  **verdieping**: er is geen grond onder deze kamer.
 - **licht** `'straat'` of `'hof'`: het licht van buiten (`KM_BUITEN`). Dag, avond of nacht volgt uit `SCENES[level.lagen].nacht` (`kmBuiten`).
 - **rechts.deur** `'hout'` of `'doek'`: dezelfde deur als buiten. Hij is dicht, gaat vanzelf open als Amir er vlak bij is (`KW.deurBij`) en valt
   achter hem dicht (`kwNu.deur`). Je loopt er vanzelf doorheen, en E werkt ook (`kamerEBij`). In de opening een onscherpe gevel en licht (`kmDoorkijk`), geen herkenbaar plaatje. **rechts.v**: de verdieping buiten.
@@ -117,6 +119,9 @@ steeds weer oefenen; de tijden zelf zijn gelijk aan elke andere winkel.
 zijn rug naar hem toe staat, dan komt hij erachter neer en wordt de toonbank doorzichtig. Bij het doek brengt E hem naar de achterkamer met de
 kist. Ziet Duka hem, dan gooit hij hem eruit.
 
+**Het opstapje** onderaan (Tom, 1-1-2027; eerst twee platte treden): `trap.stap` `{ l, h }` is waar het begint en hoe hoog hij erop staat (Amir). Je springt erop
+(`kwTrapIn`) en loopt dan door. De plaat `opstapje` staat dieper dan hij, dus je ziet zijn voeten; alleen de zijkant (`trap_hoog`, `trap: true`) gaat voor hem langs.
+
 **De trap in Kofara** (`kwTrapStap`, `kwTrapZet`, `kwNu.trap`, `kwNu.rise`). Lopen gaat er voorlangs. Een sprong bij de onderste tree (boven: bij
 het muurtje) zet Amir erop, daarna loopt hij gewoon door naar de andere kamer; een E is niet nodig. Hij komt daar in beeld aan
 (`KW.trapAan`) en blijft op zijn tree staan zolang de pijl nog ingedrukt is (`kwNu.vers`), anders ging hij meteen weer terug.
@@ -126,11 +131,20 @@ Sta je dichtbij, dan wijst een pijltje omlaag (boven) of omhoog (beneden): `kwTr
 `gevel.png` (`steen1` tot `steen5`). Een nieuw stuk kies je uit wat er al is, en je legt de kamer naast Ishmul voor hij af is.
 
 De spullen staan in een eigen atlas (`v: 'winkel'` in `KAMER_SPUL`), die alleen laadt in een level met een winkelkamer (`kamerHeeftWinkel`).
-`python3 tools/kamer_winkel_bak.py` bakt hem uit bestaande plaatjes en drukt de rijen af; daarna `gen-offline-manifest.py`. De trap, de deur, het
+`python3 tools/kamer_winkel_bak.py` bakt hem uit bestaande plaatjes en drukt de rijen af; daarna `gen-offline-manifest.py`. De deur, het
 speerrek, de luifel en alles van Kofara zitten in `winkel2.webp` en `kofara_*.webp`, met `tools/kamer_winkel2_bak.py`.
 
 **Nakijken:** `node tools/kamerwinkel_test.js --deel deuren` (of `uit`, `ritme`, `sluip`, `betrapt`, `trap`, `licht`), met `--shots map` voor beelden `--mwenge` met de fakkel en `--rij` in Stad 28. De delen
 kunnen naast elkaar en duren elk ongeveer een minuut; `node tools/test.js kamers` doet dat.
+
+**Hoe hoog** (`lift`, `kmLift`). Tom (1-1-2027): op gewone hoogte (2,35 Amir) kwamen de winkels bekrompen over. Met `lift: 200` zijn de stadswinkels en hun achterkamers
+3,26 Amir hoog, zo hoog als een huis met twee verdiepingen buiten; breedte en zoom blijven gelijk. Achterwand, zijmuur, palen, balk en dak rekken mee, een hanglamp
+krijgt een langere ketting (`kmZak`). Wat aan de balk hangt (`touw_v`) gaat niet mee: daarom is dat uit deze kamers. De hutten waren al 4 Amir.
+
+**De grond onder de vloer** (`kmGrond`, `kmGrondNaam`, `kmVloerRand`, `KMG`). Tom vond balken als onderkant "echt heel lelijk" en koos de grond van buiten: de lagen van de
+straat in Ishmul (`grond_stad`) en Kofara (`grond_kofara`), de klei met botten in een hut (`grond_savanne`). Hij houdt op bij de muren en brokkelt af in het zwart. Een
+verdieping (Bibi Shani in Kofara) heeft een lemen vloer met baksteen in de doorsnede. Een level laadt alleen de grond die het nodig heeft (`kamerGronden`); `kmGrond` bakt
+hem een keer per soort en breedte. De platen, de trap en het opstapje: `python3 tools/kamer_grond_bak.py`, uit bestaande beelden.
 
 ## Een gesloten ruimte houdt alles binnen
 
