@@ -6177,6 +6177,9 @@ let laadJsonOpen = 0;                             // zoveel JSON-bestanden (bv. 
 // en na KLEURMOET.toch keer proberen ook Play anyway: een bestand dat er echt niet is mag niemand voorgoed buiten sluiten.
 const KLEURMOET = { vast: 20, toch: 2, n: 0, t: 0, los: false, goed: 0 };   // goed: plaatjes die echt binnenkwamen (laadGedaan telt een mislukt plaatje ook), t: wanneer er voor het laatst iets vooruitging
 const kleurMoet = f => { f.moet = true; return f; };
+// Een taak met `later` (kleurLater: de val van Mkuki) wacht wel op wat nog onderweg is, maar houdt de poort niet dicht als het niet
+// komt: het spel begint en NA_WARM kleurt hem alsnog, zonder tijdslimiet (1-1-2027, Kofara bleef staan op 2578 van 2624).
+const kleurLater = f => { f.later = true; return f; };
 // hoe staat een plaatje ervoor: 1 binnen, 0 onderweg (ook tussen twee herkansingen), -1 opgegeven (laadKapot)
 function beeldStand(im){ return im.complete && im.naturalWidth > 0 ? 1 : laadKapot.has(im) ? -1 : 0; }
 function laadAllesOpnieuw(){
@@ -6220,13 +6223,13 @@ function naWarmStap(dt){
   if ((NA_WARM.kijk = (NA_WARM.kijk || 0) - dt) < 0){ NA_WARM.kijk = 1; if (kleurBij(R)) NA_WARM.t = 0; }   // een speler met een nieuwe outfit
   if (!R.length) return;
   NA_WARM.t += dt;
-  if (NA_WARM.t > NA_WARM.max && R.some(t => !t.moet)) NA_WARM.rij = R.filter(t => t.moet);   // de outfits gaan door tot ze af zijn
+  if (NA_WARM.t > NA_WARM.max && R.some(t => !t.moet && !t.later)) NA_WARM.rij = R.filter(t => t.moet || t.later);   // de outfits gaan door tot ze af zijn
   const grens = performance.now() + wapBudget(dt), Q = NA_WARM.rij;
   let wacht = 0;
   while (Q.length && performance.now() < grens && wacht < Q.length){
     const taak = Q.shift(); let r;
     try { r = taak(); } catch (e) {}
-    if (r === false || (r === 'mis' && taak.moet)){ Q.push(taak); wacht++; } else wacht = 0;
+    if (r === false || (r === 'mis' && (taak.moet || taak.later))){ Q.push(taak); wacht++; } else wacht = 0;
   }
 }
 const WARM_BUDGET = 8;                            // hoogstens zoveel ms per beeld warmen, zodat het laadscherm leeft
@@ -6304,7 +6307,7 @@ function laadStap(echt){
         try { r = taak(); } catch (e) {}
         const moet = taak.moet && !KLEURMOET.los;     // de outfits: nooit te laat (KLEURMOET)
         if ((r === false && bakWacht) || (moet && (r === false || r === 'mis'))){ warmRij.push(taak); wacht++; }
-        else { if (r === false || (r === 'mis' && taak.moet)) NA_WARM.rij.push(taak); wacht = 0; if (r !== false && r !== 'mis') KLEURMOET.t = laadT; }   // te laat: in het spel afmaken (NA_WARM)
+        else { if (r === false || (r === 'mis' && (taak.moet || taak.later))) NA_WARM.rij.push(taak); wacht = 0; if (r !== false && r !== 'mis') KLEURMOET.t = laadT; }   // te laat: in het spel afmaken (NA_WARM)
       }
       if (warmRij.length && laadT - KLEURMOET.t > KLEURMOET.vast){ laadAllesOpnieuw(); laadVastToon(true); }
       if (laadT > LAAD.toon || laadMin){
@@ -45256,6 +45259,8 @@ function mkSkinVoorladen(){
     }
     // de kaarten voor de outfits (mkLap), zodat een outfit niet pas bij het eerste gebruik op kleur komt (MK_WARM)
     for (const p of mkWarmPaden(KLEIN, [...L])) mkSkinLaad(p.replace(/\.png$/, '_zones.png'));
+    // en die van de val (NEER): die vroeg mkNeerTaak pas als allerlaatste, achter het laadscherm
+    for (let i = 0; i < NEER.sets.mk.n; i++) mkSkinLaad(KLEIN + NEER.sets.mk.map + 'neer_' + (i < 10 ? '0' : '') + i + '_zones.png');
     for (const p of mkSpeerPaden()) mkSkinLaad(p);
   };
   skinLijstLaad('mkuki'); mkLosLaad(); doe();
@@ -45625,9 +45630,10 @@ function outfitsNu(){
   }
   return uit;
 }
-// de val van Mkuki (NEER) kleurt zijn eigen frames om (neerMk, geen skin ervoor): dezelfde taak als mkWarmTaak, op het plaatje
+// de val van Mkuki (NEER) kleurt zijn eigen frames om (neerMk, geen skin ervoor): dezelfde taak als mkWarmTaak, op het plaatje.
+// Niet verplicht (kleurLater): je ziet de val pas als je neergaat, dus daar hoeft een potje niet op te wachten
 function mkNeerTaak(im, kl){
-  return kleurMoet(() => {
+  return kleurLater(() => {
     const st = beeldStand(im);
     if (st < 1) return st ? 'mis' : false;
     if (mkLap(im, kl) || mkZonen(im) !== undefined) return;

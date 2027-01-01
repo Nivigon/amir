@@ -329,7 +329,7 @@ Loopt de kamers van Duka en Bibi Shani langs in Kofara, The Raid en Stad 24 en k
 
 Begint een potje met een outfit, tekent elk frame dat Amir kan tonen en speelt even met de toetsen; een frame zonder outfit is FOUT. Delen: `stok`
 (ook ontwapend), `tweede` (een nieuw potje na een koop), `speer` (vier soorten), `torch`, `sandbox`, `arena`, `gates`, `traag` (late kaarten en een korte poort) en `vast` (kaarten die niet
-komen: Try again en Play anyway). Draai hem na nieuwe frames van Amir, een nieuwe outfit of een wijziging aan de laadpoort. Online meldt `tools/mptest.js` de teller.
+komen: Try again en Play anyway) en `val` (alleen de val komt niet: het spel begint vanzelf). Draai hem na nieuwe frames van Amir, een nieuwe outfit of een wijziging aan de laadpoort. Online meldt `tools/mptest.js` de teller.
 
 ```
 node tools/kleur_test.js --deel stok,speer
