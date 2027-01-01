@@ -151,6 +151,17 @@ watermolen (het rad draait door een gleuf in de kade), en rechts weer een rechte
 - De kat kan niet tot de punt: `hkNieuw` zet daarom `HV_KRAAN.hang.y` en `HV_KRAAN.boot.c` per level.
 - **De knoppen `Zoom out` en `Zoom in`** (`hvZoom`, `hvZoomStap`) gaan in vijf standen tot 0,36 van de gewone zoom; `hvZoomMaat` zit in `viewZoom`, en `hvZoomKijk` schuift de kade omhoog in beeld. Alleen in dit testlevel, om te kijken: in een gewoon level mag niemand meer of minder van de map zien.
 
+## De Water Court en de haven als een geheel (Stad 39)
+
+**Status (01-01-2027): testlevel, wacht op Toms oordeel.** Tom: "het moet 1 geheel worden", "de poorten is maar 1 poort he dat is namelijk dezelfde poort". De gewone Water Court, Stad 27, 32 en 36 blijven zoals ze zijn.
+
+- **Indeling.** Links staat de Water Court van `MP_ISHMUL_LEVEL` op zijn eigen x, maar op straathoogte (in Ishmul ligt hij 140 hoger, op treden). `verfhof.een: { poort, links, zicht, start }` zet die aan: `vhZet` hangt de haven aan de poort op x 6940, op elk scherm opnieuw, want een Amir groeit mee en een wereld-x niet. Wie links van de poort staat houdt daarom bij een ander venster zijn x (`vhStap`), rechts ervan zijn plek in Amir.
+- **De verte** (`stadAchter`) tekent links van het midden van de poort de huizen van de stad en rechts die van de haven; de naad valt achter de poort. Er is maar een paleis (`hvEenPaleis`): bij de poort gaat hij over van wit en dichtbij naar blauw en ver weg. Met twee losse paleizen zag je er bij de poort twee.
+- **De straat** is overal die van de Water Court, ook onder de grond (`stad.onder`), tot de muur van de kade; `HAVEN_EEN.grens` laat de stoep doorlopen tot voorbij de poort.
+- **De platen** in `ishmul/een/` (`HV_EEN`, `tools/haven_een_bak.py`, na `haven_ishmul_bak.py` draaien): leem en bakstenen van de Water Court op pakhuis, molen en aanbouw, grijzere huizen erachter, en een palm achter de kraam.
+- **De rand van de kade** loopt als vierkante stenen door tot de hoekpijler (keuze van Claude uit de drie voorstellen, Tom heeft nog niet gekozen).
+- In de Water Court zijn de winkels en de deuren hier dicht; het gaat om het beeld en het lopen.
+
 ## Assets
 
 `python3 tools/haven_bak.py` maakt alles in `design/stad/haven/` uit de zes Grok-platen in `bron/` en stukken van The Dye Yard (of een deel: `gebouwen`, `boot`,
@@ -160,7 +171,7 @@ Een spelbeeld van Kofara als enige referentie gaf Grok meteen de goede stijl. Vo
 
 ## Nakijken
 
-`node tools/haven_test.js` (of een deel: `lopen`, `springen`, `boot`, `geluid`, `deuren`, `geheim`, `mwenge`, `kraan` voor Stad 32 en `kraan2` voor Stad 36), en `node tools/haven_test.js foto <map>` voor schermbeelden bij dag, avond en nacht.
+`node tools/haven_test.js` (of een deel: `lopen`, `springen`, `boot`, `geluid`, `deuren`, `geheim`, `mwenge`, `kraan` voor Stad 32 `kraan2` voor Stad 36, `kraan3` en `geheel` voor Stad 39), en `node tools/haven_test.js foto <map>` voor schermbeelden bij dag, avond en nacht.
 De maten van de hof zijn gedeeld: draai na een wijziging aan `vh`-functies ook `tools/verfhof_test.js`.
 
 ## Het geluid van het rad
