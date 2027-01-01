@@ -4,20 +4,20 @@ Testlevel, sinds 1-1-2027. De naam koos Tom: van het Swahili "si kitu", "het is 
 release nog door een spreker laten nakijken). Een klein haventje tussen de bergen en de natuur: te gebruiken als survivalmap en als rustige plek. Ontwerp A van Tom
 (ronde 6). Zonder knop is het er stil; `Start waves` linksboven zet vijf golven in gang, `Clear` haalt alles weg, `Light` wisselt dag, avond en nacht.
 
-## Indeling (in Amir, van links naar rechts, 27,2 breed)
+## Indeling (in Amir, van links naar rechts, 28,5 breed)
 
 | stuk | x | hoogte om op te staan |
 | --- | --- | --- |
-| bergwand met twee holen | 0 tot 3,7 | richel 1,62, opstapsteen 0,52 |
-| uitkijktoren | 3,7 tot 5,7 | 3,22, het hek komt voor Amir langs (`spVoorTeken`) |
-| pakhuis | 5,5 tot 9,3 | galerij 1,69, met kisten (2,17 en 2,65) als opstap naar de toren; kist op straat 0,6 |
-| winkeltje | 9,5 tot 11,4 | luifel 1,3, dak 2,06 |
-| hendel en kraan | 11,6 en 13,3 | |
-| steiger met de boot erachter | 11,5 tot 24 | |
-| boothuis | 20 tot 25,5 | dek 1,62, met de E-trap |
+| bergwand met twee holen | 0 tot 4,2 | richel 1,62, twee opstapstenen (1,07 en 0,54) |
+| uitkijktoren en dak van het pakhuis | 4,2 tot 9,7 | samen een vloer op 3,5 (`SPOST.dak`); hek en kantelen komen voor Amir langs (`spVoorTeken`, `dak_voor`) |
+| galerij van het pakhuis | 6 tot 9,8 | 1,69, met kisten (2,25 en 2,8) als opstap naar het dak; geen hekje voor de deur; kist op straat 0,6 |
+| winkeltje | 10 tot 12,7 | luifel 1,3, dak 2,06 |
+| hendel en kraan | 12,95 en 14,6 | |
+| steiger met de boot erachter | 12,85 tot 25,95 | kist 0,56 (18,3) en balen 0,5 (20,7) |
+| boothuis | 21,3 tot 26,8 | dek 1,62, met de E-trap; twee rijen zuilen achter elkaar |
 
-Alles loopt op straat op een hoogte (0). Amir springt ongeveer 0,79 Amir hoog, dus elke opstap is hooguit 0,76. Route naar de toren: kist, luifel,
-galerij, twee kisten, toren. Van de toren kun je op de richel springen.
+Alles loopt op straat op een hoogte (0). Amir springt ongeveer 0,79 Amir hoog, dus elke opstap is hooguit 0,76. Route naar het dak: kist, luifel,
+galerij, twee kisten, dak, en lopend door naar de toren. Van de toren kun je op de richel springen. Wat eruitziet als een kist of een stapel pakketten is ook een opstap (Tom, 1-1-2027).
 
 ## Hoe het werkt
 
@@ -41,7 +41,7 @@ Wie op een hoogte begint springt eerst op de straat (`spSprong`); alleen de schu
 ## Platen
 
 In `design/stad/smokkelpost/`. Vier Grok-beelden (originelen in `bron/`, zie het licentielog), de rest uit bestaande art van Ishmul en de haven. Ze zijn gebakken met
-`bak_spel.py`, dat bij de projectbestanden staat (`voorhaven/smokkelpost/art/`), niet in de repo: elke laag een keer op zwart en een keer op wit, het verschil is de doorzichtigheid.
+`stukken3.py` (bredere winkel, huis op de bogen, hogere toren en steen, geknipt uit bestaande platen) en `beeld3.py`, die bij de projectbestanden staan (`voorhaven/smokkelpost/art/`), niet in de repo: elke laag een keer op zwart en een keer op wit, het verschil is de doorzichtigheid.
 
 ## Testen
 
