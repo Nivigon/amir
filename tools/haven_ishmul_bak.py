@@ -88,6 +88,31 @@ def vaarweg(im):
     return o
 
 
+def opritten(o):
+    """de brug lager, met aan beide kanten een oprit tot op de oever (Tom, 1-1-2027: hij "spookt", hij was recht afgesneden)"""
+    from scipy import ndimage as N
+    W, H = o.size; A, B, lang = 3012, 3686, 560; a = np.asarray(o).copy(); a[:, A - 4:B + 2] = 0; n = Image.fromarray(a)
+    p = o.crop((A, 0, B, H)); p = p.resize((round(p.width * .8), round(H * .8)), Image.LANCZOS); x0, y0 = (A + B) // 2 - p.width // 2, H - p.height
+    q = np.asarray(p).copy(); top = [np.argmax(q[:, x, 3] > 200) for x in range(p.width)]
+    def oprit(links):                                                 # de muur van de brug zelf, kolom voor kolom, steeds lager
+        u = np.zeros((H, lang, 4), 'uint8'); rand = 14 if links else p.width - 15
+        y1 = y0 + np.median(top[rand:rand + 6] if links else top[rand - 6:rand]); s = H - 12 - y1; h1 = .23 * lang / s
+        for i in range(lang):
+            t = i / lang; yy = int(round(y1 + s * (h1 * t + (1 - h1) * t * t * (3 - 2 * t)))); j = int(i * .9 % 200); j = j if j < 100 else 199 - j
+            x = rand + j if links else rand - j; kol = q[top[x]:, x]; h = min(len(kol), H - yy); u[yy:yy + h, i] = kol[:h]
+        im = Image.fromarray(u); return im.transpose(Image.FLIP_LEFT_RIGHT) if links else im
+    n.alpha_composite(oprit(True), (x0 + 14 - lang, 0)); n.alpha_composite(oprit(False), (x0 + p.width - 15, 0))
+    v = q[..., 3] > 128; gat = N.binary_dilation(v, iterations=14) & ~v; gat[:-45] = False; gat[:, 140:-140] = False; q[gat] = [150, 136, 122, 255]
+    q[:, :13] = 0; q[:, p.width - 14:] = 0; n.alpha_composite(Image.fromarray(q), (x0, y0))
+    z = np.asarray(o.crop((1700, 0, 1700 + lang + 150, H))).copy(); z[:H - 16] = 0
+    def strook(links):                                                # het zand langs de voet, naar het water toe lager
+        b = z.shape[1]; u = np.zeros_like(z)
+        for x in range(b):
+            d, e = (b - 1 - x, x) if links else (x, b - 1 - x); zak = int(round(15 * (1 - glad(d, 0, 150) * min(1, e / 80)))); u[zak:, x] = z[:H - zak, x]
+        return Image.fromarray(u)
+    n.alpha_composite(strook(True), (x0 - lang - 60, 0)); n.alpha_composite(strook(False), (x0 + p.width - 90, 0)); return n
+
+
 def paleis():
     """dekkend, met de kleur van de lucht erin: door een doorzichtig paleis scheen de zon heen"""
     im = open_('tint_wit/paleis'); im = im.resize((round(im.width * 768 / im.height), 768), Image.LANCZOS); a = np.asarray(im).astype(float)
@@ -119,6 +144,6 @@ if __name__ == '__main__':
         uit(kleur(open_('verfhof/' + n), MUUR), n.split('/')[1])
     for n in ('aarde_links', 'aarde_rechts'): uit(kleur(open_('verfhof/hof/' + n), VER), n)
     uit(kleur(open_('haven/huizen_l'), VER, groen=True), 'huizen_l'); uit(huizen_rechts(), 'huizen_r')
-    uit(vaarweg(kleur(open_('haven/oever'), VER, groen=True)), 'oever'); uit(kleur(open_('haven/ver'), mat(.05, .6, 1.0), groen=True), 'ver')
+    uit(opritten(vaarweg(kleur(open_('haven/oever'), VER, groen=True))), 'oever'); uit(kleur(open_('haven/ver'), mat(.05, .6, 1.0), groen=True), 'ver')
     uit(paleis(), 'paleis'); uit(pijler(), 'pijler')
     for n in ('perk_a', 'perk_c'): uit(zonder_rand(open_('waterhof/' + n)), n)
