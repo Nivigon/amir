@@ -40,19 +40,20 @@ Brinta (`updateBri`, `briRaak`, `briLijf`, `briTeken`), dus alle wapens raken ha
 - De extra beelden (`zwiep`, `dreig`) laadt alleen een level met `mfeTwee` (`mfeExtra`).
 - Later misschien: inzakken na de derde treffer (voorstel, nog niet gekozen).
 
-## Test 4: uit een luik of van een dak (`level.mfeOp`, `MFE_OP`)
+## Uit het zijraam met de takel (`gevel.rol`, `MFE_OP`; Mfezi: Test 4, straks ook Ishmul)
 
-Idee van Tom (1-1-2027). Ze komt om de beurt uit het open luik in een zijmuur (eerste verdieping) of van het dak van een huis van een verdieping: dan richt ze zich eerst op achter de
-kantelen en dreigt ze (`dreig`), duikt weg en kronkelt achter de bougainvillea langs de hoek naar beneden. Schuif "Test 4: how she arrives" in het paneel: om de beurt, luik, dak of kruik.
-Test 3 ligt met de geparkeerde laatste fase op de branch `claude/mfezi-intimidatie`.
+Gekozen door Tom (1-1-2027, filmpje B; de sprong, het luik zonder takel en het dak vielen af). In Test 4 komt ze om de beurt uit het raam en uit de kruik (schuif "Test 4: how she arrives").
 
-- Zolang `s.op` bestaat is ze op de muur: `mfeOpStap` (`opwacht`, `dakdreig`, `klim`), getekend door `mfeOpAchter` (voor de gevel, dus achter de kantelen) en `mfeOpVoor` (voor de muur). Niet te
-  raken tot drie beelden na de landing (`land` in `mfezi.json`); daarna staat `s.x` zo dat haar kop naadloos in `stop` overgaat (`mfeOpAnker`).
-- `mfeOpPlek` zoekt de muur het dichtst bij haar plek, aan de kant van Amir, met 2,6 Amir vrije straat. Is er geen, dan wacht ze. De beelden zijn voor deze twee hoogtes gemaakt, dus geen hoger luik of dak.
-- De vellen `luik`, `dak` en `dakachter` (`los` in `mfezi.json`) laadt `mfeOpLaad` alleen voor de opkomst die aan de beurt is, en na de landing zijn ze weer weg.
-- Het groen is het gevelveld `hang: 'l'` of `'r'` (`STAD_HANG`, `stadHangTeken`): bougainvillea over die hoek van een huis van een verdieping. Werkt in elk stadslevel; ritselt als ze erachterlangs gaat.
-- Beelden: haar eigen rig, geen Grok. `snake-oil/elite/luik.py` (met `RUW=1 FPS=16`) en `klim_pak.py` in de projectmap, daarna `tools/mfezi_kleur.py`. Test: `tools/mfezi_op_test.js`.
-- Keuzes van Claude: de plekken, om de beurt, 4,4 Amir afstand, en dat ze op de muur onraakbaar is. Niet live; Tom moet het nog zien.
+- Het gevelveld `rol: 'l'` of `'r'` hangt aan die zijmuur een hijsbalk met een rol stof, vlak voor een luik op de eerste verdieping dat daar altijd hangt (`stadZijLuiken`). Het is gewoon decor en
+  hangt er altijd (`mfeRolTeken`), dus het verraadt haar niet. Kies een muur van minstens twee verdiepingen zonder kraam, galerij of vaandel eronder, met ruim 4 Amir vlakke straat ervoor.
+- Staat Amir tussen 0,7 en 3,6 Amir voor de muur, dan gluurt ze langs het luik, kronkelt om de rol, de takel slipt, ze valt, richt zich op met haar rug naar hem, draait, sist (twee keer `mfeDreig`, dus met
+  plassen) en schiet eraf: 7,8 s. Ze is pas te raken als ze eraf komt (`af` in `mfezi.json`). Daarna hijst de takel de rol weer op.
+- Zolang `s.op` bestaat hangt ze eraan (`mfeOpStap`: `opwacht`, `takel`). Hoe hoog (`hg`) en hoe scheef (`ph`) staat per beeld in `mfezi.json`; balk, touw en rol tekent de code uit `takelding.webp`.
+- `takel.webp` (140 beelden) staat alleen in het geheugen zolang ze eraan hangt (`mfeOpLaad`, `mfeOpVrij`), ook bij een gast.
+- Bakken: `tools/mfezi_takel.py` met `zij.py` en de gekleurde clipbeelden (`goud_beelden.zip`, uitpakken naar `/tmp/w/tk/g`) uit `snake-oil/elite/takel/` in de projectmap. Haar eigen paalclip, niets nieuws uit Grok. Het
+  goud zit er al in: kiest Tom ander goud, draai dan eerst `zij.py goud`. Test: `tools/mfezi_op_test.js`.
+- Het groen over een dakhoek is het gevelveld `hang: 'l'` of `'r'` (`STAD_HANG`): bougainvillea op een huis van een verdieping, in elk stadslevel.
+- Keuzes van Claude: de tijd, de afstanden, het ophijsen, en dat ze aan de takel onraakbaar is. Test 3 ligt met de geparkeerde laatste fase op `claude/mfezi-intimidatie`.
 
 ## Beelden
 

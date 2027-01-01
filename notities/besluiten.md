@@ -5,7 +5,9 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
-| 1-1-2027 | Mfezi: Test 4 (nog niet live): ze komt uit een open luik of van een dak, en is voorlopig verguld (goud B) | Idee van Tom; bouwen en goud B zijn keuzes van Claude, Tom kiest het goud nog | notities/mfezi-elite.md |
+| 1-1-2027 | Mfezi komt om de beurt uit de kruik of met een takel uit een open zijraam: ze kronkelt om een rol stof en valt ermee op straat (Mfezi: Test 4, daarna Survival en Co-op in Ishmul). In The Raid en Kofara alleen de kruik. Het luik zonder takel, het dak en de sprong vallen af | Tom koos filmpje B ("bouw het maar in samen met de pot"); The Raid alleen de pot is van Tom, Kofara alleen de pot, de tijden en de plek in Ishmul zijn keuzes van Claude | notities/mfezi-elite.md |
+| 1-1-2027 | De quest van de Gilded Spitter zit in het spel maar staat uit (`SLQ_LIVE`) tot Tom ja zegt; eerst Mfezi: Test 4 | Zo kan Tom eerst de twee opkomsten proberen | notities/mfezi-quest.md |
+| 1-1-2027 | De Mfezi is voorlopig verguld (goud B) | Keuze van Claude, Tom kiest het goud nog | notities/mfezi-elite.md |
 | 1-1-2027 | De Gilded Spitter staat in het Kill Book met alleen TBA, en geen questtekst verklapt nog dat ze in een kruik zit | Tom: "hides in jars dat is veel te revealing. TBA is voldoende". De questteksten aanpassen is een keuze van Claude | notities/kill-book.md, notities/mfezi-quest.md |
 | 1-1-2027 | De Mfezi heet in het spel Gilded Spitter; in de beschrijvingen staat dat de oude mensen haar mfezi noemen. Ze is zeldzaam, maar een ras | "Gilded Spitter vind ik top, maar dan moeten we ze wel in beschrijving quests etc Mfezi noemen" (Tom) | notities/mfezi-elite.md |
 | 1-1-2027 | Haar plassen hebben drie vormen en drie maten, met een ingebrande rand in de straat | Tom vroeg naar verschillende vormen en mooier op de grond. Keuzes van Claude: de vormen, de maten (0,85 tot 1,15) | notities/mfezi-elite.md |

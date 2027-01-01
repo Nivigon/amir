@@ -1,7 +1,10 @@
 # De slang in de kruik: Mfezi als quest in Survival en Co-op (`SLQ`), en de gifklier
 
 Gebouwd op 1-1-2027. Kop: `// ---- de slang in de kruik (SLQ)`. Tests: `node tools/mfezi_quest_test.js [map] [--kaart dye|ishmul|raid|heist|toren]` (alleen) en
-`node tools/mptest.js --slang --cb --spelers 2 --vuur gast [--kaart ishmul|raid|dye]` (samen).
+`node tools/mptest.js --slang [--raam] --cb --spelers 2 --vuur gast [--kaart ishmul|raid|dye]` (samen).
+
+**Nog niet live**: `SLQ_LIVE` staat uit en wacht op een eigen ja van Tom. Dan is er geen quest, geen regel in de lobby, geen bladzijde in het Kill Book en geen takel in Ishmul. Proberen (alleen spelen): `?gilded`
+achter het adres; de tests doen dat zelf. Live zetten: `SLQ_LIVE` op true.
 
 ## Wat Tom wil (1-1-2027)
 - Bibi Shani geeft de quest en meldt dat een zeldzame slang gespot is. Beloning: een antidote, een Better Gourd en goud. Iedereen krijgt de hele uitbetaling.
@@ -9,8 +12,11 @@ Gebouwd op 1-1-2027. Kop: `// ---- de slang in de kruik (SLQ)`. Tests: `node too
 - Mfezi komt bovenop de ronde, in welk level je ook zit.
 - De gifklier valt alleen voor wie met Torch speelt, zonder quest vooraf: "Someone might know what to do with this". Pas bij Jeradi zie je wat het doet, met de keuze
   "Offer him the gland" of "Open shop".
+- Ze komt uit de kruik of uit het zijraam met de takel. The Raid heeft geen luiken, daar alleen de kruik; de andere maps een luik maken of alleen kruiken.
 
 ## Keuzes van Claude
+- **Kruik of raam** is een knikkerzak (`slqPlek`), een op een. De takel hangt in Ishmul (ook The Heist) aan het huis links van de brug (`rol: 'r'`). In Kofara alleen de kruik: bij elke muur staat een kraam of galerij in
+  de weg, of ze houdt te weinig straat over. Is er niemand binnen 6,5 Amir, dan de kruik; blijft iedereen 12 s weg bij het raam, dan komt ze onder de straat door.
 - **Niets verklapt waar ze zit** (Tom, 1-1-2027): "hides in jars" is "veel te revealing". In het Kill Book staat bij haar alleen TBA (`tba` in `KB.soorten`); Claude haalde de kruik daarom ook uit de naam, de teksten en het log van de quest.
 - Naam "The Gilded Spitter", de teksten, 25 goud, en een giftand als bewijs (ze duikt weg, dus geen kop). Ieder heeft zijn eigen tand; de anderen zien hem niet.
 - Een speler neemt aan voor het hele team. Neemt niemand aan, dan vervalt het aanbod als de winkel dichtgaat. Raap je de tand niet op, dan heb je hem bij de volgende winkel vanzelf.

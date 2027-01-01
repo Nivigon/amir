@@ -2142,7 +2142,8 @@ async function missieProef(R){
 }
 // --slang: de quest van Bibi Shani (SLQ) met twee spelers: zij meldt de slang, de gast neemt aan voor het team, Mfezi komt als extra in de ronde,
 // haar gif en haar staart raken ook de gast, ieder krijgt een eigen tand en de hele beloning, en met Torch is er de gifklier voor Jeradi.
-// node tools/mptest.js --slang --cb --spelers 2 [--kaart raid|heist|dye] [--breed 1920 --hoog 1080 --shots map]
+// --raam: ze komt met de takel uit het zijraam in plaats van uit de kruik (--kaart ishmul).
+// node tools/mptest.js --slang --cb --spelers 2 [--raam] [--kaart raid|heist|dye|ishmul] [--breed 1920 --hoog 1080 --shots map]
 async function slangProef(R){
   const H = R[0], G = R[1], ev = (r, f, a) => r.page.evaluate(f, a);
   const meld = (ok, wat, x) => globaalMeld(ok, wat + (x === undefined ? '' : ' ' + JSON.stringify(x)));
@@ -2170,7 +2171,10 @@ async function slangProef(R){
   await ev(H, () => { const C = pvp.coop; C.ronde = C.slq.n - 1; C.fase = 'wacht'; C.klok = 0.05; });
   const rij = await H.page.waitForFunction(() => pvp.coop.fase === 'golf' && (pvp.coop.rij.some(q => q.k === 'mfezi') || reinieren.some(s => s.br === 'mfezi')) && [pvp.coop.rij.length, pvp.coop.ronde], null, { timeout: 15000 }).then(h => h.jsonValue()).catch(() => null);
   meld(!!rij, 'host: Mfezi zit als extra in de rij', rij);
-  await ev(H, () => { const C = pvp.coop; C.rij = C.rij.filter(q => q.k === 'mfezi'); C.spawnKlok = 0; });
+  const raam = args.includes('--raam');               // uit het zijraam met de takel (alleen op een map met gevel.rol), anders de kruik
+  if (raam) for (const r of R) await ev(r, () => { const q = mfeRollen()[0]; world = q.x + q.kant * 2.4 * reinaA(); ph = terrainH(world); onGround = true; jump = null; window.__fr = new Set(); setInterval(() => { const s = mfeOpWie(); if (s && mfeImgs && Array.isArray(mfeImgs.takel)) __fr.add(s.op.fr); }, 15); });
+  await ev(H, raam => { const C = pvp.coop; C.zakken.slqPlek = [raam ? 'raam' : 'pot']; C.rij = C.rij.filter(q => q.k === 'mfezi'); C.spawnKlok = 0; }, raam);
+  if (raam) for (const r of R){ await tot(r.page, () => reinieren.some(s => s.br === 'mfezi' && !s.op && s.st === 'vecht') && !mfeImgs.takel, null, 25000); const n = await ev(r, () => [__fr.size, mfeData.anims.takel.n, !!mfeImgs.takel, mfePlas.length]); meld(n[0] > 20 && !n[2] && n[3] > 0, r.wie + ': ziet haar met de takel uit het raam komen', n); }
   for (const r of R) meld(await tot(r.page, () => reinieren.some(s => s.br === 'mfezi') && mfeData, null, 15000), r.wie + ': Mfezi is er', await ev(r, () => reinieren.map(s => [s.br, s.doe, Math.round(s.x - world)])));
   await ev(H, () => { for (const q of MPC_LIJSTEN) if (!q.los) mpcZet(q, q.l().filter(o => o.br === 'mfezi')); });
   const bij = (r, v) => ev(r, v => { const s = reinieren.find(s => s.br === 'mfezi'); world = s.x + v * reinaA(); ph = terrainH(world); onGround = true; jump = null; facing = -1; }, v);
@@ -5070,7 +5074,7 @@ async function elk(H, G){
 
 (async () => {
   const srv = await server();
-  const url = 'http://127.0.0.1:' + srv.address().port + '/index.html';
+  const url = 'http://127.0.0.1:' + srv.address().port + '/index.html' + (args.includes('--slang') ? '?gilded' : '');
   const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });   // muziek mag zonder tik (de muziek van de Water Court, --wc)
   const ramen = [];
   for (const wie of ['host', 'gast', 'gast2', 'gast3'].slice(0, N_SPELERS)){
