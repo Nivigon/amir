@@ -29721,6 +29721,12 @@ const steunVan = halfW => halfW * PLAYER_STEUN_W / PLAYER_HALF_W;   // de steunb
 const TIP_DX = [-52,-170,-178,-200,-246,-293,-280,-279,-166,-58];
 const TIP_Y  = [199,182,119,136,132,132,126,125,24,77];
 const ATK_ACTIVE = [4,5,6,7];                      // frames where the spear can hit
+// Zo ver gaat het beeld van de steek naar voren, per frame (sprite-eenheden). In de frames zelf blijft zijn voorste voet
+// staan en zakt zijn lijf achter die voet weg, en in frame 9 staan ook zijn voeten te ver naar achteren: daardoor leek
+// Amir bij elke steek teruggezet (Tom, 1-1-2027). Met deze schuif blijft zijn hoofd op zijn plek en stapt zijn voorste
+// voet naar voren en terug. Alleen het beeld (steekStap): TIP_DX, dus het bereik, is gelijk. Nooit verder dan steekR (40),
+// dan komt de getekende punt niet voorbij de plek waar hij raakt (tools/steek_plek_test.js)
+const STEEK_STAP = [0,0,0,10,24,32,40,40,38,3];
 const SPR_W = 594, SPR_H = 301, SPR_GROUND = 297, CHAR_H = 251;
 const ATK_FPS = 18;
 
@@ -37412,6 +37418,9 @@ function steekLive(){ if (atkStok) return atkFrame >= 0 && (STOK.actief[atkStok]
 // (de y waarmee getekend wordt), zodat y + steekY() * scale ook hier de punt is
 function comboPunt(){ return COMBO.punt[atkFrame] || [COMBO.ANKER, COMBO.GROUND]; }
 function steekDX(){ if (atkStok) return stokPunt()[0] * stokMaat(atkStok); return fcRondNu() ? MPC.rond.dx * COMBO.schaal : fcBreedNu() ? FC.breed.dx * COMBO.schaal : atkCombo ? (comboPunt()[0] - COMBO.ANKER) * COMBO.schaal : atkMes ? mesPunt(Math.min(atkFrame, MES.steek.length - 1)).dx : TIP_DX[atkFrame]; }
+// de schuif van het beeld bij de gewone speersteek (STEEK_STAP); niet als de baviaan zijn speer vasthoudt, daar rekent de
+// speerbeet met de punt zonder schuif
+function steekStap(){ return atkFrame >= 0 && !atkStok && !atkCombo && !atkMes && !beetVast ? STEEK_STAP[atkFrame] || 0 : 0; }
 function steekY(){ if (atkStok) return stokPunt()[1] * stokMaat(atkStok); return fcRondNu() ? MPC.rond.y * COMBO.schaal : fcBreedNu() ? FC.breed.y * COMBO.schaal : atkCombo ? comboPunt()[1] * COMBO.schaal : atkMes ? mesPunt(Math.min(atkFrame, MES.steek.length - 1)).y : TIP_Y[atkFrame]; }
 function steekR(){ if (atkStok) return STOK.reik[atkStok] || 40; return fcRondNu() ? MPC.rond.r : fcBreedNu() ? FC.breed.r : atkCombo ? COMBO.reik : atkMes ? (mesWaarde('reik') || 34) : 40; }
 // het raakvak van de punt in x: de punt met zijn reik, en met de stokken (STOK.heel) de hele stok erbij, van Amirs midden
@@ -64277,7 +64286,7 @@ function gifHandTeken(pcx, y, groundY, scale, lift){
   if (gifHits <= 0 || dead) return;
   let x = null, py = null;
   if (atkFrame >= 0 && !atkMes){
-    const dxv = steekDX() * scale; x = pcx + (facing === 1 ? -dxv : dxv); py = y + steekY() * scale;
+    const dxv = (steekDX() - steekStap()) * scale; x = pcx + (facing === 1 ? -dxv : dxv); py = y + steekY() * scale;   // waar de punt getekend staat
   } else if (thr && thr.held && !thr.gone){
     const ts = THR_S * scale, pt = (worpSchaal() && thr.t0) ? thrSchaalFr(thr.hoek) : THR_HEAD;
     x = pcx + (thrFlip() ? THR_ANCHOR - pt.x : pt.x - THR_ANCHOR) * ts; py = groundY + lift - (THR_GROUND - pt.y) * ts;
@@ -108509,6 +108518,7 @@ function loop(now){
     } else {
       w = SPR_W * scale; h = SPR_H * scale;
       x = pcx - w / 2; y = groundY - SPR_GROUND * scale + lift;
+      if (attacking && img === atkImgs[atkFrame]) x += steekStap() * scale * (autoFlip && facing === 1 ? 1 : -1);   // de steek stapt naar voren (STEEK_STAP)
     }
     drawPlafond(groundY, scale, cx);               // de rots boven je: vulling, band en losse blokken
     drawGrotten(groundY, scale, cx);               // grotten en ravijnen: het steen om de opening heen
