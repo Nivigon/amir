@@ -113,26 +113,27 @@ Controleren: `node tools/verfhof_test.js` (ruim een minuut), en `foto <map>` era
   slaat de kelder over: hij heeft zijn eigen licht. 's Nachts is de bundel zwak en blauw.
 - **Camera.** Het beeld staat stil in de hoogte (`VKELDER.kijk`) en stopt links en rechts bij de buitenkant van de muren (`binnenCamKlem`).
 
-### De nieuwe kelder (Stad 29, `VHN`, namen met `vhn`; proef, 30-12-2026)
+### De nieuwe kelder (`VHN`, namen met `vhn`; in Kofara, The Broken Tower, The Dye Market en Stad 29)
 
-- **Alleen met `verfhof.nieuweKelder`** (`vhnLv`). De kamer, de trap, de plekken en de camera zijn die van `VKELDER`; het beeld, het licht en de mensen zijn van `VHN`. Zonder die
-  vlag verandert er niets: Stad 24 en Co-op houden de oude kelder.
+- **Alleen met `verfhof.nieuweKelder`** (`vhnLv`). De kamer, de trap, de plekken en de camera zijn die van `VKELDER`; het beeld, het licht en de mensen zijn van `VHN`. Sinds
+  1-1-2027 staat die vlag op `MP_COOP_LEVEL`, `MP_TOREN_LEVEL` en `GLOED_MARKT`; alleen Stad 24 en 26 houden de oude kelder. `vhnProef()` is Stad 29 (alles speelt daar altijd),
+  `vhnVerhaal()` is overal waar het verhaal speelt (Stad 29, of een winkelbezoek met een plan, `vhb`).
 - **Het beeld** bestaat uit gebakken lagen in `design/stad/verfhof/kelder/nieuw/` (achterwand, vloer, achter, voor, zij, tafel, lamp). Schaduw en licht van de kamer zitten in de
   plaat; de zijkanten van de nissen (`zij`) schuiven mee met de camera. Verfstralen, druppels, vlam en lamp bewegen in de code. Geen wind (`drawWind`).
 - **Licht op personen** (`vhnTint`, `vhnBronnen`, `vhnSchaduw`): elk beeld opnieuw per plek, uit de fakkel, de lamp en het daglicht op de trap. Wie lichte kleren draagt (Jalusi)
   heeft een lagere ondergrens, anders licht hij op in het donker. De schaduw valt van het licht af.
 - **Boven de plaat** (`vhnBoven`): plafond, schacht en daglicht lopen gespiegeld door boven de bovenrand van `achter`; met een beeld van 1536 breed zie je daar 0,45 Amir van.
-- **Kivuli uit de poort** (`VHP`, `vhpStart()`, 31-12-2026, proef): een heel, heel zeldzame gebeurtenis. Hij is er net uit: het hek gaat in een vloeiende beweging dicht (`vhpHek`, na `klap` s, `gang` is hoe sterk hij versnelt), met een schok, een harde klap en het stof van de andere poorten (`banStofWolk`). Zolang je dan in de kelder bent speelt zijn eigen muziek, want er is niemand anders (`vhpMuziek` in `kivMuzStap`). Hij loopt met zijn rug naar je toe het donkere stuk in (`vhpPlan`, `vhpKiv`) en zegt niets: je spreekt hem zelf aan. E geeft `praatKeusOpen`: "Ask about the falling gate" of de winkel (die verkoopt nog niets). Het gesprek (`vhpGesprek`, `P.fase`): hij kijkt je aan en zegt niets, en je kiest "Repeat yourself" (Amir vraagt het nog een keer, en hij zegt het) of "Leave it" (hij telt alleen, tegen je rug, als je wegloopt of de winkel dicht is). Naar de poort vragen kan alleen wie het hek nog zag zakken (`P.gezien`, per speler); de klok loopt door als er niemand is, dus wie later komt valt midden in de scene. Lus van `weg`: beeld 0 tot en met 36, want 72 naar 0 is een sprong. Hoe vaak: `vhpBezoek` trekt bij elk bezoek aan de nieuwe kelder (ook het begin van Stad 29) uit een knikkerzak van `VHP.eens` (50), bewaard in localStorage, met minstens `VHP.min` (15) bezoeken ertussen. In Stad 29 staat een knop "Show Kivuli at the gate" (`vhpKnopZet`). Online trekt de host en krijgen de anderen `vhp` (een gast meldt zijn binnenkomst met `vhpin`); de nieuwe kelder staat nog niet in Co-op, dus dat draait alleen in `mptest.js --dc --deel poort`. De platen `poort_leeg` en `poort_hek` maakt `bron/scripts/poort_los.py`.
+- **Kivuli uit de poort** (`VHP`, `vhpStart()`, 31-12-2026, proef): een heel, heel zeldzame gebeurtenis, in het echte spel 1 op 50 winkelbezoeken (zie "Wie is waar"). Hij is er net uit: het hek gaat in een vloeiende beweging dicht (`vhpHek`, na `klap` s, `gang` is hoe sterk hij versnelt), met een schok, een harde klap en het stof van de andere poorten (`banStofWolk`). Zolang je dan in de kelder bent speelt zijn eigen muziek, want er is niemand anders (`vhpMuziek` in `kivMuzStap`). Hij loopt met zijn rug naar je toe het donkere stuk in (`vhpPlan`, `vhpKiv`) en zegt niets: je spreekt hem zelf aan. E geeft `praatKeusOpen`: "Ask about the falling gate" of de winkel (die verkoopt nog niets). Het gesprek (`vhpGesprek`, `P.fase`): hij kijkt je aan en zegt niets, en je kiest "Repeat yourself" (Amir vraagt het nog een keer, en hij zegt het) of "Leave it" (hij telt alleen, tegen je rug, als je wegloopt of de winkel dicht is). Naar de poort vragen kan alleen wie het hek nog zag zakken (`P.gezien`, per speler); de klok loopt door als er niemand is, dus wie later komt valt midden in de scene. Lus van `weg`: beeld 0 tot en met 36, want 72 naar 0 is een sprong. Hoe vaak: `vhpBezoek` trekt bij elk bezoek aan de nieuwe kelder (ook het begin van Stad 29) uit een knikkerzak van `VHP.eens` (50), bewaard in localStorage, met minstens `VHP.min` (15) bezoeken ertussen. In Stad 29 staat een knop "Show Kivuli at the gate" (`vhpKnopZet`). Online trekt de host en krijgen de anderen `vhp` (een gast meldt zijn binnenkomst met `vhpin`); de nieuwe kelder staat nog niet in Co-op, dus dat draait alleen in `mptest.js --dc --deel poort`. De platen `poort_leeg` en `poort_hek` maakt `bron/scripts/poort_los.py`.
   **Zijn winkel** (`vhpWinkel`, `vhpWinkelStap`): Open shop doet zijn gewone mantel open (`KM`), ook buiten Co-op (`kiv.poort`). De voorraad komt uit `kivVoorraad` en blijft
   zijn hele bezoek gelijk (`P.waar`); hij verkoopt je een ding. `kiv` staat alleen aan zolang de mantel open is of dichtgaat. In Stad 29 is er geen goud, dus alles kost 0.
-  Online zegt hij nog `VHP.winkel`: gaat deze kelder naar Co-op, dan moet de voorraad van de host komen.
+  In het echte spel is het zijn gewone winkel: de echte `kiv` met `kiv.poort` (en `kiv.mantel` zolang hij open is), met de voorraad van de host.
 - **De ronde** (`vhnPlan` legt hem een keer vast, `vhnStap` speelt hem af): Jalusi telt aan tafel, pakt zijn mand, koopt iets van Kivuli (die gooit de munt op en wuift hem weg),
   probeert het bij Jeradi en loopt terug. Daarna 22 tot 40 s rust (`VHN.rust`). Zolang iemand in gesprek is (`vhnBezig`) kan Amir niet met hem praten.
 - **De rat** (`vhnRat`): zeven routes, ook vooraan langs en door het valhek; achter het hek zie je alleen oogjes.
 - **Stemmen** staan in `sounds/kelder/`, de volle opnames in `bron/` daarnaast. Het laatste wolkje van Jalusi ("...aren't we?") is klein en trilt.
 - **Schoen.** In `enemies/jasusi/loop` is de achterste schoen in zeven beelden grijsgroen; `loop_kelder/` heeft die beelden hersteld en wordt alleen hier gebruikt.
-- **Bouwen.** Scripts in `design/stad/verfhof/kelder/nieuw/bron/scripts/`: `pas5`, `negen_knip2`, `beeldje`, `bouw_spel` (LG=laag_s1 HEK=.68 NEGEN=1 PLUS=1 TACHTER=1), `bouw_zicht` (LG=laag_s1
-  UIT=laag_spel). De paden erin zijn die van de werkplek van toen. Test: `node tools/kelder_kofara_test.js`.
+- **Bouwen.** Scripts in `design/stad/verfhof/kelder/nieuw/bron/scripts/`: `pas5`, `negen_knip2`, `beeldje`, `bouw_spel` (LG=laag_k1 KORT=1 HEK=1 DONKER=1 NEGEN=1 PLUS=1 TACHTER=1, en nog eens met GEENHEK=1 LG=laag_k2), `bouw_zicht` (LG
+  en UIT), en `poort_breed` (maakt `poort_leeg` en `poort_hek` uit die twee). KORT haalt acht rijen baksteen uit de zuilen: de poort is laag en breed (Tom, 31-12-2026). De maten in de code: `VHP.boog`, `leeg`, `hek`, `open`, `VHN.fakkel`. De paden erin zijn die van de werkplek van toen. Test: `node tools/kelder_kofara_test.js`.
 
 ### Het nieuwe linkerdeel (gebouwd op 27-12-2026)
 
@@ -180,6 +181,21 @@ Iets kunnen doen met het skelet staat als idee op het tabblad Ideeën van de She
 | Gevechten | 6 | twee holen waar dieren uit komen, en een test met vier spelers |
 | **Totaal** | **ongeveer 7** | met deze stappen ongeveer 8 |
 
+### Wie is waar (`VHB`, namen met `vhb`; 1-1-2027)
+
+- **Het plan.** De lobby bepaalt of Kivuli en Jeradi komen (zoals altijd). Daarna kiest de host met `vhbBesluit` uit een knikkerzak per geval (beiden, alleen Kivuli, alleen Jeradi,
+  niemand) waar Jeradi en Jalusi zijn: `{k, j, l, w, p, r}` in `pvp.coop.winkelVh`, mee met `winkel` en het terugkomen (`wk.vh`, met de klok). Jeradi: `kelder` of `hof`.
+  Jalusi: `kelder`, `hof`, `straat` of `winkel` (`w`: duka of shani). Per 24 bezoeken: alle drie kelder 2, Kivuli kelder met Jeradi en Jalusi in de hof 2, Kivuli met Jalusi 1, Kivuli alleen
+  1, Jeradi met Jalusi in de hof 3, Jeradi alleen in de hof 3, samen in de kelder 3, Jeradi alleen in de kelder 3, Jalusi op straat 2, in een winkel 1, niemand 3.
+- **De poort** (`vhbPoort`, `p`): 1 op 50 winkelbezoeken, schuift door naar het volgende bezoek van Kivuli. Jeradi en Jalusi zijn dan nooit in de kelder.
+- **Jalusi** boven is een gewone dadelverkoper (`jasusis`, `jal: true`) met een eigen gebied (`vhbJalusi`); in de kelder speelt `vhnPlan` de ronde, met alleen de gesprekken van wie er is.
+  De eerste speler die de kelder in komt zet de klok aan voor iedereen (`vhbBinnen`, `vhpin`, `vhb`). Koop je net bij Kivuli of Jeradi, dan zwijgt zijn gesprek (`vhbStil`).
+- **Jeradi** in de hof is plek `vh`: hij fluistert om en om tegen Jalusi, de waterdraagster en de man met de zak. Die laatste komt daarvoor van de brug (`drpWilBeneden`, `drp.ben`): meteen
+  als niemand hem ziet, anders over de trap. In de kelder is Jeradi plek `dc`; hij drentelt alleen als Jalusi er niet is.
+- **The Dye Market** heeft altijd beide verkopers: Jeradi in de hof, Kivuli in de kelder, en om de andere keer Jalusi bij hem.
+- **Testen:** `VHB.vast = {j, l, w, p}` zet het plan vast. `node tools/kelder_coop_test.js [zak|kelder|hof|boven|poort] [map] [--toren]` alleen, `node tools/mptest.js --dc --spelers 2 --deel plan` (of
+  `poort`) samen.
+
 ## De hof aan The Dye Yard (Co-op Survival en het Duel)
 
 - **Het beeld van de straat** (`PVP_LEVEL`, en `MP_COOP_LEVEL` als kopie) is dat van Stad 24: savanne, kuipen, waslijnen, `VHA`-achtergrond en de twee kooien. De
@@ -190,7 +206,7 @@ Iets kunnen doen met het skelet staat als idee op het tabblad Ideeën van de She
   dezelfde functies (`wcOpen`, `wcKlem`, `wcE`, `wcDicht`); de plekken komen uit `wcP()` (`DC`, in Amir van de hof), de woorden uit `wcT()`.
   De wacht zegt hier alleen zijn begroeting en "niet klaar" hardop: de andere zinnen noemen Ishmul.
 - **Verkopers.** Duka achter de hofdeur (met zijn geheim en de achterkamer, zoals op Ishmul, `winkelKamers`), een trap naar boven, Bibi Shani altijd in de verftoren (`shaniKaart` 'dye', plek 'huis'), Kivuli (`kivKelderStart`, `kiv.tempel === 'kelder'`)
-  en Jeradi (plek 'dc') in de kelder, ook samen. Ze staan daar stil en zonder klok. Is een van de twee er, dan staat het luik open (`vhkStap`).
+  in de kelder, Jeradi in de kelder (plek 'dc') of in de hof (plek 'vh'), zie "Wie is waar". Is een van de twee er, dan staat het luik open (`vhkStap`).
 - **Online** heeft elk scherm een andere maat Amir. Zolang de hof open is sturen spelers hun plek in Amir (`vhNetStand`, `vhNetUit`, `vhNetIn`). Een losse speer in
   de hof kan op een ander scherm een klein stukje verschillen.
 - **De kooien** (`dierkooien` met `vul: true`, `DKOOI.vul`). `dyeSpawn` stuurt dieren even vaak links (uit het rotshol, `mpcHolX('hol')`; staat er een speler binnen 1,6 Amir voor, dan uit een kooi) als rechts (een kooi), uit een knikkerzak. Fasen:
