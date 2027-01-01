@@ -113,7 +113,7 @@ Stad 27: Ishmul, The Harbour (`STAD_27`): de haven rechts van de Water Court, zo
 
 Stad 32: The Harbour, the crane (`STAD_32`): dezelfde haven met een hijskraan: met de knop Boat komt de boot, en de kraan zet vijanden op een laadplatform tegen de steiger of de kade (zie `notities/haven.md`).
 
-Stad 36: The Harbour, the crane behind the mill (`STAD_36`): Stad 32 met een slankere kraan achter de toren van de molen, en knoppen om uit en in te zoomen (zie `notities/haven.md`).
+Stad 36: The Harbour, the crane at the mill (`STAD_36`): Stad 32 met een slankere kraan op de hoek van de molentoren, en knoppen om uit en in te zoomen (zie `notities/haven.md`).
 
 Stad 34: Port Sikitu (`STAD_34`), de smokkelvoorpost: een klein haventje tussen de bergen en de natuur, met een kraan die de steiger tijdelijk afsluit en vijf golven vijanden met de knop Start waves (zie `notities/smokkelpost.md`).
 
