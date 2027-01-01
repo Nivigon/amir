@@ -28,6 +28,9 @@ N'dondo leest je, Reinier zet druk, zij verdeelt je aandacht: zijzelf of haar sl
   De loop (`l_`) is helemaal uit het origineel gesneden, in een keer op maat. Bij de andere beelden bleven plek, maat, kleur en brandijzer gelijk en zijn de fijne lijnen uit de clip overgezet: `bouw/scherp/reg.py` zoekt bij elk beeld
   het clipbeeld, `scherp.py` zet de lijnen over, `meet.py` meet de scherpte (projectmap `brinta/dierenhandelaar/`). Snijd je iets opnieuw, neem dan het origineel en maak het niet nog eens scherper.
 - **Gooien, bukken (in Test 1), geraakt en dood** lenen beelden van de uitval, met wat kantelen in code. De zak is het plaatje van de Sack o' Fangs.
+- **Haar rand en kleuren** zijn sinds 01-01-2027 op maat gezet: in de Grok-clips verdwijnt de dunne zwarte rand van het ontwerp bijna helemaal, en haar kleren waren te roze. `scherpst/lijn2.py` (projectmap
+  `brinta/dierenhandelaar/`, met `RB=0 RI=.45 BINNEN=.6`) zet op elk beeld een dunne rand binnen het silhouet, maakt de plooien iets donkerder en trekt de kleuren naar het ontwerp; het gloeiende ijzer blijft gelijk.
+  Elk beeld kreeg 3 punten marge (`x`, `y`, `w` en `h` in de json zijn mee). Draai hem nooit twee keer over dezelfde beelden. De rand meet je met `scherpst/randmeet_alle.py`, niet op het oog: Amir zit rond 1,1, Brinta op 1,25.
 - **De slang** is de zandslang, omgekleurd naar haar eigen ontwerp (de stekeladder, geparkeerd): `python3 tools/slang_kleur.py brinta`.
 - **Haar stem** is die van Reina, lager afgespeeld.
 - Ze staat niet in de sandbox, de Maker, het Kill Book, Co-op of Survival. In Co-op is ze niet nagerekend.
@@ -106,10 +109,9 @@ Ze staat nog niet in `KB.soorten`: wat alleen in het Test Lab staat hoort daar n
 
 ## Wat daarna komt
 
-1. Haar kleur gelijk trekken met het ontwerp: ze is in het spel te rood.
-2. Eigen animaties voor geraakt en dood, haar eigen slang en haar eigen stem.
-3. De robijn groter in het brandijzer (Tom, 31-12-2026: "nog nauwelijks zichtbaar", hoeft niet nu).
-4. Ideeen van Tom voor later: grotere of gekleurde zakken met een symbool.
+1. Eigen animaties voor geraakt en dood, haar eigen slang en haar eigen stem.
+2. De robijn groter in het brandijzer (Tom, 31-12-2026: "nog nauwelijks zichtbaar", hoeft niet nu).
+3. Ideeen van Tom voor later: grotere of gekleurde zakken met een symbool.
 
 Test: `node tools/brinta_test.js [map voor de afdrukken] [--deel=uitval,slang,zak,vecht,beeld]`.
 Voor Test 3: `--drie` (dezelfde delen, plus `lopen` en `tempo`, dat de vijf stukken in het spel nameet). Voor Test 2: `node tools/brinta_test.js [map] --twee [--deel=brand,smijt,druk,gooi,slangen,storm,blok,vecht,beeld]`.
