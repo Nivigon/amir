@@ -1661,7 +1661,7 @@ async function dsResetProef(R){
   const plek = r => r.page.evaluate(() => ({ x: Math.round(world), h: Math.round(ph), dood: dead, l: lives, vol: levensStart(), vast: amirVast(), fade: !!stadTrapFade }));
   // de knop in het echte menu: Escape, Designer, Reset bij die speler, en weer verder
   const klik = async (r, p, naam) => {
-    await r.page.evaluate(() => { cv.focus(); if (!paused) pauseGame(); if (!document.getElementById('pzds').classList.contains('on')) document.getElementById('pzdsbtn').click(); });
+    await r.page.evaluate(() => { cv.focus(); if (!paused) pauseGame(); document.getElementById('pzdsbtn').click(); });
     await wacht(700); if (naam) await foto(r, naam);
     await r.page.click('#pzdsspelers button[data-p="' + p + '"]'); await r.page.evaluate(() => { if (paused) resumeGame(); });
   };
@@ -1741,7 +1741,7 @@ async function dsResetProef(R){
   meld(await tot(G.page, () => pvp && pvp.coop && running && !laadWacht && pvp.los && !pvp.herin, null, 120000) && await G.page.evaluate(() => pvp.coop.goud === 77 && hppotionCarry === 2), 'Rejoin: de gast is terug met zijn goud en kalebassen');
   // 8. de designer-gast beëindigt het potje
   await rol(G, 'designer'); await tot(H.page, () => dsvIs(1), null, 3000); await rust();
-  await G.page.evaluate(() => { pauseGame(); if (!document.getElementById('pzds').classList.contains('on')) document.getElementById('pzdsbtn').click(); });
+  await G.page.evaluate(() => { pauseGame(); document.getElementById('pzdsbtn').click(); });
   await G.page.click('#pzdseind'); await wacht(400); meld(await H.page.evaluate(() => pvp.fase === 'coop'), 'een klik op End vraagt eerst om een tweede'); await foto(G, 'einde_zeker');
   await G.page.click('#pzdseind');
   for (const r of R) meld(await tot(r.page, () => pvp && pvp.fase === 'lobby' && !running, null, 8000), r.wie + ': de designer-gast stopte het, terug in de lobby');

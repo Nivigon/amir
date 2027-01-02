@@ -9,7 +9,8 @@ videochip delen die 4 GB, en voor het spel blijft ruim 1 GB over.
 - Op het welkomstscherm (`menuRol`), onder Tester, het vinkje **I'm playing on a Chromebook or basic laptop** (`rolcbvink`). Het staat
   er zoals het nu geladen is (`CB_AAN`). De keuze telt bij Start of Enter (tester of designer): is hij anders dan wat
   geladen is, dan herlaadt de pagina een keer, met de rol al bewaard, zodat hij meteen in het hoofdmenu uitkomt.
-- Onder Settings de rij **Simple graphics** (`cbmode`), On en Off; een andere keuze herlaadt meteen.
+- Onder Settings, Picture de keuze **Graphics** (`gfxZet`, `gfxNu`): Light zet dit profiel aan, Sharp en Automatic niet. In het menu herlaadt een andere
+  keuze meteen, midden in een potje gaat hij in bij de volgende start. De losse rij **Simple graphics** (`cbmode`) staat bij de designer onder Technical.
 - Na een traag potje vraagt het hoofdmenu een keer per apparaat: "The game ran slowly. Switch to simpler graphics?" (`TRAAG`, `traagMeet`,
   `traagVraagStap`, `#traagvraag`): minstens een minuut gespeeld en minstens de helft van de tijd onder 38 beelden per seconde. Test: `tools/traag_test.js`.
 - De namen (31-12-2026, met Tom): de tekst noemt de computer en wat je inlevert. "Smooth mode" viel af, want soepel wil iedereen.
@@ -25,7 +26,7 @@ als de user agent `CrOS` zegt. De spriteset wordt bij het openen gekozen (`BEELD
 | --- | --- |
 | de kleine spriteset, ook als Beeld op Scherp staat | `BEELD` |
 | altijd Soepel: 1x, het goedkope schaalfilter, minder weerdeeltjes | `dprCap`, `beeldSoepel` |
-| het doek op 75% van de schermmaat, de browser rekt het uit (de HTML erboven, de actiebalk en de levens, blijft scherp); onder Settings de rij **Simple graphics resolution** (75% of 100%, meteen, alleen te zien met het profiel aan, `localStorage` `amir.cbSchaal`) | `CB.schaal`, `cbSchaal`, `dprCap`, `cbres` |
+| het doek op 75% van de schermmaat, de browser rekt het uit (de HTML erboven, de actiebalk en de levens, blijft scherp); bij de designer onder Technical de rij **Simple graphics resolution** (75% of 100%, meteen, alleen te zien met het profiel aan, `localStorage` `amir.cbSchaal`) | `CB.schaal`, `cbSchaal`, `dprCap`, `cbres` |
 | planten stil, zonder windsheets (die houden 25 tot 75 MB per sheet vast); niet laden, niet warm bakken | `vegwTeken`, `vegwLaadLevel`, `voetDecorLaadLevel`, het warmbakken bij de laadpoort |
 | de koereiger: de kleine vellen, de tak veert niet en er vallen geen blaadjes | `koeLaad`, `koeStap` |
 | eerder druk: vanaf 7 vijanden in beeld in plaats van 12 | `CB.drukVanaf`, `drukteStap` |
@@ -81,7 +82,7 @@ nog vastlopers laat zien.
 
 ## Brave en de 4 GB (`BEELD_BRAVE`)
 
-Zonder eigen keuze (Settings, Picture op Automatic) kiest `beeldAuto` de kleine set bij 4 GB of minder. Brave meldt met opzet een
+Zonder eigen keuze (Settings, Picture, Graphics op Automatic) kiest `beeldAuto` de kleine set bij 4 GB of minder. Brave meldt met opzet een
 willekeurige waarde van 4 tot het echte geheugen en nooit minder dan 4, dus daar zegt een 4 niets. Op een groot scherm rekt de
 kleine set zichtbaar op (Tom, 31-12-2026: Amir en de gids korrelig). Daarom krijgt Brave bij een gemelde 4 op een scherm van
 minstens `breed` (1600) echte pixels de grote set. Andere browsers en kleinere schermen houden de kleine.
@@ -95,8 +96,8 @@ Het vangnet voor een toestel dat echt licht is (`beeldGok`, alleen als er zo geg
 
 Een eigen keuze (`amir.beeld`) gaat altijd voor en wordt hier nooit veranderd. Gemeten in The Raid op 1920x1080: de grote set kost
 zo'n 0,3 tot 0,4 GB meer dan de kleine; met een grens van 2,6 GB voor de hele browser liep hij door, met 2,0 GB viel de pagina bij
-allebei de sets om. De knop in het pauzemenu (`pzbeeld`, `beeldModus`) gaat over de resolutie en heet daarom Resolution, niet
-Picture. Nakijken: `tools/beeldkeuze_test.js`.
+allebei de sets om. De knop `pzbeeld` (`beeldModus`) gaat over de resolutie en staat als Resolution bij de designer onder Technical;
+spelers zetten hem met Graphics. Nakijken: `tools/beeldkeuze_test.js`.
 
 ## Weg na een herstart van de chip (`DOEK_CPU`)
 

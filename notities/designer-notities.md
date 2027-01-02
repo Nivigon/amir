@@ -25,7 +25,7 @@ Past de wachtrij niet in localStorage (zonder verbinding), dan valt de oudste fo
 
 ## De laatste 15 seconden erbij (`OPN`)
 
-Alleen voor de designer: het vinkje **Record my last 15 seconds** (onder Settings en in het pauzemenu, `.opnvink`, bewaard op het apparaat; staat
+Alleen voor de designer: het vinkje **Record my last 15 seconds** (Settings, Designer, Recording, `.opnvink`, bewaard op het apparaat; staat
 eerst uit). Staat het aan, dan houdt het spel per getekend beeld bij wat er met Amir gebeurt: 24 getallen en woorden (`OPN.velden`: zijn plek in de
 wereld, de camera, waar hij op het scherm staat, welk frame, steek, duw, terugslag, toetsen, rekentijd, de twee dichtste vijanden) en een klein beeld
 van hem en wat eromheen staat. Shift+T zet de opname stil. Met de schuif kies je wanneer het was, met het beeld van dat moment erboven. Bij gewoon T

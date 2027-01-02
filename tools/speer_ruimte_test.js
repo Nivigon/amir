@@ -86,12 +86,12 @@ const srv = http.createServer((q, r) => {
     speerRuimteZet(false); speerAltijdZet(false); invUIOpen();
     const b = document.getElementById('invruimte'); const zie = !b.classList.contains('weg'); b.click();
     const open = document.getElementById('speeropt').classList.contains('on');
-    const rijen = [...document.querySelectorAll('#sorijen .sorij')];
+    const rijen = [...document.querySelectorAll('#speeropt .sorij')];
     const klik = (r, t) => [...rijen[r].querySelectorAll('button')].find(k => k.textContent === t).click();
     klik(0, 'On');
-    [...document.querySelectorAll('#sorijen .sorij')][1].querySelectorAll('button')[1].click();
+    [...document.querySelectorAll('#speeropt .sorij')][1].querySelectorAll('button')[1].click();
     return { zie, open, n: rijen.length, ruimte: speerRuimte, altijd: speerAltijd,
-      uitleg: /Ctrl\+E/.test(document.getElementById('sorijen').textContent) };
+      uitleg: /Ctrl\+E/.test(document.querySelector('#speeropt .sorijen').textContent) };
   });
   ok('Spear settings: knop, paneel en keuzes', u.zie && u.open && u.n === 2 && u.ruimte && u.altijd && u.uitleg, u);
   if (shots){ fs.mkdirSync(shots, { recursive: true }); await page.screenshot({ path: path.join(shots, 'speeropt.png') }); }
@@ -100,9 +100,10 @@ const srv = http.createServer((q, r) => {
     opslag: [localStorage.getItem('amir_speerRuimte'), localStorage.getItem('amir_speerAltijd')] }));
   ok('Escape sluit het paneel, de inventory blijft open, alles bewaard', u.dicht && u.inv && u.opslag.join() === '1,1', u);
   // ook uit de pauze
-  u = await page.evaluate(() => { invUIDicht(); document.getElementById('pzspeeropt').click(); const o = speerOptAan; speerOptDicht();
-    speerRuimteZet(false); speerAltijdZet(false); return o; });
-  ok('Spear settings uit de pauze', u === true, u);
+  u = await page.evaluate(() => { invUIDicht(); pauseGame(); document.getElementById('pzcfgbtn').click(); document.querySelector('[data-inmap=besturing]').click(); document.querySelector('[data-intab=speer]').click();
+    const r = [...document.querySelectorAll('#instel .sorij')]; const zie = r[0].offsetHeight > 0; r[0].querySelector('button').click(); const o = [zie, r.length, speerRuimte].join();
+    resumeGame(); speerRuimteZet(false); speerAltijdZet(false); return o; });
+  ok('Spear settings uit de pauze', u === 'true,2,false', u);
   if (shots){ fs.mkdirSync(shots, { recursive: true }); await page.screenshot({ path: path.join(shots, 'inventory.png') }); }
   for (const f of fouten) { console.log('FOUT ' + f); fout++; }
   console.log(fout ? fout + ' fout(en)' : 'alles OK');

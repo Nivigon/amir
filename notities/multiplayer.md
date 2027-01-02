@@ -2404,7 +2404,7 @@ Het Duel en de Co-op episode zijn ongewijzigd.
 
 Alleen voor de designer (`body.designer`, klasse `alleenDesigner`): in het pauzemenu van Co-op Survival en City Survival
 (niet in een Co-op episode) twee knoppen, sinds 26-12-2026 in het vak Designer. **Immortal (only you)** zet `pzOnst` aan, dezelfde schakelaar als Immortal onder
-Instellingen; ieder beslist zijn eigen `hurtPlayer`, dus het blijft op dit apparaat. **Gate and chief's house** (alleen op
+Settings, Designer, Speed and size; ieder beslist zijn eigen `hurtPlayer`, dus het blijft op dit apparaat. **Gate and chief's house** (alleen op
 The Raid) laat de poort en de deur van het huis niets meer kosten: de klap telt in `raidPoortRaak` (de rust van de poort loopt),
 maar er gaat geen leven af en er komt geen banner. Dat beslist de host; is de designer gast, dan stuurt hij het stil naar de
 host (`dzo`, niet in `MP_DOOR`, per speler in `DSV.net`, opnieuw bij elke `mpCoopStart`). Testers en andere spelers zien geen
@@ -2418,7 +2418,7 @@ of een episode kiest, `mpcBeginWapen` geeft het wapen voor het level laadt. Zo'n
 Test: `node tools/beginwapen_test.js`. Ernaast staat een vinkje voor de Iron Ring en 30 health (`beginRing`, `notities/levens-tienden.md`),
 en een voor de Ring of Ravens (`beginRaaf`, `mpcBeginRaaf`, `notities/ring-of-ravens.md`). Beide ringen samen kan: twee vakken.
 
-**Reset en End the game (26-12-2026).** In het pauzemenu staat voor de designer een knop **Designer**, die een vak openklapt (`#pzds`,
+**Reset en End the game (26-12-2026).** In het pauzemenu staat voor de designer een knop **Designer**, die Settings opent in de map Co-op (`#pzds`,
 `dsvSpelersToon`) met de twee knoppen hierboven, een regel per speler (naam, alive of down, **Reset**) en **End the game for everyone**
 (twee keer klikken binnen `DSV_RESET.zeker` s). Ook in een Co-op episode, en ook als de designer gast is.
 
