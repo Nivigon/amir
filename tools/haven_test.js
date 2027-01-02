@@ -19,7 +19,7 @@ async function start(w, h, wapen, lv = 'STAD_27'){
   p.on('response', r => { if (r.status() >= 400 && r.url().startsWith(eigen)) fout.push(r.status() + ' ' + r.url().slice(eigen.length)); });
   await p.goto(eigen + '/index.html');
   await p.waitForFunction(() => typeof setLevel === 'function' && typeof STAD_LEVELS !== 'undefined', null, { timeout: 120000 }); await p.waitForTimeout(1500);
-  await p.evaluate(([w, lv]) => { const L = lv === 'STAD_32' ? STAD_32 : STAD_27; setLevel(STAD_LEVELS.indexOf(L), STAD_LEVELS); if (w){ duoKeuze.wapen = w; wapenKeuzeLevel(L); } beginPlay('medium'); }, [wapen, lv]);
+  await p.evaluate(([w, lv]) => { const L = lv === 'STAD_32' ? STAD_32 : lv === 'STAD_36' ? STAD_36 : lv === 'STAD_39' ? STAD_39 : STAD_27; setLevel(STAD_LEVELS.indexOf(L), STAD_LEVELS); if (w){ duoKeuze.wapen = w; wapenKeuzeLevel(L); } beginPlay('medium'); }, [wapen, lv]);
   await p.waitForFunction(() => running && !laadWacht && vhStartLv === level, null, { timeout: 90000 }); await p.waitForTimeout(600);
   return { p, K: p.keyboard, fout, stop: async () => { fout.push(...await p.evaluate(() => [...FOUT_GEZIEN])); zeg(!fout.length, 'geen fouten of 404', fout.slice(0, 5)); await b.close(); s.close(); },
     // op plek a (Amir van het ontwerp, 0 tot 33), met zijn voeten op y (0,21 is de straat, 2,148 de steiger)
@@ -28,10 +28,12 @@ async function start(w, h, wapen, lv = 'STAD_27'){
     waar: () => p.evaluate(() => ({ a: +(vhA(world) + HAVEN.nul).toFixed(2), y: +(HAVEN.straat - ph / CHAR_H).toFixed(2), og: onGround })) };
 }
 // Stad 32: de kraan (HV_KRAAN). De boot komt, eerste lading naar waar Amir staat, de tweede naar de andere laag, de boot vaart weg, en alles kan nog een keer
-async function kraan(){
-  const g = await start(800, 450, 'vuur', 'STAD_32'), { p, K } = g, op = (f, a, t = 20000) => p.waitForFunction(f, a, { timeout: t, polling: 30 }).then(() => true, () => false);
+async function kraan(lv = 'STAD_32'){
+  const g = await start(800, 450, 'vuur', lv), { p, K } = g, op = (f, a, t = 20000) => p.waitForFunction(f, a, { timeout: t, polling: 30 }).then(() => true, () => false);
   await p.evaluate(() => { window.hurtPlayer = () => {}; });
   zeg(await p.evaluate(() => hvKr() && HK.boot === 'weg' && hvGOpen().length > 0 && getComputedStyle(document.getElementById('havenkraan0')).display !== 'none'), 'de boot is weg, de knop staat er, de bakken zijn open');
+  { const uit = await p.evaluate(() => getComputedStyle(document.getElementById('havenkraan2')).display === 'none' && hvZoomMaat() === 1); zeg(uit === (lv === 'STAD_32'), lv === 'STAD_32' ? 'geen zoomknoppen in Stad 32' : 'de zoomknoppen staan er');
+    if (!uit){ const z0 = await p.evaluate(() => viewZoom()); for (let i = 0; i < 6; i++) await p.click('#havenkraan2'); const ver = await op(z => Math.abs(viewZoom() / z - 0.36) < 0.01, z0); for (let i = 0; i < 6; i++) await p.click('#havenkraan3'); zeg(ver && await op(z => Math.abs(viewZoom() / z - 1) < 0.01, z0), 'Zoom out tot 0,36 en Zoom in weer terug'); } }
   await g.zet(23.2, 0.21, -1); await K.down('ArrowLeft'); await op(() => vhA(world) + HAVEN.nul < 21.9); await K.up('ArrowLeft'); await op(() => onGround && !jump); await p.waitForTimeout(400); { const w = await g.waar(); zeg(w.og && Math.abs(w.y - 2.148) < 0.03, 'van de kade val je op de steiger, niet op een boot', w); }
   await g.zet(16, 2.148, 1); await p.click('#havenkraan0');
   zeg(await p.evaluate(() => HK.boot === 'komt' && HK.mens.length === 6 && hvGOpen().length === 0), 'de boot komt met zes vijanden, de bakken zijn dicht');
@@ -47,10 +49,29 @@ async function kraan(){
   await p.click('#havenkraan1'); zeg(await op(() => HK.boot === 'weg' && HK.fase === 'rust' && !HK.mens.length), 'Clear halverwege: de boot vaart weg en de kraan hangt weer stil');
   await p.click('#havenkraan0'); await p.waitForTimeout(3000); await p.evaluate(() => { setLevel(STAD_LEVELS.indexOf(STAD_27), STAD_LEVELS); beginPlay('medium'); }); await op(() => running && !laadWacht && vhStartLv === level); await p.waitForTimeout(500);
   zeg(await p.evaluate(() => !hvKr() && HK.boot === 'weg' && hvVloeren().length === HAVEN.vloeren.length && getComputedStyle(document.getElementById('havenkraan0')).display === 'none'), 'terug in Stad 27: de gewone boot en vloeren, geen kraan');
+  if (lv !== 'STAD_32') return g.stop();
   // het mapje in City tests
   const zicht = () => p.evaluate(() => [...document.querySelectorAll('#cardsStad .kaartgroep:not(.weg) .card')].map(c => STAD_LEVELS[c.dataset.idx].name));
-  await p.evaluate(() => { showMenu('menuStad'); stadToon('Ishmul'); }); const a = await zicht(); await p.evaluate(() => document.querySelector('.kaartgroep[data-plek=Ishmul] .mapje').click()); const b = await zicht();
-  await p.evaluate(() => document.getElementById('btnStadTerug').click()); const c = await zicht(); zeg(!a.some(n => /Harbour/.test(n)) && b.length === 2 && b.every(n => /Harbour/.test(n)) && c.length === a.length, 'het mapje Ishmul Harbour met twee levels, en Back gaat naar Ishmul', b);
+  await p.evaluate(() => { showMenu('menuStad'); stadToon('Ishmul'); }); const a = await zicht(); await p.evaluate(() => document.querySelector('.mapjes [data-plek="Ishmul Harbour"]').click()); const b = await zicht();
+  await p.evaluate(() => document.getElementById('btnStadTerug').click()); const c = await zicht(); zeg(!a.some(n => /Harbour/.test(n)) && b.length === 4 && b.every(n => /harbour/i.test(n)) && c.length === a.length, 'het mapje Ishmul Harbour met vier levels, en Back gaat naar Ishmul', b);
+  await g.stop();
+}
+// Stad 39: de Water Court en de haven in een straat (verfhof.een). Van het linker eind tot op de steiger en terug, over de boogbrug en langs de ene poort
+async function geheel(){
+  const g = await start(800, 450, null, 'STAD_39'), { p, K } = g, op = (f, a, t = 45000) => p.waitForFunction(f, a, { timeout: t, polling: 30 }).then(() => true, () => false);
+  zeg(await p.evaluate(() => Math.abs(world - 1000) < 3 && ph === 0 && level.stad.pleinpoorten.length === 1 && Math.abs(level.stad.pleinpoorten[0].x - 6940) < 2), 'hij begint in de Water Court, en er is een poort', await p.evaluate(() => [world, ph, level.stad.pleinpoorten.map(q => q.x)]));
+  await p.evaluate(() => { window.S = []; window.hkTel = setInterval(() => S.push([Math.round(world), Math.round(ph), onGround]), 30); });
+  await K.down('ArrowLeft'); await op(() => world < 462); await K.up('ArrowLeft'); await K.down('Shift'); await K.down('ArrowRight');
+  const r = await op(() => vhA(world) + HAVEN.nul > 13); await K.up('ArrowRight'); await p.waitForTimeout(900); const w = await g.waar(); zeg(r && Math.abs(w.y - 2.148) < 0.03, 'van links in een keer naar de steiger', w);
+  const s = await p.evaluate(() => { clearInterval(hkTel); const E = S.filter(q => q[0] < level.verfhof.een.poort + 900 && q[2]); return { brug: Math.max(...E.filter(q => Math.abs(q[0] - 2240) < 120).map(q => q[1])), naast: Math.max(0, ...E.filter(q => Math.abs(q[0] - 2240) > 620).map(q => Math.abs(q[1]))), los: S.filter(q => q[0] < level.verfhof.een.poort && !q[2]).length }; });
+  zeg(s.brug > 50 && s.brug < 90 && s.naast === 0 && s.los === 0, 'over de boogbrug heen, verder overal op straathoogte en nergens los', s);
+  await g.zet(3.4, 0.21, -1); await K.down('ArrowLeft'); const l = await op(() => world < 5200); await K.up('ArrowLeft'); await K.up('Shift'); zeg(l, 'van de haven langs de poort terug de Water Court in');
+  for (const x of [3000, 6500]){ await p.evaluate(x => { world = x; camEase = null; }, x); await p.waitForTimeout(300); await p.setViewportSize({ width: 1280, height: 720 }); await p.waitForTimeout(700); zeg(await p.evaluate(x => Math.abs(world - x) < 2 && Math.abs(level.stad.pleinpoorten[0].x - 6940) < 2, x), 'een ander venster: hij staat nog op zijn plek en de poort ook'); await p.setViewportSize({ width: 800, height: 450 }); await p.waitForTimeout(500); }
+  await g.zet(10, 2.148); await p.setViewportSize({ width: 1280, height: 720 }); await p.waitForTimeout(800); { const q = await g.waar(); zeg(Math.abs(q.a - 10) < 0.03 && Math.abs(q.y - 2.148) < 0.03, 'op de steiger ook', q); }
+  // een bandiet uit de haven volgt hem de Water Court in
+  await p.evaluate(() => { window.hurtPlayer = () => {}; world = 5600; ph = 0; onGround = true; hvVijand('bandiet', 7600); camEase = null; window.V = bandieten[0]; V.base = 0; V.x = 7600; });
+  zeg(await op(() => Math.abs(V.x - world) < 320 && Math.abs(V.base) < 2, null, 20000), 'een bandiet loopt van de haven langs de poort de Water Court in', await p.evaluate(() => [Math.round(V.x), V.base, V.state]));
+  await p.evaluate(() => { setLevel(STAD_LEVELS.indexOf(STAD_36), STAD_LEVELS); beginPlay('medium'); }); zeg(await op(() => running && !laadWacht && vhStartLv === level && !hvEenNu && !hvEen() && /tint_wit/.test(vhImgs.straat.src || '')), 'terug in Stad 36: de gewone haven met zijn eigen straat');
   await g.stop();
 }
 async function lopen(){
@@ -306,4 +327,4 @@ async function overloop(){
   zeg(r.lijven >= wie, 'vanuit de geheime ruimte zie je de vijanden buiten', r); zeg(r.kwijt, 'en zij zijn je daar kwijt'); zeg(Math.abs(r.hoogte[2] - 2.148) < 0.03, 'wie voor de ruimte langs staat zakt er niet in', r.hoogte);
   await g.stop();
 }
-(async () => { if (deel === 'foto') await foto(); else for (const [n, f] of Object.entries({ lopen, springen, overloop, boot, geluid, deuren, geheim, mwenge, vogels, kraan })) if (deel === 'alles' || deel === n) await f(); console.log(mis ? mis + ' fout' : 'alles goed'); process.exit(mis ? 1 : 0); })();
+(async () => { if (deel === 'foto') await foto(); else for (const [n, f] of Object.entries({ lopen, springen, overloop, boot, geluid, deuren, geheim, mwenge, vogels, kraan, kraan2: () => kraan('STAD_36'), geheel, kraan3: () => kraan('STAD_39') })) if (deel === 'alles' || deel === n) await f(); console.log(mis ? mis + ' fout' : 'alles goed'); process.exit(mis ? 1 : 0); })();

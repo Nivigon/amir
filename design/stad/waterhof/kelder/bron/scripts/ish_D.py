@@ -105,11 +105,13 @@ else:                                           # boog met het paarse doek van D
 zet(A,beeld('verfhof/aankleding/spoelvaas.webp',h=.52,snij=(0,0,294,258)),5.95,5.86,.8);zet(A,beeld('binnen/kruik_groot.webp',h=.40),5.62,5.90,.8)
 zet(A,beeld('binnen/kruik_groot.webp',h=.50),7.72,5.84,.8)
 FAK=[3.28];LAMPEN=[9.82]
-fakkel(3.28,s=.95);lamp(9.82);licht(DX,5.1,.95,1.15,(.40,.28,.14));licht(DX+.1,5.98,1.0,.35,(.30,.20,.09) if DV!='A' else (.12,.08,.04))
+fakkel(3.28,s=.95);LS=.66 if os.environ.get('NAT') else 1;licht(9.82,4.33,2.3*LS**.3,2.0*LS**.3,(.80*LS,.52*LS,.25*LS));licht(9.82,3.83,.55,.55,(.5*LS,.33*LS,.15*LS));licht(9.82,6.0,2.1,.5,(.75*LS,.48*LS,.23*LS));licht(DX,5.1,.95,1.15,(.40,.28,.14));licht(DX+.1,5.98,1.0,.35,(.30,.20,.09) if DV!='A' else (.12,.08,.04))
 wd=.45 if os.environ.get('DIM') else 1
 for x in(4.3,6.66,8.85): licht(x,5.95,1.3,.42,(.10*wd,.30*wd,.32*wd));licht(x,4.6,1.3,1.5,(.08*wd,.17*wd,.19*wd) if wd<1 else (.06,.17,.19))
 licht(6.66,5.95,1.8,.5,(.10*wd,.26*wd,.27*wd))
 DIM=os.environ.get('DIM')
+if os.environ.get('NAT'):                       # de waterval is de blikvanger: koel daglicht op de versierde boog en de natte vloer
+    licht(6.75,3.9,1.25,1.7,(.34,.43,.44));licht(6.75,3.25,.95,.6,(.20,.25,.25));licht(6.75,5.95,1.7,.42,(.30,.46,.47))
 def LICHT():
     if DV=='A': A[...,:3]=A[...,:3]*(1-.85*EXTRA[...,None])+EXTRA[...,None]*np.array([235,150,66.])*.85
     else: A[...,:3]=A[...,:3]*(1-EXTRA[...,None])+RUW*EXTRA[...,None]

@@ -1,6 +1,6 @@
 # De Mfezi als elite
 
-De zeldzame amberkleurige cobra (de gewone Mfezi uit Test 119, `MFEZI`, staat in `notities/slangen.md`) als elite, geen baas (regel 12). In het spel sinds
+De zeldzame cobra, als elite tabaksbruin met zwarte banden (de gewone Mfezi uit Test 119, `MFEZI`, staat in `notities/slangen.md`) als elite, geen baas (regel 12). In het spel sinds
 31-12-2026 in **Mfezi: Test 1** en **Mfezi: Test 2** (Elite tests, eigen map, `MFEZI_1`, `MFEZI_2`), op verzoek van Tom. Test 1 blijft zoals hij is. Nog niet in Survival, Co-op, de sandbox, de Maker of het Kill Book.
 
 ## Hoe het in de code zit
@@ -15,6 +15,8 @@ Brinta (`updateBri`, `briRaak`, `briLijf`, `briTeken`), dus alle wapens raken ha
   wisselt ook. Raak kost een leven. Over laag spring je heen, voor hoog loop je weg. Ze bijt niet (Tom).
 - **Het gif blijft liggen** (idee van Tom): 7,5 s een bubbelende plas, daarna een brandplek. Erin staan of erdoor lopen kost een half leven, eroverheen springen kan.
   Hooguit drie tegelijk: bij een vierde droogt de oudste op. Raakt het gif je zelf, dan komt er geen plas.
+- **Ook de kruik geeft plassen** (Tom, 1-1-2027): twee van de losse druppels uit de kruik (`d.plas`) laten een kleinere plas na (`MFE.plas.klein`), zodat je meteen ziet wat haar gif doet. In de lucht raken ze niets.
+- **Gifdamp** (Tom, 1-1-2027): elke plas heeft een lage waas en pluimen die omhoog kringelen (`mfeSliert`, vier plaatjes die een keer klaargezet worden; `mfeDamp` met `sl`). Het is alleen beeld. Bij Simple graphics minder dan de helft van de pluimen.
 - **Vuur houdt het gif tegen** (Tom, 31-12-2026): elke spuw van Torch en de backjump verbranden het gif in de lucht als de vlam het raakt (`vsBrandWeg`), en dan
   komt er ook geen plas. Een plas die er al ligt blijft liggen.
 - **Geraakt** (`raak`, Tom 31-12-2026): haar kop slaat achterover, dan krimpt ze ineen met de bek dicht en de ogen dichtgeknepen, trilt even, en schiet boos terug.
@@ -38,6 +40,21 @@ Brinta (`updateBri`, `briRaak`, `briLijf`, `briTeken`), dus alle wapens raken ha
 - De extra beelden (`zwiep`, `dreig`) laadt alleen een level met `mfeTwee` (`mfeExtra`).
 - Later misschien: inzakken na de derde treffer (voorstel, nog niet gekozen).
 
+## Uit het zijraam met de takel (`gevel.rol`, `MFE_OP`; Mfezi: Test 4, straks ook Ishmul)
+
+Gekozen door Tom (1-1-2027, filmpje B; de sprong, het luik zonder takel en het dak vielen af). In Test 4 komt ze om de beurt uit het raam en uit de kruik (schuif "Test 4: how she arrives").
+
+- Het gevelveld `rol: 'l'` of `'r'` hangt aan die zijmuur een hijsbalk met een rol stof, vlak voor een luik op de eerste verdieping dat daar altijd hangt (`stadZijLuiken`). Het is gewoon decor en
+  hangt er altijd (`mfeRolTeken`), dus het verraadt haar niet. Kies een muur van minstens twee verdiepingen zonder kraam, galerij of vaandel eronder, met ruim 4 Amir vlakke straat ervoor.
+- Staat Amir tussen 0,7 en 3,6 Amir voor de muur, dan gluurt ze langs het luik, kronkelt om de rol, de takel slipt, ze valt, richt zich op met haar rug naar hem, draait, sist (twee keer `mfeDreig`, dus met
+  plassen) en schiet eraf: 7,8 s. Ze is pas te raken als ze eraf komt (`af` in `mfezi.json`). Daarna hijst de takel de rol weer op.
+- Zolang `s.op` bestaat hangt ze eraan (`mfeOpStap`: `opwacht`, `takel`). Hoe hoog (`hg`) en hoe scheef (`ph`) staat per beeld in `mfezi.json`; balk, touw en rol tekent de code uit `takelding.webp`.
+- `takel.webp` (140 beelden) staat alleen in het geheugen zolang ze eraan hangt (`mfeOpLaad`, `mfeOpVrij`), ook bij een gast.
+- Bakken: `tools/mfezi_takel.py` met `zij.py` en de gekleurde clipbeelden (`goud_beelden.zip`, uitpakken naar `/tmp/w/tk/g`) uit `snake-oil/elite/takel/` in de projectmap. Haar eigen paalclip, niets nieuws uit Grok. Het
+  goud zit er al in: kiest Tom ander goud, draai dan eerst `zij.py goud`. Test: `tools/mfezi_op_test.js`.
+- Het groen over een dakhoek is het gevelveld `hang: 'l'` of `'r'` (`STAD_HANG`): bougainvillea op een huis van een verdieping, in elk stadslevel.
+- Keuzes van Claude: de tijd, de afstanden, het ophijsen, en dat ze aan de takel onraakbaar is. Test 3 ligt met de geparkeerde laatste fase op `claude/mfezi-intimidatie`.
+
 ## Beelden
 
 Per animatie een vel in `enemies/mfezi_elite/` met de maten in `mfezi.json` (`vak`: haar raakvlak en de bek per beeld; `gat`: waar het gat zit; `dx`: hoe ver ze al is).
@@ -53,6 +70,20 @@ met `--een <naam> <map>` alleen die ene. `raak` komt uit `snake-oil/elite/pijn/r
 `mfezi.json`, `python3 tools/mfezi_elite_bak.py --kaders` meet ze opnieuw) en op schermmaat. Tekenen uit de vellen gaf bij Tom 35 beelden per seconde en twee hikken van
 bijna 0,6 s (testlog 31-12-2026, 18:01, Torch, 4 GB): een vel is uitgepakt tot 20 MB, en op zo'n computer gooit de browser het weg en pakt het midden in het gevecht
 opnieuw uit. Nagebootst met 4 GB: 15 keer uitpakken in 20 s (langste 78 ms) werd 3 keer, en geen beeld boven de 100 ms meer. De straat zelf is even zwaar als elke straat in Ishmul.
+
+## Kleur, plas, balk en licht
+
+**Goud (voorlopig).** Ze heet Gilded Spitter, dus haar buik, stekels en de randen van haar vlekken zijn verguld. `tools/mfezi_kleur.py --goud A|B|C|geen`, standaard `GOUD_STAND` (`B`, keuze van Claude);
+Tom kiest nog. Na zijn keuze alle vellen opnieuw kleuren en ook `design/quests/mfezi.webp`.
+
+- **Kleur** (Tom, 1-1-2027): lijf 15 Tabak, gif Olie van Jeradi, ogen `#d4b411`. `tools/mfezi_kleur.py <amber> <uit>` kleurt haar amberkleurige vellen om; die staan in de
+  projectmap `snake-oil/elite/kleur/amber`. Een nieuwe animatie maak je dus eerst in amber. De kop op de questkaart (`design/quests/mfezi.webp`) is een uitsnede uit het spel.
+- **Plas**: drie vormen (`plas1.webp` tot `plas3.webp`: een brede plas, een lange veeg en een dubbele), elk een lus van 16 beelden uit `tools/mfezi_plas.py` (getekend, geen
+  Grok). `mfePlasLeg` kiest vorm, maat (`MFE.poel.maat`) en kant uit knikkerzakken; de maat telt ook voor waar hij pijn doet. Simple graphics laadt alleen de eerste vorm.
+- **Naam**: in het spel heet ze Gilded Spitter (`MFE.naam`). Het is een zeldzaam ras, geen uniek dier; de oude mensen noemen het mfezi, en zo heet ze in de code en de testlevels.
+- **Balk**: `mfeBalk` in plaats van de gewone balk: geel, met haar naam, twee giftanden en een streep per vlucht (`MFE.zet.per`). Wat ze net verloor blijft even licht staan.
+- **Licht**: `mfeLicht` kijkt of er een plas dichtbij ligt of dat ze gaat spuwen; `mfeCel` legt dat op haar beeld op een vast doek. Staat uit bij Simple graphics. Haar schaduw tekent `mfeTeken`.
+- **Druppels**: `mfeTandDrup` laat gif van haar tanden vallen. Alleen beeld, het raakt niets.
 
 ## Wat nog voorlopig is
 

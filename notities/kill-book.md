@@ -34,7 +34,7 @@ Tom wil dat een speler leest wat het Kill Book is, dat er tips in staan en hoe j
 - De zin over kopen staat er alleen als de tab Guides er is (`pp.gidsen`). Verandert hoe je een guide krijgt (zie "Later"), pas dan `KB.uitleg` en `KB.stappen` aan.
 
 ## Het boek
-- **Wie erin staat**: `KB.soorten`, 16 stuks: 6 beesten, 7 bandieten, 3 elites (Elite Guard, Rainibe, War Veteran (codenaam Reinier), N'dondo). Niet wat alleen in het Test Lab staat: de panter, de baviaan, Nyundo, Murghtaan,
+- **Wie erin staat**: `KB.soorten`, 17 stuks: 6 beesten, 7 bandieten, 4 elites (Gilded Spitter met alleen `tba`, Elite Guard, Rainibe, War Veteran (codenaam Reinier), N'dondo). Niet wat alleen in het Test Lab staat: de panter, de baviaan, Nyundo, Murghtaan,
   Reina, de caracal en Joyembe. Een vijand erbij: een regel in `KB.soorten`, een tak in `kbSoort`, een regel in `tools/killbook_portret.py` (maakt `design/killbook/portret/<id>.webp`)
   en daarna `gen-offline-manifest.py`.
 - **Drie standen** (`kbStand`): silhouet met ???, gedood (beeld en naam), guide (beschrijving, zwakke plek, lore). Een guide van een vijand die je nog niet doodde laat de bladzijde al zien, met "Not killed yet."

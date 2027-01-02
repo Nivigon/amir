@@ -151,12 +151,14 @@ const srv = http.createServer((q, r) => {
     zeg(Math.abs(r.worp.raakNa - 0.92) < 0.07, 'de zak los na ' + r.worp.raakNa + ' s'); zeg(Math.abs(r.stormTell.duur - 0.9) < 0.05 && r.stormTell.stil > 0.45, 'de storm waarschuwt ' + r.stormTell.duur + ' s'); zeg(Math.abs(r.stoot25.duur * 1.25 - r.stoot.duur) < 0.06, 'de schuif: 25% sneller');
   }
   if (drie && wilZelf('lopen')){                   // een minuut met een Amir die heen en weer loopt: geen sprintjes van een paar beelden, niet heen en weer draaien, altijd met een pas starten en stoppen
-    const r = await page.evaluate(() => { const A = reinaA(), w0 = world, s = stel(4), L = { ren: 1, aanzet: 1, rem: 1 }; let kort = 9, n = 0, duur = 0, draai = 0, hard = 0, aanval = 0, face = 0, oud = s.anim;
+    const r = await page.evaluate(() => { const A = reinaA(), w0 = world, s = stel(4), L = { ren: 1, aanzet: 1, rem: 1, sluip: 1 }; let sluip = 0, ren = 0, kort = 9, n = 0, duur = 0, draai = 0, hard = 0, aanval = 0, face = 0, oud = s.anim;
       for (let i = 0; i < 3600; i++){ const t = i / 60; world = w0 + (Math.sin(t * 0.5) * 2 + Math.sin(t * 1.7) * 0.5) * A; lives = 99; invuln = 9; knock = 0; briBrand = null; tik();
-        if (L[s.anim]){ if (L[oud] && s.face !== face) draai++; duur += 1 / 60; } else if (L[oud]){ n++; kort = Math.min(kort, duur); duur = 0; }
+        if (L[s.anim]){ if (L[oud] && s.face !== face) draai++; duur += 1 / 60; } else if (L[oud]){ n++; if (oud !== 'sluip' || s.anim === 'stil') kort = Math.min(kort, duur); duur = 0; }   // uit het sluipen mag ze meteen toeslaan
+        if (s.anim === 'sluip') sluip++; else if (s.anim === 'ren') ren++;
         if ((s.anim === 'ren' && !L[oud]) || (oud === 'ren' && !L[s.anim])) hard++; if (s.anim !== oud && (s.anim === 'uitval' || s.anim === 'stormTell')) aanval++; face = s.face; oud = s.anim; }
-      world = w0; return { n, kort: +kort.toFixed(2), draai, hard, aanval }; });
+      world = w0; return { n, kort: +kort.toFixed(2), draai, hard, aanval, sluip: Math.round(sluip / 60), ren: Math.round(ren / 60) }; });
     console.log('      ', JSON.stringify(r));
+    zeg(r.sluip > r.ren, 'dichtbij sluipt ze: ' + r.sluip + ' s, en ' + r.ren + ' s sprinten');
     zeg(r.n > 2 && r.kort > 0.25 && !r.draai && !r.hard, 'lopen: het kortste stuk ' + r.kort + ' s, geen gedraai, altijd een pas om te starten en te stoppen'); zeg(r.aanval >= 7, 'en ze valt nog even vaak aan: ' + r.aanval + ' keer in een minuut');
   }
   if (wil2('gooi')){
@@ -233,7 +235,7 @@ const srv = http.createServer((q, r) => {
     fs.mkdirSync(shots, { recursive: true });
     const foto = async (naam, zet) => { await page.evaluate(zet); await page.waitForTimeout(140); await page.screenshot({ path: path.join(shots, naam + '.png') }); };
     await page.evaluate(() => { running = true; const u = updateBri; updateBri = (s, dt, p, c) => { if (window.vast) { reiPl = p; reiCl = c; return; } u(s, dt, p, c); }; window.vast = true; world = -1100; godMode = true;
-      window.op = (s, a, k) => { briStart(s, a); s.fr = Math.max(0, briData2.anims[a].findIndex(f => f[0] === k)); }; });
+      window.op = (s, a, k) => { briStart(s, a); s.fr = Math.max(0, briAn(briData2)[a].findIndex(f => f[0] === k)); }; });
     await foto('1_worp_uithalen', () => { op(stel(2.6), 'worp', 'w_78'); });
     await foto('2_zak_vliegt', () => { const s = stel(2.6); op(s, 'worp', 'w_105'); briGooi2(s); s.zakVl.t = 0.2; });
     await foto('3_vastbranden', () => { const s = stel(1.09); op(s, 'brand', 'n_45'); briBrand = { s, t: 0.8, eraf: 0, tik: 4 }; });

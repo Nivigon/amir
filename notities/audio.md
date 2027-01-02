@@ -69,7 +69,7 @@ worker aan, en per `play()` kijken of `error` leeg blijft.
 
 | bestand | wat | gemaakt |
 | --- | --- | --- |
-| `sounds/kelder_rammel1.mp3`, `sounds/kelder_rammel2.mp3` | het luik van de kelder van voren rammelt op slot (`KVOOR.rammel`, notities/kelder-voor.md): twee rammels, een knikkerzak | 17-12-2026, prompt "A quiet, short rattle of a locked wooden cellar hatch: a small iron bolt jiggles twice against its bracket, a faint wooden creak, it does not open. Subtle, dry, close, outdoors, no echo, no music, no voice.", 1,0 s, variant 1 en 2 van 4 (3 en 4 klonken als een klop); stilte eraf, loudnorm, rammel2 +4 dB zodat ze even hard zijn |
+| `sounds/kelder_rammel1.mp3`, `sounds/kelder_rammel2.mp3` | het luik van de kelder van voren rammelt op slot (`KVOOR.rammel`, notities/kelder-voor.md): twee rammels, een knikkerzak; ook het hek achter in beide kelders (`KHEK`), met zacht `kooiklap` erbij | 17-12-2026, prompt "A quiet, short rattle of a locked wooden cellar hatch: a small iron bolt jiggles twice against its bracket, a faint wooden creak, it does not open. Subtle, dry, close, outdoors, no echo, no music, no voice.", 1,0 s, variant 1 en 2 van 4 (3 en 4 klonken als een klop); stilte eraf, loudnorm, rammel2 +4 dB zodat ze even hard zijn |
 
 ## Opgeslagen stemmen in ElevenLabs
 

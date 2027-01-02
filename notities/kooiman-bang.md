@@ -36,6 +36,13 @@ Co-op Episode). De stamp en de vogel verdwijnen voorlopig, "maar houden we in de
   (Een eerdere versie liet hem tegen de rand van verder slaan, zodat hij altijd miste: dan was de rand een veilige plek
   zonder timing.) Proef in Test 109 tegen de rechterrand: stilstaan, hij wacht op 345 en slaat niet; uitlokken, een
   stap terug en in zijn herstel steken breekt de kooi.
+- **Net verschenen** (`MPC.spawnRustElite`, `mpcRustVan`, `s.vers`, `kooiVersStap`, Tom 2-1-2027). In Survival en Co-op begint een verse vijand even
+  geen aanval (`mpRustAan`): 0,5 s (`MPC.spawnRust`), de kooiman 1,2 s, Reinier en N'dondo 1,5 s, Joyembe met zijn wachten en de elite-garde 1 s.
+  De kooiman verschijnt gebukt bij zijn kooi op de grond en raapt haar in die tijd op: de beelden van zijn herstel (`recovery`), met eerst even
+  stilstand op het eerste beeld. Zolang loop, sprint en rol je zo door hem heen, zonder schade (`kooiRolTegen` doet dan niets). De kooi dekt hem
+  dan al wel (`kooiOpen` kijkt naar `s.vers`): een treffer telt als deuk, anders was hij haar bij de eerste klap kwijt. Zet hij direct daarna zijn
+  eerste slag in, dan doet zijn lijf tot de klap geen pijn; de klap raakt gewoon. Daarna gelden de gewone regels (rollen geeft de snelle slag).
+  Reinier wacht dichtbij in zijn vechthouding, N'dondo staat stil en ontwijkt nog niet. Proef: `node tools/verschijnen_test.js`.
 - **Hooguit een met kooi tegelijk** (`KOOI_EEN`: `kooiMetKooi`, `kooiMetKooiLeeft`, `kooiBeurtVrij`, `s.beurt`,
   `mpcRijVolgende`, Tom 20-12-2026). Met drie tegelijk en bandieten eromheen was het niet te doen. Een tweede kooiman mag
   er zijn, maar pas als de eerste zijn kooi kwijt is (of dood is). Een spawn in een level wacht in de spawnlus tot dan;

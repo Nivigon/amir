@@ -291,6 +291,9 @@ zijn buit in zijn handen, lacht een keer en verdwijnt. Twee Grok-clips in `enemi
   binnen `vrij` (1,8 Amir) van een speler op dezelfde vloer, en altijd met een vrije weg naar de ton. Een ton op een kraam slaat hij over (te smal), en wie op een kraam staat bereikt hij niet.
 - Dan sloopt hij de ton (zie "Tonnen slopen"). De buit is voor niemand. De host stuurt `tonS`, zodat hij bij iedereen breekt; de gast laat hem ook
   wiebelen en ziet het stof (`jasGastStap`). Een ton met REVIVE laat hij staan: anders kon je teamgenoot niet terugkomen.
+- **Onder zijn doek** (`jasCoopOp`, Tom, 2-1-2027: "alsof hij zich verdekt had ergens"): ziet een speler de plek waar hij opduikt (`jasCoopZicht`), dan staat daar
+  0,45 s lang alleen zijn blauwe doek en gooit hij die af (set `doek` vanaf beeld 10, dan `onthul` vanaf 42, samen 2,2 s). Na 1,2 s is hij te raken. Buiten beeld verschijnt
+  hij gewoon. Alleen die beelden laden (`jasLaad('doek')`).
 - Is er geen ton, dan valt hij aan. Kan hij `wacht` (2,5 s) niemand op zijn niveau vinden, of zit hij `vast`, dan verdwijnt hij in het stof
   (state `duik`, dan niet te raken) en duikt hij bij een speler op (`jasCoopStap`).
 - 10 punten, 2 goud. Hij telt niet mee in de naam van een high score, dus de oude scores blijven staan.

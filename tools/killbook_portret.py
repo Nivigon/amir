@@ -49,6 +49,10 @@ def kooi():
     uit.alpha_composite(a, (0, 0)); uit.alpha_composite(b, (round(a.width * 0.88), a.height - b.height))
     return uit
 
+def mfezi():                                         # de Gilded Spitter: haar eerste staande beeld uit het vel
+    a = json.load(open(os.path.join(E, 'mfezi_elite/mfezi.json')))['anims']['sta']; x, y, w, h = a['kad'][0]
+    return open_('mfezi_elite/sta.webp').crop((x, y, x + w, y + h))
+
 zw = json.load(open(os.path.join(E, 'zweepman/zweepman.json')))['bewegingen']['idle']['frames'][0]
 sb = json.load(open(os.path.join(E, 'schildbandiet/lagen.json')))['sets']['loop']['frames'][0]['metschild']
 BEELD = {
@@ -58,7 +62,7 @@ BEELD = {
     'bandit': open_('bandiet/slag/slag_11.png'), 'whip': lagen('zweepman', [zw.get('zweep'), zw['lijf']]),
     'chaser': open_('bandiet_as/walk/walk_05.png'), 'shield': lagen('schildbandiet', sb),
     'crossbow': open_('kruisboog/mik/mik_10.png'), 'cage': kooi(), 'jasusi': open_('jasusi/idle/idle_000.png'),
-    'guard': open_('bandiet_elite/slag/slag_11.png'), 'reinier': open_('reinier/d0.webp'), 'nondo': open_('nando/beeld/a112.webp'),
+    'guard': open_('bandiet_elite/slag/slag_11.png'), 'reinier': open_('reinier/d0.webp'), 'nondo': open_('nando/beeld/a112.webp'), 'mfezi': mfezi(),
 }
 os.makedirs(UIT, exist_ok=True)
 for k, im in BEELD.items():
