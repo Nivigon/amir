@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Bouwt Amir als programma voor Windows, zonder alles van de designer. Uitleg: notities/windows.md
 
-    python3 tools/windows_bouwen.py                  het programma, in .windows/Amir/ en als zip
+    python3 tools/windows_bouwen.py                  het programma, in .windows/Amir/ en als zip (150 MB): de eerste start haalt de rest van de site
+    python3 tools/windows_bouwen.py --heel           met het hele spel erin (1,8 GB), voor Steam of zonder internet
     python3 tools/windows_bouwen.py --geen-zip       alleen de map .windows/Amir/
     python3 tools/windows_bouwen.py --pak MAP        alleen de bestanden van het spel (voor tools/windows_test.js)
 
@@ -74,13 +75,13 @@ def maak_lijst(tijd: str, neem=None) -> tuple:
         bestanden[p] = [h, len(data)]
         som.update(('%s:%s\n' % (p, h)).encode())
         if neem:
-            neem(h, data)
+            neem(h, data, p)
     with open(os.path.join(ROOT, 'index.html'), 'rb') as f:
         som.update(f.read())
     index = spelers_index(tijd)
     bestanden['index.html'] = [hash_van(index), len(index), 'app/index.html']
     if neem:
-        neem(bestanden['index.html'][0], index)
+        neem(bestanden['index.html'][0], index, 'index.html')
     return {'tijd': tijd, 'som': som.hexdigest()[:20], 'bestanden': bestanden}, index
 
 
@@ -94,14 +95,17 @@ def site_app(doel: str, tijd: str) -> None:
         json.dump(lijst, f, ensure_ascii=False, separators=(',', ':'))
 
 
-def pak(doel: str) -> None:
-    """Alle bestanden achter elkaar in spel.bin: uitpakken van een paar grote bestanden gaat op Windows veel sneller dan van 36.000 kleine."""
+def pak(doel: str, heel: bool = True) -> None:
+    """Alle bestanden achter elkaar in spel.bin: uitpakken van een paar grote bestanden gaat op Windows veel sneller dan van 36.000 kleine.
+    Zonder heel alleen wat de site niet op dezelfde plek heeft, zoals index.html met het merk; de lijst is wel compleet."""
     os.makedirs(doel, exist_ok=True)
     plek, waar = {}, 0
+    with open(os.path.join(ROOT, 'offline-assets.json'), encoding='utf-8') as f:
+        op_site = set(json.load(f)['assets'])
     with open(os.path.join(doel, 'spel.bin'), 'wb') as bin_:
-        def neem(h, data):
+        def neem(h, data, p):
             nonlocal waar
-            if h not in plek:
+            if h not in plek and (heel or p not in op_site):
                 plek[h] = [waar, len(data)]
                 waar += bin_.write(data)
         lijst, _ = maak_lijst(datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), neem)
@@ -123,7 +127,7 @@ def electron_zip() -> str:
 
 def main() -> int:
     if '--pak' in sys.argv:
-        pak(sys.argv[sys.argv.index('--pak') + 1])
+        pak(sys.argv[sys.argv.index('--pak') + 1], '--klein' not in sys.argv)
         return 0
     os.makedirs(UIT, exist_ok=True)
     app = os.path.join(UIT, 'Amir')
@@ -138,21 +142,22 @@ def main() -> int:
             os.remove(f)
     doel = os.path.join(app, 'resources', 'app')
     os.makedirs(doel)
-    for n in ('main.js', 'preload.js', 'opslag.js', 'package.json'):
+    for n in ('main.js', 'preload.js', 'opslag.js', 'begin.html', 'package.json'):
         shutil.copy(os.path.join(ROOT, 'windows', n), doel)
     from PIL import Image
     icoon = os.path.join(UIT, 'icoon-256.png')
     Image.open(os.path.join(ROOT, 'icons', 'icon-512.png')).convert('RGBA').resize((256, 256), Image.LANCZOS).save(icoon)
     subprocess.run(['node', os.path.join(ROOT, 'tools', 'windows_icoon.js'), os.path.join(app, 'Amir.exe'), icoon], check=True)
-    pak(os.path.join(app, 'resources', 'spel'))
+    heel = '--heel' in sys.argv
+    pak(os.path.join(app, 'resources', 'spel'), heel)
     if '--geen-zip' in sys.argv:
         return 0
-    naam = os.path.join(UIT, 'Amir-Windows.zip')
+    naam = os.path.join(UIT, 'Amir-Windows-heel.zip' if heel else 'Amir-Windows.zip')
     with zipfile.ZipFile(naam, 'w', zipfile.ZIP_DEFLATED, compresslevel=6) as z:
         for map_, _, namen in os.walk(app):
             for n in sorted(namen):
                 p = os.path.join(map_, n)
-                z.write(p, os.path.relpath(p, UIT), zipfile.ZIP_STORED if n == 'spel.bin' else None)
+                z.write(p, os.path.relpath(p, UIT), zipfile.ZIP_STORED if heel and n == 'spel.bin' else None)
     print('%s, %.2f GB' % (naam, os.path.getsize(naam) / 1e9))
     return 0
 

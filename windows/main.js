@@ -1,7 +1,7 @@
 // Amir als programma voor Windows: een venster met het spel erin, geladen vanaf app://amir (notities/windows.md).
 'use strict';
 const { app, BrowserWindow, Menu, ipcMain, net, protocol, session, shell } = require('electron');
-const path = require('path');
+const fs = require('fs'), path = require('path');
 const { Opslag } = require('./opslag.js');
 
 const SITE = 'https://amir.esthaan.workers.dev/';     // hier staan de updates
@@ -28,14 +28,17 @@ function begin(){
   opslag.ruimOp();
   if (process.env.AMIR_TEST) global.opslag = opslag;
   const s = session.defaultSession;
-  s.protocol.handle('app', v => opslag.antwoord(v));
+  const eerst = fs.readFileSync(path.join(__dirname, 'begin.html'));
+  s.protocol.handle('app', v => new URL(v.url).pathname === '/begin.html' ? new Response(eerst, { headers: { 'Content-Type': 'text/html; charset=utf-8' } }) : opslag.antwoord(v));
   s.setPermissionRequestHandler((w, recht, ok) => ok(MAG.includes(recht)));
   s.setPermissionCheckHandler((w, recht) => MAG.includes(recht));
 
   const eigen = e => e.senderFrame && e.senderFrame.url.startsWith(THUIS);
   const bij = (naam, doe) => ipcMain.handle(naam, (e, ...a) => { if (!eigen(e)) throw new Error('nee'); return doe(e, ...a); });
   bij('kijk', () => opslag.kijk());
-  bij('haal', e => opslag.haalNieuw(d => { if (!e.sender.isDestroyed()) e.sender.send('deel', d); }));
+  const deel = e => (d, totaal) => { if (!e.sender.isDestroyed()) e.sender.send('deel', d, totaal); };
+  bij('haal', e => opslag.haalNieuw(deel(e)));
+  bij('begin', async e => { await opslag.begin(deel(e)); venster.loadURL(THUIS + 'index.html'); });   // de eerste start (begin.html)
   bij('herstart', () => { app.relaunch(); app.quit(); });
   bij('sluit', () => app.quit());
 
@@ -50,5 +53,5 @@ function begin(){
   venster.webContents.on('will-navigate', (e, url) => { if (!url.startsWith(THUIS)) e.preventDefault(); });
   venster.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   venster.webContents.on('render-process-gone', (e, d) => { if (d.reason !== 'clean-exit' && !test.map) venster.reload(); });
-  venster.loadURL(THUIS + 'index.html');
+  venster.loadURL(THUIS + (opslag.genoeg() ? 'index.html' : 'begin.html'));
 }

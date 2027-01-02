@@ -1,6 +1,6 @@
-// De bestanden van het spel (notities/windows.md). Het pak staat naast het programma: spel.bin (alle bestanden achter elkaar) en
-// lijst.json. Een update komt ernaast, in de map van de speler: bestanden/<hash> en een nieuwe lijst.json. De nieuwste lijst telt;
-// een bestand zoeken we op zijn hash, eerst in het pak en dan bij de updates.
+// De bestanden van het spel (notities/windows.md). Naast het programma staat een pak: spel.bin (bestanden achter elkaar) en lijst.json.
+// Wat daar niet in zit (bij de kleine zip bijna alles) en elke update komt van de site, in de map van de speler: bij.bin, met bij.json
+// (waar wat staat) en zo nodig een nieuwere lijst.json. De nieuwste lijst telt; een bestand zoeken we op zijn hash, in allebei.
 'use strict';
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 
@@ -8,7 +8,8 @@ const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=
   jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', svg: 'image/svg+xml', mp3: 'audio/mpeg', wav: 'audio/wav', webm: 'video/webm',
   woff2: 'font/woff2', txt: 'text/plain; charset=utf-8', webmanifest: 'application/manifest+json' };
 const PAD = /^[A-Za-z0-9_][^\\:*?"<>|]*$/, HASH = /^[0-9a-f]{20}$/;   // uit een lijst van het net nemen we alleen gewone paden en echte hashes aan
-const TEGELIJK = 12;
+const TEGELIJK = 32, BEWAAR = 2000;                    // zoveel bestanden tegelijk ophalen, en om de zoveel ms bij.json bijwerken
+const GENOEG = 0.98;                                   // de eerste keer: met zoveel van de bestanden kan het spel aan, de rest komt via het vangnet
 const hashVan = buf => crypto.createHash('sha256').update(buf).digest('hex').slice(0, 20);
 
 function lijstGoed(l){
@@ -22,21 +23,26 @@ class Opslag {
     this.eigen = path.join(eigenMap, 'spel'); this.site = site; this.haal = haal;
     this.pak = JSON.parse(fs.readFileSync(path.join(pakMap, 'lijst.json'), 'utf8'));
     this.bin = fs.openSync(path.join(pakMap, 'spel.bin'), 'r');
+    fs.mkdirSync(this.eigen, { recursive: true });
+    this.bijPad = path.join(this.eigen, 'bij.bin'); this.bijPlek = {}; this.eind = 0;
+    try {
+      const b = JSON.parse(fs.readFileSync(path.join(this.eigen, 'bij.json'), 'utf8')), maat = fs.statSync(this.bijPad).size;
+      for (const [h, q] of Object.entries(b)) if (HASH.test(h) && q[0] + q[1] <= maat){ this.bijPlek[h] = q; this.eind = Math.max(this.eind, q[0] + q[1]); }
+    } catch (e) {}
+    this.bij = fs.openSync(this.bijPad, fs.existsSync(this.bijPad) ? 'r+' : 'w+');
     this.lijst = this.pak; this.nieuw = null; this.bezig = false; this.gemist = new Set();
     try {
       const l = JSON.parse(fs.readFileSync(path.join(this.eigen, 'lijst.json'), 'utf8'));
-      if (lijstGoed(l) && Date.parse(l.tijd) > Date.parse(this.pak.tijd) && this.compleet(l)) this.lijst = l;   // een nieuwer programma gaat voor een oude update
+      if (lijstGoed(l) && Date.parse(l.tijd) > Date.parse(this.pak.tijd) && this.genoeg(l)) this.lijst = l;   // een nieuwer programma gaat voor een oude update
     } catch (e) {}
   }
-  los(h){ return path.join(this.eigen, 'bestanden', h); }
-  staatEr(h, maat){ if (this.pak.plek[h]) return true; try { return fs.statSync(this.los(h)).size === maat; } catch (e) { return false; } }
-  compleet(l){ return Object.values(l.bestanden).every(v => this.staatEr(v[0], v[1])); }
+  staatEr(h){ return !!(this.pak.plek[h] || this.bijPlek[h]); }
+  genoeg(l = this.lijst){ const v = Object.values(l.bestanden); return v.filter(q => this.staatEr(q[0])).length >= v.length * GENOEG; }
   async lees(pad){
     const v = this.lijst.bestanden[pad]; if (!v) return null;
-    const q = this.pak.plek[v[0]];
-    if (!q) return fs.promises.readFile(this.los(v[0]));
+    const p = this.pak.plek[v[0]], q = p || this.bijPlek[v[0]]; if (!q) return null;
     const buf = Buffer.allocUnsafe(q[1]);
-    await new Promise((ok, mis) => q[1] ? fs.read(this.bin, buf, 0, q[1], q[0], (e, n) => e || n !== q[1] ? mis(e || new Error('kort')) : ok()) : ok());
+    if (q[1]) await new Promise((ok, mis) => fs.read(p ? this.bin : this.bij, buf, 0, q[1], q[0], (e, n) => e || n !== q[1] ? mis(e || new Error('kort')) : ok()));
     return buf;
   }
   // het antwoord op een vraag van de pagina; met Range, want een <audio> spoelt daarmee
@@ -72,37 +78,67 @@ class Opslag {
     this.nieuw = l;
     return { nieuw: true, bytes: this.mist(l).reduce((n, v) => n + v[1], 0) };
   }
-  mist(l){ const m = new Map(); for (const [p, v] of Object.entries(l.bestanden)) if (!this.staatEr(v[0], v[1])) m.set(v[0], [v[0], v[1], v[2] || p]); return [...m.values()]; }
-  // alles ophalen en nakijken, en pas als alles er is de nieuwe lijst neerzetten. Valt het weg, dan gaat hij de volgende keer verder
+  mist(l){ const m = new Map(); for (const [p, v] of Object.entries(l.bestanden)) if (!this.staatEr(v[0])) m.set(v[0], [v[0], v[1], v[2] || p]); return [...m.values()]; }
+  bewaar(){ const doel = path.join(this.eigen, 'bij.json'); fs.fsyncSync(this.bij); fs.writeFileSync(doel + '.deel', JSON.stringify(this.bijPlek)); fs.renameSync(doel + '.deel', doel); }
+  // de bestanden uit rij ophalen en nakijken. Geeft terug wat niet lukte. Valt het weg, dan gaat hij de volgende keer verder
+  async haalRij(rij, voortgang, streng){
+    const totaal = rij.reduce((n, v) => n + v[1], 0) || 1, mislukt = []; let klaar = 0, laatst = Date.now(), opRij = 0, fout = null;
+    rij = rij.slice();
+    const werk = async () => {
+      for (let v; !fout && (v = rij.shift());){
+        const [h, maat, pad] = v; let buf = null;
+        for (let keer = 0; keer < 3 && !buf && !fout; keer++) try {
+          if (keer) await new Promise(r => setTimeout(r, 700 * keer));
+          const r = await this.haal(this.site + pad.split('/').map(encodeURIComponent).join('/') + '?h=' + h, { cache: 'no-store' });
+          const b = r.ok ? Buffer.from(await r.arrayBuffer()) : null;
+          if (b && hashVan(b) === h) buf = b; else if (r.ok || r.status === 404) keer++;   // een ander bestand dan verwacht: hooguit nog een keer
+        } catch (e) {}
+        if (!buf){
+          mislukt.push(pad);
+          if (streng || ++opRij > 60) fout = new Error('mist ' + pad);          // het internet is weg, of de update klopt niet
+          continue;
+        }
+        opRij = 0;
+        try { const waar = this.eind; this.eind += buf.length; await new Promise((ok, mis) => fs.write(this.bij, buf, 0, buf.length, waar, (e, n) => e || n !== buf.length ? mis(e || new Error('kort')) : ok())); this.bijPlek[h] = [waar, buf.length]; }
+        catch (e){ fout = e; continue; }                                      // de schijf is vol
+        klaar += maat; voortgang(klaar / totaal, totaal);
+        if (Date.now() - laatst > BEWAAR){ laatst = Date.now(); this.bewaar(); }
+      }
+    };
+    await Promise.all(Array.from({ length: TEGELIJK }, werk));
+    this.bewaar();
+    if (fout) throw fout;
+    return mislukt;
+  }
+  async zetLijst(l){ const doel = path.join(this.eigen, 'lijst.json'); await fs.promises.writeFile(doel + '.deel', JSON.stringify(l)); await fs.promises.rename(doel + '.deel', doel); }
   async haalNieuw(voortgang){
     if (!this.nieuw || this.bezig) throw new Error('niets te halen');
     this.bezig = true;
+    try { await this.haalRij(this.mist(this.nieuw), voortgang, true); await this.zetLijst(this.nieuw); } finally { this.bezig = false; }
+  }
+  // de eerste keer, met de kleine zip: meteen de nieuwste versie als de site er een heeft, anders de versie van de zip
+  async begin(voortgang){
+    if (this.bezig) throw new Error('bezig');
+    this.bezig = true;
     try {
-      const l = this.nieuw, rij = this.mist(l), totaal = rij.reduce((n, v) => n + v[1], 0) || 1; let klaar = 0;
-      await fs.promises.mkdir(path.join(this.eigen, 'bestanden'), { recursive: true });
-      const werk = async () => {
-        for (let v; (v = rij.shift());){
-          const [h, maat, pad] = v; let buf = null;
-          for (let keer = 0; keer < 3 && !buf; keer++) try {
-            const r = await this.haal(this.site + pad.split('/').map(encodeURIComponent).join('/') + '?h=' + h, { cache: 'no-store' });
-            const b = r.ok ? Buffer.from(await r.arrayBuffer()) : null;
-            if (b && hashVan(b) === h) buf = b;
-          } catch (e) {}
-          if (!buf){ rij.length = 0; throw new Error('mist ' + pad); }
-          await fs.promises.writeFile(this.los(h) + '.deel', buf); await fs.promises.rename(this.los(h) + '.deel', this.los(h));
-          klaar += maat; voortgang(klaar / totaal);
-        }
-      };
-      await Promise.all(Array.from({ length: TEGELIJK }, werk));
-      if (!this.compleet(l)) throw new Error('niet compleet');
-      const doel = path.join(this.eigen, 'lijst.json');
-      await fs.promises.writeFile(doel + '.deel', JSON.stringify(l)); await fs.promises.rename(doel + '.deel', doel);
+      try { await this.kijk(); } catch (e) {}
+      const l = this.nieuw || this.lijst, mislukt = await this.haalRij(this.mist(l), voortgang, false);
+      if (mislukt.length) console.log('niet opgehaald: ' + mislukt.length + ', ' + mislukt.slice(0, 5).join(', '));
+      if (!this.genoeg(l)) throw new Error('te weinig');
+      if (l !== this.lijst){ await this.zetLijst(l); this.lijst = l; } this.nieuw = null;
     } finally { this.bezig = false; }
   }
-  // bij de start: losse bestanden van een vorige update die niemand meer gebruikt
+  // bij de start: gebruikt de helft van bij.bin niemand meer (oude updates), dan schuiven we wat nog telt bij elkaar
   ruimOp(){
-    const nodig = new Set(Object.values(this.lijst.bestanden).map(v => v[0]));
-    try { for (const f of fs.readdirSync(path.join(this.eigen, 'bestanden'))) if (!nodig.has(f)) fs.unlinkSync(this.los(f)); } catch (e) {}
+    const nodig = new Set(Object.values(this.lijst.bestanden).map(v => v[0])), houd = Object.entries(this.bijPlek).filter(([h]) => nodig.has(h) && !this.pak.plek[h]).sort((a, b) => a[1][0] - b[1][0]);
+    const maat = houd.reduce((n, [, q]) => n + q[1], 0);
+    if (!houd.length || this.eind - maat < Math.max(maat, 3e8)) return;
+    const nieuw = this.bijPad + '.nieuw', fd = fs.openSync(nieuw, 'w'), plek = {}; let waar = 0;
+    try {
+      for (const [h, q] of houd){ const b = Buffer.allocUnsafe(q[1]); fs.readSync(this.bij, b, 0, q[1], q[0]); fs.writeSync(fd, b, 0, q[1], waar); plek[h] = [waar, q[1]]; waar += q[1]; }
+      fs.closeSync(fd); fs.closeSync(this.bij); fs.rmSync(path.join(this.eigen, 'bij.json'), { force: true });
+      fs.renameSync(nieuw, this.bijPad); this.bij = fs.openSync(this.bijPad, 'r+'); this.bijPlek = plek; this.eind = waar; this.bewaar();
+    } catch (e){ console.log('opruimen lukte niet: ' + e.message); }
   }
 }
 module.exports = { Opslag, lijstGoed, hashVan };

@@ -5,6 +5,7 @@
 //   node tools/windows_test.js /tmp/pak menu            het menu en de lobby, met schermbeelden in FOTO
 //   node tools/windows_test.js /tmp/pak levels [n/van]  de lessen, de oefeningen en The Back Streets, in delen naast elkaar
 //   node tools/windows_test.js /tmp/pak survival [n/van] elke map, elk wapen
+//   node tools/windows_test.js /tmp/klein begin /tmp/pak  de eerste start van de kleine zip (--pak /tmp/klein --klein): alles ophalen
 //   node tools/windows_test.js /tmp/pak update          een nieuwe versie ophalen van een nagemaakte site
 //   node tools/windows_test.js /tmp/pak coop            twee vensters, host en gast over het echte net
 //   node tools/windows_test.js /tmp/pak coopweb         het programma is host, de gast speelt in een gewone browser (webcoop: andersom; webweb: twee browsers)
@@ -23,8 +24,8 @@ async function open(over = {}){
   const env = { ...process.env, AMIR_TEST: JSON.stringify({ site: '', pak: process.env.AMIR_EXE ? undefined : path.resolve(pak), map, ...over, }) };
   const a = await _electron.launch({ executablePath: EXE, args, env, timeout: 120000 }), p = await a.firstWindow();
   p.fouten = []; p.on('pageerror', e => p.fouten.push(e.message));
-  await p.waitForFunction(() => typeof setLevel === 'function' && typeof MP_KAARTEN !== 'undefined' && document.readyState === 'complete', null, { timeout: 120000 });
-  await p.evaluate(() => { tlogStuur = () => {}; });    // de testlog schoon houden
+  if (!over.begin) await p.waitForFunction(() => typeof setLevel === 'function' && typeof MP_KAARTEN !== 'undefined' && document.readyState === 'complete', null, { timeout: 120000 });
+  if (!over.begin) await p.evaluate(() => { tlogStuur = () => {}; });    // de testlog schoon houden
   return { a, p, map, gemist: () => a.evaluate(() => [...global.opslag.gemist]) };
 }
 // dezelfde versie in een gewone browser, vanaf een webserver
@@ -91,6 +92,23 @@ async function na(w, n){
       await foto(p, kaart + '_' + wapen); zeg(ok, kaart + ' met ' + wapen + ' laadt', await p.evaluate(() => ({ level: level.name, ronde: pvp && pvp.coop && pvp.coop.ronde }))); await na(w, '   niets gemist');
     }
     await w.a.close();
+  }
+  if (wat === 'begin'){
+    // de eerste start met de kleine zip. Lokaal van een nagemaakte site (het hele pak als tweede argument), die eerst halverwege wegvalt; met AMIR_EXE van de echte site
+    const echt = !!process.env.AMIR_EXE; let s = null, site, stuk = true, n = 0;
+    if (!echt){
+      const L = JSON.parse(fs.readFileSync(path.join(deel, 'lijst.json'))), fd = fs.openSync(path.join(deel, 'spel.bin'), 'r');
+      s = http.createServer((q, r) => { const v = L.bestanden[decodeURIComponent(q.url.split('?')[0]).slice(1)], g = v && L.plek[v[0]]; if (!g || (stuk && ++n > 9000)){ r.writeHead(stuk && g ? 503 : 404); return r.end(); } const b = Buffer.alloc(g[1]); fs.read(fd, b, 0, g[1], g[0], () => { r.writeHead(200); r.end(b); }); });
+      await new Promise(o => s.listen(0, '127.0.0.1', o)); site = 'http://127.0.0.1:' + s.address().port + '/';
+    }
+    const t0 = Date.now(), w = await open({ site, begin: true }), p = w.p; zeg(/begin\.html$/.test(p.url()), 'de eerste start haalt het spel op');
+    if (!echt){ await p.waitForSelector('#weer', { state: 'visible', timeout: 120000 }); await foto(p, '12_begin_weg'); zeg(true, 'valt het internet weg, dan een knop om verder te gaan', await p.evaluate(() => document.getElementById('balk').style.width)); stuk = false; await p.click('#weer'); }
+    await wacht(2500); await foto(p, '13_begin'); console.log('      ' + await p.evaluate(() => document.getElementById('tel') && document.getElementById('tel').textContent).catch(() => ''));
+    const ok = await p.waitForURL(/index\.html$/, { timeout: 900000 }).then(() => true, () => false); zeg(ok, 'daarna opent het spel', Math.round((Date.now() - t0) / 1000) + ' s');
+    await p.waitForFunction(() => typeof setLevel === 'function' && document.readyState === 'complete', null, { timeout: 120000 });
+    zeg(true, 'bestanden die niet kwamen', await w.a.evaluate(() => global.opslag.mist(global.opslag.lijst).map(v => v[2]).slice(0, 10)));
+    await p.evaluate(() => { tlogStuur = () => {}; }); await naam(p); await p.evaluate(() => { setLevel(0, TUT_LEVELS); runReset(); beginPlay('normal'); }); zeg(await klaar(p), 'The First Hunt laadt'); await na(w, 'niets gemist'); await w.a.close();
+    const w2 = await open({ site, map: w.map }); zeg(/index\.html$/.test(w2.p.url()), 'de tweede keer start het spel meteen'); await w2.a.close(); if (s) s.close();
   }
   if (wat === 'update'){
     // een nagemaakte site: dezelfde lijst met een andere index.html en een ander geluid; eerst een keer met een kapot bestand

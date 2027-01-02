@@ -15,8 +15,11 @@ Wat dit is: Amir als programma voor spelers, op weg naar Steam (wens van Tom, 2-
 
 - Electron (een eigen Chromium, vaste versie in `tools/windows_bouwen.py`), het spel staat op `app://amir`. `windows/main.js` is het venster,
   `windows/opslag.js` de bestanden, `windows/preload.js` de brug (`window.amirApp`: kijk, haal, herstart, sluit).
+- Er zijn twee soorten. De gewone zip is klein (ongeveer 150 MB): de eerste start haalt het spel zelf (1,6 GB) van de site, met een balk
+  (`windows/begin.html`, `Opslag.begin`). Breekt dat af, dan gaat hij de volgende keer verder. Met `--heel` zit alles erin (1,8 GB, voor Steam).
 - Alle bestanden zitten in een groot bestand, `resources/spel/spel.bin`, met `lijst.json` ernaast: 36.000 losse plaatjes uitpakken duurt op
-  Windows heel lang. Meegenomen: de lijst van het spel (`offline-assets.json`) zonder `ALLEEN_TEST`, met de bijgesneden sprites.
+  Windows heel lang. Wat van de site komt gaat om dezelfde reden in een bestand, `spel/bij.bin` in de map van de speler. Meegenomen: de lijst van het spel (`offline-assets.json`) zonder `ALLEEN_TEST`, met de bijgesneden sprites.
+- De eerste keer mag hooguit 2% ontbreken (`GENOEG`), bijvoorbeeld als de site net iets nieuwer is dan de zip; een update moet helemaal kloppen.
 - Ontbreekt er toch een bestand, dan haalt hij het van de site (`vangnet`). De test zet dat uit en meldt het als FOUT.
 - De voortgang staat op de computer van de speler (`%APPDATA%/amir-sun-and-bone`), los van die in de browser.
 
@@ -32,8 +35,9 @@ Wat dit is: Amir als programma voor spelers, op weg naar Steam (wens van Tom, 2-
 
 ```
 python3 tools/gen-offline-manifest.py            de bijgesneden sprites en de lijst (zet offline-assets.json daarna terug met git checkout)
-python3 tools/windows_bouwen.py                  .windows/Amir/ en .windows/Amir-Windows.zip (nodig: Pillow, en npm i resedit)
-xvfb-run node tools/windows_test.js PAK menu     ook: levels, survival, update, coop, coopweb
+python3 tools/windows_bouwen.py                  .windows/Amir/ en .windows/Amir-Windows.zip, de kleine (nodig: Pillow, en npm i resedit)
+python3 tools/windows_bouwen.py --heel           met het hele spel erin; --pak MAP maakt alleen het pak voor de test (--klein: het kleine)
+xvfb-run node tools/windows_test.js PAK menu     ook: begin, levels, survival, update, coop, coopweb
 ```
 
 `.github/workflows/windows.yml` bouwt hem bij een push op `claude/windows-programma` en start hem op een echte Windows-computer.

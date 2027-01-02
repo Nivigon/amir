@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        wat: ['menu update', 'coop', 'coopweb webcoop']
+        wat: ['begin', 'menu update', 'coop', 'coopweb webcoop']      # begin: de kleine zip, die het spel van de echte site haalt
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -28,12 +28,12 @@ jobs:
           mkdir "$RUNNER_TEMP/n" && (cd "$RUNNER_TEMP/n" && npm init -y >/dev/null && npm i --no-audit --no-fund electron@45.8.3 playwright@1.63.0 resedit@3.1.1 && npx playwright install chromium)
           export NODE_PATH="$RUNNER_TEMP/n/node_modules"
           python tools/gen-offline-manifest.py | head -3 || true
-          python tools/windows_bouwen.py --geen-zip
+          python tools/windows_bouwen.py --geen-zip ${{ matrix.wat != 'begin' && '--heel' || '' }}
           ls -la .windows/Amir .windows/Amir/resources/spel
       - name: Proberen
         shell: bash
         run: |
           export NODE_PATH="$RUNNER_TEMP/n/node_modules" AMIR_EXE="$PWD/.windows/Amir/Amir.exe" SPEEL=3
           fout=0
-          for t in ${{ matrix.wat }}; do echo "== $t"; timeout 420 node tools/windows_test.js .windows/Amir/resources/spel $t || fout=1; done
+          for t in ${{ matrix.wat }}; do echo "== $t"; timeout 1200 node tools/windows_test.js .windows/Amir/resources/spel $t || fout=1; done
           exit $fout
