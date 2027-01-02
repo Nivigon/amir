@@ -393,6 +393,8 @@ en dat het gras en de hut hun kleine versie oversloegen.
 
 ## De notitietest: tools/notitie_test.js
 
+`node tools/schild_speer_test.js [map]`: je speer in de borst van een dode schildbandiet blijft van jou: geen dubbele Ardhi's Reach, Pathfinder of Shield Piercer, en geen speer kwijt na twee worpen.
+
 `node tools/speer_terug_test.js [map]`: de designerknop Give spear back en het lichtje boven een losse speer in The Raid.
 
 `node tools/beginwapen_test.js [map]`: het vinkje van de designer in Survival solo, beginnen met Kovu of Golden Opportunity (`mpcBeginWapen`).
