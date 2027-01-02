@@ -52,7 +52,8 @@ het spel zelf niet), de functies beginnen met `vh`. De haven (Stad 27, `notities
   pijltje. Twee keer omlaag bij de goot springt de hof in, ernaast niet (`VERFHOF.goot`, zie "De goot"). Vanuit de hof loop je vanzelf de trap op.
 - **Camera.** `vhKijk` en `vhCamKlem`: op straat iets meer toren in beeld, aan de randen stopt het beeld bij het laatste huis.
   Binnen (ook in de kelders) geldt `vhCamKlem` niet: die keek naar de plek van de camera en trok het beeld in de kelder met een sprong naar links (31-12-2026).
-- **Licht.** De knop linksboven (`vhKnopZet`, `vhLichtZet`) wisselt dag, avond en nacht. Bij avond en nacht branden de vuurschalen.
+- **Licht.** De knop linksboven (`vhKnopZet`, `vhLichtZet`) wisselt dag, avond en nacht. Bij avond en nacht branden de vuurschalen: de vlam staat op de kolen (`VERFHOF.vuur`) en
+  `vhSchaalRand` legt de voorrand van de schaal er weer overheen, zodat het vuur erin brandt (2-1-2027). De vuurmand van de haven heeft eigen maten.
 - **Laden.** De platen zijn webp (kwaliteit 92, samen 3 MB); de png's van 24 MB staan in `bron/platen/`. Verander je er een, bewaar
   hem dan daar en maak de webp opnieuw. `warmBouw` houdt het laadscherm dicht tot ze binnen zijn (Tom zag op 25-12-2026 een halve hof).
 - **De speer.** Hij valt nooit voorbij de rand (`vhSpeerRand`). In een trap staat hij steiler dan de helling (`vhSpeerHelling`), zodat de
@@ -231,7 +232,7 @@ Iets kunnen doen met het skelet staat als idee op het tabblad Ideeën van de She
 De enige plek waar je van de brug de hof in springt: x 6,1, links van de verftoren. Vanuit de hof loop je de trap op, dus er is er maar een.
 - **Alleen daar.** `doorvalStart` geeft bij `verfbrug` niets als Amir verder dan `goot.vang` van het midden staat. De luifel en de trappen zijn gelijk gebleven.
   Hetzelfde geldt op het marktplein van The Ember Road, want dat is dezelfde hof.
-- **De pijl** is die van The Raid (`raidPijlVorm`), omlaag. Hij komt op binnen `pijl.bij` Amir, alleen op straat, en blijft altijd terugkomen (keuze van Claude).
+- **De pijl** is die van The Raid (`raidPijlVorm`), omlaag, met `2x` ernaast omdat een keer omlaag niets doet, in de kleur van Ndarakwe en na het licht getekend (`PIJL_NA`). Hij komt op binnen `pijl.bij` Amir, alleen op straat, en blijft altijd terugkomen (keuze van Claude).
 - **Platen**, los van elkaar zodat Tom ze ook ergens anders kan zetten: `brug/goot`, `aankleding/spuwer` (droog) en `aankleding/spoelvaas`. Hun zachte schaduw zit erin. De maten in
   `stukken` zijn die van de plaat met schaduw. Opnieuw maken: `python3 design/stad/verfhof/bron/scripts/goot/goot.py` (dit script draait gewoon in de repo).
 - **Water** is code, heel weinig want Kofara is droog: een dun straaltje uit de tuit van de vaas, natte vegen in de geul en om de paar tellen een druppel.

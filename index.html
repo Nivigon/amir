@@ -2088,6 +2088,7 @@
   #laad.raid .laadart{background-image:url('design/menu/laadscherm_raid.jpg')}   /* The Raid, elk aantal spelers: Mkuki gehurkt op de dorpsmuur, de rovers komen over de vlakte */
   #laad.hunt .laadart{background-image:url('design/menu/laadscherm_hunt.jpg')}   /* The First Hunt: Amir springt over het ravijn, de gids rent vooruit naar de zon */
   #laad.spear .laadart{background-image:url('design/menu/laadscherm_spear.jpg')}   /* The Spear: Amir pakt zijn eerste speer, de gids op de rots */
+  #laad.fivelives .laadart{background-image:url('design/menu/laadscherm_fivelives.jpg')}   /* Five Lives, elk aantal spelers: Amir loopt met de speer over zijn schouders op de bandieten af. 2560 breed, zodat hij ook op een groot scherm scherp is */
   #laad .laadart::after{content:"";position:absolute;inset:0;background:
      linear-gradient(180deg, rgba(21,13,8,0) 38%, rgba(21,13,8,.5) 64%, rgba(16,9,5,.96) 100%)}
   #laad .laadart::before{content:"";position:absolute;inset:0;box-shadow:inset 0 0 220px 60px rgba(0,0,0,.55)}
@@ -6281,6 +6282,8 @@ function laadPoort(){
   // The Raid: een eigen beeld voor elk aantal spelers (Mkuki op de dorpsmuur); gaat boven de co-op beelden
   const raid = !!(level && typeof MP_RAID_LEVEL !== 'undefined' && level.name === MP_RAID_LEVEL.name);
   document.getElementById('laad').classList.toggle('raid', raid);
+  // Five Lives: een eigen beeld voor elk aantal spelers; gaat boven het stadsbeeld en de co-op beelden
+  document.getElementById('laad').classList.toggle('fivelives', !!(level && typeof MP_FIVE_LEVEL !== 'undefined' && level.name === MP_FIVE_LEVEL.name));
   // de eerste twee lessen: elk een eigen beeld (notities/tutorial.md)
   document.getElementById('laad').classList.toggle('hunt', !!(level && level.name === TUT_1.name));
   document.getElementById('laad').classList.toggle('spear', !!(level && level.name === TUT_2.name));
@@ -16420,19 +16423,36 @@ function raidPijlTeken(groundY, scale, cx){
   raidPijlVorm(x, punt, 0, L, A, raidPijl.a, puls);
 }
 // de crème pijl zelf (de springdoek en de open poort): de punt op (x, y), wijst omlaag, gedraaid met draai (radialen)
-function raidPijlVorm(x, y, draai, L, A, a, puls){
+function raidPijlVorm(x, y, draai, L, A, a, puls, kleur){   // kleur: na het licht getekend, dus vol en in zijn eigen kleur (pijlNaLicht)
   const kop = 0.5 * L, kb = 0.47 * L, sb = 0.2 * L;  // de kop (hoogte en breedte), de steel
   ctx.save();
-  ctx.globalAlpha *= a * (0.6 + 0.35 * puls);
+  ctx.globalAlpha *= a * (kleur ? 0.85 + 0.15 * puls : 0.6 + 0.35 * puls);
   ctx.translate(x, y); ctx.rotate(draai);            // de punt omlaag, de steel erboven
   ctx.beginPath();
   ctx.moveTo(0, 0); ctx.lineTo(kb, -kop); ctx.lineTo(sb, -kop); ctx.lineTo(sb, -L);
   ctx.lineTo(-sb, -L); ctx.lineTo(-sb, -kop); ctx.lineTo(-kb, -kop); ctx.closePath();
   ctx.lineJoin = 'round';
   ctx.shadowColor = 'rgba(255, 200, 110, ' + (0.45 + 0.35 * puls) + ')'; ctx.shadowBlur = 0.12 * A;   // de warme gloed
-  ctx.fillStyle = '#f6e2b4'; ctx.fill();
+  ctx.fillStyle = kleur || '#f6e2b4'; ctx.fill();
   ctx.shadowBlur = 0; ctx.strokeStyle = 'rgba(58, 36, 20, 0.8)'; ctx.lineWidth = Math.max(1.5, 0.018 * A); ctx.stroke();
   ctx.restore();
+}
+// De pijl bij de trap in de winkel en bij de goot van Kofara heeft de kleur die hij 's avonds in Ndarakwe op het scherm krijgt
+// (Tom, 2-1-2027). Hij komt na het licht, anders maakt de winkel hem dof. tekst: wat ernaast staat, zoals 2x bij de goot
+const PIJL_NA = { kleur: '#f7ba8b', rand: 'rgba(58, 36, 20, 0.85)', letter: 0.15, naast: 0.15 };   // letter en naast in Amir
+const pijlNaRij = [];
+function pijlNaLicht(x, y, draai, L, A, a, puls, tekst){ pijlNaRij.push({ T: ctx.getTransform(), x, y, draai, L, A, a, puls, tekst }); }
+function pijlNaTeken(){
+  for (const q of pijlNaRij){
+    ctx.save(); ctx.setTransform(q.T); raidPijlVorm(q.x, q.y, q.draai, q.L, q.A, q.a, q.puls, PIJL_NA.kleur);
+    if (q.tekst){
+      const x = q.x + PIJL_NA.naast * q.A, y = q.y - 0.55 * q.L;
+      ctx.globalAlpha *= q.a; ctx.font = '700 ' + Math.round(PIJL_NA.letter * q.A) + 'px Archivo, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+      ctx.lineWidth = 0.03 * q.A; ctx.strokeStyle = PIJL_NA.rand; ctx.strokeText(q.tekst, x, y); ctx.fillStyle = PIJL_NA.kleur; ctx.fillText(q.tekst, x, y);
+    }
+    ctx.restore();
+  }
+  pijlNaRij.length = 0;
 }
 // ---- de pijl bij de open poort (tijdens en na de markt, raidPoortLos) ----
 // tijdens de markt (rmNu) wijst een crème pijl onder de poort door naar binnen zolang je nog buiten het dorp bent (Tom,
@@ -47700,6 +47720,7 @@ addEventListener('keydown', e => {
   if (e.key === 'e' || e.key === 'E'){
     if (e.ctrlKey || e.metaKey){ e.preventDefault(); if (!e.repeat) speerDwingT = performance.now(); }   // Ctrl+E: toch oprapen
     if (!e.repeat) eDruk(); return; }   // vasthouden trekt aan een skelet, zie skeletTrek
+  if ((e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') && kwTrapNeerToets(e.repeat)){ e.preventDefault(); return; }   // boven in de winkel van Kofara: de trap af (KW)
   if ((e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') && vhNeerToets(e.repeat)){ e.preventDefault(); return; }   // bij de bovenste paal: de trap van de Verfhof in
   if ((e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') && !e.repeat && straatKnoopToets('neer')){ e.preventDefault(); return; }   // bij een pad: het pad af
   if ((e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') && !e.repeat && doorvalTik()){ keys[e.key] = true; e.preventDefault(); return; }   // twee keer omlaag: door het hout (DOORVAL)
@@ -58493,11 +58514,11 @@ function kamerDeurTik(dt){
 const KW = { voor: KAMER.SA, licht: 2.28, stand: 2.2, boog: 2.195, tempo: 1.35, tempoBoog: 9, dicht: 0.36, kistH: 0.1, eBij: 70, shaniH: 2, muur: '#fff1e2',
   deurBij: 85, deurKlaar: 32, deurTempo: 4.5, trapSprong: 0.22, trapVang: [-32, 40], trapTempo: 9, trapHoog: 3.55, trapDiep: 1.2,
   trapWeg: [2.95, 1.06], trapAan: [1.5, 0.25],
-  trapWijs: { bij: 1.5, over: 0.25, periode: 1.4, schuin: 0.6, hoog: 0.34, deins: 0.07, dx: 0.3, neer: 0.95, op: 1.5 } };   // hoe ver boven (beneden) hij uit beeld is en de andere kamer in gaat, en waar hij daar op de trap staat, in Amir
+  trapWijs: { bij: 1.5, over: 0.25, periode: 1.6, hoog: 0.19, deins: 0.04, op: [0.12, 0.62], neer: [0.62, 0.74] }, trapAf: 4 };   // hoe ver boven (beneden) hij uit beeld is en de andere kamer in gaat, en waar hij daar op de trap staat, in Amir
 // de X op de trap waar Amir i Amir hoog staat (KW.trapWeg, KW.trapAan)
 const kwTrapX = (T, i) => T.neer ? T.X1 + (T.X0 - T.X1) * i[1] / KW.trapDiep : T.X0 + (T.X1 - T.X0) * i[0] / KW.trapHoog;
 const kwTrapIn = T => T.neer ? T.uit : T.stap ? (T.stap.l + T.X0) / 2 : T.X0;   // hier spring je erop
-const kwNu = { s: KW.voor, boog: false, shani: null, deur: 0, trap: false, rise: 0 };
+const kwNu = { s: KW.voor, boog: false, shani: null, deur: 0, trap: false, rise: 0, af: 0, vast: false };   // af: sinds wanneer hij zelf de trap af loopt, vast: pijl omlaag is nog ingedrukt (kwTrapNeerToets)
 let kwOpen = false, kwBasis = null;                  // kwBasis: de tekenstand van voor kwAmirIn, voor de teamgenoten
 const kwPos = (K, X) => (K.winkel.r - X) / (K.winkel.r - K.winkel.l);
 function kwOpbouw(w){
@@ -58541,15 +58562,34 @@ function kwStap(dt, b){
   if (K.rechts && K.rechts.deur){ const bij = X > (K.soort === 'stad' ? kamerRW(K) : 345) - KW.deurBij && !kwNu.trap || kwAnderBijDeur(b); kwNu.deur = Math.max(0, Math.min(1, kwNu.deur + (bij ? 1 : -1) * dt * KW.deurTempo)); }
   kwShani(b);
 }
-// Het pijltje bij de trap, boven schuin omlaag en beneden schuin omhoog: de crème pijl van The Raid. Hij komt zodra je dichtbij bent en gaat weg op de trap (Tom, 31-12-2026)
+// Het pijltje bij de trap wijst de toets aan: beneden recht omhoog (springen), boven recht omlaag (kwTrapNeerToets). Zo groot als in
+// The Raid. Hij komt zodra je dichtbij bent en gaat weg op de trap (Tom, 31-12-2026 en 2-1-2027). op en neer: x naast de opstap en hoogte van de punt, in Amir
+function kwTrapBij(b, T){ return !kwNu.trap && !kwNu.af && !stadTrapFade && !dead && Math.abs(playerX() - kamerX(b, kwTrapIn(T))) < KW.trapWijs.bij * CHAR_H * nowScale(); }
 function kwTrapWijsTeken(groundY, scale, cx){
   const b = running && binnenBij(world), K = b && b.kamer, T = K && K.trap, W = KW.trapWijs, nu = performance.now() / 1000, dt = Math.min(0.1, nu - (kwWijs.t || nu)); kwWijs.t = nu;
   if (!T){ kwWijs.a = 0; return; }
-  const wx = kamerX(b, kwTrapIn(T)), A = CHAR_H * scale;
-  const bij = !kwNu.trap && !stadTrapFade && !dead && Math.abs(playerX() - wx) < W.bij * CHAR_H * nowScale();
+  const wx = kamerX(b, kwTrapIn(T)), A = CHAR_H * scale, bij = kwTrapBij(b, T);
   kwWijs.a = Math.max(0, Math.min(1, kwWijs.a + (bij ? dt : -dt) / W.over)); if (kwWijs.a < 0.01) return;
-  const puls = 0.5 - 0.5 * Math.cos(nu / W.periode * 2 * Math.PI), d = T.neer ? -W.schuin : W.schuin - Math.PI, stap = W.deins * puls * A;
-  raidPijlVorm(cx + (wx - world) + (W.dx * A) - Math.sin(d) * stap, groundY - (T.neer ? W.neer : W.op) * A + Math.cos(d) * stap, d, W.hoog * A, A, kwWijs.a, puls);
+  const puls = 0.5 - 0.5 * Math.cos(nu / W.periode * 2 * Math.PI), [dx, h] = T.neer ? W.neer : W.op;
+  pijlNaLicht(cx + (wx - world) + dx * A, groundY - (h + W.deins * puls) * A, T.neer ? 0 : Math.PI, W.hoog * A, A, kwWijs.a, puls);
+}
+// Boven, waar de pijl staat: een tik omlaag en hij loopt zelf om het muurtje heen de trap af, tot in de andere kamer. Zelf lopen of springen breekt het af
+function kwTrapNeerToets(herhaal){
+  if (herhaal) return kwNu.vast;                     // ingehouden: niet bukken onderweg
+  kwNu.vast = false; if (kwNu.af) return true;
+  const b = running && !paused && binnenBij(world), T = b && b.kamer && b.kamer.trap;
+  if (!T || !T.neer || !kwTrapBij(b, T) || !onGround || jump || hurt > 0 || atkFrame >= 0 || swFrame >= 0 || rol || thr || stofA || shoveA || amirVast()) return false;
+  kwNu.af = performance.now() / 1000; return kwNu.vast = true;
+}
+// de kant die hij zelf op loopt: eerst naar de opening (voorbij het muurtje terug), daarna de trap af
+function kwTrapAfKant(){
+  if (!kwNu.af) return 0;
+  const b = binnenBij(world), T = b && b.kamer && b.kamer.trap, k = keys, zelf = k.ArrowLeft || k.a || k.A || k.ArrowRight || k.d || k.D;
+  if (!T || !T.neer || zelf || stadTrapFade || !running || !onGround || jump || dead || hurt > 0 || performance.now() / 1000 - kwNu.af > KW.trapAf){ kwNu.af = 0; return 0; }
+  if (kwNu.trap) return 1;
+  const X = (world - b.X0) / b._u; if (X > T.X1 - 10) return -1;
+  if (X >= T.uit) kwNu.trap = true;
+  return 1;
 }
 const kwWijs = { a: 0, t: 0 };
 // de deur gaat ook open voor een teamgenoot en voor Kivuli
@@ -73436,7 +73476,10 @@ const VERFHOF_HOF = {
   brug: [1.1389, 17.2253], zij: [1.19, 17.17],       // de straat van de hof, en waar de grond ernaast begint
   zijY: 0.5556, onderY: 2.389, donker: 0.8,          // de bovenkant van de ondergrond, naast en onder de hof
   licht: ['stad_dag', 'stad_avond', 'stad_nacht'], lichtNaam: ['Day', 'Evening', 'Night'],
-  vuur: { x: [11.8519, 13.6636], y: -0.38, h: 0.756, uit: [6, 12, 124, 216], vaag: 26, halo: 1.35, op: 0.62 },   // de vuurschalen: alleen als het donker is
+  // de vuurschalen: alleen als het donker is. uit: de vlam uit de plaat van de fakkel, boven het blok hout. De vlam staat op de kolen, en `schaal` legt
+  // de voorrand er weer overheen: x, y, b, h van de schaal (x vanaf het midden van de vlam), en de opening [midden x, midden y, halve b, halve h, onderkant] in delen ervan
+  vuur: { x: [11.8519, 13.6636], y: -0.27, h: 0.6745, uit: [6, 12, 124, 194], vaag: 26, halo: 1.35, op: 0.62,
+          schaal: { s: 'aankleding/vuurschaal', x: -0.3103, y: -0.3946, b: 0.6206, h: 0.4687, mond: [0.5, 0.177, 0.439, 0.104, 0.29] } },
   wind: { stok: 0.032, rek: 0.014, stukken: 26 },    // de doeken: zoveel Amir zwaait de onderkant
   // de deuren van de hof waar een kamer achter ligt (level.binnen met hof): x van het midden, en op straat of beneden
   kamers: { shani: { x: 8.383, straat: true }, duka: { x: 8.41 } },
@@ -73564,7 +73607,7 @@ const VERFHOF_DRIE = (() => {
   });
 })();
 let VERFHOF = VERFHOF_HOF;                            // de maten van dit level: de hof, of de haven (HAVEN, vhMaten)
-let vhImgs = null, vhLicht = 0, vhLichtTerug = null, vhGootA = 0, vhKnop = null, vhOnder = null, vhVlam = [];
+let vhImgs = null, vhLicht = 0, vhLichtTerug = null, vhGootA = 0, vhKnop = null, vhOnder = null, vhVlam = {};
 let vhZetSc = 0, vhZetLv = null;
 var hvWit = false;                                   // staat dit level in de witte kleur van Ishmul (de haven, HV_ISHMUL)? var: setLevel draait al bij het opstarten
 var hvEenNu = false;                                 // en is dit het level waarin hij met de Water Court een geheel is (verfhof.een, HV_EEN)?
@@ -73961,7 +74004,7 @@ function vhStraalTeken(m){
 function vhGootPijl(m){                              // na de personages: de creme pijl van The Raid, omlaag de goot in
   if (vhGootA < 0.01 || !running) return;
   const G = VERFHOF.goot, P = G.pijl, puls = 0.5 - 0.5 * Math.cos(performance.now() / 1000 / P.periode * 2 * Math.PI);
-  raidPijlVorm(m.x(G.x), m.y(P.y - P.deins * puls), 0, P.hoog * m.A, m.A, vhGootA, puls);
+  pijlNaLicht(m.x(G.x), m.y(P.y - P.deins * puls), 0, P.hoog * m.A, m.A, vhGootA, puls, '2x');   // 2x: een keer omlaag doet hier niets
 }
 // de luifel in de hof: vier touwen aan de balken, zijn schaduw op de muur, en de doek die doorbuigt onder Amir en naveert (stadDoekDip)
 function vhLuifelTeken(m, scale){
@@ -74020,21 +74063,29 @@ function vhLuifelVoor(groundY, scale, cx){
   for (const [, teken] of bij) teken(groundY, scale, cx);
   ctx.restore();
 }
+function vhSchaalRand(m, a, S){                      // alleen de voorrand van de schaal, over de vlam heen: zo brandt het vuur erin
+  const im = vhIm(S.s); if (!imgReady(im)) return;
+  const q = { x: a + S.x, y: S.y, b: S.b, h: S.h }, [cx, cy, rx, ry, tot] = S.mond, X = f => m.x(q.x + f * q.b), Y = f => m.y(q.y + f * q.h);
+  ctx.save(); ctx.beginPath(); ctx.ellipse(X(cx), Y(cy), rx * q.b * m.A, ry * q.h * m.A, 0, Math.PI, 0, true);
+  ctx.lineTo(X(cx + rx), Y(tot)); ctx.lineTo(X(cx - rx), Y(tot)); ctx.closePath(); ctx.clip();
+  vhPlaat(im, m, q); ctx.restore();
+}
 function vhVuurTeken(m, scale, groundY){
   const n = stadNacht(), F = VERFHOF.vuur; if (!n || !fakkelImgs || hvKr()) return;   // op de plek van de vuurmand staat in Stad 32 en 36 de kraan
-  const [ux, uy, vx, vy] = F.uit, bw = vx - ux, bh = vy - uy;
+  const [ux, uy, vx, vy] = F.uit, bw = vx - ux, bh = vy - uy, vlam = vhVlam[vy] || (vhVlam[vy] = []);   // per uitsnede: de haven heeft een andere
   F.x.forEach((a, i) => {
     if (a > m.r + 3 || a < m.l - 3) return;
     const f = Math.floor(stadNu() * FAKKEL.fps + i * 5) % FAKKEL.loop, im = fakkelImgs[f];
-    if (!vhVlam[f] && imgReady(im)){                 // alleen de vlam van de fakkel, onderaan uitgevaagd
+    if (!vlam[f] && imgReady(im)){                 // alleen de vlam van de fakkel, onderaan uitgevaagd
       const k = im.naturalWidth / 258, c = document.createElement('canvas'); c.width = bw; c.height = bh;
       const g = c.getContext('2d'); g.drawImage(im, ux * k, uy * k, bw * k, bh * k, 0, 0, bw, bh);
       const v = g.createLinearGradient(0, bh - F.vaag, 0, bh); v.addColorStop(0, 'rgba(0,0,0,1)'); v.addColorStop(1, 'rgba(0,0,0,0)');
       g.globalCompositeOperation = 'destination-in'; g.fillStyle = v; g.fillRect(0, 0, bw, bh);
-      vhVlam[f] = c;
+      vlam[f] = c;
     }
     const x = m.x(a), y = m.y(F.y), h = F.h * m.A, w = h * bw / bh, fl = 0.9 + 0.07 * Math.sin(stadNu() * 9 + i * 2) + 0.03 * Math.sin(stadNu() * 23 + i);
-    if (vhVlam[f]) ctx.drawImage(vhVlam[f], x - w / 2, y - h, w, h);
+    if (vlam[f]) ctx.drawImage(vlam[f], x - w / 2, y - h, w, h);
+    if (F.schaal) vhSchaalRand(m, a, F.schaal);
     stadNachtGloed.push({ T: ctx.getTransform(), x, y: y - h * 0.42, r: F.halo * m.A * (0.94 + 0.08 * fl), a: F.op * Math.sqrt(n) * fl });   // de gloed komt na de lichtlaag (stadNachtNa)
     stadNachtLampen.push({ x: vhX(a, scale), h: (groundY - y + h * 0.42) / scale, sterk: Math.sqrt(n) * fl });                               // en zijn licht op Amir
   });
@@ -110067,6 +110118,7 @@ function loop(now){
   let dir = 0;
   if (left && !right) dir = -1;
   if (right && !left) dir = 1;
+  if (kwNu.af) dir = kwTrapAfKant() || dir;        // met pijl omlaag de trap af in de winkel van Kofara (KW)
   // tijdens het spannen: de andere kant op of bukken breekt de worp af (zie WORP_WACHT)
   if (thr && ((dir !== 0 && dir !== facing) || (!worpOmlaag() && !rigMik() && (keys['ArrowDown'] || keys['s'] || keys['S'])))) thrAfbreken();   // met omlaag mikken is pijl omlaag de hoek
   houdingZet(dir);                                 // Bared Teeth: in de dreighouding kijkt hij de vijand aan
@@ -113127,6 +113179,7 @@ function loop(now){
     kzaalLichtNa();                                 // de kelderzaal: de lichtbundel met stofjes, en het kruis naar de camera
     mtNa();                                         // Martine: de gifmist die zelf gloeit, de droom, haar ballon en de overgangen (MT)
     stadNachtNa();                                  // 's nachts: de gloed van de ramen en lampen in de stad, over de lichtlaag
+    pijlNaTeken();                                  // de pijl bij de winkeltrap en de goot: na het licht (PIJL_NA)
     schadeGetalTeken();                             // zoveel keer telde een treffer in de rug (RUGW): na het licht, dus 's nachts even goed te lezen
     straalDimNa();                                  // de trance van de zonnestraal: de wereld om Amir wordt donker (STRAAL)
     straalTauNa();                                  // en Tau, de leeuwengod, boven hem: opkomen in de trance, brullen bij het losbarsten
