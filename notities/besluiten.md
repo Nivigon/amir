@@ -5,6 +5,8 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 2-1-2027 | Beneden in De kloof lopen voorlopig geen figuren, alleen nevel en een zacht licht | Tom: ze mogen weg, je kunt toch niet meer op het balkon komen | `klMist`, notities/kloof.md |
+| 2-1-2027 | De omgevallen stam in De kloof ligt net onder de looplijn en bedekt Amirs voeten en een stuk van zijn benen | Tom: overlappen mag juist graag, hij lag te laag | `KLOOF.platen.tak`, notities/kloof.md |
 | 2-1-2027 | Five Lives: de camera volgt de regels van Ishmul, ook in de hoogte (vervangt: beneden staat het beeld stil). Het plafond en de randen van de plaat zijn de grens | Tom: "We moeten gewoon met diezelfde regels omgaan zoals met Ishmael, alleen dat plafond is anders". | notities/fivelives.md |
 | 2-1-2027 | Five Lives: elke vijand loopt eerst het beeld in, valt dan pas aan en blijft daarna binnen de grens van Amir | N'dondo gooide en sloeg van net buiten beeld; Tom: "datzelfde geldt natuurlijk voor Reinier of voor anderen" | notities/fivelives.md |
 | 2-1-2027 | De platen van Five Lives worden niet meer verkleind gebakken (216 px per Amir) | Tom: even scherp als Ishmul, zonder lag | notities/fivelives.md |
