@@ -5,6 +5,10 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 2-1-2027 | Elk figuur en elke vijand op een dak staat achter de kartels (`stadKanteelLijsten`), ook elites, Jasusi, de vechtende stadswacht en de caracal | Tom: "ieder figuur, iedere vijand, ieder alles moet achter die laag staan" | notities/stad.md |
+| 2-1-2027 | Duikt Jasusi in Survival of Co-op in beeld op, dan gooit hij zijn doek af; er staat dan alleen een doek, geen burger. Buiten beeld verandert niets. De 0,45 s stilstand is een keuze van Claude | Tom: "dat is hartstikke leuk, en dat verklaart ook wat meer, alsof hij zich verdekt had ergens" | notities/spion.md |
+| 2-1-2027 | Jalusi staat in de kelder van Kofara rustig aan tafel en lacht af en toe een keer, en loopt in de hof weer gewoon | Tom zag hem op en neer schieten en glitchend draaien (testlog 1-1-2027) | notities/verfhof.md |
+| 2-1-2027 | Er is een karakterlogboek, met Jalusi als eerste; een karakter komt erin na Toms akkoord | Tom: duidelijk opslaan wat voor karakters het zijn en wat ze doen | notities/karakters.md |
 | 2-1-2027 | De Gilded Spitter komt in Survival en Co-op alleen als iemand de quest aanneemt, zonder extra waarschuwing voor de groep | Tom: net als Joyembe kies je zelf voor de extra uitdaging en de kans op een extra beloning | notities/mfezi-quest.md |
 | 2-1-2027 | De Gilded Spitter komt standaard bij 2 van de 7 winkelbezoeken, nooit twee keer achter elkaar (vervangt: eens in de 8) | Met 1 op 8 zag bijna niemand haar twee keer in een potje | notities/mfezi-quest.md |
 | 1-1-2027 | De klier van de Gilded Spitter valt ook voor de speer (gewoon gif), stokken krijgen nog niets; komt ze vaker in een potje, dan spreekt Shani van een kolonie | Vraag van Tom; een flesje, 100% kans en de precieze zinnen zijn keuzes van Claude | notities/mfezi-quest.md |
