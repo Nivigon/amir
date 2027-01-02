@@ -196,9 +196,16 @@ niet (`niet: ['heist']` in `MP_BLOKKEN`), Shop wel. Op verzoek (13-12-2026) heef
 - **De zweepman** loopt nu ook mee in formatie (`kvLid` met `'zwm'`, `KV.natuur.zwm`), alleen in The Heist.
 - **De kooiman en Reinier** (13-12-2026, op verzoek): `HEIST.soort` kent `kooi`, `kooi_d` (de duel, `duel: true`, zonder
   de vogel-intro: `vogelGedaan`) en `reinier`. Ze lopen mee in formatie (`kvLid` met `'kooi'`: de sleep-set `drag`, stil
-  beeld 0; met `'rei'`: `st` loop of rust, `KV.natuur.kooi` en `.rei`). Bij alarm gaat Reinier op je af (`nader`, zoals in
+  beeld 0; met `'rei'`: `st` loop of rust, `KV.natuur.rei`). Bij alarm gaat Reinier op je af (`nader`, zoals in
   Co-op). Reinier zit alleen in vooraf gemeten konvooien vanaf niveau 6; met de chip uit trekt `heistTrek` die niet.
   Zijn baaskist valt zoals in Survival (`buitNaDood`), met het vinkje Veteran's Axe (`bijlZeker`, alleen voor de designer) ook in The Heist.
+- **De gang van de kooiman in de stoet** (`kvKooiGang`, `KV.kooi`, 2-1-2027): `drag` loopt met rukken, de kar niet, dus hij gleed ruim de helft
+  van de rit met stilstaande voeten mee. Nu hangt de lus aan de afgelegde weg: in de stap schuift hij precies zo ver als zijn staande voet
+  aangeeft (`stap`, canvas-px per beeld, gemeten in `drag`), daartussen staat hij en rolt de kar door (`rust` maakt dat staan korter). Hij loopt zo
+  tot 0,36 Amir achter en 0,22 voor zijn plek. Geteld vanaf de stop, dus daar staat hij vanzelf op beeld 0, met zijn stap af. Nieuwe frames voor
+  `drag`: meet `van` en `stap` opnieuw.
+- **Zijn kooi vrij van de hyena's** (`kvKooiSchuif`, `KV.kooi.vrij`, 1,15 Amir): loopt hij vlak voor de trekkers, dan schuift hij bij het neerzetten
+  naar voren en wie voor hem loopt evenveel mee. De puzzels zelf blijven zoals ze zijn; hun cijfers zijn nog met de oude afstand gemeten.
 - **Kooitjes met schorpioenen** (`kooitjes` in een puzzel: per kooitje het aantal; `KV.kooitje`, `kv.kooitjes`): de kooi
   laag van de stad (`design/stad/kooi/voor_laag.png`) heel klein op het deksel van de kist. Bij alarm rammelt hij, dan
   valt er een schorpioen na de ander uit, een beetje uit elkaar, recht naar de grond (`kvKooiStap`), groeit in de val
