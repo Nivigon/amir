@@ -35234,9 +35234,12 @@ function vsKant(){ const l = keys['ArrowLeft'] || keys['a'] || keys['A'], r = ke
 // omdraaien voor of tijdens de aanloop van een klap, zoals het met de stokken ook kan
 function vsKlapDraai(b, kant){ if (!kant || kant === b.kant) return; b.kant = facing = kant; if (vaNu.id === b) vaNu.kant = kant; }
 // de klank van een rake tik (licht) of klap (zwaar): hout op een lijf. De Heavy Iron Torch is van ijzer: de bijl van Reinier over een zachtere houtklap.
-// Tijdelijk (Tom, 29-12-2026): een eigen geluid staat op zijn ideeënlijst. ijzer en hout: [toon, volume]; start: de aanloop in het bestand, die sla je over
-const VS_IJZER = { start: 0.033, tik: { ijzer: [1.15, 0.5], hout: [1, 0.25] }, klap: { ijzer: [0.8, 1], hout: [0.55, 0.8] }, ander: { ijzer: [0.95, 0.5], hout: [0.72, 0.4] }, zwaai: 0.88 };
-const vsIjzerSnd = banStemmen('sounds/bijl_raak.mp3', 3);
+// Tijdelijk (Tom, 29-12-2026): een eigen geluid staat op zijn ideeënlijst. ijzer en hout: [toon, volume]; start: de aanloop in het bestand, die sla je over.
+// inslag: alleen onder de klap, de knots van Brutus, want met dezelfde opname bij beide slagen hoorde Tom nauwelijks verschil (2-1-2027); kreet: zoveel seconden na
+// de klap begint de doodskreet van wie eraan doodgaat (banSterf), anders overstemt die hem. Harder kan niet zonder kraken: samen zit de klap aan de grens
+const VS_IJZER = { start: 0.033, tik: { ijzer: [1.3, 0.3], hout: [1.15, 0.25] }, klap: { ijzer: [0.75, 1], hout: [0.55, 0.5], inslag: [1, 0.7] }, ander: { ijzer: [0.95, 0.5], hout: [0.72, 0.4] }, zwaai: 0.88, kreet: 0.2 };
+const vsIjzerSnd = banStemmen('sounds/bijl_raak.mp3', 3), vsInslagSnd = banStemmen('sounds/brutus_inslag.mp3', 2);
+let vsKreetLaat = false;                           // waar zolang de zware klap van de Heavy Iron Torch zijn treffers uitdeelt
 function vsRaakKlank(zwaar){
   if (!vsZwaar()){ houtRaak(zwaar ? 0.55 : 1.15, zwaar ? 1 : 0.55); return; }
   vsIjzerKlank(zwaar ? VS_IJZER.klap : VS_IJZER.tik);
@@ -35248,6 +35251,7 @@ function vsIjzerKlank(N, vol = 1){
   a.volume = N.ijzer[1] * vol; a.playbackRate = N.ijzer[0] * (1 + (Math.random() * 2 - 1) * HOUT.wiebel);
   a.preservesPitch = a.mozPreservesPitch = a.webkitPreservesPitch = false; a.play().catch(() => {});
   houtRaak(N.hout[0], N.hout[1] * vol);
+  if (N.inslag){ const q = vsInslagSnd.pool[vsInslagSnd.beurt % vsInslagSnd.pool.length]; q.playbackRate = N.inslag[0]; banStemSpeel(vsInslagSnd, N.inslag[1] * vol); }
 }
 function vsKlapStart(soort, wil){                  // wil: de kant die hij op moest toen de speler de volgende slag indrukte
   const kant = vsKant() || wil; if (kant) facing = kant;
@@ -35302,9 +35306,11 @@ function vsKlapStap(dt){
       const naast = R && b.geraakt.size > 0;
       if (b.slag === 2 && !naast && robPakt(k, o)){ robGrijp(k, o, d < 0 ? -b.kant : b.kant); return; }   // het hete ijzer: vastpakken (ROB)
       b.geraakt.add(o); if (b.slag === 1) vsTikO = o;
-      const raak = b.slag === 2 && !naast && o.gloei > 0 && vsAambAan() ? vsMet('fakkel.aambeeld', () => vsAambeeld(k, o, K, d < 0 ? -b.kant : b.kant)) : vsMet(K.vuur ? 'vuur.rondom' : b.slag === 1 ? 'fakkel.tik' : 'fakkel.klap', () => vsTref(k, o, { s: R ? naast ? K.naastSchade : K.schade : vsEen() && !K.vuur ? VS.een.klap : K.schade, kt: d < 0 ? -b.kant : b.kant,
+      vsKreetLaat = !!K.dreun && vsZwaar(); let raak; try {
+      raak = b.slag === 2 && !naast && o.gloei > 0 && vsAambAan() ? vsMet('fakkel.aambeeld', () => vsAambeeld(k, o, K, d < 0 ? -b.kant : b.kant)) : vsMet(K.vuur ? 'vuur.rondom' : b.slag === 1 ? 'fakkel.tik' : 'fakkel.klap', () => vsTref(k, o, { s: R ? naast ? K.naastSchade : K.schade : vsEen() && !K.vuur ? VS.een.klap : K.schade, kt: d < 0 ? -b.kant : b.kant,
         kn: R ? naast ? K.naastDuw : K.knock : een ? VS.een.duw : K.knock, dr: !K.vuur, ru: K.rust,   // ru: hij wankelt even, tijd om te spuwen of te drinken
         ko: K.kooi && !naast ? K.kooi : 0, pt: vsPunten(), dub: !!K.dubbel && !naast, tik: b.slag === 1 }));
+      } finally { vsKreetLaat = false; }
       if (raak === null) continue;
       if (!naast && vsPunten()) vsVaartRaak(b);     // Mwenge 12: Momentum, de tik en de klap als paar
       if (b.slag === 2 && !b.momentum && vsUp('momentum')){ b.momentum = true; vsStootLaad(VS.schouders.momentum); }   // Momentum: een keer per klap
@@ -93802,7 +93808,9 @@ const banRoepSnd = [praatStem(banStemmen('sounds/banditdie.mp3', 2)), praatStem(
 const banDoodSnd = banStemmen('sounds/banditdeath.mp3', 2);                                                // dood
 const banAfzetSnd = banStemmen('sounds/banditafzet.mp3', 2);                                                // de afzet van de vault (physical effort)
 function banRoep(){ banStemSpeel(banRoepSnd[Math.random() < 0.5 ? 0 : 1], BAN_ROEP_VOL); }   // Die! of False king!, bij de charge
-function banSterf(){ banStemSpeel(banDoodSnd, BAN_ROEP_VOL); }                                // de doodskreet
+function banSterf(){                                                                          // de doodskreet; na de zware klap van de Heavy Iron Torch een fractie later (VS_IJZER.kreet)
+  if (vsKreetLaat) setTimeout(() => banStemSpeel(banDoodSnd, BAN_ROEP_VOL), VS_IJZER.kreet * 1000); else banStemSpeel(banDoodSnd, BAN_ROEP_VOL);
+}
 function banAfzet(){ banStemSpeel(banAfzetSnd, BAN_ROEP_VOL); }                               // de kreun bij het afzetten van de vault
 // de landing van de chaser na de galerijsprong: de plof van de baviaan (bavland.mp3), op de sterkte van diens gewone sprong
 // (BAV_LAND.sprong maal BAV_LAND.vol), op het rieten dak zachter, en verderop zachter zoals zijn voetstappen (BAN_STAP)
