@@ -6,7 +6,8 @@ nagespeeld in node, en de tester-log van 23-11 tot 22-12-2026 (267 potjes).
 ## Wat je verdient
 
 Ieder krijgt per kill 1 (dier), 2 (mens) of 3 (zwaar), voor Reinier 15 (`MPC.killGoud`), en 5 per overleefde ronde
-(`MPC.rondeGoud`). Per speler, op Normal, zonder startgoud, tonnen, achterkamer en arena:
+(`MPC.rondeGoud`), in Survival 9 in ronde 1 tot en met 3 (zie hieronder). De tabel is van voor die 9: tel er 12 bij op (solo 14), behalve bij
+The Heist. Per speler, op Normal, zonder startgoud, tonnen, achterkamer en arena:
 
 | tot en met ronde | 3 | 6 | 9 | 12 | 15 | 21 | 27 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -32,6 +33,13 @@ Ieder krijgt per kill 1 (dier), 2 (mens) of 3 (zwaar), voor Reinier 15 (`MPC.kil
 | gif (`duurder`, `mpcDuurder`) | 25 | plus 1 per 3 rondes na ronde 12 (ronde 15 26, ronde 18 27) | loopt licht mee, blijft betaalbaar |
 
 Vast blijven de gewone kalebas, de wapens, de upgrades en de tassen.
+
+## Meer goud in de eerste drie rondes (2-1-2027)
+
+`MPC.rondeGoudBegin` (`mpcRondeGoud`): een overleefde ronde geeft in Survival 9 in plaats van 5 tot en met ronde 3, ook een karavaanronde op Ishmul.
+Niet in The Heist (de kist op de kar), de arenarondes, The Arena en de episodes. Tom: zonder startgoud altijd rond de 40 bij de eerste winkel, want
+het goedkoopste wapen kost 40. Nagerekend met de trekking zelf (4000 potjes per kaart, ronde 1 tot en met 3, zonder multikill, tonnen en karavaan), solo met de
+1,2 van `MP_SOLO.goudFactor`: eerst meestal 27 tot 34, nu 42 tot 49. Samen vervalt de 1,2, dus daar ligt het lager: rond 38 per speler bij evenveel vijanden.
 
 ## Later misschien
 

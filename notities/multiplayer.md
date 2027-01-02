@@ -293,7 +293,7 @@ het bericht. Zie "In Survival en Co-op" in `notities/vuurspuwer.md`. Zijn finish
   (`binnen` met `winkel`). Wie dood was staat daar gratis weer op. Ieder doet E bij de toonbank en krijgt zijn eigen
   winkelscherm. Verder gaat het als allebei **Ready** drukken.
 - **Goud:** het goud van een kill wordt gedeeld, ieder de helft: per persoon 1 voor een dier, 2 voor een mens, 3 voor een
-  schildbandiet of kruisboog. Plus 5 per persoon per overleefde ronde. Ieder heeft zijn eigen beurs, en **Give 5 gold**
+  schildbandiet of kruisboog. Plus 5 per persoon per overleefde ronde (9 in ronde 1 tot en met 3). Ieder heeft zijn eigen beurs, en **Give 5 gold**
   geeft je teamgenoot 5 van jouw goud.
 - **De prijslijst** (per speler):
 
@@ -611,7 +611,7 @@ Het blok `// ---- multiplayer: de winkel en de economie van Co-op (stuk 3) ----`
   dicht, het rek weer vol (`rek` uit de lobby), een fade terug naar de startplek, en bij de host de pauze naar de volgende
   ronde (`mpcVolgendeRonde`).
 - **Goud.** De host ziet de kill (`mpcKill`) en geeft ieder `MPC.killGoud` (dier 1, mens 2, schildbandiet en kruisboog 3), en
-  aan het eind van elke ronde ieder `MPC.rondeGoud` (5), via `mpcGoudIedereen`: zichzelf meteen, de gast met `cg`. Give 5 gold
+  aan het eind van elke ronde ieder `MPC.rondeGoud` (5; `mpcRondeGoud`: 9 in ronde 1 tot en met 3 van Survival), via `mpcGoudIedereen`: zichzelf meteen, de gast met `cg`. Give 5 gold
   is `geef`. Ieder houdt zijn eigen beurs in `pvp.coop.goud`; die gaat niet over de lijn.
 - **De munt bij goud.** Elk goud in Co-op (`mpcGoudErbij`: kills, de kist op de kar van The Heist, een overleefde ronde,
   een schatkist, de kist van Reinier, Give) laat een gouden munt met +n opstijgen, met een cha-ching (`mpcMunt`, `MPC_MUNT`,
