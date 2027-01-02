@@ -38764,13 +38764,8 @@ function javVoorWand(j){
 function losVloer(x, h){
   return h == null ? terrainH(x) : vloerBij(x, h + JAV.inTile + 2);
 }
-// de beat is om: trek er een van de rug in je hand, als je hand intussen nog leeg is
-function rugTrekKlaar(){
-  rugTrekT = 0;
-  if (spear || spearFound || !rugSperen.length) return;   // je hebt alweer een speer in de hand
-  rugSort();                                        // de beste van je rug (de speervolgorde)
-  const r = rugSperen.shift();
-  spearFound = true; spear = true; speerBlauw = r.blauw; setSpearLabel();
+// je hand is weer vol terwijl er nog een geworpen speer is (rugTrekKlaar, exeAmirLos): die blijft apart op te pakken
+function javHandVol(){
   // een al neergekomen gegooide speer wordt nu een losse speer: je hand is weer vol, dus je raapt hem
   // straks op de rug op (en hij blijft niet als spearX geclaimd, zie javStick)
   if (jav && jav.lijk) jav.rug = true;            // in een lijk (de kruisboogbandiet): hij blijft zitten, E zet hem op de rug
@@ -38780,6 +38775,15 @@ function rugTrekKlaar(){
   else if (jav && (jav.state === 'grond' || jav.state === 'bos')){
     eigenSpeerLos(jav.x, jav.dir, jav.blauw, jav.h); jav = null; javLost = 0; spearX = null; spearH = null;
   }
+}
+// de beat is om: trek er een van de rug in je hand, als je hand intussen nog leeg is
+function rugTrekKlaar(){
+  rugTrekT = 0;
+  if (spear || spearFound || !rugSperen.length) return;   // je hebt alweer een speer in de hand
+  rugSort();                                        // de beste van je rug (de speervolgorde)
+  const r = rugSperen.shift();
+  spearFound = true; spear = true; speerBlauw = r.blauw; setSpearLabel();
+  javHandVol();
   puffDust(4);
   flashHint(rugSperen.length ? ('Speer van je rug getrokken (' + rugSperen.length + ' nog op de rug)')
                              : 'Laatste speer van je rug: de rug is nu leeg');
@@ -43748,7 +43752,7 @@ function pfAantal(){
 }
 function pfNu(){ return pfAantal() > 0; }
 // je speren die even niet in je hand, op je rug, in de lucht of op de grond liggen, maar nog wel van jou zijn: in het lijf
-// van Reinier (REI.speer), weggeslagen door zijn draaizwaai (ontwVlucht) en kwijt op weg terug (javLost). pfTel, spTel en
+// van Reinier (REI.speer) of een schildbandiet (EXE), weggeslagen door zijn draaizwaai (ontwVlucht) en kwijt op weg terug (javLost). pfTel, spTel en
 // ardhiTel tellen ze mee; zonder dat gaf pfStap/spStap/ardhiStap de soort aan een andere speer (twee Ardhi's Reach en
 // geen Shield Piercer meer, nadat de piercer in Reinier zat)
 // meer speren van een soort dan je kocht (een speer die zijn soort hield terwijl hij even niet meetelde, verkocht,
@@ -43765,6 +43769,10 @@ function speerEldersTel(is){
     if (sp && !sp.van && !mpcGast() && is(sp.blauw)) n++;   // solo of de host: zijn eigen speer
   }
   if (typeof reiMijn !== 'undefined') for (const v of reiMijn.values()) if (is(v.blauw)) n++;   // Co-op gast: mijn speer in Reinier
+  if (!mpcGast()) for (const s of schildmannen){        // in de borst van een schildbandiet, tot hij op de grond ligt of Amir hem eruit trok (exeStart); bij een gast is het de speer van de host
+    const e = s.exe;
+    if (e && e.wijze === 'worp' && !e.speerWeg && !e.amirLos && is(e.blauw)) n++;
+  }
   for (const v of ontwVlucht) if (v.soort === 'speer' && is(v.blauw)) n++;
   if (javLost > 0 && javLostBlauw !== 'kapot' && is(javLostBlauw)) n++;
   return n;
@@ -104891,13 +104899,14 @@ function exeFrameHaak(s){
 }
 // de val zonder E: vanaf speerLigtVan ligt Amirs speer echt op de grond (speer_ligt_op is het midden, de
 // punt naar zijn voorkant), als een gevallen worp: jav op de grond, dus met E op te pakken. Is je hand
-// intussen al weer vol (van de rug), dan wordt hij een losse speer (zoals javStick dat doet).
+// intussen al weer vol (van de rug), dan wordt hij een losse speer (zoals javStick dat doet). Ook als je je
+// tweede speer al gooide: die is dan "de" speer (jav, onderweg terug of op spearX), en raakte hier eerst weg
 function exeSpeerNeer(s){
   const e = s.exe; e.speerWeg = true;
   const ligt = (exeBew('val') || {}).speer_ligt_op || { dx: 0, dy: 0 };
   const scale = nowScale(), dir = e.dir;
   const mid = exeAmirX(s, ligt.dx), tip = mid + dir * javLen(scale) / 2;
-  if (spearFound && rugAan()){ eigenSpeerLos(tip, dir, e.blauw, (s.base || 0) - JAV.inTile); return; }
+  if (rugAan() && (spearFound || jav || javLost > 0 || spearX != null)){ eigenSpeerLos(tip, dir, e.blauw, (s.base || 0) - JAV.inTile); return; }
   jav = { x: tip, h: (s.base || 0) - JAV.inTile, vx: 0, vh: 0, dir, state: 'grond', sa: dir === 1 ? 0 : Math.PI, t: 0,
           wob: 0, sag: 0, stand: false, hit: true, blauw: e.blauw, los: 0, dak: null };
   javLost = 0; spearFound = false; spearX = tip; spearH = jav.h;
@@ -104962,7 +104971,13 @@ function exeAmirLos(s){
   world = x; ph = s.base || 0; pvh = 0; knock = 0;
   facing = s.x > world ? -1 : 1;
   frame = 0; frameAcc = 0; idleFrame = 0; idleAcc = 0;
-  if (!spearFound){ spearFound = true; speerBlauw = e.blauw || false; jav = null; javLost = 0; spearX = null; spearH = null; }
+  if (!spearFound){
+    const terug = speerTerugLigt() ? { x: spearX, h: spearRestH(), blauw: speerBlauw } : null;   // je tweede speer, na kwijt terug op de grond
+    spearFound = true; speerBlauw = e.blauw || false;
+    if (rugAan()){ if (terug) eigenSpeerLos(terug.x, 1, terug.blauw, terug.h); else if (jav) javHandVol(); }   // je tweede speer, al gegooid, blijft ook van jou
+    else { jav = null; javLost = 0; }
+    if (!jav){ spearX = null; spearH = null; }         // steekt hij in een wand, dan zoekt spearNear hem hier
+  }
   else if (e.wijze === 'worp' && !rugErbij(e.blauw)) eigenSpeerLos(world, facing, e.blauw, ph - JAV.inTile);   // je hand was al weer vol (van de rug): de speer uit hem ligt naast je
   if (!spear && !STOK_AAN){ spear = true; setSpearLabel(); }   // met de stokken geen speer in je hand (STOK_SPEER)
   invuln = Math.max(invuln, EXE.t.veilig);          // even onkwetsbaar: de cutscene straft je niet
