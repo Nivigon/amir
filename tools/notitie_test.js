@@ -32,7 +32,7 @@ const post = d => vm.runInContext('doPost', gas.vm)({ postData: { contents: d } 
   await p.route('https://script.google.com/**', r => { if (dicht) return r.abort(); if (r.request().method() === 'GET') return r.fulfill({ json: { ok: true, open: 3 } });
     const d = r.request().postData(); if (JSON.parse(d).soort !== 'notitie') return r.fulfill({ json: { ok: true } });
     n++; return r.fulfill({ contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: oud ? '{"ok":true,"open":4}' : post(d) }); });
-  await p.addInitScript(() => localStorage.setItem('amir.rol', 'designer'));
+  await p.addInitScript(() => { localStorage.setItem('amir.rol', 'designer'); localStorage.setItem('amir.opname', '0'); });   // zonder de opname: die heeft opname_test.js
   await p.goto('http://127.0.0.1:' + s.address().port + '/index.html');
   await p.waitForFunction(() => typeof noteFotoZet === 'function' && typeof kleiCoopStart === 'function', null, { timeout: 60000 }); await p.waitForTimeout(1000);
   const vak = () => p.evaluate(() => ({ open: noteEl.classList.contains('on'), foto: noteFotoAan, knop: noteEl.querySelector('.ft button').textContent, span: noteEl.querySelector('.kn span').textContent, tekst: noteEl.querySelector('textarea').value }));

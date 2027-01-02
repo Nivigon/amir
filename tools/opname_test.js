@@ -14,12 +14,12 @@ const zeg = (ok, naam, uit) => { if (!ok) mis++; console.log((ok ? 'OK    ' : 'F
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1536, height: 702 } }), post = [];
   p.on('pageerror', e => zeg(false, 'pagina: ' + e.message));
   await p.route('https://script.google.com/**', r => { if (r.request().method() === 'POST') post.push(JSON.parse(r.request().postData())); return r.fulfill({ contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: '{"ok":true,"open":3,"foto":true}' }); });
-  await p.addInitScript(() => { if (!localStorage.getItem('amir.rol')) localStorage.setItem('amir.rol', 'designer'); });
+  await p.addInitScript(() => { if (!localStorage.getItem('amir.rol')) localStorage.setItem('amir.rol', 'designer'); Object.defineProperty(navigator, 'deviceMemory', { get: () => 4 }); });   // 4 GB, zoals bij Tom: losse doeken in het werkgeheugen (DOEK_CPU)
   await p.goto('http://127.0.0.1:' + s.address().port + '/index.html', { waitUntil: 'domcontentloaded', timeout: 60000 });
   await p.waitForFunction(() => typeof mpSoloOpen === 'function' && typeof JAS_COOP !== 'undefined', null, { timeout: 60000 }); await p.waitForTimeout(800);
-  zeg(await p.evaluate(() => !OPN.aan && !document.querySelector('.opnvink').checked), 'staat eerst uit');
-  await p.evaluate(() => { const v = document.querySelector('.opnvink'); v.checked = true; v.onchange(); });
-  zeg(await p.evaluate(() => OPN.aan && [...document.querySelectorAll('.opnvink')].every(v => v.checked) && localStorage.getItem('amir.opname') === '1'), 'het vinkje zet hem aan, op alle plekken, en het blijft bewaard');
+  zeg(await p.evaluate(() => OPN.aan && document.querySelector('.opnvink').checked), 'staat bij de designer vanzelf aan');
+  const klik = aan => p.evaluate(aan => { const v = document.querySelector('.opnvink'); v.checked = aan; v.onchange(); return [OPN.aan, localStorage.getItem('amir.opname'), [...document.querySelectorAll('.opnvink')].every(v => v.checked === aan)]; }, aan);
+  zeg(JSON.stringify([await klik(false), await klik(true)]) === '[[false,"0",true],[true,null,true]]', 'uitzetten blijft bewaard, op alle plekken, en aan kan weer');
   await p.evaluate(() => { mpSoloOpen(); pvp.inst.modus = 'coop'; pvp.inst.kaart = 'dye'; mpStart(); });
   await p.waitForFunction(() => running && !laadWacht && pvp && pvp.coop && pvp.coop.ronde >= 1, null, { timeout: 120000 }); await p.waitForTimeout(1000);
   // wat het kost: de echte lus, om en om 2,5 s zonder en met. (Op eigen klok meten kan niet: wat niet op het scherm komt, tekent de browser niet)
@@ -27,6 +27,7 @@ const zeg = (ok, naam, uit) => { if (!ok) mis++; console.log((ok ? 'OK    ' : 'F
     for (let r = 0; r < 3; r++) for (const k of ['zonder', 'met']){ OPN.aan = k === 'met'; await new Promise(o => setTimeout(o, 300)); n = 0; const t = Date.now(); await new Promise(o => setTimeout(o, 2500)); R[k].push(+((Date.now() - t) / n).toFixed(1)); }
     opnStap = s0; OPN.aan = true; invuln = 0; return R; });
   zeg(Math.min(...kost.met) < Math.min(...kost.zonder) * 1.25 + 1, 'ms per beeld zonder en met de opname (zonder videokaart)', kost);
+  zeg(await p.evaluate(() => DOEK_CPU && !OPN.g.getContextAttributes().willReadFrequently && !OPN.rg.getContextAttributes().willReadFrequently), 'de beelden blijven op de videokaart, ook bij 4 GB');
   // op eigen klok: ruim 16 s spelen op 30 beelden per seconde, met om de seconde een steek en een keer een echte terugslag
   const r = await p.evaluate(() => {
     cancelAnimationFrame(lusId); window.raf0 = requestAnimationFrame; window.requestAnimationFrame = () => 1; window.K = performance.now(); window.echt = performance.now.bind(performance); performance.now = () => K; last = K;

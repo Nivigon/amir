@@ -42,6 +42,7 @@ zien welke abilities hij veel of niet gebruikt en waar, en welke kit beter is.
     fps zakt, dan is het geheugen. Bij te weinig werkgeheugen duurt ook onze eigen code langer, dus kijk altijd naar het verloop.
   - `python3 tools/logkijk.py log.csv --lag --tester rosa --vanaf 2026-12-29` zet het onder elkaar. Test: `node tools/lagmeting_test.js`.
 - **soort `gids`** (27-12-2026, een eigen regel, geen potje): `wat` is `pijl 1`, `pijl 2` (de pijl naar How to fight gezien) of `geopend` (de gids voor het eerst open). Zie `notities/vechtgids.md`.
+- **`opn: 1`** (2-1-2027): in dit potje liep de opname van de designer mee (`OPN`); vergelijk daarmee de fps.
 - **soort `opname`** (1-1-2027, een eigen regel, geen potje): de laatste 15 seconden van de designer, ingepakt in `extra` (`oid`, `tekst`, `geleden`, `fps`, `beelden`, `data`).
   Het tabblad Opnames leest ze daar met een formule uit. Zie `notities/designer-notities.md`.
 

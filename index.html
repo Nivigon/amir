@@ -116991,6 +116991,7 @@ function tlogVast(velden){
   const P = tlog.potje;
   if (P){
     tlogRonde(P, true); if (P.ro && P.ro.l.length) velden.perRonde = P.ro.l;
+    if (OPN.aan) velden.opn = 1;                     // de opname liep mee: zo is de fps met en zonder te vergelijken
     if (Object.keys(P.moves).length) velden.moves = P.moves;
     if (Object.keys(P.geraakt).length) velden.geraakt = P.geraakt;
     if (P.fps.t > 1) velden.fps = { gem: Math.round(P.fps.n / P.fps.t), min: P.fps.min < Infinity ? Math.round(P.fps.min) : Math.round(P.fps.n / P.fps.t) };
@@ -117470,7 +117471,7 @@ tlogSlot();
 function tlogWieToon(){
   document.body.classList.toggle('designer', tlogRol() === 'designer');
   document.body.classList.toggle('metnotitie', tlogAan());   // het potloodje en T (NOTE)
-  if (OPN) opnZet(tlogLees(OPN.key) === '1');              // de opname hoort bij de designer (OPN)
+  if (OPN) opnZet(tlogLees(OPN.key) !== '0');              // de opname hoort bij de designer (OPN)
   const r = tlogRol(), n = tlogLees(TLOG.naamKey);
   document.getElementById('rolwie').textContent = r === 'tester' && n ? 'Tester: ' + n : r === 'designer' ? 'Designer' : '-';
 }
@@ -117640,7 +117641,7 @@ function noteLeeg(){
 }
 addEventListener('online', () => noteLeeg());
 // ---- de opname van de designer: de laatste 15 seconden bij een notitie (OPN) ----
-// Een vinkje voor de designer (Settings en het pauzemenu, bewaard op het apparaat). Staat het aan, dan houdt het spel per getekend
+// Een vinkje voor de designer (Settings en het pauzemenu), dat aanstaat tot hij het uitzet (bewaard op het apparaat). Staat het aan, dan houdt het spel per getekend
 // beeld bij wat er met Amir gebeurt: de cijfers (OPN.velden) en een klein beeld van dichtbij (de tegels), en tien keer per seconde het
 // hele scherm (OPN.ruim), want de reden vliegt of loopt vaak buiten de close-up.
 // T of Shift+T zet de opname stil; met de schuif zegt hij wanneer het was. Send stuurt de notitie met de tegels rond dat moment onder
@@ -117657,10 +117658,12 @@ var OPN = { key: 'amir.opname', aan: false, sec: 15, tb: 168, th: 112, kol: 24, 
   velden: ['t', 'x', 'h', 'cam', 'sx', 'sy', 'im', 'kijk', 'steek', 'duw', 'knock', 'glij', 'hurt', 'inv', 'stop', 'schok', 'levens', 'toets', 'js', 'zoom', 'v1', 'v1x', 'v2', 'v2x'],
   l: [], n: 0, atlas: null, rn: 0, rt: 0, ratlas: null, mx: null, my: null, teken: null, vast: false, moment: 0, fout: '' };
 function opnZet(aan){
-  OPN.aan = !!aan && noteDesigner(); tlogZet(OPN.key, aan ? '1' : null);
+  OPN.aan = !!aan && noteDesigner();
   if (!OPN.aan){ OPN.atlas = OPN.ratlas = null; OPN.l = []; }
   for (const v of document.querySelectorAll('.opnvink')) v.checked = !!aan;
 }
+// op de videokaart, ook met DOEK_CPU: anders moet elk beeld van de videokaart naar het werkgeheugen terug, en daar wacht het spel op
+function opnDoek(){ const c = document.createElement('canvas'); c._vers = true; return c; }
 function opnLeeg(){ OPN.l = []; OPN.n = OPN.rn = OPN.rt = 0; OPN.mx = null; OPN.vast = false; OPN.teken = null; }
 // vanuit het tekenen van Amir: het midden van zijn beeld en zijn voeten in pixels van het doek
 function opnVang(img, w, h, scale){
@@ -117680,7 +117683,7 @@ function opnStap(now, jsMs){
   // de tegel: een vak uit het getekende beeld, dat pas meeschuift als Amir er te ver uit loopt
   let tegel = -1;
   if (d && d.px > 0){
-    if (!OPN.atlas){ OPN.atlas = document.createElement('canvas'); OPN.atlas.width = OPN.tb * OPN.kol; OPN.atlas.height = OPN.th * OPN.rij; OPN.g = OPN.atlas.getContext('2d', { alpha: false }); }
+    if (!OPN.atlas){ OPN.atlas = opnDoek(); OPN.atlas.width = OPN.tb * OPN.kol; OPN.atlas.height = OPN.th * OPN.rij; OPN.g = OPN.atlas.getContext('2d', { alpha: false }); }
     const b = OPN.breed * CHAR_H * d.px, h = b * OPN.th / OPN.tb, my = d.sy - h * 0.36;
     if (OPN.mx === null || Math.abs(d.sx - OPN.mx) > b * 1.5) OPN.mx = d.sx;
     OPN.mx = Math.max(d.sx - b * OPN.los, Math.min(d.sx + b * OPN.los, OPN.mx));
@@ -117694,7 +117697,7 @@ function opnStap(now, jsMs){
   let ruim = -1; const Q = OPN.ruim;
   if (now - OPN.rt >= Q.om){
     OPN.rt = now;
-    if (!OPN.ratlas){ OPN.ratlas = document.createElement('canvas'); OPN.ratlas.width = Q.b * Q.kol; OPN.ratlas.height = Q.h * Q.rij; OPN.rg = OPN.ratlas.getContext('2d', { alpha: false }); }
+    if (!OPN.ratlas){ OPN.ratlas = opnDoek(); OPN.ratlas.width = Q.b * Q.kol; OPN.ratlas.height = Q.h * Q.rij; OPN.rg = OPN.ratlas.getContext('2d', { alpha: false }); }
     ruim = OPN.rn++ % (Q.kol * Q.rij);
     const f = Math.min(Q.b / cv.width, Q.h / cv.height), b = cv.width * f, h = cv.height * f, x = ruim % Q.kol * Q.b, y = Math.floor(ruim / Q.kol) * Q.h;
     OPN.rg.fillStyle = '#000'; OPN.rg.fillRect(x, y, Q.b, Q.h); OPN.rg.drawImage(cv, x + (Q.b - b) / 2, y + (Q.h - h) / 2, b, h);
@@ -117768,7 +117771,7 @@ async function opnPak(R){
     for (let i = 0; i < weg; i++) if (Math.abs(R[0][0]) > Math.abs(R[R.length - 1][0])) R.shift(); else R.pop();
   }
 }
-for (const v of document.querySelectorAll('.opnvink')) v.onchange = () => opnZet(v.checked);
+for (const v of document.querySelectorAll('.opnvink')) v.onchange = () => { tlogZet(OPN.key, v.checked ? null : '0'); opnZet(v.checked); };   // alleen uit wordt bewaard
 // waar je bent: het level en de plek, of het menu
 function noteWaar(){
   if (!running) return { level: 'menu', modus: '', plek_x: '' };
@@ -117865,7 +117868,7 @@ function noteToets(e){
   if (!e.repeat) noteOpen(e.shiftKey);               // Shift+T: met een schermafdruk
 }
 document.getElementById('btnnotopen').onclick = () => { window.open(NOTE.sheet, '_blank'); };
-noteBouw(); noteLeeg(); noteTelVraag(true); opnZet(tlogLees(OPN.key) === '1');
+noteBouw(); noteLeeg(); noteTelVraag(true); opnZet(tlogLees(OPN.key) !== '0');
 document.getElementById('btnEpisodes').onclick = () => showMenu('menuEpisodes');
 document.getElementById('btninstellingen').onclick = () => { showTouchCfg(); showMenu('menuInstellingen'); };
 document.getElementById('btnTest').onclick = () => { showMenu('menuTest'); setLevel(levelList === TEST_LEVELS ? levelIdx : TEST_LEVELS.length - KAART_BLAD, TEST_LEVELS); };

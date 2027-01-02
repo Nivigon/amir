@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 2-1-2027 | De opname van de laatste 15 seconden staat bij de designer vanzelf aan, met het hele scherm erbij | Tom: "standaard aan zetten voor designer", mits het geen lag geeft | `OPN`, notities/designer-notities.md |
 | 2-1-2027 | Elk figuur en elke vijand op een dak staat achter de kartels (`stadKanteelLijsten`), ook elites, Jasusi, de vechtende stadswacht en de caracal | Tom: "ieder figuur, iedere vijand, ieder alles moet achter die laag staan" | notities/stad.md |
 | 2-1-2027 | Duikt Jasusi in Survival of Co-op in beeld op, dan gooit hij zijn doek af; er staat dan alleen een doek, geen burger. Buiten beeld verandert niets. De 0,45 s stilstand is een keuze van Claude | Tom: "dat is hartstikke leuk, en dat verklaart ook wat meer, alsof hij zich verdekt had ergens" | notities/spion.md |
 | 2-1-2027 | Jalusi staat in de kelder van Kofara rustig aan tafel en lacht af en toe een keer, en loopt in de hof weer gewoon | Tom zag hem op en neer schieten en glitchend draaien (testlog 1-1-2027) | notities/verfhof.md |

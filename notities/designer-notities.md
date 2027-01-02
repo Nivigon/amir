@@ -26,7 +26,7 @@ Past de wachtrij niet in localStorage (zonder verbinding), dan valt de oudste fo
 ## De laatste 15 seconden erbij (`OPN`)
 
 Alleen voor de designer: het vinkje **Record my last 15 seconds** (onder Settings en in het pauzemenu, `.opnvink`, bewaard op het apparaat; staat
-eerst uit). Staat het aan, dan houdt het spel per getekend beeld bij wat er met Amir gebeurt: 24 getallen en woorden (`OPN.velden`: zijn plek in de
+aan tot je hem uitzet). Staat het aan, dan houdt het spel per getekend beeld bij wat er met Amir gebeurt: 24 getallen en woorden (`OPN.velden`: zijn plek in de
 wereld, de camera, waar hij op het scherm staat, welk frame, steek, duw, terugslag, toetsen, rekentijd, de twee dichtste vijanden) en een klein beeld
 van dichtbij. Tien keer per seconde komt daar het hele scherm bij (`OPN.ruim`), want de reden zit vaak buiten de close-up. Shift+T zet de opname stil. Met de schuif kies je wanneer het was, met het hele scherm en de close-up van dat moment erboven. Bij gewoon T
 staat hetzelfde in het vak, maar moet je **Send my last seconds** zelf aanzetten.
@@ -38,6 +38,10 @@ het Apps Script verandert niets. Past het niet in een cel (`OPN.max`), dan valle
 
 Uitlezen: zet de cel `data` in een bestand en draai `python3 tools/opname_lees.py cel.txt --terug` (waar hij achteruit ging, in de wereld of op het
 scherm), of met `--van -1500 --tot 800` elk beeld rond het moment. Test: `node tools/opname_test.js`.
+
+**Snelheid**: de twee doeken met beelden staan altijd op de videokaart (`opnDoek`), ook als `DOEK_CPU` losse doeken in het werkgeheugen zet, want
+anders haalt het spel elk beeld terug van de videokaart. Samen kosten ze zo'n 130 MB. Een potje met de opname aan heeft `opn: 1` in de tester-log, zodat
+de fps met en zonder te vergelijken is.
 
 **Op pauze** (1-1-2027): speel je alleen, dan staat het spel stil zolang het vak open is (`notePauze`), ook bij een tester en ook bij gewoon T. Samen
 loopt het door, want de host denkt voor iedereen.
