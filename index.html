@@ -6369,7 +6369,10 @@ const VERSIE_REPO = (() => {                      // op nivigon.github.io/amir: 
 })();
 // Wanneer dit bestand is bijgewerkt, of null. Zonder Last-Modified (van schijf geopend) geeft de
 // browser de tijd van nu, en die zegt niets.
-const versieTijd = (() => {
+// Bij Cloudflare bestaat die kop niet: daar zet tools/site_bouwen.py de tijd in <meta name="versie"> en in versie.json,
+// met de laatste updates erbij (de repo kan dan privé zijn).
+const VERSIE_META = Date.parse((document.querySelector('meta[name="versie"]') || {}).content || '') || null;
+const versieTijd = VERSIE_META || (() => {
   const t = Date.parse(document.lastModified);
   return isFinite(t) && Math.abs(Date.now() - t) > 10000 ? t : null;
 })();
@@ -6383,12 +6386,12 @@ async function toonUpdates(){
   const el = document.getElementById('updates'), lijst = document.getElementById('updlijst');
   document.getElementById('updstand').textContent = versieTijd
     ? tn('Your version is from ', 'Jouw versie is van ') + versieDatum(versieTijd) : tn('Your version has no known date', 'Van jouw versie is geen datum bekend');
-  lijst.innerHTML = '<li><span class="naam">' + tn('Checking GitHub...', 'Even kijken bij GitHub...') + '</span></li>';
+  lijst.innerHTML = '<li><span class="naam">' + tn('Checking for updates...', 'Even kijken naar updates...') + '</span></li>';
   el.classList.add('on');
   try {
-    const r = await fetch('https://api.github.com/repos/' + VERSIE_REPO + '/pulls?state=closed&sort=updated&direction=desc&per_page=30');
+    const r = await fetch(VERSIE_META ? 'versie.json' : 'https://api.github.com/repos/' + VERSIE_REPO + '/pulls?state=closed&sort=updated&direction=desc&per_page=30');
     if (!r.ok) throw new Error(r.status);
-    const prs = (await r.json()).filter(p => p.merged_at)
+    const ant = await r.json(), prs = (VERSIE_META ? ant.updates : ant).filter(p => p.merged_at)
       .sort((a, b) => Date.parse(b.merged_at) - Date.parse(a.merged_at)).slice(0, 5);
     lijst.innerHTML = '';
     for (const p of prs){
@@ -6405,7 +6408,7 @@ async function toonUpdates(){
     }
     if (!prs.length) lijst.innerHTML = '<li><span class="naam">' + tn('No updates found yet', 'Nog geen updates gevonden') + '</span></li>';
   } catch (e){
-    lijst.innerHTML = '<li><span class="naam">' + tn('No connection to GitHub: this list comes from the internet.', 'Geen verbinding met GitHub: de lijst komt van internet.') + '</span></li>';
+    lijst.innerHTML = '<li><span class="naam">' + tn('No connection: this list comes from the internet.', 'Geen verbinding: de lijst komt van internet.') + '</span></li>';
   }
 }
 document.getElementById('btnupdates').onclick = toonUpdates;
@@ -6420,8 +6423,8 @@ const NIEUWE_VERSIE = { elke: 60000, eerst: 5000 };
 async function nieuweVersieKijk(){
   if (!versieTijd || document.hidden || navigator.onLine === false) return;
   try {
-    const r = await fetch(location.pathname, { method: 'HEAD', cache: 'no-store' });
-    const t = Date.parse(r.headers.get('last-modified') || '');
+    const r = await fetch(VERSIE_META ? 'versie.json' : location.pathname, { method: VERSIE_META ? 'GET' : 'HEAD', cache: 'no-store' });
+    const t = Date.parse((VERSIE_META ? (await r.json()).tijd : r.headers.get('last-modified')) || '');
     if (r.ok && isFinite(t) && t > versieTijd + 1000) document.getElementById('nieuweversie').classList.add('on');
   } catch (e) { /* geen verbinding: de volgende keer weer */ }
 }

@@ -7,6 +7,13 @@ Wat dit is: hoe het spel van GitHub Pages naar Cloudflare gaat (besluit van Tom,
   `wrangler.jsonc` laat `tools/site_bouwen.py` eerst `.site/` maken; alleen die map gaat online.
 - **Wat erin komt**: `offline-assets.json`, de `SHELL` uit `sw.js`, en `EXTRA` en `EXTRA_PATROON` in het script. Bronnen, notities en
   tools dus niet. Vraagt het spel een bestand dat daar niet in staat, dan is het online een 404.
-- **Nog te doen voor de overstap**: de lijst onder Updates (`toonUpdates`) leest GitHub en werkt niet bij een privé repo; de voortgang
-  staat in `localStorage` en hoort bij het adres, dus die moet mee vanaf de oude link; en de oude link moet blijven doorsturen.
-- **Volgorde**: de repo pas op privé als het nieuwe adres en het doorsturen werken, want dan stopt GitHub Pages.
+- **Versie en Updates**: Cloudflare stuurt geen Last-Modified mee. `zet_versie` in het script zet de tijd in `<meta name="versie">` en
+  schrijft `versie.json` met die tijd en de laatste updates (uit de commits van main). Het spel leest dat als `VERSIE_META` er is, en
+  anders GitHub zoals eerst. Zo werkt de lijst ook bij een privé repo.
+- **Voortgang meenemen**: die staat in `localStorage` en hoort bij het adres. `tools/oude-link/index.html` komt op het oude adres, pakt alle
+  sleutels die met `amir` beginnen in de hash en stuurt naar `verhuis.html` op het nieuwe adres. Die neemt ze een keer over (`amir.verhuisd`)
+  en alleen als je van nivigon.github.io komt.
+- **Instelling bij Cloudflare**: Workers & Pages, amir, Settings, Builds: productiebranch is tijdens de proef `claude/cloudflare-verhuizing`
+  (na de overstap `main`), voorbeeldversies van andere branches staan uit.
+- **Volgorde van de overstap**: branch naar main en de productiebranch op main; `tools/oude-link/` met het echte adres in een openbare repo
+  nivigon.github.io, map `amir/`; Pages van deze repo uit terwijl hij nog openbaar is; oude link en voortgang nakijken; dan pas op privé.

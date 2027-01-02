@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="origin">
+<title>Amir: Sun and Bone</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#1a1018;color:#f3e6da;font:16px/1.5 system-ui,sans-serif;text-align:center}a{color:#e8834a}</style>
+</head>
+<body>
+<p>The game has moved. Taking you there, with your progress...<br><a id="link" href="#">Click here if nothing happens</a></p>
+<script>
+// Staat na de overstap op het oude adres (nivigon.github.io/amir/, in de openbare repo nivigon.github.io, map amir/).
+// Stuurt door naar het nieuwe adres en geeft de voortgang mee. Op nivigon.github.io staan ook andere projecten:
+// daarom alleen sleutels die met amir beginnen. Uitleg: notities/cloudflare.md
+const NIEUW = 'NIEUW_ADRES';          // bijvoorbeeld https://amir.voorbeeld.workers.dev
+(async () => {
+  let doel = NIEUW + '/';
+  try {
+    const alles = {};
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^amir/i.test(k)) alles[k] = localStorage.getItem(k); }
+    if (Object.keys(alles).length) {
+      const buf = await new Response(new Blob([JSON.stringify(alles)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
+      let s = ''; for (const b of new Uint8Array(buf)) s += String.fromCharCode(b);
+      const pak = btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      if (pak.length < 1500000) doel = NIEUW + '/verhuis.html#' + pak;
+    }
+  } catch (e) { console.warn(e); }
+  document.getElementById('link').href = doel;
+  // het oude spel opruimen: de service worker en zijn bewaarde plaatjes (tot een paar GB), nooit de voortgang
+  try {
+    for (const r of await navigator.serviceWorker.getRegistrations()) if (new URL(r.scope).pathname.startsWith('/amir')) await r.unregister();
+    for (const n of await caches.keys()) if (/^amir-/.test(n)) await caches.delete(n);
+  } catch (e) { /* dan blijft er alleen wat ruimte bezet */ }
+  location.replace(doel);
+})();
+</script>
+</body>
+</html>

@@ -12,13 +12,15 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import sys
+from datetime import datetime, timezone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOEL = os.path.join(ROOT, '.site')
 MAX_BESTANDEN = 100_000            # grens van Cloudflare, betaald plan
 MAX_GROOTTE = 25 * 1024 * 1024     # grens van Cloudflare per bestand
-EXTRA = ['index.html', 'sw.js', 'offline-assets.json']
+EXTRA = ['index.html', 'verhuis.html', 'sw.js', 'offline-assets.json']
 # Vraagt het spel wel, maar staat niet in offline-assets.json (gevonden met de rooktest, 2-1-2027);
 # de teksten zijn de licenties van de lettertypes en de missieplaten.
 EXTRA_PATROON = [
@@ -28,6 +30,35 @@ EXTRA_PATROON = [
     'design/fonts/*.txt',
     'design/missie/*.txt',
 ]
+
+
+def updates() -> list:
+    """De laatste samengevoegde pull requests, uit de commits van main ("Titel (#123)")."""
+    def log():
+        uit = subprocess.run(['git', '-C', ROOT, 'log', '-60', '--first-parent', '--format=%cI%x09%s'],
+                             capture_output=True, text=True).stdout
+        regels = [r.split('\t', 1) for r in uit.splitlines() if '\t' in r]
+        return [{'merged_at': t, 'title': re.sub(r'\s*\(#\d+\)$', '', s)} for t, s in regels if re.search(r'\(#\d+\)$', s)]
+    lijst = log()
+    if len(lijst) < 5:          # een ondiepe kloon: haal wat geschiedenis erbij, zonder de bestanden
+        subprocess.run(['git', '-C', ROOT, 'fetch', '--quiet', '--deepen=30', '--filter=blob:none'], check=False)
+        lijst = log()
+    return lijst[:10]
+
+
+def zet_versie() -> None:
+    """Cloudflare stuurt geen Last-Modified mee, dus de tijd van de uitrol komt in de pagina en in versie.json."""
+    tijd = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+    pad = os.path.join(DOEL, 'index.html')
+    with open(pad, encoding='utf-8') as f:
+        html = f.read()
+    kop = '<meta charset="utf-8">'
+    assert kop in html, 'index.html zonder ' + kop
+    os.unlink(pad)              # eerst los van de harde koppeling, anders verandert de echte index.html mee
+    with open(pad, 'w', encoding='utf-8') as f:
+        f.write(html.replace(kop, kop + '\n<meta name="versie" content="%s">' % tijd, 1))
+    with open(os.path.join(DOEL, 'versie.json'), 'w', encoding='utf-8') as f:
+        json.dump({'tijd': tijd, 'updates': updates()}, f, ensure_ascii=False)
 
 
 def main() -> int:
@@ -56,6 +87,7 @@ def main() -> int:
         os.link(van, naar)
     if len(paden) > MAX_BESTANDEN:
         fout.append('te veel bestanden: %d' % len(paden))
+    zet_versie()
     print('%d bestanden, %.2f GB in .site/' % (len(paden), totaal / 1e9))
     for r in fout[:20]:
         print('FOUT', r)
