@@ -9,7 +9,10 @@ Wat dit is: hoe het spel van GitHub Pages naar Cloudflare gaat (besluit van Tom,
   tools dus niet. Vraagt het spel een bestand dat daar niet in staat, dan is het online een 404.
 - **Bijgesneden sprites** (`notities/snijden.md`): `snij/` staat niet in de repo. De bouwstap haalt de sneden van de vorige uitrol op
   (`haal_snij`, zelfde `gen-snij.py` en hash) en maakt alleen de rest; de volle plaatjes gaan mee als terugval.
-- **Duur**: zonder sneden de eerste keer 6 minuten, daarna ruim 2 (2-1-2027). In het plan zitten 6.000 bouwminuten per maand.
+- **Duur** (2-1-2027): de allereerste keer 6 minuten, daarna ruim 2 zonder sneden; 6 als alle sneden opnieuw moeten. In het plan zitten
+  6.000 bouwminuten per maand.
+- **/index.html**: Cloudflare stuurt dat door naar `/`. De service worker moet zo'n antwoord eerst schoonmaken (`zonderOmweg` in `sw.js`),
+  anders weigert de browser de pagina.
 - **Versie en Updates**: Cloudflare stuurt geen Last-Modified mee. `zet_versie` in het script zet de tijd in `<meta name="versie">` en
   schrijft `versie.json` met die tijd en de laatste updates (uit de commits van main). Het spel leest dat als `VERSIE_META` er is, en
   anders GitHub zoals eerst. Zo werkt de lijst ook bij een privé repo.
