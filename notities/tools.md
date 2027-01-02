@@ -274,6 +274,11 @@ en dichtzetten terwijl hij links staat. `--breed`, `--hoog` en `--shots map` mog
 `node tools/waterkelder_test.js` loopt Stad 31 na: de trap, de deur naar Duka, de straat en terug, het geluid, een ander venster en 404's. Met
 `foto <map>` maakt hij schermbeelden. Zie "De waterkelder" in `notities/kelder-voor.md`.
 
+## De winkel: tools/winkel_koop_test.js
+
+`node tools/winkel_koop_test.js fivelives` (of `ishmul`, `raid`, `dye`) loopt de winkel van Duka in Survival solo na: de maat van de bordjes, of er niets over Ready, Leave, Undo
+en Buy ligt (drie schermen), de tweede klik op een upgrade, het licht en de deur. Een map erachter bewaart beelden. Ongeveer een minuut per kaart.
+
 ## Five Lives: tools/fivelives_test.js
 
 `node tools/fivelives_survival_test.js deel 1` tot `deel 4` loopt de kaart Five Lives in Survival solo na: de put, elke soort, de winkel, negen rondes, game over.

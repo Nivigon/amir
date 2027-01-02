@@ -5,6 +5,10 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 2-1-2027 | In de winkel zijn de wapens, bordjes en prijzen weer zo groot als in de oude winkel, ook al hangt het rek tegen de achterwand | Tom: "die wil ik gewoon zo groot hebben als het oorspronkelijk was" | notities/kamers.md |
+| 2-1-2027 | Binnen is het in elke winkel altijd de kleur van overdag, voorlopig (vervangt: het licht volgt de tijd buiten). Alleen door de open deur zie je hoe laat het is (keuze van Claude) | Tom: een donkere winkel "beïnvloedt het spel te veel", er zitten weinig ramen in | notities/kamers.md |
+| 2-1-2027 | De deur van de winkel in Five Lives vraagt of je Ready bent, zoals in de oude winkels: E is Ready, nog eens E is Not ready | Tom: je moet nog kunnen kiezen. De deur ging daar nergens heen | notities/multiplayer.md |
+| 2-1-2027 | Leave en Ready staan links van de menubalk. Een tweede klik op dezelfde upgrade koopt altijd, hoe lang erna ook, en het woord Enhance is ook een knop | Tom, na zijn testsessie van 1-1-2027; Undo links van de actiebalk is een keuze van Claude | notities/multiplayer.md |
 | 2-1-2027 | De Gilded Spitter komt in Survival en Co-op alleen als iemand de quest aanneemt, zonder extra waarschuwing voor de groep | Tom: net als Joyembe kies je zelf voor de extra uitdaging en de kans op een extra beloning | notities/mfezi-quest.md |
 | 2-1-2027 | De Gilded Spitter komt standaard bij 2 van de 7 winkelbezoeken, nooit twee keer achter elkaar (vervangt: eens in de 8) | Met 1 op 8 zag bijna niemand haar twee keer in een potje | notities/mfezi-quest.md |
 | 1-1-2027 | De klier van de Gilded Spitter valt ook voor de speer (gewoon gif), stokken krijgen nog niets; komt ze vaker in een potje, dan spreekt Shani van een kolonie | Vraag van Tom; een flesje, 100% kans en de precieze zinnen zijn keuzes van Claude | notities/mfezi-quest.md |

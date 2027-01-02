@@ -1852,19 +1852,19 @@ de marktman en de teamgenoten bewegen.
   Backspace is Undo, R is Ready; Escape en E sluiten zoals altijd.
   E bij de deur naar de straat (de sierdeur rechts) is ook Ready (`WK_DEUR`, `wkDeurE`): de eerste E vraagt "Ready to leave?"
   (een hint en een label boven de E), een tweede E binnen 3 s zet Ready; ben je al Ready, dan is E daar meteen Not ready.
-  `tools/mptest.js --proef --winkeleerst` kijkt het na.
+  `tools/mptest.js --proef --winkeleerst` kijkt het na. In een winkel met diepte zonder Water Court (Five Lives): `kwKlaarDeur`, `notities/kamers.md`.
   Duka verspringt niet meer bij het in- en uitgaan: `mpcWinkelIn` en `mpcWinkelUit` roepen `winkelGeheimZet` met `houd`, zodat
   hij staat waar hij stond (alleen na een betrapping begint hij opnieuw op zijn plek). De muis: hover en klik kiezen, een dubbelklik koopt (`mpcDubbelKlik`, een enkele klik nooit), een
   klik op een bordje wisselt (`pointermove`/`pointerdown` met capture).
   Het ronde upgradeknopje boven een ding (`wkkUpTeken`, raakbaar via `wkkUpRaak` en `wkk.upKnop`): een klik kiest het ding,
-  een dubbelklik opent de vraag `wkkVraag` ("Buy the next upgrade for N gold?", OK of No): de eerste upgrade die je kunt kopen
+  een tweede klik (hoe lang erna ook, en ook op het woord Enhance) opent de vraag `wkkVraag` ("Buy the next upgrade for N gold?", OK of No): de eerste upgrade die je kunt kopen
   (`wkkVolgendeUp`); kan het niet (te weinig goud, eerst het ding zelf), dan geen vraag maar het doek op die upgrade en de
   reden. OK koopt hem zoals Buy (`wkkVraagJa`), No, Escape, N of een klik ernaast sluit (`wkkVraagDicht`), Enter is OK.
   Zijn er nog twee of meer upgrades open, dan staat eronder **Buy all three** (of **Buy both**) met de som van de prijzen
   zoals ze na elkaar gekocht worden (`wkkAllesUps`; niet bij een keuze met `sluit`). Te weinig goud: de knop is dof en een
   klik koopt niets, hij schudt en de vraag zegt "Not enough gold" (`wkkVraagAlles`); anders koopt hij ze na elkaar zoals Buy,
   en Undo neemt alleen de laatste terug. Gevraagd door Tom op 14-12-2026.
-  In het doek koopt een dubbelklik op een upgraderegel (of het ding zelf bovenaan) hem ook; daarom staat de upgradelijst
+  In het doek koopt een tweede klik op een gekozen upgraderegel hem ook, hoe lang erna ook (het ding zelf bovenaan: een dubbelklik); daarom staat de upgradelijst
   vast onderaan boven een prijs met een vaste hoogte (`.metups`), zodat de regel niet verspringt tussen de twee klikken.
   De upgrades staan altijd heel in beeld: past de uitleg er niet boven, dan krimpt zijn letter (`wkkPas`, tot 11 px) en
   daarna scrollt hij. De speren met een kracht hebben voor het doek een korte tekst (`speerKrachtTekst(soort, true)`).
