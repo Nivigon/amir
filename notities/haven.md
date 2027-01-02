@@ -151,6 +151,17 @@ watermolen (het rad draait door een gleuf in de kade), en rechts weer een rechte
 - De kat kan niet tot de punt: `hkNieuw` zet daarom `HV_KRAAN.hang.y` en `HV_KRAAN.boot.c` per level.
 - **De knoppen `Zoom out` en `Zoom in`** (`hvZoom`, `hvZoomStap`) gaan in vijf standen tot 0,36 van de gewone zoom; `hvZoomMaat` zit in `viewZoom`, en `hvZoomKijk` schuift de kade omhoog in beeld. Alleen in dit testlevel, om te kijken: in een gewoon level mag niemand meer of minder van de map zien.
 
+## Het schema van de boot en de kraan (Stad 40)
+
+**Status (02-01-2027): testlevel, wacht op Toms oordeel.** `STAD_40` is een kopie van Stad 39 met `verfhof.schema: true` (`hkPlan()`, maten in `HK_PLAN`). Tom: "de kraan is niet zichtbaar en spawned alleen wanneer nodig voor een fight of survival. Boot komt en gaat en vertrekt rustig en is ook delen niet aanwezig".
+
+- **Rustig** (`HK.rustig`) komt en gaat de boot vanzelf, zonder vijanden: 1 tot 2 minuten weg, 45 tot 90 s aan de kade (`HK.wacht`). De bakken van het rad blijven dan open. Tijdens een gevecht komt hij niet uit zichzelf.
+- **Gevecht** (knop `Boat`): ligt er een rustige boot, dan vaart die eerst weg (`HK.roep`). De kraan draait uit zodra de boot met vijanden onderweg is en is klaar voor hij aanlegt; na de laatste lading draait hij weer weg (`HK.uit`, `hkDraai`).
+- **Geen paal.** De balk zit achter de molentoren vast (Tom vroeg of de paal dan ook weg is). Het draaien is platdrukken in de code; het met Grok animeren staat op de ideeënlijst.
+- **Knop `Waves`** (`hkGolven`, `HK_RONDE`): tien rondes, vijf met de boot, de eerste nooit, nooit drie keer hetzelfde achter elkaar. De anderen komen uit de twee deuren in de muren bij de steiger (`hvR.fase` 'deur') en van de zijkanten, net buiten beeld.
+  `hkKies` geeft elke vijand een ingang vanwaar hij bij Amir kan komen: alleen de chaser klimt, en van de straat links gaan de schildman en de schutter niet naar beneden.
+- **Het strookje water** tussen de kade en de molen in Stad 39 kwam door `een/brug_straat.webp`, die bovenaan deels leeg was. Een plaat uit `plein.webp` begint pas op rij 47.
+
 ## De Water Court en de haven als een geheel (Stad 39)
 
 **Status (01-01-2027): testlevel, wacht op Toms oordeel.** Tom: "het moet 1 geheel worden", "de poorten is maar 1 poort he dat is namelijk dezelfde poort". De gewone Water Court, Stad 27, 32 en 36 blijven zoals ze zijn.
@@ -171,7 +182,7 @@ Een spelbeeld van Kofara als enige referentie gaf Grok meteen de goede stijl. Vo
 
 ## Nakijken
 
-`node tools/haven_test.js` (of een deel: `lopen`, `springen`, `boot`, `geluid`, `deuren`, `geheim`, `mwenge`, `kraan` voor Stad 32 `kraan2` voor Stad 36, `kraan3` en `geheel` voor Stad 39), en `node tools/haven_test.js foto <map>` voor schermbeelden bij dag, avond en nacht.
+`node tools/haven_test.js` (of een deel: `lopen`, `springen`, `boot`, `geluid`, `deuren`, `geheim`, `mwenge`, `kraan` voor Stad 32 `kraan2` voor Stad 36, `kraan3` en `geheel` voor Stad 39, `schema` en `golven` voor Stad 40), en `node tools/haven_test.js foto <map>` voor schermbeelden bij dag, avond en nacht.
 De maten van de hof zijn gedeeld: draai na een wijziging aan `vh`-functies ook `tools/verfhof_test.js`.
 
 ## Het geluid van het rad
