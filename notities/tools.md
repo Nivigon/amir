@@ -419,6 +419,11 @@ hem niet naast een andere browsertest. Uitlezen: `python3 tools/opname_lees.py c
 
 `node tools/wijk_slagen.js` maakt de stroken van de lage en de hoge zweep (`nieuw.slagen`, zie `notities/achterbuurten.md`). Daarna `gen-offline-manifest.py`.
 
+## De eigen toetsen: tools/toetsen_test.js
+
+`node tools/toetsen_test.js [uitmap]` kiest met echte toetsaanslagen andere toetsen in Settings (wisselen, erbij, weghalen, bewaren) en kijkt in straat 1
+of Amir ernaar luistert, of de oude toetsen niets meer doen en of de toetsnamen in beeld kloppen (notities/toetsen.md).
+
 ## De taaltest: tools/taal_test.js
 
 `node tools/taal_test.js [uitmap]` zet het spel op Nederlands, opent elke straat van The Back Streets, de les met The First Knot,

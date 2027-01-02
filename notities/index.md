@@ -341,6 +341,7 @@ uitleg (leeg betekent: de wegwijzer hiernaast is alles wat er is).
 | achtergrondlagen, uitzicht per level | `SCENE0`, `SCENES` | notities/wegwijzers.md |
 | startscherm, menu: hoofdmenu (Single Player, Multiplayer, voor de designer ook Level Editor en Test Lab, klein Updates en Settings), Single Player met Campaign en Survival, het Test Lab met de Sandbox en de testreeksen; kaartjes per level | `menuMain`, `menuChoose`, `menuSurvival`, `menuLab`, `showMenu` |  |
 | Settings: een venster met mappen in het hoofdmenu en de pauze (Sound, Picture, Controls, Game), de map Designer met de afstelschuiven, Graphics, en snelheid en grootte alleen voor de designer | `INSTEL`, `instelOpen`, `instelToon`, `instelStandaard`, `gfxZet`, `gfxKlaar`, `spelCfgLees`, `snelStandaard` | notities/instellingen.md |
+| eigen toetsen: in Settings, Controls, Keys kiest de speler per actie zijn toetsen; een laag vooraan vertaalt ze, en de toetsnamen in beeld gaan mee (testen met `tools/toetsen_test.js`) | `TOETS`, `toetsVertaal`, `toetsInScherm`, `toetsTekst`, `tk`, `tkTeken`, `toetsLijst`, `toetsGekozen` | notities/toetsen.md |
 | kaarslicht: de startfoto van onderen belicht | `KAARS`, `kaarsStart`, `kaarsLus` | notities/kaarslicht.md |
 | Level Maker nieuwstijl: het grid, de Test, de controle | `MK`, `mkNaarLevel`, `mkControle`, `MK_VIJ_KNOP` | notities/maker.md |
 | elk level nakijken op decor boven een ravijn | `schoonLevel`, `schoonKomend`, `komendeRavijnen` | notities/ravijn.md |

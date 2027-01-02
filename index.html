@@ -2058,10 +2058,19 @@
   #instel #inpan .intabs button.on{color:var(--gold);border-bottom-color:var(--sun)}
   #instel [data-intabvak]{display:none}
   #instel [data-intabvak].on{display:block}
-  #instel .intoets.on{display:grid;grid-template-columns:1fr 1fr;gap:0 40px}
+  .intoets{display:grid;grid-template-columns:1fr 1fr;gap:0 40px}
+  .intoets h3{grid-column:1/-1;margin:18px 0 2px;font-size:16px;font-weight:650;color:var(--gold)}
+  .intoets h3:first-child{margin-top:4px}
+  .intoets .met{align-self:center;font-size:15px;color:#b5a78f}
+  #instel #inpan .intoets button{scroll-margin:44px 0 12px;min-width:38px;padding:4px 10px;border:1.5px solid #8d7a63;border-bottom-width:4px;border-radius:5px;background:#2a1c14;color:inherit;font:600 15px Archivo,"Helvetica Neue",Arial,sans-serif}
+  #instel #inpan .intoets button:hover,#instel #inpan .intoets button:focus-visible{border-color:var(--gold)}
+  #instel #inpan .intoets button.eigen{color:var(--gold)}
+  #instel #inpan .intoets button.erbij{border-style:dashed;border-width:1.5px;background:none;color:#b5a78f}
+  #instel #inpan .intoets button.luister{border-color:var(--sun);background:var(--sun);color:#1a100b}
+  #toetsmeld{position:sticky;top:-22px;z-index:1;min-height:22px;margin:0;padding:5px 0;background:#1a100b;font-size:15px;color:var(--sun)}
+  #toetsmeld:empty{visibility:hidden}
   .intoets>div{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;border-bottom:1px solid #33241a;font-size:17px}
   .intoets>div>span:last-child{display:flex;gap:5px}
-  .intoets kbd{padding:4px 10px;border:1.5px solid #8d7a63;border-bottom-width:4px;border-radius:5px;background:#2a1c14;font:600 15px Archivo,"Helvetica Neue",Arial,sans-serif}
   #instel #inpan .inlade{position:relative;display:block;width:100%;padding:10px 90px 10px 0;border:0;border-bottom:1px solid #33241a;border-radius:0;text-align:left}
   #instel #inpan .inlade:hover b{color:var(--gold)}
   .inlade::after{content:'+';position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:24px;color:var(--gold)}
@@ -4737,7 +4746,12 @@
       </section>
       <section data-insec="besturing">
         <div class="intabs"><button type="button" data-intab="toets">Keys</button><button type="button" data-intab="speer">Spear</button><button type="button" data-intab="raak">Touch</button></div>
-        <div data-intabvak="toets" class="intoets"><div><span>Run</span><span><kbd>&larr;</kbd><kbd>&rarr;</kbd></span></div><div><span>Jump</span><span><kbd>&uarr;</kbd></span></div><div><span>Crouch</span><span><kbd>&darr;</kbd></span></div><div><span>Sprint</span><span><kbd>Shift</kbd></span></div><div><span>Stab, hold to throw</span><span><kbd>Space</kbd></span></div><div><span>Roll</span><span><kbd>V</kbd></span></div><div><span>Throw during a roll</span><span><kbd>F</kbd></span></div><div><span>Draw or put away spear</span><span><kbd>E</kbd></span></div><div><span>Drink potion</span><span><kbd>Q</kbd></span></div><div><span>Quick slots</span><span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></span></div><div><span>Open your bag</span><span><kbd>I</kbd></span></div><div><span>Start over</span><span><kbd>Shift</kbd><kbd>O</kbd></span></div><div><span>Pause</span><span><kbd>Esc</kbd></span></div><div><span>Next spear</span><span><kbd>Z</kbd></span></div></div>
+        <div data-intabvak="toets">
+          <p class="inuit">Click a key and press the new one. Backspace takes it away, Esc cancels.</p>
+          <p id="toetsmeld" role="status" aria-live="polite"></p>
+          <div class="intoets" id="toetslijst"></div>
+          <p class="inuit">In menus the arrow keys, Enter and Esc always work.</p>
+        </div>
         <div data-intabvak="speer"><div class="sorijen"></div></div>
         <div data-intabvak="raak">
         <div class="irij" id="tmode"><div class="il"><b>Touch controls</b></div><span class="seg"><button type="button" data-m="off">Off</button><button type="button" data-m="auto" class="on">Automatic</button><button type="button" data-m="on">Always on</button></span></div>
@@ -5128,6 +5142,161 @@
 <script src="ravijn/ravijn-effect.js"></script>
 <script src="snij/maten.js"></script>
 <script>
+// ---- de toetsen van de speler (TOETS): instelbaar in Settings, Controls, Keys. Zie notities/toetsen.md ----
+// Alle code hieronder leest de vaste toets van een actie (e.key, e.code, keys[...]). Deze laag staat voor alles: drukt de speler op een toets
+// die hij zelf koos, dan krijgt het spel de vaste toets van die actie te zien. Zolang er niets is ingesteld doet hij niets.
+const TOETS = { sleutel: 'amir.toetsen', max: 3, acties: [           // std: de standaard, vast: wat de code leest, naam: wat er in Settings staat
+  { kop: 'Moving' },
+  { id: 'links', naam: 'Run left', std: ['arrowleft', 'a'], vast: 'ArrowLeft' },
+  { id: 'rechts', naam: 'Run right', std: ['arrowright', 'd'], vast: 'ArrowRight' },
+  { id: 'spring', naam: 'Jump', std: ['arrowup', 'w', 'space'], vast: 'ArrowUp' },
+  { id: 'buk', naam: 'Crouch', std: ['arrowdown', 's'], vast: 'ArrowDown' },
+  { id: 'sprint', naam: 'Sprint', std: ['shift'], vast: 'Shift' },
+  { id: 'rol', naam: 'Dive roll', std: ['v'], vast: 'v' },
+  { id: 'vanzelf', naam: 'Keep running on his own', std: ['n'], vast: 'n' },
+  { kop: 'Fighting' },
+  { id: 'slag', naam: 'Strike, hold to throw', std: ['f'], vast: 'f' },
+  { id: 'duw', naam: 'Shove', std: ['x'], vast: 'x' },
+  { id: 'blok', naam: 'Block, or drink for fire', std: ['c'], vast: 'c' },
+  { id: 'wissel', naam: 'Next spear', std: ['z'], vast: 'z' },
+  { kop: 'Items' },
+  { id: 'pak', naam: 'Pick up, open, talk', std: ['e'], vast: 'e' },
+  { id: 'drink', naam: 'Drink potion', std: ['q'], vast: 'q' },
+  { id: 'vak1', naam: 'Quick slot 1', std: ['1'], vast: '1' },
+  { id: 'vak2', naam: 'Quick slot 2', std: ['2'], vast: '2' },
+  { id: 'vak3', naam: 'Quick slot 3', std: ['3'], vast: '3' },
+  { id: 'hart', naam: 'Special item', std: ['g'], vast: 'g' },
+  { kop: 'Screens' },
+  { id: 'tas', naam: 'Open your bag', std: ['i'], vast: 'i' },
+  { id: 'boek', naam: 'Kill Book', std: ['k'], vast: 'k' },
+  { id: 'quest', naam: 'Quest log', std: ['l'], vast: 'l' },
+  { id: 'emote', naam: 'Emotes', std: ['y'], vast: 'y' },
+  { id: 'notitie', naam: 'Write a note', std: ['t'], vast: 't', als: () => noteMag() },
+  { id: 'opnieuw', naam: 'Start over', std: ['o'], vast: 'o', met: 'Shift' }
+] };
+const TOETS_ACT = TOETS.acties.filter(a => a.id), toetsActie = id => TOETS_ACT.find(a => a.id === id);
+const TOETS_TEKEN = { arrowleft: '\u2190', arrowright: '\u2192', arrowup: '\u2191', arrowdown: '\u2193', space: 'Space', shift: 'Shift', backspace: 'Backspace', delete: 'Del', insert: 'Ins',
+  home: 'Home', end: 'End', pageup: 'PgUp', pagedown: 'PgDn', Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/', Backslash: '\\', BracketLeft: '[', BracketRight: ']',
+  Backquote: '`', Minus: '-', Equal: '=', IntlBackslash: '<', NumpadAdd: 'Num +', NumpadSubtract: 'Num -', NumpadMultiply: 'Num *', NumpadDivide: 'Num /', NumpadDecimal: 'Num .' };
+// toetsen die van de browser, de menu's of het systeem zijn
+const TOETS_NIET = /^(escape|enter|tab|capslock|numlock|clear|contextmenu|control|alt|altgraph|meta|os|fn|dead|process|unidentified|scrolllock|pause|printscreen|f\d+|audio.*|media.*|browser.*|launch.*)$/i;
+let toetsNu = {}, toetsVan = new Map(), toetsStd = new Map(), toetsEigen = false;   // per actie zijn toetsen; van toets naar actie, nu en standaard; of er iets is ingesteld
+const toetsNeer = new Map();                       // e.code van wat ingedrukt is: wat het spel ervan zag, zodat het loslaten altijd bij het indrukken past
+let toetsLuister = null, toetsSlik = '';           // Settings wacht op een nieuwe toets; en de toets die daarna nog losgelaten moet worden
+// de naam van een toets: een letter zoals hij op dit toetsenbord staat, een cijfer of leesteken naar zijn plek (Shift maakt er anders een ander teken van)
+function toetsTeken(e){
+  const k = e.key || '', c = e.code || '';
+  if (/^Numpad/.test(c) && c !== 'NumpadEnter') return c;
+  if (/^Digit\d$/.test(c)) return c.slice(5);
+  if (k === ' ') return 'space';
+  if (k.length === 1) return /\p{L}/u.test(k) ? k.toLowerCase() : c || k;
+  return k.toLowerCase();
+}
+function toetsNaam(t){ return TOETS_TEKEN[t] || (/^Numpad\d$/.test(t) ? 'Num ' + t.slice(6) : t.length === 1 ? t.toUpperCase() : t); }
+function toetsReken(){                             // na elke wijziging: de twee lijsten opnieuw
+  toetsVan = new Map(); toetsStd = new Map(); toetsEigen = false;
+  for (const a of TOETS_ACT){
+    for (const t of a.std) toetsStd.set(t, a);
+    for (const t of toetsNu[a.id]) toetsVan.set(t, a);
+    if (toetsNu[a.id].join() !== a.std.join()) toetsEigen = true;
+  }
+}
+function toetsStandaard(){ for (const a of TOETS_ACT) toetsNu[a.id] = a.std.slice(); toetsReken(); }
+function toetsLees(){                              // wat er op dit apparaat staat; een dubbele of onbekende toets valt weg
+  toetsStandaard();
+  let st = null; try { st = JSON.parse(localStorage.getItem(TOETS.sleutel) || 'null'); } catch (e) {}
+  if (!st || typeof st !== 'object') return;
+  const bezet = new Set(), uit = {};
+  for (const a of TOETS_ACT) if (Array.isArray(st[a.id])) uit[a.id] = st[a.id].filter(t => typeof t === 'string' && t && !TOETS_NIET.test(t) && !bezet.has(t) && bezet.add(t)).slice(0, TOETS.max);
+  for (const a of TOETS_ACT) if (!uit[a.id]) uit[a.id] = a.std.filter(t => !bezet.has(t) && bezet.add(t));
+  if (TOETS_ACT.some(a => !uit[a.id].length)) return;   // een actie zonder toets: dan liever alles standaard
+  toetsNu = uit; toetsReken();
+}
+function toetsBewaar(){
+  const st = {}; for (const a of TOETS_ACT) if (toetsNu[a.id].join() !== a.std.join()) st[a.id] = toetsNu[a.id];
+  try { if (Object.keys(st).length) localStorage.setItem(TOETS.sleutel, JSON.stringify(st)); else localStorage.removeItem(TOETS.sleutel); } catch (e) {}
+}
+// een scherm dat zelf toetsen leest: pijltjes, spatie en cijfers houden daar hun gewone betekenis, want die zijn er om te kiezen
+function toetsInScherm(){
+  try {
+    return !running || paused || laadWacht || winkelUIAan || invUIAan || kbOpen || qbAan || misLogAan || !!buitUI || emoteOpen() || amMenuOpen() || !!dierKaart || !!dealKaart
+      || !!patKeus || wardKeusAan || praatKeusAan || wardOntwaaktAan || kovuUitlegAan;
+  } catch (e) { return true; }                     // nog aan het laden
+}
+function toetsZet(e, vast){                        // het event draagt voortaan de vaste toets
+  const q = vast.length === 1, key = q && e.shiftKey ? vast.toUpperCase() : vast;
+  const code = vast === 'Shift' ? 'ShiftLeft' : /^\d$/.test(vast) ? 'Digit' + vast : q ? 'Key' + vast.toUpperCase() : vast;
+  Object.defineProperty(e, 'key', { value: key }); Object.defineProperty(e, 'code', { value: code });
+}
+function toetsVertaal(e){
+  if (!e.isTrusted) return;                        // de aanraakknoppen en de tests sturen de vaste toets al
+  const plek = e.code || e.key, los = e.type === 'keyup';
+  if (toetsLuister && !los){ toetsSlik = plek; e.preventDefault(); e.stopImmediatePropagation(); toetsGekozen(e); return; }
+  if (toetsSlik === plek){                         // de gekozen toets loslaten mag geen knop indrukken
+    if (los) toetsSlik = '';
+    if (los || e.repeat){ e.preventDefault(); e.stopImmediatePropagation(); return; }
+    toetsSlik = '';
+  }
+  if (los){
+    const v = toetsNeer.get(plek); if (v === undefined) return;
+    toetsNeer.delete(plek);
+    toetsZet(e, v && [...toetsNeer.values()].includes(v) ? 'Unidentified' : v || 'Unidentified');   // een tweede toets van dezelfde actie is nog ingedrukt
+    return;
+  }
+  if (e.repeat && toetsNeer.has(plek)){ toetsZet(e, toetsNeer.get(plek) || 'Unidentified'); e.preventDefault(); return; }
+  toetsNeer.delete(plek);
+  if (!toetsEigen || e.ctrlKey || e.metaKey || e.altKey || e.isComposing || makerOpen || typing(e)) return;
+  const t = toetsTeken(e), a = toetsVan.get(t), std = toetsStd.get(t);
+  if (a === std) return;                           // niets veranderd aan deze toets
+  const scherm = toetsInScherm();
+  if (scherm && (/^(arrow.*|space|\d)$/.test(t) || !a || (t === 'r' && winkelUIAan))) return;   // R is Ready in de winkel
+  toetsNeer.set(plek, a ? a.vast : '');
+  toetsZet(e, a ? a.vast : 'Unidentified');
+  if (!scherm) e.preventDefault();                 // een zelf gekozen ' of / opent anders het zoekvak van de browser
+}
+addEventListener('keydown', toetsVertaal, true);
+addEventListener('keyup', toetsVertaal, true);
+addEventListener('blur', () => toetsNeer.clear());
+// ---- de toetsen in beeld: overal staat de toets van de speler ----
+// De teksten in de code noemen de standaard. tk('E') en tk('S+F') maken er een opschrift van, toetsTekst doet het met een hele zin.
+// Voor een ingevulde toets staat een onzichtbaar teken (TOETS_KLAAR): zo wordt een zin die twee keer langskomt niet nog eens vertaald.
+const TOETS_KLAAR = '\u2060', TOETS_OOK = { '\u2190': 'arrowleft', '\u2192': 'arrowright', '\u2191': 'arrowup', '\u2193': 'arrowdown', LEFT: 'arrowleft', RIGHT: 'arrowright', UP: 'arrowup', DOWN: 'arrowdown' };
+function toetsVoor(s){                             // de standaardtoets s ('E', 'Shift', een pijl) zoals de speler hem nu heeft; null: niets veranderd
+  if (!toetsEigen) return null;
+  const t = TOETS_OOK[s] || s.toLowerCase(), a = toetsStd.get(t);
+  return !a || toetsNu[a.id].includes(t) ? null : toetsNaam(toetsNu[a.id][0]);
+}
+function tk(s){ return !toetsEigen || !s ? s : String(s).replace(/Shift|Space|[\u2190-\u2193]|[A-Z](?![A-Za-z])|\d/g, q => toetsVoor(q) || q); }
+const TOETS_VOORZET = /(?:\b(?:press|hold|tap|hit|druk(?: op)?|houd|hou|op|slots?|snelvak)|\+)\s*$/i;
+function toetsTekst(s, haak = true){                // haak: ook [V]; op het canvas en bij een toetsblokje doet MENTOR_TOETS dat
+  if (!toetsEigen || !s) return s;
+  const over = /\b(press|hold|tap|druk|houd|hou)\b|\[[A-Z0-9]+\]|^[A-Z] (throws|strikes)/i.test(s);
+  return s.replace(/[\u2060\p{L}\p{N}'\u2019]+|[\u2190-\u2193]/gu, (w, i) => {
+    const voor = s.slice(0, i), na = s.slice(i + w.length);
+    if (/(Ctrl|Cmd)\s*\+\s*$/.test(voor)) return w;
+    if (!haak && /\[$/.test(voor)) return w;
+    const zet = TOETS_VOORZET.test(voor); let q = null;
+    if (/^[CEFGKLNOQVXYZ]$/.test(w)) q = w;        // een losse hoofdletter is in deze teksten altijd een toets
+    else if (/^[IATDSW]$/.test(w)) q = (zet || /\[$/.test(voor) || /\($/.test(voor) && na[0] === ')') ? w : null;   // behalve I en A, en maten: alleen na press of tussen haken
+    else if (/^[123]$/.test(w)) q = over && /(press|druk op|slot|snelvak|, )\s*$|\b[123],? (and|or|en|of) $/i.test(voor) ? w : null;
+    else if (w === 'Shift') q = /^\s*\+/.test(na) || /^ (for details|vast voor uitleg)/.test(na) ? null : w;
+    else if (/^(LEFT|RIGHT|UP|DOWN|SHIFT)$/.test(w)) q = w;
+    else if (/^(Space|space)$/.test(w)) q = over ? 'Space' : null;
+    else if (w === 'down' && /\b(press|hold|tap)\s$/i.test(voor)) q = 'DOWN';
+    else if (w === 'omlaag' && /\b(druk op|houd)\s$/i.test(voor)) q = 'DOWN';
+    else if (w.length === 1 && TOETS_OOK[w]) q = over ? w : null;
+    const nieuw = q && toetsVoor(q);
+    return nieuw ? TOETS_KLAAR + nieuw : w;
+  });
+}
+// een toets in een vakje op het canvas: een lange naam krijgt een kortere vorm en een kleinere letter
+function tkTeken(s, x, y){
+  const k = tk(s); if (k.length < 2){ ctx.fillText(k, x, y); return; }
+  const kort = k.replace('Space', 'Spc').replace('Backspace', 'Bsp').replace('Num ', 'N'), m = /(\d+(?:\.\d+)?)px/.exec(ctx.font);
+  ctx.save(); if (m) ctx.font = ctx.font.replace(m[0], (m[1] * (kort.length > 2 ? 0.62 : 0.8)).toFixed(1) + 'px'); ctx.fillText(kort, x, y); ctx.restore();
+}
+toetsLees();
+
 // ---- bijgesneden sprites: geen geheugen voor lege lucht (SNIJ) ----
 // Een plaatje kost uitgepakt breedte x hoogte x 4 bytes, ook waar niets op staat; bij Amir met de speer was dat driekwart.
 // tools/gen-snij.py zet van zo'n plaatje een versie zonder die lege rand in snij/, met de plek in snij/maten.js. Hier laadt een
@@ -5348,6 +5517,11 @@ const TAAL_NL = {
   'Game': 'Spel', 'Language, player, offline': 'Taal, speler, offline', 'Everything together': 'Alles samen', 'Sound effects': 'Geluidseffecten',
   'Turn all sound off': 'Alle geluid uit', 'Turn all sound on': 'Alle geluid aan', 'Graphics': 'Beeldkwaliteit', 'Light is for a Chromebook or a basic laptop': 'Licht is voor een Chromebook of eenvoudige laptop',
   'F10 works too': 'F10 werkt ook', 'Fullscreen when the game starts': 'Volledig scherm bij het starten', 'Starts the next time you open the game': 'Gaat in als je het spel opnieuw opent',
+  'Moving': 'Bewegen', 'Fighting': 'Vechten', 'Items': 'Spullen', 'Screens': 'Schermen', 'Quest log': 'Questlog', 'Run left': 'Naar links', 'Run right': 'Naar rechts', 'Keep running on his own': 'Vanzelf doorlopen',
+  'Strike, hold to throw': 'Slaan, vasthouden gooit', 'Shove': 'Duwen', 'Block, or drink for fire': 'Blokken, of drinken voor vuur', 'Pick up, open, talk': 'Pakken, openen, praten',
+  'Quick slot 1': 'Snelvak 1', 'Quick slot 2': 'Snelvak 2', 'Quick slot 3': 'Snelvak 3', 'Special item': 'Bijzonder voorwerp', 'Emotes': 'Emotes', 'Write a note': 'Notitie schrijven',
+  'Click a key and press the new one. Backspace takes it away, Esc cancels.': 'Klik op een toets en druk de nieuwe. Backspace haalt hem weg, Esc stopt.',
+  'In menus the arrow keys, Enter and Esc always work.': 'In menu\'s werken de pijltjes, Enter en Esc altijd.',
   'Keys': 'Toetsen', 'Touch': 'Aanraken', 'Run': 'Lopen', 'Jump': 'Springen', 'Crouch': 'Hurken', 'Sprint': 'Sprinten', 'Stab, hold to throw': 'Steken, vasthouden gooit', 'Roll': 'Rollen',
   'Throw during a roll': 'Gooien tijdens een rol', 'Draw or put away spear': 'Speer pakken of wegdoen', 'Quick slots': 'Snelvakken', 'Open your bag': 'Tas openen', 'Start over': 'Opnieuw beginnen',
   'Next spear': 'Volgende speer', 'You can switch in the main menu': 'Wisselen kan in het hoofdmenu',
@@ -5920,10 +6094,13 @@ function taalZin(s){
 // voor tekst die op het canvas komt of elk beeld vergeleken wordt: de zin zoals de speler hem nu leest (onthouden, want zoeken kost tijd)
 const tzOnthoud = new Map();
 function tz(s){
-  if (TAAL.nu !== 'nl' || !s) return s;
-  let t = tzOnthoud.get(s); if (t === undefined){ if (tzOnthoud.size > 600) tzOnthoud.clear(); tzOnthoud.set(s, t = taalZin(s)); }
+  if (!taalWerk() || !s) return s;
+  let t = tzOnthoud.get(s); if (t === undefined){ if (tzOnthoud.size > 600) tzOnthoud.clear(); tzOnthoud.set(s, t = taalUit(s, false)); }
   return t;
 }
+function taalZinNu(s){ return TAAL.nu === 'nl' ? taalZin(s) : s; }   // alleen de taal, met de standaardtoets er nog in
+function taalWerk(){ return TAAL.nu === 'nl' || toetsEigen; }   // Nederlands, of eigen toetsen (TOETS): dan verandert er iets aan een tekst
+function taalUit(s, haak){ return toetsTekst(TAAL.nu === 'nl' ? taalZin(s) : s, haak); }
 // waar vertaald wordt, en wat daarbinnen nooit: namen van spelers, levels en items (die blijven zoals ze zijn)
 const TAAL_WORTELS = ['start', 'nieuweversie', 'beeldweg', 'pause', 'win', 'laad', 'dead', 'updates', 'duokeuze', 'speeropt', 'instel', 'winkelui', 'invui', 'hint', 'turn', 'task', 'wijkui'];
 const TAAL_NIET = 'kbd,.wkado b,.ppniet,#task .txt,#wkdraag,.taalkeus,.taalwaarschuwing,.card,.mpkaart:not(.leeg)>b,.mptitel,#mptitelik,#mpraid,#mphs,#pptesters,#rolwie,#inwie,#winname,#laadnaam,#laadraid,#updlijst,#updstand,#offnote,#kmnaam,#wkknaam,#wkinfonaam,#dkkit,'
@@ -5933,8 +6110,8 @@ const taalBron = new WeakMap();                    // tekstnode of element: wat 
 function taalTekst(n){
   const p = n.parentElement; if (!p || p.closest(TAAL_NIET)) return;
   let b = taalBron.get(n);
-  if (!b || n.data !== b.nl){ if (TAAL.nu !== 'nl') return; b = { en: n.data, nl: taalZin(n.data) }; taalBron.set(n, b); }
-  const wil = TAAL.nu === 'nl' ? b.nl : b.en;
+  if (!b || n.data !== b.nl){ if (!taalWerk()) return; b = { en: n.data }; taalBron.set(n, b); }
+  const wil = b.nl = taalWerk() ? taalUit(b.en) : b.en;
   if (n.data !== wil) n.data = wil;
 }
 function taalAttr(el){
@@ -5942,8 +6119,8 @@ function taalAttr(el){
   for (const a of TAAL_ATTR){
     const v = el.getAttribute(a); if (!v) continue;
     const m = taalBron.get(el) || {}; let b = m[a];
-    if (!b || v !== b.nl){ if (TAAL.nu !== 'nl') continue; b = m[a] = { en: v, nl: taalZin(v) }; taalBron.set(el, m); }
-    const wil = TAAL.nu === 'nl' ? b.nl : b.en;
+    if (!b || v !== b.nl){ if (!taalWerk()) continue; b = m[a] = { en: v }; taalBron.set(el, m); }
+    const wil = b.nl = taalWerk() ? taalUit(b.en) : b.en;
     if (v !== wil) el.setAttribute(a, wil);
   }
 }
@@ -5961,11 +6138,12 @@ const taalKijker = new MutationObserver(lijst => {
 });
 const taalKijk = el => taalKijker.observe(el, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: TAAL_ATTR });
 // een scherm dat pas later gebouwd wordt meldt zich hier (de loot-roll, de vraag na het potje)
-function taalWortel(el){ if (!el || taalEls.includes(el)) return; taalEls.push(el); if (TAAL.nu === 'nl'){ taalNode(el); taalKijk(el); } }
+function taalWortel(el){ if (!el || taalEls.includes(el)) return; taalEls.push(el); if (taalWerk()){ taalNode(el); taalKijk(el); } }
 function taalToon(){
+  tzOnthoud.clear();
   document.documentElement.lang = TAAL.nu;
   taalKijker.disconnect();
-  for (const el of taalEls){ taalNode(el); if (TAAL.nu === 'nl') taalKijk(el); }
+  for (const el of taalEls){ taalNode(el); if (taalWerk()) taalKijk(el); }
   for (const b of document.querySelectorAll('[data-taal]')){ const aan = b.dataset.taal === TAAL.nu; b.classList.toggle('on', aan); b.setAttribute('aria-pressed', aan); }
 }
 function taalZet(t){
@@ -19335,7 +19513,7 @@ function drawMuurE(x){
   ctx.lineWidth = Math.max(4, fs * 0.14); ctx.strokeStyle = 'rgba(20,12,6,.9)';
   ctx.strokeText('Press E', W / 2, H / 2);
   ctx.fillStyle = '#ffd98a';
-  ctx.fillText('Press E', W / 2, H / 2);
+  ctx.fillText(tz('Press E'), W / 2, H / 2);
   ctx.restore();
 }
 
@@ -25148,7 +25326,7 @@ function skE(bx, y, scale, voortgang){
   }
   ctx.fillStyle = '#f2e8d5'; ctx.font = '800 ' + Math.round(20 * scale) + 'px Archivo, Arial, sans-serif';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText('E', bx, ky + 1);
+  tkTeken('E', bx, ky + 1);
   ctx.restore();
 }
 
@@ -35666,7 +35844,7 @@ function kalTeken(groundY, scale, cx){
     ctx.save(); ctx.globalAlpha = hier ? 1 : 0.75; ctx.fillStyle = '#9fdcf2'; ctx.strokeStyle = '#f4fbff'; ctx.lineWidth = Math.max(1, A * 0.009);
     ctx.beginPath(); ctx.moveTo(x, y - r * 1.9); ctx.bezierCurveTo(x + r * 0.5, y - r, x + r, y - r * 0.5, x + r, y); ctx.arc(x, y, r, 0, Math.PI); ctx.bezierCurveTo(x - r, y - r * 0.5, x - r * 0.5, y - r, x, y - r * 1.9); ctx.fill(); ctx.stroke();
     const g = Math.max(0, Math.sin(vsKlok * 3.1 + b.x)); ctx.globalAlpha *= g; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x + r * 0.35, y - r * 0.35, r * 0.28 * g, 0, Math.PI * 2); ctx.fill();   // de glinstering
-    if (hier){ ctx.globalAlpha = 1; ctx.font = '700 ' + Math.round(A * 0.13) + 'px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = A * 0.025; ctx.strokeStyle = 'rgba(20,14,10,.8)'; ctx.strokeText('C', x, y - r * 2.8); ctx.fillStyle = '#f4ead2'; ctx.fillText('C', x, y - r * 2.8); }
+    if (hier){ ctx.globalAlpha = 1; ctx.font = '700 ' + Math.round(A * 0.13) + 'px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = A * 0.025; ctx.strokeStyle = 'rgba(20,14,10,.8)'; ctx.strokeText('C', x, y - r * 2.8); ctx.fillStyle = '#f4ead2'; tkTeken('C', x, y - r * 2.8); }
     ctx.restore();
   }
 }
@@ -38910,7 +39088,7 @@ function ontwTeken(groundY, scale, cx){
   if (bij){                                          // de E, zoals bij een speer op de grond
     const k = losseStokken[0], sx = cx + (k.x - world), gy = groundY - k.h * scale - CHAR_H * scale * 0.35;
     ctx.save(); ctx.font = 'bold ' + Math.round(CHAR_H * scale * 0.1) + 'px Georgia, serif'; ctx.textAlign = 'center';
-    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(20,12,6,0.85)'; ctx.strokeText('E', sx, gy); ctx.fillStyle = '#f2d27a'; ctx.fillText('E', sx, gy);
+    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(20,12,6,0.85)'; ctx.strokeText(tk('E'), sx, gy); ctx.fillStyle = '#f2d27a'; ctx.fillText(tk('E'), sx, gy);
     ctx.restore();
   }
   // de stokken van de anderen (Co-op), uit hun stand (lk)
@@ -39071,7 +39249,7 @@ function speerLesStap(dt){                            // elk beeld (loop), ook a
 function speerLesVul(){
   const L = speerLesNu, af = speerLesN >= SPEER_LES.keer, i = L.el.querySelectorAll('i');
   L.el.querySelector('h2').textContent = tz('Swap your spear');
-  L.el.querySelector('p').innerHTML = tz('You carry two different spears.') + '<br>' + tz('Press Z to take the other one.').replace('Z', '<kbd>Z</kbd>');
+  L.el.querySelector('p').innerHTML = tz('You carry two different spears.') + '<br>' + taalZinNu('Press Z to take the other one.').replace('Z', '<kbd>' + tk('Z') + '</kbd>');
   L.el.querySelector('span').textContent = tz(af ? 'Well done' : 'Try it 3 times');
   i.forEach((e, n) => e.classList.toggle('op', n < speerLesN));
   if (af && !L.klaar) L.klaar = SPEER_LES.klaar;
@@ -40329,7 +40507,7 @@ function javDraw(groundY, scale, cx, laag){
     ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#f2e8d5'; ctx.font = '800 ' + Math.round(20 * scale) + 'px Archivo, Arial, sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText('E', gx, ky + 1);
+    tkTeken('E', gx, ky + 1);
     ctx.restore();
   }
 }
@@ -43194,7 +43372,7 @@ function leerKaartToon(id, zij){
   leerEl.innerHTML = '<div class="lkstraal"></div><small></small><div class="lkteken">' + (v ? v.icoon() : BALK_SVG[L.icoon]) + '</div><div class="lkbord"><b></b><span></span><div></div></div>';
   leerEl.querySelector('small').textContent = tz('New ability');
   leerEl.querySelector('b').textContent = tz(L.naam); leerEl.querySelector('span').textContent = tz(L.tekst);
-  leerEl.querySelector('.lkbord div').innerHTML = L.toets.map((k, i) => (L.houd && i === L.toets.length - 1 ? tz('hold') + ' ' : '') + '<kbd>' + k + '</kbd>').join(' ');
+  leerEl.querySelector('.lkbord div').innerHTML = L.toets.map((k, i) => (L.houd && i === L.toets.length - 1 ? tz('hold') + ' ' : '') + '<kbd>' + tk(k) + '</kbd>').join(' ');
   leerEl.className = 'on' + (zij ? ' zij' : '') + (H < 640 ? ' plat' : ''); leerKlank();
 }
 function leerKaartStap(m, id, dt){                            // true als hij klaar is en het vak er staat
@@ -43253,6 +43431,8 @@ function leerKlank(){
 }
 // ---- de tekstwolk: wat hij zegt, met de toetsen als knopjes erin ----
 const MENTOR_TOETS = { LEFT: '←', RIGHT: '→', UP: '↑', DOWN: '↓', SHIFT: 'Shift', SPACE: 'Space', V: 'V', E: 'E', F: 'F', Q: 'Q', I: 'I' };
+function mentorToetsen(){ Object.assign(MENTOR_TOETS, { LEFT: tk('\u2190'), RIGHT: tk('\u2192'), UP: tk('\u2191'), DOWN: tk('\u2193'), SHIFT: tk('Shift'), V: tk('V'), E: tk('E'), F: tk('F'), Q: tk('Q'), I: tk('I') }); }   // de toetsen van de speler (TOETS)
+mentorToetsen();
 function mentorTekstNu(){
   const m = mentor, st = mentorStation();
   if (m.faalT > 0){                                         // de grap, en de uitleg blijft eronder staan
@@ -47815,7 +47995,7 @@ addEventListener('keydown', e => {
     return;
   }
   if ((e.key === 't' || e.key === 'T') && fcProefAan() && !e.repeat && !typing(e) && running && !paused){ fcProefVolgende(); return; }   // Test 116: de volgende vijand
-  if (e.key === 'NumLock' || e.key === 'Clear' || e.key === 'n' || e.key === 'N'){ if (!e.repeat && !typing(e)) autoRenDruk(e.shiftKey); return; }   // auto-run aan of uit, met Shift sprintend (AUTOREN); N voor een toetsenbord zonder Num Lock, Clear op een Mac
+  if (e.key === 'NumLock' || e.key === 'Clear' || e.key === 'n' || e.key === 'N'){ if (!e.repeat && !typing(e)) autoRenDruk(toetsEigen ? keys['Shift'] : e.shiftKey); return; }   // auto-run aan of uit, met Shift sprintend (AUTOREN); N voor een toetsenbord zonder Num Lock, Clear op een Mac
   if (e.key === 'e' || e.key === 'E'){
     if (e.ctrlKey || e.metaKey){ e.preventDefault(); if (!e.repeat) speerDwingT = performance.now(); }   // Ctrl+E: toch oprapen
     if (!e.repeat) eDruk(); return; }   // vasthouden trekt aan een skelet, zie skeletTrek
@@ -57091,7 +57271,7 @@ function stadTrapE_Teken(x, y, boven){
   if (ctx.roundRect) ctx.roundRect(x - 13, y - 30, 26, 26, 6); else ctx.rect(x - 13, y - 30, 26, 26);
   ctx.fill();
   ctx.fillStyle = '#ffe9c4'; ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText('E', x, y - 17);
+  tkTeken('E', x, y - 17);
   ctx.fillStyle = '#ffd36e'; ctx.beginPath();
   if (boven){ ctx.moveTo(x - 6, y + 1); ctx.lineTo(x + 6, y + 1); ctx.lineTo(x, y + 8); }
   else { ctx.moveTo(x - 6, y + 8); ctx.lineTo(x + 6, y + 8); ctx.lineTo(x, y + 1); }
@@ -66990,7 +67170,7 @@ function menuBalkMaak(){
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'mbvak';
     b.innerHTML = '<kbd></kbd><u></u><b class="nieuwi">!</b>';
-    b.querySelector('kbd').textContent = v.toets || '';
+    b.querySelector('kbd').textContent = tk(v.toets || '');
     b.onclick = () => { v.klik(); cv.focus(); };
     b.onmouseenter = () => { mbOp = v; mbKaart(); };
     b.onmouseleave = () => { if (mbOp === v){ mbOp = null; mbKaart(); } };
@@ -66998,6 +67178,7 @@ function menuBalkMaak(){
     v.el = b; v.tel_ = b.querySelector('u'); v.vorig = ''; v.src = undefined;
   }
 }
+addEventListener('amir-taal', () => { for (const v of MENUBALK) if (v.el){ v.el.querySelector('kbd').textContent = tk(v.toets || ''); v.vorig = ''; } });   // andere toetsen (TOETS)
 // het kaartje boven de knop onder de muis: naam, toets en een korte zin. Zijn rechterkant blijft binnen het beeld
 let mbOp = null;
 const mbKaartEl = document.getElementById('mbkaart');
@@ -67007,7 +67188,7 @@ function mbKaart(){
   if (!aan) return;
   mbKaartEl.innerHTML = '<b></b><kbd></kbd><span></span>';
   const naam = v.naam ? v.naam() : (v.titel ? v.titel() : '').replace(/ \(\w\).*$/, ''), zin = v.zin ? v.zin() : '';
-  mbKaartEl.children[0].textContent = naam; mbKaartEl.children[1].textContent = v.toets || ''; mbKaartEl.children[2].textContent = zin;
+  mbKaartEl.children[0].textContent = naam; mbKaartEl.children[1].textContent = tk(v.toets || ''); mbKaartEl.children[2].textContent = zin;
   mbKaartEl.children[1].style.display = v.toets ? '' : 'none'; mbKaartEl.children[2].style.display = zin ? '' : 'none';
   const w = mbKaartEl.offsetParent.getBoundingClientRect(), b = v.el.getBoundingClientRect(), h = mbKaartEl.offsetWidth / 2;
   mbKaartEl.style.right = Math.max(18, w.right - (b.left + b.right) / 2 - h) + 'px';   // midden boven de knop, als het past
@@ -67228,7 +67409,7 @@ function invQsToon(){
   ISLOT_TOETS.forEach((x, i) => {
     const k = islot[i], n = k ? islotAantal(k) : 0, b = document.createElement('button');
     b.type = 'button'; b.className = 'invq' + (k ? (n > 0 ? '' : ' op') : ' leeg');
-    b.innerHTML = (k ? '<img src="' + islotBeeld(k) + '" alt=""><u>' + n + '</u>' : '') + '<kbd>' + x.t + '</kbd>';
+    b.innerHTML = (k ? '<img src="' + islotBeeld(k) + '" alt=""><u>' + n + '</u>' : '') + '<kbd>' + tk(x.t) + '</kbd>';
     b.title = k ? 'Quick slot ' + x.t + ': ' + (k === 'gif' ? INV_DING.gif.naam : ISLOT.info[k].naam) + (invKiezen ? '' : ' (click to clear)') : 'Quick slot ' + x.t;
     b.onclick = () => invQKlik(i);
     b.ondragover = e => { e.preventDefault(); b.classList.add('sleep'); };
@@ -67359,7 +67540,7 @@ function invUIToonTas(){
     if (soort){
       const j = gezien[soort] = (gezien[soort] || 0) + 1, sk = islotSoortVan(soort);
       const lad = d.islot && islotLading(d.islot) > 1 ? (j === 1 ? islotEenRest(d.islot) : islotLading(d.islot)) : d.tel && d.tel() > 1 ? d.tel() : 0;   // charges: zoveel nog in dit ding
-      b.innerHTML = d.img() + '<b class="nieuwi">!</b>' + (lad ? '<u>\u00d7' + lad + '</u>' : '') + (sk && j === 1 && islot.includes(sk) ? '<kbd>' + islotToetsNaam(sk) + '</kbd>' : '');
+      b.innerHTML = d.img() + '<b class="nieuwi">!</b>' + (lad ? '<u>\u00d7' + lad + '</u>' : '') + (sk && j === 1 && islot.includes(sk) ? '<kbd>' + tk(islotToetsNaam(sk)) + '</kbd>' : '');
       b.onclick = () => { if (d.stuk){ kbStukKlik(d.stuk, b); return; } invKeus = i; invSpeer = -1; invUit = null; invKiezen = false; nieuwGezien(soort); invUIToon(); };   // aanklikken is bekijken (NIEUW)
       b.onmouseenter = () => invHoverZet({ k: 'vak', soort }, b);
       b.onmouseleave = () => invHoverZet(null);
@@ -68342,7 +68523,7 @@ function kbLijstNieuw(L){
     L.append(h, r);
   }
   // de toetsen die nu iets doen, en de bladzijde als er meer zijn
-  const H = kbEl.querySelector('.kbhint'), hint = (toetsen, t) => toetsen.map(k => '<kbd>' + k + '</kbd>').join('') + '<u>' + tz(t) + '</u>';
+  const H = kbEl.querySelector('.kbhint'), hint = (toetsen, t) => toetsen.map(k => '<kbd>' + tk(k) + '</kbd>').join('') + '<u>' + tz(t) + '</u>';
   H.innerHTML = kbOpTab ? hint(['W', 'S'], 'Switch tab') + hint(['D'], 'To the list') : hint(['W', 'S'], 'Choose') + hint(['A'], 'To the tabs');
   if (B.length > 1){
     const knop = (t, n) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.disabled = !B[n]; b.onclick = () => kbKies(B[n][0][1][0].id); return b; };
@@ -71552,7 +71733,7 @@ function qbToon(){
   A.innerHTML = '<h2>' + tz(qbGedaan ? 'Done' : 'Quests') + '</h2><div class="qbtel">' + (qbGedaan ? '' : tz(n + ' of ' + QUEST_MAX)) + '</div>'
     + (qbGedaan ? '<h3>' + tz('Finished quests') + '</h3><div>' + L.map(rij).join('') + '</div>' : n ? groep('jacht', 'Hunts') + groep('helpen', 'Helping people') : '<div class="qbleeg">' + tz(qstAan() ? 'You have no quests. Look for someone with a golden ! above their head.' : 'You have no quests right now.') + '</div>')
     + (V.includes('gedaan') ? '<button type="button" class="qbrij qbgedaan' + (qbKeus === 'gedaan' ? ' kies' : '') + '" data-id="gedaan">' + (qbGedaan ? '\u25C2 ' + tz('Back') : '\u25B8 ' + tz('Done (' + qbAantalGedaan() + ')')) + '</button>' : '')
-    + '<div class="qbhint">' + (qbKnop < 0 ? (V.length > 1 || K.length ? '<kbd>W</kbd><kbd>S</kbd><u>' + tz('Choose') + '</u>' : '') + (K.length ? '<kbd>D</kbd><u>' + tz('To the buttons') + '</u>' : qbKeus === 'gedaan' ? '<kbd>E</kbd><u>' + tz('Open') + '</u>' : '') : '<kbd>A</kbd><kbd>D</kbd><u>' + tz('Choose') + '</u><kbd>E</kbd><u>' + tz('Yes') + '</u>') + '<kbd>L</kbd><u>' + tz('Close') + '</u></div>';
+    + '<div class="qbhint">' + (qbKnop < 0 ? (V.length > 1 || K.length ? '<kbd>' + tk('W') + '</kbd><kbd>' + tk('S') + '</kbd><u>' + tz('Choose') + '</u>' : '') + (K.length ? '<kbd>' + tk('D') + '</kbd><u>' + tz('To the buttons') + '</u>' : qbKeus === 'gedaan' ? '<kbd>' + tk('E') + '</kbd><u>' + tz('Open') + '</u>' : '') : '<kbd>' + tk('A') + '</kbd><kbd>' + tk('D') + '</kbd><u>' + tz('Choose') + '</u><kbd>' + tk('E') + '</kbd><u>' + tz('Yes') + '</u>') + '<kbd>L</kbd><u>' + tz('Close') + '</u></div>';
   if (!q) R.innerHTML = '';
   else {
     const img = k => '<img src="' + ISLOT.info[k].img + '" alt="' + ISLOT.info[k].naam + '" title="' + ISLOT.info[k].naam + '">';
@@ -71610,7 +71791,7 @@ function qvBouw(){
   qvEl.innerHTML = '<div class="qvdoek"><div class="qv"><img class="qvb" src="' + QUEST_DIR + 'venster_shani.webp" alt=""><div class="qvring"><div class="qvgat"><img src="' + (af ? Q.lach : Q.gezicht) + '" alt=""></div><img src="' + QUEST_DIR + 'kralen.webp" alt=""></div><div class="qvti">' + Q.naam + '</div>'
     + '<div class="qvtx">' + (af ? Q.dank : Q.vraag).map(qTz).join('<br>') + '</div><div class="qvdoel">' + doel + '</div><div class="qvkop">' + tz(af && !Q.beide ? 'Choose your reward' : 'Your reward') + '</div>'
     + vak(248, 'goud') + '<div class="qvwoord" style="left:412px">' + tz('and') + '</div>' + vak(530, Q.keuze[0], af && !Q.beide ? 0 : null) + '<div class="qvwoord" style="left:678px">' + tz(Q.beide ? 'and' : 'or') + '</div>' + vak(780, Q.keuze[1], af && !Q.beide ? 1 : null) + '<div class="qvplaat"></div>'
-    + (af ? knop('ja', 318, 516, 'Hand in') : knop('ja', 180, 390, 'I will help') + knop('nee', 586, 390, 'Not now')) + '</div><div class="qvbalk"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>' + tz('Move') + '</span><span><kbd>E</kbd>' + tz('Choose') + '</span><span><kbd>Esc</kbd>' + tz('Not now') + '</span></div></div>';
+    + (af ? knop('ja', 318, 516, 'Hand in') : knop('ja', 180, 390, 'I will help') + knop('nee', 586, 390, 'Not now')) + '</div><div class="qvbalk"><span><kbd>' + tk('W') + '</kbd><kbd>' + tk('A') + '</kbd><kbd>' + tk('S') + '</kbd><kbd>' + tk('D') + '</kbd>' + tz('Move') + '</span><span><kbd>' + tk('E') + '</kbd>' + tz('Choose') + '</span><span><kbd>Esc</kbd>' + tz('Not now') + '</span></div></div>';
   for (const b of qvEl.querySelectorAll('button')){ b.onclick = () => { qv.op = b.dataset.op; qvKies(); }; b.onmouseenter = () => { if (qv && qv.op !== b.dataset.op){ qv.op = b.dataset.op; qvToon(); } }; }
   qvToon();
 }
@@ -78490,7 +78671,7 @@ function amPaneel(tekst, n, keuze, verder){
       if (aan){                                        // de E staat op de gekozen rij
         ctx.font = 'bold ' + Math.round(fs * 0.85) + 'px "Bree Serif", Georgia, serif'; ctx.textAlign = 'center';
         rr(kxx, ky, ks, ks, ks * 0.2); ctx.fillStyle = '#ecd8a8'; ctx.fill();
-        ctx.fillStyle = '#3a2210'; ctx.fillText('E', kxx + ks / 2, ky + ks / 2 + 1);
+        ctx.fillStyle = '#3a2210'; tkTeken('E', kxx + ks / 2, ky + ks / 2 + 1);
       }
       ctx.textAlign = 'left'; ctx.font = Math.round(fs * 0.92) + 'px "Bree Serif", Georgia, serif'; ctx.fillStyle = aan ? '#f6e8c8' : '#b8a07a';
       ctx.fillText(t, kxx + ks + kh * 0.3, Y + kh / 2 + 1);
@@ -111403,7 +111584,7 @@ function loop(now){
         ctx.strokeStyle = '#f2e8d5'; ctx.lineWidth = 2; ctx.stroke();
         ctx.fillStyle = '#f2e8d5'; ctx.font = 'bold ' + Math.round(18 * scale) + 'px system-ui, sans-serif';
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText('E', bx, ky + 1);
+        tkTeken('E', bx, ky + 1);
         ctx.restore();
       }
     }
@@ -111429,7 +111610,7 @@ function loop(now){
         ctx.fill(); ctx.stroke();
         ctx.fillStyle = '#f2e8d5'; ctx.font = '800 ' + Math.round(20 * scale) + 'px Archivo, Arial, sans-serif';
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText('E', bx, ky + 1);
+        tkTeken('E', bx, ky + 1);
         ctx.restore();
       }
     }
@@ -116296,7 +116477,7 @@ function woedeHud(){
   woedeEl.classList.toggle('aan', woedeT > 0);
   woedeEl.classList.toggle('puls', woedePuls > 0);
   const k = woedeEl.querySelector('kbd');
-  if (k) k.textContent = String(woedeWaarde('toets')).toUpperCase();
+  if (k) k.textContent = tk(String(woedeWaarde('toets')).toUpperCase());
 }
 // de ladingen van de lage zwaai (zie SWEEP_HERLAAD): de taartpunt is wat er nog moet laden
 const zwaaiEl = document.getElementById('zwaai'), zwTegelEl = document.getElementById('zwtegel'),
@@ -116516,11 +116697,12 @@ function spvakHud(){
   if (!zien) return;
   const hand = spearFound ? speerBlauw : null, volg = rugSperen.length ? rugSperen[0].blauw : null;
   const ih = spearFound ? speerIkoon(hand) : null, iv = volg !== null ? speerIkoon(volg) : null;
-  const sleutel = [spearFound, ih, iv].join('|');
+  const sleutel = [spearFound, ih, iv, tk('Z')].join('|');
   if (sleutel === spvakVorig) return;
   spvakVorig = sleutel;
   const imH = spvakHandEl.firstChild, imV = spvakVolgEl.firstChild;
   if (ih){ if (imH.getAttribute('src') !== ih) imH.src = ih; imH.style.visibility = ''; } else imH.style.visibility = 'hidden';
+  spvakHandEl.querySelector('kbd').textContent = tk('Z');
   spvakHandEl.classList.toggle('dim', !spearFound);
   spvakVolgEl.classList.toggle('weg', !iv);
   if (iv && imV.getAttribute('src') !== iv) imV.src = iv;
@@ -116568,7 +116750,7 @@ function balkHud(){
   for (const v of BALK){
     const s = v.staat(); if (s.zien && !leerZiet(v.id)) s.zien = false;   // nog niet geleerd (LEER)
     const sec = s.sec > 0 ? Math.ceil(s.sec) : 0;
-    const toets = typeof v.toets === 'function' ? v.toets() : v.toets;
+    const toets = tk(typeof v.toets === 'function' ? v.toets() : v.toets);
     const sleutel = [s.zien, s.klaar, s.p.toFixed(3), s.d, sec, s.tel, s.dim, s.aan, s.breuk, s.vul != null ? s.vul.toFixed(3) : '', toets].join('|');
     if (sleutel === v.vorig) continue;
     v.vorig = sleutel;
@@ -128937,7 +129119,7 @@ function stamPop(w){
 }
 function vgMaak(t, k, ...in_){ const e = document.createElement(t); if (k) e.className = k; if (t === 'button') e.type = 'button'; e.append(...in_.filter(x => x != null)); return e; }
 function vgToetsen(z){                                // de toetsen, met erachter de brandstof als rode blokjes
-  const e = vgMaak('div', 'gknop', ...z.toets.map(t => Array.isArray(t) ? vgMaak('span', '', tn(...t)) : vgMaak('kbd', '', t)));
+  const e = vgMaak('div', 'gknop', ...z.toets.map(t => Array.isArray(t) ? vgMaak('span', '', tn(...t)) : vgMaak('kbd', '', tk(t))));
   if (z.vuur){
     const k = vgMaak('span', 'gkost'); z.vuur.forEach((n, i) => { if (i) k.append(vgMaak('i', 'los')); for (let j = 0; j < n; j++) k.append(vgMaak('i')); });
     k.title = tn('Fuel: ', 'Brandstof: ') + z.vuur.join(tn(' or ', ' of ')); e.append(k);
@@ -137598,8 +137780,9 @@ function instelToon(){
   document.getElementById('pzds').classList.toggle('on', coop); document.getElementById('incoopleeg').style.display = coop ? 'none' : '';
   instelZekerT = 0; instdEl.classList.remove('zeker');
   instdEl.textContent = instelDes() ? 'All designer sliders to default' : 'Back to default';
-  instdEl.style.visibility = ['geluid', 'beeld', 'snel', 'vijand', 'wapen'].includes(m) ? '' : 'hidden';
+  instdEl.style.visibility = ['geluid', 'beeld', 'snel', 'vijand', 'wapen'].includes(m) || (m === 'besturing' && INSTEL.tab === 'toets') ? '' : 'hidden';
   document.getElementById('inpan').scrollTop = 0;
+  toetsLuister = null; toetsMeld(''); toetsLijst();
   showTouchCfg(); speerOptToon(); showGameCfg(); gfxToon(); dsvToon();
 }
 function instelOpen(map){
@@ -137613,11 +137796,13 @@ function instelOpen(map){
 }
 function instelDicht(){
   if (!instelAan) return;
+  toetsLuister = null;
   instelAan = false; instelEl.classList.remove('on'); document.getElementById('pzds').classList.remove('on');
   if (instelEl.contains(document.activeElement)) document.activeElement.blur();   // geen schuif houdt de pijltjes vast
 }
 function instelStandaard(){
   if (INSTEL.map === 'geluid'){ for (const id of ['vtot', 'vmuz', 'vgel']){ const e = document.getElementById(id); e.value = 100; e.dispatchEvent(new Event('input')); } return; }
+  if (INSTEL.map === 'besturing'){ toetsLuister = null; toetsStandaard(); toetsToepas(); toetsMeld('All keys are back to default.', 'Alle toetsen staan weer op standaard.'); return; }
   if (INSTEL.map === 'beeld'){ fsStartZet('altijd', true); gfxZet('auto'); return; }
   if (instelZekerT < performance.now()){           // alles wat de designer afstelde: eerst nog een klik
     instelZekerT = performance.now() + INSTEL.zeker * 1000; instdEl.classList.add('zeker'); instdEl.textContent = 'Click again to reset them all'; return;
@@ -137629,6 +137814,64 @@ for (const b of document.querySelectorAll('[data-inmap]')) b.onclick = () => { I
 for (const b of document.querySelectorAll('[data-intab]')) b.onclick = () => { INSTEL.tab = b.dataset.intab; instelToon(); };
 document.getElementById('insluit').onclick = instelDicht;
 instdEl.onclick = instelStandaard;
+// ---- Settings, Controls, Keys: de lijst met toetsen (TOETS) ----
+// Een klik op een toets wacht op de nieuwe (toetsLuister); toetsVertaal geeft die door aan toetsGekozen, voor iets anders hem ziet.
+const toetsMeldEl = document.getElementById('toetsmeld');
+const toetsBlok = t => TOETS_KLAAR + toetsNaam(t);   // af: taalNode vertaalt hem niet nog eens
+function toetsMeld(en, nl){ toetsMeldEl.textContent = en ? tn(en, nl || en) : ''; }
+function toetsLijst(focus){
+  const lijst = document.getElementById('toetslijst'); lijst.textContent = '';
+  for (const a of TOETS.acties){
+    if (a.als && !a.als()) continue;
+    if (a.kop){ const h = document.createElement('h3'); h.textContent = a.kop; lijst.append(h); continue; }
+    const rij = document.createElement('div'), naam = document.createElement('span'), vak = document.createElement('span');
+    naam.textContent = a.naam;
+    if (a.met){ const m = document.createElement('span'); m.className = 'met'; m.textContent = a.met + ' +'; vak.append(m); }
+    const knop = i => {
+      const b = document.createElement('button'), t = toetsNu[a.id][i]; b.type = 'button'; b.translate = false;
+      const wacht = toetsLuister && toetsLuister.a === a && toetsLuister.i === i;
+      b.textContent = wacht ? tn('Press a key', 'Druk een toets') : t ? toetsBlok(t) : '+';
+      b.classList.toggle('luister', !!wacht); b.classList.toggle('eigen', !!t && !a.std.includes(t)); b.classList.toggle('erbij', !t);
+      b.setAttribute('aria-label', taalZinNu(a.naam) + ': ' + (t ? toetsBlok(t) : tn('add a key', 'toets erbij')));
+      b.onclick = () => { toetsMeld(''); toetsLuister = { a, i }; toetsLijst([a, i]); };
+      vak.append(b); if (focus && focus[0] === a && focus[1] === i) setTimeout(() => b.focus(), 0);
+    };
+    toetsNu[a.id].forEach((_, i) => knop(i));
+    if (toetsNu[a.id].length < TOETS.max) knop(toetsNu[a.id].length);
+    rij.append(naam, vak); lijst.append(rij);
+  }
+}
+function toetsStop(){ if (!toetsLuister) return; const f = [toetsLuister.a, toetsLuister.i]; toetsLuister = null; toetsLijst(f); }
+function toetsToepas(){                            // overal in beeld de nieuwe toets
+  toetsReken(); toetsBewaar(); mentorToetsen(); taalToon(); dispatchEvent(new Event('amir-taal'));
+}
+function toetsGekozen(e){
+  const { a, i } = toetsLuister, L = toetsNu[a.id], oud = L[i], t = toetsTeken(e);
+  if (e.repeat) return;
+  const klaar = j => { toetsLuister = null; toetsLijst([a, j]); };
+  if (e.key === 'Escape'){ toetsMeld(''); klaar(i); return; }
+  if (e.key === 'Backspace' || e.key === 'Delete'){
+    if (!oud){ klaar(i); return; }
+    if (L.length < 2){ toetsMeld('This needs at least one key. Press another one.', 'Hier moet een toets op zitten. Druk een andere.'); return; }
+    L.splice(i, 1); toetsToepas(); klaar(0); return;
+  }
+  if (TOETS_NIET.test(t) || e.key === 'Enter' || e.ctrlKey || e.metaKey || e.altKey){
+    toetsMeld('That key belongs to the menus or your browser. Press another one.', 'Die toets is van de menu\'s of je browser. Druk een andere.'); return; }
+  if (t === oud){ toetsMeld(''); klaar(i); return; }
+  const b = toetsVan.get(t), dicht = b && b.als && !b.als();   // een actie die deze speler niet heeft houdt geen toets bezet
+  if (b === a){ toetsMeld('That key already does this.', 'Die toets doet dit al.'); klaar(i); return; }
+  let uitleg = ['', ''];
+  if (b){
+    const M = toetsNu[b.id], j = M.indexOf(t);
+    if (oud){ M[j] = oud; if (!dicht) uitleg = ['Swapped: ' + b.naam + ' is now ' + toetsBlok(oud) + '.', 'Gewisseld: ' + taalZinNu(b.naam) + ' is nu ' + toetsBlok(oud) + '.']; }
+    else if (M.length > 1){ M.splice(j, 1); uitleg = [toetsBlok(t) + ' no longer does: ' + b.naam + '.', toetsBlok(t) + ' doet niet meer: ' + taalZinNu(b.naam) + '.']; }
+    else { toetsMeld(toetsBlok(t) + ' is the only key for: ' + b.naam + '. Press another one.', toetsBlok(t) + ' is de enige toets voor: ' + taalZinNu(b.naam) + '. Druk een andere.'); return; }
+  }
+  L[i] = t; toetsToepas(); toetsMeld(...uitleg); klaar(i);
+}
+addEventListener('pointerdown', e => { if (toetsLuister && !(e.target.closest && e.target.closest('.luister'))) toetsStop(); }, true);   // ergens anders klikken stopt het wachten
+addEventListener('blur', toetsStop);
+addEventListener('amir-taal', () => toetsLijst());
 // zolang Settings open is gaan de toetsen niet naar het spel; Escape gaat terug naar het menu of de pauze, F10 blijft fullscreen
 addEventListener('keydown', e => {
   if (!instelAan || e.key === FS.toets) return;

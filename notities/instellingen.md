@@ -7,7 +7,7 @@ Zet een nieuwe instelling in de map waar hij hoort, nooit los in de pauze of in 
 | --- | --- |
 | Sound `geluid` | Volume, Music, Sound effects, alles uit |
 | Picture `beeld` | Graphics, Fullscreen, fullscreen bij de start |
-| Controls `besturing` | tabs (`data-intab`): Keys, Spear, en Touch alleen op een aanraakscherm |
+| Controls `besturing` | tabs (`data-intab`): Keys (zelf je toetsen kiezen, notities/toetsen.md), Spear, en Touch alleen op een aanraakscherm |
 | Game `spel` | taal, speler (wisselen kan niet tijdens een potje), offline |
 | Designer: Speed and size `snel` | Game speed, looptempo, Size of the picture, Immortal |
 | Designer: Enemies `vijand`, Weapons `wapen` | de afstelschuiven, elk in een la (`.inlade`); grijs als het niet in dit level zit |
