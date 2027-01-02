@@ -21,7 +21,7 @@ from multiprocessing import Pool
 try:
     from PIL import Image, ImageChops
 except ImportError:
-    sys.exit('Pillow ontbreekt: pip install pillow')
+    Image = None                         # alleen nodig om te snijden; docscheck.py op GitHub heeft geen Pillow en kijkt alleen hashes na
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UIT = 'snij'
@@ -138,6 +138,8 @@ def controle(namen):
 
 
 def main():
+    if Image is None:
+        sys.exit('Pillow ontbreekt: pip install pillow')
     boek = os.path.join(ROOT, BOEK)
     oud = json.load(open(boek)) if os.path.exists(boek) else {}
     if '--check' in sys.argv:
