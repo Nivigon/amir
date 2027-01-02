@@ -347,6 +347,8 @@ ook van de andere kant. De stoot raakt na 0,3 s en is klaar na 0,9 s (Mwenge 12:
   De vlam zit even hoog als bij de gewone fakkel en brandt in de korf: `vaKorfTeken` legt de spijlen eroverheen. Is de fakkel achter zijn lijf (rennen, de rol), dan ligt de vlam achter het hele beeld en
   gloeit het vuur in de korf zelf (`vaKorfGloed`).
 - **Het geluid** (`vsRaakKlank`, `VS_IJZER`): de tik en de klap klinken als ijzer, met `sounds/bijl_raak.mp3` over een zachtere houtklap, en de zwaai is 12% lager. Tijdelijk, tot er een eigen geluid is.
+  Sinds 2-1-2027 (Tom hoorde solo nauwelijks verschil) is de tik lichter en droger, ligt onder de klap de knots van Brutus (`sounds/brutus_inslag.mp3`, `vsInslagSnd`), en begint
+  de doodskreet van wie aan de klap doodgaat 0,2 s later (`VS_IJZER.kreet`, `vsKreetLaat`, `banSterf`), want die viel er precies overheen. Berekend is de klap ruim 10 dB harder dan de tik (was 7 tot 8).
   Teamgenoten horen het ook (`z` in het bericht `vp`).
 - `vaDoek` bewaart de beelden met deze fakkel apart (`|z` achter de
   sleutel, `|w` voor Ilúvatar: `vaFakkelNu`). Teamgenoten zien het aan `|z` in `_vaNaam` (`vaVan`). Na de koop zet het hele team alle beelden klaar, en dan pas wisselt hij (Preparing weapons, `WAPK`, notities/wapens.md). In de lobby altijd de gewone fakkel.
