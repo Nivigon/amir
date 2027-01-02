@@ -16,6 +16,7 @@ zien welke abilities hij veel of niet gebruikt en waar, en welke kit beter is.
   het op voor het verdiend was), `iluvatarOpVast` (na het verdienen, toen het met volle levens stond te wachten of nog gleed), `iluvatarUit` (de ronde om) en
   `iluvatarKwijt` (doodgegaan of de fakkel verkocht). `iluvatarKomt` is dus samen `Verdiend`, `Op`, `Uit` en `Kwijt`, op een lopend leven na; `Kwijt`
   kan ook een verdiend leven zijn. `tools/logkijk.py` zet ze per kit op een regel.
+- Van de burn special (`BRB_BEURT`): `finKans`, zo vaak had hij kunnen komen (bij solo en de host), en `finLang`, zo vaak was het de lange. Hoe vaak hij kwam staat in `moves` als `finisher`.
 - Ook in `effect`: `kalVul` (bijgevuld bij Duka), `kalDauw` (de Dew Gourd met zijn itemvakje), `kalWater` (gevuld bij water) en `kalKivuli` (gratis vol, Duka was er niet). `kalSlokken` in het bezit: wat er nog in zat.
 - **Dagger Breaker** (30-12-2026, `DOLKB`), ook in `effect`: `dolkbWorp` (elke worp terwijl hij hem heeft), `dolkbreker` (wat hij brak, met `dolkbreker.dolk`,
   `.bout`, `.gif` en `.ndo` voor N'dondo's dolk apart), `dolkbRaak` (een worp die iets brak en daarna nog iemand raakte) en `dolkbElite` (de 2 schade op een

@@ -11,11 +11,14 @@ Tom, 31-12-2026: de snelle in Co-op, de trage in solo; "in beide gevallen moet h
 
 | | solo | samen |
 | --- | --- | --- |
-| versie | lang (8,4 s) | snel (3,4 s) |
+| versie | 85% snel (3,4 s), 15% lang (8,4 s): `BRB_BEURT.lang` | snel (3,4 s) |
 | de wereld | staat stil, ook de rondes en de deuren (`finR.vries`, `pvpStap`) | loopt door; Amir staat vast en is onraakbaar |
-| laatste van de ronde | de eerste keer altijd, daarna 1 op 2 | altijd |
-| midden in het gevecht | 1 op 12, hooguit eens per 2 ronden | 1 op 8, alleen als er binnen 3 Amir niemand anders bij hem staat |
+| laatste van de ronde | 13 op 20 (in een episode telt dit niet) | altijd |
+| midden in het gevecht | 13 op 20 (in een episode 1 op 12, hooguit eens per 2 levels: `BRB_BEURT.ep`) | 1 op 8, alleen als er binnen 3 Amir niemand anders bij hem staat |
 
+- **Solo gemiddeld 4 per potje** (Tom, 2-1-2027: de lange kwam te vaak en ging irriteren; geen vast maximum, met geluk en pech, en in een langer potje vanzelf vaker). Gerekend met 20 minuten.
+  Uit de testlog (drie potjes op 1-1-2027, samen 49 minuten) geschat dat hij per 20 minuten zo'n 6,5 keer kan: de klap van de fakkel doodt een bandiet die er beelden voor heeft, op vlakke grond.
+  Dat is een schatting; `finKans` (zo vaak kon hij) en `finLang` in `effect` van de testlog meten het vanaf nu. Kloppen de 4 niet, stel dan `BRB_BEURT.solo` bij. Dat ook de snelle solo de wereld stilzet is een keuze van Claude.
 - Nooit twee keer in een ronde (een level van een episode telt als een ronde). De kansen zijn knikkerzakken (`ardhiKnikker`), en er wordt pas getrokken als het echt zou kunnen (`finKan`).
 - Alleen op vlakke grond (`finVlak`): op een trap zou de bandiet zweven. Alleen de klap met de fakkel, op de gewone bandiet, de chaser, de zwarte bandiet en Joyembe.
 - De film laadt tijdens het spelen, niet achter het laadscherm (`finWarm`). Is hij er nog niet, dan is het een gewone kill.
