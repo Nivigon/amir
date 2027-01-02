@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 2-1-2027 | Het spel verhuist naar Cloudflare (betaald plan); daarna gaat de repo op privé | Tom wil zijn werk niet openbaar, en de site is te groot voor GitHub Pages | `notities/cloudflare.md` |
 | 2-1-2027 | De vlammen bij de grote tempel in Kofara branden in de vuurschaal: lager, op de kolen, met de voorrand ervoor en zonder blok hout | Tom, testlog: "die vlammen moeten in de korf niet erachter", daarna "ja bouw en zet live". De maten zijn een keuze van Claude | `vhVuurTeken`, `vhSchaalRand`, notities/verfhof.md |
 | 2-1-2027 | De kooiman in de karavaan stapt echt mee in plaats van te glijden, maakt bij de stop zijn stap af en loopt met zijn kooi vrij voor de hyena's | Testlog van Tom (1-1-2027, 22:26): hij sleepte raar in de karavaan | notities/karavaan.md |
 | 2-1-2027 | Het achterhuis in de linkersteeg van Kofara heeft geen blauw geverfde plint meer, in alle maps van Kofara. De blauwe plint op een huis aan de overkant van de hof blijft voorlopig staan | Tom: een verkleuring die onlogisch voelt; het blauw lag ook over de balkjes en de kale baksteen en stopte recht op de rand van het huis | `VHA.voor`, notities/verfhof.md |
