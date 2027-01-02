@@ -59,6 +59,7 @@ Welk script draai je na welke wijziging:
 - **Het nieuwe tasscherm** (`design/tas_ui/`: `tas_basis.png`, `basis_caravan_pack.png`, `laag_*.png`, `vak.png`, `vak_goud.png`, `uitlegbord.png`, uit de Grok-bronnen in `bron/`) → `tools/tas_ui_bak.py` (pip: opencv-python-headless), daarna `gen-offline-manifest.py` zodra het spel ze gebruikt
 - **De houw van N'dondo** (`enemies/nando/beeld/k92` tot `k94`, uit u92 tot u94 en `zwaard.png`) → `tools/nando_houw.py`, daarna `gen-offline-manifest.py`
 - **Het achterste been van N'dondo** (tien beelden `a84` tot `b98`, uit `enemies/nando/bron/been/`) → `tools/nando_been.py`, daarna `gen-offline-manifest.py`
+- **De ren van N'dondo** (twintig beelden `h3` tot `h143`, uit de Grok-clip `rennen_grok_763dc4bd`) → `tools/nando_ren.py`, daarna `gen-offline-manifest.py`
 - **De kist van N'dondo** (`design/kist_nondo/`, uit de Grok-beelden in `bron/`) → `tools/kist_nondo_knip.py` (het print de maten voor `KIST.nando`), daarna `gen-offline-manifest.py`
 - **Fontein** (`design/stad/fontein.png`, uit de Grok-plaat in `design/stad/bron/fontein.webp`) → `tools/fontein_knip.py`, daarna `gen-offline-manifest.py`; een nieuwe plaat vraagt nieuwe maten in `WATER.soort.fontein`
 - **Winkelspullen, het derde vel** (`design/stad/binnen/spul_*.png`, uit `bron/spullen_vel3.png`) → `tools/spul_knip.py`, daarna `gen-offline-manifest.py`
