@@ -51,7 +51,8 @@ het spel zelf niet), de functies beginnen met `vh`. De haven (Stad 27, `notities
   pijltje. Twee keer omlaag bij de goot springt de hof in, ernaast niet (`VERFHOF.goot`, zie "De goot"). Vanuit de hof loop je vanzelf de trap op.
 - **Camera.** `vhKijk` en `vhCamKlem`: op straat iets meer toren in beeld, aan de randen stopt het beeld bij het laatste huis.
   Binnen (ook in de kelders) geldt `vhCamKlem` niet: die keek naar de plek van de camera en trok het beeld in de kelder met een sprong naar links (31-12-2026).
-- **Licht.** De knop linksboven (`vhKnopZet`, `vhLichtZet`) wisselt dag, avond en nacht. Bij avond en nacht branden de vuurschalen.
+- **Licht.** De knop linksboven (`vhKnopZet`, `vhLichtZet`) wisselt dag, avond en nacht. Bij avond en nacht branden de vuurschalen: de vlam staat op de kolen (`VERFHOF.vuur`) en
+  `vhSchaalRand` legt de voorrand van de schaal er weer overheen, zodat het vuur erin brandt (2-1-2027). De vuurmand van de haven heeft eigen maten.
 - **Laden.** De platen zijn webp (kwaliteit 92, samen 3 MB); de png's van 24 MB staan in `bron/platen/`. Verander je er een, bewaar
   hem dan daar en maak de webp opnieuw. `warmBouw` houdt het laadscherm dicht tot ze binnen zijn (Tom zag op 25-12-2026 een halve hof).
 - **De speer.** Hij valt nooit voorbij de rand (`vhSpeerRand`). In een trap staat hij steiler dan de helling (`vhSpeerHelling`), zodat de

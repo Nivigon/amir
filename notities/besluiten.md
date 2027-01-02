@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 2-1-2027 | De vlammen bij de grote tempel in Kofara branden in de vuurschaal: lager, op de kolen, met de voorrand ervoor en zonder blok hout | Tom, testlog: "die vlammen moeten in de korf niet erachter", daarna "ja bouw en zet live". De maten zijn een keuze van Claude | `vhVuurTeken`, `vhSchaalRand`, notities/verfhof.md |
 | 2-1-2027 | De brandende bandiet komt solo gemiddeld zo'n 4 keer per potje van 20 minuten, zonder vast maximum; 85% de korte, 15% de lange | Tom: de lange kwam te vaak en ging irriteren | `BRB_BEURT`, notities/brandende-bandiet.md |
 | 2-1-2027 | Een ton op een galerij staat op dezelfde vloerlijn als de vechters | Tom, testlog: hij stond lager en leek dus dichterbij, maar werd achter de vijand getekend | `tonOp`, notities/tonnen.md |
 | 2-1-2027 | Een overleefde ronde geeft in Survival 9 goud in ronde 1 tot en met 3, daarna weer 5 | Tom, testlog: vanuit een kaal level 1 altijd rond de 40 goud bij de eerste winkel. Dat The Heist en de arenarondes 5 houden is een keuze van Claude | `MPC.rondeGoudBegin`, notities/economie.md |
