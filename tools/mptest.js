@@ -102,6 +102,8 @@
 //                                        de geest van de gast en van de host, niemand staat stil (--shots map)
 //   node tools/mptest.js --ardhizien             de druppel van Ardhi bij een ander: de gast krijgt een leven terug, de host en
 //                                        de tweede gast zien de animatie naar zijn Amir (--shots map: schermafdrukken onderweg)
+//   node tools/mptest.js --schildspeer --spelers 2 --cb --kaart dye   de gast gooit een schildbandiet dood: de speer in het lijf
+//                                        is van hem en komt bij hem terug, de speren van de host blijven zoals ze waren (schMijn)
 //   node tools/mptest.js --wardzien --soorten bandiet   de krachten van het amulet (WARDK) van de gast: de host en de tweede
 //                                        gast zien ze bij zijn Amir, de host voert het gevolg uit (--shots map)
 //   node tools/mptest.js --terug --spelers 2 [--stokken gast]   terugkomen na een refresh (MP_TERUG): de gast ververst midden in de
@@ -530,6 +532,49 @@ async function neerProef(R){
   await G.page.evaluate(() => { world = -1500; ph = 0; facing = -1; });
   await wacht(600);
   await val(H, G, 'stok', 57, 'bn');
+  for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
+}
+// --schildspeer: de gast gooit een schildbandiet (schild weg) dood, terwijl de speren van de host overal kunnen zijn. De host
+// houdt precies wat hij had; de gast heeft in het lijf en erna nog steeds twee speren, en de soort van zijn worp klopt
+async function schildSpeerProef(R){
+  const [H, G] = R;
+  for (const r of R) await r.page.evaluate(() => { godMode = true; MPC.reviveNa = 999; setInterval(() => { godMode = true; }, 200); });
+  await H.page.evaluate(() => { for (const k of ['ardhireach', 'pathfinder', 'piercer', 'shieldpiercer']) mpKoop()[k] = 1; ardhiLaad(); exeLaad(); pvp.coop.fase = 'wacht'; pvp.coop.klok = 9999; });
+  await G.page.evaluate(() => { ardhiLaad(); exeLaad(); });
+  const st = r => r.page.evaluate(() => { const n = b => b || 'gewoon', bij = x => x < -1400 ? '*' : '';   // *: bij de bandiet
+    return [spearFound ? n(speerBlauw) : '', ...rugSperen.map(q => n(q.blauw)), jav ? n(jav.blauw) + bij(jav.x) : '', jav2 ? n(jav2.blauw) : '', javLost > 0 ? n(javLostBlauw) : '', ...losseSperen.map(l => n(l.blauw) + bij(l.x)), ...[...schMijn.values()].map(v => n(v.blauw) + '(lijf)')].filter(Boolean).sort().join(','); });
+  const ronde = async (naam, host, gast, dood, twee) => {
+    await G.page.evaluate(b => { mpKoop().ardhireach = b ? 1 : 0; losseSperen.length = rugSperen.length = 0; jav = jav2 = thr = null; javLost = rugTrekT = 0; spearX = spearH = null; spear = spearFound = true; speerBlauw = b; rugSperen.push({ blauw: false }); setSpearLabel(); world = -1700; ph = 0; facing = -1; }, gast);
+    await H.page.evaluate(([host, dood]) => { for (const l of MPC_LIJSTEN) l.l().length = 0; EXE.kansWorp = dood ? 0 : 1; EXE.wankelDuur = Math.min(EXE.wankelDuur, 1);
+      losseSperen.length = rugSperen.length = 0; jav = jav2 = thr = null; javLost = rugTrekT = 0; spearX = spearH = null; spear = spearFound = true; speerBlauw = 'ardhi'; rugSperen.push({ blauw: false }); setSpearLabel(); world = -1000; ph = 0; facing = 1;
+      const leg = (b, x) => { jav = { x, h: 0, vx: 0, vh: 0, dir: 1, state: 'grond', sa: 0, t: 0, wob: 0, sag: 0, los: 0, blauw: b, hit: true, dak: null }; spearX = x; spearH = 0; };
+      if (host === 'grond'){ leg('ardhi', -600); spear = spearFound = false; rugSperen.length = 0; eigenSpeerLos(-700, 1, false, 0); }
+      if (host === 'lucht'){ leg('ardhi', -600); Object.assign(jav, { state: 'vlucht', hit: false, h: 6000, vx: 10 }); spearX = spearH = null; speerBlauw = false; spearFound = spear = true; rugSperen.length = 0; }
+      const x = -1700 - 3.5 * islotA(), m = [].concat(mpcMaak({ k: 'schildman' }, x, 1, 0))[0]; m.schild = 0; m.metSchild = false; m.stil = 9; window.__m = m; clearInterval(window.__v); window.__v = setInterval(() => { if (!m.exe) m.x = x; }, 10);
+    }, [host, dood]);
+    await tot(G.page, () => schildmannen.length === 1 && canThrow(), null, 10000); await wacht(200);
+    const voor = await st(H), gVoor = await st(G);
+    const gooi = async () => { await G.page.evaluate(() => thrPress()); await wacht(450); await G.page.evaluate(() => thrRelease()); };
+    await gooi();
+    if (!await tot(H.page, () => __m.exe, null, 8000)){ meld(false, naam + ': de worp van de gast raakte niet'); return; }
+    if (twee){ await tot(G.page, () => canThrow(), null, 2500); await gooi(); }
+    await wacht(500);
+    const lijf = await st(H), gLijf = await st(G), soort = await H.page.evaluate(() => __m.exe.blauw || false);
+    const gExe = await G.page.evaluate(() => schildmannen[0] && schildmannen[0].exe && schildmannen[0].exe.van);
+    if (shots){ fs.mkdirSync(shots, { recursive: true }); for (const r of R) await r.page.screenshot({ path: path.join(shots, 'schildspeer_' + naam.replace(/\W+/g, '_') + '_' + r.wie + '.png') }); }
+    await tot(H.page, () => __m.exe.speerWeg, null, 9000); await wacht(700);
+    const na = await st(H), gNa = await st(G), kaal = t => t.replace(/\*|\(lijf\)/g, '').split(',').sort().join(',');
+    if (host !== 'lucht'){ meld(lijf === voor && na === voor, naam + ': de speren van de host blijven gelijk (' + voor + ' / ' + lijf + ' / ' + na + ')'); }
+    else meld(kaal(lijf) === kaal(voor) && kaal(na) === kaal(voor) && !na.includes('*'), naam + ': de vliegende speer van de host blijft van hem (' + voor + ' / ' + lijf + ' / ' + na + ')');
+    meld(soort === gast, naam + ': in het lijf zit de soort van de gast (' + (soort || 'gewoon') + ')');
+    meld(gLijf.includes('(lijf)') && kaal(gLijf) === kaal(gVoor), naam + ': de gast heeft er een in het lijf en houdt er twee (' + gVoor + ' / ' + gLijf + ')');
+    meld(!gNa.includes('(lijf)') && kaal(gNa) === kaal(gVoor) && gNa.includes('*'), naam + ': daarna ligt hij bij de gast op de grond (' + gNa + ')');
+  };
+  await ronde('host houdt ze', 'hand', 'ardhi', true);
+  await ronde('host op de grond', 'grond', false, true);
+  await ronde('host in de lucht', 'lucht', false, true);
+  await ronde('wankelen', 'hand', 'ardhi', false);
+  await ronde('gast gooit er twee', 'grond', 'ardhi', true, true);
   for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
 }
 // --ardhizien: de gast trekt een leven terug met zijn Ardhi-speer; de anderen zien de druppel naar zijn Amir vliegen,
@@ -5754,6 +5799,7 @@ async function elk(H, G){
   if (args.includes('--hl')){ await hlProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--islotzien')){ await islotZienProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--geestzien')){ await geestZienProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
+  if (args.includes('--schildspeer')){ await schildSpeerProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--ardhizien')){ await ardhiZienProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--wardzien')){ await wardZienProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--kooiman')){ await kooiProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
