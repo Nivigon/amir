@@ -27,7 +27,7 @@ achter het adres; de tests doen dat zelf. Live zetten: `SLQ_LIVE` op true.
 - Blijft iedereen bij haar kruik weg, dan komt ze na 9 seconden zelf onder de straat door. Ze houdt in Survival de staartzwiep van Test 2, zonder de geparkeerde dreiging.
 - Jeradi vult met de klier de hele kalebas en laat elke slok feller branden. Hij is er het volgende winkelbezoek zeker, tenzij hij in de lobby uitstaat (dan valt er geen klier).
 - Speer met een volle tas: Jeradi smeert het gif er meteen op; zijn de speren al vers vergiftigd, dan houdt hij de klier. De klier valt zeker (100%): hoe zeldzaam hij is bepaalt `slqVaak`.
-- **Voorlopig beeld**: de tand is Shani's tand in amber, de klier het zilveren hart omgekleurd. Nieuwe beelden vragen Toms ja (Grok).
+- **Beelden**: de klier is ontwerp B van Tom (2-1-2027, gebogen met schubben, `design/quests/gifklier.webp`, origineel in `design/quests/bron/`, het middelste). De tand is **voorlopig** Shani's tand in amber: Tom koos geen van de twee ontwerpen. Nieuwe beelden vragen Toms ja (Grok).
 
 ## Hoe het werkt
 - **De lobby**: `slqVaak` (0 bij 2 van de 7 winkels, 1 eens in de 8, 2 elke winkel, 3 uit), blok Shop, Visitors. De kans is een knikkerzak (`SLQ.vaak`), nooit twee keer raak achter elkaar (`slqTrek`; Tom, 2-1-2027).
