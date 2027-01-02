@@ -22,6 +22,7 @@ Wat dit is: Amir als programma voor spelers, op weg naar Steam (wens van Tom, 2-
 - De eerste keer mag hooguit 2% ontbreken (`GENOEG`), bijvoorbeeld als de site net iets nieuwer is dan de zip; een update moet helemaal kloppen.
 - Ontbreekt er toch een bestand, dan haalt hij het van de site (`vangnet`). De test zet dat uit en meldt het als FOUT.
 - De voortgang staat op de computer van de speler (`%APPDATA%/amir-sun-and-bone`), los van die in de browser.
+  Verander de naam `amir-sun-and-bone` en het adres `app://amir` dus nooit: dan raakt iedereen zijn voortgang en eigen toetsen kwijt.
 
 ## Bijwerken
 
