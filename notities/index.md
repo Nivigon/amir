@@ -17,6 +17,8 @@ uitleg (leeg betekent: de wegwijzer hiernaast is alles wat er is).
 | laadpoort: een level loopt pas als alles binnen is | `LAAD`, `laadOpen`, `laadPoort` | notities/laadpoort.md |
 | Preparing weapons: een gekocht wapen klaarzetten bij het hele team, het kaartje, de ronde die erop wacht | `WAPK`, `wapStap`, `wapKlaar`, `wapHand`, `wapHoud`, `wapKaart`, `WAPV` (de stokken alvast in huis), `tools/wapklaar_test.js`, `tools/wapklaar_meet.js` | notities/wapens.md |
 | de outfits op kleur voor het spel begint: de poort wacht erop, Try again als het vaststaat, en de teller van frames zonder outfit | `KLEURMOET`, `kleurMoet`, `kleurLater`, `KLEURMIS`, `vachtWarmTaken`, `mkWarmTaken`, `tools/kleur_test.js` | notities/laadpoort.md |
+| het spel bij Cloudflare: wat er online gaat en hoe | `wrangler.jsonc`, `tools/site_bouwen.py`, `EXTRA_PATROON`, `zet_versie`, `VERSIE_META`, `verhuis.html`, `tools/oude-link/` | notities/cloudflare.md |
+| bijgesneden sprites: de lege rand eraf, zelfde plek en scherpte, minder geheugen | `SNIJ`, `snijZoek`, `snijPad`, `snij/maten.js`, `tools/gen-snij.py`, `tools/snij_test.js`, `tools/snij_beeld_test.js` | notities/snijden.md |
 | decor als webp: het spel laadt de webp, de png is de bron, met een controle op verouderde platen | `tools/decor_webp.py`, `tintPad` | notities/assets.md |
 | lui laden per level: wat niet elk level gebruikt komt pas binnen als het nodig is | `laadLevel`, `slangLaadLevel`, `hyLaadLevel`, `dorpLaadLevel` | notities/laadpoort.md |
 | geheugen vrijgeven bij een levelwissel: wat het nieuwe level niet gebruikt gaat weer weg | `laadNodig`, `laadNieuw`, `laadVrij` | notities/laadpoort.md |
