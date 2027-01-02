@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 2-1-2027 | Sprites laden zonder hun lege rand (proef, nog niet live): even scherp, minder geheugen, voor elk wapen | Tom: de lag moet structureel weg, ook met de speer, en met behoud van kwaliteit; alleen de speerbeelden overslaan vond hij geen structurele oplossing | notities/snijden.md |
 | 2-1-2027 | De Gilded Spitter komt in Survival en Co-op alleen als iemand de quest aanneemt, zonder extra waarschuwing voor de groep | Tom: net als Joyembe kies je zelf voor de extra uitdaging en de kans op een extra beloning | notities/mfezi-quest.md |
 | 2-1-2027 | De Gilded Spitter komt standaard bij 2 van de 7 winkelbezoeken, nooit twee keer achter elkaar (vervangt: eens in de 8) | Met 1 op 8 zag bijna niemand haar twee keer in een potje | notities/mfezi-quest.md |
 | 1-1-2027 | De klier van de Gilded Spitter valt ook voor de speer (gewoon gif), stokken krijgen nog niets; komt ze vaker in een potje, dan spreekt Shani van een kolonie | Vraag van Tom; een flesje, 100% kans en de precieze zinnen zijn keuzes van Claude | notities/mfezi-quest.md |

@@ -97,6 +97,7 @@ const SHELL = [
   './manifest.webmanifest',
   './offline-assets.json',
   './ravijn/ravijn-effect.js',
+  './snij/maten.js',                // de plek van elke bijgesneden sprite (SNIJ); hoort bij de html, dus ook altijd de nieuwste
   './icons/icon-180.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -436,13 +437,18 @@ self.addEventListener('message', (event) => {
  * klein/ begint. Het spel hoeft hier dus niets over door te geven behalve welke
  * set het speelt, en een nieuwe familie in gen-klein.py werkt vanzelf mee.
  */
+// Een bijgesneden sprite (snij/, tools/gen-snij.py) staat in de lijst in plaats van zijn volle plaatje: voor de set en het
+// deel telt het pad van dat plaatje.
+const zonderSnij = (rel) => (rel.indexOf('snij/') === 0 ? rel.slice('snij/'.length) : rel);
 function voorSet(assets, set, grootOok = []) {
   if (!set) return assets;
   const klein = new Set();
-  for (const rel of assets) {
+  for (const r of assets) {
+    const rel = zonderSnij(r);
     if (rel.indexOf('klein/') === 0) klein.add(rel.slice('klein/'.length));
   }
-  return assets.filter((rel) => {
+  return assets.filter((r) => {
+    const rel = zonderSnij(r);
     const isKlein = rel.indexOf('klein/') === 0;
     if (set === 'groot') return !isKlein;
     // de kleine set: de halve versies, van de rest alles waar er geen van is, en wat het spel altijd groot vraagt
@@ -456,7 +462,8 @@ function voorDeel(manifest, deel, soorten) {
   // 'spel': alles behalve wat alleen in testlevels zit (manifest.alleenTest), voor wie geen designer is
   if (deel === 'spel') {
     const test = manifest.alleenTest || [];
-    return manifest.assets.filter((rel) => {
+    return manifest.assets.filter((r) => {
+      const rel = zonderSnij(r);
       const kaal = rel.indexOf('klein/') === 0 ? rel.slice('klein/'.length) : rel;
       return !test.some((p) => kaal.indexOf(p) === 0);
     });

@@ -15,7 +15,7 @@ if (!chromium){ console.error('offline_test: Playwright ontbreekt'); process.exi
 
 const ROOT = path.dirname(__dirname);
 const M = JSON.parse(fs.readFileSync(path.join(ROOT, 'offline-assets.json'), 'utf8'));
-const kaal = r => r.replace(/^klein\//, '');
+const zonderSnij = r => r.replace(/^snij\//, ''), kaal = r => zonderSnij(r).replace(/^klein\//, '');   // een bijgesneden sprite (snij/) telt als zijn volle plaatje
 const isTest = r => M.alleenTest.some(p => kaal(r).startsWith(p));
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.webmanifest': 'application/manifest+json' };
 let fouten = 0;
@@ -71,8 +71,8 @@ async function telling(browser, beeld, rol){
     navigator.serviceWorker.addEventListener('message', e => { if (e.data.type === 'status' && e.data.deel !== 'arena') k(e.data); });
     document.getElementById('btninstellingen').click();                 // het spel vraagt zelf de telling, met zijn eigen deel
   }), beeld);
-  const klein = new Set(M.assets.filter(r => r.startsWith('klein/')).map(kaal));
-  const lijst = M.assets.filter(r => (beeld === 'groot' ? !r.startsWith('klein/') : r.startsWith('klein/') || !klein.has(r) || M.grootOok.some(q => r.startsWith(q))) && (rol === 'designer' || !isTest(r)));
+  const klein = new Set(M.assets.map(zonderSnij).filter(r => r.startsWith('klein/')).map(kaal));
+  const lijst = M.assets.map(zonderSnij).filter(r => (beeld === 'groot' ? !r.startsWith('klein/') : r.startsWith('klein/') || !klein.has(r) || M.grootOok.some(q => r.startsWith(q))) && (rol === 'designer' || !isTest(r)));
   const tekst = await p.evaluate(() => document.getElementById('offnote').textContent);
   meld(s.total === lijst.length && s.deel === (rol === 'designer' ? null : 'spel'), `${beeld}, ${rol}: ${s.total} bestanden, ${(s.bytes / 1048576).toFixed(0)} MB (verwacht ${lijst.length}); "${tekst.slice(0, 60)}..."`);
   await c.close();
