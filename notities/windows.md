@@ -21,8 +21,8 @@ Wat dit is: Amir als programma voor spelers, op weg naar Steam (wens van Tom, 2-
   Windows heel lang. Wat van de site komt gaat om dezelfde reden in een bestand, `spel/bij.bin` in de map van de speler. Meegenomen: de lijst van het spel (`offline-assets.json`) zonder `ALLEEN_TEST`, met de bijgesneden sprites.
 - De eerste keer mag hooguit 2% ontbreken (`GENOEG`), bijvoorbeeld als de site net iets nieuwer is dan de zip; een update moet helemaal kloppen.
 - Ontbreekt er toch een bestand, dan haalt hij het van de site (`vangnet`). De test zet dat uit en meldt het als FOUT.
-- De voortgang staat op de computer van de speler (`%APPDATA%/amir-sun-and-bone`), los van die in de browser.
-  Verander de naam `amir-sun-and-bone` en het adres `app://amir` dus nooit: dan raakt iedereen zijn voortgang en eigen toetsen kwijt.
+- De voortgang staat op de computer van de speler (`%APPDATA%/Amir Sun and Bone`), los van die in de browser.
+  Die map heet naar `productName` in `windows/package.json`. Verander die naam en het adres `app://amir` dus nooit: dan raakt iedereen zijn voortgang en eigen toetsen kwijt.
 
 ## Bijwerken
 
