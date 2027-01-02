@@ -310,7 +310,7 @@ async function vogels(){
   const op4 = await staan(); zeg(op4.every(v => HAVENPLEK.some(q => Math.abs(q[0] - v.a) <= q[2] && Math.abs(q[1] - v.y) < 0.02)), 'elke vogel op zijn plek');
   await p.evaluate(() => { koeS.plan = [KOE.plek.haven[2]]; koeS.vogels = [koeNieuw(KOE.plek.haven[2], nowScale())]; }); await g.zet(14.2, 2.148, 1); await p.waitForTimeout(700);
   await K.down('ArrowRight'); await op(() => vhA(world) + HAVEN.nul > 16.2); await K.up('ArrowRight'); zeg((await staan()).filter(v => v.f === 'rust').length === 1, 'hij blijft op zijn meerpaal als Amir langs loopt');
-  await K.press('Space', { delay: 60 }); zeg(await op(() => !koeS.vogels.some(B => B.fase === 'rust')), 'een klap ernaast: hij vliegt weg');
+  await K.press('f', { delay: 60 }); zeg(await op(() => !koeS.vogels.some(B => B.fase === 'rust')), 'een klap ernaast: hij vliegt weg');
   await p.evaluate(() => { koeS.leegT = KOE.terug; }); await g.zet(5, 0.21, 1); zeg(await op(() => koeS.vogels.length >= 3, null, 4000), 'later zitten er weer een paar', await staan());
   await p.evaluate(() => vhLichtZet(2)); zeg(await op(() => !koeS || !koeS.vogels.length), "'s nachts geen vogels");
   // een ander level houdt zijn okeren platen

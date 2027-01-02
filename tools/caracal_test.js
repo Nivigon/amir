@@ -131,7 +131,7 @@ const srv = http.createServer((q, r) => {
       }
       // de echte speer, en een treffer in de lucht
       await zet(); await p.evaluate(a => { godMode = true; const s = carLijst[0]; s.x = world - 1.1 * a; s.wakker = true; M.sprong.length = 0; window.EIGEN = 1; s.state = 'open'; s.openT = 4000; carZet(s, 'dreig', 0); facing = -1; }, a);
-      for (const f of [1, -1]){ await p.evaluate(f => { facing = f; }, f); await p.keyboard.press('Space'); await wacht(700); } meld(await p.evaluate(() => !carLijst[0] || carLijst[0].hp < 2), 'de speer van Amir raakt hem');
+      for (const f of [1, -1]){ await p.evaluate(f => { facing = f; }, f); await p.keyboard.press('f'); await wacht(700); } meld(await p.evaluate(() => !carLijst[0] || carLijst[0].hp < 2), 'de speer van Amir raakt hem');
       await zet(); await tot(() => carLijst[0].state === 'sprong' && carLijst[0].frame === 8, 12000); await p.evaluate(() => { carLijst[0].inv = 0; hitCaracal(carLijst[0]); }); meld(await p.evaluate(() => carLijst[0].state === 'sprong'), 'in de lucht geraakt: hij landt eerst'); meld(await tot(() => carLijst[0].state === 'raak', 2000), 'en krimpt dan in elkaar'); await wacht(200); await foto('raak');
       await p.evaluate(() => { carLijst[0].inv = 0; hitCaracal(carLijst[0]); }); await wacht(900); await foto('dood'); meld(await tot(() => !carLijst.length, 6000), 'dood en weg'); await uitslag('vecht');
     }
@@ -158,7 +158,7 @@ const srv = http.createServer((q, r) => {
           if (lives < 3 && !dead){ window.KWIJT = (window.KWIJT || 0) + 3 - lives; lives = 3; }   // hij is geen goede speler: levens terug, wel tellen
           return { x: world, d, st: w && (w.state || w.fase), wv: !!w && wvLijst.includes(w), uit: won, dead }; });
         if (q.uit || q.dead) break;
-        let l = true, r = false; if (Math.abs(q.d) < 1.5){ l = q.d < -1.15; r = false; if (['sprong', 'tell', 'steek'].includes(q.st) && Math.abs(q.d) < 1.45){ l = q.d > 0; r = q.d < 0; } else if (Math.abs(q.d) < 1.45){ const f = q.d < 0 ? -1 : 1; await p.evaluate(f => { facing = f; }, f); await p.keyboard.press('Space'); } }
+        let l = true, r = false; if (Math.abs(q.d) < 1.5){ l = q.d < -1.15; r = false; if (['sprong', 'tell', 'steek'].includes(q.st) && Math.abs(q.d) < 1.45){ l = q.d > 0; r = q.d < 0; } else if (Math.abs(q.d) < 1.45){ const f = q.d < 0 ? -1 : 1; await p.evaluate(f => { facing = f; }, f); await p.keyboard.press('f'); } }
         if (l !== links){ await toets('ArrowLeft', l); links = l; } if (r !== rechts){ await toets('ArrowRight', r); rechts = r; } await wacht(40);
       }
       const e = await p.evaluate(() => ({ x: Math.round(world), dead, won, kwijt: window.KWIJT || 0, over: carLijst.length + kwLijst.length + wvLijst.length })); await foto('eind'); console.log('     ', JSON.stringify(e), Math.round((Date.now() - t0) / 1000) + ' s');

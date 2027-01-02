@@ -30,7 +30,7 @@ srv.listen(0, '127.0.0.1', async () => {
       const x = await ev(() => snakes[0].x);
       await loop('ArrowRight', () => Math.abs(world - snakes[0].x) < 1.6 * CHAR_H * nowScale());
       kijk(Math.abs(await ev(() => snakes[0].x) - x) < 5, 'hij ligt nog waar hij lag');
-      for (let i = 0; i < 20 && await ev(() => snakes.some(s => s.state !== 'dying')); i++){ await ev(() => { facing = snakes[0].x > world ? 1 : -1; if (Math.abs(snakes[0].x - world) > 1.1 * CHAR_H * nowScale()) world += facing * 30; }); await p.keyboard.press(' '); await wacht(400); }
+      for (let i = 0; i < 20 && await ev(() => snakes.some(s => s.state !== 'dying')); i++){ await ev(() => { facing = snakes[0].x > world ? 1 : -1; if (Math.abs(snakes[0].x - world) > 1.1 * CHAR_H * nowScale()) world += facing * 30; }); await p.keyboard.press('f'); await wacht(400); }
       await wacht(600); kijk((await Q()).stap === 1 && await ev(() => losTassen.some(t => t.d && t.d.ding === 'slangtand')), 'de slang is dood en laat zijn tand vallen', await Q());
       await ev(() => { world = losTassen.find(t => t.d.ding === 'slangtand').x; }); await wacht(300); await druk('e'); await wacht(300);
       kijk((await Q()).fase === 'klaar' && await ev(() => buitHeb('slangtand') && invGebruikt() === 0 && invVast('slangtand')), 'tand gepakt: kost geen plek en is niet weg te gooien', await Q());

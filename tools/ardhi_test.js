@@ -81,7 +81,7 @@ const srv = http.createServer((q, r) => {
   await page.waitForTimeout(2500);
   ok('de stokken zijn Ardhi\'s Grip', await page.evaluate(() => stokSkinNu() === 'ardhi' && stokHoutNu() === 4));
   await schiet('stokken');
-  await page.keyboard.press('Space'); await page.waitForTimeout(250); await schiet('stokslag');
+  await page.keyboard.press('f'); await page.waitForTimeout(250); await schiet('stokslag');
   await page.waitForTimeout(800);
   console.log(fouten.size ? [...fouten].join('\n') : 'geen fouten in de console');
   console.log(fout ? fout + ' FOUT' : 'alles OK');

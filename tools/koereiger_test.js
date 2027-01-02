@@ -138,7 +138,7 @@ async function film(p){
   });
   await p.waitForTimeout(200); await p.addStyleTag({ content: '*{transition:none!important}' });
   for (let i = 0; i < 130; i++){
-    if (boom && i === 40) await p.keyboard.down('Space'); if (boom && i === 43) await p.keyboard.up('Space');
+    if (boom && i === 40) await p.keyboard.down('f'); if (boom && i === 43) await p.keyboard.up('f');
     if (!boom && i === 20){ await p.keyboard.down('Shift'); await p.keyboard.down('ArrowLeft'); }
     if (!boom && i === 85){ await p.keyboard.up('ArrowLeft'); await p.keyboard.up('Shift'); }
     await p.evaluate(i => { __i = i; __stap(); }, i);

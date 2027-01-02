@@ -66,7 +66,7 @@ async function kraan(){
   const g = await start(), { K, p } = g;
   await g.zet(12.23, 0, 1); await p.waitForTimeout(300);
   await p.evaluate(() => { const P = SPOST.tijd; P.dicht = 4; P.rust = 3; const s = spVijand('bandiet', 'rechts'); s.x = spX(18.3); });
-  await K.press('Space', { delay: 70 }); const raak = await g.op(() => SP.fase !== 'boven', null, 2000); zeg(raak, 'een steek tegen de hendel zet de kraan aan');
+  await K.press('f', { delay: 70 }); const raak = await g.op(() => SP.fase !== 'boven', null, 2000); zeg(raak, 'een steek tegen de hendel zet de kraan aan');
   if (!raak) await p.evaluate(() => spHendelOm());
   zeg(await g.op(() => SP.fase === 'dicht', null, 3000), 'de lading staat op de steiger');
   await K.down('ArrowRight'); await p.waitForTimeout(1200); await K.press('ArrowUp', { delay: 80 }); await p.waitForTimeout(900); await K.up('ArrowRight'); const w = await g.waar(); zeg(w.a < 13.35, 'Amir komt er niet door of overheen', w);
