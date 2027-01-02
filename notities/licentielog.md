@@ -240,6 +240,9 @@ hetzelfde voor beelden die in het spel komen. Begonnen op 19-12-2026 (besluit va
 | 01-01-2027 | Grok Imagine (afbeelding) | De kloof: de poort, de stenen deur met de zon en de toren | in `design/stad/kloof/wereld_2.webp` en `hek.webp`, origineel in `design/stad/kloof/bron/` | ad30240f-9834-4dfc-bcfd-a6b5dae17aad (oudtoren_grok) | Claude in Toms Grok |
 | 01-01-2027 | Grok Imagine (afbeelding) | De kloof: het balkon met de deur in de rotswand | in `design/stad/kloof/wereld_3.webp` en `wereld_4.webp`, origineel in `design/stad/kloof/bron/` | 9056790d-b48b-4286-95ee-de2efd2ad4fd (balkon_grok) | Claude in Toms Grok |
 | 01-01-2027 | Grok Imagine (afbeelding) | De kloof: de losse boomstam voor de bandietenpas | in `design/stad/kloof/wereld_5.webp`, origineel in `design/stad/kloof/bron/` | 9bd5a8f1-4898-4c84-90cb-f50bd85054a4 (boom_grok) | Claude in Toms Grok |
+| 02-01-2027 | Grok Imagine (video) | Jalusi bekijkt een steen (kelder van Kofara) | `enemies/jasusi/steen/`, origineel `enemies/jasusi/bron/steen_clip_grok_da800bbc-356f-425f-ab3c-e99df847b61a.mp4` | da800bbc-356f-425f-ab3c-e99df847b61a, startbeeld en eindbeeld `buit` 0 | Claude in Toms Grok |
+| 02-01-2027 | Grok Imagine (video) | Jalusi keurt een munt tegen het licht (kelder van Kofara) | `enemies/jasusi/keur/`, origineel `enemies/jasusi/bron/keur_clip_grok_634b5ddb-c63f-4474-b55e-4f3b4f7c16a4.mp4` | 634b5ddb-c63f-4474-b55e-4f3b4f7c16a4, startbeeld en eindbeeld `buit` 0 | Claude in Toms Grok |
+| 02-01-2027 | Grok Imagine (video) | Jalusi schikt de spullen op zijn tafel (kelder van Kofara) | `enemies/jasusi/schik/`, origineel `enemies/jasusi/bron/schik_clip_grok_9895248a-8dd7-4309-a11a-d83778904e2f.mp4` | 9895248a-8dd7-4309-a11a-d83778904e2f, startbeeld en eindbeeld `buit` 0 | Claude in Toms Grok |
 
 ## Van voor 19-12-2026 (na te lopen)
 

@@ -135,8 +135,12 @@ Controleren: `node tools/verfhof_test.js` (ruim een minuut), en `foto <map>` era
   **Zijn winkel** (`vhpWinkel`, `vhpWinkelStap`): Open shop doet zijn gewone mantel open (`KM`), ook buiten Co-op (`kiv.poort`). De voorraad komt uit `kivVoorraad` en blijft
   zijn hele bezoek gelijk (`P.waar`); hij verkoopt je een ding. `kiv` staat alleen aan zolang de mantel open is of dichtgaat. In Stad 29 is er geen goud, dus alles kost 0.
   In het echte spel is het zijn gewone winkel: de echte `kiv` met `kiv.poort` (en `kiv.mantel` zolang hij open is), met de voorraad van de host.
-- **De ronde** (`vhnPlan` legt hem een keer vast, `vhnStap` speelt hem af): Jalusi staat rustig aan tafel (`vhnBuit`, `VHN_LACH`: hij ademt, en lacht om de 9 tot 15 s een keer), pakt zijn mand, koopt iets van Kivuli (die gooit de munt op en wuift hem weg),
-  probeert het bij Jeradi en loopt terug. Daarna 22 tot 40 s rust (`VHN.rust`). Zolang iemand in gesprek is (`vhnBezig`) kan Amir niet met hem praten.
+- **Aan tafel** (`vhnTafel`, `VHN.jalusi.tafel` en `rommel`, 2-1-2027): Jalusi ademt rustig, en om de beurt bekijkt hij een steen (`steen`), lacht hij (`lach`, de set `buit`), keurt hij een munt tegen
+  het licht (`keur`) en schikt hij zijn spullen (`schik`). Alles begint en eindigt op `buit` 0. Wat hij doet volgt uit de klok van het bezoek, dus samen ziet iedereen hetzelfde, en het
+  past altijd in de tijd voor hij wegloopt. Zijn naam hangt hoger als zijn hand omhoog gaat (`naam`). De beelden zijn bijgesneden (220 bij 400) om geheugen te sparen.
+- **De rondes** (`vhnPlan` legt ze een keer vast, `vhnStap` speelt ze af), om en om. Oneven: hij pakt zijn schaal, koopt iets van Kivuli (die gooit de munt op en wuift hem weg),
+  probeert het bij Jeradi en loopt terug. Even (`vhnPlan(true)`, `VHN.jalusi.uit`): hij pakt zijn schaal, kijkt om zich heen, loopt de trap op en het beeld uit, blijft 11 s weg en komt terug.
+  Boven in de hof verschijnt hij dan niet. Voor de eerste ronde 9 s, daarna 22 tot 40 s aan tafel (`VHN.rust`). Zolang iemand in gesprek is (`vhnBezig`) kan Amir niet met hem praten.
 - **De rat** (`vhnRat`): zeven routes, ook vooraan langs en door het valhek; achter het hek zie je alleen oogjes.
 - **Stemmen** staan in `sounds/kelder/`, de volle opnames in `bron/` daarnaast. Het laatste wolkje van Jalusi ("...aren't we?") is klein en trilt.
 - **Schoen.** In `enemies/jasusi/loop` is de achterste schoen in zeven beelden grijsgroen; `loop_kelder/` heeft die beelden hersteld en wordt alleen hier gebruikt.

@@ -21,7 +21,7 @@ Een spion die zich voordoet als vriendelijke dadelverkoper.
 - **Wat hij doet:** stiekem friemelen aan tonnen en poorten, een keer lachen en verdwijnen. Hij kan elke burger blijken te zijn, of zich ergens
   onder zijn doek verstopt houden. Vechten kan hij nauwelijks: een dolksteek, een leven.
 - **Met anderen:** Kivuli ziet hem als klant zonder respect en wuift hem weg. Jeradi intimideert hem.
-- **In de kelder van Kofara:** roddelen, handelen, gemeen kijken, een beetje lachen. Geen dadels uitdelen.
+- **In de kelder van Kofara:** roddelen, handelen, gemeen kijken, een beetje lachen. Geen dadels uitdelen. Alleen aan tafel keurt hij een steen of een munt en schikt hij zijn spullen; soms kijkt hij om zich heen en glipt hij met zijn schaal de trap op.
 - **Stem:** dun, schor, Egyptisch accent ("ze gate"). ElevenLabs, SPY DATES.
 - **Beweging:** kleine, rustige handen, keurend als een handelaar, af en toe een blik of iemand meekijkt. Nooit druk of trillend.
 - **Nog open:** of hij te huur is en niemand trouw.

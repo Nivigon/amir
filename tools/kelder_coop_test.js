@@ -1,7 +1,7 @@
 // Wie is waar in The Dye Court (VHB): Survival solo op The Dye Yard (of --toren: The Broken Tower). De verdeling uit de zakken, en elk plan een keer neergezet: wie staat waar,
 // klinken de goede regels, kun je kopen terwijl ze praten, spreekt Jeradi in de hof burgers aan, en de poort met de echte winkel van Kivuli.
 //
-//   node tools/kelder_coop_test.js [deel] [map]    deel: zak, kelder, fakkel, hof, boven, poort of alles; map: daar komen schermbeelden van 1920x1080 in
+//   node tools/kelder_coop_test.js [deel] [map]    deel: zak, kelder, tafel, fakkel, hof, boven, poort of alles; map: daar komen schermbeelden van 1920x1080 in
 const fs = require('fs'), path = require('path'), http = require('http'), { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..'), A = process.argv.slice(2).filter(a => !a.startsWith('--')), deel = A[0] || 'alles', map = A[1], toren = process.argv.includes('--toren');
 const T = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.mp3': 'audio/mpeg' };
@@ -48,6 +48,17 @@ let mis = 0; const zeg = (ok, naam, uit) => { if (!ok) mis++; console.log((ok ? 
     await p.evaluate(() => { plan({ j: 'kelder' }); zet(9, 'kelder'); }); const x0 = await p.evaluate(() => jer.x); zeg(await tot(() => jer.act === 'wandel', null, 30000), 'Jeradi alleen in de kelder drentelt heen en weer'); await p.waitForTimeout(2500);
     zeg(await p.evaluate(() => vhkA(jer.x) > 4.2 && vhkA(jer.x) < 6.7), 'en blijft bij de vaten', await p.evaluate(() => +vhkA(jer.x).toFixed(2)));
     if (map) for (const u of [1, 2, 0]){ await p.evaluate(u => { if (u === 1){ plan({ k: 1, j: 'kelder', l: 'kelder' }); zet(9.6, 'kelder'); } vhLicht = u; }, u); await p.waitForTimeout(3500); await schiet('licht_' + u); }
+  }
+  if (doe('tafel')){                                   // Jalusi aan zijn tafel: wat hij doet, en om de andere keer met zijn schaal de trap op en weer terug
+    await p.evaluate(() => { plan({ j: 'kelder', l: 'kelder', r: [22, 30, 40] }); zet(10.6, 'kelder'); });
+    zeg(await tot(() => vhnS.jal && vhb.s > 0 && vhnIms && Object.keys(VHN.jalusi.sets).every(k => vhnIms[k].every(imgReady)), null, 60000), 'de beelden zijn er');
+    const r = await p.evaluate(() => { const A = vhnPlan(false).T, B = vhnPlan(true).T, zien = [new Set(), new Set()], fout = []; let weg = 0, schaal = 0, top = 9, v = null, sprong = 0;
+      for (let s = 0; s < 9 + A + 22 + B + 30; s += 0.04){ vhb.s = s; vhb.nu = 0; vhnStap(0); const J = vhnS.jal; if (J.tafel) zien[vhnS.beurt && 1].add(J.set); if (J.set === 'weg') weg += 0.04; else if (!vhnIms[J.set][J.i]) fout.push(J.set + J.i);
+        if (J.trap){ top = Math.min(top, J.y); if (J.set === 'loop') schaal++; } if (v) sprong = Math.max(sprong, Math.hypot(J.x - v.x, J.y - v.y)); v = J; }
+      return { eerst: [...zien[0]], later: [...zien[1]].sort(), weg: +weg.toFixed(1), schaal, top: +top.toFixed(2), sprong: +sprong.toFixed(3), fout }; });
+    zeg(r.eerst.includes('steen') && ['buit', 'keur', 'schik', 'steen'].every(k => r.later.includes(k)), 'hij rommelt om de beurt met zijn spullen', [r.eerst, r.later]);
+    zeg(Math.abs(r.weg - 11) < 0.2 && r.schaal > 100 && r.top < 4.3, 'met zijn schaal de trap op, even weg en weer terug', r); zeg(r.sprong < 0.06 && !r.fout.length, 'zonder sprongen, elk beeld bestaat');
+    zeg(await p.evaluate(() => { for (let b = 0; b < 4; b++) for (const d of [9, 22, 30, 40]) if (vhnTafel(b, d - 0.01, d)) return false; return true; }), 'hij is altijd klaar voor hij wegloopt');
   }
   if (doe('fakkel')){                                  // de fakkel in de hoek links van de traliedeur (VHN.hoek)
     const E = () => { const e = binnenEBij(playerX()); return e && e.soort; }, hoek = () => level.fakkels.filter(f => f.sinds).length;
