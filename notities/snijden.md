@@ -36,3 +36,6 @@ geheugen scheelt (`DEEL`, `LOONT`). Een klein plaatje dat hetzelfde bestand is a
 
 Wie alles voor offline gedownload had, raakt bij de eerste keer online de volle plaatjes kwijt (ze staan niet meer in de lijst) en moet
 de download opnieuw doen: ongeveer 550 MB voor de grote set.
+
+`snij/` (575 MB, 18.000 bestanden) staat bewust niet in de repo. Bij Cloudflare maakt de bouwstap hem met
+`python3 tools/gen-offline-manifest.py` (ongeveer 3,5 minuut vanaf nul, Pillow nodig). Zonder `snij/` laadt het spel vanzelf de volle plaatjes.
