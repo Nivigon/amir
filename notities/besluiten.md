@@ -5,6 +5,9 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 2-1-2027 | Five Lives: de camera volgt de regels van Ishmul, ook in de hoogte en links tot voorbij de grens (vervangt: beneden staat het beeld stil). Alleen het plafond is een grens | Tom: "We moeten gewoon met diezelfde regels omgaan zoals met Ishmael, alleen dat plafond is anders". De stenen muur en de gang links zijn een keuze van Claude | notities/fivelives.md |
+| 2-1-2027 | Five Lives: elke vijand loopt eerst het beeld in, valt dan pas aan en blijft daarna binnen de grens van Amir | N'dondo gooide en sloeg van net buiten beeld; Tom: "datzelfde geldt natuurlijk voor Reinier of voor anderen" | notities/fivelives.md |
+| 2-1-2027 | De platen van Five Lives worden niet meer verkleind gebakken (216 px per Amir) | Tom: even scherp als Ishmul, zonder lag | notities/fivelives.md |
 | 2-1-2027 | De kooiman en elke elite (Reinier, N'dondo, Joyembe met zijn wachten, de elite-garde) vallen in Survival en Co-op de eerste seconde na hun verschijnen niet aan. Door een verse kooiman loop je niet heen, maar je rolt er wel doorheen zonder schade | Tom rende door een kooiman die net verscheen; Reinier had helemaal geen rust. De seconde, het lijf dat ook in zijn eerste aanloop geen pijn doet en de elite-garde erbij zijn keuzes van Claude | notities/kooiman-bang.md |
 | 2-1-2027 | De Gilded Spitter komt in Survival en Co-op alleen als iemand de quest aanneemt, zonder extra waarschuwing voor de groep | Tom: net als Joyembe kies je zelf voor de extra uitdaging en de kans op een extra beloning | notities/mfezi-quest.md |
 | 2-1-2027 | De Gilded Spitter komt standaard bij 2 van de 7 winkelbezoeken, nooit twee keer achter elkaar (vervangt: eens in de 8) | Met 1 op 8 zag bijna niemand haar twee keer in een potje | notities/mfezi-quest.md |

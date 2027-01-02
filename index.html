@@ -76826,11 +76826,11 @@ function stadVoet(m){ return vhAan() && vhA(m.x) > VERFHOF.grens ? vhStraatH() +
 // door het luik naar beneden, en in een gevecht uit de kuil omhoog met bandieten erop. Alle maten staan in Amir: x vanaf het midden van
 // de linker boog, y omlaag vanaf de straat beneden, en hoogtes h vanaf de looplijn beneden. Het level geeft alleen fiveLives.x. Uitleg: notities/fivelives.md
 const FL_1 = {
-  dir: 'design/stad/fivelives/', px: 184, voet: 0.17,          // px: plaatpixels per Amir; voet: de looplijn ligt zoveel onder de achterrand van de straat
+  dir: 'design/stad/fivelives/', px: 184, pxLos: 184, voet: 0.17,          // px: plaatpixels per Amir, pxLos: die van luik, takel, juk en touw; voet: de looplijn ligt zoveel onder de achterrand van de straat
   l: -2.25, r: 20, onderTop: -6.02, straatR: 24.3, straatTop: -11.55,   // de randen van de platen
   rand: [-2.0, 19.75], randStraat: [-2.0, 23.2],                // tot hier loopt Amir, beneden en boven
   dek: 6.22, kuil: [9.02, 10.98], schacht: [9.28, 10.72], diep: -2.42,  // de straat, de kuil met het luik, de schacht, en hoe diep de takel zakt
-  kijk: { laag: -0.34, hoog: 6.03, van: 3.5, boven: 2.1 },                  // de camera (Amir): beneden staat hij stil, en boven van gaat hij mee naar de straat
+  kijk: { hoog: 6.03, van: 3.5, plafond: 5.34, top: 6 },                  // de camera (Amir): hij volgt de vloer zoals in Ishmul, met plafond als bovenkant van het beeld (op een hoog scherm tot top, de rand van de plaat), en boven van gaat hij mee naar de straat
   vast: [[4.47, 8.93, 3.12], [11.07, 16.18, 3.12], [0.3, 4.66, 1.65], [16.36, 19.6, 1.65]],   // de galerijen en de daken: ook voor vijanden
   dun: [[4.58, 5.58, 1.07], [5.56, 6.34, 0.52], [2.95, 4.05, 2.35], [14.85, 15.17, 0.53], [15.17, 16.2, 1.07], [16.38, 17.46, 2.35]],   // de opstapjes: Amir en de chaser
   klim: { l: [[5.56, 6.34, 0.52], [4.58, 5.58, 1.07], [0.3, 4.66, 1.65], [2.95, 4.05, 2.35], [4.47, 8.93, 3.12]], r: [[14.85, 15.17, 0.53], [15.17, 16.2, 1.07], [16.36, 19.6, 1.65], [16.38, 17.46, 2.35], [11.07, 16.18, 3.12]] },   // de weg naar boven per kant, voor de chaser
@@ -76841,6 +76841,7 @@ const FL_1 = {
     gordijnL: { a: 3.5, h: 0, gat: [3.2, 3.81, -1.06, 0.02] }, huis: { a: 14.0, h: 0, gat: [13.75, 14.25, -0.99, 0] }, gordijnR: { a: 17.48, h: 0, gat: [17.16, 17.81, -1.06, 0.02] },
     bovenL: { a: 5.67, h: 3.12, gat: [5.36, 5.99, -3.96, -3.13] }, bovenR: { a: 15.05, h: 3.12, gat: [14.73, 15.38, -3.96, -3.13] }
   },
+  binnen: 0.35,                                                 // zo lang (s) na het beeld in lopen valt een vijand nog niet aan (flKlem)
   uit: 0.8,                                                     // zo lang (s) ligt het donker nog over wie uit een deur stapt
   kooi: 18.9, kooiVul: 6,
   rondes: [ ['bandiet', 'bandiet', 'takel'], ['bandiet', 'chaser', 'takel', 'hyena'], ['schildman', 'kruisboogbandiet', 'takel', 'chaser'],
@@ -76856,12 +76857,13 @@ const FL_1 = {
 // Plan 2 (Stad 38), na Toms eerste rondgang: twee gewone huizen, je staat achter de kantelen (kantel: die strook gaat over wie op het dak staat), de
 // galerijen alleen in het midden, rechts een strook vrije straat naast het huis, een kist in plaats van de ton, en links een nis met de kelderdeur
 const FL_2 = { ...FL_1,
-  platen: 'ronde2/', l: -2.85, r: 20.42, rand: [-2.55, 20.12], randStraat: [-2.55, 23.2],
+  platen: 'ronde2/', px: 216, links: -9.55,                     // op ware grootte gebakken (plaat11.py). links: zo ver kijkt de camera beneden door, over de muur links (muur.webp, vanaf muur)
+  muur: -9.6, l: -2.85, r: 20.42, rand: [-2.55, 20.12], randStraat: [-2.55, 23.2],
   vast: [[4.42, 8.93, 3.12], [11.07, 15.75, 3.12], [0.3, 4.66, 1.65], [16.33, 19.86, 1.65]],   // tot de muur zelf, niet tot de balkkoppen: anders hangt er vuur naast het huis
   dun: [[4.72, 6.38, 0.51], [4.73, 5.57, 0.91], [2.95, 4.05, 2.35], [14.83, 16.49, 0.51], [15.64, 16.48, 0.91], [16.35, 17.43, 2.35]],   // twee gelijke kisten zijn samen een laag, de balen erachterop de trede erboven
   klim: { l: [[4.72, 6.38, 0.51], [4.73, 5.57, 0.91], [0.3, 4.66, 1.65], [2.95, 4.05, 2.35], [4.42, 8.93, 3.12]], r: [[14.83, 16.49, 0.51], [15.64, 16.48, 0.91], [16.33, 19.86, 1.65], [16.35, 17.43, 2.35], [11.07, 15.75, 3.12]] },
   fakkels: [[-0.52, -0.43], [1.66, -0.5], [7.58, -1.48], [12.68, -1.48], [16.58, -2.38]],   // het plaatje is breder dan de fakkel: de vlam zelf zit 0,13 links van x
-  in: { ...FL_1.in, links: { a: -3.5, h: 0 }, rechts: { a: 21.07, h: 0 }, huis: { a: 14.45, h: 0, gat: [14.2, 14.7, -0.99, 0] }, bovenR: { a: 14.6, h: 3.12, gat: [14.28, 14.93, -3.96, -3.13] },
+  in: { ...FL_1.in, links: { a: -3.95, h: 0, gat: [-4.7, -3.2, -1.78, 0.02, '#0b0908'] }, rechts: { a: 21.07, h: 0 }, huis: { a: 14.45, h: 0, gat: [14.2, 14.7, -0.99, 0] }, bovenR: { a: 14.6, h: 3.12, gat: [14.28, 14.93, -3.96, -3.13] },
     doekL: { a: 1.65, h: 1.65, doek: [1.1, 1.65, 2.2] }, doekR: { a: 18.7, h: 1.65, doek: [18.3, 18.7, 19.1] } },   // achter het rode en het blauwe doek klimmen ze het dak op (flDoekStap); doek: de plekken
   rek: 12.9, tonnen: [[-1.3], [2.35], [7.6], [13], [19.95], [1.2, 1.65], [6.9, 3.12], [12.2, 3.12]],   // Survival: het speerrek, en waar een ton kan staan (x en het dak)
   over: [15.75, 16.75, 1.65],                                 // de spleet tussen de rechtergalerij en het dak ernaast: rand, landing, hoogte
@@ -76879,8 +76881,8 @@ function flLaadLevel(lv){
     for (let i = 1; i <= 16; i++) flImgs.vlam.push(loadAny(['design/fakkel/frame_' + pad2(i) + '.png']));
     for (const q of FL.volk) if (!flImgs.volk[q.d]) flImgs.volk[q.d] = Array.from({ length: q.n }, (_, i) => loadAny(['karakters/' + q.d + pad2(i + (q.van || 0)) + '.png']));
   }
-  if (!FL.beeld) FL.beeld = Object.fromEntries(['straat', 'onder', ...(FL.kantel || []).map(k => k[0]), ...Object.keys(FL.doeken || {})].map(n => [n, loadAny([FL.dir + (FL.platen || '') + n + '.webp'])]));
-  flImgs.straat = null; flImgs.onder = null; flImgs.kantelL = null; flImgs.kantelR = null; Object.assign(flImgs, FL.beeld);
+  if (!FL.beeld) FL.beeld = Object.fromEntries(['straat', 'onder', ...(FL.muur ? ['muur'] : []), ...(FL.kantel || []).map(k => k[0]), ...Object.keys(FL.doeken || {})].map(n => [n, loadAny([FL.dir + (FL.platen || '') + n + '.webp'])]));
+  flImgs.straat = null; flImgs.onder = null; flImgs.muur = null; flImgs.kantelL = null; flImgs.kantelR = null; Object.assign(flImgs, FL.beeld);
   hvVijLaad(); hyLoad();
 }
 function flAan(){ return !!(level && level.fiveLives && flImgs && !sandbox) && Math.abs(world - level.fiveLives.x) < 9000; }   // ver weg liggen de winkelkamers (Survival)
@@ -76972,7 +76974,7 @@ function flZet(k, a, h){
   const x = flX(a), o = mpcMaak(k, x, x > world ? 1 : -1, h * CHAR_H); if (!o) return []; mpcNaMaak(o, k, null); return Array.isArray(o) ? o : [o];
 }
 // Amir blijft op de takel staan terwijl er beneden iemand wacht: dan komen ze van de zijkanten
-function flOmleiden(rij){ (rij || []).forEach((k, i) => { const I = FL.in[i % 2 ? 'links' : 'rechts']; flZet(k, I.a, 0); }); }
+function flOmleiden(rij){ (rij || []).forEach((k, i) => { const I = FL.in[i % 2 ? 'links' : 'rechts']; flZet(k, I.a, 0); if (I.gat) flDonker.push({ gat: I.gat, t: FL.uit }); }); }
 // ---- vijanden ----
 function flMaak(k, a, h){
   const x = flX(a), side = x < playerX() ? -1 : 1; let s;
@@ -77053,11 +77055,32 @@ function flAfKant(s){
 }
 // een schutter wijkt niet verder dan waar Amir kan komen, en niemand raakt ver buiten beeld
 function flBuiten(s, nx){ if (!flAan()) return false; const a = flA(nx), d = Math.sign(nx - s.x); return d < 0 && a < FL.rand[0] || d > 0 && a > FL.rand[1]; }
+function flInBeeld(s){
+  const a = flA(s.x), cam = camEase === null ? world : camEase;
+  return a >= FL.rand[0] && a <= FL.rand[1] && Math.abs(s.x - cam) < (W / 2) / viewZoom() - 0.4 * flMaat();
+}
+// de plek in beeld die het dichtst bij x ligt, zoveel Amir binnen het scherm (marge) en binnen waar Amir kan komen (rand)
+function flInZicht(x, marge = 1.5, rand = 0.5){
+  const cam = camEase === null ? world : camEase, half = (W / 2) / viewZoom() - marge * flMaat();
+  return Math.max(flX(FL.rand[0] + rand), Math.min(flX(FL.rand[1] - rand), Math.max(cam - half, Math.min(cam + half, x))));
+}
+const flWacht = s => flAan() && !s.flIn;                         // hij is nog niet in beeld geweest
 function flKlem(dt){
-  if (!flAan()) return; const l = flX(FL.l - 0.9), r = flX(FL.r + 0.9);
+  if (!flAan()) return; const l = flX(Math.min(FL.l, FL.in.links.a) - 0.9), r = flX(FL.r + 0.9), nu = performance.now();
   const q = FL.over, h = q && q[2] * CHAR_H, mik = q && ph > h - 30 && flA(world) > q[0];
   for (const s of flVijanden()){
-    if (s.x < l || s.x > r) s.x = Math.max(l, Math.min(r, s.x));
+    // eerst het beeld in, dan pas aanvallen, en daarna nooit meer buiten het stuk waar Amir kan komen (Tom, 02-01-2027). Geldt voor elke soort
+    if (!s.flIn && flInBeeld(s)) s.flIn = true;
+    if (!s.flIn){
+      s.mpRustTot = Math.max(s.mpRustTot || 0, nu + FL.binnen * 1000);
+      if (s.home != null) s.home = flInZicht(s.home);            // een schorpioen loopt rond zijn eigen plek: die ligt dan in beeld
+      // staat Amir vlak bij de ingang, dan stoppen ze al op slagafstand, nog buiten beeld: dan schuiven ze toch door
+      const doel = flInZicht(s.x, 0.45, 0.02), v = Math.sign(doel - s.x), m = 0.7 * flMaat() * dt - (s.flX0 == null ? 0 : (s.x - s.flX0) * v);
+      if (v && m > 0 && Math.abs(playerX() - s.x) < 3 * flMaat() && Math.abs(ph - (s.base || 0)) < CHAR_H) s.x += v * Math.min(m, Math.abs(doel - s.x));
+      s.flX0 = s.x;
+    }
+    const a = s.flIn ? flX(FL.rand[0]) : l, b = s.flIn ? flX(FL.rand[1]) : r;
+    if (s.x < a || s.x > b) s.x = Math.max(a, Math.min(b, s.x));
     // van de rechtergalerij naar Amir op het dak ernaast: tussen die twee zit een spleet, daar springt hij overheen in plaats van erin
     if (mik && s.dropping && s.air > h && (s.base || 0) < 1 && s.flAf && s.flAf[0] > 0 && Math.abs(flA(s.x) - q[0]) < 0.3){ s.base = h; s.air -= h; s.flHop = flX(q[1]); }
     if (s.flHop != null){ if (s.air > 0) s.x += Math.min(Math.max(0, s.flHop - s.x), 2.2 * CHAR_H * dt); else s.flHop = null; }
@@ -77125,24 +77148,25 @@ function flSpeerRand(j){
   j.x = Math.max(l, Math.min(r, j.x)); j.vx = 0; if (j.state === 'vlucht'){ j.state = 'val'; j.hit = true; j.vh = Math.min(0, j.vh || 0); }
 }
 function flCamKlem(c){
-  const half = (W / 2) / viewZoom(), u = Math.max(0, Math.min(1, (ph / CHAR_H - 4.6) / 1.5)), L = flX(FL.l), R = flX(FL.r + (FL.straatR - FL.r) * u);
+  const half = (W / 2) / viewZoom(), u = Math.max(0, Math.min(1, (ph / CHAR_H - 4.6) / 1.5)), L = flX(FL.links == null ? FL.l : FL.links + (FL.l - FL.links) * u), R = flX(FL.r + (FL.straatR - FL.r) * u);
   return R - L < half * 2 ? (L + R) / 2 : Math.max(L + half, Math.min(R - half, c));
 }
 function flCamY(scale, vz){
   // op camFloor, niet op zijn voeten: anders zakte het beeld bij elke sprong op de galerij (Tom, 01-01-2027). Op de takel is dat hetzelfde
   const K = FL.kijk, v = camFloor / CHAR_H, u = Math.max(0, Math.min(1, (v - K.van) / (FL.dek - K.van)));
   const A = CHAR_H * scale * vz;
-  // in een laag venster past niet alles: sta je op een dak of galerij, dan schuift het beeld mee tot er K.boven Amir ruimte boven zijn voeten is (Tom, 01-01-2027)
-  const laag = Math.max(K.laag * A, (Math.min(v, K.van) + K.boven) * A - H * 0.82); return laag + (K.hoog * A - laag) * u;
+  // zoals in Ishmul: zijn vloer op 82% van het scherm. Alleen niet hoger dan het plafond van de wijk: daarboven is niets te zien (Tom, 02-01-2027)
+  const laag = Math.min(Math.min(v, K.van) * A, Math.max(K.plafond * A - H * 0.82, Math.min(0, K.top * A - H * 0.82))); return laag + (K.hoog * A - laag) * u;
 }
 // ---- tekenen ----
 function flTeken(groundY, scale, cx){
   if (!flAan()) return;
   const A = CHAR_H * scale, I = flImgs, x0 = cx + level.fiveLives.x - world, X = a => x0 + a * A, Y = y => groundY + (y - FL.voet) * A, s = A / FL.px, vl = -W * 0.5, vr = W / viewZoom() + W * 0.5;
   const plaat = (im, a0, y0) => { if (!imgReady(im)) return; const iw = im.naturalWidth, a = Math.max(0, Math.floor((vl - X(a0)) / s)), b = Math.min(iw, Math.ceil((vr - X(a0)) / s)); if (b > a) ctx.drawImage(im, a, 0, b - a, im.naturalHeight, X(a0) + a * s, Y(y0), (b - a) * s, im.naturalHeight * s); };
-  const los = (im, a, y) => { if (imgReady(im)) ctx.drawImage(im, X(a), Y(y), im.naturalWidth * s, im.naturalHeight * s); };
+  const sl = A / FL.pxLos, los = (im, a, y) => { if (imgReady(im)) ctx.drawImage(im, X(a), Y(y), im.naturalWidth * sl, im.naturalHeight * sl); };
   const hoog = ph > 3.6 * CHAR_H || camY > A * viewZoom();
   ctx.fillStyle = '#0d0a09'; ctx.fillRect(vl, Y(hoog ? FL.onderTop : FL.onderTop - 3), vr - vl, (hoog ? 9 : 12) * A);
+  if (FL.muur && X(FL.l) > 0) plaat(I.muur, FL.muur, FL.onderTop);
   plaat(I.onder, FL.l, FL.onderTop);
   if (hoog){
     if (imgReady(I.onder) && X(FL.r) < vr){                     // de aarde onder het stuk straat bij de poort: een gespiegelde strook van de plaat
@@ -77154,7 +77178,7 @@ function flTeken(groundY, scale, cx){
   flDoekTeken(X, Y, A, s);
   flVlamTeken(X, Y, A);
   flStofTeken(X, Y, A);
-  flTakelTeken(X, Y, A, s, los);
+  flTakelTeken(X, Y, A, sl, los);
 }
 // de kooi staat in de donkere hoek: zijn lichte doek krijgt dezelfde schemer als de muur erachter (na dkTeken)
 function flKooiSchemer(groundY, scale, cx){
@@ -77224,7 +77248,7 @@ function flTakelTeken(X, Y, A, s, los){
 function flVoorTeken(groundY, scale, cx){
   if (!flAan()) return;
   const A = CHAR_H * scale, x0 = cx + level.fiveLives.x - world, X = a => x0 + a * A, Y = y => groundY + (y - FL.voet) * A;
-  for (const d of flDonker){ const [l, r, t, b] = d.gat; ctx.save(); ctx.globalAlpha *= Math.min(1, d.t / FL.uit * 1.25); ctx.fillStyle = '#2a1a12'; ctx.beginPath(); const w = (r - l) * A / 2; if (t < -2){ ctx.moveTo(X(l), Y(b)); ctx.lineTo(X(l), Y(t) + w); ctx.arc(X(l) + w, Y(t) + w, w, Math.PI, 0); ctx.lineTo(X(r), Y(b)); } else ctx.rect(X(l), Y(t), w * 2, (b - t) * A); ctx.fill(); ctx.restore(); }
+  for (const d of flDonker){ const [l, r, t, b, kl] = d.gat; ctx.save(); ctx.globalAlpha *= Math.min(1, d.t / FL.uit * 1.25); ctx.fillStyle = kl || '#2a1a12'; ctx.beginPath(); const w = (r - l) * A / 2; if (kl || t < -2){ ctx.moveTo(X(l), Y(b)); ctx.lineTo(X(l), Y(t) + w); ctx.arc(X(l) + w, Y(t) + w, w, Math.PI, 0); ctx.lineTo(X(r), Y(b)); } else ctx.rect(X(l), Y(t), w * 2, (b - t) * A); ctx.fill(); ctx.restore(); }
   if (flDoeken.length) flDoekVoor(X, Y, A / FL.px);
   if (FL.kantel) for (const [n, a, y] of FL.kantel){           // wie of wat op het dak staat, staat achter de kantelen; niet als Amir er van onderen voor springt
     const pa = flA(playerX()); if (ph < 2.9 * CHAR_H && ph > CHAR_H && pa > a - 0.6 && pa < a + 3.5) continue;
@@ -79395,7 +79419,7 @@ function ndoDenk(s, dt){                           // in een lus: kijken, komen,
     if (s.anim !== a) nanZet(s, a); return 1; };
   if (s.vrij || dead) return doe('stil');
   if (!s.gezien){
-    if (ver < NDO.zicht && Math.abs(ph - (s.base || 0)) < 3 * CHAR_H){ s.gezien = true; s.wacht = 0.7; return doe('stil'); }
+    if (ver < NDO.zicht && !flWacht(s) && Math.abs(ph - (s.base || 0)) < 3 * CHAR_H){ s.gezien = true; s.wacht = 0.7; return doe('stil'); }
     if (!s.nader) return doe('stil');              // Co-op: hij komt van de rand of uit een deur en loopt op je af
     s.face = dx >= 0 ? 1 : -1;
     if (!ndoStapX(s, s.face * Z.ren * V * dt)) return doe('stil');
@@ -93278,7 +93302,7 @@ function updateKruisboog(s, dt, plats, cliff){
     // rand: hij loopt eerst door tot hij niet verder kan (de rand van zijn blok, een kei of ravijn), ook als hij
     // Amir al ziet, en mikt pas daar; zo stapt een schutter uit een poort niet meteen stil voor de opening.
     // Komt Amir heel dichtbij (KRB.randTot), dan houdt het ook op.
-    if (ziet && !(s.rand && gap > KRB.randTot)){
+    if (ziet && !flWacht(s) && !(s.rand && gap > KRB.randTot)){   // in Five Lives loopt hij eerst het beeld in (flKlem)
       s.rand = false; s.rap = false;
       if (s.geladen){ s.state = 'mik'; s.set = 'mik'; s.hoek = 0; s.kwijtT = 0; }
       else { s.state = 'herlaad'; krbSpeel(s, 'herladen'); }

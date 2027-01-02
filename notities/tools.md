@@ -281,6 +281,8 @@ en dichtzetten terwijl hij links staat. `--breed`, `--hoog` en `--shots map` mog
 
 ## Five Lives: tools/fivelives_test.js
 
+`node tools/fivelives_beeld_test.js [camera|links|rechts|vlakbij|hoek]` kijkt of de camera doet als in Ishmul en of elke soort vijand eerst het beeld in loopt voor hij aanvalt.
+
 `node tools/fivelives_survival_test.js deel 1` tot `deel 4` loopt de kaart Five Lives in Survival solo na: de put, elke soort, de winkel, negen rondes, game over.
 
 `node tools/fivelives_test.js` loopt Stad 38 na (met `STAD=33` ervoor de eerste versie): de takel, de lagen zonder E, het luik, de ingangen, de chaser en de rondes. `deel 1` tot `deel 4` mogen
