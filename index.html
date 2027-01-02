@@ -1481,8 +1481,10 @@
   .wkdraagverkoop > span{display:block;font:11px 'Bree Serif',Georgia,serif;letter-spacing:1px;color:#b9a78a;margin-bottom:5px}
   .wkk-koop.uit{filter:grayscale(.7) brightness(.7) drop-shadow(0 4px 3px rgba(0,0,0,.5));cursor:default}
   .wkk-klein{width:112px;height:62px;font-size:18px;bottom:12px}
-  #wkkdicht{right:138px}#wkkklaar{right:18px}
-  #winkelui.diep #wkkdicht{right:196px}
+  /* Leave en Ready links van de menubalk (#menubalk ligt erboven en is 156 breed, Tom 2-1-2027); op de telefoon is er geen menubalk */
+  #wkkdicht{right:316px}#wkkklaar,#wkkdicht:has(~ #wkkklaar.weg),#winkelui.diep #wkkdicht{right:196px}
+  body:not(.touch) :is(#wkkdicht,#wkkklaar,#wkkundo){bottom:4px;height:56px}   /* net onder Buy en Sell, ook op een laag scherm */
+  body.touch #wkkdicht{right:138px}body.touch #wkkklaar{right:18px}
   #wkkklaar.niet{color:#ffd56a}
   /* Kivuli: de binnenkant van zijn mantel in plaats van het doek (zie "de mantel van Kivuli") */
   #kivmantel{display:none;position:absolute;top:2vh;width:min(66vh,580px);flex-direction:column;align-items:center;gap:6px;pointer-events:none}
@@ -1531,7 +1533,8 @@
   .km-knoppen .wkk-knop.km-koop{width:106px;height:62px;font-size:24px;letter-spacing:1px}
   .km-knoppen .wkk-knop.uit{filter:grayscale(.7) brightness(.7) drop-shadow(0 4px 3px rgba(0,0,0,.5));cursor:default}
   #kmklaar.niet{color:#ffd56a}
-  .wkk-undo{width:auto;min-width:150px;padding:0 18px;right:258px;font-size:15px}
+  .wkk-undo{width:auto;min-width:150px;padding:0 18px;right:calc(50% + 210px);font-size:15px}   /* links van de actiebalk: rechts ervan staan Leave en Ready */
+  body.touch .wkk-undo{right:258px}
   .wkk-bericht{position:absolute;right:290px;top:64px;max-width:420px;margin:0;padding:6px 12px;font-size:15px;color:#f3dfb4;background:rgba(28,16,8,.82);border:2px solid #5a3a1c;border-radius:4px;pointer-events:none}
   .wkk-bericht:empty{display:none}
   .wkk-tip{position:absolute;width:240px;padding:8px 10px;border-radius:6px;background:#1c1008;border:2px solid #a8743e;box-shadow:0 6px 14px rgba(0,0,0,.6);font:12px/1.3 Georgia,serif;color:#f2e8d5;pointer-events:none;z-index:3}
@@ -5483,7 +5486,7 @@ const TAAL_NL = {
   'Continue': 'Verder', 'Close': 'Sluiten', 'Coming soon': 'Komt nog',
   // de winkel en de tas
   'Buy': 'Kopen', 'Sell': 'Verkopen', 'Buy back': 'Terugkopen', 'Give': 'Geven', 'Owned': 'In bezit', 'Sold out': 'Uitverkocht', 'All sold': 'Alles verkocht', 'Empty': 'Leeg', 'No': 'Nee', 'Leave': 'Weggaan',
-  'Done': 'Klaar', 'Not done': 'Niet klaar', 'Spears': 'Speren', 'Supplies': 'Voorraad', 'Charms & life': 'Amuletten & leven', 'Double-click to buy': 'Dubbelklik om te kopen', 'Enhance': 'Verbeteren',
+  'Done': 'Klaar', 'Not done': 'Niet klaar', 'Spears': 'Speren', 'Supplies': 'Voorraad', 'Charms & life': 'Amuletten & leven', 'Click twice to buy': 'Klik twee keer om te kopen', 'Enhance': 'Verbeteren',
   'Pick an item': 'Kies iets', 'Click an item to see what it does.': 'Klik iets aan om te zien wat het doet.', 'Click an item to see what it does. Double click buys it.': 'Klik iets aan om te zien wat het doet. Dubbelklik koopt het.',
   'Buy both': 'Beide kopen', 'Worn': 'Uitrusting', 'Use': 'Gebruiken', 'Drink': 'Drinken', 'Equip': 'Aandoen', 'Take off': 'Afdoen', 'Smear on spears': 'Op speren smeren', 'Put in quick slot': 'In snelvak zetten',
   'Hold first': 'Eerst vasthouden', 'Priority off': 'Voorrang uit', 'Drop': 'Weggooien', 'Click again to drop': 'Klik nog eens', 'Hover or hold Shift for details': 'Muis erop of houd Shift vast voor uitleg',
@@ -15168,7 +15171,7 @@ function zwartOnderDoelH(z){
 const ZWART_AF = { dicht: 3, fade: 1.5 };          // cellen: massief aansluiten tot zoveel diep, anders zo ver uitvervagen
 function zwartAfloop(z, groundY, scale, cx){
   const xl = cx + (z.l - world), xr = cx + (z.r - world);
-  if (xr < -W || xl > W / viewZoom() + W) return;
+  if (xr < -W || xl > zichtR()) return;
   const botY = groundY - z.onder * scale;
   const doel = zwartOnderDoelH(z);
   const gap = doel === null ? Infinity : (z.onder - doel);
@@ -15388,7 +15391,7 @@ function savOpTeken(t, groundY, scale, cx, bottom){
   if (sneeuwOn() || stadAan()) return false;
   const eimg = bodemPic(); if (eimg !== edgeImg || !imgReady(eimg) || !edgeReady()) return false;
   const xr = cx + (t.r - world), xl = cx + (t.l - world);
-  if (xl > W / viewZoom() + W || xr < -W) return true;
+  if (xl > zichtR() || xr < -W) return true;
   const s = edgeScale(H * 0.18), tw = eimg.naturalWidth * s, th = eimg.naturalHeight * s;
   const top = groundY - t.h * scale - EDGE.walk * s, lip = top + O.kap * s;
   // een even hoge of hogere savannetrede ertegenaan dekt die kant af
@@ -15715,7 +15718,7 @@ function loopputTeken(groundY, scale, cx){
     const K = loopputSoort(q), im = loopputPic(K); if (!imgReady(im)) continue;
     const k = K.k * (q.s || 1) * scale, w = K.w * k, h = K.h * k;
     const sx = cx + (q.x - world) - w / 2;
-    if (sx > W / viewZoom() + W || sx + w < -W) continue;
+    if (sx > zichtR() || sx + w < -W) continue;
     ctx.save();
     if (q.f){ ctx.translate(2 * sx + w, 0); ctx.scale(-1, 1); }
     ctx.drawImage(im, sx, groundY - K.grond * k, w, h);
@@ -15804,7 +15807,7 @@ function tempelTeken(groundY, scale, cx){
   const P = TEMPEL.plateau, Hh = TEMPEL.heilig, k = CHAR_H * scale / TEMPEL.px;
   for (const q of T){
     const w = P.w * k, sx = cx + (q.x - world) - w / 2;
-    if (sx > W / viewZoom() + W || sx + w < -W) continue;
+    if (sx > zichtR() || sx + w < -W) continue;
     ctx.save();
     if (q.f){ ctx.translate(2 * sx + w, 0); ctx.scale(-1, 1); }
     const top = groundY - P.loop * k;               // de bovenrand van de plaat
@@ -16119,7 +16122,7 @@ function raidTeken(groundY, scale, cx, laag, naDecor){   // naDecor: de stukken 
     if (!lagen.length && !poortVoor) continue;
     const vd = [];                                     // het voetdecor van dit stuk, na al zijn lagen (VOETDECOR)
     const fw = S.w * k, sx = cx + (q.x - world) - fw / 2, top = groundY - S.grond * k + (q.zak || 0) * CHAR_H * scale;   // zak: zoveel Amir lager, dichter bij de camera
-    if (sx - fw > W / viewZoom() + W || sx + 2 * fw < -W) continue;   // de platen steken buiten het kader uit
+    if (sx - fw > zichtR() || sx + 2 * fw < -W) continue;   // de platen steken buiten het kader uit
     ctx.save();
     if (q.f){ ctx.translate(2 * sx + fw, 0); ctx.scale(-1, 1); }
     for (const L of lagen){
@@ -16175,7 +16178,7 @@ function raidTeken(groundY, scale, cx, laag, naDecor){   // naDecor: de stukken 
   if (laag === 'voor') raidPoortPijlTeken(groundY, scale, cx);   // de pijl naar buiten bij de open poort (RAID_LOS)
   if (laag === 'voor') raidPijlTeken(groundY, scale, cx);   // de pijl boven de springdoek, met de poort dicht (RAID_PIJL)
   if (laag === 'midden' && !naDecor) for (const p of level.luifelsLos || [])   // de springdoek: de strakke luifel, achter de personages
-    stadLuifelTeken(p, groundY, scale, cx, (x, w) => x + w > -W && x < W / viewZoom() + W);
+    stadLuifelTeken(p, groundY, scale, cx, (x, w) => x + w > -W && x < zichtR());
 }
 // een stuk in een andere kleur (kleur: {draai, verzadig, licht}): alleen het blauwe doek draait mee in kleur (draai in graden,
 // zoals hue-rotate), het hout, de vlag, de lappen en het zand blijven zoals ze zijn. Een keer gebakken per plaat en kleur.
@@ -16989,7 +16992,7 @@ function kopjesTeken(groundY, scale, cx){
     const c = kopjeRotsBeeld(q); if (!c) continue;
     const k = S.k * (q.s || 1), w = S.w * k, h = S.h * k * scale;   // breedte in wereld (zodat hij op de richels past), hoogte in sprite-eenheden
     const sx = cx + (q.x - world) - w / 2;
-    if (sx > W / viewZoom() + W || sx + w < -W) continue;
+    if (sx > zichtR() || sx + w < -W) continue;
     ctx.save();
     if (q.f){ ctx.translate(2 * sx + w, 0); ctx.scale(-1, 1); }
     ctx.drawImage(c, sx, groundY - S.grond * k * scale, w, h);
@@ -16999,7 +17002,7 @@ function kopjesTeken(groundY, scale, cx){
     for (const r of (q.richels || [])){
       const b = Number(r.breed) || 600, c = kopjeRichelBeeld(b); if (!c) continue;
       const mx = q.x + (Number(r.dx) || 0), sx = cx + (mx - world) - b / 2;
-      if (sx > W / viewZoom() + W || sx + b < -W) continue;
+      if (sx > zichtR() || sx + b < -W) continue;
       ctx.drawImage(c, sx, groundY - (Number(r.h) || 200) * scale - R.walk * R.k * scale, b, R.h * R.k * scale);
     }
   }
@@ -17019,7 +17022,7 @@ function drawLedge(o, groundY, scale, cx, binnen){
   const lw = maat.naturalWidth * sl, lh = maat.naturalHeight * sl;
   const x0 = cx + (o.x - world) - LEDGE.into * sl;
   const ax = cx + (o.x - world);
-  if ((o.f ? ax - lw : x0) > W / viewZoom() + W || (o.f ? ax : x0 + lw) < -W) return;
+  if ((o.f ? ax - lw : x0) > zichtR() || (o.f ? ax : x0 + lw) < -W) return;
   const top = groundY - o.h * scale - LEDGE.walk * sl;
   ctx.save();
   if (o.f){ ctx.translate(2 * ax, 0); ctx.scale(-1, 1); }   // spiegel om o.x
@@ -17836,7 +17839,7 @@ function drawGrotten(groundY, scale, cx){
   // de schacht-plateaus (richels met achter: true) komen achter de wand, dus voor de steenmassa
   if (lijst.some(g => g.schacht) && imgReady(ledgePic()))
     for (const o of ledgeList()) if (o.achter && o.h >= 0) drawLedge(o, groundY, scale, cx);
-  const viewL = -W, viewR = W / viewZoom() + W;
+  const viewL = -W, viewR = zichtR();
   for (const g of lijst){
     const R = grotRaster(g);
     if (!R.n || !R.kol) continue;
@@ -18148,7 +18151,7 @@ function grotDeelTeken(d, hh, s, groundY, scale, cx){
   if (def.soort === 'hang'){ x = bx - w / 2; y = by; }
   else if (def.soort === 'richel'){ x = d.f ? bx : bx - w; y = by - GROT_RICHEL.loop * h / def.h; }
   else { x = bx - w / 2; y = by - h; }
-  if (x > W / viewZoom() + W || x + w < -W) return;
+  if (x > zichtR() || x + w < -W) return;
   ctx.save();
   ctx.translate(Math.round(x), Math.round(y));
   if (d.f){ ctx.translate(Math.round(w), 0); ctx.scale(-1, 1); }
@@ -19379,7 +19382,7 @@ function drawMuur(groundY, scale, cx){
   const m = muurNu(); if (!m) return;
   const S = muurSet(scale); if (!S) return;
   const x0 = Math.round(cx + (m.x - world) - S.w), y0 = Math.round(groundY - S.voetY);
-  if (x0 > W / viewZoom() + W || x0 + S.w < -W) return;
+  if (x0 > zichtR() || x0 + S.w < -W) return;
   if (S.grot){ drawMuurGrot(groundY, scale, cx, S, x0, y0); return; }
 
   // Dicht is dicht: dan komt de ongeschonden plaat in beeld en verder niets. Gat, blok en
@@ -22810,7 +22813,7 @@ function hstamTeken(groundY, scale, cx){
   const sx = wx => cx + (wx - world), sy = h => groundY - h * scale;
   for (const s of lijst){
     const z = hstamZ(s), M = hstamMaat(s, scale), P = hstamPose(s, M, scale);
-    if (sx(P.x) + M.bPx < -W || sx(P.x) - M.bPx > W / viewZoom() + W) continue;
+    if (sx(P.x) + M.bPx < -W || sx(P.x) - M.bPx > zichtR()) continue;
     // de lianen die nog vastzitten: van de knoop naar het anker hoog boven
     for (let i = 0; i < 2; i++){
       if (!hstamVast(z, i)) continue;
@@ -22905,7 +22908,7 @@ function schachtTeken(groundY, scale, cx){
   const S = SCHACHTBOOM, I = schachtImgs;
   for (const q of schachtLijst()){
     const k = CHAR_H * scale * (q.s || 1) / S.amir, gx = cx + (q.x - world), gy = groundY;
-    if (gx + 1200 * k < -W || gx - 1200 * k > W / viewZoom() + W) continue;
+    if (gx + 1200 * k < -W || gx - 1200 * k > zichtR()) continue;
     // de schacht: het donkere gat door de grond, over het ravijn van het spel heen
     if (imgReady(I.schacht)){
       const ks = schachtGatW(q) / S.schacht.b;
@@ -23345,7 +23348,7 @@ function holstamScherm(q, M, groundY, scale, cx){
   const kk = M.k * scale, gy = groundY - terrainH(q.x) * scale;
   return { kk, x: cx + (M.l - world), y: gy - HOLSTAM.bron.vloer * kk, w: M.w, knip: gy + (HOLSTAM.bron.knip - HOLSTAM.bron.vloer) * kk, gy };
 }
-function holstamZichtbaar(S){ return !(S.x > W / viewZoom() + W || S.x + S.w < -W); }
+function holstamZichtbaar(S){ return !(S.x > zichtR() || S.x + S.w < -W); }
 function holstamPlaat(im, S, a){
   if (a <= 0) return;
   ctx.save(); ctx.beginPath(); ctx.moveTo(S.x - 10, S.y - 10); ctx.lineTo(S.x + S.w + 10, S.y - 10);
@@ -23790,7 +23793,7 @@ function holstamDenTeken(groundY, scale, cx){
   const I = holstamImgs; if (!I || !imgReady(I.binnen)) return;
   for (const q of holstamLijst()){
     const d = q._den; if (!d) continue;
-    const xl = cx + (d.l - world), xr = cx + (d.r - world); if (xr < -W || xl > W / viewZoom() + W) continue;
+    const xl = cx + (d.l - world), xr = cx + (d.r - world); if (xr < -W || xl > zichtR()) continue;
     const gy = groundY - terrainH(d.l) * scale, A = CHAR_H * scale, hoog = 1.7 * A;
     ctx.save();
     ctx.fillStyle = '#050302'; ctx.fillRect(xl - 3 * W, -3 * H, xr - xl + 6 * W, 6 * H);   // alles om het hol heen is aarde en donker
@@ -23982,7 +23985,7 @@ function deurTeken(groundY, scale, cx){
     rockW = muurImg.naturalWidth * rockScale; const rockH = muurImg.naturalHeight * rockScale;
     rockLeftS = openScreenX - DEUR.plekX * rockW;
     const rockTopS = groundY - DEUR.rotsVoet * rockH;
-    if (rockLeftS < W / viewZoom() + W && rockLeftS + rockW > -W){
+    if (rockLeftS < zichtR() && rockLeftS + rockW > -W){
       ctx.save();
       if (DEUR.spiegel){ ctx.translate(rockLeftS + rockW, rockTopS); ctx.scale(-1, 1); ctx.drawImage(muurImg, 0, 0, rockW, rockH); }
       else ctx.drawImage(muurImg, rockLeftS, rockTopS, rockW, rockH);
@@ -23998,7 +24001,7 @@ function deurTeken(groundY, scale, cx){
     const dH = DEUR.canvas[1] * dScale;
     const leftS = openScreenX - DEUR.openCx * dScale;
     const topS = groundY - DEUR.grond * dScale;
-    if (leftS < W / viewZoom() + W && leftS + dW > -W) ctx.drawImage(im, leftS, topS, dW, dH);
+    if (leftS < zichtR() && leftS + dW > -W) ctx.drawImage(im, leftS, topS, dW, dH);
   }
   // 3. het stenen drempeltje onder de deur: de rotssokkel klein en laag, met een mini overlap over de voet.
   // Getekend na de rots en de deur, dus hij overlapt hun voet net een stukje.
@@ -24007,7 +24010,7 @@ function deurTeken(groundY, scale, cx){
     const skW = DEUR.sokkelBreed * dW;
     const skH = skW * sk.height / sk.width;                    // de hele brede basis op deurbreedte wordt vanzelf een dunne strook
     const skBot = groundY + DEUR.sokkelOnder * skH;            // deels onder de grondlijn; de rest steekt tegen de deurvoet uit
-    if (openScreenX + skW / 2 > -W && openScreenX - skW / 2 < W / viewZoom() + W)
+    if (openScreenX + skW / 2 > -W && openScreenX - skW / 2 < zichtR())
       ctx.drawImage(sk, openScreenX - skW / 2, skBot - skH, skW, skH);
   }
 }
@@ -24108,7 +24111,7 @@ function kelderTeken(groundY, scale, cx){
   if (!imgReady(kelderWig)) return;
   const m = kelderMaat(scale);
   const left = cx + (L.x - world) - KELDER.achter * m.s, top = groundY - KELDER.grond * m.s;
-  if (left > W / viewZoom() + W || left + m.w < -W) return;
+  if (left > zichtR() || left + m.w < -W) return;
   ctx.drawImage(kelderWig, left, top, m.w, m.h);
   if (imgReady(kelderLuik)){
     const sx = left + KELDER.scharnier[0] * m.s, sy = top + KELDER.scharnier[1] * m.s;
@@ -24196,7 +24199,7 @@ function kvoorTeken(groundY, scale, cx){
   const L = kvoorLevel(); if (!L) return;
   kvoorLaad();
   const M = kvoorMaat(scale), I = kvoorImgs;
-  if (cx + (M.al - world) > W / viewZoom() + W || cx + (M.al + M.aw - world) < -W) return;
+  if (cx + (M.al - world) > zichtR() || cx + (M.al + M.aw - world) < -W) return;
   const voet = groundY - terrainH(M.kx) * scale - stadStoepH(scale);   // de muurvoet, zoals bij het huis ernaast
   const huis = cx + (M.huis - world);
   if (imgReady(I.aanbouw)){
@@ -29314,6 +29317,26 @@ const RAND = { ruimte: 320 };
 function randAan(){ return !!(level && level.rand && !sandbox); }
 // de verste camera-x naar rechts: de rechterrand van het beeld valt dan precies op de grens
 function randCam(){ return cliffAt().wall + ((level && level.randZicht) || 0) - (W / 2) / viewZoom(); }   // randZicht: de camera kijkt zoveel voorbij de grens (een voorgrondstuk dat de grens is, The Raid)
+// ---- wat nog dicht is staat stil (DICHT) ------------------------------------------------------------------------
+// Een deel van de map achter de dichte grens (The Dye Yard, The Water Court) maakt geen geluid, zijn figuren staan stil en er wordt niets van
+// getekend (Tom, 2-1-2027). Alles leest dezelfde grens, dus wat je later achter een grens zet doet vanzelf mee. Gaat de hof zo open
+// (fase 'naarWinkel'), dan lopen de figuren alvast, zonder geluid, en staan de platen klaar (hofKlaarStap). Uitleg: notities/multiplayer.md
+const DICHT = { rand: 1, stap: 0.7, fasen: ['naarWinkel'] };      // zoveel Amir voorbij de grens doet nog mee: bij het tekenen (schaduw, licht) en bij de figuren
+function dichtGrens(){ return randAan() && wcKaart() && !wcNu() ? cliffAt().wall : null; }        // null: er is niets dicht
+// geluid: alles voorbij de grens zwijgt, ook als de hof net dichtgaat en nog half in beeld is
+function dichtStil(x){ const g = dichtGrens(); return g !== null && x > g; }
+// stappen: staat dit stil? Niet zolang er nog iets van te zien is (randZicht) en niet als de hof zo opengaat
+function dichtRust(x){
+  const g = dichtGrens(); if (g === null || DICHT.fasen.includes(pvp.coop.fase)) return false;
+  return x > g + (level.randZicht || 0) + DICHT.stap * CHAR_H * nowScale();
+}
+// tekenen: tot waar (scherm-x) iets zin heeft. Normaal ruim voorbij het beeld; met een dichte grens tot net daarachter, want de camera komt er niet
+// voorbij (randCam). Kijkt de camera er toch overheen, dan gewoon ruim
+function zichtR(){
+  const z = viewZoom(), ruim = W / z + W, g = dichtGrens(); if (g === null) return ruim;
+  const r = g + (level.randZicht || 0) - world;
+  return r < W / 2 / z - 2 ? ruim : Math.min(ruim, W / 2 + r + DICHT.rand * CHAR_H * nowScale());
+}
 // een hut aan de voet van de klif; dekt de naad af waar het gesteente omhoog loopt
 const HUT = { src: 'design/savanne/hutten/hut_rond.png', h: 2.25, at: 0.105, sink: 0.02 };   // de hut bij de rotswand aan de start; recht van voren, zoals het savannedorp
 // droog gras dat de naad tussen hut en grond dichtzet
@@ -34345,7 +34368,7 @@ function vgSlagStap(){                             // de snelle fakkel loopt via
 // (hij kijkt naar rechts, Amir staat rechts van hem; aan de andere kant is alles gespiegeld). Vuur, gloed, stoom, vonken en rook tekent het spel zelf.
 // Zolang hij duurt staat de wereld stil (dt 0) en is Amir onraakbaar. De dood telt pas als de film klaar is (finEinde, banDoodTel): een ronde of een
 // level kan dus niet eerder aflopen. Met vuur.finisher in een level: 'altijd' (Mwenge 16). In Survival, Co-op en de episodes (finPotje) af en toe, zie BRB_BEURT:
-// alleen de lange, met een stilstaande wereld; samen de snelle, terwijl het spel doorloopt en iedereen hem ziet (finA).
+// alleen meestal de snelle en soms de lange, met een stilstaande wereld; samen de snelle, terwijl het spel doorloopt en iedereen hem ziet (finA).
 const BRB_LICHT = CB_AAN || KLEIN;                 // het Chromebook-profiel of de kleine spriteset: de vellen op 55%, minder rook en vlokken
 const BRB = { dir: 'karakters/amir/vuur/brandbandiet/' + (BRB_LICHT ? 'licht/' : ''), schuif: 0.11, vel: { as: '_as', elite: '_elite', joyembe: '_joyembe' },
   dichtbij: 9,                                     // zoveel Amir ver: dan pakt hij het vel van deze soort bandiet vast uit
@@ -34371,9 +34394,10 @@ let fin = null;                                    // { J, beeld, soort (soort b
 let finR = null;                                   // { s, soort, m, t, x0, z, p, vries, laatst, ...}: mijn finisher die nu loopt. vries: de wereld staat stil
 let finA = null;                                   // hetzelfde, van een teamgenoot in Co-op: ik zie hem en speel gewoon door
 // Hoe vaak, zodat het een traktatie blijft (Tom, 31-12-2026: "leuk en vet maar niet irritant"). [raak, knikkers] uit een zak (ardhiKnikker). laatst: hij is de laatste
-// van de ronde (de eerste keer van een potje altijd); tussen: midden in het gevecht, hooguit eens per zoveel ronden (rust; een level van een episode is een ronde).
+// van de ronde (met eerst: de eerste keer van een potje altijd); tussen: midden in het gevecht, hooguit eens per zoveel ronden (rust; een level van een episode is een ronde).
 // ruim: samen loopt het gevecht door, dus dan alleen als er binnen zoveel Amir niemand anders bij je staat
-const BRB_BEURT = { solo: { laatst: [1, 2], tussen: [1, 12], rust: 2, ruim: 0 }, samen: { laatst: [1, 1], tussen: [1, 8], rust: 1, ruim: 3 } };
+// solo: gemiddeld 4 keer per 20 minuten (Tom, 2-1-2027), met geluk en pech; lang: zoveel daarvan zijn de lange, de rest de snelle. ep: alleen in een episode
+const BRB_BEURT = { solo: { laatst: [13, 20], tussen: [13, 20], rust: 1, ruim: 0 }, ep: { laatst: [1, 2], tussen: [1, 12], rust: 2, ruim: 0 }, lang: [3, 20], samen: { eerst: true, laatst: [1, 1], tussen: [1, 8], rust: 1, ruim: 3 } };
 // wat een teamgenoot ervan merkt: bij de laatste van de ronde wat donkerder en zachter mee, midden in het gevecht geen donker beeld.
 // midden: hoe donker het dan bij de speler zelf wordt, want om hem heen wordt doorgevochten
 const BRB_ANDER = { donker: 0.45, midden: 0.65, vol: 0.5, volTussen: 0.3, schok: 0.35 };
@@ -34472,9 +34496,10 @@ function finKan(k, s, schade, ik){                 // ik: het antwoord van finZe
 function finVlak(s){ const b = s.base || 0, weg = s.x < playerX() ? -1 : 1; return [-0.9, 0, 0.5, 1].every(u => { const v = vloerBij(s.x + weg * u * islotA(), b); return v != null && Math.abs(v - b) <= 12; }); }
 function finLaatste(){ const C = pvp.coop; return !C.ep && C.fase === 'golf' && !C.rij.length && mpcLevend().n === 1; }
 function finBeurt(s){                              // de host (of solo) trekt pas een knikker als hij echt zou kunnen
-  const C = pvp.coop, B = pvp.solo ? BRB_BEURT.solo : BRB_BEURT.samen, G = C.fin || (C.fin = { ronde: -9, n: 0 }), laatst = finLaatste(); let ja;
+  const C = pvp.coop, B = !pvp.solo ? BRB_BEURT.samen : C.ep ? BRB_BEURT.ep : BRB_BEURT.solo, G = C.fin || (C.fin = { ronde: -9, n: 0 }), laatst = finLaatste(); let ja;
   if (G.ronde === C.ronde) return false;           // nooit twee keer in een ronde
-  if (laatst) ja = !G.n || ardhiKnikker('finLaatst', ...B.laatst);
+  tlogEffect('finKans');                           // zo vaak kon hij: hiermee is de kans na te rekenen
+  if (laatst) ja = B.eerst && !G.n || ardhiKnikker('finLaatst', ...B.laatst);
   else {
     if (C.ronde - G.ronde < B.rust) return false;
     if (B.ruim && MPC_LIJSTEN.some(q => !q.los && q.l().some(o => o !== s && (o.mpSoort || o.mpHulp) && mpcLeeft(o) && Math.abs(o.x - playerX()) < B.ruim * islotA()))) return false;
@@ -34486,7 +34511,8 @@ function finStart(s){
   const kant = s.x < playerX() ? -1 : 1, samen = pvp && !pvp.solo, p = pvp ? mpcWissel ? mpcWissel.p : pvp.mij : null, laatst = !pvp || pvp.coop.fin.laatst;
   s.finVast = true;                                // van nu af doet hij niets meer en raakt niets hem nog
   if (samen) pvpZend({ t: 'fin', id: s.mpId, p, k: kant, l: laatst ? 1 : 0 });
-  finBegin(s, p, kant, !pvp ? finVersie : samen ? 'snel' : 'lang', laatst);
+  const v = !pvp ? finVersie : !samen && ardhiKnikker('finLang', ...BRB_BEURT.lang) ? 'lang' : 'snel'; if (v === 'lang') tlogEffect('finLang');
+  finBegin(s, p, kant, v, laatst);
 }
 function finOntvang(m){                            // een gast: de host laat er een beginnen, van mij of van een teamgenoot
   const s = bandieten.find(o => o.mpId === m.id), mijn = m.p === pvp.mij; if (!s || !fin || !fin.J || !finSoort(s) || mijn && dead || !mijn && !pvp.anders[m.p]) return;
@@ -35316,9 +35342,12 @@ function vsKant(){ const l = keys['ArrowLeft'] || keys['a'] || keys['A'], r = ke
 // omdraaien voor of tijdens de aanloop van een klap, zoals het met de stokken ook kan
 function vsKlapDraai(b, kant){ if (!kant || kant === b.kant) return; b.kant = facing = kant; if (vaNu.id === b) vaNu.kant = kant; }
 // de klank van een rake tik (licht) of klap (zwaar): hout op een lijf. De Heavy Iron Torch is van ijzer: de bijl van Reinier over een zachtere houtklap.
-// Tijdelijk (Tom, 29-12-2026): een eigen geluid staat op zijn ideeënlijst. ijzer en hout: [toon, volume]; start: de aanloop in het bestand, die sla je over
-const VS_IJZER = { start: 0.033, tik: { ijzer: [1.15, 0.5], hout: [1, 0.25] }, klap: { ijzer: [0.8, 1], hout: [0.55, 0.8] }, ander: { ijzer: [0.95, 0.5], hout: [0.72, 0.4] }, zwaai: 0.88 };
-const vsIjzerSnd = banStemmen('sounds/bijl_raak.mp3', 3);
+// Tijdelijk (Tom, 29-12-2026): een eigen geluid staat op zijn ideeënlijst. ijzer en hout: [toon, volume]; start: de aanloop in het bestand, die sla je over.
+// inslag: alleen onder de klap, de knots van Brutus, want met dezelfde opname bij beide slagen hoorde Tom nauwelijks verschil (2-1-2027); kreet: zoveel seconden na
+// de klap begint de doodskreet van wie eraan doodgaat (banSterf), anders overstemt die hem. Harder kan niet zonder kraken: samen zit de klap aan de grens
+const VS_IJZER = { start: 0.033, tik: { ijzer: [1.3, 0.3], hout: [1.15, 0.25] }, klap: { ijzer: [0.75, 1], hout: [0.55, 0.5], inslag: [1, 0.7] }, ander: { ijzer: [0.95, 0.5], hout: [0.72, 0.4] }, zwaai: 0.88, kreet: 0.2 };
+const vsIjzerSnd = banStemmen('sounds/bijl_raak.mp3', 3), vsInslagSnd = banStemmen('sounds/brutus_inslag.mp3', 2);
+let vsKreetLaat = false;                           // waar zolang de zware klap van de Heavy Iron Torch zijn treffers uitdeelt
 function vsRaakKlank(zwaar){
   if (!vsZwaar()){ houtRaak(zwaar ? 0.55 : 1.15, zwaar ? 1 : 0.55); return; }
   vsIjzerKlank(zwaar ? VS_IJZER.klap : VS_IJZER.tik);
@@ -35330,6 +35359,7 @@ function vsIjzerKlank(N, vol = 1){
   a.volume = N.ijzer[1] * vol; a.playbackRate = N.ijzer[0] * (1 + (Math.random() * 2 - 1) * HOUT.wiebel);
   a.preservesPitch = a.mozPreservesPitch = a.webkitPreservesPitch = false; a.play().catch(() => {});
   houtRaak(N.hout[0], N.hout[1] * vol);
+  if (N.inslag){ const q = vsInslagSnd.pool[vsInslagSnd.beurt % vsInslagSnd.pool.length]; q.playbackRate = N.inslag[0]; banStemSpeel(vsInslagSnd, N.inslag[1] * vol); }
 }
 function vsKlapStart(soort, wil){                  // wil: de kant die hij op moest toen de speler de volgende slag indrukte
   const kant = vsKant() || wil; if (kant) facing = kant;
@@ -35384,9 +35414,11 @@ function vsKlapStap(dt){
       const naast = R && b.geraakt.size > 0;
       if (b.slag === 2 && !naast && robPakt(k, o)){ robGrijp(k, o, d < 0 ? -b.kant : b.kant); return; }   // het hete ijzer: vastpakken (ROB)
       b.geraakt.add(o); if (b.slag === 1) vsTikO = o;
-      const raak = b.slag === 2 && !naast && o.gloei > 0 && vsAambAan() ? vsMet('fakkel.aambeeld', () => vsAambeeld(k, o, K, d < 0 ? -b.kant : b.kant)) : vsMet(K.vuur ? 'vuur.rondom' : b.slag === 1 ? 'fakkel.tik' : 'fakkel.klap', () => vsTref(k, o, { s: R ? naast ? K.naastSchade : K.schade : vsEen() && !K.vuur ? VS.een.klap : K.schade, kt: d < 0 ? -b.kant : b.kant,
+      vsKreetLaat = !!K.dreun && vsZwaar(); let raak; try {
+      raak = b.slag === 2 && !naast && o.gloei > 0 && vsAambAan() ? vsMet('fakkel.aambeeld', () => vsAambeeld(k, o, K, d < 0 ? -b.kant : b.kant)) : vsMet(K.vuur ? 'vuur.rondom' : b.slag === 1 ? 'fakkel.tik' : 'fakkel.klap', () => vsTref(k, o, { s: R ? naast ? K.naastSchade : K.schade : vsEen() && !K.vuur ? VS.een.klap : K.schade, kt: d < 0 ? -b.kant : b.kant,
         kn: R ? naast ? K.naastDuw : K.knock : een ? VS.een.duw : K.knock, dr: !K.vuur, ru: K.rust,   // ru: hij wankelt even, tijd om te spuwen of te drinken
         ko: K.kooi && !naast ? K.kooi : 0, pt: vsPunten(), dub: !!K.dubbel && !naast, tik: b.slag === 1 }));
+      } finally { vsKreetLaat = false; }
       if (raak === null) continue;
       if (!naast && vsPunten()) vsVaartRaak(b);     // Mwenge 12: Momentum, de tik en de klap als paar
       if (b.slag === 2 && !b.momentum && vsUp('momentum')){ b.momentum = true; vsStootLaad(VS.schouders.momentum); }   // Momentum: een keer per klap
@@ -38849,13 +38881,8 @@ function javVoorWand(j){
 function losVloer(x, h){
   return h == null ? terrainH(x) : vloerBij(x, h + JAV.inTile + 2);
 }
-// de beat is om: trek er een van de rug in je hand, als je hand intussen nog leeg is
-function rugTrekKlaar(){
-  rugTrekT = 0;
-  if (spear || spearFound || !rugSperen.length) return;   // je hebt alweer een speer in de hand
-  rugSort();                                        // de beste van je rug (de speervolgorde)
-  const r = rugSperen.shift();
-  spearFound = true; spear = true; speerBlauw = r.blauw; setSpearLabel();
+// je hand is weer vol terwijl er nog een geworpen speer is (rugTrekKlaar, exeAmirLos): die blijft apart op te pakken
+function javHandVol(){
   // een al neergekomen gegooide speer wordt nu een losse speer: je hand is weer vol, dus je raapt hem
   // straks op de rug op (en hij blijft niet als spearX geclaimd, zie javStick)
   if (jav && jav.lijk) jav.rug = true;            // in een lijk (de kruisboogbandiet): hij blijft zitten, E zet hem op de rug
@@ -38865,6 +38892,15 @@ function rugTrekKlaar(){
   else if (jav && (jav.state === 'grond' || jav.state === 'bos')){
     eigenSpeerLos(jav.x, jav.dir, jav.blauw, jav.h); jav = null; javLost = 0; spearX = null; spearH = null;
   }
+}
+// de beat is om: trek er een van de rug in je hand, als je hand intussen nog leeg is
+function rugTrekKlaar(){
+  rugTrekT = 0;
+  if (spear || spearFound || !rugSperen.length) return;   // je hebt alweer een speer in de hand
+  rugSort();                                        // de beste van je rug (de speervolgorde)
+  const r = rugSperen.shift();
+  spearFound = true; spear = true; speerBlauw = r.blauw; setSpearLabel();
+  javHandVol();
   puffDust(4);
   flashHint(rugSperen.length ? ('Speer van je rug getrokken (' + rugSperen.length + ' nog op de rug)')
                              : 'Laatste speer van je rug: de rug is nu leeg');
@@ -43833,7 +43869,7 @@ function pfAantal(){
 }
 function pfNu(){ return pfAantal() > 0; }
 // je speren die even niet in je hand, op je rug, in de lucht of op de grond liggen, maar nog wel van jou zijn: in het lijf
-// van Reinier (REI.speer), weggeslagen door zijn draaizwaai (ontwVlucht) en kwijt op weg terug (javLost). pfTel, spTel en
+// van Reinier (REI.speer) of een schildbandiet (EXE), weggeslagen door zijn draaizwaai (ontwVlucht) en kwijt op weg terug (javLost). pfTel, spTel en
 // ardhiTel tellen ze mee; zonder dat gaf pfStap/spStap/ardhiStap de soort aan een andere speer (twee Ardhi's Reach en
 // geen Shield Piercer meer, nadat de piercer in Reinier zat)
 // meer speren van een soort dan je kocht (een speer die zijn soort hield terwijl hij even niet meetelde, verkocht,
@@ -43850,6 +43886,11 @@ function speerEldersTel(is){
     if (sp && !sp.van && !mpcGast() && is(sp.blauw)) n++;   // solo of de host: zijn eigen speer
   }
   if (typeof reiMijn !== 'undefined') for (const v of reiMijn.values()) if (is(v.blauw)) n++;   // Co-op gast: mijn speer in Reinier
+  for (const v of schMijn.values()) if (is(v.blauw)) n++;   // Co-op gast: mijn speer in een schildbandiet
+  if (!mpcGast()) for (const s of schildmannen){        // in de borst van een schildbandiet, tot hij op de grond ligt of Amir hem eruit trok (exeStart); bij een gast telt schMijn
+    const e = s.exe;
+    if (e && e.wijze === 'worp' && e.van == null && !e.speerWeg && !e.amirLos && is(e.blauw)) n++;
+  }
   for (const v of ontwVlucht) if (v.soort === 'speer' && is(v.blauw)) n++;
   if (javLost > 0 && javLostBlauw !== 'kapot' && is(javLostBlauw)) n++;
   return n;
@@ -49651,7 +49692,6 @@ const TON = {
   stapel: 0.53,            // zo hoog staat een ton op een ton: hij zakt in het deksel van de onderste, anders zweeft hij
   schaduw: { breed: 0.58, plat: 0.065, hoog: 0.025, kern: 0.8 },   // de schaduw op de vloer: halve breedte (t.o.v. de ton), hoogte, hoe ver omhoog, hoe donker
   zak: 0.012,              // zoveel van zijn hoogte zakt het plaatje in die schaduw, zodat de bodem erin staat
-  dekZak: 0.07,            // op een galerij: zoveel Amir onder de looplijn, op de planken in plaats van op de achterrand (daar zweefde hij)
   romp: 225 / 304,         // breedte van de romp t.o.v. de hoogte (ton.json: romp en h)
   mid: 114 / 231,          // het midden van de romp in het plaatje (ton.json: mid en w)
   stukken: 20,
@@ -49721,8 +49761,8 @@ function tonPlekX(d){
 function tonOp(d){
   const x = Number(d.x) || 0, A = CHAR_H * nowScale(), half = tonBreed(nowScale()) * 0.55;
   let v = null;
-  // een dak heeft zijn oude hoogte (oud), een galerij of trapbalkon niet: daar zakt hij een stukje in het dek
-  if (d.dak){ const pl = stadDakPlek(x, d.dak); if (pl) v = { h: pl.h - (pl.p.oud == null ? TON.dekZak * CHAR_H : 0), l: pl.p.left, r: pl.p.right }; }
+  // op dezelfde looplijn als wie daar vecht: lager lijkt hij dichterbij, maar hij wordt achter hen getekend (Tom, 2-1-2027)
+  if (d.dak){ const pl = stadDakPlek(x, d.dak); if (pl) v = { h: pl.h, l: pl.p.left, r: pl.p.right }; }
   else if (d.zwever){
     let z = null;
     for (const q of zweefList()) if (q.zwart !== 'plafond' && x >= q.l && x <= q.r && (!z || q.h > z.h)) z = q;
@@ -51116,7 +51156,7 @@ function boogTeken(groundY, scale, cx){
   if (!boogPlaat) boogPlaat = tintBak(boogImg, tintMatrix(BOOG.tint));
   const B = BOOG, k = o.w / B.gat, w = B.px * k * scale, h = B.ph * k * scale;
   const xs = cx + (o.x - world) - B.mid * k * scale;
-  if (xs > W / viewZoom() + W || xs + w < -W) return;
+  if (xs > zichtR() || xs + w < -W) return;
   const oever = waterOpH(o), lift = o.lift || 0;
   const yBot = groundY - (oever + lift) * scale + (B.voet - B.kop) * k * scale;     // het eind van de deklijst ligt `lift` boven de oever
   const A = CHAR_H * scale, yT = groundY - oever * scale;                            // de bovenkant van de oever op het scherm
@@ -51362,7 +51402,7 @@ function waterDruppel(x, h, vx, vh, duur, r, bodem){      // bodem: hier verdwij
 function waterTeken(groundY){
   const lijst = waterenLijst();
   if (!lijst.length || !edgeReady()) return;
-  const s = edgeScale(H * 0.18), vr = W / viewZoom() + W;
+  const s = edgeScale(H * 0.18), vr = zichtR();
   for (let i = 0; i < lijst.length; i++){
     const o = lijst[i], S = WATER.soort[o.k];
     if (!S) continue;
@@ -51455,7 +51495,7 @@ function waterSpiegelAmir(pad, groundY, yB, xl, xr, s){
 }
 function waterStroomPlanten(o, i, groundY, scale, cx0){
   const w = o.w || 240, cx = cx0 + (o.x - world);
-  if (cx - w > W / viewZoom() + W || cx + w < -W) return;
+  if (cx - w > zichtR() || cx + w < -W) return;
   const m = ctx.getTransform(), yO = m.d ? (cv.height - m.f) / m.d : groundY + H;
   const P = RIVIER_STROOM.plant, amir = CHAR_H * scale;
   const lt = rwSilhouetAan() ? VG_RW.kleur : vgSchaduw();
@@ -51478,7 +51518,7 @@ function waterStroomPlanten(o, i, groundY, scale, cx0){
 }
 function waterRivierTeken(o, i, groundY, s){
   const w = o.w || 240, cx = W / 2 + (o.x - world);
-  if (cx - w > W / viewZoom() + W || cx + w < -W) return;
+  if (cx - w > zichtR() || cx + w < -W) return;
   const yT = groundY - WATER.rug * s, yB = groundY + WATER.lip * s;
   const SR = WATER.soort.rivier, v = o.stil ? 0 : (o.v || (o.val ? SR.v : o.stroom ? RIVIER_STROOM.rustig : SR.vRustig));
   // de bedding: van achteren smal (ver weg) naar voren breed, met golvende oevers
@@ -51600,7 +51640,7 @@ function waterValVlak(t, groundY, scale){
 function waterTerrasTeken(groundY, scale, cx){
   const lijst = waterenLijst();
   if (lijst.some(o => o.op) && edgeReady()){                    // plassen, poelen en bronnen op een terras (`op`, Stad 17)
-    const s = edgeScale(H * 0.18), vr = W / viewZoom() + W;
+    const s = edgeScale(H * 0.18), vr = zichtR();
     lijst.forEach((o, i) => { if (o.op && o.k !== 'rivier' && o.k !== 'fontein' && o.k !== 'trap') waterKomTeken(o, i, groundY, s, vr); });
     // een rivier op een terras (Stad 18): op de hoogte van zijn oevers (`h`), en vooraan valt hij over de voorkant naar de straat
     lijst.forEach((o, i) => { if (o.op && o.k === 'rivier') waterRivierTeken(o, i, groundY - waterOpH(o) * scale, s); });
@@ -51625,7 +51665,7 @@ function waterTerrasTeken(groundY, scale, cx){
     if (o.k !== 'val') continue;
     const t = waterValTerras(o); if (!t) continue;
     const w = o.w || 110, x = cx + (o.x - world);
-    if (x > W / viewZoom() + W || x < -W) continue;
+    if (x > zichtR() || x < -W) continue;
     const vl = waterValVlak(t, groundY, scale), lang = Math.min(w * 3, Math.max(40, (t.r - t.l) * 0.6));
     // een bron achteraan op het vlak, en het beekje dat breder wordt naar de rand
     const pts = [], n = 32;
@@ -51657,7 +51697,7 @@ function waterTrapTeken(o, i, groundY, scale, cx, s){
   // Waterhof): de goot loopt dan door tot daar, over die wand heen
   const T = WATER.soort.trap, w = o.w || 110, ox = o.naar != null ? o.naar : o.x, x = cx + (ox - world);
   const lang = (o.lang || w * 3) + (o.x - ox);
-  if (x - w > W / viewZoom() + W || x + lang < -W) return;
+  if (x - w > zichtR() || x + lang < -W) return;
   const vl = waterValVlak(t, groundY, scale), d = vl.y1 - vl.y0, yM = vl.y1 - d * (o.achter != null ? o.achter : T.achter);
   const hw0 = d * T.smal * 0.5;
   // de goot: smal bij de bron, breder naar de rand
@@ -51699,7 +51739,7 @@ function waterVoorTeken(groundY, scale, cx){
     if (o.k === 'val'){
       const t = waterValTerras(o); if (!t) continue;
       const w = o.w || 110, x = cx + (o.x - world);
-      if (x > W / viewZoom() + W || x + w * 2 < -W) continue;
+      if (x > zichtR() || x + w * 2 < -W) continue;
       const vl = waterValVlak(t, groundY, scale), yBot = groundY + WATER.soort.val.y * s;
       ctx.save(); ctx.globalAlpha = 0.88;
       waterValGordijn(x - 3, x + w * 0.35, vl.y0, yBot, WATER.soort.val.v, i, false, w * 0.55);
@@ -51710,7 +51750,7 @@ function waterVoorTeken(groundY, scale, cx){
       ctx.fillStyle = mg; ctx.fillRect(x - w * 0.6, yBot - w * 1.1, w * 2.4, w * 1.3);
     } else if (o.k === 'bron'){
       const x = cx + (o.x - world), hoog = (o.hoog || WATER.soort.bron.hoog) * CHAR_H * scale;
-      if (x > W / viewZoom() + W || x < -W) continue;
+      if (x > zichtR() || x < -W) continue;
       const yB = groundY - waterOpH(o) * scale + WATER.soort.bron.y * s;
       waterStraal(x, yB, hoog, Math.max(6, CHAR_H * scale * 0.055), i, WATER.soort.bron.v);
     }
@@ -51758,7 +51798,7 @@ function waterFonteinTeken(groundY, scale, cx, opTerras, klein){   // klein: all
     // een fontein op een terras (een plein op opstapjes) komt na de terrassen, anders valt hun rand over zijn voet
     if (!!o.klein !== !!klein || !klein && !!opTerras !== (terrainH(o.x) > 0)) continue;
     const m = waterFonteinMaat(o, scale), S = m.S, f = m.f, sx = cx + (m.left - world);
-    if (sx > W / viewZoom() + W || sx + m.w < -W) continue;
+    if (sx > zichtR() || sx + m.w < -W) continue;
     const gy = groundY - m.voet * scale, top = gy - m.h + 2;
     const X = px => sx + px * f, Y = py => top + py * f, q = fonteinImg.naturalWidth / S.w;
     if (o.rijs < 1){ const g0 = groundY - terrainH(o.x) * scale; ctx.save(); ctx.beginPath(); ctx.rect(sx - m.w, g0 - CHAR_H * scale * 4, m.w * 3, CHAR_H * scale * 4 + 2); ctx.clip(); ctx.drawImage(fonteinImg, sx, top, m.w, m.h); ctx.restore(); continue; }   // komt uit de grond (KAL): nog zonder water
@@ -51998,6 +52038,7 @@ function waterStap(dt){
     const o = lijst[i], S = WATER.soort[o.k];
     if (!S) continue;
     const bijX = o.k === 'val' ? o.x + (o.w || 110) * 0.55 : o.x;
+    if (dichtStil(bijX)) continue;                       // water in een dichte hof: geen ruis, geen druppels (DICHT)
     const ver = Math.abs(bijX - px);
     if (regen > 0.05 && ver < W * 1.5){
       const opp = (o.w || 200) / 200;
@@ -57857,6 +57898,7 @@ function kamerEBij(hier, px){
   const kw = kwEBij(hier, px); if (kw !== undefined) return kw;
   for (const z of ['links', 'rechts']){                 // de deur naar buiten: je loopt er vanzelf doorheen, maar E werkt ook (Tom, 30-12-2026)
     const q = K[z]; if (!q || q.naar !== 'buiten' || (px - hier.X0) / hier._u * (z === 'links' ? -1 : 1) < (kamerRW(K) || 345) - KW.deurBij) continue;
+    if (kwKlaarDeur(hier)) return { soort: 'klaar', x: px, h: 0, kamer: true };
     const doel = kamerDoel(q); if (doel) return { soort: 'uit', x: px, h: 0, doel, T: KAMER.fade, kamer: true };
   }
   if (K.ladder && Math.abs(px - kamerX(hier, K.ladder.X)) < KAMER.vang * hier._u){   // de ladder naar de andere verdieping: een eigen kamer, dus je ziet de ene niet vanuit de andere
@@ -57866,6 +57908,8 @@ function kamerEBij(hier, px){
   if (Math.abs(px - kamerX(hier, K.muur)) >= KAMER.vang * hier._u) return null;
   const doel = kamerDoel(K.deur); return doel ? { soort: 'boog', x: kamerX(hier, K.muur), h: 0, doel, T: KAMER.fadeDeur, kamer: true, deurVan: hier } : null;
 }
+// Survival zonder Water Court, Dye Court of markt (Five Lives): de winkel staat los van de map, dus de deur gaat nergens heen maar vraagt of je Ready bent (WK_DEUR)
+function kwKlaarDeur(b){ const C = !(pvp && pvp.dw) && mpcWs(); return !!(C && C.inWinkel && b.kamer.winkel && !wcNu() && !rmNu() && !marktNu()); }
 // Co-op: de deur van Bibi Shani alleen als zij thuis is en het rustig is (SHANI), en een hut van The Raid zolang de markt open is (RM)
 function kwDeurMag(b, q){
   if (!pvp || !pvp.coop) return true;
@@ -57879,7 +57923,9 @@ function kamerNaWissel(doel){ kwTrapZet(doel); if (doel && doel.bij === 'deur'){
 // in de lus: de uitgang aan het eind van een kamer, daar loop je gewoon doorheen
 function kamerStap(){
   const b = binnenBij(world); if (!b || !b.kamer || stadTrapFade || dead) return;
-  const X = (world - b.X0) / b._u, K = b.kamer; if (Math.abs(X) < kamerRW(K) + KAMER.uit[K.soort]) return;
+  const X = (world - b.X0) / b._u, K = b.kamer, klaarX = (kamerRW(K) || 345) - KW.deurKlaar;
+  if (X > klaarX - 0.5 && kwKlaarDeur(b)){ world = Math.min(world, b.X0 + klaarX * b._u); wkDeurIn(); return; }   // in de opening: blijven staan en vragen
+  if (Math.abs(X) < kamerRW(K) + KAMER.uit[K.soort]) return;
   if (kwNu.trap) return;
   const q = X < 0 ? K.links : K.rechts, doel = q && kamerDoel(q); if (!doel) return;
   stadTrapFade = { t: 0, gewisseld: false, doel, T: KAMER.fade, binnen: true, na: () => kamerNaWissel(doel) };
@@ -58124,7 +58170,11 @@ for (const t of Object.values(KM_BUITEN)) for (const h of ['straat', 'hof']){ co
 // welke tijd het buiten is volgt uit het uitzicht van het level (SCENES, nacht), dus ook uit de versie van een Co-op map
 // (de savanne van The Raid heeft geen nacht in zijn uitzicht: KM_TIJD)
 const KM_TIJD = { avond: 'avond', raid_dag: 'dag', raid_donker: 'nacht', raid_maan: 'nacht' };
-function kmBuiten(){
+// KM_ALTIJD_DAG: binnen is het in elke winkel altijd de kleur van overdag, hoe laat het buiten ook is (Tom, 2-1-2027, "voorlopig"). Alleen wat je door de
+// open deur ziet (echt: true, kmDoorkijk en kmDeurGloed) volgt de tijd van het level nog. Op false volgt de hele kamer die weer
+const KM_ALTIJD_DAG = true;
+function kmBuiten(echt){
+  if (KM_ALTIJD_DAG && !echt) return KM_BUITEN.dag[kamerG.K.licht || 'straat'];
   const n = (SCENES[level.lagen] || {}).nacht || 0, t = KM_BUITEN[KM_TIJD[level.lagen] || (n >= 0.7 ? 'nacht' : n > 0.2 ? 'avond' : 'dag')];
   return kamerG.K.licht ? t[kamerG.K.licht] : KM_BUITEN.dag.straat;   // een kamer zonder licht blijft zoals hij is
 }
@@ -58132,7 +58182,7 @@ const kmKl = (k, al) => 'rgba(' + k + ',' + al + ')';
 const kmLos = (n, ...q) => { const d = KAMER_D[n]; ctx.drawImage(kmvStuk(kamerImgs.winkel2, d), ...q); };
 // wat je door een open deur ziet: een lichte, onscherpe gevel, de grond die doorloopt en het licht. gr: waar de grond begint
 function kmDoorkijk(x, top, w, onder, gr, h){
-  const T = kmBuiten(), hof = kamerG.K.licht === 'hof', cc = T.d[1].match(/\w\w/g).map(v => parseInt(v, 16)).join();
+  const T = kmBuiten(true), hof = kamerG.K.licht === 'hof', cc = T.d[1].match(/\w\w/g).map(v => parseInt(v, 16)).join();
   let g = ctx.createLinearGradient(0, top, 0, gr); g.addColorStop(0, T.d[0]); g.addColorStop(1, T.d[1]); ctx.fillStyle = g; ctx.fillRect(x - 2, top, w + 4, gr - top + 1);
   ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha *= hof ? 0.7 : 0.62; ctx.beginPath(); ctx.rect(x - 2, top, w + 4, gr - top + 1); ctx.clip(); kmLos(hof ? 'vaag_hof' : 'vaag_straat', x - w * 0.3, top, w * 1.6, gr - top); ctx.restore();
   ctx.fillStyle = T.d[1]; ctx.fillRect(x - 2, gr, w + 4, onder - gr + 4);
@@ -58142,7 +58192,7 @@ function kmDoorkijk(x, top, w, onder, gr, h){
   g.addColorStop(0, kmKl(T.k, T.f * 1.1)); g.addColorStop(0.5, kmKl(T.k, T.f * 0.5)); g.addColorStop(1, kmKl(T.k, 0)); ctx.fillStyle = g; ctx.fillRect(x - 2, top, w + 4, onder - top); ctx.restore();
 }
 function kmDeurGloed(m, y, w){                 // zacht schijnsel over het kozijn en de vloer
-  const T = kmBuiten(), o = kwNu.deur; if (o < 0.02) return;
+  const T = kmBuiten(true), o = kwNu.deur; if (o < 0.02) return;
   ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.translate(m, y); ctx.scale(1, 1.7);
   const g = ctx.createRadialGradient(0, 0, 0, 0, 0, w * 2.1); g.addColorStop(0, kmKl(T.k, T.f * 0.5 * o)); g.addColorStop(0.45, kmKl(T.k, T.f * 0.2 * o)); g.addColorStop(1, kmKl(T.k, 0));
   ctx.fillStyle = g; ctx.fillRect(-w * 2.2, -w * 2.2, w * 4.4, w * 4.4); ctx.restore();
@@ -58351,8 +58401,10 @@ function kamerAchter(b, groundY, scale){
   kwDonkerNa(b, groundY, scale);
   if (duka){ ctx.save(); kamerZet(b, groundY, scale); kmSpul(duka[1]); for (const q of rij) if (voorDuka(q)) kmSpul(q[1]); ctx.restore(); }
   if (G.K.winkel && wkkAan() && winkelKlaar()){       // de open winkel: de bordjes en de uitstalplek tegen de achterwand
-    const f = KW.stand / M.SA, A = CHAR_H * scale * f, gy = groundY - (M.SA - KW.stand) * M.VLOER * G.k;
-    wkkTeken(b, gy, scale * f, W / 2, A); wkkNaTeken();
+    // even groot als in de oude winkel, dus niet verkleind met de diepte van de wand (KW.stand / M.SA, 17% kleiner): Tom wil de wapens, bordjes en prijzen
+    // net zo groot als eerst (2-1-2027). Alleen de voet staat op de diepte van de wand
+    const A = CHAR_H * scale, gy = groundY - (M.SA - KW.stand) * M.VLOER * G.k;
+    wkkTeken(b, gy, scale, W / 2, A); wkkNaTeken();
   }
 }
 // het donker van een scene in een kamer met diepte: Kivuli met zijn lantaarn, Duka en Kovu, en Bibi Shani die een amulet wekt. Over de achterkant van
@@ -58447,6 +58499,7 @@ function kamerVoor(groundY, scale){
   if (E && E.kamer && !stadTrapFade){
     if (E.wandX != null) stadTrapE_Teken(W / 2 + (kmX(E.wandX, M.WD) - M.VX) * G.k, groundY - (stad ? 1.72 : 1.6) * CHAR_H * scale, false);   // een deur in de achterwand
     else stadTrapE_Teken(W / 2 + (E.x - world), groundY - 1.92 * CHAR_H * scale, false);
+    if (E.soort === 'klaar') binnenELabel({ ...E, h: 0.47 * CHAR_H }, wkDeurTekst(), groundY, scale, W / 2);
   }
 }
 // lampen en vuur: overdag een kleine gloed, 's avonds het enige licht (de rest wordt blauw en donker)
@@ -58486,7 +58539,7 @@ function kamerDeurTik(dt){
 // Licht: `licht: 'straat' | 'hof'` laat de lampen en het licht van buiten samen de kamer verlichten, naar de tijd van het level (kmBuiten).
 // `deur: 'hout' | 'doek'` bij een uitgang rechts is de deur die dicht staat en vanzelf opengaat als Amir erbij komt (kmDeur, kmHutDeur).
 const KW = { voor: KAMER.SA, licht: 2.28, stand: 2.2, boog: 2.195, tempo: 1.35, tempoBoog: 9, dicht: 0.36, kistH: 0.1, eBij: 70, shaniH: 2, muur: '#fff1e2',
-  deurBij: 85, deurTempo: 4.5, trapSprong: 0.22, trapVang: [-32, 40], trapTempo: 9, trapHoog: 3.55, trapDiep: 1.2,
+  deurBij: 85, deurKlaar: 32, deurTempo: 4.5, trapSprong: 0.22, trapVang: [-32, 40], trapTempo: 9, trapHoog: 3.55, trapDiep: 1.2,
   trapWeg: [2.95, 1.06], trapAan: [1.5, 0.25],
   trapWijs: { bij: 1.5, over: 0.25, periode: 1.4, schuin: 0.6, hoog: 0.34, deins: 0.07, dx: 0.3, neer: 0.95, op: 1.5 } };   // hoe ver boven (beneden) hij uit beeld is en de andere kamer in gaat, en waar hij daar op de trap staat, in Amir
 // de X op de trap waar Amir i Amir hoog staat (KW.trapWeg, KW.trapAan)
@@ -58790,6 +58843,14 @@ function binnenEBij(px = world){
 // seconden zet Ready (mpcKlaarDruk, net als de knop). Ben je al Ready, dan is E daar meteen Not ready
 const WK_DEUR = { vraag: 3 };
 let wkDeurVraag = 0;   // tot wanneer (performance.now) de vraag openstaat
+// in de deur van een winkel met diepte staan stelt de vraag vanzelf (kamerStap), dan is een E genoeg (Tom, 2-1-2027)
+function wkDeurIn(){
+  const C = mpcWs(), nu = performance.now(); if (!C || C.mijnKlaar || winkelUIAan) return;
+  if (nu >= wkDeurVraag) flashHint('Ready to leave? Press E', WK_DEUR.vraag * 1000);
+  wkDeurVraag = nu + WK_DEUR.vraag * 1000;
+}
+// wat E bij de deur doet, boven de knop
+function wkDeurTekst(){ const C = mpcWs(); return C && C.mijnKlaar ? 'Not ready' : performance.now() < wkDeurVraag ? 'Ready to leave? E' : 'Ready'; }
 function wkDeurE(){
   const C = mpcWs(); if (!C || !C.inWinkel) return;
   const nu = performance.now();
@@ -60244,7 +60305,7 @@ function binnenNa(groundY, scale, cx){
   if (E && (E.soort === 'winkel' || E.soort === 'kivuli' || E.soort === 'bijl' || E.soort === 'dukaPraat')) handelTeken(E, groundY, scale, cx);   // bij een verkoper: "[E] Trade"
   else { praatSinds('handel', false); if (E) stadTrapE_Teken(cx + (E.x - world), groundY - E.h * scale - 1.45 * A, false); }
   if (E && (E.soort === 'klaar' || E.soort === 'bijl')){   // de deur van de winkel: wat E hier doet, boven de knop (WK_DEUR); of de bijl aan Duka
-    const C = mpcWs(), t = E.soort === 'bijl' ? (dukaKovuDing() === 'zwaard' ? "Shop or Brother's Blade" : "Shop or Veteran's Axe") : C && C.mijnKlaar ? 'Not ready' : performance.now() < wkDeurVraag ? 'Ready to leave? E' : 'Ready';
+    const t = E.soort === 'bijl' ? (dukaKovuDing() === 'zwaard' ? "Shop or Brother's Blade" : "Shop or Veteran's Axe") : wkDeurTekst();
     binnenELabel(E, t, groundY, scale, cx);
   }
 }
@@ -60674,6 +60735,7 @@ function wkkUpRaak(e, x, y, A, i){
   const st = wkkUpStand(e.q); if (!st || !st.open) return;
   const r = 0.105 * A, bx = x + WKK.label.B * A * 0.55, by = y + 0.05 * A;
   wkk.upKnop.push({ i, r: wkkScherm(bx - r * 1.3, by - r * 1.3, r * 2.6, r * 2.6) });
+  wkk.upKnop.push({ i, r: wkkScherm(bx - 0.19 * A, by - r - 0.13 * A, 0.38 * A, 0.13 * A) });   // het woord Enhance erboven (wkkUpTeken)
 }
 function wkkUpTeken(e, x, y, A){
   const st = wkkUpStand(e.q); if (!st) return;
@@ -61970,7 +62032,7 @@ function drpTeken(groundY, scale, cx){
   }
   const fr = (drpImgs[drp.anim] || [])[drp.fr]; if (!imgReady(fr)) return;
   const nx = cx + (drp.x - world), voet = groundY - drp.h * scale + 0.02 * A;
-  if (nx < -W || nx > W / viewZoom() + W) return;
+  if (nx < -W || nx > zichtR()) return;
   ctx.save(); ctx.globalAlpha *= drp.a;
   ctx.fillStyle = 'rgba(15,8,3,0.32)'; ctx.beginPath(); ctx.ellipse(nx, voet, 0.24 * A, 0.028 * A, 0, 0, Math.PI * 2); ctx.fill();
   ctx.translate(nx, voet); if (drp.flip) ctx.scale(-1, 1);
@@ -62196,7 +62258,7 @@ function wdTeken(groundY, scale, cx){
   // de deur in of uit: een stapje de diepte in (hoger en iets kleiner)
   const diep = wd.act === 'in' ? Math.min(1, wd.inT / WD.inDuur) : wd.act === 'uit' ? 1 - Math.min(1, wd.inT / WD.inDuur) : 0;
   const nx = cx + (wd.x - world), voet = groundY - wd.h * scale + 0.02 * A - diep * 0.07 * A, ks = k * (1 - 0.06 * diep);
-  if (nx < -W || nx > W / viewZoom() + W) return;
+  if (nx < -W || nx > zichtR()) return;
   ctx.save(); ctx.globalAlpha *= wd.a;
   if (wdGang() && !wd.boven && wd.a > 0){               // achter de deurpost en achter de voorste plank van de luifel is ze weg
     const D = HAVEN.wal.deur, X = a => cx + (vhX(a - HAVEN.links - HAVEN.nul) - world); ctx.beginPath(); ctx.rect(X(D.weg), groundY - (HAVEN.straat - D.boven) * A, 1.42 * A, 3 * A); ctx.rect(X(D.weg + 1.42), groundY - 3 * A, 40 * A, 9 * A); ctx.clip(); }
@@ -62414,7 +62476,7 @@ function kindVan(m){
   kindDoe(m.act, m.act === 'spring' ? { lachDit: !!m.l, vang: !!m.g } : { lachDit: !!m.l });
 }
 function kindLach(){
-  const a = kindLachSnd; if (!a || a._weg || !kind) return;
+  const a = kindLachSnd; if (!a || a._weg || !kind || dichtStil(kind.x)) return;
   const k = 1 - Math.abs(kind.x - world) / (KIND.lach.ver * CHAR_H * nowScale()); if (k <= 0.02) return;
   try { a.currentTime = 0; a.volume = KIND.lach.vol * Math.min(1, k); const p = a.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
 }
@@ -62481,7 +62543,7 @@ function kindTekenIn(groundY, scale, cx){
   const fr = (kindImgs[kind.anim] || [])[kind.fr]; if (!imgReady(fr)) return;
   const A = CHAR_H * scale, ks = CHAR_H * scale * KIND.tall / KIND.fig;
   const nx = cx + (kind.x - world), voet = groundY - kind.h * scale + 0.02 * A;
-  if (nx < -W || nx > W / viewZoom() + W) return;
+  if (nx < -W || nx > zichtR()) return;
   zonEllips(nx, voet, 0.16 * A, 0.022 * A, 1, KIND.tall * A, kind.x, kind.h);   // ZON_ELLIPS: schuift mee van de zon (of de maan) af
   ctx.save();
   ctx.translate(nx, voet);
@@ -62739,7 +62801,7 @@ function wachtPoortE(){
 function wachtWolkTeken(wx, tekst, uitroep, groundY, scale, cx){
   const i = level && level.stadswachten ? level.stadswachten.findIndex(q => q.x === wx) : -1, q = i >= 0 ? level.stadswachten[i] : { x: wx };
   const A = CHAR_H * scale, x = cx + (wx - world);
-  if (x < -W || x > W / viewZoom() + W) return;
+  if (x < -W || x > zichtR()) return;
   const kop = groundY - ((q.y || 0) + terrainH(wx)) * scale - A * WACHT.tall;
   ctx.save();
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -62834,6 +62896,7 @@ function wachtStap(dt){
   if (!level || !level.stadswachten || !level.stadswachten.length){ if (wachtLijst.length) wachtLijst = []; wachtVan = null; return; }
   if (!wachtVan || wachtVan.lv !== level || wachtVan.n !== level.stadswachten.length) wachtBouw();
   for (const w of wachtLijst){
+    if (dichtRust(w.q.x)) continue;                        // achter de dichte grens (DICHT)
     if (w.xfT > 0) w.xfT = Math.max(0, w.xfT - dt);
     if (w.q.rol === 'galerij' || w.q.slaap || w.anim === 'slaap') if (wachtGalStap(w, dt)) continue;
     if ((w.anim === 'adem' || w.anim === 'adem_r') && w.wil.length && wachtVolgende(w)) continue;
@@ -63011,7 +63074,7 @@ function wachtDeurWeiger(g){
   wachtGal.zeg = performance.now() + 3500; wachtGeluid('weg');
 }
 // hoe goed je de plof van zijn speer hoort: vol vlakbij, weg op een scherm afstand
-function wachtHoorbaar(w){ const d = Math.abs(playerX() - w.q.x), A = CHAR_H * nowScale(); return Math.max(0, Math.min(1, 1.4 - d / (8 * A))); }
+function wachtHoorbaar(w){ if (dichtStil(w.q.x - 0.5 * CHAR_H * nowScale())) return 0; const d = Math.abs(playerX() - w.q.x), A = CHAR_H * nowScale(); return Math.max(0, Math.min(1, 1.4 - d / (8 * A))); }
 function wachtTeken(groundY, scale, cx){
   if (!wachtLijst.length || !level || !level.stadswachten) return;
   const A = CHAR_H * scale, k = A * WACHT.tall / WACHT.fig;
@@ -63019,7 +63082,7 @@ function wachtTeken(groundY, scale, cx){
     if (w.q.rol === 'rm') continue;                  // de markt van The Raid: daar staat de dorpswachter (DWACHT, dwTeken)
     const fr = (wachtImgsNu()[w.anim] || [])[w.fr]; if (!imgReady(fr)) continue;
     const q = w.q, nx = cx + (q.x - world);
-    if (nx < -W || nx > W / viewZoom() + W) continue;
+    if (nx < -W || nx > zichtR()) continue;
     const vloer = (q.y || 0) + terrainH(q.x), voet = groundY - vloer * scale + 0.02 * A, al = q.a != null ? q.a : 1;   // a: de wacht van de markt komt en gaat (RM)
     if (al <= 0.01) continue;
     ctx.save(); ctx.globalAlpha *= al;
@@ -64665,7 +64728,7 @@ function winkelUIOpen(){
   paused = !(typeof mpCoopAan === 'function' && mpCoopAan() && pvp.coop.ep); winkelUIAan = true;
   // de winkel als kamer (WKK): het spel loopt door, zodat de marktman en de teamgenoten bewegen; de toetsen kiezen
   wkk.aan = wkkKan(); winkelUIEl.classList.toggle('kamer', wkk.aan);
-  if (wkk.aan){ paused = false; wkk.upg = null; wkk.i = 0; wkkVraagDicht(); }
+  if (wkk.aan){ paused = false; wkk.upg = null; wkk.i = 0; wkkVraagDicht(); mpcDubbel = { id: null, t: 0 }; }
   winkelUIEl.classList.toggle('kivm', !!(wkk.aan && ((kiv.aan && kiv.mijnUI) || shaniWaar.mijnUI || jerWaar.mijnUI)));   // Kivuli: zijn mantel in plaats van het doek (en Shani haar riem)
   winkelUIEl.classList.toggle('shm', !!(wkk.aan && shaniWaar.mijnUI && !(kiv.aan && kiv.mijnUI)));   // de riem van Shani: haar plaat, haar haken, geen Done
   winkelUIEl.classList.toggle('jem', !!(wkk.aan && jerWaar.mijnUI));   // het kistje van Jeradi: hetzelfde
@@ -69451,8 +69514,8 @@ INV_DING.brief = { naam: 'Torn note', knop: null, img: () => '<img src="' + BUIT
 // een teamgenoot ("You already carry one").
 const TASDROP = { bij: 0.9, h: 0.42, meld: 4,   // bij: hoe dicht (Amir) voor E; h: de hoogte op de grond (Amir); meld: om de hoeveel seconden een gast zijn tas opnieuw meldt (tasHebStap)
   // per tas (de plek in TASSEN): de kansen, het goud uit de kar als je hem al hebt, en de kleur van het licht op de grond
-  4: { kar: [1, 10], baas: [1, 20], mens: [1, 333], goud: 40, kleur: [255, 210, 110], rol: true },     // rol: in Co-op rolt het team erom (LROL, Tom, 27-12-2026); een kwart zeldzamer sinds 31-12-2026 (was 2 op 15, 1 op 15, 1 op 250)
-  5: { kar: [1, 40], baas: [1, 80], mens: [1, 1333], goud: 100, kleur: [95, 165, 255], rol: true } };   // een kwart van het Hunter's Pack (Tom, 22-12-2026)
+  4: { kar: [1, 20], baas: [1, 40], mens: [1, 666], goud: 40, kleur: [255, 210, 110], rol: true },     // rol: in Co-op rolt het team erom (LROL, Tom, 27-12-2026); gehalveerd op 2-1-2027 (was 1 op 10, 1 op 20, 1 op 333)
+  5: { kar: [1, 80], baas: [1, 160], mens: [1, 2666], goud: 100, kleur: [95, 165, 255], rol: true } };   // een kwart van het Hunter's Pack (Tom, 22-12-2026)
 const TASVOND = [5, 4];                                // de tassen die je vindt, in de volgorde waarin de host trekt: de zeldzaamste eerst
 function tasVanDing(s){ return TASVOND.find(n => TASSEN[n].ding === s) || 0; }   // 'tas' of 'tas5': de plek in TASSEN, anders 0
 function tasZak(naam, n){ return n === 4 ? naam : naam + '_' + n; }              // de knikkerzak van een bron, een per tas
@@ -72447,6 +72510,7 @@ function straatOnderVul(xL, xR, yTop, yBot, groundY, s, cx, im, anker, dk, na){
 // de rand van de straattegel (loopvlak en randstenen) tussen xL en xR, vast aan de wereld; onderaan loopt hij zacht uit
 function straatRandTeken(eimg, xL, xR, top, s, cx){
   if (sgVak){ xL = Math.max(xL, sgVak.l); xR = Math.min(xR, sgVak.r); }
+  xR = Math.min(xR, zichtR());                       // niet voorbij een dichte grens (DICHT)
   if (xR <= xL) return;
   const D = STRAAT_TREDE, nw = eimg.naturalWidth, tw = nw * s, k = EDGE.kruin;
   if (sgVak && (top + k * s - 2 >= sgVak.b || top + (D.rand + D.uitloop) * s + 2 <= sgVak.t)) return;
@@ -72502,13 +72566,13 @@ function straatTredeTeken(t, groundY, scale, cx, bottom){
   const eimg = t.vloer === 'plein' && stadKlaar('plein') ? stadImgs.plein : stadBodem();
   if (!eimg || !edgeReady() || !stadKlaar('straatOnder')) return;
   const xr = cx + (t.r - world), xl = cx + (t.l - world);
-  if (xl > W / viewZoom() + W || xr < -W) return;
+  if (xl > zichtR() || xr < -W) return;
   const D = STRAAT_TREDE, s = edgeScale(H * 0.18), tw = eimg.naturalWidth * s, k = EDGE.kruin;
   const top = groundY - t.h * scale - EDGE.walk * s, lip = top + D.rand * s;
   // een even hoge of hogere straat die ertegenaan ligt dekt die kant af
   const dekt = x => terraceList().some(o => o !== t && o.look === 'straat' && o.h >= t.h && o.l <= x + 1 && o.r >= x - 1);
   const openL = !dekt(t.l), openR = !dekt(t.r);
-  straatOnderVul(xl, xr, top + D.onder * s, bottom, groundY, s, cx);           // de kant: de onderlaag tot onderaan
+  straatOnderVul(xl, Math.min(xr, zichtR()), top + D.onder * s, bottom, groundY, s, cx);           // de kant: de onderlaag tot onderaan
   const x0t = cx - (((world % tw) + tw) % tw), over = D.over * s;
   const rl = openL ? straatOpVoeg(xl, x0t, tw, eimg) - over : xl;
   const rr = openR ? straatOpVoeg(xr, x0t, tw, eimg) + over : xr;
@@ -72544,7 +72608,7 @@ const LEEM = { tegel: 'leem_tegel.webp', rand: 'leem_rand.webp', bron: 318, loop
 function leemMuurTeken(t, groundY, scale, cx, bottom){
   if (!stadKlaar('leemTegel') || !stadKlaar('leemRand')) return;
   const xl = cx + (t.l - world), xr = cx + (t.r - world);
-  if (xl > W / viewZoom() + W || xr < -W) return;
+  if (xl > zichtR() || xr < -W) return;
   const f = CHAR_H * scale / LEEM.bron;                    // schermpx per bronpx, net als de gevel
   const ti = stadImgs.leemTegel, ri = stadImgs.leemRand;
   const tw = bronW(ti) * f, th = bronH(ti) * f, rw = bronW(ri) * f, rh = bronH(ri) * f;
@@ -72637,7 +72701,7 @@ function stadSlagHuizen(groundY, scale, cx){
 function stadSlagMuur(groundY, scale, cx){
   if (!STAD_SLAG_AAN) return;
   const L = STAD_SLAG, A = CHAR_H * scale, k = stadSlagScheef(), H = stadSlagHuizen(groundY, scale, cx);
-  const rand = W / viewZoom() + W;
+  const rand = zichtR();
   ctx.save();
   // de galerij: een band onder het dek, schuin weg van de zon, die naar onder vervaagt
   if (stadKlaar('galerij')) for (const m of stadGalerijMaten(scale)){
@@ -72689,7 +72753,7 @@ function stadSlagVlek(l, r, gy, a, A, k){
 // op de straat: na de stoep, voor de kramen, de put en Amir
 function stadSlagStraat(groundY, scale, cx){
   if (!STAD_SLAG_AAN || spAan() || klAan() || (vhAan() && !level.verfhof.straat)) return;
-  const L = STAD_SLAG, A = CHAR_H * scale, k = stadSlagScheef(), D = stadStoepH(scale), rand = W / viewZoom() + W;
+  const L = STAD_SLAG, A = CHAR_H * scale, k = stadSlagScheef(), D = stadStoepH(scale), rand = zichtR();
   const S = level.stad;
   ctx.save();
   if (vhAan()){ ctx.beginPath(); ctx.rect(-W, -1e4, cx + vhX(hvEen() ? 11.35 - HAVEN.links - HAVEN.nul : VERFHOF.grens) - world + W, 2e4); ctx.clip(); }   // de hof legt zijn eigen schaduwen (vhSlag)
@@ -72739,7 +72803,7 @@ function stadSlagStraat(groundY, scale, cx){
 function stadTeken(groundY, scale, cx){
   if (!stadAan() || !stadKlaar('gevel')) return;
   const S = level.stad, G = STAD.gevel, im = stadImgs.gevel;
-  const zicht = (sx, w) => !(sx > W / viewZoom() + W || sx + w < -W);
+  const zicht = (sx, w) => !(sx > zichtR() || sx + w < -W);
   if (klBuiten()) klTeken(groundY, scale, cx);      // en De kloof (KLOOF)
   if (spAan()) spTeken(groundY, scale, cx);      // de smokkelvoorpost: alles in een keer (SPOST)
   else stadDoorgangen(groundY, scale, cx);       // de doorgang achter een trap-opening: het dek loopt de diepte in
@@ -72853,7 +72917,7 @@ function stadTeken(groundY, scale, cx){
 function stadVoorTeken(groundY, scale, cx, hoog){
   if (!stadAan() || !stadKlaar('gevel')) return;
   const S = level.stad;
-  const zicht = (sx, w) => !(sx > W / viewZoom() + W || sx + w < -W);
+  const zicht = (sx, w) => !(sx > zichtR() || sx + w < -W);
   const hier = x => (terrainH(x) > 0) === !!hoog;  // hoort dit stuk bij deze beurt
   if (!hoog) stadSlagStraat(groundY, scale, cx);   // slagschaduwen op de straat: de huizen en de kramen
   volkTeken(groundY, scale, cx, hoog);           // het stadsvolk op de stoep: achter de kramen en de straat, op een terras na de terrassen (zie "stadsvolk")
@@ -72972,6 +73036,7 @@ function volkUpdate(dt){
   const V = STAD_VOLK;
   for (const q of volkLijst()){
     let st = volkStaat.get(q); if (!st) volkStaat.set(q, st = { a: 1, rust: V.terug });
+    if (dichtRust(q.x)) continue;                          // achter de dichte grens (DICHT)
     const d = NPCS[q.k];
     if (d && d.cycli) npcStap(d, st, dt);
     if (!volkRustig(q.x)){ st.rust = 0; st.a = Math.max(0, st.a - dt / V.vervaag); }
@@ -72988,7 +73053,7 @@ function volkTeken(groundY, scale, cx, hoog){
     if ((th > 0) !== !!hoog) continue;
     const d = NPCS[q.k], st = volkStaat.get(q); if (!d || !st || st.a <= 0.01) continue;
     const ns = npcSize(q.k, scale, q.s || V.maat), nx = cx + (q.x - world) - ns.w / 2;
-    if (nx > W / viewZoom() + W || nx + ns.w < -W) continue;
+    if (nx > zichtR() || nx + ns.w < -W) continue;
     const fr = d.cycli ? npcFrame(d, st) : d.frames[Math.floor(now * d.fps + Math.abs(q.x) * 0.013) % d.frames.length];
     if (!fr || !fr.complete || !fr.naturalWidth) continue;
     const voet = groundY - th * scale - (th ? 0 : D * V.stoep);
@@ -73023,7 +73088,7 @@ function stadStoep(groundY, scale, cx){
   if (!stadAan() || !edgeReady()) return;
   const eimg = bodemPic(); if (!imgReady(eimg)) return;
   const St = STAD_STOEP, s = edgeScale(H * 0.18), D = stadStoepH(scale), yb = groundY - D;
-  const xl = -W, xr = vhAan() ? Math.min(W / viewZoom() + W, cx + vhX(VERFHOF.grens) - world) : W / viewZoom() + W, bron = EDGE.walk - St.van;
+  const xl = -W, xr = vhAan() ? Math.min(zichtR(), cx + vhX(VERFHOF.grens) - world) : zichtR(), bron = EDGE.walk - St.van;
   const rij = (img, va, vb) => {                   // de rijen van..walk, uitgerekt tot yb..groundY, vast aan de wereld
     const iw = img.naturalWidth || img.width, k = (img.naturalHeight || img.height) / (eimg.naturalHeight || 1);
     const tw = iw * s;
@@ -73131,6 +73196,9 @@ function stadAchterKanteel(x, h){
   const Z = stadKanteelMaten(nowScale());
   return Z.maten.some(m => Z.op(m, x, h));
 }
+// IEDEREEN die op een dak kan staan (Tom, 2-1-2027: "ieder figuur, iedere vijand, ieder alles moet achter die laag staan"). Komt er een nieuwe soort
+// bij met een eigen lijst, dan hoort hij hier: tools/kanteel_test.js kijkt dat na. Amir, zijn teamgenoten, de tonnen en de zaden staan los hieronder.
+function stadKanteelLijsten(){ return [...drukLijsten(), jasusis, wvLijst, kwLijst, carLijst]; }
 function stadKanteelVoor(groundY, scale, cx){
   if (!STAD_KANTEEL || !stadAan() || !stadKlaar('gevel')) return;
   const gevels = level.stad.gevels || [];
@@ -73143,10 +73211,9 @@ function stadKanteelVoor(groundY, scale, cx){
     const g = pvp.anders[p].g, h = g.h || 0, T = stadKanteelTeam[p];
     stadKanteelTeam[p] = { h, gi: stadKanteelHou(T ? T.gi : -1, g.x, h, !T || Math.abs(T.h - h) < 1, maten, op, scale) };
   }
-  const lijsten = [snakes, scorps, panthers, hyenas, bandieten, schildmannen, zweepmannen, kooimannen, kruisbogen, fosforSlangen];
   for (let gi = 0; gi < gevels.length; gi++){
     const g = gevels[gi], m = maten[gi], sx = cx + (m.x - world);
-    if (sx > W / viewZoom() + W || sx + m.w < -W) continue;
+    if (sx > zichtR() || sx + m.w < -W) continue;
     const kol = [];
     if (gi === stadKanteelAmir && !exeAmirWeg()) kol.push(dead && pvp && pvp.coop ? { x: playerX(), lijk: true, l: -halfLijk, r: halfLijk, onder: CHAR_H * scale * STAD.kanteelLijkOnder } : playerX());   // dood (Co-op): hij ligt languit, de bredere strook, en een arm en zijn schaduw zakken onder de dakrand
     // Multiplayer: een teamgenoot of tegenstander op dit dak staat ook achter de tanden (ligt hij dood, dan de bredere strook)
@@ -73154,9 +73221,10 @@ function stadKanteelVoor(groundY, scale, cx){
       const g = pvp.anders[p] && pvp.anders[p].g;
       if (g && g.im && stadKanteelTeam[p] && stadKanteelTeam[p].gi === gi) kol.push(g.d ? { x: g.x, lijk: true, l: -halfLijk, r: halfLijk, onder: CHAR_H * scale * STAD.kanteelLijkOnder } : g.x);
     }
-    for (const lijst of lijsten) for (const s of lijst) if (op(m, s.x, s.base || 0)){
+    for (const lijst of stadKanteelLijsten()) for (const s of lijst) if (s.state !== 'weg' && s.st !== 'weg' && s.fase !== 'weg' && op(m, s.x, s.base || 0)){
       const sv = lijst === schildmannen && camLeeft(s) ? schbKanteelVak(s, scale, half) : null;
       if (sv) kol.push({ x: s.x, lijk: true, l: sv.l, r: sv.r, onder: 0 });   // zijn sprong: mantel en been waaien ver uit
+      else if (lijst === reinieren || lijst === carLijst || lijst === kwLijst) kol.push({ x: s.x, lijk: true, l: -halfLijk, r: halfLijk, onder: 0 });   // een elite staat breder en haalt verder uit, een kat is lang
       else if (camLeeft(s)) kol.push(s.x);
       else if (lijst === kruisbogen) kol.push({ x: s.x, lijk: true, ...krbLijkVak(s) });   // zijn lijk is lang en zakt onder de dakrand
       else kol.push({ x: s.x, lijk: true, l: -halfLijk, r: halfLijk, onder: 0 });
@@ -75421,7 +75489,7 @@ const VHA = {
     // de pleinmuur sluit de stegen en de gaten tussen de huizen af tot op de straat: anders zie je daar een leeg vlak
     ...[-15.2, -13.2, -11.2, -9.2, 9.6, 11.6].map(x => ({ s: 'pleinwand', x, k: 0.56, n: 0.3, d: 1, z: 0.95 })),
     { s: 'pleinwand', x: -5.725, k: 0.56, n: 0.3, d: 1, z: 0.95 }, { s: 'pleinwand', x: 14.85, k: 0.56, n: 0.3, d: 1, z: 0.95 },
-    [-23.85, 'koopman', 2, 'ok'], [-21.725, 'winkel', 2, 'geel', ['luiken'], [['indigo_streep', 120, 0, 150]]], [-18.6, 'pilaren', 3, 'ok'], [-16.575, 'plain', 1, 'zand', ['doek'], null, [44, 96, 150, 235]],
+    [-23.85, 'koopman', 2, 'ok'], [-21.725, 'winkel', 2, 'geel', ['luiken'], [['indigo_streep', 120, 0, 150]]], [-18.6, 'pilaren', 3, 'ok'], [-16.575, 'plain', 1, 'zand', ['doek']],
     [-13.525, 'plain', 3, 'ter', ['pot', 'luiken', 'tralie']], [-9.775, 'relief', 2, 'ok'], [-7.725, 'plain', 1, 'geel', ['luiken'], [['rood_oker', 130, 0, 170], ['indigo_streep', 650, 0, 170]]],
     [7.575, 'toren', 2, 'ok'], [10.75, 'relief', 1, 'ok', null, null, [44, 96, 150, 235]], [12.75, 'winkel', 2, 'ter', ['tralie']],
     [17.65, 'plain', 2, 'ok', ['luiken', 'doek'], null, [196, 120, 50, 230]], [19.7, 'pilaren', 2, 'ok'], [21.85, 'plain', 1, 'ter', ['luiken']], [24.1, 'relief', 2, 'ok'],
@@ -76413,10 +76481,15 @@ function vhnStap(dt){
   if (t > P.d - 1.2 && t < P.g + 4) S.naar.jeradi = true;
   S.regel = P.regels.find(r => t > r.a && t < r.b && !vhbStil(r)) || null; vhnRat(dt);
 }
-function vhnBuit(u){                                 // aan tafel: een keer op gang, en dan heen en weer in het tellen
-  const B = JAS.sets.buit.ms; u = u * 1000 + 2600; let i = 0; while (i < 29 && u >= B[i]){ u -= B[i]; i++; } if (i < 29) return i;
-  if (!vhnBuit.lus){ const L = []; for (let j = 28; j >= 8; j--) L.push(j); for (let j = 9; j < 28; j++) L.push(j); vhnBuit.lus = L; vhnBuit.duur = L.reduce((a, j) => a + B[j], 0); }
-  u %= vhnBuit.duur; let j = 0; const L = vhnBuit.lus; while (j < L.length - 1 && u >= B[L[j]]){ u -= B[L[j]]; j++; } return L[j];
+// aan tafel: rustig staan en ademen (vhnJalusi), en af en toe een keer lachen. Eerst speelde hij de lach eindeloos heen en weer als
+// tellen, en schoot zijn hoofd op en neer (Tom, 1-1-2027)
+const VHN_LACH = { eerst: 6, rust: [11, 15, 9, 13], top: 10, adem: 0.009, ademT: 3.4 };   // s tot zijn eerste lach, s tussen twee, tot welk beeld terug, en hoe diep en hoe lang een ademteug is
+function vhnBuit(u){                                 // rust is het laatste beeld van de lach; een lach gaat daarvandaan een keer terug tot top en weer vooruit, dus zonder sprong
+  const B = JAS.sets.buit.ms, R = VHN_LACH.rust, n = B.length - 1, t = VHN_LACH.top, L = vhnBuit.L || (vhnBuit.L = Array.from({ length: (n - t) * 2 - 1 }, (_, i) => Math.abs(n - 1 - t - i) + t));
+  const d = vhnBuit.duur || (vhnBuit.duur = L.reduce((a, j) => a + B[j], 0) / 1000); let k = 0, i = 0;
+  u -= VHN_LACH.eerst; while (u >= d + R[k % 4]){ u -= d + R[k % 4]; k++; }
+  if (u < 0 || u >= d) return n;
+  u *= 1000; while (i < L.length - 1 && u >= B[L[i]]){ u -= B[L[i]]; i++; } return L[i];
 }
 // ---- de rat ----
 function vhnPad(P){ const D = [0]; for (let i = 1; i < P.length; i++) D.push(D[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], (P[i][1] - P[i - 1][1]) * 2)); return D; }
@@ -76587,13 +76660,14 @@ function vhnUur(m){                                  // het licht uit de schacht
 }
 function vhnFig(wie, im, D, a, y, flip, k, m, groundY, scale, cx, sch = 1){   // iemand op zijn plek, met zijn schaduw en het licht van die plek
   if (!im || !imgReady(im)) return;
-  const f = m.A * D.tall / D.fig * k, nx = m.x(a), v = m.y(y), w = D.w * f, h = D.h * f, x = nx - (flip ? D.w - D.ax : D.ax) * f, y0 = v - D.ground * f;
+  const f = m.A * D.tall / D.fig * k, nx = m.x(a), v = m.y(y), w = D.w * f, q = D.adem || 1, h = D.h * f * q, x = nx - (flip ? D.w - D.ax : D.ax) * f, y0 = v - D.ground * f * q;
   vhnSchaduw(im, x, y0, w, h, flip, nx, v, a, m.A * k, sch);
   ctx.save(); ctx.translate(x, y0); if (flip){ ctx.translate(w, 0); ctx.scale(-1, 1); } ctx.drawImage(im, 0, 0, w, h); ctx.restore();
   vhnWie = wie; persLicht(im, x, y0, w, h, flip, vhkX(a), 0, D.tall * m.A * k, groundY, scale, cx, 1); vhnWie = '';
 }
 function vhnJalusi(m, groundY, scale, cx){
   const J = vhnS.jal, K = VHN.jalusi, S = K.sets[J.set]; if (!J.D || J.D.set !== J.set) J.D = { ...K, ground: S[1], ax: S[2], set: J.set };
+  J.D.adem = J.set === 'buit' ? 1 + VHN_LACH.adem * Math.sin(vhnS.tafelT / VHN_LACH.ademT * Math.PI * 2) : 1;
   vhnFig('jalusi', vhnIms[J.set][J.i], J.D, J.x, J.y, J.f, 0.95 + 0.05 * Math.min(1, (J.y - 5.56) / (VHN.voet - 5.56)), m, groundY, scale, cx, J.y > 5.58 ? 1 : 0.4);
 }
 function vhnNaam(D, nx, kop, scale){ const b = mpNaamBak(D.tekst, Math.max(12, Math.round(17 * scale / 0.7)), D.kleur); ctx.drawImage(b.c, nx - b.bw / 2 - 1 / DPR, kop - b.h * 1.35 - 1 / DPR, b.c.width / DPR, b.c.height / DPR); return b.h; }
@@ -79238,7 +79312,7 @@ function ndoVrij(s){ return s.st !== 'dood' && s.st !== 'weg' && NAN.lussen.incl
 // open: lege handen na het grote zwaard, of op een hand na de salto. Elke treffer telt dubbel
 function ndoOpen(s){ return s.leeg || s.worpOpen > 0 || (s.anim === 'salto' && s.fr >= NDO.handstand[0] && s.fr <= NDO.handstand[1]); }
 // kan hij nu iets lezen: hij ziet je, kijkt je aan, staat of loopt, en heeft net niet al gereageerd
-function ndoLeest(s, px = playerX()){ return s.gezien && !s.vrij && !dead && ndoVrij(s) && !s.leeg && s.reactT <= 0 && !s._ontwijk && !s.slam && (px - s.x) * s.face > 0; }
+function ndoLeest(s, px = playerX()){ return s.gezien && !s.vrij && !dead && !mpRustAan(s) && ndoVrij(s) && !s.leeg && s.reactT <= 0 && !s._ontwijk && !s.slam && (px - s.x) * s.face > 0; }
 function ndoMs(anim, van, tot){ let n = 0; for (let i = van; i < tot; i++) n += nanF(anim)[i][1]; return n / 1000; }
 // ---- zijn plek: de reis van een slag schuift hem meteen op, tot aan een rots, muur of rand ----
 function ndoStapX(s, d){
@@ -87249,6 +87323,7 @@ function restart(){
   arenaReset();                                      // de arena-spawner weer op nul
   atkFrame = -1; atkAcc = 0; atkCooldown = 0; swFrame = -1; swAcc = 0; sweepBuf = 0; duckT = 0; swRecover = 0; sand.length = 0; sweepVol();
   thr = null; jav = null; jav2 = null; javLost = 0; javOver = null; spearH = null; lastSolid = 0; glij = 0;
+  schMijn.clear();
   rol = null; rolW = null; rolKoel = 0; rolRaak = { raak: 0, perfect: 0 };   // de rol en de rol-worp
   amirTenue = null;                                // elk potje begint in het gewone tenue (Test 85)
   rolDoelen = level && level.rolWorpProef ? [-900, -1700, -2600].map(x => ({ x, h: ROL_DOEL.hoog * CHAR_H, flits: -9 })) : [];
@@ -88871,7 +88946,7 @@ function blocksMonster(p, base, klim, geenOpstap){
 // ziet hij op x al twee opstapjes lager; met x0 loopt opstapTrap de treden ertussen na, en is het een trap van
 // opstapjes, dan is dat geen rand (Ishmul: de duel-kooiman bleef bovenaan het plein staan)
 function dropAhead(x, base, klim, geenOpstap, x0){
-  if (base < -1 && (hvAan() ? hvMuur(x) : !holteAt(x))) return true;   // de eindwand van een gang: altijd (in de haven de twee muren van de steiger)
+  if (base < -1 && (hvAan() ? hvMuur(x) : !vhHier(x) && !holteAt(x))) return true;   // de eindwand van een gang: altijd (in de haven de twee muren van de steiger). De hof van Kofara ligt ook onder 0 en is geen gang: daar telt zijn vloer
   const vf = vloerBij(x, base);
   if (geenOpstap && vf < base - 1 && tempelTrede(x)) geenOpstap = false;   // de treden van de tempel loopt iedereen af
   if (vf < base - 1 && !geenOpstap && base - vf <= hvOpMax(x, base, vf) && opstapBij(x, base, vf)) return false;   // een opstapje af
@@ -91953,7 +92028,7 @@ function mpcKooiDeukVanGast(m){
 // wel langs hem rollen, dat is je raam.
 const KOOI_ROL = { extra: 140 };   // de snelle slag na een rol reikt zoveel verder (canvas-px maal zijn schaal): je rol stuit op de buitenkant van de kooi, net voorbij zijn gewone klap
 function kooiRolTegen(s, kbox, nbox, pbox, kTik){
-  if (dead || s.state === 'recovery' || !kooiZelfdeHoogte(s)) return;
+  if (dead || s.vers || s.state === 'recovery' || !kooiZelfdeHoogte(s)) return;   // vers: net verschenen, daar ga je zo doorheen (kooiVersStap)
   const raakt = b => b && pbox.r > b.l && pbox.l < b.r && pbox.b > b.t && pbox.t < b.b;
   if (!raakt(kbox) && !raakt(nbox)) return;
   const weg = playerX() >= s.x ? 1 : -1;               // van hem af
@@ -92012,6 +92087,15 @@ function kooiValBlind(s){
 function kooiRolSlag(s, weg){
   if (s.state === 'duw' && !mpRustAan(s)){ s.face = weg; kooiSet(s, 'smash'); s.snel = true; s.rolRaak = true; }
   else if (s.state === 'smash' && s.frame < KOOI.impact){ s.snel = true; s.rolRaak = true; }
+}
+// een verse kooiman (Tom, 2-1-2027): hij verschijnt met zijn kooi nog op de grond en raapt haar in zijn spawnrust (MPC.spawnRustElite) op, met de
+// beelden van zijn herstel (mpcNaMaak zet hem erin). Zolang loop, sprint en rol je zo door hem heen, zonder schade. De kooi dekt hem al wel
+// (kooiOpen), anders was hij haar bij elke eerste klap meteen kwijt. s.vers gaat met de stand mee, zodat een gast hetzelfde merkt. Zet hij direct
+// daarna zijn eerste slag in, dan geldt het door tot de klap: anders deed zijn lijf vanaf het eerste beeld pijn, zonder waarschuwing. De klap raakt gewoon
+function kooiVersStap(s){
+  if (!s.vers || mpRustAan(s) || s.state === 'recovery' || (s.state === 'smash' && s.frame < KOOI.impact)) return;
+  if (s.state !== 'smash' && !s.mpVersNa){ s.mpVersNa = true; return; }   // mpVersNa: een beeld speling, in dat beeld zet hij de slag in
+  s.vers = false;
 }
 // Co-op, bij de host: gast m.p rolde tegen deze kooiman aan
 function mpcKooiRolVanGast(m){
@@ -92363,7 +92447,7 @@ function kooiKanSlaan(s, gap, plats){
 }
 // ligt hij open? Alleen in het herstel, en in de laatste hold van de smash (daar hangt hij al
 // gebukt over de kooi; die hold loopt in het herstel over)
-function kooiOpen(s){ return s.state === 'recovery' || (s.state === 'smash' && s.frame >= 30); }
+function kooiOpen(s){ return (s.state === 'recovery' && !s.vers) || (s.state === 'smash' && s.frame >= 30); }
 // De klap van de kooi op de grond: het geluid sounds/kooiklap.mp3 (begint meteen, zonder stilte vooraf; andere zware dingen: sounds/zwareplof.mp3), met het
 // volume naar afstand (zachter naarmate hij verder van Amir staat, nooit onder `min`). Een paar
 // stemmen zodat twee kooimannen die vlak na elkaar neerkomen elkaar niet afsnijden. Via geluidAan
@@ -92480,6 +92564,7 @@ function updateKooiman(s, dt, plats, cliff){
   }
   if (s.zWacht && s.kvPlek != null && kvLid(s, dt, 'kooi')) return;   // een lid van de karavaan: mee in formatie (KV, The Heist)
   const dx = playerX() - s.x, gap = Math.abs(dx), naarJe = dx >= 0 ? 1 : -1;
+  kooiVersStap(s);
 
   // zijn stem, een keer, zodra hij in beeld komt (binnen een halve schermbreedte, de uitzoom mee).
   // Elke kooiman begint hiermee, ook met een vogel of als duel: een van de twee kreten. De dinnertime
@@ -92570,7 +92655,7 @@ function updateKooiman(s, dt, plats, cliff){
   }
 
   if (s.state === 'recovery'){                        // het strafvenster: traag herstel, hij ligt open
-    kooiAnim(s, dt);
+    if (!s.vers || s.t >= MPC.spawnRustElite.kooiman - KOOI.n.recovery / KOOI.fps) kooiAnim(s, dt);   // net verschenen: eerst even gebukt bij zijn kooi op de grond, dan raapt hij haar op, samen de spawnrust (kooiVersStap)
     if (s.klaar) kooiSet(s, s.duel ? 'duw' : 'drag'); // duel: terug naar het duwen; de gewone kooiman gaat weer slepen
     return;
   }
@@ -93866,7 +93951,9 @@ const banRoepSnd = [praatStem(banStemmen('sounds/banditdie.mp3', 2)), praatStem(
 const banDoodSnd = banStemmen('sounds/banditdeath.mp3', 2);                                                // dood
 const banAfzetSnd = banStemmen('sounds/banditafzet.mp3', 2);                                                // de afzet van de vault (physical effort)
 function banRoep(){ banStemSpeel(banRoepSnd[Math.random() < 0.5 ? 0 : 1], BAN_ROEP_VOL); }   // Die! of False king!, bij de charge
-function banSterf(){ banStemSpeel(banDoodSnd, BAN_ROEP_VOL); }                                // de doodskreet
+function banSterf(){                                                                          // de doodskreet; na de zware klap van de Heavy Iron Torch een fractie later (VS_IJZER.kreet)
+  if (vsKreetLaat) setTimeout(() => banStemSpeel(banDoodSnd, BAN_ROEP_VOL), VS_IJZER.kreet * 1000); else banStemSpeel(banDoodSnd, BAN_ROEP_VOL);
+}
 function banAfzet(){ banStemSpeel(banAfzetSnd, BAN_ROEP_VOL); }                               // de kreun bij het afzetten van de vault
 // de landing van de chaser na de galerijsprong: de plof van de baviaan (bavland.mp3), op de sterkte van diens gewone sprong
 // (BAV_LAND.sprong maal BAV_LAND.vol), op het rieten dak zachter, en verderop zachter zoals zijn voetstappen (BAN_STAP)
@@ -98832,6 +98919,7 @@ let reiTrekGast = null;
 function reiTrekCoopStap(dt){
   if (!running || !mpCoopAan()) return;
   if (mpcGast()){
+    schbMijnStap();
     const g = reiTrekGast; if (!g) return;
     const s = reinieren.find(o => o.mpId === g.id);
     if (!s || !reiTrekKan(s)){ reiTrekGast = null; if (s) s.trek = 0; return; }
@@ -98936,7 +99024,11 @@ function updateReinier(s, dt, plats, cliff){
   const P = reiP(), px = playerX(), dx = px - s.x, gap = Math.abs(dx), naarJe = dx >= 0 ? 1 : -1;
   if (s.vrij) return;
   if (s.kvPlek != null && kvLid(s, dt, 'rei')) return;     // een lid van de karavaan: mee in formatie (KV, The Heist)
-  if (s.raz > 0 && s.st !== 'aanval' && s.st !== 'wankel' && gap < REI.aanvalAf * REI.speer.razAf * P && reiAmirHoog(s) < REI.kapHoog * P){
+  const vers = mpRustAan(s);                               // net verschenen in Co-op of Survival (MPC.spawnRustElite): hij valt nog niet aan
+  if (vers && gap < REI.aanvalAf * P && ['rust', 'loop', 'ren', 'rem', 'klaar'].includes(s.st)){   // dichtbij staat hij je in zijn vechthouding op te wachten
+    s.face = naarJe; s.nader = false; if (s.st !== 'klaar'){ s.st = 'klaar'; s.klaarF = D.uitR; } s.t = REI.klaar; return;
+  }
+  if (!vers && s.raz > 0 && s.st !== 'aanval' && s.st !== 'wankel' && gap < REI.aanvalAf * REI.speer.razAf * P && reiAmirHoog(s) < REI.kapHoog * P){
     s.face = naarJe; reiStart(s, 'woede'); return;           // razend (een speer in zijn rug): wie dichtbij komt krijgt meteen de draaizwaai
   }
   if (s.moe > 0 && (s.st === 'klaar' || s.st === 'rust') && !(naarJe === s.face && gap < REI.aanvalAf * P)){ s.t = 0; return; }   // uitgeraasd: hij staat even op adem te komen en draait niet om (het raam voor E)
@@ -98951,7 +99043,7 @@ function updateReinier(s, dt, plats, cliff){
   // achter zijn rug: hij draait om en kapt meteen
   let draaibaar = s.st === 'klaar' || s.st === 'rem';
   if (s.st === 'aanval'){ const c = s.seq[s.si]; draaibaar = (c[0] === 'uit' && c[1] <= 10) || (c[0] === 'draai' && c[1] <= 19); }
-  if (draaibaar && naarJe !== s.face && gap < REI.achterAf * P){
+  if (draaibaar && !vers && naarJe !== s.face && gap < REI.achterAf * P){
     s.achter += dt; if (s.achter > (s.kwijt > 0 ? REI.rug.achterTijdKwijt : REI.achterTijd)){ s.face = naarJe; s.achter = 0; reiStart(s, 'snel'); return; }
   } else s.achter = 0;
   if (s.st === 'rust'){
@@ -98974,7 +99066,7 @@ function updateReinier(s, dt, plats, cliff){
     return;
   }
   if (s.st === 'rem'){ if (s.t >= D.stop.length / REI.remFps) reiStart(s); return; }
-  if (s.gok != null && (s.st === 'wankel' || s.st === 'klaar')){            // de gok: zijn antwoord op de eerste klap
+  if (s.gok != null && !vers && (s.st === 'wankel' || s.st === 'klaar')){   // de gok: zijn antwoord op de eerste klap
     s.gok -= dt;
     if (s.gok > 0) return;
     s.gok = null;
@@ -101514,12 +101606,13 @@ function jasHang(s){
   return .75 * k * (2 - k) + .25 * Math.min(1, t / (s.houd || .4));
 }
 const jasusis = [];
-function jasLaadSet(k){
+function jasLaadSet(k, van = 0){                     // van: alleen de beelden vanaf daar (JAS_COOP.doek); is later de hele set nodig, dan komt de rest erbij
   const S = JAS.sets[k]; laadNodig('jas:' + k); if (S.hand) laadNodig('jas:' + S.hand);
-  if (jasBank[k]) return;
-  const speelt = jasSpeelt(k);
+  if (jasBank[k] && !(jasBank[k].van > van)) return;
+  const speelt = jasSpeelt(k), oud = jasBank[k]; for (const i of [...speelt]) if (i < van) speelt.delete(i);
+  if (oud){ for (const i of speelt) if (!oud[i]) oud[i] = loadQuiet([JAS_ROOT + k + '/' + k + '_' + String(i).padStart(3, '0') + '.png']); oud.van = van; return; }
   const laad = m => Array.from({ length: S.n }, (_, i) => speelt.has(i) ? loadQuiet([JAS_ROOT + m + '/' + m + '_' + String(i).padStart(3, '0') + '.png']) : null);
-  jasBank[k] = laad(k);
+  jasBank[k] = laad(k); if (van) jasBank[k].van = van;
   if (S.hand) jasBank[S.hand] = laad(S.hand);        // de vingers voor het voorwerp (sets.buit)
 }
 // welke frames van een set ooit in beeld komen: wat sprong en reeks overslaan hoeft niet te laden (de tweede helft van de
@@ -101534,6 +101627,7 @@ function jasSpeelt(k){
 // nooit onthult en nooit vecht: alleen vredeSets, 259 frames in plaats van alle 878), of 'vermom' (als burger, JAS_BURGER)
 function jasLaad(goed){
   if (goed === 'vrede') for (const k of JAS.vredeSets) jasLaadSet(k);
+  else if (goed === 'doek'){ jasLaadSet('doek', JAS_COOP.doek); jasLaadSet('doekweg'); jasLaadSet('onthul', JAS.sets.doek.naar); }   // Co-op: alleen wat hij van zijn onthulling speelt (jasCoopOp)
   else for (const k in JAS.sets) if (!JAS.raidSets.includes(k) && (goed === 'vermom' ? k === 'onthul' || !JAS.goedSets.includes(k) : !JAS.vermomSets.includes(k) && (!JAS.goedSets.includes(k) || goed))) jasLaadSet(k);
   if (goed === 'vermom') arnVolkSoortLaad(['man', 'vrouw']);   // en de burgers waar hij zich als vermomt (JAS_BURGER)
   if (!jasLachSnd) jasLachSnd = praatStem(banStemmen('sounds/jasusi_lach.mp3', 2));
@@ -101547,7 +101641,7 @@ function jasLaad(goed){
     jasFx = { zwiep: banStemmen('sounds/bijl_zwaai.mp3', 2), raak: banStemmen('sounds/brutus_speerraak.mp3', 2), adem: banStemmen('sounds/jasusi_adem.mp3', 2) };
     for (const a of jasFx.zwiep.pool){ a.preservesPitch = false; a.playbackRate = JAS_FX.zwiep.rate; }
   }
-  if (goed === 'vermom' && !jasFx.doek){             // het ruisen van zijn doek (JAS_BURGER): dezelfde zwiep, lager en zachter
+  if ((goed === 'vermom' || goed === 'doek') && !jasFx.doek){             // het ruisen van zijn doek (JAS_BURGER): dezelfde zwiep, lager en zachter
     jasFx.doek = banStemmen('sounds/bijl_zwaai.mp3', 2);
     for (const a of jasFx.doek.pool){ a.preservesPitch = false; a.playbackRate = JAS_BURGER.doek.rate; }
   }
@@ -101558,7 +101652,7 @@ function jasLaadLevel(lv){
   if (sp.some(s => !s.vrede && !s.vermom)) jasLaad(sp.some(s => s.goed && !s.vrede && !s.vermom));
   if (sp.some(s => s.vrede)) jasLaad('vrede');
   if (sp.some(s => s.sloopt)){ jasLaad(false); jasLaadSet('friemel'); }
-  if (lv && lv.raid && lv.raid.length){ jasLaad(true); JAS.raidSets.forEach(jasLaadSet); }   // The Raid: de spionnen in het dorp
+  if (lv && lv.raid && lv.raid.length){ jasLaad(true); JAS.raidSets.forEach(k => jasLaadSet(k)); }   // The Raid: de spionnen in het dorp
   // Ishmul (lv.dadelVerkoper) niet: hij staat in de Water Court, waar je pas na een ronde komt. De tekenlus haalt zijn
   // frames zodra het spel loopt (ook bij een gast), dus het laadscherm hoeft er niet op te wachten
 }
@@ -101659,7 +101753,18 @@ function jasTonDoel(s){
 // stof, bij een ton op de vloer van die ton (straat, galerij, dak), of zonder ton op de vloer van een speler. Kan hij wacht s lang niemand
 // bereiken (een ander niveau, of hij zit vast), dan verdwijnt hij in het stof en duikt hij bij een speler op. ton en ver: hoe ver (Amir)
 // van de ton of de speler, vrij: nooit dichter bij een speler op dezelfde vloer (krap: alleen op een klein dak)
-const JAS_COOP = { ton: [0.9, 3], ver: [2.4, 4.2], krap: [1.1, 2.4], vrij: 1.8, wacht: 2.5, vast: 1, weg: 0.25 };
+const JAS_COOP = { ton: [0.9, 3], ver: [2.4, 4.2], krap: [1.1, 2.4], vrij: 1.8, wacht: 2.5, vast: 1, weg: 0.25, doek: 10, stil: 0.45 };
+// Duikt hij in beeld op, dan zat hij daar verstopt onder zijn doek en gooit hij hem af (Tom, 2-1-2027: "alsof hij zich verdekt had ergens"): de onthulling
+// uit een burger (JAS_BURGER), zonder burger, vanaf beeld doek van de set doek (de doek hangt dan helemaal om hem heen), en eerst stil s lang roerloos.
+// Ziet geen enkele speler de plek, dan staat hij er gewoon, zoals altijd
+function jasCoopZicht(x, h){ const z = viewZoom(); return jasCoopSpelers().some(q => Math.abs(q.x - x) < W / 2 / z + CHAR_H * nowScale() * 0.3 && Math.abs(q.h - h) * nowScale() < H * 0.8 / z); }
+function jasCoopOp(s){                               // hij staat net op zijn nieuwe plek (s.x, s.base)
+  s.opT = 0; s.alpha = 0; s.sloopt = true; puffWorld(s.x, 8, 0, 1, s.base || 0);
+  if (!pvp || !pvp.coop) return;
+  const S = jasCoopSpelers().sort((a, b) => Math.abs(a.x - s.x) - Math.abs(b.x - s.x))[0]; if (S) s.face = S.x < s.x ? -1 : 1;
+  const klaar = jasBank.doek && ['doek', 'doekweg', 'onthul'].every(k => jasBank[k] && jasBank[k].every(q => !q || imgReady(q)));   // nog niet geladen: dan zonder doek
+  if (klaar && jasCoopZicht(s.x, s.base || 0)){ s.state = 'onthul'; jasSet(s, 'doek'); s.vloei = 0; s.frame = JAS_COOP.doek; s.acc = -JAS_COOP.stil; jasLachGehad.delete(jasKey(s)); }
+}
 function jasCoopSpelers(){                           // de levende spelers, ook als de host net met de stand van een gast rekent (mpcWisselIn)
   const H = mpcWissel ? mpcWissel.oud : [world, ph, dead], uit = [];
   for (const p of pvp.spelers) if (p === 0 ? !H[2] : mpcGastDoel(p)){ const g = p === 0 ? null : pvpAnderNu(p); uit.push(g ? { x: g.x, h: g.h } : { x: H[0], h: H[1] }); }
@@ -101758,7 +101863,7 @@ function jasBuitVal(s){
 function updateJasusis(dt, plats, cliff){
   if (!running || (dead && !sandbox && !mpCoopAanJas())) return;
   for (let i = jasusis.length - 1; i >= 0; i--){
-    const s = jasusis[i];
+    const s = jasusis[i]; if (s.vrede && dichtRust(s.x)) continue;   // de dadelverkoper in de dichte hof (DICHT)
     updateJasusi(s, dt * mobTraagK(s), plats, cliff);
     if (s.state === 'weg') jasusis.splice(i, 1);
   }
@@ -101808,7 +101913,7 @@ function updateJasusi(s, dt, plats, cliff){
     s.duikT += dt; s.alpha = Math.max(0, 1 - s.duikT / JAS_COOP.weg);
     if (s.alpha > 0) return;
     const p = jasCoopPlek(true); if (p){ s.x = p.x; s.base = p.base; }
-    s.state = 'idle'; s.opT = 0; s.sloopt = true; s.cool = 0.4; puffWorld(s.x, 8, 0, 1, s.base);
+    s.state = 'idle'; s.cool = 0.4; jasCoopOp(s);
     return;
   }
   if (s.state === 'aanval'){
@@ -103115,7 +103220,7 @@ function carPaalTeken(q, bodyX, voeten, gs){
 }
 function kwTeken(g, cx, voeten, gs, alpha, groundY, scale){
   const fr = kwFr(g), ox = cx + kwOx(g, gs) - world, img = kwBank[g.set][g.frame], flits = g.inv > 0 && g.fase !== 'dood' && Math.floor(g.inv * 14) % 2 === 0 ? 0.6 : 1;
-  carSchaduw(fr, 1, g.face, ox, voeten, gs, alpha);
+  if (!stadAchterKanteel(g.x, g.base || 0)) carSchaduw(fr, 1, g.face, ox, voeten, gs, alpha);
   ctx.save(); ctx.translate(ox, voeten); ctx.globalAlpha *= flits;
   if (g.fase === 'dood'){ const p = Math.min(1, g.ligT / 0.7), h = -g.face * (CAR.kwMid + 130) * gs; ctx.translate(h, 0); ctx.rotate(-g.face * p * p * 0.3); ctx.translate(-h, 0); }
   const deel = (F, i, face, dx, a, wit) => {
@@ -103432,7 +103537,7 @@ function jasLachKijk(s){
   }
   if (s.state === 'onthul' && (s.set === 'doek' ? s.frame >= JAS_BURGER.lach : s.frame >= JAS.lachFrame) && !jasLachGehad.has(k)){   // de lach: de lange of de korte (een dubbele zak)
     jasLachGehad.add(k);
-    const kort = s.vermom ? 1 : jasKnikker('lach', () => [0, 0, 1, 1]);
+    const kort = s.vermom || s.set === 'doek' ? 1 : jasKnikker('lach', () => [0, 0, 1, 1]);
     jasZeg(kort ? jasStem.lachKort : jasLachSnd, false, s, kort ? JAS_STEM.tekst.lachKort : JAS_STEM.tekst.lach);
     return;
   }
@@ -104851,6 +104956,7 @@ const exeBew = naam => exeData && exeData.bewegingen[naam];
 // val, zonder de lagen speer en wond als Amirs speer niet in hem zit (e.laag, Dood laag). Zonder dood is het
 // de executie; bij de steek staat de wereld dan meteen stil.
 function exeStart(s, wijze, dood){
+  const van = wijze === 'worp' && mpcWissel ? mpcWissel.p : null;   // Co-op, bij de host: het slot van de gast die hem gooide
   s.face = playerX() >= s.x ? 1 : -1;              // naar Amir toe: de speer zit aan zijn voorkant
   s.metSchild = false; s.schild = 0; s.knockV = 0; s.hp = 0; s.geraaktAmir = true; s.inv = 0;
   s.flash = 0.25;                                  // zijn eigen speer zit in de lagen getekend
@@ -104858,9 +104964,14 @@ function exeStart(s, wijze, dood){
   s.exe = { wijze, dood: !!dood, laag: !!dood && wijze !== 'worp',
             bew: 'knielen', frame: 0, acc: 0, t: 0, wankelT: 0, klaar: false, speerWeg: false,
             dir: s.face === 1 ? -1 : 1,            // de lagen kijken naar links: naar rechts is gespiegeld
-            geenE: !dood && wijze === 'worp' && sandbox && sbExeGeenE,
-            blauw: wijze === 'worp' ? ((jav && jav.blauw) || false) : speerBlauw };
-  if (wijze === 'worp'){ jav = null; javLost = 0; spearX = null; spearH = null; bloedSpeel(); }   // Amirs speer zit in zijn borst: de lagen tekenen hem (elke soort, exeSpeerPose), met de bloedspetter
+            geenE: !dood && wijze === 'worp' && (van != null || (sandbox && sbExeGeenE)),   // de speer van een ander trek je er niet uit
+            van, blauw: van != null ? (schbSpeerGast || false) : wijze === 'worp' ? ((jav && jav.blauw) || false) : speerBlauw };
+  if (van != null){                                // Co-op: de worp van een gast. Jouw eigen speren blijven van jou; hij levert de zijne in (schMijn)
+    if (schbSpeerGast === null) s.exe.laag = true; // zijn Pathfinder vloog erdoorheen: er blijft geen speer in hem zitten
+    else pvpZendAan(van, { t: 'schVast', id: s.mpId, blauw: schbSpeerGast || false });
+    bloedSpeel();
+  }
+  else if (wijze === 'worp'){ jav = null; javLost = 0; spearX = null; spearH = null; bloedSpeel(); }   // Amirs speer zit in zijn borst: de lagen tekenen hem (elke soort, exeSpeerPose), met de bloedspetter
   puffWorld(s.x, 6, 0, 0.9, s.base || 0);
   vijandDood(false, s);
   if (dood) return;
@@ -104975,15 +105086,43 @@ function exeFrameHaak(s){
     exeHaakLanding(s);
   }
 }
+// Co-op: de speer van een gast in een dode schildbandiet. De host meldt schVast als hij erin zit: de gast haalt de speer weg
+// die daar net viel (schbSpeerIn) en krijgt hem met schUit terug op de grond. Was hij al opgeraapt, dan blijft hij gewoon van
+// hem en doet schUit niets. Blijft schUit uit (de bandiet is weg), dan legt schbMijnStap hem na SCHB_TERUG s zelf neer.
+const schMijn = new Map(), SCHB_TERUG = 8;          // bij de gast: mpId -> {blauw, x, h, t}
+let schbSpeerGast = null;                           // bij de host, tijdens een treffer van een gast: de soort van zijn worp ('' is gewoon), null als er niets blijft zitten
+function schbSpeerIn(id, blauw){
+  const s = schildmannen.find(o => o.mpId === id), zet = (x, h) => schMijn.set(id, { blauw, x, h, t: performance.now() / 1000 });
+  if (jav && jav.schbOp === id){
+    zet(jav.x, s ? s.base || 0 : ph);
+    jav = null; javLost = 0; javOver = null; spearX = null; spearH = null;   // een tweede (jav2) wordt vanzelf de speer
+    return;
+  }
+  if (jav2 && jav2.schbOp === id){ zet(jav2.x, s ? s.base || 0 : ph); jav2 = null; return; }
+  const i = s ? losseSperen.findLastIndex(l => l.soort === 'eigen' && (l.blauw || false) === blauw && Math.abs(l.x - s.x) < CHAR_H * 2) : -1;   // hij lag er al
+  if (i >= 0){ zet(losseSperen[i].x, losseSperen[i].h); losseSperen.splice(i, 1); }
+}
+function schbSpeerTerug(id, x, f, h){
+  const v = schMijn.get(id); if (!v) return;
+  schMijn.delete(id);
+  eigenSpeerLos(x ?? v.x, f || 1, v.blauw, h ?? v.h);
+}
+function schbMijnStap(){ const nu = performance.now() / 1000; for (const [id, v] of schMijn) if (nu - v.t > SCHB_TERUG) schbSpeerTerug(id); }
 // de val zonder E: vanaf speerLigtVan ligt Amirs speer echt op de grond (speer_ligt_op is het midden, de
 // punt naar zijn voorkant), als een gevallen worp: jav op de grond, dus met E op te pakken. Is je hand
-// intussen al weer vol (van de rug), dan wordt hij een losse speer (zoals javStick dat doet).
+// intussen al weer vol (van de rug), dan wordt hij een losse speer (zoals javStick dat doet). Ook als je je
+// tweede speer al gooide: die is dan "de" speer (jav, onderweg terug of op spearX), en raakte hier eerst weg
 function exeSpeerNeer(s){
   const e = s.exe; e.speerWeg = true;
+  if (e.van != null){                              // Co-op: de speer van een gast ligt bij hem op de grond, niet bij de host
+    const lg = (exeBew('val') || {}).speer_ligt_op || { dx: 0 };
+    pvpZendAan(e.van, { t: 'schUit', id: s.mpId, x: Math.round(exeAmirX(s, lg.dx) + e.dir * javLen(nowScale()) / 2), f: e.dir, h: Math.round((s.base || 0) - JAV.inTile) });
+    return;
+  }
   const ligt = (exeBew('val') || {}).speer_ligt_op || { dx: 0, dy: 0 };
   const scale = nowScale(), dir = e.dir;
   const mid = exeAmirX(s, ligt.dx), tip = mid + dir * javLen(scale) / 2;
-  if (spearFound && rugAan()){ eigenSpeerLos(tip, dir, e.blauw, (s.base || 0) - JAV.inTile); return; }
+  if (rugAan() && (spearFound || jav || javLost > 0 || spearX != null)){ eigenSpeerLos(tip, dir, e.blauw, (s.base || 0) - JAV.inTile); return; }
   jav = { x: tip, h: (s.base || 0) - JAV.inTile, vx: 0, vh: 0, dir, state: 'grond', sa: dir === 1 ? 0 : Math.PI, t: 0,
           wob: 0, sag: 0, stand: false, hit: true, blauw: e.blauw, los: 0, dak: null };
   javLost = 0; spearFound = false; spearX = tip; spearH = jav.h;
@@ -105048,7 +105187,13 @@ function exeAmirLos(s){
   world = x; ph = s.base || 0; pvh = 0; knock = 0;
   facing = s.x > world ? -1 : 1;
   frame = 0; frameAcc = 0; idleFrame = 0; idleAcc = 0;
-  if (!spearFound){ spearFound = true; speerBlauw = e.blauw || false; jav = null; javLost = 0; spearX = null; spearH = null; }
+  if (!spearFound){
+    const terug = speerTerugLigt() ? { x: spearX, h: spearRestH(), blauw: speerBlauw } : null;   // je tweede speer, na kwijt terug op de grond
+    spearFound = true; speerBlauw = e.blauw || false;
+    if (rugAan()){ if (terug) eigenSpeerLos(terug.x, 1, terug.blauw, terug.h); else if (jav) javHandVol(); }   // je tweede speer, al gegooid, blijft ook van jou
+    else { jav = null; javLost = 0; }
+    if (!jav){ spearX = null; spearH = null; }         // steekt hij in een wand, dan zoekt spearNear hem hier
+  }
   else if (e.wijze === 'worp' && !rugErbij(e.blauw)) eigenSpeerLos(world, facing, e.blauw, ph - JAV.inTile);   // je hand was al weer vol (van de rug): de speer uit hem ligt naast je
   if (!spear && !STOK_AAN){ spear = true; setSpearLabel(); }   // met de stokken geen speer in je hand (STOK_SPEER)
   invuln = Math.max(invuln, EXE.t.veilig);          // even onkwetsbaar: de cutscene straft je niet
@@ -109185,6 +109330,7 @@ function propsAchterWaterTeken(groundY, scale, cx){
     const ph2 = CHAR_H * scale * def.h * p.scale, pw2 = pim.naturalWidth * (ph2 / pim.naturalHeight);
     const tp = tegenPoortX(p, def, pw2, scale, cx);   // tegen een stadspoort (TEGENPOORT)
     const px2 = tp != null ? tp : cx + (p.x - world) - pw2 / 2;
+    if (tp == null && px2 > zichtR()) continue;          // voorbij een dichte grens (DICHT)
     const py2 = groundY - ph2 + (def.sink || 0.02) * ph2 - terrainH(p.x) * scale - propTerug;
     ctx.save(); if (tp != null) tegenPoortKnip(p, groundY, scale, cx);
     if (tp != null && p.totX != null) tegenPoortLinks(p, pim, px2, py2, pw2, ph2, cx);   // de muur loopt links door (TEGENPOORT.links)
@@ -109334,7 +109480,7 @@ function gatenLusTeken(groundY, scale, cx){
       for (const g of gatenTeken()){
         const gl = cx + (g.x - g.w / 2 - world);
         const gr = cx + (g.x + g.w / 2 - world);
-        if (gr < -W || gl > W / viewZoom() + W) continue;
+        if (gr < -W || gl > zichtR()) continue;
         // een gewoon ravijn tekent zich al in scene(), als een open ravijneffect (ravijnVastVoor);
         // een gat boven een gang is hetzelfde effect, afgeknipt op het dak.
         // Wat hieronder staat is alleen nog voor als de wandplaat er nog niet is.
@@ -109441,7 +109587,7 @@ function keienTeken(plats, groundY, scale, cx){
       for (const p of plats){
         if (p.terrace || p.thin || p.boog || p.kisten) continue;   // die tekent drawClimb (kisten: de lading van de kraan, SPOST); het dek van de stenen brug tekent boogTeken
         const px = cx + (p.x - world) - p.wPx / 2;
-        if (px > W / viewZoom() + W || px + p.wPx < -W) continue;
+        if (px > zichtR() || px + p.wPx < -W) continue;
         const pb = (p.base || 0) * scale;
         ctx.drawImage(platImgNow, px, groundY - p.hPx + PLAT.sink * p.hPx - pb, p.wPx, p.hPx);
         if (showBoxes){
@@ -109993,9 +110139,9 @@ function loop(now){
   loopputDakStap();                               // het loopvlak van de loopput schaalt mee met het beeld (LOOPPUT)
   tempelStap();                                   // de treden van de tempel schalen mee met het beeld (TEMPEL)
   if (dt > 0) kivTempelStap(dt);                  // Kivuli bij de tempel van The Raid
-  if (dt > 0){ drpStap(dt); drpSyncStap(dt); }      // de dorpeling met de zak in het dorp van The Raid (DRP)
-  if (dt > 0){ wdStap(dt); wdSyncStap(dt); }        // de waterdraagster voorin het dorp (WD)
-  if (dt > 0){ kindStap(dt); kindSyncStap(dt); }    // het kind met de vlinder (KIND)
+  if (dt > 0 && !(drp && dichtRust(drpPad().l))){ drpStap(dt); drpSyncStap(dt); }      // de dorpeling met de zak in het dorp van The Raid (DRP)
+  if (dt > 0 && !(wd && dichtRust(wdPad().l))){ wdStap(dt); wdSyncStap(dt); }        // de waterdraagster voorin het dorp (WD)
+  if (dt > 0 && !(kind && dichtRust(kindPad().l))){ kindStap(dt); kindSyncStap(dt); }    // het kind met de vlinder (KIND)
   if (dt > 0){ rmStap(dt); wachtStap(dt); }       // de stadswacht van Ishmul (WACHT), en die van de markt van The Raid (RM)
   if (dt > 0) shaniStap(dt);                      // Bibi Shani, de kruidenvrouw (SHANI)
   if (dt > 0) jerStap(dt);                        // Jeradi, die het gif verkoopt (JER)
@@ -110768,7 +110914,7 @@ function loop(now){
         const wallX = cx + (k.x - world);
         const right = wallX + CLIFF.l * c.wPx;          // rechterrand van het gespiegelde plaatje
         const left = right - c.wPx;
-        if (left > W / viewZoom() + W || right < -W) continue;
+        if (left > zichtR() || right < -W) continue;
         ctx.save();
         if (k.s){ ctx.beginPath(); ctx.rect(-W, -H, 3 * W + right, groundY + H); ctx.clip(); }   // groot: afgeknipt op de straat, de voet zit eronder (precies op groundY: de plaat is over zijn hele breedte dicht, en een paar px eronder gaf een grijze streep door de vloer)
         ctx.translate(right, cyp); ctx.scale(-1, 1);
@@ -110859,7 +111005,7 @@ function loop(now){
           const wx = p.x + (rv ? rv.dx : 0);
           const tp = p.far ? null : tegenPoortX(p, def, pw2, scale, cx);   // tegen een stadspoort (TEGENPOORT)
           const px2 = tp != null ? tp : cx + (wx - world) - pw2 / 2;
-          if (px2 > W / viewZoom() + W || px2 + pw2 < -W) continue;
+          if (px2 > zichtR() || px2 + pw2 < -W) continue;
           // een hangrots hangt met zijn bovenkant op p.y (zonder y net boven Amir); een barst (plat) ligt op de looplijn zelf,
           // zonder de stap terug van ander decor
           const py2 = p.hoog != null ? groundY - p.hoog * CHAR_H * scale - terrainH(wx) * scale - propTerug : def.hang ? groundY - (p.y || terrainH(wx) + CHAR_H * (1.25 + def.h * p.scale)) * scale
@@ -110922,7 +111068,7 @@ function loop(now){
       for (const f of level.ends){
         if (achterMasker(f.x)) continue;               // achter een nog niet onthuld masker: het eind blijft verborgen (zoals zegel/rune/vijanden)
         const fx = cx + (f.x - world) - fs.w / 2;
-        if (fx > W / viewZoom() + W || fx + fs.w < -W) continue;
+        if (fx > zichtR() || fx + fs.w < -W) continue;
         const fvl = f.y != null ? f.y : Math.max(terrainH(f.x), zweefTopBij(f.x));   // de Maker geeft de eind-vloer mee; anders de grond of bovenop een zwevende laag
         const fy = groundY - fs.h + FIN.sink * fs.h - fvl * scale;
         ctx.drawImage(finImg, fx, fy, fs.w, fs.h);
@@ -110967,7 +111113,7 @@ function loop(now){
         if (rv && rv.weg) continue;
         const ns = npcSize(n.kind, scale, n.scale);
         const nx = cx + (n.x - world) - ns.w / 2;
-        if (nx > W / viewZoom() + W || nx + ns.w < -W) continue;
+        if (nx > zichtR() || nx + ns.w < -W) continue;
         const fr = d.cycli ? npcFrame(d, n)
                            : d.frames[Math.floor(now * d.fps + Math.abs(n.x) * 0.013) % d.frames.length];
         if (!fr || !fr.complete || !fr.naturalWidth) continue;
@@ -111909,7 +112055,7 @@ function loop(now){
         // hem tijdens zijn aanval niet voorbij zoals bij de gewone bandiet (de klap-box vooruit laat vlak
         // langs zijn lijf een gat, want die begint pas op KOOI_SMASH.near). In het herstel ligt hij open,
         // dus dan niet: dat blijft je raam om langs te glippen of hem te raken.
-        if (s.state === 'smash' && !kooiOpen(s) && !s.hitUsed && invuln <= 0 && !dead && hitBy(nbox, pbox)){
+        if (s.state === 'smash' && !s.vers && !kooiOpen(s) && !s.hitUsed && invuln <= 0 && !dead && hitBy(nbox, pbox)){
           s.hitUsed = true; tlogHint('kooimannen', s); hurtPlayer(s.x < playerX(), s.duel ? KOOI_DUEL.schade : (s.snel ? 0.5 : 1));
           if (s.duel) knock = (playerX() >= s.x ? 1 : -1) * KOOI_DUEL.schok;   // ook hier de volle schok: anders liep je onkwetsbaar van deze klap zo door hem heen (29-12-2026)
         }
@@ -112407,7 +112553,8 @@ function loop(now){
         const voeten = groundY - (s.base || 0) * scale;
         const alpha = Math.max(0, s.alpha != null ? s.alpha : 1);
         jasLachKijk(s);
-        if (s.state === 'dood' && s.frame >= JAS.sets.dood.n - 1)
+        if (stadAchterKanteel(s.x, s.base || 0)){}       // op een dak achter de kartels: zijn schaduw ligt achter de muur
+        else if (s.state === 'dood' && s.frame >= JAS.sets.dood.n - 1)
           drukEllips(bodyX - (s.deadFace || -1) * 60 * gs, voeten, 170 * gs, 0.9 * alpha, 0.12);
         else if (drukSober(s.x) || (s.vermom && (s.state === 'goed' || s.set === 'doek')) || !jasSchaduw(s, bodyX, voeten, gs, scale, alpha)) drukEllips(bodyX, voeten, JAS.half * gs * 1.3, alpha);   // als burger en in de drukte het ovaal
         if (s.vermom && (s.state === 'goed' || (s.set === 'doek' && s.frame < JAS.sets.doek.rand))) jasBurgerTeken(s, bodyX, voeten, gs, scale, groundY, cx, alpha);
@@ -112472,7 +112619,7 @@ function loop(now){
         const bodyX = cx + (s.x - world), voeten = groundY - (s.base || 0) * scale;
         if (bodyX < -900 * gs - W || bodyX > W / viewZoom() + W + 900 * gs) continue;
         const alpha = Math.max(0, s.alpha), voor = s.state === 'steek' && s.stap >= 13 && s.stap <= 21 ? 85 : 0;   // in de stoot hangt zijn lijf naar voren
-        drukEllips(bodyX + s.face * voor * 0.4 * gs, voeten, 150 * gs, 0.9 * alpha, 0.13);
+        if (!stadAchterKanteel(s.x, s.base || 0)) drukEllips(bodyX + s.face * voor * 0.4 * gs, voeten, 150 * gs, 0.9 * alpha, 0.13);
         wvTeken(s, bodyX, voeten, gs, alpha);
         if (s.state !== 'dood' && !drukSober(s.x)){
           const img = wvBank[s.set][s.frame], w = WV.w * gs;
@@ -112542,7 +112689,7 @@ function loop(now){
         if (s.state === 'weg' || achterMasker(s.x, s.base) || !inBeeld(s.x)) continue;
         const voeten = groundY - (s.base || 0) * scale, alpha = Math.max(0, s.alpha), ox = cx + carOx(s, gs) - world;
         const grond = s.state === 'val' ? s.naarH : s.base || 0;
-        carSchaduw(carFr(s), CAR.k, s.face, ox, groundY - grond * scale, gs, alpha * (s.state === 'val' ? Math.max(0.25, 1 - (s.base - grond) / 600) : 1));
+        if (!stadAchterKanteel(s.x, grond)) carSchaduw(carFr(s), CAR.k, s.face, ox, groundY - grond * scale, gs, alpha * (s.state === 'val' ? Math.max(0.25, 1 - (s.base - grond) / 600) : 1));
         carTouwTeken(s, cx, groundY, alpha);
         carTeken(s, cx, voeten, gs, alpha, groundY, scale);
         if (!carLeeft(s) || s.hp <= 0) continue;
@@ -113840,7 +113987,7 @@ document.getElementById('pzdsonst').onclick = () => { pzOnst = !pzOnst; pzOnstTo
 function dsvSpeer(){
   if (!dsvMag() || pvp.coop.fase === 'uit' || dead || laadWacht) return;
   DSV.ooit = true;
-  thr = null; jav2 = null; javLost = 0; javOver = null;
+  thr = null; jav2 = null; javLost = 0; javOver = null; schMijn.clear();
   mpcSperenTerug(); speerOrdeVuil = true;
   resumeGame(); flashHint(stokAan() ? 'Your weapon is back' : 'Your spears are back', 1800);
 }
@@ -130818,6 +130965,7 @@ const MPC = {
   hz: 20,                   // standberichten van de vijanden per seconde (via het relais PVP_RELAY.hz)
   sleutel: 1,               // elke zoveel seconden alle velden opnieuw, niet alleen wat veranderd is
   deurOpen: 1.6,            // zo lang staat een deur open na de vijand, dan valt hij dicht
+  spawnRustElite: { kooiman: 1.2, reinier: 1.5, nando: 1.5, joyembe: 1, garde: 1 },   // en voor de kooiman en de elites (mpcRustVan, Tom 2-1-2027): wie het hardst slaat geeft je het langst
   spawnRust: 0.5,           // zo lang begint een verse vijand geen aanval: hij mag naast je opduiken, maar niet meteen uithalen (mpRustAan)
   lijkWeg: 5,               // een dode vijand is na zoveel seconden weg, met een wolkje stof (mpcLijkStap); de gast volgt de lijst van de host
   dubbel: 0.25,             // de gast meldt een treffer op dezelfde vijand hooguit zo vaak
@@ -130828,6 +130976,7 @@ const MPC = {
   elite: { hp: 5 },         // de elite-garde in Co-op: vijf levens en altijd een dolk die hij eerst werpt
   // de economie (stuk 3): het goud van een kill gedeeld, ieder zoveel; per overleefde ronde ieder rondeGoud; geef: Give 5 gold
   killGoud: { dier: 1, mens: 2, zwaar: 3, reinier: 15, nando: 15 }, rondeGoud: 5, geef: 5,
+  rondeGoudBegin: { tot: 3, goud: 9 },   // Survival, t/m ronde tot: zoveel in plaats van rondeGoud, zodat je zonder startgoud bij de eerste winkel rond de 40 hebt (Tom, 2-1-2027; mpcRondeGoud)
   // Reinier als optie in Survival: in ronde `vanaf` komt hij altijd, daarna trekt de knikkerzak of hij in een ronde komt
   // (zoveel knikkers, zoveel raak; regel 16: 2 op 6, gemiddeld 1 op 3 maar niet in een vast ritme). Hij telt als `telt` gewone spawns, hooguit een per ronde
   reinier: { vanaf: 6, telt: 5, knikkers: 6, raak: 2 },
@@ -131774,7 +131923,7 @@ function heistHostStap(dt, C, R){
     if (heistKist.wacht == null) heistKist.wacht = HEIST.kist.wacht;
     if ((heistKist.wacht -= dt) > 0) return;
   }
-  mpcGoudIedereen(MPC.rondeGoud, 'round survived', { team: true });
+  mpcGoudIedereen(C.kvRonde ? mpcRondeGoud(C.ronde) : MPC.rondeGoud, 'round survived', { team: true });   // The Heist zelf heeft de kist op de kar en houdt rondeGoud
   if (R.winkelNa && C.ronde % R.winkelNa === 0){ C.fase = 'naarWinkel'; C.klok = MPC_WINKEL_WEG.wacht; return; }   // tijd voor Duka
   mpcVolgendeRonde();
 }
@@ -132080,6 +132229,34 @@ function vwStap(){
     VW.bezig = false; while (ctxDiepte > d0) ctx.restore(); vwRuil(S);
     [world, level.lagen, stadAchterRand, stadAchterCam, stadAchterZoom, stadAchterRijen] = oud;
   }
+}
+// ---- de dichte hof alvast klaarzetten (DICHT) ----
+// Zolang hij dicht is wordt er niets van de hof getekend, dus vlak voor hij opengaat (fase 'naarWinkel') maakt dit in stukjes klaar wat je er als
+// eerste ziet: per beurt een tekenfunctie op een plek in de hof, met een lege uitsnede en zonder geluid, zodat er niets in beeld komt. Zo ontstaan de
+// gebakken platen, en welke plaatjes hij nodig heeft komt in een rij. Die pakt de browser daarna een voor een uit, naast het spel om.
+// Het bakken zelf is het zwaarste (Ishmul, een plaat van 4200 breed), dus dat gebeurt al een keer in de rust voor een ronde (fase 'wacht'), zoals het
+// voor DICHT ook al bij de start gebeurde, en opnieuw bij een ander uitzicht (dag, nacht)
+const HKL = { elke: 3, plekken: [0.6, 1.5, 2.4], tel: 0, beurt: 0, sl: '', rij: [], gehad: new Set(), bezig: false, klaar: 0 };   // elke: om de zoveel beelden een stukje; plekken: schermen voorbij de grens
+function hofKlaarStap(){
+  const C = pvp && pvp.coop, bijna = C && DICHT.fasen.includes(C.fase), sl = level ? level.name + level.lagen : '';
+  const g = level && level.stad && !kamerNu() && (bijna || (C && C.fase === 'wacht' && HKL.sl !== sl)) ? dichtGrens() : null;
+  if (g === null){ if (HKL.beurt){ HKL.beurt = 0; HKL.rij.length = 0; HKL.gehad.clear(); } return; }
+  const erbij = im => { if (im instanceof HTMLImageElement && imgReady(im) && !HKL.gehad.has(im)){ HKL.gehad.add(im); HKL.rij.push(im); } };
+  const werk = [stadTeken, vhTeken], n = HKL.beurt, tekenen = n < HKL.plekken.length * werk.length;
+  if (tekenen){
+    if (++HKL.tel < HKL.elke) return; HKL.tel = 0;
+    const oud = world, snd = wantSound, d0 = ctxDiepte, teken = ctx.drawImage;
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, 0, 0); ctx.clip();
+    try {
+      world = g + HKL.plekken[Math.floor(n / werk.length)] * W / viewZoom(); wantSound = false; ctx.drawImage = erbij; VW.bezig = true;
+      werk[n % werk.length](H * 0.82, nowScale(), W / 2); HKL.beurt++;
+    } catch (e){ if (e !== VW.stop) throw e; }       // er is net een plaat gebakken (vwKlaar): de rest de volgende beurt
+    finally { VW.bezig = false; ctx.drawImage = teken; world = oud; wantSound = snd; while (ctxDiepte > d0) ctx.restore(); }
+    return;
+  }
+  HKL.sl = sl; if (!bijna) return;                   // nog geen winkel: de platen zijn er, de plaatjes uitpakken komt later
+  const im = !HKL.bezig && HKL.rij.shift(); if (!im) return;
+  HKL.bezig = true; const ok = () => { HKL.bezig = false; HKL.klaar++; }; im.decode().then(ok, ok);
 }
 // de x van een gevel schuift mee met de schaal, dus de fakkels opnieuw zetten als die verandert
 function mpcFakkelsStap(){
@@ -132491,6 +132668,7 @@ function mpcHitDoor(naam){
       const schb = naam === 'hitSchildman' || k === 'schildmannen';
       const dp = schb && o.schild > 0 && piercerDoor() ? 1 : undefined;   // een keer trekken (een knikkerzak): voor het beeld hier en voor de host
       const door = pfDoorRaak(o, schb ? 'schildman' : k, schb && o.schild > 0 && !dp);   // zijn Pathfinder gaat erdoorheen: dat ziet hij meteen, zijn speer vliegt verder
+      if (schb && worpTref && jav && !door) jav.schbOp = o.mpId;   // deze speer zit straks misschien in hem (schbSpeerIn)
       if (schb) schbRaakLokaal(o, dp); else pvpRaakLokaal(o);   // de gast voelt het meteen; de host stuurt de schade terug
       if (o.elite && dolkbTelt()) dolkbRing(o);
       gsTreffer(o);                                     // zijn elite speer: de klok springt vooruit, bij hem (GS)
@@ -132505,6 +132683,7 @@ function mpcHitDoor(naam){
                       pf: door && pfMerk() ? 1 : undefined,   // zijn Pathfinder ging erdoor en hij heeft Marked Prey: de host maakt hem prooi
                       wd: door && pfWond() ? 1 : undefined,   // en met Open Wound: de host laat hem bloeden (wondGast)
                       mz: worpTref && jav && jav.blauw === 'piercer' ? 1 : undefined,   // met zijn Shield Piercer: door de schubben van de Mfezi (mfeziGast)
+                      sp: schb && worpTref && jav && !door ? jav.blauw || '' : undefined,   // de soort van zijn speer, die in een schildbandiet blijft zitten (schbSpeerGast)
                       wp: worpTref ? 1 : undefined,           // zijn worp: die scheurt geen wond open (worpGast)
                       db: o.elite && dolkbTelt() ? 1 : undefined,   // zijn speer brak eerst een dolk (DOLKB)
                       od: o.nando && ndoOpenNu(o, a[0]) ? 1 : undefined,   // hij zag N'dondo open: dubbel (ndoGastOpen)
@@ -132541,7 +132720,7 @@ function mpcTrefferVanGast(m){
   o.tlogGp = m.p; o.tlogGt = performance.now();      // de tester-logging: deze gast raakte hem, voor een kill even later (tlogKill)
   mpcWisselIn(m.p);
   const eig = [atkStok, atkFrame, atkCombo, gkRaak, fcSoort];  // de slag van de gast, niet die van de host (de stokken, Full Circle, de grondklap)
-  atkStok = m.st || null; atkFrame = m.sf ?? -1; atkCombo = !!m.co; stokHoutGast = m.hw || 0; kovuGast = !!m.kv; prooiGast = !!m.pf; wondGast = !!m.wd; worpGast = !!m.wp; rugGast = !!m.rw; dolkbGast = !!m.db; mfeziGast = m.wp ? (m.mz ? 'piercer' : 'worp') : ''; doorGast = !!m.dp; ardhiGast = !!m.ar;
+  atkStok = m.st || null; atkFrame = m.sf ?? -1; atkCombo = !!m.co; stokHoutGast = m.hw || 0; kovuGast = !!m.kv; prooiGast = !!m.pf; wondGast = !!m.wd; worpGast = !!m.wp; rugGast = !!m.rw; dolkbGast = !!m.db; mfeziGast = m.wp ? (m.mz ? 'piercer' : 'worp') : ''; doorGast = !!m.dp; ardhiGast = !!m.ar; schbSpeerGast = m.sp ?? null;
   fcSoort = m.fs || null; mpcFcGast = m.fm || null; gifGast = { p: m.p, aan: !!m.gi };   // zijn Full Circle en zijn gif
   ndoGastOpen = o.nando ? !!m.od : null;              // N'dondo: zag deze gast hem open
   brekerGast = !!m.bk;                                // zijn schildbreker op de kooi (KOOI_BANG)
@@ -132562,7 +132741,7 @@ function mpcTrefferVanGast(m){
       else MPC_ORIG.enemyTakeHit(o);
     } else if (MPC_ORIG[m.f]) raak = MPC_ORIG[m.f](o, ...(m.g || []));
     if (raak && atkStok && m.a === 'bandieten') stokTreffer(o, o.x, 0, undefined, 'gevolg');   // de reeks, het wankelen en de stun
-  } finally { [islotKleiT, islotDubbelT, critNu] = isl; islotGastX2 = false; [atkStok, atkFrame, atkCombo, gkRaak, fcSoort] = eig; stokHoutGast = null; kovuGast = null; prooiGast = null; wondGast = null; worpGast = null; rugGast = null; dolkbGast = null; mfeziGast = null; doorGast = null; ardhiGast = null; mpcFcGast = undefined; gifGast = null; brekerGast = null; ndoGastOpen = null; mpcWisselUit(); }
+  } finally { [islotKleiT, islotDubbelT, critNu] = isl; islotGastX2 = false; [atkStok, atkFrame, atkCombo, gkRaak, fcSoort] = eig; stokHoutGast = null; kovuGast = null; prooiGast = null; wondGast = null; worpGast = null; rugGast = null; dolkbGast = null; mfeziGast = null; doorGast = null; ardhiGast = null; schbSpeerGast = null; mpcFcGast = undefined; gifGast = null; brekerGast = null; ndoGastOpen = null; mpcWisselUit(); }
 }
 // de host krijgt stof van gast m.p in de ogen van een vijand: met de stand van die gast (hij wankelt van hem weg), en
 // alleen als die vijand bij de host ook te verblinden is (STOF_SOORTEN, mag). De blindheid gaat met de stand mee terug
@@ -133033,9 +133212,10 @@ function mpcSpawn(sp){
   if (plek && plek.na) plek.na();
 }
 // wat elke nieuwe vijand van Co-op meekrijgt: zijn soort, of hij moeilijk is, en de spawnrust
+function mpcRustVan(sp){ return MPC.spawnRustElite[sp.k === 'bandiet' && sp.hard ? 'garde' : sp.k] || MPC.spawnRust; }   // joyembe: ook zijn wachten; garde: de elite-bandiet (bandiet met hard)
 function mpcNaMaak(o, sp, deur){
-  const rustTot = performance.now() + MPC.spawnRust * 1000;
-  for (const e of (Array.isArray(o) ? o : [o])){ e.mpSoort = e.lw ? 'schildman' : sp.k; e.mpHard = sp.hard; e.mpRustTot = rustTot; if (deur && deur.balkon) e.mpBalkon = true; }
+  const rustTot = performance.now() + mpcRustVan(sp) * 1000;
+  for (const e of (Array.isArray(o) ? o : [o])){ e.mpSoort = e.lw ? 'schildman' : sp.k; e.mpHard = sp.hard; e.mpRustTot = rustTot; if (sp.k === 'kooiman'){ kooiSet(e, 'recovery'); e.vers = true; } if (deur && deur.balkon) e.mpBalkon = true; }
 }
 // het balkon hoog in het middenhuis: de nis van stadBalkonMaat, in wereld-x en hoogte
 function mpcBalkonMaat(sc){
@@ -133075,7 +133255,7 @@ function mpcMaak(sp, x, side, base){
   if (sp.k === 'schildman'){ const m = makeSchildman(x, side, h ? 'moeilijk' : 'makkelijk'); m.base = base; if (!h) m.tint = SCHB_TINT.makkelijk; schildmannen.push(m); return m; }
   if (sp.k === 'kooiman'){ const k = makeKooiman(x, side, false, true); k.base = base; k.vogelGedaan = true; kooiKapotZet(k); kooimannen.push(k); return k; }   // Co-op: de standaard-kooiman, zijn kooi breekt (KOOI_BANG)
   if (sp.k === 'zweepman'){ const m = makeZweepman(x, side, false); m.base = base; zweepmannen.push(m); return m; }
-  if (sp.k === 'jasusi'){ const m = makeJasusi(x, side, false); Object.assign(m, { base, sloopt: true, duikt: true, opT: 0, alpha: 0 }); puffWorld(x, 8, 0, 1, base); jasusis.push(m); return m; }
+  if (sp.k === 'jasusi'){ const m = makeJasusi(x, side, false); Object.assign(m, { base, duikt: true }); jasCoopOp(m); jasusis.push(m); return m; }
   if (sp.k === 'kruisboog'){ const m = makeKruisboog(x, side); m.base = base; kruisbogen.push(m); return m; }
   return null;
 }
@@ -133379,7 +133559,7 @@ function mpcHostStap(dt){
       if (sp){ mpcSpawn(sp); C.spawnKlok = mpcTussen(C.ronde) * (0.7 + Math.random() * 0.6); }
     }
   } else if (!lev.n && !jasHoudtRonde(C)){   // een actieve spion moet eerst dood (jasHoudtRonde)
-    mpcGoudIedereen(MPC.rondeGoud, 'round survived', { team: true });  // de ronde is overleefd: ieder rondeGoud
+    mpcGoudIedereen(mpcRondeGoud(C.ronde), 'round survived', { team: true });  // de ronde is overleefd: ieder rondeGoud
     if (C.ronde % R.winkelNa === 0){ C.fase = 'naarWinkel'; C.klok = MPC_WINKEL_WEG.wacht; return; }   // tijd voor de winkel, na een korte adem
     mpcVolgendeRonde();
   }
@@ -133634,6 +133814,7 @@ function mpCoopStap(rdt, dt){
   mpcDeurStap(dt);
   if (marktNu()) marktStap();                       // het marktplein: Ready bij de poort (MARKT)
   vwStap();                                         // het uitzicht van na de wissel alvast klaarmaken (VW)
+  hofKlaarStap();                                   // de hof die zo opengaat alvast klaarmaken (HKL)
   hinderStap(rdt);                                  // de regie van een hinderlaag (zie "de hinderlaag")
   if (C.fase !== 'uit') mpcSymboolStap();
   mpcWinkelOpStap(rdt);                             // dood in de Water Court of de winkel: vanzelf weer op
@@ -133771,6 +133952,8 @@ function mpCoopOntvang(m){
   // de speer in Reinier (reiSpeerVast, reiSpeerUit): bij de gast zit zijn speer erin of komt hij terug; de host trekt hem eruit voor de gast
   if (m.t === 'reiVast'){ if (!pvp.host){ jav = null; javLost = 0; javOver = null; spearX = null; spearH = null; reiMijn.set(m.id, { blauw: m.blauw || false, trok: false }); } return true; }
   if (m.t === 'reiUit'){ if (!pvp.host){ reiMijn.delete(m.id); if (m.hoe === 'amir') reiSpeerKrijg(m.blauw, m.x, m.f, m.h); else eigenSpeerLos(m.x, m.f, m.blauw, m.h); } return true; }
+  if (m.t === 'schVast'){ if (!pvp.host) schbSpeerIn(m.id, m.blauw || false); return true; }   // de speer in een schildbandiet (schMijn)
+  if (m.t === 'schUit'){ if (!pvp.host) schbSpeerTerug(m.id, m.x, m.f, m.h); return true; }
   if (m.t === 'reiAg'){ if (!pvp.host){ reiZeg('grom'); reiAgStreep[m.p] = performance.now() / 1000 + REI.aggro.streep; } return true; }   // Reinier wisselt van doel (REI.aggro)
   if (m.t === 'reiTrek'){ if (pvp.host){ const o = reinieren.find(v => v.mpId === m.id); if (o && o.speerIn && o.speerIn.van === m.p && mpcLeeft(o)) reiSpeerTrekKlaar(o, m.p); } return true; }
   if (m.t === 'mk'){ if (!pvp.host) mpcReeksToon(+m.n || 2); return true; }   // de host: mijn multikill
@@ -133948,11 +134131,11 @@ function mpCoopLaad(){
   if (aan('schildman')){ schbLagenLaad(); exeLaad(); }
   if (aan('kooiman')){ kooiLaad(); if (hard('kooiman')) vogelLaad(); }
   if (aan('zweepman')) zwmLaad();
-  if (aan('jasusi') && pvp.regels.kaart !== 'raid'){ jasLaad(false); jasLaadSet('friemel'); }
+  if (aan('jasusi') && pvp.regels.kaart !== 'raid'){ jasLaad(false); jasLaadSet('friemel'); jasLaad('doek'); }
   if (aan('reinier')) reiLaad();
   if (aan('nando')){ nanLaadAlles(); gsLaad(); }
   nanVlieg = []; ndoGastSpeer = [];
-  reiMijn.clear(); reiTrekGast = null;
+  reiMijn.clear(); reiTrekGast = null; schMijn.clear();
   if (aan('kruisboog'))krbLaad();
   deurLaad(); tonLaad(); rekLaad();
   fakkelLaad();                                     // de nachtversies van de map (MPC_VERSIE): al binnen voor een wissel
@@ -134634,6 +134817,8 @@ function mpcGoudErbij(n, waarom, plek){
   mpCoopHud();
   if (winkelUIAan) mpcWinkelToon();
 }
+// wat ieder krijgt voor het overleven van ronde n in Survival: in het begin meer (MPC.rondeGoudBegin)
+function mpcRondeGoud(n){ const B = MPC.rondeGoudBegin; return n <= B.tot ? B.goud : MPC.rondeGoud; }
 // de host geeft iedereen evenveel: zichzelf meteen, de gasten met cg
 function mpcGoudIedereen(n, waarom, plek){
   mpcGoudErbij(n, waarom, plek);
@@ -136201,8 +136386,8 @@ addEventListener('pointerdown', e => {
   if (wkk.vraag){ e.preventDefault(); e.stopPropagation(); wkkVraagDicht(); return; }   // een klik naast de vraag is No
   const h = wkkRaak(e.clientX, e.clientY); if (!h) return;
   e.preventDefault(); e.stopPropagation();
-  if (h.up != null){                                 // het upgradeknopje: een klik kiest het ding, een dubbelklik vraagt of je de volgende upgrade koopt
-    if (mpcDubbelKlik('wkkup' + wkk.cat + '_' + h.up)) wkkVraagOpen(h.up); else wkkKies(null, h.up);
+  if (h.up != null){                                 // het upgradeknopje: een klik kiest het ding, een tweede klik (hoe lang erna ook) vraagt of je de volgende upgrade koopt
+    if (mpcDubbelKlik('wkkup' + wkk.cat + '_' + h.up, Infinity)) wkkVraagOpen(h.up); else wkkKies(null, h.up);
     return;
   }
   if (h.bord != null){ mpcDubbel = { id: null, t: 0 }; wkkKies(h.bord, 0); return; }
@@ -136315,7 +136500,7 @@ function wkkToon(){
   if (lijstUps.length){
     const kop = document.createElement('span'); kop.className = 'wkk-upkop'; kop.textContent = 'Enhance';   // niet Upgrades: zo heet al een bordje
     ups.append(kop);
-    const hint = document.createElement('small'); hint.className = 'wkk-uphint'; hint.textContent = 'Double-click to buy'; ups.append(hint);
+    const hint = document.createElement('small'); hint.className = 'wkk-uphint'; hint.textContent = 'Click twice to buy'; ups.append(hint);
     const regel = (u, isBasis) => {
       const b = document.createElement('button'), uHeb = mpcWinkelHeb(u), uNiet = !uHeb && mpcWinkelNiet(u);
       const aan = isBasis ? !wkk.upg : wkk.upg === u;
@@ -136331,8 +136516,9 @@ function wkkToon(){
       b.onclick = () => {                            // een klik kiest, een dubbelklik koopt (zoals Buy)
         wkkTip(null);
         const id = 'wkkregel_' + u.k, al = isBasis ? !wkk.upg : wkk.upg === u;
-        if (mpcDubbelKlik(id) && al){ wkkKoop(); return; }
-        wkkKies(null, null, isBasis || wkk.upg === u ? null : u);
+        if (!al) mpcDubbel = { id, t: performance.now() };   // de eerste klik kiest; bij een upgrade telt de tweede altijd, hoe lang erna ook (Tom, 2-1-2027)
+        else if (mpcDubbelKlik(id, isBasis ? MPC_DUBBEL_MS : Infinity)){ wkkKoop(); return; }
+        wkkKies(null, null, isBasis ? null : u);
       };
       ups.append(b);
     };
@@ -136507,8 +136693,9 @@ const MPC_DUBBEL_MS = 400;          // twee klikken op hetzelfde artikel binnen 
 let mpcDubbel = { id: null, t: 0 };
 // is deze klik de tweede op hetzelfde ding, kort na de eerste? Zo koopt een enkele klik nooit, ook niet in de winkelkamer en
 // de mantel van Kivuli, waar de muis het ding er al bij het aanwijzen voor kiest
-function mpcDubbelKlik(id){
-  const nu = performance.now(), dubbel = mpcDubbel.id === id && nu - mpcDubbel.t < MPC_DUBBEL_MS;
+// (binnen: in zoveel ms; Infinity bij de upgrades in de winkelkamer)
+function mpcDubbelKlik(id, binnen = MPC_DUBBEL_MS){
+  const nu = performance.now(), dubbel = mpcDubbel.id === id && nu - mpcDubbel.t < binnen;
   mpcDubbel = dubbel ? { id: null, t: 0 } : { id, t: nu };
   return dubbel;
 }

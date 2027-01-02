@@ -33,6 +33,11 @@ const srv = http.createServer((q, r) => fs.readFile(path.join(ROOT, decodeURICom
       const s = jasusis[0] || (__zet({ k: 'jasusi' }), jasusis[0]); const S = o.vloer; jasusis.length = 0; const j = makeJasusi(cliffAt().wall - 900, -1, false); Object.assign(j, { base: vloerBij(cliffAt().wall - 900, 0), duikt: true }); jasusis.push(j);
       let op = null, st = null; for (let n = 0; n < 420 && st == null; n++){ tik(); if (op == null && Math.abs(j.base - __w.h) < 30 && j.state !== 'duik') op = +(n / 30).toFixed(1); if (op != null && j.state === 'aanval') st = +(n / 30).toFixed(1); } l.push([d.x, d.dak, op, st]); } return l; });
     console.log(boven.map(q => q.join(' ')).join(' | ')); meld(boven.every(q => q[2] != null && q[3] != null), 'staat de speler boven (niet op een kraam, daar is geen plek), dan duikt hij daar op en steekt hij');
+    // in beeld gooit hij zijn doek af (jasCoopOp), buiten beeld niet
+    await p.waitForFunction(() => ['doek', 'doekweg', 'onthul'].every(k => jasBank[k] && jasBank[k].every(q => !q || imgReady(q))), null, { timeout: 30000 });
+    const doek = await p.evaluate(() => { const x = (endWall() + cliffAt().wall) / 2; window.__w = { x, h: vloerBij(x, 0) }; world = x; ph = __w.h; jasusis.length = 0; const J = d => { const s = makeJasusi(x + d, 1, false); s.base = __w.h; jasCoopOp(s); return s; };
+      const ver = J(W / viewZoom() * 1.2).state, s = J(-CHAR_H * nowScale() * 3), begin = [s.state, s.set, jasRaakbaar(s)]; jasusis.push(s); let n = 0, los = null; for (; n < 120 && s.state === 'onthul'; n++){ tik(); if (los == null && s.doekT != null) los = +(n / 30).toFixed(1); } return { ver, begin, los, klaar: +(n / 30).toFixed(1) }; });
+    meld(doek.ver === 'idle' && doek.begin.join() === 'onthul,doek,false' && doek.los > 0.9 && doek.klaar < 3, 'duikt hij in beeld op, dan gooit hij zijn doek af; buiten beeld niet ' + JSON.stringify(doek));
     await p.evaluate(() => { ctx.drawImage = __di; tik(); });
     if (UIT) await p.screenshot({ path: path.join(UIT, KAART + '.png') });
   } catch (e){ meld(false, e.message); }

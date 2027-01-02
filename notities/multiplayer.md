@@ -293,7 +293,7 @@ het bericht. Zie "In Survival en Co-op" in `notities/vuurspuwer.md`. Zijn finish
   (`binnen` met `winkel`). Wie dood was staat daar gratis weer op. Ieder doet E bij de toonbank en krijgt zijn eigen
   winkelscherm. Verder gaat het als allebei **Ready** drukken.
 - **Goud:** het goud van een kill wordt gedeeld, ieder de helft: per persoon 1 voor een dier, 2 voor een mens, 3 voor een
-  schildbandiet of kruisboog. Plus 5 per persoon per overleefde ronde. Ieder heeft zijn eigen beurs, en **Give 5 gold**
+  schildbandiet of kruisboog. Plus 5 per persoon per overleefde ronde (9 in ronde 1 tot en met 3). Ieder heeft zijn eigen beurs, en **Give 5 gold**
   geeft je teamgenoot 5 van jouw goud.
 - **De prijslijst** (per speler):
 
@@ -611,7 +611,7 @@ Het blok `// ---- multiplayer: de winkel en de economie van Co-op (stuk 3) ----`
   dicht, het rek weer vol (`rek` uit de lobby), een fade terug naar de startplek, en bij de host de pauze naar de volgende
   ronde (`mpcVolgendeRonde`).
 - **Goud.** De host ziet de kill (`mpcKill`) en geeft ieder `MPC.killGoud` (dier 1, mens 2, schildbandiet en kruisboog 3), en
-  aan het eind van elke ronde ieder `MPC.rondeGoud` (5), via `mpcGoudIedereen`: zichzelf meteen, de gast met `cg`. Give 5 gold
+  aan het eind van elke ronde ieder `MPC.rondeGoud` (5; `mpcRondeGoud`: 9 in ronde 1 tot en met 3 van Survival), via `mpcGoudIedereen`: zichzelf meteen, de gast met `cg`. Give 5 gold
   is `geef`. Ieder houdt zijn eigen beurs in `pvp.coop.goud`; die gaat niet over de lijn.
 - **De munt bij goud.** Elk goud in Co-op (`mpcGoudErbij`: kills, de kist op de kar van The Heist, een overleefde ronde,
   een schatkist, de kist van Reinier, Give) laat een gouden munt met +n opstijgen, met een cha-ching (`mpcMunt`, `MPC_MUNT`,
@@ -986,6 +986,26 @@ zelf bleef zoals het was: gevels 0 tot 2 en hun indexen (deuren, fakkels, tonple
 
 **Testen:** `node tools/mptest.js --wc --spelers 2` (met `--shots map`: het bord, de hint, de guard, en de rand van Ishmul dicht; met
 `--kivv 2` Kivuli in die versie; ook de muziek). In een venster: `node tools/wcmuz_test.js` (de sandboxknop, de naad, de grens).
+
+### Wat dicht is staat stil (gebouwd, 2-1-2027)
+
+Tom hoorde in Kofara het kind uit The Dye Yard giechelen terwijl de hof dicht was. Sindsdien geldt voor alles achter de dichte grens, in Kofara, The
+Broken Tower, Ishmul, The Caravan, The Arena en The Heist: geen geluid, geen stappen en geen tekenwerk.
+
+- **Een grens voor alles:** `dichtGrens()` is de wereld-x van de dichte grens (`cliffAt().wall`), of `null` als de hof open is of het level geen hof heeft.
+- **Geluid:** `dichtStil(x)`. Voorbij de grens zwijgt alles meteen, ook als de hof net dichtgaat en nog half in beeld is: de lach van het kind, de
+  speerslag van de wachten, de rivier en de fontein van The Water Court.
+- **Stappen:** `dichtRust(x)`. Het kind, de dorpeling met de zak, de waterdraagster, de wachten, het stadsvolk, de dadelverkoper en het water staan stil,
+  en de host stuurt er ook geen berichten over. Ze blijven bewaard en gaan verder waar ze waren. Bij de drie lopers telt de linkerkant van hun pad.
+- **Tekenen:** `zichtR()` is de rechterrand voor "is dit in beeld". Die lag altijd een heel scherm te ver (`W / viewZoom() + W`); met een dichte grens ligt
+  hij `DICHT.rand` (1) Amir erachter, want de camera komt er niet voorbij (`randCam`). Het beeld op straat is op de pixel gelijk. Tekent je nieuwe ding in de
+  stad, gebruik dan `zichtR()`.
+- **Bijna open** (fase `naarWinkel`, 3 s): de figuren lopen alvast, zonder geluid, en `hofKlaarStap` (`HKL`) laat de browser de plaatjes van de eerste drie
+  schermen van de hof een voor een uitpakken. Het bakken van de grote platen gebeurt al een keer in de rust voor een ronde (fase `wacht`), een plaat per beurt.
+- **The Raid** heeft geen dichte hof: het dorp is daar speelgebied. Het kind bestaat er alleen tijdens de markt.
+
+Gemeten zonder videokaart: in Ishmul tekent hij met de hof dicht 290 tot 348 plaatjes per beeld in plaats van 351 tot 405. In Kofara scheelt het tekenen
+bijna niets, daar sloeg `vhTeken` de hof al over. De eerste beelden na het opengaan duren ongeveer even lang als eerst. Test: `node tools/dichte_hof_test.js [--kaart dye|ishmul]`.
 
 ## De arena van Ishmul (gebouwd, 13-12-2026)
 
@@ -1852,19 +1872,19 @@ de marktman en de teamgenoten bewegen.
   Backspace is Undo, R is Ready; Escape en E sluiten zoals altijd.
   E bij de deur naar de straat (de sierdeur rechts) is ook Ready (`WK_DEUR`, `wkDeurE`): de eerste E vraagt "Ready to leave?"
   (een hint en een label boven de E), een tweede E binnen 3 s zet Ready; ben je al Ready, dan is E daar meteen Not ready.
-  `tools/mptest.js --proef --winkeleerst` kijkt het na.
+  `tools/mptest.js --proef --winkeleerst` kijkt het na. In een winkel met diepte zonder Water Court (Five Lives): `kwKlaarDeur`, `notities/kamers.md`.
   Duka verspringt niet meer bij het in- en uitgaan: `mpcWinkelIn` en `mpcWinkelUit` roepen `winkelGeheimZet` met `houd`, zodat
   hij staat waar hij stond (alleen na een betrapping begint hij opnieuw op zijn plek). De muis: hover en klik kiezen, een dubbelklik koopt (`mpcDubbelKlik`, een enkele klik nooit), een
   klik op een bordje wisselt (`pointermove`/`pointerdown` met capture).
   Het ronde upgradeknopje boven een ding (`wkkUpTeken`, raakbaar via `wkkUpRaak` en `wkk.upKnop`): een klik kiest het ding,
-  een dubbelklik opent de vraag `wkkVraag` ("Buy the next upgrade for N gold?", OK of No): de eerste upgrade die je kunt kopen
+  een tweede klik (hoe lang erna ook, en ook op het woord Enhance) opent de vraag `wkkVraag` ("Buy the next upgrade for N gold?", OK of No): de eerste upgrade die je kunt kopen
   (`wkkVolgendeUp`); kan het niet (te weinig goud, eerst het ding zelf), dan geen vraag maar het doek op die upgrade en de
   reden. OK koopt hem zoals Buy (`wkkVraagJa`), No, Escape, N of een klik ernaast sluit (`wkkVraagDicht`), Enter is OK.
   Zijn er nog twee of meer upgrades open, dan staat eronder **Buy all three** (of **Buy both**) met de som van de prijzen
   zoals ze na elkaar gekocht worden (`wkkAllesUps`; niet bij een keuze met `sluit`). Te weinig goud: de knop is dof en een
   klik koopt niets, hij schudt en de vraag zegt "Not enough gold" (`wkkVraagAlles`); anders koopt hij ze na elkaar zoals Buy,
   en Undo neemt alleen de laatste terug. Gevraagd door Tom op 14-12-2026.
-  In het doek koopt een dubbelklik op een upgraderegel (of het ding zelf bovenaan) hem ook; daarom staat de upgradelijst
+  In het doek koopt een tweede klik op een gekozen upgraderegel hem ook, hoe lang erna ook (het ding zelf bovenaan: een dubbelklik); daarom staat de upgradelijst
   vast onderaan boven een prijs met een vaste hoogte (`.metups`), zodat de regel niet verspringt tussen de twee klikken.
   De upgrades staan altijd heel in beeld: past de uitleg er niet boven, dan krimpt zijn letter (`wkkPas`, tot 11 px) en
   daarna scrollt hij. De speren met een kracht hebben voor het doek een korte tekst (`speerKrachtTekst(soort, true)`).
