@@ -128,7 +128,13 @@ async function na(w, n){
       await h.p.waitForFunction(() => pvp && pvp.klaarVan && pvp.klaarVan[1], null, { timeout: 30000 }).catch(() => {}); await druk(h.p, 'mpstart');
       const in_ = p => p.waitForFunction(() => running && !laadWacht && pvp && pvp.coop, null, { timeout: 200000 }).then(() => true, () => false), b = await Promise.all([in_(h.p), in_(g.p)]); zeg(b[0] && b[1], 'samen in het potje', b);
       const ziet = p => p.evaluate(() => Object.values(pvp.anders || {}).map(a => a && a.g ? Math.round(a.g.x) : null)); await g.p.evaluate(() => { godMode = true; cv.focus(); }); const voor = await ziet(h.p);
-      await g.p.keyboard.down('ArrowLeft'); await wacht(5000); await g.p.keyboard.up('ArrowLeft'); await wacht(1500); const na_ = await ziet(h.p); zeg(JSON.stringify(voor) !== JSON.stringify(na_), 'de host ziet de gast lopen', [voor, na_]);
+      // alle toetsen gaan los als een venster de focus verliest, en hier staan er twee op een scherm: dus naar voren halen en zo nodig nog eens
+      const zelf = () => g.p.evaluate(() => [Math.round(world), document.hasFocus(), dead]), eigen = [await zelf()]; let na_ = voor;
+      for (let i = 0; i < 4 && JSON.stringify(voor) === JSON.stringify(na_); i++){
+        await g.p.bringToFront(); await g.p.evaluate(() => { window.focus(); cv.focus(); }); const t = i % 2 ? 'ArrowRight' : 'ArrowLeft';
+        await g.p.keyboard.down(t); await wacht(4000); await g.p.keyboard.up(t); await wacht(1500); eigen.push(await zelf()); na_ = await ziet(h.p);
+      }
+      zeg(JSON.stringify(voor) !== JSON.stringify(na_), 'de host ziet de gast lopen', { voor, na: na_, gast: eigen });
       zeg(await g.p.evaluate(() => running && !!pvp && !pvp.weg), 'de gast is er nog'); await foto(h.p, wat + '_host'); await foto(g.p, wat + '_gast');
     }
     console.log('      ' + Math.round((Date.now() - t0) / 1000) + ' s'); await h.a.close(); await g.a.close();
