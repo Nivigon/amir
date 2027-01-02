@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 2-1-2027 | In Co-op hoort de speer in een dode schildbandiet bij wie hem gooide: de host houdt zijn eigen speren en de gast krijgt de zijne terug bij het lijk | Tom: "Ja, is goed" en "En mag ook gelijk live", nadat de speer van de host bleek te verspringen | `s.exe.van`, `schMijn`, notities/schildbandiet.md |
 | 2-1-2027 | Een speer in de borst van een dode schildbandiet telt mee als jouw speer, en gooi je ook je tweede speer, dan blijven ze allebei bestaan | Tom, testlog: "ik had nog een ardi speer vast terwijl ik er maar 1 had"; na de uitleg: "Oké, fix dat" | `speerEldersTel`, `exeSpeerNeer`, notities/schildbandiet.md |
 | 2-1-2027 | De Gilded Spitter komt in Survival en Co-op alleen als iemand de quest aanneemt, zonder extra waarschuwing voor de groep | Tom: net als Joyembe kies je zelf voor de extra uitdaging en de kans op een extra beloning | notities/mfezi-quest.md |
 | 2-1-2027 | De Gilded Spitter komt standaard bij 2 van de 7 winkelbezoeken, nooit twee keer achter elkaar (vervangt: eens in de 8) | Met 1 op 8 zag bijna niemand haar twee keer in een potje | notities/mfezi-quest.md |
