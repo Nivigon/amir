@@ -100,6 +100,11 @@ zonder E en zonder freeze. Twee smaken, op `e.laag`:
   even een tweede Ardhi's Reach, Pathfinder of Shield Piercer (Tom, 1-1-2027). Gooide je intussen ook je tweede speer, dan valt deze als
   losse speer neer (`exeSpeerNeer`), en na het eruit trekken met E blijft die tweede liggen of steken (`exeAmirLos`, `javHandVol`); eerst
   overschreef de een de ander en was je een speer kwijt. Nakijken: `node tools/schild_speer_test.js`.
+  In Co-op hoort die speer bij wie hem gooide (Tom, 2-1-2027). Gooit een gast, dan onthoudt de host zijn slot in `s.exe.van` en blijft van de
+  speren van de host af. De gast stuurt de soort van zijn speer mee (`sp` in `mh`, `schbSpeerGast`), krijgt `schVast` als hij vastzit
+  (`schbSpeerIn`: zijn speer gaat uit zijn wereld naar `schMijn`, en telt daar mee) en `schUit` als hij op de grond ligt (`schbSpeerTerug`).
+  Blijft `schUit` uit, dan legt `schbMijnStap` hem na `SCHB_TERUG` s zelf neer. De speer van een gast trek je er niet met E uit (`geenE`), en een
+  Pathfinder die erdoorheen vliegt blijft niet steken. Nakijken: `node tools/mptest.js --schildspeer --spelers 2 --cb --kaart dye`.
 - **Dood laag** (na een steek, de lage zwaai, of de sandbox-knop Dood): zonder de lagen `speer` en `wond`; Amir houdt zijn
   speer gewoon in handen.
 
