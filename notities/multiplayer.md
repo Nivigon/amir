@@ -987,6 +987,26 @@ zelf bleef zoals het was: gevels 0 tot 2 en hun indexen (deuren, fakkels, tonple
 **Testen:** `node tools/mptest.js --wc --spelers 2` (met `--shots map`: het bord, de hint, de guard, en de rand van Ishmul dicht; met
 `--kivv 2` Kivuli in die versie; ook de muziek). In een venster: `node tools/wcmuz_test.js` (de sandboxknop, de naad, de grens).
 
+### Wat dicht is staat stil (gebouwd, 2-1-2027)
+
+Tom hoorde in Kofara het kind uit The Dye Yard giechelen terwijl de hof dicht was. Sindsdien geldt voor alles achter de dichte grens, in Kofara, The
+Broken Tower, Ishmul, The Caravan, The Arena en The Heist: geen geluid, geen stappen en geen tekenwerk.
+
+- **Een grens voor alles:** `dichtGrens()` is de wereld-x van de dichte grens (`cliffAt().wall`), of `null` als de hof open is of het level geen hof heeft.
+- **Geluid:** `dichtStil(x)`. Voorbij de grens zwijgt alles meteen, ook als de hof net dichtgaat en nog half in beeld is: de lach van het kind, de
+  speerslag van de wachten, de rivier en de fontein van The Water Court.
+- **Stappen:** `dichtRust(x)`. Het kind, de dorpeling met de zak, de waterdraagster, de wachten, het stadsvolk, de dadelverkoper en het water staan stil,
+  en de host stuurt er ook geen berichten over. Ze blijven bewaard en gaan verder waar ze waren. Bij de drie lopers telt de linkerkant van hun pad.
+- **Tekenen:** `zichtR()` is de rechterrand voor "is dit in beeld". Die lag altijd een heel scherm te ver (`W / viewZoom() + W`); met een dichte grens ligt
+  hij `DICHT.rand` (1) Amir erachter, want de camera komt er niet voorbij (`randCam`). Het beeld op straat is op de pixel gelijk. Tekent je nieuwe ding in de
+  stad, gebruik dan `zichtR()`.
+- **Bijna open** (fase `naarWinkel`, 3 s): de figuren lopen alvast, zonder geluid, en `hofKlaarStap` (`HKL`) laat de browser de plaatjes van de eerste drie
+  schermen van de hof een voor een uitpakken. Het bakken van de grote platen gebeurt al een keer in de rust voor een ronde (fase `wacht`), een plaat per beurt.
+- **The Raid** heeft geen dichte hof: het dorp is daar speelgebied. Het kind bestaat er alleen tijdens de markt.
+
+Gemeten zonder videokaart: in Ishmul tekent hij met de hof dicht 290 tot 348 plaatjes per beeld in plaats van 351 tot 405. In Kofara scheelt het tekenen
+bijna niets, daar sloeg `vhTeken` de hof al over. De eerste beelden na het opengaan duren ongeveer even lang als eerst. Test: `node tools/dichte_hof_test.js [--kaart dye|ishmul]`.
+
 ## De arena van Ishmul (gebouwd, 13-12-2026)
 
 `ARN_COOP`, `arnCoopRegel`, `arnCoopKomt`, `arnGa`, `arnBinnen`, `arnKlaarDruk`, `arnHostStap`, `arnRonde`, `arnPlan`, `arnSpawnPoort`,

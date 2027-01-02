@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 2-1-2027 | Wat achter een dichte grens ligt (The Dye Yard, The Water Court) zwijgt, staat stil en wordt niet getekend. In de paar tellen voor de winkel opengaat loopt alles alvast, zonder geluid, en worden de platen in stukjes klaargezet | Tom: geluiden van dichte delen "moeten niet hoorbaar zijn, maar ook geen rekenkracht kosten", en klaarzetten mag nooit lag geven of iets te vroeg laten zien of horen | `DICHT`, `HKL`, notities/multiplayer.md (Wat dicht is staat stil) |
 | 2-1-2027 | Een speer in de borst van een dode schildbandiet telt mee als jouw speer, en gooi je ook je tweede speer, dan blijven ze allebei bestaan | Tom, testlog: "ik had nog een ardi speer vast terwijl ik er maar 1 had"; na de uitleg: "Oké, fix dat" | `speerEldersTel`, `exeSpeerNeer`, notities/schildbandiet.md |
 | 2-1-2027 | De Gilded Spitter komt in Survival en Co-op alleen als iemand de quest aanneemt, zonder extra waarschuwing voor de groep | Tom: net als Joyembe kies je zelf voor de extra uitdaging en de kans op een extra beloning | notities/mfezi-quest.md |
 | 2-1-2027 | De Gilded Spitter komt standaard bij 2 van de 7 winkelbezoeken, nooit twee keer achter elkaar (vervangt: eens in de 8) | Met 1 op 8 zag bijna niemand haar twee keer in een potje | notities/mfezi-quest.md |
