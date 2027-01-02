@@ -25093,6 +25093,10 @@ const KV = {
   infade: { van: 0.6, lang: 2.5 },
   natuur: { ban: 216, krb: 115, schb: 300, hy: 170, zwm: 100, kooi: 120, rei: 134 },   // de eigen snelheid van elke loopset (wereld-px/s), voor het tempo van de benen
   dreig: 0.5,                  // het tempo van de dreig-idle van een hyena als de kar stilstaat
+  // de kooiman in de stoet (Tom, 2-1-2027): hij sleept met rukken. stap: zoveel canvas-px schuift zijn lijf naar voren per overgang
+  // van beeld van tot en met van + 9 (gemeten aan de staande voet in drag); rust: zo kort duren de beelden waarin hij staat, tegen
+  // een beeld van de stap; vrij: zo ver (Amir) blijft hij minstens voor de koppen van de hyena's, dan ligt zijn kooi niet over ze heen
+  kooi: { van: 12, stap: [36, 45, 46, 42, 46, 44, 38, 30, 20, 4], rust: 0.46, vrij: 1.15 },
   // het wielgeluid (sounds/karavaan/, zie de README daar; 14-12-2026). De loops rol_zand en rol_brug lopen naadloos via de
   // AudioContext (een AudioBufferSourceNode met loop), dus via volMaster en de schuif Sounds. Volume en toonhoogte gaan
   // mee met kv.v, zachter op afstand (KV.hoor). Op de brug van Ishmul (kvOpBrug) vloeit zand over naar brug (in xf s). Om de
@@ -25284,12 +25288,25 @@ function kvReset(ronde){
   for (const b of (level.opblokken || [])) if (b.kv) b.kvDraagt = undefined;   // de opstapjes weer heel
   kvLaad();
 }
+// loopt er een kooiman vlak voor de hyena's van deze kar, dan schuift hij naar voren tot zijn kooi vrij ligt (KV.kooi.vrij), en wie
+// voor hem loopt evenveel mee. Geeft [vanaf welke plek, hoeveel] in Amir, of null
+function kvKooiSchuif(trekkers, twee){
+  let uit = null;
+  if (trekkers.length) for (const sp of (level.spawns || [])){
+    if (sp.kv == null || !!sp.kv2 !== twee || (sp.kind || sp.k) !== 'kooiman') continue;
+    const p = kvPlekVan(sp, null, trekkers.length).plek, erbij = kv.kar.voor + kvExtraParen(kv.kar, trekkers.length) * kvPaar(kv.kar) + KV.kooi.vrij - p;
+    if (p > 0 && erbij > 0 && (!uit || erbij > uit[1])) uit = [p, erbij];
+  }
+  return uit;
+}
 // de leden neerzetten, op hun plek naast de kar (en dus nog buiten beeld)
 function kvStart(){
   if (pvp && !pvp.host) return;                    // in Co-op zet de host ze neer; de gasten krijgen ze met de stand mee
   const Aw = kvAw(), d = kv.dir, enc = { laughed: false, lachT: Infinity };   // een roedel: de lach klinkt een keer
   const trekVan = twee => (level.spawns || []).filter(sp => sp.kv != null && !!sp.kv2 === twee && kvTrekt(sp)).sort((a, b) => a.kv - b.kv);
   const trekA = trekVan(false), trekB = kv.twee ? trekVan(true) : [], hoofd = kv;
+  const schuifA = kvKooiSchuif(trekA, false); let schuifB = null;
+  if (kv.twee){ kv = hoofd.twee; schuifB = kvKooiSchuif(trekB, true); kv = hoofd; }
   for (const sp of (level.spawns || [])){
     if (sp.kv == null) continue;
     const T2 = sp.kv2 ? kv.twee : null; if (sp.kv2 && !T2) continue;
@@ -25297,6 +25314,7 @@ function kvStart(){
     if (T2) kv = T2;                                // de plek naast de tweede kar, en dan ten opzichte van de eerste
     const pl = kvPlekVan(sp, ti >= 0 ? ti : null, trekkers.length);
     kv = hoofd;
+    const sch = T2 ? schuifB : schuifA; if (sch && ti < 0 && pl.plek >= sch[0]) pl.plek += sch[1];
     if (T2) pl.plek += T2.plek;
     const x = kv.x + d * pl.plek * Aw, k = sp.kind || sp.k, side = -d;   // side: de frames kijken naar links, face = -side
     let m = null;
@@ -25900,6 +25918,20 @@ function kvWielWolk(remt){
                  life: 0.5 + Math.random() * 0.4, age: 0, rot: Math.random() * 6.28 });
   }
 }
+// de kooiman in de stoet (KV.kooi): welk beeld van drag, en hoeveel wereld-px hij voor (+) of achter (-) zijn plek loopt. De lus hangt
+// aan de afgelegde weg: in de stap schuift hij met zijn staande voet mee vooruit, daartussen staat hij stil en rolt de kar door; per lus
+// leggen ze even veel af. Geteld vanaf de stop, zodat hij daar vanzelf uitkomt op beeld 0, op zijn plek, met zijn stap af
+function kvKooiGang(){
+  const Q = KV.kooi, n = KOOI.n.drag, stapIn = i => i >= Q.van && i < Q.van + Q.stap.length;
+  const som = Q.stap.reduce((a, b) => a + b, 0), L = som * kooiScale(), duur = Q.stap.length + (n - Q.stap.length) * Q.rust;
+  let u = ((kv.x - kv.stop) * kv.dir / L) % 1; if (u < 0) u += 1;
+  let over = u * duur, weg = 0, i = 0;
+  for (; i < n - 1; i++){
+    const d = stapIn(i) ? 1 : Q.rust; if (over < d) break;
+    over -= d; if (stapIn(i)) weg += Q.stap[i - Q.van];
+  }
+  return { frame: i, los: weg / som * L - u * L };   // per heel beeld: de voet verspringt dan niet binnen een beeld
+}
 // een lid van de karavaan in de rust van het zicht: meelopen in formatie, of stilstaan bij de stop. Geeft true als
 // dit de beurt was (de eigen update stopt dan); na het alarm doet het niets meer
 function kvLid(s, dt, soort){
@@ -25924,7 +25956,8 @@ function kvLid(s, dt, soort){
     s.acc += dt; while (s.acc >= spf){ s.acc -= spf; s.frame = (s.frame + 1) % N; }
   } else if (soort === 'kooi'){                  // de kooiman sleept zijn kooi mee; stil houdt hij het eerste beeld
     if (s.state !== 'drag') kooiSet(s, 'drag');
-    if (rijdt) kooiAnim(s, dt * k); else { s.frame = 0; s.acc = 0; }
+    s.frame = 0; s.acc = 0;
+    if (rijdt){ const g = kvKooiGang(); s.frame = g.frame; s.x += kv.dir * g.los; }
   } else if (soort === 'rei'){                   // Reinier: de loop (s.t liep al met dt op in updateReinier), stil de rust
     if (rijdt){ if (s.st !== 'loop'){ s.st = 'loop'; s.t = 0; } s.t += dt * (k - 1); }
     else if (s.st !== 'rust'){ s.st = 'rust'; s.t = 0; }
@@ -75472,7 +75505,7 @@ const VHA = {
     // de pleinmuur sluit de stegen en de gaten tussen de huizen af tot op de straat: anders zie je daar een leeg vlak
     ...[-15.2, -13.2, -11.2, -9.2, 9.6, 11.6].map(x => ({ s: 'pleinwand', x, k: 0.56, n: 0.3, d: 1, z: 0.95 })),
     { s: 'pleinwand', x: -5.725, k: 0.56, n: 0.3, d: 1, z: 0.95 }, { s: 'pleinwand', x: 14.85, k: 0.56, n: 0.3, d: 1, z: 0.95 },
-    [-23.85, 'koopman', 2, 'ok'], [-21.725, 'winkel', 2, 'geel', ['luiken'], [['indigo_streep', 120, 0, 150]]], [-18.6, 'pilaren', 3, 'ok'], [-16.575, 'plain', 1, 'zand', ['doek'], null, [44, 96, 150, 235]],
+    [-23.85, 'koopman', 2, 'ok'], [-21.725, 'winkel', 2, 'geel', ['luiken'], [['indigo_streep', 120, 0, 150]]], [-18.6, 'pilaren', 3, 'ok'], [-16.575, 'plain', 1, 'zand', ['doek']],
     [-13.525, 'plain', 3, 'ter', ['pot', 'luiken', 'tralie']], [-9.775, 'relief', 2, 'ok'], [-7.725, 'plain', 1, 'geel', ['luiken'], [['rood_oker', 130, 0, 170], ['indigo_streep', 650, 0, 170]]],
     [7.575, 'toren', 2, 'ok'], [10.75, 'relief', 1, 'ok', null, null, [44, 96, 150, 235]], [12.75, 'winkel', 2, 'ter', ['tralie']],
     [17.65, 'plain', 2, 'ok', ['luiken', 'doek'], null, [196, 120, 50, 230]], [19.7, 'pilaren', 2, 'ok'], [21.85, 'plain', 1, 'ter', ['luiken']], [24.1, 'relief', 2, 'ok'],
