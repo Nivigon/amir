@@ -1,0 +1,32 @@
+name: Proef eigen toetsen op Windows
+on:
+  push:
+    branches: [claude/proef-toetsen-windows]
+permissions:
+  contents: read
+jobs:
+  proef:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - run: git config --global core.autocrlf false        # anders kloppen de hashes niet met die van de site
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - name: Bouwen
+        shell: bash
+        env: { PYTHONUTF8: '1' }
+        run: |
+          pip install --quiet Pillow==13.0.0
+          mkdir "$RUNNER_TEMP/n" && (cd "$RUNNER_TEMP/n" && npm init -y >/dev/null && npm i --no-audit --no-fund electron@45.8.3 playwright@1.63.0 resedit@3.1.1 && npx playwright install chromium)
+          export NODE_PATH="$RUNNER_TEMP/n/node_modules"
+          python -c "import sys; sys.path.insert(0,'tools'); import site_bouwen; site_bouwen.haal_snij()"      # dezelfde sneden als op de site
+          python tools/gen-offline-manifest.py | head -3 || true
+          python tools/windows_vergelijk.py offline-assets.json https://amir.esthaan.workers.dev/offline-assets.json || true
+          python tools/windows_bouwen.py --geen-zip 
+          ls -la .windows/Amir .windows/Amir/resources/spel
+      - name: Proberen
+        shell: bash
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/n/node_modules" AMIR_EXE="$PWD/.windows/Amir/Amir.exe"
+          timeout 600 node tools/proef_toetsen_windows.js
