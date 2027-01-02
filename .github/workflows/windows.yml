@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        wat: ['begin', 'menu update', 'coop', 'coopweb webcoop']      # begin: de kleine zip, die het spel van de echte site haalt
+        wat: ['site', 'begin', 'menu update', 'coop', 'coopweb webcoop']      # begin: de kleine zip, die het spel van de echte site haalt
     steps:
       - run: git config --global core.autocrlf false        # anders kloppen de hashes niet met die van de site
       - uses: actions/checkout@v4
@@ -29,6 +29,7 @@ jobs:
           pip install --quiet Pillow==13.0.0
           mkdir "$RUNNER_TEMP/n" && (cd "$RUNNER_TEMP/n" && npm init -y >/dev/null && npm i --no-audit --no-fund electron@45.8.3 playwright@1.63.0 resedit@3.1.1 && npx playwright install chromium)
           export NODE_PATH="$RUNNER_TEMP/n/node_modules"
+          [ '${{ matrix.wat }}' = site ] && exit 0      # site: niets bouwen, de zip van de echte downloadpagina
           python -c "import sys; sys.path.insert(0,'tools'); import site_bouwen; site_bouwen.haal_snij()"      # dezelfde sneden als op de site
           python tools/gen-offline-manifest.py | head -3 || true
           python tools/windows_vergelijk.py offline-assets.json https://amir.esthaan.workers.dev/offline-assets.json || true
@@ -38,6 +39,10 @@ jobs:
         shell: bash
         run: |
           export NODE_PATH="$RUNNER_TEMP/n/node_modules" AMIR_EXE="$PWD/.windows/Amir/Amir.exe" SPEEL=3
+          if [ '${{ matrix.wat }}' = site ]; then
+            node tools/windows_test.js "$RUNNER_TEMP/zip" site && (cd "$RUNNER_TEMP/zip" && powershell -Command "Expand-Archive Amir-Windows.zip .")
+            AMIR_EXE="$RUNNER_TEMP/zip/Amir/Amir.exe" CODE="$RUNNER_TEMP/zip/code" node tools/windows_test.js x begin; exit $?
+          fi
           fout=0
           for t in ${{ matrix.wat }}; do echo "== $t"; timeout 1200 node tools/windows_test.js .windows/Amir/resources/spel $t || fout=1; done
           exit $fout

@@ -49,5 +49,7 @@ xvfb-run node tools/windows_test.js PAK menu     ook: begin, levels, survival, u
 
 `.github/workflows/windows.yml` bouwt hem bij een push op `claude/windows-programma` en start hem op een echte Windows-computer.
 
+De taak `site` daarin haalt de zip van de echte downloadpagina, pakt hem uit en speelt hem: draai hem na een uitrol die `windows/` raakt.
+
 Nog niet: een handtekening onder het programma (Windows waarschuwt daarom bij de eerste keer openen) en een versie voor Linux (de code draait er al
 wel op, de tests gebruiken dat).

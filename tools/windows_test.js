@@ -93,6 +93,15 @@ async function na(w, n){
     }
     await w.a.close();
   }
+  if (wat === 'site'){
+    // de echte downloadpagina: de zip ophalen zoals een tester dat doet, in de map pak. Daarna: begin, met AMIR_EXE uit die zip en CODE
+    const b = await require('playwright').chromium.launch(), p = await (await b.newContext({ serviceWorkers: 'block' })).newPage(), S = 'https://amir.esthaan.workers.dev/';
+    await p.goto(S + 'windows'); zeg(await p.waitForSelector('#haal:enabled', { timeout: 60000 }).then(() => true, () => false), 'de downloadpagina heeft een zip', await p.textContent('#haal'));
+    const [d] = await Promise.all([p.waitForEvent('download', { timeout: 300000 }), p.click('#haal')]); fs.mkdirSync(pak, { recursive: true }); await d.saveAs(path.join(pak, 'Amir-Windows.zip'));
+    zeg(true, 'de zip is binnen en de hash klopt', [await p.textContent('#tel'), fs.statSync(path.join(pak, 'Amir-Windows.zip')).size]);
+    await p.goto(S, { waitUntil: 'domcontentloaded' }); await p.waitForFunction(() => typeof mpCode === 'function' && typeof SPELER !== 'undefined', null, { timeout: 120000 });
+    zeg(await p.evaluate(() => !SPELER), 'de gewone site is gewoon de gewone site'); fs.writeFileSync(path.join(pak, 'code'), String(await p.evaluate(() => mpCode()))); await b.close();
+  }
   if (wat === 'begin'){
     // de eerste start met de kleine zip. Lokaal van een nagemaakte site (het hele pak als tweede argument), die eerst halverwege wegvalt; met AMIR_EXE van de echte site
     const echt = !!process.env.AMIR_EXE; let s = null, site, stuk = true, n = 0;
@@ -107,6 +116,7 @@ async function na(w, n){
     const klok = setInterval(() => p.evaluate(() => document.getElementById('tel').textContent).then(async t => console.log('      ' + Math.round((Date.now() - t0) / 1000) + ' s: ' + t, JSON.stringify(await w.a.evaluate(() => global.opslag.laatst || null))), () => {}), 30000);
     const ok = await p.waitForURL(/index\.html$/, { timeout: 900000 }).then(() => true, () => false); zeg(ok, 'daarna opent het spel', Math.round((Date.now() - t0) / 1000) + ' s'); clearInterval(klok);
     await p.waitForFunction(() => typeof setLevel === 'function' && document.readyState === 'complete', null, { timeout: 120000 });
+    if (process.env.CODE){ const c = fs.readFileSync(process.env.CODE, 'utf8'), e = String(await p.evaluate(() => mpCode())); zeg(c === e, 'zelfde versie als de site: samen spelen kan', [c, e]); }
     zeg(true, 'bestanden die niet kwamen', await w.a.evaluate(() => global.opslag.mist(global.opslag.lijst).map(v => v[2]).slice(0, 10)));
     await p.evaluate(() => { tlogStuur = () => {}; }); await naam(p); await p.evaluate(() => { setLevel(0, TUT_LEVELS); runReset(); beginPlay('normal'); }); zeg(await klaar(p), 'The First Hunt laadt'); await na(w, 'niets gemist'); await w.a.close();
     const w2 = await open({ site, map: w.map }); zeg(/index\.html$/.test(w2.p.url()), 'de tweede keer start het spel meteen'); await w2.a.close(); if (s) s.close();
