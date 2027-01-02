@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 2-1-2027 | De dieren in de kooien krijgen hun donkere silhouet een keer per plaatje in plaats van elk beeld opnieuw | Tom had lag in Kofara; op zijn eigen laptop gemeten was dit de grootste oorzaak. Het beeld blijft gelijk | notities/kooien.md |
 | 2-1-2027 | Het spel verhuist naar Cloudflare (betaald plan); daarna gaat de repo op privé | Tom wil zijn werk niet openbaar, en de site is te groot voor GitHub Pages | `notities/cloudflare.md` |
 | 2-1-2027 | Sprites laden zonder hun lege rand (gaat live met de verhuizing naar Cloudflare, Toms keuze 03:27; `snij/` wordt daar in de bouwstap gemaakt en staat niet in de repo): even scherp, minder geheugen, voor elk wapen | Tom: de lag moet structureel weg, ook met de speer, en met behoud van kwaliteit; alleen de speerbeelden overslaan vond hij geen structurele oplossing | notities/snijden.md |
 | 2-1-2027 | Ook het huis aan de overkant van de hof van Kofara, links van de verftoren, heeft geen blauw geverfde plint meer | Tom koos B, blauw weg, op beeld; zo is heel Kofara gelijk aan de steeg | `VHA.overkant`, notities/verfhof.md |
