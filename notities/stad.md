@@ -221,6 +221,8 @@ tot aan zijn knie.
 - Na de personages tekent `stadKanteelVoor` de bovenkant van de gevel (rij 0 tot `dakAchter`) nog een keer, maar alleen
   in een strook van `kanteelBreed` (0,7 Amir) aan elke kant van wie op dat dak staat. Wie op de straat ervoor springt,
   komt er dus gewoon voorlangs.
+- **Iedereen** hoort achter de kartels (Tom, 2-1-2027): `stadKanteelLijsten` is de ene lijst van alle vijanden en figuren (ook de elites, Jasusi, de vechtende
+  stadswacht en de caracal; die ontbraken). Een nieuwe soort met een eigen lijst komt daarbij. Nakijken: `node tools/kanteel_test.js [map]`.
 - Wie op een dak achter de kartels staat, heeft geen schaduw (`stadAchterKanteel`): die ligt op het dak, en dat zie je
   niet. Eerst viel hij voor de voeten omlaag over de voorkant van de muur, onder de strook die `stadKanteelVoor`
   overtekent, en leek hij door het steen te komen (Ishmul). Geldt voor Amir, de andere Amir, de bandiet, de baviaan en
