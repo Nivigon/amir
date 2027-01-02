@@ -2088,6 +2088,7 @@
   #laad.raid .laadart{background-image:url('design/menu/laadscherm_raid.jpg')}   /* The Raid, elk aantal spelers: Mkuki gehurkt op de dorpsmuur, de rovers komen over de vlakte */
   #laad.hunt .laadart{background-image:url('design/menu/laadscherm_hunt.jpg')}   /* The First Hunt: Amir springt over het ravijn, de gids rent vooruit naar de zon */
   #laad.spear .laadart{background-image:url('design/menu/laadscherm_spear.jpg')}   /* The Spear: Amir pakt zijn eerste speer, de gids op de rots */
+  #laad.fivelives .laadart{background-image:url('design/menu/laadscherm_fivelives.jpg')}   /* Five Lives, elk aantal spelers: Amir loopt met de speer over zijn schouders op de bandieten af. 2560 breed, zodat hij ook op een groot scherm scherp is */
   #laad .laadart::after{content:"";position:absolute;inset:0;background:
      linear-gradient(180deg, rgba(21,13,8,0) 38%, rgba(21,13,8,.5) 64%, rgba(16,9,5,.96) 100%)}
   #laad .laadart::before{content:"";position:absolute;inset:0;box-shadow:inset 0 0 220px 60px rgba(0,0,0,.55)}
@@ -6281,6 +6282,8 @@ function laadPoort(){
   // The Raid: een eigen beeld voor elk aantal spelers (Mkuki op de dorpsmuur); gaat boven de co-op beelden
   const raid = !!(level && typeof MP_RAID_LEVEL !== 'undefined' && level.name === MP_RAID_LEVEL.name);
   document.getElementById('laad').classList.toggle('raid', raid);
+  // Five Lives: een eigen beeld voor elk aantal spelers; gaat boven het stadsbeeld en de co-op beelden
+  document.getElementById('laad').classList.toggle('fivelives', !!(level && typeof MP_FIVE_LEVEL !== 'undefined' && level.name === MP_FIVE_LEVEL.name));
   // de eerste twee lessen: elk een eigen beeld (notities/tutorial.md)
   document.getElementById('laad').classList.toggle('hunt', !!(level && level.name === TUT_1.name));
   document.getElementById('laad').classList.toggle('spear', !!(level && level.name === TUT_2.name));
@@ -73466,7 +73469,10 @@ const VERFHOF_HOF = {
   brug: [1.1389, 17.2253], zij: [1.19, 17.17],       // de straat van de hof, en waar de grond ernaast begint
   zijY: 0.5556, onderY: 2.389, donker: 0.8,          // de bovenkant van de ondergrond, naast en onder de hof
   licht: ['stad_dag', 'stad_avond', 'stad_nacht'], lichtNaam: ['Day', 'Evening', 'Night'],
-  vuur: { x: [11.8519, 13.6636], y: -0.38, h: 0.756, uit: [6, 12, 124, 216], vaag: 26, halo: 1.35, op: 0.62 },   // de vuurschalen: alleen als het donker is
+  // de vuurschalen: alleen als het donker is. uit: de vlam uit de plaat van de fakkel, boven het blok hout. De vlam staat op de kolen, en `schaal` legt
+  // de voorrand er weer overheen: x, y, b, h van de schaal (x vanaf het midden van de vlam), en de opening [midden x, midden y, halve b, halve h, onderkant] in delen ervan
+  vuur: { x: [11.8519, 13.6636], y: -0.27, h: 0.6745, uit: [6, 12, 124, 194], vaag: 26, halo: 1.35, op: 0.62,
+          schaal: { s: 'aankleding/vuurschaal', x: -0.3103, y: -0.3946, b: 0.6206, h: 0.4687, mond: [0.5, 0.177, 0.439, 0.104, 0.29] } },
   wind: { stok: 0.032, rek: 0.014, stukken: 26 },    // de doeken: zoveel Amir zwaait de onderkant
   // de deuren van de hof waar een kamer achter ligt (level.binnen met hof): x van het midden, en op straat of beneden
   kamers: { shani: { x: 8.383, straat: true }, duka: { x: 8.41 } },
@@ -73594,7 +73600,7 @@ const VERFHOF_DRIE = (() => {
   });
 })();
 let VERFHOF = VERFHOF_HOF;                            // de maten van dit level: de hof, of de haven (HAVEN, vhMaten)
-let vhImgs = null, vhLicht = 0, vhLichtTerug = null, vhGootA = 0, vhKnop = null, vhOnder = null, vhVlam = [];
+let vhImgs = null, vhLicht = 0, vhLichtTerug = null, vhGootA = 0, vhKnop = null, vhOnder = null, vhVlam = {};
 let vhZetSc = 0, vhZetLv = null;
 var hvWit = false;                                   // staat dit level in de witte kleur van Ishmul (de haven, HV_ISHMUL)? var: setLevel draait al bij het opstarten
 var hvEenNu = false;                                 // en is dit het level waarin hij met de Water Court een geheel is (verfhof.een, HV_EEN)?
@@ -74050,21 +74056,29 @@ function vhLuifelVoor(groundY, scale, cx){
   for (const [, teken] of bij) teken(groundY, scale, cx);
   ctx.restore();
 }
+function vhSchaalRand(m, a, S){                      // alleen de voorrand van de schaal, over de vlam heen: zo brandt het vuur erin
+  const im = vhIm(S.s); if (!imgReady(im)) return;
+  const q = { x: a + S.x, y: S.y, b: S.b, h: S.h }, [cx, cy, rx, ry, tot] = S.mond, X = f => m.x(q.x + f * q.b), Y = f => m.y(q.y + f * q.h);
+  ctx.save(); ctx.beginPath(); ctx.ellipse(X(cx), Y(cy), rx * q.b * m.A, ry * q.h * m.A, 0, Math.PI, 0, true);
+  ctx.lineTo(X(cx + rx), Y(tot)); ctx.lineTo(X(cx - rx), Y(tot)); ctx.closePath(); ctx.clip();
+  vhPlaat(im, m, q); ctx.restore();
+}
 function vhVuurTeken(m, scale, groundY){
   const n = stadNacht(), F = VERFHOF.vuur; if (!n || !fakkelImgs || hvKr()) return;   // op de plek van de vuurmand staat in Stad 32 en 36 de kraan
-  const [ux, uy, vx, vy] = F.uit, bw = vx - ux, bh = vy - uy;
+  const [ux, uy, vx, vy] = F.uit, bw = vx - ux, bh = vy - uy, vlam = vhVlam[vy] || (vhVlam[vy] = []);   // per uitsnede: de haven heeft een andere
   F.x.forEach((a, i) => {
     if (a > m.r + 3 || a < m.l - 3) return;
     const f = Math.floor(stadNu() * FAKKEL.fps + i * 5) % FAKKEL.loop, im = fakkelImgs[f];
-    if (!vhVlam[f] && imgReady(im)){                 // alleen de vlam van de fakkel, onderaan uitgevaagd
+    if (!vlam[f] && imgReady(im)){                 // alleen de vlam van de fakkel, onderaan uitgevaagd
       const k = im.naturalWidth / 258, c = document.createElement('canvas'); c.width = bw; c.height = bh;
       const g = c.getContext('2d'); g.drawImage(im, ux * k, uy * k, bw * k, bh * k, 0, 0, bw, bh);
       const v = g.createLinearGradient(0, bh - F.vaag, 0, bh); v.addColorStop(0, 'rgba(0,0,0,1)'); v.addColorStop(1, 'rgba(0,0,0,0)');
       g.globalCompositeOperation = 'destination-in'; g.fillStyle = v; g.fillRect(0, 0, bw, bh);
-      vhVlam[f] = c;
+      vlam[f] = c;
     }
     const x = m.x(a), y = m.y(F.y), h = F.h * m.A, w = h * bw / bh, fl = 0.9 + 0.07 * Math.sin(stadNu() * 9 + i * 2) + 0.03 * Math.sin(stadNu() * 23 + i);
-    if (vhVlam[f]) ctx.drawImage(vhVlam[f], x - w / 2, y - h, w, h);
+    if (vlam[f]) ctx.drawImage(vlam[f], x - w / 2, y - h, w, h);
+    if (F.schaal) vhSchaalRand(m, a, F.schaal);
     stadNachtGloed.push({ T: ctx.getTransform(), x, y: y - h * 0.42, r: F.halo * m.A * (0.94 + 0.08 * fl), a: F.op * Math.sqrt(n) * fl });   // de gloed komt na de lichtlaag (stadNachtNa)
     stadNachtLampen.push({ x: vhX(a, scale), h: (groundY - y + h * 0.42) / scale, sterk: Math.sqrt(n) * fl });                               // en zijn licht op Amir
   });
