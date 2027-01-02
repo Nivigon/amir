@@ -135,7 +135,8 @@ async function na(w, n){
   const PAAR = { coop: [open, open], coopweb: [open, browser], webcoop: [browser, open], webweb: [browser, browser] }[wat];   // host, gast; webweb: ter vergelijking, zonder het programma
   if (PAAR){
     const t0 = Date.now(), log = (wie, p) => { p.on('console', m => { if (m.type() === 'error' || /peer|mqtt|ice/i.test(m.text())) console.log('      ' + wie + ': ' + m.text().slice(0, 160)); }); };
-    const h = await PAAR[0](), g = await PAAR[1](); log('host', h.p); log('gast', g.p);
+    const eerst = PAAR[1] === browser ? await browser() : null, h = await PAAR[0](), g = eerst || await PAAR[1]();      // de gewone browser eerst: naast een draaiend spel laadt hij op een computer zonder videokaart niet binnen de tijd
+    log('host', h.p); log('gast', g.p);
     const vast = p => p.waitForFunction(() => laadOpen.size === 0, null, { timeout: 90000 }).catch(() => {}), druk = (p, id) => p.evaluate(id => { setTimeout(() => document.getElementById(id).click()); }, id);   // druk: niet wachten tot het potje geladen is
     await naam(h.p); await naam(g.p); await vast(h.p); await vast(g.p); await druk(h.p, 'btnpvp'); await druk(h.p, 'pvphost');
     await h.p.waitForFunction(() => /Your code/.test(document.getElementById('pvpstatus').textContent), null, { timeout: 60000 }).catch(() => {});

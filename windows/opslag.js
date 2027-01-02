@@ -89,7 +89,7 @@ class Opslag {
         const [h, maat, pad] = v; let buf = null;
         for (let keer = 0; keer < 3 && !buf && !fout; keer++) try {
           if (keer) await new Promise(r => setTimeout(r, 700 * keer));
-          const r = await this.haal(this.site + pad.split('/').map(encodeURIComponent).join('/') + '?h=' + h, { cache: 'no-store', signal: AbortSignal.timeout(GEDULD + maat / 20) });   // een verbinding die stilvalt telt als mislukt
+          const r = await this.haal(this.site + pad.split('/').map(encodeURIComponent).join('/') + '?h=' + h, { cache: 'no-store', signal: AbortSignal.timeout(GEDULD + Math.round(maat / 20)) });   // een verbinding die stilvalt telt als mislukt
           const b = r.ok ? Buffer.from(await r.arrayBuffer()) : null;
           if (b && hashVan(b) === h) buf = b; else if (r.ok || r.status === 404) keer++;   // een ander bestand dan verwacht: hooguit nog een keer
         } catch (e) {}
