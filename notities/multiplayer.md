@@ -987,6 +987,26 @@ zelf bleef zoals het was: gevels 0 tot 2 en hun indexen (deuren, fakkels, tonple
 **Testen:** `node tools/mptest.js --wc --spelers 2` (met `--shots map`: het bord, de hint, de guard, en de rand van Ishmul dicht; met
 `--kivv 2` Kivuli in die versie; ook de muziek). In een venster: `node tools/wcmuz_test.js` (de sandboxknop, de naad, de grens).
 
+### Wat dicht is staat stil (gebouwd, 2-1-2027)
+
+Tom hoorde in Kofara het kind uit The Dye Yard giechelen terwijl de hof dicht was. Sindsdien geldt voor alles achter de dichte grens, in Kofara, The
+Broken Tower, Ishmul, The Caravan, The Arena en The Heist: geen geluid, geen stappen en geen tekenwerk.
+
+- **Een grens voor alles:** `dichtGrens()` is de wereld-x van de dichte grens (`cliffAt().wall`), of `null` als de hof open is of het level geen hof heeft.
+- **Geluid:** `dichtStil(x)`. Voorbij de grens zwijgt alles meteen, ook als de hof net dichtgaat en nog half in beeld is: de lach van het kind, de
+  speerslag van de wachten, de rivier en de fontein van The Water Court.
+- **Stappen:** `dichtRust(x)`. Het kind, de dorpeling met de zak, de waterdraagster, de wachten, het stadsvolk, de dadelverkoper en het water staan stil,
+  en de host stuurt er ook geen berichten over. Ze blijven bewaard en gaan verder waar ze waren. Bij de drie lopers telt de linkerkant van hun pad.
+- **Tekenen:** `zichtR()` is de rechterrand voor "is dit in beeld". Die lag altijd een heel scherm te ver (`W / viewZoom() + W`); met een dichte grens ligt
+  hij `DICHT.rand` (1) Amir erachter, want de camera komt er niet voorbij (`randCam`). Het beeld op straat is op de pixel gelijk. Tekent je nieuwe ding in de
+  stad, gebruik dan `zichtR()`.
+- **Bijna open** (fase `naarWinkel`, 3 s): de figuren lopen alvast, zonder geluid, en `hofKlaarStap` (`HKL`) laat de browser de plaatjes van de eerste drie
+  schermen van de hof een voor een uitpakken. Het bakken van de grote platen gebeurt al een keer in de rust voor een ronde (fase `wacht`), een plaat per beurt.
+- **The Raid** heeft geen dichte hof: het dorp is daar speelgebied. Het kind bestaat er alleen tijdens de markt.
+
+Gemeten zonder videokaart: in Ishmul tekent hij met de hof dicht 290 tot 348 plaatjes per beeld in plaats van 351 tot 405. In Kofara scheelt het tekenen
+bijna niets, daar sloeg `vhTeken` de hof al over. De eerste beelden na het opengaan duren ongeveer even lang als eerst. Test: `node tools/dichte_hof_test.js [--kaart dye|ishmul]`.
+
 ## De arena van Ishmul (gebouwd, 13-12-2026)
 
 `ARN_COOP`, `arnCoopRegel`, `arnCoopKomt`, `arnGa`, `arnBinnen`, `arnKlaarDruk`, `arnHostStap`, `arnRonde`, `arnPlan`, `arnSpawnPoort`,
@@ -1852,19 +1872,19 @@ de marktman en de teamgenoten bewegen.
   Backspace is Undo, R is Ready; Escape en E sluiten zoals altijd.
   E bij de deur naar de straat (de sierdeur rechts) is ook Ready (`WK_DEUR`, `wkDeurE`): de eerste E vraagt "Ready to leave?"
   (een hint en een label boven de E), een tweede E binnen 3 s zet Ready; ben je al Ready, dan is E daar meteen Not ready.
-  `tools/mptest.js --proef --winkeleerst` kijkt het na.
+  `tools/mptest.js --proef --winkeleerst` kijkt het na. In een winkel met diepte zonder Water Court (Five Lives): `kwKlaarDeur`, `notities/kamers.md`.
   Duka verspringt niet meer bij het in- en uitgaan: `mpcWinkelIn` en `mpcWinkelUit` roepen `winkelGeheimZet` met `houd`, zodat
   hij staat waar hij stond (alleen na een betrapping begint hij opnieuw op zijn plek). De muis: hover en klik kiezen, een dubbelklik koopt (`mpcDubbelKlik`, een enkele klik nooit), een
   klik op een bordje wisselt (`pointermove`/`pointerdown` met capture).
   Het ronde upgradeknopje boven een ding (`wkkUpTeken`, raakbaar via `wkkUpRaak` en `wkk.upKnop`): een klik kiest het ding,
-  een dubbelklik opent de vraag `wkkVraag` ("Buy the next upgrade for N gold?", OK of No): de eerste upgrade die je kunt kopen
+  een tweede klik (hoe lang erna ook, en ook op het woord Enhance) opent de vraag `wkkVraag` ("Buy the next upgrade for N gold?", OK of No): de eerste upgrade die je kunt kopen
   (`wkkVolgendeUp`); kan het niet (te weinig goud, eerst het ding zelf), dan geen vraag maar het doek op die upgrade en de
   reden. OK koopt hem zoals Buy (`wkkVraagJa`), No, Escape, N of een klik ernaast sluit (`wkkVraagDicht`), Enter is OK.
   Zijn er nog twee of meer upgrades open, dan staat eronder **Buy all three** (of **Buy both**) met de som van de prijzen
   zoals ze na elkaar gekocht worden (`wkkAllesUps`; niet bij een keuze met `sluit`). Te weinig goud: de knop is dof en een
   klik koopt niets, hij schudt en de vraag zegt "Not enough gold" (`wkkVraagAlles`); anders koopt hij ze na elkaar zoals Buy,
   en Undo neemt alleen de laatste terug. Gevraagd door Tom op 14-12-2026.
-  In het doek koopt een dubbelklik op een upgraderegel (of het ding zelf bovenaan) hem ook; daarom staat de upgradelijst
+  In het doek koopt een tweede klik op een gekozen upgraderegel hem ook, hoe lang erna ook (het ding zelf bovenaan: een dubbelklik); daarom staat de upgradelijst
   vast onderaan boven een prijs met een vaste hoogte (`.metups`), zodat de regel niet verspringt tussen de twee klikken.
   De upgrades staan altijd heel in beeld: past de uitleg er niet boven, dan krimpt zijn letter (`wkkPas`, tot 11 px) en
   daarna scrollt hij. De speren met een kracht hebben voor het doek een korte tekst (`speerKrachtTekst(soort, true)`).
@@ -2384,7 +2404,7 @@ Het Duel en de Co-op episode zijn ongewijzigd.
 
 Alleen voor de designer (`body.designer`, klasse `alleenDesigner`): in het pauzemenu van Co-op Survival en City Survival
 (niet in een Co-op episode) twee knoppen, sinds 26-12-2026 in het vak Designer. **Immortal (only you)** zet `pzOnst` aan, dezelfde schakelaar als Immortal onder
-Instellingen; ieder beslist zijn eigen `hurtPlayer`, dus het blijft op dit apparaat. **Gate and chief's house** (alleen op
+Settings, Designer, Speed and size; ieder beslist zijn eigen `hurtPlayer`, dus het blijft op dit apparaat. **Gate and chief's house** (alleen op
 The Raid) laat de poort en de deur van het huis niets meer kosten: de klap telt in `raidPoortRaak` (de rust van de poort loopt),
 maar er gaat geen leven af en er komt geen banner. Dat beslist de host; is de designer gast, dan stuurt hij het stil naar de
 host (`dzo`, niet in `MP_DOOR`, per speler in `DSV.net`, opnieuw bij elke `mpCoopStart`). Testers en andere spelers zien geen
@@ -2398,7 +2418,7 @@ of een episode kiest, `mpcBeginWapen` geeft het wapen voor het level laadt. Zo'n
 Test: `node tools/beginwapen_test.js`. Ernaast staat een vinkje voor de Iron Ring en 30 health (`beginRing`, `notities/levens-tienden.md`),
 en een voor de Ring of Ravens (`beginRaaf`, `mpcBeginRaaf`, `notities/ring-of-ravens.md`). Beide ringen samen kan: twee vakken.
 
-**Reset en End the game (26-12-2026).** In het pauzemenu staat voor de designer een knop **Designer**, die een vak openklapt (`#pzds`,
+**Reset en End the game (26-12-2026).** In het pauzemenu staat voor de designer een knop **Designer**, die Settings opent in de map Co-op (`#pzds`,
 `dsvSpelersToon`) met de twee knoppen hierboven, een regel per speler (naam, alive of down, **Reset**) en **End the game for everyone**
 (twee keer klikken binnen `DSV_RESET.zeker` s). Ook in een Co-op episode, en ook als de designer gast is.
 

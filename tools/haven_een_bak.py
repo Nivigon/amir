@@ -65,5 +65,5 @@ if __name__ == '__main__':
         p[..., :3] *= 1 - (k / .62)[..., None] * np.array([.14, .135, .135]); bewaar(B.beeld(p), n)      # even licht als de tweede rij in de Water Court (gemeten)
     pl = Image.open(DS + 'tint_wit/plein.webp').convert('RGBA'); a = np.asarray(pl).copy(); y = np.arange(a.shape[0])
     a[..., 3] = (a[..., 3] * np.clip((232 - y) / 40, 0, 1)[:, None]).astype('uint8'); bewaar(Image.fromarray(a), 'straat')      # alleen het loopvlak en de rand: de aarde eronder tekent het spel
-    bewaar(pl.crop((0, 14, 1572, 104)).resize(Image.open(S + 'brug_straat.webp').size, Image.LANCZOS), 'brug_straat')
+    bewaar(pl.crop((0, 47, 1572, 190)).resize(Image.open(S + 'brug_straat.webp').size, Image.LANCZOS), 'brug_straat')   # de plaat is boven rij 47 leeg: neem je die mee, dan zie je water tussen de kade en de molen
     shutil.copy(DS + 'waterhof/palm_a.webp', O + 'palm.webp')

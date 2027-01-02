@@ -45,7 +45,7 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
     await p.click('#pzdsspeer'); await p.waitForTimeout(3600);
     const s = await p.evaluate(() => ({ spear, hand: speerBlauw, rug: rugSperen.map(r => r.blauw), los: losseSperen.length, jav: !!jav, ardhi: ardhiTel(), lives, x: Math.round(world), stil: paused }));
     ok(s.spear && s.ardhi === 1 && [s.hand, ...s.rug].includes('ardhi') && !s.los && !s.jav && s.lives === 2 && s.x === -3000 && !s.stil, 'Give spear back, de speer is ' + wat, s);
-    await p.evaluate(() => document.getElementById('pzds').classList.remove('on'));
+    await p.evaluate(() => instelDicht());
   }
   console.log(fout ? fout + ' fout' : 'alles goed');
   await b.close(); srv.close(); process.exit(fout ? 1 : 0);

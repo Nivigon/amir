@@ -50,6 +50,8 @@ en zonder ladders met E. Nu alleen een testlevel, nog niet in Survival of Co-op.
     tegelijkertijd"). Is er niemand voor erbij, dan komt er een bandiet extra. Blijft Amir op de takel staan, dan komen ze na 6 s van de zijkanten (`flOmleiden`).
   - De hyena komt uit de kooi als die vol is. Kooiman, Reinier, N'dondo en Joyembe komen alleen van de zijkanten (`FL_ZIJ`); boven komen alleen bandiet, chaser, schildman en schutter (`FL_BOVEN`).
   - `flAan()` is uit in de winkelkamers (ver van de wijk). Wie nog in de put of achter een doek zit telt mee voor de ronde (`flOnderweg`).
+- **Laadscherm** (`#laad.fivelives`, gezet in `laadPoort` op de naam van `MP_FIVE_LEVEL`): `design/menu/laadscherm_fivelives.jpg`, 2560x1440. Gemaakt uit het origineel in
+  `design/menu/bron/` (1792x1008): vergroot met Lanczos, licht verscherpt (straal 1,3, 70%), jpg 88 zonder kleurverkleining. Op 1920 breed is dat zichtbaar scherper dan 1792 oprekken.
 - **Knoppen bij vechten**, linksboven: zes rondes (`FL.rondes`), de takel met twee bandieten, een vijand per soort en Clear.
 - **Testen**: `node tools/fivelives_beeld_test.js` (de camera, en elke soort komt eerst in beeld; per deel `camera`, `links`, `rechts`, `vlakbij`, `hoek`, hooguit twee tegelijk), `node tools/fivelives_survival_test.js deel 1` tot `deel 4` (Survival), en `node tools/fivelives_test.js`, of `deel 1` tot `deel 5` tegelijk (hooguit twee per keer); `foto <map>` maakt beelden.
 

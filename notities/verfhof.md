@@ -35,7 +35,10 @@ het spel zelf niet), de functies beginnen met `vh`. De haven (Stad 27, `notities
   zijn laag en het uitzicht (`vhaBeeld`, `vhaTint`). Een laag schuift trager dan de straat (`par`), en daarom hoort hij bij een venster: de opening tussen twee
   gebouwen (`VHA.vensters`). Staat de camera op `mid`, dan klopt het met de norm. Links van het laatste huis toont een venster alleen de laag `savanne` (rotsreuzen en acacia's), met onder de horizon een verloop van lucht naar zand (anders zie je van het balkon een vlakke lichte balk). `tussen` staat vast aan de straat. Geen paleis.
   Onder de moskee staat in de laag `midden` geen huis; daar sluit een wazige `pleinwand` het gat, anders zie je de nevel als een effen blauw vlak (29-12-2026).
+  Vanaf een dak schoven de lagen daar toch uit elkaar. Daarom staan sinds 2-1-2027 (Tom: nergens in de map een leeg stuk) onder de hele laag `ver` twee doorlopende rijen muren (`VHA.wijk`),
+  die met die laag meeschuiven. `node tools/kofara_verte_test.js` loopt de straat op elke hoogte af en telt wat er nog van het vlak te zien is (`--kaart toren`, `--stad24`, `--scherm`). Draai hem na elke wijziging aan `VHA`.
   Achter de huizen van `voor` loopt de pleinmuur door tot op de straat, anders zie je in een steeg een leeg vlak.
+  Geef een huis dat je door een smalle steeg ziet geen geverfde plint: je ziet dan alleen een kleurvlak dat recht ophoudt op de rand van het huis (2-1-2027, huis op -16,575). Ook de blauwe plint aan de overkant van de hof is weg (`overkant`, huis op 5,45).
 - **De grond en de brug (26-12-2026).** De hofvloer en de tweede hof zijn het loopvlak van `design/stad/straat.png`, met dezelfde brokkelrand en
   daaronder de aardlagen (`hof/hof_onder`, laag 9,9, na de gewone ondergrond). De verfvlekken rond de putten zitten in de vloerplaten: schuif je een put,
   maak ze dan opnieuw. De rand van de brug (`brug/brug_band`, laag 11,1) ligt over de brokkelrand van de straat. Onder elke poot van de verftoren en
@@ -51,7 +54,8 @@ het spel zelf niet), de functies beginnen met `vh`. De haven (Stad 27, `notities
   pijltje. Twee keer omlaag bij de goot springt de hof in, ernaast niet (`VERFHOF.goot`, zie "De goot"). Vanuit de hof loop je vanzelf de trap op.
 - **Camera.** `vhKijk` en `vhCamKlem`: op straat iets meer toren in beeld, aan de randen stopt het beeld bij het laatste huis.
   Binnen (ook in de kelders) geldt `vhCamKlem` niet: die keek naar de plek van de camera en trok het beeld in de kelder met een sprong naar links (31-12-2026).
-- **Licht.** De knop linksboven (`vhKnopZet`, `vhLichtZet`) wisselt dag, avond en nacht. Bij avond en nacht branden de vuurschalen.
+- **Licht.** De knop linksboven (`vhKnopZet`, `vhLichtZet`) wisselt dag, avond en nacht. Bij avond en nacht branden de vuurschalen: de vlam staat op de kolen (`VERFHOF.vuur`) en
+  `vhSchaalRand` legt de voorrand van de schaal er weer overheen, zodat het vuur erin brandt (2-1-2027). De vuurmand van de haven heeft eigen maten.
 - **Laden.** De platen zijn webp (kwaliteit 92, samen 3 MB); de png's van 24 MB staan in `bron/platen/`. Verander je er een, bewaar
   hem dan daar en maak de webp opnieuw. `warmBouw` houdt het laadscherm dicht tot ze binnen zijn (Tom zag op 25-12-2026 een halve hof).
 - **De speer.** Hij valt nooit voorbij de rand (`vhSpeerRand`). In een trap staat hij steiler dan de helling (`vhSpeerHelling`), zodat de
@@ -135,8 +139,12 @@ Controleren: `node tools/verfhof_test.js` (ruim een minuut), en `foto <map>` era
   **Zijn winkel** (`vhpWinkel`, `vhpWinkelStap`): Open shop doet zijn gewone mantel open (`KM`), ook buiten Co-op (`kiv.poort`). De voorraad komt uit `kivVoorraad` en blijft
   zijn hele bezoek gelijk (`P.waar`); hij verkoopt je een ding. `kiv` staat alleen aan zolang de mantel open is of dichtgaat. In Stad 29 is er geen goud, dus alles kost 0.
   In het echte spel is het zijn gewone winkel: de echte `kiv` met `kiv.poort` (en `kiv.mantel` zolang hij open is), met de voorraad van de host.
-- **De ronde** (`vhnPlan` legt hem een keer vast, `vhnStap` speelt hem af): Jalusi telt aan tafel, pakt zijn mand, koopt iets van Kivuli (die gooit de munt op en wuift hem weg),
-  probeert het bij Jeradi en loopt terug. Daarna 22 tot 40 s rust (`VHN.rust`). Zolang iemand in gesprek is (`vhnBezig`) kan Amir niet met hem praten.
+- **Aan tafel** (`vhnTafel`, `VHN.jalusi.tafel` en `rommel`, 2-1-2027): Jalusi ademt rustig, en om de beurt bekijkt hij een steen (`steen`), lacht hij (`lach`, de set `buit`), keurt hij een munt tegen
+  het licht (`keur`) en schikt hij zijn spullen (`schik`). Alles begint en eindigt op `buit` 0. Wat hij doet volgt uit de klok van het bezoek, dus samen ziet iedereen hetzelfde, en het
+  past altijd in de tijd voor hij wegloopt. Zijn naam hangt hoger als zijn hand omhoog gaat (`naam`). De beelden zijn bijgesneden (220 bij 400) om geheugen te sparen.
+- **De rondes** (`vhnPlan` legt ze een keer vast, `vhnStap` speelt ze af), om en om. Oneven: hij pakt zijn schaal, koopt iets van Kivuli (die gooit de munt op en wuift hem weg),
+  probeert het bij Jeradi en loopt terug. Even (`vhnPlan(true)`, `VHN.jalusi.uit`): hij pakt zijn schaal, kijkt om zich heen, loopt de trap op en het beeld uit, blijft 11 s weg en komt terug.
+  Boven in de hof verschijnt hij dan niet. Voor de eerste ronde 9 s, daarna 22 tot 40 s aan tafel (`VHN.rust`). Zolang iemand in gesprek is (`vhnBezig`) kan Amir niet met hem praten.
 - **De rat** (`vhnRat`): zeven routes, ook vooraan langs en door het valhek; achter het hek zie je alleen oogjes.
 - **Stemmen** staan in `sounds/kelder/`, de volle opnames in `bron/` daarnaast. Het laatste wolkje van Jalusi ("...aren't we?") is klein en trilt.
 - **Schoen.** In `enemies/jasusi/loop` is de achterste schoen in zeven beelden grijsgroen; `loop_kelder/` heeft die beelden hersteld en wordt alleen hier gebruikt.
@@ -230,7 +238,7 @@ Iets kunnen doen met het skelet staat als idee op het tabblad Ideeën van de She
 De enige plek waar je van de brug de hof in springt: x 6,1, links van de verftoren. Vanuit de hof loop je de trap op, dus er is er maar een.
 - **Alleen daar.** `doorvalStart` geeft bij `verfbrug` niets als Amir verder dan `goot.vang` van het midden staat. De luifel en de trappen zijn gelijk gebleven.
   Hetzelfde geldt op het marktplein van The Ember Road, want dat is dezelfde hof.
-- **De pijl** is die van The Raid (`raidPijlVorm`), omlaag. Hij komt op binnen `pijl.bij` Amir, alleen op straat, en blijft altijd terugkomen (keuze van Claude).
+- **De pijl** is die van The Raid (`raidPijlVorm`), omlaag, met `2x` ernaast omdat een keer omlaag niets doet, in de kleur van Ndarakwe en na het licht getekend (`PIJL_NA`). Hij komt op binnen `pijl.bij` Amir, alleen op straat, en blijft altijd terugkomen (keuze van Claude).
 - **Platen**, los van elkaar zodat Tom ze ook ergens anders kan zetten: `brug/goot`, `aankleding/spuwer` (droog) en `aankleding/spoelvaas`. Hun zachte schaduw zit erin. De maten in
   `stukken` zijn die van de plaat met schaduw. Opnieuw maken: `python3 design/stad/verfhof/bron/scripts/goot/goot.py` (dit script draait gewoon in de repo).
 - **Water** is code, heel weinig want Kofara is droog: een dun straaltje uit de tuit van de vaas, natte vegen in de geul en om de paar tellen een druppel.

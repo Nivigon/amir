@@ -280,6 +280,11 @@ en dichtzetten terwijl hij links staat. `--breed`, `--hoog` en `--shots map` mog
 `node tools/waterkelder_test.js` loopt Stad 31 na: de trap, de deur naar Duka, de straat en terug, het geluid, een ander venster en 404's. Met
 `foto <map>` maakt hij schermbeelden. Zie "De waterkelder" in `notities/kelder-voor.md`.
 
+## De winkel: tools/winkel_koop_test.js
+
+`node tools/winkel_koop_test.js fivelives` (of `ishmul`, `raid`, `dye`) loopt de winkel van Duka in Survival solo na: de maat van de bordjes, of er niets over Ready, Leave, Undo
+en Buy ligt (drie schermen), de tweede klik op een upgrade, het licht en de deur. Een map erachter bewaart beelden. Ongeveer een minuut per kaart.
+
 ## Five Lives: tools/fivelives_test.js
 
 `node tools/fivelives_beeld_test.js [camera|links|rechts|vlakbij|hoek]` kijkt of de camera doet als in Ishmul en of elke soort vijand eerst het beeld in loopt voor hij aanvalt.
@@ -435,6 +440,11 @@ node tools/makertest.js                alle controles
 node tools/makertest.js --alleen rij   alleen de controles waarvan de naam dit bevat
 node tools/makertest.js --shots map    daarna een schermafdruk van de Maker en van de Test
 ```
+
+## Lege stukken in de achtergrond van Kofara: tools/kofara_verte_test.js
+
+`node tools/kofara_verte_test.js [--kaart toren | --stad24] [--scherm 1280x800] [--stap 120] [--foto <map>]`: kleurt het effen vlak onder de verte fel paars, zet
+Amir op de hele straat op elke hoogte en telt wat er van dat vlak te zien is. Draai hem na een wijziging aan `VHA` (`notities/verfhof.md`).
 
 ## Lucht tussen de huizen: tools/stadlucht.js
 

@@ -29,8 +29,9 @@ silhouetschaduwen en die van een fakkel, donkerder en breder dan bij een vijand 
 hij niet zweeft. Zijn schaduw in de lichtvlek van een raam (`binnenBundelSchaduw`) blijft.
 Elke speler beslist zelf op wat hij in beeld heeft, dus host, gast en Duel werken hetzelfde.
 
-Keuze: `drukteModus` `'auto'` (standaard), `'altijd'` of `'uit'` (het oude beeld), in Settings (`#dmode`) en in de
-sandbox onder Beeld (knoppen met `data-drukte`), bewaard onder `amir.drukte`. De F9-meter heeft een regel `crowd`.
+Keuze: `drukteModus` `'auto'` (standaard), `'altijd'` of `'uit'` (het oude beeld), in Settings, Designer, Technical
+(`#dmode`) en in de sandbox onder Beeld (knoppen met `data-drukte`), bewaard onder `amir.drukte`. Alleen voor de designer: een speler
+heeft altijd Auto, ook met een oude bewaarde keuze (`drukteLaad`). De F9-meter heeft een regel `crowd`.
 
 ## Lijken
 

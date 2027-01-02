@@ -34,7 +34,7 @@ const srv = http.createServer((q, r) => { const p = path.join(ROOT, decodeURICom
   })(), (async () => {
     const p = await open({}); await speel(p, [[80, 40]]); await Promise.all([p.waitForNavigation({ timeout: 90000 }), p.click('#traagja')]); await klaar(p);
     meld(await p.evaluate(() => CB_AAN), 'na Ja: herladen met het profiel aan'); const n = await speel(p, [[80, 60]]); meld(!n[1], 'met het profiel al aan: geen vraag');
-    if (shots) { await p.evaluate(() => { let e = document.getElementById('cbmode'); while (e && !/^menu/.test(e.id)) e = e.parentElement; showMenu(e.id); document.getElementById('cbmode').scrollIntoView({ block: 'center' }); }); await p.waitForTimeout(500); await p.screenshot({ path: path.join(shots, 'settings.png') }); }
+    if (shots) { await p.evaluate(() => { instelOpen('tech'); }); await p.waitForTimeout(500); await p.screenshot({ path: path.join(shots, 'settings.png') }); }
   })()]);
   console.log(mis ? mis + ' fout' : 'alles goed'); await b.close(); srv.close(); process.exit(mis ? 1 : 0);
 });
