@@ -100,16 +100,16 @@ uit een knikkerzak (`buitKans`, regel 16, `TASDROP[4]`): (In The Ember Road ruim
 
 | bron | kans | hoe |
 | --- | --- | --- |
-| de kist op de kar van The Heist | 1 op 10 per speler (`tasKar<slot>`), de eerste raak telt | `heistKistLeeg` → `tasKarTrek`, de host stuurt `tasvond` |
-| de baaskist van Reinier | 1 op 20 (`tasBaas`) | een vak in het buitvenster (`buitRol` `tas`, `buitInhoud`) |
-| elke menselijke vijand | 1 op 333 voor het team (`tasMens`) | `mpcKill` → `tasMensTrek`, op de grond (`ltas`) |
+| de kist op de kar van The Heist | 1 op 20 per speler (`tasKar<slot>`), de eerste raak telt | `heistKistLeeg` → `tasKarTrek`, de host stuurt `tasvond` |
+| de baaskist van Reinier | 1 op 40 (`tasBaas`) | een vak in het buitvenster (`buitRol` `tas`, `buitInhoud`) |
+| elke menselijke vijand | 1 op 666 voor het team (`tasMens`) | `mpcKill` → `tasMensTrek`, op de grond (`ltas`) |
 
 - **In Co-op met twee of meer rolt het team erom** (Tom, 27-12-2026; `rol` in `TASDROP`, `notities/rollen.md`), uit elke bron, ook om het Caravan Pack. Hieronder
   staat wat er gebeurt zonder rol: alleen, of een tas die een speler met Drop neerlegde.
 - **Een per ronde voor het hele team** (Tom, 20-12-2026; een level van een episode telt als ronde): zodra de host een
   pack in de kar, de kist of op de grond legt, zet hij `pvp.coop.tasRonde` (`tasRondeOp`, `tasRondeSleutel`) en trekt hij
   die ronde niet meer (`tasRondeVrij`). De kar trekt de spelers in een willekeurige volgorde en stopt bij de eerste raak
-  (ook als die het al had en goud krijgt). De kansen zijn sindsdien 20% kleiner (waren 1 op 6, 1 op 12 en 1 op 200), en sinds 31-12-2026 nog eens een kwart kleiner, ook die van het Caravan Pack.
+  (ook als die het al had en goud krijgt). De kansen zijn sindsdien 20% kleiner (waren 1 op 6, 1 op 12 en 1 op 200), en sinds 31-12-2026 nog eens een kwart kleiner, ook die van het Caravan Pack. Op 2-1-2027 zijn ze gehalveerd (Tom), ook op de kar; twee tassen in één potje mag, als geluk.
 
 - Gevonden zit het pack in je tas als buit (`buit_tas` in `koop`, `buitLijst`, telt geen plek). `INV_DING.tas` heeft de
   knop **Equip** (`tasEquip`): `K.tas` wordt 4, de oude tas is weg. **Drop** legt het op de grond (`losTasNeer`).
@@ -149,9 +149,9 @@ Hunter's Pack `uncommon` (groen, nieuw), het Caravan Pack `rare` (blauw); `epic`
 
 | bron | Hunter's Pack | Caravan Pack |
 | --- | --- | --- |
-| de kar van The Heist, per speler | 1 op 10 | 1 op 40 |
-| de baaskist van Reinier | 1 op 20 | 1 op 80 |
-| een menselijke vijand, voor het team | 1 op 333 | 1 op 1333 |
+| de kar van The Heist, per speler | 1 op 20 | 1 op 80 |
+| de baaskist van Reinier | 1 op 40 | 1 op 160 |
+| een menselijke vijand, voor het team | 1 op 666 | 1 op 2666 |
 | rollen (`rol`) | ja | ja |
 
 - **Een tas per ronde voor het team, welke dan ook**: ze delen `tasRonde`. De host trekt eerst voor het Caravan Pack
