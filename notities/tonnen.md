@@ -22,7 +22,7 @@ ton binnen de rand. Een stapel op een dak: elke ton krijgt hetzelfde `dak` en de
 zijn vloer bij (`t.vloer`, `{h, l, r}`), dus de losse stukken en de kalebas blijven op het dak liggen (`tonStukVloer`,
 `hppotionHopVloer`); wat over de rand vliegt valt naar beneden. Op een dak staat hij achter de kartels: `stadKanteelVoor` tekent de tanden na
 de personages opnieuw in een strook rond elke ton op dat dak (net als rond wie erop staat), zodat alleen zijn bovenkant
-erboven uitsteekt en de bovenste van een stapel er helemaal bovenuit komt. Op een galerij achter de leuning, zonder slagschaduw op de straat. Nyundo op de straat komt er niet bij
+erboven uitsteekt en de bovenste van een stapel er helemaal bovenuit komt. Op een galerij op dezelfde looplijn als wie daar vecht (Tom, 2-1-2027; eerder 0,07 Amir lager, dan leek hij voor hen te staan terwijl hij achter hen getekend wordt), achter de leuning, zonder slagschaduw op de straat. Nyundo op de straat komt er niet bij
 (`tonBruut` slaat een ton op een dak of zwever over). Een terras van grond (`terraces`, ook `grond: true`) hoeft niets: daar
 staat een ton al vanzelf op (`terrainH`).
 

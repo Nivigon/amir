@@ -34260,7 +34260,7 @@ function vgSlagStap(){                             // de snelle fakkel loopt via
 // (hij kijkt naar rechts, Amir staat rechts van hem; aan de andere kant is alles gespiegeld). Vuur, gloed, stoom, vonken en rook tekent het spel zelf.
 // Zolang hij duurt staat de wereld stil (dt 0) en is Amir onraakbaar. De dood telt pas als de film klaar is (finEinde, banDoodTel): een ronde of een
 // level kan dus niet eerder aflopen. Met vuur.finisher in een level: 'altijd' (Mwenge 16). In Survival, Co-op en de episodes (finPotje) af en toe, zie BRB_BEURT:
-// alleen de lange, met een stilstaande wereld; samen de snelle, terwijl het spel doorloopt en iedereen hem ziet (finA).
+// alleen meestal de snelle en soms de lange, met een stilstaande wereld; samen de snelle, terwijl het spel doorloopt en iedereen hem ziet (finA).
 const BRB_LICHT = CB_AAN || KLEIN;                 // het Chromebook-profiel of de kleine spriteset: de vellen op 55%, minder rook en vlokken
 const BRB = { dir: 'karakters/amir/vuur/brandbandiet/' + (BRB_LICHT ? 'licht/' : ''), schuif: 0.11, vel: { as: '_as', elite: '_elite', joyembe: '_joyembe' },
   dichtbij: 9,                                     // zoveel Amir ver: dan pakt hij het vel van deze soort bandiet vast uit
@@ -34286,9 +34286,10 @@ let fin = null;                                    // { J, beeld, soort (soort b
 let finR = null;                                   // { s, soort, m, t, x0, z, p, vries, laatst, ...}: mijn finisher die nu loopt. vries: de wereld staat stil
 let finA = null;                                   // hetzelfde, van een teamgenoot in Co-op: ik zie hem en speel gewoon door
 // Hoe vaak, zodat het een traktatie blijft (Tom, 31-12-2026: "leuk en vet maar niet irritant"). [raak, knikkers] uit een zak (ardhiKnikker). laatst: hij is de laatste
-// van de ronde (de eerste keer van een potje altijd); tussen: midden in het gevecht, hooguit eens per zoveel ronden (rust; een level van een episode is een ronde).
+// van de ronde (met eerst: de eerste keer van een potje altijd); tussen: midden in het gevecht, hooguit eens per zoveel ronden (rust; een level van een episode is een ronde).
 // ruim: samen loopt het gevecht door, dus dan alleen als er binnen zoveel Amir niemand anders bij je staat
-const BRB_BEURT = { solo: { laatst: [1, 2], tussen: [1, 12], rust: 2, ruim: 0 }, samen: { laatst: [1, 1], tussen: [1, 8], rust: 1, ruim: 3 } };
+// solo: gemiddeld 4 keer per 20 minuten (Tom, 2-1-2027), met geluk en pech; lang: zoveel daarvan zijn de lange, de rest de snelle. ep: alleen in een episode
+const BRB_BEURT = { solo: { laatst: [13, 20], tussen: [13, 20], rust: 1, ruim: 0 }, ep: { laatst: [1, 2], tussen: [1, 12], rust: 2, ruim: 0 }, lang: [3, 20], samen: { eerst: true, laatst: [1, 1], tussen: [1, 8], rust: 1, ruim: 3 } };
 // wat een teamgenoot ervan merkt: bij de laatste van de ronde wat donkerder en zachter mee, midden in het gevecht geen donker beeld.
 // midden: hoe donker het dan bij de speler zelf wordt, want om hem heen wordt doorgevochten
 const BRB_ANDER = { donker: 0.45, midden: 0.65, vol: 0.5, volTussen: 0.3, schok: 0.35 };
@@ -34387,9 +34388,10 @@ function finKan(k, s, schade, ik){                 // ik: het antwoord van finZe
 function finVlak(s){ const b = s.base || 0, weg = s.x < playerX() ? -1 : 1; return [-0.9, 0, 0.5, 1].every(u => { const v = vloerBij(s.x + weg * u * islotA(), b); return v != null && Math.abs(v - b) <= 12; }); }
 function finLaatste(){ const C = pvp.coop; return !C.ep && C.fase === 'golf' && !C.rij.length && mpcLevend().n === 1; }
 function finBeurt(s){                              // de host (of solo) trekt pas een knikker als hij echt zou kunnen
-  const C = pvp.coop, B = pvp.solo ? BRB_BEURT.solo : BRB_BEURT.samen, G = C.fin || (C.fin = { ronde: -9, n: 0 }), laatst = finLaatste(); let ja;
+  const C = pvp.coop, B = !pvp.solo ? BRB_BEURT.samen : C.ep ? BRB_BEURT.ep : BRB_BEURT.solo, G = C.fin || (C.fin = { ronde: -9, n: 0 }), laatst = finLaatste(); let ja;
   if (G.ronde === C.ronde) return false;           // nooit twee keer in een ronde
-  if (laatst) ja = !G.n || ardhiKnikker('finLaatst', ...B.laatst);
+  tlogEffect('finKans');                           // zo vaak kon hij: hiermee is de kans na te rekenen
+  if (laatst) ja = B.eerst && !G.n || ardhiKnikker('finLaatst', ...B.laatst);
   else {
     if (C.ronde - G.ronde < B.rust) return false;
     if (B.ruim && MPC_LIJSTEN.some(q => !q.los && q.l().some(o => o !== s && (o.mpSoort || o.mpHulp) && mpcLeeft(o) && Math.abs(o.x - playerX()) < B.ruim * islotA()))) return false;
@@ -34401,7 +34403,8 @@ function finStart(s){
   const kant = s.x < playerX() ? -1 : 1, samen = pvp && !pvp.solo, p = pvp ? mpcWissel ? mpcWissel.p : pvp.mij : null, laatst = !pvp || pvp.coop.fin.laatst;
   s.finVast = true;                                // van nu af doet hij niets meer en raakt niets hem nog
   if (samen) pvpZend({ t: 'fin', id: s.mpId, p, k: kant, l: laatst ? 1 : 0 });
-  finBegin(s, p, kant, !pvp ? finVersie : samen ? 'snel' : 'lang', laatst);
+  const v = !pvp ? finVersie : !samen && ardhiKnikker('finLang', ...BRB_BEURT.lang) ? 'lang' : 'snel'; if (v === 'lang') tlogEffect('finLang');
+  finBegin(s, p, kant, v, laatst);
 }
 function finOntvang(m){                            // een gast: de host laat er een beginnen, van mij of van een teamgenoot
   const s = bandieten.find(o => o.mpId === m.id), mijn = m.p === pvp.mij; if (!s || !fin || !fin.J || !finSoort(s) || mijn && dead || !mijn && !pvp.anders[m.p]) return;
@@ -35231,9 +35234,12 @@ function vsKant(){ const l = keys['ArrowLeft'] || keys['a'] || keys['A'], r = ke
 // omdraaien voor of tijdens de aanloop van een klap, zoals het met de stokken ook kan
 function vsKlapDraai(b, kant){ if (!kant || kant === b.kant) return; b.kant = facing = kant; if (vaNu.id === b) vaNu.kant = kant; }
 // de klank van een rake tik (licht) of klap (zwaar): hout op een lijf. De Heavy Iron Torch is van ijzer: de bijl van Reinier over een zachtere houtklap.
-// Tijdelijk (Tom, 29-12-2026): een eigen geluid staat op zijn ideeënlijst. ijzer en hout: [toon, volume]; start: de aanloop in het bestand, die sla je over
-const VS_IJZER = { start: 0.033, tik: { ijzer: [1.15, 0.5], hout: [1, 0.25] }, klap: { ijzer: [0.8, 1], hout: [0.55, 0.8] }, ander: { ijzer: [0.95, 0.5], hout: [0.72, 0.4] }, zwaai: 0.88 };
-const vsIjzerSnd = banStemmen('sounds/bijl_raak.mp3', 3);
+// Tijdelijk (Tom, 29-12-2026): een eigen geluid staat op zijn ideeënlijst. ijzer en hout: [toon, volume]; start: de aanloop in het bestand, die sla je over.
+// inslag: alleen onder de klap, de knots van Brutus, want met dezelfde opname bij beide slagen hoorde Tom nauwelijks verschil (2-1-2027); kreet: zoveel seconden na
+// de klap begint de doodskreet van wie eraan doodgaat (banSterf), anders overstemt die hem. Harder kan niet zonder kraken: samen zit de klap aan de grens
+const VS_IJZER = { start: 0.033, tik: { ijzer: [1.3, 0.3], hout: [1.15, 0.25] }, klap: { ijzer: [0.75, 1], hout: [0.55, 0.5], inslag: [1, 0.7] }, ander: { ijzer: [0.95, 0.5], hout: [0.72, 0.4] }, zwaai: 0.88, kreet: 0.2 };
+const vsIjzerSnd = banStemmen('sounds/bijl_raak.mp3', 3), vsInslagSnd = banStemmen('sounds/brutus_inslag.mp3', 2);
+let vsKreetLaat = false;                           // waar zolang de zware klap van de Heavy Iron Torch zijn treffers uitdeelt
 function vsRaakKlank(zwaar){
   if (!vsZwaar()){ houtRaak(zwaar ? 0.55 : 1.15, zwaar ? 1 : 0.55); return; }
   vsIjzerKlank(zwaar ? VS_IJZER.klap : VS_IJZER.tik);
@@ -35245,6 +35251,7 @@ function vsIjzerKlank(N, vol = 1){
   a.volume = N.ijzer[1] * vol; a.playbackRate = N.ijzer[0] * (1 + (Math.random() * 2 - 1) * HOUT.wiebel);
   a.preservesPitch = a.mozPreservesPitch = a.webkitPreservesPitch = false; a.play().catch(() => {});
   houtRaak(N.hout[0], N.hout[1] * vol);
+  if (N.inslag){ const q = vsInslagSnd.pool[vsInslagSnd.beurt % vsInslagSnd.pool.length]; q.playbackRate = N.inslag[0]; banStemSpeel(vsInslagSnd, N.inslag[1] * vol); }
 }
 function vsKlapStart(soort, wil){                  // wil: de kant die hij op moest toen de speler de volgende slag indrukte
   const kant = vsKant() || wil; if (kant) facing = kant;
@@ -35299,9 +35306,11 @@ function vsKlapStap(dt){
       const naast = R && b.geraakt.size > 0;
       if (b.slag === 2 && !naast && robPakt(k, o)){ robGrijp(k, o, d < 0 ? -b.kant : b.kant); return; }   // het hete ijzer: vastpakken (ROB)
       b.geraakt.add(o); if (b.slag === 1) vsTikO = o;
-      const raak = b.slag === 2 && !naast && o.gloei > 0 && vsAambAan() ? vsMet('fakkel.aambeeld', () => vsAambeeld(k, o, K, d < 0 ? -b.kant : b.kant)) : vsMet(K.vuur ? 'vuur.rondom' : b.slag === 1 ? 'fakkel.tik' : 'fakkel.klap', () => vsTref(k, o, { s: R ? naast ? K.naastSchade : K.schade : vsEen() && !K.vuur ? VS.een.klap : K.schade, kt: d < 0 ? -b.kant : b.kant,
+      vsKreetLaat = !!K.dreun && vsZwaar(); let raak; try {
+      raak = b.slag === 2 && !naast && o.gloei > 0 && vsAambAan() ? vsMet('fakkel.aambeeld', () => vsAambeeld(k, o, K, d < 0 ? -b.kant : b.kant)) : vsMet(K.vuur ? 'vuur.rondom' : b.slag === 1 ? 'fakkel.tik' : 'fakkel.klap', () => vsTref(k, o, { s: R ? naast ? K.naastSchade : K.schade : vsEen() && !K.vuur ? VS.een.klap : K.schade, kt: d < 0 ? -b.kant : b.kant,
         kn: R ? naast ? K.naastDuw : K.knock : een ? VS.een.duw : K.knock, dr: !K.vuur, ru: K.rust,   // ru: hij wankelt even, tijd om te spuwen of te drinken
         ko: K.kooi && !naast ? K.kooi : 0, pt: vsPunten(), dub: !!K.dubbel && !naast, tik: b.slag === 1 }));
+      } finally { vsKreetLaat = false; }
       if (raak === null) continue;
       if (!naast && vsPunten()) vsVaartRaak(b);     // Mwenge 12: Momentum, de tik en de klap als paar
       if (b.slag === 2 && !b.momentum && vsUp('momentum')){ b.momentum = true; vsStootLaad(VS.schouders.momentum); }   // Momentum: een keer per klap
@@ -38764,13 +38773,8 @@ function javVoorWand(j){
 function losVloer(x, h){
   return h == null ? terrainH(x) : vloerBij(x, h + JAV.inTile + 2);
 }
-// de beat is om: trek er een van de rug in je hand, als je hand intussen nog leeg is
-function rugTrekKlaar(){
-  rugTrekT = 0;
-  if (spear || spearFound || !rugSperen.length) return;   // je hebt alweer een speer in de hand
-  rugSort();                                        // de beste van je rug (de speervolgorde)
-  const r = rugSperen.shift();
-  spearFound = true; spear = true; speerBlauw = r.blauw; setSpearLabel();
+// je hand is weer vol terwijl er nog een geworpen speer is (rugTrekKlaar, exeAmirLos): die blijft apart op te pakken
+function javHandVol(){
   // een al neergekomen gegooide speer wordt nu een losse speer: je hand is weer vol, dus je raapt hem
   // straks op de rug op (en hij blijft niet als spearX geclaimd, zie javStick)
   if (jav && jav.lijk) jav.rug = true;            // in een lijk (de kruisboogbandiet): hij blijft zitten, E zet hem op de rug
@@ -38780,6 +38784,15 @@ function rugTrekKlaar(){
   else if (jav && (jav.state === 'grond' || jav.state === 'bos')){
     eigenSpeerLos(jav.x, jav.dir, jav.blauw, jav.h); jav = null; javLost = 0; spearX = null; spearH = null;
   }
+}
+// de beat is om: trek er een van de rug in je hand, als je hand intussen nog leeg is
+function rugTrekKlaar(){
+  rugTrekT = 0;
+  if (spear || spearFound || !rugSperen.length) return;   // je hebt alweer een speer in de hand
+  rugSort();                                        // de beste van je rug (de speervolgorde)
+  const r = rugSperen.shift();
+  spearFound = true; spear = true; speerBlauw = r.blauw; setSpearLabel();
+  javHandVol();
   puffDust(4);
   flashHint(rugSperen.length ? ('Speer van je rug getrokken (' + rugSperen.length + ' nog op de rug)')
                              : 'Laatste speer van je rug: de rug is nu leeg');
@@ -43748,7 +43761,7 @@ function pfAantal(){
 }
 function pfNu(){ return pfAantal() > 0; }
 // je speren die even niet in je hand, op je rug, in de lucht of op de grond liggen, maar nog wel van jou zijn: in het lijf
-// van Reinier (REI.speer), weggeslagen door zijn draaizwaai (ontwVlucht) en kwijt op weg terug (javLost). pfTel, spTel en
+// van Reinier (REI.speer) of een schildbandiet (EXE), weggeslagen door zijn draaizwaai (ontwVlucht) en kwijt op weg terug (javLost). pfTel, spTel en
 // ardhiTel tellen ze mee; zonder dat gaf pfStap/spStap/ardhiStap de soort aan een andere speer (twee Ardhi's Reach en
 // geen Shield Piercer meer, nadat de piercer in Reinier zat)
 // meer speren van een soort dan je kocht (een speer die zijn soort hield terwijl hij even niet meetelde, verkocht,
@@ -43765,6 +43778,11 @@ function speerEldersTel(is){
     if (sp && !sp.van && !mpcGast() && is(sp.blauw)) n++;   // solo of de host: zijn eigen speer
   }
   if (typeof reiMijn !== 'undefined') for (const v of reiMijn.values()) if (is(v.blauw)) n++;   // Co-op gast: mijn speer in Reinier
+  for (const v of schMijn.values()) if (is(v.blauw)) n++;   // Co-op gast: mijn speer in een schildbandiet
+  if (!mpcGast()) for (const s of schildmannen){        // in de borst van een schildbandiet, tot hij op de grond ligt of Amir hem eruit trok (exeStart); bij een gast telt schMijn
+    const e = s.exe;
+    if (e && e.wijze === 'worp' && e.van == null && !e.speerWeg && !e.amirLos && is(e.blauw)) n++;
+  }
   for (const v of ontwVlucht) if (v.soort === 'speer' && is(v.blauw)) n++;
   if (javLost > 0 && javLostBlauw !== 'kapot' && is(javLostBlauw)) n++;
   return n;
@@ -49565,7 +49583,6 @@ const TON = {
   stapel: 0.53,            // zo hoog staat een ton op een ton: hij zakt in het deksel van de onderste, anders zweeft hij
   schaduw: { breed: 0.58, plat: 0.065, hoog: 0.025, kern: 0.8 },   // de schaduw op de vloer: halve breedte (t.o.v. de ton), hoogte, hoe ver omhoog, hoe donker
   zak: 0.012,              // zoveel van zijn hoogte zakt het plaatje in die schaduw, zodat de bodem erin staat
-  dekZak: 0.07,            // op een galerij: zoveel Amir onder de looplijn, op de planken in plaats van op de achterrand (daar zweefde hij)
   romp: 225 / 304,         // breedte van de romp t.o.v. de hoogte (ton.json: romp en h)
   mid: 114 / 231,          // het midden van de romp in het plaatje (ton.json: mid en w)
   stukken: 20,
@@ -49635,8 +49652,8 @@ function tonPlekX(d){
 function tonOp(d){
   const x = Number(d.x) || 0, A = CHAR_H * nowScale(), half = tonBreed(nowScale()) * 0.55;
   let v = null;
-  // een dak heeft zijn oude hoogte (oud), een galerij of trapbalkon niet: daar zakt hij een stukje in het dek
-  if (d.dak){ const pl = stadDakPlek(x, d.dak); if (pl) v = { h: pl.h - (pl.p.oud == null ? TON.dekZak * CHAR_H : 0), l: pl.p.left, r: pl.p.right }; }
+  // op dezelfde looplijn als wie daar vecht: lager lijkt hij dichterbij, maar hij wordt achter hen getekend (Tom, 2-1-2027)
+  if (d.dak){ const pl = stadDakPlek(x, d.dak); if (pl) v = { h: pl.h, l: pl.p.left, r: pl.p.right }; }
   else if (d.zwever){
     let z = null;
     for (const q of zweefList()) if (q.zwart !== 'plafond' && x >= q.l && x <= q.r && (!z || q.h > z.h)) z = q;
@@ -69365,8 +69382,8 @@ INV_DING.brief = { naam: 'Torn note', knop: null, img: () => '<img src="' + BUIT
 // een teamgenoot ("You already carry one").
 const TASDROP = { bij: 0.9, h: 0.42, meld: 4,   // bij: hoe dicht (Amir) voor E; h: de hoogte op de grond (Amir); meld: om de hoeveel seconden een gast zijn tas opnieuw meldt (tasHebStap)
   // per tas (de plek in TASSEN): de kansen, het goud uit de kar als je hem al hebt, en de kleur van het licht op de grond
-  4: { kar: [1, 10], baas: [1, 20], mens: [1, 333], goud: 40, kleur: [255, 210, 110], rol: true },     // rol: in Co-op rolt het team erom (LROL, Tom, 27-12-2026); een kwart zeldzamer sinds 31-12-2026 (was 2 op 15, 1 op 15, 1 op 250)
-  5: { kar: [1, 40], baas: [1, 80], mens: [1, 1333], goud: 100, kleur: [95, 165, 255], rol: true } };   // een kwart van het Hunter's Pack (Tom, 22-12-2026)
+  4: { kar: [1, 20], baas: [1, 40], mens: [1, 666], goud: 40, kleur: [255, 210, 110], rol: true },     // rol: in Co-op rolt het team erom (LROL, Tom, 27-12-2026); gehalveerd op 2-1-2027 (was 1 op 10, 1 op 20, 1 op 333)
+  5: { kar: [1, 80], baas: [1, 160], mens: [1, 2666], goud: 100, kleur: [95, 165, 255], rol: true } };   // een kwart van het Hunter's Pack (Tom, 22-12-2026)
 const TASVOND = [5, 4];                                // de tassen die je vindt, in de volgorde waarin de host trekt: de zeldzaamste eerst
 function tasVanDing(s){ return TASVOND.find(n => TASSEN[n].ding === s) || 0; }   // 'tas' of 'tas5': de plek in TASSEN, anders 0
 function tasZak(naam, n){ return n === 4 ? naam : naam + '_' + n; }              // de knikkerzak van een bron, een per tas
@@ -87186,6 +87203,7 @@ function restart(){
   arenaReset();                                      // de arena-spawner weer op nul
   atkFrame = -1; atkAcc = 0; atkCooldown = 0; swFrame = -1; swAcc = 0; sweepBuf = 0; duckT = 0; swRecover = 0; sand.length = 0; sweepVol();
   thr = null; jav = null; jav2 = null; javLost = 0; javOver = null; spearH = null; lastSolid = 0; glij = 0;
+  schMijn.clear();
   rol = null; rolW = null; rolKoel = 0; rolRaak = { raak: 0, perfect: 0 };   // de rol en de rol-worp
   amirTenue = null;                                // elk potje begint in het gewone tenue (Test 85)
   rolDoelen = level && level.rolWorpProef ? [-900, -1700, -2600].map(x => ({ x, h: ROL_DOEL.hoog * CHAR_H, flits: -9 })) : [];
@@ -91890,7 +91908,7 @@ function mpcKooiDeukVanGast(m){
 // wel langs hem rollen, dat is je raam.
 const KOOI_ROL = { extra: 140 };   // de snelle slag na een rol reikt zoveel verder (canvas-px maal zijn schaal): je rol stuit op de buitenkant van de kooi, net voorbij zijn gewone klap
 function kooiRolTegen(s, kbox, nbox, pbox, kTik){
-  if (dead || s.vers || s.state === 'recovery' || !kooiZelfdeHoogte(s)) return;   // vers: net verschenen, daar rol je doorheen (kooiVersStap)
+  if (dead || s.vers || s.state === 'recovery' || !kooiZelfdeHoogte(s)) return;   // vers: net verschenen, daar ga je zo doorheen (kooiVersStap)
   const raakt = b => b && pbox.r > b.l && pbox.l < b.r && pbox.b > b.t && pbox.t < b.b;
   if (!raakt(kbox) && !raakt(nbox)) return;
   const weg = playerX() >= s.x ? 1 : -1;               // van hem af
@@ -91950,28 +91968,14 @@ function kooiRolSlag(s, weg){
   if (s.state === 'duw' && !mpRustAan(s)){ s.face = weg; kooiSet(s, 'smash'); s.snel = true; s.rolRaak = true; }
   else if (s.state === 'smash' && s.frame < KOOI.impact){ s.snel = true; s.rolRaak = true; }
 }
-// een verse kooiman (Tom, 2-1-2027): in zijn spawnrust (mpRustAan) loop je niet door hem heen, maar rol je er wel doorheen, zonder schade.
-// s.vers gaat met de stand mee, zodat een gast hetzelfde merkt. Zet hij direct na de rust zijn eerste slag in, dan geldt het door tot de
-// klap: anders deed zijn lijf vanaf het eerste beeld pijn, zonder waarschuwing. De klap zelf raakt gewoon
+// een verse kooiman (Tom, 2-1-2027): hij verschijnt met zijn kooi nog op de grond en raapt haar in zijn spawnrust (MPC.spawnRustElite) op, met de
+// beelden van zijn herstel (mpcNaMaak zet hem erin). Zolang loop, sprint en rol je zo door hem heen, zonder schade. De kooi dekt hem al wel
+// (kooiOpen), anders was hij haar bij elke eerste klap meteen kwijt. s.vers gaat met de stand mee, zodat een gast hetzelfde merkt. Zet hij direct
+// daarna zijn eerste slag in, dan geldt het door tot de klap: anders deed zijn lijf vanaf het eerste beeld pijn, zonder waarschuwing. De klap raakt gewoon
 function kooiVersStap(s){
-  if (s.mpVersUit) return;
-  if (mpRustAan(s)){ s.vers = true; return; }
-  if (!s.vers) return;
-  if (s.state === 'smash' ? s.frame < KOOI.impact : !s.mpVersNa){ s.mpVersNa = true; return; }   // mpVersNa: een beeld speling, in dat beeld zet hij de slag in
-  s.vers = false; s.mpVersUit = true;
-}
-// na het lopen, ieder voor zijn eigen Amir: niet dichter bij een verse kooiman dan zijn kooi reikt. Stond je al dichterbij (hij komt uit de deur
-// waar jij staat), dan word je niet geduwd, maar kom je ook niet dichterbij; van hem af mag altijd. In de lucht niet boven een ravijn vastzetten
-function kooiVersKlem(){
-  for (const s of kooimannen){
-    if (!s.vers || !kooiMetKooi(s)){ s._klemO = null; continue; }
-    const o = world - s.x, L = KOOI_DUEL.slagBereik * kooiScale(), v = s._klemO;
-    s._klemO = o;
-    if (v == null || v === 0 || rol || rolW || dead || fell || Math.abs(ph - (s.base || 0)) > KOOI_LIJF.hoog * kooiScale()) continue;
-    const min = Math.min(L, Math.abs(v)), k = Math.sign(v);
-    if (o * k >= min || (!onGround && gatOp(s.x + k * min, ph))) continue;
-    world = s.x + k * min; s._klemO = k * min;
-  }
+  if (!s.vers || mpRustAan(s) || s.state === 'recovery' || (s.state === 'smash' && s.frame < KOOI.impact)) return;
+  if (s.state !== 'smash' && !s.mpVersNa){ s.mpVersNa = true; return; }   // mpVersNa: een beeld speling, in dat beeld zet hij de slag in
+  s.vers = false;
 }
 // Co-op, bij de host: gast m.p rolde tegen deze kooiman aan
 function mpcKooiRolVanGast(m){
@@ -92323,7 +92327,7 @@ function kooiKanSlaan(s, gap, plats){
 }
 // ligt hij open? Alleen in het herstel, en in de laatste hold van de smash (daar hangt hij al
 // gebukt over de kooi; die hold loopt in het herstel over)
-function kooiOpen(s){ return s.state === 'recovery' || (s.state === 'smash' && s.frame >= 30); }
+function kooiOpen(s){ return (s.state === 'recovery' && !s.vers) || (s.state === 'smash' && s.frame >= 30); }
 // De klap van de kooi op de grond: het geluid sounds/kooiklap.mp3 (begint meteen, zonder stilte vooraf; andere zware dingen: sounds/zwareplof.mp3), met het
 // volume naar afstand (zachter naarmate hij verder van Amir staat, nooit onder `min`). Een paar
 // stemmen zodat twee kooimannen die vlak na elkaar neerkomen elkaar niet afsnijden. Via geluidAan
@@ -92531,7 +92535,7 @@ function updateKooiman(s, dt, plats, cliff){
   }
 
   if (s.state === 'recovery'){                        // het strafvenster: traag herstel, hij ligt open
-    kooiAnim(s, dt);
+    if (!s.vers || s.t >= MPC.spawnRustElite.kooiman - KOOI.n.recovery / KOOI.fps) kooiAnim(s, dt);   // net verschenen: eerst even gebukt bij zijn kooi op de grond, dan raapt hij haar op, samen de spawnrust (kooiVersStap)
     if (s.klaar) kooiSet(s, s.duel ? 'duw' : 'drag'); // duel: terug naar het duwen; de gewone kooiman gaat weer slepen
     return;
   }
@@ -93827,7 +93831,9 @@ const banRoepSnd = [praatStem(banStemmen('sounds/banditdie.mp3', 2)), praatStem(
 const banDoodSnd = banStemmen('sounds/banditdeath.mp3', 2);                                                // dood
 const banAfzetSnd = banStemmen('sounds/banditafzet.mp3', 2);                                                // de afzet van de vault (physical effort)
 function banRoep(){ banStemSpeel(banRoepSnd[Math.random() < 0.5 ? 0 : 1], BAN_ROEP_VOL); }   // Die! of False king!, bij de charge
-function banSterf(){ banStemSpeel(banDoodSnd, BAN_ROEP_VOL); }                                // de doodskreet
+function banSterf(){                                                                          // de doodskreet; na de zware klap van de Heavy Iron Torch een fractie later (VS_IJZER.kreet)
+  if (vsKreetLaat) setTimeout(() => banStemSpeel(banDoodSnd, BAN_ROEP_VOL), VS_IJZER.kreet * 1000); else banStemSpeel(banDoodSnd, BAN_ROEP_VOL);
+}
 function banAfzet(){ banStemSpeel(banAfzetSnd, BAN_ROEP_VOL); }                               // de kreun bij het afzetten van de vault
 // de landing van de chaser na de galerijsprong: de plof van de baviaan (bavland.mp3), op de sterkte van diens gewone sprong
 // (BAV_LAND.sprong maal BAV_LAND.vol), op het rieten dak zachter, en verderop zachter zoals zijn voetstappen (BAN_STAP)
@@ -98793,6 +98799,7 @@ let reiTrekGast = null;
 function reiTrekCoopStap(dt){
   if (!running || !mpCoopAan()) return;
   if (mpcGast()){
+    schbMijnStap();
     const g = reiTrekGast; if (!g) return;
     const s = reinieren.find(o => o.mpId === g.id);
     if (!s || !reiTrekKan(s)){ reiTrekGast = null; if (s) s.trek = 0; return; }
@@ -104816,6 +104823,7 @@ const exeBew = naam => exeData && exeData.bewegingen[naam];
 // val, zonder de lagen speer en wond als Amirs speer niet in hem zit (e.laag, Dood laag). Zonder dood is het
 // de executie; bij de steek staat de wereld dan meteen stil.
 function exeStart(s, wijze, dood){
+  const van = wijze === 'worp' && mpcWissel ? mpcWissel.p : null;   // Co-op, bij de host: het slot van de gast die hem gooide
   s.face = playerX() >= s.x ? 1 : -1;              // naar Amir toe: de speer zit aan zijn voorkant
   s.metSchild = false; s.schild = 0; s.knockV = 0; s.hp = 0; s.geraaktAmir = true; s.inv = 0;
   s.flash = 0.25;                                  // zijn eigen speer zit in de lagen getekend
@@ -104823,9 +104831,14 @@ function exeStart(s, wijze, dood){
   s.exe = { wijze, dood: !!dood, laag: !!dood && wijze !== 'worp',
             bew: 'knielen', frame: 0, acc: 0, t: 0, wankelT: 0, klaar: false, speerWeg: false,
             dir: s.face === 1 ? -1 : 1,            // de lagen kijken naar links: naar rechts is gespiegeld
-            geenE: !dood && wijze === 'worp' && sandbox && sbExeGeenE,
-            blauw: wijze === 'worp' ? ((jav && jav.blauw) || false) : speerBlauw };
-  if (wijze === 'worp'){ jav = null; javLost = 0; spearX = null; spearH = null; bloedSpeel(); }   // Amirs speer zit in zijn borst: de lagen tekenen hem (elke soort, exeSpeerPose), met de bloedspetter
+            geenE: !dood && wijze === 'worp' && (van != null || (sandbox && sbExeGeenE)),   // de speer van een ander trek je er niet uit
+            van, blauw: van != null ? (schbSpeerGast || false) : wijze === 'worp' ? ((jav && jav.blauw) || false) : speerBlauw };
+  if (van != null){                                // Co-op: de worp van een gast. Jouw eigen speren blijven van jou; hij levert de zijne in (schMijn)
+    if (schbSpeerGast === null) s.exe.laag = true; // zijn Pathfinder vloog erdoorheen: er blijft geen speer in hem zitten
+    else pvpZendAan(van, { t: 'schVast', id: s.mpId, blauw: schbSpeerGast || false });
+    bloedSpeel();
+  }
+  else if (wijze === 'worp'){ jav = null; javLost = 0; spearX = null; spearH = null; bloedSpeel(); }   // Amirs speer zit in zijn borst: de lagen tekenen hem (elke soort, exeSpeerPose), met de bloedspetter
   puffWorld(s.x, 6, 0, 0.9, s.base || 0);
   vijandDood(false, s);
   if (dood) return;
@@ -104940,15 +104953,43 @@ function exeFrameHaak(s){
     exeHaakLanding(s);
   }
 }
+// Co-op: de speer van een gast in een dode schildbandiet. De host meldt schVast als hij erin zit: de gast haalt de speer weg
+// die daar net viel (schbSpeerIn) en krijgt hem met schUit terug op de grond. Was hij al opgeraapt, dan blijft hij gewoon van
+// hem en doet schUit niets. Blijft schUit uit (de bandiet is weg), dan legt schbMijnStap hem na SCHB_TERUG s zelf neer.
+const schMijn = new Map(), SCHB_TERUG = 8;          // bij de gast: mpId -> {blauw, x, h, t}
+let schbSpeerGast = null;                           // bij de host, tijdens een treffer van een gast: de soort van zijn worp ('' is gewoon), null als er niets blijft zitten
+function schbSpeerIn(id, blauw){
+  const s = schildmannen.find(o => o.mpId === id), zet = (x, h) => schMijn.set(id, { blauw, x, h, t: performance.now() / 1000 });
+  if (jav && jav.schbOp === id){
+    zet(jav.x, s ? s.base || 0 : ph);
+    jav = null; javLost = 0; javOver = null; spearX = null; spearH = null;   // een tweede (jav2) wordt vanzelf de speer
+    return;
+  }
+  if (jav2 && jav2.schbOp === id){ zet(jav2.x, s ? s.base || 0 : ph); jav2 = null; return; }
+  const i = s ? losseSperen.findLastIndex(l => l.soort === 'eigen' && (l.blauw || false) === blauw && Math.abs(l.x - s.x) < CHAR_H * 2) : -1;   // hij lag er al
+  if (i >= 0){ zet(losseSperen[i].x, losseSperen[i].h); losseSperen.splice(i, 1); }
+}
+function schbSpeerTerug(id, x, f, h){
+  const v = schMijn.get(id); if (!v) return;
+  schMijn.delete(id);
+  eigenSpeerLos(x ?? v.x, f || 1, v.blauw, h ?? v.h);
+}
+function schbMijnStap(){ const nu = performance.now() / 1000; for (const [id, v] of schMijn) if (nu - v.t > SCHB_TERUG) schbSpeerTerug(id); }
 // de val zonder E: vanaf speerLigtVan ligt Amirs speer echt op de grond (speer_ligt_op is het midden, de
 // punt naar zijn voorkant), als een gevallen worp: jav op de grond, dus met E op te pakken. Is je hand
-// intussen al weer vol (van de rug), dan wordt hij een losse speer (zoals javStick dat doet).
+// intussen al weer vol (van de rug), dan wordt hij een losse speer (zoals javStick dat doet). Ook als je je
+// tweede speer al gooide: die is dan "de" speer (jav, onderweg terug of op spearX), en raakte hier eerst weg
 function exeSpeerNeer(s){
   const e = s.exe; e.speerWeg = true;
+  if (e.van != null){                              // Co-op: de speer van een gast ligt bij hem op de grond, niet bij de host
+    const lg = (exeBew('val') || {}).speer_ligt_op || { dx: 0 };
+    pvpZendAan(e.van, { t: 'schUit', id: s.mpId, x: Math.round(exeAmirX(s, lg.dx) + e.dir * javLen(nowScale()) / 2), f: e.dir, h: Math.round((s.base || 0) - JAV.inTile) });
+    return;
+  }
   const ligt = (exeBew('val') || {}).speer_ligt_op || { dx: 0, dy: 0 };
   const scale = nowScale(), dir = e.dir;
   const mid = exeAmirX(s, ligt.dx), tip = mid + dir * javLen(scale) / 2;
-  if (spearFound && rugAan()){ eigenSpeerLos(tip, dir, e.blauw, (s.base || 0) - JAV.inTile); return; }
+  if (rugAan() && (spearFound || jav || javLost > 0 || spearX != null)){ eigenSpeerLos(tip, dir, e.blauw, (s.base || 0) - JAV.inTile); return; }
   jav = { x: tip, h: (s.base || 0) - JAV.inTile, vx: 0, vh: 0, dir, state: 'grond', sa: dir === 1 ? 0 : Math.PI, t: 0,
           wob: 0, sag: 0, stand: false, hit: true, blauw: e.blauw, los: 0, dak: null };
   javLost = 0; spearFound = false; spearX = tip; spearH = jav.h;
@@ -105013,7 +105054,13 @@ function exeAmirLos(s){
   world = x; ph = s.base || 0; pvh = 0; knock = 0;
   facing = s.x > world ? -1 : 1;
   frame = 0; frameAcc = 0; idleFrame = 0; idleAcc = 0;
-  if (!spearFound){ spearFound = true; speerBlauw = e.blauw || false; jav = null; javLost = 0; spearX = null; spearH = null; }
+  if (!spearFound){
+    const terug = speerTerugLigt() ? { x: spearX, h: spearRestH(), blauw: speerBlauw } : null;   // je tweede speer, na kwijt terug op de grond
+    spearFound = true; speerBlauw = e.blauw || false;
+    if (rugAan()){ if (terug) eigenSpeerLos(terug.x, 1, terug.blauw, terug.h); else if (jav) javHandVol(); }   // je tweede speer, al gegooid, blijft ook van jou
+    else { jav = null; javLost = 0; }
+    if (!jav){ spearX = null; spearH = null; }         // steekt hij in een wand, dan zoekt spearNear hem hier
+  }
   else if (e.wijze === 'worp' && !rugErbij(e.blauw)) eigenSpeerLos(world, facing, e.blauw, ph - JAV.inTile);   // je hand was al weer vol (van de rug): de speer uit hem ligt naast je
   if (!spear && !STOK_AAN){ spear = true; setSpearLabel(); }   // met de stokken geen speer in je hand (STOK_SPEER)
   invuln = Math.max(invuln, EXE.t.veilig);          // even onkwetsbaar: de cutscene straft je niet
@@ -110160,7 +110207,6 @@ function loop(now){
   arnKlem();                                     // de arena: niet verder dan onder de boog van een zijpoort (ARN)
   flStap(dt);                                    // Five Lives: de start, de randen, de takel en de rondes (FL)
   wachtGalKlem();                                  // de wakkere wacht op de galerij: niet langs hem (WACHT.galerij)
-  kooiVersKlem();                                // niet door een kooiman heen lopen die net verschijnt (kooiVersStap)
   arnVijandKlem();                               // en in Co-op ook de vijanden niet (ARN_COOP)
   aanvKlem();                                      // niet langs het dichte hek van een eindpoort (zie "de aanvoerder")
   fcProefStap(dt);                                 // Test 116: de vijanden om de beurt (FC_PROEF)
@@ -113806,7 +113852,7 @@ document.getElementById('pzdsonst').onclick = () => { pzOnst = !pzOnst; pzOnstTo
 function dsvSpeer(){
   if (!dsvMag() || pvp.coop.fase === 'uit' || dead || laadWacht) return;
   DSV.ooit = true;
-  thr = null; jav2 = null; javLost = 0; javOver = null;
+  thr = null; jav2 = null; javLost = 0; javOver = null; schMijn.clear();
   mpcSperenTerug(); speerOrdeVuil = true;
   resumeGame(); flashHint(stokAan() ? 'Your weapon is back' : 'Your spears are back', 1800);
 }
@@ -130784,7 +130830,7 @@ const MPC = {
   hz: 20,                   // standberichten van de vijanden per seconde (via het relais PVP_RELAY.hz)
   sleutel: 1,               // elke zoveel seconden alle velden opnieuw, niet alleen wat veranderd is
   deurOpen: 1.6,            // zo lang staat een deur open na de vijand, dan valt hij dicht
-  spawnRustElite: 1,        // en voor de kooiman en elke elite (mpcRustVan): zo lang (Tom, 2-1-2027)
+  spawnRustElite: { kooiman: 1.2, reinier: 1.5, nando: 1.5, joyembe: 1, garde: 1 },   // en voor de kooiman en de elites (mpcRustVan, Tom 2-1-2027): wie het hardst slaat geeft je het langst
   spawnRust: 0.5,           // zo lang begint een verse vijand geen aanval: hij mag naast je opduiken, maar niet meteen uithalen (mpRustAan)
   lijkWeg: 5,               // een dode vijand is na zoveel seconden weg, met een wolkje stof (mpcLijkStap); de gast volgt de lijst van de host
   dubbel: 0.25,             // de gast meldt een treffer op dezelfde vijand hooguit zo vaak
@@ -130795,6 +130841,7 @@ const MPC = {
   elite: { hp: 5 },         // de elite-garde in Co-op: vijf levens en altijd een dolk die hij eerst werpt
   // de economie (stuk 3): het goud van een kill gedeeld, ieder zoveel; per overleefde ronde ieder rondeGoud; geef: Give 5 gold
   killGoud: { dier: 1, mens: 2, zwaar: 3, reinier: 15, nando: 15 }, rondeGoud: 5, geef: 5,
+  rondeGoudBegin: { tot: 3, goud: 9 },   // Survival, t/m ronde tot: zoveel in plaats van rondeGoud, zodat je zonder startgoud bij de eerste winkel rond de 40 hebt (Tom, 2-1-2027; mpcRondeGoud)
   // Reinier als optie in Survival: in ronde `vanaf` komt hij altijd, daarna trekt de knikkerzak of hij in een ronde komt
   // (zoveel knikkers, zoveel raak; regel 16: 2 op 6, gemiddeld 1 op 3 maar niet in een vast ritme). Hij telt als `telt` gewone spawns, hooguit een per ronde
   reinier: { vanaf: 6, telt: 5, knikkers: 6, raak: 2 },
@@ -131741,7 +131788,7 @@ function heistHostStap(dt, C, R){
     if (heistKist.wacht == null) heistKist.wacht = HEIST.kist.wacht;
     if ((heistKist.wacht -= dt) > 0) return;
   }
-  mpcGoudIedereen(MPC.rondeGoud, 'round survived', { team: true });
+  mpcGoudIedereen(C.kvRonde ? mpcRondeGoud(C.ronde) : MPC.rondeGoud, 'round survived', { team: true });   // The Heist zelf heeft de kist op de kar en houdt rondeGoud
   if (R.winkelNa && C.ronde % R.winkelNa === 0){ C.fase = 'naarWinkel'; C.klok = MPC_WINKEL_WEG.wacht; return; }   // tijd voor Duka
   mpcVolgendeRonde();
 }
@@ -132458,6 +132505,7 @@ function mpcHitDoor(naam){
       const schb = naam === 'hitSchildman' || k === 'schildmannen';
       const dp = schb && o.schild > 0 && piercerDoor() ? 1 : undefined;   // een keer trekken (een knikkerzak): voor het beeld hier en voor de host
       const door = pfDoorRaak(o, schb ? 'schildman' : k, schb && o.schild > 0 && !dp);   // zijn Pathfinder gaat erdoorheen: dat ziet hij meteen, zijn speer vliegt verder
+      if (schb && worpTref && jav && !door) jav.schbOp = o.mpId;   // deze speer zit straks misschien in hem (schbSpeerIn)
       if (schb) schbRaakLokaal(o, dp); else pvpRaakLokaal(o);   // de gast voelt het meteen; de host stuurt de schade terug
       if (o.elite && dolkbTelt()) dolkbRing(o);
       gsTreffer(o);                                     // zijn elite speer: de klok springt vooruit, bij hem (GS)
@@ -132472,6 +132520,7 @@ function mpcHitDoor(naam){
                       pf: door && pfMerk() ? 1 : undefined,   // zijn Pathfinder ging erdoor en hij heeft Marked Prey: de host maakt hem prooi
                       wd: door && pfWond() ? 1 : undefined,   // en met Open Wound: de host laat hem bloeden (wondGast)
                       mz: worpTref && jav && jav.blauw === 'piercer' ? 1 : undefined,   // met zijn Shield Piercer: door de schubben van de Mfezi (mfeziGast)
+                      sp: schb && worpTref && jav && !door ? jav.blauw || '' : undefined,   // de soort van zijn speer, die in een schildbandiet blijft zitten (schbSpeerGast)
                       wp: worpTref ? 1 : undefined,           // zijn worp: die scheurt geen wond open (worpGast)
                       db: o.elite && dolkbTelt() ? 1 : undefined,   // zijn speer brak eerst een dolk (DOLKB)
                       od: o.nando && ndoOpenNu(o, a[0]) ? 1 : undefined,   // hij zag N'dondo open: dubbel (ndoGastOpen)
@@ -132508,7 +132557,7 @@ function mpcTrefferVanGast(m){
   o.tlogGp = m.p; o.tlogGt = performance.now();      // de tester-logging: deze gast raakte hem, voor een kill even later (tlogKill)
   mpcWisselIn(m.p);
   const eig = [atkStok, atkFrame, atkCombo, gkRaak, fcSoort];  // de slag van de gast, niet die van de host (de stokken, Full Circle, de grondklap)
-  atkStok = m.st || null; atkFrame = m.sf ?? -1; atkCombo = !!m.co; stokHoutGast = m.hw || 0; kovuGast = !!m.kv; prooiGast = !!m.pf; wondGast = !!m.wd; worpGast = !!m.wp; rugGast = !!m.rw; dolkbGast = !!m.db; mfeziGast = m.wp ? (m.mz ? 'piercer' : 'worp') : ''; doorGast = !!m.dp; ardhiGast = !!m.ar;
+  atkStok = m.st || null; atkFrame = m.sf ?? -1; atkCombo = !!m.co; stokHoutGast = m.hw || 0; kovuGast = !!m.kv; prooiGast = !!m.pf; wondGast = !!m.wd; worpGast = !!m.wp; rugGast = !!m.rw; dolkbGast = !!m.db; mfeziGast = m.wp ? (m.mz ? 'piercer' : 'worp') : ''; doorGast = !!m.dp; ardhiGast = !!m.ar; schbSpeerGast = m.sp ?? null;
   fcSoort = m.fs || null; mpcFcGast = m.fm || null; gifGast = { p: m.p, aan: !!m.gi };   // zijn Full Circle en zijn gif
   ndoGastOpen = o.nando ? !!m.od : null;              // N'dondo: zag deze gast hem open
   brekerGast = !!m.bk;                                // zijn schildbreker op de kooi (KOOI_BANG)
@@ -132529,7 +132578,7 @@ function mpcTrefferVanGast(m){
       else MPC_ORIG.enemyTakeHit(o);
     } else if (MPC_ORIG[m.f]) raak = MPC_ORIG[m.f](o, ...(m.g || []));
     if (raak && atkStok && m.a === 'bandieten') stokTreffer(o, o.x, 0, undefined, 'gevolg');   // de reeks, het wankelen en de stun
-  } finally { [islotKleiT, islotDubbelT, critNu] = isl; islotGastX2 = false; [atkStok, atkFrame, atkCombo, gkRaak, fcSoort] = eig; stokHoutGast = null; kovuGast = null; prooiGast = null; wondGast = null; worpGast = null; rugGast = null; dolkbGast = null; mfeziGast = null; doorGast = null; ardhiGast = null; mpcFcGast = undefined; gifGast = null; brekerGast = null; ndoGastOpen = null; mpcWisselUit(); }
+  } finally { [islotKleiT, islotDubbelT, critNu] = isl; islotGastX2 = false; [atkStok, atkFrame, atkCombo, gkRaak, fcSoort] = eig; stokHoutGast = null; kovuGast = null; prooiGast = null; wondGast = null; worpGast = null; rugGast = null; dolkbGast = null; mfeziGast = null; doorGast = null; ardhiGast = null; schbSpeerGast = null; mpcFcGast = undefined; gifGast = null; brekerGast = null; ndoGastOpen = null; mpcWisselUit(); }
 }
 // de host krijgt stof van gast m.p in de ogen van een vijand: met de stand van die gast (hij wankelt van hem weg), en
 // alleen als die vijand bij de host ook te verblinden is (STOF_SOORTEN, mag). De blindheid gaat met de stand mee terug
@@ -133000,10 +133049,10 @@ function mpcSpawn(sp){
   if (plek && plek.na) plek.na();
 }
 // wat elke nieuwe vijand van Co-op meekrijgt: zijn soort, of hij moeilijk is, en de spawnrust
-function mpcRustVan(sp){ return sp.k === 'kooiman' || sp.k === 'joyembe' || MPC_ELITES.includes(sp.k) || (sp.k === 'bandiet' && sp.hard) ? MPC.spawnRustElite : MPC.spawnRust; }   // joyembe: ook zijn wachten; de moeilijke bandiet is de elite-garde
+function mpcRustVan(sp){ return MPC.spawnRustElite[sp.k === 'bandiet' && sp.hard ? 'garde' : sp.k] || MPC.spawnRust; }   // joyembe: ook zijn wachten; garde: de elite-bandiet (bandiet met hard)
 function mpcNaMaak(o, sp, deur){
   const rustTot = performance.now() + mpcRustVan(sp) * 1000;
-  for (const e of (Array.isArray(o) ? o : [o])){ e.mpSoort = e.lw ? 'schildman' : sp.k; e.mpHard = sp.hard; e.mpRustTot = rustTot; if (deur && deur.balkon) e.mpBalkon = true; }
+  for (const e of (Array.isArray(o) ? o : [o])){ e.mpSoort = e.lw ? 'schildman' : sp.k; e.mpHard = sp.hard; e.mpRustTot = rustTot; if (sp.k === 'kooiman'){ kooiSet(e, 'recovery'); e.vers = true; } if (deur && deur.balkon) e.mpBalkon = true; }
 }
 // het balkon hoog in het middenhuis: de nis van stadBalkonMaat, in wereld-x en hoogte
 function mpcBalkonMaat(sc){
@@ -133347,7 +133396,7 @@ function mpcHostStap(dt){
       if (sp){ mpcSpawn(sp); C.spawnKlok = mpcTussen(C.ronde) * (0.7 + Math.random() * 0.6); }
     }
   } else if (!lev.n && !jasHoudtRonde(C)){   // een actieve spion moet eerst dood (jasHoudtRonde)
-    mpcGoudIedereen(MPC.rondeGoud, 'round survived', { team: true });  // de ronde is overleefd: ieder rondeGoud
+    mpcGoudIedereen(mpcRondeGoud(C.ronde), 'round survived', { team: true });  // de ronde is overleefd: ieder rondeGoud
     if (C.ronde % R.winkelNa === 0){ C.fase = 'naarWinkel'; C.klok = MPC_WINKEL_WEG.wacht; return; }   // tijd voor de winkel, na een korte adem
     mpcVolgendeRonde();
   }
@@ -133739,6 +133788,8 @@ function mpCoopOntvang(m){
   // de speer in Reinier (reiSpeerVast, reiSpeerUit): bij de gast zit zijn speer erin of komt hij terug; de host trekt hem eruit voor de gast
   if (m.t === 'reiVast'){ if (!pvp.host){ jav = null; javLost = 0; javOver = null; spearX = null; spearH = null; reiMijn.set(m.id, { blauw: m.blauw || false, trok: false }); } return true; }
   if (m.t === 'reiUit'){ if (!pvp.host){ reiMijn.delete(m.id); if (m.hoe === 'amir') reiSpeerKrijg(m.blauw, m.x, m.f, m.h); else eigenSpeerLos(m.x, m.f, m.blauw, m.h); } return true; }
+  if (m.t === 'schVast'){ if (!pvp.host) schbSpeerIn(m.id, m.blauw || false); return true; }   // de speer in een schildbandiet (schMijn)
+  if (m.t === 'schUit'){ if (!pvp.host) schbSpeerTerug(m.id, m.x, m.f, m.h); return true; }
   if (m.t === 'reiAg'){ if (!pvp.host){ reiZeg('grom'); reiAgStreep[m.p] = performance.now() / 1000 + REI.aggro.streep; } return true; }   // Reinier wisselt van doel (REI.aggro)
   if (m.t === 'reiTrek'){ if (pvp.host){ const o = reinieren.find(v => v.mpId === m.id); if (o && o.speerIn && o.speerIn.van === m.p && mpcLeeft(o)) reiSpeerTrekKlaar(o, m.p); } return true; }
   if (m.t === 'mk'){ if (!pvp.host) mpcReeksToon(+m.n || 2); return true; }   // de host: mijn multikill
@@ -133920,7 +133971,7 @@ function mpCoopLaad(){
   if (aan('reinier')) reiLaad();
   if (aan('nando')){ nanLaadAlles(); gsLaad(); }
   nanVlieg = []; ndoGastSpeer = [];
-  reiMijn.clear(); reiTrekGast = null;
+  reiMijn.clear(); reiTrekGast = null; schMijn.clear();
   if (aan('kruisboog'))krbLaad();
   deurLaad(); tonLaad(); rekLaad();
   fakkelLaad();                                     // de nachtversies van de map (MPC_VERSIE): al binnen voor een wissel
@@ -134602,6 +134653,8 @@ function mpcGoudErbij(n, waarom, plek){
   mpCoopHud();
   if (winkelUIAan) mpcWinkelToon();
 }
+// wat ieder krijgt voor het overleven van ronde n in Survival: in het begin meer (MPC.rondeGoudBegin)
+function mpcRondeGoud(n){ const B = MPC.rondeGoudBegin; return n <= B.tot ? B.goud : MPC.rondeGoud; }
 // de host geeft iedereen evenveel: zichzelf meteen, de gasten met cg
 function mpcGoudIedereen(n, waarom, plek){
   mpcGoudErbij(n, waarom, plek);
