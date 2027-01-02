@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Amir for Windows</title>
+<style>
+  body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;background:#150d08;color:#f2e8d5;font:17px/1.5 system-ui,sans-serif;padding:24px;box-sizing:border-box}
+  h1{margin:0;font-size:64px;line-height:1;letter-spacing:3px;text-transform:uppercase} h1 small{display:block;margin-top:10px;font-size:22px;letter-spacing:6px;color:#e7ad52}
+  button{padding:14px 34px;border:0;border-radius:8px;background:#e7ad52;color:#20130a;font:700 18px system-ui,sans-serif;cursor:pointer} button:disabled{opacity:.55;cursor:default}
+  #bak{width:min(480px,80vw);height:10px;border-radius:5px;background:rgba(0,0,0,.6);border:1px solid rgba(231,173,82,.35);overflow:hidden;visibility:hidden} #balk{height:100%;width:0;background:#e7ad52}
+  ol{margin:0;padding-left:22px;max-width:480px;text-align:left;color:rgba(242,232,213,.85)} li{margin:6px 0} p{margin:0;min-height:26px;color:#e7ad52}
+</style>
+</head>
+<body>
+<h1>Amir<small>for Windows</small></h1>
+<button id="haal" disabled>Download</button>
+<div id="bak"><div id="balk"></div></div><p id="tel"></p>
+<ol id="stap"></ol>
+<script>
+// Downloadpagina van het Windows-programma (notities/windows.md). Cloudflare staat hooguit 25 MiB per bestand toe, dus de zip ligt in
+// delen klaar (app/zip.json, gemaakt door tools/windows_bouwen.py) en deze pagina plakt ze weer aan elkaar.
+const nl = navigator.language.startsWith('nl'), el = id => document.getElementById(id), T = (en, n) => nl ? n : en;
+el('stap').innerHTML = (nl ? ['Pak de zip uit: rechtermuisknop, Alles uitpakken.', 'Open de map Amir en dubbelklik op Amir.', 'Zegt Windows dat het de app niet kent? Kies Meer informatie en dan Toch uitvoeren.', 'De eerste keer haalt het spel nog 1,6 GB op. Daarna start het meteen.']
+  : ['Unzip the file: right click, Extract All.', 'Open the Amir folder and double click Amir.', 'Does Windows say it does not know the app? Choose More info, then Run anyway.', 'The first time, the game downloads another 1.6 GB. After that it starts right away.']).map(s => '<li>' + s + '</li>').join('');
+let zip = null;
+fetch('app/zip.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : Promise.reject()).then(z => { zip = z; el('haal').disabled = false; el('haal').textContent = 'Download (' + Math.round(z.maat / 1e6) + ' MB)'; })
+  .catch(() => { el('tel').textContent = T('The download is not available right now. Try again later.', 'De download is er nu even niet. Probeer het later nog eens.'); });
+el('haal').onclick = async () => {
+  el('haal').disabled = true; el('bak').style.visibility = 'visible'; el('tel').textContent = T('Downloading...', 'Bezig met ophalen...');
+  try {
+    const stuk = []; let klaar = 0;
+    for (const d of zip.delen){
+      const r = await fetch('app/' + d, { cache: 'no-store' }); if (!r.ok) throw 0;
+      const lees = r.body.getReader();
+      for (let v; !(v = await lees.read()).done;){ stuk.push(v.value); klaar += v.value.length; el('balk').style.width = klaar / zip.maat * 100 + '%'; }
+    }
+    const blob = new Blob(stuk, { type: 'application/zip' });
+    const som = [...new Uint8Array(await crypto.subtle.digest('SHA-256', await blob.arrayBuffer()))].map(b => b.toString(16).padStart(2, '0')).join('');
+    if (som !== zip.sha256) throw 0;
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'Amir-Windows.zip'; a.click();
+    el('tel').textContent = T('Done. Amir-Windows.zip is in your Downloads folder.', 'Klaar. Amir-Windows.zip staat in je map Downloads.');
+  } catch (e){ el('tel').textContent = T('That did not work. Check your internet connection and try again.', 'Dat lukte niet. Kijk of je internet hebt en probeer het nog eens.'); }
+  el('haal').disabled = false;
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Amir: Sun and Bone</title>
+<style>
+  html,body{height:100%;margin:0;background:#150d08;color:#f2e8d5;font:17px/1.5 Archivo,"Segoe UI",sans-serif}
+  body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
+  h1{margin:0;font-size:72px;line-height:1;letter-spacing:3px;text-transform:uppercase} h1 small{display:block;margin-top:10px;font-size:24px;letter-spacing:7px;color:#e7ad52}
+  p{margin:0;max-width:520px;color:rgba(242,232,213,.8)} #tel{min-height:26px;color:#e7ad52}
+  #bak{width:min(520px,80vw);height:12px;border-radius:6px;background:rgba(0,0,0,.6);border:1px solid rgba(231,173,82,.35);overflow:hidden} #balk{height:100%;width:0;background:#e7ad52}
+  button{display:none;padding:12px 30px;border:1px solid #e7ad52;border-radius:8px;background:#e7ad52;color:#20130a;font:700 17px inherit;cursor:pointer}
+</style></head><body>
+<h1>Amir<small>Sun and Bone</small></h1>
+<p id="uitleg"></p><div id="bak"><div id="balk"></div></div><div id="tel"></div><button id="weer"></button>
+<script>
+// De eerste start van het Windows-programma: het spel zelf ophalen (amirApp.begin). Daarna opent main.js het spel.
+const nl = navigator.language.startsWith('nl'), el = id => document.getElementById(id), gb = b => (b / 1e9).toFixed(2).replace('.', nl ? ',' : '.') + ' GB';
+el('weer').textContent = nl ? 'Probeer het nog eens' : 'Try again';
+async function haal(){
+  el('weer').style.display = 'none'; el('tel').textContent = nl ? 'Even verbinden...' : 'Connecting...';
+  el('uitleg').textContent = nl ? 'Het spel wordt een keer opgehaald. Daarna start het meteen. Je kunt dit venster gewoon open laten staan.' : 'The game is downloading once. After this it starts right away. You can leave this window open.';
+  const t0 = performance.now();
+  try {
+    await amirApp.begin((d, totaal) => {
+      el('balk').style.width = (d * 100).toFixed(1) + '%';
+      const s = (performance.now() - t0) / 1000, over = d > .02 ? s / d * (1 - d) : 0, min = Math.ceil(over / 60);
+      el('tel').textContent = gb(d * totaal) + (nl ? ' van ' : ' of ') + gb(totaal) + (over ? (nl ? ', nog ongeveer ' : ', about ') + min + (nl ? (min === 1 ? ' minuut' : ' minuten') : (min === 1 ? ' minute left' : ' minutes left')) : '');
+    });
+  } catch (e){
+    el('tel').textContent = ''; el('weer').style.display = 'block';
+    el('uitleg').textContent = nl ? 'Het ophalen stopte. Kijk of je internet hebt en of er 2 GB vrij is op je schijf. Wat er al is blijft bewaard.' : 'The download stopped. Check your internet connection and that you have 2 GB of free disk space. What is already here is kept.';
+  }
+}
+el('weer').onclick = haal; haal();
+</script></body></html>

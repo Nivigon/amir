@@ -176,6 +176,8 @@ self.addEventListener('fetch', (event) => {
   }
 
   if (url.origin !== self.location.origin) return;
+  // Het Windows-programma (150 MB in delen) en zijn downloadpagina: niet bewaren (notities/windows.md)
+  if (/\/(app\/[^/]+|windows(\.html)?)$/.test(url.pathname)) return;
 
   // Sprites en geluiden: nooit opnieuw van het net als ze er al staan.
   if (isAsset(url)) {
