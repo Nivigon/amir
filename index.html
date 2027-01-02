@@ -13023,7 +13023,7 @@ const STAD_35 = {
   // de winkel bij de brug (Tom, 01-01-2027), voorlopig met Duka: je loopt voor de toonbank langs (winkel.vrij) naar de ladder, en die komt uit op het balkon
   binnen: [ { gevel: null, r: -60000, l: -62200, kamer: { id: 'kloof_winkel', zoom: 1.19, soort: 'stad', breed: 940, lift: 200, plat: 0.34, vloer: 'balk', licht: 'straat', rechts: { naar: 'buiten', deur: 'hout', kloof: 'winkel' },
     ladder: { X: -306, wandX: -350, naar: 'kloof_balkon' }, winkel: { vrij: true, l: -215, r: 25, deur: -195, duka: -95, rug: -170, naar: '', grijp: [-79, -102, -123] },
-    spul: [ { k: 'steen3', X: -250, h: 0 }, { k: 'steen1', X: 120, h: 0 }, { k: 'steen5', X: 268, h: 1.9 }, { k: 'steen5', X: -262, h: 2.3, f: 1 }, { k: 'deur_trap', X: -350, h: 0 },
+    spul: [ { k: 'steen3', X: -250, h: 0 }, { k: 'steen1', X: 120, h: 0 }, { k: 'steen5', X: 268, h: 1.9 }, { k: 'steen5', X: -262, h: 2.3, f: 1 }, { k: 'deur_slot', X: -350, h: 0 },
             { id: 1, k: 'plank5', X: -105, h: 1.72 }, { k: 'rollen', X: -100, op: 1 }, { k: 'i_bundel', X: -52, op: 1 }, { k: 'kruik', X: -14, op: 1 }, { k: 'i_zak', X: 24, op: 1 }, { k: 'mand', X: 66, op: 1 }, { k: 'kan', X: 104, op: 1 },
             { id: 2, k: 'plank5', X: -105, h: 1.12 }, { k: 'i_kantine', X: -102, op: 2 }, { k: 'i_kal', X: -68, op: 2 }, { k: 'i_doekpot', X: -30, op: 2 }, { k: 'i_kalb', X: 0, op: 2 }, { k: 'i_jager', X: 42, op: 2 }, { k: 'i_karavaan', X: 92, op: 2 },
             { k: 'zak', X: -232, s: 2.18 }, { k: 'graan', X: -204, s: 2.24 }, { k: 'duka', X: -95, s: 2.42, f: 1, vlak: true },
@@ -13034,10 +13034,11 @@ const STAD_35 = {
   goud: true, beursStart: 60, vredig: true, geenEinde: true, lichtKnop: true, lagen: 'stad_dag',
   koereiger: 'kloof',                               // de raven en de witte vogel (KOE)
   stad: { seed: 35, moskee: false, lucht: { wolken: true, vogels: 'wit' }, gevels: [], galerijen: [], kramen: [], voet: [],
+    luifels: [ {klX: 23.33, wand: 'l', h: 3.55 * 251 + 300, raam: true, raamHoog: 0.56, maat: 0.45, stijl: 'strak', ritme: true} ],   // klein, zoals in The Outskirts; via de balen kom je erop (Tom, 2-1-2027)
     volk: [ {x: -8000, post: 5.2, k: 'dorpelinge', kleur: 'indigo', f: 1, s: 1}, {x: -5000, post: 25.3, k: 'dorpeling', kleur: 'oker', s: 1} ] },
   rocks: [], gaps: [], ledges: [], village: [], npcs: [], water: [], thickets: [], props: [],
   voorgrond: false, spawns: [], cliffs: [], ends: [],
-  tips: [ { x: -9200, t: 'The Gorge, the wild land between Port Sikitu and The Outskirts. The stone door on the tower is sealed. Duka keeps the shop by the bridge. Press E at the ladder in his shop to come out on the balcony in the rock and look at what lies below' } ]
+  tips: [ { x: -9200, t: 'The Gorge, the wild land between Port Sikitu and The Outskirts. The stone door on the tower is sealed. Duka keeps the shop by the bridge. Climb the bales next to it and jump on the awning' } ]
 };
 // Stad 37 (Tom, 01-01-2027: "zet live in nieuw test level versie dan probeer ik het"): Port Sikitu, versie 2 (SPOST_2). Stad 34 blijft zoals hij was, om te vergelijken
 const STAD_37 = {
@@ -53783,7 +53784,9 @@ function stadLeesBasis(o){
            // of aan de muur van een huis (gevel, wand 'l' of 'r'): de paal tegen die muur, de doek steekt van het huis af de
            // straat in, h de hoogte van het lage eind en voet waar de paal ophoudt (sprite-eenheden boven de grond), maat de
            // grootte, kleur 'indigo', zak de doorzakking in Amir, worp de opsprong (zie "de springdoek")
-           luifels: (o.luifels || []).filter(q => !q.auto && (q.kant === 'l' || q.kant === 'r' || q.gevel != null)).map(q => q.gevel != null
+           luifels: (o.luifels || []).filter(q => !q.auto && (q.kant === 'l' || q.kant === 'r' || q.gevel != null || q.klX != null)).map(q => q.klX != null
+             ? { klX: n(q.klX), wandX: 0, wand: q.wand === 'l' ? 'l' : 'r', luifel: q.wand === 'l' ? 'r' : 'l', h: n(q.h), maat: n(q.maat) || 1, raam: !!q.raam, ...(q.raamHoog ? { raamHoog: q.raamHoog } : {}), stijl: 'strak', ritme: !!q.ritme }   // aan een muur in de plaat van De kloof (klStap zet wandX)
+             : q.gevel != null
              ? { gevel: Math.round(n(q.gevel)), wand: q.wand === 'l' ? 'l' : 'r', luifel: q.wand === 'l' ? 'r' : 'l',
                  h: n(q.h), voet: n(q.voet), maat: n(q.maat) || 1, zak: n(q.zak), worp: n(q.worp) || 0,
                  ...(q.kleur === 'indigo' || q.kleur === 'oker' ? { kleur: q.kleur } : {}), ...(q.ritme ? { ritme: true } : {}),
@@ -54487,7 +54490,7 @@ function stadPlats(scale, alles){                    // alles: de hele straat, o
     out.push({ x: (bl + br) / 2, left: bl, right: br, topH: eh(P.balk), base: eh(P.balk), wPx: br - bl, hPx: 0, thin: true, stad: 'putbalk' });
     if (p.luifel) stadLuifelPlats(p, scale, out);
   }
-  for (const p of (S.luifels || [])) if (bij(p.gevel != null ? stadLuifelMaat(p, scale).paal : p.x)) stadLuifelPlats(p, scale, out);   // de losse luifels, zonder put
+  for (const p of (S.luifels || [])) if (bij(p.gevel != null || p.wandX != null ? stadLuifelMaat(p, scale).paal : p.x)) stadLuifelPlats(p, scale, out);   // de losse luifels, zonder put
   return out;
 }
 
@@ -57754,6 +57757,7 @@ const KAMER_SPUL = [
   // de weegschaal en de deur met de ladder in de winkel van De kloof: een eigen plaat, alleen geladen in een level met deze dingen (KAMER.eigenPlaten)
   { k: 'weegschaal', v: 'winkel_kloof', h: 1.72, s: 'vloer', b: 0, x: 0, y: 0, w: 682, u: 678 },
   { k: 'deur_trap', v: 'winkel_kloof', h: 1.66, s: 'wand', b: 0, x: 690, y: 0, w: 700, u: 680 },
+  { k: 'deur_slot', v: 'winkel_kloof', h: 1.66, s: 'wand', b: 0, x: 1398, y: 0, w: 700, u: 680 },   // dezelfde deur, dicht (KLOOF.balkonSlot)
   { k: 'deur_adire', v: 'deuren', h: 1.66, s: 'wand', b: 0, x: 0, y: 0, w: 700, u: 680 },
   { k: 'deur_adire_o', v: 'deuren', h: 1.66, s: 'wand', b: 0, x: 704, y: 0, w: 700, u: 680 },
   { k: 'deur_olijf', v: 'deuren', h: 1.66, s: 'wand', b: 0, x: 1408, y: 0, w: 700, u: 680 },
@@ -57885,7 +57889,8 @@ function kamerEBij(hier, px){
     const doel = kamerDoel(q); if (doel) return { soort: 'uit', x: px, h: 0, doel, T: KAMER.fade, kamer: true };
   }
   if (K.ladder && Math.abs(px - kamerX(hier, K.ladder.X)) < KAMER.vang * hier._u){   // de ladder naar de andere verdieping: een eigen kamer, dus je ziet de ene niet vanuit de andere
-    const doel = kamerDoel({ naar: K.ladder.naar, bij: 'ladder' }); if (doel) return { soort: 'boog', x: kamerX(hier, K.ladder.X), ...(K.ladder.wandX != null ? { wandX: K.ladder.wandX } : {}), h: 0, doel, T: KAMER.fade, kamer: true };   // wandX: hij hangt aan de achterwand, dan staat de E daar
+    const doel = kamerDoel({ naar: K.ladder.naar, bij: 'ladder' }); if (klAan() && KLOOF.balkonSlot) return { soort: 'klSlot', x: kamerX(hier, K.ladder.X), wandX: K.ladder.wandX, h: 0, kamer: true };
+    if (doel) return { soort: 'boog', x: kamerX(hier, K.ladder.X), ...(K.ladder.wandX != null ? { wandX: K.ladder.wandX } : {}), h: 0, doel, T: KAMER.fade, kamer: true };   // wandX: hij hangt aan de achterwand, dan staat de E daar
   }
   if (!K.deur || K.muur == null) return null;
   if (Math.abs(px - kamerX(hier, K.muur)) >= KAMER.vang * hier._u) return null;
@@ -58871,6 +58876,7 @@ function binnenE(){
   const a = binnenEBij(); if (!a) return false;
   if (a.soort === 'klaar'){ wkDeurE(); return true; }
   if (a.soort === 'marktpoort'){ marktPoortE(); return true; }
+  if (a.soort === 'klSlot'){ flashHint('Locked. Duka: Not yet, friend. Nobody goes down there', 3500); return true; }   // de deur naar het balkon van De kloof (KLOOF.balkonSlot)
   if (a.soort === 'rammel'){ kvoorRammel(); return true; }   // de kelder van voren, dicht of op slot (KVOOR)
   if (a.soort === 'in' && wachtDeurDicht(a.gevel, a.v)){ wachtDeurWeiger(a.gevel); return true; }   // de wacht op de galerij (WACHT.galerij)
   if (stadInGevecht()){ flashHint('Not now: an enemy is close'); return true; }
@@ -61579,15 +61585,16 @@ const KLOOF = { dir: 'design/stad/kloof/', breed: 43, diep: 3.55, voet: 0.17, st
   poort: 12.7, deur: 12.66, winkel: 23.86, balkonDeur: 21.86, tempel: 17.38, vang: 0.42,
   balen: [22.46, 23.64, 0.62],                                 // de stapel bij de winkel is een opstap: van, tot, hoog
   vlag: [34.67, -1.33, 0.3, 0.148, 0.2],                       // het vaantje bij het gat in de rots: x van de stok, bovenkant, breedte, hoogte, hoeveel er links van de stok zit
-  rook: [32.75, -0.55, 2.6],                                   // de rook van het kamp: x, onderkant, hoe hoog
+  rook: [33.20, -0.46, 3.1],                                   // de rook van het kamp: x, onderkant, hoe hoog
   geluid: { vol: 0.34, ver: 3.2, boven: 2.2 },                 // de waterval (WKEL.geluid.src); boven: zoveel Amir telt erbij als hij niet beneden staat
-  mist: { van: 8.5, tot: 21.6, gloed: [17.65, 3.28], elk: 23, duur: 6 },   // de mistbank voor de tempel, de gloed in de gang, en hoe vaak en hoe lang daar iemand loopt (s)
+  balkonSlot: true,                                            // het balkon is op slot tot er beneden een echt beeld is (Tom, 2-1-2027): de deur in de winkel gaat niet open
+  mist: { van: 8.5, tot: 21.6, gloed: [18.57, 2.98], lamp: [17.53, 2.90], volk: [[17.62, 3.02, 1], [17.98, 3.04, 0.92]] },   // de nevel op de bodem, het licht van de tempel, en twee kleine gestalten met een lantaarn
   val: [9.08, 9.62, 0.3, 3.42],                                // het water van de waterval in de plaat: links, rechts, boven, onder
   platen: {                                                    // naam: [x, y, breedte, hoogte]
     ver_1: [0, -4.3528, 14.3333, 8.8009], ver_2: [14.3333, -4.3528, 14.3333, 8.8009], ver_3: [28.6667, -4.3528, 14.3333, 8.8009],
     wereld_1: [0, -4.9176, 7.1667, 9.3657], wereld_2: [7.1667, -4.9176, 7.1667, 9.3657], wereld_3: [14.3333, -4.9176, 7.1667, 9.3657],
     wereld_4: [21.5, -4.9176, 7.1667, 9.3657], wereld_5: [28.6667, -4.9176, 7.1667, 9.3657], wereld_6: [35.8333, -4.9176, 7.1667, 9.3657],
-    voor_1: [8.1574, -1.0519, 6.9907, 1.5278], voor_2: [15.1481, -1.0519, 6.9954, 1.5278], hekje: [21.1389, 1.7537, 1.4398, 0.5], hek: [12.2778, -1.3111, 0.8472, 1.4213] } };
+    voor_1: [8.1574, -1.0519, 6.9907, 1.5278], voor_2: [15.1481, -1.0519, 6.9954, 1.5278], hekje: [21.1389, 1.7537, 1.4398, 0.5], tak: [33.07, -0.141, 1.85, 0.6911], hek: [12.2778, -1.3111, 0.8472, 1.4213] } };
 const klImgs = {};
 let KL = null, klLv = null, klKnop = null;
 function klAan(){ return !!(level && level.kloof && !sandbox); }
@@ -61612,6 +61619,7 @@ function klCamKlem(c){
 function klStap(dt){
   if (!klAan()){ klLv = null; return; }
   const K = KLOOF;
+  for (const p of level.stad.luifels || []) if (p.klX != null) p.wandX = klX(p.klX);   // de luifel aan de zijmuur van de winkel: die muur zit in de plaat
   if (klLv !== level){
     if (!running || laadWacht) return;
     klLv = level; KL = { plek: 'boven', open: !!level.kloof.open, hek: level.kloof.open ? 1 : 0 };
@@ -61656,17 +61664,22 @@ function klKnopZet(){
   klKnop.style.display = zien ? '' : 'none'; if (zien){ const t = KL.open ? 'Close gate' : 'Open gate'; if (klKnop.textContent !== t) klKnop.textContent = t; }
 }
 // ---- tekenen ----
+// Alle platen liggen op een raster van hele schermpixels: het nulpunt gaat een keer naar een hele pixel, en elke rand is een vast aantal hele pixels daarvandaan.
+// Rond je elke plaat los af, dan verspringt de steen voor de poort een pixel naast de toren; rond je niet af, dan zie je de naad tussen twee platen als een streep
+function klRaster(){ const T = ctx.getTransform(); return { a: Math.abs(T.a) || 1, d: Math.abs(T.d) || 1, e: T.e, f: T.f }; }
 function klMaat(groundY, scale, cx){
-  const A = CHAR_H * scale, z = viewZoom(), x0 = cx + (level.kloof.x - world) - KLOOF.breed / 2 * A, nul = KLOOF.diep + KLOOF.voet;
-  return { A, x: a => x0 + a * A, y: b => groundY + (b - nul) * A, l: (W / 2 - W / 2 / z - 40 - x0) / A, r: (W / 2 + W / 2 / z + 40 - x0) / A, onder: ((H - groundY) / z + 40) / A + nul };
+  const A = CHAR_H * scale, z = viewZoom(), nul = KLOOF.diep + KLOOF.voet, q = klRaster();
+  const rx = cx + (level.kloof.x - world) - KLOOF.breed / 2 * A, ry = groundY - nul * A, x0 = (Math.round(rx * q.a + q.e) - q.e) / q.a, y0 = (Math.round(ry * q.d + q.f) - q.f) / q.d;
+  return { A, q, sx: x0 - rx, sy: y0 - ry, x: a => x0 + a * A, y: b => y0 + b * A, px: a => x0 + Math.round(a * A * q.a) / q.a, py: b => y0 + Math.round(b * A * q.d) / q.d, l: (W / 2 - W / 2 / z - 40 - x0) / A, r: (W / 2 + W / 2 / z + 40 - x0) / A, onder: ((H - groundY) / z + 40) / A + nul };
 }
-function klPlaat(m, n, dx = 0, dy = 0){
+const klSchuif = () => klBuiten() && KL && KL.schuif || [0, 0];   // hoeveel het raster de platen verschoof: een luifel aan een muur in de plaat schuift mee
+function klPlaat(m, n, dx = 0, dy = 0){                          // dx, dy: de verte en het water schuiven, ook in hele pixels
   const [x, y, b, h] = KLOOF.platen[n], im = klIm(n); if (x + dx > m.r || x + dx + b < m.l || !imgReady(im)) return;
-  const l = Math.round(m.x(x + dx)), r = Math.round(m.x(x + dx + b));   // hele pixels: overlappen twee platen, dan telt de nevel daar dubbel (een lichte streep)
-  ctx.drawImage(im, l, m.y(y + dy), r - l, h * m.A);
+  const ox = Math.round(dx * m.A * m.q.a) / m.q.a, oy = Math.round(dy * m.A * m.q.d) / m.q.d, l = m.px(x), t = m.py(y);
+  ctx.drawImage(im, l + ox, t + oy, m.px(x + b) - l, m.py(y + h) - t);
 }
 function klTeken(groundY, scale, cx){
-  const m = klMaat(groundY, scale, cx), mid = (W / 2 - m.x(0)) / m.A, dx = (mid - KLOOF.breed / 2) * (1 - KLOOF.verPar);
+  const m = klMaat(groundY, scale, cx), mid = (W / 2 - m.x(0)) / m.A, dx = (mid - KLOOF.breed / 2) * (1 - KLOOF.verPar); if (KL) KL.schuif = [m.sx, m.sy];
   for (const n of ['ver_1', 'ver_2', 'ver_3']) klPlaat(m, n, dx);
   for (let i = 1; i < 7; i++) klPlaat(m, 'wereld_' + i);
   if (m.onder > 4.44){ ctx.fillStyle = '#12100f'; ctx.fillRect(m.x(m.l), m.y(4.44), (m.r - m.l) * m.A, (m.onder - 4.4) * m.A); }   // een heel hoog beeld kijkt dieper dan de plaat
@@ -61680,7 +61693,7 @@ function klTeken(groundY, scale, cx){
   }
   klLeven(m, stadNu());
   if (KL && KL.hek < 1){                                         // de stenen plaat met de zon schuift omhoog, achter de bovenlijst
-    const [x, y, b, h] = KLOOF.platen.hek; ctx.save(); ctx.beginPath(); ctx.rect(m.x(x), m.y(y), b * m.A, h * m.A); ctx.clip();
+    const [x, y, b, h] = KLOOF.platen.hek; ctx.save(); ctx.beginPath(); ctx.rect(m.px(x), m.py(y), m.px(x + b) - m.px(x), m.py(y + h) - m.py(y)); ctx.clip();
     ctx.globalAlpha *= 1 - KL.hek; klPlaat(m, 'hek', 0, -h * 0.9 * KL.hek); ctx.restore();
   }
 }
@@ -61703,11 +61716,11 @@ function klLeven(m, t){
       klVeeg(m, '226,240,242', mid + k * (0.5 + u) + 0.1 * Math.sin(t * 0.6 + i), onder - 0.05 - 0.75 * u, 0.28 + 0.36 * u, 0.18 + 0.24 * u, o * 0.34 * Math.sin(Math.PI * u));
     }
     klMist(m, t, o);
-    const [rx, ry, rh] = KLOOF.rook;
-    for (let i = 0; i < 9; i++){                                 // rook: wordt breder en dunner en waait een beetje mee
-      const u = (t / 15 + i / 9) % 1;
-      klVeeg(m, '232,230,226', rx + 0.30 * u * u + 0.07 * u * Math.sin(t * 0.5 + i * 2.1), ry - rh * u, 0.06 + 0.17 * u, 0.16 + 0.22 * u, o * 0.20 * Math.min(1, u * 6) * (1 - u));
-    }
+  }
+  const [rx, ry, rh] = KLOOF.rook;
+  for (let i = 0; i < 30; i++){                                  // rook: onderin smal en donker, hoger breder en dunner, in losse wolkjes met een lichte kant, en hij waait rustig mee
+    const u = (t / 26 + i / 30) % 1, s = Math.sin(i * 2.4), x = rx + 0.45 * u * u + 0.12 * Math.sqrt(u) * Math.sin(t * 0.3 - u * 5) + 0.07 * Math.sqrt(u) * s, y = ry - rh * u, w = o * Math.min(1, u * 9) * (1 - u) ** 1.1, k = 1 + 0.25 * s;
+    klVeeg(m, '78,73,74', x, y, (0.07 + 0.22 * u) * k, (0.13 + 0.17 * u) * k, w * 0.62); klVeeg(m, '242,234,222', x - 0.04 - 0.09 * u, y - 0.03 - 0.05 * u, (0.03 + 0.12 * u) * k, (0.07 + 0.11 * u) * k, w * 0.36 * Math.min(1, u * 3));
   }
   ctx.globalAlpha = o;
   if (imgReady(im) && vx + vb > m.l && vx - vb < m.r){           // het vaantje: in stroken, aan de stok staat het stil
@@ -61716,20 +61729,14 @@ function klLeven(m, t){
   }
   ctx.restore();
 }
-// de tempel als raadsel: zolang de poort dicht is hangt er een koele schemer en een trage mistbank op de bodem. De gloed achterin de gang ademt, en af en
-// toe loopt daar iemand langs. Gaat de poort open (KL.hek), dan trekt de mist grotendeels op
+// beneden is het donker en rustig: de schaduw zit in de platen, hier alleen trage slierten, een zacht licht van de tempel en twee kleine gestalten met een lantaarn
 function klMist(m, t, o){
-  const K = KLOOF.mist, dicht = 1 - 0.7 * (KL ? KL.hek : 0), rest = (i, k) => (Math.sin(i * k) * 43758.5453 % 1 + 1) % 1;
-  if (K.van > m.r || K.tot < m.l) return;
-  for (let i = 0; i < 6; i++) klVeeg(m, '18,30,40', K.van + 1.3 + i * (K.tot - K.van - 2.6) / 5, 2.9, 2.3, 1.5, o * 0.34 * dicht);
-  const [gx, gy] = K.gloed, adem = 0.5 + 0.3 * Math.sin(t * 0.9) + 0.2 * Math.sin(t * 2.3);
-  klVeeg(m, '255,176,84', gx, gy - 0.1, 0.34, 0.42, o * (0.16 + 0.16 * adem));
-  const u = (t % K.elk) / K.duur;                                // iemand loopt voor de gloed langs en blijft in het midden even staan
-  if (u < 1){ const x = gx + 0.17 * Math.sign(u - 0.5) * (Math.abs(2 * u - 1) ** 3), a = Math.sin(Math.PI * u) ** 0.5; klVeeg(m, '10,7,6', x, gy - 0.05, 0.045, 0.16, o * a); klVeeg(m, '10,7,6', x, gy - 0.05, 0.030, 0.14, o * a); klVeeg(m, '10,7,6', x, gy - 0.20, 0.026, 0.035, o * a); }
-  for (let i = 0; i < 46; i++){                                  // de bank: onderin dicht, naar boven losse slierten
-    const d = (i + 0.5) / 46, w = (i * 0.618 + t / (60 + 50 * rest(i, 3.7))) % 1, x = K.van + 0.9 + (K.tot - K.van - 1.8) * (i % 3 ? w : 1 - w), laag = d ** 0.55;
-    klVeeg(m, i % 2 ? '204,220,224' : '186,206,213', x, 1.0 + 2.6 * laag + 0.06 * Math.sin(t * 0.35 + i), 0.75 + 0.75 * rest(i, 5.1), 0.24 + 0.26 * laag, o * dicht * (0.30 + 0.12 * laag) * Math.min(1, 6 * w * (1 - w)));
-  }
+  const K = KLOOF.mist; if (K.van > m.r || K.tot < m.l) return;
+  const [gx, gy] = K.gloed, [lx, ly] = K.lamp;
+  klVeeg(m, '255,176,84', gx, gy, 0.5, 0.42, o * (0.20 + 0.06 * Math.sin(t * 0.9)));
+  for (const [x, y, k] of K.volk) for (let i = 0; i < 3; i++){ klVeeg(m, '16,16,16', x, y - 0.13 * k, 0.05 * k, 0.15 * k, o * 0.55); klVeeg(m, '16,16,16', x, y - 0.27 * k, 0.03 * k, 0.045 * k, o * 0.6); }
+  klVeeg(m, '255,190,110', lx, ly, 0.20, 0.20, o * (0.42 + 0.05 * Math.sin(t * 1.7))); klVeeg(m, '255,226,170', lx, ly, 0.035, 0.04, o);
+  for (let i = 0; i < 14; i++){ const w = (i * 0.618 + t / 90) % 1, x = K.van + 0.4 + (K.tot - K.van - 0.7) * w; klVeeg(m, '150,154,148', x, 2.2 + 1.3 * ((i * 0.37) % 1), 1.2, 0.28, o * 0.20 * Math.min(1, 6 * w * (1 - w))); }
 }
 function klStof(m, t){                                           // vlagen stof laag over het pad, niet over de brug
   if (CB_AAN || KL.plek !== 'boven') return;
@@ -61753,9 +61760,9 @@ function klGeluid(){                                             // elk beeld, o
   q.g.gain.setTargetAtTime(aan ? G.vol / (1 + (d / G.ver) ** 2) : 0, q.ac.currentTime, 0.12);
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) klGeluid(); });
-function klVoorTeken(groundY, scale, cx){                        // de touwen en palen van de brug en de leuning van het balkon, voor Amir langs
+function klVoorTeken(groundY, scale, cx){                        // de touwen en palen van de brug, de leuning van het balkon en de omgevallen stam, voor Amir langs
   if (!klBuiten() || !KL) return;
-  const m = klMaat(groundY, scale, cx); for (const n of ['voor_1', 'voor_2', 'hekje']) klPlaat(m, n);
+  const m = klMaat(groundY, scale, cx); for (const n of ['voor_1', 'voor_2', 'hekje', 'tak']) klPlaat(m, n);
   klStof(m, stadNu());
   const d = klBij(); if (!d || stadTrapFade || dead) return;
   const h = d[0] === 'boven' ? 0 : d[0] === 'balkon' ? KLOOF.diep - KLOOF.balkonH : KLOOF.diep;
@@ -83705,7 +83712,7 @@ function stadPutTeken(groundY, scale, cx, zicht){
   stadZijLuikenTeken(S, groundY, scale, cx, zicht);   // de losse zijluiken (zie "accenten")
   mfeRolTeken(groundY, scale, cx, zicht);            // de takel met de rol stof, en de Mfezi eraan (gevel.rol)
   stadHangTeken(S, groundY, scale, cx, zicht);
-  for (const p of (S.luifels || [])) stadLuifelTeken(p, groundY, scale, cx, zicht);   // de losse luifels, zonder put
+  const [lx, ly] = klSchuif(); for (const p of (S.luifels || [])) stadLuifelTeken(p, groundY + ly, scale, cx + lx, zicht);   // de losse luifels, zonder put
   if (!(S.putten || []).length || !stadKlaar('put')) return;
   const im = stadImgs.put;
   for (const p of S.putten){

@@ -58,6 +58,8 @@ async function winkel(){
   await K.press('e', { delay: 60 }); zeg(await g.op(() => winkelUIAan, null, 4000), 'het winkelscherm gaat open');
   const k = await p.evaluate(() => ({ goud: typeof goud === 'number' ? goud : null })); await K.press('Escape', { delay: 60 }); zeg(await g.op(() => !winkelUIAan, null, 4000), 'en weer dicht', k);
   await K.down('ArrowLeft'); await p.waitForTimeout(4500); await K.up('ArrowLeft'); await p.waitForTimeout(300); x = await X(); zeg(x < -370 && x > -480, 'langs de toonbank naar de linkermuur, niet erdoor', x);
+  await zetX(-306); await p.waitForTimeout(300); zeg(await p.evaluate(() => (binnenEBij() || {}).soort) === 'klSlot', 'de deur naar het balkon is op slot'); await g.e(); x = await X(); zeg(x > -330 && x < -280, 'E bij de deur op slot: hij blijft in de winkel', x);
+  await p.evaluate(() => { KLOOF.balkonSlot = false; });            // en zonder slot werkt de ladder nog, voor als het balkon weer open mag
   await zetX(-306); await p.waitForTimeout(300); await g.e(); let w = await g.waar(); zeg(w.plek === 'balkon' && Math.abs(w.h - 1.52) < 0.02, 'E bij de ladder: op het balkon', w);
   await g.e(); x = await X(); zeg(x < -280 && x > -330, 'E bij de deur van het balkon: terug in de winkel', x);
   await zetX(420); await K.down('ArrowRight'); await g.op(() => !kamerNu(), null, 8000); await K.up('ArrowRight'); await g.op(() => !stadTrapFade); await p.waitForTimeout(400); w = await g.waar();
@@ -78,6 +80,13 @@ async function leven(){
   const r = await p.evaluate(() => koeS.vogels.filter(b => b.raaf).map(b => +klNaarA(b.x).toFixed(2))); zeg(r.length === 3 && r[0] > 28.9 && r[2] < 31.9, 'op hun plek', r);
   await g.zet(26); await p.waitForTimeout(300); await g.loop('ArrowRight', 29.3); zeg(await g.op(() => !koeS.vogels.some(b => b.raaf && b.fase === 'rust'), null, 4000), 'ze vliegen op als Amir eraan komt');
   await g.zet(23.05); await p.waitForTimeout(200); await K.press('ArrowUp', { delay: 90 }); await p.waitForTimeout(1400); const w = await g.waar(); zeg(w.h > 4 && w.og, 'op de stapel balen springen', w);
+  await K.press('ArrowUp', { delay: 90 }); zeg(await g.op(() => level.stad.luifels[0].kuilOp, null, 4000), 'van de balen op de luifel springen');
+  await p.evaluate(() => { window.top_ = 0; window.topI = setInterval(() => { top_ = Math.max(top_, ph / CHAR_H); }, 16); });
+  for (let i = 0; i < 4; i++){ await g.op(() => onGround, null, 4000); await K.press('ArrowUp', { delay: 90 }); } await p.waitForTimeout(300);
+  const top = await p.evaluate(() => +(top_ - KLOOF.diep).toFixed(2)); zeg(top > 1.9, 'en de luifel veert', top);
+  // de steen voor de poort en de toren zijn twee platen: die mogen niet ten opzichte van elkaar bewegen (Tom, 2-1-2027)
+  const tril = await p.evaluate(() => { const sc = nowScale(), d = new Set(); for (let i = 0; i < 200; i++){ const oud = world; world = klX(12 + i * 0.0137); const m = klMaat(700, sc, W / 2), P = KLOOF.platen; d.add((Math.round((m.px(P.hek[0]) - m.px(P.wereld_2[0])) * m.q.a * 100) / 100) + '/' + (Math.abs((m.px(P.wereld_2[0]) * m.q.a + m.q.e) % 1) < 0.01 || Math.abs((m.px(P.wereld_2[0]) * m.q.a + m.q.e) % 1) > 0.99)); world = oud; } return [...d]; });
+  zeg(tril.length === 1 && tril[0].endsWith('true'), 'de steen voor de poort staat vast aan de toren, op hele pixels', tril);
   const kl = await p.evaluate(() => { for (let i = 0; i < 3; i++) klGeluid(); return { lus: !!klKl.lus, laadt: klKl.laadt, buf: !!klKl.buf, ac: typeof acLoopt() }; }); zeg(kl.lus, 'de waterval klinkt', kl);
   await g.stop();
 }
