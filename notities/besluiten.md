@@ -5,6 +5,8 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 2-1-2027 | Een ton op een galerij staat op dezelfde vloerlijn als de vechters | Tom, testlog: hij stond lager en leek dus dichterbij, maar werd achter de vijand getekend | `tonOp`, notities/tonnen.md |
+| 2-1-2027 | Een overleefde ronde geeft in Survival 9 goud in ronde 1 tot en met 3, daarna weer 5 | Tom, testlog: vanuit een kaal level 1 altijd rond de 40 goud bij de eerste winkel. Dat The Heist en de arenarondes 5 houden is een keuze van Claude | `MPC.rondeGoudBegin`, notities/economie.md |
 | 2-1-2027 | Een speer in de borst van een dode schildbandiet telt mee als jouw speer, en gooi je ook je tweede speer, dan blijven ze allebei bestaan | Tom, testlog: "ik had nog een ardi speer vast terwijl ik er maar 1 had"; na de uitleg: "Oké, fix dat" | `speerEldersTel`, `exeSpeerNeer`, notities/schildbandiet.md |
 | 2-1-2027 | De Gilded Spitter komt in Survival en Co-op alleen als iemand de quest aanneemt, zonder extra waarschuwing voor de groep | Tom: net als Joyembe kies je zelf voor de extra uitdaging en de kans op een extra beloning | notities/mfezi-quest.md |
 | 2-1-2027 | De Gilded Spitter komt standaard bij 2 van de 7 winkelbezoeken, nooit twee keer achter elkaar (vervangt: eens in de 8) | Met 1 op 8 zag bijna niemand haar twee keer in een potje | notities/mfezi-quest.md |

@@ -49573,7 +49573,6 @@ const TON = {
   stapel: 0.53,            // zo hoog staat een ton op een ton: hij zakt in het deksel van de onderste, anders zweeft hij
   schaduw: { breed: 0.58, plat: 0.065, hoog: 0.025, kern: 0.8 },   // de schaduw op de vloer: halve breedte (t.o.v. de ton), hoogte, hoe ver omhoog, hoe donker
   zak: 0.012,              // zoveel van zijn hoogte zakt het plaatje in die schaduw, zodat de bodem erin staat
-  dekZak: 0.07,            // op een galerij: zoveel Amir onder de looplijn, op de planken in plaats van op de achterrand (daar zweefde hij)
   romp: 225 / 304,         // breedte van de romp t.o.v. de hoogte (ton.json: romp en h)
   mid: 114 / 231,          // het midden van de romp in het plaatje (ton.json: mid en w)
   stukken: 20,
@@ -49643,8 +49642,8 @@ function tonPlekX(d){
 function tonOp(d){
   const x = Number(d.x) || 0, A = CHAR_H * nowScale(), half = tonBreed(nowScale()) * 0.55;
   let v = null;
-  // een dak heeft zijn oude hoogte (oud), een galerij of trapbalkon niet: daar zakt hij een stukje in het dek
-  if (d.dak){ const pl = stadDakPlek(x, d.dak); if (pl) v = { h: pl.h - (pl.p.oud == null ? TON.dekZak * CHAR_H : 0), l: pl.p.left, r: pl.p.right }; }
+  // op dezelfde looplijn als wie daar vecht: lager lijkt hij dichterbij, maar hij wordt achter hen getekend (Tom, 2-1-2027)
+  if (d.dak){ const pl = stadDakPlek(x, d.dak); if (pl) v = { h: pl.h, l: pl.p.left, r: pl.p.right }; }
   else if (d.zwever){
     let z = null;
     for (const q of zweefList()) if (q.zwart !== 'plafond' && x >= q.l && x <= q.r && (!z || q.h > z.h)) z = q;
@@ -130757,6 +130756,7 @@ const MPC = {
   elite: { hp: 5 },         // de elite-garde in Co-op: vijf levens en altijd een dolk die hij eerst werpt
   // de economie (stuk 3): het goud van een kill gedeeld, ieder zoveel; per overleefde ronde ieder rondeGoud; geef: Give 5 gold
   killGoud: { dier: 1, mens: 2, zwaar: 3, reinier: 15, nando: 15 }, rondeGoud: 5, geef: 5,
+  rondeGoudBegin: { tot: 3, goud: 9 },   // Survival, t/m ronde tot: zoveel in plaats van rondeGoud, zodat je zonder startgoud bij de eerste winkel rond de 40 hebt (Tom, 2-1-2027; mpcRondeGoud)
   // Reinier als optie in Survival: in ronde `vanaf` komt hij altijd, daarna trekt de knikkerzak of hij in een ronde komt
   // (zoveel knikkers, zoveel raak; regel 16: 2 op 6, gemiddeld 1 op 3 maar niet in een vast ritme). Hij telt als `telt` gewone spawns, hooguit een per ronde
   reinier: { vanaf: 6, telt: 5, knikkers: 6, raak: 2 },
@@ -131703,7 +131703,7 @@ function heistHostStap(dt, C, R){
     if (heistKist.wacht == null) heistKist.wacht = HEIST.kist.wacht;
     if ((heistKist.wacht -= dt) > 0) return;
   }
-  mpcGoudIedereen(MPC.rondeGoud, 'round survived', { team: true });
+  mpcGoudIedereen(C.kvRonde ? mpcRondeGoud(C.ronde) : MPC.rondeGoud, 'round survived', { team: true });   // The Heist zelf heeft de kist op de kar en houdt rondeGoud
   if (R.winkelNa && C.ronde % R.winkelNa === 0){ C.fase = 'naarWinkel'; C.klok = MPC_WINKEL_WEG.wacht; return; }   // tijd voor Duka
   mpcVolgendeRonde();
 }
@@ -133308,7 +133308,7 @@ function mpcHostStap(dt){
       if (sp){ mpcSpawn(sp); C.spawnKlok = mpcTussen(C.ronde) * (0.7 + Math.random() * 0.6); }
     }
   } else if (!lev.n && !jasHoudtRonde(C)){   // een actieve spion moet eerst dood (jasHoudtRonde)
-    mpcGoudIedereen(MPC.rondeGoud, 'round survived', { team: true });  // de ronde is overleefd: ieder rondeGoud
+    mpcGoudIedereen(mpcRondeGoud(C.ronde), 'round survived', { team: true });  // de ronde is overleefd: ieder rondeGoud
     if (C.ronde % R.winkelNa === 0){ C.fase = 'naarWinkel'; C.klok = MPC_WINKEL_WEG.wacht; return; }   // tijd voor de winkel, na een korte adem
     mpcVolgendeRonde();
   }
@@ -134563,6 +134563,8 @@ function mpcGoudErbij(n, waarom, plek){
   mpCoopHud();
   if (winkelUIAan) mpcWinkelToon();
 }
+// wat ieder krijgt voor het overleven van ronde n in Survival: in het begin meer (MPC.rondeGoudBegin)
+function mpcRondeGoud(n){ const B = MPC.rondeGoudBegin; return n <= B.tot ? B.goud : MPC.rondeGoud; }
 // de host geeft iedereen evenveel: zichzelf meteen, de gasten met cg
 function mpcGoudIedereen(n, waarom, plek){
   mpcGoudErbij(n, waarom, plek);
