@@ -1,7 +1,7 @@
 # De taal van de menu's en de tips (`TAAL`)
 
 Op verzoek van Tom (24-12-2026). De speler kiest **English** (standaard) of **Nederlands** op het rolscherm (`#roltaal`)
-en in Settings (`#taalrij`, Language / Taal). Bij Nederlands staat er een waarschuwing dat niet alles vertaald is. De keuze
+en in Settings, Game (`#taalrij`, Language / Taal). Bij Nederlands staat er een waarschuwing dat niet alles vertaald is. De keuze
 staat in `localStorage` (`amir.taal`), geldt meteen zonder herladen en alleen op dit apparaat: in Multiplayer ziet ieder
 zijn eigen taal.
 

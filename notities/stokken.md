@@ -548,7 +548,7 @@ erbovenop. Het paar (twee Kovu's, de War Veteran-skin) is nog niet gebouwd.
   het groen bijna gelijk loopt met de vertraging, die meteen ingaat voor iedereen binnen `KOVU.bereik`.
 - Het tekentje (04-12-2026, op verzoek): wie onder Kovu trager is, krijgt linksonder zijn health-balk een klein rond tekentje
   met drie groene klauwstrepen, dat met zijn gloed (`s.kovuG`) komt en gaat (`kovuIcoTeken`, in `vijandHpBalk`).
-  In de pauze (Instellingen, **Kovu aura: tune**, alleen voor de designer zoals alle afstelpanelen, in Test 104 en in de sandbox
+  In de pauze (Settings, Designer, Weapons, **Kovu aura**, alleen voor de designer zoals alle afstelpanelen, in Test 104 en in de sandbox
   met Kovu) staan de drie bepalende: Fire strength (`sterkte`), Flame length (`lengte`) en Green rim (`rand`); de browser
   onthoudt ze (`KOVU_AURA_SLEUTEL`), Default zet de waarden uit de code terug (`kovuAuraKnopToon`, `kovuAuraPauzeToon`).
 - Alleen wie hem kan raken (06-12-2026, op verzoek): tellen voor het ontwaken, trager worden en gloeien doet alleen een

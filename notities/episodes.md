@@ -117,6 +117,8 @@ Stad 36: The Harbour, the crane at the mill (`STAD_36`): Stad 32 met een slanker
 
 Stad 39: The Water Court and the harbour (`STAD_39`): de Water Court en de haven van Stad 36 in een straat, met een poort; je loopt van het losse huis tot voorbij de molen (zie "De Water Court en de haven als een geheel" in `notities/haven.md`).
 
+Stad 40: The harbour, the ship comes and goes (`STAD_40`): Stad 39 met een schema voor de boot en de kraan, en tien rondes met de knop Waves (zie haven.md).
+
 Stad 34: Port Sikitu (`STAD_34`), de smokkelvoorpost: een klein haventje tussen de bergen en de natuur, met een kraan die de steiger tijdelijk afsluit en vijf golven vijanden met de knop Start waves (zie `notities/smokkelpost.md`).
 
 Stad 35: The Gorge (`STAD_35`), De kloof: het natuurgebied tussen Port Sikitu en The Outskirts, met een hangbrug, een torentempel met een poort die dicht kan, een bodem met bron en tempel, en een winkel met een balkon (zie `notities/kloof.md`).
@@ -218,8 +220,8 @@ gemiste hap kost `schade` levens via `murcAmirSchade` (hurtPlayer zonder terugsl
 happen van de dubbele gepareerd: `pinTrap` (hij schuift weg) en `pinStraf` (`strafT` s treffers x2); anders `pinEraf` (hij
 springt eraf) en een nieuwe aanzet. Bij de start kiest `murcKeuze` (het scherm van `duoKeuze`): levens of onaantastbaar
 (`duoKeuze.murcOnst`, in `onsterfelijk`) en 0 tot 2 gewone hyena's (`duoKeuze.murcHy`, `murcRoedelAanvul` vult aan); tijdens
-de pin vallen die niet aan en giechelen ze (`murcRoedelStap`). Afstellen: onder Instellingen in de pauze **Murghtaan pin:
-tune** (`MURC_PIN_SCHUIF`, gebouwd door `murcPinPaneelBouw`), bewaard in localStorage (`amir_murc_pin`), Default zet
+de pin vallen die niet aan en giechelen ze (`murcRoedelStap`). Afstellen: in de pauze onder Settings, Designer, Enemies, **Murghtaan**
+ (`MURC_PIN_SCHUIF`, gebouwd door `murcPinPaneelBouw`), bewaard in localStorage (`amir_murc_pin`), Default zet
 `MURC_PIN_STANDAARD` terug. De sets (`pin_*`, `hap_*` in `enemies/hyena_baas/charge/`) komen uit vijf Grok-clips met een eenmalig
 script: keyen, gruis en gaatjes weg, elke clip op zijn startbeeld geregistreerd en het startbeeld van de tell op slipframe 11
 (schaal 0,255), vanaf `pin_loer` gespiegeld naar de kijkrichting van de charge, in de draai de tweede oranje poot terug naar

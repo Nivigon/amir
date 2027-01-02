@@ -26,7 +26,7 @@ srv.listen(0, '127.0.0.1', async () => {
     await p.evaluate(r => { pvp.coop.ronde = r; pvp.coop.fase = 'naarWinkel'; pvp.coop.klok = 0.1; }, ronde); await p.waitForTimeout(3500);
     for (const wie of ['winkel', 'shani']){
       const u = await p.evaluate(async wie => {
-        const tel = () => [...KMV.verzamel.map(n => kamerImgs[n]._kmv ? kamerImgs[n]._kmv.size : 0), Object.keys(kmvPlaten).length].reduce((a, b) => a + b), b = level.binnen.find(b => b.kamer && b[wie]), n0 = tel(), rauw = new Set(), d0 = ctx.drawImage;
+        const tel = () => [...KMV.verzamel.map(n => kamerImgs[n] && kamerImgs[n]._kmv ? kamerImgs[n]._kmv.size : 0), Object.keys(kmvPlaten).length].reduce((a, b) => a + b), b = level.binnen.find(b => b.kamer && b[wie]), n0 = tel(), rauw = new Set(), d0 = ctx.drawImage;
         ctx.drawImage = function(im){ if (im instanceof HTMLImageElement && /design\/kamer\//.test(im.src)) rauw.add(im.src.split('/').pop()); return d0.apply(this, arguments); };
         world = b.r - 300; ph = 0; onGround = true; camVorig = null; const fr = []; let l = performance.now(), in_ = 0;
         for (let i = 0; i < 4; i++){ await new Promise(o => requestAnimationFrame(o)); const t = performance.now(); fr.push(Math.round(t - l)); l = t; if (binnenBij(world) === b) in_++; }
