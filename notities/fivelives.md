@@ -17,7 +17,6 @@ en zonder ladders met E. Nu alleen een testlevel, nog niet in Survival of Co-op.
   de knop `Back to the street` laat hem dat wel doen (voor later, in de campagne).
 - **Platen.** `straat.webp` en `onder.webp` zijn in een keer gebakken (Stad 33: 184 px per Amir, Stad 38: 216, dat is `FL.px`; de losse stukken van de takel zijn in beide 184, `FL.pxLos`), met het licht erin, zonder figuren, vlammen en takel: die
   tekent de code (`flTeken`). De tekening zelf is 216 px per Amir: wie verkleind bakt, maakt het beeld wazig (Tom, 01-01-2027: "minder scherp dan Ishmul").
-  `muur.webp` is het stuk steen links van de wijk, alleen voor de camera: daar komt Amir niet. Hij wordt alleen getekend als hij in beeld is. Het bakscript `plaat.py` met de tekening zelf staat in de projectmap `five-lives/bouw/`, niet in de repo.
 - **Maten.** Alles in Amir: x vanaf het nulpunt van het level (`flX`, `flA`), hoogtes vanaf de looplijn beneden. Verander je een plaat, verander
   dan `FL.vast` (daken en galerijen, ook voor vijanden), `FL.dun` (opstapjes, alleen Amir en de chaser), `FL.klim` en `FL.in` mee.
 - **Hoogtes.** 0, 1,65 (daken) en 3,12 (galerijen), straat 6,22. Elke stap is hooguit 0,77; een sprong haalt 0,83.
@@ -31,14 +30,13 @@ en zonder ladders met E. Nu alleen een testlevel, nog niet in Survival of Co-op.
   vast, dus hij loopt wel maar valt niet aan. Daarna nog `FL.binnen` s, en vanaf dan komt hij niet meer buiten het stuk waar Amir kan komen (`FL.rand`). Staat Amir vlak bij de ingang, dan
   schuift `flKlem` hem naar binnen, anders blijft hij op slagafstand buiten beeld staan. Een nieuwe soort moet `mpRustAan` lezen voor elke aanval; staat hij stil zolang hij mikt, kijk dan ook
   naar `flWacht` (zoals de schutter en N'dondo). Een schutter wijkt niet verder dan waar Amir kan komen (`flBuiten`).
-- **De gang links** (`FL_2.in.links`): de donkere boog in de muur waar vijanden uit komen, want de camera ziet die kant nu. Geen hekje ervoor.
 - **De takel** (`flTakelStap`): fases boven, zak, vloer, weg, onder, op, hijs. `flT.h` is de hoogte van het plateau. Boven 0 is hij een gewoon bewegend plateau
   (`flPlats`, `rijs: true`), eronder is hij de vloer van de kuil (`flVloer` in `terrainH` en `grondVloer`, en `vloerBij`).
 - **Het luik** sluit de kuil zodra de takel weg is. Gaat hij open terwijl je erop staat, dan val je op de takel en kom je mee naar boven: nooit de afgrond in.
   Een vijand die erin valt ook; een lijk verdwijnt mee in het donker.
 - **Camera** (`flCamY`, `flCamKlem`): dezelfde regels als in Ishmul (Tom, 02-01-2027; vervangt het stilstaande beeld). Zijn vloer ligt op 82% van het scherm en de camera gaat mee omhoog, tot
   de bovenkant van het beeld op `kijk.plafond` zit: het plafond hoef je niet te zien, en op de galerij blijft de vloer beneden net in beeld. Op een hoog scherm zakt het beeld zo ver dat er niets
-  boven de plaat uitkomt (`kijk.top`). Links volgt hij Amir tot de muur (`FL.links`), rechts stopt hij bij de rand van de plaat, net als in Ishmul. Op de takel gaat hij helemaal mee naar de straat.
+  boven de plaat uitkomt (`kijk.top`). Links en rechts stopt hij bij de rand van de plaat (Ishmul doet dat alleen rechts). Een extra muur met een gang links is op 02-01-2027 weer weggehaald: Tom had er niet om gevraagd. Op de takel gaat hij helemaal mee naar de straat.
   Hij kijkt naar `camFloor`, dus bij een sprong blijft het beeld staan.
 - **Geluid van de takel**: stopt zodra hij stilstaat (`flTakelStap`), want `takelGeluid` is een lus.
 - **Chaser** (`flKlimDoel`): vaste route per kant. Het gewone zoeken (`BAN_OP`) zag een opstapje vlak onder een galerij niet. Staat hij boven aan de verkeerde kant van de kuil, dan springt hij er eerst af.

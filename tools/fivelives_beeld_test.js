@@ -23,9 +23,9 @@ let mis = 0; const zeg = (ok, t, u) => { if (!ok) mis++; console.log((ok ? 'OK  
       zeg(Math.abs(q.h - h) < 0.05 && (Math.abs(q.voet - 0.82) < 0.01 || Math.abs(q.boven - 5.34) < 0.03), n + ': voeten op 82% zoals in Ishmul, of het beeld tegen het plafond', Object.fromEntries(Object.entries(q).map(([k, v]) => [k, +v.toFixed(3)])));
       if (foto) await p.screenshot({ path: path.join(foto, 'cam_' + n + '.png') }); }
     await zet(1, 0); await p.keyboard.down('ArrowLeft'); await wacht(4500); const l = await ev(() => 0.5 + (world - camEase) * viewZoom() / W); if (foto) await p.screenshot({ path: path.join(foto, 'cam_links.png') }); await p.keyboard.up('ArrowLeft');
-    zeg(l > 0.45 && l < 0.65, 'links blijft de camera Amir volgen tot de muur', +l.toFixed(3));
+    zeg(l > 0 && l < 0.1, 'links stopt hij bij de rand van de plaat', +l.toFixed(3));
     await zet(17, 0); await p.keyboard.down('ArrowRight'); await wacht(4500); const r = await ev(() => 0.5 + (world - camEase) * viewZoom() / W); await p.keyboard.up('ArrowRight');
-    zeg(r > 0.9 && r < 1, 'rechts stopt hij bij de rand, zoals in Ishmul', +r.toFixed(3));
+    zeg(r > 0.9 && r < 1, 'rechts ook, zoals in Ishmul', +r.toFixed(3));
   }
   // de helft met Reinier, de helft met N'dondo: twee elites tegelijk komen er niet (MPC.elitesSamen)
   for (const [n, a, van] of [['links', 5.5, 'links'], ['rechts', 14, 'rechts'], ['vlakbij', -1.5, 'links'], ['hoek', 19.6, 'rechts']]) if (!deel || deel === n){
