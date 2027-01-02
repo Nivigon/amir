@@ -6,6 +6,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
 | 2-1-2027 | De speler kan zijn toetsen zelf kiezen in Settings, Controls, Keys; de toetsnamen in beeld gaan mee | Tom: "Zorg dat de knoppen key bindings customisable worden" | `TOETS`, notities/toetsen.md |
+| 2-1-2027 | Spatie is springen, naast pijl omhoog en W; de aanval zit alleen nog op F (tik steekt, vasthouden gooit). In menu's en gesprekken bevestigt spatie nog steeds | Tom: "zorg dat springen met spatie weer mogelijk is". Dat de aanval daarmee van spatie af gaat is de lezing van Claude: een toets kan maar een ding | README.md, besturing |
 | 2-1-2027 | Beneden in De kloof lopen voorlopig geen figuren, alleen nevel en een zacht licht | Tom: ze mogen weg, je kunt toch niet meer op het balkon komen | `klMist`, notities/kloof.md |
 | 2-1-2027 | De omgevallen stam in De kloof ligt net onder de looplijn en bedekt Amirs voeten en een stuk van zijn benen | Tom: overlappen mag juist graag, hij lag te laag | `KLOOF.platen.tak`, notities/kloof.md |
 | 2-1-2027 | Five Lives: de camera volgt de regels van Ishmul, ook in de hoogte (vervangt: beneden staat het beeld stil). Het plafond en de randen van de plaat zijn de grens | Tom: "We moeten gewoon met diezelfde regels omgaan zoals met Ishmael, alleen dat plafond is anders". | notities/fivelives.md |

@@ -56,7 +56,7 @@ const srv = http.createServer((q, r) => {
     meld(await p.evaluate(() => wvLijst[0].state === 'dood'), 'de derde treffer: dood');
     // de echte speer van Amir raakt hem in het open moment
     await p.evaluate(() => { wvLijst.length = 0; const m = makeWachtv(world - 1.0 * CHAR_H * nowScale(), -1); m.face = 1; m.vrij = true; m.base = terrainH(m.x); wvLijst.push(m); facing = -1; });
-    const f0 = await p.evaluate(() => facing); for (const f of [1, -1]){ await p.evaluate(f => { facing = f; }, f); await p.keyboard.press('Space').catch(() => {}); await wacht(900); }
+    const f0 = await p.evaluate(() => facing); for (const f of [1, -1]){ await p.evaluate(f => { facing = f; }, f); await p.keyboard.press('f').catch(() => {}); await wacht(900); }
     console.log('     hp na steken', await p.evaluate(() => wvLijst[0] && wvLijst[0].hp), 'facing', f0);
   } catch (e){ fouten++; console.log('FOUT', e.message); }
   console.log(fouten ? fouten + ' fouten' : 'alles goed'); await b.close(); srv.close(); process.exit(fouten ? 1 : 0);

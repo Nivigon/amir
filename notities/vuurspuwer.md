@@ -419,7 +419,7 @@ Tom koos de waarden in een vergelijking buiten het spel.
 ## Het idee
 - De speer is afstand en precisie, de stokken zijn blijven staan en blokken, de vuurspuwer is **bewegen terwijl het vuur het
   werk doet**. Middenafstand is van hem; ver weg heeft hij niets.
-- Alles met vuur zit op een knop (F of spatie): wat eruit komt hangt af van wat je doet.
+- Alles met vuur zit op een knop (F): wat eruit komt hangt af van wat je doet.
 
 ## Besturing
 

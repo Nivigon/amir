@@ -540,14 +540,14 @@ De lijst heeft per bestand een korte hash van de inhoud, en de versie verandert 
 | lopen, rennen | pijltjes, Shift sprint | joystick (duim links) |
 | vanzelf doorlopen (auto-run) | N of Num Lock (Shift+N of Shift+Num Lock sprintend), nog eens of links/rechts stopt het, een treffer ook; met je tas open (I) rent hij door | |
 | een bug of idee melden (testers), ook op het laadscherm van een straat | T, of Shift+T met een schermafdruk erbij; Enter verstuurt; speel je alleen, dan staat het spel zolang stil | |
-| springen | pijl omhoog | ▲, of joystick omhoog |
+| springen | pijl omhoog, W of spatie | ▲, of joystick omhoog |
 | bukken | pijl omlaag | joystick omlaag |
 | kruipen | gebukt een pijltje links of rechts; onder een lage laag waar hij niet rechtop past is links of rechts genoeg | joystick omlaag en opzij; onder een lage laag alleen opzij |
-| lage zwaai | bukken en spatie | joystick omlaag en ✦ |
-| stoten | spatie (korte tik) | ✦ (korte tik) |
-| een vijand wegduwen (shove) | spatie, als er een vijand te dichtbij staat en je steek niemand zou raken | ✦, net zo |
-| stoten vanuit een sprint | Shift en een pijltje, dan spatie: hij glijdt remmend door | joystick ver uit, dan ✦ |
-| **speer recht vooruit** | **spatie vasthouden, loslaten** | **✦ vasthouden, loslaten** |
+| lage zwaai | bukken en F | joystick omlaag en ✦ |
+| stoten | F (korte tik) | ✦ (korte tik) |
+| een vijand wegduwen (shove) | F, als er een vijand te dichtbij staat en je steek niemand zou raken | ✦, net zo |
+| stoten vanuit een sprint | Shift en een pijltje, dan F: hij glijdt remmend door | joystick ver uit, dan ✦ |
+| **speer recht vooruit** | **F vasthouden, loslaten** | **✦ vasthouden, loslaten** |
 | **speer in een boog** | **langer vasthouden, dan loslaten** | **langer vasthouden, dan loslaten** |
 | worp afbreken | tijdens het spannen springen, bukken of de andere kant op | duim van ✦ af slepen en daar loslaten, of springen, bukken of de andere kant op |
 | rollen | V (met een pijltje erbij kies je de kant); even onkwetsbaar, daarna koelt hij kort af | de rolknop, links van de E; de ring eromheen loopt vol als hij weer kan |
@@ -1053,7 +1053,7 @@ hyena's en een zweepman, zodat je de vacht in elke beweging ziet.
 De proefstukken met de stokken staan onder **Test levels sticks**. Voor het begin (en na R) kies je daar bij **Amir** of je
 levens hebt (**Lives**) of niet dood kunt (**Invulnerable**).
 
-In **Test 74: Sticks** vecht Amir met twee stokken in plaats van de speer. Spatie of F slaat,
+In **Test 74: Sticks** vecht Amir met twee stokken in plaats van de speer. F slaat,
 **C** vasthouden blokt (de stokken gekruist voor zijn gezicht): een klap van voren kaatst af. Ving je blok een klap op en sla je terwijl je
 nog blokt of vlak erna, dan komt de **counter** (zonder gevangen klap is het een gewone slag): een draaislag met zijn rug naar je toe. Voor het begin (en na R) kies je wat de counter
 doet: **Stun and knock back** (de vijand staat 2 seconden versuft en vliegt een stuk terug) of **Normal hit**. Je staat
@@ -1074,7 +1074,7 @@ gewone slag).
 De stokken zijn van donker hardhout, met een grip van gebrand oker; de twee slippen van die doek hangen onder zijn vuist
 en slepen na bij een slag, waaien achter hem uit als hij rent en gaan mee met de wind.
 
-In **Test 76: Ground slam** heeft Amir met de stokken de **grondklap**: spring, houd **omlaag** vast en sla (F of spatie) in de
+In **Test 76: Ground slam** heeft Amir met de stokken de **grondklap**: spring, houd **omlaag** vast en sla (F) in de
 lucht. Hij hangt even in de opzwaai, valt dan snel en slaat bij de landing beide stokken rechtop in de grond. Wat recht onder
 hem staat krijgt een halve treffer extra en vliegt verder weg; dan rolt een golf door de vloer naar voren, de kant op waar hij
 kijkt (achter hem raakt hij niets, anders dan de lage zwaai), met een bult in de grond, een muur van stof en opspringende
