@@ -1455,6 +1455,23 @@ async function plankProef(R){
   meld(await tot(G.page, id => { const s = reinieren.find(s => s.mpId === id); return !s || !s.hoop; }, id, 9000), 'en bij de gast verdwijnt het gat weer');
   for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
 }
+// --eigentoetsen: de gast heeft eigen toetsen (TOETS), de host de standaard. De host ziet de gast op de nieuwe toetsen lopen, springen en slaan, en
+// omgekeerd merkt de host er zelf niets van (spatie springt).   node tools/mptest.js --eigentoetsen --spelers 2
+async function eigenToetsenProef(R){
+  const [H, G] = R;
+  for (const r of R) await r.page.evaluate(() => { godMode = true; MPC.reviveNa = 999; cv.focus(); });
+  await G.page.evaluate(() => { toetsNu.links = ['j']; toetsNu.spring = ['p']; toetsNu.slag = ['space']; toetsToepas(); });
+  const houd = async (r, t, ms) => { await r.page.keyboard.down(t); await wacht(ms); await r.page.keyboard.up(t); };
+  for (const r of R) await r.page.evaluate(() => { window.__h = 0; window.__s = 0; window.__a = 0; setInterval(() => { const g = pvp.anders[1 - pvp.mij] && pvp.anders[1 - pvp.mij].g; __h = Math.max(__h, ph / CHAR_H); if (atkFrame >= 0 || atkKeyHeld) __s = 1; window.__g = g; }, 8); });
+  const x0 = await G.page.evaluate(() => world), hx0 = await H.page.evaluate(() => __g.x); await houd(G, 'j', 900); await wacht(600);
+  const x1 = await G.page.evaluate(() => world), hx1 = await H.page.evaluate(() => __g.x);
+  meld(x1 < x0 - 50 && Math.abs(hx1 - x1) < 60 && hx1 < hx0 - 50, 'J: de gast loopt, en de host ziet het (' + [x0, x1, hx0, hx1].map(Math.round) + ')');
+  for (const [r, t, wat] of [[G, 'p', 'sprong'], [G, 'Space', 'slag'], [H, 'Space', 'sprong'], [H, 'f', 'slag']]){
+    await r.page.evaluate(() => { __h = 0; __s = 0; }); await houd(r, t, 120); await wacht(1400);
+    const v = await r.page.evaluate(() => [+__h.toFixed(2), __s]); meld(wat === 'sprong' ? v[0] > 0.4 && !v[1] : v[0] < 0.1 && v[1] === 1, r.wie + ' ' + t + ': ' + wat + ' ' + v);
+  }
+  for (const r of R) console.log(r.wie, r.fouten.size ? [...r.fouten].join(' | ') : 'geen fouten');
+}
 // --kooihulp: de bandiet die een kooiman te hulp roept (kooiFluitRoep) telt mee in de ronde (mpHulp): de winkel gaat pas open als ook
 // hij dood is. Hij staat binnen de grenzen van de map, de gast ziet hem, en hij geeft geen goud of punten.
 // node tools/mptest.js --kooihulp --spelers 2
@@ -5849,6 +5866,7 @@ async function elk(H, G){
   if (args.includes('--kovuduka')){ await kovuDukaProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--kooihulp')){ await kooiHulpProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--baaskist')){ await buitProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
+  if (args.includes('--eigentoetsen')){ await eigenToetsenProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--plank')){ await plankProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--ontwapen')){ await ontwProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }
   if (args.includes('--nando')){ await nandoProef(ramen); loopt = false; await Promise.all(pompen); await browser.close(); srv.close(); return; }

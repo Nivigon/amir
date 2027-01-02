@@ -32,4 +32,4 @@ pakken kan alleen als de andere actie er nog een overhoudt. Backspace haalt er e
 
 **Een actie met een nieuwe toets erbij:** een regel in `TOETS.acties`, de naam in `TAAL_NL`, en de letter in `toetsTekst`.
 
-Nakijken: `node tools/toetsen_test.js` (echte toetsaanslagen, in Settings en in een straat).
+Nakijken: `node tools/toetsen_test.js` (echte toetsaanslagen, in Settings en in een straat), en in Co-op `node tools/mptest.js --eigentoetsen --spelers 2 --soorten slang`.
