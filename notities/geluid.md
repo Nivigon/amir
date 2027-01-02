@@ -49,21 +49,24 @@ twee opnames: "[sharp cry of pain, sudden stab] Aagh!" (`ahhit`, `amirpijn1`) en
 
 `ROL.geluid`, `sounds/amirrol.mp3`: zwiep en plof van de gevechtsrol, gaat af bij `rolStart` (zie `notities/rol.md`)
 
-## Amir laat een ander uitpraten, met rust ervoor en erna
+## Amir laat de gids en NPC's uitpraten, met rust ervoor en erna
 
-`SPRAAK`, `anderPraat`, `anderStil`, `spraakKomt`, `amirMagZeggen`, `naAmir` (Tom, 2-1-2027). Amir praat niet door de dialoog van een ander heen,
-en zit er ook niet vlak tegenaan.
+`SPRAAK`, `anderPraat`, `anderStil`, `spraakKomt`, `amirRuim`, `amirMagZeggen` (Tom, 2-1-2027). Amir praat niet door de gids of een NPC heen, en zit er
+ook niet vlak tegenaan. Vijanden tellen hier niet (Tom, 2-1-2027, 21:00).
 
 - **Wie er praat** zien we aan de naam van het bestand: elk geluid meldt zich bij `geluidAan`, en `SPRAAK.ander` en `SPRAAK.amir` herkennen de
   stemmen. Een nieuwe stem in een bestaande map doet vanzelf mee; ligt hij ergens anders, zet hem dan in `SPRAAK.ander`. Martine praat via de
-  AudioContext en telt mee met `mtPraatNu`. Wat geen stem is (kreten, dieren, klappen) laat `node tools/spraak_test.js bestanden` zien.
-- **Erna**: een zin van Amir pas 2,5 s nadat de laatste ander klaar is (`na`), een kreet van pijn na 1 s (`kreetNa`).
-- **Ervoor** (`spraakKomt`): hij begint niet aan een zin in een les met de gids, in een winkel of kelder, bij Shani, Jeradi, Martine, de arenameester,
-  een stadswacht of Jalusi, in een scène, en niet als er binnen drie schermbreedtes een Reinier, Reina, N'dondo, Brinta of zweepman leeft of een bandiet
-  of kooiman die zijn roep nog moet doen.
-- **Andersom**: de roep van een bandiet en een kooiman, de lach van de zweepman en de aankondiging van Reinier, Reina en N'dondo wachten tot Amir klaar is, en dan nog 0,8 s (`naAmir`, `amirUit`, `voor`). Begint een ander toch
-  terwijl Amir praat, dan zakt Amir in 0,18 s weg.
-- **De strijdkreten** (`playKing`, `KING`) keken eerst naar niemand en gingen elke 19 s af. Nu schuift zo'n kreet op tot het stil is.
-- In een baasgevecht (`baasBezig`: Nyundo, de panter met `boss`, de baviaan zodra hij afgezet heeft) zwijgt Amir helemaal, ook met zijn strijdkreten. Het
-  "ta soul, rest" na een verslagen baas wacht tot diens laatste woorden uit zijn plus de rust (hooguit 12 s).
-- Testen: `node tools/spraak_test.js` (of met een naam: `bandieten`, `reinier`, `reina`, `kelder`, `les`, `stil`, `regels`, `bestanden`).
+  AudioContext en telt mee met `mtPraatNu`. Jalusi telt mee in de kelder en met zijn groet als burger. Wat niet meetelt laat
+  `node tools/spraak_test.js bestanden` zien.
+- **Erna**: een zin van Amir pas 2,5 s nadat de laatste klaar is (`na`), een kreet van pijn na 1 s (`kreetNa`).
+- **Ervoor** (`spraakKomt`): hij begint niet aan een zin in een les met de gids, in een winkel of kelder, bij Shani, Jeradi, Martine, de arenameester
+  of een stadswacht, en in een scène. Begint er toch een terwijl Amir praat, dan zakt Amir in 0,18 s weg.
+- **De strijdkreten** (`playKing`, `KING`) keken eerst naar niemand en gingen elke 19 s af. Nu schuift zo'n kreet op tot het stil is (`amirRuim`).
+- Testen: `node tools/spraak_test.js` (of met een naam: `vijand`, `kelder`, `les`, `stil`, `regels`, `bestanden`).
+
+## Amir zwijgt als een baas of vijand praat
+
+`amirZwijg`, `praatBezig`, `baasBezig`, `praatStem`: in een baasgevecht (Nyundo, de panter met `boss`, de baviaan zodra hij afgezet heeft) en zolang een
+vijand of baas een zin zegt, roept Amir niets tussendoor. Dat geldt voor de kreten van `playRaak`, het "ta soul, rest" na een gewone kill en "don't need
+this" (`playNee`), niet voor zijn strijdkreten. Het "ta soul, rest" na een verslagen baas wacht tot diens laatste woorden uit zijn (hooguit 8 s). Een
+zin van een vijand meld je aan door de pool in `praatStem(...)` te zetten.

@@ -1,6 +1,6 @@
-// Praat Amir nergens door een ander heen, met rust ervoor en erna (SPRAAK)? Hij speelt een paar levels naast elkaar, met Amir die
+// Praat Amir nergens door de gids of een NPC heen, met rust ervoor en erna (SPRAAK)? Hij speelt een paar levels naast elkaar, met Amir die
 // veel vaker iets wil zeggen dan in het echt (KING), en schrijft van elk geluid op wanneer het begon en ophield.
-//   node tools/spraak_test.js [naam]     naam: alleen deze proef (stil, bandieten, reinier, reina, kelder, les, regels, bestanden)
+//   node tools/spraak_test.js [naam]     naam: alleen deze proef (stil, vijand, kelder, les, regels, bestanden)
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..'), WIL = process.argv[2] || '';
@@ -10,9 +10,7 @@ const ok = (waar, t) => { console.log((waar ? 'OK   ' : 'FOUT ') + t); if (!waar
 // levels: reeks, deel van de naam (of nummer), seconden, en of Amir er zelf aan het woord moet komen
 const LEVELS = {
   stil: ['TEST_LEVELS', 0, 14, { leeg: true, zegt: true }],
-  bandieten: ['TEST_LEVELS', 0, 40, { bandieten: true, zegt: true, ander: true }],
-  reinier: ['REI_LEVELS', 0, 30, { ander: true }],
-  reina: ['REINA_LEVELS', 0, 30, { ander: true }],
+  vijand: ['REI_LEVELS', 0, 15, { zegt: true }],           // een vijand telt niet: Amir mag dan gewoon praten
   kelder: ['STAD_LEVELS', 'The cellar of Kofara', 45, { ander: true, staan: true }],
   les: ['TUT_LEVELS', 0, 30, { ander: true }]
 };
@@ -39,11 +37,9 @@ const srv = http.createServer((q, r) => {
       const L = eval(reeks), i = typeof wat === 'number' ? wat : L.findIndex(l => l.name.includes(wat));
       KING.eerst = 0.5; KING.om = 1; KING.weer = 0.1; stopKing(); startKing();
       setLevel(i, L); beginPlay('medium'); godMode = true;
-      setInterval(() => { lives = 3; if (!kingTimer) startKing(); keys.ArrowLeft = !o.staan && !o.leeg && !o.bandieten; keys.Shift = false;
-        if (o.leeg || o.bandieten) for (const q of MPC_LIJSTEN) if (!q.los && q.l() !== bandieten) q.l().length = 0;
-        if (o.leeg) bandieten.length = 0; }, 100);
+      setInterval(() => { lives = 3; if (!kingTimer) startKing(); keys.ArrowLeft = !o.staan && !o.leeg; keys.Shift = false;
+        if (o.leeg) for (const q of MPC_LIJSTEN) if (!q.los) q.l().length = 0; }, 100);
       if (o.staan) setInterval(() => { world = vhkX(8); }, 200);
-      if (o.bandieten) setInterval(() => { for (let k = bandieten.length - 1; k >= 0; k--) if (!mpcLeeft(bandieten[k]) || bandieten[k].geroepen && Math.random() < 0.3) bandieten.splice(k, 1); if (!bandieten.length && Math.random() < 0.5) sbSpawn('bandiet', 'links'); }, 1500);
     }, [reeks, wat, o]);
     await p.waitForFunction(() => running && !laadWacht, null, { timeout: 90000 });
     await p.evaluate(() => { __log.length = 0; }); await p.waitForTimeout(sec * 1000);
@@ -54,30 +50,30 @@ const srv = http.createServer((q, r) => {
       if (q.tot <= a.van) na0 = Math.min(na0, (a.van - q.tot) / 1000 - (/ahhit|pijn|stopit/.test(a.n) ? kreet : na)); else if (q.van >= a.tot) voor0 = Math.min(voor0, (q.van - a.tot) / 1000); }
     const t = naam + ' (' + A.length + ' keer Amir, ' + B.length + ' keer een ander' + (voor0 < 1e9 ? ', kleinste rust ervoor ' + voor0.toFixed(1) + ' s' : '') + ')';
     ok(!door, t + ': niet door een ander heen'); ok(na0 > -0.1, naam + ': genoeg rust erna');
-    if (A.length && B.length) ok(voor0 > 0.6, naam + ': en ook rust ervoor'); if (o.zegt) ok(A.length > 0, naam + ': Amir zegt zelf nog wel iets'); if (o.ander) ok(B.length > 0, naam + ': er praat ook echt een ander');
+    if (o.zegt) ok(A.length > 0, naam + ': Amir zegt zelf nog wel iets'); if (o.ander) ok(B.length > 0, naam + ': er praat ook echt een ander');
   };
   const regels = async () => {
     const p = await pagina(); await p.evaluate(() => { setLevel(0, TEST_LEVELS); beginPlay('medium'); godMode = true; setInterval(() => { for (const q of MPC_LIJSTEN) if (!q.los) q.l().length = 0; clearTimeout(kingTimer); }, 30); });
     await p.waitForFunction(() => running && !laadWacht, null, { timeout: 90000 }); await p.waitForTimeout(3000);
     const r = await p.evaluate(async () => {
-      const w = s => new Promise(k => setTimeout(k, s * 1000)), uit = {};
-      uit.rustig = playKing(); await w(0.3); const v = voices.find(a => !a.paused); uit.wie = [!!v, spraakAmir.size, v && v.currentTime, v && v.ended]; banRoep(); await w(0.1); uit.zakt = !!v && v.volume < 1; await w(0.35); uit.weg = !!v && v.paused && v.volume === 1;
+      const w = s => new Promise(k => setTimeout(k, s * 1000)), uit = {}, npc = () => { const a = geluidAan(new Audio('sounds/stadswacht/welkom.mp3')); a.play().catch(() => {}); };
+      uit.rustig = playKing(); await w(0.3); const v = voices.find(a => !a.paused); uit.wie = [!!v, spraakAmir.size, v && v.currentTime, v && v.ended]; npc(); await w(0.1); uit.zakt = !!v && v.volume < 1; await w(0.35); uit.weg = !!v && v.paused && v.volume === 1;
       uit.tijdens = playKing(); raakKoel = 0; playRaak(); await w(0.05); uit.kreet = raakSnd.every(a => a.paused);
       while (anderPraat()) await w(0.05); uit.meteen = playKing(); await w(2); uit.net = playKing(); await w(0.8); uit.straks = playKing(); stopKing(); await w(0.2);
-      banRoep(); const k = new Audio('sounds/ahhit.mp3'); geluidAan(k); await w(0.1); k.play().catch(() => {}); await w(0.15); uit.los = k.paused;
-      while (!anderStil(SPRAAK.na)) await w(0.1); sbSpawn('bandiet', 'links'); const s = bandieten[0]; if (s) s.x = world - 200; uit.spawn = !!s; uit.komt = spraakKomt(); if (s) s.geroepen = true; uit.geroepen = spraakKomt();
+      npc(); const k = new Audio('sounds/ahhit.mp3'); geluidAan(k); await w(0.1); k.play().catch(() => {}); await w(0.15); uit.los = k.paused;
+      while (!anderStil(SPRAAK.na)) await w(0.1); banRoep(); await w(0.1); uit.vijand = playKing() && !spraakKomt(); stopKing();
       return uit; });
     await p.context().browser().close();
     ok(r.rustig && r.straks, 'is het stil, dan praat Amir'); ok(r.zakt && r.weg, 'begint er een ander, dan zakt Amir weg ' + JSON.stringify(r.wie));
     ok(!r.tijdens && r.kreet && r.los, 'terwijl een ander praat: geen zin en geen kreet'); ok(!r.meteen && !r.net, 'en erna nog 2,5 s niets');
-    ok(r.spawn && r.komt && !r.geroepen, 'een bandiet die nog gaat roepen: Amir wacht ' + JSON.stringify(r));
+    ok(r.vijand, 'een vijand telt niet: Amir mag erdoorheen');
   };
   const bestanden = async () => {          // elk bestand van een stem is herkend, en niets anders
     const p = await pagina(), [ander, amir] = await p.evaluate(() => [SPRAAK.ander.source, SPRAAK.amir.source].map(String)); await p.context().browser().close();
     const lijst = []; const loop = d => { for (const e of fs.readdirSync(path.join(ROOT, d), { withFileTypes: true })) if (e.isDirectory()){ if (e.name !== 'bron') loop(d + '/' + e.name); } else if (e.name.endsWith('.mp3')) lijst.push('/' + d + '/' + e.name); };
     for (const d of ['sounds', 'music', 'design/tutorial/stem']) loop(d);
     const A = lijst.filter(f => new RegExp(amir).test(f)), B = lijst.filter(f => new RegExp(ander).test(f));
-    ok(A.length === 18 && !A.some(f => B.includes(f)), 'de stem van Amir: ' + A.length + ' bestanden'); ok(B.length > 250, 'stemmen van anderen: ' + B.length + ' bestanden');
+    ok(A.length === 18 && !A.some(f => B.includes(f)), 'de stem van Amir: ' + A.length + ' bestanden'); ok(B.length > 230, 'stemmen van anderen: ' + B.length + ' bestanden');
     console.log('     geen stem: ' + lijst.filter(f => !A.includes(f) && !B.includes(f)).map(f => f.replace(/^\/|\.mp3$/g, '')).join(' '));
   };
   const doe = { ...Object.fromEntries(Object.keys(LEVELS).map(n => [n, () => speel(n)])), regels, bestanden };
