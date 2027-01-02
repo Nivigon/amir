@@ -36,6 +36,7 @@ het spel zelf niet), de functies beginnen met `vh`. De haven (Stad 27, `notities
   gebouwen (`VHA.vensters`). Staat de camera op `mid`, dan klopt het met de norm. Links van het laatste huis toont een venster alleen de laag `savanne` (rotsreuzen en acacia's), met onder de horizon een verloop van lucht naar zand (anders zie je van het balkon een vlakke lichte balk). `tussen` staat vast aan de straat. Geen paleis.
   Onder de moskee staat in de laag `midden` geen huis; daar sluit een wazige `pleinwand` het gat, anders zie je de nevel als een effen blauw vlak (29-12-2026).
   Achter de huizen van `voor` loopt de pleinmuur door tot op de straat, anders zie je in een steeg een leeg vlak.
+  Geef een huis dat je door een smalle steeg ziet geen geverfde plint: je ziet dan alleen een kleurvlak dat recht ophoudt op de rand van het huis (2-1-2027, huis op -16,575).
 - **De grond en de brug (26-12-2026).** De hofvloer en de tweede hof zijn het loopvlak van `design/stad/straat.png`, met dezelfde brokkelrand en
   daaronder de aardlagen (`hof/hof_onder`, laag 9,9, na de gewone ondergrond). De verfvlekken rond de putten zitten in de vloerplaten: schuif je een put,
   maak ze dan opnieuw. De rand van de brug (`brug/brug_band`, laag 11,1) ligt over de brokkelrand van de straat. Onder elke poot van de verftoren en
@@ -51,7 +52,8 @@ het spel zelf niet), de functies beginnen met `vh`. De haven (Stad 27, `notities
   pijltje. Twee keer omlaag bij de goot springt de hof in, ernaast niet (`VERFHOF.goot`, zie "De goot"). Vanuit de hof loop je vanzelf de trap op.
 - **Camera.** `vhKijk` en `vhCamKlem`: op straat iets meer toren in beeld, aan de randen stopt het beeld bij het laatste huis.
   Binnen (ook in de kelders) geldt `vhCamKlem` niet: die keek naar de plek van de camera en trok het beeld in de kelder met een sprong naar links (31-12-2026).
-- **Licht.** De knop linksboven (`vhKnopZet`, `vhLichtZet`) wisselt dag, avond en nacht. Bij avond en nacht branden de vuurschalen.
+- **Licht.** De knop linksboven (`vhKnopZet`, `vhLichtZet`) wisselt dag, avond en nacht. Bij avond en nacht branden de vuurschalen: de vlam staat op de kolen (`VERFHOF.vuur`) en
+  `vhSchaalRand` legt de voorrand van de schaal er weer overheen, zodat het vuur erin brandt (2-1-2027). De vuurmand van de haven heeft eigen maten.
 - **Laden.** De platen zijn webp (kwaliteit 92, samen 3 MB); de png's van 24 MB staan in `bron/platen/`. Verander je er een, bewaar
   hem dan daar en maak de webp opnieuw. `warmBouw` houdt het laadscherm dicht tot ze binnen zijn (Tom zag op 25-12-2026 een halve hof).
 - **De speer.** Hij valt nooit voorbij de rand (`vhSpeerRand`). In een trap staat hij steiler dan de helling (`vhSpeerHelling`), zodat de
@@ -135,7 +137,7 @@ Controleren: `node tools/verfhof_test.js` (ruim een minuut), en `foto <map>` era
   **Zijn winkel** (`vhpWinkel`, `vhpWinkelStap`): Open shop doet zijn gewone mantel open (`KM`), ook buiten Co-op (`kiv.poort`). De voorraad komt uit `kivVoorraad` en blijft
   zijn hele bezoek gelijk (`P.waar`); hij verkoopt je een ding. `kiv` staat alleen aan zolang de mantel open is of dichtgaat. In Stad 29 is er geen goud, dus alles kost 0.
   In het echte spel is het zijn gewone winkel: de echte `kiv` met `kiv.poort` (en `kiv.mantel` zolang hij open is), met de voorraad van de host.
-- **De ronde** (`vhnPlan` legt hem een keer vast, `vhnStap` speelt hem af): Jalusi telt aan tafel, pakt zijn mand, koopt iets van Kivuli (die gooit de munt op en wuift hem weg),
+- **De ronde** (`vhnPlan` legt hem een keer vast, `vhnStap` speelt hem af): Jalusi staat rustig aan tafel (`vhnBuit`, `VHN_LACH`: hij ademt, en lacht om de 9 tot 15 s een keer), pakt zijn mand, koopt iets van Kivuli (die gooit de munt op en wuift hem weg),
   probeert het bij Jeradi en loopt terug. Daarna 22 tot 40 s rust (`VHN.rust`). Zolang iemand in gesprek is (`vhnBezig`) kan Amir niet met hem praten.
 - **De rat** (`vhnRat`): zeven routes, ook vooraan langs en door het valhek; achter het hek zie je alleen oogjes.
 - **Stemmen** staan in `sounds/kelder/`, de volle opnames in `bron/` daarnaast. Het laatste wolkje van Jalusi ("...aren't we?") is klein en trilt.

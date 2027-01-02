@@ -30,7 +30,7 @@ const ONDERWERP = {
   mfezi: ['gevecht', 'plas', 'ontwijk,worp', 'echt', 'vuur', 'zwiep', 'dreig'].map(d => T('mfezi elite ' + d, 'node tools/mfezi_elite_test.js --deel=' + d, { snel: true })),
   mee: [T('mee', 'node tools/mee_test.js', { snel: true }), T('mee doek', 'node tools/mee_test.js --doek')],
   tlog: [T('lagmeting', 'node tools/lagmeting_test.js', { snel: true }), online('tlog', '--tlog --cb')],
-  winkel: [T('winkel solo', 'node tools/winkel_solo_test.js', { snel: true }), city('winkel')],
+  winkel: [T('winkel solo', 'node tools/winkel_solo_test.js', { snel: true }), ...['fivelives', 'ishmul', 'raid', 'dye'].map(k => T('winkel koop ' + k, 'node tools/winkel_koop_test.js ' + k, { snel: k === 'fivelives' })), city('winkel')],
   geluid: [T('volume', 'node tools/volume_test.js', { snel: true }), T('scenemuz', 'node tools/scenemuz_test.js'), T('wcmuz', 'node tools/wcmuz_test.js'), T('karavaan geluid', 'node tools/karavaan_geluid_test.js'), T('vuurgeluid', 'node tools/vuurgeluid_test.js')],
   verfhof: [T('verfhof', 'node tools/verfhof_test.js', { snel: true }), T('kofara deuren', 'node tools/kofara_deuren_test.js', { snel: true })],
   wijk: [T('wijk', 'node tools/wijk_test.js @shots', { snel: true }), T('amuletles', 'node tools/invles_test.js @shots'), T('taal', 'node tools/taal_test.js @shots'), ...[1, 2, 3, 4, 5, 6, 7, 8].map(i => T('wijk straat ' + i, 'node tools/wijk_test.js @shots --straat=' + i)), T('wijk straten', 'node tools/wijk_test.js @shots --straten', { snel: true }),
