@@ -1481,8 +1481,10 @@
   .wkdraagverkoop > span{display:block;font:11px 'Bree Serif',Georgia,serif;letter-spacing:1px;color:#b9a78a;margin-bottom:5px}
   .wkk-koop.uit{filter:grayscale(.7) brightness(.7) drop-shadow(0 4px 3px rgba(0,0,0,.5));cursor:default}
   .wkk-klein{width:112px;height:62px;font-size:18px;bottom:12px}
-  #wkkdicht{right:138px}#wkkklaar{right:18px}
-  #winkelui.diep #wkkdicht{right:196px}
+  /* Leave en Ready links van de menubalk (#menubalk ligt erboven en is 156 breed, Tom 2-1-2027); op de telefoon is er geen menubalk */
+  #wkkdicht{right:316px}#wkkklaar,#wkkdicht:has(~ #wkkklaar.weg),#winkelui.diep #wkkdicht{right:196px}
+  body:not(.touch) :is(#wkkdicht,#wkkklaar,#wkkundo){bottom:4px;height:56px}   /* net onder Buy en Sell, ook op een laag scherm */
+  body.touch #wkkdicht{right:138px}body.touch #wkkklaar{right:18px}
   #wkkklaar.niet{color:#ffd56a}
   /* Kivuli: de binnenkant van zijn mantel in plaats van het doek (zie "de mantel van Kivuli") */
   #kivmantel{display:none;position:absolute;top:2vh;width:min(66vh,580px);flex-direction:column;align-items:center;gap:6px;pointer-events:none}
@@ -1531,7 +1533,8 @@
   .km-knoppen .wkk-knop.km-koop{width:106px;height:62px;font-size:24px;letter-spacing:1px}
   .km-knoppen .wkk-knop.uit{filter:grayscale(.7) brightness(.7) drop-shadow(0 4px 3px rgba(0,0,0,.5));cursor:default}
   #kmklaar.niet{color:#ffd56a}
-  .wkk-undo{width:auto;min-width:150px;padding:0 18px;right:258px;font-size:15px}
+  .wkk-undo{width:auto;min-width:150px;padding:0 18px;right:calc(50% + 210px);font-size:15px}   /* links van de actiebalk: rechts ervan staan Leave en Ready */
+  body.touch .wkk-undo{right:258px}
   .wkk-bericht{position:absolute;right:290px;top:64px;max-width:420px;margin:0;padding:6px 12px;font-size:15px;color:#f3dfb4;background:rgba(28,16,8,.82);border:2px solid #5a3a1c;border-radius:4px;pointer-events:none}
   .wkk-bericht:empty{display:none}
   .wkk-tip{position:absolute;width:240px;padding:8px 10px;border-radius:6px;background:#1c1008;border:2px solid #a8743e;box-shadow:0 6px 14px rgba(0,0,0,.6);font:12px/1.3 Georgia,serif;color:#f2e8d5;pointer-events:none;z-index:3}
@@ -5404,7 +5407,7 @@ const TAAL_NL = {
   'Continue': 'Verder', 'Close': 'Sluiten', 'Coming soon': 'Komt nog',
   // de winkel en de tas
   'Buy': 'Kopen', 'Sell': 'Verkopen', 'Buy back': 'Terugkopen', 'Give': 'Geven', 'Owned': 'In bezit', 'Sold out': 'Uitverkocht', 'All sold': 'Alles verkocht', 'Empty': 'Leeg', 'No': 'Nee', 'Leave': 'Weggaan',
-  'Done': 'Klaar', 'Not done': 'Niet klaar', 'Spears': 'Speren', 'Supplies': 'Voorraad', 'Charms & life': 'Amuletten & leven', 'Double-click to buy': 'Dubbelklik om te kopen', 'Enhance': 'Verbeteren',
+  'Done': 'Klaar', 'Not done': 'Niet klaar', 'Spears': 'Speren', 'Supplies': 'Voorraad', 'Charms & life': 'Amuletten & leven', 'Click twice to buy': 'Klik twee keer om te kopen', 'Enhance': 'Verbeteren',
   'Pick an item': 'Kies iets', 'Click an item to see what it does.': 'Klik iets aan om te zien wat het doet.', 'Click an item to see what it does. Double click buys it.': 'Klik iets aan om te zien wat het doet. Dubbelklik koopt het.',
   'Buy both': 'Beide kopen', 'Worn': 'Uitrusting', 'Use': 'Gebruiken', 'Drink': 'Drinken', 'Equip': 'Aandoen', 'Take off': 'Afdoen', 'Smear on spears': 'Op speren smeren', 'Put in quick slot': 'In snelvak zetten',
   'Hold first': 'Eerst vasthouden', 'Priority off': 'Voorrang uit', 'Drop': 'Weggooien', 'Click again to drop': 'Klik nog eens', 'Hover or hold Shift for details': 'Muis erop of houd Shift vast voor uitleg',
@@ -35234,9 +35237,12 @@ function vsKant(){ const l = keys['ArrowLeft'] || keys['a'] || keys['A'], r = ke
 // omdraaien voor of tijdens de aanloop van een klap, zoals het met de stokken ook kan
 function vsKlapDraai(b, kant){ if (!kant || kant === b.kant) return; b.kant = facing = kant; if (vaNu.id === b) vaNu.kant = kant; }
 // de klank van een rake tik (licht) of klap (zwaar): hout op een lijf. De Heavy Iron Torch is van ijzer: de bijl van Reinier over een zachtere houtklap.
-// Tijdelijk (Tom, 29-12-2026): een eigen geluid staat op zijn ideeënlijst. ijzer en hout: [toon, volume]; start: de aanloop in het bestand, die sla je over
-const VS_IJZER = { start: 0.033, tik: { ijzer: [1.15, 0.5], hout: [1, 0.25] }, klap: { ijzer: [0.8, 1], hout: [0.55, 0.8] }, ander: { ijzer: [0.95, 0.5], hout: [0.72, 0.4] }, zwaai: 0.88 };
-const vsIjzerSnd = banStemmen('sounds/bijl_raak.mp3', 3);
+// Tijdelijk (Tom, 29-12-2026): een eigen geluid staat op zijn ideeënlijst. ijzer en hout: [toon, volume]; start: de aanloop in het bestand, die sla je over.
+// inslag: alleen onder de klap, de knots van Brutus, want met dezelfde opname bij beide slagen hoorde Tom nauwelijks verschil (2-1-2027); kreet: zoveel seconden na
+// de klap begint de doodskreet van wie eraan doodgaat (banSterf), anders overstemt die hem. Harder kan niet zonder kraken: samen zit de klap aan de grens
+const VS_IJZER = { start: 0.033, tik: { ijzer: [1.3, 0.3], hout: [1.15, 0.25] }, klap: { ijzer: [0.75, 1], hout: [0.55, 0.5], inslag: [1, 0.7] }, ander: { ijzer: [0.95, 0.5], hout: [0.72, 0.4] }, zwaai: 0.88, kreet: 0.2 };
+const vsIjzerSnd = banStemmen('sounds/bijl_raak.mp3', 3), vsInslagSnd = banStemmen('sounds/brutus_inslag.mp3', 2);
+let vsKreetLaat = false;                           // waar zolang de zware klap van de Heavy Iron Torch zijn treffers uitdeelt
 function vsRaakKlank(zwaar){
   if (!vsZwaar()){ houtRaak(zwaar ? 0.55 : 1.15, zwaar ? 1 : 0.55); return; }
   vsIjzerKlank(zwaar ? VS_IJZER.klap : VS_IJZER.tik);
@@ -35248,6 +35254,7 @@ function vsIjzerKlank(N, vol = 1){
   a.volume = N.ijzer[1] * vol; a.playbackRate = N.ijzer[0] * (1 + (Math.random() * 2 - 1) * HOUT.wiebel);
   a.preservesPitch = a.mozPreservesPitch = a.webkitPreservesPitch = false; a.play().catch(() => {});
   houtRaak(N.hout[0], N.hout[1] * vol);
+  if (N.inslag){ const q = vsInslagSnd.pool[vsInslagSnd.beurt % vsInslagSnd.pool.length]; q.playbackRate = N.inslag[0]; banStemSpeel(vsInslagSnd, N.inslag[1] * vol); }
 }
 function vsKlapStart(soort, wil){                  // wil: de kant die hij op moest toen de speler de volgende slag indrukte
   const kant = vsKant() || wil; if (kant) facing = kant;
@@ -35302,9 +35309,11 @@ function vsKlapStap(dt){
       const naast = R && b.geraakt.size > 0;
       if (b.slag === 2 && !naast && robPakt(k, o)){ robGrijp(k, o, d < 0 ? -b.kant : b.kant); return; }   // het hete ijzer: vastpakken (ROB)
       b.geraakt.add(o); if (b.slag === 1) vsTikO = o;
-      const raak = b.slag === 2 && !naast && o.gloei > 0 && vsAambAan() ? vsMet('fakkel.aambeeld', () => vsAambeeld(k, o, K, d < 0 ? -b.kant : b.kant)) : vsMet(K.vuur ? 'vuur.rondom' : b.slag === 1 ? 'fakkel.tik' : 'fakkel.klap', () => vsTref(k, o, { s: R ? naast ? K.naastSchade : K.schade : vsEen() && !K.vuur ? VS.een.klap : K.schade, kt: d < 0 ? -b.kant : b.kant,
+      vsKreetLaat = !!K.dreun && vsZwaar(); let raak; try {
+      raak = b.slag === 2 && !naast && o.gloei > 0 && vsAambAan() ? vsMet('fakkel.aambeeld', () => vsAambeeld(k, o, K, d < 0 ? -b.kant : b.kant)) : vsMet(K.vuur ? 'vuur.rondom' : b.slag === 1 ? 'fakkel.tik' : 'fakkel.klap', () => vsTref(k, o, { s: R ? naast ? K.naastSchade : K.schade : vsEen() && !K.vuur ? VS.een.klap : K.schade, kt: d < 0 ? -b.kant : b.kant,
         kn: R ? naast ? K.naastDuw : K.knock : een ? VS.een.duw : K.knock, dr: !K.vuur, ru: K.rust,   // ru: hij wankelt even, tijd om te spuwen of te drinken
         ko: K.kooi && !naast ? K.kooi : 0, pt: vsPunten(), dub: !!K.dubbel && !naast, tik: b.slag === 1 }));
+      } finally { vsKreetLaat = false; }
       if (raak === null) continue;
       if (!naast && vsPunten()) vsVaartRaak(b);     // Mwenge 12: Momentum, de tik en de klap als paar
       if (b.slag === 2 && !b.momentum && vsUp('momentum')){ b.momentum = true; vsStootLaad(VS.schouders.momentum); }   // Momentum: een keer per klap
@@ -57782,6 +57791,7 @@ function kamerEBij(hier, px){
   const kw = kwEBij(hier, px); if (kw !== undefined) return kw;
   for (const z of ['links', 'rechts']){                 // de deur naar buiten: je loopt er vanzelf doorheen, maar E werkt ook (Tom, 30-12-2026)
     const q = K[z]; if (!q || q.naar !== 'buiten' || (px - hier.X0) / hier._u * (z === 'links' ? -1 : 1) < (kamerRW(K) || 345) - KW.deurBij) continue;
+    if (kwKlaarDeur(hier)) return { soort: 'klaar', x: px, h: 0, kamer: true };
     const doel = kamerDoel(q); if (doel) return { soort: 'uit', x: px, h: 0, doel, T: KAMER.fade, kamer: true };
   }
   if (K.ladder && Math.abs(px - kamerX(hier, K.ladder.X)) < KAMER.vang * hier._u){   // de ladder naar de andere verdieping: een eigen kamer, dus je ziet de ene niet vanuit de andere
@@ -57791,6 +57801,8 @@ function kamerEBij(hier, px){
   if (Math.abs(px - kamerX(hier, K.muur)) >= KAMER.vang * hier._u) return null;
   const doel = kamerDoel(K.deur); return doel ? { soort: 'boog', x: kamerX(hier, K.muur), h: 0, doel, T: KAMER.fadeDeur, kamer: true, deurVan: hier } : null;
 }
+// Survival zonder Water Court, Dye Court of markt (Five Lives): de winkel staat los van de map, dus de deur gaat nergens heen maar vraagt of je Ready bent (WK_DEUR)
+function kwKlaarDeur(b){ const C = !(pvp && pvp.dw) && mpcWs(); return !!(C && C.inWinkel && b.kamer.winkel && !wcNu() && !rmNu() && !marktNu()); }
 // Co-op: de deur van Bibi Shani alleen als zij thuis is en het rustig is (SHANI), en een hut van The Raid zolang de markt open is (RM)
 function kwDeurMag(b, q){
   if (!pvp || !pvp.coop) return true;
@@ -57804,7 +57816,9 @@ function kamerNaWissel(doel){ kwTrapZet(doel); if (doel && doel.bij === 'deur'){
 // in de lus: de uitgang aan het eind van een kamer, daar loop je gewoon doorheen
 function kamerStap(){
   const b = binnenBij(world); if (!b || !b.kamer || stadTrapFade || dead) return;
-  const X = (world - b.X0) / b._u, K = b.kamer; if (Math.abs(X) < kamerRW(K) + KAMER.uit[K.soort]) return;
+  const X = (world - b.X0) / b._u, K = b.kamer, klaarX = (kamerRW(K) || 345) - KW.deurKlaar;
+  if (X > klaarX - 0.5 && kwKlaarDeur(b)){ world = Math.min(world, b.X0 + klaarX * b._u); wkDeurIn(); return; }   // in de opening: blijven staan en vragen
+  if (Math.abs(X) < kamerRW(K) + KAMER.uit[K.soort]) return;
   if (kwNu.trap) return;
   const q = X < 0 ? K.links : K.rechts, doel = q && kamerDoel(q); if (!doel) return;
   stadTrapFade = { t: 0, gewisseld: false, doel, T: KAMER.fade, binnen: true, na: () => kamerNaWissel(doel) };
@@ -58049,7 +58063,11 @@ for (const t of Object.values(KM_BUITEN)) for (const h of ['straat', 'hof']){ co
 // welke tijd het buiten is volgt uit het uitzicht van het level (SCENES, nacht), dus ook uit de versie van een Co-op map
 // (de savanne van The Raid heeft geen nacht in zijn uitzicht: KM_TIJD)
 const KM_TIJD = { avond: 'avond', raid_dag: 'dag', raid_donker: 'nacht', raid_maan: 'nacht' };
-function kmBuiten(){
+// KM_ALTIJD_DAG: binnen is het in elke winkel altijd de kleur van overdag, hoe laat het buiten ook is (Tom, 2-1-2027, "voorlopig"). Alleen wat je door de
+// open deur ziet (echt: true, kmDoorkijk en kmDeurGloed) volgt de tijd van het level nog. Op false volgt de hele kamer die weer
+const KM_ALTIJD_DAG = true;
+function kmBuiten(echt){
+  if (KM_ALTIJD_DAG && !echt) return KM_BUITEN.dag[kamerG.K.licht || 'straat'];
   const n = (SCENES[level.lagen] || {}).nacht || 0, t = KM_BUITEN[KM_TIJD[level.lagen] || (n >= 0.7 ? 'nacht' : n > 0.2 ? 'avond' : 'dag')];
   return kamerG.K.licht ? t[kamerG.K.licht] : KM_BUITEN.dag.straat;   // een kamer zonder licht blijft zoals hij is
 }
@@ -58057,7 +58075,7 @@ const kmKl = (k, al) => 'rgba(' + k + ',' + al + ')';
 const kmLos = (n, ...q) => { const d = KAMER_D[n]; ctx.drawImage(kmvStuk(kamerImgs.winkel2, d), ...q); };
 // wat je door een open deur ziet: een lichte, onscherpe gevel, de grond die doorloopt en het licht. gr: waar de grond begint
 function kmDoorkijk(x, top, w, onder, gr, h){
-  const T = kmBuiten(), hof = kamerG.K.licht === 'hof', cc = T.d[1].match(/\w\w/g).map(v => parseInt(v, 16)).join();
+  const T = kmBuiten(true), hof = kamerG.K.licht === 'hof', cc = T.d[1].match(/\w\w/g).map(v => parseInt(v, 16)).join();
   let g = ctx.createLinearGradient(0, top, 0, gr); g.addColorStop(0, T.d[0]); g.addColorStop(1, T.d[1]); ctx.fillStyle = g; ctx.fillRect(x - 2, top, w + 4, gr - top + 1);
   ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha *= hof ? 0.7 : 0.62; ctx.beginPath(); ctx.rect(x - 2, top, w + 4, gr - top + 1); ctx.clip(); kmLos(hof ? 'vaag_hof' : 'vaag_straat', x - w * 0.3, top, w * 1.6, gr - top); ctx.restore();
   ctx.fillStyle = T.d[1]; ctx.fillRect(x - 2, gr, w + 4, onder - gr + 4);
@@ -58067,7 +58085,7 @@ function kmDoorkijk(x, top, w, onder, gr, h){
   g.addColorStop(0, kmKl(T.k, T.f * 1.1)); g.addColorStop(0.5, kmKl(T.k, T.f * 0.5)); g.addColorStop(1, kmKl(T.k, 0)); ctx.fillStyle = g; ctx.fillRect(x - 2, top, w + 4, onder - top); ctx.restore();
 }
 function kmDeurGloed(m, y, w){                 // zacht schijnsel over het kozijn en de vloer
-  const T = kmBuiten(), o = kwNu.deur; if (o < 0.02) return;
+  const T = kmBuiten(true), o = kwNu.deur; if (o < 0.02) return;
   ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.translate(m, y); ctx.scale(1, 1.7);
   const g = ctx.createRadialGradient(0, 0, 0, 0, 0, w * 2.1); g.addColorStop(0, kmKl(T.k, T.f * 0.5 * o)); g.addColorStop(0.45, kmKl(T.k, T.f * 0.2 * o)); g.addColorStop(1, kmKl(T.k, 0));
   ctx.fillStyle = g; ctx.fillRect(-w * 2.2, -w * 2.2, w * 4.4, w * 4.4); ctx.restore();
@@ -58276,8 +58294,10 @@ function kamerAchter(b, groundY, scale){
   kwDonkerNa(b, groundY, scale);
   if (duka){ ctx.save(); kamerZet(b, groundY, scale); kmSpul(duka[1]); for (const q of rij) if (voorDuka(q)) kmSpul(q[1]); ctx.restore(); }
   if (G.K.winkel && wkkAan() && winkelKlaar()){       // de open winkel: de bordjes en de uitstalplek tegen de achterwand
-    const f = KW.stand / M.SA, A = CHAR_H * scale * f, gy = groundY - (M.SA - KW.stand) * M.VLOER * G.k;
-    wkkTeken(b, gy, scale * f, W / 2, A); wkkNaTeken();
+    // even groot als in de oude winkel, dus niet verkleind met de diepte van de wand (KW.stand / M.SA, 17% kleiner): Tom wil de wapens, bordjes en prijzen
+    // net zo groot als eerst (2-1-2027). Alleen de voet staat op de diepte van de wand
+    const A = CHAR_H * scale, gy = groundY - (M.SA - KW.stand) * M.VLOER * G.k;
+    wkkTeken(b, gy, scale, W / 2, A); wkkNaTeken();
   }
 }
 // het donker van een scene in een kamer met diepte: Kivuli met zijn lantaarn, Duka en Kovu, en Bibi Shani die een amulet wekt. Over de achterkant van
@@ -58372,6 +58392,7 @@ function kamerVoor(groundY, scale){
   if (E && E.kamer && !stadTrapFade){
     if (E.wandX != null) stadTrapE_Teken(W / 2 + (kmX(E.wandX, M.WD) - M.VX) * G.k, groundY - (stad ? 1.72 : 1.6) * CHAR_H * scale, false);   // een deur in de achterwand
     else stadTrapE_Teken(W / 2 + (E.x - world), groundY - 1.92 * CHAR_H * scale, false);
+    if (E.soort === 'klaar') binnenELabel({ ...E, h: 0.47 * CHAR_H }, wkDeurTekst(), groundY, scale, W / 2);
   }
 }
 // lampen en vuur: overdag een kleine gloed, 's avonds het enige licht (de rest wordt blauw en donker)
@@ -58411,7 +58432,7 @@ function kamerDeurTik(dt){
 // Licht: `licht: 'straat' | 'hof'` laat de lampen en het licht van buiten samen de kamer verlichten, naar de tijd van het level (kmBuiten).
 // `deur: 'hout' | 'doek'` bij een uitgang rechts is de deur die dicht staat en vanzelf opengaat als Amir erbij komt (kmDeur, kmHutDeur).
 const KW = { voor: KAMER.SA, licht: 2.28, stand: 2.2, boog: 2.195, tempo: 1.35, tempoBoog: 9, dicht: 0.36, kistH: 0.1, eBij: 70, shaniH: 2, muur: '#fff1e2',
-  deurBij: 85, deurTempo: 4.5, trapSprong: 0.22, trapVang: [-32, 40], trapTempo: 9, trapHoog: 3.55, trapDiep: 1.2,
+  deurBij: 85, deurKlaar: 32, deurTempo: 4.5, trapSprong: 0.22, trapVang: [-32, 40], trapTempo: 9, trapHoog: 3.55, trapDiep: 1.2,
   trapWeg: [2.95, 1.06], trapAan: [1.5, 0.25],
   trapWijs: { bij: 1.5, over: 0.25, periode: 1.4, schuin: 0.6, hoog: 0.34, deins: 0.07, dx: 0.3, neer: 0.95, op: 1.5 } };   // hoe ver boven (beneden) hij uit beeld is en de andere kamer in gaat, en waar hij daar op de trap staat, in Amir
 // de X op de trap waar Amir i Amir hoog staat (KW.trapWeg, KW.trapAan)
@@ -58715,6 +58736,14 @@ function binnenEBij(px = world){
 // seconden zet Ready (mpcKlaarDruk, net als de knop). Ben je al Ready, dan is E daar meteen Not ready
 const WK_DEUR = { vraag: 3 };
 let wkDeurVraag = 0;   // tot wanneer (performance.now) de vraag openstaat
+// in de deur van een winkel met diepte staan stelt de vraag vanzelf (kamerStap), dan is een E genoeg (Tom, 2-1-2027)
+function wkDeurIn(){
+  const C = mpcWs(), nu = performance.now(); if (!C || C.mijnKlaar || winkelUIAan) return;
+  if (nu >= wkDeurVraag) flashHint('Ready to leave? Press E', WK_DEUR.vraag * 1000);
+  wkDeurVraag = nu + WK_DEUR.vraag * 1000;
+}
+// wat E bij de deur doet, boven de knop
+function wkDeurTekst(){ const C = mpcWs(); return C && C.mijnKlaar ? 'Not ready' : performance.now() < wkDeurVraag ? 'Ready to leave? E' : 'Ready'; }
 function wkDeurE(){
   const C = mpcWs(); if (!C || !C.inWinkel) return;
   const nu = performance.now();
@@ -60169,7 +60198,7 @@ function binnenNa(groundY, scale, cx){
   if (E && (E.soort === 'winkel' || E.soort === 'kivuli' || E.soort === 'bijl' || E.soort === 'dukaPraat')) handelTeken(E, groundY, scale, cx);   // bij een verkoper: "[E] Trade"
   else { praatSinds('handel', false); if (E) stadTrapE_Teken(cx + (E.x - world), groundY - E.h * scale - 1.45 * A, false); }
   if (E && (E.soort === 'klaar' || E.soort === 'bijl')){   // de deur van de winkel: wat E hier doet, boven de knop (WK_DEUR); of de bijl aan Duka
-    const C = mpcWs(), t = E.soort === 'bijl' ? (dukaKovuDing() === 'zwaard' ? "Shop or Brother's Blade" : "Shop or Veteran's Axe") : C && C.mijnKlaar ? 'Not ready' : performance.now() < wkDeurVraag ? 'Ready to leave? E' : 'Ready';
+    const t = E.soort === 'bijl' ? (dukaKovuDing() === 'zwaard' ? "Shop or Brother's Blade" : "Shop or Veteran's Axe") : wkDeurTekst();
     binnenELabel(E, t, groundY, scale, cx);
   }
 }
@@ -60599,6 +60628,7 @@ function wkkUpRaak(e, x, y, A, i){
   const st = wkkUpStand(e.q); if (!st || !st.open) return;
   const r = 0.105 * A, bx = x + WKK.label.B * A * 0.55, by = y + 0.05 * A;
   wkk.upKnop.push({ i, r: wkkScherm(bx - r * 1.3, by - r * 1.3, r * 2.6, r * 2.6) });
+  wkk.upKnop.push({ i, r: wkkScherm(bx - 0.19 * A, by - r - 0.13 * A, 0.38 * A, 0.13 * A) });   // het woord Enhance erboven (wkkUpTeken)
 }
 function wkkUpTeken(e, x, y, A){
   const st = wkkUpStand(e.q); if (!st) return;
@@ -64590,7 +64620,7 @@ function winkelUIOpen(){
   paused = !(typeof mpCoopAan === 'function' && mpCoopAan() && pvp.coop.ep); winkelUIAan = true;
   // de winkel als kamer (WKK): het spel loopt door, zodat de marktman en de teamgenoten bewegen; de toetsen kiezen
   wkk.aan = wkkKan(); winkelUIEl.classList.toggle('kamer', wkk.aan);
-  if (wkk.aan){ paused = false; wkk.upg = null; wkk.i = 0; wkkVraagDicht(); }
+  if (wkk.aan){ paused = false; wkk.upg = null; wkk.i = 0; wkkVraagDicht(); mpcDubbel = { id: null, t: 0 }; }
   winkelUIEl.classList.toggle('kivm', !!(wkk.aan && ((kiv.aan && kiv.mijnUI) || shaniWaar.mijnUI || jerWaar.mijnUI)));   // Kivuli: zijn mantel in plaats van het doek (en Shani haar riem)
   winkelUIEl.classList.toggle('shm', !!(wkk.aan && shaniWaar.mijnUI && !(kiv.aan && kiv.mijnUI)));   // de riem van Shani: haar plaat, haar haken, geen Done
   winkelUIEl.classList.toggle('jem', !!(wkk.aan && jerWaar.mijnUI));   // het kistje van Jeradi: hetzelfde
@@ -93811,7 +93841,9 @@ const banRoepSnd = [praatStem(banStemmen('sounds/banditdie.mp3', 2)), praatStem(
 const banDoodSnd = banStemmen('sounds/banditdeath.mp3', 2);                                                // dood
 const banAfzetSnd = banStemmen('sounds/banditafzet.mp3', 2);                                                // de afzet van de vault (physical effort)
 function banRoep(){ banStemSpeel(banRoepSnd[Math.random() < 0.5 ? 0 : 1], BAN_ROEP_VOL); }   // Die! of False king!, bij de charge
-function banSterf(){ banStemSpeel(banDoodSnd, BAN_ROEP_VOL); }                                // de doodskreet
+function banSterf(){                                                                          // de doodskreet; na de zware klap van de Heavy Iron Torch een fractie later (VS_IJZER.kreet)
+  if (vsKreetLaat) setTimeout(() => banStemSpeel(banDoodSnd, BAN_ROEP_VOL), VS_IJZER.kreet * 1000); else banStemSpeel(banDoodSnd, BAN_ROEP_VOL);
+}
 function banAfzet(){ banStemSpeel(banAfzetSnd, BAN_ROEP_VOL); }                               // de kreun bij het afzetten van de vault
 // de landing van de chaser na de galerijsprong: de plof van de baviaan (bavland.mp3), op de sterkte van diens gewone sprong
 // (BAV_LAND.sprong maal BAV_LAND.vol), op het rieten dak zachter, en verderop zachter zoals zijn voetstappen (BAN_STAP)
@@ -136214,8 +136246,8 @@ addEventListener('pointerdown', e => {
   if (wkk.vraag){ e.preventDefault(); e.stopPropagation(); wkkVraagDicht(); return; }   // een klik naast de vraag is No
   const h = wkkRaak(e.clientX, e.clientY); if (!h) return;
   e.preventDefault(); e.stopPropagation();
-  if (h.up != null){                                 // het upgradeknopje: een klik kiest het ding, een dubbelklik vraagt of je de volgende upgrade koopt
-    if (mpcDubbelKlik('wkkup' + wkk.cat + '_' + h.up)) wkkVraagOpen(h.up); else wkkKies(null, h.up);
+  if (h.up != null){                                 // het upgradeknopje: een klik kiest het ding, een tweede klik (hoe lang erna ook) vraagt of je de volgende upgrade koopt
+    if (mpcDubbelKlik('wkkup' + wkk.cat + '_' + h.up, Infinity)) wkkVraagOpen(h.up); else wkkKies(null, h.up);
     return;
   }
   if (h.bord != null){ mpcDubbel = { id: null, t: 0 }; wkkKies(h.bord, 0); return; }
@@ -136328,7 +136360,7 @@ function wkkToon(){
   if (lijstUps.length){
     const kop = document.createElement('span'); kop.className = 'wkk-upkop'; kop.textContent = 'Enhance';   // niet Upgrades: zo heet al een bordje
     ups.append(kop);
-    const hint = document.createElement('small'); hint.className = 'wkk-uphint'; hint.textContent = 'Double-click to buy'; ups.append(hint);
+    const hint = document.createElement('small'); hint.className = 'wkk-uphint'; hint.textContent = 'Click twice to buy'; ups.append(hint);
     const regel = (u, isBasis) => {
       const b = document.createElement('button'), uHeb = mpcWinkelHeb(u), uNiet = !uHeb && mpcWinkelNiet(u);
       const aan = isBasis ? !wkk.upg : wkk.upg === u;
@@ -136344,8 +136376,9 @@ function wkkToon(){
       b.onclick = () => {                            // een klik kiest, een dubbelklik koopt (zoals Buy)
         wkkTip(null);
         const id = 'wkkregel_' + u.k, al = isBasis ? !wkk.upg : wkk.upg === u;
-        if (mpcDubbelKlik(id) && al){ wkkKoop(); return; }
-        wkkKies(null, null, isBasis || wkk.upg === u ? null : u);
+        if (!al) mpcDubbel = { id, t: performance.now() };   // de eerste klik kiest; bij een upgrade telt de tweede altijd, hoe lang erna ook (Tom, 2-1-2027)
+        else if (mpcDubbelKlik(id, isBasis ? MPC_DUBBEL_MS : Infinity)){ wkkKoop(); return; }
+        wkkKies(null, null, isBasis ? null : u);
       };
       ups.append(b);
     };
@@ -136520,8 +136553,9 @@ const MPC_DUBBEL_MS = 400;          // twee klikken op hetzelfde artikel binnen 
 let mpcDubbel = { id: null, t: 0 };
 // is deze klik de tweede op hetzelfde ding, kort na de eerste? Zo koopt een enkele klik nooit, ook niet in de winkelkamer en
 // de mantel van Kivuli, waar de muis het ding er al bij het aanwijzen voor kiest
-function mpcDubbelKlik(id){
-  const nu = performance.now(), dubbel = mpcDubbel.id === id && nu - mpcDubbel.t < MPC_DUBBEL_MS;
+// (binnen: in zoveel ms; Infinity bij de upgrades in de winkelkamer)
+function mpcDubbelKlik(id, binnen = MPC_DUBBEL_MS){
+  const nu = performance.now(), dubbel = mpcDubbel.id === id && nu - mpcDubbel.t < binnen;
   mpcDubbel = dubbel ? { id: null, t: 0 } : { id, t: nu };
   return dubbel;
 }
