@@ -5,6 +5,7 @@ maar zet je eronder met een nieuwe regel ("vervangt ..."). Een `?` bij waarom be
 
 | datum | besluit | waarom | waar |
 | --- | --- | --- | --- |
+| 2-1-2027 | De dieren in de kooien krijgen hun donkere silhouet een keer per plaatje in plaats van elk beeld opnieuw | Tom had lag in Kofara; op zijn eigen laptop gemeten was dit de grootste oorzaak. Het beeld blijft gelijk | notities/kooien.md |
 | 2-1-2027 | Ook het huis aan de overkant van de hof van Kofara, links van de verftoren, heeft geen blauw geverfde plint meer | Tom koos B, blauw weg, op beeld; zo is heel Kofara gelijk aan de steeg | `VHA.overkant`, notities/verfhof.md |
 | 2-1-2027 | De kloof: het balkon is op slot tot er beneden een echt beeld is, beneden is het donker met nevel, de luifel is klein en veert zoals in The Outskirts, de tak ligt voor de figuren en het gat onder de kar is dicht | Testlog van Tom (2-1-2027, 02:38 tot 02:42): het beeld paste niet, de schaduw is belangrijker, en je moet niet denken dat je onder de kar ergens in kunt | `KLOOF`, notities/kloof.md |
 | 2-1-2027 | In de haven van Ishmul zie je de kraan alleen bij een gevecht, zonder paal, en de boot komt en gaat rustig en is ook vaak weg. Eerst in een eigen testlevel (Stad 40) | Tom: "de kraan is niet zichtbaar en spawned alleen wanneer nodig voor een fight of survival. Boot komt en gaat en vertrekt rustig en is ook delen niet aanwezig" | `HK_PLAN`, notities/haven.md (Het schema van de boot en de kraan) |
